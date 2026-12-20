@@ -10,7 +10,7 @@ import LiveFigure from '../components/LiveFigure';
 import { useTranslation } from '../utils/I18nContext';
 import writeLiveText from '../utils/liveText';
 import { readTextInk } from '../utils/theme';
-import { DE_ESSER_MODE_KEYS } from './DspDeEsserBar';
+import { DE_ESSER_MODE_KEYS } from './stageFigures';
 import { drawLens, ILensLabels, lensShows, TDeEsserTune } from './deEsserLens';
 import {
   eased,
@@ -30,7 +30,7 @@ import {
   IPlotBox,
   ITrebleNow,
 } from './deEsserPlot';
-import { baseCurveInk, BASE_CURVE_CSS } from './dspInks';
+import { AMBER_CSS, amberInk, baseCurveInk, BASE_CURVE_CSS } from './dspInks';
 import { IGraphLoopFrame, startGraphLoop } from './graphLoop';
 import useCanvasSize from './useCanvasSize';
 
@@ -77,7 +77,6 @@ const PANE_GAP = 18;
  */
 const STACKED_HEIGHT = 380;
 
-const CUT_INK = '255, 176, 89';
 const NOT_VOICE_INK = '150, 160, 172';
 
 const formatHz = (hz: number): string =>
@@ -297,7 +296,7 @@ const DspDeEsserGraph = ({ deEsser, tune }: IDspDeEsserGraphProps) => {
       const inks: IDeEsserInks = {
         voice: baseCurveInk(),
         notVoice: NOT_VOICE_INK,
-        cut: CUT_INK,
+        cut: amberInk(),
         text: readTextInk(),
       };
       // The deepest the dial allows, never under 6 dB, so a gentle profile's
@@ -482,7 +481,7 @@ const DspDeEsserGraph = ({ deEsser, tune }: IDspDeEsserGraphProps) => {
         <li className="dsp-eq-legend-item">
           <span
             className="dsp-eq-legend-mark is-filled"
-            style={{ color: `rgb(${CUT_INK})` }}
+            style={{ color: AMBER_CSS }}
           />
           {t('dsp.deEsser.graph.cut')}
         </li>

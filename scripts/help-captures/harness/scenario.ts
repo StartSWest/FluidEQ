@@ -10,7 +10,10 @@ import {
 import type { IEqualizerSnapshot } from 'common/outputSettings';
 import type { IAudioDevice, IDeviceProfileSettings } from 'common/profileTypes';
 import type { IAudioEngineStatus } from 'common/audioEngine';
+import type { ISongSoundIndex } from 'common/songSoundMemory';
+import { EMPTY_NEWS } from 'common/appNews';
 import { DEFAULT_LIGHTING_SETTINGS } from 'common/lighting/lightingModel';
+import { readLookPack, type ILookPack } from 'common/lookPack';
 import type { TEmit } from './fakeMain';
 import { FORUM_INVOKES } from './forumScenario';
 
@@ -213,6 +216,14 @@ export const REQUESTS: Record<string, TAnswer> = {
     bandPhaseScopes: { eq: true, curves: true },
   }),
   [ChannelEnum.GET_TREBLE_DESIGN]: () => ({ eq: 'precise', curves: 'precise' }),
+  // Auto EQ with nothing saved yet, as a first launch has it.
+  [ChannelEnum.GET_SONG_SOUND_INDEX]: (): ISongSoundIndex => ({
+    songs: [],
+    albums: [],
+    otherCount: 0,
+    hasUnnamed: false,
+    eqs: [],
+  }),
 };
 
 /** Calls made with `invoke`, by channel. */
@@ -225,6 +236,30 @@ export const INVOKES: Record<string, TAnswer> = {
   'entitlement-status': () => ({ state: 'none' }),
   'scene-packs-list': () => ({ entitled: false, packs: [], locked: [] }),
   'member-scenes-list': () => ({ entitled: false, scenes: [], locked: [] }),
+  // The Store's own looks: signed out, main answers so (`ipc/lookStore.ts`).
+  // Unanswered, the window read `ok` of nothing, and the packs it draws
+  // from (bundled ones included) were never settled.
+  'look-store-get': () => ({ ok: false, reason: 'signed-out' }),
+  // The looks that come with the app (`main/plus/bundledLooks.ts`), which
+  // main always answers with a list: unanswered, the window's look store
+  // took `undefined` for one and threw on every change. None by default, so
+  // a picture wears the window's own look, as a build without their files
+  // does. A run that has to show worn looks (What's New's theme pictures)
+  // puts their packs in the harness's folder as `looks/index.json`, an
+  // array, and sets the `harness.looks` setting; the files never enter the
+  // repository. Each is read by main's own reader, as main reads them: a
+  // pack handed over raw kept its layers' defaults unset, and a knob drew
+  // none of its pictures.
+  'look-store-bundled': async (): Promise<ILookPack[]> => {
+    if (window.localStorage.getItem('harness.looks') === null) {
+      return [];
+    }
+    const raw: unknown = await (await fetch('looks/index.json')).json();
+    return (Array.isArray(raw) ? raw : []).flatMap((pack: unknown) => {
+      const read = readLookPack(JSON.stringify(pack));
+      return read.ok ? [read.pack] : [];
+    });
+  },
   'lighting-state': () => ({
     supported: false,
     searching: false,
@@ -288,13 +323,12 @@ export const INVOKES: Record<string, TAnswer> = {
       channels: 2,
     })),
   }),
+  // No output's profile was lost: an answer of nothing took the window down.
+  'recovered-profiles': () => [],
+  // Nobody signed in: no news and no scene announcement, as main answers then.
+  'app-news': () => EMPTY_NEWS,
+  'scene-announcement': () => null,
   'plus-terms-notice': () => null,
   'plus-welcome': () => null,
   'scene-review-notice': () => ({ notice: null }),
-  'wallpaper-state': () => ({
-    supported: true,
-    displays: [],
-    screens: [],
-    pauseOnBattery: true,
-  }),
 };

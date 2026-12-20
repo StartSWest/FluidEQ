@@ -37,16 +37,17 @@ import {
   ILibraryProgrammeEdges,
   ILibraryTrack,
 } from '../../../common/library/types';
+import { mergeNormalizationAnalysis } from '../../../common/library/normalization';
 import { selectDspDeck } from '../../dsp/deckCrossfade';
 import { dspErrorValues, reportDspDiagnostic } from '../../dsp/diagnostics';
 import {
   analyzeInputTrack,
+  hasCurrentNormalization,
   masterLoudnessGainDb,
   normalizerGainDb,
 } from '../../dsp/inputNormalizer';
 import { IDspInputAnalysisState, setDspInputAnalysis } from '../../dsp/store';
 import { readRackGate } from '../../dsp/rackPlacement';
-import { markDspSourceBoundary } from '../../dsp/sourceAnalysis';
 import {
   setDspNoiseProfile,
   setDspTrackLevelGains,
@@ -57,6 +58,8 @@ import {
   TRACK_FADE_IN_MS,
   normalizationChanged,
 } from './playerContract';
+import { adoptRenamedSong } from './useSongAcrossRenames';
+import { type IPendingRestore, isCuedOnly } from './pendingRestore';
 
 export interface ITrackLoaderDeps {
   /** What to load. The effect is keyed on the id alone; see above. */
@@ -64,6 +67,8 @@ export interface ITrackLoaderDeps {
   track: ILibraryTrack | undefined;
   /** Bumped to force a reload of the same id — a retry after a failure. */
   loadRequest: number;
+  /** Which id became which as tag writes renamed songs, this session. */
+  renames: ReadonlyMap<string, string>;
   audioElements: readonly HTMLAudioElement[];
 
   audioElementRef: MutableRefObject<HTMLAudioElement | undefined>;
@@ -81,9 +86,7 @@ export interface ITrackLoaderDeps {
   analysisJobRef: MutableRefObject<
     { trackId: string; controller: AbortController } | undefined
   >;
-  pendingRestore: MutableRefObject<
-    { trackId: string; positionMs: number } | undefined
-  >;
+  pendingRestore: MutableRefObject<IPendingRestore | undefined>;
 
   fadeIn: (element: HTMLMediaElement, durationMs?: number) => void;
   releaseBlob: (element: HTMLAudioElement) => void;
@@ -105,6 +108,8 @@ export interface ITrackLoaderDeps {
   setDurationMs: (value: number) => void;
   setIsPlaying: (value: boolean) => void;
   setIsUnplayable: (value: boolean) => void;
+  /** The song's file would not open (`useUnplayableSkip`). */
+  onUnplayable: (trackId: string) => void;
 }
 
 export const useTrackLoader = (deps: ITrackLoaderDeps): void => {
@@ -112,6 +117,7 @@ export const useTrackLoader = (deps: ITrackLoaderDeps): void => {
     trackId,
     track,
     loadRequest,
+    renames,
     audioElements,
     audioElementRef,
     dspSettingsRef,
@@ -133,6 +139,7 @@ export const useTrackLoader = (deps: ITrackLoaderDeps): void => {
     setDurationMs,
     setIsPlaying,
     setIsUnplayable,
+    onUnplayable,
   } = deps;
 
   // Loads whatever `trackId` now points at. Keyed on the id alone: a rescan
@@ -140,6 +147,18 @@ export const useTrackLoader = (deps: ITrackLoaderDeps): void => {
   // playing, which is exactly what would happen if `track`/`trackById` were
   // dependencies too.
   useEffect(() => {
+    // The song on the deck renamed by a tag write is the same song; loading
+    // it would start it again from the top.
+    if (
+      adoptRenamedSong(
+        elementTrackRef.current,
+        audioElementRef.current,
+        trackId,
+        renames,
+      )
+    ) {
+      return undefined;
+    }
     // A track load owns exactly one analysis job. Aborting before every early
     // return prevents rapid next/previous actions from leaving an old decoder
     // alive or letting its result touch the newly selected track.
@@ -228,12 +247,22 @@ export const useTrackLoader = (deps: ITrackLoaderDeps): void => {
         status: 'unavailable',
         fraction: 0,
       });
-      setIsPlaying(true);
+      // A video brought back from the last session is cued, like a song
+      // (see the restore branch below), never started: it was set playing
+      // whatever the reason it loaded, so opening the Library after a launch
+      // started the film last watched (Ivan, 2026-11-15: "going to the
+      // Library, it cannot auto start playing the video"). The stage puts
+      // the picture back where it was left from its own memory
+      // (`readVideoPosition`), so the restore has nothing more to do here.
+      const isRestored = isCuedOnly(pendingRestore.current, track.id);
+      pendingRestore.current = undefined;
+      setIsPlaying(!isRestored);
       return undefined;
     }
     let cancelled = false;
     let transitionStarted = false;
-    let playbackAccepted = pendingRestore.current?.trackId === track.id;
+    const isCued = isCuedOnly(pendingRestore.current, track.id);
+    let playbackAccepted = isCued;
     let handoffComplete = !isCrossfading;
     let bufferedForSwap: ArrayBuffer | undefined;
     /**
@@ -258,6 +287,7 @@ export const useTrackLoader = (deps: ITrackLoaderDeps): void => {
       swapBufferToBlob(audio, track.id, buffer);
     };
     const cachedAnalysis = track.normalization;
+    const hasCurrentAnalysis = hasCurrentNormalization(cachedAnalysis);
     const shouldAnalyze =
       // Source measurements serve every output. A secondary's normalizer must
       // not depend on the main output having its own normalizer switched on.
@@ -295,22 +325,15 @@ export const useTrackLoader = (deps: ITrackLoaderDeps): void => {
      */
     let deferredNoiseProfile: INoiseProfile | undefined;
     let hasDeferredNoiseProfile = false;
-    let sourceAnnounced = false;
-    const commitAnalysis = (next: IDspInputAnalysisState) => {
-      if (!sourceAnnounced) {
-        // A repeated/reloaded file is a new passage too. During a crossfade
-        // this is called only at the same handoff as its gains and floor.
-        markDspSourceBoundary(next.trackId);
-        sourceAnnounced = true;
-      }
-      setDspInputAnalysis(next);
-    };
+    // During a crossfade the analysis lands only at the handoff, with its
+    // gains and floor. A repeated or reloaded file is the same passage of
+    // sound to the output, not a new one (`sourceAnalysis.ts`, `latest`).
     const publishAnalysis = (next: IDspInputAnalysisState) => {
       if (isCrossfading && !handoffComplete) {
         deferredAnalysis = next;
         return;
       }
-      commitAnalysis(next);
+      setDspInputAnalysis(next);
     };
     const publishTrackGains = (analysis: ILibraryTrack['normalization']) => {
       if (isCrossfading && !handoffComplete && !analysis) {
@@ -349,7 +372,7 @@ export const useTrackLoader = (deps: ITrackLoaderDeps): void => {
         return;
       }
       if (deferredAnalysis) {
-        commitAnalysis(deferredAnalysis);
+        setDspInputAnalysis(deferredAnalysis);
         deferredAnalysis = undefined;
       }
       if (deferredTrackGains) {
@@ -381,7 +404,7 @@ export const useTrackLoader = (deps: ITrackLoaderDeps): void => {
       : undefined;
     analysisJobRef.current = analysisJob;
     publishAnalysis(
-      cachedAnalysis
+      hasCurrentAnalysis
         ? {
             trackId: track.id,
             status: 'ready',
@@ -392,6 +415,7 @@ export const useTrackLoader = (deps: ITrackLoaderDeps): void => {
             trackId: track.id,
             status: shouldAnalyze ? 'analyzing' : 'idle',
             fraction: 0,
+            analysis: cachedAnalysis,
           },
     );
 
@@ -427,7 +451,7 @@ export const useTrackLoader = (deps: ITrackLoaderDeps): void => {
     // `play()` for every track chosen afterwards — a click on a song loaded
     // it, left it silent, and left the seek bar disabled because nothing was
     // ever fetched to read a duration from.
-    if (pendingRestore.current?.trackId === track.id) {
+    if (isCued) {
       // Without a `play()` there is nothing to make the element fetch, and
       // `loadedmetadata` — where the restored position is applied — would
       // never fire.
@@ -436,7 +460,9 @@ export const useTrackLoader = (deps: ITrackLoaderDeps): void => {
       audio.load();
       setIsPlaying(false);
     } else {
-      pendingRestore.current = undefined;
+      if (pendingRestore.current?.trackId !== track.id) {
+        pendingRestore.current = undefined;
+      }
       audio.preload = 'auto';
       audio.volume = 0;
       /**
@@ -525,11 +551,24 @@ export const useTrackLoader = (deps: ITrackLoaderDeps): void => {
                 ...dspErrorValues(error),
               },
             });
+            // Read before the source goes: it is the element's own verdict.
+            const fileFailed = audio.error !== null;
             audio.pause();
             audio.removeAttribute('src');
             audio.load();
             audioElementRef.current = outgoing;
             selectDspDeck(outgoing);
+            /**
+             * The incoming song's file would not open, and its deck was not
+             * yet the one listened to, so its `error` was nobody's. The song
+             * leaving went on playing under the broken one's name for as long
+             * as it lasted (Ivan, 2026-12-15). Passed over instead: the next
+             * song crosses in from the one still playing, and the bar says
+             * which song was skipped.
+             */
+            if (fileFailed) {
+              onUnplayable(track.id);
+            }
           }
           return undefined;
         });
@@ -543,11 +582,12 @@ export const useTrackLoader = (deps: ITrackLoaderDeps): void => {
           : Promise.resolve(undefined),
       ]);
       if (!buffer || cancelled) {
-        if (shouldAnalyze && !cachedAnalysis && !cancelled) {
+        if (shouldAnalyze && !hasCurrentAnalysis && !cancelled) {
           publishAnalysis({
             trackId: track.id,
             status: 'unavailable',
             fraction: 0,
+            analysis: cachedAnalysis,
           });
         }
         return;
@@ -560,27 +600,27 @@ export const useTrackLoader = (deps: ITrackLoaderDeps): void => {
         return;
       }
       const needsFreshAnalysis =
-        !cachedAnalysis ||
+        !hasCurrentAnalysis ||
         !signature ||
         signature.sizeBytes !== track.sizeBytes ||
         signature.mtimeMs !== track.mtimeMs ||
         // An entry measured before the edges existed still holds correct
         // loudness numbers, so it is only worth decoding the file again for
         // the one feature that needs the missing half.
-        (!cachedAnalysis.edges && transition.enabled);
+        (!cachedAnalysis?.edges && transition.enabled);
       if (!needsFreshAnalysis) {
         return;
       }
       if (!analysisJob) {
         return;
       }
-      const analysis = await analyzeInputTrack(buffer, {
+      const measured = await analyzeInputTrack(buffer, {
         sampleRateHint: track.sampleRate,
         signal: analysisJob.controller.signal,
         isCancelled: () => cancelled || analysisJobRef.current !== analysisJob,
         onProgress: ({ fraction }) => {
           if (
-            !cachedAnalysis &&
+            !hasCurrentAnalysis &&
             !cancelled &&
             analysisJobRef.current === analysisJob
           ) {
@@ -588,14 +628,21 @@ export const useTrackLoader = (deps: ITrackLoaderDeps): void => {
               trackId: track.id,
               status: 'analyzing',
               fraction,
+              analysis: cachedAnalysis,
             });
           }
         },
       });
+      const analysis = mergeNormalizationAnalysis(
+        measured,
+        cachedAnalysis,
+        signature,
+        track,
+      );
       if (!analysis || cancelled || analysisJobRef.current !== analysisJob) {
         if (
           !analysis &&
-          !cachedAnalysis &&
+          !hasCurrentAnalysis &&
           !cancelled &&
           analysisJobRef.current === analysisJob &&
           !analysisJob.controller.signal.aborted
@@ -604,6 +651,7 @@ export const useTrackLoader = (deps: ITrackLoaderDeps): void => {
             trackId: track.id,
             status: 'unavailable',
             fraction: 0,
+            analysis: cachedAnalysis,
           });
         }
         return;
@@ -638,7 +686,7 @@ export const useTrackLoader = (deps: ITrackLoaderDeps): void => {
       .catch(() => {
         if (
           shouldAnalyze &&
-          !cachedAnalysis &&
+          !hasCurrentAnalysis &&
           !cancelled &&
           analysisJobRef.current === analysisJob &&
           !analysisJob?.controller.signal.aborted
@@ -647,6 +695,7 @@ export const useTrackLoader = (deps: ITrackLoaderDeps): void => {
             trackId: track.id,
             status: 'unavailable',
             fraction: 0,
+            analysis: cachedAnalysis,
           });
         }
       })

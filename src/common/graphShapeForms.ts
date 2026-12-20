@@ -26,8 +26,6 @@ import {
 } from './graphShapeMarks';
 import { createGraphPieces } from './graphShapePieces';
 import { createGraphStems } from './graphStems';
-import createGraphTerrace from './graphTerrace';
-import createTrussRoad from './graphTruss';
 import createGraphStalactites from './graphStalactites';
 
 // Every form the graph draws its spectrum in, one case each, from the
@@ -171,11 +169,6 @@ const drawGraphForm = ({
     case 'stems':
       return createGraphStems(figure, baseline, gap).shape;
 
-    case 'terrace': {
-      const terrace = createGraphTerrace(figure, baseline);
-      return filled ? terrace.shape : terrace.outline;
-    }
-
     // Just the tops, floating where the level is.
     case 'dashes': {
       const width = columnWidth(2);
@@ -224,16 +217,28 @@ const drawGraphForm = ({
       const thickness = Math.min(2.4, width * 0.4);
       const radius = thickness / 2;
       let path = '';
+      const span = (width - thickness).toFixed(1);
+      const r = radius.toFixed(1);
+      const h = thickness.toFixed(1);
+      const rung = (left: number, at: number) =>
+        `M ${(left + radius).toFixed(1)},${at.toFixed(1)} h ${span} a ${r},${r} 0 0 1 0,${h} h -${span} a ${r},${r} 0 0 1 0,-${h} Z`;
       for (let index = 0; index < figure.length; index += 1) {
         const [x, y] = figure[index];
-        // Closed rounded rungs make Fill a real opacity control. Starting at
-        // the crest also lets the top rung follow small musical changes.
-        for (let at = y; at + thickness < baseline; at += pitch) {
-          const left = x - width / 2;
-          const span = (width - thickness).toFixed(1);
-          const r = radius.toFixed(1);
-          const h = thickness.toFixed(1);
-          path += `M ${(left + radius).toFixed(1)},${at.toFixed(1)} h ${span} a ${r},${r} 0 0 1 0,${h} h -${span} a ${r},${r} 0 0 1 0,-${h} Z`;
+        const left = x - width / 2;
+        // Closed rounded rungs make Fill a real opacity control. The ladder
+        // stands on the floor, one rung a pitch, and only the top rung rides
+        // the crest: laid down from the crest, every rung of a column slid
+        // whenever the crest moved, and on a light window that field of
+        // moving dashes flashed over half the graph in 92 % of the frames
+        // (the scene flash meter, 2026-12-16).
+        if (y + thickness < baseline) {
+          path += rung(left, y);
+        }
+        // A floor rung closer than this under the crest's would read as
+        // one thick rung; it is left out instead.
+        const clearance = pitch * 0.6;
+        for (let at = baseline - thickness; at >= y + clearance; at -= pitch) {
+          path += rung(left, at);
         }
       }
       return path.trim();
@@ -503,30 +508,6 @@ const drawGraphForm = ({
           y + length
         ).toFixed(1)}`;
       }
-      return path;
-    }
-
-    // A bridge. Top chord along the peaks, bottom chord on the floor, and a
-    // cross-brace in every bay — the spectrum drawn as the thing that would
-    // have to be built to hold it up.
-    case 'truss': {
-      const road = createTrussRoad(figure);
-      const joints = road.filter((_point, index) => index % 8 === 0);
-      let path = `${polyline(road)} M ${figure[0][0]},${baseline} H ${figure[figure.length - 1][0]}`;
-      for (let index = 0; index < figure.length - 1; index += 1) {
-        const [x, y] = joints[index];
-        const [nextX, nextY] = joints[index + 1];
-        path += ` M ${x.toFixed(1)},${y.toFixed(1)} V ${baseline.toFixed(1)}`;
-        path +=
-          index % 2 === 0
-            ? ` M ${x.toFixed(1)},${y.toFixed(1)} L ${nextX.toFixed(1)},${baseline.toFixed(1)}`
-            : ` M ${x.toFixed(1)},${baseline.toFixed(1)} L ${nextX.toFixed(1)},${nextY.toFixed(1)}`;
-      }
-      const last = joints[joints.length - 1];
-      path += ` M ${last[0].toFixed(1)},${last[1].toFixed(1)} V ${baseline.toFixed(1)}`;
-      // Filled or not, the truss is open: the bridge's "filled" variant is
-      // its towers and piers going solid, and the water under the deck
-      // stays in view.
       return path;
     }
 

@@ -8,6 +8,7 @@ import { useEffect, useRef } from 'react';
 import { isFluidEngineBuiltIn } from 'common/platformCapabilities';
 import { useMacAudioPermission } from '../audio/useMacAudioPermission';
 import CompactFrame from '../components/CompactFrame';
+import { DockedNotice } from '../components/NoticeDock';
 import MenuIcon from '../icons/MenuIcon';
 import { useTranslation } from '../utils/I18nContext';
 import windowCapabilities from '../utils/windowCapabilities';
@@ -30,33 +31,39 @@ const MacCapturePermissionNotice = ({ onHide }: { onHide: () => void }) => {
     window.electron.ipcRenderer.openMacAudioPrivacy().catch(() => undefined);
   };
   return (
-    <CompactFrame
-      className="audio-restart-notice"
-      role="status"
-      aria-modal={undefined}
-      tone="warn"
-      icon={<MenuIcon name="alert" />}
-      title={t('notice.captureFailed')}
-      titleId="capture-failed-title"
-      onClose={onHide}
-      closeLabel={t('app.dismiss')}
-      actions={
-        <>
-          <button
-            type="button"
-            className="button small subtle"
-            onClick={onHide}
-          >
-            {t('app.dismiss')}
-          </button>
-          <button type="button" className="button small" onClick={openPrivacy}>
-            {t('engineHealth.openMacPrivacy')}
-          </button>
-        </>
-      }
-    >
-      <p>{t('notice.captureNeedsMacPermission')}</p>
-    </CompactFrame>
+    <DockedNotice>
+      <CompactFrame
+        className="audio-restart-notice"
+        role="status"
+        aria-modal={undefined}
+        tone="warn"
+        icon={<MenuIcon name="alert" />}
+        title={t('notice.captureFailed')}
+        titleId="capture-failed-title"
+        onClose={onHide}
+        closeLabel={t('app.dismiss')}
+        actions={
+          <>
+            <button
+              type="button"
+              className="button small subtle"
+              onClick={onHide}
+            >
+              {t('app.dismiss')}
+            </button>
+            <button
+              type="button"
+              className="button small"
+              onClick={openPrivacy}
+            >
+              {t('engineHealth.openMacPrivacy')}
+            </button>
+          </>
+        }
+      >
+        <p>{t('notice.captureNeedsMacPermission')}</p>
+      </CompactFrame>
+    </DockedNotice>
   );
 };
 

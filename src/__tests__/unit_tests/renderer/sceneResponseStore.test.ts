@@ -88,7 +88,7 @@ describe('a listener’s attack and release for a Plus visualizer', () => {
     window.localStorage.setItem(
       STORAGE_KEY,
       JSON.stringify({
-        [LOOK]: { attack: 'fast', release: 700, sensitivity: 3 },
+        [LOOK]: { attack: 'fast', release: 700, depth: 3 },
         'premium:alpine': 'loud',
       }),
     );

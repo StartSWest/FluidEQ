@@ -29,6 +29,19 @@ const app: Partial<Dictionary> = {
   'recovery.quit': '終了',
   'recovery.copy': '詳細をコピー',
   'recovery.history': '過去のエラー',
+  'startFailure.title': 'FluidEQ を起動できませんでした',
+  'startFailure.lead':
+    '起動中に何度も続けて終了したため、再試行を止めました。レポートを送ると修正に役立ちます。前回のレポート以降のログが含まれ、個人情報は取り除かれます。',
+  'startFailure.cause': '問題の内容',
+  'startFailure.unknown': 'エラーは記録されていません。',
+  'startFailure.send': 'レポートを送信',
+  'startFailure.sent':
+    'レポートをクリップボードにコピーし、送信用のページを開きました。ありがとうございます。',
+  'startFailure.sendFailed':
+    'レポートを作成できませんでした。ログフォルダーを開いてログを添付してください。',
+  'startFailure.logs': 'ログフォルダーを開く',
+  'startFailure.retry': 'もう一度試す',
+  'startFailure.quit': '終了',
   'app.tagline': 'あなたの音を、どの機器でも、自動で。',
   'app.knob.type': 'クリックして値を入力',
   'app.actions': 'FluidEQ の操作',
@@ -39,106 +52,42 @@ const app: Partial<Dictionary> = {
   'app.menu.importEq': 'EQ 設定を読み込む…',
   'app.menu.importConvolution': 'インパルス応答を読み込む…',
   'app.menu.restartAudio': 'Windows オーディオを再起動',
+  'app.menu.engineKey': 'オン/オフキー…',
+  'engineKey.title': 'オン/オフキー',
+  'engineKey.body':
+    'FluidEQ エンジンをオフにして再びオンにするキーを押してください。ゲーム中を含め、どのプログラムからでも使えます。',
+  'engineKey.field': 'キー',
+  'engineKey.waiting': 'キーを押してください',
+  'engineKey.none': 'キーなし',
+  'engineKey.use': '{key} を使う',
+  'engineKey.useKey': 'このキーを使う',
+  'engineKey.problem.invalid':
+    '文字、数字、または F1〜F24 を Ctrl、Alt、Shift と組み合わせてください。',
+  'engineKey.problem.modifier':
+    'ほかのプログラムの邪魔にならないよう、Ctrl か Alt を加えてください。',
+  'engineKey.problem.altgr':
+    '多くのキーボードでは Ctrl + Alt と文字で € などが入力されます。Ctrl + Shift を試してください。',
+  'engineKey.problem.taken':
+    '{key} はすでにほかのプログラムが使っています。別のキーを試してください。',
+  'engineKey.toast.off': 'FluidEQ オフ',
+  'engineKey.toast.offDetail': '何も処理されていません',
+  'engineKey.toast.on': 'FluidEQ オン',
+  'engineKey.toast.onDetail': 'いつものサウンドのまま',
   'engine.apo.reconfigure': 'Equalizer APO を再設定',
   'engine.apo.settings': 'Equalizer APO の設定',
   'app.menu.support': 'プロジェクトを支援する',
   'app.menu.fix': '修復',
   'app.menu.reportProblem': '問題を報告',
   'app.menu.about': '{product} について…',
-  'app.processes.menu': 'プロセス…',
   'app.menu.resetSettings': 'すべての設定をリセット…',
   'settingsReset.title': 'すべての設定をリセットしますか？',
   'settingsReset.body':
-    'グラフとビジュアライザー、ウィンドウの色、プレーヤー、ライブラリ、各ページで開いていた場所、アニメーション、Windows と一緒に起動、デスクトップの背景、ダイナミック ライティングが、FluidEQ を新しくインストールしたときの状態に戻ります。',
+    'グラフとシーン、ウィンドウの色、プレーヤー、ライブラリ、各ページで開いていた場所、アニメーション、Windows と一緒に起動、ダイナミック ライティングが、FluidEQ を新しくインストールしたときの状態に戻ります。',
   'settingsReset.kept':
     'EQ、プリセット、カーブ、DSP はそのまま残ります。出力、オーディオ エンジン、言語、保存したものもすべてそのままです。',
   'settingsReset.action': '設定をリセット',
   'settingsReset.failed':
     '設定をリセットできませんでした。もう一度お試しください。',
-  'app.processes.eyebrow': 'プロセス',
-  'app.processes.hint':
-    'これらはすべて同じプログラムなので、Windows はどれもアプリ名で表示します。ここでは各プロセスが FluidEQ のために実際に何をしているかを示します。',
-  'app.processes.hintSplit':
-    '分かれているのは意図的です。画面、描画、音がそれぞれ独立して動くので、ウィンドウが忙しくても音楽は止まらず、どこか一つの不具合が全体を巻き込むこともありません。',
-  'app.processes.process': 'プロセス',
-  'app.processes.pid': 'PID',
-  'app.processes.memory': 'メモリ',
-  'app.processes.cpu': 'CPU',
-  'app.processes.thisWindow': 'このウィンドウ',
-  'app.processes.total': '合計 {megabytes} MB、CPU {cpu}%。',
-  'app.processes.unmeasured': 'ダッシュはまだ計測されていない値です。',
-  'app.processes.scene':
-    '{place}：{name}、1 フレーム {ms} ms・{fps} fps、{drawn} で描いて {shown} に表示',
-  'app.processes.sceneRate':
-    '{place}：{name}、{fps} fps、{drawn} で描いて {shown} に表示',
-  'app.processes.place.graph': 'グラフのビジュアライザー',
-  'app.processes.place.studio': 'スタジオのステージ',
-  'app.processes.name.window': '画面',
-  'app.processes.what.window':
-    'いま見ているウィンドウです。カーブ、ライブラリ、プレーヤー、すべての操作部。ウィンドウごとに 1 プロセスなので、重い再描画が音を止めることはありません。シーンはこの中の専用スレッドで動くので、重いシーンでも操作部は止まりません。',
-  'app.processes.name.core': 'アプリ本体',
-  'app.processes.what.core':
-    'ウィンドウを持たない部分です。設定を保持し、オーディオデバイスとシステムのイコライザーとやり取りし、更新を確認し、この一覧のほかのプロセスを起動します。',
-  'app.processes.name.engine': 'オーディオエンジン (C++)',
-  'app.processes.what.engine':
-    'FluidEQ 自前のエンジンです。再生するものをデコードし、そのままイコライザーを適用します。別のプログラムなので、Windows はほかとは離れた場所に表示します。',
-  'app.processes.name.graphics': 'グラフィックス',
-  'app.processes.what.graphics':
-    '画面上のすべてをグラフィックスカードで描きます。スペクトラム、カーブ、あらゆるアニメーション、そしてシーン。何かが動いていれば動作します。ここではモデルは動きません。',
-  'app.processes.name.desktop': 'デスクトップ ビジュアライザー',
-  'app.processes.what.desktop':
-    'モニターのデスクトップの背景として描かれるシーンで、このウィンドウとは別に動きます。表示しているモニターごとに 1 つです。ウィンドウがそのモニターを覆っている間や PC がロックされている間は一時停止します。',
-  'app.processes.name.desktopHost': 'デスクトップ ビジュアライザーの補助',
-  'app.processes.what.desktopHost':
-    'そのモニターのデスクトップ ビジュアライザーをアイコンの後ろに置き、ウィンドウが画面を覆ったことを知らせます。表示しているモニターごとに 1 つです。',
-  'app.processes.name.shareCapture': '音声のキャプチャ',
-  'app.processes.what.shareCapture':
-    'この PC で鳴っている音をイコライザーの前でキャプチャし、「音声を共有」タブ、2 つめの出力、スマート EQ に渡します。これらのどれかを使っている間だけ動作します。',
-  'app.processes.name.sharePlayback': '共有された音声の再生',
-  'app.processes.what.sharePlayback':
-    '別の FluidEQ がこの PC に共有している音を再生し、音声キャプチャを起動します。これにより、この PC が送る音にその音が戻って混ざることはありません。これらのどれかを使っている間だけ動作します。',
-  'app.processes.name.volume': 'システムの音量',
-  'app.processes.what.volume':
-    'FluidEQ の音量スライダーのために Windows の音量とミュートを追い、スライダーを動かすと音量を設定します。スライダーが画面にある間だけ動作します。',
-  'app.processes.name.games': 'ゲームの検出',
-  'app.processes.what.games':
-    'どのプログラムが前面にあるかを FluidEQ に伝え、ゲームに切り替えたその瞬間にゲーム専用の音にします。ゲームに専用の音が設定されているときか、「ゲームプリセット」ページを開いているときだけ動作します。',
-  'app.processes.name.outputs': '出力の監視',
-  'app.processes.what.outputs':
-    '出力の接続・取り外し・変更を Windows が知らせるのを受け取り、ウィンドウが隠れていても FluidEQ がその出力のプロファイルに切り替わるようにします。FluidEQ が動いている間は動作します。',
-  'app.processes.name.mediaWatch': 'ほかのアプリのメディア',
-  'app.processes.what.mediaWatch':
-    'Spotify やブラウザー、ほかのプレーヤーが再生しているものを読み取り、プレーヤー バーで表示・操作できるようにします。FluidEQ が必要としなくなると終了します。',
-  'app.processes.name.models': 'カラオケモデル',
-  'app.processes.what.models':
-    '曲をカラオケ用に準備するとき、声を音楽から分離し、歌の音程を追います。初めて必要になったときに起動し、別に動くので、モデルが失敗してもアプリは巻き込まれません。',
-  'app.processes.name.libraryScan': 'ライブラリのスキャン',
-  'app.processes.what.libraryScan':
-    'ライブラリが音楽フォルダーをスキャンする間、タグ、長さ、カバーアートを読み取ります。スキャンのたびに起動し、終わると閉じます。',
-  'app.processes.name.sound': 'ブラウザーの音',
-  'app.processes.what.sound':
-    'Chromium 自身の音声で、「オンラインメディア」タブやページが鳴らす音に使われます。あなたの音楽はここを通りません。',
-  'app.processes.name.network': 'ネットワーク',
-  'app.processes.what.network':
-    '更新の確認、ジャケット画像、「オンラインメディア」タブが読み込むすべて。この一覧のほかのプロセスはネットワークに触れません。',
-  'app.processes.name.devices': 'デバイス一覧',
-  'app.processes.what.devices':
-    'アプリが Windows にオーディオデバイスの一覧を求めると Chromium が起動します。同じ問い合わせがビデオデバイスも列挙するためです。カメラを開くことも、何かを録画することもありません。',
-  'app.processes.name.page': 'ウェブページ',
-  'app.processes.what.page':
-    '「オンラインメディア」タブで開いているページです。画面とは別の、独自のプロセスで動きます。',
-  'app.processes.name.systemEngine': 'FluidEQ エンジン (Windows オーディオ)',
-  'app.processes.what.systemEngine':
-    'Windows 自身のオーディオサービスの中で動くイコライザーで、聞こえるすべての音に適用されます。このサービスはサウンドカードのエフェクトと共有されているため、メモリと CPU は表示しますが合計には加えません。',
-  'app.processes.name.meter': 'プロセスメーター',
-  'app.processes.what.meter':
-    'この一覧の数値をタスク マネージャーと同じ方法で計測するので、合計が正しくなります。この一覧を開いている間だけ動作します。',
-  'app.processes.name.lighting': 'ダイナミック ライティング',
-  'app.processes.what.lighting':
-    'シーンの色を Windows Dynamic Lighting 対応デバイスに渡します。ライティングがオンのときか、そのページを開いているときだけ動作します。',
-  'app.processes.name.helper': '補助サービス',
-  'app.processes.what.helper':
-    '必要に応じて起動する Chromium のサービスです。FluidEQ が名前を指定して求めることはありません。',
   'app.menu.reinstallApp': '{product} を再インストール…',
   'app.menu.fixAudio': 'オーディオの問題を修復…',
   'engine.apo.reinstall': 'Equalizer APO を再インストール…',
@@ -233,9 +182,6 @@ const app: Partial<Dictionary> = {
   'app.media.previous': '前のトラック',
   'app.media.playPause': '再生または一時停止',
   'app.media.next': '次のトラック',
-  'app.media.previousAria': 'このパソコンで再生中のものを前のトラックへ',
-  'app.media.playPauseAria': 'このパソコンで再生中のものを再生または一時停止',
-  'app.media.nextAria': 'このパソコンで再生中のものを次のトラックへ',
   'app.dismiss': '閉じる',
   'common.search': '検索…',
   'common.recentSearches': '最近の検索',
@@ -253,19 +199,29 @@ const app: Partial<Dictionary> = {
   'tabs.aria': 'サウンド作業領域',
   'tabs.eq': 'EQ',
   'tabs.eqMain': 'バンド',
-  'tabs.presets': 'EQ プリセット',
+  'tabs.presets': 'ヘッドホン補正',
   'tabs.convolution': 'コンボリューション',
   'tabs.config': 'Config',
   'tabs.media': 'オンラインメディア',
   'tabs.mediaShort': 'メディア',
   'tabs.karaoke': 'カラオケ',
-  'tabs.plus': 'ビジュアライザー',
+  'tabs.plus': 'ストア',
+  'tabs.plusTab': 'Plus',
   'tabs.scrollBack': 'タブを前へスクロール',
   'tabs.scrollForward': 'タブを後へスクロール',
   'notice.apoReconfigured':
     'Equalizer APO がインストールまたは再設定されました。音が出ない場合は PC を再起動せず、Windows オーディオを再起動してください。',
   'notice.restartNow': 'いますぐオーディオを再起動',
   'notice.importComplete': '読み込みが完了しました',
+  'notice.profileRecovered.title': '出力のプロファイルが見つかりませんでした',
+  'notice.profileRecovered.titleMany':
+    'いくつかの出力のプロファイルが見つかりませんでした',
+  'notice.profileRecovered.copied':
+    '「{missing}」が見つからなかったため、別の出力からコピーを戻しました。',
+  'notice.profileRecovered.own':
+    '「{missing}」が見つからなかったため、「{now}」で再生しています。',
+  'notice.profileRecovered.new':
+    '「{missing}」が見つからなかったため、新しい空のプロファイル「{now}」から始めます。',
   'notice.apoReconfiguredTitle': 'Equalizer APO が変更されました',
   'notice.captureFailed': 'ライブ出力を開始できませんでした',
   'notice.captureFailedBody':
@@ -314,6 +270,20 @@ const app: Partial<Dictionary> = {
   'sidebar.systemEq': 'システム EQ',
   'sidebar.state.on': '{engine} · オン',
   'sidebar.state.off': 'オフ',
+  'sidebar.state.onShort': 'オン',
+  'sidebar.punch': 'パンチ',
+  'sidebar.punch.hint':
+    '音楽をリミッターにどれだけ押し込むかを決めます。打音の間が厚くなり、上限は決して超えません。0 では「自動ノーマライズ」だけが働きます。',
+  'sidebar.punch.return': '打音のあとの音楽の戻り方',
+  'sidebar.punch.tight': 'タイト',
+  'sidebar.punch.tightHint': 'タイト: 打音のたびにすぐ戻ります',
+  'sidebar.punch.breathe': 'ブリーズ',
+  'sidebar.punch.breatheHint': 'ブリーズ: 拍に合わせてふくらむように戻ります',
+  'sidebar.punch.needsFluid': 'パンチは FluidEQ エンジンで働きます',
+  'sidebar.punch.needsAuto':
+    'パンチは「自動ノーマライズ」がオンのときに働きます',
+  'sidebar.punch.needsEngine':
+    'パンチには新しいエンジンが必要です。エンジンを更新してください',
   'sidebar.state.notOnOutput': 'この出力では動作していません',
   'sidebar.preamp': 'プリアンプ',
   'sidebar.autoLabel': '自動',
@@ -407,8 +377,8 @@ const app: Partial<Dictionary> = {
     'システム設定 → 一般 → ログイン項目で FluidEQ を許可してください',
   // The settings a visualizer has, grouped the same way and in the same
   // order wherever they are offered — see `common/settingsGroups.ts`.
-  'settings.group.picture': '画面',
-  'settings.group.visualizer': 'ビジュアライザー',
+  'settings.group.picture': 'グラフ',
+  'settings.group.visualizer': 'シーン',
   'settings.group.drawing': '描き方',
   'settings.group.thisView': 'この表示',
   'settings.group.studioOnly': 'スタジオだけ',

@@ -24,7 +24,7 @@ import { ErrorCode } from '../../common/errors';
 import { TSuccess } from '../../renderer/utils/equalizerApi';
 import { save } from '../flush';
 import mainText from '../mainText';
-import type { TReplySink } from '../updatePath';
+import type { TReplySink } from '../updateReply';
 import onWindowMessage from './windowMessages';
 import type { IEqualizerSnapshot } from '../../common/outputSettings';
 

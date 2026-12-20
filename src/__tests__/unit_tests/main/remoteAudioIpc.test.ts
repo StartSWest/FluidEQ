@@ -8,6 +8,7 @@ const handlers = new Map<string, (...args: unknown[]) => unknown>();
 const mockStartRemoteAudioHostSession = jest.fn();
 const mockRawSharing = jest.fn().mockResolvedValue(undefined);
 const mockCapture = jest.fn().mockResolvedValue({ close: jest.fn() });
+const mockRawCapture = jest.fn();
 
 jest.mock('electron', () => ({
   BrowserWindow: class {},
@@ -57,7 +58,7 @@ jest.mock('../../../main/remoteAudioCredentials', () => ({
 }));
 jest.mock('../../../main/remoteAudioCapture', () => ({
   startNetworkCapture: (...args: unknown[]) => mockCapture(...args),
-  startRawSourceCapture: jest.fn(),
+  startRawSourceCapture: (...args: unknown[]) => mockRawCapture(...args),
 }));
 jest.mock('../../../main/remoteAudioHostSession', () => ({
   __esModule: true,
@@ -77,11 +78,21 @@ import path from 'path';
 // eslint-disable-next-line import/first
 import type { BrowserWindow } from 'electron';
 // eslint-disable-next-line import/first
-import { registerRemoteAudioIpc } from '../../../main/ipc/remoteAudio';
+import log from 'electron-log';
+// eslint-disable-next-line import/first
+import {
+  isRemoteAudioActive,
+  registerRemoteAudioIpc,
+} from '../../../main/ipc/remoteAudio';
 // eslint-disable-next-line import/first
 import createRemoteAudioLan from '../../../main/remoteAudioLan';
 // eslint-disable-next-line import/first
-import { encodePairingCode } from '../../../main/remoteAudioLanProtocol';
+import { AudioWorkerStopped } from '../../../main/shareAudio/host';
+// eslint-disable-next-line import/first
+import {
+  computerIdOf,
+  encodePairingCode,
+} from '../../../main/remoteAudioLanProtocol';
 // eslint-disable-next-line import/first
 import { windowsAudioRestarted } from '../../../main/windowsAudioRestarts';
 
@@ -98,6 +109,7 @@ describe.each(['win32', 'darwin'])(
     };
     const codeOf = (secret: string, name: string) =>
       encodePairingCode(['192.168.1.20'], 49_100, secret, name);
+    let dispose: () => void = () => undefined;
 
     beforeAll(() =>
       Object.defineProperty(process, 'platform', { value: platform }),
@@ -113,9 +125,94 @@ describe.each(['win32', 'darwin'])(
       mockStartRemoteAudioHostSession.mockResolvedValue(hostSession);
       mockRawSharing.mockReset().mockResolvedValue(undefined);
       mockCapture.mockReset().mockResolvedValue({ close: jest.fn() });
-      registerRemoteAudioIpc({
+      dispose = registerRemoteAudioIpc({
         getMainWindow: () => window as unknown as BrowserWindow,
         userDataDir: 'C:\\FluidEQ-test',
+      });
+    });
+    afterEach(() => dispose());
+
+    describe('a start FluidEQ quits in the middle of', () => {
+      it('starts as usual when nothing stops it', async () => {
+        const error = jest.spyOn(log, 'error');
+        await expect(
+          handlers.get('remote-audio-lan-start')?.({}, false),
+        ).resolves.toEqual(
+          expect.objectContaining({ details: hostSession.details }),
+        );
+        expect(error).not.toHaveBeenCalled();
+      });
+
+      it('answers cancelled and logs no error when the quit stops the worker', async () => {
+        // The dev app's restarts logged "the local link could not start" and
+        // an Electron handler error for each of these (2026-11-13).
+        const error = jest.spyOn(log, 'error');
+        const info = jest
+          .spyOn(log, 'info')
+          .mockImplementation(() => undefined);
+        mockStartRemoteAudioHostSession.mockRejectedValueOnce(
+          new AudioWorkerStopped(true),
+        );
+        await expect(
+          handlers.get('remote-audio-lan-start')?.({}, false),
+        ).resolves.toEqual({ cancelled: true });
+        expect(error).not.toHaveBeenCalled();
+        // Exactly one line, the quiet one.
+        expect(info.mock.calls).toEqual([
+          [
+            'Share Audio: local link start cancelled, FluidEQ closing or restarting',
+          ],
+        ]);
+        info.mockRestore();
+      });
+
+      it('answers failed, in one warning with no stack, when the system refuses it', async () => {
+        const warn = jest
+          .spyOn(log, 'warn')
+          .mockImplementation(() => undefined);
+        const error = jest.spyOn(log, 'error');
+        mockStartRemoteAudioHostSession.mockRejectedValueOnce(
+          Object.assign(new Error('operation failed'), {
+            code: 'EACCES',
+            syscall: 'listen',
+          }),
+        );
+        await expect(
+          handlers.get('remote-audio-lan-start')?.({}, false),
+        ).resolves.toEqual({ failed: true });
+        expect(warn).toHaveBeenCalledTimes(1);
+        expect(warn.mock.calls[0]).toHaveLength(1);
+        expect(warn.mock.calls[0][0]).toContain(
+          'the system refused it (EACCES on listen)',
+        );
+        expect(error).not.toHaveBeenCalled();
+        warn.mockRestore();
+      });
+
+      it('answers failed, and logs the bug with its stack, when the worker dies on its own', async () => {
+        const error = jest
+          .spyOn(log, 'error')
+          .mockImplementation(() => undefined);
+        mockStartRemoteAudioHostSession.mockRejectedValueOnce(
+          new AudioWorkerStopped(false),
+        );
+        await expect(
+          handlers.get('remote-audio-lan-start')?.({}, false),
+        ).resolves.toEqual({ failed: true });
+        expect(error).toHaveBeenCalledTimes(1);
+        expect(error).toHaveBeenCalledWith(
+          expect.stringContaining(
+            'the Share Audio service stopped while it was starting (a bug)',
+          ),
+          expect.any(AudioWorkerStopped),
+        );
+        error.mockRestore();
+        // And a later start, on the next real signal, starts again.
+        await expect(
+          handlers.get('remote-audio-lan-start')?.({}, false),
+        ).resolves.toEqual(
+          expect.objectContaining({ details: hostSession.details }),
+        );
       });
     });
 
@@ -187,15 +284,22 @@ describe.each(['win32', 'darwin'])(
       );
     });
 
-    it('saves nothing for a code that is not one', async () => {
+    it('saves nothing for a code that is not one, and says so in the answer', async () => {
+      const info = jest.spyOn(log, 'info').mockImplementation(() => undefined);
       lan.join.mockImplementation(() => {
         throw new Error('Invalid FluidEQ LAN pairing code.');
       });
 
       await expect(
         handlers.get('remote-audio-lan-join')?.({}, 'not a code'),
-      ).rejects.toThrow('Invalid FluidEQ LAN pairing code.');
+      ).resolves.toEqual({ failed: 'code' });
       expect(credentials.addJoin).not.toHaveBeenCalled();
+      expect(info).toHaveBeenCalledWith(
+        'Share Audio: a pasted code was refused: not a FluidEQ code, or this computer’s own',
+      );
+      // What was pasted is never written.
+      expect(JSON.stringify(info.mock.calls)).not.toContain('not a code"');
+      info.mockRestore();
     });
 
     it('unlinks one computer and nothing else', async () => {
@@ -218,14 +322,51 @@ describe.each(['win32', 'darwin'])(
       await expect(
         handlers.get('remote-audio-lan-reconnect')?.(
           {},
-          { computerId: 'c-id', extra: 'dropped' },
+          {
+            computerId: 'c-id',
+            extra: 'dropped',
+          },
         ),
       ).resolves.toBe(true);
       expect(lan.reconnect).toHaveBeenCalledWith({ computerId: 'c-id' });
+      // Never the unlink: the saved code is what it reconnects with.
       expect(lan.unlink).not.toHaveBeenCalled();
       await expect(
         handlers.get('remote-audio-lan-reconnect')?.({}, 'c-id'),
       ).rejects.toThrow('Invalid Share Audio reconnect.');
+    });
+
+    it('reconnects a computer that is away with its saved code, as a paste', async () => {
+      const yoga = codeOf('y'.repeat(43), 'SWEST-YOGA');
+      credentials.read.mockReturnValue({ joins: [yoga], revoked: [] });
+      await handlers.get('remote-audio-lan-start')?.({}, true);
+      lan.join.mockReset().mockReturnValue({
+        computerId: computerIdOf('y'.repeat(43)),
+        deviceName: 'SWEST-YOGA',
+      });
+
+      await handlers.get('remote-audio-lan-reconnect')?.(
+        {},
+        { computerId: computerIdOf('y'.repeat(43)) },
+      );
+      // A paste is what a computer that unlinked this one still lets in.
+      expect(lan.join).toHaveBeenCalledWith(yoga, true);
+      expect(lan.reconnect).toHaveBeenCalledWith({
+        computerId: computerIdOf('y'.repeat(43)),
+      });
+      expect(lan.join.mock.invocationCallOrder[0]).toBeLessThan(
+        lan.reconnect.mock.invocationCallOrder[0],
+      );
+
+      // A computer with no saved code, or a link that is up, only reconnects.
+      lan.join.mockClear();
+      await handlers.get('remote-audio-lan-reconnect')?.(
+        {},
+        { computerId: computerIdOf('q'.repeat(43)) },
+      );
+      await handlers.get('remote-audio-lan-reconnect')?.({}, { peerId: 'p-1' });
+      expect(lan.join).not.toHaveBeenCalled();
+      expect(lan.reconnect).toHaveBeenCalledTimes(3);
     });
 
     it('tells a new window about the links already up, but never a past press', async () => {
@@ -297,8 +438,6 @@ describe.each(['win32', 'darwin'])(
       userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'fluideq-links-'));
     });
     afterAll(() => fs.rmSync(userDataDir, { recursive: true, force: true }));
-    // Dispose each registration so a previous test cannot hear a later restart.
-    let dispose: () => void = () => undefined;
     const sent: [string, unknown][] = [];
     const window = {
       isDestroyed: () => false,
@@ -306,6 +445,9 @@ describe.each(['win32', 'darwin'])(
         send: (channel: string, value: unknown) => sent.push([channel, value]),
       },
     };
+    // Each test's Share Audio goes with it: one left registered would answer
+    // a restart of Windows audio in the next test as well.
+    let dispose: () => void = () => undefined;
 
     beforeEach(() => {
       Object.defineProperty(process, 'platform', { value: platform });
@@ -318,6 +460,7 @@ describe.each(['win32', 'darwin'])(
       });
       mockRawSharing.mockReset().mockResolvedValue(undefined);
       mockCapture.mockReset().mockResolvedValue({ close: jest.fn() });
+      mockRawCapture.mockReset();
       credentials.read.mockReturnValue({ joins: [], revoked: [] });
       mockStartRemoteAudioHostSession.mockResolvedValue(hostSession);
       lan.join.mockReturnValue({ computerId: 'r-id', deviceName: 'Receiver' });
@@ -379,18 +522,20 @@ describe.each(['win32', 'darwin'])(
       expect(mockCapture).toHaveBeenCalledTimes(1);
       sent.length = 0;
 
+      // What every engine switch does once its helper has Windows audio back.
       windowsAudioRestarted();
       await settle();
 
       // Windows' audio-service lifecycle must not reopen a Mac process tap.
       expect(firstClose).toHaveBeenCalledTimes(platform === 'win32' ? 1 : 0);
       expect(mockCapture).toHaveBeenCalledTimes(platform === 'win32' ? 2 : 1);
-      expect(sent.map(([channel]) => channel)).toContain(
-        'remote-audio-lan-resume',
-      );
       expect(
         sent.some(([channel]) => channel === 'remote-audio-lan-sending'),
       ).toBe(platform === 'win32');
+      expect(sent.map(([channel]) => channel)).toContain(
+        'remote-audio-lan-resume',
+      );
+      // The network was never down: no link is looked for again.
       expect(lan.retry).not.toHaveBeenCalled();
     });
 
@@ -492,6 +637,128 @@ describe.each(['win32', 'darwin'])(
         peerId: 'peer',
         signal: { kind: 'stream-mode', mode: 'video', duplex },
       });
+
+    it('holds unattended updates during sending, including capture startup, and releases after disconnect', async () => {
+      let finish: (value: { close: () => void }) => void = () => undefined;
+      mockCapture.mockReturnValue(
+        new Promise((resolve) => {
+          finish = resolve;
+        }),
+      );
+      expect(isRemoteAudioActive()).toBe(false);
+      const onSignal = await linkJoined();
+      await settle();
+      expect(isRemoteAudioActive()).toBe(true);
+      onSignal({ peerId: 'peer', signal: { kind: 'stop' } });
+      expect(isRemoteAudioActive()).toBe(false);
+      const close = jest.fn();
+      finish({ close });
+      await settle();
+      expect(close).toHaveBeenCalledTimes(1);
+    });
+
+    it('holds unattended updates for receive-only sound and releases when that computer pauses', async () => {
+      const onSignal = await linkJoined();
+      await handlers.get('remote-audio-lan-switches')?.({}, 'Receiver', {
+        send: false,
+        play: true,
+        paused: false,
+        volume: 1,
+      });
+      expect(isRemoteAudioActive()).toBe(false);
+      arrive(1);
+      expect(isRemoteAudioActive()).toBe(true);
+      await handlers.get('remote-audio-lan-start')?.({}, true);
+      expect(isRemoteAudioActive()).toBe(true);
+      theySay(onSignal, { sends: false, plays: false, paused: true });
+      expect(isRemoteAudioActive()).toBe(false);
+    });
+
+    it('removes its audio activity owner when disposed', async () => {
+      await linkJoined();
+      expect(isRemoteAudioActive()).toBe(true);
+      dispose();
+      expect(isRemoteAudioActive()).toBe(false);
+    });
+
+    const deferredRawCapture = () => {
+      let complete: (capture: { close: () => void }) => void = () => undefined;
+      let fail: (error: Error) => void = () => undefined;
+      const ready = new Promise<{ close: () => void }>((resolve, reject) => {
+        complete = resolve;
+        fail = reject;
+      });
+      return { ready, resolve: complete, reject: fail };
+    };
+    const rawCapture = (enabled: boolean) => {
+      const handler = handlers.get('raw-source-capture');
+      if (!handler) {
+        throw new Error('No raw-source capture handler');
+      }
+      return Promise.resolve(handler({ sender: window.webContents }, enabled));
+    };
+
+    it('closes an obsolete raw capture without replacing the newer capture', async () => {
+      const first = deferredRawCapture();
+      const second = deferredRawCapture();
+      mockRawCapture
+        .mockReturnValueOnce(first.ready)
+        .mockReturnValueOnce(second.ready);
+      const openingFirst = rawCapture(true);
+      await rawCapture(false);
+      const openingSecond = rawCapture(true);
+      const oldClose = jest.fn();
+      const newClose = jest.fn();
+      second.resolve({ close: newClose });
+      expect(await openingSecond).toBe(true);
+      first.resolve({ close: oldClose });
+      expect(await openingFirst).toBe(false);
+      expect(oldClose).toHaveBeenCalledTimes(1);
+      expect(newClose).not.toHaveBeenCalled();
+      await rawCapture(false);
+      expect(newClose).toHaveBeenCalledTimes(1);
+    });
+
+    it('keeps a new raw capture opening when an obsolete opening rejects', async () => {
+      const first = deferredRawCapture();
+      const second = deferredRawCapture();
+      mockRawCapture
+        .mockReturnValueOnce(first.ready)
+        .mockReturnValueOnce(second.ready);
+      const openingFirst = rawCapture(true);
+      await rawCapture(false);
+      const openingSecond = rawCapture(true);
+      first.reject(new Error('old device failed'));
+      expect(await openingFirst).toBe(false);
+      expect(rawCapture(true)).toBe(openingSecond);
+      expect(mockRawCapture).toHaveBeenCalledTimes(2);
+      const close = jest.fn();
+      second.resolve({ close });
+      expect(await openingSecond).toBe(true);
+      await rawCapture(false);
+      expect(close).toHaveBeenCalledTimes(1);
+    });
+
+    it('ignores an obsolete raw capture failure after a restart', async () => {
+      const oldClose = jest.fn();
+      const newClose = jest.fn();
+      mockRawCapture
+        .mockResolvedValueOnce({ close: oldClose })
+        .mockResolvedValueOnce({ close: newClose });
+      expect(await rawCapture(true)).toBe(true);
+      const oldFailure = mockRawCapture.mock.calls[0][1] as () => void;
+      await rawCapture(false);
+      expect(await rawCapture(true)).toBe(true);
+      oldFailure();
+      expect(newClose).not.toHaveBeenCalled();
+      expect(sent.map(([channel]) => channel)).not.toContain('raw-source-lost');
+      const currentFailure = mockRawCapture.mock.calls[1][1] as () => void;
+      currentFailure();
+      expect(newClose).toHaveBeenCalledTimes(1);
+      expect(
+        sent.filter(([channel]) => channel === 'raw-source-lost'),
+      ).toHaveLength(1);
+    });
 
     it('tells the window again when the sound comes back after the other computer paused', async () => {
       const onSignal = await linkJoined();

@@ -9,6 +9,7 @@ import {
   FLUIDEQ_CREATOR_ID,
   MAX_GALLERY_QUERY,
   parseGalleryRow,
+  versionLineIn,
   parseVersionRow,
   parsePublishedRow,
   parseVersionFloorRow,
@@ -77,7 +78,7 @@ describe('a gallery row', () => {
   });
 
   it.each([
-    ['a category not on the list', { category: 'weapons' }],
+    ['no category', { category: '' }],
     ['a swatch that is not colours', { swatch: ['red', 'blue'] }],
     ['a swatch of one colour', { swatch: ['#000000'] }],
     ['no English name', { names: { es: 'Ciudad' } }],
@@ -88,6 +89,31 @@ describe('a gallery row', () => {
     ['no version', { version: 0 }],
   ])('drops a row with %s', (_label, over) => {
     expect(parseGalleryRow(row(over))).toBeUndefined();
+  });
+
+  it('files a category newer than this app under abstract, never losing the scene', () => {
+    // `spectrums` came after the first eight (2026-12-10), and an app that
+    // dropped the row would have shown nobody the scene until they updated.
+    expect(parseGalleryRow(row({ category: 'newer' }))?.category).toBe(
+      'abstract',
+    );
+    expect(parseGalleryRow(row({ category: 'spectrums' }))?.category).toBe(
+      'spectrums',
+    );
+    // What the server says to an app of any age, and the real ones beside.
+    expect(
+      parseGalleryRow(
+        row({ category: 'abstract', categories: ['spectrums', 'water'] }),
+      ),
+    ).toMatchObject({ category: 'spectrums', category2: 'water' });
+    expect(
+      parseGalleryRow(
+        row({ category: 'water', categories: ['someday', 'water'] }),
+      ),
+    ).toMatchObject({ category: 'water' });
+    expect(
+      parseGalleryRow(row({ category: 'abstract', categories: ['someday'] })),
+    ).toMatchObject({ category: 'abstract' });
   });
 
   it('cleans every name and drops the ones that do not fit', () => {
@@ -168,6 +194,38 @@ describe('the versions a row carries', () => {
     expect(scene).toBeDefined();
     expect(scene).not.toHaveProperty('versionNote');
     expect(scene).not.toHaveProperty('firstVersion');
+  });
+
+  // Ivan, 2026-11-12: each listener reads the line in their own language.
+  it('keeps the note in every language beside its English line', () => {
+    const lines = { en: 'Peaks stay whole', ja: '山が欠けない' };
+    const scene = parseGalleryRow(
+      row({ version: 4, version_note: lines.en, version_notes: lines }),
+    );
+    expect(scene).toMatchObject({ versionNote: lines.en, versionNotes: lines });
+    // A reader in Japanese reads Japanese; one in German, English.
+    expect(versionLineIn(scene?.versionNote, scene?.versionNotes, 'ja')).toBe(
+      lines.ja,
+    );
+    expect(versionLineIn(scene?.versionNote, scene?.versionNotes, 'de')).toBe(
+      lines.en,
+    );
+  });
+
+  it('reads the English line alone where the server keeps no other languages', () => {
+    const scene = parseGalleryRow(
+      row({ version: 4, version_note: 'Peaks', version_notes: null }),
+    );
+    expect(scene).not.toHaveProperty('versionNotes');
+    expect(versionLineIn(scene?.versionNote, scene?.versionNotes, 'ja')).toBe(
+      'Peaks',
+    );
+    // The control: lines it cannot keep are dropped, the line kept.
+    const odd = parseGalleryRow(
+      row({ version: 4, version_note: 'Peaks', version_notes: { xx: 'y' } }),
+    );
+    expect(odd).toMatchObject({ versionNote: 'Peaks' });
+    expect(odd).not.toHaveProperty('versionNotes');
   });
 
   it('reads a server from before notes as a row without them', () => {

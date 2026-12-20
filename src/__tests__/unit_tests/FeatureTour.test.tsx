@@ -31,6 +31,8 @@ afterEach(() => {
   jest.clearAllMocks();
 });
 
+// The What's New that opens after an update: every slide here is in it,
+// the Scenes tab's own keeping only the Studio's (27ce758f0).
 const showTour = (version = '2.0.0') => {
   const onClose = jest.fn();
   const onOpenTab = jest.fn();
@@ -38,6 +40,7 @@ const showTour = (version = '2.0.0') => {
     <FeatureTour
       version={version}
       slides={featureTourFor(version)}
+      part="sound"
       onClose={onClose}
       onShowReleaseNotes={jest.fn()}
       onOpenTab={onOpenTab}
@@ -56,17 +59,18 @@ describe('the 2.2 Karaoke background entry', () => {
     window.localStorage.removeItem('fluideq-karaoke-stage-background');
   });
 
-  // Second in 2.2, after the walkthrough on the first page.
+  // In the What's New that opens after an update since every slide not about
+  // the Studio left the Scenes tab's (27ce758f0), reached by its rail entry.
   const showKaraokeBackground = () => {
     const shown = showTour('2.2.0');
-    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    goTo('Scenes behind your lyrics');
     return shown;
   };
 
   it('shows the real lyric renderer and selected background control as an inert picture', () => {
     showKaraokeBackground();
     expect(
-      screen.getByRole('heading', { name: 'Visualizers behind your lyrics' }),
+      screen.getByRole('heading', { name: 'Scenes behind your lyrics' }),
     ).toBeInTheDocument();
     const picture = screen.getByRole('img', {
       name: 'The Karaoke background control with a scene behind the lyrics.',
@@ -82,7 +86,7 @@ describe('the 2.2 Karaoke background entry', () => {
       picture.querySelector('.karaoke-workspace__graph-background-toggle'),
     ).toHaveAttribute('aria-pressed', 'true');
     expect(
-      screen.queryByRole('button', { name: 'Turn off visualizer background' }),
+      screen.queryByRole('button', { name: 'Turn off the scene background' }),
     ).not.toBeInTheDocument();
   });
 
@@ -91,7 +95,7 @@ describe('the 2.2 Karaoke background entry', () => {
     const { onOpenTab } = showKaraokeBackground();
     expect(
       screen.getByText(
-        'Choose a look in Styles and visualizers on EQ, then press Use current visualizer as background in Karaoke.',
+        "Choose a look in Styles and scenes on EQ, then press Use the graph's scene or style as background in Karaoke.",
       ),
     ).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Open Karaoke' }));
@@ -177,12 +181,12 @@ it('sends the reader to each ear’s split by the band menu’s own words', () =
   expect(onOpenTab).toHaveBeenCalledWith('eq');
 });
 
-it('shows My curves with the page’s own parts and lands on EQ Presets', () => {
+it('shows My curves with the page’s own parts and lands on Headphone corrections', () => {
   const { onOpenTab } = showTour('2.1.0');
   goTo('Your own list of curves, beside OPRA’s');
   expect(
     screen.getByText(
-      'Open EQ Presets under EQ, choose My curves and press Add curve.',
+      'Open Headphone corrections under EQ, choose My curves and press Add curve.',
     ),
   ).toBeInTheDocument();
   expect(
@@ -198,7 +202,7 @@ it('shows My curves with the page’s own parts and lands on EQ Presets', () => 
   // The picture is the page's own rows, each drawing its own curve: the
   // list before and the list after a curve is saved from Squiglink.
   const picture = screen.getByRole('img', {
-    name: /The EQ Presets page on My curves/,
+    name: /The Headphone corrections page on My curves/,
   });
   expect(picture).toHaveAttribute('inert');
   const turns = Array.from(picture.querySelectorAll('.my-curves-visual__turn'));
@@ -218,7 +222,9 @@ it('shows My curves with the page’s own parts and lands on EQ Presets', () => 
   const after = turns[1].querySelector('.my-curve');
   expect(after).toHaveClass('is-playing');
   expect(after).toHaveTextContent(/^Squiglink curve, /);
-  fireEvent.click(screen.getByRole('button', { name: 'Open EQ Presets' }));
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Open Headphone corrections' }),
+  );
   expect(onOpenTab).toHaveBeenCalledWith('presets');
 });
 
@@ -311,7 +317,7 @@ it('shows the one player the switch opens, over a scene and over a standard visu
   goTo('The whole app in one column');
   // The Backdrop is named as Window colours names it.
   expect(screen.getByText('With a scene, on Backdrop')).toBeInTheDocument();
-  expect(screen.getByText('With a standard visualizer')).toBeInTheDocument();
+  expect(screen.getByText('With a standard look')).toBeInTheDocument();
   expect(
     screen.getByRole('img', { name: /and the Compact player twice:/ }),
   ).toBeInTheDocument();
@@ -347,7 +353,10 @@ it('draws the player from its own parts, out of reach of the keyboard and of scr
   const scene = within(players[0] as HTMLElement);
   const look = within(players[1] as HTMLElement);
   // The player's own words, as the player reads them out.
-  expect(scene.getByText('Sound')).toBeInTheDocument();
+  // The sound section's head is the EQ page's tabs, Your EQ then Tone.
+  expect(scene.getByText('Your EQ')).toBeInTheDocument();
+  expect(scene.getByText('Tone')).toBeInTheDocument();
+  expect(scene.getByText('Auto EQ')).toBeInTheDocument();
   expect(scene.getByText('Up next')).toBeInTheDocument();
   expect(scene.getByText('FluidEQ Engine on')).toBeInTheDocument();
   // Its faders, printing their own levels, and its Tone knobs.
@@ -363,11 +372,17 @@ it('draws the player from its own parts, out of reach of the keyboard and of scr
 });
 
 it('names the new looks on the visualizer engine slide as the picker does', () => {
-  const { onOpenTab } = showTour();
-  goTo('Every visualizer on your graphics card');
+  const { onOpenTab } = showTour('2.0.0');
+  goTo('Every scene on your graphics card');
   expect(
     screen.getByText(
-      /^Eighteen new looks under Scenes, among them Synthwave, Horizon, Glass towers and LED wall;/,
+      /^New looks under Scenes, among them Halo, Horizon, Glass towers and LED wall;/,
+    ),
+  ).toBeInTheDocument();
+  // The count is the picker's own, never a number typed into the words.
+  expect(
+    screen.getByText(
+      new RegExp(`^The graph's ${SELECTABLE_GRAPH_STYLES.length} looks now`),
     ),
   ).toBeInTheDocument();
   expect(
@@ -378,11 +393,11 @@ it('names the new looks on the visualizer engine slide as the picker does', () =
 });
 
 it('sends the reader to the Pointer sparks switch by its own label', () => {
-  showTour();
-  goTo('Visualizers that answer your mouse');
+  showTour('2.0.0');
+  goTo('Scenes that answer your mouse');
   expect(
     screen.getByText(
-      'One switch for every visualizer: Pointer sparks, in Window colours under Colourful mode.',
+      'One switch for every scene: Pointer sparks, in Window colours.',
     ),
   ).toBeInTheDocument();
   expect(
@@ -429,6 +444,36 @@ it('opens the guide from the Help slide', () => {
   expect(requestHelpGuide).toHaveBeenCalledTimes(1);
 });
 
+it('opens 2.5’s sound on its milestone page: the road, the count, the film and the signing', () => {
+  showTour('2.5.0');
+  expect(
+    screen.getByRole('heading', { name: 'Now signed, and still free!' }),
+  ).toBeInTheDocument();
+  // The publisher is the developer's own name, the one on the certificate.
+  expect(
+    screen.getByText(/Windows names the publisher: Ivan Carmenates Garcia/),
+  ).toBeVisible();
+  expect(screen.getByText(/^FluidEQ began on 2 August 2026/)).toBeVisible();
+  expect(screen.getByText(/^Thank you to everyone/)).toBeVisible();
+  // The live count, every unit named.
+  const count = screen.getByRole('group', {
+    name: 'FluidEQ has been live for',
+  });
+  ['days', 'hours', 'minutes', 'seconds'].forEach((unit) => {
+    expect(within(count).getByText(new RegExp(`^${unit}?$`))).toBeVisible();
+  });
+  // The walkthrough plays from here, as large as the window.
+  fireEvent.click(screen.getByRole('button', { name: 'Watch the video' }));
+  expect(
+    screen.getByRole('dialog', { name: 'All of FluidEQ, in one video' }),
+  ).toBeInTheDocument();
+  // Nothing to buy and nowhere to go: no price, no account.
+  expect(document.querySelector('.signed-page')?.textContent).not.toMatch(
+    /\$|€/,
+  );
+  expect(screen.queryByRole('button', { name: 'Open account' })).toBeNull();
+});
+
 it('lands on the Gaming Lab from its slide', () => {
   const { onOpenTab } = showTour();
   goTo('Every game, its own sound');
@@ -456,7 +501,7 @@ it('counts the graph picker’s own looks on the visualizer and Custom looks sli
   ).length;
   expect(drawn).toBeLessThan(free);
 
-  showTour();
+  showTour('2.0.0');
   goTo('Scenes that move with your music');
   expect(
     screen.getByText(new RegExp(`: ${free} free styles to shape and colour`)),

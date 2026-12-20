@@ -46,9 +46,17 @@ it under the terms of the GNU General Public License version 3 or later.
   // The sections are told apart by a hairline over each; the first stands at
   // the top of the page, where its line doubled the rail's seam on a narrow
   // window and drew a rule over nothing on a wide one.
-  // Not the sign-out question standing in its place, a card with its own
-  // edge all round.
-  > :first-child:not(.compact-frame) {
+  // Not the sign-out question standing in its place, nor the Plus card that
+  // opens the page (the offer, the pass, or the account that owns every
+  // scene): each is a card with its own edge all round, and the offer lost
+  // its top edge here once it became the page's first card (Ivan,
+  // 2026-11-29: "the top border, it needs to show").
+  > :first-child:not(
+      .compact-frame,
+      .account-every-scene,
+      .plus-offer,
+      .plus-pass
+    ) {
     padding-top: 0;
     border-top: 0;
   }
@@ -96,10 +104,6 @@ it under the terms of the GNU General Public License version 3 or later.
   font-weight: $weight-semibold;
 }
 
-.account__dot {
-  color: $text-dim;
-}
-
 .account__email {
   color: $text-faint;
   font-size: $text-body;
@@ -124,49 +128,6 @@ it under the terms of the GNU General Public License version 3 or later.
 // by the balance as a figure — the one number on it anybody looks for.
 .credits-card {
   @include account-section;
-}
-
-.credits-card__figures {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 4px 16px;
-}
-
-.credits-card__balance {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 8px;
-  color: $text-primary;
-
-  svg {
-    width: 18px;
-    height: 18px;
-    color: $secondary-light;
-    align-self: center;
-  }
-}
-
-.credits-card__count {
-  font-size: $text-title * 1.6;
-  font-weight: $weight-bold;
-  line-height: 1;
-}
-
-// The half waiting from the account's own scenes, drawn as the figure it adds
-// to: "2 ½".
-.credits-card__fraction {
-  margin-left: -2px;
-  color: $secondary-light;
-  font-size: $text-title;
-  font-weight: $weight-bold;
-  line-height: 1;
-}
-
-.credits-card__unit {
-  color: $text-muted;
-  font-size: $text-body;
 }
 
 // Half a credit from the account's own scenes, waiting for its pair (premium
@@ -204,14 +165,24 @@ it under the terms of the GNU General Public License version 3 or later.
 
 // The tile is the person's face here, larger than a dialog's glyph and ringed
 // in the rail's ground so it reads as standing on the picture.
+// Round, ringed in the floor's colour where it overlaps the picture, and in
+// a softer fall of the person's own hue: the flat square in a saturated
+// green fought the scene over it (Ivan, 2026-11-19). No shadow ("no
+// dropshadow always clean").
 .account--profile .dialog-frame__tile {
-  width: 4.5rem;
-  height: 4.5rem;
-  border: 2px solid $surface-panel;
-  border-radius: $radius-l * 1.5;
-  box-shadow: 0 8px 22px rgba($black, 0.45);
+  width: 4.75rem;
+  height: 4.75rem;
+  border: 4px solid $surface-panel;
+  border-radius: 50%;
+  box-shadow: none;
 
   > .account__avatar {
+    color: hsl(var(--identity-hue, 170deg) 70% 88%);
+    background: linear-gradient(
+      150deg,
+      hsl(var(--identity-hue, 170deg) 42% 34%),
+      hsl(var(--identity-hue, 170deg) 48% 21%)
+    );
     font-size: 1.55rem;
   }
 }
@@ -255,42 +226,6 @@ it under the terms of the GNU General Public License version 3 or later.
     stroke: $secondary-light;
     stroke-linecap: round;
     stroke-width: 1.6;
-  }
-}
-
-// Number over label, three abreast, on the rail's hairline. Each as wide as
-// its own word: equal thirds cut Russian's "Опубликованы" to "ОПУБЛИК…",
-// and a row that cannot hold all three wraps the last under the first.
-.account-stats {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 12px;
-  margin: 0;
-  padding-top: 14px;
-  border-top: dialog.$seam;
-}
-
-.account-stats__item {
-  display: flex;
-  flex-direction: column-reverse;
-  gap: 5px;
-
-  dt {
-    color: $text-faint;
-    font-size: $text-eyebrow;
-    font-weight: $weight-bold;
-    @include tracking(0.1em);
-    text-transform: uppercase;
-    white-space: nowrap;
-  }
-
-  dd {
-    margin: 0;
-    color: $text-primary;
-    font-size: $text-title * 1.15;
-    font-weight: $weight-bold;
-    line-height: 1;
   }
 }
 
@@ -410,16 +345,14 @@ it under the terms of the GNU General Public License version 3 or later.
   list-style: none;
 }
 
+// Rows told apart by their pictures and the space between them, not a rule
+// under each.
 .account-published__row {
   display: grid;
-  grid-template-columns: 4rem minmax(0, 1fr) auto auto;
+  grid-template-columns: 4rem minmax(0, 1fr) auto;
   align-items: center;
-  gap: 12px;
-  padding: 8px 0;
-
-  & + & {
-    border-top: dialog.$seam;
-  }
+  gap: 14px;
+  padding: 6px 0;
 }
 
 .account-published__picture {
@@ -441,43 +374,71 @@ it under the terms of the GNU General Public License version 3 or later.
   white-space: nowrap;
 }
 
-.account-published__meta {
-  color: $text-faint;
+// Where a scene stands, as a word after a dot of its colour: in the gallery
+// in the accent, blocked in amber, waiting to be read (the review's own
+// words, `ReviewState`) in amber too.
+.account-published__state,
+.account-published .review-kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  padding: 0;
+  color: $text-muted;
   font-size: $text-small;
-}
+  font-weight: $weight-regular;
+  background: none;
+  border: 0;
+  box-shadow: none;
 
-.account-published__state {
-  padding: 2px 8px;
-  border-radius: 999px;
-  font-size: $text-eyebrow;
-  font-weight: $weight-bold;
-  white-space: nowrap;
-
-  &.is-live {
-    color: $secondary-light;
-    border: 1px solid color-mix(in srgb, $secondary-default 45%, transparent);
-    background: color-mix(in srgb, $secondary-default 12%, transparent);
+  &::before {
+    width: 7px;
+    height: 7px;
+    flex: 0 0 auto;
+    border-radius: 50%;
+    background: $secondary-light;
+    content: '';
   }
 
-  &.is-blocked {
-    color: $amber;
-    border: 1px solid color-mix(in srgb, $amber 40%, transparent);
+  &.is-blocked::before,
+  &.review-kind--update::before,
+  &.review-kind--refused::before {
+    background: $amber;
   }
 }
 
+// The refusal's own warning mark gives way to the dot.
+.account-published .review-kind__mark {
+  display: none;
+}
+
+.account-published__numbers {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.account-published__adds,
 .account-published__likes {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
   color: $text-muted;
   font-size: $text-small;
   font-variant-numeric: tabular-nums;
 
   svg {
-    width: 13px;
-    height: 13px;
-    fill: color-mix(in srgb, $red 70%, $white);
+    width: 14px;
+    height: 14px;
   }
+}
+
+.account-published__adds svg {
+  color: $text-faint;
+}
+
+.account-published__likes svg {
+  fill: color-mix(in srgb, $red 70%, $white);
 }
 
 // Getting paid for scenes (`CreatorPayoutsCard`): a section like the others,
@@ -678,46 +639,6 @@ it under the terms of the GNU General Public License version 3 or later.
   container: profile-name / inline-size;
 }
 
-// Signed out, the rail: why to sign in, beside the form that does it.
-.account__pitch {
-  display: grid;
-  align-content: start;
-  gap: $spacing-m;
-}
-
-.account__perks {
-  display: grid;
-  gap: $spacing-s;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-
-  li {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    color: $text-muted;
-    font-size: $text-body;
-    line-height: 1.45;
-  }
-}
-
-.account__perk-mark {
-  display: grid;
-  place-items: center;
-  flex: 0 0 auto;
-  width: 30px;
-  height: 30px;
-  color: $secondary-light;
-  border-radius: $radius-xs;
-  background: color-mix(in srgb, $secondary-default 14%, transparent);
-
-  svg {
-    width: 17px;
-    height: 17px;
-  }
-}
-
 .account__form-column {
   display: grid;
   align-content: start;
@@ -737,13 +658,13 @@ it under the terms of the GNU General Public License version 3 or later.
 }
 
 .account__notice-title {
-  color: $amber;
+  color: $ink-caution;
   font-weight: $weight-medium;
 }
 
 .account__error {
   margin: 0;
-  color: $amber;
+  color: $ink-caution;
   font-size: $text-body;
   line-height: 1.55;
 }
@@ -776,22 +697,16 @@ it under the terms of the GNU General Public License version 3 or later.
 }
 
 .plus-card__badge {
-  padding: 1px 8px;
-  color: $surface-base;
-  border-radius: $radius-2xs;
-  background: $secondary-default;
-  font-size: $text-micro;
-  font-weight: $weight-bold;
-  @include tracking(0.06em);
-  text-transform: uppercase;
+  // The app's badge (`badge`): it was solid accent with dark ink.
+  @include badge;
 
   // A membership that is ending: outlined rather than filled, and in amber
   // like everything else in this app that is true but not what you want.
   // Not red — nothing has gone wrong and the membership is still running.
   &--ending {
-    color: $amber;
+    color: $ink-caution;
     background: none;
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, $amber 45%, transparent);
+    box-shadow: inset 0 0 0 1px tone-edge-lit($amber);
   }
 }
 

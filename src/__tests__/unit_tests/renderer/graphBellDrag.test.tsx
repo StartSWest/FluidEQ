@@ -71,16 +71,12 @@ jest.mock('renderer/utils/FluidEqContext', () => ({
   useFluidEqContext: () => ({
     filters: mockEq.filters,
     headphone: undefined,
-    nextFilterSelection: (id: string, mode: 'replace' | 'toggle' | 'range') =>
+    // The selection alone decides it since Shift went to the band popover
+    // (2026-11-17): no range, so neither the bands nor an anchor is asked.
+    nextFilterSelection: (id: string, mode: 'replace' | 'toggle') =>
       jest
         .requireActual('common/bandSelection')
-        .nextBandSelection(
-          mockEq.filters,
-          mockEq.selected,
-          id,
-          mode,
-          undefined,
-        ),
+        .nextBandSelection(mockEq.selected, id, mode),
     isEqDoubleOn: false,
     bypassed: [],
     isAutoPreAmpOn: false,
@@ -92,7 +88,6 @@ jest.mock('renderer/utils/FluidEqContext', () => ({
     convolution: undefined,
     voicing: undefined,
     driver: undefined,
-    smartEq: undefined,
     setGlobalError: jest.fn(),
     setPreAmp: jest.fn(),
     dispatchFilter: (action: {
@@ -104,6 +99,12 @@ jest.mock('renderer/utils/FluidEqContext', () => ({
     setSelectedFilterIds: (ids: string[]) => mockEq.selections.push(ids),
     hoveredFilterId: '',
     setHoveredFilterId: jest.fn(),
+  }),
+  // What the graph asks to wake a switched-off EQ from a press on it.
+  useFluidEqLayers: () => ({
+    bypassed: [],
+    refreshState: jest.fn(() => Promise.resolve()),
+    setGlobalError: jest.fn(),
   }),
 }));
 jest.mock('renderer/utils/equalizerApi', () => ({
@@ -128,6 +129,15 @@ jest.mock('renderer/graph/Chart', () => ({
 jest.mock('renderer/audio/LiveAudioContext', () => ({
   ...jest.requireActual('renderer/audio/LiveAudioContext'),
   useLiveAudioFrame: () => ({ points: [], waveform: [], isClipping: false }),
+  // Read through a selector and the store since 2026-11-16: silence.
+  useLiveAudioFrameSelector: <S,>(
+    select: (frame: {
+      points: never[];
+      waveform: never[];
+      isClipping: boolean;
+    }) => S,
+  ) => select({ points: [], waveform: [], isClipping: false }),
+  useLiveAudioFrameListener: () => undefined,
   useLiveAudioControl: () => ({
     error: '',
     isActive: true,

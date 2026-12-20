@@ -8,8 +8,8 @@ it under the terms of the GNU General Public License version 3 or later.
 
 import { useId, type CSSProperties } from 'react';
 import {
-  BACKDROP_VEIL_MAX,
   BACKDROP_VEIL_MIN,
+  BACKDROP_VEIL_OFF,
   setBackdropVeil,
   useBackdropVeil,
 } from '../utils/backdropVeil';
@@ -19,8 +19,9 @@ import {
   snapFraction,
   snapPercent,
 } from '../utils/percentSnaps';
-import useIsBackdrop from '../utils/useIsBackdrop';
+import useIsSceneLook from '../utils/useIsSceneLook';
 import useLiveSlider from '../utils/useLiveSlider';
+import rangeFill from '../utils/rangeFill';
 
 /** A transparency set as the veil it leaves. */
 const setTransparency = (transparency: number) =>
@@ -36,21 +37,19 @@ const setTransparency = (transparency: number) =>
  * its transparency, which is what the name says, so right is more of the
  * scene.
  *
- * Only the Backdrop puts a scene behind the panes, so under any other mode
- * it stands dimmed and does not move: a slider that moved and changed
- * nothing would read as broken. In the amp, which is always the Backdrop
- * with a Plus visualizer, it moves the amp's glass (`backdropVeil.ts`).
+ * It moves the amp's glass, the one Backdrop there is: live whenever a Plus
+ * visualizer is chosen, and dimmed with a standard look, which has no picture
+ * to show. At 0 the amp is solid from its transport down
+ * (`backdropVeil.ts`).
  */
-/** The slider's ends as transparencies, the veil's range turned round. */
-const MIN_SHOWN = 100 - BACKDROP_VEIL_MAX;
+/** The slider's two ends as transparencies, the veil turned round. */
 const MAX_SHOWN = 100 - BACKDROP_VEIL_MIN;
+const MIN_SHOWN = 100 - BACKDROP_VEIL_OFF;
 
 const BackdropVeilSlider = () => {
   const { t } = useTranslation();
   const veil = useBackdropVeil();
-  // Only while the Backdrop is drawn: the amp is, whenever a Plus
-  // visualizer is on (`setAmpHoldsWindow`).
-  const isBackdrop = useIsBackdrop();
+  const isLive = useIsSceneLook();
   // The thumb under the pointer, the window's restyle a frame behind it
   // (`useLiveSlider`), as Brightness beside it.
   const { shown: transparency, set } = useLiveSlider(
@@ -60,7 +59,7 @@ const BackdropVeilSlider = () => {
   const id = useId();
   return (
     <label
-      className={`graph-view-menu__slider${isBackdrop ? '' : ' is-disabled'}`}
+      className={`graph-view-menu__slider${isLive ? '' : ' is-disabled'}`}
       htmlFor={id}
       title={t('graph.backdropVeilHint')}
     >
@@ -91,8 +90,9 @@ const BackdropVeilSlider = () => {
           min={MIN_SHOWN}
           max={MAX_SHOWN}
           step={1}
-          disabled={!isBackdrop}
+          disabled={!isLive}
           value={transparency}
+          style={rangeFill(transparency, MIN_SHOWN, MAX_SHOWN)}
           onChange={(event) => set(snapPercent(Number(event.target.value)))}
         />
       </span>

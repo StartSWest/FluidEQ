@@ -101,10 +101,44 @@ void songs_follow_the_output_without_rebuilding_its_graph() {
   CHECK(engine.last_song() && engine.last_song()->seconds > 30);
 }
 
+void an_eq_edit_keeps_the_rack_it_plays_over() {
+  Configuration config;
+  auto values = fluideq_engine_test::reference_values();
+  values[fluideq_engine_test::kRoomEnabled] = 1;
+  config.write(std::string("fluideq-dsp-") + kIdA + ".txt",
+               fluideq_engine_test::dsp_file(fluideq_engine_test::join(values)));
+  config.write(std::string("fluideq-room-head-") + kIdA + ".txt", head());
+  config.write("config.txt", "Device: all\nPreamp: -6 dB\n");
+  fluideq_mac::Engine engine(fluideq_engine::wide_path(config.root.string()), nullptr);
+  // A rack says what its room folds once, as it is built: the control for
+  // the silence below.
+  CHECK(!engine.reload(kA, kFormat).room_note.empty());
+  config.write("config.txt", "Device: all\nPreamp: -3 dB\n");
+  const auto edited = engine.reload(kA, kFormat);
+  CHECK(edited.rebuilt && edited.room_note.empty());
+  // A new head is a new room, so the rack is built again.
+  config.write(std::string("fluideq-room-head-") + kIdA + ".txt", head() + "\n");
+  CHECK(!engine.reload(kA, kFormat).room_note.empty());
+  // So is another format, and so is anything after the sound was let go.
+  CHECK(!engine.reload(kA, {48000, 512}).room_note.empty());
+  engine.release_all();
+  CHECK(!engine.reload(kA, {48000, 512}).room_note.empty());
+}
+
+void a_voice_model_nobody_knows_is_refused() {
+  Configuration config;
+  config.write("model.onnx", "not the model");
+  fluideq_mac::VoiceModel model;
+  CHECK(model.verified((config.root / "model.onnx").string()) == nullptr);
+  CHECK(model.verified((config.root / "absent.onnx").string()) == nullptr);
+}
+
 }  // namespace
 
 int main() {
   room_heads_belong_to_the_output();
+  an_eq_edit_keeps_the_rack_it_plays_over();
+  a_voice_model_nobody_knows_is_refused();
   songs_follow_the_output_without_rebuilding_its_graph();
   return report();
 }

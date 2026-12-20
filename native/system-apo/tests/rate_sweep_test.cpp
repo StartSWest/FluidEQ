@@ -44,6 +44,7 @@ using fluideq_engine_test::kEqEnabled;
 using fluideq_engine_test::kMaximizerCeilingDb;
 using fluideq_engine_test::kMaximizerDriveDb;
 using fluideq_engine_test::kMaximizerEnabled;
+using fluideq_engine_test::kRackEnabled;
 using fluideq_engine_test::reference_values;
 using fluideq_engine_test::report;
 using fluideq_engine_test::rms_db;
@@ -156,6 +157,49 @@ void the_rack_runs_at_every_rate() {
   }
 }
 
+/**
+ * With everything off nothing is held back, and Auto normalize's guard holds
+ * its 2 ms: reported, and measured with an impulse, at every rate. A
+ * look-ahead is a count of frames worked out from the rate, so this is where
+ * one that assumed 48 kHz would show (Ivan, 2026-12-16: a page with every
+ * filter off read 20 ms).
+ */
+void what_is_off_holds_nothing_back_at_every_rate() {
+  std::printf("everything off, and Auto normalize alone, at every rate\n");
+  std::vector<double> values = reference_values();
+  values[kRackEnabled] = 0.0;
+  for (const uint32_t rate : kRates) {
+    const uint32_t block = rate / 100;
+    long seen[2] = {-1, -1};
+    uint32_t said[2] = {0, 0};
+    for (const bool guarded : {false, true}) {
+      const Chain chain = chain_with(
+          values, guarded ? "Preamp: 0 dB\r\n# FluidEQAutoPreamp: ON\r\n"
+                          : "Preamp: 0 dB\r\n# FluidEQAutoPreamp: OFF\r\n");
+      Graph graph(chain, rate, 2, block);
+      std::vector<std::vector<float>> channels(
+          2, std::vector<float>(static_cast<size_t>(block) * 20, 0.0f));
+      const size_t at = static_cast<size_t>(block) * 3 + 7;
+      channels[0][at] = 0.25f;
+      channels[1][at] = 0.25f;
+      run_blocks(graph, channels, block);
+      for (size_t frame = 0; frame < channels[0].size(); ++frame) {
+        if (std::fabs(channels[0][frame]) > 0.125f) {
+          seen[guarded] = static_cast<long>(frame) - static_cast<long>(at);
+          break;
+        }
+      }
+      said[guarded] = graph.latency_frames();
+    }
+    std::printf("       %6u Hz: off %u frames (measured %ld), Auto normalize %u (%.2f ms, measured %ld)\n",
+                rate, said[0], seen[0], said[1], 1000.0 * said[1] / rate, seen[1]);
+    CHECK(said[0] == 0u && seen[0] == 0);
+    CHECK(seen[1] == static_cast<long>(said[1]));
+    // POSITIVE CONTROL: the guard that is on does hold the sound back.
+    CHECK(std::fabs(1000.0 * said[1] / rate - 2.0) < 0.05);
+  }
+}
+
 }  // namespace
 
 int main() {
@@ -163,5 +207,6 @@ int main() {
   a_peak_filter_lands_at_every_rate();
   a_shelf_and_a_preamp_land_at_every_rate();
   the_rack_runs_at_every_rate();
+  what_is_off_holds_nothing_back_at_every_rate();
   return report();
 }

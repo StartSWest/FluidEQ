@@ -18,23 +18,27 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 import { FilterTypeEnum, IFilter, IGraphicEqPoint } from 'common/constants';
 import { range } from 'renderer/utils/utils';
-import {
-  IChartPointData,
-  IChartLineDataPointsById,
-  GRAPH_START,
-  GRAPH_END,
-} from './ChartController';
+import { IChartPointData, IChartLineDataPointsById } from './ChartController';
+import { SPECTRUM_END, SPECTRUM_START } from './graphFrequencyRanges';
 
 /**
  * The rate a cookbook band is drawn at while the output's own is not known:
  * high enough that the bilinear squeeze sits above the graph's range.
  */
 const SAMPLE_FREQUENCY = 96000;
-const NUM_STEPS = 1000;
 
-const logStart = Math.log10(GRAPH_START);
-const logEnd = Math.log10(GRAPH_END);
-const step = (logEnd - logStart) / NUM_STEPS;
+/**
+ * Points per decade a curve is sampled at: the density of the 1000 steps it
+ * took across 10 Hz to 20 kHz, kept across the wider span every range of the
+ * plot is drawn from (`SPECTRUM_START` to `SPECTRUM_END`), so no range draws
+ * a coarser curve than the graph always did.
+ */
+const STEPS_PER_DECADE = 1000 / Math.log10(20000 / 10);
+
+const logStart = Math.log10(SPECTRUM_START);
+const logEnd = Math.log10(SPECTRUM_END);
+const step =
+  (logEnd - logStart) / Math.ceil((logEnd - logStart) * STEPS_PER_DECADE);
 const SAMPLE_FREQUENCIES = range(logStart, logEnd + step, step).map(
   (p) => 10 ** p,
 );
@@ -55,7 +59,10 @@ interface ITransferFuncCoeffs {
 const realizable = (frequency: number, sampleRate: number): number =>
   Math.min(frequency, sampleRate * 0.499);
 
-const getTFCoefficients = (filter: IFilter, sampleRate: number) => {
+/** The four fields that make a band's shape; the rest are bookkeeping. */
+type TBandShape = Pick<IFilter, 'type' | 'frequency' | 'gain' | 'quality'>;
+
+const getTFCoefficients = (filter: TBandShape, sampleRate: number) => {
   const {
     type: filterType,
     frequency,
@@ -220,6 +227,20 @@ export const getFilterLineData = (
 };
 
 /**
+ * One cookbook band's gain in dB at any frequency, at `sampleRate`: what
+ * `getFilterLineData` draws, for a picture on an axis of its own. The Mic
+ * tab's Low cut draws its high-pass and proximity shelf this way, both built
+ * by the engine with `feq_biquad_coefficients` (`voice.cpp`).
+ */
+export const cookbookGain = (
+  band: TBandShape,
+  sampleRate: number,
+): ((frequency: number) => number) => {
+  const tf = getTFCoefficients(band, sampleRate);
+  return (frequency) => gainAtFrequency(frequency, tf, sampleRate);
+};
+
+/**
  * How far from Butterworth a shelf may be and still be built analog-matched:
  * `kButterworthTolerance` in `native/dsp-core/src/biquad_matched.cpp`,
  * mirrored so the graph draws each band with the design the engine uses.
@@ -353,6 +374,13 @@ export const getGraphicEqLineData = (
     return [];
   }
 
+  // The grid rises, so the first point at or above one frequency is never
+  // before the one found for the frequency below it: the search carries on
+  // from there instead of starting over, one walk of the curve in all. Started
+  // over at every grid point it was the grid times the curve's length, and a
+  // measured correction of a few hundred points was redrawn that way on every
+  // step of Smart correction.
+  let index = 1;
   return SAMPLE_FREQUENCIES.map((frequency) => {
     if (frequency <= sorted[0].frequency) {
       return { x: frequency, y: sorted[0].gain };
@@ -362,7 +390,6 @@ export const getGraphicEqLineData = (
       return { x: frequency, y: last.gain };
     }
 
-    let index = 1;
     while (index < sorted.length && sorted[index].frequency < frequency) {
       index += 1;
     }
@@ -384,21 +411,19 @@ export const getGraphicEqLineData = (
 export const getCombinedLineData = (
   preAmp: number,
   filterLines: IChartLineDataPointsById,
-) => {
-  const data: IChartPointData[] = SAMPLE_FREQUENCIES.map((f) => {
-    return { x: f, y: 0 };
-  });
-
-  for (let i = 0; i < SAMPLE_FREQUENCIES.length; i += 1) {
-    // Add fixed preamp gain for each sample point
-    data[i].y = preAmp;
-    Object.values(filterLines).forEach((points) => {
-      // Add frequency gain obtained from each filter
-      data[i].y += points[i].y;
+): IChartPointData[] => {
+  // The lines listed once, not once per point: listed inside the loop it was
+  // a fresh array of every line at each of the grid's points, for every sum
+  // the graph makes. Added in the same order as before, so every total is the
+  // same number to the last bit.
+  const lines = Object.values(filterLines);
+  return SAMPLE_FREQUENCIES.map((x, i) => {
+    let y = preAmp;
+    lines.forEach((points) => {
+      y += points[i].y;
     });
-  }
-
-  return data;
+    return { x, y };
+  });
 };
 
 // Return the response curve value at an arbitrary frequency. Curves are

@@ -32,8 +32,11 @@ import {
   playerMinimumSize,
   WINDOW_MODE_PARAM,
 } from '../common/windowMode';
+import { READING_ZOOM_KEYS_CHANNEL } from '../common/readingZoom';
 import type { IRect, TWindowMode } from '../common/windowMode';
 import type { TWindowModes } from './windowMode';
+import type { TWindowZoom } from './windowZoom';
+import listenForZoomChoice from './windowZoomChoice';
 import { resolveHtmlPath } from './util';
 import openExternalIfSafe from './safeExternal';
 import contentSecurityPolicy from './contentSecurityPolicy';
@@ -42,6 +45,7 @@ import { IAuthorizedAutoUpdater } from './signedAutoUpdates';
 import { isAppQuitting } from './tray';
 import { applyWindowBackdrop, windowFloorColour } from './windowBackdrop';
 import { installWindowRecovery } from './crashRecovery';
+import isSupersededNavigation from './navigationAbort';
 import { macWindowOptions } from './macWindowChrome';
 import showOwnIconInDevDock from './devDockIcon';
 import macLoopbackStreams from './macDisplayMedia';
@@ -50,6 +54,7 @@ import { shutdownDspHost } from './ipc/dspHost';
 import { shutdownNativeInference } from './nativeInference';
 import installTaskbarTransport from './taskbarTransport';
 import installGroupMediaKeys from './groupMediaKeys';
+import installEngineKey from './engineKey';
 import onWindowMessage from './ipc/windowMessages';
 
 /**
@@ -109,6 +114,7 @@ export interface IMainWindowDeps {
     mode?: TWindowMode;
     player?: IRect;
     isPinned?: boolean;
+    zoom?: number;
   };
   /**
    * Asks for the geometry to be written, and returns at once: the write is
@@ -126,6 +132,8 @@ export interface IMainWindowDeps {
   sendFullScreenState: (isFullScreen: boolean) => void;
   /** The app and the player, and the floor each keeps. */
   windowModes: TWindowModes;
+  /** What the window is drawn at: its screen's scale and the listener's zoom. */
+  windowZoom: TWindowZoom;
   /**
    * Was this launch the app restarting itself to finish an update?
    *
@@ -160,6 +168,7 @@ export const createMainWindowFactory = ({
   startsHidden,
   syncDatabasesOnStartup,
   windowModes,
+  windowZoom,
 }: IMainWindowDeps) => {
   const installExtensions = async () => {
     // Required lazily on purpose, and only in the debug branch that calls this:
@@ -196,6 +205,7 @@ export const createMainWindowFactory = ({
     showOwnIconInDevDock(getAssetPath('mac', 'app-icon.png'));
 
     const saved = loadWindowState();
+    windowZoom.restore(saved.zoom);
     const isFirstRun = saved.width === undefined;
     const firstRun = firstRunPlacement();
     // A Mac restores a maximised window only to a frame it has seen, so the
@@ -363,6 +373,21 @@ export const createMainWindowFactory = ({
     // another screen or the screens change; the player's is scaled by the
     // page's zoom, which is known once the page has loaded.
     const keepFloor = () => windowModes.applyLimits(created);
+    // Drawn for the screen it stands on (`windowZoom.ts`): as the page is
+    // committed, before it paints, and again whenever the window reaches
+    // another screen or its own changes size - a monitor unplugged, a remote
+    // desktop opened over it.
+    const keepScale = () => {
+      if (windowZoom.apply(created)) {
+        keepFloor();
+        sendWindowState();
+      }
+    };
+    created.webContents.on('did-navigate', keepScale);
+    created.on('moved', keepScale);
+    created.on('resize', keepScale);
+    screen.on('display-metrics-changed', keepScale);
+    screen.on('display-removed', keepScale);
     // And the height the player holds itself to, which is only ever put
     // right between drags of the window's edge, never during one — and
     // where the player is left standing, so it opens there next time.
@@ -375,6 +400,8 @@ export const createMainWindowFactory = ({
     created.once('closed', () => {
       screen.off('display-metrics-changed', keepFloor);
       screen.off('display-removed', keepFloor);
+      screen.off('display-metrics-changed', keepScale);
+      screen.off('display-removed', keepScale);
     });
     // The material, from the first frame: it is what Windows rounds the
     // window's corners around, so a window without it is square from the
@@ -453,8 +480,7 @@ export const createMainWindowFactory = ({
       // of ours that carries a policy of its own needs a session of its own:
       // two policies both have to allow a thing, and this one refuses inline
       // script. The game card got its words from an inline script and was
-      // drawn blank until it was given one (`gameToast.ts`), and the wallpaper
-      // surfaces have had theirs from the start (`wallpaper/window.ts`).
+      // drawn blank until it was given one (`gameToast.ts`).
       callback({
         responseHeaders: {
           ...details.responseHeaders,
@@ -740,6 +766,11 @@ export const createMainWindowFactory = ({
     // request until the bundle is built — so there is nothing to wait for
     // here. This used to poll the server every 100 ms for up to two minutes.
     const firstLoad = created.loadURL(appUrl()).catch((error) => {
+      // Replaced by a newer navigation, which loads the page itself.
+      if (isSupersededNavigation(error)) {
+        log.info('Initial window load replaced by a newer navigation');
+        return undefined;
+      }
       log.error('Initial window load failed; handing it to recovery', error);
       return recoverWindow();
     });
@@ -750,6 +781,8 @@ export const createMainWindowFactory = ({
     // line of script to send to.
     installTaskbarTransport(created, RESOURCES_PATH);
     installGroupMediaKeys(created);
+    // The on/off key, held from the saved choice before the page asks.
+    installEngineKey(created);
     await firstLoad;
     if (created.isDestroyed() || isAppQuitting()) {
       return;
@@ -771,11 +804,29 @@ export const createMainWindowFactory = ({
     // Zoom moves the player's floor, and it moves the radius the page draws
     // the window's edge at — everything in the page is measured in the zoom's
     // pixels and Windows clips the corner in the system's.
-    const menuBuilder = new MenuBuilder(created, () => {
+    const afterZoom = () => {
       keepFloor();
       sendWindowState();
-    });
+      saveWindowState();
+    };
+    const menuBuilder = new MenuBuilder(created, windowZoom, afterZoom);
     menuBuilder.buildMenu();
+    // The main menu's Look column chooses one of the sizes the keys move
+    // between (`windowZoomChoice.ts`).
+    created.once('closed', listenForZoomChoice(created, windowZoom, afterZoom));
+    // The Forum says when it has the keyboard, and only this window's own
+    // page is listened to: nothing else may take the window's zoom keys.
+    const stopReadingKeys = onWindowMessage(
+      READING_ZOOM_KEYS_CHANNEL,
+      (event, args: unknown) => {
+        if (event.sender === created.webContents) {
+          menuBuilder.setReadingHasKeys(
+            Array.isArray(args) && args[0] === true,
+          );
+        }
+      },
+    );
+    created.once('closed', stopReadingKeys);
 
     setUpAutoUpdates().catch((error) => {
       // A setup failure is still a disabled updater. Never recover by loading it

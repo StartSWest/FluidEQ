@@ -24,12 +24,26 @@ const forum = {
   'forum.board.polls': '여론조사',
   'forum.board.qa': 'Q&A',
   'forum.board.showAndTell': '보여주고 말하라',
+  'forum.board.tips': '팁과 요령',
+  'forum.board.support': 'FluidEQ 후원',
+  'forum.board.presets': '프리셋',
   'forum.boardDescription.announcements': '메이커로부터의 소식',
   'forum.boardDescription.general': 'FluidEQ 무엇이든',
   'forum.boardDescription.ideas': '다음에 해야 할 일',
   'forum.boardDescription.polls': '다음에 나올 내용에 투표하세요',
   'forum.boardDescription.qa': '질문하고 효과가 있었던 답변을 표시하세요.',
   'forum.boardDescription.showAndTell': '당신이 자랑스러워하는 튜닝',
+  'forum.boardDescription.tips': '화면에 보이지 않는 기능',
+  'forum.boardDescription.support': 'FluidEQ가 계속될 수 있도록 도와주세요',
+  'forum.boardDescription.presets': '한 번에 추가하는 프리셋',
+  'reading.textSize.label': '글자 크기',
+  'reading.textSize.smaller': '글자 작게',
+  'reading.textSize.larger': '글자 크게',
+  'reading.textSize.smallerKeys': '글자 작게 (Ctrl −)',
+  'reading.textSize.largerKeys': '글자 크게 (Ctrl +)',
+  'reading.textSize.reset': '글자 크기 {percent}. 100%로 되돌리기',
+  'reading.textSize.resetKeys': '100%로 되돌리기 (Ctrl 0)',
+  'reading.textSize.now': '글자 크기 {percent}',
   'forum.board.issues': '문제',
   'forum.boardDescription.issues': 'GitHub에 보고된 문제 및 각 문제의 위치',
   'forum.issue.open': '열기',
@@ -77,6 +91,7 @@ const forum = {
   'forum.topic.replies': '답글: {count}',
   'forum.topic.votes': '투표: {count}',
   'forum.topic.answered': '답변됨',
+  'forum.topic.pinned': '고정됨',
   'forum.topic.locked': '잠김',
   'forum.backTo': '{board}로 돌아가기',
   'forum.thread.replies': '답글',
@@ -112,6 +127,11 @@ const forum = {
   'forum.composer.replyPlaceholder': '답장을 쓰세요…',
   'forum.composer.replyingTo': '@{login}님에게 답글 작성 중',
   'forum.composer.hint': '마크다운 작동 · {keys} 게시물',
+  'forum.composer.postOnGithub': 'GitHub에 게시',
+  'forum.composer.copiedForGithub':
+    '복사했습니다. GitHub에 붙여 넣으세요. 그곳에서 이미지를 추가할 수 있습니다.',
+  'forum.composer.picturesOnGithub':
+    '여기에는 이미지를 추가할 수 없습니다. GitHub에 게시를 누르면 글이 복사되고 GitHub에서 스레드가 열립니다. 그곳에 이미지를 붙여 넣으세요.',
   'forum.composer.imagesHint': 'GitHub에 사진과 파일이 추가되었습니다.',
   'forum.composer.postReply': '답글 게시',
   'forum.composer.posting': '게시 중…',
@@ -139,6 +159,10 @@ const forum = {
     '무엇을 하려고 했는지 말해보세요. 아이디어 자체보다 그것이 구현될지 여부가 결정됩니다.',
   'forum.compose.guidance.showAndTell':
     '다른 사람들이 귀하가 듣는 내용을 정확하게 들을 수 있도록 GitHub에 .fluideq 내보내기를 추가하세요.',
+  'forum.compose.guidance.tips':
+    '주제 하나에 요령 하나. 어디에 있고 무엇을 누르는지 적고, 도움이 되면 GitHub에서 이미지를 추가하세요.',
+  'forum.compose.guidance.presets':
+    '주제 하나에 프리셋 하나. 어디에 쓰는지, 무엇으로 들었는지 적어 주세요. 프리셋은 아래에 첨부됩니다.',
   'forum.error.network':
     '포럼에 접속할 수 없습니다. 연결을 확인하고 다시 시도해 보세요.',
   'forum.error.signed_out':
@@ -153,6 +177,17 @@ const forum = {
     '해당 주제는 더 이상 존재하지 않습니다. 삭제되었거나 이동되었을 수 있습니다.',
   'forum.error.rejected': 'GitHub는 이를 거절했습니다.',
   'forum.error.unconfigured': '이 빌드는 GitHub에 로그인할 수 없습니다.',
+  'forum.error.unavailable':
+    '지금은 프리셋을 삭제할 수 없습니다. 나중에 다시 시도하세요.',
+  'forum.error.name_taken':
+    '커뮤니티에 이미 같은 이름의 프리셋이 있습니다. 내 프리셋에 다른 이름을 붙여 다시 게시하세요.',
+  'forum.presetDelete.title': '이 프리셋을 포럼에서 삭제하시겠습니까?',
+  'forum.presetDelete.body':
+    '"{name}"이(가) 좋아요와 답글과 함께 모두에게서 사라지고, fluideq.com 링크로도 더 이상 열리지 않습니다. 되돌릴 수 없습니다.',
+  'forum.presetDelete.kept':
+    '이미 추가한 사람은 자신의 사본을 그대로 갖고, 내 프리셋에도 남아 있습니다.',
+  'forum.presetDelete.action': '프리셋 삭제',
+  'forum.presetDelete.deleting': '삭제하는 중…',
   'forum.error.dismiss': '닫기',
   'forum.signInPage.successTitle': '로그인되었습니다',
   'forum.signInPage.successBody':
@@ -163,6 +198,15 @@ const forum = {
   'forum.signInPage.cancelledTitle': '로그인이 취소되었습니다.',
   'forum.signInPage.cancelledBody':
     '아무것도 변경되지 않았습니다. 이 탭을 닫아도 됩니다.',
+  // The titlebar camera: the window pictured for a forum topic.
+  'forum.capture.key': 'FluidEQ 화면 공유',
+  'forum.capture.title': '이 화면을 포럼에 공유',
+  'forum.capture.alt': '찍은 FluidEQ 화면',
+  'forum.capture.body':
+    '화면이 클립보드에 있습니다. 새 주제를 열고 {paste}로 붙여 넣으세요. 포럼은 GitHub에 있으며, 그림은 GitHub가 보관합니다.',
+  'forum.capture.public': '먼저 확인하세요. 게시하면 누구나 볼 수 있습니다.',
+  'forum.capture.post': '새 주제 열기',
+  'forum.capture.failed': '화면을 찍지 못했습니다.',
 } satisfies Partial<Dictionary>;
 
 export default forum;

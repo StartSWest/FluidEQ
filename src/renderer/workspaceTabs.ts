@@ -4,6 +4,9 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
+import { isFeature } from 'common/features';
+import { isFeatureOn } from './utils/features';
+
 /**
  * The window's places, by name, and which one it was left on.
  *
@@ -11,6 +14,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * shell, and before the first frame by `index.tsx`, which fetches that page's
  * code first so the window never opens on an empty page (`workspacePages.ts`).
  */
+
+import windowCapabilities from './utils/windowCapabilities';
 
 /** The workspace tab the app was left on. */
 export const WORKSPACE_TAB_KEY = 'fluideq.workspaceTab';
@@ -27,6 +32,7 @@ export type TWorkspaceTab =
   | 'community'
   | 'forum'
   | 'games'
+  | 'mic'
   | 'config';
 
 /**
@@ -58,25 +64,39 @@ export const WORKSPACE_TABS: TWorkspaceTab[] = [
   'eq',
   'presets',
   'convolution',
-  'video',
+  'community',
   'library',
   'karaoke',
-  'community',
+  'video',
   'forum',
   'dsp',
   'share',
+  'mic',
   'games',
   'config',
 ];
 
+/** Whether this platform's window has the place at all (`platformCapabilities`). */
+export const isWorkspaceTabHere = (tab: TWorkspaceTab): boolean =>
+  tab !== 'mic' || windowCapabilities().micRacks;
+/**
+ * Whether a tab's part is switched on (`common/features.ts`): the tabs that
+ * are a part switchable off, by the same name, and every other tab always.
+ */
+export const isTabSwitchedOn = (tab: TWorkspaceTab): boolean =>
+  !isFeature(tab) || isFeatureOn(tab);
+
 /** A stored tab name, under whatever name that tab had when it was written. */
 export const resolveWorkspaceTab = (
   stored: unknown,
-): TWorkspaceTab | undefined =>
-  typeof stored === 'string'
-    ? (WORKSPACE_TABS.find((tab) => tab === stored) ??
-      LEGACY_WORKSPACE_TABS[stored])
-    : undefined;
+): TWorkspaceTab | undefined => {
+  const tab =
+    typeof stored === 'string'
+      ? (WORKSPACE_TABS.find((known) => known === stored) ??
+        LEGACY_WORKSPACE_TABS[stored])
+      : undefined;
+  return tab && isWorkspaceTabHere(tab) ? tab : undefined;
+};
 
 /**
  * Which tab to open on.
@@ -98,7 +118,9 @@ export const resolveWorkspaceTab = (
 export const readWorkspaceTab = (): TWorkspaceTab => {
   try {
     const stored = window.localStorage.getItem(WORKSPACE_TAB_KEY);
-    return resolveWorkspaceTab(stored) ?? 'eq';
+    const tab = resolveWorkspaceTab(stored) ?? 'eq';
+    // Never a part switched off in the main menu: its page is not drawn.
+    return isTabSwitchedOn(tab) ? tab : 'eq';
   } catch {
     // Storage can be unavailable, and the EQ is the right place to land.
     return 'eq';

@@ -5,8 +5,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import type { TPlusCategory } from '../../common/plusGallery';
+import { STUDIO_SCENE_KIND, type TSceneKind } from '../../common/sceneKind';
 import type { IScenePack } from '../../common/scenePacks';
+import type { TVersionNotes } from '../../common/sceneVersionNote';
+import storedScenePack from '../../common/sceneStoredPack';
 import { headers, type IAuthorised } from './galleryApi';
+import { previewPackSha256 } from './scenePreviewApi';
 
 /**
  * Publishing a member's scene and taking it down: one function on the server
@@ -16,6 +20,10 @@ import { headers, type IAuthorised } from './galleryApi';
  */
 
 export type TPublishFailure =
+  | 'cancelled'
+  | 'preview-invalid'
+  | 'preview-stale'
+  | 'preview-upload'
   | 'offline'
   | 'signed-out'
   | 'forbidden'
@@ -53,13 +61,37 @@ export type TPublishFailure =
    */
   | 'version-not-raised'
   /**
+   * The gallery read this scene differently from how it was built here, and
+   * kept nothing (`packSha256` below). Told apart from `refused`: nothing
+   * the Studio shows is wrong with the scene, and editing it will not help.
+   */
+  | 'pack-differs'
+  /**
    * The admin took this scene down: it takes no new version, and comes back
    * only as it was, if the admin restores it (server migration 0038).
    */
   | 'taken-down'
   /** The admin deleted this scene for good; it is never published again. */
   | 'deleted'
+  /**
+   * A block the admin chose with a decline or a takedown keeps this scene
+   * (`blocked-scene`) or every scene of the maker (`blocked-account`) from
+   * review until `blockedUntil` (server migration 0105).
+   */
+  | 'blocked-scene'
+  | 'blocked-account'
+  /**
+   * The account has no display name or no @handle, which a scene in the
+   * gallery is shown under (server: `identity_required`, Ivan 2026-11-12).
+   */
+  | 'identity-required'
   | 'server';
+
+/** A refusal, and when a block that caused it ends. */
+export interface IPublishRefusal {
+  reason: TPublishFailure;
+  blockedUntil?: string;
+}
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -71,13 +103,25 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
  */
 const refusalOf = async (
   response: Response,
-): Promise<{ word: string; reason: string }> => {
+): Promise<{
+  word: string;
+  reason: string;
+  blockedUntil?: string;
+  blockScope?: string;
+}> => {
   try {
     const body: unknown = await response.json();
     return isRecord(body)
       ? {
           word: typeof body.error === 'string' ? body.error : '',
           reason: typeof body.reason === 'string' ? body.reason : '',
+          ...(typeof body.blockedUntil === 'string' &&
+          Number.isFinite(Date.parse(body.blockedUntil))
+            ? { blockedUntil: body.blockedUntil }
+            : {}),
+          ...(typeof body.blockScope === 'string'
+            ? { blockScope: body.blockScope }
+            : {}),
         }
       : { word: '', reason: '' };
   } catch {
@@ -85,44 +129,87 @@ const refusalOf = async (
   }
 };
 
-const publishFailure = async (response: Response): Promise<TPublishFailure> => {
+const publishFailure = async (response: Response): Promise<IPublishRefusal> => {
   if (response.status === 401) {
-    return 'signed-out';
+    return { reason: 'signed-out' };
   }
-  const { word, reason } = await refusalOf(response);
-  if (response.status === 409 && word === 'terms_outdated') {
+  const refusal = await refusalOf(response);
+  if (
+    response.status === 403 &&
+    refusal.word === 'banned' &&
+    refusal.blockedUntil
+  ) {
+    return {
+      reason:
+        refusal.blockScope === 'scene' ? 'blocked-scene' : 'blocked-account',
+      blockedUntil: refusal.blockedUntil,
+    };
+  }
+  return { reason: publishReason(response.status, refusal) };
+};
+
+const publishReason = (
+  status: number,
+  { word, reason }: { word: string; reason: string },
+): TPublishFailure => {
+  if (status === 409 && word === 'terms_outdated') {
     return 'terms';
   }
-  if (response.status === 409 && word === 'version_not_raised') {
+  if (status === 409 && word === 'version_not_raised') {
     return 'version-not-raised';
   }
-  if (response.status === 409 && word === 'scene_taken_down') {
+  if (status === 409 && word === 'scene_taken_down') {
     return 'taken-down';
   }
-  if (response.status === 409 && word === 'scene_deleted') {
+  if (status === 409 && word === 'scene_deleted') {
     return 'deleted';
   }
-  if (response.status === 403) {
+  if (status === 409 && word === 'identity_required') {
+    return 'identity-required';
+  }
+  if (status === 403) {
     if (word === 'banned' || word === 'unconfirmed') {
       return word;
     }
     return 'not-entitled';
   }
-  if (response.status === 429) {
+  if (status === 429) {
     return word === 'too_many_this_month'
       ? 'too-many-this-month'
       : 'rate-limited';
   }
-  if (response.status === 422 && word === 'official_copy') {
+  if (status === 422 && word === 'official_copy') {
     return 'official-copy';
   }
-  if (response.status === 422 && reason === 'too_many_scenes') {
+  if (status === 422 && reason === 'too_many_scenes') {
     return 'too-many-scenes';
   }
-  if (response.status === 422 || response.status === 413) {
+  if (status === 422 && reason === 'pack_differs') {
+    return 'pack-differs';
+  }
+  if (status === 422 && reason === 'preview') {
+    return 'preview-invalid';
+  }
+  if (status === 422 || status === 413) {
     return 'refused';
   }
   return 'server';
+};
+
+/**
+ * Whether the gallery kept the scene that was meant: `same` by its own
+ * digest of what it kept; `unsaid` from a service before the check, which
+ * compared nothing; `differs` should be impossible, since a service that
+ * answers with a digest refuses the publication first, and is logged loudly.
+ */
+export type TKeptCopy = 'same' | 'differs' | 'unsaid';
+
+const keptCopyOf = (body: unknown, meant: string): TKeptCopy => {
+  const said = isRecord(body) ? body.packSha256 : undefined;
+  if (typeof said !== 'string') {
+    return 'unsaid';
+  }
+  return said === meant ? 'same' : 'differs';
 };
 
 const callPublish = async (
@@ -130,10 +217,23 @@ const callPublish = async (
   body: Record<string, unknown>,
 ): Promise<Response | undefined> => {
   try {
-    return await (auth.fetchImpl ?? fetch)(
+    let response = await (auth.fetchImpl ?? fetch)(
       `${auth.config.apiUrl}/publish-member-scene`,
       { method: 'POST', headers: headers(auth), body: JSON.stringify(body) },
     );
+    // An accepted publication can need its staged files copied again. Repeat
+    // the identical receipt once; the server finishes that exact transaction.
+    if (
+      body.previewUploadId &&
+      response.status === 502 &&
+      (await refusalOf(response.clone())).word === 'files_failed'
+    ) {
+      response = await (auth.fetchImpl ?? fetch)(
+        `${auth.config.apiUrl}/publish-member-scene`,
+        { method: 'POST', headers: headers(auth), body: JSON.stringify(body) },
+      );
+    }
+    return response;
   } catch {
     return undefined;
   }
@@ -142,13 +242,18 @@ const callPublish = async (
 export const publishScene = async (
   auth: IAuthorised,
   {
+    kind = STUDIO_SCENE_KIND,
     termsVersion,
     category,
     category2,
     pack,
     picture,
     note,
+    versionNotes,
+    previewUploadId,
   }: {
+    /** What the scene is made for; FluidEQ's unless the project says. */
+    kind?: TSceneKind;
     termsVersion: number;
     category: TPlusCategory;
     /** A second category, never the first (fluideq-premium 0018). */
@@ -158,24 +263,42 @@ export const publishScene = async (
     picture: string;
     /** What changed in this version, already cleaned (fluideq-premium 0026). */
     note?: string;
+    /**
+     * The note in every language, its English the `note` beside it, which
+     * a server before fluideq-premium 0108 reads alone.
+     */
+    versionNotes?: TVersionNotes;
+    previewUploadId?: string;
   },
 ): Promise<
-  { ok: true; review?: 'pending' } | { ok: false; reason: TPublishFailure }
+  | { ok: true; review?: 'pending'; kept: TKeptCopy }
+  | ({ ok: false } & IPublishRefusal)
 > => {
+  // What this publication is meant to be, as the service will work it out
+  // from the scene it reads: it refuses when the two differ, before it signs
+  // or keeps anything, and answers a publication with what it kept.
+  const meant = previewPackSha256(pack);
   const response = await callPublish(auth, {
     action: 'publish',
     termsVersion,
     category,
     ...(category2 ? { category2 } : {}),
-    pack,
+    // Made for FluidEQ (fluideq-premium 0130). Outside the signed pack, like
+    // the categories; a server from before reads past it.
+    kind,
+    // The service reads every control from `params` alone.
+    pack: storedScenePack(pack),
+    packSha256: meant,
     picture,
     ...(note ? { note } : {}),
+    ...(versionNotes ? { versionNotes } : {}),
+    ...(previewUploadId ? { previewUploadId } : {}),
   });
   if (!response) {
     return { ok: false, reason: 'offline' };
   }
   if (!response.ok) {
-    return { ok: false, reason: await publishFailure(response) };
+    return { ok: false, ...(await publishFailure(response)) };
   }
   // A member's publication waits for the admin (fluideq-premium 0037), and
   // the answer says so; the admin's own goes straight out and says nothing of
@@ -183,26 +306,32 @@ export const publishScene = async (
   // which is what the status already said.
   try {
     const body: unknown = await response.json();
-    return typeof body === 'object' &&
-      body !== null &&
-      'review' in body &&
-      body.review === 'pending'
-      ? { ok: true, review: 'pending' }
-      : { ok: true };
+    if (
+      previewUploadId &&
+      (!isRecord(body) || body.previewUploadId !== previewUploadId)
+    ) {
+      return { ok: false, reason: 'preview-upload' };
+    }
+    const kept = keptCopyOf(body, meant);
+    return isRecord(body) && body.review === 'pending'
+      ? { ok: true, review: 'pending', kept }
+      : { ok: true, kept };
   } catch {
-    return { ok: true };
+    return previewUploadId
+      ? { ok: false, reason: 'preview-upload' }
+      : { ok: true, kept: 'unsaid' };
   }
 };
 
 export const unpublishScene = async (
   auth: IAuthorised,
   sceneId: string,
-): Promise<{ ok: true } | { ok: false; reason: TPublishFailure }> => {
+): Promise<{ ok: true } | ({ ok: false } & IPublishRefusal)> => {
   const response = await callPublish(auth, { action: 'unpublish', sceneId });
   if (!response) {
     return { ok: false, reason: 'offline' };
   }
   return response.ok
     ? { ok: true }
-    : { ok: false, reason: await publishFailure(response) };
+    : { ok: false, ...(await publishFailure(response)) };
 };

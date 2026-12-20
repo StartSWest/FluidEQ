@@ -1,12 +1,18 @@
+import { SceneMarkPaths } from '../icons/SceneMark';
+import CoinGlyph from '../plus/CoinGlyph';
+
 export type TCommunityGlyph =
   | 'general'
   | 'looks'
   | 'feature-requests'
   | 'send'
   | 'arrow-up'
+  | 'chevron-left'
+  | 'chevron-right'
   | 'history'
   | 'arrow-mark'
   | 'text-mark'
+  | 'crop'
   | 'stop'
   | 'report'
   | 'delete'
@@ -26,6 +32,7 @@ export type TCommunityGlyph =
   | 'studio'
   | 'heart'
   | 'plus'
+  | 'add'
   | 'credit'
   | 'payout'
   | 'folder'
@@ -46,12 +53,27 @@ export type TCommunityGlyph =
   | 'fit'
   | 'pin'
   | 'rail-collapse'
+  | 'pane-collapse'
   | 'lighting'
   | 'gift'
   | 'music'
   | 'calm'
+  | 'graph-play'
   | 'link'
-  | 'sign-out';
+  | 'sign-out'
+  | 'eye'
+  | 'eye-off'
+  | 'store'
+  | 'rack'
+  | 'graph-style'
+  | 'knob'
+  | 'slider'
+  | 'wave'
+  | 'meter'
+  | 'theme'
+  | 'player'
+  | 'star'
+  | 'open-out';
 
 interface IGlyphProps {
   name: TCommunityGlyph;
@@ -66,6 +88,10 @@ interface IGlyphProps {
  * rest, lit when active — the way the look picker's icons do.
  */
 export default function Glyph({ name, className }: IGlyphProps) {
+  // The credit is the 3D coin everywhere it appears (Ivan, 2026-11-13).
+  if (name === 'credit') {
+    return <CoinGlyph className={className} />;
+  }
   const path = (() => {
     switch (name) {
       case 'general':
@@ -75,6 +101,84 @@ export default function Glyph({ name, className }: IGlyphProps) {
             <path d="M3 4.5h9a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H8l-3 2.5V12.5H3a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2Z" />
             <path d="M14 8h3a2 2 0 0 1 2 2v3.5a2 2 0 0 1-2 2h-1v2.2L13.3 15.5H11" />
           </>
+        );
+      case 'store':
+        // A shopping bag: the Store.
+        return (
+          <>
+            <path d="M4 7.5h12l-.9 9a1.6 1.6 0 0 1-1.6 1.5H6.5a1.6 1.6 0 0 1-1.6-1.5Z" />
+            <path d="M7.4 7.5V6a2.6 2.6 0 0 1 5.2 0v1.5" />
+          </>
+        );
+      case 'rack':
+        // A rack unit: its plate, a screw at two corners, a row of controls.
+        return (
+          <>
+            <rect x="2.5" y="5" width="15" height="10" rx="1.5" />
+            <circle cx="5" cy="7.5" r="0.6" />
+            <circle cx="15" cy="7.5" r="0.6" />
+            <path d="M6.5 12h7" />
+          </>
+        );
+      case 'theme':
+        // A window half dark, half light.
+        return (
+          <>
+            <circle cx="10" cy="10" r="7" />
+            <path
+              d="M10 3a7 7 0 0 0 0 14Z"
+              fill="currentColor"
+              opacity="0.45"
+            />
+          </>
+        );
+      case 'graph-style':
+        // The graph's curve over its grid: a style it is drawn in.
+        return (
+          <>
+            <path d="M3 15.5h14M3 10h14M3 4.5h14" opacity="0.4" />
+            <path d="M3 13c2.4 0 3-6 5.5-6s3 6.5 5.5 6.5c1.4 0 2.2-1.6 3-3" />
+          </>
+        );
+      case 'knob':
+        // A dial and its pointer, its scale round it.
+        return (
+          <>
+            <circle cx="10" cy="10.5" r="4.6" />
+            <path d="M10 10.5 12.4 7.9" />
+            <path d="M4.6 15.6a7.2 7.2 0 1 1 10.8 0" opacity="0.55" />
+          </>
+        );
+      case 'slider':
+        // Two rails, each with its handle.
+        return (
+          <>
+            <path d="M7 3.5v13M13 3.5v13" opacity="0.55" />
+            <rect x="4.8" y="10" width="4.4" height="3" rx="1" />
+            <rect x="10.8" y="5.5" width="4.4" height="3" rx="1" />
+          </>
+        );
+      case 'wave':
+        // The title bar's trace: a wave across.
+        return (
+          <path d="M2.5 10c1.6-5 3.2-5 4.8 0s3.2 5 4.8 0 2.4-3.6 3.6-1.8" />
+        );
+      case 'meter':
+        // Two channels, each lit to its level.
+        return (
+          <>
+            <path d="M7 3.5v13M13 3.5v13" opacity="0.4" />
+            <rect x="5.4" y="9.5" width="3.2" height="7" rx="0.8" />
+            <rect x="11.4" y="6" width="3.2" height="10.5" rx="0.8" />
+          </>
+        );
+      case 'open-out':
+        // An arrow leaving a box: this starts another program.
+        return <path d="M15.5 11.5v4h-11v-11h4M12 3.5h4.5V8M16.5 3.5 10 10" />;
+      case 'star':
+        // What is new and chosen most.
+        return (
+          <path d="m10 3 2.1 4.3 4.7.7-3.4 3.3.8 4.7L10 13.8 5.8 16l.8-4.7L3.2 8l4.7-.7Z" />
         );
       case 'studio':
         // A brush at work, and the spark of the thing it is making.
@@ -86,13 +190,8 @@ export default function Glyph({ name, className }: IGlyphProps) {
           </>
         );
       case 'looks':
-        // A small spectrum: four bars under a curve.
-        return (
-          <>
-            <path d="M3 16.5V11M7.5 16.5V7M12 16.5V9.5M16.5 16.5V4.5" />
-            <path d="M2 8.5c3-3 5.5-3 8-1s5 1.5 8-2" opacity="0.6" />
-          </>
-        );
+        // THE scene mark: a small spectrum, four bars under a curve.
+        return <SceneMarkPaths />;
       case 'feature-requests':
         // A lit bulb.
         return (
@@ -104,6 +203,11 @@ export default function Glyph({ name, className }: IGlyphProps) {
         );
       case 'send':
         return <path d="M3 10 17 3l-3.5 14-4-5.5L3 10Zm6.5 1.5L17 3" />;
+      case 'chevron-left':
+        // Back one: a showcase's or a list's previous piece.
+        return <path d="M12.5 4.5 7 10l5.5 5.5" />;
+      case 'chevron-right':
+        return <path d="M7.5 4.5 13 10l-5.5 5.5" />;
       case 'arrow-up':
         // Up and away: a message leaving, as chat apps draw Send.
         return <path d="M10 16V4.5M5 9.5l5-5 5 5" />;
@@ -122,6 +226,9 @@ export default function Glyph({ name, className }: IGlyphProps) {
       case 'text-mark':
         // A letter T: words written on a picture.
         return <path d="M4.5 5h11M10 5v11" />;
+      case 'crop':
+        // Two corner brackets crossing: the part of a picture kept.
+        return <path d="M6 2.5V14h11.5M2.5 6H14v11.5" />;
       case 'stop':
         // A filled square: what is running ends here.
         return (
@@ -238,21 +345,16 @@ export default function Glyph({ name, className }: IGlyphProps) {
         return (
           <path d="M10 16.8S3.2 12.6 3.2 7.6a3.5 3.5 0 0 1 6.8-1.2 3.5 3.5 0 0 1 6.8 1.2c0 5-6.8 9.2-6.8 9.2Z" />
         );
+      case 'add':
+        // One more of something: the plain plus, where Plus's own mark would
+        // read as the subscription.
+        return <path d="M10 4v12M4 10h12" />;
       case 'plus':
         // A spark with a small plus beside it: Plus, and what is in it.
         return (
           <>
             <path d="M9 2.5Q9.8 7.7 15 8.5 9.8 9.3 9 14.5 8.2 9.3 3 8.5 8.2 7.7 9 2.5Z" />
             <path d="M15.5 13v4.5M13.25 15.25h4.5" opacity="0.7" />
-          </>
-        );
-      case 'credit':
-        // A credit: a coin seen a little from the side, its rim and its face.
-        return (
-          <>
-            <ellipse cx="10" cy="10" rx="6.8" ry="7.2" />
-            <ellipse cx="10" cy="10" rx="3.6" ry="4" opacity="0.7" />
-            <path d="M10 8.2v3.6" />
           </>
         );
       case 'payout':
@@ -308,6 +410,15 @@ export default function Glyph({ name, className }: IGlyphProps) {
       case 'alert':
         // An exclamation mark, for something that did not go through.
         return <path d="M10 4.5v7M10 15.2v.3" />;
+      case 'player':
+        // The compact player: a tall window, its play key and the row of
+        // faders under it.
+        return (
+          <>
+            <rect x="5" y="2.5" width="10" height="15" rx="2" />
+            <path d="M8.8 5.8v3.4l2.8-1.7zM8 12v3M10 11.5v3.5M12 12.5v2.5" />
+          </>
+        );
       case 'image':
         // A framed picture: a sun over a hill.
         return (
@@ -376,6 +487,14 @@ export default function Glyph({ name, className }: IGlyphProps) {
             <path d="M8 3.5v13M13.4 8 11.4 10l2 2" />
           </>
         );
+      case 'pane-collapse':
+        // The same panel with its lower band, and a chevron folding it down.
+        return (
+          <>
+            <rect x="3" y="3.5" width="14" height="13" rx="2.5" />
+            <path d="M3 12h14M8 6.6l2 2 2-2" />
+          </>
+        );
       case 'lighting':
         // A key cap giving off light: dynamic lighting.
         return (
@@ -429,12 +548,30 @@ export default function Glyph({ name, className }: IGlyphProps) {
             <path d="M10.4 13.9l-1.2 1.2a3.3 3.3 0 0 1-4.6-4.6l1.2-1.2" />
           </>
         );
+      case 'graph-play':
+        // A play triangle over the graph's curve: this scene, on the graph.
+        return (
+          <>
+            <path d="M2 15.5c3-3.6 5.4-3.6 8-1.6s5 1.8 8-2" opacity="0.6" />
+            <path d="M7 3.8v7.4l6-3.7Z" fill="currentColor" />
+          </>
+        );
       case 'sign-out':
         // Leaving: an arrow out through the open side of a door frame.
         return (
           <>
             <path d="M8 3.5H5A1.5 1.5 0 0 0 3.5 5v10A1.5 1.5 0 0 0 5 16.5h3" />
             <path d="M8.5 10h8M13.3 6.7 16.5 10l-3.2 3.3" />
+          </>
+        );
+      case 'eye':
+      case 'eye-off':
+        // A password shown, or (struck through) hidden again.
+        return (
+          <>
+            <path d="M2 10s3-5.5 8-5.5 8 5.5 8 5.5-3 5.5-8 5.5S2 10 2 10Z" />
+            <circle cx="10" cy="10" r="2.4" />
+            {name === 'eye-off' && <path d="M3.5 3.5l13 13" />}
           </>
         );
       default:

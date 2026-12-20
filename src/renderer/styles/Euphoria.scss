@@ -9,20 +9,17 @@ it under the terms of the GNU General Public License version 3 or later.
 @use 'color' as *;
 @use 'theme' as *;
 
-// Maximum multiplier. The whole application goes with it.
+// Colourful mode, on the root for good (`EuphoriaGlow`, `euphoriaMode.ts`).
+// It began as the beat game's prize at x10; the game is gone and the mode is
+// simply how the window looks, in the window's own colours.
 //
-// This only ever runs at x10, which takes thirty-six consecutive perfect taps
-// — so it is rare by construction and does not need to be tasteful. It is the
-// reward for the hardest thing the app asks of anyone.
-//
-// One variable is set on the document root — `--pet-joy`, which is the streak —
-// and one on the selected handle on the graph, `--point-level`, which is its
-// band's share of the live audio. Nothing else is written to `<html>` while the
-// mode runs, and that is a rule rather than an accident: a custom property on
-// the root is inherited by every element under it, so writing one invalidates
-// the computed style of the whole document, and there is no `contain` anywhere
-// here to stop it at a pane. `--pet-joy` changes when the streak does, which is
-// rarely; the live audio goes to the elements that draw it.
+// One variable is set on the selected handle on the graph, `--point-level`,
+// which is its band's share of the live audio. Nothing is written to `<html>`
+// while the mode runs, and that is a rule rather than an accident: a custom
+// property on the root is inherited by every element under it, so writing one
+// invalidates the computed style of the whole document, and there is no
+// `contain` anywhere here to stop it at a pane. The live audio goes to the
+// elements that draw it.
 //
 // The hue sweep is a plain CSS animation; only the intensity follows the music,
 // so a loud passage swells and a quiet one settles without anything being
@@ -57,34 +54,10 @@ it under the terms of the GNU General Public License version 3 or later.
   //
   // AND NOTHING SWEEPS FROM AN ANCESTOR. Each element that travels through the
   // spectrum animates its own hue; see the @property declaration below.
-  .rhythm-game__trace {
-    animation: rainbow-cycle 3.6s linear infinite;
-    border-color: color-mix(in srgb, var(--rainbow-now) 55%, transparent);
-    box-shadow: 0 0 18px color-mix(in srgb, var(--rainbow-now) 30%, transparent);
-  }
-
-  // The header's wave takes no rim here either. It had a rainbow one, and
-  // Ivan took the pane's box off on 2026-09-25 — rim, fill and corners — so
-  // the wave is drawn straight on the header; the rainbow is in the trace.
-
-  .euphoria-pill {
-    animation: rainbow-cycle 3.6s linear infinite;
-  }
-
-  // The game's trace turns rainbow, and only here. Ordinarily it is the app's
-  // cyan; the spectrum is what reaching the ceiling buys, so it cannot already
-  // be on before you get there.
-  .rhythm-game__trace path {
-    fill: url('#rhythm-fill');
-    stroke: url('#rhythm-line');
-  }
-
-  // What a good tap lights, in the trace's middle colour rather than the
-  // game's lime (`RhythmGame.scss`), so the game reads as one colour family
-  // with the wave and the bloom above it.
-  .rhythm-game {
-    --game-ink: var(--rainbow-4);
-  }
+  //
+  // The header's wave takes no rim here. It had a rainbow one, and Ivan took
+  // the pane's box off on 2026-09-25 — rim, fill and corners — so the wave is
+  // drawn straight on the header.
 
   // The band sliders pulsed here, with a glow round each track that grew with
   // `--band-level`. The tracks light from inside now, with the mode on or off
@@ -191,20 +164,13 @@ it under the terms of the GNU General Public License version 3 or later.
   // Everything the mode used to do to the trace was a stylesheet rule over a
   // path — recolour it when it has no colours of its own, reveal the halo,
   // outline the figure for a look that asked for a border, bring the lit tips
-  // up. None of those can reach a canvas, so all four moved into the frame loop
-  // and what is left here is the one thing the loop cannot work out for itself:
-  // where in the wheel the sweep currently is.
-  //
-  // Animating `--euphoria-hue` rather than the colours themselves is what keeps
-  // it cheap: one registered custom property ticks, the painter reads it once a
-  // frame, and nothing is re-rasterised. The duration and the keyframes are the
-  // ones every other euphoric surface in the app uses, which is what keeps the
-  // wave in step with the frame around the window rather than drifting against
-  // it — see the note on the `@property` declaration for why this has to be
-  // animated on the element that reads it rather than inherited from the root.
-  .chart-live-canvas {
-    animation: euphoria-sweep 3.6s linear infinite;
-  }
+  // up. None of those can reach a canvas, so all four moved into the frame
+  // loop, and so did where in the wheel the sweep is: the painter works the
+  // angle out from the clock (`euphoriaHueAt`, `liveTracePaint.ts`). It used
+  // to be a registered `--euphoria-hue` animated on the canvas and read back
+  // from its computed style on every frame, which restyled the canvas on the
+  // main thread each frame and made the read wait for every queued style
+  // change: nothing about the canvas is the stylesheet's any more.
 
   // The EQ curve keeps its own colour, and gains only weight.
   //
@@ -241,18 +207,6 @@ it under the terms of the GNU General Public License version 3 or later.
   // so it stays exactly as it is outside the mode and this rule is gone. The
   // reasoning above is kept because the trade is a real one and will come back
   // the moment anything else in here is made rainbow.
-
-  // The target line joins in: thicker, and riding the same hue as everything
-  // else. Nothing here needs undoing on a miss — the class is on the document
-  // root and a broken streak removes it, so the line goes back to its ordinary
-  // width and colour in the same moment the rest of the window does.
-  .rhythm-game__target {
-    animation: rainbow-cycle 3.6s linear infinite;
-    width: 4px;
-    background: var(--rainbow-now);
-    box-shadow: 0 0 6px color-mix(in srgb, var(--rainbow-now) 65%, transparent);
-    translate: -2px 0;
-  }
 
   // Taller only. The width stays put deliberately: the titlebar centres the
   // meter between the brand block and the window controls, and growing it
@@ -294,209 +248,11 @@ it under the terms of the GNU General Public License version 3 or later.
   // colour, so it matches by construction rather than by two lists agreeing.
 }
 
-// No height override at narrow widths any more. Cutting the meter to 46px
-// there is half of why the rainbow pill and the "LIVE OUTPUT" label could not
-// share a line: the pill is centred over the top of the pane, and on a short,
-// narrow meter the two were painted across each other. The pane keeps the
-// 64px it has at every other width.
-
-// The moment Rainbow mode switches on: a prismatic shutter, built from the
-// same vertical language as the spectrum bars rather than expanding circles.
-// It crosses the whole window once, then the parent's own final animation event
-// removes the temporary layer. The moving pieces use only transform and opacity
-// so the one celebration does not stall the live graph underneath it.
-.euphoria-burst {
-  position: fixed;
-  z-index: 3000;
-  overflow: hidden;
-  isolation: isolate;
-  animation: euphoria-burst-life 1100ms linear forwards;
-  pointer-events: none;
-  inset: 0;
-
-  // A broad diagonal colour cut crosses behind the blades. It is light rather
-  // than an opaque sheet, so the app remains legible throughout the hit. In
-  // the palette in use (`Rainbow.scss`): it was cyan, green, yellow, pink and
-  // violet whatever colours the window wore (Ivan, 2026-10-25: "not use those
-  // fixed rainbow colors ... but to use current colorful color").
-  &::before {
-    position: absolute;
-    content: '';
-    pointer-events: none;
-  }
-
-  &::before {
-    top: -20%;
-    bottom: -20%;
-    left: -45%;
-    width: 56%;
-    background: linear-gradient(
-      105deg,
-      transparent 0%,
-      color-mix(in srgb, var(--rainbow-1) 12%, transparent) 14%,
-      color-mix(in srgb, var(--rainbow-3) 34%, transparent) 31%,
-      color-mix(in srgb, var(--rainbow-4) 48%, transparent) 48%,
-      color-mix(in srgb, var(--rainbow-5) 42%, transparent) 66%,
-      color-mix(in srgb, var(--rainbow-7) 18%, transparent) 84%,
-      transparent 100%
-    );
-    transform: skewX(-13deg) translate3d(-40vw, 0, 0);
-    animation: euphoria-prism-sweep 940ms cubic-bezier(0.16, 0.9, 0.3, 1)
-      forwards;
-  }
-}
-
-.euphoria-burst__blade {
-  position: absolute;
-  top: -24vh;
-  bottom: -24vh;
-  left: calc(var(--euphoria-blade-index) * 7.7vw - 4vw);
-  width: 12vw;
-  background: linear-gradient(
-    180deg,
-    transparent 4%,
-    color-mix(in srgb, var(--euphoria-blade-colour) 8%, transparent) 22%,
-    color-mix(in srgb, var(--euphoria-blade-colour) 52%, transparent) 50%,
-    color-mix(in srgb, var(--euphoria-blade-colour) 10%, transparent) 78%,
-    transparent 96%
-  );
-  opacity: 0;
-  transform: translate3d(0, 105vh, 0) skewX(-12deg) scaleY(0.22);
-  animation: euphoria-blade-rise 840ms cubic-bezier(0.12, 0.86, 0.24, 1)
-    forwards;
-  animation-delay: calc(var(--euphoria-blade-index) * 14ms);
-  will-change: transform, opacity;
-}
-
-@keyframes euphoria-burst-life {
-  0%,
-  88% {
-    opacity: 1;
-  }
-
-  100% {
-    opacity: 0;
-  }
-}
-
-@keyframes euphoria-prism-sweep {
-  0% {
-    opacity: 0;
-    transform: skewX(-13deg) translate3d(-40vw, 0, 0);
-  }
-
-  18% {
-    opacity: 1;
-  }
-
-  72% {
-    opacity: 0.7;
-  }
-
-  100% {
-    opacity: 0;
-    transform: skewX(-13deg) translate3d(185vw, 0, 0);
-  }
-}
-
-@keyframes euphoria-blade-rise {
-  0% {
-    opacity: 0;
-    transform: translate3d(0, 105vh, 0) skewX(-12deg) scaleY(0.22);
-  }
-
-  24% {
-    opacity: 0.82;
-  }
-
-  66% {
-    opacity: 0.5;
-  }
-
-  100% {
-    opacity: 0;
-    transform: translate3d(0, -115vh, 0) skewX(-12deg) scaleY(0.42);
-  }
-}
-
-// The badge that names the mode, and its switch on the header's wave: on,
-// it runs through the palette in use; off, it is drained of colour but not
-// of presence, so it reads as a control that is there to be pressed.
-.euphoria-pill {
-  padding: 2px 9px;
-  color: $surface-well;
-  border-radius: $radius-xs;
-  // Lifted toward white, so the dark label reads on every stop of the
-  // palette: its blue and indigo would lose it at their own lightness.
-  background: color-mix(in srgb, var(--rainbow-now) 68%, white);
-  font-size: $text-eyebrow;
-  font-weight: $weight-bold;
-  @include tracking(0.14em);
-  text-transform: uppercase;
-  white-space: nowrap;
-
-  &:focus-visible {
-    @include focus-ring($surface-well);
-  }
-}
-
-// The meter and its pill, as one positioned box.
-//
-// The pill is a sibling rather than a child because both are buttons, and a
-// button inside a button is invalid markup that browsers fix by unnesting —
-// which quietly loses the inner click.
+// The meter, as one positioned box.
 .waveform-visualizer-shell {
   position: relative;
   display: flex;
   min-width: 0;
-}
-
-// The last thing to go from the meter's top strip, and only once the pane
-// cannot hold the pill at all: its label and the pane's 28px of inline
-// padding. The readouts that share the strip give way before it — see the
-// note in `WaveformVisualizer.scss`.
-@container wave-meter (max-width: 136px) {
-  .waveform-visualizer__euphoria {
-    display: none;
-  }
-}
-
-// Centred over the top of the meter, clear of the readouts at either end.
-.waveform-visualizer__euphoria {
-  position: absolute;
-  z-index: 1;
-  top: 2px;
-  left: 50%;
-  border: none;
-  translate: -50% 0;
-  cursor: pointer;
-  transition: $transition-control;
-
-  // On, over the wave, it is a dark chip tinted with the colour the mode is
-  // on, its letters that colour made pale — not the pale block the badge is
-  // elsewhere, which at the top of the window was the brightest thing in it
-  // and drew the eye from what was playing (Ivan, 2026-09-26: "arcoiris pull
-  // make darker so it doesnt focus attention to the view").
-  &:not(.is-dormant) {
-    color: color-mix(in srgb, var(--rainbow-now) 55%, white);
-    background: color-mix(in srgb, var(--rainbow-now) 20%, $surface-base);
-    box-shadow: inset 0 0 0 1px
-      color-mix(in srgb, var(--rainbow-now) 38%, transparent);
-
-    &:hover {
-      background: color-mix(in srgb, var(--rainbow-now) 32%, $surface-base);
-    }
-  }
-
-  &.is-dormant {
-    color: $text-muted;
-    background: rgba($edge-tint, 0.1);
-
-    &:hover {
-      color: $white;
-      background: color-mix(in srgb, $secondary-default 22%, transparent);
-    }
-  }
 }
 
 // Registered so it can actually animate. Without the type the browser treats it
@@ -517,29 +273,12 @@ it under the terms of the GNU General Public License version 3 or later.
 // themselves, and each of those is one element with a handful of descendants
 // rather than the whole page. The sweep is applied below to the few things
 // that genuinely travel through the spectrum.
-@property --euphoria-hue {
-  syntax: '<angle>';
-  inherits: false;
-  initial-value: 0deg;
-}
-
-@keyframes euphoria-sweep {
-  from {
-    --euphoria-hue: 0deg;
-  }
-
-  to {
-    --euphoria-hue: 360deg;
-  }
-}
-
-// THE COLOUR ITSELF, for everything the stylesheets colour with the sweep.
-// `--euphoria-hue` turned the wheel, which passes through every colour of the
-// flag; this steps through Rainbow mode's palette instead (`Rainbow.scss`),
-// Lagoon or the Plus visualizer's, in the same 3.6 seconds. Not inherited,
-// for the reason above. `--euphoria-hue` still turns for the live trace,
-// whose painter reads an angle and walks the same palette with it
-// (`liveTracePaint.ts`).
+//
+// THE COLOUR ITSELF, for everything the stylesheets colour with the sweep:
+// it steps through Rainbow mode's palette (`Rainbow.scss`), Lagoon or the
+// Plus visualizer's, in 3.6 seconds. The live trace walks the same palette
+// in the same 3.6 seconds from the clock, with no property here at all
+// (`euphoriaHueAt`, `liveTracePaint.ts`).
 @property --rainbow-now {
   syntax: '<color>';
   inherits: false;
@@ -588,22 +327,6 @@ it under the terms of the GNU General Public License version 3 or later.
     &,
     .bandWrapper {
       animation: none;
-    }
-  }
-
-  .euphoria-burst {
-    background: linear-gradient(
-      105deg,
-      color-mix(in srgb, var(--rainbow-1) 8%, transparent),
-      color-mix(in srgb, var(--rainbow-4) 14%, transparent),
-      color-mix(in srgb, var(--rainbow-6) 10%, transparent)
-    );
-    animation-duration: 240ms;
-
-    &::before,
-    &::after,
-    .euphoria-burst__blade {
-      display: none;
     }
   }
 }

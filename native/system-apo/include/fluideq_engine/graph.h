@@ -38,9 +38,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "fluideq_engine/config.h"
 
 namespace fluideq_engine {
+class AutoLevelMemory;
 class InputHistory;
 class LevelMailbox;
 class OutputGuard;
+class SongLevelMemory;
 struct RoomHead;
 
 namespace detail {
@@ -90,10 +92,11 @@ class Graph {
    *
    * `follows_processing` says the graph it replaces was changing the sound.
    * A chain with nothing for this output then still builds empty stages and
-   * the output guard, so switching FluidEQ off fades the EQ out and keeps the
-   * guard's two milliseconds of delay: the music neither jumps nor skips.
-   * Switching it off used to swap straight to a graph with no delay at all,
-   * dropping 55 ms of music at the switch.
+   * an output guard with no delay, so switching FluidEQ off fades the EQ out
+   * and crosses over from whatever delay the graph before had: the music
+   * neither jumps nor skips, and FluidEQ switched off holds nothing back.
+   * Switching it off used to swap straight to a passthrough, dropping 55 ms
+   * of music at the switch, and then kept the guard's 2 ms for good.
    *
    * `rack_from` is the graph published before this one, handed in only when
    * the room's head has not changed since that graph was built. Where
@@ -162,11 +165,37 @@ class Graph {
    * The history outlives every graph; null records nothing.
    */
   void set_history(InputHistory* history) noexcept { history_ = history; }
-  /** Watcher thread: old graphs keep their source's history alive until retired. */
-  void own_history(std::shared_ptr<InputHistory> history) noexcept {
+  /**
+   * Watcher thread: old graphs keep their source's history alive until
+   * retired. `raw` is the same music as it ARRIVES, before the rack, for a
+   * level judged through a new rack as well (`level_prediction.h`); null
+   * records none, and such a level is then judged through the EQ alone.
+   */
+  void own_history(std::shared_ptr<InputHistory> history,
+                   std::shared_ptr<InputHistory> raw = nullptr) noexcept {
     history_owner_ = std::move(history);
     history_ = history_owner_.get();
+    raw_history_owner_ = std::move(raw);
+    raw_history_ = raw_history_owner_.get();
   }
+  /** As `set_history`, for the music as it arrives. */
+  void set_raw_history(InputHistory* raw) noexcept { raw_history_ = raw; }
+
+  /**
+   * Watcher thread, before publication: where this output's settled level is
+   * kept across locks (`auto_level_memory.h`), so this graph's guard starts
+   * from it rather than from the curve's level. Null keeps nothing, which is
+   * what a test of one graph wants.
+   */
+  void remember_level_in(std::shared_ptr<AutoLevelMemory> memory) noexcept;
+
+  /**
+   * Watcher thread, before publication: where the level each song asks is
+   * kept (`song_level_memory.h`) and the tag of this graph's chain in it, so
+   * the guard this graph plays through follows the song playing. Null
+   * follows nothing.
+   */
+  void follow_songs(std::shared_ptr<SongLevelMemory> songs, uint32_t chain_tag) noexcept;
 
   /**
    * Watcher thread, before publication: this graph's level will arrive
@@ -177,6 +206,18 @@ class Graph {
   void expect_level(const LevelMailbox* mailbox, uint32_t generation) noexcept {
     level_mailbox_ = mailbox;
     level_generation_ = generation;
+  }
+
+  /**
+   * Watcher thread, before publication, with `expect_level`: where the
+   * level is likely to land, from what is remembered of this chain
+   * (`chain_level_memory.h`). The handover starts the held level there, in
+   * the same moment as the sound, rather than leaving it where it was for a
+   * look at the music; the level that arrives settles it.
+   */
+  void hint_level(float shift_db) noexcept {
+    level_hint_db_ = shift_db;
+    level_hinted_ = true;
   }
 
   /**
@@ -219,6 +260,19 @@ class Graph {
    * `GetLatency`.
    */
   uint32_t latency_frames() const noexcept;
+
+  /** A microphone's rack, which plays out on silence (`silence_flush.h`). */
+  bool is_voice() const noexcept {
+    return rack_ && feq_chain_is_voice(rack_.get()) != 0;
+  }
+
+  /** The rack's voice cleaner: late blocks so far, and hops ahead (0: none). */
+  uint32_t voice_late() const noexcept {
+    return rack_ ? feq_chain_voice_late(rack_.get()) : 0;
+  }
+  uint32_t voice_hops() const noexcept {
+    return rack_ ? feq_chain_voice_hops(rack_.get()) : 0;
+  }
   double auto_preamp_gain_db() const noexcept;
   void set_output_meters(std::atomic<float>* gain, std::atomic<bool>* enabled,
                          std::atomic<bool>* active) noexcept {
@@ -345,6 +399,8 @@ class Graph {
   /** The rack and the channels it holds back; then everything after it. */
   void run_rack(float* const* planar, uint32_t frames) noexcept;
   void run_tail(float* const* planar, uint32_t frames) noexcept;
+  /** Audio thread: the block as it arrived, into `raw_history_` if there is one. */
+  void keep_arriving(const float* const* planar, uint32_t frames) noexcept;
   /** The two graphs' outputs, from the one still playing to this one. */
   void mix_crossing(float* const* planar, uint32_t frames) noexcept;
 
@@ -353,12 +409,35 @@ class Graph {
   bool transfer_state_ = false;
   InputHistory* history_ = nullptr;
   std::shared_ptr<InputHistory> history_owner_;
+  // The music as it arrives, before the rack (`own_history`).
+  InputHistory* raw_history_ = nullptr;
+  std::shared_ptr<InputHistory> raw_history_owner_;
+  // Held so the guard's borrowed pointer outlives this graph wherever the
+  // guard goes (`adopt_state` swaps guards between graphs).
+  std::shared_ptr<AutoLevelMemory> auto_level_;
+  // Likewise held, and told to whichever guard this graph plays through.
+  std::shared_ptr<SongLevelMemory> songs_;
+  uint32_t song_chain_ = 0;
+  void tell_songs() noexcept;
   // Where this graph's level arrives (`expect_level`); whether it has yet.
   const LevelMailbox* level_mailbox_ = nullptr;
   uint32_t level_generation_ = 0;
   bool level_pending_ = false;
-  /** Either handover's level: held for one on its way, or found the old way. */
-  void hand_level_over(bool sound_changed, uint32_t settling) noexcept;
+  // A first look still to come for it (`LevelMailbox::take_first`), and
+  // where the watcher expects the level to land (`hint_level`).
+  bool first_look_pending_ = false;
+  float level_hint_db_ = 0.0f;
+  bool level_hinted_ = false;
+  /**
+   * Either handover's level: held for one on its way, or found the old way.
+   * `sound_changed` says what reaches the guard changed; `eq_changed` that
+   * the EQ did, which is what the old way's drop and climb answer — a rack
+   * that changed alone, with no level on its way, is left to the guard as it
+   * always was. `unheard` is a graph about to cross over, nothing of
+   * whose output is audible yet (`OutputGuard::estimate`).
+   */
+  void hand_level_over(bool sound_changed, bool eq_changed, uint32_t settling,
+                       bool unheard = false) noexcept;
   /** Audio thread: this graph's level, once it has arrived. */
   void take_arrived_level() noexcept;
   bool auto_preamp_ = false;
@@ -380,6 +459,10 @@ class Graph {
   uint32_t preamp_fade_left_ = 0;
   /** Where Auto normalize starts on this curve (`Chain::auto_preamp_start_db`). */
   double curve_level_db_ = 0.0;
+  /** This chain's Punch (`Chain::punch_db`), told to whichever guard it plays through. */
+  double punch_db_ = 0.0;
+  bool punch_breathe_ = false;
+  void tell_punch() noexcept;
   uint32_t latency_frames_;
   LatencyParts parts_{};
   std::vector<std::string> active_stages_;

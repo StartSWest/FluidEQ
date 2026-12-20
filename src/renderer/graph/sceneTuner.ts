@@ -1,14 +1,20 @@
 import { SCENE_DAYLIGHT_PARAM } from 'common/sceneDaylight';
 import type { IScenePack } from 'common/scenePacks';
+import type { IScenePaletteValue } from 'common/scenePalette';
 import { SCENE_WORLD_PARAM } from 'common/sceneWorldFront';
 import {
   NEUTRAL_RESPONSE,
   createResponseState,
   isNeutralResponse,
   respond,
+  respondTexels,
   type ISceneResponse,
 } from 'common/sceneResponse';
 import { SPECTRUM_TEXELS } from 'common/sceneUniformContract';
+import {
+  SPECTRUM_FULL_TEXELS,
+  createSpectrumFullTexels,
+} from 'common/sceneSpectrumFull';
 import type { ISceneFrame } from './sceneGl';
 import { createSpectrumTexels, createWaveformTexels } from './sceneUniforms';
 
@@ -20,6 +26,13 @@ import { createSpectrumTexels, createWaveformTexels } from './sceneUniforms';
 export interface ISceneTuning {
   /** By param id; one the scene does not have is ignored, each is clamped. */
   params?: Readonly<Record<string, number>>;
+  /**
+   * The member's palettes by id (contract 9), over the pack's own colours;
+   * one the scene does not have is ignored.
+   */
+  palettes?: Readonly<Record<string, IScenePaletteValue>>;
+  /** The member's single colours by id, `#rrggbb`, over the pack's own. */
+  colours?: Readonly<Record<string, string>>;
   /**
    * Over the pack's response, key by key: the Studio sends all four, the
    * graph's menu only the attack and release a listener moved.
@@ -55,9 +68,37 @@ export interface ISceneTuner {
  */
 export const createSceneTuner = (): ISceneTuner => {
   let state = createResponseState(SPECTRUM_TEXELS);
+  // Contract 11: the whole spectrum, bent as the spectrum is, followed from
+  // where it had got to.
+  let fullState = new Float32Array(SPECTRUM_FULL_TEXELS);
   const answered = {
     spectrum: createSpectrumTexels(),
     waveform: createWaveformTexels(),
+  };
+  const answeredFull = createSpectrumFullTexels();
+  /**
+   * `shaped`'s whole spectrum through `response`, where its producer
+   * measured one; absent, the program lays the spectrum the response has
+   * already bent on the full axis (`sceneSpectrumFullFrame.ts`).
+   */
+  const respondFull = (
+    shaped: ISceneFrame,
+    response: ISceneResponse,
+    deltaMs: number,
+  ) => {
+    if (!shaped.spectrumFull) {
+      return {};
+    }
+    respondTexels(
+      shaped.spectrumFull.texels,
+      response,
+      fullState,
+      deltaMs,
+      answeredFull,
+    );
+    return {
+      spectrumFull: { texels: answeredFull, data: shaped.spectrumFull.data },
+    };
   };
   let merged: {
     base: Record<string, number> | undefined;
@@ -90,6 +131,68 @@ export const createSceneTuner = (): ISceneTuner => {
     return params;
   };
 
+  let coloured: {
+    own: IScenePack['palettes'];
+    chosen: Readonly<Record<string, IScenePaletteValue>> | undefined;
+    palettes: Readonly<Record<string, IScenePaletteValue>> | undefined;
+  } = { own: undefined, chosen: undefined, palettes: undefined };
+
+  /**
+   * Every palette the scene has, the member's over the pack's: made again
+   * only when either changes, so the object a frame carries stays the same
+   * while nothing moves.
+   */
+  const palettesOf = (
+    pack: IScenePack | null,
+    chosen: Readonly<Record<string, IScenePaletteValue>> | undefined,
+  ) => {
+    const own = pack?.palettes;
+    if (coloured.own !== own || coloured.chosen !== chosen) {
+      coloured = {
+        own,
+        chosen,
+        palettes: own?.length
+          ? Object.fromEntries(
+              own.map((palette) => [
+                palette.id,
+                chosen?.[palette.id] ?? palette,
+              ]),
+            )
+          : undefined,
+      };
+    }
+    return coloured.palettes;
+  };
+
+  let picked: {
+    own: IScenePack['colours'];
+    chosen: Readonly<Record<string, string>> | undefined;
+    colours: Readonly<Record<string, string>> | undefined;
+  } = { own: undefined, chosen: undefined, colours: undefined };
+
+  /** Every single colour the scene has, the member's over the pack's. */
+  const coloursOf = (
+    pack: IScenePack | null,
+    chosen: Readonly<Record<string, string>> | undefined,
+  ) => {
+    const own = pack?.colours;
+    if (picked.own !== own || picked.chosen !== chosen) {
+      picked = {
+        own,
+        chosen,
+        colours: own?.length
+          ? Object.fromEntries(
+              own.map((colour) => [
+                colour.id,
+                chosen?.[colour.id] ?? colour.value,
+              ]),
+            )
+          : undefined,
+      };
+    }
+    return picked.colours;
+  };
+
   let heardThrough: {
     own: ISceneResponse | undefined;
     chosen: Readonly<Partial<ISceneResponse>> | undefined;
@@ -120,8 +223,11 @@ export const createSceneTuner = (): ISceneTuner => {
         : {
             ...shaped,
             ...respond(shaped, response, state, deltaMs, answered),
+            ...respondFull(shaped, response, deltaMs),
           };
       const params = paramsOf(pack, base, tuning?.params);
+      const palettes = palettesOf(pack, tuning?.palettes);
+      const colours = coloursOf(pack, tuning?.colours);
       // The time of day is the window's, not a setting: a member's saved
       // value or the pack's own would hold the scene at one hour whatever
       // the Brightness said. Clamped to the control's own range.
@@ -143,10 +249,13 @@ export const createSceneTuner = (): ISceneTuner => {
         // reaches a scene comes through here, the live ones and the ones a
         // picture is made from, so every place draws it framed alike.
         ...(pack?.framing ? { framing: pack.framing } : {}),
+        ...(palettes ? { palettes } : {}),
+        ...(colours ? { colours } : {}),
       };
     },
     reset: () => {
       state = createResponseState(SPECTRUM_TEXELS);
+      fullState = new Float32Array(SPECTRUM_FULL_TEXELS);
     },
   };
 };

@@ -23,12 +23,19 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * song the app names in `fluideq-programme-<guid>.txt`, and the room is built from
  * the head the app writes beside them. Nothing here knows about Core Audio:
  * the tap, the device and the directory watch are the rest of this program.
+ *
+ * And Auto normalize's level with it (`mac_level_watcher.h`): each graph is
+ * published the moment it is built and its level follows, worked out on the
+ * music just heard by the effect's own code — a preset lands at its own
+ * volume, a sound gone back to goes back by the distance it came, and a song
+ * heard before starts where it settled.
  */
 #ifndef FLUIDEQ_MAC_ENGINE_ENGINE_H
 #define FLUIDEQ_MAC_ENGINE_ENGINE_H
 
 #include <atomic>
 #include <cstdint>
+#include <functional>
 #include <memory>
 #include <optional>
 #include <string>
@@ -41,6 +48,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "graph_slot.h"
 #include "leveling_board.h"
 #include "mac_analysis_link.h"
+#include "mac_level_watcher.h"
+#include "room_head.h"
+#include "source_analysis.h"
+#include "voice_model.h"
 
 namespace fluideq_mac {
 
@@ -91,9 +102,12 @@ class Engine {
   /**
    * `analysis` is where the published graphs report what the DSP page and
    * the automatic preamp's readout draw, or null for nowhere; it outlives
-   * this engine.
+   * this engine. `voice_runtime` is the ONNX Runtime library the app ships,
+   * which the rack's Voice module runs its model in; empty leaves Voice off
+   * and the rest of the rack playing.
    */
-  Engine(std::wstring config_dir, fluideq_engine::AnalysisLink* analysis);
+  Engine(std::wstring config_dir, fluideq_engine::AnalysisLink* analysis,
+         std::string voice_runtime = {});
   ~Engine();
   Engine(const Engine&) = delete;
   Engine& operator=(const Engine&) = delete;
@@ -129,8 +143,29 @@ class Engine {
   /** Control thread: the last song live leveling finished on this output. */
   std::optional<fluideq_engine::SongReport> last_song() const;
 
+  /**
+   * Control thread, after `reload` and whatever the caller does with its
+   * answer: works out the level the newest graph is waiting for and sends it
+   * (`Watcher::settle_level`). Apart from `reload` because it replays up to
+   * ten seconds of music, and the sound must not wait behind that to start.
+   * Gives way to a newer change and is then called again by the wake that
+   * change makes. Nothing to do, and nothing done, when no level is owed.
+   */
+  void settle_level() noexcept;
+
+  /**
+   * Once, before the first `reload`: how a level being worked out learns
+   * that the engine is stopping or that the configuration changed again
+   * (`DirWatch::stop_requested`, `DirWatch::change_pending`).
+   */
+  void give_way_to(std::function<bool()> stopping,
+                   std::function<bool()> changing);
+
  private:
   bool follow_programme() noexcept;
+  fluideq_engine::SourceAnalysis read_source();
+  /** A fresh window of music for a level to be judged on, at this rate. */
+  void open_level(uint32_t sample_rate);
   void publish(std::unique_ptr<fluideq_engine::Graph> graph);
   void reclaim() noexcept;
 
@@ -144,11 +179,31 @@ class Engine {
   bool processing_ = false;
   bool matched_ = false;
   GraphFacts facts_;
+  std::string voice_runtime_;
+  VoiceModel voice_model_;
+  /**
+   * The room's head, one object for this engine's life and re-parsed in
+   * place: a rack is handed on to the next graph only while the head it was
+   * built through is still this one, which `head_generation_` counts.
+   */
+  std::optional<fluideq_engine::RoomHead> head_;
+  std::optional<std::string> head_text_;
+  uint32_t head_rate_ = 0;
+  uint64_t head_generation_ = 0;
+  /** The graph published last, whose rack the next may keep running. */
+  const fluideq_engine::Graph* rack_source_ = nullptr;
+  uint64_t rack_source_head_ = 0;
   /** The output's leveling, for as long as this process lives. */
   std::shared_ptr<fluideq_engine::Leveling> leveling_;
   std::wstring leveling_endpoint_;
   /** The published graphs' block size, read by the audio thread to cut. */
   std::atomic<uint32_t> chunk_frames_{0};
+  /**
+   * Each graph's level, as the effect decides it. Outlives every graph: a
+   * graph reads its level from this object's mailbox on the audio thread,
+   * and the destructor frees the graphs before any member goes.
+   */
+  fluideq_engine::Watcher level_;
 };
 
 }  // namespace fluideq_mac

@@ -43,7 +43,10 @@ const renderPanel = () =>
 
 const openPage = (container: HTMLElement, name: string, id: string) => {
   const rail = screen.getByRole('navigation', { name: 'DSP' });
-  fireEvent.click(within(rail).getByRole('button', { name: new RegExp(name) }));
+  // The whole name: each rail row's switch says it too ("Turn Exciter off").
+  fireEvent.click(
+    within(rail).getByRole('button', { name: new RegExp(`^${name}$`) }),
+  );
   const header = container.querySelector(`#${id} .dsp-card-header`);
   if (!(header instanceof HTMLElement)) {
     throw new Error(`no header on the ${name} page`);
@@ -148,5 +151,23 @@ describe('DSP processor headers', () => {
     ).toHaveAttribute('aria-pressed');
     expect(strip.querySelector(':scope > .labelled-knob')).toBeNull();
     expect(strip.querySelector(':scope > .button')).toBeNull();
+  });
+
+  it('leads the band’s controls with its own Saturation, a group of its own', () => {
+    const { container } = renderPanel();
+    openPage(container, 'Equaliser', 'dsp-eq');
+    const strip = container.querySelector('.dsp-eq-strip') as HTMLElement;
+    const first = strip.firstElementChild as HTMLElement;
+    expect(first).toHaveClass('dsp-eq-band-drive');
+    expect(
+      within(first).getByRole('slider', { name: 'Saturation' }),
+    ).toBeInTheDocument();
+    // The stage's own dial keeps its place with the global tone dials.
+    const global = container.querySelector(
+      '.dsp-eq-global-controls',
+    ) as HTMLElement;
+    expect(
+      within(global).getByRole('slider', { name: 'Saturation' }),
+    ).toBeInTheDocument();
   });
 });

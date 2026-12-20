@@ -170,7 +170,7 @@ describe('setting the taskbar icon', () => {
   });
 
   it('leaves the icon alone away from Windows', async () => {
-    Object.defineProperty(process, 'platform', { value: 'darwin' });
+    Object.defineProperty(process, 'platform', { value: 'linux' });
     await askFrom(contents, { kind: 'stock' });
     expect(window.setIcon).not.toHaveBeenCalled();
   });

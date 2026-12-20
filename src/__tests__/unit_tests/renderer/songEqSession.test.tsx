@@ -33,10 +33,7 @@ import type { ReactNode } from 'react';
 import { FilterTypeEnum, ISmartEqSettings } from 'common/constants';
 import type { ISongEqEntry } from 'common/songEq';
 import { buildSongIdentity } from 'common/songIdentity';
-import {
-  SONG_EQ_MIN_LISTENED_MS,
-  SONG_EQ_SETTLE_MS,
-} from 'common/songEqRecorder';
+import { SONG_EQ_SETTLE_MS } from 'common/songEqRecorder';
 import * as api from 'renderer/utils/equalizerApi';
 import { useNowPlayingIdentity } from 'renderer/audio/nowPlayingIdentity';
 import {
@@ -49,6 +46,7 @@ import {
   endSongEqNotice,
   forgetCurrentSongEq,
   getSongEqSaveOn,
+  noteSmartEqHeld,
   noteSmartEqWrite,
   resetSongEqSession,
   setSongEqSaveOn,
@@ -62,7 +60,8 @@ import {
   resetTransportSource,
   setTransportSource,
 } from 'renderer/audio/transportSource';
-import { setSmartEqMode } from 'renderer/utils/smartEqMode';
+import { setContinuousEq } from 'renderer/utils/continuousEq';
+import { setSongSoundParts } from 'renderer/audio/songSoundSession';
 
 jest.mock('renderer/utils/equalizerApi');
 jest.mock('renderer/audio/nowPlayingIdentity');
@@ -70,15 +69,13 @@ jest.mock('renderer/audio/nowPlayingIdentity');
 const mockUseNowPlayingIdentity = useNowPlayingIdentity as jest.Mock;
 
 /**
- * Switch an automatic mode on, the way the toolbar's own menu does — picking
- * one starts it, see `setSmartEqMode`.
+ * Switch Smart correction on, as its switch in the Auto EQ panel does.
  *
  * Every test that expects saving to be possible needs this: saving files the
- * layer an automatic mode refines, so the reducer refuses to turn it on
- * without one. `'smart'` is the one-shot, which is how these tests say "no
- * automatic mode running".
+ * layer Smart correction refines, so the reducer refuses to turn it on
+ * without it running.
  */
-const startAutoEq = () => setSmartEqMode('detail');
+const startAutoEq = () => setContinuousEq(true);
 
 const layerOf = (gain: number): ISmartEqSettings => ({
   filters: {
@@ -118,11 +115,10 @@ describe('songEqSession', () => {
     const context: IFluidEqContext = {
       ...defaultFluidEqContext,
       activeDeviceId: 'device-a',
-      smartEq: contextSmartEq,
       setSmartEq: setSmartEqSpy,
     };
     return (
-      <FluidEqProviderWrapper value={context}>
+      <FluidEqProviderWrapper value={context} smartEq={contextSmartEq}>
         <SongEqClock />
         {children}
       </FluidEqProviderWrapper>
@@ -131,10 +127,13 @@ describe('songEqSession', () => {
 
   beforeEach(() => {
     jest.useFakeTimers();
-    // The mode is module state too, and it is remembered — a test that left
-    // an automatic mode running would hand the next one a save switch the
+    // The switch is module state too, and it is remembered — a test that left
+    // Smart correction running would hand the next one a save switch the
     // reducer accepts, which is precisely the condition under test.
-    setSmartEqMode('smart');
+    setContinuousEq(false);
+    // Song sounds on: a song keeps a correction only while it is
+    // (`songsChanged`), and every save below is about a song that may.
+    setSongSoundParts({ songs: true, albums: false });
     // Module state outlives a render — see `resetSongEqSession`'s own
     // comment — so every test starts from a session-free, notice-free,
     // save-off module rather than whatever the previous test left behind.
@@ -159,7 +158,22 @@ describe('songEqSession', () => {
 
   afterEach(() => {
     jest.useRealTimers();
-    act(() => setSmartEqMode('smart'));
+    act(() => setContinuousEq(false));
+    act(() => setSongSoundParts({ songs: false, albums: false }));
+  });
+
+  /**
+   * Song sounds is where a song keeps a sound: off, Smart correction saves
+   * nothing into a song however much it measures (Ivan, 2026-11-26).
+   */
+  it('saves nothing while Song sounds is off, with Smart correction running', () => {
+    setSongSoundParts({ songs: false, albums: false });
+    startAutoEq();
+    renderHook(() => useSongEqSessionHost(), { wrapper });
+    expect(getSongEqSaveOn()).toBe(false);
+    // The control: Song sounds on, saving is on with the mode.
+    act(() => setSongSoundParts({ songs: true, albums: false }));
+    expect(getSongEqSaveOn()).toBe(true);
   });
 
   /**
@@ -167,22 +181,16 @@ describe('songEqSession', () => {
    * are indistinguishable: a refusal proves nothing unless the same call
    * succeeds once the missing condition is supplied.
    *
-   * What it guards is the reported bug. `setSongEqSaveOn` used to START a
-   * continuous mode when ticked on — which was silently a no-op whenever a
-   * continuous mode was already the one CHOSEN but switched off, exactly the
-   * state a real window was found in (`smartEqMode` = `balance`,
-   * `continuousEq` = `false`). Saving went on, no loop ran, and nothing was
-   * ever committed.
+   * Saving follows the measurement (Auto EQ, 2026-11-20): no mode running,
+   * nothing to file and nothing turns it on; a mode running, it is on from
+   * the start. The player's Song lamp can still turn it off for the run.
    */
-  it('turns saving on only while an automatic mode is running', () => {
+  it('saves only while Smart correction is running, from the moment it runs', () => {
     setSongEqSaveOn(true);
     expect(getSongEqSaveOn()).toBe(false);
 
     startAutoEq();
     renderHook(() => useSongEqSessionHost(), { wrapper });
-    act(() => {
-      setSongEqSaveOn(true);
-    });
     expect(getSongEqSaveOn()).toBe(true);
 
     act(() => {
@@ -193,40 +201,36 @@ describe('songEqSession', () => {
 
   /**
    * Fails if the shell stops reporting `autoEqChanged`, or reports it only in
-   * one direction: saving would then survive an automatic mode being switched
-   * on again and promise a save for the first song of a run that has measured
-   * nothing yet.
+   * one direction: saving would then outlive the mode that measures what it
+   * files, or stay off for a run that should keep each song's correction.
    */
-  it('starts saving from off each time an automatic mode is switched on', () => {
+  it('stops saving with Smart correction, and saves again each time it is switched on', () => {
     startAutoEq();
     renderHook(() => useSongEqSessionHost(), { wrapper });
     act(() => {
-      setSongEqSaveOn(true);
+      setSongEqSaveOn(false);
     });
-    // The positive control: without this the assertion below would pass
-    // against a store where saving simply never turns on at all.
-    expect(getSongEqSaveOn()).toBe(true);
+    // The positive control: turned off for this run, as the player's lamp can.
+    expect(getSongEqSaveOn()).toBe(false);
 
     act(() => {
-      setSmartEqMode('smart');
+      setContinuousEq(false);
     });
     expect(getSongEqSaveOn()).toBe(false);
 
     act(() => {
       startAutoEq();
     });
-    expect(getSongEqSaveOn()).toBe(false);
+    expect(getSongEqSaveOn()).toBe(true);
   });
 
   /**
-   * The end-to-end the whole report was about: with an automatic mode running
-   * and the switch on, a song past the two-minute floor is checkpointed while
-   * it plays and committed when it ends.
-   *
-   * Fails on any break in the chain — the switch being refused, the layer
-   * never reaching `liveLayer`, or the commit at close being skipped.
+   * The end-to-end: with an automatic mode running, a song is saved the
+   * moment Smart correction is done with it (Ivan, 2026-11-26: "save that
+   * smart eq immediately after is fully defined"), and its correction is
+   * taken off when it ends, so the next song starts flat.
    */
-  it('checkpoints and commits a song once saving is on behind a running mode', async () => {
+  it('saves a song the moment Smart correction holds it, and takes it off at its end', async () => {
     const song = buildSongIdentity('library', 'saved-song', 'Saved', 'Artist');
     const nextSong = buildSongIdentity(
       'library',
@@ -237,9 +241,6 @@ describe('songEqSession', () => {
     if (!song || !nextSong) {
       throw new Error('test fixture produced no identity');
     }
-    // A live layer to record — without one, `willSongEqSave` never reaches
-    // true regardless of the save switch.
-    contextSmartEq = layerOf(2);
     (api.lookupSongEq as jest.Mock).mockResolvedValue(undefined);
     mockUseNowPlayingIdentity.mockReturnValue({
       identity: song,
@@ -248,16 +249,14 @@ describe('songEqSession', () => {
 
     startAutoEq();
     const { rerender } = renderHook(() => useSongEqSessionHost(), { wrapper });
+    await playFor(SONG_EQ_SETTLE_MS + 1000);
+    expect(api.commitSongEq).not.toHaveBeenCalled();
+
     act(() => {
-      setSongEqSaveOn(true);
+      noteSmartEqHeld(layerOf(4));
     });
+    expect(api.commitSongEq).toHaveBeenCalledWith('device-a', song, layerOf(4));
 
-    await playFor(SONG_EQ_MIN_LISTENED_MS + SONG_EQ_SETTLE_MS + 2000);
-
-    expect(api.checkpointSongEq).toHaveBeenCalled();
-
-    // A different song closes the first, which is when the commit that
-    // counts the play fires.
     mockUseNowPlayingIdentity.mockReturnValue({
       identity: nextSong,
       isPlaying: true,
@@ -265,9 +264,10 @@ describe('songEqSession', () => {
     act(() => {
       rerender();
     });
-    expect(api.commitSongEq).toHaveBeenCalled();
+    // Saved once, and the song's correction taken off as it ended.
+    expect(api.commitSongEq).toHaveBeenCalledTimes(1);
+    expect(api.setSmartEq).toHaveBeenLastCalledWith(undefined);
   });
-
   it('raises no notice for a song nothing is remembered about', async () => {
     const song = buildSongIdentity(
       'library',
@@ -303,6 +303,8 @@ describe('songEqSession', () => {
    * result above would pass equally well against a `useSongEqNotice` wired
    * to return `undefined` unconditionally. */
   it('raises a notice naming the song when a lookup finds one', async () => {
+    // A kept correction plays only while Smart correction runs.
+    startAutoEq();
     const song = buildSongIdentity(
       'library',
       'remembered-song',
@@ -335,6 +337,46 @@ describe('songEqSession', () => {
   });
 
   /**
+   * With Smart correction off, a song's kept correction stays kept and is
+   * not played: Ivan, 2026-11-20, "when smart correction is turned off, the
+   * curves need to disappear too". The lookup still finds it — the test above
+   * is the control, the same lookup with Smart correction on.
+   */
+  it('plays no kept correction while Smart correction is off', async () => {
+    const song = buildSongIdentity(
+      'library',
+      'remembered-song',
+      'Remembered Song',
+      'Artist',
+    );
+    if (!song) {
+      throw new Error('test fixture produced no identity');
+    }
+    (api.lookupSongEq as jest.Mock).mockResolvedValue(
+      entryOf('Remembered Song', layerOf(4)),
+    );
+    mockUseNowPlayingIdentity.mockReturnValue({
+      identity: song,
+      isPlaying: true,
+    });
+
+    const { result } = renderHook(
+      () => {
+        useSongEqSessionHost();
+        return useSongEqNotice();
+      },
+      { wrapper },
+    );
+
+    await playFor(SONG_EQ_SETTLE_MS + 1000);
+
+    expect(api.lookupSongEq).toHaveBeenCalled();
+    expect(result.current).toBeUndefined();
+    expect(setSmartEqSpy).not.toHaveBeenCalled();
+    expect(api.setSmartEq).not.toHaveBeenCalled();
+  });
+
+  /**
    * The notice goes when its own linger animation ends, reported by id — not
    * when a clock says so. Time alone leaves it up (the null; a six-second
    * timer used to take it down, and nothing may be scheduled now), an end
@@ -342,6 +384,8 @@ describe('songEqSession', () => {
    * down (the positive control).
    */
   it('keeps the notice up until its own linger reports its end', async () => {
+    // A kept correction plays only while Smart correction runs.
+    startAutoEq();
     const song = buildSongIdentity(
       'library',
       'lingering-song',
@@ -431,6 +475,8 @@ describe('songEqSession', () => {
   });
 
   it('keeps the loan through its own write landing back in context', async () => {
+    // A kept correction plays only while Smart correction runs.
+    startAutoEq();
     const song = buildSongIdentity(
       'library',
       'echo-song',
@@ -440,9 +486,8 @@ describe('songEqSession', () => {
     if (!song) {
       throw new Error('test fixture produced no identity');
     }
-    // Distinguishable from "cleared": Undo restoring `layerOf(1)` proves it
-    // restored what was actually there before the match, not merely that it
-    // called `setSmartEq` with something.
+    // Another song's curve before the match: Undo takes the match off to
+    // flat, never back to it (Ivan, 2026-11-26).
     contextSmartEq = layerOf(1);
     const entry = entryOf('Echo Song', layerOf(3));
     (api.lookupSongEq as jest.Mock).mockResolvedValue(entry);
@@ -467,11 +512,10 @@ describe('songEqSession', () => {
       undoSongEqLoan();
     });
 
-    // Undo only ever produces a write when a loan is still on record, and it
-    // restores the exact pre-match layer — proof the reducer's `isSameLayer`
-    // recognised the mirrored write as this session's own rather than
-    // dropping the loan on it.
-    expect(api.setSmartEq).toHaveBeenLastCalledWith(layerOf(1));
+    // Undo only ever produces a write when a loan is still on record — proof
+    // the reducer's `isSameLayer` recognised the mirrored write as this
+    // session's own rather than dropping the loan on it.
+    expect(api.setSmartEq).toHaveBeenLastCalledWith(undefined);
   });
 
   /** The positive control beside the test above: a layer change that is NOT
@@ -533,6 +577,8 @@ describe('songEqSession', () => {
    * last `setSmartEq` stays the refinement rather than the pre-match layer.
    */
   it('hands the loan back at the end of a song the engine kept refining', async () => {
+    // A kept correction plays only while Smart correction runs.
+    startAutoEq();
     const song = buildSongIdentity(
       'library',
       'refined-song',
@@ -542,8 +588,7 @@ describe('songEqSession', () => {
     if (!song) {
       throw new Error('test fixture produced no identity');
     }
-    // Distinguishable from every other layer in this test, so the final
-    // assertion can only pass by restoring the actual pre-match value.
+    // Another song's curve: the hand-back is to flat, never to it.
     contextSmartEq = layerOf(1);
     const entry = entryOf('Refined Song', layerOf(3));
     (api.lookupSongEq as jest.Mock).mockResolvedValue(entry);
@@ -575,10 +620,12 @@ describe('songEqSession', () => {
       rerender();
     });
 
-    expect(api.setSmartEq).toHaveBeenLastCalledWith(layerOf(1));
+    expect(api.setSmartEq).toHaveBeenLastCalledWith(undefined);
   });
 
   it('forgets the notice-named song over IPC and clears the notice', async () => {
+    // A kept correction plays only while Smart correction runs.
+    startAutoEq();
     const song = buildSongIdentity(
       'library',
       'forget-song',
@@ -615,17 +662,12 @@ describe('songEqSession', () => {
     // The whole identity, so main can resolve it through the alias index the
     // way a lookup does — a bare key deletes nothing when the curve was
     // learned from another source.
-    expect(api.forgetSongEq).toHaveBeenCalledWith('device-a', song);
+    expect(api.forgetSongEq).toHaveBeenCalledWith(song);
     expect(result.current).toBeUndefined();
   });
 
-  /**
-   * `willSongEqSave` folds `forgotten` in, rather than leaving it as a
-   * separate check `close` and `advance` each restated — the exact drift
-   * finding 3 (`willSave` reimplementing the rule) warned about, recreated
-   * by finding 6 (`forget`) the moment the two lived apart again.
-   */
-  it('stops promising a save once the current song has been forgotten', async () => {
+  /** Forgotten, what was saved is gone, and the panel stops saying it is. */
+  it('stops saying the song is saved once it has been forgotten', async () => {
     const song = buildSongIdentity(
       'library',
       'forgotten-badge-song',
@@ -635,9 +677,6 @@ describe('songEqSession', () => {
     if (!song) {
       throw new Error('test fixture produced no identity');
     }
-    // A live layer past the floor, saving on — `willSave` has every reason
-    // to answer true, until forgetting is asked to override it.
-    contextSmartEq = layerOf(2);
     (api.lookupSongEq as jest.Mock).mockResolvedValue(undefined);
     mockUseNowPlayingIdentity.mockReturnValue({
       identity: song,
@@ -652,21 +691,18 @@ describe('songEqSession', () => {
       },
       { wrapper },
     );
-    // After the host is mounted, not before: the reducer only accepts saving
-    // once the host has reported the mode running.
+    await playFor(SONG_EQ_SETTLE_MS + 1000);
     act(() => {
-      setSongEqSaveOn(true);
+      noteSmartEqHeld(layerOf(2));
     });
 
-    await playFor(SONG_EQ_MIN_LISTENED_MS + SONG_EQ_SETTLE_MS + 2000);
-
-    // Positive control: this is what the bug would have kept showing.
-    expect(result.current.willSave).toBe(true);
+    // Positive control: saved the moment it was held.
+    expect(result.current.isSaved).toBe(true);
 
     act(() => {
       forgetCurrentSongEq();
     });
 
-    expect(result.current.willSave).toBe(false);
+    expect(result.current.isSaved).toBe(false);
   });
 });

@@ -1,5 +1,4 @@
 import { ipcMain } from 'electron';
-import type { IMemberScenePayload } from '../../common/memberSceneFile';
 import { memberLookId } from '../../common/memberScenes';
 import {
   cleanGalleryQuery,
@@ -7,20 +6,16 @@ import {
   isGallerySort,
   isPlusCategory,
   isReportReason,
+  sceneDrawnHere,
   type IGalleryQuery,
   type IGalleryScene,
   type IGalleryVersion,
+  type TCategoryCounts,
 } from '../../common/plusGallery';
-import {
-  premiumLookId,
-  type IScenePack,
-  type IScenePackEnvelope,
-} from '../../common/scenePacks';
-import { openMemberEnvelope } from '../memberScenes/sharing';
+import { isSceneKind } from '../../common/sceneKind';
+import { premiumLookId, type IScenePack } from '../../common/scenePacks';
 import type { IMemberSceneStore } from '../memberScenes/store';
 import {
-  fetchEnvelope,
-  fetchPicture,
   listGallery,
   listVersions,
   recordAdd,
@@ -33,25 +28,31 @@ import {
   sceneRefOf,
   type IGalleryAccess,
 } from '../plus/galleryAccess';
-import { createPictureCache } from '../plus/pictureCache';
-import {
-  createPictureDiskCache,
-  type IPictureDiskCache,
-} from '../plus/pictureDiskCache';
-import { fetchOfficialScene } from '../plus/officialGallery';
+import { createGalleryPictures } from '../plus/galleryPictures';
 import type { IScenePackStore } from '../scenePackStore';
 import { createGallerySceneSync } from '../plus/syncGalleryScenes';
 import { createGalleryRefresh } from '../plus/galleryRefresh';
+import { CATALOG_ON_EVENT_MS, type ISceneCatalog } from '../plus/sceneCatalog';
+import type { ISceneMarksStore } from '../plus/sceneMarks';
+import {
+  createCatalogLister,
+  createCatalogUpdates,
+} from '../plus/galleryCatalogList';
+import { createOwnedSceneCache } from '../plus/ownedSceneCache';
+import {
+  createOwnedSceneFetch,
+  type IAskedCopy,
+  type IFetchedMemberScene,
+} from '../plus/ownedSceneFetch';
 
 /**
  * The Plus gallery, over IPC: listing it, its pictures, a scene's page, Add
  * and Report. The member's own publishing is in `plusPublishing.ts`.
  *
- * Browsing is for every account: the list, the pictures, a scene playing on
- * its page and a report need somebody signed in and nothing more, so a
- * member without Plus sees what Plus members make — the page gives them ten
- * seconds of it. Keeping a scene — Add — needs Plus, asked afresh on every
- * call. A scene from the gallery comes in through the same door as a file
+ * Browsing the list and captured pictures is for every signed-in account.
+ * Downloading a scene, playing it and Add require ownership of that scene,
+ * asked afresh before cached content and after each asynchronous download.
+ * A scene from the gallery comes in through the same door as a file
  * somebody sent: the signature against the member key, every rule on the
  * pack, then the block list — so neither the page nor Add can take in
  * something "Open a scene file" would refuse.
@@ -62,7 +63,16 @@ import { createGalleryRefresh } from '../plus/galleryRefresh';
  */
 
 export type TGalleryListOutcome =
-  | { ok: true; scenes: IGalleryScene[]; more: boolean }
+  | {
+      ok: true;
+      scenes: IGalleryScene[];
+      more: boolean;
+      /**
+       * What each category holds under the same question, where the catalog
+       * on this computer answered; the server's query cannot say.
+       */
+      counts?: TCategoryCounts;
+    }
   | { ok: false; reason: TGalleryFailure };
 
 export type TGalleryVersionsOutcome =
@@ -95,6 +105,11 @@ export interface IPlusGalleryIpcDeps {
   announce: () => void;
   officialStore?: IScenePackStore;
   announceOfficial?: () => void;
+  /**
+   * A scene the member chose to add is in their looks now: what Plus keeps
+   * of it (`account/subscriptionAdds.ts`). Not awaited by the add.
+   */
+  onAdded?: (lookId: string) => void;
   logger?: { warn(message: string): void };
   /** The clock the list's block-list check reads; replaced in tests. */
   now?: () => number;
@@ -103,9 +118,26 @@ export interface IPlusGalleryIpcDeps {
    * Without one, pictures are kept for the session only.
    */
   pictureDir?: string;
+  /**
+   * The gallery's public listing on fluideq.com (`plus/sceneCatalog.ts`):
+   * while one is held, lists are answered here and installed scenes are
+   * updated when played. Without one, the server is asked as before.
+   */
+  catalog?: ISceneCatalog;
+  /** The account's own likes and adds, laid over the catalog. */
+  marks?: ISceneMarksStore;
+  /** `createCatalogLister`'s `ownedOutright`. */
+  ownedOutright?: () => ((scene: IGalleryScene) => boolean) | undefined;
+  /** Where an owner's previewed scene files are kept (`ownedSceneCache.ts`). */
+  ownedSceneDir?: string;
 }
 
 export interface IPlusGalleryRegistration {
+  /**
+   * A scene was handed out to be drawn: a newer version the catalog lists is
+   * fetched once, behind it (`galleryCatalogList.ts`).
+   */
+  updateOnPlay(lookId: string): Promise<void>;
   /**
    * Asks the makers of the installed scenes for their newest, every time
    * (`plus/galleryRefresh.ts`); `force` runs once more after a check already
@@ -129,25 +161,6 @@ const CHANNELS = [
   'plus-gallery-report',
   'plus-gallery-versions',
 ] as const;
-
-/**
- * Pictures kept in memory, by the bytes they take. A picture is 1280 by 720
- * and usually 100-400KB, so this holds a gallery page or two of cards.
- */
-const PICTURE_CACHE_BYTES = 48 * 1024 * 1024;
-
-/**
- * Pictures kept on disk, by the bytes they take: at 100-400KB each, several
- * hundred cards — more than a member browses between two releases of the
- * gallery's scenes.
- */
-export const PICTURE_DISK_BYTES = 128 * 1024 * 1024;
-
-/**
- * Scene files kept from the scene's page for its Add button, so pressing it
- * does not download the same file twice. Only the last few pages opened.
- */
-const PREVIEW_CACHE_SCENES = 4;
 
 /**
  * How old the block list may be for a gallery page to lean on it. A page only
@@ -177,18 +190,14 @@ const readQuery = (value: unknown): IGalleryQuery => {
   const query = cleanGalleryQuery(raw.query);
   return {
     sort: isGallerySort(raw.sort) ? raw.sort : 'liked',
+    ...(raw.notMine === true ? { notMine: true } : {}),
+    ...(isSceneKind(raw.kind) ? { kind: raw.kind } : {}),
     offset,
     ...(isPlusCategory(raw.category) ? { category: raw.category } : {}),
     ...(author ? { authorId: author } : {}),
     ...(query ? { query } : {}),
   };
 };
-
-interface IFetchedScene {
-  envelope: IScenePackEnvelope;
-  payload: IMemberScenePayload;
-  revision: string;
-}
 
 const readRevision = (value: unknown) =>
   typeof value === 'string' &&
@@ -204,9 +213,14 @@ export const registerPlusGalleryIpc = ({
   announce,
   officialStore,
   announceOfficial,
+  onAdded,
   logger,
   now = Date.now,
   pictureDir,
+  catalog,
+  marks,
+  ownedOutright = () => undefined,
+  ownedSceneDir,
 }: IPlusGalleryIpcDeps): IPlusGalleryRegistration => {
   const syncInstalled = createGallerySceneSync({
     access,
@@ -216,114 +230,69 @@ export const registerPlusGalleryIpc = ({
     announceOfficial,
     logger,
   });
-  const pictures = createPictureCache(PICTURE_CACHE_BYTES);
-  const kept: IPictureDiskCache | undefined = pictureDir
-    ? createPictureDiskCache({ dir: pictureDir, maxBytes: PICTURE_DISK_BYTES })
+  const listFromCatalog =
+    catalog && marks
+      ? createCatalogLister({ catalog, marks, access, ownedOutright, now })
+      : undefined;
+  const catalogUpdates = catalog
+    ? createCatalogUpdates({ catalog, access, sync: syncInstalled })
     : undefined;
-  const picturesInFlight = new Map<string, Promise<string | undefined>>();
+  /** Whether the catalog stands in for the server's lists and sweeps. */
+  const catalogHeld = () => catalog?.scenes() !== undefined;
+  const owned = createOwnedSceneFetch({
+    access,
+    ...(ownedSceneDir ? { cache: createOwnedSceneCache(ownedSceneDir) } : {}),
+    ...(logger ? { logger } : {}),
+  });
+  const galleryPictures = createGalleryPictures({
+    access,
+    isBlocked: (authorId, sceneId) => store.isBlocked(authorId, sceneId),
+    ...(pictureDir ? { pictureDir } : {}),
+    // A picture asked without a revision is named by the one the catalog
+    // lists for its version, and read from disk with no question asked.
+    listedRevision: (authorId, sceneId, version) => {
+      const listed = catalog?.find(authorId, sceneId);
+      return listed?.version === version ? listed.updatedAt : undefined;
+    },
+    ...(logger ? { logger } : {}),
+  });
   const listsInFlight = new Map<string, Promise<TGalleryListOutcome>>();
   // Never, so the first page of a session asks.
   let lastBlockedForList = -Infinity;
-  const previews = new Map<string, IFetchedScene>();
-
-  const picture = async (
-    authorId: string,
-    sceneId: string,
-    version: number,
-    revision: string,
-  ): Promise<string | undefined> => {
-    const key = `${authorId}/${sceneId}@${version}:${revision}`;
-    const cached = pictures.get(key);
-    if (cached) {
-      return cached;
-    }
-    // From disk only with a revision to name it by — without one the file
-    // could be an older picture of the same version — and never for a scene
-    // blocked since it was kept: the bucket would refuse it, so this does too.
-    const fromDisk =
-      revision && !store.isBlocked(authorId, sceneId)
-        ? await kept?.read(key)
-        : undefined;
-    const auth = fromDisk ? undefined : await access.auth();
-    const bytes =
-      fromDisk ??
-      (auth
-        ? await fetchPicture(auth, authorId, sceneId, `${version}-${revision}`)
-        : undefined);
-    if (!bytes) {
-      // A failure is not remembered: the next time the card is on screen is
-      // the next chance.
-      return undefined;
-    }
-    if (!fromDisk && revision) {
-      // Kept for the next session, before the picture is handed over: a few
-      // milliseconds after a download, and nothing is left writing once the
-      // card shows. A disk that will not take it costs only that — the
-      // picture is still shown.
-      await kept
-        ?.write(key, bytes)
-        .catch((error) =>
-          logger?.warn(`Could not keep a gallery picture: ${String(error)}`),
-        );
-    }
-    // A data URL is what the page's content policy lets an <img> show, and it
-    // is only ever built from bytes that are a WebP by their own header.
-    const dataUrl = `data:image/webp;base64,${Buffer.from(bytes).toString('base64')}`;
-    pictures.put(key, dataUrl);
-    return dataUrl;
-  };
 
   /**
    * One scene from the gallery, verified, or why not. The version is the one
-   * the gallery row showed: a page opened on it can reuse the file its
-   * preview already downloaded, and a newer file is simply fetched.
+   * the gallery row showed: the file a preview kept for it on disk is used
+   * (`ownedSceneCache.ts`), and a newer file is simply fetched.
    */
   const fetchScene = async (
     authorId: string,
     sceneId: string,
-    version?: number,
-    revision = '',
-  ): Promise<IFetchedScene | TGallerySceneFailure> => {
-    const lookId = memberLookId(authorId, sceneId);
-    const kept = previews.get(lookId);
-    if (
-      kept &&
-      kept.revision === revision &&
-      version !== undefined &&
-      kept.payload.pack.version === version
-    ) {
-      return kept;
-    }
-    const auth = await access.auth();
-    const envelope = auth
-      ? await fetchEnvelope(auth, authorId, sceneId, version)
+    asked: IAskedCopy,
+  ): Promise<IFetchedMemberScene | TGallerySceneFailure> =>
+    owned.member(authorId, sceneId, asked);
+
+  /**
+   * The copy in the looks, when it is the version the page shows or newer:
+   * an owner's live preview of a scene they have plays from it and downloads
+   * nothing (Ivan, 2026-11-30: the code "stays on app").
+   */
+  const installedFor = (
+    authorId: string,
+    sceneId: string,
+    version: unknown,
+  ): IScenePack | undefined => {
+    const pack =
+      authorId === FLUIDEQ_CREATOR_ID
+        ? officialStore?.load(sceneId)
+        : store.load(authorId, sceneId);
+    return pack && typeof version === 'number' && pack.version >= version
+      ? pack
       : undefined;
-    if (!envelope) {
-      return 'unavailable';
-    }
-    const payload = openMemberEnvelope(envelope);
-    // The file must be the scene that was asked for: a row pointing at
-    // somebody else's work is refused however well it is signed.
-    if (
-      !payload ||
-      payload.author.id !== authorId ||
-      payload.pack.id !== sceneId
-    ) {
-      return 'changed';
-    }
-    const fetched = { envelope, payload, revision };
-    previews.delete(lookId);
-    previews.set(lookId, fetched);
-    if (previews.size > PREVIEW_CACHE_SCENES) {
-      const [oldest] = previews.keys();
-      previews.delete(oldest);
-    }
-    return fetched;
   };
 
   const forgetEverything = () => {
-    pictures.clear();
-    previews.clear();
+    galleryPictures.clear();
   };
 
   /** Anybody signed in may browse; the server answers nobody else. */
@@ -342,7 +311,12 @@ export const registerPlusGalleryIpc = ({
     if (!authorization.ok) {
       return authorization;
     }
-    const listed = await listGallery(authorization.auth, query);
+    // From the catalog on this computer when it can answer
+    // (`galleryCatalogList.ts`); the server's query only when it cannot.
+    const local = await listFromCatalog?.(query, authorization.auth);
+    const listed = local
+      ? ({ ok: true, ...local } as const)
+      : await listGallery(authorization.auth, query);
     if (!listed.ok) {
       return listed;
     }
@@ -357,20 +331,27 @@ export const registerPlusGalleryIpc = ({
       lastBlockedForList = now();
       await refreshBlocked();
     }
-    // Installed copies of these scenes are brought up to date behind the
-    // answer, not before it: the sync announces what it changes, and a page
-    // used to wait on a newer version of a 12MB official scene downloading.
-    syncInstalled(listed.scenes).catch((error) =>
-      logger?.warn(`Could not update installed scenes: ${String(error)}`),
-    );
+    // Without a catalog, installed copies of these scenes are brought up to
+    // date behind the answer, as before. With one, a scene is updated when it
+    // is played, never because a list showed it (`updateOnPlay`).
+    if (!catalogHeld()) {
+      syncInstalled(listed.scenes).catch((error) =>
+        logger?.warn(`Could not update installed scenes: ${String(error)}`),
+      );
+    }
     // The server leaves blocked scenes out already; the list this computer
     // holds is asked as well, so the two can never disagree on screen.
     return {
       ok: true,
+      // A FluidWallpapers scene FluidEQ would not draw whole is left out of
+      // the server's answer too, which cannot tell (`sceneDrawnHere`).
       scenes: listed.scenes.filter(
-        (scene) => !store.isBlocked(scene.authorId, scene.sceneId),
+        (scene) =>
+          sceneDrawnHere(scene) &&
+          !store.isBlocked(scene.authorId, scene.sceneId),
       ),
       more: listed.more,
+      ...('counts' in listed && listed.counts ? { counts: listed.counts } : {}),
     };
   };
 
@@ -412,20 +393,12 @@ export const registerPlusGalleryIpc = ({
       ) {
         return undefined;
       }
-      const revision = readRevision(rawRevision);
-      const key = `${ref.authorId}/${ref.packId}@${version}:${revision}`;
-      const inFlight = picturesInFlight.get(key);
-      if (inFlight) {
-        return inFlight;
-      }
-      const request = picture(
+      return galleryPictures.picture(
         ref.authorId,
         ref.packId,
         version,
-        revision,
-      ).finally(() => picturesInFlight.delete(key));
-      picturesInFlight.set(key, request);
-      return request;
+        readRevision(rawRevision),
+      );
     },
   );
 
@@ -438,27 +411,40 @@ export const registerPlusGalleryIpc = ({
       version: unknown,
       rawRevision: unknown,
     ): Promise<TGalleryPreviewOutcome> => {
-      // Anyone signed in may open a scene's page and play it: for as long as
-      // they like once it is theirs, for the page's taste until then. The
-      // server hands every signed-in account the file (0056) — the whole
-      // scene reaches the machine that plays it, and a rebuilt app keeps
-      // whatever it is given.
       const ref = sceneRefOf(authorId, sceneId);
       const previewAccount = access.accountId();
-      if (!ref || !signedIn()) {
+      // Check before fetchScene can reuse a cached envelope, and after every
+      // await: a previous account's cached/downloaded bytes are not access.
+      const mayPreview = () =>
+        ref !== undefined &&
+        previewAccount !== undefined &&
+        access.accountId() === previewAccount &&
+        (ref.authorId === previewAccount ||
+          access.owns(
+            ref.authorId === FLUIDEQ_CREATOR_ID
+              ? premiumLookId(ref.packId)
+              : memberLookId(ref.authorId, ref.packId),
+          ));
+      if (!ref || !mayPreview()) {
         return { ok: false, reason: 'not-entitled' };
       }
+      const asked: IAskedCopy = {
+        ...(typeof version === 'number' ? { version } : {}),
+        revision: readRevision(rawRevision),
+      };
       if (ref.authorId === FLUIDEQ_CREATOR_ID) {
-        const me = access.accountId();
-        const auth = await access.auth();
-        const fetched = auth
-          ? await fetchOfficialScene(auth, ref.packId)
-          : undefined;
+        const here = installedFor(ref.authorId, ref.packId, asked.version);
+        const fetched = here
+          ? { pack: here }
+          : await owned.official(ref.packId, asked);
+        if (!mayPreview()) {
+          return { ok: false, reason: 'not-entitled' };
+        }
         if (fetched === 'plus-required') {
           return { ok: false, reason: 'not-entitled' };
         }
         const pack = fetched?.pack;
-        if (!pack || me !== access.accountId()) {
+        if (!pack) {
           return { ok: false, reason: 'unavailable' };
         }
         return { ok: true, pack, own: false };
@@ -466,17 +452,20 @@ export const registerPlusGalleryIpc = ({
       if (store.isBlocked(ref.authorId, ref.packId)) {
         return { ok: false, reason: 'blocked' };
       }
-      const fetched = await fetchScene(
-        ref.authorId,
-        ref.packId,
-        typeof version === 'number' ? version : undefined,
-        readRevision(rawRevision),
-      );
+      const here = installedFor(ref.authorId, ref.packId, asked.version);
+      if (here) {
+        return {
+          ok: true,
+          pack: here,
+          own: ref.authorId === access.accountId(),
+        };
+      }
+      const fetched = await fetchScene(ref.authorId, ref.packId, asked);
+      if (!mayPreview()) {
+        return { ok: false, reason: 'not-entitled' };
+      }
       if (typeof fetched === 'string') {
         return { ok: false, reason: fetched };
-      }
-      if (access.accountId() !== previewAccount || !signedIn()) {
-        return { ok: false, reason: 'not-entitled' };
       }
       return {
         ok: true,
@@ -512,11 +501,14 @@ export const registerPlusGalleryIpc = ({
       if (!ref || !me || !mayKeep()) {
         return { ok: false, reason: 'not-entitled' };
       }
+      const asked: IAskedCopy = {
+        ...(typeof version === 'number' ? { version } : {}),
+        revision: readRevision(rawRevision),
+      };
       if (ref.authorId === FLUIDEQ_CREATOR_ID) {
+        // The file its page's preview kept, when it is the version shown.
+        const fetched = await owned.official(ref.packId, asked);
         const auth = await access.auth();
-        const fetched = auth
-          ? await fetchOfficialScene(auth, ref.packId)
-          : undefined;
         if (!mayKeep()) {
           return { ok: false, reason: 'not-entitled' };
         }
@@ -538,6 +530,7 @@ export const registerPlusGalleryIpc = ({
             return { ok: false, reason: 'refused' };
           }
           announceOfficial?.();
+          onAdded?.(premiumLookId(ref.packId));
           // Kept for the admin's reading of what members add (premium 0047);
           // the scene is in the member's looks whether or not this lands.
           if (auth) {
@@ -556,12 +549,7 @@ export const registerPlusGalleryIpc = ({
       if (store.isBlocked(ref.authorId, ref.packId)) {
         return { ok: false, reason: 'blocked' };
       }
-      const fetched = await fetchScene(
-        ref.authorId,
-        ref.packId,
-        typeof version === 'number' ? version : undefined,
-        readRevision(rawRevision),
-      );
+      const fetched = await fetchScene(ref.authorId, ref.packId, asked);
       if (typeof fetched === 'string') {
         return { ok: false, reason: fetched };
       }
@@ -584,11 +572,15 @@ export const registerPlusGalleryIpc = ({
         return { ok: false, reason: 'refused' };
       }
       announce();
+      onAdded?.(memberLookId(ref.authorId, ref.packId));
       const auth = await access.auth();
       if (auth) {
         // Counted for the maker's page; the scene is already in the member's
         // looks whether or not this lands.
-        await recordAdd(auth, ref.authorId, ref.packId);
+        if (await recordAdd(auth, ref.authorId, ref.packId)) {
+          // The catalog's lists say "added" from now on, without asking.
+          marks?.note(me, 'added', ref.authorId, ref.packId, true);
+        }
       }
       return { ok: true, lookId: memberLookId(ref.authorId, ref.packId) };
     },
@@ -635,21 +627,46 @@ export const registerPlusGalleryIpc = ({
     },
   );
 
+  // Without a catalog: the makers of the installed scenes asked at every
+  // come-back, and every newer version taken, as before.
+  const sweepInstalled = createGalleryRefresh(access, syncInstalled, () => {
+    const me = access.accountId();
+    return [
+      // The account's own page always: an own scene not on this computer
+      // yet is brought into the looks by the sync (`syncGalleryScenes`).
+      ...(me ? [me] : []),
+      ...store
+        .list()
+        .filter((scene) => scene.authorId === me || access.owns(scene.lookId))
+        .map((scene) => scene.authorId),
+      ...((officialStore?.list() ?? []).some((pack) =>
+        access.owns(premiumLookId(pack.id)),
+      )
+        ? [FLUIDEQ_CREATOR_ID]
+        : []),
+    ];
+  });
+
   return {
-    refreshIfDue: createGalleryRefresh(access, syncInstalled, () => {
-      const me = access.accountId();
-      return [
-        ...store
-          .list()
-          .filter((scene) => scene.authorId === me || access.owns(scene.lookId))
-          .map((scene) => scene.authorId),
-        ...((officialStore?.list() ?? []).some((pack) =>
-          access.owns(premiumLookId(pack.id)),
-        )
-          ? [FLUIDEQ_CREATOR_ID]
-          : []),
-      ];
-    }),
+    // With a catalog, the come-back revalidates it (hourly at most; at once
+    // after a publication) and brings in the maker's own scenes alone.
+    refreshIfDue: async (force = false) => {
+      if (catalogUpdates) {
+        await catalogUpdates.refresh(force ? 0 : CATALOG_ON_EVENT_MS);
+        if (catalogHeld()) {
+          return;
+        }
+      }
+      await sweepInstalled(force);
+    },
+    updateOnPlay: (lookId) =>
+      catalogHeld() && catalogUpdates
+        ? catalogUpdates
+            .updateOnPlay(lookId)
+            .catch((error: unknown) =>
+              logger?.warn(`Could not update ${lookId}: ${String(error)}`),
+            )
+        : Promise.resolve(),
     // Nothing added to the queue: settles after everything already in it.
     whenSynced: () => syncInstalled([]),
     dispose: () => {

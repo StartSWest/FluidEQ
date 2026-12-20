@@ -79,8 +79,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     padding: 12px;
   }
 
-  // Five, because everything on the tone row except its name IS a dial — the
-  // three tone dials and a cut either side — and they read low to high on one
+  // Six, because everything on the tone row except its name IS a dial — the
+  // four tone dials and a cut either side — and they read low to high on one
   // line, as they sit on the graph. Its name takes the line above, the way the
   // band's does — with the eyebrow beside the value rather than over it, which
   // is what the shared rule below already does and what the two-row cell would
@@ -90,17 +90,17 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   // of it applied and half did not, and the name came out stacked over its
   // value in a cell still holding a 56px line for a dial that is not there.
   .eq-flat-editor.eq-flat-editor--tone {
-    // The name has a line of its own here, so the row is the five dials and
+    // The name has a line of its own here, so the row is the six dials and
     // is centred as one again.
     width: fit-content;
     justify-self: center;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
 
     > .eq-flat-editor__identity {
       justify-self: stretch;
     }
 
-    // The name centred over the five dials, as they are centred. The band
+    // The name centred over the six dials, as they are centred. The band
     // pane's eyebrow-then-value line put it at the right end, over High cut,
     // where it read as that dial's caption; its eyebrow cell is empty in
     // this row, so it goes rather than offsetting the name by the gap.

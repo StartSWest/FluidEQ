@@ -194,10 +194,6 @@ export const getEqModeCompensation = <
   });
 };
 
-export const studioConvolutionCorrection = (
-  profile: IConvolutionProfile | undefined,
-): IGraphicEqPoint[] => convolutionCorrection(profile, 'studio');
-
 export const convolutionResponse = (
   profile: IConvolutionProfile | undefined,
   shape: TBandQ = 'off',

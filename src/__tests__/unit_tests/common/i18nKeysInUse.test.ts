@@ -48,6 +48,8 @@ type TBuilt = string | readonly [keys: string, template: string];
  */
 const BUILDERS: Record<string, readonly TBuilt[]> = {
   'src/common/dsp/presetOrder.ts': ['dsp.eqPreset.*'],
+  // The Studio's stock palettes (`PALETTE_PRESET_IDS`), named in its menu.
+  'src/renderer/studio/StudioPalette.tsx': ['studioPalette.preset.*'],
   'src/renderer/components/BugReportDialog.tsx': [
     [
       'bugReport.{copied,issuePaste,emailOpening,emailOpened,emailOpenedPartial,emailNotOpened}',
@@ -74,15 +76,25 @@ const BUILDERS: Record<string, readonly TBuilt[]> = {
       'graph.legend.*',
     ],
   ],
+  // A figure's cut, light and particles (`graphFinish.ts`).
+  'src/renderer/components/LookFinishRows.tsx': [
+    ['look.cut.{none,segments,pixels,lamps,strata}', 'look.cut.*'],
+    ['look.finish.{flat,glass,satin,sheen}', 'look.finish.*'],
+    ['look.particles.{none,sparks,motes,flakes}', 'look.particles.*'],
+  ],
   'src/renderer/components/LookTextureRow.tsx': [
     [
-      'look.texture.{none,hatch,crosshatch,rules,pinstripe,dots,grid,weave,scales,chevron,static,image,tooBig,unreadable}',
+      'look.texture.{none,hatch,crosshatch,rules,pinstripe,dots,grid,weave,scales,chevron,static,bricks,honeycomb,waves,speakers,image,tooBig,unreadable}',
       'look.texture.*',
     ],
   ],
   'src/renderer/components/ProcessesDialog.tsx': ['app.processes.place.*'],
-  'src/renderer/components/RhythmGame.tsx': [
-    ['support.game.{perfect,great,good,miss}', 'support.game.*'],
+  // The starter credits' titles, in the language's own plural forms.
+  'src/renderer/components/StarterWelcome.tsx': [
+    [
+      'store.welcome.{title,claimedTitle}.{one,few,many,other}',
+      'store.welcome.*.*',
+    ],
   ],
   // Each slide is a prefix and a fixed set of suffixes, both typed unions in
   // the slide's own file; these are them.
@@ -99,11 +111,40 @@ const BUILDERS: Record<string, readonly TBuilt[]> = {
       '*.*',
     ],
   ],
+  // 2.5's live count names each unit with the plural its number takes.
+  'src/renderer/components/featureTour/SignedCounter.tsx': [
+    [
+      'tour.signed.unit.{day,hour,minute,second}.{one,few,many,other}',
+      'tour.signed.unit.*.*',
+    ],
+  ],
   'src/renderer/components/featureTour/ShowcaseSlide.tsx': [
     [
-      'tour.{engine,room,plus,visualizers,desktop,lighting,look,gpu,sparks,sound,graph,player,games,presets,tone,studio,help,outputs,bands,ears,myCurves,songs,deesser,chat}.{kicker,title,lead,how,open,point1,point2,point3}',
+      'tour.{engine,room,plus,visualizers,desktop,lighting,look,gpu,sparks,sound,graph,player,games,presets,tone,studio,help,outputs,bands,ears,myCurves,songs,deesser,chat,animations,pictures,stage,ai,controls,camera,level,edit,watch,makers,code,fullscreen}.{kicker,title,lead,how,open,point1,point2,point3}',
       '*.*',
     ],
+  ],
+  // 2.6's slides, look A: each a prefix and the suffixes `LitSlide` reads.
+  'src/renderer/components/featureTour/LitSlide.tsx': [
+    [
+      'tour.v26.{autoEq,mic,eq,dynamics,library,karaoke,plus,looks,colours,publish}.{kicker,title,lead,open,point1,point2,point3}',
+      '*.*',
+    ],
+  ],
+  // 2.7's, which walk their features.
+  'src/renderer/components/featureTour/walk/WalkSlide.tsx': [
+    [
+      'tour.v27.{autoNormalize,tune,record,smart,pages,knobEq,saturation,gaming,output,mic,library,features,store,themes,grid,editLook,ideas,favourites,studio}.{kicker,title,lead,open,point1,point2,point3}',
+      '*.*',
+    ],
+  ],
+  // The four ideas in 2.7's ideas walk.
+  'src/renderer/components/featureTour/live27/IdeasLive.tsx': [
+    ['tour.v27.ideas.{string,aurora,organ,ferro}', 'tour.v27.ideas.*'],
+  ],
+  // The weather choice's three chips.
+  'src/renderer/components/featureTour/SceneControlsVisual.tsx': [
+    ['tour.controls.{clear,rain,snow}', 'tour.controls.*'],
   ],
   // `fact1`, `fact1Title`, `step1`, `step1Title`, …
   'src/renderer/components/featureTour/ShareAudioSlide.tsx': [
@@ -146,11 +187,61 @@ const BUILDERS: Record<string, readonly TBuilt[]> = {
   'src/renderer/karaoke/KaraokeMakerSpeechMemoryPanel.tsx': [
     'karaoke.maker.memoryPolicy.*',
   ],
+  // The days a suspended account has left, in the language's plural forms.
+  'src/renderer/account/SuspensionScreen.tsx': [
+    [
+      'account.suspended.daysLeft.{one,few,many,other}',
+      'account.suspended.daysLeft.*',
+    ],
+  ],
   // A creator's sales, in the language's own plural forms.
+  // The browser tab after a Google sign-in: what a new account starts with.
+  'src/main/account/oauthInvite.ts': [
+    [
+      'account.google.doneInvite.{one,few,many,other}',
+      'account.google.doneInvite.*',
+    ],
+  ],
   'src/renderer/account/CreatorPayoutsCard.tsx': [
     ['creator.sales.{one,few,many,other}', 'creator.sales.*'],
   ],
+  // The days left until a look joins Plus, in the language's own plural forms.
+  'src/renderer/store/LookParts.tsx': [
+    ['lookStore.plus.joinsIn.{one,few,many,other}', 'lookStore.plus.joinsIn.*'],
+    ['lookStore.plus.soonIn.{one,few,many,other}', 'lookStore.plus.soonIn.*'],
+  ],
   'src/renderer/plus/GalleryParts.tsx': ['plus.category.*'],
+  // The sign-in rail's counts, in each language's own plural forms.
+  'src/renderer/account/AccountWelcome.tsx': [
+    [
+      'account.welcome.createTitle.{one,few,many,other}',
+      'account.welcome.createTitle.*',
+    ],
+    [
+      'account.welcome.createLine.{one,few,many,other}',
+      'account.welcome.createLine.*',
+    ],
+    [
+      'account.welcome.step.pick.{one,few,many,other}',
+      'account.welcome.step.pick.*',
+    ],
+  ],
+  'src/renderer/plus/VisualizersSignedOut.tsx': [
+    [
+      'plus.signedOut.createSub.{one,few,many,other}',
+      'plus.signedOut.createSub.*',
+    ],
+    [
+      'plus.signedOut.offerTitle.{one,few,many,other}',
+      'plus.signedOut.offerTitle.*',
+    ],
+  ],
+  'src/renderer/plus/StarterCard.tsx': [
+    [
+      'store.welcome.{cardTitle,cardClaimedTitle}.{one,few,many,other}',
+      'store.welcome.*.*',
+    ],
+  ],
   // A count of credits in each language's own plural forms, picked at run
   // time through Intl.PluralRules.
   'src/renderer/plus/credits.ts': [
@@ -178,6 +269,7 @@ const BUILDERS: Record<string, readonly TBuilt[]> = {
     'studio.signal.*',
     'studio.signalHint.*',
   ],
+  'src/renderer/studio/StudioCompileNotes.tsx': ['studio.compileNote.*'],
   'src/renderer/studio/StudioProblems.tsx': ['studio.problem.*'],
 };
 
@@ -284,12 +376,17 @@ const readSources = (): ISources => {
   return parsed;
 };
 
+/** The key a line is asked for by: a Mac's own line by the one it stands for. */
+const askedBy = (key: string) => key.replace(/\.mac$/, '');
+
 /** The keys neither written out nor built. */
 const unread = (keys: string[], strings: Set<string>) =>
-  keys.filter(
-    (key) =>
-      !strings.has(key) && !BUILT.some(({ pattern }) => pattern.test(key)),
-  );
+  keys.filter((key) => {
+    const asked = askedBy(key);
+    return (
+      !strings.has(asked) && !BUILT.some(({ pattern }) => pattern.test(asked))
+    );
+  });
 
 describe('the dictionaries', () => {
   it('hold no key that nothing reads', () => {

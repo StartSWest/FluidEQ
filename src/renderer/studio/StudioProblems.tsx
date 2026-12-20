@@ -6,9 +6,16 @@ import type {
 import { SCENE_DAYLIGHT_DECLARATION } from 'common/sceneDaylight';
 import type { IWorldReport, TWorldNote } from 'common/worldNotes';
 import { useTranslation } from '../utils/I18nContext';
+import { splitDriverError } from './driverErrorLine';
 import type { TStageTrouble } from './StudioStage';
 
-const FILE_KEYS: Record<TMemberSceneFile, TranslationKey> = {
+/**
+ * The problem list's own id: what the bar's controls that wait on a scene
+ * that does not play bring into view (`unfitReason.ts`).
+ */
+export const STUDIO_PROBLEMS_ID = 'studio-problems';
+
+export const FILE_KEYS: Record<TMemberSceneFile, TranslationKey> = {
   'pack.json': 'studio.file.pack',
   source: 'studio.file.source',
   artwork: 'studio.file.artwork',
@@ -16,11 +23,40 @@ const FILE_KEYS: Record<TMemberSceneFile, TranslationKey> = {
 };
 
 /** The first driver error line, which is the one worth reading. */
-const firstError = (log: string) =>
+export const firstErrorLine = (log: string) =>
   log
     .split('\n')
     .map((line) => line.trim())
     .find((line) => /error/i.test(line)) ?? log.trim();
+
+/**
+ * The driver's first error line, its parts in their own spans where it has
+ * the translator's shape (`splitDriverError`), else the line as it came.
+ */
+const DriverErrorLog = ({ log }: { log: string }) => {
+  const line = firstErrorLine(log);
+  const parts = splitDriverError(line);
+  return (
+    <code className="studio-problems__log">
+      {parts ? (
+        <>
+          <span className="studio-problems__log-severity">
+            {parts.severity}
+          </span>
+          {parts.afterSeverity}
+          <span className="studio-problems__log-location">
+            {parts.location}
+          </span>
+          {parts.afterLocation}
+          <span className="studio-problems__log-name">{parts.name}</span>
+          <span className="studio-problems__log-message">{parts.message}</span>
+        </>
+      ) : (
+        line
+      )}
+    </code>
+  );
+};
 
 /**
  * A problem with the scene's picture is one the member fixes here, with a
@@ -112,9 +148,7 @@ const WorldTrouble = ({ report }: { report: IWorldReport }) => {
           ))}
         </ul>
       )}
-      {material && (
-        <code className="studio-problems__log">{firstError(material.log)}</code>
-      )}
+      {material && <DriverErrorLog log={material.log} />}
       <span className="studio-problems__hint">{t('studio.compile.hint')}</span>
     </>
   );
@@ -146,7 +180,12 @@ export default function StudioProblems({
     return null;
   }
   return (
-    <div className="studio-problems" role="alert">
+    <div
+      id={STUDIO_PROBLEMS_ID}
+      className="studio-problems"
+      role="alert"
+      tabIndex={-1}
+    >
       {problems && (
         <>
           <span className="studio-problems__title">
@@ -172,9 +211,7 @@ export default function StudioProblems({
           <span className="studio-problems__title">
             {t('studio.compile.heading')}
           </span>
-          <code className="studio-problems__log">
-            {firstError(trouble.log)}
-          </code>
+          <DriverErrorLog log={trouble.log} />
           <span className="studio-problems__hint">
             {t('studio.compile.hint')}
           </span>

@@ -15,6 +15,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "fs.h"
 #include "multi_sz.h"
 #include "reg_key.h"
+#include "value_guard.h"
 
 namespace fluideq_engine::setup {
 
@@ -22,6 +23,8 @@ namespace {
 
 const wchar_t kRenderPath[] =
     L"SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\MMDevices\\Audio\\Render";
+const wchar_t kCapturePath[] =
+    L"SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\MMDevices\\Audio\\Capture";
 
 /** The FX property set, whose members are the effect values themselves. */
 const wchar_t kFxProperty[] = L"{d04e05a6-594b-4fb6-a80d-01af5eed7d1d}";
@@ -144,10 +147,12 @@ LSTATUS apply_list(HKEY key, const std::wstring& name,
  * Sets one `REG_SZ` effect value, or deletes it when absent.
  *
  * Only ever reached for Equalizer APO's own class id coming out of a slot or
- * going back into it, and for our own going into one that holds nothing or
- * Windows' own default effect — `write_fx_values` refuses every other change
- * to these values, because they are where a machine's own audio vendor
- * registers its effects and none of that is ours to rewrite.
+ * going back into it, for our own going into one that holds nothing or
+ * Windows' own default effect, and for an output's own value somebody
+ * switched off, removed under its record and put back from it —
+ * `write_fx_values` refuses every other change to these values, because they
+ * are where a machine's own audio vendor registers its effects and none of
+ * that is ours to rewrite.
  */
 LSTATUS apply_single(HKEY key, const std::wstring& name,
                      const std::optional<std::wstring>& value) {
@@ -158,8 +163,24 @@ LSTATUS apply_single(HKEY key, const std::wstring& name,
   return set_string(key, name.c_str(), *value);
 }
 
+bool key_exists(const std::wstring& path) {
+  RegKey key;
+  return open_read(path, key) == ERROR_SUCCESS;
+}
+
+/**
+ * The endpoint's key: under `Render` for an output, under `Capture` for a
+ * microphone. An endpoint id names one device whichever way it flows, so
+ * looking in both is never ambiguous; an id in neither stays under `Render`,
+ * where every caller refused it before microphones existed.
+ */
 std::wstring endpoint_path(const std::wstring& guid) {
-  return std::wstring(kRenderPath) + L"\\" + guid;
+  const std::wstring render = std::wstring(kRenderPath) + L"\\" + guid;
+  if (key_exists(render)) {
+    return render;
+  }
+  const std::wstring capture = std::wstring(kCapturePath) + L"\\" + guid;
+  return key_exists(capture) ? capture : render;
 }
 
 std::wstring fx_path(const std::wstring& guid) {
@@ -204,8 +225,13 @@ bool endpoint_key_exists(const std::wstring& guid) {
   if (!is_valid_endpoint_guid(guid)) {
     return false;
   }
-  RegKey key;
-  return open_read(endpoint_path(guid), key) == ERROR_SUCCESS;
+  return key_exists(endpoint_path(guid));
+}
+
+bool endpoint_is_capture(const std::wstring& guid) {
+  return is_valid_endpoint_guid(guid) &&
+         !key_exists(std::wstring(kRenderPath) + L"\\" + guid) &&
+         key_exists(std::wstring(kCapturePath) + L"\\" + guid);
 }
 
 bool endpoint_is_combined(const std::wstring& guid) {
@@ -267,71 +293,22 @@ bool read_fx_values(const std::wstring& guid, FxValues& out,
 }
 
 bool write_fx_values(const std::wstring& guid, const FxValues& before,
-                     const FxValues& after, std::wstring& error) {
+                     const FxValues& after, std::wstring& error,
+                     const FxValues* own_record) {
   if (!is_valid_endpoint_guid(guid)) {
     error = L"not an endpoint id: " + guid;
     return false;
   }
-  // The guarantee, checked rather than assumed. If a plan ever proposes an
-  // edit to the vendor's own single or legacy values, nothing is written at
-  // all — a partial write to an endpoint's effect chain is worse than none.
-  //
-  // One exception, and it is narrow in both directions: a value that holds
-  // Equalizer APO's own class id may be REMOVED, never replaced. That is the
-  // one thing the user can ask for that lives in those slots — Equalizer
-  // APO's "Install as SFX/MFX" writes itself there — and it is recorded
-  // before it goes, so restoring puts it back exactly. Writing a class id
-  // into one of these is still refused: whatever a vendor registered there
-  // is not ours to overwrite.
-  // Both directions of that one exception: Equalizer APO's class id may be
-  // taken out of a slot, and put back into a slot it was taken out of.
-  // Anything else — a different class id, a value replaced rather than
-  // removed, a vendor's own registration edited in any way — is refused, and
-  // nothing at all is written.
-  const auto apo_only = [](const std::optional<std::wstring>& was,
-                           const std::optional<std::wstring>& now) {
-    if (was.has_value() && !now.has_value()) {
-      return is_equalizer_apo(*was);
-    }
-    if (!was.has_value() && now.has_value()) {
-      return is_equalizer_apo(*now);
-    }
+  // The guarantee, checked rather than assumed (`value_guard.h`): if a plan
+  // ever proposes an edit to the vendor's own single or legacy values that
+  // is not one of the three it may make, nothing is written at all.
+  const RefusedValues refused = refused_value_change(before, after, own_record);
+  if (refused != RefusedValues::None) {
+    error = std::wstring(refused == RefusedValues::Single
+                             ? L"refusing to change the single effect values of "
+                             : L"refusing to change the legacy effect values of ") +
+            guid;
     return false;
-  };
-  // And one for the values that hold a single class id — pids 1 and 2, and
-  // pids 5, 6 and 7: our own may go into a value that holds nothing or
-  // Windows' own default effect, and come out of one again, leaving what was
-  // there. Those are the lower rungs of the slot ladder, for a driver that
-  // reads an older generation and never a list. Either side naming any other
-  // effect is refused: ours never replaces a vendor's, and never becomes one.
-  //
-  // Pids 5 to 7 were admitted here for a Bluetooth headset whose endpoint
-  // carried Windows' own two effects in them, no list anywhere, and an
-  // engine Windows never once created in a list added beside them.
-  const auto empty_or_ours = [](const std::optional<std::wstring>& value) {
-    return !value.has_value() || value->empty() ||
-           equal_ci(*value, kEngineClsid) || is_windows_default_apo(*value);
-  };
-  const auto ours_only = [empty_or_ours](
-                             const std::optional<std::wstring>& was,
-                             const std::optional<std::wstring>& now) {
-    return empty_or_ours(was) && empty_or_ours(now);
-  };
-  for (int slot = 0; slot < kSlotCount; ++slot) {
-    if (before.single[slot] != after.single[slot] &&
-        !apo_only(before.single[slot], after.single[slot]) &&
-        !ours_only(before.single[slot], after.single[slot])) {
-      error = L"refusing to change the single effect values of " + guid;
-      return false;
-    }
-  }
-  for (int slot = 0; slot < kLegacyCount; ++slot) {
-    if (before.legacy[slot] != after.legacy[slot] &&
-        !apo_only(before.legacy[slot], after.legacy[slot]) &&
-        !ours_only(before.legacy[slot], after.legacy[slot])) {
-      error = L"refusing to change the legacy effect values of " + guid;
-      return false;
-    }
   }
 
   RegKey key;
@@ -342,7 +319,8 @@ bool write_fx_values(const std::wstring& guid, const FxValues& before,
     return false;
   }
   // Equalizer APO's own entries leaving the old slots or going back into
-  // them, and ours going into a free one or coming back out — the only
+  // them, ours going into a free one or coming back out, and an output's
+  // own value removed under its record or put back from it — the only
   // changes the guard above admits, in the only shapes it admits.
   for (int slot = 0; slot < kSlotCount; ++slot) {
     if (before.single[slot] != after.single[slot]) {

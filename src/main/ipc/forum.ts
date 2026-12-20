@@ -1,6 +1,8 @@
 import { BrowserWindow, ipcMain } from 'electron';
 import {
   FORUM_BODY_MAX,
+  FORUM_GAMING_PRESETS_BOARD,
+  FORUM_PRESETS_BOARD,
   FORUM_SEARCH_MAX,
   FORUM_TITLE_MAX,
   type IForumPerson,
@@ -10,16 +12,31 @@ import {
   type TForumPostKind,
   type TForumResult,
 } from '../../common/forum/forumTypes';
+import {
+  ACCOUNT_CONFIG,
+  type IAccountConfig,
+} from '../../common/accountConfig';
 import { loadLocale, resolveLocale, translate } from '../../common/i18n';
+import type { IAccountSession } from '../account/session';
+import { unsharePresetLink } from '../sharedPresets';
 import { FORUM_CONFIG, type IForumConfig } from '../forum/forumConfig';
 import ForumError from '../forum/forumError';
-import { createForumFeed } from '../forum/forumFeed';
+import {
+  FORUM_GAMING_FEED,
+  FORUM_PRESET_FEED,
+  readGamingFeed,
+  readPresetFeed,
+  type TPresetFeedFetch,
+} from '../../common/presetShare/presetCommunity';
+import { createForumFeed, createJsonFeed } from '../forum/forumFeed';
+import { createForumPresetPosts } from '../forum/forumPresetPosts';
+import { createPresetNameGuard } from '../forum/presetNames';
 import { createForumIssues } from '../forum/forumIssues';
 import { createIssuesLive } from '../forum/issuesLive';
 import { createForumService } from '../forum/forumService';
 import { createForumSession } from '../forum/forumSession';
 import type { ISignInPages } from '../forum/githubOAuth';
-import signInPage from '../forum/signInPage';
+import { oauthPage } from '../account/oauthPage';
 import openExternalIfSafe from '../safeExternal';
 
 /**
@@ -41,6 +58,15 @@ export interface IForumIpcDeps {
   logger?: { warn(message: string): void };
   config?: IForumConfig;
   fetchImpl?: typeof fetch;
+  /**
+   * The FluidEQ account, for one thing only: a member who deletes their
+   * preset's post takes its fluideq.com/p link back with it. Without it the
+   * link is left.
+   */
+  account?: {
+    session: Pick<IAccountSession, 'state' | 'accessToken'>;
+    config?: IAccountConfig;
+  };
 }
 
 const CHANNELS = [
@@ -59,7 +85,23 @@ const CHANNELS = [
   'forum-vote',
   'forum-mark-answer',
   'forum-preview',
+  FORUM_PRESET_FEED,
+  FORUM_GAMING_FEED,
+  'forum-preset-closed',
+  'forum-preset-code',
+  'forum-preset-delete',
 ] as const;
+
+/** A post's number as GitHub numbers them. */
+const isPostNumber = (value: unknown): value is number =>
+  typeof value === 'number' &&
+  Number.isInteger(value) &&
+  value > 0 &&
+  value <= 1_000_000_000;
+/** A preset code as the app writes it (`presetShareCode.ts`). */
+const SHARE_CODE = /^FQP\d{1,3}\.[A-Za-z0-9_-]{8,4000}$/;
+/** A Gaming profile's code (`gamingShareCode.ts`). */
+const GAMING_CODE = /^FQG\d{1,3}\.[A-Za-z0-9_-]{8,12000}$/;
 
 /** GitHub's node ids: a type prefix and base64url. */
 const NODE_ID = /^[A-Za-z0-9_=-]{4,120}$/;
@@ -113,6 +155,7 @@ export const registerForumIpc = ({
   logger,
   config = FORUM_CONFIG,
   fetchImpl = fetch,
+  account,
 }: IForumIpcDeps) => {
   const send = (channel: string, payload: unknown) => {
     getMainWindow()?.webContents.send(channel, payload);
@@ -145,6 +188,74 @@ export const registerForumIpc = ({
     fetchImpl,
   });
   lookup.viewer = (token) => service.fetchViewer(token);
+  // Community presets: the Presets board's posts with a code, read from the
+  // file the workflow publishes (cached by ETag; absent until it first runs,
+  // which reads as no presets yet), and a member's own post taken out,
+  // shown again or given the preset's new sound.
+  const presetFeed = createJsonFeed(
+    config.presetsUrl,
+    (payload) => {
+      const presets = readPresetFeed(payload);
+      if (!presets) {
+        throw new ForumError('rejected', 'presets.json is not the feed.');
+      }
+      return presets;
+    },
+    fetchImpl,
+    [],
+  );
+  const withdrawShortLink = account
+    ? async (id: string): Promise<boolean> => {
+        if (!account.session.state().identity) {
+          return false;
+        }
+        return unsharePresetLink({
+          config: account.config ?? ACCOUNT_CONFIG,
+          accessToken: await account.session.accessToken(),
+          id,
+          fetchImpl,
+        });
+      }
+    : undefined;
+  const presetPosts = createForumPresetPosts({
+    config,
+    session,
+    fetchImpl,
+    withdrawShortLink,
+    logger,
+  });
+
+  const gamingFeed = createJsonFeed(
+    config.gamingPresetsUrl,
+    (payload) => {
+      const presets = readGamingFeed(payload);
+      if (!presets) {
+        throw new ForumError(
+          'rejected',
+          'gaming-presets.json is not the feed.',
+        );
+      }
+      return presets;
+    },
+    fetchImpl,
+    [],
+  );
+
+  // One name per preset in Community (`presetNames.ts`), and one per Gaming
+  // profile on its own board: the two lists are apart, so a game's profile
+  // may share a name with a music preset.
+  const presetNames = createPresetNameGuard(async () =>
+    (await presetFeed.load()).map((preset) => preset.title),
+  );
+  const gamingNames = createPresetNameGuard(async () =>
+    (await gamingFeed.load()).map((preset) => preset.title),
+  );
+  const namesFor = (board: string) => {
+    if (board === FORUM_PRESETS_BOARD) {
+      return presetNames;
+    }
+    return board === FORUM_GAMING_PRESETS_BOARD ? gamingNames : undefined;
+  };
 
   const guard = async <T>(work: () => Promise<T>): Promise<TForumResult<T>> => {
     try {
@@ -167,21 +278,21 @@ export const registerForumIpc = ({
       logger?.warn(`Could not load the ${code} dictionary: ${error}`);
     });
     return {
-      success: signInPage(
+      success: oauthPage(
         code,
-        'success',
+        'done',
         translate(code, 'forum.signInPage.successTitle'),
         translate(code, 'forum.signInPage.successBody'),
       ),
-      failure: signInPage(
+      failure: oauthPage(
         code,
-        'failure',
+        'failed',
         translate(code, 'forum.signInPage.failureTitle'),
         translate(code, 'forum.signInPage.failureBody'),
       ),
-      cancelled: signInPage(
+      cancelled: oauthPage(
         code,
-        'failure',
+        'cancelled',
         translate(code, 'forum.signInPage.cancelledTitle'),
         translate(code, 'forum.signInPage.cancelledBody'),
       ),
@@ -248,11 +359,16 @@ export const registerForumIpc = ({
       if (!SLUG.test(board)) {
         throw new ForumError('rejected', 'Malformed board.');
       }
-      return service.createTopic(
-        board,
-        text(input.title, FORUM_TITLE_MAX),
-        text(input.body, FORUM_BODY_MAX),
-      );
+      const title = text(input.title, FORUM_TITLE_MAX);
+      const body = text(input.body, FORUM_BODY_MAX);
+      const names = namesFor(board);
+      if (!names) {
+        return service.createTopic(board, title, body);
+      }
+      await names.assertFree(title);
+      const created = await service.createTopic(board, title, body);
+      names.remember(title);
+      return created;
     }),
   );
 
@@ -302,6 +418,59 @@ export const registerForumIpc = ({
 
   ipcMain.handle('forum-preview', (_event, body: unknown) =>
     guard(async () => service.preview(text(body, FORUM_BODY_MAX))),
+  );
+
+  ipcMain.handle(FORUM_PRESET_FEED, async (): Promise<TPresetFeedFetch> => {
+    try {
+      return { ok: true, presets: await presetFeed.load() };
+    } catch (error) {
+      logger?.warn(`Community presets could not be read: ${error}`);
+      return { ok: false, problem: 'offline' };
+    }
+  });
+
+  ipcMain.handle(FORUM_GAMING_FEED, async (): Promise<TPresetFeedFetch> => {
+    try {
+      return { ok: true, presets: await gamingFeed.load() };
+    } catch (error) {
+      logger?.warn(`Community Gaming profiles could not be read: ${error}`);
+      return { ok: false, problem: 'offline' };
+    }
+  });
+
+  ipcMain.handle(
+    'forum-preset-closed',
+    (_event, number: unknown, closed: unknown) =>
+      guard(async () => {
+        if (!isPostNumber(number) || typeof closed !== 'boolean') {
+          throw new ForumError('rejected', 'Malformed preset post.');
+        }
+        return presetPosts.setClosed(number, closed);
+      }),
+  );
+
+  ipcMain.handle(
+    'forum-preset-code',
+    (_event, number: unknown, code: unknown) =>
+      guard(async () => {
+        if (
+          !isPostNumber(number) ||
+          typeof code !== 'string' ||
+          !(SHARE_CODE.test(code) || GAMING_CODE.test(code))
+        ) {
+          throw new ForumError('rejected', 'Malformed preset post.');
+        }
+        return presetPosts.replaceCode(number, code);
+      }),
+  );
+
+  ipcMain.handle('forum-preset-delete', (_event, number: unknown) =>
+    guard(async () => {
+      if (!isPostNumber(number)) {
+        throw new ForumError('rejected', 'Malformed preset post.');
+      }
+      return presetPosts.deletePost(number);
+    }),
   );
 
   return {

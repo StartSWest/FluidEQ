@@ -1,0 +1,434 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'color' as *;
+@use 'constant' as *;
+@use 'dspStageScope' as *;
+@use 'plateTokens' as *;
+@use 'theme' as *;
+
+// EVERY STAGE IS ONE PIECE OF GEAR, AND A SKIN DECIDES WHICH (Ivan,
+// 2026-12-13: "que cada DSP sea una tarjeta con el estilo completo"; then,
+// shown the pictures, "we should give many styles to users, not just
+// console", "this needs to be very dynamic so we can provide amazing
+// themes"). The stage that lay flat on the page is a card: a nameplate across
+// its head with the stage's name on a plate and a pilot lamp lit while it
+// plays, its picture behind a bezel like a screen, and its groups of dials as
+// sections on the plate.
+//
+// Every one of those parts is a setting a rack skin from the Store can make,
+// and nothing here knows any skin: each property reads `--rack-*`, which the
+// app writes on the root from the worn pack's recipe (`store/lookPackCss.ts`)
+// for a dark window and a light one, and falls back to the window's own
+// colours. Unworn, the card is the free one Ivan picked from the pictures
+// ("la 2, consola"): sections sunk as modules, their first dial a size up.
+//
+// Sections come two ways from one set of rules, so a skin chooses with values
+// rather than with a class: as modules (an edge, a sunk fill, the name on a
+// rule across the top) or open on the plate (no edge or fill, the name
+// between two brackets drawn on the plate). `--rack-section-edge: 0` with
+// `--rack-bracket: block` is the open plate.
+
+// *** The settings, each with the window's own as its default ***************
+
+#{$stage} > .dsp-card {
+  // The plate, in the worn DSP skin's own material (`_plateTokens.scss`).
+  @include plate-tokens(rack);
+  --stage-side: var(--rack-side, 18px);
+  --stage-radius: var(--rack-radius, 12px);
+  --stage-silk: var(--rack-silk, #{$text-faint});
+
+  // The nameplate: the band across the head, and the plate the name is on.
+  // With no skin the name is no plate at all: the stage's name as the page
+  // always wrote it, large and as written, with the lamp before it. A pill
+  // in the window's accent stood beside the head's buttons as a third,
+  // larger one (Ivan, 2026-12-14: "the Curve pill sucks for default"). A
+  // skin that draws a plate gets a plate's lettering and room from the
+  // drawer (`lookPackStageCss.ts`).
+  --stage-name-ink: var(--rack-name-ink, #{$text-primary});
+  --stage-name-fill: var(--rack-name-fill, none);
+  --stage-name-edge: var(--rack-name-edge, transparent);
+  --stage-name-radius: var(--rack-name-radius, 999px);
+  --stage-name-size: var(--rack-name-size, 1.375rem);
+  --stage-name-case: var(--rack-name-case, none);
+  --stage-name-tracking: var(--rack-name-tracking, normal);
+  --stage-name-pad: var(--rack-name-pad, 0px);
+  --stage-lamp: var(--rack-lamp, #{$secondary-default});
+  --stage-lamp-off: var(--rack-lamp-off, color-mix(in srgb, #{$text-faint} 22%, transparent));
+
+  // The screen's corners and the light on its glass; its fill and its bezel
+  // are the plate's (`_plateTokens.scss`). The base has no glare: light across
+  // the graph is a skin's to add ("the graph has a shading I don't like").
+  --stage-screen-radius: var(--rack-screen-radius, #{$radius-m});
+  --stage-glare: var(--rack-glare, none);
+
+  // The sections.
+  --stage-section-fill: var(
+    --rack-section-fill,
+    color-mix(in srgb, var(--rack-panel, #{$surface-well}) 55%, transparent)
+  );
+  --stage-section-edge: var(--rack-section-edge, 1px);
+  --stage-section-ink: var(--rack-section-ink, color-mix(in srgb, #{$edge-tint} 16%, transparent));
+  --stage-section-radius: var(--rack-section-radius, #{$radius-s});
+  --stage-section-pad: var(--rack-section-pad, 10px);
+  // A head drawn as a band or a tab (`data-rack-head`): its fill and its
+  // name's ink.
+  --stage-head-fill: var(
+    --rack-head-fill,
+    linear-gradient(
+      color-mix(in srgb, #{$black} 26%, transparent),
+      color-mix(in srgb, #{$black} 12%, transparent)
+    )
+  );
+  --stage-head-ink: var(--rack-head-ink, var(--stage-silk));
+  // A screen's screws and a dial's collar, where a skin draws them.
+  --stage-screw: var(--rack-screw, color-mix(in srgb, #{$edge-tint} 55%, #{$black}));
+  --stage-collar: var(--rack-collar, color-mix(in srgb, #{$black} 35%, transparent));
+  --stage-bracket: var(--rack-bracket, none);
+  --stage-section-text: var(--rack-section-text, start);
+  --stage-main-dial: var(--rack-main-dial, 1.32);
+  // The trims shrink by most of what the main dial grows: 1.32 against
+  // 0.74, and equal dials stay equal.
+  --stage-trim-dial: calc(1 - (var(--stage-main-dial) - 1) * 0.8);
+  // How a section's dials are shared out, the room between two of them, and
+  // the rule between them (none at 0).
+  --stage-dials: var(--rack-dials, center);
+  --stage-dial-gap: var(--rack-dial-gap, 8px);
+  --stage-dial-rule: var(--rack-dial-rule, 0px);
+
+  width: 100%;
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  align-self: flex-start;
+  gap: 0;
+  padding: 0 var(--stage-side);
+  overflow: clip;
+  border: 1px solid var(--stage-edge);
+  border-radius: var(--stage-radius);
+  @include plate-ground(rack);
+  // A stitched skin's seam, inside its edge; transparent draws nothing.
+  outline: 1px dashed var(--stage-stitch);
+  outline-offset: -7px;
+}
+
+// A worn skin's own inks for the words on its plate.
+:root[data-rack-skin] #{$stage} > .dsp-card {
+  --text-muted: var(--rack-ink-muted);
+  --text-faint: var(--rack-ink-faint);
+}
+
+// *** The nameplate *********************************************************
+
+#{$stage} > .dsp-card > .dsp-card-header {
+  margin: 0 calc(var(--stage-side) * -1);
+  padding: 10px var(--stage-side) 11px;
+  @include plate-rule;
+  background: var(--stage-band);
+  column-gap: 14px;
+  row-gap: 6px;
+}
+
+// Under a DSP skin the band lies over the skin's picture, and the stage's
+// sentence stood on the raw material: a strong grain ran through every
+// letter (Ivan, 2026-12-16, Paper studio's De-esser on its pale wood: "make
+// sure that some themes material text to be visible"). A thin coat of the
+// skin's own colour under the band, as the open groups have
+// (`lookPackStageCss.ts`): the material still shows through it.
+//
+// A layer of its own and not a second background: a skin that names no
+// band has a colour for one, which cannot stand over another layer, and the
+// whole background would have gone. The card is the stacking context the
+// coat lies in, over the skin and under the band.
+:root[data-rack-skin] #{$stage} > .dsp-card {
+  isolation: isolate;
+}
+
+:root[data-rack-skin] #{$stage} > .dsp-card > .dsp-card-header {
+  position: relative;
+
+  &::before {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: color-mix(in srgb, var(--rack-base) 66%, transparent);
+    content: '';
+    pointer-events: none;
+  }
+}
+
+// The Equaliser's own settings are the nameplate's second floor.
+#{$stage} > .dsp-card > .dsp-card-header > .dsp-eq-settings {
+  margin: 6px calc(var(--stage-side) * -1) -11px;
+  padding: 9px var(--stage-side) 10px;
+  border-top: 1px solid var(--stage-hair);
+}
+
+#{$stage} .dsp-card-header :is(.dsp-eq-preset-label, .dsp-card-power-label, .dsp-monitor-isolate-label) {
+  color: var(--stage-silk);
+  font-size: $text-micro;
+  font-weight: $weight-semibold;
+  text-transform: uppercase;
+  @include tracking(0.1em);
+}
+
+// The name on its plate, a pilot lamp before it, on every page that edits a
+// stage: the rack's, the Mic page's and the Gaming Lab's, which named it on
+// its own rail alone until Ivan chose its stage drawn as the rack page's
+// (2026-12-18, "3 como dsp").
+:is(.dsp-studio, .mic-page, .gaming-lab)
+  .dsp-stage
+  .dsp-card-title.is-visually-hidden {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  // A plate's sides, the right a little wider than the lamp's; none with no
+  // plate, so the name starts on the card's own left edge.
+  padding: 0 calc(var(--stage-name-pad) * 1.27) 0 var(--stage-name-pad);
+  border: 1px solid var(--stage-name-edge);
+  border-radius: var(--stage-name-radius);
+  background: var(--stage-name-fill);
+  color: var(--stage-name-ink);
+  font-size: var(--stage-name-size);
+  line-height: 34px;
+  letter-spacing: var(--stage-name-tracking);
+  text-transform: var(--stage-name-case);
+
+  &::before {
+    width: 9px;
+    height: 9px;
+    flex: 0 0 auto;
+    border-radius: 50%;
+    background: var(--stage-lamp-off);
+    content: '';
+  }
+}
+
+:is(.dsp-studio, .mic-page, .gaming-lab)
+  .dsp-stage
+  .dsp-card.is-active
+  .dsp-card-title.is-visually-hidden::before {
+  background: radial-gradient(
+    circle at 35% 35%,
+    color-mix(in srgb, var(--stage-lamp) 30%, white),
+    var(--stage-lamp) 60%
+  );
+}
+
+// *** The body **************************************************************
+
+// The Curve card's body is its own element (`.dsp-curve`): left out, its
+// graph stood on the nameplate's rule and its dials on the card's edge.
+#{$stage} > .dsp-card > :is(.dsp-card-body, .dsp-curve) {
+  gap: 14px;
+  padding: 14px 0 16px;
+}
+
+// The screen, a stage's picture behind its bezel, is drawn in
+// `_dspStageScreens.scss`.
+
+// The accent as words on a DSP skin's light plate: the stage names what
+// reaches it, and its card takes that down to what reads on the skin
+// (`plate-ink`, `_plateTokens.scss`).
+:root[data-rack-skin][data-window-ink='dark'] #{$stage} {
+  @include plate-ink-outside;
+}
+
+:root[data-rack-skin][data-window-ink='dark'] #{$stage} > .dsp-card {
+  @include plate-ink(rack);
+}
+
+// *** The sections **********************************************************
+
+// A section's edge, its head and its room are drawn in
+// `_dspStageSections.scss`.
+
+#{$stage} .dsp-band > .dsp-band-dials {
+  // The room between two dials: the row's own 2px, for five dials and more.
+  --dial-room: 2px;
+
+  align-items: end;
+  justify-content: var(--stage-dials);
+}
+
+// A section's main dial and its trims are sized in `_dspStageDials.scss`.
+
+// A rule between two dials of a section, in the middle of the room between
+// them, for a skin that parts its dials as a channel strip does. One of the
+// plate's rules, its second line after it; with no width it draws nothing,
+// its second line included. It lies in the gap and takes no room, so a dial
+// is the size it was.
+#{$stage} .dsp-band > .dsp-band-dials > .labelled-knob + .labelled-knob {
+  position: relative;
+
+  &::before {
+    position: absolute;
+    top: 6px;
+    bottom: 18px;
+    left: calc(var(--dial-room) / -2);
+    width: var(--stage-dial-rule);
+    background: var(--stage-rule);
+    box-shadow: 1px 0 0 var(--stage-relief);
+    content: '';
+    pointer-events: none;
+  }
+}
+
+// A row of sections under another row stands apart by a hairline.
+#{$stage} :is(.dsp-exciter-global-row, .dsp-eq-bottom) {
+  padding-top: 12px;
+  border-top: 1px solid var(--stage-hair);
+}
+
+// A notice on a skin's grain (an engine too old for the stage) stands on the
+// window's own panel colour: amber words straight on wood or leather on a
+// light window measured under 4:1.
+:root[data-rack-skin] #{$stage} :is(.dsp-de-esser-engine, .dsp-footsteps-engine) {
+  background:
+    linear-gradient(rgba($amber, 0.07), rgba($amber, 0.07)),
+    color-mix(in srgb, #{$surface-panel} 86%, transparent);
+}
+
+// *** On the rack's own page *************************************************
+
+// THE RACK'S PAGE STANDS ON THE WINDOW'S PLATE (`DevicePlate.scss`), which
+// is the worn theme's: the chain's bar is a band across its head and the
+// rail is parted from the stage by a rule, both in the plate's own colours.
+//
+// WHAT THE STAGE IS ON IT IS THE DSP SKIN'S TO SAY (Ivan, 2026-12-14: "what I
+// want with DSP is the UI format and possibly a skin inside the DSP's own
+// card", "so it looks like a real device, the actual equaliser or
+// maximizer", "otherwise there is no point in having a DSP skin"):
+// - A DSP skin makes the stage a device: the card above, in the skin's
+//   material and with its edge, standing in the pane's air. The skin a worn
+//   theme itself brings too (Ivan, the same day, the Mic page beside this
+//   one: "it should be like in the mic one, with the card inside only"):
+//   lying flush in the theme's own material the stage was no device, only
+//   more of the picture the page stood on, and the page under a theme is a
+//   calm pane now (`ThemeFrame.scss`).
+// - With no skin the stage is no card: it lies on the plate and fills its
+//   pane ("we don't need the inner border in the DSP card, it should be the
+//   whole thing"), a card of the plate's own colour being only that border.
+// The Mic page edits a stage inside a page of its own and keeps the card
+// under a theme or a skin (`Mic.scss`); so do Help's figures. The Gaming Lab
+// follows the rack's page (below).
+$on-page: '.workspace-tab-panel--dsp .dsp-studio';
+$on-plate: ':root:not([data-rack-skin]) #{$on-page}';
+
+#{$on-page} {
+  @include plate-tokens(plate);
+}
+
+#{$on-page} .dsp-studio__bar {
+  @include plate-rule;
+  background: var(--stage-band);
+}
+
+// At rest beside the stage. Folded and opened over the page it is a menu,
+// with a menu's material and edge (`StudioRail.scss`).
+#{$on-page} .studio-rail {
+  border-right-color: var(--stage-rule);
+  box-shadow: 1px 0 0 var(--stage-relief);
+}
+
+// On a theme's grain a switched-off stage's name keeps enough ink to read:
+// at the window's 0.55 it sank into the wood. On a light plate it takes the
+// full ink.
+:root[data-theme-plate] #{$on-page} .dsp-rail-row.is-off > .dsp-rail-tab:not(:disabled) .dsp-rail-name {
+  opacity: 0.82;
+}
+
+:root[data-theme-plate][data-window-ink='dark'] #{$on-page} .dsp-rail-row.is-off > .dsp-rail-tab:not(:disabled) .dsp-rail-name {
+  opacity: 1;
+}
+
+// *** The stage lying on the plate ******************************************
+
+// The stage's pane keeps no air of its own round the stage: the stage is the
+// plate there. The page's notices, which head the pane, keep the air the
+// pane gave them.
+#{$on-plate} .dsp-studio__main {
+  gap: 0;
+  padding: 0;
+}
+
+#{$on-plate} .dsp-header-notices:not(:empty) {
+  padding: 14px 16px;
+}
+
+#{$on-plate} .dsp-stage {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+}
+
+#{$on-plate} .dsp-stage > .dsp-card {
+  flex: 1 0 auto;
+  align-self: stretch;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  outline: 0;
+}
+
+// With no DSP skin the stage's parts are the plate's own: its rules, its
+// screen and its modules in the worn theme's colours, where the window's
+// would be grey lines and a grey screen set into a theme's wood.
+:root:not([data-rack-skin]) #{$on-page} .dsp-stage > .dsp-card {
+  @include plate-tokens(plate);
+  --stage-section-fill: color-mix(in srgb, var(--plate-panel, #{$surface-well}) 55%, transparent);
+}
+
+// The chain's bar is the band at the plate's head; a second band right
+// under it, across the stage's name, was a stripe.
+#{$on-plate} .dsp-stage > .dsp-card > .dsp-card-header {
+  background: none;
+}
+
+// *** The Gaming Lab's stage, as the rack page's ****************************
+
+// The Gaming Lab edits the rack's own stages and draws them as the rack's
+// page does (Ivan, 2026-12-18, shown three ways beside the DSP and Mic
+// pages: "3 como dsp"). With no DSP skin the stage is no card: with no theme
+// it was the one stage on any page still in a box, an edge and corners
+// inside the page beside the stage list's hairline. A skin, the one a worn
+// theme brings included, keeps it a device, as on the rack's page. Its
+// sides are then its inset from the list's hairline, the rack page's 18px.
+$gaming-on-plate: ':root:not([data-rack-skin]) .gaming-lab';
+
+#{$gaming-on-plate} .gaming-panel__body > .gaming-editor--rack {
+  padding-inline-start: 0;
+}
+
+#{$gaming-on-plate} .dsp-stage > .dsp-card {
+  @include plate-tokens(plate);
+  --stage-section-fill: color-mix(
+    in srgb,
+    var(--plate-panel, #{$surface-well}) 55%,
+    transparent
+  );
+
+  border: 0;
+  border-radius: 0;
+  background: none;
+  outline: 0;
+
+  > .dsp-card-header {
+    background: none;
+  }
+}
+
+// With no theme and no skin, the line under a stage's name and words is the
+// pages' own hairline, as every other line the window draws, not the plate's
+// brighter rule and its relief (Ivan, 2026-12-17, of the line under the
+// Normalizer's description: "it needs to be the same colour as the other
+// lines").
+:root:not([data-theme-frame]):not([data-rack-skin])
+  #{$stage}
+  > .dsp-card
+  > .dsp-card-header {
+  border-bottom-color: color-mix(in srgb, #{$edge-tint} 8%, transparent);
+  box-shadow: none;
+}

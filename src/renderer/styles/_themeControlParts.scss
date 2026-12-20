@@ -1,0 +1,82 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'color' as *;
+
+// The pieces a worn theme's controls are drawn with, shared by the dress
+// of each mark (`ThemeControls.scss`) and the face a theme gives what is
+// lit (`ThemeLit.scss`): lines inside the box, never a blur or a shadow.
+
+// Sunk into the plate, and raised from it, on a dark plate and a light one.
+@function slot-fill($light) {
+  @if $light {
+    @return linear-gradient(
+      color-mix(in srgb, #{$black} 17%, transparent),
+      color-mix(in srgb, #{$black} 7%, transparent)
+    );
+  }
+  @return linear-gradient(
+    color-mix(in srgb, #{$black} 58%, transparent),
+    color-mix(in srgb, #{$black} 36%, transparent)
+  );
+}
+
+@function sunk($light) {
+  @if $light {
+    @return (
+      inset 0 1px 0 color-mix(in srgb, #{$black} 30%, transparent),
+      inset 0 -1px 0 color-mix(in srgb, white 55%, transparent)
+    );
+  }
+  @return (
+    inset 0 1px 0 color-mix(in srgb, #{$black} 60%, transparent),
+    inset 0 -1px 0 color-mix(in srgb, white 10%, transparent)
+  );
+}
+
+@function raised($light) {
+  @if $light {
+    @return (
+      inset 0 1px 0 color-mix(in srgb, white 70%, transparent),
+      inset 0 -1px 0 color-mix(in srgb, #{$black} 22%, transparent)
+    );
+  }
+  @return (
+    inset 0 1px 0 color-mix(in srgb, white 20%, transparent),
+    inset 0 -1px 0 color-mix(in srgb, #{$black} 50%, transparent)
+  );
+}
+
+// A line round a part, drawn inside it.
+@function ring($colour) {
+  @return inset 0 0 0 1px $colour;
+}
+
+// A line along a part's foot, drawn inside it.
+@function foot($colour, $width: 2px) {
+  @return inset 0 calc(-1 * #{$width}) 0 $colour;
+}
+
+// *** One mark's dress *****************************************************
+
+// One of two values, by a condition worked out here (Sass's own `if()` is
+// on its way out).
+@function either($condition, $yes, $no) {
+  @if $condition {
+    @return $yes;
+  }
+  @return $no;
+}
+
+// A colour at a share, see-through for the rest.
+@function tint($colour, $share) {
+  @return color-mix(in srgb, #{$colour} $share, transparent);
+}
+
+// A flat sheet of a colour, as a layer.
+@function sheet($colour) {
+  @return linear-gradient($colour, $colour);
+}

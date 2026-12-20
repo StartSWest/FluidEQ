@@ -119,10 +119,65 @@ void DirWatch::stop() noexcept {
   }
 }
 
+void DirWatch::look() noexcept {
+  if (queue_ < 0 || carried_count_ >= kCarried) {
+    return;
+  }
+  // A zero wait: what is already there, or nothing.
+  const struct timespec now {};
+  const int count = ::kevent(queue_, nullptr, 0, carried_ + carried_count_,
+                             kCarried - carried_count_, &now);
+  for (int at = 0; at < count; ++at) {
+    const struct kevent& event = carried_[carried_count_ + at];
+    carried_change_ = carried_change_ || event.filter == EVFILT_VNODE;
+    carried_exit_ = carried_exit_ || (event.filter == EVFILT_PROC &&
+                                      (event.fflags & NOTE_EXIT) != 0);
+  }
+  if (count > 0) {
+    carried_count_ += count;
+  }
+}
+
+bool DirWatch::change_pending() noexcept {
+  if (std::this_thread::get_id() != watching_thread_.load()) {
+    return false;
+  }
+  if (!carried_change_) {
+    look();
+  }
+  return carried_change_;
+}
+
+bool DirWatch::stop_requested() noexcept {
+  if (stopping_.load(std::memory_order_acquire)) {
+    return true;
+  }
+  if (std::this_thread::get_id() != watching_thread_.load()) {
+    return false;
+  }
+  if (!carried_exit_) {
+    look();
+  }
+  return carried_exit_;
+}
+
 void DirWatch::run() {
+  watching_thread_.store(std::this_thread::get_id());
   for (;;) {
-    struct kevent events[8] {};
-    const int count = ::kevent(queue_, nullptr, 0, events, 8, nullptr);
+    struct kevent events[kCarried] {};
+    int count = 0;
+    if (carried_count_ > 0) {
+      // What a wake found while it ran (`look`), answered before waiting.
+      count = carried_count_;
+      for (int at = 0; at < count; ++at) {
+        events[at] = carried_[at];
+      }
+      carried_count_ = 0;
+      carried_change_ = false;
+      carried_exit_ = false;
+    } else {
+      count = ::kevent(queue_, nullptr, 0, events, kCarried, nullptr);
+    }
     if (stopping_.load(std::memory_order_acquire)) {
       return;
     }

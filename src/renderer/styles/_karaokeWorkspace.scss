@@ -22,6 +22,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 @use 'motion' as *;
 @use 'spacing' as *;
 @use 'theme' as *;
+@use 'libraryTokens' as *;
 @use 'karaokeTokens' as *;
 
 // The two colours every karaoke wash and glow is lit in: the palette the
@@ -43,6 +44,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 }
 
 .karaoke-workspace {
+  // The box the restoring spinner covers (`_karaokePlaylist.scss`).
+  position: relative;
   display: flex;
   min-width: 0;
   min-height: 0;
@@ -67,9 +70,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 // toolbar while separate leaf delays brought the rest in at different times.
 // The restore promise determines readiness; the finished view fades in once.
 .karaoke-workspace.is-restoring {
-  > .karaoke-workspace__header,
-  > .karaoke-workspace__player,
-  > .karaoke-workspace__readiness {
+  > .karaoke-workspace__player {
     visibility: hidden;
   }
 
@@ -116,22 +117,13 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 // runs to the card's own rounded edge, which clips it.
 .karaoke-workspace:has(
   > .karaoke-workspace__player
-    > .karaoke-workspace__stage:is(.is-backdrop-graph, .is-backdrop-cover)
+    > .karaoke-workspace__stage:is(
+      .is-backdrop-graph,
+      .is-backdrop-cover,
+      .is-backdrop-video
+    )
 ) {
   padding: 0;
-
-  > .karaoke-workspace__header {
-    padding: 12px 12px 0;
-  }
-
-  > .karaoke-workspace__readiness {
-    margin: 0 12px 12px;
-  }
-
-  > .karaoke-workspace__player
-    > :not(.karaoke-workspace__stage, .karaoke-pane-splitter) {
-    margin: 0 0 12px 12px;
-  }
 
   > .karaoke-workspace__player > .karaoke-workspace__stage {
     border-radius: 0;
@@ -148,7 +140,11 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 // stacking context, so what must stay over the picture is lifted above it.
 .karaoke-workspace:not(.is-fullscreen):has(
     > .karaoke-workspace__player
-      > .karaoke-workspace__stage:is(.is-backdrop-graph, .is-backdrop-cover)
+      > .karaoke-workspace__stage:is(
+        .is-backdrop-graph,
+        .is-backdrop-cover,
+        .is-backdrop-video
+      )
   ) {
   contain: layout;
 
@@ -157,8 +153,6 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     inset: 0;
   }
 
-  > .karaoke-workspace__header,
-  > .karaoke-workspace__readiness,
   > .karaoke-workspace__player > .karaoke-playlist,
   > .karaoke-workspace__player > .karaoke-pane-splitter {
     position: relative;
@@ -168,8 +162,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   // The rows read over whatever the picture is: the card colour, opaque, as
   // full screen has it.
   > .karaoke-workspace__player.has-playlist > .karaoke-playlist {
-    border-color: color-mix(in srgb, $secondary-light 20%, transparent);
-    background: $card-glow, $karaoke-chip-face;
+    background: $karaoke-chip-face;
   }
 }
 
@@ -232,6 +225,16 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   @include tracking(0.01em);
 }
 
+// One surface or the other, never both (Ivan, 2026-11-15: "it loads the
+// karaoke and then the Maker on top; we just need to show one or the
+// other"). The Maker fades in over 190 ms whenever it mounts, and coming
+// back to this tab mounts it afresh over a player drawn in the same frame,
+// so the player showed through the fade. While the Maker is up, what it
+// covers is not painted; the audio plays on regardless.
+.karaoke-workspace.is-maker-shown > :not(.karaoke-maker) {
+  visibility: hidden;
+}
+
 @keyframes karaoke-maker-surface-enter {
   from {
     opacity: 0;
@@ -244,116 +247,9 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   }
 }
 
-.karaoke-workspace__header {
-  display: flex;
-  flex: 0 0 auto;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: $spacing-l;
-  // No inset of its own. The workspace tab panel already pads to 12px on
-  // every side and the other tabs' headings sit flush against that inset —
-  // the 4px this used to add put the Karaoke title further in than the EQ,
-  // Presets, Voicing and Convolution titles beside it.
-  padding: 0;
-
-  // 1.22rem matches the intro `h2` on Presets, Voicing and Convolution, so
-  // the page title is the same size on every tab. Held at the same line
-  // height it had before so the eyebrow above it does not shift.
-  h2 {
-    margin: 1px 0 4px;
-    color: $text-primary;
-    font-size: 1.22rem;
-    line-height: 1.2;
-  }
-}
-
 .karaoke-workspace__file-input,
 .karaoke-workspace > audio {
   display: none;
-}
-
-.karaoke-workspace__actions {
-  display: flex;
-  flex: 0 0 auto;
-  align-items: center;
-  gap: 8px;
-
-  .button {
-    min-height: $control-height-sm;
-    gap: 6px;
-    font-size: $text-small;
-    font-weight: $weight-bold;
-
-    &:disabled {
-      color: $text-muted;
-      border-color: rgba($edge-tint, 0.08);
-      background: color-mix(in srgb, $surface-panel 42%, transparent);
-      box-shadow: none;
-      cursor: not-allowed;
-    }
-  }
-
-  .karaoke-workspace__icon-action {
-    display: grid;
-    width: $control-height-sm;
-    flex: 0 0 $control-height-sm;
-    place-items: center;
-    padding: 0;
-  }
-
-  .karaoke-workspace__fullscreen {
-    svg {
-      width: 17px;
-      height: 17px;
-      fill: none;
-      stroke: currentColor;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-      stroke-width: 1.7;
-    }
-
-    path {
-      fill: none;
-    }
-
-    &[aria-pressed='true'] {
-      color: $surface-base;
-      border-color: color-mix(in srgb, $secondary-default 82%, transparent);
-      background: $secondary-default;
-      box-shadow: none;
-    }
-  }
-
-  .karaoke-workspace__settings.is-live {
-    color: $secondary-light;
-    border-color: color-mix(in srgb, $secondary-default 70%, transparent);
-    box-shadow: none;
-  }
-
-  // The stage-art toggle wears the same lit state as the pitch guide: they are
-  // the same kind of control and reading one as "on" while the other only dims
-  // would make the pair look like different mechanisms. `:not(:disabled)`
-  // because a song with no artwork still carries the preference — lighting up
-  // a button that cannot act is the one case where the highlight would lie.
-  .karaoke-workspace__pitch-toggle[aria-pressed='true'],
-  .karaoke-workspace__graph-background-toggle[aria-pressed='true'],
-  .karaoke-workspace__stage-art-toggle[aria-pressed='true']:not(:disabled) {
-    // The filled button's face (`--control-fill`): flat outside Rainbow mode,
-    // lit under the pointer by the same brightness the filled button takes.
-    color: $surface-base;
-    border-color: transparent;
-    background: $secondary-default var(--control-fill) border-box;
-    box-shadow: none;
-
-    &:hover:not(:disabled),
-    &:focus-visible {
-      color: $surface-base;
-      border-color: transparent;
-      background: $secondary-default var(--control-fill) border-box;
-      box-shadow: none;
-      filter: brightness(1.1);
-    }
-  }
 }
 
 .karaoke-button__icon {
@@ -375,26 +271,14 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   isolation: isolate;
   padding: 0;
   overflow: hidden;
-  background:
-    radial-gradient(
-      circle at 14% 42%,
-      color-mix(in srgb, #{$karaoke-warm} 16%, transparent),
-      transparent 32%
-    ),
-    radial-gradient(
-      circle at 84% 36%,
-      color-mix(in srgb, #{$karaoke-cool} 15%, transparent),
-      transparent 34%
-    ),
-    radial-gradient(
-      circle at 52% 112%,
-      color-mix(in srgb, #{$karaoke-cool} 8%, transparent),
-      transparent 34%
-    ),
-    // The floor, flat. It was a diagonal from the pane colour to the well's
-    // under a 34px graph-paper grid — texture no other page has, and on a
-    // stage whose words are the subject.
-    $surface-base;
+  // The page card's own face, as the window shows it ($surface-section over
+  // the floor), so the header and the transport, which are the floor, still
+  // read as apart from the stage (Ivan, 2026-11-16: "in full screen it must
+  // keep the same panel colour inside so the header and the bar are told
+  // apart, otherwise everything looks the same colour"). Flat and nothing
+  // else ("remove the glow bg crap from the karaoke fullscreen"): three
+  // coloured glows stood on it, and before them a graph-paper grid.
+  background: $surface-section;
 
   > .karaoke-workspace__player,
   > .karaoke-workspace__notice {
@@ -451,12 +335,19 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   // its contents moved. Shrinking the row that holds them is not it either:
   // the stage's rows re-share what that row loses, and the lyric above moves
   // with it.
-  .karaoke-playlist,
-  .karaoke-pitch {
+  .karaoke-playlist {
     // The inset they keep when there is no bar to clear. Without it the two
     // panels sat on the window's bottom edge the moment the bar faded, which
     // is the one place nothing else in this app touches.
     margin-bottom: 12px;
+    transition: margin-bottom $motion-base $ease-out;
+  }
+
+  // The guides make room for the transport on the same clock as the
+  // playlist beside it (`_karaokeMakerSizes.scss` sets the room): it jumped
+  // while the playlist slid (Ivan, 2026-11-16: "when I go down it has to
+  // move with me, pushed up, animated").
+  .karaoke-stage__guides {
     transition: margin-bottom $motion-base $ease-out;
   }
 
@@ -471,18 +362,17 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     box-shadow: 0 0 0 1px color-mix(in srgb, $surface-well 50%, transparent);
   }
 
-  // Inset from the screen edges, and solid enough to read over a bright
-  // cover. The picture now runs under this panel, so at 34% the song titles
-  // were sitting on whatever the artwork happened to be — white sleeves and
-  // pale photographs among them.
+  // A card floating inside the full screen (Ivan, 2026-11-16: "I want it to
+  // float, a card inside the full screen, the top and bottom margins equal,
+  // margin on the left too and round corners"): 16px from the window's left
+  // edge and from the bottom, and 16px from the top, which the player's own
+  // padding gives it (below) so the stage's row stands on the same line.
+  // Opaque, the card colour, so the rows read over whatever the artwork is.
   .karaoke-workspace__player.has-playlist > .karaoke-playlist {
-    margin: 12px 0 12px 12px;
-    border-color: color-mix(in srgb, $secondary-light 20%, transparent);
-    // The card colour, opaque: the rows have to read over whatever the
-    // artwork is, and a card is what every other list in the app is. The
-    // card itself laid over the floor, as Library's Up next is — the block
-    // colour was a step lighter than every card (2026-09-26).
-    background: $card-glow, $karaoke-chip-face;
+    margin: 0 0 16px 16px;
+    padding-top: 0;
+    border-radius: $card-radius;
+    background: $karaoke-chip-face;
   }
 
   .karaoke-workspace__stage {
@@ -490,75 +380,12 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     border-radius: 0;
     background: transparent;
     box-shadow: none;
+    // Nothing clipped here: the options band reaches up to the header and out
+    // to both edges from inside this box (`_karaokeStage.scss`), and clipped
+    // at the stage's top it left 16px of scene under the header (Ivan,
+    // 2026-11-16: "fix the full-screen bar"). The window clips at its edges.
+    overflow: visible;
   }
-}
-
-.karaoke-workspace__actions.is-stage-toolbar {
-  position: absolute;
-  z-index: 9;
-  top: 9px;
-  right: var(--fullscreen-controls-right, 10px);
-  left: auto;
-  width: auto;
-  max-width: calc(100% - var(--fullscreen-controls-right, 10px) - 10px);
-  gap: 5px;
-  padding: 5px;
-  border: 1px solid $border-field;
-  border-radius: $radius-l;
-  background: $karaoke-chip-face;
-  box-shadow: none;
-  opacity: 0.82;
-  transition:
-    opacity 180ms ease,
-    transform 220ms ease,
-    border-color 180ms ease,
-    box-shadow 180ms ease;
-
-  &:hover,
-  &:focus-within {
-    border-color: color-mix(in srgb, $secondary-light 30%, transparent);
-    box-shadow: none;
-    opacity: 1;
-  }
-
-  .button {
-    min-height: 29px;
-    padding-top: 4px;
-    padding-bottom: 4px;
-  }
-
-  .karaoke-workspace__icon-action {
-    width: 29px;
-    flex-basis: 29px;
-  }
-
-  .karaoke-workspace__top-bar[aria-pressed='true'] {
-    color: $secondary-light;
-    border-color: color-mix(in srgb, $secondary-default 46%, transparent);
-    background: color-mix(in srgb, $secondary-default 10%, transparent);
-    box-shadow: none;
-  }
-
-  // Fades in place. The 7px lift that used to come with it meant the bar slid
-  // down the screen on every pointer move after a pause, which reads as the
-  // toolbar wandering rather than as it coming back.
-  &.is-idle {
-    opacity: 0;
-    pointer-events: none;
-    transition-duration: 480ms;
-  }
-}
-
-// The full-screen dock now belongs to the top of the stage, not to the lyric
-// canvas. Move only the right-hand chord/tools pane beneath its 40px control
-// row, 8-9px top offset and a visible gap. The song title keeps its natural
-// position on the left, where it does not compete with the right-aligned dock.
-// Both fullscreen routes use this exact clearance, so opening the graph does
-// not make the chord pane jump to a second position.
-.karaoke-workspace.is-fullscreen
-  .karaoke-workspace__stage.has-song
-  .karaoke-song__tools {
-  margin-top: 56px;
 }
 
 // Normal mode gets this breathing room from the workspace panel's 12px outer
@@ -631,17 +458,15 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 .karaoke-workspace__notice-close {
   display: grid;
-  width: 22px;
-  height: 22px;
+  width: $control-height-2xs;
+  height: $control-height-2xs;
   flex: none;
   place-items: center;
   padding: 0;
-  color: $text-faint;
-  border: 0;
   border-radius: $radius-2xs;
-  background: none;
   cursor: pointer;
   transition: $transition-control;
+  @include button-plain;
 
   svg {
     width: 14px;
@@ -651,12 +476,6 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     stroke-linecap: round;
     stroke-width: 1.8;
   }
-
-  &:hover,
-  &:focus-visible {
-    color: $text-primary;
-    background: $hover-lift;
-  }
 }
 
 // The Karaoke eyebrow is the shared `.eyebrow` class now — see the header
@@ -664,14 +483,6 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 // than the rest, at 0.65rem and weight 900, which made it read as a heavier
 // and different label from the identical row on every other tab. One cyan,
 // one weight, one size across the app.
-.karaoke-workspace__intro {
-  max-width: 650px;
-  margin: 0;
-  color: $text-muted;
-  font-size: $text-lead;
-  line-height: 1.55;
-}
-
 .karaoke-workspace__milestone {
   display: inline-flex;
   flex: 0 0 auto;
@@ -690,7 +501,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     width: 22px;
     height: 22px;
     place-items: center;
-    color: $surface-base;
+    color: $on-accent;
     border-radius: 50%;
     background: $secondary-default;
     font-size: $text-micro;
@@ -714,11 +525,16 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   // them. No pin and no opening on hover: here the fold is only ever the
   // button's.
   //
-  // It is the grid that moves, not the list. Folded keeps three tracks,
-  // zero-wide, so the columns interpolate track by track; a folded grid of one
-  // column, as it used to be, has nothing to interpolate with and jumped.
-  // Chromium interpolates `grid-template-columns` whenever both sides have the
-  // same number of tracks of the same kind.
+  // THE COLUMN NEVER CHANGES WIDTH BY DEGREES, as the Library's Up next
+  // column does not. The grid used to interpolate the fold, so the stage
+  // widened a step every frame and re-laid its bar each time: crossing the
+  // width where the bar folds its labels to icons, the song's name showed
+  // longer for a moment and was cut again (Ivan, 2026-11-16: "a glitch in the
+  // karaoke title ... when I collapse it shows a longer name for a second").
+  // Folding, the list leaves and the column holds its width until it has
+  // gone, then gives it to the stage at once; opening, the column takes its
+  // width at once and the list comes back into it. Folded keeps three tracks,
+  // zero-wide, so the two states stay the same shape.
   //
   // How long the fold takes. Reduced motion shortens it rather than removing
   // it, as the rail does: a stage that jumps a quarter of the window sideways
@@ -736,7 +552,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
       minmax(160px, var(--karaoke-playlist-size, 27%)) 18px
       minmax(0, 1fr);
     gap: 0;
-    transition: grid-template-columns var(--playlist-move) $ease-out;
+    // Opening: at once.
+    transition: none;
 
     > .karaoke-playlist {
       grid-column: 1;
@@ -774,6 +591,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
   &.has-playlist.is-playlist-collapsed {
     grid-template-columns: minmax(0px, 0%) 0px minmax(0, 1fr);
+    // Folding: held until the list has left, then at once.
+    transition: grid-template-columns 0s linear var(--playlist-move);
 
     // The words go first, quickly, so nothing is seen being squeezed; the card
     // follows them out while the column closes, its padding closing with it so
@@ -854,7 +673,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
   > span {
     border-radius: $radius-pill;
-    background: rgba($edge-tint, 0.18);
+    background: color-mix(in srgb, $edge-tint 18%, transparent);
     transition:
       width 150ms ease,
       height 150ms ease,
@@ -867,11 +686,6 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   &.is-dragging > span {
     background: color-mix(in srgb, $secondary-light 82%, transparent);
     box-shadow: none;
-  }
-
-  &:focus-visible > span {
-    box-shadow: 0 0 0 3px
-      color-mix(in srgb, $secondary-default 18%, transparent);
   }
 }
 
@@ -889,4 +703,60 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   .karaoke-pane-splitter__handle.is-dragging > span {
     width: 68px;
   }
+}
+
+// The left panel, opened over a full-screen Karaoke, pushes the stage over
+// by its own width instead of lying on the playlist (Ivan, 2026-11-16: "make
+// sure the left panel pushes the playlist panel to the right, so it never
+// overlaps"), and gives the room back as it shuts, on the panel's own slide.
+.karaoke-workspace.is-fullscreen > .karaoke-workspace__player {
+  transition: padding-left $motion-base $ease-out;
+}
+
+.app-workspace.is-app-full:has(> .side-bar.is-open)
+  .karaoke-workspace.is-fullscreen
+  > .karaoke-workspace__player {
+  padding-left: min(#{$side-bar-width-compact}, 86vw);
+}
+
+// The sound panel, opened over a full-screen Karaoke, pushes the stage and
+// its row of options over from the right the same way (Ivan, 2026-11-16:
+// "on the right pane push the options on top too").
+.karaoke-workspace.is-fullscreen > .karaoke-workspace__player {
+  transition:
+    padding-left $motion-base $ease-out,
+    padding-right $motion-base $ease-out;
+}
+
+.app-workspace.is-app-full:has(> .right-content.is-open)
+  .karaoke-workspace.is-fullscreen
+  > .karaoke-workspace__player {
+  padding-right: $sound-panel-width;
+}
+
+// The floating header over a full-screen Karaoke pushes the playlist and the
+// stage's row of options down while it is out, and gives the room back as it
+// goes (Ivan, 2026-11-16: "the playlist always has to be pushed down when the
+// header comes out, and the options at the top too"). Only where the header
+// floats: with the bar kept in full screen it already has its own band.
+.app-workspace.is-app-full:not(.has-top-bar)
+  .karaoke-workspace.is-fullscreen
+  > .karaoke-workspace__player {
+  // The playlist's top margin and the stage row's, equal to the playlist's
+  // margin at the bottom, with the header away.
+  padding-top: 16px;
+  transition:
+    padding-top $motion-base $ease-out,
+    padding-left $motion-base $ease-out,
+    padding-right $motion-base $ease-out;
+}
+
+#root:not(.is-chrome-idle)
+  .app-workspace.is-app-full:not(.has-top-bar)
+  .karaoke-workspace.is-fullscreen
+  > .karaoke-workspace__player {
+  // The same 16px under the header as at the playlist's left and foot
+  // (Ivan, 2026-11-16: "with the header showing it has to have the same
+  // padding as the left").
+  padding-top: calc(#{$title-bar-height} + 16px);
 }

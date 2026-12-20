@@ -26,6 +26,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include <optional>
 #include <string>
 
+#include "auto_level_memory.h"
+#include "chain_level_memory.h"
+#include "song_level_memory.h"
 #include "fluideq/leveling_memory.h"
 #include "programme.h"
 
@@ -48,6 +51,18 @@ class Leveling {
   /** For a graph to hold while its rack uses the memory. Null if allocation failed. */
   std::shared_ptr<FeqLevelingMemory> memory() const noexcept { return memory_; }
 
+  /** Where Auto normalize settled on this output, for the next lock to go on
+   * from (`auto_level_memory.h`). */
+  std::shared_ptr<AutoLevelMemory> auto_level() const noexcept { return auto_level_; }
+
+  /** What each chain this output has played does to the music's peaks, for
+   * a chain picked again to start at its level (`chain_level_memory.h`). */
+  std::shared_ptr<ChainLevelMemory> chain_levels() const noexcept { return chain_levels_; }
+
+  /** The level each song has asked of Auto normalize on this output, for a
+   * song heard before to play at it from its start (`song_level_memory.h`). */
+  std::shared_ptr<SongLevelMemory> song_levels() const noexcept { return song_levels_; }
+
   /**
    * Watcher thread: the programme the app says is playing now. True when this
    * call ended a named song, whose report `last_song` now holds.
@@ -62,6 +77,9 @@ class Leveling {
 
  private:
   std::shared_ptr<FeqLevelingMemory> memory_;
+  std::shared_ptr<AutoLevelMemory> auto_level_ = std::make_shared<AutoLevelMemory>();
+  std::shared_ptr<ChainLevelMemory> chain_levels_ = std::make_shared<ChainLevelMemory>();
+  std::shared_ptr<SongLevelMemory> song_levels_ = std::make_shared<SongLevelMemory>();
   mutable std::mutex mutex_;
   std::optional<SongReport> last_;
 };

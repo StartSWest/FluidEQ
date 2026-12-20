@@ -341,6 +341,7 @@ const KaraokeMakerLyricsDialog = ({
             <KaraokeMakerLyricsReferenceView
               mismatch={mismatch}
               project={project}
+              targetLanguage={pasteTarget}
             />
           ) : (
             <KaraokeMakerLyricsWordList

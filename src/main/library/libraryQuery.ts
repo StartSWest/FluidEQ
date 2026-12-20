@@ -27,6 +27,7 @@ import type {
   ILibraryFolderItem,
   ILibraryListQuery,
   ILibraryPage,
+  ILibraryTotals,
   TLibraryListItem,
   TLibraryRequest,
 } from '../../common/library/query';
@@ -47,6 +48,7 @@ import {
 import type { ILibraryStore } from './libraryStore';
 import { trackFromRow, type TStoreRow } from './libraryStoreRows';
 import { createTrackQuestions } from './libraryTrackQuestions';
+import { createArtistQuestions } from './libraryArtistQuestions';
 
 const text = (value: unknown): string =>
   typeof value === 'string' ? value : '';
@@ -106,10 +108,14 @@ const itemOf = (
       track: trackFromRow(row),
       ...near,
       ...(row.matched === 1 ? { matched: true } : {}),
-      ...(row.folder_only === 1 ? { folderOnly: true } : {}),
     };
   }
-  return { kind: 'folder', ...common, name: text(row.list_title) };
+  return {
+    kind: 'folder',
+    ...common,
+    name: text(row.list_title),
+    ...(row.has_folders === 1 ? { hasFolders: true } : {}),
+  };
 };
 
 export interface ILibraryQueries {
@@ -121,6 +127,7 @@ export interface ILibraryQueries {
 export const createLibraryQueries = (store: ILibraryStore): ILibraryQueries => {
   const { database } = store;
   const songs = createTrackQuestions(database);
+  const artists = createArtistQuestions(database);
 
   /**
    * A statement over one plan's parameters. The page, the count and the
@@ -235,6 +242,8 @@ export const createLibraryQueries = (store: ILibraryStore): ILibraryQueries => {
 
   const listRoots = (query: ILibraryListQuery): TLibraryListItem[] => {
     const needle = normalizeForGrouping(query.search ?? '');
+    /** The roots with a folder of music beneath them (`hasFolders`). */
+    const withFolders = new Set<string>();
     const folders: ILibraryFolder[] = store.roots().map((root) => {
       const id = normaliseFolderPath(root.path);
       const { params, bind } = binder();
@@ -246,6 +255,7 @@ export const createLibraryQueries = (store: ILibraryStore): ILibraryQueries => {
         summary = one(
           `SELECT COALESCE(SUM(track_count), 0) AS n, MAX(added_at) AS added_at,
              MIN(all_pending) AS all_pending,
+             MAX(f.id <> ${bind(id)}) AS has_folders,
              (SELECT art_id FROM folder_groups f WHERE ${where}
                AND art_id IS NOT NULL ORDER BY art_seq LIMIT 1) AS art_id
            FROM folder_groups f WHERE ${where}`,
@@ -265,6 +275,7 @@ export const createLibraryQueries = (store: ILibraryStore): ILibraryQueries => {
         summary = one(
           `SELECT COUNT(*) AS n, MAX(added_at) AS added_at,
              MIN(COALESCE(is_pending, 0)) AS all_pending,
+             MAX(t.folder <> ${bind(id)}) AS has_folders,
              (SELECT art_id FROM tracks t WHERE ${where} AND art_id IS NOT NULL
                ORDER BY seq LIMIT 1) AS art_id
            FROM tracks t WHERE ${where}`,
@@ -273,6 +284,9 @@ export const createLibraryQueries = (store: ILibraryStore): ILibraryQueries => {
       }
       const count = Number(summary?.n ?? 0);
       const artId = optionalText(summary?.art_id);
+      if (summary?.has_folders === 1) {
+        withFolders.add(id);
+      }
       return {
         id,
         name: id.split('/').filter(Boolean).pop() ?? id,
@@ -290,6 +304,7 @@ export const createLibraryQueries = (store: ILibraryStore): ILibraryQueries => {
     return ordered.map((folder): ILibraryFolderItem => ({
       kind: 'folder',
       ...folder,
+      ...(withFolders.has(folder.id) ? { hasFolders: true } : {}),
     }));
   };
 
@@ -408,6 +423,20 @@ export const createLibraryQueries = (store: ILibraryStore): ILibraryQueries => {
     return found;
   };
 
+  /** A list of songs counted and its durations summed, in one statement. */
+  const totals = (query: ILibraryListQuery): ILibraryTotals => {
+    const plan = planLibraryList(query);
+    if (plan.sums === undefined) {
+      // The guard admits `tracks` lists only, and every one of them sums.
+      throw new Error(`Only a list of songs has totals: ${query.shelf}`);
+    }
+    const row = one(plan.sums, plan.params);
+    return {
+      count: Number(row?.n ?? 0),
+      durationMs: Number(row?.ms ?? 0),
+    };
+  };
+
   /** Where each folder heading stands, as a row of the list. */
   const headings = (query: ILibraryListQuery): number[] => {
     const plan = planLibraryList(query);
@@ -486,12 +515,26 @@ export const createLibraryQueries = (store: ILibraryStore): ILibraryQueries => {
             request.exclude,
             request.count,
           );
+        case 'surprise':
+          return songs.surprise(
+            request.playing,
+            request.awayFrom,
+            request.exclude,
+          );
+        case 'coverDeck':
+          return songs.coverDeck(request.count, request.exclude);
         case 'duration':
           return songs.duration(request.ids);
+        case 'totals':
+          return totals(request.query);
         case 'rest':
           return rest(request.query, request.afterId, request.exclude);
         case 'headings':
           return headings(request.query);
+        case 'artist':
+          return artists.facts(request.id);
+        case 'artistLinks':
+          return artists.links(request.lines);
         default: {
           // Every question has a case above; the guard in front of this
           // (`libraryRequestGuard.ts`) turns anything else away first.

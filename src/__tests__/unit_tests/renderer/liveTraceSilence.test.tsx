@@ -34,11 +34,11 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 import '@testing-library/jest-dom';
 import { render } from '@testing-library/react';
 import { MIN_GAIN } from 'common/constants';
+import { IChartPointData } from 'renderer/graph/ChartController';
 import {
-  GRAPH_END,
-  GRAPH_START,
-  IChartPointData,
-} from 'renderer/graph/ChartController';
+  SPECTRUM_END,
+  SPECTRUM_START,
+} from 'renderer/graph/graphFrequencyRanges';
 import {
   MAX_FREQUENCY,
   MIN_FREQUENCY,
@@ -61,6 +61,10 @@ jest.mock('renderer/audio/LiveAudioContext', () => ({
   ...jest.requireActual('renderer/audio/LiveAudioContext'),
   useLiveAudioFrame: () => mockFrame,
   useLiveAudioControl: () => ({ isPaused: false }),
+  // The stereo views' channel readers tap the capture through this, which
+  // reads the control inside the module, past the mock above: the control
+  // given here has no capture, so there is nothing to tap.
+  useAnalysisTap: () => undefined,
 }));
 
 // eslint-disable-next-line import/first
@@ -102,7 +106,7 @@ describe('the visualizer with nothing playing', () => {
   });
 
   it('stays on the plot for a scenery style as it always did', () => {
-    const { container, unmount } = draw('truss');
+    const { container, unmount } = draw('skyline');
     expect(container.querySelector('canvas.chart-live-canvas')).not.toBeNull();
     unmount();
   });
@@ -129,9 +133,11 @@ describe('the visualizer with nothing playing', () => {
     GRAPH_SILENT_POINTS.forEach((point) => {
       expect(point.y).toBe(MIN_GAIN);
     });
-    expect(GRAPH_SILENT_POINTS[0].x).toBeCloseTo(GRAPH_START, 6);
+    // Across every range the plot can be set to, so a pick moves the scale
+    // and never has to redraw the floor (2026-11-16).
+    expect(GRAPH_SILENT_POINTS[0].x).toBeCloseTo(SPECTRUM_START, 6);
     expect(GRAPH_SILENT_POINTS[GRAPH_SILENT_POINTS.length - 1].x).toBeCloseTo(
-      GRAPH_END,
+      SPECTRUM_END,
       6,
     );
   });

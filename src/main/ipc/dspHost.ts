@@ -36,7 +36,13 @@ import {
 import { CROSSFADE_TABLE_POINTS } from '../../common/dsp/crossfadeShape';
 import { findDspHostExecutable } from '../dspHost/hostPath';
 import { DspHostSupervisor, TDspHostState } from '../dspHost/supervisor';
+import {
+  createDeckRelease,
+  sameFile,
+  type TPutBack,
+} from '../dspHost/deckRelease';
 import { createDspHostPublisher } from '../dspHost/windowPublisher';
+import registerDspHostLayerIpc from './dspHostLayers';
 import { IHostAnalysis, IHostStats } from '../dspHost/wire';
 
 export interface IDspHostIpcDeps {
@@ -54,6 +60,13 @@ export interface IDspHostIpcDeps {
 let supervisor: DspHostSupervisor | undefined;
 
 /**
+ * The decks as main told them to the host, and the song being heard taken
+ * out of it for a tag write and put back (`deckRelease.ts`).
+ */
+const deckRelease = createDeckRelease(() => supervisor);
+const { decks } = deckRelease;
+
+/**
  * Whether the host is currently pushing audio at a device.
  *
  * Kept here because this is the only place main ever learns it: the transport
@@ -63,6 +76,22 @@ let supervisor: DspHostSupervisor | undefined;
  * nothing about that, since the host plays perfectly well with no window.
  */
 let isHostPlaying = false;
+
+/**
+ * Lets go of a file the host holds open so a tag write can replace it, and
+ * answers what takes it back: the next track readied on the free deck, and
+ * the song being heard, which pauses for the write and plays on from the
+ * same second.
+ */
+export const releaseDspHostFile = async (
+  filePath: string,
+): Promise<TPutBack> => {
+  const host = supervisor;
+  return host
+    ? deckRelease.release(host, filePath, isHostPlaying)
+    : async () => undefined;
+};
+
 let rawSharing = false;
 let rawLibrary = false;
 
@@ -137,7 +166,8 @@ export const registerDspHostIpc = ({
     supervisor = new DspHostSupervisor({
       executablePath,
       expectedParameterCount: NATIVE_DSP_PARAMETERS.length,
-      onTelemetry: publishTelemetry,
+      onTelemetry: (telemetry) =>
+        publishTelemetry(deckRelease.windowTelemetry(telemetry)),
       /**
        * Forwarded raw, and only sent at all while the panel has asked for it.
        *
@@ -453,6 +483,19 @@ export const registerDspHostIpc = ({
       if (slot < 0 || slot > 1) {
         return false;
       }
+      // The song playing is out of the host for a tag write: a play, a
+      // pause or a seek is kept for it coming back.
+      const kept = deckRelease.intercept(
+        typeof verb === 'string' ? verb : '',
+        slot,
+        value,
+      );
+      if (kept !== undefined) {
+        if (verb === 'play' || verb === 'pause') {
+          isHostPlaying = verb === 'play';
+        }
+        return kept;
+      }
       try {
         switch (verb) {
           case 'play': {
@@ -463,21 +506,39 @@ export const registerDspHostIpc = ({
           case 'pause':
             isHostPlaying = false;
             return await supervisor.setPlaying(false);
-          case 'select':
-            return await supervisor.selectDeck(slot);
+          case 'select': {
+            const selected = await supervisor.selectDeck(slot);
+            if (selected) {
+              decks.heard = slot === 0 ? 0 : 1;
+            }
+            return selected;
+          }
           case 'unload':
             // An unload while playing is a stop by another name; the renderer
             // does not always pause first.
             isHostPlaying = false;
+            decks.paths[slot === 0 ? 0 : 1] = undefined;
+            // The host drops the next track it was asked to ready too.
+            decks.spare = undefined;
             return await supervisor.unloadDeck(slot);
           case 'seek':
             return isFiniteNumber(value)
               ? await supervisor.seekDeck(slot, value)
               : false;
-          case 'crossfade':
-            return isFiniteNumber(value) && Number.isInteger(extra)
-              ? await supervisor.crossfade(slot, value, extra as number)
-              : false;
+          case 'crossfade': {
+            if (!isFiniteNumber(value) || !Number.isInteger(extra)) {
+              return false;
+            }
+            const faded = await supervisor.crossfade(
+              slot,
+              value,
+              extra as number,
+            );
+            if (faded) {
+              decks.heard = slot === 0 ? 0 : 1;
+            }
+            return faded;
+          }
           case 'volume':
             // Clamped again in the host; a renderer is the half of this app
             // that loads remote content.
@@ -490,6 +551,22 @@ export const registerDspHostIpc = ({
           case 'gains':
             return isFiniteNumber(value) && isFiniteNumber(extra)
               ? await supervisor.setTrackGains(value, extra, true)
+              : false;
+          // A deck's own gain and its layer's (`setDeckGain` in `wire.ts`),
+          // clamped as the volume is.
+          case 'deck-gain':
+            return isFiniteNumber(value)
+              ? await supervisor.setDeckGain(
+                  slot,
+                  Math.min(1, Math.max(0, value)),
+                )
+              : false;
+          case 'layer-gain':
+            return isFiniteNumber(value)
+              ? await supervisor.setLayerGain(
+                  slot,
+                  Math.min(1, Math.max(0, value)),
+                )
               : false;
           default:
             return false;
@@ -520,7 +597,10 @@ export const registerDspHostIpc = ({
         return false;
       }
       try {
-        return await supervisor.loadDeck(slot, mediaPath);
+        deckRelease.noteLoad();
+        const loaded = await supervisor.loadDeck(slot, mediaPath);
+        decks.paths[slot === 0 ? 0 : 1] = loaded ? mediaPath : undefined;
+        return loaded;
       } catch {
         return false;
       }
@@ -557,7 +637,20 @@ export const registerDspHostIpc = ({
           ? startSeconds
           : 0;
       try {
+        if (purpose === 'handoff') {
+          deckRelease.noteLoad();
+        }
         const deck = await supervisor.loadDeckFor(purpose, mediaPath, start);
+        if (purpose === 'spare') {
+          decks.spare = { path: mediaPath, seconds: start };
+        } else {
+          if (deck === 0 || deck === 1) {
+            decks.paths[deck] = mediaPath;
+          }
+          if (decks.spare && sameFile(decks.spare.path, mediaPath)) {
+            decks.spare = undefined;
+          }
+        }
         // Held to the two decks there are, whatever the host said.
         return deck === 0 || deck === 1 ? deck : null;
       } catch {
@@ -565,6 +658,8 @@ export const registerDspHostIpc = ({
       }
     },
   );
+
+  registerDspHostLayerIpc(() => supervisor);
 
   ipcMain.handle(
     'dsp-host-parameter',

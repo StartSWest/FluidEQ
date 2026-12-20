@@ -22,12 +22,26 @@ const forum = {
   'forum.board.polls': 'Sondaggi',
   'forum.board.qa': 'Q&A',
   'forum.board.showAndTell': 'Vetrina',
+  'forum.board.tips': 'Trucchi e consigli',
+  'forum.board.support': 'Sostieni FluidEQ',
+  'forum.board.presets': 'Preset',
   'forum.boardDescription.announcements': 'Novità dal creatore',
   'forum.boardDescription.general': 'Tutto su FluidEQ',
   'forum.boardDescription.ideas': 'Cosa dovrebbe fare dopo',
   'forum.boardDescription.polls': 'Vota cosa arriva dopo',
   'forum.boardDescription.qa': 'Chiedi e segna la risposta che ha funzionato',
   'forum.boardDescription.showAndTell': 'Una regolazione di cui vai fiero',
+  'forum.boardDescription.tips': 'Funzioni che non si vedono sullo schermo',
+  'forum.boardDescription.support': 'Aiuta FluidEQ ad andare avanti',
+  'forum.boardDescription.presets': 'Preset da aggiungere con un clic',
+  'reading.textSize.label': 'Dimensione del testo',
+  'reading.textSize.smaller': 'Testo più piccolo',
+  'reading.textSize.larger': 'Testo più grande',
+  'reading.textSize.smallerKeys': 'Testo più piccolo (Ctrl −)',
+  'reading.textSize.largerKeys': 'Testo più grande (Ctrl +)',
+  'reading.textSize.reset': 'Dimensione del testo {percent}. Torna al 100%',
+  'reading.textSize.resetKeys': 'Torna al 100% (Ctrl 0)',
+  'reading.textSize.now': 'Dimensione del testo {percent}',
   'forum.board.issues': 'Segnalazioni',
   'forum.boardDescription.issues':
     'Problemi segnalati su GitHub, e a che punto è ciascuno',
@@ -79,6 +93,7 @@ const forum = {
   'forum.topic.replies': 'Risposte: {count}',
   'forum.topic.votes': 'Voti positivi: {count}',
   'forum.topic.answered': 'Risolto',
+  'forum.topic.pinned': 'Fissato',
   'forum.topic.locked': 'Bloccato',
 
   'forum.backTo': 'Torna a {board}',
@@ -118,6 +133,11 @@ const forum = {
   'forum.composer.replyPlaceholder': 'Scrivi una risposta…',
   'forum.composer.replyingTo': 'In risposta a @{login}',
   'forum.composer.hint': 'Markdown supportato · {keys} per pubblicare',
+  'forum.composer.postOnGithub': 'Pubblica su GitHub',
+  'forum.composer.copiedForGithub':
+    'Copiato. Incollalo su GitHub, dove puoi aggiungere immagini.',
+  'forum.composer.picturesOnGithub':
+    'Qui non si possono aggiungere immagini. Premi Pubblica su GitHub: il testo viene copiato e la discussione si apre su GitHub, dove puoi incollare l’immagine.',
   'forum.composer.imagesHint': 'Immagini e file si aggiungono su GitHub.',
   'forum.composer.postReply': 'Rispondi',
   'forum.composer.posting': 'Pubblicazione…',
@@ -146,6 +166,10 @@ const forum = {
     'Racconta cosa stavi cercando di fare. Questo, più dell’idea in sé, decide se verrà realizzata.',
   'forum.compose.guidance.showAndTell':
     'Aggiungi su GitHub il tuo export .fluideq, così gli altri sentono esattamente ciò che senti tu.',
+  'forum.compose.guidance.tips':
+    "Un trucco per argomento. Indica dove si trova e cosa premere; se serve, aggiungi un'immagine su GitHub.",
+  'forum.compose.guidance.presets':
+    'Un preset per argomento. Indica a cosa serve e su cosa l’hai ascoltato; il preset è allegato qui sotto.',
 
   'forum.error.network':
     'Impossibile raggiungere il forum. Controlla la connessione e riprova.',
@@ -162,6 +186,17 @@ const forum = {
     'Quell’argomento non c’è più: potrebbe essere stato eliminato o spostato.',
   'forum.error.rejected': 'GitHub l’ha rifiutato.',
   'forum.error.unconfigured': 'Questa versione non può accedere a GitHub.',
+  'forum.error.unavailable':
+    'Al momento non è possibile eliminare i preset. Riprova più tardi.',
+  'forum.error.name_taken':
+    'Nella Community c’è già un preset con questo nome. Dai al tuo un nome tutto suo e pubblicalo di nuovo.',
+  'forum.presetDelete.title': 'Eliminare questo preset dal forum?',
+  'forum.presetDelete.body':
+    '«{name}» viene rimosso per tutti, con i suoi mi piace e le risposte, e il suo link fluideq.com non lo apre più. Non si può annullare.',
+  'forum.presetDelete.kept':
+    'Chi l’ha già aggiunto conserva la sua copia, e resta tra i tuoi preset.',
+  'forum.presetDelete.action': 'Elimina preset',
+  'forum.presetDelete.deleting': 'Eliminazione…',
   'forum.error.dismiss': 'Chiudi',
 
   'forum.signInPage.successTitle': 'Accesso effettuato',
@@ -173,6 +208,16 @@ const forum = {
   'forum.signInPage.cancelledTitle': 'Accesso annullato',
   'forum.signInPage.cancelledBody':
     'Non è stato modificato nulla. Puoi chiudere questa scheda.',
+  // The titlebar camera: the window pictured for a forum topic.
+  'forum.capture.key': 'Condividi un’immagine di FluidEQ',
+  'forum.capture.title': 'Condividi questa immagine sul forum',
+  'forum.capture.alt': 'L’immagine di FluidEQ che è stata presa',
+  'forum.capture.body':
+    'L’immagine è negli appunti. Apri un nuovo argomento e incollala lì con {paste}: il forum è su GitHub, che conserva l’immagine.',
+  'forum.capture.public':
+    'Guardala prima: una volta pubblicata, chiunque può vederla.',
+  'forum.capture.post': 'Apri un nuovo argomento',
+  'forum.capture.failed': 'Non è stato possibile prendere l’immagine.',
 } as const;
 
 export default forum;

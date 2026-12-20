@@ -5,9 +5,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import {
+  ClampToEdgeWrapping,
   DataTexture,
   LinearFilter,
+  Matrix4,
+  RGBAFormat,
   RedFormat,
+  SRGBColorSpace,
   Texture,
   UnsignedByteType,
   Vector2,
@@ -33,7 +37,12 @@ import type {
   IExpressionRuntime,
   IExpressionScope,
 } from 'common/worldExpression';
+import { PALETTE_TEXELS, uniformNameForPalette } from 'common/scenePalette';
+import { colourLinear, uniformNameForColour } from 'common/sceneColourControl';
+import { SPECTRUM_FULL_TEXELS } from 'common/sceneSpectrumFull';
 import type { ISceneFrame } from '../sceneGl';
+import { createSpectrumFullOfFrame } from '../sceneSpectrumFullFrame';
+import { createScenePaletteSlots } from '../scenePalettes';
 import { HOME_CAMERA, NO_POINTER, NO_TAP } from '../sceneFrameRest';
 import { createSlowSpectrum, frameSignals, frameStepMs } from '../sceneSignals';
 import { FULL_VIEW, panelSize } from '../sceneView';
@@ -64,6 +73,11 @@ export interface IWorldInputs {
   spectrumBytes: Uint8Array;
   /** The viewer's turn of the camera as last given: yaw, pitch, zoom. */
   view: [number, number, number];
+  /**
+   * Palette `id`'s colour at `t` (contract 9), in linear light, into `out`;
+   * false for a palette the scene does not have.
+   */
+  paletteColour(id: string, t: number, out: [number, number, number]): boolean;
   update(frame: ISceneFrame, width: number, height: number): void;
   settled(): boolean;
   dispose(): void;
@@ -91,6 +105,20 @@ const sampleBytes = (bytes: ArrayLike<number>, u: number, scale: number) => {
   return (bytes[low] + (bytes[high] - bytes[low]) * t) * scale;
 };
 
+/**
+ * Linear interpolation into bytes whose texel CENTRES hold their positions,
+ * as a fetch of `uSpectrumFull` reads them (`common/sceneSpectrumFull.ts`),
+ * 0..1.
+ */
+const sampleCentres = (bytes: ArrayLike<number>, u: number, scale: number) => {
+  const last = bytes.length - 1;
+  const at = Math.min(last, Math.max(0, u * bytes.length - 0.5));
+  const low = Math.floor(at);
+  const high = Math.min(last, low + 1);
+  const t = at - low;
+  return (bytes[low] + (bytes[high] - bytes[low]) * t) * scale;
+};
+
 export const createWorldInputs = (
   pack: IScenePack,
   artwork: Texture | null,
@@ -107,6 +135,12 @@ export const createWorldInputs = (
   const easedSpectrum = createSlowSpectrum();
   const slow = createLineTexture(SPECTRUM_TEXELS, easedSpectrum.bytes);
   const waveform = createLineTexture(WAVEFORM_TEXELS);
+  // Contract 11: the whole spectrum, as the shader path hands it.
+  const full = createLineTexture(SPECTRUM_FULL_TEXELS);
+  const fullBytes = full.image.data as Uint8Array;
+  const fullOf = createSpectrumFullOfFrame();
+  const easedFull = createSlowSpectrum(SPECTRUM_FULL_TEXELS);
+  const fullSlow = createLineTexture(SPECTRUM_FULL_TEXELS, easedFull.bytes);
   const spectrumBytes = spectrum.image.data as Uint8Array;
   const waveBytes = waveform.image.data as Uint8Array;
   // The contract always declares the artwork; a scene without one samples
@@ -119,13 +153,18 @@ export const createWorldInputs = (
     spectrum: (u: number) => sampleBytes(spectrumBytes, u, 1 / 255),
     slow: (u: number) => sampleBytes(easedSpectrum.values, u, 1 / 255),
     wave: (u: number) => sampleBytes(waveBytes, u, 1 / 255),
+    full: (u: number) => sampleCentres(fullBytes, u, 1 / 255),
+    slowFull: (u: number) => sampleCentres(easedFull.values, u, 1 / 255),
   };
+  // Contract 9: what a colour read from a palette reads.
+  const palettes = createScenePaletteSlots(pack);
   const runtime: IExpressionRuntime = {
     env,
     state: new Float64Array(1),
     stateBase: 0,
     dt: 0,
     ...sampler,
+    palette: palettes.colourAt,
   };
   const instanceRuntime: IExpressionRuntime = {
     env: instanceEnv,
@@ -133,6 +172,7 @@ export const createWorldInputs = (
     stateBase: 0,
     dt: 0,
     ...sampler,
+    palette: palettes.colourAt,
   };
 
   const uniforms: Record<string, IUniform> = {
@@ -145,6 +185,9 @@ export const createWorldInputs = (
     uSceneFade: { value: 1 },
     uSpectrum: { value: spectrum },
     uSpectrumSlow: { value: slow },
+    uSpectrumFull: { value: full },
+    uSpectrumFullSlow: { value: fullSlow },
+    uSpectrumFullData: { value: new Vector2() },
     uMusicAccent: { value: new Vector2() },
     uMusicRun: { value: new Vector2() },
     uWaveform: { value: waveform },
@@ -161,6 +204,11 @@ export const createWorldInputs = (
     // Half the panel's height, for a point's size at a distance
     // (`buildPointsMaterial`).
     uWorldPointScale: { value: 1 },
+    // The camera as the band measures it, written once the graph fit has
+    // run (`worldGraphCamera.ts`): a graph world solves its heights by it.
+    // Zeros until then, as an older FluidEQ hands it: the hook keeps its own
+    // placement rather than solve through an identity no camera has.
+    uWorldGraphCamera: { value: new Matrix4().makeScale(0, 0, 0) },
     // Where the scene's panel stands on the canvas (`sceneView.ts`): the
     // composite reads its sky and its vignette across the panel, and the
     // world's own picture across the canvas.
@@ -168,6 +216,39 @@ export const createWorldInputs = (
   };
   pack.params.forEach((param) => {
     uniforms[uniformNameForParam(param.id)] = { value: param.value };
+  });
+  // Contract 9: each single colour a vec3 in linear light, the renderer's.
+  const colourSlots = (pack.colours ?? []).map((colour) => {
+    const uniform: IUniform = {
+      value: new Vector3(...colourLinear(colour.value)),
+    };
+    uniforms[uniformNameForColour(colour.id)] = uniform;
+    return {
+      id: colour.id,
+      fallback: colour.value,
+      hex: colour.value,
+      uniform,
+    };
+  });
+  // Contract 9: each palette a 256x1 row the GPU decodes from sRGB, so the
+  // sky and every material read it in linear light, as the flat path does.
+  const paletteTextures = palettes.slots.map((slot) => {
+    const texture = new DataTexture(
+      slot.texels,
+      PALETTE_TEXELS,
+      1,
+      RGBAFormat,
+      UnsignedByteType,
+    );
+    texture.colorSpace = SRGBColorSpace;
+    texture.minFilter = LinearFilter;
+    texture.magFilter = LinearFilter;
+    texture.wrapS = ClampToEdgeWrapping;
+    texture.wrapT = ClampToEdgeWrapping;
+    texture.generateMipmaps = false;
+    texture.needsUpdate = true;
+    uniforms[uniformNameForPalette(slot.id)] = { value: texture };
+    return { id: slot.id, texture };
   });
   varNames.forEach((name) => {
     uniforms[worldVarUniform(name)] = { value: 0 };
@@ -213,14 +294,36 @@ export const createWorldInputs = (
     instanceScope: { names: instanceNames },
     spectrumBytes,
     view,
+    paletteColour: palettes.colourAt,
     update: (frame, width, height) => {
+      colourSlots.forEach((slot) => {
+        const hex = frame.colours?.[slot.id] ?? slot.fallback;
+        if (hex !== slot.hex) {
+          slot.hex = hex;
+          (slot.uniform.value as Vector3).set(...colourLinear(hex));
+        }
+      });
+      // Before the formulas run, so a colour read from a palette this frame
+      // is this frame's palette.
+      palettes.update(frame.palettes).forEach((slot) => {
+        const painted = paletteTextures.find((each) => each.id === slot.id);
+        if (painted) {
+          painted.texture.needsUpdate = true;
+        }
+      });
       const elapsed = frameStepMs(frame, previousTime);
       spectrumBytes.set(frame.spectrum.subarray(0, SPECTRUM_TEXELS));
       waveBytes.set(frame.waveform.subarray(0, WAVEFORM_TEXELS));
       easedSpectrum.ease(frame.spectrum, elapsed);
       previousTime = frame.timeSeconds;
+      const heardFull = fullOf(frame);
+      fullBytes.set(heardFull.texels.subarray(0, SPECTRUM_FULL_TEXELS));
+      easedFull.ease(heardFull.texels, elapsed);
+      (uniforms.uSpectrumFullData.value as Vector2).set(...heardFull.data);
       spectrum.needsUpdate = true;
       slow.needsUpdate = true;
+      full.needsUpdate = true;
+      fullSlow.needsUpdate = true;
       waveform.needsUpdate = true;
 
       uniforms.uTime.value = frame.timeSeconds;
@@ -294,12 +397,15 @@ export const createWorldInputs = (
       });
       instanceEnv.set(env);
     },
-    settled: () => easedSpectrum.settled(),
+    settled: () => easedSpectrum.settled() && easedFull.settled(),
     dispose: () => {
       spectrum.dispose();
       slow.dispose();
+      full.dispose();
+      fullSlow.dispose();
       waveform.dispose();
       blank.dispose();
+      paletteTextures.forEach((palette) => palette.texture.dispose());
     },
   };
 };

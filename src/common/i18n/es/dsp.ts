@@ -124,6 +124,8 @@ const dsp = {
     'Búferes informados por el motor a la frecuencia de muestreo actual. No incluye Windows, el dispositivo ni la red.',
   'dsp.latency.gameNote':
     'El modo juego reduce los búferes evitables. Los efectos activos pueden necesitar retardo. Desactívalo para volver al procesamiento normal.',
+  'dsp.latency.zeroNote':
+    'Un filtro encendido que no añade retraso aparece con 0 ms. Un filtro apagado sale de la cadena y no aparece.',
   'dsp.latency.stage.guard': 'Protección de picos del ecualizador',
   'dsp.latency.stage.curves': 'Curvas de corrección',
   'dsp.scope.useFluid': 'Usar el Motor FluidEQ',
@@ -132,6 +134,8 @@ const dsp = {
   'dsp.engineDown':
     'El motor de audio nativo no pudo iniciarse, así que todas las etapas de DSP están apagadas. Nada de lo de abajo está procesando tu música y los controles están deshabilitados; la reproducción en sí no se ve afectada. Reiniciar FluidEQ suele solucionarlo.',
   'dsp.presets': 'Presets',
+  'dsp.wholeChain': 'Cadena completa',
+  'dsp.chainModified': '{name} (modificado)',
   'dsp.preset.lossyRepair': 'Reparar comprimido',
   'dsp.preset.loud': 'Alto',
   'dsp.preset.broadcast': 'Radiofónico',
@@ -140,8 +144,18 @@ const dsp = {
 
   'dsp.normalizer.title': 'Normalizador',
   'dsp.normalizer.description':
-    'Mide una vez la fuente completa y aplica una sola ganancia estéreo antes del Excitador y el EQ. Sin bombeo ni seguidor RMS móvil.',
+    'Iguala los pasajes de tres segundos más intensos antes de los efectos, respetando los límites de pico y ganancia. Los pasajes suaves conservan su nivel relativo. La Biblioteca mide el archivo; En vivo aprende durante la reproducción.',
   'dsp.normalizer.mode': 'Modo de normalización',
+  'dsp.rail.levelGroup': 'Nivel de la fuente',
+  'dsp.rail.headsetGroup': 'Auriculares',
+  'dsp.rail.filtersGroup': 'Filtros',
+  'dsp.rail.outputGroup': 'Nivel de salida',
+  'dsp.rail.turnOff': 'Desactivar {name}',
+  'dsp.rail.turnOn': 'Activar {name}',
+  'dsp.normalizer.independent':
+    'Independiente de los presets: elegir uno nunca lo cambia, y cambiarlo mantiene tu preset.',
+  'dsp.master.independent':
+    'Independiente de los presets: elegir uno nunca lo cambia, y cambiarlo mantiene tu preset.',
   'dsp.normalizer.off': 'Apagado',
   'dsp.normalizer.truePeak': 'Pico real',
   'dsp.normalizer.loudness': 'Sonoridad',
@@ -154,6 +168,7 @@ const dsp = {
   'dsp.normalizer.waiting':
     'Reproduce una pista de la Biblioteca para medirla.',
   'dsp.normalizer.measuredPeak': 'Pico medido',
+  'dsp.normalizer.foregroundLoudness': 'Sonoridad de primer plano',
   'dsp.normalizer.measuredLoudness': 'Sonoridad integrada',
   'dsp.normalizer.appliedGain': 'Ganancia aplicada',
   'dsp.normalizer.limitedByCeiling':
@@ -285,6 +300,7 @@ const dsp = {
   'dsp.eqPreset.vShape': 'Forma en V',
   'dsp.eqPreset.rock': 'Rock',
   'dsp.eqPreset.pop': 'Pop',
+  'dsp.eqPreset.dancePop': 'Dance-pop',
   'dsp.eqPreset.ballad': 'Balada',
   'dsp.eqPreset.jazz': 'Jazz',
   'dsp.eqPreset.classical': 'Clásica',
@@ -415,7 +431,7 @@ const dsp = {
   'dsp.eq.gain': 'Ganancia',
   'dsp.eq.character': 'Carácter',
   'dsp.eq.subsonic': 'Subgraves',
-  'dsp.eq.fuzz': 'Fuzz',
+  'dsp.eq.saturation': 'Saturación',
   'dsp.eq.monoBelow': 'Mono debajo',
   'dsp.eq.phase': 'Fase',
   'dsp.eq.phaseOff': 'Apagado',
@@ -554,7 +570,7 @@ const dsp = {
   'dsp.dimension.decorrelation': 'Difusión',
   'dsp.maximizer.title': 'Maximizador',
   'dsp.maximizer.description':
-    'Sube el nivel general sin dejar que los picos pasen del techo.',
+    'Aplica ganancia fija para subir o bajar el nivel y limita los picos.',
   'dsp.maximizer.drive': 'Empuje',
   'dsp.maximizer.reduction': 'Reducción',
   'dsp.maximizer.ceiling': 'Techo',
@@ -562,7 +578,7 @@ const dsp = {
   'dsp.maximizer.release': 'Relajación',
   'dsp.maximizer.group.loudness': 'Volumen',
   'dsp.maximizer.group.loudnessHint':
-    'Ganancia contra un techo que no se mueve. Todo lo que está bajo los picos sube.',
+    'Ganancia fija antes del techo de picos. Un empuje negativo deja más margen.',
   'dsp.maximizer.group.timing': 'Tiempos',
   'dsp.maximizer.group.timingHint':
     'Con cuánta antelación ve el limitador un pico y cuánto tarda en soltarlo.',
@@ -833,6 +849,15 @@ const dsp = {
   'dsp.scope.rawSender':
     'Se envía audio sin procesar. Los efectos se aplican en el PC receptor.',
   'tabs.dsp': 'DSP',
+  'dsp.eqPresetGroup.mic': 'Micrófono',
+  'dsp.chainUpdate.button': 'Actualizar',
+  'dsp.chainUpdate.hint': 'Actualiza {name} con el sonido que suena ahora',
+  'dsp.chainUpdate.title': '¿Actualizar {name}?',
+  'dsp.chainUpdate.body':
+    '{name} pasa a ser el sonido que suena ahora y deja de aparecer como modificado.',
+  'dsp.chainUpdate.warning':
+    'Lo que tenía antes se reemplaza. Los presets de FluidEQ nunca se cambian.',
+  'dsp.chainUpdate.done': '{name} actualizado.',
 };
 
 export default dsp;

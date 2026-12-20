@@ -17,7 +17,15 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 import { IKaraokeMakerProject } from '../../../common/karaoke/makerProject';
-import { karaokeLeadNoteShape } from '../../../common/karaoke/melodyArticulation';
+import {
+  drawnNoteRange,
+  freeNoteEdge,
+  type INoteNamePlace,
+  noteBoxHeight,
+  paintNoteBox,
+  paintNoteName,
+  unsungNoteFill,
+} from '../pitchNoteBox';
 import {
   karaokeMakerNoteIsActive,
   karaokeMakerNoteProgress,
@@ -30,7 +38,6 @@ import {
   TMakerDragBehavior,
   drawRoundedRect,
 } from '../makerCanvasGeometry';
-import { midiToNoteName } from '../../../common/karaoke/pitch';
 import { ICanvasLyricWord } from '../makerCanvasTypes';
 import {
   readAccent,
@@ -38,6 +45,18 @@ import {
   readSurface,
   readSurfaceAlpha,
 } from '../../utils/theme';
+import { isLightWindow } from '../../utils/windowSide';
+import { glowForSide } from '../karaokeCanvasInk';
+
+/**
+ * A selected note's fill. The light accent on a dark window; on a white one
+ * the light accent IS the accent every note wears, so a selected note looked
+ * like any other: it takes the accent's deepest step there.
+ */
+const selectedNoteFill = () =>
+  isLightWindow()
+    ? readSurface('--accent-darker', '#00464a')
+    : readAccentLight(1, '#bffff7');
 
 export interface IPaintNotesInput {
   plot: IMakerPlot;
@@ -86,7 +105,9 @@ export const paintNotes = (
     right: plotRight,
     top: plotTop,
     bottom: plotBottom,
-    height: plotHeight,
+    lowMidi,
+    highMidi,
+    semitoneHeight,
     timeX,
     noteY,
   } = plot;
@@ -103,7 +124,10 @@ export const paintNotes = (
   );
   orderedNotes.slice(1).forEach((note, index) => {
     const previousNote = orderedNotes[index];
-    const previousShape = karaokeLeadNoteShape(previousNote);
+    const previousShape = drawnNoteRange(
+      previousNote.startMs,
+      previousNote.endMs,
+    );
     const previousWordId = previousNote.tokenId
       ? lyricWordIdByTokenId.get(previousNote.tokenId)
       : undefined;
@@ -128,7 +152,9 @@ export const paintNotes = (
     context.strokeStyle = readAccent(0.7, 'rgba(79, 231, 220, .7)');
     context.lineWidth = 2;
     context.lineCap = 'round';
-    context.shadowColor = readAccent(0.5, 'rgba(37, 226, 211, .5)');
+    context.shadowColor = glowForSide(
+      readAccent(0.5, 'rgba(37, 226, 211, .5)'),
+    );
     context.shadowBlur = 6;
     context.beginPath();
     context.moveTo(startX, startY);
@@ -137,6 +163,7 @@ export const paintNotes = (
     context.restore();
   });
 
+  const namePlaces: INoteNamePlace[] = [];
   project.melody.notes.forEach((note) => {
     if (
       note.endMs < viewStartMs ||
@@ -144,17 +171,15 @@ export const paintNotes = (
     ) {
       return;
     }
-    // The drawn extent, not the audible cue's: the cue caps itself at 1.45
-    // seconds so a synth tone cannot drone, and a block that inherited that
-    // ceiling showed a four-second held note as a short one. An editor whose
-    // blocks disagree with the timing it is editing is the wrong tool.
-    const shape = karaokeLeadNoteShape(note);
+    // The player's box (Ivan, 2026-11-16: "tiene que puntearse de la misma
+    // forma que el player"): the whole syllable less a short rest. It took
+    // the guide melody's articulation, which ends a note at 74-88% of its
+    // syllable at random, so the editor drew notes shorter than the timing
+    // it edits, and shorter than the player then showed them.
+    const shape = drawnNoteRange(note.startMs, note.endMs);
     const left = Math.max(plotLeft, timeX(shape.startMs));
     const right = Math.min(plotRight, Math.max(left + 5, timeX(shape.endMs)));
-    const noteHeight = Math.max(
-      8,
-      (plotHeight / (MAX_NOTE_MIDI - MIN_NOTE_MIDI)) * 0.8,
-    );
+    const noteHeight = noteBoxHeight(semitoneHeight);
     /*
      * A NOTE IS DRAWN INSIDE THE PITCH GRID OR NOT AT ALL.
      *
@@ -175,10 +200,22 @@ export const paintNotes = (
      * keeps its real label: pinning is how the editor says "this one is off
      * the top", and replacing the name with the limit's name would hide the
      * very thing the user has to fix.
+     *
+     * Pinned to the GRID's range, not to the pitch window: with the pitch
+     * zoomed in, a note above or below the window is simply out of view — it
+     * is drawn nowhere and claims no hit region. Pinning it to the window's
+     * edge would show it on a row that is not its pitch.
      */
+    const gridMidi = Math.max(
+      MIN_NOTE_MIDI,
+      Math.min(MAX_NOTE_MIDI, note.targetMidi),
+    );
+    if (gridMidi < lowMidi - 1e-6 || gridMidi > highMidi + 1e-6) {
+      return;
+    }
     const centerY = Math.max(
       plotTop + noteHeight / 2,
-      Math.min(plotBottom - noteHeight / 2, noteY(note.targetMidi)),
+      Math.min(plotBottom - noteHeight / 2, noteY(gridMidi)),
     );
     const selected = selectedNoteIds.has(note.id);
     // The same extent the block is drawn with, so the fill reaches the right
@@ -188,160 +225,50 @@ export const paintNotes = (
       shape.endMs,
       visualPlayheadMs,
     );
-    const noteProgress = active
-      ? karaokeMakerNoteProgress(shape.startMs, shape.endMs, visualPlayheadMs)
-      : 0;
     // A free note is sung to no pitch — the scoring skips it and the export
     // writes it as `F`. It was drawn as a plain note, so choosing "Free" left
     // the editor pixel-identical and the only way to tell was to press the
     // note again and read the picker. Hollow says what it is: still a note,
     // still where it is, with nothing to hit.
     const isFree = note.kind === 'free';
-    let noteShadowColor = readAccent(0.54, 'rgba(43, 216, 255, .54)');
-    let noteShadowBlur = 4;
-    let noteGradientTop = readAccent(1, '#58bfd7');
-    let noteGradientBottom = '#316f9f';
-    if (selected) {
-      noteShadowColor = '#f5fb73';
-      noteShadowBlur = 13;
-      noteGradientTop = readAccentLight(1, '#bffff7');
-      noteGradientBottom = readAccent(1, '#39e5d3');
+    // The player's colours, and the selection lit on top of them: the one
+    // thing the editor shows that the player has no use for.
+    let noteFill = unsungNoteFill(note.kind);
+    if (selected && note.kind === 'normal') {
+      noteFill = selectedNoteFill();
+    } else if (selected && isFree) {
+      noteFill = readAccentLight(0.26, 'rgba(191, 255, 247, .26)');
     }
-    context.save();
-    context.shadowColor = noteShadowColor;
-    context.shadowBlur = noteShadowBlur;
-    const noteGradient = context.createLinearGradient(
-      0,
-      centerY - noteHeight / 2,
-      0,
-      centerY + noteHeight / 2,
-    );
-    if (note.kind === 'golden') {
-      noteGradient.addColorStop(0, '#fff484');
-      noteGradient.addColorStop(1, '#ffb52d');
-    } else if (isFree) {
-      noteGradient.addColorStop(
-        0,
-        selected
-          ? readAccentLight(0.26, 'rgba(191, 255, 247, .26)')
-          : readAccent(0.24, 'rgba(88, 191, 215, .24)'),
-      );
-      noteGradient.addColorStop(1, 'rgba(49, 111, 159, .2)');
-    } else {
-      noteGradient.addColorStop(0, noteGradientTop);
-      noteGradient.addColorStop(1, noteGradientBottom);
-    }
-    context.fillStyle = noteGradient;
-    drawRoundedRect(
-      context,
+    // A ring round a selected note as round the one being sung (Ivan,
+    // 2026-11-15: "fix the note highlight, lighter, and a border so it is
+    // more visible").
+    const ringed = selected || active;
+    paintNoteBox(context, {
       left,
-      centerY - noteHeight / 2,
-      right - left,
-      noteHeight,
-      noteHeight / 2,
-    );
-    context.fill();
-    if (isFree) {
-      // The outline, dashed, over the shape that was just filled faintly.
-      // Drawn inside the same save block so it keeps the note's own glow.
-      context.save();
-      context.setLineDash([4, 3]);
-      context.lineWidth = 1.6;
-      context.strokeStyle = selected
+      right,
+      top: centerY - noteHeight / 2,
+      height: noteHeight,
+      kind: note.kind,
+      fill: noteFill,
+      freeEdge: selected
         ? readAccentLight(0.95, 'rgba(191, 255, 247, .95)')
-        : readAccent(0.85, 'rgba(88, 191, 215, .85)');
-      context.stroke();
-      context.restore();
-    }
-    if (active) {
-      const progressRight = left + (right - left) * noteProgress;
-      const progressGradient = context.createLinearGradient(
-        0,
-        centerY - noteHeight / 2,
-        0,
-        centerY + noteHeight / 2,
-      );
-      progressGradient.addColorStop(
-        0,
-        note.kind === 'golden' ? '#fffde0' : readAccentLight(1, '#e8fffd'),
-      );
-      progressGradient.addColorStop(
-        1,
-        note.kind === 'golden' ? '#ffc743' : readAccent(1, '#27ead8'),
-      );
-      context.save();
-      drawRoundedRect(
-        context,
+        : freeNoteEdge(),
+      progress: active
+        ? karaokeMakerNoteProgress(shape.startMs, shape.endMs, visualPlayheadMs)
+        : undefined,
+      ringed,
+    });
+    paintNoteName(
+      context,
+      {
+        midi: note.targetMidi,
         left,
-        centerY - noteHeight / 2,
-        right - left,
-        noteHeight,
-        noteHeight / 2,
-      );
-      context.clip();
-      context.fillStyle = progressGradient;
-      context.shadowColor =
-        note.kind === 'golden' ? '#ffe571' : readAccent(1, '#45fff0');
-      context.shadowBlur = 14;
-      context.fillRect(
-        left,
-        centerY - noteHeight / 2,
-        Math.max(1, progressRight - left),
-        noteHeight,
-      );
-      context.restore();
-
-      context.lineWidth = 1.4;
-      context.strokeStyle =
-        note.kind === 'golden'
-          ? 'rgba(255, 253, 210, .96)'
-          : readAccentLight(0.96, 'rgba(221, 255, 252, .96)');
-      context.stroke();
-
-      const playbackX = Math.max(left, Math.min(right, progressRight));
-      const shine = context.createLinearGradient(
-        playbackX - 10,
-        0,
-        playbackX + 4,
-        0,
-      );
-      shine.addColorStop(0, 'rgba(255, 255, 255, 0)');
-      shine.addColorStop(0.72, 'rgba(255, 255, 255, .68)');
-      shine.addColorStop(1, 'rgba(255, 255, 255, 0)');
-      context.fillStyle = shine;
-      context.beginPath();
-      context.roundRect(
-        Math.max(left, playbackX - 10),
-        centerY - noteHeight / 2,
-        Math.min(14, right - Math.max(left, playbackX - 10)),
-        noteHeight,
-        noteHeight / 2,
-      );
-      context.fill();
-      context.save();
-      context.strokeStyle =
-        note.kind === 'golden' ? '#fff7a3' : readAccentLight(1, '#effffc');
-      context.lineWidth = 1.2;
-      context.shadowColor =
-        note.kind === 'golden' ? '#ffe571' : readAccent(1, '#4affef');
-      context.shadowBlur = 8;
-      context.beginPath();
-      context.moveTo(playbackX, centerY - noteHeight / 2 + 1);
-      context.lineTo(playbackX, centerY + noteHeight / 2 - 1);
-      context.stroke();
-      context.restore();
-    }
-    context.restore();
-    context.fillStyle =
-      selected || active
-        ? 'rgba(245, 255, 254, .98)'
-        : readAccentLight(1, '#cfe7ee');
-    context.font = `${active ? 700 : 600} 9px system-ui, sans-serif`;
-    context.textAlign = 'center';
-    context.fillText(
-      midiToNoteName(note.targetMidi),
-      left + (right - left) / 2,
-      centerY - noteHeight / 2 - 4,
+        right,
+        top: centerY - noteHeight / 2,
+        ringed,
+        bold: active,
+      },
+      namePlaces,
     );
     if (controlLinkMode && selected) {
       const indicatorX = Math.max(left + 6, Math.min(right - 6, right - 7));
@@ -349,7 +276,7 @@ export const paintNotes = (
       context.strokeStyle = readAccentLight(1, '#cafffa');
       context.lineWidth = 1.3;
       context.setLineDash([4, 3]);
-      context.shadowColor = readAccent(1, '#20e6d4');
+      context.shadowColor = glowForSide(readAccent(1, '#20e6d4'));
       context.shadowBlur = 10;
       drawRoundedRect(
         context,
@@ -379,7 +306,7 @@ export const paintNotes = (
     ) {
       const centerX = left + (right - left) / 2;
       context.save();
-      context.shadowColor = readAccent(1, '#22ead8');
+      context.shadowColor = glowForSide(readAccent(1, '#22ead8'));
       context.shadowBlur = 9;
       if (!note.tokenId) {
         [left, right].forEach((handleX) => {

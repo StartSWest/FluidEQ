@@ -5,73 +5,87 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { HELP_CHAPTERS, isLiveFigure, type HelpChapterId } from './helpGuide';
-import type { TranslationKey } from './i18n';
 
 /**
  * The guide where the FluidEQ Engine is part of the app (macOS).
  *
- * The guide was written for Windows' engine: chosen at setup, installed into
- * Windows' audio service with a permission prompt, mended by restarting
- * Windows audio. On a Mac none of that exists, and a guide that tells somebody
- * to press a button their window does not have is worse than one that says
- * nothing. Two chapters are about nothing else and are left out; the lines
- * elsewhere that mention it have a Mac wording of their own, `<key>.mac`,
- * with as many lines as the Windows one has in that language's Mac copy, so
- * the search's pairing of a translated line with its English one holds.
+ * The guide was written for Windows, and a chapter about something a Mac does
+ * not have tells somebody to look for what is not in their window: what a
+ * Windows PC needs and how its engine is set up, the Mic tab, FluidWallpapers
+ * and Windows' Dynamic Lighting. Those are left out here. A line in the other
+ * chapters that names Windows' things has a Mac wording (`macWording.ts`),
+ * and a callout to a control only Windows' window has is dropped.
  */
 const WINDOWS_ONLY_CHAPTERS: ReadonlySet<HelpChapterId> = new Set([
   'requirements',
   'engine',
+  'mic',
+  'desktop',
+  'lighting',
 ]);
 
-const MAC_TEXT: Partial<Record<TranslationKey, TranslationKey>> = {
-  'help.start.steps': 'help.start.steps.mac',
-  'help.start.tip': 'help.start.tip.mac',
-  'help.window.tip': 'help.window.tip.mac',
-  'help.window.actions': 'help.window.actions.mac',
-  'help.trouble.steps': 'help.trouble.steps.mac',
-};
-
-/** The line to read for `key` on this platform. */
-export const helpTextKey = (
-  key: TranslationKey,
-  isEngineBuiltIn: boolean,
-): TranslationKey => (isEngineBuiltIn ? (MAC_TEXT[key] ?? key) : key);
+type TChapter = (typeof HELP_CHAPTERS)[number];
 
 /**
- * The chapters this platform's guide shows, each figure's lines already the
- * platform's, so everything that draws a figure reads the right one without
- * asking.
+ * The header drawn without its Mic tab. A control is found in the drawing by
+ * selector, and a tab by its place in the row, so each one after the tab that
+ * is gone stands a place earlier.
  */
-export const helpChaptersFor = (
-  isEngineBuiltIn: boolean,
-): typeof HELP_CHAPTERS =>
+const withoutMicTab = (
+  figure: TChapter['figures'][number],
+): TChapter['figures'][number] =>
+  isLiveFigure(figure) && figure.live === 'header-left' && figure.controls
+    ? {
+        ...figure,
+        controls: figure.controls
+          .filter((control) => control.text !== 'help.window.mic')
+          .map((control, index) => ({
+            ...control,
+            target: control.target.replace(
+              /nth-of-type\(\d+\)$/,
+              `nth-of-type(${index + 1})`,
+            ),
+          })),
+      }
+    : figure;
+
+/**
+ * Callouts to what only Windows' window has: the effects an output's maker
+ * and Windows run on it beside the engine (2.7). The Output card is drawn
+ * without them here (`soundPanelFigures.tsx`), so a callout to one would
+ * point at nothing.
+ */
+const WINDOWS_ONLY_CALLOUTS: ReadonlySet<string> = new Set([
+  'help.profiles.own',
+  'help.profiles.spatial',
+]);
+
+const withoutWindowsCallouts = (
+  figure: TChapter['figures'][number],
+): TChapter['figures'][number] =>
+  isLiveFigure(figure) &&
+  figure.controls?.some((control) => WINDOWS_ONLY_CALLOUTS.has(control.text))
+    ? {
+        ...figure,
+        controls: figure.controls.filter(
+          (control) => !WINDOWS_ONLY_CALLOUTS.has(control.text),
+        ),
+      }
+    : figure;
+
+/** The chapters this platform's guide shows. */
+const helpChaptersFor = (isEngineBuiltIn: boolean): typeof HELP_CHAPTERS =>
   isEngineBuiltIn
     ? HELP_CHAPTERS.filter(
         (chapter) => !WINDOWS_ONLY_CHAPTERS.has(chapter.id),
       ).map((chapter) => ({
         ...chapter,
-        // Live panels address controls by selector; captures use pixel boxes.
-        // Keep that distinction when applying the Mac-only wording.
-        figures: chapter.figures.map((figure) => {
-          if (!figure.controls) {
-            return figure;
-          }
-          return isLiveFigure(figure)
-            ? {
-                ...figure,
-                controls: figure.controls?.map((control) => ({
-                  ...control,
-                  text: helpTextKey(control.text, true),
-                })),
-              }
-            : {
-                ...figure,
-                controls: figure.controls.map((control) => ({
-                  ...control,
-                  text: helpTextKey(control.text, true),
-                })),
-              };
-        }),
+        // The trouble chapter's picture is Windows' restart notice.
+        figures:
+          chapter.id === 'trouble'
+            ? []
+            : chapter.figures.map(withoutMicTab).map(withoutWindowsCallouts),
       }))
     : HELP_CHAPTERS;
+
+export default helpChaptersFor;

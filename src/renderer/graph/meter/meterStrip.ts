@@ -14,6 +14,7 @@ import {
   fillBetween,
   zoneColour,
 } from './meterPaint';
+import { readEdge } from '../../utils/theme';
 
 /**
  * One channel's strip as a style sees it: the slot, the inside of its
@@ -39,9 +40,34 @@ export interface IStrip {
 
 /**
  * The slot's edge and the hairlines drawn inside it. Quiet: the slot is
- * where the reading stands, and at 0.18 it competed with it.
+ * where the reading stands, and at 0.18 it competed with it. Read at each
+ * draw, so it turns dark with a light window (`readEdge`).
  */
-export const EDGE_INK = 'rgba(214, 233, 247, 0.12)';
+export const edgeInk = (): string => readEdge(0.12);
+
+/**
+ * Paints something unlit - a lamp, an empty tube, a slab waiting - out of a
+ * worn meter's glow. The glow is a shadow set on the context round the whole
+ * reading (`drawChannel`), and a shadow falls on every fill, so the unlit
+ * lamps glowed as brightly as the lit ones (2026-12-16). Leaves the context
+ * as it found it.
+ */
+export const withoutGlow = (
+  context: CanvasRenderingContext2D,
+  paint: () => void,
+): void => {
+  // Without a glow there is no shadow to take off, and no state to keep.
+  const glowing = context.shadowBlur > 0;
+  if (!glowing) {
+    paint();
+    return;
+  }
+  context.save();
+  context.shadowBlur = 0;
+  context.shadowColor = 'transparent';
+  paint();
+  context.restore();
+};
 
 /**
  * How much of the slot's and the unlit pieces' colour is laid down. The
@@ -70,7 +96,7 @@ export const drawTip = (strip: IStrip, y: number) => {
   if (inner.y + inner.height - y < 3) {
     return;
   }
-  pen.context.fillStyle = zoneColour(channel.zone);
+  pen.context.fillStyle = zoneColour(pen, channel.zone);
   fillBetween(pen, inner.x, y, inner.x + inner.width, y + 2);
 };
 
@@ -90,6 +116,6 @@ export const drawPeakRule = (
     return;
   }
   const y = heightAt(strip, channel.peak);
-  pen.context.fillStyle = zoneColour(channel.peakZone);
+  pen.context.fillStyle = zoneColour(pen, channel.peakZone);
   fillBetween(pen, left, y, right, y + 2);
 };

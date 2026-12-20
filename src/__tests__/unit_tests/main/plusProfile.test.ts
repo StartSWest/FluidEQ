@@ -53,16 +53,13 @@ describe('the member’s name, in the main process', () => {
     fetchImpl = jest.fn();
   });
 
-  it('reads a profile, and treats any role it does not know as a member', () => {
+  it('reads a profile, and carries no role the server row may hold', () => {
     expect(readProfile([ROW])).toEqual({
       userId: 'me',
       handle: 'ivan_c',
       displayName: 'Ivan C',
-      role: 'member',
     });
-    expect(readProfile({ ...ROW, role: 'admin' })?.role).toBe('admin');
-    // A server that has not dropped the chat's contributor role yet.
-    expect(readProfile({ ...ROW, role: 'contributor' })?.role).toBe('member');
+    expect(readProfile({ ...ROW, role: 'admin' })).not.toHaveProperty('role');
     expect(readProfile([])).toBeUndefined();
     expect(readProfile({ ...ROW, handle: '' })).toBeUndefined();
   });
@@ -72,7 +69,7 @@ describe('the member’s name, in the main process', () => {
     expect((await api().mine())?.handle).toBe('ivan_c');
     const [url, init] = fetchImpl.mock.calls[0];
     expect(url).toBe(
-      'https://project.supabase.co/rest/v1/profiles?select=user_id,handle,display_name,role&user_id=eq.me',
+      'https://project.supabase.co/rest/v1/profiles?select=user_id,handle,display_name&user_id=eq.me',
     );
     expect(init.headers.Authorization).toBe(`Bearer ${token}`);
   });
@@ -87,7 +84,7 @@ describe('the member’s name, in the main process', () => {
     await api().create('ivan_c', 'Ivan C');
     const [url, init] = fetchImpl.mock.calls[0];
     expect(url).toBe(
-      'https://project.supabase.co/rest/v1/profiles?select=user_id,handle,display_name,role',
+      'https://project.supabase.co/rest/v1/profiles?select=user_id,handle,display_name',
     );
     expect(init.method).toBe('POST');
     expect(init.headers.Prefer).toBe('return=representation');
@@ -101,7 +98,7 @@ describe('the member’s name, in the main process', () => {
     expect((await api().update('ivan_c', 'Ivan')).displayName).toBe('Ivan');
     const [url, init] = fetchImpl.mock.calls[0];
     expect(url).toBe(
-      'https://project.supabase.co/rest/v1/profiles?select=user_id,handle,display_name,role&user_id=eq.me',
+      'https://project.supabase.co/rest/v1/profiles?select=user_id,handle,display_name&user_id=eq.me',
     );
     expect(init.method).toBe('PATCH');
     expect(init.headers.Prefer).toBe('return=representation');
@@ -251,6 +248,57 @@ describe('the member’s name, in the main process', () => {
       expect(handlers.has('plus-profile')).toBe(false);
       expect(handlers.has('plus-create-profile')).toBe(false);
       expect(handlers.has('plus-update-profile')).toBe(false);
+    });
+  });
+});
+
+// Premium 0106: whether a handle can be had, asked while it is typed in the
+// publish dialog. A handle off the pattern is answered without asking.
+describe('whether a handle can be had', () => {
+  const session = {
+    accessToken: () => Promise.resolve(token),
+  } as unknown as IAccountSession;
+  let fetchImpl: jest.Mock;
+  let dispose: () => void = () => {};
+  const ask = (handle: unknown) => {
+    const handler = handlers.get('plus-handle-availability');
+    if (!handler) {
+      throw new Error('no handler');
+    }
+    return handler({}, handle);
+  };
+
+  beforeEach(() => {
+    fetchImpl = jest.fn();
+    ({ dispose } = registerPlusProfileIpc({ config, session, fetchImpl }));
+  });
+  afterEach(() => dispose());
+
+  it('asks the server its answer for a handle of the right shape', async () => {
+    fetchImpl.mockResolvedValue(json('taken'));
+    await expect(ask('river')).resolves.toEqual({ ok: true, value: 'taken' });
+    const [url, init] = fetchImpl.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe(
+      'https://project.supabase.co/rest/v1/rpc/handle_availability',
+    );
+    expect(JSON.parse(String(init.body))).toEqual({ p_handle: 'river' });
+  });
+
+  it('answers invalid for a handle off the pattern without asking anybody', async () => {
+    const answers = await Promise.all(
+      ['ab', 'UPPER', 'with-dash', 42].map((handle) => ask(handle)),
+    );
+    expect(answers).toEqual(
+      answers.map(() => ({ ok: true, value: 'invalid' })),
+    );
+    expect(fetchImpl).not.toHaveBeenCalled();
+  });
+
+  it('refuses an answer that is not one of the five', async () => {
+    fetchImpl.mockResolvedValue(json('maybe'));
+    await expect(ask('river')).resolves.toEqual({
+      ok: false,
+      failure: 'rejected',
     });
   });
 });

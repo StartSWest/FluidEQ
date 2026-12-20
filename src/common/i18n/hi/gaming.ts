@@ -40,9 +40,28 @@ export default {
   'gaming.save.resetHint':
     'इस गेम की ट्यूनिंग हटाकर प्रोफ़ाइल से फिर से शुरू करता है।',
   'gaming.save.rename': 'इस कॉपी का नाम बदलें…',
+  'gaming.save.renameProfile': '{profile} का नाम बदलें…',
+  'gaming.save.renameProfileHint':
+    'इससे शुरू होने वाला हर गेम नया नाम दिखाता है।',
+  'gaming.save.share': '{profile} शेयर करें',
+  'gaming.save.shareHint': 'एक लिंक, एक फ़ाइल, कम्युनिटी या फ़ोरम।',
+  'gaming.save.shareTuned':
+    '{profile} को वैसा ही शेयर करता है जैसा वह सहेजा गया है। इस गेम की ट्यूनिंग तभी जुड़ती है जब आप प्रोफ़ाइल अपडेट करें।',
+  'gaming.save.back': 'वापस',
   'gaming.save.delete': 'यह कॉपी हटाएँ',
   'gaming.save.deleteHint':
     'यह गेम और उसकी ट्यूनिंग हटाता है। प्रोफ़ाइल जैसी है वैसी ही रहती है।',
+  'gaming.edit.copy': '{profile} की कॉपी संपादित करें',
+  'gaming.edit.copyHint':
+    'इसे यहाँ आकार दें और अपनी प्रोफ़ाइल के रूप में रखें। छोड़ें इस गेम को पहले जैसा कर देता है।',
+  'gaming.edit.own': '{profile} संपादित करें',
+  'gaming.edit.ownHint':
+    'सिर्फ़ इस गेम की कॉपी नहीं, प्रोफ़ाइल को ही बदलता है। छोड़ें दोनों को पहले जैसा कर देता है।',
+  'gaming.edit.save': 'प्रोफ़ाइल सहेजें',
+  'gaming.edit.descCopy':
+    'आपकी प्रोफ़ाइल कॉपी का कर्व। प्रोफ़ाइल सहेजें इसे आपकी अपनी प्रोफ़ाइल के रूप में रखता है, और यह गेम उसी से शुरू होता है।',
+  'gaming.edit.descOwn':
+    'आपकी प्रोफ़ाइल का कर्व। प्रोफ़ाइल सहेजें इसे प्रोफ़ाइल में रखता है; जो गेम इससे शुरू हुए, वे अपनी कॉपी रखते हैं।',
   'gaming.action.unload': 'अनलोड करें',
   'gaming.action.unloadHint': 'आपकी संगीत वाली साउंड अभी वापस आती है।',
   'gaming.action.try': 'अभी आज़माएँ',
@@ -52,23 +71,54 @@ export default {
     'इस गेम की {profile} की कॉपी। ट्यून किया गया: {parts}। प्रोफ़ाइल ख़ुद नहीं बदली।',
   'gaming.status.tunedNamed':
     '{copy}: इस गेम की {profile} की कॉपी। ट्यून किया गया: {parts}। प्रोफ़ाइल ख़ुद नहीं बदली।',
+  'gaming.status.gone':
+    'जिस प्रोफ़ाइल से यह गेम शुरू हुआ था, वह मिटा दी गई। इसकी आवाज़ इसी गेम के साथ रहती है; नई प्रोफ़ाइल के रूप में सहेजें से यह फिर प्रोफ़ाइल बन जाती है।',
+  'gaming.status.sameNamed':
+    '{copy}: प्रोफ़ाइल जैसा ही। आप यहाँ जो भी बदलें, वह इसी गेम के साथ रहता है; प्रोफ़ाइल ख़ुद कभी नहीं बदलती।',
   'gaming.status.same':
     'प्रोफ़ाइल जैसा ही। आप यहाँ जो भी बदलें, वह इसी गेम के साथ रहता है; प्रोफ़ाइल ख़ुद कभी नहीं बदलती।',
   'gaming.rail.game': 'गेम',
-  'gaming.rail.sound': 'साउंड',
   'gaming.rail.dsp': 'DSP',
   'gaming.rail.tuned': 'ट्यून किया गया',
   'gaming.stage.footsteps': 'गेम फ़िल्टर',
+  'gaming.stage.headset': 'हेडसेट करेक्शन',
+  'gaming.headset.playing':
+    'यह हेडफ़ोन करेक्शन इस गेम के कर्व के नीचे चलता है। इसे बंद करें, नीचे से कोई और चुनें, या × से हटाएँ।',
+  'gaming.headset.none':
+    'इस गेम के कर्व के नीचे कोई हेडफ़ोन करेक्शन नहीं चल रहा। नीचे मेरे कर्व या हेडफ़ोन करेक्शन में से एक चुनें।',
+  'dsp.headset.playing':
+    'यह हेडफ़ोन करेक्शन आपके कर्व के नीचे चलता है। इसे बंद करें, नीचे से कोई और चुनें, या × से हटाएँ।',
+  'dsp.headset.none':
+    'आपके कर्व के नीचे कोई हेडफ़ोन करेक्शन नहीं चल रहा। नीचे मेरे कर्व या हेडफ़ोन करेक्शन में से एक चुनें।',
   'gaming.stage.mainEq': 'EQ',
   'gaming.stage.curve': 'कर्व',
   'gaming.curve.any': 'कोई भी गेम',
+  'gaming.curve.own': 'आपका अपना कर्व',
   'gaming.editor.notLoaded': '{game} की अपनी साउंड नहीं चल रही',
-  'gaming.editor.notLoadedMore':
-    'इसे सुनने और यहीं ट्यून करने के लिए अभी आज़माएँ। आपकी संगीत वाली साउंड अनलोड करने पर या गेम बंद होने पर वापस आती है।',
-  'gaming.editor.eqNote':
-    'इस गेम के अपने बैंड, जो ऊपर ग्राफ़ दिखने पर उस पर बनते हैं।',
-  'gaming.editor.curveNote':
-    'यह गेम जो हेडफ़ोन सुधार चलाता है, आपके कर्व से या किसी हेडफ़ोन का, और उसके साथ लगा हर कर्व — हर एक का अपना × उसे हटाने के लिए।',
+  'gaming.sheet.lead':
+    'आपकी संगीत वाली साउंड चल रही है। नीचे वह है जो {game} चलाता है: इसे सुनने और यहीं ट्यून करने के लिए अभी आज़माएँ, या किसी भी हिस्से पर ट्यून करें दबाएँ।',
+  'gaming.sheet.tune': 'ट्यून करें',
+  'gaming.sheet.tuneHint':
+    '{game} की अपनी साउंड चालू करता है और {part} खोलता है।',
+  'gaming.sheet.tuneRackHint':
+    '{game} की अपनी साउंड चालू करता है और उसके DSP स्टेज खोलता है।',
+  'gaming.sheet.off': 'बंद',
+  'gaming.sheet.asMixed': 'जैसा मिक्स हुआ',
+  'gaming.sheet.filterOff': 'इस गेम की साउंड में गेम फ़िल्टर बंद है।',
+  'gaming.sheet.footstepsOn': 'धीमा कदम आते समय ऊपर आता है',
+  'gaming.sheet.footstepsOff': 'कदम वैसे ही रहते हैं जैसे गेम ने मिक्स किए',
+  'gaming.sheet.dialogueOn': 'कोई बोलता है तो उसकी आवाज़ आगे आती है',
+  'gaming.sheet.dialogueOff': 'आवाज़ें वहीं रहती हैं जहाँ गेम ने रखीं',
+  'gaming.sheet.environmentDown': 'बारिश, हवा और गुनगुनाहट धीमी',
+  'gaming.sheet.environmentUp': 'बारिश, हवा और गुनगुनाहट तेज़',
+  'gaming.sheet.environmentAsMixed': 'बारिश, हवा और गुनगुनाहट जैसी गेम ने बनाई',
+  'gaming.sheet.calm': '{db} तक शांत',
+  'gaming.sheet.alsoOn': 'साथ में चालू: {parts}',
+  'gaming.sheet.correction': 'इसके साथ एक हेडफ़ोन सुधार चलता है।',
+  'gaming.sheet.rackOff': 'रैक के सभी स्टेज बंद हैं।',
+  'gaming.sheet.gameMode': 'गेम मोड चालू',
+  'gaming.sheet.restOff': 'बंद: {stages}',
+  'gaming.sheet.dbUnit': 'dB',
   'gaming.saveDialog.title': 'गेमिंग प्रोफ़ाइल के रूप में सहेजें',
   'gaming.saveDialog.hint':
     'गेमिंग प्रोफ़ाइलों की सूची में, दूसरे गेम इससे शुरू कर सकते हैं।',
@@ -115,8 +165,8 @@ export default {
   'gaming.profiles.renameTitle': 'गेमिंग प्रोफ़ाइल का नाम बदलें',
   'gaming.profiles.renameHint':
     'जो गेम इससे शुरू हुए, उनकी कॉपी बनी रहती है; सिर्फ़ नाम बदलता है।',
-  'gaming.toast.loaded': 'इसकी अपनी साउंड चालू है',
-  'gaming.toast.restored': 'आपकी संगीत वाली साउंड वापस आ गई',
+  'gaming.toast.loaded': 'गेम प्रोफ़ाइल लोड हुई',
+  'gaming.toast.restored': 'संगीत प्रोफ़ाइल बहाल हुई',
   'gaming.paused.notice': 'रुका हुआ: {game} की अपनी साउंड चल रही है',
   'gaming.paused.tune': '{game} ट्यून करें',
   'gaming.paused.title': 'आपका संगीत रैक इंतज़ार कर रहा है',

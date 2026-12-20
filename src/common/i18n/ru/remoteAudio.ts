@@ -2,6 +2,11 @@
 import { Dictionary } from '../en';
 
 const remoteAudio: Partial<Dictionary> = {
+  'remoteAudio.lag.in': 'Задержка входа',
+  'remoteAudio.lag.out': 'Задержка выхода',
+  'remoteAudio.lag.value': '≈{milliseconds} ms',
+  'remoteAudio.lag.hint':
+    'Оценка задержки в каждом направлении: половина измеренного времени передачи по сети туда и обратно плюс буфер воспроизведения, заявленная задержка выхода и известная задержка EQ/DSP принимающего компьютера. Задержки захвата и неизвестные задержки оборудования здесь не измеряются. — означает отключение, отсутствие данных или ожидание свежих данных. Дополнительный аудиобуфер не создаётся.',
   'remoteAudio.group.add': 'Добавить компьютер',
   'remoteAudio.group.title': 'Вся группа',
   'remoteAudio.group.mix': 'Ваш микс',
@@ -26,8 +31,7 @@ const remoteAudio: Partial<Dictionary> = {
   'remoteAudio.group.hint':
     'Подключите компьютер, чтобы присоединиться к его группе. Каждый компьютер отправляет свой звук напрямую остальным. Настройте то, что слышите, в своём миксе.',
   'tabs.share': 'Поделиться аудио',
-  'remoteAudio.eyebrow': 'АУДИОСВЯЗЬ ПО LAN',
-  'remoteAudio.title': 'Слушайте другие компьютеры здесь',
+  'remoteAudio.title': 'Делитесь аудио между своими компьютерами',
   'remoteAudio.security': 'Свойства соединения',
   'remoteAudio.badge.local': 'Только частная LAN',
   'remoteAudio.badge.lossless': 'Передача Float32 PCM без потерь',
@@ -138,6 +142,17 @@ const remoteAudio: Partial<Dictionary> = {
     'FluidEQ не удалось запустить аудиодвижок без потерь. Перезапустите FluidEQ и повторите попытку.',
   'remoteAudio.error.connection':
     'Зашифрованное аудиосоединение прервалось. FluidEQ продолжает искать другой компьютер и переподключится сам, когда тот вернётся.',
+  'remoteAudio.sound.inSong': 'Со звуком песни',
+  'remoteAudio.sound.inAlbum': 'Со звуком альбома',
+  'remoteAudio.sound.outSong': 'Отправлена со звуком песни',
+  'remoteAudio.sound.outAlbum': 'Отправлена со звуком альбома',
+  'remoteAudio.sound.playsHere': 'Звучит здесь',
+  'remoteAudio.sound.ownPlays': 'Звучит ваш',
+  'remoteAudio.sound.eqOnly': 'Только EQ',
+  'remoteAudio.sound.inHint':
+    'Звук, который его Авто EQ использует для этой песни. Здесь он звучит, только если у вас нет своего звука для песни или её альбома.',
+  'remoteAudio.sound.outHint':
+    'Звук, который ваш Авто EQ использует для этой песни, отправляется вместе с ней, чтобы компьютер без него тоже мог его использовать.',
 };
 
 export default remoteAudio;

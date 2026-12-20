@@ -24,7 +24,9 @@ import type { IDspSettings } from '../../common/dsp/chain';
  *   source-analysis readiness keeps the same player processing. An engine
  *   that explicitly acknowledges the prepared source can own Library DSP on
  *   each output instead. That choice is made with the transport stopped;
- *   a status arriving during a song cannot move its rack mid-passage.
+ *   a status arriving during a song cannot move its rack mid-passage. And
+ *   it holds through a pause: only the Library letting go of the track
+ *   moves the rack back (`mirrorPlacement.ts`).
  * - **The engine, the rest of the time**, on every output.
  * - **Nowhere, while the engine is off** — FluidEQ switched off, or the
  *   engine not running on the output that is playing. Under the FluidEQ
@@ -52,7 +54,11 @@ export interface IRackGate {
    * what the red "isn't running" notice says (`engineTrouble`).
    */
   engineOff: boolean;
-  /** The Library player is playing through its own engine right now. */
+  /**
+   * The Library player holds a track it started through its own engine —
+   * playing, or paused until it truly lets go (`mirrorPlacement.ts`), so a
+   * resume moves nothing in either audio path.
+   */
   libraryAudible: boolean;
   /** Latched only at a stopped transport boundary after native capability. */
   librarySourceReady?: boolean;
@@ -97,6 +103,21 @@ export const rackSuspension = (
   }
   return gate.engineOff ? 'engine-off' : undefined;
 };
+
+/**
+ * Whether the main EQ plays nowhere either, so its own layers on the DSP page
+ * (the Curve, the headset correction) are out of reach with the rack.
+ *
+ * They are curves in the main EQ and play with the rack off, which is why
+ * their rows stay live then. FluidEQ switched off or its engine not running
+ * stops the main EQ too, and two live rows in a rail of dimmed ones said
+ * otherwise (Ivan, 2026-12-14: "this two also needs to be disabled if system
+ * engine is off"). Sending raw audio is Equalizer APO's case: the main EQ
+ * goes on playing there, so they stay.
+ */
+export const mainEqSilent = (
+  suspension: TRackSuspension | undefined,
+): boolean => suspension === 'switched-off' || suspension === 'engine-off';
 
 /**
  * Whether the FluidEQ Engine's copy of the rack should run.

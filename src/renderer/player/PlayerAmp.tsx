@@ -4,10 +4,26 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+} from 'react';
+import { isMemberLookId } from 'common/memberScenes';
+import {
+  memberVersionWouldNotBuild,
+  playerLookWouldNotBuild,
+} from '../graph/lookRecovery';
+import { refuseLook, retryLook, useLookRefusal } from '../graph/lookRefusal';
+import { useSceneTrouble } from '../graph/sceneTrouble';
+import type { TPreviewTrouble } from '../plus/ScenePreview';
+import { useSelectedSceneLookId } from '../utils/graphStyle';
 import { useTranslation } from '../utils/I18nContext';
 import FoldStrip from './FoldStrip';
 import FoldTrace from './FoldTrace';
+import { playerFrost, usePlayerBlur } from './playerBlur';
 import PlayerDock from './PlayerDock';
 import PlayerFoot from './PlayerFoot';
 import PlayerHeightGrip from './PlayerHeightGrip';
@@ -20,10 +36,11 @@ import {
   usePlayerFold,
   usePlayerShelfOpen,
   usePlayerSound,
-  usePlayerVisFull,
 } from './playerLayout';
+import useAmpGround from './useAmpGround';
 import useGraphScenePack from './useGraphScenePack';
 import usePlayerHeightFloor from './usePlayerHeightFloor';
+import { BACKDROP_VEIL_OFF, useBackdropVeil } from '../utils/backdropVeil';
 import useIsBackdrop from '../utils/useIsBackdrop';
 import PlayerIcon from './PlayerIcon';
 import useMusicDrop from './useMusicDrop';
@@ -52,13 +69,14 @@ import useMusicDrop from './useMusicDrop';
  */
 const PlayerAmp = ({
   onOpenPage,
+  hasContributed,
 }: {
   onOpenPage: (page: TPlayerPage) => void;
+  hasContributed: boolean;
 }) => {
   const { t } = useTranslation();
   const rootRef = useRef<HTMLDivElement>(null);
   const { isFolded, fold, unfold } = usePlayerFold(rootRef);
-  const isVisFull = usePlayerVisFull();
   const { isShelfOpen } = usePlayerShelfOpen();
   const { sound } = usePlayerSound();
   // The top panel itself, held as state: the Backdrop's stage stands before
@@ -68,16 +86,53 @@ const PlayerAmp = ({
   // One load of the graph's Plus visualizer for the whole amp, folded or not:
   // it keeps moving behind the folded line.
   const scene = useGraphScenePack();
-  // The scene that failed here, so the free look stands in until another is
-  // picked.
+  // The scene that failed here. Its state stands in its place until it plays
+  // again - a better copy, or Try again - never a standard look (Ivan,
+  // 2026-11-14: "only the full scene can show, always").
   const [troubled, setTroubled] = useState<string>();
   const drawn =
     scene.state === 'ready' && scene.identity !== troubled ? scene : undefined;
-  const onTrouble = useCallback(() => {
-    if (scene.state === 'ready') {
+  const onTrouble = useCallback(
+    (trouble: TPreviewTrouble) => {
+      if (scene.state !== 'ready') {
+        return;
+      }
       setTroubled(scene.identity);
+      // A better copy, which draws here by itself, or the graph's word on
+      // why (`lookRecovery.ts`); anything else is said as it is.
+      if (trouble === 'compile') {
+        playerLookWouldNotBuild(scene.lookId, scene.pack.names).catch(
+          () => undefined,
+        );
+      } else {
+        refuseLook(scene.lookId, scene.pack.names, trouble);
+      }
+    },
+    [scene],
+  );
+  const sceneChosen = useSelectedSceneLookId();
+  const graphTrouble = useSceneTrouble();
+  const refusal = useLookRefusal();
+  let trouble = graphTrouble;
+  if (!trouble && scene.state === 'ready' && scene.identity === troubled) {
+    trouble = {
+      lookId: scene.lookId,
+      names: scene.pack.names,
+      swatch: scene.pack.swatch,
+      // Said once the graph has a word for it; a compile looked into first.
+      reason: refusal?.lookId === scene.lookId ? refusal.reason : 'waiting',
+    };
+  }
+  const onRetry = useCallback((retried: string) => {
+    setTroubled(undefined);
+    retryLook(retried);
+  }, []);
+  const lookId = scene.state === 'ready' ? scene.lookId : undefined;
+  const onVersionFailed = useCallback(() => {
+    if (lookId !== undefined && isMemberLookId(lookId)) {
+      memberVersionWouldNotBuild(lookId).catch(() => undefined);
     }
-  }, [scene]);
+  }, [lookId]);
   usePlayerHeightFloor(rootRef, isFolded, sound.face);
   const drop = useMusicDrop();
   // THE BACKDROP: the window colours that put the visualizer behind the
@@ -91,6 +146,18 @@ const PlayerAmp = ({
   // other mode a Plus visualizer is the top panel's, spreading faintly down
   // the panes under it.
   const isBackdrop = useIsBackdrop() && drawn !== undefined;
+  // Transparency 0: the picture is the top part's alone, and everything from
+  // the transport down is solid.
+  const isSolid = useBackdropVeil() >= BACKDROP_VEIL_OFF;
+  // THE INK IS THE GROUND'S (`ampGround.ts`): the glass over a dark scene
+  // holds the whole window on its dark side whatever the Brightness, and a
+  // dark picture behind the song's words alone turns those words light.
+  const { ground, onPicture } = useAmpGround({
+    identity: isBackdrop ? drawn?.identity : undefined,
+    lookId: isBackdrop ? drawn?.lookId : undefined,
+    isFolded,
+  });
+  const frost = playerFrost(usePlayerBlur());
 
   // Focus inside the player, so the keys typed there are the player's: a
   // press on something that takes no focus of its own lands on the player.
@@ -102,10 +169,12 @@ const PlayerAmp = ({
     <div
       ref={rootRef}
       className={`mini-player${isFolded ? ' is-folded' : ''}${
-        isVisFull ? ' is-vis-full' : ''
-      }${drawn ? ' has-scene' : ''}${isBackdrop ? ' is-backdrop' : ''}${
-        isShelfOpen ? '' : ' is-shelf-folded'
-      }`}
+        drawn ? ' has-scene' : ''
+      }${isBackdrop ? ' is-backdrop' : ''}${
+        isBackdrop && isSolid ? ' is-solid' : ''
+      }${isShelfOpen ? '' : ' is-shelf-folded'}`}
+      style={{ '--player-frost': frost } as CSSProperties}
+      data-words-ground={ground?.words === 'dark' ? 'dark' : undefined}
       tabIndex={-1}
       role="region"
       aria-label={t('player.aria')}
@@ -115,31 +184,52 @@ const PlayerAmp = ({
     >
       {isFolded ? (
         <>
-          <PlayerStage scene={drawn} onTrouble={onTrouble} />
+          <PlayerStage
+            scene={drawn}
+            onTrouble={onTrouble}
+            onVersionFailed={onVersionFailed}
+            onPicture={onPicture}
+          />
           {/* A standard look behind the line, as a scene is behind it; none
-              while a scene is on its way, as the top panel draws none. */}
-          {drawn === undefined && scene.state !== 'loading' && <FoldTrace />}
-          <FoldStrip onUnfold={unfold} />
+              while a scene is on its way, as the top panel draws none, and
+              never one standing in for a chosen scene. */}
+          {drawn === undefined &&
+            scene.state !== 'loading' &&
+            sceneChosen === undefined && <FoldTrace />}
+          <FoldStrip onUnfold={unfold} hasContributed={hasContributed} />
         </>
       ) : (
         <>
           {isBackdrop && (
-            <PlayerStage scene={drawn} onTrouble={onTrouble} panel={topPanel} />
+            <PlayerStage
+              scene={drawn}
+              onTrouble={onTrouble}
+              onVersionFailed={onVersionFailed}
+              panel={topPanel}
+              onPicture={onPicture}
+            />
           )}
           <PlayerTitleStrip onFold={fold} onOpenPage={onOpenPage} />
           <div className="player-body">
             <div className="player-top" ref={setTopPanel}>
               {!isBackdrop && (
-                <PlayerStage scene={drawn} onTrouble={onTrouble} />
+                <PlayerStage
+                  scene={drawn}
+                  onTrouble={onTrouble}
+                  onVersionFailed={onVersionFailed}
+                />
               )}
               <PlayerHero
                 scene={drawn}
                 isLoading={scene.state === 'loading'}
+                trouble={trouble}
+                onRetry={onRetry}
                 onOpenPage={onOpenPage}
+                hasContributed={hasContributed}
               />
               <PlayerDock />
             </div>
-            <PlayerSound />
+            <PlayerSound onOpenPage={onOpenPage} />
             <PlayerQueue
               onOpenLibrary={() => onOpenPage('library')}
               musicDrop={drop}

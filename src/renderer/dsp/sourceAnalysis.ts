@@ -14,6 +14,22 @@ interface IInputSourceAnalysis {
   analysis?: ILibraryNormalizationAnalysis;
 }
 
+/**
+ * What the output is told about the Library's sound.
+ *
+ * `epoch` names a passage of continuous sound, not a song: it moves only when
+ * the source becomes another player's (`setDspSourceClient`). It used to
+ * move at every new song and every seek, and the engine starts the graph of
+ * a new source empty — no filter history, no audio in its delay lines, no
+ * limiter or level state (`adopt_state`, `feq_chain_transfer_state`). The
+ * file landed while the music went on, in the middle of a crossfade's
+ * handoff or right after a seek, so 1589 frames of silence (33 ms at
+ * 48 kHz) and a cold limiter were heard there: the sound "se calla" (Ivan,
+ * 2026-11-16). With the epoch kept, a new song's level and floor reach the
+ * engine as an edit of the same passage — its state carried and its gains
+ * gliding from the last song's — as they did in the Library host's own
+ * chain.
+ */
 let latest: ISourceAnalysisUpdate = {
   version: 1,
   epoch: Date.now(),
@@ -51,8 +67,92 @@ const publish = (): void => {
     });
 };
 
+/**
+ * The Library's own record while the Karaoke holds the host (`hostLease.ts`),
+ * or undefined while the Library does.
+ *
+ * What is published names the Library's track and carries its measured level
+ * and noise floor, and the engine is told whose sound that is. Left in place
+ * under a karaoke song, preparing the Karaoke's start would hand the endpoint
+ * the Library track's analysis — Denoise subtracting another record's hiss,
+ * the leveller aiming at another record's loudness. The Karaoke has no
+ * analysis of that kind, so while it plays the source names no track, and
+ * `prepareDspSourceStart` keeps the rack in the player's host, as it does for
+ * any source it cannot vouch for. The Library's record waits here and comes
+ * back whole, kept current by anything its analysis says in the meantime.
+ */
+let libraryRecord: ISourceAnalysisUpdate | undefined;
+
+/**
+ * Which player's sound the source describes. See `libraryRecord`.
+ *
+ * The one place the epoch still moves, and keeping it would not keep the
+ * engine's graph warm: the Karaoke's source names no track and the engine
+ * reads it as its plain live source (`source_for_endpoint`, no epoch at all),
+ * while the Library's is `kind=library` with the rack the engine's; the kind
+ * and the owner differ, and `Graph::adopt_state` starts a graph cold on
+ * either, whatever the epoch. Nothing is heard of it. Into the Library, the
+ * Library prepares its start (`prepareDspSourceStart`) on a host still
+ * paused — kept running across the switch, decks emptied (`residentHost` in
+ * `nativeBackend.ts`) — and plays only once the engine reports the new graph
+ * adopted, its level and limiter the output's remembered ones. Into the
+ * Karaoke, the cold graph is the one this publish asks for, built while the
+ * Library's song is being paused by the Karaoke's claim; the Karaoke's own
+ * start then only takes the rack off the engine, which keeps the live source
+ * and crosses over (`start_crossing`) rather than starting cold. The
+ * Karaoke's start does not wait for that graph — the engine reports every
+ * live source as epoch and revision 0, so there is nothing to wait on — and
+ * an engine that reported the revision its live graph was built from would
+ * let it.
+ */
+export const setDspSourceClient = (client: 'library' | 'karaoke'): void => {
+  if (client === 'karaoke') {
+    if (libraryRecord !== undefined) {
+      return;
+    }
+    libraryRecord = latest;
+    latest = {
+      ...latest,
+      trackId: undefined,
+      analysis: undefined,
+      epoch: latest.epoch + 1,
+    };
+    publish();
+    return;
+  }
+  if (libraryRecord === undefined) {
+    return;
+  }
+  latest = {
+    ...libraryRecord,
+    // Where playback stands now, not where it stood when the Karaoke came.
+    libraryAudible: latest.libraryAudible,
+    sendingRawAudio: latest.sendingRawAudio,
+    epoch: latest.epoch + 1,
+  };
+  libraryRecord = undefined;
+  publish();
+};
+
 /** Called by the input-analysis setter, including a late floor rescan. */
 export const publishDspSourceAnalysis = (input: IInputSourceAnalysis): void => {
+  if (libraryRecord !== undefined) {
+    // The Library's analysis, while the Karaoke's sound is the source: kept
+    // for the Library's return, never published under the karaoke song.
+    const kept = copySourceAnalysisUpdate({
+      ...libraryRecord,
+      trackId: input.trackId,
+      analysis:
+        input.analysis ??
+        (input.status === 'analyzing' && input.trackId === libraryRecord.trackId
+          ? libraryRecord.analysis
+          : undefined),
+    });
+    if (kept) {
+      libraryRecord = kept;
+    }
+    return;
+  }
   const next = copySourceAnalysisUpdate({
     ...latest,
     trackId: input.trackId,
@@ -63,22 +163,11 @@ export const publishDspSourceAnalysis = (input: IInputSourceAnalysis): void => {
       (input.status === 'analyzing' && input.trackId === latest.trackId
         ? latest.analysis
         : undefined),
-    epoch: input.trackId !== latest.trackId ? latest.epoch + 1 : latest.epoch,
   });
   if (!next) {
     return;
   }
   latest = next;
-  publish();
-};
-
-/** Seeks/replay need an epoch even when the track identity stays the same. */
-export const markDspSourceBoundary = (trackId?: string): void => {
-  // A new track identity advances its own epoch in publishDspSourceAnalysis.
-  if (trackId !== undefined && trackId !== latest.trackId) {
-    return;
-  }
-  latest = { ...latest, epoch: latest.epoch + 1 };
   publish();
 };
 

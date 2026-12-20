@@ -36,22 +36,14 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   // window rather than guessed: this capsule was 32 tall and one pixel wider
   // on the left, which is exactly enough to read as "nearly the same" and
   // therefore as wrong.
-  height: 26px;
+  height: $control-height-xs;
   align-items: center;
   gap: 6px;
   padding: 0 3px 0 8px;
-  border: 1px solid $border-control;
   border-radius: $radius-xs;
-  background: $surface-control;
   transition: $transition-control;
-
-  // Focus lights the EDGE, not the fill. A field that repaints when the
-  // caret lands in it is a field that changes colour for typing in — and it
-  // was a different colour from its own resting face, so two search boxes
-  // side by side looked like two kinds of control the moment one was used.
-  &:focus-within {
-    border-color: $border-field-focus;
-  }
+  @include field-surface;
+  @include field-focus;
 
   // A pill, open or shut.
   //
@@ -136,7 +128,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     height: 11px;
     flex: 0 0 auto;
     fill: none;
-    stroke: rgba($edge-tint, 0.4);
+    stroke: color-mix(in srgb, $edge-tint 40%, transparent);
     stroke-linecap: round;
     stroke-width: 1.5;
   }
@@ -155,11 +147,9 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   justify-content: center;
   margin-right: 4px;
   padding: 0;
-  border: none;
-  border-radius: 50%;
-  background: none;
-  color: $text-faint;
+  border-radius: $radius-xs;
   cursor: pointer;
+  @include button-plain;
 
   svg {
     width: 8px;
@@ -169,28 +159,18 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     stroke-linecap: round;
     stroke-width: 1.8;
   }
-
-  &:hover {
-    background: rgba($white, 0.1);
-    color: $text-primary;
-  }
 }
 
 .library-search__forget-all {
   width: 100%;
   margin-top: 3px;
   padding: 5px 8px;
-  border: none;
-  border-top: 1px solid rgba($edge-tint, 0.08);
-  background: none;
-  color: $text-faint;
   font-size: $text-micro;
   text-align: left;
   cursor: pointer;
-
-  &:hover {
-    color: $text-primary;
-  }
+  @include button-plain;
+  // The menu's own rule above it, after the tier's edge so it stands.
+  border-top-color: $menu-rule;
 }
 
 .library-search__icon {
@@ -198,7 +178,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   height: 12px;
   flex: 0 0 auto;
   fill: none;
-  stroke: rgba($edge-tint, 0.55);
+  stroke: color-mix(in srgb, $edge-tint 55%, transparent);
   stroke-linecap: round;
   stroke-width: 1.6;
 }
@@ -243,19 +223,10 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   flex: 0 0 auto;
   place-items: center;
   padding: 0;
-  color: $text-muted;
-  border: 0;
-  border-radius: 50%;
-  background: none;
+  border-radius: $radius-xs;
   cursor: pointer;
   transition: $transition-control;
-
-  &:hover,
-  &:focus-visible {
-    color: $secondary-light;
-    background: color-mix(in srgb, $secondary-default 16%, transparent);
-    outline: none;
-  }
+  @include button-plain;
 }
 
 .library-search__clear-icon {
@@ -350,16 +321,19 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   gap: 1px;
   text-align: left;
 
-  &:hover,
-  &:focus-visible {
-    border-color: color-mix(in srgb, $secondary-light 30%, transparent);
-    background: color-mix(in srgb, $secondary-default 10%, transparent);
-    outline: none;
+  // A row of the menu: the hover tint, the lit tint when it is the folder
+  // searched, no edge of its own.
+  &:hover {
+    background: $fill-hover;
   }
 
   &.is-active {
-    border-color: color-mix(in srgb, $secondary-light 42%, transparent);
-    background: color-mix(in srgb, $secondary-default 16%, transparent);
+    color: $secondary-light;
+    background: $fill-lit;
+  }
+
+  &:focus-visible {
+    @include focus-ring;
   }
 }
 
@@ -373,29 +347,16 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   font-size: $text-small;
 }
 
-// The folders inside the one that is open, above the files that are loose in
-// it. Separated by a line for the reason the header above it is separated
-// from the table: two lists in one panel, and one of them is somewhere to go
-// rather than something to play.
-.library-detail__children {
+// A folder that only leads to other folders: the list of them is the whole
+// panel, so it takes the whole panel. A folder that holds songs as well lists
+// its folders ahead of them in its one table (`libraryFoldersAhead`): the two
+// boxes this used to draw, each with its own scrollbar and a line between
+// them, are gone (Ivan, 2026-11-15, option A of the mockups).
+.library-detail__children.is-only {
   display: flex;
   min-height: 0;
-  flex-direction: column;
-  padding-bottom: $spacing-s;
-  border-bottom: 1px solid $border-panel;
-  margin-bottom: $spacing-s;
-}
-
-// A folder that only leads to other folders: the list of them is the whole
-// panel, so it takes the whole panel. Left at its own height it sat four rows
-// deep with its own scrollbar under half a screen of nothing — and the line
-// under it divided the list from an empty space, which is not a division
-// worth drawing.
-.library-detail__children.is-only {
   flex: 1 1 auto;
-  padding-bottom: 0;
-  border-bottom: none;
-  margin-bottom: 0;
+  flex-direction: column;
 }
 
 // Where this record lives on disk, under its name. Muted, and truncating from
@@ -427,67 +388,20 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   color: $text-faint;
 }
 
-// *** Up next *****************************************************************
-//
-// The queue, said out loud. It is assembled from whatever list is on screen
-// and re-aimed whenever the view changes, and until now the only way to learn
-// what it held was to wait and hear.
-//
-// Absolutely placed against the tab rather than laid out as a column beside
-// it: this section is already the positioning frame for the floating scan
-// pane, and `has-up-next` reserves the strip on the right so nothing runs
-// underneath. A wrapper element around every other child would be a large
-// edit for the same picture.
-// The strip it stands in, plus the gap between it and the shelf. Folded it
-// gives all of that back but the width of its own tab.
-// The panel's width plus the splitter's, and nothing else.
-//
-// 12px is the graph divider's rule taken sideways: `.pane-resizer` is exactly
-// as thick as the gap the workspace already leaves between two cards, so it
-// sits IN that gap rather than adding to it. Here the same — the splitter is
-// the space between the shelf and the queue, not a third thing between them.
-// The strip the queue stands in: the panel, the gap between it and the shelf,
-// and the panel's own inset from the card.
-//
-// Held as a margin on each VIEW rather than as padding on the card, and the
-// reason is a rule of container queries rather than a matter of taste: an
-// element is not its own ancestor, so `@container library` can never restyle
-// the box that declares the container. The card declares it. Its padding is
-// therefore unreachable from the very query that has to release the strip when
-// the tab gets narrow — see the 900px block — while its children are not.
-//
-// The card keeps its own 12px padding-right underneath, so the total clearance
-// is the same as when this was `padding-right: calc(width + 12 + inset)`.
-.library-workspace.has-up-next
-  > *:not(.library-up-next):not(.library-up-next__splitter):not(
-    .library-toolbar-row
-  ) {
-  margin-right: calc(var(--up-next-width, 260px) + var(--up-next-inset));
-}
-
-// Folded there is no panel to reserve for: `has-up-next` comes off the
-// section entirely and the shelf has the whole width back. The chip in the
-// folder row is the way in.
-
-// *** The fold ****************************************************************
+// *** The queue's fold *******************************************************
 //
 // THE QUEUE FOLDS THE WAY THE PLUS TAB'S RAIL DOES (`PlusRail.scss`), and the
-// way karaoke's playlist does beside its stage: the panel closes towards the
+// way karaoke's playlist does beside its stage: the column closes towards the
 // edge it stands against on the same length and curve, its contents leave
-// before it narrows and come back once there is room, and the shelf gives up
-// its strip — and takes it back — in the same movement. No pin and no
-// opening on hover; the fold is only ever the chip's or the header's.
-//
-// It used to be unmounted, and only its arrival was animated, because the
-// strip came back the instant it was folded and a panel sliding away over a
-// shelf already laid out underneath it would have disagreed with it. Both
-// move together now, so the panel stays mounted, inert while folded
-// (`LibraryUpNext`).
+// before it narrows and come back once there is room, and the shelf takes the
+// width back in the same movement — it is a grid column, so the shelf follows
+// it frame by frame with no transition of its own. No pin and no opening on
+// hover; the fold is only ever the chip's or the header's.
 //
 // Reduced motion shortens it rather than removing it, as the rail does: a
-// shelf that jumps a quarter of the card sideways reads as the layout
-// breaking. `--up-next-chrome` is the full-screen slide out of the picture's
-// way (below), which reduced motion does remove.
+// shelf that jumps a fifth of the card sideways reads as the layout breaking.
+// `--up-next-chrome` is the full-screen slide out of the picture's way, which
+// reduced motion does remove.
 .library-workspace {
   --up-next-move: #{$motion-slow};
   --up-next-settle: #{$motion-base};
@@ -500,29 +414,11 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   }
 }
 
-// The shelf, the video and every other view give the strip up and take it
-// back as the panel moves. None of them has a transition of its own to be
-// replaced by this; the toolbar row and the queue's own pieces are left out.
-//
-// Not while the panel's edge is dragged, which moves the shelf under the
-// pointer: a transition there would trail every movement by the length of a
-// fold. Said in this selector rather than overridden by another one, which
-// this many `:not()`s would outrank.
-//
-// `is-resizing-up-next` is the card saying so (`LibraryWorkspace`). It was
-// `:has(.library-up-next__splitter .is-dragging)`, and a queue row being
-// dragged wears `is-dragging` too, so picking one up or putting it down made
-// the browser ask the card's whole subtree again: measured in Chromium on a
-// windowed list of 14,000 rows, 9 ms of style work each time against 0.2 ms
-// with the class, and a scroll 1.2-1.8x the style work.
-.library-workspace:not(.is-resizing-up-next)
-  > *:not(.library-up-next):not(.library-up-next__splitter):not(
-    .library-toolbar-row
-  ):not(.library-up-next__chip--over-video) {
-  transition: margin-right var(--up-next-move) $ease-out;
-}
-
-// And the panel's own width follows the same drag.
+// The column's width follows a drag of its edge at once: a transition there
+// would trail every movement by the length of a fold. `is-resizing-up-next`
+// is the card saying so (`LibraryWorkspaceView`) — it was a `:has()` on the
+// splitter's own class, and a queue row being dragged wears that class too,
+// which made the browser ask the card's whole subtree again at every pick-up.
 .library-workspace.is-resizing-up-next .library-up-next {
   transition: none;
 }

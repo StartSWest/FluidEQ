@@ -18,7 +18,10 @@ export type TDspSection =
   | 'denoise'
   | 'deEsser'
   | 'crossfade'
+  | 'headset'
+  | 'curve'
   | 'eq'
+  | 'knobEq'
   | 'footsteps'
   | 'exciter'
   | 'bassForge'
@@ -30,6 +33,22 @@ export type TDspSection =
   | 'master';
 
 /**
+ * Every page but the Curve filter's: the stages the rack itself holds, each
+ * with its settings and its switch in the rack. The Curve is the Preset
+ * layer, a curve in the main EQ (`presetCurve.ts`): it has a page on the
+ * rail, and its switch and strength are the layer's own.
+ */
+/**
+ * The pages that are no stage of the rack: the Curve and the headphone
+ * correction, each a layer of the main EQ with its own switch, playing with
+ * the rack off and under Equalizer APO alike.
+ */
+export type TRackStage = Exclude<TDspSection, 'curve' | 'headset'>;
+
+export const isRackStage = (section: TDspSection): section is TRackStage =>
+  section !== 'curve' && section !== 'headset';
+
+/**
  * The rack's visible workflow, with the output boundary fixed last.
  *
  * This list chooses pages; it does not schedule samples. The native chain owns
@@ -37,9 +56,15 @@ export type TDspSection =
  * change the sound by accident.
  */
 export const DSP_SECTIONS: { id: TDspSection; labelKey: TranslationKey }[] = [
-  { id: 'normalizer', labelKey: 'dsp.normalizer.title' },
-  // Beside the Normalizer rather than beside the creative stages: both of
-  // these fix the source, and the rack reads as repair-then-colour.
+  // The Curve first, the sound's base before anything that shapes it (Ivan,
+  // 2026-12-13: "why is the curve in that position, shall it not be the
+  // first?"; it had stood just before the Equaliser since "One Curve
+  // filter", 12-02). A layer of the main EQ, listed where it reads, not
+  // where it plays: the main EQ runs after the rack on either engine
+  // (`presetCurve.ts`), and the rack's TONE trailer limits through it.
+  { id: 'curve', labelKey: 'dsp.curve.title' },
+  // First of the rack's own under the Curve: Denoise fixes the source, and
+  // the rack reads as repair-then-colour.
   { id: 'denoise', labelKey: 'dsp.denoise.title' },
   // Beside Denoise, where the audio runs (`chain_process_deesser` follows the
   // restoration): a harsh S is a fault of the recording, mended before any
@@ -52,6 +77,9 @@ export const DSP_SECTIONS: { id: TDspSection; labelKey: TranslationKey }[] = [
   // rack's two synthesis stages just made.
   { id: 'bassForge', labelKey: 'dsp.bassForge.title' },
   { id: 'eq', labelKey: 'dsp.eq.title' },
+  // Right after the Equaliser, where the audio runs (`chain_process_knob_eq`):
+  // the listener's other equaliser, played on knobs and by ear.
+  { id: 'knobEq', labelKey: 'dsp.knobEq.title' },
   // The Game filter (`footsteps`) runs after the EQ and before Bass Punch
   // (`chain_process_footsteps`) but has no page here: it is tuned per game,
   // on the Gaming tab, inside each game's own sound (Ivan, 2026-11-02). Its
@@ -71,8 +99,43 @@ export const DSP_SECTIONS: { id: TDspSection; labelKey: TranslationKey }[] = [
   // far, the ceiling still catches (`compander.h`).
   { id: 'dynamics', labelKey: 'dsp.dynamics.title' },
   { id: 'maximizer', labelKey: 'dsp.maximizer.title' },
-  { id: 'master', labelKey: 'dsp.master.title' },
 ];
+
+/**
+ * The source level, first in the audio and first on the rail, but in a group
+ * of its own like the crossfade: no preset switches it or carries it, and
+ * changing it keeps the preset's name (Ivan, 2026-11-15: "es una opción
+ * separada de los presets"). Listed among the filters, its lamp read as one
+ * more stage the chain owned.
+ */
+export const DSP_LEVEL_SECTIONS: {
+  id: TDspSection;
+  labelKey: TranslationKey;
+}[] = [{ id: 'normalizer', labelKey: 'dsp.normalizer.title' }];
+
+/**
+ * The headphone correction, in a group of its own under the source level
+ * and over the filters (Ivan, 2026-12-13: "headset correction should have
+ * its own group below the source level", "not inside the filters group"):
+ * it fits the headphones on, not the music, and no chain carries it.
+ */
+export const DSP_HEADSET_SECTIONS: {
+  id: TDspSection;
+  labelKey: TranslationKey;
+}[] = [{ id: 'headset', labelKey: 'gaming.stage.headset' }];
+
+/**
+ * The output level, last in the audio and in a group of its own under the
+ * filters, as the Normalizer's is over them: the Master is the listener's
+ * final level and ceiling, so no preset switches it or carries it, and
+ * changing it keeps the preset's name (Ivan, 2026-11-26: "separate the
+ * Master from the preset and from the UI like the Normalizer, so users can
+ * have it enabled for all presets").
+ */
+export const DSP_OUTPUT_SECTIONS: {
+  id: TDspSection;
+  labelKey: TranslationKey;
+}[] = [{ id: 'master', labelKey: 'dsp.master.title' }];
 
 /** Playback transitions are configured here, but are not DSP filter stages. */
 export const DSP_PLAYBACK_SECTIONS: {

@@ -26,12 +26,14 @@ SPDX-License-Identifier: GPL-3.0-or-later
  *     Asks nothing of the listener and touches no audio.
  *
  *   FluidEQ-Engine --config <dir> [--parent-pid <pid>] [--analysis <socket>]
+ *                  [--voice-runtime <dylib>]
  *     The engine. Reads the configuration the app writes in <dir>, runs it
  *     on every app's sound, writes what it is doing beside <dir> for the app
  *     to read (`status_report.h`), answers the app's display on <socket>
- *     (`mac_analysis_link.h`), and stops when its standard input closes or
- *     its parent exits — so it cannot outlive FluidEQ and keep a Mac's
- *     sound.
+ *     (`mac_analysis_link.h`), runs the rack's Voice module in the ONNX
+ *     Runtime at <dylib> when one is given, and stops when its standard
+ *     input closes or its parent exits — so it cannot outlive FluidEQ and
+ *     keep a Mac's sound.
  *
  *   FluidEQ-Engine --measure <hz> --config <dir> --device <uid> [--name <n>]
  *     The same resolver and the same graph, offline: a tone through the
@@ -180,7 +182,7 @@ constexpr const char* kUsage =
     "       FluidEQ-Engine --set-default-output <uid>\n"
     "       FluidEQ-Engine --audio-permission\n"
     "       FluidEQ-Engine --config <dir> [--parent-pid <pid>] "
-    "[--analysis <socket>]\n"
+    "[--analysis <socket>] [--voice-runtime <dylib>]\n"
     "       FluidEQ-Engine --measure <hz> --config <dir> --device <uid> "
     "[--name <name>]\n";
 
@@ -245,8 +247,10 @@ int main(int argc, char** argv) {
   if (const char* socket = option(argc, argv, "--analysis")) {
     analysis = std::make_unique<fluideq_engine::AnalysisLink>(socket);
   }
+  const char* voice_runtime = option(argc, argv, "--voice-runtime");
   fluideq_mac::Engine engine(fluideq_engine::wide_path(config),
-                             analysis.get());
+                             analysis.get(),
+                             voice_runtime != nullptr ? voice_runtime : "");
   // Set once the watch exists; Core Audio can report a device change before
   // then, and that wake is covered by the one `start` makes itself.
   std::atomic<fluideq_mac::DirWatch*> watching{nullptr};
@@ -255,6 +259,17 @@ int main(int argc, char** argv) {
       watch->wake();
     }
   };
+  // A level being worked out asks, between its passes, whether to give way:
+  // to the engine stopping, or to a newer write of the configuration.
+  engine.give_way_to(
+      [&watching] {
+        fluideq_mac::DirWatch* watch = watching.load();
+        return watch == nullptr || watch->stop_requested();
+      },
+      [&watching] {
+        fluideq_mac::DirWatch* watch = watching.load();
+        return watch != nullptr && watch->change_pending();
+      });
   // Sound first coming through is worth a status, and the I/O thread may do
   // nothing about it but wake the thread that writes one.
   fluideq_mac::SystemTap tap(engine, wake);

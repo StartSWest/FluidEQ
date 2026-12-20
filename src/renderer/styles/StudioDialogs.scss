@@ -114,6 +114,92 @@ it under the terms of the GNU General Public License version 3 or later.
   }
 }
 
+// What it starts with: two pictures side by side, the chosen one in the
+// accent. The whole card is the radio.
+.studio-new__starts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.studio-new__start {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  min-width: 0;
+  padding: 6px 6px 10px;
+  border: 1px solid $border-control;
+  border-radius: $radius-s;
+  background: $surface-control;
+  cursor: pointer;
+  transition: $transition-control;
+
+  &:hover {
+    border-color: $border-control-hover;
+    background: $surface-control-hover;
+  }
+
+  &:has(:checked) {
+    border-color: $secondary-default;
+    background: color-mix(in srgb, $secondary-default 14%, transparent);
+  }
+
+  &:has(:focus-visible) {
+    @include focus-ring;
+  }
+
+  input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: inherit;
+  }
+}
+
+.studio-new__start-picture {
+  display: block;
+  overflow: hidden;
+  margin-bottom: 6px;
+  border-radius: $radius-xs;
+  background: $surface-well;
+  aspect-ratio: 5 / 2;
+
+  svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+}
+
+.studio-new__blank-edge {
+  fill: none;
+  stroke: color-mix(in srgb, $edge-tint 32%, transparent);
+  stroke-dasharray: 5 4;
+}
+
+.studio-new__blank-plus {
+  fill: none;
+  stroke: $text-muted;
+  stroke-linecap: round;
+  stroke-width: 2;
+}
+
+.studio-new__start-name {
+  padding-inline: 4px;
+  color: $text-primary;
+  font-size: $text-body;
+  font-weight: $weight-semibold;
+}
+
+.studio-new__start-about {
+  padding-inline: 4px;
+  color: $text-muted;
+  font-size: $text-small;
+  line-height: 1.4;
+}
+
 .studio-new__where {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;

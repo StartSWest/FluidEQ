@@ -5,14 +5,18 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { parseCssColour } from '../../../utils/oklab';
-import { HALO_INNER, HALO_REACH, HALO_STOPS } from '../../terraceNight';
+import {
+  DAY_HALO_STOPS,
+  HALO_INNER,
+  HALO_REACH,
+  HALO_STOPS,
+} from '../../nightSurfaces';
 
 /**
- * The night skies of the terrace and the skyline on the GPU, the parts the
- * two share (`terraceLook.ts`, `skylineLook.ts`): hundreds of square stars
- * found through a grid rather than asked about one by one, the moon's halo
- * as `terraceNight.ts` paints it for both, and circles by the row — the
- * craters, the clouds.
+ * The skyline's night sky on the GPU (`skylineLook.ts`): hundreds of square
+ * stars found through a grid rather than asked about one by one, the moon's
+ * halo as `nightSurfaces.ts` paints it on the page, and circles by the row —
+ * the craters.
  */
 
 const f = (value: number) => value.toFixed(6);
@@ -89,9 +93,16 @@ export const nightStarGrid = <TStar extends INightStar>(
 
 export type NightStarGrid = ReturnType<typeof nightStarGrid>;
 
-/** The moon's halo, stop to stop, blended straight as a canvas blends it. */
-const haloInk = () => {
-  const stops = HALO_STOPS.map(({ at, colour }) => {
+/**
+ * A halo, stop to stop, blended straight as a canvas blends it: the moon's
+ * by night, the sun's on a light window (`DAY_HALO_STOPS`), as `haloStops`
+ * chooses for the page.
+ */
+const haloInk = (
+  name: string,
+  from: readonly { at: number; colour: string }[],
+) => {
+  const stops = from.map(({ at, colour }) => {
     const { rgb, alpha } = glslInk(colour);
     return { at, value: `vec4(${rgb}, ${f(alpha)})` };
   });
@@ -100,11 +111,18 @@ const haloInk = () => {
     return mix(${stops[index].value}, ${stop.value}, (t - ${f(stops[index].at)}) / ${f(Math.max(1e-6, stop.at - stops[index].at))});
   }`,
   );
-  return `vec4 nightHaloInk(float t) {
+  return `vec4 ${name}(float t) {
   ${pieces.join('\n  ')}
   return ${stops[stops.length - 1].value};
 }`;
 };
+
+/**
+ * One of two fixed inks by the window's side (`lookOnLight`): a night
+ * scene's own colour on a dark window, its day colour on a light one.
+ */
+export const dayOrNight = (day: string, night: string): string =>
+  `(lookOnLight() ? ${glslInk(day).rgb} : ${glslInk(night).rgb})`;
 
 export const NIGHT_GLSL = `
 // A box's signed distance: its middle, and half its size.
@@ -159,34 +177,11 @@ vec2 nightStars(vec2 q, int starRow, int cellRow, vec4 grid, ivec2 cells) {
   return cover;
 }
 
-// The same grid holding streaks rather than stars: each a line from where
-// it stands up by its length (z), in one of three layers (w). How far q
-// is from the nearest streak of each layer.
-vec3 nightStreaks(vec2 q, int starRow, int cellRow, vec4 grid, ivec2 cells) {
-  ivec2 home = ivec2(floor((q - grid.xy) / grid.zw));
-  vec3 near = vec3(1e5);
-  for (int k = 0; k < 9; k++) {
-    ivec2 cell = home + ivec2(k % 3 - 1, k / 3 - 1);
-    if (cell.x < 0 || cell.y < 0 || cell.x >= cells.x || cell.y >= cells.y) {
-      continue;
-    }
-    vec4 span = texelFetch(uLookData, ivec2(cell.y * cells.x + cell.x, cellRow), 0);
-    int start = int(span.x + 0.5);
-    int count = int(span.y + 0.5);
-    for (int s = 0; s < 32; s++) {
-      if (s >= count) {
-        break;
-      }
-      vec4 streak = texelFetch(uLookData, ivec2(start + s, starRow), 0);
-      float d = dsToSegment(q, streak.xy, streak.xy - vec2(0.0, streak.z));
-      int layer = int(streak.w + 0.5);
-      near[layer] = min(near[layer], d);
-    }
-  }
-  return near;
+${haloInk('nightHaloMoon', HALO_STOPS)}
+${haloInk('nightHaloSun', DAY_HALO_STOPS)}
+vec4 nightHaloInk(float t) {
+  return lookOnLight() ? nightHaloSun(t) : nightHaloMoon(t);
 }
-
-${haloInk()}
 
 // The moon's halo at q, straight: its colour and how solid, before the
 // strength it is laid down at.

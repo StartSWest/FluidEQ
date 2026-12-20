@@ -57,14 +57,20 @@ const neonDrift: IGameProfile = {
 
 describe('the profiles page', () => {
   it('says on each card what its profile does, in the Game filter’s own numbers', () => {
-    render(<GamingProfilesView games={[neonDrift]} onUse={jest.fn()} />);
+    render(
+      <GamingProfilesView
+        games={[neonDrift]}
+        onUse={jest.fn()}
+        onUseShared={jest.fn()}
+      />,
+    );
     const competitive = within(cardOf('Competitive'));
     expect(competitive.getByText('Curve · Competitive')).toBeInTheDocument();
-    // Lift 0.85 of Footsteps' 10 dB, Voices 0.3 of 6, Environment -0.4 of 9.
+    // Lift 0.85 of Footsteps' 10 dB; the new factory pick leaves voices and
+    // environment as mixed, rather than advertising background gain riding.
     // The page's text is matched with its spaces collapsed to one.
     expect(competitive.getByText(/^\+8\.5\sdB$/)).toBeInTheDocument();
-    expect(competitive.getByText(/^\+1\.8\sdB$/)).toBeInTheDocument();
-    expect(competitive.getByText(/^-3\.6\sdB$/)).toBeInTheDocument();
+    expect(competitive.getAllByText(/^0\sdB$/)).toHaveLength(2);
     expect(competitive.getByText('Pinpoint')).toBeInTheDocument();
     expect(
       competitive.getByText(/Neon Drift started from it/),
@@ -78,7 +84,13 @@ describe('the profiles page', () => {
   });
 
   it('narrows the cards and the filters’ counts to a search, whatever its accents', () => {
-    render(<GamingProfilesView games={[]} onUse={jest.fn()} />);
+    render(
+      <GamingProfilesView
+        games={[]}
+        onUse={jest.fn()}
+        onUseShared={jest.fn()}
+      />,
+    );
     const search = screen.getByRole('searchbox', {
       name: 'Search profiles and games',
     });
@@ -103,7 +115,13 @@ describe('the profiles page', () => {
   });
 
   it('says when nothing matches, and clears the search from there', () => {
-    render(<GamingProfilesView games={[]} onUse={jest.fn()} />);
+    render(
+      <GamingProfilesView
+        games={[]}
+        onUse={jest.fn()}
+        onUseShared={jest.fn()}
+      />,
+    );
     const search = screen.getByRole('searchbox', {
       name: 'Search profiles and games',
     });
@@ -123,7 +141,9 @@ describe('the profiles page', () => {
 
   it('says how to fill an empty Yours, and offers each profile for a game', () => {
     const onUse = jest.fn();
-    render(<GamingProfilesView games={[]} onUse={onUse} />);
+    render(
+      <GamingProfilesView games={[]} onUse={onUse} onUseShared={jest.fn()} />,
+    );
     expect(screen.getByText(/None yet\. Tune a game/)).toBeInTheDocument();
     fireEvent.click(
       within(cardOf('Battle royale')).getByRole('button', {

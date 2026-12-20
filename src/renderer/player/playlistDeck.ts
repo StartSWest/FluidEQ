@@ -37,6 +37,12 @@ export interface IPlaylistDeck {
   toggleFavorite: (trackId: string) => void;
   /** A new playlist of these songs, as the Library's own picker makes one. */
   create: (name: string, trackIds: readonly string[]) => void;
+  /** Puts a playlist's songs after what is already in Up next. */
+  queue: (playlistId: string) => void;
+  /** Renames a playlist of the listener's; Favourites keeps its name. */
+  rename: (playlistId: string, name: string) => void;
+  /** Deletes a playlist of the listener's; its songs stay in the Library. */
+  remove: (playlistId: string) => void;
 }
 
 let deck: IPlaylistDeck | undefined;
@@ -65,9 +71,16 @@ export const usePlaylistDeck = (): IPlaylistDeck | undefined =>
  */
 export const usePublishedPlaylistDeck = (
   playTracks: (trackIds: readonly string[], startTrackId: string) => void,
+  appendToQueue: (trackIds: readonly string[]) => number,
 ) => {
-  const { playlists, isFavorite, toggleFavorite, createPlaylist } =
-    usePlaylists();
+  const {
+    playlists,
+    isFavorite,
+    toggleFavorite,
+    createPlaylist,
+    renamePlaylist,
+    deletePlaylist,
+  } = usePlaylists();
   // Each playlist's first song, asked for by id and nothing else: the
   // playlists hold ids, and a cover is all the page needs of a song.
   const firstIds = useMemo(
@@ -102,13 +115,26 @@ export const usePublishedPlaylistDeck = (
       isFavorite,
       toggleFavorite,
       create: createPlaylist,
+      queue: (playlistId) => {
+        const trackIds =
+          playlists.find((playlist) => playlist.id === playlistId)?.trackIds ??
+          [];
+        if (trackIds.length > 0) {
+          appendToQueue(trackIds);
+        }
+      },
+      rename: renamePlaylist,
+      remove: deletePlaylist,
     });
   }, [
+    appendToQueue,
     createPlaylist,
+    deletePlaylist,
     firsts,
     isFavorite,
     playTracks,
     playlists,
+    renamePlaylist,
     toggleFavorite,
   ]);
   useEffect(() => () => setDeck(undefined), []);

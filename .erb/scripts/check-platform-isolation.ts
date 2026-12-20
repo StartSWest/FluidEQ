@@ -92,11 +92,32 @@ const ALLOWED = new Map<string, IAllowance>([
     },
   ],
   [
-    'native/dsp-core/src/denoise_voice.cpp',
+    'native/dsp-core/src/denoise_voice_model.cpp',
     {
       reason:
-        'LoadLibrary/dlopen shim: the ONNX Runtime is loaded by path at runtime, and the POSIX half is what macOS and Linux both take',
-      expected: 7,
+        "LoadLibrary/dlopen shim: the ONNX Runtime is loaded by path at runtime, and the POSIX half is what macOS and Linux both take; and the worker's Windows audio class, which does nothing anywhere else",
+      expected: 6,
+    },
+  ],
+  [
+    'native/dsp-core/src/denoise_voice_model.h',
+    {
+      reason: 'the library handles that shim and that class keep',
+      expected: 4,
+    },
+  ],
+  [
+    'native/dsp-core/tests/voice_alignment_test.cpp',
+    {
+      reason: 'the same LoadLibrary/dlopen shim, for the model under test',
+      expected: 5,
+    },
+  ],
+  [
+    'native/dsp-core/tests/voice_handover_test.cpp',
+    {
+      reason: 'the same LoadLibrary/dlopen shim, for the model under test',
+      expected: 5,
     },
   ],
   [
@@ -176,8 +197,12 @@ const SINGLE_PLATFORM_PROGRAMS = new Map<string, string>([
     "the FluidEQ Engine on macOS: every app's sound through a Core Audio process tap",
   ],
   [
-    'native/wallpaper/',
-    'the desktop visualizer helper, which parents a window behind Explorer',
+    'native/mac-process-meter/',
+    'the Processes list meter on macOS, which reads libproc and IOKit',
+  ],
+  [
+    'native/mac-games/',
+    "game profiles' watcher on macOS, which NSWorkspace tells of the program in front",
   ],
   ['native/lighting-host/', 'Windows Dynamic Lighting through C++/WinRT'],
   ['native/process-meter/', 'the Processes list meter, which reads psapi'],

@@ -35,6 +35,8 @@ interface IDspDimensionCardProps {
   dimension: IDimensionSettings;
   onPatch: (next: IDimensionSettings) => void;
   onCommit: () => void;
+  /** The stage's power switch, the same edit as the rail's (`dspStageSwitch`). */
+  onToggle: () => void;
 }
 
 /**
@@ -125,6 +127,7 @@ const DspDimensionCard = ({
   dimension,
   onPatch,
   onCommit,
+  onToggle,
 }: IDspDimensionCardProps) => {
   const { t } = useTranslation();
   const sampleRate = useDspSampleRate();
@@ -144,10 +147,7 @@ const DspDimensionCard = ({
       id="dsp-dimension"
       titleKey="dsp.dimension.title"
       isEnabled={dimension.enabled}
-      onToggle={() => {
-        onPatch({ ...dimension, enabled: !dimension.enabled });
-        onCommit();
-      }}
+      onToggle={onToggle}
       toolbar={
         <DspDimensionBar
           dimension={dimension}
@@ -160,9 +160,11 @@ const DspDimensionCard = ({
 
       <div className="dsp-dimension-controls">
         <div className="dsp-dimension-group">
-          <span className="dsp-dimension-group-name">
-            {t('dsp.dimension.groupWidth')}
-          </span>
+          <div className="dsp-band-head">
+            <span className="dsp-band-title">
+              {t('dsp.dimension.groupWidth')}
+            </span>
+          </div>
           <div className="dsp-dimension-group-dials">
             {/* Bass stops at unity, and the dial says so by not going further:
                 low frequencies carry the energy and none of the localisation,
@@ -207,9 +209,11 @@ const DspDimensionCard = ({
         </div>
 
         <div className="dsp-dimension-group">
-          <span className="dsp-dimension-group-name">
-            {t('dsp.dimension.groupShape')}
-          </span>
+          <div className="dsp-band-head">
+            <span className="dsp-band-title">
+              {t('dsp.dimension.groupShape')}
+            </span>
+          </div>
           <div className="dsp-dimension-group-dials">
             <Dial
               labelKey="dsp.dimension.lowHz"

@@ -11,6 +11,7 @@ import type { TAmbientPictures } from '../ambient/ambientPictures';
 import { setStudioAmbientValues } from '../ambient/ambientStore';
 import useAmbientPictures from '../ambient/useAmbientPictures';
 import type { IStudioBaseline } from './useStudioBaseline';
+import useResetUndo from './useResetUndo';
 
 const valuesOf = (pack: IScenePack | undefined): Record<string, number> =>
   Object.fromEntries(
@@ -35,6 +36,8 @@ export interface IStudioAmbientTuning {
   setValue: (id: string, value: number) => void;
   commit: () => void;
   reset: () => void;
+  /** Present right after a Reset, until a slider moves (`useResetUndo.ts`). */
+  undo?: () => void;
 }
 
 /**
@@ -126,11 +129,20 @@ export default function useStudioAmbientTuning(
     ]),
   );
 
+  const moved = params.some((param) =>
+    differs(atReset[param.id], values[param.id] ?? param.value),
+  );
+  const apply = (next: Record<string, number>) => {
+    setPending(next);
+    write(next);
+  };
+  const undo = useResetUndo<Record<string, number>>(project, !moved, apply);
+
   // Not memoised: `atReset` is a fresh object on every render, so a memo
   // would be rebuilt every render anyway.
   const reset = () => {
-    setPending(atReset);
-    write(atReset);
+    undo.remember({ ...values });
+    apply(atReset);
   };
 
   return {
@@ -139,11 +151,10 @@ export default function useStudioAmbientTuning(
     pictures,
     ...(pack?.swatch[0] ? { sky: pack.swatch[0] } : {}),
     values,
-    canReset: params.some((param) =>
-      differs(atReset[param.id], values[param.id] ?? param.value),
-    ),
+    canReset: moved,
     setValue,
     commit,
     reset,
+    ...(undo.undo ? { undo: undo.undo } : {}),
   };
 }

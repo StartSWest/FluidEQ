@@ -49,7 +49,12 @@ class Controller {
   Controller(const Controller&) = delete;
   Controller& operator=(const Controller&) = delete;
 
-  /** The watch thread, on every wake. */
+  /**
+   * The watch thread, on every wake: follows the output and the
+   * configuration, then has the engine work out the level its newest graph
+   * waits for (`Engine::settle_level`) — after the sound has started and the
+   * app has been told, never before.
+   */
   void refresh();
 
   /** The sound goes straight to the output; nothing is left running. */
@@ -59,6 +64,8 @@ class Controller {
   static OSStatus property_changed(AudioObjectID object, UInt32 count,
                                    const AudioObjectPropertyAddress* addresses,
                                    void* context);
+  /** The output, the configuration, the tap and the status: one pass. */
+  void follow();
   void listen_to(AudioObjectID device) noexcept;
   /**
    * Whether any app but this engine is playing, listening from here on to

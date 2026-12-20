@@ -55,13 +55,14 @@ import { createSongProgramme } from './songProgramme';
 import { resetEngineAtSessionEnd, resetEngineForQuit } from './engineQuitReset';
 import { startEngineOwnerPipe } from './engineOwnerPipe';
 import startEngineAnalysisPipe, {
-  readEngineProcesses,
+  measureEngineProcesses,
 } from './engineAnalysisPipe';
 import { createProcessMeter } from './processMeter';
+import { chatRelayHostPid } from './studioChat/chatRelayClient';
 import ChannelEnum from '../common/channels';
 import { IState, OUTPUT_STATE_CHANGED_EVENT } from '../common/constants';
 import { TSuccess } from '../renderer/utils/equalizerApi';
-import { syncOpraDatabase } from './opraUpdater';
+import { logOpraSyncFailure, syncOpraDatabase } from './opraUpdater';
 import { setUpVideoBrowser } from './videoBrowser';
 import {
   beginQuit,
@@ -75,18 +76,26 @@ import { consumeUnattendedRestart } from './unattendedUpdate';
 import { accountComeBackSteps, createComeBackWatch } from './comeBackSignals';
 import { createMainWindowFactory } from './mainWindow';
 import createAppActivation from './appActivation';
+import { startCrashDumps } from './crashDumps';
 import { installCrashLogging } from './crashRecovery';
+import { showStartFailureReport } from './startFailureReport';
+import { START_REPORT_ARGUMENT } from './startFailures';
 import { createApoAdoption } from './apoAdopt';
 import { registerTransferIpc } from './ipc/transfer';
 import { registerReferencesIpc } from './ipc/references';
 import { registerKaraokeIpc } from './ipc/karaoke';
 import { registerWindowIpc } from './ipc/window';
+import { hearTrayMenuWindow } from './trayMenu';
 import { createWindowModes } from './windowMode';
+import { createWindowZoom } from './windowZoom';
 import { registerFiltersIpc } from './ipc/filters';
 import registerBandDesignsIpc from './ipc/bandDesigns';
 import { registerLayersIpc } from './ipc/layers';
+import { registerSmartEqStepIpc } from './ipc/smartEqStep';
 import registerSongEqHandlers from './ipc/songEq';
 import registerSongSoundIpc from './ipc/songSound';
+import registerSongSoundLibraryIpc from './ipc/songSoundLibrary';
+import { createSongSoundHolder } from './songSoundHolder';
 import { registerPreampIpc } from './ipc/preamp';
 import registerVideoIpc from './ipc/video';
 import { registerKaraokeSeparation } from './karaokeSeparation';
@@ -109,8 +118,15 @@ import { registerLightingIpc } from './ipc/lighting';
 import { registerRemoteAudioIpc } from './ipc/remoteAudio';
 import { registerForumIpc } from './ipc/forum';
 import { registerMotionPreferenceIpc } from './ipc/motionPreference';
+import { registerFeatureSwitches, turned } from './featureSwitches';
+import registerClipboardTextIpc from './ipc/clipboardText';
+import registerWindowCaptureIpc from './ipc/windowCapture';
+import registerRecordPresetsIpc from './recordPresets';
+import findKaraokeSongFile from './karaokeSongFile';
 import { registerGamesIpc } from './ipc/games';
 import { registerGameSoundIpc } from './ipc/gameSound';
+import registerGamingShareIpc from './ipc/gamingShare';
+import { createGameTrials } from './gameTrials';
 import {
   createGameLoans,
   createYoursGamingProfiles,
@@ -124,15 +140,11 @@ import {
   START_IN_TRAY_ARG,
 } from './startWithWindows';
 import { registerSettingsResetIpc } from './ipc/settingsReset';
+import { resetEngineKey } from './engineKey';
 import { registerTaskbarIconIpc } from './taskbarIcon';
 import { DEFAULT_LIGHTING_SETTINGS } from '../common/lighting/lightingModel';
 import { MOTION_SWITCHES, readMotionPreference } from './motionPreference';
-import {
-  gpuPreferenceSupported,
-  HIGH_PERFORMANCE_GPU_SWITCH,
-  readGpuPreference,
-} from './graphicsPreference';
-import { registerGraphicsPreferenceIpc } from './ipc/graphicsPreference';
+import { startOnTheFastGpu } from './highPerformanceGpu';
 import { registerOutputMirrorIpc } from './ipc/outputMirror';
 import {
   handleLibraryMedia,
@@ -155,7 +167,8 @@ import {
   isFluidEngineBuiltIn,
 } from '../common/platformCapabilities';
 import onWindowMessage from './ipc/windowMessages';
-import { declineDefaultMenu } from './menu';
+import { declineDefaultMenu, hasDevelopmentMenu } from './menu';
+import installEditContextMenus from './editContextMenu';
 import registerDevMemoryTrace from './devMemoryTrace';
 import createAppUpdates from './appUpdates';
 import { createWindowPlacement, firstRunPlacement } from './windowPlacement';
@@ -169,18 +182,24 @@ import {
   shieldReferenceBands,
 } from './profileStore';
 import createApoDiskSync from './apoDiskSync';
-import { createUpdatePath, handleError } from './updatePath';
+import { createUpdatePath } from './updatePath';
+import { handleError } from './updateReply';
 import registerDiagnosticsIpc from './ipc/diagnostics';
 import { registerPerformanceLog } from './ipc/performance';
+import registerRecoveredProfilesIpc from './ipc/recoveredProfiles';
 import registerApoConfigIpc from './ipc/apoConfig';
 import registerEngineStateIpc from './ipc/engineState';
 import registerNativeDialogsIpc from './ipc/nativeDialogs';
 import registerWindowsAudioIpc from './ipc/windowsAudio';
 import registerSystemMediaIpc from './ipc/systemMedia';
 import registerMemberServices from './memberServices';
+import type { ISoundLibrary } from './soundChat/soundChat';
 import { applyLaunchSwitches, isDebug } from './launchSwitches';
 import claimTheOnlyCopy from './onlyCopy';
+import { isBesideCopy } from './besideCopy';
+import { setWordingPlatform } from '../common/i18n/macWording';
 import { registerAppLinks } from './appLinks';
+import { registerPresetLinks } from './presetLinks';
 import { chooseLaunchEngine, registerEngineServices } from './engineServices';
 
 /**
@@ -195,6 +214,9 @@ import { chooseLaunchEngine, registerEngineServices } from './engineServices';
  * points back here. See the doc comment on the function itself.
  */
 registerPrivilegedSchemes();
+
+// Before anything is said in the menus or a dialog.
+setWordingPlatform(process.platform);
 
 // Before `ready` for the same reason: Electron builds its default menu then,
 // for an app that has not said it wants none. See `declineDefaultMenu`.
@@ -216,6 +238,7 @@ const memoryTrace = registerDevMemoryTrace(getMainWindow);
  * happens after a switch is attached below, at `windowModes.listen`.
  */
 const windowModes = createWindowModes();
+const windowZoom = createWindowZoom(windowModes.mode);
 
 // A sandbox for running from a checkout on macOS or Linux, where neither engine
 // can be installed. Only there: a packaged build took it too and kept every
@@ -238,15 +261,16 @@ const userDataDir = app.getPath('userData');
 // effects" happens to be set (`motionPreference.ts`): with that off, every
 // motion in the app stood down and came back only when the setting did.
 const motionAtLaunch = readMotionPreference(userDataDir);
+
+// Which parts of FluidEQ are switched off in the main menu
+// (`common/features.ts`), read before anything that costs is started: a part
+// switched off starts nothing at all.
+const features = registerFeatureSwitches({ userDataDir, logger: log });
 app.commandLine.appendSwitch(MOTION_SWITCHES[motionAtLaunch]);
 
-// On the fast graphics card of a laptop with two, when the listener chose it
-// in the graph's View menu (`graphicsPreference.ts`): Chromium takes the
-// choice for the whole app and only at launch.
-const gpuAtLaunch = readGpuPreference(userDataDir);
-if (gpuAtLaunch === 'high' && gpuPreferenceSupported(process.platform)) {
-  app.commandLine.appendSwitch(HIGH_PERFORMANCE_GPU_SWITCH);
-}
+// On the fast graphics card of a computer with two, always
+// (`highPerformanceGpu.ts`): Chromium takes it for the whole app, at launch.
+startOnTheFastGpu(app.commandLine);
 
 /** Where the "I restarted myself" note lives; see unattendedUpdate.ts. */
 const UNATTENDED_RESTART_MARKER_PATH = path.join(
@@ -281,6 +305,7 @@ const placement = createWindowPlacement({
   userDataDir,
   getMainWindow,
   windowModes,
+  windowZoom,
 });
 
 const state: IState = fetchSettings(userDataDir);
@@ -335,7 +360,7 @@ const syncDatabasesOnStartup = async () => {
     .catch((reason) => ({ status: 'rejected' as const, reason }));
 
   if (opraResult.status === 'rejected') {
-    log.warn('Unable to synchronize the OPRA database', opraResult.reason);
+    logOpraSyncFailure('sync', opraResult.reason);
   }
   if (!mainWindow || mainWindow.isDestroyed()) {
     return;
@@ -399,6 +424,7 @@ const {
   updateConfigPath,
   handleUpdateHelper,
   handleUpdate,
+  handleLiveUpdate,
   reflushCurrentState,
   doesFilterIdExist,
 } = createUpdatePath({
@@ -465,13 +491,14 @@ registerEngineStateIpc({
   syncCustomFxFromConfig,
 });
 
-const { apoGuard } = registerEngineServices({
+const { apoGuard, republishMicRacks, stageOutputDsp } = registerEngineServices({
   userDataDir,
   state,
   session,
   deviceProfileSettings,
   presetDirForDevice: profiles.presetDirForDevice,
   reflush: reflushCurrentState,
+  isMicOn: () => features.isOn('mic'),
   onEngineSwitched: () => {
     Promise.all([
       secondOutputs.reroute(),
@@ -513,6 +540,7 @@ const profilesIpc = registerProfilesIpc({
   notifyOutputStateChanged,
   guardAgainstApo: apoGuard.check,
   onPlaybackOutputChanged: () => sourceAnalysis.reflush(),
+  onProfileRenamed: gameLoans.renameMusic,
 });
 
 registerApoConfigIpc({
@@ -597,8 +625,15 @@ registerLayersIpc({
   handleUpdate,
   handleError,
   applyingLayer: profiles.applyingLayer,
+  stageOutputDsp,
 });
-registerGameSoundIpc({
+registerSmartEqStepIpc({
+  state,
+  handleLiveUpdate,
+  handleError,
+  applyingLayer: profiles.applyingLayer,
+});
+const gameSoundDeps = {
   state,
   session,
   deviceProfileSettings,
@@ -606,6 +641,7 @@ registerGameSoundIpc({
   presetDirForDevice: profiles.presetDirForDevice,
   loans: gameLoans,
   yours: yoursGamingProfiles,
+  trials: createGameTrials(),
   runProfileMutation: profiles.runProfileMutation,
   attachPresetToActiveDevice: profiles.attachPresetToActiveDevice,
   createEmptyProfileForActiveDevice: profiles.createEmptyProfileForActiveDevice,
@@ -614,15 +650,24 @@ registerGameSoundIpc({
   notifyOutputStateChanged,
   handleUpdate,
   handleError,
-});
+};
+registerGameSoundIpc(gameSoundDeps);
+registerGamingShareIpc(gameSoundDeps, getMainWindow);
 
 registerSongEqHandlers(userDataDir);
+// One store for Auto EQ's song and album sounds, read by the song that plays
+// and by the Library; every change is told to the window.
+const songSounds = createSongSoundHolder(userDataDir, () =>
+  getMainWindow()?.webContents.send(ChannelEnum.SONG_SOUNDS_CHANGED),
+);
 registerSongSoundIpc({
   state,
-  userDataDir,
+  holder: songSounds,
   handleUpdateHelper,
   getOutputEditor: () => outputEditorOf(session),
+  stageOutputDsp,
 });
+registerSongSoundLibraryIpc(songSounds);
 
 onWindowMessage(ChannelEnum.SET_WINDOW_SIZE, async (event, arg) => {
   const channel = ChannelEnum.SET_WINDOW_SIZE;
@@ -687,7 +732,7 @@ registerMacKeychainIpc(getMainWindow);
 windowModes.listen(() => {
   placement.saveWindowState();
   placement.sendWindowState();
-});
+}, windowZoom.apply);
 
 // Handlers that own a subject rather than a slice of this file's scope.
 //
@@ -695,6 +740,9 @@ windowModes.listen(() => {
 // "what does the Karaoke tab touch in the main process" is a type signature
 // instead of a reading of this whole file. `mainWindow` goes across as a
 // getter because it is replaced over the life of the process.
+// From the start, before there is a tray: the window says what the tray's
+// menu shows of it as it loads (`trayMenu.ts`).
+hearTrayMenuWindow(getMainWindow);
 registerWindowIpc({
   getMainWindow,
   sendWindowState: placement.sendWindowState,
@@ -747,22 +795,21 @@ const stopOutputMirrors = registerOutputMirrorIpc(getMainWindow, secondOutputs);
 // Game profiles: what the launchers have installed, and which program
 // Windows has put in front. The watcher behind it runs only while the window
 // asks for it — see `ipc/games.ts`.
-registerGamesIpc({
-  getMainWindow,
-  // A game in front holds the desktop backgrounds still: they and the game
-  // draw on the same graphics card, and the one being played is the one that
-  // matters.
-  onPlaying: (playing) => members.wallpaperIpc.setGameInFront(playing),
-});
+registerGamesIpc({ getMainWindow });
 
 // The system volume, for the compact player's slider when what is playing is
 // another program's. The helper behind it runs only while the window shows
 // that slider — see `systemVolume.ts`.
 registerSystemVolumeIpc(getMainWindow);
 
+// The Library is opened further down; the sound chat asks for it only once
+// a member measures a song, long after.
+const soundLibrary: { ipc?: ISoundLibrary } = {};
 const members = registerMemberServices({
   getMainWindow,
   userDataDir,
+  getEngine: () => session.audioEngine,
+  getLibrary: () => soundLibrary.ipc,
 });
 
 // The tools menu's animations row: the saved choice, and the one this launch
@@ -777,12 +824,21 @@ const motionPreferenceIpc = registerMotionPreferenceIpc({
 // kept here — Windows holds the answer, in this person's own startup entry.
 const startWithWindowsIpc = registerStartWithWindowsIpc({ logger: log });
 
-// The View menu's graphics card row, the same way: the saved choice and the
-// one this launch was started with.
-const graphicsPreferenceIpc = registerGraphicsPreferenceIpc({
+// The window's Paste buttons: whether the clipboard holds text, and the text
+// on a press.
+const clipboardTextIpc = registerClipboardTextIpc(getMainWindow);
+
+// The window's own picture, for the forum: taken, on the clipboard, and
+// stored nowhere (`common/windowCapture.ts`).
+const windowCaptureIpc = registerWindowCaptureIpc(getMainWindow);
+
+// A song's or an album's own preset: kept in FluidEQ's folder and beside
+// the music (`common/recordPresets.ts`).
+const recordPresetsIpc = registerRecordPresetsIpc({
+  getMainWindow,
   userDataDir,
-  atLaunch: gpuAtLaunch,
-  platform: process.platform,
+  getLibrary: () => soundLibrary.ipc,
+  karaokeFile: (songId) => findKaraokeSongFile(userDataDir, songId),
   logger: log,
 });
 
@@ -793,6 +849,8 @@ const forumIpc = registerForumIpc({
   getMainWindow,
   userDataDir,
   logger: log,
+  // Only so a member deleting their preset's post takes its short link back.
+  account: { session: members.accountIpc.session },
 });
 
 registerKaraokeIpc({
@@ -828,6 +886,11 @@ const sourceAnalysis = createSourceAnalysisPublisher({
   },
 });
 session.systemRackEnabled = (deviceId) => {
+  // The DSP part switched off: no output runs the rack, whatever each one's
+  // own settings say, and they are kept for when it is switched on again.
+  if (!features.isOn('dsp')) {
+    return false;
+  }
   const device = session.secondOutputDevices?.find(
     (one) => one.id === deviceId,
   );
@@ -872,8 +935,9 @@ registerSettingsResetIpc({
     mainWindow && !mainWindow.isDestroyed()
       ? mainWindow.webContents
       : undefined,
-  resetDesktopBackgrounds: () => members.wallpaperIpc.reset(),
   resetLighting: () => lighting.setSettings(DEFAULT_LIGHTING_SETTINGS),
+  resetFeatures: () => features.reset(),
+  resetEngineKey,
   unpinWindow: () => {
     if (mainWindow && !mainWindow.isDestroyed()) {
       windowModes.setPinned(mainWindow, false);
@@ -910,18 +974,29 @@ const processList = registerProcessIpc({
   getNativeHostPid: dspHostPid,
   getNativeHostStats: dspHostStats,
   getLightingHelperPid: () => lighting.helperPid(),
-  getSystemEngineProcesses: readEngineProcesses,
+  getChatRelayPid: chatRelayHostPid,
+  measureSystemEngineProcesses: measureEngineProcesses,
+  isSystemEngineShared: !isFluidEngineBuiltIn(
+    capabilitiesFor(process.platform),
+  ),
   meter: createProcessMeter(),
+});
+registerRecoveredProfilesIpc({
+  getMainWindow,
+  recovered: profiles.recoveredProfiles,
+  forget: profiles.forgetRecoveredProfiles,
 });
 registerPerformanceLog({
   getMainWindow,
   listProcesses: processList.listQuietly,
+  listProcessesWithoutAsking: processList.listWithoutAsking,
 });
 
 const libraryIpc = registerLibraryIpc({
   userDataDir,
   getMainWindow,
 });
+soundLibrary.ipc = libraryIpc;
 
 registerLibraryPlaylistsIpc({
   userDataDir,
@@ -979,8 +1054,8 @@ const comeBack = createComeBackWatch({
     plusGallery: members.plusGalleryIpc,
     sceneReviews: members.plusReviewIpc,
     plusTermsNotice: members.plusTermsNoticeIpc,
+    engineCount: members.engineCount,
     sceneAnnouncements: members.sceneAnnouncementsIpc,
-    addons: members.addons,
   }),
   getActiveAutoUpdater: updates.getActiveAutoUpdater,
   applyUpdateIfUnattended: updates.applyUpdateIfUnattended,
@@ -995,6 +1070,7 @@ const createMainWindow = createMainWindowFactory({
   sendWindowState: placement.sendWindowState,
   sendFullScreenState: placement.sendFullScreenState,
   windowModes,
+  windowZoom,
   setActiveAutoUpdater: updates.setActiveAutoUpdater,
   setMainWindow: (next) => {
     mainWindow = next;
@@ -1003,7 +1079,10 @@ const createMainWindow = createMainWindowFactory({
     next?.on('session-end', resetActiveEngineAtSessionEnd);
     if (next) {
       comeBack.watchWindow(next);
-      libraryIpc.watchWindow(next);
+      // The Library's rescan of every folder waits for the part to be on.
+      if (features.isOn('library')) {
+        libraryIpc.watchWindow(next);
+      }
     }
   },
   setUpAutoUpdates: updates.setUpAutoUpdates,
@@ -1014,8 +1093,47 @@ const createMainWindow = createMainWindowFactory({
   syncDatabasesOnStartup,
 });
 
+/**
+ * Online Media's own browser session, built the first time the part is on:
+ * at launch, or when it is switched on later. Never twice — it hooks every
+ * web contents the app makes.
+ */
+let isVideoBrowserReady = false;
+const readyVideoBrowser = () => {
+  if (!isVideoBrowserReady && features.isOn('video')) {
+    isVideoBrowserReady = true;
+    setUpVideoBrowser();
+  }
+};
+
+// Each part follows its switch at once, with no restart: what it runs stops
+// when it goes off, and what a launch would have started starts when it
+// comes back.
+features.onChange((off, before) => {
+  if (turned('dsp', off, before)) {
+    reflushCurrentState().catch((error: unknown) =>
+      log.error('Could not write the racks after the DSP switch', error),
+    );
+  }
+  if (turned('mic', off, before)) {
+    republishMicRacks();
+  }
+  if (turned('share', off, before) === 'off') {
+    stopRemoteAudioLan.stopSharing();
+  }
+  if (turned('library', off, before) === 'on' && mainWindow) {
+    libraryIpc.watchWindow(mainWindow);
+  }
+  if (turned('video', off, before) === 'on' && app.isReady()) {
+    readyVideoBrowser();
+  }
+});
+
 // At module scope rather than inside `whenReady`: the window that never opens
-// is exactly the failure worth catching (`crashRecovery.ts`).
+// is exactly the failure worth catching (`crashRecovery.ts`), and a process
+// started before the crash handler is one whose crash leaves no dump
+// (`crashDumps.ts`).
+startCrashDumps();
 installCrashLogging();
 
 // The first line of every launch, so a start with no window after it shows in
@@ -1061,6 +1179,14 @@ app.on('before-quit', (event) => {
   // once FluidEQ is gone; the next launch writes it back.
   if (!pendingWritesFlushed) {
     event.preventDefault();
+    // Both said, because this is the one place the app holds its own quit
+    // back: a quit that never got past it left a process that went on
+    // working with no line anywhere saying it had been asked to end — and in
+    // development, electronmon asks only once, so that process keeps running
+    // the old main code through every later change.
+    log.info(
+      'FluidEQ is quitting: finishing its writes and turning the engine off first.',
+    );
     // The window's geometry joins the queue first, so the write the close
     // handler asks for later finds it on disk and has nothing left to do; and
     // a memory trace still recording is written rather than lost.
@@ -1071,6 +1197,7 @@ app.on('before-quit', (event) => {
       .catch((error) => log.error('Resetting the audio engine failed', error))
       .finally(() => {
         pendingWritesFlushed = true;
+        log.info('FluidEQ is quitting: writes done, closing.');
         app.quit();
       });
     return;
@@ -1107,13 +1234,18 @@ app.on('will-quit', () => {
   members.dispose();
   forumIpc.dispose();
   motionPreferenceIpc.dispose();
+  features.dispose();
+  clipboardTextIpc.dispose();
+  windowCaptureIpc.dispose();
+  recordPresetsIpc.dispose();
   startWithWindowsIpc.dispose();
-  graphicsPreferenceIpc.dispose();
 });
 
 const isTheOnlyCopy = claimTheOnlyCopy({ userDataDir, getMainWindow });
 // `fluideq://` links, before `ready`: macOS delivers one at launch as an event.
 registerAppLinks();
+// `fluideq://preset/…`, the same way, and kept until the window asks for it.
+registerPresetLinks(getMainWindow);
 
 /**
  * Everything that runs once Electron is ready, as a function of its own.
@@ -1125,6 +1257,9 @@ registerAppLinks();
 const onAppReady = async () => {
   // Which engine, before anything can ask for a config directory.
   session.audioEngine = await chooseLaunchEngine(userDataDir);
+  // The microphones' racks need the engine known: written before it, each
+  // was skipped as "not the FluidEQ Engine".
+  republishMicRacks();
   await sourceAnalysis.release().catch((error) => {
     log.error('Clearing the previous Library source failed', error);
   });
@@ -1135,7 +1270,9 @@ const onAppReady = async () => {
   // takes the system's sound only while there is an EQ in it to run.
   if (
     session.audioEngine === 'fluid' &&
-    isFluidEngineBuiltIn(capabilitiesFor(process.platform))
+    isFluidEngineBuiltIn(capabilitiesFor(process.platform)) &&
+    // A copy run beside the one in use leaves the sound to it.
+    !isBesideCopy()
   ) {
     try {
       macEngine.start(await getConfigPath('fluid'));
@@ -1172,7 +1309,10 @@ const onAppReady = async () => {
   }
   // Before any window exists, so the player's session and the rules its web
   // contents run under are in place by the time one can be attached.
-  setUpVideoBrowser();
+  readyVideoBrowser();
+  // Before any window too: every page it opens, the window's own and the
+  // Media tab's, gets a text field's right-click menu as it is created.
+  installEditContextMenus({ canInspect: hasDevelopmentMenu() });
   // Needs the session to exist, which is why this is here and not beside
   // `registerPrivilegedSchemes` at the top of the file — that call only
   // declares the scheme's privileges and has to run before `whenReady`;
@@ -1183,7 +1323,11 @@ const onAppReady = async () => {
   // which is how a FluidEQ ended from Task Manager stops shaping the audio.
   // See `engineOwnerPipe.ts`. Never rejects.
   await startEngineAnalysisPipe(getMainWindow);
-  await startEngineOwnerPipe();
+  // Not from a copy run beside the one in use: that one holds the pipe, and
+  // with it gone the engine must not take this copy for it (`besideCopy.ts`).
+  if (!isBesideCopy()) {
+    await startEngineOwnerPipe();
+  }
   try {
     await createMainWindow();
     // AFTER THE WINDOW, NOT BEFORE IT.
@@ -1202,6 +1346,16 @@ const onAppReady = async () => {
     // happen in the milliseconds before this runs.
     setUpTray({
       getMainWindow,
+      // The menu FluidEQ draws itself (`trayMenu.ts`), which shows which of
+      // the two the window is and switches between them.
+      drawnMenu: {
+        mode: () => windowModes.mode(),
+        setMode: (mode) =>
+          mainWindow && !mainWindow.isDestroyed()
+            ? windowModes.setMode(mainWindow, mode)
+            : Promise.resolve(),
+        version: appVersion(),
+      },
       // The full app, in the middle of the screen. Both halves matter: a
       // player that cannot be reached cannot be switched back from its own
       // titlebar, and a window put back in the middle as a player is still a
@@ -1276,5 +1430,14 @@ const onAppReady = async () => {
 app
   .whenReady()
   .then(() => isTheOnlyCopy)
-  .then((isOnly) => (isOnly ? onAppReady() : undefined))
+  .then((isOnly) => {
+    if (!isOnly) {
+      return undefined;
+    }
+    // A start that failed too many times in a row comes back as this window
+    // alone, and nothing of the app is started (`startFailures.ts`).
+    return process.argv.includes(START_REPORT_ARGUMENT)
+      ? showStartFailureReport(userDataDir)
+      : onAppReady();
+  })
   .catch(log.error);

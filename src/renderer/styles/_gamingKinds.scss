@@ -1,0 +1,35 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'sass:list';
+@use 'color' as *;
+
+// Each kind of game wears a colour of its own, on its icon and its curve
+// (Ivan, 2026-11-04: "add icons with colors so they are more appealing"):
+// forty-two cards in the accent alone read as one card repeated. The
+// palette's own hues, one per glyph, far enough apart on the wheel that two
+// kinds side by side never read as one. Shared by a profile's card and its
+// details panel, so the two never wear different colours for one profile.
+$gaming-kind-colours: (
+  'competitive': $red,
+  'battle': $amber,
+  'tactical': $analogous-2,
+  'story': $triadic-1,
+  'room': $neon-cyan,
+  'topDown': list.nth($lagoon, 6),
+  'worlds': $neon-lime,
+  'speed': $neon-yellow,
+  'impact': $triadic-2,
+);
+
+/** `--kind` set from the element's `data-kind`, the glyph's name. */
+@mixin gaming-kind-hue {
+  @each $kind, $colour in $gaming-kind-colours {
+    &[data-kind='#{$kind}'] {
+      --kind: #{$colour};
+    }
+  }
+}

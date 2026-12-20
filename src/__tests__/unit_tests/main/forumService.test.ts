@@ -29,6 +29,8 @@ const CONFIG = {
   name: 'FluidEQ',
   feedUrl: 'https://example.test/feed.json',
   issuesUrl: 'https://example.test/issues.json',
+  presetsUrl: 'https://example.test/presets.json',
+  gamingPresetsUrl: 'https://example.test/gaming-presets.json',
   clientId: 'Iv23liEXAMPLE000000',
   tokenUrl: 'https://example.test/functions/v1/github-token',
 };
@@ -75,6 +77,7 @@ const FEED: IForumFeed = {
     topic(2, 'q-a', '2026-09-05T00:00:00Z', { title: 'Headphones sound thin' }),
     topic(3, 'general', '2026-09-03T00:00:00Z'),
   ],
+  pinned: [],
 };
 
 const session = (auth: TForumAuthState): IForumSession => ({
@@ -138,6 +141,7 @@ describe('reading signed out, from the feed', () => {
                 title: 'Classical',
               }),
             ],
+            pinned: [],
           }),
       },
     });
@@ -159,6 +163,7 @@ describe('reading signed out, from the feed', () => {
           `2026-09-01T00:00:${String(59 - index).padStart(2, '0')}Z`,
         ),
       ),
+      pinned: [],
     };
     const paging = createForumService({
       config: CONFIG,

@@ -1,0 +1,502 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'color' as *;
+@use 'constant' as *;
+@use 'frameMarks' as *;
+@use 'frameRails' as *;
+@use 'framePanes' as *;
+@use 'theme' as *;
+@use 'themeRailsFull' as *;
+
+// WHAT A WORN THEME MAKES OF THE WINDOW'S FRAME (Ivan, 2026-12-15: "theme
+// everything, even the header and bottom bar, so I can build more themes";
+// "each theme chooses how, but it must have access to do whatever it
+// wants"). Every rule here answers a choice the theme's pack makes
+// (`common/lookPackFrame.ts`), written on the root as `data-frame-*` and
+// `--frame-*` (`store/lookPackFrameCss.ts`): a part the theme leaves out has
+// no attribute and keeps the window's own, and every colour falls back to
+// what the window draws there with no theme. Nothing here is a style of the
+// app's own.
+//
+// The title bar and the transport bar are rails or panes; the open tab's
+// mark is one shape on all three rows of tabs; the name has relief; the
+// panes' rim and fittings are in `_framePanes.scss` and the sheets that draw
+// the panes. Lines of no blur only: a rail's edge, a bevel, a screen's ring.
+
+// Not over a full-screen picture: full screen is `data-app-full` on `<html>`
+// (`useAppFullMark`), read on the root's own compound rather than asked of
+// `#root` with a `:has()` the browser re-asks after every change under it
+// (`documentHasRules.test.ts`). The attribute is doubled to keep the weight
+// of the `:has(> .app-workspace.is-app-full)` it replaces.
+$windowed: ':not([data-app-full][data-app-full])';
+$header: '#root > .window-titlebar';
+$bar: '.now-playing-bar:not(.is-floating)';
+
+// The window's three buttons stand flush in the title bar's corner, on the
+// window's own edge (`.window-titlebar__controls`, three of 46px): a title
+// bar made a pane ends before them.
+$window-controls: 3 * 46px;
+
+// The rim's colours, for every pane (`pane-rim`, `_framePanes.scss`).
+:root[data-frame-rim] {
+  --pane-rim: var(--frame-rim-edge, var(--plate-edge, #{$card-edge}));
+}
+
+:root[data-frame-rim='bevel'] {
+  --pane-rim-inner: inset 0 0 0 1px
+    var(--frame-rim-inner, color-mix(in srgb, #{$edge-tint} 16%, transparent));
+}
+
+:root[data-frame-rim='none'] {
+  --pane-rim: transparent;
+}
+
+// The window's own inks, named on the body where the window and a theme's
+// ceiling have made them (`ThemeSurfaceInk.scss`), for a rail to fall back on
+// when the theme names none of its own.
+:root[data-theme-frame] body {
+  --frame-text-primary: var(--text-primary);
+  --frame-text-muted: var(--text-muted);
+  --frame-text-faint: var(--text-faint);
+}
+
+// *** The rails ************************************************************
+
+@mixin rail-pane($name) {
+  position: absolute;
+  z-index: -1;
+  box-sizing: border-box;
+  @include pane-rim(var(--plate-edge, #{$card-edge}));
+  border-radius: $frame-radius;
+  @include rail-ground($name);
+  outline: 1px dashed var(--plate-stitch, transparent);
+  outline-offset: -7px;
+  content: '';
+  pointer-events: none;
+}
+
+:root[data-frame-header]#{$windowed} #{$header} {
+  @include rail-ground(header);
+  @include rail-inks(header);
+}
+
+:root[data-frame-header='rail']#{$windowed} #{$header} {
+  box-shadow:
+    inset 0 -1px 0 var(--frame-header-edge, var(--plate-rule, #{$card-edge})),
+    0 1px 0 var(--frame-header-relief, transparent);
+}
+
+// A bar made a pane stands the theme's gap in from the window's sides, but
+// the frame's own 6px from the window's top or foot and the panes beside
+// it, whatever the theme's gap (`--frame-rail-gap`): the bars are as tall as
+// their contents, and a wider gap there left the song no room inside the
+// rim in a narrow window. Joined, none at all.
+:root[data-frame-header='pane']#{$windowed} #{$header} {
+  @include window-floor;
+  box-shadow: none;
+
+  // One gap in from the window's top and side, and one gap over the panes
+  // under it, which stand `$pane-top` under the bar.
+  &::before {
+    @include rail-pane(header);
+    top: var(--frame-rail-gap, 6px);
+    right: calc(#{$window-controls} + var(--frame-gap, 6px));
+    bottom: calc(var(--frame-rail-gap, 6px) - #{$pane-top});
+    left: var(--frame-gap, 6px);
+  }
+
+  // WHAT STANDS IN IT STANDS INSIDE IT, AND IN ITS MIDDLE (Ivan, 2026-12-15,
+  // Jade temple, the name at the left and the tools at the right circled:
+  // "fix no padding not good"). The bar's contents kept the bar's own insets,
+  // measured from the window's edges: the name stood 4px in from the pane's
+  // rim and the tools 4px short of its end. So the insets grow by the gap on
+  // both sides, which keeps the middle track on the window's middle; the
+  // window's three buttons reach back across the larger inset to stay in the
+  // corner, and stand a gap off the tools in their own box, which the bar's
+  // room is measured with (`useTitlebarRoom`).
+  padding-right: calc(var(--titlebar-inset) + var(--frame-gap, 6px));
+  padding-left: calc(var(--titlebar-inset) + var(--frame-gap, 6px));
+
+  .window-titlebar__controls {
+    margin-right: calc(-1 * (var(--titlebar-inset) + var(--frame-gap, 6px)));
+    padding-left: var(--frame-gap, 6px);
+  }
+
+  // And on the pane's middle line: a gap in at the top and reaching
+  // `$pane-top` less a gap under the bar, the pane's middle is
+  // `$pane-top` / 2 under the bar's. Moved, not laid out again, so a bar
+  // of any height keeps its contents where it lays them; the window's
+  // buttons stay in the corner.
+  > .window-titlebar__left,
+  > .titlebar-nav,
+  > .window-titlebar__right > :not(.window-titlebar__controls) {
+    translate: 0 calc(#{$pane-top} / 2);
+  }
+}
+
+:root[data-frame-bar] #{$bar} {
+  @include rail-ground(bar);
+  @include rail-inks(bar);
+}
+
+// THE PLAY BAR IN THE THEME'S WHOLE MATERIAL (Ivan, 2026-12-16, of the
+// mockups' option C: "go with c"): its wood, metal or fibre under a thin
+// veil of the window's colour, not laid back as a surface is. The Compact
+// player's transport wears the same (`_miniPlayerTheme.scss`). Its words
+// keep the rail's inks, which the theme made for that ground.
+:root[data-theme-frame] #{$bar} {
+  --frame-bar-veil: 12%;
+  --theme-bars-veil: 20%;
+}
+
+:root[data-frame-bar='rail'] #{$bar} {
+  box-shadow:
+    inset 0 1px 0 var(--frame-bar-edge, var(--plate-rule, #{$card-edge})),
+    0 -1px 0 var(--frame-bar-relief, transparent);
+}
+
+:root[data-frame-bar='pane'] #{$bar} {
+  @include window-floor;
+  box-shadow: none;
+
+  // One gap under the panes over it, which end `$pane-foot` over the bar.
+  &::before {
+    @include rail-pane(bar);
+    top: calc(var(--frame-rail-gap, 6px) - #{$pane-foot});
+    right: var(--frame-gap, 6px);
+    bottom: var(--frame-rail-gap, 6px);
+    left: var(--frame-gap, 6px);
+  }
+
+  // Its contents on the pane's middle line (Ivan, the same day: "bottom bar
+  // elements not centred, need to have same top and bottom padding"): the
+  // pane reaches `$pane-foot` less a gap over the bar and stops a gap over
+  // its foot, so its middle is `$pane-foot` / 2 over the bar's, where the
+  // bar's even padding left the play key low. Moved, not laid out again: the
+  // bar is shorter in a narrow window, with no padding to give.
+  > * {
+    translate: 0 calc(-1 * #{$pane-foot} / 2);
+  }
+
+  // And a gap further in at its ends than the bar's own padding, which is
+  // measured from the window's edges, where the pane stands a gap in: at
+  // the narrowest the song stood on the pane's rim.
+  > :first-child {
+    margin-left: calc(var(--frame-gap, 6px) + #{$pane-rim-room});
+  }
+
+  > :last-child {
+    margin-right: calc(var(--frame-gap, 6px) + #{$pane-rim-room});
+  }
+}
+
+// Fittings on a rail made a pane, as on every pane.
+:root[data-frame-fitting][data-frame-header='pane']#{$windowed}
+  #{$header}::after,
+:root[data-frame-fitting][data-frame-bar='pane'] #{$bar}::after {
+  position: absolute;
+  @include pane-fittings;
+  content: '';
+  pointer-events: none;
+}
+
+:root[data-frame-fitting][data-frame-header='pane']#{$windowed}
+  #{$header}::after {
+  top: var(--frame-rail-gap, 6px);
+  right: calc(#{$window-controls} + var(--frame-gap, 6px));
+  bottom: calc(var(--frame-rail-gap, 6px) - #{$pane-top});
+  left: var(--frame-gap, 6px);
+}
+
+:root[data-frame-fitting][data-frame-bar='pane'] #{$bar}::after {
+  top: calc(var(--frame-rail-gap, 6px) - #{$pane-foot});
+  right: var(--frame-gap, 6px);
+  bottom: var(--frame-rail-gap, 6px);
+  left: var(--frame-gap, 6px);
+}
+
+// *** Screens sunk into a rail *********************************************
+
+// The title bar's wave and its tools, and the transport bar's song, each in
+// a screen set into the rail: the screen's fill under it, and round it a
+// ring of that fill, a dark line and a light one under, so the screen is
+// cut into the rail without moving anything in it.
+@mixin sunk-screen($name) {
+  border-radius: $radius-s;
+  background: var(
+    --frame-#{$name}-screen,
+    var(--plate-panel, #{$surface-panel})
+  );
+  box-shadow:
+    0 0 0 3px
+      var(--frame-#{$name}-screen, var(--plate-panel, #{$surface-panel})),
+    0 0 0 4px
+      var(--frame-rim-edge, color-mix(in srgb, #{$black} 45%, transparent)),
+    0 1px 0 4px
+      var(--frame-rim-inner, color-mix(in srgb, #{$edge-tint} 14%, transparent));
+}
+
+:root[data-frame-header-screens]#{$windowed}
+  #{$header}
+  :is(.waveform-visualizer-shell, .titlebar-instrument) {
+  @include sunk-screen(header);
+}
+
+:root[data-frame-bar-screen] #{$bar} .now-playing-bar__track {
+  @include sunk-screen(bar);
+}
+
+// *** The open tab's mark **************************************************
+
+// One mark on the three rows a theme dresses: the title bar's places, a
+// page's head (Bands, Headphone corrections...) and the EQ's row under the
+// graph. The light window's own selector (a track with a raised key,
+// `App.scss`, `_eqLayerTabs.scss`) gives way to it there.
+$title-tab: '.window-titlebar .workspace-tab';
+$page-tab: '.workspace-pill';
+$eq-tab: '.app-workspace .eq-layer-tabs__tab';
+
+:root[data-frame-tabs] {
+  // The tabs' words, each row falling back to its own.
+  #{$title-tab}:not(.is-active):not(:hover) {
+    color: var(--frame-tabs-ink, #{$text-muted});
+  }
+
+  #{$title-tab}.is-active {
+    color: var(--frame-tabs-ink-active, #{$secondary-light});
+  }
+
+  #{$page-tab}:not(.is-active):not(:hover) {
+    color: var(
+      --frame-tabs-ink,
+      color-mix(in srgb, #{$text-primary} 86%, transparent)
+    );
+  }
+
+  #{$page-tab}.is-active {
+    color: var(--frame-tabs-ink-active, #{$text-primary});
+  }
+
+  #{$eq-tab}:not([aria-selected='true']):not(:hover) {
+    color: var(
+      --frame-tabs-ink,
+      color-mix(in srgb, #{$text-primary} 86%, transparent)
+    );
+  }
+
+  #{$eq-tab}[aria-selected='true'] {
+    color: var(--frame-tabs-ink-active, #{$text-primary});
+  }
+}
+
+// A line under the open tab, in the theme's lamp and thickness.
+:root[data-frame-tabs='line'] {
+  .window-titlebar .workspace-tabs__pill,
+  .workspace-tab-group__bar {
+    height: var(--frame-tabs-thickness, 2px);
+    background: var(--frame-tabs-lamp, #{$secondary-default});
+  }
+
+  #{$eq-tab}::after {
+    height: var(--frame-tabs-thickness, 2px);
+  }
+
+  #{$eq-tab}[aria-selected='true']::after {
+    background: var(--frame-tabs-lamp, #{$secondary-default});
+  }
+}
+
+// No line for a shape, or for none at all. The title bar's sliding mark
+// becomes the shape itself (below); with none it goes too.
+:root:is(
+  [data-frame-tabs='capsule'],
+  [data-frame-tabs='key'],
+  [data-frame-tabs='none']
+) {
+  .workspace-tab-group__bar {
+    opacity: 0;
+  }
+
+  #{$eq-tab}[aria-selected='true']::after {
+    background: transparent;
+  }
+}
+
+:root[data-frame-tabs='none'] .window-titlebar .workspace-tabs__pill {
+  opacity: 0;
+}
+
+// A shape behind the open tab. In the title bar it is the bar that already
+// slides from tab to tab, grown round the word, so it keeps its motion (the
+// tabs there divide with a line of their own on `::before`). On a page's
+// head and the EQ's row it is a layer of the open tab's own under its word,
+// so the tab keeps its box and nothing moves; a row's first tab would put
+// it past the row's edge, which the row clips, so such a row starts that
+// much in.
+:root:is([data-frame-tabs='capsule'], [data-frame-tabs='key']) {
+  .window-titlebar .workspace-tabs__pill {
+    top: 50%;
+    bottom: auto;
+    left: 8px;
+    width: calc(var(--tab-pill-width, 0px) - 16px);
+    height: 30px;
+    translate: 0 -50%;
+  }
+
+  :is(#{$page-tab}, #{$eq-tab}) {
+    position: relative;
+    isolation: isolate;
+  }
+
+  :is(.workspace-tab-group, .app-workspace .eq-layer-tabs__list) {
+    padding-left: 12px;
+  }
+
+  :is(#{$page-tab}.is-active, #{$eq-tab}[aria-selected='true'])::before {
+    position: absolute;
+    z-index: -1;
+    top: 50%;
+    right: -11px;
+    left: -11px;
+    height: 30px;
+    content: '';
+    pointer-events: none;
+    translate: 0 -50%;
+  }
+
+  // The EQ page's head band is its top edge (1px), the pills' row, the row's
+  // rule (1px), the row's own 4px below and the band's 1px: built for a line
+  // under the row, it put a shape 6px under the band's top and 11px over its
+  // foot (Ivan, 2026-12-16: "the top options for main eq doesn't look centre
+  // vertically, specially when they are buttons"). The row's 4px is shared
+  // out so the shape stands 8.5px from both: the band keeps its height and
+  // nothing under it moves.
+  .center-head--eq > .workspace-section-header {
+    margin-top: 2.5px;
+    margin-bottom: 1.5px;
+  }
+}
+
+$shapes: '.window-titlebar .workspace-tabs__pill, #{$page-tab}.is-active::before, #{$eq-tab}[aria-selected="true"]::before';
+
+// The shapes themselves are one recipe with the rack's page's choices and
+// switches, which wear the same mark (`_frameMarks.scss`).
+:root[data-frame-tabs='capsule'] {
+  #{$shapes} {
+    @include frame-capsule-face;
+  }
+}
+
+:root[data-frame-tabs='key'] {
+  #{$shapes} {
+    @include frame-key-face(
+      var(--plate-band, color-mix(in srgb, #{$black} 30%, transparent))
+    );
+  }
+}
+
+// *** The name *************************************************************
+
+// Its relief, raised or sunk: a light line on one side of the letters and a
+// dark one on the other, of no blur. Its colours, its picture and the
+// direction they run are drawn in the letters themselves
+// (`WordmarkLetters.tsx`). The compact player's title wears the same name
+// (`PlayerWordmark.tsx`).
+$name: ':is(.header-wordmark__word, .player-title__wordmark) > .wordmark-letters';
+
+:root[data-frame-name='raised'] #{$name} {
+  filter: drop-shadow(
+      0 calc(-1 * var(--frame-name-depth, 1px)) 0
+        var(
+          --frame-name-light,
+          color-mix(in srgb, #{$edge-tint} 38%, transparent)
+        )
+    )
+    drop-shadow(
+      0 var(--frame-name-depth, 1px) 0
+        var(--frame-name-dark, color-mix(in srgb, #{$black} 70%, transparent))
+    );
+}
+
+:root[data-frame-name='sunk'] #{$name} {
+  filter: drop-shadow(
+      0 var(--frame-name-depth, 1px) 0
+        var(
+          --frame-name-light,
+          color-mix(in srgb, #{$edge-tint} 32%, transparent)
+        )
+    )
+    drop-shadow(
+      0 calc(-1 * var(--frame-name-depth, 1px)) 0
+        var(--frame-name-dark, color-mix(in srgb, #{$black} 75%, transparent))
+    );
+}
+
+:root[data-frame-name] .header-wordmark__version {
+  color: var(--frame-name-version, #{$text-primary});
+}
+
+// The theme's colours and picture for the name, drawn over the window's own
+// in the letters (`WordmarkThemeInk.tsx`), one set for each window ink:
+// only the set made for the ink the window has now is shown.
+.wordmark-letters__theme {
+  display: none;
+}
+
+:root:not([data-window-ink='dark']) .wordmark-letters__theme--dark,
+:root[data-window-ink='dark'] .wordmark-letters__theme--light {
+  display: inline;
+}
+
+// *** The window's own keys ************************************************
+
+// Minimise, maximise and close, dressed as the cluster beside them is
+// (`.titlebar-instrument`, `WindowModeSwitch.scss`): one housing in the
+// theme's track, each key the theme's key under the pointer and pressed
+// (Ivan, 2026-12-17: "make control buttons also themable"). They were
+// Windows' own: three full-height squares at the window's edge, and close a
+// stock red block that ran past a header made a floating pane. Close keeps a
+// clear danger under the pointer, in a red of the theme's own tone (its
+// accent's lightness and strength, turned to red) with the panes' white on
+// it. With no theme they stay Windows' own.
+:root[data-frame-tabs] #{$header} .window-titlebar__controls {
+  align-self: center;
+  gap: 0;
+  margin-block: 0;
+  margin-right: 0;
+  padding: 1px;
+  border: 1px solid var(--dress-track-edge, transparent);
+  border-radius: var(--dress-radius);
+  background: var(--dress-track-face, none);
+  box-shadow: var(--dress-track-relief, none);
+
+  > .window-control {
+    width: 40px;
+    height: $control-height-xs;
+    border-radius: var(--dress-option-radius);
+    color: $text-muted;
+
+    &:hover:not(:disabled) {
+      background: var(--dress-line-face-hover);
+      box-shadow: var(--dress-line-relief);
+      color: $text-primary;
+    }
+
+    &:active:not(:disabled) {
+      background: var(--dress-line-face-press);
+    }
+  }
+
+  > .window-control--close:hover:not(:disabled) {
+    background: oklch(from var(--accent) clamp(0.5, l, 0.6) max(c, 0.15) 27);
+    box-shadow: none;
+    color: $white;
+  }
+}
+
+// A worn theme's rails over a full screen (`_themeRailsFull.scss`).
+@include theme-rails-full;

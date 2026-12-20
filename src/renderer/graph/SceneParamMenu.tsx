@@ -8,6 +8,7 @@ it under the terms of the GNU General Public License version 3 or later.
 
 import { type CSSProperties, type ReactNode, useId } from 'react';
 import { resolveParamName, type IScenePackParam } from 'common/scenePacks';
+import { isShownBy } from 'common/sceneShowWhen';
 import { useTranslation } from '../utils/I18nContext';
 import {
   clearListenerParams,
@@ -16,6 +17,8 @@ import {
   useOwnParams,
 } from '../utils/sceneParamStore';
 import sceneSliderParams from './sceneSliders';
+import SceneChoice from './SceneChoice';
+import rangeFill from '../utils/rangeFill';
 
 interface ISceneParamMenuProps {
   /** The Plus visualizer on the graph. */
@@ -87,6 +90,7 @@ function ParamSlider({
           max={STEPS}
           step={1}
           value={Math.round(toPosition(value) * STEPS)}
+          style={rangeFill(toPosition(value), 0, 1)}
           aria-valuetext={readout}
           onChange={(event) => {
             const position = Number(event.target.value) / STEPS;
@@ -103,6 +107,25 @@ function ParamSlider({
   );
 }
 
+/** The controls of `lookId` the menu shows: none until its scene has loaded. */
+export const useSceneMenuParams = (
+  lookId: string,
+): readonly IScenePackParam[] => {
+  const own = useOwnParams(lookId);
+  const chosen = useListenerParams(lookId);
+  // As the Studio shows them: a control its choices put away is not offered
+  // (`sceneShowWhen.ts`), at the listener's own choices over the scene's.
+  const standing = Object.fromEntries(
+    (own ?? []).map((param) => [param.id, chosen?.[param.id] ?? param.value]),
+  );
+  const choiceIds = new Set(
+    (own ?? []).filter((param) => param.options).map((param) => param.id),
+  );
+  return sceneSliderParams(own ?? []).filter((param) =>
+    isShownBy(param.showWhen, standing, choiceIds),
+  );
+};
+
 /**
  * The Plus visualizer's own controls, in the View menu: whatever the scene on
  * the graph declares - how many elements it scatters, how much fire it
@@ -114,23 +137,42 @@ function ParamSlider({
  * scene that declares none, rather than a heading over an empty space.
  */
 export default function SceneParamMenu({ lookId }: ISceneParamMenuProps) {
-  const { t } = useTranslation();
-  const own = useOwnParams(lookId);
+  const { t, locale } = useTranslation();
   const chosen = useListenerParams(lookId);
-  const movable = own && sceneSliderParams(own);
-  if (!movable || movable.length === 0) {
+  const movable = useSceneMenuParams(lookId);
+  if (movable.length === 0) {
     return null;
   }
   return (
     <>
-      {movable.map((param) => (
-        <ParamSlider
-          key={param.id}
-          lookId={lookId}
-          param={param}
-          chosen={chosen?.[param.id]}
-        />
-      ))}
+      {movable.map((param) =>
+        // A choice (`sceneChoice.ts`) as the Studio shows it: its options,
+        // not a slider across their numbers.
+        param.options ? (
+          <div key={param.id} className="graph-view-menu__choice">
+            <SceneChoice
+              label={resolveParamName(param, locale)}
+              options={param.options.map((option) => ({
+                name: resolveParamName(option, locale),
+                ...(option.icon ? { icon: option.icon } : {}),
+                ...(option.swatch ? { swatch: option.swatch } : {}),
+              }))}
+              value={Math.round(chosen?.[param.id] ?? param.value)}
+              disabled={false}
+              onPick={(index) =>
+                setListenerParam(lookId, param.id, index, param.value)
+              }
+            />
+          </div>
+        ) : (
+          <ParamSlider
+            key={param.id}
+            lookId={lookId}
+            param={param}
+            chosen={chosen?.[param.id]}
+          />
+        ),
+      )}
       <button
         type="button"
         role="menuitem"

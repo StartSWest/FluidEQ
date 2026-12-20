@@ -435,5 +435,3 @@ export const createStoneArcadePaths = (
     thump: state.thump,
   };
 };
-
-export type StoneArcadePaths = ReturnType<typeof createStoneArcadePaths>;

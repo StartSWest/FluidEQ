@@ -1,0 +1,89 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'color' as *;
+@use 'motion' as *;
+@use 'spacing' as *;
+@use 'theme' as *;
+
+// The reading text's size, in the Forum's and Help's headings: a quiet row,
+// its name on the left and a joined A, size, A on the right. Not scaled
+// itself, so it never moves out from under the pointer pressing it. Where
+// the row sits is each page's own (Forum.scss, HelpGuide.scss).
+.reading-size {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $spacing-xs;
+}
+
+.reading-size__label {
+  @include truncate;
+  color: $text-dim;
+  font-size: $text-micro;
+}
+
+.reading-size__steps {
+  flex: 0 0 auto;
+  @include stepper-group;
+}
+
+.reading-size__step,
+.reading-size__value {
+  display: grid;
+  place-items: center;
+  height: 22px;
+  padding: 0;
+  cursor: pointer;
+  transition:
+    background $motion-fast $ease-out,
+    color $motion-fast $ease-out;
+  @include stepper-key;
+}
+
+.reading-size__step {
+  width: 26px;
+}
+
+// The size now, and the press that puts it back to 100%. Fixed width, so
+// "100%" and "175%" do not shift the A beside them.
+.reading-size__value {
+  min-width: 42px;
+  padding: 0 4px;
+  @include stepper-divider;
+  font: inherit;
+  font-size: $text-micro;
+  font-weight: $weight-semibold;
+  font-variant-numeric: tabular-nums;
+
+  // At 100% there is nothing to put back: the value reads on, unpressable.
+  &:disabled {
+    opacity: 1;
+  }
+}
+
+.reading-size__a {
+  font-weight: $weight-bold;
+  line-height: 1;
+
+  &.is-small {
+    font-size: $text-micro;
+  }
+
+  &.is-large {
+    font-size: $text-lead;
+  }
+}
+
+// Said aloud after each press, never drawn.
+.reading-size__said {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

@@ -11,13 +11,21 @@ SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import {
+  MAX_REVIEW_NOTE,
   MAX_VERSION_NOTE,
   NEW_VERSION_DAYS,
   isLaterSceneVersion,
   isNewSceneVersion,
+  noteIn,
+  notesAsWritten,
   readVersionNote,
+  readReviewNotes,
+  readVersionNotes,
   versionToPublish,
+  wholeSentencesUpTo,
+  VERSION_NOTE_LOCALES,
 } from '../../../common/sceneVersionNote';
+import { LOCALES } from '../../../common/i18n';
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -123,29 +131,135 @@ describe('the rule that a scene changes only under a higher version', () => {
   });
 });
 
+// Ivan, 2026-11-09: "Only when publishing". The number counts the versions
+// people see in the gallery, so it moves by one, at a publication.
 describe('the version a publication goes out under', () => {
-  it('is one above the gallery when the project has not caught up', () => {
-    expect(versionToPublish(3, 3)).toBe(4);
-    expect(versionToPublish(1, 8)).toBe(9);
+  it('is one above the version the gallery has, never more', () => {
+    expect(versionToPublish(3)).toBe(4);
+    expect(versionToPublish(10)).toBe(11);
   });
 
-  it('never drags a maker back below where they have taken it', () => {
-    expect(versionToPublish(12, 3)).toBe(12);
+  it('is 1 for a scene the gallery has never had', () => {
+    expect(versionToPublish()).toBe(1);
   });
 
-  it('is the project’s own for a first publication', () => {
-    expect(versionToPublish(5)).toBe(5);
-  });
-
-  it('always clears what is held, whatever the project says', () => {
+  it('always clears what is held', () => {
     // The property that matters: whatever comes out of this is a version the
     // rule above accepts. Anything else and publishing refuses its own work.
-    [Number.NaN, 0.5, '2', null, undefined, 1, 4, 99].forEach((local) => {
-      [undefined, 0, 1, 7, 98].forEach((held) => {
-        expect(isLaterSceneVersion(versionToPublish(local, held), held)).toBe(
-          true,
-        );
-      });
+    [undefined, 0, 1, 7, 98, Number.NaN, 2.5].forEach((held) => {
+      expect(isLaterSceneVersion(versionToPublish(held), held)).toBe(true);
     });
+  });
+});
+
+// Ivan, 2026-11-12: the line in all twelve languages, a listener reading
+// their own. The server keeps exactly what this reader lets through.
+describe('the note in every language', () => {
+  it('names exactly the languages FluidEQ speaks', () => {
+    expect([...VERSION_NOTE_LOCALES].sort()).toEqual(
+      LOCALES.map((locale) => locale.code).sort(),
+    );
+  });
+
+  it('keeps each language’s line, cleaned as one line is', () => {
+    expect(
+      readVersionNotes({ en: ' The fish\nswim ', es: 'Los peces nadan' }),
+    ).toEqual({ en: 'The fish swim', es: 'Los peces nadan' });
+  });
+
+  it('is no note without an English line, and drops a line left empty', () => {
+    expect(readVersionNotes(undefined)).toBeNull();
+    expect(readVersionNotes(null)).toBeNull();
+    expect(readVersionNotes({ es: 'Los peces nadan' })).toBeNull();
+    expect(readVersionNotes({ en: 'Fish', de: '   ' })).toEqual({
+      en: 'Fish',
+    });
+  });
+
+  it('refuses the whole of anything it cannot keep', () => {
+    expect(readVersionNotes('Fish')).toBeUndefined();
+    expect(readVersionNotes(['Fish'])).toBeUndefined();
+    expect(readVersionNotes({ en: 'Fish', xx: 'Fisch' })).toBeUndefined();
+    expect(readVersionNotes({ en: 'Fish', de: 7 })).toBeUndefined();
+    expect(
+      readVersionNotes({ en: 'Fish', de: 'x'.repeat(MAX_VERSION_NOTE + 1) }),
+    ).toBeUndefined();
+    // The control: the longest line there is passes.
+    expect(
+      readVersionNotes({ en: 'Fish', de: 'x'.repeat(MAX_VERSION_NOTE) }),
+    ).toEqual({ en: 'Fish', de: 'x'.repeat(MAX_VERSION_NOTE) });
+  });
+
+  it('gives every language the line as written when nothing translated it', () => {
+    const notes = notesAsWritten('Los peces nadan');
+    expect(Object.keys(notes).sort()).toEqual([...VERSION_NOTE_LOCALES].sort());
+    expect(new Set(Object.values(notes))).toEqual(new Set(['Los peces nadan']));
+  });
+
+  it('shows a reader their language, and English where there is none', () => {
+    const notes = { en: 'Fish swim', ja: '魚が泳ぐ' };
+    expect(noteIn(notes, 'ja')).toBe('魚が泳ぐ');
+    expect(noteIn(notes, 'de')).toBe('Fish swim');
+    expect(noteIn(notes, 'tlh')).toBe('Fish swim');
+  });
+});
+
+describe('a declined scene’s line to its maker', () => {
+  const long = 'a'.repeat(MAX_VERSION_NOTE + 1);
+
+  it('is kept whole in every language up to its own, longer limit', () => {
+    const line = 'b'.repeat(MAX_REVIEW_NOTE);
+    expect(readReviewNotes({ en: line, de: long })).toEqual({
+      en: line,
+      de: long,
+    });
+    // The same lines are too long for a version's note.
+    expect(readVersionNotes({ en: long })).toBeUndefined();
+  });
+
+  it('holds the same 1000 characters a line as the server’s check (0111)', () => {
+    // review_notes_valid refuses a line past 1000; a longer limit here would
+    // let the admin send a line the server then refuses after the press.
+    expect(MAX_REVIEW_NOTE).toBe(1000);
+  });
+
+  it('is refused whole, never cut, past that limit', () => {
+    expect(
+      readReviewNotes({ en: 'Fine.', ru: 'c'.repeat(MAX_REVIEW_NOTE + 1) }),
+    ).toBeUndefined();
+  });
+
+  it('gives an older app the leading whole sentences that fit its line', () => {
+    const first = `The flash at 0:13 covers 25% of the view and breaks the flash rule, at 1.5 times a second. `;
+    const second = `${'Soften it or make it smaller, and keep the rain as it is. '.repeat(4)}`;
+    const line = `${first}${second}`.trim();
+    expect(line.length).toBeGreaterThan(MAX_VERSION_NOTE);
+    const kept = wholeSentencesUpTo(line);
+    expect(kept).not.toBeNull();
+    expect((kept ?? '').length).toBeLessThanOrEqual(MAX_VERSION_NOTE);
+    expect(line.startsWith(kept ?? '-')).toBe(true);
+    expect(kept?.endsWith('.')).toBe(true);
+    // Never between "1." and "5", nor after "0:13".
+    expect(kept).toContain('1.5 times a second.');
+  });
+
+  it('cuts after a CJK sentence end, which takes no space', () => {
+    const sentence = '画面の四分の一以上が白く光ります。';
+    const line = sentence.repeat(30);
+    const kept = wholeSentencesUpTo(line) ?? '';
+    expect(kept.length).toBeLessThanOrEqual(MAX_VERSION_NOTE);
+    expect(kept.length % sentence.length).toBe(0);
+    expect(kept.length).toBeGreaterThan(0);
+  });
+
+  it('never takes a decimal point or a clock for the end of a sentence', () => {
+    const line = `Short one. ${'a'.repeat(255)} at 1.5 dB over and again at 0:13.5 of the song, then more after it.`;
+    expect(line.indexOf('1.') + 2).toBeLessThanOrEqual(MAX_VERSION_NOTE);
+    expect(wholeSentencesUpTo(line)).toBe('Short one.');
+  });
+
+  it('gives an older app nothing rather than half a first sentence', () => {
+    expect(wholeSentencesUpTo(`${long} and more.`)).toBeNull();
+    expect(wholeSentencesUpTo('Short and whole.')).toBe('Short and whole.');
   });
 });

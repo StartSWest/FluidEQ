@@ -153,6 +153,14 @@ export interface IEngineLoad {
   /** The slowest block's call, and how long that block lasts. */
   slowestMs: number;
   periodMs: number;
+  /**
+   * Only where a voice cleaner runs (a mic): the blocks its worker did not
+   * deliver in time this stream, each played at the cleaner's last level
+   * rather than cleaned, and the hops ahead it works with. Absent from an
+   * output, and from an engine before these were written.
+   */
+  voiceLate?: number;
+  voiceHops?: number;
 }
 
 /**
@@ -166,14 +174,20 @@ export const LATENCY_STAGES = [
   'exciter',
   'bassForge',
   'linearEq',
+  'knobEq',
   'footsteps',
   'bassPunch',
   'room',
   'dimension',
+  'dynamics',
   'maximizer',
   'headroom',
   'master',
   'eqPhase',
+  'driver',
+  'headset',
+  'curve',
+  'smart',
   'curvePhase',
   'convolution',
   'curves',
@@ -366,6 +380,58 @@ export const ENGINE_DYNAMICS_METERS_SINCE: readonly [number, number] = [1, 28];
 export const engineReportsDynamics = (
   dllVersion: string | undefined,
 ): boolean => engineAtLeast(dllVersion, ENGINE_DYNAMICS_METERS_SINCE);
+
+/**
+ * A microphone's Voice stage, from its own VOIC trailer, and the voice
+ * cleaner's low-lag margin. An older engine refuses a line carrying the
+ * trailer and bypasses the whole rack, so the app takes it off for one
+ * (`withoutVoice`).
+ */
+export const ENGINE_VOICE_SINCE: readonly [number, number] = [1, 31];
+export const engineRunsVoice = (dllVersion: string | undefined): boolean =>
+  engineAtLeast(dllVersion, ENGINE_VOICE_SINCE);
+
+/**
+ * A mic's voice as it arrives and as the cleaner hears it, and its gate's own
+ * level and gain: the Mic tab's Low cut, Noise cancelling and Gate pictures.
+ * Readings only; an older engine's frames decode without them.
+ */
+export const ENGINE_VOICE_METERS_SINCE: readonly [number, number] = [1, 32];
+/**
+ * Voice level on a mic: the Voice trailer's schema 2, which an engine
+ * before it refuses with the whole rack, so the app writes schema 1 for one.
+ */
+export const ENGINE_VOICE_LEVEL_SINCE: readonly [number, number] = [1, 33];
+export const engineRunsVoiceLevel = (dllVersion: string | undefined): boolean =>
+  engineAtLeast(dllVersion, ENGINE_VOICE_LEVEL_SINCE);
+
+/**
+ * A mic's Reverb: a trailer an engine before it refuses with the whole
+ * rack, so the app takes it off for one.
+ */
+export const ENGINE_REVERB_SINCE: readonly [number, number] = [1, 33];
+export const engineRunsReverb = (dllVersion: string | undefined): boolean =>
+  engineAtLeast(dllVersion, ENGINE_REVERB_SINCE);
+
+/**
+ * The knob EQ, from its own KNOB trailer. An older engine refuses a line
+ * carrying it and bypasses the whole rack, so the app takes the trailer off
+ * for one (`withoutKnobEq`). 1.35, where the trailer gained Isolate: 1.34
+ * read the trailer without it and was in no release.
+ */
+export const ENGINE_KNOB_EQ_SINCE: readonly [number, number] = [1, 35];
+export const engineRunsKnobEq = (dllVersion: string | undefined): boolean =>
+  engineAtLeast(dllVersion, ENGINE_KNOB_EQ_SINCE);
+
+/**
+ * Each band's own Saturation, from its DRIV trailer, and the stage's dial
+ * played as Saturation rather than the Fuzz. An older engine refuses a line
+ * carrying the trailer and bypasses the whole rack, so the app takes it off
+ * for one (`withoutBandDrive`); its stage dial plays the Fuzz it had.
+ */
+export const ENGINE_BAND_DRIVE_SINCE: readonly [number, number] = [1, 37];
+export const engineRunsBandDrive = (dllVersion: string | undefined): boolean =>
+  engineAtLeast(dllVersion, ENGINE_BAND_DRIVE_SINCE);
 
 /** Versioned Room commands and truthful comparison telemetry. */
 export const ENGINE_ROOM_SINCE: readonly [number, number] = [1, 11];

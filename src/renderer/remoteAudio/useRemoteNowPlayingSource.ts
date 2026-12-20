@@ -73,7 +73,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import { useEffect, useRef, useState } from 'react';
-import { buildSongIdentity } from 'common/songIdentity';
+import { remoteSongIdentity } from 'common/songIdentity';
 import { REMOTE_NUDGE_LIMIT_MS } from '../../common/remoteAudio';
 import type { TRemoteTransportCommand } from '../../common/remoteAudio';
 import {
@@ -87,6 +87,7 @@ import {
   setTransportSource,
 } from '../audio/transportSource';
 import { useSinglePlayer } from '../utils/singlePlayer';
+import { lendLinkedSound } from '../audio/linkedSongSound';
 import type { IRemoteAudioComputer } from './remoteAudioState';
 
 /** The sender worth the bar: the one that started last if it is still
@@ -154,20 +155,32 @@ const useRemoteNowPlayingSource = (
   useEffect(() => {
     if (!computer || !playing || !peerId) {
       clearTransportSource('remote');
+      lendLinkedSound(undefined, undefined, '');
       return;
     }
+    const identity = remoteSongIdentity(computer.name, playing);
+    // The sound it sent with the song, beside the song, for Auto EQ to weigh
+    // against this computer's own (`linkedSongSound.ts`). Taken away with
+    // the song: by the branch above, and by the next song's own.
+    lendLinkedSound(
+      identity,
+      computer.linkedSound,
+      computer.name,
+      playing.library?.album,
+    );
     setTransportSource({
       owner: 'remote',
       title: playing.title,
       subtitle: playing.subtitle,
       origin: computer.name,
       delayMs,
-      identity: buildSongIdentity(
-        'remote',
-        computer.name,
-        playing.title,
-        playing.artist,
-      ),
+      // Auto EQ's now-playing while this sender is heard here: its song,
+      // and a Library song's album, as this computer's own sounds know them
+      // (`remoteSongIdentity`). Cleared with the source above, so a link
+      // that is paused, unlinked or dropped, a sender that stops sending and
+      // a bar over there that empties all hand Auto EQ back to this
+      // computer's own player at once.
+      identity,
       isPlaying: playing.isPlaying,
       positionMs: playing.positionMs,
       durationMs: playing.durationMs,
@@ -275,7 +288,13 @@ const useRemoteNowPlayingSource = (
       .forEach((id) => sendTransport(id, { command: 'pause' }));
   });
 
-  useEffect(() => () => clearTransportSource('remote'), []);
+  useEffect(
+    () => () => {
+      clearTransportSource('remote');
+      lendLinkedSound(undefined, undefined, '');
+    },
+    [],
+  );
   return acceptStart.current;
 };
 

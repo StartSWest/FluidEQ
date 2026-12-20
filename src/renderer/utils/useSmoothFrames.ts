@@ -17,8 +17,14 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 import { useCallback, useEffect, useRef, type RefObject } from 'react';
-import { displayTickMs, isFrameDue } from './framePace';
+import {
+  createPaceSchedule,
+  displayTickMs,
+  isFrameDue,
+  WINDOW_DRAWING_PACE_MS,
+} from './framePace';
 import observeShown from './observeShown';
+import { watchCanvasLoss } from './canvasLoss';
 
 /**
  * Draw between measurements, at the display's rate rather than the analyser's.
@@ -39,11 +45,15 @@ import observeShown from './observeShown';
  * nobody can see that element — the titlebar's wave faded out in full screen,
  * the meter in a drawer parked off the side — and starts again when they can.
  *
- * Every frame the display offers is drawn, in Rainbow or out of it
- * (`THIRTY_A_SECOND_MS` says why there is no cap). `minFrameMs` is a
- * consumer's own pace, read every frame: a scene's, which is the rate the
- * listener chose for it or the thirty its ladder or a rest in silence asks
- * for (`useSceneRunner.ts`).
+ * Every frame the display offers is drawn up to 200 Hz, in Rainbow or out of
+ * it, and every other frame of a faster one (`WINDOW_DRAWING_PACE_MS` has
+ * the measurements). A loop waking from rest draws on its first frame
+ * whatever the pace, so a new reading is never held back a frame.
+ * `minFrameMs` is a consumer's own pace instead, read every frame: a
+ * scene's, which is the rate the listener chose for it or the thirty its
+ * ladder or a rest in silence asks for (`useSceneRunner.ts`). It is kept on
+ * a schedule (`createPaceSchedule`), so sixty is sixty on a 100 Hz display
+ * and not the fifty that whole refreshes between frames would round it to.
  */
 const useSmoothFrames = (
   onFrame: (deltaMs: number) => boolean,
@@ -69,6 +79,7 @@ const useSmoothFrames = (
   targetRef.current = target;
   const paceRef = useRef(minFrameMs);
   paceRef.current = minFrameMs;
+  const scheduleRef = useRef(createPaceSchedule());
   const shownRef = useRef(true);
   const watchRef = useRef<{ element: Element; dispose: () => void }>(undefined);
   const kickRef = useRef<() => void>(() => undefined);
@@ -102,7 +113,7 @@ const useSmoothFrames = (
           dispose: () => undefined,
         };
         watchRef.current = watch;
-        watch.dispose = observeShown(element, (shown) => {
+        const stopObserving = observeShown(element, (shown) => {
           shownRef.current = shown;
           if (shown) {
             kickRef.current();
@@ -110,6 +121,16 @@ const useSmoothFrames = (
             stop();
           }
         });
+        // A canvas comes back empty from a loss of the GPU and is drawn again
+        // at once, whether or not anything was moving (`canvasLoss.ts`).
+        const stopWatchingLoss =
+          element instanceof HTMLCanvasElement
+            ? watchCanvasLoss(element, () => kickRef.current())
+            : undefined;
+        watch.dispose = () => {
+          stopObserving();
+          stopWatchingLoss?.();
+        };
       }
     }
     return shownRef.current;
@@ -127,10 +148,14 @@ const useSmoothFrames = (
       return;
     }
     lastDrawRef.current = performance.now();
+    // A consumer's own pace keeps a schedule from the kick, so its rate is
+    // the one it asked for on any display (`createPaceSchedule`).
+    scheduleRef.current.restart(lastDrawRef.current);
     // The display's frame, measured from the loop's own animation frames:
     // what a pace is judged against as well as its own length (`framePace.ts`).
     let lastTickAt: number | undefined;
     let tickMs = 1000 / 60;
+    let isFirstFrame = true;
 
     const tick = (now: number) => {
       if (document.hidden || !enabledRef.current || !shownRef.current) {
@@ -146,14 +171,22 @@ const useSmoothFrames = (
       // stepped back. Braid's did, and a mote born a moment "later" had a
       // negative age that indexed past its bands and threw.
       const elapsed = Math.max(0, now - lastDrawRef.current);
-      const pace = paceRef.current;
-      if (pace && !isFrameDue(elapsed, pace(), tickMs)) {
+      const paceMs = paceRef.current?.();
+      const isDue =
+        paceMs === undefined
+          ? isFirstFrame || isFrameDue(elapsed, WINDOW_DRAWING_PACE_MS, tickMs)
+          : scheduleRef.current.isDue(now, paceMs, tickMs);
+      if (!isDue) {
         // Too soon for the consumer's pace. Still queued, so the next frame
         // is considered — skipping is how a pace is held without a timer.
         frameRef.current = requestAnimationFrame(tick);
         return;
       }
+      if (paceMs !== undefined) {
+        scheduleRef.current.drawn(now, paceMs);
+      }
       lastDrawRef.current = now;
+      isFirstFrame = false;
       // CLEARED BEFORE THE FRAME IS DRAWN, never after. This handle has
       // already fired, and a draw that throws would otherwise leave it set:
       // every later kick then returns at the first line of `kick` and the

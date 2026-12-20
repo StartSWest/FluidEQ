@@ -10,6 +10,8 @@ import {
   type IScenePack,
   type IScenePackEnvelope,
 } from '../../common/scenePacks';
+import storedScenePack from '../../common/sceneStoredPack';
+import { worldKeptWhole } from '../../common/sceneWorldKept';
 import { verifyMemberSceneEnvelope } from '../scenePackVerify';
 
 /**
@@ -30,6 +32,12 @@ export type TExportFailure =
   /** The address is not confirmed yet, which sharing needs. */
   | 'unconfirmed'
   | 'banned'
+  /**
+   * A block the admin chose keeps this scene, or every scene of its maker,
+   * from being signed until `blockedUntil` (server migration 0105).
+   */
+  | 'blocked-scene'
+  | 'blocked-account'
   | 'terms'
   | 'rate-limited'
   | 'refused'
@@ -39,17 +47,29 @@ export type TExportFailure =
 
 export type TSignOutcome =
   | { ok: true; envelope: IScenePackEnvelope }
-  | { ok: false; reason: TExportFailure };
+  | { ok: false; reason: TExportFailure; blockedUntil?: string };
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
-const errorWord = async (response: Response): Promise<string> => {
+/** The refusal's word, and a block's end and scope when it carries one. */
+const refusalOf = async (
+  response: Response,
+): Promise<{ word: string; blockedUntil?: string; blockScope?: unknown }> => {
   try {
     const body: unknown = await response.json();
-    return isRecord(body) && typeof body.error === 'string' ? body.error : '';
+    if (!isRecord(body)) {
+      return { word: '' };
+    }
+    return {
+      word: typeof body.error === 'string' ? body.error : '',
+      ...(typeof body.blockedUntil === 'string' &&
+      Number.isFinite(Date.parse(body.blockedUntil))
+        ? { blockedUntil: body.blockedUntil, blockScope: body.blockScope }
+        : {}),
+    };
   } catch {
-    return '';
+    return { word: '' };
   }
 };
 
@@ -75,7 +95,8 @@ export const signMemberScene = async ({
         Authorization: `Bearer ${accessToken}`,
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ termsVersion, pack }),
+      // The service reads every control from `params` alone.
+      body: JSON.stringify({ termsVersion, pack: storedScenePack(pack) }),
     });
   } catch {
     return { ok: false, reason: 'offline' };
@@ -84,7 +105,14 @@ export const signMemberScene = async ({
     return { ok: false, reason: 'signed-out' };
   }
   if (!response.ok) {
-    const word = await errorWord(response);
+    const { word, blockedUntil, blockScope } = await refusalOf(response);
+    if (response.status === 403 && word === 'banned' && blockedUntil) {
+      return {
+        ok: false,
+        reason: blockScope === 'scene' ? 'blocked-scene' : 'blocked-account',
+        blockedUntil,
+      };
+    }
     if (response.status === 409 && word === 'terms_outdated') {
       return { ok: false, reason: 'terms' };
     }
@@ -117,10 +145,33 @@ export const signMemberScene = async ({
   const envelope = isRecord(body) ? body.envelope : undefined;
   // What came back must be a member file the app itself would import — a
   // server answering with something else is not a success.
-  if (!isScenePackEnvelope(envelope) || !verifyMemberSceneEnvelope(envelope)) {
+  if (!isScenePackEnvelope(envelope)) {
     return { ok: false, reason: 'server' };
   }
+  const payload = verifyMemberSceneEnvelope(envelope);
+  if (!payload) {
+    return { ok: false, reason: 'server' };
+  }
+  // The server signs the world its own reader rebuilt. One that does not
+  // know a kind of object signs the rest without a word, and a file written
+  // from it would lose that object for good: what was sent is counted
+  // against what came back, and nothing is written short.
+  if (!worldKeptWhole(storedScenePack(pack).world, signedWorldOf(payload))) {
+    return { ok: false, reason: 'refused' };
+  }
   return { ok: true, envelope };
+};
+
+/** The world inside a signed payload, as the JSON holds it. */
+const signedWorldOf = (payload: string): unknown => {
+  try {
+    const parsed: unknown = JSON.parse(payload);
+    return isRecord(parsed) && isRecord(parsed.pack)
+      ? parsed.pack.world
+      : undefined;
+  } catch {
+    return undefined;
+  }
 };
 
 export type TReadFailure = 'unreadable' | 'changed';

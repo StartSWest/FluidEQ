@@ -36,6 +36,7 @@ import {
   IAudioEngineStatus,
   IEndpointEffect,
   IFluidEngineEndpoint,
+  IFluidEngineMicrophone,
   IFluidEngineStatus,
   TAudioEngine,
   TEngineSlotName,
@@ -48,6 +49,7 @@ import { isEqualizerAPOInstalled, noteFluidEngineRegistered } from './registry';
 import { getEngineSetupPath } from './engineSetup';
 import { readMacEngineStatus } from './macEngine/macEngineStatus';
 import { planEngineUpdate } from './engineUpdate';
+import parseOwnEffects from './ownEffects';
 
 /**
  * Windows 10 build 17134 (version 1803, "April 2018 Update") is the first to
@@ -101,6 +103,9 @@ interface IGuardedStatusEndpoint {
   modeMissing?: unknown;
   slotsTried?: unknown;
   slotsHeld?: unknown;
+  runs?: unknown;
+  ownEffectsOff?: unknown;
+  ownEffectsTaken?: unknown;
 }
 
 /**
@@ -209,6 +214,11 @@ const parseStatusEndpoints = (value: unknown): IFluidEngineEndpoint[] =>
         const slot = parseSlot(endpoint.slot);
         const slotsTried = parseSlotList(endpoint.slotsTried);
         const slotsHeld = parseSlotList(endpoint.slotsHeld);
+        // An output's and a microphone's alike: what runs there by name, and
+        // what the own-effects switch took off (`output_effects.h`,
+        // `own_effects.h`). Absent from a helper that does not report them.
+        const runs = parseOwnEffects(endpoint.runs);
+        const taken = parseOwnEffects(endpoint.ownEffectsTaken);
         return {
           guid: endpoint.guid,
           attached: endpoint.attached,
@@ -221,9 +231,38 @@ const parseStatusEndpoints = (value: unknown): IFluidEngineEndpoint[] =>
           ...(typeof emptySlots === 'number' && Number.isInteger(emptySlots)
             ? { emptySlots }
             : {}),
+          ...(runs ? { runs } : {}),
+          ...(endpoint.ownEffectsOff === true ? { ownEffectsOff: true } : {}),
+          ...(taken ? { ownEffectsTaken: taken } : {}),
         };
       })
     : [];
+
+/**
+ * The helper's microphones: the same entries as the outputs, each with the
+ * name the outputs get from the device list instead. One without a name is
+ * still a microphone and is shown by its id.
+ */
+const parseStatusMicrophones = (value: unknown): IFluidEngineMicrophone[] => {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+  const names = new Map<string, string>(
+    value.flatMap((entry: unknown): [string, string][] => {
+      if (typeof entry !== 'object' || entry === null) {
+        return [];
+      }
+      const { guid, name } = entry as Record<string, unknown>;
+      return typeof guid === 'string' && typeof name === 'string'
+        ? [[guid, name]]
+        : [];
+    }),
+  );
+  return parseStatusEndpoints(value).map((endpoint) => ({
+    ...endpoint,
+    name: names.get(endpoint.guid) ?? '',
+  }));
+};
 
 interface IRawStatus {
   installed?: unknown;
@@ -231,11 +270,13 @@ interface IRawStatus {
   dllVersion?: unknown;
   configDir?: unknown;
   endpoints?: unknown;
+  microphones?: unknown;
   error?: unknown;
   unsignedAllowed?: unknown;
   runtimeBeside?: unknown;
   everRan?: unknown;
   serviceCanWrite?: unknown;
+  outputOwnEffects?: unknown;
 }
 
 /**
@@ -290,6 +331,15 @@ export const parseFluidEngineStatus = (stdout: string): IFluidEngineStatus => {
   }
   if (typeof raw.serviceCanWrite === 'boolean') {
     status.serviceCanWrite = raw.serviceCanWrite;
+  }
+  // Only the helper's own word: an older one has no such commands, and says
+  // nothing here while reporting every output's effects all the same.
+  if (raw.outputOwnEffects === true) {
+    status.outputOwnEffects = true;
+  }
+  // Only from a helper that lists them: none at all is not "no mics".
+  if (Array.isArray(raw.microphones)) {
+    status.microphones = parseStatusMicrophones(raw.microphones);
   }
   return status;
 };
@@ -560,12 +610,19 @@ const probeApoInstalled = async (): Promise<boolean> => {
  *
  * Anything that cannot be read is "no": the notice this feeds asks for a
  * Windows prompt, and has to be sure there is something to install first.
+ *
+ * Never from the bridge (`pnpm package:bridge`), the unsigned build that
+ * 2.4 copies cross through to the signed line. Its helper is unsigned, so
+ * the prompt it would put up says "Unknown publisher" — what got 2.5.0 taken
+ * back — over an engine that is not even the signed one. The bridge updates
+ * itself to the signed release, and that release offers its signed engine.
  */
 export const readFluidEngineUpdateReady = async (
   fluid: IFluidEngineStatus,
   bundleDir: string = path.dirname(getEngineSetupPath()),
+  isBridge: boolean = process.env.FLUIDEQ_UPDATE_BRIDGE === '1',
 ): Promise<boolean> => {
-  if (!fluid.installed || !fluid.dllPath) {
+  if (isBridge || !fluid.installed || !fluid.dllPath) {
     return false;
   }
   try {

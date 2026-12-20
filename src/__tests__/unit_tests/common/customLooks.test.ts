@@ -19,6 +19,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 import {
   GRAPH_STYLES,
   GRAPH_STYLE_LABELS,
+  GraphPalette,
   GraphStyle,
   MAX_GRAPH_COLUMNS,
   MIN_GRAPH_COLUMNS,
@@ -27,7 +28,14 @@ import {
   isFilledGraphStyle,
 } from 'common/graphStyles';
 import { ACCENT_STYLES, hasGraphAccent } from 'common/graphShapes';
-import { MAX_GRAPH_TILT, MIN_GRAPH_TILT } from 'common/graphAnalysis';
+import type { ILookStop } from 'common/lookGradient';
+import {
+  MAX_PATTERN_SIZE,
+  MAX_TEXTURE_SIZE,
+  MIN_PATTERN_SIZE,
+  MIN_TEXTURE_SIZE,
+} from 'common/graphTextures';
+import { DEFAULT_GRAPH_TILT, isGraphTilt } from 'common/graphAnalysis';
 import {
   CUSTOM_LOOK_PREFIX,
   DEFAULT_ACCENT_WIDTH,
@@ -69,11 +77,13 @@ import {
   normalizeLookName,
   normalizeTuning,
   parseCustomLooks,
-  rebaseDraftLook,
+  lookToKeep,
   recolourDraftLook,
   resolveCustomLook,
+  withLookStops,
   serializeCustomLooks,
 } from 'common/customLooks';
+import { DEFAULT_GRAPH_FINISH } from 'common/graphFinish';
 
 const draftOf = (style: GraphStyle = 'bars'): ICustomLook =>
   createDraftLook(style, 'signal', 'A look');
@@ -151,8 +161,13 @@ describe('normalizeTuning', () => {
       borderWidth: DEFAULT_BORDER_WIDTH,
       texture: 'none',
       textureImage: undefined,
+      textureFit: 'tile',
+      textureSize: 192,
+      patternSize: 16,
+      textureMotion: false,
       channels: 'joined',
-      tilt: 0,
+      // The finish, off: a look saved before it (graphFinish.test.ts).
+      ...DEFAULT_GRAPH_FINISH,
     });
   });
 
@@ -389,7 +404,8 @@ describe('the stored list', () => {
     expect(look.tuning.texture).toBe('none');
     expect(look.tuning.textureImage).toBeUndefined();
     expect(look.tuning.channels).toBe('joined');
-    expect(look.tuning.tilt).toBe(0);
+    // The slope is the graph's since 2026-11-16, never a look's.
+    expect(look.tuning).not.toHaveProperty('tilt');
   });
 
   it('round-trips', () => {
@@ -433,33 +449,6 @@ describe('ids', () => {
   });
 });
 
-describe('rebaseDraftLook', () => {
-  it('brings the new form’s own settings with it', () => {
-    // Sixty-four columns of stems is not twenty-six of skyline, and a fill on
-    // a form drawn as strokes is a different picture. Changing the form is a
-    // change of geometry, so the numbers describing the old one go with it.
-    const draft = draftOf('bars');
-    const rebased = rebaseDraftLook(draft, 'skyline');
-    expect(rebased.style).toBe('skyline');
-    expect(rebased.tuning).toEqual(getDefaultTuning('skyline'));
-  });
-
-  it('keeps the name and the palette, which are not about the shape', () => {
-    const draft = { ...draftOf('bars'), palette: 'rainbow' as const };
-    const rebased = rebaseDraftLook(draft, 'ridge');
-    expect(rebased.name).toBe(draft.name);
-    expect(rebased.palette).toBe('rainbow');
-    expect(rebased.id).toBe(draft.id);
-  });
-
-  it('does nothing at all when the form has not changed', () => {
-    // Identity, not just equality: this runs on every dropdown change and a
-    // fresh object would throw away an edit in progress.
-    const draft = draftOf('bars');
-    expect(rebaseDraftLook(draft, 'bars')).toBe(draft);
-  });
-});
-
 describe('resolveCustomLook', () => {
   it('presents a saved look the same way the chart reads a built-in one', () => {
     const look = draftOf('bars');
@@ -484,11 +473,6 @@ describe('palette colours', () => {
     (['auto', 'signal', 'rainbow', 'level', 'heat'] as const).forEach(
       (palette) => {
         expect(createDraftLook('ledbars', palette).colours).toEqual([]);
-        const coloured = {
-          ...createDraftLook('ledbars', palette === 'heat' ? 'level' : 'heat'),
-          colours: ['#123456', '#abcdef'],
-        };
-        expect(recolourDraftLook(coloured, palette).colours).toEqual([]);
       },
     );
   });
@@ -552,15 +536,105 @@ describe('normalizeLookColours', () => {
 });
 
 describe('recolourDraftLook', () => {
-  it('takes the new palette’s colours rather than carrying the old ones', () => {
-    // Four colours running quiet-to-loud up the decibel axis are not four
-    // colours running bass-to-treble across the frequency axis. Carried over,
-    // a level ramp would silently start reading as a spectrum.
-    const level = { ...draftOf('bars'), palette: 'level' as const };
-    const coloured = { ...level, colours: ['#111111', '#222222'] };
-    const rebased = recolourDraftLook(coloured, 'rainbow');
-    expect(rebased.palette).toBe('rainbow');
-    expect(rebased.colours).toEqual([]);
+  // Three points somebody placed by hand: nowhere a seed would put them.
+  const PICKED: ILookStop[] = [
+    { colour: '#1a2b3c', at: 0 },
+    { colour: '#f0a020', at: 0.35 },
+    { colour: '#e0e0ff', at: 1 },
+  ];
+  const picked = (palette: GraphPalette, style: GraphStyle = 'bars') =>
+    withLookStops({ ...createDraftLook(style, palette, 'Mine') }, PICKED);
+
+  it("keeps the member's gradient through every Colour by, Flat included", () => {
+    // Session 0, 2026-11-28: picking a gradient and choosing what it runs
+    // along are two decisions, and the second used to throw the first away.
+    const start = picked('rainbow');
+    const steps: GraphPalette[] = ['level', 'heat', 'signal', 'rainbow'];
+    let draft = start;
+    steps.forEach((palette) => {
+      draft = recolourDraftLook(draft, palette);
+      expect(draft.palette).toBe(palette);
+      expect(draft.stops).toEqual(PICKED);
+    });
+    // Back on a gradient, it is the look it was, colour for colour.
+    expect(draft).toEqual(start);
+    expect(resolveCustomLook(draft).colours).toEqual(
+      resolveCustomLook(start).colours,
+    );
+  });
+
+  it('draws Flat in the gradient’s first colour, and saves only that', () => {
+    const flat = recolourDraftLook(picked('heat'), 'signal');
+    expect(flat.colours).toEqual(['#1a2b3c']);
+    // The drawing sees one colour, not the gradient held beside it.
+    expect(resolveCustomLook(flat).colours).toEqual(['#1a2b3c']);
+    // What is kept of it is the colour; the gradient was the editor's.
+    const kept = lookToKeep(flat);
+    expect(kept.stops).toBeUndefined();
+    expect(normalizeCustomLook(JSON.parse(JSON.stringify(kept)))).toEqual(kept);
+    // Control: a gradient look keeps its points when it is kept.
+    const gradient = picked('level');
+    expect(lookToKeep(gradient)).toBe(gradient);
+  });
+
+  it('keeps a flat colour picked over the gradient, and the gradient under it', () => {
+    const flat = {
+      ...recolourDraftLook(picked('level'), 'signal'),
+      colours: ['#00ff00'],
+    };
+    expect(resolveCustomLook(flat).colours).toEqual(['#00ff00']);
+    expect(recolourDraftLook(flat, 'level').stops).toEqual(PICKED);
+  });
+
+  it('keeps it under Auto, on a form Auto paints as a gradient', () => {
+    // Bars under Auto are a frequency gradient.
+    const auto = recolourDraftLook(picked('rainbow'), 'auto');
+    expect(auto.stops).toEqual(PICKED);
+    expect(resolveCustomLook(auto).colours).toEqual(
+      resolveCustomLook(picked('rainbow')).colours,
+    );
+  });
+
+  it('is one colour on a form Auto paints flat, and reads back as it', () => {
+    // An oscilloscope under Auto is one colour: the points kept beside it
+    // would otherwise rewrite `colours` from themselves.
+    const onScope = { ...picked('rainbow'), style: 'scope' as const };
+    const auto = recolourDraftLook(onScope, 'auto');
+    expect(auto.stops).toEqual(PICKED);
+    expect(resolveCustomLook(auto).colours).toEqual(['#1a2b3c']);
+    const stored = normalizeCustomLook(
+      JSON.parse(JSON.stringify({ ...auto, colours: ['#00ff00'] })),
+    );
+    expect(stored?.colours).toEqual(['#00ff00']);
+    expect(stored?.stops).toBeUndefined();
+  });
+
+  it('brings back a gradient saved before points, drawn as it was', () => {
+    const legacy = {
+      ...createDraftLook('bars', 'level'),
+      colours: ['#111111', '#777777', '#eeeeee'],
+    };
+    const back = recolourDraftLook(recolourDraftLook(legacy, 'signal'), 'heat');
+    expect(resolveCustomLook(back).colours).toEqual(legacy.colours);
+  });
+
+  it('still follows the window colours on a look whose colours were never touched', () => {
+    // The control for all of the above: nothing of the member's to keep, so
+    // every palette seeds from the window's set as before.
+    let draft = createDraftLook('bars', 'signal');
+    (['rainbow', 'level', 'heat', 'signal', 'auto'] as const).forEach(
+      (palette) => {
+        draft = recolourDraftLook(draft, palette);
+        expect(draft.colours).toEqual([]);
+        expect(draft.stops).toBeUndefined();
+      },
+    );
+    // A flat colour is not stretched into a gradient of one.
+    const coloured = {
+      ...createDraftLook('bars', 'signal'),
+      colours: ['#123456'],
+    };
+    expect(recolourDraftLook(coloured, 'rainbow').colours).toEqual([]);
   });
 
   it('leaves the form and its tuning completely alone', () => {
@@ -649,6 +723,8 @@ describe('every stored setting is validated', () => {
     ['borderWidth', MIN_BORDER_WIDTH, MAX_BORDER_WIDTH],
     ['gap', MIN_BAR_GAP, MAX_BAR_GAP],
     ['accentWidth', MIN_ACCENT_WIDTH, MAX_ACCENT_WIDTH],
+    ['textureSize', MIN_TEXTURE_SIZE, MAX_TEXTURE_SIZE],
+    ['patternSize', MIN_PATTERN_SIZE, MAX_PATTERN_SIZE],
   ];
 
   it.each(NUMERIC)('clamps %s to its range', (key, min, max) => {
@@ -669,6 +745,7 @@ describe('every stored setting is validated', () => {
     'accentFilled',
     'accentBehind',
     'border',
+    'textureMotion',
   ] as (keyof ILookTuning)[])('refuses a non-boolean for %s', (key) => {
     // A form with no lit tips answers false whatever is asked, so the check
     // is that nothing here ever produces a non-boolean.
@@ -744,16 +821,24 @@ describe('every stored setting is validated', () => {
     );
   });
 
-  it('takes only a slope the panel offers', () => {
-    // The row is a set of pills, so a stored value outside the range is a
-    // hand edit or a downgrade, and the display would tip off the plot.
-    expect(normalizeTuning({ tilt: 4.5 }, 'analyzer').tilt).toBe(4.5);
-    expect(normalizeTuning({ tilt: 99 }, 'analyzer').tilt).toBe(MAX_GRAPH_TILT);
-    expect(normalizeTuning({ tilt: -3 }, 'analyzer').tilt).toBe(MIN_GRAPH_TILT);
-    expect(normalizeTuning({ tilt: 'lots' }, 'analyzer').tilt).toBe(0);
-    // Off unless asked for: this app is not a mastering tool and the
-    // untilted picture is the one a listener expects to see.
-    expect(getDefaultTuning('analyzer').tilt).toBe(0);
+  // The analyser's slope moved out of each look into one graph-wide choice in
+  // the View menu on 2026-11-16, where people could find it.
+  it('reads a look saved with a slope without it', () => {
+    expect(normalizeTuning({ tilt: 4.5 }, 'analyzer')).not.toHaveProperty(
+      'tilt',
+    );
+    expect(getDefaultTuning('analyzer')).not.toHaveProperty('tilt');
+    // POSITIVE CONTROL: the same reading keeps a field the tuning does have.
+    expect(normalizeTuning({ columns: 40 }, 'analyzer').columns).toBe(40);
+  });
+
+  it('offers only the graph-wide slopes, off unless asked for', () => {
+    expect(isGraphTilt(4.5)).toBe(true);
+    expect(isGraphTilt(99)).toBe(false);
+    expect(isGraphTilt(-3)).toBe(false);
+    // This app is not a mastering tool: the untilted picture is the one a
+    // listener expects to see.
+    expect(DEFAULT_GRAPH_TILT).toBe(0);
   });
 
   it('covers every field of the tuning', () => {
@@ -767,6 +852,8 @@ describe('every stored setting is validated', () => {
       'accentFilled',
       'accentBehind',
       'border',
+      // Whether the texture moves with the music (textureMotion.test.ts).
+      'textureMotion',
       // Neither a number nor a boolean: one of a fixed list of behaviours,
       // checked by the test below rather than by the tables above.
       'accentStyle',
@@ -774,10 +861,12 @@ describe('every stored setting is validated', () => {
       // a fill, the picture behind the pattern, and one figure or two.
       'texture',
       'textureImage',
+      // How a picture lies (customLooksTextureFit.test.ts).
+      'textureFit',
       'channels',
-      // A number, but not one of the sliders: the measuring views' display
-      // slope, offered as a row of fixed choices and checked below.
-      'tilt',
+      // The finish's six, read and held in range by `readGraphFinish`
+      // (graphFinish.test.ts).
+      ...Object.keys(DEFAULT_GRAPH_FINISH),
     ]);
     Object.keys(getDefaultTuning('bars')).forEach((key) => {
       expect(covered.has(key)).toBe(true);

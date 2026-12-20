@@ -1,0 +1,615 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'theme' as *;
+@use 'spacing' as *;
+@use 'color' as *;
+@use 'libraryTokens' as *;
+@use 'motion' as *;
+
+// WHAT A SOUND HOLDS, in Auto EQ's panel (`AutoEqSongHolds`), AND THE SAVED
+// EQS, in the name's and the disk's menus beside Clear (`LoadEqMenu`,
+// `SaveEqMenu`, `AutoEqEqRow`, `AutoEqSaveEqForm`): flat like the panel
+// (`EqAutoPanel.scss`), no box under a row, a row lit only while it plays,
+// no shadow anywhere (Ivan, 2026-11-19).
+
+// A button's icon in the saved EQs' menus, the size of its words. An svg with
+// no size of its own fills its parent.
+.eq-saved-menu .button > .menu-icon {
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
+}
+
+// The word beside an icon a breath away from it, never touching.
+.eq-saved-menu .button:has(> .menu-icon) {
+  gap: 6px;
+}
+
+// Your EQ's curve the size of a word (`AutoEqMiniCurve`).
+.eq-auto-curve {
+  flex: 0 0 auto;
+  overflow: visible;
+}
+
+.eq-auto-curve__zero {
+  fill: none;
+  stroke: color-mix(in srgb, $edge-tint 18%, transparent);
+  stroke-dasharray: 2 3;
+  stroke-width: 1;
+}
+
+.eq-auto-curve__line {
+  fill: none;
+  stroke: $secondary-default;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.6;
+}
+
+// What a song's saved sound holds: four cells, a label over its value, each
+// on a step of light and two pixels from the next (Ivan chose design A on
+// 2026-11-24). The step is the panel's (`EqAutoPanel.scss`), at half its
+// lift, so the cells sit under the song's card rather than beside it.
+.eq-auto-holds {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: $spacing-xxs;
+  margin: 0;
+  overflow: hidden;
+  border-radius: $radius-m;
+
+  dt {
+    color: $text-faint;
+    font-size: $text-micro;
+    text-transform: uppercase;
+    @include tracking(0.06em);
+  }
+
+  dd {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: $spacing-xs $spacing-s;
+    min-width: 0;
+    margin: 0;
+    color: $text-primary;
+    font-weight: $weight-semibold;
+  }
+
+  small {
+    color: $text-faint;
+    font-size: $text-small;
+    font-weight: $weight-regular;
+  }
+}
+
+.eq-auto-holds__cell {
+  display: grid;
+  align-content: start;
+  gap: $spacing-xs;
+  min-width: 0;
+  padding: $spacing-s + 1px $spacing-s + 3px;
+  background: color-mix(in srgb, $edge-tint 5%, transparent);
+}
+
+// What stays out of a song's sound, under its cells.
+.eq-auto-holds__note {
+  margin: 0;
+  color: $text-faint;
+  font-size: $text-micro;
+}
+
+// The Tone's three values, whose digits stand still as they change.
+.eq-auto-holds__tone {
+  font-variant-numeric: tabular-nums;
+}
+
+.eq-auto-holds__curve {
+  width: 70px;
+  height: 20px;
+}
+
+// A part's line whose words take the row and whose two buttons stand under
+// them at its end: Song sounds with "Use a saved EQ" beside Save.
+.eq-auto-part__line.is-stacked > span:first-child {
+  flex-basis: 100%;
+}
+
+.eq-auto-part__line.is-stacked > .button:nth-child(2) {
+  margin-left: auto;
+}
+
+// The saved EQs: a curve, a name and what it holds, one thing to do.
+.eq-auto-eqs {
+  display: grid;
+  gap: 2px;
+  // The rows' own inset sits out in the panel's, so a curve lines up with the
+  // part's heading rather than one step in from it.
+  margin: 0 (-$spacing-xs - 2px);
+  padding: 0;
+  list-style: none;
+}
+
+.eq-auto-eq {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: $spacing-s;
+  padding: $spacing-xs + 2px;
+  border-radius: $radius-s;
+
+  &:hover {
+    background: color-mix(in srgb, $edge-tint 4%, transparent);
+  }
+
+  // The one playing, lit in the accent's faintest step.
+  &.is-playing {
+    background: color-mix(in srgb, $secondary-default 9%, transparent);
+  }
+
+  // Delete and Replace ask under the row they are about, which stays put and
+  // marked as the one chosen while they ask: in the accent for Replace, in
+  // red for Delete, the colour its answer wears.
+  &.is-asking {
+    background: color-mix(in srgb, $secondary-default 9%, transparent);
+    outline: 1px solid color-mix(in srgb, $secondary-default 40%, transparent);
+    outline-offset: -1px;
+  }
+
+  &.is-asking-delete {
+    background: color-mix(in srgb, $red 8%, transparent);
+    outline-color: color-mix(in srgb, $red 45%, transparent);
+  }
+}
+
+// The question and its answers on a line of their own across the row, the
+// answers falling under the words where the words need the width.
+.eq-auto-eq__ask {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  align-items: center;
+  justify-content: space-between;
+  gap: $spacing-xs $spacing-s;
+  padding-top: $spacing-xs + 2px;
+  border-top: 1px solid color-mix(in srgb, $edge-tint 10%, transparent);
+  @include animate(rise-in, $motion-fast);
+
+  .eq-auto-eq__words {
+    flex: 1 1 12em;
+
+    > span {
+      white-space: normal;
+    }
+  }
+
+  .eq-auto-eq__actions {
+    margin-left: auto;
+  }
+}
+
+.eq-auto-eq__curve {
+  width: 58px;
+  height: 24px;
+}
+
+.eq-auto-eq__words {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+
+  strong {
+    display: flex;
+    align-items: center;
+    gap: $spacing-s;
+    min-width: 0;
+    color: $text-primary;
+    font-weight: $weight-semibold;
+  }
+
+  > span {
+    overflow: hidden;
+    color: $text-faint;
+    font-size: $text-small;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.eq-auto-eq__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// Playing in the colour a song's own sound has, Changed in the colour a change
+// waiting has — the same pair the button and Song sounds use.
+.eq-auto-eq__tag {
+  flex: 0 0 auto;
+  padding: 0 6px;
+  border-radius: $radius-2xs;
+  font-size: $text-micro;
+  font-weight: $weight-semibold;
+
+  &.is-playing {
+    color: $sound-own;
+    background: color-mix(in srgb, $sound-own 14%, transparent);
+  }
+
+  &.is-changed {
+    color: $sound-album;
+    background: color-mix(in srgb, $sound-album 14%, transparent);
+  }
+}
+
+.eq-auto-eq__actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: $spacing-xs;
+}
+
+.eq-auto-eq__more {
+  width: 28px;
+  justify-content: center;
+  padding: 0;
+}
+
+// Rename in place: the field the own presets' tiles use.
+.eq-auto-eq__rename {
+  min-width: 0;
+  height: 28px;
+  box-sizing: border-box;
+  padding: 0 8px;
+  color: $text-primary;
+  border: 1px solid $secondary-default;
+  border-radius: $radius-xs;
+  background: $surface-field;
+  font: inherit;
+  font-size: $text-body;
+  font-weight: $weight-semibold;
+}
+
+// Save this EQ, in the part's place.
+.eq-auto-save-eq {
+  display: grid;
+  gap: $spacing-s;
+}
+
+// The preset's line: its name, or that it plays over any, and the switch at
+// the line's end.
+.eq-auto-save-eq__preset {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: $spacing-s;
+  min-width: 0;
+
+  .is-faint {
+    color: $text-faint;
+  }
+}
+
+.eq-auto-save-eq__actions {
+  justify-content: flex-end;
+}
+
+// A saved EQ's menu: Delete in the red the answer that deletes wears, as an
+// own preset's menu has it, and what cannot be done now dimmed.
+.band-menu.eq-auto-eq-menu {
+  button.is-danger:not(.button) {
+    color: $ink-removed;
+
+    .band-menu__icon {
+      color: $ink-removed;
+    }
+  }
+
+  button:disabled:not(.button) {
+    opacity: 0.45;
+    cursor: default;
+
+    &:hover {
+      background: transparent;
+    }
+  }
+}
+
+// "Use a saved EQ": the band menu's rows with a curve where the icon stands,
+// wide enough for a name and its count beside it.
+.band-menu.eq-auto-eq-pick {
+  width: 280px;
+
+  button:not(.button) {
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    gap: $spacing-s + 2px;
+  }
+}
+
+.eq-auto-eq-pick__curve {
+  width: 44px;
+  height: 18px;
+}
+
+.eq-auto-eq-pick__name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.eq-auto-eq-pick__count {
+  color: $text-faint;
+  font-size: $text-micro;
+}
+
+.library-sound-menu__curve {
+  width: 40px;
+  height: 16px;
+}
+
+// The saved EQs' two menus in the bands toolbar: the name's, which loads
+// (`LoadEqMenu`), and the disk's, which saves (`SaveEqMenu`). The band menu's
+// rows, wide enough for a saved EQ's name and what it says beside it; the
+// panel's own form in the disk's place while saving, and Manage at the
+// panel's width in the name's.
+.band-menu.eq-saved-menu {
+  width: 300px;
+  // Its width runs to each view's as its height does (`AnimatedHeight`).
+  transition: width $motion-base $ease-out;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+
+  &.is-form {
+    width: 340px;
+  }
+
+  // Every saved EQ with the panel's own rows, at the panel's width.
+  &.is-manage {
+    width: 440px;
+  }
+
+  button:disabled:not(.button) {
+    opacity: 0.45;
+    cursor: default;
+
+    &:hover {
+      background: transparent;
+    }
+  }
+
+  .eq-saved-menu__eq {
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    gap: 10px;
+  }
+
+  // Save changes, and the saved row that takes its place, at one height so
+  // the menu does not move when the save lands: a button does not inherit
+  // the menu's line height, so both rows set their words' own (below), and
+  // each holds the other's words and end unseen (`__stack`). Measured 44
+  // against 48 before.
+  .eq-saved-menu__save {
+    min-height: 48px;
+    box-sizing: border-box;
+    grid-template-columns: 16px minmax(0, 1fr) auto;
+  }
+}
+
+// The saved row says what is so rather than being pressed: the band menu's
+// row without its hover, its tick in the green a kept sound wears.
+.eq-saved-menu__save.is-saved {
+  display: grid;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  color: $text-primary;
+  border: 1px solid transparent;
+  border-radius: $radius-xs;
+  font-size: $text-body;
+
+  > .band-menu__icon {
+    color: $sound-own;
+  }
+}
+
+// Undo in the saved row, the quiet style at the row's own height.
+.band-menu .button.eq-saved-menu__undo {
+  min-height: 26px;
+  height: 26px;
+  padding: 0 9px;
+  font-size: $text-small;
+}
+
+// The two rows' sentences, and their ends (Changed, Undo), laid on one
+// another: the one not shown keeps its room, so Save changes and the saved
+// row are one size in every language (`SaveEqMenu`).
+.eq-saved-menu__stack {
+  display: grid;
+
+  > * {
+    grid-area: 1 / 1;
+  }
+
+  &.is-end {
+    align-items: center;
+    justify-items: end;
+  }
+
+  > .is-reserved {
+    visibility: hidden;
+  }
+}
+
+// The row's sentence and, under it, who follows the saved EQ.
+.eq-saved-menu__words {
+  display: grid;
+  min-width: 0;
+  gap: 1px;
+  line-height: 1.3;
+}
+
+.eq-saved-menu__sub {
+  overflow: hidden;
+  color: $text-faint;
+  font-size: $text-small;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.eq-saved-menu__curve {
+  width: 44px;
+  height: 18px;
+}
+
+.eq-saved-menu__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// What a saved EQ's row says at its end: Playing or Changed, then the verb.
+.eq-saved-menu__end {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+// "Load" and "Reload", quiet until the row is pointed at.
+.eq-saved-menu__verb {
+  color: $text-faint;
+  font-size: $text-micro;
+
+  button:hover &,
+  button:focus-visible & {
+    color: $secondary-light;
+  }
+}
+
+.eq-saved-menu__empty {
+  margin: 0;
+  padding: 6px 10px;
+  color: $text-faint;
+  font-size: $text-small;
+}
+
+// The form at the panel's own size and ink, as it is drawn there.
+.eq-saved-menu__form {
+  display: grid;
+  gap: 6px;
+  padding: 0 6px 6px;
+  color: $text-muted;
+  font-size: $text-small;
+
+  .band-menu__subject {
+    padding-inline: 4px;
+  }
+}
+
+// The manage view's head: back to the menu, and its name.
+.eq-saved-menu__head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  .band-menu__subject {
+    padding-inline: 0;
+  }
+}
+
+.eq-saved-menu__back {
+  width: 28px;
+  height: 28px;
+  justify-content: center;
+  padding: 0;
+}
+
+// Every saved EQ, scrolled within the menu past a screenful.
+.eq-auto-eqs--all {
+  max-height: 360px;
+  overflow-y: auto;
+}
+
+.eq-auto-eqs__empty {
+  padding: $spacing-m $spacing-s;
+  color: $text-faint;
+  text-align: center;
+}
+
+// MOTION (Ivan, 2026-11-20: "add animations to all those menus and navigations
+// inside of them"). The menus arrive and leave on their own (`menu-motion`)
+// and grow to each view's height (`AnimatedHeight`); what changes inside
+// them moves with the app's tokens, never further than a menu's own arrival.
+
+// A view swapped in: from the right going forward, from the left going back.
+.eq-view {
+  @include view-swap;
+}
+
+// The menu's own list view, laid out as the band menu lays its rows.
+.eq-saved-menu__list {
+  display: grid;
+  gap: 1px;
+}
+
+// A saved EQ added grows into its list and one deleted folds out of it; a
+// song or album forgotten in Manage likewise.
+.eq-auto-eq,
+.eq-auto-manage__list li {
+  @include row-presence;
+}
+
+// The song's line when its state swaps (Changed, Saved, nothing saved).
+.eq-auto-part__line.is-swap {
+  @include animate(rise-in, $motion-fast);
+}
+
+// Save and Saved on Auto EQ's button: the words swap, the segment stays.
+.eq-auto__save.is-swap > * {
+  @include animate(fade-in, $motion-fast);
+}
+
+// Playing and Changed arriving on a row.
+.eq-auto-eq__tag {
+  @include animate(fade-in, $motion-fast);
+}
+
+// The saved EQs' keys: the name of the one that is on (`LoadEqMenu`), cut
+// short past a word's width (the tooltip holds the whole of it), and the disk
+// (`SaveEqMenu`), with Changed as an amber dot on its glyph, which stays when
+// the row is down to glyphs.
+.eq-save-trigger__glyph {
+  position: relative;
+  display: inline-flex;
+}
+
+.eq-save-trigger__changed {
+  position: absolute;
+  top: -2px;
+  right: -3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: $sound-album;
+}
+
+.eq-load-trigger__name {
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+// A saved EQ put on, or taken off, swaps the name in.
+.eq-load-trigger.is-swap .eq-load-trigger__name {
+  @include animate(fade-in, $motion-fast);
+}

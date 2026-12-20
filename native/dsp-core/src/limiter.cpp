@@ -255,6 +255,11 @@ void feq_linked_limiter_process(FeqLinkedLimiter* state,
           : 0;
   const double snap_ratio =
       options->release_snap_ratio > 0.0 ? options->release_snap_ratio : 0.0;
+  // A straight-line release, as the factor one sample of it multiplies by.
+  const double release_ratio =
+      options->release_db_per_second > 0.0
+          ? std::pow(10.0, options->release_db_per_second / processing_rate / 20.0)
+          : 0.0;
   const bool uses_platform = options->platform_attack_coefficient > 0.0 &&
                              options->platform_release_coefficient > 0.0;
 
@@ -334,8 +339,12 @@ void feq_linked_limiter_process(FeqLinkedLimiter* state,
         const double recovery = required < 1.0
                                     ? options->limiting_release_coefficient
                                     : options->release_coefficient;
-        state->detector_gain = feq_limiter::release_toward(
-            state->detector_gain, required, recovery, snap_ratio);
+        state->detector_gain =
+            release_ratio > 0.0
+                ? feq_limiter::release_at(state->detector_gain, required,
+                                          release_ratio)
+                : feq_limiter::release_toward(state->detector_gain, required,
+                                              recovery, snap_ratio);
       }
 
       double reduction_db =

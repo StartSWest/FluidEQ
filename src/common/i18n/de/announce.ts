@@ -13,11 +13,9 @@ const announce = {
     'Offline. Gespeicherte, noch gültige Neuigkeiten werden angezeigt.',
   'announce.news.empty': 'Keine aktuellen Mitteilungen.',
 
-  'announce.eyebrow': 'Neu in „Visualizer“ · {count} Szenen',
+  'announce.eyebrow': 'Neu in „Szenen“ · {count} Szenen',
   'announce.try': 'Jetzt ausprobieren',
   'announce.later': 'Später',
-  'announce.previewNote':
-    'Vorschau. Es wurde nichts gesendet und nichts aufgezeichnet.',
 } as const;
 
 export default announce;

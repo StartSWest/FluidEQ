@@ -1,0 +1,91 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+import type { TPlusReturn } from '../../common/subscription';
+
+/**
+ * A Plus checkout Stripe took the money for, while the server has not said
+ * the account has Plus (`ISubscriptionState.confirming`).
+ *
+ * Back through "Back to FluidEQ" from a paid checkout, every Get Plus in the
+ * window says the payment is being confirmed in its place, and a checkout
+ * asked meanwhile is refused before the server is asked: the server cannot
+ * tell a second purchase from a first while its webhook is late. On
+ * 2026-11-30 Ivan's own purchase waited on a webhook that failed, with Get
+ * Plus still offered on the scene page and the gallery beside the wait.
+ *
+ * It ends on the account's own state, never a clock: Plus read on (the
+ * server's push, or any read of the row), a `cancelled` or `managed` return
+ * (as the window always ended its wait), the account signed out or changed.
+ * It is not kept on disk: a return link anybody could open must not stop an
+ * account buying past a restart. A checkout abandoned without paying never
+ * starts it: only the paid return does.
+ */
+export interface ICheckoutConfirming {
+  /** This account paid, and the server has not said it has Plus yet. */
+  is(accountId: string): boolean;
+  /** A return from Stripe; whether what `is` answers changed. */
+  returned(returned: TPlusReturn): boolean;
+  /** The account's Plus changed: the wait ends on Plus, or another account. */
+  settle(): void;
+}
+
+export interface ICheckoutConfirmingDeps {
+  accountId: () => string | undefined;
+  subscribed: () => boolean;
+  /** Listen for the server's word: its push, and every event's read. */
+  expectChange: () => void;
+  logger?: { info(message: string): void };
+}
+
+export const createCheckoutConfirming = ({
+  accountId,
+  subscribed,
+  expectChange,
+  logger,
+}: ICheckoutConfirmingDeps): ICheckoutConfirming => {
+  let paidBy: string | undefined;
+
+  return {
+    is: (id) => paidBy === id && !subscribed(),
+
+    returned: (returned) => {
+      const id = accountId();
+      if (returned === 'subscribed') {
+        if (!id || subscribed() || paidBy === id) {
+          return false;
+        }
+        paidBy = id;
+        logger?.info(
+          'Back from a paid Plus checkout: no other checkout until the server confirms it',
+        );
+        // After a restart since the checkout opened, nothing listens for the
+        // server's word yet, and it is what ends this wait.
+        expectChange();
+        return true;
+      }
+      if (paidBy === undefined) {
+        return false;
+      }
+      paidBy = undefined;
+      logger?.info(`A Plus checkout is no longer being confirmed: ${returned}`);
+      return true;
+    },
+
+    settle: () => {
+      // Cleared, not only hidden, so a Plus that ends months later does not
+      // bring back a wait for a payment long done.
+      if (paidBy !== undefined && (accountId() !== paidBy || subscribed())) {
+        logger?.info(
+          subscribed()
+            ? 'The paid Plus checkout is confirmed'
+            : 'The account changed while a Plus checkout was being confirmed',
+        );
+        paidBy = undefined;
+      }
+    },
+  };
+};

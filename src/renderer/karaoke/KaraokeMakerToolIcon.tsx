@@ -3,9 +3,14 @@
 const PATHS = {
   project: 'M12 15V4m0 0L8 8m4-4 4 4M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4',
   lyrics: 'M6 3.5h8l4 4V20H6V3.5zM14 3.5v4h4M9 11h6M9 15h6',
+  // The lyrics sheet with an arrow into it: timing handed to the song.
+  saveSong:
+    'M6 3.5h8l4 4V20H6V3.5zM14 3.5v4h4M12 9.5v7m0 0-2.8-2.8M12 16.5l2.8-2.8',
   timing: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 7v5l3.5 2M4 12H2m20 0h-2',
   hand: 'M8 11V7a1.5 1.5 0 0 1 3 0v4-1.5M11 10V5.5a1.5 1.5 0 0 1 3 0V11m0-3.5a1.5 1.5 0 0 1 3 0V12m0-2a1.5 1.5 0 0 1 3 0v4c0 4-3 7-7 7h-1c-3 0-5-1.5-6.5-4L3 13.5a1.5 1.5 0 0 1 2.4-1.8L8 14',
   select: 'M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M8 9h8v6H8z',
+  // Two notes of the grid held between a ceiling and a floor: the pitch view
+  // closed in on the melody. Drawn in Select's language of brackets.
   noteAdd:
     'M6 18V7l10-2v10M6 7l10-2M6 18a2.5 2 0 1 1-5 0 2.5 2 0 0 1 5 0zm10-3a2.5 2 0 1 1-5 0 2.5 2 0 0 1 5 0zM20 4v6m-3-3h6',
   split: 'M7 5v5m0 4v5M17 5v5m0 4v5M4 12h16M10 9l4 3-4 3',
@@ -23,6 +28,9 @@ const PATHS = {
   vocal:
     'M9 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3zM4 11a5 5 0 0 0 9 3M9 16v4M6.5 20h5M17 6h4M17 10h4M17 14h4',
   edit: 'M5 17.5V20h2.5L18 9.5 14.5 6 4 16.5zM13 7.5l3.5 3.5',
+  // A character and a Latin A: another language for the words.
+  translate:
+    'M3 5.5h8M7 3.5v2m2.5 0c-.6 3.4-2.6 6.2-6 8m1.7-4.9c1.1 2 2.8 3.6 4.8 4.6M12 20.5l4-10 4 10m-6.6-3.5h5.2',
   export: 'M12 4v11m0-11L8 8m4-4 4 4M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4',
   preview:
     'M3 12s3.4-6 9-6 9 6 9 6-3.4 6-9 6-9-6-9-6zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',

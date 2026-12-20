@@ -19,6 +19,7 @@ import {
 } from './sceneWorld';
 import {
   affordInFrame,
+  affordWords,
   copyCost,
   createWorldBudget,
   geometryVertices,
@@ -40,6 +41,7 @@ import {
   readVec3,
   type IWorldScopes,
 } from './sceneWorldValues';
+import { readWords, wordsTextureSize } from './sceneWorldWords';
 import type { IModelCost } from './worldModelCheck';
 
 /**
@@ -200,9 +202,29 @@ interface IReadState {
   instances: number;
   lights: number;
   shadows: number;
+  words: number;
   /** The frame's budget (`sceneWorldCost.ts`), which every node is charged. */
   budget: IWorldBudget;
 }
+
+/**
+ * A cylinder or cone with the rings along it that its segments ask for only
+ * where its material's vertex file can bend them; anywhere else one, which
+ * looks exactly the same. Every version before this built one whatever the
+ * segments said, so a tube a vertex file laid along a path and raised by the
+ * spectrum stayed straight, and an author fell back to flat cards painted to
+ * look round (Ivan, 2026-11-09: "they are flat no perception of depth"). Left
+ * at one where nothing bends them, every world made before keeps its shape
+ * and its cost in the frame's budget, and the default of 16 costs nothing.
+ */
+const withRingsToBend = (
+  geometry: IWorldGeometry,
+  material: IWorldMaterial | undefined,
+): IWorldGeometry =>
+  (geometry.kind === 'cylinder' || geometry.kind === 'cone') &&
+  material?.vertex === undefined
+    ? { ...geometry, segments: [geometry.segments[0], 1] }
+    : geometry;
 
 const materialId = (
   value: unknown,
@@ -246,7 +268,11 @@ const readNode = (
       node = { ...common, type: 'group' };
       break;
     case 'mesh': {
-      const geometry = readGeometry(value.geometry);
+      const material = materialId(value.material, materials);
+      const geometry = withRingsToBend(
+        readGeometry(value.geometry),
+        materials[material],
+      );
       shaded = geometryVertices(geometry);
       if (!affordInFrame(state.budget, shaded)) {
         return null;
@@ -255,7 +281,7 @@ const readNode = (
         ...common,
         type: 'mesh',
         geometry,
-        material: materialId(value.material, materials),
+        material,
       };
       break;
     }
@@ -274,7 +300,11 @@ const readNode = (
         value.type === 'instances'
           ? moved
           : { ...moved, rotation: UNTURNED, scale: UNSCALED };
-      const geometry = readGeometry(value.geometry);
+      const material = materialId(value.material, materials);
+      const geometry = withRingsToBend(
+        readGeometry(value.geometry),
+        materials[material],
+      );
       const perCopy = copyCost(
         [...instance.position, ...instance.rotation, ...instance.scale],
         instance.colour,
@@ -299,7 +329,7 @@ const readNode = (
               ...common,
               type: 'instances',
               geometry,
-              material: materialId(value.material, materials),
+              material,
               layout,
               instance,
             }
@@ -441,6 +471,24 @@ const readNode = (
       };
       break;
     }
+    case 'words': {
+      if (state.words >= WORLD_LIMITS.wordsNodes) {
+        return null;
+      }
+      const words = readWords(value, scope);
+      if (!words || !affordWords(state.budget, wordsTextureSize(words))) {
+        return null;
+      }
+      state.words += 1;
+      shaded = 4;
+      node = {
+        ...common,
+        type: 'words',
+        ...words,
+        material: materialId(value.material, materials),
+      };
+      break;
+    }
     default:
       // A kind of object a newer FluidEQ draws: this one leaves it out.
       return null;
@@ -479,6 +527,7 @@ export const readWorldNodes = (
     instances: 0,
     lights: 0,
     shadows: 0,
+    words: 0,
     budget: createWorldBudget(passes),
   };
   const nodes: TWorldNode[] = [];

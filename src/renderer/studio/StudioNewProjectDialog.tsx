@@ -2,14 +2,15 @@ import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { createPortal } from 'react-dom';
 import type { TranslationKey } from 'common/i18n';
 import { MAX_MEMBER_NAME_LENGTH } from 'common/memberScenes';
+import type { TProjectStart } from 'common/studioProjectStart';
 import type { TNewProjectResult } from 'main/ipc/memberScenes';
 import Glyph from '../community/Glyph';
 import DialogFrame from '../components/DialogFrame';
 import MenuIcon from '../icons/MenuIcon';
 import { useTranslation } from '../utils/I18nContext';
 import holdFocusReturn from '../utils/focusReturn';
+import StudioNewProjectStart from './StudioNewProjectStart';
 import { chooseStudioProjectsRoot, createStudioProject } from './studioStore';
-import { useStudioAgentHold } from './studioAgentHold';
 import '../styles/StudioDialogs.scss';
 
 const REFUSALS: Record<
@@ -32,8 +33,8 @@ interface IStudioNewProjectDialogProps {
  * "New project": a name, and where it will go.
  *
  * The member names the project and FluidEQ makes its folder inside the
- * projects folder they chose once, with a scene in it that already moves —
- * no folder dialog on the way, and no empty folder to pick. Where it goes is
+ * projects folder they chose once, with a scene in it that already moves, or
+ * a blank one — no folder dialog on the way, and no empty folder to pick. Where it goes is
  * on screen, with the way to change it; the change is remembered for every
  * project after.
  */
@@ -42,11 +43,10 @@ export default function StudioNewProjectDialog({
   onClose,
 }: IStudioNewProjectDialogProps) {
   const { t } = useTranslation();
-  // Open on the Studio's project: its AI may not switch the Studio under it.
-  useStudioAgentHold(true);
   const nameId = useId();
   const formId = useId();
   const [name, setName] = useState('');
+  const [start, setStart] = useState<TProjectStart>('template');
   const [running, setRunning] = useState(false);
   const [refusal, setRefusal] = useState<TranslationKey>();
   const surfaceRef = useRef<HTMLDivElement>(null);
@@ -100,7 +100,7 @@ export default function StudioNewProjectDialog({
     }
     setRunning(true);
     setRefusal(undefined);
-    createStudioProject(trimmed)
+    createStudioProject(trimmed, start)
       .then((result) => {
         setRunning(false);
         if (result === 'written') {
@@ -183,6 +183,12 @@ export default function StudioNewProjectDialog({
               }}
             />
           </div>
+
+          <StudioNewProjectStart
+            value={start}
+            disabled={running}
+            onChange={setStart}
+          />
 
           <div className="studio-new__where">
             <span className="studio-new__label">{t('studio.new.where')}</span>

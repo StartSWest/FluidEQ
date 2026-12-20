@@ -15,7 +15,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * Sides only, which has to arrive as late as the half it works on.
  *
  * Measured 2026-10-14 with an impulse: the EQ's oversampling brought the
- * sound back 31 frames late at 2x and 46 at 4x, and its Colour stage 46 more
+ * sound back 31 frames late at 2x and 46 at 4x, and its Colour stage (the
+ * Fuzz then, Saturation now, `chain_eq_drive.cpp`) 46 more
  * at 48 kHz, and none of it was counted — what Windows was told for video
  * sync, and what the Library's crossfades lined up by, were that much short.
  * In Mid only and Sides only the untouched half was not held back by them
@@ -58,8 +59,8 @@ void chain_eq_pass_untouched(FeqChain* chain, ChainEqSlot& slot,
     chain_eq_round_trip(chain, target, frames, &slot.eq_oversampler,
                         eq.oversample, slot.isolate_oversampled.data());
   }
-  if (eq.fuzz_amount > 0.0) {
-    chain_eq_round_trip(chain, target, frames, &slot.fuzz.oversampler,
+  if (chain_eq_drive_running(chain) && slot.drive) {
+    chain_eq_round_trip(chain, target, frames, &slot.drive->oversampler,
                         chain_eq_colour_factor(chain),
                         slot.isolate_oversampled.data());
   }
@@ -95,7 +96,7 @@ uint32_t chain_eq_latency_frames(const FeqChain* chain) {
     if (!linear) {
       frames += feq_oversample_round_trip_frames(eq.oversample);
     }
-    if (eq.fuzz_amount > 0.0) {
+    if (chain_eq_drive_running(chain)) {
       frames += feq_oversample_round_trip_frames(chain_eq_colour_factor(chain));
     }
   }

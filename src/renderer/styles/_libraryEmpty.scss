@@ -1,0 +1,269 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.
+*/
+
+// THE LIBRARY BEFORE ITS FIRST FOLDER, beside the shelf rail (Ivan,
+// 2026-11-15: "improve that screen ... show the list on the left so it is not
+// that empty"), drawn as the A design draws it: "make the centre card flat,
+// no card, like in A" (Ivan, the same day). It stands straight on the content
+// panel - no card, no glow, no drop shadow - and depth comes from overlap and
+// lit edges alone: a stack of flat sleeves, a record half out of the front
+// one, the one action that fills the Library, and three lines on what it does
+// once it has music, under a hairline. The content panel's edge is what
+// answers a folder dragged over the page (`_libraryWorkspace.scss`), and the
+// record comes further out. Every colour is the window's accent or its
+// surfaces, so the picture wears a scene's colours with the rest of the app.
+
+@use 'color' as *;
+@use 'constant' as *;
+@use 'spacing' as *;
+@use 'theme' as *;
+
+.library-empty {
+  display: grid;
+  min-height: 0;
+  flex: 1 1 auto;
+  place-items: center;
+  padding: $spacing-l $spacing-m;
+  overflow: auto;
+}
+
+.library-empty__card {
+  display: grid;
+  width: min(500px, 100%);
+  justify-items: center;
+  gap: $spacing-s;
+  text-align: center;
+
+  h2 {
+    margin: 0;
+    color: $text-primary;
+    font-size: 1.25rem;
+    font-weight: $weight-semibold;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+
+  p {
+    max-width: 400px;
+    margin: 0;
+    color: $text-muted;
+    font-size: $text-lead;
+    line-height: 1.55;
+    text-wrap: balance;
+  }
+}
+
+// *** The sleeves and the record ************************************************
+
+.library-empty__art {
+  position: relative;
+  width: 168px;
+  height: 128px;
+  margin-bottom: $spacing-m;
+}
+
+.library-empty__sleeve,
+.library-empty__disc {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+}
+
+// Flat faces, a step over the panel, each told from the next by its edge.
+.library-empty__sleeve {
+  width: 76px;
+  height: 76px;
+  border: 1px solid color-mix(in srgb, $edge-tint 10%, transparent);
+  border-radius: $radius-s;
+  background: color-mix(in srgb, $edge-tint 5%, $surface-panel);
+}
+
+.library-empty__sleeve--left {
+  transform: translateX(-50%) translateX(-30px) translateY(-4px) rotate(-10deg);
+}
+
+.library-empty__sleeve--right {
+  transform: translateX(-50%) translateX(30px) translateY(-4px) rotate(10deg);
+}
+
+// The front sleeve a step lighter again, its top edge catching the light,
+// the folder on it in the accent.
+.library-empty__sleeve--front {
+  display: grid;
+  width: 80px;
+  height: 80px;
+  place-items: center;
+  border-color: color-mix(in srgb, $edge-tint 14%, transparent);
+  border-top-color: color-mix(in srgb, $edge-tint 32%, transparent);
+  color: $secondary-default;
+  background: color-mix(in srgb, $edge-tint 9%, $surface-panel);
+  transform: translateX(-50%);
+}
+
+.library-empty__sleeve-icon {
+  width: 28px;
+  height: 28px;
+}
+
+// The record half out of the front sleeve. The frame holds two faint glints
+// still while the vinyl inside it turns, so the turning shows in the label's
+// mark and the grooves' grain; it stops with the app's Animations switch
+// (`data-motion`, App.scss) and with Windows' reduced motion.
+.library-empty__disc {
+  bottom: 54px;
+  width: 74px;
+  height: 74px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px color-mix(in srgb, $edge-tint 18%, transparent);
+  transform: translateX(-50%) translateX(2px);
+  transition: transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  &::after {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: conic-gradient(
+      from 30deg,
+      transparent 0 9%,
+      rgba(255, 255, 255, 0.12) 13%,
+      transparent 18% 58%,
+      rgba(255, 255, 255, 0.08) 62%,
+      transparent 67%
+    );
+    content: '';
+  }
+
+  .library-workspace.is-drag-over & {
+    transform: translateX(-50%) translateX(2px) translateY(-14px);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+// Black because vinyl is, in every theme: fine grooves round a label in the
+// accent, with a pale mark printed on it.
+.library-empty__vinyl {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(circle, $surface-base 0 2px, transparent 2.4px),
+    radial-gradient(
+      circle at 50% 39%,
+      color-mix(in srgb, $secondary-default 30%, white) 0 1.8px,
+      transparent 2.2px
+    ),
+    radial-gradient(circle, $secondary-default 0 9px, transparent 9.4px),
+    repeating-radial-gradient(circle, #111b24 0 1.2px, #1e2b37 1.2px 2.4px);
+  animation: library-empty-spin 7s linear infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes library-empty-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+// *** The action ****************************************************************
+
+.library-empty__add {
+  margin-top: $spacing-s;
+  gap: 7px;
+  font-size: $text-body;
+  font-weight: $weight-bold;
+}
+
+.library-empty__add-icon {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+}
+
+.library-empty__hint {
+  display: block;
+  margin-top: $spacing-xxs;
+  color: $text-faint;
+  font-size: $text-small;
+  line-height: 1.5;
+}
+
+// *** What it does ****************************************************************
+
+.library-empty__features {
+  display: grid;
+  width: 100%;
+  margin: 22px 0 0;
+  padding: 18px 0 0;
+  list-style: none;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: $spacing-m;
+  border-top: 1px solid color-mix(in srgb, $edge-tint 10%, transparent);
+}
+
+.library-empty__feature {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: $spacing-s;
+  color: $text-muted;
+  font-size: $text-body;
+  line-height: 1.45;
+  text-wrap: balance;
+}
+
+// The glyph alone, in the accent: no disc under it.
+.library-empty__feature-icon {
+  width: 16px;
+  height: 16px;
+  color: $secondary-default;
+}
+
+.library-empty__karaoke-note {
+  max-width: 380px;
+  margin: $spacing-s 0 0;
+  padding-top: $spacing-s;
+  border-top: 1px solid color-mix(in srgb, $edge-tint 12%, transparent);
+  color: $text-faint;
+  font-size: $text-micro;
+  line-height: 1.5;
+}
+
+// A narrow card: the three lines stack, each with its glyph to its left.
+@container library (max-width: #{$bp-md}) {
+  .library-empty__features {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .library-empty__feature {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-align: start;
+  }
+
+  .library-empty__feature-icon {
+    flex: 0 0 auto;
+  }
+}

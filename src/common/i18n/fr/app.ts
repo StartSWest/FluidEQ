@@ -29,6 +29,19 @@ const app: Partial<Dictionary> = {
   'recovery.quit': 'Quitter',
   'recovery.copy': 'Copier les détails',
   'recovery.history': 'Échecs précédents',
+  'startFailure.title': 'FluidEQ n’a pas pu démarrer',
+  'startFailure.lead':
+    'Il s’est fermé plusieurs fois de suite au démarrage, il a donc cessé d’essayer. Envoyer le rapport aide à corriger le problème : il contient le journal depuis votre dernier rapport, sans données personnelles.',
+  'startFailure.cause': 'Ce qui n’a pas fonctionné',
+  'startFailure.unknown': 'Aucune erreur n’a été enregistrée.',
+  'startFailure.send': 'Envoyer le rapport',
+  'startFailure.sent':
+    'Le rapport est dans votre presse-papiers et la page pour l’envoyer est ouverte. Merci.',
+  'startFailure.sendFailed':
+    'Le rapport n’a pas pu être préparé. Ouvrez le dossier du journal et joignez le journal.',
+  'startFailure.logs': 'Ouvrir le dossier du journal',
+  'startFailure.retry': 'Réessayer',
+  'startFailure.quit': 'Quitter',
   'app.tagline': 'Votre son. Sur chaque appareil. Automatiquement.',
   'app.knob.type': 'Cliquez pour saisir une valeur',
   'app.actions': 'Actions FluidEQ',
@@ -39,107 +52,42 @@ const app: Partial<Dictionary> = {
   'app.menu.importEq': 'Importer des réglages d’égalisation…',
   'app.menu.importConvolution': 'Importer une réponse impulsionnelle…',
   'app.menu.restartAudio': 'Redémarrer l’audio de Windows',
+  'app.menu.engineKey': 'Touche marche/arrêt…',
+  'engineKey.title': 'Touche marche/arrêt',
+  'engineKey.body':
+    'Appuyez sur les touches qui éteignent puis rallument le moteur FluidEQ depuis n’importe quel programme, y compris un jeu.',
+  'engineKey.field': 'Touche',
+  'engineKey.waiting': 'Appuyez sur les touches',
+  'engineKey.none': 'Aucune touche',
+  'engineKey.use': 'Utiliser {key}',
+  'engineKey.useKey': 'Utiliser cette touche',
+  'engineKey.problem.invalid':
+    'Utilisez une lettre, un chiffre ou F1 à F24, avec Ctrl, Alt ou Shift.',
+  'engineKey.problem.modifier':
+    'Ajoutez Ctrl ou Alt, pour que la touche ne gêne aucun autre programme.',
+  'engineKey.problem.altgr':
+    'Ctrl + Alt avec une lettre tape des caractères comme € sur beaucoup de claviers. Essayez Ctrl + Shift.',
+  'engineKey.problem.taken':
+    'Un autre programme utilise déjà {key}. Essayez-en une autre.',
+  'engineKey.toast.off': 'FluidEQ éteint',
+  'engineKey.toast.offDetail': 'Rien n’est traité',
+  'engineKey.toast.on': 'FluidEQ allumé',
+  'engineKey.toast.onDetail': 'Votre son, tel que vous l’aviez laissé',
   'engine.apo.reconfigure': 'Reconfigurer Equalizer APO',
   'engine.apo.settings': 'Réglages d’Equalizer APO',
   'app.menu.support': 'Soutenir le projet',
   'app.menu.fix': 'Corriger',
   'app.menu.reportProblem': 'Signaler un problème',
   'app.menu.about': 'À propos de {product}…',
-  'app.processes.menu': 'Processus…',
   'app.menu.resetSettings': 'Réinitialiser tous les réglages…',
   'settingsReset.title': 'Réinitialiser tous les réglages ?',
   'settingsReset.body':
-    'Le graphique et les visualiseurs, Couleurs de la fenêtre, le lecteur, la Bibliothèque, l’endroit où chaque page était restée, les Animations, Démarrer avec Windows, l’arrière-plan du Bureau et l’Éclairage dynamique reviennent à l’état d’une nouvelle installation de FluidEQ.',
+    'Le graphique et ses scènes, Couleurs de la fenêtre, le lecteur, la Bibliothèque, l’endroit où chaque page était restée, les Animations, Démarrer avec Windows et l’Éclairage dynamique reviennent à l’état d’une nouvelle installation de FluidEQ.',
   'settingsReset.kept':
     'Votre EQ, vos préréglages, courbes et DSP restent tels quels, tout comme vos sorties, le moteur audio, la langue et tout ce que vous avez enregistré.',
   'settingsReset.action': 'Réinitialiser les réglages',
   'settingsReset.failed':
     'Impossible de réinitialiser les réglages. Réessayez.',
-  'app.processes.eyebrow': 'Processus',
-  'app.processes.hint':
-    "Windows nomme chacun d'eux comme l'application, car c'est le même programme. Voici ce que chacun fait réellement pour FluidEQ.",
-  'app.processes.hintSplit':
-    "La séparation est voulue : l'interface, l'affichage et le son tournent chacun de leur côté, pour qu'une fenêtre occupée ne freine pas la musique et qu'une panne dans l'un n'emporte pas les autres.",
-  'app.processes.process': 'Processus',
-  'app.processes.pid': 'PID',
-  'app.processes.memory': 'Mémoire',
-  'app.processes.cpu': 'Processeur',
-  'app.processes.thisWindow': 'cette fenêtre',
-  'app.processes.total': '{megabytes} Mo et {cpu} % de processeur au total.',
-  'app.processes.unmeasured':
-    "Un tiret signale une valeur que rien n'a encore mesurée.",
-  'app.processes.scene':
-    '{place} : {name}, {ms} ms par image à {fps} fps, dessiné en {drawn} pour {shown}',
-  'app.processes.sceneRate':
-    '{place} : {name} à {fps} fps, dessiné en {drawn} pour {shown}',
-  'app.processes.place.graph': 'Visualiseur du graphique',
-  'app.processes.place.studio': 'Aperçu du Studio',
-  'app.processes.name.window': 'Interface',
-  'app.processes.what.window':
-    "La fenêtre que vous regardez : la courbe, la bibliothèque, le lecteur, toutes les commandes. Un processus par fenêtre, pour qu'un redessin lourd ne freine pas le son. Les scènes y tournent dans un fil d'exécution à part, pour qu'une scène lourde ne bloque pas les commandes.",
-  'app.processes.name.core': "Cœur de l'application",
-  'app.processes.what.core':
-    "La partie sans fenêtre. Conserve vos réglages, dialogue avec les périphériques audio et l'égaliseur du système, cherche les mises à jour et démarre tout le reste de cette liste.",
-  'app.processes.name.engine': 'Moteur audio (C++)',
-  'app.processes.what.engine':
-    "Le moteur propre à FluidEQ. Décode ce que vous écoutez et applique l'égaliseur au passage. C'est un programme distinct, d'où son classement à part par Windows.",
-  'app.processes.name.graphics': 'Graphismes',
-  'app.processes.what.graphics':
-    "Dessine tout ce qui est à l'écran sur la carte graphique : le spectre, la courbe, chaque animation et les scènes. Occupé dès que quelque chose bouge ; aucun modèle ne tourne ici.",
-  'app.processes.name.desktop': 'Visualiseur du Bureau',
-  'app.processes.what.desktop':
-    "Une scène dessinée en arrière-plan du Bureau d'un écran, à l'écart de cette fenêtre : une pour chaque écran qui en affiche une. Elle se met en pause tant que des fenêtres couvrent cet écran ou que le PC est verrouillé.",
-  'app.processes.name.desktopHost': 'Assistant du visualiseur du Bureau',
-  'app.processes.what.desktopHost':
-    "Place le visualiseur du Bureau de cet écran derrière les icônes et le prévient quand des fenêtres couvrent l'écran. Un pour chaque écran qui en affiche un.",
-  'app.processes.name.shareCapture': 'Capture audio',
-  'app.processes.what.shareCapture':
-    "Capture ce que joue ce PC, avant l'égaliseur, pour l'onglet Partager l’audio, une deuxième sortie et l'Égalisation auto. Ne tourne que pendant que l'un d'eux est utilisé.",
-  'app.processes.name.sharePlayback': 'Lecture de l’audio partagé',
-  'app.processes.what.sharePlayback':
-    'Joue le son qu’un autre FluidEQ partage avec ce PC, et lance les captures audio, pour que ce qu’envoie ce PC ne renvoie jamais ce son. Ne tourne que pendant que l’un d’eux est utilisé.',
-  'app.processes.name.volume': 'Volume du système',
-  'app.processes.what.volume':
-    'Suit le volume et la sourdine de Windows pour les curseurs de volume de FluidEQ, et le règle quand vous en déplacez un. Ne tourne que lorsqu’un curseur est à l’écran.',
-  'app.processes.name.games': 'Détection des jeux',
-  'app.processes.what.games':
-    'Indique à FluidEQ quel programme est au premier plan, pour qu’un jeu ait son propre son dès que vous y passez. Ne tourne que lorsqu’un jeu a un son à lui ou que la page Préréglages de jeu est ouverte.',
-  'app.processes.name.outputs': 'Veille des sorties',
-  'app.processes.what.outputs':
-    'Entend Windows signaler qu’une sortie a été branchée, débranchée ou modifiée, pour que FluidEQ passe au profil de cette sortie même quand sa fenêtre est masquée. Tourne tant que FluidEQ tourne.',
-  'app.processes.name.mediaWatch': 'Médias des autres apps',
-  'app.processes.what.mediaWatch':
-    "Lit ce que joue Spotify, un navigateur ou un autre lecteur, pour que la barre du lecteur puisse l'afficher et le piloter. S'arrête quand FluidEQ n'en a plus besoin.",
-  'app.processes.name.models': 'Modèles karaoké',
-  'app.processes.what.models':
-    "Sépare la voix de la musique et suit la justesse du chanteur quand un morceau est préparé pour le karaoké. Démarre la première fois qu'il sert et tourne à part, pour qu'un modèle défaillant n'emporte pas l'application.",
-  'app.processes.name.libraryScan': 'Analyse de la bibliothèque',
-  'app.processes.what.libraryScan':
-    'Lit vos dossiers de musique pendant que la bibliothèque les analyse : tags, durées et pochettes. Démarre pour une analyse et se ferme à la fin.',
-  'app.processes.name.sound': 'Son du navigateur',
-  'app.processes.what.sound':
-    "L'audio propre à Chromium, pour l'onglet Médias en ligne et les sons joués par une page. Votre musique ne passe pas par là.",
-  'app.processes.name.network': 'Réseau',
-  'app.processes.what.network':
-    "Recherche de mises à jour, pochettes et tout ce que charge l'onglet Médias en ligne. Rien d'autre ici ne touche au réseau.",
-  'app.processes.name.devices': 'Liste des périphériques',
-  'app.processes.what.devices':
-    "Démarré par Chromium quand l'application demande à Windows quels périphériques audio sont présents ; la même requête énumère aussi les périphériques vidéo. Il n'ouvre aucune caméra et n'enregistre rien.",
-  'app.processes.name.page': 'Page web',
-  'app.processes.what.page':
-    "Une page ouverte dans l'onglet Médias en ligne. Elle tourne dans son propre processus, à l'écart de l'interface.",
-  'app.processes.name.systemEngine': 'Moteur FluidEQ (audio Windows)',
-  'app.processes.what.systemEngine':
-    "L'égaliseur qui tourne dans le service audio de Windows, lequel l'applique à tout ce que vous entendez. Windows partage ce service avec les effets de votre carte son : sa mémoire et son processeur sont affichés mais pas ajoutés au total.",
-  'app.processes.name.meter': 'Mesure des processus',
-  'app.processes.what.meter':
-    'Mesure les chiffres de cette liste comme le Gestionnaire des tâches, pour que leur somme soit juste. Ne tourne que tant que cette liste est ouverte.',
-  'app.processes.name.lighting': 'Éclairage dynamique',
-  'app.processes.what.lighting':
-    'Transmet les couleurs de la scène aux appareils compatibles avec Windows Dynamic Lighting. Ne tourne que lorsque l’éclairage est activé ou que sa page est ouverte.',
-  'app.processes.name.helper': 'Service auxiliaire',
-  'app.processes.what.helper':
-    'Un service Chromium démarré à la demande. FluidEQ ne le réclame jamais par son nom.',
   'app.menu.reinstallApp': 'Réinstaller {product}…',
   'app.menu.fixAudio': 'Résoudre les problèmes audio…',
   'engine.apo.reinstall': 'Réinstaller Equalizer APO…',
@@ -236,10 +184,6 @@ const app: Partial<Dictionary> = {
   'app.media.previous': 'Piste précédente',
   'app.media.playPause': 'Lire ou mettre en pause',
   'app.media.next': 'Piste suivante',
-  'app.media.previousAria': 'Piste précédente, partout sur cet ordinateur',
-  'app.media.playPauseAria':
-    'Lire ou mettre en pause, partout sur cet ordinateur',
-  'app.media.nextAria': 'Piste suivante, partout sur cet ordinateur',
   'app.dismiss': 'Fermer',
   'common.search': 'Rechercher…',
   'common.recentSearches': 'Recherches récentes',
@@ -257,19 +201,28 @@ const app: Partial<Dictionary> = {
   'tabs.aria': 'Espace de travail sonore',
   'tabs.eq': 'Égaliseur',
   'tabs.eqMain': 'Bandes',
-  'tabs.presets': 'Préréglages EQ',
+  'tabs.presets': 'Corrections de casque',
   'tabs.convolution': 'Convolution',
   'tabs.config': 'Config',
   'tabs.media': 'Médias en ligne',
   'tabs.mediaShort': 'Médias',
   'tabs.karaoke': 'Karaoké',
-  'tabs.plus': 'Visualiseurs',
+  'tabs.plus': 'Boutique',
+  'tabs.plusTab': 'Plus',
   'tabs.scrollBack': 'Faire défiler les onglets vers la gauche',
   'tabs.scrollForward': 'Faire défiler les onglets vers la droite',
   'notice.apoReconfigured':
     'Equalizer APO vient d’être installé ou reconfiguré. En cas de silence, relancez le service audio de Windows plutôt que de redémarrer le PC.',
   'notice.restartNow': 'Redémarrer l’audio maintenant',
   'notice.importComplete': 'Importation terminée',
+  'notice.profileRecovered.title': 'Une sortie avait perdu son profil',
+  'notice.profileRecovered.titleMany': 'Des sorties avaient perdu leur profil',
+  'notice.profileRecovered.copied':
+    '« {missing} » manquait ; une copie a été reprise d’une autre sortie.',
+  'notice.profileRecovered.own':
+    '« {missing} » manquait ; elle joue maintenant « {now} ».',
+  'notice.profileRecovered.new':
+    '« {missing} » manquait ; elle repart d’un nouveau profil vide : « {now} ».',
   'notice.apoReconfiguredTitle': 'Equalizer APO a changé',
   'notice.captureFailed': 'La sortie en direct n’a pas pu démarrer',
   'notice.captureFailedBody':
@@ -318,6 +271,20 @@ const app: Partial<Dictionary> = {
   'sidebar.systemEq': 'Égaliseur système',
   'sidebar.state.on': '{engine} · actif',
   'sidebar.state.off': 'Désactivé',
+  'sidebar.state.onShort': 'Activé',
+  'sidebar.punch': 'Punch',
+  'sidebar.punch.hint':
+    'Avec quelle force la musique est poussée dans le limiteur : plus pleine entre les coups, jamais au-dessus du plafond. À 0, seule « Normalisation auto » agit.',
+  'sidebar.punch.return': 'Comment la musique revient après un coup',
+  'sidebar.punch.tight': 'Serré',
+  'sidebar.punch.tightHint': 'Serré : revient tout de suite après chaque coup',
+  'sidebar.punch.breathe': 'Respire',
+  'sidebar.punch.breatheHint': 'Respire : revient en enflant sur le temps',
+  'sidebar.punch.needsFluid': 'Punch agit avec le Moteur FluidEQ',
+  'sidebar.punch.needsAuto':
+    'Punch agit quand « Normalisation auto » est activée',
+  'sidebar.punch.needsEngine':
+    'Punch a besoin du moteur plus récent : mettez le moteur à jour pour l’utiliser',
   'sidebar.state.notOnOutput': 'Absent de cette sortie',
   'sidebar.preamp': 'Préampli',
   'sidebar.autoLabel': 'AUTO',
@@ -411,8 +378,8 @@ const app: Partial<Dictionary> = {
     'Autorisez FluidEQ dans Réglages Système → Général → Ouverture',
   // The settings a visualizer has, grouped the same way and in the same
   // order wherever they are offered — see `common/settingsGroups.ts`.
-  'settings.group.picture': 'L’image',
-  'settings.group.visualizer': 'Le visualiseur',
+  'settings.group.picture': 'Graphique',
+  'settings.group.visualizer': 'La scène',
   'settings.group.drawing': 'Comment c’est dessiné',
   'settings.group.thisView': 'Cette vue',
   'settings.group.studioOnly': 'Seulement ici, dans le Studio',

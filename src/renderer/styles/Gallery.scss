@@ -12,6 +12,18 @@ it under the terms of the GNU General Public License version 3 or later.
 // _galleryTokens.scss. One file of 2,090 lines until 2026-09-28, split with
 // the compiled CSS held identical.
 @use 'galleryBrowse';
+@use 'galleryCategories';
 @use 'galleryScene';
 @use 'galleryRows';
 @use 'galleryStore';
+@use 'galleryStorePacks';
+@use 'galleryLooks';
+@use 'galleryLookCards';
+@use 'galleryLookRack';
+@use 'galleryLookShowcase';
+@use 'themesPlusBand';
+@use 'galleryLookPage';
+// Plus, the scene subscription, over the store's packs it borrows from.
+@use 'galleryPlus';
+@use 'plusSheet';
+@use 'galleryTrial';

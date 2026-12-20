@@ -21,7 +21,19 @@ import { TDspSection } from './sections';
  * the line above it is what makes it read as something pushed against a
  * limit.
  */
-const GLYPHS: Record<TDspSection, { frame: string; accent: string }> = {
+/**
+ * A rail's row: a stage of the rack, or the Gaming Lab's headphone
+ * correction (`gamingStages.ts`), which the DSP page does not list.
+ */
+export type TRailIcon = TDspSection | 'headset';
+
+const GLYPHS: Record<TRailIcon, { frame: string; accent: string }> = {
+  // A headset, and the correction drawn between its cups.
+  headset: {
+    frame:
+      'M4 12 V10 A6 6 0 0 1 16 10 V12 M3 12 H6 V17 H3 Z M14 12 H17 V17 H14 Z',
+    accent: 'M7.5 14.5 C8.8 12.5 10.2 16.5 12.5 14',
+  },
   normalizer: {
     frame: 'M3 5 H17 M3 15 H17',
     accent: 'M5 10 H8 L10 7 L12 13 L14 10 H17',
@@ -45,6 +57,13 @@ const GLYPHS: Record<TDspSection, { frame: string; accent: string }> = {
   crossfade: {
     frame: 'M2 6 H6 C9 6 11 14 14 14 H18 M2 14 H6 C9 14 11 6 14 6 H18',
     accent: 'M8 10 H12',
+  },
+  // A smooth tone drawn over a flat line with one handle on it: the
+  // Curve is one line shaped by its dots, where the Equaliser beside it is
+  // a set of faders.
+  curve: {
+    frame: 'M2 13 H18',
+    accent: 'M2 13 C5 13 5.5 6 9 6 C12.5 6 12.5 11 15 11 C16.6 11 17.2 9 18 8',
   },
   eq: {
     frame: 'M4 3 V17 M10 3 V17 M16 3 V17',
@@ -97,6 +116,12 @@ const GLYPHS: Record<TDspSection, { frame: string; accent: string }> = {
     accent:
       'M4.2 6.2 A6.4 6.4 0 0 0 4.2 13.8 M15.8 6.2 A6.4 6.4 0 0 1 15.8 13.8',
   },
+  // A knob from above: its body, the line it points with, and the two ends
+  // of its travel.
+  knobEq: {
+    frame: 'M10 10 m-5.2 0 a5.2 5.2 0 1 0 10.4 0 a5.2 5.2 0 1 0 -10.4 0',
+    accent: 'M10 10 L12.9 6.4 M3.4 15.6 L4.9 14.3 M16.6 15.6 L15.1 14.3',
+  },
   // A transfer curve: the diagonal it starts from, bent up at the quiet end
   // and down at the loud one.
   dynamics: {
@@ -114,7 +139,7 @@ const GLYPHS: Record<TDspSection, { frame: string; accent: string }> = {
 };
 
 interface IDspSectionIconProps {
-  section: TDspSection;
+  section: TRailIcon;
 }
 
 const DspSectionIcon = ({ section }: IDspSectionIconProps) => (

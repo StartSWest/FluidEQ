@@ -115,8 +115,9 @@ describe('the Plus tab arriving', () => {
 describe('the DSP page arriving', () => {
   it('staggers exactly as many filters as the rail lists', () => {
     // One short, and the last two filters flew in on the same beat — which
-    // is what happened when Bass Forge and Bass Punch joined the list.
-    expect(highestNthChild(dsp, '.dsp-rail-processors > .dsp-rail-tab')).toBe(
+    // is what happened when Bass Forge and Bass Punch joined the list. The
+    // rows stagger, each with its tab and its switch, not the tabs inside.
+    expect(highestNthChild(dsp, '.dsp-rail-processors > .dsp-rail-row')).toBe(
       DSP_SECTIONS.length,
     );
   });
@@ -147,12 +148,32 @@ describe('the DSP page arriving', () => {
     );
   });
 
+  it('dims what is on an unavailable stage and never the stage itself', () => {
+    // The stage's own opacity turned a DSP skin's card see-through, ground
+    // and all, and the worn theme's picture showed through the bypassed
+    // Maximizer (Ivan, 2026-12-16, in Synthwave). Its head and body dim; the
+    // card keeps its ground.
+    expect(baseValue(dsp, '.dsp-stage.is-disabled', 'opacity')).toBeUndefined();
+    expect(
+      baseValue(dsp, '.dsp-stage.is-disabled > * > *', 'opacity'),
+    ).toBeDefined();
+    // POSITIVE CONTROL: the reader does find a stage-level rule when one is
+    // written.
+    expect(baseValue(dsp, '.dsp-stage.is-disabled', 'pointer-events')).toBe(
+      'none',
+    );
+  });
+
   it('POSITIVE CONTROL: an entrance that names its end state is caught', () => {
     expect(endsOnItsOwnValue(dsp, 'fade-in')).toBe(false);
   });
 
   it('dims the graph of every switched-off stage as the page dims what is unavailable', () => {
-    const unavailable = baseValue(dsp, '.dsp-stage.is-disabled', 'opacity');
+    const unavailable = baseValue(
+      dsp,
+      '.dsp-stage.is-disabled > * > *',
+      'opacity',
+    );
     expect(unavailable).toBeDefined();
     [
       '.dsp-eq-plot.is-off',

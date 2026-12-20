@@ -51,7 +51,7 @@ describe('live Equalizer APO feature-file adoption', () => {
         eqMode: 'normal',
         mainBandQ: 'off',
         eqBandQ,
-        tone: { bass: 6, mid: -3, treble: 4 },
+        tone: { bass: 6, mid: -3, treble: 4, tilt: 0 },
       };
       const before = stateToApoFiles(state)?.features.filter(
         (feature) => feature.feature !== 'eq',
@@ -244,7 +244,7 @@ describe('a hand edit of the Tone’s file', () => {
       ?.lines.join('\n') ?? '';
   const withTone = (): IState => ({
     ...getDefaultState(),
-    tone: { bass: 4, mid: 0, treble: -2 },
+    tone: { bass: 4, mid: 0, treble: -2, tilt: 0 },
   });
 
   it('turns the dials where it is still the three dials', () => {
@@ -259,7 +259,7 @@ describe('a hand edit of the Tone’s file', () => {
       changed: true,
       unsupported: 0,
     });
-    expect(state.tone).toEqual({ bass: 7.5, mid: 0, treble: -2 });
+    expect(state.tone).toEqual({ bass: 7.5, mid: 0, treble: -2, tilt: 0 });
   });
 
   it('takes the tone off when every line is deleted', () => {

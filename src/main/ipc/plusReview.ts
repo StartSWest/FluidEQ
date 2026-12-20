@@ -15,6 +15,13 @@ import {
   sceneRefOf,
   type IGalleryAccess,
 } from '../plus/galleryAccess';
+import {
+  anyPending,
+  sceneStandings,
+  type TSceneStandings,
+} from '../../common/sceneReviewStanding';
+import { COME_BACK_READ_AFTER_MS } from '../comeBackReads';
+import type { IAccountPush } from '../plus/accountPush';
 import { createReviewNoticeSeen } from '../plus/reviewNoticeSeen';
 import {
   fetchSubmissionPicture,
@@ -44,6 +51,8 @@ export type TMySubmissionsOutcome =
 export interface ISceneReviewState {
   accountId?: string;
   notice: TSceneReviewNotice | null;
+  /** Where each of this account's scenes stands with the review. */
+  standings?: TSceneStandings;
 }
 
 export interface IPlusReviewIpcDeps {
@@ -52,6 +61,11 @@ export interface IPlusReviewIpcDeps {
   access: IGalleryAccess;
   /** Signing in and out, and a membership changing, all arrive here. */
   onAccountChange: (listener: () => void) => () => void;
+  /**
+   * The server's word that a scene sent for review was decided (premium
+   * 0102), listened to exactly while one of this account's waits.
+   */
+  createReviewPush?: (onDecided: () => void) => IAccountPush;
   logger?: { warn(message: string, ...details: unknown[]): void };
 }
 
@@ -68,9 +82,11 @@ export interface IPlusReviewRegistration {
 }
 
 /**
- * How long one answer from the server stands for the notice. Waking the
- * computer, unlocking it and the window coming forward arrive together; one
- * ask covers the burst. Checked when an event arrives — never a timer.
+ * How long one answer from the server stands for the notice while one of this
+ * account's scenes waits for an answer. Waking the computer, unlocking it and
+ * the window coming forward arrive together; one ask covers the burst. With
+ * nothing waiting there is no decision to hear, and an answer stands for
+ * `COME_BACK_READ_AFTER_MS`. Checked when an event arrives — never a timer.
  */
 const ASKED_WITHIN_MS = 60 * 1000;
 
@@ -94,6 +110,7 @@ export const registerPlusReviewIpc = ({
   userDataDir,
   access,
   onAccountChange,
+  createReviewPush,
   logger,
 }: IPlusReviewIpcDeps): IPlusReviewRegistration => {
   const seen = createReviewNoticeSeen(userDataDir);
@@ -103,6 +120,8 @@ export const registerPlusReviewIpc = ({
   const seenNow = new Map<string, Set<string>>();
   let facts: IFacts | undefined;
   let askedAt = 0;
+  /** Whether the last read for `facts.accountId` was answered, not failed. */
+  let heard = false;
   let asking: Promise<void> | undefined;
   let sent = '';
 
@@ -136,7 +155,11 @@ export const registerPlusReviewIpc = ({
       seen: seenBy(me),
       now: Date.now(),
     });
-    return { accountId: me, notice: notice ?? null };
+    return {
+      accountId: me,
+      notice: notice ?? null,
+      standings: sceneStandings(facts.mine),
+    };
   };
 
   // Sent only when it changed: most events change nothing.
@@ -150,6 +173,23 @@ export const registerPlusReviewIpc = ({
     getMainWindow()?.webContents.send('scene-review-notice-changed', current);
   };
 
+  // Open exactly while one of this account's scenes waits for an answer:
+  // the decision is the one thing it can bring, and a socket held for
+  // nothing would count against the free plan's connections.
+  const push = createReviewPush?.(() => {
+    refresh(true).catch((error) => {
+      logger?.warn('Scene review news after a decision failed', error);
+    });
+  });
+  const listen = () => {
+    const me = access.accountId();
+    if (me && facts?.accountId === me && anyPending(facts.mine)) {
+      push?.watch();
+    } else {
+      push?.stop();
+    }
+  };
+
   const ask = async () => {
     const me = access.accountId();
     const auth = await authFor(me);
@@ -161,6 +201,7 @@ export const registerPlusReviewIpc = ({
     if (access.accountId() !== me) {
       return;
     }
+    heard = mine.ok;
     // A failed read keeps what was known rather than telling somebody the
     // news they already had again, or taking it away because the network
     // blinked.
@@ -170,7 +211,14 @@ export const registerPlusReviewIpc = ({
   };
 
   const refresh = async (force: boolean) => {
-    if (!force && Date.now() - askedAt < ASKED_WITHIN_MS) {
+    // Long only for an answer heard for this account with nothing waiting:
+    // a failed read, or a scene waiting for its decision, asks again soon.
+    const me = access.accountId();
+    const stands =
+      heard && me && facts?.accountId === me && !anyPending(facts.mine)
+        ? COME_BACK_READ_AFTER_MS
+        : ASKED_WITHIN_MS;
+    if (!force && Date.now() - askedAt < stands) {
       if (asking) {
         await asking;
       }
@@ -191,6 +239,7 @@ export const registerPlusReviewIpc = ({
         asking = undefined;
       }
     }
+    listen();
     announce();
   };
 
@@ -263,6 +312,8 @@ export const registerPlusReviewIpc = ({
   });
 
   const unsubscribe = onAccountChange(() => {
+    // The socket is joined as the account that opened it.
+    push?.stop();
     refresh(true).catch(() => undefined);
   });
   // `ready` rather than now: before it the stored session cannot be read.
@@ -282,6 +333,7 @@ export const registerPlusReviewIpc = ({
       }),
     dispose: () => {
       unsubscribe();
+      push?.stop();
       CHANNELS.forEach((channel) => ipcMain.removeHandler(channel));
     },
   };

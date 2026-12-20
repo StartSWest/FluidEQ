@@ -1,4 +1,5 @@
 #include "../src/chain_internal.h"
+#include "fluideq/chain_source.h"
 
 #include <algorithm>
 #include <array>
@@ -166,6 +167,50 @@ void unchanged_settings_match_uninterrupted_audio() {
                 linear, maximum_error, audible_peak);
     check(maximum_error < 1e-7, "handover matches uninterrupted processing");
     check(audible_peak > 0.02, "comparison contains real audio, not silence");
+  }
+}
+
+void library_fact_upgrade_keeps_uninterrupted_audio() {
+  for (const bool linear : {false, true}) {
+    for (const bool cached : {false, true}) {
+      auto settings = settings_for(linear);
+      settings.master.enabled = 0;
+      settings.normalizer = {2, -3, -18};
+      auto reference = prepare(settings);
+      auto running = prepare(settings);
+      FeqChainSourceAnalysis facts{};
+      facts.version = 1; facts.library = 1; facts.source_id = 77; facts.epoch = 9;
+      facts.has_level = cached ? 1 : 0;
+      facts.integrated_lufs = -18; facts.reference_lufs = -18; facts.true_peak_dbtp = -8;
+      FeqChainSourceStatus ready{};
+      check(feq_chain_prepare_source_analysis(reference.get(), &facts, nullptr, &ready) == 1 &&
+            feq_chain_prepare_source_analysis(running.get(), &facts, nullptr, &ready) == 1,
+            "legacy analysed and unanalysed Library sources prepare");
+      double maximum_error = 0, audible = 0;
+      for (uint32_t block = 0; block < 650; ++block) {
+        if (block == 400) {
+          auto next = prepare(settings);
+          facts.version = 2; facts.has_level = 1; facts.revision = 2;
+          check(feq_chain_prepare_source_analysis(next.get(), &facts, nullptr, &ready) == 1,
+                "completed foreground scan prepares");
+          check(transfer(next.get(), running.get()) == 1,
+                "same-song supported fact upgrade accepts its histories");
+          running = std::move(next);
+        }
+        auto expected = signal(block), actual = expected;
+        process(reference.get(), expected);
+        process(running.get(), actual);
+        if (block >= 400) {
+          audible = std::max(audible, peak(actual));
+          for (uint32_t c = 0; c < 2; ++c)
+            for (uint32_t i = 0; i < kFrames; ++i)
+              maximum_error = std::max(maximum_error,
+                  std::abs(static_cast<double>(actual[c][i]) - expected[c][i]));
+        }
+      }
+      check(maximum_error < 1e-7 && audible > 0.02,
+            "cache upgrade and first scan match uninterrupted audible processing");
+    }
   }
 }
 
@@ -614,6 +659,45 @@ void stages_switch_on_without_a_step() {
   }
 }
 
+void stale_library_gain_cannot_boost_the_first_raw_block() {
+  auto old = settings_for(false);
+  old.normalizer.mode = 2;
+  old.maximizer.drive_db = 8.0;
+  auto raw = old;
+  raw.normalizer.mode = 0;
+  raw.maximizer.drive_db = -1.0;
+  for (const bool in_place : {false, true}) {
+    auto previous = prepare(old);
+    auto next = prepare(raw);
+    feq_chain_set_track_level_gains(previous.get(), 6.0, 0.0, 1);
+    auto dry = signal(0);
+    auto quiet = dry;
+    for (auto& channel : quiet) {
+      for (auto& sample : channel) sample *= 0.04f;
+    }
+    auto boosted = quiet;
+    float* before[] = {boosted[0].data(), boosted[1].data()};
+    chain_process_input_gain(previous.get(), before, kFrames);
+    check(peak(boosted) > peak(quiet) * 1.9, "the old track gain is audible");
+    if (in_place) {
+      feq_chain_configure(previous.get(), &raw);
+    } else {
+      check(transfer(next.get(), previous.get()) == 1,
+            "an old Library rack transfers its delay history");
+    }
+    auto* playing = in_place ? previous.get() : next.get();
+    for (const int snap : {0, 1}) {
+      feq_chain_set_track_level_gains(playing, 6.0, 0.0, snap);
+      auto actual = dry;
+      float* planes[] = {actual[0].data(), actual[1].data()};
+      chain_process_input_gain(playing, planes, kFrames);
+      check(actual == dry, "the first raw block ignores stale track makeup");
+    }
+    check(playing->maximizer_drive_now == chain_maximizer_drive(raw),
+          "the first raw block uses the new signed Maximizer drive");
+  }
+}
+
 }
 
 int main() {
@@ -625,6 +709,7 @@ int main() {
   allocations = 0;
   releases = 0;
   unchanged_settings_match_uninterrupted_audio();
+  library_fact_upgrade_keeps_uninterrupted_audio();
   changed_settings_arrive_without_a_silent_block();
   dynamic_edits_keep_new_configuration();
   edits_during_audible_fades_keep_the_fade();
@@ -634,6 +719,7 @@ int main() {
   incompatible_streams_and_pending_configs_are_refused();
   the_library_kernel_update_also_keeps_audio();
   stages_switch_on_without_a_step();
+  stale_library_gain_cannot_boost_the_first_raw_block();
   std::printf("chain transfer: %d failures\n", failures);
   return failures == 0 ? 0 : 1;
 }

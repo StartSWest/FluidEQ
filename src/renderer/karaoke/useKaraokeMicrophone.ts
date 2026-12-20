@@ -23,7 +23,12 @@ import {
   IKaraokePitchEstimate,
   medianPitch,
 } from '../../common/karaoke/pitch';
+import { karaokeDetectorDelayMs } from '../../common/karaoke/singerLag';
 import pitchWorkletUrl from './pitch-worklet.worklet';
+import {
+  createKaraokeSingerLag,
+  type IKaraokeSingerLag,
+} from './karaokeSingerLag';
 import {
   createKaraokeLiveValue,
   IKaraokeLiveValue,
@@ -38,6 +43,13 @@ const DEFAULT_MICROPHONE_GAIN = 1;
 const MAX_MICROPHONE_GAIN = 2;
 const PITCH_HOLD_MS = 260;
 const FALLBACK_PITCH_INTERVAL_MS = 90;
+/**
+ * The running medians each estimate goes through. Their length is part of
+ * how late a pitch reaches the strip (`karaokeDetectorDelayMs`), so the
+ * smoothing and the lag are read from the same number.
+ */
+const WORKLET_MEDIAN_COUNT = 5;
+const FALLBACK_MEDIAN_COUNT = 3;
 
 export type TKaraokeMicrophoneStatus =
   | 'off'
@@ -60,9 +72,42 @@ interface IKaraokeRawPitchMessage {
   frequencyHz: number;
   confidence: number;
   rms: number;
-  capturedAtMs: number;
   processingMs: number;
+  /** The worklet's analysis window and hop, in frames of the context. */
+  windowFrames?: number;
+  hopFrames?: number;
 }
+
+/**
+ * What the browser says the microphone's path takes, in ms: the track's
+ * capture statistics where Chromium keeps them (in ms), else its settings'
+ * estimate (in seconds). Only a starting point — `karaokeSingerLag.ts`
+ * replaces it with what the singing measures.
+ */
+const reportedCaptureLatencyMs = (
+  track: MediaStreamTrack,
+): number | undefined => {
+  try {
+    const stats: unknown = Reflect.get(track, 'stats');
+    if (typeof stats === 'object' && stats !== null) {
+      const average: unknown = Reflect.get(stats, 'averageLatency');
+      if (typeof average === 'number' && average > 0) {
+        return average;
+      }
+    }
+    const settings: unknown =
+      typeof track.getSettings === 'function' ? track.getSettings() : undefined;
+    const seconds: unknown =
+      typeof settings === 'object' && settings !== null
+        ? Reflect.get(settings, 'latency')
+        : undefined;
+    return typeof seconds === 'number' && seconds > 0
+      ? seconds * 1_000
+      : undefined;
+  } catch {
+    return undefined;
+  }
+};
 
 export interface IKaraokeMicrophoneDevice {
   deviceId: string;
@@ -189,6 +234,7 @@ export const useKaraokeMicrophoneInput = (isActive: boolean) => {
   );
   const [pitchAnalysisStatus, setPitchAnalysisStatus] =
     useState<TKaraokePitchAnalysisStatus>('idle');
+  const [singerLag] = useState(createKaraokeSingerLag);
   const resourcesRef = useRef<IKaraokeMicrophoneResources>({});
   const requestGenerationRef = useRef(0);
   const mountedRef = useRef(true);
@@ -273,6 +319,7 @@ export const useKaraokeMicrophoneInput = (isActive: boolean) => {
         const silentGain = context.createGain();
         silentGain.gain.value = 0;
         const recentFrequencies: number[] = [];
+        let hasTiming = false;
         pitchWorklet.port.onmessage = (
           event: MessageEvent<IKaraokeRawPitchMessage>,
         ) => {
@@ -280,6 +327,27 @@ export const useKaraokeMicrophoneInput = (isActive: boolean) => {
             return;
           }
           const frame = event.data;
+          const { windowFrames, hopFrames } = frame ?? {};
+          if (
+            !hasTiming &&
+            typeof windowFrames === 'number' &&
+            typeof hopFrames === 'number' &&
+            windowFrames > 0 &&
+            hopFrames > 0
+          ) {
+            // From the worklet's first report on, its estimates are the
+            // ones the strip mostly reads: the analyser below only fills in
+            // where the worklet's stricter gate hears nothing.
+            hasTiming = true;
+            const frameMs = 1_000 / context.sampleRate;
+            singerLag.setDetectorMs(
+              karaokeDetectorDelayMs({
+                windowMs: windowFrames * frameMs,
+                intervalMs: hopFrames * frameMs,
+                medianCount: WORKLET_MEDIAN_COUNT,
+              }),
+            );
+          }
           if (
             !frame ||
             !Number.isFinite(frame.frequencyHz) ||
@@ -293,7 +361,7 @@ export const useKaraokeMicrophoneInput = (isActive: boolean) => {
           }
 
           recentFrequencies.push(frame.frequencyHz);
-          if (recentFrequencies.length > 5) {
+          if (recentFrequencies.length > WORKLET_MEDIAN_COUNT) {
             recentFrequencies.shift();
           }
           const estimate = describePitch(
@@ -305,7 +373,8 @@ export const useKaraokeMicrophoneInput = (isActive: boolean) => {
             lastPitchAtRef.current = performance.now();
             livePitch.write({
               ...estimate,
-              capturedAtMs: frame.capturedAtMs,
+              // On the window's clock, as the analyser's estimates are.
+              capturedAtMs: lastPitchAtRef.current,
               processingMs: frame.processingMs,
             });
           }
@@ -328,7 +397,7 @@ export const useKaraokeMicrophoneInput = (isActive: boolean) => {
         }
       }
     },
-    [livePitch],
+    [livePitch, singerLag],
   );
 
   const refreshDevices = useCallback(async () => {
@@ -389,6 +458,14 @@ export const useKaraokeMicrophoneInput = (isActive: boolean) => {
           return false;
         }
 
+        // The analyser's estimates until the worklet reports its own.
+        singerLag.setDetectorMs(
+          karaokeDetectorDelayMs({
+            windowMs: (analyser.fftSize * 1_000) / context.sampleRate,
+            intervalMs: FALLBACK_PITCH_INTERVAL_MS,
+            medianCount: FALLBACK_MEDIAN_COUNT,
+          }),
+        );
         const samples = new Float32Array(analyser.fftSize);
         const pitchScratch = new Float32Array(
           Math.floor(samples.length / 2) + 1,
@@ -427,7 +504,7 @@ export const useKaraokeMicrophoneInput = (isActive: boolean) => {
               );
               if (estimate) {
                 fallbackFrequencies.push(estimate.frequencyHz);
-                if (fallbackFrequencies.length > 3) {
+                if (fallbackFrequencies.length > FALLBACK_MEDIAN_COUNT) {
                   fallbackFrequencies.shift();
                 }
                 const smoothed = describePitch(
@@ -460,7 +537,7 @@ export const useKaraokeMicrophoneInput = (isActive: boolean) => {
         return false;
       }
     },
-    [inputGain, liveLevel, livePitch, startPitchAnalysis],
+    [inputGain, liveLevel, livePitch, singerLag, startPitchAnalysis],
   );
 
   const stop = useCallback(() => {
@@ -525,6 +602,7 @@ export const useKaraokeMicrophoneInput = (isActive: boolean) => {
         resources.endedTrack = track;
         resources.endedListener = onEnded;
         track.addEventListener('ended', onEnded);
+        singerLag.setDevice(deviceId, () => reportedCaptureLatencyMs(track));
         const analysisStarted = await startMeter(stream, resources);
         if (
           !mountedRef.current ||
@@ -552,6 +630,7 @@ export const useKaraokeMicrophoneInput = (isActive: boolean) => {
       disposeResources,
       refreshDevices,
       selectedDeviceId,
+      singerLag,
       startMeter,
       updateStatus,
     ],
@@ -624,6 +703,7 @@ export const useKaraokeMicrophoneInput = (isActive: boolean) => {
     inputGain,
     livePitch: livePitch as IKaraokeLiveValue<IKaraokeLivePitch | undefined>,
     pitchAnalysisStatus,
+    singerLag: singerLag as IKaraokeSingerLag,
     selectDevice,
     setInputGain,
     toggle,

@@ -7,6 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { useTranslation } from '../utils/I18nContext';
+import useLetGoAnywhere from '../utils/useLetGoAnywhere';
 
 interface ISeekRangeProps {
   positionMs: number;
@@ -98,15 +99,26 @@ const SeekRange = ({
     onScrub?.(standInMs);
   }, [onScrub, standInMs]);
 
+  // Read through a ref: a release heard on the window and a blur can both
+  // come for one drag, and the second must find nothing left to send.
+  const scrubRef = useRef<number | undefined>(undefined);
+  const scrub = (value: number) => {
+    scrubRef.current = value;
+    setScrubMs(value);
+  };
   const letGo = () => {
-    if (scrubMs !== undefined) {
-      onSeek?.(scrubMs);
-      setHeld(
-        onSeek === undefined ? undefined : { targetMs: scrubMs, ticks: 0 },
-      );
+    const value = scrubRef.current;
+    if (value === undefined) {
+      return;
     }
+    scrubRef.current = undefined;
+    onSeek?.(value);
+    setHeld(onSeek === undefined ? undefined : { targetMs: value, ticks: 0 });
     setScrubMs(undefined);
   };
+  // Let go anywhere, over the line or off it (`useLetGoAnywhere`): a release
+  // off it used to leave the thumb held where the hand had left it.
+  const hold = useLetGoAnywhere(letGo);
 
   return (
     <input
@@ -120,8 +132,8 @@ const SeekRange = ({
       aria-label={t('player.seek')}
       title={canSeek ? t('player.seek') : t('player.seekNone')}
       style={{ '--fill': `${fill}%` } as CSSProperties}
-      onChange={(event) => setScrubMs(Number(event.target.value))}
-      onPointerUp={letGo}
+      onChange={(event) => scrub(Number(event.target.value))}
+      onPointerDown={hold}
       onKeyUp={letGo}
       onBlur={letGo}
     />

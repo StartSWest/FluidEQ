@@ -173,8 +173,7 @@ void feq_deesser_set_layout(FeqDeEsser* deesser, int lfe_channel,
 
 /**
  * One block, in place. AUDIO thread; allocates nothing, takes no lock.
- * `idle` is game mode with the stage off: nothing runs and nothing is
- * delayed.
+ * `idle` is the stage off: nothing runs and nothing is delayed.
  */
 void feq_deesser_process(FeqDeEsser* deesser, float* const* channels,
                          uint32_t frames, int idle);

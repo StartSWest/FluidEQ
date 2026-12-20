@@ -1,6 +1,6 @@
 /* FluidEQ — GPL-3.0-or-later */
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   IDspSettings,
   IEqSettings,
@@ -13,21 +13,29 @@ import {
   dspPresetCurve,
   dspPresetSettings,
 } from '../../common/dsp/presets';
-import { gameCurveOfVoicing } from '../../common/dsp/gameCurves';
+import {
+  GAME_OWN_CURVE_ID,
+  gameCurveOfVoicing,
+} from '../../common/dsp/gameCurves';
+import withListenerStages from './listenerStages';
 import { dspVoicingPresetId } from '../../common/dsp/presetVoicing';
 import type { IVoicingSettings } from '../../common/constants';
 import type { Translate } from '../../common/i18n';
 import type { TranslationKey } from '../../common/i18n/en';
+import type { IPresetForumPost } from '../../common/userPresetsFile';
 import {
   DSP_PRESETS_CHANGED,
   readFavouriteDspPresets,
 } from './favouriteDspPresets';
 import { genreHookKey } from './genreNotesModel';
+import { editedPresetName } from '../eq/ownPresets/presetEditSession';
 import {
   IUserDspPreset,
+  ensureUserDspPresetsLoaded,
   findUserDspPreset,
   readUserDspPresets,
 } from './userDspPresets';
+import { findLinkedPreset } from './linkedPresets';
 
 /**
  * The chains most people come for, in the order both pickers lead with them:
@@ -94,6 +102,10 @@ export interface IDspCatalogEntry {
   /** The tone it plays in the main EQ, if any: see `presetCurve.ts`. */
   curve?: IEqSettings;
   group: string;
+  /** One of the listener's: the short link it came by or went out under. */
+  sharedId?: string;
+  /** One of the listener's: its post in Community (`communityListing.ts`). */
+  forumPost?: IPresetForumPost;
 }
 
 const catalogOf = (
@@ -111,14 +123,16 @@ export const dspPresetCatalog = (t: Translate): IDspCatalogEntry[] =>
   catalogOf(t, readUserDspPresets());
 
 /**
- * What a chain does, in the names of its stages. Its tone counts as EQ
- * wherever it plays: a preset whose curve moved to the main EQ still shapes
- * the sound with one, and the list saying otherwise would be wrong about it.
+ * What a chain does, in the names of its stages, in rack order: the EQ
+ * page's Preset tab shows them as chips, a picker's row joins them into its
+ * hint. Its tone counts as EQ wherever it plays: a preset whose curve moved
+ * to the main EQ still shapes the sound with one, and the list saying
+ * otherwise would be wrong about it.
  */
-export const dspPresetHint = (
+export const dspPresetStages = (
   { settings, curve }: Pick<IDspCatalogEntry, 'settings' | 'curve'>,
   t: Translate,
-): string =>
+): string[] =>
   [
     settings.normalizer.mode !== 'off' ? t('dsp.normalizer.title') : '',
     settings.denoise.enabled ? t('dsp.denoise.title') : '',
@@ -132,9 +146,12 @@ export const dspPresetHint = (
     settings.dimension.enabled ? t('dsp.dimension.title') : '',
     settings.maximizer.enabled ? t('dsp.maximizer.title') : '',
     settings.master.enabled ? t('dsp.master.title') : '',
-  ]
-    .filter(Boolean)
-    .join(' · ');
+  ].filter(Boolean);
+
+export const dspPresetHint = (
+  entry: Pick<IDspCatalogEntry, 'settings' | 'curve'>,
+  t: Translate,
+): string => dspPresetStages(entry, t).join(' · ');
 
 /**
  * The line under a chain in a preset list. A genre's says what the genre is,
@@ -160,21 +177,21 @@ export const resolveDspPreset = (
     // page's picker then says None rather than naming the chain that was
     // taken away, and switching the rack back on plays nothing rather than
     // bringing that chain back unasked (Ivan, 2026-09-22: "when I select
-    // none in main eq it set none in DSP too"). Off, not on: an empty rack
-    // still holds the sound back by its limiters' look-ahead.
+    // none in main eq it set none in DSP too"). Off, not on: there is nothing
+    // in it to play.
     const none = dspPresetSettings(NONE_CHAIN_ID, current);
     return none && { ...none, enabled: false, gameMode: false };
   }
-  const saved = findUserDspPreset(id);
+  // A chain a linked computer sent with its song plays as a saved one while
+  // it is lent (`linkedPresets.ts`).
+  const saved = findUserDspPreset(id) ?? findLinkedPreset(id);
   return saved
     ? clampDspSettings({
-        ...saved.settings,
+        // Kept out of a saved chain like the crossfade (`presets.ts`).
+        ...withListenerStages(saved.settings, current),
         enabled: true,
         presetId: saved.id,
         gameMode: saved.settings.gameMode,
-        crossfade: current.crossfade,
-        surround: current.surround,
-        eq: { ...saved.settings.eq, treble: current.eq.treble },
         // Its oversampling as it was saved: the listener chose it.
         room: chainRoom(current.room, saved.settings.room),
       })
@@ -202,7 +219,7 @@ export const resolveDspPresetCurve = (id: string): IEqSettings | undefined => {
   if (id === 'none') {
     return undefined;
   }
-  const saved = findUserDspPreset(id);
+  const saved = findUserDspPreset(id) ?? findLinkedPreset(id);
   return saved ? saved.curve : dspPresetCurve(id);
 };
 
@@ -221,17 +238,28 @@ export const presetLayerName = (
   t: Translate,
 ): string | undefined => {
   const id = dspVoicingPresetId(voicing);
-  if (id === undefined) {
-    return undefined;
-  }
+  return id === undefined ? undefined : presetLayerNameOf(id, t);
+};
+
+/** The same name, from the preset id a Preset layer carries after `dsp:`. */
+export const presetLayerNameOf = (id: string, t: Translate): string => {
   const gameCurve = gameCurveOfVoicing(id);
   if (gameCurve) {
     return t(gameCurve.labelKey);
   }
-  const saved = findUserDspPreset(id);
+  // The curve a game's own bands were moved into (`gameCurveFold.ts`).
+  if (id === GAME_OWN_CURVE_ID) {
+    return t('gaming.curve.own');
+  }
+  const saved = findUserDspPreset(id) ?? findLinkedPreset(id);
   const factory = DSP_PRESETS.find((preset) => preset.id === id);
   if (saved) {
     return saved.name;
+  }
+  // A preset being made is in no list until it is saved.
+  const editing = editedPresetName(id);
+  if (editing !== undefined) {
+    return editing;
   }
   return factory ? dspPresetName(factory, t) : t('dsp.eqPreset.custom');
 };
@@ -255,10 +283,20 @@ const readSaved = () => ({
  */
 export const useDspPresetCatalog = (t: Translate) => {
   const [saved, setSaved] = useState(readSaved);
+  // The list the first render read, for the effect to compare against.
+  const firstList = useRef(saved.chains);
   useEffect(() => {
     const changed = () => setSaved(readSaved());
     window.addEventListener(DSP_PRESETS_CHANGED, changed);
     window.addEventListener('storage', changed);
+    // Main's list arrives once, and may have arrived between this render
+    // and this listener: read again once it is in, if it is another list.
+    const readAgain = () => {
+      if (readUserDspPresets() !== firstList.current) {
+        changed();
+      }
+    };
+    ensureUserDspPresetsLoaded().then(readAgain, () => undefined);
     return () => {
       window.removeEventListener(DSP_PRESETS_CHANGED, changed);
       window.removeEventListener('storage', changed);

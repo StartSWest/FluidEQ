@@ -7,6 +7,11 @@ it under the terms of the GNU General Public License version 3 or later.
 */
 
 const remoteAudio = {
+  'remoteAudio.lag.in': 'In lag',
+  'remoteAudio.lag.out': 'Out lag',
+  'remoteAudio.lag.value': '≈{milliseconds} ms',
+  'remoteAudio.lag.hint':
+    'Estimated delay in each direction: half the measured network round trip plus the receiving computer’s playback buffer, reported output delay and known EQ/DSP delay. Capture and unreported hardware delays cannot be measured here. — means off, unavailable or awaiting a fresh report. No extra audio buffering is added.',
   'remoteAudio.group.add': 'Add computer',
   'remoteAudio.group.title': 'The whole group',
   'remoteAudio.group.mix': 'Your mix',
@@ -31,7 +36,6 @@ const remoteAudio = {
   'remoteAudio.group.hint':
     'Link a computer to join its group. Each computer sends its own sound directly to the others; adjust what you hear in your mix.',
   'tabs.share': 'Share Audio',
-  'remoteAudio.eyebrow': 'LAN AUDIO',
   'remoteAudio.title': 'Share audio between your computers',
   'remoteAudio.security': 'Connection properties',
   'remoteAudio.badge.local': 'Private LAN only',
@@ -138,6 +142,17 @@ const remoteAudio = {
     'FluidEQ could not start the lossless audio engine. Restart FluidEQ and try again.',
   'remoteAudio.error.connection':
     'The encrypted audio connection stopped. FluidEQ keeps looking for the other computer; it reconnects by itself when that computer is back.',
+  'remoteAudio.sound.inSong': 'With its song sound',
+  'remoteAudio.sound.inAlbum': 'With its album sound',
+  'remoteAudio.sound.outSong': 'Sent with its song sound',
+  'remoteAudio.sound.outAlbum': 'Sent with its album sound',
+  'remoteAudio.sound.playsHere': 'Plays here',
+  'remoteAudio.sound.ownPlays': 'Your own sound plays',
+  'remoteAudio.sound.eqOnly': 'EQ only',
+  'remoteAudio.sound.inHint':
+    'The sound its Auto EQ plays for this song. It plays here only where you keep no sound of your own for the song or its album.',
+  'remoteAudio.sound.outHint':
+    'The sound your Auto EQ plays for this song goes with it, so a computer without it can play it too.',
 } as const;
 
 export default remoteAudio;

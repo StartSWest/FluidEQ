@@ -14,6 +14,7 @@ import type { TranslationKey } from 'common/i18n';
 import { useTranslation } from '../utils/I18nContext';
 import { useClickOutside } from '../utils/utils';
 import MenuIcon from '../icons/MenuIcon';
+import AnchoredMenu from '../widgets/AnchoredMenu';
 import MyCurveSpark from './MyCurveSpark';
 import { IMPORT_EAR_NAMES } from './ImportEarsPick';
 import '../styles/MyCurveRow.scss';
@@ -90,13 +91,17 @@ export default function MyCurveRow({
   // a second press later is never taken as the confirmation of an old one.
   const rowRef = useRef<HTMLLIElement>(null);
   const moreRef = useRef<HTMLSpanElement>(null);
+  // The menu stands over the page, outside the row (`AnchoredMenu`): a press
+  // in it is still a press inside the row and its button.
+  const moreButtonRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLSpanElement>(null);
   const letGo = useCallback(() => {
     setMenuOpen(false);
     setArmed(undefined);
   }, []);
   const closeMenu = useCallback(() => setMenuOpen(false), []);
-  useClickOutside(rowRef, letGo);
-  useClickOutside(moreRef, closeMenu);
+  useClickOutside(rowRef, letGo, menuRef);
+  useClickOutside(moreRef, closeMenu, menuRef);
   const escapeLetsGo = (event: KeyboardEvent) => {
     if (event.key === 'Escape' && (isMenuOpen || armed)) {
       event.stopPropagation();
@@ -184,6 +189,7 @@ export default function MyCurveRow({
         </button>
         <span ref={moreRef} className="my-curve__more">
           <button
+            ref={moreButtonRef}
             type="button"
             className="my-curve__more-button"
             aria-label={t('myCurves.more', { name: curve.name })}
@@ -196,123 +202,139 @@ export default function MyCurveRow({
           >
             <MenuIcon name="menu" />
           </button>
-          {isMenuOpen && armed !== 'delete' && (
-            <span
-              className="my-curve__menu"
-              role="menu"
-              tabIndex={-1}
-              onKeyDown={escapeLetsGo}
-            >
-              <button
-                type="button"
-                role="menuitem"
-                onClick={() => {
-                  setMenuOpen(false);
-                  setDraft(curve.name);
-                  setRenaming(true);
-                }}
-              >
-                <MenuIcon name="pencil" className="my-curve__menu-icon" />
-                {t('myCurves.rename')}
-              </button>
-              <button
-                type="button"
-                role="menuitem"
-                onClick={() => {
-                  setMenuOpen(false);
-                  onEdit(curve);
-                }}
-              >
-                <MenuIcon name="eqBars" className="my-curve__menu-icon" />
-                {t('myCurves.editBands')}
-              </button>
-              <button
-                type="button"
-                role="menuitem"
-                onClick={() => {
-                  setMenuOpen(false);
-                  onDuplicate(curve);
-                }}
-              >
-                <MenuIcon name="duplicate" className="my-curve__menu-icon" />
-                {t('myCurves.duplicate')}
-              </button>
-              <button
-                type="button"
-                role="menuitem"
-                onClick={() => {
-                  navigator.clipboard
-                    .writeText(curve.text)
-                    .then(() => setCopied(true))
-                    .catch(() => setCopied(false));
-                }}
-              >
-                <MenuIcon
-                  name={copied ? 'check' : 'copyText'}
-                  className="my-curve__menu-icon"
-                />
-                {copied ? t('myCurves.copied') : t('myCurves.copyText')}
-              </button>
-              <span className="my-curve__menu-divider" role="separator" />
-              <button
-                type="button"
-                role="menuitem"
-                className="my-curve__delete"
-                onClick={() => setArmed('delete')}
-              >
-                <MenuIcon name="trash" className="my-curve__menu-icon" />
-                {t('myCurves.delete')}
-              </button>
-            </span>
-          )}
-          {/* Deleting has no undo, so it asks in words, naming the curve:
-              the red answer deletes, the quiet one goes back to the menu. */}
-          {isMenuOpen && armed === 'delete' && (
-            <span
-              className="my-curve__menu my-curve__confirm"
-              role="alertdialog"
-              aria-labelledby={askId}
-              aria-describedby={`${askId}-body`}
-            >
-              <span className="my-curve__confirm-head">
-                <span className="my-curve__confirm-glyph">
-                  <MenuIcon name="trash" className="my-curve__menu-icon" />
+          {/* Over everything, hung from its button: inside the row it was
+              cut off by the card the list stands in, a rack stage's on the
+              DSP page (Ivan, 2026-12-18: "fix the drop-down menu getting
+              caught by the card"). */}
+          <AnchoredMenu
+            anchor={moreButtonRef.current}
+            isOpen={isMenuOpen}
+            className="my-curve__layer"
+            role="none"
+          >
+            <span ref={menuRef} className="my-curve__layer-body">
+              {armed !== 'delete' && (
+                <span
+                  className="my-curve__menu"
+                  role="menu"
+                  tabIndex={-1}
+                  onKeyDown={escapeLetsGo}
+                >
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      setDraft(curve.name);
+                      setRenaming(true);
+                    }}
+                  >
+                    <MenuIcon name="pencil" className="my-curve__menu-icon" />
+                    {t('myCurves.rename')}
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      onEdit(curve);
+                    }}
+                  >
+                    <MenuIcon name="eqBars" className="my-curve__menu-icon" />
+                    {t('myCurves.editBands')}
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      onDuplicate(curve);
+                    }}
+                  >
+                    <MenuIcon
+                      name="duplicate"
+                      className="my-curve__menu-icon"
+                    />
+                    {t('myCurves.duplicate')}
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      navigator.clipboard
+                        .writeText(curve.text)
+                        .then(() => setCopied(true))
+                        .catch(() => setCopied(false));
+                    }}
+                  >
+                    <MenuIcon
+                      name={copied ? 'check' : 'copyText'}
+                      className="my-curve__menu-icon"
+                    />
+                    {copied ? t('myCurves.copied') : t('myCurves.copyText')}
+                  </button>
+                  <span className="my-curve__menu-divider" role="separator" />
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="my-curve__delete"
+                    onClick={() => setArmed('delete')}
+                  >
+                    <MenuIcon name="trash" className="my-curve__menu-icon" />
+                    {t('myCurves.delete')}
+                  </button>
                 </span>
-                <strong id={askId}>
-                  {t('myCurves.deleteAsk', { name: curve.name })}
-                </strong>
-              </span>
-              <span id={`${askId}-body`} className="my-curve__confirm-body">
-                {t('myCurves.deleteBody')}
-              </span>
-              <span className="my-curve__confirm-actions">
-                <button
-                  type="button"
-                  className="button small subtle"
-                  // The safe answer takes the focus, as every question
-                  // that deletes does in this app.
-                  // eslint-disable-next-line jsx-a11y/no-autofocus
-                  autoFocus
-                  onKeyDown={escapeLetsGo}
-                  onClick={() => setArmed(undefined)}
+              )}
+              {/* Deleting has no undo, so it asks in words, naming the curve:
+              the red answer deletes, the quiet one goes back to the menu. */}
+              {armed === 'delete' && (
+                <span
+                  className="my-curve__menu my-curve__confirm"
+                  role="alertdialog"
+                  aria-labelledby={askId}
+                  aria-describedby={`${askId}-body`}
                 >
-                  {t('config.cancel')}
-                </button>
-                <button
-                  type="button"
-                  className="button small danger"
-                  onKeyDown={escapeLetsGo}
-                  onClick={() => {
-                    setMenuOpen(false);
-                    setArmed(undefined);
-                    onDelete(curve);
-                  }}
-                >
-                  {t('myCurves.delete')}
-                </button>
-              </span>
+                  <span className="my-curve__confirm-head">
+                    <span className="my-curve__confirm-glyph">
+                      <MenuIcon name="trash" className="my-curve__menu-icon" />
+                    </span>
+                    <strong id={askId}>
+                      {t('myCurves.deleteAsk', { name: curve.name })}
+                    </strong>
+                  </span>
+                  <span id={`${askId}-body`} className="my-curve__confirm-body">
+                    {t('myCurves.deleteBody')}
+                  </span>
+                  <span className="my-curve__confirm-actions">
+                    <button
+                      type="button"
+                      className="button small subtle"
+                      // The safe answer takes the focus, as every question
+                      // that deletes does in this app.
+                      // eslint-disable-next-line jsx-a11y/no-autofocus
+                      autoFocus
+                      onKeyDown={escapeLetsGo}
+                      onClick={() => setArmed(undefined)}
+                    >
+                      {t('config.cancel')}
+                    </button>
+                    <button
+                      type="button"
+                      className="button small danger"
+                      onKeyDown={escapeLetsGo}
+                      onClick={() => {
+                        setMenuOpen(false);
+                        setArmed(undefined);
+                        onDelete(curve);
+                      }}
+                    >
+                      {t('myCurves.delete')}
+                    </button>
+                  </span>
+                </span>
+              )}
             </span>
-          )}
+          </AnchoredMenu>
         </span>
       </span>
     </li>

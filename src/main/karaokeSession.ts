@@ -42,7 +42,7 @@ import {
 } from '../common/karaoke/files';
 import { decodeKaraokeText } from '../common/karaoke/textEncoding';
 
-const SESSION_FILENAME = 'karaoke-session.json';
+export const KARAOKE_SESSION_FILENAME = 'karaoke-session.json';
 const MAX_FILES = 5_000;
 /**
  * How many of a saved session's files are asked about at once: not 5,000 round
@@ -157,7 +157,7 @@ const tokenForPath = (localPath: string): string =>
   createHash('sha256').update(localPath).digest('hex').slice(0, 32);
 
 const sessionPath = (userDataDir: string): string =>
-  path.join(userDataDir, SESSION_FILENAME);
+  path.join(userDataDir, KARAOKE_SESSION_FILENAME);
 
 const safeRelativePath = (value: unknown, fallback: string): string => {
   if (typeof value !== 'string' || !value.trim() || value.length > 2_048) {
@@ -509,6 +509,20 @@ export const readRestoredKaraokeFile = (
       };
     })
     .catch(() => undefined);
+};
+
+/**
+ * Where a restored song's audio lives, for the Library's native player to
+ * open — the path the window itself named when the session was saved, and
+ * only an audio file's: the player decodes nothing else, and a picture's
+ * token is no business of a decoder's. Also what a restored song's length
+ * is read from (`karaokeSessionDuration.ts`).
+ */
+export const restoredKaraokeAudioPath = (token: string): string | undefined => {
+  const localPath = tokenPaths.get(token);
+  return localPath && roleForPath(localPath) === 'audio'
+    ? localPath
+    : undefined;
 };
 
 export const clearKaraokeSession = (userDataDir: string): Promise<void> => {

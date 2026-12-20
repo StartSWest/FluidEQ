@@ -13,7 +13,6 @@ import type {
   IAuthorizedAutoUpdater,
   ManualCheckResult,
 } from './signedAutoUpdates';
-import { UNSIGNED_GITHUB_UPDATE_FEED } from './signedAutoUpdates';
 import MAC_OWN_FEED_KEYS from './macFeedKeys';
 import { verifyUpdateFeedSignature } from './updateFeedSignature';
 
@@ -43,7 +42,7 @@ import { verifyUpdateFeedSignature } from './updateFeedSignature';
  * no updater: nothing could be put in its place.
  */
 
-const REPO = `${UNSIGNED_GITHUB_UPDATE_FEED.owner}/${UNSIGNED_GITHUB_UPDATE_FEED.repo}`;
+const REPO = 'StartSWest/FluidEQ';
 const RELEASES_API = `https://api.github.com/repos/${REPO}/releases?per_page=30`;
 const DOWNLOADS = `https://github.com/${REPO}/releases/download/`;
 const MAC_FEED = 'latest-mac.yml';

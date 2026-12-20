@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ILibraryTrack } from '../../common/library/types';
 import type { ITransportSource } from '../../renderer/audio/transportSource';
@@ -16,6 +16,18 @@ import { I18nProvider } from '../../renderer/utils/I18nContext';
 // only the ones about the badge itself.
 jest.mock('../../renderer/audio/songEqSession');
 const mockUseSongEqRecording = useSongEqRecording as jest.Mock;
+
+// The song's sound on the card (`SongSoundChip`) reads main's index of saved
+// sounds, which a bar rendered here has no main to answer. What it says is
+// `songCardSound`'s; here only that both bars carry it, after the song.
+jest.mock('../../renderer/components/SongSoundChip', () => {
+  const { createElement } = jest.requireActual<typeof import('react')>('react');
+  return {
+    __esModule: true,
+    default: ({ className }: { className: string }) =>
+      createElement('span', { 'data-testid': 'song-sound', className }),
+  };
+});
 
 const track: ILibraryTrack = {
   id: 't1',
@@ -73,6 +85,30 @@ describe('the now playing bar', () => {
     expect(screen.getByText('Miles')).toBeInTheDocument();
   });
 
+  it('names a song it passed over, in place of the format message', () => {
+    bar({
+      isUnplayable: true,
+      unplayableNotice: { title: 'El mundo', skipped: true },
+    });
+    const said = screen.getByText('Can’t play “El mundo”: skipped');
+    expect(said).toHaveAttribute('role', 'status');
+    // The whole of it on hover, as the bar may cut a long title short.
+    expect(said).toHaveAttribute('title', 'Can’t play “El mundo”: skipped');
+    expect(
+      screen.queryByText('FluidEQ cannot play this format'),
+    ).not.toBeInTheDocument();
+  });
+
+  it('says where the list stopped on a song that would not open', () => {
+    bar({
+      isUnplayable: true,
+      unplayableNotice: { title: 'El mundo', skipped: false },
+    });
+    expect(
+      screen.getByText('Can’t play “El mundo”: the file is damaged or missing'),
+    ).toBeInTheDocument();
+  });
+
   it('offers pause while playing and play while paused', async () => {
     const onToggle = jest.fn();
     bar({ onToggle });
@@ -91,6 +127,67 @@ describe('the now playing bar', () => {
     expect(onSkip).toHaveBeenCalledWith(1);
     await userEvent.click(screen.getByRole('button', { name: 'Previous' }));
     expect(onSkip).toHaveBeenCalledWith(-1);
+  });
+
+  // Ivan, 2026-12-07: a drag let go off the line never seeked, and the line
+  // stood frozen where the hand had left it while the song played to its end.
+  it('seeks once when a drag is let go off the line, and follows the song again', () => {
+    const onSeek = jest.fn();
+    const { rerender } = bar({ onSeek, positionMs: 162_000 });
+    const seek = screen.getByRole('slider', { name: 'Position' });
+    fireEvent.pointerDown(seek);
+    fireEvent.change(seek, { target: { value: '0' } });
+    fireEvent.pointerUp(document.body);
+    expect(onSeek).toHaveBeenCalledTimes(1);
+    expect(onSeek).toHaveBeenCalledWith(0);
+    fireEvent.blur(seek);
+    expect(onSeek).toHaveBeenCalledTimes(1);
+    rerender(
+      <I18nProvider>
+        <NowPlayingBar
+          track={track}
+          isPlaying={false}
+          positionMs={92000}
+          durationMs={92000}
+          repeat="off"
+          isShuffled={false}
+          onToggle={jest.fn()}
+          onSkip={jest.fn()}
+          onStop={jest.fn()}
+          onSeek={onSeek}
+          onShuffle={jest.fn()}
+          onRepeat={jest.fn()}
+        />
+      </I18nProvider>,
+    );
+    expect(screen.getByRole('slider', { name: 'Position' })).toHaveValue(
+      '92000',
+    );
+  });
+
+  it('seeks a source once when a drag is let go off its line', () => {
+    const seekSource = jest.fn();
+    const source: ITransportSource = {
+      owner: 'media',
+      title: 'A video',
+      isPlaying: true,
+      positionMs: 30_000,
+      durationMs: 60_000,
+      toggle: jest.fn(),
+      seek: seekSource,
+    };
+    render(
+      <I18nProvider>
+        <SourceTransportBar source={source} />
+      </I18nProvider>,
+    );
+    const seek = screen.getByRole('slider', { name: 'Position' });
+    fireEvent.pointerDown(seek);
+    fireEvent.change(seek, { target: { value: '45000' } });
+    fireEvent.pointerUp(document.body);
+    fireEvent.blur(seek);
+    expect(seekSource).toHaveBeenCalledTimes(1);
+    expect(seekSource).toHaveBeenCalledWith(45_000);
   });
 
   it('renders nothing at all when nothing is loaded', () => {
@@ -179,6 +276,38 @@ describe('the now playing bar', () => {
   });
 });
 
+describe('the song’s sound on the card', () => {
+  beforeEach(() => {
+    mockUseSongEqRecording.mockReturnValue({ isSaveOn: false });
+  });
+
+  it('stands after the song on the Library’s bar and on the other bar', () => {
+    const library = bar();
+    expect(library.getByTestId('song-sound')).toHaveClass(
+      'now-playing-bar__sound',
+    );
+    library.unmount();
+    render(
+      <I18nProvider>
+        <SourceTransportBar
+          source={{
+            owner: 'karaoke',
+            title: 'Warm-up',
+            isPlaying: true,
+            positionMs: 0,
+            durationMs: 0,
+            toggle: jest.fn(),
+          }}
+        />
+      </I18nProvider>,
+    );
+    const sound = screen.getByTestId('song-sound');
+    expect(sound).toHaveClass('now-playing-bar__sound');
+    // After the song's own button, inside the same column.
+    expect(sound.previousElementSibling).toHaveClass('now-playing-bar__reveal');
+  });
+});
+
 describe('the song-eq badge', () => {
   /** A fixture with nothing open to record — the `willSave` and
    * `listenedMs` values do not matter here, and are set anyway so this test
@@ -209,7 +338,7 @@ describe('the song-eq badge', () => {
     mockUseSongEqRecording.mockReturnValue(recording({ isSaveOn: false }));
     bar();
     expect(
-      screen.queryByLabelText(/smart eq is learning this song/i),
+      screen.queryByLabelText(/smart correction is learning this song/i),
     ).toBeNull();
   });
 
@@ -223,7 +352,7 @@ describe('the song-eq badge', () => {
     mockUseSongEqRecording.mockReturnValue(recording({ isSaveOn: true }));
     bar();
     expect(
-      screen.getByLabelText(/smart eq is learning this song/i),
+      screen.getByLabelText(/smart correction is learning this song/i),
     ).toBeVisible();
   });
 
@@ -239,7 +368,7 @@ describe('the song-eq badge', () => {
     );
     bar();
     expect(
-      screen.queryByLabelText(/smart eq is learning this song/i),
+      screen.queryByLabelText(/smart correction is learning this song/i),
     ).toBeNull();
   });
 
@@ -264,7 +393,7 @@ describe('the song-eq badge', () => {
       </I18nProvider>,
     );
     expect(
-      screen.getByLabelText(/smart eq is learning this song/i),
+      screen.getByLabelText(/smart correction is learning this song/i),
     ).toBeVisible();
   });
 
@@ -351,7 +480,7 @@ describe('the song-eq badge', () => {
    *
    * Both of its faces: the one that names the last song played is the one a
    * badge would most plausibly be added to, and it is still not a song that
-   * is playing, so there is nothing for Smart EQ to be learning.
+   * is playing, so there is nothing for Smart correction to be learning.
    */
   it('never shows a badge on the idle bar, even while something elsewhere is recording', () => {
     mockUseSongEqRecording.mockReturnValue(recording({ isSaveOn: true }));
@@ -361,7 +490,7 @@ describe('the song-eq badge', () => {
       </I18nProvider>,
     );
     expect(
-      screen.queryByLabelText(/smart eq is learning this song/i),
+      screen.queryByLabelText(/smart correction is learning this song/i),
     ).toBeNull();
     view.unmount();
 
@@ -374,7 +503,7 @@ describe('the song-eq badge', () => {
       </I18nProvider>,
     );
     expect(
-      screen.queryByLabelText(/smart eq is learning this song/i),
+      screen.queryByLabelText(/smart correction is learning this song/i),
     ).toBeNull();
   });
 });

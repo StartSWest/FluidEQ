@@ -1,0 +1,134 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+// A WORN THEME'S PAGE BAND (Ivan, 2026-12-18, Blued Steel: "add the top
+// header bar background color to all pages ... I want the blue bar in all
+// pages"). Every page with a rail stands its rail's head and its first row
+// in one 48px band, its line on the band's last pixel (the page rules of
+// 2026-12-17); with no theme that line is the pages' hairline. A theme that
+// names a page band (`page.band`, `page.rule`, `lookPackFrame.ts`) fills
+// that band and draws its line, on every page as on the rack's bar and the
+// EQ page's head (`DevicePlate.scss`); a theme that names none draws
+// nothing here, which stays its choice.
+
+$framed: ':root[data-theme-frame]';
+// The pages whose first row stands in the 48px band beside the rail's head.
+// Not Plus, whose first row is not a band: there the rail's head alone wore
+// it, a band on the side card only (Ivan, 2026-12-18: "Plus no pongas el bg
+// en el header porque solo sale en el side card"). Share Audio's first row
+// is its bar, so it wears the band across its whole top (Ivan, the same day:
+// "fix the default theme too so that header has a background").
+$banded: ':is(.mic-page, .gaming-lab, .library-workspace, .video-browser, .remote-audio)';
+$band: var(--frame-page-band, none);
+$rule: var(--frame-page-rule, transparent);
+
+// The rail's head: the band's left part. Under the rack's bar the rail has
+// no head of its own.
+#{$framed} #{$banded} .studio-rail-slot:not(.is-under-bar) .studio-rail__head {
+  background: $band;
+  box-shadow: inset 0 -1px 0 $rule;
+}
+
+// The page's own column: the band laid behind its first 48px, under the
+// rows that stand in it. The column is a stacking context of its own, so
+// the band lies over its ground and under everything in it; the column
+// itself never scrolls, its page does under the row.
+#{$framed} :is(.mic-page__main, .gaming-lab__main, .library-main) {
+  position: relative;
+  isolation: isolate;
+
+  // 48px with its line, the band painted over the whole of it as over the
+  // rail's head, so a band that draws lines of its own (Bauhaus') draws
+  // them level on both.
+  &::before {
+    position: absolute;
+    z-index: -1;
+    top: 0;
+    right: 0;
+    left: 0;
+    box-sizing: border-box;
+    height: 48px;
+    border-bottom: 1px solid $rule;
+    background: $band;
+    background-origin: border-box;
+    content: '';
+    pointer-events: none;
+  }
+}
+
+// Online media's and Share Audio's bars are the band itself, 48px to its
+// line.
+#{$framed} :is(.video-browser__bar, .remote-audio__bar) {
+  background: $band;
+  box-shadow: inset 0 -1px 0 $rule;
+}
+
+// The line between the rail and the page starts under the band, as it does
+// under the band's line with no theme: drawn on the rail from 48px down, not
+// by its border, which crossed the band (the no-theme pages' own drawing,
+// `Mic.scss`, `GamingLab.scss`, `_libraryWorkspace.scss`, `VideoBrowser.scss`).
+// No border at all: a see-through one is a pixel outside the rail's head,
+// where the plate showed through as a dark line down the band (Ivan,
+// 2026-12-18: "El header no puede tener raya").
+:root[data-frame-page-band]
+  #{$banded}
+  .studio-rail-slot:not(.is-under-bar)
+  .studio-rail {
+  border-right-width: 0;
+
+  &::after {
+    position: absolute;
+    top: 48px;
+    right: 0;
+    bottom: 0;
+    width: 1px;
+    background: var(--frame-page-rule, transparent);
+    content: '';
+    pointer-events: none;
+  }
+}
+
+// The EQ pages' row of pages (Bands, Headphone corrections, Convolution,
+// Config) where it stands in the page rather than over the graph as the
+// EQ head: the same band and line (Ivan, 2026-12-18, Headphone corrections
+// on Blued Steel: "fix this other screens").
+//
+// The band runs from side to side of the pane, as the rack's bar's does: the
+// row stood in the page's 12px and its see-through 1px edge, so its lines
+// stopped 13px short of both sides (Ivan, 2026-12-18, Bauhaus, Headphone
+// corrections, both ends circled: "fix the borders that don't reach left
+// and right on those pages"). The page gives up its side edges for as much
+// room, so nothing in it moves, and the row reaches back over that room.
+#{$framed} .workspace-tab-panel:has(> .workspace-section-header) {
+  border-right-width: 0;
+  border-left-width: 0;
+  padding-inline: 13px;
+}
+
+//
+// And in the same box as the EQ page's head over the graph (`.center-head`),
+// so going from Bands to any of the other three moves nothing (Ivan,
+// 2026-12-18: "cuando paso en el main EQ ... a headphone corrections, the
+// borders get messy"): the row was 41px tall to the head's 47, its line 6px
+// higher, and its tabs 12px further in than Bands'. Its tabs and the
+// engine's name stand where the head's do, 13px in from the band's ends
+// (the head's 12px and its 1px edge), off the pane's corner fittings
+// (Ivan, 2026-12-18, Blued Steel, circled both corners: "fix"); its 40px
+// tabs 2.5px under its top, its band 46px and its line on the next pixel,
+// level with the graph's top line on Bands.
+#{$framed} .workspace-tab-panel > .workspace-section-header {
+  box-sizing: border-box;
+  min-height: 47px;
+  margin-inline: -13px;
+  padding: 2.5px 13px 3.5px;
+  background: $band;
+}
+
+// Its line is the page band's, one line: drawn as well inside the box it
+// stood a pixel over the row's own border.
+:root[data-frame-page-band] .workspace-tab-panel > .workspace-section-header {
+  border-bottom-color: $rule;
+}

@@ -21,6 +21,10 @@ interface IGamingProfileCardProps {
   users: readonly string[];
   isYours: boolean;
   actions: ReactNode;
+  /** A word at the head's end: "FluidEQ pick", "In Community". */
+  mark?: ReactNode;
+  /** The foot's own line where it is not the games that use it: who shared it. */
+  byline?: ReactNode;
 }
 
 /**
@@ -37,6 +41,8 @@ const GamingProfileCard = ({
   users,
   isYours,
   actions,
+  mark,
+  byline,
 }: IGamingProfileCardProps) => {
   const { t, locale } = useTranslation();
   const db = new Intl.NumberFormat(locale, {
@@ -65,6 +71,7 @@ const GamingProfileCard = ({
             {entry.hint}
           </span>
         </span>
+        {mark}
       </div>
 
       {facts && (
@@ -110,7 +117,8 @@ const GamingProfileCard = ({
       )}
 
       <div className="gaming-profile__foot">
-        {users.length > 0 && (
+        {byline}
+        {!byline && users.length > 0 && (
           <span className="gaming-profile__used">
             <span className="gaming-dot" aria-hidden="true" />
             {t('gaming.profiles.usedBy', {

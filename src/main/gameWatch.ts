@@ -18,15 +18,16 @@ import { spawn, type ChildProcessWithoutNullStreams } from 'child_process';
 import { existsSync } from 'fs';
 import path from 'path';
 import log from 'electron-log';
+import { startHelper } from './helperSpawn';
 import { IGameProgram } from '../common/games';
 
-export const GAME_WATCH_EXECUTABLE =
-  process.platform === 'win32' ? 'FluidEQ-Games.exe' : undefined;
+const GAME_WATCH_EXECUTABLES: Partial<Record<NodeJS.Platform, string>> = {
+  win32: 'FluidEQ-Games.exe',
+  // `native/mac-games`, speaking the same lines.
+  darwin: 'FluidEQ-Games',
+};
 
-export interface IGameWatchEvent {
-  kind: 'front';
-  program: IGameProgram;
-}
+export const GAME_WATCH_EXECUTABLE = GAME_WATCH_EXECUTABLES[process.platform];
 
 /**
  * One record from the watcher, or nothing.
@@ -188,7 +189,15 @@ export const createGameWatch = (
       unavailable = true;
       return undefined;
     }
-    const started = spawn(executable, [], { windowsHide: true });
+    const started = startHelper(
+      'Game watcher',
+      () => spawn(executable, [], { windowsHide: true }),
+      'it is tried again the next time it is needed',
+    );
+    if (!started) {
+      unavailable = true;
+      return undefined;
+    }
     started.stdout.setEncoding('utf8');
     started.stdout.on('data', (chunk: string) => {
       if (started !== child) {

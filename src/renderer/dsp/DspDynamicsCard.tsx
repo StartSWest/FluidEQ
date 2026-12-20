@@ -15,28 +15,32 @@ import { useKnownAudioEngineStatus } from '../utils/useAudioEngineStatus';
 import { ProcessorCard } from './DspControls';
 import DspDynamicsControls from './DspDynamicsControls';
 import DspDynamicsBar from './DspDynamicsBar';
-import DspDynamicsGraph from './DspDynamicsGraph';
+import useDynamicsLive from './useDynamicsLive';
 
 interface IDspDynamicsCardProps {
   dynamics: IDynamicsSettings;
   onPatch: (next: IDynamicsSettings) => void;
   onCommit: () => void;
+  /** The stage's power switch, the same edit as the rail's (`dspStageSwitch`). */
+  onToggle: () => void;
 }
 
 /**
- * Dynamics' page: what each band does to its level, drawn from the engine's
- * own curve, then each band's lift and hold, then how fast. On an engine from
- * before the stage, the one thing the page cannot show: that it is not heard
- * yet, with the update beside it.
+ * Dynamics' page: each band's curve, from the engine's own formula, with the
+ * band riding it live and its points to drag, then how fast. On an engine
+ * from before the stage, the one thing the page cannot show: that it is not
+ * heard yet, with the update beside it.
  */
 const DspDynamicsCard = ({
   dynamics,
   onPatch,
   onCommit,
+  onToggle,
 }: IDspDynamicsCardProps) => {
   const { t } = useTranslation();
   // What the window already holds, never a new ask on mount.
   const status = useKnownAudioEngineStatus();
+  const bus = useDynamicsLive(dynamics);
   const isHeard =
     status?.engine !== 'fluid' || engineRunsDynamics(status.fluid?.dllVersion);
   const needsLiveUpdate =
@@ -49,10 +53,7 @@ const DspDynamicsCard = ({
       id="dsp-dynamics"
       titleKey="dsp.dynamics.title"
       isEnabled={dynamics.enabled}
-      onToggle={() => {
-        onPatch({ ...dynamics, enabled: !dynamics.enabled });
-        onCommit();
-      }}
+      onToggle={onToggle}
       toolbar={
         <DspDynamicsBar
           dynamics={dynamics}
@@ -82,9 +83,8 @@ const DspDynamicsCard = ({
         </div>
       ) : null}
 
-      <DspDynamicsGraph dynamics={dynamics} />
-
       <DspDynamicsControls
+        bus={bus}
         dynamics={dynamics}
         onPatch={onPatch}
         onCommit={onCommit}

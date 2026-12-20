@@ -1,3 +1,11 @@
+import { readColourValue } from '../../common/sceneColourControl';
+import {
+  isWholePaletteColours,
+  MAX_PALETTE_STOPS,
+  MIN_PALETTE_STOPS,
+  readPaletteValue,
+  type IScenePaletteValue,
+} from '../../common/scenePalette';
 import type { ISceneCamera } from '../../common/sceneCamera';
 import { SCENE_TAP_AGE_LIMIT_S } from '../../common/sceneUniformContract';
 import {
@@ -10,6 +18,13 @@ import {
   type TStudioAgentShape,
   type TStudioAgentSound,
 } from '../../common/studioAgent';
+import {
+  isNumber,
+  isRecord,
+  readCamera,
+  readPointer,
+  readTap,
+} from './lookValues';
 import { MIN_SCENE_WAVE_HEIGHT, type ISceneWave } from '../../common/sceneWave';
 import { MAX_TEMPO, MIN_TEMPO } from '../../common/sceneRhythm';
 import {
@@ -36,34 +51,33 @@ export interface ILookRequest {
   /** The test music's tempo, when not its own. */
   tempo?: number;
   sliders: Readonly<Record<string, number>>;
+  /** Colours for the scene's palettes, for this picture only (contract 9). */
+  palettes?: Readonly<Record<string, IScenePaletteValue>>;
+  /** Single colours, `#rrggbb` by id, for this picture only (contract 9). */
+  colours?: Readonly<Record<string, string>>;
   wave?: ISceneWave;
   /** As asked; kept inside the scene's own limits when it is drawn. */
   camera?: Partial<ISceneCamera>;
   pointer?: IStudioAgentPointer;
   tap?: IStudioAgentTap;
+  /**
+   * check_grid's look (`gridTool.ts`): the picture, and where the scene
+   * lights up for each grid tone. Never an argument a caller can pass.
+   */
+  grid?: true;
 }
 
 /** Long enough for any real folder; nothing past it is a path. */
 const MAX_FOLDER_LENGTH = 1024;
 
 const SHAPES = Object.keys(STUDIO_AGENT_SHAPES) as TStudioAgentShape[];
-const SLIDER_ID = /^[a-z][a-z0-9_]{0,23}$/;
 
-/**
- * Wide enough for any angle a caller could mean, and past what any scene
- * allows: the scene's own limits are what hold the camera in the end.
- */
-const CAMERA_RANGES = {
-  yaw: [-10, 10],
-  pitch: [-10, 10],
-  zoom: [0.01, 100],
-} as const;
-const POINTER_RANGES = { x: [0, 1], y: [0, 1] } as const;
-const TAP_RANGES = {
-  x: [0, 1],
-  y: [0, 1],
-  seconds: [0, SCENE_TAP_AGE_LIMIT_S],
-} as const;
+/** A shape's size and its proportion, as the tool's description says them. */
+const shapeLine = (shape: TStudioAgentShape) => {
+  const { width, height } = STUDIO_AGENT_SHAPES[shape];
+  return `${width}x${height}, ${(width / height).toFixed(2)}:1`;
+};
+const SLIDER_ID = /^[a-z][a-z0-9_]{0,23}$/;
 
 export const LOOK_SCHEMA = {
   type: 'object',
@@ -72,17 +86,17 @@ export const LOOK_SCHEMA = {
       type: 'string',
       maxLength: MAX_FOLDER_LENGTH,
       description:
-        "The full path of the Studio project folder you are working in. Leave it out to look at the project FluidEQ's Studio is showing. If another project is showing, FluidEQ opens this one in the Studio first, so the member sees what you see.",
+        "The full path of the Studio project folder you are working in. Leave it out to look at the project FluidEQ's Studio is showing. Looking never changes what the Studio shows: the member may be working on another scene.",
     },
     shape: {
       type: 'string',
       enum: SHAPES,
-      description: `The panel's shape. wide ${STUDIO_AGENT_SHAPES.wide.width}x${STUDIO_AGENT_SHAPES.wide.height} (a window, the default), tall ${STUDIO_AGENT_SHAPES.tall.width}x${STUDIO_AGENT_SHAPES.tall.height} (a narrow column, like the compact player's window: the picture slides to keep pack.json's framing focus in view), square ${STUDIO_AGENT_SHAPES.square.width}x${STUDIO_AGENT_SHAPES.square.height}, strip ${STUDIO_AGENT_SHAPES.strip.width}x${STUDIO_AGENT_SHAPES.strip.height} (the graph above the equaliser), ribbon ${STUDIO_AGENT_SHAPES.ribbon.width}x${STUDIO_AGENT_SHAPES.ribbon.height} (the thinnest wide panel). The subject must stay whole in every one; in tall, the focus.`,
+      description: `Where FluidEQ shows the scene - these six and no other shape. graph ${shapeLine('graph')} (the EQ graph, the Studio stage's own shape); ultra-wide-graph ${shapeLine('ultra-wide-graph')} (the graph on an ultra-wide monitor: this is what "ultra wide" means, and the shape a scene composed for 16:9 most often comes apart in); ultra-wide-window ${shapeLine('ultra-wide-window')} (the whole ultra-wide window that graph stands in, at half size: the graph is the band from 4% to 90% across and 12% to 50% down, and everything round it is your scene running on behind the app, uv past 0 and 1 - look here to see that the picture covers the window to its foot and does not stop short); compact-player ${shapeLine('compact-player')} (the Compact player's picture, its top panel alone); compact-player-column ${shapeLine('compact-player-column')} (the Compact player's whole column: the picture is the panel near the top, and everything under it is your scene running on past the panel's foot, uv.y below 0, behind the player's controls - look here to see that nothing is left black); full-screen ${shapeLine('full-screen')} (the graph's visualizer full screen). Leave it out to look at the shape the member's Studio stage shows now. The subject must stay whole in every one.`,
     },
     sound: {
       type: 'string',
       enum: ['music', 'silence'],
-      description: `music (the default): FluidEQ's own test music, the same every time so pictures can be compared: a loud, busy song at ${STUDIO_TEST_BPM} BPM unless you give a tempo, beat 0 at 0 s. Kick on the first and third beat of each bar, snare on the second and fourth, hats on the eighths. It repeats every ${STUDIO_TEST_CYCLE_BEATS} beats: a plain bar, a bar building (uSong.y rising from beat ${STUDIO_TEST_BUILD_FROM_BEAT}), the drop on beat ${STUDIO_TEST_DROP_BEAT} (and again on beat ${STUDIO_TEST_DROP_BEAT + STUDIO_TEST_CYCLE_BEATS}), a bar after it. Its uMusicAccent moment peaks at ${STUDIO_TEST_ACCENT_AT_S} s. silence: nothing playing, to check the scene rests calmly.`,
+      description: `music (the default): FluidEQ's own test music, the same every time so pictures can be compared: a loud, busy song at ${STUDIO_TEST_BPM} BPM unless you give a tempo, beat 0 at 0 s. Kick on the first and third beat of each bar, snare on the second and fourth, hats on the eighths. It repeats every ${STUDIO_TEST_CYCLE_BEATS} beats: a plain bar, a bar building (uSong.y rising from beat ${STUDIO_TEST_BUILD_FROM_BEAT}), the drop on beat ${STUDIO_TEST_DROP_BEAT} (and again on beat ${STUDIO_TEST_DROP_BEAT + STUDIO_TEST_CYCLE_BEATS}: uSong.z lands at 1 at once while the build eases off), a bar after it; uSong.x glides between the parts, as a real song's does. Its uMusicAccent moment peaks at ${STUDIO_TEST_ACCENT_AT_S} s. silence: nothing playing, to check the scene rests calmly.`,
     },
     seconds: {
       type: 'number',
@@ -108,7 +122,24 @@ export const LOOK_SCHEMA = {
       type: 'object',
       additionalProperties: { type: 'number' },
       description:
-        "Values for the scene's own sliders (their ids in pack.json), for this picture only: nothing is saved. Use it to see each slider at its bottom and at its top - and daylight at 0, 50 and 100 to see the scene's night, its dusk and its day. Without daylight, the picture is at the member's own Brightness, as their stage plays it.",
+        "Values for the scene's own sliders (their ids in pack.json), for this picture only: nothing is saved. Use it to see each slider at its bottom and at its top - and daylight at 0, 50 and 100 to see the scene's night, its dusk and its day. Without daylight, the picture is at the member's own Brightness, as their stage plays it. A choice takes its option's number, 0 for the first: look at every option.",
+    },
+    palettes: {
+      type: 'object',
+      additionalProperties: {
+        type: 'array',
+        items: { type: 'string' },
+        minItems: MIN_PALETTE_STOPS,
+        maxItems: MAX_PALETTE_STOPS,
+      },
+      description:
+        "Colours for the scene's own palettes (their ids in pack.json), for this picture only: nothing is saved. Each a list of 2 to 8 #rrggbb stops, evenly spaced, bass to treble - try the palette dark, light, and as two colours far apart, to see it carries every set the member might choose.",
+    },
+    colours: {
+      type: 'object',
+      additionalProperties: { type: 'string' },
+      description:
+        "Values for the scene's own single colours (their ids in pack.json), each a #rrggbb, for this picture only: nothing is saved. Try one dark, one light and one saturated, to see the scene reads with any colour the member might pick.",
     },
     wave: {
       type: 'object',
@@ -179,93 +210,14 @@ export const LOOK_SCHEMA = {
   additionalProperties: false,
 };
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
-
-const isNumber = (value: unknown): value is number =>
-  typeof value === 'number' && Number.isFinite(value);
-
 /**
- * `value` as an object with no key but those in `ranges` (and `extra`),
- * every one it has a number inside its range and every one in `required`
- * there; or nothing.
+ * The request, or the one-line reason it is not one. A request naming no
+ * shape is drawn in `fallbackShape`: the stage's view when the window has
+ * said, else the graph, the stage's own shape.
  */
-const readNumbers = <K extends string>(
-  value: unknown,
-  ranges: Readonly<Record<K, readonly [number, number]>>,
-  required: readonly NoInfer<K>[],
-  extra: readonly string[] = [],
-): Partial<Record<K, number>> | undefined => {
-  if (!isRecord(value)) {
-    return undefined;
-  }
-  const known = (key: string): key is K =>
-    Object.prototype.hasOwnProperty.call(ranges, key);
-  const keys = Object.keys(value);
-  if (
-    keys.some((key) => !known(key) && !extra.includes(key)) ||
-    required.some((key) => !keys.includes(key))
-  ) {
-    return undefined;
-  }
-  const read: Partial<Record<K, number>> = {};
-  const fine = keys.every((key) => {
-    if (!known(key)) {
-      return true;
-    }
-    const field = value[key];
-    const [low, high] = ranges[key];
-    if (!isNumber(field) || field < low || field > high) {
-      return false;
-    }
-    read[key] = field;
-    return true;
-  });
-  return fine ? read : undefined;
-};
-
-const readCamera = (value: unknown): Partial<ISceneCamera> | undefined => {
-  const read = readNumbers(value, CAMERA_RANGES, []);
-  if (!read) {
-    return undefined;
-  }
-  return {
-    ...(read.yaw === undefined ? {} : { yaw: read.yaw }),
-    ...(read.pitch === undefined ? {} : { pitch: read.pitch }),
-    ...(read.zoom === undefined ? {} : { zoom: read.zoom }),
-  };
-};
-
-const readPointer = (value: unknown): IStudioAgentPointer | undefined => {
-  const read = readNumbers(value, POINTER_RANGES, ['x', 'y'], ['pressed']);
-  if (
-    !read ||
-    read.x === undefined ||
-    read.y === undefined ||
-    !isRecord(value) ||
-    (value.pressed !== undefined && typeof value.pressed !== 'boolean')
-  ) {
-    return undefined;
-  }
-  return { x: read.x, y: read.y, pressed: value.pressed === true };
-};
-
-const readTap = (value: unknown): IStudioAgentTap | undefined => {
-  const read = readNumbers(value, TAP_RANGES, ['x', 'y', 'seconds']);
-  if (
-    !read ||
-    read.x === undefined ||
-    read.y === undefined ||
-    read.seconds === undefined
-  ) {
-    return undefined;
-  }
-  return { x: read.x, y: read.y, seconds: read.seconds };
-};
-
-/** The request, or the one-line reason it is not one. */
 export const readLookRequest = (
   args: Record<string, unknown>,
+  fallbackShape: TStudioAgentShape = 'graph',
 ): ILookRequest | string => {
   const unknownKey = Object.keys(args).find(
     (key) => !Object.prototype.hasOwnProperty.call(LOOK_SCHEMA.properties, key),
@@ -281,6 +233,8 @@ export const readLookRequest = (
     beats,
     tempo,
     sliders,
+    palettes,
+    colours,
     wave,
     camera,
     pointer,
@@ -350,6 +304,47 @@ export const readLookRequest = (
       return 'sliders must name at most 8 of the scene sliders, each with a number.';
     }
   }
+  const paletteValues: Record<string, IScenePaletteValue> = {};
+  if (palettes !== undefined) {
+    const refusal =
+      'palettes must name at most 2 of the scene palettes, each with 2 to 8 #rrggbb colours.';
+    if (!isRecord(palettes) || Object.keys(palettes).length > 2) {
+      return refusal;
+    }
+    const fine = Object.entries(palettes).every(([id, stops]) => {
+      const read =
+        SLIDER_ID.test(id) && isWholePaletteColours(stops, undefined)
+          ? readPaletteValue(stops, undefined)
+          : null;
+      if (!read) {
+        return false;
+      }
+      paletteValues[id] = read;
+      return true;
+    });
+    if (!fine) {
+      return refusal;
+    }
+  }
+  const picks: Record<string, string> = {};
+  if (colours !== undefined) {
+    const refusal =
+      'colours must name at most 4 of the scene colours, each a #rrggbb.';
+    if (!isRecord(colours) || Object.keys(colours).length > 4) {
+      return refusal;
+    }
+    const fine = Object.entries(colours).every(([id, value]) => {
+      const read = SLIDER_ID.test(id) ? readColourValue(value) : null;
+      if (!read) {
+        return false;
+      }
+      picks[id] = read;
+      return true;
+    });
+    if (!fine) {
+      return refusal;
+    }
+  }
   let chosenWave: ISceneWave | undefined;
   if (wave !== undefined) {
     if (
@@ -381,11 +376,13 @@ export const readLookRequest = (
   }
   return {
     ...(typeof folder === 'string' ? { folder } : {}),
-    shape: isStudioAgentShape(shape) ? shape : 'wide',
+    shape: isStudioAgentShape(shape) ? shape : fallbackShape,
     sound: sound === 'silence' ? 'silence' : 'music',
     ...(moment === undefined ? {} : { seconds: moment }),
     ...(isNumber(tempo) ? { tempo } : {}),
     sliders: values,
+    ...(Object.keys(paletteValues).length ? { palettes: paletteValues } : {}),
+    ...(Object.keys(picks).length ? { colours: picks } : {}),
     ...(chosenWave ? { wave: chosenWave } : {}),
     ...(chosenCamera ? { camera: chosenCamera } : {}),
     ...(chosenPointer ? { pointer: chosenPointer } : {}),

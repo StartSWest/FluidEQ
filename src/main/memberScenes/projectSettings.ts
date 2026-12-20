@@ -9,6 +9,24 @@ import {
   readSceneWave,
   type ISceneWave,
 } from '../../common/sceneWave';
+import { choiceIndex, isChoiceEntry } from '../../common/sceneChoice';
+import {
+  isColourEntry,
+  readColourValue,
+} from '../../common/sceneColourControl';
+import {
+  isPaletteEntry,
+  readPaletteValue,
+  type IScenePaletteValue,
+} from '../../common/scenePalette';
+import {
+  readSceneWindowColours,
+  SCENE_WINDOW_COLOUR_STOPS,
+  sceneWindowColourKeys,
+  sceneWindowColourStopsOf,
+  type ISceneWindowColours,
+  type TSceneWindowColourStop,
+} from '../../common/sceneWindowColours';
 import { MANIFEST_FILE, readManifest, writeInside } from './projectFiles';
 import { queueSettingsWrite } from './settingsWrites';
 
@@ -19,7 +37,8 @@ import { queueSettingsWrite } from './settingsWrites';
  * carries what they settled on, and so their AI sees it next time.
  *
  * Only what a member tunes changes — the controls, the response, the
- * ambient elements and where the scene wants the wave. Every other field of
+ * ambient elements, where the scene wants the wave and the colours it lends
+ * the window. Every other field of
  * `pack.json` is the AI's
  * and is written back as it was read; a control this scene does not have is
  * ignored rather than added, and each value is kept inside its control's own
@@ -29,6 +48,14 @@ import { queueSettingsWrite } from './settingsWrites';
 
 export interface IProjectSettings {
   params?: Readonly<Record<string, number>>;
+  /**
+   * The colours of the scene's palettes by id (contract 9): written into
+   * the palette's own `params` entry as `stops`, and `positions` only
+   * where they are not evenly spaced.
+   */
+  palettes?: Readonly<Record<string, IScenePaletteValue>>;
+  /** The single colours by id, `#rrggbb`, written as each one's `value`. */
+  colours?: Readonly<Record<string, string>>;
   /** Where the ambient layer's controls stand, 0..1, by id (`sceneAmbient.ts`). */
   ambient?: Readonly<Record<string, number>>;
   /** `null` takes the scene's response out: as the engine hears it. */
@@ -39,6 +66,16 @@ export interface IProjectSettings {
    * graph then stands wherever they left it, as it did before.
    */
   wave?: ISceneWave | null;
+  /**
+   * The colours the scene lends the window at the points named here, of
+   * the five hours of its day (`windowColourStops`, `sceneWindowColours.ts`),
+   * which its AI chose and the member tuned on the Tune tab. `null` takes a
+   * point out: the window then works it out by itself. A point not named
+   * here is left as the scene has it.
+   */
+  windowColourStops?: Partial<
+    Record<TSceneWindowColourStop, ISceneWindowColours | null>
+  >;
 }
 
 export type TSettingsWrite = 'written' | 'unchanged' | 'failed';
@@ -64,12 +101,23 @@ const writeSettings = async (
   if (settings.params && Array.isArray(manifest.params)) {
     const given = settings.params;
     manifest.params = manifest.params.map((entry: unknown) => {
-      if (!isRecord(entry) || typeof entry.id !== 'string') {
+      if (
+        !isRecord(entry) ||
+        typeof entry.id !== 'string' ||
+        isPaletteEntry(entry) ||
+        isColourEntry(entry)
+      ) {
         return entry;
       }
       const value = given[entry.id];
       if (typeof value !== 'number' || !Number.isFinite(value)) {
         return entry;
+      }
+      // A choice's range is its options, whatever min and max say, and its
+      // value the nearest option (`sceneChoice.ts`).
+      if (isChoiceEntry(entry)) {
+        const count = Array.isArray(entry.options) ? entry.options.length : 0;
+        return { ...entry, value: choiceIndex(value, count) };
       }
       const min = typeof entry.min === 'number' ? entry.min : 0;
       const max = typeof entry.max === 'number' ? entry.max : 1;
@@ -77,6 +125,51 @@ const writeSettings = async (
         ...entry,
         value: tidy(Math.min(Math.max(min, max), Math.max(min, value))),
       };
+    });
+  }
+
+  if (settings.palettes && Array.isArray(manifest.params)) {
+    const given = settings.palettes;
+    manifest.params = manifest.params.map((entry: unknown) => {
+      if (
+        !isRecord(entry) ||
+        typeof entry.id !== 'string' ||
+        !isPaletteEntry(entry)
+      ) {
+        return entry;
+      }
+      const wanted = given[entry.id];
+      const read = wanted
+        ? readPaletteValue(wanted.stops, wanted.positions)
+        : null;
+      if (!read) {
+        return entry;
+      }
+      // Evenly spaced is said by saying nothing, so a palette moved back
+      // to even loses the positions it had.
+      const next: Record<string, unknown> = {
+        ...entry,
+        stops: [...read.stops],
+      };
+      delete next.positions;
+      return read.positions
+        ? { ...next, positions: [...read.positions] }
+        : next;
+    });
+  }
+
+  if (settings.colours && Array.isArray(manifest.params)) {
+    const given = settings.colours;
+    manifest.params = manifest.params.map((entry: unknown) => {
+      if (
+        !isRecord(entry) ||
+        typeof entry.id !== 'string' ||
+        !isColourEntry(entry)
+      ) {
+        return entry;
+      }
+      const colour = readColourValue(given[entry.id]);
+      return colour ? { ...entry, value: colour } : entry;
     });
   }
 
@@ -112,6 +205,40 @@ const writeSettings = async (
         position: tidy(wave.position),
       };
     }
+  }
+
+  const stopEdits = settings.windowColourStops;
+  if (stopEdits !== undefined) {
+    // The points as the scene has them now, the two-point keys of a scene
+    // written before the points folded in, each edit laid over them.
+    const stops: Partial<Record<TSceneWindowColourStop, ISceneWindowColours>> =
+      { ...sceneWindowColourStopsOf(manifest) };
+    SCENE_WINDOW_COLOUR_STOPS.forEach((stop) => {
+      const value = stopEdits[stop];
+      if (value === null) {
+        delete stops[stop];
+      } else if (value !== undefined) {
+        // A set that is not three colours is written as nothing at all: the
+        // point keeps what it had rather than losing its colours to a slip.
+        const colours = readSceneWindowColours(value);
+        if (colours) {
+          stops[stop] = colours;
+        }
+      }
+    });
+    // In place, so an unchanged key keeps its spot in the file and a write
+    // that changes nothing is seen as one.
+    const keys = sceneWindowColourKeys(stops);
+    (
+      ['windowColours', 'windowColoursDay', 'windowColourStops'] as const
+    ).forEach((key) => {
+      const value = keys[key];
+      if (value === undefined) {
+        delete manifest[key];
+      } else {
+        manifest[key] = value;
+      }
+    });
   }
 
   if (settings.response !== undefined) {

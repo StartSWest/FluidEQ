@@ -18,10 +18,12 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 import log from 'electron-log';
+import type { TAudioEngine } from '../common/audioEngine';
 import ChannelEnum from '../common/channels';
 import { IDeviceProfileSettings, IPresetV2, IState } from '../common/constants';
 import { ErrorCode } from '../common/errors';
 import { TError, TSuccess } from '../renderer/utils/equalizerApi';
+import { handleError, isErrorReply, type TReplySink } from './updateReply';
 import type { TApoDiskSync } from './apoDiskSync';
 import { IActiveStateOverride, ISessionHeadroom } from './deviceProfiles';
 import { flushDeviceProfiles } from './deviceProfileFlush';
@@ -31,60 +33,6 @@ import type { IMainSession } from './mainSession';
 import { getAutomaticPresetName } from './profileStore';
 import { ownPreset } from './songSoundLoan';
 import { getConfigPath, isEngineInstalled } from './registry';
-
-/**
- * Everything the update path uses an IPC event for, which is one method.
- *
- * Stated as its own type so the same path can be run with nobody waiting on
- * the answer — an engine switch reflushes, and there is no request in flight
- * to reply to. The alternative was a fake `IpcMainEvent`, which means a cast
- * through `unknown` over a hundred-property interface to reach a function
- * that only ever calls `reply`.
- */
-export type TReplySink = {
-  reply: (channel: string, ...args: unknown[]) => void;
-};
-
-export const handleError = (
-  event: TReplySink,
-  channel: ChannelEnum | string,
-  errorCode: ErrorCode,
-  // Only for failures the user can act on — a file at the wrong sample rate,
-  // a name that is already taken. Internal faults keep the canned wording.
-  detail?: string,
-  // And what to do about it. Pass this whenever `detail` describes a rule
-  // rather than a fault, or the canned "reach out to the developers" is left
-  // underneath a message that needs no developer at all.
-  action?: string,
-) => {
-  const reply: TError = {
-    errorCode,
-    ...(detail ? { detail } : {}),
-    ...(action ? { action } : {}),
-  };
-  // The whole failure, not just where it came from. This logged the channel
-  // name alone until 1.7.1, so any request that failed without logging for
-  // itself left a bug report with one word about it: the user saw an error
-  // on screen and the log said `audio-engine`.
-  log.error(
-    `Request failed on ${channel}: ${errorCode}`,
-    ...(detail ? [detail] : []),
-  );
-  event.reply(channel, reply);
-};
-
-/**
- * Tell the update path's two reply shapes apart.
- *
- * `TSuccess` carries `result` and nothing else, so the presence of a numeric
- * `errorCode` is the whole distinction — the same test `ipcRequest.ts` makes
- * on the window's side of the same wire.
- */
-const isErrorReply = (payload: unknown): payload is TError =>
-  typeof payload === 'object' &&
-  payload !== null &&
-  'errorCode' in payload &&
-  typeof payload.errorCode === 'number';
 
 export interface IUpdatePathDeps {
   state: IState;
@@ -169,24 +117,25 @@ export const createUpdatePath = ({
     return true;
   };
 
-  const handleUpdateHelperCore = async <T>(
+  /**
+   * The chosen engine, when it is there to be written to; answered with the
+   * reason, and undefined, when it is not.
+   *
+   * Asked on every change, because it can be uninstalled while the app is
+   * running. Under 'fluid' this is a file check plus the helper's last word
+   * on the registration, and no registry probe: Equalizer APO being absent is
+   * not a failure when it is not the engine being written to. Under 'apo' it
+   * is a file check too, once the registry has answered for the session
+   * (`registry.ts`).
+   */
+  const writableEngine = async (
     event: TReplySink,
     channel: ChannelEnum | string,
-    response: T,
-    syncActiveProfile = false,
-    useActiveSessionOverride = false,
   ) => {
-    const editorGeneration = session.outputEditGeneration;
-    // Whether the chosen engine is there is asked on every change, because it
-    // can be uninstalled while the app is running. Under 'fluid' this is a
-    // file check plus the helper's last word on the registration, and no
-    // registry probe: Equalizer APO being absent is not a failure when it is
-    // not the engine being written to. Under 'apo' it is a file check too,
-    // once the registry has answered for the session (`registry.ts`).
     const engine = session.audioEngine;
     if (engine === null) {
       handleError(event, channel, ErrorCode.AUDIO_ENGINE_NOT_CHOSEN);
-      return;
+      return undefined;
     }
     if (!(await isEngineInstalled(engine))) {
       handleError(
@@ -196,27 +145,126 @@ export const createUpdatePath = ({
           ? ErrorCode.FLUID_ENGINE_NOT_INSTALLED
           : ErrorCode.EQUALIZER_APO_NOT_INSTALLED,
       );
+      return undefined;
+    }
+    return engine;
+  };
+
+  /** The engine's folder found and watched, and its include in place. */
+  const prepareConfig = async (engine: TAudioEngine) => {
+    if (!session.configPath) {
+      session.configPath = await getConfigPath(engine);
+    }
+    diskSync.startApoConfigWatcher();
+    await diskSync.configInclude.ensure(session.configPath);
+  };
+
+  /**
+   * Keep the root state, the disabled slider and the generated APO line on
+   * the same automatic value. The writer derives this independently as its
+   * final safety check; synchronizing here prevents the stored manual preamp
+   * from surviving underneath an enabled Auto normalize switch.
+   */
+  const syncAutoPreAmp = () => {
+    if (state.isAutoPreAmpOn && session.audioEngine !== 'fluid') {
+      state.preAmp = getResolvedPreAmp(state);
+    }
+  };
+
+  /**
+   * Write what the outputs play: the active one from the live state while
+   * the session holds it apart from its profile, every other from its own.
+   */
+  const playOutputs = (channel: ChannelEnum | string) => {
+    const activeDevicePattern =
+      session.activeAudioDevice?.guid ||
+      session.activeAudioDevice?.name ||
+      session.activeAudioDeviceId;
+    const activeOverride: IActiveStateOverride | undefined =
+      session.hasActiveSessionOverride && activeDevicePattern
+        ? {
+            deviceId: session.activeAudioDeviceId,
+            deviceName: session.activeAudioDevice?.name,
+            devicePattern: activeDevicePattern,
+            state,
+          }
+        : undefined;
+    if (session.activeAudioDeviceId) {
+      if (activeOverride) {
+        session.outputStateOverrides ??= new Map();
+        session.outputStateOverrides.set(
+          session.activeAudioDeviceId,
+          structuredClone(state),
+        );
+      } else {
+        session.outputStateOverrides?.delete(session.activeAudioDeviceId);
+      }
+    }
+    // Flush changes to the engine's config. Once: overlapping requests are
+    // the writer's to coalesce, not a race to retry (see
+    // `followOutputs.ts`).
+    //
+    // Skipped mid-switch: `session.configPath` still points at the engine
+    // being left, whose directory has just been neutralised, and writing the
+    // live chain into it would make that engine audible again alongside the
+    // new one. Everything else still happens — the profile is saved, the
+    // reply is a success — because the state is real; only its destination
+    // is in doubt, and the reflush that ends the switch settles that.
+    //
+    // Not waited on before the reply. The window sends a band's next
+    // position only once this one is answered, and the flush resolves only
+    // when every output's files have landed: 60 to 400 ms on Ivan's 24
+    // outputs, paid twice per drag step (frequency, then gain), so the
+    // sound trailed the hand by whole seconds (2026-10-15: "the EQ changes
+    // needs to be instant"). The writer already keeps only the newest
+    // snapshot and serializes them, so answering at once loses nothing;
+    // a write that fails is logged here, and the reflush that ends an
+    // engine switch, which has to know, waits on `lastFlush` itself.
+    if (session.engineSwitching) {
+      return;
+    }
+    lastFlush = flushDeviceProfiles(
+      deviceProfileSettings,
+      presetDirForDevice,
+      session.configPath,
+      activeOverride,
+      state.isEnabled,
+      sessionHeadroom(),
+      session.audioDevices ?? session.secondOutputDevices,
+      {
+        writeDsp: session.audioEngine === 'fluid',
+        dspOverrides: session.outputDspOverrides,
+        stateOverrides: session.outputStateOverrides,
+        systemRackEnabled: session.systemRackEnabled,
+        engineVersion: session.installedEngineVersion,
+      },
+    );
+    lastFlush.catch((error: unknown) => {
+      log.error(`The engine's files did not all land after ${channel}`, error);
+    });
+  };
+
+  const handleUpdateHelperCore = async <T>(
+    event: TReplySink,
+    channel: ChannelEnum | string,
+    response: T,
+    syncActiveProfile = false,
+    useActiveSessionOverride = false,
+  ) => {
+    const editorGeneration = session.outputEditGeneration;
+    const engine = await writableEngine(event, channel);
+    if (engine === undefined) {
       return;
     }
 
     try {
-      if (!session.configPath) {
-        session.configPath = await getConfigPath(engine);
-      }
-      diskSync.startApoConfigWatcher();
-      await diskSync.configInclude.ensure(session.configPath);
+      await prepareConfig(engine);
       // A newly opened editor owns state now; never save it as the old edit.
       if (session.outputEditGeneration !== editorGeneration) {
         event.reply(channel, { result: response });
         return;
       }
-      // Keep the root state, the disabled slider and the generated APO line on
-      // the same automatic value. The writer derives this independently as its
-      // final safety check; synchronizing here prevents the stored manual
-      // preamp from surviving underneath an enabled Auto normalize switch.
-      if (state.isAutoPreAmpOn && session.audioEngine !== 'fluid') {
-        state.preAmp = getResolvedPreAmp(state);
-      }
+      syncAutoPreAmp();
       const shouldPersistProfile =
         syncActiveProfile || useActiveSessionOverride;
       let assignment =
@@ -268,75 +316,7 @@ export const createUpdatePath = ({
         // it would otherwise be rendered from holds the listener's own.
         session.hasActiveSessionOverride = true;
       }
-      const activeDevicePattern =
-        session.activeAudioDevice?.guid ||
-        session.activeAudioDevice?.name ||
-        session.activeAudioDeviceId;
-      const activeOverride: IActiveStateOverride | undefined =
-        session.hasActiveSessionOverride && activeDevicePattern
-          ? {
-              deviceId: session.activeAudioDeviceId,
-              deviceName: session.activeAudioDevice?.name,
-              devicePattern: activeDevicePattern,
-              state,
-            }
-          : undefined;
-      if (session.activeAudioDeviceId) {
-        if (activeOverride) {
-          session.outputStateOverrides ??= new Map();
-          session.outputStateOverrides.set(
-            session.activeAudioDeviceId,
-            structuredClone(state),
-          );
-        } else {
-          session.outputStateOverrides?.delete(session.activeAudioDeviceId);
-        }
-      }
-      // Flush changes to the engine's config. Once: overlapping requests are
-      // the writer's to coalesce, not a race to retry (see
-      // `followOutputs.ts`).
-      //
-      // Skipped mid-switch: `session.configPath` still points at the engine
-      // being left, whose directory has just been neutralised, and writing the
-      // live chain into it would make that engine audible again alongside the
-      // new one. Everything else here still happens — the profile is saved,
-      // the reply is a success — because the state is real; only its
-      // destination is in doubt, and the reflush that ends the switch settles
-      // that.
-      //
-      // Not waited on before the reply. The window sends a band's next
-      // position only once this one is answered, and the flush resolves only
-      // when every output's files have landed: 60 to 400 ms on Ivan's 24
-      // outputs, paid twice per drag step (frequency, then gain), so the
-      // sound trailed the hand by whole seconds (2026-10-15: "the EQ changes
-      // needs to be instant"). The writer already keeps only the newest
-      // snapshot and serializes them, so answering at once loses nothing;
-      // a write that fails is logged here, and the reflush that ends an
-      // engine switch, which has to know, waits on `lastFlush` itself.
-      if (!session.engineSwitching) {
-        lastFlush = flushDeviceProfiles(
-          deviceProfileSettings,
-          presetDirForDevice,
-          session.configPath,
-          activeOverride,
-          state.isEnabled,
-          sessionHeadroom(),
-          session.audioDevices ?? session.secondOutputDevices,
-          {
-            writeDsp: session.audioEngine === 'fluid',
-            dspOverrides: session.outputDspOverrides,
-            stateOverrides: session.outputStateOverrides,
-            systemRackEnabled: session.systemRackEnabled,
-            engineVersion: session.installedEngineVersion,
-          },
-        );
-        lastFlush.catch((error: unknown) => {
-          log.error(
-            `The engine's files did not all land after ${channel}`,
-            error,
-          );
-        });
-      }
+      playOutputs(channel);
     } catch (e) {
       handleError(event, channel, ErrorCode.FAILURE);
       return;
@@ -350,6 +330,59 @@ export const createUpdatePath = ({
     // changes have been applied
     save(state, userDataDir);
   };
+
+  /**
+   * A change that is heard at once and kept once it settles: a step of Smart
+   * correction coming in while a song is measured (`smartEqLive.ts`).
+   *
+   * Every other change is the listener's, and lands in their profile and the
+   * state file the moment it is made. These come by themselves, up to twice
+   * a second for as long as a song is measured, each a half-decibel on the
+   * way to a curve that is written whole when it lands (`SET_SMART_EQ`) — or
+   * put back to what played before, if the measurement is cancelled. Saved
+   * like an edit, each one rewrote the profile and the state file and
+   * rendered the output from the profile it had just written, for a curve
+   * nobody keeps: four files a step, two of them nothing the engine reads,
+   * and the profile parsed back for the render. Over 24 outputs (2026-11-28,
+   * with the preamp measured once, `getChainResponse`) this path now takes
+   * 9-12 ms of main's thread a step where it took 22-29.
+   *
+   * So it plays from the live state, as an output with no profile does
+   * (`hasActiveSessionOverride`), and writes nothing else: the curve that
+   * lands — every other edit, too — saves the profile and the state file,
+   * clears the override and renders from the profile again. One that never
+   * lands, the app quit mid-song, leaves the profile on the last curve that
+   * did, which is what a cancelled measurement puts back. Switching output
+   * meanwhile keeps the step playing there, as any live-only sound is kept
+   * (`applyDeviceState`).
+   */
+  const handleLiveUpdateCore = async (
+    event: TReplySink,
+    channel: ChannelEnum | string,
+  ) => {
+    const editorGeneration = session.outputEditGeneration;
+    const engine = await writableEngine(event, channel);
+    if (engine === undefined) {
+      return;
+    }
+    try {
+      await prepareConfig(engine);
+      if (session.outputEditGeneration === editorGeneration) {
+        syncAutoPreAmp();
+        session.hasActiveSessionOverride = true;
+        playOutputs(channel);
+      }
+    } catch (error) {
+      log.error(`A step on ${channel} could not be played`, error);
+      handleError(event, channel, ErrorCode.FAILURE);
+      return;
+    }
+    const reply: TSuccess<void> = { result: undefined };
+    event.reply(channel, reply);
+  };
+
+  const handleLiveUpdate = (event: TReplySink, channel: ChannelEnum | string) =>
+    diskSync.whileAppWrites(() => handleLiveUpdateCore(event, channel));
 
   const handleUpdateHelper = async <T>(
     event: TReplySink,
@@ -451,6 +484,7 @@ export const createUpdatePath = ({
     updateConfigPath,
     handleUpdateHelper,
     handleUpdate,
+    handleLiveUpdate,
     reflushCurrentState,
     doesFilterIdExist,
   };

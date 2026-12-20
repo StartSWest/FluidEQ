@@ -168,7 +168,10 @@ export const startRawSourceCapture = async (
   onAudio: (chunk: ILanRemoteAudioChunk) => void,
   onFailure: () => void,
 ): Promise<IRemoteAudioCapture> => {
-  const lease = acquire('local', { audio: onAudio, failure: onFailure });
+  // A Mac has one raw tap, the network's, and it stands where this one needs
+  // to: ahead of the engine, with none of the engine's output in it.
+  const mode = process.platform === 'darwin' ? 'lan' : 'local';
+  const lease = acquire(mode, { audio: onAudio, failure: onFailure });
   try {
     await lease.ready;
     return { close: lease.close };

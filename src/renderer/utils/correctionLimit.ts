@@ -16,7 +16,6 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-import { useSyncExternalStore } from 'react';
 import { MAX_GAIN } from 'common/constants';
 import { SMART_EQ_MAX_BOOST_DB } from 'common/smartEqContinuous';
 
@@ -71,34 +70,6 @@ const read = (): number => {
   }
 };
 
-let limitDb = read();
-
-const listeners = new Set<() => void>();
+const limitDb = read();
 
 export const getCorrectionLimit = () => limitDb;
-
-export const setCorrectionLimit = (db: number) => {
-  const next = Math.round(clampLimit(db) * 10) / 10;
-  if (next === limitDb) {
-    return;
-  }
-  limitDb = next;
-  try {
-    window.localStorage.setItem(STORAGE_KEY, String(next));
-  } catch {
-    // Not worth failing a drag over.
-  }
-  listeners.forEach((listener) => listener());
-};
-
-export const useCorrectionLimit = (): number =>
-  useSyncExternalStore(
-    (listener: () => void) => {
-      listeners.add(listener);
-      return () => {
-        listeners.delete(listener);
-      };
-    },
-    () => limitDb,
-    () => limitDb,
-  );

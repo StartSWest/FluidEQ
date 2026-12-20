@@ -35,6 +35,7 @@ import { DEFAULT_TREBLE_DESIGN } from '../filterDesign';
 import { BASS_PUNCH_PRESET_BY_ID } from './bassPunchPresets';
 import { DE_ESSER_DEFAULTS } from './deEsser';
 import { DYNAMICS_DEFAULTS } from './dynamicsStage';
+import { KNOB_EQ_DEFAULTS } from './knobEqStage';
 import { FOOTSTEPS_DEFAULTS } from './footsteps';
 
 // The rack as it starts - DSP_DEFAULTS and the EQ rack it is built on - and
@@ -139,7 +140,7 @@ export const RANGES = {
   dimensionLowHz: { min: 60, max: 600 },
   dimensionHighHz: { min: 1_000, max: 10_000 },
   dimensionDecorrelation: { min: 0, max: 1 },
-  maximizerDriveDb: { min: 0, max: 12 },
+  maximizerDriveDb: { min: -6, max: 12 },
   ceilingDb: { min: -12, max: MAXIMIZER_MAX_CEILING_DB },
   lookAheadMs: {
     min: MAXIMIZER_MIN_LOOK_AHEAD_MS,
@@ -334,7 +335,12 @@ export const DSP_DEFAULTS: IDspSettings = {
   enabled: true,
   presetId: '',
   normalizer: {
-    mode: 'truePeak',
+    // Off in every chain, factory and genre alike (Ivan, 2026-11-01): the
+    // Maximizer or the Master ends the chains that need a ceiling, and a
+    // second level stage in front of everything is the listener's to add.
+    // Before then True Peak was the default, and as a limiter it held loud
+    // masters down on every beat ahead of every stage.
+    mode: 'off',
     truePeakDbtp: -1,
     targetLufs: -14,
   },
@@ -345,11 +351,13 @@ export const DSP_DEFAULTS: IDspSettings = {
     profileSource: 'scanned',
     hiss: {
       enabled: true,
-      amount: 0.15,
-      // Enabling the stage must not make clean material sound processed. At
-      // this amount the worst-bin gain remains above 0.87 (-1.2 dB), while a
-      // user with an actual noise problem can deliberately choose a deeper
-      // profile. The old 50% / -18 dB start was the sound-quality complaint.
+      amount: 0.7,
+      // The Default profile's (`denoisePresets.ts`, which says why 0.15 took
+      // out 1.4 dB at most). Enabling the stage must not make clean material
+      // sound processed: at this strength a clean pop master loses 0.2 dB
+      // between 6 and 10 kHz and 0.8-1.0 above, where 0.15 took 1.0 and 1.3
+      // with the floor reading the music. The old 50% / -18 dB start was the
+      // sound-quality complaint, and the -6 dB floor stays.
       floorDb: -6,
       sensitivityDb: -1,
       smoothing: 0.95,
@@ -493,6 +501,7 @@ export const DSP_DEFAULTS: IDspSettings = {
   deEsser: DE_ESSER_DEFAULTS,
   footsteps: FOOTSTEPS_DEFAULTS,
   dynamics: DYNAMICS_DEFAULTS,
+  knobEq: KNOB_EQ_DEFAULTS,
   bassPunch: {
     enabled: false,
     isolate: false,

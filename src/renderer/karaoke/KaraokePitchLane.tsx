@@ -18,34 +18,32 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 import {
   KeyboardEvent as ReactKeyboardEvent,
-  MouseEvent as ReactMouseEvent,
   PointerEvent as ReactPointerEvent,
   useCallback,
   useEffect,
   useRef,
   useState,
 } from 'react';
-import { TranslationKey } from '../../common/i18n';
-import { formatKaraokeTime } from '../../common/karaoke/clock';
 import {
   easeKaraokePitchViewport,
   IKaraokePitchViewport,
   KARAOKE_CANONICAL_CENTER_MIDI,
   karaokePitchViewportForTargets,
 } from '../../common/karaoke/pitch';
-import { TKaraokePitchTarget } from '../../common/karaoke/types';
+import { createKaraokeSongTimeline } from '../../common/karaoke/singerLag';
+import { IKaraokeToken, TKaraokePitchTarget } from '../../common/karaoke/types';
+import { VERDICT_KEYS } from './karaokeScoreFormat';
+import { type IKaraokeLaneVerdict } from './useKaraokeScore';
 import MenuIcon from '../icons/MenuIcon';
 import observeShown from '../utils/observeShown';
 import {
   IKaraokePitchIssue,
   IKaraokePitchPoint,
-  ISSUE_KEYS,
   LIVE_WINDOW_MS,
-  MATCH_FRESHNESS_MS,
   MINIMUM_VISIBLE_SEMITONES,
   PERFORMANCE_BUCKET_MS,
   PERFORMANCE_ISSUE_REFRESH_MS,
-  PITCH_LABEL_CLEARANCE_PX,
+  PLOT_INSET_Y,
   PLOT_LEFT,
   PLOT_RIGHT,
   TRACE_HISTORY_MS,
@@ -53,14 +51,12 @@ import {
   WINDOW_FUTURE_MS,
   WINDOW_PAST_MS,
   isTimedTarget,
-  buildKaraokeMelodyGuide,
   clamp,
   findKaraokePitchIssues,
-  groupKaraokePitchWords,
   karaokePitchScrubTime,
   karaokePitchSongTimeX,
   karaokeTraceBehindPlayhead,
-  pitchLaneLayout,
+  singerTargetAtTime,
 } from './karaokePitchGeometry';
 import { useTranslation } from '../utils/I18nContext';
 import {
@@ -68,22 +64,25 @@ import {
   TKaraokeMicrophoneStatus,
   TKaraokePitchAnalysisStatus,
 } from './useKaraokeMicrophone';
-import { readTextInk, readAccent } from '../utils/theme';
+import { readAccent, readTextInk } from '../utils/theme';
+import { paintNoteBlocks, paintPitchGrid } from './pitchLaneLayers';
+import { pictureKeyFor } from './karaokeCanvasInk';
+import paintTrace from './pitchLaneTrace';
 import {
-  LANE_FONT,
-  paintLegend,
-  paintMelodyGuide,
-  paintNoteBlocks,
-  paintPitchGrid,
-  paintReview,
-  paintTrace,
-  paintWords,
-} from './pitchLaneLayers';
+  type IKaraokeSingerLag,
+  KARAOKE_NO_SINGER_LAG,
+} from './karaokeSingerLag';
 
 interface IKaraokePitchLaneProps {
   isActive: boolean;
   isPlaying?: boolean;
   pitch?: IKaraokeLivePitch;
+  /**
+   * How long before it is read the pitch was sung. The singer's line is drawn
+   * that far behind the playhead, where it was sung; without it, at the
+   * playhead.
+   */
+  singerLag?: IKaraokeSingerLag;
   analysisStatus: TKaraokePitchAnalysisStatus;
   target?: TKaraokePitchTarget;
   /** The song's clock where there is no `readPlayheadMs` to ask instead. */
@@ -96,19 +95,15 @@ interface IKaraokePitchLaneProps {
   onScrubStart?: () => void;
   onScrub?: (timeMs: number) => void;
   onScrubEnd?: (timeMs: number) => void;
+  /** The singer's verdict on each note that has ended, while scored. */
+  readVerdict?: (note: IKaraokeToken) => IKaraokeLaneVerdict | undefined;
+  /** A picture behind the strip: on a white window, names keyed as the lyrics are. */
+  overPicture?: boolean;
 }
 
 interface IKaraokePitchViewportState {
   viewport: IKaraokePitchViewport;
   frameTimeMs: number;
-}
-
-export interface IKaraokeIssueHitRegion {
-  issue: IKaraokePitchIssue;
-  left: number;
-  right: number;
-  top: number;
-  bottom: number;
 }
 
 interface IKaraokePitchScrubState {
@@ -123,6 +118,7 @@ const KaraokePitchLane = ({
   isActive,
   isPlaying = false,
   pitch,
+  singerLag = KARAOKE_NO_SINGER_LAG,
   analysisStatus,
   target,
   playheadMs = 0,
@@ -134,11 +130,14 @@ const KaraokePitchLane = ({
   onScrubStart,
   onScrub,
   onScrubEnd,
+  readVerdict,
+  overPicture = false,
 }: IKaraokePitchLaneProps) => {
   const { t } = useTranslation();
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const issueHitRegionsRef = useRef<IKaraokeIssueHitRegion[]>([]);
-  const hoveredIssueIdRef = useRef<string | undefined>(undefined);
+  // Read by the frame loop each frame; a flip needs no new loop.
+  const overPictureRef = useRef(overPicture);
+  overPictureRef.current = overPicture;
   const traceRef = useRef<IKaraokePitchPoint[]>([]);
   const performanceTraceRef = useRef(new Map<number, IKaraokePitchPoint>());
   const performanceIssueUpdateRef = useRef(0);
@@ -146,18 +145,6 @@ const KaraokePitchLane = ({
   const viewportRef = useRef<IKaraokePitchViewportState | undefined>(undefined);
   const lastTraceSampleRef = useRef(0);
   const scrubStateRef = useRef<IKaraokePitchScrubState | undefined>(undefined);
-  /**
-   * The click that ends a scrub, which is not a click on what it lands on.
-   *
-   * A press that moved is a drag, and the `click` the pointer's release sends
-   * after it would otherwise practise whatever issue the drag ended over. Set
-   * by the release and spent by that click; a new press clears it, because
-   * whatever click comes after that press belongs to it. It was cleared by a
-   * zero-delay timer, which relied on the click being dispatched in the same
-   * task as the release — true, but a guess about the browser rather than a
-   * reading of the events themselves.
-   */
-  const suppressCanvasClickRef = useRef(false);
   const [isScrubbing, setIsScrubbing] = useState(false);
   const [performanceIssues, setPerformanceIssues] = useState<
     IKaraokePitchIssue[]
@@ -179,6 +166,8 @@ const KaraokePitchLane = ({
   // same on every pitch.
   const pitchRef = useRef(pitch);
   pitchRef.current = pitch;
+  const singerLagRef = useRef(singerLag);
+  singerLagRef.current = singerLag;
   const playheadMsRef = useRef(playheadMs);
   playheadMsRef.current = playheadMs;
   const readPlayheadMsRef = useRef(readPlayheadMs);
@@ -213,17 +202,27 @@ const KaraokePitchLane = ({
     }
 
     let animationFrame: number | undefined;
+    // The pitch read in a frame was sung a microphone's lag earlier, and is
+    // drawn against the note the singer heard then, never the note under
+    // the playhead now (`singerLag.ts`). The playhead's readings are kept to
+    // say where the song was at that moment.
+    const playheadTimeline = createKaraokeSongTimeline();
+    const heardSongTime = (now: number, playheadMs: number): number => {
+      playheadTimeline.push(now, playheadMs);
+      const lagMs = singerLagRef.current.read();
+      return playheadTimeline.at(now - lagMs) ?? playheadMs - lagMs;
+    };
+    const verdictLabel = ({ verdict, octave }: IKaraokeLaneVerdict) =>
+      octave
+        ? t('karaoke.score.octaveMark', { verdict: t(VERDICT_KEYS[verdict]) })
+        : t(VERDICT_KEYS[verdict]);
     // 30ms, down from 45. The curve is drawn through the points this
     // produces, so the sampling interval is the resolution of the line
     // itself — at 45ms it was twenty-two points a second and a fast run
     // between notes came out as visible corners no amount of easing could
     // round off. The detector already publishes faster than either rate, so
     // this is throwing away less rather than asking for more.
-    const recordSinger = (
-      now: number,
-      synchronizedPlayheadMs: number,
-      centerMidi: number,
-    ) => {
+    const recordSinger = (now: number, heardMs: number, centerMidi: number) => {
       if (!isMicrophoneLive || now - lastTraceSampleRef.current < 30) {
         return;
       }
@@ -237,7 +236,7 @@ const KaraokePitchLane = ({
           : centerMidi;
       const sample: IKaraokePitchPoint = {
         midi: currentPitch?.midi ?? heldMidi,
-        songTimeMs: synchronizedPlayheadMs,
+        songTimeMs: heardMs,
         wallTimeMs: now,
         energy: currentPitch?.rms ?? 0,
         confidence: currentPitch?.confidence ?? 0.25,
@@ -256,7 +255,7 @@ const KaraokePitchLane = ({
         // One latest sample per song-time bucket. Re-singing after a rewind
         // naturally replaces the previous attempt over that same range.
         performanceTraceRef.current.set(
-          Math.round(synchronizedPlayheadMs / PERFORMANCE_BUCKET_MS),
+          Math.round(heardMs / PERFORMANCE_BUCKET_MS),
           sample,
         );
         if (
@@ -286,8 +285,6 @@ const KaraokePitchLane = ({
 
     const draw = () => {
       const currentPitch = pitchRef.current;
-      const currentIssues = performanceIssuesRef.current;
-      const textInk = readTextInk();
       const bounds = canvas.getBoundingClientRect();
       const width = Math.max(1, bounds.width);
       const height = Math.max(1, bounds.height);
@@ -304,9 +301,6 @@ const KaraokePitchLane = ({
       }
       context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
       context.clearRect(0, 0, width, height);
-      context.fontKerning = 'normal';
-      context.textRendering = 'optimizeLegibility';
-      issueHitRegionsRef.current = [];
 
       // Nothing painted under the drawing: the canvas's box is the plot well
       // (`.karaoke-pitch__canvas`, `$surface-plot`), the colour every other
@@ -316,11 +310,8 @@ const KaraokePitchLane = ({
       // lane bg color"). Before that it was a ramp of near-black blues.
 
       const plotWidth = Math.max(1, width - PLOT_LEFT - PLOT_RIGHT);
-      const { plotTop, plotBottom, wordLanes, showsReview } = pitchLaneLayout(
-        height,
-        hasTargets,
-      );
-      const plotHeight = Math.max(1, height - plotTop - plotBottom);
+      const plotTop = PLOT_INSET_Y;
+      const plotHeight = Math.max(1, height - PLOT_INSET_Y * 2);
       const now = performance.now();
       const synchronizedPlayheadMs = readSongTimeMs();
       const windowStartMs = synchronizedPlayheadMs - WINDOW_PAST_MS;
@@ -336,7 +327,6 @@ const KaraokePitchLane = ({
           : [];
       const octavePolicy =
         target?.kind === 'notes' ? target.octavePolicy : 'nearest-target';
-      const targetHasAbsoluteOctaves = octavePolicy === 'absolute';
       const targetMidis = visibleNotes
         .map((note) => note.targetMidi)
         .filter((midi): midi is number => midi !== undefined)
@@ -364,118 +354,21 @@ const KaraokePitchLane = ({
       const xForSongTime = (timeMs: number) =>
         karaokePitchSongTimeX(timeMs, synchronizedPlayheadMs, plotWidth);
 
-      // Keep a stable lane derived from the word's global index. Words then
-      // glide horizontally with the song clock without jumping vertically as
-      // neighboring words enter or leave the visible time window.
-      const allWords =
-        target?.kind === 'notes' ? groupKaraokePitchWords(target.notes) : [];
-      // None at all when the lane is too short to give them a row; the lyrics
-      // above the lane are showing the same words.
-      const visibleWords =
-        wordLanes > 0
-          ? allWords
-              .map((word, wordIndex) => ({ word, wordIndex }))
-              .filter(
-                ({ word }) =>
-                  word.endMs >= windowStartMs && word.startMs <= windowEndMs,
-              )
-          : [];
-      const wordLayout = visibleWords.map(({ word, wordIndex }) => {
-        const noteLeft = Math.max(PLOT_LEFT, xForSongTime(word.startMs));
-        const noteRight = Math.min(
-          PLOT_LEFT + plotWidth,
-          xForSongTime(word.endMs),
-        );
-        const centerMs = (word.startMs + word.endMs) / 2;
-        const previousLaneWord = allWords[wordIndex - wordLanes];
-        const nextLaneWord = allWords[wordIndex + wordLanes];
-        const slotStartMs = previousLaneWord
-          ? ((previousLaneWord.startMs + previousLaneWord.endMs) / 2 +
-              centerMs) /
-            2
-          : windowStartMs;
-        const slotEndMs = nextLaneWord
-          ? (centerMs + (nextLaneWord.startMs + nextLaneWord.endMs) / 2) / 2
-          : windowEndMs;
-        return {
-          word,
-          lane: wordIndex % wordLanes,
-          noteLeft,
-          noteRight,
-          center: xForSongTime(centerMs),
-          slotLeft: Math.max(PLOT_LEFT, xForSongTime(slotStartMs)),
-          slotRight: Math.min(PLOT_LEFT + plotWidth, xForSongTime(slotEndMs)),
-        };
-      });
-      paintWords({
-        wordLayout,
-        synchronizedPlayheadMs,
-        context,
-        plotWidth,
-        plotTop,
-        textInk,
-      });
-
-      context.font = `600 11px ${LANE_FONT}`;
-      context.textBaseline = 'middle';
-      context.textAlign = 'right';
-      const bottomMidi = centerMidi - semitoneSpan / 2;
-      const tickStep = semitoneSpan > 48 ? 12 : 6;
-      // Labels step up an octave at a time until they clear each other, so a
-      // lane squeezed by a short window names fewer notes instead of printing
-      // five on one line. The zero is what the singer is measured against and
-      // is always a multiple of the step, so it always keeps its label. A line
-      // packed tighter than its own width is taken away with its label.
-      let labelStep = tickStep;
-      while (
-        labelStep * semitoneHeight < PITCH_LABEL_CLEARANCE_PX &&
-        labelStep < semitoneSpan
-      ) {
-        labelStep *= 2;
-      }
-      const lineStep = tickStep * semitoneHeight >= 4 ? tickStep : labelStep;
-      // Counted from the zero rather than from MIDI 0. The two agree for 6 and
-      // 12, the zero being a C; a 24-semitone step from MIDI 0 would miss it.
-      const firstPitchTick =
-        KARAOKE_CANONICAL_CENTER_MIDI +
-        Math.ceil((bottomMidi - KARAOKE_CANONICAL_CENTER_MIDI) / lineStep) *
-          lineStep;
-      const topPitchTick = centerMidi + semitoneSpan / 2;
+      const keyed = pictureKeyFor(overPictureRef.current);
       paintPitchGrid({
-        firstPitchTick,
-        topPitchTick,
-        lineStep,
-        labelStep,
-        yForMidi,
         context,
-        targetHasAbsoluteOctaves,
+        yForMidi,
+        lowMidi: topMidi - semitoneSpan,
+        highMidi: topMidi,
+        semitoneHeight,
         plotWidth,
+        textInk: readTextInk(),
+        markMidi: singerTargetAtTime(visibleNotes, synchronizedPlayheadMs),
+        keyed,
       });
 
-      // A second ruler belongs to a song. Drawn with no song loaded it counted
-      // out the first seconds of a track that was never opened, under a cursor
-      // for a playhead that could not move.
-      if (hasSongClock) {
-        const firstTickMs = Math.ceil(windowStartMs / 1_000) * 1_000;
-        context.textAlign = 'center';
-        context.textBaseline = 'bottom';
-        for (let tickMs = firstTickMs; tickMs <= windowEndMs; tickMs += 1_000) {
-          const x = xForSongTime(tickMs);
-          context.strokeStyle = 'rgba(225, 231, 244, 0.055)';
-          context.beginPath();
-          context.moveTo(x, plotTop);
-          context.lineTo(x, plotTop + plotHeight);
-          context.stroke();
-          context.fillStyle = textInk;
-          context.fillText(
-            formatKaraokeTime(tickMs),
-            x,
-            plotTop + plotHeight + 15,
-          );
-        }
-      }
-
-      recordSinger(now, synchronizedPlayheadMs, centerMidi);
+      const heardMs = heardSongTime(now, synchronizedPlayheadMs);
+      recordSinger(now, heardMs, centerMidi);
       // Only as far back as the lane can actually show. With the trace trailing
       // the cursor rather than the right-hand edge, the visible past is the
       // 1.6 seconds behind the playhead; keeping six seconds of it meant three
@@ -494,69 +387,38 @@ const KaraokePitchLane = ({
             synchronizedPlayheadMs,
           )
         : liveTrace;
-      const latestVoicedPoint = [...liveTrace]
-        .reverse()
-        .find(
-          (point) =>
-            point.voiced && now - point.wallTimeMs <= MATCH_FRESHNESS_MS,
-        );
 
-      const floatingLabelRightByPitch = new Map<number, number>();
+      // The voice fills the notes while somebody sings, and wherever an
+      // attempt was sung; with no microphone the notes stay a guide.
+      const isSinging =
+        hasTargets && (isMicrophoneLive || trace.some((point) => point.voiced));
       paintNoteBlocks({
         visibleNotes,
+        sung: isSinging
+          ? { trace, centerMidi, octavePolicy, heardMs }
+          : undefined,
         xForSongTime,
         semitoneHeight,
-        latestVoicedPoint,
-        octavePolicy,
         synchronizedPlayheadMs,
         yForMidi,
         context,
-        targetHasAbsoluteOctaves,
+        readVerdict,
+        verdictLabel,
+        now,
         plotWidth,
-        floatingLabelRightByPitch,
-        plotHeight,
-        plotTop,
+        keyed,
       });
 
-      // Draw the normalized lead melody as one ideal, singer-like curve. It
-      // sits over the note blocks and under the live microphone trace, so the
-      // singer can aim for the guide and then watch their own curve cover it.
-      const melodyGuide = buildKaraokeMelodyGuide(visibleNotes);
-      paintMelodyGuide({
-        melodyGuide,
-        context,
-        xForSongTime,
-        yForMidi,
-        plotWidth,
-        visibleNotes,
-        synchronizedPlayheadMs,
-      });
-
-      // A visible zero line anchors the combined song-note/live-voice view.
-      const baselineY = yForMidi(centerMidi);
-      context.strokeStyle = isMicrophoneLive
-        ? readAccent(0.2, 'rgba(34, 224, 214, 0.2)')
-        : 'rgba(167, 181, 205, 0.13)';
-      context.lineWidth = 1.2;
-      context.setLineDash([4, 5]);
-      context.beginPath();
-      context.moveTo(PLOT_LEFT, baselineY);
-      context.lineTo(PLOT_LEFT + plotWidth, baselineY);
-      context.stroke();
-      context.setLineDash([]);
-
-      const playheadX = xForSongTime(synchronizedPlayheadMs);
+      // The playhead, a plain accent line through the whole strip, a shade
+      // under full so the verdict colours read over it (the E mockup's 75%).
+      const playheadX = Math.round(xForSongTime(synchronizedPlayheadMs)) + 0.5;
       if (hasSongClock) {
-        context.strokeStyle = 'rgba(48, 145, 255, 0.92)';
-        context.lineWidth = 2;
+        context.strokeStyle = readAccent(0.75, 'rgba(27, 222, 231, 0.75)');
+        context.lineWidth = 1.5;
         context.beginPath();
-        context.moveTo(playheadX, plotTop - 3);
-        context.lineTo(playheadX, plotTop + plotHeight);
+        context.moveTo(playheadX, 0);
+        context.lineTo(playheadX, height);
         context.stroke();
-        context.fillStyle = '#3091ff';
-        context.beginPath();
-        context.arc(playheadX, plotTop, 3.5, 0, Math.PI * 2);
-        context.fill();
       }
 
       paintTrace({
@@ -574,31 +436,6 @@ const KaraokePitchLane = ({
         plotTop,
         plotHeight,
       });
-
-      paintReview({
-        target,
-        showsReview,
-        t,
-        currentIssues,
-        height,
-        plotWidth,
-        width,
-        context,
-        textInk,
-        hoveredIssueIdRef,
-        issueHitRegionsRef,
-        synchronizedPlayheadMs,
-      });
-
-      paintLegend({
-        hasTargets,
-        width,
-        plotHeight,
-        t,
-        plotWidth,
-        plotTop,
-        context,
-      });
     };
 
     const animate = () => {
@@ -609,9 +446,10 @@ const KaraokePitchLane = ({
     // review as it did while every hidden frame was painted; only the
     // painting stops.
     const listen = () => {
+      const now = performance.now();
       recordSinger(
-        performance.now(),
-        readSongTimeMs(),
+        now,
+        heardSongTime(now, readSongTimeMs()),
         viewportRef.current?.viewport.centerMidi ??
           KARAOKE_CANONICAL_CENTER_MIDI,
       );
@@ -647,39 +485,21 @@ const KaraokePitchLane = ({
     isMicrophoneLive,
     isPlaying,
     readSongTimeMs,
+    readVerdict,
     target,
     t,
   ]);
 
-  let readout = t('karaoke.pitch.micOff');
+  // What the microphone hears, beside its button and only while it is on:
+  // the note being sung, or why there is none.
+  let readout = '';
   if (analysisStatus === 'loading') {
     readout = t('karaoke.pitch.loading');
   } else if (analysisStatus === 'unsupported' || analysisStatus === 'error') {
     readout = t('karaoke.pitch.unavailable');
-  } else if (analysisStatus === 'ready') {
-    readout = pitch ? '' : t('karaoke.pitch.noSignal');
+  } else if (analysisStatus === 'ready' && !pitch) {
+    readout = t('karaoke.pitch.noSignal');
   }
-
-  const footerKey: TranslationKey = hasTargets
-    ? 'karaoke.pitch.waveFooter'
-    : 'karaoke.pitch.empty';
-
-  const issueAtCanvasPoint = (
-    canvas: HTMLCanvasElement,
-    clientX: number,
-    clientY: number,
-  ): IKaraokePitchIssue | undefined => {
-    const bounds = canvas.getBoundingClientRect();
-    const x = clientX - bounds.left;
-    const y = clientY - bounds.top;
-    return issueHitRegionsRef.current.find(
-      (region) =>
-        x >= region.left &&
-        x <= region.right &&
-        y >= region.top &&
-        y <= region.bottom,
-    )?.issue;
-  };
 
   const onCanvasPointerMove = (event: ReactPointerEvent<HTMLCanvasElement>) => {
     const scrub = scrubStateRef.current;
@@ -688,8 +508,6 @@ const KaraokePitchLane = ({
       if (!scrub.moved && Math.abs(deltaX) >= 4) {
         scrub.moved = true;
         setIsScrubbing(true);
-        hoveredIssueIdRef.current = undefined;
-        event.currentTarget.title = '';
         onScrubStart?.();
       }
       if (scrub.moved) {
@@ -708,26 +526,10 @@ const KaraokePitchLane = ({
       }
     }
 
-    const issue = issueAtCanvasPoint(
-      event.currentTarget,
-      event.clientX,
-      event.clientY,
-    );
-    hoveredIssueIdRef.current = issue?.id;
-    let cursor = canScrub ? 'grab' : 'default';
-    let title = canScrub ? t('karaoke.pitch.scrubHint') : '';
-    if (issue && onPracticeIssue) {
-      cursor = 'pointer';
-      title = t(ISSUE_KEYS[issue.kind], {
-        time: formatKaraokeTime(issue.startMs),
-      });
-    }
-    event.currentTarget.style.cursor = cursor;
-    event.currentTarget.title = title;
+    event.currentTarget.style.cursor = canScrub ? 'grab' : 'default';
   };
 
   const onCanvasPointerDown = (event: ReactPointerEvent<HTMLCanvasElement>) => {
-    suppressCanvasClickRef.current = false;
     if (!canScrub || event.button !== 0) {
       return;
     }
@@ -755,27 +557,9 @@ const KaraokePitchLane = ({
       return;
     }
     setIsScrubbing(false);
-    // A cancelled pointer sends no click, so there is nothing to swallow.
-    suppressCanvasClickRef.current = event.type === 'pointerup';
     event.currentTarget.style.cursor = 'grab';
-    event.currentTarget.title = t('karaoke.pitch.scrubHint');
     onScrubEnd?.(scrub.lastTimeMs);
     event.preventDefault();
-  };
-
-  const onCanvasClick = (event: ReactMouseEvent<HTMLCanvasElement>) => {
-    if (suppressCanvasClickRef.current) {
-      suppressCanvasClickRef.current = false;
-      return;
-    }
-    const issue = issueAtCanvasPoint(
-      event.currentTarget,
-      event.clientX,
-      event.clientY,
-    );
-    if (issue) {
-      onPracticeIssue?.(issue);
-    }
   };
 
   const onCanvasKeyDown = (event: ReactKeyboardEvent<HTMLCanvasElement>) => {
@@ -807,96 +591,72 @@ const KaraokePitchLane = ({
     onPracticeIssue(issue);
   };
 
+  // The slim strip of the K1 mockup (Ivan, 2026-11-15: "the tuning guide is
+  // the pitch, I want that as promised"): the notes, the guide melody, the
+  // singer's curve and the playhead, and the microphone's button in its
+  // corner. No title, labels, ruler, words or footnote around it.
   return (
     <article
-      className={`karaoke-pitch is-curve${hasTargets ? ' has-targets' : ''}${
-        isMicrophoneLive ? ' is-microphone-live' : ''
-      }`}
-      aria-labelledby="karaoke-pitch-title"
+      className={`karaoke-pitch${hasTargets ? ' has-targets' : ''}`}
+      aria-label={t('karaoke.pitch.title')}
     >
-      <header className="karaoke-pitch__header">
-        <div className="karaoke-pitch__title">
-          <h3 id="karaoke-pitch-title">{t('karaoke.pitch.title')}</h3>
-          {target?.kind === 'notes' && <span>{target.source}</span>}
-        </div>
-        <div className="karaoke-pitch__header-actions">
-          <div className="karaoke-pitch__readout" aria-live="polite">
+      <canvas
+        ref={canvasRef}
+        className={`${canScrub ? 'is-scrubbable' : ''}${
+          isScrubbing ? ' is-scrubbing' : ''
+        }`}
+        role="button"
+        aria-label={t(
+          hasTargets ? 'karaoke.pitch.waveCanvas' : 'karaoke.pitch.canvas',
+        )}
+        aria-disabled={!canScrub}
+        tabIndex={canScrub || performanceIssues.length ? 0 : -1}
+        title={canScrub ? t('karaoke.pitch.scrubHint') : undefined}
+        onPointerDown={onCanvasPointerDown}
+        onPointerMove={onCanvasPointerMove}
+        onPointerUp={finishCanvasScrub}
+        onPointerCancel={finishCanvasScrub}
+        onKeyDown={onCanvasKeyDown}
+      />
+      {/* A song with no notes to sing to and no microphone on is an empty
+          strip; it says what fills it rather than looking broken. */}
+      {!hasTargets && !isMicrophoneLive && (
+        <p className="karaoke-pitch__hint">{t('karaoke.pitch.micOff')}</p>
+      )}
+      <div className="karaoke-pitch__corner">
+        {isMicrophoneLive && (
+          <span className="karaoke-pitch__readout" aria-live="polite">
             {pitch && analysisStatus === 'ready' ? (
               <>
                 <strong>{pitch.note}</strong>
                 <span>
                   {pitch.cents >= 0 ? '+' : ''}
-                  {pitch.cents} ¢ · {pitch.frequencyHz.toFixed(1)} Hz
+                  {pitch.cents} ¢
                 </span>
               </>
             ) : (
-              <span>{readout}</span>
+              readout
             )}
-          </div>
-          {onToggleMicrophone && (
-            <button
-              type="button"
-              className={`button small subtle karaoke-pitch__mic-toggle${
-                isMicrophoneLive ? ' is-live' : ''
-              }`}
-              onClick={onToggleMicrophone}
-              disabled={isMicrophoneBusy || isMicrophoneUnavailable}
-              aria-disabled={isMicrophoneBusy || isMicrophoneUnavailable}
-              aria-pressed={isMicrophoneLive}
-              aria-label={t(
-                isMicrophoneLive ? 'karaoke.mic.turnOff' : 'karaoke.mic.turnOn',
-              )}
-              title={t(
-                isMicrophoneLive ? 'karaoke.mic.turnOff' : 'karaoke.mic.turnOn',
-              )}
-            >
-              <MenuIcon name="microphone" className="karaoke-button__icon" />
-              <span>
-                {t(isMicrophoneLive ? 'karaoke.mic.live' : 'karaoke.mic.off')}
-              </span>
-            </button>
-          )}
-        </div>
-      </header>
-
-      <div className="karaoke-pitch__canvas">
-        <canvas
-          ref={canvasRef}
-          className={`${canScrub ? 'is-scrubbable' : ''}${
-            isScrubbing ? ' is-scrubbing' : ''
-          }`}
-          role="button"
-          aria-label={t(
-            hasTargets ? 'karaoke.pitch.waveCanvas' : 'karaoke.pitch.canvas',
-          )}
-          aria-disabled={
-            !canScrub && (!performanceIssues.length || !onPracticeIssue)
-          }
-          tabIndex={
-            canScrub || (performanceIssues.length && onPracticeIssue) ? 0 : -1
-          }
-          title={canScrub ? t('karaoke.pitch.scrubHint') : undefined}
-          onPointerDown={onCanvasPointerDown}
-          onPointerMove={onCanvasPointerMove}
-          onPointerUp={finishCanvasScrub}
-          onPointerCancel={finishCanvasScrub}
-          onPointerLeave={(event) => {
-            if (scrubStateRef.current?.moved) {
-              return;
-            }
-            hoveredIssueIdRef.current = undefined;
-            event.currentTarget.style.cursor = canScrub ? 'grab' : 'default';
-            event.currentTarget.title = canScrub
-              ? t('karaoke.pitch.scrubHint')
-              : '';
-          }}
-          onClick={onCanvasClick}
-          onKeyDown={onCanvasKeyDown}
-        />
+          </span>
+        )}
+        {onToggleMicrophone && (
+          <button
+            type="button"
+            className={`karaoke-pitch__mic${isMicrophoneLive ? ' is-live' : ''}`}
+            onClick={onToggleMicrophone}
+            disabled={isMicrophoneBusy || isMicrophoneUnavailable}
+            aria-pressed={isMicrophoneLive}
+            aria-label={t(
+              isMicrophoneLive ? 'karaoke.mic.turnOff' : 'karaoke.mic.turnOn',
+            )}
+            title={t(
+              isMicrophoneLive ? 'karaoke.mic.turnOff' : 'karaoke.mic.turnOn',
+            )}
+          >
+            <MenuIcon name="microphone" className="karaoke-button__icon" />
+          </button>
+        )}
       </div>
-      <footer className="karaoke-pitch__footer">
-        <span>{t(footerKey)}</span>
-      </footer>
     </article>
   );
 };

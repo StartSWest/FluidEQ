@@ -31,6 +31,9 @@ import {
 import type { IDeEsserSettings } from './deEsser';
 import type { IDynamicsSettings } from './dynamicsStage';
 import type { IFootstepsSettings } from './footsteps';
+import type { IKnobEqSettings } from './knobEqStage';
+import type { IReverbSettings } from './reverbStage';
+import type { IVoiceSettings } from './voiceStage';
 
 // The rest of the rack's settings - the Master, the EQ and its bands, the
 // Room, surround - and IDspSettings, the whole rack as one value. chain.ts
@@ -133,6 +136,15 @@ export interface IEqBandSettings {
    * band on both ears.
    */
   ear?: TBandChannel;
+  /**
+   * The band's own Saturation, 0 to 1: what the band shapes, driven alone,
+   * beside the stage's dial (Ivan, 2026-12-15: "a fuzz per band too so I
+   * select a band and set its own fuzz"). Absent is none, which is every
+   * rack before it. It travels in a DRIV trailer of its own
+   * (`bandDriveWire.ts`), which an engine before 1.37 refuses, so the app
+   * takes it off for one.
+   */
+  drive?: number;
 }
 
 /**
@@ -295,6 +307,10 @@ export interface IEqSettings {
    *
    * Asymmetric, so it makes EVEN harmonics as well as odd. Even ones read as
    * warmth; odd alone reads as edge.
+   *
+   * Saturation on screen since engine 1.37 (`drive.h`): the body of the mix
+   * driven, level-matched, the field keeping the Fuzz's name and wire word,
+   * so an older engine plays the Fuzz from it.
    */
   fuzzAmount: number;
   /**
@@ -393,6 +409,11 @@ export interface IDspSettings {
   enabled: boolean;
   /** Which whole-rack profile is loaded, or '' after any stage is edited. */
   presetId: string;
+  /**
+   * The profile an edit started from, while `presetId` is '' (`rackEdited.ts`):
+   * the picker names it "(modified)" and offers it back. Never on the wire.
+   */
+  modifiedFrom?: string;
   normalizer: IInputNormalizerSettings;
   denoise: IDenoiseSettings;
   /** The De-esser, between the repair and the Exciter (`deEsser.ts`). */
@@ -403,6 +424,16 @@ export interface IDspSettings {
   footsteps: IFootstepsSettings;
   /** Dynamics, just before the Maximizer (`dynamicsStage.ts`). */
   dynamics: IDynamicsSettings;
+  /**
+   * A microphone's Voice stage (`voiceStage.ts`): low cut, proximity and pop
+   * guard ahead of the restoration, the gate behind it. Only a mic's rack
+   * carries one; a music rack leaves it out and its line is unchanged.
+   */
+  voice?: IVoiceSettings;
+  /** A microphone's Reverb (`reverbStage.ts`), after Dynamics. */
+  reverb?: IReverbSettings;
+  /** The knob EQ, after the Equaliser (`knobEqStage.ts`). */
+  knobEq: IKnobEqSettings;
   exciter: IExciterSettings;
   bassForge: IBassForgeSettings;
   bassPunch: IBassPunchSettings;

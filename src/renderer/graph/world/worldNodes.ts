@@ -42,6 +42,7 @@ import {
 import type { IWorldModelAsset } from './worldModels';
 import { buildRibbon } from './worldRibbon';
 import { buildTerrain } from './worldTerrain';
+import { buildWords } from './worldWords';
 
 /**
  * A world's objects, built into a three.js scene graph, with the list of
@@ -67,6 +68,8 @@ interface IBuildState {
   models: Readonly<Record<string, IWorldModelAsset>>;
   camera: Camera;
   frame: ((dt: number) => void)[];
+  /** Run after `frame`, once every node is placed: words facing the camera. */
+  late: ((dt: number) => void)[];
   disposers: (() => void)[];
   materials: Map<string, IWorldMaterialHandle>;
   shadows: boolean;
@@ -268,12 +271,12 @@ const placeNode = (
     }
   };
   apply();
-  if (
+  const live =
     !position.constant ||
     !rotation.constant ||
     !scale.constant ||
-    (hides && visible.constant === undefined)
-  ) {
+    (hides && visible.constant === undefined);
+  if (live) {
     state.frame.push(apply);
   }
 };
@@ -391,10 +394,15 @@ const buildNode = (node: TWorldNode, state: IBuildState): Object3D => {
     case 'light':
       object = buildLight(node, state);
       break;
+    case 'words':
+      // Its plane casts and takes shadows itself (`worldWords.ts`): three
+      // reads that from each mesh, never from the group placed here.
+      object = buildWords(node, state);
+      break;
     default:
       object = new Group();
   }
-  if (node.type !== 'light' && node.type !== 'model') {
+  if (node.type !== 'light' && node.type !== 'model' && node.type !== 'words') {
     object.castShadow = node.castShadow;
     object.receiveShadow = node.receiveShadow;
   }
@@ -435,6 +443,7 @@ export const buildWorldNodes = (
     models,
     camera,
     frame: [],
+    late: [],
     disposers: [],
     materials: new Map(),
     shadows: false,
@@ -450,6 +459,7 @@ export const buildWorldNodes = (
     update: (dt) => {
       shared.forEach((handle) => handle.update());
       state.frame.forEach((step) => step(dt));
+      state.late.forEach((step) => step(dt));
     },
     dispose: () => {
       state.disposers.forEach((dispose) => dispose());

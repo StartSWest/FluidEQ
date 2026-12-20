@@ -1,70 +1,88 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
-import CAPTURED from './captured';
-import { type IHelpChapter, WINDOW } from './model';
+import { type IHelpChapter } from './model';
+import EQ_CHAPTER from './eq';
+import CORRECTION_CHAPTERS from './corrections';
 
 /** Shaping the sound on the EQ page: bands, EQ mode, games, corrections, outputs and the config. */
 const SOUND_CHAPTERS = [
-  {
-    id: 'eq',
-    group: 'sound',
-    // The Bands page twice: as it opens, with nothing selected, the band
-    // labels on and the Tone row under the bands, and with one band
-    // selected, cut from the tabs for Game mode beside the engine's name.
-    // Both are taken, and their boxes measured, by
-    // `scripts/help-captures` (`captured.ts`); the band menu is not.
-    figures: [
-      CAPTURED['16-eq-bands.png'],
-      CAPTURED['36-eq-band-selected.png'],
-      {
-        image: '17-band-menu.png',
-        width: 236,
-        height: 311,
-        caption: 'help.eq.menuCaption',
-        controls: [
-          {
-            box: [26, 140, 188, 34],
-            name: 'eq.menu.reset',
-            text: 'help.eq.reset',
-          },
-          {
-            box: [26, 175, 188, 34],
-            name: 'eq.menu.disable',
-            text: 'help.eq.disable',
-          },
-          {
-            box: [26, 220, 188, 34],
-            name: 'eq.menu.addLeft',
-            text: 'help.eq.addLeft',
-          },
-          {
-            box: [26, 255, 188, 34],
-            name: 'eq.menu.addRight',
-            text: 'help.eq.addRight',
-          },
-        ],
-      },
-    ],
-  },
+  EQ_CHAPTER,
   {
     id: 'eqmode',
     group: 'sound',
     figures: [
-      // The EQ mode card, taken by `scripts/help-captures` (`captured.ts`).
-      CAPTURED['18-eq-mode.png'],
+      // The EQ mode card as it stands pinned at the top of the sound panel,
+      // drawn by its own rows from made-up choices
+      // (help/live/soundPanelFigures), and the band layouts menu, open.
       {
-        image: '19-band-designs.png',
-        width: 358,
-        height: 286,
-        caption: 'help.eqmode.designsCaption',
+        live: 'eqmode-card',
+        width: 330,
+        height: 470,
+        frame: '.eq-mode-card',
+        caption: 'help.eqmode.modeCaption',
+        still: 'help/eqmode-card.png',
         controls: [
           {
-            box: [29, 91, 300, 70],
+            target: '.eq-mode-card__unpin',
+            name: 'eq.mode.unpin',
+            text: 'help.eqmode.pin',
+          },
+          {
+            target: '.eq-mode-card__groups',
+            name: 'help.eqmode.tabsName',
+            text: 'help.eqmode.tabs',
+          },
+          {
+            target:
+              '.eq-mode-card__rows:first-child .eq-mode-choices__row--strength .segmented',
+            name: 'eq.mode.strength',
+            text: 'help.eqmode.strength',
+          },
+          {
+            target:
+              '.eq-mode-card__rows:first-child .eq-mode-choices__row--q .segmented',
+            name: 'eq.mode.q',
+            text: 'help.eqmode.q',
+          },
+          {
+            target:
+              '.eq-mode-card__rows:first-child .eq-mode-choices__row--treble .segmented',
+            name: 'eq.mode.treble',
+            text: 'help.eqmode.treble',
+          },
+          {
+            target: '.eq-mode-choices__reset',
+            name: 'eq.mode.reset',
+            text: 'help.eqmode.reset',
+          },
+        ],
+      },
+      {
+        live: 'eqmode-designs',
+        width: 336,
+        height: 330,
+        frame: '.band-designs__menu',
+        margin: 8,
+        caption: 'help.eqmode.designsCaption',
+        still: 'help/eqmode-designs.png',
+        controls: [
+          {
+            target: '.band-designs__grid',
             name: 'eq.layouts.builtIn',
             text: 'help.eqmode.builtIn',
           },
           {
-            box: [219, 225, 111, 32],
+            target: '.band-designs__content > .button',
+            name: 'eq.layouts.resetBands',
+            text: 'help.eqmode.resetBands',
+          },
+          {
+            target: '.band-designs__row',
+            name: 'eq.layouts.saved',
+            text: 'help.eqmode.saved',
+          },
+          {
+            target: '.band-designs__actions .button',
             name: 'eq.layouts.saveNew',
             text: 'help.eqmode.save',
           },
@@ -85,8 +103,13 @@ const SOUND_CHAPTERS = [
         live: 'gaming-lab',
         width: 1280,
         height: 330,
-        still: '44-gaming-lab.png',
+        still: 'help/gaming-lab.png',
         controls: [
+          {
+            target: '.gaming-lab .studio-rail__pin',
+            name: 'plus.rail.collapse',
+            text: 'help.games.list',
+          },
           {
             target: '.gaming-lab__head .game-mode-switch',
             name: 'gaming.switch',
@@ -131,7 +154,7 @@ const SOUND_CHAPTERS = [
         live: 'gaming-parts',
         width: 900,
         height: 720,
-        still: '45-gaming-parts.png',
+        still: 'help/gaming-parts.png',
         controls: [
           {
             target: '.gaming-rail',
@@ -144,7 +167,7 @@ const SOUND_CHAPTERS = [
         live: 'gaming-profiles',
         width: 1040,
         height: 470,
-        still: '46-gaming-profiles.png',
+        still: 'help/gaming-profiles.png',
         caption: 'gaming.view.profiles',
         controls: [
           {
@@ -156,35 +179,202 @@ const SOUND_CHAPTERS = [
       },
     ],
   },
-  { id: 'gamefilter', group: 'sound', figures: [] },
   {
-    id: 'headphones',
+    id: 'gamefilter',
     group: 'sound',
     figures: [
-      { image: '04-eq-headphone-correction-and-import.png', ...WINDOW },
+      {
+        live: 'dsp-gamefilter',
+        width: 1100,
+        height: 760,
+        still: 'help/dsp-gamefilter.png',
+        controls: [
+          {
+            target: '.dsp-monitor-isolate',
+            name: 'dsp.footsteps.isolate',
+            text: 'help.gamefilter.isolate',
+          },
+          {
+            target: '.dsp-footsteps-display',
+            name: 'help.gamefilter.graphName',
+            text: 'help.gamefilter.graph',
+          },
+          {
+            target: '.dsp-game-part.is-footsteps',
+            name: 'dsp.game.footsteps',
+            text: 'help.gamefilter.footsteps',
+          },
+          {
+            target: '.dsp-game-part.is-dialogue',
+            name: 'dsp.game.dialogue',
+            text: 'help.gamefilter.dialogue',
+          },
+          {
+            target: '.dsp-game-part.is-environment',
+            name: 'dsp.game.environment',
+            text: 'help.gamefilter.environment',
+          },
+        ],
+      },
     ],
   },
-  { id: 'mycurves', group: 'sound', figures: [] },
+  ...CORRECTION_CHAPTERS,
   {
-    id: 'convolution',
-    group: 'sound',
-    figures: [{ image: '05-eq-convolution-library.png', ...WINDOW }],
-  },
-  {
-    // The right rail down to its last section, taken by
-    // `scripts/help-captures` (`captured.ts`): the site link under it is not
-    // a control. Restore has no number of its own: it stands between New
-    // profile and Update, where no line can reach it without crossing one of
-    // them, so Update's text says what the button beside it does.
+    // The sound panel drawn by its own sections (help/live/soundPanelFigures),
+    // from the Output card down: made-up outputs and profiles, the headset's
+    // own effects and Windows' spatial sound on it (2.7), a second output on.
+    // The EQ mode card above it has its own chapter.
     id: 'profiles',
     group: 'sound',
-    figures: [CAPTURED['40-rail-right.png']],
+    figures: [
+      {
+        live: 'sound-panel',
+        width: 330,
+        height: 800,
+        frame:
+          '.device-profiles, .extra-outputs, .extra-outputs + .sidebar-section',
+        still: 'help/sound-panel.png',
+        controls: [
+          {
+            target: '.device-profiles__row',
+            name: 'output.device',
+            text: 'help.profiles.output',
+          },
+          {
+            target: '.profile-list .preset-list-item.selected .preset-name',
+            name: 'profiles.title',
+            text: 'help.profiles.list',
+          },
+          {
+            target: '.profile-actions__new',
+            name: 'profiles.new',
+            text: 'help.profiles.new',
+          },
+          {
+            target: '.profile-actions__save',
+            name: 'profiles.update',
+            text: 'help.profiles.update',
+          },
+          {
+            // The switch, not the section: the effects listed under it are
+            // what it moves, and a line to the whole block crossed them.
+            target: '.output-own .switch',
+            name: 'output.own.title',
+            text: 'help.profiles.own',
+          },
+          {
+            target: '.output-spatial__light',
+            name: 'output.spatial.title',
+            text: 'help.profiles.spatial',
+          },
+          {
+            target: '.extra-outputs__rule .switch',
+            name: 'extraOutput.singlePlayer',
+            text: 'help.profiles.onePlayer',
+          },
+          {
+            target: '.extra-outputs__on',
+            name: 'extraOutput.title',
+            text: 'help.profiles.outputs',
+          },
+          {
+            target: '.extra-outputs + .sidebar-section .dropdown',
+            name: 'driver.title',
+            text: 'help.profiles.driver',
+          },
+        ],
+      },
+    ],
   },
-  { id: 'songs', group: 'sound', figures: [] },
+  {
+    id: 'songs',
+    group: 'sound',
+    figures: [
+      {
+        live: 'auto-eq',
+        width: 520,
+        height: 760,
+        still: 'help/auto-eq.png',
+        controls: [
+          {
+            target: '.eq-auto-now',
+            name: 'help.songs.nowName',
+            text: 'help.songs.now',
+          },
+          {
+            target: '[aria-labelledby="help-auto-songs-title"]',
+            name: 'autoEq.songs.title',
+            text: 'help.songs.songs',
+          },
+          {
+            target: '[aria-labelledby="help-auto-albums-title"]',
+            name: 'autoEq.albums.title',
+            text: 'help.songs.albums',
+          },
+          {
+            target: '[aria-labelledby="help-auto-smart-title"]',
+            name: 'autoEq.smart.title',
+            text: 'help.songs.smart',
+          },
+          {
+            target: '.eq-auto-tune',
+            name: 'smartPreset.auto.make',
+            text: 'help.songs.make',
+          },
+          {
+            target: '.eq-auto-panel__foot',
+            name: 'autoEq.manage',
+            text: 'help.songs.manage',
+          },
+        ],
+      },
+    ],
+  },
   {
     id: 'config',
     group: 'sound',
-    figures: [{ image: '06-eq-equalizer-apo-config.png', ...WINDOW }],
+    // The Config page under the FluidEQ Engine, the headphones' chain open
+    // (help/live/configFigure).
+    figures: [
+      {
+        live: 'config-page',
+        width: 1000,
+        height: 700,
+        still: 'help/config-page.png',
+        controls: [
+          {
+            target: '.config-status',
+            name: 'help.config.statusName',
+            text: 'help.config.status',
+          },
+          {
+            target: '.config-inspector__cards',
+            name: 'help.config.outputsName',
+            text: 'help.config.outputs',
+          },
+          {
+            target: '.config-device__transfer-actions',
+            name: 'help.config.transferName',
+            text: 'help.config.transfer',
+          },
+          {
+            target: '.config-device__tree > .config-node > .config-node__head',
+            name: 'help.config.treeName',
+            text: 'help.config.tree',
+          },
+          {
+            target: '.config-node--custom > .config-node__head',
+            name: 'help.config.customName',
+            text: 'help.config.custom',
+          },
+          {
+            target: '.config-inspector__reload',
+            name: 'config.reload',
+            text: 'help.config.reload',
+          },
+        ],
+      },
+    ],
   },
 ] as const satisfies readonly IHelpChapter[];
 

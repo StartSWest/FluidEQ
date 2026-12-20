@@ -3,6 +3,11 @@
 import type { Dictionary } from '../en';
 
 const remoteAudio = {
+  'remoteAudio.lag.in': '수신 지연',
+  'remoteAudio.lag.out': '송신 지연',
+  'remoteAudio.lag.value': '≈{milliseconds} ms',
+  'remoteAudio.lag.hint':
+    '각 방향의 예상 지연: 측정한 네트워크 왕복 시간의 절반에 수신 컴퓨터의 재생 버퍼, 보고된 출력 지연, 알려진 EQ/DSP 지연을 더합니다. 캡처 및 보고되지 않은 하드웨어 지연은 여기서 측정할 수 없습니다. — 는 꺼짐, 측정 불가 또는 최신 데이터 대기 중을 뜻합니다. 추가 오디오 버퍼는 없습니다.',
   'remoteAudio.group.add': '컴퓨터 추가',
   'remoteAudio.group.title': '전체 그룹',
   'remoteAudio.group.mix': '내 믹스',
@@ -27,7 +32,6 @@ const remoteAudio = {
   'remoteAudio.group.hint':
     '컴퓨터를 연결하여 그룹에 가입하세요. 각 컴퓨터는 자신의 사운드를 다른 컴퓨터에 직접 보냅니다. 믹스에서 듣는 내용을 조정하세요.',
   'tabs.share': '오디오 공유',
-  'remoteAudio.eyebrow': 'LAN 오디오',
   'remoteAudio.title': '컴퓨터 간에 오디오 공유',
   'remoteAudio.security': '연결 속성',
   'remoteAudio.badge.local': '사설 LAN만 해당',
@@ -137,6 +141,17 @@ const remoteAudio = {
     'FluidEQ가 무손실 오디오 엔진을 시작할 수 없습니다. FluidEQ를 다시 시작하고 다시 시도하십시오.',
   'remoteAudio.error.connection':
     '암호화된 오디오 연결이 중지되었습니다. FluidEQ는 계속해서 다른 컴퓨터를 찾고 있습니다. 해당 컴퓨터가 돌아오면 자동으로 다시 연결됩니다.',
+  'remoteAudio.sound.inSong': '노래 사운드 포함',
+  'remoteAudio.sound.inAlbum': '앨범 사운드 포함',
+  'remoteAudio.sound.outSong': '노래 사운드와 함께 전송',
+  'remoteAudio.sound.outAlbum': '앨범 사운드와 함께 전송',
+  'remoteAudio.sound.playsHere': '여기서 적용 중',
+  'remoteAudio.sound.ownPlays': '내 사운드 적용 중',
+  'remoteAudio.sound.eqOnly': 'EQ만',
+  'remoteAudio.sound.inHint':
+    '상대의 Auto EQ가 이 노래에 쓰는 사운드입니다. 이 노래나 앨범에 내 사운드를 저장하지 않았을 때만 여기서 적용됩니다.',
+  'remoteAudio.sound.outHint':
+    '내 Auto EQ가 이 노래에 쓰는 사운드가 노래와 함께 전송되어, 그 사운드가 없는 컴퓨터에서도 쓸 수 있습니다.',
 } satisfies Partial<Dictionary>;
 
 export default remoteAudio;

@@ -27,6 +27,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import type { IGameSoundState } from '../../common/gaming';
 import {
   gameProfileFor,
   gamingProfileOf,
@@ -51,6 +52,7 @@ import {
   useLoadedGame,
 } from './gameSoundStore';
 import { requestGameWatch } from './gameWatchRequest';
+import { useFeatureOn } from '../utils/features';
 
 export const GAME_FOREGROUND_CHANNEL = 'game-foreground';
 export const GAME_ENDED_CHANNEL = 'game-ended';
@@ -65,8 +67,14 @@ const isProgram = (value: unknown): value is IGameProgram =>
   typeof (value as IGameProgram).path === 'string' &&
   (value as IGameProgram).path !== '';
 
-/** The Gaming Lab's switch for the whole feature, kept in step. */
+/**
+ * The Gaming Lab's switch for the whole feature, kept in step — and off
+ * whenever the Gaming Lab part is switched off in the main menu, so nothing
+ * watches which program is in front and a game's sound goes back to the
+ * music's (`useGameSound`).
+ */
 export const useGamesEnabled = (): boolean => {
+  const isLabOn = useFeatureOn('games');
   const [enabled, setEnabled] = useState(readGamesEnabled);
   useEffect(() => {
     const changed = () => setEnabled(readGamesEnabled());
@@ -74,7 +82,7 @@ export const useGamesEnabled = (): boolean => {
     changed();
     return () => window.removeEventListener(GAME_PROFILES_CHANGED, changed);
   }, []);
-  return enabled;
+  return enabled && isLabOn;
 };
 
 /** The list, kept in step with every page that edits it. */
@@ -113,6 +121,9 @@ export interface IGameSwitch {
   game: string;
   icon?: string;
   kind: 'loaded' | 'restored';
+  profileId?: string;
+  copyName?: string;
+  profile?: IGameSoundState['profile'];
 }
 
 export interface IGameSound {
@@ -209,10 +220,18 @@ export const useGameSound = ({
   const announce = useCallback(
     (game: IGameProfile, kind: IGameSwitch['kind']) => {
       switches.current += 1;
+      const current = readLoadedGame();
+      const confirmed =
+        kind === 'loaded'
+          ? current.gameId === game.id
+          : current.gameId === undefined;
       setSwitched({
         kind,
         id: switches.current,
         game: game.name,
+        profileId: gamingProfileOf(game),
+        copyName: game.copyName,
+        profile: confirmed ? current.profile : undefined,
         ...(game.icon ? { icon: game.icon } : {}),
       });
     },

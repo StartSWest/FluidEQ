@@ -22,12 +22,16 @@ import defaultFluidEqContext from '__tests__/utils/mockFluidEqProvider';
 import type { IAudioEngineStatus } from '../../../common/audioEngine';
 import { DSP_DEFAULTS } from '../../../common/dsp/chain';
 import en from '../../../common/i18n/en';
+import { LiveAudioPicture } from '../../../renderer/audio/LiveAudioContext';
+import { createLiveFrameStore } from '../../../renderer/audio/liveFrameStore';
 import {
   claimPlayback,
   stopAllPlayback,
 } from '../../../renderer/audio/playbackOwner';
 import DspPanel from '../../../renderer/dsp/DspPanel';
 import {
+  DSP_LEVEL_SECTIONS,
+  DSP_OUTPUT_SECTIONS,
   DSP_PLAYBACK_SECTIONS,
   DSP_SECTIONS,
 } from '../../../renderer/dsp/sections';
@@ -38,6 +42,7 @@ import {
   refreshAudioEngineStatus,
   resetAudioEngineStatus,
 } from '../../../renderer/utils/useAudioEngineStatus';
+import { refreshTrebleDesigns } from '../../../renderer/utils/useTrebleDesigns';
 import {
   animationName,
   baseRules,
@@ -50,6 +55,20 @@ jest.mock('../../../renderer/utils/audioEngineApi', () => ({
   ...jest.requireActual('../../../renderer/utils/audioEngineApi'),
   getAudioEngineStatus: jest.fn(),
 }));
+// The EQ and Curve pages draw their graphs at the output's rate and in the
+// Treble choice, both asked of main: answered here, or each case's read
+// fails on the missing bridge and prints to the console mid-case.
+jest.mock('../../../renderer/utils/equalizerApi', () => ({
+  ...jest.requireActual('../../../renderer/utils/equalizerApi'),
+  readKnownAudioDevices: jest.fn(() => Promise.resolve([])),
+}));
+jest.mock('../../../renderer/utils/trebleDesignApi', () => ({
+  getTrebleDesigns: async () => ({ eq: 'precise', curves: 'precise' }),
+  setTrebleDesign: jest.fn(),
+}));
+// One answer for the whole window, asked before any case renders: left to
+// the first mount, it lands after that case ends and re-renders outside act.
+beforeAll(() => refreshTrebleDesigns());
 
 const APO_STATUS: IAudioEngineStatus = {
   engine: 'apo',
@@ -149,17 +168,34 @@ const pastTheLastBeat = (card: Element) => [
   ),
 ];
 
+/**
+ * The output's level as the app hands it to the page, silent here. The page
+ * always stands under the window's live audio, and the knob EQ's needles
+ * read it: rendered without one, that stage threw and took every case of
+ * this file down with it, which is how the file stood red from the day the
+ * stage landed.
+ */
+const SILENCE = createLiveFrameStore({
+  graphPoints: [],
+  isClipping: false,
+  outputLevels: [],
+  points: [],
+  waveform: [],
+});
+
 const renderPanel = () => {
   return render(
     <FluidEqProviderWrapper
       value={{ ...defaultFluidEqContext, isEnabled: true }}
     >
-      <DspPanel
-        settings={DSP_DEFAULTS}
-        onChange={() => undefined}
-        onCommit={() => undefined}
-        engineState="running"
-      />
+      <LiveAudioPicture frames={SILENCE}>
+        <DspPanel
+          settings={DSP_DEFAULTS}
+          onChange={() => undefined}
+          onCommit={() => undefined}
+          engineState="running"
+        />
+      </LiveAudioPicture>
     </FluidEqProviderWrapper>,
   );
 };
@@ -197,9 +233,14 @@ describe('a DSP processor page arriving', () => {
     expect(COLUMNS).toBeGreaterThan(0);
   });
 
-  it.each([...DSP_SECTIONS, ...DSP_PLAYBACK_SECTIONS])(
+  it.each([
+    ...DSP_LEVEL_SECTIONS,
+    ...DSP_SECTIONS,
+    ...DSP_OUTPUT_SECTIONS,
+    ...DSP_PLAYBACK_SECTIONS,
+  ])(
     '$id: the card holds still, every row arrives, and nothing arrives twice',
-    ({ id: section, labelKey }) => {
+    async ({ id: section, labelKey }) => {
       const { container } = renderPanel();
       const tab = Array.from(
         container.querySelectorAll<HTMLButtonElement>('.dsp-rail-tab'),
@@ -208,6 +249,9 @@ describe('a DSP processor page arriving', () => {
         throw new Error(`no rail tab for ${section}`);
       }
       fireEvent.click(tab);
+      // What a page reads as it opens (the Curve page's graph and lists, the
+      // output's rate) answers inside the case, never after it.
+      await act(async () => Promise.resolve());
       const card = container.querySelector('.dsp-stage > .dsp-card');
       if (!card) {
         throw new Error(`no card for ${section}`);

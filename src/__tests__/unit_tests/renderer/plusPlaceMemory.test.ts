@@ -44,8 +44,10 @@ const reload = () => {
 };
 
 describe('the place the Plus tab reopens on', () => {
-  it('is the Visualizers for somebody who never chose one', () => {
-    expect(reload().place()).toBe('visualizers');
+  // Featured, the Store's front: a first start and a start after Reset all
+  // settings (Ivan, 2026-12-15: "it needs to stand at featured").
+  it('is Featured for somebody who never chose one', () => {
+    expect(reload().place()).toBe('featured');
   });
 
   it.each(['studio', 'lighting', 'visualizers'] as const)(
@@ -70,15 +72,21 @@ describe('the place the Plus tab reopens on', () => {
     expect(reload().place()).toBe('visualizers');
   });
 
-  // The leaderboard was a place until 2026-10-21; a window left on it opens
-  // the gallery rather than an empty page.
-  it('opens the Visualizers when the leaderboard was the last place', () => {
+  // The leaderboard was a place until 2026-10-21, and the admin add-on's
+  // places were offered in development until 2.6: a window left on one opens
+  // the Store's front rather than an empty page.
+  it('opens Featured when an admin place was the last place', () => {
+    window.localStorage.setItem('fluideq.plusPlace', 'addon:admin-review');
+    expect(reload().place()).toBe('featured');
+  });
+
+  it('opens Featured when the leaderboard was the last place', () => {
     window.localStorage.setItem('fluideq.plusPlace', 'board');
-    expect(reload().place()).toBe('visualizers');
+    expect(reload().place()).toBe('featured');
   });
 
   it('ignores a remembered value that is not a place', () => {
     window.localStorage.setItem('fluideq.plusPlace', 'channels');
-    expect(reload().place()).toBe('visualizers');
+    expect(reload().place()).toBe('featured');
   });
 });

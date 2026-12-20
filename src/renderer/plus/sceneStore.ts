@@ -13,6 +13,7 @@ import {
   type TCheckoutOutcome,
   type TStarterOutcome,
   type TStoreFailure,
+  type TSuspensionRefundOutcome,
 } from 'common/sceneStore';
 import { getAccountSnapshot, subscribeAccount } from '../account/accountStore';
 import {
@@ -29,9 +30,10 @@ import {
  *
  * Main holds the answer (`plus/sceneOwnership.ts`) and pushes every change;
  * this asks it again when somebody is back at the window — focus, the page
- * shown again, the account changing — never on a clock. That is also how a
- * pack paid for in the browser arrives: coming back to the window is the
- * event, and main asks the server at every one until the balance moves.
+ * shown again, the account changing — never on a clock. A pack paid for in
+ * the browser arrives by itself: main hears the server's word that the
+ * credits moved (`plus/creditsPush.ts`) and pushes the new store here, and
+ * coming back to the window still asks, for a server that has not said.
  */
 
 interface ISceneStoreState {
@@ -130,6 +132,22 @@ export const buyScene = async (
   return outcome;
 };
 
+const starterClaims = new Set<() => void>();
+
+/**
+ * The starter credits claimed in this window, once per claim that the server
+ * took, after the store that holds them: the coin celebration's other way in
+ * (`CoinCelebration`), beside main's word that a payment arrived. Claimed
+ * from the welcome, the Scenes card or Get credits alike, since all three
+ * claim here.
+ */
+export const onStarterCreditsClaimed = (listener: () => void) => {
+  starterClaims.add(listener);
+  return () => {
+    starterClaims.delete(listener);
+  };
+};
+
 export const claimStarterCredits = async (): Promise<TStarterOutcome> => {
   bindAccount();
   const { owner } = state;
@@ -138,14 +156,42 @@ export const claimStarterCredits = async (): Promise<TStarterOutcome> => {
     .catch(() => undefined)) ?? { ok: false, reason: 'offline' };
   if (outcome.ok) {
     adoptStore(owner, outcome.store);
+    starterClaims.forEach((listener) => listener());
   }
   return outcome;
 };
 
+/** A suspended account's refund asked for; the store comes back with the ask in it. */
+export const requestSuspensionRefund =
+  async (): Promise<TSuspensionRefundOutcome> => {
+    bindAccount();
+    const { owner } = state;
+    const outcome: TSuspensionRefundOutcome = (await bridge()
+      ?.requestSuspensionRefund?.()
+      .catch(() => undefined)) ?? { ok: false, reason: 'offline' };
+    if (outcome.ok) {
+      adoptStore(owner, outcome.store);
+    }
+    return outcome;
+  };
+
+/**
+ * Notices read: gone from this window at once, and from every computer once
+ * the server hears it (main tells the window the store without them).
+ */
+export const dismissMemberNotices = async (ids: number[]): Promise<void> => {
+  if (ids.length === 0) {
+    return;
+  }
+  await bridge()
+    ?.dismissMemberNotices?.(ids)
+    .catch(() => undefined);
+};
+
 /**
  * Opens Stripe's page in the browser, in the window's language. The credits
- * arrive when the return page's "Back to FluidEQ" opens the app, or with the
- * window's next focus.
+ * arrive by themselves once the payment lands, the window in front or not;
+ * the return page's "Back to FluidEQ" and the window's next focus ask too.
  */
 export const checkoutCreditPack = async (
   packId: string,
@@ -154,6 +200,15 @@ export const checkoutCreditPack = async (
   (await bridge()
     ?.checkoutCreditPack?.(packId, locale)
     .catch(() => undefined)) ?? { ok: false, reason: 'offline' };
+
+/**
+ * How many credits a pack's payment brought, at the moment main sees it
+ * confirmed: once per purchase, never for a refresh or at launch
+ * (`sceneOwnership.onCreditsArrived`).
+ */
+export const onCreditsArrived = (
+  listener: (credits: number) => void,
+): (() => void) => bridge()?.onCreditsArrived?.(listener) ?? (() => {});
 
 /** How a pack's payment ended, once its return page has opened FluidEQ. */
 export const onCheckoutReturned = (
@@ -203,6 +258,15 @@ const snapshot = () => state;
 export const useSceneStore = (): ISceneStoreState =>
   useSyncExternalStore(subscribe, snapshot, snapshot);
 
+const NO_HELPERS: readonly string[] = [];
+// The list is the server's for everybody, so whichever account's answer is
+// held says it.
+const helpersNow = () => state.store?.fluideqHelpers ?? NO_HELPERS;
+
+/** FluidEQ's helper accounts (premium 0121), whose scenes are FluidEQ's own. */
+export const useFluidEqHelpers = (): readonly string[] =>
+  useSyncExternalStore(subscribe, helpersNow, helpersNow);
+
 /**
  * Plus asked of the entitlement store, which every caller here already
  * subscribes to through `useSyncExternalStore` below.
@@ -238,6 +302,30 @@ export const useOwnsLook = (lookId: string): boolean =>
     subscribeBoth,
     () => ownsLookNow(lookId),
     () => ownsLookNow(lookId),
+  );
+
+/**
+ * Whether the look is this account's for good — its own, or got with a
+ * credit — whatever Plus does: the same rule with Plus left out. A scene that
+ * plays only through Plus stops when Plus ends, so it never says "Yours for
+ * good" and wears the Plus mark instead (Ivan's pick, 2026-11-28: owned
+ * wins).
+ */
+export const keepsLookNow = (lookId: string): boolean => {
+  const owner = ownerNow();
+  return mayPlayLook({
+    lookId,
+    accountId: owner || undefined,
+    plus: false,
+    store: state.owner === owner ? state.store : undefined,
+  });
+};
+
+export const useKeepsLook = (lookId: string): boolean =>
+  useSyncExternalStore(
+    subscribe,
+    () => keepsLookNow(lookId),
+    () => keepsLookNow(lookId),
   );
 
 const subscribeLamps = (listener: () => void) => {

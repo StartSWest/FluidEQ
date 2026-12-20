@@ -5,13 +5,20 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { useEffect, useRef } from 'react';
-import { readTextInk } from '../utils/theme';
+import { readInk, readTextInk } from '../utils/theme';
 import { IBassPunchSettings } from '../../common/dsp/chain';
 import LiveFigure from '../components/LiveFigure';
 import { useTranslation } from '../utils/I18nContext';
 import { readDspBassPunchActivity } from './store';
 import { IGraphLoopFrame, startGraphLoop } from './graphLoop';
-import { BASE_CURVE_CSS, baseCurveInk, SKY_CSS, skyInk } from './dspInks';
+import {
+  AMBER_CSS,
+  amberInk,
+  BASE_CURVE_CSS,
+  baseCurveInk,
+  SKY_CSS,
+  skyInk,
+} from './dspInks';
 import writeLiveText from '../utils/liveText';
 import useCanvasSize from './useCanvasSize';
 
@@ -103,9 +110,6 @@ const DUCK_GRID_DB = [0, -3, -6];
  */
 const GRAPH_FONT =
   '11px -apple-system, BlinkMacSystemFont, "Segoe UI", Ubuntu, Cantarell, "Noto Sans", "DejaVu Sans", sans-serif';
-
-/** The rack's existing inks. Amber is the event, teal the state, blue the cut. */
-const TRANSIENT_INK = '255, 176, 89';
 
 /**
  * The larger of two signed gains, by magnitude.
@@ -279,8 +283,7 @@ const DspBassPunchGraph = ({ bassPunch }: IDspBassPunchGraphProps) => {
       context.textAlign = 'right';
       LOW_GRID_DB.forEach((db) => {
         const line = Math.round(lowY(db)) + 0.5;
-        context.strokeStyle =
-          db === 0 ? 'rgba(255,255,255,0.14)' : 'rgba(255,255,255,0.05)';
+        context.strokeStyle = db === 0 ? readInk(0.14) : readInk(0.05);
         context.beginPath();
         context.moveTo(PAD_L, line);
         context.lineTo(width - PAD_R, line);
@@ -290,8 +293,7 @@ const DspBassPunchGraph = ({ bassPunch }: IDspBassPunchGraphProps) => {
       });
       DUCK_GRID_DB.forEach((db) => {
         const line = Math.round(duckY(db)) + 0.5;
-        context.strokeStyle =
-          db === 0 ? 'rgba(255,255,255,0.14)' : 'rgba(255,255,255,0.05)';
+        context.strokeStyle = db === 0 ? readInk(0.14) : readInk(0.05);
         context.beginPath();
         context.moveTo(PAD_L, line);
         context.lineTo(width - PAD_R, line);
@@ -306,7 +308,7 @@ const DspBassPunchGraph = ({ bassPunch }: IDspBassPunchGraphProps) => {
       for (let second = WINDOW_MS / 1_000 - 1; second >= 1; second -= 1) {
         const x = PAD_L + plotWidth * (1 - (second * 1_000) / WINDOW_MS);
         const line = Math.round(x) + 0.5;
-        context.strokeStyle = 'rgba(255,255,255,0.05)';
+        context.strokeStyle = readInk(0.05);
         context.beginPath();
         context.moveTo(line, PAD_T);
         context.lineTo(line, height - PAD_B);
@@ -380,7 +382,7 @@ const DspBassPunchGraph = ({ bassPunch }: IDspBassPunchGraphProps) => {
       // Over the traces rather than under them: unity is the line every one of
       // these three numbers is read against, and a filled area that covered it
       // would take away the thing being compared to.
-      context.strokeStyle = 'rgba(255,255,255,0.22)';
+      context.strokeStyle = readInk(0.22);
       context.lineWidth = 1;
       [lowCentreY, duckTopY].forEach((y) => {
         const line = Math.round(y) + 0.5;
@@ -401,6 +403,8 @@ const DspBassPunchGraph = ({ bassPunch }: IDspBassPunchGraphProps) => {
        * persist between samples.
        */
       const stemWidth = Math.max(2, (plotWidth / (HISTORY - 1)) * 0.45);
+      // The rack's existing inks: amber the event, teal the state, blue the cut.
+      const transientInk = amberInk();
       runs.forEach(([from, to]) => {
         for (let index = from; index <= to; index += 1) {
           const db = transients.current[sampleAt(index)];
@@ -410,14 +414,14 @@ const DspBassPunchGraph = ({ bassPunch }: IDspBassPunchGraphProps) => {
           if (Math.abs(db) >= SILENT_DB) {
             const top = lowY(db);
             const x = columnX(index) - stemWidth / 2;
-            context.fillStyle = `rgba(${TRANSIENT_INK},0.55)`;
+            context.fillStyle = `rgba(${transientInk},0.55)`;
             context.fillRect(
               x,
               Math.min(top, lowCentreY),
               stemWidth,
               Math.abs(lowCentreY - top),
             );
-            context.fillStyle = `rgba(${TRANSIENT_INK},0.95)`;
+            context.fillStyle = `rgba(${transientInk},0.95)`;
             context.fillRect(x, Math.round(top) - 1, stemWidth, 2);
           }
         }
@@ -542,7 +546,7 @@ const DspBassPunchGraph = ({ bassPunch }: IDspBassPunchGraphProps) => {
         <li className="dsp-eq-legend-item">
           <span
             className="dsp-eq-legend-mark is-dashed"
-            style={{ color: `rgb(${TRANSIENT_INK})` }}
+            style={{ color: AMBER_CSS }}
           />
           {t('dsp.bassPunch.attack')}
           <span className="dsp-eq-legend-scale">

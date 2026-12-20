@@ -16,39 +16,42 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-import {
-  CSSProperties,
-  type ReactNode,
-  useEffect,
-  useRef,
-  useState,
-} from 'react';
+import { CSSProperties, type ReactNode, useEffect } from 'react';
 import { OWN_GROUP_TITLE, SETTINGS_GROUP_TITLE } from 'common/settingsGroups';
 import { TranslationKey } from '../../common/i18n';
 import { useTranslation } from '../utils/I18nContext';
-import useExitAnimation from '../utils/useExitAnimation';
-import { WallpaperMenuAction } from '../wallpaper/WallpaperControls';
+import AnchoredMenu from '../widgets/AnchoredMenu';
+import useChatPopover from '../studio/chat/useChatPopover';
+import { setWaveOrientation } from '../utils/graphWaveOrientation';
+import ViewMenuSwitch from './ViewMenuSwitch';
+import GraphScaleChoices, { ChoiceRow } from './GraphScaleChoices';
 import {
-  GRAPH_CONTENTS_LABEL,
+  LOOK_BAR_EXIT,
+  LOOK_BAR_GAP,
+  claimLookBarEditor,
+  useLookBar,
+  useLookBarEditorOwner,
+} from './lookBar';
+import useLookBarFrame, { LOOK_BAR_MIN_HEIGHT } from './lookBarFrame';
+import { FluidWallpapersMenuLine } from '../fluidWallpapers/FluidWallpapersPointers';
+import {
   MIN_GRAPH_WAVE_HEIGHT,
   toggleGraphBandLabels,
+  toggleGraphLegend,
   useGraphBandLabelsHidden,
-  TGraphContents,
+  useGraphLegendHidden,
   TGraphCurve,
   TGraphView,
   TWaveOrientation,
 } from '../utils/graphStyle';
-import {
-  Group,
-  Icon,
-  useFoldedGroups,
-  useViewMenuPlacement,
-} from './GraphViewMenuFrame';
-import SceneParamMenu from './SceneParamMenu';
-import SceneResponseMenu from './SceneResponseMenu';
+import { Group, Icon, useFoldedGroups } from './GraphViewMenuFrame';
 import ScenePerformanceMenu from './ScenePerformanceMenu';
+import SceneCameraMenu from './SceneCameraMenu';
 import BackdropAppearanceControls from './BackdropAppearanceControls';
+import ScenePanelsControls from './ScenePanelsControls';
 import { PERCENT_SNAPS, snapPercent } from '../utils/percentSnaps';
+import rangeFill from '../utils/rangeFill';
+import windowCapabilities from '../utils/windowCapabilities';
 
 /**
  * How big the graph is, what it shows, and how to say either from the keyboard.
@@ -82,23 +85,15 @@ interface IGraphViewMenuProps {
   curveToggles: readonly { curve: TGraphCurve; label: string }[];
   hiddenCurves: readonly TGraphCurve[];
   onToggleCurve: (curve: TGraphCurve) => void;
-  /**
-   * Which of the five arrangements the plot is in, so the row can say so.
-   *
-   * One of them quiets the EQ curve, which no switch below reaches, so this row
-   * is the only way in and had to stop being anonymous.
-   */
-  contents: TGraphContents;
-  /** Walks the five states the switches below only partly add up to. */
-  onCycleContents: () => void;
   isGridHidden: boolean;
   onToggleGrid: () => void;
-  isCoverageHidden: boolean;
-  onToggleCoverage: () => void;
   isMeterHidden: boolean;
   onToggleMeter: () => void;
-  isTitlebarWaveHidden: boolean;
-  onToggleTitlebarWave: () => void;
+  /**
+   * Whether the level meter is on screen to be switched: never in full
+   * screen, which hides the side bar it stands in.
+   */
+  isMeterOffered?: boolean;
   waveHeight: number;
   onChangeWaveHeight: (next: number) => void;
   wavePosition: number;
@@ -110,7 +105,6 @@ interface IGraphViewMenuProps {
    */
   onRestoreWave?: () => void;
   waveOrientation: TWaveOrientation;
-  onCycleOrientation: () => void;
   /**
    * How much of what is behind the card shows through, and how hard it is
    * blurred. Meaningful in both of the larger modes, and offered in both.
@@ -121,9 +115,6 @@ interface IGraphViewMenuProps {
   onChangeOverlayBlur: (next: number) => void;
   minOverlayOpacity: number;
   maxOverlayBlur: number;
-  /** Whether full screen keeps FluidEQ's own top bar. Full screen only. */
-  hasTopBar: boolean;
-  onToggleTopBar: () => void;
   /**
    * The Plus visualizer on the plot, if one is: the menu then carries its
    * attack and release, and the wave's height and position in every mode, and
@@ -136,18 +127,36 @@ interface IGraphViewMenuProps {
   backdropControls?: ReactNode;
 }
 
-/** Names the state the next press moves to, since three states cycle. */
-const ORIENTATION_LABEL: Record<TWaveOrientation, TranslationKey> = {
-  up: 'graph.orientation.down',
-  down: 'graph.orientation.mirror',
-  mirrored: 'graph.orientation.centre',
-  centred: 'graph.orientation.up',
+/**
+ * The wave's four directions, each by its own short name, its hint saying
+ * what it does. It was one row that stepped through them and named the next
+ * one, which read as a fifth state (Ivan, 2026-12-17: "the mirror one is
+ * confusing for the user, make a radio group so the user can pick one of the
+ * modes more easily").
+ */
+const ORIENTATION_CHOICE: Record<TWaveOrientation, TranslationKey> = {
+  up: 'graph.orientation.choice.up',
+  down: 'graph.orientation.choice.down',
+  mirrored: 'graph.orientation.choice.mirrored',
+  centred: 'graph.orientation.choice.centred',
 };
 
-const VIEW_LABEL: Record<TGraphView, TranslationKey> = {
-  normal: 'graph.view.normal',
-  expanded: 'graph.view.expanded',
-  fullscreen: 'graph.view.fullscreen',
+/**
+ * The four in the order the row shows them. The menu's own list: the look
+ * stills hash the store's (`lookStillsFresh`), and every drawing reads it.
+ */
+const ORIENTATION_ORDER: readonly TWaveOrientation[] = [
+  'up',
+  'down',
+  'mirrored',
+  'centred',
+];
+
+const ORIENTATION_HINT: Record<TWaveOrientation, TranslationKey> = {
+  up: 'graph.orientation.up',
+  down: 'graph.orientation.down',
+  mirrored: 'graph.orientation.mirror',
+  centred: 'graph.orientation.centre',
 };
 
 const GraphViewMenu = ({
@@ -160,64 +169,57 @@ const GraphViewMenu = ({
   curveToggles,
   hiddenCurves,
   onToggleCurve,
-  contents,
-  onCycleContents,
   isGridHidden,
   onToggleGrid,
-  isCoverageHidden,
-  onToggleCoverage,
   isMeterHidden,
   onToggleMeter,
-  isTitlebarWaveHidden,
-  onToggleTitlebarWave,
+  isMeterOffered = true,
   waveHeight,
   onChangeWaveHeight,
   wavePosition,
   onChangeWavePosition,
   onRestoreWave,
   waveOrientation,
-  onCycleOrientation,
   overlayOpacity,
   onChangeOverlayOpacity,
   overlayBlur,
   onChangeOverlayBlur,
   minOverlayOpacity,
   maxOverlayBlur,
-  hasTopBar,
-  onToggleTopBar,
   sceneLookId,
   hasPlaybackBackdrop = false,
   backdropControls,
 }: IGraphViewMenuProps) => {
   const { t } = useTranslation();
   const bandLabelsHidden = useGraphBandLabelsHidden();
+  const legendHidden = useGraphLegendHidden();
   // A Plus visualizer ignores the orientation, so a centred wave locks
   // nothing there.
   const isWavePositionLocked =
     isWaveHidden || (!sceneLookId && waveOrientation === 'centred');
-  const [isOpen, setIsOpen] = useState(false);
+  // Opened from the graph's bar and one panel with it, as Edit look is
+  // (`lookBar.ts`; Ivan, 2026-12-17: "this menu to also come from the pane
+  // like edit look"): the bar widens and the menu unrolls out of it. It hung
+  // from its button as a list of its own.
+  const bar = useLookBar();
+  const popover = useChatPopover(bar?.editor.anchor ?? null);
+  const { isOpen } = popover;
+  const owner = useLookBarEditorOwner();
+  const frame = useLookBarFrame(isOpen);
   // Which groups are folded away, kept between openings (`readFolded`).
-  const { folded, groupProps } = useFoldedGroups();
-  const rootRef = useRef<HTMLDivElement>(null);
-  /** The list itself, so its height is measured rather than guessed. */
-  const menuRef = useRef<HTMLDivElement>(null);
-  // Folds back towards the button when it closes, as every other menu does,
-  // rather than blinking out (`menu-out`).
-  const exit = useExitAnimation(isOpen, 'menu-out', menuRef);
-  const placement = useViewMenuPlacement(rootRef, menuRef, isOpen, folded);
-
-  useEffect(() => {
-    if (!isOpen) {
-      return undefined;
+  const { groupProps } = useFoldedGroups();
+  const setIsOpen = (next: boolean) => {
+    if (next !== isOpen) {
+      popover.toggle();
     }
-    const handlePointerDown = (event: PointerEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) {
-        setIsOpen(false);
-      }
-    };
-    window.addEventListener('pointerdown', handlePointerDown);
-    return () => window.removeEventListener('pointerdown', handlePointerDown);
-  }, [isOpen]);
+  };
+  // The bar's editor side is one menu's at a time: Edit look taking it
+  // shuts this.
+  useEffect(() => {
+    if (isOpen && owner !== 'view') {
+      popover.close();
+    }
+  }, [isOpen, owner, popover]);
 
   // The mode rows close the menu; the style rows do not. Changing the size of
   // the screen is a thing you do once and then want to look at the result of,
@@ -230,57 +232,53 @@ const GraphViewMenu = ({
   };
 
   return (
-    <div className="graph-view-menu" ref={rootRef}>
+    <div className="graph-view-menu">
+      {/* "View" in every mode: whether the graph has the screen is the
+          row's own full-screen icon now (`FullScreenToggles`), so the menu's
+          name no longer turns into "Full screen" while it does (Ivan,
+          2026-11-16: "the same as the Karaoke"). */}
       <button
         type="button"
-        className={`graph-solo${view !== 'normal' ? ' is-on' : ''}`}
+        className="graph-solo"
         aria-haspopup="menu"
         aria-expanded={isOpen}
-        onClick={() => setIsOpen((open) => !open)}
+        ref={popover.setAnchor}
+        onClick={() => {
+          if (!isOpen) {
+            claimLookBarEditor('view');
+          }
+          popover.toggle();
+        }}
         title={t('graph.view.title')}
       >
-        {t(VIEW_LABEL[view])}
+        {t('graph.view.normal')}
         <svg className="arrow" viewBox="0 0 10 6" aria-hidden>
           <path d="M1 1l4 4 4-4" />
         </svg>
       </button>
 
-      {exit.present && (
-        <div
-          className={`graph-view-menu__list${
-            placement.isAbove ? ' is-above' : ''
-          }${placement.isLeftAligned ? ' is-left' : ''}`}
-          ref={menuRef}
-          style={{
-            maxHeight: placement.maxHeight ?? 'none',
-            overflowY: placement.maxHeight ? 'auto' : 'visible',
-          }}
-          role="menu"
-          data-closing={exit.closing ? '' : undefined}
-          inert={exit.closing}
-          onAnimationEnd={exit.onAnimationEnd}
-        >
+      <AnchoredMenu
+        anchor={bar ? bar.editor.anchor : popover.anchor}
+        isOpen={isOpen}
+        className={`graph-view-menu__list scene-look-menu${
+          bar ? ` ${bar.editor.className}` : ''
+        }`}
+        ariaLabel={t('graph.view.title')}
+        align={bar ? 'center' : undefined}
+        frame={bar ? frame : undefined}
+        frameGap={bar ? LOOK_BAR_GAP : undefined}
+        minFrameHeight={LOOK_BAR_MIN_HEIGHT}
+        fitFrame
+        onPlace={bar?.editor.onPlace}
+        exitName={bar ? LOOK_BAR_EXIT : undefined}
+        style={bar?.editor.style}
+      >
+        <div className="scene-look-menu__scroll graph-view-menu__groups">
           <Group
             title={t(OWN_GROUP_TITLE.graph)}
             // eslint-disable-next-line react/jsx-props-no-spreading -- three props of one group, named together
             {...groupProps('own', true)}
           >
-            <button
-              type="button"
-              role="menuitemradio"
-              aria-checked={view === 'expanded'}
-              className={view === 'expanded' ? 'is-on' : undefined}
-              onClick={choose(() =>
-                onChangeView(view === 'expanded' ? 'normal' : 'expanded'),
-              )}
-            >
-              <Icon>
-                <path d="M2.5 4.5h11v7h-11z" />
-                <path d="M5.5 7.2L3.6 8l1.9.8M10.5 7.2L12.4 8l-1.9.8" />
-              </Icon>
-              <span>{t('graph.view.expand')}</span>
-              <kbd>Ctrl+S</kbd>
-            </button>
             <button
               type="button"
               role="menuitemradio"
@@ -298,34 +296,15 @@ const GraphViewMenu = ({
             </button>
 
             {backdropControls}
+            {/* The EQ page's panels over a Plus scene behind them: how much
+                of the picture comes through, and how blurred. */}
+            {view === 'normal' && sceneLookId && <ScenePanelsControls />}
             {view !== 'normal' && (
               <>
-                {/* One switch for the whole bar rather than one per piece. The
-                  parts of it are not independently useful — a waveform with no
-                  creature beside it is the same bar with a hole in it.
-
-                  Full screen alone, this one: it is the mode that takes the
-                  app's own chrome away, so it is the only one with a top bar to
-                  argue about. */}
-                {view === 'fullscreen' && (
-                  <button
-                    type="button"
-                    role="menuitemcheckbox"
-                    aria-checked={hasTopBar}
-                    onClick={choose(onToggleTopBar)}
-                  >
-                    <Icon>
-                      <path d="M2.5 2.5h11v11h-11z" />
-                      <path d="M2.5 6h11" />
-                    </Icon>
-                    <span>
-                      {t(hasTopBar ? 'graph.hide' : 'graph.show', {
-                        item: t('graph.item.topBar'),
-                      })}
-                    </span>
-                  </button>
-                )}
-
+                {/* The header's and the transport's pins are the row's own
+                    icons now, beside full screen (`FullScreenToggles`), as on
+                    every page; they were two switches here, in this menu
+                    alone. */}
                 {/* Karaoke keeps its independent scenery behind every look.
                     Elsewhere a Plus scene plays alone, so there is no picture
                     behind it to see through to or blur. */}
@@ -341,9 +320,9 @@ const GraphViewMenu = ({
                 )}
               </>
             )}
-            {sceneLookId && (
-              <WallpaperMenuAction
-                lookId={sceneLookId}
+            {sceneLookId && windowCapabilities().wallpapersApp && (
+              <FluidWallpapersMenuLine
+                sceneLookId={sceneLookId}
                 onChoose={() => setIsOpen(false)}
               />
             )}
@@ -354,185 +333,75 @@ const GraphViewMenu = ({
             // eslint-disable-next-line react/jsx-props-no-spreading -- three props of one group, named together
             {...groupProps('picture')}
           >
-            {/* The key that walks the group, given a row of its own.
+            {/* Every curve the plot draws, and the EQ's labels, a switch of its
+              own, like the wave's and the grid's below (Ivan, 2026-11-16: "do
+              the curves like the wave and grid thing"). Data-driven like the
+              strip above the graph, in the order APO applies the layers; none
+              over a look that draws no curves. Ctrl+W still walks their
+              arrangements from the keyboard, Ctrl+S back. */}
+            {curveToggles.map(({ curve, label }) => (
+              <ViewMenuSwitch
+                key={curve}
+                icon={
+                  <path d="M1.5 11c2.2 0 3-6 5.2-6s3 6 5.2 6 2.6-3 2.6-3" />
+                }
+                name={label}
+                isOn={!hiddenCurves.includes(curve)}
+                isDisabled={!isResponseAvailable}
+                onToggle={() => onToggleCurve(curve)}
+              />
+            ))}
+            {curveToggles.length > 0 && (
+              <ViewMenuSwitch
+                icon={<path d="M2 2.5h12v7H9l-3 3v-3H2zM5 5h6M5 7h4" />}
+                name={t('graph.switch.eqLabels')}
+                isOn={!bandLabelsHidden}
+                isDisabled={!isResponseAvailable}
+                onToggle={toggleGraphBandLabels}
+              />
+            )}
+            {/* The corner block naming the curves (`GraphCornerLegend`), its
+              switch beside the EQ labels' (Ivan, 2026-11-16). */}
+            {curveToggles.length > 0 && (
+              <ViewMenuSwitch
+                icon={
+                  <path d="M2.5 4h2M2.5 8h2M2.5 12h2M7 4h6.5M7 8h6.5M7 12h6.5" />
+                }
+                name={t('graph.switch.legend')}
+                isOn={!legendHidden}
+                isDisabled={!isResponseAvailable}
+                onToggle={toggleGraphLegend}
+              />
+            )}
 
-              Ctrl+W moves between five arrangements of the switches under it, so
-              printing it beside any one of them would promise it did only that
-              — and leaving it off the menu entirely, which is what happened
-              before, left the app's most-used graph shortcut written down
-              nowhere.
-
-              It names the state it is in rather than only the action, and that
-              is not decoration. One of the five — "Layers over wave" — cannot
-              be built out of the switches below at all; it quiets the EQ curve,
-              and nothing else in the app has a control for that. So this row is
-              the only way to reach it, and a row reading "Cycle what is shown"
-              gave no hint that there was anywhere to get to.
-
-              It does not close the menu, unlike the mode rows above. Five
-              states walked one press at a time is the same comparing gesture
-              the style rows make, and closing after each would mean reopening
-              the menu four times to see the fourth one. */}
-            <button
-              type="button"
-              disabled={!isResponseAvailable}
-              onClick={onCycleContents}
-            >
-              <Icon>
-                <path d="M13.5 6.5A5.5 5.5 0 1 0 14 9" />
-                <path d="M13.8 2.6v4h-4" />
-              </Icon>
-              <span>
-                {t('graph.showing', {
-                  content: t(GRAPH_CONTENTS_LABEL[contents]),
-                })}
-              </span>
-              <kbd>Ctrl+W</kbd>
-            </button>
-
-            {/* The same response switches as the strip above the graph, in the
-              same order APO applies them. Keeping the menu data-driven means
-              an appearing or bypassed layer changes both surfaces together. */}
-            {curveToggles.map(({ curve, label }) => {
-              const isHidden = hiddenCurves.includes(curve);
-              return (
-                <button
-                  type="button"
-                  role="menuitemcheckbox"
-                  aria-checked={isHidden}
-                  disabled={!isResponseAvailable}
-                  key={curve}
-                  onClick={choose(() => onToggleCurve(curve))}
-                >
-                  <Icon>
-                    <path d="M1.5 11c2.2 0 3-6 5.2-6s3 6 5.2 6 2.6-3 2.6-3" />
-                  </Icon>
-                  <span>
-                    {t(isHidden ? 'graph.show' : 'graph.hide', { item: label })}
-                  </span>
-                </button>
-              );
-            })}
-
-            {/* No `is-on` on the drawing switches below, unlike the modes above.
-              Their labels already flip — "Hide the wave" becomes "Show the
-              wave" — so colouring them as well states the same thing twice, and
-              it picked out rows in a colour the rest of the menu never uses for
-              no reason a reader could work out. The modes keep it because their
-              labels do *not* change and something has to say which of the two
-              you are in.
-
-              Solo — the wave with every curve dropped — had a row here and no
-              longer does. It is the last stop of the cycle above, one press
-              away, and as a switch of its own it was the odd one out: the other
-              two say which single drawing they take away, where solo took away
-              five of them and was named for the one it kept. */}
-            <button
-              type="button"
-              role="menuitemcheckbox"
-              aria-checked={bandLabelsHidden}
-              disabled={!isResponseAvailable}
-              onClick={choose(toggleGraphBandLabels)}
-            >
-              <Icon>
-                <path d="M2 2.5h12v7H9l-3 3v-3H2zM5 5h6M5 7h4" />
-              </Icon>
-              <span>
-                {t(bandLabelsHidden ? 'graph.show' : 'graph.hide', {
-                  item: t('graph.item.eqLabels'),
-                })}
-              </span>
-            </button>
-            <button
-              type="button"
-              role="menuitemcheckbox"
-              aria-checked={isWaveHidden}
-              disabled={!isResponseAvailable}
-              onClick={choose(onToggleWave)}
-            >
-              <Icon>
+            <ViewMenuSwitch
+              icon={
                 <path d="M1.5 8c1.6 0 1.6-4 3.2-4s1.6 8 3.2 8 1.6-8 3.2-8 1.6 4 3.2 4" />
-              </Icon>
-              <span>
-                {t(isWaveHidden ? 'graph.show' : 'graph.hide', {
-                  item: t('graph.item.wave'),
-                })}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              role="menuitemcheckbox"
-              aria-checked={isTitlebarWaveHidden}
-              onClick={choose(onToggleTitlebarWave)}
-            >
-              <Icon>
-                <path d="M1.5 8h2l2-4 2 8 2-6 1.5 2h2" />
-              </Icon>
-              <span>
-                {t(isTitlebarWaveHidden ? 'graph.show' : 'graph.hide', {
-                  item: t('graph.item.topWave'),
-                })}
-              </span>
-            </button>
+              }
+              name={t('graph.switch.wave')}
+              isOn={!isWaveHidden}
+              isDisabled={!isResponseAvailable}
+              onToggle={onToggleWave}
+            />
 
             {/* The paper, rather than what is drawn on it. Solo above hides the
               other curves and keeps the scale, which is what reading a trace
               needs; this takes the scale away too, for when the graph has
               stopped being a measurement and become a visualiser. */}
-            <button
-              type="button"
-              role="menuitemcheckbox"
-              aria-checked={isGridHidden}
-              onClick={choose(onToggleGrid)}
-            >
-              <Icon>
-                <path d="M2.5 2.5h11v11h-11z" />
-                <path d="M6.2 2.5v11M9.8 2.5v11M2.5 6.2h11M2.5 9.8h11" />
-              </Icon>
-              <span>
-                {t(isGridHidden ? 'graph.show' : 'graph.hide', {
-                  item: t('graph.item.grid'),
-                })}
-              </span>
-              <kbd>Ctrl+G</kbd>
-            </button>
-
-            {/* Beside the grid because it is the same kind of switch: furniture
-              belonging to the measurement rather than to the sound.
-
-              No shortcut of its own, but the cycle above does reach it now —
-              "Clean" is its fourth stop. That is not the cycle getting longer:
-              it still has five states, because "Clean" took the place of one
-              that only changed the weight of a line. So hidden here no longer
-              stays hidden whatever the cycle does; stepping off "Clean" brings
-              the columns back.
-
-              This switch is still the way in and out of that one state without
-              walking the other four, and it is exactly reversible — it moves
-              this flag and nothing else, so showing the columns again puts back
-              whichever state was underneath, quiet EQ line and all.
-
-              The progress bars along the foot are not covered by this — see
-              `useGraphCoverageHidden`. */}
-            <button
-              type="button"
-              role="menuitemcheckbox"
-              aria-checked={isCoverageHidden}
-              // A Plus visualizer never draws the bands, so over one this has
-              // nothing to switch.
-              disabled={!isResponseAvailable || sceneLookId !== undefined}
-              onClick={choose(onToggleCoverage)}
-            >
-              <Icon>
-                <path d="M2.5 3.5h3v9h-3zM6.5 3.5h3v9h-3zM10.5 3.5h3v9h-3z" />
-              </Icon>
-              <span>
-                {t(isCoverageHidden ? 'graph.show' : 'graph.hide', {
-                  item: t('graph.item.bands'),
-                })}
-              </span>
-            </button>
+            <ViewMenuSwitch
+              icon={
+                <path d="M2.5 2.5h11v11h-11zM2.5 6.2h11M2.5 9.8h11M6.2 2.5v11M9.8 2.5v11" />
+              }
+              name={t('graph.switch.grid')}
+              isOn={!isGridHidden}
+              onToggle={onToggleGrid}
+            />
+            {/* The scale the grid is drawn to, under the grid's own switch:
+              the frequency range and the analyser's slope. */}
+            <GraphScaleChoices
+              isGridHidden={isGridHidden}
+              hasScene={Boolean(sceneLookId)}
+            />
 
             {/* The meter is not on the plot, and it is here anyway.
               This menu is where every "show me less" switch already lives, and
@@ -541,21 +410,17 @@ const GraphViewMenu = ({
               rather than per mode: the sidebar is the same in all three, so a
               control that came back on a mode change would only ever be
               surprising. */}
-            <button
-              type="button"
-              role="menuitemcheckbox"
-              aria-checked={isMeterHidden}
-              onClick={choose(onToggleMeter)}
-            >
-              <Icon>
-                <path d="M5 3.5h2v9H5zM9 3.5h2v9H9z" />
-              </Icon>
-              <span>
-                {t(isMeterHidden ? 'graph.show' : 'graph.hide', {
-                  item: t('graph.item.meter'),
-                })}
-              </span>
-            </button>
+            {/* Not in full screen, where the meter is not shown (Ivan,
+                2026-11-18: "the level meter is not an option in full screen
+                on any view, because we don't show the meter there"). */}
+            {isMeterOffered && (
+              <ViewMenuSwitch
+                icon={<path d="M6 13.5V2.5h4v11zM6 8.5h4" />}
+                name={t('graph.switch.meter')}
+                isOn={!isMeterHidden}
+                onToggle={onToggleMeter}
+              />
+            )}
 
             {/* Continuous controls replace the three-stop Ctrl+B size mode. The
               old control mixed plot margins with wave amplitude, which made
@@ -613,6 +478,11 @@ const GraphViewMenu = ({
                       max={100}
                       step={1}
                       value={Math.round(waveHeight * 100)}
+                      style={rangeFill(
+                        Math.round(waveHeight * 100),
+                        MIN_GRAPH_WAVE_HEIGHT * 100,
+                        100,
+                      )}
                       disabled={isWaveHidden}
                       onChange={(event) =>
                         onChangeWaveHeight(
@@ -647,6 +517,7 @@ const GraphViewMenu = ({
                     max={100}
                     step={1}
                     value={Math.round(wavePosition * 100)}
+                    style={rangeFill(Math.round(wavePosition * 100), 0, 100)}
                     disabled={isWavePositionLocked}
                     onChange={(event) =>
                       onChangeWavePosition(Number(event.target.value) / 100)
@@ -686,29 +557,37 @@ const GraphViewMenu = ({
               </>
             )}
 
-            {/* Four states, so it cycles and names the one it will go to next
-              rather than the one you are in. Every look is drawn from the same
-              points, so this flips all forty at once. */}
-            {/* Nothing to turn over when there is no wave. Greyed rather than
-              removed, so the row does not appear and vanish as the wave is
-              switched — and so the reason it is unavailable is legible from
-              the row directly above it. */}
-            {/* Not for a Plus visualizer: it is built around its own band
-              and takes the wave's height and position, never its
-              orientation, which turned a scene upside down or halved it. */}
+            {/* Nothing to turn over when there is no wave: greyed rather
+              than removed, so the row does not come and go as the wave is
+              switched. Not for a Plus visualizer: it is built around its own
+              band and takes the wave's height and position, never its
+              orientation, which turned a scene upside down or halved it.
+              Ctrl+I still steps through the four. */}
             {!sceneLookId && (
-              <button
-                type="button"
-                role="menuitem"
-                disabled={isWaveHidden}
-                onClick={onCycleOrientation}
+              <ChoiceRow
+                icon={<path d="M2 8h12M5 5l-3 3 3 3M11 5l3 3-3 3" />}
+                name={t('graph.orientation.title')}
               >
-                <Icon>
-                  <path d="M2 8h12M5 5l-3 3 3 3M11 5l3 3-3 3" />
-                </Icon>
-                <span>{t(ORIENTATION_LABEL[waveOrientation])}</span>
-                <kbd>Ctrl+I</kbd>
-              </button>
+                {ORIENTATION_ORDER.map((choice) => {
+                  const isChosen = waveOrientation === choice;
+                  return (
+                    <button
+                      key={choice}
+                      type="button"
+                      role="radio"
+                      aria-checked={isChosen}
+                      className={`segmented__option${
+                        isChosen ? ' is-selected' : ''
+                      }`}
+                      title={`${t(ORIENTATION_HINT[choice])} (Ctrl+I)`}
+                      disabled={isWaveHidden}
+                      onClick={() => setWaveOrientation(choice)}
+                    >
+                      {t(ORIENTATION_CHOICE[choice])}
+                    </button>
+                  );
+                })}
+              </ChoiceRow>
             )}
           </Group>
 
@@ -743,23 +622,18 @@ const GraphViewMenu = ({
               <kbd>Ctrl+Space</kbd>
             </button>
 
-            {/* And its own controls, whatever this one declares: the Studio
-              side of the glass for whoever is watching. Drawn only for a
-              visualizer that has any. */}
-            {sceneLookId && <SceneParamMenu lookId={sceneLookId} />}
-
-            {/* Beside the style rows, because they belong to the visualizer
-              being looked at rather than to the graph: in every view mode,
-              and kept for that visualizer. */}
-            {sceneLookId && <SceneResponseMenu lookId={sceneLookId} />}
+            {/* How the camera is moved: one choice for every scene, shown
+              while the one on the graph can be turned. */}
+            {sceneLookId && <SceneCameraMenu />}
           </Group>
 
           {/* Standard looks use the same GPU engine, with their own saved
               drawing choices. Gating this on a Plus id hid their controls. */}
           <Group
-            title={`${t(SETTINGS_GROUP_TITLE.drawing)} · ${t(
-              sceneLookId ? 'graph.scene.badge' : 'graph.picker.styles',
-            )}`}
+            // Named for the scenes whatever look is on: the drawing choices are
+            // the GPU engine's, and the standard looks are drawn by it too
+            // (Ivan, 2026-11-16: "how the scenes are drawn, not the styles").
+            title={`${t(SETTINGS_GROUP_TITLE.drawing)} · ${t('graph.family.scenes')}`}
             // eslint-disable-next-line react/jsx-props-no-spreading -- three props of one group, named together
             {...groupProps('drawing')}
           >
@@ -792,7 +666,7 @@ const GraphViewMenu = ({
               it for both. Now that each mode keeps its own it would be a
               setting expanded has and cannot reach. */}
         </div>
-      )}
+      </AnchoredMenu>
     </div>
   );
 };

@@ -8,17 +8,19 @@ it under the terms of the GNU General Public License version 3 or later.
 
 import { useEffect, useSyncExternalStore } from 'react';
 import { readStored, writeStored } from './graphStorage';
+import { SCENE_TINT_LEGACY_KEY, SCENE_TINT_MODE_KEY } from './sceneTintStore';
 
 /**
- * How much of the window's floor stands over the Backdrop's scene behind the
- * panes, in percent: the panes' veil and every surface on them
- * (`SceneCover.scss`, `--backdrop-veil`). On a dark theme that is how dark
+ * How much of the window's floor stands over the amp's scene behind its
+ * panes, in percent (`--backdrop-veil`, `_miniPlayerShell.scss`). The full
+ * app's own was its Backdrop's, taken out on 2026-11-16; its stored value is
+ * still what the mini player inside the app's window reads. On a dark theme that is how dark
  * the window sits over the picture (Ivan, 2026-09-25: "add slider for
  * transparent and how dark is the UI").
  *
  * The floor is 20% at the least, where the panes' text still stands on
- * something darker than any scene's bright spots, and 95% at the most, where
- * the picture is still there to be seen. A fresh install starts half way,
+ * something darker than any scene's bright spots; at the most it is the
+ * whole floor (`BACKDROP_VEIL_OFF`). A fresh install starts half way,
  * which the slider shows as 50% transparent, in the app and the amp alike
  * (Ivan, 2026-09-28: "transparent default to 50 when app install"); it was
  * 5% in the app ("transparent 5%", 2026-09-26) and 45% in the amp, whose
@@ -26,8 +28,17 @@ import { readStored, writeStored } from './graphStorage';
  * keeps their own.
  */
 export const BACKDROP_VEIL_MIN = 20;
-export const BACKDROP_VEIL_MAX = 95;
 export const BACKDROP_VEIL_DEFAULT = 50;
+
+/**
+ * Transparency 0: the whole floor. In the amp, which is always the Backdrop,
+ * the scene is then its top part's alone and everything from the transport
+ * down is solid (`PlayerAmp`; Ivan, 2026-12-10: "if user selects 0
+ * transparent we don't show the transparent under the buttons, so the
+ * reflection of the wave is not shown"). It stopped at 5 until then, and at
+ * 5 the glass still let that reflection through.
+ */
+export const BACKDROP_VEIL_OFF = 100;
 
 /**
  * Which window the choice belongs to: the full app, or the amp. THE AMP
@@ -41,15 +52,40 @@ const KEYS: Record<TBackdropVeilScope, string> = {
 };
 
 const clampVeil = (value: number) =>
-  Math.round(Math.min(BACKDROP_VEIL_MAX, Math.max(BACKDROP_VEIL_MIN, value)));
+  Math.round(Math.min(BACKDROP_VEIL_OFF, Math.max(BACKDROP_VEIL_MIN, value)));
 
-const readVeil = (scope: TBackdropVeilScope) => {
-  const raw = readStored(KEYS[scope]);
+/**
+ * From the Backdrop as a mode to the Backdrop as the app's Transparency,
+ * once. Somebody whose window had the Backdrop — chosen, or never having
+ * chosen a mode, when the Backdrop was where a profile started — keeps the
+ * Transparency they had and so the scene behind the window. Everybody else
+ * had panes with nothing behind them, and keeps that: Transparency 0.
+ */
+const MIGRATED_KEY = 'fluideq.backdropVeil.fromMode';
+
+const migrateAppVeil = () => {
+  if (readStored(MIGRATED_KEY) !== null) {
+    return;
+  }
+  const mode = readStored(SCENE_TINT_MODE_KEY);
+  const hadBackdrop =
+    mode === 'cover' ||
+    (mode === null && readStored(SCENE_TINT_LEGACY_KEY) === null);
+  if (!hadBackdrop) {
+    writeStored(KEYS.app, String(BACKDROP_VEIL_OFF));
+  }
+  writeStored(MIGRATED_KEY, '1');
+};
+
+const readVeil = (of: TBackdropVeilScope) => {
+  const raw = readStored(KEYS[of]);
   const stored = Number(raw);
   return raw === null || !Number.isFinite(stored)
     ? BACKDROP_VEIL_DEFAULT
     : clampVeil(stored);
 };
+
+migrateAppVeil();
 
 const chosen: Record<TBackdropVeilScope, number> = {
   app: readVeil('app'),

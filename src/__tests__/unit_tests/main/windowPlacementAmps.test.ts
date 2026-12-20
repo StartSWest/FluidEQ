@@ -23,6 +23,7 @@ jest.mock('../../../main/windowDwm', () => ({
 import { flushPendingWrites } from '../../../main/asyncWriter';
 import { createWindowModes } from '../../../main/windowMode';
 import { createWindowPlacement } from '../../../main/windowPlacement';
+import { createWindowZoom } from '../../../main/windowZoom';
 import { PLAYER_BOUNDS_RULE } from '../../../common/windowMode';
 /* eslint-enable import/first */
 
@@ -114,6 +115,7 @@ const placementFor = (platform: NodeJS.Platform = 'win32') => {
     userDataDir,
     getMainWindow: () => win,
     windowModes: modes,
+    windowZoom: createWindowZoom(modes.mode),
   });
   modes.listen(placement.saveWindowState);
   return { modes, win, drag, reportNormal, ...placement };

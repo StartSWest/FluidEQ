@@ -18,6 +18,21 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 import { ipcRenderer, IpcRendererEvent } from 'electron';
+import {
+  PLUS_SUBSCRIPTION_CHANNELS,
+  type ISubscriptionState,
+  type TLibraryPlanId,
+  type TManageResult,
+  type TPlusReturn,
+  type TSubscribeResult,
+} from '../common/subscription';
+import {
+  PLUS_TRIAL_CHANNELS,
+  type ITrialState,
+  type TTrialDismissal,
+  type TTrialExitReason,
+  type TTrialStartResult,
+} from '../common/plusTrial';
 import type { IAccountState } from './account/session';
 import type { IEntitlementStatus } from './account/entitlement';
 
@@ -111,6 +126,82 @@ const onEntitlementChanged = (
   };
 };
 
+const PLUS = PLUS_SUBSCRIPTION_CHANNELS;
+
+/** Plus as the account stands with it now (`common/subscription.ts`). */
+const getPlusState = () =>
+  ipcRenderer.invoke(PLUS.state) as Promise<ISubscriptionState>;
+
+/**
+ * Stripe's checkout for a plan, opened in the browser by main, under the
+ * terms revision this window showed beside Continue.
+ */
+const getPlus = (plan: TLibraryPlanId, locale: string, termsShown: number) =>
+  ipcRenderer.invoke(
+    PLUS.subscribe,
+    plan,
+    locale,
+    termsShown,
+  ) as Promise<TSubscribeResult>;
+
+/** Stripe's portal (cancel, card, monthly or yearly), opened by main. */
+const managePlus = (locale: string) =>
+  ipcRenderer.invoke(PLUS.manage, locale) as Promise<TManageResult>;
+
+/** Puts away the offer made when Plus ended. */
+const dismissPlusLapse = (id: string) =>
+  ipcRenderer.invoke(PLUS.dismissLapse, id) as Promise<void>;
+
+const onPlusChanged = (listener: (state: ISubscriptionState) => void) => {
+  const wrapped = (_event: IpcRendererEvent, state: ISubscriptionState) =>
+    listener(state);
+  ipcRenderer.on(PLUS.changed, wrapped);
+  return () => {
+    ipcRenderer.removeListener(PLUS.changed, wrapped);
+  };
+};
+
+/** Back from Stripe through fluideq.com's "Back to FluidEQ". */
+const onPlusReturned = (listener: (returned: TPlusReturn) => void) => {
+  const wrapped = (_event: IpcRendererEvent, returned: TPlusReturn) =>
+    listener(returned);
+  ipcRenderer.on(PLUS.returned, wrapped);
+  return () => {
+    ipcRenderer.removeListener(PLUS.returned, wrapped);
+  };
+};
+
+const TRIAL = PLUS_TRIAL_CHANNELS;
+
+/** The week of Plus with no card, as the account stands with it (`common/plusTrial.ts`). */
+const getPlusTrialState = () =>
+  ipcRenderer.invoke(TRIAL.state) as Promise<ITrialState>;
+
+/** Starts the week, under the terms revision this window showed beside it. */
+const startPlusTrial = (locale: string, termsShown: number) =>
+  ipcRenderer.invoke(
+    TRIAL.start,
+    locale,
+    termsShown,
+  ) as Promise<TTrialStartResult>;
+
+/** Puts away the trial's reminder or its end. */
+const dismissPlusTrial = (what: TTrialDismissal) =>
+  ipcRenderer.invoke(TRIAL.dismiss, what) as Promise<void>;
+
+/** The one-tap "what kept you from Plus?": whether it was kept. */
+const reportPlusTrialExit = (reason: TTrialExitReason) =>
+  ipcRenderer.invoke(TRIAL.reportExit, reason) as Promise<boolean>;
+
+const onPlusTrialChanged = (listener: (state: ITrialState) => void) => {
+  const wrapped = (_event: IpcRendererEvent, state: ITrialState) =>
+    listener(state);
+  ipcRenderer.on(TRIAL.changed, wrapped);
+  return () => {
+    ipcRenderer.removeListener(TRIAL.changed, wrapped);
+  };
+};
+
 const accountBridge = {
   getAccountState,
   signUpAccount,
@@ -128,6 +219,17 @@ const accountBridge = {
   getEntitlementStatus,
   refreshEntitlement,
   onEntitlementChanged,
+  getPlusState,
+  getPlus,
+  managePlus,
+  dismissPlusLapse,
+  onPlusChanged,
+  onPlusReturned,
+  getPlusTrialState,
+  startPlusTrial,
+  dismissPlusTrial,
+  reportPlusTrialExit,
+  onPlusTrialChanged,
 };
 
 export default accountBridge;

@@ -15,12 +15,12 @@ import {
   PLUS_MINIMUM_AGE,
   PLUS_OFFLINE_GRACE_DAYS,
   PLUS_SHARES_PER_HOUR,
-  PLUS_TAKEDOWN_PAUSE_DAYS,
+  PLUS_SUSPENSION_DAYS,
   PLUS_TASTE_SECONDS,
   PLUS_TERMS_EDITION,
   termsEffectiveDate,
 } from 'common/plusTerms';
-import { PLUS_MOVE_CREDITS, STARTER_CREDITS } from 'common/sceneStore';
+import { STARTER_CREDITS } from 'common/sceneStore';
 import Glyph from '../community/Glyph';
 import { useTranslation } from '../utils/I18nContext';
 import { TERMS_HIGHLIGHTS, termsLayout } from './plusTermsContent';
@@ -42,10 +42,9 @@ export const termsValues = (
   computers: PLUS_MAX_COMPUTERS,
   tasteSeconds: PLUS_TASTE_SECONDS,
   starterCredits: STARTER_CREDITS,
-  moveCredits: PLUS_MOVE_CREDITS,
   sharesPerHour: PLUS_SHARES_PER_HOUR,
   maxPublished: PLUS_MAX_PUBLISHED_SCENES,
-  takedownDays: PLUS_TAKEDOWN_PAUSE_DAYS,
+  suspensionDays: PLUS_SUSPENSION_DAYS,
   contact: REPORT_EMAIL || new URL(OFFICIAL_SITE_URL).host,
   refundDays: CREDIT_REFUND_DAYS,
   share: CREATOR_SHARE_PERCENT,

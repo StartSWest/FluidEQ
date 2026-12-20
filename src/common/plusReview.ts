@@ -5,16 +5,20 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import {
-  isPlusCategory,
+  readCategories,
   readCount,
   readDate,
   readNames,
-  readSecondCategory,
   readSwatch,
   type TPlusCategory,
 } from './plusGallery';
+import { readBlockChoice, type IPublishingBlockChoice } from './memberNotices';
 import type { TLocalizedName } from './scenePacks';
-import { readVersionNote } from './sceneVersionNote';
+import {
+  readReviewNotes,
+  readVersionNote,
+  type TVersionNotes,
+} from './sceneVersionNote';
 
 /**
  * A member's scene waits for the admin before anybody else sees it, and so
@@ -33,6 +37,11 @@ export const REJECT_REASONS = [
   'rights',
   'offensive',
   'broken',
+  // Not finished enough for the gallery: a starter or template reskin, one
+  // shape pulsing, nothing that holds up beside the gallery's other scenes
+  // (2026-11-12). Made scenes earn credits that buy others, so a weak one is
+  // a real cost to every member who buys it.
+  'quality',
   'other',
 ] as const;
 
@@ -58,8 +67,17 @@ export interface ISceneSubmission {
   state: TSubmissionState;
   /** Why it was not approved, while it stands refused. */
   reason?: TRejectReason;
-  /** The admin's own line to the maker, if they wrote one. */
-  reasonNote?: string;
+  /**
+   * The admin's own line to the maker, if they wrote one, in each language
+   * it was written in (server 0111's `reason_notes`); from a server before
+   * it, or a refusal sent before it, the one line it kept, as English.
+   */
+  reasonNotes?: TVersionNotes;
+  /**
+   * The block the admin chose with the refusal (premium 0105): this scene,
+   * or every scene of the maker, kept from review for so many days.
+   */
+  block?: IPublishingBlockChoice;
   submittedAt: string;
   decidedAt?: string;
   /** The version members have in the gallery now; absent for a first. */
@@ -76,6 +94,13 @@ export interface ISceneSubmission {
    * sent. Absent from a server before it.
    */
   sha256?: string;
+  /**
+   * One of FluidEQ's own, sent by an official publisher (server 0165): its
+   * files wait under the reserved creator, not the sender, and it is
+   * withdrawn by its look id. Absent for a member's own, and from a server
+   * before 0165, which never listed FluidEQ's own here.
+   */
+  official?: true;
 }
 
 export const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -86,6 +111,22 @@ export const SHA256 = /^[0-9a-f]{64}$/;
 /** A line of text as a note is kept: one line, nothing invisible, bounded. */
 export const readNote = (value: unknown): string | undefined =>
   readVersionNote(value) ?? undefined;
+
+/**
+ * A refusal's line in every language, or the single line every server kept
+ * before 0111 as English. Lines that cannot be read are left out rather
+ * than cut, and the single line answers then: it is always complete.
+ */
+const readReasonNotes = (
+  value: Record<string, unknown>,
+): TVersionNotes | undefined => {
+  const notes = readReviewNotes(value.reason_notes);
+  if (notes) {
+    return notes;
+  }
+  const line = readNote(value.reason_note);
+  return line ? { en: line } : undefined;
+};
 
 /** One row of `my_scene_submissions`, or nothing when any part is not right. */
 export const parseSubmissionRow = (
@@ -99,13 +140,14 @@ export const parseSubmissionRow = (
   const swatch = readSwatch(value.swatch);
   const version = readCount(value.version);
   const submittedAt = readDate(value.submitted_at);
+  const filed = readCategories(value);
   if (
     !/^[a-z][a-z0-9-]{1,47}$/.test(sceneId) ||
     !names ||
     !swatch ||
     !version ||
     !submittedAt ||
-    !isPlusCategory(value.category) ||
+    !filed ||
     !isSubmissionState(value.state)
   ) {
     return undefined;
@@ -118,20 +160,24 @@ export const parseSubmissionRow = (
   const decidedAt = readDate(value.decided_at);
   const liveVersion = readCount(value.live_version);
   const firstVersion = readCount(value.first_version);
-  const reasonNote =
-    value.state === 'rejected' ? readNote(value.reason_note) : undefined;
+  const reasonNotes =
+    value.state === 'rejected' ? readReasonNotes(value) : undefined;
+  const block =
+    value.state === 'rejected'
+      ? readBlockChoice(value.block_days, value.block_scope)
+      : undefined;
   return {
     sceneId,
     version,
-    category: value.category,
-    ...readSecondCategory(value.category2, value.category),
+    ...filed,
     names,
     swatch,
     state: value.state,
     ...(value.state === 'rejected' && isRejectReason(value.reason)
       ? { reason: value.reason }
       : {}),
-    ...(reasonNote ? { reasonNote } : {}),
+    ...(reasonNotes ? { reasonNotes } : {}),
+    ...(block ? { block } : {}),
     submittedAt,
     ...(decidedAt ? { decidedAt } : {}),
     ...(liveVersion ? { liveVersion } : {}),
@@ -140,5 +186,6 @@ export const parseSubmissionRow = (
     SHA256.test(value.payload_sha256)
       ? { sha256: value.payload_sha256 }
       : {}),
+    ...(value.official === true ? { official: true as const } : {}),
   };
 };

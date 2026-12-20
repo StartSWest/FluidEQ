@@ -1,0 +1,241 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+// What travels in and out of the Gaming Lab when a profile is shared (the
+// mockup Ivan approved on 2026-12-03): the Share menu's described items,
+// the bar over the Lab while a shared profile is tried, and the profile a
+// Forum topic carries. The page and the details panel are in
+// `GamingShare.scss`; both draw from the Lab's own surfaces (`Games.scss`).
+// No edge, no shadow.
+
+@use 'color' as *;
+@use 'constant' as *;
+@use 'motion' as *;
+@use 'theme' as *;
+@use 'libraryTokens' as *;
+@use 'gamingKinds' as *;
+
+// ---- Share and its menu ----------------------------------------------------
+
+.gaming-share {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.button.small.subtle.gaming-share__button {
+  gap: 6px;
+}
+
+.gaming-share__caret {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.6;
+  transition: transform 160ms $ease-out;
+
+  [aria-expanded='true'] > & {
+    transform: rotate(180deg);
+  }
+}
+
+.gaming-share__said {
+  color: $text-muted;
+  font-size: $text-small;
+
+  &.is-done {
+    color: $active-ink;
+  }
+}
+
+// Each item says what it does under its name, so the menu is a little
+// wider than a row of words and its lines wrap rather than run out.
+.band-menu.own-preset-menu.gaming-share-menu {
+  width: min(330px, calc(100vw - 24px));
+
+  button[role='menuitem'] {
+    align-items: flex-start;
+    white-space: normal;
+  }
+
+  .band-menu__icon {
+    margin-top: 2px;
+  }
+}
+
+.preset-menu__words {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+  text-align: start;
+}
+
+.preset-menu__detail {
+  color: $text-faint;
+  font-size: $text-micro;
+  line-height: 1.35;
+
+  button:disabled & {
+    color: $text-faint;
+  }
+}
+
+// ---- Trying a shared profile ----------------------------------------------
+
+// Over the Lab while a shared profile plays on a game: an accent band with a
+// beating mark, what is playing where, and the two ways out at its end.
+.gaming-trying {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin-bottom: 14px;
+  padding: 10px 12px 10px 14px;
+  border-radius: $radius-m;
+  background: color-mix(in srgb, $secondary-default 13%, transparent);
+  @include animate(fade-in);
+}
+
+.gaming-trying__mark {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 7px;
+  color: $text-accent;
+  font-size: $text-eyebrow;
+  font-weight: $weight-semibold;
+  @include tracking(0.09em);
+  text-transform: uppercase;
+
+  &::before {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+    content: '';
+    animation: gaming-trying-beat 1.4s $ease-out infinite;
+  }
+}
+
+@keyframes gaming-trying-beat {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  50% {
+    opacity: 0.45;
+    transform: scale(0.7);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gaming-trying__mark::before {
+    animation: none;
+  }
+}
+
+.gaming-trying__text {
+  flex: 1 1 260px;
+  min-width: 0;
+  margin: 0;
+  color: $text-primary;
+  font-size: $text-small;
+  line-height: 1.45;
+}
+
+.gaming-trying__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: auto;
+}
+
+// The picker's chip while a trial plays: the accent, as the bar's mark.
+.gaming-kind.is-trying {
+  padding: 2px 7px;
+  border-radius: $radius-pill;
+  background: color-mix(in srgb, $secondary-default 16%, transparent);
+}
+
+// ---- A shared profile's card (Forum) ---------------------------------------
+
+.gaming-share-card {
+  --kind: #{$secondary-default};
+  --kind-ink: color-mix(in srgb, var(--kind) 80%, #{$text-primary});
+
+  @include gaming-kind-hue;
+
+  .gaming-share-card__glyph {
+    width: 36px;
+    height: 36px;
+
+    > svg {
+      width: 19px;
+      height: 19px;
+    }
+  }
+
+  .gaming-share-card__curve {
+    height: 56px;
+    padding: 4px 6px;
+    box-sizing: border-box;
+    border-radius: $radius-s;
+    background: color-mix(in srgb, var(--kind) 8%, transparent);
+  }
+
+  .preset-share-card__chip.is-curve {
+    background: color-mix(in srgb, var(--kind) 14%, transparent);
+    color: var(--kind-ink);
+  }
+
+  &.is-reading {
+    opacity: 0.7;
+  }
+}
+
+// The two choices under a topic's attached profile: a box, its name and
+// what it means, one per row.
+.gaming-topic__includes {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.gaming-topic__include {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+
+  input {
+    flex: 0 0 auto;
+    margin: 3px 0 0;
+  }
+
+  > span {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  strong {
+    color: $text-primary;
+    font-size: $text-small;
+    font-weight: $weight-semibold;
+  }
+
+  small {
+    color: $text-muted;
+    font-size: $text-micro;
+    line-height: 1.4;
+  }
+}

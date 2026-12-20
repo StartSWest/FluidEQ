@@ -5,8 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 /**
- * The smaller parts the Studio's bench is built from: the version tag in its
- * bar, the empty stage where the first project starts, the stage's area with
+ * The smaller parts the Studio's bench is built from: the empty stage where the first project starts, the stage's area with
  * the divider under it, and the tabs the work on the scene is in under it.
  */
 
@@ -15,7 +14,6 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import StudioStageArea from '../../../renderer/studio/StudioStageArea';
 import StudioStageStart from '../../../renderer/studio/StudioStageStart';
-import StudioVersion from '../../../renderer/studio/StudioVersion';
 import StudioWorkTabs from '../../../renderer/studio/StudioWorkTabs';
 
 jest.mock('../../../renderer/utils/I18nContext', () => ({
@@ -25,39 +23,6 @@ jest.mock('../../../renderer/utils/I18nContext', () => ({
       vars ? `${key} ${JSON.stringify(vars)}` : key,
   }),
 }));
-
-describe('the version tag', () => {
-  const tag = () => screen.getByText('studio.version.label {"version":3}');
-
-  it('says a version nobody has yet is unpublished', () => {
-    render(<StudioVersion version={3} published={undefined} />);
-    const meaning = 'studio.version.unpublished {"version":3,"published":3}';
-    expect(tag()).toHaveAttribute('title', meaning);
-    expect(tag()).toHaveAttribute('aria-label', meaning);
-    expect(tag()).not.toHaveClass('studio-bench__version--ahead');
-  });
-
-  it('says the version on the bench is the one people have', () => {
-    render(<StudioVersion version={3} published={3} />);
-    expect(tag()).toHaveAttribute(
-      'title',
-      'studio.version.live {"version":3,"published":3}',
-    );
-    expect(tag()).not.toHaveClass('studio-bench__version--ahead');
-  });
-
-  it('marks a version ahead of the published one, naming both', () => {
-    render(<StudioVersion version={3} published={2} />);
-    expect(tag()).toHaveAttribute(
-      'title',
-      'studio.version.ahead {"version":3,"published":2}',
-    );
-    expect(tag()).toHaveClass(
-      'studio-bench__version',
-      'studio-bench__version--ahead',
-    );
-  });
-});
 
 describe('the empty stage', () => {
   it('starts a new project in the loud style and opens a folder in the quiet one', async () => {

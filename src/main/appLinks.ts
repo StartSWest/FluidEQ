@@ -5,6 +5,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { app } from 'electron';
+import log from 'electron-log';
+import { isBesideCopy } from './besideCopy';
+import takeLinksWhileDeveloping from './devAppLinks';
 
 /**
  * Links that open FluidEQ: `fluideq://…`, the one thing a web page can hand
@@ -20,7 +23,12 @@ import { app } from 'electron';
  * sign-up (`ipc/creator.ts`): `creators/ready` when Stripe sent them back
  * finished or not, `creators/continue` when Stripe's link had expired.
  *
- * Only these four are understood, and all any of them can do is ask the
+ * Plus comes back the same way from Stripe's checkout and portal
+ * (`ipc/plusSubscription.ts`): `plus/subscribed` from fluideq.com's
+ * `/subscribed`, `plus/cancelled` from `/subscribe-cancelled`, and
+ * `plus/managed` from `/subscription`, the portal's return.
+ *
+ * Only these seven are understood, and all any of them can do is ask the
  * server again and bring the window forward: a page that opens one on its own
  * costs a request, nothing more.
  */
@@ -28,13 +36,22 @@ import { app } from 'electron';
 export const APP_LINK_SCHEME = 'fluideq';
 
 export type TAppLink =
-  'credits-paid' | 'credits-cancelled' | 'creators-ready' | 'creators-continue';
+  | 'credits-paid'
+  | 'credits-cancelled'
+  | 'creators-ready'
+  | 'creators-continue'
+  | 'plus-subscribed'
+  | 'plus-cancelled'
+  | 'plus-managed';
 
 const LINKS: ReadonlyMap<string, TAppLink> = new Map<string, TAppLink>([
   ['credits/paid', 'credits-paid'],
   ['credits/cancelled', 'credits-cancelled'],
   ['creators/ready', 'creators-ready'],
   ['creators/continue', 'creators-continue'],
+  ['plus/subscribed', 'plus-subscribed'],
+  ['plus/cancelled', 'plus-cancelled'],
+  ['plus/managed', 'plus-managed'],
 ]);
 
 /** What a `fluideq://` address asks for; anything else is not a link. */
@@ -82,15 +99,22 @@ export const deliverAppLink = (link: TAppLink): void => {
 };
 
 /**
- * Tells the system FluidEQ opens `fluideq://`, installed builds only. A
- * development copy would take the links from the installed FluidEQ, which
- * shares the per-user registration. The installer registers the scheme as
- * well (`protocols` in the build config); this covers a copy installed before
- * it did, and is skipped when FluidEQ already holds it.
+ * Tells the system FluidEQ opens `fluideq://`. The installer registers the
+ * scheme as well (`protocols` in the build config); this covers a copy
+ * installed before it did, and one development held last, and is skipped
+ * when FluidEQ already holds it. Development takes it while it runs and
+ * gives it back when it quits (`devAppLinks.ts`); a copy run beside the one
+ * in use leaves it alone.
  */
 export const registerAppLinks = (): void => {
-  if (app.isPackaged && !app.isDefaultProtocolClient(APP_LINK_SCHEME)) {
-    app.setAsDefaultProtocolClient(APP_LINK_SCHEME);
+  if (app.isPackaged) {
+    if (!app.isDefaultProtocolClient(APP_LINK_SCHEME)) {
+      app.setAsDefaultProtocolClient(APP_LINK_SCHEME);
+    }
+  } else if (!isBesideCopy()) {
+    takeLinksWhileDeveloping(APP_LINK_SCHEME).catch((error: unknown) => {
+      log.warn(`Development could not take ${APP_LINK_SCHEME}:// links`, error);
+    });
   }
   // macOS hands a link to the running app as an event, not an argument.
   app.on('open-url', (event, url) => {

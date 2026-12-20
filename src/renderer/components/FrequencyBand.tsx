@@ -34,8 +34,10 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react';
+import useCtrlWheel from 'renderer/widgets/useCtrlWheel';
 import { useLatestCall } from 'renderer/utils/utils';
 import frequencyText from 'renderer/utils/frequencyText';
 import { useTranslation } from 'renderer/utils/I18nContext';
@@ -43,10 +45,17 @@ import { removeEqualizerSlider, setGain } from '../utils/equalizerApi';
 import { requestBandMenu } from './BandMenu';
 import { FilterActionEnum, useFluidEqShell } from '../utils/FluidEqContext';
 import Slider from './Slider';
+import type { IBandColor } from '../utils/bandColors';
 import '../styles/FrequencyBand.scss';
 import '../styles/EqChannels.scss';
 
 type TGainAction = { kind: 'set'; value: number } | { kind: 'reset' };
+
+/** What a selecting press or key says: Ctrl (or Cmd) adds or takes away. */
+export interface IBandSelectEvent {
+  ctrlKey: boolean;
+  metaKey: boolean;
+}
 
 /** How much of a band's own chrome fits: the row gets denser as it fills. */
 export type TBandDensity = 'full' | 'compact' | 'dense';
@@ -62,19 +71,24 @@ interface IFrequencyBandProps {
   ear?: TBandChannel;
   // Both told the band's id, so the row can hand every band the same two
   // callbacks and a band whose props have not changed does not draw again.
-  onSelect?: (
-    filterId: string,
-    event: {
-      ctrlKey: boolean;
-      metaKey: boolean;
-      shiftKey: boolean;
-    },
-  ) => void;
+  onSelect?: (filterId: string, event: IBandSelectEvent) => void;
+  /** A Ctrl+scroll notch over the band: 1 sharper, -1 wider. */
+  onQualityWheel?: (filterId: string, direction: 1 | -1) => void;
   onHover?: (filterId: string, isHovered: boolean) => void;
   colorProgress?: number;
   onGainChange?: (filterId: string, newValue: number) => Promise<void>;
   /** A drag's step in the store alone, before the engine has it. */
   onGainPreview?: (filterId: string, newValue: number) => void;
+  /** Its frequency back to the band layout's (`bandLayoutDefaults.ts`). */
+  onResetFrequency?: (filterId: string) => void;
+  /**
+   * Its gain back to 0 dB (Ctrl+click on the slider), for a row whose bands
+   * are not Your EQ's: a preset's curve being edited. Without it the reset
+   * goes to Your EQ's band of this id.
+   */
+  onGainReset?: (filterId: string) => void;
+  /** One colour for the band's slider instead of its place on the spectrum. */
+  ink?: IBandColor;
 }
 
 const FrequencyBand = forwardRef(
@@ -92,6 +106,10 @@ const FrequencyBand = forwardRef(
       colorProgress = 0,
       onGainChange,
       onGainPreview,
+      onResetFrequency,
+      onQualityWheel,
+      onGainReset,
+      ink,
     }: IFrequencyBandProps,
     ref: ForwardedRef<HTMLDivElement>,
   ) => {
@@ -192,6 +210,10 @@ const FrequencyBand = forwardRef(
     );
 
     const resetGain = async () => {
+      if (onGainReset) {
+        onGainReset(filter.id);
+        return;
+      }
       try {
         await throttleSetGain({ kind: 'reset' });
       } catch (error) {
@@ -218,11 +240,39 @@ const FrequencyBand = forwardRef(
     // per window size, which is what actually drives the track length.
     const sliderHeight = '132px';
 
+    // The column, for its Ctrl+scroll, and the row's ref to it as well.
+    const column = useRef<HTMLDivElement | null>(null);
+    const attachColumn = useCallback(
+      (node: HTMLDivElement | null) => {
+        column.current = node;
+        if (typeof ref === 'function') {
+          ref(node);
+        } else if (ref) {
+          ref.current = node;
+        }
+      },
+      [ref],
+    );
+    // Ctrl+scroll anywhere on the column tunes the band's Q, as it does on
+    // its handle in the graph (Ivan, 2026-11-17); a plain scroll still moves
+    // the gain (`RangeInput`).
+    useCtrlWheel(column, (direction) => {
+      if (!onQualityWheel) {
+        return false;
+      }
+      onQualityWheel(filter.id, direction);
+      return true;
+    });
+
     return (
       <div
-        ref={ref}
+        ref={attachColumn}
         className={`col bandWrapper bandWrapper--${density}${isSelected ? ' is-selected' : ''}${isHovered ? ' is-hovered' : ''}${isBandEnabled(filter) ? '' : ' is-off'}`}
         data-filter-id={filter.id}
+        // Focusable by a press anywhere on the column, not only on its
+        // slider: a band with the keyboard is what the band popover opens on
+        // while Shift is held (`EqBandPopovers`). Never a Tab stop.
+        tabIndex={-1}
         // What its slider's lit core answers to (`BandLevels`).
         data-frequency={filter.frequency}
         // Its place along the row, while the row shares the graph's width out
@@ -332,6 +382,23 @@ const FrequencyBand = forwardRef(
             className="band-frequency-caption"
             tabIndex={-1}
             aria-label={t('eq.band.edit', { frequency: filter.frequency })}
+            title={onResetFrequency ? t('eq.band.frequencyReset') : undefined}
+            // Ctrl+click on the frequency puts it back where the band layout
+            // had it (Ivan, 2026-11-16), and so does a double-click, as on
+            // every dial. Kept from the band's own press, where Ctrl+click
+            // adds the band to the selection.
+            onPointerDown={(event) => {
+              if (
+                event.button === 0 &&
+                (event.ctrlKey || event.metaKey) &&
+                onResetFrequency
+              ) {
+                event.stopPropagation();
+                event.preventDefault();
+                onResetFrequency(filter.id);
+              }
+            }}
+            onDoubleClick={() => onResetFrequency?.(filter.id)}
             // Only a keyboard activation: a pointer press already reached the
             // wrapper above, and answering the click as well toggled a
             // Ctrl-click twice, which put the band straight back in the
@@ -361,6 +428,7 @@ const FrequencyBand = forwardRef(
               onKeyboardSelect={(event) => onSelect?.(filter.id, event)}
               isReadOnly={isGainDisabled}
               colorProgress={colorProgress}
+              ink={ink}
               showNumberInput={false}
             />
           </div>

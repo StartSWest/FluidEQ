@@ -25,7 +25,9 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 @use 'dspCrossfade';
 @use 'dspCards';
 @use 'dspRail';
+@use 'segmented';
 @use 'dspEq';
+@use 'dspCurve';
 @use 'dspEqSizes';
 @use 'dspDynamics';
 @use 'dspRoomStage';
@@ -33,3 +35,13 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 @use 'dspDeEsser';
 @use 'dspFootsteps';
 @use 'dspDynamicsStage';
+@use 'dspDynamicsCurve';
+@use 'dspKnobEq';
+// Last: the DSP page's own layout (`.dsp-studio`) over the stages' shared
+// rules, which the Gaming tab and Help's figures draw as they were.
+@use 'dspStudio';
+@use 'dspStudioHead';
+@use 'dspStageCard';
+@use 'dspStageSections';
+@use 'dspStageScreens';
+@use 'dspStageDials';

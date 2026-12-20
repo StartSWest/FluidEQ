@@ -20,7 +20,7 @@ import {
 } from '../common/constants';
 import { EQ_CUTS_FILENAME } from '../common/eqCuts';
 import type { IDspSettings } from '../common/dsp/chain';
-import { flushOutputDsp } from './outputDsp';
+import { planOutputDsp } from './outputDsp';
 import { addFileToPath } from './flush';
 import type {
   IActiveStateOverride,
@@ -287,6 +287,34 @@ export const flushDeviceProfiles = (
       ensureCustomFiles(configDirPath, liveSlugs);
     }
 
+    const racks =
+      outputDsp && outputDsp.writeDsp !== false
+        ? planOutputDsp({
+            configDirPath,
+            settings,
+            presetDirForDevice,
+            activeOverride: activeSnapshot,
+            outputs: secondOutputs,
+            isEnabled,
+            ...outputDsp,
+            stateOverrides: stateSnapshots,
+          })
+        : undefined;
+
+    // A rack that moves with the curves lands first: a preset picked, its
+    // rack and its curve in one flush (`stageOutputDsp`), FluidEQ switched
+    // off. The engine reloads on each file it sees, and a rack that moves its
+    // delay crosses over from the graph playing while the new one fills; a
+    // write landing during that fill is crossed to directly and the graph
+    // between is never heard (`Graph::start_crossing`). Curve first, the new
+    // curve played on under the old rack - a None-to-preset pick's boost
+    // with no Maximizer - for the whole crossing. Only then, because a rack
+    // write waits on the engine's version where its line has trailers, and
+    // an EQ drag's curves must never wait on that.
+    if (racks?.changed) {
+      await racks.write();
+    }
+
     // Starting writes in map order does not finish them in that order.
     // Await each dependency before publishing its Include, and serialize whole
     // snapshots so an older root cannot land after a newer cleanup. This is
@@ -297,17 +325,8 @@ export const flushDeviceProfiles = (
       await writeIfChanged(addFileToPath(configDirPath, fileName), contents);
     }
 
-    if (outputDsp && outputDsp.writeDsp !== false) {
-      await flushOutputDsp({
-        configDirPath,
-        settings,
-        presetDirForDevice,
-        activeOverride: activeSnapshot,
-        outputs: secondOutputs,
-        isEnabled,
-        ...outputDsp,
-        stateOverrides: stateSnapshots,
-      });
+    if (racks && !racks.changed) {
+      await racks.write();
     }
 
     // After the root, so nothing is deleted while something still includes it.

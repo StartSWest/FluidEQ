@@ -25,6 +25,12 @@ if(WIN32)
 elseif(APPLE)
   target_sources(fluideq-engine-config PRIVATE src/platform/macos/number_parse.cpp)
 endif()
+if(NOT MSVC)
+  # Microsoft's own C library names, where a shared source uses one
+  # (`msvc_names.h`): in front of the file, which stays as main wrote it.
+  target_compile_options(fluideq-engine-config PRIVATE
+    -include "${CMAKE_CURRENT_SOURCE_DIR}/src/platform/posix/msvc_names.h")
+endif()
 
 add_executable(fluideq-engine-config-test tests/config_test.cpp)
 target_link_libraries(fluideq-engine-config-test PRIVATE fluideq-engine-config feq_strict)
@@ -33,6 +39,14 @@ add_executable(fluideq-engine-number-test tests/number_test.cpp)
 target_link_libraries(fluideq-engine-number-test PRIVATE fluideq-engine-config feq_strict)
 add_test(NAME engine-number COMMAND fluideq-engine-number-test)
 
+# The effect's own log file, written through Win32: the Mac engine logs to
+# its own output.
+if(WIN32)
+  add_executable(fluideq-engine-log-test tests/log_test.cpp src/log.cpp src/paths.cpp)
+  target_link_libraries(fluideq-engine-log-test PRIVATE feq_strict ole32 shell32)
+  add_test(NAME engine-log COMMAND fluideq-engine-log-test)
+endif()
+
 # The DSP side of the engine: reading an impulse response off disk, designing
 # a graphic-EQ FIR from a resolved `Chain`, and the per-output processing
 # graph that runs both of them alongside the biquads.
@@ -40,6 +54,7 @@ add_library(fluideq-engine-dsp STATIC
   src/wav.cpp src/graphic_eq.cpp src/curve_phase.cpp src/dsp_chain.cpp src/graph.cpp
   src/graph_handover.cpp src/graph_reclaim.cpp src/iir_cascade.cpp src/curve_stage.cpp
   src/graph_stages.cpp src/eq_phase.cpp src/linear_bands.cpp src/output_guard.cpp
+  src/output_guard_level.cpp
   src/leveling_board.cpp src/channel_layout.cpp src/room_head.cpp
   src/input_history.cpp
   src/source_analysis.cpp)
@@ -145,19 +160,73 @@ add_executable(fluideq-engine-output-guard-test tests/output_guard_test.cpp)
 target_link_libraries(fluideq-engine-output-guard-test PRIVATE fluideq-engine-dsp feq_strict)
 add_test(NAME engine-output-guard COMMAND fluideq-engine-output-guard-test)
 
+# Punch: the level held over where the peaks fit for the final limiter to take
+# off every peak, its two returns, and the config line that asks for it.
+if(WIN32)
+add_executable(fluideq-engine-punch-test tests/punch_test.cpp
+  src/chain_signature.cpp src/paths.cpp src/log.cpp)
+target_link_libraries(fluideq-engine-punch-test PRIVATE fluideq-engine-dsp feq_strict)
+add_test(NAME engine-punch COMMAND fluideq-engine-punch-test)
+endif()
+
 # Auto normalize's level for an edit, worked out before the edit is heard: the
 # history the audio thread keeps, the two replays, and the handover taking it.
 # Windows only, like the phase test: it compiles the effect's own signature,
 # paths and log in.
 if(WIN32)
   add_executable(fluideq-engine-level-prediction-test
-    tests/level_prediction_test.cpp src/level_prediction.cpp
+    tests/level_prediction_test.cpp src/level_prediction.cpp src/level_quick_look.cpp
     src/chain_signature.cpp src/paths.cpp src/log.cpp)
   target_link_libraries(fluideq-engine-level-prediction-test
     PRIVATE fluideq-engine-dsp feq_strict)
   add_test(NAME engine-level-prediction
     COMMAND fluideq-engine-level-prediction-test)
+
+# The same for a preset switch, where the rack is another too: the music kept
+# as it arrives, the level judged through the whole chain, the first look and
+# what an output remembers of a chain it has played.
+add_executable(fluideq-engine-level-whole-chain-test
+  tests/level_whole_chain_test.cpp src/level_prediction.cpp src/level_quick_look.cpp
+  src/chain_signature.cpp src/paths.cpp src/log.cpp)
+target_link_libraries(fluideq-engine-level-whole-chain-test
+  PRIVATE fluideq-engine-dsp feq_strict)
+add_test(NAME engine-level-whole-chain
+  COMMAND fluideq-engine-level-whole-chain-test)
+
+# And the switch itself taking that level at the handover: remembered, at a
+# first look, settled; crossing over or carried across; never a click.
+add_executable(fluideq-engine-level-handover-test
+  tests/level_handover_test.cpp src/level_prediction.cpp src/level_quick_look.cpp
+  src/chain_signature.cpp src/paths.cpp src/log.cpp)
+target_link_libraries(fluideq-engine-level-handover-test
+  PRIVATE fluideq-engine-dsp feq_strict)
+add_test(NAME engine-level-handover
+  COMMAND fluideq-engine-level-handover-test)
+
+# An EQ edit's first look, on the passage that set the level, and the way
+# back to a sound: the distance its level came, taken the other way.
+add_executable(fluideq-engine-level-quick-look-test
+  tests/level_quick_look_test.cpp src/level_prediction.cpp src/level_quick_look.cpp
+  src/chain_signature.cpp src/paths.cpp src/log.cpp)
+target_link_libraries(fluideq-engine-level-quick-look-test
+  PRIVATE fluideq-engine-dsp feq_strict)
+add_test(NAME engine-level-quick-look
+  COMMAND fluideq-engine-level-quick-look-test)
 endif()
+
+# How a level an edit waits for reaches the guard: eased in when it arrives
+# after the edit, a drag's looks joined into one ramp.
+add_executable(fluideq-engine-level-glide-test tests/level_glide_test.cpp)
+target_link_libraries(fluideq-engine-level-glide-test
+  PRIVATE fluideq-engine-dsp feq_strict)
+add_test(NAME engine-level-glide COMMAND fluideq-engine-level-glide-test)
+
+# Louder music takes the level down once, and a song heard before plays at
+# the level it asked then (song_level_memory.h).
+add_executable(fluideq-engine-song-level-test tests/song_level_test.cpp)
+target_link_libraries(fluideq-engine-song-level-test
+  PRIVATE fluideq-engine-dsp feq_strict)
+add_test(NAME engine-song-level COMMAND fluideq-engine-song-level-test)
 
 add_executable(fluideq-engine-graph-slot-test tests/graph_slot_test.cpp)
 target_link_libraries(fluideq-engine-graph-slot-test
@@ -185,11 +254,41 @@ add_executable(fluideq-engine-footsteps-line-test tests/footsteps_line_test.cpp)
 target_link_libraries(fluideq-engine-footsteps-line-test
   PRIVATE fluideq-engine-dsp feq_strict)
 add_test(NAME engine-footsteps-line COMMAND fluideq-engine-footsteps-line-test)
+
+add_executable(fluideq-engine-gaming-stability-test tests/gaming_stability_test.cpp)
+target_link_libraries(fluideq-engine-gaming-stability-test
+  PRIVATE fluideq-engine-dsp feq_strict)
+add_test(NAME engine-gaming-stability COMMAND fluideq-engine-gaming-stability-test
+  ${CMAKE_BINARY_DIR}/gaming-stability-fixtures.txt)
+add_test(NAME engine-heroes-cues COMMAND fluideq-engine-gaming-stability-test
+  ${CMAKE_BINARY_DIR}/gaming-stability-fixtures.txt --heroes
+  ${CMAKE_CURRENT_SOURCE_DIR}/../../assets/room/heads/large.txt)
 # Dynamics' trailer, from lines the TypeScript encoder wrote, likewise.
 add_executable(fluideq-engine-dynamics-line-test tests/dynamics_line_test.cpp)
 target_link_libraries(fluideq-engine-dynamics-line-test
   PRIVATE fluideq-engine-dsp feq_strict)
 add_test(NAME engine-dynamics-line COMMAND fluideq-engine-dynamics-line-test)
+# The knob EQ's trailer, from lines the TypeScript encoder wrote, likewise.
+add_executable(fluideq-engine-knob-eq-line-test tests/knob_eq_line_test.cpp)
+target_link_libraries(fluideq-engine-knob-eq-line-test
+  PRIVATE fluideq-engine-dsp feq_strict)
+add_test(NAME engine-knob-eq-line COMMAND fluideq-engine-knob-eq-line-test)
+# Each band's Saturation trailer, from lines the TypeScript encoder wrote.
+add_executable(fluideq-engine-band-drive-line-test tests/band_drive_line_test.cpp)
+target_link_libraries(fluideq-engine-band-drive-line-test
+  PRIVATE fluideq-engine-dsp feq_strict)
+add_test(NAME engine-band-drive-line COMMAND fluideq-engine-band-drive-line-test)
+# A microphone's Voice trailer, from lines the TypeScript encoder wrote.
+add_executable(fluideq-engine-voice-line-test tests/voice_line_test.cpp)
+target_link_libraries(fluideq-engine-voice-line-test
+  PRIVATE fluideq-engine-dsp feq_strict)
+add_test(NAME engine-voice-line COMMAND fluideq-engine-voice-line-test)
+# Every mic profile through the engine's graph: the limiter holds its ceiling
+# on a loud voice and the gate leaves a quiet room quiet.
+add_executable(fluideq-engine-mic-profiles-test tests/mic_profiles_test.cpp)
+target_link_libraries(fluideq-engine-mic-profiles-test
+  PRIVATE fluideq-engine-dsp feq_strict)
+add_test(NAME engine-mic-profiles COMMAND fluideq-engine-mic-profiles-test)
 add_executable(fluideq-engine-graph-crossing-test tests/graph_crossing_test.cpp)
 target_link_libraries(fluideq-engine-graph-crossing-test
   PRIVATE fluideq-engine-dsp feq_strict)
@@ -222,7 +321,7 @@ add_library(fluideq-engine SHARED
   src/apo_format.cpp src/apo_process.cpp
   src/watcher.cpp src/watcher_load.cpp src/watcher_log.cpp src/watcher_level.cpp
   src/watcher_source.cpp
-  src/level_prediction.cpp src/owner_link.cpp src/config_file.cpp
+  src/level_prediction.cpp src/level_quick_look.cpp src/owner_link.cpp src/config_file.cpp
   src/status_file.cpp src/status_json.cpp src/block_timing.cpp
   src/analysis_link.cpp src/analysis_snapshot.cpp
   src/chain_signature.cpp src/paths.cpp src/log.cpp src/dll.cpp
@@ -260,6 +359,11 @@ add_executable(fluideq-engine-status-test
 target_link_libraries(fluideq-engine-status-test
   PRIVATE feq_strict shell32 ole32)
 add_test(NAME engine-status COMMAND fluideq-engine-status-test)
+
+# How long a microphone's rack plays out on silence, at every rate.
+add_executable(fluideq-engine-silence-flush-test tests/silence_flush_test.cpp)
+target_link_libraries(fluideq-engine-silence-flush-test PRIVATE feq_strict)
+add_test(NAME engine-silence-flush COMMAND fluideq-engine-silence-flush-test)
 
 # Which channel is the subwoofer feed, from the stream's mask: the exciter
 # leaves that one alone, and a rule off by one buzzes a subwoofer.
@@ -310,6 +414,13 @@ target_link_libraries(fluideq-engine-dll-split-test
 add_test(NAME engine-dll-split
   COMMAND fluideq-engine-dll-split-test $<TARGET_FILE:fluideq-engine>)
 
+# Auto normalize's level carried from one lock of an output to the next.
+add_executable(fluideq-engine-dll-level-test tests/dll_level_test.cpp)
+target_link_libraries(fluideq-engine-dll-level-test
+  PRIVATE feq_strict ole32 propsys audiomediatypecrt)
+add_test(NAME engine-dll-level
+  COMMAND fluideq-engine-dll-level-test $<TARGET_FILE:fluideq-engine>)
+
 # The engine carries nothing that depends on the folder it was built in, or
 # every release offers an engine update for an engine that did not change.
 add_executable(fluideq-engine-repro-test tests/repro_test.cpp)
@@ -324,8 +435,43 @@ add_test(NAME engine-repro
 add_library(fluideq-engine-setup-core STATIC
   setup/fx_list.cpp setup/fx_modes.cpp setup/json.cpp setup/multi_sz.cpp
   setup/attach_outcome.cpp setup/com_paths.cpp setup/service_restart.cpp
-  setup/retry.cpp setup/slot_report.cpp)
+  setup/retry.cpp setup/slot_report.cpp setup/capture_slots.cpp
+  setup/own_effects.cpp setup/apo_names.cpp setup/output_effects.cpp
+  setup/value_guard.cpp)
 target_link_libraries(fluideq-engine-setup-core PRIVATE feq_strict)
+
+# An output's own effects taken off and put back (`output_effects.h`): the
+# plan in each generation the engine can sit in, what the writer's guard lets
+# it remove and what it refuses, and the way back after somebody else wrote
+# to the output in between.
+add_executable(fluideq-engine-output-effects-test
+  tests/output_effects_test.cpp)
+target_link_libraries(fluideq-engine-output-effects-test
+  PRIVATE fluideq-engine-setup-core feq_strict)
+add_test(NAME engine-output-effects
+  COMMAND fluideq-engine-output-effects-test)
+
+# A microphone's own effects taken off and put back (`own_effects.h`): the
+# plan against the shapes real mics have, the vendor's values never
+# rewritten, and what Windows then runs.
+add_executable(fluideq-engine-own-effects-test tests/own_effects_test.cpp)
+target_link_libraries(fluideq-engine-own-effects-test
+  PRIVATE fluideq-engine-setup-core feq_strict)
+add_test(NAME engine-own-effects COMMAND fluideq-engine-own-effects-test)
+
+# What an effect is called and who made it, from everything Windows keeps
+# about its class id (`apo_names.h`), on the registrations of real machines.
+add_executable(fluideq-engine-apo-names-test tests/apo_names_test.cpp)
+target_link_libraries(fluideq-engine-apo-names-test
+  PRIVATE fluideq-engine-setup-core feq_strict)
+add_test(NAME engine-apo-names COMMAND fluideq-engine-apo-names-test)
+
+# Where the engine may go on a microphone: GFX is never created on one, and a
+# legacy-only mic reads its effect from LFX.
+add_executable(fluideq-engine-capture-slots-test tests/capture_slots_test.cpp)
+target_link_libraries(fluideq-engine-capture-slots-test
+  PRIVATE fluideq-engine-setup-core feq_strict)
+add_test(NAME engine-capture-slots COMMAND fluideq-engine-capture-slots-test)
 
 # How often a failed engine command is tried, and that each try after the
 # first waits for Windows audio to settle rather than for a clock.
@@ -414,8 +560,8 @@ add_executable(fluideq-engine-setup
   setup/main.cpp setup/commands.cpp setup/registry.cpp
   setup/com_registration.cpp setup/endpoints.cpp
   setup/elevate.cpp setup/services.cpp setup/acl.cpp setup/backup.cpp
-  setup/slot_memory.cpp setup/digest.cpp
-  setup/fs.cpp setup/console.cpp
+  setup/slot_memory.cpp setup/digest.cpp setup/own_effects_commands.cpp
+  setup/output_effects_commands.cpp setup/fs.cpp setup/console.cpp setup/apo_lookup.cpp
   # The version resource is what the consent prompt shows the user before
   # they decide whether to let this program change their machine.
   setup/setup.rc)
@@ -426,7 +572,8 @@ target_link_libraries(fluideq-engine-setup PRIVATE
   fluideq-engine-setup-core feq_strict
   # advapi32: the registry, the service control manager and the security
   # descriptor. shell32: the known folders and the elevated relaunch. ole32:
-  # the device enumerator. version: the installed DLL's version resource.
+  # the device enumerator. version: the installed DLL's version resource, and
+  # every effect's the status names.
   # bcrypt: the digest every DLL is checked against before it is installed.
   advapi32 shell32 ole32 version bcrypt)
 

@@ -1,0 +1,230 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026> <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'color' as *;
+@use 'constant' as *;
+@use 'theme' as *;
+@use 'mainContentTokens' as *;
+
+// *** From people: Featured and Community in the Preset tab (2026-11-30) ****
+//
+// Ivan picked "A": two groups under the tab's own in its rail, tiles like
+// every preset's, the notes beside them. Everything here is a placement or
+// an ink on the tab's own parts (`_eqPresetTab.scss`) and the share card's
+// chips (`_presetShare.scss`): a shared preset reads as a preset first.
+
+$people-ink: var(--ink-preset);
+
+// --- The rail: the heading parts From people from the tab's own groups,
+// as the rule between two lists does, and keeps the two under it together.
+.people-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid $border-subtle;
+}
+
+.people-rail__heading {
+  padding: 0 10px 4px;
+  color: $text-faint;
+  font-size: $text-eyebrow;
+  font-weight: $weight-bold;
+  @include tracking(0.12em);
+  text-transform: uppercase;
+}
+
+.people-rail__name {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+}
+
+// Featured's mark: the picks, in the accent the playing preset wears.
+.people-rail__dot {
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 50%;
+  background: $text-accent;
+}
+
+// --- Community's head: the three orders at its end, the count before them.
+.eq-preset-tab__head:has(.people-sort) {
+  flex-wrap: wrap;
+  align-items: center;
+  row-gap: 6px;
+}
+
+.segmented.people-sort {
+  flex: 0 0 auto;
+  margin-left: auto;
+
+  .segmented__option {
+    flex: 0 0 auto;
+    padding: 3px 10px;
+    font-size: $text-small;
+  }
+}
+
+// --- A tile's line: the pick's mark, who shared it, its likes. The author
+// gives way first, so the mark and the likes always show.
+.people-preset-tile__line {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+
+  // The tab's words truncate every span inside; this one lays its own out.
+  &.people-preset-tile__line {
+    overflow: visible;
+    white-space: nowrap;
+  }
+}
+
+.people-preset-tile__pick {
+  flex: none;
+  color: $text-accent;
+  font-size: $text-eyebrow;
+  font-weight: $weight-bold;
+  @include tracking(0.08em);
+  text-transform: uppercase;
+}
+
+.eq-preset-tab__words .people-preset-tile__author {
+  min-width: 0;
+  flex: 0 1 auto;
+}
+
+// The likes: a heart and its number in the Preset layer's violet, the ink
+// a listener's own presets wear; the number keeps its width as it counts.
+.people-likes {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 3px;
+  color: $people-ink;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+
+  .eq-preset-tab__words & {
+    overflow: visible;
+    color: $people-ink;
+  }
+}
+
+.people-likes__heart {
+  width: 12px;
+  height: 12px;
+  flex: none;
+}
+
+.people-likes--pill {
+  padding: 3px 10px 3px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink-preset) 13%, transparent);
+  font-size: $text-small;
+  font-weight: $weight-semibold;
+
+  .people-likes__heart {
+    width: 13px;
+    height: 13px;
+  }
+}
+
+// --- What a people group's grid says while it is not tiles yet, and More
+// under the tiles: across the grid's whole width.
+.people-list__state,
+.people-list__more {
+  grid-column: 1 / -1;
+}
+
+.people-list__state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  max-width: 62ch;
+  line-height: 1.45;
+}
+
+.people-list__more {
+  display: flex;
+  justify-content: center;
+  padding-top: 4px;
+}
+
+// --- The notes: the eyebrow over the name, and what the trial says under
+// the chips. The post's likes and comments are `.preset-post`'s.
+.people-notes__about {
+  gap: 3px;
+}
+
+.people-notes__note {
+  margin: 0;
+  color: $text-muted;
+  font-size: $text-small;
+  line-height: 1.45;
+}
+
+// --- One of the listener's presets in Community, in its notes.
+.community-listing {
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid $border-subtle;
+  border-radius: $radius-m;
+}
+
+.community-listing__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+}
+
+.community-listing__state {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: $text-accent;
+  font-size: $text-small;
+  font-weight: $weight-semibold;
+
+  .menu-icon {
+    width: 13px;
+    height: 13px;
+  }
+}
+
+.community-listing__line,
+.community-listing__problem {
+  color: $text-muted;
+  font-size: $text-small;
+  line-height: 1.45;
+}
+
+.community-listing__problem {
+  color: $text-primary;
+}
+
+// Narrow, the rail is a row over the grid: From people stays a heading,
+// inline before its two groups, the rule a short upright one before it.
+@container eq-panel (max-width: #{$bp-md}) {
+  .people-rail {
+    display: contents;
+  }
+
+  .people-rail__heading {
+    align-self: center;
+    margin-left: 4px;
+    padding: 0 6px 0 12px;
+    border-left: 1px solid $border-subtle;
+  }
+}

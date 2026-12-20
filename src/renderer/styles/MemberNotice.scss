@@ -1,0 +1,41 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'color' as *;
+@use 'theme' as *;
+
+// In the notices' stack (`NoticeDock.scss`), which places it and holds it
+// under the titlebar; it waits its turn with the other account notices
+// (`noticeTurn.ts`). What it says scrolls inside it when it is taller than
+// that.
+.compact-frame.member-notice {
+  grid-template-rows: minmax(0, 1fr);
+
+  .compact-frame__main {
+    min-height: 0;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+
+  .compact-frame__message {
+    min-height: 0;
+    overflow-y: auto;
+    overflow-wrap: anywhere;
+    @include slim-scrollbar;
+  }
+}
+
+.member-notice__line {
+  margin: 0;
+}
+
+// The block a takedown came with: what the maker has to plan around, set
+// apart from the account of what happened.
+.member-notice__block {
+  margin: 0;
+  padding-left: 10px;
+  color: $text-primary;
+  border-left: 2px solid color-mix(in srgb, $amber 60%, transparent);
+}

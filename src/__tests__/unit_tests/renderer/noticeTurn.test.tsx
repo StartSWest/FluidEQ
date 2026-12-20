@@ -28,7 +28,7 @@ import useAppFullMark, {
   APP_FULL_ATTRIBUTE,
 } from 'renderer/utils/useAppFullMark';
 
-type TNotice = Exclude<TNoticeClaim, 'modal' | 'appFull'>;
+type TNotice = Exclude<TNoticeClaim, 'modal' | 'appFull' | 'autoEqPanel'>;
 
 const NOTICES: readonly TNotice[] = [
   'output',
@@ -38,15 +38,19 @@ const NOTICES: readonly TNotice[] = [
   'audioRestart',
   'prereq',
   'songEq',
+  'songSound',
   'plusTerms',
   'sceneReview',
-  'addonA',
-  'addonB',
-  'addonC',
 ];
 
-/** Everything that can hold a notice back: the notices, a dialog, full screen. */
-const HOLDERS: readonly TNoticeClaim[] = [...NOTICES, 'modal', 'appFull'];
+/** Everything that can hold a notice back: the notices, a dialog, full
+ * screen, and Auto EQ's panel open. */
+const HOLDERS: readonly TNoticeClaim[] = [
+  ...NOTICES,
+  'modal',
+  'appFull',
+  'autoEqPanel',
+];
 
 /**
  * `[loser, winner]`: the loser is not on screen while the winner wants it.
@@ -66,23 +70,15 @@ const CORNER_GIVES_WAY_TO: readonly TNoticeClaim[] = [
   'audioRestart',
   'prereq',
   'songEq',
+  'songSound',
   'appFull',
 ];
 const CSS_ENCODED: readonly (readonly [TNotice, TNoticeClaim])[] = [
   // SceneReviewNotice.scss, first rule: `.plus-terms-notice` and everything
   // the terms notice steps aside for hide `.scene-review-notice`.
-  ...(['sceneReview', 'addonA', 'addonB', 'addonC'] as const).flatMap((loser) =>
-    [...CORNER_GIVES_WAY_TO, 'plusTerms' as const].map(
-      (winner) => [loser, winner] as const,
-    ),
+  ...[...CORNER_GIVES_WAY_TO, 'plusTerms' as const].map(
+    (winner) => ['sceneReview', winner] as const,
   ),
-  // SceneReviewNotice.scss, second rule; an add-on's notices then in order.
-  ...(['addonA', 'addonB', 'addonC'] as const).map(
-    (loser) => [loser, 'sceneReview'] as const,
-  ),
-  ['addonB', 'addonA'],
-  ['addonC', 'addonA'],
-  ['addonC', 'addonB'],
   // PlusTermsNotice.scss.
   ...CORNER_GIVES_WAY_TO.map((winner) => ['plusTerms', winner] as const),
   // EngineUpdateNotice.scss: `.device-apo-notice:not(.engine-update-notice)`.
@@ -93,6 +89,11 @@ const CSS_ENCODED: readonly (readonly [TNotice, TNoticeClaim])[] = [
   // `.device-apo-notice:not(.engine-trouble-notice):not(.engine-update-notice)`.
   ['engineTrouble', 'output'],
   ['engineTrouble', 'room'],
+  // The song's own notice after Smart correction's (SongEqNotice.scss).
+  ['songSound', 'songEq'],
+  // Auto EQ's panel open holds every notice back: one came up over its top
+  // and covered its Forget (2026-11-20).
+  ...NOTICES.map((loser) => [loser, 'autoEqPanel'] as const),
 ];
 
 const isEncoded = (loser: TNotice, winner: TNoticeClaim) =>
@@ -106,6 +107,12 @@ const FullScreen = ({ isFull }: { isFull: boolean }) => {
   return null;
 };
 
+/** Auto EQ's panel, open, as `useAutoEqButton` claims it. */
+const AutoEqPanelOpen = () => {
+  useNoticeClaim('autoEqPanel', true);
+  return null;
+};
+
 /** Whatever `holder` is, wanting the screen. */
 const Holder = ({ holder }: { holder: TNoticeClaim }) => {
   if (holder === 'modal') {
@@ -113,6 +120,9 @@ const Holder = ({ holder }: { holder: TNoticeClaim }) => {
   }
   if (holder === 'appFull') {
     return <FullScreen isFull />;
+  }
+  if (holder === 'autoEqPanel') {
+    return <AutoEqPanelOpen />;
   }
   return <Probe notice={holder} />;
 };
@@ -195,7 +205,6 @@ describe('the order the stylesheets encoded', () => {
       <>
         <Probe notice="plusTerms" />
         <Probe notice="sceneReview" />
-        <Probe notice="addonA" />
       </>,
     );
     expect(screen.queryByTestId('plusTerms')).toBeNull();
@@ -204,7 +213,6 @@ describe('the order the stylesheets encoded', () => {
     act(releaseOutput);
     expect(screen.getByTestId('plusTerms')).toBeInTheDocument();
     expect(screen.queryByTestId('sceneReview')).toBeNull();
-    expect(screen.queryByTestId('addonA')).toBeNull();
   });
 
   it('gives the corner back the moment the notice in front is put away', () => {
@@ -263,12 +271,12 @@ describe('dialogs', () => {
   });
 
   it('pays no attention to anything else coming and going', async () => {
-    render(<Probe notice="addonA" />);
+    render(<Probe notice="plusTerms" />);
     const row = document.createElement('div');
     row.innerHTML = '<span role="row"><button type="button">x</button></span>';
     document.body.appendChild(row);
     await settle();
-    expect(screen.getByTestId('addonA')).toBeInTheDocument();
+    expect(screen.getByTestId('plusTerms')).toBeInTheDocument();
     row.remove();
   });
 

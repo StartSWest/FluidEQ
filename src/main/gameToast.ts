@@ -48,7 +48,7 @@ let sessionReady = false;
  * On its own session the only policy is the one the page declares, which is
  * `default-src 'none'` plus the hash of that one script. Nothing here may
  * ask for a camera, a microphone or a place on the disk, so nothing is
- * granted, the way the wallpaper's surfaces already do it.
+ * granted.
  */
 const cardSession = (): Electron.Session => {
   const isolated = session.fromPartition(PARTITION);
@@ -64,10 +64,12 @@ const cardSession = (): Electron.Session => {
 };
 
 export interface IGameToast {
-  /** "Loaded Gaming · Competitive", already in the listener's language. */
+  /** The switch status, already in the listener's language. */
   what: string;
   /** "for Overwatch", the same. */
   game: string;
+  /** The profile/copy that actually loaded, on its own line. */
+  profile?: string;
   icon?: string;
   /** The game window's place, `x,y,w,h` in real pixels, where it said. */
   rect?: string;
@@ -98,14 +100,10 @@ const COLOUR_NAMES = ['accent', 'panel', 'base', 'text', 'muted'];
 const isColour = (value: string): boolean =>
   /^(#[0-9a-fA-F]{3,8}|rgba?\([\d\s.,%/]+\))$/.test(value);
 
-// Wide enough that the common chain names fit on the first line beside the
-// game's icon and the brand mark: the line is 315px here, and Russian's
-// "Загружено: Игры · Соревнование" takes 284. Longer ones wrap to a second line
-// (`game-toast.html`): measured as DOM text, the factory names run to 359px
-// in Japanese, 356 in German and 341 in Russian. Height is the content's,
-// not a round number — 120 left a quarter of the card empty.
+// The name has two lines beside the icon and brand; status and game have
+// their own rows. Keep all three visible when a translated name wraps.
 const WIDTH = 520;
-const HEIGHT = 104;
+const HEIGHT = 128;
 const MARGIN = 26;
 
 const pagePath = (): string => {
@@ -200,6 +198,16 @@ export const createGameToasts = (
         skipTaskbar: true,
         focusable: false,
         show: false,
+        // A panel on a Mac, for the line that puts it over a fullscreen game
+        // below: asked of an ordinary window, macOS grants that by making
+        // the whole app one that has no Dock icon, and it stays that way.
+        // After the first game's card FluidEQ was in the menu bar alone, and
+        // Tint app icon had no icon to tint (Ivan, 2026-12-20: "the app
+        // disappeared from the taskbar and is only on the systray"). A panel
+        // floats over fullscreen apps as it is. Measured on macOS 26 with
+        // Electron 43: the app's kind goes Foreground to UIElement the old
+        // way, and stays Foreground this way.
+        ...(process.platform === 'darwin' ? { type: 'panel' as const } : {}),
         hasShadow: false,
         alwaysOnTop: true,
         acceptFirstMouse: false,
@@ -216,7 +224,11 @@ export const createGameToasts = (
       // Over a fullscreen game, and clickable through: the pointer belongs to
       // whoever is playing.
       window.setAlwaysOnTop(true, 'screen-saver');
-      window.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
+      window.setVisibleOnAllWorkspaces(true, {
+        visibleOnFullScreen: true,
+        // Read on a Mac only: leave the app the kind of app it is.
+        skipTransformProcessType: true,
+      });
       window.setIgnoreMouseEvents(true, { forward: true });
       window.once('ready-to-show', () => {
         if (!window.isDestroyed()) {
@@ -232,6 +244,7 @@ export const createGameToasts = (
       const said = new URLSearchParams({
         what: toast.what,
         game: toast.game,
+        ...(toast.profile ? { profile: toast.profile } : {}),
         ...(toast.icon ? { icon: toast.icon } : {}),
       });
       COLOUR_NAMES.forEach((name) => {

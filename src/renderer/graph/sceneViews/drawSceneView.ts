@@ -16,10 +16,12 @@ import {
   type IAnalysisPlot,
 } from '../analysis/analysisFrame';
 import {
-  PICTURE_ALPHA,
-  TEXTURE_ALPHA,
   fillTexturePattern,
+  lookTexturePaint,
+  printTexture,
+  textureAlphaOf,
 } from '../fillTextures';
+import type { ITexturePose } from '../textureMotion';
 import {
   clampUnit,
   type ISceneDrawn,
@@ -39,7 +41,6 @@ import {
   drawGlassTowers,
   type IGlassTowersState,
 } from './glassTowers';
-import { createTideState, drawTide, type ITideState } from './tide';
 import { createHaloState, drawHalo, type IHaloState } from './halo';
 import {
   createSynthwaveState,
@@ -128,7 +129,6 @@ export interface ISceneViewState {
   music: ISceneMusicState;
   ledWall: ILedWallState;
   towers: IGlassTowersState;
-  tide: ITideState;
   halo: IHaloState;
   synthwave: ISynthwaveState;
   ledBars: ILedBarsState;
@@ -158,7 +158,6 @@ export const createSceneViewState = (): ISceneViewState => ({
   music: createSceneMusic(),
   ledWall: createLedWallState(),
   towers: createGlassTowersState(),
-  tide: createTideState(),
   halo: createHaloState(),
   synthwave: createSynthwaveState(),
   ledBars: createLedBarsState(),
@@ -194,6 +193,8 @@ export interface ISceneViewRequest {
   /** Each point's column in CSS pixels. */
   columns: readonly (readonly [number, number])[];
   tuning: ILookTuning;
+  /** Where the music has moved the look's texture, where it moves. */
+  texturePose?: ITexturePose;
   /** The look's palette as resolved: `auto` has become the form's own. */
   resolvedPalette: ResolvedGraphPalette;
   /** The look's own stops, if it has any. */
@@ -242,7 +243,6 @@ const DRAW: Record<
 > = {
   ledwall: (frame, state) => drawLedWall(frame, state.ledWall),
   towers: (frame, state) => drawGlassTowers(frame, state.towers),
-  tide: (frame, state) => drawTide(frame, state.tide),
   halo: (frame, state) => drawHalo(frame, state.halo),
   synthwave: (frame, state) => drawSynthwave(frame, state.synthwave),
   ledbars: (frame, state) => drawLedBars(frame, state.ledBars),
@@ -266,34 +266,33 @@ const DRAW: Record<
 const asFraction = (gain: number) => (gain - MIN_GAIN) / (MAX_GAIN - MIN_GAIN);
 
 /**
- * The look's texture, printed in the body a filled scene drew: clipped to
- * the body and laid in the window's own pixels, so a tile stays square, in
+ * The look's texture, printed in the body a filled scene drew (`printTexture`):
+ * laid in the window's own pixels, so a tile stays square, in
  * `overlay` so one tile serves every colour — as every other filled form
  * prints it (`LiveTraceCanvas`).
  */
-const printTexture = (
+const printSceneTexture = (
   frame: ISceneFrame,
   tuning: ILookTuning,
   body: Path2D,
+  pose: ITexturePose | undefined,
 ): void => {
-  const { context, ratio, window } = frame;
-  const pattern = fillTexturePattern(context, {
-    texture: tuning.texture,
-    image: tuning.textureImage,
-    scale: ratio,
-  });
+  const { context, ratio, plot } = frame;
+  const paint = lookTexturePaint(tuning, ratio, plot, pose);
+  const pattern = fillTexturePattern(context, paint);
   if (!pattern) {
     return;
   }
   const isPicture = tuning.texture === 'image';
   context.save();
-  context.clip(body);
-  context.setTransform(ratio, 0, 0, ratio, 0, 0);
   context.globalCompositeOperation = isPicture ? 'source-atop' : 'overlay';
-  context.globalAlpha =
-    frame.look.opacity * (isPicture ? PICTURE_ALPHA : TEXTURE_ALPHA);
-  context.fillStyle = pattern;
-  context.fillRect(0, 0, window.width, window.height);
+  context.globalAlpha = frame.look.opacity * textureAlphaOf(paint);
+  printTexture(
+    context,
+    body,
+    pattern,
+    new DOMMatrix([ratio, 0, 0, ratio, 0, 0]),
+  );
   context.restore();
 };
 
@@ -385,7 +384,7 @@ const drawSceneView = (request: ISceneViewRequest): boolean => {
   };
   const drawn = DRAW[request.style](frame, request.state);
   if (drawn.body && frame.look.textured) {
-    printTexture(frame, request.tuning, drawn.body);
+    printSceneTexture(frame, request.tuning, drawn.body, request.texturePose);
   }
   return drawn.moving || read.moving;
 };

@@ -5,13 +5,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { useEffect, useState } from 'react';
-import { createPortal } from 'react-dom';
 import { useMacAudioPermission } from '../audio/useMacAudioPermission';
 import MenuIcon from '../icons/MenuIcon';
 import { useTranslation } from '../utils/I18nContext';
 import { useNoticeTurn } from '../utils/noticeTurn';
 import Button from '../widgets/Button';
 import CompactFrame from './CompactFrame';
+import { DockedNotice } from './NoticeDock';
 // The engine notice's spot and look: this is the engine saying it cannot work,
 // for the one reason a Mac has that Windows does not.
 import '../styles/DeviceProfiles.scss';
@@ -67,46 +67,47 @@ const MacAudioPermissionNotice = ({
     window.electron.ipcRenderer.openMacAudioPrivacy().catch(() => undefined);
   };
 
-  return createPortal(
-    <CompactFrame
-      className="device-apo-notice engine-trouble-notice"
-      tone="warn"
-      icon={<MenuIcon name="alert" />}
-      title={t('engineHealth.macPermissionTitle')}
-      titleId="mac-permission-notice-title"
-      // A notice over the page, not a dialog in front of it: the window is
-      // usable while it stands.
-      role="dialog"
-      aria-modal="false"
-      aria-describedby="mac-permission-notice-body"
-      onClose={dismiss}
-      closeLabel={t('app.dismiss')}
-      actions={
-        <>
-          <Button
-            ariaLabel={t('output.notNow')}
-            isDisabled={false}
-            className="small subtle"
-            handleChange={dismiss}
-          >
-            {t('output.notNow')}
-          </Button>
-          <Button
-            ariaLabel={t('engineHealth.openMacPrivacy')}
-            isDisabled={false}
-            className="small"
-            handleChange={openPrivacy}
-          >
-            {t('engineHealth.openMacPrivacy')}
-          </Button>
-        </>
-      }
-    >
-      <p id="mac-permission-notice-body">
-        {t('engineHealth.macPermissionBody')}
-      </p>
-    </CompactFrame>,
-    document.body,
+  return (
+    <DockedNotice>
+      <CompactFrame
+        className="device-apo-notice engine-trouble-notice"
+        tone="warn"
+        icon={<MenuIcon name="alert" />}
+        title={t('engineHealth.macPermissionTitle')}
+        titleId="mac-permission-notice-title"
+        // A notice over the page, not a dialog in front of it: the window is
+        // usable while it stands.
+        role="dialog"
+        aria-modal="false"
+        aria-describedby="mac-permission-notice-body"
+        onClose={dismiss}
+        closeLabel={t('app.dismiss')}
+        actions={
+          <>
+            <Button
+              ariaLabel={t('output.notNow')}
+              isDisabled={false}
+              className="small subtle"
+              handleChange={dismiss}
+            >
+              {t('output.notNow')}
+            </Button>
+            <Button
+              ariaLabel={t('engineHealth.openMacPrivacy')}
+              isDisabled={false}
+              className="small"
+              handleChange={openPrivacy}
+            >
+              {t('engineHealth.openMacPrivacy')}
+            </Button>
+          </>
+        }
+      >
+        <p id="mac-permission-notice-body">
+          {t('engineHealth.macPermissionBody')}
+        </p>
+      </CompactFrame>
+    </DockedNotice>
   );
 };
 

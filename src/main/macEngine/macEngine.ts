@@ -21,6 +21,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
  */
 import { ChildProcessWithoutNullStreams, spawn } from 'child_process';
 import log from 'electron-log';
+import { onnxRuntimeLibraryPath } from '../denoiseModel';
 import { macAnalysisSocketPath } from './analysisSocket';
 import { findMacEngineExecutable } from './enginePath';
 
@@ -54,6 +55,9 @@ export const createMacEngine = (): IMacEngine => {
       );
       return;
     }
+    // What the rack's Voice module runs its model in: the copy the Library's
+    // player already borrows. Without one, Voice stays off in this engine.
+    const voiceRuntime = onnxRuntimeLibraryPath();
     const started = spawn(
       executable,
       [
@@ -65,6 +69,7 @@ export const createMacEngine = (): IMacEngine => {
         // socket `engineAnalysisPipe.ts` serves.
         '--analysis',
         macAnalysisSocketPath(),
+        ...(voiceRuntime ? ['--voice-runtime', voiceRuntime] : []),
       ],
       { stdio: ['pipe', 'pipe', 'pipe'] },
     );

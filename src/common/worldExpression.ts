@@ -47,8 +47,21 @@ export interface IExpressionRuntime {
   /** Seconds since the last frame, for the stateful functions. */
   dt: number;
   spectrum(u: number): number;
+  /**
+   * Contract 11's whole spectrum at `u` on its own axis, 0 at 10 Hz to 1 at
+   * 40.96 kHz (`sceneSpectrumFull.ts`), 0 where nothing was measured. Absent
+   * where a runtime has none, and then read as 0.
+   */
+  full?(u: number): number;
+  /** `full` eased as `slow` is; absent, read as 0. */
+  slowFull?(u: number): number;
   slow(u: number): number;
   wave(u: number): number;
+  /**
+   * Palette `id`'s colour at `t` in linear light, into `out` (contract 9);
+   * false where there is no such palette. Absent where no palette is.
+   */
+  palette?(id: string, t: number, out: [number, number, number]): boolean;
 }
 
 export type TEvaluate = (runtime: IExpressionRuntime) => number;
@@ -68,6 +81,11 @@ export interface ICompiledExpression {
 export interface IExpressionScope {
   /** The values a formula may name, in the order `env` holds them. */
   names: readonly string[];
+  /**
+   * The pack's palettes (contract 9), which a world's colour may be read
+   * from (`{ "palette": id, "at": formula }`). Absent is none.
+   */
+  palettes?: readonly string[];
 }
 
 export type TExpressionResult =
@@ -220,6 +238,12 @@ const parse = (tokens: TToken[], scope: IExpressionScope) => {
       const [u] = args.map((part) => part.evaluate);
       if (name === 'spec') {
         return { evaluate: (rt) => rt.spectrum(u(rt)) };
+      }
+      if (name === 'specFull') {
+        return { evaluate: (rt) => rt.full?.(u(rt)) ?? 0 };
+      }
+      if (name === 'slowFull') {
+        return { evaluate: (rt) => rt.slowFull?.(u(rt)) ?? 0 };
       }
       if (name === 'slow') {
         return { evaluate: (rt) => rt.slow(u(rt)) };

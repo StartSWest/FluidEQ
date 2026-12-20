@@ -1,0 +1,635 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+// THE MIC TAB (Ivan, 2026-11-20): one card laid out as the Gaming Lab and the
+// DSP page are — flat, parted by air and one hairline, no box inside a box,
+// no shadow. The header says three things in one row (which mic and whether
+// it is live, the voice picture, the profile); under it the stages on the
+// DSP page's own rail and cards (`_dspStudio.scss` names `.mic-page` with
+// the other two). Only the standard breakpoints, and rows wrap first.
+
+@use 'color' as *;
+@use 'constant' as *;
+@use 'theme' as *;
+@use 'libraryTokens' as *;
+@use 'studioRailFold' as *;
+
+// *** The frame *************************************************************
+
+.workspace-tab-panel--mic:has(> .workspace-tab-panel__scroll > .mic-page) {
+  padding: 0;
+
+  > .workspace-tab-panel__scroll {
+    padding: 0;
+    overflow: hidden;
+    scrollbar-gutter: auto;
+  }
+}
+
+// The card's two columns, as the Gaming Lab's (`.gaming-lab`): the studio
+// rail in the first, which places itself (`StudioRail.scss`), and the page.
+.mic-page {
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  flex: 1 1 auto;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+
+// The page beside the rail. The container the header's folds ask: this
+// column is what it shares with the rail, never the whole card. Its header
+// stands still and the page under it scrolls by itself with the app's slim
+// bar, as the rack's does under the rack's bar
+// (Ivan, 2026-12-18: "the header does not move on scroll", "as it is in
+// the DSP, as it should be").
+.mic-page__main {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  grid-column: 2;
+  grid-row: 1;
+  flex-direction: column;
+  overflow: hidden;
+  container: mic-page / inline-size;
+}
+
+.mic-page__body {
+  @include slim-scrollbar;
+  display: flex;
+  min-height: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  padding-bottom: 16px;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+// *** The header ************************************************************
+
+// Two rows shared by every column: the mic selector, the picture's centre
+// line and the profile on the first, centred on each other; the live line
+// and the picture's key on the second, at one height. Each column is a
+// subgrid of those rows, so its parts stay its own elements. Columns that
+// each stacked their own rows left the selector, the wave and the profile
+// on three different lines, and the live line and the key on two (Ivan,
+// 2026-11-23 and 11-24: "this not aligned", circled both ends).
+.mic-head {
+  display: grid;
+  flex: none;
+  align-items: center;
+  gap: 4px 22px;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
+  padding: 8px 16px 12px;
+  border-bottom: 1px solid $studio-hair;
+}
+
+.mic-head__who {
+  display: grid;
+  min-width: 0;
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  grid-template-rows: subgrid;
+}
+
+// A subgrid's items stretch to its row; the selector keeps its own height,
+// at the row's top. Centred in the row, which the wave beside it makes 54px
+// tall, it stood 11px lower than every other page's first row, which meets
+// the rail's heading (Ivan, 2026-12-17: "mic page top padding not same as
+// all pages"). The profile on the right hangs from the same line.
+.mic-head__pick {
+  align-self: start;
+}
+
+// The second row's parts hang from its top, wherever their columns start.
+.mic-head__live,
+.mic-picture__key {
+  align-self: start;
+}
+
+.mic-head__sound {
+  align-self: start;
+  grid-column: 3;
+  grid-row: 1;
+}
+
+// Under the profile, on the live line's row: the mic's whole delay. There
+// from the first frame, a dash until the engine has measured it.
+.mic-head__delay {
+  display: flex;
+  align-items: baseline;
+  align-self: start;
+  justify-content: flex-end;
+  gap: 8px;
+  margin: 0;
+  grid-column: 3;
+  grid-row: 2;
+  color: $text-muted;
+  font-size: $studio-text-label;
+  white-space: nowrap;
+}
+
+.mic-head__delay-label {
+  text-transform: uppercase;
+  @include tracking(0.09em);
+}
+
+// Wide enough for "120 ms" from the start, so the figure arriving moves
+// nothing.
+.mic-head__delay-value {
+  min-width: 6ch;
+  color: $text-primary;
+  font-weight: $weight-semibold;
+  text-align: right;
+
+  &.is-waiting {
+    color: $text-faint;
+    font-weight: $weight-regular;
+  }
+}
+
+// Under the mic's name: live in every app and the delay it adds, or why not.
+.mic-head__live {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 7px;
+  color: $text-muted;
+  font-size: $studio-text-label;
+  @include truncate;
+}
+
+.mic-head__lamp {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: $text-faint;
+  opacity: 0.6;
+
+  .mic-head__live.is-live & {
+    background: var(--active);
+    opacity: 1;
+  }
+
+  // Something on this PC stands in the way (no input, refused, Windows'
+  // enhancements off): the line says what, the lamp says it is not fine.
+  .mic-head__live.is-warn & {
+    background: $ink-caution;
+    opacity: 1;
+  }
+}
+
+// *** The live strip ********************************************************
+
+// Under the header, what the rack is doing to the voice now and "Listen to
+// myself". It takes the header's hairline, so the two read as one head. It
+// is the first thing of the page under the header, which stands outside it.
+.mic-head:has(+ .mic-page__body > .mic-live:first-child) {
+  border-bottom: 0;
+}
+
+.mic-live {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 22px;
+  padding: 0 16px 10px;
+  border-bottom: 1px solid $studio-hair;
+  font-size: $studio-text-label;
+}
+
+// The readings in one tray, each a cell with its word and its figure, a
+// hairline between two: a meter's face, not a sentence across the page
+// (Ivan, 2026-12-17: "that UI in Mic stinks, put something comfortable
+// there").
+.mic-live__readings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  overflow: hidden;
+  border: 1px solid $studio-hair;
+  border-radius: $radius-xs;
+  background: color-mix(in srgb, #{$edge-tint} 3%, transparent);
+  color: $text-faint;
+
+  &:empty {
+    display: none;
+  }
+}
+
+.mic-live__reading {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  white-space: nowrap;
+
+  + .mic-live__reading {
+    border-left: 1px solid $studio-hair;
+  }
+
+  // Before the engine answers the readings are a promise, not a number.
+  &.is-idle {
+    opacity: 0.45;
+  }
+}
+
+// Tabular already from the shell; as wide as the longest figure it shows
+// ("−12.3 dB"), so a changing number never shoves the reading beside it —
+// 5.5ch held "0.0 dB" and moved the next reading at every tenth past -10.
+.mic-live__value {
+  min-width: 8ch;
+  color: $text-primary;
+  font-weight: $weight-semibold;
+  text-align: right;
+}
+
+// The gate's word: both words in one cell, the one not said unseen, so the
+// slot is the longer one's width and the readings beside it never move.
+.mic-live__state {
+  display: inline-grid;
+
+  > span {
+    grid-area: 1 / 1;
+  }
+}
+
+.mic-live__state-sizer {
+  visibility: hidden;
+}
+
+.mic-live__lamp {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: $text-faint;
+  opacity: 0.5;
+
+  &.is-open {
+    background: var(--active);
+    opacity: 1;
+  }
+}
+
+.mic-head__sound {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+// "tuned" in the colour every tuned thing in the app wears.
+.mic-head__tuned {
+  margin-left: 6px;
+  color: $ink-tuned;
+  font-size: $studio-text-label;
+  font-weight: $weight-semibold;
+  @include tracking(0.04em);
+}
+
+// *** The voice picture *****************************************************
+
+// The header's two rows (`.mic-head`): the wave on the first, its key on
+// the second.
+.mic-picture {
+  display: grid;
+  min-width: 0;
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  grid-template-rows: subgrid;
+}
+
+// The wave stands in the header's first row, the picker's height, inside
+// the band over the page's top line (Ivan, 2026-12-17: "the waveform should
+// fit within that top header").
+.mic-picture__canvas {
+  display: block;
+  width: 100%;
+  height: $control-height-sm;
+}
+
+.mic-picture__key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  color: $text-faint;
+  font-size: $studio-text-label;
+
+  > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+}
+
+// The gate's entry keeps its place while the gate is off.
+.mic-picture__key > .is-hidden {
+  visibility: hidden;
+}
+
+.mic-picture__taken {
+  color: $text-muted;
+}
+
+.mic-picture__swatch {
+  display: inline-block;
+  width: 10px;
+  height: 3px;
+  border-radius: 2px;
+
+  &.is-raw {
+    background: $text-faint;
+    opacity: 0.6;
+  }
+
+  &.is-heard {
+    background: var(--accent);
+  }
+
+  &.is-gate {
+    background: repeating-linear-gradient(
+      90deg,
+      var(--dsp-contrast) 0 3px,
+      transparent 3px 5px
+    );
+  }
+}
+
+// *** The notice ************************************************************
+
+// A step of light, not a box: the engine not yet on this mic, or not chosen.
+.mic-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  margin: 12px 16px 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: color-mix(in srgb, $edge-tint 6%, transparent);
+}
+
+// An app records another mic than this one: the effects are not in what it
+// records, so the step of light turns the header lamp's caution colour.
+.mic-notice--windows {
+  background: color-mix(in srgb, $ink-caution 9%, transparent);
+
+  .mic-notice__text > strong {
+    color: $ink-caution;
+  }
+}
+
+// At the rail's and the cards' sizes: a bare paragraph took the document's
+// own 16px and stood twice the height of everything round it.
+.mic-notice__text {
+  display: grid;
+  flex: 1 1 280px;
+  gap: 2px;
+  margin: 0;
+  font-size: $studio-text-meta;
+  line-height: 1.45;
+
+  > strong {
+    font-size: $studio-text-row;
+    font-weight: $weight-semibold;
+  }
+
+  > span {
+    color: $text-muted;
+  }
+}
+
+// *** The stages ************************************************************
+
+// The stages down the studio rail, at the rail's width (it is dragged wider
+// for a long name, and folded to its glyphs by its pin, as the DSP page's).
+.mic-rail {
+  display: flex;
+  width: auto;
+  flex-direction: column;
+  gap: 1px;
+}
+
+// One line, as the DSP rail's: the name takes what the meter, the delay
+// and the switch leave and is cut at its end, never put on a second line
+// (Ivan, 2026-12-17: "none of those can wrap onto two lines; they have to
+// be responsive, show the ellipsis and keep the icons").
+.mic-rail .dsp-rail-name {
+  flex: 1 1 0;
+  line-height: inherit;
+  @include truncate;
+}
+
+.mic-rail .dsp-rail-tab {
+  flex-wrap: nowrap;
+}
+
+// The stages that are on, as a lamp on the glyph's corner, the same in the
+// pinned, folded and floating rail, so folding swaps nothing (Ivan,
+// 2026-12-17: "fix Mic too and put the dots on it for what I have on"). Off,
+// nothing: the column reads as what is working. The own effects' caution
+// light stands on the same corner of a row that has no lamp.
+.mic-rail .dsp-rail-tab {
+  position: relative;
+}
+
+.mic-rail .dsp-rail-row .mic-rail__lamp {
+  position: absolute;
+  top: 5px;
+  left: 24px;
+  display: none;
+  margin: 0;
+}
+
+.mic-rail .dsp-rail-row .dsp-rail-tab.is-on .mic-rail__lamp {
+  display: block;
+}
+
+// The meter leads what goes under the name, so the pair keeps to the row's
+// end on either line.
+.mic-rail .mic-rail__meter {
+  margin-left: auto;
+}
+
+// The DSP page's column air: the Library's 14px over its first row, 16 at
+// the sides because a stage's boxes run to the column's edges.
+.mic-stage {
+  min-width: 0;
+  padding: 14px 16px 0;
+}
+
+// *** No microphone *********************************************************
+
+.mic-page--empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 16px;
+}
+
+.mic-empty {
+  display: grid;
+  max-width: 420px;
+  justify-items: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.mic-empty__icon {
+  width: 40px;
+  height: 40px;
+  color: $text-faint;
+}
+
+.mic-empty__title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: $weight-semibold;
+}
+
+.mic-empty__body {
+  margin: 0;
+  color: $text-muted;
+}
+
+// *** Narrower cards ********************************************************
+
+// The picture takes a row of its own under the mic and the profile.
+@container mic-page (max-width: #{$bp-lg}) {
+  .mic-head {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: repeat(4, auto);
+  }
+
+  // The profile stays on the selector's line; the picture takes the next two.
+  .mic-head__sound,
+  .mic-head__delay {
+    grid-column: 2;
+  }
+
+  .mic-picture {
+    grid-column: 1 / -1;
+    grid-row: 3 / span 2;
+    padding-top: 8px;
+  }
+}
+
+// The header in one column; the rail folds by its own pin, as every studio
+// rail does, never by the width.
+@container mic-page (max-width: #{$bp-md}) {
+  .mic-head {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: repeat(6, auto);
+  }
+
+  .mic-head__sound {
+    grid-column: 1;
+    grid-row: 3;
+    justify-content: flex-start;
+    padding-top: 6px;
+  }
+
+  .mic-head__delay {
+    grid-column: 1;
+    grid-row: 4;
+    justify-content: flex-start;
+  }
+
+  .mic-picture {
+    grid-row: 5 / span 2;
+  }
+}
+
+// *** The top row's line, with no theme worn ********************************
+
+// One hairline under the page's first row, across the rail's head and the
+// header's first row, at the height the rack's bar has its line (48px), so
+// the Mic page's top reads as the DSP page's does (Ivan, 2026-12-17: "only
+// at the top, nothing below"). The header keeps its two rows; the line runs
+// between them, where the picker's row ends.
+// Drawn inside its box: a border would make the head a pixel taller than the
+// header's first row, and the two halves of the line would not meet.
+:root:not([data-theme-frame]) .mic-page .studio-rail__head {
+  box-shadow: inset 0 -1px 0 $studio-hair;
+}
+
+:root:not([data-theme-frame]) .mic-head {
+  position: relative;
+
+  &::after {
+    position: absolute;
+    top: 47px;
+    right: 0;
+    left: 0;
+    height: 1px;
+    background: $studio-hair;
+    content: '';
+    pointer-events: none;
+  }
+}
+
+// The first row centred in the band, as the rack's bar centres its row: 8px
+// over the picker and the line 7px under it; the second row starts the same
+// 8px under the line (Ivan: "the same gap the DSP has, centred inside it").
+.mic-head {
+  row-gap: 15px;
+}
+
+// The rail's heading is the rack's title: the same face and size, in
+// capitals as "DSP" stands, centred in the same 48px band.
+.mic-page .studio-rail__head {
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+.mic-page .studio-rail__heading {
+  text-transform: uppercase;
+}
+
+// The line between the rail and the page starts under the top line, as it
+// does under the rack's bar: the head stands across the whole top.
+:root:not([data-theme-frame]) .mic-page .studio-rail {
+  --rail-open-edge: transparent;
+  border-right-color: transparent;
+}
+
+// Drawn on the rail, not its places: folded, the places are laid out at
+// the open width and clipped, and a line on their edge went with them.
+// 48px down: the head's band, so the line starts under the top line.
+:root:not([data-theme-frame]) .mic-page .studio-rail::after {
+  position: absolute;
+  top: 48px;
+  right: 0;
+  bottom: 0;
+  width: 1px;
+  background: $studio-hair;
+  content: '';
+  pointer-events: none;
+}
+
+// The stage as the DSP page's stands: no card of its own, its edge and face
+// inside the page's, only the line under its name and the sections' own
+// frames. The card's edge under the strip's line was the double border
+// (Ivan, 2026-12-17: "Mic has a double border", "the card below like the DSP
+// page's"). A worn DSP skin or theme still dresses the card.
+:root:not([data-theme-frame]):not([data-rack-skin])
+  .mic-page
+  .dsp-stage
+  > .dsp-card {
+  border-color: transparent;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+
+  > .dsp-card-header {
+    background: none;
+  }
+}

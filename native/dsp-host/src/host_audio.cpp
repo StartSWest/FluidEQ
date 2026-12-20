@@ -28,6 +28,10 @@ void render_bridge(void* context, float* const* planar, uint32_t frames) {
   if (state == nullptr || state->engine == nullptr) {
     return;
   }
+  const auto adopted = state->chain_exchange.adopt();
+  state->chain = adopted.chain;
+  state->track_gains.apply(state->chain, adopted.fresh);
+  if (adopted.changed) state->telemetry_bell.arm();
 
   /**
    * The player first, the generator only when there is nothing to play.
@@ -114,8 +118,12 @@ void render_bridge(void* context, float* const* planar, uint32_t frames) {
   }
 
   const bool raw = state->raw_sharing.load(std::memory_order_acquire);
-  state->chain_route.process(state->chain, state->meters, raw, planar, frames,
-                             state->processing_latency);
+  // A crossing that ended leaves its rack for telemetry's turn to free.
+  if (state->chain_route.process(state->chain_exchange, state->chain,
+                                 state->meters, raw, planar, frames,
+                                 state->processing_latency)) {
+    state->telemetry_bell.arm();
+  }
 
   // On the stack, so nothing is allocated: adding const to a pointer array is
   // not an implicit conversion in C++, and the alternative is a cast that

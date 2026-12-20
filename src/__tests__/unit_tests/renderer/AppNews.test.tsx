@@ -12,10 +12,7 @@ import {
   AppNewsHost,
   AppNewsNotice,
 } from '../../../renderer/components/AppNews';
-import {
-  previewAppNews,
-  resetAppNewsStore,
-} from '../../../renderer/plus/appNewsStore';
+import { resetAppNewsStore } from '../../../renderer/plus/appNewsStore';
 import helpMenuActions from '../../../renderer/help/helpMenuActions';
 import { claimNotice } from '../../../renderer/utils/noticeTurn';
 
@@ -193,6 +190,7 @@ it('opens the full reader, marks once, and remains readable later through Help',
       onTour: tour,
       onReleaseNotes: jest.fn(),
       onForum: forum,
+      onSupport: jest.fn(),
       onAbout: jest.fn(),
       onReport: jest.fn(),
       onTroubleshoot: jest.fn(),
@@ -208,28 +206,6 @@ it('opens the full reader, marks once, and remains readable later through Help',
   act(() => actions.find((entry) => entry.id === 'forum')?.run());
   expect(tour).toHaveBeenCalledTimes(1);
   expect(forum).toHaveBeenCalledTimes(1);
-});
-
-it('previews an unpublished draft without marking the live item or recording the draft', async () => {
-  await mount();
-  act(() =>
-    previewAppNews({
-      ...news,
-      id: 99,
-      title: 'Unpublished draft',
-      startsAt: now + 5000,
-      expiresAt: now + 10000,
-    }),
-  );
-  expect(screen.getByRole('dialog', { name: 'App news' })).toHaveTextContent(
-    'Preview. Nothing was sent and nothing was recorded.',
-  );
-  expect(
-    screen.getByRole('heading', { name: 'Unpublished draft' }),
-  ).toBeInTheDocument();
-  expect(bridge.appNewsSeen).not.toHaveBeenCalled();
-  await userEvent.keyboard('{Escape}');
-  expect(screen.getByRole('status')).toHaveTextContent('Product news');
 });
 
 it('gives urgent notices, existing scene announcements, fullscreen and compact Amp their turn', async () => {
@@ -283,10 +259,56 @@ it('ignores a dismissal acknowledgement overtaken by sign-out, and refreshes on 
     acknowledge({ ...fresh, items: [{ ...news, audience: 'accounts' }] });
   });
   expect(screen.queryByText('Product news')).not.toBeInTheDocument();
+  act(() => push({ ...EMPTY_NEWS, offline: true }));
   bridge.getAppNews.mockResolvedValue(EMPTY_NEWS);
   await act(async () => {
     window.dispatchEvent(new Event('online'));
   });
   expect(bridge.getAppNews).toHaveBeenLastCalledWith(true);
   expect(screen.queryByRole('status')).not.toBeInTheDocument();
+});
+
+const refreshes = () =>
+  bridge.getAppNews.mock.calls.filter(([refresh]) => refresh === true).length;
+
+it('never asks the server on focus or visibility; main pushes the feed', async () => {
+  await mount(EMPTY_NEWS);
+  // The mount reads main's copy and asks the server for nothing.
+  expect(bridge.getAppNews).toHaveBeenCalledTimes(1);
+  expect(bridge.getAppNews).toHaveBeenLastCalledWith(false);
+  await act(async () => {
+    for (let turn = 0; turn < 25; turn += 1) {
+      window.dispatchEvent(new Event('focus'));
+      document.dispatchEvent(new Event('visibilitychange'));
+      window.dispatchEvent(new Event('online'));
+    }
+  });
+  expect(refreshes()).toBe(0);
+  // What main pushes after its own refresh still lands.
+  act(() => push(fresh));
+  expect(screen.getByText('Product news')).toBeInTheDocument();
+});
+
+it('asks once when the network returns to a feed main could not read', async () => {
+  let answer = (_state: IAppNewsState) => {};
+  await mount({ ...EMPTY_NEWS, offline: true });
+  bridge.getAppNews.mockImplementation(
+    () =>
+      new Promise<IAppNewsState>((resolve) => {
+        answer = resolve;
+      }),
+  );
+  await act(async () => {
+    window.dispatchEvent(new Event('online'));
+    window.dispatchEvent(new Event('online'));
+    window.dispatchEvent(new Event('focus'));
+  });
+  // Positive control: the recovery path does reach the server, exactly once.
+  expect(refreshes()).toBe(1);
+  await act(async () => answer(fresh));
+  expect(screen.getByText('Product news')).toBeInTheDocument();
+  await act(async () => {
+    window.dispatchEvent(new Event('online'));
+  });
+  expect(refreshes()).toBe(1);
 });

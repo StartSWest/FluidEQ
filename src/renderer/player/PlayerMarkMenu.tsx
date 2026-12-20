@@ -8,10 +8,8 @@ import { useCallback, useId, useRef, useState } from 'react';
 import MenuIcon, { type MenuIconName } from '../icons/MenuIcon';
 import MenuPreferenceIcon from '../components/MenuPreferenceIcon';
 import SignalBrandMark from '../components/SignalBrandMark';
-import SliderHandlePicker from '../components/SliderHandlePicker';
 import DaylightSourceChoice from '../graph/DaylightSourceChoice';
 import LookColourSlider from '../graph/LookColourSlider';
-import RainbowSwitch from '../graph/RainbowSwitch';
 import AppIconTintSwitch from '../graph/AppIconTintSwitch';
 import SceneDaylightSlider from '../graph/SceneDaylightSlider';
 import WindowBrightnessSlider from '../graph/WindowBrightnessSlider';
@@ -19,17 +17,25 @@ import { useTranslation } from '../utils/I18nContext';
 import useIsSceneLook from '../utils/useIsSceneLook';
 import AnchoredMenu from '../widgets/AnchoredMenu';
 import Switch from '../widgets/Switch';
+import PlayerBlurSlider from './PlayerBlurSlider';
 import PlayerIcon from './PlayerIcon';
+import { setPlayerPetShown, usePlayerPetShown } from './playerPet';
 import useMenuDismiss from './useMenuDismiss';
+import { isFeature } from '../../common/features';
+import { useFeaturesOff } from '../utils/features';
 import {
   setWindowMode,
   setWindowPinned,
   useWindowMode,
 } from './windowModeStore';
 
-/** The full app's pages, as the player's menu offers them. */
+/**
+ * The full app's pages the amp can go back to: the seven its menu offers,
+ * and the headphone corrections, which the Curves menu under its faders
+ * opens (that page is the full app's; the amp has no room for it).
+ */
 export type TPlayerPage =
-  'video' | 'share' | 'eq' | 'dsp' | 'library' | 'karaoke' | 'plus';
+  'video' | 'share' | 'eq' | 'dsp' | 'library' | 'karaoke' | 'plus' | 'presets';
 
 // In the tab strip's order, under its names and behind its glyphs, all read
 // from the same keys and the same icon set — this menu stands in for that
@@ -42,7 +48,7 @@ const PAGES = [
   { page: 'dsp', labelKey: 'tabs.dsp', icon: 'configure' },
   { page: 'library', labelKey: 'tabs.library', icon: 'album' },
   { page: 'karaoke', labelKey: 'tabs.karaoke', icon: 'microphone' },
-  { page: 'plus', labelKey: 'tabs.plus', icon: 'plusTab' },
+  { page: 'plus', labelKey: 'tabs.plusTab', icon: 'plusPass' },
 ] as const satisfies readonly {
   page: TPlayerPage;
   labelKey: string;
@@ -76,6 +82,34 @@ const PinPreference = () => {
   );
 };
 
+/**
+ * The pet on the amp's picture, shown or hidden (Ivan, 2026-11-27: "add
+ * option to show and hide pet in the menu of the amp"): a switch, a
+ * yes-or-no about what the amp shows, under Always on top.
+ */
+const PetPreference = () => {
+  const { t } = useTranslation();
+  const isShown = usePlayerPetShown();
+  const id = useId();
+  return (
+    <div className="menu-preference">
+      <MenuPreferenceIcon name="pet" />
+      <label htmlFor={id} className="menu-preference__label">
+        {t('player.menu.showPet')}
+      </label>
+      <span className="menu-preference__switch">
+        <Switch
+          id={id}
+          isOn={isShown}
+          isDisabled={false}
+          handleToggle={() => setPlayerPetShown(!isShown)}
+          ariaLabel={t('player.menu.showPet')}
+        />
+      </span>
+    </div>
+  );
+};
+
 interface IPlayerMarkMenuProps {
   onFold: () => void;
   /** Back to the full app, on one of its pages. */
@@ -98,6 +132,12 @@ export const PlayerMarkMenuItems = ({
 }: IPlayerMarkMenuItemsProps) => {
   const { t } = useTranslation();
   const isSceneLook = useIsSceneLook();
+  // The pages of parts switched off in the main menu are not offered, as
+  // they are not on the title bar (`common/features.ts`).
+  const featuresOff = useFeaturesOff();
+  const pages = PAGES.filter(
+    ({ page }) => !isFeature(page) || !featuresOff.includes(page),
+  );
   const run = (action: () => void) => () => {
     onClose();
     action();
@@ -128,7 +168,7 @@ export const PlayerMarkMenuItems = ({
         role="group"
         aria-label={t('player.menu.openIn')}
       >
-        {PAGES.map(({ page, labelKey, icon }) => (
+        {pages.map(({ page, labelKey, icon }) => (
           <button
             key={page}
             type="button"
@@ -153,17 +193,17 @@ export const PlayerMarkMenuItems = ({
               follow day and all that same as in the full app"). */}
           {isSceneLook && (
             <>
+              <PlayerBlurSlider />
               <SceneDaylightSlider />
               <DaylightSourceChoice />
             </>
           )}
-          <RainbowSwitch />
           <AppIconTintSwitch />
         </div>
-        <SliderHandlePicker />
         {/* How the amp looks above, how its window behaves below. */}
         <div className="actions-menu__prefs-rule" aria-hidden="true" />
         <PinPreference />
+        <PetPreference />
       </div>
       <hr className="player-menu__rule" />
       <button
@@ -184,11 +224,12 @@ export const PlayerMarkMenuItems = ({
  *
  * On the Stage's glass (Ivan, 2026-09-27), in the order it is used: the way
  * back to the full app, large; the app's seven pages behind the tab strip's
- * glyphs; the app's own settings tray — Brightness, Transparency, Rainbow
- * mode and the sliders' handles, the same components writing the same
- * settings (Ivan, 2026-09-26: "add brightness and transparency same as in
- * app"), with Always on top under its hairline, where the app keeps how it
- * behaves; and the fold at the foot.
+ * glyphs; the app's own settings tray — Brightness, Transparency or Tint
+ * (the sliders' handles and the dials are Look's, in the full app), the same
+ * components
+ * writing the same settings (Ivan, 2026-09-26: "add brightness and
+ * transparency same as in app"), with Always on top under its hairline,
+ * where the app keeps how it behaves; and the fold at the foot.
  *
  * Brightness is the amp's own, as the theme always was (`utils/theme.ts`):
  * the same slider over the same range as the full app's, remembered apart

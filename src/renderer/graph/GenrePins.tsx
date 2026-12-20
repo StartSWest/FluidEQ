@@ -99,14 +99,42 @@ export const useGenrePinSpots = (
   return { presetId, notes, pins };
 };
 
-const GenrePins = ({ data, xScale, yScale, isHidden }: IGenrePinsProps) => {
+type TGenreNotes = NonNullable<ReturnType<typeof genreNotesFor>>;
+
+/** A pin where it stands on its plot, in that plot's own pixels. */
+export interface IGenrePinSpot {
+  hz: number;
+  index: number;
+  db: number;
+  x: number;
+  y: number;
+}
+
+interface IGenrePinMarksProps {
+  presetId: string;
+  notes: TGenreNotes;
+  pins: readonly IGenrePinSpot[];
+  /**
+   * How far above its dot the number stands. The Curve card's band handles
+   * are dragged on the same line, a grab reaching 16px round each, so its
+   * numbers stand clear of that reach; the main graph keeps its own 15.
+   */
+  badgeLift?: number;
+}
+
+/**
+ * The numbered pins and what each says when pointed at, on whatever plot
+ * places them: the main graph's Preset line (`GenrePins`) and the DSP
+ * page's Curve card (`DspCurveGenrePins`), so the two read as one set.
+ */
+export const GenrePinMarks = ({
+  presetId,
+  notes,
+  pins,
+  badgeLift = 15,
+}: IGenrePinMarksProps) => {
   const { t } = useTranslation();
   const [tip, setTip] = useState<ITip>();
-  const spots = useGenrePinSpots(data, isHidden);
-  if (!spots) {
-    return null;
-  }
-  const { presetId, notes, pins } = spots;
   const shown = tip ? pins.find((pin) => pin.index === tip.index) : undefined;
 
   const show = (index: number) => (event: SyntheticEvent<SVGGElement>) => {
@@ -132,9 +160,7 @@ const GenrePins = ({ data, xScale, yScale, isHidden }: IGenrePinsProps) => {
 
   return (
     <g className="genre-pins">
-      {pins.map(({ hz, index, db }) => {
-        const x = Number(xScale(hz));
-        const y = Number(yScale(db));
+      {pins.map(({ hz, index, db, x, y }) => {
         const what = t(genreNoteKey(notes.id, `pin.${hz}`));
         return (
           <g
@@ -165,8 +191,8 @@ const GenrePins = ({ data, xScale, yScale, isHidden }: IGenrePinsProps) => {
           >
             <circle className="genre-pin__halo" r={10} />
             <circle className="genre-pin__dot" r={3.4} />
-            <circle className="genre-pin__badge" cy={-15} r={7} />
-            <text y={-15} textAnchor="middle" dominantBaseline="central">
+            <circle className="genre-pin__badge" cy={-badgeLift} r={7} />
+            <text y={-badgeLift} textAnchor="middle" dominantBaseline="central">
               {index + 1}
             </text>
           </g>
@@ -197,6 +223,24 @@ const GenrePins = ({ data, xScale, yScale, isHidden }: IGenrePinsProps) => {
           document.body,
         )}
     </g>
+  );
+};
+
+const GenrePins = ({ data, xScale, yScale, isHidden }: IGenrePinsProps) => {
+  const spots = useGenrePinSpots(data, isHidden);
+  if (!spots) {
+    return null;
+  }
+  return (
+    <GenrePinMarks
+      presetId={spots.presetId}
+      notes={spots.notes}
+      pins={spots.pins.map((pin) => ({
+        ...pin,
+        x: Number(xScale(pin.hz)),
+        y: Number(yScale(pin.db)),
+      }))}
+    />
   );
 };
 

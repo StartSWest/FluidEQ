@@ -4,7 +4,6 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { useSyncExternalStore } from 'react';
 import type { IPresetTone } from '../../common/dsp/chainWire';
 import { samePresetTone } from '../../common/dsp/presetTone';
 
@@ -20,7 +19,6 @@ import { samePresetTone } from '../../common/dsp/presetTone';
  */
 
 let tone: IPresetTone | undefined;
-const listeners = new Set<() => void>();
 
 export const readPresetTone = (): IPresetTone | undefined => tone;
 
@@ -30,22 +28,5 @@ export const updatePresetTone = (next: IPresetTone | undefined): boolean => {
     return false;
   }
   tone = next;
-  listeners.forEach((listener) => listener());
   return true;
-};
-
-const subscribe = (listener: () => void) => {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-  };
-};
-
-export const usePresetTone = (): IPresetTone | undefined =>
-  useSyncExternalStore(subscribe, readPresetTone, readPresetTone);
-
-/** For a test that wants a clean module between cases. */
-export const resetPresetTone = (): void => {
-  tone = undefined;
-  listeners.clear();
 };

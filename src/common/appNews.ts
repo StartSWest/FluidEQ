@@ -72,7 +72,7 @@ export const newsActionUrl = (value: unknown): string | undefined => {
   }
 };
 
-/** Strict parsing also protects cached data and admin IPC. */
+/** Strict parsing also protects cached data. */
 export const readAppNews = (value: unknown): IAppNews | undefined => {
   if (!isRecord(value) || value.kind !== 'news') {
     return undefined;

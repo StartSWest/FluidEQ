@@ -90,7 +90,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 // including the ones further down this file and inside its queries: at equal
 // specificity the last one wins, so a single class here quietly lost to them.
 .eq-flat-editor.eq-flat-editor--tone {
-  // Five dials: the three tone dials with a cut either side (`EqCutKnob`).
+  // Six dials: the four tone dials with a cut either side (`EqCutKnob`).
   //
   // The dials are centred on the page, and the row's name stands outside
   // that, to their left: an empty column the same fraction as the name's
@@ -102,7 +102,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   justify-self: stretch;
   grid-template-columns:
     minmax(max-content, 1fr)
-    repeat(5, minmax(88px, max-content))
+    repeat(6, minmax(88px, max-content))
     minmax(0, 1fr);
   gap: 14px;
 
@@ -174,7 +174,12 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 // A readout, not a field: it is the name of the band being edited and
 // nothing about it is pressable. In a box it read as an input that had
 // been disabled.
-.eq-flat-editor__control:has(> .knob-readout) {
+//
+// Tilt's dial stands inside its words (`.tone-tilt`), and lines up with the
+// others only by the same rows: without the second selector its cell kept
+// the dial-high row and centred dial and reading in it, 16px above the rest.
+.eq-flat-editor__control:has(> .knob-readout),
+.eq-flat-editor__control:has(> .tone-tilt > .knob-readout) {
   grid-template-rows: 14px auto;
 }
 
@@ -254,7 +259,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   display: grid;
   min-width: 0;
   padding-block: 1px;
-  color: rgba($white, 0.92);
+  color: color-mix(in srgb, $ink 92%, transparent);
   font-size: $text-body;
   line-height: 1.45;
 }
@@ -278,7 +283,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   align-items: center;
   justify-content: center;
   color: $text-muted;
-  border: 1px dashed rgba($edge-tint, 0.22);
+  border: 1px dashed color-mix(in srgb, $edge-tint 22%, transparent);
   border-radius: $radius-s;
   font-size: $text-small;
   font-style: italic;
@@ -350,29 +355,11 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   // The bin alone, in red, with no box round it (Ivan, 2026-09-27: "remove
   // the border also from the delete icon and make it nice red"). The border
   // stays, transparent, so the button is the same size as its neighbours.
-  color: $red;
-  border: 1px solid transparent;
   border-radius: $radius-s;
-  background: transparent;
   white-space: nowrap;
   cursor: pointer;
   transition: $transition-control;
-
-  &:hover:not(:disabled) {
-    color: color-mix(in srgb, $red, $white 20%);
-    background: rgba($red, 0.14);
-  }
-
-  &:focus-visible {
-    color: color-mix(in srgb, $red, $white 20%);
-    background: rgba($red, 0.14);
-    @include focus-ring($red);
-  }
-
-  &:disabled {
-    cursor: default;
-    opacity: $disabled-opacity;
-  }
+  @include button-plain($red);
 
   // Armed: the next press is the one that deletes.
   //
@@ -411,23 +398,13 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   height: $control-height;
   padding: 0;
   place-items: center;
-  color: $text-primary;
-  border: 1px solid rgba($edge-tint, 0.22);
   border-radius: $radius-s;
-  background: rgba($edge-tint, 0.06);
   white-space: nowrap;
   cursor: pointer;
   transition: $transition-control;
-
-  &:hover {
-    color: $white;
-    border-color: rgba($edge-tint, 0.4);
-    background: rgba($edge-tint, 0.13);
-  }
-
-  &:focus-visible {
-    @include focus-ring($white);
-  }
+  // The line tier (`_buttonFaces.scss`); it had a grey edge and slab of
+  // its own.
+  @include button-line;
 }
 
 .eq-flat-editor__keep-icon {

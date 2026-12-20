@@ -14,120 +14,36 @@ it under the terms of the GNU General Public License version 3 or later.
 // The Studio's sliders — a scene's own controls, how it answers the music,
 // the zoom on a photo being framed — and the card they sit in.
 
-// The app's slider: a thin track with a round accent thumb. The part of the
-// track below the thumb is lit, from `--fill` (a percentage the component
-// sets), so where a value sits reads at a glance across a column of them.
+// The app's one slider (`toggle-knob-slider`), lit to `--fill` (a percentage
+// the component sets), so where a value sits reads at a glance across a
+// column of them.
 .studio-slider {
+  @include toggle-knob-slider;
   width: 100%;
   min-width: 0;
-  height: 4px;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-radius: $radius-pill;
-  background: linear-gradient(
-    90deg,
-    color-mix(in srgb, $secondary-default 80%, transparent) var(--fill, 0%),
-    rgba($white, 0.12) var(--fill, 0%)
-  );
-  appearance: none;
-  cursor: pointer;
-
-  &::-webkit-slider-thumb {
-    width: 14px;
-    height: 14px;
-    border: 2px solid color-mix(in srgb, $black 55%, $secondary-light);
-    border-radius: 50%;
-    background: $secondary-light;
-    box-shadow: 0 0 10px color-mix(in srgb, $secondary-default 45%, transparent);
-    appearance: none;
-    transition: transform $motion-fast $ease-out;
-  }
-
-  &:hover:not(:disabled)::-webkit-slider-thumb,
-  &:active:not(:disabled)::-webkit-slider-thumb {
-    transform: scale(1.15);
-  }
-
-  &:focus-visible {
-    outline: none;
-
-    &::-webkit-slider-thumb {
-      @include focus-ring;
-    }
-  }
-
-  &:disabled {
-    cursor: default;
-    opacity: $disabled-opacity;
-  }
 }
 
 // ---------------------------------------------------------------- settings
 
-// A section of the card that tries the scene, between the picture and how it
-// is drawn — not a card of its own any more, so the rhythm between its groups
-// and the two lines under them belongs to the section itself.
-.studio-settings {
-  container: settings / inline-size;
-  display: grid;
-  gap: 12px;
-  min-width: 0;
-
-  // Nothing on the stage: the sliders wait where they will be, unlit, as the
-  // card around them does.
-  &.is-idle {
+// The scene's settings on the Tune tab. Its wrappers do not box the groups
+// there (`StudioWork.scss`): each group is a block of the tab's even columns,
+// with nothing ruled between them.
+.studio-settings.is-idle {
+  // Nothing on the stage: the sliders wait where they will be, unlit. On the
+  // groups, because the section itself draws no box to dim.
+  .studio-settings__group,
+  .studio-settings__foot {
     opacity: $disabled-opacity;
   }
 }
 
-// Wide enough, the scene's controls and its response sit side by side.
-.studio-settings__groups {
-  display: grid;
-  gap: 12px;
-  min-width: 0;
-
-  @container settings (min-width: 440px) {
-    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
-    gap: $spacing-l;
-
-    .studio-settings__group + .studio-settings__group {
-      padding-top: 0;
-      border-top: 0;
-    }
-  }
-}
-
-// A group: its title and reset on one line, what it does under them, then
-// its sliders. Groups are parted by a hairline, not boxed: they are two
-// halves of one card.
+// A group: its heading and reset on one line (`.studio-tune__head`), then its
+// sliders, a row apart.
 .studio-settings__group {
   display: grid;
-  // Side by side, the shorter group is stretched to its neighbour's height;
-  // its rows stay packed at the top instead of spreading into the gap.
   align-content: start;
-  gap: 10px;
+  gap: 12px;
   min-width: 0;
-
-  & + & {
-    padding-top: 12px;
-    border-top: 1px solid $border-subtle;
-  }
-}
-
-.studio-settings__group-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: $spacing-s;
-  min-width: 0;
-}
-
-.studio-settings__group-title {
-  min-width: 0;
-  color: $text-primary;
-  font-size: $text-small;
-  font-weight: $weight-semibold;
 }
 
 // A reset is a small thing next to a title, so it reads as a word, not a
@@ -135,33 +51,12 @@ it under the terms of the GNU General Public License version 3 or later.
 .studio-settings__reset {
   flex: 0 0 auto;
   padding: 1px 4px;
-  color: $secondary-light;
-  border: 0;
   border-radius: $radius-xs;
-  background: none;
   font: inherit;
   font-size: $text-micro;
   font-weight: $weight-semibold;
   cursor: pointer;
-
-  &:hover:not(:disabled) {
-    color: $white;
-  }
-
-  &:focus-visible {
-    @include focus-ring;
-  }
-
-  &:disabled {
-    color: $text-dim;
-    cursor: default;
-  }
-}
-
-.studio-settings__lead {
-  color: $text-dim;
-  font-size: $text-micro;
-  line-height: 1.5;
+  @include button-plain;
 }
 
 .studio-setting {
@@ -190,6 +85,13 @@ it under the terms of the GNU General Public License version 3 or later.
   color: $text-primary;
   font-size: $text-small;
   font-variant-numeric: tabular-nums;
+}
+
+// A setting that is a switch (`NightToDaySwitch`): the name and the switch
+// on one line, centred on each other rather than on a baseline the switch
+// does not have.
+.studio-setting--switch > .studio-setting__head {
+  align-items: center;
 }
 
 // With what it moves beside it: the picture stands to the left of the name
@@ -238,6 +140,26 @@ it under the terms of the GNU General Public License version 3 or later.
   height: 100%;
 }
 
+// On a white window the picture is the window's own, as the elements over
+// it are (`SceneAmbient.scss`): a pale square instead of a square of night,
+// and the elements turned to greys and inverted, a light flake drawn dark, so
+// the icon shows what the window will (Ivan, 2026-11-18: "fix those icons to
+// work on both themes"). A square of night sat as a dark block on a white
+// card.
+:root[data-window-ink='dark'] .studio-ambient-icon {
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, #{$black} 4%, #{$white}),
+    color-mix(in srgb, #{$black} 10%, #{$white})
+  );
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, #{$black} 12%, transparent);
+
+  > .studio-ambient-icon__canvas {
+    filter: grayscale(1) invert(1);
+    mix-blend-mode: multiply;
+  }
+}
+
 .studio-setting__track {
   position: relative;
   display: grid;
@@ -255,9 +177,16 @@ it under the terms of the GNU General Public License version 3 or later.
   width: 1px;
   height: 10px;
   border-radius: 1px;
-  background: rgba($edge-tint, 0.32);
+  background: color-mix(in srgb, $edge-tint 32%, transparent);
   transform: translateY(-50%);
   pointer-events: none;
+}
+
+// Whether the last change saved, then where Reset goes, on one line.
+.studio-settings__foot {
+  margin: 0;
+  font-size: $text-micro;
+  line-height: 1.45;
 }
 
 .studio-settings__saved {
@@ -266,23 +195,307 @@ it under the terms of the GNU General Public License version 3 or later.
   line-height: 1.45;
 
   &.is-failed {
-    color: $amber;
+    color: $ink-caution;
   }
 }
 
-// Under the saved line and quieter than it: where Reset goes is worth knowing
-// before it is pressed, but it is not news the way a save is.
-// Under the saved line, and no louder than it: where Reset goes is worth
+// After the saved line, and no louder than it: where Reset goes is worth
 // knowing before it is pressed, but it is not news the way a save is.
 //
 // `$text-dim` and not `$text-faint`: faint is the third step of the scale and
-// dim the fourth, so asking for "faint" made this the brightest of the three
-// small lines in the card instead of the quietest — louder than the saved
-// line above it and louder than the lead under every group title, which are
-// both dim. Measured in the window: it read #bfd3e3 against their 38% white.
+// dim the fourth, so asking for "faint" made this louder than the saved line
+// before it. Measured in the window: it read #bfd3e3 against its 38% white.
 .studio-settings__resets {
-  margin-top: -4px;
   color: $text-dim;
   font-size: $text-micro;
   line-height: 1.45;
+}
+
+// --------------------------------------------------------------- palettes
+
+// A scene's palette (`StudioPalette.tsx`): its name and three word-buttons on
+// a line, and the gradient under them with a handle at each stop. The
+// gradient is the scene's own numbers (`paletteCss`).
+.studio-palette {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+// The name gives way before the buttons do: at the narrowest column the
+// buttons wrap under it rather than squeezing it to nothing.
+.studio-palette__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px $spacing-s;
+  min-width: 0;
+}
+
+.studio-palette__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+// The app's small quiet buttons (`button small subtle`), compact for a row
+// beside a name: square for an icon, a little wider for Presets.
+// Over `.button.small`, whose own size is for a row of actions, not one
+// beside a name: hence the three classes.
+.button.small.studio-palette__tool {
+  min-width: 0;
+  min-height: 26px;
+  padding: 3px 6px;
+  gap: 5px;
+  font-size: $text-micro;
+  font-weight: $weight-semibold;
+
+  svg {
+    width: 14px;
+    height: 14px;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  // Presets opens a list, so it wears the list-opener's arrow, smaller.
+  .chevron {
+    width: 11px;
+    height: 11px;
+  }
+
+  &[aria-expanded='true'] .chevron {
+    transform: rotate(180deg);
+  }
+}
+
+.button.small.studio-palette__tool--presets {
+  padding-inline: 6px 5px;
+}
+
+// The palette as it stands, on the Presets button: what a pick replaces.
+.studio-palette__chip {
+  width: 16px;
+  height: 10px;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, $edge-tint 20%, transparent);
+}
+
+// The handles stand half outside the gradient at either end, so the strip
+// keeps their half width in from the column's edges.
+.studio-palette__strip {
+  position: relative;
+  height: 22px;
+  margin-inline: 9px;
+  border-radius: $radius-s;
+  background: var(--palette);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, $edge-tint 14%, transparent),
+    0 1px 0 rgba($black, 0.35);
+  touch-action: none;
+
+  &.can-add {
+    cursor: copy;
+  }
+
+  .studio-palette:has(:disabled) & {
+    cursor: default;
+  }
+}
+
+// A stop: its own colour in a white ring, a hair of shadow so a light colour
+// on a light gradient still has an edge, a little taller than the strip so it
+// reads as something to take hold of.
+.studio-palette__stop {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--at, 0) * 100%);
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 2px solid $white;
+  border-radius: 50%;
+  background: var(--stop, #{$white});
+  box-shadow:
+    0 0 0 1px rgba($black, 0.55),
+    0 2px 6px rgba($black, 0.45);
+  transform: translate(-50%, -50%);
+  cursor: grab;
+  transition:
+    transform $motion-fast $ease-out,
+    box-shadow $motion-fast $ease-out,
+    opacity $motion-fast $ease-out;
+
+  &:hover:not(:disabled) {
+    transform: translate(-50%, -50%) scale(1.12);
+  }
+
+  &:active:not(:disabled) {
+    cursor: grabbing;
+  }
+
+  &.is-selected {
+    z-index: 1;
+    box-shadow:
+      0 0 0 1px rgba($black, 0.55),
+      0 0 0 4px color-mix(in srgb, $secondary-default 70%, transparent),
+      0 2px 8px rgba($black, 0.5);
+  }
+
+  // Held off the strip: let go, it is removed.
+  &.is-tearing {
+    opacity: 0.35;
+    transform: translate(-50%, -50%) scale(0.8);
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+
+  &:disabled {
+    cursor: default;
+  }
+}
+
+// The colour picker, out of sight under the stop it recolours, so the
+// picker that opens opens there.
+.studio-palette__picker {
+  position: absolute;
+  bottom: 0;
+  left: calc(var(--at, 0) * 100%);
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+// The stock palettes, each its own gradient over its name, two to a row.
+.studio-palette-presets {
+  @include menu-surface;
+  z-index: 1001;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  width: min(320px, calc(100vw - 16px));
+  padding: 6px;
+}
+
+.studio-palette-presets__item {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  padding: 6px;
+  color: $text-muted;
+  border: 0;
+  border-radius: $radius-s;
+  background: none;
+  font: inherit;
+  font-size: $text-micro;
+  text-align: start;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    color: $text-primary;
+    background: $fill-hover;
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+.studio-palette-presets__swatch {
+  display: block;
+  height: 12px;
+  border-radius: $radius-xs;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, $edge-tint 12%, transparent);
+}
+
+.studio-palette-presets__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// A scene's single colour (`StudioColour.tsx`): its name over the colour on
+// a button the width of the column, its hex beside it, and Reset.
+.studio-colour {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.studio-colour__row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+// The whole button is the picker: the system's colour input lies over it,
+// unseen, so a press anywhere on it opens the picker under the pointer.
+.studio-colour__pick {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 28px;
+  padding: 3px 8px 3px 3px;
+  border: 1px solid $border-control;
+  border-radius: $radius-xs;
+  background: $surface-control;
+  cursor: pointer;
+  transition:
+    border-color $motion-fast $ease-out,
+    background $motion-fast $ease-out;
+
+  &:hover {
+    border-color: $border-control-hover;
+    background: $surface-control-hover;
+  }
+
+  &:has(:focus-visible) {
+    @include focus-ring;
+  }
+
+  &:has(:disabled) {
+    cursor: default;
+    opacity: $disabled-opacity;
+  }
+}
+
+.studio-colour__well {
+  flex: 0 0 auto;
+  width: 30px;
+  height: 20px;
+  border-radius: 4px;
+  background: var(--colour);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, $edge-tint 20%, transparent);
+}
+
+.studio-colour__hex {
+  min-width: 0;
+  overflow: hidden;
+  color: $text-primary;
+  font-family: $font-mono;
+  font-size: $text-micro;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.studio-colour__input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: inherit;
 }

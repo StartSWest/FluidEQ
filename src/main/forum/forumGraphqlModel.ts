@@ -1,11 +1,12 @@
-import type {
-  IForumBoard,
-  IForumComment,
-  IForumPost,
-  IForumPostViewer,
-  IForumTopic,
-  IForumTopicPage,
-  IForumTopicSummary,
+import {
+  isCommunityBoard,
+  type IForumBoard,
+  type IForumComment,
+  type IForumPost,
+  type IForumPostViewer,
+  type IForumTopic,
+  type IForumTopicPage,
+  type IForumTopicSummary,
 } from '../../common/forum/forumTypes';
 import {
   arr,
@@ -159,6 +160,16 @@ export const readTopicSummary = (
   };
 };
 
+/**
+ * The repository's pinned discussions from a topics answer, in GitHub's
+ * order. GitHub pins four at most; a pin made on one category's page alone
+ * is not in its API.
+ */
+export const readPinned = (data: unknown): IForumTopicSummary[] =>
+  arr(rec(rec(rec(data).repository).pinnedDiscussions).nodes)
+    .map((node) => readTopicSummary(rec(node).discussion))
+    .filter((topic): topic is IForumTopicSummary => topic !== undefined);
+
 export const readTopicPage = (
   connection: unknown,
   total: number,
@@ -238,6 +249,11 @@ export const readTopic = (
     minimized: false,
     viewer: discussionViewer,
   };
+  // A member's own preset post is theirs to delete (`forumPresetPosts.ts`):
+  // GitHub lets an author edit a discussion but not delete it, so the delete
+  // goes through FluidEQ's site, which checks this same authorship again.
+  const ownPreset =
+    isCommunityBoard(summary.board) && bool(node.viewerDidAuthor);
   return {
     ...summary,
     post,
@@ -245,6 +261,7 @@ export const readTopic = (
     comments,
     commentTotal: total,
     ...rest,
+    ...(ownPreset ? { canDeleteOwnPreset: true } : {}),
   };
 };
 

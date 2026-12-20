@@ -1,8 +1,10 @@
 import type { IAccountConfig } from 'common/accountConfig';
 import {
+  isHandleAvailability,
   MAX_DISPLAY_NAME,
   MAX_HANDLE,
   type IPlusProfile,
+  type THandleAvailability,
   type TProfileFailure,
 } from '../../common/plusProfile';
 import jwtSubject from '../account/jwtSubject';
@@ -46,18 +48,11 @@ export const readProfile = (value: unknown): IPlusProfile | undefined => {
   if (!userId || !handle || !displayName) {
     return undefined;
   }
-  return {
-    userId,
-    handle,
-    displayName,
-    // Any role this app does not know — "contributor" on a server that has
-    // not dropped it yet — is a member here.
-    role: row.role === 'admin' ? 'admin' : 'member',
-  };
+  return { userId, handle, displayName };
 };
 
 /** What is asked for, never `*`: a column added later is not sent by default. */
-const COLUMNS = 'user_id,handle,display_name,role';
+const COLUMNS = 'user_id,handle,display_name';
 
 const failureOf = (code: unknown, word: unknown): TProfileFailure => {
   if (code === '23505') {
@@ -89,6 +84,8 @@ export interface IProfileApi {
    * is everywhere at once; the same rules and refusals as choosing it.
    */
   update(handle: string, displayName: string): Promise<IPlusProfile>;
+  /** Whether a handle can be had, as the save would answer (premium 0106). */
+  handleAvailability(handle: string): Promise<THandleAvailability>;
 }
 
 export const createProfileApi = ({
@@ -203,6 +200,16 @@ export const createProfileApi = ({
         throw new ProfileError('rejected', 'The profile did not come back.');
       }
       return changed;
+    },
+
+    handleAvailability: async (handle) => {
+      const answer = await request('POST', 'rpc/handle_availability', {
+        p_handle: handle,
+      });
+      if (!isHandleAvailability(answer)) {
+        throw new ProfileError('rejected', 'The availability did not read.');
+      }
+      return answer;
     },
   };
 };

@@ -27,6 +27,19 @@ const app = {
   'recovery.quit': 'Quit',
   'recovery.copy': 'Copy details',
   'recovery.history': 'Earlier failures',
+  'startFailure.title': 'FluidEQ could not start',
+  'startFailure.lead':
+    'It closed several times in a row while starting, so it stopped trying. Sending the report helps fix it: it carries the log since your last report, with personal details removed.',
+  'startFailure.cause': 'What went wrong',
+  'startFailure.unknown': 'No error was recorded.',
+  'startFailure.send': 'Send report',
+  'startFailure.sent':
+    'The report is on your clipboard and the page to send it is open. Thank you.',
+  'startFailure.sendFailed':
+    'The report could not be prepared. Open the log folder and attach the log instead.',
+  'startFailure.logs': 'Open log folder',
+  'startFailure.retry': 'Try again',
+  'startFailure.quit': 'Quit',
   'app.tagline': 'Your sound. Every device. Automatically.',
   'app.knob.type': 'Click to type a value',
   'app.actions': 'FluidEQ actions',
@@ -37,105 +50,41 @@ const app = {
   'app.menu.importEq': 'Import EQ settings…',
   'app.menu.importConvolution': 'Import impulse response…',
   'app.menu.restartAudio': 'Restart Windows audio',
+  'app.menu.engineKey': 'On/off key…',
+  'engineKey.title': 'On/off key',
+  'engineKey.body':
+    'Press the keys that switch the FluidEQ engine off and on again, from any program, a game included.',
+  'engineKey.field': 'Key',
+  'engineKey.waiting': 'Press the keys',
+  'engineKey.none': 'No key',
+  'engineKey.use': 'Use {key}',
+  'engineKey.useKey': 'Use this key',
+  'engineKey.problem.invalid':
+    'Use a letter, a number or F1 to F24, with Ctrl, Alt or Shift.',
+  'engineKey.problem.modifier':
+    'Add Ctrl or Alt, so the key never gets in another program’s way.',
+  'engineKey.problem.altgr':
+    'Ctrl + Alt with a letter types characters such as € on many keyboards. Try Ctrl + Shift instead.',
+  'engineKey.problem.taken':
+    'Another program already holds {key}. Try another.',
+  'engineKey.toast.off': 'FluidEQ off',
+  'engineKey.toast.offDetail': 'Nothing is processed',
+  'engineKey.toast.on': 'FluidEQ on',
+  'engineKey.toast.onDetail': 'Your sound, as you left it',
   'engine.apo.reconfigure': 'Reconfigure Equalizer APO',
   'engine.apo.settings': 'Equalizer APO settings',
   'app.menu.support': 'Support the work',
   'app.menu.fix': 'Fix this',
   'app.menu.reportProblem': 'Report a problem',
   'app.menu.about': 'About {product}…',
-  'app.processes.menu': 'Processes…',
   'app.menu.resetSettings': 'Reset all settings…',
   'settingsReset.title': 'Reset all settings?',
   'settingsReset.body':
-    'The graph and visualizers, Window colours, the player, the Library, where each page was left, Animations, Start with Windows, the desktop background and Dynamic lighting go back to how a new install of FluidEQ starts.',
+    'The graph and its scenes, Window colours, the player, the Library, where each page was left, Animations, Start with Windows and Dynamic lighting go back to how a new install of FluidEQ starts.',
   'settingsReset.kept':
     'Your EQ, presets, curves and DSP stay as they are, and so do your outputs, the audio engine, the language and everything you saved.',
   'settingsReset.action': 'Reset settings',
   'settingsReset.failed': 'The settings could not be reset. Try again.',
-  'app.processes.eyebrow': 'Processes',
-  'app.processes.hint':
-    'Windows names every one of these after the app, because they are all the same program. This is what each one actually does for FluidEQ.',
-  'app.processes.hintSplit':
-    'The split is deliberate: the interface, the drawing and the sound each run on their own, so a busy window cannot stall the music and a fault in one part does not take the rest with it.',
-  'app.processes.process': 'Process',
-  'app.processes.pid': 'PID',
-  'app.processes.memory': 'Memory',
-  'app.processes.cpu': 'CPU',
-  'app.processes.thisWindow': 'this window',
-  'app.processes.total': '{megabytes} MB and {cpu}% CPU in total.',
-  'app.processes.unmeasured': 'A dash is a figure nothing has measured yet.',
-  'app.processes.scene':
-    '{place}: {name}, {ms} ms a frame at {fps} fps, drawn at {drawn} for {shown}',
-  'app.processes.sceneRate':
-    '{place}: {name} at {fps} fps, drawn at {drawn} for {shown}',
-  'app.processes.place.graph': 'Graph visualizer',
-  'app.processes.place.studio': 'Studio stage',
-  'app.processes.name.window': 'Interface',
-  'app.processes.what.window':
-    'The window you are looking at: the curve, the library, the player, every control. One process per window, so a heavy redraw cannot stall the sound. The scenes run inside it on a thread of their own, so a heavy scene does not hold up the controls.',
-  'app.processes.name.core': 'App core',
-  'app.processes.what.core':
-    'The part with no window. Keeps your settings, talks to the audio devices and the system equalizer, checks for updates, and starts everything else in this list.',
-  'app.processes.name.engine': 'Audio engine (C++)',
-  'app.processes.what.engine':
-    "FluidEQ's own engine. Decodes what you play and applies the equalizer as it goes. A separate program from the rest, which is why Windows files it away from them.",
-  'app.processes.name.graphics': 'Graphics',
-  'app.processes.what.graphics':
-    'Draws everything on screen on the graphics card: the spectrum, the curve, every animation and the scenes. Busy whenever anything moves; it runs no models.',
-  'app.processes.name.desktop': 'Desktop visualizer',
-  'app.processes.what.desktop':
-    'A scene drawn as a monitor’s desktop background, apart from this window: one for each monitor showing one. It pauses while windows cover that monitor or the PC is locked.',
-  'app.processes.name.desktopHost': 'Desktop visualizer helper',
-  'app.processes.what.desktopHost':
-    'Puts that monitor’s desktop visualizer behind the icons and tells it when windows cover the screen. One for each monitor showing one.',
-  'app.processes.name.shareCapture': 'Audio capture',
-  'app.processes.what.shareCapture':
-    'Captures what this PC plays, before the equalizer, for the Share Audio tab, a second output and Smart EQ. Runs only while one of them is in use.',
-  'app.processes.name.sharePlayback': 'Shared audio playback',
-  'app.processes.what.sharePlayback':
-    'Plays the sound another FluidEQ shares with this PC, and starts the audio captures, so what this PC sends never carries that sound back. Runs only while one of them is in use.',
-  'app.processes.name.volume': 'System volume',
-  'app.processes.what.volume':
-    'Follows Windows’ volume and mute for FluidEQ’s volume sliders, and sets it when you move one. Runs only while a slider is on screen.',
-  'app.processes.name.games': 'Game detection',
-  'app.processes.what.games':
-    'Tells FluidEQ which program is in front, so a game gets its own sound the moment you switch to it. Runs only while a game has a sound of its own or the Game presets page is open.',
-  'app.processes.name.outputs': 'Output watcher',
-  'app.processes.what.outputs':
-    'Hears Windows say an output was plugged in, unplugged or changed, so FluidEQ moves to that output’s profile even while its window is hidden. Runs for as long as FluidEQ does.',
-  'app.processes.name.mediaWatch': 'Other apps’ media',
-  'app.processes.what.mediaWatch':
-    'Reads what Spotify, a browser or another player is playing, so the player bar can show and control it. It stops when FluidEQ no longer needs it.',
-  'app.processes.name.models': 'Karaoke models',
-  'app.processes.what.models':
-    "Separates the voice from the music and follows the singer's pitch when a song is prepared for karaoke. Starts the first time it is needed and runs apart, so a model that fails cannot take the app down with it.",
-  'app.processes.name.libraryScan': 'Library scan',
-  'app.processes.what.libraryScan':
-    'Reads your music folders while the library scans them: tags, lengths and cover art. Starts for a scan and closes when it ends.',
-  'app.processes.name.sound': 'Browser sound',
-  'app.processes.what.sound':
-    "Chromium's own audio, for the Online Media tab and for sounds a page plays. Your music does not go through it.",
-  'app.processes.name.network': 'Network',
-  'app.processes.what.network':
-    'Update checks, cover art, and everything the Online Media tab loads. Nothing else here reaches the network.',
-  'app.processes.name.devices': 'Device list',
-  'app.processes.what.devices':
-    'Started by Chromium when the app asks Windows which audio devices there are; the same request also lists video devices. It opens no camera and records nothing.',
-  'app.processes.name.page': 'Web page',
-  'app.processes.what.page':
-    'A page open in the Online Media tab. It runs in its own process, apart from the interface.',
-  'app.processes.name.systemEngine': 'FluidEQ Engine (Windows audio)',
-  'app.processes.what.systemEngine':
-    "The equalizer running inside Windows' own audio service, which applies it to everything you hear. Windows shares that service with your sound card's effects, so its memory and CPU are shown but not added to the total.",
-  'app.processes.name.meter': 'Process meter',
-  'app.processes.what.meter':
-    'Measures the figures in this list the way Task Manager does, so they add up. It runs only while this list is open.',
-  'app.processes.name.lighting': 'Dynamic lighting',
-  'app.processes.what.lighting':
-    "Hands the scene's colours to devices that work with Windows Dynamic Lighting. Runs only while lighting is on or its page is open.",
-  'app.processes.name.helper': 'Helper',
-  'app.processes.what.helper':
-    'A Chromium service started on demand. FluidEQ never asks for this one by name.',
   'app.menu.reinstallApp': 'Reinstall {product}…',
   'app.menu.fixAudio': 'Fix audio problems…',
   'engine.apo.reinstall': 'Reinstall Equalizer APO…',
@@ -225,9 +174,6 @@ const app = {
   'app.media.previous': 'Previous track',
   'app.media.playPause': 'Play or pause',
   'app.media.next': 'Next track',
-  'app.media.previousAria': 'Previous track, anywhere on this computer',
-  'app.media.playPauseAria': 'Play or pause, anywhere on this computer',
-  'app.media.nextAria': 'Next track, anywhere on this computer',
   'app.dismiss': 'Dismiss',
   'common.search': 'Search…',
   'common.recentSearches': 'Recent searches',
@@ -245,7 +191,7 @@ const app = {
   'tabs.aria': 'Sound workspace',
   'tabs.eq': 'EQ',
   'tabs.eqMain': 'Bands',
-  'tabs.presets': 'EQ Presets',
+  'tabs.presets': 'Headphone corrections',
   'tabs.convolution': 'Convolution',
   'tabs.config': 'Config',
   'tabs.media': 'Online Media',
@@ -254,13 +200,25 @@ const app = {
   // qualifies, so a narrow window says less rather than saying it badly.
   'tabs.mediaShort': 'Media',
   'tabs.karaoke': 'Karaoke',
-  'tabs.plus': 'Visualizers',
+  'tabs.plus': 'Store',
+  // The tab's own name on the title bar (Ivan, 2026-12-13: "rename store to
+  // plus", "solo hala mejor"): the brand, the same in every language. What
+  // the tab opens is still the Store, by the name above.
+  'tabs.plusTab': 'Plus',
   'tabs.scrollBack': 'Scroll tabs back',
   'tabs.scrollForward': 'Scroll tabs forward',
   'notice.apoReconfigured':
     'Equalizer APO was installed or reconfigured. If audio is missing, reload Windows Audio instead of rebooting the PC.',
   'notice.restartNow': 'Restart audio now',
   'notice.importComplete': 'Import complete',
+  'notice.profileRecovered.title': 'An output had lost its profile',
+  'notice.profileRecovered.titleMany': 'Some outputs had lost their profile',
+  'notice.profileRecovered.copied':
+    '“{missing}” was missing here, so a copy from another output was put back.',
+  'notice.profileRecovered.own':
+    '“{missing}” was missing, so it now plays “{now}”.',
+  'notice.profileRecovered.new':
+    '“{missing}” was missing, so it now starts on a new, empty profile: “{now}”.',
   'notice.apoReconfiguredTitle': 'Equalizer APO changed',
   'notice.captureFailed': 'Live output could not start',
   'notice.captureFailedBody':
@@ -307,6 +265,19 @@ const app = {
   'sidebar.systemEq': 'System EQ',
   'sidebar.state.on': '{engine} · on',
   'sidebar.state.off': 'Off',
+  'sidebar.state.onShort': 'On',
+  'sidebar.punch': 'Punch',
+  'sidebar.punch.hint':
+    'How hard the music is pushed into the limiter: fuller between the hits, never over the ceiling. At 0 it is Auto normalize alone.',
+  'sidebar.punch.return': 'How the music comes back after a hit',
+  'sidebar.punch.tight': 'Tight',
+  'sidebar.punch.tightHint': 'Tight: back at once after every hit',
+  'sidebar.punch.breathe': 'Breathe',
+  'sidebar.punch.breatheHint': 'Breathe: swells back in over the beat',
+  'sidebar.punch.needsFluid': 'Punch works with the FluidEQ Engine',
+  'sidebar.punch.needsAuto': 'Punch works while Auto normalize is on',
+  'sidebar.punch.needsEngine':
+    'Punch needs the newer engine: update the engine to use it',
   'sidebar.state.notOnOutput': 'Not on this output',
   'sidebar.preamp': 'Preamp',
   'sidebar.autoLabel': 'AUTO',
@@ -395,8 +366,8 @@ const app = {
     'Allow FluidEQ in System Settings → General → Login Items',
   // The settings a visualizer has, grouped the same way and in the same
   // order wherever they are offered — see `common/settingsGroups.ts`.
-  'settings.group.picture': 'The picture',
-  'settings.group.visualizer': 'The visualizer',
+  'settings.group.picture': 'Graph',
+  'settings.group.visualizer': 'The scene',
   'settings.group.drawing': 'How it is drawn',
   'settings.group.thisView': 'This view',
   'settings.group.studioOnly': 'Only here in the Studio',

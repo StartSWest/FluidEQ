@@ -1,6 +1,11 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
+import type { ReactNode } from 'react';
+import { DSP_DEFAULTS } from 'common/dsp/chain';
 import { gamingProfileOf, IGameProfile } from 'common/games';
+import type { IGameCopySound } from 'common/gaming';
+import { FLAT_TONE } from 'common/tone';
+import gameSeedFor from '../../games/gameSeed';
 import { gamingProfileEntry } from '../../games/gamingCatalog';
 import {
   GamingGameHead,
@@ -8,7 +13,8 @@ import {
   GamingProfilePick,
 } from '../../games/GamingGameHead';
 import GamingGameRow from '../../games/GamingGameRow';
-import GamingLabHead from '../../games/GamingLabHead';
+import GamingLabFrame, { drawnRailWidth } from '../../games/GamingLabFrame';
+import GamingLabHead, { type TGamingLabView } from '../../games/GamingLabHead';
 import GamingSaveMenu from '../../games/GamingSaveMenu';
 import GamingStageRail from '../../games/GamingStageRail';
 import GamingStageWaiting from '../../games/GamingStageWaiting';
@@ -54,89 +60,139 @@ const GAMES: readonly IGameProfile[] = [
   },
 ];
 
-const TUNED: readonly TGamingStage[] = ['footsteps', 'mainEq', 'curve'];
+/** The game in front, by name. */
+export const HELP_GAME = GAMES[0].name;
 
-const GamingLabDrawing = () => {
+const TUNED: readonly TGamingStage[] = ['footsteps', 'curve'];
+
+/**
+ * What a ready-made profile's first copy plays, as main makes it from the
+ * seed (`gameCopyFromSeed`): a new profile's sound — no bands, a flat Tone,
+ * no correction — with the profile's rack and game curve. The drawing asks
+ * main nothing, so it is made here from the same seed.
+ */
+const soundOfProfile = (profileId: string): IGameCopySound | undefined => {
+  const seed = gameSeedFor(profileId, DSP_DEFAULTS);
+  return seed?.kind === 'rack'
+    ? {
+        dsp: seed.dsp,
+        ...(seed.gameCurve ? { curveId: seed.gameCurve } : {}),
+        bands: 0,
+        tone: FLAT_TONE,
+        hasCorrection: false,
+      }
+    : undefined;
+};
+
+/** The first game's own page: its header, and what was tuned. */
+const GamePanel = () => {
   const { t } = useTranslation();
   const [shown] = GAMES;
   const profile = gamingProfileEntry(gamingProfileOf(shown), [], t);
   return (
+    <section className="gaming-panel" aria-label={shown.name}>
+      <GamingGameHead
+        game={shown}
+        where={t('gaming.game.where', {
+          source: t('games.source.steam'),
+          output: 'Arctis Nova 7',
+        })}
+        isPlaying
+        pick={
+          <GamingProfilePick
+            profileId={gamingProfileOf(shown)}
+            yours={[]}
+            onPick={nothing}
+            disabled={false}
+          />
+        }
+        actions={
+          <>
+            <GamingSaveMenu
+              gameName={shown.name}
+              profileName={profile.name}
+              isYours={false}
+              isBusy={false}
+              onSaveNew={nothing}
+              onUpdate={nothing}
+              onReset={nothing}
+              rename={{
+                target: 'copy',
+                current: profile.name,
+                onRename: nothing,
+              }}
+              onDelete={nothing}
+            />
+            <button type="button" className="button small">
+              {t('gaming.action.try')}
+            </button>
+          </>
+        }
+      />
+      <GamingGameStatus
+        tuned={TUNED}
+        profileName={profile.name}
+        copyName={shown.copyName}
+      />
+    </section>
+  );
+};
+
+/**
+ * The Lab itself: the games down its rail and its top line, on one of its
+ * two views, with that view's page. What's New walks its Gaming profiles.
+ */
+export const HelpGamingPage = ({
+  view,
+  children,
+}: {
+  view: TGamingLabView;
+  /** What stands on the page; the first game's own where that is asked for. */
+  children?: ReactNode;
+}) => {
+  const { t } = useTranslation();
+  const [shown] = GAMES;
+  return (
     <div className="workspace-tab-panel workspace-tab-panel--games">
       <div className="workspace-tab-panel__scroll">
-        <div className="gaming-lab">
-          <GamingLabHead
-            view="games"
-            onView={nothing}
-            isOn
-            onToggle={nothing}
-            onAdd={nothing}
-          />
-          <div className="gaming-games">
-            <div className="gaming-games__list">
-              <span className="gaming-cap">
-                {t('gaming.list.count', { count: GAMES.length })}
-              </span>
-              {GAMES.map((game) => (
-                <GamingGameRow
-                  key={game.id}
-                  game={game}
-                  profileName={
-                    gamingProfileEntry(gamingProfileOf(game), [], t).name
-                  }
-                  isTuned={game.id === shown.id}
-                  isSelected={game.id === shown.id}
-                  isPlaying={game.id === shown.id}
-                  onSelect={nothing}
-                />
-              ))}
-            </div>
-            <section className="gaming-panel" aria-label={shown.name}>
-              <GamingGameHead
-                game={shown}
-                where={t('gaming.game.where', {
-                  source: t('games.source.steam'),
-                  output: 'Arctis Nova 7',
-                })}
-                isPlaying
-                pick={
-                  <GamingProfilePick
-                    profileId={gamingProfileOf(shown)}
-                    yours={[]}
-                    onPick={nothing}
-                    disabled={false}
-                  />
-                }
-                actions={
-                  <>
-                    <GamingSaveMenu
-                      gameName={shown.name}
-                      profileName={profile.name}
-                      isYours={false}
-                      isBusy={false}
-                      onSaveNew={nothing}
-                      onUpdate={nothing}
-                      onReset={nothing}
-                      onRename={nothing}
-                      onDelete={nothing}
-                    />
-                    <button type="button" className="button small">
-                      {t('gaming.action.try')}
-                    </button>
-                  </>
-                }
-              />
-              <GamingGameStatus
-                tuned={TUNED}
-                profileName={profile.name}
-                copyName={shown.copyName}
-              />
-            </section>
-          </div>
-        </div>
+        <GamingLabFrame
+          count={GAMES.length}
+          isOn
+          isPinned
+          onPinned={nothing}
+          railWidth={drawnRailWidth}
+          onAdd={nothing}
+          rows={GAMES.map((game) => (
+            <GamingGameRow
+              key={game.id}
+              game={game}
+              profileName={
+                gamingProfileEntry(gamingProfileOf(game), [], t).name
+              }
+              isTuned={game.id === shown.id}
+              isSelected={view === 'games' && game.id === shown.id}
+              isPlaying={game.id === shown.id}
+              onSelect={nothing}
+            />
+          ))}
+          head={
+            <GamingLabHead
+              view={view}
+              onView={nothing}
+              isOn
+              onToggle={nothing}
+            />
+          }
+        >
+          {view === 'games' && <GamePanel />}
+          {children}
+        </GamingLabFrame>
       </div>
     </div>
   );
 };
+
+const GamingLabDrawing = () => <HelpGamingPage view="games" />;
 
 /**
  * The same game's parts, in the panel's card: the rail of every part of its
@@ -151,20 +207,22 @@ export const GamingPartsDrawing = () => {
     <div className="workspace-tab-panel workspace-tab-panel--games">
       <div className="workspace-tab-panel__scroll">
         <div className="gaming-lab">
-          <section className="gaming-panel" aria-label={shown.name}>
-            <div className="dsp-body gaming-panel__body">
-              <GamingStageRail
-                active="footsteps"
-                onSelect={nothing}
-                tuned={TUNED}
-              />
-              <GamingStageWaiting
-                gameName={shown.name}
-                isBusy={false}
-                onTryNow={nothing}
-              />
+          <div className="gaming-lab__main">
+            <div className="gaming-lab__body">
+              <section className="gaming-panel" aria-label={shown.name}>
+                <div className="dsp-body gaming-panel__body">
+                  <GamingStageRail onSelect={nothing} tuned={TUNED} />
+                  <GamingStageWaiting
+                    game={shown}
+                    sound={soundOfProfile(gamingProfileOf(shown))}
+                    tuned={TUNED}
+                    isBusy={false}
+                    onTune={nothing}
+                  />
+                </div>
+              </section>
             </div>
-          </section>
+          </div>
         </div>
       </div>
     </div>

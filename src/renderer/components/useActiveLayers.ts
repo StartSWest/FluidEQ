@@ -23,7 +23,11 @@ import { AutoEqFormat, OPRA_SOURCE_ID, TApoLayer } from 'common/constants';
 import { getVoicingProfile } from 'common/voicing';
 import { getDriverProfile } from 'common/driver';
 import { useFluidEqContext } from '../utils/FluidEqContext';
+import { useFluidEqSmartEq } from '../utils/fluidEqSmartEq';
 import { useContinuousEq } from '../utils/continuousEq';
+import { useCurrentEngine } from '../utils/audioEngineContext';
+import { useOutputEditor } from '../utils/outputEditor';
+import { useIsMainEdited } from '../utils/useMainEditorWhile';
 import { useTranslation } from '../utils/I18nContext';
 import {
   getOpraLabel,
@@ -32,9 +36,13 @@ import {
   setLayerBypass,
   setVoicing as setVoicingApi,
 } from '../utils/equalizerApi';
-import { useSmartEqMode } from '../utils/smartEqMode';
 import { dspVoicingPresetId } from '../../common/dsp/presetVoicing';
 import { presetLayerName } from '../dsp/dspPresetCatalog';
+import {
+  returnRackWithPreset,
+  takeRackWithPreset,
+} from '../dsp/presetRackWithChip';
+import { useUserDspPresetsState } from '../dsp/userDspPresets';
 import { keptCurveName } from '../eq/appliedCurve';
 import { useMyCurves } from '../eq/myCurvesStore';
 import { collectLayers } from './activeLayerList';
@@ -66,7 +74,6 @@ const useActiveLayers = () => {
     driver,
     headphone,
     setHeadphone,
-    smartEq,
     customFx,
     headset,
     headsetSource,
@@ -78,8 +85,10 @@ const useActiveLayers = () => {
     setSmartEq,
     tone,
     setTone,
+    eqCuts,
     setGlobalError,
   } = useFluidEqContext();
+  const smartEq = useFluidEqSmartEq();
   const { t } = useTranslation();
   // A correction kept in My curves goes by the name it has there, read from
   // the list each time, so renaming it renames the chip (Ivan, 2026-10-25).
@@ -114,16 +123,11 @@ const useActiveLayers = () => {
     };
   }, [headset, headsetSource]);
   const isContinuousOn = useContinuousEq();
-  const smartEqMode = useSmartEqMode();
-  /** Which of the four wrote this layer, in the words the picker uses. */
-  const modeName = {
-    smart: t('eq.smart'),
-    detail: t('eq.smart.mode.detail'),
-    balance: t('eq.smart.mode.balance'),
-    target: t('eq.smart.mode.target'),
-  }[smartEqMode];
 
   const isBypassed = (layer: TApoLayer) => bypassed.includes(layer);
+  const engine = useCurrentEngine();
+  const outputId = useOutputEditor().editor?.device.id ?? '';
+  const isMainEdited = useIsMainEdited();
 
   const bandCount = Object.keys(filters).length;
   // Flat means no layer, however many bands are sitting there at zero.
@@ -226,6 +230,10 @@ const useActiveLayers = () => {
   const voicingProfile = getVoicingProfile(voicing?.profileId ?? '');
   // A preset's tone plays as a voicing named `dsp:<preset>`; its chip wears
   // the preset's own name and glyph, as the picker that put it there does.
+  // The listener's own come from main once (`userDspPresets.ts`), so the
+  // chip reads that list as a subscriber: a name that arrives after the
+  // first paint, or changes on a rename, is drawn when it does.
+  useUserDspPresetsState();
   const presetName = presetLayerName(voicing, t);
   const voicingGlyph = dspVoicingPresetId(voicing) ?? voicing?.profileId;
   const driverProfile = getDriverProfile(driver?.profileId ?? '');
@@ -258,11 +266,26 @@ const useActiveLayers = () => {
     setSmartEq,
     tone,
     setTone,
-    modeName,
+    eqCuts,
     setLayerStrength,
     isContinuousOn,
     customFx,
   });
+
+  /*
+   * THE PRESET'S CHIP IS THE WHOLE PRESET: its curve, this layer, and its
+   * rack on the DSP page (`presetRackWithChip.ts`). Any other voicing is
+   * only a curve.
+   */
+  const presetOf = (feature: TApoLayer) =>
+    feature === 'voicing' ? dspVoicingPresetId(voicing) : undefined;
+  const returnPresetRack = (presetId: string) =>
+    returnRackWithPreset({
+      outputId,
+      presetId,
+      engine,
+      holdsForApo: isMainEdited,
+    });
 
   /*
    * SWITCHING ON FROM ZERO GOES TO FULL, so the switch is a switch.
@@ -287,8 +310,18 @@ const useActiveLayers = () => {
     if (turningOn && layer.onStrength && (layer.strength ?? 0) <= 0) {
       layer.onStrength(1);
     }
+    const presetId = presetOf(feature);
     setLayerBypass(feature, !turningOn)
-      .then(() => refreshState())
+      .then(() => {
+        // Once the layer's own switch has answered, so a press that failed
+        // leaves the rack where it was, under a chip that did not change.
+        if (presetId !== undefined && turningOn) {
+          returnPresetRack(presetId);
+        } else if (presetId !== undefined) {
+          takeRackWithPreset({ outputId, presetId, engine });
+        }
+        return refreshState();
+      })
       .catch((e) => setGlobalError(e as ErrorDescription));
   };
 
@@ -311,9 +344,19 @@ const useActiveLayers = () => {
     if (layer.feature) {
       const shouldBypass = next <= 0;
       if (shouldBypass !== isBypassed(layer.feature)) {
-        setLayerBypass(layer.feature, shouldBypass).catch((e) =>
-          setGlobalError(e as ErrorDescription),
-        );
+        const presetId = presetOf(layer.feature);
+        setLayerBypass(layer.feature, shouldBypass)
+          .then(() => {
+            // The slider woke a preset its chip had silenced: the rack the
+            // chip took comes back with it, or the chip would stand lit over
+            // half a preset. Zero strength takes no rack: it is the curve's
+            // own amount, and the rack has its switch.
+            if (presetId !== undefined && !shouldBypass) {
+              returnPresetRack(presetId);
+            }
+            return undefined;
+          })
+          .catch((e) => setGlobalError(e as ErrorDescription));
       }
     }
   };

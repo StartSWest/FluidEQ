@@ -24,15 +24,16 @@ it under the terms of the GNU General Public License version 3 or later.
   padding: 12px 14px 8px;
   border: 1px solid $card-edge;
   border-radius: $radius-l;
-  background: color-mix(in srgb, $white 2.5%, transparent);
+  background: color-mix(in srgb, $edge-tint 2.5%, transparent);
 
   // The opening post is the topic: a breath of the accent, with the accent
-  // across its top rim so the eye lands there first.
+  // across its top rim so the eye lands there first. No drop shadow under
+  // it (Ivan: no shadows, steps of light); on the white window it read as a
+  // grey smear below the post.
   &--opening {
     background: color-mix(in srgb, $secondary-default 5%, transparent);
-    box-shadow:
-      inset 0 1px 0 color-mix(in srgb, $secondary-light 40%, transparent),
-      0 10px 28px rgba($black, 0.22);
+    box-shadow: inset 0 1px 0
+      color-mix(in srgb, $secondary-light 40%, transparent);
   }
 
   // The accepted answer: the accent all round and a glow, because it is what
@@ -56,12 +57,12 @@ it under the terms of the GNU General Public License version 3 or later.
     padding: 9px 12px 6px;
     border-color: transparent;
     border-radius: $radius-m;
-    background: color-mix(in srgb, $white 2%, transparent);
+    background: color-mix(in srgb, $edge-tint 2%, transparent);
     transition: background $motion-fast $ease-out;
 
     &:hover,
     &:focus-within {
-      background: color-mix(in srgb, $white 4%, transparent);
+      background: color-mix(in srgb, $edge-tint 4%, transparent);
     }
   }
 }
@@ -80,7 +81,7 @@ it under the terms of the GNU General Public License version 3 or later.
   .forum-post--reply & .community__avatar {
     width: 24px;
     height: 24px;
-    font-size: $text-micro;
+    font-size: reading($text-micro);
   }
 }
 
@@ -94,7 +95,7 @@ it under the terms of the GNU General Public License version 3 or later.
 
 .forum-post__login {
   color: $text-primary;
-  font-size: $text-body;
+  font-size: reading($text-body);
   font-weight: $weight-semibold;
   text-decoration: none;
 
@@ -113,7 +114,7 @@ it under the terms of the GNU General Public License version 3 or later.
   color: $text-faint;
   border: 1px solid $card-edge;
   border-radius: $radius-2xs;
-  font-size: $text-eyebrow;
+  font-size: reading($text-eyebrow);
   font-weight: $weight-semibold;
   @include tracking(0.06em);
   line-height: 1.6;
@@ -123,7 +124,7 @@ it under the terms of the GNU General Public License version 3 or later.
 .forum-post__time,
 .forum-post__edited {
   color: $text-dim;
-  font-size: $text-micro;
+  font-size: reading($text-micro);
 }
 
 .forum-post__edited {
@@ -156,7 +157,7 @@ it under the terms of the GNU General Public License version 3 or later.
   color: $text-dim;
   border: 1px dashed $border-subtle;
   border-radius: $radius-s;
-  font-size: $text-small;
+  font-size: reading($text-small);
 }
 
 // The row of what can be done: the vote pill first, then quiet words, and
@@ -182,14 +183,11 @@ it under the terms of the GNU General Public License version 3 or later.
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  height: 24px;
+  height: $control-height-2xs;
   padding: 0 9px 0 6px;
-  color: $text-faint;
-  border: 1px solid $border-control;
   border-radius: $radius-xs;
-  background: $surface-control;
   font: inherit;
-  font-size: $text-small;
+  font-size: reading($text-small);
   font-weight: $weight-semibold;
   font-variant-numeric: tabular-nums;
   cursor: pointer;
@@ -204,23 +202,16 @@ it under the terms of the GNU General Public License version 3 or later.
     transition: translate $motion-fast $ease-spring;
   }
 
-  &:hover:not(.is-static),
-  &:focus-visible {
-    color: $text-primary;
-    border-color: $border-control-hover;
-    background: $surface-control-hover;
-    outline: none;
+  // The line tier, and a vote given is it switched on (`_buttonFaces.scss`):
+  // it was filled solid with the accent and glowed 12px.
+  @include button-line;
 
-    svg {
-      translate: 0 -1px;
-    }
+  &:hover:not(.is-static) svg {
+    translate: 0 -1px;
   }
 
   &.is-on {
-    color: $surface-base;
-    border-color: $secondary-default;
-    background: $secondary-default;
-    box-shadow: 0 0 12px color-mix(in srgb, $secondary-default 40%, transparent);
+    @include button-on;
 
     svg {
       fill: currentColor;
@@ -236,41 +227,29 @@ it under the terms of the GNU General Public License version 3 or later.
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  height: 26px;
+  height: $control-height-xs;
   padding: 0 8px;
-  color: $text-dim;
-  border: 0;
   border-radius: $radius-xs;
-  background: transparent;
   font: inherit;
-  font-size: $text-small;
+  font-size: reading($text-small);
   text-decoration: none;
   cursor: pointer;
   transition:
     background $motion-fast $ease-out,
     color $motion-fast $ease-out;
+  @include button-plain;
 
   svg {
     width: 14px;
     height: 14px;
   }
 
-  &:hover,
-  &:focus-visible {
-    color: $text-primary;
-    background: color-mix(in srgb, $white 6%, transparent);
-    outline: none;
-  }
-
-  &--answer:hover,
-  &--answer:focus-visible {
+  &--answer:hover {
     color: $secondary-light;
   }
 
-  &--danger:hover,
-  &--danger:focus-visible {
-    color: $red;
-    background: color-mix(in srgb, $red 12%, transparent);
+  &--danger:hover {
+    @include button-face-plain-hover($red);
   }
 
   &--end {
@@ -284,6 +263,6 @@ it under the terms of the GNU General Public License version 3 or later.
   align-items: center;
   gap: 6px;
   color: $text-faint;
-  font-size: $text-small;
+  font-size: reading($text-small);
   @include animate(pop-in, $motion-fast);
 }

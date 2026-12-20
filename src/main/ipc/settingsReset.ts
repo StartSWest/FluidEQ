@@ -5,7 +5,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { ipcMain, type IpcMainInvokeEvent, type WebContents } from 'electron';
-import { writeGpuPreference } from '../graphicsPreference';
 import { writeMotionPreference } from '../motionPreference';
 import { writeStartWithWindows } from '../startWithWindows';
 
@@ -19,10 +18,12 @@ export interface ISettingsResetDeps {
   userDataDir: string;
   /** The window allowed to ask: the app's own, never a guest page. */
   ownerContents: () => WebContents | undefined;
-  /** Every monitor's background stopped, and their choices as new. */
-  resetDesktopBackgrounds: () => void;
   /** The desk lights' switch, brightness and devices as new. */
   resetLighting: () => void;
+  /** Every part of FluidEQ switched on again (`featureSwitches.ts`). */
+  resetFeatures: () => void;
+  /** The engine's shortcut choice, none; its power and sound stay as they are. */
+  resetEngineKey: () => Promise<void>;
   /** The compact player's Always on top, off. */
   unpinWindow: () => void;
   /** The graph's on/off switch, on: it is kept in the state file beside the EQ. */
@@ -37,9 +38,9 @@ export interface ISettingsResetDeps {
  * window forgets its own half (`renderer/utils/settingsReset.ts`) once this
  * answers, and reloads, which reads every one of them again.
  *
- * What main keeps that is a setting: the animations, the graphics card,
- * whether Windows starts FluidEQ, the desktop backgrounds, the desk lights,
- * the compact player's Always on top, and the graph's on/off switch (Ivan,
+ * What main keeps that is a setting: the animations, whether Windows starts
+ * FluidEQ, the engine shortcut, the desktop backgrounds, the desk lights, the
+ * compact player's Always on top, and the graph's on/off switch (Ivan,
  * 2026-10-26, from the reset checklist: "do it"). What it keeps that is not,
  * and so is left alone: the engine and the outputs, the EQ in every profile,
  * the song EQs, the band layouts, the account, the Library and the Studio —
@@ -49,18 +50,17 @@ export interface ISettingsResetDeps {
  *
  * Each part is its own step: one Windows refuses (the startup entry is
  * Windows' to write) is logged and does not keep the others from resetting.
- * The animations and the graphics card are launch switches, so like their
- * own rows they apply fully from the next start; the page reads the chosen
- * animations again as it reloads.
+ * The animations are a launch switch, so like their own row they apply
+ * fully from the next start; the page reads the chosen animations again as
+ * it reloads.
  */
 export const registerSettingsResetIpc = (deps: ISettingsResetDeps) => {
   const fromOwner = (event: IpcMainInvokeEvent) =>
     event.senderFrame === event.sender.mainFrame &&
     event.sender === deps.ownerContents();
 
-  const steps: [string, () => void][] = [
+  const steps: [string, () => void | Promise<void>][] = [
     ['animations', () => writeMotionPreference(deps.userDataDir, 'full')],
-    ['graphics card', () => writeGpuPreference(deps.userDataDir, 'auto')],
     [
       'start with Windows',
       () => {
@@ -69,8 +69,9 @@ export const registerSettingsResetIpc = (deps: ISettingsResetDeps) => {
         }
       },
     ],
-    ['desktop backgrounds', deps.resetDesktopBackgrounds],
     ['desk lights', deps.resetLighting],
+    ['engine on/off key', deps.resetEngineKey],
+    ['parts switched off', deps.resetFeatures],
     ['always on top', deps.unpinWindow],
     ['graph switch', deps.showGraph],
   ];
@@ -79,13 +80,20 @@ export const registerSettingsResetIpc = (deps: ISettingsResetDeps) => {
     if (!fromOwner(event)) {
       throw new Error('Only FluidEQ resets its settings.');
     }
-    steps.forEach(([name, step]) => {
-      try {
-        step();
-      } catch (error) {
-        deps.logger.error(`Settings reset: could not reset the ${name}`, error);
-      }
-    });
+    return Promise.all(
+      steps.map(async ([name, step]) => {
+        try {
+          // Some synchronous reset callbacks return their new state.
+          // Await accepts that too, and waits for asynchronous persistence.
+          await step();
+        } catch (error) {
+          deps.logger.error(
+            `Settings reset: could not reset the ${name}`,
+            error,
+          );
+        }
+      }),
+    ).then(() => undefined);
   });
 
   return {

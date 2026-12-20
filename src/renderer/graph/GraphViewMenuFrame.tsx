@@ -156,19 +156,35 @@ export const useViewMenuPlacement = (
   // fitted ran its last rows off the bottom of the window. Capped again on the
   // side it opened on — a list that jumped to the other side of its button,
   // under the pointer that had just unfolded it, would be worse.
+  //
+  // And so does a group arriving on its own — the next scene's controls, the
+  // window's colours switched on — which the list's own box says, growing
+  // while it has no cap.
   useLayoutEffect(() => {
     const root = rootRef.current;
-    if (!isOpen || !root) {
-      return;
+    const menu = menuRef.current;
+    if (!isOpen || !root || !menu) {
+      return undefined;
     }
-    const wanted = menuRef.current?.scrollHeight ?? 0;
-    const { above, below } = roomAround(root);
-    setPlacement((current) => {
-      const maxHeight = capFor(wanted, current.isAbove ? above : below);
-      return maxHeight === current.maxHeight
-        ? current
-        : { ...current, maxHeight };
-    });
+    const cap = () => {
+      const { above, below } = roomAround(root);
+      setPlacement((current) => {
+        const maxHeight = capFor(
+          menu.scrollHeight,
+          current.isAbove ? above : below,
+        );
+        return maxHeight === current.maxHeight
+          ? current
+          : { ...current, maxHeight };
+      });
+    };
+    cap();
+    if (typeof ResizeObserver === 'undefined') {
+      return undefined;
+    }
+    const grown = new ResizeObserver(cap);
+    grown.observe(menu);
+    return () => grown.disconnect();
   }, [folded, isOpen, rootRef, menuRef]);
 
   return placement;
@@ -192,15 +208,18 @@ const FOLD_KEY = 'fluideq.graphMenuFold';
 
 const isString = (value: unknown): value is string => typeof value === 'string';
 
-const readFolded = (): readonly string[] => {
+/** What is kept, or nothing where the storage refuses. */
+const keptFolded = (): readonly string[] | undefined => {
   try {
     const raw = window.localStorage.getItem(FOLD_KEY);
     const parsed: unknown = raw ? JSON.parse(raw) : [];
     return Array.isArray(parsed) ? parsed.filter(isString) : [];
   } catch {
-    return [];
+    return undefined;
   }
 };
+
+const readFolded = (): readonly string[] => keptFolded() ?? [];
 
 const writeFolded = (folded: readonly string[]): void => {
   try {
@@ -210,6 +229,12 @@ const writeFolded = (folded: readonly string[]): void => {
   }
 };
 
+/** What a group's heading takes: whether it is open, and the press on it. */
+export type TGroupProps = (
+  group: string,
+  isFirst?: boolean,
+) => { isOpen: boolean; isFirst: boolean | undefined; onToggle: () => void };
+
 /**
  * Which groups are folded away, and what each group’s heading takes to
  * say so and to change it.
@@ -218,13 +243,16 @@ export const useFoldedGroups = () => {
   const [folded, setFolded] = useState<readonly string[]>(readFolded);
   const toggleGroup = (group: string) =>
     setFolded((current) => {
-      const next = current.includes(group)
-        ? current.filter((entry) => entry !== group)
-        : [...current, group];
+      // From what is kept now, not from when this menu opened: View's groups
+      // and Edit look's are kept together, and each would undo the other's.
+      const others = (keptFolded() ?? current).filter(
+        (entry) => entry !== group,
+      );
+      const next = current.includes(group) ? others : [...others, group];
       writeFolded(next);
       return next;
     });
-  const groupProps = (group: string, isFirst?: boolean) => ({
+  const groupProps: TGroupProps = (group, isFirst) => ({
     isOpen: !folded.includes(group),
     isFirst,
     onToggle: () => toggleGroup(group),

@@ -1,0 +1,134 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+// Sharing Gaming profiles in the Gaming Lab (the mockup Ivan approved on
+// 2026-12-03): the profiles page, the people groups and their marks. Every
+// press a profile has sits on its own card; the panel the mockup put beside
+// the list was taken out the same day ("WTF is this crap remove", "only put
+// buttons on the cards to share"). The Share menu, the bar while a shared
+// profile is tried and the Forum card are in `GamingShareActions.scss`.
+//
+// Everything is drawn from the Lab's own surfaces (`Games.scss`): the flat
+// studio tile, the kind's hue as the art, small spaced capitals for words
+// that label. No edge, no shadow.
+
+@use 'color' as *;
+@use 'motion' as *;
+@use 'theme' as *;
+@use 'libraryTokens' as *;
+
+// ---- The page ---------------------------------------------------------------
+
+.gaming-profiles__list {
+  display: grid;
+  min-width: 0;
+  gap: 18px;
+}
+
+.gaming-profiles__import {
+  gap: 6px;
+  margin-left: auto;
+
+  > svg {
+    width: 15px;
+    height: 15px;
+  }
+}
+
+// The people pills and FluidEQ's own are set apart by a hairline before
+// each group's first, so the eye reads three families on one line.
+.gaming-filter.starts-group {
+  position: relative;
+  margin-left: 9px;
+
+  &::before {
+    position: absolute;
+    top: 25%;
+    bottom: 25%;
+    left: -7px;
+    width: 1px;
+    background: $menu-rule;
+    content: '';
+  }
+}
+
+.gaming-profiles__section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+}
+
+.gaming-profiles__state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  color: $text-muted;
+  font-size: $text-small;
+  line-height: 1.45;
+
+  p {
+    margin: 0;
+  }
+}
+
+.gaming-profile__people {
+  gap: 10px;
+  color: $text-muted;
+}
+
+// The comments open the post in the Forum, where it is liked, commented on
+// and reported: a quiet word that lights under the pointer, as a link.
+.gaming-profile__replies {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: $transition-control;
+
+  &:hover {
+    color: $text-accent;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+    outline: none;
+  }
+}
+
+// A word at the end of a head: a FluidEQ pick, a profile in Community.
+.gaming-mark {
+  flex: 0 0 auto;
+  align-self: flex-start;
+  padding: 3px 8px;
+  border-radius: $radius-pill;
+  background: color-mix(in srgb, $edge-tint 8%, transparent);
+  color: $studio-t2;
+  font-size: $text-eyebrow;
+  font-weight: $weight-semibold;
+  @include tracking(0.07em);
+  line-height: 1.2;
+  text-transform: uppercase;
+  white-space: nowrap;
+
+  &.is-pick {
+    background: color-mix(in srgb, $secondary-default 16%, transparent);
+    color: $text-accent;
+  }
+
+  &.is-listed {
+    background: color-mix(in srgb, $active 16%, transparent);
+    color: $active-ink;
+  }
+}

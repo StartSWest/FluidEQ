@@ -21,6 +21,55 @@ if (typeof HTMLMediaElement !== 'undefined') {
   });
 }
 
+// A path's length, which the graph's curves are drawn in with (a dash as long
+// as the path, `graph/Line.tsx`) and which jsdom, having no geometry, does not
+// implement. Every Help figure that draws the EQ graph mounts that curve, and
+// two graph suites had each been stubbing it for themselves. A length, not a
+// measurement: a suite that needs a real one defines its own over this.
+if (
+  typeof SVGElement !== 'undefined' &&
+  !('getTotalLength' in SVGElement.prototype)
+) {
+  Object.defineProperty(SVGElement.prototype, 'getTotalLength', {
+    configurable: true,
+    writable: true,
+    value: () => 100,
+  });
+}
+
+// `Path2D`, which jsdom does not have and every Chromium does. The fur pet
+// (2026-11-26) gathers each level of her tufts into one path and fills it in
+// one call (`furCoat.ts`), so any suite whose drawing reaches her — the share
+// card's recorded context among them — threw before it could record a thing.
+// A path that keeps nothing: the drawings are judged by what reaches the
+// context, and a suite that needs the geometry defines its own over this.
+if (!('Path2D' in globalThis)) {
+  class RecordlessPath2D {
+    addPath(): void {}
+
+    arc(): void {}
+
+    arcTo(): void {}
+
+    bezierCurveTo(): void {}
+
+    closePath(): void {}
+
+    ellipse(): void {}
+
+    lineTo(): void {}
+
+    moveTo(): void {}
+
+    quadraticCurveTo(): void {}
+
+    rect(): void {}
+
+    roundRect(): void {}
+  }
+  Object.assign(globalThis, { Path2D: RecordlessPath2D });
+}
+
 /**
  * `ResizeObserver`, which jsdom does not implement and Electron always has.
  *

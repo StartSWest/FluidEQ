@@ -49,11 +49,29 @@ it under the terms of the GNU General Public License version 3 or later.
   font-variant-numeric: tabular-nums;
 }
 
+// The ring's panel: wide enough for what fills the window to be read on one
+// line in every language's words.
+.studio-chat-pop--context {
+  width: 300px;
+}
+
+.studio-chat-pop__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 10px;
+
+  .studio-chat-pop__figures {
+    margin: 0;
+  }
+}
+
 .studio-chat-pop__meter {
   height: 6px;
   overflow: hidden;
   border-radius: $radius-pill;
-  background: color-mix(in srgb, $white 8%, transparent);
+  background: color-mix(in srgb, $edge-tint 8%, transparent);
 
   span {
     display: block;
@@ -77,6 +95,93 @@ it under the terms of the GNU General Public License version 3 or later.
   margin-top: -4px;
   color: $text-faint;
   font-variant-numeric: tabular-nums;
+}
+
+// What fills the context window (`StudioChatContextParts.tsx`): each part
+// with its size and a hairline bar for its share of what is used.
+.studio-chat-fill,
+.studio-chat-fill__inside {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// Scrolls by itself in a short window, so Compact never leaves it.
+.studio-chat-fill {
+  gap: 7px;
+  max-height: 46vh;
+  padding-block: 4px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.studio-chat-fill__part {
+  display: grid;
+  gap: 3px;
+}
+
+.studio-chat-fill__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0;
+  color: $text-primary;
+  font-size: $text-small;
+  line-height: 1.35;
+
+  > :first-child {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  &.is-free {
+    padding-top: 6px;
+    color: $text-faint;
+    border-top: 1px solid $menu-rule;
+  }
+}
+
+.studio-chat-fill__count {
+  flex: none;
+  color: $text-muted;
+  font-variant-numeric: tabular-nums;
+}
+
+.studio-chat-fill__bar {
+  display: block;
+  height: 3px;
+  border-radius: $radius-pill;
+  background: color-mix(in srgb, $edge-tint 8%, transparent);
+
+  i {
+    display: block;
+    height: 100%;
+    min-width: 2px;
+    border-radius: inherit;
+    background: var(--pop-level);
+  }
+}
+
+// Who put what in the conversation, under its bar.
+.studio-chat-fill__inside {
+  gap: 1px;
+  margin: 2px 0 1px;
+  padding-inline-start: 10px;
+  border-inline-start: 1px solid $menu-rule;
+
+  .studio-chat-fill__row,
+  .studio-chat-fill__count {
+    color: $text-faint;
+  }
+}
+
+// Being asked: the rows' own height, still.
+.studio-chat-fill.is-shaped .studio-chat-fill__part {
+  height: calc(#{$text-small} * 1.35 + 6px);
+  border-radius: $radius-xs;
+  background: color-mix(in srgb, $edge-tint 6%, transparent);
 }
 
 .studio-chat-pop__fine {
@@ -107,20 +212,6 @@ it under the terms of the GNU General Public License version 3 or later.
   padding: 4px 6px 4px 8px;
   color: $text-primary;
   font-size: $text-small;
-}
-
-.studio-chat-pop__on {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-
-  svg {
-    flex: none;
-    width: 13px;
-    height: 13px;
-    color: $text-accent;
-  }
 }
 
 .studio-chat-pop__item {
@@ -169,35 +260,19 @@ it under the terms of the GNU General Public License version 3 or later.
   button {
     display: inline-grid;
     min-width: 24px;
-    height: 22px;
+    height: $control-height-2xs;
     padding: 0 4px;
     place-items: center;
-    color: $text-faint;
-    border: 0;
     border-radius: $radius-pill;
-    background: none;
     font: inherit;
     font-size: $text-micro;
     font-variant-numeric: tabular-nums;
     cursor: pointer;
+    @include button-plain;
 
     svg {
       width: 12px;
       height: 12px;
-    }
-
-    &:hover:not(:disabled) {
-      color: $text-primary;
-      background: color-mix(in srgb, $white 6%, transparent);
-    }
-
-    &:focus-visible {
-      @include focus-ring;
-    }
-
-    &:disabled {
-      cursor: default;
-      opacity: 0.4;
     }
   }
 
@@ -224,7 +299,7 @@ it under the terms of the GNU General Public License version 3 or later.
   flex: none;
   align-items: center;
   gap: 5px;
-  height: 26px;
+  height: $control-height-xs;
   padding: 0 7px 0 5px;
   color: $text-faint;
   border: 0;
@@ -238,17 +313,17 @@ it under the terms of the GNU General Public License version 3 or later.
 
   &.is-near {
     --context: #{$amber};
-    color: $amber;
+    color: $ink-caution;
   }
 
   &.is-full {
     --context: #{$red};
-    color: $red;
+    color: $ink-removed;
   }
 
   &:hover,
   &[aria-expanded='true'] {
-    background: color-mix(in srgb, $white 7%, transparent);
+    background: color-mix(in srgb, $edge-tint 7%, transparent);
   }
 
   &:focus-visible {
@@ -270,23 +345,10 @@ it under the terms of the GNU General Public License version 3 or later.
 }
 
 .studio-chat__context-track {
-  stroke: color-mix(in srgb, $white 14%, transparent);
+  stroke: color-mix(in srgb, $edge-tint 14%, transparent);
 }
 
 .studio-chat__context-fill {
   stroke: var(--context);
   stroke-linecap: round;
-}
-
-// ChatGPT's pictures on: a glyph beside the plan's name in the head.
-.studio-chat__gpt-on {
-  display: inline-grid;
-  flex: none;
-  place-items: center;
-  color: $text-accent;
-
-  svg {
-    width: 12px;
-    height: 12px;
-  }
 }

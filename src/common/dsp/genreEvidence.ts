@@ -217,6 +217,8 @@ const GENRE_OWN_SOURCES: Readonly<Record<string, string>> = {
   jPop: 'iZotope · FabFilter · Idol — YOASOBI · Lemon — Kenshi Yonezu (Apple previews)',
   cPop: 'iZotope · FabFilter · Tian Mi Mi — Teresa Teng · Qing Tian — Jay Chou (Apple previews)',
   pop: 'iZotope · FabFilter · The Weeknd — Blinding Lights · Dua Lipa — Levitating (Apple preview)',
+  dancePop:
+    'Recording Academy · iZotope · Sage Audio · Neon Lights — Demi Lovato · Padam Padam — Kylie Minogue (Apple previews)',
   kPop: 'BIGHIT MUSIC · YG Entertainment · iZotope · FabFilter · BTS — Dynamite · BLACKPINK — How You Like That (Apple previews)',
   ballad:
     'Sound On Sound · Mix · Waves · Elowsson & Friberg (KTH) · DR Database',
@@ -228,126 +230,105 @@ export const genreSources = (id: string): string | undefined =>
   FAMILY_SOURCES.find(([racks]) => racks.some((rack) => rack.id === id))?.[1];
 
 /**
- * What each genre's chain measured, as [loudness against DSP Off in LU,
- * highest true peak after its curve in dBTP].
- *
- * Measured 2026-09-25 by rendering every chain, its curve after its rack as
- * the app sends them, over a 25-song corpus through the engine's own chain:
- * the mean K-weighted loudness change against the song untouched, both
- * through the engine's Auto normalize as they are heard with it on, and the
- * highest true peak of any song after the curve. A number on a screen about
- * a preset is a claim, so it is the preset's own, not the genre's: retune a
- * rack, a curve or the Maximizer and measure again — with Auto normalize
- * after both, or every figure comes out about 1.2 LU lower than the ones
- * beside it.
- *
- * Pop was remeasured on 2026-11-04 against its two named references: the
- * complete Blinding Lights recording and Apple's 30-second Levitating
- * preview. Only its rack and preset curve, with no headphone correction,
- * other EQ or system Auto normalize. Its input is levelled to -18 LUFS;
- * output measured -10.74 and -10.79 LUFS with gentle centre de-essing, both
- * under the -1 dBTP ceiling. Rendering opens no output device and reads no
- * live application settings, so a listener's on/off comparison cannot alter it.
- * Its count below is two, not the older catalogue's twenty-five.
- *
- * K-pop was remeasured on the same date against the original-version Apple
- * previews of Dynamite and How You Like That, with the same isolated method.
- * These are two 30-second excerpts, not whole-track loudness measurements.
- * From a -18 LUFS input they rendered at -10.58 and -11.19 LUFS, below the
- * -1 dBTP ceiling. De-essing changed overall loudness by -0.010/-0.032 LU;
- * repeating was byte-identical and a source 18 dB quieter converged within
- * 0.001 LU. No output device or live application settings were involved.
+ * Current factory-only reference measurements: mean loudness change against
+ * untouched source in LU, and highest final true peak in dBTP. Two named
+ * recordings per genre, measured 2026-12-17 without headset/user correction,
+ * live settings, system Auto normalize or an output device. Full settings,
+ * raw source/output levels and fixed-gain comparisons are
+ * recorded in docs/dsp/music-reference-audit.json. These are playback
+ * measurements, not official genre mastering standards.
  */
 export const GENRE_MEASURED: Readonly<
   Record<string, readonly [number, number]>
 > = {
-  pop: [-3.39, -1],
-  indiePop: [-4.16, -1.5],
-  synthPop: [0.26, -1],
-  newWave: [-1.68, -1],
-  kPop: [-3.08, -1],
-  jPop: [-5.21, -2],
-  cPop: [-1.92, -1],
-  ballad: [1.93, -1],
-  rock: [-3.82, -1.01],
-  popRock: [-3.2, -1],
-  classicRock: [0.75, -1],
-  alternativeRock: [1.46, -1],
+  pop: [-2.94, -1],
+  dancePop: [-2.64, -1],
+  indiePop: [-2.14, -1],
+  synthPop: [-0.98, -1],
+  newWave: [-1.63, -1],
+  kPop: [-2.84, -1],
+  jPop: [-2.87, -1],
+  cPop: [-1.95, -1],
+  ballad: [0.19, -1.01],
+  rock: [-3.03, -1],
+  popRock: [-1.77, -1],
+  classicRock: [-1.29, -1],
+  alternativeRock: [0.02, -1],
   indieRock: [-1.75, -1],
-  progressiveRock: [2.69, -1],
-  hardRock: [-1.54, -1],
-  metal: [0.9, -1],
-  punk: [-2.99, -1.62],
-  popPunk: [-2.35, -1],
-  grunge: [-3.13, -1],
-  country: [1.5, -1],
-  modernCountry: [-2.37, -1.01],
-  americana: [-0.06, -1],
-  bluegrass: [-1.4, -1.07],
-  folk: [-2.63, -2.51],
-  acoustic: [-1.76, -1],
-  singerSongwriter: [3.24, -1],
-  hiphop: [-3.11, -1],
-  rap: [-2.06, -1],
-  trap: [-2.9, -1],
-  rnb: [-3.74, -1],
-  soul: [0.88, -1],
-  neoSoul: [0, -1.11],
-  funk: [1.2, -1],
-  disco: [1.82, -1],
-  jazz: [4.4, -1],
-  smoothJazz: [0.85, -1],
-  fusion: [1.51, -1],
-  blues: [1.03, -1],
-  classical: [5.84, -1.19],
-  orchestra: [6.46, -1.02],
-  opera: [-1.5, -1.18],
-  piano: [5.01, -1],
-  strings: [4.54, -1.05],
-  electronic: [-3.23, -1],
-  edm: [-1.11, -1],
-  house: [-1.27, -1],
-  techno: [-2.09, -1],
-  trance: [-0.66, -1.38],
-  drumBass: [-2.82, -1],
-  dubstep: [-4.49, -1],
-  downtempo: [-2.92, -1.66],
-  chillout: [-4.72, -1.6],
-  lofi: [-4.7, -1.1],
-  ambient: [-0.79, -3.95],
-  newAge: [3.56, -1.02],
-  reggae: [-0.82, -1],
-  dub: [0.16, -1],
-  dancehall: [-1.47, -1],
-  ska: [-0.57, -1],
-  latin: [-0.9, -1],
-  latinPop: [-4.04, -1],
-  reggaeton: [-3.58, -1],
-  salsa: [-1.11, -1],
-  bachata: [-2.37, -1.15],
-  merengue: [0.3, -1],
-  cumbia: [-3.04, -1.08],
-  bossaNova: [2.99, -1.13],
-  samba: [-0.42, -1],
-  flamenco: [-1.11, -1],
-  regionalMexican: [-3.76, -1.03],
-  corridos: [-3.42, -1.04],
-  afrobeat: [-4.82, -1],
-  afrobeats: [-2.36, -1],
-  amapiano: [-2.81, -1],
-  highlife: [-1.58, -1],
-  world: [9.49, -1],
-  bollywood: [4.74, -1],
-  bhangra: [-1.5, -1],
-  indianClassical: [3.6, -1.36],
-  arabicPop: [-1.63, -1],
-  turkishPop: [0.75, -1],
-  gospel: [-1.55, -1.06],
-  christian: [-2.09, -1.17],
+  progressiveRock: [0.04, -1],
+  hardRock: [-1.95, -1],
+  metal: [-2.34, -1],
+  punk: [-1.89, -1],
+  popPunk: [-2.08, -1],
+  grunge: [-2.15, -1],
+  country: [-0.23, -1.08],
+  modernCountry: [-3.49, -1],
+  americana: [-0.14, -1],
+  bluegrass: [-1.31, -1],
+  folk: [-0.3, -1],
+  acoustic: [-0.49, -1],
+  singerSongwriter: [-0.01, -1.24],
+  hiphop: [-2.65, -1],
+  rap: [-2.78, -1],
+  trap: [-3.98, -1],
+  rnb: [-3.64, -1],
+  soul: [0.01, -1],
+  neoSoul: [-0.56, -1],
+  funk: [-0.79, -1],
+  disco: [-3.27, -1],
+  jazz: [-0.07, -2.46],
+  smoothJazz: [-0.49, -1],
+  fusion: [-0.04, -1.03],
+  blues: [-0.2, -1],
+  classical: [-0.13, -1.81],
+  orchestra: [-0.25, -6.96],
+  opera: [-0.08, -1.38],
+  piano: [-0.07, -5.19],
+  strings: [-0.12, -6.01],
+  electronic: [-3.86, -1],
+  edm: [-1.55, -1],
+  house: [-2.41, -1],
+  techno: [0.19, -1.13],
+  trance: [-0.02, -1],
+  drumBass: [-2.08, -1],
+  dubstep: [-3.35, -1],
+  downtempo: [-1.25, -1],
+  chillout: [-2.57, -1],
+  lofi: [-3.79, -1],
+  ambient: [-1.52, -1],
+  newAge: [0.28, -1],
+  reggae: [-1.7, -1],
+  dub: [-1.62, -1],
+  dancehall: [-1.35, -1],
+  ska: [-0.46, -1],
+  latin: [-1.88, -1],
+  latinPop: [-2.98, -1],
+  reggaeton: [-4.28, -1],
+  salsa: [-1.6, -1],
+  bachata: [-1.05, -1],
+  merengue: [-2.8, -1],
+  cumbia: [-1.71, -1],
+  bossaNova: [-0.22, -4.19],
+  samba: [-0.24, -1],
+  flamenco: [-2.68, -1],
+  regionalMexican: [-3.57, -1],
+  corridos: [-2.52, -1],
+  afrobeat: [-1.38, -1],
+  afrobeats: [-2.84, -1],
+  amapiano: [-4.3, -1],
+  highlife: [-1.91, -1],
+  world: [-0.15, -6.48],
+  bollywood: [-2.68, -1.19],
+  bhangra: [-1.16, -1],
+  indianClassical: [-0.09, -1.2],
+  arabicPop: [-1.46, -1],
+  turkishPop: [-0.01, -1],
+  gospel: [-0.61, -1],
+  christian: [-3.16, -1],
 };
 
 /** How many songs `GENRE_MEASURED` was measured on. */
-export const GENRE_MEASURED_SONGS = 25;
+export const GENRE_MEASURED_SONGS = 2;
 
 /** A retuned genre states the size of its own measurement, not the old corpus. */
 const UPDATED_MEASURED_SONGS: Readonly<Record<string, number>> = {
@@ -433,6 +414,7 @@ const UPDATED_MEASURED_SONGS: Readonly<Record<string, number>> = {
   cPop: 2,
   ballad: 2,
   pop: 2,
+  dancePop: 2,
   kPop: 2,
 };
 

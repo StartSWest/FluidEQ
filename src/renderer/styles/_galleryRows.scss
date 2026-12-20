@@ -12,22 +12,26 @@ it under the terms of the GNU General Public License version 3 or later.
 @use 'spacing' as *;
 @use 'theme' as *;
 @use 'galleryTokens' as *;
+@use 'libraryTokens' as *;
 
+// A maker's page heads as a Library record does (`.library-hero`): no card,
+// their picture where the cover stands, their name in the hero's title in
+// their own colour, the handle in its second ink and the figures between
+// the Library's hairlines, all on the page's floor (Ivan, 2026-11-17:
+// "everything there needs to look like the Library"). It was a card with a
+// wash of the maker's colour over a page of cards.
 .gallery-maker__head {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: $spacing-m;
-  padding: $spacing-m;
-  border: 1px solid $card-edge;
-  border-radius: $radius-l;
-  background:
-    radial-gradient(
-      120% 150% at 0% 0%,
-      hsl(var(--identity-hue, 170deg) 70% 45% / 18%),
-      transparent 58%
-    ),
-    $block-lift;
+  align-items: flex-end;
+  gap: $spacing-m 20px;
+  padding: 2px 0 $spacing-s;
+
+  > .community__avatar {
+    width: 72px;
+    height: 72px;
+    font-size: $text-title;
+  }
 }
 
 .gallery-maker__who {
@@ -43,8 +47,10 @@ it under the terms of the GNU General Public License version 3 or later.
 
 .gallery-maker__name {
   margin: 0;
-  font-size: $text-title;
+  font-size: $studio-text-title;
   font-weight: $weight-bold;
+  @include tracking(-0.015em);
+  line-height: 1.1;
   @include truncate;
 }
 
@@ -54,10 +60,6 @@ it under the terms of the GNU General Public License version 3 or later.
   // number.
   grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
   max-width: 480px;
-
-  div {
-    background: color-mix(in srgb, $black 22%, transparent);
-  }
 }
 
 // ---------------------------------------------------------------- yours
@@ -118,22 +120,15 @@ it under the terms of the GNU General Public License version 3 or later.
   border-color: color-mix(in srgb, $red 38%, transparent);
 }
 
+// The row's own parts with bars where its words will be (`YourScenes`): its
+// height is the real row's, never a number standing in for it.
 .gallery-row--skeleton {
-  height: 84px;
-  background: linear-gradient(
-    90deg,
-    color-mix(in srgb, $white 3%, transparent) 0%,
-    color-mix(in srgb, $white 7%, transparent) 50%,
-    color-mix(in srgb, $white 3%, transparent) 100%
-  );
-  background-size: 200% 100%;
-  // Faded in, the second a beat after the first, while the shimmer runs.
-  animation:
-    fade-in $motion-slow ease-out backwards,
-    gallery-shimmer 1.6s linear infinite;
+  pointer-events: none;
+  // Faded in, the second a beat after the first; the bars shimmer.
+  animation: fade-in $motion-slow ease-out backwards;
 
   & + & {
-    animation-delay: 60ms, 0ms;
+    animation-delay: 60ms;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -167,7 +162,7 @@ it under the terms of the GNU General Public License version 3 or later.
 .gallery-row__blocked {
   justify-self: start;
   padding: 1px 8px;
-  color: $red;
+  color: $ink-removed;
   border: 1px solid color-mix(in srgb, $red 45%, transparent);
   border-radius: $radius-2xs;
   font-size: $text-micro;
@@ -272,7 +267,7 @@ it under the terms of the GNU General Public License version 3 or later.
   place-items: center;
   width: 28px;
   height: 28px;
-  color: $surface-base;
+  color: $on-accent;
   border-radius: 50%;
   // The filled controls' face (`--control-fill`), flat outside Rainbow mode,
   // with no halo.
@@ -311,7 +306,7 @@ it under the terms of the GNU General Public License version 3 or later.
 
 .gallery-dialog__error {
   margin: 0;
-  color: $amber;
+  color: $ink-caution;
   font-size: $text-small;
 }
 
@@ -375,37 +370,8 @@ it under the terms of the GNU General Public License version 3 or later.
 }
 
 .gallery-report-dialog__radio {
-  display: grid;
-  flex: 0 0 auto;
-  width: 18px;
-  height: 18px;
-  box-sizing: border-box;
-  place-items: center;
-  border: 1.6px solid color-mix(in srgb, $secondary-light 45%, transparent);
-  border-radius: 50%;
-  transition: $transition-control;
-
-  &::after {
-    content: '';
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    background: $secondary-default;
-    opacity: 0;
-    transform: scale(0.4);
-    transition:
-      opacity $motion-fast $ease-out,
-      transform $motion-fast $ease-out;
-  }
-
-  :checked ~ & {
-    border-color: $secondary-default;
-
-    &::after {
-      opacity: 1;
-      transform: scale(1);
-    }
-  }
+  // The app's radio (`radio-mark`).
+  @include radio-mark(':checked ~ &');
 }
 
 // The review pane's decision (`ReviewDecision`): its reasons, bordered each.
@@ -429,7 +395,6 @@ it under the terms of the GNU General Public License version 3 or later.
   input {
     flex: 0 0 auto;
     margin: 0;
-    accent-color: $secondary-default;
   }
 
   &:hover {
@@ -446,8 +411,9 @@ it under the terms of the GNU General Public License version 3 or later.
   }
 }
 
-// A scene's versions on its page (`SceneVersions.tsx`): the one showing, what
-// changed in it, and the earlier ones folded away.
+// A scene's version on its page (`SceneVersions.tsx`): the one it is at and
+// what changed in it. A scene plays its latest version only, so there is no
+// list of earlier ones.
 .gallery-versions {
   display: grid;
   gap: 8px;
@@ -508,98 +474,10 @@ it under the terms of the GNU General Public License version 3 or later.
   text-transform: uppercase;
 }
 
-.gallery-versions__history {
-  summary {
-    color: $text-faint;
-    font-size: $text-small;
-    cursor: pointer;
-  }
-
-  summary:hover {
-    color: $text-primary;
-  }
-}
-
-.gallery-versions__list {
-  display: grid;
-  gap: 10px;
-  margin: 10px 0 0;
-  padding: 0;
-  list-style: none;
-
-  li {
-    display: grid;
-    // The third column is the version's Play, or its Playing tag: only an
-    // owner's kept versions have one, and an empty column takes no room.
-    grid-template-columns: 3.2em minmax(0, 1fr) auto;
-    align-items: start;
-    gap: 8px;
-    font-size: $text-small;
-  }
-
-  li.is-playing .gallery-versions__number {
-    color: $text-accent;
-  }
-}
-
-// An earlier version playing: said above the list, where the way back is.
-.gallery-versions__pinned {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 12px;
-  padding: 10px 12px;
-  border: 1px solid color-mix(in srgb, $secondary-default 30%, transparent);
-  border-radius: $radius-m;
-  background: $hover-accent;
-
-  p {
-    flex: 1 1 16em;
-    min-width: 0;
-    margin: 0;
-    color: $text-primary;
-    font-size: $text-small;
-    line-height: 1.45;
-    overflow-wrap: anywhere;
-  }
-}
-
-.gallery-versions__playing {
-  align-self: center;
-  padding: 1px 8px;
-  border: 1px solid color-mix(in srgb, $secondary-default 55%, transparent);
-  border-radius: $radius-2xs;
+// An owner on an older copy: which they have, and that a newer one is out.
+// Members keep their version until they update it, by design.
+.gallery-versions__yours {
+  margin: 0;
   color: $text-accent;
-  font-size: $text-micro;
-  font-weight: $weight-semibold;
-  white-space: nowrap;
-}
-
-.gallery-versions__play {
-  align-self: center;
-  white-space: nowrap;
-}
-
-.gallery-versions__number {
-  color: $text-primary;
-  font-weight: $weight-semibold;
-  font-variant-numeric: tabular-nums;
-}
-
-.gallery-versions__text {
-  display: grid;
-  gap: 2px;
-  min-width: 0;
-  color: $text-muted;
-  overflow-wrap: anywhere;
-
-  time {
-    color: $text-dim;
-    font-size: $text-micro;
-  }
-}
-
-.gallery-versions__quiet {
-  color: $text-dim;
+  font-size: $text-small;
 }

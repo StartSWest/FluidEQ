@@ -21,9 +21,12 @@ import { DEFAULT_CURVE_SMOOTHING } from '../../common/eqShape';
 import { APO_LAYERS, IState, TApoLayer } from '../../common/constants';
 import { ErrorCode } from '../../common/errors';
 import ChannelEnum from '../../common/channels';
-import { getVoicingProfile } from '../../common/voicing';
-import { clampDspSettings } from '../../common/dsp/chain';
+import {
+  getVoicingProfile,
+  voicingIntensityCeiling,
+} from '../../common/voicing';
 import { dspPresetVoicing } from '../../common/dsp/presetVoicing';
+import { clampPresetCurve } from '../../common/dsp/presetCurveClamp';
 import { getDriverProfile } from '../../common/driver';
 import {
   DEFAULT_EQ_CUTS,
@@ -33,6 +36,7 @@ import {
 } from '../../common/eqCuts';
 import { sanitizeSmartEqSettings } from '../../common/smartEq';
 import { isToneValues, toTone } from '../../common/tone';
+import { toPunch } from '../../common/punch';
 import onWindowMessage from './windowMessages';
 
 /**
@@ -64,6 +68,12 @@ export interface ILayersIpcDeps {
    * the A/B switch lets go of it rather than silently discarding the change.
    */
   applyingLayer: (layer: TApoLayer) => void;
+  /**
+   * The rack a curve brings with it, taken before the curve's flush so the
+   * two are written together (`engineServices.ts`). Without it the rack
+   * reaches the engine through its own message only.
+   */
+  stageOutputDsp?: (candidate: unknown) => void;
 }
 
 /**
@@ -79,6 +89,7 @@ export const registerLayersIpc = ({
   handleUpdate,
   handleError,
   applyingLayer,
+  stageOutputDsp,
 }: ILayersIpcDeps) => {
   onWindowMessage(ChannelEnum.RESET_EQ_MODE, async (event) => {
     state.eqMode = 'normal';
@@ -91,9 +102,16 @@ export const registerLayersIpc = ({
     await handleUpdate(event, ChannelEnum.RESET_EQ_MODE, false, true);
   });
 
-  // A cut's slope, from its dial on the Tone panel. FluidEQ's own setting
-  // rather than the profile's, so written for every output but saved into
-  // none: the profile write below is skipped.
+  // A cut's slope, from its dial on the Tone panel, saved into the output's
+  // profile like the Tone beside it.
+  //
+  // The cut went into the live state alone, and the engine never heard it:
+  // every flush renders an output from its saved profile, so the device file
+  // and its `-cuts.txt` followed whatever cut the profile last held, and the
+  // dial's turn reached them only when some other edit saved the whole profile
+  // (Ivan, 2026-11-16: "it's shut down unless I tune something"). This handler
+  // still treated the cuts as one setting for every output after they became
+  // each output's own (`eqCuts.ts`).
   onWindowMessage(ChannelEnum.SET_EQ_CUT, async (event, arg) => {
     const channel = ChannelEnum.SET_EQ_CUT;
     const [cut, slope] = Array.isArray(arg) ? arg : [];
@@ -103,7 +121,21 @@ export const registerLayersIpc = ({
     }
     const next = { ...(state.eqCuts ?? DEFAULT_EQ_CUTS), [cut]: slope };
     state.eqCuts = hasEqCut(next) ? next : undefined;
-    await handleUpdate(event, channel);
+    await handleUpdate(event, channel, false, true);
+  });
+
+  // Punch, from its dial and its two shapes under Auto normalize: the
+  // output's own, saved into its profile as the cuts above are, because every
+  // flush renders an output from its saved profile (`punch.ts`).
+  onWindowMessage(ChannelEnum.SET_PUNCH, async (event, arg) => {
+    const channel = ChannelEnum.SET_PUNCH;
+    const punch = toPunch(arg?.[0]);
+    if (punch === undefined) {
+      handleError(event, channel, ErrorCode.INVALID_PARAMETER);
+      return;
+    }
+    state.punch = punch;
+    await handleUpdate(event, channel, false, true);
   });
 
   // The Tone panel's three dials, a layer of the profile's own (`tone.ts`).
@@ -190,6 +222,9 @@ export const registerLayersIpc = ({
     const intensity: number = arg[1];
 
     const dspEq: unknown = arg[2];
+    // A preset's rack, sent with its curve (`dspEditAfter` in the window's
+    // store), taken only once the voicing is known good.
+    const rack: unknown = arg[3];
     if (
       typeof profileId === 'string' &&
       profileId.startsWith('dsp:') &&
@@ -198,11 +233,19 @@ export const registerLayersIpc = ({
       dspEq !== null &&
       typeof dspEq === 'object' &&
       !Array.isArray(dspEq) &&
-      intensity === 1
+      Number.isFinite(intensity) &&
+      intensity >= 0 &&
+      intensity <= voicingIntensityCeiling(true)
     ) {
-      const { eq } = clampDspSettings({ eq: dspEq });
       applyingLayer('voicing');
-      state.voicing = dspPresetVoicing(profileId.slice(4), eq);
+      // As many bands as the main EQ takes, not the rack's budget: the curve
+      // plays here (`presetCurveClamp.ts`). At the strength it is sent with,
+      // so the Curve card's edits keep the Strength it shows.
+      state.voicing = {
+        ...dspPresetVoicing(profileId.slice(4), clampPresetCurve(dspEq)),
+        intensity,
+      };
+      stageOutputDsp?.(rack);
       await handleUpdate(event, channel, false, true);
       return;
     }
@@ -226,11 +269,15 @@ export const registerLayersIpc = ({
     // The voicing is a layer of its own, so this never touches state.filters.
     state.voicing = {
       profileId,
-      intensity: Math.min(1, Math.max(0, intensity)),
+      intensity: Math.min(
+        voicingIntensityCeiling(isExistingApoOverride),
+        Math.max(0, intensity),
+      ),
       ...(isExistingApoOverride
         ? { apoOverride: state.voicing?.apoOverride }
         : {}),
     };
+    stageOutputDsp?.(rack);
 
     await handleUpdate(event, channel, false, true);
   });
@@ -299,7 +346,10 @@ export const registerLayersIpc = ({
     // user's bands survive switching driver types and switching back.
     state.driver = {
       profileId,
-      intensity: Math.min(1, Math.max(0, intensity)),
+      intensity: Math.min(
+        voicingIntensityCeiling(isExistingApoOverride),
+        Math.max(0, intensity),
+      ),
       ...(isExistingApoOverride
         ? { apoOverride: state.driver?.apoOverride }
         : {}),

@@ -5,11 +5,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 /**
- * A subject cut out of the flat colour ChatGPT was asked to stand it on.
+ * A subject cut out of the flat colour it was drawn on.
  *
- * Codex's image tool has no transparency of its own, so a subject is drawn on
- * one flat key colour and the colour is taken out here (gpt-studio's
- * approach, without its FFmpeg). Two things make the difference between a
+ * A picture made with no transparency of its own stands its subject on one
+ * flat key colour, and the colour is taken out here. Two things make the difference between a
  * cut-out and a sticker with a halo:
  *
  * - The key is read from the picture's own border, not assumed: the model
@@ -173,6 +172,24 @@ export const keyOut = (
     corner(0, height - 1),
     corner(width - 1, height - 1),
   ];
+};
+
+/** Premultiplied alpha back to straight, in place. */
+export const unpremultiply = (pixels: Uint8Array) => {
+  for (let at = 0; at < pixels.length; at += 4) {
+    const alpha = pixels[at + 3];
+    if (alpha > 0 && alpha < 255) {
+      pixels[at] = Math.min(255, Math.round((pixels[at] * 255) / alpha));
+      pixels[at + 1] = Math.min(
+        255,
+        Math.round((pixels[at + 1] * 255) / alpha),
+      );
+      pixels[at + 2] = Math.min(
+        255,
+        Math.round((pixels[at + 2] * 255) / alpha),
+      );
+    }
+  }
 };
 
 /** Straight alpha to premultiplied, in place. */

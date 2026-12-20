@@ -4,15 +4,23 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
+import WindowTimeGlyph from '../components/WindowTimeGlyph';
 import {
   PERCENT_SNAPS,
   snapFraction,
   snapPercent,
 } from '../utils/percentSnaps';
 import { useTranslation } from '../utils/I18nContext';
-import { setThemeShade, useThemeShade } from '../utils/theme';
+import {
+  setThemeShade,
+  useThemeShade,
+  useThemeShadeSide,
+} from '../utils/theme';
+import { shadeOnSide } from '../utils/themeShadeSide';
 import { THEME_SHADE_MAX, THEME_SHADE_MIN } from '../utils/themeShade';
+import { useNearerEnd } from '../utils/useNearerEnd';
 import useLiveSlider from '../utils/useLiveSlider';
+import TIME_NAME, { WINDOW_ENDS } from '../utils/windowTimeNames';
 import { Setting } from './StudioSettings';
 
 const SHADE_SPAN = THEME_SHADE_MAX - THEME_SHADE_MIN;
@@ -20,6 +28,12 @@ const SHADE_SPAN = THEME_SHADE_MAX - THEME_SHADE_MIN;
 const SHADE_SNAPS = PERCENT_SNAPS.map((snap) =>
   snapFraction(snap, THEME_SHADE_MIN, THEME_SHADE_MAX),
 );
+
+// Painted frames between two of the window's restyles while Brightness is
+// dragged (useLiveSlider): each one restyles the whole window, and one a
+// frame apart left the thumb stepping behind the hand (Ivan, 2026-11-18:
+// "when doing the Brightness slider, also like that, so it moves smoother").
+const BRIGHTNESS_REST_FRAMES = 3;
 
 /**
  * The whole app's Brightness, under the window's colours on the Tune tab,
@@ -37,10 +51,19 @@ const SHADE_SNAPS = PERCENT_SNAPS.map((snap) =>
  * for app brightness, 25% 50% etc"). Never unlit while the stage waits:
  * the window answers it whatever is playing.
  */
+
 export default function StudioBrightness() {
   const { t } = useTranslation();
   // The thumb under the pointer, the window's restyle a frame behind it.
-  const { shown: shade, set } = useLiveSlider(useThemeShade(), setThemeShade);
+  const { shown: shade, set } = useLiveSlider(
+    useThemeShade(),
+    setThemeShade,
+    BRIGHTNESS_REST_FRAMES,
+  );
+  const now = useNearerEnd();
+  // A worn theme's side of the slider (`themeShadeSide.ts`): the thumb
+  // stops at its end, as on the menu's slider.
+  const side = useThemeShadeSide();
   return (
     <div className="studio-brightness">
       <Setting
@@ -50,13 +73,28 @@ export default function StudioBrightness() {
         position={(shade - THEME_SHADE_MIN) / SHADE_SPAN}
         disabled={false}
         onPosition={(position) =>
-          set(snapPercent(Math.round(THEME_SHADE_MIN + position * SHADE_SPAN)))
+          set(
+            shadeOnSide(
+              snapPercent(Math.round(THEME_SHADE_MIN + position * SHADE_SPAN)),
+              side,
+            ),
+          )
         }
         snaps={SHADE_SNAPS}
       />
-      <span className="studio-test__hint studio-brightness__hint">
-        {t('studio.brightness.hint')}
-      </span>
+      {/* What each end of the track is, for the eye: the slider's own value
+          already says where it stands. */}
+      <div className="studio-brightness__times" aria-hidden="true">
+        {WINDOW_ENDS.map((time) => (
+          <span
+            key={time}
+            className={`studio-brightness__time${time === now ? ' is-now' : ''}`}
+          >
+            <WindowTimeGlyph time={time} />
+            {t(TIME_NAME[time])}
+          </span>
+        ))}
+      </div>
     </div>
   );
 }

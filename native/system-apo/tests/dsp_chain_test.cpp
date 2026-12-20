@@ -20,6 +20,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include <cstdint>
 #include <chrono>
 #include <cstdio>
+#include <cstdlib>
 #include <map>
 #include <memory>
 #include <string>
@@ -33,6 +34,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "../src/source_analysis.h"
 #include "dsp_chain_fixture.h"
 #include "graph_test_support.h"
+#include "knob_eq_line_fixture.h"
 
 using fluideq_engine::Chain;
 using fluideq_engine::decode_dsp_chain;
@@ -407,6 +409,32 @@ void latency_includes_the_rack() {
   CHECK(graph.latency_frames() == rack);
 }
 
+/**
+ * A filter that is on is in what the delay menu is told, whatever it adds:
+ * the Knob EQ and Dynamics add nothing and were left out for it (Ivan,
+ * 2026-12-17: "knob eq still not counted in the lag").
+ */
+void the_knob_eq_and_dynamics_are_listed_when_on() {
+  std::printf("the Knob EQ and Dynamics are listed when on\n");
+  std::vector<double> values;
+  const char* at = fluideq_engine_test::kKnobEqAfterDynamicsLine;
+  char* end = nullptr;
+  for (double value = std::strtod(at, &end); end != at;
+       value = std::strtod(at, &end)) {
+    values.push_back(value);
+    at = end;
+  }
+  const auto listed = [](const std::vector<double>& rack, const char* name) {
+    const Graph graph(chain_with(rack), kRate, 2, 480);
+    const auto& stages = graph.active_stages();
+    return std::find(stages.begin(), stages.end(), name) != stages.end();
+  };
+  CHECK(listed(values, "knobEq") && listed(values, "dynamics"));
+  // CONTROL: the reference rack has neither on, and lists neither.
+  CHECK(!listed(reference_values(), "knobEq") &&
+        !listed(reference_values(), "dynamics"));
+}
+
 void final_guard_follows_the_rack_and_eq() {
   auto values = reference_values();
   values[kExciterEnabled] = 0.0;
@@ -419,8 +447,16 @@ void final_guard_follows_the_rack_and_eq() {
   auto raw = chain;
   raw.output_guard = false;
   CHECK(limited_peak_db(raw) > 1.0);
+  // Under the ceiling, and no further under it than the guard means to go.
+  // Since 3f453ee1f ("A song is turned down once", 2026-12-14) the first step
+  // down of louder music goes half as far again as it was asked, 1.5 dB at
+  // most, and gives that back at 0.15 dB/s only after five seconds with
+  // nothing over: asked 13 dB here, the level stands 1.5 dB under the -1 dBTP
+  // ceiling for the second this measures, -2.43 dBFS. The window was -2.0 to
+  // -0.7, from when the step went exactly as far as it was asked.
   const double protected_peak = limited_peak_db(chain);
-  CHECK(protected_peak > -2.0 && protected_peak < -0.7);
+  std::printf("  guarded peak %.2f dBFS\n", protected_peak);
+  CHECK(protected_peak > -2.6 && protected_peak < -0.7);
 }
 
 void linear_phase_latency_is_known_before_the_first_block() {
@@ -695,6 +731,12 @@ void the_whole_path_reports_its_delay_and_game_mode_shortens_it() {
   Graph rack_off(chain_with(off, eq_page), kRate, 2, 480, nullptr, 0, &head);
   Graph gaming_rack_off(chain_with(gaming_off, eq_page), kRate, 2, 480,
                         nullptr, 0, &head);
+  // Everything off: the rack, Auto normalize and its guard with it, and no
+  // curve for a curves stage to hold a place for. Nothing is held back.
+  Graph nothing_on(
+      chain_with(off, "Filter: ON PK Fc 1000 Hz Gain 0 dB Q 1\n"
+                      "# FluidEQAutoPreamp: OFF\n"),
+      kRate, 2, 480, nullptr, 0, &head);
 
   struct Seen {
     const char* name;
@@ -703,29 +745,37 @@ void the_whole_path_reports_its_delay_and_game_mode_shortens_it() {
   for (const Seen one : {Seen{"as it runs", &normal},
                          Seen{"Gaming preset", &from_rack},
                          Seen{"Games voicing", &from_voicing},
-                         Seen{"Gaming, rack off", &gaming_rack_off}}) {
+                         Seen{"Gaming, rack off", &gaming_rack_off},
+                         Seen{"everything off", &nothing_on}}) {
     const uint32_t reported = one.graph->latency_frames();
     const long measured = impulse_frame(*one.graph, 2, 0, reported + 4800);
-    std::printf("  %-14s reported %5u (%.1f ms), measured %5ld\n", one.name,
+    std::printf("  %-16s reported %5u (%.1f ms), measured %5ld\n", one.name,
                 reported, 1000.0 * reported / kRate, measured);
     CHECK(measured == static_cast<long>(reported));
     CHECK(sum_of(one.graph->latency_parts()) == reported);
   }
+  // A page with every filter off holds nothing back (Ivan, 2026-12-16); the
+  // same page with Auto normalize on has its guard's look-ahead, and that
+  // alone (control).
+  CHECK(nothing_on.latency_frames() == 0u);
+  CHECK(rack_off.latency_parts().guard > 0u);
   CHECK(!normal.low_latency());
   CHECK(from_rack.low_latency() && from_voicing.low_latency());
-  // The EQ side's comfort delay: the curve stage held in place with no
-  // curves in it, which game mode will not pay for from either side.
-  CHECK(normal.latency_parts().curves > 0u);
+  // No sampled curve, so no curves stage, in game mode or out of it: it was
+  // held in place empty with `# FluidEQCurveStage: ON`, 11 ms that only game
+  // mode would not pay.
+  CHECK(normal.latency_parts().curves == 0u);
   CHECK(from_rack.latency_parts().curves == 0u &&
         from_voicing.latency_parts().curves == 0u);
   // And the rack's, from either side: its room runs on time.
   CHECK(normal.latency_parts().rack.room == feq_convolver_latency());
   CHECK(from_voicing.latency_parts().rack.room == 0u);
   CHECK(from_rack.latency_frames() == from_voicing.latency_frames());
-  CHECK(from_rack.latency_frames() < normal.latency_frames() / 4);
+  CHECK(from_rack.latency_frames() < normal.latency_frames() / 3);
   // Game mode belongs to the output, independently of rack power.
   CHECK(gaming_rack_off.low_latency());
-  CHECK(gaming_rack_off.latency_frames() < rack_off.latency_frames());
+  // With the rack off and no sampled curve, the guard is all either holds.
+  CHECK(gaming_rack_off.latency_frames() == rack_off.latency_frames());
   CHECK(gaming_rack_off.latency_parts().curves == 0u);
   // POSITIVE CONTROL: the legacy EQ-side directive has the same independent
   // behavior with the rack off.
@@ -901,6 +951,7 @@ int main() {
   the_maximizer_holds_its_ceiling();
   the_rack_runs_before_the_eq();
   latency_includes_the_rack();
+  the_knob_eq_and_dynamics_are_listed_when_on();
   final_guard_follows_the_rack_and_eq();
   linear_phase_latency_is_known_before_the_first_block();
   channels_beyond_two_pass_the_rack_by();

@@ -4,21 +4,37 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+} from 'react';
 import { resolveSceneName } from 'common/scenePacks';
 import type { IStudioProject } from 'main/ipc/studioProjectTypes';
 import Glyph from '../../community/Glyph';
 import { useTranslation } from '../../utils/I18nContext';
+import { AI_CHANGES } from '../aiIdeas';
 import StudioMaker from '../StudioMaker';
 import StudioStartHere from '../StudioStartHere';
-import StudioChatAccounts, { planName } from './StudioChatAccounts';
+import { useStarterGuide } from '../studioStarterGuide';
+import { takeAskFocus, useSceneChatAsked } from './askSceneChat';
+import StudioChatAccounts from './StudioChatAccounts';
+import StudioChatAdd from './StudioChatAdd';
 import StudioChatAsk from './StudioChatAsk';
+import StudioChatHiggsfield from './StudioChatHiggsfield';
 import StudioChatComposer from './StudioChatComposer';
+import StudioChatContext from './StudioChatContext';
 import StudioChatMenu from './StudioChatMenu';
 import StudioChatPast from './StudioChatPast';
 import StudioChatQueue from './StudioChatQueue';
 import StudioChatSetup from './StudioChatSetup';
+import StudioChatMemberCopy from './StudioChatMemberCopy';
+import StudioChatOutside from './StudioChatOutside';
+import StudioChatElsewhere from './StudioChatElsewhere';
 import StudioChatThread from './StudioChatThread';
+import useChatAccounts from './useChatAccounts';
 import useChatZoomWheel from './useChatZoomWheel';
 import {
   setChatDraftStage,
@@ -27,13 +43,19 @@ import {
 } from './chatDraftStore';
 import {
   checkStudioChat,
-  checkStudioChatCodex,
   loadStudioChat,
   newStudioChat,
+  restoreStudioChatVersion,
   retryStudioChat,
+  sendNowStudioChat,
   sendToStudioChat,
+  stopStudioChat,
+  unqueueStudioChat,
   useStudioChat,
 } from './studioChatStore';
+import { checkStudioMakers } from './studioMakersStore';
+import { useStudioChatModels } from './studioChatModels';
+import { planShown } from './studioChatPlan';
 import '../../styles/StudioChat.scss';
 
 interface IStudioChatProps {
@@ -62,14 +84,33 @@ export default function StudioChat({
   onFold,
 }: IStudioChatProps) {
   const { t, locale } = useTranslation();
-  const { availability, chat, ask, codex, zoom } = useStudioChat();
+  const { availability, chat, ask, zoom, limits } = useStudioChat();
+  const models = useStudioChatModels();
   const pane = useRef<HTMLElement>(null);
   useChatZoomWheel(pane);
+  // Asked from another tab (`askSceneChat`): the caret in the box, after
+  // the words written there, once they are rendered. On a narrow bench this
+  // pane appears only after the ask brought its tab in, so it looks on
+  // arriving as well.
+  const [asked, setAsked] = useState(0);
+  useSceneChatAsked(() => setAsked((count) => count + 1));
+  useEffect(() => {
+    const box = pane.current?.querySelector<HTMLTextAreaElement>('textarea');
+    if (box && takeAskFocus()) {
+      box.focus();
+      box.setSelectionRange(box.value.length, box.value.length);
+    }
+  }, [asked]);
   // What the pane shows: the chat, the prompt for another AI, or the
   // earlier chats.
   const [view, setView] = useState<'chat' | 'other' | 'past' | 'accounts'>(
     'chat',
   );
+  const showAccounts = useCallback(
+    (isOpen: boolean) => setView(isOpen ? 'accounts' : 'chat'),
+    [],
+  );
+  const accounts = useChatAccounts(pane, view === 'accounts', showAccounts);
   const otherAi = view === 'other';
   const projectId = project?.id;
   // The project's own, kept until sent, so an idea chosen in the thread
@@ -81,14 +122,32 @@ export default function StudioChat({
     }
   };
 
+  /** Says something as the member's own message: a card's press in the chat. */
+  const say = (text: string, stage?: Uint8Array) => {
+    sendToStudioChat(text, stage).catch(() => undefined);
+  };
+  /** Asks for ideas, with whatever is already in the box going with it. */
+  const askForIdeas = () => {
+    if (!projectId) {
+      return;
+    }
+    const words = draft.text.trim();
+    const ask = t('studioChat.ideas.say.first');
+    const { stage } = draft;
+    setDraft('');
+    setChatDraftStage(projectId, undefined);
+    say(words ? `${words}\n\n${ask}` : ask, stage);
+  };
+
   useEffect(() => {
     checkStudioChat().catch(() => undefined);
-    checkStudioChatCodex().catch(() => undefined);
+    // Higgsfield checked as the Studio opens, not first when Accounts does:
+    // `claude mcp` takes seconds, and the card opens on the answer.
+    checkStudioMakers().catch(() => undefined);
     // Back in the window after installing or signing in elsewhere: asked
     // again, so the pane does not go on saying it is missing.
     const onFocus = () => {
       checkStudioChat().catch(() => undefined);
-      checkStudioChatCodex().catch(() => undefined);
     };
     window.addEventListener('focus', onFocus);
     return () => window.removeEventListener('focus', onFocus);
@@ -100,16 +159,28 @@ export default function StudioChat({
 
   const ready = availability.state === 'ready';
   const canChat = ready && project !== undefined && !project.official;
-  const plan = ready && availability.plan ? planName(availability.plan) : '';
+  const plan = planShown(availability, models, limits);
   // A project that already holds a scene is named by it: its chat starts on
   // what to change, not on what to make.
   const sceneName = project?.names
     ? resolveSceneName({ names: project.names }, locale)
     : undefined;
+  // A new project's guide offers its own first changes until one is asked
+  // for; the empty chat under it offers none then, or the column would hold
+  // two rows of suggestions for the same thing.
+  const guide = useStarterGuide(project?.id);
+  const guideOffersChanges =
+    project?.member === undefined &&
+    guide !== undefined &&
+    !guide.steps.includes('asked');
 
   let body;
   if (view === 'accounts') {
-    body = <StudioChatAccounts />;
+    body = (
+      <StudioChatAccounts closeRef={accounts.closeRef} onClose={accounts.close}>
+        <StudioChatHiggsfield />
+      </StudioChatAccounts>
+    );
   } else if (view === 'past' && canChat) {
     body = <StudioChatPast onOpened={() => setView('chat')} />;
   } else if (otherAi) {
@@ -132,30 +203,52 @@ export default function StudioChat({
         <StudioChatThread
           chat={chat}
           sceneName={sceneName}
+          changes={guideOffersChanges ? [] : AI_CHANGES}
           version={version}
           onIdea={setDraft}
+          onIdeas={askForIdeas}
+          onSay={say}
           onCarryOn={() => {
-            sendToStudioChat(
-              t('studioChat.carryOnMessage'),
-              project.path,
-            ).catch(() => undefined);
+            sendToStudioChat(t('studioChat.carryOnMessage')).catch(
+              () => undefined,
+            );
           }}
           onRetry={() => {
-            retryStudioChat(project.path).catch(() => undefined);
+            retryStudioChat().catch(() => undefined);
           }}
+          onRestore={restoreStudioChatVersion}
+          onAttachPicture={(image) => setChatDraftStage(project.id, image)}
         />
         {ask && ask.projectId === chat?.projectId && (
           <StudioChatAsk ask={ask} />
         )}
-        <StudioChatQueue queued={chat?.queued ?? []} folder={project.path} />
+        {/* The chat is shared with FluidWallpapers, which is answering in
+            it now: what is sent waits for its reply to end. */}
+        {chat?.projectId === project.id &&
+          chat.elsewhere === 'fluidwallpapers' && <StudioChatElsewhere />}
+        <StudioChatQueue
+          queued={chat?.queued ?? []}
+          onSendNow={sendNowStudioChat}
+          onUnqueue={unqueueStudioChat}
+        />
         <StudioChatComposer
+          chatKey={project.id}
           draft={draft.text}
           onDraft={setDraft}
           stage={draft.stage}
           onStage={(stage) => setChatDraftStage(project.id, stage)}
           busy={chat?.busy ?? false}
-          first={(chat?.entries.length ?? 0) === 0 && !sceneName}
-          folder={project.path}
+          placeholder={t(
+            (chat?.entries.length ?? 0) === 0 && !sceneName
+              ? 'studioChat.placeholderFirst'
+              : 'studioChat.placeholder',
+          )}
+          onSend={sendToStudioChat}
+          onStop={stopStudioChat}
+          renderTools={(kit) => (
+            <StudioChatAdd kit={kit} onIdeas={askForIdeas} />
+          )}
+          meter={<StudioChatContext />}
           captureStage={captureStage}
         />
       </>
@@ -179,26 +272,20 @@ export default function StudioChat({
           {/* Whose plan the chat runs on is a press away (`StudioChatAccounts`):
               the line naming it opens the accounts, and closes them again. */}
           <button
+            ref={accounts.where}
             type="button"
             className="studio-chat__where"
             aria-pressed={view === 'accounts'}
             title={t('studioChat.accounts.open')}
-            onClick={() =>
-              setView((shown) => (shown === 'accounts' ? 'chat' : 'accounts'))
-            }
+            onClick={(event) => {
+              if (view === 'accounts') {
+                accounts.close();
+              } else {
+                accounts.open(event.currentTarget);
+              }
+            }}
           >
             {plan ? t('studioChat.wherePlan', { plan }) : t('studioChat.where')}
-            {/* ChatGPT's pictures on: a glyph beside the plan, never words,
-                which broke the head into three lines in a pane 320px wide.
-                The words and the way to turn them off are behind ⋯. */}
-            {codex?.connected && (
-              <span
-                className="studio-chat__gpt-on"
-                title={t('studioChat.chatgptOn')}
-              >
-                <Glyph name="image" />
-              </span>
-            )}
           </button>
         </span>
         {canChat && !otherAi && (
@@ -247,7 +334,9 @@ export default function StudioChat({
           </button>
         )}
         <StudioChatMenu
-          onAccounts={() => setView('accounts')}
+          onAccounts={accounts.open}
+          otherAiWord={t('studioChat.otherAi')}
+          fine={t('studioChat.fine')}
           otherAi={otherAi}
           onOtherAi={() =>
             setView((shown) => (shown === 'other' ? 'chat' : 'other'))
@@ -267,12 +356,23 @@ export default function StudioChat({
       </header>
       {/* A new project's guide, over the conversation it leads into; its
           ideas go into the message box, where there is one. */}
-      {view === 'chat' && project && !project.official && (
+      {view === 'chat' && project && !project.official && !project.member && (
         <StudioStartHere
           projectId={project.id}
           onIdea={canChat ? setDraft : undefined}
         />
       )}
+      {/* A scene from outside FluidEQ: why its chat asks, and the one
+          place the member can say it is theirs. A copy of another member's
+          scene says why its chat asks, and offers nothing to press. */}
+      {view === 'chat' && canChat && !otherAi && project?.member && (
+        <StudioChatMemberCopy />
+      )}
+      {view === 'chat' &&
+        canChat &&
+        !otherAi &&
+        project?.outside &&
+        !project.member && <StudioChatOutside projectId={project.id} />}
       {body}
     </section>
   );

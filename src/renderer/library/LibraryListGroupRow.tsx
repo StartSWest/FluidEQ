@@ -30,12 +30,16 @@ interface ILibraryListGroupRowProps {
   isFolder?: boolean;
   isPending: boolean;
   isSelected: boolean;
+  /** Every other row a shade lighter, from its place in the whole list. */
+  isEven?: boolean;
   /** The one playlist that is always there, marked as such. */
   isBuiltIn?: boolean;
   /** Cells after the title — an album's artist, year and length. Without
    * them the title spans the table. */
   cells?: ReactNode;
   onOpen: (id: string) => void;
+  /** A right-click: an album row's menu (`useAlbumTileMenu`). */
+  onContextMenu?: (anchor: HTMLElement) => void;
 }
 
 const LibraryListGroupRow = ({
@@ -46,9 +50,11 @@ const LibraryListGroupRow = ({
   isFolder = false,
   isPending,
   isSelected,
+  isEven = false,
   isBuiltIn = false,
   cells,
   onOpen,
+  onContextMenu,
 }: ILibraryListGroupRowProps) => {
   const { t } = useTranslation();
   const activate = () => onOpen(id);
@@ -63,11 +69,19 @@ const LibraryListGroupRow = ({
       role="row"
       tabIndex={0}
       aria-selected={isSelected}
-      className={`library-list__row${isPending ? ' library-list__row--pending' : ''}${
-        isSelected ? ' library-list__row--selected' : ''
-      }`}
+      className={`library-list__row${isEven ? ' is-even' : ''}${
+        isPending ? ' library-list__row--pending' : ''
+      }${isSelected ? ' library-list__row--selected' : ''}`}
       onClick={activate}
       onKeyDown={onKeyDown}
+      onContextMenu={
+        onContextMenu
+          ? (event) => {
+              event.preventDefault();
+              onContextMenu(event.currentTarget);
+            }
+          : undefined
+      }
     >
       <span role="cell" className="library-list__col library-list__col--art">
         {isFolder ? (
@@ -80,7 +94,7 @@ const LibraryListGroupRow = ({
         role="cell"
         className={`library-list__col library-list__col--title${
           cells === undefined ? ' library-list__col--span' : ''
-        }`}
+        }${isFolder && cells === undefined ? ' library-list__col--before-more' : ''}`}
       >
         <span className="library-list__title-text">
           {isBuiltIn && (
@@ -106,6 +120,14 @@ const LibraryListGroupRow = ({
         <small className="library-list__subtitle">{subtitle}</small>
       </span>
       {cells}
+      {/* A folder leads somewhere: the arrow at the row's end says there is
+          more inside, as Explorer's does (Ivan, 2026-11-15: "add the end
+          more arrow on folders too ... so they know there is more inside"). */}
+      {isFolder && cells === undefined && (
+        <span role="cell" className="library-list__col library-list__more">
+          <MenuIcon name="forward" className="library-list__more-icon" />
+        </span>
+      )}
     </div>
   );
 };

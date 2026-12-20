@@ -88,13 +88,16 @@ vec4 afterglowCopy(vec2 p, vec4 stand, vec4 picture) {
     float edgeCover = lookFill(lookBox(p, vec2(left, eTop), vec2(right, eTop + uLook[7].y), 0.0));
     trail += lookPaint(lookLightInk(t, 0.35), 0.6 * fade * opacity * edgeCover);
   }
-  picture = min(picture + trail, vec4(1.0));
+  picture = lookGlow(picture, trail);
 
   // The bars, their burning tops, the held line.
   float barTop = up < 0.0 ? floorY - height : floorY;
   float shape = lookShape(lookBox(p, vec2(left, barTop), vec2(right, barTop + height), 0.0));
   vec3 ink = lookInkMode() == 3 ? lookInk(lookHeatT(bar.x)) : lookInk(t);
   picture = lookOver(picture, lookPaint(ink, opacity * shape));
+  if (lookFilled()) {
+    lookBody(shape);
+  }
   picture = lookOver(picture, lookPaint(lookLightInk(t, 0.55 + lookPulse() * 0.3), 0.95 * tops));
   float heldHeight = bar.y * reach;
   if (lookAccents() && heldHeight - height > 3.0) {

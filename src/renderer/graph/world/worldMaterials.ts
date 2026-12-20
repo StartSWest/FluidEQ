@@ -22,6 +22,7 @@ import {
   PointsMaterial,
   RGBADepthPacking,
   SRGBColorSpace,
+  ShaderChunk,
   SrcAlphaFactor,
   ZeroFactor,
   type IUniform,
@@ -30,6 +31,7 @@ import {
 } from 'three';
 import type {
   IWorldAtlasRegion,
+  IWorldMaterialFrames,
   IWorldMaterial,
   IWorldPointsNode,
   TWorldExpr,
@@ -95,7 +97,46 @@ export interface IWorldMaterialVariant {
    * refuses every frame, and was missing from its own reflection.
    */
   mirror?: boolean;
+  /**
+   * A words node's letters (`worldWords.ts`): a one-byte texture, in its red,
+   * that the material's alpha is multiplied by. Below `maskCutoff` a pixel
+   * is not drawn, so the plane round the letters writes no depth to hide
+   * what stands behind it.
+   */
+  mask?: Texture;
+  maskCutoff?: number;
 }
+
+/**
+ * Three's alpha map read from the texture's red instead of its green: a
+ * one-byte texture has only red, and WebGL 2 cannot swizzle one. Empty if a
+ * three.js of another shape no longer reads green there, which a test
+ * catches before the letters vanish.
+ */
+export const MASK_FROM_RED = ShaderChunk.alphamap_fragment.includes(').g;')
+  ? ShaderChunk.alphamap_fragment.replace(').g;', ').r;')
+  : '';
+
+/**
+ * Makes `material`'s alpha map a one-byte mask: its program reads the red,
+ * and is cached apart from the same material reading green.
+ */
+export const readMaskFromRed = (material: Material): void => {
+  /* eslint-disable no-param-reassign -- a material is set up by assigning its hooks */
+  const before = material.onBeforeCompile.bind(material);
+  const keyOf = material.customProgramCacheKey.bind(material);
+  material.onBeforeCompile = (shader, renderer) => {
+    before(shader, renderer);
+    Object.assign(shader, {
+      fragmentShader: shader.fragmentShader.replace(
+        '#include <alphamap_fragment>',
+        MASK_FROM_RED,
+      ),
+    });
+  };
+  material.customProgramCacheKey = () => `${keyOf()}\u0000mask-from-red`;
+  /* eslint-enable no-param-reassign */
+};
 
 /** Far below anything visible, and above 0: see `gated`. */
 const FEATURE_FLOOR = 1e-4;
@@ -191,6 +232,38 @@ const regionTexture = (
   return texture;
 };
 
+/**
+ * A map played as a sheet of frames: the texture shows one cell of its
+ * region, and `show` moves it to the frame a formula names. Only the
+ * texture's offset moves; three rebuilds the uv transform from it at draw.
+ */
+const frameSheet = (
+  texture: Texture | null,
+  region: IWorldAtlasRegion | undefined,
+  frames: IWorldMaterialFrames,
+) => {
+  if (!texture || !region) {
+    return undefined;
+  }
+  const image = texture.image as { width: number; height: number };
+  const rows = Math.ceil(frames.count / frames.columns);
+  const cellWidth = region.width / frames.columns;
+  const cellHeight = region.height / rows;
+  texture.repeat.set(cellWidth / image.width, cellHeight / image.height);
+  return (frame: number) => {
+    // Wrapped both ways: a formula counting down plays the cycle backwards.
+    const index =
+      ((Math.floor(frame) % frames.count) + frames.count) % frames.count;
+    const column = index % frames.columns;
+    const row = Math.floor(index / frames.columns);
+    // The artwork is decoded flipped: a lower row is a lower offset.
+    texture.offset.set(
+      (region.x + column * cellWidth) / image.width,
+      1 - (region.y + (row + 1) * cellHeight) / image.height,
+    );
+  };
+};
+
 const SIDES = { front: FrontSide, back: BackSide, double: DoubleSide } as const;
 
 export const buildWorldMaterial = (
@@ -213,6 +286,13 @@ export const buildWorldMaterial = (
   const unlit = def.kind === 'basic' || def.kind === 'glow';
   const map = regionTexture(context.atlas, def.map, def.repeat);
   const emissiveMap = regionTexture(context.atlas, def.emissiveMap, def.repeat);
+  const sheets = def.frames
+    ? [
+        frameSheet(map, def.map, def.frames),
+        frameSheet(emissiveMap, def.emissiveMap, def.frames),
+      ].filter((sheet) => sheet !== undefined)
+    : [];
+  const frame = def.frames ? scalar(def.frames.frame) : undefined;
 
   let material: MeshBasicMaterial | MeshStandardMaterial | MeshPhysicalMaterial;
   if (unlit) {
@@ -232,6 +312,13 @@ export const buildWorldMaterial = (
     blending: NormalBlending,
     vertexColors: variant.vertexColours === true,
     ...(map ? { map } : {}),
+    ...(variant.mask
+      ? {
+          alphaMap: variant.mask,
+          transparent: true,
+          alphaTest: variant.maskCutoff ?? 0,
+        }
+      : {}),
   });
   if (def.additive || def.kind === 'glow') {
     makeAdditive(material);
@@ -254,6 +341,9 @@ export const buildWorldMaterial = (
   }
   if (material instanceof MeshPhysicalMaterial) {
     material.ior = def.ior;
+    if (def.specularIntensity !== undefined) {
+      material.specularIntensity = def.specularIntensity;
+    }
     // Each of these switches a part of three's program on as it rises
     // above 0, and three builds the other program then, synchronously, in
     // the middle of the song. One that moves is kept a hair above 0, so the
@@ -317,6 +407,10 @@ export const buildWorldMaterial = (
     )}`;
     material.customProgramCacheKey = () => key;
   }
+  // After the hooks, which it wraps.
+  if (variant.mask) {
+    readMaskFromRed(material);
+  }
   const moves = hooks.vertex !== undefined || hooks.terrain;
   const shadow = moves
     ? {
@@ -361,6 +455,10 @@ export const buildWorldMaterial = (
     material.color.copy(scratch);
   };
   const update = () => {
+    if (frame) {
+      const at = frame.value();
+      sheets.forEach((show) => show(at));
+    }
     writeColour(colour);
     if (material instanceof MeshStandardMaterial) {
       emissive.apply(material.emissive);
@@ -387,6 +485,7 @@ export const buildWorldMaterial = (
     ...(shadow ? { shadow } : {}),
     remembers: [colour, emissive, emissiveIntensity, mirrorStrength]
       .concat(scalars.map(({ formula }) => formula))
+      .concat(frame ? [frame] : [])
       .some((formula) => formula.remembers),
     dispose: () => {
       material.dispose();

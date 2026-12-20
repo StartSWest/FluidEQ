@@ -12,6 +12,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 #include <algorithm>
 #include <exception>
+#include <functional>
 #include <memory>
 #include <optional>
 #include <string>
@@ -22,6 +23,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "config_file.h"
 #include "dsp_chain.h"
 #include "room_head.h"
+#include "song_level_memory.h"
 #include "watcher.h"
 
 namespace fluideq_engine {
@@ -45,14 +47,20 @@ std::vector<std::pair<std::string, unsigned>> latency_parts_of(
       {"exciter", 0u},
       {"bassForge", 0u},
       {"linearEq", parts.rack.eq},
+      {"knobEq", 0u},
       {"footsteps", 0u},
       {"bassPunch", parts.rack.bass_punch},
       {"room", parts.rack.room},
       {"dimension", 0u},
+      {"dynamics", 0u},
       {"maximizer", parts.rack.maximizer},
       {"headroom", parts.rack.headroom},
       {"master", 0u},
       {"eqPhase", parts.eq_phase},
+      {"driver", 0u},
+      {"headset", 0u},
+      {"curve", 0u},
+      {"smart", 0u},
       {"curvePhase", parts.curve_phase},
       {"convolution", parts.convolution},
       {"curves", parts.curves},
@@ -102,6 +110,11 @@ void Watcher::load_chain() {
     // routing first so a receiver uses the source scan only while it reads
     // that exact endpoint; all other outputs retain their own live leveling.
     const bool finished_song = owner && follow_programme();
+    // Another song: what the level moved by between two sounds on the last
+    // one says nothing of this one (`level_returns.h`).
+    if (finished_song && returns_) {
+      returns_->forget();
+    }
     const bool split_moved = follow_split(owner);
     const SourceAnalysis source = read_source(owner);
     if (source_invalid_) {
@@ -149,6 +162,9 @@ void Watcher::load_chain() {
     // was — which is every flush of the audio pipeline, and most of the wakes
     // this directory produces, the app's own temporary files included.
     if (have_signature_ && next == signature_) {
+      // A new song through the chain already playing builds no graph: the
+      // guard finds it by its chain (`SongLevelMemory::turn_of`).
+      follow_song(source);
       const bool recovered = source_prepare_failed_;
       source_prepare_failed_ = false;
       if (recovered && rack_source_ != nullptr) source_report_ = rack_source_->source_report();
@@ -208,7 +224,26 @@ void Watcher::load_chain() {
       }
     }
     graph->request_state_transfer();
+    // As the rack just built was given it, for a replay of that rack
+    // (`whole_level`) — less the voice cleaner's model and runtime.
+    replay_source_ = source;
+    replay_source_.voice_available = false;
+    replay_source_.voice_model.clear();
+    replay_source_.voice_runtime.clear();
+    replay_source_.voice_model_guard.reset();
     const bool level_owed = plan_level(chain, *graph);
+    // Which song plays through this chain, told before the graph can be
+    // heard: its guard finds the turn already its own.
+    song_chain_ = 0;
+    try {
+      song_chain_ = std::hash<std::string>{}(LevelPredictor::whole_signature(chain)) | 1u;
+    } catch (...) {
+      // Without a name for the chain no song is followed through it.
+    }
+    follow_song(source);
+    if (leveling_ && song_chain_ != 0) {
+      graph->follow_songs(leveling_->song_levels(), SongLevelMemory::tag_of(song_chain_));
+    }
     // Said once, as the graph that did it is replaced: a count that only
     // ever lived on the audio thread, where nothing may write a log line.
     if (const Graph* previous = slot_.active()) {
@@ -254,7 +289,8 @@ void Watcher::load_chain() {
 void Watcher::publish(std::unique_ptr<Graph> graph) {
   if (analysis_) graph->set_meters(analysis_->meters(), analysis_->activity());
   if (analysis_) graph->set_output_meters(&analysis_->output_gain, &analysis_->output_enabled, &analysis_->output_active);
-  graph->own_history(history_);
+  graph->own_history(history_, raw_history_);
+  if (leveling_) graph->remember_level_in(leveling_->auto_level());
   // Ownership is recorded before the graph becomes reachable: if this
   // allocation throws, the unique_ptr still holds the only reference and
   // frees it, and the audio thread never saw it.

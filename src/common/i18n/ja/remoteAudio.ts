@@ -2,6 +2,11 @@
 import { Dictionary } from '../en';
 
 const remoteAudio: Partial<Dictionary> = {
+  'remoteAudio.lag.in': '受信遅延',
+  'remoteAudio.lag.out': '送信遅延',
+  'remoteAudio.lag.value': '≈{milliseconds} ms',
+  'remoteAudio.lag.hint':
+    '各方向の推定遅延：実測したネットワーク往復時間の半分に、受信側の再生バッファー、報告された出力遅延、既知のEQ/DSP遅延を加算。キャプチャーや未報告の機器遅延はここでは測定できません。— はオフ、測定不可、または最新データ待ちです。音声バッファーは追加しません。',
   'remoteAudio.group.add': 'コンピューターを追加',
   'remoteAudio.group.title': 'グループ全体',
   'remoteAudio.group.mix': '自分のミックス',
@@ -25,8 +30,7 @@ const remoteAudio: Partial<Dictionary> = {
   'remoteAudio.group.hint':
     'コンピューターを接続してグループに参加します。各コンピューターは自分の音声を他のコンピューターに直接送信します。聞く音量は自分のミックスで調整できます。',
   'tabs.share': '音声を共有',
-  'remoteAudio.eyebrow': 'LAN オーディオリンク',
-  'remoteAudio.title': 'ほかのコンピューターの音をここで聴く',
+  'remoteAudio.title': 'コンピューター間で音声を共有',
   'remoteAudio.security': '接続の特性',
   'remoteAudio.badge.local': 'プライベート LAN のみ',
   'remoteAudio.badge.lossless': 'ロスレス Float32 PCM 伝送',
@@ -135,6 +139,17 @@ const remoteAudio: Partial<Dictionary> = {
     'ロスレス音声エンジンを開始できませんでした。FluidEQ を再起動して、もう一度お試しください。',
   'remoteAudio.error.connection':
     '暗号化された音声接続が途切れました。FluidEQ はもう一方のコンピューターを探し続け、戻ってきたら自動で再接続します。',
+  'remoteAudio.sound.inSong': '曲のサウンド付き',
+  'remoteAudio.sound.inAlbum': 'アルバムのサウンド付き',
+  'remoteAudio.sound.outSong': '曲のサウンド付きで送信',
+  'remoteAudio.sound.outAlbum': 'アルバムのサウンド付きで送信',
+  'remoteAudio.sound.playsHere': 'ここで使用中',
+  'remoteAudio.sound.ownPlays': 'あなたのサウンドを使用中',
+  'remoteAudio.sound.eqOnly': 'EQ のみ',
+  'remoteAudio.sound.inHint':
+    '相手のオート EQ がこの曲に使うサウンドです。この曲やアルバムに自分のサウンドを保存していない場合だけ、ここで使われます。',
+  'remoteAudio.sound.outHint':
+    'あなたのオート EQ がこの曲に使うサウンドが曲と一緒に送られるので、それを持たないコンピューターでも使えます。',
 };
 
 export default remoteAudio;

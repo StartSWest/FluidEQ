@@ -12,6 +12,19 @@ const app = {
   'recovery.quit': '종료',
   'recovery.copy': '세부정보 복사',
   'recovery.history': '이전 실패',
+  'startFailure.title': 'FluidEQ를 시작할 수 없습니다',
+  'startFailure.lead':
+    '시작하는 동안 여러 번 연속으로 종료되어 다시 시도하지 않습니다. 보고서를 보내면 문제 해결에 도움이 됩니다. 마지막 보고서 이후의 로그가 개인 정보를 제거한 채 포함됩니다.',
+  'startFailure.cause': '문제 내용',
+  'startFailure.unknown': '기록된 오류가 없습니다.',
+  'startFailure.send': '보고서 보내기',
+  'startFailure.sent':
+    '보고서가 클립보드에 복사되었고 보낼 페이지가 열렸습니다. 감사합니다.',
+  'startFailure.sendFailed':
+    '보고서를 준비할 수 없습니다. 로그 폴더를 열고 로그를 첨부해 주세요.',
+  'startFailure.logs': '로그 폴더 열기',
+  'startFailure.retry': '다시 시도',
+  'startFailure.quit': '종료',
   'app.tagline': '나만의 소리. 모든 장치에서. 자동으로.',
   'app.knob.type': '값을 입력하려면 클릭하세요.',
   'app.actions': 'FluidEQ 작업',
@@ -22,105 +35,41 @@ const app = {
   'app.menu.importEq': 'EQ 설정 가져오기…',
   'app.menu.importConvolution': '임펄스 응답 가져오기…',
   'app.menu.restartAudio': 'Windows 오디오 다시 시작',
+  'app.menu.engineKey': '켜기/끄기 키…',
+  'engineKey.title': '켜기/끄기 키',
+  'engineKey.body':
+    'FluidEQ 엔진을 껐다가 다시 켜는 키를 누르세요. 게임을 포함해 어떤 프로그램에서든 작동합니다.',
+  'engineKey.field': '키',
+  'engineKey.waiting': '키를 누르세요',
+  'engineKey.none': '키 없음',
+  'engineKey.use': '{key} 사용',
+  'engineKey.useKey': '이 키 사용',
+  'engineKey.problem.invalid':
+    'Ctrl, Alt 또는 Shift와 함께 문자, 숫자 또는 F1~F24를 사용하세요.',
+  'engineKey.problem.modifier':
+    '다른 프로그램에 방해가 되지 않도록 Ctrl 또는 Alt를 추가하세요.',
+  'engineKey.problem.altgr':
+    '많은 키보드에서 Ctrl + Alt와 문자를 누르면 € 같은 기호가 입력됩니다. Ctrl + Shift를 사용해 보세요.',
+  'engineKey.problem.taken':
+    '{key}는 이미 다른 프로그램이 사용 중입니다. 다른 키를 사용해 보세요.',
+  'engineKey.toast.off': 'FluidEQ 꺼짐',
+  'engineKey.toast.offDetail': '아무것도 처리하지 않음',
+  'engineKey.toast.on': 'FluidEQ 켜짐',
+  'engineKey.toast.onDetail': '그대로 두신 사운드',
   'engine.apo.reconfigure': 'Equalizer APO 재구성',
   'engine.apo.settings': 'Equalizer APO 설정',
   'app.menu.support': '개발 후원',
   'app.menu.fix': '문제 해결',
   'app.menu.reportProblem': '문제 신고',
   'app.menu.about': '{product} 소개…',
-  'app.processes.menu': '프로세스…',
   'app.menu.resetSettings': '모든 설정 재설정…',
   'settingsReset.title': '모든 설정을 재설정하시겠습니까?',
   'settingsReset.body':
-    '그래프 및 비주얼라이저, 창 색상, 플레이어, 각 페이지가 남아 있는 라이브러리, 애니메이션, Windows 시작, 바탕 화면 배경 및 동적 조명은 FluidEQ의 새로운 설치가 시작되는 방식으로 돌아갑니다.',
+    '그래프 및 장면, 창 색상, 플레이어, 각 페이지가 남아 있는 라이브러리, 애니메이션, Windows 시작 및 동적 조명은 FluidEQ의 새로운 설치가 시작되는 방식으로 돌아갑니다.',
   'settingsReset.kept':
     'EQ, 프리셋, 곡선 및 DSP는 그대로 유지되며 출력, 오디오 엔진, 언어 및 저장한 모든 것도 그대로 유지됩니다.',
   'settingsReset.action': '설정 재설정',
   'settingsReset.failed': '설정을 재설정할 수 없습니다. 다시 시도해 보세요.',
-  'app.processes.eyebrow': '프로세스',
-  'app.processes.hint':
-    'Windows는 이들 모두가 동일한 프로그램이기 때문에 앱 이름을 따서 명명합니다. 이것이 FluidEQ에 대해 각각이 실제로 수행하는 작업입니다.',
-  'app.processes.hintSplit':
-    '분할은 의도적입니다. 인터페이스, 그림 및 사운드가 각각 자체적으로 실행되므로 바쁜 창으로 인해 음악이 멈출 수 없으며 한 부분의 결함으로 인해 나머지 부분이 해결되지 않습니다.',
-  'app.processes.process': '프로세스',
-  'app.processes.pid': 'PID',
-  'app.processes.memory': '메모리',
-  'app.processes.cpu': 'CPU',
-  'app.processes.thisWindow': '이 창',
-  'app.processes.total': '총 {megabytes}MB 및 {cpu}% CPU.',
-  'app.processes.unmeasured': '대시는 아직 아무것도 측정하지 않은 수치입니다.',
-  'app.processes.scene':
-    '{place}: {name}, {ms} ms {fps} fps의 프레임, {shown}에 대해 {drawn}에서 그려짐',
-  'app.processes.sceneRate':
-    '{place}: {fps} fps의 {name}, {shown}의 경우 {drawn}에서 그려짐',
-  'app.processes.place.graph': '그래프 비주얼라이저',
-  'app.processes.place.studio': '스튜디오 스테이지',
-  'app.processes.name.window': '인터페이스',
-  'app.processes.what.window':
-    '당신이 보고 있는 창: 커브, 라이브러리, 플레이어, 모든 컨트롤. 창당 하나의 프로세스이므로 다시 그려도 소리가 멈출 수 없습니다. 장면은 자체 스레드에서 실행되므로 무거운 장면이 컨트롤을 방해하지 않습니다.',
-  'app.processes.name.core': '앱 코어',
-  'app.processes.what.core':
-    '창문이 없는 부분. 설정을 유지하고, 오디오 장치 및 시스템 이퀄라이저와 통신하고, 업데이트를 확인하고, 이 목록의 다른 모든 것을 시작합니다.',
-  'app.processes.name.engine': '오디오 엔진(C++)',
-  'app.processes.what.engine':
-    'FluidEQ 자체 엔진입니다. 재생하는 내용을 디코딩하고 이퀄라이저를 적용합니다. 나머지 프로그램과 별도의 프로그램이므로 Windows에서 해당 프로그램을 따로 보관합니다.',
-  'app.processes.name.graphics': '그래픽',
-  'app.processes.what.graphics':
-    '스펙트럼, 곡선, 모든 애니메이션 및 장면 등 그래픽 카드의 화면에 모든 것을 그립니다. 무엇이든 움직일 때마다 바쁘다. 모델을 실행하지 않습니다.',
-  'app.processes.name.desktop': '데스크탑 비주얼라이저',
-  'app.processes.what.desktop':
-    '이 창을 제외하고 모니터의 바탕 화면 배경으로 그려진 장면: 각 모니터마다 하나씩 표시됩니다. 모니터가 창을 가리거나 PC가 잠겨 있는 동안에는 일시 정지됩니다.',
-  'app.processes.name.desktopHost': '데스크탑 시각화 도우미',
-  'app.processes.what.desktopHost':
-    '해당 모니터의 데스크탑 시각화 도우미를 아이콘 뒤에 배치하고 창이 화면을 덮을 때 이를 알려줍니다. 각 모니터마다 하나씩 표시됩니다.',
-  'app.processes.name.shareCapture': '오디오 캡처',
-  'app.processes.what.shareCapture':
-    '오디오 공유 탭, 두 번째 출력 및 Smart EQ를 위해 이퀄라이저 이전에 이 PC가 재생하는 내용을 캡처합니다. 둘 중 하나가 사용 중인 동안에만 실행됩니다.',
-  'app.processes.name.sharePlayback': '공유 오디오 재생',
-  'app.processes.what.sharePlayback':
-    '다른 FluidEQ가 이 PC와 공유하는 사운드를 재생하고 오디오 캡처를 시작하므로 이 PC가 전송하는 내용은 해당 사운드를 다시 전달하지 않습니다. 둘 중 하나가 사용 중인 동안에만 실행됩니다.',
-  'app.processes.name.volume': '시스템 볼륨',
-  'app.processes.what.volume':
-    'Windows의 볼륨을 따르고 FluidEQ의 볼륨 슬라이더에 대한 음소거를 수행하고 움직일 때 설정합니다. 슬라이더가 화면에 있는 동안에만 실행됩니다.',
-  'app.processes.name.games': '게임 감지',
-  'app.processes.what.games':
-    'FluidEQ에 어떤 프로그램이 앞에 있는지 알려주므로 해당 프로그램으로 전환하는 순간 게임이 고유한 사운드를 들을 수 있습니다. 게임에 자체 사운드가 있거나 게임 프리셋 페이지가 열려 있는 동안에만 실행됩니다.',
-  'app.processes.name.outputs': '출력 감시자',
-  'app.processes.what.outputs':
-    'Windows에서 출력이 연결되었거나 분리되었거나 변경되었다는 메시지가 들리면 FluidEQ는 창이 숨겨진 동안에도 해당 출력 프로필로 이동합니다. FluidEQ가 실행되는 동안 실행됩니다.',
-  'app.processes.name.mediaWatch': '다른 앱의 미디어',
-  'app.processes.what.mediaWatch':
-    'Spotify, 브라우저 또는 다른 플레이어가 재생 중인 내용을 읽어 플레이어 표시줄에 표시하고 제어할 수 있습니다. FluidEQ가 더 이상 필요하지 않으면 중지됩니다.',
-  'app.processes.name.models': '노래방 모델',
-  'app.processes.what.models':
-    '노래방에서 노래를 준비할 때 음악과 음성을 분리하고 가수의 음높이를 따라갑니다. 처음 필요할 때 시작되어 분리되므로 실패한 모델로 인해 앱이 중단될 수 없습니다.',
-  'app.processes.name.libraryScan': '라이브러리 스캔',
-  'app.processes.what.libraryScan':
-    '라이브러리에서 태그, 길이, 커버 아트 등 음악 폴더를 검색하는 동안 음악 폴더를 읽습니다. 스캔을 시작하고 스캔이 끝나면 닫힙니다.',
-  'app.processes.name.sound': '브라우저 소리',
-  'app.processes.what.sound':
-    '온라인 미디어 탭 및 페이지 재생 사운드를 위한 Chromium 자체 오디오입니다. 당신의 음악은 그것을 거치지 않습니다.',
-  'app.processes.name.network': '네트워크',
-  'app.processes.what.network':
-    '업데이트 확인, 표지 아트 및 온라인 미디어 탭이 로드하는 모든 것. 여기에 있는 다른 어떤 것도 네트워크에 도달하지 않습니다.',
-  'app.processes.name.devices': '장치 목록',
-  'app.processes.what.devices':
-    '앱이 Windows에 어떤 오디오 장치가 있는지 물을 때 Chromium에 의해 시작됩니다. 동일한 요청에는 비디오 장치도 나열됩니다. 카메라가 열리지 않고 아무것도 기록되지 않습니다.',
-  'app.processes.name.page': '웹페이지',
-  'app.processes.what.page':
-    '온라인 미디어 탭에 페이지가 열립니다. 인터페이스와 별도로 자체 프로세스에서 실행됩니다.',
-  'app.processes.name.systemEngine': 'FluidEQ 엔진(Windows 오디오)',
-  'app.processes.what.systemEngine':
-    'Windows 자체 오디오 서비스 내에서 실행되는 이퀄라이저는 듣는 모든 것에 적용됩니다. Windows는 해당 서비스를 사운드 카드 효과와 공유하므로 해당 메모리와 CPU가 표시되지만 전체에 추가되지는 않습니다.',
-  'app.processes.name.meter': '프로세스 미터',
-  'app.processes.what.meter':
-    '작업 관리자와 같은 방식으로 이 목록의 수치를 측정하여 합산합니다. 이 목록이 열려 있는 동안에만 실행됩니다.',
-  'app.processes.name.lighting': '동적 조명',
-  'app.processes.what.lighting':
-    'Windows 동적 조명과 함께 작동하는 장치에 장면의 색상을 전달합니다. 조명이 켜져 있거나 해당 페이지가 열려 있는 동안에만 실행됩니다.',
-  'app.processes.name.helper': '도우미',
-  'app.processes.what.helper':
-    '요청 시 Chromium 서비스가 시작되었습니다. FluidEQ는 절대로 이름을 물어보지 않습니다.',
   'app.menu.reinstallApp': '{product} 다시 설치…',
   'app.menu.fixAudio': '오디오 문제 해결…',
   'engine.apo.reinstall': 'Equalizer APO 다시 설치…',
@@ -212,10 +161,6 @@ const app = {
   'app.media.previous': '이전 트랙',
   'app.media.playPause': '재생 또는 일시중지',
   'app.media.next': '다음 트랙',
-  'app.media.previousAria': '이 컴퓨터에서 재생 중인 미디어의 이전 트랙',
-  'app.media.playPauseAria':
-    '이 컴퓨터에서 재생 중인 미디어 재생 또는 일시 중지',
-  'app.media.nextAria': '이 컴퓨터에서 재생 중인 미디어의 다음 트랙',
   'app.dismiss': '닫기',
   'common.search': '검색…',
   'common.recentSearches': '최근 검색어',
@@ -233,19 +178,28 @@ const app = {
   'tabs.aria': '사운드 작업 공간',
   'tabs.eq': 'EQ',
   'tabs.eqMain': '밴드',
-  'tabs.presets': 'EQ 프리셋',
+  'tabs.presets': '헤드폰 보정',
   'tabs.convolution': '컨볼루션',
   'tabs.config': '설정 파일',
   'tabs.media': '온라인 미디어',
   'tabs.mediaShort': '미디어',
   'tabs.karaoke': '노래방',
-  'tabs.plus': '비주얼라이저',
+  'tabs.plus': '스토어',
+  'tabs.plusTab': 'Plus',
   'tabs.scrollBack': '탭을 뒤로 스크롤',
   'tabs.scrollForward': '탭을 앞으로 스크롤',
   'notice.apoReconfigured':
     'Equalizer APO가 설치되었거나 재구성되었습니다. 오디오가 누락된 경우 PC를 재부팅하는 대신 Windows 오디오를 다시 로드하세요.',
   'notice.restartNow': '지금 오디오 다시 시작',
   'notice.importComplete': '가져오기 완료',
+  'notice.profileRecovered.title': '출력의 프로필이 없어졌습니다',
+  'notice.profileRecovered.titleMany': '일부 출력의 프로필이 없어졌습니다',
+  'notice.profileRecovered.copied':
+    '“{missing}”이(가) 없어서 다른 출력의 사본을 다시 넣었습니다.',
+  'notice.profileRecovered.own':
+    '“{missing}”이(가) 없어서 이제 “{now}”(으)로 재생합니다.',
+  'notice.profileRecovered.new':
+    '“{missing}”이(가) 없어서 이제 새 빈 프로필 “{now}”(으)로 시작합니다.',
   'notice.apoReconfiguredTitle': 'Equalizer APO가 변경됨',
   'notice.captureFailed': '라이브 출력을 시작할 수 없습니다',
   'notice.captureFailedBody':
@@ -294,6 +248,19 @@ const app = {
   'sidebar.systemEq': '시스템 EQ',
   'sidebar.state.on': '{engine} · 켜짐',
   'sidebar.state.off': '꺼짐',
+  'sidebar.state.onShort': '켜짐',
+  'sidebar.punch': '펀치',
+  'sidebar.punch.hint':
+    '음악을 리미터에 얼마나 세게 밀어 넣을지 정합니다. 타격 사이가 더 꽉 차고, 한계는 절대 넘지 않습니다. 0이면 ‘자동 정규화’만 작동합니다.',
+  'sidebar.punch.return': '타격 뒤에 음악이 돌아오는 방식',
+  'sidebar.punch.tight': '타이트',
+  'sidebar.punch.tightHint': '타이트: 타격마다 곧바로 돌아옵니다',
+  'sidebar.punch.breathe': '브리드',
+  'sidebar.punch.breatheHint': '브리드: 박자에 맞춰 부풀며 돌아옵니다',
+  'sidebar.punch.needsFluid': '펀치는 FluidEQ 엔진에서 작동합니다',
+  'sidebar.punch.needsAuto': '펀치는 ‘자동 정규화’가 켜져 있을 때 작동합니다',
+  'sidebar.punch.needsEngine':
+    '펀치에는 더 새로운 엔진이 필요합니다. 엔진을 업데이트하세요',
   'sidebar.state.notOnOutput': '이 출력에는 없음',
   'sidebar.preamp': '프리앰프',
   'sidebar.autoLabel': '자동',
@@ -382,8 +349,8 @@ const app = {
   'startup.failedMac': 'macOS에서 설정을 변경하지 못했습니다.',
   'startup.approvalMac':
     '시스템 설정 → 일반 → 로그인 항목에서 FluidEQ를 허용하세요.',
-  'settings.group.picture': '화면',
-  'settings.group.visualizer': '비주얼라이저',
+  'settings.group.picture': '그래프',
+  'settings.group.visualizer': '장면',
   'settings.group.drawing': '렌더링 방식',
   'settings.group.thisView': '이 보기',
   'settings.group.studioOnly': 'Studio에서만 적용',

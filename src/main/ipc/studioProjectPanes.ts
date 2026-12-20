@@ -6,15 +6,25 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import type { BrowserWindow, dialog } from 'electron';
 import type { IMemberSceneStore } from '../memberScenes/store';
-import type { IStoredProject } from '../memberScenes/studioProjects';
+import {
+  isLookInside,
+  type IStoredProject,
+} from '../memberScenes/studioProjects';
+import { registerStudioAnimationHistory } from './studioAnimationHistory';
+import { registerStudioAnimationImport } from './studioAnimationImport';
+import { registerStudioAnimationShow } from './studioAnimationShow';
+import { registerStudioAnimationsIpc } from './studioAnimations';
+import { registerStudioDemoMusicIpc } from './studioDemoMusic';
 import { registerStudioNotesIpc } from './studioNotes';
 import { registerStudioPicturesIpc } from './studioPictures';
 import { registerStudioPreviewIpc } from './studioPreview';
+import { registerStudioProjectCode } from './studioProjectCode';
 import { registerStudioSettingsIpc } from './studioSettings';
 
 /**
  * The panes beside the Studio's bench: the notes, the Pictures card, the
- * picture of the scene for the member's AI, and the scene's settings.
+ * picture of the scene for the member's AI, the scene's settings, and the
+ * music the Publish dialog's Demo plays.
  *
  * Each is asked about the project it is about, the way the projects' own
  * channels ask (`studioProjectsIpc.ts`): one the page names only while the
@@ -29,6 +39,8 @@ export interface IStudioProjectPanesDeps {
   /** Whether the open project may be worked on, asked fresh on every call. */
   mayUseActive: () => boolean;
   activeFolder: () => string | undefined;
+  /** A project's picture was drawn again, for the list that shows it. */
+  pictureDrawn: (id: string) => void;
   /** Whether a settings save may refresh the member's look of the project. */
   mayUpdateLook: () => boolean;
   accountId: () => string | undefined;
@@ -44,6 +56,7 @@ export const registerStudioProjectPanes = ({
   usableProject,
   mayUseActive,
   activeFolder,
+  pictureDrawn,
   mayUpdateLook,
   accountId,
   store,
@@ -55,6 +68,10 @@ export const registerStudioProjectPanes = ({
     // The folder of the project named, when that project may be used: the
     // notes are about one project, whichever is on the bench.
     folderFor: (id) => usableProject(id)?.folder,
+    writableFolderFor: (id) => {
+      const project = usableProject(id);
+      return project && !isLookInside(project) ? project.folder : undefined;
+    },
   });
   const disposePictures = registerStudioPicturesIpc({
     getMainWindow,
@@ -75,6 +92,8 @@ export const registerStudioProjectPanes = ({
       const project = usableProject(id);
       return project?.official === undefined ? project?.folder : undefined;
     },
+    readableFolderFor: (id) => usableProject(id)?.folder,
+    onWritten: pictureDrawn,
     ...(logger ? { logger } : {}),
   });
   const disposeSettings = registerStudioSettingsIpc({
@@ -86,10 +105,43 @@ export const registerStudioProjectPanes = ({
     announceScenes,
     ...(logger ? { logger } : {}),
   });
+  // The Publish dialog's Demo music: the same for every project.
+  const disposeDemoMusic = registerStudioDemoMusicIpc();
+  const disposeAnimations = registerStudioAnimationsIpc({
+    getMainWindow,
+    mayEdit: mayUseActive,
+    activeFolder,
+  });
+  const disposeAnimationImport = registerStudioAnimationImport({
+    mayEdit: mayUseActive,
+    activeFolder,
+  });
+  const disposeAnimationHistory = registerStudioAnimationHistory({
+    mayEdit: mayUseActive,
+    activeFolder,
+  });
+  const disposeAnimationShow = registerStudioAnimationShow({
+    mayEdit: mayUseActive,
+    activeFolder,
+  });
+  // The Code tab's files: read of a project the member may use, and checked
+  // and written only where that project is their own to change - never a
+  // scene opened to look inside (`mayUpdateLook` is that test).
+  const disposeCode = registerStudioProjectCode({
+    mayRead: mayUseActive,
+    mayWrite: () => mayUseActive() && mayUpdateLook(),
+    activeFolder,
+  });
   return () => {
+    disposeCode();
     disposeNotes();
     disposePictures();
+    disposeAnimations();
+    disposeAnimationImport();
+    disposeAnimationHistory();
+    disposeAnimationShow();
     disposePreview();
     disposeSettings();
+    disposeDemoMusic();
   };
 };

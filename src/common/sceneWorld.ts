@@ -4,6 +4,8 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
+import type { IWorldAxis } from './sceneWorldAxis';
+
 /**
  * A 3D scene, as data: what a scene pack's optional `world` holds.
  *
@@ -27,9 +29,15 @@ SPDX-License-Identifier: GPL-3.0-or-later
 export type TWorldExpr = string | number;
 export type TWorldVec3 = readonly [TWorldExpr, TWorldExpr, TWorldExpr];
 
-/** A colour: a fixed sRGB hex, or three formulas, hue 0..1 or sRGB 0..1. */
+/**
+ * A colour: a fixed sRGB hex, three formulas (hue 0..1 or sRGB 0..1), or
+ * one of the pack's palettes at a formula's 0..1 (contract 9).
+ */
 export type TWorldColour =
-  { hex: string } | { hsl: TWorldVec3 } | { rgb: TWorldVec3 };
+  | { hex: string }
+  | { hsl: TWorldVec3 }
+  | { rgb: TWorldVec3 }
+  | { palette: string; at: TWorldExpr };
 
 export interface IWorldCamera {
   /** Vertical field of view, in degrees. */
@@ -78,6 +86,23 @@ export interface IWorldAtlasRegion {
   height: number;
 }
 
+/**
+ * A sheet of `count` frames laid out left to right and top to bottom,
+ * `columns` to a row, all the same size, filling the map's region. One
+ * picture of every pose, not a picture per frame: the animal stays the same
+ * animal in every frame, and the whole cycle is one region of the artwork.
+ */
+export interface IWorldMaterialFrames {
+  count: number;
+  columns: number;
+  /**
+   * Which frame shows, counted from 0 and wrapped round the cycle: `time *
+   * 8` plays eight a second, `integrate(6 + bass * 4)` walks faster with
+   * the bass, `drumKick > 0.5 ? 1 : 0` holds a pose on each kick.
+   */
+  frame: TWorldExpr;
+}
+
 export type TWorldMaterialKind = 'standard' | 'physical' | 'basic' | 'glow';
 
 export interface IWorldMaterial {
@@ -95,6 +120,16 @@ export interface IWorldMaterial {
   iridescence: TWorldExpr;
   sheen: TWorldExpr;
   ior: number;
+  /**
+   * A physical material's specular strength, 0..1; absent, three's own 1.
+   * At 0 a surface reflects no light at any angle - an ior of 1 still does
+   * at grazing ones, through Fresnel - which is what a floor painted with
+   * the photograph behind it needs to vanish into it where nothing shades
+   * it (measured: a night floor's blacks lifted from 2 to 25 of 255 by the
+   * key light's grazing reflection). Optional, so a world without it reads
+   * and plays exactly as before, and an older FluidEQ ignores it.
+   */
+  specularIntensity?: number;
   transparent: boolean;
   wireframe: boolean;
   flatShading: boolean;
@@ -104,6 +139,12 @@ export interface IWorldMaterial {
   fog: boolean;
   map?: IWorldAtlasRegion;
   emissiveMap?: IWorldAtlasRegion;
+  /**
+   * The map's region as a sheet of an animation's frames, played in order:
+   * a walk, a wing beat, a tail. Optional, so a world without it reads and
+   * plays exactly as before, and an older FluidEQ shows the whole sheet.
+   */
+  frames?: IWorldMaterialFrames;
   repeat: readonly [number, number];
   /**
    * How much of the world a flat floor reflects, 0..1: wet asphalt under
@@ -292,6 +333,52 @@ export interface IWorldGroupNode extends IWorldNodeCommon {
   type: 'group';
 }
 
+/** Where each line sits across the words: the reading's start, or its end. */
+export type TWorldWordsAlign = 'start' | 'centre' | 'end';
+/** Which part of the words stands at the node's position. */
+export type TWorldWordsAnchor = 'top' | 'middle' | 'bottom';
+
+/**
+ * The fonts a words node may name, each one the app ships
+ * (`sceneWorldWords.ts` lists them). Declared here, with the node, so this
+ * file imports nothing: the server flattens these modules into one file
+ * and refuses two that need each other.
+ */
+export type TWorldFont =
+  | 'montserrat'
+  | 'open-sans'
+  | 'eb-garamond'
+  | 'rokkitt'
+  | 'jetbrains-mono'
+  | 'oswald';
+
+/**
+ * Fixed lettering standing in the world (`sceneWorldWords.ts`): flat, on a
+ * plane facing the node's +z, made of its material with the words as the
+ * material's alpha, so they can glow, be lit like any surface, or be flat
+ * colour. Optional to every older reader, which leaves it out.
+ */
+export interface IWorldWordsNode extends IWorldNodeCommon {
+  type: 'words';
+  /** One line, or several split on `\n`; at most `wordsCharacters`. */
+  text: string;
+  font: TWorldFont;
+  weight: 400 | 700;
+  italic: boolean;
+  /** The letters' size in world units, as a font's size: a capital is about 0.7 of it. */
+  height: TWorldExpr;
+  /** `start` is the left in a left-to-right script. */
+  align: TWorldWordsAlign;
+  anchor: TWorldWordsAnchor;
+  /** From one line's middle to the next, in the letters' size. */
+  lineSpacing: number;
+  /** Added between letters, in the letters' size. */
+  letterSpacing: number;
+  material: string;
+  /** Turned to face the camera every frame, wherever the camera goes. */
+  faceCamera: boolean;
+}
+
 export type TWorldNode =
   | IWorldMeshNode
   | IWorldInstancesNode
@@ -300,7 +387,8 @@ export type TWorldNode =
   | IWorldTerrainNode
   | IWorldModelNode
   | IWorldLightNode
-  | IWorldGroupNode;
+  | IWorldGroupNode
+  | IWorldWordsNode;
 
 export interface IWorldModel {
   /** A binary glTF, base64: everything embedded, nothing fetched. */
@@ -332,6 +420,8 @@ export interface ISceneWorld {
   materials: Readonly<Record<string, IWorldMaterial>>;
   models: Readonly<Record<string, IWorldModel>>;
   nodes: TWorldNode[];
+  /** A graph world's line from 20 Hz to 20 kHz (`sceneWorldAxis.ts`). */
+  axis?: IWorldAxis;
 }
 
 /** Bounds on what a world may ask a GPU for, whatever its author wrote. */
@@ -344,10 +434,12 @@ export const WORLD_LIMITS = {
   terrainSegments: 256,
   terrainRows: 256,
   materials: 64,
+  /** Frames on one material's sheet (`IWorldMaterialFrames`). */
+  frames: 256,
   models: 16,
   /**
-   * Decoded glTF bytes across every model: 8 MB as base64, inside the 9 MB a
-   * whole pack may be (`MAX_PACK_BYTES`). At 8 MB decoded a world's models
+   * Decoded glTF bytes across every model: 8 MB as base64, inside the 10 MB
+   * a whole pack may be (`MAX_PACK_BYTES`). At 8 MB decoded a world's models
    * alone made a pack no listener could download.
    */
   modelBytes: 6 * 1024 * 1024,
@@ -383,6 +475,16 @@ export const WORLD_LIMITS = {
   frameFormulas: 100_000,
   /** Slots `smooth`, `decay` and `integrate` keep across every copy (8 MB). */
   formulaState: 1_000_000,
+  /** Words nodes across the whole world (`IWorldWordsNode`). */
+  wordsNodes: 8,
+  /** Characters in one words node's text. */
+  wordsCharacters: 200,
+  /**
+   * Texture pixels across every words node (`wordsTextureSize`): eight short
+   * titles, or four of the largest blocks. A byte a pixel (the words are a
+   * mask), so about 21 MB of the GPU's memory with their mipmaps.
+   */
+  wordsPixels: 16 * 1024 * 1024,
 } as const;
 
 /**

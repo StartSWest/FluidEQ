@@ -21,12 +21,26 @@ const forum = {
   'forum.board.polls': '投票',
   'forum.board.qa': 'Q&A',
   'forum.board.showAndTell': '作品展示',
+  'forum.board.tips': '技巧与窍门',
+  'forum.board.support': '支持 FluidEQ',
+  'forum.board.presets': '预设',
   'forum.boardDescription.announcements': '来自作者的消息',
   'forum.boardDescription.general': '关于 FluidEQ 的一切',
   'forum.boardDescription.ideas': '它接下来该做什么',
   'forum.boardDescription.polls': '投票决定接下来做什么',
   'forum.boardDescription.qa': '提问，并标记有用的回答',
   'forum.boardDescription.showAndTell': '你引以为傲的调音',
+  'forum.boardDescription.tips': '屏幕上看不到的功能',
+  'forum.boardDescription.support': '帮助 FluidEQ 继续发展',
+  'forum.boardDescription.presets': '一键添加的预设',
+  'reading.textSize.label': '文字大小',
+  'reading.textSize.smaller': '缩小文字',
+  'reading.textSize.larger': '放大文字',
+  'reading.textSize.smallerKeys': '缩小文字 (Ctrl −)',
+  'reading.textSize.largerKeys': '放大文字 (Ctrl +)',
+  'reading.textSize.reset': '文字大小 {percent}。恢复到 100%',
+  'reading.textSize.resetKeys': '恢复到 100% (Ctrl 0)',
+  'reading.textSize.now': '文字大小 {percent}',
   'forum.board.issues': '议题',
   'forum.boardDescription.issues': '在 GitHub 上报告的问题，以及各自的进展',
   'forum.issue.open': '未关闭',
@@ -75,6 +89,7 @@ const forum = {
   'forum.topic.replies': '{count} 条回复',
   'forum.topic.votes': '{count} 个赞同',
   'forum.topic.answered': '已解答',
+  'forum.topic.pinned': '置顶',
   'forum.topic.locked': '已锁定',
 
   'forum.backTo': '返回{board}',
@@ -113,6 +128,11 @@ const forum = {
   'forum.composer.replyPlaceholder': '写下回复…',
   'forum.composer.replyingTo': '回复 @{login}',
   'forum.composer.hint': '支持 Markdown · {keys} 发布',
+  'forum.composer.postOnGithub': '改为在 GitHub 上发布',
+  'forum.composer.copiedForGithub':
+    '已复制。请粘贴到 GitHub，在那里可以添加图片。',
+  'forum.composer.picturesOnGithub':
+    '这里无法添加图片。点按“改为在 GitHub 上发布”：文字会被复制，并在 GitHub 上打开该讨论，你可以在那里粘贴图片。',
   'forum.composer.imagesHint': '图片和文件需在 GitHub 上添加。',
   'forum.composer.postReply': '发表回复',
   'forum.composer.posting': '发布中…',
@@ -140,6 +160,10 @@ const forum = {
     '说说你当时想做什么。这比想法本身更能决定它会不会被做出来。',
   'forum.compose.guidance.showAndTell':
     '在 GitHub 上附上你的 .fluideq 导出文件，让大家听到和你完全一样的声音。',
+  'forum.compose.guidance.tips':
+    '每个主题一个技巧。写明它在哪里、按什么键，如有帮助可在 GitHub 上附图。',
+  'forum.compose.guidance.presets':
+    '每个主题一个预设。写明它的用途和你用什么设备听的；预设本身附在下方。',
 
   'forum.error.network': '无法连接论坛。请检查网络连接后重试。',
   'forum.error.signed_out': '你的 GitHub 登录已失效。请重新登录以继续发帖。',
@@ -150,6 +174,16 @@ const forum = {
   'forum.error.not_found': '该话题已不存在——可能已被删除或移动。',
   'forum.error.rejected': 'GitHub 拒绝了该操作。',
   'forum.error.unconfigured': '此版本无法登录 GitHub。',
+  'forum.error.unavailable': '目前无法删除预设，请稍后再试。',
+  'forum.error.name_taken':
+    '社区中已有同名预设。请给你的预设另起一个名字，然后重新发布。',
+  'forum.presetDelete.title': '要从论坛删除这个预设吗？',
+  'forum.presetDelete.body':
+    '“{name}”及其点赞和回复将对所有人删除，它的 fluideq.com 链接也将无法再打开它。此操作无法撤销。',
+  'forum.presetDelete.kept':
+    '已经添加过它的人仍保留各自的副本，它也仍在你自己的预设中。',
+  'forum.presetDelete.action': '删除预设',
+  'forum.presetDelete.deleting': '正在删除…',
   'forum.error.dismiss': '知道了',
 
   'forum.signInPage.successTitle': '你已登录',
@@ -160,6 +194,15 @@ const forum = {
     'GitHub 与 FluidEQ 之间出了点问题。请回到应用重试。',
   'forum.signInPage.cancelledTitle': '已取消登录',
   'forum.signInPage.cancelledBody': '没有做任何更改。你可以关闭此标签页。',
+  // The titlebar camera: the window pictured for a forum topic.
+  'forum.capture.key': '分享 FluidEQ 的截图',
+  'forum.capture.title': '在论坛分享这张截图',
+  'forum.capture.alt': '截取的 FluidEQ 画面',
+  'forum.capture.body':
+    '截图已在剪贴板中。打开一个新主题，用 {paste} 粘贴进去：论坛在 GitHub 上，图片由 GitHub 保存。',
+  'forum.capture.public': '请先看一眼：发布后，任何人都能看到。',
+  'forum.capture.post': '打开新主题',
+  'forum.capture.failed': '无法截取画面。',
 } as const;
 
 export default forum;

@@ -1,6 +1,7 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
 import {
+  type CSSProperties,
   useCallback,
   useDeferredValue,
   useEffect,
@@ -10,9 +11,8 @@ import {
   useState,
 } from 'react';
 import { createPortal } from 'react-dom';
-import { helpChaptersFor, helpTextKey } from 'common/helpPlatformText';
+import helpChaptersFor from 'common/helpPlatformText';
 import { isFluidEngineBuiltIn } from 'common/platformCapabilities';
-import type { TranslationKey } from 'common/i18n';
 import { PRODUCT_NAME } from 'common/branding';
 import { useTranslation } from '../utils/I18nContext';
 import windowCapabilities from '../utils/windowCapabilities';
@@ -25,6 +25,7 @@ import HelpChapter, {
 } from './HelpChapter';
 import {
   HelpColumnContext,
+  HelpDrawsContext,
   HelpScrollContext,
   type IHelpColumn,
 } from './HelpColumn';
@@ -33,6 +34,10 @@ import { HelpFoundContext, type IHelpFound } from './HelpMarks';
 import { buildHelpIndex, searchHelp } from './helpSearch';
 import HelpLiveEnlarged from './live/HelpLiveEnlarged';
 import holdFocusReturn from '../utils/focusReturn';
+import ReadingSizeControl from '../reading/ReadingSizeControl';
+import { useReadingSize } from '../reading/readingSize';
+import useReadingKeys from '../reading/useReadingKeys';
+import useReadingPosition from './useReadingPosition';
 import '../styles/FeatureTour.scss';
 
 interface IHelpGuideProps {
@@ -40,17 +45,6 @@ interface IHelpGuideProps {
 }
 
 const NOTHING_FOUND: IHelpFound = { marks: new Map(), targets: new Set() };
-
-/**
- * What follows the reading position, set up once for as long as the guide is
- * open: the scroll listener and the observer, and the sections the observer
- * is watching.
- */
-interface IReadingWatch {
-  update: () => void;
-  resize: ResizeObserver;
-  watched: Set<Element>;
-}
 
 /** Where the article draws a passage. Anchors are ids, slashes and digits. */
 const drawnAt = (viewport: HTMLElement, anchor: string) =>
@@ -104,14 +98,16 @@ const stepThroughMarks = (viewport: HTMLElement, direction: 1 | -1) => {
 export default function HelpGuide({ onClose }: IHelpGuideProps) {
   const { t, locale } = useTranslation();
   const dialog = useRef<HTMLDialogElement>(null);
+  // The reading text's size, shared with the Forum; every reading size in
+  // the article is multiplied by it (`reading()` in HelpGuide.scss).
+  const readingSize = useReadingSize();
+  useReadingKeys(dialog);
   const lightbox = useRef<HTMLDialogElement>(null);
   const searchBox = useRef<HTMLInputElement>(null);
   const article = useRef<HTMLDivElement>(null);
   const columnEdge = useRef<HTMLDivElement>(null);
-  const readingWatch = useRef<IReadingWatch | undefined>(undefined);
   const [column, setColumn] = useState<IHelpColumn>();
   const [query, setQuery] = useState('');
-  const [activeChapter, setActiveChapter] = useState<string>();
   const [capture, setCapture] = useState<THelpCapture>();
   // The article, for the live figures that are drawn as it nears them.
   const [scroller, setScroller] = useState<Element | null>(null);
@@ -127,47 +123,51 @@ export default function HelpGuide({ onClose }: IHelpGuideProps) {
    */
   const searched = useDeferredValue(query);
   // Read once per language: `t` changes exactly when the text can.
-  // This platform's guide: a Mac's leaves out Windows' engine and says its
-  // own lines where the Windows ones would be (`helpPlatformText.ts`).
+  // This platform's guide: a Mac's leaves out what only Windows has
+  // (`helpPlatformText.ts`).
   const isEngineBuiltIn = isFluidEngineBuiltIn(windowCapabilities());
   const guideChapters = useMemo(
     () => helpChaptersFor(isEngineBuiltIn),
     [isEngineBuiltIn],
   );
-  const chapters = useMemo<IHelpShownChapter[]>(() => {
-    const line = (key: TranslationKey) => t(helpTextKey(key, isEngineBuiltIn));
-    return guideChapters.map(({ id, group, figures }, index) => ({
-      id,
-      group,
-      figures,
-      number: index + 1,
-      title: line(`help.${id}.title`),
-      intro: line(`help.${id}.intro`),
-      steps: line(`help.${id}.steps`).split('\n'),
-      tip: line(`help.${id}.tip`),
-    }));
-  }, [t, guideChapters, isEngineBuiltIn]);
-  // The whole guide is read once per language and searched on every key.
+  const chapters = useMemo<IHelpShownChapter[]>(
+    () =>
+      guideChapters.map(({ id, group, figures }, index) => ({
+        id,
+        group,
+        figures,
+        number: index + 1,
+        title: t(`help.${id}.title`),
+        intro: t(`help.${id}.intro`),
+        steps: t(`help.${id}.steps`).split('\n'),
+        tip: t(`help.${id}.tip`),
+      })),
+    [t, guideChapters],
+  );
+  // The whole guide is read once per language, at the first key of a search
+  // rather than as the guide opens, where it was a tenth of a second of the
+  // reader's wait for a search most readers never make; and searched on every
+  // key after that.
+  const isSearching = searched.trim() !== '';
   const guide = useMemo(
-    () =>
-      buildHelpIndex(guideChapters, locale, (key) =>
-        helpTextKey(key, isEngineBuiltIn),
-      ),
-    [guideChapters, locale, isEngineBuiltIn],
+    () => (isSearching ? buildHelpIndex(guideChapters, locale) : undefined),
+    [isSearching, guideChapters, locale],
   );
-  const found = useMemo(() => searchHelp(guide, searched), [guide, searched]);
-  const searching = found !== undefined;
-  const matches = useMemo<IHelpShownChapter[]>(
-    () =>
-      found
-        ? found.hits.flatMap((hit) =>
-            chapters
-              .filter((chapter) => chapter.id === hit.chapterId)
-              .map((chapter) => ({ ...chapter, hit })),
-          )
-        : chapters,
-    [chapters, found],
+  const found = useMemo(
+    () => guide && searchHelp(guide, searched),
+    [guide, searched],
   );
+  // Finding a passage never removes or reorders the guide. Only contents
+  // entries receive their matching snippet; the article keeps stable chapters.
+  const contents = useMemo<IHelpShownChapter[]>(() => {
+    const hits = new Map(found?.hits.map((hit) => [hit.chapterId, hit]));
+    return chapters.map((chapter) => {
+      const hit = hits.get(chapter.id);
+      return hit ? { ...chapter, hit } : chapter;
+    });
+  }, [chapters, found]);
+  const activeChapter = useReadingPosition(article, chapters);
+  const noMatches = found !== undefined && found.hits.length === 0;
   const foundInGuide = useMemo<IHelpFound>(
     () =>
       found
@@ -178,16 +178,10 @@ export default function HelpGuide({ onClose }: IHelpGuideProps) {
         : NOTHING_FOUND,
     [found],
   );
-  /**
-   * The group heading goes above the first chapter of each group shown. A
-   * search puts the best chapter first whatever part it is in, so then every
-   * chapter says which part it is from.
-   */
+  /** Group headings stay in their original places, including during search. */
   const groupLabelAt = (index: number) =>
-    searching ||
-    index === 0 ||
-    matches[index].group !== matches[index - 1].group
-      ? t(`help.group.${matches[index].group}`)
+    index === 0 || chapters[index].group !== chapters[index - 1].group
+      ? t(`help.group.${chapters[index].group}`)
       : undefined;
   /** A contents entry pressed: to what the search found there, or its top. */
   const openChapter = useCallback((chapter: IHelpShownChapter) => {
@@ -213,72 +207,6 @@ export default function HelpGuide({ onClose }: IHelpGuideProps) {
       giveFocusBack();
     };
   }, []);
-
-  // Set up once. It used to be torn down and built again on every key typed
-  // in the search, which had nothing new to listen to; what a search changes
-  // is which sections there are, and the effect below keeps up with that.
-  useEffect(() => {
-    const viewport = article.current;
-    if (!viewport) {
-      return undefined;
-    }
-    const update = () => {
-      // Read afresh: a search redraws the chapters under the listener.
-      const headings = Array.from(viewport.querySelectorAll('h2[id]'));
-      // Track the heading crossing the reading area, rather than the biggest
-      // visible section: long screenshots would otherwise select too early.
-      const readingLine =
-        viewport.getBoundingClientRect().top +
-        Math.min(120, viewport.clientHeight * 0.2);
-      let current = headings[0];
-      headings.forEach((heading) => {
-        if (heading.getBoundingClientRect().top <= readingLine) {
-          current = heading;
-        }
-      });
-      if (
-        viewport.scrollHeight > viewport.clientHeight &&
-        viewport.scrollTop + viewport.clientHeight >= viewport.scrollHeight - 1
-      ) {
-        current = headings[headings.length - 1];
-      }
-      setActiveChapter(current?.id);
-    };
-    viewport.addEventListener('scroll', update, { passive: true });
-    const resize = new ResizeObserver(update);
-    resize.observe(viewport);
-    readingWatch.current = { update, resize, watched: new Set() };
-    return () => {
-      readingWatch.current = undefined;
-      viewport.removeEventListener('scroll', update);
-      resize.disconnect();
-    };
-  }, []);
-
-  // The sections a search drew, watched for a capture changing their height,
-  // and the ones it took away no longer watched, so the observer holds only
-  // what is on the page. Then the chapter being read, worked out again.
-  useEffect(() => {
-    const viewport = article.current;
-    const watch = readingWatch.current;
-    if (!viewport || !watch) {
-      return;
-    }
-    const drawn = new Set(Array.from(viewport.children));
-    watch.watched.forEach((section) => {
-      if (!drawn.has(section)) {
-        watch.resize.unobserve(section);
-        watch.watched.delete(section);
-      }
-    });
-    drawn.forEach((section) => {
-      if (!watch.watched.has(section)) {
-        watch.resize.observe(section);
-        watch.watched.add(section);
-      }
-    });
-    watch.update();
-  }, [matches]);
 
   // The column every capture is drawn to, before the first paint so none
   // appears at one size and jumps to another. A resize of the window alone
@@ -311,16 +239,20 @@ export default function HelpGuide({ onClose }: IHelpGuideProps) {
   useEffect(() => {
     const viewport = article.current;
     const best = found?.hits[0];
-    if (viewport && best) {
+    if (viewport && best && query === searched) {
       reveal(viewport, best.anchor);
     }
-  }, [found]);
+  }, [found, query, searched]);
 
   useEffect(() => {
     // Keep the current number visible in both the vertical desktop rail and
-    // the horizontal chapter strip, without moving keyboard focus.
+    // the horizontal chapter strip, without moving keyboard focus. Looked for
+    // in the contents alone: the Library's place bar, drawn in a figure, is a
+    // current location too, and with no entry current it was the one found —
+    // and brought into view, which threw a reader scrolling past the Library
+    // back up to it.
     dialog.current
-      ?.querySelector('[aria-current="location"]')
+      ?.querySelector('.help-guide__rail [aria-current="location"]')
       ?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }, [activeChapter]);
 
@@ -352,6 +284,7 @@ export default function HelpGuide({ onClose }: IHelpGuideProps) {
             ref={dialog}
             className="dialog-frame help-guide"
             aria-labelledby="help-title"
+            style={{ '--reading-scale': readingSize } as CSSProperties}
             onCancel={(event) => {
               event.preventDefault();
               onClose();
@@ -364,6 +297,7 @@ export default function HelpGuide({ onClose }: IHelpGuideProps) {
                 title={t('help.title')}
                 titleId="help-title"
               />
+              <ReadingSizeControl />
               <label htmlFor="help-search">{t('help.search')}</label>
               <input
                 ref={searchBox}
@@ -371,10 +305,7 @@ export default function HelpGuide({ onClose }: IHelpGuideProps) {
                 type="search"
                 value={query}
                 placeholder={t('help.searchHint')}
-                onChange={(event) => {
-                  setQuery(event.target.value);
-                  article.current?.scrollTo({ top: 0 });
-                }}
+                onChange={(event) => setQuery(event.target.value)}
                 // Capture, not bubble: the dialog stops every key on its way
                 // out, so that the app's own shortcuts stay behind the guide,
                 // and a bubbling handler here would never hear one.
@@ -386,16 +317,33 @@ export default function HelpGuide({ onClose }: IHelpGuideProps) {
                 }}
               />
               <span className="help-guide__count" aria-live="polite">
-                {t(matches.length === 1 ? 'help.resultsOne' : 'help.results', {
-                  count: matches.length,
-                })}
+                {noMatches
+                  ? t('help.empty')
+                  : t(
+                      chapters.length === 1
+                        ? 'help.resultsOne'
+                        : 'help.results',
+                      { count: chapters.length },
+                    )}
               </span>
+              {noMatches && (
+                <button
+                  className="button small"
+                  type="button"
+                  onClick={() => {
+                    setQuery('');
+                    searchBox.current?.focus();
+                  }}
+                >
+                  {t('help.clear')}
+                </button>
+              )}
               <nav aria-label={t('help.contents')}>
-                {matches.map((chapter, index) => (
+                {contents.map((chapter, index) => (
                   <HelpContentsEntry
                     key={chapter.id}
                     chapter={chapter}
-                    groupLabel={searching ? undefined : groupLabelAt(index)}
+                    groupLabel={groupLabelAt(index)}
                     isActive={activeChapter === `help-${chapter.id}`}
                     onOpen={openChapter}
                   />
@@ -413,39 +361,26 @@ export default function HelpGuide({ onClose }: IHelpGuideProps) {
                 ref={columnEdge}
                 aria-hidden="true"
               />
-              {!searching && (
-                <header className="help-guide__hero">
-                  <h1>{t('help.subtitle')}</h1>
-                  <p>{t('help.intro')}</p>
-                  <p className="help-guide__capture-note">
-                    {t('help.captureNote')}
-                  </p>
-                </header>
-              )}
-              {matches.length === 0 && (
-                <div className="help-guide__empty">
-                  <p>{t('help.empty')}</p>
-                  <button
-                    className="button small"
-                    type="button"
-                    onClick={() => {
-                      setQuery('');
-                      searchBox.current?.focus();
-                    }}
-                  >
-                    {t('help.clear')}
-                  </button>
-                </div>
-              )}
-              {matches.map((chapter, index) => (
-                <HelpChapter
-                  key={chapter.id}
-                  chapter={chapter}
-                  groupLabel={groupLabelAt(index)}
-                  onEnlarge={setCapture}
-                />
-              ))}
-              {matches.length > 0 && (
+              <header className="help-guide__hero">
+                <h1>{t('help.subtitle')}</h1>
+                <p>{t('help.intro')}</p>
+                <p className="help-guide__capture-note">
+                  {t('help.captureNote')}
+                </p>
+              </header>
+              {/* Nothing in the article is drawn while a figure is shown
+                  enlarged over it: the lightbox draws that one alone. */}
+              <HelpDrawsContext.Provider value={capture === undefined}>
+                {chapters.map((chapter, index) => (
+                  <HelpChapter
+                    key={chapter.id}
+                    chapter={chapter}
+                    groupLabel={groupLabelAt(index)}
+                    onEnlarge={setCapture}
+                  />
+                ))}
+              </HelpDrawsContext.Provider>
+              {chapters.length > 0 && (
                 <button
                   className="button small subtle"
                   type="button"

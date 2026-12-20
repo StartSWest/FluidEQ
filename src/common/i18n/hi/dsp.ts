@@ -124,6 +124,8 @@ const dsp = {
     'वर्तमान सैंपल रेट पर इंजन द्वारा बताए गए बफ़र। Windows, डिवाइस और नेटवर्क की देरी शामिल नहीं है।',
   'dsp.latency.gameNote':
     'गेम मोड अनावश्यक बफ़र घटाता है। सक्रिय प्रभावों को फिर भी देरी की ज़रूरत हो सकती है। सामान्य प्रोसेसिंग के लिए इसे बंद करें।',
+  'dsp.latency.zeroNote':
+    'चालू फ़िल्टर जो कोई देरी नहीं जोड़ता, 0 ms के साथ दिखता है। बंद फ़िल्टर चेन से बाहर रहता है और सूची में नहीं आता।',
   'dsp.latency.stage.guard': 'EQ पीक सुरक्षा',
   'dsp.latency.stage.curves': 'सुधार कर्व',
   'dsp.scope.useFluid': 'FluidEQ इंजन इस्तेमाल करें',
@@ -132,6 +134,8 @@ const dsp = {
   'dsp.engineDown':
     'नेटिव ऑडियो इंजन शुरू नहीं हो सका, इसलिए हर DSP चरण बंद है। नीचे कुछ भी आपके संगीत को प्रोसेस नहीं कर रहा और नियंत्रण निष्क्रिय हैं; प्लेबैक पर कोई असर नहीं पड़ता। FluidEQ को फिर से शुरू करने पर आमतौर पर यह ठीक हो जाता है।',
   'dsp.presets': 'प्रीसेट',
+  'dsp.wholeChain': 'पूरी चेन',
+  'dsp.chainModified': '{name} (बदला गया)',
   'dsp.preset.lossyRepair': 'संपीड़ित को सुधारें',
   'dsp.preset.loud': 'तेज़',
   'dsp.preset.broadcast': 'ब्रॉडकास्ट',
@@ -140,8 +144,18 @@ const dsp = {
 
   'dsp.normalizer.title': 'नॉर्मलाइज़र',
   'dsp.normalizer.description':
-    'पूरे स्रोत को एक बार मापकर एक्साइटर और EQ से पहले एक स्थिर, स्टीरियो-लिंक्ड गेन लगाता है। कोई पंपिंग या चलता RMS फ़ॉलोअर नहीं।',
+    'पीक और गेन की सीमाओं के भीतर, इफ़ेक्ट से पहले सबसे तेज़ तीन सेकंड के अंशों का स्तर मिलाता है। शांत अंश अपना सापेक्ष स्तर बनाए रखते हैं। लाइब्रेरी फ़ाइल मापती है; लाइव चलते समय सीखता है।',
   'dsp.normalizer.mode': 'नॉर्मलाइज़ेशन मोड',
+  'dsp.rail.levelGroup': 'स्रोत का स्तर',
+  'dsp.rail.headsetGroup': 'हेडफ़ोन',
+  'dsp.rail.filtersGroup': 'फ़िल्टर',
+  'dsp.rail.outputGroup': 'आउटपुट स्तर',
+  'dsp.rail.turnOff': '{name} बंद करें',
+  'dsp.rail.turnOn': '{name} चालू करें',
+  'dsp.normalizer.independent':
+    'प्रीसेट से अलग: कोई प्रीसेट चुनने से यह कभी नहीं बदलता, और इसे बदलने पर आपका प्रीसेट बना रहता है।',
+  'dsp.master.independent':
+    'प्रीसेट से अलग: कोई प्रीसेट चुनने से यह कभी नहीं बदलता, और इसे बदलने पर आपका प्रीसेट बना रहता है।',
   'dsp.normalizer.off': 'बंद',
   'dsp.normalizer.truePeak': 'ट्रू पीक',
   'dsp.normalizer.loudness': 'लाउडनेस',
@@ -153,6 +167,7 @@ const dsp = {
     'इस स्रोत का विश्लेषण नहीं हो सका। यह अपने मूल स्तर पर चलेगा।',
   'dsp.normalizer.waiting': 'मापने के लिए लाइब्रेरी से कोई ट्रैक चलाएँ।',
   'dsp.normalizer.measuredPeak': 'मापा गया पीक',
+  'dsp.normalizer.foregroundLoudness': 'तेज़ अंशों की लाउडनेस',
   'dsp.normalizer.measuredLoudness': 'इंटीग्रेटेड लाउडनेस',
   'dsp.normalizer.appliedGain': 'लागू गेन',
   'dsp.normalizer.limitedByCeiling':
@@ -280,6 +295,7 @@ const dsp = {
   'dsp.eqPreset.vShape': 'V आकार',
   'dsp.eqPreset.rock': 'रॉक',
   'dsp.eqPreset.pop': 'पॉप',
+  'dsp.eqPreset.dancePop': 'Dance-pop',
   'dsp.eqPreset.ballad': 'बैलेड',
   'dsp.eqPreset.jazz': 'जैज़',
   'dsp.eqPreset.classical': 'शास्त्रीय',
@@ -410,7 +426,7 @@ const dsp = {
   'dsp.eq.gain': 'गेन',
   'dsp.eq.character': 'चरित्र',
   'dsp.eq.subsonic': 'सबसोनिक',
-  'dsp.eq.fuzz': 'फ़ज़',
+  'dsp.eq.saturation': 'सैचुरेशन',
   'dsp.eq.monoBelow': 'मोनो नीचे',
   'dsp.eq.phase': 'फेज़',
   'dsp.eq.phaseOff': 'बंद',
@@ -549,7 +565,7 @@ const dsp = {
   'dsp.dimension.decorrelation': 'फैलाव',
   'dsp.maximizer.title': 'मैक्सिमाइज़र',
   'dsp.maximizer.description':
-    'शिखरों को सीमा से ऊपर जाने दिए बिना कुल स्तर बढ़ाता है।',
+    'स्थिर गेन से स्तर बढ़ाता या घटाता है और पीक को सीमित करता है।',
   'dsp.maximizer.drive': 'ड्राइव',
   'dsp.maximizer.reduction': 'कटौती',
   'dsp.maximizer.ceiling': 'सीमा',
@@ -557,7 +573,7 @@ const dsp = {
   'dsp.maximizer.release': 'रिलीज़',
   'dsp.maximizer.group.loudness': 'लाउडनेस',
   'dsp.maximizer.group.loudnessHint':
-    'ऐसी सीमा की ओर गेन जो कभी नहीं हिलती। शिखरों के नीचे सब कुछ ऊपर आ जाता है।',
+    'पीक सीमा से पहले स्थिर गेन। नकारात्मक ड्राइव अधिक गुंजाइश छोड़ती है।',
   'dsp.maximizer.group.timing': 'टाइमिंग',
   'dsp.maximizer.group.timingHint':
     'लिमिटर शिखर को कितना पहले देखता है, और छोड़ने में कितना समय लेता है।',
@@ -827,6 +843,15 @@ const dsp = {
   'dsp.scope.rawSender':
     'ऑडियो बिना प्रोसेसिंग भेजा जा रहा है। इफ़ेक्ट प्राप्त करने वाले पीसी पर लागू होते हैं।',
   'tabs.dsp': 'DSP',
+  'dsp.eqPresetGroup.mic': 'माइक्रोफ़ोन',
+  'dsp.chainUpdate.button': 'अपडेट करें',
+  'dsp.chainUpdate.hint': 'अभी बज रही ध्वनि से {name} को अपडेट करें',
+  'dsp.chainUpdate.title': '{name} को अपडेट करें?',
+  'dsp.chainUpdate.body':
+    '{name} अभी बज रही ध्वनि बन जाएगा और संशोधित नहीं दिखेगा।',
+  'dsp.chainUpdate.warning':
+    'इसमें पहले जो था वह बदल जाएगा। FluidEQ के अपने प्रीसेट कभी नहीं बदलते।',
+  'dsp.chainUpdate.done': '{name} अपडेट हुआ।',
 };
 
 export default dsp;

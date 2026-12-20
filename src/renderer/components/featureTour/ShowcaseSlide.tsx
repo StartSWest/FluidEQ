@@ -23,7 +23,6 @@ interface IShowcaseSlideProps {
     | 'tour.room'
     | 'tour.plus'
     | 'tour.visualizers'
-    | 'tour.desktop'
     | 'tour.lighting'
     | 'tour.look'
     | 'tour.gpu'
@@ -42,7 +41,17 @@ interface IShowcaseSlideProps {
     | 'tour.myCurves'
     | 'tour.songs'
     | 'tour.deesser'
-    | 'tour.chat';
+    | 'tour.chat'
+    | 'tour.animations'
+    | 'tour.pictures'
+    | 'tour.stage'
+    | 'tour.ai'
+    | 'tour.controls'
+    | 'tour.level'
+    | 'tour.watch'
+    | 'tour.makers'
+    | 'tour.code'
+    | 'tour.fullscreen';
   /** What the slide's button does: land somewhere, and close the tour. */
   onOpen: () => void;
   visual: ReactNode;

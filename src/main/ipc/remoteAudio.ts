@@ -13,6 +13,7 @@ import {
   type ILanHostDetails,
   type ILanRemoteAudioChunk,
   type ILanRemoteAudioSignal,
+  type ILanSavedJoin,
 } from '../../common/remoteAudio';
 import {
   IRemoteAudioCapture,
@@ -24,6 +25,7 @@ import startRemoteAudioHostSession from '../remoteAudioHostSession';
 import type { IRemoteAudioLan } from '../remoteAudioLanTypes';
 import createRemoteAudioBook from '../remoteAudioBook';
 import createRemoteAudioLevels from '../remoteAudioLevels';
+import { logStartOutcome } from '../remoteAudioStartLog';
 import { createRemoteAudioLinks } from '../remoteAudioLinks';
 import createRemoteAudioPorts from '../remoteAudioPorts';
 import { createSmoothLinks, createSmoothSwitch } from '../remoteAudioSmooth';
@@ -37,6 +39,7 @@ import {
   getAudioWorker,
   listenAudioWorker,
   stopAudioWorker,
+  stoppedOnPurpose,
 } from '../shareAudio/host';
 
 const LAN_SIGNAL_CHANNEL = 'remote-audio-lan-signal';
@@ -53,6 +56,14 @@ const LAN_JOINS_CHANNEL = 'remote-audio-lan-joins';
 /** The raw-source capture stopped on its own — see `startRawSourceCapture`. */
 const RAW_SOURCE_LOST_CHANNEL = 'raw-source-lost';
 
+const activityReaders = new Set<() => boolean>();
+/** Shared audio belongs to its LAN session, independent of Library playback. */
+export const isRemoteAudioActive = (): boolean =>
+  [...activityReaders].some((read) => read());
+
+/** Ends Share Audio for good (a quit), with `stopSharing` for its switch. */
+export type IRemoteAudioIpc = (() => void) & { stopSharing: () => void };
+
 export interface IRemoteAudioIpcDeps {
   getMainWindow: () => BrowserWindow | null;
   userDataDir: string;
@@ -61,10 +72,13 @@ export interface IRemoteAudioIpcDeps {
 export const registerRemoteAudioIpc = ({
   getMainWindow,
   userDataDir,
-}: IRemoteAudioIpcDeps): (() => void) => {
-  if (process.platform === 'win32' && typeof app?.isPackaged === 'boolean') {
-    enableAudioWorker();
-  }
+}: IRemoteAudioIpcDeps): IRemoteAudioIpc => {
+  const enableWorker = () => {
+    if (process.platform === 'win32' && typeof app?.isPackaged === 'boolean') {
+      enableAudioWorker();
+    }
+  };
+  enableWorker();
   const sendToWindow = (channel: string, value: unknown) => {
     const mainWindow = getMainWindow();
     if (mainWindow && !mainWindow.isDestroyed()) {
@@ -75,6 +89,25 @@ export const registerRemoteAudioIpc = ({
     sendToWindow('remote-audio-lan-streaming', peerId),
   );
   const playback = registerRemoteAudioPlayback(getMainWindow);
+  const stopLatencyReports = onWindowMessage(
+    'remote-audio-lan-playback-latency',
+    (event, peerId: unknown, milliseconds: unknown) => {
+      const window = getMainWindow();
+      if (
+        window &&
+        event.sender === window.webContents &&
+        event.senderFrame === window.webContents.mainFrame &&
+        typeof peerId === 'string' &&
+        peerId.length <= 128 &&
+        typeof milliseconds === 'number' &&
+        Number.isFinite(milliseconds) &&
+        milliseconds >= 0 &&
+        milliseconds <= 60_000
+      ) {
+        link?.reportPlayback?.(peerId, milliseconds);
+      }
+    },
+  );
   const smoothSwitch = createSmoothSwitch(userDataDir);
   // Where the sound plays in this process (macOS and Linux) and the links
   // sent from it; on Windows the Share Audio service keeps its own.
@@ -88,6 +121,7 @@ export const registerRemoteAudioIpc = ({
   smoothLinks.setLocal(smoothSwitch.get());
   const levels = createRemoteAudioLevels();
   const streaming = new Set<string>();
+  const receiving = new Set<string>();
   let stopWorkerEvents: (() => void) | undefined;
   const syncRouting = () => {
     if (!audioWorkerEnabled() || !link) {
@@ -112,9 +146,13 @@ export const registerRemoteAudioIpc = ({
    * pause the sound played on with its lane dead: no wave, no delay, and
    * "Nothing playing" over music (Ivan, 2026-10-14).
    */
-  const forgetArriving = (peerId: string) => {
+  const forgetAnnouncement = (peerId: string) => {
     streaming.delete(peerId);
     ports.forget(peerId);
+  };
+  const forgetArriving = (peerId: string) => {
+    receiving.delete(peerId);
+    forgetAnnouncement(peerId);
   };
   /**
    * What the window has been told about each open link, for a window that
@@ -190,7 +228,7 @@ export const registerRemoteAudioIpc = ({
             links.disconnected(peerId);
             levels.forget(peerId);
             playback.remove(peerId);
-            streaming.delete(peerId);
+            forgetArriving(peerId);
           }
           ports.signal(signal);
           sendToWindow(LAN_SIGNAL_CHANNEL, signal);
@@ -207,6 +245,7 @@ export const registerRemoteAudioIpc = ({
             return;
           }
           const chunk = levels.apply(arrived, links.volume(arrived.peerId));
+          receiving.add(chunk.peerId);
           if (process.platform !== 'win32' && process.platform !== 'darwin') {
             ports.audio(chunk);
             return;
@@ -228,6 +267,7 @@ export const registerRemoteAudioIpc = ({
       if (audioWorkerEnabled()) {
         stopWorkerEvents = listenAudioWorker((event) => {
           if (event.type === 'streaming' && links.hears(event.peerId)) {
+            receiving.add(event.peerId);
             streaming.add(event.peerId);
             sendToWindow('remote-audio-lan-streaming', event.peerId);
           }
@@ -374,11 +414,15 @@ export const registerRemoteAudioIpc = ({
    * the page never drops a link.
    */
   let started: Promise<ILanHostDetails> | undefined;
+  const readActivity = () =>
+    started !== undefined && (networkTargets.length > 0 || receiving.size > 0);
+  activityReaders.add(readActivity);
   const resetSession = () => {
     told.clear();
     smoothLinks.clear();
     ports.reset();
     streaming.clear();
+    receiving.clear();
     playback.reset();
     links.reset();
   };
@@ -399,21 +443,27 @@ export const registerRemoteAudioIpc = ({
       })();
       started = starting;
       starting.catch((error: unknown) => {
-        // The window can only say "could not open that local connection";
-        // what actually failed (a port, the network, the Share Audio
-        // service) is written here, where a bug report collects it.
-        log.error('Share Audio: the local link could not start', error);
         if (started === starting) {
           started = undefined;
         }
+        // The window can only say "could not open that local connection";
+        // what actually failed (a port, the network, the Share Audio
+        // service) is written here, once, where a bug report collects it.
+        logStartOutcome(error);
       });
     }
     // Asked again while running, the code is made from today's addresses:
     // `lan.start` on the running secret describes the session, nothing more.
     const running = started;
     return (async () => {
+      // Its failure is written by the catch above; this one's below.
       await running;
-      return (await startRemoteAudioHostSession(lan, credentials)).details;
+      try {
+        return (await startRemoteAudioHostSession(lan, credentials)).details;
+      } catch (error) {
+        logStartOutcome(error);
+        throw error;
+      }
     })();
   };
 
@@ -422,7 +472,15 @@ export const registerRemoteAudioIpc = ({
     () => credentials.read().identity !== undefined,
   );
   ipcMain.handle('remote-audio-lan-start', async (_event, replay: unknown) => {
-    const details = await start();
+    let details: ILanHostDetails;
+    try {
+      details = await start();
+    } catch (error) {
+      // Answered, never thrown: a throw is Electron's own "Error occurred in
+      // handler" with a stack, for a quit, a busy network or a refused port
+      // — conditions, not crashes, and each already written in one line.
+      return stoppedOnPurpose(error) ? { cancelled: true } : { failed: true };
+    }
     if (replay !== true) {
       return { details, joins: savedJoins(), links: [] };
     }
@@ -431,7 +489,8 @@ export const registerRemoteAudioIpc = ({
     sendToWindow(LAN_SENDING_CHANNEL, networkCapture !== undefined);
     // A new window: every link is told again, and sound already arriving is
     // announced again with the next chunk, through a port of its own.
-    [...streaming].forEach(forgetArriving);
+    // Re-announcing sound to a new window does not make its playback idle.
+    [...streaming].forEach(forgetAnnouncement);
     if (audioWorkerEnabled()) {
       getAudioWorker()
         .request('streams.replay')
@@ -448,8 +507,25 @@ export const registerRemoteAudioIpc = ({
     // through boot, sleep, Wi-Fi and the other computer's restarts until the
     // user explicitly unlinks.
     const normalizedCode = typeof code === 'string' ? code.trim() : '';
-    await start();
-    const joined = lan.join(normalizedCode, true);
+    try {
+      await start();
+    } catch (error) {
+      return stoppedOnPurpose(error)
+        ? { cancelled: true }
+        : { failed: 'lan' as const };
+    }
+    let joined: ILanSavedJoin;
+    try {
+      joined = lan.join(normalizedCode, true);
+    } catch {
+      // Somebody pasted something that is not a code, or this computer's
+      // own: their mistake, said on the page. Never the text, which may be
+      // a real code with its secret.
+      log.info(
+        'Share Audio: a pasted code was refused: not a FluidEQ code, or this computer’s own',
+      );
+      return { failed: 'code' as const };
+    }
     credentials.addJoin(
       normalizedCode,
       (saved) => computerOfCode(saved) === joined.computerId,
@@ -479,6 +555,33 @@ export const registerRemoteAudioIpc = ({
         return false;
       }
       const { peerId, computerId } = target as Record<string, unknown>;
+      // A press on a computer that is away is somebody here asking for it
+      // by hand, which is what pasting its code again is: its saved code is
+      // joined as a paste, so a computer that unlinked this one lets it back
+      // in (only a paste may) instead of refusing it for good — SWEST-YOGA
+      // answered every attempt with "forget this code" (4001) on 2026-11-09
+      // and a new invitation was the only way back.
+      let saved: string | undefined;
+      try {
+        saved =
+          typeof computerId === 'string'
+            ? credentials
+                .read()
+                .joins.find((code) => computerOfCode(code) === computerId)
+            : undefined;
+      } catch {
+        // The saved pairings cannot be read now (a locked keychain): the
+        // reconnect goes ahead with the credential the link already holds.
+        saved = undefined;
+      }
+      if (saved) {
+        try {
+          lan.join(saved, true);
+        } catch (error) {
+          // A saved code the link turns down still leaves the reconnect.
+          log.warn('Share Audio could not re-paste a saved code', error);
+        }
+      }
       return lan.reconnect({
         ...(typeof peerId === 'string' ? { peerId } : {}),
         ...(typeof computerId === 'string' ? { computerId } : {}),
@@ -585,7 +688,9 @@ export const registerRemoteAudioIpc = ({
    */
   let rawSource: IRemoteAudioCapture | undefined;
   let rawSourceOpening: Promise<boolean> | undefined;
+  let rawSourceGeneration = 0;
   const closeRawSource = () => {
+    rawSourceGeneration += 1;
     rawSource?.close();
     rawSource = undefined;
     rawSourceOpening = undefined;
@@ -601,18 +706,30 @@ export const registerRemoteAudioIpc = ({
     if (rawSource) {
       return true;
     }
-    if (process.platform !== 'win32') {
+    if (process.platform !== 'win32' && process.platform !== 'darwin') {
       return false;
     }
-    rawSourceOpening ??= startRawSourceCapture(
-      (chunk) => ports.source(chunk),
+    if (rawSourceOpening) {
+      return rawSourceOpening;
+    }
+    rawSourceGeneration += 1;
+    const generation = rawSourceGeneration;
+    rawSourceOpening = startRawSourceCapture(
+      (chunk) => {
+        if (generation === rawSourceGeneration) {
+          ports.source(chunk);
+        }
+      },
       () => {
+        if (generation !== rawSourceGeneration) {
+          return;
+        }
         closeRawSource();
         sendToWindow(RAW_SOURCE_LOST_CHANNEL, undefined);
       },
     )
       .then((capture) => {
-        if (rawSourceOpening === undefined) {
+        if (generation !== rawSourceGeneration) {
           // Closed while it was opening: the answer is no capture.
           capture.close();
           return false;
@@ -621,13 +738,37 @@ export const registerRemoteAudioIpc = ({
         return true;
       })
       .catch(() => {
-        rawSourceOpening = undefined;
+        if (generation === rawSourceGeneration) {
+          rawSourceOpening = undefined;
+        }
         return false;
       });
     return rawSourceOpening;
   });
 
-  return () => {
+  /**
+   * Share Audio switched off in the main menu (`common/features.ts`): the
+   * network closed, this computer's capture stopped and the Share Audio
+   * service ended, while every handler stays registered, so switching it on
+   * again starts from nothing the way a launch does. The link is dropped
+   * rather than kept stopped: the next start builds it afresh, with its
+   * worker listeners.
+   */
+  const stopSharing = () => {
+    started = undefined;
+    stopNetworkCapture();
+    resetSession();
+    link?.stop();
+    link = undefined;
+    stopWorkerEvents?.();
+    stopWorkerEvents = undefined;
+    stopAudioWorker();
+    enableWorker();
+  };
+
+  const dispose = () => {
+    stopLatencyReports();
+    activityReaders.delete(readActivity);
     powerMonitor.removeListener('resume', wake);
     stopHearingRestarts();
     started = undefined;
@@ -642,4 +783,5 @@ export const registerRemoteAudioIpc = ({
     stopWorkerEvents?.();
     stopAudioWorker();
   };
+  return Object.assign(dispose, { stopSharing });
 };

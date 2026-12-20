@@ -16,20 +16,20 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { TranslationKey } from 'common/i18n';
 import {
   MAX_GRAPH_COLUMNS,
   MIN_GRAPH_COLUMNS,
   getGraphLook,
-  canGraphFill,
   canGraphGlow,
   hasGraphGap,
   isDiscreteGraphStyle,
   resolveGraphPalette,
 } from 'common/graphStyles';
+import { type ILookStop, lookStopsFromColours } from 'common/lookGradient';
+import { lookSettingsOf, printsLookTexture } from 'common/lookSettings';
 import { GRAPH_CHANNELS } from 'common/graphChannels';
-import { GRAPH_TILTS, hasGraphTilt } from 'common/graphAnalysis';
 import {
   ICustomLook,
   ILookTuning,
@@ -46,27 +46,25 @@ import {
   MAX_BAR_GAP,
   MIN_FILL_OPACITY,
   MIN_GLOW,
-  MIN_LOOK_COLOURS,
   MIN_RELEASE_MS,
   MIN_STROKE_WIDTH,
+  createCustomLookId,
   createDraftLook,
   getDefaultTuning,
-  getMaxLookColours,
+  isOriginalLook,
+  lookCopyName,
+  lookToKeep,
   normalizeLookName,
   parseLookFile,
   serializeLookFile,
   toLookFileName,
-  rebaseDraftLook,
   recolourDraftLook,
+  withLookStops,
 } from 'common/customLooks';
 import DialogClose from './DialogClose';
 import LookTextureRow from './LookTextureRow';
-import { useIsRootEuphoric } from '../utils/euphoriaMode';
-import {
-  useWindowColours,
-  windowColours,
-  windowPrimary,
-} from '../utils/windowInk';
+import LookFinishRows from './LookFinishRows';
+import { useWindowColours, windowPrimary } from '../utils/windowInk';
 import { useTranslation } from '../utils/I18nContext';
 
 import Switch from '../widgets/Switch';
@@ -74,26 +72,46 @@ import {
   clearLookDraft,
   deleteCustomLook,
   getCustomLook,
+  getCustomLooks,
   isCustomLookListFull,
   readLookDraft,
   saveCustomLook,
   writeLookDraft,
 } from '../utils/customLooks';
 import {
-  getGraphLookId,
-  getResolvedLook,
   setGraphLook,
+  setGraphPalette,
   setLookDraft,
   useSelectedLookId,
 } from '../utils/graphStyle';
+import {
+  clearStyleEdit,
+  saveStyleEdit,
+  standardLookDraft,
+  useStyleEdits,
+} from '../utils/styleEdits';
+import {
+  getOriginalStoreGraphLook,
+  getStoreGraphLook,
+} from '../utils/storeGraphLooks';
+import {
+  clearStoreLookEdit,
+  saveStoreLookEdit,
+  useStoreLookEdits,
+} from '../utils/storeLookEdits';
 import '../styles/LookDesigner.scss';
 import {
   PALETTE_CHOICES,
   SettingRow,
   SettingSlider,
-  StopPicker,
   seedLookColours,
 } from './LookDesignerParts';
+import {
+  LookFlatColour,
+  LookGradientBar,
+  LookGradientChips,
+  type TLookGradientAxis,
+} from './LookGradient';
 
 interface ILookDesignerProps {
   onClose: () => void;
@@ -108,7 +126,10 @@ interface ILookDesignerProps {
 }
 
 /**
- * Build a look of your own.
+ * Change the look on the graph: one the member made, or a style FluidEQ
+ * ships (Ivan, 2026-12-11: "instead of new look let's have edit look, and
+ * then save will override it instead of creating a copy, but let's have a
+ * button to restore it to the very original", "also add save as copy").
  *
  * The looks that ship are all answers to the same question, and the settings
  * behind them — how many pieces, how fast it chases the music, painted or
@@ -122,105 +143,67 @@ interface ILookDesignerProps {
  * edge. A thumbnail would be a second analyser, a second animation loop and a
  * smaller, less honest picture.
  */
-const LookDesigner = ({ onClose, isClosing = false }: ILookDesignerProps) => {
+const LookEditor = ({
+  lookId,
+  onClose,
+  isClosing = false,
+}: ILookDesignerProps & { lookId: string }) => {
   const { t } = useTranslation();
-  // Where this panel started, worked out once.
-  //
-  // Opening it on a look the user made edits that look; opening it on one of
-  // the built-ins starts a new one from that form's own settings. Both are the
-  // obvious reading of "customise this", and which one applies is fixed at
-  // mount — recomputing it would turn the first edit into a different mode.
   const [origin] = useState(() => {
-    const id = getGraphLookId();
-    const existing = getCustomLook(id);
-    const isEditing = Boolean(existing);
-    const current = getResolvedLook();
-    /**
-     * Anything left half-built comes back — but only if it is half-built OF
-     * THIS LOOK.
-     *
-     * A reload or a crash in the middle of mixing a ramp should not cost the
-     * ramp, which is what this is for. Unconditionally, though, it hijacked
-     * every new look after it: a draft abandoned on Staircase months ago came
-     * back over whatever was on the graph, so the panel opened on the wrong
-     * form, under the wrong name, with the wrong settings — and "New look"
-     * quietly meant "that old look again".
-     *
-     * Matching the form and the palette is the difference between coming back
-     * to something and being dragged back to it.
-     */
-    const stored = existing ? null : readLookDraft();
-    const resumed =
-      stored &&
-      stored.style === current.style &&
-      stored.palette === current.palette
-        ? stored
-        : null;
-    // A new look starts from what is on the graph, not from the form's own
-    // defaults. Those differ the moment anything has been tuned — the border,
-    // the glow, a colour ramp — and starting from the defaults meant opening
-    // the panel changed the drawing before a single control had been touched.
-    // Every one of these settings belongs to the look, so the look is what the
-    // draft is taken from.
-    const look = existing ??
-      resumed ?? {
-        ...createDraftLook(current.style, current.palette),
-        tuning: { ...current.tuning },
-        colours: [...current.colours],
+    const existing = getCustomLook(lookId);
+    if (existing) {
+      return { look: existing, isOwn: true };
+    }
+    // A Store graph style, a theme's included: edited over the pack, on this
+    // computer only (`storeLookEdits.ts`), never copied or exported.
+    const pack = getOriginalStoreGraphLook(lookId);
+    if (pack) {
+      return {
+        look: getStoreGraphLook(lookId) ?? pack,
+        isOwn: false,
+        pack,
       };
+    }
+    const shown = standardLookDraft(getGraphLook(lookId));
+    // Left half-done by a reload or a crash, and of this look in this
+    // palette: it comes back. Closing the panel lets it go (below).
+    const stored = readLookDraft();
     return {
-      /**
-       * Left exactly as it is, EMPTY COLOURS INCLUDED.
-       *
-       * Empty means "the ones already on screen" — the trace's own colour, or
-       * the app's spectrum at its own offsets. The panel used to fill them in
-       * on open so the swatches had something to show, on the reasoning that
-       * seeing them is not a change to them. It is: the seeded stops are
-       * evenly spaced and the spectrum's are not, and the flat seed is a
-       * fixed colour where the drawing was using the curve's. So opening the
-       * panel repainted the graph before anything had been touched, which is
-       * the one thing this whole origin block exists to prevent.
-       *
-       * The swatches show the seed instead — see `shownColours` — and it is
-       * only written into the draft when somebody actually edits a stop.
-       */
-      look,
-      isEditing,
+      look:
+        stored &&
+        stored.style === shown.style &&
+        stored.palette === shown.palette
+          ? stored
+          : shown,
+      isOwn: false,
     };
   });
+  const { isOwn } = origin;
+  const pack = 'pack' in origin ? origin.pack : undefined;
   const [draft, setDraft] = useState<ICustomLook>(origin.look);
   const [importError, setImportError] = useState('');
 
-  // Follow the picker.
-  //
-  // Changing the look in the header while this is open re-forms the draft on
-  // whatever was chosen, so the arrows, the search and Space are how you walk
-  // the forms while building one. Only the form moves: the palette and the
-  // colours are this panel's business, and losing a ramp somebody had just
-  // mixed because they stepped to the next shape would be the opposite of
-  // helpful. The tuning does go, because it belongs to the geometry — see
-  // `rebaseDraftLook`.
-  const selectedLookId = useSelectedLookId();
-  useEffect(() => {
-    const custom = getCustomLook(selectedLookId);
-    const style = custom ? custom.style : getGraphLook(selectedLookId).style;
-    setDraft((current) => rebaseDraftLook(current, style));
-  }, [selectedLookId]);
-
   // Straight onto the real chart, every keystroke of it — and into storage with
-  // it, so the work survives a reload. Only for a look that is not saved yet:
-  // editing one that is already in the list has somewhere better to be kept.
+  // it, so the work survives a reload. Only for a style FluidEQ ships: a look
+  // of the member's own is in the list already.
   useEffect(() => {
     setLookDraft(draft);
-    if (!origin.isEditing) {
+    if (!isOwn && !pack) {
       writeLookDraft(draft);
     }
-  }, [draft, origin.isEditing]);
+  }, [draft, isOwn, pack]);
 
-  // Closing without saving puts the selection back. Registered separately from
-  // the push above so it runs once, at unmount, rather than between every pair
-  // of drafts.
-  useEffect(() => () => setLookDraft(null), []);
+  // Closed without saving, or another look picked: the selection is drawn
+  // again, as it is, and what was not saved is gone. Registered separately
+  // from the push above so it runs once, at unmount, rather than between
+  // every pair of drafts. A reload runs no unmount, so a draft outlives one.
+  useEffect(
+    () => () => {
+      setLookDraft(null);
+      clearLookDraft();
+    },
+    [],
+  );
 
   const tune = useCallback((patch: Partial<ILookTuning>) => {
     setDraft((current) => ({
@@ -230,81 +213,53 @@ const LookDesigner = ({ onClose, isClosing = false }: ILookDesignerProps) => {
   }, []);
 
   /**
-   * The stops as edited, which is not always the stops as stored.
-   *
-   * A look with no colours of its own is drawn in whatever is already on
-   * screen, and that is a real state worth keeping — so the draft holds the
-   * empty list and these three write the seeded ramp in the moment somebody
-   * changes one. Editing a stop is the act that turns "the ones on screen"
-   * into a set of colours; opening the panel is not.
+   * The gradient's points as edited. A look following the window's colours
+   * holds none, and the bar shows the window's set in their place; the first
+   * point somebody adds, moves or recolours writes that set in as the look's
+   * own — opening the panel never does (see `origin`).
    */
-  const editableColours = useCallback(
-    (current: ICustomLook) =>
-      current.colours.length
-        ? current.colours
-        : seedLookColours(windowColours(), current.style, current.palette),
-    [],
-  );
+  const setStops = useCallback((stops: ILookStop[]) => {
+    setDraft((current) => withLookStops(current, stops));
+  }, []);
 
-  const setColourAt = useCallback(
-    (index: number, colour: string) => {
-      setDraft((current) => {
-        const colours = editableColours(current).slice();
-        colours[index] = colour;
-        return { ...current, colours };
-      });
-    },
-    [editableColours],
-  );
+  /**
+   * A flat figure's one colour. Any gradient the draft holds stays beside it,
+   * for when the look is a gradient again (`recolourDraftLook`).
+   */
+  const setFlatColour = useCallback((colour: string) => {
+    setDraft((current) => ({ ...current, colours: [colour] }));
+  }, []);
 
-  const removeColourAt = useCallback(
-    (index: number) => {
-      setDraft((current) => ({
-        ...current,
-        colours: editableColours(current).filter((_colour, at) => at !== index),
-      }));
-    },
-    [editableColours],
-  );
-
-  /** Repeats the last colour, so a new stop starts where the ramp ended. */
-  const addColour = useCallback(() => {
-    setDraft((current) => {
-      const colours = editableColours(current);
-      return {
-        ...current,
-        colours: [...colours, colours[colours.length - 1] ?? windowPrimary()],
-      };
-    });
-  }, [editableColours]);
-
-  // Whether the mode the glow belongs to is actually running.
-  //
-  // Still the root class, the same single source of truth the drawing uses,
-  // rather than the euphoria store — which would need the rhythm streak passed
-  // in to answer, and this panel has no business knowing about that. Observed
-  // rather than read during render, though: switching the mode while the panel
-  // was open changed nothing here, because a DOM read is not something React
-  // re-runs, so these settings sat enabled over a mode that was off and
-  // disabled under one that was on.
-  const isEuphoric = useIsRootEuphoric();
+  const followWindow = useCallback(() => {
+    setDraft((current) => withLookStops(current, []));
+  }, []);
 
   const { tuning, style } = draft;
   const isDiscrete = isDiscreteGraphStyle(style);
   // Pieces and Gap are different questions — see `hasGraphGap`.
   const canGap = hasGraphGap(style);
-  // Whether painting this form draws anything at all — see `canGraphFill`.
-  // On the ones it does not, the choice below is not offered and the setting
-  // is read as stroked whatever an older saved look happens to hold.
-  const canFill = canGraphFill(style);
   // And whether it glows at all — see `canGraphGlow`.
   const canGlow = canGraphGlow(style);
-  const isFilled = canFill && tuning.filled;
+  // What else the form reads (`lookSettings.ts`). A row for a setting the
+  // form ignores is left out rather than greyed: a dead control invites "why
+  // can I not have that?", and the answer is the drawing's, not the user's.
+  const settings = lookSettingsOf(style);
+  const isFilled = settings.drawnAs && tuning.filled;
+  const showsFill = settings.drawnAs ? isFilled : settings.fill;
+  const showsWeight = settings.drawnAs ? !isFilled : settings.weight;
+  const showsTexture = printsLookTexture(style, tuning.filled);
   const fallbackName = t(`graph.styleName.${style}` as TranslationKey);
-  const isFull = !origin.isEditing && isCustomLookListFull();
+  const isFull = isCustomLookListFull();
+  // A style of FluidEQ's that is not as it ships, saved so or only here.
+  const hasEdit = useStyleEdits()[style] !== undefined;
+  // A Store pack's look that is not as it came, saved so or only here.
+  const hasPackEdit = useStoreLookEdits()[lookId] !== undefined;
+  const canRestore = pack
+    ? hasPackEdit || draft !== pack
+    : !isOwn && (hasEdit || draft.palette !== 'auto' || !isOriginalLook(draft));
   /**
-   * What the swatches draw: the draft's own stops, or the seed standing in
-   * for "the ones already on screen". Only the first is ever saved.
+   * What the colours show: the draft's own, or the window's standing in for
+   * "the ones already on screen". Only the first is ever saved.
    */
   const windowSet = useWindowColours();
   const followsWindow = draft.colours.length === 0;
@@ -317,45 +272,81 @@ const LookDesigner = ({ onClose, isClosing = false }: ILookDesignerProps) => {
   )?.hint;
   const paletteHint = paletteHintKey ? t(paletteHintKey) : '';
 
-  /**
-   * The ramp as a CSS gradient, running the way the graph will run it.
-   *
-   * A single colour is not a gradient and CSS will not accept one stop, so it
-   * is repeated — which paints the flat colour the figure will actually be.
-   */
-  const rampPreview = useMemo(() => {
-    if (!shownColours.length) {
-      return 'none';
-    }
-    const stops =
-      shownColours.length === 1
-        ? [shownColours[0], shownColours[0]]
-        : shownColours;
-    const direction =
-      resolveGraphPalette(draft.style, draft.palette) === 'level'
-        ? 'to top'
-        : 'to right';
-    return `linear-gradient(${direction}, ${stops.join(', ')})`;
-  }, [shownColours, draft.palette, draft.style]);
+  const resolvedPalette = resolveGraphPalette(draft.style, draft.palette);
+  const isFlat = resolvedPalette === 'signal';
+  // The bar always runs left to right; under it, what its ends mean on the
+  // graph — across the frequencies, or up from quiet to loud. Auto paints
+  // each form its own way, so its ends mean nothing in particular.
+  let axis: TLookGradientAxis;
+  if (draft.palette === 'rainbow') {
+    axis = 'frequency';
+  } else if (draft.palette === 'level' || draft.palette === 'heat') {
+    axis = 'loudness';
+  }
+  const windowStops = lookStopsFromColours(
+    seedLookColours(windowSet, draft.style, draft.palette),
+  );
+  // Points saved before points existed are their evenly spaced colours.
+  const ownStops = followsWindow
+    ? undefined
+    : (draft.stops ?? lookStopsFromColours(draft.colours));
 
   const handleSave = () => {
-    // A blank name is not an error — the placeholder has been showing what it
-    // will be called all along, so saving simply takes that.
-    const look: ICustomLook = {
-      ...draft,
-      name: normalizeLookName(draft.name) || fallbackName,
-    };
-    saveCustomLook(look);
-    setGraphLook(look.id);
-    // It is in the list now, and the list is the truth. Left behind, the
-    // half-built copy would come back over the top of it on the next new look.
-    clearLookDraft();
+    if (pack) {
+      saveStoreLookEdit(lookId, draft, pack);
+    } else if (isOwn) {
+      // A blank name is not an error — the placeholder has been showing what
+      // it will be called all along, so saving simply takes that.
+      saveCustomLook(
+        lookToKeep({
+          ...draft,
+          name: normalizeLookName(draft.name) || fallbackName,
+        }),
+      );
+    } else {
+      saveStyleEdit(draft);
+      setGraphPalette(draft.palette);
+    }
     onClose();
   };
 
+  /** A look of the member's own from what is on the graph, in the list. */
+  const handleSaveCopy = () => {
+    const typed = normalizeLookName(draft.name);
+    const copy = lookToKeep({
+      ...draft,
+      id: createCustomLookId(),
+      name: lookCopyName(typed || fallbackName, [
+        fallbackName,
+        ...getCustomLooks().map(({ name }) => name),
+      ]),
+    });
+    saveCustomLook(copy);
+    setGraphLook(copy.id);
+    onClose();
+  };
+
+  /** The style as FluidEQ ships it, at once: on the graph and in the list. */
+  const handleRestore = () => {
+    if (pack) {
+      clearStoreLookEdit(lookId);
+      setDraft(pack);
+      return;
+    }
+    clearStyleEdit(style);
+    setDraft((current) => ({
+      ...createDraftLook(style, 'auto', current.name),
+      id: current.id,
+    }));
+    setGraphPalette('auto');
+  };
+
   const handleDelete = () => {
+    // Off the graph in the same press, rather than drawn through the
+    // panel's exit: the look is gone, and the look the selection goes back
+    // to (`graphStyle.ts`) is the next thing drawn.
+    setLookDraft(null);
     deleteCustomLook(draft.id);
-    clearLookDraft();
     onClose();
   };
 
@@ -370,10 +361,10 @@ const LookDesigner = ({ onClose, isClosing = false }: ILookDesignerProps) => {
    * something the platform does in three lines.
    */
   const handleExport = () => {
-    const look: ICustomLook = {
+    const look = lookToKeep({
       ...draft,
       name: normalizeLookName(draft.name) || fallbackName,
-    };
+    });
     const url = URL.createObjectURL(
       new Blob([serializeLookFile([look])], { type: 'application/json' }),
     );
@@ -404,7 +395,6 @@ const LookDesigner = ({ onClose, isClosing = false }: ILookDesignerProps) => {
         // it rather than leaving two entries nobody can tell apart.
         looks.forEach(saveCustomLook);
         setGraphLook(looks[0].id);
-        clearLookDraft();
         onClose();
         return true;
       })
@@ -415,10 +405,10 @@ const LookDesigner = ({ onClose, isClosing = false }: ILookDesignerProps) => {
     <div
       className={`look-designer${isClosing ? ' is-closing' : ''}`}
       role="dialog"
-      aria-label={t(origin.isEditing ? 'look.edit' : 'look.create')}
+      aria-label={t('look.edit')}
     >
       <div className="look-designer__header">
-        <h2>{t(origin.isEditing ? 'look.edit' : 'look.new')}</h2>
+        <h2>{t('look.edit')}</h2>
         <DialogClose
           className="look-designer__close"
           label={t('look.close')}
@@ -458,10 +448,10 @@ const LookDesigner = ({ onClose, isClosing = false }: ILookDesignerProps) => {
                 aria-pressed={draft.palette === choice.value}
                 title={t(choice.hint)}
                 onClick={() =>
-                  // The stops belong to the palette and do not survive it — see
-                  // `recolourDraftLook` — and the new palette follows the
-                  // window's colours until somebody changes one: seeding them
-                  // here froze a look in the colours the window had that day.
+                  // The member's gradient survives the change — see
+                  // `recolourDraftLook` — and an untouched look goes on
+                  // following the window's colours: seeding them here froze a
+                  // look in the colours the window had that day.
                   setDraft((current) =>
                     recolourDraftLook(current, choice.value),
                   )
@@ -474,98 +464,74 @@ const LookDesigner = ({ onClose, isClosing = false }: ILookDesignerProps) => {
           <span className="look-designer__hint">{paletteHint}</span>
         </div>
 
-        <div className="look-designer__row">
+        <div className="look-designer__row look-designer__row--colours">
           <span className="look-designer__caption">
             <span>{t('look.colours')}</span>
-            <button
-              type="button"
-              className="look-designer__reset"
-              // Back to following the window's colours.
-              onClick={() =>
-                setDraft((current) => ({ ...current, colours: [] }))
-              }
-            >
-              {t('look.reset')}
-            </button>
           </span>
-          <div className="look-designer__swatches">
-            {shownColours.map((colour, index) => (
-              <StopPicker
-                // Keyed by position, which is what a stop actually is: the list
-                // is a ramp read from one end to the other, the same colour may
-                // legitimately appear twice, and nothing here ever reorders.
-                // Identity IS the index.
-                // eslint-disable-next-line react/no-array-index-key
-                key={index}
-                colour={colour}
-                index={index}
-                canRemove={shownColours.length > MIN_LOOK_COLOURS}
-                onChange={(next) => setColourAt(index, next)}
-                onRemove={() => removeColourAt(index)}
+          {isFlat ? (
+            <LookFlatColour
+              colour={shownColours[0] ?? windowPrimary()}
+              onChange={setFlatColour}
+            />
+          ) : (
+            <>
+              <LookGradientChips
+                windowStops={windowStops}
+                stops={ownStops}
+                onFollowWindow={followWindow}
+                onPick={setStops}
               />
-            ))}
-            {shownColours.length < getMaxLookColours(draft.palette) && (
-              <button
-                type="button"
-                className="look-designer__swatch-add"
-                aria-label={t('look.addColour')}
-                title={t('look.addColourHint')}
-                onClick={addColour}
-              >
-                +
-              </button>
-            )}
-          </div>
-          {/* The ramp, drawn the way the graph will run it — up for level,
-              across for the others — so the preview answers the same question
-              the palette does. */}
-          <span
-            className="look-designer__ramp"
-            style={{ backgroundImage: rampPreview }}
-          />
-          {followsWindow && (
+              <LookGradientBar
+                stops={ownStops ?? windowStops}
+                axis={axis}
+                onChange={setStops}
+              />
+            </>
+          )}
+          {(followsWindow || !isFlat) && (
             <span className="look-designer__hint">
-              {t('look.coloursFollowWindow')}
+              {followsWindow
+                ? t('look.coloursFollowWindow')
+                : t('look.gradientHint')}
             </span>
           )}
         </div>
 
-        <SettingRow
-          id="look-designer-columns"
-          label={t('look.pieces')}
-          value={isDiscrete ? String(tuning.columns) : '—'}
-          isDisabled={!isDiscrete}
-          hint={isDiscrete ? undefined : t('look.continuous')}
-        >
-          <SettingSlider
+        {isDiscrete && (
+          <SettingRow
             id="look-designer-columns"
-            min={MIN_GRAPH_COLUMNS}
-            max={MAX_GRAPH_COLUMNS}
-            value={tuning.columns}
-            isDisabled={!isDiscrete}
-            onChange={(columns) => tune({ columns })}
-          />
-        </SettingRow>
+            label={t('look.pieces')}
+            value={String(tuning.columns)}
+          >
+            <SettingSlider
+              id="look-designer-columns"
+              min={MIN_GRAPH_COLUMNS}
+              max={MAX_GRAPH_COLUMNS}
+              value={tuning.columns}
+              onChange={(columns) => tune({ columns })}
+            />
+          </SettingRow>
+        )}
 
         {/* Beside Pieces because it is the other half of the same question:
             how many, and how much room each one gets. Only for the forms made
             of columns — a curve has nothing to leave a gap between. */}
-        <SettingRow
-          id="look-designer-gap"
-          label={t('look.gap')}
-          value={canGap ? `${Math.round(tuning.gap * 100)}%` : '—'}
-          isDisabled={!canGap}
-        >
-          <SettingSlider
+        {canGap && (
+          <SettingRow
             id="look-designer-gap"
-            min={MIN_BAR_GAP}
-            max={MAX_BAR_GAP}
-            step={0.05}
-            value={tuning.gap}
-            isDisabled={!canGap}
-            onChange={(gap) => tune({ gap })}
-          />
-        </SettingRow>
+            label={t('look.gap')}
+            value={`${Math.round(tuning.gap * 100)}%`}
+          >
+            <SettingSlider
+              id="look-designer-gap"
+              min={MIN_BAR_GAP}
+              max={MAX_BAR_GAP}
+              step={0.05}
+              value={tuning.gap}
+              onChange={(gap) => tune({ gap })}
+            />
+          </SettingRow>
+        )}
 
         <SettingRow
           id="look-designer-attack"
@@ -611,7 +577,7 @@ const LookDesigner = ({ onClose, isClosing = false }: ILookDesignerProps) => {
             pair of pills invites the question "why can I not have that?", and
             the answer — a hatch has no inside to paint — is a property of the
             drawing rather than of anything the user did. */}
-        {canFill ? (
+        {settings.drawnAs ? (
           <div className="look-designer__row">
             <span className="look-designer__caption">
               <span>{t('look.drawnAs')}</span>
@@ -641,11 +607,10 @@ const LookDesigner = ({ onClose, isClosing = false }: ILookDesignerProps) => {
           </div>
         ) : null}
 
-        {/* One control, because only one of the two ever applies: a painted
+        {/* One of the two where the form has the choice above: a painted
             figure has no stroke to widen and a stroked one has nothing to set
-            the opacity of. Showing both would leave a dead slider on screen
-            whichever way the choice above went. */}
-        {isFilled ? (
+            the opacity of. A form with no such choice shows each it reads. */}
+        {showsFill && (
           <SettingRow
             id="look-designer-fill"
             label={t('look.fill')}
@@ -660,7 +625,8 @@ const LookDesigner = ({ onClose, isClosing = false }: ILookDesignerProps) => {
               onChange={(fillOpacity) => tune({ fillOpacity })}
             />
           </SettingRow>
-        ) : (
+        )}
+        {showsWeight && (
           <SettingRow
             id="look-designer-width"
             label={t('look.weight')}
@@ -679,128 +645,86 @@ const LookDesigner = ({ onClose, isClosing = false }: ILookDesignerProps) => {
         {/* Only where there is an inside to print on. A stroked figure has
             none, and the row would be a dead one — the same reason the
             filled/stroked pair above is hidden rather than greyed. */}
-        {isFilled ? (
+        {showsTexture ? (
           <LookTextureRow
             texture={tuning.texture}
             image={tuning.textureImage}
-            onChange={({ texture, textureImage }) =>
-              tune({ texture, textureImage })
-            }
+            fit={tuning.textureFit}
+            pictureSize={tuning.textureSize}
+            patternSize={tuning.patternSize}
+            moves={tuning.textureMotion}
+            onChange={tune}
           />
         ) : null}
 
-        {/* The display slope. Only on the measuring views, because it tips a
-            frequency display and the others do not draw one — offered on a
-            scene it would be a control that visibly does nothing. */}
-        {hasGraphTilt(style) ? (
-          <div className="look-designer__row">
-            <span className="look-designer__caption">
-              <span>{t('look.tilt')}</span>
-              <small>{t('look.tiltHint')}</small>
-            </span>
-            <div
-              className="look-designer__choice"
-              role="group"
-              aria-label={t('look.tilt')}
-            >
-              {GRAPH_TILTS.map((choice) => (
-                <button
-                  key={choice}
-                  type="button"
-                  className={`look-designer__pill${
-                    tuning.tilt === choice ? ' is-on' : ''
-                  }`}
-                  aria-pressed={tuning.tilt === choice}
-                  // Five pills each carrying "dB/oct" overflowed the panel
-                  // and cut the last one in half, so the unit is said once
-                  // in the hint and spelled out for a reader here.
-                  aria-label={
-                    choice === 0
-                      ? t('look.off')
-                      : t('look.tiltValue', { value: choice })
-                  }
-                  onClick={() => tune({ tilt: choice })}
-                >
-                  {choice === 0 ? t('look.off') : String(choice)}
-                </button>
-              ))}
-            </div>
-          </div>
-        ) : null}
+        {/* How the figure is built up and how it answers the music: the
+            body's rows only while there is a body to cut and light. */}
+        <LookFinishRows
+          tuning={tuning}
+          showsBody={settings.finishBody && isFilled}
+          showsMusic={settings.finishMusic}
+          onChange={tune}
+        />
 
         {/* One figure or two. Left above the line and right below it, which
             is the only way a hard-panned mix or a channel that has dropped
             out can be seen at all. */}
-        <div className="look-designer__row">
-          <span className="look-designer__caption">
-            <span>{t('look.channels')}</span>
-          </span>
-          <div
-            className="look-designer__choice"
-            role="group"
-            aria-label={t('look.channels')}
-          >
-            {GRAPH_CHANNELS.map((choice) => (
-              <button
-                key={choice}
-                type="button"
-                className={`look-designer__pill${
-                  tuning.channels === choice ? ' is-on' : ''
-                }`}
-                aria-pressed={tuning.channels === choice}
-                onClick={() => tune({ channels: choice })}
-              >
-                {t(`look.channels.${choice}` as TranslationKey)}
-              </button>
-            ))}
+        {settings.channels && (
+          <div className="look-designer__row">
+            <span className="look-designer__caption">
+              <span>{t('look.channels')}</span>
+            </span>
+            <div
+              className="look-designer__choice"
+              role="group"
+              aria-label={t('look.channels')}
+            >
+              {GRAPH_CHANNELS.map((choice) => (
+                <button
+                  key={choice}
+                  type="button"
+                  className={`look-designer__pill${
+                    tuning.channels === choice ? ' is-on' : ''
+                  }`}
+                  aria-pressed={tuning.channels === choice}
+                  onClick={() => tune({ channels: choice })}
+                >
+                  {t(`look.channels.${choice}` as TranslationKey)}
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
+        )}
 
         {/* The glow: the figure's own light, in any mode. It lived under the
             rainbow heading and was disabled outside the mode, which made it a
             dead slider on every ordinary look; the halo is the figure's own
             colour and has nothing to do with the hue sweep. */}
-        <SettingRow
-          id="look-designer-glow"
-          label={t('look.glow')}
-          value={
-            canGlow && tuning.glow > 0
-              ? `${Math.round(tuning.glow * 100)}%`
-              : t('look.off')
-          }
-          isDisabled={!canGlow}
-          hint={canGlow ? t('look.glowHint') : t('look.glowNotForForm')}
-        >
-          <SettingSlider
+        {canGlow && (
+          <SettingRow
             id="look-designer-glow"
-            min={MIN_GLOW}
-            max={MAX_GLOW}
-            step={0.05}
-            value={canGlow ? tuning.glow : 0}
-            isDisabled={!canGlow}
-            onChange={(glow) => tune({ glow })}
-          />
-        </SettingRow>
+            label={t('look.glow')}
+            value={
+              tuning.glow > 0
+                ? `${Math.round(tuning.glow * 100)}%`
+                : t('look.off')
+            }
+            hint={t('look.glowHint')}
+          >
+            <SettingSlider
+              id="look-designer-glow"
+              min={MIN_GLOW}
+              max={MAX_GLOW}
+              step={0.05}
+              value={tuning.glow}
+              onChange={(glow) => tune({ glow })}
+            />
+          </SettingRow>
+        )}
 
-        {/* What the mode does to this look, gathered under its own heading.
-
-            The border and its weight do nothing at all outside euphoria, and
-            scattered among the settings that always apply they read as broken
-            rather than as conditional. Under a heading in the mode's own
-            colour they read as what they are: a section that belongs to
-            something else.
-
-            Greyed rather than hidden when the mode is off, because a control
-            that vanishes takes its explanation with it — "why is there no
-            border setting" is a worse question than "why is this one
-            disabled", and the second answers itself in the hint underneath. */}
-        <p className="look-designer__group">{t('look.rainbow')}</p>
-
-        <div
-          className={`look-designer__row look-designer__row--switch${
-            isEuphoric ? '' : ' is-disabled'
-          }`}
-        >
+        {/* The border rings the graph in the window's colours, always:
+            it waited on Colourful mode, which has no switch any more. */}
+        <div className="look-designer__row look-designer__row--switch">
           <div className="look-designer__caption">
             <label htmlFor="look-designer-border">
               {t('look.rainbowBorder')}
@@ -809,30 +733,30 @@ const LookDesigner = ({ onClose, isClosing = false }: ILookDesignerProps) => {
               id="look-designer-border"
               ariaLabel={t('look.rainbowBorder')}
               isOn={tuning.border}
-              isDisabled={!isEuphoric}
+              isDisabled={false}
               handleToggle={() => tune({ border: !tuning.border })}
             />
           </div>
           <span className="look-designer__hint">
-            {isEuphoric ? t('look.rainbowBorderHint') : t('look.needsRainbow')}
+            {t('look.rainbowBorderHint')}
           </span>
         </div>
 
-        <SettingRow
-          id="look-designer-border-width"
-          label={t('look.borderWeight')}
-          value={`${tuning.borderWidth} px`}
-          isDisabled={!isEuphoric || !tuning.border}
-        >
-          <SettingSlider
+        {tuning.border && (
+          <SettingRow
             id="look-designer-border-width"
-            min={MIN_BORDER_WIDTH}
-            max={MAX_BORDER_WIDTH}
-            value={tuning.borderWidth}
-            isDisabled={!isEuphoric || !tuning.border}
-            onChange={(borderWidth) => tune({ borderWidth })}
-          />
-        </SettingRow>
+            label={t('look.borderWeight')}
+            value={`${tuning.borderWidth} px`}
+          >
+            <SettingSlider
+              id="look-designer-border-width"
+              min={MIN_BORDER_WIDTH}
+              max={MAX_BORDER_WIDTH}
+              value={tuning.borderWidth}
+              onChange={(borderWidth) => tune({ borderWidth })}
+            />
+          </SettingRow>
+        )}
 
         {/* One switch, where there used to be five rows.
             "Lit peaks", "Fill peaks", "Peak position", "Mark" — eighteen
@@ -843,36 +767,48 @@ const LookDesigner = ({ onClose, isClosing = false }: ILookDesignerProps) => {
             yes or no and wears the form's own mark. The fields behind the
             other four remain in the tuning so every saved look still
             loads and still draws exactly as it did. */}
-        <div className="look-designer__row look-designer__row--switch">
-          <div className="look-designer__caption">
-            <label htmlFor="look-designer-accents">{t('look.litPeaks')}</label>
-            <Switch
-              id="look-designer-accents"
-              ariaLabel={t('look.litPeaks')}
-              isOn={tuning.accents}
-              isDisabled={false}
-              handleToggle={() => tune({ accents: !tuning.accents })}
-            />
+        {settings.litPeaks && (
+          <div className="look-designer__row look-designer__row--switch">
+            <div className="look-designer__caption">
+              <label htmlFor="look-designer-accents">
+                {t('look.litPeaks')}
+              </label>
+              <Switch
+                id="look-designer-accents"
+                ariaLabel={t('look.litPeaks')}
+                isOn={tuning.accents}
+                isDisabled={false}
+                handleToggle={() => tune({ accents: !tuning.accents })}
+              />
+            </div>
           </div>
-        </div>
+        )}
 
-        {/* The label is the row, so the field it names is inside it. */}
-        <label className="look-designer__row" htmlFor="look-designer-name">
-          <span className="look-designer__caption">
-            <span>{t('look.name')}</span>
-          </span>
-          <input
-            id="look-designer-name"
-            className="look-designer__name"
-            type="text"
-            value={draft.name}
-            maxLength={MAX_LOOK_NAME_LENGTH}
-            placeholder={fallbackName}
-            onChange={(event) =>
-              setDraft((current) => ({ ...current, name: event.target.value }))
-            }
-          />
-        </label>
+        {/* The label is the row, so the field it names is inside it. A
+            pack's look keeps the pack's name and makes no copy to name. */}
+        {!pack && (
+          <label className="look-designer__row" htmlFor="look-designer-name">
+            <span className="look-designer__caption">
+              {/* A style keeps FluidEQ's own name; what is typed names a
+                copy of it. */}
+              <span>{t(isOwn ? 'look.name' : 'look.copyName')}</span>
+            </span>
+            <input
+              id="look-designer-name"
+              className="look-designer__name"
+              type="text"
+              value={draft.name}
+              maxLength={MAX_LOOK_NAME_LENGTH}
+              placeholder={fallbackName}
+              onChange={(event) =>
+                setDraft((current) => ({
+                  ...current,
+                  name: event.target.value,
+                }))
+              }
+            />
+          </label>
+        )}
       </div>
 
       {importError && (
@@ -881,83 +817,152 @@ const LookDesigner = ({ onClose, isClosing = false }: ILookDesignerProps) => {
         </p>
       )}
 
-      {/* One row.
-
-          These were two rows of wide buttons, which in a 252px panel is a
-          block of furniture at the bottom of a pane that exists to show a
-          drawing. Only Save is worth a word — it is the one with a consequence
-          — so the rest become squares, each with a title and a label for
-          anything that is not reading the picture. */}
-      <div className="look-designer__actions">
-        <button
-          type="button"
-          className="look-designer__icon"
-          onClick={() => tune(getDefaultTuning(style))}
-          aria-label={t('look.resetAll')}
-          title={t('look.resetAllHint')}
-        >
-          <svg viewBox="0 0 16 16" aria-hidden>
-            <path d="M13 8a5 5 0 1 1-1.6-3.7M13 2v3h-3" />
-          </svg>
-        </button>
-        <button
-          type="button"
-          className="look-designer__icon"
-          onClick={handleExport}
-          aria-label={t('look.export')}
-          title={t('look.exportHint')}
-        >
-          <svg viewBox="0 0 16 16" aria-hidden>
-            <path d="M8 10V2M5 5l3-3 3 3M3 11v2a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-2" />
-          </svg>
-        </button>
-        <label
-          className="look-designer__icon"
-          htmlFor="look-designer-import"
-          title={t('look.import')}
-        >
-          <svg viewBox="0 0 16 16" aria-hidden>
-            <path d="M8 2v8M5 7l3 3 3-3M3 11v2a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-2" />
-          </svg>
-          <input
-            id="look-designer-import"
-            type="file"
-            accept="application/json,.json"
-            aria-label={t('look.import')}
-            onChange={(event) => {
-              const [file] = Array.from(event.target.files ?? []);
-              // Cleared, or choosing the same file twice in a row does nothing
-              // the second time: the value has not changed, so no event fires.
-              // eslint-disable-next-line no-param-reassign
-              event.target.value = '';
-              handleImport(file);
-            }}
-          />
-        </label>
-        {origin.isEditing && (
+      {/* One line (Ivan, 2026-12-14: "wtf is all this make one nice bottom
+          line with icons"): the tools as squares at the left, each with a
+          title and an accessible name; what becomes of the look at the right,
+          Save as copy quiet and Save loud, each with its glyph. Save as copy
+          keeps its word where the panel is wide and is a square where it is
+          not; Save always says its word, the one key with a consequence. */}
+      <div className="look-designer__footer">
+        <div className="look-designer__tools">
+          {!isOwn && (
+            <button
+              type="button"
+              className="look-designer__icon"
+              onClick={handleRestore}
+              disabled={!canRestore}
+              aria-label={t('look.restore')}
+              title={t('look.restoreHint')}
+            >
+              <svg viewBox="0 0 16 16" aria-hidden>
+                <path d="M3 8a5 5 0 1 0 1.6-3.7M3 2v3h3" />
+              </svg>
+            </button>
+          )}
+          {isOwn && (
+            <button
+              type="button"
+              className="look-designer__icon"
+              onClick={() => tune(getDefaultTuning(style))}
+              aria-label={t('look.resetAll')}
+              title={t('look.resetAllHint')}
+            >
+              <svg viewBox="0 0 16 16" aria-hidden>
+                <path d="M13 8a5 5 0 1 1-1.6-3.7M13 2v3h-3" />
+              </svg>
+            </button>
+          )}
+          {/* A pack is the Store's: no file of it, and nothing read over it. */}
+          {!pack && (
+            <>
+              <button
+                type="button"
+                className="look-designer__icon"
+                onClick={handleExport}
+                aria-label={t('look.export')}
+                title={t('look.exportHint')}
+              >
+                <svg viewBox="0 0 16 16" aria-hidden>
+                  <path d="M8 10V2M5 5l3-3 3 3M3 11v2a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-2" />
+                </svg>
+              </button>
+              <label
+                className="look-designer__icon"
+                htmlFor="look-designer-import"
+                title={t('look.import')}
+              >
+                <svg viewBox="0 0 16 16" aria-hidden>
+                  <path d="M8 2v8M5 7l3 3 3-3M3 11v2a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-2" />
+                </svg>
+                <input
+                  id="look-designer-import"
+                  type="file"
+                  accept="application/json,.json"
+                  aria-label={t('look.import')}
+                  onChange={(event) => {
+                    const [file] = Array.from(event.target.files ?? []);
+                    // Cleared, or choosing the same file twice in a row does nothing
+                    // the second time: the value has not changed, so no event fires.
+                    // eslint-disable-next-line no-param-reassign
+                    event.target.value = '';
+                    handleImport(file);
+                  }}
+                />
+              </label>
+            </>
+          )}
+          {isOwn && (
+            <button
+              type="button"
+              className="look-designer__icon look-designer__icon--danger"
+              onClick={handleDelete}
+              aria-label={t('look.delete')}
+              title={t('look.delete')}
+            >
+              <svg viewBox="0 0 16 16" aria-hidden>
+                <path d="M3 4h10M6.5 4V2.5h3V4M4.5 4l.5 9h6l.5-9M6.5 6.5v4M9.5 6.5v4" />
+              </svg>
+            </button>
+          )}
+        </div>
+        <div className="look-designer__commit">
+          {!pack && (
+            <button
+              type="button"
+              className="button small subtle look-designer__copy"
+              onClick={handleSaveCopy}
+              disabled={isFull}
+              title={t(isFull ? 'look.full' : 'look.saveCopyHint')}
+            >
+              <svg viewBox="0 0 16 16" fill="none" aria-hidden>
+                <rect x="5.5" y="5.5" width="8" height="8" rx="1.5" />
+                <path d="M10.5 3.5v-.5a1 1 0 0 0-1-1H3.5a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h.5" />
+              </svg>
+              <span className="look-designer__word">{t('look.saveCopy')}</span>
+            </button>
+          )}
           <button
             type="button"
-            className="look-designer__icon look-designer__icon--danger"
-            onClick={handleDelete}
-            aria-label={t('look.delete')}
-            title={t('look.delete')}
+            className="button small look-designer__save"
+            onClick={handleSave}
+            title={t('look.saveHint')}
           >
-            <svg viewBox="0 0 16 16" aria-hidden>
-              <path d="M3 4h10M6.5 4V2.5h3V4M4.5 4l.5 9h6l.5-9M6.5 6.5v4M9.5 6.5v4" />
+            <svg viewBox="0 0 16 16" fill="none" aria-hidden>
+              <path d="M3.5 8.5l3 3 6-7" />
             </svg>
+            {t('look.save')}
           </button>
-        )}
-        <button
-          type="button"
-          className="button small look-designer__save"
-          onClick={handleSave}
-          disabled={isFull}
-          title={isFull ? t('look.full') : t('look.saveHint')}
-        >
-          {t('look.save')}
-        </button>
+        </div>
       </div>
     </div>
+  );
+};
+
+/**
+ * The editor on the look selected, whichever that is: the picker, the arrows
+ * and Space go on walking the looks while it is open, and each is edited as
+ * itself. It used to carry one draft from form to form, colours and all,
+ * which a Save that changes the style would have written over every style
+ * somebody only walked past.
+ *
+ * Not on the panel's way out. A Delete, a copy or an Import moves the
+ * selection as it closes the panel, and followed, the leaving panel opened
+ * on the look the selection went to and drew it as a draft for the length of
+ * the exit. Reopened mid-exit, it follows again.
+ */
+const LookDesigner = ({ onClose, isClosing = false }: ILookDesignerProps) => {
+  const selectedLookId = useSelectedLookId();
+  const [lookId, setLookId] = useState(selectedLookId);
+  if (!isClosing && lookId !== selectedLookId) {
+    setLookId(selectedLookId);
+  }
+  return (
+    <LookEditor
+      key={lookId}
+      lookId={lookId}
+      onClose={onClose}
+      isClosing={isClosing}
+    />
   );
 };
 

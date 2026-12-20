@@ -16,6 +16,7 @@ import { dspPresetSettings } from 'common/dsp/presets';
 import type { TAudioEngine } from 'common/audioEngine';
 import type { IAudioDevice, IVoicingSettings } from 'common/constants';
 import RackFollowsEngine from 'renderer/dsp/RackFollowsEngine';
+import { returnRackWithPreset } from 'renderer/dsp/presetRackWithChip';
 import { holdRackForApo, rackHeldForApo } from 'renderer/dsp/rackHeldForApo';
 import { applyDspSettings, readDspSettings } from 'renderer/dsp/store';
 import { FluidEqProviderWrapper } from 'renderer/utils/FluidEqContext';
@@ -60,12 +61,13 @@ const editing = (device: IAudioDevice | undefined, generation = 1) =>
 const mount = (
   voicing: IVoicingSettings | undefined,
   refreshState = defaultContext.refreshState,
+  bypassed = defaultContext.bypassed,
 ) => {
   const view = (engine: TAudioEngine | null) => {
     mockEngine = engine;
     return (
       <FluidEqProviderWrapper
-        value={{ ...defaultContext, voicing, refreshState }}
+        value={{ ...defaultContext, voicing, refreshState, bypassed }}
       >
         <RackFollowsEngine />
       </FluidEqProviderWrapper>
@@ -176,4 +178,30 @@ it('puts a held rack back on only for the preset it held', () => {
   expect(readDspSettings().enabled).toBe(false);
   // The switch home ends the hold whether or not it matched.
   expect(rackHeldForApo()).toBeUndefined();
+});
+
+/**
+ * A preset silenced on its chip in the Curves menu is out whole, curve and
+ * rack (`presetRackWithChip.ts`). The switch home used to put the held rack
+ * back on behind a chip drawn switched off; it stays out, and comes back
+ * with the chip, whole.
+ */
+it('keeps a held rack out while its preset is silenced on its chip, for the chip to return', () => {
+  applyDspSettings(GAMING);
+  const { rerender, view } = mount(PLAYING, undefined, ['voicing']);
+  rerender(view('fluid'));
+  rerender(view('apo'));
+  expect(rackHeldForApo()).toBe('gaming');
+
+  rerender(view('fluid'));
+  expect(readDspSettings().enabled).toBe(false);
+  expect(rackHeldForApo()).toBeUndefined();
+
+  returnRackWithPreset({
+    outputId: '',
+    presetId: 'gaming',
+    engine: 'fluid',
+    holdsForApo: true,
+  });
+  expect(readDspSettings()).toEqual(GAMING);
 });

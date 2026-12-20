@@ -14,8 +14,10 @@ export const STORE_FILENAME = 'library.sqlite';
  * that an existing file needs moving to, and move it in `migrateStore`.
  *
  * 2: album keys joined with U+001F, not NUL (`albumKey`).
+ * 3: every song's artist credits (`track_credits`), for the artist page.
+ * 4: which files are second copies of a song on their album (`album_copy`).
  */
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 4;
 
 export const SCHEMA = `
   CREATE TABLE IF NOT EXISTS meta (
@@ -74,7 +76,11 @@ export const SCHEMA = `
     sort_artist TEXT NOT NULL,
     sort_album TEXT NOT NULL,
     sort_shelf_artist TEXT NOT NULL,
-    scan_mark INTEGER NOT NULL DEFAULT 0
+    scan_mark INTEGER NOT NULL DEFAULT 0,
+    -- A second file of a song its album already has (\`markAlbumCopies\`):
+    -- worked out from the other columns whenever the album's summary is,
+    -- never written by a scan.
+    album_copy INTEGER NOT NULL DEFAULT 0
   );
   CREATE INDEX IF NOT EXISTS tracks_root ON tracks (root_id);
   CREATE INDEX IF NOT EXISTS tracks_path ON tracks (path);
@@ -96,7 +102,34 @@ export const SCHEMA = `
     PRIMARY KEY (track_id, genre_id)
   );
   CREATE INDEX IF NOT EXISTS track_genres_genre ON track_genres (genre_id);
+  -- Every artist a song credits (\`trackCredits\`): its album artist and each
+  -- name of its own artist line, so an artist's page lists the songs they
+  -- are a guest on as well as their own, read off an index. \`on_album\` is a
+  -- credit for the record itself, which is what files its album under them.
+  CREATE TABLE IF NOT EXISTS track_credits (
+    track_id TEXT NOT NULL,
+    credit_key TEXT NOT NULL,
+    credit_name TEXT NOT NULL,
+    on_album INTEGER NOT NULL,
+    PRIMARY KEY (track_id, credit_key)
+  );
+  CREATE INDEX IF NOT EXISTS track_credits_key ON track_credits (credit_key, on_album);
+  -- The Library's Plays column (notePlayed), in a table of its own rather
+  -- than columns on tracks: an older file gains it the way it gains every
+  -- table here, by CREATE IF NOT EXISTS, with no ALTER and no migration step
+  -- that could fail half-way and leave the songs table unreadable. A song
+  -- with no row has never been heard. Keyed by the song's id, so a rescan
+  -- that rewrites the song keeps its count, as it keeps its loudness.
+  CREATE TABLE IF NOT EXISTS track_plays (
+    track_id TEXT PRIMARY KEY,
+    play_count INTEGER NOT NULL,
+    last_played_at REAL NOT NULL
+  );
 `;
+
+/** One of a song's credits (`trackCredits`), written after its old ones go. */
+export const CREDIT_INSERT =
+  'INSERT OR IGNORE INTO track_credits (track_id, credit_key, credit_name, on_album) VALUES (?, ?, ?, ?)';
 
 export const TRACK_UPSERT = `
   INSERT INTO tracks (
@@ -167,6 +200,10 @@ export const TRACK_UPSERT = `
     sort_artist = excluded.sort_artist,
     sort_album = excluded.sort_album,
     sort_shelf_artist = excluded.sort_shelf_artist,
+    -- Worked out again for the album it is now on, in the same transaction
+    -- (\`markAlbumCopies\`); cleared here so a song that left its album for
+    -- an untagged bucket, which is never re-marked, takes no mark with it.
+    album_copy = 0,
     -- A row published before it is confirmed (discovery's provisional rows,
     -- a dropped file) must not un-confirm one a scan already confirmed.
     scan_mark = MAX(tracks.scan_mark, excluded.scan_mark)

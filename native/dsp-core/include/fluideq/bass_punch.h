@@ -130,7 +130,10 @@ typedef struct FeqBassPunch {
 /** Longest bloom delay in samples at this rate, which sizes every line. */
 uint32_t feq_bass_punch_bloom_capacity(double sample_rate);
 
-/** The fixed dry-path alignment also runs while the stage is bypassed. */
+/**
+ * The fixed dry-path alignment, whenever the stage is run: the rack does not
+ * run it at all while it is off (`chain_bass_punch_idle`).
+ */
 uint32_t feq_bass_punch_latency_frames(double sample_rate);
 
 /**

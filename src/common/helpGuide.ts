@@ -82,9 +82,6 @@ export type THelpStill = Extract<
   { readonly still: string }
 >['still'];
 
-/** Every capture the guide names, shown or stood in for. */
-export type THelpImage = THelpPicture | THelpStill;
-
 /** Every live figure, by its drawing's name (`help/live/helpLiveFigures`). */
 export type THelpLiveId = Extract<
   TGuideFigure,

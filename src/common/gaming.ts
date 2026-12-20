@@ -18,6 +18,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import type { IDspSettings, IEqSettings } from './dsp/chain';
+import type { IVoicingSettings } from './constants';
 import {
   FOOTSTEPS_PRESETS,
   footstepsPresetOf,
@@ -25,6 +26,8 @@ import {
   TFootstepsPresetGroup,
 } from './dsp/footstepsPresets';
 import type { TRoomPresetId } from './dsp/roomPresets';
+import type { ITone } from './tone';
+import type { IPresetForumPost } from './userPresetsFile';
 
 /** A ready-made profile's id: its Game filter preset's, prefixed. */
 const READY = 'ready:';
@@ -250,6 +253,66 @@ export interface IYoursGamingProfile {
   /** Milliseconds since the epoch. */
   savedAt: number;
   summary?: IYoursSoundSummary;
+  /** Taken from somebody's post in Community: whose, and which post. */
+  people?: IGamingPeopleSource;
+  /**
+   * False for a profile a game keeps after Use on a Community one: it plays
+   * for that game and stays out of Yours until Add to Yours. Absent is true,
+   * which every profile saved before Community is.
+   */
+  listed?: boolean;
+  /** The listener's own post of it in Community, as presets keep theirs. */
+  forumPost?: IGamingForumPost;
+}
+
+/**
+ * A profile's post, with what the poster chose to send in it: Update in
+ * Community sends the profile's new sound with the same choices, and only a
+ * sound changed under those choices offers it.
+ */
+export interface IGamingForumPost extends IPresetForumPost {
+  /** Absent is true: the Room went with it. */
+  room?: boolean;
+  /** Absent is false: the correction stayed home. */
+  headphone?: boolean;
+  madeFor?: string[];
+}
+
+/** The Community post a profile came from. */
+export interface IGamingPeopleSource {
+  /** The discussion's number on GitHub. */
+  post: number;
+  /** Its poster's GitHub login. */
+  author: string;
+}
+
+/** Whether a profile shows in Yours (`IYoursGamingProfile.listed`). */
+export const isListedGamingProfile = (profile: IYoursGamingProfile): boolean =>
+  profile.listed !== false;
+
+/**
+ * What a game's copy plays on this output, for the page to show while that
+ * sound is not the one on (Ivan, 2026-11-19: "is too empty"). A game's sound
+ * is edited only while it plays, so the page cannot read it from the window's
+ * live state then; main reads it from the copy, or makes it from the seed
+ * exactly as the first load would, so a game never played shows what it will
+ * sound like.
+ */
+export interface IGameCopySound {
+  dsp: IDspSettings;
+  /** The Preset layer's preset id (`dsp:` taken off): a game curve or a chain. */
+  curveId?: string;
+  /**
+   * What that curve does at the canonical rack's fifteen frequencies, at the
+   * strength it plays at (`curveGainsOf`), for the page to draw it as
+   * played, tuned or not. Absent from a main older than the Curve filter.
+   */
+  curveGains?: number[];
+  /** Your EQ's bands that are on and do something. */
+  bands: number;
+  tone: ITone;
+  /** Whether a headphone correction or an impulse plays under the curve. */
+  hasCorrection: boolean;
 }
 
 export const GAMING_PROFILE_NAME_MAX = 60;
@@ -263,6 +326,14 @@ export const gamingProfileName = (name: string): string | undefined => {
 /** Which game's copy the playing output has on, if any. */
 export interface IGameSoundState {
   gameId?: string;
+  /** The sound main actually put on, for a switch notice to name it without
+   * racing the renderer's later output-state refresh. Internal copy names
+   * are never shown; the Preset layer or the game's chosen name labels them. */
+  profile?: {
+    name?: string;
+    voicing?: IVoicingSettings;
+    voicingBypassed?: boolean;
+  };
   /**
    * The rack of the music sound waiting for the game to end, for the DSP
    * page to say what is paused: its preset's name and the stages it plays.

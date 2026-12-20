@@ -6,7 +6,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import type { NumberValue } from 'd3';
 import { MAX_GAIN, MIN_GAIN } from 'common/constants';
-import { GRAPH_END, IChartPointData } from './ChartController';
+import { IChartPointData } from './ChartController';
+import { SPECTRUM_END } from './graphFrequencyRanges';
 import {
   createGraphBandLayout,
   createGraphFrequencyAxis,
@@ -70,6 +71,15 @@ export const writeGraphPoints = (
 };
 
 /**
+ * A graph point's height (`writeGraphPoints`) on a scene's forty-decibel
+ * scale instead: the programme's peak still on `MAX_GAIN`, one plot unit a
+ * decibel, so `MIN_GAIN` is forty under it (`fillSpectrumTexels`). What a
+ * scene is handed the graphs' own measurement on (`sceneSpectrumFullLive.ts`).
+ */
+export const sceneGainOfGraphPoint = (plotted: number): number =>
+  MAX_GAIN + (plotted - MAX_GAIN) / PLOT_PER_ANALYZER_DB;
+
+/**
  * The right-hand scale's numbers while the graphs' analyser is what is drawn:
  * decibels below the programme's peak, `GRAPH_ANALYZER_RANGE_DB` deep.
  * Module scope for the reason `levelTickFormat` is.
@@ -94,8 +104,8 @@ export const lowBandFftSize = (sampleRate: number): number =>
  * axis: a figure that rests on the floor rather than leaving the graph.
  */
 export const GRAPH_SILENT_POINTS: readonly IChartPointData[] = Object.freeze(
-  createGraphFrequencyAxis(GRAPH_END * 2).map((frequency) =>
-    Object.freeze({ x: frequency, y: MIN_GAIN }),
+  createGraphFrequencyAxis(SPECTRUM_END * 2, undefined, SPECTRUM_END).map(
+    (frequency) => Object.freeze({ x: frequency, y: MIN_GAIN }),
   ),
 );
 
@@ -131,6 +141,7 @@ export const createLiveGraphBand = (
       context.sampleRate,
       fastFftSize,
       lowAnalyser.fftSize,
+      { top: SPECTRUM_END },
     ),
     lowAnalyser,
     lowData: new Float32Array(lowAnalyser.frequencyBinCount),

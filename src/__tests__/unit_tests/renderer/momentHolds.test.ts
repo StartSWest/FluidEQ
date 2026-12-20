@@ -31,38 +31,20 @@ interface IHold {
 
 const HOLDS: IHold[] = [
   {
-    sheet: 'RhythmGame.scss',
-    selector: '.rhythm-game__verdict-text.is-held',
-    name: 'rhythm-verdict-hold',
-    duration: '900ms',
-  },
-  {
-    sheet: 'ShareScore.scss',
-    selector: '.share-score__confirmed',
-    name: 'share-score-copied',
-    duration: '1.6s',
-  },
-  {
     sheet: 'Support.scss',
     selector: '.support-method__confirmed',
     name: 'support-copied',
     duration: '2s',
   },
   {
-    sheet: 'Support.scss',
-    selector: '.support-pet-tap__mood',
-    name: 'support-pet-mood',
-    duration: '700ms',
-  },
-  {
-    sheet: 'MainContent.scss',
-    selector: '.eq-mode__bubble.is-applied .eq-mode__bubble-text',
-    name: 'eq-bubble-applied',
+    sheet: 'EqAutoPanel.scss',
+    selector: '.eq-auto-smart__remark.is-applied .eq-auto-smart__remark-face',
+    name: 'eq-remark-applied',
     duration: '1.5s',
   },
   {
-    sheet: 'MainContent.scss',
-    selector: '.eq-mode__bubble-status',
+    sheet: 'EqAutoPanel.scss',
+    selector: '.eq-auto-smart__remark-text',
     name: 'smart-eq-status-hold',
     duration: '6s',
   },
@@ -73,8 +55,8 @@ const HOLDS: IHold[] = [
     duration: '6s',
   },
   {
-    sheet: 'VideoBrowser.scss',
-    selector: '.video-browser__sign-out.is-done svg',
+    sheet: 'VideoRail.scss',
+    selector: '.video-rail__sign-out.is-done .video-rail__icon',
     name: 'video-sign-out-said',
     duration: '4s',
   },

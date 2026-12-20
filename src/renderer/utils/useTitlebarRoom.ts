@@ -5,6 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { RefObject, useLayoutEffect, useSyncExternalStore } from 'react';
+import { PLACE_SHED_ORDER, watchTitlebarPlaces } from './titlebarPlaces';
 
 /**
  * Whether the titlebar is crowded: whether keeping the creature in its right
@@ -44,7 +45,13 @@ import { RefObject, useLayoutEffect, useSyncExternalStore } from 'react';
  * minimise, maximise and close buttons went past its right edge. So, in the
  * order Ivan chose (2026-09-28, "shed small things"), the meter goes
  * (`data-shed-meter`), then Help and the compact-player switch
- * (`data-shed-tools`), and the tabs and the window's buttons always stay.
+ * (`data-shed-tools`), then the places one at a time (`data-shed` on each,
+ * `titlebarPlaces.ts`), and the equaliser's tab, the place on screen and the
+ * window's buttons always stay.
+ * Before all of them goes the name beside the logo (`data-shed-name`): the
+ * broad-pen wordmark (2026-11-26) is about four times the old name's width
+ * in a narrow window, and with it in place the meter went from 1000px down —
+ * where the logo alone already says what the window is.
  * Neither of the two is lost: the actions menu beside them takes both in
  * while they are away (`useTitlebarToolsShed`). Each goes when the bar runs
  * past its edge and comes back when the ends have room for what it takes
@@ -94,6 +101,32 @@ export const isShedFromTitlebar = (
 ): boolean =>
   wasShed ? spare < takesBack + COMEBACK_MARGIN_PX : overrun > NO_ROOM_PX;
 
+/**
+ * Narrowest the meter is left for the name beside the logo, px. Below it the
+ * name goes: measured in the harness, keeping it held the meter at 144px at
+ * 1100 and 154px at 1280, a drawing too short to read, while the logo alone
+ * still says what the window is.
+ */
+export const NAME_METER_FLOOR_PX = 300;
+
+export interface ITitlebarNameRoom {
+  /** The meter's width now, px; with the name out, as it stands without it. */
+  meter: number;
+  /** What the meter would give up for the name to come back, px. */
+  cost: number;
+  /** How far the bar's contents run past its padding box, px. */
+  overrun: number;
+}
+
+/** Whether the name beside the logo is out, given the meter's room. */
+export const isNameShedFromTitlebar = (
+  wasShed: boolean,
+  { meter, cost, overrun }: ITitlebarNameRoom,
+): boolean =>
+  wasShed
+    ? meter - cost < NAME_METER_FLOOR_PX + COMEBACK_MARGIN_PX
+    : overrun > NO_ROOM_PX || meter < NAME_METER_FLOOR_PX;
+
 // Whether Help and the compact-player switch are out of the bar, for the
 // actions menu to take them in. A store and not a prop: the bar decides it
 // in a layout effect by writing an attribute, never through React state, so
@@ -121,6 +154,19 @@ const gapOf = (element: HTMLElement) =>
   Number.parseFloat(getComputedStyle(element).columnGap) || 0;
 
 /**
+ * How far a part reaches outside its end, px: its negative margins. The
+ * window's three buttons stand in the bar's own padding, flush with the
+ * window's edge, and that much of them takes nothing from the end.
+ */
+const reachOf = (part: HTMLElement) => {
+  const style = getComputedStyle(part);
+  return (
+    Math.min(0, Number.parseFloat(style.marginLeft) || 0) +
+    Math.min(0, Number.parseFloat(style.marginRight) || 0)
+  );
+};
+
+/**
  * What an end's parts take side by side: every part in the flow and its gaps,
  * without the elastic `auto` margin between them — which is the room.
  */
@@ -132,7 +178,7 @@ const contentWidth = (end: HTMLElement) => {
       getComputedStyle(child).position !== 'absolute',
   );
   const widths = parts.reduce(
-    (total, part) => total + part.getBoundingClientRect().width,
+    (total, part) => total + part.getBoundingClientRect().width + reachOf(part),
     0,
   );
   return widths + Math.max(0, parts.length - 1) * gapOf(end);
@@ -183,6 +229,10 @@ export const watchTitlebarRoom = (
   const comeback = () => (pet() && petWidth > 0 ? petWidth + gapOf(right) : 0);
 
   // The bar's own parts, in the order they go.
+  const name = () =>
+    left.querySelector<HTMLElement>(
+      '.workspace-header__identity > .header-wordmark',
+    );
   const meter = () => bar.querySelector<HTMLElement>(':scope > .titlebar-nav');
   const tools = () =>
     Array.from(
@@ -190,10 +240,13 @@ export const watchTitlebarRoom = (
         '.titlebar-instrument > :is(.help-menu, .window-mode-switch)',
       ),
     );
-  // What each would take back, measured the moment it went: the meter at its
-  // floor and the gap its track stood in, the two tools and their gaps.
+  // What each would take back, measured the moment it went: the name and the
+  // gap beside it, the meter at its floor and the gap its track stood in, the
+  // two tools and their gaps.
+  let nameBack = 0;
   let meterBack = 0;
   let toolsBack = 0;
+  const places = watchTitlebarPlaces(bar);
 
   /** How far the right end runs past the bar's padding box, px. */
   const overrun = () => {
@@ -215,6 +268,16 @@ export const watchTitlebarRoom = (
    */
   const shed = (): boolean | undefined => {
     if (bar.hasAttribute('data-shed-tools')) {
+      // The places go after Help and the switch and come back before them.
+      if (places.isAnyShed() || isShedFromTitlebar(false, fit(0))) {
+        const changed = places.step({
+          overruns: isShedFromTitlebar(false, fit(0)),
+          hasRoomFor: (width) => !isShedFromTitlebar(true, fit(width)),
+        });
+        if (changed || places.isAnyShed()) {
+          return changed;
+        }
+      }
       if (isShedFromTitlebar(true, fit(toolsBack))) {
         return false;
       }
@@ -241,10 +304,42 @@ export const watchTitlebarRoom = (
       setToolsShed(true);
       return true;
     }
-    if (bar.hasAttribute('data-crowded') && isShedFromTitlebar(false, fit(0))) {
+    const shedMeter = () => {
       meterBack = (meter()?.getBoundingClientRect().width ?? 0) + gapOf(bar);
       bar.setAttribute('data-shed-meter', '');
       return true;
+    };
+    const meterWidth = () => meter()?.getBoundingClientRect().width ?? 0;
+    if (bar.hasAttribute('data-shed-name')) {
+      // The tracks are equal, so the name costs the meter twice whatever of
+      // it the left end's spare room cannot hold.
+      const back = {
+        meter: meterWidth(),
+        cost: 2 * Math.max(0, nameBack - spareIn(left)),
+        overrun: overrun(),
+      };
+      if (!isNameShedFromTitlebar(true, back)) {
+        bar.removeAttribute('data-shed-name');
+        return true;
+      }
+      return isShedFromTitlebar(false, fit(0)) ? shedMeter() : false;
+    }
+    const named = name();
+    const room = { meter: meterWidth(), cost: 0, overrun: overrun() };
+    if (
+      bar.hasAttribute('data-crowded') &&
+      named &&
+      named.offsetWidth > 0 &&
+      isNameShedFromTitlebar(false, room)
+    ) {
+      const identity = named.parentElement;
+      nameBack =
+        named.getBoundingClientRect().width + (identity ? gapOf(identity) : 0);
+      bar.setAttribute('data-shed-name', '');
+      return true;
+    }
+    if (bar.hasAttribute('data-crowded') && isShedFromTitlebar(false, fit(0))) {
+      return shedMeter();
     }
     return undefined;
   };
@@ -275,10 +370,12 @@ export const watchTitlebarRoom = (
   // off the layout it produced, so a creature met for the first time while
   // the bar is crowded — whose width was not yet known — can come back and
   // go again in the same frame, and a window that opens at its narrowest
-  // sheds all three steps before its first frame. Five rounds is one more
-  // than the longest of those takes.
+  // sheds every step before its first frame. The longest run is the creature,
+  // the name, the meter, the tools and every place, and the place on screen
+  // coming back first; the bound is one more than that.
+  const rounds = 4 + PLACE_SHED_ORDER.length + 2;
   const measure = () => {
-    for (let round = 0; round < 5; round += 1) {
+    for (let round = 0; round < rounds; round += 1) {
       if (!decide()) {
         return;
       }
@@ -306,9 +403,11 @@ export const watchTitlebarRoom = (
     size.disconnect();
     contents.disconnect();
     bar.removeAttribute('data-crowded');
+    bar.removeAttribute('data-shed-name');
     bar.removeAttribute('data-shed-meter');
     bar.removeAttribute('data-shed-tools');
     setToolsShed(false);
+    places.reset();
   };
 };
 

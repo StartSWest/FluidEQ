@@ -46,14 +46,6 @@ export const SHINGLE_TOKENS = 12;
 export const WINNOW_WINDOW = 6;
 
 /**
- * Which way of reading a scene made a fingerprint. A fingerprint kept from an
- * older way is made again rather than compared, since the same scene read two
- * ways shares nothing: the server keeps official scenes' fingerprints on their
- * rows, and this goes beside each one.
- */
-export const FINGERPRINT_ALGORITHM = 2;
-
-/**
  * Words kept as themselves: the GLSL ES 3.00 keywords, types, qualifiers and
  * built-in functions a scene can use. Anything else an author can rename.
  */

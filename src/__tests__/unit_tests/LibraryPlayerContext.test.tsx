@@ -113,10 +113,13 @@ let store: IFakeLibraryStore;
  * stage so a real `<video>` element exists to assert on — the same pairing
  * `App.tsx` mounts, `LibraryPlayerProvider` and `LibraryVideoStage` side by
  * side under it. */
-const Harness = () => {
+const Harness = ({ isFullScreen }: { isFullScreen: boolean }) => {
   latestPlayer = useLibraryPlayer();
   return (
-    <LibraryVideoStage isFullScreen={false} onToggleFullScreen={() => {}} />
+    <LibraryVideoStage
+      isFullScreen={isFullScreen}
+      onToggleFullScreen={() => {}}
+    />
   );
 };
 
@@ -174,12 +177,12 @@ afterEach(async () => {
  * summary first, without which no song is looked up at all, and then
  * whatever that answer leads to.
  */
-const renderHarness = async () => {
+const renderHarness = async ({ isFullScreen = false } = {}) => {
   const view = render(
     <I18nProvider>
       <LibraryProvider>
         <LibraryPlayerProvider>
-          <Harness />
+          <Harness isFullScreen={isFullScreen} />
         </LibraryPlayerProvider>
       </LibraryProvider>
     </I18nProvider>,
@@ -226,6 +229,80 @@ const announceMetadata = async (decks: readonly HTMLAudioElement[]) => {
     await Promise.resolve();
   });
 };
+
+describe('upgrading cached normalization', () => {
+  const legacyAnalysis = {
+    version: 2 as const,
+    truePeakDbtp: -2,
+    integratedLufs: -18,
+  };
+
+  it.each(['missing', 'rejected'] as const)(
+    'keeps legacy facts usable without claiming a completed upgrade when bytes are %s',
+    async (outcome) => {
+      let finishBytes: ((bytes: ArrayBuffer | undefined) => void) | undefined;
+      let rejectBytes: ((reason: Error) => void) | undefined;
+      window.electron.ipcRenderer.libraryTrackBytes = () =>
+        new Promise<ArrayBuffer | undefined>((resolve, reject) => {
+          finishBytes = resolve;
+          rejectBytes = reject;
+        });
+      applyDspSettings({
+        ...DSP_DEFAULTS,
+        enabled: true,
+        normalizer: { ...DSP_DEFAULTS.normalizer, mode: 'loudness' },
+      });
+      await renderHarness();
+      act(() =>
+        store.setTracks([{ ...audioTrack, normalization: legacyAnalysis }]),
+      );
+      await playTracks([audioTrack.id], audioTrack.id);
+      expect(readDspInputAnalysis()).toMatchObject({
+        trackId: audioTrack.id,
+        status: 'analyzing',
+        fraction: 0,
+        analysis: legacyAnalysis,
+      });
+      await act(async () => {
+        if (!finishBytes || !rejectBytes) {
+          throw new Error('Background preparation never began');
+        }
+        if (outcome === 'missing') {
+          finishBytes(undefined);
+        } else {
+          rejectBytes(new Error('File unavailable'));
+        }
+      });
+      expect(readDspInputAnalysis()).toMatchObject({
+        trackId: audioTrack.id,
+        status: 'unavailable',
+        analysis: legacyAnalysis,
+      });
+      expect(latestPlayer?.track?.id).toBe(audioTrack.id);
+    },
+  );
+
+  it('keeps current foreground measurements ready while playback prepares', async () => {
+    const analysis = {
+      ...legacyAnalysis,
+      version: 3 as const,
+      maxShortTermLufs: -15,
+    };
+    applyDspSettings({
+      ...DSP_DEFAULTS,
+      enabled: true,
+      normalizer: { ...DSP_DEFAULTS.normalizer, mode: 'loudness' },
+    });
+    await renderHarness();
+    act(() => store.setTracks([{ ...audioTrack, normalization: analysis }]));
+    await playTracks([audioTrack.id], audioTrack.id);
+    expect(readDspInputAnalysis()).toMatchObject({
+      status: 'ready',
+      fraction: 1,
+      analysis,
+    });
+  });
+});
 
 describe('leaving a video behind (Task 19 fix-round)', () => {
   it('pauses the video element and clears its src the instant the queue moves off it', async () => {
@@ -324,10 +401,26 @@ describe('the Back button over a video', () => {
    * closing was added, the position written on the way out was nought. Both
    * are asserted against here: the stage must leave, the element must be
    * paused and NOT rewound, and the stored position must be the real one.
+   *
+   * The button is drawn on the picture only in full screen, where the
+   * Library's bar is not; in the tab the bar's own back arrow leads out.
    */
+  it('is drawn on the picture in full screen only', async () => {
+    const tab = await renderHarness();
+    await playTracks([videoTrack.id], videoTrack.id);
+    expect(document.querySelector('video')).not.toBeNull();
+    expect(tab.queryByRole('button', { name: 'Back' })).toBeNull();
+    tab.unmount();
+
+    // The control: the same film in full screen has it.
+    const full = await renderHarness({ isFullScreen: true });
+    await playTracks([videoTrack.id], videoTrack.id);
+    expect(full.getByRole('button', { name: 'Back' })).toBeInTheDocument();
+  });
+
   it('closes the picture, pauses in place and remembers where it was', async () => {
     window.localStorage.removeItem('fluideq.library.videoPositions');
-    const { getByRole } = await renderHarness();
+    const { getByRole } = await renderHarness({ isFullScreen: true });
     await playTracks([videoTrack.id, audioTrack.id], videoTrack.id);
     const videoElement = document.querySelector('video');
     expect(videoElement).not.toBeNull();
@@ -360,7 +453,7 @@ describe('the Back button over a video', () => {
   });
 
   it('shows the same video again when it is picked again', async () => {
-    const { getByRole } = await renderHarness();
+    const { getByRole } = await renderHarness({ isFullScreen: true });
     await playTracks([videoTrack.id], videoTrack.id);
     act(() => {
       getByRole('button', { name: 'Back' }).click();
@@ -377,7 +470,7 @@ describe('the Back button over a video', () => {
   });
 
   it('brings the picture back when the closed video is asked to play', async () => {
-    const { getByRole } = await renderHarness();
+    const { getByRole } = await renderHarness({ isFullScreen: true });
     await playTracks([videoTrack.id], videoTrack.id);
     act(() => {
       getByRole('button', { name: 'Back' }).click();

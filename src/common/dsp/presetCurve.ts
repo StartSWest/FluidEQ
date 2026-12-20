@@ -91,7 +91,9 @@ export const presetSupport = (eq: IEqSettings): IEqSettings => {
   const bands = eq.bands.map((band) => (band.dynamic ? band : passing(band)));
   const isNeeded =
     eq.enabled &&
-    (eq.bands.some((band) => band.enabled && band.dynamic) ||
+    (eq.bands.some(
+      (band) => band.enabled && (band.dynamic || (band.drive ?? 0) > 0),
+    ) ||
       eq.monoBelowHz > 0 ||
       eq.fuzzAmount > 0 ||
       eq.subsonicHz > 0);

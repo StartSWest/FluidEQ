@@ -22,10 +22,11 @@ import type { TInspection, TProjectRestore } from './studioProjectTypes';
 /**
  * Making a project out of a scene, and asking the member for a folder.
  *
- * The three places the Studio writes to disk outside a project's own files,
- * kept together and away from the eleven handlers: a scene of the member's
- * own coming back from a file, one of FluidEQ's written out to look inside,
- * and the system folder dialog both of the "open a folder" paths use.
+ * The places the Studio writes to disk outside a project's own files, kept
+ * together and away from the eleven handlers: a scene of the member's own
+ * coming back from a file, one of FluidEQ's or another member's written out
+ * to look inside, and the system folder dialog both of the "open a folder"
+ * paths use.
  */
 
 export interface IProjectMakingDeps {

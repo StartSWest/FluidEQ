@@ -1,6 +1,14 @@
 import { ipcMain } from 'electron';
+import { readPaletteValue } from '../../common/scenePalette';
+import { readColourValue } from '../../common/sceneColourControl';
 import type { ISceneResponse } from '../../common/sceneResponse';
 import { readSceneWave, type ISceneWave } from '../../common/sceneWave';
+import {
+  readSceneWindowColours,
+  SCENE_WINDOW_COLOUR_STOPS,
+  type ISceneWindowColours,
+  type TSceneWindowColourStop,
+} from '../../common/sceneWindowColours';
 import { readProject } from '../memberScenes/project';
 import {
   writeProjectSettings,
@@ -70,6 +78,27 @@ const readSettings = (raw: unknown): IProjectSettings => {
       : undefined;
   const params = numbers(raw.params);
   const ambient = numbers(raw.ambient);
+  // Each palette read as a pack's is (`scenePalette.ts`): one that is not
+  // two to eight colours is not written.
+  const palettes = isRecord(raw.palettes)
+    ? Object.fromEntries(
+        Object.entries(raw.palettes).flatMap(([id, value]) => {
+          const read = isRecord(value)
+            ? readPaletteValue(value.stops, value.positions)
+            : null;
+          return read ? [[id, read]] : [];
+        }),
+      )
+    : undefined;
+  // Each a #rrggbb, or not written.
+  const colours = isRecord(raw.colours)
+    ? Object.fromEntries(
+        Object.entries(raw.colours).flatMap(([id, value]) => {
+          const colour = readColourValue(value);
+          return colour ? [[id, colour]] : [];
+        }),
+      )
+    : undefined;
   let response: ISceneResponse | null | undefined;
   if (raw.response === null) {
     response = null;
@@ -84,9 +113,41 @@ const readSettings = (raw: unknown): IProjectSettings => {
   } else if (raw.wave !== undefined) {
     wave = readSceneWave(raw.wave) ?? null;
   }
+  // The window colours by point (`windowColourStops`): `null` takes a
+  // point out, anything else is three #rrggbb colours or not written at
+  // all. The two-point names still say the 0 and the 100 point.
+  const coloursOf = (
+    value: unknown,
+  ): ISceneWindowColours | null | undefined => {
+    if (value === null) {
+      return null;
+    }
+    return value === undefined ? undefined : readSceneWindowColours(value);
+  };
+  const sentStops = isRecord(raw.windowColourStops)
+    ? raw.windowColourStops
+    : {};
+  const windowColourStops: Partial<
+    Record<TSceneWindowColourStop, ISceneWindowColours | null>
+  > = {};
+  SCENE_WINDOW_COLOUR_STOPS.forEach((stop) => {
+    let sent = sentStops[stop];
+    if (sent === undefined && stop === '0') {
+      sent = raw.windowColours;
+    } else if (sent === undefined && stop === '100') {
+      sent = raw.windowColoursDay;
+    }
+    const colours = coloursOf(sent);
+    if (colours !== undefined) {
+      windowColourStops[stop] = colours;
+    }
+  });
   return {
     ...(params ? { params } : {}),
     ...(ambient ? { ambient } : {}),
+    ...(Object.keys(windowColourStops).length > 0 ? { windowColourStops } : {}),
+    ...(palettes && Object.keys(palettes).length ? { palettes } : {}),
+    ...(colours && Object.keys(colours).length ? { colours } : {}),
     ...(response !== undefined ? { response } : {}),
     ...(wave !== undefined ? { wave } : {}),
   };
@@ -140,7 +201,8 @@ export const registerStudioSettingsIpc = ({
         return { written, lookUpdated: false };
       }
       try {
-        store.save(me, build.pack);
+        // The look now holds the bench, whatever it held before.
+        store.save(me, build.pack, { fromBench: true });
         announceScenes();
         return { written, lookUpdated: true };
       } catch (error) {

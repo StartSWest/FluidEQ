@@ -1,7 +1,9 @@
 import type { IAccountConfig } from 'common/accountConfig';
+import { BILLING_MODE, type TBillingMode } from '../../common/billingMode';
 import type { IEncryptedJsonStore } from '../encryptedJsonStore';
 import type { IAccountSession } from './session';
 import {
+  isTestModeRow,
   readEntitlementRow,
   resolveEntitlementState,
   type IEntitlementRecord,
@@ -52,10 +54,31 @@ export type {
  */
 export const ENTITLEMENT_STALE_AFTER_MS = 4 * 60 * 60 * 1000;
 
+/**
+ * What one read of the row came to, for the account it was asked for while
+ * that account is still the one signed in: `answered` with the row it gave
+ * (undefined for none), or `unreachable` — no network, or the server failing
+ * (5xx). A refusal (4xx) is neither: the server was heard and said nothing
+ * about Plus. Plus's ending is decided on these (`subscriptionAccount.ts`),
+ * and a read that never left this computer (no token) is not one.
+ */
+export type TEntitlementRead =
+  | {
+      kind: 'answered';
+      accountId: string;
+      record: IEntitlementRecord | undefined;
+      at: number;
+    }
+  | { kind: 'unreachable'; accountId: string; at: number };
+
 export interface IEntitlement {
   status(): IEntitlementStatus;
+  /** The row this computer keeps for the signed-in account, as last confirmed. */
+  record(): IEntitlementRecord | undefined;
   /** Hear about changes. Returns the unsubscribe. */
   subscribe(listener: (status: IEntitlementStatus) => void): () => void;
+  /** Hear every read of the row as it lands (`TEntitlementRead`). */
+  onRead(listener: (read: TEntitlementRead) => void): () => void;
   /** Announce that something happened; a check follows only if one is due. */
   checkIfDue(reason: string): Promise<void>;
   /** A check regardless of when the last one was — for a Refresh button. */
@@ -80,14 +103,11 @@ export interface IEntitlementOptions {
   /** Injected so a test never reaches a network. */
   fetchImpl?: typeof fetch;
   /**
-   * Runs with the access token right before the row is read, on every check.
-   *
-   * This is where the server is asked to match the account against the
-   * merchant's records, for the case where the merchant's notice of a payment
-   * came before the account existed or never came. Its failure is logged and
-   * ignored: the row read that follows is the answer, whatever this managed.
+   * The Stripe mode this build sells in (`common/billingMode.ts`); a test
+   * sets it. A build that sells live counts a test-mode row only when the
+   * server counts it (`IEntitlementRecord.uncounted`).
    */
-  beforeFetch?: (accessToken: string) => Promise<unknown>;
+  sells?: TBillingMode;
   /**
    * DEVELOPMENT ONLY. A fixed answer in place of the server's, so the premium
    * path can be looked at before a backend exists. `main.ts` supplies this
@@ -106,6 +126,7 @@ export const createEntitlement = (
   const { logger } = options;
   const now = options.now ?? Date.now;
   const fetchImpl = options.fetchImpl ?? fetch;
+  const sells = options.sells ?? BILLING_MODE;
 
   let record: IEntitlementRecord | undefined;
   // The disk is read the first time the cipher can read it, not here: this is
@@ -172,10 +193,9 @@ export const createEntitlement = (
   /**
    * When access ended, while nothing has been heard from the server since.
    * Until then every event asks, whatever the staleness rule says: that
-   * moment is when the server's answer is most likely to have changed — a
-   * maker's next banked month starts the moment the old one stops, a trial
-   * that ended may have been paid for, and a subscription may have renewed
-   * while this app was not listening.
+   * moment is when the server's answer is most likely to have changed: a
+   * subscription may have renewed while this app was not listening, or been
+   * taken again in FluidWallpapers.
    *
    * A moment rather than a flag, and cleared where an answer is ADOPTED
    * rather than where one is asked for. Cleared on the ask, a server that
@@ -192,6 +212,17 @@ export const createEntitlement = (
   };
 
   const listeners = new Set<(status: IEntitlementStatus) => void>();
+  const readers = new Set<(read: TEntitlementRead) => void>();
+
+  const heard = (read: TEntitlementRead) => {
+    readers.forEach((reader) => {
+      try {
+        reader(read);
+      } catch (error) {
+        logger?.warn(`A listener to the Plus row failed: ${String(error)}`);
+      }
+    });
+  };
 
   const announce = (current: IEntitlementStatus) => {
     lastAnnounced = JSON.stringify(current);
@@ -209,11 +240,9 @@ export const createEntitlement = (
       return;
     }
     announce(current);
-    // Whatever it was. A maker can have another month banked behind the one
-    // that just ran out — and behind a SUBSCRIPTION that just ran out, which
-    // is the commoner of the two — and the server starts it the moment it is
-    // asked. The staleness rule would otherwise sit on "no Plus" for up to
-    // four hours with a month of theirs waiting there.
+    // Whatever it was. A period that ran out has most likely renewed, and
+    // the staleness rule would otherwise sit on "no Plus" for up to four
+    // hours with a paid period waiting there.
     if (current.state === 'none' && had) {
       accessEndedAt = now();
     }
@@ -231,6 +260,57 @@ export const createEntitlement = (
     announceIfChanged();
   };
 
+  /**
+   * Whether the server counts the account's Plus row as paid: `my_store`
+   * names a `library` exactly when `has_paid_library` holds (premium 0122),
+   * which counts a test-mode row only for the accounts it lets try test mode (0125).
+   * `unreachable` when it could not be heard; a refusal counts nothing.
+   */
+  const serverCountsRow = async (
+    token: string,
+  ): Promise<boolean | 'unreachable'> => {
+    let response: Response;
+    try {
+      response = await fetchImpl(
+        new URL('/rest/v1/rpc/my_store', config.supabaseUrl).toString(),
+        {
+          method: 'POST',
+          headers: {
+            apikey: config.supabaseAnonKey,
+            Authorization: `Bearer ${token}`,
+            Accept: 'application/json',
+            'Content-Type': 'application/json',
+          },
+          body: '{}',
+        },
+      );
+    } catch (error) {
+      logger?.warn(`A test-mode Plus row could not be checked: ${error}`);
+      return 'unreachable';
+    }
+    if (response.status >= 500) {
+      logger?.warn(
+        `A test-mode Plus row's check was answered ${response.status}.`,
+      );
+      return 'unreachable';
+    }
+    if (!response.ok) {
+      return false;
+    }
+    try {
+      const body: unknown = await response.json();
+      return (
+        typeof body === 'object' &&
+        body !== null &&
+        'library' in body &&
+        typeof body.library === 'object' &&
+        body.library !== null
+      );
+    } catch {
+      return 'unreachable';
+    }
+  };
+
   const fetchRecord = async (
     accountId: string | undefined,
     requestGeneration: number,
@@ -238,6 +318,9 @@ export const createEntitlement = (
     // A request begun before access ended answers with the row from before
     // it, and settles nothing about what replaced it.
     const askedAt = now();
+    // The last completed check, as it stood before this one: a check that
+    // reads the row but cannot hear whether it counts gives it back.
+    const checkedBefore = lastCheckedAt;
     const current = () =>
       generation === requestGeneration &&
       session.state().identity?.id === accountId;
@@ -256,22 +339,12 @@ export const createEntitlement = (
     if (!current()) {
       return status();
     }
-    if (options.beforeFetch) {
-      try {
-        await options.beforeFetch(token);
-      } catch (error) {
-        logger?.warn(`Membership sync did not complete: ${error}`);
-      }
-    }
-    if (!current()) {
-      return status();
-    }
     let response: Response;
     try {
       const url = new URL('/rest/v1/entitlements', config.supabaseUrl);
       url.searchParams.set(
         'select',
-        'status,current_period_end,plan,cancel_at_period_end',
+        'status,current_period_end,plan,cancel_at_period_end,merchant_livemode',
       );
       // Row security already answers with the caller's row alone; asking by
       // id as well means one mistaken policy on the server can never hand
@@ -287,6 +360,9 @@ export const createEntitlement = (
       });
     } catch (error) {
       logger?.warn(`Entitlement check could not reach the server: ${error}`);
+      if (current()) {
+        heard({ kind: 'unreachable', accountId, at: now() });
+      }
       return status();
     }
     if (!current()) {
@@ -298,6 +374,9 @@ export const createEntitlement = (
       // A refusal is the server's to explain and the session's to act on. It
       // is not evidence that the subscription ended.
       logger?.warn(`Entitlement check was answered ${response.status}.`);
+      if (response.status >= 500) {
+        heard({ kind: 'unreachable', accountId, at: now() });
+      }
       return status();
     }
     let body: unknown;
@@ -309,7 +388,25 @@ export const createEntitlement = (
     if (!current()) {
       return status();
     }
-    remember(readEntitlementRow(body, accountId, now()));
+    let read = readEntitlementRow(body, accountId, now());
+    if (read && sells === 'live' && isTestModeRow(body)) {
+      const counted = await serverCountsRow(token);
+      if (!current()) {
+        return status();
+      }
+      if (counted === 'unreachable') {
+        // Not heard is not "not counted": the last answer stands, and the
+        // next event asks again, as it does for a row that was not heard.
+        lastCheckedAt = checkedBefore;
+        heard({ kind: 'unreachable', accountId, at: now() });
+        return status();
+      }
+      if (!counted) {
+        read = { ...read, uncounted: true };
+      }
+    }
+    remember(read);
+    heard({ kind: 'answered', accountId, record: read, at: now() });
     if (accessEndedAt !== undefined && askedAt >= accessEndedAt) {
       accessEndedAt = undefined;
     }
@@ -341,10 +438,17 @@ export const createEntitlement = (
 
   return {
     status,
+    record: ownRecord,
     subscribe: (listener) => {
       listeners.add(listener);
       return () => {
         listeners.delete(listener);
+      };
+    },
+    onRead: (reader) => {
+      readers.add(reader);
+      return () => {
+        readers.delete(reader);
       };
     },
     checkNow,
@@ -361,7 +465,7 @@ export const createEntitlement = (
       ) {
         return;
       }
-      logger?.info(`Checking the subscription after ${reason}.`);
+      logger?.info(`Checking account access after ${reason}.`);
       await checkNow();
     },
     expectChange: () => {

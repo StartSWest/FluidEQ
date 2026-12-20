@@ -19,6 +19,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 import clampDeEsserSettings from './deEsserClamp';
 import clampFootstepsSettings from './footstepsClamp';
 import { clampDynamicsSettings } from './dynamicsStage';
+import { clampKnobEqSettings } from './knobEqStage';
 import { clampCrossfadeShape } from './crossfadeShape';
 
 import { isTrebleDesign } from '../filterDesign';
@@ -120,6 +121,7 @@ export {
   maximumExciterBandRangeAtFrequency,
   organicBandEdges,
   organicRangeQ,
+  NORMALIZER_LOUDNESS_PEAK_MARGIN_DB,
 } from './chainStageSettings';
 export type {
   IBassForgeSettings,
@@ -209,7 +211,7 @@ const clampExciterBand = (
 const EQ_TYPES = ['PK', 'NO', 'LSC', 'HSC', 'LPQ', 'HPQ', 'BP'] as const;
 
 /** For a stored band past the default rack, which has no counterpart there. */
-const FALLBACK_EQ_BAND: IEqBandSettings = {
+export const FALLBACK_EQ_BAND: IEqBandSettings = {
   enabled: true,
   type: 'PK',
   frequency: 1_000,
@@ -219,7 +221,8 @@ const FALLBACK_EQ_BAND: IEqBandSettings = {
   quality: 1.4,
 };
 
-const clampEqBand = (
+/** One band, every field bounded; also a preset curve's (`presetCurveClamp.ts`). */
+export const clampEqBand = (
   value: unknown,
   fallback: IEqBandSettings,
 ): IEqBandSettings => {
@@ -251,6 +254,10 @@ const clampEqBand = (
     ),
     // Kept only as one of the two ears; anything else is both, and absent.
     ...(isBandChannel(value.ear) ? { ear: value.ear } : {}),
+    // Kept only when there is some: none is absent, as on every rack before.
+    ...(typeof value.drive === 'number' && value.drive > 0
+      ? { drive: clampNumber(value.drive, { min: 0, max: 1 }, 0) }
+      : {}),
   };
 };
 
@@ -374,6 +381,13 @@ export const clampDspSettings = (value: unknown): IDspSettings => {
       typeof value.presetId === 'string'
         ? value.presetId
         : DSP_DEFAULTS.presetId,
+    // Kept only beside an empty `presetId`: a pick or a save names a preset,
+    // and the origin of an edit they replaced must not ride along with it.
+    ...(value.presetId === '' &&
+    typeof value.modifiedFrom === 'string' &&
+    value.modifiedFrom !== ''
+      ? { modifiedFrom: value.modifiedFrom }
+      : {}),
     normalizer: {
       mode: NORMALIZER_MODES.includes(normalizer.mode as TNormalizerMode)
         ? (normalizer.mode as TNormalizerMode)
@@ -665,6 +679,7 @@ export const clampDspSettings = (value: unknown): IDspSettings => {
     deEsser: clampDeEsserSettings(value.deEsser),
     footsteps: clampFootstepsSettings(value.footsteps),
     dynamics: clampDynamicsSettings(value.dynamics),
+    knobEq: clampKnobEqSettings(value.knobEq),
     bassPunch: {
       enabled: clampBoolean(bassPunch.enabled, DSP_DEFAULTS.bassPunch.enabled),
       isolate: clampBoolean(bassPunch.isolate, DSP_DEFAULTS.bassPunch.isolate),

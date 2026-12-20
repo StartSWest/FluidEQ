@@ -16,7 +16,14 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-import { CSSProperties, useCallback, useEffect, useRef, useState } from 'react';
+import {
+  CSSProperties,
+  ReactNode,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import { createPortal } from 'react-dom';
 import { useSystemFader } from '../../audio/systemVolume';
 import { ILibraryTrack } from '../../../common/library/types';
@@ -24,9 +31,11 @@ import { TLibraryRepeat } from '../../../common/library/queue';
 import useTransportStrip from '../../audio/useTransportStrip';
 import useMediaQuery from '../../utils/useMediaQuery';
 import { useTranslation } from '../../utils/I18nContext';
+import useLetGoAnywhere from '../../utils/useLetGoAnywhere';
 import AnchoredMenu from '../../widgets/AnchoredMenu';
 import MenuIcon from '../../icons/MenuIcon';
 import SongEqBadge from '../../components/SongEqBadge';
+import SongSoundChip from '../../components/SongSoundChip';
 import LibraryCoverArt from '../LibraryCoverArt';
 import '../../styles/NowPlayingBar.scss';
 
@@ -77,6 +86,15 @@ export interface INowPlayingBarProps {
   /** True for a format Chromium has no demuxer for — see `isLibraryPlayable`
    * and `LibraryPlayerContext`'s `isUnplayable`. */
   isUnplayable?: boolean;
+  /** A song whose file would not open: passed over, or where the list
+   * stopped (`useUnplayableSkip`). Said in the slot `isUnplayable` uses. */
+  unplayableNotice?: { title: string; skipped: boolean };
+  /**
+   * Surprise me, beside shuffle, where the bar plays the Library
+   * (`NowPlayingSurprise`): handed in so this view stays free of the player's
+   * context. Absent, there is none.
+   */
+  surprise?: ReactNode;
 }
 
 /** `m:ss`, and blank rather than `NaN:NaN` for anything that is not a real,
@@ -379,6 +397,8 @@ const NowPlayingBar = ({
   onFavorite,
   onReveal,
   isUnplayable = false,
+  unplayableNotice,
+  surprise,
 }: INowPlayingBarProps) => {
   const { t } = useTranslation();
   const barRef = useRef<HTMLDivElement | null>(null);
@@ -457,6 +477,7 @@ const NowPlayingBar = ({
     setScrubMs(undefined);
     onSeek(value);
   }, [onSeek]);
+  const holdScrub = useLetGoAnywhere(commitScrub);
 
   if (!track) {
     return null;
@@ -521,9 +542,10 @@ const NowPlayingBar = ({
         // playhead straight back off the element, so by the time this
         // renders again `positionMs` is already the number the thumb is
         // showing and there is nothing to jump back from.
+        // Let go anywhere, over the line or off it: a release off it used
+        // to leave the drag held and the line frozen (`useLetGoAnywhere`).
         onChange={(event) => startScrub(Number(event.target.value))}
-        onPointerUp={commitScrub}
-        onPointerCancel={commitScrub}
+        onPointerDown={holdScrub}
         onKeyUp={commitScrub}
         onBlur={commitScrub}
       />
@@ -533,6 +555,15 @@ const NowPlayingBar = ({
     </div>
   );
 
+  const unplayableText =
+    unplayableNotice === undefined
+      ? undefined
+      : t(
+          unplayableNotice.skipped
+            ? 'library.unplayableSkipped'
+            : 'library.unplayableStopped',
+          { title: unplayableNotice.title },
+        );
   const favoriteLabel = t(
     isFavorite
       ? 'library.playlist.removeFromFavorites'
@@ -576,6 +607,7 @@ const NowPlayingBar = ({
           {t('library.shuffle')}
         </span>
       </button>
+      {surprise}
       <button
         type="button"
         className="now-playing-bar__toggle"
@@ -680,7 +712,17 @@ const NowPlayingBar = ({
             )}
           </span>
         </button>
-        {isUnplayable && (
+        <SongSoundChip className="now-playing-bar__sound" />
+        {unplayableNotice !== undefined && (
+          <span
+            className="now-playing-bar__unplayable now-playing-bar__unplayable--song"
+            role="status"
+            title={unplayableText}
+          >
+            {unplayableText}
+          </span>
+        )}
+        {isUnplayable && unplayableNotice === undefined && (
           <span className="now-playing-bar__unplayable" role="status">
             {t('library.unplayable')}
           </span>

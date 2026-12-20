@@ -40,12 +40,20 @@ export interface IRichPickEntry {
    * pick with whatever unlocks it, rather than the row doing nothing.
    */
   locked?: string;
+  /** Something the row says about itself at its end: a state, never an action. */
+  trailing?: ReactNode;
 }
 
 interface IRichPickProps {
   entries: readonly IRichPickEntry[];
   /** The heading for a group key, or `''` for a group that gets no heading. */
   groupLabel: (group: string) => string;
+  /**
+   * Each heading also says how many rows it heads, counted from what the list
+   * shows: a search counts only what still matches, so the number is never one
+   * the reader cannot find under it.
+   */
+  countGroups?: boolean;
   activeId: string;
   onPick: (id: string) => void;
   /** What the trigger says when `activeId` matches nothing. */
@@ -92,6 +100,29 @@ interface IRichPickProps {
    * under the pointer.
    */
   renderPreview?: (id: string | undefined, close: () => void) => ReactNode;
+  /**
+   * Where the list stands as it opens: on the chosen row, or at its top for
+   * a list whose first rows are the ones most wanted (the Studio's, which
+   * leads with the projects being worked on).
+   */
+  opensAt?: 'chosen' | 'top';
+  /** Told each time the menu opens, for a caller that refreshes its rows. */
+  onOpen?: () => void;
+  /**
+   * The menu's own frame, for a caller whose menu is more than a menu - the
+   * Studio's projects, a window its reader sizes (`ResizableMenu`). Handed
+   * what `AnchoredMenu` would have been; the default is `AnchoredMenu`.
+   */
+  renderMenu?: (menu: IRichPickMenu) => ReactNode;
+}
+
+/** What frames the open menu: where it hangs, and what it holds. */
+export interface IRichPickMenu {
+  anchor: HTMLElement | null;
+  isOpen: boolean;
+  className: string;
+  maxHeight: number | undefined;
+  children: ReactNode;
 }
 
 export interface IRichPickFavourites {
@@ -99,6 +130,11 @@ export interface IRichPickFavourites {
   onToggle: (id: string) => void;
   addLabel: string;
   removeLabel: string;
+  /**
+   * The mark at the row's end: the star for favourites, the pin where rows
+   * are pinned to the top (the Studio's projects). The same toggle either way.
+   */
+  icon?: 'star' | 'pin';
   /**
    * Rows that take no star, drawn as plain full-width rows — a "None", which
    * is the absence of a choice rather than one worth keeping.
@@ -167,6 +203,7 @@ const walkMenu = (event: KeyboardEvent, menu: Element) => {
 const RichPick = ({
   entries,
   groupLabel,
+  countGroups,
   activeId,
   onPick,
   placeholder,
@@ -183,6 +220,18 @@ const RichPick = ({
   renderFooter,
   favourites,
   renderPreview,
+  opensAt = 'chosen',
+  onOpen,
+  renderMenu = (menu) => (
+    <AnchoredMenu
+      anchor={menu.anchor}
+      isOpen={menu.isOpen}
+      className={menu.className}
+      maxHeight={menu.maxHeight}
+    >
+      {menu.children}
+    </AnchoredMenu>
+  ),
 }: IRichPickProps) => {
   const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
@@ -280,17 +329,23 @@ const RichPick = ({
    * row inside it, so both are there by then. Stable, so it runs once per
    * opening rather than on every render.
    */
-  const arrive = useCallback((list: HTMLDivElement | null) => {
-    if (!list) {
-      return;
-    }
-    // jsdom implements neither, and the tests that open this menu are not about
-    // either one.
-    if (typeof activeRef.current?.scrollIntoView === 'function') {
-      activeRef.current.scrollIntoView({ block: 'center' });
-    }
-    searchRef.current?.focus();
-  }, []);
+  const arrive = useCallback(
+    (list: HTMLDivElement | null) => {
+      if (!list) {
+        return;
+      }
+      // jsdom implements neither, and the tests that open this menu are not
+      // about either one.
+      if (
+        opensAt === 'chosen' &&
+        typeof activeRef.current?.scrollIntoView === 'function'
+      ) {
+        activeRef.current.scrollIntoView({ block: 'center' });
+      }
+      searchRef.current?.focus();
+    },
+    [opensAt],
+  );
 
   const matches = useMemo(() => {
     if (!query.trim()) {
@@ -306,6 +361,16 @@ const RichPick = ({
       ),
     );
   }, [entries, groupLabel, query]);
+
+  const groupSizes = useMemo(() => {
+    const sizes = new Map<string, number>();
+    if (countGroups) {
+      matches.forEach((entry) => {
+        sizes.set(entry.group, (sizes.get(entry.group) ?? 0) + 1);
+      });
+    }
+    return sizes;
+  }, [countGroups, matches]);
 
   const pick = (id: string) => {
     setIsOpen(false);
@@ -380,7 +445,9 @@ const RichPick = ({
               aria-checked={entry.id === activeId}
               className={`rich-pick__item${
                 entry.id === activeId ? ' is-active' : ''
-              }${entry.locked ? ' is-locked' : ''}`}
+              }${entry.locked ? ' is-locked' : ''}${
+                entry.trailing ? ' has-trailing' : ''
+              }`}
               title={entry.locked}
               onClick={() => pick(entry.id)}
               onPointerEnter={
@@ -393,6 +460,7 @@ const RichPick = ({
                 <strong>{entry.name}</strong>
                 <small>{entry.hint}</small>
               </span>
+              {entry.trailing}
               {entry.locked && (
                 <Glyph name="lock" className="rich-pick__item-lock" />
               )}
@@ -409,6 +477,11 @@ const RichPick = ({
               {heading && entry.group !== matches[index - 1]?.group && (
                 <span className="rich-pick__group" role="presentation">
                   {heading}
+                  {countGroups && (
+                    <span className="rich-pick__group-count">
+                      {groupSizes.get(entry.group)}
+                    </span>
+                  )}
                 </span>
               )}
               {favourites && !favourites.exclude?.includes(entry.id) ? (
@@ -420,7 +493,9 @@ const RichPick = ({
                   {item}
                   <button
                     type="button"
-                    className={`rich-pick__star${isFavourite ? ' is-on' : ''}`}
+                    className={`rich-pick__star${isFavourite ? ' is-on' : ''}${
+                      favourites.icon === 'pin' ? ' is-pin' : ''
+                    }`}
                     aria-pressed={isFavourite}
                     aria-label={`${
                       isFavourite ? favourites.removeLabel : favourites.addLabel
@@ -430,7 +505,7 @@ const RichPick = ({
                     }
                     onClick={() => favourites.onToggle(entry.id)}
                   >
-                    <MenuIcon name="star" />
+                    <MenuIcon name={favourites.icon ?? 'star'} />
                   </button>
                 </div>
               ) : (
@@ -469,6 +544,7 @@ const RichPick = ({
           // Opening, the preview starts at the chosen row.
           if (!isOpen) {
             setPreviewId(activeId || undefined);
+            onOpen?.();
           }
           setIsOpen(!isOpen);
         }}
@@ -489,15 +565,14 @@ const RichPick = ({
       {/* Out of the panel, because the panel clips — see AnchoredMenu. This one
           is as tall as the list, so near the bottom of a scrolled editor it was
           losing its last entries entirely. */}
-      <AnchoredMenu
-        anchor={rootRef.current}
-        isOpen={isOpen}
-        className={`rich-pick__menu${renderPreview ? ' has-preview' : ''}${
+      {renderMenu({
+        anchor: rootRef.current,
+        isOpen,
+        className: `rich-pick__menu${renderPreview ? ' has-preview' : ''}${
           menuClassName ? ` ${menuClassName}` : ''
-        }`}
-        maxHeight={menuMaxHeight}
-      >
-        {renderPreview ? (
+        }`,
+        maxHeight: menuMaxHeight,
+        children: renderPreview ? (
           // The list keeps its own column and its width, so a picker with a
           // preview reads the same as one without, and the column beside it
           // scrolls on its own when a short window cuts it.
@@ -509,8 +584,8 @@ const RichPick = ({
           </>
         ) : (
           menuBody
-        )}
-      </AnchoredMenu>
+        ),
+      })}
     </div>
   );
 };

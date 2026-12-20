@@ -5,7 +5,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 @use 'sass:meta';
+@use 'color' as *;
 @use 'glass';
+@use 'theme' as *;
 @use 'playerMotion';
 
 // THE LIBRARY'S SCAN CARD FLOATS OVER THE QUEUE'S FOOT (Ivan, 2026-10-25:
@@ -22,7 +24,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
   // glass a row's title stood as a ghost behind the card's own words — the
   // drop's notice (`QueueDropNotice`) as much as the scan.
   background: var(--surface-menu-top);
-  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
+  box-shadow: none;
 }
 
 // A drop's notice is a line of words beside its button, not the scan's two
@@ -104,21 +106,14 @@ SPDX-License-Identifier: GPL-3.0-or-later
   );
 }
 
-// EVERY MENU OPENED IN THE AMP IS A PANE OF THE GLASS (Ivan, 2026-09-28:
-// "menu need blur also … all menus there"): the frosted fill, the blur
-// behind it and the bevel — the treatment the app's menus take over the
-// Backdrop (`App.scss`, read by `menu-face` and by the menus built without it
-// in `Rainbow.scss`). The app's rule is keyed on its own Backdrop being
-// drawn, which it never is while the window is the amp, so the amp's menus
-// came out with no blur at all. Edged in the amp's own divider colour
-// (`--player-rule`), so a menu stands off the panes it opens over (Ivan,
+// A MENU OPENED IN THE AMP is the 98% card every menu is (Ivan, 2026-11-15:
+// "all menus need to be like 98% opaque"; from 2026-09-28 it was a pane of
+// the frosted glass), edged in the amp's own divider colour
+// (`--player-rule`) so it stands off the panes it opens over (Ivan,
 // 2026-10-25: "same border colour to the menu as the divider so it's more
 // visible"); with no edge it dissolved into them.
 :root[data-amp] {
-  --surface-menu-floor: #{glass.$glass-fill};
   --menu-edge: var(--player-rule);
-  --menu-lift: #{glass.$glass-bevel};
-  --menu-glass: #{glass.$glass-blur};
 }
 
 // THE AMP'S EDGE IS WINDOWS' OWN (Ivan, 2026-09-28: "why does the amp's
@@ -130,6 +125,71 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // Windows' border marks where it stops, as it does for every other window.
 :root[data-amp] body::after {
   display: none;
+}
+
+// THE AMP ON A WHITE WINDOW (`data-window-ink`, Ivan, 2026-11-24: "we need
+// to fix the white theme"). Its words over the picture carry no shadow on
+// any window (`_miniPlayerShell.scss`); here they are the window's dark ink,
+// and the picture under them fades into the panes' own white rather than
+// black (`--player-scrim`), so the song stands on the panel's ground and
+// not on the wave's busiest part. Play takes the accent's own label
+// (`--on-accent`), stepping toward its far ink under the pointer as the
+// app's loud buttons do on a light window (`button-lit-on-light`).
+//
+// Outside the amp's scope and weightier than its `:scope` (an attribute
+// beside the root, and a class beside it for a picture of the player drawn
+// in a page), so it wins over the dark values on the same element whichever
+// sheet lands last; inside the scope `:root` matches nothing.
+:root[data-window-ink='dark'],
+:root[data-window-ink='dark'] :is(.player-picture, .player-part) {
+  --player-scrim: var(--surface-panel);
+  --player-words-shade: transparent;
+  --player-play-ink: #{$on-accent};
+  --player-play-hover-fill: color-mix(
+    in oklab,
+    var(--accent) 86%,
+    #{$on-accent-far}
+  );
+}
+
+// NO SHADE UNDER A WHITE WINDOW'S GLASS (Ivan, 2026-12-11). The Backdrop
+// holds the picture down under the sound and the queue with 38% of black
+// (`_miniPlayerStage.scss`), which is what keeps a dark window's light ink
+// readable there. Under dark ink the same black worked against the words:
+// over a snowfield the queue's glass came out a third darker than the
+// transport's, a grey for the dark ink to sink into. So the shade is the
+// light ink's alone. A white window whose glass is dark wears its dark side
+// (`holdWindowDark`) and has it again.
+:root[data-window-ink='dark'] .mini-player.is-backdrop > .player-stage::after {
+  background: none;
+}
+
+// THE SONG'S WORDS OVER A DARK PICTURE, ON A WINDOW STILL WHITE (Ivan,
+// 2026-12-11: "it needs to be able to detect scenes ... to choose white
+// instead"). The panes here are light - solid, or thick enough that the
+// window keeps its dark ink - but no pane covers the song: its title stands
+// on the scene itself, and the dark ink on a night sky was the same fault as
+// on the glass. So where the picture behind the words is dark
+// (`data-words-ground`, `ampGround.ts`) they are the picture's light ink,
+// on the band of shade a dark window stands them on, and the picture's foot
+// fades into black again rather than into white. The chips and the keys
+// keep their own plates, which are their ground.
+:root[data-window-ink='dark'] .mini-player[data-words-ground='dark'] {
+  --player-scrim: #{$black};
+  --player-words-shade: #{$black};
+
+  .player-hero__words {
+    --player-text: #{$picture-ink-light};
+    --player-text-muted: #{$picture-ink-light-muted};
+  }
+
+  .player-source {
+    color: $picture-accent-light;
+  }
+
+  button.player-source:hover {
+    color: $picture-ink-light;
+  }
 }
 
 @scope (:root[data-amp], .player-picture, .player-part) {

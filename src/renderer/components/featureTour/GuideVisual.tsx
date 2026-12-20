@@ -5,7 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { useMemo } from 'react';
-import { helpChaptersFor, helpTextKey } from '../../../common/helpPlatformText';
+import helpChaptersFor from '../../../common/helpPlatformText';
 import type { LocaleCode } from '../../../common/i18n';
 import { isFluidEngineBuiltIn } from '../../../common/platformCapabilities';
 import { MarkedText } from '../../help/HelpMarks';
@@ -14,12 +14,11 @@ import { useTranslation } from '../../utils/I18nContext';
 import windowCapabilities from '../../utils/windowCapabilities';
 
 /** The guide as this platform shows it (`helpPlatformText.ts`). */
-const guideIndex = (locale: LocaleCode) => {
-  const isEngineBuiltIn = isFluidEngineBuiltIn(windowCapabilities());
-  return buildHelpIndex(helpChaptersFor(isEngineBuiltIn), locale, (key) =>
-    helpTextKey(key, isEngineBuiltIn),
+const guideIndex = (locale: LocaleCode) =>
+  buildHelpIndex(
+    helpChaptersFor(isFluidEngineBuiltIn(windowCapabilities())),
+    locale,
   );
-};
 
 /** How many answers the picture lists: the rail's first screenful. */
 const SHOWN = 3;

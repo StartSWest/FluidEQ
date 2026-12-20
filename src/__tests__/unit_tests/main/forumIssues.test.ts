@@ -25,6 +25,8 @@ const CONFIG = {
   name: 'FluidEQ',
   feedUrl: 'https://example.test/feed.json',
   issuesUrl: 'https://example.test/issues.json',
+  presetsUrl: 'https://example.test/presets.json',
+  gamingPresetsUrl: 'https://example.test/gaming-presets.json',
   clientId: 'Iv23liEXAMPLE000000',
   tokenUrl: 'https://example.test/functions/v1/github-token',
 };
@@ -138,7 +140,9 @@ describe('the issues’ row in the Forum', () => {
     const service = createForumService({
       config: CONFIG,
       session: session(auth),
-      feed: { load: () => Promise.resolve({ boards: [], topics: [] }) },
+      feed: {
+        load: () => Promise.resolve({ boards: [], topics: [], pinned: [] }),
+      },
       issues: { load: () => Promise.resolve(readIssues(FILE)) },
       fetchImpl: fetchImpl as unknown as typeof fetch,
     });
@@ -191,9 +195,10 @@ describe('the issues’ row in the Forum', () => {
     ]);
   });
 
-  it('counts the issues with the boards', async () => {
+  it('counts the open issues with the boards, never the closed ones', async () => {
+    // One open (30) and one closed (29): the row says 1.
     const { service } = build({ status: 'signed-out' });
-    await expect(service.boards()).resolves.toMatchObject({ issueCount: 2 });
+    await expect(service.boards()).resolves.toMatchObject({ issueCount: 1 });
   });
 
   it('never stops a discussion opening when the issues cannot be read', async () => {
@@ -207,6 +212,7 @@ describe('the issues’ row in the Forum', () => {
             topics: readIssues({
               issues: [published(7, 'open', '2026-10-01T00:00:00Z')],
             }).map((thread) => ({ ...thread, board: 'q-a', issue: undefined })),
+            pinned: [],
           }),
       },
       issues: { load: () => Promise.reject(new Error('offline')) },

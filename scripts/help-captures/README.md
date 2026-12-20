@@ -4,14 +4,9 @@ One script takes the guide's 2.1 pictures from the real window and measures
 the box of every numbered control in the same render, so a picture and its
 boxes are always written together:
 
-| Picture                    | Chapter  | Shows                                        |
-| -------------------------- | -------- | -------------------------------------------- |
-| `16-eq-bands.png`          | eq       | The Bands page, band labels on               |
-| `36-eq-band-selected.png`  | eq       | One band selected                            |
-| `18-eq-mode.png`           | eqmode   | The EQ mode card, on its Corrections tab     |
-| `40-rail-right.png`        | profiles | The side panel, a second output on           |
-| `23-graph-view-menu.png`   | graph    | The View menu, expanded view, standard style |
-| `14-share-audio-roles.png` | share    | Share Audio with one computer linked         |
+| Picture                    | Chapter | Shows                                |
+| -------------------------- | ------- | ------------------------------------ |
+| `14-share-audio-roles.png` | share   | Share Audio with one computer linked |
 
 The pictures go to `docs/`, the boxes to
 `src/common/helpChapters/captured.ts`, which the chapters read. Never move a
@@ -46,9 +41,10 @@ face (and measures other boxes).
    ```
 
    It builds the harness (about three minutes the first time), starts Edge
-   or Chrome headless — nothing appears on screen — and writes the six
-   pictures and `captured.ts`. Use `--chrome "C:\path\to\chrome.exe"` to name
-   the browser, and `--only 18-eq-mode.png` (repeatable) to take one figure.
+   or Chrome headless — nothing appears on screen — and writes the picture
+   and `captured.ts`. Use `--chrome "C:\path\to\chrome.exe"` to name the
+   browser, and `--only 14-share-audio-roles.png` (repeatable) to take one
+   figure.
    The browser should be at least as new as the Chromium in the app's
    Electron: the band rail's dB scale is placed with CSS anchor positioning,
    and an older browser draws it beside the wrong part of the faders.
@@ -61,3 +57,26 @@ face (and measures other boxes).
 Each run builds into `node_modules/.cache/fluideq-help-captures`, out of the
 source tree. A figure whose control has moved or been renamed fails with the
 finder that found nothing; fix its finder in `figures.ts`.
+
+## The live figures' pictures
+
+The guide in the app draws its figures from the app's own parts
+(`src/renderer/help/live/`), so it has no capture to show, but the exported
+guide (`docs/USER-GUIDE.md`, `docs/user-guide.html`) is a page of pictures.
+`stills.ts` takes them from the figures themselves, in the same harness:
+
+```powershell
+pnpm docs:stills
+pnpm docs:guide
+```
+
+It opens the guide (F1), scrolls to every live figure, waits for its drawing
+and its numbered circles, lets its made-up music play for a moment, and cuts
+the figure at twice the pixels into `docs/help/<live id>.png` — the `still`
+each figure names. English, the window's default colours, software GL so the
+run takes nobody's GPU. The figures the README and the site show (`PLAIN`
+in `stills.ts`) are also taken without their circles into
+`docs/help/plain/<live id>.png`, because neither has a list for the
+numbers to point into. `--only rail-left` (repeatable) takes one figure,
+`--skip-build` uses the harness as last built. Retake the pictures whenever a
+drawing changes, then export the guide again.

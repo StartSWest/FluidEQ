@@ -120,13 +120,6 @@ const highPass = (
   reason,
 });
 
-/**
- * The voicing that is also game mode: while a device's voicing is this one,
- * the engine gives up the delay the whole path of that output carries for
- * comfort (`# FluidEQLowLatency: ON` in its configuration).
- */
-export const GAMES_VOICING = 'games';
-
 /*
  * ┌──────────────────────────────────────────────────────────────────────────┐
  * │  DO NOT TOUCH THESE CURVES. NOT A DECIBEL, NOT A HERTZ, NOT A Q.         │
@@ -364,11 +357,26 @@ export const isVoicingActive = (
   (Boolean(settings?.apoOverride) ||
     Boolean(getVoicingProfile(settings?.profileId ?? '')));
 
+/**
+ * How far a curve's strength reaches: half again over the curve as drawn, as
+ * the Curve card's Strength goes (0-150%, the reach of the EQ mode menu's
+ * Studio strength). Only a curve carries its own filters (`apoOverride`); a
+ * voicing profile picked by hand stays at its full strength at most, as it
+ * always did, and every path that stores or sends one says the same.
+ */
+export const CURVE_MAX_INTENSITY = 1.5;
+
+export const voicingIntensityCeiling = (hasOwnFilters: boolean): number =>
+  hasOwnFilters ? CURVE_MAX_INTENSITY : 1;
+
 export const getVoicingGraphicEq = (
   settings: IVoicingSettings | undefined,
 ): IGraphicEqPoint[] => {
   const points = settings?.apoOverride?.graphicEq;
-  const intensity = Math.min(1, Math.max(0, settings?.intensity ?? 0));
+  const intensity = Math.min(
+    voicingIntensityCeiling(true),
+    Math.max(0, settings?.intensity ?? 0),
+  );
   return points?.length && intensity > 0
     ? points.map(({ frequency, gain }) => ({
         frequency,
@@ -392,7 +400,10 @@ export const getVoicingFilters = (
   if (!settings?.profileId) {
     return [];
   }
-  const intensity = Math.min(1, Math.max(0, settings.intensity));
+  const intensity = Math.min(
+    voicingIntensityCeiling(Boolean(settings.apoOverride)),
+    Math.max(0, settings.intensity),
+  );
   if (intensity <= 0 || settings.apoOverride?.graphicEq?.length) {
     return [];
   }
@@ -427,15 +438,3 @@ export const getVoicingFilters = (
         NO_GAIN_FILTER_TYPES.includes(filter.type) || filter.gain !== 0,
     );
 };
-
-/**
- * Worst-case boost the voicing adds, so the caller can reserve headroom.
- * Only positive gains matter: cuts cannot clip.
- */
-export const getVoicingPeakBoost = (
-  settings: IVoicingSettings | undefined,
-): number =>
-  getVoicingFilters(settings).reduce(
-    (highest, filter) => Math.max(highest, filter.gain),
-    0,
-  );

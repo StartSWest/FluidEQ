@@ -11,10 +11,13 @@ import DspBassForgeCard from './DspBassForgeCard';
 import DspBassPunchCard from './DspBassPunchCard';
 import { ProcessorCard } from './DspControls';
 import DspCrossfadeCard from './DspCrossfadeCard';
+import DspCurveStage from './DspCurveStage';
+import DspHeadsetStage from './DspHeadsetStage';
 import DspDeEsserCard from './DspDeEsserCard';
 import DspDenoiseCard from './DspDenoiseCard';
 import DspDimensionCard from './DspDimensionCard';
 import DspDynamicsCard from './DspDynamicsCard';
+import DspKnobEqCard from './DspKnobEqCard';
 import DspEqBar from './DspEqBar';
 import DspEqCard from './DspEqCard';
 import DspExciterCard from './DspExciterCard';
@@ -23,8 +26,9 @@ import DspMasterCard from './DspMasterCard';
 import DspMaximizerCard from './DspMaximizerCard';
 import DspNormalizerCard from './DspNormalizerCard';
 import DspRoomCard from './DspRoomCard';
+import { turnDspStage } from './dspStageSwitch';
 import { masterLoudnessBreakdown } from './inputNormalizer';
-import { TDspSection } from './sections';
+import { isRackStage, TDspSection } from './sections';
 import {
   requestDspNoiseRescan,
   useDspInputAnalysis,
@@ -90,15 +94,31 @@ const DspStageCards = ({
   const sampleRate = useDspSampleRate();
   const inputAnalysis = useDspInputAnalysis();
   const voiceModel = useVoiceModel();
+  // The card's power switch makes the rail's edit, so the two can never
+  // turn a stage off differently.
+  // The Curve's switch is its layer's own (`useCurveSwitch`), never the
+  // rack's.
+  const toggle = () => {
+    if (isRackStage(section)) {
+      turnDspStage(section, settings, onPatch, onCommit);
+    }
+  };
 
   switch (section) {
+    case 'curve':
+      return <DspCurveStage id="dsp-curve" />;
+    case 'headset':
+      return <DspHeadsetStage />;
     case 'normalizer':
       return (
         <DspNormalizerCard
           normalizer={normalizer}
           analysisState={inputAnalysis}
-          onPatch={(next) => onPatch({ normalizer: next })}
+          // Independent of the preset, like the crossfade below: switching it
+          // or turning a dial never turns the chain's name into Custom.
+          onPatch={(next) => onPatch({ normalizer: next }, true)}
           onCommit={onCommit}
+          onToggle={toggle}
         />
       );
     case 'denoise':
@@ -113,6 +133,7 @@ const DspStageCards = ({
           onRescan={() => requestDspNoiseRescan(inputAnalysis.trackId)}
           onPatch={(next) => onPatch({ denoise: next })}
           onCommit={onCommit}
+          onToggle={toggle}
         />
       );
     case 'deEsser':
@@ -121,6 +142,7 @@ const DspStageCards = ({
           deEsser={deEsser}
           onPatch={(next) => onPatch({ deEsser: next })}
           onCommit={onCommit}
+          onToggle={toggle}
         />
       );
     case 'crossfade':
@@ -131,6 +153,7 @@ const DspStageCards = ({
           // sound, so editing one does not turn the chain label Custom.
           onPatch={(next) => onPatch({ crossfade: next }, true)}
           onCommit={onCommit}
+          onToggle={toggle}
         />
       );
     case 'eq':
@@ -139,10 +162,7 @@ const DspStageCards = ({
           id="dsp-eq"
           titleKey="dsp.eq.title"
           isEnabled={eq.enabled}
-          onToggle={() => {
-            onPatch({ eq: { ...eq, enabled: !eq.enabled, isolate: false } });
-            onCommit();
-          }}
+          onToggle={toggle}
           beforePower={
             <div
               className="dsp-monitor-isolate"
@@ -193,6 +213,7 @@ const DspStageCards = ({
           game={{ footsteps, room }}
           onPatch={(next) => onPatch(next)}
           onCommit={onCommit}
+          onToggle={toggle}
         />
       );
     case 'exciter':
@@ -201,6 +222,7 @@ const DspStageCards = ({
           exciter={exciter}
           onPatch={(next) => onPatch({ exciter: next })}
           onCommit={onCommit}
+          onToggle={toggle}
         />
       );
     case 'bassForge':
@@ -209,6 +231,7 @@ const DspStageCards = ({
           bassForge={bassForge}
           onPatch={(next) => onPatch({ bassForge: next })}
           onCommit={onCommit}
+          onToggle={toggle}
         />
       );
     case 'bassPunch':
@@ -217,6 +240,7 @@ const DspStageCards = ({
           bassPunch={bassPunch}
           onPatch={(next) => onPatch({ bassPunch: next })}
           onCommit={onCommit}
+          onToggle={toggle}
         />
       );
     case 'dimension':
@@ -225,6 +249,7 @@ const DspStageCards = ({
           dimension={dimension}
           onPatch={(next) => onPatch({ dimension: next })}
           onCommit={onCommit}
+          onToggle={toggle}
         />
       );
     case 'room':
@@ -234,6 +259,16 @@ const DspStageCards = ({
           live={roomLive}
           onPatch={(next) => onPatch({ room: next })}
           onCommit={onCommit}
+          onToggle={toggle}
+        />
+      );
+    case 'knobEq':
+      return (
+        <DspKnobEqCard
+          knobEq={settings.knobEq}
+          onPatch={(next) => onPatch({ knobEq: next })}
+          onCommit={onCommit}
+          onToggle={toggle}
         />
       );
     case 'dynamics':
@@ -242,6 +277,7 @@ const DspStageCards = ({
           dynamics={settings.dynamics}
           onPatch={(next) => onPatch({ dynamics: next })}
           onCommit={onCommit}
+          onToggle={toggle}
         />
       );
     case 'maximizer':
@@ -250,6 +286,7 @@ const DspStageCards = ({
           maximizer={maximizer}
           onPatch={(next) => onPatch({ maximizer: next })}
           onCommit={onCommit}
+          onToggle={toggle}
         />
       );
     case 'master':
@@ -261,8 +298,11 @@ const DspStageCards = ({
             normalizer,
             inputAnalysis.analysis,
           )}
-          onPatch={(next) => onPatch({ master: next })}
+          // Independent of the preset, like the Normalizer: switching it, its
+          // profile or a dial never turns the chain's name into Custom.
+          onPatch={(next) => onPatch({ master: next }, true)}
           onCommit={onCommit}
+          onToggle={toggle}
         />
       );
     default:

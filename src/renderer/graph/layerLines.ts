@@ -133,7 +133,7 @@ export const createLayerLines = (
 
 export type TLayerLines = ReturnType<typeof createLayerLines>;
 
-interface ILayerSource {
+export interface ILayerSource {
   feature: TApoFeature;
   isBypassed: boolean;
   /** Its published curve, when it has one: then it is drawn instead. */

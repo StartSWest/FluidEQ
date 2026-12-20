@@ -58,23 +58,46 @@ export interface IUpNext {
   setAddedIds: Dispatch<SetStateAction<ReadonlySet<string>>>;
   addedIdsRef: React.MutableRefObject<ReadonlySet<string>>;
   continuedIdsRef: React.MutableRefObject<ReadonlySet<string>>;
+  /** Everything played this session, which Surprise me skips as well. */
+  playedIdsRef: { readonly current: ReadonlySet<string> };
   /**
    * Whether a song stands in the queue as continuation's draw — drawn, and
    * not picked since. A new function whenever either set changes, so a list
    * drawn from it (the amp's) is drawn again.
    */
   isGuess: (trackId: string) => boolean;
+  /**
+   * Whether continuation is about to append, or is out asking for, more of
+   * the playing song's genre: the queue is on its last song and the store
+   * has not yet said it has nothing more. Read in the same render the queue
+   * reaches its last song, never from the ask's own start, so the panel
+   * never draws a frame of "nothing queued" between a Surprise me press and
+   * the rows that follow it.
+   */
+  isDrawingMore: boolean;
+  /**
+   * Whether an empty list is not yet an answer: the last session's queue
+   * is still being read back, or the queue stands on its last song before
+   * the playing song's kind is known, so whether more will be drawn is
+   * still open. Up Next shows its rows on their way meanwhile, never
+   * "nothing queued" - it flashed for that moment and then gave way to the
+   * list (Ivan, 2026-11-15: "only show it when it is clear there is
+   * nothing up next, and show the placeholder loader first").
+   */
+  isSettling: boolean;
 }
 
 export const useUpNext = (options: {
   queue: ILibraryQueue | undefined;
+  /** The last session's queue has been read back (`useSessionMemory`). */
+  isQueueKnown: boolean;
   trackId: string | undefined;
   trackById: ReadonlyMap<string, ILibraryTrack>;
   setQueue: (
     update: (current: ILibraryQueue | undefined) => ILibraryQueue | undefined,
   ) => void;
 }): IUpNext => {
-  const { queue, trackId, trackById, setQueue } = options;
+  const { queue, isQueueKnown, trackId, trackById, setQueue } = options;
 
   /**
    * KEEP PLAYING WHEN THE LIST RUNS OUT.
@@ -138,7 +161,8 @@ export const useUpNext = (options: {
   /**
    * Everything played this session.
    *
-   * Kept so continuation never hands back a song that has just been heard —
+   * Kept so continuation, and Surprise me (`useSurprise`), never hand back a
+   * song that has just been heard —
    * a genre of forty tracks would otherwise start repeating itself inside an
    * hour, which reads as the feature being broken rather than as a small
    * pool. A ref rather than state: nothing renders from it, and a set that
@@ -157,6 +181,28 @@ export const useUpNext = (options: {
   // loudness measured — does not ask for more while the first ask is out.
   const seedKind =
     playing === undefined ? undefined : trackById.get(playing)?.kind;
+  /** The last song the store answered "nothing more" for, or failed on. */
+  const [exhaustedSeed, setExhaustedSeed] = useState<string | undefined>(
+    undefined,
+  );
+  const wantsMore =
+    isContinuationOn &&
+    queue !== undefined &&
+    queue.repeat === 'off' &&
+    isOnLastSong(queue) &&
+    playing !== undefined &&
+    seedKind === 'audio';
+  const isDrawingMore = wantsMore && exhaustedSeed !== playing;
+  // On the last song with continuation on, before the lookup that says what
+  // the song is has arrived: `wantsMore` cannot be decided yet.
+  const isKindPending =
+    isContinuationOn &&
+    queue !== undefined &&
+    queue.repeat === 'off' &&
+    isOnLastSong(queue) &&
+    playing !== undefined &&
+    seedKind === undefined;
+  const isSettling = !isQueueKnown || isKindPending;
   useEffect(() => {
     // `repeat` other than 'off' means the queue never runs out — 'all' wraps
     // and 'one' holds — so there is nothing here to answer.
@@ -182,7 +228,11 @@ export const useUpNext = (options: {
         // stops at the end of the run, which is the honest answer — better
         // than starting the same forty songs again without being asked. And
         // a queue that moved while this was out asks again for itself.
-        if (!isCurrent || picked.length === 0) {
+        if (!isCurrent) {
+          return undefined;
+        }
+        if (picked.length === 0) {
+          setExhaustedSeed(playing);
           return undefined;
         }
         setContinuedIds((current) => {
@@ -213,6 +263,9 @@ export const useUpNext = (options: {
       .catch((error: unknown) => {
         // eslint-disable-next-line no-console -- context-rich error before it is dropped; the run ends where it ends
         console.error('Could not draw songs to keep playing', error);
+        if (isCurrent) {
+          setExhaustedSeed(playing);
+        }
       });
     return () => {
       isCurrent = false;
@@ -293,6 +346,9 @@ export const useUpNext = (options: {
     setAddedIds,
     addedIdsRef,
     continuedIdsRef,
+    playedIdsRef: playedIds,
     isGuess,
+    isDrawingMore,
+    isSettling,
   };
 };

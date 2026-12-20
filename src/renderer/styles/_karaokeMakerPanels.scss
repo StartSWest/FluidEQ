@@ -23,6 +23,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 @use 'spacing' as *;
 @use 'theme' as *;
 @use 'karaokeTokens' as *;
+@use 'libraryTokens' as *;
 
 .karaoke-maker__action-popover {
   display: grid;
@@ -66,13 +67,13 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   grid-column: 1 / -1;
   gap: 7px;
   min-width: 292px;
-  padding: 9px;
+  padding: 10px 0 0;
   margin-top: 3px;
   color: $text-muted;
-  // The window's filled card in the menu's floor (Ivan, 2026-09-26, of this
-  // box: "some this pane too"). It was a block-coloured slab under an accent
-  // rim, the lightest thing in the tools menu.
-  @include card-surface;
+  // On the menu itself, under one hairline: no card, and no box inside it for
+  // the models either (Ivan, 2026-11-15: "fix this mess", boxes in boxes in
+  // the tools menu). It was the window's filled card (2026-09-26).
+  border-top: 1px solid $studio-hair;
 }
 
 // One row per model the Maker can load. The same dot, name and state as the
@@ -82,11 +83,9 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   display: flex;
   flex-direction: column;
   gap: 4px;
-  margin: 9px 0 2px;
-  padding: 8px 9px;
+  margin: 6px 0 2px;
+  padding: 0;
   list-style: none;
-  border: 1px solid color-mix(in srgb, $secondary-default 11%, transparent);
-  border-radius: $radius-xs;
 
   li {
     display: grid;
@@ -103,8 +102,6 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
     &.is-ready {
       background: $secondary-default;
-      box-shadow: 0 0 8px
-        color-mix(in srgb, $secondary-default 55%, transparent);
     }
   }
 
@@ -241,22 +238,27 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   text-transform: uppercase;
 }
 
+// The three answers as the app's buttons that keep their words on one line: equal
+// thirds broke "Liberar automáticamente" in two; each takes its own width and
+// the row wraps whole pills where the menu is too narrow for three.
 .karaoke-maker__memory-options {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
 
   button {
     min-height: 28px;
-    flex: 1;
-    padding: 0 9px;
+    flex: 0 0 auto;
+    padding: 0 12px;
+    white-space: nowrap;
     color: $text-muted;
     font-size: $text-body;
     font-weight: $weight-semibold;
     // A segmented choice in the quiet face, the chosen one lit and edged:
     // three block-coloured slabs were a row of lighter tiles.
-    background: $surface-control;
-    border: 1px solid $border-field;
+    background: transparent;
+    border: 1px solid $studio-hair;
     border-radius: $radius-xs;
     box-shadow: none;
     transition:
@@ -265,7 +267,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
       border-color 120ms ease;
 
     &:hover {
-      color: $white;
+      color: $ink;
       background: $surface-control-hover;
       border-color: $border-field-hover;
     }
@@ -273,8 +275,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     &.is-active {
       color: $secondary-light;
       font-weight: $weight-semibold;
-      background: color-mix(in srgb, $secondary-default 18%, transparent);
-      border-color: color-mix(in srgb, $secondary-light 46%, transparent);
+      background: $studio-select;
+      border-color: color-mix(in srgb, $secondary-default 45%, transparent);
     }
   }
 }
@@ -345,9 +347,9 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   grid-template-columns: auto minmax(150px, 1fr) auto;
   align-items: center;
   gap: 7px;
-  padding: 7px;
-  border: 1px solid color-mix(in srgb, $secondary-default 18%, transparent);
-  border-radius: $radius-s;
+  // On the panel itself under a hairline: no box inside the box.
+  padding: 8px 0 0;
+  border-top: 1px solid $studio-hair;
 }
 
 .karaoke-maker__timing-shift button {
@@ -361,23 +363,28 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 .karaoke-maker__timing-shift input[type='range'] {
   width: 100%;
   min-width: 92px;
-  accent-color: $secondary-default;
 }
 
+// Two buttons on the panel, not a track in a well, in the app's own corner:
+// the one in use in the Library's tint and the accent's ink.
 .karaoke-maker__timing-scope {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 4px;
-  padding: 3px;
-  background: $maker-quiet;
-  border: 1px solid $border-field;
-  border-radius: $radius-s;
+  gap: 6px;
 
   button {
     min-height: 27px;
     font-size: $text-lead;
     border-radius: $radius-xs;
   }
+}
+
+// Over the Maker's own filled `is-active`, which is for a switch that acts.
+.karaoke-maker .karaoke-maker__timing-scope button.is-active {
+  color: $secondary-light;
+  background: $studio-select;
+  border-color: color-mix(in srgb, $secondary-default 45%, transparent);
+  box-shadow: none;
 }
 
 .karaoke-maker__timing-hint {
@@ -401,10 +408,6 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   gap: 7px;
   color: $text-muted;
   font-size: $text-lead;
-
-  input {
-    accent-color: $secondary-default;
-  }
 }
 
 .karaoke-maker__export-wrap {
@@ -466,8 +469,6 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   gap: 9px;
   padding: 2px 7px;
   white-space: nowrap;
-  border: 1px solid rgba(82, 145, 164, 0.12);
-  border-radius: $radius-2xs;
 
   > span {
     gap: 4px;
@@ -500,13 +501,13 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 }
 
 @media (max-width: 920px) {
-  .karaoke-maker__status-end > span:last-child {
+  .karaoke-maker__status-end > span:last-child#{$on-the-window} {
     display: none;
   }
 }
 
 @media (max-width: 640px) {
-  .karaoke-maker__word-state-legend {
+  .karaoke-maker__word-state-legend#{$on-the-window} {
     .is-touched,
     .is-pending {
       font-size: 0;
@@ -551,14 +552,13 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   grid-template-rows: minmax(0, 1fr) auto;
   min-width: 0;
   min-height: 0;
-  margin: 8px 10px 0;
+  margin: 0;
   overflow: hidden;
-  // The app's own card (`section-card`), as the Studio's panes and every
-  // page's cards are, on the Maker's floor: it was the floor's colour inside
-  // a field's lit edge with a glow and a shadow, a well cut into the floor
-  // rather than a pane standing on it (Ivan, 2026-09-27: "fix karaoke maker
-  // too bg color panes").
-  @include section-card;
+  // No pane round it and no line under it: the editor runs edge to edge on
+  // the page's tone, as the Library's shelf does (Ivan, 2026-11-15: "get rid
+  // of the wrapper panes", "reduce the amount of dividers and lines"). The
+  // preview's grip under it is the one line there. It was the app's card
+  // (`section-card`) from 2026-09-27.
 }
 
 .karaoke-maker__canvas {

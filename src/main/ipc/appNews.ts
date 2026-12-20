@@ -16,6 +16,7 @@ import {
 } from '../../common/appNews';
 import { isRecord } from '../../common/sceneAnnouncements';
 import writeFileAtomically from '../atomicWrite';
+import { COME_BACK_READ_AFTER_MS } from '../comeBackReads';
 import type { IGalleryAccess } from '../plus/galleryAccess';
 import { rpc } from '../plus/galleryApi';
 import {
@@ -47,6 +48,8 @@ export const registerAppNewsIpc = ({
   let owner = access.accountId();
   let seen: TNewsReadState = {};
   let offline = false;
+  /** When the server last answered for `owner`; a come-back asks again only once it is old. */
+  let answeredAt: number | undefined;
   let generation = 0;
   let pending = false;
   let asking: Promise<void> | undefined;
@@ -112,6 +115,7 @@ export const registerAppNewsIpc = ({
     if (owner !== access.accountId()) {
       owner = access.accountId();
       accountItems = [];
+      answeredAt = undefined;
       generation += 1;
       inFlight?.abort();
       // Remove the former account's news before waiting on any network request.
@@ -168,6 +172,7 @@ export const registerAppNewsIpc = ({
           publicItems = [];
           accountItems = [];
           offline = false;
+          answeredAt = Date.now();
           persist();
         } else {
           offline = true;
@@ -188,6 +193,7 @@ export const registerAppNewsIpc = ({
           ? items.filter((item) => item.audience === 'accounts')
           : [];
       offline = false;
+      answeredAt = Date.now();
       persist();
     } catch (error) {
       if (ticket !== generation || disposed) {
@@ -216,6 +222,25 @@ export const registerAppNewsIpc = ({
     }
     await asking;
   };
+  // A come-back: asks only when the feed was never read for this account,
+  // could not be read last time, or was read longer ago than the window. A
+  // read already under way for this account is the answer: `refresh` would
+  // queue a second one behind it.
+  const refreshIfDue = async () => {
+    if (asking && owner === access.accountId()) {
+      await asking;
+      return;
+    }
+    if (
+      answeredAt !== undefined &&
+      !offline &&
+      owner === access.accountId() &&
+      Date.now() - answeredAt < COME_BACK_READ_AFTER_MS
+    ) {
+      return;
+    }
+    await refresh();
+  };
 
   ipcMain.handle('app-news', async (_event, renew: unknown) => {
     if (renew === true) {
@@ -241,6 +266,7 @@ export const registerAppNewsIpc = ({
   });
   return {
     refresh,
+    refreshIfDue,
     dispose: () => {
       disposed = true;
       pending = false;

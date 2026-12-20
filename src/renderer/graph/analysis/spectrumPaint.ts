@@ -5,9 +5,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import {
-  PICTURE_ALPHA,
-  TEXTURE_ALPHA,
   fillTexturePattern,
+  lookTexturePaint,
+  printTexture,
+  textureAlphaOf,
 } from '../fillTextures';
 import { rampAt } from '../lookColours';
 import {
@@ -99,7 +100,9 @@ export const spectrumEnergy = (levels: Float64Array): number => {
  * How much deeper a body is than its colours, which the edge keeps: in the
  * window's Lagoon or a pale primary a body in the colour itself was a light
  * slab over the whole plot (Ivan, 2026-09-26: "not right color and is too
- * light"), where the reading is meant to be the line.
+ * light"), where the reading is meant to be the line. The window's colours
+ * only: a colour picked in Edit look is painted as picked (Ivan, 2026-12-18, Edit look on Flat:
+ * "the graph is not resulting the same colour I picked").
  */
 export const FILL_DEPTH = 0.32;
 /** What is left of a fill at its baseline, against its opacity at the top. */
@@ -109,8 +112,9 @@ const fillRgba = (
   colours: readonly string[],
   position: number,
   alpha: number,
+  depth: number,
 ): string => {
-  const keep = 1 - FILL_DEPTH;
+  const keep = 1 - depth;
   const [red, green, blue] = rampAt(colours, position).map((channel) =>
     Math.round(channel * keep),
   );
@@ -130,19 +134,22 @@ export const spectrumFill = (
   levels: Float64Array,
   alpha: number,
 ): string | CanvasGradient => {
-  const { context, colours, palette, band, plot } = frame;
+  const { context, colours, palette, band, plot, fillDepth } = frame;
   if (palette === 'signal') {
-    return fillRgba(colours, 0, alpha);
+    return fillRgba(colours, 0, alpha, fillDepth);
   }
   if (palette === 'heat') {
-    return fillRgba(colours, spectrumEnergy(levels), alpha);
+    return fillRgba(colours, spectrumEnergy(levels), alpha, fillDepth);
   }
   if (palette === 'rainbow') {
     // Across the axis: a column's colour says where in the range it sits, so
     // it runs left to right; `paintSpectrum` fades it toward the foot.
     const across = context.createLinearGradient(plot.left, 0, plot.right, 0);
     for (let stop = 0; stop <= 12; stop += 1) {
-      across.addColorStop(stop / 12, fillRgba(colours, stop / 12, alpha));
+      across.addColorStop(
+        stop / 12,
+        fillRgba(colours, stop / 12, alpha, fillDepth),
+      );
     }
     return across;
   }
@@ -161,6 +168,7 @@ export const spectrumFill = (
         colours,
         position,
         alpha * (FOOT_ALPHA + position * (1 - FOOT_ALPHA)),
+        fillDepth,
       ),
     );
   }
@@ -289,43 +297,32 @@ export const beamPaint = (
 };
 
 /**
- * Print the look's pattern inside a figure.
- *
- * Clipped to the figure in the figure's own space and then filled across the
- * plot in the WINDOW's space, so a tile stays square however tall or short
- * the wave is drawn — painted inside the figure's geometry it stretches into
- * rectangles the moment the height slider moves.
+ * Print the look's pattern inside a figure, filled into the figure itself
+ * (`printTexture`) in the plot's own space, where the figure is laid out:
+ * the tile stays square however tall or short the wave is drawn. The
+ * measuring views are drawn by the engine wherever it runs, which prints
+ * the same texture in its shaders (`lookTextured`); this is their page
+ * fallback.
  */
 export const paintTexture = (
   frame: IAnalysisFrame,
   figure: Path2D,
   alpha: number,
 ): void => {
-  const { context, tuning, ratio, plot } = frame;
+  const { context, tuning, ratio, plot, texturePose } = frame;
   if (tuning.texture === 'none') {
     return;
   }
-  const pattern = fillTexturePattern(context, {
-    texture: tuning.texture,
-    image: tuning.textureImage,
-    scale: ratio,
-  });
+  const paint = lookTexturePaint(tuning, ratio, plot, texturePose);
+  const pattern = fillTexturePattern(context, paint);
   if (!pattern) {
     return;
   }
   context.save();
-  context.clip(figure);
   context.globalCompositeOperation =
     tuning.texture === 'image' ? 'source-atop' : 'overlay';
-  context.globalAlpha =
-    alpha * (tuning.texture === 'image' ? PICTURE_ALPHA : TEXTURE_ALPHA);
-  context.fillStyle = pattern;
-  context.fillRect(
-    plot.left,
-    plot.top,
-    plot.right - plot.left,
-    plot.bottom - plot.top,
-  );
+  context.globalAlpha = alpha * textureAlphaOf(paint);
+  printTexture(context, figure, pattern, context.getTransform());
   context.restore();
 };
 
@@ -372,6 +369,8 @@ export const paintSpectrum = (
     edgeAlpha: number;
     edgeWidth?: number;
     textured?: boolean;
+    /** One opacity from peak to floor: no fade toward the foot. */
+    flat?: boolean;
   },
 ): void => {
   const { context, tuning, edge } = frame;
@@ -380,7 +379,7 @@ export const paintSpectrum = (
     context.globalAlpha = 1;
     context.fillStyle = spectrumFill(frame, levels, options.fillAlpha);
     context.fill(body);
-    if (frame.palette !== 'level') {
+    if (frame.palette !== 'level' && options.flat !== true) {
       fadeTowardFoot(frame, body);
     }
     if (options.textured !== false) {

@@ -14,7 +14,12 @@ const normalizeNumber = (value: string) =>
   value.replace(/\s/g, '').replace(/−/g, '-');
 
 const englishResidual = (key: string, value: string): string[] => {
-  let text = value.replace(/\bThe Killers\b/g, '').replace(/https?:\S+/g, '');
+  // A game keeps its own title in every locale, as a band keeps its name:
+  // the 2.4 tour names the Gaming Lab's Heroes of the Storm mix.
+  let text = value
+    .replace(/\bThe Killers\b/g, '')
+    .replace(/\bHeroes of the Storm\b/g, '')
+    .replace(/https?:\S+/g, '');
   const genre = /^genre\.([^.]+)\./.exec(key)?.[1];
   // Reference titles and credited artists keep their canonical spelling in
   // every locale. "How You Like That" is a recording, not echoed English
@@ -50,6 +55,84 @@ it('keeps known reference names while still detecting untranslated prose beside 
   ]);
 });
 
+// A keyboard chord is the keys' own names, which both catalogues keep as the
+// keyboard prints them (their `graph.scene.camera.key.*` say Ctrl, Alt and
+// Shift), as the note scale and product names stay unchanged.
+const KEY = String.raw`(?:Ctrl|Alt|Shift|Tab|Esc|Enter|Space|F\d{1,2}|[A-Z0-9])`;
+const KEY_CHORD = new RegExp(`^${KEY}(?:\\+${KEY})+$`);
+
+/**
+ * Unit symbols, which are not words of English: a readout such as
+ * "{hz} Hz · {slope} dB/oct" is the same in a catalogue that keeps the
+ * symbols, as Korean's keeps "dB/oct" in its other slope readouts.
+ */
+const UNITS: ReadonlySet<string> = new Set([
+  'Hz',
+  'kHz',
+  'dB',
+  'dBFS',
+  'dBTP',
+  'LUFS',
+  'LU',
+  'ms',
+  'oct',
+]);
+
+/**
+ * Names the catalogues keep in English on purpose: Korean and Traditional
+ * Chinese call the panel "Auto EQ" (`autoEq.title`), so What's New's
+ * "EQ · AUTO EQ" kicker is the app's own name there, not untranslated prose.
+ */
+const KEPT_NAMES: ReadonlySet<string> = new Set(['EQ', 'AUTO', 'Auto', 'DSP']);
+
+/** An English source handed back unchanged, as a whole translation. */
+const isCopiedProse = (source: string, translated: string): boolean => {
+  if (
+    source !== translated ||
+    /^(?:[A-G][♯♭]?\s*)+$/.test(source) ||
+    KEY_CHORD.test(source)
+  ) {
+    return false;
+  }
+  if (source === 'FluidEQ Audio Processing Engine') {
+    return false;
+  }
+  const words = (
+    source.replace(/\{\w+\}/g, '').match(/\b[A-Za-z]+\b/g) ?? []
+  ).filter((word) => !UNITS.has(word) && !KEPT_NAMES.has(word));
+  return words.length >= 3;
+};
+
+it('lets a kicker of kept names stand, and still catches a sentence round them', () => {
+  expect(isCopiedProse('EQ · AUTO EQ', 'EQ · AUTO EQ')).toBe(false);
+  // The control: the same names inside English prose are copied prose.
+  expect(
+    isCopiedProse('Open Auto EQ on the EQ page', 'Open Auto EQ on the EQ page'),
+  ).toBe(true);
+});
+
+it('lets a keyboard chord stand as it is, and still catches a sentence round one', () => {
+  expect(isCopiedProse('Ctrl+Shift+I', 'Ctrl+Shift+I')).toBe(false);
+  // The control: the same chord inside English prose is copied prose.
+  expect(
+    isCopiedProse('Press Ctrl+Shift+I to fix', 'Press Ctrl+Shift+I to fix'),
+  ).toBe(true);
+  expect(isCopiedProse('Ctrl Shift Escape', 'Ctrl Shift Escape')).toBe(true);
+});
+
+it('lets a readout of numbers and unit symbols stand, and still catches words round them', () => {
+  expect(
+    isCopiedProse('{hz} Hz · {slope} dB/oct', '{hz} Hz · {slope} dB/oct'),
+  ).toBe(false);
+  // The control: the same symbols inside English prose are copied prose.
+  expect(
+    isCopiedProse(
+      'Cut below {hz} Hz at {slope} dB/oct',
+      'Cut below {hz} Hz at {slope} dB/oct',
+    ),
+  ).toBe(true);
+});
+
 describe.each(catalogs)('%s catalog contracts', (_code, dictionary) => {
   it('has exactly the canonical keys, including concurrently added features', () => {
     expect(Object.keys(dictionary).sort()).toEqual([...keys].sort());
@@ -83,19 +166,11 @@ describe.each(catalogs)('%s catalog contracts', (_code, dictionary) => {
 
   it('does not count copied English prose as a completed translation', () => {
     // A service can echo an entire batch while retaining every key and token.
-    // Product names and the musical note scale deliberately stay unchanged.
-    const copied = keys.filter((key) => {
-      const source = en[key];
-      if (source !== dictionary[key] || /^(?:[A-G][♯♭]?\s*)+$/.test(source)) {
-        return false;
-      }
-      if (source === 'FluidEQ Audio Processing Engine') {
-        return false;
-      }
-      const words =
-        source.replace(/\{\w+\}/g, '').match(/\b[A-Za-z]+\b/g) ?? [];
-      return words.length >= 3;
-    });
+    // Product names, the musical note scale and keyboard chords
+    // deliberately stay unchanged (`isCopiedProse`).
+    const copied = keys.filter((key) =>
+      isCopiedProse(en[key], dictionary[key]),
+    );
     expect(copied).toEqual([]);
   });
 

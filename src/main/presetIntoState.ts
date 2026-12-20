@@ -8,6 +8,7 @@ import { normalizeBandDesign } from '../common/bandDesigns';
 import type { IPresetV2, IState } from '../common/constants';
 import { getCurveEqMode, getEqMode } from '../common/eqMode';
 import { toTone } from '../common/tone';
+import { toPunch } from '../common/punch';
 import type { IMainSession } from './mainSession';
 
 /**
@@ -34,6 +35,7 @@ const putPresetInState = (
   session.outputDspOverrides?.delete(session.activeAudioDeviceId);
   session.outputStateOverrides?.delete(session.activeAudioDeviceId);
   state.eqCuts = preset.eqCuts;
+  state.punch = toPunch(preset.punch);
   state.trebleDesigns = preset.trebleDesigns;
   state.eqPhase = preset.eqPhase;
   state.curvePhase = preset.curvePhase;

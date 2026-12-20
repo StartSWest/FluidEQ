@@ -22,11 +22,18 @@ SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import '@testing-library/jest-dom';
-import { act, cleanup, render, screen } from '@testing-library/react';
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from '@testing-library/react';
 import ChannelEnum from 'common/channels';
 import { getDefaultState, TApoLayer } from 'common/constants';
 import { DISCLAIMER_ACCEPTED_KEY, buildAcceptance } from 'common/disclaimer';
 import App from 'renderer/App';
+import { setEqLayerTab } from 'renderer/eq/eqLayerTab';
 import { setGraphView } from 'renderer/utils/graphViewSettings';
 import { compileStylesheet, styleRules } from '__tests__/utils/stylesheetRules';
 
@@ -45,8 +52,12 @@ const isDimmed = (element: Element | null): boolean =>
 
 type TListener = (...args: unknown[]) => void;
 
+/** Every request the window sent, by channel, with its arguments. */
+let sent: { channel: string; args: unknown[] }[] = [];
+
 /** Main, answering the state request as its handler does, and nothing else. */
 const installMain = (bypassed: TApoLayer[]) => {
+  sent = [];
   const listeners = new Map<string, TListener[]>();
   const subscribe = (channel: string, listener: TListener) => {
     listeners.set(channel, [...(listeners.get(channel) ?? []), listener]);
@@ -62,7 +73,8 @@ const installMain = (bypassed: TApoLayer[]) => {
     get: () => ({
       platform: 'win32',
       ipcRenderer: {
-        sendMessage: (channel: string, _args: unknown[], id?: unknown) => {
+        sendMessage: (channel: string, args: unknown[], id?: unknown) => {
+          sent.push({ channel, args });
           if (channel !== ChannelEnum.GET_STATE) {
             return;
           }
@@ -96,7 +108,9 @@ const renderShell = async (bypassed: TApoLayer[]) => {
   const rendered = render(<App />);
   await act(async () => Promise.resolve());
   await act(async () => Promise.resolve());
-  screen.getByRole('heading', { level: 2, name: /Parametric EQ/ });
+  // The page's own tab row: the Bands page has no title heading since its
+  // title row went (2026-11-16), and the row is drawn only past the spinner.
+  screen.getByRole('tablist', { name: 'EQ layers' });
   const part = (selector: string) => {
     const element = rendered.container.querySelector(selector);
     if (!element) {
@@ -107,10 +121,19 @@ const renderShell = async (bypassed: TApoLayer[]) => {
   return {
     labels: part('.eq-band-labels'),
     rail: part('.bands-rail'),
-    tone: part('.eq-flat-editor--tone'),
     handles: Array.from(
       rendered.container.querySelectorAll('.graph-edit-point'),
     ),
+    /**
+     * The Tone and its cuts, on a tab of their own beside Your EQ's since
+     * 2026-11-16: pressed open, as somebody would.
+     */
+    openTone: async () => {
+      await act(async () => {
+        fireEvent.click(screen.getByRole('tab', { name: /Tone/ }));
+      });
+      return part('.eq-flat-editor--tone');
+    },
   };
 };
 
@@ -136,11 +159,40 @@ afterEach(async () => {
     cleanup();
   });
   setGraphView('normal');
+  // The open tab is remembered past the storage being cleared, in the store.
+  setEqLayerTab('bands');
 });
 
-it('takes the bands off the keyboard, on the graph and in the row', async () => {
+it('spends a key on a switched-off band on switching the EQ back on, never on the band', async () => {
+  const { rail } = await renderShell(['eq']);
+  // Not inert any more (Ivan, 2026-12-02: "if user clicks it enables it"):
+  // the row takes the press, and the press wakes the layer instead.
+  expect(rail).not.toHaveAttribute('inert');
+  const slider = rail.querySelector<HTMLInputElement>('input[type="range"]');
+  if (!slider) {
+    throw new Error('the Bands page drew no band slider');
+  }
+  const before = slider.value;
+  const edits = () =>
+    sent.filter(({ channel }) => channel !== ChannelEnum.GET_STATE);
+  const quietBefore = edits().length;
+  await act(async () => {
+    fireEvent.keyDown(slider, { key: 'ArrowUp' });
+  });
+  expect(slider.value).toBe(before);
+  const after = edits().slice(quietBefore);
+  expect(after).toEqual([
+    { channel: ChannelEnum.SET_LAYER_BYPASS, args: ['eq', false] },
+  ]);
+  // Tab still passes through, so the keyboard can leave the row.
+  await act(async () => {
+    fireEvent.keyDown(slider, { key: 'Tab' });
+  });
+  expect(edits().slice(quietBefore)).toHaveLength(1);
+});
+
+it('draws the switched-off bands quiet, on the graph and in the row', async () => {
   const { rail, handles, labels } = await renderShell(['eq']);
-  expect(rail).toHaveAttribute('inert');
   // Their readouts on the graph go quiet with them.
   expect(isDimmed(labels)).toBe(true);
   expect(handles.length).toBeGreaterThan(0);
@@ -151,13 +203,15 @@ it('takes the bands off the keyboard, on the graph and in the row', async () => 
   expect(isDimmed(rail)).toBe(true);
 });
 
-it('leaves the Tone and the cuts beside the bands live and undimmed', async () => {
-  const { tone } = await renderShell(['eq']);
+it('leaves the Tone and the cuts on their tab live and undimmed', async () => {
+  const { openTone } = await renderShell(['eq']);
+  const tone = await openTone();
   expect(tone.closest('[inert]')).toBeNull();
   expect(isDimmed(tone)).toBe(false);
   // Every dial on it still turns.
   const dials = Array.from(tone.querySelectorAll('input[type="range"]'));
-  expect(dials.length).toBe(5);
+  // The two cuts, Bass, Mid, Treble and Tilt.
+  expect(dials.length).toBe(6);
   dials.forEach((dial) => expect(dial).toBeEnabled());
 });
 

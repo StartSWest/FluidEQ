@@ -1,0 +1,209 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026> <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'color' as *;
+@use 'constant' as *;
+@use 'theme' as *;
+@use 'mainContentTokens' as *;
+
+// *** A preset's post on the forum, and reports (2026-11-30) ***************
+//
+// In a preset's notes: its post on the forum's Presets board — its 👍 and
+// comments as two pills, the newest comments as quiet cards, then Like,
+// Review and Report on GitHub — and the Report dialog's rows. Likes and
+// reviews were the 0128 stars and reviews until Ivan moved Community to the
+// forum ("free via github"); the panel keeps that panel's place and type:
+// the notes' own sizes, the panes' hairlines, flat, no shadows.
+
+// --- The panel in a preset's notes.
+// Kept to a readable width: where the notes run under the grid across a
+// narrow window, a 700px line of comment reads as nothing.
+.preset-post {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  max-width: 560px;
+  padding-top: 12px;
+  border-top: 1px solid $border-subtle;
+}
+
+.preset-post__eyebrow {
+  color: $text-faint;
+  font-size: $text-eyebrow;
+  font-weight: $weight-semibold;
+  @include tracking(0.08em);
+  text-transform: uppercase;
+}
+
+.preset-post__line {
+  margin: 0;
+  color: $text-muted;
+  font-size: $text-small;
+  line-height: 1.45;
+}
+
+// The likes' pill and the comments' beside it; the pair wraps rather than
+// squeeze either.
+.preset-post__counts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  min-width: 0;
+
+  // Their height, held while GitHub is asked, so nothing under them moves.
+  &.is-loading {
+    width: 168px;
+    max-width: 100%;
+    height: 24px;
+    border-radius: 999px;
+    background: color-mix(in srgb, $text-faint 8%, transparent);
+  }
+}
+
+.preset-post__pill {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px 3px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, $text-faint 10%, transparent);
+  color: $text-muted;
+  font-size: $text-small;
+  font-weight: $weight-semibold;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+// The Forum's own glyphs, drawn at the size its buttons draw them.
+.preset-post__glyph {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+
+.preset-post__comments {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.preset-review {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid $border-subtle;
+  border-radius: $radius-m;
+}
+
+.preset-review__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  min-width: 0;
+}
+
+.preset-review__name {
+  min-width: 0;
+  overflow: hidden;
+  color: $text-primary;
+  font-size: $text-small;
+  font-weight: $weight-semibold;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.preset-review__time {
+  color: $text-faint;
+  font-size: $text-micro;
+}
+
+// Three lines of somebody's comment at most: the rest is on the forum, one
+// press away.
+.preset-review__words {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  color: $text-muted;
+  font-size: $text-small;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+// Like and Review, quiet; Report on GitHub quieter still, at the row's end.
+.preset-post__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+
+// A notes press's glyph beside its word. `.button` sizes no glyph of its own
+// and sets no gap, so a MenuIcon in Add to my presets or Show in Community
+// measured 0px wide and drew nothing, and the Forum's thumb sat on its word.
+.preset-post__foot .button,
+.own-preset-notes__actions .button {
+  gap: 6px;
+
+  .menu-icon {
+    width: 14px;
+    height: 14px;
+    flex: none;
+  }
+}
+
+.button.small.plain.preset-post__report {
+  min-height: 24px;
+  margin-inline-start: auto;
+  padding: 2px 6px;
+  gap: 4px;
+  color: $text-faint;
+  font-size: $text-micro;
+
+  .menu-icon {
+    width: 12px;
+    height: 12px;
+    flex: none;
+  }
+
+  // Alone under a link's notes, it stands at the start like the rest.
+  &.is-alone {
+    justify-self: start;
+    margin-inline-start: 0;
+  }
+}
+
+.preset-post__reported {
+  color: $text-faint;
+  font-size: $text-micro;
+}
+
+// --- Report: the line under the reasons, and each reason with the line
+// that says what it covers.
+.preset-rate-dialog__note {
+  min-width: 0;
+  max-width: 34ch;
+  color: $text-faint;
+  font-size: $text-micro;
+  line-height: 1.4;
+}
+
+.preset-report-dialog__words {
+  display: grid;
+  gap: 2px;
+
+  small {
+    color: $text-faint;
+    font-size: $text-small;
+  }
+}

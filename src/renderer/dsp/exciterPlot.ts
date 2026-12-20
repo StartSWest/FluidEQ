@@ -9,7 +9,15 @@ import {
   exciterBandEdgesForIndex,
   organicBandEdges,
 } from '../../common/dsp/chain';
-import { BASE_CURVE_CSS, SKY_CSS, baseCurveInk, skyInk } from './dspInks';
+import { readInk } from '../utils/theme';
+import {
+  AMBER_CSS,
+  BASE_CURVE_CSS,
+  SKY_CSS,
+  amberInk,
+  baseCurveInk,
+  skyInk,
+} from './dspInks';
 import { IEdgeSpan, formatEdge, placeEdgeReadouts } from './exciterReadouts';
 
 /**
@@ -86,14 +94,13 @@ const EDGE_HANDLE_HEIGHT = 28;
 const HIGH_INK = '150, 226, 128';
 const bandInk = (index: number) =>
   [skyInk(), baseCurveInk(), HIGH_INK][index] ?? HIGH_INK;
-const ORGANIC_INK = '255, 176, 89';
 
 /** The legend's swatches, in the same colours the canvas draws each one in. */
 export const EXCITER_LEGEND = [
   { key: 'dsp.exciter.band.low', color: SKY_CSS },
   { key: 'dsp.exciter.band.mid', color: BASE_CURVE_CSS },
   { key: 'dsp.exciter.band.high', color: `rgb(${HIGH_INK})` },
-  { key: 'dsp.exciter.organic', color: `rgb(${ORGANIC_INK})` },
+  { key: 'dsp.exciter.organic', color: AMBER_CSS },
 ] as const;
 
 const clamp = (value: number, minimum: number, maximum: number): number =>
@@ -159,7 +166,7 @@ export const paintExciterPlot = (
   context.textBaseline = 'top';
   GRID_HZ.forEach(([hz, label]) => {
     const line = Math.round(toX(hz)) + 0.5;
-    context.strokeStyle = 'rgba(255, 255, 255, 0.045)';
+    context.strokeStyle = readInk(0.045);
     context.beginPath();
     context.moveTo(line, PAD_T);
     context.lineTo(line, floorY);
@@ -187,7 +194,7 @@ export const paintExciterPlot = (
     }
     context.lineTo(PAD_L + plotW, floorY);
     context.closePath();
-    context.fillStyle = 'rgba(255, 255, 255, 0.07)';
+    context.fillStyle = readInk(0.07);
     context.fill();
   }
 
@@ -272,15 +279,16 @@ export const paintExciterPlot = (
     const amount = Math.min(1, amounts[3] ?? 0);
     const band = Math.max(3, plotH * 0.16 * amount);
 
+    const organicInk = amberInk();
     const gradient = context.createLinearGradient(x0, 0, x1, 0);
-    gradient.addColorStop(0, `rgba(${ORGANIC_INK}, 0)`);
-    gradient.addColorStop(0.5, `rgba(${ORGANIC_INK}, ${0.16 + amount * 0.3})`);
-    gradient.addColorStop(1, `rgba(${ORGANIC_INK}, 0)`);
+    gradient.addColorStop(0, `rgba(${organicInk}, 0)`);
+    gradient.addColorStop(0.5, `rgba(${organicInk}, ${0.16 + amount * 0.3})`);
+    gradient.addColorStop(1, `rgba(${organicInk}, 0)`);
     context.fillStyle = gradient;
     context.fillRect(x0, PAD_T, x1 - x0, band);
 
     const x = Math.round(toX(focusHz)) + 0.5;
-    context.strokeStyle = `rgba(${ORGANIC_INK}, 0.8)`;
+    context.strokeStyle = `rgba(${organicInk}, 0.8)`;
     context.beginPath();
     context.moveTo(x, PAD_T);
     context.lineTo(x, PAD_T + band);

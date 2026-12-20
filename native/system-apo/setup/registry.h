@@ -5,8 +5,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 /**
- * The per-output effect lists: reading one endpoint's `FxProperties` and
- * writing back only what changed.
+ * The per-endpoint effect lists: reading one output's or microphone's
+ * `FxProperties` and writing back only what changed.
  *
  * These values belong to whoever wrote the audio driver, not to FluidEQ, and
  * every one of them has to come back exactly as found. The registration of
@@ -35,8 +35,11 @@ namespace fluideq_engine::setup {
  */
 bool is_valid_endpoint_guid(std::wstring_view guid);
 
-/** Whether the audio stack knows about a render endpoint with this guid. */
+/** Whether the audio stack knows an output or a microphone with this guid. */
 bool endpoint_key_exists(const std::wstring& guid);
+
+/** Whether this guid is a microphone (a capture endpoint), not an output. */
+bool endpoint_is_capture(const std::wstring& guid);
 
 /**
  * Whether Windows 11 has folded this endpoint together with another — the
@@ -65,9 +68,16 @@ bool read_fx_values(const std::wstring& guid, FxValues& out,
  * the vendor's own registration in the two older shapes, and this program has
  * no business editing them — the guarantee lives here rather than in the
  * planner so that no future rule can quietly break it.
+ *
+ * `own_record` is the record of an output's own effects somebody switched
+ * off (`output_effects.h`), and only those two commands pass one: with it, a
+ * vendor's value may be removed while the record holds exactly that value,
+ * and written back into an absent one exactly as the record has it. Without
+ * it, as everywhere else, neither.
  */
 bool write_fx_values(const std::wstring& guid, const FxValues& before,
-                     const FxValues& after, std::wstring& error);
+                     const FxValues& after, std::wstring& error,
+                     const FxValues* own_record = nullptr);
 
 }  // namespace fluideq_engine::setup
 

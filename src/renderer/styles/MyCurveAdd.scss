@@ -97,6 +97,17 @@
     cursor: default;
   }
 }
+// From OPRA with nothing playing: the way to the library, its headphones
+// glyph apart from its words.
+.my-curve-add__guide > div > .button {
+  gap: 6px;
+
+  svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+
 .my-curve-add__guide {
   display: grid;
   gap: 5px;
@@ -136,22 +147,28 @@
   font-size: $text-small;
   font-weight: $weight-semibold;
 }
+// The box's name, and its Paste at the far end while text is being pasted
+// in; under the name where a translation leaves no room beside it.
+.my-curve-add__text-head {
+  display: flex;
+  min-width: 0;
+  min-height: $control-height-sm;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+}
 .my-curve-add__text {
   width: 100%;
   min-height: 180px;
   padding: 10px 12px;
-  border: 1px solid $card-edge;
   border-radius: $radius-s;
-  background: $surface-field;
-  color: $text-primary;
   font-family: $font-mono;
   font-size: $text-small;
   line-height: 1.55;
   resize: vertical;
-  &:focus {
-    border-color: $secondary-default;
-    outline: none;
-  }
+  @include field-surface;
+  @include field-focus;
 }
 .my-curve-add__status {
   display: grid;
@@ -163,12 +180,12 @@
   color: $text-faint;
   font-size: $text-small;
   &.is-read {
-    color: $active;
+    color: $active-ink;
   }
 }
 .my-curve-add__unread {
   margin: 0;
-  color: $amber;
+  color: $ink-caution;
   font-size: $text-small;
   overflow-wrap: anywhere;
 }
@@ -177,7 +194,7 @@
   padding: 8px 10px;
   border: 1px solid color-mix(in srgb, $amber 45%, transparent);
   border-radius: $radius-s;
-  color: $amber;
+  color: $ink-caution;
   font-size: $text-small;
 }
 .my-curve-add__row {
@@ -194,15 +211,10 @@
     width: 100%;
     height: $control-height-sm;
     padding: 0 10px;
-    border: 1px solid $card-edge;
     border-radius: $radius-s;
-    background: $surface-field;
-    color: $text-primary;
     font: inherit;
-    &:focus {
-      border-color: $secondary-default;
-      outline: none;
-    }
+    @include field-surface;
+    @include field-focus;
   }
 }
 .my-curve-add__provenance {

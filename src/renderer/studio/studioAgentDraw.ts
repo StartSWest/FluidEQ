@@ -1,10 +1,14 @@
 import {
   STUDIO_AGENT_SHAPES,
+  studioAgentViewOf,
   type IStudioAgentDrawAsk,
   type TStudioAgentDrawAnswer,
 } from 'common/studioAgent';
+import { COMPACT_PLAYER_COVERED_SHARE } from 'common/stageShapes';
+import { pageDaylight } from '../graph/sceneDaylight';
 import { drawForAgentInWorker } from '../graph/sceneStillClient';
-import { studioSpectrumRect } from './studioWave';
+import { checkSceneGrid } from './studioGridCheck';
+import { bandAboveControls, studioSpectrumRect } from './studioWave';
 
 /**
  * The window's half of the member's AI looking at its scene: main has read
@@ -20,7 +24,17 @@ export const drawForAgent = async (
   ask: IStudioAgentDrawAsk,
 ): Promise<TStudioAgentDrawAnswer> => {
   const { width, height } = STUDIO_AGENT_SHAPES[ask.shape];
-  const spectrumRect = studioSpectrumRect(ask.pack, ask.wave);
+  // On the Compact player's two shapes the band stands on its transport,
+  // as the amp hands it.
+  const spectrumRect = bandAboveControls(
+    studioSpectrumRect(ask.pack, ask.wave),
+    ask.shape === 'compact-player' || ask.shape === 'compact-player-column'
+      ? COMPACT_PLAYER_COVERED_SHARE
+      : 0,
+  );
+  // The Compact player's column: the picture is taller than the panel, and
+  // the scene runs on under it.
+  const view = studioAgentViewOf(ask.shape);
   const reply = await drawForAgentInWorker({
     pack: ask.pack,
     width,
@@ -29,6 +43,7 @@ export const drawForAgent = async (
     ...(ask.seconds === undefined ? {} : { seconds: ask.seconds }),
     ...(ask.tempo === undefined ? {} : { tempo: ask.tempo }),
     spectrumRect,
+    ...(view ? { view } : {}),
     unseen: document.visibilityState === 'hidden',
     ...(ask.camera
       ? { camera: [ask.camera.yaw, ask.camera.pitch, ask.camera.zoom] }
@@ -60,6 +75,20 @@ export const drawForAgent = async (
     // shader, and nothing it could change.
     return { ok: false, reason: 'unavailable' };
   }
+  // After the picture, which says first why a scene cannot be drawn at all.
+  const grid = ask.grid
+    ? await checkSceneGrid(ask.pack, ask.wave, {
+        daylight: ask.daylight ?? pageDaylight(),
+      })
+    : undefined;
+  if (grid && !grid.ok) {
+    return grid.reason === 'compile'
+      ? { ok: false, reason: 'compile', log: grid.log ?? '' }
+      : {
+          ok: false,
+          reason: grid.reason === 'aborted' ? 'unavailable' : grid.reason,
+        };
+  }
   return {
     ok: true,
     image: new Uint8Array(await reply.image.arrayBuffer()),
@@ -71,5 +100,6 @@ export const drawForAgent = async (
     spectrumRect,
     moment: reply.moment,
     ...(reply.world ? { world: reply.world } : {}),
+    ...(grid ? { grid: grid.readings } : {}),
   };
 };

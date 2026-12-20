@@ -49,8 +49,8 @@ const setUp = (tone?: IState['tone']) => {
 describe('the Tone panel’s message', () => {
   it('sets the dials, bounded, and saves them with the profile', async () => {
     const { state, update, error, applyingLayer } = setUp();
-    await fire([{ bass: 40, mid: 1.26, treble: -3 }]);
-    expect(state.tone).toEqual({ bass: 16, mid: 1.3, treble: -3 });
+    await fire([{ bass: 40, mid: 1.26, treble: -3, tilt: 0 }]);
+    expect(state.tone).toEqual({ bass: 16, mid: 1.3, treble: -3, tilt: 0 });
     expect(applyingLayer).toHaveBeenCalledWith('tone');
     expect(error).not.toHaveBeenCalled();
     expect(update).toHaveBeenCalledWith(
@@ -62,11 +62,11 @@ describe('the Tone panel’s message', () => {
   });
 
   it('takes the tone off on null, and on three zeros', async () => {
-    const { state } = setUp({ bass: 4, mid: 0, treble: 0 });
+    const { state } = setUp({ bass: 4, mid: 0, treble: 0, tilt: 0 });
     await fire([null]);
     expect(state.tone).toBeUndefined();
-    state.tone = { bass: 4, mid: 0, treble: 0 };
-    await fire([{ bass: 0, mid: 0, treble: 0 }]);
+    state.tone = { bass: 4, mid: 0, treble: 0, tilt: 0 };
+    await fire([{ bass: 0, mid: 0, treble: 0, tilt: 0 }]);
     expect(state.tone).toBeUndefined();
   });
 
@@ -74,11 +74,11 @@ describe('the Tone panel’s message', () => {
     undefined,
     [],
     [{ bass: 1, mid: 0 }],
-    [{ bass: Number.NaN, mid: 0, treble: 0 }],
-    [{ bass: '3', mid: 0, treble: 0 }],
+    [{ bass: Number.NaN, mid: 0, treble: 0, tilt: 0 }],
+    [{ bass: '3', mid: 0, treble: 0, tilt: 0 }],
     ['loud'],
   ])('refuses %p and keeps the tone', async (args) => {
-    const tone = { bass: 4, mid: 0, treble: 0 };
+    const tone = { bass: 4, mid: 0, treble: 0, tilt: 0 };
     const { state, update, error } = setUp(tone);
     await fire(args);
     expect(state.tone).toBe(tone);

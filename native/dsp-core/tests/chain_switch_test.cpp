@@ -5,7 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 /**
- * A preset switch that keeps the delay, heard as the engine hands it over.
+ * A switch that keeps every stage's delay, heard as a host hands it over.
  *
  * The engine builds a new rack for every switch and hands it the old one's
  * state (`feq_chain_transfer_state`), and a stage whose setting changed there
@@ -62,10 +62,13 @@ Rack prepare(const FeqChainSettings& settings) {
 
 /**
  * Four low tones, the two sides a little apart so the width stages have a
- * side to work on. Nothing above 1.2 kHz, so what lands above 5 kHz is what
+ * side to work on. Selector checks that REMOVE Mid can request a centred
+ * 441.7 Hz component; ones that remove Side keep the spread programme.
+ * Nothing above 1.2 kHz, so what lands above 5 kHz is what
  * the racks make and what the switch makes.
  */
-void signal(uint32_t from, std::vector<float>& left, std::vector<float>& right) {
+void signal(uint32_t from, std::vector<float>& left, std::vector<float>& right,
+            bool centred_mid) {
   for (uint32_t at = 0; at < kBlock; ++at) {
     const double t = static_cast<double>(from + at) / kRate;
     left[at] = static_cast<float>(
@@ -73,15 +76,17 @@ void signal(uint32_t from, std::vector<float>& left, std::vector<float>& right) 
         0.06 * std::sin(2 * kPi * 441.7 * t) + 0.02 * std::sin(2 * kPi * 1103.0 * t));
     right[at] = static_cast<float>(
         0.23 * std::sin(2 * kPi * 55.0 * t + 0.3) + 0.12 * std::sin(2 * kPi * 180.3 * t + 0.9) +
-        0.05 * std::sin(2 * kPi * 441.7 * t + 1.7) + 0.025 * std::sin(2 * kPi * 1103.0 * t + 2.2));
+        0.05 * std::sin(2 * kPi * 441.7 * t + (centred_mid ? 0 : 1.7)) +
+        0.025 * std::sin(2 * kPi * 1103.0 * t + 2.2));
   }
 }
 
 /** The rack's left channel over [from, from + frames). */
-void run(FeqChain* rack, uint32_t from, uint32_t frames, std::vector<float>& out) {
+void run(FeqChain* rack, uint32_t from, uint32_t frames, std::vector<float>& out,
+         bool centred_mid) {
   std::vector<float> left(kBlock), right(kBlock);
   for (uint32_t done = 0; done < frames; done += kBlock) {
-    signal(from + done, left, right);
+    signal(from + done, left, right, centred_mid);
     float* planes[2] = {left.data(), right.data()};
     feq_chain_process(rack, planes, kBlock);
     out.insert(out.end(), left.begin(), left.end());
@@ -134,20 +139,28 @@ double over_steady(const std::vector<float>& out) {
 }
 
 void switched(const char* name, const FeqChainSettings& from,
-              const FeqChainSettings& to) {
+              const FeqChainSettings& to, bool centred_mid = false) {
   auto running = prepare(from);
   std::vector<float> handed;
-  run(running.get(), 0, kBefore, handed);
+  run(running.get(), 0, kBefore, handed, centred_mid);
   auto next = prepare(to);
+  // Only a switch that keeps every stage's delay is handed over at all: one
+  // that moves the sound in time is crossed to (`crosses`, below).
+  FeqChainLatencyParts before{};
+  FeqChainLatencyParts after{};
+  feq_chain_latency_parts(running.get(), &before);
+  feq_chain_latency_parts(next.get(), &after);
+  check(feq_chain_latency_parts_equal(&before, &after) == 1,
+        "the switch keeps every stage's delay");
   check(feq_chain_transfer_state(next.get(), running.get()) == 1,
         "the prepared rack accepts the handover");
-  run(next.get(), kBefore, kAfter, handed);
+  run(next.get(), kBefore, kAfter, handed, centred_mid);
 
   auto first = prepare(from);
   auto second = prepare(to);
   std::vector<float> spliced, other;
-  run(first.get(), 0, kBefore, spliced);
-  run(second.get(), 0, kBefore + kAfter, other);
+  run(first.get(), 0, kBefore, spliced, centred_mid);
+  run(second.get(), 0, kBefore + kAfter, other, centred_mid);
   spliced.insert(spliced.end(), other.begin() + kBefore, other.end());
 
   const double handed_db = over_steady(handed);
@@ -156,6 +169,27 @@ void switched(const char* name, const FeqChainSettings& from,
               handed_db, spliced_db);
   check(spliced_db > kControlDb, "control: spliced unsmoothed, the switch clicks");
   check(handed_db < kAllowedDb, "handed over, it does not");
+}
+
+/**
+ * A switch that takes a stage out of the rack, or puts one in, moves the
+ * sound in time: the stage's look-ahead goes with it. It is no handover; the
+ * hosts cross over to it, held by `host_chain_exchange_test.cpp` for the
+ * Library's host and `graph_crossing_test.cpp` for the engine.
+ */
+void crosses(const char* name, const FeqChainSettings& from,
+             const FeqChainSettings& to) {
+  auto running = prepare(from);
+  auto next = prepare(to);
+  FeqChainLatencyParts before{};
+  FeqChainLatencyParts after{};
+  feq_chain_latency_parts(running.get(), &before);
+  feq_chain_latency_parts(next.get(), &after);
+  std::printf("  %-44s %u to %u frames of delay: crossed to\n", name,
+              feq_chain_latency_frames(running.get()),
+              feq_chain_latency_frames(next.get()));
+  check(feq_chain_latency_parts_equal(&before, &after) == 0,
+        "the switch moves a stage's delay, so it is crossed to");
 }
 
 FeqChainSettings quiet() {
@@ -207,7 +241,9 @@ void the_maximizer_glides_and_lets_go() {
   holding.maximizer.release_ms = 1000.0;
   FeqChainSettings off = holding;
   off.maximizer.enabled = 0;
-  switched("switched off while holding 4 dB", holding, off);
+  crosses("switched off while holding 4 dB", holding, off);
+  // POSITIVE CONTROL for `crosses`: a switch that keeps the stage tells the
+  // two racks' delays alike, which `switched` checks on every case above.
 }
 
 void bass_forge_fades_both_ways() {
@@ -261,6 +297,12 @@ void the_exciter_s_stereo_selector_crosses() {
     band.enabled = 1;
     band.mix = 1.0;
   }
+  // Excite the actual programme's mid tone, not the distant skirts that
+  // the cleaner input filters now reject. Keep the same audible-splice
+  // control threshold and exercise every active band's domain handover.
+  stereo.exciter.bands[1].freq_hz = 441.7;
+  stereo.exciter.bands[1].range = 0.1;
+  stereo.exciter.bands[1].drive = 6;
   FeqChainSettings mid = stereo;
   mid.exciter.stereo = FEQ_STEREO_MID;
   FeqChainSettings sides = stereo;
@@ -268,8 +310,8 @@ void the_exciter_s_stereo_selector_crosses() {
   FeqChainSettings mid_isolated = mid;
   mid_isolated.exciter.isolate = 1;
   switched("Stereo to Mid only", stereo, mid);
-  switched("Mid only to Sides only", mid, sides);
-  switched("Sides only to Stereo", sides, stereo);
+  switched("Mid only to Sides only", mid, sides, true);
+  switched("Sides only to Stereo", sides, stereo, true);
   switched("Isolate on in Mid only", mid, mid_isolated);
 }
 

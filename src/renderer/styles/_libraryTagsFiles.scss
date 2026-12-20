@@ -1,0 +1,252 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+// The album editor's file names: the line that picks a pattern, the new
+// name under each song, and the same names in the side panel. Old names
+// are struck in the muted tone, new ones in the accent, a clash in red —
+// the marks the rest of the editor uses for a change.
+
+@use 'color' as *;
+@use 'constant' as *;
+@use 'theme' as *;
+@use 'themeMixins' as *;
+@use 'libraryTokens' as *;
+
+// The album's name and the files' names, a line of their own under find
+// and replace (`LibraryTagSetTools`): two fixed halves, so the count one
+// choice brings never moves the other; one over the other on a narrow page.
+.library-tags-set__naming {
+  display: grid;
+  min-width: 0;
+  flex: 1 1 100%;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: 8px 16px;
+}
+
+// One over the other, the two choices share their columns: the names, the
+// boxes, then what each choice does, so the two boxes start on one line.
+// Each choice started where its own name ended, "Album name" a word longer
+// than "File names", and what it does wrapped rather than ran past the page
+// (Ivan, 2026-12-18: "improve responsive on the Fix tags page, there is a
+// mess there").
+@container tag-page (max-width: #{$bp-md}) {
+  .library-tags-set__naming {
+    grid-template-columns: max-content max-content minmax(0, 1fr);
+  }
+
+  .library-tags-set__naming > .library-tags-files {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+
+    > .library-tags-files__status {
+      grid-column: 3;
+      min-width: 0;
+      white-space: normal;
+    }
+  }
+}
+
+// One choice: its name in small quiet words before it, since "Keep as they
+// are" alone does not say what it keeps, and what it will do after it, on
+// one line: the box gives way before its name or its count does.
+.library-tags-files {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+}
+
+.library-tags-files__label {
+  color: $studio-t2;
+  font-size: $studio-text-meta;
+  white-space: nowrap;
+}
+
+.library-tags-files__pick {
+  width: 200px;
+  min-width: 120px;
+  max-width: 100%;
+  flex: 0 1 200px;
+
+  // The toolbar's height: the boxes and the buttons beside it are the small
+  // control, and the field's own 40px stood a head taller than them. Named
+  // with `.dropdown` to outweigh the field's own rule wherever it loads.
+  &.dropdown > [role='menu'] {
+    min-height: $control-height-sm;
+    padding-block: 4px;
+    font-size: $studio-text-tree;
+  }
+}
+
+// The closed box, one line at the toolbar's height: the choice, then what
+// it would give in the quiet ink, cut short before it wraps. Its two lines
+// stood the album's box a head taller than the file names' beside it,
+// which shows no example for "Keep as they are" (Ivan, 2026-12-18, the Fix
+// tags page: "there is a mess there"). The open menu keeps both lines.
+.library-tags-files__pick.dropdown > [role='menu'] .library-tags-files__option {
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-direction: row;
+  align-items: baseline;
+  gap: 6px;
+  white-space: nowrap;
+
+  > span {
+    flex: none;
+  }
+
+  small {
+    min-width: 0;
+  }
+}
+
+// The open menu: each pattern, and what the first song would be called.
+.library-tags-files__menu {
+  min-width: 300px;
+}
+
+.library-tags-files__option {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 1px;
+
+  small {
+    overflow: hidden;
+    color: $studio-t3;
+    font-size: $studio-text-meta;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+// The pattern typed by hand: a line of its own under both choices.
+.library-tags-files__custom {
+  display: flex;
+  min-width: 0;
+  grid-column: 1 / -1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+
+  .library-tags__box {
+    width: 320px;
+    max-width: 100%;
+    flex: 0 1 320px;
+  }
+}
+
+.library-tags-files__tokens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.library-tags-files__status {
+  // Whole, never cut: German's "4 Songs wechseln das Album" was cut on a
+  // narrow page while the box beside it had room to spare.
+  flex-shrink: 0;
+  color: $secondary-light;
+  font-size: $studio-text-meta;
+  white-space: nowrap;
+
+  // A clash says what to do in a sentence: it wraps in its own box.
+  &.is-clash {
+    min-width: 0;
+    flex-shrink: 1;
+    color: $ink-removed;
+    white-space: normal;
+  }
+}
+
+// Under a song's row: its name now, struck, and the name Save gives it.
+// One cell across the row, its text starting under the number: past the
+// grip's and the cover's columns (30 + 40px, `_libraryTagsSheet.scss`).
+.library-tags-sheet tr.library-tags-sheet__file td {
+  padding-top: 0;
+  padding-left: 70px;
+  border-top: 0;
+}
+
+.library-tags-sheet__file-name {
+  display: flex;
+  min-width: 0;
+  align-items: baseline;
+  gap: 8px;
+  padding: 0 8px 6px;
+  font-size: $studio-text-meta;
+
+  del,
+  ins {
+    overflow: hidden;
+    min-width: 0;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  del {
+    // The old name gives way first: the new one is what is being decided.
+    min-width: 4em;
+    flex: 0 100 auto;
+    color: $studio-t3;
+    text-decoration-color: color-mix(in srgb, $ink-removed 70%, transparent);
+  }
+
+  > span {
+    flex: none;
+    color: $studio-t3;
+  }
+
+  ins {
+    flex: 0 1 auto;
+    color: $secondary-light;
+    text-decoration: none;
+  }
+
+  em {
+    flex: none;
+    color: $ink-removed;
+    font-family: inherit;
+    font-style: normal;
+  }
+
+  .is-clash & ins {
+    color: $ink-removed;
+  }
+}
+
+// The side panel: each file's old name over its new one.
+.library-tags-changes__file {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  padding: 6px 0;
+  border-top: 1px solid $studio-hair;
+  font-size: $studio-text-meta;
+
+  del,
+  ins {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  del {
+    color: $studio-t3;
+    text-decoration-color: color-mix(in srgb, $ink-removed 70%, transparent);
+  }
+
+  ins {
+    color: $secondary-light;
+    text-decoration: none;
+  }
+
+  &.is-clash ins {
+    color: $ink-removed;
+  }
+}

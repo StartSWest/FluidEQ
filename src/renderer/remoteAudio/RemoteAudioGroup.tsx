@@ -7,12 +7,21 @@ import { pluralCategory } from '../utils/pluralCategory';
 import MenuIcon from '../icons/MenuIcon';
 import Switch from '../widgets/Switch';
 import RemoteAudioLane from './RemoteAudioLane';
+import RemoteAudioLag from './RemoteAudioLag';
 import RemoteAudioPeerMenu from './RemoteAudioPeerMenu';
 import type { IRemoteAudioLink, IRemoteAudioValue } from './remoteAudioState';
 import { heardHere, linkControls } from './linkRecords';
 import useIncomingSounding, { THIS_COMPUTER } from './useIncomingSounding';
 import useRemoteAudioSmooth from './useRemoteAudioSmooth';
 import useRemoteAudioReconnect from './useRemoteAudioReconnect';
+import { useSongSoundNow } from '../audio/songSoundSession';
+import songSoundPresetName from '../components/songSoundPresetName';
+import RemoteAudioSongSound, {
+  LinkedSongSoundLine,
+  linkedSoundVerdict,
+  songSoundName,
+} from './RemoteAudioSongSound';
+import { useSentSongSound } from './useSongSoundToSend';
 
 /** The one sound the This computer row listens for. */
 const ONLY_THIS_COMPUTER: readonly string[] = [THIS_COMPUTER];
@@ -86,6 +95,21 @@ const RemoteAudioGroup = ({
   if (!sharing) {
     localLine = t('remoteAudio.group.sourceOff');
   }
+  // The sound this computer's song goes out with, while it goes anywhere.
+  const sent = useSentSongSound();
+  const songSound = useSongSoundNow();
+  const sentLine =
+    sent && sharing && remote.sending ? (
+      <RemoteAudioSongSound
+        direction="out"
+        kind={sent.kind}
+        name={songSoundName(
+          sent.content.sound,
+          songSoundPresetName(sent.content.sound.presetId, t),
+          t,
+        )}
+      />
+    ) : undefined;
   const choose = (
     link: IRemoteAudioLink,
     change: Partial<IRemoteAudioLink['switches']>,
@@ -96,29 +120,31 @@ const RemoteAudioGroup = ({
   };
   return (
     <section
-      className="remote-audio__link remote-audio__group"
+      className="remote-audio__group"
       aria-label={t('remoteAudio.group.title')}
     >
-      <header className="remote-audio__link-head">
-        <span className="remote-audio__link-name">
-          <strong>{t('remoteAudio.group.title')}</strong>
+      {/* The Library table's header line: the list's name in its quietest
+          capitals, the count at the other end, a hairline under them. */}
+      <header className="remote-audio__group-head">
+        <span className="remote-audio__group-title">
+          {t('remoteAudio.group.title')}
         </span>
-        <span className="remote-audio__link-spacer" />
-        <span className="remote-audio__link-stats">
+        <span className="remote-audio__group-count">
           {t(
             `remoteAudio.group.count.${pluralCategory(computers, locale)}` as TranslationKey,
             { count: new Intl.NumberFormat(locale).format(computers) },
           )}
         </span>
       </header>
-      <article className="remote-audio__lane remote-audio__group-row">
-        <div className="remote-audio__lanes remote-audio__group-lanes">
+      <article className="remote-audio__group-row">
+        <div className="remote-audio__group-lanes">
           <RemoteAudioLane
             direction="out"
             kicker={t('remoteAudio.link.thisComputer')}
             title={remote.deviceName ?? t('remoteAudio.link.thisComputer')}
             line={localLine}
             lineDetail={localNowPlaying?.subtitle}
+            readout={sentLine}
             live={sharing && remote.sending}
             meterKey={null}
             subscribe={remote.subscribeMeter}
@@ -135,7 +161,7 @@ const RemoteAudioGroup = ({
         {/* Smooth stands where every other row has Send, and its hint where
             they have their options button, so the switches and the buttons
             make straight columns. */}
-        <div className="remote-audio__link-actions remote-audio__group-actions">
+        <div className="remote-audio__group-actions">
           <div className="remote-audio__lane-switch">
             <span>{t('remoteAudio.group.smooth')}</span>
             <Switch
@@ -157,7 +183,7 @@ const RemoteAudioGroup = ({
         </div>
       </article>
       <div
-        className="remote-audio__group-list remote-audio__peer-scroll"
+        className="remote-audio__group-list"
         role="group"
         aria-label={t('remoteAudio.group.title')}
       >
@@ -198,11 +224,11 @@ const RemoteAudioGroup = ({
           }
           return (
             <article
-              className="remote-audio__lane remote-audio__group-row"
+              className="remote-audio__group-row"
               key={computerId}
               aria-label={name}
             >
-              <div className="remote-audio__lanes remote-audio__group-lanes">
+              <div className="remote-audio__group-lanes">
                 <RemoteAudioLane
                   direction="in"
                   kicker={
@@ -213,6 +239,28 @@ const RemoteAudioGroup = ({
                   title={name}
                   line={line}
                   lineDetail={live ? link?.nowPlaying?.subtitle : undefined}
+                  readout={
+                    <>
+                      <RemoteAudioLag
+                        stats={remote.networkStats.find(
+                          (entry) => entry.peerId === link?.id,
+                        )}
+                        incoming={live && remote.phase !== 'playback-blocked'}
+                        outgoing={
+                          !!controls?.send &&
+                          !!link?.switches.send &&
+                          remote.sending &&
+                          !remote.sendingFailed
+                        }
+                      />
+                      {live && link?.linkedSound && (
+                        <LinkedSongSoundLine
+                          sound={link.linkedSound}
+                          verdict={linkedSoundVerdict(link, songSound)}
+                        />
+                      )}
+                    </>
+                  }
                   live={live}
                   meterKey={link?.id ?? computerId}
                   subscribe={remote.subscribeMeter}
@@ -228,7 +276,7 @@ const RemoteAudioGroup = ({
                   }}
                 />
               </div>
-              <div className="remote-audio__link-actions remote-audio__group-actions">
+              <div className="remote-audio__group-actions">
                 <div className="remote-audio__lane-switch">
                   <span>{t('remoteAudio.group.send')}</span>
                   <Switch

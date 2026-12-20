@@ -11,6 +11,10 @@ export type TForumGlyph =
   | 'poll'
   | 'question'
   | 'showcase'
+  | 'tips'
+  | 'presets'
+  | 'pin'
+  | 'support'
   | 'issue'
   | 'issueClosed'
   | 'vote'
@@ -106,6 +110,42 @@ export default function ForumGlyph({ name, className }: IForumGlyphProps) {
             <rect x="2.5" y="5" width="11" height="10" rx="1.6" />
             <path d="m4.8 12.6 2.6-2.8 2 2 1.3-1.3 1.8 2.1" opacity="0.7" />
             <path d="M16.5 2.5v4M14.5 4.5h4M16.8 10.5v2.6M15.5 11.8h2.6" />
+          </>
+        );
+      case 'support':
+        // A heart: what the board is for, and the shape every tip jar uses.
+        return (
+          <path d="M10 16.6 4.2 11a3.6 3.6 0 0 1 0-5.2 3.7 3.7 0 0 1 5.2 0l.6.6.6-.6a3.7 3.7 0 0 1 5.2 0 3.6 3.6 0 0 1 0 5.2Z" />
+        );
+      case 'pin':
+        // A push pin seen from the side, tilted as one stuck in a board.
+        return (
+          <>
+            <path d="M12.2 2.8 17.2 7.8M13.4 4l-3.9 3.9-3.3.4-1.2 1.2 6 6 1.2-1.2.4-3.3 3.9-3.9" />
+            <path d="M7.7 12.3 3 17" />
+          </>
+        );
+      case 'presets':
+        // Three faders set at different heights: a sound somebody dialled
+        // in, which is what a preset is.
+        return (
+          <>
+            <path d="M5 3v14M10 3v14M15 3v14" opacity="0.45" />
+            <path d="M3 12h4M8 6h4M13 10h4" />
+          </>
+        );
+      case 'tips':
+        // A wand and its sparkle: a small thing that does more than it
+        // looks. A key cap was tried first and read as a "remove" button
+        // beside Show and tell's framed spark.
+        return (
+          <>
+            <path d="M3 17.2 10.6 9.6" />
+            <path d="M13.6 2.2q.7 3 3.7 3.7-3 .7-3.7 3.7-.7-3-3.7-3.7 3-.7 3.7-3.7Z" />
+            <path
+              d="M5.6 3v3.2M4 4.6h3.2M16.4 12.4v3.2M14.8 14h3.2"
+              opacity="0.65"
+            />
           </>
         );
       case 'issue':
@@ -254,6 +294,13 @@ export const boardGlyph = (slug: string): TForumGlyph => {
       return 'question';
     case 'show-and-tell':
       return 'showcase';
+    case 'tips-tricks':
+    case 'tips-and-tricks':
+      return 'tips';
+    case 'presets':
+      return 'presets';
+    case 'support-fluideq':
+      return 'support';
     case FORUM_ISSUES_BOARD:
       return 'issue';
     default:

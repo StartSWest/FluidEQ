@@ -124,6 +124,8 @@ const dsp = {
     'Буферы, сообщённые движком при текущей частоте. Windows, устройство и сеть не учитываются.',
   'dsp.latency.gameNote':
     'Игровой режим сокращает лишнюю буферизацию. Активным эффектам может требоваться задержка. Выключите режим для обычной обработки.',
+  'dsp.latency.zeroNote':
+    'Включённый фильтр без собственной задержки показан со значением 0 мс. Выключенный фильтр исключён из цепочки и не показан.',
   'dsp.latency.stage.guard': 'Защита пиков эквалайзера',
   'dsp.latency.stage.curves': 'Кривые коррекции',
   'dsp.scope.useFluid': 'Использовать движок FluidEQ',
@@ -132,6 +134,8 @@ const dsp = {
   'dsp.engineDown':
     'Нативный аудиодвижок не запустился, поэтому все ступени DSP выключены. Ничто ниже не обрабатывает вашу музыку, а элементы управления отключены; на само воспроизведение это не влияет. Обычно помогает перезапуск FluidEQ.',
   'dsp.presets': 'Пресеты',
+  'dsp.wholeChain': 'Вся цепочка',
+  'dsp.chainModified': '{name} (изменён)',
   'dsp.preset.lossyRepair': 'Восстановить сжатое',
   'dsp.preset.loud': 'Громко',
   'dsp.preset.broadcast': 'Эфирный',
@@ -140,8 +144,18 @@ const dsp = {
 
   'dsp.normalizer.title': 'Нормализация',
   'dsp.normalizer.description':
-    'Один раз измеряет весь источник и применяет единое связанное стереоусиление перед эксайтером и EQ. Без пампинга и подвижного RMS-слежения.',
+    'Выравнивает самые громкие трёхсекундные фрагменты перед эффектами с учётом пределов пиков и усиления. Тихие фрагменты сохраняют относительный уровень. Библиотека измеряет файл; режим Live учится во время воспроизведения.',
   'dsp.normalizer.mode': 'Режим нормализации',
+  'dsp.rail.levelGroup': 'Уровень источника',
+  'dsp.rail.headsetGroup': 'Наушники',
+  'dsp.rail.filtersGroup': 'Фильтры',
+  'dsp.rail.outputGroup': 'Уровень выхода',
+  'dsp.rail.turnOff': 'Выключить «{name}»',
+  'dsp.rail.turnOn': 'Включить «{name}»',
+  'dsp.normalizer.independent':
+    'Не зависит от пресетов: выбор пресета его не меняет, а его изменение сохраняет пресет.',
+  'dsp.master.independent':
+    'Не зависит от пресетов: выбор пресета его не меняет, а его изменение сохраняет пресет.',
   'dsp.normalizer.off': 'Выкл.',
   'dsp.normalizer.truePeak': 'Истинный пик',
   'dsp.normalizer.loudness': 'Громкость',
@@ -153,6 +167,7 @@ const dsp = {
     'Не удалось проанализировать источник. Он воспроизводится с исходным уровнем.',
   'dsp.normalizer.waiting': 'Включите трек из Библиотеки для измерения.',
   'dsp.normalizer.measuredPeak': 'Измеренный пик',
+  'dsp.normalizer.foregroundLoudness': 'Громкость сильных фрагментов',
   'dsp.normalizer.measuredLoudness': 'Интегральная громкость',
   'dsp.normalizer.appliedGain': 'Применённое усиление',
   'dsp.normalizer.limitedByCeiling':
@@ -283,6 +298,7 @@ const dsp = {
   'dsp.eqPreset.vShape': 'V-образная',
   'dsp.eqPreset.rock': 'Рок',
   'dsp.eqPreset.pop': 'Поп',
+  'dsp.eqPreset.dancePop': 'Данс-поп',
   'dsp.eqPreset.ballad': 'Баллада',
   'dsp.eqPreset.jazz': 'Джаз',
   'dsp.eqPreset.classical': 'Классика',
@@ -411,7 +427,7 @@ const dsp = {
   'dsp.eq.gain': 'Усиление',
   'dsp.eq.character': 'Характер',
   'dsp.eq.subsonic': 'Инфраниз.',
-  'dsp.eq.fuzz': 'Фузз',
+  'dsp.eq.saturation': 'Сатурация',
   'dsp.eq.monoBelow': 'Моно ниже',
   'dsp.eq.phase': 'Фаза',
   'dsp.eq.phaseOff': 'Выкл',
@@ -552,7 +568,7 @@ const dsp = {
   'dsp.dimension.decorrelation': 'Рассеяние',
   'dsp.maximizer.title': 'Максимайзер',
   'dsp.maximizer.description':
-    'Поднимает общий уровень, не давая пикам выйти за потолок.',
+    'Повышает или понижает уровень на заданную величину и ограничивает пики.',
   'dsp.maximizer.drive': 'Разгон',
   'dsp.maximizer.reduction': 'Подавление',
   'dsp.maximizer.ceiling': 'Потолок',
@@ -560,7 +576,7 @@ const dsp = {
   'dsp.maximizer.release': 'Восстановление',
   'dsp.maximizer.group.loudness': 'Громкость',
   'dsp.maximizer.group.loudnessHint':
-    'Усиление в потолок, который никогда не двигается. Всё, что ниже пиков, поднимается.',
+    'Фиксированное усиление перед ограничением пиков. Отрицательное значение оставляет больше запаса.',
   'dsp.maximizer.group.timing': 'Тайминг',
   'dsp.maximizer.group.timingHint':
     'Насколько заранее лимитер видит пик и сколько времени ему нужно, чтобы отпустить.',
@@ -832,6 +848,15 @@ const dsp = {
   'dsp.scope.rawSender':
     'Передаётся необработанный звук. Эффекты применяются на принимающем ПК.',
   'tabs.dsp': 'DSP',
+  'dsp.eqPresetGroup.mic': 'Микрофон',
+  'dsp.chainUpdate.button': 'Обновить',
+  'dsp.chainUpdate.hint': 'Обновить {name} звуком, который играет сейчас',
+  'dsp.chainUpdate.title': 'Обновить {name}?',
+  'dsp.chainUpdate.body':
+    '{name} станет звуком, который играет сейчас, и больше не будет помечен как изменённый.',
+  'dsp.chainUpdate.warning':
+    'Прежнее содержимое будет заменено. Собственные пресеты FluidEQ никогда не изменяются.',
+  'dsp.chainUpdate.done': '{name} обновлён.',
 };
 
 export default dsp;

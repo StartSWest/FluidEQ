@@ -1,0 +1,59 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+// WHAT FLOATS WEARS THE THEME'S FRAME (Ivan, 2026-12-16, the main menu open
+// under Bauhaus, a soft rounded card over a window of square panes: "we need
+// all menus and dropdowns and modals to also follow the same border style as
+// the themes"). The menus, the dropdowns, the tips, the dialogs and the
+// notices draw their face from the shared mixins (`menu-face`,
+// `floating-surface`, `solid-panel-face`, `surface-look`), which read these
+// properties and fall back to the window's own where they are unset:
+//
+//   --float-radius  the panes' corner (`layout.radius`)
+//   --float-edge    the panes' rim (`--pane-rim`)
+//   --float-bevel   the rim's inner line, where the theme draws one
+//   --float-ground  the plate's ground under a calm veil of itself
+//   --float-face    the same with the theme's fittings in its corners, where
+//                   it has them: for a menu or a dialog, not a tip
+//
+// Each is set only under a worn frame, and each names the frame's own
+// token: a theme that leaves one out (no corner, no rim, no plate) leaves
+// that property unset, and the surface keeps the window's. With no theme
+// nothing here applies.
+:root[data-theme-frame] {
+  --float-radius: var(--frame-radius);
+  --float-edge: var(--pane-rim);
+  --float-bevel: var(--pane-rim-inner);
+  // The plate's ground, its material shown through two fifths of the
+  // plate's own colour: what is read on a menu is a dense list, where a
+  // pane's full material under every word would be noise. Opaque, as every
+  // dialog and menu is (`solid-panel-face`).
+  --float-ground:
+    linear-gradient(
+        color-mix(in srgb, var(--plate-base) 60%, transparent) 0 0
+      ),
+    var(--plate-skin, linear-gradient(transparent 0 0)), var(--plate-base);
+  --float-face: var(--float-ground);
+}
+
+// The theme's fittings in the four corners, as on its panes
+// (`pane-fittings`, `_framePanes.scss`), over the face.
+:root[data-theme-frame][data-frame-fitting] {
+  --float-face:
+    var(--frame-fitting) left var(--frame-fitting-inset) top
+      var(--frame-fitting-inset) / var(--frame-fitting-size)
+      var(--frame-fitting-size) no-repeat,
+    var(--frame-fitting) right var(--frame-fitting-inset) top
+      var(--frame-fitting-inset) / var(--frame-fitting-size)
+      var(--frame-fitting-size) no-repeat,
+    var(--frame-fitting) left var(--frame-fitting-inset) bottom
+      var(--frame-fitting-inset) / var(--frame-fitting-size)
+      var(--frame-fitting-size) no-repeat,
+    var(--frame-fitting) right var(--frame-fitting-inset) bottom
+      var(--frame-fitting-inset) / var(--frame-fitting-size)
+      var(--frame-fitting-size) no-repeat,
+    var(--float-ground);
+}

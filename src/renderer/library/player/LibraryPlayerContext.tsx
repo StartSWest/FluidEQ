@@ -51,6 +51,7 @@ import {
   ILibraryQueue,
 } from '../../../common/library/queue';
 import type { ILibraryTrack } from '../../../common/library/types';
+import type { TTrackRenames } from '../../../common/library/trackRenames';
 import { useDspEngine } from '../../dsp/useDspEngine';
 import { usePlaybackDspSettings } from '../../dsp/store';
 import { usePlaybackHandoff } from '../../audio/playbackHandoff';
@@ -78,12 +79,20 @@ import {
 import { usePublishedPlaylistDeck } from '../../player/playlistDeck';
 import { useQueueControls } from './useQueueControls';
 import { useSessionMemory } from './useSessionMemory';
+import { useSurprise } from './useSurprise';
+import { useSurpriseAtEnd } from './useSurpriseAtEnd';
+import { useResumePoint, useSurpriseReturn } from './useSurpriseReturn';
 import { useTrackAnalysis } from './useTrackAnalysis';
 import { useTransportControls } from './useTransportControls';
 import { useUpNext } from './useUpNext';
+import useQueueFollowsMoves from './useQueueFollowsMoves';
+import { useSongAcrossRenames } from './useSongAcrossRenames';
 import { useVideoElement } from './useVideoElement';
 import useTrackEnd from './useTrackEnd';
+import usePlayCounter from './usePlayCounter';
 import { useTrackLoader } from './useTrackLoader';
+import { useUnplayableSkip } from './useUnplayableSkip';
+import { readPlaybackMemory } from './playbackMemory';
 
 // Re-exported so every existing importer keeps working: the contract moved,
 // the module that serves it did not.
@@ -96,6 +105,18 @@ const LibraryPlayerContext = createContext<ILibraryPlayerSession | undefined>(
 const LibraryPlayerClockContext = createContext<
   ILibraryPlayerClock | undefined
 >(undefined);
+
+/**
+ * The song the player last described, for the life of the window. Another
+ * tab playing takes the Library's place as the last thing played, and the
+ * player is disposed with the Library; built again on the way back, it
+ * spent its first moments with no song while the remembered queue was read
+ * back and the song looked up, and the pane said "Nothing playing", then
+ * the song (Ivan, 2026-11-15: "it still shows something there before
+ * showing the final song title", where DSP, which keeps the player, shows
+ * the song at once). Until the queue is known again it is still this song.
+ */
+const lastShown: { track?: ILibraryTrack } = {};
 
 export const LibraryPlayerProvider = ({
   children,
@@ -185,6 +206,8 @@ export const LibraryPlayerProvider = ({
     settledTrackIdRef.current = queuedTrackId;
   }
   const trackId = settledTrackIdRef.current;
+  /** Where the song a Surprise me was taken back to picks up. */
+  const { resume, setResume } = useResumePoint(queuedTrackId);
   /** The songs read, without the ones the store has said are gone. */
   const trackById = useMemo(() => {
     const found = new Map<string, ILibraryTrack>();
@@ -195,7 +218,13 @@ export const LibraryPlayerProvider = ({
     });
     return found;
   }, [lookup]);
-  const track = trackId ? trackById.get(trackId) : undefined;
+  /** Which id became which as tag writes renamed songs, this session. */
+  const renamesRef = useRef<TTrackRenames>(new Map());
+  const { track, renamedFromPath } = useSongAcrossRenames(
+    trackId ? trackById.get(trackId) : undefined,
+    trackId,
+    renamesRef.current,
+  );
 
   const analysisJobRef = useRef<
     | {
@@ -241,6 +270,7 @@ export const LibraryPlayerProvider = ({
     publishedPositionMs,
     publishedDurationMs,
     endedTrackRef,
+    hostClockTrackId,
   } = usePlayerEngine({
     dspSettings,
     audioElements,
@@ -249,6 +279,23 @@ export const LibraryPlayerProvider = ({
     positionMs,
     durationMs,
     upcoming,
+    renamedFromPath,
+    resumeMs:
+      resume !== undefined && resume.trackId === track?.id
+        ? resume.positionMs
+        : undefined,
+  });
+  // The published playhead behind a function that never changes, so reading
+  // it at a press redraws nothing (`readPositionMs` in `playerContract.ts`).
+  const positionNowRef = useRef(publishedPositionMs);
+  positionNowRef.current = publishedPositionMs;
+  const readPositionMs = useCallback(() => positionNowRef.current, []);
+  // The Library's Plays column, from the clock the transport publishes.
+  usePlayCounter({
+    trackId: track?.id,
+    positionMs: publishedPositionMs,
+    durationMs: publishedDurationMs,
+    isPlaying,
   });
   // The element claims fallback playback from its own `play` event. A native
   // deck has no DOM event, so its first non-ended telemetry frame is the real
@@ -292,7 +339,7 @@ export const LibraryPlayerProvider = ({
    * its playhead offered to the loader, never a window that starts making
    * noise on its own. See `useSessionMemory`.
    */
-  const { pendingRestore } = useSessionMemory({
+  const { pendingRestore, isQueueKnown } = useSessionMemory({
     queue,
     queueRef,
     positionMs,
@@ -303,6 +350,8 @@ export const LibraryPlayerProvider = ({
    * A track running out — what to do about it, when the host says it has,
    * and when to start an overlap before it does. See `useTrackEnd`.
    */
+  /** Surprise me at the end of the list, set once it exists below. */
+  const carryOnRef = useRef<(endedTrackId: string) => boolean>(() => false);
   const handleEnded = useTrackEnd({
     queueRef,
     setQueue,
@@ -316,15 +365,45 @@ export const LibraryPlayerProvider = ({
     hostOwnsTransportRef,
     seekHost,
     hostEnded,
+    hostClockTrackId,
+    elementTrackRef,
     dspSettings,
     publishedPositionMs,
     publishedDurationMs,
+    carryOnRef,
   });
   /**
    * What the player learns by listening to a deck. See `useMediaEvents`,
    * which is also where the reasoning about which of those statements
    * still counts now that the host owns the transport lives.
    */
+  /**
+   * A song whose file will not open: the list moves on past it, and the bar
+   * says which (`useUnplayableSkip`). Named by the element's own track, and
+   * acted on only while it is still the song shown.
+   */
+  const {
+    skipUnplayable,
+    noteTrackOpened,
+    notice: unplayableNoticeState,
+  } = useUnplayableSkip({
+    queueRef,
+    setQueue,
+    setIsPlaying,
+    setIsUnplayable,
+    setRetainWhenHidden,
+  });
+  const failingTrackRef = useRef(track);
+  failingTrackRef.current = track;
+  const onUnplayable = useCallback(
+    (failedTrackId: string) => {
+      const failed = failingTrackRef.current;
+      if (failed?.id === failedTrackId) {
+        skipUnplayable(failedTrackId, failed.title);
+      }
+    },
+    [skipUnplayable],
+  );
   const bindMediaEvents = useMediaEvents({
     audioElementRef,
     videoElementRef,
@@ -341,6 +420,8 @@ export const LibraryPlayerProvider = ({
     setIsPlaying,
     setRetainWhenHidden,
     setIsUnplayable,
+    onUnplayable,
+    onTrackOpened: noteTrackOpened,
   });
 
   /**
@@ -383,6 +464,7 @@ export const LibraryPlayerProvider = ({
     trackId,
     track,
     loadRequest,
+    renames: renamesRef.current,
     audioElements,
     audioElementRef,
     dspSettingsRef,
@@ -404,6 +486,7 @@ export const LibraryPlayerProvider = ({
     setDurationMs,
     setIsPlaying,
     setIsUnplayable,
+    onUnplayable,
   });
   /**
    * Measuring tracks in the background — the one coming next, and the one
@@ -436,12 +519,21 @@ export const LibraryPlayerProvider = ({
     setAddedIds,
     addedIdsRef,
     continuedIdsRef,
+    playedIdsRef,
     isGuess,
+    isDrawingMore,
+    isSettling: isUpNextSettling,
   } = useUpNext({
     queue,
+    isQueueKnown,
     trackId,
     trackById,
     setQueue,
+  });
+  useQueueFollowsMoves({
+    setQueue,
+    setAddedIds,
+    renames: renamesRef.current,
   });
   /**
    * Start, stop and suspend — the three commands that decide whether there
@@ -498,12 +590,32 @@ export const LibraryPlayerProvider = ({
    * failure than the one closing was added to fix. Asking for a track is the
    * end of any decision to hide it.
    */
-  const playTracks = useCallback(
+  const startTracks = useCallback(
     (trackIds: readonly string[], startTrackId: string) => {
       openVideo();
       playTracksCommand(trackIds, startTrackId);
     },
     [openVideo, playTracksCommand],
+  );
+  /** The way back from a Surprise me. See `useSurpriseReturn`. */
+  const { canReturn, returnToList, keepList, forgetList } = useSurpriseReturn({
+    queueRef,
+    addedIdsRef,
+    readPositionMs,
+    renames: renamesRef.current,
+    pendingRestore,
+    setResume,
+    setQueue,
+    setAddedIds,
+    openVideo,
+  });
+  /** What every press of Play asks for; a surprise alone keeps the list. */
+  const playTracks = useCallback(
+    (trackIds: readonly string[], startTrackId: string) => {
+      forgetList();
+      startTracks(trackIds, startTrackId);
+    },
+    [forgetList, startTracks],
   );
 
   /**
@@ -547,6 +659,27 @@ export const LibraryPlayerProvider = ({
     setAddedIds,
     playTracks,
   });
+  /** Surprise me: a song from anywhere, and Up Next in its style. See `useSurprise`. */
+  const { surprise, carryOn, lastSurprise } = useSurprise({
+    queueRef,
+    addedIdsRef,
+    playedIdsRef,
+    playTracks: startTracks,
+    keepList,
+    setQueue,
+    setAddedIds,
+  });
+  const stopAtEnd = useCallback(() => {
+    releasePlayback('library');
+    setIsPlaying(false);
+  }, []);
+  /** And pressed by itself when the list has nothing left. See `useSurpriseAtEnd`. */
+  carryOnRef.current = useSurpriseAtEnd({
+    isContinuationOn,
+    trackById,
+    surprise: carryOn,
+    stop: stopAtEnd,
+  });
   /**
    * Next/Previous, the scrubber and the fader — the controls that move the
    * listener rather than the list. See `useTransportControls`.
@@ -576,6 +709,7 @@ export const LibraryPlayerProvider = ({
     skip,
     isUnplayable,
     seek,
+    surprise,
   });
   /**
    * And what only this player has, for the mini player: its cover and
@@ -623,13 +757,16 @@ export const LibraryPlayerProvider = ({
     setShuffle,
     cycleRepeat,
     jumpToQueuePosition,
+    surprise,
+    canReturn,
+    returnToList,
     addFiles,
     moveUpNext,
     removeUpNextAt,
     isGuess,
   });
   // And its playlists and Favourites, for the amp's Playlists and its heart.
-  usePublishedPlaylistDeck(playTracks);
+  usePublishedPlaylistDeck(playTracks, appendToQueue);
   // Publish the handoff lease before giving up audible ownership. Otherwise
   // the synchronous owner update can let another tab's paused bar flash for
   // one render between tracks. The next real play event/telemetry frame claims
@@ -649,15 +786,55 @@ export const LibraryPlayerProvider = ({
    * read either number. The clock has one visual consumer; the session has the
    * rest, so their context boundaries now match their actual update rates.
    */
+  useEffect(() => {
+    if (track !== undefined) {
+      lastShown.track = track;
+    }
+  }, [track]);
+  // While the remembered queue is being read back, the song it held - and
+  // only if the queue being read back is on that very song.
+  const [rememberedId] = useState(() => {
+    const memory = readPlaybackMemory();
+    const index = memory?.order[memory.position];
+    return index === undefined ? undefined : memory?.trackIds[index];
+  });
+  // Through the whole of it: the queue read back first, then its song
+  // looked up - the song the queue is on, or before the queue is back, the
+  // one it was on when the window last wrote it.
+  const pendingId = queuedTrackId ?? (isQueueKnown ? undefined : rememberedId);
+  // Only while the song is still being looked up: one the store has answered
+  // as gone (a removed folder's) is no song to stand in for, or the bar went
+  // on showing it with nothing left to play.
+  const shownTrack =
+    track ??
+    (pendingId !== undefined &&
+    !lookup.has(pendingId) &&
+    lastShown.track?.id === pendingId
+      ? lastShown.track
+      : undefined);
+  // Said only while the song it landed on is the one shown: the next change
+  // of song takes it away.
+  const unplayableNotice = useMemo(
+    () =>
+      unplayableNoticeState !== undefined &&
+      unplayableNoticeState.landedOn === trackId
+        ? {
+            title: unplayableNoticeState.title,
+            skipped: unplayableNoticeState.skipped,
+          }
+        : undefined,
+    [trackId, unplayableNoticeState],
+  );
   const value = useMemo<ILibraryPlayerSession>(
     () => ({
       queue,
-      track,
+      track: shownTrack,
       isPlaying,
       isShuffled: queue?.isShuffled ?? false,
       repeat: queue?.repeat ?? 'off',
       videoTrackId,
       isUnplayable,
+      unplayableNotice,
       playTracks,
       stop,
       closeVideo,
@@ -665,24 +842,32 @@ export const LibraryPlayerProvider = ({
       retargetQueue,
       topUpQueue,
       upNext,
+      isDrawingMore,
+      isUpNextSettling,
       isContinuationOn,
       setIsContinuationOn,
       jumpToQueuePosition,
       appendToQueue,
       removeUpNextAt,
       moveUpNext,
+      surprise,
+      canReturn,
+      returnToList,
+      lastSurprise,
       skip,
       seek,
+      readPositionMs,
       setShuffle,
       cycleRepeat,
       registerVideoElement,
     }),
     [
       queue,
-      track,
+      shownTrack,
       isPlaying,
       videoTrackId,
       isUnplayable,
+      unplayableNotice,
       playTracks,
       stop,
       closeVideo,
@@ -690,14 +875,21 @@ export const LibraryPlayerProvider = ({
       retargetQueue,
       topUpQueue,
       upNext,
+      isDrawingMore,
+      isUpNextSettling,
       isContinuationOn,
       setIsContinuationOn,
       jumpToQueuePosition,
       appendToQueue,
       removeUpNextAt,
       moveUpNext,
+      surprise,
+      canReturn,
+      returnToList,
+      lastSurprise,
       skip,
       seek,
+      readPositionMs,
       setShuffle,
       cycleRepeat,
       registerVideoElement,
@@ -729,6 +921,15 @@ export const useLibraryPlayerSession = (): ILibraryPlayerSession => {
   }
   return context;
 };
+
+/**
+ * The session when a player stands above, nothing otherwise: for a panel
+ * that offers more with a player (a record's Shuffle) and is still a whole
+ * panel without one.
+ */
+export const useLibraryPlayerSessionIfAny = ():
+  ILibraryPlayerSession | undefined =>
+  useContext(LibraryPlayerContext) ?? undefined;
 
 export const useLibraryPlayer = (): ILibraryPlayerContextValue => {
   const session = useLibraryPlayerSession();

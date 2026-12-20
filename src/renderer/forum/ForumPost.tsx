@@ -6,6 +6,8 @@ import ForumGlyph from './ForumGlyph';
 import { deletePost, editPost, markAnswer, vote } from './forumStore';
 import { absoluteTime, relativeTime } from './forumTime';
 import GithubHtml from './GithubHtml';
+import PostGamingCard from './PostGamingCard';
+import PostPresetCard from './PostPresetCard';
 import PostComposer from './PostComposer';
 
 interface IForumPostProps {
@@ -19,6 +21,14 @@ interface IForumPostProps {
   isNew?: boolean;
   /** Present where replying makes sense and the topic is open for it. */
   onReply?: () => void;
+  /**
+   * Present on the reader's own preset post alone: asks to delete the whole
+   * topic (`DeletePresetPostDialog`). A comment's delete is GitHub's own and
+   * asks in place.
+   */
+  onDeleteTopic?: () => void;
+  /** The topic's number, on its opening post alone (`PostGamingCard`). */
+  topicNumber?: number;
   className?: string;
 }
 
@@ -37,6 +47,8 @@ export default function ForumPost({
   isAnswer = false,
   isNew = false,
   onReply,
+  onDeleteTopic,
+  topicNumber,
   className,
 }: IForumPostProps) {
   const { t, locale } = useTranslation();
@@ -118,11 +130,25 @@ export default function ForumPost({
           onCancel={() => setEditing(false)}
         />
       ) : (
-        <PostBody
-          html={post.bodyHtml}
-          hidden={post.minimized && !revealed}
-          onReveal={() => setRevealed(true)}
-        />
+        <>
+          <PostBody
+            html={post.bodyHtml}
+            hidden={post.minimized && !revealed}
+            onReveal={() => setRevealed(true)}
+          />
+          {/* A shared preset in the post, as a card to take it with. Not on
+              a post a moderator hid until it is shown. */}
+          {!(post.minimized && !revealed) && (
+            <>
+              <PostPresetCard html={post.bodyHtml} author={post.author.login} />
+              <PostGamingCard
+                html={post.bodyHtml}
+                author={post.author.login}
+                topic={topicNumber}
+              />
+            </>
+          )}
+        </>
       )}
 
       {!editing && (
@@ -200,6 +226,17 @@ export default function ForumPost({
             >
               <ForumGlyph name="edit" />
               {t('forum.action.edit')}
+            </button>
+          )}
+          {onDeleteTopic && (
+            <button
+              type="button"
+              className="forum-post__action forum-post__action--danger"
+              aria-haspopup="dialog"
+              onClick={onDeleteTopic}
+            >
+              <ForumGlyph name="delete" />
+              {t('forum.action.delete')}
             </button>
           )}
           {viewer?.canDelete && kind === 'comment' && !confirmingDelete && (

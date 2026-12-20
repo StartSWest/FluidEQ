@@ -133,6 +133,8 @@ const dsp = {
     'Engine-reported processing buffers at the current sample rate. Windows, device and network latency are not included.',
   'dsp.latency.gameNote':
     'Game mode reduces avoidable buffering. Active effects may still need delay. Turn Game mode off to restore normal processing.',
+  'dsp.latency.zeroNote':
+    'A filter that is on and adds no delay is listed at 0 ms. A filter that is off is out of the chain and not listed.',
   'dsp.latency.stage.guard': 'EQ peak protection',
   'dsp.latency.stage.curves': 'Correction curves',
   'dsp.scope.useFluid': 'Use FluidEQ Engine',
@@ -141,6 +143,8 @@ const dsp = {
   'dsp.engineDown':
     'The native audio engine could not start, so every DSP stage is off. Nothing below is processing your music and the controls are disabled — playback itself is unaffected. Restarting FluidEQ usually brings it back.',
   'dsp.presets': 'Presets',
+  'dsp.wholeChain': 'Whole chain',
+  'dsp.chainModified': '{name} (modified)',
   'dsp.preset.lossyRepair': 'Repair compressed',
   'dsp.preset.loud': 'Loud',
   'dsp.preset.broadcast': 'Broadcast',
@@ -149,8 +153,18 @@ const dsp = {
 
   'dsp.normalizer.title': 'Normalizer',
   'dsp.normalizer.description':
-    'Measures the complete source once, then applies one stereo-linked gain before the Exciter and EQ. No pumping and no moving RMS follower.',
+    'Matches the loudest three-second passages before the creative stages, within peak and gain limits. Quiet passages keep their relative level. Library measures the file; Live learns as it plays.',
   'dsp.normalizer.mode': 'Normalization mode',
+  'dsp.rail.levelGroup': 'Source level',
+  'dsp.rail.headsetGroup': 'Headphones',
+  'dsp.rail.filtersGroup': 'Filters',
+  'dsp.rail.outputGroup': 'Output level',
+  'dsp.rail.turnOff': 'Turn {name} off',
+  'dsp.rail.turnOn': 'Turn {name} on',
+  'dsp.normalizer.independent':
+    'Separate from presets: picking one never changes it, and changing it keeps your preset.',
+  'dsp.master.independent':
+    'Separate from presets: picking one never changes it, and changing it keeps your preset.',
   'dsp.normalizer.off': 'Off',
   'dsp.normalizer.truePeak': 'True Peak',
   'dsp.normalizer.loudness': 'Loudness',
@@ -162,6 +176,7 @@ const dsp = {
     'This source could not be analyzed. It is playing at its original level.',
   'dsp.normalizer.waiting': 'Play a Library track to measure it.',
   'dsp.normalizer.measuredPeak': 'Measured peak',
+  'dsp.normalizer.foregroundLoudness': 'Foreground loudness',
   'dsp.normalizer.measuredLoudness': 'Integrated loudness',
   'dsp.normalizer.appliedGain': 'Applied gain',
   'dsp.normalizer.limitedByCeiling':
@@ -292,6 +307,7 @@ const dsp = {
   'dsp.eqPreset.vShape': 'V-shape',
   'dsp.eqPreset.rock': 'Rock',
   'dsp.eqPreset.pop': 'Pop',
+  'dsp.eqPreset.dancePop': 'Dance-pop',
   'dsp.eqPreset.ballad': 'Ballad',
   'dsp.eqPreset.jazz': 'Jazz',
   'dsp.eqPreset.classical': 'Classical',
@@ -421,7 +437,7 @@ const dsp = {
   'dsp.eq.gain': 'Gain',
   'dsp.eq.character': 'Character',
   'dsp.eq.subsonic': 'Subsonic',
-  'dsp.eq.fuzz': 'Fuzz',
+  'dsp.eq.saturation': 'Saturation',
   'dsp.eq.monoBelow': 'Mono below',
   'dsp.eq.phase': 'Phase',
   'dsp.eq.phaseOff': 'Off',
@@ -563,7 +579,7 @@ const dsp = {
   'dsp.dimension.decorrelation': 'Spread',
   'dsp.maximizer.title': 'Maximizer',
   'dsp.maximizer.description':
-    'Raises the overall level without letting peaks pass the ceiling.',
+    'Adjusts the level up or down with fixed gain and limits peaks.',
   'dsp.maximizer.drive': 'Drive',
   'dsp.maximizer.reduction': 'Reduction',
   'dsp.maximizer.ceiling': 'Ceiling',
@@ -571,7 +587,7 @@ const dsp = {
   'dsp.maximizer.release': 'Release',
   'dsp.maximizer.group.loudness': 'Loudness',
   'dsp.maximizer.group.loudnessHint':
-    'Gain into a ceiling that never moves. Everything under the peaks comes up.',
+    'Fixed gain before the peak ceiling. Negative drive leaves more headroom.',
   'dsp.maximizer.group.timing': 'Timing',
   'dsp.maximizer.group.timingHint':
     'How early the limiter sees a peak, and how long it takes to let go.',
@@ -841,6 +857,15 @@ const dsp = {
   'dsp.scope.rawSender':
     'Raw audio is being sent. Effects are applied on the receiving PC.',
   'tabs.dsp': 'DSP',
+  'dsp.eqPresetGroup.mic': 'Microphone',
+  'dsp.chainUpdate.button': 'Update',
+  'dsp.chainUpdate.hint': 'Update {name} with the sound that is playing now',
+  'dsp.chainUpdate.title': 'Update {name}?',
+  'dsp.chainUpdate.body':
+    '{name} becomes the sound that is playing now, and stops reading as modified.',
+  'dsp.chainUpdate.warning':
+    'What it held before is replaced. FluidEQ’s own presets are never changed.',
+  'dsp.chainUpdate.done': 'Updated {name}.',
 };
 
 export default dsp;

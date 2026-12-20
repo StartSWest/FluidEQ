@@ -7,13 +7,19 @@ it under the terms of the GNU General Public License version 3 or later.
 */
 
 import { useSyncExternalStore } from 'react';
-import { readStored, writeStored } from './graphStorage';
+import { readStored, removeStored, writeStored } from './graphStorage';
+import { WINDOW_INK_ATTRIBUTE } from './themeInk';
+import { setLightWindow } from './windowSide';
+import { scopedWindowToken } from './windowInkScope';
 import {
   OCEAN_SHADE,
   THEME_SHADE_MIN,
   clampThemeShade,
+  isLightShade,
+  shadeOfDarkStep,
   themeShadeRule,
 } from './themeShade';
+import { shadeOnSide, type TShadeSide } from './themeShadeSide';
 
 /**
  * The theme, and what a theme IS here: a set of surface colours.
@@ -57,21 +63,69 @@ export type TThemeScope = 'app' | 'player';
  */
 const STORAGE_KEY = 'fluideq.theme';
 const PLAYER_STORAGE_KEY = 'fluideq.theme.player';
-/** Brightness on a new install, in either mode. */
-export const DEFAULT_SHADE = 50;
+/**
+ * Brightness on a new install, in either mode: half way along the dark walk,
+ * where 50 stood before the slider ran on into a light window.
+ */
+export const DEFAULT_SHADE = shadeOfDarkStep(50);
+
+/**
+ * The slider's scale, stored beside the choices. A Brightness stored before
+ * it ran on into a light window (scale 1) was a place on the dark walk alone,
+ * 0 to 100; it is moved onto the dark stretch once, so a window at 100 then -
+ * a dark window - opens on the same colours and not on white.
+ */
+const SCALE_KEY = 'fluideq.themeScale';
+const SCALE = '2';
+
+const moveOntoScale = () => {
+  if (readStored(SCALE_KEY) === SCALE) {
+    return;
+  }
+  [STORAGE_KEY, PLAYER_STORAGE_KEY].forEach((key) => {
+    const stored = readStored(key);
+    const value = stored === null ? Number.NaN : Number(stored);
+    if (Number.isFinite(value)) {
+      writeStored(key, String(shadeOfDarkStep(clampThemeShade(value))));
+    }
+  });
+  writeStored(SCALE_KEY, SCALE);
+};
+
+moveOntoScale();
+
+/**
+ * A Brightness of each Window colours mode's own, kept from 2026-09-25 until
+ * that day's two sliders made the Brightness one (a95a75008); nothing has
+ * read it since, and it sat in every window that ever moved one.
+ */
+removeStored('fluideq.sceneTintBrightness');
 
 const SHADE_OF_THEME: Record<TTheme, number> = {
   black: THEME_SHADE_MIN,
   ocean: OCEAN_SHADE,
 };
 
+/**
+ * The side of the slider a worn theme keeps the window on
+ * (`themeShadeSide.ts`), kept here beside the choices so a launch opens on it
+ * from its first frame, before the theme's pack is read: a window stored at
+ * 100 under a dark theme would open white and then turn dark.
+ */
+const SIDE_KEY = 'fluideq.themeShadeSide';
+const storedSide = (): TShadeSide => {
+  const stored = readStored(SIDE_KEY);
+  return stored === 'dark' || stored === 'light' ? stored : 'both';
+};
+let side = storedSide();
+
 const storedShade = (key: string): number => {
   const stored = readStored(key);
   if (stored === 'black' || stored === 'ocean') {
-    return SHADE_OF_THEME[stored];
+    return shadeOnSide(SHADE_OF_THEME[stored], side);
   }
   const value = stored === null ? Number.NaN : Number(stored);
-  return Number.isFinite(value) ? clampThemeShade(value) : DEFAULT_SHADE;
+  return shadeOnSide(Number.isFinite(value) ? value : DEFAULT_SHADE, side);
 };
 
 const listeners = new Set<() => void>();
@@ -116,6 +170,15 @@ const applyShade = (shade: number) => {
 };
 
 applyShade(current);
+// Which way the window's words run, for the first frame only. From here on
+// the window's painter is its one writer (`sceneTintStore.ts`), together with
+// the colours it paints: written here on every Brightness step as well, the
+// two disagreed for the length of a colour fade, and a drag across the line
+// showed light words on white panes.
+if (isLightShade(current)) {
+  document.documentElement.setAttribute(WINDOW_INK_ATTRIBUTE, 'dark');
+  setLightWindow(true);
+}
 
 const notify = () => listeners.forEach((listener) => listener());
 
@@ -140,19 +203,132 @@ export const applyThemeScope = (next: TThemeScope) => {
   notify();
 };
 
-export const setThemeShade = (next: number) => {
-  const shade = clampThemeShade(next);
-  chosen[scope] = shade;
+const choose = (inScope: TThemeScope, shade: number) => {
+  chosen[inScope] = shade;
   writeStored(
-    scope === 'player' ? PLAYER_STORAGE_KEY : STORAGE_KEY,
+    inScope === 'player' ? PLAYER_STORAGE_KEY : STORAGE_KEY,
     String(shade),
   );
+};
+
+const wear = (shade: number) => {
   if (shade === current) {
     return;
   }
   current = shade;
   applyShade(shade);
   notify();
+};
+
+export const setThemeShade = (next: number) => {
+  const shade = shadeOnSide(next, side);
+  choose(scope, shade);
+  wear(shade);
+};
+
+/**
+ * A WINDOW THEME DRESSES BOTH WINDOWS (Ivan, 2026-12-13: "each look need to
+ * come with the amp version too"). The amp keeps its own choice when one is
+ * made in it; a theme worn is the whole look in both, so it is written for
+ * the app and the amp alike.
+ */
+export const setThemeShadeInBothWindows = (next: number) => {
+  const shade = shadeOnSide(next, side);
+  choose('app', shade);
+  choose('player', shade);
+  wear(shade);
+};
+
+export const getThemeShadeSide = (): TShadeSide => side;
+
+/**
+ * How a step a side forces is shown: at once, until the window's painter
+ * gives its cross-fade (`fadeWindow`, `sceneTintStore.ts`), which reads
+ * this store and so cannot be read from it.
+ */
+let stepShade: (update: () => void) => void = (update) => update();
+export const stepThemeShadeWith = (next: (update: () => void) => void) => {
+  stepShade = next;
+};
+
+/**
+ * What goes on with the side, held for the step to it while that step is on
+ * its way (`setThemeShadeSide`). One list for every step on its way: each
+ * wears the choice as it is when it runs, so the first to run brings the
+ * window onto the side the last one asked for, and puts all of it on.
+ */
+let withStep: (() => void)[] | undefined;
+
+const withSide = (put: () => void) => {
+  if (withStep) {
+    withStep.push(put);
+  } else {
+    put();
+  }
+};
+
+const stepToSide = (move: (update: () => void) => void) => {
+  const waiting = withStep ?? [];
+  withStep = waiting;
+  move(() => {
+    if (withStep === waiting) {
+      withStep = undefined;
+    }
+    wear(chosen[scope]);
+    waiting.splice(0).forEach((put) => put());
+  });
+};
+
+/**
+ * Keeps the window on `next` side of the slider from now on, in both windows
+ * as a theme dresses both (`wornLooks.ts`): no Brightness off it can be set,
+ * by the slider or by anything else. A choice standing off it moves to the
+ * nearest end of it, through `move`, which runs the step: the window's
+ * cross-fade where it can (`stepThemeShadeWith`). The step reads the
+ * choice when it runs, so a Brightness set between the two is the one worn.
+ * `both` lifts the limit and moves nothing.
+ *
+ * `alongside` is what changes with the side - a worn theme's own grounds -
+ * and goes on in the step that brings the Brightness onto it, or at once when
+ * no step is on its way (Washi, 2026-12-19: its paper-white panes went on at
+ * once while the step to its light side waited for the cross-fade, and for
+ * that whole fade - for good on a capture whose clock stood still - every
+ * rail's words stood in the dark window's near-white ink on them). A side
+ * asked for again while its step is still on its way waits for that step
+ * too: the side is already kept, the Brightness is not yet on it.
+ */
+export const setThemeShadeSide = (
+  next: TShadeSide,
+  {
+    move = stepShade,
+    alongside,
+  }: {
+    move?: (update: () => void) => void;
+    alongside?: () => void;
+  } = {},
+) => {
+  if (next !== side) {
+    side = next;
+    if (next === 'both') {
+      removeStored(SIDE_KEY);
+    } else {
+      writeStored(SIDE_KEY, next);
+    }
+    (['app', 'player'] as const).forEach((inScope) => {
+      const kept = shadeOnSide(chosen[inScope], side);
+      if (kept !== chosen[inScope]) {
+        choose(inScope, kept);
+      }
+    });
+    if (chosen[scope] !== current) {
+      stepToSide(move);
+    }
+    // The slider shows the side it keeps to, moved or not.
+    notify();
+  }
+  if (alongside) {
+    withSide(alongside);
+  }
 };
 
 /** One of the two named places on the slider: the tour's "try" buttons. */
@@ -167,6 +343,9 @@ export const subscribeTheme = (listener: () => void) => {
 
 export const useThemeShade = (): number =>
   useSyncExternalStore(subscribeTheme, getThemeShade, () => DEFAULT_SHADE);
+
+export const useThemeShadeSide = (): TShadeSide =>
+  useSyncExternalStore(subscribeTheme, getThemeShadeSide, () => 'both');
 
 export const useTheme = (): TTheme =>
   useSyncExternalStore(subscribeTheme, getTheme, () => 'black');
@@ -183,6 +362,7 @@ export type TSurfaceName =
   | '--accent-darker'
   | '--active'
   | '--dsp-base-curve'
+  | '--dsp-contrast'
   | '--dsp-output'
   | '--dsp-applied'
   | '--dsp-sky'
@@ -191,6 +371,9 @@ export type TSurfaceName =
   | '--text-primary'
   | '--text-muted'
   | '--text-faint'
+  | '--edge-tint'
+  | '--ink'
+  | '--ink-caution'
   | '--meter-well'
   | '--meter-well-pulse'
   | '--meter-unlit'
@@ -251,6 +434,11 @@ let surfacesFor = '';
  * its own, at the end of the frame.
  */
 export const readSurface = (name: TSurfaceName, fallback: string): string => {
+  // A picture of the window in colours it is not wearing (`windowInkScope`).
+  const scoped = scopedWindowToken(name);
+  if (scoped) {
+    return scoped;
+  }
   watchSheets();
   const root = document.documentElement;
   const state = rootStateOf(root);
@@ -285,7 +473,15 @@ export const subscribeRoot = (listener: () => void) => {
     });
     rootObserver.observe(document.documentElement, {
       attributes: true,
-      attributeFilter: ['style', 'class', SHADE_ATTRIBUTE, 'data-scene-tint'],
+      attributeFilter: [
+        'style',
+        'class',
+        SHADE_ATTRIBUTE,
+        'data-scene-tint',
+        // A Store slider worn, and whether its pane is kept (`sliderPane.ts`).
+        'data-slider-cap',
+        'data-slider-pane',
+      ],
     });
   }
   return () => {
@@ -356,6 +552,24 @@ export const readAccent = (alpha: number, fallback: string): string =>
   alpha >= 1
     ? readSurface('--accent', fallback)
     : readSurfaceAlpha('--accent', alpha, fallback);
+
+/**
+ * The window's strongest ink at an alpha, for what a drawing rules, frames
+ * and labels on the window's own ground — the DSP pages' grids, the
+ * analyser's scales: white on a dark window, a near-black of its hue on a
+ * light one (`--ink`, `themeInk.ts`). Written as white, every one of those
+ * vanished on a light window.
+ */
+export const readInk = (alpha: number): string =>
+  readSurfaceAlpha('--ink', alpha, `rgba(255, 255, 255, ${alpha})`);
+
+/**
+ * The hairlines' colour at an alpha (`--edge-tint`): the cool white a
+ * drawing's rims, ticks and quiet words were written in, and a deep ink on a
+ * light window.
+ */
+export const readEdge = (alpha: number): string =>
+  readSurfaceAlpha('--edge-tint', alpha, `rgba(214, 233, 247, ${alpha})`);
 
 export const readAccentLight = (alpha: number, fallback: string): string =>
   alpha >= 1

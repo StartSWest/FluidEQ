@@ -7,6 +7,90 @@ const idsOf = (version: string, release?: string) =>
     .filter((slide) => slide.release === release)
     .map((slide) => slide.id);
 
+describe("What's new in 3.0", () => {
+  it('opens on Plus and Punch, then keeps 2.6 as new under its number', () => {
+    expect(idsOf('3.0.0', '3.0')).toEqual([
+      'get-plus-27',
+      'store-27',
+      'auto-normalize-27',
+      'themes-27',
+      'tune-27',
+      'record-27',
+      'smart-eq-27',
+      'pages-27',
+      'knob-eq-27',
+      'saturation-27',
+      'edit-look-27',
+      'favourites-27',
+      'gaming-share-27',
+      'output-27',
+      'mic-27',
+      'library-27',
+      'features-27',
+      'more-27',
+      'grid-27',
+      'ideas-27',
+      'studio-27',
+      'more-scenes-27',
+    ]);
+    // Plus first (Ivan, 2026-12-16: "number 1 is plus"), Punch second.
+    expect(featureTourFor('3.0.0')[0].id).toBe('get-plus-27');
+    expect(idsOf('3.0.0', '2.6')).toEqual(idsOf('2.6.0', '2.6'));
+    // 2.5 is no longer announced once 3.0 is out, as 2.4 was not in 2.6.
+    expect(idsOf('3.0.0', '2.5')).toEqual([]);
+    expect(idsOf('2.6.0', '3.0')).toEqual([]);
+  });
+
+  it('keeps every earlier feature once, in three groups', () => {
+    const slides = featureTourFor('3.0.0');
+    const ids = slides.map((slide) => slide.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    featureTourFor('2.6.0').forEach((slide) => expect(ids).toContain(slide.id));
+    const groups = slides.map((slide) => slide.release ?? 'always');
+    expect(
+      groups.filter(
+        (group, index) => index === 0 || group !== groups[index - 1],
+      ),
+    ).toEqual(['3.0', '2.6', 'always']);
+  });
+
+  it('keeps the same content on a 3.0 patch', () => {
+    expect(featureTourFor('3.0.3')).toEqual(featureTourFor('3.0.0'));
+  });
+});
+
+describe("What's new in 2.4", () => {
+  it('opens on the Studio, then keeps the Gaming Lab as new under 2.3', () => {
+    expect(idsOf('2.4.0', '2.4')).toEqual([
+      'studio-animations',
+      'studio-pictures',
+      'studio-stage',
+      'studio-ai',
+      'scene-controls',
+    ]);
+    expect(featureTourFor('2.4.0')[0].id).toBe('studio-animations');
+    expect(idsOf('2.4.0', '2.3')).toEqual(idsOf('2.3.0', '2.3'));
+    expect(idsOf('2.3.0', '2.4')).toEqual([]);
+  });
+
+  it('keeps every earlier feature once, and 2.2 no longer marked new', () => {
+    const slides = featureTourFor('2.4.0');
+    const ids = slides.map((slide) => slide.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    featureTourFor('2.3.0').forEach((slide) => expect(ids).toContain(slide.id));
+    const groups = slides.map((slide) => slide.release ?? 'always');
+    expect(
+      groups.filter(
+        (group, index) => index === 0 || group !== groups[index - 1],
+      ),
+    ).toEqual(['2.4', '2.3', 'always']);
+  });
+
+  it('keeps the same content on a 2.4 patch', () => {
+    expect(featureTourFor('2.4.2')).toEqual(featureTourFor('2.4.0'));
+  });
+});
+
 describe("What's new in 2.3", () => {
   it('opens on the Gaming Lab, then keeps 2.2 as new under its own number', () => {
     expect(featureTourFor('2.3.0')[0].id).toBe('game-presets');
@@ -90,7 +174,7 @@ describe("What's new in 2.1", () => {
   });
 
   it('stands 1.7’s slides first among the rest, ahead of the tabs', () => {
-    expect(idsOf('2.1.0').slice(0, 5)).toEqual(idsOf('2.0.0', '1.7'));
+    expect(idsOf('2.1.0').slice(0, 4)).toEqual(idsOf('2.0.0', '1.7'));
   });
 
   it('shows every slide once and loses nothing 2.0 showed', () => {
@@ -137,7 +221,6 @@ describe("What's new, slide by slide", () => {
       'fluideq-engine',
       'fluideq-plus',
       'visualizers',
-      'desktop-visualizer',
       'dynamic-lighting',
     ]);
   });

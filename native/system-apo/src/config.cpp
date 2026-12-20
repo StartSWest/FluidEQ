@@ -13,7 +13,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "fluideq_engine/config.h"
 
 #include <algorithm>
+#include <cwchar>
 #include <set>
+#include <utility>
 
 #include "config_internal.h"
 
@@ -178,6 +180,22 @@ std::optional<double> parse_preamp(std::string_view body) {
   return value;
 }
 
+// `FluidEQPunch: 6 BREATHE`: the amount in dB, then how the gain comes back.
+// Anything else is no Punch line at all, and what was read before stands.
+struct Punch {
+  double db;
+  bool breathe;
+};
+std::optional<Punch> parse_punch(std::string_view body) {
+  const std::vector<std::string_view> tokens = detail::split_ws(body);
+  double value = 0.0;
+  if (tokens.size() != 2 || !detail::parse_double(tokens[0], value) ||
+      (tokens[1] != "TIGHT" && tokens[1] != "BREATHE")) {
+    return std::nullopt;
+  }
+  return Punch{std::clamp(value, 0.0, kPunchMaxDb), tokens[1] == "BREATHE"};
+}
+
 void add_ignored(std::vector<std::string>& ignored, std::string_view command) {
   for (const auto& existing : ignored) {
     if (existing == command) {
@@ -210,6 +228,43 @@ struct Frame {
   // this one includes, play on those channels alone.
   ChannelSelection channels{};
 };
+
+}  // namespace
+
+namespace {
+
+/**
+ * The name a layer's file gives it (`Chain::layers`), or null
+ * for a file that is no layer of the app's. The voicing's file was
+ * `-voicing.txt` until 2026-09-21 and may still be on disk.
+ */
+const char* layer_name(const std::wstring& path) {
+  static const std::pair<const wchar_t*, const char*> kWords[] = {
+      {L"-driver.txt", "driver"},     {L"-headphone.txt", "headset"},
+      {L"-preset.txt", "curve"},      {L"-voicing.txt", "curve"},
+      {L"-smart.txt", "smart"}};
+  for (const auto& [ending, name] : kWords) {
+    const size_t length = std::wcslen(ending);
+    if (path.size() >= length &&
+        _wcsicmp(path.c_str() + path.size() - length, ending) == 0) {
+      return name;
+    }
+  }
+  return nullptr;
+}
+
+/** A layer brought something: said once. False for a file that is no layer. */
+bool note_layer(Chain& chain, const std::wstring& path) {
+  const char* const name = layer_name(path);
+  if (name == nullptr) {
+    return false;
+  }
+  if (std::find(chain.layers.begin(), chain.layers.end(), name) ==
+      chain.layers.end()) {
+    chain.layers.emplace_back(name);
+  }
+  return true;
+}
 
 }  // namespace
 
@@ -375,6 +430,13 @@ Chain resolve_chain(const std::wstring& config_dir, const Endpoint& endpoint,
       }
       continue;
     }
+    if (detail::iequals(line.command, "FluidEQPunch")) {
+      if (const std::optional<Punch> punch = parse_punch(line.body)) {
+        chain.punch_db = punch->db;
+        chain.punch_breathe = punch->breathe;
+      }
+      continue;
+    }
     if (detail::iequals(line.command, "FluidEQCurveStage")) {
       chain.stable_graphic = line.body == "ON";
       continue;
@@ -426,6 +488,7 @@ Chain resolve_chain(const std::wstring& config_dir, const Endpoint& endpoint,
             stack.back().matched_design &&
             !(stack.back().eq_layer ? chain.classic_eq_treble
                                     : chain.classic_curve_treble);
+        chain.bands.back().layer_named = note_layer(chain, stack.back().path);
         chain.matched = true;
       }
       continue;
@@ -438,6 +501,7 @@ Chain resolve_chain(const std::wstring& config_dir, const Endpoint& endpoint,
       }
       std::vector<GraphicPoint> points = parse_graphic(line.body);
       if (!points.empty()) {
+        note_layer(chain, stack.back().path);
         if (stack.back().curve_layer) {
           chain.comparison_curves.push_back(points);
         }

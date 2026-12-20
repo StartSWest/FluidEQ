@@ -41,6 +41,28 @@ const ruleBody = (sheet: string, selector: string): string => {
   return sheet.slice(at, sheet.indexOf('}', at));
 };
 
+/**
+ * Every top-level rule whose selector is exactly `selector`, joined: Sass
+ * splits one rule wherever a mixin emits a nested block, so the first can be
+ * the layout alone.
+ */
+const ruleBodies = (sheet: string, selector: string): string => {
+  const bodies: string[] = [];
+  let from = 0;
+  for (;;) {
+    const at = `\n${sheet}`.indexOf(`\n${selector} {`, from);
+    if (at < 0) {
+      break;
+    }
+    bodies.push(sheet.slice(at, sheet.indexOf('}', at)));
+    from = at + 1;
+  }
+  if (bodies.length === 0) {
+    throw new Error(`no ${selector} rule`);
+  }
+  return bodies.join('\n');
+};
+
 describe('Lagoon, everywhere it is written', () => {
   it('is what the stylesheet puts on the root, stop for stop', () => {
     const root = ruleBody(css('Rainbow.scss'), ':root');
@@ -59,29 +81,39 @@ describe('Lagoon, everywhere it is written', () => {
   // colours — the accent's smooth run, in Rainbow mode as well, where the
   // palette taken whole ran the edge through seven colours (2026-09-27:
   // "make logo and title rainbow color more smooth").
+  // Since 2026-11-26 the logo is the first stretch of the one gradient the
+  // header's name continues ("one logo ... the text color ... needs to match
+  // that updated logo fluidly"): from the accent's greener end toward the
+  // accent, never Lagoon's fixed stops.
   it('is not what the header’s logo is drawn in', () => {
     const sheet = css('SignalBrand.scss');
     const header = ruleBody(sheet, '.brand-mark.brand-mark--signal');
-    expect(header).toContain('--logo-3: var(--accent)');
-    expect(header).toContain('var(--logo-1)');
+    expect(header).toContain('--logo-1: var(--accent-start)');
+    expect(header).toContain(
+      '--logo-5: color-mix(in oklab, var(--accent-start), var(--accent)',
+    );
     expect(header).not.toContain(LAGOON[0]);
     expect(sheet).not.toContain(
       'html.is-euphoric .brand-mark.brand-mark--signal',
     );
   });
 
-  // The name's "EQ" is in the window's colours (Ivan, 2026-09-26: "when plus
-  // viz is on it should also use the viz theme"): the last stretch of the
-  // name's one sweep, from the accent to the window's bluer end (2026-10-25,
-  // "2 · One sweep"), which a visualizer or Colourful mode leans toward its
-  // own colours.
-  it('is what the header name’s “EQ” is drawn in only through the palette', () => {
+  // The name runs the window's colours as one ramp — the accent's greener
+  // end, the accent, the window's second colour (Ivan, 2026-11-26) — which a
+  // visualizer or Colourful mode leans toward its own colours. The tail
+  // carries the same stops, so it keeps them in the amp's header, which has
+  // no `.header-wordmark` around it.
+  it('is not what the header’s name is drawn in', () => {
     const sheet = css('SignalBrand.scss');
-    expect(ruleBody(sheet, '.signal-name__suffix')).toContain(
-      'linear-gradient(90deg, var(--accent), var(--accent-end))',
+    const name = ruleBody(
+      sheet,
+      '.wordmark-letters,\n.header-wordmark,\n.header-wordmark__tail',
     );
-    expect(sheet).not.toContain('html.is-euphoric .signal-name__suffix');
-    expect(ruleBody(sheet, '.signal-name__suffix')).not.toContain(LAGOON[0]);
+    expect(name).toContain('--wordmark-from: var(--accent-start)');
+    expect(name).toContain('--wordmark-mid: var(--accent)');
+    expect(name).toContain('--wordmark-to: var(--active)');
+    expect(name).not.toContain(LAGOON[0]);
+    expect(sheet).not.toContain('html.is-euphoric .header-wordmark');
   });
 
   it('is the icon file’s edge', () => {
@@ -110,20 +142,48 @@ describe('the filled controls', () => {
     expect(rainbow).toContain('--control-end: var(--accent-end)');
     // Positive control: the span itself is still there for Rainbow to use.
     expect(root).toMatch(/--accent-fill: linear-gradient\(\s*100deg/);
-    expect(ruleBody(css('Button.scss'), '.button')).toContain(
-      'var(--control-fill)',
+    // A solid key wears the span in Rainbow mode: the Karaoke's Play, a
+    // play disc as the Compact player's is (`play-disc`, 2026-12-11), one
+    // flat colour elsewhere.
+    expect(
+      ruleBody(
+        css('Karaoke.scss'),
+        ':root.is-euphoric .karaoke-transport__buttons .button.karaoke-transport__play',
+      ),
+    ).toContain('var(--control-fill)');
+    expect(
+      ruleBody(
+        css('Karaoke.scss'),
+        '.karaoke-transport__buttons .button.karaoke-transport__play',
+      ),
+      // No picture of its own: only a worn theme's gloss (`play-key-dress`),
+      // none with no theme.
+    ).toContain('background-image: var(--dress-play-gloss, none)');
+    // The suggested action is the EQ mode panel's lit segment (Ivan,
+    // 2026-11-17: "for buttons I'm more inclined to this type of buttons"),
+    // a tint of the accent that Colourful mode leaves alone, as it leaves
+    // the segments. A worn theme may dress it (`_dress.scss`); with none,
+    // its own tint is the face.
+    const button = ruleBodies(css('Button.scss'), '.button');
+    expect(button).toContain(
+      'background: var(--dress-lit-face, color-mix(in srgb, var(--accent) 22%, transparent))',
     );
-    // A switch on is its knob lit on a well tinted toward the accent, not a
-    // filled pill (`Switch.scss`): nothing of the span reaches it.
+    expect(button).not.toContain('fill)');
+    // A switch on is the accent itself, flat (`Switch.scss`): nothing of
+    // Rainbow's span reaches it.
     expect(
       ruleBody(css('Switch.scss'), '.switch-checkbox:checked + .switch-label'),
     ).not.toContain('fill)');
+    // A split button's arrow wears its button's own face: one colour on one
+    // pill.
     expect(
       ruleBody(css('MainContent.scss'), '.eq-mode .eq-mode__caret'),
-    ).toContain('var(--control-end');
+    ).toContain(
+      'background: var(--dress-lit-face, color-mix(in srgb, var(--accent) 22%, transparent))',
+    );
   });
 
-  // The control: the quiet button stays an outline, so the fill is the loud
+  // The control: the quiet button stays an outline, so the tint is the loud
   // one's alone.
   it('leave the quiet button its outline', () => {
     expect(ruleBody(css('Button.scss'), '.button.subtle')).not.toContain(

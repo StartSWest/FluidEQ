@@ -213,7 +213,7 @@ export default function BandsVisual() {
 
       <div className="bands-visual__card">
         <span className="bands-visual__card-head">
-          <MenuIcon name="settings" className="bands-visual__icon" />
+          <MenuIcon name="eqMode" className="bands-visual__icon" />
           <strong>{t('eq.mode')}</strong>
           <MenuIcon name="pin" className="bands-visual__pin" />
         </span>

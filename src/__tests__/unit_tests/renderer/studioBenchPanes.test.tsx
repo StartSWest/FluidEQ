@@ -35,7 +35,7 @@ jest.mock('../../../renderer/audio/LiveAudioContext', () => ({
 
 // The stage without a GPU, keeping the controls laid over its foot: the sizes
 // are on the stage now, not in the side column.
-jest.mock('../../../renderer/studio/StudioStage', () => ({
+jest.mock('../../../renderer/studio/StudioStageSound', () => ({
   __esModule: true,
   default: ({ controls }: { controls?: import('react').ReactNode }) => (
     <div>
@@ -43,6 +43,13 @@ jest.mock('../../../renderer/studio/StudioStage', () => ({
       {controls}
     </div>
   ),
+}));
+
+// The Window colours card draws the build at night and at day to measure
+// its colours (`useStudioWindowColours`); jsdom has no worker to draw in.
+jest.mock('../../../renderer/graph/sceneSky', () => ({
+  ...jest.requireActual('../../../renderer/graph/sceneSky'),
+  measureStudioSky: () => Promise.resolve(undefined),
 }));
 
 jest.mock('../../../renderer/utils/I18nContext', () => ({
@@ -102,7 +109,9 @@ const panesOf = (container: HTMLElement) => {
 
 describe("the Studio's panes", () => {
   it('keeps the stage and the work on it, what it hears included, in one pane, the chat in the other, and the ways out in the bar', async () => {
-    const { container } = render(<StudioBench view={view} />);
+    const { container } = render(
+      <StudioBench view={view} onShowGraph={jest.fn()} />,
+    );
     // The chat asks for Claude Code and the project's conversation on
     // arrival; settled first.
     const composer = await screen.findByRole('textbox', {
@@ -136,7 +145,9 @@ describe("the Studio's panes", () => {
   });
 
   it('keeps the two panes apart, under the project bar', async () => {
-    const { container } = render(<StudioBench view={view} />);
+    const { container } = render(
+      <StudioBench view={view} onShowGraph={jest.fn()} />,
+    );
     // The chat asks for Claude Code and the project's conversation on
     // arrival; settled first.
     await screen.findByRole('textbox', { name: 'studioChat.label' });
@@ -150,7 +161,9 @@ describe("the Studio's panes", () => {
   });
 
   it('puts the graph’s divider under the stage', async () => {
-    const { container } = render(<StudioBench view={view} />);
+    const { container } = render(
+      <StudioBench view={view} onShowGraph={jest.fn()} />,
+    );
     await screen.findByRole('textbox', { name: 'studioChat.label' });
     const divider = screen.getByRole('separator', {
       name: 'studio.stage.resize',
@@ -168,6 +181,7 @@ describe("the Studio's panes", () => {
           pack: undefined,
           state: { ...view.state, projects: [], activeId: undefined },
         }}
+        onShowGraph={jest.fn()}
       />,
     );
     // With no project the chat says where the first one starts.

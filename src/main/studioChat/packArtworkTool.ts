@@ -4,9 +4,14 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { nativeImage } from 'electron';
-import type { IStudioChatPackPiece } from '../../common/studioChat';
+import { pictureFromBytes } from '../safePicture';
+import { adoptPackedSheets } from './sheetAsPicture';
 import {
+  isStudioArtworkKind,
+  type IStudioChatPackPiece,
+} from '../../common/studioChat';
+import {
+  listsOwnPieces,
   readArtworkRegions,
   type IArtworkRegion,
 } from '../memberScenes/artworkRegions';
@@ -19,6 +24,10 @@ import {
   readPictureAtlas,
   readPictureImage,
 } from '../memberScenes/projectPictures';
+import {
+  readArtworkSources,
+  writeArtworkSources,
+} from '../memberScenes/artworkSources';
 import type { IMcpTool, IMcpToolResult } from '../studioAgent/mcpProtocol';
 import { ART_DIR, failure, readArt, text } from './artFolder';
 import { layoutArtwork, type ILayoutPiece, type IRect } from './artworkLayout';
@@ -49,13 +58,13 @@ const PACK_SCHEMA = {
           from: {
             type: 'string',
             description:
-              'Where it comes from: "art/<name>.png" for a picture make_picture made, or "artwork:<id>" for a piece already in the artwork, kept.',
+              'Where it comes from: "art/<name>.png" for a picture saved in the project\'s art folder (made with Higgsfield, or the member\'s own), or "artwork:<id>" for a piece already in the artwork, kept.',
           },
           kind: {
             type: 'string',
-            enum: ['tile', 'subject'],
+            enum: ['tile', 'strip', 'subject'],
             description:
-              'tile: a material that repeats; its gutter is filled with its own wrapped pixels. subject: a cut-out; its gutter stays clear.',
+              'tile: a material that repeats every way; its gutter is filled with its own wrapped pixels. strip: a picture that repeats across only - a far background, a skyline, a shore - and is a cut-out up and down; its sides wrap, and the rows above and below it are its own top and bottom rows (packed as a tile, its own bottom edge shows as a line along its top). subject: a cut-out; its gutter stays clear.',
           },
           width: {
             type: 'integer',
@@ -86,6 +95,8 @@ const regionLine = (
 interface IReadPiece {
   piece: ILayoutPiece;
   source: Pick<IStudioChatPackPiece, 'image' | 'fromArtwork'>;
+  /** The picture it came from, `art/<name>.png`, or the region it keeps. */
+  origin: { picture: string } | { kept: string };
 }
 
 const isSize = (value: unknown) =>
@@ -110,9 +121,9 @@ const readPiece = (
     typeof id !== 'string' ||
     !REGION_ID.test(id) ||
     typeof from !== 'string' ||
-    (kind !== 'tile' && kind !== 'subject')
+    !isStudioArtworkKind(kind)
   ) {
-    return `Piece ${String(id)}: ids are a-z, 0-9, - and _, starting with a letter; from is a string; kind is tile or subject.`;
+    return `Piece ${String(id)}: ids are a-z, 0-9, - and _, starting with a letter; from is a string; kind is tile, strip or subject.`;
   }
   if (!isSize(width) || !isSize(height)) {
     return `Piece ${id}: its width and height are whole pixels, 1 to ${MAX_PIECE_EDGE}.`;
@@ -120,7 +131,7 @@ const readPiece = (
   if (from.startsWith(`${ART_DIR}/`)) {
     const name = from.slice(ART_DIR.length + 1).replace(/.png$/, '');
     const png = readArt(folder, name);
-    const image = png && nativeImage.createFromBuffer(png);
+    const image = png && pictureFromBytes(png);
     if (!png || !image || image.isEmpty()) {
       return `Piece ${id}: there is no picture ${from}.`;
     }
@@ -140,6 +151,7 @@ const readPiece = (
           same ? png : image.resize({ ...size, quality: 'best' }).toPNG(),
         ),
       },
+      origin: { picture: `${ART_DIR}/${name}.png` },
     };
   }
   if (from.startsWith('artwork:')) {
@@ -157,12 +169,32 @@ const readPiece = (
     return {
       piece: { id, kind, width: w, height: h },
       source: { fromArtwork: { x, y, width: w, height: h } },
+      origin: { kept: region.id },
     };
   }
   return `Piece ${id}: from is "art/<name>.png" or "artwork:<id>".`;
 };
 
 /** pack_artwork: the scene's own pictures into its one artwork image. */
+/** A picture's pixels, alpha last, for telling a sheet of frames from a picture. */
+const pixelsOfPng = (png: Uint8Array) => {
+  const image = pictureFromBytes(png);
+  if (image.isEmpty()) {
+    return undefined;
+  }
+  const { width, height } = image.getSize();
+  const bitmap = image.toBitmap();
+  return {
+    width,
+    height,
+    data: new Uint8ClampedArray(
+      bitmap.buffer,
+      bitmap.byteOffset,
+      bitmap.byteLength,
+    ),
+  };
+};
+
 const createPackArtworkTool = ({
   project,
   packInWindow,
@@ -173,7 +205,9 @@ const createPackArtworkTool = ({
   ): Promise<IMcpToolResult> => {
     const open = project();
     if (!open.ok) {
-      return failure('No Studio project is open.');
+      return failure(
+        "This chat's project is not in FluidEQ's Studio list any more, or may not be used now: ask the member to open it in the Studio again.",
+      );
     }
     const raw = args.pieces;
     if (!Array.isArray(raw) || raw.length > MAX_PIECES) {
@@ -203,9 +237,14 @@ const createPackArtworkTool = ({
     // The member's photo places, where they are: every one `pictures` names,
     // filled or not, and an older artwork that is one photo and nothing else
     // as one place, kept whole — written into `pictures` below, or the
-    // pieces beside it would take its place away.
+    // pieces beside it would take its place away. An artwork that lists
+    // pieces of its own is never that photo, whether or not each entry can
+    // be read: taken for one, it filled every pixel the artwork may have,
+    // and nothing beside it fitted (`readArtworkRegions`).
     const implicitPlace =
-      manifest.pictures === undefined && known.length === 0 && current;
+      manifest.pictures === undefined &&
+      !listsOwnPieces(manifest.artworkRegions) &&
+      current;
     const places =
       atlas.kind === 'atlas' &&
       (manifest.pictures !== undefined || implicitPlace)
@@ -254,7 +293,7 @@ const createPackArtworkTool = ({
         y: piece.y,
         width: piece.width,
         height: piece.height,
-        wrap: piece.wrap,
+        kind: piece.kind,
         gutter: piece.gutter,
         ...sources.get(piece.id),
       })),
@@ -310,11 +349,47 @@ const createPackArtworkTool = ({
       );
       return failure('The artwork could not be written into the project.');
     }
+    // Where each piece came from, for the Animations tab: a picture of
+    // art/, or what the record said of the region a kept piece keeps.
+    const before = readArtworkSources(open.folder);
+    const record = Object.fromEntries(
+      pieces.flatMap(({ piece, origin }): Array<[string, string]> => {
+        const picture =
+          'picture' in origin ? origin.picture : before[origin.kept];
+        return picture ? [[piece.id, picture]] : [];
+      }),
+    );
+    try {
+      writeArtworkSources(open.folder, record);
+    } catch (error) {
+      // The artwork is written; only the tab's knowing what it uses is not.
+      logger?.warn(
+        `Where the Studio's artwork pieces came from could not be recorded: ${String(error)}`,
+      );
+    }
+    // A sheet of frames packed as a plain picture is made the animation it
+    // is, and the chat told so before anything else (`sheetAsPicture.ts`).
+    let adopted: string[] = [];
+    try {
+      adopted = await adoptPackedSheets(
+        open.folder,
+        pieces.flatMap(({ origin }) =>
+          'picture' in origin ? [origin.picture] : [],
+        ),
+        pixelsOfPng,
+      );
+    } catch (error) {
+      // The artwork is packed; only the correction did not happen.
+      logger?.warn(
+        `A packed picture could not be checked for animation frames: ${String(error)}`,
+      );
+    }
     return {
       content: [
         text(
           [
-            `Packed ${layout.placed.length} piece${layout.placed.length === 1 ? '' : 's'} into ${file}, ${layout.width} x ${layout.height}, and wrote artworkFile, artworkWidth, artworkHeight and artworkRegions in pack.json${places.length ? "; the member's photo places are where they were" : ''}. Raise the version yourself when the shader uses them.`,
+            ...adopted,
+            `Packed ${layout.placed.length} piece${layout.placed.length === 1 ? '' : 's'} into ${file}, ${layout.width} x ${layout.height}, and wrote artworkFile, artworkWidth, artworkHeight and artworkRegions in pack.json${places.length ? "; the member's photo places are where they were" : ''}. Leave the version as it is: FluidEQ sets it when the member publishes.`,
             'Each region, and the vec4 the shader samples it by (x, y from the bottom-left, width, height, as fractions of the image):',
             ...layout.placed.map((piece) =>
               regionLine(piece, layout.width, layout.height),
@@ -330,7 +405,7 @@ const createPackArtworkTool = ({
     name: 'pack_artwork',
     title: "Pack the scene's artwork",
     description:
-      "Lays the scene's own pictures into its one artwork image - pictures from make_picture, and pieces already in the artwork - with the gutters the brief asks for, encodes it as the WebP the build reads, and writes pack.json's artworkFile, artworkWidth, artworkHeight and artworkRegions to match. The member's photo places are kept where they are. Answers each region's place and the vec4 the shader samples it by.",
+      "Lays the scene's own pictures into its one artwork image - pictures saved in the project's art folder, and pieces already in the artwork - with the gutters the brief asks for, encodes it as the WebP the build reads, and writes pack.json's artworkFile, artworkWidth, artworkHeight and artworkRegions to match. A sheet of animation frames is never packed as a plain picture: build it with build_sheet first, so it is an animation the member has; a grid of poses found packed without one is made an animation here and you are told to set it right. The member's photo places are kept where they are. Answers each region's place and the vec4 the shader samples it by.",
     inputSchema: PACK_SCHEMA,
     annotations: {
       readOnlyHint: false,

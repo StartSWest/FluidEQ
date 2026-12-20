@@ -17,6 +17,10 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 import * as d3 from 'd3';
+// What gives a selection .transition() and .interrupt(). d3 7.9.2 calls
+// itself side-effect free, so webpack dropped the copy d3 re-exports and the
+// whole window crashed on the first animated redraw (2026-11-14).
+import 'd3-transition';
 import { useEffect, useRef } from 'react';
 import scaleRangeKey from './scaleRange';
 import { GrayScaleEnum } from '../styles/color';
@@ -35,6 +39,8 @@ interface IAxisProps {
   transform?: string;
   tickFormat?: (domainValue: d3.NumberValue) => string;
   disableAnimation?: boolean;
+  /** A class for the group, for where its labels stand (`_graphThemeChart.scss`). */
+  className?: string;
 }
 
 const Axis = ({
@@ -44,6 +50,7 @@ const Axis = ({
   transform,
   tickFormat,
   disableAnimation,
+  className,
 }: IAxisProps) => {
   const ref = useRef<SVGGElement>(null);
 
@@ -91,10 +98,31 @@ const Axis = ({
         .attr('opacity', 1)
         .attr('color', GrayScaleEnum.WHITE)
         .attr('font-size', '0.75rem');
+      // A vertical scale's highest tick, for a label that stands above its
+      // line everywhere but there, where above is off the plot, and the tick
+      // on the plot's floor, whose label stands on the foot row with the
+      // frequency names (`_graphThemeChart.scss`).
+      if (type !== 'bottom') {
+        const top = Math.min(
+          ...tickValues.map((value) => Number(scale(value))),
+        );
+        const floor = Math.max(...scale.range().map(Number));
+        axisGroup
+          .selectAll<SVGGElement, d3.NumberValue>('.tick')
+          .classed('is-top', (value) => Number(scale(value)) === top)
+          .classed('is-floor', (value) => Number(scale(value)) === floor);
+      }
     }
   }, [scale, tickValues, tickFormat, disableAnimation, type]);
 
-  return <g name="axis-frequency" ref={ref} transform={transform} />;
+  return (
+    <g
+      name="axis-frequency"
+      className={className}
+      ref={ref}
+      transform={transform}
+    />
+  );
 };
 
 export default Axis;

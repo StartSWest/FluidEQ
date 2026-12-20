@@ -1,0 +1,306 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.
+*/
+
+// A video's Subtitles tab (`LibrarySubtitles`): its subtitle files, the
+// captions' style, then the finder. Built from the tab's own pieces — the
+// lyric line's row and mark, the pane's heading and note, the app's
+// segmented track, switch and colour chip — with only their arrangement
+// here.
+@use 'color' as *;
+@use 'constant' as *;
+@use 'motion' as *;
+@use 'theme' as *;
+@use 'libraryTokens' as *;
+
+// The files: the lyric line's row and its mark for the one in use, at the
+// row size, and NEVER wrapped — a name too long for the pane is cut and
+// whole in its tooltip.
+.library-subtitles__files {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.library-lyrics__line.library-subtitles__file {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+  font-size: $studio-text-row;
+  text-align: left;
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+
+// The language over the file's own name, each cut at the pane's edge.
+.library-subtitles__file-words {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.library-subtitles__file-language,
+.library-subtitles__file-name {
+  min-width: 0;
+  @include truncate;
+}
+
+.library-subtitles__file-name {
+  color: $studio-t3;
+  font-size: $studio-text-label;
+  font-weight: $weight-regular;
+}
+
+// SRT, VTT: the quiet chip the song table's format column wears.
+.library-subtitles__file-kind {
+  flex: 0 0 auto;
+  padding: 1px 6px;
+  border-radius: $radius-xs;
+  background: $studio-surface;
+  color: $studio-t2;
+  font-size: $studio-text-label;
+  font-weight: $weight-bold;
+}
+
+.library-subtitles__note {
+  margin: 4px 6px 0;
+}
+
+// A row: the file's own button across the whole width, so the mark of the
+// one in use spans the row, and its Remove standing over the right end of
+// it (the lyric foot's square icon button). Seen on the row the pointer or
+// the keyboard is on, and always on the one in use; held in its place
+// while hidden, so nothing moves when it shows. Its question opens under
+// the row, inside it.
+// One grid cell holds the file and its Remove, so the button is centred on
+// the file's own height (one line or two) and not on the row's, which
+// grows when the question opens in the second.
+.library-subtitles__row {
+  display: grid;
+  min-width: 0;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr);
+
+  > .library-subtitles__file {
+    grid-area: 1 / 1;
+    padding-right: 46px;
+  }
+
+  > .library-lyrics__remove.button {
+    z-index: 1;
+    grid-area: 1 / 1;
+    justify-self: end;
+    margin-right: 8px;
+    opacity: 0;
+    transition: opacity 130ms ease;
+  }
+
+  &:hover,
+  &:focus-within,
+  &.is-active {
+    > .library-lyrics__remove.button {
+      opacity: 1;
+    }
+  }
+
+  > .library-lyrics__ask {
+    grid-area: 2 / 1;
+    gap: 6px 10px;
+    padding: 6px 8px 10px 12px;
+  }
+}
+
+// The style: a column of settings, each name over its control so a long
+// translation never squeezes the control beside it.
+.library-subtitles__settings {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.library-subtitles__setting {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0 6px;
+
+  // On and off reads as one line: the name, and its switch at the end.
+  &.is-inline {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  // At the pane's narrowest (190px) three words of a long language —
+  // "Ninguno · Contorno · Caja" — are wider than the track: an option goes
+  // to a second row of the track rather than the track running out of the
+  // pane and under its edge.
+  > .segmented {
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+}
+
+.library-subtitles__label {
+  min-width: 0;
+  color: $studio-t3;
+  font-size: $studio-text-meta;
+  font-weight: $weight-semibold;
+}
+
+// The inks: round swatches, the chosen one ringed in the accent.
+.library-subtitles__inks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.library-subtitles__ink {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  box-shadow:
+    inset 0 0 0 1px rgba($black, 0.35),
+    0 0 0 2px transparent;
+  cursor: pointer;
+  transition: $transition-control;
+
+  &:hover {
+    box-shadow:
+      inset 0 0 0 1px rgba($black, 0.35),
+      0 0 0 2px $studio-hair;
+  }
+
+  &.is-selected {
+    box-shadow:
+      inset 0 0 0 1px rgba($black, 0.35),
+      0 0 0 2px $surface-base,
+      0 0 0 4px $secondary-default;
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+    outline: none;
+  }
+}
+
+// The captions as they will look, on a small screen (`LibrarySubtitlePreview`):
+// a film-like frame, 16:9, the sample drawn with the picture's own caption
+// classes and size, and the nine places to press over it.
+.library-subtitle-preview {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  margin: 0 6px;
+  border-radius: $radius-m;
+  background:
+    radial-gradient(
+      ellipse 80% 60% at 30% 25%,
+      rgba(#f0b46a, 0.28),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 70% 70% at 80% 80%,
+      rgba(#2b6f8f, 0.45),
+      transparent 70%
+    ),
+    linear-gradient(160deg, #24384a, #0f1c27 70%);
+  box-shadow: inset 0 0 0 1px $studio-hair;
+
+  &.is-off .library-subtitle-preview__room {
+    opacity: 0.25;
+  }
+}
+
+.library-subtitle-preview__room {
+  position: absolute;
+  inset: 8% 6%;
+  container-type: size;
+  pointer-events: none;
+
+  .library-video-stage__caption {
+    max-width: 100%;
+    transition: none;
+  }
+}
+
+.library-subtitle-preview__places {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+}
+
+.library-subtitle-preview__place {
+  display: grid;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  place-items: center;
+
+  &:hover .library-subtitle-preview__dot {
+    background: rgba($white, 0.7);
+    transform: scale(1.3);
+  }
+
+  // The place in use shows the caption itself; a dot there sat on its words.
+  &.is-selected .library-subtitle-preview__dot {
+    opacity: 0;
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+    outline: none;
+  }
+}
+
+.library-subtitle-preview__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba($white, 0.32);
+  transition:
+    background $motion-fast $ease-out,
+    transform $motion-fast $ease-out;
+}
+
+.library-subtitles__move {
+  display: flex;
+  padding: 0 6px;
+
+  > .button {
+    gap: 6px;
+
+    .menu-icon {
+      width: 15px;
+      height: 15px;
+      flex: 0 0 auto;
+    }
+  }
+}

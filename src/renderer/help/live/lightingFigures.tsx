@@ -152,8 +152,11 @@ const LightingDrawing = () => {
     return () => opened.close();
   }, []);
 
+  // Tall enough that the page never scrolls: at 1,450 it did by 10px in
+  // English and by more in Japanese, and the tuning figure lost the foot of
+  // its last slider under the edge (2026-12-11).
   return (
-    <PlusTab shown="lighting" height={1450}>
+    <PlusTab shown="lighting" height={1560}>
       <header className="community__head">
         <span className="community__head-mark" aria-hidden="true">
           <Glyph name="lighting" />

@@ -23,13 +23,20 @@ import {
   apoFeatureFileWord,
   getDefaultState,
 } from '../common/constants';
-import { eqCutsFileText, hasEqCut, toEqCuts } from '../common/eqCuts';
+import {
+  eqCutsFileText,
+  eqCutsHeard,
+  hasEqCut,
+  toEqCuts,
+} from '../common/eqCuts';
 import { toTone } from '../common/tone';
+import { toPunch } from '../common/punch';
 import { clampDspSettings } from '../common/dsp/chain';
 import presetLayerForRack from '../common/dsp/presetLayerForRack';
 import { isCurveComparison } from '../common/curveComparison';
 import {
   addFileToPath,
+  doesPresetExist,
   FLUIDEQ_CONFIG_FILENAME,
   fetchPreset,
   IApoChainFiles,
@@ -435,7 +442,7 @@ const renderAssignedDevice = (
           `${assignment.deviceName} -> ${assignment.presetName}`,
           assignment.deviceGuid || assignment.deviceName,
           assignment.deviceId,
-          preset.eqCuts,
+          eqCutsHeard(preset),
         )
       : undefined,
     keepable: !preset.convolution,
@@ -475,6 +482,38 @@ const sameRenderInputs = (
   (Object.keys(left) as Array<keyof IRenderedDeviceInputs>).every(
     (key) => left[key] === right[key],
   );
+
+/**
+ * Outputs already reported as left out of the config, by output and profile.
+ *
+ * Every flush renders every attached output, and a slider drag is dozens of
+ * flushes: a 2.4.0 report carried 37 identical "left out" errors and 106
+ * stack traces for one unplugged output, burying everything else in the
+ * 2,000 lines a report keeps. Said once now, and again only after the output
+ * has rendered or been given another profile.
+ */
+const reportedLeftOut = new Set<string>();
+
+const leftOutKey = ({ deviceId, presetName }: IDeviceProfileAssignment) =>
+  `${deviceId}\u0000${presetName}`;
+
+const sayLeftOut = (
+  assignment: IDeviceProfileAssignment,
+  why: string,
+  error?: unknown,
+) => {
+  const key = leftOutKey(assignment);
+  if (reportedLeftOut.has(key)) {
+    return;
+  }
+  reportedLeftOut.add(key);
+  log.error(
+    `Output "${assignment.deviceName}" was left out of the config: its profile "${assignment.presetName}" ${why}`,
+  );
+  if (error !== undefined) {
+    log.error(error);
+  }
+};
 
 const readPresetTextIfAny = (presetName: string, dir: string) => {
   try {
@@ -578,6 +617,16 @@ export const deviceProfilesToFiles = (
             : undefined;
         const customText = readCustomText(configDirPath, assignment.deviceId);
         const presetText = readPresetTextIfAny(assignment.presetName, dir);
+        if (
+          presetText === undefined &&
+          !doesPresetExist(assignment.presetName, dir)
+        ) {
+          // Not there to read, which the launch repairs
+          // (`recoverMissingProfiles`); rendering it would only throw.
+          renderedDevices.delete(assignment.deviceId);
+          sayLeftOut(assignment, 'is not in its folder');
+          return;
+        }
         const inputs: IRenderedDeviceInputs | undefined =
           presetText === undefined
             ? undefined
@@ -599,6 +648,7 @@ export const deviceProfilesToFiles = (
           remembered &&
           sameRenderInputs(remembered.inputs, inputs)
         ) {
+          reportedLeftOut.delete(leftOutKey(assignment));
           addDeviceFiles(remembered.device);
           return;
         }
@@ -616,6 +666,7 @@ export const deviceProfilesToFiles = (
             device: rendered.device,
           });
         }
+        reportedLeftOut.delete(leftOutKey(assignment));
         addDeviceFiles(rendered.device);
       } catch (e) {
         // A profile we cannot read is one this device simply does not get —
@@ -630,10 +681,7 @@ export const deviceProfilesToFiles = (
         // file that was not in their folder, and all four vanished from the
         // chain without a word until something later tried to load one by name
         // and blamed the preset directory.
-        log.error(
-          `Output "${assignment.deviceName}" was left out of the config: its profile "${assignment.presetName}" could not be read`,
-        );
-        log.error(e);
+        sayLeftOut(assignment, 'could not be read', e);
       }
     });
 
@@ -697,7 +745,7 @@ export const deviceProfilesToFiles = (
         : 'Active FluidEQ session override',
       override.devicePattern,
       override.deviceId || override.devicePattern,
-      activeState.eqCuts,
+      eqCutsHeard(activeState),
     );
   });
 
@@ -754,7 +802,15 @@ export const getStateForAudioDevice = (
   const assignment = settings.assignments[deviceId];
 
   let preset: IPresetV2 | undefined;
-  if (assignment) {
+  // A profile that is not there is the default state, not an error to log:
+  // `fetchPreset` would log it as one, with its stack.
+  if (
+    assignment &&
+    doesPresetExist(
+      assignment.presetName,
+      presetDirForDevice(assignment.deviceId),
+    )
+  ) {
     try {
       preset = fetchPreset(
         assignment.presetName,
@@ -781,6 +837,9 @@ export const getStateForAudioDevice = (
     curveSmoothing: (preset ?? {}).curveSmoothing,
     eqBandDesign: normalizeBandDesign(preset?.eqBandDesign),
     eqCuts: toEqCuts(preset?.eqCuts),
+    // The profile's own Punch, or none: one left from the output before
+    // would follow somebody from the headphones to the speakers.
+    punch: toPunch(preset?.punch),
     trebleDesigns:
       preset?.trebleDesigns === undefined
         ? undefined

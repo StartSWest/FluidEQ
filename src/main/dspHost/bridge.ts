@@ -154,7 +154,9 @@ type TDspTransportVerb =
   // one-word instruction to the same host with the same validation in front of
   // it, and a channel of its own would be ceremony around a boolean.
   | 'analysis'
-  | 'volume';
+  | 'volume'
+  | 'deck-gain'
+  | 'layer-gain';
 
 const transport = (
   verb: TDspTransportVerb,
@@ -243,6 +245,24 @@ const setDspHostVolume = (volume: number): Promise<boolean> =>
   transport('volume', 0, volume);
 
 /**
+ * A deck's layer: a second file it plays in lockstep, each at a gain of its
+ * own — the Karaoke's backing and voice. `setDeckGain` in main's `wire.ts`
+ * says what the host must do, and that a host built before layers answers
+ * false to all four without harm.
+ */
+const supportsDspHostLayers = (): Promise<boolean> =>
+  ipcRenderer.invoke('dsp-host-layers');
+const loadDspHostLayer = (
+  deck: number,
+  mediaPath: string | null,
+): Promise<boolean> =>
+  ipcRenderer.invoke('dsp-host-load-layer', deck, mediaPath ?? '');
+const setDspHostDeckGain = (deck: number, gain: number): Promise<boolean> =>
+  transport('deck-gain', deck, gain);
+const setDspHostLayerGain = (deck: number, gain: number): Promise<boolean> =>
+  transport('layer-gain', deck, gain);
+
+/**
  * Ask the host to measure what the panel draws, or to stop.
  *
  * Called when the DSP tab mounts and unmounts, and nowhere else. Off is the
@@ -293,10 +313,6 @@ const showGameToast = (said: {
   game: string;
   icon?: string;
 }): void => ipcRenderer.send('game-toast', [said]);
-
-/** One of this listener's own games is in front, or has left it. */
-const setGamePlaying = (playing: boolean): void =>
-  ipcRenderer.send('game-playing', [playing]);
 
 /** Be told when this game ends, which is what puts the sound back; 0 none. */
 const holdGameProcess = (pid: number): void =>
@@ -354,7 +370,6 @@ export const dspHostBridge = {
   watchGames,
   chooseGameProgram,
   showGameToast,
-  setGamePlaying,
   holdGameProcess,
   readEngineKey,
   setEngineKey,
@@ -383,6 +398,10 @@ export const dspHostBridge = {
   downloadDspDenoiseModel,
   cancelDspDenoiseModel,
   setDspHostVolume,
+  supportsDspHostLayers,
+  loadDspHostLayer,
+  setDspHostDeckGain,
+  setDspHostLayerGain,
   setDspHostAnalysis,
   onDspHostAnalysis,
   onDspHostTelemetry,

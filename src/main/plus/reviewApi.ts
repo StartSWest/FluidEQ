@@ -17,6 +17,7 @@ import {
   type IAuthorised,
   type TGalleryFailure,
 } from './galleryApi';
+import { fetchSceneMedia } from './sceneMediaApi';
 
 /**
  * Scenes under review, spoken to with the account's own token (server
@@ -54,12 +55,29 @@ export type TWaitingFile =
  * gone, or no longer the submission that waits, which the bucket's policy
  * then refuses — with 400 or 404: that is `changed`, and anything else is the
  * connection's or the server's, never a claim that the maker sent again.
+ *
+ * From R2 first (`sceneMediaApi.ts`), like every other scene file: the server
+ * copies a submission's files there as it writes them, and its link issuer
+ * reads the same rule the bucket does (`review_object_readable`), so a
+ * refusal there is exactly Storage's 400/404 here. This was the one scene
+ * read 2.6 still sent to Storage, which bills every byte that leaves it.
  */
 export const waitingFile = async (
   auth: IAuthorised,
   path: string,
   maxBytes: number,
 ): Promise<TWaitingFile> => {
+  const fromMedia = await fetchSceneMedia(auth, { object: path }, maxBytes);
+  if (fromMedia.kind === 'bytes') {
+    return { ok: true, bytes: fromMedia.bytes };
+  }
+  if (fromMedia.kind === 'refused') {
+    return { ok: false, reason: 'changed' };
+  }
+  if (fromMedia.kind === 'paused') {
+    // Today's allowance is used up, which no other path may get round.
+    return { ok: false, reason: 'server' };
+  }
   let response: Response;
   try {
     response = await (auth.fetchImpl ?? fetch)(objectUrl(auth.config, path), {

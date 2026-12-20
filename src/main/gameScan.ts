@@ -30,6 +30,7 @@ import {
   steamLibraries,
 } from '../common/gameLibraries';
 import { IGameProgram } from '../common/games';
+import { macGameIconSource, scanMacGames } from './macGames';
 import { POWERSHELL_PATH } from './powershell';
 
 const execFileAsync = promisify(execFile);
@@ -289,6 +290,9 @@ const registryScan = async (): Promise<IRegistryScan> => {
 
 /** Every installed game this machine will admit to, by name. */
 export const scanGameLibraries = async (): Promise<IGameProgram[]> => {
+  if (process.platform === 'darwin') {
+    return scanMacGames();
+  }
   if (process.platform !== 'win32') {
     return [];
   }
@@ -311,6 +315,9 @@ export const scanGameLibraries = async (): Promise<IGameProgram[]> => {
  * crash reporter beside it.
  */
 export const gameIconSource = (entry: string): string | undefined => {
+  if (process.platform === 'darwin') {
+    return macGameIconSource(entry);
+  }
   if (!isGameFolder(entry)) {
     return entry;
   }

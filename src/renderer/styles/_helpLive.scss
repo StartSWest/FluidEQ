@@ -16,18 +16,24 @@
   &::after {
     position: absolute;
     inset: 0;
-    border: 1px solid rgba($white, 0.09);
+    border: 1px solid color-mix(in srgb, $edge-tint 9%, transparent);
     border-radius: inherit;
     content: '';
     pointer-events: none;
   }
 }
 
-// The drawing: laid out at the figure's own width and clipped to the part it
-// frames (`HelpLiveSurface`, which sets both inline).
+// The drawing: laid out at the figure's own width, scaled, and clipped to the
+// part it frames (`HelpLiveSurface`, which sets all three inline).
 .help-live {
   position: relative;
   overflow: hidden;
+  // A world of its own: nothing that happens in a drawn panel can lay out or
+  // paint the guide round it, and one that is off the screen is neither laid
+  // out nor painted, only kept (`drawingTurns.ts`). Its size is the one set on
+  // it, so nothing is lost by not asking what is in it.
+  contain: strict;
+  content-visibility: auto;
   // The window's type, not the page's around it: the guide reads at 15px on
   // 1.75 and breaks a word anywhere (`HelpGuide.scss`), and a panel drawn in
   // it inherited all three — rows grew, and names broke mid-word.
@@ -64,6 +70,8 @@
 
 .help-live__drawing {
   position: relative;
+  // Scaled from the corner its frame starts at.
+  transform-origin: 0 0;
 }
 
 // THE TITLE BAR, drawn in a figure (`help/live/windowFigures`): in the
@@ -77,6 +85,14 @@
   inset: auto;
   grid-template-columns: repeat(3, max-content);
   justify-content: start;
+}
+
+// THE MAKER'S REPAIR TOOLS, drawn open on their own (`help/live/
+// makerPanelFigures`): laid in the figure's box rather than hung under the
+// toolbar button they open from, which the figure does not draw.
+.help-live .karaoke-maker__analysis-popover {
+  position: relative;
+  inset: auto;
 }
 
 // The press that enlarges a live figure, over the drawing: a button may not
@@ -99,4 +115,20 @@
   display: grid;
   place-items: center;
   padding: 20px;
+}
+
+// A live figure is fitted to the room inside its padding (`lightboxRoom.ts`)
+// and never needs to scroll; the pixel or two its text can reflow by at a
+// new zoom falls inside that padding. A scrollbar it brought would take its
+// width out of the very room it was fitted to.
+.help-lightbox__image:has(> .help-lightbox__live) {
+  overflow: hidden;
+}
+
+// THE GAMING LAB, drawn in a figure (`help/live/gamingFigures`): in the window
+// the page runs to the window's foot, so the rail always shows its games and
+// Add a game under them. Drawn only as tall as the game's header, the rail
+// was cut after two games and Add a game had no circle to point at.
+.help-live .workspace-tab-panel--games .gaming-lab {
+  min-height: 260px;
 }

@@ -12,12 +12,18 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import fs from 'fs';
 import path from 'path';
 import { DatabaseSync } from 'node:sqlite';
+import { trackCredits } from '../../common/library/artistCredits';
 import { albumKey } from '../../common/library/grouping';
 import type { ILibraryTrack } from '../../common/library/types';
 import { GROUP_SCHEMA, rebuildGroups } from './libraryGroups';
 import { libraryIndexPath, loadLibraryIndex } from './libraryIndex';
 import { createStore, type ILibraryStore, inTransaction } from './libraryStore';
-import { SCHEMA, SCHEMA_VERSION, STORE_FILENAME } from './libraryStoreSchema';
+import {
+  CREDIT_INSERT,
+  SCHEMA,
+  SCHEMA_VERSION,
+  STORE_FILENAME,
+} from './libraryStoreSchema';
 import { TRACK_SELECT, trackFromRow, type TStoreRow } from './libraryStoreRows';
 
 export interface IOpenedLibraryStore {
@@ -71,23 +77,62 @@ const migrateStore = (database: DatabaseSync): void => {
     return;
   }
   inTransaction(database, () => {
-    const rewrite = database.prepare(
-      'UPDATE tracks SET album_key = ? WHERE seq = ?',
-    );
-    database
-      .prepare('SELECT seq, album, album_artist, artist FROM tracks')
-      .all()
-      .forEach((row) => {
-        rewrite.run(
-          albumKey({
-            album: textOrUndefined(row.album),
-            albumArtist: textOrUndefined(row.album_artist),
-            artist: textOrUndefined(row.artist),
-          }),
-          Number(row.seq),
-        );
-      });
-    rebuildGroups(database);
+    // First, because every rebuild below marks copies (`refreshGroups`).
+    // Added in the same transaction as the rest, so a move that fails leaves
+    // the file as the earlier build wrote it.
+    const hasAlbumCopy = database
+      .prepare("SELECT 1 FROM pragma_table_info('tracks') WHERE name = ?")
+      .get('album_copy');
+    if (hasAlbumCopy === undefined) {
+      database.exec(
+        'ALTER TABLE tracks ADD COLUMN album_copy INTEGER NOT NULL DEFAULT 0',
+      );
+    }
+    if (version < 2) {
+      const rewrite = database.prepare(
+        'UPDATE tracks SET album_key = ? WHERE seq = ?',
+      );
+      database
+        .prepare('SELECT seq, album, album_artist, artist FROM tracks')
+        .all()
+        .forEach((row) => {
+          rewrite.run(
+            albumKey({
+              album: textOrUndefined(row.album),
+              albumArtist: textOrUndefined(row.album_artist),
+              artist: textOrUndefined(row.artist),
+            }),
+            Number(row.seq),
+          );
+        });
+      rebuildGroups(database);
+    }
+    // 2 → 3: every song's credits, from its own two artist columns. Walked a
+    // row at a time (`iterate`), never read whole.
+    if (version < 3) {
+      database.exec('DELETE FROM track_credits');
+      const insert = database.prepare(CREDIT_INSERT);
+      const rows = database
+        .prepare('SELECT id, album_artist, artist FROM tracks')
+        .iterate();
+      for (let step = rows.next(); !step.done; step = rows.next()) {
+        const row = step.value as TStoreRow;
+        const trackId = String(row.id);
+        trackCredits({
+          albumArtist: textOrUndefined(row.album_artist),
+          artist: textOrUndefined(row.artist),
+        }).forEach(({ id, name, onAlbum }) => {
+          insert.run(trackId, id, name, onAlbum ? 1 : 0);
+        });
+      }
+    }
+    // 3 → 4: every album's copies marked and its summary counted without
+    // them — SQL over the rows already stored, no file read again, and
+    // nothing a listener made (plays, loudness, playlists, tags) touched. A
+    // store from before 2 had this done by its own rebuild above.
+    if (version >= 2 && version < 4) {
+      rebuildGroups(database);
+    }
     writeSchemaVersion(database);
   });
 };

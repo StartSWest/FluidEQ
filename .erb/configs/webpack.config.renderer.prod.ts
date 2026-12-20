@@ -17,7 +17,6 @@ import checkNodeEnv from '../scripts/check-node-env';
 import deleteSourceMaps from '../scripts/delete-source-maps';
 import PUBLIC_ENV_DEFAULTS from './public-env';
 import contentSecurityPolicy from '../../src/main/contentSecurityPolicy';
-import wallpaperContentSecurityPolicy from '../../src/main/wallpaper/wallpaperPolicy';
 
 checkNodeEnv('production');
 deleteSourceMaps();
@@ -54,7 +53,6 @@ const configuration: webpack.Configuration = {
 
   entry: {
     renderer: path.join(webpackPaths.srcRendererPath, 'index.tsx'),
-    wallpaper: path.join(webpackPaths.srcRendererPath, 'wallpaper/index.tsx'),
     'karaoke-whisper-worker': path.join(
       webpackPaths.srcRendererPath,
       'karaoke/whisper.worker.ts',
@@ -111,6 +109,11 @@ const configuration: webpack.Configuration = {
         exclude: /\.module\.s?(c|a)ss$/,
       },
       // Fonts
+      // Keep offline Help media beside the packaged renderer, not on the site.
+      { test: /\.mp4$/i, type: 'asset/resource' },
+      { test: /\.vtt$/i, type: 'asset/source' },
+      // FluidEQ's agent skills, carried whole by a prompt for another AI.
+      { test: /\.md$/i, type: 'asset/source' },
       {
         test: /\.(woff|woff2|eot|ttf|otf)$/i,
         type: 'asset/resource',
@@ -186,13 +189,6 @@ const configuration: webpack.Configuration = {
       analyzerMode: process.env.ANALYZE === 'true' ? 'server' : 'disabled',
     }),
 
-    new HtmlWebpackPlugin({
-      filename: 'wallpaper.html',
-      template: path.join(webpackPaths.srcRendererPath, 'wallpaper/index.ejs'),
-      chunks: ['wallpaper'],
-      // The only policy the wallpaper gets from file:// (wallpaperPolicy.ts).
-      csp: wallpaperContentSecurityPolicy(process.env.DEBUG_PROD === 'true'),
-    }),
     new HtmlWebpackPlugin({
       filename: 'index.html',
       template: path.join(webpackPaths.srcRendererPath, 'index.ejs'),

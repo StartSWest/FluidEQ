@@ -2,6 +2,11 @@
 import { Dictionary } from '../en';
 
 const remoteAudio: Partial<Dictionary> = {
+  'remoteAudio.lag.in': 'Retard entrant',
+  'remoteAudio.lag.out': 'Retard sortant',
+  'remoteAudio.lag.value': '≈{milliseconds} ms',
+  'remoteAudio.lag.hint':
+    'Retard estimé dans chaque sens : moitié de l’aller-retour réseau mesuré, plus tampon de lecture, retard de sortie signalé et retard EQ/DSP connu du récepteur. La capture et les retards matériels non signalés ne sont pas mesurables ici. — indique un sens désactivé, indisponible ou en attente de données récentes. Aucun tampon audio supplémentaire.',
   'remoteAudio.group.add': 'Ajouter un ordinateur',
   'remoteAudio.group.title': 'Tout le groupe',
   'remoteAudio.group.mix': 'Votre mixage',
@@ -26,8 +31,7 @@ const remoteAudio: Partial<Dictionary> = {
   'remoteAudio.group.hint':
     'Reliez un ordinateur pour rejoindre son groupe. Chaque ordinateur envoie son propre son directement aux autres ; réglez ce que vous écoutez dans votre mixage.',
   'tabs.share': 'Partager l’audio',
-  'remoteAudio.eyebrow': 'LIAISON AUDIO LAN',
-  'remoteAudio.title': 'Écoutez vos autres ordinateurs ici',
+  'remoteAudio.title': 'Partagez l’audio entre vos ordinateurs',
   'remoteAudio.security': 'Propriétés de la connexion',
   'remoteAudio.badge.local': 'Réseau local privé uniquement',
   'remoteAudio.badge.lossless': 'Transport PCM Float32 sans perte',
@@ -135,6 +139,17 @@ const remoteAudio: Partial<Dictionary> = {
     'FluidEQ n’a pas pu démarrer le moteur audio sans perte. Redémarrez FluidEQ et réessayez.',
   'remoteAudio.error.connection':
     'La connexion audio chiffrée s’est interrompue. FluidEQ continue de chercher l’autre ordinateur et se reconnecte tout seul dès qu’il revient.',
+  'remoteAudio.sound.inSong': 'Avec le son de la chanson',
+  'remoteAudio.sound.inAlbum': 'Avec le son de l’album',
+  'remoteAudio.sound.outSong': 'Envoyée avec le son de la chanson',
+  'remoteAudio.sound.outAlbum': 'Envoyée avec le son de l’album',
+  'remoteAudio.sound.playsHere': 'Joue ici',
+  'remoteAudio.sound.ownPlays': 'Le vôtre joue',
+  'remoteAudio.sound.eqOnly': 'EQ seul',
+  'remoteAudio.sound.inHint':
+    'Le son que son Égalisation auto utilise pour cette chanson. Il ne joue ici que si vous n’avez pas votre propre son pour la chanson ou son album.',
+  'remoteAudio.sound.outHint':
+    'Le son que votre Égalisation auto utilise pour cette chanson part avec elle, pour qu’un ordinateur qui ne l’a pas puisse l’utiliser aussi.',
 };
 
 export default remoteAudio;

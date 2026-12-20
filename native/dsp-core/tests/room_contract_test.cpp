@@ -32,6 +32,15 @@ int main() {
   check(settings.low_latency == 1 && settings.normalizer.mode == 2 &&
         settings.normalizer.ceiling_db == -2 && settings.normalizer.target_lufs == -18,
         "Room, loudness and game mode coexist");
+  auto legacy_footsteps = wire;
+  legacy_footsteps.insert(legacy_footsteps.end(),
+      {FEQ_CHAIN_FOOTSTEPS_TAG, FEQ_CHAIN_FOOTSTEPS_SCHEMA,
+       FEQ_CHAIN_FOOTSTEPS_FIELDS, 1, 0, 0.85, 0.5});
+  check(decode(legacy_footsteps, &settings) && settings.footsteps.enabled == 1 &&
+        settings.footsteps.lift == 0.85 && settings.footsteps.calm == 0.5 &&
+        settings.footsteps.heavy == 0 && settings.footsteps.environment == 0 &&
+        settings.footsteps.voices == 0 && settings.footsteps.duck == 0,
+        "legacy schema-one Footsteps still decodes with neutral new Game fields");
   for (size_t trailer : {0u, 3u, 4u}) {
     auto legacy = wire;
     legacy.resize(base + trailer);
@@ -71,18 +80,38 @@ int main() {
   // Every optional trailer together, including Dynamics: the bound must
   // accommodate a complete rack, not only each stage on its own.
   max.push_back(FEQ_CHAIN_FOOTSTEPS_TAG);
-  max.push_back(FEQ_CHAIN_FOOTSTEPS_SCHEMA);
-  max.push_back(FEQ_CHAIN_FOOTSTEPS_FIELDS);
+  max.push_back(FEQ_CHAIN_GAME_SCHEMA);
+  max.push_back(FEQ_CHAIN_GAME_FIELDS);
   max.push_back(1);
   max.push_back(0);
   max.push_back(0.85);
   max.push_back(0.5);
+  max.insert(max.end(), {1, 0, 0.5, 1});
   max.insert(max.end(), {FEQ_CHAIN_DYNAMICS_TAG, FEQ_CHAIN_DYNAMICS_SCHEMA,
                         FEQ_CHAIN_DYNAMICS_FIELDS, 1});
   for (int band = 0; band < FEQ_COMPANDER_BANDS; ++band) {
     max.insert(max.end(), {-40, 1, 0, -20, 1});
   }
   max.insert(max.end(), {10, 200, 1, 0});
+  // The Voice stage at its longest, schema 2 with Voice level, and the
+  // Reverb after it: both joined the bound with the mic's voice level and
+  // reverb (a5058d4ee), and a line built without them fell 16 values short
+  // of it, so this check failed on every build since while the engine was
+  // right.
+  max.insert(max.end(), {FEQ_CHAIN_VOICE_TAG, FEQ_CHAIN_VOICE_LEVEL_SCHEMA,
+                        FEQ_CHAIN_VOICE_LEVEL_FIELDS, 1, 100, 3, 0.5, 1, -50,
+                        15, 200, 2, 150, 1, -18, 12});
+  max.insert(max.end(), {FEQ_CHAIN_REVERB_TAG, FEQ_CHAIN_REVERB_SCHEMA,
+                        FEQ_CHAIN_REVERB_FIELDS, 1, 0, -20, 1.5, 20, 8000,
+                        120, 0.5, 1, 6});
+  // The knob EQ and every band's Saturation: in the bound since each came,
+  // and missing from this line until the second did, so it fell 16 short.
+  max.insert(max.end(), {FEQ_CHAIN_KNOB_EQ_TAG, FEQ_CHAIN_KNOB_EQ_SCHEMA,
+                        FEQ_CHAIN_KNOB_EQ_FIELDS, 1, 0, 3, 80, 0.2, -2, 1000,
+                        0.5, 1, 9000, 0.2, 0.3, 0});
+  max.insert(max.end(), {FEQ_CHAIN_BAND_DRIVE_TAG, FEQ_CHAIN_BAND_DRIVE_SCHEMA,
+                        static_cast<double>(FEQ_CHAIN_MAX_EQ_BANDS)});
+  max.insert(max.end(), FEQ_CHAIN_MAX_EQ_BANDS, 0.5);
   max.push_back(FEQ_CHAIN_TONE_TAG);
   max.push_back(FEQ_CHAIN_TONE_SCHEMA);
   max.push_back(FEQ_CHAIN_MAX_TONE_BANDS);
@@ -95,9 +124,18 @@ int main() {
   }
   check(max.size() == FEQ_CHAIN_MAX_PARAMS && decode(max, &settings) &&
             settings.tone.band_count == FEQ_CHAIN_MAX_TONE_BANDS &&
-            settings.footsteps.enabled == 1 && settings.compander.enabled == 1,
-        "the longest payload, 64 bands, Room, Footsteps, Dynamics and a curve, "
-        "fits the shared host/APO bound");
+            settings.footsteps.enabled == 1 && settings.footsteps.heavy == 1 &&
+            settings.footsteps.environment == 0 && settings.footsteps.voices == 0.5 &&
+            settings.footsteps.duck == 1 && settings.compander.enabled == 1 &&
+            settings.voice.enabled == 1 && settings.voice.low_cut_hz == 100 &&
+            settings.voice.level_enabled == 1 &&
+            settings.voice.level_target_db == -18 &&
+            settings.reverb.enabled == 1 && settings.reverb.duck_db == 6 &&
+            settings.knob_eq.enabled == 1 && settings.knob_eq.texture == 0.3 &&
+            settings.eq.bands[FEQ_CHAIN_MAX_EQ_BANDS - 1].drive == 0.5,
+        "the longest payload, 64 bands, Room, Footsteps, Dynamics, Voice level, "
+        "Reverb, the knob EQ, every band's Saturation and a curve, fits the "
+        "shared host/APO bound");
   max.push_back(0);
   check(!decode(max, &settings), "a value beyond the complete rack bound is refused");
   return feq_test::finish();

@@ -116,6 +116,13 @@ export interface IOutputLevel {
   peakDb: number;
   /** True only when this channel's captured samples reached a digital rail. */
   isClipping: boolean;
+  /**
+   * How loud the block is rather than how high it reaches: its root mean
+   * square, dBFS. Measured by this computer's capture; a sender's frames over
+   * Share Audio carry peaks alone and leave it out, and a meter of loudness
+   * (the knob EQ's needles) then reads the peak less a typical crest.
+   */
+  averageDb?: number;
 }
 
 /** A channel's readings plus what the hold still owes it. */
@@ -159,6 +166,22 @@ export const readPeakAmplitude = (samples: ArrayLike<number>): number => {
     }
   }
   return peak;
+};
+
+/**
+ * How loud a block is, as a linear amplitude: the root of its mean square.
+ * The other of the two questions `readPeakAmplitude` names, for the meters
+ * that ask it.
+ */
+export const readAverageAmplitude = (samples: ArrayLike<number>): number => {
+  if (samples.length === 0) {
+    return 0;
+  }
+  let squares = 0;
+  for (let index = 0; index < samples.length; index += 1) {
+    squares += samples[index] * samples[index];
+  }
+  return Math.sqrt(squares / samples.length);
 };
 
 /** A channel that has heard nothing yet, which reads as silence. */

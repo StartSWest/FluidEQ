@@ -18,6 +18,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 import {
   KeyboardEvent as ReactKeyboardEvent,
+  MouseEvent as ReactMouseEvent,
   PointerEvent as ReactPointerEvent,
   useEffect,
   useRef,
@@ -26,28 +27,45 @@ import {
 import { findActiveKaraokeLine } from '../../common/karaoke/clock';
 import { IKaraokeSong } from '../../common/karaoke/types';
 import MenuIcon from '../icons/MenuIcon';
-import Dropdown from '../widgets/Dropdown';
 import { useTranslation } from '../utils/I18nContext';
 import observeShown from '../utils/observeShown';
+import { toggleChromeNow } from '../utils/idleChrome';
 import {
   DEFAULT_LYRIC_TEXT_SIZE,
   EUPHORIA_SWEEP_TIME_MS,
   LYRIC_FONT_FAMILY,
-  LYRIC_MOTION_TIME_MS,
+  SONG_LYRIC_ENTRANCE_TIME_MS,
   WHEEL_STEP_THRESHOLD,
   clamp,
+  glideLyricsToward,
   groupKaraokeTokensIntoWords,
   karaokeLyricEntranceOpacity,
   karaokeVisualWordProgressWidth,
 } from './karaokeLyricText';
 import {
   karaokeLyricsTranslationBudget,
-  karaokeLyricsTranslationOptions,
   paintKaraokeLyricsTranslationLine,
   useKaraokeLyricsTranslationSelection,
 } from './karaokeLyricsTranslation';
 import { rainbowColourAt } from '../utils/rainbowPalette';
-import { readAccent, readAccentLight } from '../utils/theme';
+import {
+  readAccent,
+  readAccentLight,
+  readSurface,
+  subscribeRoot,
+} from '../utils/theme';
+import { isLightWindow, subscribeWindowSide } from '../utils/windowSide';
+import {
+  EUPHORIA_LIFT_ON_WHITE,
+  lightLyricFill,
+  lightLyricHaloWidth,
+  readLightLyricInk,
+} from './karaokeLyricInk';
+import {
+  displayTickMs,
+  isFrameDue,
+  WINDOW_DRAWING_PACE_MS,
+} from '../utils/framePace';
 import {
   fitKaraokeLyricLayout,
   IKaraokeLyricLayout,
@@ -72,25 +90,17 @@ interface IKaraokeLyricsProps {
   captureLineId?: string;
   captureLineState?: 'pending' | 'started' | 'complete';
   /**
-   * Whether this instance renders its own language picker. Default true.
+   * Which language the words are shown in, chosen by something other than
+   * the song's kept choice.
    *
-   * False for an embedded preview whose own surrounding chrome already owns
-   * the choice of language -- `KaraokeMakerPreview.tsx` passes `false` and
-   * its own `translationLanguage` prop instead, so a second, independently
-   * scoped picker never appears stacked against the Maker toolbar's one.
-   * Independent of `translationLanguage` below: hiding the picker never
-   * hides the row it controls.
-   */
-  showTranslationPicker?: boolean;
-  /**
-   * Which language paints as the second row, chosen by something other than
-   * this instance's own picker.
+   * Undefined (the stage) means the choice kept for the song
+   * (`songLanguageChoice.ts`), which the stage bar's picker sets
+   * (`KaraokeStageLanguage`). Supplied (the Maker preview) overrides it
+   * entirely: the preview shows the sheet its toolbar is editing.
    *
-   * Undefined (the player's own usage) means this instance's internal picker
-   * state decides. Supplied (the Maker preview's usage) overrides it
-   * entirely, so an instance with its picker hidden still paints the row for
-   * whatever an *external* picker selected -- the row is not the picker's
-   * to withhold.
+   * The words draw no picker of their own: the choice lives in the bar above
+   * them, with the stage's other choices (Ivan, 2026-11-29: "put that on top
+   * ... in the bar"). A chip at the corner of the canvas was not seen.
    */
   translationLanguage?: string;
   /**
@@ -102,6 +112,12 @@ interface IKaraokeLyricsProps {
    * open, beside the Maker's own preview of the same words.
    */
   isActive?: boolean;
+  /**
+   * Whether a picture stands behind the words - a scene, a cover, a video.
+   * On a white window the words are then drawn flat, with no light halo
+   * round them, which over a picture read as a glowing border.
+   */
+  overPicture?: boolean;
 }
 
 export interface ILyricHitRegion {
@@ -150,6 +166,7 @@ interface ILyricDrawState {
 
 interface ILyricMotionState {
   center: number;
+  velocity: number;
   frameTimeMs: number;
 }
 
@@ -159,7 +176,7 @@ interface ILyricEntranceState {
 }
 
 const KaraokeLyrics = ({
-  song,
+  song: givenSong,
   playheadMs,
   onSeek,
   followRequestKey = 0,
@@ -169,9 +186,9 @@ const KaraokeLyrics = ({
   activeLineId,
   captureLineId,
   captureLineState,
-  showTranslationPicker = true,
   translationLanguage: externalTranslationLanguage,
   isActive = true,
+  overPicture = false,
 }: IKaraokeLyricsProps) => {
   const { t } = useTranslation();
   const [isFollowing, setIsFollowing] = useState(true);
@@ -184,29 +201,33 @@ const KaraokeLyrics = ({
   const [shell, setShell] = useState<HTMLDivElement | null>(null);
   const lineHitRegionsRef = useRef<ILyricHitRegion[]>([]);
   const motionStateRef = useRef<ILyricMotionState | undefined>(undefined);
+  /** Wakes the drawing loop; nothing while it is not running. */
+  const kickLyricsRef = useRef<() => void>(() => undefined);
   const entranceStateRef = useRef<ILyricEntranceState>({
-    songId: song.id,
+    songId: givenSong.id,
     startedAtMs: performance.now(),
   });
   // Reset synchronously with the incoming song. Waiting for an effect would
   // allow one fully opaque frame from a newly loaded song to flash first.
-  if (entranceStateRef.current.songId !== song.id) {
+  if (entranceStateRef.current.songId !== givenSong.id) {
     entranceStateRef.current = {
-      songId: song.id,
+      songId: givenSong.id,
       startedAtMs: performance.now(),
     };
   }
   const textSizeRef = useRef(textSize);
   textSizeRef.current = textSize;
+  // Read by the frame loop; a change is drawn by the kick every render sends.
+  const overPictureRef = useRef(overPicture);
+  overPictureRef.current = overPicture;
   const {
-    hasTranslations,
     isSelectedTranslationEmpty,
-    originalLanguage,
-    setTranslationLanguage,
-    translationLanguage,
-    translations,
+    shownSong: song,
     translationTextById,
-  } = useKaraokeLyricsTranslationSelection(song, externalTranslationLanguage);
+  } = useKaraokeLyricsTranslationSelection(
+    givenSong,
+    externalTranslationLanguage,
+  );
   const detectedActiveIndex = findActiveKaraokeLine(song.lines, playheadMs);
   const requestedActiveIndex = activeLineId
     ? song.lines.findIndex((line) => line.id === activeLineId)
@@ -327,6 +348,15 @@ const KaraokeLyrics = ({
 
     let animationFrame: number | undefined;
     const hitRegions = lineHitRegionsRef.current;
+    // The canvas's size, as the resize observer last reported it. Measured on
+    // every frame instead, it forced a layout in the middle of every frame's
+    // drawing: 5% of the main thread on its own in the running window.
+    const size = { width: 0, height: 0 };
+    // Asked once: `matchMedia` on every frame was a new query object a frame.
+    const motionQuery =
+      typeof window.matchMedia === 'function'
+        ? window.matchMedia('(prefers-reduced-motion: reduce)')
+        : undefined;
     const layoutCache = new Map<
       number,
       {
@@ -336,7 +366,8 @@ const KaraokeLyrics = ({
         scaled?: { key: string; layout: IKaraokeLyricLayout };
       }
     >();
-    const draw = (frameTimeMs: number) => {
+    /** Paints the words, and says whether anything is still moving. */
+    const draw = (frameTimeMs: number): boolean => {
       const {
         song: currentSong,
         playheadMs: currentPlayheadMs,
@@ -344,9 +375,14 @@ const KaraokeLyrics = ({
         centerIndex: targetCenterIndex,
         translationTextById: currentTranslationTextById,
       } = drawStateRef.current;
-      const bounds = canvas.getBoundingClientRect();
-      const width = Math.max(1, bounds.width);
-      const height = Math.max(1, bounds.height);
+      if (size.width === 0 && size.height === 0) {
+        // Before the observer's first report: measured once.
+        const bounds = canvas.getBoundingClientRect();
+        size.width = bounds.width;
+        size.height = bounds.height;
+      }
+      const width = Math.max(1, size.width);
+      const height = Math.max(1, size.height);
       // Preserve native text resolution on common 125–250% Windows scaling
       // without allowing an unusually large DPR to create a huge surface.
       const pixelRatio = Math.min(window.devicePixelRatio || 1, 2.5);
@@ -359,7 +395,7 @@ const KaraokeLyrics = ({
 
       const context = canvas.getContext('2d');
       if (!context) {
-        return;
+        return false;
       }
       context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
       context.clearRect(0, 0, width, height);
@@ -367,9 +403,7 @@ const KaraokeLyrics = ({
       context.textRendering = 'optimizeLegibility';
 
       const previousMotion = motionStateRef.current;
-      const reducedMotion = window.matchMedia?.(
-        '(prefers-reduced-motion: reduce)',
-      ).matches;
+      const reducedMotion = motionQuery?.matches === true;
       const songEntranceOpacity = reducedMotion
         ? 1
         : karaokeLyricEntranceOpacity(
@@ -385,25 +419,29 @@ const KaraokeLyrics = ({
         ? 160
         : ((frameTimeMs % EUPHORIA_SWEEP_TIME_MS) / EUPHORIA_SWEEP_TIME_MS) *
           360;
-      let animatedCenter = targetCenterIndex;
+      let glide = { center: targetCenterIndex, velocity: 0 };
       if (previousMotion && !reducedMotion) {
-        const elapsedMs = clamp(
-          frameTimeMs - previousMotion.frameTimeMs,
-          0,
-          50,
+        // A stalled frame (a heavy render on the line change) advances the
+        // glide by at most 50 ms, so the words never leap to catch up.
+        glide = glideLyricsToward(
+          previousMotion,
+          targetCenterIndex,
+          clamp(frameTimeMs - previousMotion.frameTimeMs, 0, 50),
         );
-        const smoothing = 1 - Math.exp(-elapsedMs / LYRIC_MOTION_TIME_MS);
-        animatedCenter =
-          previousMotion.center +
-          (targetCenterIndex - previousMotion.center) * smoothing;
-        if (Math.abs(animatedCenter - targetCenterIndex) < 0.001) {
-          animatedCenter = targetCenterIndex;
-        }
       }
-      motionStateRef.current = {
-        center: animatedCenter,
-        frameTimeMs,
-      };
+      const animatedCenter = glide.center;
+      motionStateRef.current = { ...glide, frameTimeMs };
+      // What moves between two renders: the glide to a new line (it comes to
+      // rest exactly on its target), a new song fading in, and Euphoria's
+      // travelling colour. The word being sung moves with the playhead, and
+      // each of its ticks renders this component, which draws again.
+      const isMoving =
+        glide.velocity !== 0 ||
+        glide.center !== targetCenterIndex ||
+        (!reducedMotion &&
+          (frameTimeMs - entranceStateRef.current.startedAtMs <
+            SONG_LYRIC_ENTRANCE_TIME_MS ||
+            isEuphoric));
 
       const textScale = textSizeRef.current / 100;
       const preferredSize = clamp(width * 0.066, 28, 64) * textScale;
@@ -497,7 +535,13 @@ const KaraokeLyrics = ({
           maximumHeight / cached.layout.height,
         );
         const size = Math.floor(cached.layout.fontSize * scale * 4) / 4;
-        const scaledKey = `${size}:${focus > 0.5}`;
+        // Black is the line being sung, decided by the target and never by
+        // how far the glide has got: switched at half way, the glyphs of
+        // both lines changed face in the middle of the move, a pop in the
+        // glide (Ivan, 2026-11-15). Now the face changes once, with the
+        // line, as the move starts.
+        const isLead = !isSection && index === targetCenterIndex;
+        const scaledKey = `${size}:${isLead}`;
         let { scaled } = cached;
         if (!scaled || scaled.key !== scaledKey) {
           scaled = {
@@ -506,7 +550,7 @@ const KaraokeLyrics = ({
               context,
               cached.layout,
               size,
-              !isSection && focus > 0.5,
+              isLead,
             ),
           };
           cached.scaled = scaled;
@@ -524,6 +568,21 @@ const KaraokeLyrics = ({
         karaokeLyricBlockGap(width, height),
       );
       let hitRegionCount = 0;
+      // On a light window the words wear the window's own inks, solid and
+      // flat (`karaokeLyricInk.ts`); undefined on a dark one, drawn as
+      // before. Over a picture on a light window they are the stage's light
+      // face with a firm key in the window's own dark ink and no colour edge
+      // (Ivan, 2026-11-18: "on light, white text with a dark border ...
+      // clean, I mean, not green"): the travelling edge read as a glowing
+      // border on snow, and a light face keyed dark reads on a picture of any
+      // depth.
+      const isLight = isLightWindow();
+      const pictureKey =
+        isLight && overPictureRef.current
+          ? readSurface('--text-primary', '#1b1b1b')
+          : undefined;
+      const lightInk = isLight && !pictureKey ? readLightLyricInk() : undefined;
+      const euphoriaLift = lightInk ? EUPHORIA_LIFT_ON_WHITE : undefined;
       blocks.forEach(({ index, layout }, blockIndex) => {
         const position = positions[blockIndex];
         const alpha = position.opacity * songEntranceOpacity;
@@ -559,15 +618,15 @@ const KaraokeLyrics = ({
         if (euphoriaFill) {
           euphoriaFill.addColorStop(
             0,
-            rainbowColourAt(euphoriaHue / 360, 0.04),
+            rainbowColourAt(euphoriaHue / 360, euphoriaLift ?? 0.04),
           );
           euphoriaFill.addColorStop(
             0.48,
-            rainbowColourAt(euphoriaHue / 360 + 0.14, 0.05),
+            rainbowColourAt(euphoriaHue / 360 + 0.14, euphoriaLift ?? 0.05),
           );
           euphoriaFill.addColorStop(
             1,
-            rainbowColourAt(euphoriaHue / 360 + 0.28, 0.04),
+            rainbowColourAt(euphoriaHue / 360 + 0.28, euphoriaLift ?? 0.04),
           );
         }
         context.save();
@@ -583,42 +642,70 @@ const KaraokeLyrics = ({
           row.fragments.forEach((fragment) => {
             const { text, wordIndex } = fragment;
             const wordX = textLeft + fragment.x;
-            let red = isSection ? 96 : Math.round(225 + 17 * focusAmount);
-            let green = isSection ? 232 : Math.round(231 + 15 * focusAmount);
-            let blue = isSection ? 219 : Math.round(244 + 11 * focusAmount);
-            if (isCaptureStarted) {
-              red = 70;
-              green = 220;
-              blue = 214;
-            } else if (isCaptureComplete && !isEuphoric) {
-              red = 132;
-              green = 255;
-              blue = 247;
-            }
-            // A compact dark key plus the local, static stage veil keeps the
-            // same native glyphs readable over dark or bright scenes. Neither
-            // is applied to the visualizer, graph or surrounding controls.
-            // No halo round the words: a 20px glow in a fixed cyan ignored
-            // the window's palette (Ivan, 2026-09-26: "karaoke fix all those
-            // suck ui and no drop shadow"). Under Euphoria the thinner
-            // travelling colour on top of the key is the actual edge.
-            context.save();
-            context.lineJoin = 'round';
-            context.lineWidth = hasEuphoriaText
-              ? 0.7 + 2.5 * focusAmount
-              : 0.7 + 1.1 * focusAmount;
-            context.strokeStyle = 'rgba(2, 8, 15, 0.85)';
-            context.strokeText(text, wordX, y);
-            if (hasEuphoriaText) {
-              context.lineWidth = Math.max(0.7, 1.15 * focusAmount);
-              context.strokeStyle = `hsla(${(euphoriaHue + wordIndex * 11) % 360}, 96%, 70%, ${0.72 * focusAmount})`;
+            if (lightInk) {
+              // No key and no travelling edge on white: a dark outline round
+              // dark words is weight for nothing, and round light ones it was
+              // the whole of what showed. A soft light halo instead, which
+              // only shows where a drawing passes behind the words.
+              context.save();
+              context.lineJoin = 'round';
+              context.lineWidth = lightLyricHaloWidth(focusAmount);
+              context.strokeStyle = lightInk.halo;
               context.strokeText(text, wordX, y);
+              context.restore();
+              context.fillStyle = lightLyricFill(lightInk, {
+                isSection,
+                focusAmount,
+                isCaptureStarted,
+                isCaptureComplete: isCaptureComplete && !isEuphoric,
+              });
+            } else {
+              let red = isSection ? 96 : Math.round(225 + 17 * focusAmount);
+              let green = isSection ? 232 : Math.round(231 + 15 * focusAmount);
+              let blue = isSection ? 219 : Math.round(244 + 11 * focusAmount);
+              if (isCaptureStarted) {
+                red = 70;
+                green = 220;
+                blue = 214;
+              } else if (isCaptureComplete && !isEuphoric) {
+                red = 132;
+                green = 255;
+                blue = 247;
+              }
+              // A compact dark key plus the local, static stage veil keeps
+              // the same native glyphs readable over dark or bright scenes.
+              // Neither is applied to the visualizer, graph or surrounding
+              // controls. No halo round the words: a 20px glow in a fixed cyan
+              // ignored the window's palette (Ivan, 2026-09-26: "karaoke fix
+              // all those suck ui and no drop shadow"). Under Euphoria the
+              // thinner travelling colour on top of the key is the actual
+              // edge.
+              context.save();
+              context.lineJoin = 'round';
+              // A thin, soft key (Ivan, 2026-11-15, "K1": the player flat as
+              // the Library): enough to hold the words over a bright scene,
+              // no longer the heavy black outline that read as a sticker.
+              if (pictureKey) {
+                context.lineWidth = 1.6 + 1.8 * focusAmount;
+                context.strokeStyle = pictureKey;
+              } else {
+                context.lineWidth = hasEuphoriaText
+                  ? 0.7 + 2.5 * focusAmount
+                  : 0.5 + 0.6 * focusAmount;
+                context.strokeStyle = 'rgba(2, 8, 15, 0.6)';
+              }
+              context.strokeText(text, wordX, y);
+              if (hasEuphoriaText && !pictureKey) {
+                context.lineWidth = Math.max(0.7, 1.15 * focusAmount);
+                context.strokeStyle = `hsla(${(euphoriaHue + wordIndex * 11) % 360}, 96%, 70%, ${0.72 * focusAmount})`;
+                context.strokeText(text, wordX, y);
+              }
+              context.restore();
+              context.fillStyle = `rgb(${red}, ${green}, ${blue})`;
             }
-            context.restore();
             // The block's position already fades context. Multiplying it by
             // a second text alpha made upcoming words look disabled before
             // their turn.
-            context.fillStyle = `rgb(${red}, ${green}, ${blue})`;
             context.fillText(text, wordX, y);
             if (isTimingActive) {
               let progress = progressByWord.get(wordIndex);
@@ -754,14 +841,72 @@ const KaraokeLyrics = ({
           context.restore();
         }
       }
+      return isMoving;
     };
 
+    // Drawn while something moves, at the window's drawing pace
+    // (`WINDOW_DRAWING_PACE_MS`), and once for each render otherwise. It
+    // drew every frame the display offered for as long as it was on screen,
+    // paused or playing: 240 times a second on Ivan's screen, measuring the
+    // canvas each time, for words that move twenty times a second.
+    let isShown = false;
+    let lastDrawnAt: number | undefined;
+    let lastTickAt: number | undefined;
+    let tickMs = 1000 / 60;
     const animate = (frameTimeMs: number) => {
-      draw(frameTimeMs);
+      animationFrame = undefined;
+      tickMs = displayTickMs(frameTimeMs, lastTickAt, tickMs);
+      lastTickAt = frameTimeMs;
+      if (
+        lastDrawnAt !== undefined &&
+        !isFrameDue(frameTimeMs - lastDrawnAt, WINDOW_DRAWING_PACE_MS, tickMs)
+      ) {
+        animationFrame = requestAnimationFrame(animate);
+        return;
+      }
+      lastDrawnAt = frameTimeMs;
+      if (draw(frameTimeMs)) {
+        animationFrame = requestAnimationFrame(animate);
+      } else {
+        lastDrawnAt = undefined;
+        lastTickAt = undefined;
+      }
+    };
+    const kick = () => {
+      if (!isShown || animationFrame !== undefined) {
+        return;
+      }
+      // The glide rested since its last frame, so its clock starts now: from
+      // that frame's time the first step of the next move would be the 50 ms
+      // a stall is allowed, a visible jump where the move should start soft.
+      if (motionStateRef.current) {
+        motionStateRef.current = {
+          ...motionStateRef.current,
+          frameTimeMs: performance.now(),
+        };
+      }
       animationFrame = requestAnimationFrame(animate);
     };
-    const observer = new ResizeObserver(() => draw(performance.now()));
+    kickLyricsRef.current = kick;
+    const observer = new ResizeObserver((entries) => {
+      const entry = entries[entries.length - 1];
+      const box = entry?.borderBoxSize?.[0];
+      if (box) {
+        size.width = box.inlineSize;
+        size.height = box.blockSize;
+      } else if (entry) {
+        size.width = entry.contentRect.width;
+        size.height = entry.contentRect.height;
+      }
+      draw(performance.now());
+    });
     observer.observe(canvas);
+    // The window's colours and Euphoria's class live on the root: a change of
+    // either is drawn though nothing else moved.
+    const stopWatchingRoot = subscribeRoot(kick);
+    // The side of the Brightness decides the words' inks, and is told to
+    // the drawings by its one writer the moment it flips.
+    const stopWatchingSide = subscribeWindowSide(kick);
     // Drawn only while it can be seen. Mounted is not seen: the amp hides the
     // whole app with `display: none` and the words stayed mounted under it,
     // redrawing every frame for nobody for as long as the amp was up.
@@ -772,18 +917,27 @@ const KaraokeLyrics = ({
     // window has always stopped every frame loop, and still resumes mid-glide.
     let finishGlideOnReturn = false;
     const stopWatching = observeShown(canvas, (shown) => {
-      if (!shown && animationFrame !== undefined) {
-        cancelAnimationFrame(animationFrame);
-        animationFrame = undefined;
+      isShown = shown;
+      if (!shown) {
+        if (animationFrame !== undefined) {
+          cancelAnimationFrame(animationFrame);
+          animationFrame = undefined;
+        }
+        lastDrawnAt = undefined;
+        lastTickAt = undefined;
         finishGlideOnReturn = !document.hidden;
-      } else if (shown && animationFrame === undefined) {
+      } else {
         if (finishGlideOnReturn) {
           motionStateRef.current = undefined;
+          finishGlideOnReturn = false;
         }
-        animationFrame = requestAnimationFrame(animate);
+        kick();
       }
     });
     return () => {
+      kickLyricsRef.current = () => undefined;
+      stopWatchingRoot();
+      stopWatchingSide();
       stopWatching();
       if (animationFrame !== undefined) {
         cancelAnimationFrame(animationFrame);
@@ -792,6 +946,12 @@ const KaraokeLyrics = ({
       hitRegions.length = 0;
     };
   }, [captureLineId, captureLineState, isActive, song.lines.length]);
+
+  // Every render is something new to draw - a tick of the playhead, a new
+  // song, a size of text - and the loop above rests between them.
+  useEffect(() => {
+    kickLyricsRef.current();
+  });
 
   const browseLyrics = (direction: -1 | 1) => {
     setManualCenterIndex((current) =>
@@ -881,6 +1041,25 @@ const KaraokeLyrics = ({
     }
   };
 
+  // A click on the words that lands on no line is a click on the picture:
+  // it shows or hides the full screen's frame, as anywhere else on the stage
+  // (`toggleChromeNow`; it does nothing out of full screen).
+  const onCanvasClick = (event: ReactMouseEvent<HTMLCanvasElement>) => {
+    if (event.detail !== 1) {
+      return;
+    }
+    const bounds = event.currentTarget.getBoundingClientRect();
+    const x = event.clientX - bounds.left;
+    const y = event.clientY - bounds.top;
+    if (
+      !lineHitRegionsRef.current.some((region) =>
+        lyricHitRegionContains(region, x, y),
+      )
+    ) {
+      toggleChromeNow();
+    }
+  };
+
   const onCanvasKeyDown = (event: ReactKeyboardEvent<HTMLCanvasElement>) => {
     if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
       event.preventDefault();
@@ -903,25 +1082,6 @@ const KaraokeLyrics = ({
     );
   }
 
-  // A language switched while singing cannot be two clicks deep, so this
-  // lives beside the canvas rather than in the transport menu. Whether *this
-  // instance* draws the picker is `showTranslationPicker` (a prop, default
-  // true) -- deliberately independent of whether the row itself paints
-  // (`translationTextById`, from the hook above): `KaraokeMakerPreview.tsx`
-  // hides its own picker, because the Maker toolbar's own translation picker
-  // already owns that choice for the same screen, but still passes its own
-  // `translationLanguage` through so the row keeps painting -- a translation
-  // editor whose preview cannot show translations would be the feature
-  // failing at the one place it matters most.
-  const translationPickerVisible = showTranslationPicker && hasTranslations;
-  const translationPickerOptions = translationPickerVisible
-    ? karaokeLyricsTranslationOptions(
-        originalLanguage,
-        translations,
-        t('karaoke.translation.original'),
-      )
-    : [];
-
   return (
     <div
       className={`karaoke-lyrics-shell${isFollowing ? '' : ' is-browsing'}`}
@@ -940,25 +1100,16 @@ const KaraokeLyrics = ({
           event.currentTarget.style.cursor = 'default';
         }}
         onPointerDown={onCanvasPointerDown}
+        onClick={onCanvasClick}
         onKeyDown={onCanvasKeyDown}
       />
-      {(translationPickerVisible || isSelectedTranslationEmpty) && (
+      {isSelectedTranslationEmpty && (
+        // A chosen language with nothing in it yet says so, rather than the
+        // stage quietly showing the original as if nothing were chosen.
         <div className="karaoke-lyrics__translation-picker">
-          {translationPickerVisible && (
-            <Dropdown
-              name={t('karaoke.translation.picker')}
-              options={translationPickerOptions}
-              value={translationLanguage}
-              isDisabled={false}
-              placement="up"
-              handleChange={setTranslationLanguage}
-            />
-          )}
-          {isSelectedTranslationEmpty && (
-            <p className="karaoke-lyrics__translation-empty">
-              {t('karaoke.translation.empty')}
-            </p>
-          )}
+          <p className="karaoke-lyrics__translation-empty">
+            {t('karaoke.translation.empty')}
+          </p>
         </div>
       )}
       {showFollowButton && !isFollowing && (

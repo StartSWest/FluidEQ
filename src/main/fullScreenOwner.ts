@@ -48,5 +48,3 @@ export const createFullScreenOwner = () => {
       owner === 'system' || (isFullScreen && owner === undefined && !hasAsked),
   };
 };
-
-export type TFullScreenOwner = ReturnType<typeof createFullScreenOwner>;

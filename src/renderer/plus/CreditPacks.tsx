@@ -13,9 +13,10 @@ import {
   type TCheckoutFailure,
   type TStarterFailure,
 } from 'common/sceneStore';
-import Glyph from '../community/Glyph';
 import { useTranslation } from '../utils/I18nContext';
+import CoinMedal from './CoinMedal';
 import { creditsText } from './credits';
+import packCoins from './packCoins';
 import { checkoutCreditPack, onCheckoutReturned } from './sceneStore';
 
 /** The pack the store suggests: twelve credits, or the middle of what is sold. */
@@ -51,7 +52,7 @@ export const storeFailureKey = (
 
 /**
  * Paying for a pack: Stripe's page opens in the browser, and the credits
- * arrive when the window is come back to (`sceneStore.ts`). `waiting` holds
+ * arrive by themselves once it lands (`sceneStore.ts`). `waiting` holds
  * from the page opening until the balance rises above the one paid from —
  * the window cannot tell an abandoned payment from a slow one, and says so —
  * and `arrived` is how many came, once they have.
@@ -101,6 +102,26 @@ export const usePackCheckout = (balance: number) => {
   return { opening, waiting, arrived, failure, pay };
 };
 
+/**
+ * A pack as a pile of the 3D coin: one coin for the smallest pack, two for
+ * the next, three for the biggest (Ivan, 2026-11-13: "show the 3d coins also
+ * on each thing to buy so is more attractive to buy a nice coin").
+ */
+function CoinPile({ coins }: { coins: number }) {
+  return (
+    <span
+      className={`store-pack__pile store-pack__pile--${coins}`}
+      aria-hidden="true"
+    >
+      {Array.from({ length: coins }, (_, index) => (
+        // A coin's place in the pile is what it is: the pile never reorders.
+        // eslint-disable-next-line react/no-array-index-key -- see above
+        <CoinMedal key={index} className="store-pack__coin" />
+      ))}
+    </span>
+  );
+}
+
 interface ICreditPacksProps {
   packs: readonly ICreditPack[];
   selected: string | undefined;
@@ -125,6 +146,9 @@ export default function CreditPacks({
   const cheapest = Math.min(
     ...packs.map((pack) => pack.priceCents / pack.credits),
   );
+  // Each pack's rank by size: the pile grows with it, three coins at most,
+  // the same count the coins celebrating a paid pack take (`packCoins`).
+  const coinsFor = (credits: number) => packCoins(packs, credits);
   return (
     <div
       className="dialog-frame__group gallery-report-dialog__reasons store-packs"
@@ -150,9 +174,9 @@ export default function CreditPacks({
               onChange={() => onSelect(pack.id)}
             />
             <span className="gallery-report-dialog__radio" aria-hidden="true" />
+            <CoinPile coins={coinsFor(pack.credits)} />
             <span className="store-pack__what">
               <span className="store-pack__credits">
-                <Glyph name="credit" />
                 {creditsText(t, locale, pack.credits)}
               </span>
               <span className="store-pack__each">

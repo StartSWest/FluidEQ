@@ -33,6 +33,16 @@ let chosen = readStoredFlag(STORAGE_KEY);
 /** Set while the Studio holds the panel: the member's choice to go back to. */
 let beforeHold: boolean | undefined;
 let folded = chosen;
+/**
+ * Whether the last fold came from a page, not from the member's hand: a
+ * holder taking the panel or giving it back as its page comes or goes. That
+ * one is not slid. The page changing is already the movement, and a slide
+ * on top of it showed the panel moving over the new page and then the page
+ * laid out again once the slide ended (Ivan, 2026-12-14: "when the side
+ * pane ... is collapsed and I open the EQ page ... it shows, then the page
+ * gets stretched after it shows"). The fold button still slides.
+ */
+let isFoldFromPage = false;
 
 const listeners = new Set<() => void>();
 const publish = (next: boolean) => {
@@ -52,6 +62,7 @@ const subscribe = (listener: () => void) => {
 
 /** The fold button: remembered, unless the Studio holds the panel. */
 export const setSoundPaneFolded = (next: boolean) => {
+  isFoldFromPage = false;
   if (beforeHold === undefined) {
     chosen = next;
     writeStored(STORAGE_KEY, String(next));
@@ -59,24 +70,47 @@ export const setSoundPaneFolded = (next: boolean) => {
   publish(next);
 };
 
-/** The Studio's bench came on screen: fold, remembering what was there. */
-export const holdSoundPaneForStudio = () => {
-  if (beforeHold !== undefined) {
-    return;
+/**
+ * Who holds the panel folded: the Studio's bench, and Tune with AI's pane
+ * on the DSP page or the Library, each of which stands where the panel
+ * would. Each by its
+ * own name, so one letting go does not unfold the panel under the other:
+ * the Studio's bench reports itself gone whenever it leaves the screen, and
+ * that used to be the only holder there was.
+ */
+type TSoundPaneHolder = 'studio' | 'sound-chat';
+const holders = new Set<TSoundPaneHolder>();
+
+const hold = (who: TSoundPaneHolder) => {
+  if (holders.size === 0) {
+    beforeHold = chosen;
   }
-  beforeHold = chosen;
+  holders.add(who);
+  isFoldFromPage = true;
   publish(true);
 };
 
-/** The Studio's bench went away: put back what the member had. */
-export const releaseSoundPaneFromStudio = () => {
-  if (beforeHold === undefined) {
+const release = (who: TSoundPaneHolder) => {
+  if (!holders.delete(who) || holders.size > 0 || beforeHold === undefined) {
     return;
   }
   const back = beforeHold;
   beforeHold = undefined;
+  isFoldFromPage = true;
   publish(back);
 };
+
+/** The Studio's bench came on screen: fold, remembering what was there. */
+export const holdSoundPaneForStudio = () => hold('studio');
+
+/** The Studio's bench went away: put back what the member had. */
+export const releaseSoundPaneFromStudio = () => release('studio');
+
+/** Tune with AI's pane opened beside its page: the panel folds for it. */
+export const holdSoundPaneForSoundChat = () => hold('sound-chat');
+
+/** Tune with AI's pane closed, or its page was left: the panel is back. */
+export const releaseSoundPaneFromSoundChat = () => release('sound-chat');
 
 export const useSoundPaneFolded = (): boolean =>
   useSyncExternalStore(subscribe, () => folded);
@@ -128,14 +162,26 @@ const slidesOf = (panel: HTMLElement | null): Animation[] =>
 export const useSoundPaneSlide = (
   panel: RefObject<HTMLElement | null>,
   isShown: boolean,
+  /**
+   * Where the panel stands: over the page (a drawer) or beside it (a
+   * column). A change of place is not a fold: leaving full screen the panel
+   * is simply where the windowed layout keeps it, at once, as the left
+   * panel is (Ivan, 2026-11-16: "when I leave full screen the left panel
+   * appears at once, I like it; do the same for the right").
+   */
+  isOverPage: boolean,
 ): boolean => {
-  const [seen, setSeen] = useState(isShown);
+  const [seen, setSeen] = useState({ isShown, isOverPage });
   const [isSliding, setSliding] = useState(false);
   // Set in the render that changes it, so the column is never laid out at
   // its new width for one frame before the slide is known to have begun.
-  if (seen !== isShown) {
-    setSeen(isShown);
-    setSliding(true);
+  if (seen.isShown !== isShown || seen.isOverPage !== isOverPage) {
+    setSeen({ isShown, isOverPage });
+    // Beside the page, a fold a page made is put in place at once
+    // (`isFoldFromPage`); over it, the drawer opens and shuts by hand only.
+    setSliding(
+      seen.isOverPage === isOverPage && (isOverPage || !isFoldFromPage),
+    );
   }
   useLayoutEffect(() => {
     if (!isSliding) {
@@ -171,5 +217,7 @@ export const useSoundPaneSlide = (
 export const resetSoundPaneForTesting = () => {
   chosen = readStoredFlag(STORAGE_KEY);
   beforeHold = undefined;
+  holders.clear();
   folded = chosen;
+  isFoldFromPage = false;
 };

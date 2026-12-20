@@ -8,14 +8,28 @@ import { RefObject } from 'react';
 import { IKaraokeMakerProject } from '../../common/karaoke/makerProject';
 import { IKaraokeSong } from '../../common/karaoke/types';
 import { IKaraokeAudioClock } from './karaokeAudioClock';
+import type { IKaraokeLiveValue } from './karaokeLiveValue';
 import useKaraokeMakerEditor from './useKaraokeMakerEditor';
 import useKaraokeMakerTools from './useKaraokeMakerTools';
 import KaraokeMakerView from './KaraokeMakerView';
+import type { IKaraokeLibraryOrigin } from './karaokeLibraryOrigin';
+import {
+  type IKaraokeMakerLibraryEntry,
+  useMakerLibraryEntry,
+  useMakerSongSave,
+} from './useMakerLibrarySong';
 
 export interface IKaraokeMakerProps {
   song: IKaraokeSong;
   audioFile: File;
-  playheadMs: number;
+  /**
+   * The playhead as it moves, never a number: the Maker is a whole editor,
+   * and handed the playhead as a prop it rendered all of itself on every
+   * tick of it, twenty times a second while a song played. What draws it
+   * reads it here - the canvas in its own repaint, the navigator and the
+   * preview each in a subscriber of its own (`karaokeLiveValue.ts`).
+   */
+  playhead: IKaraokeLiveValue<number>;
   durationMs: number;
   isPlaying: boolean;
   restoreSavedDraft: boolean;
@@ -58,12 +72,16 @@ export interface IKaraokeMakerProps {
   onModelWorkChange: (working: boolean) => void;
   isFullScreen: boolean;
   onToggleFullScreen: () => void;
+  /** The Library song this karaoke came from, to save its timing back to. */
+  libraryOrigin?: IKaraokeLibraryOrigin;
+  /** Opened just now from that song's Lyrics tab, with its words. */
+  libraryEntry?: IKaraokeMakerLibraryEntry;
 }
 
 const KaraokeMaker = ({
   song,
   audioFile,
-  playheadMs,
+  playhead,
   durationMs,
   isPlaying,
   restoreSavedDraft,
@@ -85,6 +103,8 @@ const KaraokeMaker = ({
   onModelWorkChange,
   isFullScreen,
   onToggleFullScreen,
+  libraryOrigin,
+  libraryEntry,
 }: IKaraokeMakerProps) => {
   // The editing surface's hooks, then the tools', in the order they have
   // always run; the markup reads both and holds nothing of its own.
@@ -97,10 +117,18 @@ const KaraokeMaker = ({
     onPause,
     onPlay,
     onSeek,
-    playheadMs,
+    playhead,
     readPlayheadMs,
     restoreSavedDraft,
     song,
+    fromLibrary: libraryEntry !== undefined,
+  });
+  useMakerLibraryEntry(editor, libraryEntry);
+  const songSave = useMakerSongSave({
+    project: editor.project,
+    origin: libraryOrigin,
+    setNotice: editor.setNotice,
+    t: editor.t,
   });
   const tools = useKaraokeMakerTools(editor, {
     audioFile,
@@ -110,7 +138,7 @@ const KaraokeMaker = ({
     onPlay,
     onSeek,
     onStems,
-    playheadMs,
+    playhead,
     readPlayheadMs,
     song,
   });
@@ -131,7 +159,8 @@ const KaraokeMaker = ({
       onSeek={onSeek}
       onToggleFullScreen={onToggleFullScreen}
       onVocalLevel={onVocalLevel}
-      playheadMs={playheadMs}
+      playhead={playhead}
+      songSave={libraryOrigin === undefined ? undefined : songSave}
       stemFocus={stemFocus}
       vocalLevel={vocalLevel}
     />

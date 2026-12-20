@@ -1,0 +1,426 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'color' as *;
+@use 'constant' as *;
+@use 'motion' as *;
+@use 'spacing' as *;
+@use 'theme' as *;
+@use 'galleryLookCards' as cards;
+
+// THE STORE'S FEATURED (`store/FeaturedFront.tsx`, `FeaturedShowcase.tsx`):
+// three pieces side by side, each its picture with its words over its foot,
+// then a row of four for each kind. Flat like the rest of the Store: no
+// shadow, the tiles framed by the cards' own hairline.
+
+.look-front {
+  display: grid;
+  gap: $spacing-xl;
+}
+
+// --- The showcase -----------------------------------------------------------
+
+// Three tiles across the shelf, the scene's a little wider. Their height is
+// the shelf's, held from the first frame (the waiting tiles too), so nothing
+// under them moves when the gallery answers or a picture arrives. Under a
+// middling Store the scene takes the first line and the two looks share the
+// second; on a narrow one they stand one under another.
+.look-showcase {
+  --showcase-height: clamp(230px, 21cqi, 320px);
+
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) repeat(2, minmax(0, 1fr));
+  gap: $spacing-m;
+  min-width: 0;
+
+  @container plus (max-width: #{$bp-md}) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    > :first-child {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @container plus (max-width: #{$bp-sm}) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+// Each kind in the colour its cards name it in (`_galleryLookCards.scss`),
+// the scenes in the window's accent.
+.look-showcase__tile {
+  --look-kind: #{$secondary-default};
+
+  position: relative;
+  min-width: 0;
+  height: var(--showcase-height);
+  overflow: hidden;
+  border: 1px solid $card-edge;
+  border-radius: $radius-l;
+  background: $surface-card;
+  transition: border-color $motion-fast ease;
+
+  &:hover,
+  &:has(.look-showcase__art:focus-visible) {
+    border-color: color-mix(in srgb, var(--look-kind) 60%, transparent);
+  }
+}
+
+.look-showcase__tile--theme {
+  --look-kind: #{$amber};
+}
+
+.look-showcase__tile--graph {
+  --look-kind: #{cards.$look-kind-graph};
+}
+
+.look-showcase__tile--knob {
+  --look-kind: #{cards.$look-kind-knob};
+}
+
+.look-showcase__tile--slider {
+  --look-kind: #{cards.$look-kind-slider};
+}
+
+.look-showcase__tile--rack {
+  --look-kind: #{cards.$look-kind-rack};
+}
+
+.look-showcase__tile--wave {
+  --look-kind: #{cards.$look-kind-wave};
+}
+
+.look-showcase__tile--meter {
+  --look-kind: #{cards.$look-kind-meter};
+}
+
+// Before the gallery answers: the tile's own size, shimmering.
+.look-showcase--waiting .look-showcase__tile {
+  background:
+    linear-gradient(
+      90deg,
+      transparent 30%,
+      color-mix(in srgb, $text-primary 5%, transparent) 50%,
+      transparent 70%
+    ),
+    $surface-card;
+}
+
+// The picture is the whole tile and the way in.
+.look-showcase__art {
+  position: absolute;
+  inset: 0;
+  display: block;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: $surface-base;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: none;
+  }
+
+  img {
+    transition: transform 700ms $ease-out;
+  }
+
+  &:hover img {
+    transform: scale(1.03);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    img {
+      transition: none;
+    }
+
+    &:hover img {
+      transform: none;
+    }
+  }
+}
+
+// Each kind framed on what it is, as the welcome frames them: a theme on its
+// window's rail, a DSP skin from its card's head (its middle was a word cut in
+// half), a knob on the large knob right of centre, a slider on its raised
+// handle (248 of 640 across). A graph style keeps its middle.
+.look-showcase__tile--theme img {
+  object-position: 0% 50%;
+}
+
+.look-showcase__tile--rack img {
+  object-position: 0% 0%;
+}
+
+.look-showcase__tile--knob img {
+  object-position: 78% 50%;
+}
+
+.look-showcase__tile--slider img {
+  object-position: 38% 50%;
+}
+
+// A top wave (its pane, 4:1) and a meter (its column, 1:2.5) are pictures of
+// a shape no tile has: cropped to fill one, a wave showed a slice of its line
+// and a meter a few of its lamps. Each stands whole on the tile's own ground,
+// as its card shows it.
+.look-showcase__tile--wave .look-picture img,
+.look-showcase__tile--meter .look-picture img {
+  object-fit: contain;
+}
+
+// Above the words, which cover the tile's lower part: in the middle of the
+// tile the words hid most of a wave and half a meter.
+// Their box keeps no ground of its own: past the picture it read as bands.
+.look-showcase__tile--wave .look-picture--fill,
+.look-showcase__tile--meter .look-picture--fill {
+  background: none;
+}
+
+.look-showcase__tile--wave .look-picture--fill {
+  inset: 10% 6% 48%;
+}
+
+.look-showcase__tile--meter .look-picture--fill {
+  inset: 4% 0 42%;
+}
+
+// A scene's still fills the tile, not its own 16:9 box.
+.look-showcase__scene {
+  position: absolute;
+  inset: 0;
+  aspect-ratio: auto;
+}
+
+// The words over the picture's foot, white on a fall of shade dark enough
+// for a pale picture (a light window's controls, a white theme), and letting
+// a press through to the picture under them.
+.look-showcase__words {
+  // The kind's colour and the accent as drawn for a dark window, lifted toward
+  // white on a white one, whose accent is deepened for its pale ground.
+  --words-kind: var(--look-kind);
+  --words-accent: #{$secondary-default};
+
+  :root[data-window-ink='dark'] & {
+    --words-kind: color-mix(in srgb, var(--look-kind) 55%, #{$white});
+    --words-accent: color-mix(in srgb, #{$secondary-default} 55%, #{$white});
+  }
+
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  gap: 6px;
+  padding: 44px $spacing-m $spacing-m;
+  color: $white;
+  background: linear-gradient(
+    180deg,
+    transparent,
+    rgba($black, 0.72) 38%,
+    rgba($black, 0.88)
+  );
+  pointer-events: none;
+}
+
+.look-showcase__kind {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+}
+
+.look-showcase__eyebrow {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+  color: var(--words-kind);
+  font-size: $text-micro;
+  font-weight: $weight-semibold;
+  @include tracking(0.04em);
+  text-transform: uppercase;
+
+  svg {
+    width: 14px;
+    height: 14px;
+    flex: none;
+  }
+}
+
+.look-showcase__new {
+  flex: none;
+  padding: 0 6px;
+  border: 1px solid color-mix(in srgb, var(--words-accent) 60%, transparent);
+  border-radius: $radius-2xs;
+  color: var(--words-accent);
+  font-size: $text-micro;
+  font-weight: $weight-semibold;
+}
+
+// Two lines at most, however long its language makes it.
+.look-showcase__name {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  color: $white;
+  font-size: clamp(1.05rem, 1.5cqi, 1.45rem);
+  font-weight: $weight-bold;
+  line-height: 1.15;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+// The terms on the dark shade, whatever the window: the price in white, the
+// chips on their own tint.
+.look-showcase__terms {
+  display: flex;
+  min-height: 22px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+
+  .look-price {
+    color: $white;
+  }
+
+  // A chip's ink is drawn for the window's ground, dark on a white window,
+  // where it vanished on the shade: over a picture each is white on its own
+  // colour, deep enough to hold.
+  .look-chip {
+    color: $white;
+  }
+
+  .look-chip--owned {
+    background: color-mix(in srgb, $secondary-default 42%, transparent);
+  }
+
+  .look-chip--plus {
+    background: color-mix(in srgb, $active 50%, transparent);
+  }
+
+  .look-chip--coming {
+    background: color-mix(in srgb, $amber 46%, transparent);
+  }
+
+  // "Yours for good, on every computer" is the card's and the page's to say:
+  // on a tile it took a third line over the picture. The price says it is
+  // credits; a Plus chip, when there is one, stays.
+  .look-chip--forever {
+    display: none;
+  }
+}
+
+// --- A row of a kind --------------------------------------------------------
+
+.look-row {
+  display: grid;
+  gap: $spacing-s;
+  min-width: 0;
+}
+
+.look-row__head {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+}
+
+.look-row__title {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  overflow: hidden;
+  color: $text-primary;
+  font-size: $text-title;
+  font-weight: $weight-bold;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  svg {
+    width: 18px;
+    height: 18px;
+    flex: none;
+    color: $secondary-default;
+  }
+}
+
+.look-row__count {
+  flex: none;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, $text-primary 8%, transparent);
+  color: $text-muted;
+  font-size: $text-micro;
+  font-weight: $weight-semibold;
+}
+
+.look-row__all {
+  display: inline-flex;
+  min-height: 32px;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  padding: 0 4px 0 8px;
+  border: 0;
+  border-radius: $radius-s;
+  background: none;
+  // The accent as words are written in it (`$text-accent`), which a light
+  // window deepens until it reads: the accent's own fill stood 2.1:1 under
+  // Walnut workshop's gold and 2.3:1 under Slate studio's on a light window,
+  // the one word in the Store that did not read once a theme was slid light.
+  color: $text-accent;
+  cursor: pointer;
+  font-size: $text-small;
+  font-weight: $weight-semibold;
+
+  svg {
+    width: 15px;
+    height: 15px;
+    transition: transform $motion-fast ease;
+  }
+
+  &:hover svg,
+  &:focus-visible svg {
+    transform: translateX(2px);
+  }
+
+  &:focus-visible {
+    outline: 2px solid $secondary-default;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    svg {
+      transition: none;
+    }
+  }
+}
+
+// A row stays one line: four where four cards fit at the shelves' own card
+// width, three or two where they do not. The newest that do not fit wait on
+// the kind's shelf, one press away, instead of wrapping a lone card under
+// the row.
+.look-row__cards.gallery-grid--row {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+
+  @container plus (max-width: #{$bp-lg}) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    > :nth-child(n + 4) {
+      display: none;
+    }
+  }
+
+  @container plus (max-width: #{$bp-md}) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    > :nth-child(n + 3) {
+      display: none;
+    }
+  }
+}

@@ -18,21 +18,23 @@ import {
   useMemo,
   useRef,
 } from 'react';
-import { MAX_GAIN, MIN_GAIN } from 'common/constants';
+import { MAX_FREQUENCY, MAX_GAIN, MIN_GAIN } from 'common/constants';
 import { selectionModeFromEvent } from 'common/bandSelection';
 import { requestBandMenu } from '../components/BandMenu';
+import useCtrlWheel from '../widgets/useCtrlWheel';
 import { useTranslation } from '../utils/I18nContext';
 import frequencyText from '../utils/frequencyText';
 import { EAR_LETTER_KEYS, EAR_NAME_KEYS } from '../eq/earNames';
 import { handleXInPlot } from './bandHandlePosition';
-import {
-  GRAPH_END,
-  GRAPH_START,
-  IEditableChartPoint,
-  IChartPointData,
-} from './ChartController';
+import { IEditableChartPoint, IChartPointData } from './ChartController';
 
 export { handleXInPlot } from './bandHandlePosition';
+
+/**
+ * The lowest a dragged band goes: the graph's left edge it used to stop at,
+ * before the plot ran an octave further down (`SPECTRUM_START`).
+ */
+const BAND_LOWEST_HZ = 10;
 
 /**
  * What a handle has to say about itself to something outside React.
@@ -174,7 +176,9 @@ const EditablePoint = ({
       ).invert;
       return {
         x: Math.round(
-          Math.max(GRAPH_START, Math.min(GRAPH_END, invertX(xPixel))),
+          // A band goes where the EQ can put one, not to the plot's
+          // edges: the plot runs past 10 Hz and 20 kHz.
+          Math.max(BAND_LOWEST_HZ, Math.min(MAX_FREQUENCY, invertX(xPixel))),
         ),
         y:
           Math.round(
@@ -233,20 +237,23 @@ const EditablePoint = ({
     point.onCommit();
   };
 
-  const handleWheel = (event: React.WheelEvent<SVGCircleElement>) => {
-    if (!selected || !event.ctrlKey) {
-      return;
+  // Ctrl+scroll on the selected handle: its Q, by the step the band sliders
+  // use too (`qualityWheel.ts`). On a handle not selected it is a plain
+  // scroll, as it always was.
+  useCtrlWheel(groupRef, (direction) => {
+    if (!selected) {
+      return false;
     }
-    event.preventDefault();
-    event.stopPropagation();
-    point.onQualityWheel(event.deltaY < 0 ? 1 : -1);
-  };
+    point.onQualityWheel(direction);
+    return true;
+  });
 
   return (
     <g
       ref={groupRef}
       className={`graph-edit-point${selected ? ' graph-edit-point--selected' : ''}${hovered ? ' graph-edit-point--hovered' : ''}${point.isEnabled ? '' : ' graph-edit-point--off'}`}
       transform={`translate(${scaledX}, ${scaledY})`}
+      data-filter-id={point.id}
       role="slider"
       tabIndex={point.isLocked ? -1 : 0}
       aria-disabled={point.isLocked || undefined}
@@ -265,6 +272,9 @@ const EditablePoint = ({
         ...(point.isEnabled ? [] : [t('graph.handle.off')]),
         ...(point.ear ? [t(EAR_NAME_KEYS[point.ear])] : []),
         t(selected ? 'graph.handle.quality' : 'graph.handle.select'),
+        // The popover is only up while Shift is held: said here, or nothing
+        // on screen says it is there at all.
+        t('graph.handle.popover'),
       ].join(' · ')}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
@@ -280,7 +290,6 @@ const EditablePoint = ({
         event.stopPropagation();
         requestBandMenu(point.id, event.clientX, event.clientY);
       }}
-      onWheel={handleWheel}
       onKeyDown={(event) => {
         // Focus can still be here from before the layer was switched off.
         if (point.isLocked) {

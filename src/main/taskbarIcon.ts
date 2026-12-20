@@ -17,6 +17,7 @@ import {
   TASKBAR_ICON_SIZES,
   type TTaskbarIconRequest,
 } from '../common/taskbarIcon';
+import { showDockIcon } from './dockIcon';
 import type { ITrayTintedIcon } from './tray';
 
 /**
@@ -176,8 +177,18 @@ export const registerTaskbarIconIpc = (deps: ITaskbarIconDeps) => {
     if (!fromWindow(event)) {
       throw new Error('Only FluidEQ sets its taskbar icon.');
     }
-    // Windows only: the taskbar button is what this is for, and a Mac's dock
-    // icon is another thing with rules of its own.
+    // A Mac's Dock icon has rules of its own (`dockIcon.ts`).
+    if (process.platform === 'darwin' && isRequest(request)) {
+      showDockIcon(request);
+      // And the mark at the head of the menu FluidEQ draws on its menu bar
+      // icon, which wore the installed one over a tinted Dock icon (Ivan,
+      // 2026-12-20: "icon not tinted in the menu").
+      deps.onIcon(
+        request.kind === 'drawn' ? { drawings: request.images } : undefined,
+      );
+      return undefined;
+    }
+    // Windows only: the taskbar button is what the rest is for.
     if (process.platform !== 'win32' || !isRequest(request)) {
       return undefined;
     }

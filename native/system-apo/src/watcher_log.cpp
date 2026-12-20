@@ -159,7 +159,7 @@ void Watcher::report_status(bool locked) noexcept {
       const bool source_ready = !source_prepare_failed_ && !source_invalid_ &&
           rack_source_ != nullptr && slot_.active() == rack_source_ &&
           source_report_.ready;
-      status.source_analysis = EngineStatus::SourceAnalysis{1,
+      status.source_analysis = EngineStatus::SourceAnalysis{EngineStatus::kSourceAnalysisVersion,
           source_report_.library ? "library" : "live",
           source_report_.engine_owner ? "engine" : "host", source_id,
           source_report_.epoch, source_report_.revision, source_ready,
@@ -231,7 +231,9 @@ bool Watcher::follow_programme() noexcept {
         ? read_config_file(config_dir_ + L"\\" + *name) : std::nullopt;
     // No file is no song: the app deletes it on quit and writes nothing under
     // Equalizer APO, and silence is then what ends a programme.
-    return leveling_->announce(text ? parse_programme(*text) : Programme{});
+    const Programme programme = text ? parse_programme(*text) : Programme{};
+    programme_song_ = programme.song_id;
+    return leveling_->announce(programme);
   } catch (...) {
     return false;  // A song not followed levels like a source with no title.
   }

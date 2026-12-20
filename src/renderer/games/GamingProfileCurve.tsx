@@ -5,6 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { useId } from 'react';
+import { CANONICAL_BAND_HZ } from '../../common/dsp/curveOrigin';
 
 /**
  * A game curve's shape on a profile's card: its fifteen bands (`gameCurves.ts`,
@@ -13,10 +14,6 @@ import { useId } from 'react';
  * read values from — the Curve part in the Lab is that — but enough to tell
  * Competitive's 2-8 kHz rise from Story's bass at a glance.
  */
-const BANDS_HZ = [
-  32, 50, 80, 125, 200, 315, 500, 800, 1250, 2000, 3150, 5000, 8000, 12500,
-  16000,
-];
 const WIDTH = 240;
 const HEIGHT = 48;
 /**
@@ -31,9 +28,11 @@ const xOf = (hz: number): number =>
 
 interface IGamingProfileCurveProps {
   gains: readonly number[];
+  /** Where it is drawn bigger than a card's, the place's own class beside it. */
+  className?: string;
 }
 
-const GamingProfileCurve = ({ gains }: IGamingProfileCurveProps) => {
+const GamingProfileCurve = ({ gains, className }: IGamingProfileCurveProps) => {
   // React's ids carry colons, which a `url(#…)` reference does not take.
   const id = useId().replace(/:/g, '');
   const range = Math.max(
@@ -46,7 +45,7 @@ const GamingProfileCurve = ({ gains }: IGamingProfileCurveProps) => {
   // smooth line through every band: a cubic through each pair's midpoints.
   const points: [number, number][] = [
     [0, yOf(gains[0] ?? 0)],
-    ...BANDS_HZ.map((hz, band): [number, number] => [
+    ...CANONICAL_BAND_HZ.map((hz, band): [number, number] => [
       xOf(hz),
       yOf(gains[band] ?? 0),
     ]),
@@ -65,7 +64,7 @@ const GamingProfileCurve = ({ gains }: IGamingProfileCurveProps) => {
 
   return (
     <svg
-      className="gaming-profile__curve"
+      className={`gaming-profile__curve${className ? ` ${className}` : ''}`}
       viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
       preserveAspectRatio="none"
       aria-hidden="true"

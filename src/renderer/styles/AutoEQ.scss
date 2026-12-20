@@ -21,6 +21,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 @use 'constant' as *;
 @use 'spacing' as *;
 @use 'theme' as *;
+@use 'libraryTokens' as *;
 
 // The AutoEQ row reflows against the width of the EQ card, not the viewport:
 // the card can be narrow on a wide screen (multi-column shell) and wide on a
@@ -62,7 +63,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     min-width: 0;
     align-items: center;
     gap: 7px;
-    color: rgba($white, 0.88);
+    color: color-mix(in srgb, $ink 88%, transparent);
     font-size: $text-body;
 
     .menu-icon {
@@ -82,34 +83,24 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   // a small, reversible thing and should not look like a warning.
   .autoeq-applied__clear {
     display: grid;
-    width: 22px;
-    height: 22px;
+    width: $control-height-2xs;
+    height: $control-height-2xs;
     flex: 0 0 auto;
     place-items: center;
     padding: 0;
-    color: $text-muted;
-    border: 1px solid transparent;
     border-radius: $radius-xs;
-    background: transparent;
     cursor: pointer;
     transition: $transition-control;
+    @include button-plain;
+
+    // It takes the correction away: red under the pointer.
+    &:hover:not(:disabled) {
+      @include button-face-plain-hover($red);
+    }
 
     .menu-icon {
       width: 13px;
       height: 13px;
-    }
-
-    &:hover:not(:disabled),
-    &:focus-visible:not(:disabled) {
-      color: $white;
-      border-color: rgba($red, 0.42);
-      background: rgba($red, 0.2);
-      outline: none;
-    }
-
-    &:disabled {
-      cursor: default;
-      opacity: $disabled-opacity;
     }
   }
 
@@ -123,13 +114,13 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   // would be meeting the letter of the requirement while dodging the point.
   //
   // Still inside the fold, so it goes away with the rest of the section.
-  // A footer, so it is ruled off from the controls above rather than sitting
-  // among them.
+  // A footnote, parted from the controls by the space above it: the rule
+  // that used to stand there was one of the page's dividing lines (Ivan,
+  // 2026-11-19).
   .opra-credit {
     display: grid;
-    padding: 10px 0 2px;
-    border-top: 1px solid $card-edge;
-    margin-top: 4px;
+    padding: 0;
+    margin-top: 26px;
     gap: 10px;
     grid-template-columns: max-content 1fr;
     align-items: center;
@@ -162,14 +153,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   }
 
   // What the applied correction does, on the surface where it was chosen. Its
-  // own box because it is its own layer: the import panel below draws its own
-  // curve and neither belongs on the other's axis.
-  // Controls on the left, the curve they produce on the right — the same two
-  // halves as the Squiglink card below it.
-  // Deliberately the same columns and gap as `.squig-import__workspace`, and
-  // the card's padding is matched to the Squiglink card's in AutoEQPanel.scss:
-  // the two graphs sit one above the other, and a split that lands 20px apart
-  // in two stacked cards reads as a mistake rather than as two panels.
+  // own box because it is its own layer.
+  // Controls on the left, the curve they produce on the right.
   .autoeq-split {
     display: grid;
     align-items: stretch;
@@ -192,19 +177,18 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     align-items: stretch;
   }
 
-  // Same well, same minimum height as the import preview below it.
+  // The curve's ground: the page's one step of light (`$studio-surface`),
+  // with no edge, as the Library and the DSP page draw a tray.
   .autoeq-curve {
     display: flex;
     min-width: 0;
     min-height: 194px;
-    padding: 16px 14px 10px;
+    padding: 16px 18px 12px;
     flex-direction: column;
     justify-content: center;
     gap: 12px;
-    border: 1px solid $card-edge;
-    border-radius: $radius-s;
-    // The graph's colour, like every drawing on a pane.
-    background: $surface-plot;
+    border-radius: $radius-m;
+    background: $studio-surface;
   }
 
   .autoeq-curve--empty {
@@ -222,7 +206,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     }
 
     strong {
-      color: rgba($white, 0.82);
+      color: color-mix(in srgb, $ink 82%, transparent);
       font-size: $text-body;
     }
 
@@ -250,7 +234,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     gap: 7px;
 
     strong {
-      color: rgba($white, 0.9);
+      color: color-mix(in srgb, $ink 90%, transparent);
       font-size: $text-body;
     }
 
@@ -345,7 +329,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
   &__title {
     @include truncate;
-    color: rgba($white, 0.86);
+    color: color-mix(in srgb, $ink 86%, transparent);
     font-size: $text-small;
     font-weight: $weight-semibold;
     @include tracking(0.02em);
@@ -422,7 +406,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
   strong {
     @include truncate;
-    color: rgba($white, 0.92);
+    color: color-mix(in srgb, $ink 92%, transparent);
     font-size: $text-body;
   }
 
@@ -467,8 +451,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 // squeezed picker costs more than a stacked one.
 // `.autoeq-section` is repeated here on purpose. The two-column rule above is
 // nested inside it, so a bare `.autoeq-split` in this query loses the cascade to
-// it and the card stayed side-by-side at every width while the Squiglink card
-// below stacked — a graph squeezed into a 280px column beside two dropdowns.
+// it and the card stayed side-by-side at every width — a graph squeezed into a
+// 280px column beside two dropdowns.
 @container autoeq-workspace (max-width: 1080px) {
   .autoeq-section .autoeq-split {
     grid-template-columns: minmax(0, 1fr);
@@ -482,21 +466,9 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 }
 
 // Applying has no visible effect inside this panel — the result lands in the
-// bands below — so the button reports its own outcome. Muted rather than
-// greyed: it is finished, not unavailable. The quiet button's face, the
-// fields' beside it, rather than a tint of the accent that came out olive
-// wherever the accent is not the card's hue.
+// bands below — so the button reports its own outcome: once applied it is
+// the line tier (`subtle`, set by the picker), finished rather than
+// unavailable, and pressing it again changes nothing.
 .auto-eq .button.is-applied {
-  color: $secondary-light;
-  border-color: $border-control;
-  background: $surface-control;
-  box-shadow: none;
   cursor: default;
-  opacity: 1;
-
-  // The face's flat shadow outranked the focus ring, which is a shadow too:
-  // reached by Tab, the button showed no sign of holding the keyboard.
-  &:focus-visible {
-    @include focus-ring;
-  }
 }

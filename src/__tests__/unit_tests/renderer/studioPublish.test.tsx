@@ -193,6 +193,58 @@ it('opens the account panel on an old server’s entitlement refusal without rep
   expect(markGalleryStale).not.toHaveBeenCalled();
 });
 
+/**
+ * 2.5 asks for no name in the publish dialog itself, so a member with none
+ * is refused by the server; the sentence says where they are set, the
+ * account panel opens on that form, and the covers wait for the next press.
+ */
+it('opens the name form on a refusal for want of a name, and keeps the covers', async () => {
+  bridge.publishStudioScene.mockResolvedValueOnce({
+    ok: false,
+    reason: 'identity-required',
+  });
+  const { result } = setup();
+  await act(async () => {
+    result.current.begin();
+  });
+  const covers = result.current.draft?.shots.map((shot) => shot.id);
+  expect(covers?.length).toBeGreaterThan(0);
+  await act(async () => {
+    result.current.publish('space');
+  });
+  expect(requestAccountPanel).toHaveBeenCalledWith('name');
+  expect(result.current.notice).toEqual({
+    ok: false,
+    key: 'studio.publish.identityRequired',
+  });
+  expect(result.current.draft).toBeUndefined();
+  expect(markGalleryStale).not.toHaveBeenCalled();
+  await act(async () => {
+    result.current.begin();
+  });
+  // The same covers, not a fresh one drawn again.
+  expect(result.current.draft?.shots.map((shot) => shot.id)).toEqual(covers);
+});
+
+it('opens no panel on a refusal a name would not answer', async () => {
+  bridge.publishStudioScene.mockResolvedValueOnce({
+    ok: false,
+    reason: 'rate-limited',
+  });
+  const { result } = setup();
+  await act(async () => {
+    result.current.begin();
+  });
+  await act(async () => {
+    result.current.publish('space');
+  });
+  expect(requestAccountPanel).not.toHaveBeenCalled();
+  expect(result.current.notice).toEqual({
+    ok: false,
+    key: 'studio.publish.rateLimited',
+  });
+});
+
 it('recovers from a missing initial picture and a failed capture without losing its usable cover', async () => {
   jest.mocked(renderSceneStill).mockResolvedValueOnce(undefined);
   const { result } = setup();
@@ -293,6 +345,44 @@ it.each(['project', 'build', 'invalid build'])(
   },
 );
 
+// The dialog asks the scene's chat for its line, and the chat's reply ending
+// builds the project again: each such build closed the dialog the member was
+// working in (Ivan, 2026-11-23: "after the chat ended, it closed the publish
+// window").
+it('keeps the open dialog, covers and all, through its own project’s rebuild', async () => {
+  const { result, rerender } = setup();
+  await act(async () => {
+    result.current.begin();
+  });
+  await act(async () => {
+    result.current.capture([frame]);
+  });
+  const shots = result.current.draft?.shots;
+  expect(shots?.length).toBeGreaterThan(0);
+  rerender({ ...view(), serial: 2, pack: { ...pack, version: 2 } });
+  rerender({ ...view(), serial: 3, pack: { ...pack, version: 2 } });
+  expect(result.current.draft?.shots).toEqual(shots);
+});
+
+it.each(['project', 'invalid build'])(
+  'closes the open dialog after a change of %s',
+  async (change) => {
+    const { result, rerender } = setup();
+    await act(async () => {
+      result.current.begin();
+    });
+    expect(result.current.draft).toBeDefined();
+    const next = view();
+    if (change === 'project') {
+      next.state.activeId = 'sea';
+    } else {
+      next.problems = [{ code: 'missing-file', file: 'source' }];
+    }
+    rerender(next);
+    expect(result.current.draft).toBeUndefined();
+  },
+);
+
 it('does not reopen a cancelled preparation or overwrite its replacement', async () => {
   const pending = deferred<Blob | undefined>();
   jest.mocked(renderSceneStill).mockReturnValueOnce(pending.promise);
@@ -355,7 +445,10 @@ it.each(['offline', 'rejection'])(
   },
 );
 
-it('keeps a newer draft intact when an older publication finishes', async () => {
+// A publication rebuilds its own project before it answers: main writes the
+// version it goes out under into pack.json, then records it as published.
+// Those used to cancel it, and the success never showed (2026-11-08).
+it('says a publication went through when its own project was rebuilt while it ran', async () => {
   const pending = deferred<{ ok: true }>();
   bridge.publishStudioScene.mockReturnValueOnce(pending.promise);
   const { result, rerender } = setup();
@@ -366,6 +459,37 @@ it('keeps a newer draft intact when an older publication finishes', async () => 
     result.current.publish('space');
   });
   rerender({ ...view(), serial: 2, pack: { ...pack, version: 2 } });
+  expect(result.current.publishing).toBe(true);
+  await act(async () => {
+    pending.resolve({ ok: true });
+  });
+  expect(result.current.publishing).toBe(false);
+  expect(result.current.draft).toBeUndefined();
+  expect(result.current.notice).toEqual({
+    ok: true,
+    key: 'studio.publish.done',
+    vars: { name: 'Neon City' },
+  });
+  // The published record arriving after the answer leaves it on screen.
+  rerender({ ...view(), serial: 3, pack: { ...pack, version: 2 } });
+  expect(result.current.notice?.key).toBe('studio.publish.done');
+  expect(markGalleryStale).toHaveBeenCalledTimes(1);
+});
+
+it('keeps a publication’s answer off another project opened while it ran', async () => {
+  const pending = deferred<{ ok: true }>();
+  bridge.publishStudioScene.mockReturnValueOnce(pending.promise);
+  const { result, rerender } = setup();
+  await act(async () => {
+    result.current.begin();
+  });
+  act(() => {
+    result.current.publish('space');
+  });
+  const other = view();
+  other.state.activeId = 'sea';
+  rerender(other);
+  expect(result.current.publishing).toBe(false);
   await act(async () => {
     result.current.begin();
   });

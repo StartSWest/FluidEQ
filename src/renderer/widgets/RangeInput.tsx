@@ -28,9 +28,11 @@ import {
   useState,
 } from 'react';
 import ArrowButton from './ArrowButton';
+import WornCapLayers from '../store/WornCapLayers';
 import '../styles/RangeInput.scss';
+import '../styles/SliderCaps.scss';
 import { clamp } from '../utils/utils';
-import { getBandColor } from '../utils/bandColors';
+import { getBandColor, type IBandColor } from '../utils/bandColors';
 import { useRainbowStops } from '../utils/rainbowPalette';
 import rangeKeyValue from './rangeKeyValue';
 
@@ -54,6 +56,8 @@ interface IRangeInputProps {
   handleDragStart?: () => void;
   onKeyboardSelect?: (event: KeyboardEvent<HTMLInputElement>) => void;
   colorProgress?: number;
+  /** One colour for the whole slider instead of its place on the spectrum. */
+  ink?: IBandColor;
 }
 
 const RangeInput = ({
@@ -72,6 +76,7 @@ const RangeInput = ({
   handleDragStart,
   onKeyboardSelect,
   colorProgress = 0,
+  ink,
 }: IRangeInputProps) => {
   // Store a copy of the last value so it isn't lost to the throttle
   const lastValue = useRef<number | undefined>(undefined);
@@ -117,8 +122,8 @@ const RangeInput = ({
   // Rainbow mode's palette, read here so a new one draws the band again.
   const rainbow = useRainbowStops();
   const rangeColor = useMemo(
-    () => getBandColor(colorProgress, rainbow),
-    [colorProgress, rainbow],
+    () => ink ?? getBandColor(colorProgress, rainbow),
+    [colorProgress, ink, rainbow],
   );
 
   // A drag lets go of 0 within a few pixels of it, as a fader's centre
@@ -270,13 +275,29 @@ const RangeInput = ({
       />
       {/* The groove and its lit core are drawn behind the input rather than
           as its track: the core brightens with the band's own level
-          (`--band-level`, `BandLevels`), and as an element of its own that is
+          (its opacity, written by `BandLevels`), and as an element of its own that is
           an opacity the compositor changes, where a track's background would
           be the slider repainted every time the music moved. The input keeps
-          the fill and the handle, over them. */}
-      <span className="range__rail">
+          the fill and the handle, over them.
+
+          The slider's figures are said here, on the rail, rather than on
+          the input: the input's track is filled from them, and so is the
+          cap beside it placed (`SliderCaps.scss`). */}
+      <span
+        className="range__rail"
+        style={
+          {
+            '--min': min,
+            '--max': max,
+            '--val': rangeValue,
+          } as CSSProperties
+        }
+      >
         <span className="range__groove" aria-hidden="true" />
         <span className="range__glow" aria-hidden="true" />
+        {/* The fill of a slider whose Store handle brings a rail of its own
+            (`SliderCaps.scss`): under the input, never part of it. */}
+        <span className="range__fill" aria-hidden="true" />
         <input
           ref={inputRef}
           type="range"
@@ -297,15 +318,13 @@ const RangeInput = ({
           onBlur={commitPendingValue}
           onWheel={onWheel}
           disabled={isDisabled}
-          style={
-            // Set css variables for determining upper/lower track
-            {
-              '--min': min,
-              '--max': max,
-              '--val': rangeValue,
-            } as CSSProperties
-          }
         />
+        {/* A Store handle chosen in the menu's Controls, drawn over the
+            handle, which keeps the grip and the keys (`SliderCaps.scss`).
+            Not shown while the handle draws itself. */}
+        <span className="range__cap" aria-hidden="true">
+          <WornCapLayers />
+        </span>
       </span>
       <ArrowButton
         name={ariaLabel}

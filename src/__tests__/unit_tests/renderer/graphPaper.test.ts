@@ -20,18 +20,26 @@ import { MAX_GAIN, MIN_GAIN } from '../../../common/constants';
 import {
   frequencyScale,
   gainScale,
+  graphFrequencyRange,
 } from '../../../renderer/graph/ChartController';
 import {
-  FREQUENCY_MAJOR_TICKS,
+  GRAPH_FREQUENCY_RANGES,
+  GRAPH_FREQUENCY_SPANS,
+} from '../../../renderer/graph/graphFrequencyRanges';
+import {
+  frequencyGridFor,
   GAIN_AXIS_TICKS,
   UNITY_TICKS,
   frequencyLabelTicksFor,
-  gainAxisTicksFor,
   getAxisPadding,
   liveLevelScaleFor,
-  liveLevelTicksFor,
   sceneSpectrumRectFor,
 } from '../../../renderer/graph/graphPaper';
+import {
+  gainAxisTicksFor,
+  liveLevelRulesFor,
+  liveLevelTicksFor,
+} from '../../../renderer/graph/sideFigureTicks';
 import {
   GRID_BOTTOM_MARGIN,
   GRID_SIDE_MARGIN,
@@ -107,73 +115,204 @@ describe('the live level scale', () => {
 describe('the level labels', () => {
   it('keeps all five on a tall wave and thins them on a flat one', () => {
     expect(liveLevelTicksFor(gainScale(400, 0, 0))).toEqual(GAIN_AXIS_TICKS);
-    expect(liveLevelTicksFor(gainScale(60, 0, 0))).toEqual([
+    expect(liveLevelTicksFor(gainScale(100, 0, 0))).toEqual([
       MIN_GAIN,
       0,
       MAX_GAIN,
     ]);
+    expect(liveLevelTicksFor(gainScale(60, 0, 0))).toEqual([
+      MIN_GAIN,
+      MAX_GAIN,
+    ]);
     expect(liveLevelTicksFor(gainScale(10, 0, 0))).toEqual([MAX_GAIN]);
+  });
+
+  it('keeps the highest figure clear of the one under it', () => {
+    // Inside the plot the highest figure hangs under its line while the next
+    // stands over its own: the Studio's 130px stage printed "+20 dB" 2px
+    // over "+10 dB" with all five, 32px apart.
+    expect(liveLevelTicksFor(gainScale(130, 0, 0))).toEqual([
+      MIN_GAIN,
+      0,
+      MAX_GAIN,
+    ]);
+    expect(liveLevelTicksFor(gainScale(144, 0, 0))).toEqual(GAIN_AXIS_TICKS);
+  });
+});
+
+describe('the level rules of a paper with no figures', () => {
+  it('thins only as far as rules need, so the player keeps its rules', () => {
+    expect(liveLevelRulesFor(gainScale(130, 0, 0))).toEqual(GAIN_AXIS_TICKS);
+    expect(liveLevelRulesFor(gainScale(60, 0, 0))).toEqual([
+      MIN_GAIN,
+      0,
+      MAX_GAIN,
+    ]);
+    expect(liveLevelRulesFor(gainScale(30, 0, 0))).toEqual([
+      MIN_GAIN,
+      MAX_GAIN,
+    ]);
+    expect(liveLevelRulesFor(gainScale(10, 0, 0))).toEqual([MAX_GAIN]);
   });
 });
 
 describe('the gain labels', () => {
   it('keeps all five on a tall plot and thins them on a short one', () => {
-    // A graph at its floor is 55px of plot, where all five printed over one
-    // another while the level scale beside them had already thinned itself.
     expect(gainAxisTicksFor(gainScale(400, 0, 0))).toEqual(GAIN_AXIS_TICKS);
-    expect(gainAxisTicksFor(gainScale(60, 0, 0))).toEqual([
+    expect(gainAxisTicksFor(gainScale(130, 0, 0))).toEqual([
       MIN_GAIN,
       0,
       MAX_GAIN,
     ]);
-    // Unity is the last one kept: it is the line every curve is read against.
+    // A graph at its floor is 55px of plot: "+20 dB" hanging under its line
+    // and "0 dB" standing over its own, 27px apart, printed one over the
+    // other. Unity is the last one kept: it is the line every curve is read
+    // against.
+    expect(gainAxisTicksFor(gainScale(55, 0, 0))).toEqual(UNITY_TICKS);
     expect(gainAxisTicksFor(gainScale(30, 0, 0))).toEqual(UNITY_TICKS);
   });
 });
 
-describe('the frequency labels', () => {
-  it('names every decade when there is room', () => {
-    expect(frequencyLabelTicksFor(frequencyScale(1400, 50, 48))).toBe(
-      FREQUENCY_MAJOR_TICKS,
-    );
+/**
+ * The frequency axis as a pro analyser draws it (2026-11-16): a line at every
+ * step of every decade on screen, the 1-2-5 steps stronger, built from the
+ * range shown rather than a fixed list; names on the 1-2-5 steps, 16 kHz for
+ * the top octave where 20 kHz is the edge, then the 3s and 4s where there is
+ * room, each kept clear of the others and of both ends.
+ */
+const ONE_TWO_FIVE = [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000];
+
+describe('the frequency grid', () => {
+  it('draws a line at every step inside the range, the 1-2-5 steps stronger', () => {
+    const { major, minor } = frequencyGridFor(10, 20000);
+    expect(major).toEqual(ONE_TWO_FIVE);
+    expect(minor).toContain(30);
+    expect(minor).toContain(9000);
+    expect(minor).not.toContain(20);
+    // The plot's own edges are its border, and draw no line.
+    expect([...major, ...minor]).not.toContain(10);
+    expect([...major, ...minor]).not.toContain(20000);
+    // 20 to 90, 100 to 900, 1k to 9k, and 10k under the 20k edge.
+    expect(major.length + minor.length).toBe(8 + 9 + 9 + 1);
   });
 
-  it('drops names that would run into the one before on a narrow plot', () => {
-    const narrow = frequencyScale(260, 50, 48);
+  it('follows the range on screen', () => {
+    const music = frequencyGridFor(20, 16000);
+    expect(music.major[0]).toBe(50);
+    expect(music.major[music.major.length - 1]).toBe(10000);
+    expect([...music.major, ...music.minor]).not.toContain(20);
+  });
+
+  it('hands back the same grid for the same span, so the rules are not redrawn', () => {
+    expect(frequencyGridFor(10, 20000)).toBe(frequencyGridFor(10, 20000));
+    expect(frequencyGridFor(10, 20000)).not.toBe(frequencyGridFor(20, 20000));
+  });
+});
+
+describe('the frequency labels', () => {
+  it('names the 1-2-5 steps and 16 kHz when there is room, and nothing else of theirs is lost', () => {
+    const wide = frequencyLabelTicksFor(frequencyScale(4000, 50, 48));
+    [...ONE_TWO_FIVE, 16000].forEach((hz) => expect(wide).toContain(hz));
+    // Only the steps the rule names: the 3s and 4s may join, nothing else.
+    wide.forEach((hz) => {
+      const step = hz / 10 ** Math.floor(Math.log10(hz));
+      expect(hz === 16000 || [1, 2, 3, 4, 5].includes(step)).toBe(true);
+    });
+  });
+
+  it('drops names that would run into another, or into an end, on a narrow plot', () => {
+    const narrow = frequencyScale(400, 50, 48);
     const kept = frequencyLabelTicksFor(narrow);
-    expect(kept.length).toBeLessThan(FREQUENCY_MAJOR_TICKS.length);
-    expect(kept[0]).toBe(FREQUENCY_MAJOR_TICKS[0]);
+    const all = frequencyLabelTicksFor(frequencyScale(4000, 50, 48));
+    expect(kept.length).toBeGreaterThan(0);
+    expect(kept.length).toBeLessThan(all.length);
+    // Forty pixels a name and twelve of air between two (`ESTIMATED_ROOM`).
     kept.slice(1).forEach((tick, index) => {
       expect(
         Number(narrow(tick)) - Number(narrow(kept[index])),
       ).toBeGreaterThanOrEqual(52);
     });
+    // And clear of the forty kept at each end, by the same air.
+    expect(Number(narrow(kept[0]))).toBeGreaterThanOrEqual(50 + 40 + 12 + 20);
+    expect(Number(narrow(kept[kept.length - 1]))).toBeLessThanOrEqual(
+      400 - 48 - 40 - 12 - 20,
+    );
   });
 });
 
 describe("a scene's band on the graph", () => {
-  it('is the plot box inside the gutters, measured in the whole panel', () => {
-    const margins = { left: 30, top: 54, right: 30, bottom: 10 };
-    const width = 1200;
-    const height = 480;
-    const padding = getAxisPadding(false);
-    const drawnWidth = width - margins.left - margins.right;
-    const drawnHeight = height - margins.top - margins.bottom;
-    const frequency = frequencyScale(drawnWidth, padding.left, padding.right);
-    const level = gainScale(drawnHeight, padding.top, padding.bottom);
-    const [left, right, bottom, top] = sceneSpectrumRectFor({
+  const margins = { left: 30, top: 54, right: 30, bottom: 10 };
+  const width = 1200;
+  const height = 480;
+  const padding = getAxisPadding(false);
+  const drawnWidth = width - margins.left - margins.right;
+  const drawnHeight = height - margins.top - margins.bottom;
+  const level = gainScale(drawnHeight, padding.top, padding.bottom);
+  const bandOn = (range: readonly [number, number]) => {
+    const frequency = frequencyScale(
+      drawnWidth,
+      padding.left,
+      padding.right,
+      range,
+    );
+    return {
       frequency,
-      level,
-      margins,
-      width,
-      height,
-    });
-    // The gutters: 50 for the gain labels, 48 for the level labels, 28 for
-    // the frequency labels and 14 for a handle at +20 dB.
-    expect(left).toBeCloseTo((30 + 50) / 1200);
-    expect(right).toBeCloseTo((30 + drawnWidth - 48) / 1200);
-    expect(bottom).toBeCloseTo(1 - (54 + drawnHeight - 28) / 480);
-    expect(top).toBeCloseTo(1 - (54 + 14) / 480);
+      band: sceneSpectrumRectFor({ frequency, level, margins, width, height }),
+    };
+  };
+  // Where the scene contract puts frequency `hz`: u = 0 at 20 Hz, u = 1 at
+  // 20 kHz, log-spaced, at `mix(left, right, u)` of the panel.
+  const sceneX = (band: readonly number[], hz: number) => {
+    const u = Math.log(hz / 20) / Math.log(1000);
+    return (band[0] + (band[1] - band[0]) * u) * width;
+  };
+  const spans: [string, readonly [number, number]][] = [
+    ...GRAPH_FREQUENCY_RANGES.map(
+      (name): [string, readonly [number, number]] => [
+        name,
+        GRAPH_FREQUENCY_SPANS[name],
+      ],
+    ),
+    ['the grid off', graphFrequencyRange(true)],
+  ];
+
+  it.each(spans)(
+    'on %s, puts each frequency under its own grid line',
+    (_name, range) => {
+      const { frequency, band } = bandOn(range);
+      [50, 100, 500, 1000, 5000, 10000].forEach((hz) => {
+        expect(sceneX(band, hz)).toBeCloseTo(
+          margins.left + Number(frequency(hz)),
+          6,
+        );
+      });
+    },
+  );
+
+  it('is not the plot edges where the plot starts below 20 Hz', () => {
+    // The control: the default span starts at 10 Hz, and the plot's own
+    // edges as the band - what the graph used to hand a scene - paint
+    // 700 Hz under the 500 Hz line, 55 px off on this 1140 px plot.
+    const { frequency, band } = bandOn(GRAPH_FREQUENCY_SPANS.extended);
+    const plotEdges = frequency.range().map((x) => (margins.left + x) / width);
+    expect(band[0]).toBeGreaterThan(plotEdges[0]);
+    const line = margins.left + Number(frequency(500));
+    expect(Math.abs(sceneX(plotEdges, 500) - line)).toBeGreaterThan(50);
+    expect(sceneX(band, 500)).toBeCloseTo(line, 6);
+  });
+
+  it('reaches past the panel where the plot ends below 20 kHz', () => {
+    const { band } = bandOn(GRAPH_FREQUENCY_SPANS.music);
+    expect(band[1]).toBeGreaterThan((margins.left + drawnWidth) / width);
+  });
+
+  it('runs from the quietest to the loudest reading of the level scale', () => {
+    const { band } = bandOn(GRAPH_FREQUENCY_SPANS.extended);
+    // Only the 14 a handle at +20 dB needs on top: the gain, level and
+    // frequency figures stand inside the plot's edges and foot since
+    // 2026-11-16, so the scene reaches the foot.
+    expect(band[2]).toBeCloseTo(1 - (54 + drawnHeight) / 480);
+    expect(band[3]).toBeCloseTo(1 - (54 + 14) / 480);
   });
 });
 

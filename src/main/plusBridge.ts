@@ -30,8 +30,10 @@ import type {
   TUnpublishOutcome,
 } from './ipc/plusPublishing';
 import type { IGalleryQuery, TReportReason } from '../common/plusGallery';
+import type { IGalleryClip } from './plus/galleryClip';
+import type { IPublicScene } from '../common/publicScenes';
 import type { TPlusProfileResult } from './ipc/plusProfile';
-import type { IPlusProfile } from '../common/plusProfile';
+import type { IPlusProfile, THandleAvailability } from '../common/plusProfile';
 
 /**
  * The Plus gallery and a member's profile. The server decides who may do
@@ -73,6 +75,21 @@ const previewGalleryScene = (
     revision,
   ) as Promise<TGalleryPreviewOutcome>;
 
+/** A published scene's ten-second clip, or nothing (`plusGalleryClip.ts`). */
+const galleryClip = (
+  authorId: string,
+  sceneId: string,
+  version: number,
+  revision?: string,
+) =>
+  ipcRenderer.invoke(
+    'plus-gallery-clip',
+    authorId,
+    sceneId,
+    version,
+    revision,
+  ) as Promise<IGalleryClip | undefined>;
+
 const addGalleryScene = (
   authorId: string,
   sceneId: string,
@@ -99,13 +116,26 @@ const reportGalleryScene = (
     reason,
   ) as Promise<boolean>;
 
-/** A scene's earlier versions, newest first, with what changed in each. */
+/** A scene's versions on the server, newest first, with what changed in each. */
 const galleryVersions = (authorId: string, sceneId: string) =>
   ipcRenderer.invoke(
     'plus-gallery-versions',
     authorId,
     sceneId,
   ) as Promise<TGalleryVersionsOutcome>;
+
+/**
+ * The gallery's catalog changed (`plus/sceneCatalog.ts`): a publication, an
+ * update, a takedown or the hour's counts. The lists ask again, and are
+ * answered from the new copy on this computer.
+ */
+const onGalleryCatalogChanged = (listener: () => void) => {
+  const wrapped = () => listener();
+  ipcRenderer.on('plus-gallery-catalog-changed', wrapped);
+  return () => {
+    ipcRenderer.removeListener('plus-gallery-catalog-changed', wrapped);
+  };
+};
 
 const myPublishedScenes = () =>
   ipcRenderer.invoke('plus-gallery-mine') as Promise<TMineOutcome>;
@@ -137,20 +167,45 @@ const plusUpdateProfile = (handle: string, displayName: string) =>
   ipcRenderer.invoke('plus-update-profile', handle, displayName) as Promise<
     TPlusProfileResult<IPlusProfile>
   >;
+const plusHandleAvailability = (handle: string) =>
+  ipcRenderer.invoke('plus-handle-availability', handle) as Promise<
+    TPlusProfileResult<THandleAvailability>
+  >;
+
+/**
+ * Signed out: the gallery's public posters and clips (`ipc/plusPublicScenes.ts`),
+ * a scene named by its author and id and its files by the catalog alone.
+ */
+const publicScenes = (limit: number) =>
+  ipcRenderer.invoke('plus-public-scenes', limit) as Promise<IPublicScene[]>;
+const publicScenePoster = (authorId: string, sceneId: string) =>
+  ipcRenderer.invoke('plus-public-poster', authorId, sceneId) as Promise<
+    string | undefined
+  >;
+const publicSceneClip = (authorId: string, sceneId: string) =>
+  ipcRenderer.invoke('plus-public-clip', authorId, sceneId) as Promise<
+    IGalleryClip | undefined
+  >;
 
 const plusBridge = {
   listGallery,
   galleryPicture,
   previewGalleryScene,
+  galleryClip,
+  publicScenes,
+  publicScenePoster,
+  publicSceneClip,
   addGalleryScene,
   reportGalleryScene,
   galleryVersions,
+  onGalleryCatalogChanged,
   myPublishedScenes,
   publishedStudioSettings,
   unpublishScene,
   plusProfile,
   plusCreateProfile,
   plusUpdateProfile,
+  plusHandleAvailability,
 };
 
 export default plusBridge;

@@ -15,10 +15,16 @@ import path from 'path';
 import { safeStorage } from 'electron';
 import {
   createMemberSceneStore,
+  keptRevisionOf,
   memberSceneFingerprint,
 } from '../../../main/memberScenes/store';
+import { readSceneCache, writeSceneCache } from '../../../main/sceneCacheFile';
+import { resetSceneFailuresForTesting } from '../../../main/sceneFailures';
 import { memberLookId } from '../../../common/memberScenes';
-import type { IScenePack } from '../../../common/scenePacks';
+import {
+  LEGACY_FALLBACK_STYLE,
+  type IScenePack,
+} from '../../../common/scenePacks';
 import { SCENE_CONTRACT_VERSION } from '../../../common/sceneUniformContract';
 import {
   memberPayload,
@@ -42,7 +48,7 @@ const pack = (over: Partial<IScenePack> = {}): IScenePack => ({
   version: 1,
   contract: SCENE_CONTRACT_VERSION,
   names: { en: 'Neon City' },
-  fallbackStyle: 'skyline',
+  fallbackStyle: LEGACY_FALLBACK_STYLE,
   swatch: ['#050a1a', '#00e5cf'],
   source: SOURCE,
   params: [],
@@ -99,6 +105,39 @@ describe('the member scene store', () => {
     createMemberSceneStore({ userDataDir }).save(ME, pack());
     const again = createMemberSceneStore({ userDataDir });
     expect(again.load(ME, 'neon-city')).toEqual(pack());
+  });
+
+  // Ivan, 2026-11-28: "add to my looks of non published scene is not
+  // working". The looks list a copy kept from the Studio's bench in place of
+  // FluidEQ's own scene, and so have to know it from a copy kept as published.
+  it('remembers a copy kept from the Studio, until a publication replaces it', () => {
+    const store = createMemberSceneStore({ userDataDir });
+    // The control: a copy kept as published carries no mark.
+    expect(store.save(ME, pack()).fromBench).toBeUndefined();
+    expect(store.list()[0].fromBench).toBeUndefined();
+
+    expect(store.save(ME, pack(), { fromBench: true }).fromBench).toBe(true);
+    expect(store.list()[0].fromBench).toBe(true);
+    // Read from disk again, as after a restart.
+    expect(createMemberSceneStore({ userDataDir }).list()[0].fromBench).toBe(
+      true,
+    );
+    // The pack itself is the same scene either way.
+    expect(store.load(ME, 'neon-city')).toEqual(pack());
+
+    store.save(ME, pack({ version: 2 }));
+    expect(store.list()[0]).toMatchObject({ version: 2 });
+    expect(store.list()[0].fromBench).toBeUndefined();
+  });
+
+  it('never marks another member’s scene as kept from the bench', () => {
+    const store = createMemberSceneStore({ userDataDir });
+    store.saveImported(
+      signedEnvelope(memberPayload({ pack: pack(), author: SOMEONE })),
+    );
+    expect(store.list()).toEqual([
+      expect.not.objectContaining({ fromBench: expect.anything() }),
+    ]);
   });
 
   /**
@@ -212,7 +251,9 @@ describe('the member scene store', () => {
   });
 
   it('keeps a scene another member sent, verified on every load', () => {
-    const store = createMemberSceneStore({ userDataDir });
+    resetSceneFailuresForTesting();
+    const logger = { warn: jest.fn() };
+    const store = createMemberSceneStore({ userDataDir, logger });
     const summary = store.saveImported(signedEnvelope(memberPayload()));
     expect(summary).toMatchObject({
       lookId: memberLookId(SOMEONE, 'neon-city'),
@@ -243,9 +284,16 @@ describe('the member scene store', () => {
       .encryptString(JSON.stringify(record))
       .toString('base64');
     fs.writeFileSync(file, JSON.stringify(stored));
+    // The control: a copy that verifies wrote nothing.
+    expect(logger.warn).not.toHaveBeenCalled();
     expect(store.load(SOMEONE, 'neon-city')).toBeUndefined();
     expect(store.list()).toEqual([]);
     expect(fs.existsSync(file)).toBe(true);
+    // The report's one line for it, by look id, never the path, and with no
+    // version: a copy that does not verify has none it can be trusted for.
+    expect(logger.warn).toHaveBeenCalledWith(
+      `Scene failure: ${memberLookId(SOMEONE, 'neon-city')} on looks: signature-refused. no longer verifies; not offered`,
+    );
   });
 
   it('refuses to keep a file FluidEQ never signed', () => {
@@ -294,5 +342,153 @@ describe('the member scene store', () => {
     const next = createMemberSceneStore({ userDataDir });
     expect(next.load(ME, 'neon-city')).toEqual(pack());
     expect(next.load(SOMEONE, 'neon-city')).toEqual(pack());
+  });
+});
+
+/**
+ * A scene's palettes, single colours and choices, kept in the looks and read
+ * back (2026-11-11, Ivan's scenes on the graph after publishing: "ERROR: 0:14:
+ * 'uPalette_colours' : undeclared identifier"). A built pack keeps palettes
+ * and colours apart from `params` and a choice as a param with options; the
+ * stored layout, which every reader parses, keeps all three among `params`
+ * with their `type`. The store checked and wrote the built layout and read
+ * the stored one, so every own copy came back with none of them, and the
+ * graph compiled its shader without the uniforms it names.
+ */
+describe('a scene with a palette, a colour and a choice, kept in the looks', () => {
+  const speed = {
+    id: 'speed',
+    names: { en: 'Speed' },
+    min: 0,
+    max: 5,
+    value: 1,
+  };
+  const mode = {
+    id: 'mode',
+    names: { en: 'Mode' },
+    min: 0,
+    max: 1,
+    value: 1,
+    options: [{ names: { en: 'Calm' } }, { names: { en: 'Storm' } }],
+  };
+  const coloured = pack({
+    id: 'waveform-3d',
+    params: [speed, mode],
+    palettes: [
+      {
+        id: 'colours',
+        names: { en: 'Colours' },
+        stops: ['#ff0000', '#0000ff'],
+      },
+    ],
+    colours: [{ id: 'glow', names: { en: 'Glow' }, value: '#00ffcc' }],
+  });
+
+  it('comes back with all three, beside its slider', () => {
+    createMemberSceneStore({ userDataDir }).save(ME, coloured);
+    const back = createMemberSceneStore({ userDataDir }).load(
+      ME,
+      'waveform-3d',
+    );
+    expect(back?.palettes).toEqual(coloured.palettes);
+    expect(back?.colours).toEqual(coloured.colours);
+    expect(back?.params).toEqual(coloured.params);
+  });
+
+  // The control: a scene with a slider alone was never touched.
+  it('keeps a slider-only scene as it was', () => {
+    const plain = pack({ params: [speed] });
+    createMemberSceneStore({ userDataDir }).save(ME, plain);
+    expect(
+      createMemberSceneStore({ userDataDir }).load(ME, 'neon-city'),
+    ).toEqual(plain);
+  });
+
+  // A copy kept by 2.4.0 is in the built layout on disk: it plays again
+  // after the update, with nothing added again.
+  it('heals a copy an older FluidEQ wrote in the built layout', () => {
+    const store = createMemberSceneStore({ userDataDir });
+    store.save(ME, pack({ id: 'waveform-3d', params: [speed] }));
+    writeSceneCache(
+      path.join(userDataDir, 'member-scenes', 'own', ME, 'waveform-3d.json'),
+      `own/${ME}/waveform-3d`,
+      {
+        schema: 1,
+        authorId: ME,
+        savedAt: '2026-11-11T00:01:39Z',
+        pack: coloured,
+      },
+    );
+    resetSceneFailuresForTesting();
+    const logger = { warn: jest.fn() };
+    const back = createMemberSceneStore({ userDataDir, logger }).load(
+      ME,
+      'waveform-3d',
+    );
+    // Healed on its way in, and the report says so.
+    expect(logger.warn).toHaveBeenCalledWith(
+      `Scene failure: ${memberLookId(ME, 'waveform-3d')} v${coloured.version} on looks: healed-disk. read from the built layout`,
+    );
+    expect(back?.palettes).toEqual(coloured.palettes);
+    expect(back?.colours).toEqual(coloured.colours);
+    expect(back?.params).toEqual(coloured.params);
+  });
+
+  // An own copy that will not read is the report's one line for it, so "my
+  // scene shows the bars" has an answer in the log; the healed copy above
+  // (the control) wrote none.
+  it('writes an own copy that no longer reads to the log', () => {
+    resetSceneFailuresForTesting();
+    const logger = { warn: jest.fn() };
+    const file = path.join(
+      userDataDir,
+      'member-scenes',
+      'own',
+      ME,
+      'waveform-3d.json',
+    );
+    createMemberSceneStore({ userDataDir }).save(ME, coloured);
+    expect(
+      createMemberSceneStore({ userDataDir, logger }).load(ME, 'waveform-3d'),
+    ).toBeDefined();
+    expect(logger.warn).not.toHaveBeenCalled();
+
+    writeSceneCache(file, `own/${ME}/waveform-3d`, {
+      schema: 1,
+      authorId: ME,
+      savedAt: '2026-11-11T00:01:39Z',
+      pack: { ...coloured, id: 'somewhere-else' },
+    });
+    expect(
+      createMemberSceneStore({ userDataDir, logger }).load(ME, 'waveform-3d'),
+    ).toBeUndefined();
+    expect(logger.warn).toHaveBeenCalledWith(
+      `Scene failure: ${memberLookId(ME, 'waveform-3d')} on looks: read-refused. no longer passes the member rules; not offered`,
+    );
+  });
+
+  // On disk in the layout every reader and every other copy uses, so it does
+  // not depend on the healing above to be read.
+  it('is written in the stored layout', () => {
+    createMemberSceneStore({ userDataDir }).save(ME, coloured);
+    const record = readSceneCache(
+      path.join(userDataDir, 'member-scenes', 'own', ME, 'waveform-3d.json'),
+      `own/${ME}/waveform-3d`,
+      (value) => value as { pack: Record<string, unknown> },
+    );
+    expect(record?.pack).not.toHaveProperty('palettes');
+    expect(record?.pack).not.toHaveProperty('colours');
+    expect(
+      (record?.pack.params as { type?: string }[]).map((param) => param.type),
+    ).toEqual([undefined, 'choice', 'palette', 'colour']);
+  });
+
+  // The Studio's "current" mark compares the project's build with the kept
+  // copy's revision; it is current right after keeping it.
+  it('gives the kept copy the revision the Studio works out for the build', () => {
+    const store = createMemberSceneStore({ userDataDir });
+    store.save(ME, coloured);
+    const [kept] = store.list();
+    expect(keptRevisionOf(coloured)).toBe(kept.revision);
   });
 });

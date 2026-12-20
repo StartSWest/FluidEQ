@@ -23,6 +23,22 @@ const termsNotice = {
     'FluidEQ peut aussi annoncer de nouvelles scènes dans l’application. Les Nouveautés peuvent aussi lire de courtes vidéos de l’application depuis fluideq.com, sans rien sur vous.',
   'termsNotice.change.11':
     'Les scènes sont désormais à vous pour de bon : un crédit chacune, en packs payés une seule fois sur Stripe, et un compte confirmé reçoit quelques crédits gratuits pour commencer. Chaque scène peut être regardée quelques secondes avant. Le Studio et la publication sont gratuits pour tous les comptes, et vos propres scènes jouent partout une fois publiées. FluidEQ peut aussi rendre certaines de ses propres scènes gratuites pour tous. L’abonnement Plus n’est plus vendu : un abonnement déjà en cours continue de fonctionner jusqu’à ce que FluidEQ passe ses membres aux crédits, et les scènes qu’un membre a ajoutées lui restent alors.',
+  'termsNotice.change.12':
+    'Une scène que son auteur dépublie reste désormais à toutes les personnes qui l’ont obtenue. Une scène retirée ou supprimée pour avoir enfreint les conditions rend leur crédit à ses acheteurs, et son auteur rend ce que ces achats lui ont rapporté. Les bannissements sont remplacés par la suspension : un compte suspendu peut demander le remboursement de ce qu’il a payé peu avant, et il est supprimé peu après. En refusant ou en retirant une scène, le créateur de FluidEQ peut aussi empêcher un temps la publication de cette scène, ou de toutes les scènes d’un auteur.',
+  'termsNotice.change.13':
+    'FluidEQ compte désormais, une fois par jour et sous forme de totaux anonymes, combien d’ordinateurs utilisent chaque moteur audio : seul le nom du moteur est envoyé, sans rien qui le relie à vous, à votre compte ou à votre ordinateur.',
+  'termsNotice.change.14':
+    'Les nouveaux comptes reçoivent désormais un crédit gratuit pour commencer, au lieu de trois.',
+  'termsNotice.change.15':
+    'Plus est désormais un abonnement, mensuel ou annuel, qui lance toutes les scènes de Scènes dans FluidEQ et FluidWallpapers tant qu’il dure. Quand il prend fin, les scènes que vous n’aviez que par Plus cessent de se lancer et leurs téléchargements sont supprimés ; les scènes obtenues avec des crédits restent à vous pour toujours. Un préréglage que vous partagez par lien est gardé sur le service de FluidEQ pour que le lien s’ouvre, et les téléchargements de scènes de chaque compte sont comptés par jour pour tenir une limite.',
+  'termsNotice.change.16':
+    'Un compte qui n’a jamais eu Plus peut se voir proposer un essai gratuit, une seule fois : sept jours, sans carte, qui s’arrête tout seul sauf si vous passez à Plus. Il n’est jamais facturé.',
+  'termsNotice.change.17':
+    'FluidEQ ne pose plus d’arrière-plans du Bureau et n’en mémorise donc aucun sur votre ordinateur. Les fonds d’écran vivent dans FluidWallpapers, avec le même compte.',
+  'termsNotice.change.18':
+    'La Boutique vend des looks pour FluidEQ, comme des habillages DSP et des thèmes de fenêtre, contre des crédits. Un look ne change jamais ce que vous entendez, et tout ce que FluidEQ avait avant reste gratuit. Chaque look peut aussi rejoindre Plus à une date indiquée dessus, et les looks d’un thème de fenêtre le rejoignent avec lui. Un look peut être obtenu avant son jour de sortie et arrive ce jour-là ; s’il est retiré avant, les crédits sont rendus.',
+  'termsNotice.change.19':
+    'Régler avec l’IA figure parmi ce qui quitte votre ordinateur : l’assistant IA auquel vous vous connectez reçoit des nombres sur votre musique et les noms de ce que vous lui demandez de régler, jamais le son.',
 } as const;
 
 export default termsNotice;

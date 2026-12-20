@@ -14,9 +14,6 @@ import { readOpenAtLoginMac, writeOpenAtLoginMac } from '../openAtLoginMac';
 
 const CHANNELS = ['start-with-windows-get', 'start-with-windows-set'] as const;
 
-/** What the row shows, as the renderer sees it. */
-export type TStartWithWindowsState = IStartWithWindows;
-
 /**
  * The tools menu's "Start with Windows" row.
  *

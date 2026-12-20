@@ -8,6 +8,7 @@ it under the terms of the GNU General Public License version 3 or later.
 
 @use 'color' as *;
 @use 'dialog' as dialog;
+@use 'motion' as *;
 @use 'spacing' as *;
 @use 'theme' as *;
 
@@ -15,8 +16,12 @@ it under the terms of the GNU General Public License version 3 or later.
 // (`StudioChatSketch.tsx`): the tools in a row, the picture as large as the
 // dialog lets it be, the marks drawn at its own size.
 
+// As large as the window allows (Ivan, 2026-11-07: "this windows needs to
+// be bigger"): it was held to 1100 by 900 with the picture capped at 640px
+// tall, so a 1280-wide stage was drawn on at half its size.
 .dialog-frame.studio-chat-sketch {
-  @include dialog.size(1100px, 900px);
+  @include dialog.size(1760px, 1400px);
+  height: calc(100vh - #{dialog.$edge} * 2);
 }
 
 .studio-chat-sketch__tools {
@@ -40,33 +45,22 @@ it under the terms of the GNU General Public License version 3 or later.
 
   button {
     display: grid;
-    width: 30px;
-    height: 30px;
+    width: $control-height-xs;
+    height: $control-height-xs;
     padding: 0;
     place-items: center;
-    color: $text-faint;
-    border: 1px solid transparent;
     border-radius: $radius-xs;
-    background: none;
     cursor: pointer;
+    // Plain keys; the chosen one lit (`_buttonFaces.scss`).
+    @include button-plain;
 
     svg {
       width: 16px;
       height: 16px;
     }
 
-    &:hover {
-      color: $text-primary;
-    }
-
     &[aria-checked='true'] {
-      color: $text-accent;
-      border-color: color-mix(in srgb, $text-accent 40%, transparent);
-      background: color-mix(in srgb, $text-accent 12%, transparent);
-    }
-
-    &:focus-visible {
-      @include focus-ring;
+      @include button-face-lit($weight: null);
     }
   }
 }
@@ -104,15 +98,13 @@ it under the terms of the GNU General Public License version 3 or later.
 
   button {
     display: grid;
-    width: 28px;
-    height: 28px;
+    width: $control-height-xs;
+    height: $control-height-xs;
     padding: 0;
     place-items: center;
-    color: $text-faint;
-    border: 1px solid transparent;
     border-radius: $radius-xs;
-    background: none;
     cursor: pointer;
+    @include button-plain;
 
     span {
       border-radius: 50%;
@@ -130,26 +122,27 @@ it under the terms of the GNU General Public License version 3 or later.
     }
 
     &[aria-checked='true'] {
-      color: $text-primary;
-      border-color: $card-edge;
-      background: color-mix(in srgb, $white 6%, transparent);
-    }
-
-    &:focus-visible {
-      @include focus-ring;
+      @include button-face-lit($weight: null);
     }
   }
 }
 
+// The space the picture is fitted and zoomed in (`usePictureZoom`), every
+// pixel of the dialog the tools leave: the zoom places the picture in it.
 .studio-chat-sketch__stage {
-  display: grid;
+  position: relative;
   min-height: 0;
-  place-items: center;
+  contain: size layout;
+  touch-action: none;
+
+  &.is-zoomed {
+    overflow: hidden;
+  }
 
   canvas {
     display: block;
-    max-width: 100%;
-    max-height: min(62vh, 640px);
+    width: 100%;
+    height: 100%;
     border-radius: $radius-s;
     cursor: crosshair;
     touch-action: none;
@@ -158,12 +151,207 @@ it under the terms of the GNU General Public License version 3 or later.
       cursor: text;
     }
   }
+
+  // Space held over a zoomed picture: the hand moves it, over the crop box
+  // too, which lets the presses through to the picture meanwhile.
+  &.is-panning {
+    canvas {
+      cursor: grab;
+    }
+
+    .studio-chat-crop__box,
+    .studio-chat-crop__corner {
+      pointer-events: none;
+    }
+  }
+
+  &.is-panning.is-dragging canvas {
+    cursor: grabbing;
+  }
+}
+
+// The crop tool's Crop: its mark and its word, the loud style once a box is
+// framed (StudioChatSketchTools).
+.studio-chat-sketch__crop-apply {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
+  svg {
+    width: 15px;
+    height: 15px;
+  }
+}
+
+// The crop box over the picture (StudioChatCropBox): the picture outside it
+// dimmed by the box's own shadow, clipped to the picture so the dim never
+// spills onto the dialog.
+.studio-chat-crop {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: $radius-s;
+  pointer-events: none;
+}
+
+.studio-chat-crop__box {
+  position: absolute;
+  outline: 1px solid rgba($white, 0.95);
+  box-shadow:
+    0 0 0 1px rgba($black, 0.55),
+    0 0 0 100vmax rgba($black, 0.58);
+  cursor: move;
+  pointer-events: auto;
+
+  // Still being drawn, or too small to keep: a crop would do nothing yet.
+  &.is-small {
+    outline-style: dashed;
+  }
+}
+
+// The thirds, as a photographer frames.
+.studio-chat-crop__third {
+  position: absolute;
+  background: rgba($white, 0.32);
+  pointer-events: none;
+
+  &.is-v1,
+  &.is-v2 {
+    top: 0;
+    bottom: 0;
+    width: 1px;
+  }
+
+  &.is-h1,
+  &.is-h2 {
+    right: 0;
+    left: 0;
+    height: 1px;
+  }
+
+  &.is-v1 {
+    left: 33.333%;
+  }
+
+  &.is-v2 {
+    left: 66.667%;
+  }
+
+  &.is-h1 {
+    top: 33.333%;
+  }
+
+  &.is-h2 {
+    top: 66.667%;
+  }
+}
+
+// A thick white bracket at each corner, with a hit area larger than it
+// looks. Inside the box, so a box at the picture's edge, which clips what
+// lies beyond it, keeps its brackets whole.
+.studio-chat-crop__corner {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border: 3px solid $white;
+  filter: drop-shadow(0 0 1px rgba($black, 0.85));
+
+  &::before {
+    position: absolute;
+    inset: -9px;
+    content: '';
+  }
+
+  &.is-nw {
+    top: -1px;
+    left: -1px;
+    border-right: 0;
+    border-bottom: 0;
+    cursor: nwse-resize;
+  }
+
+  &.is-ne {
+    top: -1px;
+    right: -1px;
+    border-bottom: 0;
+    border-left: 0;
+    cursor: nesw-resize;
+  }
+
+  &.is-sw {
+    bottom: -1px;
+    left: -1px;
+    border-top: 0;
+    border-right: 0;
+    cursor: nesw-resize;
+  }
+
+  &.is-se {
+    right: -1px;
+    bottom: -1px;
+    border-top: 0;
+    border-left: 0;
+    cursor: nwse-resize;
+  }
+}
+
+// What the crop keeps, in the picture's pixels, in its top left corner.
+.studio-chat-crop__size {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  padding: 2px 6px;
+  border-radius: $radius-xs;
+  color: $white;
+  background: rgba($black, 0.62);
+  font-size: $text-small;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+// The zoom bar's steps square, as in the picture viewer, where the rule is
+// scoped to its own dialog.
+.studio-chat-sketch .button.studio-lightbox__zoom-step {
+  width: $control-height-sm;
+  padding: 0;
+
+  svg {
+    width: 17px;
+    height: 17px;
+  }
 }
 
 // The picture and, over it, the word being typed where it will stand.
+// At the size and place the zoom gives it, in layout pixels, as the picture
+// viewer's frame is; a step glides, a wheel or a pinch follows the hand.
 .studio-chat-sketch__frame {
-  position: relative;
-  max-width: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+
+  &.is-eased {
+    transition:
+      width $motion-base $ease-out,
+      height $motion-base $ease-out,
+      transform $motion-base $ease-out;
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  // See CRISP_FROM in pictureZoom.ts.
+  &.is-crisp canvas {
+    image-rendering: pixelated;
+  }
+}
+
+// The tools on their row, the picture in all the height left under them.
+.studio-chat-sketch .dialog-frame__body {
+  grid-template-rows: auto minmax(0, 1fr);
+  align-content: stretch;
+  overflow: hidden;
 }
 
 // Typed over the picture in the ink it will be set in, its middle on the

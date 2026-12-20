@@ -6,11 +6,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 /**
  * The decks' commands: loading, emptying, seeking, the cut and the fade that
- * put a deck on the path, the fade's drawn shape, and a track's gains.
+ * put a deck on the path, the fade's drawn shape, a track's gains, and a
+ * deck's layer with its two faders.
  */
 #include "host.h"
 
 #include <cmath>
+#include <cstdio>
 #include <mutex>
 #include <string>
 
@@ -51,6 +53,9 @@ bool load_deck(HostState& state, const FeqWireCommandFrame& frame) {
         // fade or the cut starts on the cue instead of after a load.
         loaded = std::fabs(note.cue_seconds - cue) < 1e-3 ||
                  feq_player_seek(state.player, deck, cue) != 0;
+        // A LOAD_DECK takes the deck's layer off, readied or not: the app
+        // forgets it on every load (`forgetLayerOn` in the renderer).
+        feq_player_load_layer(state.player, deck, nullptr);
       } else {
         loaded = feq_player_load(state.player, deck, path.c_str()) != 0;
         // Cued in the same command, before the deck can be heard: a
@@ -90,8 +95,8 @@ bool load_deck(HostState& state, const FeqWireCommandFrame& frame) {
     // under this one's gain. The spare deck being readied while the
     // other plays is neither (`feq_player_deck_audible`): the song
     // playing keeps its tail and its dynamics.
-    if (heard && state.chain != nullptr) {
-      feq_chain_reset(state.chain, FEQ_CHAIN_RESET_SOURCE_CHANGE);
+    if (heard) {
+      loaded = publish_host_chain(state, false);
     }
   }
   // The deck it landed on, which the app has to address from here on;
@@ -140,8 +145,8 @@ void seek_deck(HostState& state, const FeqWireCommandFrame& frame) {
   state.decoder_bell.ring();
   // Cueing the spare deck to its lead-in while the other plays is not
   // a jump in what is heard (see LOAD_DECK).
-  if (sought && heard && state.chain != nullptr) {
-    feq_chain_reset(state.chain, FEQ_CHAIN_RESET_SEEK);
+  if (sought && heard) {
+    sought = publish_host_chain(state, false);
   }
   send_ack(frame.request_id,
            sought ? FEQ_WIRE_APPLIED : FEQ_WIRE_REJECTED,
@@ -150,6 +155,7 @@ void seek_deck(HostState& state, const FeqWireCommandFrame& frame) {
 
 /** SELECT_DECK: a deck made the one heard, by a cut. */
 void select_deck(HostState& state, const FeqWireCommandFrame& frame) {
+  bool applied = true;
   if (state.player != nullptr) {
     const auto deck = static_cast<uint32_t>(frame.parameter_index);
     // A cut to a deck that was not being heard puts a new source on
@@ -159,19 +165,21 @@ void select_deck(HostState& state, const FeqWireCommandFrame& frame) {
     const bool cut = deck < FEQ_PLAYER_DECKS &&
                      feq_player_deck_audible(state.player, deck) == 0;
     feq_player_select(state.player, deck);
-    if (cut && state.chain != nullptr) {
-      feq_chain_reset(state.chain, FEQ_CHAIN_RESET_SOURCE_CHANGE);
+    if (cut) {
+      applied = publish_host_chain(state, false);
     }
     took_the_path(state, deck);
     // Which may have readied the next track onto the deck this left.
     state.decoder_bell.ring();
   }
-  send_ack(frame.request_id, FEQ_WIRE_APPLIED, frame.settings_revision, 0,
+  send_ack(frame.request_id, applied ? FEQ_WIRE_APPLIED : FEQ_WIRE_REJECTED,
+           frame.settings_revision, 0,
            0.0);
 }
 
 /** CROSSFADE: a fade to a deck, or at no length a cut. */
 void crossfade(HostState& state, const FeqWireCommandFrame& frame) {
+  bool applied = true;
   if (state.player != nullptr) {
     const auto to_deck = static_cast<uint32_t>(frame.parameter_index);
     // A fade of no length is a cut (`feq_player_start_crossfade`), and
@@ -188,13 +196,14 @@ void crossfade(HostState& state, const FeqWireCommandFrame& frame) {
             ? static_cast<FeqCrossfadeCurve>(frame.parameter_id)
             : FEQ_CROSSFADE_EQUAL_POWER;
     feq_player_start_crossfade(state.player, to_deck, frame.value, curve);
-    if (cut && state.chain != nullptr) {
-      feq_chain_reset(state.chain, FEQ_CHAIN_RESET_SOURCE_CHANGE);
+    if (cut) {
+      applied = publish_host_chain(state, false);
     }
     took_the_path(state, to_deck);
     state.decoder_bell.ring();
   }
-  send_ack(frame.request_id, FEQ_WIRE_APPLIED, frame.settings_revision, 0,
+  send_ack(frame.request_id, applied ? FEQ_WIRE_APPLIED : FEQ_WIRE_REJECTED,
+           frame.settings_revision, 0,
            frame.value);
 }
 
@@ -230,12 +239,73 @@ bool set_track_gains(HostState& state, const FeqWireCommandFrame& frame) {
   if (!read_exact(gains, sizeof(gains))) {
     return false;
   }
-  if (state.chain != nullptr) {
-    feq_chain_set_track_level_gains(state.chain, gains[0], gains[1],
-                                    frame.parameter_id != 0 ? 1 : 0);
-  }
+  state.track_gains.publish(gains[0], gains[1], frame.parameter_id != 0);
   send_ack(frame.request_id, FEQ_WIRE_APPLIED, frame.settings_revision, 0,
            gains[0]);
+  return true;
+}
+
+/**
+ * SET_DECK_GAIN and SET_LAYER_GAIN: a deck's own file's gain, or its layer's.
+ *
+ * APPLIED for any deck that exists, a device open or not: the app reads the
+ * answer to the first one as whether this binary plays layers at all
+ * (`supportsLayers` in main's supervisor), and a host asked before its
+ * device started still does. A load resets both gains anyway, and the app
+ * sends them again after every load.
+ */
+void set_deck_gains(HostState& state, const FeqWireCommandFrame& frame) {
+  const auto deck = static_cast<uint32_t>(frame.parameter_index);
+  if (deck >= FEQ_PLAYER_DECKS) {
+    send_ack(frame.request_id, FEQ_WIRE_REJECTED, frame.settings_revision, 0,
+             0.0);
+    return;
+  }
+  const double wanted = frame.value;
+  const double clamped = !(wanted >= 0.0) ? 0.0 : (wanted > 1.0 ? 1.0 : wanted);
+  if (state.player != nullptr) {
+    if (frame.command == FEQ_CMD_SET_DECK_GAIN) {
+      feq_player_set_deck_gain(state.player, deck, clamped);
+    } else {
+      feq_player_set_layer_gain(state.player, deck, clamped);
+    }
+  }
+  send_ack(frame.request_id, FEQ_WIRE_APPLIED, frame.settings_revision, 0,
+           clamped);
+}
+
+/** LOAD_LAYER: a second file on a deck, locked to it, or the layer off. */
+bool load_layer(HostState& state, const FeqWireCommandFrame& frame) {
+  // Read whatever happens next: a path left in the pipe would be read as the
+  // next frame, and every command after it with it.
+  if (!payload_within(frame.parameter_id, kMaxPathBytes, "layer path")) {
+    return false;
+  }
+  std::string path(frame.parameter_id, '\0');
+  if (frame.parameter_id > 0 && !read_exact(path.data(), path.size())) {
+    return false;
+  }
+  const auto deck = static_cast<uint32_t>(frame.parameter_index);
+  bool applied = false;
+  {
+    const std::lock_guard<std::mutex> held(state.decoder_mutex);
+    if (state.player != nullptr && deck < FEQ_PLAYER_DECKS) {
+      applied = feq_player_load_layer(state.player, deck,
+                                      path.empty() ? nullptr : path.c_str()) !=
+                0;
+    } else {
+      // No player is a deck with no layer on it already.
+      applied = path.empty() && deck < FEQ_PLAYER_DECKS;
+    }
+  }
+  if (!applied) {
+    std::fprintf(stderr, "FluidEQ-DSP: layer refused on deck %u\n", deck);
+  }
+  // Placed where the deck is and waiting to be decoded, which nothing the
+  // audio thread takes would say.
+  state.decoder_bell.ring();
+  send_ack(frame.request_id, applied ? FEQ_WIRE_APPLIED : FEQ_WIRE_REJECTED,
+           frame.settings_revision, 0, 0.0);
   return true;
 }
 

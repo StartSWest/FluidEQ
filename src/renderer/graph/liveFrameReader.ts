@@ -22,11 +22,17 @@ import {
 } from './liveSpectrumFrames';
 import {
   type ILiveGraphBand,
+  createLiveGraphBand,
   followGraphReference,
   readGraphLevels,
   writeGraphPoints,
 } from './liveGraphBand';
-import type { ILiveSound } from './liveSound';
+import {
+  type ILiveSound,
+  connectSoundAnalysers,
+  createLiveSound,
+} from './liveSound';
+import { animationFrameStamp, sharesFrameRead } from './frameStamp';
 import { readPeakAmplitude } from './outputLevel';
 import { readStereoImage } from './stereoImage';
 
@@ -75,6 +81,14 @@ export interface ILiveFrame {
    */
   channelPeaks: number[];
   /**
+   * Each real channel's newest samples, the window `channelPeaks` was read
+   * from, ending at `audioMs`. Overwritten by the next read: the recorder
+   * meter takes the part that is new (`waveformSampleCursor.ts`) at once.
+   */
+  channelSamples?: readonly Float32Array[];
+  /** The capture's sample rate, for counting those samples against time. */
+  sampleRate?: number;
+  /**
    * Where the music stands between the speakers (`stereoImage.ts`): balance
    * -1..1 and width 0..1. Undefined unless the capture has two channels.
    */
@@ -88,8 +102,9 @@ export interface ILiveFrame {
 
 export interface ILiveFrameReader {
   /**
-   * The newest frame. Callers between two blocks of audio share one, and it
-   * is overwritten when the next block arrives: read it, do not keep it.
+   * The newest frame. Callers between two blocks of audio share one, and so
+   * do the drawings of one screen frame (`frameStamp.ts`); it is overwritten
+   * by the next read: read it, do not keep it.
    */
   read(): ILiveFrame;
 }
@@ -118,6 +133,11 @@ export interface ILiveFrameReaderOptions {
   releaseReference?: () => boolean;
   /** The capture's sound, handed on with every frame. */
   sound?: ILiveSound;
+  /**
+   * Which screen frame is being drawn, so its drawings share one read; the
+   * page's own by default (`frameStamp.ts`).
+   */
+  frameStamp?: () => number | undefined;
 }
 
 /**
@@ -134,6 +154,9 @@ export interface ILiveFrameReaderOptions {
  * flickered 75% more again at 100 Hz, which is a look nobody asked for.
  */
 const DRAW_SMOOTHING = SPECTRUM_SMOOTHING ** 2;
+
+/** No screen frame to share a read within: every read is its own. */
+const NO_FRAME_STAMP = (): undefined => undefined;
 
 /**
  * Keyed to the AUDIO clock, not the display's.
@@ -157,6 +180,7 @@ export const createLiveFrameReader = ({
   audioTimeMs = () => analyser.context.currentTime * 1000,
   releaseReference = () => false,
   sound,
+  frameStamp = animationFrameStamp,
 }: ILiveFrameReaderOptions): ILiveFrameReader => {
   const frequencyData = new Float32Array(analyser.frequencyBinCount);
   const levels = new Float64Array(axis.length);
@@ -171,15 +195,20 @@ export const createLiveFrameReader = ({
     waveform: buffers.waveform[0],
     audioMs: 0,
     channelPeaks: channelAnalysers.map(() => 0),
+    channelSamples,
+    sampleRate: analyser.context.sampleRate,
     ...(channelAnalysers.length >= 2 ? { stereo: [0, 0] } : {}),
     ...(sound ? { sound } : {}),
   };
   let readAt: number | undefined;
+  let readStamp: number | undefined;
 
   return {
     read: () => {
       const at = audioTimeMs();
-      if (at === readAt) {
+      // One read for every drawing of a screen frame (`frameStamp.ts`).
+      const stamp = frameStamp();
+      if (sharesFrameRead(at, readAt, stamp, readStamp)) {
         return frame;
       }
       const elapsedMs =
@@ -187,6 +216,7 @@ export const createLiveFrameReader = ({
           ? Number.POSITIVE_INFINITY
           : Math.max(0, at - readAt);
       readAt = at;
+      readStamp = stamp;
       frame.audioMs = at;
 
       analyser.smoothingTimeConstant =
@@ -248,6 +278,66 @@ export const createLiveFrameReader = ({
       return frame;
     },
   };
+};
+
+/**
+ * A drawing's reader on `source`, with every analyser it reads hung off it:
+ * the fast spectrum, the graphs' long window and the sound's two channels.
+ * The capture builds its reader here, and so does the demo song
+ * (`publishDemoAudio.ts`), so a scene hears the demo exactly as it would hear
+ * the same song playing: one scale that follows the music down slowly rather
+ * than one per frame, the long window under the bass, and the sound that
+ * kicks, tempo and rhythm are heard in.
+ */
+export const connectLiveFrameReader = (
+  context: BaseAudioContext,
+  source: AudioNode,
+  options: Omit<ILiveFrameReaderOptions, 'analyser' | 'graph' | 'sound'>,
+): ILiveFrameReader => {
+  // Only music played in real time is drawn frame by frame. A song rendered
+  // faster than it plays (`sceneFlashMusic.ts`, `lookStillSong.ts`) is
+  // stopped and read at each moment in turn, with no screen frame between
+  // two of them: every one of those reads is its own.
+  const frameStamp =
+    options.frameStamp ??
+    (typeof OfflineAudioContext !== 'undefined' &&
+    context instanceof OfflineAudioContext
+      ? NO_FRAME_STAMP
+      : animationFrameStamp);
+  return createLiveFrameReader({
+    ...options,
+    frameStamp,
+    analyser: connectDrawAnalyser(context, source),
+    graph: createLiveGraphBand(context, source, FFT_SIZE),
+    sound: createLiveSound(
+      connectSoundAnalysers(context, source),
+      undefined,
+      frameStamp,
+    ),
+  });
+};
+
+/**
+ * Takes one reader's edge off the capture's source, and only that one: the
+ * source feeds the graph and the meters too. A capture that stopped first has
+ * already disconnected its source from everything, and a second disconnect
+ * answers InvalidAccessError: the work is done. Thrown from an unmount, that
+ * error took the whole window down (the DSP page's curve, 2026-12-16: three
+ * reloads, then "recovery budget exhausted").
+ */
+export const disconnectReader = (
+  source: AudioNode,
+  reader: AudioNode,
+): void => {
+  try {
+    source.disconnect(reader);
+  } catch (error) {
+    if (!(
+      error instanceof DOMException && error.name === 'InvalidAccessError'
+    )) {
+      throw error;
+    }
+  }
 };
 
 /** Build the drawing's analyser beside the pump's, on the same source. */

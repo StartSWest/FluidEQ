@@ -5,6 +5,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { ShaderChunk } from 'three';
+import {
+  FRACT_DECLARATIONS,
+  withFractAsDefined,
+} from '../../../common/sceneUniformContract';
 
 /**
  * The GLSL a world's material may add to three.js's own lit materials, and
@@ -87,6 +91,12 @@ vec3 worldTerrainNormal(vec2 at) {
  * sRGB values), so a hook can tile textures of its own from it: a material's
  * `map` repeats the artwork only when its region is the whole picture, and a
  * world with bark and ground in one atlas had no way to tile either.
+ *
+ * `uSpectrumRect` is handed to every material but deliberately NOT declared
+ * here: a hook that reads it declares it itself, as Glacier's tubes,
+ * Galaxy's arms and Hyperdrive's metal always have. Declaring it here too
+ * made each of those a redefinition, and the three worlds failed to compile
+ * and played their skies (2026-12-07).
  */
 const CONTRACT_UNIFORMS = `
 uniform float uTime;
@@ -98,6 +108,9 @@ uniform vec2 uMusicAccent;
 uniform vec2 uMusicRun;
 uniform sampler2D uSpectrum;
 uniform sampler2D uSpectrumSlow;
+uniform sampler2D uSpectrumFull;
+uniform sampler2D uSpectrumFullSlow;
+uniform vec2 uSpectrumFullData;
 uniform sampler2D uWaveform;
 uniform sampler2D uArtwork;
 uniform vec4 uRhythm;
@@ -218,7 +231,9 @@ export const spliceWorldHooks = (
   source: IWorldHookSource,
   declarations: string,
 ): IWorldShaderSources => {
-  const shared = `${CONTRACT_UNIFORMS}${declarations}`;
+  // The member's own GLSL reads `fract` as the language defines it, as the
+  // sky's does (`withFractAsDefined`); three.js' chunks keep their own.
+  const shared = `${CONTRACT_UNIFORMS}${declarations}${FRACT_DECLARATIONS}`;
   const defines = [
     source.vertex ? '#define WORLD_VERTEX' : '',
     source.terrain ? '#define WORLD_TERRAIN' : '',
@@ -229,7 +244,7 @@ export const spliceWorldHooks = (
     VERTEX_HEAD,
     VARYINGS,
     source.terrain ? TERRAIN_FUNCTIONS : '',
-    source.vertex ?? '',
+    source.vertex === undefined ? '' : withFractAsDefined(source.vertex),
     three.vertexShader
       .replace(
         '#include <beginnormal_vertex>',
@@ -273,7 +288,7 @@ ${source.mirror ? MIRROR_BODY : ''}`,
       FRAGMENT_HEAD,
       VARYINGS,
       source.mirror ? MIRROR_UNIFORMS : '',
-      source.fragment ?? '',
+      source.fragment === undefined ? '' : withFractAsDefined(source.fragment),
       fragmentBody,
     ].join('\n'),
   };

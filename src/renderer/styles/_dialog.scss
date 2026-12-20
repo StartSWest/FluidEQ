@@ -6,6 +6,8 @@ This program is free software: you can redistribute it and/or modify
 it under the terms of the GNU General Public License version 3 or later.
 */
 
+@use 'sass:math';
+@use 'sass:meta';
 @use 'color' as *;
 @use 'glass' as *;
 @use 'motion' as *;
@@ -106,19 +108,40 @@ $rail: color-mix(in srgb, $surface-panel 66%, transparent);
 // hairline, never a ruled accent.
 $seam: 1px solid color-mix(in srgb, $edge-tint 8%, transparent);
 
-// The floating glass since 2026-09-27 (`_glass.scss`), the panes' and the
-// menus' own: the amp's frosted fill and blur, the cards' faint edge all
-// round, and the panes' one-pixel bevel for depth. No shadow under it (Ivan:
-// "remove all crappy dropshadow from all modal and make borders uniform and
-// almost not visible like our cards, those modal needs to be also blurred
-// like that"). `$sheet` stays for the notices that float with no scrim
-// under them and keep a floor they can be read on.
+// SOLID, NEVER GLASS (Ivan, 2026-11-15: "make sure all modals are not
+// transparent or blurred, also on big modals across the app remove any blur /
+// transparent background"): the page's card face, opaque (`solid-panel-face`),
+// the cards' faint edge all round and the panes' one-pixel bevel for depth.
+// From 2026-09-27 it was the floating glass, frosted and blurred, and what
+// lay under a dialog showed through its words. Still no drop shadow (Ivan,
+// 2026-09-27: "remove all crappy dropshadow from all modal and make borders
+// uniform and almost not visible like our cards").
 @mixin surface-look {
-  border: 1px solid $card-edge;
-  border-radius: $corner;
-  background: $glass-fill;
-  box-shadow: $glass-bevel;
-  backdrop-filter: $glass-blur;
+  @include solid-panel-face;
+  // A worn theme's corner and its rim's inner line in place of the dialog's
+  // own (`ThemeFloats.scss`).
+  border-radius: var(--float-radius, #{$corner});
+  box-shadow: var(--float-bevel, #{$glass-bevel});
+}
+
+// A DIALOG IS AS LARGE AS ITS WORDS ARE (Ivan, 2026-12-20, on a Mac's own
+// screen: "add more width to right pane ... make sure all those type of
+// modals are also wider on mac small screens"). A size is said in the pixels
+// of the screen the app was laid out on and kept in rem. On a screen the app
+// is drawn smaller for (`screenScale.ts`) the page gives the rem back what
+// the zoom takes, so words keep their size; a dialog sized in pixels did not,
+// and stood 15% narrower around the same words. The frame's rail is in rem
+// already, so the whole of that loss came out of the body: Buy a look's 640
+// left its packs 272 across where they have 320, cut off at the right with a
+// scrollbar under them. A screen with room has a rem of 16px and is drawn
+// exactly as before; anything not a plain pixel length (a `vh`, a `calc`)
+// is passed as it is. The small frame and the notices say their widths
+// through this too (`DialogFrame.scss`, `_engineNoticeLayer.scss`).
+@function in-type($length) {
+  @if meta.type-of($length) == 'number' and math.unit($length) == 'px' {
+    @return math.div($length, 16px) * 1rem;
+  }
+  @return $length;
 }
 
 @mixin surface($width, $height) {
@@ -126,8 +149,8 @@ $seam: 1px solid color-mix(in srgb, $edge-tint 8%, transparent);
   @include surface-look;
   position: relative;
   display: grid;
-  width: min($width, 100%);
-  max-height: min($height, calc(100vh - #{$edge} * 2));
+  width: min(in-type($width), 100%);
+  max-height: min(in-type($height), calc(100vh - #{$edge} * 2));
   overflow: hidden;
 }
 
@@ -135,8 +158,8 @@ $seam: 1px solid color-mix(in srgb, $edge-tint 8%, transparent);
 // own the grid, the material and the arrival, and a dialog built on them says
 // only its width and the tallest it may grow.
 @mixin size($width, $height: 860px) {
-  width: min($width, 100%);
-  max-height: min($height, calc(100vh - #{$edge} * 2));
+  width: min(in-type($width), 100%);
+  max-height: min(in-type($height), calc(100vh - #{$edge} * 2));
 }
 
 // A modern inner group: enough separation to scan, not another floating modal
@@ -144,6 +167,6 @@ $seam: 1px solid color-mix(in srgb, $edge-tint 8%, transparent);
 // box on the page (`lifted-surface`): a slab of the block colour inside a
 // card at 95% was a second, opaque card laid in the first.
 @mixin section-surface {
-  border: 1px solid rgba($white, 0.09);
+  border: 1px solid color-mix(in srgb, $edge-tint 9%, transparent);
   border-radius: $radius-l;
 }

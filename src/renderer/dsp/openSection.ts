@@ -4,10 +4,25 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { DSP_PLAYBACK_SECTIONS, DSP_SECTIONS, TDspSection } from './sections';
+import {
+  DSP_LEVEL_SECTIONS,
+  DSP_OUTPUT_SECTIONS,
+  DSP_PLAYBACK_SECTIONS,
+  DSP_SECTIONS,
+  TDspSection,
+} from './sections';
 
 /** Exported so a test can forget the choice without spelling it out again. */
 export const DSP_OPEN_SECTION_KEY = 'fluideq.dsp.openSection';
+
+/**
+ * The chain's rail: how wide it was dragged, and whether it is pinned beside
+ * the page or folded to its glyphs (`StudioRail`). Per machine, like the open
+ * section, and for the same reason: neither is part of the sound.
+ */
+export const DSP_RAIL_WIDTH_KEY = 'fluideq.dsp.railWidth';
+
+export const DSP_RAIL_PINNED_KEY = 'fluideq.dsp.railPinned';
 
 /**
  * Which processor the DSP page was last left on.
@@ -23,7 +38,9 @@ export const DSP_OPEN_SECTION_KEY = 'fluideq.dsp.openSection';
  * with an imported one.
  */
 const KNOWN: readonly TDspSection[] = [
+  ...DSP_LEVEL_SECTIONS.map((section) => section.id),
   ...DSP_SECTIONS.map((section) => section.id),
+  ...DSP_OUTPUT_SECTIONS.map((section) => section.id),
   ...DSP_PLAYBACK_SECTIONS.map((section) => section.id),
 ];
 
@@ -45,4 +62,25 @@ export const writeOpenDspSection = (section: TDspSection): void => {
     // Nothing to do and nothing to say: the page still works, it only
     // forgets, which is where it started.
   }
+};
+
+/** Asked of a DSP page already open: show this section (`openDspSection`). */
+export const OPEN_DSP_SECTION_EVENT = 'fluideq-open-dsp-section';
+
+/** The section an `OPEN_DSP_SECTION_EVENT` names, if it is one. */
+export const dspSectionOf = (event: Event): TDspSection | undefined => {
+  const { detail } = event as CustomEvent<unknown>;
+  return KNOWN.find((section) => section === detail);
+};
+
+/**
+ * The DSP page on `section`, whether it opens next or is open already: the
+ * choice is remembered for the page that mounts, and told to the one that
+ * is mounted. A preset being made opens on its Curve this way.
+ */
+export const openDspSection = (section: TDspSection): void => {
+  writeOpenDspSection(section);
+  window.dispatchEvent(
+    new CustomEvent<TDspSection>(OPEN_DSP_SECTION_EVENT, { detail: section }),
+  );
 };

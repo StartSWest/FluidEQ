@@ -188,8 +188,8 @@ describe('createComeBackWatch', () => {
 
 describe('accountComeBackSteps', () => {
   /**
-   * Every refresher, recording the order it was called in. The add-ons are
-   * the last step, and say so on `done`.
+   * Every refresher, recording the order it was called in. The scene
+   * announcements are the last step, and say so on `done`.
    */
   const makeRefreshers = () => {
     const calls: string[] = [];
@@ -205,12 +205,10 @@ describe('accountComeBackSteps', () => {
       plusGallery: { refreshIfDue: jest.fn(record('gallery scenes')) },
       sceneReviews: { refreshIfDue: jest.fn(record('scene reviews')) },
       plusTermsNotice: { checkIfDue: jest.fn(record('Plus terms notice')) },
+      engineCount: { countIfDue: jest.fn(record('engine count')) },
       sceneAnnouncements: {
-        refreshIfDue: jest.fn(record('scene announcements')),
-      },
-      addons: {
         refreshIfDue: jest.fn(async () => {
-          calls.push('add-ons');
+          calls.push('scene announcements');
           done.emit('done');
         }),
       },
@@ -250,8 +248,8 @@ describe('accountComeBackSteps', () => {
       'gallery scenes',
       'scene reviews',
       'Plus terms notice',
+      'engine count',
       'scene announcements',
-      'add-ons',
     ]);
     expect(refreshers.entitlement.checkIfDue).toHaveBeenCalledWith(
       'wake from sleep',
@@ -270,9 +268,6 @@ describe('accountComeBackSteps', () => {
       'wake from sleep',
     );
     expect(refreshers.sceneAnnouncements.refreshIfDue).toHaveBeenCalledWith(
-      'wake from sleep',
-    );
-    expect(refreshers.addons.refreshIfDue).toHaveBeenCalledWith(
       'wake from sleep',
     );
     expect(harness.logger.warn).not.toHaveBeenCalled();
@@ -301,8 +296,8 @@ describe('accountComeBackSteps', () => {
       'block list',
       'scene reviews',
       'Plus terms notice',
+      'engine count',
       'scene announcements',
-      'add-ons',
     ]);
     expect(harness.logger.warn.mock.calls).toEqual([
       ['Refreshing the FluidEQ scenes after screen unlock failed.', rejected],

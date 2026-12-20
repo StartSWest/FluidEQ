@@ -13,11 +13,11 @@ import {
   CREATOR_SHARE_PERCENT,
   CREDIT_REFUND_DAYS,
   PLUS_MINIMUM_AGE,
+  PLUS_OFFLINE_GRACE_DAYS,
   PLUS_TERMS_EDITION,
   PLUS_TERMS_VERSION,
 } from '../../../common/plusTerms';
 import { LOCALES, loadLocale, translate } from '../../../common/i18n';
-import { PLUS_MOVE_CREDITS } from '../../../common/sceneStore';
 import { CREATOR_PAYOUTS_OPEN } from '../../../common/creatorPayouts';
 import AccountDialog from '../../../renderer/account/AccountDialog';
 import { termsValues } from '../../../renderer/account/PlusTermsDocument';
@@ -97,11 +97,12 @@ describe('the Plus terms', () => {
   });
 
   /**
-   * Plus is not sold any more (credits replaced it): the panel has no
-   * upgrade and the terms are only ever read, never agreed to on the way to
-   * a Plus checkout. Paying for credits agrees beside the packs instead.
+   * Plus lives only inside Scenes (Ivan, 2026-11-28: "no plus elsewere in
+   * the app"): the account panel has no Plus at all, and its terms are only
+   * ever read here. Getting Plus agrees beside its plans in the Get Plus
+   * sheet, as paying for credits agrees beside the packs.
    */
-  it('offer no Plus upgrade, and open read-only with the published edition', async () => {
+  it('offer no Plus in the account panel, and open read-only with the published edition', async () => {
     render(<AccountDialog onClose={jest.fn()} />);
     expect(screen.queryByText(/^account\.plus\./)).toBeNull();
     await userEvent.click(screen.getByRole('button', { name: 'terms.link' }));
@@ -134,30 +135,65 @@ describe('the Plus terms', () => {
   });
 
   /**
-   * What a Plus member is promised at the move to credits is a number the
-   * server's move has to honour (Ivan, 2026-10-21: at least 5 for anyone who
-   * paid), so it comes from the constant, in every language, and no
-   * language still quotes a price or a renewal to subscribe to.
+   * Revision 15: Plus is the scene subscription (premium 0122), where the
+   * old membership of that name stood, with what it sends: whether the
+   * account has it, its checkout and Stripe's page for it, and a Plus
+   * member's first add of a member's scene. Nobody holds the old membership,
+   * so none of its section or rows are left. Its offline grace is the number
+   * the entitlement check keeps, in every language, and its price is the
+   * one the server and Stripe quote, never typed into the text.
    */
-  it('promise Plus members the credits of the move, and sell no Plus, in every language', () => {
+  it('describe Plus, the scene subscription, with what it sends, in every language', () => {
+    [OPEN, CLOSED].forEach((layout) => {
+      const plus = layout.sections.find(
+        (section) => section.id === 'subscription',
+      );
+      expect(plus?.title).toBe('terms.subscription.title');
+      expect(plus?.lines).toEqual([
+        'terms.subscription.p1',
+        'terms.subscription.p2',
+        'terms.subscription.p3',
+        'terms.subscription.p4',
+        'terms.subscription.p5',
+        'terms.subscription.p6',
+      ]);
+      const rows = layout.sentRows.map((row) => row.id);
+      expect(rows).toEqual(
+        expect.arrayContaining([
+          'subscription',
+          'subscription-payment',
+          'subscription-claim',
+        ]),
+      );
+      expect(rows).not.toContain('membership');
+      expect(rows).not.toContain('payment');
+      expect(keysOf(layout).filter((key) => /membership/.test(key))).toEqual(
+        [],
+      );
+    });
     const values = termsValues();
-    const p1 = LOCALES.map(({ code }) => [
-      code,
-      translate(code, 'terms.membership.p1', values),
-    ]);
-    expect(
-      p1.filter(([, text]) => !text.includes(String(PLUS_MOVE_CREDITS))),
-    ).toEqual([]);
-    expect(
-      LOCALES.filter(({ code }) =>
-        /\{price\}|\$\d/.test(translate(code, 'terms.membership.p1', {})),
-      ),
-    ).toEqual([]);
-    // The positive control: the number is there because the value filled it,
-    // not because the text carries it by hand.
-    expect(translate('en', 'terms.membership.p1', {})).toContain(
-      '{moveCredits}',
+    const graceless = LOCALES.filter(
+      ({ code }) =>
+        !translate(code, 'terms.subscription.p6', values).includes(
+          String(PLUS_OFFLINE_GRACE_DAYS),
+        ),
+    ).map(({ code }) => code);
+    expect(graceless).toEqual([]);
+    // The positive control: the number is there because the value filled
+    // it, not because the text carries it by hand.
+    expect(translate('en', 'terms.subscription.p6', {})).toContain(
+      '{graceDays}',
     );
+    const priced = LOCALES.flatMap(({ code }) =>
+      keysOf(SHOWN)
+        .filter((key) =>
+          /[$€£¥₹]|\bUSD\b|\bEUR\b|\d+[.,]\d\d\b/.test(
+            translate(code, key, values),
+          ),
+        )
+        .map((key) => `${code} ${key}`),
+    );
+    expect(priced).toEqual([]);
   });
 
   /** Every section, and every thing the app sends with when and who sees it. */
@@ -246,21 +282,33 @@ describe('the Plus terms', () => {
    * that came back would contradict "no tracking or analytics" on the same
    * page.
    */
-  it('list nothing sent about how FluidEQ is used, and say there is no tracking', () => {
-    const rows = [...OPEN.sentRows, ...CLOSED.sentRows];
-    expect(
-      rows.filter((row) => /listening|scene-time|engine/.test(row.id)),
-    ).toEqual([]);
-    const told = rows.map((row) => translate('en', row.what));
-    expect(
-      told.filter((what) =>
-        /on your screen|audio engine|how long music/i.test(what),
-      ),
-    ).toEqual([]);
-    // The positive control: the sentence is there to be contradicted.
-    expect(translate('en', 'terms.protect.p4')).toMatch(
-      /no tracking or analytics/,
-    );
+  // Revision 13 (Ivan, 2026-11-13: "solo totales"): nothing about listening
+  // or what is on screen, and the engine only as the one anonymous daily
+  // count, said as exactly that.
+  it('list nothing sent about how FluidEQ is used but the one anonymous engine count', () => {
+    [OPEN, CLOSED].forEach((layout) => {
+      const rows = layout.sentRows;
+      expect(rows.filter((row) => /listening|scene-time/.test(row.id))).toEqual(
+        [],
+      );
+      const told = rows.map((row) => translate('en', row.what));
+      expect(
+        told.filter((what) => /on your screen|how long music/i.test(what)),
+      ).toEqual([]);
+      // The engine: one row, and it promises totals and nothing tied to you.
+      const engine = rows.filter((row) => /engine/.test(row.id));
+      expect(engine.map((row) => row.id)).toEqual(['engine-count']);
+      expect(translate('en', engine[0].who)).toMatch(/only daily totals/i);
+      expect(translate('en', engine[0].who)).toMatch(
+        /nothing ties it to you, your account or your computer/i,
+      );
+    });
+    // The privacy paragraph still says there is no tracking, and names the
+    // one count rather than promising there is none.
+    const p4 = translate('en', 'terms.protect.p4');
+    expect(p4).toMatch(/there is no tracking\./);
+    expect(p4).toMatch(/anonymous totals/);
+    expect(p4).not.toMatch(/no tracking or analytics/);
   });
 
   /**
@@ -279,8 +327,11 @@ describe('the Plus terms', () => {
     ).toBeUndefined();
     expect(CLOSED.sentRows.find((row) => row.id === 'payouts')).toBeUndefined();
     const values = termsValues();
+    // A Plus renewal that "cannot be paid" (revision 15) is a payment by the
+    // member, not to a creator.
+    const paysCreators = /payout|(?<!cannot )be paid|getting paid|money/i;
     const mentions = closed.filter((key) =>
-      /payout|be paid|getting paid|money/i.test(translate('en', key, values)),
+      paysCreators.test(translate('en', key, values)),
     );
     expect(mentions).toEqual([]);
     // The positive control: the open form says all of it, and each twin
@@ -295,12 +346,16 @@ describe('the Plus terms', () => {
       ]),
     );
     expect(
-      opened.filter((key) =>
-        /payout|be paid|getting paid|money/i.test(translate('en', key, values)),
-      ).length,
+      opened.filter((key) => paysCreators.test(translate('en', key, values)))
+        .length,
     ).toBeGreaterThan(0);
+    // And the exception is only the renewal's: a creator who can be paid
+    // still counts.
+    expect(paysCreators.test('can be paid for them through Stripe')).toBe(true);
+    expect(paysCreators.test('If a renewal cannot be paid')).toBe(false);
     const twins = opened.filter((key) => key.endsWith('Payouts'));
-    expect(twins).toHaveLength(5);
+    // The sixth is a suspension's (premium 0105): its held creator money.
+    expect(twins).toHaveLength(6);
     const same = LOCALES.flatMap(({ code }) =>
       twins
         .filter(
@@ -422,9 +477,9 @@ describe('the Plus terms', () => {
   });
 
   /**
-   * Buy Me a Coffee, which takes the payment, requires every account holder
-   * to be 18. Terms that let a younger person join promise a membership the
-   * payment side will not sell.
+   * Eighteen since Buy Me a Coffee took the old membership's payments and
+   * required it, and kept for the Plus subscription: terms that let a
+   * younger person join would be a change of their own.
    */
   it('never admit anyone younger than the payment side allows', () => {
     expect(PLUS_MINIMUM_AGE).toBeGreaterThanOrEqual(18);
@@ -433,8 +488,9 @@ describe('the Plus terms', () => {
   it('ask for an account before showing the terms page', () => {
     mockAccountState = { status: 'signed-out' };
     render(<AccountDialog onClose={jest.fn()} />);
+    // Signed out, the panel is the sign-in (`AccountWelcome`), not the terms.
     expect(
-      screen.getByRole('heading', { name: 'account.title' }),
+      screen.getByRole('heading', { name: 'account.welcome.backTitle' }),
     ).toBeInTheDocument();
     expect(screen.queryByRole('checkbox')).toBeNull();
   });

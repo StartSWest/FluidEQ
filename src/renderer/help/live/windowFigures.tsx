@@ -1,21 +1,22 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
-import { PRODUCT_VERSION } from 'common/branding';
-import LiveFigure from '../../components/LiveFigure';
+import { useCallback, type ReactNode } from 'react';
 import SignalBrandMark from '../../components/SignalBrandMark';
-import SignalBrandName from '../../components/SignalBrandName';
+import Chevron from '../../icons/Chevron';
 import MenuIcon from '../../icons/MenuIcon';
-import { PetArt } from '../../PetArt';
+import VoicingIcon from '../../icons/VoicingIcon';
+import PetCanvas, { TITLEBAR_PET_ART } from '../../pet/PetCanvas';
 import WindowModeSwitch from '../../player/WindowModeSwitch';
 import {
   WorkspaceTabsLeft,
   WorkspaceTabsRight,
 } from '../../shell/WorkspaceTabStrips';
+import type { TTitlebarPlace } from '../../utils/titlebarPlaces';
 import { useTranslation } from '../../utils/I18nContext';
+import WaveformVisualizer from '../../WaveformVisualizer';
+import WordmarkStill from '../../shell/wordmark/WordmarkStill';
+import HelpMusic from './HelpMusic';
 import runsOnMac from '../../utils/platform';
-import { PEAK_WIDEST } from '../../WaveformVisualizer';
-import { WAVEFORM_BLEED } from '../../waveformPaint';
-import signalStill from '../../../../assets/tour/signal-still.png';
 
 /**
  * The window chapter's title bar, drawn by the bar's own parts
@@ -25,10 +26,10 @@ import signalStill from '../../../../assets/tour/signal-still.png';
  * switch are the bar's own components, with the EQ tab lit; the buttons
  * whose components open menus, read the engine or listen to the music — the
  * actions and Help triggers, the creature's button, Windows' three — are
- * their markup, class for class, as `AppTitlebar` draws them. The signal is
- * a still of its drawing, laid where its canvas lies: the meter draws the
- * reader's own sound, and a second meter on the same capture was the bug
- * that put two creatures on one analyser (`AppTitlebar`).
+ * their markup, class for class, as `AppTitlebar` draws them. The signal is the
+ * meter itself, moving with made-up music (`HelpMusic`), which opens no
+ * capture of the reader's output, and without the preset plate over it,
+ * which would read the reader's own preset.
  *
  * The bar's window-width rules apply as they do in the window, so the
  * drawing shows the bar the reader has: names on the tabs on a wide window,
@@ -40,90 +41,62 @@ const nothing = () => undefined;
 /** The actions trigger's glyph, three lines, as `ActionsMenu` draws it. */
 const MENU_LINES = 'M4 7h16M4 12h16M4 17h16';
 
-/** The live signal, as a still of its canvas under its own labels. */
-const SignalStill = () => {
-  const { t } = useTranslation();
-  return (
-    <div className="waveform-visualizer-shell">
-      <button
-        type="button"
-        className="waveform-visualizer waveform-visualizer--fluid is-active"
-      >
-        <span className="waveform-visualizer__meta">
-          <span className="waveform-visualizer__signal">
-            <span className="waveform-visualizer__signal-dot" />
-            {t('waveform.live')}
-          </span>
-          <span className="waveform-visualizer__readout">
-            <LiveFigure
-              className="waveform-visualizer__peak"
-              widest={PEAK_WIDEST}
-            >
-              -0.9 dB
-            </LiveFigure>
-          </span>
+/** The preset playing, on its plate over the meter (`WavePresetMusic`). */
+const PresetPlate = ({ name }: { name: string }) => (
+  <div className="wave-preset">
+    <div className="wave-preset__holder">
+      <button type="button" className="wave-preset__plate">
+        <VoicingIcon className="wave-preset__glyph" />
+        <span className="wave-preset__title">
+          <span className="wave-preset__name">{name}</span>
         </span>
-        <span className="waveform-visualizer__stage">
-          {/* The canvas's own bleed, so the still lies where the drawing
-              does; cropped rather than squeezed where the window makes the
-              meter narrower than the 420px it was taken at. */}
-          <img
-            className="waveform-visualizer__canvas"
-            src={signalStill}
-            alt=""
-            style={{
-              margin: -WAVEFORM_BLEED,
-              width: `calc(100% + ${WAVEFORM_BLEED * 2}px)`,
-              height: `calc(100% + ${WAVEFORM_BLEED * 2}px)`,
-              objectFit: 'cover',
-              objectPosition: 'left center',
-            }}
-          />
-        </span>
-      </button>
-      <button
-        type="button"
-        className="euphoria-pill waveform-visualizer__euphoria"
-        aria-pressed
-      >
-        {t('waveform.rainbow')}
+        <Chevron className="wave-preset__caret" />
       </button>
     </div>
-  );
-};
+  </div>
+);
 
-/** The whole title bar, on the EQ page. */
-const WindowHeaderDrawing = () => {
+/**
+ * The whole title bar, with `place`'s tab lit: What's New stands it over the
+ * window each of its slides walks.
+ */
+export const WindowTitlebar = ({
+  place,
+  preset,
+}: {
+  place: 'eq' | TTitlebarPlace;
+  /** A made-up preset's name, on the plate over the meter; none is drawn. */
+  preset?: string;
+}) => {
   const { t } = useTranslation();
+  const plate = useCallback(
+    (): ReactNode => preset !== undefined && <PresetPlate name={preset} />,
+    [preset],
+  );
   return (
     <header className="workspace-header window-titlebar">
       <div className="window-titlebar__left">
         <div className="workspace-header__identity">
           <SignalBrandMark />
-          <div className="workspace-header__identity-text">
-            <div className="workspace-header__name">
-              <SignalBrandName />
-              {PRODUCT_VERSION && (
-                <span className="workspace-header__version">
-                  v{PRODUCT_VERSION}
-                </span>
-              )}
-            </div>
-          </div>
+          <WordmarkStill />
         </div>
         <WorkspaceTabsLeft
-          activeTab="eq"
+          activeTab={place}
           lastEqTab="eq"
           onSelect={nothing}
           onApproach={nothing}
         />
       </div>
       <div className="titlebar-nav">
-        <SignalStill />
+        {/* The meter itself, moving with made-up music: never the reader's
+            capture, and never the preset plate, which reads their preset. */}
+        <HelpMusic>
+          <WaveformVisualizer overlay={plate} />
+        </HelpMusic>
       </div>
       <div className="window-titlebar__right">
         <WorkspaceTabsRight
-          activeTab="eq"
+          activeTab={place}
           onSelect={nothing}
           onApproach={nothing}
         />
@@ -132,7 +105,7 @@ const WindowHeaderDrawing = () => {
           className="support-pet"
           aria-label={t('support.pet.title')}
         >
-          <PetArt />
+          <PetCanvas art={TITLEBAR_PET_ART} isCelebrating={false} />
         </button>
         <div className="titlebar-instrument">
           <div className="workspace-header__tools actions-menu">
@@ -147,6 +120,13 @@ const WindowHeaderDrawing = () => {
               <span className="status-dot" />
             </button>
           </div>
+          <button
+            type="button"
+            className="workspace-header__tools-trigger capture-key"
+            aria-label={t('forum.capture.key')}
+          >
+            <MenuIcon name="camera" />
+          </button>
           <div className="workspace-header__tools help-menu">
             <button
               type="button"
@@ -194,5 +174,8 @@ const WindowHeaderDrawing = () => {
     </header>
   );
 };
+
+/** The whole title bar, on the EQ page. */
+const WindowHeaderDrawing = () => <WindowTitlebar place="eq" />;
 
 export default WindowHeaderDrawing;

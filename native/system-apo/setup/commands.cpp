@@ -18,6 +18,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "acl.h"
 #include "backup.h"
+#include "capture_slots.h"
 #include "com_registration.h"
 #include "digest.h"
 #include "endpoints.h"
@@ -57,7 +58,9 @@ Slot slot_for(const std::wstring& guid, const FxValues& original) {
   if (learned.has_value()) {
     return *learned;
   }
-  return default_slot_for(original, endpoint_is_combined(guid));
+  const bool combined = endpoint_is_combined(guid);
+  return endpoint_is_capture(guid) ? default_capture_slot_for(original, combined)
+                                   : default_slot_for(original, combined);
 }
 
 /**
@@ -74,8 +77,17 @@ Slot slot_for(const std::wstring& guid, const FxValues& original) {
  * with no slot named — the app enabling it again, an install with
  * `--attach-all` — does not put the engine back where it was never loaded.
  */
-bool attach_one(const std::wstring& guid, std::optional<Slot> named,
-                bool& attached, std::wstring& error) {
+bool attach_as_found(const std::wstring& guid, std::optional<Slot> named,
+                     bool& attached, std::wstring& error) {
+  // Refused before anything is read or recorded: an engine registered as a
+  // post-mix effect on a microphone reports attached and is never once
+  // created. Only a named slot can be one; the defaults never are.
+  if (named.has_value() && !slot_exists_on_capture(*named) &&
+      endpoint_is_capture(guid)) {
+    error = std::wstring(slot_name(*named)) + L" is never created on a "
+            L"microphone, so nothing was changed on " + guid;
+    return false;
+  }
   FxValues before;
   if (!read_fx_values(guid, before, error)) {
     return false;
@@ -113,6 +125,35 @@ bool attach_one(const std::wstring& guid, std::optional<Slot> named,
   }
   attached = is_attached(plan.after, kEngineClsid);
   return true;
+}
+
+/**
+ * The attach, on an output whose own effects somebody switched off as well.
+ *
+ * They go back first and come off again after. Planned against the output
+ * as the switch left it, a move would see a vendor's value this program
+ * removed as a free slot and put the engine in it; and a move out of a list
+ * takes the shadowing lists with it, so the vendor's effects would run again
+ * under a record that says they are off. With them back, the move is the
+ * one `plan_move` already describes, and the switch-off then follows the
+ * engine to wherever it went. A refused or failed attach takes them off
+ * again all the same: the output is left as it was found.
+ */
+bool attach_one(const std::wstring& guid, std::optional<Slot> named,
+                bool& attached, std::wstring& error) {
+  if (!output_own_is_off(guid)) {
+    return attach_as_found(guid, named, attached, error);
+  }
+  if (!restore_output_own_one(guid, error)) {
+    return false;
+  }
+  const bool done = attach_as_found(guid, named, attached, error);
+  std::wstring off_again;
+  if (!suspend_output_own_one(guid, off_again) && done) {
+    error = off_again;
+    return false;
+  }
+  return done;
 }
 
 bool detach_one(const std::wstring& guid, bool& attached,
@@ -195,7 +236,7 @@ void attach_each(const std::vector<std::wstring>& guids,
                  CommandResult& result) {
   for (const std::wstring& guid : guids) {
     if (!endpoint_key_exists(guid)) {
-      fail(result, L"there is no output with the id " + guid);
+      fail(result, L"there is no output or microphone with the id " + guid);
       return;
     }
     EndpointResult one;
@@ -227,7 +268,7 @@ void attach_all_endpoints(const std::vector<std::wstring>& guids,
     EndpointResult one;
     one.guid = guid;
     if (!endpoint_key_exists(guid)) {
-      one.error = L"there is no output with the id " + guid;
+      one.error = L"there is no output or microphone with the id " + guid;
     } else if (!attach_one(guid, slot, one.attached, one.error)) {
       if (one.error.empty()) {
         one.error = L"the output could not be attached";
@@ -255,7 +296,7 @@ bool suspend_apo_one(const std::wstring& guid, bool& attached,
   if (!read_fx_values(guid, before, error)) {
     return false;
   }
-  const FxPlan plan = plan_suspend_apo(before);
+  FxPlan plan = plan_suspend_apo(before);
   if (!plan.changed) {
     // Equalizer APO is not in this output's registration. Nothing is written
     // and nothing is recorded: a record here would restore, on the way back,
@@ -263,14 +304,29 @@ bool suspend_apo_one(const std::wstring& guid, bool& attached,
     attached = false;
     return true;
   }
-  if (!save_apo_off_once(guid, before, error)) {
-    return false;
+  // An output whose own effects are off gets them back for the length of
+  // this: Equalizer APO's record is then of the output with the vendor's
+  // effects on it, whichever of the two switches is undone first.
+  const bool own_off = output_own_is_off(guid);
+  if (own_off) {
+    if (!restore_output_own_one(guid, error) ||
+        !read_fx_values(guid, before, error)) {
+      return false;
+    }
+    plan = plan_suspend_apo(before);
   }
-  if (!write_fx_values(guid, before, plan.after, error)) {
-    return false;
+  bool done = !plan.changed ||
+              (save_apo_off_once(guid, before, error) &&
+               write_fx_values(guid, before, plan.after, error));
+  // Off again whether or not that worked: the output is left as it was
+  // found, bar Equalizer APO.
+  std::wstring off_again;
+  if (own_off && !suspend_output_own_one(guid, off_again) && done) {
+    error = off_again;
+    done = false;
   }
   attached = false;
-  return true;
+  return done;
 }
 
 /**
@@ -285,6 +341,13 @@ bool restore_apo_one(const std::wstring& guid, bool& attached,
   if (!saved.has_value()) {
     attached = false;
     return true;
+  }
+  // The output's own effects first, where they were switched off: that
+  // switch means "only the FluidEQ Engine", and somebody choosing Equalizer
+  // APO has chosen otherwise. Equalizer APO's record is then written over an
+  // output whose vendor's values are all back where it expects them.
+  if (!restore_output_own_one(guid, error)) {
+    return false;
   }
   FxValues current;
   if (!read_fx_values(guid, current, error)) {
@@ -383,7 +446,13 @@ void detach_each(const std::vector<std::wstring>& guids,
     EndpointResult one;
     one.guid = guid;
     one.attached = true;
-    if (!detach_one(guid, one.attached, result.error)) {
+    // A microphone or an output whose own effects were taken off gets them
+    // back first: without the engine and without its maker's processing it
+    // would be left with none, and the switch that took them off leaves
+    // with it. An id has a record in one store at most.
+    if (!restore_mic_own_one(guid, result.error) ||
+        !restore_output_own_one(guid, result.error) ||
+        !detach_one(guid, one.attached, result.error)) {
       result.ok = false;
       result.endpoints.push_back(one);
       return;
@@ -513,9 +582,17 @@ void run_uninstall(const Options& options, CommandResult& result) {
   std::vector<std::wstring> guids = endpoints_with_backups();
   // Also whatever is attached without a backup — a backup file deleted by
   // hand must not leave an effect nobody can take off again.
+  // Microphones too: the engine goes on one only when somebody picks it, and
+  // an uninstall that left it there would leave a mic processed by a program
+  // that is gone.
   std::vector<Endpoint> active;
+  std::vector<Endpoint> microphones;
   std::wstring listed;
-  if (list_render_endpoints(active, listed)) {
+  const bool outputs_listed = list_render_endpoints(active, listed);
+  if (list_capture_endpoints(microphones, listed)) {
+    active.insert(active.end(), microphones.begin(), microphones.end());
+  }
+  if (outputs_listed || !microphones.empty()) {
     for (const Endpoint& endpoint : active) {
       FxValues values;
       std::wstring ignored;
@@ -546,8 +623,29 @@ void run_uninstall(const Options& options, CommandResult& result) {
   // the exit code, and the app logs the per-output reasons.
   CommandResult restored;
   restore_apo_all(restored);
+  // And every microphone's own effects, on the same terms: somebody else's
+  // processing, put back by the program that took it off.
+  CommandResult mics_back;
+  restore_mic_own_all(mics_back);
+  if (!mics_back.ok) {
+    restored.ok = false;
+    restored.error = mics_back.error;
+  }
+  // And every output's, for one whose record outlived its detach above.
+  CommandResult outputs_back;
+  restore_output_own_all(outputs_back);
+  if (!outputs_back.ok) {
+    restored.ok = false;
+    restored.error = outputs_back.error;
+  }
   const bool apo_left_off = !restored.ok;
   for (const EndpointResult& one : restored.endpoints) {
+    result.endpoints.push_back(one);
+  }
+  for (const EndpointResult& one : mics_back.endpoints) {
+    result.endpoints.push_back(one);
+  }
+  for (const EndpointResult& one : outputs_back.endpoints) {
     result.endpoints.push_back(one);
   }
   if (!unregister_engine(result.error)) {
@@ -580,6 +678,8 @@ bool ensure_engine_tree(std::wstring& error) {
   }
   if (!ensure_directory(root) || !ensure_directory(config_dir()) ||
       !ensure_directory(backup_dir()) || !ensure_directory(apo_off_dir()) ||
+      !ensure_directory(mic_own_off_dir()) ||
+      !ensure_directory(output_own_off_dir()) ||
       !ensure_directory(slots_dir())) {
     const unsigned long why = GetLastError();
     error = L"could not create " + root + L": " + describe_error(why);
@@ -590,7 +690,8 @@ bool ensure_engine_tree(std::wstring& error) {
   // it, since each of those replaces what the root just passed down. See
   // `acl.h` for who may do what, and why.
   for (const std::wstring& folder :
-       {parent, root, backup_dir(), apo_off_dir(), slots_dir()}) {
+       {parent, root, backup_dir(), apo_off_dir(), mic_own_off_dir(),
+        output_own_off_dir(), slots_dir()}) {
     if (!take_ownership(folder, error)) {
       return false;
     }
@@ -599,6 +700,8 @@ bool ensure_engine_tree(std::wstring& error) {
       !apply_config_acl(config_dir(), error) ||
       !apply_read_only_acl(backup_dir(), error) ||
       !apply_read_only_acl(apo_off_dir(), error) ||
+      !apply_read_only_acl(mic_own_off_dir(), error) ||
+      !apply_read_only_acl(output_own_off_dir(), error) ||
       !apply_read_only_acl(slots_dir(), error)) {
     return false;
   }
@@ -657,6 +760,24 @@ void run_command(const Options& options, CommandResult& result) {
     suspend_apo_all(result);
   } else if (options.command == L"restore-apo") {
     restore_apo_all(result);
+  } else if (options.command == L"suspend-mic-effects") {
+    // The tree, for the record's folder and its permissions.
+    if (!ensure_engine_tree(result.error)) {
+      result.ok = false;
+      return;
+    }
+    suspend_mic_own(options.guids, result);
+  } else if (options.command == L"restore-mic-effects") {
+    restore_mic_own(options.guids, result);
+  } else if (options.command == L"suspend-output-effects") {
+    // The tree, for the record's folder and its permissions.
+    if (!ensure_engine_tree(result.error)) {
+      result.ok = false;
+      return;
+    }
+    suspend_output_own(options.guids, result);
+  } else if (options.command == L"restore-output-effects") {
+    restore_output_own(options.guids, result);
   } else {
     // The command line parser accepts a closed set and this function handles
     // all of it, so getting here means the two lists have drifted apart. Named

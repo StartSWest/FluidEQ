@@ -17,6 +17,9 @@ import {
   tickets,
 } from './forumState';
 import { markTopicRead, readForumRead, readUpTo } from './forumUnread';
+import { forgetPresetPost } from '../eq/people/communityListing';
+import { forgetGamingPost } from '../games/people/gamingListing';
+import { reportError } from '../utils/logger';
 
 export {
   type IForumState,
@@ -253,6 +256,17 @@ export const watchForumNews = (): (() => void) => {
   };
 };
 
+/**
+ * Who is signed in to GitHub, kept current while something off the Forum's
+ * page needs to know — a community preset's notes, whose Like is pressed in
+ * FluidEQ only when GitHub can be asked. Answers the way to stop.
+ */
+export const watchForumAuth = (): (() => void) => {
+  const release = holdAuth();
+  readAuth().catch(() => undefined);
+  return release;
+};
+
 export const clearForumError = () => publish({ error: undefined });
 
 export const selectBoard = (board: string) => {
@@ -298,6 +312,16 @@ export const backToList = () => {
 };
 
 export const startCompose = () => publish({ view: { kind: 'compose' } });
+
+/**
+ * A new topic for one board, with that board chosen in the rail as well:
+ * a preset's Share (Ivan, 2026-11-20: "pre select preset in the left
+ * pane"). Its list is read too, so Back lands on that board's topics.
+ */
+export const startComposeIn = (board: string) => {
+  publish({ board, search: '', filter: 'all', view: { kind: 'compose' } });
+  loadList().catch(() => undefined);
+};
 
 export const signIn = async (locale: string): Promise<void> => {
   const result = await call(() => bridge()?.forumSignIn?.(locale));
@@ -345,19 +369,20 @@ export const createTopic = async (
   board: string,
   title: string,
   body: string,
-): Promise<boolean> => {
+): Promise<number | undefined> => {
   const result = await call(() =>
     bridge()?.forumCreateTopic?.({ board, title, body }),
   );
   if (!result.ok) {
     publish({ error: failureOf(result) });
-    return false;
+    return undefined;
   }
   publish({ error: undefined, board, search: '', filter: 'all' });
   openTopic(result.value);
   loadList().catch(() => undefined);
   loadBoards().catch(() => undefined);
-  return true;
+  // The new topic's number: a preset posted here keeps it.
+  return result.value;
 };
 
 export const reply = (topicId: string, body: string, replyToId?: string) =>
@@ -377,6 +402,43 @@ export const editTitle = (topicId: string, title: string) =>
 
 export const deletePost = (id: string) =>
   write(() => bridge()?.forumDelete?.(id));
+
+/**
+ * The reader's own preset post deleted, the whole topic (`ipc/forum.ts`,
+ * `forumPresetPosts.ts`). On success it leaves every list on screen at once
+ * — GitHub has already let it go, and the feed follows within minutes on its
+ * own `deleted` event — and the Forum goes back to the list it came from.
+ * Answers the failure for the dialog that asked, which says it in place; the
+ * banner is for what nobody is looking at.
+ */
+export const deleteOwnPreset = async (
+  number: number,
+): Promise<TForumResult<void>> => {
+  const result = await call(() => bridge()?.forumDeletePreset?.(number));
+  if (!result.ok) {
+    return result;
+  }
+  const now = forumNow();
+  const listed = now.topics.some((topic) => topic.number === number);
+  publish({
+    error: undefined,
+    topics: now.topics.filter((topic) => topic.number !== number),
+    total: listed ? Math.max(0, now.total - 1) : now.total,
+    recent: now.recent.filter((topic) => topic.number !== number),
+    ...(now.topic?.number === number ? { topic: undefined } : {}),
+  });
+  if (now.view.kind === 'topic' && now.view.number === number) {
+    backToList();
+  }
+  // Either board's: the number is the discussion's, unique across both.
+  forgetPresetPost(number);
+  forgetGamingPost(number).catch((error: unknown) => {
+    reportError(`Could not forget the deleted Gaming post ${number}`, error);
+  });
+  // The board's count beside its name.
+  loadBoards().catch(() => undefined);
+  return result;
+};
 
 export const markAnswer = (id: string, on: boolean) =>
   write(() => bridge()?.forumMarkAnswer?.(id, on));

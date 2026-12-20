@@ -7,19 +7,63 @@ import {
   PlayerFoldDrawing,
   PlayerMenuDrawing,
 } from './playerFigures';
-import DesktopDialogDrawing from './desktopFigures';
-import DspOverviewDrawing, {
-  DynamicsDrawing,
-  DeEsserDrawing,
-} from './dspFigures';
+import BandDesignsDrawing from './bandDesignsFigure';
+import ConfigDrawing from './configFigure';
+import ConvolutionDrawing from './convolutionFigure';
+import FeaturesDrawing from './featuresFigure';
+import {
+  BandMenuDrawing,
+  EqBandPopoverDrawing,
+  EqEditorDrawing,
+  EqPageDrawing,
+} from './eqPageFigures';
+import { DynamicsDrawing, DeEsserDrawing } from './dspFigures';
+import {
+  CrossfadeDrawing,
+  GameFilterDrawing,
+  NormalizerDrawing,
+} from './dspLevelFigures';
+import DspOverviewDrawing from './dspOverviewFigure';
+import { EqPresetDrawing, EqToneDrawing } from './eqLayerFigures';
+import EngineDialogDrawing from './engineFigure';
+import { DenoiseDrawing, RoomDrawing } from './dspStageFigures';
 import ForumDrawing from './forumFigures';
 import GamingLabDrawing, { GamingPartsDrawing } from './gamingFigures';
 import GamingProfilesDrawing from './gamingProfilesFigure';
+import { LibraryPageDrawing, LibraryRecordDrawing } from './libraryFigures';
+import { LibraryLyricsDrawing } from './libraryPaneFigures';
+import LibraryTagsDrawing from './libraryTagFigure';
+import KaraokeDrawing from './karaokeFigures';
+import KnobEqDrawing from './knobEqFigure';
+import {
+  KaraokeMicDrawing,
+  KaraokeMixDrawing,
+  KaraokeScoreDrawing,
+} from './karaokePanelFigures';
+import MakerDrawing from './makerFigures';
+import { MakerLyricsDrawing, MakerToolsDrawing } from './makerPanelFigures';
+import {
+  GraphSceneDrawing,
+  GraphStyleDrawing,
+  GraphViewMenuDrawing,
+} from './graphFigures';
 import LightingDrawing from './lightingFigures';
 import LookPickerDrawing from './lookFigures';
-import { SceneDrawing, VisualizersDrawing } from './plusFigures';
+import RailDrawing from './railFigures';
+import MicPageDrawing from './micFigures';
+import OnlineMediaDrawing from './onlineFigure';
+import OwnAiDrawing from './ownAiFigure';
+import {
+  PlusOfferDrawing,
+  SceneDrawing,
+  VisualizersDrawing,
+} from './plusFigures';
 import ShareDrawing from './shareFigures';
+import SoundPanelDrawing from './soundPanelFigures';
 import StudioDrawing from './studioFigures';
+import TroubleDrawing from './troubleFigure';
+import HeadphonesDrawing from './headphonesFigure';
+import { AutoEqDrawing, SmartEqDrawing, TuneChatDrawing } from './tuneFigures';
 import WindowHeaderDrawing from './windowFigures';
 
 /**
@@ -37,27 +81,74 @@ import WindowHeaderDrawing from './windowFigures';
  * language and fails on a drawing that throws or a control it cannot find.
  */
 const HELP_LIVE_FIGURES: Readonly<Record<THelpLiveId, ComponentType>> = {
-  'desktop-dialog': DesktopDialogDrawing,
-  'dsp-overview': DspOverviewDrawing,
-  'dsp-dynamics': DynamicsDrawing,
+  'auto-eq': AutoEqDrawing,
+  'config-page': ConfigDrawing,
+  'convolution-page': ConvolutionDrawing,
+  'dsp-crossfade': CrossfadeDrawing,
   'dsp-deesser': DeEsserDrawing,
+  'dsp-denoise': DenoiseDrawing,
+  'dsp-dynamics': DynamicsDrawing,
+  'dsp-gamefilter': GameFilterDrawing,
+  'dsp-knob-eq': KnobEqDrawing,
+  'dsp-normalizer': NormalizerDrawing,
+  'dsp-overview': DspOverviewDrawing,
+  'dsp-room': RoomDrawing,
+  'engine-dialog': EngineDialogDrawing,
+  'eq-band-menu': BandMenuDrawing,
+  'eq-band-popover': EqBandPopoverDrawing,
+  'eq-bands': EqEditorDrawing,
+  'eq-page': EqPageDrawing,
+  'eq-preset-tab': EqPresetDrawing,
+  'eq-tab-row': EqEditorDrawing,
+  'eq-tone-tab': EqToneDrawing,
+  'eqmode-card': SoundPanelDrawing,
+  'eqmode-designs': BandDesignsDrawing,
   'forum-page': ForumDrawing,
   'gallery-scene': SceneDrawing,
   'gaming-lab': GamingLabDrawing,
   'gaming-parts': GamingPartsDrawing,
   'gaming-profiles': GamingProfilesDrawing,
+  'graph-scene': GraphSceneDrawing,
+  'graph-style': GraphStyleDrawing,
+  'graph-view-menu': GraphViewMenuDrawing,
   'header-left': WindowHeaderDrawing,
   'header-right': WindowHeaderDrawing,
+  'headphones-page': HeadphonesDrawing,
+  'karaoke-mic': KaraokeMicDrawing,
+  'karaoke-mix': KaraokeMixDrawing,
+  'karaoke-playlist': KaraokeDrawing,
+  'karaoke-score': KaraokeScoreDrawing,
+  'karaoke-stage': KaraokeDrawing,
+  'library-lyrics': LibraryLyricsDrawing,
+  'library-page': LibraryPageDrawing,
+  'library-queue': LibraryRecordDrawing,
+  'library-record': LibraryRecordDrawing,
+  'library-tags-changes': LibraryTagsDrawing,
+  'library-tags': LibraryTagsDrawing,
   'lighting-page': LightingDrawing,
   'lighting-tuning': LightingDrawing,
   'look-picker': LookPickerDrawing,
-  'player-top': PlayerDrawing,
-  'player-sound': PlayerDrawing,
-  'player-queue': PlayerDrawing,
-  'player-menu': PlayerMenuDrawing,
+  'maker-bar': MakerDrawing,
+  'maker-editor': MakerDrawing,
+  'maker-lyrics': MakerLyricsDrawing,
+  'maker-tools': MakerToolsDrawing,
+  'menu-features': FeaturesDrawing,
+  'mic-page': MicPageDrawing,
+  'online-page': OnlineMediaDrawing,
+  'own-ai': OwnAiDrawing,
   'player-folded': PlayerFoldDrawing,
+  'player-menu': PlayerMenuDrawing,
+  'player-queue': PlayerDrawing,
+  'player-sound': PlayerDrawing,
+  'player-top': PlayerDrawing,
+  'plus-offer': PlusOfferDrawing,
+  'rail-left': RailDrawing,
   'share-page': ShareDrawing,
+  'smart-eq': SmartEqDrawing,
+  'sound-panel': SoundPanelDrawing,
   'studio-bench': StudioDrawing,
+  'tune-chat': TuneChatDrawing,
+  'trouble-notice': TroubleDrawing,
   'visualizers-gallery': VisualizersDrawing,
   'visualizers-rail': VisualizersDrawing,
 };

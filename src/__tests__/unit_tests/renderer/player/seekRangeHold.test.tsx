@@ -45,6 +45,7 @@ const thumb = () => screen.getByRole('slider', { name: 'player.seek' });
 
 /** A press on the line at `toMs`, and the release. */
 const seekTo = (toMs: number) => {
+  fireEvent.pointerDown(thumb());
   fireEvent.change(thumb(), { target: { value: String(toMs) } });
   fireEvent.pointerUp(thumb());
 };
@@ -53,12 +54,40 @@ describe('the song’s line after a seek', () => {
   it('sends the source there once, on the release', () => {
     const onSeek = jest.fn();
     render(line(30_000, { onSeek }));
+    fireEvent.pointerDown(thumb());
     fireEvent.change(thumb(), { target: { value: '90000' } });
     fireEvent.change(thumb(), { target: { value: '120000' } });
     expect(onSeek).not.toHaveBeenCalled();
     fireEvent.pointerUp(thumb());
     expect(onSeek).toHaveBeenCalledTimes(1);
     expect(onSeek).toHaveBeenCalledWith(120_000);
+  });
+
+  // Ivan, 2026-12-07: a drag let go below the line never seeked and left the
+  // thumb frozen there while the song played on to its end.
+  it('sends the source there when the drag is let go off the line', () => {
+    const onSeek = jest.fn();
+    const { rerender } = render(line(30_000, { onSeek }));
+    fireEvent.pointerDown(thumb());
+    fireEvent.change(thumb(), { target: { value: '0' } });
+    fireEvent.pointerUp(document.body);
+    expect(onSeek).toHaveBeenCalledTimes(1);
+    expect(onSeek).toHaveBeenCalledWith(0);
+    // The thumb follows the source again once it is there, to the end.
+    rerender(line(400));
+    rerender(line(SONG_MS));
+    expect(thumb()).toHaveValue(String(SONG_MS));
+  });
+
+  it('sends one seek for one drag, however many ends it hears', () => {
+    const onSeek = jest.fn();
+    render(line(30_000, { onSeek }));
+    fireEvent.pointerDown(thumb());
+    fireEvent.change(thumb(), { target: { value: '90000' } });
+    fireEvent.pointerUp(thumb());
+    fireEvent.blur(thumb());
+    fireEvent.pointerUp(document.body);
+    expect(onSeek).toHaveBeenCalledTimes(1);
   });
 
   it('keeps the thumb where it was put while the source still reports the old place, and follows once it is there', () => {

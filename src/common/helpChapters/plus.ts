@@ -2,7 +2,7 @@
 
 import { type IHelpChapter } from './model';
 
-/** FluidEQ Plus: the account, the gallery, the Studio, the desktop and lighting. */
+/** FluidEQ Plus: the account, the gallery, the Studio, where desktop backgrounds went, and lighting. */
 // The Plus pictures come from the running window at 2560 x 1392 on
 // 2026-09-29, signed in as FluidEQ's maker. The Admin channel only an
 // administrator sees is hidden for them.
@@ -14,31 +14,65 @@ const PLUS_CHAPTERS = [
       {
         // The tab drawn by its own parts (`help/live/plusFigures`) for a
         // made-up member; this figure is its rail and the gallery's first
-        // row. Its still is the 2.0 capture, for the exported guide.
+        // row.
         live: 'visualizers-rail',
         width: 1400,
         height: 440,
-        still: '25-plus-visualizers.png',
+        still: 'help/visualizers-rail.png',
         controls: [
+          // The Store's rows (2.7): Featured, Scenes, Graph styles, Knobs,
+          // Sliders, DSP skins, Window themes, then Yours and Dynamic
+          // lighting under a rule. The Studio,
+          // Scenes' Create scene, is named in the chapter's intro: its line
+          // from the margin ran through the gallery's categories.
           {
-            target: '.community__channel:nth-of-type(1)',
-            name: 'plus.visualizers.title',
+            target: '.community__channel:nth-of-type(2)',
+            name: 'lookStore.place.scenes',
             text: 'help.plus.visualizers',
           },
           {
-            target: '.community__channel:nth-of-type(2)',
-            name: 'studio.title',
-            text: 'help.plus.studio',
+            target: '.community__channel:nth-of-type(6)',
+            name: 'lookStore.place.rack',
+            text: 'help.plus.looks',
           },
           {
-            target: '.community__channel:nth-of-type(3)',
+            target: '.community__channel:nth-of-type(9)',
             name: 'lighting.title',
             text: 'help.plus.lighting',
           },
           {
-            target: '.community__rail-pin',
+            // The shared rail's pin (`StudioRail`) since Scenes moved onto it.
+            target: '.community .studio-rail__pin',
             name: 'plus.rail.collapse',
             text: 'help.plus.fold',
+          },
+        ],
+      },
+      {
+        // Plus at the head of the gallery, for an account without it
+        // (2.6): drawn by the block itself (`PlusOffer`), with no price,
+        // because every price is Stripe's own.
+        live: 'plus-offer',
+        width: 1400,
+        height: 390,
+        frame: '.community__main',
+        caption: 'help.plus.offerCaption',
+        still: 'help/plus-offer.png',
+        controls: [
+          {
+            target: '.plus-offer__title',
+            name: 'subscription.name',
+            text: 'help.plus.offer',
+          },
+          {
+            target: '.plus-offer__get',
+            name: 'subscription.get',
+            text: 'help.plus.get',
+          },
+          {
+            target: '.plus-offer__extra',
+            name: 'help.plus.creditName',
+            text: 'help.plus.credit',
           },
         ],
       },
@@ -56,7 +90,7 @@ const PLUS_CHAPTERS = [
         width: 1400,
         height: 440,
         frame: '.community__main',
-        still: '25-plus-visualizers.png',
+        still: 'help/visualizers-gallery.png',
         controls: [
           {
             target: '.gallery-search',
@@ -69,11 +103,17 @@ const PLUS_CHAPTERS = [
             text: 'help.gallery.sort',
           },
           {
-            // The chips themselves, not the whole row they sit in: a line to
-            // the row's far end pointed at empty space beside them.
-            target: '.gallery-chips .gallery-chip',
+            // The key that opens the categories' panel (Ivan, 2026-12-16:
+            // "B boton y panel").
+            target: '.gallery-category',
             name: 'help.gallery.categoriesName',
             text: 'help.gallery.categories',
+          },
+          {
+            // One key with its menu since 2026-12-17 (the bar on one line).
+            target: '.gallery-app',
+            name: 'plus.gallery.app',
+            text: 'help.gallery.app',
           },
           {
             target: '.gallery-card:first-child',
@@ -81,21 +121,11 @@ const PLUS_CHAPTERS = [
             text: 'help.gallery.card',
           },
           {
-            target: '.gallery-toolbar__own .button',
+            // Create scene's arrow, which opens the scenes the member made
+            // (Ivan, 2026-12-17: they left the bar for that menu).
+            target: '.gallery-create__more',
             name: 'plus.gallery.mine',
             text: 'help.gallery.mine',
-          },
-          {
-            target: '.wallpaper-status .button:nth-of-type(1)',
-            name: 'wallpaper.manage',
-            text: 'help.gallery.manage',
-          },
-          {
-            // "Stop" with one monitor playing, "Stop all" with more: the
-            // drawing has one.
-            target: '.wallpaper-status .button:nth-of-type(2)',
-            name: 'wallpaper.stop',
-            text: 'help.gallery.stop',
           },
         ],
       },
@@ -107,17 +137,12 @@ const PLUS_CHAPTERS = [
         height: 1020,
         frame: '.community__main',
         caption: 'help.gallery.sceneCaption',
-        still: '26-plus-scene.png',
+        still: 'help/gallery-scene.png',
         controls: [
           {
             target: '.gallery-scene__actions > .button:first-child',
             name: 'plus.scene.play',
             text: 'help.gallery.play',
-          },
-          {
-            target: '.wallpaper-scene-action',
-            name: 'wallpaper.action',
-            text: 'help.gallery.desktop',
           },
           {
             target: '.gallery-scene__inspect .button',
@@ -140,13 +165,12 @@ const PLUS_CHAPTERS = [
       {
         // The bench drawn by its own parts (`help/live/studioFigures`) for a
         // made-up project, the work tabs open on What it hears and the chat
-        // beside the stage; the rail is the Visualizers figures'. Its still
-        // is the 2.0 capture, for the exported guide.
+        // beside the stage; the rail is the Visualizers figures'.
         live: 'studio-bench',
         width: 1400,
         height: 834,
         frame: '.community__main',
-        still: '31-plus-studio.png',
+        still: 'help/studio-bench.png',
         controls: [
           {
             target: '.studio-projects',
@@ -190,54 +214,12 @@ const PLUS_CHAPTERS = [
     ],
   },
   {
+    // Desktop backgrounds left FluidEQ for FluidWallpapers (Ivan,
+    // 2026-12-04). The chapter stays, with no figure, so a reader who looks
+    // for a wallpaper in the guide is told where it went.
     id: 'desktop',
     group: 'plus',
-    figures: [
-      {
-        // The dialog drawn by its own frame, stage and choices
-        // (`help/live/desktopFigures`) for three made-up monitors. Its still
-        // is the 2.0 capture, for the exported guide.
-        live: 'desktop-dialog',
-        width: 900,
-        height: 760,
-        frame: '.wallpaper-dialog',
-        still: '27-desktop-dialog.png',
-        controls: [
-          {
-            // The monitor tiles the line describes, not the "All monitors"
-            // box above them, which is where this pointed until 1.7.5.
-            target: '.wallpaper-stage',
-            name: 'wallpaper.monitors',
-            text: 'help.desktop.monitors',
-          },
-          {
-            target: '.wallpaper-motion__option--music',
-            name: 'wallpaper.motion.music',
-            text: 'help.desktop.music',
-          },
-          {
-            target: '.wallpaper-motion__option--calm',
-            name: 'wallpaper.motion.calm',
-            text: 'help.desktop.calm',
-          },
-          {
-            target: '.wallpaper-dialog__setting:nth-child(3)',
-            name: 'wallpaper.follow',
-            text: 'help.desktop.follow',
-          },
-          {
-            target: '.wallpaper-dialog__setting:nth-child(4)',
-            name: 'wallpaper.pauseOnBattery',
-            text: 'help.desktop.battery',
-          },
-          {
-            target: '.dialog-frame__actions > .button:last-child',
-            name: 'wallpaper.start',
-            text: 'help.desktop.start',
-          },
-        ],
-      },
-    ],
+    figures: [],
   },
   {
     id: 'lighting',
@@ -249,12 +231,11 @@ const PLUS_CHAPTERS = [
         // still, in two figures: the page whole is nearly as tall as it is
         // wide, and drawn whole on a 1280 x 800 window it came out a third
         // of the column wide. This one is the switch, the scene and the desk.
-        // Both stills are the 2.0 capture, for the exported guide.
         live: 'lighting-page',
         width: 1400,
         height: 560,
         frame: '.lighting-hero',
-        still: '29-plus-lighting.png',
+        still: 'help/lighting-page.png',
         controls: [
           {
             target: '.lighting-switch',
@@ -279,7 +260,7 @@ const PLUS_CHAPTERS = [
         width: 1400,
         height: 740,
         frame: '.lighting-columns',
-        still: '29-plus-lighting.png',
+        still: 'help/lighting-tuning.png',
         controls: [
           {
             // The device rows, not the whole card. Their line tells of the

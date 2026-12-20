@@ -5,13 +5,21 @@ import {
   sanitizeDisplayText,
   type IMemberLookRef,
 } from './memberScenes';
+import { readSceneCamera, type ISceneCameraLimits } from './sceneCamera';
+import { SCENE_CONTRACT_VERSION } from './sceneUniformContract';
+import { isWallpaperKind, type TSceneKind } from './sceneKind';
 import {
   isPremiumLookId,
   packIdOfLook,
   premiumLookId,
   type TLocalizedName,
 } from './scenePacks';
-import { readVersionNote } from './sceneVersionNote';
+import {
+  noteIn,
+  readVersionNote,
+  readVersionNotes,
+  type TVersionNotes,
+} from './sceneVersionNote';
 
 /** Reserved catalogue identity, never a member account. */
 export const FLUIDEQ_CREATOR_ID = '00000000-0000-4000-8000-000000000001';
@@ -42,31 +50,66 @@ export const likedSceneOf = (lookId: string): IMemberLookRef | undefined =>
 
 /**
  * The categories a member files a scene under, in the order they are offered.
- * The server holds the same list (`gallery_categories()` in migration 0012 and
- * `publish-member-scene`); a new one is added to all three in one release.
+ * The server holds the same list (`gallery_categories()`, 0012 to 0154, and
+ * `publish-member-scene`); a new one is added to all three in one release,
+ * with its words for the chat (`sceneCategoryGuide.ts`).
  */
 export const PLUS_CATEGORIES = [
+  'spectrums',
+  'music',
   'nature',
-  'cities',
-  'space',
+  'seasons',
   'water',
+  'cities',
+  'cozy',
+  'still-life',
+  'space',
+  'sci-fi',
+  'fantasy',
+  'characters',
+  'anime',
+  'animals',
+  'party',
+  'travel',
   'fire-light',
   'retro-games',
-  'animals',
+  'minimal',
   'abstract',
   'worlds-3d',
+  'other',
 ] as const;
 
 export type TPlusCategory = (typeof PLUS_CATEGORIES)[number];
+
+/** How many of a list's scenes each category holds, every category named. */
+export type TCategoryCounts = Record<TPlusCategory, number>;
 
 export const isPlusCategory = (value: unknown): value is TPlusCategory =>
   typeof value === 'string' &&
   (PLUS_CATEGORIES as readonly string[]).includes(value);
 
-export type TGallerySort = 'liked' | 'week' | 'new';
+/**
+ * How the gallery is ordered. The last three need a server that knows when a
+ * scene was first published (`firstPublishedAt`): `week-new` is the scenes
+ * first published in the last seven days, `week-updated` the older scenes
+ * with a new version in them, `added` the scenes the most members added
+ * (Ivan, 2026-11-12: "This week: new" and "This week: updates", and "Most
+ * used").
+ */
+export const GALLERY_SORTS = [
+  'liked',
+  'week',
+  'new',
+  'week-new',
+  'week-updated',
+  'added',
+] as const;
+
+export type TGallerySort = (typeof GALLERY_SORTS)[number];
 
 export const isGallerySort = (value: unknown): value is TGallerySort =>
-  value === 'liked' || value === 'week' || value === 'new';
+  typeof value === 'string' &&
+  (GALLERY_SORTS as readonly string[]).includes(value);
 
 /** Rows asked for at a time; the server answers at most a hundred. */
 export const GALLERY_PAGE_SIZE = 60;
@@ -80,12 +123,29 @@ export interface IGalleryQuery {
   authorId?: string;
   query?: string;
   sort: TGallerySort;
+  /**
+   * Leave out what this member can already play — owned, given or their own
+   * ("Not mine yet", Ivan 2026-11-12).
+   */
+  notMine?: boolean;
+  /**
+   * Only scenes of this type (fluideq-premium 0130); absent, every type.
+   */
+  kind?: TSceneKind;
   offset?: number;
 }
 
 export interface IGalleryScene {
   /** The signed FluidEQ collection, delivered through the official pack store. */
   official?: boolean;
+  /**
+   * A scene from one of FluidEQ's helper accounts (premium 0121, Ivan
+   * 2026-11-25: "whatever comes from that account is also Original"): shown
+   * as FluidEQ's own, with its name, mark, badge and page. Never `official`
+   * as well: underneath it is a member scene, signed with the member key, run
+   * under the member rules and fetched by its author's id.
+   */
+  fromFluidEQ?: boolean;
   /** The id the look picker uses once it is added. */
   lookId: string;
   authorId: string;
@@ -114,16 +174,68 @@ export interface IGalleryScene {
   /** What its maker wrote about the current version (fluideq-premium 0026). */
   versionNote?: string;
   /**
+   * The same in every language it was written in, `versionNote` its English
+   * (fluideq-premium 0108); absent for a version published before.
+   */
+  versionNotes?: TVersionNotes;
+  /**
    * The first version it was published at. A current version past it is an
    * update rather than the scene arriving; absent from a server before 0026.
    */
   firstVersion?: number;
+  /**
+   * When the scene first went out, as the server wrote it. Null where the
+   * server keeps no such time for a scene; absent altogether from a server
+   * that does not know it, which is how the app tells it may not ask for
+   * the week's new and updated scenes.
+   */
+  firstPublishedAt?: string | null;
+  /**
+   * How far its viewer may turn and zoom it: the pack's own `camera`, which
+   * the listing carries so a card can say the scene is 3D before anybody owns
+   * it. Absent for a scene that cannot be moved, and from a server that does
+   * not send it yet.
+   */
+  camera?: ISceneCameraLimits;
+  /**
+   * A general live wallpaper made in FluidWallpapers rather than a scene
+   * made for FluidEQ (fluideq-premium 0130). Absent for FluidEQ's, and for
+   * every row from a server before the type, where every scene is FluidEQ's.
+   */
+  wallpaper?: true;
+  /**
+   * What the scene was written against (one numbering for FluidEQ and
+   * FluidWallpapers; 10 is FluidWallpapers' overlays), where the listing
+   * says it: official scenes (fluideq-premium 0169). Absent for a member's
+   * scene, whose contract is inside its signed pack.
+   */
+  contract?: number;
 }
 
-/** One earlier version of a scene, as `scene_version_history` lists it. */
+/**
+ * Whether FluidEQ draws a scene whole. Its own always; a FluidWallpapers
+ * scene only once the listing says it was written against no more than
+ * FluidEQ draws (Ivan, 2026-12-16: "so it seems fluidwallaper scenes not
+ * showing in here? we need a filter to show them"). Past that it would play
+ * without its overlays, unlike its picture; with no contract said it is not
+ * known, and is left out.
+ */
+export const sceneDrawnHere = (
+  scene: Pick<IGalleryScene, 'wallpaper' | 'contract'>,
+): boolean =>
+  !scene.wallpaper ||
+  (scene.contract !== undefined && scene.contract <= SCENE_CONTRACT_VERSION);
+
+/**
+ * One version of a scene, as `scene_version_history` lists it. History only:
+ * a scene plays its latest version, and only that one is on the server
+ * (Ivan, 2026-11-28).
+ */
 export interface IGalleryVersion {
   version: number;
   note?: string;
+  /** `note` in every language it was written in (fluideq-premium 0108). */
+  notes?: TVersionNotes;
   publishedAt: string;
 }
 
@@ -257,6 +369,31 @@ export const readSecondCategory = (
 ): { category2?: TPlusCategory } =>
   isPlusCategory(value) && value !== first ? { category2: value } : {};
 
+/**
+ * What a row is filed under, or undefined for one that says nothing.
+ *
+ * `categories` is what its maker chose (the server's 0152); `category` and
+ * `category2` beside it never say one newer than the first nine, for the
+ * apps that drop a row over a word they do not know, as this one did until
+ * `spectrums`. So the first is read here, and a word this app does not know
+ * either is passed over: a scene is filed under what is left, or as abstract,
+ * and is always in the gallery.
+ */
+export const readCategories = (
+  row: Record<string, unknown>,
+): { category: TPlusCategory; category2?: TPlusCategory } | undefined => {
+  const said = Array.isArray(row.categories)
+    ? row.categories
+    : [row.category, row.category2];
+  const [category, second] = said.filter(isPlusCategory);
+  if (category) {
+    return { category, ...readSecondCategory(second, category) };
+  }
+  return said.some((word) => typeof word === 'string' && word !== '')
+    ? { category: 'abstract' }
+    : undefined;
+};
+
 /** A maker's display name as a row carries it: cleaned and bounded, or null. */
 export const readAuthorName = (value: unknown): string | null =>
   sanitizeDisplayText(value)?.slice(0, MAX_AUTHOR_NAME) || null;
@@ -286,13 +423,18 @@ export const parseGalleryRow = (value: unknown): IGalleryScene | undefined => {
   if (official !== (authorId === FLUIDEQ_CREATOR_ID)) {
     return undefined;
   }
+  const fromFluidEQ = !official && value.fluideq_helper === true;
   const names = readNames(value.names);
   const swatch = readSwatch(value.swatch);
   const version = readCount(value.version);
   const likes = readCount(value.likes);
   const likesWeek = readCount(value.likes_week);
   const adds = readCount(value.adds);
+  const filed = readCategories(value);
   const updatedAt = readDate(value.updated_at);
+  // Read as the pack's own is, so the card and the scene agree on whether it
+  // moves; a value that lets the camera move nowhere is no camera.
+  const camera = readSceneCamera(value.camera);
   if (
     !names ||
     !swatch ||
@@ -301,20 +443,24 @@ export const parseGalleryRow = (value: unknown): IGalleryScene | undefined => {
     likesWeek === undefined ||
     adds === undefined ||
     !updatedAt ||
-    !isPlusCategory(value.category)
+    !filed
   ) {
     return undefined;
   }
   return {
     lookId: official ? premiumLookId(sceneId) : lookId,
     ...(official ? { official: true } : {}),
+    ...(fromFluidEQ ? { fromFluidEQ: true } : {}),
     authorId,
     sceneId,
-    authorName: official ? 'FluidEQ' : readAuthorName(value.author_name),
-    authorHandle: official ? 'fluideq' : readAuthorHandle(value.author_handle),
+    authorName:
+      official || fromFluidEQ ? 'FluidEQ' : readAuthorName(value.author_name),
+    authorHandle:
+      official || fromFluidEQ
+        ? 'fluideq'
+        : readAuthorHandle(value.author_handle),
     version,
-    category: value.category,
-    ...readSecondCategory(value.category2, value.category),
+    ...filed,
     names,
     swatch,
     hasPhoto: value.has_photo === true,
@@ -325,18 +471,44 @@ export const parseGalleryRow = (value: unknown): IGalleryScene | undefined => {
     liked: value.liked === true,
     added: value.added === true,
     ...readVersionFields(value, version),
+    ...readFirstPublished(value),
+    ...(camera ? { camera } : {}),
+    // FluidEQ's own scenes have a type too (fluideq-premium 0132): an
+    // official publisher can publish a wallpaper from FluidWallpapers, and
+    // reading every official row as FluidEQ's showed one as made for FluidEQ
+    // (Ivan, 2026-11-29). A server before 0132 answers 'fluideq' for them.
+    ...(isWallpaperKind(value.kind) ? { wallpaper: true } : {}),
+    ...readContract(value.contract),
   };
+};
+
+/** `contract`: a whole number from 1, or absent (a member's row, an older listing). */
+const readContract = (value: unknown): Pick<IGalleryScene, 'contract'> =>
+  typeof value === 'number' && Number.isInteger(value) && value >= 1
+    ? { contract: value }
+    : {};
+
+/** `first_published_at`: a time, null, or absent from an older server. */
+const readFirstPublished = (
+  value: Record<string, unknown>,
+): Pick<IGalleryScene, 'firstPublishedAt'> => {
+  if (!('first_published_at' in value)) {
+    return {};
+  }
+  return { firstPublishedAt: readDate(value.first_published_at) ?? null };
 };
 
 /** The version columns 0026 adds, kept only when they make sense together. */
 const readVersionFields = (
   value: Record<string, unknown>,
   version: number,
-): Pick<IGalleryScene, 'versionNote' | 'firstVersion'> => {
+): Pick<IGalleryScene, 'versionNote' | 'versionNotes' | 'firstVersion'> => {
   const note = readVersionNote(value.version_note);
+  const notes = note ? readVersionNotes(value.version_notes) : undefined;
   const first = readCount(value.first_version);
   return {
     ...(note ? { versionNote: note } : {}),
+    ...(notes ? { versionNotes: notes } : {}),
     ...(first && first <= version ? { firstVersion: first } : {}),
   };
 };
@@ -354,7 +526,13 @@ export const parseVersionRow = (
   if (!version || !publishedAt || note === undefined) {
     return undefined;
   }
-  return { version, publishedAt, ...(note ? { note } : {}) };
+  const notes = note ? readVersionNotes(value.notes) : undefined;
+  return {
+    version,
+    publishedAt,
+    ...(note ? { note } : {}),
+    ...(notes ? { notes } : {}),
+  };
 };
 
 /** One row of `my_scene_version_floors`, or nothing when it is not one. */
@@ -384,6 +562,7 @@ export const parsePublishedRow = (
   const version = readCount(value.version);
   const likes = readCount(value.likes);
   const adds = readCount(value.adds);
+  const filed = readCategories(value);
   const publishedAt = readDate(value.published_at);
   const updatedAt = readDate(value.updated_at);
   if (
@@ -395,15 +574,14 @@ export const parsePublishedRow = (
     adds === undefined ||
     !publishedAt ||
     !updatedAt ||
-    !isPlusCategory(value.category)
+    !filed
   ) {
     return undefined;
   }
   return {
     sceneId,
     version,
-    category: value.category,
-    ...readSecondCategory(value.category2, value.category),
+    ...filed,
     names,
     swatch,
     likes,
@@ -419,4 +597,19 @@ export const parsePublishedRow = (
 export const cleanGalleryQuery = (value: unknown): string | undefined => {
   const text = sanitizeDisplayText(value);
   return text ? text.slice(0, MAX_GALLERY_QUERY) : undefined;
+};
+
+/**
+ * A version's line as a reader sees it: their language's, or English, the
+ * one every line has (Ivan, 2026-11-12). Undefined for no line.
+ */
+export const versionLineIn = (
+  line: string | undefined,
+  lines: TVersionNotes | undefined,
+  locale: string,
+): string | undefined => {
+  if (lines) {
+    return noteIn(lines, locale);
+  }
+  return line;
 };

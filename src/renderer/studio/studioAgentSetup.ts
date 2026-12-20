@@ -22,19 +22,21 @@ export const agentSetup = (
   assistant: TAgentAssistant,
   url: string,
   key: string,
+  /** What the assistant knows the server as: one name per door. */
+  name = 'fluideq',
 ): string => {
   switch (assistant) {
     case 'claude':
-      return `claude mcp add --transport http --scope user fluideq ${url} --header "Authorization: Bearer ${key}"`;
+      return `claude mcp add --transport http --scope user ${name} ${url} --header "Authorization: Bearer ${key}"`;
     case 'codex':
-      return `[mcp_servers.fluideq]
+      return `[mcp_servers.${name}]
 url = "${url}"
 http_headers = { "Authorization" = "Bearer ${key}" }`;
     case 'other':
     default:
       return `{
   "mcpServers": {
-    "fluideq": {
+    "${name}": {
       "type": "http",
       "url": "${url}",
       "headers": { "Authorization": "Bearer ${key}" }
@@ -59,4 +61,5 @@ export const shownAgentSetup = (
   assistant: TAgentAssistant,
   url: string,
   key: string,
-): string => agentSetup(assistant, url, shownKey(key));
+  name = 'fluideq',
+): string => agentSetup(assistant, url, shownKey(key), name);

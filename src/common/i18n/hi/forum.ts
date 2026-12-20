@@ -22,12 +22,26 @@ const forum = {
   'forum.board.polls': 'पोल',
   'forum.board.qa': 'Q&A',
   'forum.board.showAndTell': 'शोकेस',
+  'forum.board.tips': 'टिप्स और ट्रिक्स',
+  'forum.board.support': 'FluidEQ का साथ दें',
+  'forum.board.presets': 'प्रीसेट',
   'forum.boardDescription.announcements': 'निर्माता की ओर से ख़बरें',
   'forum.boardDescription.general': 'FluidEQ से जुड़ी कोई भी बात',
   'forum.boardDescription.ideas': 'इसे आगे क्या करना चाहिए',
   'forum.boardDescription.polls': 'आगे क्या आए, इस पर वोट करें',
   'forum.boardDescription.qa': 'पूछें, और काम आए जवाब को चिह्नित करें',
   'forum.boardDescription.showAndTell': 'ऐसी ट्यूनिंग जिस पर आपको गर्व है',
+  'forum.boardDescription.tips': 'ऐसी सुविधाएँ जो स्क्रीन पर नहीं दिखतीं',
+  'forum.boardDescription.support': 'FluidEQ को आगे बढ़ाने में मदद करें',
+  'forum.boardDescription.presets': 'एक क्लिक में जोड़ने लायक प्रीसेट',
+  'reading.textSize.label': 'टेक्स्ट का आकार',
+  'reading.textSize.smaller': 'छोटा टेक्स्ट',
+  'reading.textSize.larger': 'बड़ा टेक्स्ट',
+  'reading.textSize.smallerKeys': 'छोटा टेक्स्ट (Ctrl −)',
+  'reading.textSize.largerKeys': 'बड़ा टेक्स्ट (Ctrl +)',
+  'reading.textSize.reset': 'टेक्स्ट का आकार {percent}। वापस 100% पर',
+  'reading.textSize.resetKeys': 'वापस 100% पर (Ctrl 0)',
+  'reading.textSize.now': 'टेक्स्ट का आकार {percent}',
   'forum.board.issues': 'इश्यू',
   'forum.boardDescription.issues':
     'GitHub पर बताई गई समस्याएँ, और हर एक की स्थिति',
@@ -79,6 +93,7 @@ const forum = {
   'forum.topic.replies': 'जवाब: {count}',
   'forum.topic.votes': 'वोट: {count}',
   'forum.topic.answered': 'जवाब मिला',
+  'forum.topic.pinned': 'पिन किया गया',
   'forum.topic.locked': 'लॉक',
 
   'forum.backTo': '{board} पर वापस',
@@ -118,6 +133,11 @@ const forum = {
   'forum.composer.replyPlaceholder': 'जवाब लिखें…',
   'forum.composer.replyingTo': '@{login} को जवाब',
   'forum.composer.hint': 'Markdown चलता है · {keys} से पोस्ट करें',
+  'forum.composer.postOnGithub': 'इसके बजाय GitHub पर पोस्ट करें',
+  'forum.composer.copiedForGithub':
+    'कॉपी हो गया। इसे GitHub पर चिपकाएँ, जहाँ आप तस्वीरें जोड़ सकते हैं।',
+  'forum.composer.picturesOnGithub':
+    'यहाँ तस्वीरें नहीं जोड़ी जा सकतीं। इसके बजाय GitHub पर पोस्ट करें दबाएँ: आपका लिखा कॉपी हो जाएगा और थ्रेड GitHub पर खुलेगा, जहाँ आप तस्वीर चिपका सकते हैं।',
   'forum.composer.imagesHint': 'तस्वीरें और फ़ाइलें GitHub पर जोड़ी जाती हैं।',
   'forum.composer.postReply': 'जवाब पोस्ट करें',
   'forum.composer.posting': 'पोस्ट हो रहा है…',
@@ -146,6 +166,10 @@ const forum = {
     'बताएँ कि आप क्या करना चाह रहे थे। विचार से ज़्यादा यही तय करता है कि वह बनेगा या नहीं।',
   'forum.compose.guidance.showAndTell':
     'GitHub पर अपना .fluideq एक्सपोर्ट जोड़ें, ताकि दूसरे ठीक वही सुन सकें जो आप सुनते हैं।',
+  'forum.compose.guidance.tips':
+    'हर विषय में एक ट्रिक। बताएँ कि वह कहाँ है और क्या दबाना है, और ज़रूरत हो तो GitHub पर एक तस्वीर जोड़ें।',
+  'forum.compose.guidance.presets':
+    'हर विषय में एक प्रीसेट। बताएँ कि यह किस लिए है और आपने इसे किस पर सुना; प्रीसेट नीचे संलग्न है।',
 
   'forum.error.network':
     'फ़ोरम तक नहीं पहुँच सके। कनेक्शन जाँचें और फिर कोशिश करें।',
@@ -161,6 +185,17 @@ const forum = {
     'वह विषय अब मौजूद नहीं है — शायद उसे हटा दिया गया या कहीं और ले जाया गया।',
   'forum.error.rejected': 'GitHub ने इसे अस्वीकार कर दिया।',
   'forum.error.unconfigured': 'यह बिल्ड GitHub में साइन इन नहीं कर सकता।',
+  'forum.error.unavailable':
+    'अभी प्रीसेट नहीं हटाए जा सकते। बाद में फिर कोशिश करें।',
+  'forum.error.name_taken':
+    'समुदाय में इस नाम का प्रीसेट पहले से है। अपने प्रीसेट को अलग नाम दें और फिर से पोस्ट करें।',
+  'forum.presetDelete.title': 'यह प्रीसेट फ़ोरम से हटाएँ?',
+  'forum.presetDelete.body':
+    '“{name}” सभी के लिए हट जाएगा, उसकी पसंद और जवाबों के साथ, और उसका fluideq.com लिंक इसे नहीं खोलेगा। इसे पूर्ववत नहीं किया जा सकता।',
+  'forum.presetDelete.kept':
+    'जिन्होंने इसे पहले ही जोड़ लिया है, उनकी कॉपी उनके पास रहेगी, और यह आपके अपने प्रीसेट में बना रहेगा।',
+  'forum.presetDelete.action': 'प्रीसेट हटाएँ',
+  'forum.presetDelete.deleting': 'हटाया जा रहा है…',
   'forum.error.dismiss': 'बंद करें',
 
   'forum.signInPage.successTitle': 'आप साइन इन हो गए हैं',
@@ -172,6 +207,16 @@ const forum = {
   'forum.signInPage.cancelledTitle': 'साइन इन रद्द किया गया',
   'forum.signInPage.cancelledBody':
     'कुछ भी नहीं बदला गया। आप यह टैब बंद कर सकते हैं।',
+  // The titlebar camera: the window pictured for a forum topic.
+  'forum.capture.key': 'FluidEQ की तस्वीर साझा करें',
+  'forum.capture.title': 'यह तस्वीर फ़ोरम पर साझा करें',
+  'forum.capture.alt': 'FluidEQ की ली गई तस्वीर',
+  'forum.capture.body':
+    'तस्वीर आपके क्लिपबोर्ड पर है। नया विषय खोलिए और वहाँ {paste} से चिपकाइए: फ़ोरम GitHub पर है, जो तस्वीर रखता है।',
+  'forum.capture.public':
+    'पहले देख लीजिए: पोस्ट होने के बाद इसे कोई भी देख सकता है।',
+  'forum.capture.post': 'नया विषय खोलें',
+  'forum.capture.failed': 'तस्वीर नहीं ली जा सकी।',
 } as const;
 
 export default forum;

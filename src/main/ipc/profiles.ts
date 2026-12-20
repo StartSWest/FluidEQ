@@ -32,6 +32,7 @@ import {
 import { ErrorCode } from '../../common/errors';
 import ChannelEnum from '../../common/channels';
 import { toTone } from '../../common/tone';
+import { toPunch } from '../../common/punch';
 import { isRestrictedPresetName } from '../../common/utils';
 import {
   deletePreset,
@@ -71,6 +72,7 @@ import { IOutputFormatChange, createOutputFormats } from '../outputFormat';
 import { readRoomHeadText } from '../roomHead';
 import type { IMainSession } from '../mainSession';
 import putPresetInState from '../presetIntoState';
+import { isWriteTemporary } from '../asyncWriter';
 import { ROOM_HEADS } from '../../common/dsp/chain';
 import {
   createProfileMutationListener,
@@ -196,6 +198,16 @@ export interface IProfilesIpcDeps {
    * Device Selector can be run long after it.
    */
   guardAgainstApo: (devices: readonly IAudioDevice[]) => Promise<void>;
+  /**
+   * One of an output's profiles was renamed. A game holding that output
+   * keeps the name of the profile to give back (`renameMusic`), and has to
+   * learn the new one.
+   */
+  onProfileRenamed?: (
+    deviceId: string,
+    oldName: string,
+    newName: string,
+  ) => Promise<void>;
 }
 
 /** Where an answer goes: a request's own event, or a push to the window. */
@@ -295,6 +307,7 @@ export const registerProfilesIpc = (deps: IProfilesIpcDeps): IProfilesIpc => {
         session.outputDspOverrides?.delete(session.activeAudioDeviceId);
         session.outputStateOverrides?.delete(session.activeAudioDeviceId);
         state.eqCuts = baseline.eqCuts;
+        state.punch = toPunch(baseline.punch);
         state.trebleDesigns = baseline.trebleDesigns;
         state.eqPhase = baseline.eqPhase;
         state.curvePhase = baseline.curvePhase;
@@ -368,7 +381,11 @@ export const registerProfilesIpc = (deps: IProfilesIpcDeps): IProfilesIpc => {
     try {
       const dir = activeBaselineDir(profileRequestDeviceId(arg?.[0]));
       const names = fs.existsSync(dir)
-        ? fs.readdirSync(dir).filter((name) => !isAutomaticPresetName(name))
+        ? fs
+            .readdirSync(dir)
+            .filter(
+              (name) => !isAutomaticPresetName(name) && !isWriteTemporary(name),
+            )
         : [];
       const reply: TSuccess<string[]> = { result: names };
       event.reply(channel, reply);
@@ -553,6 +570,7 @@ export const registerProfilesIpc = (deps: IProfilesIpcDeps): IProfilesIpc => {
         oldName,
         newName,
       );
+      await deps.onProfileRenamed?.(owner.deviceId, oldName, newName);
       await saveDeviceProfileSettings(deviceProfileSettings, userDataDir);
       if (owner.checkCurrent()) {
         await handleUpdate(event, channel);
@@ -582,7 +600,10 @@ export const registerProfilesIpc = (deps: IProfilesIpcDeps): IProfilesIpc => {
       const fileNames: string[] = fs.existsSync(dir)
         ? fs
             .readdirSync(dir)
-            .filter((fileName) => !isAutomaticPresetName(fileName))
+            .filter(
+              (fileName) =>
+                !isAutomaticPresetName(fileName) && !isWriteTemporary(fileName),
+            )
         : [];
       log.info(`Fetched ${fileNames.length} files`);
       const reply: TSuccess<string[]> = { result: fileNames };
@@ -784,7 +805,11 @@ export const registerProfilesIpc = (deps: IProfilesIpcDeps): IProfilesIpc => {
       current,
       names: fs
         .readdirSync(presetDirForDevice(deviceId))
-        .filter((name) => !isAutomaticPresetName(name) || name === current)
+        .filter(
+          (name) =>
+            !isWriteTemporary(name) &&
+            (!isAutomaticPresetName(name) || name === current),
+        )
         .sort(),
     };
   });

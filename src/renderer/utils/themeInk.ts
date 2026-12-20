@@ -55,7 +55,7 @@ export const EDGE_CONTRAST = {
 } as const;
 
 /** The three tiers of text: what is read, what explains, what hints. */
-const TEXT_CONTRAST = {
+export const TEXT_CONTRAST = {
   '--text-primary': 7,
   '--text-muted': 5.8,
   '--text-faint': 4.8,
@@ -81,24 +81,24 @@ const DISABLED_OPACITY_MIN = 0.45;
 const DISABLED_OPACITY_MAX = 0.8;
 
 /**
- * Every control's edge — a field, a button, a select, a switch's track, any
- * outline the hand acts on: the accent's light at a share of full
- * (`$border-field`, and `$border-control` is the same line). Never under the
- * preset picker's 42%, which every control was asked to match (Ivan,
- * 2026-09-27: "same color as preset select"); more only where a light shade
- * needs it to reach 2.2:1. It was a floor of 13% here while the shared
- * mixins drew a fixed 42%, so one page's controls came in two edges.
+ * Every control's edge at rest — a field, a button, a select, a switch's
+ * track, any outline the hand acts on: the accent's light at a share of full
+ * (`$edge-rest`). 24% on Ocean, 2.0:1 against the card, softer than the 42%
+ * every control used to wear (Ivan, 2026-11-17, choosing the one control
+ * theme): at 42% a row of quiet controls was as loud as the lit one beside
+ * it, whose edge is the accent at 62%. More only where a light shade needs
+ * it to reach 2.0:1.
  */
-const FIELD_EDGE_CONTRAST = 2.2;
-const FIELD_EDGE_SHARE_MIN = 0.42;
+const FIELD_EDGE_CONTRAST = 2;
+const FIELD_EDGE_SHARE_MIN = 0.24;
 
 /**
- * The same edge under the pointer (`$border-field-hover`): the preset
- * picker's 70%, or the share that reaches 3.2:1 where a light shade needs
+ * The same edge under the pointer (`$edge-hover`): half the accent's light,
+ * 4.5:1 on Ocean, or the share that reaches 3.2:1 where a light shade needs
  * more — a clear step over the edge at rest at every shade.
  */
 const FIELD_EDGE_HOVER_CONTRAST = 3.2;
-const FIELD_EDGE_HOVER_SHARE_MIN = 0.7;
+const FIELD_EDGE_HOVER_SHARE_MIN = 0.5;
 
 /**
  * The dim tier, for what is decorative or a unit beside a value (`$text-dim`):
@@ -109,6 +109,39 @@ const DIM_CONTRAST = 3;
 const DIM_SHARE_MIN = 0.38;
 /** `$edge-tint`, the cool white the hairlines and the dim tier are made of. */
 export const EDGE_TINT = '#d6e9f7';
+
+/**
+ * WHICH WAY THE WINDOW'S INK RUNS. Every theme shade is a dark window with
+ * light ink. A light surface the listener or a scene picks (Ivan,
+ * 2026-11-17: "depending on the setting, the app needs to color white or
+ * dark") turns it round: the same inks, solved to the same contrasts, toward
+ * black instead of white (`pickedWindow.ts`). One set of names for both, on
+ * `:root`, so every stylesheet follows the switch without knowing about it.
+ *
+ * - `edge` is `$edge-tint`: what the hairlines, the mists, the dim tier and
+ *   the graph's rules are made of.
+ * - `ink` is `$ink`: the strongest ink, white on a dark window - a value, a
+ *   title, a glyph on a pane.
+ * - `text` are where each tier starts before it is moved, only as far as it
+ *   has to, to reach its contrast.
+ */
+export interface IInkSet {
+  readonly edge: string;
+  readonly ink: string;
+  readonly text: Readonly<Record<keyof typeof SHIPPED_TEXT, string>>;
+  readonly toward: 'white' | 'black';
+}
+
+/** The ink every theme shade wears: light, as it shipped. */
+export const LIGHT_INK: IInkSet = {
+  edge: EDGE_TINT,
+  ink: '#ffffff',
+  text: SHIPPED_TEXT,
+  toward: 'white',
+};
+
+/** What a light window wears on `:root`, beside the theme's own inks. */
+export const WINDOW_INK_ATTRIBUTE = 'data-window-ink';
 
 /**
  * The graph's ruled paper (`GridLine`, `graphPaper.ts`): the decades and the
@@ -123,17 +156,26 @@ const RULE_CONTRAST = {
   '--rule-minor': 1.22,
 } as const;
 
-export type TInkToken =
-  | keyof typeof TEXT_CONTRAST
-  | '--disabled-opacity'
-  | '--field-edge-share'
-  | '--field-edge-hover-share'
-  | '--text-dim-share'
-  | keyof typeof RULE_CONTRAST;
+/** Every ink `inkTokens` solves, in the order it writes them. */
+export const INK_TOKENS = [
+  '--text-primary',
+  '--text-muted',
+  '--text-faint',
+  '--disabled-opacity',
+  '--field-edge-share',
+  '--field-edge-hover-share',
+  '--text-dim-share',
+  '--rule-major',
+  '--rule-minor',
+  '--edge-tint',
+  '--ink',
+] as const;
 
-type TRgb = readonly [number, number, number];
+export type TInkToken = (typeof INK_TOKENS)[number];
 
-const rgbOf = (text: string): TRgb => {
+export type TRgb = readonly [number, number, number];
+
+export const rgbOf = (text: string): TRgb => {
   const parsed = parseCssColour(text);
   if (!parsed) {
     throw new Error(`Not a colour the ink can be solved on: ${text}`);
@@ -141,10 +183,10 @@ const rgbOf = (text: string): TRgb => {
   return parsed.rgb;
 };
 
-const lumOf = (rgb: TRgb) => luminance(rgb.map(toLinear));
+export const lumOf = (rgb: TRgb) => luminance(rgb.map(toLinear));
 
 /** `ink` at `alpha` over `ground`, blended as the browser blends: in sRGB. */
-const over = (ink: TRgb, alpha: number, ground: TRgb): TRgb => [
+export const over = (ink: TRgb, alpha: number, ground: TRgb): TRgb => [
   ink[0] * alpha + ground[0] * (1 - alpha),
   ink[1] * alpha + ground[1] * (1 - alpha),
   ink[2] * alpha + ground[2] * (1 - alpha),
@@ -185,10 +227,17 @@ export const cardHexOf = (floor: string, pane: string): string =>
  * own colour — the sound pane, the player's bar, the Studio's cards — came
  * out under their target there: 1.73:1 on Black for a 1.8 edge.
  */
-export const groundOf = (floor: string, pane: string): TRgb => {
+export const groundOf = (
+  floor: string,
+  pane: string,
+  ink: IInkSet['toward'] = 'white',
+): TRgb => {
   const card = cardOf(floor, pane);
   const own = rgbOf(pane);
-  return lumOf(own) > lumOf(card) ? own : card;
+  // Light ink is hardest to read on the lighter of the two, dark ink on the
+  // darker: whichever is the worst for this ink is the one solved on.
+  const ownIsLighter = lumOf(own) > lumOf(card);
+  return ownIsLighter === (ink === 'white') ? own : card;
 };
 
 /**
@@ -212,10 +261,15 @@ export const edgeOn = (
 ): string => rgbaFor(rgbOf(edge), ground, EDGE_CONTRAST[token]);
 
 /**
- * `shipped`, lifted toward white along its own hue only as far as it has to
- * go to reach `target` on `ground`; unchanged where it already does.
+ * `shipped`, moved along its own hue toward `toward` only as far as it has
+ * to go to reach `target` on `ground`; unchanged where it already does.
  */
-const textOn = (shipped: string, ground: TRgb, target: number): string => {
+export const textOn = (
+  shipped: string,
+  ground: TRgb,
+  target: number,
+  toward: IInkSet['toward'] = 'white',
+): string => {
   const groundLum = lumOf(ground);
   const reach = (lab: ILab) =>
     contrast(lumOf(rgbOf(labToHex(lab))), groundLum) >= target;
@@ -223,49 +277,47 @@ const textOn = (shipped: string, ground: TRgb, target: number): string => {
   if (reach(start)) {
     return shipped;
   }
-  // Toward white: the colour thins as the lightness rises, so the top of the
-  // range is white itself rather than a tinted near-white out of gamut.
+  // The colour thins as the lightness nears the end it moves to, so the end
+  // of the range is white or black itself rather than a tinted near-white or
+  // near-black out of gamut.
+  const end = toward === 'white' ? 1 : 0;
   const at = (l: number): ILab => {
-    const keep = (1 - l) / Math.max(1 - start.l, 1e-6);
+    const keep = Math.abs(end - l) / Math.max(Math.abs(end - start.l), 1e-6);
     return { l, a: start.a * keep, b: start.b * keep };
   };
-  if (!reach(at(1))) {
-    return '#ffffff';
+  if (!reach(at(end))) {
+    return toward === 'white' ? '#ffffff' : '#000000';
   }
-  let low = start.l;
-  let high = 1;
+  // `near` never reaches, `far` always does; the answer is the reaching
+  // lightness closest to where the colour started.
+  let near = start.l;
+  let far = end;
   for (let step = 0; step < 24; step += 1) {
-    const middle = (low + high) / 2;
+    const middle = (near + far) / 2;
     if (reach(at(middle))) {
-      high = middle;
+      far = middle;
     } else {
-      low = middle;
+      near = middle;
     }
   }
-  return labToHex(at(high));
+  return labToHex(at(far));
 };
 
-/** Every ink that is not an edge, solved on `ground` (`groundOf`). */
+/**
+ * Every ink that is not an edge, solved on `ground` (`groundOf`), in the
+ * window's ink `set`: light for every theme shade, dark on a light window.
+ */
 export const inkTokens = (
   ground: TRgb,
   accentLight: string,
+  set: IInkSet = LIGHT_INK,
 ): Record<TInkToken, string> => {
+  const tier = (token: keyof typeof TEXT_CONTRAST) =>
+    textOn(set.text[token], ground, TEXT_CONTRAST[token], set.toward);
   const text = {
-    '--text-primary': textOn(
-      SHIPPED_TEXT['--text-primary'],
-      ground,
-      TEXT_CONTRAST['--text-primary'],
-    ),
-    '--text-muted': textOn(
-      SHIPPED_TEXT['--text-muted'],
-      ground,
-      TEXT_CONTRAST['--text-muted'],
-    ),
-    '--text-faint': textOn(
-      SHIPPED_TEXT['--text-faint'],
-      ground,
-      TEXT_CONTRAST['--text-faint'],
-    ),
+    '--text-primary': tier('--text-primary'),
+    '--text-muted': tier('--text-muted'),
+    '--text-faint': tier('--text-faint'),
   };
   const disabled = Math.min(
     DISABLED_OPACITY_MAX,
@@ -282,13 +334,11 @@ export const inkTokens = (
     FIELD_EDGE_HOVER_SHARE_MIN,
     opacityFor(rgbOf(accentLight), ground, FIELD_EDGE_HOVER_CONTRAST),
   );
-  const dim = Math.max(
-    DIM_SHARE_MIN,
-    opacityFor(rgbOf(EDGE_TINT), ground, DIM_CONTRAST),
-  );
+  const edge = rgbOf(set.edge);
+  const dim = Math.max(DIM_SHARE_MIN, opacityFor(edge, ground, DIM_CONTRAST));
   const percent = (share: number) => `${Number((share * 100).toFixed(1))}%`;
   const rule = (token: keyof typeof RULE_CONTRAST) =>
-    rgbaFor(rgbOf(EDGE_TINT), ground, RULE_CONTRAST[token]);
+    rgbaFor(edge, ground, RULE_CONTRAST[token]);
   return {
     ...text,
     '--disabled-opacity': String(Number(disabled.toFixed(3))),
@@ -297,5 +347,7 @@ export const inkTokens = (
     '--text-dim-share': percent(dim),
     '--rule-major': rule('--rule-major'),
     '--rule-minor': rule('--rule-minor'),
+    '--edge-tint': set.edge,
+    '--ink': set.ink,
   };
 };

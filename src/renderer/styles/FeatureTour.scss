@@ -21,6 +21,16 @@ it under the terms of the GNU General Public License version 3 or later.
 @use 'tour-release21';
 @use 'tour-release22';
 @use 'tour-release23';
+@use 'tour-release24';
+@use 'tour-release24b';
+@use 'tour-release25';
+@use 'tour-release25b';
+@use 'tour-signed';
+@use 'tour-lit';
+@use 'tour-getplus';
+@use 'tour-themes';
+@use 'tour-live26';
+@use 'tour-walk';
 @use 'tour-film';
 @use 'tour-walkthrough';
 @use 'tour-miniature';
@@ -29,6 +39,26 @@ it under the terms of the GNU General Public License version 3 or later.
 // closes back onto it. Above the support dialog (1400) and every notice.
 .feature-tour-backdrop {
   @include dialog.backdrop(1425);
+}
+
+// No scrollbar in a picture. The pages a slide draws (`TourLiveFigure`, the
+// walks' `WalkFigure`) are the app's own, with its scrolling columns, and
+// inert: no hand ever scrolls them, so a bar there is never a control, only
+// width taken from the page. Where a column's content stood near its
+// height, the bar an overflow brought took its width, the column's plots
+// and lines grew shorter, the overflow went and the bar with it, and back,
+// over and over (Ivan, 2026-12-15: "the what new flickers due the scroll
+// showing and hiding", and "only inside whats new"). Measured in the help
+// harness at 1500 x 900 and 2000 x 1125, the Library's, the Gaming Lab's
+// and Auto EQ's columns came and went, and the side column's and the rail's
+// stood in the picture throughout. In these pictures no bar is drawn and
+// none takes room; what overflows is still clipped where the app clips it.
+// The app's own pages and the slide's scroller keep theirs.
+:is(.tour-walk__drawing, .tour-live__drawing) {
+  &,
+  * {
+    scrollbar-width: none;
+  }
 }
 
 // Two thirds of the window wide, and two thirds tall wherever that is 780px
@@ -44,12 +74,17 @@ it under the terms of the GNU General Public License version 3 or later.
 // column's proportions (`_tour-showcase.scss`) fit all thirteen new slides in
 // all ten languages there. Taller windows keep two thirds, where the extra
 // height would only be empty stage.
+//
+// From 2.6 a little more room at the sizes most windows have (look A, Ivan
+// 2026-11-25: a live picture of the page under the words): up to 1060 wide
+// and 680 tall in a 1280 x 800 window, where two thirds left the picture a
+// strip. Larger windows keep two thirds.
 .dialog-frame.feature-tour {
   @include dialog.size(
-    max(66vw, min(920px, 100vw - #{$spacing-l} * 2)),
+    max(66vw, min(1060px, 100vw - #{$spacing-l} * 2)),
     calc(100vh - #{$spacing-l} * 2)
   );
-  height: max(66vh, min(72vh, 780px), min(600px, 100vh - #{$spacing-l} * 2));
+  height: max(66vh, min(86vh, 680px), min(600px, 100vh - #{$spacing-l} * 2));
 
   // The slide's type scale, one unit everything on the stage is a multiple of.
   --tour-unit: #{tour-miniature.$tour-unit-size};
@@ -140,7 +175,7 @@ it under the terms of the GNU General Public License version 3 or later.
   place-items: center;
 
   .is-active & {
-    color: $surface-base;
+    color: $on-accent;
     border-color: transparent;
     background: $secondary-default;
   }
@@ -238,14 +273,6 @@ it under the terms of the GNU General Public License version 3 or later.
   gap: $spacing-s;
   cursor: pointer;
   user-select: none;
-}
-
-.feature-tour__check {
-  width: 14px;
-  height: 14px;
-  margin: 0;
-  accent-color: $secondary-default;
-  cursor: pointer;
 }
 
 // A link, not a button: it is the way to the longer document, and it must
@@ -435,7 +462,7 @@ it under the terms of the GNU General Public License version 3 or later.
   display: grid;
   width: calc(var(--tour-unit) * 2);
   height: calc(var(--tour-unit) * 2);
-  color: $surface-base;
+  color: $on-accent;
   border-radius: 50%;
   background: $secondary-default;
   font-size: calc(var(--tour-unit) * 0.95);
@@ -509,7 +536,7 @@ it under the terms of the GNU General Public License version 3 or later.
   margin: 0;
   place-items: center;
   padding: calc(var(--tour-unit) * 0.6);
-  border: 1px solid rgba($edge-tint, 0.1);
+  border: 1px solid color-mix(in srgb, $edge-tint 10%, transparent);
   border-radius: $radius-l;
   background: color-mix(in srgb, $surface-well 70%, transparent);
 }
@@ -519,6 +546,13 @@ it under the terms of the GNU General Public License version 3 or later.
   .tour-slide--share,
   .tour-slide--feature {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  // The maker's photo on the last page (`SupportSlide`) would be the row left
+  // under the text, a strip across his forehead; his face stays in the
+  // signature beside his name.
+  .tour-slide__art.support-slide__portrait {
+    display: none;
   }
 }
 

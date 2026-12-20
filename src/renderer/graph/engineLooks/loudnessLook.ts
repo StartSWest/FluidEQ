@@ -14,6 +14,7 @@ import {
   DIAL_RINGS,
   DIAL_RING_INK,
   DIAL_UPRIGHT_INK,
+  DIAL_DAY_WELL,
   DIAL_WELL,
   FAINT_INK,
   SCALE_BRACKET_INK,
@@ -28,7 +29,7 @@ import {
 } from '../analysis/loudnessPanel';
 import { advanceLoudness } from '../analysis/loudnessView';
 import { levelOfDb } from '../analysis/stereoReading';
-import { cssInkGlsl } from './analysisGlsl';
+import { cssInkGlsl, inkGlsl } from './analysisGlsl';
 import type { IEngineAnalysisLook } from './analysisLookTypes';
 import {
   LINE_FLOATS,
@@ -54,9 +55,13 @@ import { setLookVector, sizeLookData } from './lookInput';
 
 const f = (value: number) => value.toFixed(6);
 
-/** The dial's well, from its middle to its rim, as a GLSL function. */
-const wellGlsl = (): string => {
-  const inks = DIAL_WELL.map(([at, ink]) => [at, cssInkGlsl(ink)] as const);
+/** A well's stops as a GLSL function `name`, each ink through `toGlsl`. */
+const wellOf = (
+  name: string,
+  stops: readonly (readonly [number, string])[],
+  toGlsl: (ink: string) => string,
+): string => {
+  const inks = stops.map(([at, ink]) => [at, toGlsl(ink)] as const);
   const between = inks.slice(1).map(([at, ink], index) => {
     const [fromAt, fromInk] = inks[index];
     return `  if (u <= ${f(at)}) {
@@ -66,11 +71,23 @@ const wellGlsl = (): string => {
     return vec4(mix(a.rgb, b.rgb, t), mix(a.a, b.a, t));
   }`;
   });
-  return `vec4 loudnessWell(float u) {
+  return `vec4 ${name}(float u) {
 ${between.join('\n')}
   return ${inks[inks.length - 1][1]};
 }`;
 };
+
+/**
+ * The dial's well, from its middle to its rim, as a GLSL function: by the
+ * window's ink on a dark window (`DIAL_WELL`), and the white disc a light
+ * window has instead (`DIAL_DAY_WELL`), chosen by `lookOnLight`.
+ */
+const wellGlsl = (): string =>
+  `${wellOf('loudnessNightWell', DIAL_WELL, inkGlsl)}
+${wellOf('loudnessDayWell', DIAL_DAY_WELL, cssInkGlsl)}
+vec4 loudnessWell(float u) {
+  return lookOnLight() ? loudnessDayWell(u) : loudnessNightWell(u);
+}`;
 
 const TICKS = BAR_TICKS.map((db) => f(levelOfDb(db)));
 
@@ -78,13 +95,14 @@ const GLSL = `
 uniform sampler2D uLookLines;
 
 const float RING_ALPHA = ${f(DIAL_RING_INK.alpha)};
-const vec4 ARM = ${cssInkGlsl(DIAL_ARM_INK)};
-const vec4 UPRIGHT = ${cssInkGlsl(DIAL_UPRIGHT_INK)};
-const vec4 TRACK = ${cssInkGlsl(SCALE_TRACK_INK)};
+// The window's ink, which follows a light window (inkGlsl).
+#define ARM ${inkGlsl(DIAL_ARM_INK)}
+#define UPRIGHT ${inkGlsl(DIAL_UPRIGHT_INK)}
+#define TRACK ${inkGlsl(SCALE_TRACK_INK)}
 const vec4 TROUBLE = ${cssInkGlsl(SCALE_TROUBLE_INK)};
-const vec4 BRACKET = ${cssInkGlsl(SCALE_BRACKET_INK)};
-const vec4 FAINT = ${cssInkGlsl(FAINT_INK)};
-const vec4 BAR_TRACK = ${cssInkGlsl(BAR_TRACK_INK.ink)};
+#define BRACKET ${inkGlsl(SCALE_BRACKET_INK)}
+#define FAINT ${inkGlsl(FAINT_INK)}
+#define BAR_TRACK ${inkGlsl(BAR_TRACK_INK.ink)}
 
 ${wellGlsl()}
 
@@ -169,7 +187,7 @@ vec4 loudnessCopy(vec4 picture, vec2 p, vec2 uv, int copy) {
   ${SCALE_MARKS.map((value) => `marks = max(marks, loudnessMark(q, q.x - (scaleLeft + ${f((value + 1) / 2)} * scaleWidth), scaleTop + scaleHeight + 1.0, scaleTop + scaleHeight + 4.0));`).join('\n  ')}
   picture = lookOver(picture, lookPaint(FAINT.rgb, FAINT.a * presence * marks));
   float needle = scaleLeft + (uLook[7].x + 1.0) * 0.5 * scaleWidth;
-  picture = lookOver(picture, lookPaint(vec3(1.0), presence * lookFill(lookBox(q, vec2(needle - 1.5, scaleTop - 2.0), vec2(needle + 1.5, scaleTop + scaleHeight + 2.0), 1.5))));
+  picture = lookOver(picture, lookPaint(uWindowInk, presence * lookFill(lookBox(q, vec2(needle - 1.5, scaleTop - 2.0), vec2(needle + 1.5, scaleTop + scaleHeight + 2.0), 1.5))));
 
   // The two level bars, each with its peak mark and the scale under it.
   float barLeft = t1.w;
@@ -186,7 +204,7 @@ vec4 loudnessCopy(vec4 picture, vec2 p, vec2 uv, int copy) {
     float mark = row == 0 ? uLook[8].z : uLook[8].w;
     if (mark > 0.004) {
       float at = barLeft + barWidth * clamp(mark, 0.0, 1.0);
-      picture = lookOver(picture, lookPaint(vec3(1.0), ${f(BAR_MARK_ALPHA)} * presence * lookFill(lookBox(q, vec2(at - 1.0, top), vec2(at + 1.0, top + barHeight), 0.0))));
+      picture = lookOver(picture, lookPaint(uWindowInk, ${f(BAR_MARK_ALPHA)} * presence * lookFill(lookBox(q, vec2(at - 1.0, top), vec2(at + 1.0, top + barHeight), 0.0))));
     }
     float ticks = loudnessMark(q, loudnessTicks(q.x, barLeft, barWidth), top + barHeight + 1.0, top + barHeight + 3.0);
     picture = lookOver(picture, lookPaint(FAINT.rgb, FAINT.a * ${f(BAR_TICK_ALPHA)} * presence * ticks));

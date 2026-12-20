@@ -4,7 +4,9 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
+import type { CSSProperties } from 'react';
 import KaraokeMakerTimingSliders from './KaraokeMakerTimingSliders';
+import makerNoticeLingerSeconds from './makerNoticeLinger';
 import KaraokeMakerWordInspector from './KaraokeMakerWordInspector';
 import KaraokeMakerSelectionInfo from './KaraokeMakerSelectionInfo';
 import KaraokeMakerEditTools from './KaraokeMakerEditTools';
@@ -18,14 +20,20 @@ import {
 import makerProgressView from './makerProgressView';
 import KaraokeMakerToolbar from './KaraokeMakerToolbar';
 import KaraokeMakerWizard from './KaraokeMakerWizard';
+import {
+  karaokeMakerLyricSyncKind,
+  karaokeMakerLyricSyncPlan,
+} from '../../common/karaoke/makerProject';
 import KaraokeMakerHeader from './KaraokeMakerHeader';
 import KaraokeMakerNavigator from './KaraokeMakerNavigator';
+import KaraokeMakerPitchScroller from './KaraokeMakerPitchScroller';
 import KaraokeMakerCaptureCoach from './KaraokeMakerCaptureCoach';
 import KaraokeMakerFloatingPanel from './KaraokeMakerFloatingPanel';
 import KaraokeMakerPreview from './KaraokeMakerPreview';
 import KaraokeMakerInspector from './KaraokeMakerInspector';
 import KaraokeMakerAnalysisPanels from './KaraokeMakerAnalysisPanels';
 import CompactFrame from '../components/CompactFrame';
+import { DockedNotice } from '../components/NoticeDock';
 import MenuIcon from '../icons/MenuIcon';
 import KaraokeMakerConfirmDialog from './KaraokeMakerConfirmDialog';
 import KaraokeMakerLyricsDialog from './KaraokeMakerLyricsDialog';
@@ -33,6 +41,9 @@ import KaraokeMakerWhisperConsent from './KaraokeMakerWhisperConsent';
 import { type IKaraokeMakerProps } from './KaraokeMaker';
 import { type TKaraokeMakerEditor } from './useKaraokeMakerEditor';
 import { type TKaraokeMakerTools } from './useKaraokeMakerTools';
+import { type useMakerSongSave } from './useMakerLibrarySong';
+import KaraokeMakerSongReplaceDialog from './KaraokeMakerSongReplaceDialog';
+import { KaraokeLiveValue } from './karaokeLiveValue';
 
 interface IKaraokeMakerViewProps extends Pick<
   IKaraokeMakerProps,
@@ -49,12 +60,14 @@ interface IKaraokeMakerViewProps extends Pick<
   | 'onSeek'
   | 'onToggleFullScreen'
   | 'onVocalLevel'
-  | 'playheadMs'
+  | 'playhead'
   | 'stemFocus'
   | 'vocalLevel'
 > {
   editor: TKaraokeMakerEditor;
   tools: TKaraokeMakerTools;
+  /** "Save to song", only for a karaoke that came from the Library. */
+  songSave?: ReturnType<typeof useMakerSongSave>;
 }
 
 /**
@@ -79,9 +92,10 @@ const KaraokeMakerView = ({
   onSeek,
   onToggleFullScreen,
   onVocalLevel,
-  playheadMs,
+  playhead,
   stemFocus,
   vocalLevel,
+  songSave,
 }: IKaraokeMakerViewProps) => {
   const {
     t,
@@ -144,7 +158,7 @@ const KaraokeMakerView = ({
     setIsPitchPanReady,
     isCanvasPanning,
     isCanvasScrubbing,
-    visualPlayheadMs,
+    scrubAuditionAnchorMs,
     lineEntryIndex,
     lineEntryCapture,
     setLineEntryCapture,
@@ -199,6 +213,12 @@ const KaraokeMakerView = ({
     onCanvasPointerUp,
     resetLyricZoom,
     resizeViewport,
+    headerHeight,
+    pitchWindow,
+    zoomPitch,
+    panPitch,
+    showPitchWindow,
+    fitPitch,
   } = editor;
   const {
     clearLyrics,
@@ -271,7 +291,7 @@ const KaraokeMakerView = ({
     <KaraokeMakerWordInspector
       selectedToken={selectedToken}
       tokens={tokens}
-      playheadMs={playheadMs}
+      playhead={playhead}
       isProcessing={lyricsProcessing}
       controlId={controlId}
       onMoveSelection={moveLyricsEditorSelection}
@@ -292,7 +312,7 @@ const KaraokeMakerView = ({
       detachSelectedNotes={detachSelectedNotes}
       noteAudition={noteAudition}
       noteKindLabel={noteKindLabel}
-      playheadMs={playheadMs}
+      playhead={playhead}
       project={project}
       renderTimingSliders={renderSelectedWordTimingSliders}
       selectedNote={selectedNote}
@@ -343,7 +363,7 @@ const KaraokeMakerView = ({
       <KaraokeMakerStems
         instrumental={effectiveInstrumental}
         vocals={stemVocalsFile}
-        playheadMs={playheadMs}
+        playhead={playhead}
         durationMs={effectiveDurationMs}
         onSeek={onSeek}
         isPlaying={isPlaying}
@@ -483,6 +503,9 @@ const KaraokeMakerView = ({
           }}
           onSkip={() => setWizardOpen(false)}
           onHide={() => setWizardOpen(false)}
+          lyricSync={karaokeMakerLyricSyncKind(
+            karaokeMakerLyricSyncPlan(project),
+          )}
           language={project.lyrics.language}
           onLanguage={(language) =>
             commit((current) => ({
@@ -523,6 +546,8 @@ const KaraokeMakerView = ({
         issues={issues}
         onApply={onApply}
         onClose={onClose}
+        onSaveToSong={songSave?.saveToSong}
+        isSavingToSong={songSave?.save.state === 'busy'}
         onToggleFullScreen={onToggleFullScreen}
         project={project}
         redo={redo}
@@ -533,65 +558,85 @@ const KaraokeMakerView = ({
       />
 
       <div ref={canvasHostRef} className="karaoke-maker__canvas-host">
-        <canvas
-          ref={canvasRef}
-          className={`karaoke-maker__canvas${
-            handPanMode ? ' is-hand-pan' : ''
-          }${
-            isPitchPanReady ? ' is-pitch-pan-ready' : ''
-          }${isCanvasPanning ? ' is-panning' : ''}${
-            isCanvasScrubbing ? ' is-scrubbing' : ''
-          }${noteEditMode === 'select' ? ' is-note-selecting' : ''}${
-            noteEditMode === 'paint' ? ' is-note-painting' : ''
-          }${
-            hoveredEditHandle?.behavior === 'move' ? ' is-note-move-ready' : ''
-          }${
-            hoveredEditHandle?.behavior === 'resize-start' ||
-            hoveredEditHandle?.behavior === 'resize-end'
-              ? ' is-note-resize-ready'
-              : ''
-          }`}
-          // NO NATIVE TOOLTIP ON THE EDITING SURFACE.
-          //
-          // A `title` on the canvas means the browser pops a yellow box under
-          // the pointer after a second of stillness — over the one element
-          // somebody rests the pointer on constantly while deciding where to
-          // drag a note. It covered the notes it was describing, and it could
-          // not be styled or placed. The instruction is still on screen: it is
-          // rendered as the status line under the canvas, which is where the
-          // mode already says what the current tool does.
-          aria-label={canvasInteractionHint}
-          onPointerDown={onCanvasPointerDown}
-          onPointerMove={onCanvasPointerMove}
-          onPointerUp={onCanvasPointerUp}
-          onPointerCancel={onCanvasPointerUp}
-          onPointerLeave={() => {
-            if (!gesture.drag.current) {
-              setHoveredEditHandle(undefined);
-              setIsPitchPanReady(false);
-            }
-          }}
-        />
-        <KaraokeMakerNavigator
-          durationMs={effectiveDurationMs}
-          viewportStartMs={viewStartMs}
-          viewportDurationMs={visibleViewDurationMs}
-          playheadMs={visualPlayheadMs}
-          waveform={project.analysis.waveform}
-          notes={project.melody.notes}
-          minimumViewportMs={minimumViewDurationMs}
-          maximumViewportMs={maximumViewDurationMs}
-          follow={followViewport}
-          positionLabel={t('karaoke.maker.songPosition')}
-          previousLabel={t('karaoke.maker.previousView')}
-          nextLabel={t('karaoke.maker.nextView')}
-          followLabel={t('karaoke.lyrics.follow')}
-          resetZoomLabel={t('karaoke.maker.resetZoom')}
-          onMove={moveViewport}
-          onResize={resizeViewport}
-          onFollow={followPlayhead}
-          onResetZoom={resetLyricZoom}
-        />
+        <div className="karaoke-maker__canvas-stage">
+          <canvas
+            ref={canvasRef}
+            id={`${controlId}-canvas`}
+            className={`karaoke-maker__canvas${
+              handPanMode ? ' is-hand-pan' : ''
+            }${
+              isPitchPanReady ? ' is-pitch-pan-ready' : ''
+            }${isCanvasPanning ? ' is-panning' : ''}${
+              isCanvasScrubbing ? ' is-scrubbing' : ''
+            }${noteEditMode === 'select' ? ' is-note-selecting' : ''}${
+              noteEditMode === 'paint' ? ' is-note-painting' : ''
+            }${
+              hoveredEditHandle?.behavior === 'move'
+                ? ' is-note-move-ready'
+                : ''
+            }${
+              hoveredEditHandle?.behavior === 'resize-start' ||
+              hoveredEditHandle?.behavior === 'resize-end'
+                ? ' is-note-resize-ready'
+                : ''
+            }`}
+            // NO NATIVE TOOLTIP ON THE EDITING SURFACE.
+            //
+            // A `title` on the canvas means the browser pops a yellow box under
+            // the pointer after a second of stillness — over the one element
+            // somebody rests the pointer on constantly while deciding where to
+            // drag a note. It covered the notes it was describing, and it could
+            // not be styled or placed. The instruction is still on screen: it is
+            // rendered as the status line under the canvas, which is where the
+            // mode already says what the current tool does.
+            aria-label={canvasInteractionHint}
+            onPointerDown={onCanvasPointerDown}
+            onPointerMove={onCanvasPointerMove}
+            onPointerUp={onCanvasPointerUp}
+            onPointerCancel={onCanvasPointerUp}
+            onPointerLeave={() => {
+              if (!gesture.drag.current) {
+                setHoveredEditHandle(undefined);
+                setIsPitchPanReady(false);
+              }
+            }}
+          />
+          <KaraokeMakerPitchScroller
+            pitchWindow={pitchWindow}
+            notes={project.melody.notes}
+            durationMs={effectiveDurationMs}
+            gridTop={headerHeight}
+            controls={`${controlId}-canvas`}
+            label={t('karaoke.maker.pitchRange')}
+            hint={t('karaoke.maker.pitchHint')}
+            onPan={panPitch}
+            onZoom={zoomPitch}
+            onShow={showPitchWindow}
+            onFit={fitPitch}
+          />
+        </div>
+        <KaraokeLiveValue value={playhead}>
+          {(playheadMs) => (
+            <KaraokeMakerNavigator
+              durationMs={effectiveDurationMs}
+              viewportStartMs={viewStartMs}
+              viewportDurationMs={visibleViewDurationMs}
+              playheadMs={scrubAuditionAnchorMs ?? playheadMs}
+              waveform={project.analysis.waveform}
+              notes={project.melody.notes}
+              minimumViewportMs={minimumViewDurationMs}
+              maximumViewportMs={maximumViewDurationMs}
+              follow={followViewport}
+              positionLabel={t('karaoke.maker.songPosition')}
+              followLabel={t('karaoke.lyrics.follow')}
+              resetZoomLabel={t('karaoke.maker.resetZoom')}
+              onMove={moveViewport}
+              onResize={resizeViewport}
+              onFollow={followPlayhead}
+              onResetZoom={resetLyricZoom}
+            />
+          )}
+        </KaraokeLiveValue>
       </div>
 
       <KaraokeMakerCaptureCoach
@@ -713,41 +758,49 @@ const KaraokeMakerView = ({
         </KaraokeMakerFloatingPanel>
       )}
 
-      <KaraokeMakerPreview
-        song={previewSong}
-        playheadMs={visualPlayheadMs}
-        textSize={previewTextSize}
-        height={previewHeight}
-        open={previewOpen}
-        followRequestKey={lyricFollowRequestKey}
-        title={t('karaoke.maker.livePreview')}
-        showLabel={t('karaoke.maker.showPreview')}
-        hideLabel={t('karaoke.maker.hidePreview')}
-        resizeLabel={t('karaoke.maker.previewResize')}
-        textSizeLabel={t('karaoke.lyrics.textSize')}
-        centerLineId={
-          lineEntryMode ? lyricLines[lineEntryIndex]?.id : selectedLyricLineId
-        }
-        activeLineId={
-          lineEntryMode ? lyricLines[lineEntryIndex]?.id : selectedLyricLineId
-        }
-        captureState={
-          lineEntrySession === 'active' ? lineCaptureState : undefined
-        }
-        captureLineState={
-          lineEntryMode && lineEntrySession === 'active' && captureGuideLine
-            ? captureGuideVisualState
-            : undefined
-        }
-        // The toolbar's own translation picker, so the preview's row shows
-        // exactly the sheet the toolbar has selected -- see
-        // KaraokeMakerPreview.tsx's own doc comment.
-        translationLanguage={translationLanguage}
-        onSeek={onSeek}
-        onTextSize={setPreviewTextSize}
-        onHeight={setPreviewHeight}
-        onToggle={() => setPreviewOpen((current) => !current)}
-      />
+      <KaraokeLiveValue value={playhead}>
+        {(playheadMs) => (
+          <KaraokeMakerPreview
+            song={previewSong}
+            playheadMs={scrubAuditionAnchorMs ?? playheadMs}
+            textSize={previewTextSize}
+            height={previewHeight}
+            open={previewOpen}
+            followRequestKey={lyricFollowRequestKey}
+            title={t('karaoke.maker.livePreview')}
+            showLabel={t('karaoke.maker.showPreview')}
+            hideLabel={t('karaoke.maker.hidePreview')}
+            resizeLabel={t('karaoke.maker.previewResize')}
+            textSizeLabel={t('karaoke.lyrics.textSize')}
+            centerLineId={
+              lineEntryMode
+                ? lyricLines[lineEntryIndex]?.id
+                : selectedLyricLineId
+            }
+            activeLineId={
+              lineEntryMode
+                ? lyricLines[lineEntryIndex]?.id
+                : selectedLyricLineId
+            }
+            captureState={
+              lineEntrySession === 'active' ? lineCaptureState : undefined
+            }
+            captureLineState={
+              lineEntryMode && lineEntrySession === 'active' && captureGuideLine
+                ? captureGuideVisualState
+                : undefined
+            }
+            // The toolbar's own translation picker, so the preview's row shows
+            // exactly the sheet the toolbar has selected -- see
+            // KaraokeMakerPreview.tsx's own doc comment.
+            translationLanguage={translationLanguage}
+            onSeek={onSeek}
+            onTextSize={setPreviewTextSize}
+            onHeight={setPreviewHeight}
+            onToggle={() => setPreviewOpen((current) => !current)}
+          />
+        )}
+      </KaraokeLiveValue>
 
       <div className="karaoke-maker__command-dock">
         <div className="karaoke-maker__command-primary">
@@ -836,13 +889,23 @@ const KaraokeMakerView = ({
           was a five-second timer, restarted whenever the analysis panel came
           and went; the element is mounted and unmounted with that panel, so
           the animation restarts with it all the same, and a new notice is a
-          new element (`key`) with its five seconds from the start. */}
+          new element (`key`) with its five seconds from the start. A long
+          one stays longer (`makerNoticeLingerSeconds`): what a detection
+          kept and what it found is three sentences, and five seconds reads
+          one. */}
       {analysisProgress === undefined && !analysisError && noticeEntry && (
         <div
           key={noticeEntry.id}
           className="karaoke-maker__notice"
           role="status"
           aria-live="polite"
+          style={
+            {
+              '--karaoke-maker-notice-linger': `${makerNoticeLingerSeconds(
+                noticeEntry.message,
+              )}s`,
+            } as CSSProperties
+          }
           onAnimationEnd={(event) => {
             if (
               event.target !== event.currentTarget ||
@@ -860,28 +923,29 @@ const KaraokeMakerView = ({
         </div>
       )}
       {restoreToast && (
-        // A corner notice, not a question: it passes clicks through to the
-        // tools under it and goes by itself, so it carries no ×.
-        <CompactFrame
-          key={restoreToast}
-          className="karaoke-maker__toast"
-          role="status"
-          aria-modal={undefined}
-          aria-live="polite"
-          icon={<MenuIcon name="check" />}
-          title={restoreToast}
-          titleId="karaoke-maker-toast-title"
-          onAnimationEnd={(event) => {
-            // The fade that is its lifetime, not the drift beside it (which
-            // reduced motion ends at once) nor anything inside it.
-            if (
-              event.target === event.currentTarget &&
-              event.animationName === 'karaoke-maker-toast'
-            ) {
-              dismissRestoreToast();
-            }
-          }}
-        />
+        // A notice in the window's stack, not a question: it passes clicks
+        // through to what is under it and goes by itself, so it carries no ×.
+        <DockedNotice key={restoreToast}>
+          <CompactFrame
+            className="karaoke-maker__toast"
+            role="status"
+            aria-modal={undefined}
+            aria-live="polite"
+            icon={<MenuIcon name="check" />}
+            title={restoreToast}
+            titleId="karaoke-maker-toast-title"
+            onAnimationEnd={(event) => {
+              // The linger that is its lifetime, not the rise beside it (which
+              // reduced motion ends at once) nor anything inside it.
+              if (
+                event.target === event.currentTarget &&
+                event.animationName === 'karaoke-maker-toast'
+              ) {
+                dismissRestoreToast();
+              }
+            }}
+          />
+        </DockedNotice>
       )}
 
       <KaraokeMakerConfirmDialog
@@ -897,6 +961,14 @@ const KaraokeMakerView = ({
           }
         }}
       />
+
+      {songSave && (
+        <KaraokeMakerSongReplaceDialog
+          save={songSave.save}
+          onReplace={songSave.replace}
+          onKeep={songSave.keep}
+        />
+      )}
 
       {lyricsOpen && (
         <KaraokeMakerLyricsDialog

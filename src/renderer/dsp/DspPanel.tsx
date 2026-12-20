@@ -6,19 +6,26 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import { useEffect, useRef, useState } from 'react';
 import { IDspSettings, clampDspSettings } from '../../common/dsp/chain';
-import { TranslationKey } from '../../common/i18n/en';
 import DspStageCards from './DspStageCards';
 import { useDspPageRoomLive } from './useRoomLive';
 import DspChainPresetBar from './DspChainPresetBar';
-import DspHeldLock from './DspHeldLock';
+import SoundChatColumn from '../soundChat/SoundChatColumn';
+import { useSoundChat } from '../soundChat/soundChatStore';
+import DspRackSwitches from './DspRackSwitches';
 import DspScopeNotice from './DspScopeNotice';
-import GameModeSwitch from '../components/GameModeSwitch';
-import LatencyReadout from '../components/LatencyReadout';
 import TitleRate from '../components/TitleRate';
 import DspSideTabs from './DspSideTabs';
+import { useRailWidth } from '../library/LibraryRailSplitter';
+import {
+  StudioRailPin,
+  StudioRailUnderBar,
+  useRailPinned,
+} from '../widgets/StudioRail';
 import OutputEditingNotice from '../OutputEditingNotice';
-import { rackSuspension, useRackGate } from './rackPlacement';
+import { mainEqSilent, rackSuspension, useRackGate } from './rackPlacement';
 import { TDspSection } from './sections';
+import { useDspRail, useOpenSectionRequests } from './useDspRail';
+import useRackPower from './useRackPower';
 import { useTranslation } from '../utils/I18nContext';
 import { useOutputEditor } from '../utils/outputEditor';
 import {
@@ -29,7 +36,6 @@ import {
   useListenedDelay,
   useListenedOutput,
 } from '../utils/useListenedOutput';
-import Switch from '../widgets/Switch';
 import {
   TDspEngineState,
   publishSystemDspChain,
@@ -37,11 +43,18 @@ import {
   useDspSampleRate,
 } from './store';
 import '../styles/Dsp.scss';
-import { readOpenDspSection, writeOpenDspSection } from './openSection';
+import {
+  DSP_RAIL_PINNED_KEY,
+  DSP_RAIL_WIDTH_KEY,
+  readOpenDspSection,
+  writeOpenDspSection,
+} from './openSection';
 import useNativeMeters from './useNativeMeters';
+import useBarWords from './useBarWords';
 import { usePlaybackOwner } from '../audio/playbackOwner';
 import { useTransportIdentitySources } from '../audio/transportSource';
 import { useRemoteAudioReceiving } from '../remoteAudio/remoteAudioValueContext';
+import { editedRack } from '../../common/dsp/rackEdited';
 
 interface IDspPanelProps {
   settings: IDspSettings;
@@ -68,7 +81,7 @@ interface IDspPanelProps {
 }
 
 /**
- * The six sections that own an isolate switch. Each id IS its settings key.
+ * The sections that own an isolate switch. Each id IS its settings key.
  *
  * One list rather than a branch per stage, because a branch per stage is what
  * shipped broken: the two clearing paths below named denoise, EQ and the
@@ -84,6 +97,7 @@ const ISOLATING_SECTIONS = [
   'denoise',
   'deEsser',
   'eq',
+  'knobEq',
   'footsteps',
   'exciter',
   'bassForge',
@@ -103,6 +117,7 @@ const withoutIsolate = (from: IDspSettings): IDspSettings => ({
   denoise: { ...from.denoise, isolate: false },
   deEsser: { ...from.deEsser, isolate: false },
   eq: { ...from.eq, isolate: false },
+  knobEq: { ...from.knobEq, isolate: false },
   footsteps: { ...from.footsteps, isolate: false },
   exciter: { ...from.exciter, isolate: false },
   bassForge: { ...from.bassForge, isolate: false },
@@ -126,6 +141,7 @@ const DspPanel = ({
   onOpenEngineDialog,
 }: IDspPanelProps) => {
   const { t } = useTranslation();
+  const { open: isTuning } = useSoundChat();
   // Which engine is carrying the audio, which decides whether the rack this
   // page edits runs on everything or only on the Library player. Read from
   // what the window holds rather than asked on every opening of the tab: each
@@ -166,21 +182,7 @@ const DspPanel = ({
    * lifetime is the exact demand signal the host needs.
    */
   useNativeMeters();
-  const {
-    normalizer,
-    denoise,
-    deEsser,
-    crossfade,
-    eq,
-    footsteps,
-    exciter,
-    bassForge,
-    bassPunch,
-    dimension,
-    maximizer,
-    master,
-    room,
-  } = settings;
+  const { room } = settings;
   /**
    * Which channels the rack is actually on, which is not always the switch.
    *
@@ -190,13 +192,6 @@ const DspPanel = ({
    * happening rather than what was asked for.
    */
   const allChannels = settings.surround.allChannels || room.enabled;
-  /** Why the switch reads as it does: the Room's reason comes first. */
-  const surroundHint = (): TranslationKey => {
-    if (room.enabled) {
-      return 'dsp.surround.roomHint';
-    }
-    return allChannels ? 'dsp.surround.onHint' : 'dsp.surround.offHint';
-  };
   const listened = useListenedOutput(isSystemWide, 'editor');
   const roomLive = useDspPageRoomLive(listened, settings);
   const delay = useListenedDelay(listened);
@@ -281,8 +276,22 @@ const DspPanel = ({
   const [section, setSection] = useState<TDspSection>(() =>
     readOpenDspSection('normalizer'),
   );
-  const isStageDisabled =
-    section === 'crossfade' ? !hasLibraryPlayback : !areControlsUsable;
+  // The Curve and the headset correction are the main EQ's, with switches that
+  // work with the rack off and under Equalizer APO (`presetCurve.ts`): in
+  // reach unless the main EQ plays nowhere either.
+  const isEqSilent = mainEqSilent(suspension);
+  let isStageDisabled = !areControlsUsable;
+  if (section === 'curve' || section === 'headset') {
+    isStageDisabled = isEqSilent;
+  } else if (section === 'crossfade') {
+    isStageDisabled = !hasLibraryPlayback;
+  }
+  // The chain's rail: its dragged width and its pin, each remembered.
+  const rail = useRailWidth(DSP_RAIL_WIDTH_KEY);
+  const [isRailPinned, setRailPinned] = useRailPinned(DSP_RAIL_PINNED_KEY);
+  // The chain's actions say their words while the bar's line has the room;
+  // short of room with glyphs alone, its caption goes too (`is-tight`).
+  const bar = useBarWords(t, undefined, 2);
 
   /**
    * Isolate is an audition state owned by the page that exposes its switch.
@@ -315,7 +324,7 @@ const DspPanel = ({
       clampDspSettings({
         ...settings,
         ...next,
-        presetId: preservePreset ? settings.presetId : '',
+        ...(preservePreset ? {} : editedRack(settings)),
       }),
     );
 
@@ -345,170 +354,127 @@ const DspPanel = ({
     writeOpenDspSection(next);
   };
 
+  // Through `selectSection`, so a solo is let go on the way past as a
+  // click on the rail lets it go.
+  useOpenSectionRequests(selectSection);
+  const rows = useDspRail(settings, patch, onCommit);
+  const togglePower = useRackPower(settings, patch, onCommit);
+
   return (
-    <div className="dsp-panel">
-      <header className="dsp-header">
-        <OutputEditingNotice />
-        <div className="dsp-header-line">
-          <h2 className="dsp-title">
-            {t('dsp.title')}
-            {engineState === 'running' && isRackEngaged ? (
-              <TitleRate rate={sampleRate} />
-            ) : undefined}
-          </h2>
+    // THE LIBRARY'S LAYOUT (Ivan, 2026-11-19: "que luzca como la librería
+    // ... limpias, clear y sin tantas líneas ni borders"): the chain down a
+    // rail on the card's own tone, parted by its hairline, resizable and
+    // folding to its glyphs, and the page beside it with no card inside the
+    // card.
+    //
+    // THE WHOLE CHAIN'S BAR CROSSES THE CARD over the rail and the page
+    // (Ivan, the same day: "we need to separate the two, which is root from
+    // each filter"). It used to be the page's first row with the stage's
+    // head under it, two rows of the same field, arrows and buttons; now the
+    // pin, the page's name and rate, the chain's preset and the rack's
+    // switches stand over everything they govern, parted from it by one
+    // hairline, and under that line everything is the open filter's.
+    <div className="dsp-studio">
+      <header
+        className={`dsp-header dsp-studio__bar${
+          bar.showWords ? ' has-words' : ''
+        }${bar.tight ? ' is-tight' : ''}`}
+      >
+        <div className="dsp-header-line" ref={bar.lineRef}>
+          <div className="dsp-studio__bar-lead">
+            <StudioRailPin
+              isPinned={isRailPinned}
+              onPinnedChange={setRailPinned}
+            />
+            <h2 className="dsp-title">
+              {t('dsp.title')}
+              {engineState === 'running' && isRackEngaged ? (
+                <TitleRate rate={sampleRate} />
+              ) : undefined}
+            </h2>
+          </div>
           <DspChainPresetBar
             settings={settings}
             disabled={!isRackEngaged}
             onChange={onChange}
             onCommit={onCommit}
           />
-          {/* The two switches of the whole rack, wrapped as one: at a narrow
-              width they leave the first row together and stay at the right,
-              where separately the power switch went to a row of its own at
-              the left. The surround switch is beside the rack's own switch,
-              not on the Master card: it is a setting of the whole rack —
-              which channels of a surround output it runs on — and a card
-              that is switched off with its stage would have taken it off
-              with it. Its two words say which channels, the way the power's
-              say on or off; the longer sentence is the tooltip. */}
-          <div className="dsp-header-switches">
-            {/* One capsule, the same one the equaliser's page wears: the
-                switch is what moves the figure beside it, and standing apart
-                — the switch up here and the delay down in the scope row —
-                they read as two unrelated things rather than as a cause and
-                its number. */}
-            {isSystemWide ? (
-              <div className="engine-strip">
-                <GameModeSwitch
-                  installedVersion={audioEngine?.fluid.dllVersion}
-                  reportedGameMode={listened.output?.gameMode}
-                />
-                {delay ? (
-                  <LatencyReadout
-                    latency={delay.latency}
-                    gameMode={delay.gameMode}
-                  />
-                ) : null}
-              </div>
-            ) : null}
-            <div
-              className="dsp-global-power dsp-surround"
-              title={t(surroundHint())}
-            >
-              {/* Held by the Room, and said inside the group that is held:
-                  see `DspHeldLock` for the two ways a sentence on a line of
-                  its own got this wrong. */}
-              {room.enabled ? <DspHeldLock /> : undefined}
-              <span
-                className={`dsp-global-power-state${
-                  allChannels ? ' is-on' : ''
-                }`}
-                aria-hidden="true"
-              >
-                {allChannels
-                  ? t('dsp.surround.allChannels')
-                  : t('dsp.surround.frontPair')}
-              </span>
-              <Switch
-                id="dsp-surround-all-channels"
-                isOn={allChannels}
-                // Held on, and held still, while the Room is running: it takes
-                // every channel to place them around the head, so a switch
-                // that still moved would be saying something the rack is not
-                // doing. The stored choice is untouched and comes back when
-                // the Room goes off.
-                isDisabled={!isRackEngaged || room.enabled}
-                handleToggle={() => {
-                  patch({
-                    surround: { allChannels: !settings.surround.allChannels },
-                  });
-                  onCommit();
-                }}
-                ariaLabel={t('dsp.surround.title')}
-              />
-            </div>
-            <div className="dsp-global-power">
-              <span
-                className={`dsp-global-power-state${isRackLive ? ' is-on' : ''}`}
-                aria-hidden="true"
-              >
-                {isRackLive ? t('dsp.enabled') : t('dsp.bypassed')}
-              </span>
-              <Switch
-                id="dsp-global-toggle"
-                isOn={isRackLive}
-                isDisabled={!isRackEngaged}
-                handleToggle={() => {
-                  patch({ enabled: !settings.enabled }, true);
-                  onCommit();
-                }}
-                ariaLabel={t('dsp.title')}
-              />
-            </div>
-          </div>
+          <DspRackSwitches
+            isSystemWide={isSystemWide}
+            engineVersion={audioEngine?.fluid.dllVersion}
+            reportedGameMode={listened.output?.gameMode}
+            delay={delay}
+            allChannels={allChannels}
+            isRoomOn={room.enabled}
+            isRackEngaged={isRackEngaged}
+            isRackLive={isRackLive}
+            onToggleSurround={() => {
+              patch({
+                surround: { allChannels: !settings.surround.allChannels },
+              });
+              onCommit();
+            }}
+            onTogglePower={togglePower}
+          />
         </div>
-        <DspScopeNotice
-          status={audioEngine}
-          suspension={suspension}
-          isRackEngaged={isRackEngaged}
-          onOpenEngineDialog={onOpenEngineDialog}
-        />
-        {engineState === 'failed' ? (
-          <p className="dsp-unavailable">{t('dsp.unavailable')}</p>
-        ) : undefined}
-        {/* In the header rather than in the Master card, where it used to be.
-            The card is one of eight side-tab sections, so the notice was only
-            ever seen by a user who happened to open Master — and a failure the
-            listener cannot see is the failure being silent.
-
-            `alert`, not `status`, and red rather than amber, because it is an
-            error: every stage is off. It said the EQ, dynamics and limiter
-            "still apply" long after `useDspEngine` made the worklet a permanent
-            passthrough, so the one line whose whole job is to tell the listener
-            what is happening to their music was the last thing still claiming
-            there was a fallback.
-
-            Suppressed when the browser audio graph has failed too, because
-            then `dsp.unavailable` directly above says the same thing and two
-            red paragraphs saying it twice is worse than one saying it once.
-
-            And not under the FluidEQ Engine. There the rack runs in the engine
-            and its controls stay live; a Library player whose own engine failed
-            plays through its media elements while the engine keeps the rack
-            running on that sound (see `rackPlacement.ts`). A line saying every
-            stage is off and the controls are disabled was false twice over. */}
-        {nativeState === 'failed' &&
-        engineState !== 'failed' &&
-        !isSystemWide ? (
-          <p className="dsp-engine-down" role="alert">
-            {t('dsp.engineDown')}
-          </p>
-        ) : undefined}
       </header>
-
-      <div className="dsp-body">
+      <StudioRailUnderBar
+        rail={rail}
+        isPinned={isRailPinned}
+        onPinnedChange={setRailPinned}
+      >
         <DspSideTabs
           active={section}
           onSelect={selectSection}
           filtersDisabled={!areControlsUsable}
+          eqLayersDisabled={isEqSilent}
           playbackDisabled={!hasLibraryPlayback}
-          enabled={{
-            normalizer: normalizer.mode !== 'off',
-            denoise: denoise.enabled,
-            deEsser: deEsser.enabled,
-            crossfade: crossfade.enabled,
-            eq: eq.enabled,
-            footsteps: footsteps.enabled,
-            exciter: exciter.enabled,
-            bassForge: bassForge.enabled,
-            bassPunch: bassPunch.enabled,
-            dimension: dimension.enabled,
-            room: room.enabled,
-            dynamics: settings.dynamics.enabled,
-            maximizer: maximizer.enabled,
-            master: master.enabled,
-          }}
+          onToggle={rows.onToggle}
+          enabled={rows.enabled}
+          changed={rows.changed}
         />
+      </StudioRailUnderBar>
+      <div className="dsp-panel dsp-studio__main">
+        <div className="dsp-header-notices">
+          <OutputEditingNotice />
+          <DspScopeNotice
+            status={audioEngine}
+            suspension={suspension}
+            isRackEngaged={isRackEngaged}
+            onOpenEngineDialog={onOpenEngineDialog}
+          />
+          {engineState === 'failed' ? (
+            <p className="dsp-unavailable">{t('dsp.unavailable')}</p>
+          ) : undefined}
+          {/* At the page's head rather than in the Master card, where it used to be.
+              The card is one of eight side-tab sections, so the notice was only
+              ever seen by a user who happened to open Master — and a failure the
+              listener cannot see is the failure being silent.
+
+              `alert`, not `status`, and red rather than amber, because it is an
+              error: every stage is off. It said the EQ, dynamics and limiter
+              "still apply" long after `useDspEngine` made the worklet a permanent
+              passthrough, so the one line whose whole job is to tell the listener
+              what is happening to their music was the last thing still claiming
+              there was a fallback.
+
+              Suppressed when the browser audio graph has failed too, because
+              then `dsp.unavailable` directly above says the same thing and two
+              red paragraphs saying it twice is worse than one saying it once.
+
+              And not under the FluidEQ Engine. There the rack runs in the engine
+              and its controls stay live; a Library player whose own engine failed
+              plays through its media elements while the engine keeps the rack
+              running on that sound (see `rackPlacement.ts`). A line saying every
+              stage is off and the controls are disabled was false twice over. */}
+          {nativeState === 'failed' &&
+          engineState !== 'failed' &&
+          !isSystemWide ? (
+            <p className="dsp-engine-down" role="alert">
+              {t('dsp.engineDown')}
+            </p>
+          ) : undefined}
+        </div>
 
         <div
           className={`dsp-stage${isStageDisabled ? ' is-disabled' : ''}`}
@@ -525,6 +491,8 @@ const DspPanel = ({
           />
         </div>
       </div>
+      {/* Tune with AI, in a pane of its own beside the page. */}
+      <SoundChatColumn isOpen={isTuning} />
     </div>
   );
 };

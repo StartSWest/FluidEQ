@@ -1,0 +1,239 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License version 3 or later.
+*/
+
+@use 'color' as *;
+@use 'motion' as *;
+@use 'theme' as *;
+
+// THE STUDIO'S FULL SCREEN (`useFullscreenPanes.ts`; Ivan, 2026-11-11: "a
+// toggle bottom pane for tune, code etc", "the chat with a collapsible ...
+// animate as the other side menus"). The grid fills the screen, not the
+// stage alone: the scene covers all of it and keeps playing, and the
+// Studio's own work pane and chat stand over it, each slid away or back on
+// its button (the plate's, or its own at its top right), with the side
+// panes' own slide (`$sound-pane-ease` in `App.scss`: 300 ms on the app's
+// ease-out). The pane's height and the chat's width here are the member's,
+// each dragged and kept.
+//
+// Keyed on `is-full`, which the Studio sets from the browser's own word that
+// the grid fills the screen, in the frame the screen fills or empties
+// (`useFullscreenShown.ts`) — never from the size pressed for, which went
+// full a few frames early and windowed a few frames late, and drew each
+// layout over the other's screen for them (Ivan, 2026-11-25: "the side pane
+// opens and makes things glitch").
+//
+// Arriving is one step: the screen fills with the scene in its final box and
+// the panes in their places, then the panes fade in. The slides and the
+// stage easing after them run only once a pane has been moved in this full
+// screen (`is-sliding`, `useFullscreenPanes.ts`): from the first frame they
+// carried a pane put away last time off the screen, and the stage from no
+// chat to the chat's edge, as the screen filled. Leaving is one step too.
+$full-slide: transform $motion-slow $ease-out;
+// What the scene keeps beside the chat: the stage's plate and the Edit
+// button in one row (the plate measured 817px at 1920 in the harness, its
+// widest reading in it). `FULL_SCENE_LEAST` in `useChatWidth.ts`.
+$full-scene-least: 960px;
+// `$studio-chat-min` and `$studio-chat-max` in `Studio.scss`.
+$full-chat-least: 320px;
+$full-chat-most-unset: 440px;
+
+.studio-bench__grid.is-full {
+  position: relative;
+  display: block;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: #000;
+
+  > .studio-bench__main {
+    position: absolute;
+    inset: 0;
+    display: block;
+    container: none;
+  }
+
+  // The stage is the part of the screen the panels leave: the scene fits
+  // there and follows them as they slide, hide or are dragged (Ivan,
+  // 2026-11-12: "when I go full screen the image gets cut by the panels").
+  // It ran under both, and the scene's foot and right side could not be
+  // seen or reached.
+  .studio-bench__stage {
+    position: absolute;
+    inset: 0;
+
+    > .pane-resizer {
+      display: none;
+    }
+  }
+
+  &.is-sliding .studio-bench__stage {
+    transition:
+      right $motion-slow $ease-out,
+      bottom $motion-slow $ease-out;
+  }
+
+  &.is-chat-out .studio-bench__stage {
+    right: var(--studio-chat-width-now, 0px);
+  }
+
+  &.is-pane-out .studio-bench__stage {
+    bottom: var(--studio-full-pane, 40%);
+  }
+
+  .studio-stage__well {
+    width: 100%;
+    height: 100%;
+  }
+
+  .studio-stage {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    margin: 0;
+    border-radius: 0;
+    aspect-ratio: auto;
+    box-shadow: none;
+  }
+
+  // The work pane: the Studio's own tabs, over the lower part of the scene,
+  // frosted so the scene still reads behind it.
+  .studio-work {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 4;
+    height: var(--studio-full-pane, 40%);
+    padding: 6px 14px 0;
+    border-top: 1px solid $card-edge;
+    background: color-mix(in srgb, $surface-menu 88%, transparent);
+    backdrop-filter: blur(18px);
+    transform: translateY(102%);
+    @include animate(fade-in, $motion-fast);
+  }
+
+  &.is-sliding .studio-work {
+    transition:
+      $full-slide,
+      right $motion-slow $ease-out;
+  }
+
+  &.is-pane-out .studio-work {
+    transform: none;
+  }
+
+  // The chat, docked right at the width the member gave it here, or the
+  // window's until they do (`useChatWidth.ts`), never so wide the scene
+  // keeps less than its least (the chat's own least wins on a small screen).
+  > .studio-bench__chat {
+    position: absolute;
+    width: clamp(
+      #{$full-chat-least},
+      var(
+        --studio-full-chat-width,
+        var(
+          --studio-chat-width,
+          clamp(#{$full-chat-least}, 30cqw, #{$full-chat-most-unset})
+        )
+      ),
+      max(#{$full-chat-least}, 100cqw - #{$full-scene-least})
+    );
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 5;
+    border-left: 1px solid $card-edge;
+    background: color-mix(in srgb, $surface-menu 92%, transparent);
+    backdrop-filter: blur(18px);
+    transform: translateX(102%);
+    @include animate(fade-in, $motion-fast);
+
+    // Its divider, the window's own (Ivan, 2026-11-12: "el chat debe ser
+    // resizable en fullscreen también"), setting the full screen's width:
+    // astride the chat's edge, since there is no gap here for it to stand
+    // in.
+    > .column-resizer {
+      left: -6px;
+    }
+  }
+
+  // Held while the divider is: the pane's edge and the plate follow the
+  // pointer, never ease after it.
+  &:has(> .studio-bench__chat > .column-resizer.is-dragging),
+  &:has(.studio-fullscreen__grip:active) {
+    .studio-work,
+    .studio-bench__stage {
+      transition: none;
+    }
+  }
+
+  &.is-sliding > .studio-bench__chat {
+    transition: $full-slide;
+  }
+
+  &.is-chat-out > .studio-bench__chat {
+    transform: none;
+  }
+
+  // Never under a pane: the pane stops at the chat's edge. The stage's
+  // plate stands in the stage, which already stops there.
+  &.is-chat-out .studio-work {
+    right: var(--studio-chat-width-now, 0px);
+  }
+}
+
+// The pane's top edge, dragged to set its height.
+.studio-fullscreen__grip {
+  display: none;
+}
+
+.studio-bench__grid.is-full .studio-fullscreen__grip {
+  position: absolute;
+  right: 0;
+  bottom: var(--studio-full-pane, 40%);
+  left: 0;
+  z-index: 6;
+  display: grid;
+  height: 14px;
+  margin-bottom: -7px;
+  place-items: center;
+  cursor: ns-resize;
+  touch-action: none;
+  @include animate(fade-in, $motion-fast);
+
+  span {
+    width: 64px;
+    height: 4px;
+    border-radius: 2px;
+    background: color-mix(in srgb, $text-primary 30%, transparent);
+    transition: background $motion-fast $ease-out;
+  }
+
+  &:hover span,
+  &:focus-visible span {
+    background: $text-accent;
+  }
+
+  &:focus-visible {
+    outline: none;
+  }
+}
+
+.studio-bench__grid.is-full.is-chat-out .studio-fullscreen__grip {
+  right: var(--studio-chat-width-now, 0px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .studio-bench__grid.is-full.is-sliding {
+    .studio-work,
+    > .studio-bench__chat,
+    .studio-bench__stage {
+      transition: none;
+    }
+  }
+}

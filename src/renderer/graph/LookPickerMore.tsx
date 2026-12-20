@@ -8,7 +8,10 @@ import { gallerySeenAt, scenesNewSince } from '../plus/gallerySeen';
 import { useTranslation } from '../utils/I18nContext';
 import openLookPickerPlace from './lookPickerPlaces';
 
-/** The gallery's newest page, the one the count is read from. */
+/**
+ * The gallery's newest page, the one the count is read from: the list a
+ * visit to the gallery opens on, so it is asked once.
+ */
 const NEWEST = { sort: 'new' } as const;
 
 /**

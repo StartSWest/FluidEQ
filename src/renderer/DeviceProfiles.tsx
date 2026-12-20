@@ -14,7 +14,6 @@ import {
   useRef,
   useState,
 } from 'react';
-import { createPortal } from 'react-dom';
 import {
   AUTOMATIC_PRESET_PREFIX,
   IAudioDevice,
@@ -27,7 +26,10 @@ import Dropdown from './widgets/Dropdown';
 import Button from './widgets/Button';
 import SidebarSection from './components/SidebarSection';
 import CompactFrame from './components/CompactFrame';
+import EngineNoticeLayer from './components/EngineNoticeLayer';
 import RoomOutputNotice from './components/RoomOutputNotice';
+import OutputOwnEffects from './components/OutputOwnEffects';
+import OutputSpatialSound from './components/OutputSpatialSound';
 import MenuIcon from './icons/MenuIcon';
 import { IOptionEntry } from './widgets/List';
 import { useFluidEqShell } from './utils/FluidEqContext';
@@ -228,18 +230,6 @@ const DeviceProfiles = ({
     setAttachFailure(undefined);
   }, [selectedDeviceId]);
 
-  useEffect(() => {
-    if (!showEngineNotice) {
-      return undefined;
-    }
-    const dismissOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && selectedDevice) {
-        setDismissedApoDeviceId(selectedDevice.id);
-      }
-    };
-    document.addEventListener('keydown', dismissOnEscape);
-    return () => document.removeEventListener('keydown', dismissOnEscape);
-  }, [selectedDevice, showEngineNotice]);
   // First in the engine's spot, and in front of the corner's notices
   // (`noticeTurn.ts`).
   useNoticeClaim('output', showEngineNotice && selectedDevice !== undefined);
@@ -259,6 +249,25 @@ const DeviceProfiles = ({
       return assigned.startsWith(AUTOMATIC_PRESET_PREFIX)
         ? t('output.mapping.live')
         : t('output.playing', { profile: assigned });
+    },
+    [settings, t],
+  );
+  /**
+   * The profile an output plays through, as its row in the list names it, or
+   * nothing for an output with none (Ivan, 2026-12-02: "show current profile
+   * on each listed output only if have one"): the name alone, since the row
+   * is the output and the line under it can only be what it plays. Neutral is
+   * no profile and is left out rather than listed seven times.
+   */
+  const listedProfile = useCallback(
+    (deviceId: string): string | undefined => {
+      const assigned = settings.assignments[deviceId]?.presetName || '';
+      if (!assigned) {
+        return undefined;
+      }
+      return assigned.startsWith(AUTOMATIC_PRESET_PREFIX)
+        ? t('output.mapping.live')
+        : assigned;
     },
     [settings, t],
   );
@@ -373,6 +382,11 @@ const DeviceProfiles = ({
               </svg>
               <span className="device-option__text">
                 <span className="device-option__name">{device.name}</span>
+                {listedProfile(device.id) !== undefined && (
+                  <span className="device-option__profile">
+                    {listedProfile(device.id)}
+                  </span>
+                )}
                 <span className={`device-option__sub${isOff ? ' is-off' : ''}`}>
                   {/* First, so a long profile name truncates and the level
                       never does. */}
@@ -399,7 +413,7 @@ const DeviceProfiles = ({
           ),
         };
       }),
-    [describeMapping, devices, engine, t],
+    [describeMapping, devices, engine, listedProfile, t],
   );
 
   return (
@@ -436,9 +450,16 @@ const DeviceProfiles = ({
     >
       {children}
       <p className="device-profiles__hint">{t('output.hint')}</p>
-      {showEngineNotice &&
-        selectedDevice &&
-        createPortal(
+      <OutputOwnEffects
+        device={selectedDevice}
+        engine={engine}
+        isDisabled={isBlockingError}
+      />
+      <OutputSpatialSound device={selectedDevice} />
+      {showEngineNotice && selectedDevice && (
+        <EngineNoticeLayer
+          onEscape={() => setDismissedApoDeviceId(selectedDevice.id)}
+        >
           <CompactFrame
             className="device-apo-notice"
             tone="warn"
@@ -451,10 +472,7 @@ const DeviceProfiles = ({
             }
             title={noticeCopy(selectedDevice).title}
             titleId="device-apo-notice-title"
-            // Over the page, not in front of it: the output panel and every
-            // other control stay usable while this waits for an answer.
             role="dialog"
-            aria-modal="false"
             aria-describedby="device-apo-notice-body"
             onClose={() => setDismissedApoDeviceId(selectedDevice.id)}
             closeLabel={t('app.dismiss')}
@@ -541,9 +559,9 @@ const DeviceProfiles = ({
                 )}
               </p>
             )}
-          </CompactFrame>,
-          document.body,
-        )}
+          </CompactFrame>
+        </EngineNoticeLayer>
+      )}
       {/* The Room's one press to 7.1, on the output being played through,
           when the engine reports the room folding a stereo stream there. It
           steps aside for the engine notice above: an output the engine is

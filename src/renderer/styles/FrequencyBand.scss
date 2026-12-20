@@ -21,49 +21,9 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 @use 'constant' as *;
 @use 'spacing' as *;
 @use 'theme' as *;
+@use 'rangeScale' as scale;
 
 $filter-dropdown-width: 56px;
-
-// A slider's scale (`.range::after`), graduated the way a hardware graphic
-// EQ prints its own: a mark every 2.5 dB, longer every 5 and longest every
-// 10 (the ends included), each class a step brighter than the one under it.
-// One pixel each, a half either side of its place, so a mark stands on its dB
-// whatever the track's length; the ends' are inside the box. 0 dB is the
-// detent's own mark (`.range::before`).
-$range-ticks-long: linear-gradient(
-  to bottom,
-  rgba($edge-tint, 0.4) 0,
-  rgba($edge-tint, 0.4) 1px,
-  transparent 1px,
-  transparent calc(25% - 0.5px),
-  rgba($edge-tint, 0.4) calc(25% - 0.5px),
-  rgba($edge-tint, 0.4) calc(25% + 0.5px),
-  transparent calc(25% + 0.5px),
-  transparent calc(75% - 0.5px),
-  rgba($edge-tint, 0.4) calc(75% - 0.5px),
-  rgba($edge-tint, 0.4) calc(75% + 0.5px),
-  transparent calc(75% + 0.5px),
-  transparent calc(100% - 1px),
-  rgba($edge-tint, 0.4) calc(100% - 1px)
-);
-$range-ticks-mid: repeating-linear-gradient(
-  to bottom,
-  transparent 0,
-  transparent calc(12.5% - 0.5px),
-  rgba($edge-tint, 0.27) calc(12.5% - 0.5px),
-  rgba($edge-tint, 0.27) calc(12.5% + 0.5px),
-  transparent calc(12.5% + 0.5px),
-  transparent 25%
-);
-$range-ticks-short: repeating-linear-gradient(
-  to bottom,
-  transparent 0,
-  transparent calc(6.25% - 0.5px),
-  rgba($edge-tint, 0.15) calc(6.25% - 0.5px),
-  rgba($edge-tint, 0.15) calc(6.25% + 0.5px),
-  transparent calc(6.25% + 0.5px),
-  transparent 12.5%
-);
 
 .bandWrapper {
   position: relative;
@@ -116,7 +76,7 @@ $range-ticks-short: repeating-linear-gradient(
   // selected slider also less light").
   &.is-selected {
     background: color-mix(in srgb, $track-well 40%, transparent);
-    box-shadow: inset 0 0 0 1px rgba($edge-tint, 0.16);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, $edge-tint 16%, transparent);
   }
 
   // A band switched off. Its column keeps its place in the strip — that is the
@@ -206,19 +166,17 @@ $range-ticks-short: repeating-linear-gradient(
     // fraction of its colour ("sometimes it does not show"). Placed by `top`
     // and centred by its margins rather than by a transform, so the box lands
     // on whole pixels and the two rows are crisp at every window height.
+    //
+    // Its figures are the slider's to say (`--rail-zero-*`): a Store
+    // handle brings a rail of its own (`controlsPackCss.ts`). The fallbacks
+    // are the mark as it always was.
     &::before {
-      top: calc(50% - 1px);
+      top: calc(50% - var(--rail-zero-h, 2px) / 2);
       right: 0;
       left: 0;
-      width: min(32px, 100%);
-      height: 2px;
       margin-inline: auto;
-      background: linear-gradient(
-        90deg,
-        $secondary-light calc(50% - 5px),
-        transparent calc(50% - 5px) calc(50% + 5px),
-        $secondary-light calc(50% + 5px)
-      );
+
+      @include scale.zero;
     }
 
     // The marks: a 26px strip centred on the track, ten pixels left clear in
@@ -232,34 +190,16 @@ $range-ticks-short: repeating-linear-gradient(
     // a comb rather than a scale; from 150px they are 8px apart and read as
     // marks. Switched by their width: a background image zero wide is not
     // painted, and a length can be clamped where a ratio cannot.
+    //
+    // Drawn by `_rangeScale.scss`, which the Controls picker's sample draws
+    // its own from too; every figure is the slider's to say there, and the
+    // fallbacks are the 8, 5 and 3 pixels and the ten clear said above.
     &::after {
-      --range-ticks-short-width: clamp(
-        0px,
-        (var(--range-length) - 150px) * 1000,
-        3px
-      );
-
       left: 50%;
-      width: 26px;
       height: calc(var(--range-length) - var(--range-thumb));
-      background-repeat: no-repeat;
-      background-size:
-        8px 100%,
-        8px 100%,
-        5px 100%,
-        5px 100%,
-        var(--range-ticks-short-width) 100%,
-        var(--range-ticks-short-width) 100%;
-      background-position:
-        0 0,
-        100% 0,
-        3px 0,
-        calc(100% - 3px) 0,
-        5px 0,
-        calc(100% - 5px) 0;
-      background-image:
-        $range-ticks-long, $range-ticks-long, $range-ticks-mid,
-        $range-ticks-mid, $range-ticks-short, $range-ticks-short;
+
+      @include scale.ticks;
+
       transform: translate(-50%, -50%);
     }
 
@@ -273,6 +213,14 @@ $range-ticks-short: repeating-linear-gradient(
   // its foot, whatever the length, the handle or the density.
   .bands > &:nth-child(1 of .bandWrapper) .range::after {
     anchor-name: --eq-travel;
+  }
+
+  // And the first band's whole column is what the scale stands beside, so
+  // the band's hover face (its edge and wash, the width of the column) never
+  // lands on the numbers. Beside the ticks, the scale sat inside that column
+  // and the face lit up under it (Ivan, 2026-11-17).
+  .bands > &:nth-child(1 of .bandWrapper) {
+    anchor-name: --eq-first-band;
   }
 
   // The nudge arrows come out when the band is reached for — hovered,
@@ -303,16 +251,17 @@ $range-ticks-short: repeating-linear-gradient(
   // Ocean and at the light end, and a quiet 1.16:1 on Black, where the mist
   // at a fifth drew a grid over the page ("high contrast crap windows
   // theme").
+  //
+  // A Store slider's panel may draw them its own way (`ISliderPanel`): a
+  // width and the one background they are drawn with, centred on the gap.
   & + & {
     &::before {
       position: absolute;
       top: 26px;
       bottom: 26px;
-      left: -1px;
-      width: 1px;
-      background: oklch(
-        from var(--surface-panel) calc(l + 0.07) calc(c * 0.8) h
-      );
+      left: calc(var(--eq-divider-w, 1px) / -2 - 0.5px);
+      width: var(--eq-divider-w, 1px);
+      background: var(--eq-divider-bg, var(--eq-divider-ink));
       content: '';
       pointer-events: none;
     }
@@ -363,13 +312,13 @@ $range-ticks-short: repeating-linear-gradient(
     place-items: center;
     border-radius: $radius-xs;
     background: color-mix(in srgb, $surface-menu 96%, transparent);
-    box-shadow: 0 6px 18px rgba($black, 0.35);
+    box-shadow: none;
     opacity: 0;
     cursor: pointer;
   }
 
   .removeFilterKeep {
-    border: 1px solid rgba($edge-tint, 0.3);
+    border: 1px solid color-mix(in srgb, $edge-tint 30%, transparent);
     color: $text-primary;
 
     svg {
@@ -419,12 +368,17 @@ $range-ticks-short: repeating-linear-gradient(
 
 // *** Captions ***************************************************************
 
+// A Store slider's panel prints them in its own inks, typeface and case,
+// the frequency on a plate and the level in a display window
+// (`ISliderPanel`); with none, the app's own.
 .band-frequency-caption,
 .band-gain-caption {
   display: block;
   max-width: 100%;
   overflow: hidden;
-  color: $text-muted;
+  color: var(--eq-label-ink, #{$text-muted});
+  font-family: var(--eq-label-font, inherit);
+  text-transform: var(--eq-label-case, none);
   font-size: $text-micro;
   font-weight: $weight-bold;
   font-variant-numeric: tabular-nums;
@@ -437,18 +391,31 @@ button.band-frequency-caption {
   padding: 0 3px;
   border: 0;
   border-radius: $radius-2xs;
-  background: transparent;
+  background: var(--eq-label-plate, transparent);
   cursor: pointer;
 
-  &:hover,
+  &:hover {
+    color: $secondary-light;
+    background: $fill-hover;
+  }
+
   &:focus-visible {
     color: $secondary-light;
-    outline: 1px solid color-mix(in srgb, $secondary-light 30%, transparent);
+    @include focus-ring;
   }
 }
 
 .band-gain-caption {
-  color: color-mix(in srgb, $secondary-light 86%, transparent);
+  padding-inline: var(--eq-readout-pad, 0);
+  border-radius: $radius-2xs;
+  color: var(
+    --eq-readout-ink,
+    color-mix(in srgb, #{$secondary-light} 86%, transparent)
+  );
+  font-family: var(--eq-readout-font, inherit);
+  text-transform: var(--eq-readout-case, none);
+  background: var(--eq-readout-window, transparent);
+  box-shadow: inset 0 0 0 1px var(--eq-readout-edge, transparent);
   font-size: $text-eyebrow;
 }
 
@@ -481,10 +448,21 @@ button.band-frequency-caption {
   }
 }
 
+// On a light window the fader cap stands one crisp pixel off the white card
+// (`RangeInput.scss` has its colours): a white cap with no step under it read
+// as part of the card. Ahead of the cap's own rules below, so the pointer's
+// ring and the keyboard's focus, as specific and later, still win. To the
+// cap's left, which is the screen's below (the input is turned).
+:root[data-window-ink='dark'][data-slider-handle='rect']
+  .range
+  input[type='range']::-webkit-slider-thumb {
+  box-shadow: -1px 0 1px color-mix(in srgb, $black 18%, transparent);
+}
+
 // The fader cap (Ivan, 2026-09-26: "rec and circles for the sliders"),
-// chosen in the titlebar menu's settings (`SliderHandlePicker`): a slate cap as wide
-// as the column allows, a line across it in the band's colour between two
-// grip lines, lit from above. Written in the input's own terms, which are a
+// chosen in the titlebar menu's Controls (`ControlsPicker`): a slate cap as
+// wide as the column allows, a line across it in the band's colour between
+// two grip lines, lit from above. Written in the input's own terms, which are a
 // quarter turn from the screen's — see the note at the head of
 // `RangeInput.scss`: its width is the cap's height on screen, and a line
 // across the cap is a line down the input.
@@ -554,7 +532,7 @@ button.band-frequency-caption {
     }
 
     &:disabled::-webkit-slider-thumb {
-      border-color: rgba($edge-tint, 0.2);
+      border-color: color-mix(in srgb, $edge-tint 20%, transparent);
       background: var(--range-face-foot);
       box-shadow: none;
     }

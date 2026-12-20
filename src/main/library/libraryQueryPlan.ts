@@ -24,7 +24,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import type { SQLInputValue } from 'node:sqlite';
 import { normalizeForGrouping } from '../../common/library/grouping';
-import type { ILibraryListQuery } from '../../common/library/query';
+import type {
+  ILibraryListQuery,
+  TLibraryNaturalOrder,
+} from '../../common/library/query';
 import type { TLibrarySort } from '../../common/library/types';
 import {
   beneathSql,
@@ -34,6 +37,7 @@ import {
   scoreSql,
   type TBind,
 } from './libraryQuerySql';
+import { PLAY_COLUMNS } from './libraryStoreRows';
 
 export interface ILibraryQueryPlan {
   body: string;
@@ -43,6 +47,11 @@ export interface ILibraryQueryPlan {
   headings: boolean;
   /** How many items, asked without building them (headings not counted). */
   count: string;
+  /**
+   * `tracks` only: the songs counted and their durations summed, `n` and
+   * `ms`, over the same rows `count` counts.
+   */
+  sums?: string;
   /**
    * The body with only what ordering and numbering read — what a window over
    * the whole list runs on. The same as `body` where that is narrow already.
@@ -73,23 +82,44 @@ const trackSortTerms = (sort: TLibrarySort): string[] => {
       'seq',
     ];
   }
+  // Most played first, as Recently added is newest first: the order a
+  // reader presses the header for. Reversed, the least played come up.
+  if (sort === 'plays') {
+    return ['COALESCE(play_count, 0) DESC', 'sort_title', 'seq'];
+  }
+  if (sort === 'length') {
+    return ['COALESCE(duration_ms, 0)', 'sort_title', 'seq'];
+  }
   return ['sort_title', 'seq'];
 };
 
 const NATURAL_TERMS: Record<string, string[]> = {
   library: ['seq'],
   album: ['sort_album', 'sort_title', 'seq'],
-  // The record as pressed, and its folder-mates after it by title.
-  disc: [
-    'folder_only',
-    'CASE WHEN folder_only = 0 THEN COALESCE(disc_no, 1) END',
-    'CASE WHEN folder_only = 0 THEN COALESCE(track_no, 0) END',
+  // The record as pressed.
+  disc: ['COALESCE(disc_no, 1)', 'COALESCE(track_no, 0)', 'sort_title', 'seq'],
+  path: ['sort_path', 'seq'],
+  ids: ['ids_order'],
+  // Each record newest first, in the albums shelf's own order by year
+  // (`COALESCE(year, 0)`, then `first_seq`, both reversed), and each as
+  // pressed: an artist's songs under the row of their covers.
+  records: [
+    'record_year DESC',
+    'record_seq DESC',
+    'COALESCE(disc_no, 1)',
+    'COALESCE(track_no, 0)',
     'sort_title',
     'seq',
   ],
-  path: ['sort_path', 'seq'],
-  ids: ['ids_order'],
 };
+
+/** The record a song is on, as the albums shelf orders it — read only for
+ * the `records` order, which is an artist's songs and never a library's. */
+const recordColumns = (natural: TLibraryNaturalOrder | undefined): string =>
+  natural === 'records'
+    ? `(SELECT COALESCE(g.year, 0) FROM album_groups g WHERE g.id = t.album_key) AS record_year,
+      (SELECT g.first_seq FROM album_groups g WHERE g.id = t.album_key) AS record_seq`
+    : '0 AS record_year, 0 AS record_seq';
 
 const TRACK_COLUMNS = `
   t.seq, t.id, t.root_id, t.path, t.folder, t.kind, t.is_playable, t.title,
@@ -97,7 +127,7 @@ const TRACK_COLUMNS = `
   t.duration_ms, t.bitrate, t.sample_rate, t.channels, t.codec, t.art_id,
   t.artwork_checked, t.size_bytes, t.mtime_ms, t.added_at,
   t.has_metadata_error, t.normalization, t.is_pending, t.sort_title,
-  t.sort_artist, t.sort_album`;
+  t.sort_artist, t.sort_album, ${PLAY_COLUMNS}`;
 
 const tracksPlan = (query: ILibraryListQuery): ILibraryQueryPlan => {
   const { params, bind } = binder();
@@ -110,35 +140,35 @@ const tracksPlan = (query: ILibraryListQuery): ILibraryQueryPlan => {
   if (searching) {
     conditions.push(`${score} > 0`);
   }
-  const { ids, album } = query.scope;
+  const { ids } = query.scope;
   const join =
     ids === undefined
       ? ''
       : `JOIN json_each(${bind(JSON.stringify(ids))}) AS listed ON listed.value = t.id`;
-  const folderOnly =
-    album !== undefined && query.scope.withFolderMates
-      ? `(t.album_key <> ${bind(album)})`
-      : '0';
   const body = `
     SELECT ${TRACK_COLUMNS},
       t.title AS list_title,
       ${score} AS score,
       ${near === undefined ? '0' : beneathSql('t.folder', near, bind)} AS near,
       ${markNeedle === '' ? '0' : `(${scoreSql(bind(markNeedle))} > 0)`} AS matched,
-      ${folderOnly} AS folder_only,
       ${query.natural === 'path' ? 'sort_key(t.path)' : "''"} AS sort_path,
+      ${recordColumns(query.natural)},
       ${ids === undefined ? '0' : 'CAST(listed.key AS INTEGER)'} AS ids_order
     FROM tracks t ${join}
     ${conditions.length ? `WHERE ${conditions.join(' AND ')}` : ''}`;
-  const count = `SELECT COUNT(*) AS n FROM tracks t ${join}
+  const from = `FROM tracks t ${join}
     ${conditions.length ? `WHERE ${conditions.join(' AND ')}` : ''}`;
+  const count = `SELECT COUNT(*) AS n ${from}`;
+  const sums = `SELECT COUNT(*) AS n,
+    COALESCE(SUM(COALESCE(t.duration_ms, 0)), 0) AS ms ${from}`;
   // What numbering the whole list needs and nothing more: a window over
   // every song's full row (paths, loudness JSON) cost 390 ms on 14,077 songs
   // for one page of headings. The page's own rows are joined back after.
   const narrow = body.replace(
     `SELECT ${TRACK_COLUMNS},`,
     `SELECT t.seq, t.id, t.folder, t.sort_title, t.sort_artist, t.sort_album,
-      t.year, t.added_at, t.disc_no, t.track_no,`,
+      t.year, t.added_at, t.disc_no, t.track_no, t.duration_ms,
+      ${PLAY_COLUMNS},`,
   );
   const terms: string[] = [];
   if (near !== undefined) {
@@ -161,6 +191,7 @@ const tracksPlan = (query: ILibraryListQuery): ILibraryQueryPlan => {
     params,
     headings: query.folderHeadings === true,
     count,
+    sums,
     narrow,
   };
 };
@@ -330,7 +361,8 @@ const childrenPlan = (query: ILibraryListQuery): ILibraryQueryPlan => {
     stats AS (
       SELECT child AS id, MAX(child_name) AS list_title,
         SUM(track_count) AS track_count, MAX(added_at) AS added_at,
-        MIN(all_pending) AS all_pending, MIN(first_seq) AS first_seq
+        MIN(all_pending) AS all_pending, MIN(first_seq) AS first_seq,
+        MAX(beneath.id <> beneath.child) AS has_folders
       FROM beneath GROUP BY child
     ),
     arts AS (
@@ -374,14 +406,15 @@ const searchedChildrenPlan = (
   const segment = childSegment('t.folder', prefix);
   const body = `
     WITH kept AS MATERIALIZED (
-      SELECT t.seq, t.art_id, t.added_at, t.is_pending,
+      SELECT t.seq, t.folder, t.art_id, t.added_at, t.is_pending,
         ${prefix} || ${segment} AS child, ${segment} AS child_name
       FROM tracks t WHERE ${conditions.join(' AND ')}
     ),
     stats AS (
       SELECT child AS id, MAX(child_name) AS list_title,
         COUNT(*) AS track_count, MAX(added_at) AS added_at,
-        MIN(COALESCE(is_pending, 0)) AS all_pending, MIN(seq) AS first_seq
+        MIN(COALESCE(is_pending, 0)) AS all_pending, MIN(seq) AS first_seq,
+        MAX(kept.folder <> kept.child) AS has_folders
       FROM kept GROUP BY child
     ),
     arts AS (

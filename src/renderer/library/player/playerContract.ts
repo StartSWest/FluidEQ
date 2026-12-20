@@ -15,6 +15,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
  */
 import { ILibraryQueue, TLibraryRepeat } from '../../../common/library/queue';
 import { ILibraryTrack } from '../../../common/library/types';
+import type { ILastSurprise } from './useSurprise';
 
 export const REPEAT_CYCLE: readonly TLibraryRepeat[] = ['off', 'all', 'one'];
 
@@ -32,6 +33,7 @@ export const normalizationChanged = (
   previous.version !== next.version ||
   Math.abs(previous.truePeakDbtp - next.truePeakDbtp) >= 0.01 ||
   Math.abs(previous.integratedLufs - next.integratedLufs) >= 0.01 ||
+  previous.maxShortTermLufs !== next.maxShortTermLufs ||
   previous.edges?.leadInMs !== next.edges?.leadInMs ||
   previous.edges?.endMs !== next.edges?.endMs;
 
@@ -79,6 +81,12 @@ export interface ILibraryPlayerContextValue {
    * media element in this state — there is no `error` event to swallow,
    * because nothing was ever attempted. */
   isUnplayable: boolean;
+  /**
+   * A song whose file would not open, said on the bar while the song it led
+   * to plays: passed over (`skipped`), or where the list stopped
+   * (`useUnplayableSkip`). Optional, so a player without one says nothing.
+   */
+  unplayableNotice?: { title: string; skipped: boolean };
   /** The queue is whatever list the caller was looking at — a double click
    * inside an album hands the album's own track ids, a filtered search hands
    * the filtered list. */
@@ -155,6 +163,14 @@ export interface ILibraryPlayerContextValue {
   isContinuationOn: boolean;
   setIsContinuationOn: (next: boolean) => void;
   /**
+   * Keep playing is about to add, or is asking for, more songs after the
+   * last one (`useUpNext`). Up Next shows the rows coming rather than its
+   * empty state, so a Surprise me press does not flash "nothing queued".
+   */
+  isDrawingMore: boolean;
+  /** An empty Up Next is not yet an answer (`useUpNext`'s `isSettling`). */
+  isUpNextSettling: boolean;
+  /**
    * Straight to a track already in the queue, without rebuilding it.
    *
    * `playTracks` would do the job but at a price: it builds a new queue, and
@@ -183,8 +199,29 @@ export interface ILibraryPlayerContextValue {
    * dropping something behind the current track would drop it into the past.
    */
   moveUpNext: (from: number, to: number) => void;
+  /**
+   * Surprise me: a random song from the whole library starts now, from
+   * another genre than the one playing when there is one, and Keep playing
+   * carries on in its style. The listener's own picks in Up Next stay and
+   * play after it; the record they were in and Keep playing's old guesses
+   * go. Answers the song started, or null when there was none
+   * (`useSurprise`).
+   */
+  surprise: () => Promise<string | null>;
+  /** Whether a surprise left a list to go back to (`useSurpriseReturn`). */
+  canReturn: boolean;
+  /** Plays that list again, from the song and the second it was left at. */
+  returnToList: () => void;
+  /** The last surprise started, which the Library's draw plays for. */
+  lastSurprise: ILastSurprise | undefined;
   skip: (direction: 1 | -1) => void;
   seek: (positionMs: number) => void;
+  /**
+   * Where the playhead is now, read when called: for a press that hands the
+   * song somewhere else (Open in Karaoke) and must not redraw at every tick
+   * to know it, as subscribing to the clock would make it.
+   */
+  readPositionMs: () => number;
   setShuffle: (isShuffled: boolean) => void;
   cycleRepeat: () => void;
   /**

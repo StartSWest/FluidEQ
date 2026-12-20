@@ -75,8 +75,13 @@ export enum ColorEnum {
    * to be on the plot together.
    */
   HEADPHONE = '#ff0af5',
-  /** The sum of every layer, kept neutral so it reads as a result. */
-  TOTAL = '#dbe7ff',
+  /**
+   * The sum of every layer, kept neutral so it reads as a result: a
+   * near-white on a dark window and a deep grey on a light one, from
+   * `--curve-total` (`_shippedTheme.scss`). The SVG reads the property
+   * itself, as Chromium resolves one in a presentation attribute.
+   */
+  TOTAL = 'var(--curve-total)',
   /** The user's own custom APO commands. */
   CUSTOM = '#ff7a45',
   /**
@@ -90,6 +95,14 @@ export enum ColorEnum {
    * the wheel had left, and wider than any pair the palette already held.
    */
   TONE = '#ddff1a',
+  /**
+   * A preset's curve while it is being edited on the graph (own presets,
+   * 2026-11-20): the Preset layer's violet (`--ink-preset`, App.scss),
+   * lifted on a dark window and deep on a white one, so the line and its
+   * handles read on both. It was the caution amber, the driver's line.
+   * Resolved by the SVG itself, as TOTAL is.
+   */
+  PRESET_EDIT = 'var(--ink-preset, #8b5cff)',
 }
 
 export enum GrayScaleEnum {

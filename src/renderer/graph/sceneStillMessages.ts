@@ -1,6 +1,10 @@
+import type { IGridToneReading, TGridRect } from 'common/sceneGridCheck';
+import type { IGridEdgeReading } from 'common/sceneGridEdges';
+import type { IGridLevelReading } from 'common/sceneGridHeights';
 import type { IScenePack } from 'common/scenePacks';
 import type { IStudioAgentMoment, TStudioAgentSound } from 'common/studioAgent';
 import type { IWorldReport } from 'common/worldNotes';
+import type { IFlashSummary } from './sceneFlashMeter';
 import type { ISceneFrame } from './sceneGl';
 
 /**
@@ -55,6 +59,11 @@ export type TSceneStillRequest =
       /** The test music's tempo, when not its own. */
       tempo?: number;
       spectrumRect: readonly [number, number, number, number];
+      /**
+       * Where the scene's panel stands on the picture, when the picture is
+       * more than the panel (`sceneView.ts`): the Compact player's column.
+       */
+      view?: readonly [number, number, number, number];
       /** The window cannot be seen: link without waiting on frames. */
       unseen: boolean;
       /** `uCamera` for every frame, already inside the scene's limits. */
@@ -63,6 +72,55 @@ export type TSceneStillRequest =
       pointer?: { x: number; y: number; pressed: boolean };
       /** A tap this many seconds before the picture. */
       tap?: { x: number; y: number; seconds: number };
+    }
+  | {
+      /**
+       * How much of the scene flashes over `frames` - the demo song as a
+       * scene hears it (`sceneFlashMusic.ts`) - drawn at `width` x `height`,
+       * for the review of a scene before it is published
+       * (`sceneFlashMeasure.ts`). Answered by progress as it goes, then once.
+       */
+      kind: 'flash';
+      id: number;
+      pack: IScenePack;
+      /** The time of day, 0 night to 100 day; the scene's own when absent. */
+      daylight?: number;
+      frames: readonly ISceneFrame[];
+      width: number;
+      height: number;
+    }
+  | {
+      /**
+       * Where a graph scene lights up for each of `tones`, drawn at each of
+       * `cases` (`sceneStillGrid.ts`), for the grid check
+       * (`common/sceneGridCheck.ts`). Answered by progress as it goes, then
+       * once. Run in a worker of its own (`sceneGridMeasure.ts`), which is
+       * told when the page cannot be seen, as the shared one is.
+       */
+      kind: 'grid';
+      id: number;
+      pack: IScenePack;
+      accent: readonly [number, number, number];
+      daylight: number;
+      tones: readonly number[];
+      /**
+       * Levels in dB under the peak, each played across the whole band
+       * after the tones, and read for how far up the band they reach
+       * (`common/sceneGridHeights.ts`). Absent: heights are not measured.
+       */
+      levels?: readonly number[];
+      cases: readonly {
+        width: number;
+        height: number;
+        spectrumRect: TGridRect;
+        /** The plot's span, for its strips past the spectrum. */
+        range: readonly [number, number];
+      }[];
+      /**
+       * The tones again with the graph's analyser slope on, drawn at the
+       * cases at these indexes (`sceneGridMeasure.ts`). Absent: not asked.
+       */
+      slope?: { dbPerOctave: number; cases: readonly number[] };
     };
 
 /**
@@ -85,9 +143,16 @@ export type TSceneStillRefusal = 'context-lost' | 'gpu-reset' | 'too-heavy';
 /**
  * Undefined `blob` or `pixels`: this machine could not draw the scene.
  * `refused`: and it must not be asked to again this session, and why.
+ * `uncompiled`: the scene's code would not build, so no frame was tried.
  */
 export type TSceneStillReply =
-  | { kind: 'still'; id: number; blob?: Blob; refused?: TSceneStillRefusal }
+  | {
+      kind: 'still';
+      id: number;
+      blob?: Blob;
+      refused?: TSceneStillRefusal;
+      uncompiled?: true;
+    }
   | {
       kind: 'sample';
       id: number;
@@ -111,5 +176,41 @@ export type TSceneStillReply =
       log?: string;
       /** It built, and its frame would take this computer far too long. */
       hopeless?: true;
+      refused?: TSceneStillRefusal;
+    }
+  | {
+      kind: 'flash-progress';
+      id: number;
+      framesDone: number;
+      framesTotal: number;
+    }
+  | {
+      kind: 'flash';
+      id: number;
+      /** Undefined when it could not be measured: `log` or `refused` say why. */
+      summary?: IFlashSummary;
+      /** The shader did not compile, in the driver's words. */
+      log?: string;
+      refused?: TSceneStillRefusal;
+    }
+  | {
+      kind: 'grid-progress';
+      id: number;
+      done: number;
+      total: number;
+    }
+  | {
+      kind: 'grid';
+      id: number;
+      /** For each case, each tone in the order asked; undefined if unmeasured. */
+      readings?: IGridToneReading[][];
+      /** For each case, each level in the order asked, where levels were. */
+      levelReadings?: IGridLevelReading[][];
+      /** For each case, its strips past the spectrum, where levels were. */
+      edgeReadings?: IGridEdgeReading[][];
+      /** For each slope case, each tone in the order asked, where asked. */
+      slopeReadings?: IGridToneReading[][];
+      /** The shader did not compile, in the driver's words. */
+      log?: string;
       refused?: TSceneStillRefusal;
     };

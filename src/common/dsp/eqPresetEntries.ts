@@ -562,7 +562,10 @@ const EQ_PRESET_ENTRIES: readonly IEqPreset[] = [
       0.8, 1.2, 1.8, 2.2, 1.8, 0.9, 0, -0.4, -0.8, -1.2, -1.6, -2, -2.6, -3.2,
       -3.8,
     ],
-    setup: { ...PROTECTED, model: 'wide', fuzzAmount: 0.35 },
+    // Saturation at 0.13 adds what the Fuzz did at 0.35, the amount this
+    // was voiced with (-46 dB on a rock master, 2026-12-15): the colour is
+    // the new dial's, the measure the old one's.
+    setup: { ...PROTECTED, model: 'wide', fuzzAmount: 0.13 },
   },
   {
     // What a record player does to a record, minus the wear: nothing below the
@@ -582,7 +585,9 @@ const EQ_PRESET_ENTRIES: readonly IEqPreset[] = [
       // A lathe cannot cut bass that differs between the walls of the groove,
       // so a record never had any. 150 is where that stops being true.
       monoBelowHz: 150,
-      fuzzAmount: 0.15,
+      // Saturation at 0.01 adds what the Fuzz did at 0.15 (-58 dB against
+      // -60 on a rock master, 2026-12-15): a trace, as it was voiced.
+      fuzzAmount: 0.01,
     },
   },
   {
@@ -734,7 +739,8 @@ const EQ_PRESET_ENTRIES: readonly IEqPreset[] = [
       0.74, 0.66, 0.51, 0.14, -0.4, -0.37, -0.3, -0.24, -0.06, -0.01, -0.83,
       0.05, 0.62, 0.75, 0.66,
     ],
-    setup: { model: 'wide', subsonicHz: 20, monoBelowHz: 40 },
+    // Preserve recorded low-frequency space; this is not a club-system fold.
+    setup: { model: 'wide', subsonicHz: 20, monoBelowHz: 0 },
   },
   {
     // An 808 is a sine wave with a long tail, and it lives below where most
@@ -781,7 +787,7 @@ const EQ_PRESET_ENTRIES: readonly IEqPreset[] = [
       -0.2, -0.03, 0.61, 0.74, -0.29, -0.65, -0.54, -0.31, -0.59, -0.11, 0.69,
       0.5, 0.49, 0.52, 0.25,
     ],
-    setup: { ...PROTECTED, model: 'clean' },
+    setup: { subsonicHz: 20, monoBelowHz: 0, model: 'clean' },
   },
   {
     // Bowed strings turn harsh at 2-4k before they turn bright, which is why
@@ -793,7 +799,7 @@ const EQ_PRESET_ENTRIES: readonly IEqPreset[] = [
       -0.77, -0.57, 0.02, 0.77, 0.12, 0.37, 0.69, -0.97, -0.09, -0.24, -0.41,
       -0.66, 0.93, -0.18, 1.16,
     ],
-    setup: { ...PROTECTED, model: 'wide' },
+    setup: { subsonicHz: 20, monoBelowHz: 0, model: 'wide' },
   },
   {
     // The de-esser with a wider reach, for a whole record rather than one
@@ -1129,6 +1135,47 @@ const EQ_PRESET_ENTRIES: readonly IEqPreset[] = [
       null,
     ],
     setup: { ...PROTECTED, model: 'wide' },
+  },
+
+  // The Mic tab's alone (`presetScope.tsx`), on the same fifteen bands. The
+  // bottom three stay flat: under the voice is the Low cut's, whose corner
+  // a curve here would fight. Gentle on purpose: a voice heard on headphones
+  // in a call is judged on intelligibility first, and a few dB is a lot.
+  {
+    id: 'micWarm',
+    labelKey: 'mic.preset.eq.warm',
+    group: 'mic',
+    // Body under the voice, the boxiness and the top left alone.
+    gains: [0, 0, 0, 1.5, 2, 0.5, -0.5, -0.5, 0, 0.5, 1, 0.5, 0, 0.5, 0.5],
+  },
+  {
+    id: 'micClear',
+    labelKey: 'mic.preset.eq.clear',
+    group: 'mic',
+    // Mud out at 200-500 Hz, presence up at 2-5 kHz: words over everything.
+    gains: [0, 0, 0, 0, -1, -1.5, -1, 0, 1, 2, 3, 2, 1, 1.5, 1],
+  },
+  {
+    id: 'micRadio',
+    labelKey: 'mic.preset.eq.radio',
+    group: 'mic',
+    // The narrow, forward voice of a radio host on air.
+    gains: [0, 0, 0, 0, 1, -1, -2, 0, 1.5, 3, 3.5, 1, -2, -4, -6],
+  },
+  {
+    id: 'micHeadset',
+    labelKey: 'mic.preset.eq.headset',
+    group: 'mic',
+    // A boom mic close to the mouth: its boom and boxiness down, the air a
+    // small capsule loses brought back.
+    gains: [0, 0, 0, -1.5, -2, -2.5, -1, 0.5, 1, 2, 2.5, 1.5, 1, 2, 2],
+  },
+  {
+    id: 'micThin',
+    labelKey: 'mic.preset.eq.thin',
+    group: 'mic',
+    // A laptop's or a webcam's thin capsule: the chest it never had.
+    gains: [0, 0, 0, 3, 3, 1.5, 0, -1, 0, 0.5, 1, 0, -1, -1, -1],
   },
 ];
 

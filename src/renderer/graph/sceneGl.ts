@@ -8,11 +8,21 @@ import {
   uniformNameForParam,
   WAVEFORM_TEXELS,
 } from 'common/sceneUniformContract';
+import {
+  PALETTE_TEXELS,
+  uniformNameForPalette,
+  type IScenePaletteValue,
+} from 'common/scenePalette';
+import { colourLinear, uniformNameForColour } from 'common/sceneColourControl';
 import { createSlowSpectrum, frameSignals, frameStepMs } from './sceneSignals';
+import { createSpectrumFullGl } from './sceneSpectrumFullGl';
+import type { ISceneSpectrumFull } from './sceneSpectrumFullFrame';
+import { createScenePaletteSlots } from './scenePalettes';
 import { framedFrame } from './sceneFramingView';
 import { FULL_VIEW, panelSize, type TSceneView } from './sceneView';
 import { SCENE_CONTEXT_ATTRIBUTES } from './sceneHealth';
 import { linkSceneProgram } from './sceneCompile';
+import { markSceneStep, timeSceneStep } from './sceneLoadMarks';
 import compileWorldScene from './sceneWorldLoader';
 import type { IEngineLookInput } from './engineLooks/engineLookInput';
 import { createLookGl } from './engineLooks/lookGl';
@@ -55,6 +65,13 @@ export interface ISceneFrame {
    */
   playing?: boolean;
   spectrum: Uint8Array;
+  /**
+   * Contract 11: the whole spectrum, 10 Hz to wherever the measurement
+   * stops (`common/sceneSpectrumFull.ts`). Absent where its producer
+   * measured nothing wider than `spectrum`: that is laid on the full axis
+   * instead, with nothing past 20 Hz-20 kHz (`sceneSpectrumFullFrame.ts`).
+   */
+  spectrumFull?: ISceneSpectrumFull;
   spectrumRect?: readonly [number, number, number, number];
   /**
    * Where the scene's panel stands on the canvas (`sceneView.ts`). Absent is
@@ -71,6 +88,17 @@ export interface ISceneFrame {
   framing?: ISceneFraming;
   waveform: Uint8Array;
   params: Readonly<Record<string, number>>;
+  /**
+   * Contract 9: the scene's palettes as the member has them, by id. Absent,
+   * or a palette left out, is the pack's own colours. Its program makes its
+   * textures again only when these differ from what it last drew.
+   */
+  palettes?: Readonly<Record<string, IScenePaletteValue>>;
+  /**
+   * Contract 9: the scene's single colours as the member has them, by id,
+   * `#rrggbb`. Absent, or a colour left out, is the pack's own.
+   */
+  colours?: Readonly<Record<string, string>>;
   /**
    * Contract 8: the music's time and shape (`sceneRhythm.ts`). Absent on a
    * surface that hears no music of its own - a still, a lamp - and read as
@@ -133,6 +161,15 @@ export interface ISceneProgram {
   ): { spentMs: number; longestMs: number };
   dispose(): void;
 }
+
+/**
+ * A scene's picture as a build is handed it: decoded already, or still being
+ * decoded, so that the build can start its link and wait for the picture only
+ * where the picture is needed (`decodeSceneArtwork`). The build only reads it;
+ * whoever decoded it closes it once the build has settled.
+ */
+export type TSceneArtworkArrival =
+  ImageBitmap | PromiseLike<ImageBitmap | undefined> | undefined;
 
 export type TSceneCompileResult =
   | {
@@ -197,30 +234,46 @@ const createDataTexture = (
   return texture;
 };
 
+/**
+ * The first texture unit a palette takes: 0 to 3 are the spectrum, the
+ * waveform, the artwork and the eased spectrum.
+ */
+const PALETTE_FIRST_UNIT = 4;
+
 const compileShaderScene = async (
   gl: WebGL2RenderingContext,
   pack: IScenePack,
-  artwork?: ImageBitmap,
+  arriving: TSceneArtworkArrival,
   signal?: AbortSignal,
   /** Fired when no window is on screen to poll the link on (`linkSceneProgram`). */
   hurry?: AbortSignal,
 ): Promise<TSceneCompileResult> => {
-  if (pack.artwork && !artwork) {
-    return { ok: false, log: 'scene artwork was not decoded' };
-  }
   const { source, sourceLineOffset } = assembleFragmentSource(pack);
 
-  const linked = await linkSceneProgram(
-    gl,
-    source,
-    sourceLineOffset,
-    signal,
-    hurry,
+  // Linked first, the picture awaited only once the link is done: the two
+  // run side by side, the link on the driver's threads and the decode on the
+  // browser's image threads. Awaited the other way round, the decode of
+  // Hanami's 3040x2702 picture and Alpine's 4096x2048 one (170-290 ms on
+  // software GL) came before the link even started, which a cold Alpine or
+  // Hanami then began 0.2-0.3 s late (harness, 2026-11-25).
+  const linked = await timeSceneStep('link', () =>
+    linkSceneProgram(gl, source, sourceLineOffset, signal, hurry),
   );
   if (!linked.ok) {
     return linked;
   }
   const { program } = linked;
+  let artwork: ImageBitmap | undefined;
+  try {
+    artwork = await arriving;
+  } catch (error) {
+    gl.deleteProgram(program);
+    throw error;
+  }
+  if (pack.artwork && !artwork) {
+    gl.deleteProgram(program);
+    return { ok: false, log: 'scene artwork was not decoded' };
+  }
 
   const spectrumTexture = createDataTexture(gl, SPECTRUM_TEXELS);
   const waveformTexture = createDataTexture(gl, WAVEFORM_TEXELS);
@@ -228,10 +281,18 @@ const compileShaderScene = async (
   const slowTexture = slowLocation
     ? createDataTexture(gl, SPECTRUM_TEXELS)
     : null;
-  if (!spectrumTexture || !waveformTexture || (slowLocation && !slowTexture)) {
+  // Contract 11, only for a scene that reads it.
+  const full = createSpectrumFullGl(gl, program);
+  if (
+    !spectrumTexture ||
+    !waveformTexture ||
+    (slowLocation && !slowTexture) ||
+    full === null
+  ) {
     gl.deleteTexture(spectrumTexture);
     gl.deleteTexture(waveformTexture);
     gl.deleteTexture(slowTexture);
+    full?.dispose();
     gl.deleteProgram(program);
     return { ok: false, log: 'could not create textures' };
   }
@@ -241,10 +302,12 @@ const compileShaderScene = async (
     gl.deleteTexture(spectrumTexture);
     gl.deleteTexture(waveformTexture);
     gl.deleteTexture(slowTexture);
+    full?.dispose();
     gl.deleteProgram(program);
     return { ok: false, log: 'could not create artwork texture' };
   }
   if (artwork && artworkTexture) {
+    const uploadStartedAt = performance.now();
     gl.bindTexture(gl.TEXTURE_2D, artworkTexture);
     gl.texImage2D(
       gl.TEXTURE_2D,
@@ -263,6 +326,7 @@ const compileShaderScene = async (
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     gl.generateMipmap(gl.TEXTURE_2D);
+    markSceneStep('artwork-upload', uploadStartedAt);
   }
 
   const location = (name: string) => gl.getUniformLocation(program, name);
@@ -295,6 +359,46 @@ const compileShaderScene = async (
     location: location(uniformNameForParam(param.id)),
     fallback: param.value,
   }));
+  // Contract 9: each single colour a vec3 in linear light, worked out again
+  // only when the colour changes.
+  const colourSlots = (pack.colours ?? []).map((colour) => ({
+    id: colour.id,
+    fallback: colour.value,
+    location: location(uniformNameForColour(colour.id)),
+    hex: '',
+    linear: [0, 0, 0] as [number, number, number],
+  }));
+  // Contract 9: each palette a 256x1 SRGB8_ALPHA8 row on a unit of its own
+  // after the four the contract's textures take, so the GPU hands the shader
+  // linear light, filtered after decoding.
+  const paletteSlots = createScenePaletteSlots(pack);
+  const paletteTextures = paletteSlots.slots.map((slot, index) => {
+    const texture = gl.createTexture();
+    gl.activeTexture(gl.TEXTURE0 + PALETTE_FIRST_UNIT + index);
+    gl.bindTexture(gl.TEXTURE_2D, texture);
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+    gl.texImage2D(
+      gl.TEXTURE_2D,
+      0,
+      gl.SRGB8_ALPHA8,
+      PALETTE_TEXELS,
+      1,
+      0,
+      gl.RGBA,
+      gl.UNSIGNED_BYTE,
+      slot.texels,
+    );
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    return {
+      id: slot.id,
+      texture,
+      unit: PALETTE_FIRST_UNIT + index,
+      location: location(uniformNameForPalette(slot.id)),
+    };
+  });
 
   // One of FluidEQ's own looks, which paints from the layout the page sends.
   const look = createLookGl(gl, program);
@@ -360,6 +464,7 @@ const compileShaderScene = async (
           );
           gl.uniform1i(slowLocation, 3);
         }
+        full?.upload(frame);
 
         gl.activeTexture(gl.TEXTURE1);
         gl.bindTexture(gl.TEXTURE_2D, waveformTexture);
@@ -419,6 +524,35 @@ const compileShaderScene = async (
         paramLocations.forEach(({ id, location: where, fallback }) => {
           gl.uniform1f(where, frame.params[id] ?? fallback);
         });
+        colourSlots.forEach((slot) => {
+          const hex = frame.colours?.[slot.id] ?? slot.fallback;
+          if (hex !== slot.hex) {
+            slot.hex = hex;
+            slot.linear = colourLinear(hex);
+          }
+          gl.uniform3f(slot.location, ...slot.linear);
+        });
+        const repainted = paletteSlots.update(frame.palettes);
+        paletteTextures.forEach((palette) => {
+          gl.activeTexture(gl.TEXTURE0 + palette.unit);
+          gl.bindTexture(gl.TEXTURE_2D, palette.texture);
+          const slot = repainted.find((each) => each.id === palette.id);
+          if (slot) {
+            gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+            gl.texSubImage2D(
+              gl.TEXTURE_2D,
+              0,
+              0,
+              0,
+              PALETTE_TEXELS,
+              1,
+              gl.RGBA,
+              gl.UNSIGNED_BYTE,
+              slot.texels,
+            );
+          }
+          gl.uniform1i(palette.location, palette.unit);
+        });
 
         if (!look) {
           gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -438,9 +572,11 @@ const compileShaderScene = async (
         gl.deleteTexture(waveformTexture);
         gl.deleteTexture(artworkTexture);
         gl.deleteTexture(slowTexture);
+        full?.dispose();
+        paletteTextures.forEach((palette) => gl.deleteTexture(palette.texture));
         gl.deleteProgram(program);
       },
-      isSettled: () => slow.settled(),
+      isSettled: () => slow.settled() && (full?.settled() ?? true),
       musicAccent: () => lastAccent,
     },
   };
@@ -478,7 +614,8 @@ const framing = (result: TSceneCompileResult): TSceneCompileResult =>
 export const compileScene = async (
   gl: WebGL2RenderingContext,
   pack: IScenePack,
-  artwork?: ImageBitmap,
+  /** Its picture, or the decode of it still under way, awaited only once needed. */
+  artwork?: TSceneArtworkArrival,
   signal?: AbortSignal,
   /** Fired when no window is on screen to poll the link on (`linkSceneProgram`). */
   hurry?: AbortSignal,

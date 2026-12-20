@@ -53,21 +53,92 @@ configure_file(../system-apo/src/analysis_snapshot.cpp
 file(CONFIGURE OUTPUT "${FEQ_FROM_EFFECT}/analysis_link.h" CONTENT
   "// Written by native/mac-engine/CMakeLists.txt: the effect's analysis\n// class, as the Mac engine declares it.\n#include \"mac_analysis_link.h\"\n")
 
+# Auto normalize's level for an edit, a preset and a song — the effect's own
+# sources again, unchanged, for the same reason: what `main` teaches the level
+# on Windows it has taught the Mac's. Three of them need nothing of Windows
+# and are compiled where they are. `watcher_level.cpp` is written as a part of
+# the effect's `Watcher` and includes "watcher.h"; `chain_signature.cpp`
+# includes "log.h" and <windows.h>. Each of those two is compiled from a copy
+# beside headers of this program's that declare the same names for a Mac
+# (`mac_level_watcher.h`, `mac_effect_log.h`), and the signature alone is
+# given `src/effect_shims`, where the one question it asks of Windows — an
+# impulse file's size and write time — is answered by macOS.
+configure_file(../system-apo/src/watcher_level.cpp
+  "${FEQ_FROM_EFFECT}/watcher_level.cpp" COPYONLY)
+configure_file(../system-apo/src/chain_signature.cpp
+  "${FEQ_FROM_EFFECT}/chain_signature.cpp" COPYONLY)
+file(CONFIGURE OUTPUT "${FEQ_FROM_EFFECT}/watcher.h" CONTENT
+  "// Written by native/mac-engine/CMakeLists.txt: the part of the effect's\n// watcher the Mac engine has.\n#include \"mac_level_watcher.h\"\n")
+file(CONFIGURE OUTPUT "${FEQ_FROM_EFFECT}/log.h" CONTENT
+  "// Written by native/mac-engine/CMakeLists.txt: the effect's log, as the\n// Mac engine has one.\n#include \"mac_effect_log.h\"\n")
+
+add_library(fluideq-mac-level STATIC
+  ../system-apo/src/level_prediction.cpp
+  ../system-apo/src/level_quick_look.cpp
+  "${FEQ_FROM_EFFECT}/chain_signature.cpp"
+  src/mac_effect_log.cpp)
+set_source_files_properties("${FEQ_FROM_EFFECT}/chain_signature.cpp" PROPERTIES
+  COMPILE_OPTIONS "-I${CMAKE_CURRENT_SOURCE_DIR}/src/effect_shims")
+target_include_directories(fluideq-mac-level PUBLIC
+  src
+  ../system-apo/src
+  ../system-apo/src/platform/posix)
+target_link_libraries(fluideq-mac-level PUBLIC
+  fluideq-engine-dsp fluideq-engine-config PRIVATE feq_strict)
+
+# The stages a graph's delay is made of, by the names the app reads: the
+# effect's own list (`latency_parts_of` in `watcher_load.cpp`), taken from
+# that file as text. A copy written here went stale each time `main` named a
+# stage — six by 3.0 — and the page then left that stage out of the delay it
+# shows, with nothing failing anywhere.
+set(FEQ_WATCHER_LOAD
+  "${CMAKE_CURRENT_SOURCE_DIR}/../system-apo/src/watcher_load.cpp")
+file(READ "${FEQ_WATCHER_LOAD}" FEQ_WATCHER_LOAD_TEXT)
+set(FEQ_LATENCY_OPENS "named[] = {")
+string(FIND "${FEQ_WATCHER_LOAD_TEXT}" "${FEQ_LATENCY_OPENS}" FEQ_LATENCY_AT)
+if(FEQ_LATENCY_AT LESS 0)
+  message(FATAL_ERROR
+    "The delay's stage names were not found in ${FEQ_WATCHER_LOAD}")
+endif()
+string(LENGTH "${FEQ_LATENCY_OPENS}" FEQ_LATENCY_SKIP)
+math(EXPR FEQ_LATENCY_FROM "${FEQ_LATENCY_AT} + ${FEQ_LATENCY_SKIP}")
+string(SUBSTRING "${FEQ_WATCHER_LOAD_TEXT}" ${FEQ_LATENCY_FROM} -1
+  FEQ_LATENCY_REST)
+string(FIND "${FEQ_LATENCY_REST}" "};" FEQ_LATENCY_END)
+if(FEQ_LATENCY_END LESS 0)
+  message(FATAL_ERROR
+    "The delay's stage names do not end in ${FEQ_WATCHER_LOAD}")
+endif()
+string(SUBSTRING "${FEQ_LATENCY_REST}" 0 ${FEQ_LATENCY_END} FEQ_LATENCY_NAMES)
+if(NOT FEQ_LATENCY_NAMES MATCHES "\"leveler\"" OR
+   NOT FEQ_LATENCY_NAMES MATCHES "\"preamp\"")
+  message(FATAL_ERROR
+    "What was read from ${FEQ_WATCHER_LOAD} is not the delay's stage names")
+endif()
+file(CONFIGURE OUTPUT "${FEQ_FROM_EFFECT}/latency_names.inc" CONTENT
+  "// Written by native/mac-engine/CMakeLists.txt from the effect's\n// watcher_load.cpp.\n@FEQ_LATENCY_NAMES@\n" @ONLY)
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
+  "${FEQ_WATCHER_LOAD}")
+
 add_library(fluideq-mac-graph STATIC
   src/engine.cpp
   src/config_file.cpp
   src/mac_analysis_link.cpp
   src/status_report.cpp
+  src/voice_model.cpp
   # The status text both engines print, so the app reads them alike. The
   # effect's writer beside it is Windows' own and stays there.
   ../system-apo/src/status_json.cpp
-  "${FEQ_FROM_EFFECT}/analysis_snapshot.cpp")
+  "${FEQ_FROM_EFFECT}/analysis_snapshot.cpp"
+  "${FEQ_FROM_EFFECT}/watcher_level.cpp")
 target_include_directories(fluideq-mac-graph PUBLIC
   src
   ../system-apo/src
-  ../system-apo/src/platform/posix)
+  ../system-apo/src/platform/posix
+  PRIVATE "${FEQ_FROM_EFFECT}")
 target_link_libraries(fluideq-mac-graph PUBLIC
-  fluideq-engine-dsp fluideq-engine-config PRIVATE feq_strict)
+  fluideq-mac-level fluideq-engine-dsp fluideq-engine-config
+  PRIVATE feq_strict)
 
 add_executable(fluideq-mac-engine
   src/main.cpp src/audio_permission.cpp src/controller.cpp
@@ -98,3 +169,40 @@ target_include_directories(fluideq-mac-engine-config-test PRIVATE
 target_link_libraries(fluideq-mac-engine-config-test PRIVATE
   fluideq-mac-graph feq_strict)
 add_test(NAME mac-engine-config COMMAND fluideq-mac-engine-config-test)
+
+# That this engine asks the effect's level code for an edit's level at all:
+# the one thing neither the effect's tests nor the compiler can say.
+add_executable(fluideq-mac-engine-level-test tests/engine_level_test.cpp)
+target_include_directories(fluideq-mac-engine-level-test PRIVATE
+  ../system-apo/tests)
+target_link_libraries(fluideq-mac-engine-level-test PRIVATE
+  fluideq-mac-graph feq_strict)
+add_test(NAME mac-engine-level COMMAND fluideq-mac-engine-level-test)
+
+# And that a level being worked out can ask the watch whether a newer edit
+# has landed without that edit's wake being lost. It waits on the wake
+# itself, so a lost one is this test never ending: hence the limit.
+add_executable(fluideq-mac-dir-watch-test
+  tests/dir_watch_test.cpp src/dir_watch.cpp)
+target_include_directories(fluideq-mac-dir-watch-test PRIVATE
+  src ../system-apo/tests)
+target_link_libraries(fluideq-mac-dir-watch-test PRIVATE
+  fluideq-engine-dsp feq_strict)
+add_test(NAME mac-engine-dir-watch COMMAND fluideq-mac-dir-watch-test)
+set_tests_properties(mac-engine-dir-watch PROPERTIES TIMEOUT 30)
+
+# The effect's own tests of that level, built here against the Mac's signature
+# and run by this compiler on this processor: `main` builds them on Windows
+# only, because there they compile the effect's log and paths in.
+foreach(FEQ_LEVEL_TEST
+    level_prediction level_whole_chain level_handover level_quick_look punch)
+  string(REPLACE "_" "-" FEQ_LEVEL_NAME "${FEQ_LEVEL_TEST}")
+  add_executable(fluideq-mac-${FEQ_LEVEL_NAME}-test
+    ../system-apo/tests/${FEQ_LEVEL_TEST}_test.cpp)
+  target_include_directories(fluideq-mac-${FEQ_LEVEL_NAME}-test PRIVATE
+    ../system-apo/tests)
+  target_link_libraries(fluideq-mac-${FEQ_LEVEL_NAME}-test PRIVATE
+    fluideq-mac-level feq_strict)
+  add_test(NAME mac-engine-${FEQ_LEVEL_NAME}
+    COMMAND fluideq-mac-${FEQ_LEVEL_NAME}-test)
+endforeach()

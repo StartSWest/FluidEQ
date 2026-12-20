@@ -24,7 +24,11 @@ import {
   UPDATE_INTERVAL_MS,
   WAVEFORM_POINT_COUNT,
 } from 'renderer/graph/liveSpectrumFrames';
-import WaveformVisualizer from 'renderer/WaveformVisualizer';
+import { LIVE_TEXT_PACE_MS } from 'renderer/utils/liveText';
+import { WAVEFORM_STYLE_KEY } from 'renderer/waveformPaint';
+import WaveformVisualizer, {
+  RECORDER_INTRODUCED_KEY,
+} from 'renderer/WaveformVisualizer';
 
 const mockAudio = {
   frame: {
@@ -36,6 +40,11 @@ const mockAudio = {
 };
 
 jest.mock('renderer/audio/LiveAudioContext', () => ({
+  ...jest
+    .requireActual<typeof import('../../utils/liveFrameHooks')>(
+      '../../utils/liveFrameHooks',
+    )
+    .liveFrameHooks(() => mockAudio.frame),
   useLiveAudioFrame: () => mockAudio.frame,
   useLiveAudioControl: () => ({
     isActive: true,
@@ -43,6 +52,13 @@ jest.mock('renderer/audio/LiveAudioContext', () => ({
     readFrame: () => undefined,
   }),
   useLiveAudioCapture: () => undefined,
+}));
+
+// The preset's plate over the meter reads the EQ's layers and the DSP rack,
+// which these cases about the meter's own readout do not mount.
+jest.mock('renderer/shell/wavePreset/WavePresetPlate', () => ({
+  __esModule: true,
+  default: () => null,
 }));
 
 /** A canvas that takes every call and draws nothing. */
@@ -90,6 +106,10 @@ beforeEach(() => {
   jest.useFakeTimers();
   mockAudio.isPaused = false;
   window.localStorage.clear();
+  // The styles these cases were written for, with the recorder already
+  // introduced: it would otherwise replace them on first render.
+  window.localStorage.setItem(RECORDER_INTRODUCED_KEY, 'true');
+  window.localStorage.setItem(WAVEFORM_STYLE_KEY, 'fluid');
   jest
     .spyOn(HTMLCanvasElement.prototype, 'getContext')
     .mockReturnValue(context as unknown as CanvasRenderingContext2D);
@@ -107,10 +127,21 @@ afterEach(() => {
   jest.useRealTimers();
 });
 
+/**
+ * The figure is a readout: it shows a new number at most every
+ * LIVE_TEXT_PACE_MS (`writePacedLiveText`). Each case lets the first number
+ * stand that long, so the step it is about is shown as it is taken.
+ */
+const lettingThePeakBeRead = () =>
+  act(() => {
+    jest.advanceTimersByTime(LIVE_TEXT_PACE_MS);
+  });
+
 describe("the titlebar's held peak once the capture rests", () => {
   it('counts down to the dash at the pump’s cadence', () => {
     publish(flatAt(-62));
     const { container, rerender } = render(<WaveformVisualizer />);
+    lettingThePeakBeRead();
     expect(readout(container)).toBe('-62.0 dB');
 
     publish(SILENT_WAVEFORM);
@@ -135,6 +166,7 @@ describe("the titlebar's held peak once the capture rests", () => {
   it('leaves the counting to the frames while a stream is still publishing', () => {
     publish(flatAt(-62));
     const { container, rerender } = render(<WaveformVisualizer />);
+    lettingThePeakBeRead();
 
     // Flat, but a frame of a capture that will send the next one itself.
     publish(flatAt(-200));
@@ -150,6 +182,7 @@ describe("the titlebar's held peak once the capture rests", () => {
   it('holds still while the capture is paused, as a paused capture sends nothing', () => {
     publish(flatAt(-62));
     const { container, rerender } = render(<WaveformVisualizer />);
+    lettingThePeakBeRead();
 
     mockAudio.isPaused = true;
     publish(SILENT_WAVEFORM);

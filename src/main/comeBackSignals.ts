@@ -16,6 +16,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
+import { recheckSceneMedia } from './plus/sceneMediaApi';
 import type { IAuthorizedAutoUpdater } from './signedAutoUpdates';
 
 /**
@@ -66,9 +67,9 @@ export interface IAccountRefreshers {
   plusGallery: { refreshIfDue(): Promise<void> };
   sceneReviews: { refreshIfDue(reason: string): Promise<void> };
   plusTermsNotice: { checkIfDue(reason: string): Promise<void> };
+  /** The anonymous daily engine count (premium 0110), after the notice it waits on. */
+  engineCount: { countIfDue(reason: string): Promise<void> };
   sceneAnnouncements: { refreshIfDue(reason: string): Promise<void> };
-  /** Add-ons from this checkout's own `addons/` folder (`addons.ts`). */
-  addons: { refreshIfDue(reason: string): Promise<void> };
 }
 
 /**
@@ -86,12 +87,15 @@ export const accountComeBackSteps = ({
   memberSharing,
   plusGallery,
   plusTermsNotice,
+  engineCount,
   sceneAnnouncements,
   sceneReviews,
   scenePacks,
-  addons,
 }: IAccountRefreshers): IComeBackStep[] => [
   { name: 'membership', run: (reason) => entitlement.checkIfDue(reason) },
+  // First of the scene steps: the server's R2 switch may have been turned on
+  // since it last said it was off (`plus/sceneMediaApi.ts`). Asks nothing.
+  { name: 'scene downloads', run: async () => recheckSceneMedia() },
   // Right after: every scene step below plays or keeps only what is owned.
   { name: 'owned scenes', run: (reason) => sceneStore.refreshIfDue(reason) },
   {
@@ -106,12 +110,12 @@ export const accountComeBackSteps = ({
     name: 'Plus terms notice',
     run: (reason) => plusTermsNotice.checkIfDue(reason),
   },
+  // Right after: it counts only an account shown the terms that say so.
+  { name: 'engine count', run: (reason) => engineCount.countIfDue(reason) },
   {
     name: 'scene announcements',
     run: (reason) => sceneAnnouncements.refreshIfDue(reason),
   },
-  // Last: nothing above waits on an add-on, and none ships.
-  { name: 'add-ons', run: (reason) => addons.refreshIfDue(reason) },
 ];
 
 export interface IComeBackWatchDeps {

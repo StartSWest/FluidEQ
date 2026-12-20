@@ -1,0 +1,641 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'color' as *;
+@use 'constant' as *;
+@use 'motion' as *;
+@use 'spacing' as *;
+@use 'theme' as *;
+@use 'libraryTokens' as *;
+
+// Tune with AI: the Studio's chat in the sound panel of the DSP page
+// (`soundChat/SoundChat.tsx`). The conversation is the Studio chat's own
+// stylesheet; here is the panel's fit, the draft's line, and the cards a
+// sound tool answers with.
+//
+// The panel is some 313px wide beside the page (measured at a 1600px
+// window) and 324px where it opens over it, so everything in here is laid
+// out for that width first and given room only where a container has it.
+
+// A draft is neither saved nor the listener's own sound: the rack's own ink
+// for "changed since the preset was picked", which is what it is.
+$sound-draft-ink: var(--dsp-applied);
+
+// *** The pane ***************************************************************
+
+// Tune with AI's pane (`SoundChatColumn.tsx`). Its page keeps a room for it,
+// which is what narrows the page and takes the divider's drag: a third
+// column of the DSP page's grid, under the chain's bar, and on the Library a
+// column at its card's right edge, past Up next. The pane itself hangs from
+// the centre column at that room's place and runs to the column's foot,
+// beside the graph under the page too, which gives it the same width.
+//
+// The room's width is the member's drag (`--sound-chat-width`) or, never
+// dragged, 30% of the card between the two measures, and never so wide the
+// page keeps less than its least.
+$sound-chat-min: 320px;
+$sound-chat-max: 460px;
+$sound-chat-page-min: 560px;
+
+.sound-chat-room {
+  position: relative;
+  display: flex;
+  width: clamp(
+    #{$sound-chat-min},
+    var(
+      --sound-chat-width,
+      clamp(
+        #{$sound-chat-min},
+        var(--sound-chat-share, 30cqw),
+        #{$sound-chat-max}
+      )
+    ),
+    calc(100cqw - #{$sound-chat-page-min})
+  );
+  flex: 0 0 auto;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.dsp-studio:has(> .sound-chat-room) {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+
+  // Under the chain's bar, which keeps the card's whole width and its one
+  // row: beside it, the bar broke onto a second line.
+  > .sound-chat-room {
+    grid-column: 3;
+    grid-row: 2;
+  }
+}
+
+// The pane, in its room where there is no centre column to hang from, and
+// from the centre column everywhere in the window.
+.sound-chat-column {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border-left: 1px solid $studio-hair;
+
+  // The divider's middle on the hairline.
+  > .column-resizer {
+    position: absolute;
+    z-index: 2;
+    top: 0;
+    bottom: 0;
+    left: -6px;
+  }
+
+  > .sound-chat {
+    flex: 1 1 auto;
+    min-height: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+  }
+}
+
+.center-workspace > .sound-chat-column {
+  position: absolute;
+  // Over the graph and the page's divider, under a menu the graph opens.
+  z-index: 3;
+  top: var(--sound-chat-top, 0);
+  bottom: var(--sound-chat-bottom, 0);
+  left: var(--sound-chat-left, 0);
+  display: none;
+  width: var(--sound-chat-width-now, 0);
+  // The page's card stands behind its upper part and the window's floor
+  // behind the rest, so it covers both: the cards' own face laid over the
+  // floor, which is the colour the page beside it is seen as. See-through,
+  // it was two tones, the upper one ending in the page card's edge across
+  // the conversation (Ivan, 2026-12-11: "that shade that overflows to the
+  // chat, not good").
+  background:
+    linear-gradient($surface-section, $surface-section), $surface-base;
+}
+
+.center-workspace[data-sound-chat]:not(.is-graph-full) > .sound-chat-column {
+  display: flex;
+  // In from its own side, a short way, as it opens (Ivan, 2026-12-17:
+  // "add some discreet animation to the pane open and closing too").
+  @include animate(sound-chat-in, $motion-base, $ease-out);
+
+  // And back out the same way as it is put away, held until it is gone
+  // (`useExitAnimation`, `SoundChatColumn.tsx`): no pointer meanwhile.
+  &.is-closing {
+    animation: sound-chat-out $motion-fast ease-in forwards;
+    pointer-events: none;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+}
+
+@keyframes sound-chat-in {
+  from {
+    opacity: 0;
+    translate: 16px 0;
+  }
+}
+
+@keyframes sound-chat-out {
+  to {
+    opacity: 0;
+    translate: 16px 0;
+  }
+}
+
+// "Use your own AI" (`SoundAgentLink.tsx`), the Studio's card in the pane's
+// column: scrolling with the pane, its setup wrapping at the pane's width.
+.sound-chat__own {
+  @include slim-scrollbar;
+  display: grid;
+  flex: 1 1 auto;
+  align-content: start;
+  min-height: 0;
+  padding: 12px;
+  overflow-y: auto;
+
+  // A message for the assistant, a screen long: it scrolls in its own box
+  // so the keys under it stay in sight.
+  .studio-agent__code {
+    @include slim-scrollbar;
+    max-height: 220px;
+    overflow-y: auto;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+}
+
+// The pane and the graph beside it are one card's two halves while the pane
+// is up: the graph's corners toward the pane are square, and the pane ends
+// the card with the corner the graph gave up (Ivan, 2026-12-10: "this needs
+// to be joined no corner while chat is open and the chat card needs to have
+// the right ending corner").
+//
+// The column's class three times over: the graph card's own corners come from
+// a rule that names the page under it through two `:has()`, which outweighs
+// any plain selector here, and its corner stayed round under one.
+.center-workspace.center-workspace.center-workspace[data-sound-chat='beside']:not(
+    .is-graph-full,
+    .is-graph-first
+  ) {
+  > .graph-wrapper {
+    border-right: 0;
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+
+  // Out over the card's own edge, which it carries on down to the foot.
+  > .sound-chat-column {
+    width: calc(var(--sound-chat-width-now, 0px) + 1px);
+    border-right: 1px solid $card-edge;
+    border-bottom: 1px solid $card-edge;
+    border-bottom-right-radius: $card-radius;
+  }
+}
+
+// The graph under the page, and the divider over it, stop where the pane
+// begins.
+.center-workspace[data-sound-chat='beside']:not(.is-graph-full) {
+  // By width: the graph's box is the column's whole width by its own rule,
+  // which a margin only pushed out past the column's edge.
+  > .graph-wrapper,
+  > .graph-pane-splitter {
+    width: calc(100% - var(--sound-chat-room, 0px));
+    // The graph's width is set again by a stronger rule of its own; its
+    // most is set by nobody.
+    max-width: calc(100% - var(--sound-chat-room, 0px));
+  }
+}
+
+// Beside the Library it is born a little narrower: Up next stands between it
+// and the songs, and three tenths of a 1600px window's card took the queue's
+// column too (it folds into a sheet under `UP_NEXT_FLOAT_WIDTH_TUNING`).
+.library-page {
+  --sound-chat-share: 26cqw;
+}
+
+// On the Library the pane starts at the card's own top, which the DSP page's
+// bar keeps from it: its corner there is the card's.
+.center-workspace:has(> .middle-content > .library-page) > .sound-chat-column {
+  border-top-right-radius: calc(#{$card-radius} - 1px);
+}
+
+// A card too narrow for the page and the chat side by side: the chat takes
+// the page's place, whole, and the key or its own close gives the page back.
+// Nothing to drag there, and the graph keeps its width. `studio-page` is the
+// page's own container, its card's width.
+@container studio-page (max-width: 880px) {
+  .sound-chat-room {
+    --sound-chat-over: 1;
+
+    z-index: 3;
+    width: auto;
+  }
+
+  .dsp-studio:has(> .sound-chat-room) > .sound-chat-room {
+    grid-column: 1 / -1;
+  }
+
+  .library-page > .sound-chat-room {
+    position: absolute;
+    inset: 0;
+  }
+}
+
+.center-workspace[data-sound-chat='over'] > .sound-chat-column {
+  border-left: 0;
+
+  > .column-resizer {
+    display: none;
+  }
+}
+
+// The mark on the keys that open the pane, the DSP page's and the Library's:
+// at the size of their bars' other marks (it is the menus' drawing, which has
+// no size of its own here and drew at nothing beside the word), and inside a
+// turning ring while tuning is at work.
+.tune-mark {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+
+  .menu-icon {
+    width: 14px;
+    height: 14px;
+  }
+
+  &.is-working .menu-icon {
+    width: 9px;
+    height: 9px;
+  }
+
+  &.is-working::before {
+    position: absolute;
+    inset: 0;
+    border: 1.5px solid color-mix(in srgb, currentcolor 22%, transparent);
+    border-top-color: $text-accent;
+    border-radius: 50%;
+    animation: studio-chat-spin 0.9s linear infinite;
+    content: '';
+  }
+
+  // Something to see in the pane, shut: a draft to keep, a reply, or a
+  // question it waits on.
+  &.is-ready::after,
+  &.is-waiting::after {
+    position: absolute;
+    top: -1px;
+    right: -2px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: $text-accent;
+    content: '';
+  }
+
+  &.is-waiting::after {
+    background: $amber;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tune-mark.is-working::before {
+    animation: none;
+  }
+}
+
+// Lit while the chat is open.
+
+.dsp-tune-key.is-on {
+  color: $text-accent;
+  border-color: color-mix(in srgb, $text-accent 55%, transparent);
+  background: color-mix(in srgb, $secondary-default 12%, transparent);
+}
+
+.sound-chat__head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-height: $control-height;
+  padding: 4px 8px 4px 14px;
+  border-bottom: 1px solid $menu-rule;
+}
+
+// A press opens the accounts, as the Studio chat's line does.
+.sound-chat__head .sound-chat__plan {
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: $text-faint;
+  font-size: $text-small;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// *** The draft's line *******************************************************
+
+// What is playing on its own line, then what it means beside the two
+// buttons. On one row the name and both buttons do not fit the panel: Keep
+// fell under the rest by itself, the loud button alone on a line of its own.
+.sound-chat__draft {
+  display: grid;
+  flex: none;
+  gap: 4px;
+  margin: 0;
+  padding: 10px 12px 10px 14px;
+  border-bottom: 1px solid $menu-rule;
+  background: color-mix(in srgb, $sound-draft-ink 12%, transparent);
+  font-size: $text-body;
+
+  strong {
+    flex: none;
+    color: $text-primary;
+    font-weight: $weight-semibold;
+  }
+
+  small {
+    color: $text-faint;
+    font-size: $text-small;
+    line-height: 1.35;
+  }
+
+  &.is-kept {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+    color: $ink-added;
+    background: none;
+    font-weight: $weight-semibold;
+
+    .button {
+      display: inline-flex;
+      flex: none;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .menu-icon {
+      width: 14px;
+      height: 14px;
+    }
+  }
+
+  // A draft kept that is not what plays: the line stays, quieter - no tint,
+  // and its lamp out, a ring where the lit one is a dot.
+  &.is-unsaved {
+    background: none;
+
+    .sound-chat__draft-lamp {
+      box-sizing: border-box;
+      border: 1.5px solid $sound-draft-ink;
+      background: none;
+    }
+  }
+
+  // Under "now plays with this album" while another record plays: why the
+  // member's own sound is the one heard now. Its own line, quiet.
+  .sound-chat__draft-meanwhile {
+    flex: 1 1 100%;
+    order: 1;
+    color: $text-faint;
+    font-size: $text-small;
+    font-weight: $weight-regular;
+    line-height: 1.35;
+  }
+}
+
+// The line's keys: Bring back and As a preset at their own width, and the
+// one it recommends taking what is left of the row, so the row always ends
+// flush with the pane. Where the words are long it wraps to a row of its
+// own and fills that. A menu icon has no size of its own inside a button.
+.sound-chat__draft-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+
+  .button {
+    display: inline-flex;
+    flex: none;
+    gap: 6px;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .menu-icon {
+    flex: none;
+    width: 14px;
+    height: 14px;
+  }
+
+  .sound-chat__draft-keep {
+    flex: 1 1 auto;
+  }
+}
+
+.sound-chat__draft-what {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+}
+
+// The Studio's box, fitted to a chat with no stage to photograph and a
+// panel a fifth narrower than the Studio's column: the camera, which is the
+// first of the two picture buttons, goes, and the effort keeps its dots and
+// gives up its word, which was cut to "Mediu…" here.
+.sound-chat {
+  .studio-chat__attach:has(+ .studio-chat__attach) {
+    display: none;
+  }
+
+  .studio-chat__effort-name {
+    display: none;
+  }
+}
+
+.sound-chat__draft-lamp {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: $sound-draft-ink;
+}
+
+.sound-chat__draft-name {
+  min-width: 0;
+  overflow: hidden;
+  color: $text-muted;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// *** A measurement under way ************************************************
+
+.sound-chat__progress {
+  display: grid;
+  flex: none;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 8px;
+  align-items: center;
+  padding: 8px 12px;
+  border-top: 1px solid $menu-rule;
+  font-size: $text-small;
+
+  small {
+    grid-column: 1 / -1;
+    color: $text-faint;
+  }
+}
+
+.sound-chat__progress-words {
+  min-width: 0;
+  overflow: hidden;
+  color: $text-primary;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sound-chat__progress-bar {
+  grid-column: 1 / -1;
+  height: 4px;
+  overflow: hidden;
+  border-radius: $radius-pill;
+  background: var(--track-well);
+
+  i {
+    display: block;
+    height: 100%;
+    border-radius: $radius-pill;
+    background: $secondary-default;
+    transition: width $motion-fast linear;
+  }
+}
+
+// *** Before the first message ***********************************************
+
+.sound-chat__empty {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  padding: 18px 14px 14px;
+  overflow-y: auto;
+
+  h3 {
+    margin: 0;
+    color: $text-primary;
+    font-size: $text-title;
+    font-weight: $weight-bold;
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+
+  p {
+    margin: 0;
+    color: $text-faint;
+    font-size: $text-body;
+    line-height: 1.45;
+  }
+
+  ul {
+    display: grid;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  button {
+    display: grid;
+    grid-template-columns: $control-height-xs minmax(0, 1fr);
+    gap: 10px;
+    align-items: center;
+    width: 100%;
+    padding: 5px 10px;
+    color: $text-primary;
+    border: 1px solid $card-edge;
+    border-radius: $radius-m;
+    background: $surface-well;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color $motion-fast $ease-out;
+
+    &:hover {
+      border-color: color-mix(in srgb, $text-accent 55%, transparent);
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+
+    strong {
+      display: block;
+      font-size: $text-body;
+      font-weight: $weight-semibold;
+    }
+
+    small {
+      display: block;
+      color: $text-faint;
+      font-size: $text-small;
+      line-height: 1.35;
+    }
+  }
+
+  .sound-chat__fine {
+    margin-top: auto;
+    color: $text-dim;
+    font-size: $text-small;
+  }
+}
+
+.sound-chat__way-mark {
+  display: grid;
+  width: $control-height-xs;
+  height: $control-height-xs;
+  place-items: center;
+  color: $text-accent;
+  border-radius: $radius-s;
+  background: color-mix(in srgb, $edge-tint 8%, transparent);
+
+  svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+// The card's keys, their mark a step from their word as on every key here.
+.sound-chat__own .studio-maker__row .button {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+
+// Claude Code's card over the pane of the member's own AI, folding to one
+// line (`SoundChatSetupFold`): its line at the own pane's inset, so the two
+// cards' edges stand in one column.
+.sound-chat__setup-fold {
+  display: grid;
+  gap: 8px;
+  padding: 12px 12px 0;
+}

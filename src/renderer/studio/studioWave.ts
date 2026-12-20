@@ -68,3 +68,21 @@ export const studioSpectrumRect = (
   const loudest = (translateY + scaleY * plotTop) / 1000;
   return [0, 1, 1 - quietest, 1 - loudest];
 };
+
+/**
+ * `rect` (a band on a panel, from the bottom) lifted onto the part of the
+ * panel nothing stands over: `coveredShare` of the panel's height, from its
+ * foot, is under controls, and the band's floor stands on them while its
+ * top stays where it was put. With nothing covered, `rect` as it is.
+ */
+export const bandAboveControls = (
+  rect: readonly [number, number, number, number],
+  coveredShare: number,
+): readonly [number, number, number, number] => {
+  const covered = Math.min(0.9, Math.max(0, coveredShare));
+  if (covered === 0) {
+    return rect;
+  }
+  const lift = (y: number) => covered + y * (1 - covered);
+  return [rect[0], rect[1], lift(rect[2]), lift(rect[3])];
+};

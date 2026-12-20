@@ -2,6 +2,11 @@
 import { Dictionary } from '../en';
 
 const remoteAudio: Partial<Dictionary> = {
+  'remoteAudio.lag.in': 'Eingangsverzögerung',
+  'remoteAudio.lag.out': 'Ausgangsverzögerung',
+  'remoteAudio.lag.value': '≈{milliseconds} ms',
+  'remoteAudio.lag.hint':
+    'Geschätzte Verzögerung je Richtung: halbe gemessene Netzwerklaufzeit hin und zurück, plus Wiedergabepuffer, gemeldete Ausgabeverzögerung und bekannte EQ/DSP-Verzögerung des Empfängers. Aufnahme und nicht gemeldete Hardwareverzögerungen sind hier nicht messbar. — bedeutet ausgeschaltet, nicht verfügbar oder noch keine aktuellen Daten. Kein zusätzlicher Audiopuffer.',
   'remoteAudio.group.add': 'Computer hinzufügen',
   'remoteAudio.group.title': 'Die ganze Gruppe',
   'remoteAudio.group.mix': 'Ihr Mix',
@@ -26,7 +31,6 @@ const remoteAudio: Partial<Dictionary> = {
   'remoteAudio.group.hint':
     'Verbinden Sie einen Computer, um seiner Gruppe beizutreten. Jeder Computer sendet seinen eigenen Ton direkt an die anderen. Passen Sie Ihren Mix hier an.',
   'tabs.share': 'Audio teilen',
-  'remoteAudio.eyebrow': 'LAN-AUDIOVERBINDUNG',
   'remoteAudio.title': 'Audio zwischen Ihren Computern teilen',
   'remoteAudio.security': 'Verbindungseigenschaften',
   'remoteAudio.badge.local': 'Nur privates LAN',
@@ -135,6 +139,17 @@ const remoteAudio: Partial<Dictionary> = {
     'FluidEQ konnte die verlustfreie Audio-Engine nicht starten. Starten Sie FluidEQ neu und versuchen Sie es erneut.',
   'remoteAudio.error.connection':
     'Die verschlüsselte Audioverbindung wurde unterbrochen. FluidEQ sucht weiter nach dem anderen Computer und verbindet sich von selbst, sobald er wieder da ist.',
+  'remoteAudio.sound.inSong': 'Mit seinem Song-Klang',
+  'remoteAudio.sound.inAlbum': 'Mit seinem Album-Klang',
+  'remoteAudio.sound.outSong': 'Mit Song-Klang gesendet',
+  'remoteAudio.sound.outAlbum': 'Mit Album-Klang gesendet',
+  'remoteAudio.sound.playsHere': 'Spielt hier',
+  'remoteAudio.sound.ownPlays': 'Ihrer spielt',
+  'remoteAudio.sound.eqOnly': 'Nur EQ',
+  'remoteAudio.sound.inHint':
+    'Der Klang, den sein Auto-EQ für diesen Song nutzt. Er spielt hier nur, wenn Sie keinen eigenen Klang für den Song oder sein Album gespeichert haben.',
+  'remoteAudio.sound.outHint':
+    'Der Klang, den Ihr Auto-EQ für diesen Song nutzt, geht mit, damit ein Computer ohne ihn ihn ebenfalls nutzen kann.',
 };
 
 export default remoteAudio;

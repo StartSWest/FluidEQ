@@ -17,6 +17,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 import {
+  CSSProperties,
   KeyboardEvent,
   ReactNode,
   useCallback,
@@ -41,12 +42,36 @@ import LibraryListGroupRow, {
 } from './LibraryListGroupRow';
 import { LibrarySectionRow } from './LibrarySectionHeading';
 import LibraryTrackMenu from './LibraryTrackMenu';
+import { useSongSoundIndex } from '../audio/songSoundIndex';
+import librarySoundTag from './librarySoundTag';
+import useAlbumTileMenu from './useAlbumTileMenu';
+import usePlaylistTileMenu from './usePlaylistTileMenu';
 import LibraryTrackRow from './LibraryTrackRow';
 import { usePlaylists } from './PlaylistContext';
 import { libraryRows } from './libraryRows';
 import type { ILibraryList } from './useLibraryList';
 import { useListWindow } from './useListWindow';
+import useHeaderFollowsScroll from './useHeaderFollowsScroll';
 import usePlaylistCovers from './usePlaylistCovers';
+import LibraryColumnChooser from './LibraryColumnChooser';
+import LibraryColumnResizer from './LibraryColumnResizer';
+import { useLibraryColumnWidths } from './libraryColumnWidths';
+import {
+  COLUMN_LABEL_KEYS as TABLE_COLUMN_LABEL_KEYS,
+  COLUMN_SORTS,
+  columnPercent,
+  columnTableWidth,
+  columnTemplate,
+  fitColumns,
+  hasColumnWidths,
+  NUMERIC_COLUMNS,
+  type TSizedColumn,
+  useLibraryColumns,
+} from './libraryColumns';
+import { countText } from './libraryFormat';
+import { songSetOf } from '../soundChat/soundChatOpen';
+import { useListTagEditing, useListTagFixing } from './tags/useListTagEditing';
+import LibrarySelectionBar from './tags/LibrarySelectionBar';
 
 interface ILibraryListViewProps {
   /**
@@ -87,6 +112,9 @@ interface ILibraryListViewProps {
   /** Asked for a column. The workspace decides whether that means a new
    * column or a reversal — this view only reports the press. */
   onSort?: (key: TLibrarySort) => void;
+  /** The order the rows are in while no column is chosen, marked on its
+   * header: an album in its own track order lights '#'. */
+  naturalSort?: TLibrarySort;
   /** The song the player is on, so its row can say so. */
   playingTrackId?: string;
   /** Go to this row, scroll it into view and mark it. Carries a nonce because
@@ -177,12 +205,20 @@ const LibraryListView = ({
   sort,
   sortDirection,
   onSort,
+  naturalSort,
   playingTrackId,
   revealTrack,
   resetKey = '',
 }: ILibraryListViewProps) => {
   const { t } = useTranslation();
   const { playlists, isFavorite } = usePlaylists();
+  // Where each row's sound comes from (Auto EQ), read once per index.
+  const soundIndex = useSongSoundIndex();
+  const soundTagOf = (track: ILibraryTrack) =>
+    librarySoundTag(track, soundIndex);
+  // An album row's menu, as a grid tile's (Auto EQ).
+  const albumMenu = useAlbumTileMenu();
+  const playlistMenu = usePlaylistTileMenu();
   const covers = usePlaylistCovers(browseMode === 'playlist' ? playlists : []);
   const bodyRef = useRef<HTMLDivElement | null>(null);
   const rows = useMemo(
@@ -190,6 +226,39 @@ const LibraryListView = ({
     [list],
   );
   const isPlaylists = browseMode === 'playlist';
+  /** Songs are the details table; every other shelf lists what it groups. */
+  const isSongTable = browseMode === 'song';
+  const { columns, toggleColumn } = useLibraryColumns();
+  const columnWidths = useLibraryColumnWidths();
+  /** Widths dragged: the table is their sum, and scrolls sideways. */
+  const isSized = isSongTable && hasColumnWidths(columnWidths);
+  /** The table's width, so a narrow one shows the columns that fit. */
+  const tableRef = useRef<HTMLDivElement | null>(null);
+  const [tableWidth, setTableWidth] = useState(0);
+  useEffect(() => {
+    const table = tableRef.current;
+    if (!table || !isSongTable || typeof ResizeObserver === 'undefined') {
+      return undefined;
+    }
+    const observer = new ResizeObserver((entries) => {
+      const width = entries[entries.length - 1]?.contentRect.width;
+      // A hidden tab measures nothing, and nothing is not narrow.
+      if (width !== undefined && width > 0) {
+        setTableWidth(Math.round(width));
+      }
+    });
+    observer.observe(table);
+    return () => observer.disconnect();
+  }, [isSongTable]);
+  const shownColumns = useMemo(
+    () => (isSized ? columns : fitColumns(columns, tableWidth)),
+    [isSized, columns, tableWidth],
+  );
+  const headerRef = useRef<HTMLDivElement | null>(null);
+  const { rowsScrolled, headerScrolled } = useHeaderFollowsScroll(
+    headerRef,
+    bodyRef,
+  );
   const count = isPlaylists ? playlists.length : (rows?.count ?? 0);
 
   /**
@@ -219,17 +288,54 @@ const LibraryListView = ({
     rememberActive,
     onScroll,
     scrollToRow,
-  } = useListWindow({ bodyRef, count, resetKey, onReset: clearSelection });
+  } = useListWindow({
+    bodyRef,
+    count,
+    resetKey,
+    onReset: clearSelection,
+    // Playlists are the listener's own and are here from the first render.
+    isAnswered: isPlaylists || (list?.isLoaded ?? false),
+  });
 
   // The pages under the rows on screen, asked for as the window moves.
   useEffect(() => {
     rows?.want(start, end);
   }, [rows, start, end]);
 
+  /**
+   * THE MARK MOVES ON WITH THE MUSIC when it was on the song that ended
+   * (Ivan, 2026-11-15, "bug fix": the marked row one above the playing one).
+   * A Surprise me pick, a reveal or a press marks the song as it starts; the
+   * queue then moved to the next song and the mark stayed on the one that
+   * had finished, so the table showed one song chosen and another playing.
+   * A row the reader marked while something else played keeps its mark: only
+   * a mark that was on the playing song follows it. A pause is not a change
+   * of song (`playingTrackId` is nothing while paused).
+   */
+  const activeIdRef = useRef(activeId);
+  activeIdRef.current = activeId;
+  const lastPlayingIdRef = useRef(playingTrackId);
+  useEffect(() => {
+    if (playingTrackId === undefined) {
+      return;
+    }
+    const previous = lastPlayingIdRef.current;
+    lastPlayingIdRef.current = playingTrackId;
+    if (
+      previous !== undefined &&
+      previous !== playingTrackId &&
+      activeIdRef.current === previous
+    ) {
+      rememberActive(playingTrackId);
+    }
+  }, [playingTrackId, rememberActive]);
+
   /** Read by the reveal and the selection, which must not re-run for every
    * page that lands. */
   const listRef = useRef(list);
   listRef.current = list;
+  const editTags = useListTagEditing(listRef);
+  const fixTags = useListTagFixing();
   const rowsRef = useRef(rows);
   rowsRef.current = rows;
 
@@ -243,9 +349,21 @@ const LibraryListView = ({
    */
   const revealNonce = revealTrack?.nonce;
   const revealTrackId = revealTrack?.trackId;
+  // A request answered once, then left alone: asked again only while it has
+  // found nothing and the list becomes a different list. Surprise me opens
+  // the pick's record and asks for its row in the same breath, and the list
+  // answering first can still be the record before, where the song is not:
+  // asked of that list alone, the row was never marked (Ivan, 2026-11-15).
+  const revealedNonceRef = useRef<number | undefined>(undefined);
+  const revealQueryKey =
+    list?.query === undefined ? '' : JSON.stringify(list.query);
   useEffect(() => {
     const { current } = listRef;
-    if (revealTrackId === undefined || current?.query === undefined) {
+    if (
+      revealTrackId === undefined ||
+      current?.query === undefined ||
+      revealedNonceRef.current === revealNonce
+    ) {
       return undefined;
     }
     let isCurrent = true;
@@ -254,6 +372,7 @@ const LibraryListView = ({
       if (!isCurrent || index < 0 || shown === undefined) {
         return;
       }
+      revealedNonceRef.current = revealNonce;
       setActiveId(revealTrackId);
       scrollToRow(shown.rowOf(index));
     };
@@ -268,15 +387,18 @@ const LibraryListView = ({
         query: current.query,
         id: revealTrackId,
       })
-      .then(go)
+      // The store answers in the songs' own positions; a folder's folders
+      // stand ahead of them here (`lead`).
+      .then((index) => go(index < 0 ? index : index + (current.lead ?? 0)))
       .catch(() => undefined);
     return () => {
       isCurrent = false;
     };
-    // Keyed on the request: the list changes under a scan, and re-running
-    // for that would drag the reader back to the row for the whole of it.
+    // Keyed on the request and on what the list is, never on its rows: the
+    // rows change under a scan, and re-running for that would drag the
+    // reader back to the row for the whole of it.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [revealTrackId, revealNonce]);
+  }, [revealTrackId, revealNonce, revealQueryKey]);
 
   // The row a right click or a keyboard context-menu request landed on, and
   // the element the menu hangs off.
@@ -332,11 +454,14 @@ const LibraryListView = ({
         const to = current.indexOf(trackId);
         if (from !== -1 && to !== -1) {
           const [low, high] = from <= to ? [from, to] : [to, from];
+          // Songs only reach here, and the store counts them from its own
+          // first song, not from the folders ahead of it.
+          const lead = current.lead ?? 0;
           window.electron.ipcRenderer
             .queryLibrary({
               type: 'ids',
               query: current.query,
-              offset: low,
+              offset: low - lead,
               limit: high - low + 1,
             })
             .then((ids) => {
@@ -364,15 +489,22 @@ const LibraryListView = ({
 
   // Stable, like the row's other callbacks: a fresh identity here would make
   // every memoised row re-render on any state change this view has.
-  const openTrackMenu = useCallback((anchor: HTMLElement, trackId: string) => {
-    setTrackMenu({ trackId, anchor });
-    // A menu on a row OUTSIDE the selection is the reader changing their mind:
-    // the row under the pointer wins and the lit rows are dropped. Inside it,
-    // the menu acts on all of it — the rule every file manager uses.
-    setSelectedIds((current) =>
-      current.has(trackId) ? current : new Set<string>(),
-    );
-  }, []);
+  const openTrackMenu = useCallback(
+    (anchor: HTMLElement, trackId: string) => {
+      setTrackMenu({ trackId, anchor });
+      // The row the menu is about is the one marked (Ivan, 2026-12-11: "the
+      // one I am actually right clicking is not being preselected").
+      rememberActive(trackId);
+      // A menu on a row OUTSIDE the selection is the reader changing their
+      // mind: the row under the pointer wins and the lit rows are dropped.
+      // Inside it, the menu acts on all of it — the rule every file manager
+      // uses.
+      setSelectedIds((current) =>
+        current.has(trackId) ? current : new Set<string>(),
+      );
+    },
+    [rememberActive],
+  );
 
   /**
    * What the open menu is about: the lit rows in the order the table has
@@ -420,98 +552,154 @@ const LibraryListView = ({
         onPlayTrack(track.id);
         return;
       }
+      // Ctrl+I, as Get Info was, and Ctrl+Shift+I to fix: the lit rows when
+      // this one is among them, otherwise this one.
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'i') {
+        const subject =
+          selectedIds.has(track.id) && selectedIds.size > 1
+            ? Array.from(selectedIds)
+            : [track.id];
+        const act = event.shiftKey ? fixTags : editTags;
+        if (act) {
+          event.preventDefault();
+          act(subject);
+          return;
+        }
+      }
       if (
         event.key === 'ContextMenu' ||
         (event.shiftKey && event.key === 'F10')
       ) {
         event.preventDefault();
-        setTrackMenu({ trackId: track.id, anchor: event.currentTarget });
+        openTrackMenu(event.currentTarget, track.id);
       }
     },
-    [onPlayTrack],
+    [onPlayTrack, editTags, fixTags, openTrackMenu, selectedIds],
   );
 
   const columnHeader = (column: TListColumn) => t(COLUMN_LABEL_KEYS[column]);
 
-  /**
-   * The track-number header, inside the title cell because the number itself
-   * is — see `LibraryTrackRow`. `aria-hidden`: the title cell is already the
-   * `columnheader`, and its own `aria-sort` announces the order this sets.
-   */
-  const trackNoSort = () =>
-    onSort ? (
-      <button
-        type="button"
-        className={`library-list__sort library-list__sort--no${
-          sort === 'track' ? ' is-active' : ''
-        }`}
-        onClick={() => onSort('track')}
-        title={t(COLUMN_LABEL_KEYS.trackNo)}
-        aria-hidden="true"
-        tabIndex={-1}
-      >
-        #
-      </button>
+  /** The arrow on the column driving the order: up while it runs from the
+   * top, down reversed. The accent paints it (`_libraryList.scss`). */
+  const sortArrow = (isActive: boolean) =>
+    isActive ? (
+      <span className="library-list__sort-arrow" aria-hidden="true">
+        {sortDirection === 'desc' ? '↓' : '↑'}
+      </span>
     ) : null;
 
-  /** A sortable header cell. `length` stays plain everywhere: no order sorts
-   * by duration, and a control that does nothing is worse than none. */
-  const sortableHeader = (
-    column: TListColumn,
-    key: TLibrarySort,
+  /** A header cell that orders the table when pressed, or a plain label
+   * where nothing orders by it (or where the table's order is its own). */
+  const headerCell = (
+    label: string,
+    key: TLibrarySort | undefined,
     extraClass?: string,
-    lead?: ReactNode,
+    hint?: string,
+    sized?: TSizedColumn,
   ) => {
-    const isActive = onSort !== undefined && sort === key;
+    const isActive =
+      onSort !== undefined &&
+      key !== undefined &&
+      (sort === key || (sort === undefined && naturalSort === key));
     return (
       <span
+        key={label}
         role="columnheader"
         aria-sort={activeSortLabel(isActive, sortDirection)}
-        className={`library-list__col${
-          column === 'length' ? ' library-list__col--length' : ''
-        }${extraClass ? ` ${extraClass}` : ''}`}
+        className={`library-list__col${extraClass ? ` ${extraClass}` : ''}${
+          isActive ? ' is-sorted' : ''
+        }`}
+        // A heading longer than its column (Russian's "Plays" in a narrow
+        // table) is cut with an ellipsis; the whole word is on the tooltip.
+        title={hint ?? label}
+        data-column={sized}
       >
-        {lead}
-        {onSort ? (
+        {onSort && key !== undefined ? (
           <button
             type="button"
             className={`library-list__sort${isActive ? ' is-active' : ''}`}
             onClick={() => onSort(key)}
           >
-            {columnHeader(column)}
-            <span className="library-list__sort-arrow" aria-hidden="true">
-              {isActive && sortDirection === 'desc' ? '▾' : '▴'}
-            </span>
+            <span className="library-list__sort-label">{label}</span>
+            {sortArrow(isActive)}
           </button>
         ) : (
-          columnHeader(column)
+          <span className="library-list__sort-label">{label}</span>
+        )}
+        {sized !== undefined && (
+          <LibraryColumnResizer
+            column={sized}
+            label={t('library.columns.resize', { column: label })}
+            percent={columnPercent(shownColumns, columnWidths, sized)}
+          />
         )}
       </span>
     );
   };
 
+  /** The album shelf's own four, as before the details table. */
   const lengthHeader = (
     <span
       role="columnheader"
-      className="library-list__col library-list__col--length"
+      className="library-list__col library-list__col--length is-numeric"
     >
       {columnHeader('length')}
     </span>
   );
 
+  /** The details table's header: `#`, Title, the chosen columns and the
+   * chooser that picks them. */
+  const songHeaderCells = (): ReactNode => (
+    <>
+      {headerCell(
+        '#',
+        'track',
+        'library-list__col--no is-numeric',
+        t(COLUMN_LABEL_KEYS.trackNo),
+      )}
+      {headerCell(
+        columnHeader('title'),
+        'title',
+        'library-list__col--title',
+        undefined,
+        'title',
+      )}
+      {shownColumns.map((column) =>
+        headerCell(
+          t(TABLE_COLUMN_LABEL_KEYS[column]),
+          COLUMN_SORTS[column],
+          `library-list__col--${column}${
+            NUMERIC_COLUMNS.has(column) ? ' is-numeric' : ''
+          }`,
+          undefined,
+          column,
+        ),
+      )}
+      <span
+        role="columnheader"
+        className="library-list__col library-list__col--menu"
+      >
+        <LibraryColumnChooser columns={columns} onToggle={toggleColumn} />
+      </span>
+    </>
+  );
+
   const headerCells = (): ReactNode => {
+    if (isSongTable) {
+      return songHeaderCells();
+    }
     if (browseMode === 'album') {
       return (
         <>
-          {sortableHeader('title', 'title')}
-          {sortableHeader('artist', 'artist')}
-          {sortableHeader('year', 'year')}
+          {headerCell(columnHeader('title'), 'title')}
+          {headerCell(columnHeader('artist'), 'artist')}
+          {headerCell(columnHeader('year'), 'year')}
           {lengthHeader}
         </>
       );
     }
     if (isPlaylists) {
-      // A plain label: the playlists are in their own order — Favourites
+      // A plain label: the playlists keep their own order — Favourites
       // first, then by name — and a header that could be pressed would be a
       // control that does nothing.
       return (
@@ -523,20 +711,10 @@ const LibraryListView = ({
         </span>
       );
     }
-    if (
-      browseMode === 'artist' ||
-      browseMode === 'genre' ||
-      browseMode === 'folder'
-    ) {
-      return sortableHeader('title', 'title', 'library-list__col--span');
-    }
-    return (
-      <>
-        {sortableHeader('title', 'title', undefined, trackNoSort())}
-        {sortableHeader('artist', 'artist')}
-        {sortableHeader('album', 'album')}
-        {lengthHeader}
-      </>
+    return headerCell(
+      columnHeader('title'),
+      'title',
+      'library-list__col--span',
     );
   };
 
@@ -565,9 +743,15 @@ const LibraryListView = ({
         )}
         artId={covers.get(playlist.id)}
         isBuiltIn={isBuiltIn}
+        isEven={at % 2 === 1}
         isPending={false}
         isSelected={activeId === playlist.id}
         onOpen={openGroup(onOpenPlaylist)}
+        // Play, Up next, rename, delete; the row it is about is selected.
+        onContextMenu={(anchor) => {
+          rememberActive(playlist.id);
+          playlistMenu.open(anchor, playlist.id);
+        }}
       />
     );
   };
@@ -611,16 +795,27 @@ const LibraryListView = ({
     }
     if (item.kind === 'track') {
       const { track } = item;
+      const soundTag = soundTagOf(track);
       return (
         <LibraryTrackRow
           key={keyFor(track.id)}
           track={track}
+          columns={shownColumns}
+          isEven={row % 2 === 1}
           isOffline={offlineRootIds.has(track.rootId)}
-          isFolderOnly={item.folderOnly === true}
           isSearchMatch={item.matched === true}
-          isSelected={activeId === track.id || selectedIds.has(track.id)}
+          // Rows chosen together are the ones marked; with none, the row
+          // the reader is on.
+          isSelected={
+            selectedIds.size > 0
+              ? selectedIds.has(track.id)
+              : activeId === track.id
+          }
           isPlaying={playingTrackId === track.id}
           isFavorite={isFavorite(track.id)}
+          soundKind={soundTag?.kind}
+          soundPresetId={soundTag?.presetId}
+          soundEqName={soundTag?.eqName}
           duration={formatDuration(track.durationMs)}
           onPlay={onPlayTrack}
           onRestart={onRestartTrack ?? onPlayTrack}
@@ -636,13 +831,23 @@ const LibraryListView = ({
       return (
         <LibraryListGroupRow
           key={keyFor(item.id)}
+          isEven={row % 2 === 1}
           id={item.id}
           title={title}
-          subtitle={t('library.trackCount', { count: item.trackCount })}
+          subtitle={countText(t, 'library.trackCount', item.trackCount)}
           artId={item.artId}
           isPending={item.isPending}
           isSelected={activeId === item.id}
           onOpen={openGroup(onOpenAlbum)}
+          onContextMenu={(anchor) => {
+            rememberActive(item.id);
+            albumMenu.open(anchor, {
+              id: item.id,
+              title,
+              artist: item.artist,
+              trackCount: item.trackCount,
+            });
+          }}
           cells={
             <>
               <span role="cell" className="library-list__col">
@@ -666,12 +871,10 @@ const LibraryListView = ({
       return (
         <LibraryListGroupRow
           key={keyFor(item.id)}
+          isEven={row % 2 === 1}
           id={item.id}
           title={item.name || t('library.unknownArtist')}
-          subtitle={`${t('library.albumCount', { count: item.albumCount })} · ${t(
-            'library.trackCount',
-            { count: item.trackCount },
-          )}`}
+          subtitle={`${countText(t, 'library.albumCount', item.albumCount)} · ${countText(t, 'library.trackCount', item.trackCount)}`}
           artId={item.artId}
           isPending={item.isPending}
           isSelected={activeId === item.id}
@@ -683,6 +886,7 @@ const LibraryListView = ({
       return (
         <LibraryListGroupRow
           key={keyFor(item.id)}
+          isEven={row % 2 === 1}
           id={item.id}
           // The one bucket with no tag behind it is named here, in a locale.
           title={
@@ -690,10 +894,7 @@ const LibraryListView = ({
               ? t('library.genre.unknown')
               : item.name
           }
-          subtitle={`${t('library.artistCount', { count: item.artistCount })} · ${t(
-            'library.trackCount',
-            { count: item.trackCount },
-          )}`}
+          subtitle={`${countText(t, 'library.artistCount', item.artistCount)} · ${countText(t, 'library.trackCount', item.trackCount)}`}
           artId={item.artId}
           isPending={item.isPending}
           isSelected={activeId === item.id}
@@ -707,12 +908,13 @@ const LibraryListView = ({
     return (
       <LibraryListGroupRow
         key={keyFor(item.id)}
+        isEven={row % 2 === 1}
         id={item.id}
         title={item.name}
         subtitle={
           folderParent === undefined
-            ? `${t('library.trackCount', { count: item.trackCount })} · ${item.id}`
-            : t('library.trackCount', { count: item.trackCount })
+            ? `${countText(t, 'library.trackCount', item.trackCount)} · ${item.id}`
+            : countText(t, 'library.trackCount', item.trackCount)
         }
         artId={item.artId}
         isFolder
@@ -729,19 +931,51 @@ const LibraryListView = ({
   }
 
   return (
-    <div className="library-list" role="table" aria-label={t('tabs.library')}>
-      <div className="library-list__header" role="row">
-        <span
-          className="library-list__col library-list__col--art"
-          aria-hidden="true"
-        />
+    <div
+      ref={tableRef}
+      className={`library-list${isSongTable ? ' library-list--songs' : ''}${
+        isSized ? ' library-list--sized' : ''
+      }`}
+      role="table"
+      aria-label={t('tabs.library')}
+      style={
+        isSongTable
+          ? ({
+              '--library-columns': columnTemplate(shownColumns, columnWidths),
+              ...(isSized
+                ? {
+                    '--library-table-width': `${columnTableWidth(
+                      shownColumns,
+                      columnWidths,
+                    )}px`,
+                  }
+                : {}),
+            } as CSSProperties)
+          : undefined
+      }
+    >
+      <div
+        className="library-list__header"
+        role="row"
+        ref={headerRef}
+        onScroll={(event) => headerScrolled(event.currentTarget)}
+      >
+        {!isSongTable && (
+          <span
+            className="library-list__col library-list__col--art"
+            aria-hidden="true"
+          />
+        )}
         {headerCells()}
       </div>
       <div
         className="library-list__body"
         role="rowgroup"
         ref={bodyRef}
-        onScroll={(event) => onScroll(event.currentTarget)}
+        onScroll={(event) => {
+          onScroll(event.currentTarget);
+          rowsScrolled(event.currentTarget);
+        }}
       >
         {/* The rows that are not mounted, as two empty blocks standing in for
             them, which keeps the scrollbar measuring the whole table from the
@@ -775,12 +1009,45 @@ const LibraryListView = ({
             isOpen={Boolean(trackMenu)}
             trackIds={menuSubject.trackIds}
             track={menuSubject.track}
+            // Songs picked by hand, tuned as one (`soundSongSet.ts`).
+            songSet={
+              menuSubject.trackIds.length > 1
+                ? songSetOf(
+                    countText(
+                      t,
+                      'library.trackCount',
+                      menuSubject.trackIds.length,
+                    ),
+                    { ids: menuSubject.trackIds },
+                  )
+                : undefined
+            }
             openPlaylistId={openPlaylistId}
             onQueueTracks={onQueueTracks}
             onReveal={reveal}
+            // Songs only: a video has no tags this editor writes.
+            onEditTags={
+              menuSubject.track?.kind === 'video' ? undefined : editTags
+            }
+            onFixTags={
+              menuSubject.track?.kind === 'video' ? undefined : fixTags
+            }
             onClose={() => setTrackMenu(undefined)}
           />
         )}
+      {albumMenu.menu}
+      {playlistMenu.menu}
+      {editTags && selectedIds.size > 1 && (
+        <LibrarySelectionBar
+          trackIds={Array.from(selectedIds)}
+          onEditTags={(ids) => {
+            editTags(ids);
+          }}
+          onFixTags={fixTags}
+          onQueueTracks={onQueueTracks}
+          onClear={clearSelection}
+        />
+      )}
     </div>
   );
 };

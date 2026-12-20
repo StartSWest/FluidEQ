@@ -42,19 +42,33 @@ import {
   useRef,
   useState,
 } from 'react';
-import { getStreakJoy } from 'common/rhythmGame';
 import { getEaseFactor } from 'common/smoothing';
-import { METER_STYLES, MeterStyle, METER_STYLE_KEY } from 'common/meterStyles';
+import {
+  LIGHT_WINDOW_METER_STYLE,
+  METER_STYLES,
+  MeterStyle,
+  METER_STYLE_KEY,
+  METER_STYLE_LIGHT_KEY,
+} from 'common/meterStyles';
+import { lookPackName } from '../../common/lookPack';
+import {
+  useWornInstrumentRecipes,
+  wearInstrument,
+} from '../store/wornInstruments';
 import { useTranslation } from '../utils/I18nContext';
+import { getWindowLocale } from '../utils/windowLocale';
 import {
   useLiveAudioCapture,
   useLiveAudioControl,
-  useLiveAudioFrame,
+  useLiveAudioFrameListener,
+  useLiveAudioFrames,
+  useLiveAudioFrameSelector,
 } from '../audio/LiveAudioContext';
 import { toggleGraphMeter, useGraphMeterHidden } from '../utils/graphStyle';
-import { useRhythmRun } from '../utils/rhythmRun';
-import { useIsEuphoric } from '../utils/euphoriaMode';
+import { useIsRootEuphoric } from '../utils/euphoriaMode';
+import { isLightWindow, useLightWindow } from '../utils/windowSide';
 import useSmoothFrames from '../utils/useSmoothFrames';
+import { keepCanvasPicture, takeCanvasEmptied } from '../utils/canvasLoss';
 import {
   LEVEL_FLOOR_DB,
   advanceLevel,
@@ -62,12 +76,14 @@ import {
   createLevelFollower,
   levelFraction,
   levelZone,
+  type IOutputLevel,
 } from './outputLevel';
 import { readTextInk, readSurface, useLiveSurface } from '../utils/theme';
 import {
   drawChannel,
   drawClipCap,
   drawSlot,
+  unlitLuminance,
   meterStyleMoves,
   standsInSlot,
 } from './meter/meterDraw';
@@ -75,9 +91,17 @@ import {
   type IChannelLevel,
   type IChannelRect,
   createPen,
+  meterInks,
   ladderRows,
 } from './meter/meterPaint';
-import { type IMeterPrint, drawMeterPrint } from './meter/meterPrint';
+import { watchArtImages } from '../store/artImages';
+import { ART_FOOT_BAND, artChipPlace, drawMeterArt } from './meter/meterArt';
+import { artColourFor } from '../../common/instrumentArt';
+import {
+  type IMeterPrint,
+  METER_FOOT_BAND,
+  drawMeterPrint,
+} from './meter/meterPrint';
 
 type TMeterCycleStyle = MeterStyle | 'off';
 
@@ -181,18 +205,26 @@ interface IOutputLevelMeterProps {
 }
 
 const OutputLevelMeter = ({ onReading }: IOutputLevelMeterProps) => {
-  const { isClipping, outputLevels } = useLiveAudioFrame();
+  // The two things this component prints, re-rendering it only when one of
+  // them turns. The levels themselves go straight to the canvas's targets
+  // (below): rendered, they woke this component thirty times a second.
+  const isClipping = useLiveAudioFrameSelector((frame) => frame.isClipping);
+  const isIdle = useLiveAudioFrameSelector(
+    (frame) => frame.outputLevels.length === 0,
+  );
+  const frames = useLiveAudioFrames();
   const onReadingRef = useRef(onReading);
   onReadingRef.current = onReading;
   const lastReadingRef = useRef('');
   const isIdleRef = useRef(true);
-  isIdleRef.current = outputLevels.length === 0;
+  isIdleRef.current = isIdle;
   const { readFrame } = useLiveAudioControl();
   const readFrameRef = useRef(readFrame);
   readFrameRef.current = readFrame;
   const { t } = useTranslation();
   const isHidden = useGraphMeterHidden();
-  const isEuphoric = useIsEuphoric(getStreakJoy(useRhythmRun().streak) >= 1);
+  // The colourful look, from the root as every painter reads it.
+  const isEuphoric = useIsRootEuphoric();
   const isEuphoricRef = useRef(isEuphoric);
   isEuphoricRef.current = isEuphoric;
 
@@ -202,7 +234,7 @@ const OutputLevelMeter = ({ onReading }: IOutputLevelMeterProps) => {
   // opens on, so the two visualisers agree about what the app looks like
   // before anybody has chosen anything.
   const migratedLegacyOffRef = useRef(false);
-  const [style, setStyle] = useState<TMeterCycleStyle>(() => {
+  const [darkStyle, setDarkStyle] = useState<TMeterCycleStyle>(() => {
     try {
       const stored = window.localStorage.getItem(METER_STYLE_KEY);
       if (
@@ -220,6 +252,23 @@ const OutputLevelMeter = ({ onReading }: IOutputLevelMeterProps) => {
       return 'fluid';
     }
   });
+  // A light window keeps a style of its own (`METER_STYLE_LIGHT_KEY`), so a
+  // walk across the Brightness gives each side back the meter chosen there.
+  const isLight = useLightWindow();
+  const [lightStyle, setLightStyle] = useState<TMeterCycleStyle>(() => {
+    try {
+      const stored = window.localStorage.getItem(METER_STYLE_LIGHT_KEY);
+      return isMeterCycleStyle(stored) ? stored : LIGHT_WINDOW_METER_STYLE;
+    } catch {
+      return LIGHT_WINDOW_METER_STYLE;
+    }
+  });
+  // A worn meter pack draws its own form in its own inks (Ivan, 2026-12-14:
+  // "put the meter ... in the store"); without one, the style chosen here.
+  const { meter: wornMeter } = useWornInstrumentRecipes();
+  const wornMeterRef = useRef(wornMeter);
+  wornMeterRef.current = wornMeter;
+  const style = wornMeter?.recipe.style ?? (isLight ? lightStyle : darkStyle);
   const isOff = style === 'off';
   const drawableStyle: MeterStyle = isOff ? 'fluid' : style;
   const styleRef = useRef<MeterStyle>(drawableStyle);
@@ -245,8 +294,17 @@ const OutputLevelMeter = ({ onReading }: IOutputLevelMeterProps) => {
   // state — see the label at the end of the frame loop.
   const cycleStyle = useCallback(
     (event: ReactMouseEvent<HTMLButtonElement>) => {
+      // A click on a worn pack is a choice of the meter's own styles: the
+      // pack comes off and the style chosen here before it shows again. It
+      // stays the account's, worn again from the menu or the Store.
+      if (wornMeterRef.current) {
+        wearInstrument('meter', undefined);
+        return;
+      }
       const goingBack = event.ctrlKey || event.metaKey;
-      setStyle((current) => {
+      const setSide = isLight ? setLightStyle : setDarkStyle;
+      const key = isLight ? METER_STYLE_LIGHT_KEY : METER_STYLE_KEY;
+      setSide((current) => {
         const at = METER_CYCLE.indexOf(current);
         const direction = goingBack ? -1 : 1;
         const next =
@@ -254,14 +312,14 @@ const OutputLevelMeter = ({ onReading }: IOutputLevelMeterProps) => {
             (at + direction + METER_CYCLE.length) % METER_CYCLE.length
           ] ?? 'fluid';
         try {
-          window.localStorage.setItem(METER_STYLE_KEY, next);
+          window.localStorage.setItem(key, next);
         } catch {
           // Not worth failing a click over.
         }
         return next;
       });
     },
-    [],
+    [isLight],
   );
 
   // The buffered channel state, eased frame-to-frame so the meter carries
@@ -288,25 +346,25 @@ const OutputLevelMeter = ({ onReading }: IOutputLevelMeterProps) => {
   const followersRef = useRef([createLevelFollower(), createLevelFollower()]);
   const railedRef = useRef<boolean[]>([]);
 
-  useEffect(() => {
-    if (isOff) {
+  const takeLevels = useCallback((outputLevels: IOutputLevel[]) => {
+    if (isOffRef.current) {
       return;
     }
-    const isIdle = outputLevels.length === 0;
-    const channels = isIdle
-      ? [
-          {
-            levelDb: LEVEL_FLOOR_DB,
-            peakDb: LEVEL_FLOOR_DB,
-            isClipping: false,
-          },
-          {
-            levelDb: LEVEL_FLOOR_DB,
-            peakDb: LEVEL_FLOOR_DB,
-            isClipping: false,
-          },
-        ]
-      : outputLevels;
+    const channels =
+      outputLevels.length === 0
+        ? [
+            {
+              levelDb: LEVEL_FLOOR_DB,
+              peakDb: LEVEL_FLOOR_DB,
+              isClipping: false,
+            },
+            {
+              levelDb: LEVEL_FLOOR_DB,
+              peakDb: LEVEL_FLOOR_DB,
+              isClipping: false,
+            },
+          ]
+        : outputLevels;
     targetsRef.current = channels.map((channel, index) => {
       const level = levelFraction(channel.levelDb);
       const peak = levelFraction(channel.peakDb);
@@ -336,7 +394,7 @@ const OutputLevelMeter = ({ onReading }: IOutputLevelMeterProps) => {
     if (easedRef.current.length !== targetsRef.current.length) {
       easedRef.current = targetsRef.current.map((channel) => ({ ...channel }));
     }
-  }, [isOff, outputLevels]);
+  }, []);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const contextRef = useRef<CanvasRenderingContext2D | null>(null);
@@ -384,11 +442,27 @@ const OutputLevelMeter = ({ onReading }: IOutputLevelMeterProps) => {
       // once were went stale every time the palette moved. `readSurface`
       // follows a theme or tint change without forcing a style recalculation
       // on every frame.
-      const wellColour = readSurface(
-        styleRef.current === 'pulse' ? '--meter-well-pulse' : '--meter-well',
-        '#2e4f63',
+      const own = wornMeterRef.current?.recipe;
+      const ownInks = own && (isLightWindow() ? own.light : own.dark);
+      const wellColour =
+        ownInks?.well ??
+        readSurface(
+          styleRef.current === 'pulse' ? '--meter-well-pulse' : '--meter-well',
+          '#2e4f63',
+        );
+      const unlitColour =
+        ownInks?.unlit ?? readSurface('--meter-unlit', '#1a3a4e');
+      // Every lit colour is held to read against an unlit lamp as this rail
+      // paints it (`meterInks`); the rail is the window's floor.
+      const inks = meterInks(
+        unlitLuminance(
+          readSurface('--surface-base', '#0b0f14'),
+          wellColour,
+          unlitColour,
+        ),
+        isLightWindow(),
+        ownInks,
       );
-      const unlitColour = readSurface('--meter-unlit', '#1a3a4e');
       const fall = getEaseFactor(deltaMs, LEVEL_RELEASE_MS);
       const peakFall = getEaseFactor(deltaMs, PEAK_RELEASE_MS);
       let moving = false;
@@ -473,76 +547,157 @@ const OutputLevelMeter = ({ onReading }: IOutputLevelMeterProps) => {
       // from, and not while the meter is off and there is nothing to read.
       const hasScale = !isOff && styleRef.current !== 'center';
       // Room at the top for the channel letters, and at the foot for the
-      // style's name: twenty-eight, because at twenty the chip sat three
-      // pixels under the strips' feet and read as part of the reading (Ivan,
-      // 2026-09-22).
-      const labelBand = 12;
-      const footBand = 28;
+      // style's name. At twenty the chip sat three pixels under the strips'
+      // feet and read as part of the reading (Ivan, 2026-09-22); thirty-two
+      // holds a long name on two lines clear of the scale's -60. A pack that
+      // draws its own meter has its channel letters at the foot too
+      // (`artLetterCentre`), so its foot is `ART_FOOT_BAND`.
+      const worn = wornMeterRef.current;
+      const art = worn?.recipe.art;
+      // And room over the scale's 0 and the clip lamps over the wells: at
+      // 12 the lamps stood 1px under a pack plate's top edge and the 0 on it
+      // (Ivan, 2026-12-17, Brushed copper: "add top padding to the meter on
+      // all cases"). A plate's lamps stand 7px over its wells, so its band
+      // is the deeper one.
+      const labelBand = art ? 20 : 18;
+      const footBand = art ? ART_FOOT_BAND : METER_FOOT_BAND;
       const rectY = labelBand;
       const rectHeight = Math.max(1, boxHeight - labelBand - footBand);
-      const pen = createPen(context, ratio, performance.now());
-
-      for (let i = 0; i < channelCount; i += 1) {
-        const rect: IChannelRect = {
-          x: startX + i * (channelWidth + channelGap),
-          y: rectY,
-          width: channelWidth,
-          height: rectHeight,
+      // The style's name under the strips: a worn pack's own, as the Store names it.
+      const chipName = isOff
+        ? undefined
+        : (wornMeterRef.current
+            ? lookPackName(wornMeterRef.current.names, getWindowLocale())
+            : t(METER_STYLE_NAME_KEYS[styleRef.current])
+          ).toUpperCase();
+      let print: IMeterPrint;
+      if (worn && art) {
+        const isLight = isLightWindow();
+        // A pack that draws the meter its own way (`meterArt.ts`): the same
+        // channels, readings and clip envelope, in its drawing, and only the
+        // chip printed on the sheet below.
+        const channels = easedRef.current.map((eased, i) => {
+          const clipped = !isOff && eased.peakZone === 'clip';
+          const previous = warnEnvelopeRef.current[i] ?? 0;
+          const warn = clipped ? 1 : Math.max(0, previous - deltaMs / 200);
+          warnEnvelopeRef.current[i] = warn;
+          if (!clipped && warn > 0.001) {
+            moving = true;
+          }
+          return { level: eased.level, peak: eased.peak, warn };
+        });
+        drawMeterArt({
+          context,
+          worn,
+          art,
+          isLight,
+          isOff,
+          boxWidth,
+          boxHeight,
+          centres: channels.map(
+            (_, i) =>
+              startX + i * (channelWidth + channelGap) + channelWidth / 2,
+          ),
+          rectY,
+          rectHeight,
+          channels,
+        });
+        print = {
+          boxWidth,
+          boxHeight,
+          startX,
+          totalWidth,
+          channelWidth,
+          channelGap,
+          rectY,
+          rectHeight,
+          scale: undefined,
+          letters: [],
+          styleName: chipName,
+          ink: textInk,
+          ceiling: inks.zones.over,
+          // Inside the pack's plate, in its scale's ink: in the window's
+          // text ink it stood half off the plate (`artChipPlace`).
+          chip: artChipPlace(
+            boxWidth,
+            boxHeight,
+            art.scale ? artColourFor(art.scale.ink, isLight) : textInk,
+            art.plate ? artColourFor(art.plate.fill, isLight) : undefined,
+          ),
         };
-        // Railed samples only. The near-ceiling zone was tried as a warning
-        // too, and it read as the meter warning about ordinary loud music —
-        // the zone is already said by the reading's own colour. Full while
-        // it is true, then out over 200 ms, so the lamp goes out rather than
-        // vanishing between one frame and the next.
-        const clipped = !isOff && easedRef.current[i]?.peakZone === 'clip';
-        const previous = warnEnvelopeRef.current[i] ?? 0;
-        const warnLevel = clipped ? 1 : Math.max(0, previous - deltaMs / 200);
-        warnEnvelopeRef.current[i] = warnLevel;
-        if (!clipped && warnLevel > 0.001) {
-          moving = true;
-        }
-        // The slot is the slider tracks' own colour (`--meter-well`), so the
-        // strip is a track with a reading in it, beside the band sliders
-        // that are the same thing; switched off it is the slot and nothing
-        // else.
-        if (isOff || standsInSlot(styleRef.current)) {
-          drawSlot(pen, rect, wellColour, warnLevel);
-        }
-        if (!isOff) {
-          drawChannel(
-            pen,
-            rect,
-            easedRef.current[i],
-            styleRef.current,
-            isEuphoricRef.current,
-            unlitColour,
-          );
-        }
-        drawClipCap(pen, rect, warnLevel);
-      }
+      } else {
+        const pen = createPen(context, ratio, performance.now(), inks);
 
-      const isStereo = channelCount > 1;
-      const print: IMeterPrint = {
-        boxWidth,
-        boxHeight,
-        startX,
-        totalWidth,
-        channelWidth,
-        channelGap,
-        rectY,
-        rectHeight,
-        scale: hasScale
-          ? { rows: ladderRows(styleRef.current, rectHeight) }
-          : undefined,
-        letters: easedRef.current.map((_, i) => t(channelNameKey(i, isStereo))),
-        styleName: isOff
-          ? undefined
-          : t(METER_STYLE_NAME_KEYS[styleRef.current]).toUpperCase(),
-        ink: textInk,
-      };
+        for (let i = 0; i < channelCount; i += 1) {
+          const rect: IChannelRect = {
+            x: startX + i * (channelWidth + channelGap),
+            y: rectY,
+            width: channelWidth,
+            height: rectHeight,
+          };
+          // Railed samples only. The near-ceiling zone was tried as a warning
+          // too, and it read as the meter warning about ordinary loud music —
+          // the zone is already said by the reading's own colour. Full while
+          // it is true, then out over 200 ms, so the lamp goes out rather than
+          // vanishing between one frame and the next.
+          const clipped = !isOff && easedRef.current[i]?.peakZone === 'clip';
+          const previous = warnEnvelopeRef.current[i] ?? 0;
+          const warnLevel = clipped ? 1 : Math.max(0, previous - deltaMs / 200);
+          warnEnvelopeRef.current[i] = warnLevel;
+          if (!clipped && warnLevel > 0.001) {
+            moving = true;
+          }
+          // The slot is the slider tracks' own colour (`--meter-well`), so the
+          // strip is a track with a reading in it, beside the band sliders
+          // that are the same thing; switched off it is the slot and nothing
+          // else.
+          if (isOff || standsInSlot(styleRef.current)) {
+            drawSlot(pen, rect, wellColour, warnLevel);
+          }
+          if (!isOff) {
+            drawChannel(
+              pen,
+              rect,
+              easedRef.current[i],
+              styleRef.current,
+              isEuphoricRef.current,
+              unlitColour,
+              own && ownInks ? { inks: ownInks, glow: own.glow } : undefined,
+            );
+          }
+          drawClipCap(pen, rect, warnLevel);
+        }
+
+        const isStereo = channelCount > 1;
+        print = {
+          boxWidth,
+          boxHeight,
+          startX,
+          totalWidth,
+          channelWidth,
+          channelGap,
+          rectY,
+          rectHeight,
+          scale: hasScale
+            ? { rows: ladderRows(styleRef.current, rectHeight) }
+            : undefined,
+          letters: easedRef.current.map((_, i) =>
+            t(channelNameKey(i, isStereo)),
+          ),
+          styleName: chipName,
+          ink: textInk,
+          ceiling: inks.zones.over,
+        };
+      }
       const printKey = `${backingWidth}x${backingHeight}@${ratio} ${JSON.stringify(print)}`;
-      if (printKey !== printKeyRef.current) {
-        printSheetRef.current ??= document.createElement('canvas');
+      // The sheet comes back empty from a loss of the GPU (`canvasLoss.ts`).
+      const isSheetEmptied =
+        printSheetRef.current !== null &&
+        takeCanvasEmptied(printSheetRef.current);
+      if (printKey !== printKeyRef.current || isSheetEmptied) {
+        printSheetRef.current ??= keepCanvasPicture(
+          document.createElement('canvas'),
+        );
         const sheet = printSheetRef.current;
         // Setting the size clears the sheet and its state, even at the
         // same size.
@@ -635,26 +790,52 @@ const OutputLevelMeter = ({ onReading }: IOutputLevelMeterProps) => {
   const unlitInk = useLiveSurface('--meter-unlit', '#1a3a4e');
   const scaleInk = useLiveSurface('--text-faint', '#bfd3e3');
 
-  // Kick the loop on new frames and on state that changes the drawing.
+  // Each new reading becomes the canvas's targets and wakes its loop, with no
+  // render between them. Only a new set of levels counts: a frame whose
+  // spectrum moved and whose meter rests leaves the targets where they are.
+  const takenLevelsRef = useRef<IOutputLevel[] | undefined>(undefined);
+  useLiveAudioFrameListener(({ outputLevels }) => {
+    if (outputLevels === takenLevelsRef.current) {
+      return;
+    }
+    takenLevelsRef.current = outputLevels;
+    takeLevels(outputLevels);
+    kickFrames();
+  });
+  // Switched back on, the meter takes the reading there is now: the ones that
+  // arrived while it was off were not taken.
+  useEffect(() => {
+    if (!isOff) {
+      takeLevels(frames.read().outputLevels);
+    }
+  }, [frames, isOff, takeLevels]);
+
+  // A worn pack's picture that has finished decoding is drawn on the next
+  // frame (`artImages.ts`): until then that part of its drawing is missing.
+  useEffect(() => watchArtImages(kickFrames), [kickFrames]);
+
+  // Kick the loop on state that changes the drawing.
   useEffect(() => {
     kickFrames();
   }, [
     isClipping,
     isEuphoric,
+    isOff,
     kickFrames,
-    outputLevels,
     style,
     wellInk,
     unlitInk,
     scaleInk,
+    wornMeter,
   ]);
 
   if (isHidden) {
     return null;
   }
 
-  const isIdle = outputLevels.length === 0;
-  const styleName = t(METER_STYLE_NAME_KEYS[style]);
+  const styleName = wornMeter
+    ? lookPackName(wornMeter.names, getWindowLocale())
+    : t(METER_STYLE_NAME_KEYS[style]);
   return (
     <button
       type="button"

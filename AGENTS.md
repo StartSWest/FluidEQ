@@ -1,6 +1,8 @@
 # FluidEQ agent instructions
 
-Read [`CLAUDE.md`](CLAUDE.md) before changing this repository.
+Read [`CLAUDE.md`](CLAUDE.md) before changing this repository, and before each
+kind of job its skill in [`devtoolbox/skills/`](devtoolbox/README.md): tests,
+native builds, worktrees, installers, UI, and where every feature lives.
 
 `main` is the Windows build and the base inherited by `macos` and Linux.
 Merge updates from `main` into the platform branch, keeping that platform's

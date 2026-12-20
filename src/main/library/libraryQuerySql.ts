@@ -57,15 +57,29 @@ export const scopeConditions = (
     conditions.push(`t.folder = ${bind(scope.folder)}`);
   }
   if (scope.album !== undefined) {
-    const album = bind(scope.album);
+    // Its own songs, never a second file of one of them (`markAlbumCopies`):
+    // "Why?" listed Focus twice and Play started on the copy in a folder of
+    // everything, where the folder tree then put the playing mark.
     conditions.push(
-      scope.withFolderMates
-        ? `(t.album_key = ${album} OR t.folder IN (SELECT folder FROM tracks WHERE album_key = ${album}))`
-        : `t.album_key = ${album}`,
+      `(t.album_key = ${bind(scope.album)} AND t.album_copy = 0)`,
     );
   }
   if (scope.artist !== undefined) {
     conditions.push(`t.artist_key = ${bind(scope.artist)}`);
+  }
+  if (scope.credit !== undefined) {
+    conditions.push(
+      `t.id IN (SELECT track_id FROM track_credits WHERE credit_key = ${bind(
+        scope.credit,
+      )})`,
+    );
+  }
+  if (scope.albumCredit !== undefined) {
+    conditions.push(
+      `t.id IN (SELECT track_id FROM track_credits WHERE credit_key = ${bind(
+        scope.albumCredit,
+      )} AND on_album = 1)`,
+    );
   }
   if (scope.genre !== undefined) {
     conditions.push(

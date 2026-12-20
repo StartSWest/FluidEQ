@@ -207,6 +207,15 @@ const drain = (filePath: string, entry: IPathState): void => {
 const TEMPORARY = /\.(\d+)-[0-9a-f-]{36}\.tmp$/i;
 
 /**
+ * Whether `name` is one of this writer's temporaries, finished or not. A
+ * folder listed for the window holds none of them: one left by a run killed
+ * mid-save showed in an output's profiles as "Kraken V4 Pro.55996-f05b85b4-…"
+ * and could not be deleted (Ivan, 2026-12-08: "why I see this and why I
+ * cannot delete it").
+ */
+export const isWriteTemporary = (name: string): boolean => TEMPORARY.test(name);
+
+/**
  * Delete temporary files an earlier run of this app left in `directory`.
  *
  * Every write makes one and removes it again, so the ones that survive are

@@ -31,20 +31,20 @@ import {
   gameCopyFromSeed,
   gameCopyName,
   gameOriginName,
-  hasGameMode,
   TGameLoans,
   TYoursGamingProfiles,
-  withGameMode,
 } from '../gameSound';
 import { TGameSoundPart, tunedGameParts } from '../../common/gameSoundParts';
 import type { IMainSession } from '../mainSession';
-import putPresetInState from '../presetIntoState';
 import { getAutomaticPresetName } from '../profileStore';
-import { userMessageOf } from '../refusal';
 import { ownPreset } from '../songSoundLoan';
 import type { IReplySink } from './profiles';
 import onWindowMessage from './windowMessages';
 import { asGameId, asSeed } from './gameSoundValues';
+import { createGameSounds, registerGameCopySoundIpc } from './gameCopySound';
+import settleGameCopyFiles from '../gameCopyLoad';
+import type { TGameTrials } from '../gameTrials';
+import createGameSoundPlay from './gameSoundPlay';
 
 export interface IGameSoundIpcDeps {
   state: IState;
@@ -54,6 +54,8 @@ export interface IGameSoundIpcDeps {
   presetDirForDevice: TPresetDirForDevice;
   loans: TGameLoans;
   yours: TYoursGamingProfiles;
+  /** Community profiles being tried on a game (`gameTrials.ts`). */
+  trials: TGameTrials;
   runProfileMutation: (work: () => Promise<void>) => Promise<void>;
   attachPresetToActiveDevice: (presetName: string) => void;
   createEmptyProfileForActiveDevice: () => void;
@@ -78,63 +80,33 @@ export interface IGameSoundIpcDeps {
  * when the game is over (`gameSound.ts`).
  *
  * Every handler here changes which profile an output plays, so each runs in
- * the same queue as the profile picker's (`runProfileMutation`): a game coming
- * to the front while the listener loads a profile must not interleave with it
- * and leave one output's sound attached as another's.
+ * the same queue as the profile picker's (`gameSoundPlay.ts`).
  */
-export const registerGameSoundIpc = ({
-  state,
-  session,
-  deviceProfileSettings,
-  userDataDir,
-  presetDirForDevice,
-  loans,
-  yours,
-  runProfileMutation,
-  attachPresetToActiveDevice,
-  createEmptyProfileForActiveDevice,
-  getCurrentPreset,
-  hydrateActiveConvolution,
-  notifyOutputStateChanged,
-  handleUpdate,
-  handleError,
-}: IGameSoundIpcDeps) => {
-  /** A profile file put on as the live sound and attached to the output. */
-  const playProfile = async (
-    event: IReplySink,
-    channel: ChannelEnum,
-    presetName: string,
-    dir: string,
-  ) => {
-    putPresetInState(state, session, fetchPreset(presetName, dir));
-    hydrateActiveConvolution();
-    attachPresetToActiveDevice(presetName);
-    await handleUpdate(event, channel, true);
-    // The window holds its own copy of every layer and of the rack; it reads
-    // them again exactly as it does when the output itself changes.
-    notifyOutputStateChanged();
-  };
+export const registerGameSoundIpc = (deps: IGameSoundIpcDeps) => {
+  const {
+    state,
+    session,
+    deviceProfileSettings,
+    userDataDir,
+    presetDirForDevice,
+    loans,
+    yours,
+    trials,
+    createEmptyProfileForActiveDevice,
+    getCurrentPreset,
+    notifyOutputStateChanged,
+    handleUpdate,
+    handleError,
+  } = deps;
+  const { playProfile, onGameMessage } = createGameSoundPlay(deps);
 
-  /**
-   * The output's own sound as it stands, for a new copy to start from: the
-   * profile the game borrowed from if a game's sound is on, or the live one.
-   */
-  const musicSound = (deviceId: string, dir: string): IPresetV2 => {
-    const loan = loans.get(deviceId);
-    return loan
-      ? fetchPreset(loan.musicPresetName, dir)
-      : ownPreset(getCurrentPreset(), state);
-  };
-
-  /** The game's copy on this output, as it sounds now. */
-  const copySound = (gameId: string, dir: string): IPresetV2 | undefined => {
-    const copy = gameCopyName(gameId);
-    const deviceId = session.activeAudioDeviceId;
-    if (deviceProfileSettings.assignments[deviceId]?.presetName === copy) {
-      return ownPreset(getCurrentPreset(), state);
-    }
-    return doesPresetExist(copy, dir) ? fetchPreset(copy, dir) : undefined;
-  };
+  const { musicSound, copySound } = createGameSounds({
+    state,
+    session,
+    deviceProfileSettings,
+    loans,
+    getCurrentPreset,
+  });
 
   /**
    * Every output that lent its sound to a game has its own back, and the
@@ -193,23 +165,6 @@ export const registerGameSoundIpc = ({
     await handleUpdate(event, channel, false);
   };
 
-  const onGameMessage = (
-    channel: ChannelEnum,
-    work: (event: Electron.IpcMainEvent, args: unknown[]) => Promise<void>,
-  ) => {
-    onWindowMessage(channel, (event, arg) => {
-      const args: unknown[] = Array.isArray(arg) ? arg : [];
-      runProfileMutation(async () => {
-        try {
-          await work(event, args);
-        } catch (error) {
-          log.error(`Game sound: ${channel} failed`, error);
-          handleError(event, channel, ErrorCode.FAILURE, userMessageOf(error));
-        }
-      }).catch(() => undefined);
-    });
-  };
-
   /**
    * A copy made, or made again, from its seed, with the copy-as-made beside
    * it for "tuned" to be measured from. False when the seed names one of the
@@ -258,12 +213,27 @@ export const registerGameSoundIpc = ({
     }
   };
 
+  registerGameCopySoundIpc({
+    session,
+    presetDirForDevice,
+    yours,
+    copySound,
+    musicSound,
+    handleError,
+  });
+
   onWindowMessage(ChannelEnum.GAME_SOUND_STATE, (event) => {
     const loan = loans.get(session.activeAudioDeviceId);
     const reply: TSuccess<IGameSoundState> = {
       result: {
         gameId: loan?.gameId,
         musicDsp: loan ? musicRackOf(loan.musicPresetName) : undefined,
+        profile: {
+          name: deviceProfileSettings.assignments[session.activeAudioDeviceId]
+            ?.presetName,
+          voicing: state.voicing,
+          voicingBypassed: (state.bypassed ?? []).includes('voicing'),
+        },
       },
     };
     event.reply(ChannelEnum.GAME_SOUND_STATE, reply);
@@ -272,27 +242,32 @@ export const registerGameSoundIpc = ({
   onWindowMessage(ChannelEnum.GAME_SOUND_TUNED, (event, arg) => {
     const channel = ChannelEnum.GAME_SOUND_TUNED;
     const gameId = asGameId(Array.isArray(arg) ? arg[0] : undefined);
-    const deviceId = session.activeAudioDeviceId;
-    if (!gameId || !deviceId) {
+    if (!gameId) {
       handleError(event, channel, ErrorCode.INVALID_PARAMETER);
       return;
     }
-    const dir = presetDirForDevice(deviceId);
-    const origin = gameOriginName(gameId);
-    let tuned: TGameSoundPart[] = [];
+    const deviceId = session.activeAudioDeviceId;
+    if (!deviceId) {
+      // Saved games may render first; the window asks again on output change.
+      event.reply(channel, { result: [] });
+      return;
+    }
     try {
+      const dir = presetDirForDevice(deviceId);
+      const origin = gameOriginName(gameId);
       // The live sound while the copy plays: an edit changes the state the
       // moment it arrives and reaches the copy's file only when its write
       // lands, and the question is asked right behind the edit.
       const copy = copySound(gameId, dir);
-      if (copy && doesPresetExist(origin, dir)) {
-        tuned = tunedGameParts(copy, fetchPreset(origin, dir));
-      }
+      const tuned: TGameSoundPart[] =
+        copy && doesPresetExist(origin, dir)
+          ? tunedGameParts(copy, fetchPreset(origin, dir))
+          : [];
+      event.reply(channel, { result: tuned });
     } catch (error) {
       log.warn('Game sound: could not compare a copy with its origin', error);
+      handleError(event, channel, ErrorCode.FAILURE);
     }
-    const reply: TSuccess<string[]> = { result: tuned };
-    event.reply(channel, reply);
   });
 
   onGameMessage(
@@ -308,6 +283,7 @@ export const registerGameSoundIpc = ({
       }
       const dir = presetDirForDevice(deviceId);
       const copy = gameCopyName(gameId);
+      await trials.recover(gameId, dir);
       if (
         !doesPresetExist(copy, dir) &&
         !(await makeCopy(gameId, seed, deviceId, dir, 'game-copy'))
@@ -315,16 +291,15 @@ export const registerGameSoundIpc = ({
         handleError(event, channel, ErrorCode.PRESET_FILE_ERROR);
         return;
       }
-      // Every game plays with Game mode on: a copy made before that rule, or
-      // switched off by hand last time, gets it back as it loads.
-      const kept = fetchPreset(copy, dir);
-      if (!hasGameMode(kept)) {
-        await savePreset(copy, withGameMode(kept), dir, 'game-mode');
-      }
+      const settled = await settleGameCopyFiles(gameId, dir);
       const loan = loans.get(deviceId);
       const attached = deviceProfileSettings.assignments[deviceId]?.presetName;
       if (loan?.gameId === gameId && attached === copy) {
-        await handleUpdate(event, channel, false);
+        // Already playing: the live sound is the copy as it was, and the next
+        // write of it would put back what was just changed in its file.
+        await (settled
+          ? playProfile(event, channel, copy, dir)
+          : handleUpdate(event, channel, false));
         return;
       }
       // The music profile is the one from before any game: a second game in a
@@ -361,6 +336,9 @@ export const registerGameSoundIpc = ({
       }
       const dir = presetDirForDevice(deviceId);
       const copy = gameCopyName(gameId);
+      // A profile picked, or the copy reset, ends any trial without putting
+      // its backup back: the new seed is the sound asked for now.
+      await trials.drop(gameId, dir);
       if (!(await makeCopy(gameId, seed, deviceId, dir, 'game-reset'))) {
         handleError(event, channel, ErrorCode.PRESET_FILE_ERROR);
         return;
@@ -395,18 +373,19 @@ export const registerGameSoundIpc = ({
       session.activeAudioDeviceId,
       ...Object.keys(deviceProfileSettings.assignments),
     ]);
-    const deletions = [...devices]
+    const dirs = [...devices]
       .filter((deviceId) => deviceId !== '')
-      .map((deviceId) => presetDirForDevice(deviceId))
-      .flatMap((dir) =>
-        names
-          .filter((name) => doesPresetExist(name, dir))
-          .map((name) =>
-            deletePreset(name, dir).catch((error) => {
-              log.error('Game sound: a copy could not be deleted', dir, error);
-            }),
-          ),
-      );
+      .map((deviceId) => presetDirForDevice(deviceId));
+    await Promise.all(dirs.map((dir) => trials.drop(gameId, dir)));
+    const deletions = dirs.flatMap((dir) =>
+      names
+        .filter((name) => doesPresetExist(name, dir))
+        .map((name) =>
+          deletePreset(name, dir).catch((error) => {
+            log.error('Game sound: a copy could not be deleted', dir, error);
+          }),
+        ),
+    );
     await Promise.all(deletions);
   });
 

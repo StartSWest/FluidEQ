@@ -1,14 +1,62 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
-import { type IHelpChapter, WINDOW } from './model';
+import { type IHelpChapter } from './model';
+import PLAYER_CHAPTER from './player';
+import ENGINE_CHAPTER from './engine';
 
 /** Getting started: the first session, the window, what a PC needs and the engine. */
 const START_CHAPTERS = [
   {
     id: 'start',
     group: 'start',
+    // The EQ page as it opens, drawn by its own parts
+    // (`help/live/eqPageFigures`) from a made-up EQ: the section pills, the
+    // graph, the tab row and the bands. Each part's own controls are
+    // numbered in the EQ and graph chapters.
     figures: [
-      { image: '03-eq-parametric-bands-and-live-response.png', ...WINDOW },
+      {
+        live: 'eq-page',
+        width: 1180,
+        height: 800,
+        still: 'help/eq-page.png',
+        controls: [
+          {
+            target: '.workspace-tab-group',
+            name: 'help.start.pagesName',
+            text: 'help.start.pages',
+          },
+          {
+            target: '.eq-engine-line',
+            name: 'help.start.engineName',
+            text: 'help.start.engine',
+          },
+          {
+            target: '.game-mode-switch',
+            name: 'dsp.latency.gameMode',
+            text: 'help.eq.gameMode',
+          },
+          {
+            target: '.latency-readout',
+            name: 'dsp.latency.label',
+            text: 'help.start.delay',
+          },
+          {
+            target: '.graph-plot',
+            name: 'help.start.graphName',
+            text: 'help.start.graph',
+          },
+          {
+            target: '.eq-layer-tabs__list',
+            name: 'help.start.tabsName',
+            text: 'help.start.tabs',
+          },
+          {
+            target: '.bands-rail',
+            name: 'help.start.bandsName',
+            text: 'help.start.bands',
+          },
+        ],
+      },
     ],
   },
   {
@@ -16,8 +64,8 @@ const START_CHAPTERS = [
     // (`help/live/windowFigures`) and framed in two, cut at the signal:
     // whole, it is drawn too small in the guide to read a label. The drawing
     // is laid out wider than the bar ever comes to, so nothing in it wraps,
-    // and each tab is found by its place in its strip. Its stills are the
-    // 2.0 captures, for the exported guide.
+    // and each tab is found by its place in its strip. The exported guide's
+    // stills are captured from this same drawing (docs/guide-captures.md).
     //
     // The rails are captures from the running window at 2560 x 1392 on
     // 2026-09-29: their boxes are the elements' own rectangles, and each
@@ -34,12 +82,14 @@ const START_CHAPTERS = [
         // at 10 the right figure showed a sliver of the signal's rim.
         margin: 6,
         caption: 'help.window.headerLeftCaption',
-        still: '37-header-left.png',
+        still: 'help/header-left.png',
         controls: [
           {
+            // Named as the tab reads on the title bar, Plus; `tabs.plus` is
+            // the place's own rail heading.
             target: '.window-titlebar__left .workspace-tab:nth-of-type(1)',
-            name: 'tabs.media',
-            text: 'help.window.media',
+            name: 'tabs.plusTab',
+            text: 'help.window.plus',
           },
           {
             target: '.window-titlebar__left .workspace-tab:nth-of-type(2)',
@@ -48,11 +98,16 @@ const START_CHAPTERS = [
           },
           {
             target: '.window-titlebar__left .workspace-tab:nth-of-type(3)',
+            name: 'mic.tab',
+            text: 'help.window.mic',
+          },
+          {
+            target: '.window-titlebar__left .workspace-tab:nth-of-type(4)',
             name: 'gaming.tab',
             text: 'help.window.gaming',
           },
           {
-            target: '.window-titlebar__left .workspace-tab:nth-of-type(4)',
+            target: '.window-titlebar__left .workspace-tab:nth-of-type(5)',
             name: 'tabs.eq',
             text: 'help.window.eq',
           },
@@ -71,7 +126,7 @@ const START_CHAPTERS = [
         frame: '.window-titlebar__right',
         margin: 6,
         caption: 'help.window.headerRightCaption',
-        still: '38-header-right.png',
+        still: 'help/header-right.png',
         controls: [
           {
             target: '.window-titlebar__right .workspace-tab:nth-of-type(1)',
@@ -89,10 +144,9 @@ const START_CHAPTERS = [
             text: 'help.window.karaoke',
           },
           {
-            // Only in a build with accounts (`WorkspaceTabsRight`).
             target: '.window-titlebar__right .workspace-tab:nth-of-type(4)',
-            name: 'tabs.plus',
-            text: 'help.window.plus',
+            name: 'tabs.media',
+            text: 'help.window.media',
           },
           {
             target: '.support-pet',
@@ -105,6 +159,11 @@ const START_CHAPTERS = [
             text: 'help.window.actions',
           },
           {
+            target: '.capture-key',
+            name: 'forum.capture.key',
+            text: 'help.window.camera',
+          },
+          {
             target: '.help-menu__trigger',
             name: 'help.menu',
             text: 'help.window.help',
@@ -112,312 +171,85 @@ const START_CHAPTERS = [
         ],
       },
       {
-        image: '39-rail-left.png',
-        width: 140,
-        height: 1270,
+        // The rail drawn by its own widgets (`help/live/railFigures`), in a
+        // column of its own width and a short window's height.
+        live: 'rail-left',
+        width: 132,
+        height: 700,
         caption: 'help.window.railCaption',
+        still: 'help/rail-left.png',
         controls: [
           {
-            box: [18, 22, 96, 123],
+            target: '.side-bar__power-button',
             name: 'sidebar.systemEq',
             text: 'help.window.systemEq',
           },
           {
-            box: [18, 166, 96, 123],
+            target: '.side-bar__preamp .knob-readout',
             name: 'sidebar.preamp',
             text: 'help.window.preamp',
           },
           {
-            box: [18, 297, 96, 43],
+            target: '.side-bar__preamp .switch',
             name: 'sidebar.autoPreamp',
             text: 'help.window.autoNormalize',
           },
           {
-            // The card's head and switch only: the meter below is its own
-            // control, and one box holding the other would stop either line
-            // from reaching its own without crossing.
-            box: [18, 361, 96, 43],
+            // The switch alone: the row's label runs the rail's width, and
+            // a line to it would cross the meter's.
+            target: '.side-bar > .side-bar__row .switch',
             name: 'sidebar.graphView',
             text: 'help.window.responseGraph',
           },
           {
-            box: [18, 425, 96, 827],
+            target: '.side-bar__well',
             name: 'help.window.meterName',
             text: 'help.window.meter',
           },
         ],
       },
-    ],
-  },
-  {
-    // The Compact player, drawn by its own parts (`help/live/playerFigures`)
-    // playing the made-up queue What's New plays, so the pictures follow the
-    // player and speak the reader's language (Ivan, 2026-10-26: "do the help
-    // and what new"). The drawing lays the whole player out as its window
-    // holds it, 480 CSS pixels wide, and each figure frames one part of it:
-    // the whole player held twenty-seven numbered controls, which no layout
-    // keeps readable. Each control is found by its own class on the drawing;
-    // the stills are the 2.0 captures, for the exported guide.
-    id: 'player',
-    group: 'start',
-    figures: [
       {
-        live: 'player-top',
-        width: 480,
-        height: 362,
-        frame: '.player-title, .player-top',
-        caption: 'help.player.topCaption',
-        still: '42-player-top.png',
+        // Features, the menu's last column, drawn by the app's own column on
+        // parts chosen for the picture (`help/live/featuresFigure`). It took
+        // the Controls picker's place in 3.0: the menu has no Controls row.
+        live: 'menu-features',
+        // The column as the menu lays it: about 400 by 750 of panel, and the
+        // drawing's 8 of padding round it. At 360 by 520 the rows under the
+        // fold were outside the drawing and their circles were never drawn.
+        width: 420,
+        height: 770,
+        frame: '.actions-menu__panel',
+        margin: 8,
+        caption: 'help.window.featuresCaption',
+        still: 'help/menu-features.png',
         controls: [
           {
-            target: '.player-title__mark',
-            name: 'player.menu',
-            text: 'help.player.menu',
+            // The way to start the picture has lit, Sound and player.
+            target: '.features-menu__preset.is-chosen',
+            name: 'help.window.featuresPresetsName',
+            text: 'help.window.featuresPresets',
           },
           {
+            // Share Audio's switch: the one part switched off that opens a
+            // group, so the target is one switch, never two. Its row is a
+            // `menu-preference`, laid out with `display: contents` and so
+            // without a box of its own: aimed at the row, the circle was
+            // never drawn.
             target:
-              '.player-title__controls > .player-title__button:first-child',
-            name: 'player.menu.alwaysOnTop',
-            text: 'help.player.pin',
+              '.is-features .worn-looks__rule + .menu-preference:has(.features-menu__off) .menu-preference__switch',
+            name: 'help.window.featuresPartName',
+            text: 'help.window.featuresPart',
           },
           {
-            target: '.window-mode-switch',
-            name: 'player.switch.name',
-            text: 'help.player.switch',
-          },
-          {
-            target: '.player-hero__key',
-            name: 'graph.view.fullscreen',
-            text: 'help.player.fullScreen',
-          },
-          {
-            target: '.player-source',
-            name: 'help.player.sourceName',
-            text: 'help.player.source',
-          },
-          {
-            target: '.player-readouts',
-            name: 'player.readout.level',
-            text: 'help.player.level',
-          },
-          {
-            target: '.player-hero__heart',
-            name: 'library.playlist.addToFavorites',
-            text: 'help.player.heart',
-          },
-          {
-            target: '.player-dock__seek .player-range--seek',
-            name: 'player.seek',
-            text: 'help.player.seek',
-          },
-          {
-            // The keys, not their row: the row runs the player's width
-            // and its circle stood in the empty space beside them.
-            target: '.player-dock__keys > button',
-            name: 'help.player.playingName',
-            text: 'help.player.playing',
-          },
-          {
-            target: '.player-volume',
-            name: 'player.volume.system',
-            text: 'help.player.volume',
-          },
-          {
-            target: '.player-dock__mode',
-            name: 'help.player.orderName',
-            text: 'help.player.order',
-          },
-          {
-            target: '.player-dock__look',
-            name: 'help.player.lookName',
-            text: 'help.player.look',
-          },
-        ],
-      },
-      {
-        live: 'player-sound',
-        width: 480,
-        height: 330,
-        frame: '.player-sound',
-        caption: 'help.player.eqCaption',
-        still: '43-player-eq.png',
-        controls: [
-          {
-            target: '.player-sound__fold',
-            name: 'player.sound.title',
-            text: 'help.player.soundFold',
-          },
-          {
-            target: '.voicing-pick',
-            name: 'dsp.presets',
-            text: 'help.eq.voicing',
-          },
-          { target: '.player-split', name: 'eq.smart', text: 'help.eq.smart' },
-          {
-            target: '.player-sound__power',
-            name: 'sidebar.systemEq',
-            text: 'help.window.systemEq',
-          },
-          {
-            target: '.player-eq__faces',
-            name: 'eq.tone',
-            text: 'help.player.tone',
-          },
-          {
-            target: '.player-bands > :first-child',
-            name: 'sidebar.preamp',
-            text: 'help.window.preamp',
-          },
-          {
-            target: '.player-bands__window',
-            name: 'tabs.eqMain',
-            text: 'help.player.bands',
-          },
-          {
-            target: '.quick-layouts',
-            name: 'eq.quickLayouts',
-            text: 'help.eq.layouts',
-          },
-          {
-            target: '.eq-mode-trigger',
-            name: 'eq.mode',
-            text: 'help.player.mode',
-          },
-          {
-            target: '.clear-eq-trigger',
-            name: 'eq.clear',
-            text: 'help.eq.clear',
-          },
-        ],
-      },
-      {
-        live: 'player-queue',
-        width: 480,
-        height: 280,
-        frame: '.player-shelf, .player-foot',
-        caption: 'help.player.queueCaption',
-        still: '44-player-queue.png',
-        controls: [
-          {
-            target: '.player-shelf__tab',
-            name: 'library.upNext',
-            text: 'help.player.upNext',
-          },
-          {
-            target: '.player-shelf__key:not(.player-shelf__fold)',
-            name: 'player.queue.save',
-            text: 'help.player.save',
-          },
-          {
-            target: '.player-shelf__fold',
-            name: 'player.queue.fold',
-            text: 'help.player.queueFold',
-          },
-          {
-            // One song, the next to play, by its cover, and a remove key a
-            // row below: a target that matches several is pointed at where
-            // they stand together, which for a column of rows is the gap
-            // between two; and the whole row ends beside its remove key.
-            target: 'li:not(.is-ahead) + li.is-ahead .player-queue__art',
-            name: 'help.player.songsName',
-            text: 'help.player.songs',
-          },
-          {
-            // The song after it, so the two circles stand a row apart.
-            target:
-              'li:not(.is-ahead) + li.is-ahead + li.is-ahead .player-queue__remove',
-            name: 'library.queue.remove',
-            text: 'help.player.remove',
-          },
-          {
-            target: '.player-foot__output',
-            name: 'sidebar.output',
-            text: 'help.player.output',
-          },
-          {
-            target: '.player-foot__engine',
-            name: 'help.player.engineName',
-            text: 'help.player.engine',
-          },
-        ],
-      },
-      {
-        // As wide as the menu's longest language: it is as wide as its row
-        // of pages, which is 467px in Japanese and over 440 in Spanish,
-        // Portuguese and Russian. At 420 their right side was cut off, with
-        // the circles of the lines that end there left standing apart.
-        live: 'player-menu',
-        width: 480,
-        height: 560,
-        frame: '.player-menu',
-        caption: 'help.player.menuCaption',
-        still: '45-player-menu.png',
-        controls: [
-          {
-            target: '.player-menu__home',
-            name: 'player.menu.fullApp',
-            text: 'help.player.switch',
-          },
-          {
-            target: '.player-menu__page:first-child',
-            name: 'player.menu.openIn',
-            text: 'help.player.openIn',
-          },
-          {
-            target: '.actions-menu__sliders',
-            name: 'graph.sceneTint.brightness',
-            text: 'help.player.theme',
-          },
-          {
-            // A settings row lays its parts out in the tray's grid and has
-            // no box of its own (`display: contents`): its parts are found.
-            target: '.actions-menu__sliders + .menu-preference > *',
-            name: 'eq.sliders',
-            text: 'help.player.sliders',
-          },
-          {
-            target: '.actions-menu__prefs-rule + .menu-preference > *',
-            name: 'player.menu.alwaysOnTop',
-            text: 'help.player.pin',
-          },
-          {
-            target: '.player-menu__fold',
-            name: 'player.menu.fold',
-            text: 'help.player.fold',
-          },
-        ],
-      },
-      {
-        live: 'player-folded',
-        width: 480,
-        height: 64,
-        caption: 'help.player.foldedCaption',
-        still: '46-player-folded.png',
-        controls: [
-          {
-            target: '.player-fold__mark',
-            name: 'player.unfold',
-            text: 'help.player.unfold',
-          },
-          {
-            target: '.player-fold__play',
-            name: 'library.play',
-            text: 'help.player.foldedPlaying',
-          },
-          {
-            target: '.player-fold__time',
-            name: 'player.clock.aria',
-            text: 'help.player.clock',
-          },
-          {
-            target: '.player-fold__seek',
-            name: 'player.seek',
-            text: 'help.player.seek',
+            target: '.features-menu__fixed .menu-preference__label',
+            name: 'features.fixed',
+            text: 'help.window.featuresFixed',
           },
         ],
       },
     ],
   },
+  PLAYER_CHAPTER,
   {
     // What a machine needs, before anything is installed on it. The only
     // chapter with no capture: a list of numbers has nothing to point at, and
@@ -426,34 +258,7 @@ const START_CHAPTERS = [
     group: 'start',
     figures: [],
   },
-  {
-    id: 'engine',
-    group: 'start',
-    figures: [
-      {
-        image: '15-engine-dialog.png',
-        width: 832,
-        height: 453,
-        controls: [
-          {
-            box: [309, 65, 478, 159],
-            name: 'engine.fluid.name',
-            text: 'help.engine.fluid',
-          },
-          {
-            box: [309, 232, 478, 119],
-            name: 'engine.apo.name',
-            text: 'help.engine.apo',
-          },
-          {
-            box: [743, 389, 54, 32],
-            name: 'engine.apply',
-            text: 'help.engine.apply',
-          },
-        ],
-      },
-    ],
-  },
+  ENGINE_CHAPTER,
 ] as const satisfies readonly IHelpChapter[];
 
 export default START_CHAPTERS;

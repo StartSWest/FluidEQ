@@ -31,7 +31,7 @@ it under the terms of the GNU General Public License version 3 or later.
     align-items: center;
     padding: calc(var(--tour-unit) * 0.3) calc(var(--tour-unit) * 0.7);
     color: $text-muted;
-    border: 1px solid rgba($edge-tint, 0.14);
+    border: 1px solid color-mix(in srgb, $edge-tint 14%, transparent);
     border-radius: $radius-xs;
     background: color-mix(in srgb, $surface-block 90%, transparent);
     font-size: calc(var(--tour-unit) * 0.74);
@@ -45,7 +45,7 @@ it under the terms of the GNU General Public License version 3 or later.
 
 // A capture's frame: the edge and the shadow the tour's real screenshots wear.
 @mixin framed {
-  border: 1px solid rgba($edge-tint, 0.14);
+  border: 1px solid color-mix(in srgb, $edge-tint 14%, transparent);
   box-shadow:
     0 22px 56px rgba($black, 0.55),
     0 0 42px color-mix(in srgb, $secondary-default 14%, transparent);
@@ -71,8 +71,8 @@ it under the terms of the GNU General Public License version 3 or later.
   min-width: 0;
   flex-direction: column;
   padding: calc(var(--tour-unit) * 0.9) calc(var(--tour-unit) * 0.55);
-  border-right: 1px solid rgba($edge-tint, 0.08);
-  background: rgba($white, 0.025);
+  border-right: 1px solid color-mix(in srgb, $edge-tint 8%, transparent);
+  background: color-mix(in srgb, $edge-tint 2.5%, transparent);
   gap: calc(var(--tour-unit) * 0.3);
 }
 
@@ -131,7 +131,7 @@ it under the terms of the GNU General Public License version 3 or later.
   place-items: center;
   color: $text-faint;
   border-radius: $radius-xs;
-  background: color-mix(in srgb, $white 5%, transparent);
+  background: color-mix(in srgb, $edge-tint 5%, transparent);
 
   svg {
     width: calc(var(--tour-unit) * 1.15);
@@ -170,7 +170,7 @@ it under the terms of the GNU General Public License version 3 or later.
   margin-top: auto;
   padding: calc(var(--tour-unit) * 0.55) calc(var(--tour-unit) * 0.45) 0;
   color: $secondary-light;
-  border-top: 1px solid rgba($edge-tint, 0.08);
+  border-top: 1px solid color-mix(in srgb, $edge-tint 8%, transparent);
   font-size: calc(var(--tour-unit) * 0.7);
   font-weight: $weight-semibold;
   line-height: 1.25;
@@ -213,7 +213,7 @@ it under the terms of the GNU General Public License version 3 or later.
     display: grid;
     min-width: 0;
     overflow: hidden;
-    border: 1px solid rgba($edge-tint, 0.12);
+    border: 1px solid color-mix(in srgb, $edge-tint 12%, transparent);
     border-radius: $radius-m;
     background: $surface-panel;
     @include stagger-in(5, 60ms, 200ms);
@@ -285,7 +285,7 @@ it under the terms of the GNU General Public License version 3 or later.
 .visualizers-visual__stage {
   position: relative;
   overflow: hidden;
-  border: 1px solid rgba($edge-tint, 0.14);
+  border: 1px solid color-mix(in srgb, $edge-tint 14%, transparent);
   border-radius: $radius-l;
   background: $black;
   box-shadow:
@@ -340,7 +340,7 @@ it under the terms of the GNU General Public License version 3 or later.
   align-items: center;
   padding: calc(var(--tour-unit) * 0.25) calc(var(--tour-unit) * 0.6);
   color: $white;
-  border: 1px solid rgba($edge-tint, 0.18);
+  border: 1px solid color-mix(in srgb, $edge-tint 18%, transparent);
   border-radius: $radius-s;
   background: color-mix(in srgb, $black 50%, transparent);
   backdrop-filter: blur(6px);
@@ -372,7 +372,7 @@ it under the terms of the GNU General Public License version 3 or later.
 
   li {
     overflow: hidden;
-    border: 1px solid rgba($edge-tint, 0.12);
+    border: 1px solid color-mix(in srgb, $edge-tint 12%, transparent);
     border-radius: $radius-m;
     background: $black;
     box-shadow: 0 10px 24px rgba($black, 0.4);
@@ -437,7 +437,7 @@ it under the terms of the GNU General Public License version 3 or later.
 
 .room-visual__ring {
   fill: none;
-  stroke: rgba($white, 0.1);
+  stroke: color-mix(in srgb, $edge-tint 10%, transparent);
   stroke-dasharray: 3 5;
 }
 
@@ -490,198 +490,4 @@ it under the terms of the GNU General Public License version 3 or later.
   circle {
     fill: $text-faint;
   }
-}
-
-.desktop-visual {
-  display: grid;
-  width: 100%;
-  max-width: calc(var(--tour-unit) * 40);
-  justify-items: center;
-  gap: calc(var(--tour-unit) * 1);
-}
-
-.desktop-visual__monitor {
-  display: grid;
-  width: 100%;
-  justify-items: center;
-  @include animate(rise-in, $motion-slow);
-}
-
-.desktop-visual__screen {
-  position: relative;
-  width: 100%;
-  overflow: hidden;
-  border: calc(var(--tour-unit) * 0.38) solid
-    color-mix(in srgb, $black 88%, $edge-tint);
-  border-radius: $radius-m;
-  background: $black;
-  box-shadow:
-    0 0 0 1px rgba($edge-tint, 0.16),
-    0 22px 50px rgba($black, 0.55),
-    0 0 46px color-mix(in srgb, $secondary-default 16%, transparent);
-  aspect-ratio: 16 / 9;
-
-  img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-}
-
-// Desktop icons down the left, the way a real desktop keeps them.
-.desktop-visual__icons {
-  position: absolute;
-  top: 6%;
-  left: 3.5%;
-  display: grid;
-  gap: calc(var(--tour-unit) * 0.6);
-
-  i {
-    display: block;
-    width: calc(var(--tour-unit) * 1.6);
-    height: calc(var(--tour-unit) * 1.6);
-    border: 1px solid rgba($white, 0.4);
-    border-radius: 4px;
-    background: linear-gradient(160deg, rgba($white, 0.34), rgba($white, 0.1));
-    box-shadow: 0 2px 6px rgba($black, 0.35);
-  }
-}
-
-// The taskbar across the bottom, FluidEQ lit among the apps on it.
-.desktop-visual__taskbar {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: calc(var(--tour-unit) * 0.4) 0;
-  background: color-mix(in srgb, $black 62%, transparent);
-  backdrop-filter: blur(8px);
-  gap: calc(var(--tour-unit) * 0.55);
-
-  i {
-    display: block;
-    width: calc(var(--tour-unit) * 1);
-    height: calc(var(--tour-unit) * 1);
-    border-radius: 3px;
-    background: rgba($white, 0.5);
-  }
-}
-
-.desktop-visual__taskbar .desktop-visual__start {
-  background: linear-gradient(135deg, $neon-cyan, $neon-purple);
-}
-
-.desktop-visual__taskbar .desktop-visual__app {
-  background: $secondary-light;
-  box-shadow: 0 0 10px color-mix(in srgb, $secondary-light 70%, transparent);
-}
-
-.desktop-visual__neck {
-  width: 9%;
-  height: calc(var(--tour-unit) * 1.7);
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, $black 80%, $edge-tint),
-    color-mix(in srgb, $black 92%, $edge-tint)
-  );
-}
-
-.desktop-visual__foot {
-  width: 34%;
-  height: calc(var(--tour-unit) * 0.55);
-  border-radius: $radius-pill;
-  background: color-mix(in srgb, $black 82%, $edge-tint);
-  box-shadow: 0 8px 16px rgba($black, 0.45);
-}
-
-// The map the desktop background is set from: one screen per monitor.
-.desktop-visual__map {
-  display: grid;
-  width: 100%;
-  padding: calc(var(--tour-unit) * 0.7) calc(var(--tour-unit) * 0.8)
-    calc(var(--tour-unit) * 0.8);
-  border: 1px solid rgba($edge-tint, 0.1);
-  border-radius: $radius-l;
-  background: color-mix(in srgb, $surface-block 85%, transparent);
-  gap: calc(var(--tour-unit) * 0.5);
-
-  ul {
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
-    margin: 0;
-    padding: 0;
-    gap: calc(var(--tour-unit) * 0.7);
-    list-style: none;
-  }
-
-  li {
-    position: relative;
-    flex: 0 1 28%;
-    overflow: hidden;
-    border: 2px solid rgba($edge-tint, 0.2);
-    border-radius: $radius-s;
-    background: $black;
-    aspect-ratio: 16 / 9;
-    @include stagger-in(3, 60ms, 160ms);
-
-    &.is-selected {
-      flex-basis: 34%;
-      border-color: $secondary-light;
-      box-shadow:
-        0 0 0 2px color-mix(in srgb, $secondary-light 28%, transparent),
-        0 0 18px color-mix(in srgb, $secondary-light 35%, transparent);
-    }
-  }
-
-  img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-}
-
-.desktop-visual__map-title {
-  color: $text-faint;
-  font-size: calc(var(--tour-unit) * 0.66);
-  font-weight: $weight-bold;
-  @include tracking(0.14em);
-  text-transform: uppercase;
-}
-
-.desktop-visual__number {
-  position: absolute;
-  top: calc(var(--tour-unit) * 0.3);
-  left: calc(var(--tour-unit) * 0.3);
-  display: grid;
-  min-width: calc(var(--tour-unit) * 1.25);
-  height: calc(var(--tour-unit) * 1.25);
-  place-items: center;
-  padding: 0 calc(var(--tour-unit) * 0.25);
-  color: $text-primary;
-  border-radius: $radius-pill;
-  background: color-mix(in srgb, $black 60%, transparent);
-  font-size: calc(var(--tour-unit) * 0.66);
-  font-weight: $weight-bold;
-  line-height: 1;
-
-  .is-selected > & {
-    color: $surface-base;
-    background: $secondary-light;
-  }
-}
-
-.desktop-visual__modes {
-  @include chips;
-}
-
-.desktop-visual__glyph {
-  width: calc(var(--tour-unit) * 1.05);
-  height: calc(var(--tour-unit) * 1.05);
-  color: $secondary-light;
 }

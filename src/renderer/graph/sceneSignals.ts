@@ -44,11 +44,12 @@ export const frameStepMs = (
  * analyser's updates arrive in steps and a sky that followed them stepped
  * too; this rises over 180 ms and falls over 420, while meters and boats
  * keep the raw one. Settled once every bin is within a quarter of a step of
- * where it is going, which is when a still scene may rest.
+ * where it is going, which is when a still scene may rest. `texels` wide:
+ * the whole spectrum's eased twin (`uSpectrumFullSlow`) is eased the same.
  */
-export const createSlowSpectrum = () => {
-  const values = new Float32Array(SPECTRUM_TEXELS);
-  const bytes = new Uint8Array(SPECTRUM_TEXELS);
+export const createSlowSpectrum = (texels: number = SPECTRUM_TEXELS) => {
+  const values = new Float32Array(texels);
+  const bytes = new Uint8Array(texels);
   let started = false;
   let settled = true;
   return {
@@ -60,7 +61,7 @@ export const createSlowSpectrum = () => {
       const attack = getEaseFactor(elapsedMs, 180);
       const release = getEaseFactor(elapsedMs, 420);
       settled = true;
-      for (let i = 0; i < SPECTRUM_TEXELS; i += 1) {
+      for (let i = 0; i < texels; i += 1) {
         const target = spectrum[i] ?? 0;
         if (!started) {
           values[i] = target;

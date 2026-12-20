@@ -1,0 +1,387 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@forward 'lookKinds';
+@use 'sass:math';
+@use 'lookKinds' as *;
+@use 'color' as *;
+@use 'constant' as *;
+@use 'theme' as *;
+
+// A LOOK'S CARD IN THE SHAPE OF ITS KIND (`store/LookCardFace.tsx`): each
+// kind its colour, its mark over the name, and its picture framed as the
+// thing it is (Ivan chose each from drawn options, 2026-12-14). Every frame
+// takes its size from the card, never from its picture. Flat: edges, plates
+// and metal, no shadow.
+
+// The kinds' colours live in `_lookKinds.scss`, forwarded from here.
+
+.look-card--theme {
+  --look-kind: #{$amber};
+}
+
+.look-card--graph {
+  --look-kind: #{$look-kind-graph};
+}
+
+.look-card--knob {
+  --look-kind: #{$look-kind-knob};
+}
+
+.look-card--slider {
+  --look-kind: #{$look-kind-slider};
+}
+
+.look-card--rack {
+  --look-kind: #{$look-kind-rack};
+}
+
+.look-card--wave {
+  --look-kind: #{$look-kind-wave};
+}
+
+.look-card--meter {
+  --look-kind: #{$look-kind-meter};
+}
+
+.look-card--newer {
+  --look-kind: #{$text-muted};
+}
+
+// A bought scene among Yours' looks (`StoreYours`): the accent, the colour
+// Scenes wears everywhere in Plus.
+.look-card--scene {
+  --look-kind: #{$secondary-default};
+}
+
+.look-card__kind {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+  overflow: hidden;
+  color: var(--look-kind);
+  font-size: $text-micro;
+  font-weight: $weight-semibold;
+  @include tracking(0.04em);
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+
+  svg {
+    width: 14px;
+    height: 14px;
+    flex: none;
+  }
+
+  // On a white window the kind's colour is darkened towards the ink, so the
+  // amber and the mint still read.
+  :root[data-window-ink='dark'] & {
+    color: color-mix(in srgb, var(--look-kind) 55%, #{$text-primary});
+  }
+}
+
+$face-edge: color-mix(in srgb, $text-primary 16%, transparent);
+$face-plate: color-mix(in srgb, $text-primary 6%, transparent);
+$face-deep: color-mix(in srgb, $black 24%, transparent);
+
+.look-face {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+}
+
+// THEME: every theme picture the Store shows is laid out alike, 1920 x 1080:
+// the window (1340 x 804 at 48, 138) and the player (452 x 884 at 1420, 98) on
+// the theme's own blurred ground. Each is cut out of it on its own; the
+// player stands over the window's corner on a strip of that ground, its own
+// window edge showing inside it as the picture has it (Ivan: "add a
+// separation between the amp and main ui", then "make sure the capture also
+// have the winamp border": a ring of the card's own colour round it hid the
+// player's edge and read as a phone's bezel, black round a white theme).
+$hero-width: 1920;
+$hero-height: 1080;
+// The ground left round the player when it is cut out, in the picture's pixels.
+$player-ground: 14;
+
+@mixin hero-cut($left, $top, $width, $height) {
+  position: absolute;
+  top: math.div(-$top, $height) * 100%;
+  left: math.div(-$left, $width) * 100%;
+  width: math.div($hero-width, $width) * 100%;
+  max-width: none;
+  height: math.div($hero-height, $height) * 100%;
+  object-fit: fill;
+}
+
+.look-face--theme {
+  .look-face__ground img {
+    filter: blur(12px) brightness(0.55);
+    transform: scale(1.15);
+  }
+
+  .look-face__window,
+  .look-face__player {
+    position: absolute;
+    overflow: hidden;
+  }
+
+  .look-face__window {
+    inset: 7px;
+    border: 1px solid $face-edge;
+    border-radius: $radius-xs;
+
+    img {
+      @include hero-cut(48, 138, 1340, 804);
+    }
+  }
+
+  .look-face__player {
+    top: 4%;
+    right: 4px;
+    height: 92%;
+    aspect-ratio: #{452 + 2 * $player-ground} / #{884 + 2 * $player-ground};
+    border-radius: $radius-2xs;
+
+    img {
+      @include hero-cut(
+        1420 - $player-ground,
+        98 - $player-ground,
+        452 + 2 * $player-ground,
+        884 + 2 * $player-ground
+      );
+    }
+  }
+}
+
+// GRAPH STYLE: an analyser, the picture on its screen, the gains down the
+// side and the frequencies along the foot where the EQ's plot puts them.
+$graph-side: 30px;
+$graph-top: 14px;
+$graph-foot: 20px;
+
+.look-face--graph {
+  background: color-mix(in srgb, var(--look-kind) 7%, #{$face-deep});
+  font-family: $font-mono;
+  font-size: $text-micro;
+
+  .look-face__screen {
+    position: absolute;
+    inset: $graph-top 10px $graph-foot $graph-side;
+    overflow: hidden;
+    border: 1px solid color-mix(in srgb, var(--look-kind) 40%, transparent);
+    border-radius: $radius-2xs;
+    background: $black;
+  }
+
+  .look-face__rule {
+    position: absolute;
+    background: rgba($white, 0.13);
+  }
+
+  .look-face__rule--across {
+    top: 0;
+    bottom: 0;
+    width: 1px;
+  }
+
+  .look-face__rule--down {
+    right: 0;
+    left: 0;
+    height: 1px;
+  }
+
+  .look-face__gains,
+  .look-face__hertz {
+    position: absolute;
+    color: $text-faint;
+    line-height: 1;
+
+    span {
+      position: absolute;
+      white-space: nowrap;
+    }
+  }
+
+  .look-face__gains {
+    top: $graph-top;
+    bottom: $graph-foot;
+    left: 2px;
+    width: $graph-side - 6px;
+
+    span {
+      right: 0;
+      translate: 0 -50%;
+    }
+  }
+
+  .look-face__hertz {
+    right: 10px;
+    bottom: 4px;
+    left: $graph-side;
+    height: 12px;
+
+    span {
+      translate: -50% 0;
+    }
+  }
+
+  .look-face__lamp {
+    position: absolute;
+    top: 4px;
+    right: 10px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--look-kind);
+  }
+}
+
+// KNOB: the knob alone, cut round, with its own ring and scale. Every knob
+// picture is the power key and the knob side by side on 640 x 400, the
+// knob's centre two thirds across and halfway down; the round shows the
+// middle 36% of the picture's width round that centre, the whole 72-unit box
+// the knob is drawn in, so its ring, its lamps and its marks are on the card
+// (Ivan, 2026-12-16: every card had the same ticks drawn round it, hiding
+// each knob's own: "all knobs have same lines markers style").
+$knob-centre-x: 0.665;
+$knob-centre-y: 0.5;
+$knob-span: 0.36;
+$knob-picture-ratio: 1.6;
+
+.look-face--knob {
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(
+      circle at 50% 40%,
+      color-mix(in srgb, var(--look-kind) 14%, transparent),
+      transparent 70%
+    ),
+    $face-plate;
+
+  .look-face__dial {
+    position: relative;
+    display: grid;
+    height: 80%;
+    aspect-ratio: 1;
+    place-items: center;
+  }
+
+  .look-face__round {
+    position: relative;
+    width: 96%;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border: 1px solid $face-edge;
+    border-radius: 50%;
+
+    img {
+      position: absolute;
+      top: (0.5 - math.div($knob-centre-y, $knob-span * $knob-picture-ratio)) *
+        100%;
+      left: (0.5 - math.div($knob-centre-x, $knob-span)) * 100%;
+      width: math.div(100%, $knob-span);
+      max-width: none;
+      height: math.div(100%, $knob-span * $knob-picture-ratio);
+      object-fit: fill;
+    }
+  }
+}
+
+// WAVE: the title bar's pane across the card's middle, a strip four times as
+// wide as tall (the shape its pictures are shot at), on the bar's own plate.
+.look-face--wave {
+  display: grid;
+  place-items: center;
+  background:
+    linear-gradient(
+      color-mix(in srgb, var(--look-kind) 7%, transparent),
+      transparent 60%
+    ),
+    $face-plate;
+
+  .look-face__pane {
+    position: relative;
+    width: 88%;
+    aspect-ratio: 4;
+    overflow: hidden;
+    border: 1px solid $face-edge;
+    border-radius: $radius-xs;
+    background: $black;
+  }
+}
+
+// METER: the side bar's column, the meter upright in it at its own shape,
+// two and a half times as tall as wide, its ground the column's plate.
+.look-face--meter {
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(
+      circle at 50% 30%,
+      color-mix(in srgb, var(--look-kind) 10%, transparent),
+      transparent 70%
+    ),
+    $face-plate;
+
+  .look-face__column {
+    position: relative;
+    height: 88%;
+    aspect-ratio: 0.4;
+    overflow: hidden;
+    border: 1px solid $face-edge;
+    border-radius: $radius-xs;
+    background: $black;
+  }
+}
+
+// SLIDER: a channel strip, arched at the top, its scale down both sides.
+// Every slider picture the Store shows is shot on the same 640 x 400 panel,
+// its sliders 85 px apart from x 78, all at 0 dB but the third, 63 Hz at
+// +3.5, whose handle sits at (248, 183).
+$slider-picture-width: 640;
+$slider-picture-height: 400;
+$slider-handle-x: 248;
+$slider-handle-y: 183;
+// 2.8 picture widths per card: three handles across, each large enough to
+// see what it is made of (the strip of five showed handles 12 px wide).
+$slider-zoom: 280%;
+
+.look-face--slider {
+  background: color-mix(in srgb, var(--look-kind) 9%, #{$face-plate});
+
+  // The raised handle on the card's centre at any card's shape: the left and
+  // top place the picture's corner on the centre, and the shift, in the
+  // picture's own size, moves the handle there. Over the picture's own
+  // cover rule, which would stretch it to the card.
+  .look-picture img {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: $slider-zoom;
+    max-width: none;
+    height: auto;
+    transform: translate(
+      math.div(-$slider-handle-x, $slider-picture-width) * 100%,
+      math.div(-$slider-handle-y, $slider-picture-height) * 100%
+    );
+  }
+
+  // The neighbours fall soft toward the card's edge, the middle handle lit.
+  &::after {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+      60% 75% at 50% 45%,
+      transparent 40%,
+      rgba($black, 0.55) 100%
+    );
+    content: '';
+    pointer-events: none;
+  }
+}

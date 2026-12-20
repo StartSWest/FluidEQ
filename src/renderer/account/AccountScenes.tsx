@@ -4,12 +4,12 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { FLUIDEQ_CREATOR_ID } from 'common/plusGallery';
-import { resolveSceneName } from 'common/scenePacks';
+import type { IUnpublishedScene } from 'common/sceneStore';
 import { ScenePicture } from '../plus/GalleryParts';
+import { ownedScenes } from '../plus/ownedScenes';
 import { openGalleryPage, openPlusPlace } from '../plus/plusNavigation';
 import { requestPlusTab } from '../plus/plusTabRequest';
-import { setGraphLook, useSelectedLookId } from '../utils/graphStyle';
+import { chooseGraphLook, useSelectedLookId } from '../utils/graphStyle';
 import { useTranslation } from '../utils/I18nContext';
 import { useUsableMemberScenes } from '../utils/memberScenes';
 import { useUsableScenes } from '../utils/scenePacks';
@@ -19,21 +19,11 @@ import '../styles/Gallery.scss';
 /** Tiles on the panel: one row of the newest; the gallery has the rest. */
 const SHOWN = 4;
 
-interface IOwnedTile {
-  lookId: string;
-  name: string;
-  official: boolean;
-  ref: {
-    lookId: string;
-    authorId: string;
-    sceneId: string;
-    version: number;
-  };
-}
-
 interface IAccountScenesProps {
   /** The account's scenes as look ids, oldest got first (`my_store`). */
   owned: readonly string[];
+  /** The account's scenes their makers unpublished (`my_store`, 0103). */
+  unpublished?: readonly IUnpublishedScene[];
   /** Leaving the panel for the gallery. */
   onLeave: () => void;
 }
@@ -44,46 +34,23 @@ interface IAccountScenesProps {
  * computer are drawn: one still arriving has nothing to play yet, and shows
  * up here the next time the panel opens.
  */
-export default function AccountScenes({ owned, onLeave }: IAccountScenesProps) {
+export default function AccountScenes({
+  owned,
+  unpublished = [],
+  onLeave,
+}: IAccountScenesProps) {
   const { t, locale } = useTranslation();
   const selected = useSelectedLookId();
   const official = useUsableScenes();
   const members = useUsableMemberScenes();
 
-  const tiles = [...owned].reverse().flatMap((lookId): IOwnedTile[] => {
-    const own = official.find((scene) => scene.lookId === lookId);
-    if (own) {
-      return [
-        {
-          lookId,
-          name: resolveSceneName(own, locale),
-          official: true,
-          ref: {
-            lookId,
-            authorId: FLUIDEQ_CREATOR_ID,
-            sceneId: own.id,
-            version: own.version,
-          },
-        },
-      ];
-    }
-    const member = members.find((scene) => scene.lookId === lookId);
-    return member
-      ? [
-          {
-            lookId,
-            name: resolveSceneName(member, locale),
-            official: false,
-            ref: {
-              lookId,
-              authorId: member.authorId,
-              sceneId: member.packId,
-              version: member.version,
-            },
-          },
-        ]
-      : [];
-  });
+  const tiles = ownedScenes(
+    [...owned].reverse(),
+    official,
+    members,
+    unpublished,
+    locale,
+  );
 
   const openGallery = () => {
     openPlusPlace('visualizers');
@@ -115,7 +82,7 @@ export default function AccountScenes({ owned, onLeave }: IAccountScenesProps) {
                   className={`account-tile${playing ? ' is-playing' : ''}`}
                   aria-pressed={playing}
                   aria-label={t('account.scenes.play', { name: tile.name })}
-                  onClick={() => setGraphLook(tile.lookId)}
+                  onClick={() => chooseGraphLook(tile.lookId)}
                 >
                   <span className="account-tile__art">
                     <ScenePicture
@@ -135,6 +102,14 @@ export default function AccountScenes({ owned, onLeave }: IAccountScenesProps) {
                   {tile.official && (
                     <span className="account-tile__by">
                       {t('plus.official.author')}
+                    </span>
+                  )}
+                  {tile.unpublished && (
+                    <span
+                      className="account-tile__by"
+                      title={t('account.scenes.unpublishedHint')}
+                    >
+                      {t('account.scenes.unpublished')}
                     </span>
                   )}
                 </button>

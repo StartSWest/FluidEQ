@@ -21,25 +21,39 @@ export type TKaraokeLayoutMode = 'normal' | 'fullscreen';
 export interface IKaraokeLayoutSettings {
   playlistShare: number;
   playlistCollapsed: boolean;
-  pitchShare: number;
+  /**
+   * The pitch strip's height in pixels, dragged at its top edge (Ivan,
+   * 2026-11-16: "make sure it's resizable too"). Pixels rather than a share
+   * of the stage: the strip is drawn at a size, slim by default as the K1
+   * mockup has it, and a window made taller should give its room to the
+   * words, not to the strip.
+   */
+  pitchHeight: number;
 }
 
 const STORAGE_STEM = 'fluideq.karaokeLayout';
 const MIN_PLAYLIST_SHARE = 0.14;
 const MAX_PLAYLIST_SHARE = 0.46;
-const MIN_PITCH_SHARE = 0.2;
-const MAX_PITCH_SHARE = 0.62;
+const MIN_PITCH_HEIGHT = 56;
+const MAX_PITCH_HEIGHT = 360;
 
 const DEFAULTS: Record<TKaraokeLayoutMode, IKaraokeLayoutSettings> = {
+  // Narrower than the 27% and 22% it started at (Ivan, 2026-11-16: "after
+  // resetting all settings the karaoke list is too wide"): a fifth of the
+  // page, about the Library rail's width on an ordinary window.
+  // The pitch strip opens near its tallest, every note row readable (Ivan,
+  // 2026-11-18, after a reset left it at 128: "it's too compressed ... like
+  // the picture is fine", his strip at 360). It was 96 and 132, then 128
+  // and 172 (2026-11-17, "a little bit taller").
   normal: {
-    playlistShare: 0.27,
+    playlistShare: 0.2,
     playlistCollapsed: false,
-    pitchShare: 0.34,
+    pitchHeight: 340,
   },
   fullscreen: {
-    playlistShare: 0.22,
+    playlistShare: 0.17,
     playlistCollapsed: false,
-    pitchShare: 0.4,
+    pitchHeight: 360,
   },
 };
 
@@ -49,8 +63,14 @@ const clamp = (value: number, minimum: number, maximum: number) =>
 export const clampKaraokePlaylistShare = (share: number) =>
   clamp(share, MIN_PLAYLIST_SHARE, MAX_PLAYLIST_SHARE);
 
-export const clampKaraokePitchShare = (share: number) =>
-  clamp(share, MIN_PITCH_SHARE, MAX_PITCH_SHARE);
+export const clampKaraokePitchHeight = (height: number) =>
+  Math.round(clamp(height, MIN_PITCH_HEIGHT, MAX_PITCH_HEIGHT));
+
+/** Where the strip's height stands in its range, for its handle's reading. */
+export const karaokePitchHeightPercent = (height: number) =>
+  ((clampKaraokePitchHeight(height) - MIN_PITCH_HEIGHT) /
+    (MAX_PITCH_HEIGHT - MIN_PITCH_HEIGHT)) *
+  100;
 
 export const karaokeLayoutStorageKey = (mode: TKaraokeLayoutMode) =>
   `${STORAGE_STEM}.${mode}`;
@@ -74,9 +94,9 @@ export const readKaraokeLayout = (
         typeof parsed.playlistCollapsed === 'boolean'
           ? parsed.playlistCollapsed
           : fallback.playlistCollapsed,
-      pitchShare: Number.isFinite(parsed.pitchShare)
-        ? clampKaraokePitchShare(parsed.pitchShare as number)
-        : fallback.pitchShare,
+      pitchHeight: Number.isFinite(parsed.pitchHeight)
+        ? clampKaraokePitchHeight(parsed.pitchHeight as number)
+        : fallback.pitchHeight,
     };
   } catch {
     return { ...fallback };

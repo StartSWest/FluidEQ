@@ -21,70 +21,90 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 @use 'spacing' as *;
 @use 'theme' as *;
 
-$switch-width: 50px;
-$switch-height: 28px;
-$switch-thumb: 18px;
-$switch-inset: 4px;
-
-// Structure taken from https://upmostly.com/tutorials/build-a-react-switch-toggle-component
+// ONE SWITCH, ONE SIZE, FLAT (Ivan, 2026-11-15: "the toggle components need
+// a redesign for the entire app, less round, more flat, to match", and "make
+// sure they are the same size: the Library's is bigger than in the rest of
+// the app"). It was a 50x28 pill with a glow round the track and a lit radial
+// knob, and nine pages overrode its size to four others.
 //
-// Every measurement below reads from these four custom properties rather than
-// from the Sass values directly, so a caller sitting somewhere that cannot
-// take a 50x28 control — the EQ toolbar, whose buttons are 32px tall and whose
-// labels are 0.72rem — overrides four numbers instead of restating the whole
-// geometry, and the thumb travel stays correct because it is derived from them.
-// The defaults are the sizes every existing caller already had.
+// THE HALF BLOCK, picked from four on the design canvas ("let's go with D,
+// but make them a bit bigger, they are too small", then "a bit bigger"
+// again): a 42x22 track with the buttons' 6px corners and a hairline, and a
+// block that fills half of it, grey on the left when off, the accent on the
+// right when on. Three tries were sent back before it: a small square dark
+// knob on a solid accent track, a white knob,
+// and a round accent knob in a tinted track.
+//
+// The block is worked out from the track, so a page that has to fit a
+// smaller one (the Song EQ chip's 32px two-line face) sets only the width
+// and height.
+//
+// UNDER A WORN THEME the switch is made of the theme (`_dress.scss`,
+// `ThemeControls.scss`): its track a slot sunk into the theme's plate, its
+// block the cap of the theme's own faders, or a round knob where the theme's
+// mark is a capsule (`--dress-knob-round`: 1 makes the block as wide as it
+// is tall and stands it 2px from the far end when on). Same box, same
+// travel: only the face changes.
+
+$switch-width: 42px;
+$switch-height: 22px;
+
 .switch {
   --switch-width: #{$switch-width};
   --switch-height: #{$switch-height};
-  --switch-thumb: #{$switch-thumb};
-  --switch-inset: #{$switch-inset};
 
   display: inline-flex;
   width: min-content;
   height: min-content;
 }
 
-// NEON (Ivan, 2026-09-27, picked from "as it is", "deep" and "neon": "and the
-// neon toggles?"). The toggles were a pale cyan pill with a white knob, the
-// lightest thing on a panel ("all toggles def not good, too light"), and now
-// they are the knob's material: a dark track, and on, a lit knob in the
-// accent's light with the track's edge lit round it — the same neon the dials
-// carry, so a toggle and a knob beside it read as one family.
 .switch-label {
   position: relative;
   display: flex;
   width: var(--switch-width);
   height: var(--switch-height);
+  box-sizing: border-box;
   align-items: center;
-  justify-content: space-between;
-  border: 1px solid $border-subtle;
-  border-radius: $radius-pill;
-  // Off is the empty-track colour — see `$track-well`, the same one the
-  // meters show with no signal, so an unlit toggle and an unlit meter are
-  // the same material.
-  background: $track-well;
-  box-shadow: none;
+  // An edge a field would have, and a solid knob: off is a state, not a
+  // switch that cannot be used. Off used to be the subtle hairline round a
+  // knob of edge tint at 26%, and read as disabled beside every other control
+  // (Ivan, 2026-11-16: "the toggles when they are off look like they are
+  // disabled, fix it globally"). Disabled is its own look below, faded.
+  border: 1px solid dress(switch-edge, $border-field);
+  // The small buttons' own corner (Ivan, 2026-11-15: "same rounded like the
+  // buttons, it is too square"); 3px read as a different family beside them.
+  border-radius: dress(radius, $radius-xs);
+  background: dress(switch-face, $track-well);
+  box-shadow: dress(switch-relief, none);
   cursor: pointer;
-  transition:
-    background 200ms ease,
-    border-color 200ms ease,
-    box-shadow 200ms ease;
+  transition: border-color 160ms ease;
 
-  // Off: an unlit knob, grey glass.
+  // Inside the 1px edge, 2px of air on every side (Ivan, 2026-11-15: "add a
+  // 2px gap for the inner knob"): half the inner width less that air, the
+  // inner height less two above and two below.
   .switch-button {
     position: absolute;
-    top: var(--switch-inset);
-    left: var(--switch-inset);
-    width: var(--switch-thumb);
-    height: var(--switch-thumb);
-    border-radius: 50%;
-    background: color-mix(in srgb, $edge-tint 48%, transparent);
-    box-shadow: none;
+    top: 2px;
+    left: 2px;
+    width: calc(
+      (var(--switch-width) - 6px) / 2 * (1 - var(--dress-knob-round, 0)) +
+        (var(--switch-height) - 6px) * var(--dress-knob-round, 0)
+    );
+    height: calc(var(--switch-height) - 6px);
+    // The track's corner less the edge and the air between them, so the
+    // curves run parallel.
+    // Never rounder than a worn theme's own corner (`theme-corner`,
+    // `_themeTokens.scss`), less the slot's 3px: a capsule mark's round
+    // knob stood in a square theme's square slot.
+    border-radius: min(
+      dress(knob-radius, calc(#{$radius-xs} - 3px)),
+      max(calc(var(--theme-corner, 999px) - 3px), 1px)
+    );
+    background: dress(knob, $text-muted);
+    box-shadow: dress(knob-relief, none);
     transition:
-      left 200ms ease,
-      background 200ms ease,
-      box-shadow 200ms ease;
+      left 160ms ease,
+      background 160ms ease;
   }
 }
 
@@ -94,64 +114,118 @@ $switch-inset: 4px;
   height: 0;
   opacity: 0;
 
-  // Same focus treatment regardless of checked state.
-  &:focus-visible + .switch-label {
-    border-color: $secondary-light;
-    @include focus-ring;
-  }
-
-  // On: the knob lit — a white core, the accent's light round it, the
-  // accent at its rim, glowing — on the track tinted a sixth toward the
-  // accent, its edge lit.
+  // On: the lit tint over the well, the lit edge, the block in the solid
+  // accent - the control set's lit face with its value mark. It was only the
+  // block and the edge that changed, over the same grey well, so on and off
+  // were told apart mostly by where the block stood.
   &:checked + .switch-label {
-    border-color: color-mix(in srgb, $secondary-default 70%, transparent);
-    background: color-mix(in oklab, $secondary-default 16%, $track-well);
-    box-shadow: 0 0 7px color-mix(in srgb, $secondary-default 30%, transparent);
+    border-color: dress(switch-on-edge, $edge-lit);
+    background: dress(
+      switch-on-face,
+      (linear-gradient($fill-lit, $fill-lit), $track-well)
+    );
+    box-shadow: dress(switch-on-relief, none);
 
     .switch-button {
-      left: calc(100% - var(--switch-thumb) - var(--switch-inset));
-      background: radial-gradient(
-        circle,
-        $white 0 22%,
-        $secondary-light 48%,
-        $secondary-default 100%
+      // The inner width less the block and its 2px of air: half the track;
+      // a round knob, the track less the knob and its air.
+      left: calc(
+        (var(--switch-width) - 2px) / 2 * (1 - var(--dress-knob-round, 0)) +
+          (var(--switch-width) - var(--switch-height) + 2px) *
+          var(--dress-knob-round, 0)
       );
-      box-shadow: 0 0 6px
-        color-mix(in srgb, $secondary-default 70%, transparent);
+      background: dress(knob-on, $secondary-default);
     }
   }
 
-  // Under the pointer the light comes up: an unlit knob brightens, a lit one
-  // glows more.
-  &:not(:disabled) + .switch-label:hover .switch-button {
-    background: color-mix(in srgb, $edge-tint 70%, transparent);
+  &:not(:disabled) + .switch-label:hover {
+    border-color: dress(switch-edge, $edge-hover);
+    box-shadow: dress(switch-relief-hover, none);
+
+    .switch-button {
+      background: dress(knob-hover, $text-primary);
+    }
   }
 
   &:checked:not(:disabled) + .switch-label:hover {
-    border-color: $secondary-default;
+    border-color: dress(switch-on-edge, $edge-lit);
+    box-shadow: dress(switch-on-relief-hover, none);
 
     .switch-button {
-      background: radial-gradient(
-        circle,
-        $white 0 22%,
-        $secondary-light 48%,
-        $secondary-default 100%
-      );
-      box-shadow: 0 0 9px
-        color-mix(in srgb, $secondary-default 85%, transparent);
+      background: dress(knob-on-hover, $secondary-light);
     }
   }
 
+  // Unavailable: the same switch at half light (`control-disabled`).
   &:disabled + .switch-label {
-    border-color: $border-subtle;
-    background: $track-well;
-    box-shadow: none;
-    cursor: default;
-    opacity: 0.6;
+    @include control-disabled;
+  }
+
+  // Last, so focus wins over every state above.
+  &:focus-visible + .switch-label {
+    @include focus-ring;
+  }
+}
+
+// ON A LIGHT WINDOW a switch is a key in a slot (Ivan's pick B, "Consola",
+// 2026-11-18): off, a white knob in a grey slot; on, the slot filled with the
+// accent and the knob the accent's label on it (`$on-accent`: the floor's
+// colour, or the dark ink on a light accent), as a chosen segment is
+// (`_buttonFaces.scss`). The dark window's faces read the other way on
+// white: off was a near-black knob in a grey well, the heaviest mark in the
+// header, and on a pale tint barely different from off.
+//
+// Under a worn theme its light faces are the theme's (`_dress.scss`), as
+// its dark ones are.
+:root[data-window-ink='dark'] {
+  .switch-label {
+    border-color: dress(switch-edge, transparent);
+    background: dress(
+      switch-face,
+      color-mix(in srgb, $edge-tint 16%, $surface-panel)
+    );
 
     .switch-button {
-      background: color-mix(in srgb, $edge-tint 40%, transparent);
-      box-shadow: none;
+      background: dress(knob, $surface-panel);
+      box-shadow: dress(
+        knob-relief,
+        (
+          0 0 0 1px $card-edge,
+          0 1px 1px color-mix(in srgb, $black 18%, transparent)
+        )
+      );
+    }
+  }
+
+  .switch-checkbox:checked + .switch-label {
+    border-color: dress(switch-on-edge, transparent);
+    background: dress(switch-on-face, $secondary-default);
+
+    .switch-button {
+      background: dress(knob-on, $on-accent);
+      box-shadow: dress(
+        knob-relief,
+        0 1px 1px color-mix(in srgb, $black 22%, transparent)
+      );
+    }
+  }
+
+  .switch-checkbox:not(:disabled) + .switch-label:hover {
+    border-color: dress(switch-edge, $edge-hover);
+
+    .switch-button {
+      background: dress(knob-hover, $surface-panel);
+    }
+  }
+
+  .switch-checkbox:checked:not(:disabled) + .switch-label:hover {
+    border-color: dress(switch-on-edge, transparent);
+    // The pressed strength: a light accent's dark ink is held to read a
+    // pressed step darker too (`filledFace`).
+    background: dress(switch-on-face-hover, $secondary-dark);
+
+    .switch-button {
+      background: dress(knob-on-hover, $on-accent);
     }
   }
 }

@@ -17,6 +17,11 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 import { act, renderHook, waitFor } from '@testing-library/react';
+import {
+  addKaraokeTranslation,
+  createKaraokeMakerProject,
+  type IKaraokeMakerProject,
+} from 'common/karaoke/makerProject';
 import { IKaraokeSong } from 'common/karaoke/types';
 import useKaraokeMakerProject from 'renderer/karaoke/useKaraokeMakerProject';
 
@@ -275,5 +280,87 @@ describe('the Maker project', () => {
     act(() => result.current.redo());
     expect(result.current.project.title).toBe('Renamed');
     expect(result.current.project.provenance).toContainEqual(separation);
+  });
+});
+
+/**
+ * A song with timing of its own opens the Maker on the player's timing, the
+ * draft one Undo away - and its other languages come along, because they are
+ * not timing and the draft is the only place they live (Ivan, 2026-11-29:
+ * "fix maker sometimes not showing the languages").
+ */
+describe('a draft behind the player timing', () => {
+  const timedSong = (): IKaraokeSong => ({
+    ...song(),
+    timingPrecision: 'word',
+    lines: ['Ropes on the wall', 'Gulls over the ferry'].map((text, index) => ({
+      id: `file-${index}`,
+      startMs: index * 4_000,
+      endMs: index * 4_000 + 3_000,
+      tokens: [{ text, startMs: index * 4_000, endMs: index * 4_000 + 3_000 }],
+    })),
+  });
+
+  /** The draft as the Maker saved it: same song, same file. */
+  const savedDraft = (languages: boolean): IKaraokeMakerProject => {
+    const project = createKaraokeMakerProject(timedSong());
+    const saved = { ...project, audio: { ...project.audio, name: 'hook.mp3' } };
+    return languages
+      ? addKaraokeTranslation(
+          saved,
+          ['Cuerdas en el muro', 'Gaviotas sobre el ferry'].join('\n'),
+          'es',
+        ).project
+      : saved;
+  };
+
+  const open = async (draft: IKaraokeMakerProject) => {
+    loadKaraokeMakerDraft.mockResolvedValue(draft);
+    const view = renderHook(() =>
+      useKaraokeMakerProject({
+        song: timedSong(),
+        audioFile: audioFile(),
+        restoreSavedDraft: false,
+        t: ((key: string) => key) as never,
+        onProjectAdopted: () => {},
+      }),
+    );
+    await waitFor(() => expect(view.result.current.draftReady).toBe(true));
+    return view;
+  };
+
+  beforeEach(() => {
+    saveKaraokeMakerDraft.mockClear().mockResolvedValue(undefined);
+    loadKaraokeMakerDraft.mockClear();
+    window.electron = {
+      ipcRenderer: {
+        saveKaraokeMakerDraft,
+        loadKaraokeMakerDraft,
+        deleteKaraokeMakerDraft,
+      },
+    } as unknown as typeof window.electron;
+  });
+
+  it("keeps the draft's languages on the player's timing", async () => {
+    const { result } = await open(savedDraft(true));
+    expect(
+      result.current.project.lyrics.translations?.map(
+        (sheet) => sheet.language,
+      ),
+    ).toEqual(['es']);
+    // The player's lines, not the draft's: the timing is still the song's.
+    expect(result.current.project.lyrics.lines.map((line) => line.id)).toEqual([
+      'file-0',
+      'file-1',
+    ]);
+    // The draft is still one Undo away, and nothing was written for it.
+    expect(result.current.canUndo).toBe(true);
+    expect(saveKaraokeMakerDraft).not.toHaveBeenCalled();
+  });
+
+  it('brings no language from a draft that has none', async () => {
+    const { result } = await open(savedDraft(false));
+    expect(result.current.project.lyrics.translations).toBeUndefined();
+    expect(result.current.canUndo).toBe(true);
   });
 });

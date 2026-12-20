@@ -14,6 +14,7 @@ import {
   WINDOW_REVEAL_CHANNEL,
 } from 'common/windowMode';
 import type { IWindowState, TWindowMode } from 'common/windowMode';
+import fitTypeToScreen from '../utils/screenText';
 
 /**
  * What the window is — the full app or the player — as main says it is.
@@ -57,6 +58,7 @@ const modeInAddress = (): TWindowMode => {
  */
 const markDocument = (mode: TWindowMode) => {
   document.documentElement.setAttribute('data-window-mode', mode);
+  fitTypeToScreen(mode);
   try {
     const address = new URL(window.location.href);
     if (mode === 'player') {
@@ -72,6 +74,9 @@ const markDocument = (mode: TWindowMode) => {
 
 let snapshot: IModeSnapshot = { mode: modeInAddress(), isPinned: false };
 markDocument(snapshot.mode);
+// Another screen under the window, or its own at another size, reaches the
+// page as a resize: main draws the app at that screen's scale (`windowZoom.ts`).
+window.addEventListener('resize', () => fitTypeToScreen(snapshot.mode));
 const listeners = new Set<() => void>();
 let stopListening: (() => void) | undefined;
 /** What main was last told about the player's height, so it is told once. */

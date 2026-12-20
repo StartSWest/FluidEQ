@@ -29,17 +29,16 @@ import {
   selectKaraokePlaylist,
 } from '../../common/karaoke/files';
 import {
-  initiallyUseStagePitch,
   readKaraokePlaylistFolderGrouping,
-  readPitchGuideVisibility,
+  readKaraokeStageGuides,
   readKaraokeBackground,
   publishKaraokeBackgroundChoice,
-  STAGE_PITCH_MEDIA_QUERY,
 } from './karaokeWorkspacePrefs';
 import { IKaraokeSetAsideFiles } from './karaokeImportNotices';
 import {
-  clampKaraokePitchShare,
+  clampKaraokePitchHeight,
   clampKaraokePlaylistShare,
+  karaokePitchHeightPercent,
   IKaraokeLayoutSettings,
   readKaraokeLayout,
   TKaraokeLayoutMode,
@@ -54,6 +53,7 @@ import { useSystemFader } from '../audio/systemVolume';
 import { useKaraokeMelodyTone } from './useKaraokeMelodyTone';
 import { useKaraokeChordAnalysis } from './useKaraokeChordAnalysis';
 import { useKaraokeVocalMix } from './useKaraokeVocalMix';
+import { karaokeStemFile } from './karaokeMediaPath';
 import { releaseKaraokeWhisperModel } from './makerAi';
 import { setChromeHeld } from '../utils/idleChrome';
 import { IKaraokePitchIssue } from './karaokePitchGeometry';
@@ -68,7 +68,7 @@ import { isInsideAnchoredMenu } from '../widgets/AnchoredMenu';
 import { type IKaraokeWorkspaceProps } from './KaraokeWorkspace';
 
 type TKaraokeLayoutStyle = CSSProperties & {
-  '--karaoke-pitch-size'?: string;
+  '--karaoke-pitch-height'?: string;
   '--karaoke-playlist-size'?: string;
 };
 
@@ -124,10 +124,9 @@ const useKaraokeWorkspaceStage = ({
    * `Song.srt` played with no lyrics and no explanation.
    */
   const [setAsideFiles, setSetAsideFiles] = useState<IKaraokeSetAsideFiles>();
-  const [useStagePitch, setUseStagePitch] = useState(initiallyUseStagePitch);
-  const [isPitchGuideVisible, setIsPitchGuideVisible] = useState(
-    readPitchGuideVisibility,
-  );
+  const [guides, setGuides] = useState(readKaraokeStageGuides);
+  const [isTextSizeOpen, setIsTextSizeOpen] = useState(false);
+  const textSizeButtonRef = useRef<HTMLButtonElement>(null);
   const [background, setBackground] = useState(readKaraokeBackground);
   // The graph menu edits this picture while the stage keeps owning it. Notify
   // after commit: the toggle's updater must not update a different component.
@@ -135,13 +134,21 @@ const useKaraokeWorkspaceStage = ({
   const layoutMode: TKaraokeLayoutMode = isFullScreen ? 'fullscreen' : 'normal';
   const [layouts, setLayouts] = useState<
     Record<TKaraokeLayoutMode, IKaraokeLayoutSettings>
-  >(() => ({
-    normal: readKaraokeLayout('normal'),
-    fullscreen: readKaraokeLayout('fullscreen'),
-  }));
+  >(() => {
+    const normal = readKaraokeLayout('normal');
+    // Whether the playlist is folded is one choice for both views (Ivan,
+    // 2026-11-16: "if it is closed it is closed, and if it is open it is
+    // open"); the window's view is what was last saved for it.
+    return {
+      normal,
+      fullscreen: {
+        ...readKaraokeLayout('fullscreen'),
+        playlistCollapsed: normal.playlistCollapsed,
+      },
+    };
+  });
   const layoutsRef = useRef(layouts);
   const playlistResizeStartRef = useRef(0);
-  const pitchResizeStartRef = useRef(0);
   const cancelCountInCuesRef = useRef<(() => void) | undefined>(undefined);
   const resumeWithCountInAfterScrubRef = useRef(false);
   const autoplayAfterLoadRef = useRef(false);
@@ -162,7 +169,13 @@ const useKaraokeWorkspaceStage = ({
   // playback — another tab, or the amp over the window — falls back to the
   // audio element's low-rate `timeupdate` events, which keep the transport
   // moving without animating an unseen stage.
-  const session = useKaraokeSession(!isHidden && isStageShown);
+  // The song plays through the Library's native player while this tab is in
+  // front or playing, and on the page's own element while the Maker is open
+  // (`useKaraokeNativeDeck`).
+  const session = useKaraokeSession(!isHidden && isStageShown, {
+    isShown: !isHidden,
+    isMakerOpen,
+  });
   // The computer's volume, the one fader this app has (`useSystemFader`): the
   // backing track plays at full level and karaoke's master row moves Windows.
   const fader = useSystemFader();
@@ -184,7 +197,14 @@ const useKaraokeWorkspaceStage = ({
   const { vocalLevel, setVocalLevel, canMixVocals } = useKaraokeVocalMix({
     audioRef: session.audioRef,
     vocals: song?.assets.find((asset) => asset.role === 'vocals')?.file,
+    hostPlaysVocals: session.hostPlaysVocals,
   });
+  // And the same fader to the native player, which plays the voice as a layer
+  // on the backing track's deck when it plays a separated song.
+  const { setGuideVocalLevel } = session;
+  useEffect(() => {
+    setGuideVocalLevel(vocalLevel);
+  }, [setGuideVocalLevel, vocalLevel]);
   // Which stem the stems-panel is listening to. 'backing' is normal play —
   // the fader blends the voice over the backing track. 'voice' inverts it:
   // the voice at full level, the slider now the amount of backing underneath,
@@ -272,13 +292,17 @@ const useKaraokeWorkspaceStage = ({
         if (stems) {
           applyStemsToSong(
             song,
-            new File([stems.vocals as BlobPart], `${song.title} (vocals).wav`, {
-              type: 'audio/wav',
-            }),
-            new File(
-              [stems.instrumental as BlobPart],
+            karaokeStemFile(
+              song.id,
+              'vocals',
+              stems.vocals as BlobPart,
+              `${song.title} (vocals).wav`,
+            ),
+            karaokeStemFile(
+              song.id,
+              'instrumental',
+              stems.instrumental as BlobPart,
               `${song.title} (instrumental).wav`,
-              { type: 'audio/wav' },
             ),
           );
         }
@@ -312,12 +336,12 @@ const useKaraokeWorkspaceStage = ({
   // Keep that dock present while its panel is open; otherwise a person who
   // stops moving to read a device name would lose the control beneath it.
   useEffect(() => {
-    if (!isFullScreen || !isMicrophoneMenuOpen) {
+    if (!isFullScreen || (!isMicrophoneMenuOpen && !isTextSizeOpen)) {
       return undefined;
     }
     setChromeHeld(true);
     return () => setChromeHeld(false);
-  }, [isFullScreen, isMicrophoneMenuOpen]);
+  }, [isFullScreen, isMicrophoneMenuOpen, isTextSizeOpen]);
 
   const changeLyricTextSize = useCallback((nextSize: number) => {
     const normalized = Math.min(
@@ -518,14 +542,22 @@ const useKaraokeWorkspaceStage = ({
         ...layoutsRef.current[layoutMode],
         ...patch,
       };
-      const nextLayouts = {
-        ...layoutsRef.current,
-        [layoutMode]: nextLayout,
+      // The fold travels to the other view; sizes stay each view's own.
+      const otherMode: TKaraokeLayoutMode =
+        layoutMode === 'fullscreen' ? 'normal' : 'fullscreen';
+      const otherLayout = {
+        ...layoutsRef.current[otherMode],
+        playlistCollapsed: nextLayout.playlistCollapsed,
       };
+      const nextLayouts = {
+        [layoutMode]: nextLayout,
+        [otherMode]: otherLayout,
+      } as Record<TKaraokeLayoutMode, IKaraokeLayoutSettings>;
       layoutsRef.current = nextLayouts;
       setLayouts(nextLayouts);
       if (persist) {
         writeKaraokeLayout(layoutMode, nextLayout);
+        writeKaraokeLayout(otherMode, otherLayout);
       }
     },
     [layoutMode],
@@ -557,35 +589,27 @@ const useKaraokeWorkspaceStage = ({
     [updateLayout],
   );
 
+  const pitchResizeStartRef = useRef(0);
   const startPitchResize = useCallback(() => {
-    pitchResizeStartRef.current = layoutsRef.current[layoutMode].pitchShare;
+    pitchResizeStartRef.current = layoutsRef.current[layoutMode].pitchHeight;
   }, [layoutMode]);
-
+  // The handle sits above the strip: dragged up, the strip grows.
   const resizePitch = useCallback(
     (deltaY: number) => {
-      const container =
-        song && useStagePitch ? stageRef.current : workspaceRef.current;
-      const height =
-        container?.getBoundingClientRect().height ||
-        container?.clientHeight ||
-        window.innerHeight ||
-        720;
       updateLayout({
-        // The splitter sits above the lane, so moving it upward gives the lane
-        // more room and moving it downward gives the lyrics more room.
-        pitchShare: clampKaraokePitchShare(
-          pitchResizeStartRef.current - deltaY / height,
+        pitchHeight: clampKaraokePitchHeight(
+          pitchResizeStartRef.current - deltaY,
         ),
       });
     },
-    [song, updateLayout, useStagePitch],
+    [updateLayout],
   );
+  const pitchStyle: TKaraokeLayoutStyle = {
+    '--karaoke-pitch-height': `${layout.pitchHeight}px`,
+  };
 
   const playerStyle: TKaraokeLayoutStyle = {
     '--karaoke-playlist-size': `${layout.playlistShare * 100}%`,
-  };
-  const pitchStyle: TKaraokeLayoutStyle = {
-    '--karaoke-pitch-size': `${layout.pitchShare * 100}%`,
   };
 
   // Kept by a subscription rather than copied in after each render, because
@@ -726,6 +750,7 @@ const useKaraokeWorkspaceStage = ({
     playheadRef,
     surfaceRef: workspaceRef,
     audioRef: session.audioRef,
+    playhead,
     status,
     playlist,
     selectedPlaylistId,
@@ -734,16 +759,25 @@ const useKaraokeWorkspaceStage = ({
     isHidden,
   });
 
+  // The text size's popover closes on a press anywhere but itself and its
+  // button, as the microphone's does below.
   useEffect(() => {
-    if (typeof window.matchMedia !== 'function') {
+    if (!isTextSizeOpen) {
       return undefined;
     }
-    const mediaQuery = window.matchMedia(STAGE_PITCH_MEDIA_QUERY);
-    const onChange = () => setUseStagePitch(mediaQuery.matches);
-    onChange();
-    mediaQuery.addEventListener('change', onChange);
-    return () => mediaQuery.removeEventListener('change', onChange);
-  }, []);
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target as Element | null;
+      if (
+        textSizeButtonRef.current?.contains(target) ||
+        isInsideAnchoredMenu(target)
+      ) {
+        return;
+      }
+      setIsTextSizeOpen(false);
+    };
+    window.addEventListener('pointerdown', onPointerDown);
+    return () => window.removeEventListener('pointerdown', onPointerDown);
+  }, [isTextSizeOpen]);
 
   useEffect(() => {
     if (!isMicrophoneMenuOpen) {
@@ -831,9 +865,11 @@ const useKaraokeWorkspaceStage = ({
     setSelectedPlaylistId,
     setAsideFiles,
     setSetAsideFiles,
-    useStagePitch,
-    isPitchGuideVisible,
-    setIsPitchGuideVisible,
+    guides,
+    setGuides,
+    isTextSizeOpen,
+    setIsTextSizeOpen,
+    textSizeButtonRef,
     background,
     setBackground,
     autoplayAfterLoadRef,
@@ -883,10 +919,11 @@ const useKaraokeWorkspaceStage = ({
     commitLayout,
     startPlaylistResize,
     resizePlaylist,
-    startPitchResize,
-    resizePitch,
     playerStyle,
     pitchStyle,
+    pitchHeightPercent: karaokePitchHeightPercent(layout.pitchHeight),
+    startPitchResize,
+    resizePitch,
     isRestoring,
     clearSavedSession,
     clearSavedProgress,

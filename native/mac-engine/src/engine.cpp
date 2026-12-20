@@ -7,23 +7,57 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "engine.h"
 
 #include <algorithm>
+#include <functional>
+#include <string>
 #include <utility>
 
 #include "config_file.h"
+#include "dsp_chain.h"
+#include "level_prediction.h"
 #include "posix_path.h"
 #include "programme.h"
 #include "room_head.h"
+#include "song_level_memory.h"
 #include "status_report.h"
 
 namespace fluideq_mac {
 
-Engine::Engine(std::wstring config_dir, fluideq_engine::AnalysisLink* analysis)
-    : config_dir_(std::move(config_dir)), analysis_(analysis) {}
+Engine::Engine(std::wstring config_dir, fluideq_engine::AnalysisLink* analysis,
+               std::string voice_runtime)
+    : config_dir_(std::move(config_dir)),
+      analysis_(analysis),
+      voice_runtime_(std::move(voice_runtime)) {}
 
 Engine::~Engine() { release_all(); }
 
 std::optional<fluideq_engine::SongReport> Engine::last_song() const {
   return leveling_ ? leveling_->last_song() : std::nullopt;
+}
+
+void Engine::give_way_to(std::function<bool()> stopping,
+                         std::function<bool()> changing) {
+  level_.stopping_ = std::move(stopping);
+  level_.changing_ = std::move(changing);
+}
+
+void Engine::settle_level() noexcept {
+  try {
+    level_.settle_level();
+  } catch (...) {
+    // The graph then finds its level the way it did before there was one to
+    // send: the worst case, and a climb.
+  }
+}
+
+void Engine::open_level(uint32_t sample_rate) {
+  level_.owed_level_.reset();
+  level_.others_from_ = UINT64_MAX;
+  level_.looks_missed_ = 0;
+  level_.sample_rate_ = sample_rate;
+  level_.channels_ = kEngineChannels;
+  // Says so itself, and leaves every edit's level found the old way, if the
+  // window cannot be had.
+  level_.open_level_prediction();
 }
 
 bool Engine::follow_programme() noexcept {
@@ -38,11 +72,34 @@ bool Engine::follow_programme() noexcept {
         ? read_config_file(config_dir_ + L"\\" + *name) : std::nullopt;
     // No file is no song: the app deletes it on quit, and silence is then
     // what ends a programme — the Windows effect's own rule.
-    return leveling_->announce(text ? fluideq_engine::parse_programme(*text)
-                                    : fluideq_engine::Programme{});
+    const fluideq_engine::Programme programme =
+        text ? fluideq_engine::parse_programme(*text)
+             : fluideq_engine::Programme{};
+    // The song a level is remembered for (`Watcher::follow_song`).
+    level_.programme_song_ = programme.song_id;
+    return leveling_->announce(programme);
   } catch (...) {
     return false;  // A song not followed levels like a source with no title.
   }
+}
+
+fluideq_engine::SourceAnalysis Engine::read_source() {
+  const std::optional<std::string> text = read_config_file(
+      config_dir_ + L"\\" + fluideq_engine::kSourceAnalysisFile);
+  std::optional<fluideq_engine::SourceAnalysis> parsed =
+      text ? fluideq_engine::parse_source_analysis(*text) : std::nullopt;
+  if (parsed && parsed->voice_available && !voice_runtime_.empty()) {
+    parsed->voice_runtime = voice_runtime_;
+    parsed->voice_model_guard = voice_model_.verified(parsed->voice_model);
+  } else {
+    voice_model_.let_go();
+  }
+  // Always a live source, never the Library's own: on a Mac the Library's
+  // player runs the rack on what it plays, and the app is told so by a status
+  // that claims no source (`Controller::report`). What is taken from the file
+  // is the Voice module's model, which every app's sound can use.
+  return fluideq_engine::source_for_endpoint(parsed, fluideq_engine::Endpoint{},
+                                             std::wstring(), false);
 }
 
 ReloadResult Engine::reload(const fluideq_engine::Endpoint& endpoint,
@@ -58,13 +115,25 @@ ReloadResult Engine::reload(const fluideq_engine::Endpoint& endpoint,
   ReloadResult result;
   // Kept per output for the life of this process, so a song learned on the
   // headphones is still learned when they come back from the speakers.
-  if (!leveling_ || leveling_endpoint_ != endpoint.guid) {
+  const bool another_output = !leveling_ || leveling_endpoint_ != endpoint.guid;
+  if (another_output) {
     leveling_ = fluideq_engine::leveling_for(endpoint.guid);
     leveling_endpoint_ = endpoint.guid;
+    level_.leveling_ = leveling_;
+  }
+  // The music a level is judged on is one output's, at one rate: another of
+  // either starts a fresh window, as a new lock does on Windows.
+  if (another_output || level_.sample_rate_ != format.sample_rate) {
+    open_level(format.sample_rate);
   }
   // Before the comparison and outside the signature: a new song is a change
   // worth reading on every wake, and never one worth a new chain.
   result.finished_song = follow_programme();
+  // Another song: what the level moved by between two sounds on the last
+  // one says nothing of this one (`level_returns.h`).
+  if (result.finished_song && level_.returns_) {
+    level_.returns_->forget();
+  }
 
   // Everything the resolver opened, byte for byte, with the output and the
   // format beside it. The watch wakes this for every file the app writes —
@@ -91,16 +160,39 @@ ReloadResult Engine::reload(const fluideq_engine::Endpoint& endpoint,
       fluideq_engine::resolve_chain(config_dir_, endpoint, provider);
   // The room's head, beside the rack file, read through the same provider so
   // a new head is a change like any other file. No file is no head, which the
-  // rack reports as a room it cannot build.
-  std::optional<fluideq_engine::RoomHead> head;
-  // Main writes a head per output. The retired shared file must never supply
-  // another output's head when this one has none.
+  // rack reports as a room it cannot build. Main writes a head per output:
+  // the retired shared file must never supply another output's head when this
+  // one has none.
   const auto head_name = fluideq_engine::endpoint_config_name(
       fluideq_engine::kRoomHeadFileStem, endpoint);
-  if (const std::optional<std::string> text = head_name
-          ? provider(config_dir_ + L"\\" + *head_name) : std::nullopt) {
-    head = fluideq_engine::parse_room_head(
-        *text, static_cast<double>(format.sample_rate));
+  std::optional<std::string> head_text = head_name
+      ? provider(config_dir_ + L"\\" + *head_name) : std::nullopt;
+  if (head_text != head_text_ || head_rate_ != format.sample_rate) {
+    std::optional<fluideq_engine::RoomHead> parsed = head_text
+        ? fluideq_engine::parse_room_head(
+              *head_text, static_cast<double>(format.sample_rate))
+        : std::nullopt;
+    // Swapped only after parsing, so a failed allocation leaves what is kept
+    // in step with what the graphs already playing were built through.
+    head_.swap(parsed);
+    head_text_.swap(head_text);
+    head_rate_ = format.sample_rate;
+    head_generation_ += 1;
+  }
+  // Re-parsed in place, so the address holds for as long as there is a head.
+  level_.room_head_ = head_ ? &*head_ : nullptr;
+  const fluideq_engine::SourceAnalysis source = read_source();
+
+  // Main writes the head before the rack that asks for it, and a wake can
+  // land between the two: what is playing stays until both name one head.
+  FeqChainSettings requested{};
+  if (have_signature_ && head_ && head_->size >= 0 &&
+      fluideq_engine::decode_dsp_chain(chain.dsp_values, &requested) &&
+      requested.enabled != 0 && requested.room.enabled != 0 &&
+      requested.room.head != head_->size) {
+    result.processing = processing_;
+    result.matched = matched_;
+    return result;
   }
 
   std::string next = std::move(seen);
@@ -109,8 +201,13 @@ ReloadResult Engine::reload(const fluideq_engine::Endpoint& endpoint,
   next += std::to_string(format.sample_rate);
   next += '|';
   next += std::to_string(format.max_frames);
+  next += '|';
+  next += source.identity;
 
   if (have_signature_ && next == signature_) {
+    // A new song through the chain already playing builds no graph: the
+    // guard finds it by its chain (`SongLevelMemory::turn_of`).
+    level_.follow_song(source);
     result.processing = processing_;
     result.matched = matched_;
     return result;
@@ -119,18 +216,64 @@ ReloadResult Engine::reload(const fluideq_engine::Endpoint& endpoint,
   // No channel mask: the tap is a stereo mixdown, which is what a plain
   // two-channel format means to the rack — the front pair, and no subwoofer
   // feed for the exciter to leave alone.
+  //
+  // The graph published last hands its rack on where nothing the rack is
+  // built from has changed, so an EQ drag over a Room preset neither rebuilds
+  // the room at every step nor restarts what the rack has learned.
+  const fluideq_engine::Graph* const rack_from =
+      rack_source_head_ == head_generation_ ? rack_source_ : nullptr;
   auto graph = std::make_unique<fluideq_engine::Graph>(
       chain, format.sample_rate, kEngineChannels, format.max_frames,
       leveling_ ? leveling_->memory() : nullptr, 0,
-      head ? &*head : nullptr);
+      head_ ? &*head_ : nullptr, false, rack_from, &source);
+  const bool rack_kept =
+      rack_from != nullptr && graph->rack_is_shared_with(*rack_from);
+  if (rack_source_ != nullptr) {
+    const auto& before = rack_source_->source_report();
+    const auto& after = graph->source_report();
+    if (before.library != after.library ||
+        before.engine_owner != after.engine_owner ||
+        before.source != after.source || before.epoch != after.epoch) {
+      // Another source gets a fresh window; the graphs still playing keep
+      // the old one alive until they are retired.
+      open_level(format.sample_rate);
+    }
+  }
   graph->request_state_transfer();
+  // From here to the publish, the order the effect keeps (`watcher_load.cpp`).
+  // As the rack just built was given it, for a replay of that rack — less the
+  // voice cleaner's model, which a replay must not load a second time.
+  level_.replay_source_ = source;
+  level_.replay_source_.voice_available = false;
+  level_.replay_source_.voice_model.clear();
+  level_.replay_source_.voice_runtime.clear();
+  level_.replay_source_.voice_model_guard.reset();
+  const bool level_owed = level_.plan_level(chain, *graph);
+  // Which song plays through this chain, told before the graph can be heard:
+  // its guard finds the turn already its own.
+  level_.song_chain_ = 0;
+  try {
+    level_.song_chain_ =
+        std::hash<std::string>{}(
+            fluideq_engine::LevelPredictor::whole_signature(chain)) |
+        1u;
+  } catch (...) {
+    // Without a name for the chain no song is followed through it.
+  }
+  level_.follow_song(source);
+  if (leveling_ && level_.song_chain_ != 0) {
+    graph->follow_songs(
+        leveling_->song_levels(),
+        fluideq_engine::SongLevelMemory::tag_of(level_.song_chain_));
+  }
 
   result.rebuilt = true;
   result.processing = !graph->is_passthrough();
   result.matched = chain.matched;
   result.warnings = graph->warnings();
   result.problems = graph->problems();
-  result.room_note = graph->room_note();
+  // Once per rack built: a kept rack has said it already.
+  result.room_note = rack_kept ? std::string() : graph->room_note();
 
   // Like the delay itself: passing the sound through, nothing runs in any
   // mode, and a page saying "game mode" over a chain that is not playing
@@ -152,8 +295,20 @@ ReloadResult Engine::reload(const fluideq_engine::Endpoint& endpoint,
                              &analysis_->output_enabled,
                              &analysis_->output_active);
   }
+  // Auto normalize goes on from where this output's music last settled, for
+  // as long as this process lives (`auto_level_memory.h`): the engine frees
+  // every graph whenever it lets the sound go — nothing playing needs it, the
+  // output changed — and each start would otherwise climb from the curve's
+  // own level again.
+  if (leveling_) {
+    graph->remember_level_in(leveling_->auto_level());
+  }
+  // The music as it reaches the EQ and as it arrives, kept for the level of
+  // the edit after this one; a graph keeps its window alive until retired.
+  graph->own_history(level_.history_, level_.raw_history_);
   chunk_frames_.store(format.max_frames, std::memory_order_relaxed);
   publish(std::move(graph));
+  level_.owe_level(chain, level_owed);
   signature_.swap(next);
   have_signature_ = true;
   processing_ = result.processing;
@@ -168,6 +323,8 @@ void Engine::publish(std::unique_ptr<fluideq_engine::Graph> graph) {
   // frees it, and the audio thread never saw it.
   owned_.push_back(fluideq_engine::OwnedGraph{graph.get(), 0});
   fluideq_engine::Graph* const raw = graph.release();
+  rack_source_ = raw;
+  rack_source_head_ = head_generation_;
 
   fluideq_engine::Graph* const unconsumed = slot_.publish(raw);
   // Read after the exchange: a block that increments this counter from here
@@ -200,11 +357,18 @@ void Engine::release_all() noexcept {
     delete retired.graph;
   }
   owned_.clear();
+  rack_source_ = nullptr;
   have_signature_ = false;
   processing_ = false;
   matched_ = false;
   facts_ = GraphFacts{};
   chunk_frames_.store(0, std::memory_order_relaxed);
+  // No graph is left to send a level to, and the next one starts as a new
+  // lock does on Windows: a fresh window at the next `reload`. What the
+  // output remembers of its chains and songs is kept (`leveling_board.h`).
+  level_.owed_level_.reset();
+  level_.others_from_ = UINT64_MAX;
+  level_.sample_rate_ = 0;
 }
 
 void Engine::process(float* const* planar, uint32_t frames) noexcept {
@@ -227,6 +391,12 @@ void Engine::process(float* const* planar, uint32_t frames) noexcept {
     }
   }
   slot_.finish_block();
+  // Last, as the effect does it: the rack's Voice module works on a thread of
+  // its own and sleeps until a block rings for it. One atomic exchange and a
+  // kernel wake, and nothing at all while no worker is armed.
+  if (graph != nullptr) {
+    graph->wake_workers();
+  }
 }
 
 }  // namespace fluideq_mac

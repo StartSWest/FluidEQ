@@ -37,7 +37,8 @@ import {
   isEuphoriaFigureStroke,
   isSelfColouredLook,
   isTraceGradient,
-  readEuphoriaHue,
+  EUPHORIA_SWEEP_MS,
+  euphoriaHueAt,
   resolveAccentStroke,
   resolveFigureStroke,
   resolveFigureStrokeWidth,
@@ -316,19 +317,32 @@ describe('which way up the wave is drawn', () => {
   });
 });
 
-describe('reading the sweep off an element that animates it', () => {
-  const styleOf = (value: string) =>
-    ({ getPropertyValue: () => value }) as unknown as CSSStyleDeclaration;
-
-  it('takes the angle the compositor is currently at', () => {
-    expect(readEuphoriaHue(styleOf('137.5deg'))).toBeCloseTo(137.5);
+describe('where the sweep is, worked out from the clock', () => {
+  it('turns once through the wheel in the sweep time and starts again', () => {
+    expect(euphoriaHueAt(0)).toBe(0);
+    expect(euphoriaHueAt(EUPHORIA_SWEEP_MS / 4)).toBeCloseTo(90);
+    expect(euphoriaHueAt(EUPHORIA_SWEEP_MS / 2)).toBeCloseTo(180);
+    expect(euphoriaHueAt(EUPHORIA_SWEEP_MS)).toBeCloseTo(0);
+    expect(euphoriaHueAt(EUPHORIA_SWEEP_MS * 7.25)).toBeCloseTo(90);
   });
 
-  it('answers zero rather than NaN when there is nothing to read', () => {
+  it('never leaves the wheel, whatever the clock says', () => {
+    // A frame stamped before the page's own start is a few milliseconds of
+    // negative time (`useSmoothFrames`), and a hue outside the wheel indexed
+    // past the palette.
+    expect(euphoriaHueAt(-EUPHORIA_SWEEP_MS / 4)).toBeCloseTo(270);
+    [-1, -5000, 1e12 + 0.5].forEach((now) => {
+      const hue = euphoriaHueAt(now);
+      expect(hue).toBeGreaterThanOrEqual(0);
+      expect(hue).toBeLessThan(360);
+    });
+  });
+
+  it('answers zero rather than NaN when there is no time to read', () => {
     // A colour built from NaN is not a colour, and canvas would keep the
     // previous fill rather than complain — so the whole frame would silently
     // paint in whatever the last one used.
-    expect(readEuphoriaHue(styleOf(''))).toBe(0);
-    expect(readEuphoriaHue(styleOf('none'))).toBe(0);
+    expect(euphoriaHueAt(Number.NaN)).toBe(0);
+    expect(euphoriaHueAt(Number.POSITIVE_INFINITY)).toBe(0);
   });
 });

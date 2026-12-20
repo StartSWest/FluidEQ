@@ -42,19 +42,18 @@ import {
 import type { IHostStats } from '../dspHost/wire';
 import type { IEngineProcessStats } from '../engineAnalysisPipe';
 import type { IProcessMeter } from '../processMeter';
-import { lanAudioHelperPid } from '../lanAudioHelper';
 import {
   IAppProcess,
-  applyReadings,
   byRole,
-  isDesktopVisualizerPage,
+  isGameCardPage,
+  isTrayMenuPage,
   megabytes,
   roleFor,
-  roleForExecutable,
 } from '../processRoles';
+import rowsFromReadings from '../processRows';
 import onWindowMessage from './windowMessages';
 
-export type { IAppProcess, TProcessRole } from '../processRoles';
+export type { IAppProcess, IProcessPart, TProcessRole } from '../processRoles';
 
 export interface IProcessIpcDeps {
   getMainWindow: () => BrowserWindow | null;
@@ -70,8 +69,22 @@ export interface IProcessIpcDeps {
   getNativeHostStats: () => IHostStats | undefined;
   /** Dynamic lighting's helper, only while it runs. */
   getLightingHelperPid?: () => number | undefined;
-  /** The processes the FluidEQ Engine runs in, once each, as it measured them. */
-  getSystemEngineProcesses?: () => IEngineProcessStats[];
+  /**
+   * The Studio's chat relay in development, only while this app is connected
+   * to one (`chatRelayHostPid`). Nobody's child, so asked for by id.
+   */
+  getChatRelayPid?: () => number | undefined;
+  /**
+   * The processes the FluidEQ Engine runs in, once each, as each measures
+   * itself when asked (`measureEngineProcesses`).
+   */
+  measureSystemEngineProcesses?: () => Promise<IEngineProcessStats[]>;
+  /**
+   * Whether that process is one FluidEQ only runs inside, Windows' audio
+   * service, and so is kept out of the total. False where it is a program of
+   * FluidEQ's own (macOS); true when not said.
+   */
+  isSystemEngineShared?: boolean;
   /**
    * Private memory and CPU time for every row, and the programs the app
    * started that nothing else lists (`processMeter.ts`).
@@ -92,14 +105,15 @@ const processIdOf = (contents: WebContents | undefined): number => {
   }
 };
 
-/** The renderers drawing desktop visualizers, one per monitor showing one. */
-const desktopVisualizerPids = (): Set<number> =>
+/** The renderers of the app's own small windows, by the page each loads. */
+const pidsOf = (
+  pages: readonly WebContents[],
+  isPage: (url: string) => boolean,
+): Set<number> =>
   new Set(
-    allWebContents
-      .getAllWebContents()
+    pages
       .filter(
-        (contents) =>
-          !contents.isDestroyed() && isDesktopVisualizerPage(contents.getURL()),
+        (contents) => !contents.isDestroyed() && isPage(contents.getURL()),
       )
       .map(processIdOf)
       .filter((pid) => pid !== 0),
@@ -107,7 +121,10 @@ const desktopVisualizerPids = (): Set<number> =>
 
 export const registerProcessIpc = (
   deps: IProcessIpcDeps,
-): { listQuietly: () => IAppProcess[] } => {
+): {
+  listQuietly: () => Promise<IAppProcess[]>;
+  listWithoutAsking: () => IAppProcess[];
+} => {
   // The meter runs while the list is open, and only then: the list says when
   // it closes, and a window that reloads or goes away has closed it too.
   const stopMeter = () => deps.meter?.stop();
@@ -125,12 +142,17 @@ export const registerProcessIpc = (
   // Every process Electron and the engines report on, read without the meter:
   // what the list starts from, and what the performance log reads each time
   // the screen changes (`performanceLog.ts`), where starting the meter would
-  // cost more than what it measures.
-  const listQuietly = () => {
+  // cost more than what it measures. The engines' own processes are handed
+  // in, measured by the caller.
+  const collect = (systemEngines: readonly IEngineProcessStats[]) => {
     const window = deps.getMainWindow();
+    // One reading of the pages for both: the game card while one is on the
+    // desktop, the tray's menu while its window exists.
+    const pages = allWebContents.getAllWebContents();
     const context = {
       appWindowPid: processIdOf(window?.webContents),
-      desktopPids: desktopVisualizerPids(),
+      gameCardPids: pidsOf(pages, isGameCardPage),
+      trayMenuPids: pidsOf(pages, isTrayMenuPage),
     };
 
     const rows: IAppProcess[] = app.getAppMetrics().map((metric) => {
@@ -180,13 +202,20 @@ export const registerProcessIpc = (
       rows.push({ pid: lightingPid, role: 'lighting' });
     }
 
-    deps.getSystemEngineProcesses?.().forEach((engine) => {
+    // Asked for with everything it started, which is every chat's Claude
+    // Code while the app runs under the development restarter.
+    const relayPid = deps.getChatRelayPid?.();
+    if (relayPid !== undefined) {
+      rows.push({ pid: relayPid, role: 'chatRelay' });
+    }
+
+    systemEngines.forEach((engine) => {
       rows.push({
         pid: engine.pid,
         role: 'systemEngine',
         memoryMb: megabytes(engine.workingSetBytes),
         cpuSeconds: engine.cpuSeconds,
-        isShared: true,
+        isShared: deps.isSystemEngineShared ?? true,
       });
     });
 
@@ -201,37 +230,35 @@ export const registerProcessIpc = (
       listed.add(row.pid);
       return true;
     });
-    return { window, listed, unique };
+    return { window, listed, unique, relayPid };
   };
 
+  // The audio service asked now, so its running total is today's and not the
+  // one it gave the time before (`measureEngineProcesses`).
+  const listQuietly = async () =>
+    collect((await deps.measureSystemEngineProcesses?.()) ?? []);
+
   ipcMain.handle('app-processes', async (): Promise<IAppProcess[]> => {
-    const { window, listed, unique } = listQuietly();
+    const { window, listed, unique, relayPid } = await listQuietly();
     watchWindow(window);
-    // The LAN audio helper starts the capture helpers itself, as its own
-    // children — that is how the capture sent to another computer leaves
-    // its sound out (`lanAudioHelper.ts`) — so its children are asked for
-    // too, or the captures would be missing from the list and its total.
-    const helperPid = lanAudioHelperPid();
+    // Everything this process started, and everything those started: the
+    // helpers, the audio sharing captures (which the LAN audio helper starts
+    // as its own children, so the capture sent to another computer leaves
+    // its sound out), the console hosts, the meter itself — and any program
+    // the app only opened, which `rowsFromReadings` leaves out. In
+    // development the chats run under the relay instead.
     const readings = await deps.meter?.read(
       [...listed],
-      [process.pid, ...(helperPid === undefined ? [] : [helperPid])],
+      [process.pid, ...(relayPid === undefined ? [] : [relayPid])],
     );
     if (!readings) {
       return unique.sort(byRole);
     }
-
-    // The programs this process started that no source above knew about: each
-    // monitor's desktop visualizer helper, the audio sharing capture, the
-    // PowerShell reading other apps' media, the meter itself.
-    const appExecutable = path.basename(process.execPath);
-    readings.forEach((reading, pid) => {
-      const role = roleForExecutable(reading.executable, appExecutable);
-      if (role && !listed.has(pid)) {
-        listed.add(pid);
-        unique.push({ pid, role });
-      }
-    });
-    return applyReadings(unique, readings).sort(byRole);
+    return rowsFromReadings(
+      unique,
+      readings,
+      path.basename(process.execPath),
+    ).sort(byRole);
   });
 
   onWindowMessage('app-processes-closed', (event) => {
@@ -240,5 +267,11 @@ export const registerProcessIpc = (
     }
   });
   app.on('will-quit', stopMeter);
-  return { listQuietly: () => listQuietly().unique };
+  return {
+    listQuietly: async () => (await listQuietly()).unique,
+    // For a moment nothing can be waited on (the app quitting): the audio
+    // service is left out rather than given an old total, so the performance
+    // log keeps its count and books it nothing it cannot vouch for.
+    listWithoutAsking: () => collect([]).unique,
+  };
 };

@@ -119,7 +119,7 @@ describe('the Tone panel’s cuts on the graph', () => {
 });
 
 describe('the Tone on the graph', () => {
-  const tone = { bass: 6, mid: 0, treble: -4 };
+  const tone = { bass: 6, mid: 0, treble: -4, tilt: 0 };
 
   it('is a line of its own, beside the bands and not inside them', () => {
     const chartData = build({ tone });

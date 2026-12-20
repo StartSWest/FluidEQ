@@ -4,9 +4,15 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { RefObject } from 'react';
-import { IKaraokeMakerProject } from '../../common/karaoke/makerProject';
+import { RefObject, useMemo, useRef } from 'react';
+import {
+  IKaraokeMakerProject,
+  withoutLyricLineNumbers,
+} from '../../common/karaoke/makerProject';
+import { lyricWordCount } from './useKaraokeMakerLyricsDraft';
+import MenuIcon from '../icons/MenuIcon';
 import { useTranslation } from '../utils/I18nContext';
+import usePasteIntoField from '../utils/usePasteIntoField';
 import karaokeLanguageName from './karaokeLanguageName';
 import KARAOKE_LANGUAGE_CODES from './karaokeLanguageCodes';
 import Dropdown from '../widgets/Dropdown';
@@ -51,6 +57,19 @@ const KaraokeMakerLyricsPasteView = ({
 }: IKaraokeMakerLyricsPasteViewProps) => {
   const { t } = useTranslation();
   const isTranslationTarget = targetLanguage !== originalLanguage;
+  // A translation's numbers are read past (`withoutLyricLineNumbers`), so
+  // they are not counted as its words either.
+  const wordCount = useMemo(
+    () =>
+      isTranslationTarget
+        ? lyricWordCount(withoutLyricLineNumbers(lyricsDraft))
+        : draftLyricsWordCount,
+    [draftLyricsWordCount, isTranslationTarget, lyricsDraft],
+  );
+  // Lyrics come from somewhere else almost always: the box's own Paste, in
+  // the Maker's face beside Load lyrics file (`usePasteIntoField`).
+  const boxRef = useRef<HTMLTextAreaElement>(null);
+  const pasteIn = usePasteIntoField(boxRef);
   const targetOptions = [
     originalLanguage,
     ...KARAOKE_LANGUAGE_CODES.filter((code) => code !== originalLanguage),
@@ -73,12 +92,19 @@ const KaraokeMakerLyricsPasteView = ({
   return (
     <section className="karaoke-maker__lyrics-source">
       <div className="karaoke-maker__lyrics-section-head">
-        <strong>{t('karaoke.maker.referenceLyrics')}</strong>
+        {/* A translation is named by its language: both columns said
+            "Reference lyrics", the box being typed into and the song's own
+            lines beside it. */}
+        <strong lang={isTranslationTarget ? targetLanguage : undefined}>
+          {isTranslationTarget
+            ? karaokeLanguageName(targetLanguage)
+            : t('karaoke.maker.referenceLyrics')}
+        </strong>
         <div className="karaoke-maker__lyrics-source-actions">
           <span title={lyricsFileName}>
             {lyricsFileName ??
               t('karaoke.maker.lyricsWordCount', {
-                count: draftLyricsWordCount,
+                count: wordCount,
               })}
           </span>
           <button
@@ -89,7 +115,24 @@ const KaraokeMakerLyricsPasteView = ({
             <KaraokeMakerToolIcon name="project" />
             <span>{t('karaoke.maker.loadLyricsFile')}</span>
           </button>
+          <button
+            type="button"
+            disabled={lyricsProcessing || !pasteIn.hasText}
+            title={t('edit.paste.hint')}
+            onMouseDown={pasteIn.keepFieldFocus}
+            onClick={pasteIn.paste}
+          >
+            <MenuIcon name="copyText" />
+            <span>{t('edit.paste.button')}</span>
+          </button>
         </div>
+        {/* In the head, on a line of its own: the column's rows are fixed
+            (head, language, box) and a fourth would take the box's. */}
+        {pasteIn.noteKey !== undefined && (
+          <p className="karaoke-maker__lyrics-paste-note" role="status">
+            {t(pasteIn.noteKey)}
+          </p>
+        )}
       </div>
       <div className="karaoke-maker__lyrics-target">
         <span>{t('karaoke.translation.target')}</span>
@@ -104,9 +147,11 @@ const KaraokeMakerLyricsPasteView = ({
         />
       </div>
       <KaraokeMakerLyricsSourceEditor
+        textareaRef={boxRef}
         value={lyricsDraft}
         disabled={lyricsProcessing}
         project={previewProject}
+        readsLineNumbers={isTranslationTarget}
         onChange={onDraftChange}
         placeholder={
           isTranslationTarget

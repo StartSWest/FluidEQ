@@ -28,10 +28,11 @@ import { GLOW_LAYERS, HALO_SCALE } from './figureGlow';
 import { setAlpha } from './liveTraceStyle';
 import {
   fillTexturePattern,
-  PICTURE_ALPHA,
-  TEXTURE_ALPHA,
+  lookTexturePaint,
+  printTexture,
+  textureAlphaOf,
 } from './fillTextures';
-import { type createPulsePaths } from './pulseMonitor';
+import type { ITexturePose } from './textureMotion';
 import { type ILookTuning } from '../../common/customLooks';
 
 // The layers every form of the live graph shares: the beat-driven halo,
@@ -186,7 +187,6 @@ interface IPaintAccentBehindInput {
     | 'spikes'
     | 'ridge'
     | 'stems'
-    | 'terrace'
     | 'dashes'
     | 'scatter'
     | 'caps'
@@ -201,17 +201,13 @@ interface IPaintAccentBehindInput {
     | 'bezier'
     | 'ribbon'
     | 'feather'
-    | 'truss'
     | 'zipper'
     | 'slope'
     | 'stalactites'
-    | 'bubbles'
     | 'diamonds'
     | 'sawtooth'
-    | 'ecg'
     | 'echo'
     | 'racer'
-    | 'invaders'
     | 'starfield'
     | 'candles'
     | 'arches'
@@ -299,6 +295,8 @@ interface IPaintFillTextureInput {
   curveFigure: Path2D;
   opacity: number;
   plot: { left: number; right: number; top: number; bottom: number };
+  /** Where the music has moved the look's texture, where it moves. */
+  texturePose: ITexturePose | undefined;
 }
 
 /**
@@ -312,6 +310,7 @@ export const paintFillTexture = ({
   curveFigure,
   opacity,
   plot,
+  texturePose,
 }: IPaintFillTextureInput) => {
   /**
    * The pattern inside the fill, printed on the glass.
@@ -328,27 +327,18 @@ export const paintFillTexture = ({
    * chose a picture chose its colours too.
    */
   if (isFilled && tuning.texture !== 'none') {
-    const pattern = fillTexturePattern(context, {
-      texture: tuning.texture,
-      image: tuning.textureImage,
-      scale: ratio,
-    });
+    const paint = lookTexturePaint(tuning, ratio, plot, texturePose);
+    const pattern = fillTexturePattern(context, paint);
     if (pattern) {
       context.save();
-      context.clip(curveFigure);
-      context.setTransform(ratio, 0, 0, ratio, 0, 0);
       context.globalCompositeOperation =
         tuning.texture === 'image' ? 'source-atop' : 'overlay';
-      setAlpha(
+      setAlpha(context, opacity * textureAlphaOf(paint));
+      printTexture(
         context,
-        opacity * (tuning.texture === 'image' ? PICTURE_ALPHA : TEXTURE_ALPHA),
-      );
-      context.fillStyle = pattern;
-      context.fillRect(
-        plot.left,
-        plot.top,
-        plot.right - plot.left,
-        plot.bottom - plot.top,
+        curveFigure,
+        pattern,
+        new DOMMatrix([ratio, 0, 0, ratio, 0, 0]),
       );
       context.restore();
     }
@@ -358,7 +348,6 @@ export const paintFillTexture = ({
 interface IStrokeFigureInput {
   figureStroke: TracePaint | undefined;
   figureStrokeWidth: number;
-  pulsePaths: ReturnType<typeof createPulsePaths> | undefined;
   context: CanvasRenderingContext2D;
   opacity: number;
   paintFor: (paint: TracePaint) => string | CanvasGradient;
@@ -375,7 +364,6 @@ interface IStrokeFigureInput {
 export const strokeFigure = ({
   figureStroke,
   figureStrokeWidth,
-  pulsePaths,
   context,
   opacity,
   paintFor,
@@ -387,9 +375,7 @@ export const strokeFigure = ({
 }: IStrokeFigureInput) => {
   // Stroked must draw Fluid too; excluding it erased the bars while
   // the designer continued offering Weight and Border controls.
-  // The monitor's beam IS its outline: stroking the figure as well
-  // painted the whole trace bright over the sweep and hid it.
-  if (figureStroke !== undefined && figureStrokeWidth > 0 && !pulsePaths) {
+  if (figureStroke !== undefined && figureStrokeWidth > 0) {
     setAlpha(context, opacity);
     context.strokeStyle = paintFor(figureStroke);
     if (curveOutside) {

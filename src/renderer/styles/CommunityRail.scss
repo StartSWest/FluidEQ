@@ -7,6 +7,7 @@ it under the terms of the GNU General Public License version 3 or later.
 */
 
 @use 'color' as *;
+@use 'libraryTokens' as *;
 @use 'motion' as *;
 @use 'spacing' as *;
 @use 'theme' as *;
@@ -148,13 +149,14 @@ it under the terms of the GNU General Public License version 3 or later.
   gap: $spacing-xxs;
   min-height: 0;
   padding: $spacing-xs;
-  border: 1px solid $card-edge;
-  border-radius: $radius-m;
-  // The card's colour, opaque, on the Forum as on Plus (Ivan, 2026-09-27:
-  // "make sure side menu on forum and plus is same bg color"): the Plus rail
-  // is the menus' floor because folded it opens over the page, and the Forum's
-  // was the edge alone, a hollow frame beside a filled one.
-  background: $surface-menu-floor;
+  // The place's own card beside it - fill, edge and corner (`section-card`),
+  // on the Forum as on Scenes (Ivan, 2026-09-27: "make sure side menu on
+  // forum and plus is same bg color"; 2026-11-15, of the Scenes page: "same
+  // colour, different" - the menus' opaque floor stood a tone apart from the
+  // see-through card beside it). Folded open over the place, the Scenes rail
+  // takes the menus' floor back (`PlusRail.scss`), where it must not be
+  // see-through.
+  @include section-card;
   overflow-y: auto;
   @include slim-scrollbar;
   @include animate(fade-to-rest);
@@ -221,7 +223,7 @@ it under the terms of the GNU General Public License version 3 or later.
 
   &:hover {
     color: $text-primary;
-    background: color-mix(in srgb, $white 5%, transparent);
+    background: color-mix(in srgb, $edge-tint 5%, transparent);
   }
 
   // The open row: tinted, with a short accent bar down its left edge, the
@@ -246,8 +248,7 @@ it under the terms of the GNU General Public License version 3 or later.
   }
 
   &:focus-visible {
-    outline: 2px solid $secondary-light;
-    outline-offset: -2px;
+    @include focus-outline(-2px);
   }
 
   @container eq-panel (max-width: 600px) {
@@ -267,7 +268,7 @@ it under the terms of the GNU General Public License version 3 or later.
   height: 28px;
   color: $text-faint;
   border-radius: $radius-xs;
-  background: color-mix(in srgb, $white 5%, transparent);
+  background: color-mix(in srgb, $edge-tint 5%, transparent);
   transition:
     background $motion-fast $ease-out,
     color $motion-fast $ease-out;
@@ -310,9 +311,8 @@ it under the terms of the GNU General Public License version 3 or later.
   }
 }
 
-// An add-on's places (`renderer/addons.ts`), below a rule of their own under
-// the app's: they are not among them. A count on a place's tile says what
-// waits there.
+// What's New, below a rule of its own under the app's places: it is not
+// among them.
 .community__rail-rule {
   // Solid and flat, and quiet: the menus' own inner line (`$menu-rule`), in
   // from the rail's edges and round at its ends (Ivan, 2026-09-27: "the top
@@ -328,40 +328,10 @@ it under the terms of the GNU General Public License version 3 or later.
   }
 }
 
-.community__channel-count {
-  position: absolute;
-  top: -5px;
-  right: -7px;
-  display: inline-grid;
-  place-items: center;
-  min-width: 16px;
-  height: 16px;
-  padding: 0 4px;
-  color: $white;
-  border-radius: $radius-2xs;
-  background: color-mix(in srgb, $red 78%, $surface-base);
-  box-shadow: 0 0 0 2px $block-lift;
-  font-size: $text-micro;
-  font-weight: $weight-bold;
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
-}
-
-// A place while it waits to know what to show — an add-on's, while the server
-// says whether this account may see it: the ring the tab shows while the
-// account is checked, late on purpose for the same reason.
-.community__place-checking {
-  display: grid;
-  flex: 1 1 auto;
-  place-items: center;
-  @include animate(fade-in, $motion-base, ease-out, 180ms);
-}
-
 // The Plus tab's foot: the member's own card, which opens their account, and
 // under it — until they have one — the way to choose the name the board
-// ranks. The card wears the member's colour as a wash from the left, the
-// same arrangement as the band at the top of the Account panel it opens.
-// After the last place, so the member arrives beneath where they can go.
+// ranks. After the last place, so the member arrives beneath where they can
+// go.
 //
 // A fade, not the rise the places above it make. This card sits on the rail's
 // floor (`margin-top: auto`), and the rail scrolls: eight pixels of rise put
@@ -376,79 +346,157 @@ it under the terms of the GNU General Public License version 3 or later.
   // button").
   margin-top: auto;
   padding-top: 8px;
+  // The account card fits itself to the rail's width, which is dragged.
+  container: plus-account / inline-size;
 
   @container eq-panel (max-width: 600px) {
     display: none;
   }
 }
 
+// The card is calm (Ivan, 2026-11-28, of the one before: "tjhis mega
+// sucks"). That one washed the member's colour across the card, coloured the
+// name, put Plus in the accent beside it and the maker's tag in pink caps:
+// three colours on one line, and on the narrowest rail the tag stood out of
+// the card. Now the card is the rail's own material, the member's colour is on
+// the picture alone, the name is ink, and Plus is the one thing in the accent.
 .community__account {
   position: relative;
   display: grid;
-  grid-template-columns: 30px minmax(0, 1fr) 10px;
+  grid-template-columns: $plus-account-avatar minmax(0, 1fr) 8px;
   align-items: center;
   gap: 10px;
   width: 100%;
-  min-height: 52px;
-  padding: 7px 10px 7px 7px;
+  min-height: 58px;
+  padding: 9px 12px 9px 9px;
   color: inherit;
-  border: 1px solid hsl(var(--identity-hue, 170deg) 70% 60% / 16%);
-  border-radius: $radius-s;
-  background: linear-gradient(
-    100deg,
-    hsl(var(--identity-hue, 170deg) 60% 50% / 16%),
-    hsl(var(--identity-hue, 170deg) 60% 50% / 3%) 70%
-  );
+  border: 1px solid color-mix(in srgb, $edge-tint 9%, transparent);
+  border-radius: $radius-m;
+  background: color-mix(in srgb, $edge-tint 4%, transparent);
   font: inherit;
   text-align: start;
   cursor: pointer;
   transition:
     border-color $motion-fast $ease-out,
-    background $motion-fast $ease-out,
-    box-shadow $motion-fast $ease-out;
-
-  .community__avatar {
-    box-shadow:
-      0 0 0 2px $block-lift,
-      0 0 0 3px hsl(var(--identity-hue, 170deg) 70% 55% / 55%);
-  }
+    background $motion-fast $ease-out;
 
   &:hover {
-    border-color: hsl(var(--identity-hue, 170deg) 70% 60% / 38%);
-    background: linear-gradient(
-      100deg,
-      hsl(var(--identity-hue, 170deg) 60% 50% / 26%),
-      hsl(var(--identity-hue, 170deg) 60% 50% / 7%) 75%
-    );
-    box-shadow: 0 0 16px hsl(var(--identity-hue, 170deg) 60% 50% / 16%);
+    border-color: color-mix(in srgb, $edge-tint 16%, transparent);
+    background: color-mix(in srgb, $edge-tint 7%, transparent);
   }
 
   &:focus-visible {
-    outline: 2px solid $secondary-light;
-    outline-offset: 2px;
+    @include focus-outline(2px);
+  }
+
+  // Larger letters than a board row's: the picture is the card's one colour.
+  .community__avatar {
+    width: $plus-account-avatar;
+    height: $plus-account-avatar;
+    font-size: $text-lead;
+  }
+
+  // A member's picture wears a ring of the accent inside its edge, which is
+  // what says Plus once the rail folds to its pictures. Inside, never round
+  // it: the card's inset is worked out for the folded column and leaves no
+  // room outside the picture. Cancelled, the ring goes quiet with the line.
+  &.is-plus .community__avatar {
+    box-shadow: inset 0 0 0 2px $secondary-default;
+  }
+
+  &.is-ending .community__avatar {
+    box-shadow: inset 0 0 0 2px color-mix(in srgb, $text-faint 55%, transparent);
+  }
+
+  // On a rail dragged narrow the chevron gives its room to the words: the
+  // whole card is still the button.
+  @container plus-account (max-width: 220px) {
+    grid-template-columns: $plus-account-avatar minmax(0, 1fr);
+    padding-inline-end: 9px;
+
+    .community__account-chevron {
+      display: none;
+    }
   }
 }
 
 .community__account-text {
   display: grid;
   min-width: 0;
-  gap: 2px;
-
-  .community__name,
-  .community__handle {
-    @include truncate;
-  }
+  gap: 3px;
 }
 
-.community__account-line {
+// The name, alone on its line.
+.community__account-head {
   display: flex;
   align-items: center;
   gap: 6px;
   min-width: 0;
 
-  .community__role {
-    flex: 0 0 auto;
+  .community__name {
+    @include truncate;
+    font-size: $text-body;
+    font-weight: $weight-semibold;
   }
+}
+
+// One quiet status under the name. Plus never gives way to the handle: the
+// handle is the part an ellipsis takes.
+.community__account-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: $text-small;
+
+  .community__handle {
+    @include truncate;
+    font-size: inherit;
+  }
+}
+
+.community__plus {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  color: $text-accent;
+  font-weight: $weight-semibold;
+
+  .plus-mark {
+    width: 14px;
+    height: 14px;
+  }
+
+  // Cancelled: the date in the line's own quiet ink, and never cut - on a
+  // narrow rail or in a long language it goes on under, the pass beside its
+  // first line.
+  .is-ending & {
+    flex-shrink: 1;
+    align-items: flex-start;
+    color: $text-muted;
+    font-weight: $weight-regular;
+
+    .plus-mark {
+      margin-top: 1px;
+      color: $text-faint;
+    }
+  }
+}
+
+.community__plus-words {
+  @include truncate;
+
+  .is-ending & {
+    white-space: normal;
+  }
+}
+
+.community__plus + .community__handle::before {
+  content: '·';
+  margin-inline-end: 6px;
+  color: $text-faint;
 }
 
 // A small chevron: the card goes somewhere. It steps right under the pointer.
@@ -566,6 +614,15 @@ it under the terms of the GNU General Public License version 3 or later.
 
   &--hued {
     color: hsl(var(--identity-hue, 170deg) 80% 80%);
+
+    // The same hue as words on a white window (`readable-ink`, held under
+    // the light window's ink ceiling): at 80% lightness a member's name
+    // stood at 1.8:1 on white - "Ivan" in the Scenes rail's account card,
+    // rgb(245, 182, 163), could hardly be read (2026-11-24, the white
+    // theme). A dark window keeps its light.
+    :root[data-window-ink='dark'] & {
+      color: readable-ink(hsl(var(--identity-hue, 170deg) 80% 80%));
+    }
   }
 }
 

@@ -3,6 +3,23 @@ const airbnbRestrictedProperties =
     'no-restricted-properties'
   ];
 
+// src/main's own restricted properties: airbnb's, and ipcMain's (below).
+const mainRestrictedProperties = [
+  ...airbnbRestrictedProperties,
+  {
+    object: 'ipcMain',
+    property: 'on',
+    message:
+      'Register through onWindowMessage (src/main/ipc/windowMessages.ts): it hands the request id back with every reply, and without it the window drops the reply and times out.',
+  },
+  ...['removeListener', 'off'].map((property) => ({
+    object: 'ipcMain',
+    property,
+    message:
+      'Stop listening through the function onWindowMessage returned: Electron holds its wrapper, not your handler, so removing the handler removes nothing.',
+  })),
+];
+
 module.exports = {
   // Stop here. This is the project root, and there is no configuration above
   // it that should ever apply — but a git worktree lives inside the checkout,
@@ -99,21 +116,7 @@ module.exports = {
       // rather than adding to them, so airbnb's own entries are carried over.
       files: ['src/main/**'],
       rules: {
-        'no-restricted-properties': [
-          ...airbnbRestrictedProperties,
-          {
-            object: 'ipcMain',
-            property: 'on',
-            message:
-              'Register through onWindowMessage (src/main/ipc/windowMessages.ts): it hands the request id back with every reply, and without it the window drops the reply and times out.',
-          },
-          ...['removeListener', 'off'].map((property) => ({
-            object: 'ipcMain',
-            property,
-            message:
-              'Stop listening through the function onWindowMessage returned: Electron holds its wrapper, not your handler, so removing the handler removes nothing.',
-          })),
-        ],
+        'no-restricted-properties': mainRestrictedProperties,
       },
     },
     {

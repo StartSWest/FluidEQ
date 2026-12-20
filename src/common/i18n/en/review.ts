@@ -18,6 +18,7 @@ const review = {
   'review.reason.rights': "Someone else's work",
   'review.reason.offensive': 'Offensive',
   'review.reason.broken': 'Broken or too heavy to play',
+  'review.reason.quality': "Not up to the gallery's standard yet",
   'review.reason.other': 'Something else',
   'review.state.pending': 'Under review',
   'review.state.pendingUpdate': 'Version {version} under review',
@@ -39,9 +40,17 @@ const review = {
   'review.notice.rejectedUpdate':
     'Version {version} of {name} was not approved',
   'review.notice.keepsLive': 'Everyone who has it keeps version {version}.',
+  'review.notice.blockAccount':
+    'You can’t send scenes for review for {count} days.',
+  'review.notice.blockScene':
+    'You can’t send it for review again for {count} days.',
   'review.notice.gotIt': 'Got it',
   'review.notice.openStudio': 'Open the Studio',
   'review.notice.openMine': 'Your scenes',
+  'review.next': 'Fix it and publish it again.',
+  'review.mark.rejected': 'Not approved for the gallery',
+  'review.mark.rejectedOn': 'Not approved on {date}',
+  'review.mark.pending': 'Waiting for review',
 } as const;
 
 export default review;

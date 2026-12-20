@@ -68,7 +68,7 @@ import type {
   IOutputDspEdit,
   IOutputEditor,
 } from '../../common/outputSettings';
-import { clampDspSettings } from '../../common/dsp/chain';
+import acceptOutputDspEdit from '../outputDspEdit';
 
 /**
  * An audio endpoint GUID as Windows spells it: braces, and nothing inside
@@ -696,6 +696,64 @@ export const registerAudioEngineIpc = ({
     );
   });
 
+  // Pressed on the Mic tab, never run on its own: each is somebody else's
+  // processing taken off or put back, and a Windows prompt. The helper
+  // refuses an endpoint that is not a microphone.
+  onWindowMessage(ChannelEnum.SUSPEND_MIC_OWN_EFFECTS, async (event, arg) => {
+    await endpointCommand(
+      event,
+      ChannelEnum.SUSPEND_MIC_OWN_EFFECTS,
+      'suspend-mic-effects',
+      arg,
+    );
+  });
+
+  onWindowMessage(ChannelEnum.RESTORE_MIC_OWN_EFFECTS, async (event, arg) => {
+    await endpointCommand(
+      event,
+      ChannelEnum.RESTORE_MIC_OWN_EFFECTS,
+      'restore-mic-effects',
+      arg,
+    );
+  });
+
+  // The same for an output, pressed on the Output card. Taking them off is
+  // refused here unless the FluidEQ Engine is the engine in use — without it
+  // nothing would be left processing that output — and again by the helper
+  // unless the engine is on that very output. Putting them back is never
+  // refused: a record is somebody's effects, whatever engine is chosen now.
+  onWindowMessage(
+    ChannelEnum.SUSPEND_OUTPUT_OWN_EFFECTS,
+    async (event, arg) => {
+      if (getEngine() !== 'fluid') {
+        refuse(
+          event,
+          ChannelEnum.SUSPEND_OUTPUT_OWN_EFFECTS,
+          ErrorCode.INVALID_PARAMETER,
+        );
+        return;
+      }
+      await endpointCommand(
+        event,
+        ChannelEnum.SUSPEND_OUTPUT_OWN_EFFECTS,
+        'suspend-output-effects',
+        arg,
+      );
+    },
+  );
+
+  onWindowMessage(
+    ChannelEnum.RESTORE_OUTPUT_OWN_EFFECTS,
+    async (event, arg) => {
+      await endpointCommand(
+        event,
+        ChannelEnum.RESTORE_OUTPUT_OWN_EFFECTS,
+        'restore-output-effects',
+        arg,
+      );
+    },
+  );
+
   /**
    * The rack, system-wide — and the three ways it can decline are named
    * rather than collapsed into one `false`.
@@ -731,31 +789,11 @@ export const registerAudioEngineIpc = ({
     const candidate: unknown = Array.isArray(arg) ? arg[1] : undefined;
     let edit: IOutputDspEdit | undefined;
     if (getDspTarget) {
-      if (!target || !candidate || typeof candidate !== 'object') {
+      edit = target ? acceptOutputDspEdit(candidate, target) : undefined;
+      if (!edit) {
         succeed<TSystemDspChainResult>(event, channel, 'rejected');
         return;
       }
-      const payload = candidate as Partial<IOutputDspEdit>;
-      if (
-        payload.deviceId !== target.device.id ||
-        payload.generation !== target.generation ||
-        !payload.settings ||
-        typeof payload.settings !== 'object'
-      ) {
-        succeed<TSystemDspChainResult>(event, channel, 'rejected');
-        return;
-      }
-      edit = {
-        deviceId: target.device.id,
-        generation: target.generation,
-        settings: clampDspSettings(payload.settings),
-        legacySettings: payload.legacySettings
-          ? clampDspSettings(payload.legacySettings)
-          : undefined,
-        savedSettings: payload.savedSettings
-          ? clampDspSettings(payload.savedSettings)
-          : undefined,
-      };
     }
     // Only an accepted edit may supersede work on this endpoint. A late
     // message from the previous editor must not cancel its current rack.

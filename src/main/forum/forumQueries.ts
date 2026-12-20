@@ -95,6 +95,7 @@ query ForumTopics($owner: String!, $name: String!, $cursor: String, $categoryId:
       pageInfo { hasNextPage endCursor }
       nodes { ...TopicSummary }
     }
+    pinnedDiscussions(first: 4) { nodes { discussion { ...TopicSummary } } }
   }
 }
 ${TOPIC_SUMMARY}${PERSON}`;
@@ -115,7 +116,7 @@ query ForumTopic($owner: String!, $name: String!, $number: Int!, $cursor: String
     discussion(number: $number) {
       ...TopicSummary
       body bodyHTML lastEditedAt authorAssociation
-      viewerCanUpdate viewerCanDelete
+      viewerCanUpdate viewerCanDelete viewerDidAuthor
       ${VOTE_STATE}
       thread: comments(first: 50, after: $cursor) {
         totalCount

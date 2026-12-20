@@ -6,19 +6,16 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 /**
- * Both scene stores keep the version a newer one replaces, play a pinned one
- * in its place, and still measure updates by the newest held — a pin that
- * read as the held version would make every check download the newest again
- * (Ivan, 2026-10-18: "careful to dont waste server reosurces").
+ * Both scene stores hold a scene's latest version and nothing else (Ivan,
+ * 2026-11-28: "only last version can be loaded"): an update replaces the
+ * copy it updates without keeping it, and the older copies FluidEQ 2.4 and
+ * 2.5 kept beside each scene are taken away when the store opens.
  */
 
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import { generateKeyPairSync, sign } from 'crypto';
-import { memberLookId } from '../../../common/memberScenes';
-import { premiumLookId } from '../../../common/scenePacks';
-import { createVersionPins } from '../../../main/keptVersions';
 import { createMemberSceneStore } from '../../../main/memberScenes/store';
 import { createScenePackStore } from '../../../main/scenePackStore';
 import { trustScenePackKeyForTesting } from '../../../main/scenePackVerify';
@@ -64,56 +61,61 @@ afterEach(() => {
   fs.rmSync(root, { recursive: true, force: true });
 });
 
+/** A folder of older copies as an earlier FluidEQ left it beside `file`. */
+const leaveOlderCopies = (file: string) => {
+  fs.mkdirSync(`${file}.versions`, { recursive: true });
+  fs.writeFileSync(path.join(`${file}.versions`, '1'), 'old');
+  fs.writeFileSync(path.join(`${file}.versions`, '1.saved'), '');
+};
+
+const officialFile = () =>
+  path.join(root, 'scene-packs', 'packs', 'neon-city.pack.enc');
+const importedFile = () =>
+  path.join(root, 'member-scenes', 'imported', SOMEONE, 'neon-city.json');
+
 describe("FluidEQ's scenes", () => {
-  it('keep the replaced version, play a pinned one, and measure updates by the newest', () => {
-    const pins = createVersionPins(root);
-    const store = createScenePackStore({ userDataDir: root, pins });
+  it('play the latest version and keep no older one', () => {
+    const store = createScenePackStore({ userDataDir: root });
     store.adopt([officialListing(1)]);
     store.adopt([officialListing(2)]);
     store.adopt([officialListing(3)]);
-    expect(store.keptVersions('neon-city')).toEqual([2, 1]);
-    // The control: nothing pinned, the newest plays.
     expect(store.load('neon-city')?.version).toBe(3);
-
-    pins.pin(premiumLookId('neon-city'), 1);
-    expect(store.load('neon-city')?.version).toBe(1);
-    expect(store.list().find(({ id }) => id === 'neon-city')?.version).toBe(1);
-    expect(store.newest('neon-city')?.version).toBe(3);
+    expect(store.list().find(({ id }) => id === 'neon-city')?.version).toBe(3);
     expect(store.newestVersion('neon-city')).toBe(3);
-
-    pins.pin(premiumLookId('neon-city'), undefined);
-    expect(store.load('neon-city')?.version).toBe(3);
+    expect(fs.existsSync(officialFile())).toBe(true);
+    expect(fs.existsSync(`${officialFile()}.versions`)).toBe(false);
   });
 
-  it('play the newest when the pinned version is no longer kept, and forget every version on removal', () => {
-    const pins = createVersionPins(root);
-    const store = createScenePackStore({ userDataDir: root, pins });
-    store.adopt([officialListing(1)]);
-    store.adopt([officialListing(2)]);
-    pins.pin(premiumLookId('neon-city'), 7);
+  it('take away the older copies an earlier FluidEQ kept, and still play the latest', () => {
+    createScenePackStore({ userDataDir: root }).adopt([officialListing(2)]);
+    leaveOlderCopies(officialFile());
+    // The control: the folder is there before the store opens.
+    expect(fs.existsSync(`${officialFile()}.versions`)).toBe(true);
+    const store = createScenePackStore({ userDataDir: root });
+    expect(fs.existsSync(`${officialFile()}.versions`)).toBe(false);
     expect(store.load('neon-city')?.version).toBe(2);
-    store.remove('neon-city');
-    expect(store.keptVersions('neon-city')).toEqual([]);
   });
 });
 
 describe('scenes another member made', () => {
-  it('keep the replaced version, play a pinned one, and measure updates by the newest', () => {
-    const pins = createVersionPins(root);
-    const store = createMemberSceneStore({ userDataDir: root, pins });
+  it('play the latest version and keep no older one', () => {
+    const store = createMemberSceneStore({ userDataDir: root });
     store.saveImported(imported(1));
     store.saveImported(imported(2));
-    expect(store.keptVersions(SOMEONE, 'neon-city')).toEqual([1]);
     expect(store.load(SOMEONE, 'neon-city')?.version).toBe(2);
-
-    pins.pin(memberLookId(SOMEONE, 'neon-city'), 1);
-    expect(store.load(SOMEONE, 'neon-city')?.version).toBe(1);
     expect(
       store.list().find(({ packId }) => packId === 'neon-city')?.version,
-    ).toBe(1);
-    expect(store.newest(SOMEONE, 'neon-city')?.version).toBe(2);
+    ).toBe(2);
+    expect(fs.existsSync(importedFile())).toBe(true);
+    expect(fs.existsSync(`${importedFile()}.versions`)).toBe(false);
+  });
 
-    store.remove(SOMEONE, 'neon-city');
-    expect(store.keptVersions(SOMEONE, 'neon-city')).toEqual([]);
+  it('take away the older copies an earlier FluidEQ kept, and still play the latest', () => {
+    createMemberSceneStore({ userDataDir: root }).saveImported(imported(2));
+    leaveOlderCopies(importedFile());
+    expect(fs.existsSync(`${importedFile()}.versions`)).toBe(true);
+    const store = createMemberSceneStore({ userDataDir: root });
+    expect(fs.existsSync(`${importedFile()}.versions`)).toBe(false);
+    expect(store.load(SOMEONE, 'neon-city')?.version).toBe(2);
   });
 });

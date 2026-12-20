@@ -41,6 +41,11 @@ it under the terms of the GNU General Public License version 3 or later.
   }
 }
 
+// The reading text's size (ReadingSize.scss), under the Forum's heading.
+.forum__rail .reading-size {
+  padding: 0 8px 8px;
+}
+
 .forum__source-word {
   @include truncate;
 }
@@ -53,7 +58,7 @@ it under the terms of the GNU General Public License version 3 or later.
   padding: 0 6px;
   color: $text-faint;
   border-radius: $radius-2xs;
-  background: color-mix(in srgb, $white 6%, transparent);
+  background: color-mix(in srgb, $edge-tint 6%, transparent);
   font-size: $text-micro;
   font-weight: $weight-semibold;
   line-height: 18px;
@@ -73,18 +78,6 @@ it under the terms of the GNU General Public License version 3 or later.
 .community__channel.is-active .forum__count--new {
   color: $surface-base;
   background: $secondary-light;
-}
-
-// A board with something unread: the accent's dot after its name.
-.forum__new-dot {
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  margin-left: 7px;
-  vertical-align: 0.1em;
-  border-radius: 50%;
-  background: $secondary-light;
-  box-shadow: 0 0 8px color-mix(in srgb, $secondary-default 70%, transparent);
 }
 
 // Who is writing, or how to start: the rail's foot, above a rule like the
@@ -193,9 +186,9 @@ it under the terms of the GNU General Public License version 3 or later.
   height: 32px;
   object-fit: cover;
   border-radius: 50%;
-  background: color-mix(in srgb, $white 6%, transparent);
+  background: color-mix(in srgb, $edge-tint 6%, transparent);
   box-shadow:
-    0 0 0 1px color-mix(in srgb, $white 12%, transparent),
+    0 0 0 1px color-mix(in srgb, $edge-tint 12%, transparent),
     0 2px 8px rgba($black, 0.35);
 
   &--rail {
@@ -235,30 +228,20 @@ it under the terms of the GNU General Public License version 3 or later.
   display: grid;
   place-items: center;
   flex: 0 0 auto;
-  width: 28px;
-  height: 28px;
+  width: $control-height-xs;
+  height: $control-height-xs;
   padding: 0;
-  color: $text-faint;
-  border: 1px solid transparent;
-  border-radius: 50%;
-  background: transparent;
+  border-radius: $radius-xs;
   cursor: pointer;
   transition:
     background $motion-fast $ease-out,
-    color $motion-fast $ease-out,
-    border-color $motion-fast $ease-out;
+    color $motion-fast $ease-out;
+  // The plain tier (`_buttonFaces.scss`).
+  @include button-plain;
 
   svg {
     width: 16px;
     height: 16px;
-  }
-
-  &:hover:not(:disabled),
-  &:focus-visible {
-    color: $text-primary;
-    border-color: $border-subtle;
-    background: color-mix(in srgb, $white 6%, transparent);
-    outline: none;
   }
 
   // Turning while a read is in flight: the button that asked says so.
@@ -298,15 +281,10 @@ it under the terms of the GNU General Public License version 3 or later.
   min-width: 0;
   height: $control-height-sm;
   padding: 0 4px 0 10px;
-  border: 1px solid $border-field;
   border-radius: $radius-xs;
-  background: $surface-control;
   transition: $transition-control;
-
-  &:focus-within {
-    border-color: $border-field-focus;
-    @include focus-ring;
-  }
+  @include field-surface;
+  @include field-focus;
 }
 
 .forum__search-glyph {
@@ -328,7 +306,7 @@ input.forum__search-input {
   border-radius: 0;
   background: transparent;
   box-shadow: none;
-  font-size: $text-body;
+  font-size: reading($text-body);
 
   &:hover:not(:disabled):not([aria-disabled='true']),
   &:focus,
@@ -378,11 +356,8 @@ input.forum__search-input {
   padding: 0 4px;
   color: rgba($black, 0.86);
   border-radius: $radius-pill;
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, $white 22%, $neon-yellow),
-    $neon-yellow 55%
-  );
+  // Flat (2026-11-17): a top-lit ramp and a glow read as shine.
+  background: $neon-yellow;
   font-size: $text-eyebrow;
   font-weight: $weight-bold;
   font-variant-numeric: tabular-nums;
@@ -398,9 +373,7 @@ input.forum__search-input {
     z-index: 1;
     top: -4px;
     right: -5px;
-    box-shadow:
-      0 0 0 2px $surface-control,
-      0 0 10px color-mix(in srgb, $neon-yellow 45%, transparent);
+    box-shadow: 0 0 0 2px $surface-panel;
 
     // On the engine's button, where it stands in for Help's while the
     // titlebar is narrow, the engine's status dot is under that corner:
@@ -413,7 +386,6 @@ input.forum__search-input {
   // At the end of a menu row, level with the label it counts for.
   &--row {
     margin-left: auto;
-    box-shadow: 0 0 8px color-mix(in srgb, $neon-yellow 30%, transparent);
   }
 }
 
@@ -425,7 +397,7 @@ input.forum__search-input {
   margin: 0;
   padding: 0 4px;
   color: $text-dim;
-  font-size: $text-micro;
+  font-size: reading($text-micro);
   line-height: 1.5;
 
   svg {

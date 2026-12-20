@@ -25,12 +25,13 @@ import { createRoot } from 'react-dom/client';
 import { RENDERER_READY_EVENT } from 'common/constants';
 import { PRODUCT_NAME } from 'common/branding';
 import { loadLocale } from 'common/i18n';
+import { setWordingPlatform } from 'common/i18n/macWording';
 import App from './App';
 import ErrorBoundary from './ErrorBoundary';
 import { installGlobalErrorHandlers, reportError } from './utils/logger';
 import installTooltipLayer from './utils/tooltipLayer';
 import forgetReactTimings from './utils/forgetReactTimings';
-import { readInitialLocale } from './utils/I18nContext';
+import { readInitialLocale } from './utils/windowLocale';
 import { preloadLaunchPages } from './workspacePages';
 
 // Before the first render, whose own entries are the first React writes.
@@ -47,6 +48,9 @@ document.title = PRODUCT_NAME;
 // does all three itself (`App.scss`, "on a Mac"). Before the first render, so
 // no frame is ever drawn in the other system's clothes.
 document.documentElement.dataset.platform = window.electron?.platform ?? '';
+
+// Before anything is said: a Mac's own words for what Windows calls otherwise.
+setWordingPlatform(window.electron?.platform);
 
 // Before anything renders, so a throw while building the first tree is caught
 // as well. The boundary below only sees failures inside React's own render;

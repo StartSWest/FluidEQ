@@ -17,6 +17,7 @@ import {
   ENTITLEMENT_STALE_AFTER_MS,
   isEntitlementRecord,
   resolveEntitlementState,
+  type IEntitlementOptions,
   type IEntitlementRecord,
   type IEntitlementStatus,
 } from '../../../main/account/entitlement';
@@ -37,7 +38,7 @@ const record = (
   status: 'active',
   periodEndsAt: NOW + 20 * DAY,
   verifiedAt: NOW - DAY,
-  plan: 'plus',
+  plan: 'library-monthly',
   cancelAtPeriodEnd: false,
   ...over,
 });
@@ -51,7 +52,7 @@ describe('what a stored subscription means at a given moment', () => {
   it('is active while the paid period is still running', () => {
     expect(resolveEntitlementState(record(), NOW)).toMatchObject({
       state: 'active',
-      plan: 'plus',
+      plan: 'library-monthly',
       renewing: true,
     });
   });
@@ -117,15 +118,91 @@ describe('what a stored subscription means at a given moment', () => {
 
   /**
    * A clock set backwards would otherwise buy another fortnight for free.
-   * The confirmation cannot have happened later than now.
+   * A confirmation dated later than the period's end counts from that end.
    */
-  it('clamps a confirmation dated in the future to now', () => {
+  it('gives a confirmation dated in the future nothing past the period’s end', () => {
     const status = resolveEntitlementState(
       record({ periodEndsAt: NOW - DAY, verifiedAt: NOW + 365 * DAY }),
       NOW,
     );
     expect(status.state).toBe('grace');
-    expect(status.graceEndsAt).toBe(NOW + ENTITLEMENT_GRACE_MS);
+    expect(status.graceEndsAt).toBe(NOW - DAY + ENTITLEMENT_GRACE_MS);
+  });
+
+  /**
+   * A read made after the period ended confirms nothing paid: the row just
+   * has not moved. Counted from that read, the grace started again at every
+   * answer, and an old membership's row that ended on 2026-10-20 and was
+   * never moved read as Plus for as long as the server could be reached.
+   */
+  it('counts the grace from the period’s end when the row was read after it', () => {
+    const at = Date.parse('2026-11-27T12:00:00.000Z');
+    const stale = record({
+      periodEndsAt: Date.parse('2026-10-20T00:00:00.000Z'),
+      verifiedAt: at,
+    });
+    expect(resolveEntitlementState(stale, at)).toEqual({ state: 'none' });
+    // The control: a period that ended yesterday, read now, is a renewal
+    // whose notice may still be on its way, and keeps its fortnight.
+    const late = record({ periodEndsAt: at - DAY, verifiedAt: at });
+    expect(resolveEntitlementState(late, at)).toMatchObject({
+      state: 'grace',
+      graceEndsAt: at - DAY + ENTITLEMENT_GRACE_MS,
+    });
+  });
+
+  /**
+   * Plus is the scene subscription's two plans. Nobody holds the old
+   * membership (Buy Me a Coffee, trials, gifts, earned months), and a row
+   * of it still on the server must never read as Plus.
+   */
+  it.each(['plus', 'trial', 'maker', 'gift', '', 'library-weekly'])(
+    'reads a row under the plan %p as no Plus, period running or not',
+    (plan) => {
+      expect(resolveEntitlementState(record({ plan }), NOW)).toEqual({
+        state: 'none',
+      });
+    },
+  );
+
+  /**
+   * A gift of Plus (premium 0144): its own plan, `active` while it lasts
+   * and never renewing, so it ends on its day with no grace after.
+   */
+  it('reads a gift’s row as Plus while it lasts, and ends it on its day', () => {
+    const gift = { plan: 'library-gift', cancelAtPeriodEnd: true };
+    expect(
+      resolveEntitlementState(
+        record({ ...gift, periodEndsAt: NOW + DAY }),
+        NOW,
+      ),
+    ).toEqual({
+      state: 'active',
+      plan: 'library-gift',
+      periodEndsAt: NOW + DAY,
+      renewing: false,
+    });
+    expect(
+      resolveEntitlementState(
+        record({ ...gift, periodEndsAt: NOW - 1, verifiedAt: NOW - DAY }),
+        NOW,
+      ).state,
+    ).toBe('none');
+    expect(
+      resolveEntitlementState(
+        record({ ...gift, status: 'canceled', periodEndsAt: NOW - 1 }),
+        NOW,
+      ).state,
+    ).toBe('none');
+  });
+
+  it('reads both of Plus’s plans as Plus', () => {
+    expect(
+      resolveEntitlementState(record({ plan: 'library-yearly' }), NOW).state,
+    ).toBe('active');
+    expect(
+      resolveEntitlementState(record({ plan: 'library-monthly' }), NOW).state,
+    ).toBe('active');
   });
 
   /**
@@ -146,6 +223,13 @@ describe('what a stored subscription means at a given moment', () => {
     ).toBe('none');
   });
 
+  // `is active while the paid period is still running` is its positive control.
+  it('is nothing for a test-mode row the server does not count', () => {
+    expect(
+      resolveEntitlementState(record({ uncounted: true }), NOW).state,
+    ).toBe('none');
+  });
+
   it('is nothing once both the period and the grace window are gone', () => {
     expect(
       resolveEntitlementState(
@@ -160,6 +244,7 @@ describe('the stored shape guard', () => {
   it('accepts a complete record, renewing or not', () => {
     expect(isEntitlementRecord(record())).toBe(true);
     expect(isEntitlementRecord(record({ cancelAtPeriodEnd: true }))).toBe(true);
+    expect(isEntitlementRecord(record({ uncounted: true }))).toBe(true);
   });
 
   it.each([
@@ -175,6 +260,7 @@ describe('the stored shape guard', () => {
       'a record from before the flag existed',
       { ...record(), cancelAtPeriodEnd: undefined },
     ],
+    ['an uncounted mark that is not true', { ...record(), uncounted: false }],
     ['not an object', 'active'],
   ])('rejects a record with %s', (_label, value) => {
     expect(isEntitlementRecord(value)).toBe(false);
@@ -249,7 +335,7 @@ describe('the entitlement controller', () => {
     {
       status: 'active',
       current_period_end: new Date(NOW + 20 * DAY).toISOString(),
-      plan: 'plus',
+      plan: 'library-monthly',
       cancel_at_period_end: false,
       ...over,
     },
@@ -258,7 +344,7 @@ describe('the entitlement controller', () => {
   const jsonResponse = (body: unknown, status = 200) =>
     new Response(JSON.stringify(body), { status });
 
-  const build = () =>
+  const build = (over: Partial<IEntitlementOptions> = {}) =>
     createEntitlement({
       config: CONFIG,
       session: session(),
@@ -266,6 +352,7 @@ describe('the entitlement controller', () => {
       onChange: (status) => changes.push(status),
       now: () => clock,
       fetchImpl,
+      ...over,
     });
 
   beforeEach(() => {
@@ -294,6 +381,7 @@ describe('the entitlement controller', () => {
 
     expect(status.state).toBe('active');
     expect(status.renewing).toBe(true);
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
     const [url, init] = fetchImpl.mock.calls[0] as [string, RequestInit];
     expect(url).toContain('/rest/v1/entitlements?');
     expect(url).toContain('limit=1');
@@ -369,29 +457,6 @@ describe('the entitlement controller', () => {
       jsonResponse(row({ cancel_at_period_end: 'yes' })),
     );
     expect((await build().checkNow()).renewing).toBe(true);
-  });
-
-  /** The merchant lookup runs first with the token, and its failure changes nothing. */
-  it('runs the pre-read hook with the token, and shrugs off its failure', async () => {
-    fetchImpl.mockResolvedValue(jsonResponse(row()));
-    const beforeFetch = jest.fn(() =>
-      Promise.reject(new Error('merchant down')),
-    );
-    const entitlement = createEntitlement({
-      config: CONFIG,
-      session: session(),
-      store: store(),
-      onChange: (status) => changes.push(status),
-      now: () => clock,
-      fetchImpl,
-      beforeFetch,
-    });
-    expect((await entitlement.checkNow()).state).toBe('active');
-    expect(beforeFetch).toHaveBeenCalledWith('access-1');
-    // The hook ran before the row was read, not after.
-    expect(beforeFetch.mock.invocationCallOrder[0]).toBeLessThan(
-      fetchImpl.mock.invocationCallOrder[0],
-    );
   });
 
   /** Built before `ready`, when the cipher cannot read; the record is read when it can. */
@@ -527,6 +592,124 @@ describe('the entitlement controller', () => {
     await entitlement.checkNow();
     await entitlement.checkNow();
     expect(changes).toHaveLength(1);
+  });
+
+  /**
+   * A subscription bought with Stripe's test card, from a development build
+   * of this public app, writes a row shaped exactly like a paid one. The
+   * server counts it only for the accounts it lets try test mode; a release counted it
+   * for anybody, and every scene and look Plus had brought here played again.
+   */
+  describe('a row in Stripe’s test mode', () => {
+    const storeAnswer = (library: boolean) =>
+      jsonResponse({
+        balance: 0,
+        ...(library
+          ? {
+              library: { until: '2027-01-01', renewing: true, plan: 'monthly' },
+            }
+          : {}),
+      });
+    const testRow = () => row({ merchant_livemode: false });
+    const asked = () =>
+      fetchImpl.mock.calls.map(([url]) => new URL(String(url)).pathname);
+
+    it('asks for the row’s mode with the row', async () => {
+      fetchImpl.mockResolvedValue(jsonResponse(row()));
+      await build().checkNow();
+      const [url] = fetchImpl.mock.calls[0] as [string];
+      expect(new URL(url).searchParams.get('select')).toContain(
+        'merchant_livemode',
+      );
+    });
+
+    it('is no Plus in a release when the server does not count it', async () => {
+      fetchImpl
+        .mockResolvedValueOnce(jsonResponse(testRow()))
+        .mockResolvedValueOnce(storeAnswer(false));
+      const entitlement = build({ sells: 'live' });
+
+      expect((await entitlement.checkNow()).state).toBe('none');
+      expect(asked()).toEqual([
+        '/rest/v1/entitlements',
+        '/rest/v1/rpc/my_store',
+      ]);
+      const [, init] = fetchImpl.mock.calls[1] as [string, RequestInit];
+      expect(init.method).toBe('POST');
+      expect((init.headers as Record<string, string>).Authorization).toBe(
+        'Bearer access-1',
+      );
+      expect(stored).toMatchObject({ status: 'active', uncounted: true });
+    });
+
+    it('ends the Plus a release kept from before, when the server does not count it', async () => {
+      stored = record();
+      fetchImpl
+        .mockResolvedValueOnce(jsonResponse(testRow()))
+        .mockResolvedValueOnce(storeAnswer(false));
+      const entitlement = build({ sells: 'live' });
+      expect(entitlement.status().state).toBe('active');
+
+      await entitlement.checkNow();
+      expect(entitlement.status().state).toBe('none');
+      expect(changes.map((change) => change.state)).toEqual(['none']);
+    });
+
+    // The positive control: an account the server lets try test mode keeps its test Plus.
+    it('is Plus in a release when the server counts it', async () => {
+      fetchImpl
+        .mockResolvedValueOnce(jsonResponse(testRow()))
+        .mockResolvedValueOnce(storeAnswer(true));
+      const entitlement = build({ sells: 'live' });
+
+      expect((await entitlement.checkNow()).state).toBe('active');
+      expect(stored?.uncounted).toBeUndefined();
+    });
+
+    it('is Plus in a development build, which sells in test mode, without asking more', async () => {
+      fetchImpl.mockResolvedValue(jsonResponse(testRow()));
+      const entitlement = build({ sells: 'test' });
+
+      expect((await entitlement.checkNow()).state).toBe('active');
+      expect(asked()).toEqual(['/rest/v1/entitlements']);
+    });
+
+    it('asks nothing more of a live row, nor of one that names no mode', async () => {
+      fetchImpl.mockResolvedValue(
+        jsonResponse(row({ merchant_livemode: true })),
+      );
+      expect((await build({ sells: 'live' }).checkNow()).state).toBe('active');
+      fetchImpl.mockResolvedValue(jsonResponse(row({ plan: 'library-gift' })));
+      expect((await build({ sells: 'live' }).checkNow()).state).toBe('active');
+      expect(asked()).toEqual([
+        '/rest/v1/entitlements',
+        '/rest/v1/entitlements',
+      ]);
+    });
+
+    it('is no Plus in a release when the server refuses the check', async () => {
+      fetchImpl
+        .mockResolvedValueOnce(jsonResponse(testRow()))
+        .mockResolvedValueOnce(jsonResponse({ message: 'signed_out' }, 401));
+      expect((await build({ sells: 'live' }).checkNow()).state).toBe('none');
+    });
+
+    /** Offline is not "not entitled", for this check as for the row's. */
+    it('keeps the last answer when the check cannot be heard, and asks again at the next event', async () => {
+      stored = record();
+      fetchImpl
+        .mockResolvedValueOnce(jsonResponse(testRow()))
+        .mockRejectedValueOnce(new Error('offline'))
+        .mockResolvedValueOnce(jsonResponse(testRow()))
+        .mockResolvedValueOnce(storeAnswer(false));
+      const entitlement = build({ sells: 'live' });
+
+      expect((await entitlement.checkNow()).state).toBe('active');
+      expect(stored?.uncounted).toBeUndefined();
+      await entitlement.checkIfDue('window shown');
+      expect(fetchImpl).toHaveBeenCalledTimes(4);
+      expect(entitlement.status().state).toBe('none');
+    });
   });
 
   /** The project's hardest rule, enforced by a test rather than a reviewer. */

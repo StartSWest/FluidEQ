@@ -5,7 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { parseCssColour } from '../../utils/oklab';
-import { FILL_DEPTH, FOOT_ALPHA } from '../analysis/spectrumPaint';
+import { FOOT_ALPHA } from '../analysis/spectrumPaint';
 import { LOOK_INKS } from './engineLookInput';
 
 /**
@@ -32,6 +32,8 @@ import { LOOK_INKS } from './engineLookInput';
  */
 const ANALYSIS_GLSL = `
 uniform vec3 uInkMate[${LOOK_INKS}];
+// How much of its colours a body keeps (1 - fillDepth, \`IAnalysisReading\`).
+uniform float uFillKeep;
 uniform int uInkMateCount;
 
 vec3 anMateInk(float t) {
@@ -221,10 +223,11 @@ float anRibbonCover(vec2 p, float aY, float bY, float aDist, float bDist) {
   return min(edge, sides);
 }
 
-// A body's fill (spectrumFill): kept deeper than its colours, and on the
-// level ramp faded toward the foot in the gradient itself.
+// A body's fill (spectrumFill): the window's colours kept deeper, a look's
+// own as picked, and on the level ramp faded toward the foot in the gradient
+// itself.
 vec4 anFillPaint(vec2 p, vec4 band, bool mate, float energy, float alpha) {
-  const float keep = ${(1 - FILL_DEPTH).toFixed(6)};
+  float keep = uFillKeep;
   int palette = anPalette();
   if (palette == 2) {
     float up = anUp(band, p.y);
@@ -252,6 +255,13 @@ vec4 anBody(vec4 picture, vec2 p, vec4 band, bool mate, float energy, float alph
   }
   picture = lookOver(picture, anFillPaint(p, band, mate, energy, alpha) * cover);
   return picture * (1.0 - anFootFade(p, band) * cover);
+}
+
+// A body that carries the look's texture, as paintSpectrum prints one where
+// it is not told textured: false: filled, faded, and then printed, at
+// the fill's own opacity (paintTexture).
+vec4 anTexturedBody(vec4 picture, vec2 p, vec4 band, bool mate, float energy, float alpha, float cover) {
+  return lookTextured(anBody(picture, p, band, mate, energy, alpha, cover), p, cover, alpha);
 }
 
 // A reading's outline (spectrumInk): the ramp the body stands in, at full
@@ -306,6 +316,23 @@ export const cssInkGlsl = (colour: string): string => {
   const parsed = parseCssColour(colour);
   const [red, green, blue] = parsed ? parsed.rgb : [1, 1, 1];
   return `vec4(${f(red)}, ${f(green)}, ${f(blue)}, ${f(parsed?.alpha ?? 1)})`;
+};
+
+/**
+ * `colour` as a GLSL vec4, with white read as the window's strongest ink
+ * (`uWindowInk`, written each frame from `--ink`): a scale's rules and
+ * tracks are white on a dark window and turn dark with a light one, as the
+ * 2D views' `readInk` does. An expression on a uniform, so it stands where a
+ * uniform may — a `#define` or inside a function, never a `const`. Any other
+ * colour is written as it is (`cssInkGlsl`).
+ */
+export const inkGlsl = (colour: string): string => {
+  const parsed = parseCssColour(colour);
+  const isWhite =
+    parsed !== undefined && parsed.rgb.every((channel) => channel >= 1);
+  return isWhite
+    ? `vec4(uWindowInk, ${(parsed?.alpha ?? 1).toFixed(6)})`
+    : cssInkGlsl(colour);
 };
 
 /**

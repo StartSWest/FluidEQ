@@ -187,6 +187,14 @@ void Controller::stop_tap(const std::string& why) noexcept {
 }
 
 void Controller::refresh() {
+  follow();
+  // Last, with the sound already started and the app already told: the
+  // newest graph's level, worked out on the music just heard. It gives way
+  // to a change that lands meanwhile, whose own wake comes back here.
+  engine_.settle_level();
+}
+
+void Controller::follow() {
   const AudioObjectID device = default_output_device();
   listen_to(device);
   if (device == kAudioObjectUnknown) {

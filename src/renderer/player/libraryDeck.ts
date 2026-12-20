@@ -52,6 +52,15 @@ export interface ILibraryDeck {
   cycleRepeat: () => void;
   jumpTo: (position: number) => void;
   /**
+   * Surprise me, the Library's own (`useSurprise`): a song from anywhere in
+   * the library starts now and Up next carries on in its style. Answers the
+   * song started, or null when the library had nothing it could play.
+   */
+  surprise: () => Promise<string | null>;
+  /** Back to what a surprise replaced, while there is such a list. */
+  canReturn: boolean;
+  returnToList: () => void;
+  /**
    * Music files or folders dragged onto the queue from the computer: they join the
    * library and join at the chosen gap, or the end when no gap is named,
    * in drop order. Folders wait for the cancellable Library scan.
@@ -162,6 +171,9 @@ interface IPublishedLibraryDeck {
   setShuffle: (isShuffled: boolean) => void;
   cycleRepeat: () => void;
   jumpToQueuePosition: (position: number) => void;
+  surprise: ILibraryDeck['surprise'];
+  canReturn: boolean;
+  returnToList: () => void;
   addFiles: ILibraryDeck['addFiles'];
   moveUpNext: (from: number, to: number) => void;
   removeUpNextAt: (position: number) => void;
@@ -183,6 +195,9 @@ export const usePublishedLibraryDeck = ({
   setShuffle,
   cycleRepeat,
   jumpToQueuePosition,
+  surprise,
+  canReturn,
+  returnToList,
   addFiles,
   moveUpNext,
   removeUpNextAt,
@@ -270,6 +285,9 @@ export const usePublishedLibraryDeck = ({
       setShuffle,
       cycleRepeat,
       jumpTo: jumpToQueuePosition,
+      surprise,
+      canReturn,
+      returnToList,
       addFiles,
       scanProgress: isScanning && !isScanNoticeHidden ? progress : undefined,
       cancelScan,
@@ -298,6 +316,9 @@ export const usePublishedLibraryDeck = ({
     isGuess,
     isShuffled,
     jumpToQueuePosition,
+    surprise,
+    canReturn,
+    returnToList,
     leftDurationMs,
     queue,
     repeat,

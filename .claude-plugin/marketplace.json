@@ -1,0 +1,16 @@
+{
+  "name": "fluideq",
+  "owner": { "name": "FluidEQ" },
+  "metadata": {
+    "description": "Claude Code skills for working on FluidEQ"
+  },
+  "plugins": [
+    {
+      "name": "fluideq-devtoolbox",
+      "source": "./devtoolbox",
+      "description": "How every recurring job on FluidEQ is done, one skill per job, loaded by itself when the job comes up.",
+      "category": "development",
+      "keywords": ["fluideq", "skills"]
+    }
+  ]
+}

@@ -107,6 +107,12 @@ export interface IWindowState {
    */
   zoom: number;
   /**
+   * The listener's own zoom, one of the four sizes the main menu's Look
+   * column names (`windowZoomSteps.ts`), on top of what the screen calls
+   * for. Absent from a main started before it was said.
+   */
+  zoomStep?: number;
+  /**
    * The window's content in its own pixels, before the zoom: what the page's
    * viewport becomes once a change of size has reached it. The switch between
    * the app and the player waits for the two to agree before the page comes

@@ -33,9 +33,16 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 import {
   KARAOKE_AUDIO_EXTENSIONS,
+  karaokeFileBaseName,
   setKaraokeRelativePath,
+  setKaraokeSourceLocalPath,
 } from '../../common/karaoke/files';
+import { karaokeSongKey } from '../../common/karaoke/songTranslations';
+import type { ILyricsLine } from '../../common/library/lyrics';
+import { lrcFromLines } from '../../common/library/lyricsLrc';
 import { ILibraryTrack } from '../../common/library/types';
+import { setKaraokeLibraryFacts } from '../karaoke/karaokeLibraryFacts';
+import { setKaraokeHostSource } from '../karaoke/karaokeMediaPath';
 
 /** Chromium sniffs the container anyway; this is for the ones it does not. */
 const MIME_BY_EXTENSION: Readonly<Record<string, string>> = {
@@ -61,6 +68,18 @@ const extensionOf = (track: ILibraryTrack): string => {
   const dot = name.lastIndexOf('.');
   return dot < 0 ? '' : name.slice(dot + 1).toLowerCase();
 };
+
+/**
+ * The key the Karaoke and its Maker know this song by: the same file read the
+ * way `trackAsKaraokeFile` hands it over, so the Lyrics tab finds the
+ * languages the Maker keeps for it (`common/karaoke/songTranslations.ts`).
+ */
+export const karaokeSongKeyOfTrack = (track: ILibraryTrack): string =>
+  karaokeSongKey(
+    karaokeFileBaseName(fileNameOf(track)),
+    track.sizeBytes,
+    track.mtimeMs,
+  );
 
 /**
  * Whether the Karaoke tab could open this at all.
@@ -95,6 +114,42 @@ export const trackAsKaraokeFile = async (
   const name = fileNameOf(track);
   const file = new File([bytes], name, {
     type: MIME_BY_EXTENSION[extensionOf(track)] ?? '',
+    // The song's own time, never the moment of the copy: the Karaoke tab
+    // knows a song by name, size and this (`karaokeSongIdForFile`), and a
+    // copy stamped now was a new song on every send — the Maker's work on it
+    // was never found again.
+    lastModified: Math.round(track.mtimeMs),
   });
+  setKaraokeSourceLocalPath(file, track.path);
+  setKaraokeRelativePath(file, name);
+  // The Karaoke list draws the song as the Library does: its tagged title
+  // and artist, its cover and its length (`karaokeLibraryFacts`).
+  setKaraokeLibraryFacts(file, track);
+  return file;
+};
+
+/**
+ * The song's timed words as the `.lrc` the Karaoke tab pairs with its audio:
+ * the song's own name, so the playlist puts the two together as it does a
+ * song and its lyrics dropped side by side.
+ */
+export const syncedLyricsAsKaraokeFile = (
+  track: ILibraryTrack,
+  lines: readonly ILyricsLine[],
+): File => {
+  const audioName = fileNameOf(track);
+  const dot = audioName.lastIndexOf('.');
+  const name = `${dot < 0 ? audioName : audioName.slice(0, dot)}.lrc`;
+  const text = lrcFromLines(lines, {
+    title: track.title,
+    artist: track.artist,
+  });
+  const file = new File([text], name, {
+    type: 'text/plain',
+    lastModified: Math.round(track.mtimeMs),
+  });
+  // The copy has no path of its own, and the Karaoke plays through the
+  // Library's native player, which opens a file by its path: the track's.
+  setKaraokeHostSource(file, { kind: 'path', path: track.path });
   return setKaraokeRelativePath(file, name);
 };

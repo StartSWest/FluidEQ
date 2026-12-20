@@ -1,0 +1,154 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'color' as *;
+@use 'frameMarks' as *;
+@use 'theme' as *;
+
+// THE RACK'S OWN PICKS WEAR THE THEME'S MARK (Ivan, 2026-12-16, the DSP
+// page in Brushed copper: "top switch can be placas hundidas como el top
+// menu dependiendo del theme"; shown the pictures, picked the theme's own
+// mark for each theme). The title bar's open place is the theme's mark
+// (`data-frame-tabs`, `ThemeRails.scss`): a key pressed into the plate, a
+// capsule, or a line. The rack's own picks (the phase, the band the EQ
+// edits, the Knob EQ's voice) are chosen as the open tab is: the chosen one
+// sunk, in a capsule, or on the lamp's line. One recipe with the title bar's
+// (`_frameMarks.scss`), deeper here, where it stands on a device's darker
+// plate and the title bar's depth read as no key at all. With no theme, or
+// one that marks nothing, none of it applies.
+//
+// The window's switches, sets of choices, buttons and fields are not drawn
+// here: the worn theme dresses every one in the window, here as anywhere
+// (`ThemeControls.scss`, `_dress.scss`).
+//
+// Only the face changes: every box keeps the size and place it has with no
+// theme, so nothing moves when a theme is put on or a choice is made.
+//
+// Where a stage is edited (the rack's page, the Gaming tab, the Mic page);
+// Help's figures draw stages in frames of their own.
+$here: ':is(.dsp-studio, .gaming-lab .dsp-stage, .mic-page .dsp-stage)';
+$chosen: ':is(.dsp-phase-mode.is-selected, .dsp-eq-pick.is-active, .dsp-knob-eq__voice.is-on)';
+
+// A DSP SKIN MAY MARK ITS OWN (Ivan, the same day: "DSP skins need to be
+// more flexible"): inside its card a skin that names a mark (`controls`,
+// `data-rack-controls`) has its picks wear that one, and the page round the
+// card (the chain's bar, the list of stages) keeps the theme's. `toggle` is
+// the window's own.
+$outside: '.dsp-studio :is(.dsp-studio__bar, .studio-rail)';
+$inside: ':is(.dsp-studio, .gaming-lab, .mic-page) .dsp-stage > .dsp-card';
+
+// Where a mark is worn: the theme's, over the whole page while the skin
+// names none, round the card when it does; the skin's inside its card.
+// `$ink` narrows each to a window ink (`[data-window-ink='dark']`).
+@function marked($mark, $ink: '') {
+  @return ':root[data-frame-tabs="#{$mark}"]:not([data-rack-controls])#{$ink} #{$here}, :root[data-frame-tabs="#{$mark}"][data-rack-controls]#{$ink} #{$outside}, :root[data-rack-controls="#{$mark}"]#{$ink} #{$inside}';
+}
+
+// The key's fill: the plate's shade sunk under the words, deeper on a dark
+// window's plate than on a light one's.
+$key-fill-dark: linear-gradient(
+  color-mix(in srgb, #{$black} 52%, transparent),
+  color-mix(in srgb, #{$black} 30%, transparent)
+);
+$key-fill-light: linear-gradient(
+  color-mix(in srgb, #{$black} 16%, transparent),
+  color-mix(in srgb, #{$black} 6%, transparent)
+);
+
+// *** A key pressed into the plate ******************************************
+
+#{marked(key)} {
+  .dsp-phase-mode {
+    border-radius: var(--frame-tabs-radius, #{$radius-s});
+    color: var(
+      --frame-tabs-ink,
+      color-mix(in srgb, #{$text-primary} 72%, transparent)
+    );
+  }
+
+  #{$chosen} {
+    @include frame-key-face($key-fill-dark, $top: 70%, $second: 22%, $foot: 24%);
+
+    color: var(--frame-tabs-ink-active, #{$secondary-light});
+  }
+
+  .dsp-eq-pick.is-active:not(.is-off) {
+    border-color: transparent;
+  }
+}
+
+// A light window: the plate is light, so the key sinks less and its foot
+// catches white.
+#{marked(key, "[data-window-ink='dark']")} {
+  #{$chosen} {
+    @include frame-key-face(
+      $key-fill-light,
+      $top: 30%,
+      $second: 10%,
+      $foot: 70%,
+      $foot-ink: white
+    );
+  }
+}
+
+// *** A capsule ****************************************************************
+
+#{marked(capsule)} {
+  .dsp-phase-mode,
+  .dsp-eq-pick {
+    border-radius: 999px;
+  }
+
+  #{$chosen} {
+    @include frame-capsule-face;
+
+    color: var(--frame-tabs-ink-active, #{$text-primary});
+  }
+
+  .dsp-eq-pick.is-active:not(.is-off) {
+    border-color: transparent;
+  }
+}
+
+// *** A line ******************************************************************
+
+// Words on the plate, the chosen one underlined in the lamp as the open tab
+// is.
+#{marked(line)} {
+  .dsp-phase-mode {
+    border-radius: 0;
+  }
+
+  #{$chosen} {
+    color: var(--frame-tabs-ink-active, #{$text-primary});
+    background: none;
+    box-shadow: inset 0 calc(-1 * var(--frame-tabs-thickness, 2px)) 0
+      var(--frame-tabs-lamp, #{$secondary-default});
+  }
+}
+
+// Over the light window's filled pick too (`_buttonFaces.scss`).
+//
+// Nested, never written after the interpolation: `marked()` is a list of
+// three selectors, and a selector written after `#{...}` joins only the
+// last of them. The first two then matched the rack and the Gaming and Mic
+// stages themselves, and filled them with the accent: the whole rack page,
+// and the Mic page round its stage, stood on a flat tan under Paper studio
+// (Ivan, 2026-12-16: "some themes not good that bg color is not right").
+#{marked(line, "[data-window-ink='dark']")} {
+  #{$chosen} {
+    background: none;
+  }
+}
+
+// *** Focus, over every face above ********************************************
+
+:root[data-frame-tabs] #{$here},
+:root[data-rack-controls] #{$inside} {
+  #{$chosen}:focus-visible {
+    box-shadow: inset 0 0 0 2px $focus-edge;
+  }
+}

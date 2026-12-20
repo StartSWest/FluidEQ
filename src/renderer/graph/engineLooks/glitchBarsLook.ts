@@ -10,8 +10,8 @@ import {
   GHOST_RIGHT,
   MIN_PITCH,
   ghostLight,
-  glitchSplit,
   glitchStand,
+  stepGlitchSplit,
   tearSignal,
   type IGlitchBarsState,
 } from '../sceneViews/glitchBars';
@@ -80,7 +80,7 @@ vec4 glitchPicture(vec2 p, vec4 stand, vec4 picture) {
     vec3 colour = side == 0 ? uLook[10].rgb : uLook[11].rgb;
     light += lookPaint(colour, opacity * uLook[7].y * shape);
   }
-  picture = min(picture + light, vec4(1.0));
+  picture = lookGlow(picture, light);
 
   int here = int(floor((p.x - uLook[1].x) / pitch));
   for (int k = here - 1; k <= here + 1; k++) {
@@ -93,6 +93,9 @@ vec4 glitchPicture(vec2 p, vec4 stand, vec4 picture) {
     vec3 ink = lookInkMode() == 3 ? lookInk(lookHeatT(level)) : lookInk(t);
     picture = lookOver(picture, lookPaint(ink, opacity * lookShape(d)));
     picture = lookOver(picture, lookPaint(lookLightInk(t, 0.55), opacity * lookFill(cap)));
+    if (lookFilled()) {
+      lookBody(lookFill(d));
+    }
     if (lookFilled() && fract(p.y / 3.0) >= 2.0 / 3.0) {
       // A dark scanline every three pixels across the bars.
       picture = lookOver(picture, vec4(0.0, 0.0, 0.0, 0.42 * opacity * lookFill(d)));
@@ -159,7 +162,14 @@ const step = (
     data[tearRow + index * 4 + 2] = tear.shift;
   });
   setLookVector(input, 6, row.pitch, row.body, row.count, tears.length);
-  setLookVector(input, 7, glitchSplit(music), ghostLight(reading.glow), 0, 0);
+  setLookVector(
+    input,
+    7,
+    stepGlitchSplit(state, music, reading.deltaMs),
+    ghostLight(reading.glow),
+    0,
+    0,
+  );
   setLookStands(input, bands, glitchStand);
   setLookVector(
     input,

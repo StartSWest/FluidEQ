@@ -32,9 +32,9 @@ taps. This page records the current implementation and its remaining limits.
 - Mac traffic lights, fullscreen and compact-player handling, Dock and menu
   bar artwork, sound/screen permission notices, and localized privacy strings.
 - Music and Spotify track-change notifications and transport commands.
-- Desktop visualizers use native Mac desktop windows, one per selected
-  monitor, with pointer input passed through to Finder. The desktop window
-  type joins Spaces without changing FluidEQ's normal application/Dock type.
+- Desktop visualizers were here until 2.4, when `main` moved them out of
+  FluidEQ into the FluidWallpapers app. That app has no Mac version yet, so
+  FluidEQ's pointers to it are hidden on a Mac (`wallpapersApp`).
 - Two-way Share Audio with native Core Audio capture and playback. An
   unmuted system tap sends raw local sound and excludes the LAN playback
   process and the system engine's processed copy. Received sound stays out
@@ -74,10 +74,18 @@ taps. This page records the current implementation and its remaining limits.
 - **Library host CPU and memory readings.** Its macOS build still links the
   unsupported process-statistics implementation. The system engine's own
   process measurements are separate and already implemented.
-- **Other Windows helpers.** Simultaneous second-output
-  routing, Dynamic Lighting, game detection and the
-  Windows process meter do not acquire Mac implementations from this merge.
-  Their Mac availability and visible controls need a separate capability pass.
+- **Windows-only features.** Dynamic Lighting (Windows' and Razer's own
+  interfaces) and the Mic tab: macOS lets no program change what another one
+  records without a sound driver of its own, so the tab is hidden
+  (`micRacks`) until there is one.
+- **A virtual microphone for the Mac. Later, not for 3.0** (Ivan,
+  2026-12-20, asking why the Mic tab is not in the Mac app: "add the virtual
+  mic for mac to the list but for later"). The sound driver the line above
+  waits for: a microphone of FluidEQ's own that other apps record from, fed
+  the real microphone through the Mic racks. The listener installs it and
+  picks it as the microphone in each app, where Windows needs neither. With
+  it `micRacks` turns on for the Mac and the tab, its Features switch, its
+  What's New pages and its Help chapter come back by themselves.
 - **System media coverage.** Browser tabs and arbitrary media players have
   no implementation here. Music/Spotify broadcasts supply no live playhead
   or artwork and may not name an already-playing song until its next change.
@@ -837,3 +845,140 @@ taps. This page records the current implementation and its remaining limits.
   retain their original metadata; both older user stashes remain intact.
   This sync does not repackage or publish a Mac release, and its build checks
   do not establish visual or cross-PC runtime verification.
+
+## Main refresh — 2026-12-09 (2.6.1)
+
+- Merged `origin/main` `795a8c033`. A merge rather than a rebase, because
+  `macos` is published with its merge commits and rebasing it would need a
+  forced push.
+- **Game sounds.** `native/mac-games` builds `FluidEQ-Games`, the same wire
+  as Windows' watcher: which application is in front, what is open, and a
+  hold on a process id. `--installed` lists the applications that say they
+  are games in their own property list. `macGames.ts` adds Steam's and Epic's
+  libraries. It sends no window rectangle: macOS shows another program's
+  windows only to one allowed to record the screen.
+- **Processes.** `native/mac-process-meter` builds `FluidEQ-Meter`: memory as
+  Activity Monitor counts it (the footprint), CPU, disk and graphics time.
+  macOS keeps a process's graphics memory to itself, so that column is hidden
+  (`graphicsMemory`). `FluidEQ-Engine` is FluidEQ's own program here and
+  counts in the total.
+- **Voice module.** The engine runs the rack's neural voice module in the
+  copy of onnxruntime the Library's player already borrows
+  (`--voice-runtime`).
+- **Tint app icon** paints the Dock icon (`dockIcon.ts`).
+- **Wording.** `common/i18n/<locale>/mac.ts` holds the Mac's own line for one
+  that names Windows' things, read first on a Mac by `translate`
+  (`macWording.ts`). It replaces the guide's own mechanism of 2026-11.
+- **Guide.** The chapters about what only Windows has are left out.
+
+## Main refresh — 2026-12-19 (3.0.0)
+
+- Merged `origin/main` `a080bf6b6` (tag `v3.0.0` and the eight commits
+  after it), 476 commits past the 2.6.1 merge. Where 3.0 changed a line the Mac had touched, 3.0's line stands
+  and the Mac's seam was placed in it again (nine files).
+- **Not committed.** This session could not commit. The working tree holds the
+  merge with every conflict resolved, staged, and `MERGE_HEAD` names
+  `a080bf6b6`, so the commit that concludes it records a merge of 3.0. The
+  tree as it stood before, the 2026-12-09 work included, is kept at
+  `refs/backup/macos-2026-12-19`.
+- **Auto normalize's level for an edit.** The Mac engine built and published
+  every graph without asking for its level, so a preset switch dipped by the
+  curve's worst case and climbed back. It now compiles the effect's own
+  `watcher_level.cpp`, `level_prediction.cpp`, `level_quick_look.cpp` and
+  `chain_signature.cpp` unchanged, beside Mac headers that declare what those
+  files name (`mac_level_watcher.h`, `mac_effect_log.h`,
+  `effect_shims/windows.h`), and `Engine::reload` calls them in the order
+  `watcher_load.cpp` does. A change main makes to how a level is decided
+  reaches the Mac with no Mac edit; a member main starts to use and the Mac
+  header lacks stops the Mac build at that line. `DirWatch` answers
+  "has the configuration changed again" for a level being worked out
+  (`change_pending`), as the effect's watcher does.
+- **Punch and what each song asks** are in the shared guard and arrive with
+  the above.
+- **The delay's stage names** are read out of `watcher_load.cpp` when the Mac
+  engine is configured. The hand copy lacked the six 3.0 added.
+- **Shared sources on Clang.** `msvc_names.h` is put in front of the shared
+  config reader for the one Microsoft-only name it uses (`_wcsicmp`), and
+  `-Wno-missing-field-initializers` matches MSVC, which has no such warning.
+  Main's new engine tests that compile the effect's log and paths are fenced
+  `if(WIN32)`; the Mac builds the same tests against its own log
+  (`mac-engine-level-*`, `mac-engine-punch`).
+- **Features.** The Features column and the first-launch choice offer no Mic
+  on a Mac (`featuresHere.ts`).
+- **What's New.** `mic-27` and `output-27` are left out, and the line about
+  the menu FluidEQ draws on its tray icon (`linesSaidHere.ts`).
+- **Help.** The seven Mac wordings that stood over lines 3.0 reworded were
+  merged with 3.0's text in the twelve languages, and three were added
+  (`help.profiles.steps`, `help.tune.steps`, `features.presetFor.audio`). The
+  Output card is drawn without a maker's own effects and Windows' spatial
+  sound, and their two callouts are dropped.
+- **Release kit.** `release/mac-release/release-mac.sh` names the files of
+  the version it built instead of 2.2.0, and `notes.md` holds the Mac's
+  section for 3.0.
+
+### Open after this refresh
+
+- `mac-engine-level-prediction` fails one check of fifteen:
+  `level_prediction_test.cpp:405` reads the level 0.5 s after a handover, in
+  the very block where the limiter meets the second kick of the test's music
+  (−2.56 dB at 0.500 s, −5.41 dB at 0.510 s; it then settles at −5.5 dB, as
+  the next check wants and gets). Nothing in the path is the Mac's own, and
+  the engine has no code particular to a processor, so the same reading is
+  expected on Windows: to be run there, and the check moved if it fails. CI
+  runs two native tests by name and not this one.
+- Not heard and not seen: the app was not launched in this session.
+- The full Jest suite was not run; the named guards and the Mac suites were.
+
+## Mac fixes on 3.0 — 2026-12-20
+
+Asked for by Ivan in the running app, the day after the refresh.
+
+- **The Compact player follows its screen on a Mac** (`windowZoom.ts`): a
+  1440-wide screen drew the app at 85% and the player still at 100%.
+- **The default theme is in the checkout** (`assets/looks/`, git-ignored):
+  taken from the app's own kept copy and written only on its pinned hash.
+  `docs/rules/build-and-package.md` says where it comes from, and the Mac's
+  release script checks it before it builds.
+- **FluidEQ kept its Dock icon.** The game card asked to show over a
+  fullscreen app (`gameToast.ts`), and macOS grants an ordinary window that
+  by making the whole app one with no Dock icon: after the first card FluidEQ
+  was in the menu bar alone, and Tint app icon had no icon to tint. The card
+  is a panel on a Mac now. Measured: the app's kind (`lsappinfo`) goes
+  Foreground to UIElement the old way and stays Foreground as a panel.
+- **The menu FluidEQ draws itself opens from the menu bar icon**
+  (`platformCapabilities.drawnTrayMenu`, `tray.ts`, `trayMenu.ts`): either
+  click opens it, a click while it is up closes it, as a panel over whatever
+  is in front. Its What's New line is said in the Mac's words again
+  (`tour.v27.also.tray.mac`); `linesSaidHere.ts` is gone.
+- **The Mac wording is no longer in `translate`.** Each language's
+  dictionary is wrapped (`withMacWording`), and `src/common/i18n/index.ts` is
+  main's file to the byte: one conflict fewer at every refresh, and
+  `lookStillsFresh.test.ts` passes here (it read all 101 looks as stale,
+  each of them running a `translate` this branch had changed).
+
+Shared with Windows and Linux, and so wanted on main (a patch of exactly
+these is kept beside the release kit, `release/mac-release/for-main/`):
+
+- **A bar's words are settled before it is painted** (`useBarWords.ts`): the
+  DSP page's bar and every stage's head were drawn with their words and
+  contracted a frame later. And a second step for the chain's bar: its
+  caption goes where glyphs alone still break the line (20px short on a
+  1440-wide screen, the switches on a row of their own).
+- **A dialog is as large as its words** (`_dialog.scss`, `in-type`): sizes
+  are kept in rem, so a screen drawn smaller gives a dialog the room its type
+  takes. The store's dialog is 720 across, the small frame and the notices
+  follow the same rule.
+- **What the press came to never moves the Plus pass** (`_galleryPlus.scss`).
+
+### Open
+
+- `dspMusicReferenceAudit.test.ts` cannot pass on this branch as it is
+  written: it holds the measured racks to a hash of every processing source,
+  CMake lists and platform folders included, and this branch adds the Mac's
+  own (`coreaudio_backend.cpp`, `platform/posix`, `graph_slot.h`). It failed
+  the same way on the 2.6.1 merge. The racks themselves are checked on the
+  Mac's build by `music-factory` (native, passes). The cure belongs on main:
+  a hash that leaves platform folders and build files out, recorded once.
+- Not seen by anybody yet: the drawn menu opening from the menu bar, the
+  Dock icon tinted, the three dialogs at their new sizes in the app itself
+  (seen on a stand-in page with the app's styles, at both screen sizes).

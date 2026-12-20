@@ -17,6 +17,7 @@ import { GenreFigures, GenreWhys } from './GenreNotesParts';
 import { STAGE_TITLE, genreNoteKey, genreNotesFor } from './genreNotesModel';
 import { closeGenreNotes, useOpenGenreNotes } from './genreNotesStore';
 import '../styles/GenreNotes.scss';
+import { asRecordName } from '../../common/recordName';
 
 interface IGenreNotesDialogProps {
   chainId: string;
@@ -135,7 +136,11 @@ const GenreNotesDialog = ({ chainId, onClose }: IGenreNotesDialogProps) => {
                   <span className="genre-rack__state is-on">
                     {t('genre.notes.on')}
                   </span>
-                  <span>{key(`stage.${stage}`)}</span>
+                  <span>
+                    {stage === 'maximizer'
+                      ? t('genre.notes.fixedMaximizer')
+                      : key(`stage.${stage}`)}
+                  </span>
                 </li>
               ))}
               <li>
@@ -163,7 +168,7 @@ const GenreNotesDialog = ({ chainId, onClose }: IGenreNotesDialogProps) => {
                     rel="noopener noreferrer"
                     title={`${t('video.openInBrowser')} · YouTube`}
                   >
-                    {record}
+                    {asRecordName(record)}
                   </a>
                 </li>
               ))}

@@ -4,43 +4,79 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { randomUUID } from 'crypto';
+import fs from 'fs';
 import path from 'path';
-import type { ChildProcess } from 'child_process';
 import type { BrowserWindow } from 'electron';
 import {
-  type IStudioChat,
-  type TStudioChatEffort,
+  isStudioChatModelOffered,
   type TStudioChatEntry,
-  type TStudioChatFailure,
-  type TStudioChatModel,
 } from '../../common/studioChat';
+import { createChatTargets, type IChatTarget } from './chatTargets';
+import removeAnimatorChats from './oldAnimatorChats';
 import type { TAgentProject } from '../studioAgent/agentProject';
 import type { IStudioLook } from '../studioAgent/studioTools';
 import {
-  launchClaudeCode,
-  watchClaudeCode,
-  type IChatSession,
-} from './chatLaunch';
-import {
   readChatMessage,
   readChatPicks,
+  resendOf,
   retryOf,
   type IChatMessage,
 } from './chatMessage';
 import createChatDrafts from './chatDraft';
+import type { IChatSession } from './chatLaunch';
 import { createChatPictures } from './chatPictures';
+import type { IChatLauncher } from './chatProcess';
 import createChatQueue from './chatQueue';
+import createChatSessions from './chatSessions';
+import createChatShown from './chatShown';
 import createChatTurns from './chatTurns';
-import createChatUsage, { usageRequestLine } from './chatUsage';
+import { fetchMadeFromWeb } from './chatPicturesFlow';
+import {
+  readNoteCategories,
+  readNoteFirst,
+  readNotePressed,
+  readNoteTranslation,
+} from './noteDue';
+import { createContextAsks } from './chatContext';
+import createChatUsage from './chatUsage';
 import createUsageRead from './chatUsageRead';
 import createChatWindow from './chatWindow';
+import createPlanUsage from './planUsage';
 import registerChatHandlers from './chatHandlers';
-import endProcessTree from './endProcessTree';
 import { createPastChats } from './pastChats';
+import {
+  bringChatsInto,
+  CHAT_FILE,
+  CHAT_LOCK_FILE,
+  chatHolder,
+  markChat,
+  releaseChatLock,
+  sharedChatDir,
+  takeChatLock,
+  touchChatLock,
+} from '../studioShare/sharedChats';
 import { createTranscripts } from './chatTranscript';
 import createTranscriptCache from './transcriptCache';
-import { findClaudeCode, startClaudeCode, systemEnv } from './claudeCode';
+import { stageViewLine } from '../studioAgent/viewsTool';
+import createAccountSwitch from './accountSwitch';
+import { SOUND_CHAT_KEY } from '../../common/soundChat/soundChat';
+import { isSoundChatKey } from '../../common/soundChat/soundChatKeys';
+import chatFolderNameOf from './chatFolderName';
+import { createSoundChat, type ISoundLibrary } from '../soundChat/soundChat';
+import {
+  claudeConfigFolder,
+  findClaudeCode,
+  signedInAccount,
+  startClaudeCode,
+  systemEnv,
+} from './claudeCode';
+import { createClaudeModels, CREDENTIALS, watchFolder } from './claudeModels';
+import {
+  readShippedSkills,
+  removeOldChatPlugin,
+  shippedPluginDir,
+  skillsDigest,
+} from './studioSkills';
 
 /**
  * The Studio's chat (Ivan, 2026-10-09: "they connect their claude sub account
@@ -54,52 +90,176 @@ import { findClaudeCode, startClaudeCode, systemEnv } from './claudeCode';
  *
  * One Claude Code process a project, kept for as long as the chat goes on, so
  * a second message is answered without starting anew; a process that ends
- * is started again on the next message with the session it was in.
+ * is started again on the next message with the session it was in
+ * (`chatSessions.ts`).
  */
+
+/** This app, as the shared chats' lock names it. */
+const APP = 'fluideq';
 
 export interface IStudioChatDeps {
   userDataDir: string;
+  /**
+   * Where the chats FluidWallpapers shares are (`studioShare/sharedChats.ts`):
+   * each project's chat, its versions, past chats, draft and "Always
+   * allow", kept by the project's folder. FluidEQ's old
+   * `studio-chat/<id>/` is brought there at start. Left out (the tests),
+   * the chats stay in `<userData>/studio-chat/<id>`.
+   */
+  sharedRoot?: string;
+  /** A project's folder, by its id here: where its shared chat is kept. */
+  folderOf?: (projectId: string) => string | undefined;
   getMainWindow: () => BrowserWindow | null | undefined;
   /** The open project, as the door finds it: the member's own and usable. */
-  agentProject(): TAgentProject;
+  agentProject(folder?: string): TAgentProject;
+  /** The folders of the member's own projects, never one only opened. */
+  ownFolders?: () => readonly string[];
   /** The agent door's look and hear, carried on the chat's own door. */
   door: IStudioLook;
   version: string;
+  /** How its Claude Code is started (`chatProcess.ts`). */
+  launcher: IChatLauncher;
+  /** A reply finished, however it finished: its project's files may have changed. */
+  onReplyEnded?: (projectId: string) => void;
+  /** Whether a project's chat must ask before every command (`projectOrigin.ts`). */
+  mustAsk?: (projectId: string) => boolean;
+  /**
+   * Whether the scene in a folder has a version in the gallery: only then
+   * does a turn that changed it owe an update note (`noteDue.ts`).
+   */
+  isPublished?: (folder: string) => boolean;
+  /** When a scene's gallery version went out, as last heard (`chatTurns.ts`). */
+  galleryAt?: (sceneId: string) => number | undefined;
+  /** The Library, for the sound chat's measurements, once it is open. */
+  library?: () => ISoundLibrary | undefined;
   logger?: { info(message: string): void; warn(message: string): void };
 }
 
 export const createStudioChat = ({
   userDataDir,
+  sharedRoot,
+  folderOf = () => undefined,
   getMainWindow,
   agentProject,
+  ownFolders = () => [],
   door,
   version,
+  launcher,
+  onReplyEnded,
+  mustAsk,
+  isPublished = () => false,
+  galleryAt = () => undefined,
+  library = () => undefined,
   logger,
 }: IStudioChatDeps) => {
   const root = path.join(userDataDir, 'studio-chat');
-  const transcripts = createTranscripts(root);
-  const sessions = new Map<string, IChatSession>();
-  const { transcriptOf, save, saveWith, unload } = createTranscriptCache(
-    transcripts,
-    logger,
-  );
+  // Each project's chat, shared with FluidWallpapers: one app writes it at
+  // a time.
+  const shared = sharedRoot ?? root;
+  const sharing = path.resolve(shared) !== path.resolve(root);
+  /**
+   * A project's chat folder: the shared one, by its folder; FluidEQ's own,
+   * by the chat's folder name (`chatFolderName.ts`), for a project no list
+   * names a folder for.
+   */
+  const chatDirOf = (projectId: string) => {
+    const folder = sharing ? folderOf(projectId) : undefined;
+    return folder
+      ? sharedChatDir(shared, folder)
+      : path.join(root, chatFolderNameOf(projectId));
+  };
+  const transcripts = createTranscripts(chatDirOf);
+  /** The chats whose lock FluidEQ holds now. */
+  const holding = new Set<string>();
+  /** The other app answering in a project's chat now, if one is. */
+  const elsewhere = (projectId: string) => {
+    try {
+      return chatHolder(chatDirOf(projectId), APP);
+    } catch {
+      return undefined;
+    }
+  };
+  const { transcriptOf, save, saveWith, unload, changedOnDisk } =
+    createTranscriptCache(
+      transcripts,
+      logger,
+      (projectId) => elsewhere(projectId) !== undefined,
+      // Each write while FluidEQ answers says it is still at it.
+      (projectId) => {
+        if (holding.has(projectId)) {
+          try {
+            touchChatLock(chatDirOf(projectId), APP);
+          } catch {
+            // Refreshed at the next write.
+          }
+        }
+      },
+    );
   const chatWindow = createChatWindow(getMainWindow);
   const { pageOf, fromWindow, handle } = chatWindow;
+  // What Claude Code offers, asked at the first picker and again whenever
+  // Claude Code changes; every picker in the window hears a change.
+  const claudeModels = createClaudeModels({
+    dir: root,
+    logger,
+    onChange: (models) => pageOf()?.send('studio-chat-models-changed', models),
+  });
   // The message being written, kept per project until it is sent.
-  createChatDrafts({ root, handle });
+  createChatDrafts({ root, dirOf: chatDirOf, handle });
 
   /** Already aborted: what a project with no reply running is handed. */
   const nothingRunning = new AbortController();
   nothingRunning.abort();
+  // Each project's running Claude Code (`chatSessions.ts`).
+  const sessions = new Map<string, IChatSession>();
+  // Tune with AI: a chat of the same kind with a folder, a brief and a door
+  // of its own (`soundChat/soundChat.ts`), reached with its own key where a
+  // scene's chat is reached with its project's.
+  const sound = createSoundChat({
+    userDataDir,
+    pageOf,
+    handle,
+    signalOf: (key) =>
+      sessions.get(key)?.controller?.signal ?? nothingRunning.signal,
+    library,
+    version,
+    ...(logger ? { logger } : {}),
+  });
+  /**
+   * The chat the window is on: a tuning's while the sound chat's pane is in
+   * front, otherwise the open project's. One window shows one chat, so
+   * every action from it is on that one. The window names the tuning in
+   * front (`soundChatKeys.ts`); `true` from an older window is the
+   * general one.
+   */
+  let soundInFront: string | undefined;
+  handle('sound-chat-front', undefined, (on) => {
+    if (isSoundChatKey(on)) {
+      soundInFront = on;
+    } else {
+      soundInFront = on === true ? SOUND_CHAT_KEY : undefined;
+    }
+  });
+  const frontProject = (): TAgentProject =>
+    soundInFront
+      ? { ok: true, id: soundInFront, folder: sound.folderOf(soundInFront) }
+      : agentProject();
+  // A tuning's folder is FluidEQ's own: never a scene from outside.
+  const sceneMustAsk = mustAsk
+    ? (projectId: string) => !isSoundChatKey(projectId) && mustAsk(projectId)
+    : undefined;
   const pictures = createChatPictures({
     root,
+    chatDirOf,
     pageOf,
     fromWindow,
-    project: agentProject,
+    projectAt: (folder) => agentProject(folder),
+    ownFolders,
     signalOf: (projectId) =>
       sessions.get(projectId)?.controller?.signal ?? nothingRunning.signal,
     door,
     version,
+    ...(sceneMustAsk ? { stillOutside: sceneMustAsk } : {}),
     ...(logger ? { logger } : {}),
   });
 
@@ -113,20 +273,95 @@ export const createStudioChat = ({
       entry,
       busy: isBusy(projectId),
     });
+    if (entry.kind === 'claude' && entry.state !== 'working') {
+      onReplyEnded?.(projectId);
+      sound.tuningOf(projectId)?.replyEnded();
+      // Once nothing more goes on in it (a queued message starts the next
+      // turn at once), the chat is FluidWallpapers' to write again.
+      setImmediate(() => {
+        if (!isBusy(projectId)) {
+          letGoOfChat(projectId);
+        }
+      });
+    }
   };
 
+  /**
+   * The chat as FluidWallpapers left it, when it wrote since: read again
+   * from disk, and its Claude Code ended, so the next message carries on the
+   * conversation as both apps left it rather than as this one remembers it.
+   */
+  const catchUp = (projectId: string) => {
+    if (!isBusy(projectId) && changedOnDisk(projectId)) {
+      chatSessions.end(projectId);
+      unload(projectId);
+    }
+  };
+
+  /**
+   * The chat taken for FluidEQ before a reply begins: false while another
+   * app answers in it, and nothing may be written to it.
+   */
+  const claimChat = (projectId: string, folder: string): boolean => {
+    const dir = chatDirOf(projectId);
+    try {
+      if (!takeChatLock(dir, APP).taken) {
+        return false;
+      }
+      holding.add(projectId);
+      markChat(dir, APP, folder);
+    } catch (error) {
+      logger?.warn(`The Studio's chat could not be taken: ${String(error)}`);
+      return false;
+    }
+    catchUp(projectId);
+    return true;
+  };
+
+  /** The chat let go of, for FluidWallpapers to write. */
+  const letGoOfChat = (projectId: string) => {
+    if (!holding.delete(projectId)) {
+      return;
+    }
+    try {
+      releaseChatLock(chatDirOf(projectId), APP);
+    } catch (error) {
+      logger?.warn(`The Studio's chat was not let go of: ${String(error)}`);
+    }
+  };
+
+  /**
+   * The projects with a message the member sent while the other app was
+   * answering in their chat, waiting to go the moment it ends.
+   */
+  const heldForOther = new Set<string>();
+
   const usage = createChatUsage({
-    root,
     contextOf: (projectId) => transcriptOf(projectId).context,
     setContext: (projectId, context) => {
       transcriptOf(projectId).context = context;
     },
+    // A reply running keeps it as it goes; a chat FluidWallpapers has
+    // written since is never written over for it.
+    saveContext: (projectId) => {
+      if (!isBusy(projectId) && !changedOnDisk(projectId)) {
+        save(projectId);
+      }
+    },
     send: (channel, payload) => pageOf()?.send(channel, payload),
-    ...(logger ? { logger } : {}),
   });
 
-  // The plan's usage, asked of Claude Code: of a chat's own process when one
-  // runs (`askUsage`), of one started for the question when none does.
+  const contextAsks = createContextAsks();
+  /** What fills a chat's window, asked of the Claude Code it is running on. */
+  const askContext = (projectId: string): Promise<void> => {
+    const session = sessions.get(projectId);
+    return session && !session.retiring
+      ? contextAsks.ask(projectId, session.process)
+      : Promise.resolve();
+  };
+
+  // The plan's usage, always asked of a Claude Code started for the question,
+  // which names the account it read it for (`planUsage.ts`).
   const usageRead = createUsageRead({
     executable: () => findClaudeCode(systemEnv()),
     start: (executable, args, cwd) =>
@@ -136,12 +371,15 @@ export const createStudioChat = ({
         windowsHide: true,
       }),
     cwd: root,
-    onUsage: (use) => usage.note(undefined, use),
+    onReading: (reading) => planUsage.reading(reading),
+    onEnded: () => planUsage.ended(),
   });
-  const askUsage = (child: ChildProcess) => {
-    child.stdin?.write(usageRequestLine());
-  };
-
+  const planUsage = createPlanUsage({
+    root,
+    read: usageRead.read,
+    send: (news) => pageOf()?.send('studio-chat-limits', news),
+    ...(logger ? { logger } : {}),
+  });
   const queue = createChatQueue((projectId, queued) =>
     pageOf()?.send('studio-chat-queue', { projectId, queued }),
   );
@@ -164,136 +402,158 @@ export const createStudioChat = ({
     save,
     saveWith,
     versionsOf: transcripts.versionsOf,
+    entriesOf: (projectId) => transcriptOf(projectId).entries,
     dropAsks: pictures.asks.drop,
+    isPublished,
+    galleryAt,
+    fetchMade: fetchMadeFromWeb,
   });
 
-  const start = (
-    projectId: string,
-    folder: string,
-    executable: string,
-    brief: string,
-    tools: { url: string; key: string } | undefined,
-    model: TStudioChatModel,
-    effort: TStudioChatEffort,
-  ): IChatSession => {
-    const child = launchClaudeCode({
-      own: path.join(root, encodeURIComponent(projectId)),
-      folder,
-      executable,
-      brief,
-      tools,
-      model,
-      effort,
-      sessionId: transcriptOf(projectId).sessionId,
-    });
-    const session: IChatSession = {
-      child,
-      folder,
-      model,
-      effort,
-      stopping: false,
-      sendingNow: false,
-    };
-    watchClaudeCode(
-      child,
-      (event) => {
-        if (event.type === 'session') {
-          const transcript = transcriptOf(projectId);
-          if (transcript.sessionId !== event.sessionId) {
-            transcript.sessionId = event.sessionId;
-            save(projectId);
-          }
-          return;
-        }
-        turns.onEvent(projectId, session, event);
-        // Each answer spent some of the plan: the card reads it again.
-        if (event.type === 'end') {
-          askUsage(child);
-        }
-        // A Claude Code that answered "signed out" holds the sign-in it
-        // started with, and a sign-in renewed since does not reach it: it
-        // ends, and the next message starts one that reads the sign-in
-        // afresh (the head said "Max plan" over a reply saying signed out).
-        if (event.type === 'end' && event.failure === 'signed-out') {
-          endProcessTree(child);
-        }
-      },
-      (use) => usage.note(projectId, use),
-      (failure, errors) => {
-        if (sessions.get(projectId) === session) {
-          sessions.delete(projectId);
-        }
-        if (session.reply && !session.stopping) {
-          logger?.warn(
-            `Claude Code ended in the middle of a Studio reply: ${errors.trim().slice(-400)}`,
-          );
-        }
-        turns.ended(projectId, session, failure);
-      },
+  // The copy of the skills the first version kept here: the chat loads
+  // them from what FluidEQ ships now.
+  try {
+    removeOldChatPlugin(root);
+  } catch (error) {
+    logger?.warn(
+      `The Studio chat's old copy of FluidEQ's skills was not removed: ${String(error)}`,
     );
-    sessions.set(projectId, session);
-    askUsage(child);
-    return session;
-  };
+  }
+  // The animations' own chats are gone (Ivan, 2026-11-10: "remove that
+  // second chat"); what they left on disk goes with them, once.
+  try {
+    const ownChats = createTranscripts(root);
+    removeAnimatorChats(
+      root,
+      (folderName) => ownChats.read(decodeURIComponent(folderName)).sessionId,
+    );
+  } catch (error) {
+    logger?.warn(
+      `The Studio's old animator chats were not all removed: ${String(error)}`,
+    );
+  }
+  // FluidEQ's chats from before they were shared, brought in by renaming:
+  // merged with FluidWallpapers' where it brought the same chat first. A
+  // chat FluidWallpapers is answering in now comes at a later start.
+  if (sharing) {
+    try {
+      const brought = bringChatsInto(root, shared, APP, {
+        folderOf,
+        ...(logger ? { logger } : {}),
+      });
+      if (brought.moved.length + brought.merged.length > 0) {
+        logger?.info(
+          `The Studio's chats are shared with FluidWallpapers now: ${brought.moved.length} moved, ${brought.merged.length} merged`,
+        );
+      }
+    } catch (error) {
+      logger?.warn(
+        `The Studio's chats were not brought into the shared chats: ${String(error)}`,
+      );
+    }
+  }
 
-  const failNow = (projectId: string, failure: TStudioChatFailure) => {
-    upsert(projectId, {
-      kind: 'claude',
-      id: randomUUID(),
-      text: '',
-      steps: [],
-      state: 'failed',
-      failure,
-    });
-    save(projectId);
-  };
+  // The Claude account signed in, followed from the first chat on: a switch
+  // ends the chats still on the account left (`chatSessions.switched`).
+  const accountSwitch = createAccountSwitch({
+    who: () => signedInAccount(),
+    folder: () => claudeConfigFolder(systemEnv()),
+    file: CREDENTIALS,
+    watch: watchFolder,
+    switched: () => chatSessions.switched(),
+  });
+
+  const chatSessions = createChatSessions({
+    root,
+    ownDirOf: (projectId) => path.join(root, chatFolderNameOf(projectId)),
+    resend: (projectId, folder, replyId, picks) => {
+      resendAfterRestart(projectId, folder, replyId, picks).catch(
+        (error: unknown) => {
+          logger?.warn(
+            `A Studio reply cut off by a restart was not sent again: ${String(error)}`,
+          );
+        },
+      );
+    },
+    // A reply left running across a restart writes on: the chat is ours.
+    onResumed: (projectId, folder) => {
+      claimChat(projectId, folder);
+    },
+    ...(sceneMustAsk ? { mustAsk: sceneMustAsk } : {}),
+    closedOf: (projectId) => sound.tuningOf(projectId),
+    following: accountSwitch.follow,
+    // What waited on a chat ended for a switch goes on, on the new account,
+    // as it would have on the old one; a chat answering again by then reads
+    // it at its next step.
+    retired: (projectId, folder) => {
+      if (isBusy(projectId)) {
+        return;
+      }
+      const waiting = queue.takeWaiting(projectId);
+      if (waiting.length > 0) {
+        dispatch(projectId, folder, waiting).catch((error: unknown) => {
+          logger?.warn(
+            `What waited in a Studio chat did not go on after the Claude account changed: ${String(error)}`,
+          );
+        });
+      }
+    },
+    offered: (model) => isStudioChatModelOffered(claudeModels.known(), model),
+    refuse: claudeModels.refuse,
+    sessions,
+    launcher,
+    transcriptOf,
+    save,
+    upsert,
+    turns,
+    queue,
+    pictures,
+    noteUsage: (projectId, use) => {
+      usage.note(projectId, use);
+      if (use.type === 'filling') {
+        contextAsks.settled(projectId);
+      } else if (
+        use.type === 'context' &&
+        transcriptOf(projectId).context?.parts === undefined
+      ) {
+        // A conversation's first message, or the one after it was compacted:
+        // its window and what fills it, without waiting for the reply's end.
+        askContext(projectId).catch(() => undefined);
+      }
+    },
+    answered: (projectId) => {
+      planUsage.answered();
+      askContext(projectId).catch(() => undefined);
+    },
+    gone: contextAsks.settled,
+    skills: () => {
+      const dir = shippedPluginDir();
+      try {
+        const shipped = readShippedSkills(dir);
+        return shipped.length > 0
+          ? { dir, digest: skillsDigest(shipped) }
+          : undefined;
+      } catch (error) {
+        logger?.warn(
+          `FluidEQ's agent skills could not be read for the chat: ${String(error)}`,
+        );
+        return undefined;
+      }
+    },
+    ...(logger ? { logger } : {}),
+  });
+  const { sessionFor } = chatSessions;
+
+  const { sceneChat } = createChatTargets(frontProject);
 
   /**
-   * The project's Claude Code, running on the picks given: the one running
-   * when they match, else a new one on the same conversation; undefined,
-   * with the chat told, when Claude Code is not installed.
+   * Which view the member's stage shows, written to Claude after their words
+   * and never shown as theirs (`stageViewLine`): "look at this" then names a
+   * view without the AI having to ask (Ivan, 2026-11-12).
    */
-  const sessionFor = async (
-    projectId: string,
-    folder: string,
-    picks: Pick<IChatMessage, 'brief' | 'model' | 'effort'>,
-  ): Promise<IChatSession | undefined> => {
-    const executable = findClaudeCode(systemEnv());
-    if (!executable) {
-      failNow(projectId, 'missing');
-      return undefined;
-    }
-    const running = sessions.get(projectId);
-    // A model or an effort is fixed for a Claude Code process: a new pick
-    // ends the one running and starts another on the same conversation.
-    if (
-      running &&
-      running.model === picks.model &&
-      running.effort === picks.effort
-    ) {
-      return running;
-    }
-    if (running) {
-      sessions.delete(projectId);
-      endProcessTree(running.child);
-    }
-    let tools: { url: string; key: string } | undefined;
-    try {
-      tools = await pictures.address();
-    } catch (error) {
-      // Claude still answers; it cannot look, hear or make pictures.
-      logger?.warn(`The Studio chat's tools did not open: ${String(error)}`);
-    }
-    return start(
-      projectId,
-      folder,
-      executable,
-      picks.brief,
-      tools,
-      picks.model,
-      picks.effort,
-    );
-  };
+  const stageView = (projectId: string) =>
+    door.shapeNow && !isSoundChatKey(projectId)
+      ? [{ words: stageViewLine(door.shapeNow()) }]
+      : [];
 
   /**
    * Messages to Claude, now, as one turn: each shown as the member wrote it,
@@ -308,10 +568,19 @@ export const createStudioChat = ({
     if (!latest) {
       return;
     }
+    // FluidWallpapers is answering in this chat: the messages wait, shown in
+    // the queue, and go once its reply ends (`watchChat`).
+    if (!claimChat(projectId, folder)) {
+      messages.forEach((message) => turns.queueMessage(projectId, message));
+      heldForOther.add(projectId);
+      return;
+    }
     turns.show(projectId, messages);
     const session = await sessionFor(projectId, folder, latest);
     if (session) {
-      turns.begin(projectId, session, messages);
+      turns.begin(projectId, session, [...messages, ...stageView(projectId)]);
+    } else {
+      letGoOfChat(projectId);
     }
   };
 
@@ -320,37 +589,122 @@ export const createStudioChat = ({
    * Claude can go on without running out of room. Shown as a reply with
    * one step, sized before and after, and nothing sent in the member's name.
    */
-  const compact = async (raw: unknown): Promise<void> => {
-    const project = agentProject();
+  const compact = async (
+    chat: IChatTarget | undefined,
+    raw: unknown,
+  ): Promise<void> => {
+    await chatSessions.ready;
     const picks = readChatPicks(raw);
-    if (!project.ok || !picks || isBusy(project.id)) {
+    if (!chat || !picks || isBusy(chat.key)) {
       return;
     }
-    if (transcriptOf(project.id).entries.length === 0) {
+    if (
+      transcriptOf(chat.key).entries.length === 0 ||
+      !claimChat(chat.key, chat.folder)
+    ) {
       return;
     }
-    const session = await sessionFor(project.id, project.folder, picks);
+    const session = await sessionFor(chat.key, chat.folder, picks);
     if (session) {
-      turns.begin(project.id, session, [{ words: '/compact' }]);
+      turns.begin(chat.key, session, [{ words: '/compact' }]);
+    } else {
+      letGoOfChat(chat.key);
     }
+  };
+
+  /**
+   * What fills the open chat's window, for its ring pressed: asked of the
+   * Claude Code it runs on. A chat none runs on says what was last read of
+   * it, and where nothing ever was, its Claude Code is started as its next
+   * message would start it.
+   */
+  const readContext = async (
+    chat: IChatTarget | undefined,
+    raw: unknown,
+  ): Promise<void> => {
+    await chatSessions.ready;
+    const picks = readChatPicks(raw);
+    if (!chat || !picks) {
+      return;
+    }
+    const { context, entries } = transcriptOf(chat.key);
+    if (
+      !sessions.has(chat.key) &&
+      (context?.parts !== undefined ||
+        entries.length === 0 ||
+        elsewhere(chat.key) !== undefined ||
+        !findClaudeCode(systemEnv()) ||
+        !(await sessionFor(chat.key, chat.folder, picks)))
+    ) {
+      return;
+    }
+    await askContext(chat.key);
+  };
+
+  /**
+   * The publish dialog met a publication with no note, a first version as
+   * much as an update: the scene's chat asked to write it, on the member's picks, as FluidEQ and not in their name.
+   * True when the ask went; false with nothing to ask (no conversation yet,
+   * Claude Code missing) or a reply running, whose end asks by itself.
+   */
+  const askForNote = async (
+    chat: IChatTarget | undefined,
+    raw: unknown,
+  ): Promise<boolean> => {
+    await chatSessions.ready;
+    const picks = readChatPicks(raw);
+    if (!chat || !picks || isBusy(chat.key)) {
+      return false;
+    }
+    // The dialog's own ask, as it opens, never starts a scene's first
+    // conversation unbidden. The member's press does: refused on a scene
+    // whose chat was still empty, "Write with AI" did nothing at all and
+    // said nothing (Ivan, 2026-11-19, on Aurora: "write with AI is not
+    // working").
+    if (transcriptOf(chat.key).entries.length === 0 && !readNotePressed(raw)) {
+      return false;
+    }
+    if (!claimChat(chat.key, chat.folder)) {
+      return false;
+    }
+    const session = await sessionFor(chat.key, chat.folder, picks);
+    const translation = readNoteTranslation(raw);
+    const asked = session
+      ? turns.askForNote(
+          chat.key,
+          session,
+          translation,
+          readNoteFirst(raw),
+          readNoteCategories(raw),
+        )
+      : false;
+    if (!asked) {
+      letGoOfChat(chat.key);
+    }
+    return asked;
   };
 
   /**
    * A message from the window: sent now, with anything a failure left
    * waiting, or queued for Claude to read at its next step.
    */
-  const send = async (raw: unknown): Promise<void> => {
+  const send = async (
+    chat: IChatTarget | undefined,
+    raw: unknown,
+  ): Promise<void> => {
+    // A chat still being taken up after a restart is busy, and a message
+    // to it waits in its queue like any other.
+    await chatSessions.ready;
     const message = readChatMessage(raw);
-    const project = agentProject();
-    if (!message || !project.ok) {
+    if (!message || !chat) {
       return;
     }
-    if (isBusy(project.id)) {
-      turns.queueMessage(project.id, message);
+    if (isBusy(chat.key)) {
+      turns.queueMessage(chat.key, message);
       return;
     }
-    await dispatch(project.id, project.folder, [
-      ...queue.takeWaiting(project.id),
+    await dispatch(chat.key, chat.folder, [
+      ...queue.takeWaiting(chat.key),
       message,
     ]);
   };
@@ -362,31 +716,84 @@ export const createStudioChat = ({
    * here, so the message goes on its own rather than being typed again. On
    * a Claude Code started afresh, which reads the sign-in as it is now.
    */
-  const retry = async (raw: unknown): Promise<void> => {
-    const project = agentProject();
+  const retry = async (
+    chat: IChatTarget | undefined,
+    raw: unknown,
+  ): Promise<void> => {
+    await chatSessions.ready;
     const picks = readChatPicks(raw);
-    if (!project.ok || !picks || isBusy(project.id)) {
+    if (!chat || !picks || isBusy(chat.key)) {
       return;
     }
-    const transcript = transcriptOf(project.id);
+    if (!claimChat(chat.key, chat.folder)) {
+      return;
+    }
+    const transcript = transcriptOf(chat.key);
     const again = retryOf(transcript.entries);
     if (!again) {
+      letGoOfChat(chat.key);
       return;
     }
-    const stale = sessions.get(project.id);
-    if (stale) {
-      sessions.delete(project.id);
-      endProcessTree(stale.child);
-    }
-    const session = await sessionFor(project.id, project.folder, picks);
+    chatSessions.end(chat.key);
+    const session = await sessionFor(chat.key, chat.folder, picks);
     if (!session) {
+      letGoOfChat(chat.key);
       return;
     }
     const at = transcript.entries.findIndex(({ id }) => id === again.replyId);
     if (at !== -1) {
       transcript.entries.splice(at, 1);
     }
-    turns.begin(project.id, session, again.messages, again.replyId);
+    turns.begin(
+      chat.key,
+      session,
+      [...again.messages, ...stageView(chat.key)],
+      again.replyId,
+    );
+  };
+
+  /**
+   * A reply a restart of main cut off - its Claude Code ended in the middle
+   * of it - answered again in its place, once, on the member's words before
+   * it and the picks its Claude Code was started with: the member asked
+   * once and is answered without asking again. Not while the chat answers
+   * something else, nor once the member has written since.
+   */
+  const resendAfterRestart = async (
+    projectId: string,
+    folder: string,
+    replyId: string,
+    picks: Pick<IChatMessage, 'brief' | 'model' | 'effort'>,
+  ): Promise<void> => {
+    await chatSessions.ready;
+    if (
+      isBusy(projectId) ||
+      !resendOf(transcriptOf(projectId).entries, replyId) ||
+      !claimChat(projectId, folder)
+    ) {
+      return;
+    }
+    const session = await sessionFor(projectId, folder, picks);
+    // The member may have written while it was being opened: theirs goes.
+    const again = resendOf(transcriptOf(projectId).entries, replyId);
+    if (!session || !again || isBusy(projectId)) {
+      if (!isBusy(projectId)) {
+        letGoOfChat(projectId);
+      }
+      return;
+    }
+    const transcript = transcriptOf(projectId);
+    transcript.entries = transcript.entries.filter(({ id }) => id !== replyId);
+    turns.begin(
+      projectId,
+      session,
+      [...again.messages, ...stageView(projectId)],
+      replyId,
+      'sent-again',
+    );
+    logger?.info(
+      `The Studio chat for ${projectId} sent its message again: a restart cut its reply off.`,
+    );
   };
 
   /**
@@ -394,43 +801,107 @@ export const createStudioChat = ({
    * reads what waits next (`chatTurns.ts`); with none, what waits goes as
    * a message of its own.
    */
-  const sendNow = async (raw: unknown): Promise<void> => {
-    const project = agentProject();
+  const sendNow = async (
+    chat: IChatTarget | undefined,
+    raw: unknown,
+  ): Promise<void> => {
+    await chatSessions.ready;
     const picks = readChatPicks(raw);
-    if (!project.ok || !picks) {
+    if (!chat || !picks) {
       return;
     }
-    const session = sessions.get(project.id);
-    if (session && turns.sendNow(project.id, session)) {
+    const session = sessions.get(chat.key);
+    if (session && turns.sendNow(chat.key, session)) {
       return;
     }
-    if (isBusy(project.id)) {
+    if (isBusy(chat.key)) {
       return;
     }
-    const waiting = queue.takeWaiting(project.id);
+    const waiting = queue.takeWaiting(chat.key);
     if (waiting.length > 0) {
-      await dispatch(project.id, project.folder, waiting);
+      await dispatch(chat.key, chat.folder, waiting);
     }
   };
 
-  const activeChat = (): IStudioChat | undefined => {
-    const project = agentProject();
-    if (!project.ok) {
-      return undefined;
+  const { chatOf, setPicks } = createChatShown({
+    transcriptOf,
+    save,
+    saveWith,
+    replyOf: (projectId) => sessions.get(projectId)?.reply,
+    isBusy,
+    standingAsk: pictures.asks.standing,
+    queuedOf: queue.list,
+  });
+  /** The project whose shared chat folder is watched, while the window shows it. */
+  let watching: { projectId: string; watcher: fs.FSWatcher } | undefined;
+  let noticed = false;
+
+  /**
+   * The open chat's shared folder watched, never polled: when
+   * FluidWallpapers writes the chat, or takes it or lets it go, the window
+   * loads it again (`studio-chat-shared`), so what its reply says shows here
+   * as it goes. A message sent meanwhile goes once its reply ends.
+   */
+  const watchChat = (projectId: string, folder: string) => {
+    if (!sharing || watching?.projectId === projectId) {
+      return;
     }
-    const { entries, context } = transcriptOf(project.id);
-    // The reply being written joins the transcript only when it ends.
-    const reply = sessions.get(project.id)?.reply;
-    const ask = pictures.asks.standing(project.id);
-    const queued = queue.list(project.id);
-    return {
-      projectId: project.id,
-      entries: reply ? [...entries, { ...reply }] : entries,
-      busy: isBusy(project.id),
-      ...(ask ? { ask } : {}),
-      ...(queued.length ? { queued } : {}),
-      ...(context ? { context } : {}),
-    };
+    watching?.watcher.close();
+    watching = undefined;
+    const dir = chatDirOf(projectId);
+    try {
+      fs.mkdirSync(dir, { recursive: true });
+      const watcher = fs.watch(dir, (_event, name) => {
+        if ((name !== CHAT_FILE && name !== CHAT_LOCK_FILE) || noticed) {
+          return;
+        }
+        // One look for the burst of events a single write makes.
+        noticed = true;
+        setImmediate(() => {
+          noticed = false;
+          if (isBusy(projectId) || holding.has(projectId)) {
+            return;
+          }
+          pageOf()?.send('studio-chat-shared', { projectId });
+          if (heldForOther.has(projectId) && !elsewhere(projectId)) {
+            heldForOther.delete(projectId);
+            const waiting = queue.takeWaiting(projectId);
+            if (waiting.length > 0) {
+              dispatch(projectId, folder, waiting).catch((error: unknown) => {
+                logger?.warn(
+                  `A message that waited for FluidWallpapers was not sent: ${String(error)}`,
+                );
+              });
+            }
+          }
+        });
+      });
+      watcher.on('error', () => {
+        watcher.close();
+        if (watching?.watcher === watcher) {
+          watching = undefined;
+        }
+      });
+      watching = { projectId, watcher };
+    } catch (error) {
+      logger?.warn(`The Studio's shared chat is not watched: ${String(error)}`);
+    }
+  };
+
+  /**
+   * The open project's chat as the window shows it: read again first when
+   * FluidWallpapers wrote it since, and saying so while it answers in it.
+   */
+  const activeChat = () => {
+    const chat = sceneChat();
+    if (!chat) {
+      return chatOf(chat);
+    }
+    watchChat(chat.key, chat.folder);
+    catchUp(chat.key);
+    const shown = chatOf(chat);
+    const other = holding.has(chat.key) ? undefined : elsewhere(chat.key);
+    return shown && other ? { ...shown, elsewhere: other } : shown;
   };
 
   /**
@@ -439,22 +910,26 @@ export const createStudioChat = ({
    * dropped, so it is read from disk again.
    */
   const letGo = (projectId: string) => {
-    const session = sessions.get(projectId);
-    if (session) {
-      sessions.delete(projectId);
-      endProcessTree(session.child);
-    }
+    sound.tuningOf(projectId)?.forget();
+    chatSessions.end(projectId);
     unload(projectId);
     pictures.asks.forget(projectId);
+    pictures.close(projectId).catch(() => undefined);
     queue.clear(projectId);
+    heldForOther.delete(projectId);
+    letGoOfChat(projectId);
   };
 
   const past = createPastChats({
     root,
+    dirOf: chatDirOf,
     transcripts,
-    agentProject,
+    agentProject: frontProject,
     fromWindow,
-    isBusy,
+    // A chat FluidWallpapers is answering in is not put aside for another,
+    // nor replaced.
+    isBusy: (projectId) =>
+      isBusy(projectId) || elsewhere(projectId) !== undefined,
     letGo,
     activeChat,
     ...(logger ? { logger } : {}),
@@ -462,15 +937,29 @@ export const createStudioChat = ({
 
   registerChatHandlers({
     handle,
-    agentProject,
+    models: claudeModels.list,
+    signedIn: () => {
+      claudeModels.refresh();
+      accountSwitch.check();
+    },
+    agentProject: frontProject,
+    restored: (projectId) => {
+      sound
+        .tuningOf(projectId)
+        ?.restored()
+        .catch(() => undefined);
+    },
     isBusy,
     activeChat,
-    send,
-    compact,
-    retry,
+    setPicks: (raw) => setPicks(sceneChat(), raw),
+    send: (raw) => send(sceneChat(), raw),
+    compact: (raw) => compact(sceneChat(), raw),
+    readContext: (raw) => readContext(sceneChat(), raw),
+    askForNote: (raw) => askForNote(sceneChat(), raw),
+    retry: (raw) => retry(sceneChat(), raw),
     unqueue: (projectId, id) =>
       turns.unqueue(projectId, sessions.get(projectId), id),
-    sendNow,
+    sendNow: (raw) => sendNow(sceneChat(), raw),
     stop: (projectId) => {
       const session = sessions.get(projectId);
       if (session) {
@@ -479,34 +968,30 @@ export const createStudioChat = ({
     },
     entriesOf: (projectId) => transcriptOf(projectId).entries,
     versionsOf: transcripts.versionsOf,
-    // The card shows the last reading at once and asks for a new one, which
-    // reaches it as a report.
-    limits: () => {
-      const running = sessions.values().next().value;
-      if (running) {
-        askUsage(running.child);
-      } else {
-        usageRead.read();
-      }
-      return usage.limits();
-    },
+    // The card shows the account's last reading at once and, past the
+    // minute, asks for a new one, which reaches it as news.
+    limits: planUsage.ask,
   });
 
   return {
+    /**
+     * The member trusted a scene from outside FluidEQ: its waiting card is
+     * one of their own now. Its next question in this reply asks as one of
+     * theirs too (`chatSessions.ts`), and its next reply runs on their own
+     * Claude Code rules.
+     */
+    trusted: (projectId: string) => pictures.asks.trusted(projectId),
     dispose: () => {
+      watching?.watcher.close();
+      watching = undefined;
+      [...holding].forEach(letGoOfChat);
       chatWindow.dispose();
+      accountSwitch.dispose();
       usageRead.dispose();
       pictures.dispose().catch(() => undefined);
       past.dispose();
-      // A reply FluidEQ's closing cuts short is kept as it stood, stopped,
-      // with any version it had made, so the chat opens on it next time
-      // and can carry on from there.
-      sessions.forEach((session, projectId) => {
-        session.stopping = true;
-        turns.ended(projectId, session, 'crashed');
-        endProcessTree(session.child);
-      });
-      sessions.clear();
+      chatSessions.dispose();
+      sound.dispose().catch(() => undefined);
     },
   };
 };

@@ -1,0 +1,230 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'color' as *;
+@use 'theme' as *;
+@use 'rangeFace' as face;
+@use 'rangeScale' as scale;
+
+// THE CONTROLS PICKER'S PICTURES (`SliderArt`, `KnobArt`): a slider and a
+// dial drawn by the app's own drawings, at the size the place gives them:
+// the picker's tiles and sample, and the menu's row (`ControlsPicker.scss`).
+
+// *** A slider, as a picture **************************************************
+//
+// A rail, the fill from its middle to the handle, and the handle at the
+// size it has on the EQ page, standing on the travel the way a slider's
+// does: its centre from half a handle above the foot to half a handle under
+// the head (`SliderArt`).
+.slider-art {
+  @include face.face;
+
+  // The round handle's box; the fader cap's below.
+  --art-thumb: 24px;
+  --art-across: 24px;
+  --cap-c: #{$secondary-default};
+  // The rail's own colour is the handle's, and its figures the EQ page's
+  // own unless a Store handle brings a rail (`controlsPackCss.ts`).
+  --rail-c: var(--cap-c);
+  --rail-w: 2px;
+  --rail-bg: color-mix(in srgb, #{$edge-tint} 24%, transparent);
+  --rail-edge: none;
+  --rail-fill-w: 4px;
+  --rail-fill-stops: var(--rail-c), var(--rail-c);
+
+  // The handle's centre, from the rail's foot.
+  --art-centre: calc(
+    var(--art-thumb) / 2 + var(--art-at) * (100% - var(--art-thumb))
+  );
+
+  position: relative;
+  display: block;
+  width: var(--art-slot, 38px);
+  height: var(--art-length, 84px);
+  flex: none;
+
+  // How a size grows each picture across is its OWN handle's way, not the
+  // way of the handle the window wears: a round one the same both ways, a
+  // fader cap by two fifths (`SliderCaps.scss`). Read from the root, as the
+  // sliders read it, every picture took the worn handle's: with a fader cap
+  // worn and a size chosen, the round ones were drawn as ovals, and with a
+  // round one worn the caps were slabs (Ivan, 2026-12-11: "fix in preview,
+  // sometimes they get stretched out").
+  --handle-size-across: var(--handle-size, 1);
+
+  &--rect {
+    --art-thumb: 20px;
+    --art-across: 34px;
+    --handle-size-across: calc(1 + (var(--handle-size, 1) - 1) * 0.4);
+  }
+}
+
+:root[data-window-ink='dark'] .slider-art {
+  @include face.face-on-light;
+}
+
+.slider-art__groove,
+.slider-art__fill {
+  position: absolute;
+  left: 50%;
+  border-radius: $radius-pill;
+}
+
+// The scale and the mark at 0 dB, the EQ page's own drawing
+// (`_rangeScale.scss`) in the rail's own style, where a picture has the
+// room to be a whole band: the sample. A tile and the menu's row show the
+// handle on its rail and no more.
+.slider-art__ticks,
+.slider-art__zero {
+  position: absolute;
+  left: 50%;
+  display: none;
+  translate: -50% 0;
+}
+
+.slider-art__ticks {
+  // The track's length, by which the finest marks are switched.
+  --range-length: var(--art-length, 84px);
+
+  top: calc(var(--art-thumb) / 2);
+  bottom: calc(var(--art-thumb) / 2);
+
+  @include scale.ticks;
+}
+
+.slider-art__zero {
+  top: calc(50% - var(--rail-zero-h, 2px) / 2);
+
+  @include scale.zero;
+}
+
+// The EQ page's rail and its fill, twice the rail's width (`RangeInput.scss`).
+.slider-art__groove {
+  top: 0;
+  bottom: 0;
+  width: var(--rail-w);
+  margin-left: calc(var(--rail-w) / -2);
+  background: var(--rail-bg);
+  box-shadow: var(--rail-edge);
+}
+
+.slider-art__fill {
+  top: calc(100% - max(50%, var(--art-centre)));
+  bottom: min(50%, var(--art-centre));
+  width: var(--rail-fill-w);
+  margin-left: calc(var(--rail-fill-w) / -2);
+  background: linear-gradient(90deg, var(--rail-fill-stops));
+}
+
+// At the listener's own size (`--handle-size`, `SliderCaps.scss`), about its
+// centre and never wider than its picture.
+.slider-art__cap {
+  box-sizing: border-box;
+  padding: 0;
+  border: 0;
+  border-radius: $radius-2xs;
+  background: none;
+  box-shadow: none;
+  pointer-events: none;
+
+  // The app's own two handles are drawn on these (below), laid over the
+  // cap's box. Left out when the Store's handles took their drawings away,
+  // the round handle shrank to a dot and the fader cap to a line.
+  &::before,
+  &::after {
+    position: absolute;
+    box-sizing: border-box;
+  }
+
+  --cap-w: min(calc(var(--art-across) * var(--handle-size-across, 1)), 100%);
+
+  position: absolute;
+  bottom: calc(
+    var(--art-at) * (100% - var(--art-thumb)) - var(--art-thumb) *
+      (var(--handle-size, 1) - 1) / 2
+  );
+  left: 50%;
+  width: var(--cap-w);
+  height: calc(var(--art-thumb) * var(--handle-size, 1));
+  margin-left: calc(var(--cap-w) / -2);
+}
+
+// THE FIRST TWO, UPRIGHT. On the EQ page the round handle and the fader cap
+// are the slider's own handle, drawn a quarter turn from the screen
+// (`RangeInput.scss`, `FrequencyBand.scss`), which only a slider has. These
+// are those two drawings turned back: the same layers, sizes and colours,
+// with every "to the right" of the handle's read as "up".
+.slider-art__cap--round {
+  border-radius: 50%;
+
+  &::before {
+    inset: 0;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle, var(--cap-c) 0 17%, transparent calc(17% + 1px)),
+      radial-gradient(circle at 50% 28%, rgba($white, 0.24), transparent 62%),
+      var(--range-cap-body);
+    // The handle's own ring, shadow and light, as the page draws them.
+    box-shadow:
+      0 0 0 2px var(--cap-c),
+      0 4px 10px rgba($black, 0.5),
+      0 0 12px color-mix(in srgb, var(--cap-c) 45%, transparent);
+    content: '';
+  }
+}
+
+.slider-art__cap--rect::before {
+  inset: 0;
+  border: 1px solid var(--range-edge);
+  border-radius: $radius-2xs;
+  background:
+    linear-gradient(
+        180deg,
+        transparent calc(50% - 1px),
+        var(--cap-c) calc(50% - 1px) calc(50% + 1px),
+        transparent calc(50% + 1px)
+      )
+      center / calc(100% - 12px) 100% no-repeat,
+    linear-gradient(
+        180deg,
+        transparent calc(50% - 3px),
+        var(--range-frame) calc(50% - 3px) calc(50% + 3px),
+        transparent calc(50% + 3px)
+      )
+      center / calc(100% - 8px) 100% no-repeat,
+    linear-gradient(
+        180deg,
+        transparent 2px,
+        color-mix(in oklab, var(--range-edge) 45%, transparent) 2px 3px,
+        transparent 3px calc(100% - 3px),
+        color-mix(in oklab, var(--range-edge) 45%, transparent) calc(100% - 3px)
+          calc(100% - 2px),
+        transparent calc(100% - 2px)
+      )
+      center / calc(100% - 10px) 100% no-repeat,
+    linear-gradient(0deg, var(--range-face-foot), var(--range-face-top));
+  content: '';
+}
+
+// One crisp pixel under it on a light window, as the page's
+// (`FrequencyBand.scss`).
+:root[data-window-ink='dark'] .slider-art__cap--rect::before {
+  box-shadow: 0 1px 1px color-mix(in srgb, $black 18%, transparent);
+}
+
+// *** A dial, as a picture ****************************************************
+//
+// The app's knob in the chosen drawing (`KnobArt`), at the size the place
+// gives it. The wrapper is the knob's own, so everything inside scales with
+// it; only what makes it a control is taken back.
+.knob.knob-art {
+  display: block;
+  width: var(--knob-art-size, 40px);
+  height: var(--knob-art-size, 40px);
+  flex: none;
+  cursor: inherit;
+  touch-action: auto;
+}

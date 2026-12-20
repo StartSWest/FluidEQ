@@ -74,6 +74,25 @@ const rules = (css: string, within: string[] = []): IBlock[] => {
 
 const all = rules(compiled);
 
+/** A rule's selectors, one per top-level comma: one inside `:is()` is its own. */
+const selectorsOf = (prelude: string): string[] => {
+  const found: string[] = [];
+  let depth = 0;
+  let from = 0;
+  [...prelude].forEach((letter, at) => {
+    if (letter === '(') {
+      depth += 1;
+    } else if (letter === ')') {
+      depth -= 1;
+    } else if (letter === ',' && depth === 0) {
+      found.push(prelude.slice(from, at));
+      from = at + 1;
+    }
+  });
+  found.push(prelude.slice(from));
+  return found.map((each) => each.replace(/\s+/g, ' ').trim());
+};
+
 /** The value of `property` in the last rule whose selector is exactly `selector`. */
 const declared = (
   selector: string,
@@ -82,7 +101,7 @@ const declared = (
 ): string | undefined => {
   const matches = all.filter(
     (rule) =>
-      rule.prelude.split(',').some((part) => part.trim() === selector) &&
+      selectorsOf(rule.prelude).includes(selector) &&
       (inside
         ? rule.within.some((query) => inside.test(query))
         : rule.within.length === 0),
@@ -155,14 +174,18 @@ describe('the row under the EQ bands', () => {
   });
 
   it('grows the grid to the panel so the bands can give way', () => {
+    // The EQ page's scroller and the graph card's under every other page,
+    // which shows the same bands (`GraphCardEqPanel`).
     const grid =
-      '.workspace-tab-panel--eq .workspace-tab-panel__scroll > .main-content';
+      ':is(.workspace-tab-panel--eq .workspace-tab-panel__scroll, .graph-card-panel__scroll) > .main-content';
     expect(declared(grid, 'flex')).toBe('1 0 0');
-    expect(declared(grid, 'align-content')).toBe('start');
-    // A floor-length band and a ceiling-length one, each with the 114px of
+    // A pane taller than the bands leaves its room above and below them, not
+    // in the tracks: the bands keep one height and centre (2026-11-17).
+    expect(declared(grid, 'align-content')).toBe('center');
+    // One row, the bands': the selected band's editor is a popover over the
+    // panel since 2026-11-16 and takes none. A floor-length band and a
+    // ceiling-length one (340px since 2026-11-17), each with the 114px of
     // caption, arrows and readout a band carries around its track.
-    expect(declared(grid, 'grid-template-rows')).toBe(
-      'minmax(186px, 378px) auto',
-    );
+    expect(declared(grid, 'grid-template-rows')).toBe('minmax(186px, 454px)');
   });
 });

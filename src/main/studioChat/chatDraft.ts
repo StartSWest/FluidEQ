@@ -43,7 +43,7 @@ const DRAFT_FILE = 'draft.json';
 const STAGE_FILE = 'draft-stage.jpg';
 /** A project id is a UUID (`studioProjects.ts`): nothing else names a folder. */
 const PROJECT_ID = /^[a-f0-9-]{36}$/;
-/** The stage is drawn at 1280x720 (`STUDIO_AGENT_SHAPES.wide`): a few hundred kB. */
+/** The stage is drawn at 1280x720 (`STUDIO_AGENT_SHAPES['full-screen']`): a few hundred kB. */
 const MAX_STAGE_BYTES = 4 * 1024 * 1024;
 const isJpeg = (bytes: Uint8Array) =>
   bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
@@ -53,12 +53,18 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 
 interface IChatDraftsDeps {
   root: string;
+  /** Each project's chat folder; under `root` by the project's id when left out. */
+  dirOf?: (projectId: string) => string;
   handle: ReturnType<typeof createChatWindow>['handle'];
 }
 
-const createChatDrafts = ({ root, handle }: IChatDraftsDeps) => {
+const createChatDrafts = ({
+  root,
+  dirOf = (projectId) => path.join(root, encodeURIComponent(projectId)),
+  handle,
+}: IChatDraftsDeps) => {
   const fileOf = (projectId: string, name: string) =>
-    path.join(root, encodeURIComponent(projectId), name);
+    path.join(dirOf(projectId), name);
 
   /** The file made to hold `contents`, or removed for none. */
   const put = (file: string, contents: string | Uint8Array | undefined) =>

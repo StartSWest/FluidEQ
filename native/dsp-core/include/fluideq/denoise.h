@@ -211,8 +211,33 @@ int feq_denoise_load_voice_model(FeqDenoise* denoise,
 
 void feq_denoise_reset(FeqDenoise* denoise);
 
+/**
+ * Whether the next voice-model load keeps the low-lag margin: one device
+ * block of finished hops instead of four, about 20 ms instead of 50 at
+ * 48 kHz in 10 ms blocks. A mic is always low lag (Ivan, 2026-11-20); a
+ * late hop already passes dry, so the cost of the short margin on a
+ * loaded machine is a moment of uncleaned voice, never a gap.
+ */
+void feq_denoise_set_low_latency(FeqDenoise* denoise, int low_latency);
+
 /** At a quiescent block boundary; no allocation. Refuses incompatible histories. */
 int feq_denoise_transfer_state(FeqDenoise* prepared, FeqDenoise* previous);
+
+/**
+ * Whether `feq_denoise_transfer_state` would carry everything across,
+ * the voice cleaner's runtime included. Read-only; any thread that owns
+ * neither stream's audio callback, or that callback itself.
+ */
+int feq_denoise_can_transfer_state(const FeqDenoise* prepared,
+                                   const FeqDenoise* previous);
+
+/**
+ * The voice cleaner's late blocks since this restoration started (carried
+ * over by `feq_denoise_transfer_state`), and the finished hops its worker is
+ * given ahead of each block - 0 while no cleaner runs. Any thread.
+ */
+uint32_t feq_denoise_voice_late(const FeqDenoise* denoise);
+uint32_t feq_denoise_voice_hops(const FeqDenoise* denoise);
 
 /**
  * One block, in place. Planar, `channels` pointers.

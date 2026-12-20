@@ -50,6 +50,29 @@ export const SCENE_DAYLIGHT_DECLARATION = JSON.stringify(
   SCENE_DAYLIGHT_CONTROL,
 );
 
+/**
+ * NIGHT IS BLACK: the most the background of a scene's picture may measure
+ * at Daylight 0 in silence, in percent of full brightness, where the
+ * background is the darkest 60% of the picture and a pixel is as bright as
+ * its brightest channel (`main/studioAgent/darkLevel.ts`, which measures it
+ * for the member's AI on every look).
+ *
+ * Ivan, 2026-11-11: "all scenes I build always make night at 0 too light; it
+ * needs to be fully black look, as dark as the night". The number is read
+ * off FluidEQ's own forty scenes, each drawn on the GPU that day at Daylight
+ * 0 in silence at the graph's shape. Twelve have a night that is black, with
+ * only what gives off light bright, and measure 0.8 to 5.9: Prism Bloom 0.8,
+ * Ember 1.8, Laser 2.0, Fireflies 2.9, Aurora 3.2, Eclipse 3.9, Singularity
+ * 4.0, Galaxy 4.3, Coral 5.1, Truss 5.3, Neon Horizon 5.6, Chrome 5.9. The
+ * other twenty-eight run from 6.8 to 21.8 without a gap, and the further up
+ * the plainer the wash: Storm's grey sky 7.4, Glacier's blue 14.6, Alpine's
+ * moonlit range 16.9 (his "night needs to be darker dude sea and sky"),
+ * Lantern Lake's purple sky 17.0, Dunes 21.8. 6 is the line just above the
+ * black ones. It is a judgement of where black ends, not a break in the
+ * numbers, and it is his to move.
+ */
+export const NIGHT_BACKGROUND_MOST = 6;
+
 /** `value` held to the time of day's own range. */
 export const clampDaylight = (value: number): number =>
   Math.min(SCENE_DAYLIGHT_MAX, Math.max(SCENE_DAYLIGHT_MIN, value));

@@ -32,6 +32,8 @@ import { execFile } from 'child_process';
 import { existsSync } from 'fs';
 import path from 'path';
 import log from 'electron-log';
+import { BESIDE_SETUP_REFUSAL, isBesideCopy } from './besideCopy';
+import { startHelper } from './helperSpawn';
 import { IFluidEngineEndpoint } from '../common/audioEngine';
 import { windowsAudioRestarted } from './windowsAudioRestarts';
 
@@ -52,6 +54,18 @@ export type TEngineSetupCommand =
   // APO ran and the FluidEQ Engine never did, with both reported as on.
   | 'suspend-apo'
   | 'restore-apo'
+  // A microphone's own effects off, recorded first, and back from the
+  // record: every effect but the FluidEQ Engine's out of the lists Windows
+  // reads (`own_effects.h`).
+  | 'suspend-mic-effects'
+  | 'restore-mic-effects'
+  // The same for an output — a headset's own software (THX, Nahimic, a
+  // sound card's effects) — where the engine may sit in a value that holds
+  // one effect, so a vendor's value is removed under the record rather than
+  // shadowed by a list (`output_effects.h`). The helper refuses an output
+  // the FluidEQ Engine is not on.
+  | 'suspend-output-effects'
+  | 'restore-output-effects'
   | 'restart-audio'
   | 'settle';
 
@@ -242,6 +256,20 @@ export const runEngineSetup = (
   exePath: string = getEngineSetupPath(),
 ): Promise<IEngineSetupResult> =>
   new Promise((resolve) => {
+    if (isBesideCopy()) {
+      // The engine, its outputs and Windows audio are the other copy's
+      // (`besideCopy.ts`): nothing here may prompt, attach or restart.
+      log.info(
+        `FluidEQ Engine Setup (${command}) not run: ${BESIDE_SETUP_REFUSAL}`,
+      );
+      resolve({
+        ok: false,
+        declined: false,
+        error: BESIDE_SETUP_REFUSAL,
+        endpoints: [],
+      });
+      return;
+    }
     let stdout = '';
     let stdoutBytes = 0;
     let stdoutOverflowed = false;
@@ -249,9 +277,24 @@ export const runEngineSetup = (
     let stderrBytes = 0;
     let settled = false;
 
-    const child = execFile(exePath, [command, ...args], {
-      windowsHide: true,
-    });
+    const child = startHelper(
+      'FluidEQ Engine Setup',
+      () =>
+        execFile(exePath, [command, ...args], {
+          windowsHide: true,
+        }),
+      'this engine command reports a failure',
+    );
+    if (!child) {
+      // Refused outright rather than through `error`: the same answer.
+      resolve({
+        ok: false,
+        declined: false,
+        error: 'The setup helper could not be started.',
+        endpoints: [],
+      });
+      return;
+    }
 
     child.stdout?.on('data', (chunk: Buffer | string) => {
       if (stdoutOverflowed) {

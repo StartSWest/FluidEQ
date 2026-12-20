@@ -5,7 +5,6 @@ import { useEntitlement } from '../account/entitlementStore';
 import Glyph from '../community/Glyph';
 import { useTranslation } from '../utils/I18nContext';
 import { toggleGalleryLike } from './galleryActions';
-import { useAddonCapabilities } from '../addons';
 import { useScenePicture } from './scenePictures';
 import { useOwnsLook } from './sceneStore';
 
@@ -15,14 +14,35 @@ export const categoryKey = (category: TPlusCategory): TranslationKey =>
 /**
  * Every category a scene is filed under, named, first first: "Cities · Water".
  * For the places with room to say both; a card's tag names the first alone.
+ * A live wallpaper made in FluidWallpapers says so ahead of them
+ * (fluideq-premium 0130): "Wallpaper · Cities · Water".
  */
 export const categoriesLabel = (
   t: (key: TranslationKey) => string,
-  scene: { category: TPlusCategory; category2?: TPlusCategory },
+  scene: {
+    category: TPlusCategory;
+    category2?: TPlusCategory;
+    wallpaper?: true;
+  },
 ) =>
-  [scene.category, scene.category2]
-    .flatMap((category) => (category ? [t(categoryKey(category))] : []))
-    .join(' · ');
+  [
+    ...(scene.wallpaper ? [t('plus.card.wallpaper')] : []),
+    ...[scene.category, scene.category2].flatMap((category) =>
+      category ? [t(categoryKey(category))] : [],
+    ),
+  ].join(' · ');
+
+/**
+ * A card's tag: the first category, and a live wallpaper's word ahead of it,
+ * so a list showing both types tells them apart at a glance.
+ */
+export const cardTagLabel = (
+  t: (key: TranslationKey) => string,
+  scene: Pick<IGalleryScene, 'category' | 'wallpaper'>,
+) =>
+  scene.wallpaper
+    ? `${t('plus.card.wallpaper')} · ${t(categoryKey(scene.category))}`
+    : t(categoryKey(scene.category));
 
 /**
  * Whether this member has Plus. Anybody signed in browses the gallery; what
@@ -157,25 +177,21 @@ interface ISceneHeartProps {
  * A scene's heart as this member can use it.
  *
  * FluidEQ's own scenes have one too (server 0048): they are most of the
- * gallery, and without it nobody could see which of them members like. To
- * the account that publishes them they are its own scenes and show the count
- * alone, as the server refuses their publisher's like. Only a scene
+ * gallery, and without it nobody could see which of them members like. Only a scene
  * this account owns can be liked by it (server 0056): a like is somebody who
  * has it saying it is good.
  */
 export function SceneHeart({ scene, name, own, className }: ISceneHeartProps) {
   const { t } = useTranslation();
   const owned = useOwnsLook(scene.lookId);
-  const { ownsOfficialScenes } = useAddonCapabilities();
   const count = String(scene.likes);
-  const mine = own || (scene.official && ownsOfficialScenes);
-  if (mine || !owned) {
+  if (own || !owned) {
     return (
       <LikeCount
         scene={scene}
         className={className}
         title={
-          mine
+          own
             ? t('plus.like.own', { count })
             : t('store.like.ownersOnly', { count })
         }

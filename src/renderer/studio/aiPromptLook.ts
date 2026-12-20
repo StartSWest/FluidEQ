@@ -77,10 +77,16 @@ How much to look, by what the request changed:
   should show, you do not need it.
 
 The whole list, for a new or rebuilt scene:
-- the default picture (wide, test music, the first kick);
-- shape "tall": the picture slid, not squeezed, with the focus whole and
-  near the middle - what the compact player shows (see FRAMING);
-- shape "ribbon" and shape "strip": the subject whole in a thin strip;
+- the default picture (the shape the Studio stage shows - the graph, unless
+  I have a view on - test music, the first kick);
+- shape "ultra-wide-graph": the subject whole across the graph of an
+  ultra-wide monitor, about 5.5:1, nothing important lost off its ends;
+- shape "compact-player": the picture slid, not squeezed, with the focus
+  whole and near the middle - what the compact player shows (see FRAMING);
+- shape "compact-player-column": the Compact player's whole column, the
+  panel near its top and your scene running on under it - nothing black,
+  nothing ending in a hard line at the panel's foot;
+- shape "full-screen": the scene at 16:9, full screen;
 - sound "silence": the scene at rest, and calm;
 - beats ${PLAIN_BAR}, ${PLAIN_BAR}.25, ${PLAIN_BAR}.5 and ${PLAIN_BAR}.75: one beat in quarters on a plain bar
   of the test music, to see how it moves from one beat to the next and each
@@ -92,9 +98,9 @@ The whole list, for a new or rebuilt scene:
   across a beat. Nothing may jump between them: whatever moves there has to
   be arriving at rest, or it glitches on every beat;
 - beats ${STUDIO_TEST_DROP_BEAT - 2} and ${STUDIO_TEST_DROP_BEAT - 0.5}: the song building towards its drop (uSong.y); beats
-  ${STUDIO_TEST_DROP_BEAT}, ${STUDIO_TEST_DROP_BEAT}.5 and ${STUDIO_TEST_DROP_BEAT + 1.5}: the drop landing on the first beat of a bar, and
-  after it; beat ${SECOND_DROP}: the second drop, which should not look like the
-  first;
+  ${STUDIO_TEST_DROP_BEAT - 0.05}, ${STUDIO_TEST_DROP_BEAT}, ${STUDIO_TEST_DROP_BEAT}.5 and ${STUDIO_TEST_DROP_BEAT + 1.5}: the drop landing - light may burst,
+  nothing may jump - and after it; beat ${SECOND_DROP}: the second drop,
+  unlike the first;
 - "tempo" 75 and 160 with the plain bar's beats: a slow song and a fast one (the
   test music is ${STUDIO_TEST_BPM} BPM otherwise);
 - seconds 0.7: uMusicAccent.x near its peak;

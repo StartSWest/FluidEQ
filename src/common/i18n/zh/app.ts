@@ -29,6 +29,17 @@ const app: Partial<Dictionary> = {
   'recovery.quit': '退出',
   'recovery.copy': '复制详情',
   'recovery.history': '先前的故障',
+  'startFailure.title': 'FluidEQ 无法启动',
+  'startFailure.lead':
+    '它在启动时连续关闭了几次，所以停止了重试。发送报告有助于修复：报告包含自你上次报告以来的日志，并已去除个人信息。',
+  'startFailure.cause': '出了什么问题',
+  'startFailure.unknown': '没有记录到错误。',
+  'startFailure.send': '发送报告',
+  'startFailure.sent': '报告已复制到剪贴板，发送页面已打开。谢谢。',
+  'startFailure.sendFailed': '无法生成报告。请打开日志文件夹并附上日志。',
+  'startFailure.logs': '打开日志文件夹',
+  'startFailure.retry': '重试',
+  'startFailure.quit': '退出',
   'app.tagline': '你的声音，每台设备，自动生效。',
   'app.knob.type': '点击输入数值',
   'app.actions': 'FluidEQ 操作',
@@ -39,105 +50,39 @@ const app: Partial<Dictionary> = {
   'app.menu.importEq': '导入均衡设置…',
   'app.menu.importConvolution': '导入脉冲响应…',
   'app.menu.restartAudio': '重启 Windows 音频',
+  'app.menu.engineKey': '开关快捷键…',
+  'engineKey.title': '开关快捷键',
+  'engineKey.body':
+    '按下用来关闭并重新打开 FluidEQ 引擎的按键，在任何程序中都能用，包括游戏。',
+  'engineKey.field': '按键',
+  'engineKey.waiting': '请按下按键',
+  'engineKey.none': '不设按键',
+  'engineKey.use': '使用 {key}',
+  'engineKey.useKey': '使用此按键',
+  'engineKey.problem.invalid':
+    '请使用字母、数字或 F1 到 F24，并配合 Ctrl、Alt 或 Shift。',
+  'engineKey.problem.modifier': '请加上 Ctrl 或 Alt，以免按键妨碍其他程序。',
+  'engineKey.problem.altgr':
+    '在许多键盘上，Ctrl + Alt 加字母会输入 € 等字符。请改用 Ctrl + Shift。',
+  'engineKey.problem.taken': '{key} 已被其他程序占用。请换一个。',
+  'engineKey.toast.off': 'FluidEQ 已关闭',
+  'engineKey.toast.offDetail': '不做任何处理',
+  'engineKey.toast.on': 'FluidEQ 已打开',
+  'engineKey.toast.onDetail': '你的声音，和离开时一样',
   'engine.apo.reconfigure': '重新配置 Equalizer APO',
   'engine.apo.settings': 'Equalizer APO 设置',
   'app.menu.support': '支持本项目',
   'app.menu.fix': '修复',
   'app.menu.reportProblem': '报告问题',
   'app.menu.about': '关于 {product}…',
-  'app.processes.menu': '进程…',
   'app.menu.resetSettings': '重置所有设置…',
   'settingsReset.title': '重置所有设置？',
   'settingsReset.body':
-    '图表和可视化效果、窗口颜色、播放器、媒体库、各页面上次停留的位置、动画、随 Windows 启动、桌面背景和动态灯效都会恢复为 FluidEQ 全新安装时的状态。',
+    '图表和场景、窗口颜色、播放器、媒体库、各页面上次停留的位置、动画、随 Windows 启动和动态灯效都会恢复为 FluidEQ 全新安装时的状态。',
   'settingsReset.kept':
     '你的 EQ、预设、曲线和 DSP 保持不变，你的输出设备、音频引擎、语言和你保存的所有内容也都保留。',
   'settingsReset.action': '重置设置',
   'settingsReset.failed': '无法重置设置。请重试。',
-  'app.processes.eyebrow': '进程',
-  'app.processes.hint':
-    'Windows 把它们全部显示为应用名称，因为它们是同一个程序。这里显示每个进程实际为 FluidEQ 做什么。',
-  'app.processes.hintSplit':
-    '拆开是故意的：界面、绘制和声音各自独立运行，忙碌的窗口不会拖慢音乐，某一部分出错也不会把其余部分一起带走。',
-  'app.processes.process': '进程',
-  'app.processes.pid': 'PID',
-  'app.processes.memory': '内存',
-  'app.processes.cpu': 'CPU',
-  'app.processes.thisWindow': '此窗口',
-  'app.processes.total': '共 {megabytes} MB，CPU {cpu}%。',
-  'app.processes.unmeasured': '短横线表示该数值尚未被测量。',
-  'app.processes.scene':
-    '{place}：{name}，每帧 {ms} ms，{fps} fps，以 {drawn} 绘制、按 {shown} 显示',
-  'app.processes.sceneRate':
-    '{place}：{name}，{fps} fps，以 {drawn} 绘制、按 {shown} 显示',
-  'app.processes.place.graph': '图表可视化效果',
-  'app.processes.place.studio': '工作室舞台',
-  'app.processes.name.window': '界面',
-  'app.processes.what.window':
-    '你正在看的这个窗口：曲线、媒体库、播放器和所有控件。每个窗口一个进程，因此繁重的重绘不会拖慢声音。场景在其中的独立线程上运行，因此繁重的场景不会卡住控件。',
-  'app.processes.name.core': '应用核心',
-  'app.processes.what.core':
-    '没有窗口的那一部分。保存你的设置，与音频设备和系统均衡器通信，检查更新，并启动此列表中的其他一切。',
-  'app.processes.name.engine': '音频引擎 (C++)',
-  'app.processes.what.engine':
-    'FluidEQ 自己的引擎。解码你播放的内容，并顺带应用均衡器。它是独立的程序，所以 Windows 把它与其余进程分开归类。',
-  'app.processes.name.graphics': '图形',
-  'app.processes.what.graphics':
-    '在显卡上绘制屏幕上的一切：频谱、曲线、每一个动画，以及场景。只要有东西在动它就忙碌；这里不运行任何模型。',
-  'app.processes.name.desktop': '桌面可视化效果',
-  'app.processes.what.desktop':
-    '作为某个显示器桌面背景绘制的场景，与此窗口分开运行：每个显示它的显示器各一个。当窗口盖住该显示器或电脑锁定时会暂停。',
-  'app.processes.name.desktopHost': '桌面可视化效果助手',
-  'app.processes.what.desktopHost':
-    '把该显示器的桌面可视化效果放在图标后面，并在窗口盖住屏幕时通知它。每个显示它的显示器各一个。',
-  'app.processes.name.shareCapture': '音频采集',
-  'app.processes.what.shareCapture':
-    '在均衡器之前采集这台电脑播放的声音，供“共享音频”标签页、第二路输出和智能均衡使用。只在其中之一使用时运行。',
-  'app.processes.name.sharePlayback': '共享音频播放',
-  'app.processes.what.sharePlayback':
-    '播放另一个 FluidEQ 共享给这台电脑的声音，并启动音频采集，确保这台电脑发出的声音中绝不会带回那个声音。只在其中之一使用时运行。',
-  'app.processes.name.volume': '系统音量',
-  'app.processes.what.volume':
-    '为 FluidEQ 的音量滑块跟随 Windows 的音量和静音，并在你拖动滑块时设置音量。只在屏幕上有音量滑块时运行。',
-  'app.processes.name.games': '游戏检测',
-  'app.processes.what.games':
-    '告诉 FluidEQ 哪个程序在最前面，让游戏在你切换过去的那一刻就用上它自己的声音。只在某个游戏有自己的声音或“游戏预设”页面打开时运行。',
-  'app.processes.name.outputs': '输出监视',
-  'app.processes.what.outputs':
-    '在 Windows 报告有输出设备接入、拔出或更改时收到通知，让 FluidEQ 即使窗口隐藏也会切换到该输出的配置。FluidEQ 运行期间一直运行。',
-  'app.processes.name.mediaWatch': '其他应用的媒体',
-  'app.processes.what.mediaWatch':
-    '读取 Spotify、浏览器或其他播放器正在播放的内容，让播放栏可以显示并控制它。FluidEQ 不再需要时就会关闭。',
-  'app.processes.name.models': '卡拉OK模型',
-  'app.processes.what.models':
-    '为卡拉OK准备歌曲时，把人声从音乐中分离，并跟踪演唱的音高。第一次需要时启动，并单独运行，因此模型出错也不会拖垮应用。',
-  'app.processes.name.libraryScan': '媒体库扫描',
-  'app.processes.what.libraryScan':
-    '媒体库扫描你的音乐文件夹时，读取其中的标签、时长和封面。每次扫描时启动，扫描结束后关闭。',
-  'app.processes.name.sound': '浏览器声音',
-  'app.processes.what.sound':
-    'Chromium 自己的音频，用于“在线媒体”标签页和网页发出的声音。你的音乐不经过它。',
-  'app.processes.name.network': '网络',
-  'app.processes.what.network':
-    '检查更新、封面图片，以及“在线媒体”标签页加载的一切。此列表中的其他进程都不联网。',
-  'app.processes.name.devices': '设备列表',
-  'app.processes.what.devices':
-    '当应用向 Windows 询问有哪些音频设备时由 Chromium 启动；同一个请求也会列出视频设备。它不会打开任何摄像头，也不会录制任何内容。',
-  'app.processes.name.page': '网页',
-  'app.processes.what.page':
-    '在“在线媒体”标签页中打开的网页。它运行在自己的进程里，与界面分开。',
-  'app.processes.name.systemEngine': 'FluidEQ 引擎（Windows 音频）',
-  'app.processes.what.systemEngine':
-    '在 Windows 自己的音频服务中运行的均衡器，作用于你听到的一切声音。Windows 与声卡的音效共用这个服务，因此显示其内存和 CPU，但不计入总计。',
-  'app.processes.name.meter': '进程测量器',
-  'app.processes.what.meter':
-    '以与任务管理器相同的方式测量此列表中的数值，使总计准确无误。只在此列表打开时运行。',
-  'app.processes.name.lighting': '动态灯效',
-  'app.processes.what.lighting':
-    '把场景的颜色传给支持 Windows Dynamic Lighting 的设备。仅在灯效开启或其页面打开时运行。',
-  'app.processes.name.helper': '辅助服务',
-  'app.processes.what.helper':
-    '按需启动的 Chromium 服务。FluidEQ 从不按名称请求它。',
   'app.menu.reinstallApp': '重新安装 {product}…',
   'app.menu.fixAudio': '修复音频问题…',
   'engine.apo.reinstall': '重新安装 Equalizer APO…',
@@ -221,9 +166,6 @@ const app: Partial<Dictionary> = {
   'app.media.previous': '上一曲',
   'app.media.playPause': '播放或暂停',
   'app.media.next': '下一曲',
-  'app.media.previousAria': '上一曲，控制本机上正在播放的任何内容',
-  'app.media.playPauseAria': '播放或暂停本机上正在播放的任何内容',
-  'app.media.nextAria': '下一曲，控制本机上正在播放的任何内容',
   'app.dismiss': '知道了',
   'common.search': '搜索…',
   'common.recentSearches': '最近搜索',
@@ -241,19 +183,27 @@ const app: Partial<Dictionary> = {
   'tabs.aria': '声音工作区',
   'tabs.eq': '均衡器',
   'tabs.eqMain': '频段',
-  'tabs.presets': 'EQ 预设',
+  'tabs.presets': '耳机校正',
   'tabs.convolution': '卷积',
   'tabs.config': 'Config',
   'tabs.media': '在线媒体',
   'tabs.mediaShort': '媒体',
   'tabs.karaoke': '卡拉OK',
-  'tabs.plus': '可视化',
+  'tabs.plus': '商店',
+  'tabs.plusTab': 'Plus',
   'tabs.scrollBack': '向前滚动标签',
   'tabs.scrollForward': '向后滚动标签',
   'notice.apoReconfigured':
     'Equalizer APO 已安装或重新配置。如果没有声音，请重启 Windows 音频服务，而不是重启电脑。',
   'notice.restartNow': '立即重启音频',
   'notice.importComplete': '导入完成',
+  'notice.profileRecovered.title': '一个输出丢失了它的配置文件',
+  'notice.profileRecovered.titleMany': '部分输出丢失了配置文件',
+  'notice.profileRecovered.copied':
+    '“{missing}”不见了，已从另一个输出复制回来。',
+  'notice.profileRecovered.own': '“{missing}”不见了，现在改用“{now}”。',
+  'notice.profileRecovered.new':
+    '“{missing}”不见了，现在从新的空配置文件“{now}”开始。',
   'notice.apoReconfiguredTitle': 'Equalizer APO 已更改',
   'notice.captureFailed': '实时输出无法启动',
   'notice.captureFailedBody':
@@ -298,6 +248,18 @@ const app: Partial<Dictionary> = {
   'sidebar.systemEq': '系统均衡',
   'sidebar.state.on': '{engine} · 已开启',
   'sidebar.state.off': '已关闭',
+  'sidebar.state.onShort': '已开启',
+  'sidebar.punch': '冲击力',
+  'sidebar.punch.hint':
+    '把音乐推向限制器的力度：鼓点之间更饱满，且绝不超过上限。为 0 时只有“自动归一化”在工作。',
+  'sidebar.punch.return': '鼓点之后音乐如何恢复',
+  'sidebar.punch.tight': '紧实',
+  'sidebar.punch.tightHint': '紧实：每次鼓点后立刻恢复',
+  'sidebar.punch.breathe': '呼吸',
+  'sidebar.punch.breatheHint': '呼吸：随着节拍逐渐涨回来',
+  'sidebar.punch.needsFluid': '冲击力需要使用 FluidEQ 引擎',
+  'sidebar.punch.needsAuto': '冲击力在“自动归一化”开启时生效',
+  'sidebar.punch.needsEngine': '冲击力需要更新的引擎：请更新引擎后使用',
   'sidebar.state.notOnOutput': '未作用于此输出',
   'sidebar.preamp': '前级增益',
   'sidebar.autoLabel': '自动',
@@ -381,8 +343,8 @@ const app: Partial<Dictionary> = {
   'startup.approvalMac': '请在系统设置 → 通用 → 登录项中允许 FluidEQ',
   // The settings a visualizer has, grouped the same way and in the same
   // order wherever they are offered — see `common/settingsGroups.ts`.
-  'settings.group.picture': '画面',
-  'settings.group.visualizer': '可视化',
+  'settings.group.picture': '图表',
+  'settings.group.visualizer': '场景',
   'settings.group.drawing': '如何绘制',
   'settings.group.thisView': '此视图',
   'settings.group.studioOnly': '仅在工作室中',

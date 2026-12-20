@@ -18,7 +18,6 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 @use 'color' as *;
 @use 'constant' as *;
-@use 'dialog' as dialog;
 @use 'motion' as *;
 @use 'spacing' as *;
 @use 'theme' as *;
@@ -38,14 +37,11 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   box-sizing: border-box;
   padding: 16px 16px 12px;
   color: $text-primary;
-  // The dialogs' material (`dialog.surface-look`), a card floating over the
-  // editor like any other: a cyan and a pink wash under a bright accent rim
-  // made the Maker's two floating panels a family of their own (Ivan,
-  // 2026-09-26: "all panes", "fix all modals").
-  @include dialog.surface-look;
-  box-shadow:
-    0 20px 54px rgba($black, 0.54),
-    inset 0 1px rgba($white, 0.05);
+  // SOLID (`solid-panel-face`): the dialogs' glass let the notes and the
+  // playhead show through the words, and a panel over a moving canvas read
+  // as a smear (Ivan, 2026-11-15: "the modals that have bad transparency").
+  @include solid-panel-face;
+  box-shadow: none;
   will-change: transform;
 
   &.is-end {
@@ -77,7 +73,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   background: $surface-menu-floor;
   border: 1px solid color-mix(in srgb, $edge-tint 14%, transparent);
   border-radius: $radius-pill;
-  box-shadow: 0 7px 16px rgba($black, 0.35);
+  box-shadow: none;
   transform: translateX(-50%);
   cursor: grab;
   touch-action: none;
@@ -88,14 +84,14 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
   &:hover,
   &:focus-visible {
-    color: $white;
+    color: $ink;
     background:
       linear-gradient(
         color-mix(in srgb, $secondary-default 14%, transparent) 0 0
       ),
       $surface-menu-floor;
     border-color: $border-field-hover;
-    box-shadow: 0 8px 20px rgba($black, 0.4);
+    box-shadow: none;
   }
 
   > span {
@@ -122,7 +118,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   // "delete" for a button that only puts the panel away.
   color: $text-muted;
   background: $surface-plot;
-  border-color: rgba($edge-tint, 0.08);
+  border-color: color-mix(in srgb, $edge-tint 8%, transparent);
   border-radius: $radius-s;
 
   &:hover,
@@ -149,11 +145,9 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   box-sizing: border-box;
   padding: 25px 48px 15px 18px;
   color: $text-primary;
-  // The dialogs' material, as the capture panel above.
-  @include dialog.surface-look;
-  box-shadow:
-    0 20px 54px rgba($black, 0.54),
-    inset 0 1px rgba($white, 0.05);
+  // Solid, as the capture panel above.
+  @include solid-panel-face;
+  box-shadow: none;
   will-change: transform;
 
   &.is-word-selection {
@@ -215,7 +209,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
   > strong {
     overflow: hidden;
-    color: $white;
+    color: $ink;
     font-size: 17px;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -333,7 +327,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   .is-primary {
     color: #032825;
     background: $secondary-default;
-    border-color: rgba($edge-tint, 0.67);
+    border-color: color-mix(in srgb, $edge-tint 67%, transparent);
   }
 }
 
@@ -402,9 +396,9 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     padding-inline: 9px;
 
     &.is-active {
-      color: $surface-base;
+      color: $on-accent;
       background: $secondary-default;
-      border-color: rgba($edge-tint, 0.74);
+      border-color: color-mix(in srgb, $edge-tint 74%, transparent);
       box-shadow: 0 0 14px
         color-mix(in srgb, $secondary-default 20%, transparent);
     }
@@ -507,7 +501,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
   > strong {
     overflow: hidden;
-    color: $white;
+    color: $ink;
     font-size: clamp(17px, 1.45vw, 22px);
     line-height: 1.12;
     text-overflow: ellipsis;
@@ -546,51 +540,39 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   }
 }
 
-.karaoke-maker__capture-coach-start {
+// The suggested action, so the Maker's lit face (`is-primary` on the
+// button, the variant of the Maker's own button rule) at a form's height.
+// That rule gave every Maker button the quiet outline at 30px and outranked
+// this block's own face - a slab of the accent on a 5px lip of dark teal with
+// a 27px halo, which had not been on screen for a while - so the one thing
+// the coach asks for stood as quiet as its close key. Held under the Maker,
+// one class heavier than its button rule, for the size and the shape.
+.karaoke-maker .karaoke-maker__capture-coach-start {
   display: inline-flex;
-  min-height: 42px;
+  min-height: $control-height;
   align-items: center;
   justify-content: center;
   gap: 9px;
   padding: 0 14px;
-  color: #032a27;
   font-size: 13px;
   font-weight: $weight-bold;
-  background: $secondary-default;
-  border: 1px solid rgba($white, 0.82);
-  border-radius: $radius-l;
-  box-shadow:
-    0 5px 0 rgba(#08766d, 0.78),
-    0 0 27px color-mix(in srgb, $secondary-default 29%, transparent);
-
-  &:hover,
-  &:focus-visible {
-    color: #021f1d;
-    transform: translateY(-1px);
-    box-shadow:
-      0 6px 0 rgba(#08766d, 0.72),
-      0 0 36px color-mix(in srgb, $secondary-default 42%, transparent);
-  }
+  border-radius: $radius-xs;
 
   svg {
     width: 21px;
     height: 21px;
   }
 
+  // The key it answers to, as a quiet label inside the key (`label-chip`).
   kbd {
     display: inline-grid;
     min-width: 46px;
-    height: 25px;
+    height: $control-height-2xs;
     place-items: center;
     padding-inline: 7px;
-    color: rgba(#032a27, 0.86);
     font-family: inherit;
     font-size: $text-lead;
-    font-weight: $weight-bold;
-    background: rgba($white, 0.28);
-    border: 1px solid rgba(#064d47, 0.22);
-    border-radius: $radius-xs;
-    box-shadow: inset 0 -2px rgba(#064d47, 0.12);
+    @include label-chip;
   }
 }
 
@@ -610,20 +592,18 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   font-family: inherit;
   font-size: 11px;
   font-weight: $weight-bold;
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, $track-well 88%, transparent),
-    rgba(#073331, 0.92)
-  );
-  border: 1px solid color-mix(in srgb, $secondary-light 48%, transparent);
-  border-radius: $radius-s;
-  box-shadow: inset 0 -2px rgba(#012523, 0.35);
+  // A key drawn flat: the controls' edge and no fill, not a keycap on a lip.
+  background: transparent;
+  border: 1px solid $edge-hover;
+  border-radius: $radius-xs;
+  box-shadow: none;
 }
 
 .karaoke-maker__capture-coach.is-end .karaoke-maker__capture-coach-enter {
-  color: #fff1c8;
-  background: linear-gradient(180deg, rgba(#76541e, 0.9), rgba(#3c2a0d, 0.94));
-  border-color: rgba($amber, 0.5);
+  // Words take the caution ink, which reads on a white window too.
+  color: $ink-caution;
+  background: tone-fill-hover($amber);
+  border-color: tone-edge-lit($amber);
 }
 
 .karaoke-maker__capture-coach-controls {
@@ -656,7 +636,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
       height: 24px;
       place-items: center;
       padding-inline: 6px;
-      color: rgba($white, 0.88);
+      color: color-mix(in srgb, $ink 88%, transparent);
       font-family: inherit;
       font-size: $text-lead;
       background: color-mix(in srgb, $surface-well 74%, transparent);
@@ -733,7 +713,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     height: 25px;
     place-items: center;
     padding-inline: 6px;
-    color: $white;
+    color: $ink;
     font-family: inherit;
     font-size: $text-lead;
     font-weight: $weight-bold;
@@ -801,7 +781,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     cubic-bezier(0.2, 0.8, 0.2, 1);
 
   > strong {
-    color: $white;
+    color: $ink;
     font-size: clamp(42px, 7vw, 76px);
     line-height: 0.9;
     text-shadow:

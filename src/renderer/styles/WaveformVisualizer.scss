@@ -59,16 +59,20 @@ it under the terms of the GNU General Public License version 3 or later.
   // add a bg remove it and also the borders and radius"). It used to be a
   // well a shade under the bar with a lit rim, and a rainbow rim in euphoria.
   // The border stays as a transparent pixel so the arithmetic above still
-  // holds and nothing inside moves; only keyboard focus draws it. The corners
+  // holds and nothing inside moves. The corners
   // came back the next day, the app's own (Ivan, 2026-09-26: "add our border
   // radius to the top wave wrapper too"): the drawing is clipped to them
-  // (`__stage`), and the focus ring follows them. And that evening a subtle
+  // (`__stage`). And that evening a subtle
   // edge came back too (Ivan: "add subtle border on the top wave too"), and
   // it is the cards' own (`$card-edge`): the pane a hair toward the edge tint,
   // opaque (2026-09-27: "to the top wave border color add border color that
   // is same as card bg color"). The window's hairline it was drew a light
   // outline once the hairlines were solved to read. Still no fill.
-  border: 1px solid $card-edge;
+  //
+  // And then flat (Ivan, 2026-11-16, the meter styles' mockup: "do all of
+  // them, flat"): no outline either, as the Library has no card in a card.
+  // The pixel stays, transparent, for the arithmetic above.
+  border: 1px solid transparent;
   border-radius: $radius-m;
   background: transparent;
   overflow: visible;
@@ -82,9 +86,7 @@ it under the terms of the GNU General Public License version 3 or later.
   // the height it was meant to carry is: the pane grew over seven hundred
   // milliseconds and then dropped back in one frame. On the base rule it eases
   // both ways.
-  transition:
-    border-color 180ms ease,
-    height 700ms cubic-bezier(0.32, 0.72, 0, 1);
+  transition: height 700ms cubic-bezier(0.32, 0.72, 0, 1);
 
   // The trace goes flat and grey here too, but that is not this file's to say
   // any more — see the note at the bottom. The pane's own dimming still is.
@@ -96,9 +98,10 @@ it under the terms of the GNU General Public License version 3 or later.
   // It is said by the readout instead: the CLIP badge and the held peak in
   // red (`.is-clipping .waveform-visualizer__peak` below).
 
-  // A keyboard needs to see where it is; a pointer over the pane does not.
+  // No focus ring (Ivan, 2026-11-17: "remove the focus line on the wave
+  // wrapper"). It lit on every Ctrl+click, the click that walks the styles
+  // back, because Chromium reads a held modifier as keyboard use.
   &:focus-visible {
-    border-color: color-mix(in srgb, $secondary-light 30%, transparent);
     outline: none;
   }
 }
@@ -141,6 +144,9 @@ it under the terms of the GNU General Public License version 3 or later.
   min-width: 0;
   align-items: center;
   gap: 6px;
+  // One line, so a label with no room runs past its box rather than folding
+  // in two, and `useMeterLabelFit` can read how far it would reach.
+  white-space: nowrap;
 }
 
 .waveform-visualizer__signal-dot {
@@ -148,7 +154,7 @@ it under the terms of the GNU General Public License version 3 or later.
   height: 5px;
   flex: 0 0 auto;
   border-radius: 50%;
-  background: rgba($edge-tint, 0.48);
+  background: color-mix(in srgb, $edge-tint 48%, transparent);
 }
 
 .is-active .waveform-visualizer__signal-dot {
@@ -159,6 +165,12 @@ it under the terms of the GNU General Public License version 3 or later.
 .waveform-visualizer__readout {
   display: inline-flex;
   flex: 0 0 auto;
+  // At the right whether or not the caption is beside it: under
+  // `$bp-desktop` the caption is taken out of the row (`App.scss`), and a
+  // lone item in a space-between row stands at its start, which put the
+  // held peak where the caption had been — under the preset's plate, which
+  // slides into that place on a narrow meter (`WavePreset.scss`).
+  margin-left: auto;
   align-items: center;
   gap: 6px;
 }
@@ -173,13 +185,23 @@ it under the terms of the GNU General Public License version 3 or later.
   text-align: right;
 }
 
+// The recorder's short-term loudness, beside the held peak and quieter than
+// it: the peak is the warning, this is the reading.
+.waveform-visualizer__loudness {
+  color: color-mix(in srgb, $text-muted 92%, transparent);
+  font-size: $text-eyebrow;
+  font-variant-numeric: tabular-nums;
+  @include tracking(0.04em);
+  text-align: right;
+}
+
 .is-clipping .waveform-visualizer__peak {
-  color: $red;
+  color: $ink-removed;
 }
 
 .waveform-visualizer__clip {
   padding: 1px 5px;
-  color: $red;
+  color: $ink-removed;
   border: 1px solid rgba($red, 0.45);
   border-radius: 4px;
   background: rgba($red, 0.14);
@@ -187,12 +209,6 @@ it under the terms of the GNU General Public License version 3 or later.
   @include tracking(0.12em);
 }
 
-// Explicitly below the euphoria pill, which sits over the pane's top
-// edge at `z-index: 1`. The stage is a positioned box covering the whole
-// pane, so without a stated layer it competes with that pill for the
-// same strip of window and paints the wave over the "RAINBOW MODE"
-// label. Starting below the meta row is what gives the waveform its own
-// inset while the labels above stay flush with the top of the pane.
 // The name of the style just cycled into. Outside the stage and above
 // it, so it sits on the card rather than inside the clipped drawing.
 .waveform-visualizer__announcement {
@@ -201,7 +217,7 @@ it under the terms of the GNU General Public License version 3 or later.
   right: 12px;
   bottom: 5px;
   padding: 2px;
-  color: rgba($white, 0.94);
+  color: color-mix(in srgb, $ink 94%, transparent);
   border: 1px solid $border-field;
   border-radius: 3px;
   background: color-mix(in srgb, $panel-bottom 72%, transparent);
@@ -252,10 +268,11 @@ it under the terms of the GNU General Public License version 3 or later.
 .waveform-visualizer__stage {
   position: absolute;
   z-index: 0;
-  // Top clears the meta row; two pixels on the other three sides is the
-  // least that keeps the drawing off the pane's own edge without eating
-  // into the width the wave has to span.
-  inset: var(--meter-meta-room) 2px 2px;
+  // Top clears the meta row and two pixels keep the drawing off the foot.
+  // No inset at the sides: every style spans the meter edge to edge (Ivan,
+  // 2026-11-16: "all meters need to fill the full width of the container"),
+  // and the rounded clip below keeps the corners.
+  inset: var(--meter-meta-room) 0 2px;
   display: block;
   // The app's corners (`$radius-m`, as every card has), clipped by a path:
   // Chromium clips a composited canvas by an ancestor's rectangle but not by
@@ -274,7 +291,17 @@ it under the terms of the GNU General Public License version 3 or later.
 // releases its capture and keeps the existing style-name label visible as OFF.
 .waveform-visualizer.is-off {
   .waveform-visualizer__stage {
-    inset: 2px;
+    inset: 2px 0;
+  }
+}
+
+// The styles with a background of their own fill the meter top to bottom,
+// under the label row (`FULL_HEIGHT_STYLES` in `WaveformVisualizer.tsx`):
+// their background, that is, while the meter itself still starts under the
+// row (`meterTop`, Ivan 2026-11-16: "just the bg not the meter").
+.waveform-visualizer.is-full-height {
+  .waveform-visualizer__stage {
+    inset: 2px 0;
   }
 }
 
@@ -304,9 +331,10 @@ it under the terms of the GNU General Public License version 3 or later.
     padding-inline: 10px;
   }
 
-  // The number is the first thing to go when the pane gets tight; the trace
-  // and the clip light carry more information per pixel.
-  .waveform-visualizer__peak {
+  // The numbers are the first thing to go when the pane gets tight; the
+  // trace and the clip light carry more information per pixel.
+  .waveform-visualizer__peak,
+  .waveform-visualizer__loudness {
     display: none;
   }
 }
@@ -314,38 +342,34 @@ it under the terms of the GNU General Public License version 3 or later.
 // THE TOP STRIP GIVES ITS READOUTS UP BY THE METER'S OWN WIDTH, NOT THE
 // WINDOW'S.
 //
-// Three things share that strip: the signal light with LIVE OUTPUT (78px
-// from the left edge), the held peak (34 at the right), and the centred
-// "RAINBOW MODE" pill (109). With the pane's 28px of inline padding they
-// need 265px between them, and the pane is not sized by the window alone —
-// the titlebar's grid squeezes it when the blocks either side grow, so a
-// window query cannot say when they stop fitting. The container can: the
-// shell carries a definite width (`App.scss`), which is what makes it a
-// size container without collapsing.
+// Two things share that strip: the signal light with LIVE OUTPUT at the left,
+// and the readouts at the right — the loudness figure and the held peak, 110px
+// with the pane's padding. The pane is not sized by the window alone — the
+// titlebar's grid squeezes it when the blocks either side grow, so a window
+// query cannot say when they stop fitting. The container can: the shell
+// carries a definite width (`App.scss`), which is what makes it a size
+// container without collapsing.
 //
-// Measured in the harness, 2026-09-22, which is where each number below
-// comes from — the width at which that pair first touches, and not a pixel
-// earlier: the strip keeps everything it can still draw clear.
-//
-//   325  LIVE OUTPUT and its light (84 from the left edge) come within the
-//        strip's own 8px of the pill; they touch outright at 309. Below
-//        1920 of window the label is already gone (`App.scss`), so this is
-//        for a wide window whose titlebar grid has squeezed the pane.
-//   222  the held peak — which sits at the LEFT once the label is gone,
-//        because the row is `space-between` and it is then the only thing
-//        in it — comes within the same 8px of the pill.
-//   136  the pill no longer fits the pane at all.
-//
-// What goes, goes in that order: the label repeats what the trace says, the
-// number is the next most replaceable, and the pill last — its mode is
-// named nowhere else on screen, though Ctrl+E still turns it on.
-@container wave-meter (max-width: 325px) {
-  .waveform-visualizer__signal {
+// What goes, goes in this order: the label repeats what the trace says, so
+// it goes first, the moment it would come within 8px of the readouts — the
+// component measures the two in the language on screen and marks the label
+// `data-cramped` (`useMeterLabelFit.ts`), because it is 99px from the
+// pane's edge in English and 203 in Russian. Hidden, not removed, so the
+// readouts keep their place at the right. Then the numbers, against the
+// signal light alone (23px in), 8px clear, measured in the harness on
+// 2026-11-18 once the Colourful pill that stood centred between them had
+// gone: the loudness figure under 141px of meter, the peak under 86.
+.waveform-visualizer__signal[data-cramped] {
+  visibility: hidden;
+}
+
+@container wave-meter (max-width: 150px) {
+  .waveform-visualizer__loudness {
     display: none;
   }
 }
 
-@container wave-meter (max-width: 222px) {
+@container wave-meter (max-width: 90px) {
   .waveform-visualizer__peak {
     display: none;
   }

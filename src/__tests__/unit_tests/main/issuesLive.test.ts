@@ -147,6 +147,8 @@ const CONFIG = {
   name: 'FluidEQ',
   feedUrl: 'https://example.test/feed.json',
   issuesUrl: 'https://example.test/issues.json',
+  presetsUrl: 'https://example.test/presets.json',
+  gamingPresetsUrl: 'https://example.test/gaming-presets.json',
   clientId: 'Iv23liEXAMPLE000000',
   tokenUrl: 'https://example.test/functions/v1/github-token',
 };
@@ -169,7 +171,9 @@ describe('the Forum’s issues, live first', () => {
     const service = createForumService({
       config: CONFIG,
       session: session(auth),
-      feed: { load: () => Promise.resolve({ boards: [], topics: [] }) },
+      feed: {
+        load: () => Promise.resolve({ boards: [], topics: [], pinned: [] }),
+      },
       issues: { load: () => Promise.resolve([published]) },
       live,
       fetchImpl: fetchImpl as unknown as typeof fetch,

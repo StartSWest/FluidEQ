@@ -1,0 +1,410 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License version 3 or later.
+*/
+
+@use 'color' as *;
+@use 'constant' as *;
+@use 'motion' as *;
+@use 'theme' as *;
+@use 'tour-miniature' as *;
+
+// The Studio's full screen in the Visualizers' What's New for 2.5
+// (`StudioFullscreenVisual`): the scene in what the panels leave, the work pane
+// rising under it and the chat docking at the right, on the side
+// panes' own ease. Its own sheet because `_tour-release25.scss` was past 900
+// lines already; the same miniature language and loop. The Code tab's draft
+// bar (`StudioCodeVisual`) is here for the same reason.
+
+$loop: 10s;
+
+// The chat's share of the screen, and so where the work pane stops.
+$chat: 30%;
+
+.fullscreen-visual {
+  display: grid;
+  width: 100%;
+  max-width: calc(#{$u} * 32);
+  text-align: left;
+  @include animate(rise-in, $motion-slow);
+}
+
+.fullscreen-visual__screen {
+  @include framed;
+
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  border-radius: $radius-l;
+  background: $black;
+}
+
+// The scene in the part of the screen the work pane and the chat leave, as
+// the real full screen fits it (2026-11-12), never under them: the whole
+// screen while both are away, giving way to each as it slides in, in step
+// with their loops below. Still, it rests where both are out.
+.fullscreen-visual__scene {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(100% - #{$chat});
+  height: 60%;
+  object-fit: cover;
+  animation: fullscreen-visual-scene $loop $ease-out infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes fullscreen-visual-scene {
+  0%,
+  6% {
+    width: 100%;
+    height: 100%;
+  }
+
+  16%,
+  22% {
+    width: 100%;
+    height: 60%;
+  }
+
+  32%,
+  86% {
+    width: calc(100% - #{$chat});
+    height: 60%;
+  }
+
+  96%,
+  100% {
+    width: 100%;
+    height: 100%;
+  }
+}
+
+// The full-screen plate, left of the chat as the real one moves when the
+// chat is out.
+.fullscreen-visual__plate {
+  position: absolute;
+  z-index: 2;
+  top: calc(#{$u} * 0.5);
+  right: calc(#{$chat} + #{$u} * 0.5);
+  display: inline-flex;
+  padding: calc(#{$u} * 0.2);
+  border: 1px solid color-mix(in srgb, $edge-tint 16%, transparent);
+  border-radius: $radius-s;
+  background: color-mix(in srgb, $surface-menu 80%, transparent);
+  backdrop-filter: blur(8px);
+  gap: calc(#{$u} * 0.2);
+}
+
+.fullscreen-visual__button {
+  display: inline-flex;
+  align-items: center;
+  padding: calc(#{$u} * 0.18) calc(#{$u} * 0.3);
+  border-radius: $radius-xs;
+  color: $secondary-light;
+  background: color-mix(in srgb, $secondary-default 22%, transparent);
+  gap: calc(#{$u} * 0.3);
+
+  svg {
+    width: calc(#{$u} * 0.85);
+    height: calc(#{$u} * 0.85);
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 1.4;
+  }
+
+  kbd {
+    color: $text-muted;
+    font-family: $font-mono;
+    font-size: calc(#{$u} * 0.5);
+  }
+}
+
+// The work pane: from the left edge to the chat's, two fifths of the
+// screen tall, as it first opens.
+.fullscreen-visual__pane {
+  position: absolute;
+  z-index: 1;
+  right: $chat;
+  bottom: 0;
+  left: 0;
+  display: grid;
+  height: 40%;
+  align-content: start;
+  padding: calc(#{$u} * 0.35) calc(#{$u} * 0.6) calc(#{$u} * 0.5);
+  border-top: 1px solid color-mix(in srgb, $edge-tint 16%, transparent);
+  border-radius: $radius-m $radius-m 0 0;
+  background: color-mix(in srgb, $surface-panel 92%, transparent);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 -10px 30px rgba($black, 0.4);
+  gap: calc(#{$u} * 0.32);
+  animation: fullscreen-visual-pane $loop $ease-out infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes fullscreen-visual-pane {
+  0%,
+  6% {
+    transform: translateY(105%);
+  }
+
+  16%,
+  86% {
+    transform: none;
+  }
+
+  96%,
+  100% {
+    transform: translateY(105%);
+  }
+}
+
+// The top edge it is dragged by.
+.fullscreen-visual__grip {
+  justify-self: center;
+  width: calc(#{$u} * 2);
+  height: 3px;
+  border-radius: 2px;
+  background: color-mix(in srgb, $edge-tint 30%, transparent);
+}
+
+.fullscreen-visual__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(#{$u} * 0.2);
+}
+
+.fullscreen-visual__tab {
+  @include pill;
+
+  padding-block: calc(#{$u} * 0.12);
+  border-color: transparent;
+  color: $text-muted;
+  font-size: calc(#{$u} * 0.58);
+
+  &.is-on {
+    border-color: color-mix(in srgb, $secondary-light 50%, transparent);
+    color: $text-primary;
+    background: color-mix(in srgb, $secondary-default 22%, transparent);
+  }
+}
+
+// A Tune row: its track, filled to where the dial stands.
+.fullscreen-visual__row {
+  height: 4px;
+  border-radius: 2px;
+  background: color-mix(in srgb, $edge-tint 12%, transparent);
+
+  i {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: $secondary-light;
+  }
+}
+
+// The chat, docked at the right across the screen's height.
+.fullscreen-visual__chat {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  width: $chat;
+  align-content: start;
+  padding: calc(#{$u} * 0.55);
+  border-left: 1px solid color-mix(in srgb, $edge-tint 14%, transparent);
+  background: color-mix(in srgb, $surface-panel 94%, transparent);
+  backdrop-filter: blur(10px);
+  gap: calc(#{$u} * 0.45);
+  animation: fullscreen-visual-chat $loop $ease-out infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+
+  strong {
+    color: $text-primary;
+    font-size: calc(#{$u} * 0.66);
+    font-weight: $weight-semibold;
+  }
+}
+
+@keyframes fullscreen-visual-chat {
+  0%,
+  22% {
+    transform: translateX(105%);
+  }
+
+  32%,
+  86% {
+    transform: none;
+  }
+
+  96%,
+  100% {
+    transform: translateX(105%);
+  }
+}
+
+.fullscreen-visual__mine {
+  justify-self: end;
+  padding: calc(#{$u} * 0.3) calc(#{$u} * 0.45);
+  border-radius: $radius-m $radius-m $radius-xs $radius-m;
+  color: $text-primary;
+  background: color-mix(in srgb, $secondary-default 22%, $surface-control);
+  font-size: calc(#{$u} * 0.58);
+  line-height: 1.35;
+}
+
+.fullscreen-visual__step {
+  display: flex;
+  align-items: center;
+  color: $text-muted;
+  font-size: calc(#{$u} * 0.56);
+  gap: calc(#{$u} * 0.3);
+
+  i {
+    flex: 0 0 auto;
+    width: calc(#{$u} * 0.4);
+    height: calc(#{$u} * 0.4);
+    border-radius: 50%;
+    background: $secondary-light;
+    box-shadow: 0 0 8px color-mix(in srgb, $secondary-default 60%, transparent);
+  }
+
+  // A step already taken: its dot spent, as the chat greys a finished one.
+  &.is-done i {
+    background: $text-faint;
+    box-shadow: none;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// The Code tab's draft bar, under an open file's head: the editor's own
+// Undo, Redo and Discard, the check that passed, and Save, loud because a
+// passing draft is what Save is for.
+
+.code-visual__draft {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: calc(#{$u} * 0.22) calc(#{$u} * 0.45);
+  border-top: 1px solid color-mix(in srgb, $edge-tint 8%, transparent);
+  gap: calc(#{$u} * 0.25);
+}
+
+.code-visual__step {
+  @include pill;
+
+  padding-block: calc(#{$u} * 0.08);
+  border-color: color-mix(in srgb, $edge-tint 16%, transparent);
+  color: $text-muted;
+  font-size: calc(#{$u} * 0.54);
+}
+
+.code-visual__ready {
+  display: inline-flex;
+  align-items: center;
+  margin-left: auto;
+  color: readable-ink($neon-lime);
+  font-size: calc(#{$u} * 0.56);
+  font-weight: $weight-semibold;
+  gap: calc(#{$u} * 0.25);
+
+  i {
+    width: calc(#{$u} * 0.38);
+    height: calc(#{$u} * 0.38);
+    border-radius: 50%;
+    background: $neon-lime;
+    box-shadow: 0 0 8px color-mix(in srgb, $neon-lime 55%, transparent);
+  }
+}
+
+.code-visual__save {
+  @include pill;
+
+  padding-block: calc(#{$u} * 0.08);
+  border-color: transparent;
+  color: $surface-base;
+  background: $secondary-light;
+  font-size: calc(#{$u} * 0.56);
+}
+
+// ---------------------------------------------------------------------------
+// The Visualizers' film, under 2.5's first slide (`VisualsFilmSection`): a
+// lit play mark, what the film shows, and the Watch key at the far end, in
+// the how box's own frame. One row while it fits; the key drops under the
+// words when it does not, never squeezing them.
+
+.tour-slide__how.tour-release25__film {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(#{$u} * 0.6) calc(#{$u} * 0.9);
+}
+
+.tour-release25__film-mark {
+  display: grid;
+  flex: 0 0 auto;
+  width: calc(#{$u} * 2.4);
+  height: calc(#{$u} * 2.4);
+  border: 1px solid color-mix(in srgb, $secondary-light 45%, transparent);
+  border-radius: 50%;
+  color: $secondary-light;
+  background: radial-gradient(
+    circle at 35% 30%,
+    color-mix(in srgb, $secondary-default 45%, transparent),
+    color-mix(in srgb, $secondary-default 12%, transparent) 70%
+  );
+  box-shadow: 0 0 18px color-mix(in srgb, $secondary-default 35%, transparent);
+  place-items: center;
+
+  svg {
+    width: calc(#{$u} * 1);
+    height: calc(#{$u} * 1);
+    // The triangle's weight sits left of its box; this centres it by eye.
+    margin-left: calc(#{$u} * 0.12);
+  }
+}
+
+.tour-release25__film-words {
+  display: grid;
+  min-width: 0;
+  flex: 1 1 calc(#{$u} * 16);
+  gap: calc(#{$u} * 0.25);
+
+  .tour-slide__how-title {
+    margin: 0;
+  }
+}
+
+// The shared button holds itself to its label's whole width
+// (`min-width: max-content`); "Watch the video · English audio" in German
+// would push past a narrow dialog, so this one lets go of it.
+.button.tour-release25__film-watch {
+  display: inline-flex;
+  min-width: 0;
+  max-width: 100%;
+  align-items: center;
+  margin-left: auto;
+  text-align: left;
+  white-space: normal;
+  gap: calc(#{$u} * 0.45);
+
+  svg {
+    width: calc(#{$u} * 0.85);
+    height: calc(#{$u} * 0.85);
+    flex: 0 0 auto;
+  }
+}

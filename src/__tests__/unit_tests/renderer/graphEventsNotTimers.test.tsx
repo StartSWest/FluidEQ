@@ -14,8 +14,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * previous write landing — and each null here stands beside the positive
  * control that proves the event still does its job. The nulls let time pass
  * (the fake timers) and show nothing moved for it; the window's timer count
- * is not asserted, because the look picker's auto-cycle rightly keeps an
- * animation frame queued.
+ * is not asserted, because the graph's auto-cycle rightly keeps an animation
+ * frame queued. Auto itself is here too: the graph runs it, and the bar under
+ * the plot no longer carries a control for it.
  */
 
 import '@testing-library/jest-dom';
@@ -33,6 +34,11 @@ import {
   toggleLiveOutputSolo,
   useLiveOutputSolo,
 } from 'renderer/utils/graphViewSettings';
+import {
+  isGraphAutoCycleRunning,
+  saveGraphAutoCycle,
+} from 'renderer/utils/graphAutoCycle';
+import { translate } from 'common/i18n';
 
 const band = (id: string, frequency: number, gain: number) => ({
   id,
@@ -72,7 +78,6 @@ jest.mock('renderer/utils/FluidEqContext', () => ({
     convolution: undefined,
     voicing: undefined,
     driver: undefined,
-    smartEq: undefined,
     setGlobalError: jest.fn(),
     setPreAmp: jest.fn(),
     dispatchFilter: jest.fn(),
@@ -80,6 +85,12 @@ jest.mock('renderer/utils/FluidEqContext', () => ({
     setSelectedFilterIds: jest.fn(),
     hoveredFilterId: '',
     setHoveredFilterId: jest.fn(),
+  }),
+  // What the graph asks to wake a switched-off EQ from a press on it.
+  useFluidEqLayers: () => ({
+    bypassed: [],
+    refreshState: jest.fn(() => Promise.resolve()),
+    setGlobalError: jest.fn(),
   }),
 }));
 
@@ -132,10 +143,21 @@ const mockAudio = {
   },
   error: '',
 };
+type TMockFrame = (typeof mockAudio)['frame'];
 
 jest.mock('renderer/audio/LiveAudioContext', () => ({
   ...jest.requireActual('renderer/audio/LiveAudioContext'),
   useLiveAudioFrame: () => mockAudio.frame,
+  // The chart reads what it needs of the frame through a selector, and the
+  // meter through the store, since 2026-11-16; both read the same frame,
+  // which each re-render here changes.
+  useLiveAudioFrameSelector: <S,>(select: (frame: TMockFrame) => S) =>
+    select(mockAudio.frame),
+  useLiveAudioFrameListener: () => undefined,
+  useLiveAudioFrames: () => ({
+    read: () => mockAudio.frame,
+    subscribe: () => () => undefined,
+  }),
   useLiveAudioControl: () => ({
     error: mockAudio.error,
     isActive: true,
@@ -149,18 +171,9 @@ jest.mock('renderer/graph/GraphViewMenu', () => () => null);
 jest.mock(
   'renderer/components/LookDesigner',
   () =>
-    function MockLookDesigner({
-      isClosing,
-      onClose,
-    }: {
-      isClosing: boolean;
-      onClose: () => void;
-    }) {
+    function MockLookDesigner({ onClose }: { onClose: () => void }) {
       return (
-        <div
-          role="dialog"
-          className={`look-designer${isClosing ? ' is-closing' : ''}`}
-        >
+        <div role="dialog" className="look-designer">
           <button type="button" onClick={onClose}>
             close designer
           </button>
@@ -275,31 +288,37 @@ describe('solo through silence', () => {
 });
 
 describe('the look designer', () => {
+  // On the graph's bar since 2026-12-11 (`StyleLookMenu`): the bar's menu
+  // folds it back into the bar, and its fold's end takes it away.
   it('leaves when its exit animation ends, and not before', () => {
     let exitPlaying = false;
     Object.defineProperty(HTMLElement.prototype, 'getAnimations', {
       configurable: true,
       value: () =>
-        exitPlaying ? [{ animationName: 'pop-out', playState: 'running' }] : [],
+        exitPlaying
+          ? [{ animationName: 'look-bar-fold', playState: 'running' }]
+          : [],
     });
     render(chart());
-    fireEvent.click(screen.getByRole('button', { name: 'New look' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Edit look' }));
     expect(screen.getByRole('dialog')).toBeInTheDocument();
 
     exitPlaying = true;
     fireEvent.click(screen.getByRole('button', { name: 'close designer' }));
     const panel = screen.getByRole('dialog');
-    expect(panel).toHaveClass('is-closing');
+    expect(panel.closest('[data-anchored-menu]')).toHaveAttribute(
+      'data-closing',
+    );
 
     // NULL: time alone does not take it away, nor does another animation.
     act(() => {
       jest.advanceTimersByTime(5_000);
     });
-    animationEnd(panel, 'pop-in');
+    animationEnd(panel, 'look-bar-unfold');
     expect(screen.getByRole('dialog')).toBeInTheDocument();
 
     // POSITIVE CONTROL: the exit's own end does.
-    animationEnd(panel, 'pop-out');
+    animationEnd(panel, 'look-bar-fold');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     Reflect.deleteProperty(HTMLElement.prototype, 'getAnimations');
   });
@@ -335,5 +354,43 @@ describe('dragging a band', () => {
     // POSITIVE CONTROL: with nothing in flight, the next move goes at once.
     act(() => point.onChange?.({ x: 500, y: 7 }, false));
     expect(mockWrites[4].args).toEqual(['frequency', 'low', 500]);
+  });
+});
+
+/**
+ * Auto has one control, in the look picker's bar (Ivan, 2026-11-28: "quita
+ * auto de la barra, ya está dentro"); the bar under the graph had a second
+ * one, which also ran the cycle. The cycle is the graph's own now, so taking
+ * the control away must not take Auto with it.
+ */
+describe('Auto, run by the graph and set in the look picker alone', () => {
+  const name = translate('en', 'graph.autoSwitch.label');
+
+  afterEach(() => {
+    act(() => saveGraphAutoCycle(0));
+  });
+
+  it('offers no Auto on the bar, counts while the graph is drawn and rests in the designer', () => {
+    act(() => saveGraphAutoCycle(30));
+    render(chart());
+    // POSITIVE CONTROL: the bar is drawn, with its other tools.
+    expect(
+      screen.getByRole('button', { name: 'Edit look' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('menu', { name })).toBeNull();
+    expect(
+      screen.queryByRole('button', { name: new RegExp(`^${name}`) }),
+    ).toBeNull();
+    expect(screen.queryByText(/^Auto:/)).toBeNull();
+
+    expect(isGraphAutoCycleRunning()).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: 'Edit look' }));
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(isGraphAutoCycleRunning()).toBe(false);
+  });
+
+  it('counts nothing while Auto is off', () => {
+    render(chart());
+    expect(isGraphAutoCycleRunning()).toBe(false);
   });
 });

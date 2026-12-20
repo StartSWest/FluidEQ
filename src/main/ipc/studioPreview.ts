@@ -99,6 +99,8 @@ const replaceable = (file: string) => {
 
 export const registerStudioPreviewIpc = ({
   folderFor,
+  readableFolderFor = folderFor,
+  onWritten,
   logger,
 }: {
   /**
@@ -107,6 +109,10 @@ export const registerStudioPreviewIpc = ({
    * to look inside is read with the same page and must gain no file.
    */
   folderFor: (id: string) => string | undefined;
+  /** The folder of a project whose picture may be looked at: any listed. */
+  readableFolderFor?: (id: string) => string | undefined;
+  /** A project's picture was just written. */
+  onWritten?: (id: string) => void;
   logger?: { warn(message: string): void };
 }) => {
   const writing = new Set<string>();
@@ -114,7 +120,10 @@ export const registerStudioPreviewIpc = ({
   ipcMain.handle(
     'studio-write-preview',
     (_event, id: unknown, bytes: unknown): boolean => {
-      const folder = typeof id === 'string' ? folderFor(id) : undefined;
+      if (typeof id !== 'string') {
+        return false;
+      }
+      const folder = folderFor(id);
       if (
         !folder ||
         !(bytes instanceof Uint8Array) ||
@@ -139,6 +148,7 @@ export const registerStudioPreviewIpc = ({
       try {
         fs.writeFileSync(temporary, bytes, { flag: 'wx' });
         fs.renameSync(temporary, picture);
+        onWritten?.(id);
         return true;
       } catch (error) {
         logger?.warn(`Could not write the scene preview: ${String(error)}`);
@@ -149,5 +159,32 @@ export const registerStudioPreviewIpc = ({
       }
     },
   );
-  return () => ipcMain.removeHandler('studio-write-preview');
+  // The same picture read back, for the project list's thumbnails. The page
+  // names a project and gets its one picture's bytes: never a path, never
+  // another file of the folder, and only a plain file shaped like a PNG.
+  ipcMain.handle(
+    'studio-read-preview',
+    async (_event, id: unknown): Promise<Uint8Array | undefined> => {
+      const folder = typeof id === 'string' ? readableFolderFor(id) : undefined;
+      if (!folder) {
+        return undefined;
+      }
+      const picture = path.join(folder, PREVIEW_FILE);
+      try {
+        const stats = await fs.promises.lstat(picture);
+        if (!stats.isFile() || stats.size > MAX_PREVIEW_BYTES) {
+          return undefined;
+        }
+        const bytes = new Uint8Array(await fs.promises.readFile(picture));
+        return isPng(bytes) ? bytes : undefined;
+      } catch {
+        // No picture yet, or a folder that is gone: the row keeps its icon.
+        return undefined;
+      }
+    },
+  );
+  return () => {
+    ipcMain.removeHandler('studio-write-preview');
+    ipcMain.removeHandler('studio-read-preview');
+  };
 };

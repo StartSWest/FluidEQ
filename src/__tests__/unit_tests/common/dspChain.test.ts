@@ -111,8 +111,8 @@ describe('dsp chain settings', () => {
   });
 
   it('ships the complete, uniquely named DSP preset catalog', () => {
-    // 108, and the Gaming tab's ten.
-    expect(DSP_PRESETS).toHaveLength(118);
+    // 109, and the Gaming tab's ten.
+    expect(DSP_PRESETS).toHaveLength(119);
     expect(new Set(DSP_PRESETS.map((preset) => preset.id)).size).toBe(
       DSP_PRESETS.length,
     );
@@ -336,10 +336,12 @@ describe('dsp chain settings', () => {
           groupOfCurve(preset.curve?.presetId) ?? '',
         ),
         maximizer:
-          !preset.settings.maximizer.enabled ||
-          MAXIMIZER_CATALOGUE.profiles.find(
-            (profile) => profile.id === preset.settings.maximizer.presetId,
-          )?.group === 'repair',
+          preset.settings.maximizer.enabled &&
+          ['repair', 'voice'].includes(
+            MAXIMIZER_CATALOGUE.profiles.find(
+              (profile) => profile.id === preset.settings.maximizer.presetId,
+            )?.group ?? '',
+          ),
         fuzz: preset.settings.eq.fuzzAmount,
       }).toEqual({ id: preset.id, curve: true, maximizer: true, fuzz: 0 });
     });
@@ -393,43 +395,18 @@ describe('dsp chain settings', () => {
     expect(expansive?.settings.exciter.enabled).toBe(false);
     expect(expansive?.settings.dimension.presetId).toBe('expansive');
     expect(expansive?.settings.dimension.decorrelation).toBeLessThan(0.5);
-    // The ceiling the widened side needs, adding no level of its own.
+    // A fixed reserve for peaks made by widening.
     expect(expansive?.settings.maximizer).toEqual(
-      maximizerPresetSettings('safety', true),
+      maximizerPresetSettings('expansive', true),
     );
   });
 
-  it('uses Master only where a delivery target owns the final level', () => {
-    const mastered = DSP_PRESETS.filter(
-      (preset) => preset.settings.master.enabled,
-    );
-    /**
-     * Only where the name says the level is the point: Reference brings two
-     * records to one level to compare them, and the spoken-word three put
-     * every show at the level of every other, which a listener in a car
-     * cannot ride by hand. Default and the two restorations carried targets
-     * too until 2026-09-23 — a streaming target, a cutting lathe's, and
-     * Reference's own — and played loud records 2 to 7 LU under DSP Off.
-     */
-    expect(mastered.map((preset) => preset.id)).toEqual([
-      'reference',
-      'speech',
-      'podcast',
-      'audiobook',
-    ]);
-    mastered.forEach((preset) => {
-      expect(preset.settings.maximizer.enabled).toBe(false);
-    });
-    /**
-     * Everything else ends in a ceiling: a chain with no final stage can be
-     * pushed past full scale by its own curve, and then Auto normalize turns
-     * the whole thing down. None is the one exception, being nothing at all.
-     * Expansive, Lo-fi, World and Gaming were open until 2026-09-23, and
-     * Gaming's curve put a game's loud moments 7 dB over full scale.
-     */
+  it('uses fixed peak protection for every factory chain except None', () => {
+    expect(
+      DSP_PRESETS.filter((preset) => preset.settings.master.enabled),
+    ).toEqual([]);
     const open = DSP_PRESETS.filter(
-      (preset) =>
-        !preset.settings.maximizer.enabled && !preset.settings.master.enabled,
+      (preset) => !preset.settings.maximizer.enabled,
     ).map((preset) => preset.id);
     expect(open).toEqual(['empty']);
   });
@@ -492,16 +469,88 @@ describe('dsp chain settings', () => {
     expect(drumBass?.settings.bassPunch.presetId).toBe('drumBass');
   });
 
-  it('gain-matches Reference, and no other whole-chain preset', () => {
-    DSP_PRESETS.forEach((preset) => {
-      expect({
-        id: preset.id,
-        gainMatched: preset.settings.master.matchedBypass,
-      }).toEqual({
-        id: preset.id,
-        gainMatched: preset.id === 'reference',
-      });
+  it('keeps Reference at unity with fixed peak protection', () => {
+    const reference = DSP_PRESETS.find((preset) => preset.id === 'reference');
+    expect(reference?.curve).toBeUndefined();
+    expect(reference?.settings).toMatchObject({
+      eq: { enabled: false },
+      normalizer: { mode: 'off' },
+      master: { enabled: false },
+      maximizer: { enabled: true, driveDb: 0, ceilingDb: -1 },
     });
+  });
+
+  /**
+   * The Normalizer is the listener's, beside the presets (Ivan, 2026-11-15:
+   * "es independiente"): no factory chain switches it on, and a pick keeps
+   * whatever level somebody set.
+   */
+  it('switches the Normalizer on in no factory preset', () => {
+    // POSITIVE CONTROL: a rack can hold it on, so "off" below is a reading.
+    expect(
+      clampDspSettings({
+        ...DSP_DEFAULTS,
+        normalizer: { ...DSP_DEFAULTS.normalizer, mode: 'loudness' },
+      }).normalizer.mode,
+    ).toBe('loudness');
+    expect(DSP_PRESETS.length).toBeGreaterThan(100);
+    expect(
+      DSP_PRESETS.filter(
+        (preset) => preset.settings.normalizer.mode !== 'off',
+      ).map((preset) => preset.id),
+    ).toEqual([]);
+  });
+
+  it('keeps the Normalizer as the listener set it when a whole-chain preset is applied', () => {
+    const current: IDspSettings = {
+      ...DSP_DEFAULTS,
+      normalizer: { mode: 'loudness', truePeakDbtp: -2, targetLufs: -16 },
+    };
+    expect(dspPresetSettings('rock', current)?.normalizer).toEqual(
+      current.normalizer,
+    );
+    // And one set off stays off whatever the chain is.
+    expect(dspPresetSettings('rock', DSP_DEFAULTS)?.normalizer.mode).toBe(
+      'off',
+    );
+  });
+
+  /**
+   * The Master is the listener's too, at the other end of the rack (Ivan,
+   * 2026-11-26: "users can have it enabled for all presets"): no factory
+   * chain switches it on, and a pick keeps the output level somebody set.
+   */
+  it('switches the Master on in no factory preset', () => {
+    // POSITIVE CONTROL: a rack can hold it on, so "off" below is a reading.
+    expect(
+      clampDspSettings({
+        ...DSP_DEFAULTS,
+        master: { ...DSP_DEFAULTS.master, enabled: true },
+      }).master.enabled,
+    ).toBe(true);
+    expect(DSP_PRESETS.length).toBeGreaterThan(100);
+    expect(
+      DSP_PRESETS.filter((preset) => preset.settings.master.enabled).map(
+        (preset) => preset.id,
+      ),
+    ).toEqual([]);
+  });
+
+  it('keeps the Master as the listener set it when a whole-chain preset is applied', () => {
+    const current: IDspSettings = {
+      ...DSP_DEFAULTS,
+      master: {
+        ...DSP_DEFAULTS.master,
+        enabled: true,
+        loudnessMaximize: true,
+        loudnessTargetLufs: -16,
+        ceilingDb: -2,
+      },
+    };
+    expect(dspPresetSettings('rock', current)?.master).toEqual(current.master);
+    expect(dspPresetSettings('music', current)?.master).toEqual(current.master);
+    // And one set off stays off whatever the chain is.
+    expect(dspPresetSettings('rock', DSP_DEFAULTS)?.master.enabled).toBe(false);
   });
 
   it('keeps Crossfade independent when a whole-chain preset is applied', () => {
@@ -860,7 +909,7 @@ it('keeps Pop Rock clean, unwidened and voiced from its references', () => {
     highWidth: settings?.dimension.highWidth,
   }).toEqual({ exciter: false, bassForge: false, midWidth: 1, highWidth: 1 });
   const measured = musicAudit.genres.find((genre) => genre.id === 'popRock');
-  expect(settings?.normalizer.mode).toBe('loudness');
+  expect(settings?.normalizer.mode).toBe('off');
   expect(settings?.maximizer.driveDb).toBe(measured?.maximizerDriveDb);
   expect(measured?.references).toHaveLength(2);
   measured?.references.forEach((reference) => {

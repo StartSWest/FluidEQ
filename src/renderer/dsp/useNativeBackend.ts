@@ -26,7 +26,19 @@ import {
   createNativeBackendController,
 } from './nativeBackend';
 import createNativeMirror from './nativeMirror';
-import { INativeMirror, INativeMirrorState } from './nativeMirrorTypes';
+import {
+  INativeMirror,
+  INativeMirrorOptions,
+  INativeMirrorState,
+} from './nativeMirrorTypes';
+import { THostClient, useHostClient } from './hostLease';
+import {
+  holdHost,
+  hostWantedAfter,
+  quietenFor,
+  takesHostOver,
+  wantHost,
+} from './hostResidency';
 import {
   INativeTransportFrame,
   quantizeTransportPosition,
@@ -49,10 +61,10 @@ import {
   usePlaybackPresetTone,
 } from './store';
 import {
-  markDspSourceBoundary,
   prepareDspSourceStart,
   releaseDspSourcePlayback,
 } from './sourceAnalysis';
+import { onDspPlacementLetGo } from './placementLetGo';
 
 /**
  * The preload bridge, read through a widening rather than declared present.
@@ -74,17 +86,34 @@ const bridgeOf = ():
     : undefined;
 };
 
+/** A window with no preload (the harness) has no host to wait for. */
+export const hasNativeHostBridge = (): boolean => bridgeOf() !== undefined;
+
 /**
  * Returns the controller while the native backend is the selected one.
  *
  * `undefined` when it is not, which is what makes the caller's fallback a
  * branch rather than a flag it has to remember to check — there is nothing to
  * call, so nothing can be called by mistake.
+ *
+ * `wantsHost` is whether `client` has something for the host to play; it
+ * engages only while it also holds the host (`hostLease.ts`). The two are
+ * kept apart because the want alone is what decides whether a host the
+ * other player lets go of stays running for this one (`hostResidency.ts`).
+ * Only the Library's is handed the Library's track gains and noise floor,
+ * its analysis of its own tracks.
  */
 export const useNativeBackend = (
   settings: IDspSettings,
-  hasLibraryAudioTrack = true,
+  wantsHost = true,
+  client: THostClient = 'library',
 ): INativeBackendController | undefined => {
+  const holdsHost = useHostClient() === client;
+  const drivesHost = wantsHost && holdsHost;
+  useEffect(
+    () => (wantsHost && bridgeOf() ? wantHost(client) : undefined),
+    [wantsHost, client],
+  );
   const nativeState = useDspNativeState();
   // The rack as this player may run it: switched off at the root while the
   // FluidEQ Engine is off, the one case the player's copy stands aside for
@@ -107,7 +136,7 @@ export const useNativeBackend = (
   toneRef.current = tone;
 
   useEffect(() => {
-    if (!hasLibraryAudioTrack) {
+    if (!drivesHost) {
       /**
        * Having a track, not playing one. See `usePlayerEngine`.
        *
@@ -116,9 +145,12 @@ export const useNativeBackend = (
        * the next press. Video library items and an empty deck still have
        * nothing for an audio-only engine to do, and those are the stable facts
        * this now turns on.
+       *
+       * The state is the other player's engine's too (`hostLease.ts`), and a
+       * Library mounting idle mid-karaoke wrote `idle` over its `engaged`:
+       * an engaged engine says `idle` in its own teardown, below.
        */
       controllerRef.current = undefined;
-      setDspNativeState('idle');
       return undefined;
     }
     const bridge = bridgeOf();
@@ -155,8 +187,20 @@ export const useNativeBackend = (
         setDspRackGate({ librarySourceReady: false, libraryAudible: false });
       }
     };
+    controller.watchLetGo = (listener) => onDspPlacementLetGo(client, listener);
     let isCurrent = true;
     controllerRef.current = controller;
+    // Taking a running host over from the other player, the player's media
+    // element stays quiet until the host has the track, and for as long as
+    // the engine holds it (`useMuteWhileEngaging`). Ended in one commit with
+    // the state below.
+    const endQuiet = takesHostOver(client)
+      ? quietenFor(client)
+      : () => undefined;
+    let endHold = (): void => undefined;
+    // Who holds the host next is asked from inside the queue, once the
+    // commit that let go of it has run every effect (`disengage`).
+    const handOver = () => hostWantedAfter(client);
     controller
       .engage(settingsRef.current, toneRef.current)
       .then(async (ready) => {
@@ -165,15 +209,18 @@ export const useNativeBackend = (
           // endpoint. The old continuation must not overwrite `idle` with a
           // stale failure or leave a late-ready process running unowned.
           if (ready) {
-            await controller.disengage();
+            await controller.disengage(handOver);
           }
           return ready;
         }
-        if (!ready) {
+        if (ready) {
+          endHold = holdHost(client);
+        } else {
           // The supervisor has already reported why. Dropping the controller
           // rather than retrying keeps a host that cannot start from being
           // asked again on every settings change.
           controllerRef.current = undefined;
+          endQuiet();
         }
         // Both outcomes reported, and the failure is the one that matters: it
         // keeps browser playback audible instead of muting it for an engine
@@ -186,6 +233,7 @@ export const useNativeBackend = (
           return;
         }
         controllerRef.current = undefined;
+        endQuiet();
         // `failed`, not `idle`: a rejected start is a host that was asked for
         // and did not arrive, which is exactly what the notice is for. Idle
         // means nothing has been attempted.
@@ -198,10 +246,17 @@ export const useNativeBackend = (
         .finishPlayback?.(controller.transport.pause())
         .catch(() => undefined);
       controllerRef.current = undefined;
+      endQuiet();
       setDspNativeState('idle');
-      controller.disengage().catch(() => undefined);
+      // Held until the let-go has run: the player taking over meanwhile
+      // knows it is taking a running host (`takesHostOver`).
+      const letGo = endHold;
+      controller
+        .disengage(handOver)
+        .catch(() => undefined)
+        .finally(letGo);
     };
-  }, [hasLibraryAudioTrack]);
+  }, [drivesHost, client]);
 
   useEffect(() => {
     controllerRef.current?.update(hostSettings, tone).catch(() => undefined);
@@ -222,7 +277,7 @@ export const useNativeBackend = (
    */
   const controller = controllerRef.current;
   useEffect(() => {
-    if (!controller) {
+    if (!controller || client !== 'library') {
       return undefined;
     }
     setDspNativeTrackGainSink((inputGainDb, masterLoudnessGainDb) => {
@@ -240,7 +295,7 @@ export const useNativeBackend = (
       setDspNativeTrackGainSink(undefined);
       setDspNativeNoiseProfileSink(undefined);
     };
-  }, [controller]);
+  }, [client, controller]);
 
   /**
    * Handed over only once the host has FINISHED engaging, never before.
@@ -369,13 +424,22 @@ export const useNativeMirror = (
   controller: INativeBackendController | undefined,
   elements: readonly HTMLMediaElement[],
   state: INativeMirrorState,
+  /** The Karaoke's (`INativeMirrorOptions`); read when the mirror is built. */
+  options?: INativeMirrorOptions & {
+    onOwnership?: (hostOwnsTransport: boolean) => void;
+  },
 ): ((positionMs: number) => Promise<boolean>) => {
   const mirrorRef = useRef<INativeMirror | undefined>(undefined);
   const stateRef = useRef(state);
   stateRef.current = state;
+  const optionsRef = useRef(options);
+  optionsRef.current = options;
   // Whether the host has the track rather than the media elements, as the
   // mirror reports it. See `isAudible` below.
   const [hostOwns, setHostOwns] = useState(false);
+  // Whether the rack's placement is held for that track, through a pause
+  // too (`mirrorPlacement.ts`). See `isAudible` below.
+  const [placementHeld, setPlacementHeld] = useState(false);
   /**
    * Rebuilt when the host moves to a different endpoint.
    *
@@ -391,7 +455,22 @@ export const useNativeMirror = (
     if (!controller) {
       return undefined;
     }
-    const mirror = createNativeMirror(controller, elements, setHostOwns);
+    const built = optionsRef.current;
+    const mirror = createNativeMirror(
+      controller,
+      elements,
+      (owns) => {
+        setHostOwns(owns);
+        optionsRef.current?.onOwnership?.(owns);
+      },
+      {
+        claimSource: built?.claimSource,
+        readHostPosition: built?.readHostPosition,
+        onTrackRefused: () => optionsRef.current?.onTrackRefused?.(),
+        onPlacement: setPlacementHeld,
+        onClockTrack: (path) => optionsRef.current?.onClockTrack?.(path),
+      },
+    );
     mirrorRef.current = mirror;
     // Immediately, not on the next tick: the switch can be flipped mid-track
     // and the host should pick up where the element already is.
@@ -421,17 +500,24 @@ export const useNativeMirror = (
   }, [state.mediaPath, state.isPlaying, state.positionMs, state]);
 
   /**
-   * Whether the Library player is the sound right now — its own engine
-   * engaged and the track playing. While it is, the FluidEQ Engine's copy of
-   * the rack stands aside, or every track the Library plays would go through
-   * the rack twice (`rackPlacement.ts`). A player whose host failed — or
+   * Whether the Library player is the sound — its own engine engaged and the
+   * track it started still held, playing or paused. While it is, the
+   * FluidEQ Engine's copy of the rack stands aside, or every track the
+   * Library plays would go through the rack twice (`rackPlacement.ts`) —
+   * unless the engine has taken the Library's source itself
+   * (`librarySourceReady`). A player whose host failed — or
    * could not open this one file, and handed it back to the media elements —
    * plays with no rack of its own, so the engine keeps its copy and the
    * Library still gets one. Asked of the mirror rather than inferred from
    * the controller existing: a host that is up but refused a file still
    * existed, and the track played with no rack anywhere.
+   *
+   * Held through a pause rather than following `isPlaying`: a pause that
+   * handed the rack back to the engine rebuilt the engine's graph, and the
+   * resume rebuilt it again with a delay 96 frames shorter, crossing over
+   * as the music came back (`mirrorPlacement.ts`).
    */
-  const isAudible = hostOwns && state.isPlaying;
+  const isAudible = hostOwns && placementHeld;
   useEffect(() => {
     if (!isAudible) {
       return undefined;
@@ -453,12 +539,11 @@ export const useNativeMirror = (
    * telemetry, and that is a different question from whether the mirror
    * exists.
    */
-  return useCallback(async (positionMs: number) => {
-    const applied = await (mirrorRef.current?.seek(positionMs) ??
-      Promise.resolve(false));
-    if (applied) {
-      markDspSourceBoundary();
-    }
-    return applied;
-  }, []);
+  // A seek continues the same passage: the engine is not told of it, or it
+  // would start its graph empty mid-song (`sourceAnalysis.ts`, `latest`).
+  return useCallback(
+    (positionMs: number) =>
+      mirrorRef.current?.seek(positionMs) ?? Promise.resolve(false),
+    [],
+  );
 };

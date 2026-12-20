@@ -5,6 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import type {
+  Matrix4,
   PerspectiveCamera,
   WebGLRenderer,
   WebGLRenderTarget,
@@ -13,6 +14,7 @@ import type { ISceneFrame, ISceneProgram } from '../sceneGl';
 import { walkBands } from '../sceneStillBands';
 import { FULL_VIEW, isFullView, panelSize } from '../sceneView';
 import type { IWorldComposite } from './worldComposite';
+import writeWorldGraphCamera from './worldGraphCamera';
 import type { IWorldInputs } from './worldInputs';
 import type { IWorldPass } from './worldPasses';
 import type { IExternalTargets } from './worldRenderer';
@@ -45,6 +47,11 @@ export interface IWorldDrawParts {
   camera: PerspectiveCamera;
   /** Points the camera for a panel of this aspect. */
   aim(aspect: number): void;
+  /**
+   * Lays a graph world's axis on the band (`worldGraphFit.ts`), once the
+   * camera and the canvas round its panel are set; nothing for other worlds.
+   */
+  fit(frame: ISceneFrame): void;
   /** Moves every formula, copy and clip on by this many seconds. */
   advance(seconds: number): void;
   /** Sizes the world's targets and draws what the main pass reads: the reflection. */
@@ -99,6 +106,12 @@ export const createWorldSceneProgram = (
         height,
       );
     }
+    parts.fit(frame);
+    writeWorldGraphCamera(
+      camera,
+      view,
+      inputs.uniforms.uWorldGraphCamera.value as Matrix4,
+    );
     parts.advance((frame.deltaMs ?? 0) / 1000);
   };
 

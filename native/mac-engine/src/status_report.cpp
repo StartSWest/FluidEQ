@@ -46,26 +46,11 @@ std::string failure(const char* step) {
 std::vector<std::pair<std::string, unsigned>> latency_parts_of(
     const fluideq_engine::Graph& graph) {
   const fluideq_engine::Graph::LatencyParts& parts = graph.latency_parts();
+  // The effect's own list, in the order the sound meets the stages, read
+  // out of its `watcher_load.cpp` when this is configured (`CMakeLists.txt`):
+  // each entry names a stage and reads its delay from `parts`.
   const std::pair<const char*, uint32_t> named[] = {
-      {"leveler", parts.rack.leveler},
-      {"restoration", parts.rack.restoration},
-      {"deesser", parts.rack.deesser},
-      {"exciter", 0u},
-      {"bassForge", 0u},
-      {"linearEq", parts.rack.eq},
-      {"bassPunch", parts.rack.bass_punch},
-      {"room", parts.rack.room},
-      {"dimension", 0u},
-      {"maximizer", parts.rack.maximizer},
-      {"headroom", parts.rack.headroom},
-      {"master", 0u},
-      {"eqPhase", parts.eq_phase},
-      {"curvePhase", parts.curve_phase},
-      {"convolution", parts.convolution},
-      {"curves", parts.curves},
-      {"guard", parts.guard},
-      {"filters", 0u},
-      {"preamp", 0u},
+#include "latency_names.inc"
   };
   const std::vector<std::string>& active = graph.active_stages();
   std::vector<std::pair<std::string, unsigned>> out;

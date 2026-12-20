@@ -28,6 +28,7 @@ import {
   makerLinesFromPlainText,
 } from './model';
 import { splitKaraokeWordSyllables } from '../syllables';
+import { withoutLyricLineNumbers } from './lyricLineNumbers';
 
 export interface IKaraokeTranslationSeedResult {
   sheet?: IKaraokeMakerLyricSheet;
@@ -88,9 +89,11 @@ export const seedKaraokeTranslation = (
   text: string,
   language: string,
 ): IKaraokeTranslationSeedResult => {
-  const pasted = makerLinesFromPlainText(text, 'translation-seed').filter(
-    (line) => !karaokeMakerLineIsSection(line),
-  );
+  // Numbered as the reference column copies it, the numbers are not words.
+  const pasted = makerLinesFromPlainText(
+    withoutLyricLineNumbers(text),
+    'translation-seed',
+  ).filter((line) => !karaokeMakerLineIsSection(line));
   const originalLyrics = original.filter(
     (line) => !karaokeMakerLineIsSection(line),
   );

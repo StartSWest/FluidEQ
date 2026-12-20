@@ -390,6 +390,10 @@ public static class AquaAudioDevices
         public Nullable<int> sampleRate { get; set; }
         public Nullable<int> channels { get; set; }
         public Nullable<int> batteryPercent { get; set; }
+        // Filled in below, outside this class: Windows answers it through
+        // WinRT, which this compiled source has no reference to.
+        public string spatialSound { get; set; }
+        public string spatialSoundName { get; set; }
     }
 
     // The two probes below answer "not attached" for an output with no key
@@ -634,4 +638,67 @@ if ($SetDefaultDeviceId) {
     [AquaAudioDevices]::SetDefaultRenderDevice($SetDefaultDeviceId)
     exit 0
 }
-[AquaAudioDevices]::GetRenderDevices() | ConvertTo-Json -Compress
+$devices = [AquaAudioDevices]::GetRenderDevices()
+
+# Windows' spatial sound for each output: Windows Sonic, Dolby Atmos for
+# Headphones, DTS Headphone:X - what many headsets ship as their effect. It is
+# a setting of the output and not an effect in its lists, so nothing else this
+# app reads shows it. The format's id while one is on, an empty string while
+# it is off, and nothing where Windows did not answer - never a guess. Only
+# read: Windows lets a format be set by the app that owns it and by nobody
+# else. The path is the one Windows itself gives for an output
+# (MediaDevice.GetDefaultAudioRenderId); the bare endpoint id is answered as
+# "not supported".
+#
+# The name is Windows' own for the format, from the list this Windows
+# publishes (SpatialAudioFormatSubtype) read as it runs, so a format a later
+# Windows adds is named without a new FluidEQ. A format Windows has no name
+# for - any other maker's - is still reported, by its id alone.
+try {
+    $null = [Windows.Media.Audio.SpatialAudioDeviceConfiguration, Windows.Media.Audio, ContentType = WindowsRuntime]
+    $named = @{}
+    try {
+        $formats = [Windows.Media.Audio.SpatialAudioFormatSubtype, Windows.Media.Audio, ContentType = WindowsRuntime]
+        foreach ($format in $formats.GetProperties([Reflection.BindingFlags]'Public,Static')) {
+            try {
+                $named[([Guid]$format.GetValue($null)).ToString('B').ToUpperInvariant()] = $format.Name
+            }
+            catch {
+                # One entry that is not a format id: the rest are still read.
+                continue
+            }
+        }
+    }
+    catch {
+        # No list of names on this Windows: formats are reported by id.
+        $named = @{}
+    }
+    $off = [Guid]::Empty
+    foreach ($device in $devices) {
+        if (-not $device.isActive) {
+            continue
+        }
+        try {
+            $path = '\\?\SWD#MMDEVAPI#' + $device.id + '#{e6327cad-dcec-4949-ae8a-991e976a79d2}'
+            $active = [Guid][Windows.Media.Audio.SpatialAudioDeviceConfiguration]::GetForDeviceId($path).ActiveSpatialAudioFormat
+            if ($active -eq $off) {
+                $device.spatialSound = ''
+            }
+            else {
+                $device.spatialSound = $active.ToString('B').ToUpperInvariant()
+                $device.spatialSoundName = $named[$device.spatialSound]
+            }
+        }
+        catch {
+            # This output stays unknown; the others are still asked.
+            $device.spatialSound = $null
+            $device.spatialSoundName = $null
+        }
+    }
+}
+catch {
+    # A Windows without this interface (before 1809): every output unknown.
+    $devices | ForEach-Object { $_.spatialSound = $null; $_.spatialSoundName = $null }
+}
+
+$devices | ConvertTo-Json -Compress

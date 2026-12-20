@@ -76,6 +76,13 @@ export const dspWorkletConfig = (
       webpackPaths.srcRendererPath,
       'remoteAudio/senderSpectrum.worker.ts',
     ),
+    // Reads the picture behind the graph's scale labels back from the GPU,
+    // which would otherwise hold the window while it waits
+    // (`graph/graphLabelInk.ts`).
+    'label-ink': path.join(
+      webpackPaths.srcRendererPath,
+      'graph/graphLabelInk.worker.ts',
+    ),
     'dsp-worklet': path.join(
       webpackPaths.srcRendererPath,
       'dsp/worklets/dspProcessor.worklet.ts',
@@ -94,6 +101,13 @@ export const dspWorkletConfig = (
     'scene-world': path.join(
       webpackPaths.srcRendererPath,
       'graph/world/worldEngine.ts',
+    ),
+    // The fonts a world's words are drawn in, every file inlined: fetched by
+    // the 3D engine only for a world that has words, so no other world loads
+    // a byte of them (`graph/world/worldWords.ts`).
+    'scene-fonts': path.join(
+      webpackPaths.srcRendererPath,
+      'graph/world/worldFontsEntry.ts',
     ),
   },
 
@@ -127,6 +141,9 @@ export const dspWorkletConfig = (
           },
         },
       },
+      // A font file is its own data URL inside the script that imports it,
+      // so `scene-fonts` is one file and a worker fetches nothing else.
+      { test: /\.woff2$/i, type: 'asset/inline' },
     ],
   },
 

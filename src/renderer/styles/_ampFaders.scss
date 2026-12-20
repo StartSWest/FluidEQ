@@ -6,6 +6,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 @use 'color' as *;
 @use 'theme' as *;
+@use 'miniPlayerParts' as *;
 
 // THE EQUALIZER'S FADERS — the same in both amps (Ivan, 2026-09-28: "also the
 // sliders", for the 2.0 amp): the name, the EQ page's step arrows, the travel
@@ -80,6 +81,17 @@ $player-fader-around: 58px;
     min-width: 0;
   }
 
+  // Your EQ switched off in the curves menu: as quiet as the EQ page's bands
+  // (`.main-content.is-eq-bypassed`), and a press wakes it (`useLayerWake`).
+  .player-bands__faders.is-layer-off {
+    opacity: 0.45;
+    cursor: pointer;
+
+    * {
+      cursor: pointer;
+    }
+  }
+
   // One fader: a well, the lit part between flat and the cap, and the cap.
   //
   // The lit part says how far from flat the band is and which way, which is
@@ -143,8 +155,20 @@ $player-fader-around: 58px;
         height: 7px;
       }
 
+      // On a Store slider panel's face, the panel's printed ink, made for
+      // that face (`--eq-num-ink`): a band's own colour was a pale mark on
+      // Lapis and gold's pale face, 1.1:1, and a dark one on Concrete's dark
+      // face, 1.8:1. Elsewhere the band's colour, deepened on a light ground
+      // as far as its words are (`--ink-ceiling`): 2.2:1 on the light
+      // window, a press nobody could find (2026-12-17). On a dark window
+      // with no panel, the band's own.
       path {
-        fill: var(--player-fader-colour);
+        fill: var(
+          --eq-num-ink,
+          oklch(
+            from var(--player-fader-colour) min(l, var(--ink-ceiling, 1)) c h
+          )
+        );
       }
 
       &:hover {
@@ -284,19 +308,14 @@ $player-fader-around: 58px;
       ),
       radial-gradient(circle at 50% 28%, rgba($white, 0.24), transparent 62%),
       var(--surface-field);
-    box-shadow:
-      0 0 0 2px var(--player-fader-colour),
-      0 4px 10px rgba($black, 0.5),
-      0 0 12px color-mix(in srgb, var(--player-fader-colour) 45%, transparent);
+    box-shadow: 0 0 0 2px var(--player-fader-colour);
     pointer-events: none;
   }
 
   .player-band__input:hover + .player-band__cap {
     box-shadow:
       0 0 0 2px var(--player-fader-colour),
-      0 0 0 5px color-mix(in srgb, var(--player-fader-colour) 16%, transparent),
-      0 4px 10px rgba($black, 0.5),
-      0 0 16px color-mix(in srgb, var(--player-fader-colour) 55%, transparent);
+      0 0 0 5px color-mix(in srgb, var(--player-fader-colour) 16%, transparent);
   }
 
   .player-band__input:focus-visible + .player-band__cap {
@@ -321,7 +340,7 @@ $player-fader-around: 58px;
         calc(var(--player-band-width, var(--player-fader-cap)) - 2px)
       );
 
-      border: 1px solid rgba($white, 0.12);
+      border: 1px solid color-mix(in srgb, $edge-tint 12%, transparent);
       border-radius: $radius-2xs;
       background:
         linear-gradient(
@@ -342,9 +361,10 @@ $player-fader-around: 58px;
         linear-gradient(
             180deg,
             transparent 2px,
-            rgba($white, 0.1) 2px 3px,
+            color-mix(in srgb, $edge-tint 10%, transparent) 2px 3px,
             transparent 3px calc(100% - 3px),
-            rgba($white, 0.1) calc(100% - 3px) calc(100% - 2px),
+            color-mix(in srgb, $edge-tint 10%, transparent) calc(100% - 3px)
+              calc(100% - 2px),
             transparent calc(100% - 2px)
           )
           center / calc(100% - 8px) 100% no-repeat,
@@ -354,9 +374,7 @@ $player-fader-around: 58px;
           var(--surface-field) 50%,
           color-mix(in srgb, var(--surface-field), $black 28%)
         );
-      box-shadow:
-        0 5px 12px rgba($black, 0.55),
-        0 0 14px color-mix(in srgb, var(--player-fader-colour) 28%, transparent);
+      box-shadow: none;
     }
 
     .player-band__input:hover + .player-band__cap {
@@ -365,37 +383,51 @@ $player-fader-around: 58px;
         var(--player-fader-colour) 60%,
         transparent
       );
-      box-shadow:
-        0 0 0 3px
-          color-mix(in srgb, var(--player-fader-colour) 14%, transparent),
-        0 5px 12px rgba($black, 0.55),
-        0 0 16px color-mix(in srgb, var(--player-fader-colour) 40%, transparent);
+      box-shadow: 0 0 0 3px
+        color-mix(in srgb, var(--player-fader-colour) 14%, transparent);
     }
 
     .player-band__input:focus-visible + .player-band__cap {
       box-shadow:
         0 0 0 2px var(--player-floor),
-        0 0 0 4px var(--player-ink-bright),
-        0 5px 12px rgba($black, 0.55);
+        0 0 0 4px var(--player-ink-bright);
     }
   }
 
   // The preamp's own key, over its fader: lit and reading AUTO while the app
   // sets the preamp, quiet and reading PRE once the listener has it back, and
   // a press moves between the two.
+  //
+  // A Store slider panel that prints its names on a plate (`labels.plate`)
+  // prints them in an ink made for that plate, dark on Arcade's green: the
+  // key is that plate's outline and its word in the plate's colour while
+  // off, the plate itself with the printed word while lit, so neither is
+  // the printed ink on the deck it was not made for (Ivan, 2026-12-17,
+  // circling Arcade's AUTO).
   .player-band__auto {
     padding: 0 4px;
-    border: 1px solid var(--player-key-line);
+    border: 1px solid var(--eq-label-plate, var(--player-key-line));
     border-radius: 4px;
     background: var(--player-key-wash);
-    color: inherit;
+    color: var(--eq-label-plate, inherit);
     font: inherit;
     line-height: 11px;
     text-transform: uppercase;
     cursor: pointer;
 
+    // Lit, its word in the panel's printed ink when a Store slider panel
+    // brings one: the window's bright ink is drawn for a dark deck, and on a
+    // pale plate it was pale gold on pale gold (Ivan, 2026-12-14, circling
+    // it on "Lapislázuli y oro": "make sure the auto button doesn't
+    // overflow and is visible").
     &.is-on {
       @include key-on;
+
+      background: var(
+        --eq-label-plate,
+        color-mix(in srgb, var(--accent) 18%, transparent)
+      );
+      color: var(--eq-label-ink, var(--player-ink-bright));
     }
 
     &:hover:not(:disabled) {
@@ -408,16 +440,18 @@ $player-fader-around: 58px;
     }
 
     &:focus-visible {
-      @include focus-ring($white);
+      @include focus-ring;
     }
   }
 
   // The name over the fader and the figure under it. Scaled with the faders'
   // row (`cqi` of the size container above), so a narrow deck gets smaller
   // words rather than words running into each other.
+  // A Store slider's panel prints them in its own inks (`ISliderPanel`).
   .player-band__hz,
   .player-band__value {
-    color: var(--player-text-soft);
+    color: var(--eq-label-ink, var(--player-text-soft));
+    font-family: var(--eq-label-font, inherit);
     font-size: clamp(7.5px, 2.1cqi, 9.3px);
     font-weight: $weight-bold;
     line-height: 13px;
@@ -425,21 +459,43 @@ $player-fader-around: 58px;
     @include tracking(-0.01em);
   }
 
+  // Each ink with the ground it was printed for, as the EQ page draws them
+  // (`FrequencyBand.scss`): the name on the panel's plate, the figure in its
+  // display window. Drawn bare, Arcade's names were its dark plate ink on
+  // its dark deck and Chronograph's figures its dark window ink on its dark
+  // deck: nothing to read. The plate and the window reach out past the word
+  // by the margin they take back, so nothing in the row moves, and the key
+  // over the preamp is its own plate.
+  .player-band__hz:not(:has(> .player-band__auto)) {
+    margin-inline: -2px;
+    padding-inline: 2px;
+    border-radius: 2px;
+    background: var(--eq-label-plate, transparent);
+  }
+
   .player-band__value {
-    color: var(--player-text);
+    margin-inline: calc(var(--eq-readout-pad, 0px) / -2);
+    padding-inline: calc(var(--eq-readout-pad, 0px) / 2);
+    border-radius: 2px;
+    background: var(--eq-readout-window, transparent);
+    box-shadow: inset 0 0 0 1px var(--eq-readout-edge, transparent);
+    color: var(--eq-readout-ink, var(--player-text));
+    font-family: var(--eq-readout-font, inherit);
 
     &.is-flat {
-      color: var(--player-text-soft);
+      color: var(--eq-readout-ink, var(--player-text-soft));
     }
   }
 
   // The preamp: its own column before the rule, and its word in the accent
-  // rather than in a band's colour, because it is not one of the bands.
+  // rather than in a band's colour, because it is not one of the bands. A
+  // Store slider panel's printed ink wins over the accent, as it does over
+  // the bands' words: the accent is not drawn for that panel's plate.
   .player-bands > .player-band {
     width: 32px;
 
     .player-band__hz {
-      color: var(--player-ink);
+      color: var(--eq-label-ink, var(--player-ink));
       text-transform: uppercase;
       @include tracking(0.04em);
     }

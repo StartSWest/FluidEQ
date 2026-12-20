@@ -4,6 +4,7 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
+import type { IScenePaletteValue } from '../../common/scenePalette';
 import type { IScenePack } from '../../common/scenePacks';
 import {
   STUDIO_AGENT_MOMENT_KEYS,
@@ -13,6 +14,7 @@ import {
   type TStudioAgentDrawAnswer,
 } from '../../common/studioAgent';
 import type { IWorldReport, TWorldNote } from '../../common/worldNotes';
+import readGridReadings from './gridAnswer';
 
 /**
  * What goes into a look and what comes back from one, checked here and
@@ -125,7 +127,7 @@ const readWorldReport = (raw: unknown): IWorldReport | undefined => {
  */
 export const readDrawAnswer = (
   raw: unknown,
-  ask: Pick<IStudioAgentDrawAsk, 'shape'>,
+  ask: Pick<IStudioAgentDrawAsk, 'shape' | 'grid'>,
 ): TStudioAgentDrawAnswer => {
   const unavailable: TStudioAgentDrawAnswer = {
     ok: false,
@@ -162,6 +164,12 @@ export const readDrawAnswer = (
       return unavailable;
     }
     const world = readWorldReport(answer.world);
+    // Asked for and not there is a window from before check_grid, or one
+    // that could not measure: either way nothing the AI can judge.
+    const grid = ask.grid ? readGridReadings(answer.grid) : undefined;
+    if (ask.grid && !grid) {
+      return unavailable;
+    }
     return {
       ok: true,
       image,
@@ -178,6 +186,7 @@ export const readDrawAnswer = (
       ],
       moment,
       ...(world ? { world } : {}),
+      ...(grid ? { grid } : {}),
     };
   }
   switch (answer.reason) {
@@ -196,6 +205,60 @@ export const readDrawAnswer = (
     default:
       return unavailable;
   }
+};
+
+/**
+ * `pack` with the single colours the caller chose for this one picture
+ * (contract 9); the id of the first one the scene does not have.
+ */
+export const withColours = (
+  pack: IScenePack,
+  colours: Readonly<Record<string, string>> | undefined,
+): IScenePack | { unknown: string } => {
+  if (!colours) {
+    return pack;
+  }
+  const wanted = Object.keys(colours).find(
+    (id) => !(pack.colours ?? []).some((colour) => colour.id === id),
+  );
+  if (wanted !== undefined) {
+    return { unknown: wanted };
+  }
+  return {
+    ...pack,
+    colours: (pack.colours ?? []).map((colour) =>
+      Object.prototype.hasOwnProperty.call(colours, colour.id)
+        ? { ...colour, value: colours[colour.id] }
+        : colour,
+    ),
+  };
+};
+
+/**
+ * `pack` with the palettes' colours the caller chose for this one picture
+ * (contract 9); the id of the first one the scene does not have.
+ */
+export const withPalettes = (
+  pack: IScenePack,
+  palettes: Readonly<Record<string, IScenePaletteValue>> | undefined,
+): IScenePack | { unknown: string } => {
+  if (!palettes) {
+    return pack;
+  }
+  const wanted = Object.keys(palettes).find(
+    (id) => !(pack.palettes ?? []).some((palette) => palette.id === id),
+  );
+  if (wanted !== undefined) {
+    return { unknown: wanted };
+  }
+  return {
+    ...pack,
+    palettes: (pack.palettes ?? []).map((palette) =>
+      Object.prototype.hasOwnProperty.call(palettes, palette.id)
+        ? { id: palette.id, names: palette.names, ...palettes[palette.id] }
+        : palette,
+    ),
+  };
 };
 
 /**

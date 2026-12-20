@@ -15,9 +15,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 export const DYNAMICS_BANDS = 3;
 
-/** Under 150 Hz, 150 Hz to 4 kHz, over 4 kHz: the engine's fixed splits. */
-export const DYNAMICS_SPLITS_HZ = [150, 4000] as const;
-
 export interface IDynamicsBand {
   /** dBFS: under it the band is lifted. */
   upThresholdDb: number;

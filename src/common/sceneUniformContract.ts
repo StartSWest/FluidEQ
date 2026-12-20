@@ -1,4 +1,6 @@
 import type { IScenePack } from './scenePacks';
+import { uniformNameForPalette } from './scenePalette';
+import { uniformNameForColour } from './sceneColourControl';
 
 /**
  * What a scene shader is handed every frame, and the program it is wrapped in.
@@ -29,9 +31,27 @@ import type { IScenePack } from './scenePacks';
 /**
  * Bumped when a uniform is added, removed or changes meaning. 8 added the
  * music's time, the drums, the song's shape, stereo, the singing voice, the
- * pointer, taps and the viewer's camera.
+ * pointer, taps and the viewer's camera. 9 added colour palettes: a
+ * `params` entry of `"type": "palette"` is a `uniform sampler2D
+ * uPalette_<id>`, the member's gradient 256 texels wide in linear light
+ * (`scenePalette.ts`), and does not count toward the eight sliders; a
+ * `"type": "colour"` entry is a `uniform vec3 uColour_<id>` in linear light
+ * (`sceneColourControl.ts`); a `"choice"` is a slider's uniform with named
+ * options (`sceneChoice.ts`); and any control may say when the Studio shows
+ * it (`sceneShowWhen.ts`).
+ *
+ * One numbering for FluidEQ and FluidWallpapers, each number adding one
+ * thing, and this says what FluidEQ draws IN FULL: it stays 9 until
+ * everything up to a higher number is here. 10 is FluidWallpapers' overlays,
+ * which FluidEQ does not draw yet (a pack's overlays are left out and its
+ * base plays). FluidEQ already provides 11 - the whole spectrum,
+ * `uSpectrumFull`, its eased twin `uSpectrumFullSlow` and `uSpectrumFullData`
+ * (`sceneSpectrumFull.ts`), 10 Hz to wherever the measurement stops, and the
+ * world formulas `specFull` and `slowFull` - while `uSpectrum` keeps its
+ * 20 Hz to 20 kHz byte for byte. Agreed with FluidWallpapers' coordinator on
+ * 2026-12-09.
  */
-export const SCENE_CONTRACT_VERSION = 8;
+export const SCENE_CONTRACT_VERSION = 9;
 
 /**
  * Texture widths. The 320 log-spaced spectrum points resample to 512 texels;
@@ -76,6 +96,49 @@ void main() {
 }
 `;
 
+/**
+ * GLSL's `fract` written out as the language defines it, `x - floor(x)`, for
+ * a scene's own GLSL to call in its place (`withFractAsDefined`).
+ *
+ * The cause it removes: Direct3D's shader compiler, which ANGLE hands every
+ * scene to on Windows, turns `fract(y * 16.0 + 5.0)` into `fract(y * 16.0)`
+ * while `floor` keeps the rounded `+ 5.0`, so on a pixel row a hair under a
+ * lattice line the two disagree and a value noise reads the next cell up.
+ *
+ * Neon City's clouds vanished along the middle row of its picture
+ * (2026-11-28: "there are some weird lines appearing on some scenes"), and
+ * nearly every scene's noise carries such a whole-number offset. Drawn at
+ * 843 x 359 on Ivan's RTX 4080 through ANGLE's Direct3D 11, that row read
+ * -33 to +50 luma off its neighbours with the builtin and within 1 with
+ * this; SwiftShader drew it clean either way, pixel for pixel the same.
+ * fxc's output for that noise has `frc` of the product beside `round_ni` of
+ * the sum at every optimisation level, IEEE strictness included; written
+ * out, both come from one rounded sum, which is what `fract` is on every
+ * other GPU. Hashes built on `fract` land as they do on those GPUs too, so
+ * a scene's random details - which windows are lit - change once on Windows.
+ */
+export const FRACT_DECLARATIONS = `
+float fluideqFract(float x) { return x - floor(x); }
+vec2 fluideqFract(vec2 x) { return x - floor(x); }
+vec3 fluideqFract(vec3 x) { return x - floor(x); }
+vec4 fluideqFract(vec4 x) { return x - floor(x); }
+`;
+
+const FRACT_ON = '#define fract fluideqFract\n';
+// The empty line after the source is the one a trailing backslash would
+// splice away, as the wrapper's own leading newline always was.
+const FRACT_OFF = '\n\n#undef fract\n';
+
+/**
+ * A scene's own GLSL with `fract` read as `FRACT_DECLARATIONS`' definition,
+ * and only its own: the macro ends with it, so nothing after it - the
+ * wrapper, three.js' chunks round a world's material - is rewritten. A
+ * scene cannot undo it: its rules refuse every preprocessor line
+ * (`memberSceneRules.ts`).
+ */
+export const withFractAsDefined = (source: string): string =>
+  `${FRACT_ON}${source}${FRACT_OFF}`;
+
 const PREAMBLE_HEAD = `#version 300 es
 precision highp float;
 precision highp sampler2D;
@@ -98,6 +161,17 @@ uniform sampler2D uSpectrum;
 // Contract 5: the same calibrated spectrum, eased with 180 ms attack and
 // 420 ms release half-lives. Independent of the immediate musical accents.
 uniform sampler2D uSpectrumSlow;
+// Contract 11: the whole spectrum, on uSpectrum's scale, from 10 Hz at u = 0
+// to 40.96 kHz at u = 1: u = log2(f / 10.0) / 12.0, every texel's centre on
+// its own frequency. Red channel, 0..1. Zero wherever nothing was measured:
+// above Nyquist, and outside 20 Hz-20 kHz where only that was heard.
+uniform sampler2D uSpectrumFull;
+// Contract 11: uSpectrumFull eased as uSpectrumSlow is, for light that must
+// never flicker across the whole width.
+uniform sampler2D uSpectrumFullSlow;
+// Contract 11: the u of the first and last texels of uSpectrumFull that hold
+// measured sound; clamp a reading's u into it to read the measurement's end.
+uniform vec2 uSpectrumFullData;
 // Contract 6: occasional qualified musical accent (envelope, event serial).
 // New events require a beat onset with bass/mid energy and 4.8–7.2 s separation.
 uniform vec2 uMusicAccent;
@@ -108,7 +182,7 @@ uniform vec2 uMusicAccent;
 // itself: a hit in a shader is a nudge that fades, never a chorus carrying
 // the picture along. y is how fast it is going, in turns a second, so a scene
 // can answer its own speed - softening what it flashes as it runs, which is
-// what keeps a bright picture under the brightness limiter.
+// what keeps a bright picture from strobing.
 uniform vec2 uMusicRun;
 // Waveform envelope: u spans the last window end to end. Red channel, 0..1.
 uniform sampler2D uWaveform;
@@ -147,7 +221,7 @@ uniform vec4 uTap;
 uniform vec3 uCamera;
 in vec2 vUv;
 out vec4 fragColor;
-`;
+${FRACT_DECLARATIONS}`;
 
 const PREAMBLE_TAIL = `
 void main() {
@@ -173,13 +247,38 @@ export const paramUniformDeclarations = (pack: IScenePack): string =>
     .map((param) => `uniform float ${uniformNameForParam(param.id)};\n`)
     .join('');
 
+/**
+ * One `uniform sampler2D` a line for each of the pack's palettes (contract
+ * 9): read with `texture(uPalette_<id>, vec2(t, 0.5)).rgb`, `t` 0..1, in
+ * linear light, filtered and clamped at both ends.
+ */
+export const paletteUniformDeclarations = (pack: IScenePack): string =>
+  (pack.palettes ?? [])
+    .map(
+      (palette) => `uniform sampler2D ${uniformNameForPalette(palette.id)};\n`,
+    )
+    .join('');
+
+/**
+ * One `uniform vec3` a line for each of the pack's single colours (contract
+ * 9): the member's pick in linear light.
+ */
+export const colourUniformDeclarations = (pack: IScenePack): string =>
+  (pack.colours ?? [])
+    .map((colour) => `uniform vec3 ${uniformNameForColour(colour.id)};\n`)
+    .join('');
+
+/** Everything a pack's own controls add to the preamble. */
+export const controlDeclarations = (pack: IScenePack): string =>
+  `${paramUniformDeclarations(pack)}${paletteUniformDeclarations(pack)}${colourUniformDeclarations(pack)}`;
+
 /** The whole fragment program, with the pack's parameters declared as uniforms. */
 export const assembleFragmentSource = (
   pack: IScenePack,
 ): IAssembledFragment => {
-  const head = `${PREAMBLE_HEAD}${paramUniformDeclarations(pack)}`;
+  const head = `${PREAMBLE_HEAD}${controlDeclarations(pack)}${FRACT_ON}`;
   return {
-    source: `${head}${pack.source}\n${PREAMBLE_TAIL}`,
+    source: `${head}${pack.source}${FRACT_OFF}${PREAMBLE_TAIL}`,
     sourceLineOffset: head.split('\n').length - 1,
   };
 };
@@ -190,7 +289,7 @@ export const assembleFragmentSource = (
  * Without the version line, which the 3D renderer writes itself.
  */
 export const assembleSceneDeclarations = (pack: IScenePack): string =>
-  `${PREAMBLE_HEAD.replace(/^#version 300 es\n/, '')}${paramUniformDeclarations(pack)}`;
+  `${PREAMBLE_HEAD.replace(/^#version 300 es\n/, '')}${controlDeclarations(pack)}`;
 
 /**
  * The same with the pack's own `sceneColour`, for a world whose sky is its
@@ -198,4 +297,4 @@ export const assembleSceneDeclarations = (pack: IScenePack): string =>
  * anyway linked the whole sky — seconds, for a heavy one — for nothing.
  */
 export const assembleSceneFunctions = (pack: IScenePack): string =>
-  `${assembleSceneDeclarations(pack)}${pack.source}\n`;
+  `${assembleSceneDeclarations(pack)}${withFractAsDefined(pack.source)}`;

@@ -12,6 +12,17 @@ const app = {
   'recovery.quit': '結束',
   'recovery.copy': '複製詳細資訊',
   'recovery.history': '先前的錯誤',
+  'startFailure.title': 'FluidEQ 無法啟動',
+  'startFailure.lead':
+    '它在啟動時連續關閉了幾次，所以停止了重試。傳送報告有助於修正：報告包含自您上次報告以來的記錄，並已移除個人資訊。',
+  'startFailure.cause': '發生了什麼問題',
+  'startFailure.unknown': '沒有記錄到錯誤。',
+  'startFailure.send': '傳送報告',
+  'startFailure.sent': '報告已複製到剪貼簿，傳送頁面已開啟。謝謝。',
+  'startFailure.sendFailed': '無法產生報告。請開啟記錄資料夾並附上記錄。',
+  'startFailure.logs': '開啟記錄資料夾',
+  'startFailure.retry': '重試',
+  'startFailure.quit': '結束',
   'app.tagline': '您的音色。每部裝置。自動套用。',
   'app.knob.type': '點選以鍵入一個值',
   'app.actions': 'FluidEQ 操作',
@@ -22,105 +33,39 @@ const app = {
   'app.menu.importEq': '匯入等化器設定...',
   'app.menu.importConvolution': '匯入 脈衝響應...',
   'app.menu.restartAudio': '重新啟動 Windows 音訊',
+  'app.menu.engineKey': '開關快速鍵…',
+  'engineKey.title': '開關快速鍵',
+  'engineKey.body':
+    '按下用來關閉並重新開啟 FluidEQ 引擎的按鍵，在任何程式中都能用，包括遊戲。',
+  'engineKey.field': '按鍵',
+  'engineKey.waiting': '請按下按鍵',
+  'engineKey.none': '不設按鍵',
+  'engineKey.use': '使用 {key}',
+  'engineKey.useKey': '使用此按鍵',
+  'engineKey.problem.invalid':
+    '請使用字母、數字或 F1 到 F24，並搭配 Ctrl、Alt 或 Shift。',
+  'engineKey.problem.modifier': '請加上 Ctrl 或 Alt，以免按鍵妨礙其他程式。',
+  'engineKey.problem.altgr':
+    '在許多鍵盤上，Ctrl + Alt 加字母會輸入 € 等字元。請改用 Ctrl + Shift。',
+  'engineKey.problem.taken': '{key} 已被其他程式佔用。請換一個。',
+  'engineKey.toast.off': 'FluidEQ 已關閉',
+  'engineKey.toast.offDetail': '不做任何處理',
+  'engineKey.toast.on': 'FluidEQ 已開啟',
+  'engineKey.toast.onDetail': '你的聲音，和離開時一樣',
   'engine.apo.reconfigure': '重新設定 Equalizer APO',
   'engine.apo.settings': 'Equalizer APO 設定',
   'app.menu.support': '支持開發',
   'app.menu.fix': '修正這個問題',
   'app.menu.reportProblem': '報告問題',
   'app.menu.about': '關於 {product}...',
-  'app.processes.menu': '處理程序…',
   'app.menu.resetSettings': '重設所有設定...',
   'settingsReset.title': '重設所有設定？',
   'settingsReset.body':
-    '圖形和視覺化工具、視窗顏色、播放器、庫、每個頁面所在的位置、動畫、從 Windows 開始、桌面背景和動態照明都可以追溯到 FluidEQ 新安裝的啟動方式。',
+    '圖形和場景、視窗顏色、播放器、庫、每個頁面所在的位置、動畫、從 Windows 開始和動態照明都可以追溯到 FluidEQ 新安裝的啟動方式。',
   'settingsReset.kept':
     '您的 EQ、預設、曲線和 DSP 保持原樣，您的輸出、音訊引擎、語言和您儲存的所有內容也保持原樣。',
   'settingsReset.action': '重設設定',
   'settingsReset.failed': '無法重設設定。再試一次。',
-  'app.processes.eyebrow': '處理程序',
-  'app.processes.hint':
-    'Windows 以應用程式命名每一個，因為它們都是同一個程式。這就是每個人對 FluidEQ 實際所做的事情。',
-  'app.processes.hintSplit':
-    '這種劃分是經過深思熟慮的：介面、繪圖和聲音各自執行，因此繁忙的視窗無法阻止音樂的播放，一個部分的故障也不會影響其餘部分。',
-  'app.processes.process': '處理程序',
-  'app.processes.pid': 'PID',
-  'app.processes.memory': '記憶體',
-  'app.processes.cpu': 'CPU',
-  'app.processes.thisWindow': '這個視窗',
-  'app.processes.total': '合計使用 {megabytes} MB 記憶體與 {cpu}% CPU。',
-  'app.processes.unmeasured': '破折號表示尚未取得測量值。',
-  'app.processes.scene':
-    '{place}：{name}、{ms} ms 以 {fps} fps 的幀，在 {drawn} 處為 {shown} 繪製',
-  'app.processes.sceneRate':
-    '{place}：{name} 在 {fps} fps 處，在 {drawn} 處為 {shown} 繪製',
-  'app.processes.place.graph': '圖形視覺化工具',
-  'app.processes.place.studio': '工作室舞臺',
-  'app.processes.name.window': '介面',
-  'app.processes.what.window':
-    '您正在檢視的視窗：曲線、庫、播放器、每個控制項。每個視窗一個程式，因此大量重繪不會使聲音停止。場景在其內部的執行緒上執行，因此沉重的場景不會佔用控制項。',
-  'app.processes.name.core': '應用核心',
-  'app.processes.what.core':
-    '沒有視窗的部分。保留您的設定，與音訊裝置和系統等化器對話，檢查更新，並啟動此清單中的其他所有內容。',
-  'app.processes.name.engine': '音訊引擎（C++）',
-  'app.processes.what.engine':
-    'FluidEQ自己的引擎。解碼您播放的內容並在播放時套用等化器。這是一個與其他程式不同的程式，這就是 Windows 將其歸檔的原因。',
-  'app.processes.name.graphics': '圖形',
-  'app.processes.what.graphics':
-    '在顯示卡畫面上繪製所有內容：光譜、曲線、每個動畫和場景。有事一動就忙；它不執行任何模型。',
-  'app.processes.name.desktop': '桌面視覺化工具',
-  'app.processes.what.desktop':
-    '除此視窗外，繪製為顯示器桌面背景的場景：每個顯示器顯示一個場景。當視窗覆蓋顯示器或 PC 被鎖定時，它會暫停。',
-  'app.processes.name.desktopHost': '桌面視覺化助手',
-  'app.processes.what.desktopHost':
-    '將顯示器的桌面視覺化工具放在圖示後面，並在視窗覆蓋螢幕時通知它。每臺顯示器顯示一個。',
-  'app.processes.name.shareCapture': '音訊捕捉',
-  'app.processes.what.shareCapture':
-    '擷取該電腦在等化器之前播放的內容，用於「共享音訊」標籤、第二個輸出和 Smart EQ。僅當其中之一正在使用時執行。',
-  'app.processes.name.sharePlayback': '共享音訊播放',
-  'app.processes.what.sharePlayback':
-    '播放另一個 FluidEQ 與該 PC 共享的聲音，並開始音訊捕獲，因此該 PC 傳送的內容永遠不會帶回該聲音。僅當其中之一正在使用時執行。',
-  'app.processes.name.volume': '系統音量',
-  'app.processes.what.volume':
-    'FluidEQ 的音量滑桿遵循 Windows 的音量和靜音，並在移動滑桿時進行設定。僅當滑桿位於螢幕上時執行。',
-  'app.processes.name.games': '遊戲檢測',
-  'app.processes.what.games':
-    '告訴 FluidEQ 哪個程式在前面，因此當您切換到遊戲時，遊戲就會發出自己的聲音。僅當遊戲有自己的聲音或遊戲預設頁面開啟時執行。',
-  'app.processes.name.outputs': '輸出裝置監控',
-  'app.processes.what.outputs':
-    '聽到 Windows 說輸出已插入、拔出或更改，因此 FluidEQ 會移動到該輸出的設定檔，即使其視窗處於隱藏狀態。執行時間與 FluidEQ 一樣長。',
-  'app.processes.name.mediaWatch': '其他應用程式的媒體',
-  'app.processes.what.mediaWatch':
-    '讀取 Spotify、瀏覽器或其他播放器正在播放的內容，以便播放器列可以顯示和控制它。當 FluidEQ 不再需要它時，它會停止。',
-  'app.processes.name.models': '卡拉 OK 模型',
-  'app.processes.what.models':
-    '當準備卡拉 OK 歌曲時，將聲音與音樂分開並遵循歌手的音調。第一次需要時啟動並分開執行，因此失敗的模型無法使應用程式隨之崩潰。',
-  'app.processes.name.libraryScan': '媒體庫掃描',
-  'app.processes.what.libraryScan':
-    '在庫掃描您的音樂資料夾時讀取它們：標籤、長度和封面藝術。開始掃描並在結束時關閉。',
-  'app.processes.name.sound': '瀏覽器聲音',
-  'app.processes.what.sound':
-    'Chromium 自己的音訊，用於線上媒體分頁和頁面播放的聲音。你的音樂不會經歷它。',
-  'app.processes.name.network': '網路',
-  'app.processes.what.network':
-    '更新檢查、封面藝術以及線上媒體標籤載入的所有內容。這裡沒有其他內容到達網路。',
-  'app.processes.name.devices': '裝置清單',
-  'app.processes.what.devices':
-    '當應用程式詢問 Windows 有哪些音訊裝置時由 Chromium 啟動；同一請求還列出了視訊裝置。它不開啟攝像頭，也不記錄任何內容。',
-  'app.processes.name.page': '網頁',
-  'app.processes.what.page':
-    '在「線上媒體」標籤中開啟的頁面。除了介面之外，它在自己的程式中執行。',
-  'app.processes.name.systemEngine': 'FluidEQ 引擎（Windows 音訊）',
-  'app.processes.what.systemEngine':
-    '等化器在 Windows 自己的音訊服務中執行，將其應用於您聽到的所有內容。 Windows 與音效卡的效果共用此服務，因此會顯示其記憶體和 CPU，但不會加到總數中。',
-  'app.processes.name.meter': '處理程序監測',
-  'app.processes.what.meter':
-    '按照任務管理器的方式測量此清單中的數字，以便將它們相加。它僅在此清單開啟時執行。',
-  'app.processes.name.lighting': '動態照明',
-  'app.processes.what.lighting':
-    '將場景的顏色傳遞給使用 Windows 動態照明的裝置。僅在燈光開啟或頁面開啟時執行。',
-  'app.processes.name.helper': '輔助程式',
-  'app.processes.what.helper':
-    'Chromium 服務按需啟動。 FluidEQ 從不要求提供該名稱。',
   'app.menu.reinstallApp': '重新安裝 {product}...',
   'app.menu.fixAudio': '修復音訊問題...',
   'engine.apo.reinstall': '重新安裝 Equalizer APO...',
@@ -203,9 +148,6 @@ const app = {
   'app.media.previous': '上一曲目',
   'app.media.playPause': '播放或暫停',
   'app.media.next': '下一曲目',
-  'app.media.previousAria': '上一曲目，位於此電腦上的任意位置',
-  'app.media.playPauseAria': '在此電腦上的任意位置播放或暫停',
-  'app.media.nextAria': '下一首曲目，在此電腦上的任何位置',
   'app.dismiss': '關閉',
   'common.search': '搜尋...',
   'common.recentSearches': '最近的搜尋',
@@ -223,19 +165,27 @@ const app = {
   'tabs.aria': '聲音工作區',
   'tabs.eq': 'EQ',
   'tabs.eqMain': '頻段',
-  'tabs.presets': 'EQ 預設組',
+  'tabs.presets': '耳機校正',
   'tabs.convolution': '卷積',
   'tabs.config': '設定檔',
   'tabs.media': '線上媒體',
   'tabs.mediaShort': '媒體',
   'tabs.karaoke': '卡拉 OK',
-  'tabs.plus': '視覺化效果',
+  'tabs.plus': '商店',
+  'tabs.plusTab': 'Plus',
   'tabs.scrollBack': '向後捲動分頁',
   'tabs.scrollForward': '向前捲動分頁',
   'notice.apoReconfigured':
     '已安裝或重新設定 Equalizer APO。如果音訊遺失，請重新載入 Windows 音訊，而不是重新啟動電腦。',
   'notice.restartNow': '立即重新啟動音訊',
   'notice.importComplete': '匯入完成',
+  'notice.profileRecovered.title': '一個輸出遺失了它的設定檔',
+  'notice.profileRecovered.titleMany': '部分輸出遺失了設定檔',
+  'notice.profileRecovered.copied':
+    '“{missing}”不見了，已從另一個輸出複製回來。',
+  'notice.profileRecovered.own': '“{missing}”不見了，現在改用“{now}”。',
+  'notice.profileRecovered.new':
+    '“{missing}”不見了，現在從新的空白設定檔“{now}”開始。',
   'notice.apoReconfiguredTitle': 'Equalizer APO 已更改',
   'notice.captureFailed': '即時輸出無法啟動',
   'notice.captureFailedBody':
@@ -281,6 +231,18 @@ const app = {
   'sidebar.systemEq': '系統等化器',
   'sidebar.state.on': '{engine} · 開',
   'sidebar.state.off': '關閉',
+  'sidebar.state.onShort': '開啟',
+  'sidebar.punch': '衝擊力',
+  'sidebar.punch.hint':
+    '把音樂推向限制器的力度：鼓點之間更飽滿，且絕不超過上限。為 0 時只有「自動正規化」在運作。',
+  'sidebar.punch.return': '鼓點之後音樂如何恢復',
+  'sidebar.punch.tight': '緊實',
+  'sidebar.punch.tightHint': '緊實：每次鼓點後立刻恢復',
+  'sidebar.punch.breathe': '呼吸',
+  'sidebar.punch.breatheHint': '呼吸：隨著節拍逐漸漲回來',
+  'sidebar.punch.needsFluid': '衝擊力需要使用 FluidEQ Engine',
+  'sidebar.punch.needsAuto': '衝擊力在「自動正規化」開啟時生效',
+  'sidebar.punch.needsEngine': '衝擊力需要較新的 Engine：請更新 Engine 後使用',
   'sidebar.state.notOnOutput': '不在這個輸出上',
   'sidebar.preamp': '前級增益',
   'sidebar.autoLabel': '自動',
@@ -363,8 +325,8 @@ const app = {
   'startup.labelMac': '登入時打開',
   'startup.failedMac': 'macOS 未能變更這項設定。',
   'startup.approvalMac': '請在系統設定 → 一般 → 登入項目中允許 FluidEQ。',
-  'settings.group.picture': '畫面',
-  'settings.group.visualizer': '視覺化工具',
+  'settings.group.picture': '圖表',
+  'settings.group.visualizer': '場景',
   'settings.group.drawing': '繪製方式',
   'settings.group.thisView': '目前檢視',
   'settings.group.studioOnly': '僅限工作室這裡',

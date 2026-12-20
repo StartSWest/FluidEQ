@@ -1,0 +1,23 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026> <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'color' as *;
+
+// A tab's lamp: lit while that tab's layer shapes what is heard
+// (`useShapingLayers`). The accent, as every lit thing in the app (Ivan,
+// 2026-12-18: "better with the secondary or primary colour", not each
+// curve's). Flat, no glow; the tab's word does not move when it lights,
+// since it stands after the word.
+.shaping-lamp {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  flex: none;
+  margin-left: 6px;
+  border-radius: 50%;
+  background: $secondary-light;
+  vertical-align: middle;
+}

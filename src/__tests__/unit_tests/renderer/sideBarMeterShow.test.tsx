@@ -41,6 +41,7 @@ jest.mock('../../../renderer/utils/enginePreamp', () => ({
   useEnginePreampReader: () => undefined,
 }));
 jest.mock('../../../renderer/components/SideBarEngine', () => () => null);
+jest.mock('../../../renderer/components/SideBarPunch', () => () => null);
 jest.mock(
   '../../../renderer/components/AutoPreAmpEnablerSwitch',
   () => () => null,

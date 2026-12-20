@@ -4,19 +4,23 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { useCallback, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { ISceneFrame } from '../graph/sceneGl';
+import type { TSceneProbeRect } from '../graph/sceneInk';
+import type { ISceneRunnerProbe } from '../graph/sceneRunnerTypes';
 import { FULL_VIEW, sceneViewOf, type TSceneView } from '../graph/sceneView';
-import ScenePreview from '../plus/ScenePreview';
+import ScenePreview, { type TPreviewTrouble } from '../plus/ScenePreview';
 import { useHoldGraphAutoCycle } from '../utils/graphAutoCycle';
+import type { IAmpPicture } from './ampGround';
 import type { IGraphScenePack } from './useGraphScenePack';
-import usePlayerScenePulse from './usePlayerScenePulse';
-import { layoutBoxIn } from '../utils/layoutBox';
+import { layoutBoxIn, type ILayoutBox } from '../utils/layoutBox';
 
 interface IPlayerStageProps {
   /** The Plus visualizer to draw, loaded and not troubled; none otherwise. */
   scene: IGraphScenePack | undefined;
-  onTrouble: () => void;
+  onTrouble: (trouble: TPreviewTrouble) => void;
+  /** A newer version would not build and an earlier one plays on. */
+  onVersionFailed?: () => void;
   /**
    * The scene's own panel, where it is framed, on a stage larger than it:
    * the amp's top part, while the stage is the whole window (the Backdrop);
@@ -30,7 +34,64 @@ interface IPlayerStageProps {
    * on an unfold from one line nothing does (Ivan, 2026-10-27).
    */
   panel?: HTMLElement | null;
+  /**
+   * Hears how bright the picture is behind the amp's glass and behind the
+   * song's words, as it plays (`ampGround.ts`). Absent, nothing is read.
+   */
+  onPicture?: (picture: IAmpPicture) => void;
 }
+
+/** The whole picture: the folded line's, and the stage's until measured. */
+const WHOLE_PICTURE: readonly TSceneProbeRect[] = [[0, 0, 1, 1]];
+
+const share = (value: number) =>
+  Math.round(Math.min(1, Math.max(0, value)) * 1000) / 1000;
+
+/**
+ * Where the amp's grounds lie on the stage, as the probe takes them
+ * (`TSceneProbeRect`), in `IAmpPicture`'s order: the glass behind the
+ * transport's keys, the glass from the top panel's foot down, and the song's
+ * words on the picture.
+ */
+const groundPlaces = (
+  stage: ILayoutBox,
+  glassTop: number,
+  panelFoot: number,
+  words: ILayoutBox | undefined,
+): readonly TSceneProbeRect[] => {
+  if (stage.width <= 0 || stage.height <= 0) {
+    return WHOLE_PICTURE;
+  }
+  const top = Math.min(share((glassTop - stage.top) / stage.height), 0.998);
+  const foot = Math.min(
+    Math.max(top + 0.001, share((panelFoot - stage.top) / stage.height)),
+    0.999,
+  );
+  const keys: TSceneProbeRect = [0, top, 1, foot];
+  const decks: TSceneProbeRect = [0, foot, 1, 1];
+  if (!words || words.width <= 0 || words.height <= 0) {
+    return [keys, decks, [0, 0, 1, Math.max(top, 0.001)]];
+  }
+  const left = share((words.left - stage.left) / stage.width);
+  const wordsTop = share((words.top - stage.top) / stage.height);
+  return [
+    keys,
+    decks,
+    [
+      left,
+      wordsTop,
+      Math.max(left + 0.001, share(left + words.width / stage.width)),
+      Math.max(wordsTop + 0.001, share(wordsTop + words.height / stage.height)),
+    ],
+  ];
+};
+
+const samePlaces = (
+  a: readonly TSceneProbeRect[],
+  b: readonly TSceneProbeRect[],
+) =>
+  a.length === b.length &&
+  a.every((rect, at) => rect.every((edge, side) => edge === b[at][side]));
 
 /**
  * THE PICTURE BEHIND THE AMP: the graph's Plus visualizer, drawn behind the
@@ -49,12 +110,50 @@ interface IPlayerStageProps {
  * stage or the panel changes size, and as the column the panel stands in
  * scrolls.
  */
-const PlayerStage = ({ scene, onTrouble, panel }: IPlayerStageProps) => {
+const PlayerStage = ({
+  scene,
+  onTrouble,
+  onVersionFailed,
+  panel,
+  onPicture,
+}: IPlayerStageProps) => {
   const layerRef = useRef<HTMLDivElement>(null);
-  // The window's light beats with this picture in Ambient, as it does with
-  // the graph's in the full app.
-  const pulse = usePlayerScenePulse(scene !== undefined, layerRef);
   const viewRef = useRef<TSceneView>(FULL_VIEW);
+  // Where the picture is read for the amp's grounds: the whole of it until
+  // the stage and its panel are measured, and behind the folded line.
+  const [places, setPlaces] = useState(WHOLE_PICTURE);
+  // How much of the panel the transport stands over, from its foot: the
+  // scene's band stands on it (`bandAboveControls`).
+  const [coveredShare, setCoveredShare] = useState(0);
+  useLayoutEffect(() => {
+    const host = panel ?? layerRef.current?.closest('.player-top');
+    const transport = host?.querySelector('.player-dock');
+    if (
+      !(host instanceof HTMLElement) ||
+      !(transport instanceof HTMLElement) ||
+      typeof ResizeObserver === 'undefined'
+    ) {
+      setCoveredShare(0);
+      return undefined;
+    }
+    const measure = () => {
+      const panelBox = layoutBoxIn(host, host);
+      const transportBox = layoutBoxIn(transport, host);
+      const share =
+        panelBox && transportBox && panelBox.height > 0
+          ? (panelBox.top + panelBox.height - transportBox.top) /
+            panelBox.height
+          : 0;
+      setCoveredShare((before) =>
+        Math.abs(before - share) < 0.002 ? before : share,
+      );
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(host);
+    observer.observe(transport);
+    return () => observer.disconnect();
+  }, [panel]);
   // Which scene has drawn its first frame: Auto counts a look's time on
   // screen from it, as the graph's canvas does (`SceneCanvas`), so a scene
   // still compiling is never passed over before it has drawn.
@@ -62,21 +161,18 @@ const PlayerStage = ({ scene, onTrouble, panel }: IPlayerStageProps) => {
   const [drawnIdentity, setDrawnIdentity] = useState<string>();
   const drawnRef = useRef<string | undefined>(undefined);
   useHoldGraphAutoCycle(identity !== undefined && drawnIdentity !== identity);
-  const onDrawn = useCallback(
-    (frame: ISceneFrame) => {
-      pulse(frame);
-      if (identity !== undefined && drawnRef.current !== identity) {
-        drawnRef.current = identity;
-        setDrawnIdentity(identity);
-      }
-    },
-    [pulse, identity],
-  );
+  const onDrawn = useCallback(() => {
+    if (identity !== undefined && drawnRef.current !== identity) {
+      drawnRef.current = identity;
+      setDrawnIdentity(identity);
+    }
+  }, [identity]);
 
   useLayoutEffect(() => {
     const layer = layerRef.current;
     if (!layer || !panel || typeof ResizeObserver === 'undefined') {
       viewRef.current = FULL_VIEW;
+      setPlaces(WHOLE_PICTURE);
       return undefined;
     }
     const measure = () => {
@@ -96,9 +192,9 @@ const PlayerStage = ({ scene, onTrouble, panel }: IPlayerStageProps) => {
       viewRef.current = sceneViewOf(panelBox, layerBox);
       const panelBottom = panelBox.top + panelBox.height;
       // Where the panel's foot stands on the stage, and where its transport
-      // starts: the frost under the amp's panes rises through the transport
-      // and is whole from the foot down, and the shade that holds the window
-      // dark starts at the foot (`_miniPlayerStage.scss`).
+      // starts: the frost under the amp's panes starts at the transport, and
+      // the shade that holds the window dark at the foot
+      // (`_miniPlayerStage.scss`).
       const transport = panel.querySelector('.player-dock');
       const transportBox =
         transport instanceof HTMLElement && root instanceof HTMLElement
@@ -113,10 +209,16 @@ const PlayerStage = ({ scene, onTrouble, panel }: IPlayerStageProps) => {
         '--player-frost-top',
         `${Math.round(frostTop - layerBox.top)}px`,
       );
-      layer.style.setProperty(
-        '--player-frost-ramp',
-        `${Math.round(panelBottom - frostTop)}px`,
+      const words = panel.querySelector('.player-hero__now');
+      const next = groundPlaces(
+        layerBox,
+        frostTop,
+        panelBottom,
+        words instanceof HTMLElement && root instanceof HTMLElement
+          ? layoutBoxIn(words, root)
+          : undefined,
       );
+      setPlaces((before) => (samePlaces(before, next) ? before : next));
     };
     measure();
     const observer = new ResizeObserver(measure);
@@ -129,6 +231,19 @@ const PlayerStage = ({ scene, onTrouble, panel }: IPlayerStageProps) => {
       column?.removeEventListener('scroll', measure);
     };
   }, [panel]);
+
+  const probe = useMemo<ISceneRunnerProbe | undefined>(
+    () =>
+      onPicture
+        ? {
+            rects: places,
+            // One place read is the whole picture, behind every ground.
+            heard: ([keys, decks = keys, words = keys]) =>
+              onPicture({ keys, decks, words }),
+          }
+        : undefined,
+    [places, onPicture],
+  );
 
   const shapeFrame = useCallback(
     (frame: ISceneFrame): ISceneFrame =>
@@ -149,12 +264,17 @@ const PlayerStage = ({ scene, onTrouble, panel }: IPlayerStageProps) => {
           identity={scene.identity}
           madeBy={scene.madeBy}
           pack={scene.pack}
+          look={{ lookId: scene.lookId, revision: scene.revision }}
+          surface="player"
           label={scene.label}
           tuning={scene.tuning}
           wave={scene.wave}
+          coveredShare={coveredShare}
           onTrouble={onTrouble}
+          onVersionFailed={onVersionFailed}
           onDrawn={onDrawn}
           shapeFrame={panel !== undefined ? shapeFrame : undefined}
+          probe={probe}
         />
       )}
     </div>

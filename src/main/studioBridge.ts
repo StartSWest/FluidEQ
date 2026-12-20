@@ -18,11 +18,13 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 import { ipcRenderer, IpcRendererEvent } from 'electron';
+import type { TProjectStart } from '../common/studioProjectStart';
 import type { IStudioNotes } from '../common/studioNotes';
 import type { IScenePacksListing } from './ipc/scenePacks';
 import type {
   ILinkFolderResult,
   IMemberScenesListing,
+  IRescanProjectsResult,
   IStudioState,
   TAddOutcome,
   TNewProjectResult,
@@ -36,14 +38,23 @@ import type {
 } from './ipc/studioPictures';
 import type { IStudioSettingsOutcome } from './ipc/studioSettings';
 import type { ISceneResponse } from '../common/sceneResponse';
+import type { IScenePaletteValue } from '../common/scenePalette';
 import type { ISceneWave } from '../common/sceneWave';
+import type {
+  ISceneWindowColours,
+  TSceneWindowColourStop,
+} from '../common/sceneWindowColours';
 import type { TExportOutcome, TImportOutcome } from './ipc/memberSharing';
-import type { IProjectSource, TSourceWrite } from './memberScenes/project';
+import type { IProjectSource } from './memberScenes/project';
 import type { TInspectOutcome } from './ipc/studioInspect';
 import type { TPublishOutcome } from './ipc/plusPublishing';
 import type { TPlusCategory } from '../common/plusGallery';
 import type { ILikeStatus } from './memberScenes/social';
-import type { TSceneFailure } from './scenePackStore';
+import type { TSceneRecovery } from './memberScenes/sceneRecovery';
+import {
+  SCENE_FAILURE_CHANNEL,
+  type ISceneFailureEntry,
+} from '../common/sceneFailureLog';
 import type { IScenePack } from '../common/scenePacks';
 
 /**
@@ -64,8 +75,10 @@ const refreshScenePacks = () =>
 const removeScenePack = (id: string) =>
   ipcRenderer.invoke('scene-packs-remove', id) as Promise<boolean>;
 
-const reportScenePackFailure = (id: string, reason: TSceneFailure) =>
-  ipcRenderer.invoke('scene-packs-report-failure', id, reason) as Promise<void>;
+// Every way a scene ended up not playing, one line in the app log, written
+// by main once per scene, surface and cause (`common/sceneFailureLog.ts`).
+const logSceneFailure = (entry: ISceneFailureEntry) =>
+  ipcRenderer.send(SCENE_FAILURE_CHANNEL, entry);
 
 const onScenePacksChanged = (
   listener: (listing: IScenePacksListing) => void,
@@ -91,12 +104,21 @@ const loadMemberScene = (lookId: string) =>
 const removeMemberScene = (lookId: string) =>
   ipcRenderer.invoke('member-scenes-remove', lookId) as Promise<boolean>;
 
-const reportMemberSceneFailure = (lookId: string, reason: TSceneFailure) =>
+// A look that would not play, put right from a better copy (`sceneRecovery.ts`).
+const recoverMemberScene = (lookId: string) =>
   ipcRenderer.invoke(
-    'member-scenes-report-failure',
+    'member-scenes-recover',
     lookId,
-    reason,
-  ) as Promise<void>;
+  ) as Promise<TSceneRecovery>;
+
+// The last version of a look that built here (`sceneBuilds.ts`), by look id.
+const reportSceneBuilt = (lookId: string, revision: string) =>
+  ipcRenderer.invoke('scene-builds-built', lookId, revision) as Promise<void>;
+
+const lastSceneBuild = (lookId: string) =>
+  ipcRenderer.invoke('scene-builds-last', lookId) as Promise<
+    IScenePack | undefined
+  >;
 
 const onMemberScenesChanged = (
   listener: (listing: IMemberScenesListing) => void,
@@ -117,8 +139,18 @@ const closeStudio = () => ipcRenderer.invoke('studio-close') as Promise<void>;
 const linkStudioFolder = () =>
   ipcRenderer.invoke('studio-link-folder') as Promise<ILinkFolderResult>;
 
+/** The projects folder looked through again for scenes not yet listed. */
+const rescanStudioProjects = () =>
+  ipcRenderer.invoke(
+    'studio-rescan-projects',
+  ) as Promise<IRescanProjectsResult>;
+
 const selectStudioProject = (id: string) =>
   ipcRenderer.invoke('studio-select-project', id) as Promise<IStudioState>;
+
+/** The member says a scene from outside FluidEQ is theirs (`projectOrigin.ts`). */
+const trustStudioProject = (id: string) =>
+  ipcRenderer.invoke('studio-trust-project', id) as Promise<IStudioState>;
 
 const forgetStudioProject = (id: string) =>
   ipcRenderer.invoke('studio-forget-project', id) as Promise<IStudioState>;
@@ -131,11 +163,12 @@ const renameStudioProject = (id: string, name: string) =>
     name,
   ) as Promise<TRenameProjectResult>;
 
-/** Only the name goes: the folder is made from it in the main process. */
-const createStudioProject = (name: string) =>
+/** Only the name and what it starts with go: the folder is made in main. */
+const createStudioProject = (name: string, start: TProjectStart) =>
   ipcRenderer.invoke(
     'studio-create-project',
     name,
+    start,
   ) as Promise<TNewProjectResult>;
 
 const chooseStudioProjectsRoot = () =>
@@ -156,6 +189,72 @@ const copyStudioPicture = (bytes: Uint8Array, name: string) =>
 const readStudioPictures = () =>
   ipcRenderer.invoke('studio-pictures') as Promise<TStudioPictures>;
 
+const readStudioAnimations = () =>
+  ipcRenderer.invoke('studio-animations') as Promise<
+    import('./ipc/studioAnimations').TStudioAnimations
+  >;
+
+/** An imported animation's sheet and settings, written into the project. */
+const importStudioAnimation = (
+  request: import('./ipc/studioAnimationImport').IAnimationImportRequest,
+) =>
+  ipcRenderer.invoke('studio-animation-import', request) as Promise<
+    import('./ipc/studioAnimationImport').TAnimationImportOutcome
+  >;
+
+/**
+ * An animation's history: list, undo, redo, the original, delete and bring
+ * back, a sheet changed in the window recorded, one version read.
+ */
+const studioAnimationHistory = (
+  request: import('./ipc/studioAnimationHistory').TAnimationHistoryRequest,
+) =>
+  ipcRenderer.invoke('studio-animation-history', request) as Promise<
+    import('./ipc/studioAnimationHistory').TAnimationHistoryOutcome
+  >;
+
+/** Which picture each region of the open scene's artwork was packed from. */
+const readStudioArtworkSources = () =>
+  ipcRenderer.invoke('studio-artwork-sources') as Promise<
+    import('./ipc/studioAnimationHistory').TArtworkSourcesOutcome
+  >;
+
+/** Every code file of the open project, for the Code tab. */
+const readStudioProjectCode = () =>
+  ipcRenderer.invoke('studio-project-code') as Promise<
+    import('./memberScenes/projectCode').IProjectCodeFile[]
+  >;
+
+/**
+ * A file of the Code tab, unsaved, checked by the rules every save of the
+ * folder goes through; the scene it would play as when it passes.
+ */
+const checkStudioCode = (file: string, text: string) =>
+  ipcRenderer.invoke('studio-check-code', file, text) as Promise<
+    import('./memberScenes/projectCodeDraft').TCodeCheck
+  >;
+
+/** The same file written, only once it passes that check. */
+const writeStudioCode = (file: string, text: string) =>
+  ipcRenderer.invoke('studio-write-code', file, text) as Promise<
+    import('./memberScenes/projectCodeDraft').TCodeWrite
+  >;
+
+/** The file manager opened on an animation's sheet, by its name. */
+const showStudioAnimation = (name: string) =>
+  ipcRenderer.invoke('studio-animation-show', name) as Promise<
+    import('./ipc/studioAnimationShow').TAnimationShowOutcome
+  >;
+
+/** Told whenever a file of the open project's animations changes. */
+const onStudioAnimationsChanged = (listener: () => void) => {
+  const wrapped = () => listener();
+  ipcRenderer.on('studio-animations-changed', wrapped);
+  return () => {
+    ipcRenderer.removeListener('studio-animations-changed', wrapped);
+  };
+};
+
 /** A photo chosen in the system dialog; `label` names picture files in it. */
 const chooseStudioPicture = (label: string) =>
   ipcRenderer.invoke('studio-choose-picture', label) as Promise<TPictureChoice>;
@@ -167,9 +266,20 @@ const chooseStudioPicture = (label: string) =>
 const writeStudioSettings = (settings: {
   params?: Record<string, number>;
   ambient?: Record<string, number>;
+  /** The palettes' colours by id (`scenePalette.ts`). */
+  palettes?: Record<string, IScenePaletteValue>;
+  /** The single colours by id, `#rrggbb` (`sceneColourControl.ts`). */
+  colours?: Record<string, string>;
   response?: ISceneResponse | null;
   /** Where the scene wants the wave; `null` takes it out (`sceneWave.ts`). */
   wave?: ISceneWave | null;
+  /**
+   * The colours it lends the window at the points named, of the five hours
+   * of its day (`sceneWindowColours.ts`); `null` takes a point out.
+   */
+  windowColourStops?: Partial<
+    Record<TSceneWindowColourStop, ISceneWindowColours | null>
+  >;
 }) =>
   ipcRenderer.invoke(
     'studio-write-settings',
@@ -205,8 +315,18 @@ const saveStudioNotes = (id: string, notes: IStudioNotes) =>
 const writeStudioPreview = (id: string, bytes: Uint8Array) =>
   ipcRenderer.invoke('studio-write-preview', id, bytes) as Promise<boolean>;
 
+/** That picture back, for the project list's thumbnails. */
+const readStudioPreview = (id: string) =>
+  ipcRenderer.invoke('studio-read-preview', id) as Promise<
+    Uint8Array | undefined
+  >;
+
 const studioTermsAgreed = () =>
   ipcRenderer.invoke('studio-terms-agreed') as Promise<number>;
+
+/** The Publish dialog's Demo music, as the file's bytes (`studioDemoMusic.ts`). */
+const readStudioDemoMusic = () =>
+  ipcRenderer.invoke('studio-demo-music') as Promise<Uint8Array | undefined>;
 
 const exportStudioScene = (termsVersion: number) =>
   ipcRenderer.invoke('studio-export', termsVersion) as Promise<TExportOutcome>;
@@ -245,9 +365,21 @@ const onStudioSourceChanged = (
   };
 };
 
-/** Text only: the main process writes it into the open project's own file. */
-const writeStudioSource = (text: string) =>
-  ipcRenderer.invoke('studio-write-source', text) as Promise<TSourceWrite>;
+/**
+ * The open project's notes were written, by anyone: its id. An open Publish
+ * dialog reads its line from them again (`usePublishNote`).
+ */
+const onStudioNotesChanged = (listener: (projectId: string) => void) => {
+  const wrapped = (_event: IpcRendererEvent, projectId: unknown) => {
+    if (typeof projectId === 'string') {
+      listener(projectId);
+    }
+  };
+  ipcRenderer.on('studio-notes-changed', wrapped);
+  return () => {
+    ipcRenderer.removeListener('studio-notes-changed', wrapped);
+  };
+};
 
 /**
  * One of FluidEQ's own scenes, opened in the Studio to look inside. Only the
@@ -269,7 +401,9 @@ const publishStudioScene = (
   category: TPlusCategory,
   picture: Uint8Array,
   category2?: TPlusCategory,
-  note?: string,
+  /** What is new in this version, in every language it was written in. */
+  note?: import('../common/sceneVersionNote').TVersionNotes,
+  preview?: import('../common/scenePreviewMedia').IScenePreviewUpload,
 ) =>
   ipcRenderer.invoke(
     'studio-publish',
@@ -278,25 +412,45 @@ const publishStudioScene = (
     picture,
     category2,
     note,
+    preview,
   ) as Promise<TPublishOutcome>;
+
+const cancelStudioPublish = (id: string) =>
+  ipcRenderer.invoke('studio-publish-cancel', id) as Promise<boolean>;
+const onStudioPublishProgress = (
+  listener: (
+    progress: import('../common/scenePreviewMedia').IScenePublishProgress,
+  ) => void,
+) => {
+  const wrapped = (
+    _event: IpcRendererEvent,
+    progress: import('../common/scenePreviewMedia').IScenePublishProgress,
+  ) => listener(progress);
+  ipcRenderer.on('studio-publish-progress', wrapped);
+  return () => ipcRenderer.removeListener('studio-publish-progress', wrapped);
+};
 
 const studioBridge = {
   listScenePacks,
   loadScenePack,
   refreshScenePacks,
   removeScenePack,
-  reportScenePackFailure,
+  logSceneFailure,
   onScenePacksChanged,
   listMemberScenes,
   loadMemberScene,
   removeMemberScene,
-  reportMemberSceneFailure,
+  recoverMemberScene,
   onMemberScenesChanged,
+  reportSceneBuilt,
+  lastSceneBuild,
   openStudio,
   closeStudio,
   linkStudioFolder,
+  rescanStudioProjects,
   selectStudioProject,
   forgetStudioProject,
+  trustStudioProject,
   renameStudioProject,
   createStudioProject,
   chooseStudioProjectsRoot,
@@ -304,6 +458,15 @@ const studioBridge = {
   showStudioFolder,
   copyStudioPicture,
   readStudioPictures,
+  readStudioAnimations,
+  importStudioAnimation,
+  studioAnimationHistory,
+  readStudioArtworkSources,
+  readStudioProjectCode,
+  checkStudioCode,
+  writeStudioCode,
+  showStudioAnimation,
+  onStudioAnimationsChanged,
   chooseStudioPicture,
   writeStudioSettings,
   readStudioPicturePhoto,
@@ -311,16 +474,20 @@ const studioBridge = {
   readStudioNotes,
   saveStudioNotes,
   writeStudioPreview,
+  readStudioPreview,
   studioTermsAgreed,
+  readStudioDemoMusic,
   exportStudioScene,
   importMemberScene,
   memberSceneLikeStatus,
   likeMemberScene,
   onStudioChanged,
   onStudioSourceChanged,
-  writeStudioSource,
+  onStudioNotesChanged,
   inspectOfficialScene,
   publishStudioScene,
+  cancelStudioPublish,
+  onStudioPublishProgress,
 };
 
 export default studioBridge;

@@ -18,6 +18,7 @@ import {
   type IWorldCamera,
   type IWorldFog,
   type IWorldMaterial,
+  type IWorldMaterialFrames,
   type IWorldModel,
   type IWorldVariable,
   type TWorldColour,
@@ -26,12 +27,14 @@ import {
   type TWorldToneMapping,
 } from './sceneWorld';
 import { readWorldNodes } from './sceneWorldNodes';
+import readWorldAxis from './sceneWorldAxis';
 import isBase64 from './base64';
 import {
   isWorldRecord,
   readBoolean,
   readChoice,
   readColour,
+  readCount,
   readExpr,
   readNumber,
   readVec3,
@@ -187,6 +190,29 @@ const readRegion = (
   return { x, y, width, height };
 };
 
+/** Eight frames a second: a walk cycle's pace, when no formula says. */
+const DEFAULT_FRAME = 'time * 8';
+
+/**
+ * A sheet of frames on a map that has a region: without one there is
+ * nothing to cut frames from, and the material keeps its plain map.
+ */
+const readFrames = (
+  value: unknown,
+  scopes: IWorldScopes,
+  map: IWorldAtlasRegion | undefined,
+): IWorldMaterialFrames | undefined => {
+  if (!map || !isWorldRecord(value)) {
+    return undefined;
+  }
+  const count = readCount(value.count, 1, 1, WORLD_LIMITS.frames);
+  return {
+    count,
+    columns: readCount(value.columns, count, 1, count),
+    frame: readExpr(value.frame, scopes.global, DEFAULT_FRAME),
+  };
+};
+
 /** What is left of the world's GLSL budget (`hookTotalBytes`). */
 interface IHookBudget {
   bytes: number;
@@ -260,6 +286,7 @@ const readMaterial = (
     : [1, 1];
   const map = readRegion(raw.map, artwork);
   const emissiveMap = readRegion(raw.emissiveMap, artwork);
+  const frames = readFrames(raw.frames, scopes, map);
   const vertex = readHook(raw.vertex, VERTEX_ENTRY, hooks);
   const fragment = readHook(raw.fragment, FRAGMENT_ENTRY, hooks);
   return {
@@ -277,6 +304,9 @@ const readMaterial = (
     iridescence: expr(raw.iridescence, 0),
     sheen: expr(raw.sheen, 0),
     ior: readNumber(raw.ior, 1.5, 1, 2.333),
+    ...(raw.specularIntensity === undefined
+      ? {}
+      : { specularIntensity: readNumber(raw.specularIntensity, 1, 0, 1) }),
     transparent: readBoolean(raw.transparent, false),
     wireframe: readBoolean(raw.wireframe, false),
     flatShading: readBoolean(raw.flatShading, false),
@@ -285,6 +315,7 @@ const readMaterial = (
     fog: readBoolean(raw.fog, true),
     ...(map ? { map } : {}),
     ...(emissiveMap ? { emissiveMap } : {}),
+    ...(frames ? { frames } : {}),
     repeat,
     mirror: expr(raw.mirror, 0),
     mirrorBlur: readNumber(raw.mirrorBlur, 0.3, 0, 1),
@@ -384,12 +415,14 @@ const TONE_MAPPINGS: readonly TWorldToneMapping[] = [
  * The world in `raw`, or `undefined` for none worth drawing.
  *
  * `paramIds` are the pack's parameters, which formulas name as `p.<id>`;
- * `artwork` is the pack's atlas, which materials may cut regions from.
+ * `artwork` is the pack's atlas, which materials may cut regions from;
+ * `paletteIds` its palettes, which a colour may be read from.
  */
 const normalizeSceneWorld = (
   raw: unknown,
   paramIds: readonly string[],
   artwork?: { width: number; height: number },
+  paletteIds: readonly string[] = [],
 ): ISceneWorld | undefined => {
   if (!isWorldRecord(raw)) {
     return undefined;
@@ -397,8 +430,14 @@ const normalizeSceneWorld = (
   const vars = readVars(raw.vars, paramIds);
   const varNames = vars.map((known) => known.name);
   const scopes: IWorldScopes = {
-    global: { names: worldScopeNames(paramIds, varNames) },
-    instance: { names: worldInstanceScopeNames(paramIds, varNames) },
+    global: {
+      names: worldScopeNames(paramIds, varNames),
+      palettes: paletteIds,
+    },
+    instance: {
+      names: worldInstanceScopeNames(paramIds, varNames),
+      palettes: paletteIds,
+    },
   };
   const materials = readMaterials(raw.materials, scopes, artwork);
   const { models, costs } = readModels(raw.models);
@@ -417,6 +456,7 @@ const normalizeSceneWorld = (
     typeof raw.backdrop === 'string' && WORLD_HEX.test(raw.backdrop)
       ? raw.backdrop.toLowerCase()
       : 'shader';
+  const axis = readWorldAxis(raw.axis, WORLD_LIMITS.extent);
   return {
     camera: readCamera(raw.camera, scopes),
     vars,
@@ -432,6 +472,7 @@ const normalizeSceneWorld = (
     materials,
     models,
     nodes,
+    ...(axis ? { axis } : {}),
   };
 };
 export default normalizeSceneWorld;

@@ -21,11 +21,13 @@ import type { TranslationKey } from 'common/i18n/en';
 
 import {
   VIEW_KEYS,
+  getGraphLookFamily,
   perViewEmitters,
   readStored,
   removeStored,
   wakeOnViewChange,
   writeStored,
+  type TGraphLookFamily,
 } from './graphStorage';
 import { announceGraphMode } from './graphModeAnnouncement';
 
@@ -75,7 +77,10 @@ import { announceGraphMode } from './graphModeAnnouncement';
  * live furthest up are the ones Ctrl+W walks. The view store itself, which only
  * ever runs after startup, stays down among the other controls.
  */
-export type TGraphView = 'normal' | 'expanded' | 'fullscreen';
+// No Expanded view between them any more (Ivan, 2026-11-16: "get rid of
+// Ctrl+S, the expanded mode, completely"); a stored 'expanded' reads as
+// 'normal' below.
+export type TGraphView = 'normal' | 'fullscreen';
 
 /**
  * Exported for the scene wave store, which keeps a listener's wave for one
@@ -83,7 +88,7 @@ export type TGraphView = 'normal' | 'expanded' | 'fullscreen';
  * storage. The modes are this file's list; a second copy of them somewhere
  * else is a fourth mode waiting to be missed.
  */
-export const GRAPH_VIEWS: TGraphView[] = ['normal', 'expanded', 'fullscreen'];
+export const GRAPH_VIEWS: TGraphView[] = ['normal', 'fullscreen'];
 
 let view: TGraphView =
   GRAPH_VIEWS.find((entry) => entry === readStored(VIEW_KEYS.view)) ?? 'normal';
@@ -109,11 +114,14 @@ let view: TGraphView =
  * and `localStorage.getItem` is a synchronous trip out of the JavaScript heap.
  */
 export interface IPerViewSetting<T> {
-  /** The value for whichever mode the graph is in right now. */
+  /** The value for whichever mode the graph is in right now, for the family of look on it. */
   get: () => T;
-  /** The value one mode holds, whichever mode the graph is in. */
+  /** The value one mode holds, whichever mode the graph is in, for the family of look on it. */
   getFor: (mode: TGraphView) => T;
-  /** Sets it for the current mode only; the other two are left alone. */
+  /**
+   * Sets it for the current mode and the family of look on the graph only;
+   * the other modes and the other family are left alone.
+   */
   set: (next: T) => void;
   subscribe: (listener: () => void) => () => void;
 }
@@ -146,7 +154,13 @@ export const createPerViewSetting = <T>(
   parse: (raw: string) => T,
   serialize: (value: T) => string,
 ): IPerViewSetting<T> => {
-  const keyFor = (mode: TGraphView) => `${stem}.${mode}`;
+  /**
+   * A standard look keeps the keys every version before the family split
+   * wrote, so nothing a standard look shows moves on update; a Plus look's
+   * hang off `<stem>.plus` (`getGraphLookFamily`).
+   */
+  const keyFor = (mode: TGraphView, family: TGraphLookFamily = 'standard') =>
+    family === 'standard' ? `${stem}.${mode}` : `${stem}.plus.${mode}`;
   const isPerMode = (
     value: T | Record<TGraphView, T>,
   ): value is Record<TGraphView, T> =>
@@ -182,20 +196,50 @@ export const createPerViewSetting = <T>(
     removeStored(stem);
   }
 
+  /**
+   * And the same once more for the family split (2026-11-08): what somebody
+   * set before it was set with no notion of families, so the Plus looks
+   * start from exactly what they had — written down, not followed, so that
+   * from here on a change on either side stays on that side. A mode nothing
+   * was ever stored for stays unstored on both: both read the fallback, and
+   * the first change to either writes only its own.
+   *
+   * ONCE, marked by `<stem>.families`: run on every launch, a value set on a
+   * standard look after the update — with the Plus looks never touched —
+   * was copied across again at the next start, and the two were one setting
+   * once more.
+   */
+  const splitMark = `${stem}.families`;
+  if (readStored(splitMark) === null) {
+    GRAPH_VIEWS.forEach((mode) => {
+      const standing = readStored(keyFor(mode));
+      if (standing !== null && readStored(keyFor(mode, 'plus')) === null) {
+        writeStored(keyFor(mode, 'plus'), standing);
+      }
+    });
+    writeStored(splitMark, '1');
+  }
+
   // Written out rather than built by folding `GRAPH_VIEWS`, so that adding a
   // fourth mode is a compiler error here rather than a mode that quietly reads
   // `undefined` and draws whatever that coerces to.
-  const values: Record<TGraphView, T> = {
-    normal: fallbackFor('normal'),
-    expanded: fallbackFor('expanded'),
-    fullscreen: fallbackFor('fullscreen'),
+  const loaded = (family: TGraphLookFamily): Record<TGraphView, T> => {
+    const values: Record<TGraphView, T> = {
+      normal: fallbackFor('normal'),
+      fullscreen: fallbackFor('fullscreen'),
+    };
+    GRAPH_VIEWS.forEach((mode) => {
+      const raw = readStored(keyFor(mode, family));
+      if (raw !== null) {
+        values[mode] = parse(raw);
+      }
+    });
+    return values;
   };
-  GRAPH_VIEWS.forEach((mode) => {
-    const raw = readStored(keyFor(mode));
-    if (raw !== null) {
-      values[mode] = parse(raw);
-    }
-  });
+  const values: Record<TGraphLookFamily, Record<TGraphView, T>> = {
+    standard: loaded('standard'),
+    plus: loaded('plus'),
+  };
 
   const settingListeners = new Set<() => void>();
   const emit = () => {
@@ -205,14 +249,15 @@ export const createPerViewSetting = <T>(
   perViewEmitters.add(emit);
 
   return {
-    get: () => values[view],
-    getFor: (mode: TGraphView) => values[mode],
+    get: () => values[getGraphLookFamily()][view],
+    getFor: (mode: TGraphView) => values[getGraphLookFamily()][mode],
     set: (next: T) => {
-      if (next === values[view]) {
+      const family = getGraphLookFamily();
+      if (next === values[family][view]) {
         return;
       }
-      values[view] = next;
-      writeStored(keyFor(view), serialize(next));
+      values[family][view] = next;
+      writeStored(keyFor(view, family), serialize(next));
       emit();
     },
     subscribe: (listener: () => void) => {
@@ -242,6 +287,28 @@ export const useGraphBandLabelsHidden = () =>
     bandLabelsSetting.subscribe,
     getGraphBandLabelsHidden,
     () => true,
+  );
+
+/**
+ * Whether the plot's corner legend, naming every curve it draws, is hidden
+ * (Ivan, 2026-11-16: "make a toggle setting for hiding it"). Per view mode
+ * like the EQ's labels beside it in the View menu: a graph left running as a
+ * visualiser in full screen wants neither, the editing pane wants both.
+ */
+const legendSetting = createPerViewSetting(
+  VIEW_KEYS.legend,
+  false,
+  parseFlag,
+  serializeFlag,
+);
+
+export const getGraphLegendHidden = () => legendSetting.get();
+export const toggleGraphLegend = () => legendSetting.set(!legendSetting.get());
+export const useGraphLegendHidden = () =>
+  useSyncExternalStore(
+    legendSetting.subscribe,
+    getGraphLegendHidden,
+    () => false,
   );
 
 /**
@@ -386,15 +453,6 @@ export const toggleLiveOutputSolo = () =>
 export type TGraphContents =
   'everything' | 'unlabelled' | 'layers' | 'curves' | 'clean' | 'wave';
 
-const CONTENTS_ORDER: TGraphContents[] = [
-  'everything',
-  'unlabelled',
-  'layers',
-  'curves',
-  'clean',
-  'wave',
-];
-
 /**
  * What each state is called, in one place: the key of its words, in every
  * language.
@@ -490,11 +548,36 @@ const everythingAsLabelled = (): TGraphContents =>
  * wrong: a control that was just pressed has already said what it did. So the
  * announcement moved out here, where the one caller that needs it is.
  */
-export const cycleGraphContents = () => {
-  const at = CONTENTS_ORDER.indexOf(getGraphContents());
-  const next = CONTENTS_ORDER[(at + 1) % CONTENTS_ORDER.length];
+/**
+ * The stops Ctrl+W walks forwards and Ctrl+S back: the wave alone, the wave
+ * with the curves, the curves alone (Ivan, 2026-11-16: "we only need a few
+ * that make sense, in the right order", then "remove clean, it doesn't make
+ * sense: waves only, then waves with curves, then curves only"). The labels
+ * have a switch of their own, so they are no stop; any other arrangement,
+ * reached from the View menu or stored, counts as the wave with the curves.
+ */
+const CYCLE_STOPS = ['wave', 'everything', 'curves'] as const;
+
+/** Each stop said by its own name, never the labels' state under it. */
+const STOP_LABEL: Record<(typeof CYCLE_STOPS)[number], TranslationKey> = {
+  wave: 'graph.contents.wave',
+  everything: 'graph.contents.waveCurves',
+  curves: 'graph.contents.curves',
+};
+
+const stopOf = (contents: TGraphContents): number => {
+  const at = (CYCLE_STOPS as readonly TGraphContents[]).indexOf(contents);
+  return at < 0 ? 1 : at;
+};
+
+export const cycleGraphContents = (direction: 1 | -1 = 1) => {
+  const count = CYCLE_STOPS.length;
+  const stop =
+    CYCLE_STOPS[(stopOf(getGraphContents()) + direction + count) % count];
+  // Everything as the labels' own switch has it, never a step that turns them.
+  const next = stop === 'everything' ? everythingAsLabelled() : stop;
   setGraphContents(next);
-  announceGraphMode(GRAPH_CONTENTS_LABEL[next]);
+  announceGraphMode(STOP_LABEL[stop]);
 };
 
 /**
@@ -834,42 +917,6 @@ export const useHiddenCurves = () =>
   );
 
 /**
- * Whether full screen keeps FluidEQ's own top bar.
- *
- * On by default. The mode maximises the window rather than taking the screen,
- * so the titlebar belongs there: it is a maximised window, and a maximised
- * window with no chrome is a window with a piece missing.
- *
- * One switch rather than one per element. The bar is a single row and the parts
- * of it are not independently useful: a waveform with no creature beside it is
- * the same bar with a hole in it.
- *
- * Not persisted, like the modes it sits beside.
- */
-let hasFullScreenTopBar = true;
-
-const topBarListeners = new Set<() => void>();
-
-export const toggleFullScreenTopBar = () => {
-  hasFullScreenTopBar = !hasFullScreenTopBar;
-  topBarListeners.forEach((listener) => listener());
-};
-
-const subscribeTopBar = (listener: () => void) => {
-  topBarListeners.add(listener);
-  return () => {
-    topBarListeners.delete(listener);
-  };
-};
-
-export const useFullScreenTopBar = () =>
-  useSyncExternalStore(
-    subscribeTopBar,
-    () => hasFullScreenTopBar,
-    () => false,
-  );
-
-/**
  * Moving between the three modes. `TGraphView` and `view` itself are at the top
  * of the file, above the settings that index themselves by them; what is left
  * here is everything that only runs once somebody presses something.
@@ -883,7 +930,7 @@ const fullScreenListeners = new Set<() => void>();
  *
  * Full screen and not maximised: the point of the mode is that nothing of
  * Windows is left on screen, so a video or a spectrum has the glass to
- * itself. FluidEQ's own header stays — see `hasFullScreenTopBar` — because
+ * itself. FluidEQ's own header stays — see `useFullScreenTopBar` — because
  * that is the app's, not the system's.
  */
 let applyWindowFullScreen: ((next: boolean) => void) | undefined;
@@ -908,6 +955,14 @@ export const setGraphView = (next: TGraphView) => {
   writeStored(VIEW_KEYS.view, view);
   if (wasFullScreen !== (next === 'fullscreen')) {
     applyWindowFullScreen?.(next === 'fullscreen');
+  }
+  // Full screen opens on the first of Ctrl+W's stops, the wave, whatever it
+  // was left on (Ivan, 2026-11-16: "when it turns full screen always show the
+  // wave, as if it resets the W / S cycle each time, so users don't get lost
+  // why it doesn't show the waves"). Full screen keeps its own contents, so a
+  // stop of curves alone left there came back as a picture with no wave.
+  if (!wasFullScreen && next === 'fullscreen') {
+    setGraphContents('wave');
   }
   // Every per-view setting has a new answer now, and not one of them was set.
   //
@@ -934,10 +989,6 @@ export const getGraphView = () => view;
  * step — somebody pressing it wants their app back, not the next size down.
  */
 export const exitGraphFullScreen = () => setGraphView('normal');
-
-/** Ctrl+S, and the click on the plot's own toggle. */
-export const toggleGraphExpanded = () =>
-  setGraphView(view === 'expanded' ? 'normal' : 'expanded');
 
 /** Ctrl+F. */
 export const toggleGraphFullScreen = () =>
