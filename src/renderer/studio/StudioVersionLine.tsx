@@ -33,6 +33,8 @@ interface IStudioVersionLineProps {
    * (`studioBenchStatus`): the AI at work, a save that does not build.
    */
   stage: TranslationKey | undefined;
+  /** Opens Publish again, on a line that says the last send did not arrive. */
+  onTryAgain: () => void;
 }
 
 function Mark({ mark }: { mark: TVersionLineMark }) {
@@ -45,7 +47,10 @@ function Mark({ mark }: { mark: TVersionLineMark }) {
     case 'review':
       return <MenuIcon name="pending" className="studio-line__icon" />;
     case 'refused':
+    case 'failed':
       return <MenuIcon name="alert" className="studio-line__icon is-refused" />;
+    case 'sending':
+      return <span className="studio-line__sending" aria-hidden />;
     default:
       return null;
   }
@@ -69,6 +74,7 @@ export default function StudioVersionLine({
   standing,
   look,
   stage,
+  onTryAgain,
 }: IStudioVersionLineProps) {
   const { t } = useTranslation();
   return (
@@ -85,6 +91,15 @@ export default function StudioVersionLine({
           <Mark mark={line.mark} />
           <span className="studio-line__words">{t(line.key, line.vars)}</span>
         </span>
+      )}
+      {typeof line === 'object' && line.tryAgain && (
+        <button
+          type="button"
+          className="link-button studio-line__why"
+          onClick={onTryAgain}
+        >
+          {t('studio.line.tryAgain')}
+        </button>
       )}
       {typeof line === 'object' &&
         line.seeWhy &&

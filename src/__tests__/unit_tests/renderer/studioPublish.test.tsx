@@ -322,6 +322,45 @@ it('says what the server answered when the app has no sentence for it', async ()
   expect(result.current.notice?.vars?.sentence).toBeTruthy();
 });
 
+// The line keeps what the last press did (design A of the publish-failure
+// mockup): on its way, then turned back with the server's words, until the
+// next send succeeds.
+it('tells the line a send is on its way, then that it did not arrive, until one does', async () => {
+  const first = deferred<{ ok: false; reason: 'server'; said: string }>();
+  bridge.publishStudioScene.mockReturnValueOnce(first.promise);
+  const { result } = setup();
+  await act(async () => {
+    result.current.begin();
+  });
+  act(() => {
+    result.current.publish('space');
+  });
+  expect(result.current.attempt).toEqual({ kind: 'sending', version: 1 });
+  await act(async () => {
+    first.resolve({ ok: false, reason: 'server', said: '500 files_failed' });
+  });
+  expect(result.current.attempt).toMatchObject({
+    kind: 'failed',
+    version: 1,
+  });
+  expect(
+    result.current.attempt?.kind === 'failed' && result.current.attempt.reason,
+  ).toContain('500 files_failed');
+
+  // CONTROL: a send that arrives leaves the line to the server's word.
+  bridge.publishStudioScene.mockResolvedValueOnce({
+    ok: true,
+    review: 'pending',
+  });
+  await act(async () => {
+    result.current.begin();
+  });
+  await act(async () => {
+    result.current.publish('space');
+  });
+  expect(result.current.attempt).toBeUndefined();
+});
+
 it('control: a refusal the app has a sentence for says that sentence', async () => {
   bridge.publishStudioScene.mockResolvedValue({ ok: false, reason: 'offline' });
   const { result } = setup();

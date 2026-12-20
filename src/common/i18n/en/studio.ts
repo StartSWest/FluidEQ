@@ -551,6 +551,10 @@ const studio = {
     'Version {version} wasn’t approved. The gallery still has version {live}.',
   'studio.line.firstRejected':
     'Version {version} wasn’t approved, so it isn’t in the gallery.',
+  'studio.line.sending': 'Sending version {version} for review…',
+  'studio.line.failed': 'Version {version} didn’t reach the gallery. {reason}',
+  'studio.line.serverSaid': 'The server said: {said}',
+  'studio.line.tryAgain': 'Try again',
   'studio.line.unknown': 'The gallery can’t be checked right now.',
   'studio.line.inspect': 'Version {version} of this scene.',
   'studio.line.seeWhy': 'See why',

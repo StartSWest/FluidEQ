@@ -555,6 +555,11 @@ const studio = {
     'La version {version} n’a pas été approuvée. La galerie garde la version {live}.',
   'studio.line.firstRejected':
     'La version {version} n’a pas été approuvée, elle n’est donc pas dans la galerie.',
+  'studio.line.sending': 'Envoi de la version {version} pour vérification…',
+  'studio.line.failed':
+    'La version {version} n’est pas arrivée dans la galerie. {reason}',
+  'studio.line.serverSaid': 'Le serveur a répondu : {said}',
+  'studio.line.tryAgain': 'Réessayer',
   'studio.line.unknown': 'Impossible de consulter la galerie pour le moment.',
   'studio.line.inspect': 'Version {version} de cette scène.',
   'studio.line.seeWhy': 'Voir pourquoi',

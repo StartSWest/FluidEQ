@@ -543,6 +543,10 @@ const studio = {
     'Версия {version} не одобрена. В галерее по-прежнему версия {live}.',
   'studio.line.firstRejected':
     'Версия {version} не одобрена, поэтому её нет в галерее.',
+  'studio.line.sending': 'Версия {version} отправляется на проверку…',
+  'studio.line.failed': 'Версия {version} не попала в галерею. {reason}',
+  'studio.line.serverSaid': 'Ответ сервера: {said}',
+  'studio.line.tryAgain': 'Повторить',
   'studio.line.unknown': 'Сейчас не получается проверить галерею.',
   'studio.line.inspect': 'Версия {version} этой сцены.',
   'studio.line.seeWhy': 'Узнать почему',

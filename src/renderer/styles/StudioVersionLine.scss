@@ -90,6 +90,30 @@ SPDX-License-Identifier: GPL-3.0-or-later
   }
 }
 
+// A publication on its way: the mark's 13px column holds a ring whose lit
+// quarter turns, and stands still where motion is turned down, so the
+// sentence beside it says the same thing either way.
+.studio-line__sending {
+  flex: none;
+  box-sizing: border-box;
+  width: 13px;
+  height: 13px;
+  margin-top: calc((1.4em - 13px) / 2);
+  border: 2px solid color-mix(in srgb, $edge-tint 22%, transparent);
+  border-top-color: $active;
+  border-radius: 50%;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: studio-line-sending 0.9s linear infinite;
+  }
+}
+
+@keyframes studio-line-sending {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
 // The step after a refusal, in the app's plain link, sized to the sentence:
 // no taller than its line, or the bar grew by its padding the moment the
 // gallery's answer named a refusal.

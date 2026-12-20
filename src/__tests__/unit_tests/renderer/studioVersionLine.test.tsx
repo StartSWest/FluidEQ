@@ -205,6 +205,7 @@ describe('the sentence for every state the bar can be in', () => {
       seeWhy,
       seeSuggestion: false,
       publish,
+      tryAgain: false,
     });
   });
 
@@ -308,6 +309,7 @@ describe('the line in the bar', () => {
   it('says where the scene stands with its mark, and no stage line while all is well', () => {
     const { container } = render(
       <StudioVersionLine
+        onTryAgain={() => undefined}
         line={sentence({ record: record(21, false) })}
         standing={undefined}
         look={undefined}
@@ -327,6 +329,7 @@ describe('the line in the bar', () => {
   it('keeps its room while the gallery is asked, with no words in it', () => {
     const { container } = render(
       <StudioVersionLine
+        onTryAgain={() => undefined}
         line="asking"
         standing={undefined}
         look={undefined}
@@ -341,6 +344,7 @@ describe('the line in the bar', () => {
   it('says the stage only when it has news, beside the sentence', () => {
     const { container } = render(
       <StudioVersionLine
+        onTryAgain={() => undefined}
         line={sentence()}
         standing={undefined}
         look={undefined}
@@ -356,6 +360,7 @@ describe('the line in the bar', () => {
   it('says whether the looks have this scene or an older copy', () => {
     const { rerender } = render(
       <StudioVersionLine
+        onTryAgain={() => undefined}
         line={sentence()}
         standing={undefined}
         look={{ version: 21, current: true }}
@@ -370,6 +375,7 @@ describe('the line in the bar', () => {
     expect(screen.queryByText('studio.line.looksOlder')).toBeNull();
     rerender(
       <StudioVersionLine
+        onTryAgain={() => undefined}
         line={sentence()}
         standing={undefined}
         look={{ version: 21, current: false }}
@@ -387,6 +393,7 @@ describe('the line in the bar', () => {
     const standing = refused(22);
     const { rerender } = render(
       <StudioVersionLine
+        onTryAgain={() => undefined}
         line={sentence({ version: 22, record: record(22, true), standing })}
         standing={standing}
         look={undefined}
@@ -410,6 +417,7 @@ describe('the line in the bar', () => {
     // The control: a version waiting for review has no See why.
     rerender(
       <StudioVersionLine
+        onTryAgain={() => undefined}
         line={sentence({
           version: 22,
           record: record(22, true),
@@ -429,6 +437,7 @@ describe('the line in the bar', () => {
     const standing = approved(21);
     const { rerender } = render(
       <StudioVersionLine
+        onTryAgain={() => undefined}
         line={sentence({ standing })}
         standing={standing}
         look={undefined}
@@ -452,6 +461,7 @@ describe('the line in the bar', () => {
     // CONTROL: the same line with no word from the review offers nothing.
     rerender(
       <StudioVersionLine
+        onTryAgain={() => undefined}
         line={sentence()}
         standing={undefined}
         look={undefined}
@@ -460,6 +470,94 @@ describe('the line in the bar', () => {
     );
     expect(
       screen.queryByRole('button', { name: 'studio.line.seeSuggestion' }),
+    ).toBeNull();
+  });
+});
+
+// A tester's 3.0 (2026-12-20): Publish pressed, nothing arrived, and once the
+// notice went away the line said "only on this computer" as if nothing had
+// been pressed. The last press is the line's first word until the next send
+// (design A of the publish-failure mockup).
+describe("the last press's own word", () => {
+  it('says a publication is on its way, before the gallery has answered', () => {
+    const line = studioVersionLine({
+      ...base,
+      gallery: { state: 'asking' },
+      attempt: { kind: 'sending', version: 22 },
+    });
+    expect(line).toMatchObject({
+      key: 'studio.line.sending',
+      vars: { version: 22 },
+      mark: 'sending',
+      tryAgain: false,
+    });
+    // CONTROL: with no press the line still waits for the gallery.
+    expect(studioVersionLine({ ...base, gallery: { state: 'asking' } })).toBe(
+      'asking',
+    );
+  });
+
+  it('says a publication did not arrive, with the reason, over what the gallery has', () => {
+    const line = studioVersionLine({
+      ...base,
+      standing: pending(21),
+      gallery: { state: 'none' },
+      attempt: {
+        kind: 'failed',
+        version: 22,
+        reason: 'Publishing needs a connection.',
+      },
+    });
+    expect(line).toMatchObject({
+      key: 'studio.line.failed',
+      vars: { version: 22, reason: 'Publishing needs a connection.' },
+      mark: 'failed',
+      tryAgain: true,
+      publish: 'ready',
+    });
+    // CONTROL: without the press the review's word is what it says.
+    expect(
+      studioVersionLine({
+        ...base,
+        standing: pending(21),
+        gallery: { state: 'none' },
+      }),
+    ).toMatchObject({ key: 'studio.line.firstReview', tryAgain: false });
+  });
+
+  it('offers to send again, and only on a line that says it did not arrive', async () => {
+    const tryAgain = jest.fn();
+    const failed = studioVersionLine({
+      ...base,
+      attempt: { kind: 'failed', version: 22, reason: 'The server said: 500' },
+    });
+    const { rerender } = render(
+      <StudioVersionLine
+        onTryAgain={tryAgain}
+        line={failed}
+        standing={undefined}
+        look={undefined}
+        stage={undefined}
+      />,
+    );
+    expect(screen.getByText(/The server said: 500/)).toBeInTheDocument();
+    await userEvent.click(
+      screen.getByRole('button', { name: 'studio.line.tryAgain' }),
+    );
+    expect(tryAgain).toHaveBeenCalledTimes(1);
+
+    // CONTROL: a line about the gallery offers nothing of the kind.
+    rerender(
+      <StudioVersionLine
+        onTryAgain={tryAgain}
+        line={studioVersionLine(base)}
+        standing={undefined}
+        look={undefined}
+        stage={undefined}
+      />,
+    );
+    expect(
+      screen.queryByRole('button', { name: 'studio.line.tryAgain' }),
     ).toBeNull();
   });
 });

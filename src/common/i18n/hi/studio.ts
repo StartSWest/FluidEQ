@@ -539,6 +539,10 @@ const studio = {
     'संस्करण {version} स्वीकृत नहीं हुआ। गैलरी में अब भी संस्करण {live} है।',
   'studio.line.firstRejected':
     'संस्करण {version} स्वीकृत नहीं हुआ, इसलिए यह गैलरी में नहीं है।',
+  'studio.line.sending': 'संस्करण {version} समीक्षा के लिए भेजा जा रहा है…',
+  'studio.line.failed': 'संस्करण {version} गैलरी तक नहीं पहुँचा। {reason}',
+  'studio.line.serverSaid': 'सर्वर ने कहा: {said}',
+  'studio.line.tryAgain': 'फिर से कोशिश करें',
   'studio.line.unknown': 'अभी गैलरी की जाँच नहीं हो सकती।',
   'studio.line.inspect': 'इस सीन का संस्करण {version}।',
   'studio.line.seeWhy': 'कारण देखें',

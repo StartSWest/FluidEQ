@@ -4,7 +4,7 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import type { TranslationKey } from 'common/i18n';
+import type { TranslateVars, TranslationKey } from 'common/i18n';
 import type { TSceneStanding } from 'common/sceneReviewStanding';
 import type { IProjectPublished } from 'main/memberScenes/publishedRecords';
 
@@ -47,11 +47,30 @@ export const benchPublishCall = (
 
 /** The mark in front of the sentence: never the colour alone. */
 export type TVersionLineMark =
-  'live' | 'changed' | 'off' | 'review' | 'refused' | 'none';
+  | 'live'
+  | 'changed'
+  | 'off'
+  | 'review'
+  | 'refused'
+  | 'sending'
+  | 'failed'
+  | 'none';
+
+/**
+ * This computer's own publication of the open scene, while the server has no
+ * word on it: on its way, or turned back before it arrived (Ivan, 2026-12-20,
+ * design A of the publish-failure mockup). A tester's 3.0 sent nothing and
+ * said nothing, and once the notice went away the line still said "only on
+ * this computer", as if Publish had never been pressed. `reason` is the
+ * sentence the failure said, already in the member's language.
+ */
+export type TPublishAttempt =
+  | { kind: 'sending'; version: number }
+  | { kind: 'failed'; version: number; reason: string };
 
 export interface IVersionLine {
   key: TranslationKey;
-  vars: Record<string, number>;
+  vars: TranslateVars;
   mark: TVersionLineMark;
   /** The review refused the newest version: its reason is one press away. */
   seeWhy: boolean;
@@ -62,6 +81,8 @@ export interface IVersionLine {
   seeSuggestion: boolean;
   /** How loudly the bar's Publish asks to be pressed (`TPublishCall`). */
   publish: TPublishCall;
+  /** The last publication did not arrive: sending again is one press away. */
+  tryAgain: boolean;
 }
 
 interface IVersionLineInput {
@@ -74,14 +95,16 @@ interface IVersionLineInput {
   standing: TSceneStanding | undefined;
   /** A scene opened to look inside: never this member's to publish. */
   inspecting: boolean;
+  /** This computer's publication of it, on its way or turned back. */
+  attempt?: TPublishAttempt;
 }
 
 const line = (
   key: TranslationKey,
-  vars: Record<string, number>,
+  vars: TranslateVars,
   mark: TVersionLineMark,
   extra: Partial<
-    Pick<IVersionLine, 'seeWhy' | 'seeSuggestion' | 'publish'>
+    Pick<IVersionLine, 'seeWhy' | 'seeSuggestion' | 'publish' | 'tryAgain'>
   > = {},
 ): IVersionLine => ({
   key,
@@ -90,6 +113,7 @@ const line = (
   seeWhy: extra.seeWhy ?? false,
   seeSuggestion: extra.seeSuggestion ?? false,
   publish: extra.publish ?? 'quiet',
+  tryAgain: extra.tryAgain ?? false,
 });
 
 /**
@@ -110,9 +134,26 @@ export const studioVersionLine = ({
   record,
   standing,
   inspecting,
+  attempt,
 }: IVersionLineInput): IVersionLine | 'asking' => {
   if (inspecting) {
     return line('studio.line.inspect', { version }, 'none');
+  }
+  // THE LAST PRESS COMES FIRST. A publication on its way is what is
+  // happening, whatever the gallery said before it; one turned back is the
+  // newest thing about this scene, and stays said until the next send or
+  // another scene, so it is never only a notice that goes away. Neither
+  // waits for the gallery to be asked: both are this computer's own news.
+  if (attempt?.kind === 'sending') {
+    return line('studio.line.sending', { version: attempt.version }, 'sending');
+  }
+  if (attempt?.kind === 'failed') {
+    return line(
+      'studio.line.failed',
+      { version: attempt.version, reason: attempt.reason },
+      'failed',
+      { publish: 'ready', tryAgain: true },
+    );
   }
   if (gallery.state === 'asking') {
     return 'asking';

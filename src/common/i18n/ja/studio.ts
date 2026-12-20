@@ -546,6 +546,11 @@ const studio = {
     'バージョン {version} は承認されませんでした。ギャラリーにはバージョン {live} が残っています。',
   'studio.line.firstRejected':
     'バージョン {version} は承認されなかったため、ギャラリーにはありません。',
+  'studio.line.sending': 'バージョン {version} を審査に送信しています…',
+  'studio.line.failed':
+    'バージョン {version} はギャラリーに届きませんでした。{reason}',
+  'studio.line.serverSaid': 'サーバーの応答: {said}',
+  'studio.line.tryAgain': 'もう一度試す',
   'studio.line.unknown': 'いまはギャラリーを確認できません。',
   'studio.line.inspect': 'このシーンのバージョン {version}。',
   'studio.line.seeWhy': '理由を見る',

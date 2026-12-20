@@ -561,6 +561,11 @@ const studio = {
     'Version {version} wurde nicht freigegeben. In der Galerie bleibt Version {live}.',
   'studio.line.firstRejected':
     'Version {version} wurde nicht freigegeben und ist daher nicht in der Galerie.',
+  'studio.line.sending': 'Version {version} wird zur Prüfung gesendet…',
+  'studio.line.failed':
+    'Version {version} hat die Galerie nicht erreicht. {reason}',
+  'studio.line.serverSaid': 'Der Server meldete: {said}',
+  'studio.line.tryAgain': 'Erneut versuchen',
   'studio.line.unknown': 'Die Galerie kann gerade nicht abgefragt werden.',
   'studio.line.inspect': 'Version {version} dieser Szene.',
   'studio.line.seeWhy': 'Grund ansehen',

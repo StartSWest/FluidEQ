@@ -528,6 +528,11 @@ const studio = {
     '버전 {version}이(가) 승인되지 않았습니다. 갤러리에는 아직 버전 {live}이(가) 있습니다.',
   'studio.line.firstRejected':
     '버전 {version}이(가) 승인되지 않아 갤러리에 없습니다.',
+  'studio.line.sending': '버전 {version}을(를) 검토용으로 보내는 중…',
+  'studio.line.failed':
+    '버전 {version}이(가) 갤러리에 도착하지 않았습니다. {reason}',
+  'studio.line.serverSaid': '서버 응답: {said}',
+  'studio.line.tryAgain': '다시 시도',
   'studio.line.unknown': '지금은 갤러리를 확인할 수 없습니다.',
   'studio.line.inspect': '이 장면의 버전 {version}.',
   'studio.line.seeWhy': '이유 보기',
