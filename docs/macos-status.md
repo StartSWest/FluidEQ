@@ -972,13 +972,30 @@ these is kept beside the release kit, `release/mac-release/for-main/`):
 
 ### Open
 
-- `dspMusicReferenceAudit.test.ts` cannot pass on this branch as it is
-  written: it holds the measured racks to a hash of every processing source,
-  CMake lists and platform folders included, and this branch adds the Mac's
-  own (`coreaudio_backend.cpp`, `platform/posix`, `graph_slot.h`). It failed
-  the same way on the 2.6.1 merge. The racks themselves are checked on the
-  Mac's build by `music-factory` (native, passes). The cure belongs on main:
-  a hash that leaves platform folders and build files out, recorded once.
+- **The DSP receipts' tests pass here by a record of the Mac's own.** The
+  three of them (`dspMusicReferenceAudit`, `dspFactoryRackAudit`,
+  `dspPopDeEsser`) hold the measured racks to a hash of every processing
+  source, CMake lists and platform folders included, and this branch adds
+  the Mac's (`coreaudio_backend.cpp`, `platform/posix`, `graph_slot.h`):
+  they failed at every refresh. `docs/dsp/platform-processing.json` now
+  pairs this tree's hash with the one the receipts were measured with, and
+  is written only by `record-platform-processing.ts` running
+  `music-factory` and `engine-gaming-stability` on this build. A source
+  changed here, or receipts rendered again on main, break the pair: run it
+  again after `pnpm build:native-dsp` (`platform-branch` skill).
+- **Tests of Windows' behaviour say so** (`utils/onWindows.ts`): five files
+  took the Mac's path on a Mac host and failed on something they were not
+  about. The whole suite passes on this Mac, 2,016 files.
 - Not seen by anybody yet: the drawn menu opening from the menu bar, the
   Dock icon tinted, the three dialogs at their new sizes in the app itself
   (seen on a stand-in page with the app's styles, at both screen sizes).
+
+### Released: FluidEQ 3.0.0 for Mac — 2026-12-20
+
+`mac-v3.0.0`, built from `macos` at `b7dbb89fe` by
+`release/mac-release/publish-mac-update.sh`, its update feed signed with
+this Mac's key: 2.2.2 for Mac updates itself to it. The site's Mac button
+is changed in `FluidEQ-Site` (`3bbf1dc`) and NOT deployed from here:
+Cloudflare is not signed in on this Mac, and two of the site's checks (the
+app UI regression numbers, the beat game's share card print) fail on macOS
+with or without the change. Deploy it where the site is deployed from.
