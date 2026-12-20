@@ -49,8 +49,9 @@ it('lets the whole spectrum down at once when the treble would pass the top, and
   let later = 0;
   for (let step = 0; step < 1200; step += 1) {
     later =
-      slope.apply(points(-15), 6, MIN, MAX, 16).find((point) => point.x === 1000)
-        ?.y ?? 0;
+      slope
+        .apply(points(-15), 6, MIN, MAX, 16)
+        .find((point) => point.x === 1000)?.y ?? 0;
   }
   expect(later).toBeCloseTo(-15, 1);
 });

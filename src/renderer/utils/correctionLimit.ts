@@ -70,6 +70,6 @@ const read = (): number => {
   }
 };
 
-let limitDb = read();
+const limitDb = read();
 
 export const getCorrectionLimit = () => limitDb;

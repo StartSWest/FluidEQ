@@ -207,7 +207,7 @@ describe('the notes beside the scene', () => {
     const fake = new FakeWatcher();
     const reads = deferredReads();
     const onNotes = jest.fn();
-    const watcher = watchProject('C:\project', () => undefined, {
+    const watcher = watchProject('C:\\project', () => undefined, {
       watch: () => fake,
       read: reads.read,
       onNotes,

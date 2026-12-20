@@ -208,7 +208,7 @@ describe('GraphViewMenu curve toggles', () => {
   // The wave's direction is four named choices, one of them chosen (Ivan,
   // 2026-12-17: "the mirror one is confusing ... a radio group"); it was one
   // row stepping through them and naming the next.
-  it('names the wave\'s four directions and picks one by name', () => {
+  it("names the wave's four directions and picks one by name", () => {
     act(() => setWaveOrientation('up'));
     const Probe = () => <output>{useWaveOrientation()}</output>;
     renderMenuForSizing();
@@ -237,7 +237,7 @@ describe('GraphViewMenu curve toggles', () => {
 
   // View and Edit look unroll from the same side of the graph's bar: one
   // taking it shuts the other.
-  it('shuts when Edit look takes the bar\'s side', () => {
+  it("shuts when Edit look takes the bar's side", () => {
     renderMenuForSizing();
     const trigger = screen.getByRole('button', { name: 'View' });
     fireEvent.click(trigger);

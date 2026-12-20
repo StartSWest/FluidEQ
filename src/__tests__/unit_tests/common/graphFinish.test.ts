@@ -37,9 +37,9 @@ describe('a look made before the finish', () => {
   it('reads every setting as off', () => {
     // A look saved on 2026-12-15: no finish field at all.
     const saved = normalizeTuning({ glow: 0.4, filled: true }, 'blocks');
-    expect(readGraphFinish(saved as unknown as Record<string, unknown>)).toEqual(
-      DEFAULT_GRAPH_FINISH,
-    );
+    expect(
+      readGraphFinish(saved as unknown as Record<string, unknown>),
+    ).toEqual(DEFAULT_GRAPH_FINISH);
     expect(hasGraphFinish(saved)).toBe(false);
   });
 
@@ -195,13 +195,13 @@ describe('which forms offer it', () => {
   });
 
   it('offers none on a measuring view or a scene the engine paints', () => {
-    (['analyzer', 'spectrogram', 'ledbars', 'glitchbars', 'halo'] as const).forEach(
-      (style) => {
-        expect(lookSettingsOf(style)).toMatchObject({
-          finishBody: false,
-          finishMusic: false,
-        });
-      },
-    );
+    (
+      ['analyzer', 'spectrogram', 'ledbars', 'glitchbars', 'halo'] as const
+    ).forEach((style) => {
+      expect(lookSettingsOf(style)).toMatchObject({
+        finishBody: false,
+        finishMusic: false,
+      });
+    });
   });
 });

@@ -120,7 +120,8 @@ const look: Partial<Dictionary> = {
   'look.finish.satin': 'Сатин',
   'look.finish.sheen': 'Блик',
   'look.pulse': 'Пульс ритма',
-  'look.pulseHint': 'Насколько фигура вспыхивает своими цветами на каждый удар.',
+  'look.pulseHint':
+    'Насколько фигура вспыхивает своими цветами на каждый удар.',
   'look.particles': 'Частицы',
   'look.particles.none': 'Нет',
   'look.particles.sparks': 'Искры',

@@ -103,8 +103,7 @@ export const FullScreenKey = ({
 };
 
 interface IFullScreenTogglesProps
-  extends IFullScreenPinsProps,
-    IFullScreenKeyProps {}
+  extends IFullScreenPinsProps, IFullScreenKeyProps {}
 
 /**
  * The three icons that end a page's options row, as the Karaoke's did first

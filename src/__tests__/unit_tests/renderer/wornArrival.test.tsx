@@ -41,9 +41,7 @@ jest.mock('renderer/plus/plusTabRequest', () => ({
   requestPlusTab: () => mockPlusTab(),
 }));
 jest.mock('renderer/components/NoticeDock', () => ({
-  DockedNotice: ({ children }: { children: React.ReactNode }) => (
-    <>{children}</>
-  ),
+  DockedNotice: ({ children }: { children: React.ReactNode }) => children,
 }));
 
 beforeEach(() => {

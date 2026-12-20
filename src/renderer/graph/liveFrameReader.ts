@@ -332,9 +332,9 @@ export const disconnectReader = (
   try {
     source.disconnect(reader);
   } catch (error) {
-    if (
-      !(error instanceof DOMException && error.name === 'InvalidAccessError')
-    ) {
+    if (!(
+      error instanceof DOMException && error.name === 'InvalidAccessError'
+    )) {
       throw error;
     }
   }

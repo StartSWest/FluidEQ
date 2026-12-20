@@ -401,55 +401,58 @@ const MicStageRail = ({
           <span className="dsp-rail-group-label">{t(group.labelKey)}</span>
           {MIC_STAGES.filter((stage) => stage.group === group.id).map(
             ({ id, labelKey }) => {
-        const on = settings.enabled && micStageOn(settings, id);
-        const switched = micStageOn(settings, id);
-        return (
-          <DspRailRow
-            key={id}
-            name={t(labelKey)}
-            isActive={id === active}
-            isOff={!on}
-            power={{
-              id: `mic-rail-${id}`,
-              isOn: switched,
-              isDisabled: !settings.enabled,
-              onToggle: () => onToggle(id),
-            }}
-          >
-            <button
-              type="button"
-              className={`dsp-rail-tab${id === active ? ' is-active' : ''}${
-                on ? ' is-on' : ''
-              }`}
-              aria-current={id === active ? 'true' : undefined}
-              title={t(labelKey)}
-              onClick={() => onSelect(id)}
-            >
-              <StageIcon stage={id} />
-              {/* On the glyph's corner in every state of the rail, so the
+              const on = settings.enabled && micStageOn(settings, id);
+              const switched = micStageOn(settings, id);
+              return (
+                <DspRailRow
+                  key={id}
+                  name={t(labelKey)}
+                  isActive={id === active}
+                  isOff={!on}
+                  power={{
+                    id: `mic-rail-${id}`,
+                    isOn: switched,
+                    isDisabled: !settings.enabled,
+                    onToggle: () => onToggle(id),
+                  }}
+                >
+                  <button
+                    type="button"
+                    className={`dsp-rail-tab${id === active ? ' is-active' : ''}${
+                      on ? ' is-on' : ''
+                    }`}
+                    aria-current={id === active ? 'true' : undefined}
+                    title={t(labelKey)}
+                    onClick={() => onSelect(id)}
+                  >
+                    <StageIcon stage={id} />
+                    {/* On the glyph's corner in every state of the rail, so the
                   folded column still says which stages are on, and folding
                   moves nothing (`Mic.scss`). */}
-              <span className="dsp-rail-lamp mic-rail__lamp" aria-hidden="true" />
-              <span className="dsp-rail-name studio-rail__word">
-                {t(labelKey)}
-              </span>
-              <span
-                className="mic-rail__meter studio-rail__word"
-                aria-hidden="true"
-                ref={(element) => {
-                  meters.current[id] = element;
-                }}
-              >
-                {Array.from({ length: METER_BARS }, (_, index) => (
-                  <span key={index} className="mic-rail__bar" />
-                ))}
-              </span>
-              <span className="mic-rail__delay studio-rail__word">
-                {delayText(id, on)}
-              </span>
-            </button>
-          </DspRailRow>
-        );
+                    <span
+                      className="dsp-rail-lamp mic-rail__lamp"
+                      aria-hidden="true"
+                    />
+                    <span className="dsp-rail-name studio-rail__word">
+                      {t(labelKey)}
+                    </span>
+                    <span
+                      className="mic-rail__meter studio-rail__word"
+                      aria-hidden="true"
+                      ref={(element) => {
+                        meters.current[id] = element;
+                      }}
+                    >
+                      {Array.from({ length: METER_BARS }, (_, index) => (
+                        <span key={index} className="mic-rail__bar" />
+                      ))}
+                    </span>
+                    <span className="mic-rail__delay studio-rail__word">
+                      {delayText(id, on)}
+                    </span>
+                  </button>
+                </DspRailRow>
+              );
             },
           )}
         </div>

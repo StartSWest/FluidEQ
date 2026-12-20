@@ -454,7 +454,11 @@ const FrequencyResponseChart = ({
     setIsDesignerWanted(true);
   }, []);
   const lookBarEditor = useLookBarEditorOwner();
-  if (isDesignerOpen && lookBarEditor !== undefined && lookBarEditor !== 'style') {
+  if (
+    isDesignerOpen &&
+    lookBarEditor !== undefined &&
+    lookBarEditor !== 'style'
+  ) {
     setIsDesignerWanted(false);
   }
 
@@ -1726,63 +1730,63 @@ const FrequencyResponseChart = ({
                   over the plot's top corner. The window's restore button still leaves full
                   screen too, and Escape, and a double-click on the plot. */}
               <span className="graph-gallery-credit__view">
-          <GraphViewMenu
-            view={graphView}
-            onChangeView={setGraphView}
-            onCycleLook={cycleGraphLook}
-            isWaveHidden={isDisplayedWaveHidden}
-            onToggleWave={toggleGraphWave}
-            isResponseAvailable={isEngineUsable}
-            curveToggles={curveChips}
-            hiddenCurves={
-              isSolo ? curveChips.map(({ curve }) => curve) : hiddenCurves
-            }
-            // In solo every curve is off; turning one on leaves solo with
-            // that curve drawn, rather than switching a curve nobody sees.
-            onToggleCurve={(curve) => {
-              if (isSolo) {
-                setGraphContents('everything');
-                if (hiddenCurves.includes(curve)) {
-                  toggleGraphCurve(curve);
-                }
-                return;
-              }
-              toggleGraphCurve(curve);
-            }}
-            isGridHidden={isDisplayedGridHidden}
-            onToggleGrid={toggleGraphGrid}
-            isMeterHidden={isMeterHidden}
-            onToggleMeter={toggleGraphMeter}
-            isMeterOffered={!isAppFullScreen}
-            waveHeight={waveHeight}
-            onChangeWaveHeight={setWaveHeight}
-            wavePosition={wavePosition}
-            onChangeWavePosition={setWavePosition}
-            onRestoreWave={
-              listenerWave && sceneLookId
-                ? () => clearListenerWave(sceneLookId, graphView)
-                : undefined
-            }
-            waveOrientation={waveOrientation}
-            overlayOpacity={overlayOpacity}
-            onChangeOverlayOpacity={setOverlayOpacity}
-            overlayBlur={overlayBlur}
-            onChangeOverlayBlur={setOverlayBlur}
-            minOverlayOpacity={MIN_OVERLAY_OPACITY}
-            maxOverlayBlur={MAX_OVERLAY_BLUR}
-            sceneLookId={drawnScene?.lookId}
-            hasPlaybackBackdrop={hasPlaybackBackdrop}
-            backdropControls={backdropControls}
-          />
-          {/* Into full screen from here; the way out is in the header
+                <GraphViewMenu
+                  view={graphView}
+                  onChangeView={setGraphView}
+                  onCycleLook={cycleGraphLook}
+                  isWaveHidden={isDisplayedWaveHidden}
+                  onToggleWave={toggleGraphWave}
+                  isResponseAvailable={isEngineUsable}
+                  curveToggles={curveChips}
+                  hiddenCurves={
+                    isSolo ? curveChips.map(({ curve }) => curve) : hiddenCurves
+                  }
+                  // In solo every curve is off; turning one on leaves solo with
+                  // that curve drawn, rather than switching a curve nobody sees.
+                  onToggleCurve={(curve) => {
+                    if (isSolo) {
+                      setGraphContents('everything');
+                      if (hiddenCurves.includes(curve)) {
+                        toggleGraphCurve(curve);
+                      }
+                      return;
+                    }
+                    toggleGraphCurve(curve);
+                  }}
+                  isGridHidden={isDisplayedGridHidden}
+                  onToggleGrid={toggleGraphGrid}
+                  isMeterHidden={isMeterHidden}
+                  onToggleMeter={toggleGraphMeter}
+                  isMeterOffered={!isAppFullScreen}
+                  waveHeight={waveHeight}
+                  onChangeWaveHeight={setWaveHeight}
+                  wavePosition={wavePosition}
+                  onChangeWavePosition={setWavePosition}
+                  onRestoreWave={
+                    listenerWave && sceneLookId
+                      ? () => clearListenerWave(sceneLookId, graphView)
+                      : undefined
+                  }
+                  waveOrientation={waveOrientation}
+                  overlayOpacity={overlayOpacity}
+                  onChangeOverlayOpacity={setOverlayOpacity}
+                  overlayBlur={overlayBlur}
+                  onChangeOverlayBlur={setOverlayBlur}
+                  minOverlayOpacity={MIN_OVERLAY_OPACITY}
+                  maxOverlayBlur={MAX_OVERLAY_BLUR}
+                  sceneLookId={drawnScene?.lookId}
+                  hasPlaybackBackdrop={hasPlaybackBackdrop}
+                  backdropControls={backdropControls}
+                />
+                {/* Into full screen from here; the way out is in the header
               (Ivan, 2026-12-17: "entering full screen should be on the
               analyzer bar", "the exit full screen icon on the top bar"). */}
-          {graphView !== 'fullscreen' && (
-            <FullScreenKey
-              isFullScreen={false}
-              onToggleFullScreen={toggleGraphFullScreen}
-            />
-          )}
+                {graphView !== 'fullscreen' && (
+                  <FullScreenKey
+                    isFullScreen={false}
+                    onToggleFullScreen={toggleGraphFullScreen}
+                  />
+                )}
               </span>
               {/* How to edit on the plot, behind a mark (Ivan, 2026-11-16).
                   Only while there is something to drag: solo and a hidden EQ
@@ -1811,7 +1815,10 @@ const FrequencyResponseChart = ({
                 hasTopBar={hasTopBar}
                 onToggleTopBar={toggleGraphFullScreenTopBar}
               />
-              <FullScreenKey isFullScreen onToggleFullScreen={toggleGraphFullScreen} />
+              <FullScreenKey
+                isFullScreen
+                onToggleFullScreen={toggleGraphFullScreen}
+              />
             </span>
           </InTitlebarView>
         )}

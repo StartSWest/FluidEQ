@@ -30,7 +30,8 @@ const lookStore = {
   'lookStore.place.theme': 'ウィンドウテーマ',
   'lookStore.place.theme.blurb': 'ウィンドウ全体をまとめて',
   'lookStore.place.yours': 'あなたの',
-  'lookStore.place.yours.blurb': 'あなたのルックとシーン、どのコンピューターでも',
+  'lookStore.place.yours.blurb':
+    'あなたのルックとシーン、どのコンピューターでも',
   'lookStore.kind.rack': 'DSP スキン',
   'lookStore.kind.theme': 'ウィンドウテーマ',
   'lookStore.kind.newer': '新しいルック',
@@ -190,7 +191,8 @@ const lookStore = {
     '価格が変わったところです。購入する前にもう一度ご確認ください。',
   'lookStore.buy.gone': 'このルックは販売終了しました。',
   'lookStore.yours.title': 'あなたの',
-  'lookStore.yours.lead': 'お持ちのルックとシーンすべて。サインインするどのコンピューターでも使えます',
+  'lookStore.yours.lead':
+    'お持ちのルックとシーンすべて。サインインするどのコンピューターでも使えます',
   'lookStore.yours.none': '手に入れたルックとシーンはここに表示されます。',
   'lookStore.yours.kinds': '種類',
   'lookStore.yours.allKinds': 'すべての種類',

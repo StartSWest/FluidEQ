@@ -121,7 +121,8 @@ const look: Partial<Dictionary> = {
   'look.finish.satin': 'Raso',
   'look.finish.sheen': 'Riflesso',
   'look.pulse': 'Pulsazione',
-  'look.pulseHint': 'Quanto la figura si accende nei suoi colori a ogni battito.',
+  'look.pulseHint':
+    'Quanto la figura si accende nei suoi colori a ogni battito.',
   'look.particles': 'Particelle',
   'look.particles.none': 'Nessuna',
   'look.particles.sparks': 'Scintille',

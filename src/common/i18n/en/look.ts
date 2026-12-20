@@ -117,7 +117,8 @@ const look = {
   'look.finish.satin': 'Satin',
   'look.finish.sheen': 'Sheen',
   'look.pulse': 'Beat pulse',
-  'look.pulseHint': 'How much the figure flares in its own colours on each beat.',
+  'look.pulseHint':
+    'How much the figure flares in its own colours on each beat.',
   'look.particles': 'Particles',
   'look.particles.none': 'None',
   'look.particles.sparks': 'Sparks',

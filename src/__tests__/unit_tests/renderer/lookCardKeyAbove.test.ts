@@ -33,7 +33,9 @@ describe("a card's keys and the name's stretched target", () => {
 
   it("puts a look card's Wear and Buy above it", () => {
     expect(zOf('.look-card__key')).toBeGreaterThan(target ?? Infinity);
-    const rule = rules.find((each) => each.selectors.includes('.look-card__key'));
+    const rule = rules.find((each) =>
+      each.selectors.includes('.look-card__key'),
+    );
     expect(rule?.declarations.get('position')).toBe('relative');
   });
 });

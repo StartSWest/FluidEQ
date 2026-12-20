@@ -121,7 +121,8 @@ const look: Partial<Dictionary> = {
   'look.finish.satin': 'Satin',
   'look.finish.sheen': 'Glanz',
   'look.pulse': 'Beat-Puls',
-  'look.pulseHint': 'Wie stark die Form bei jedem Schlag in ihren eigenen Farben aufleuchtet.',
+  'look.pulseHint':
+    'Wie stark die Form bei jedem Schlag in ihren eigenen Farben aufleuchtet.',
   'look.particles': 'Partikel',
   'look.particles.none': 'Keine',
   'look.particles.sparks': 'Funken',
