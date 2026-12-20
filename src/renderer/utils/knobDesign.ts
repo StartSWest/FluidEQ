@@ -133,10 +133,20 @@ const subscribe = (listener: () => void) => {
  * knob in place of a pack the account has not got. The choice is kept, so
  * the pack's knob comes back the moment the Store says it is there.
  */
-export const getKnobDesign = (): TKnobDesign => {
-  const choice = chosen[scope];
-  return !isPackChoice(choice) || ownedKnob(choice) ? choice : DEFAULT_DESIGN;
-};
+const wornOf = (choice: TKnobDesign): TKnobDesign =>
+  !isPackChoice(choice) || ownedKnob(choice) ? choice : DEFAULT_DESIGN;
+
+export const getKnobDesign = (): TKnobDesign => wornOf(chosen[scope]);
+
+/**
+ * The full app's knob whichever mode the window is in: the one the server
+ * keeps as worn (`wornLooksReport.ts`), so turning into the amp, which
+ * keeps its own, is not a knob put on.
+ */
+const getAppKnobDesign = (): TKnobDesign => wornOf(chosen.app);
+
+export const useAppKnobDesign = () =>
+  useSyncExternalStore(subscribe, getAppKnobDesign, () => DEFAULT_DESIGN);
 
 /**
  * Read by every dial (`KnobView`), which is how the choice reaches them: a

@@ -223,3 +223,13 @@ export const getSliderHandle = () => wornOf(chosen[scope], scope);
 
 export const useSliderHandle = () =>
   useSyncExternalStore(subscribe, getSliderHandle, () => DEFAULT_HANDLE);
+
+/**
+ * The full app's handle whichever mode the window is in: the one the server
+ * keeps as worn (`wornLooksReport.ts`), so turning into the amp, which
+ * keeps its own, is not a handle put on.
+ */
+const getAppSliderHandle = () => wornOf(chosen.app, 'app');
+
+export const useAppSliderHandle = () =>
+  useSyncExternalStore(subscribe, getAppSliderHandle, () => DEFAULT_HANDLE);

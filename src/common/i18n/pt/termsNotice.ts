@@ -39,6 +39,8 @@ const termsNotice = {
     'A Loja vende looks para o FluidEQ, como skins do DSP e temas de janela, por créditos. Um look nunca muda o que você ouve, e tudo o que o FluidEQ tinha antes continua grátis. Cada look também pode entrar no Plus em uma data mostrada nele, e os looks de um tema de janela entram com ele. Um look pode ser pego antes do dia em que sai e chega nesse dia; se for retirado antes, os créditos voltam.',
   'termsNotice.change.19':
     'Ajustar com IA aparece entre o que sai do seu computador: o assistente de IA em que você entra recebe números sobre a sua música e os nomes do que você pede para ajustar, nunca o áudio.',
+  'termsNotice.change.20':
+    'O serviço do FluidEQ agora guarda com sua conta quais looks você usa enquanto está conectado: o que você usa agora em cada lugar, e quando colocou cada look pela primeira e pela última vez e quantas vezes. Só o criador do FluidEQ vê isso, e por quanto tempo você usa um look não é guardado.',
 } as const;
 
 export default termsNotice;

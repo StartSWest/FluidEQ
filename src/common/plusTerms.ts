@@ -291,6 +291,14 @@
  * listed among what leaves the computer, and the line on what never leaves
  * makes the exception for the names the member asks it to tune.
  */
+/*
+ * Revision 20, for 3.0 (Ivan, 2026-12-20: "así mismo como lo estamos
+ * haciendo para las escenas"): the looks a signed-in member wears are kept
+ * with the account for FluidEQ's maker, as a scene added is (premium 0179):
+ * a row among what the app sends, the looks worn among what goes with a
+ * deleted account, and the count of times each look was put on among the
+ * only counts. How long a look is worn is not kept, and the terms say so.
+ */
 /** Internal acceptance revision used by checkout, publishing and saved agreements.
  * Do not reset it: pre-release revisions may already be recorded by the server.
  *
@@ -301,14 +309,14 @@
  * carries the text all the same, or its record names a text it has not
  * published.
  */
-export const PLUS_TERMS_VERSION = 19;
+export const PLUS_TERMS_VERSION = 20;
 
 /** Published editions. Pre-release acceptance revisions are not editions. */
 export const PLUS_TERMS_EDITION = 12;
 export const PLUS_TERMS_FIRST_PUBLIC_REVISION = 7;
 
 /** The day this version took effect, as a calendar date. */
-export const PLUS_TERMS_EFFECTIVE = '2026-12-18';
+export const PLUS_TERMS_EFFECTIVE = '2026-12-20';
 
 /**
  * Days Plus keeps working without the server confirming the subscription: a

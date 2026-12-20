@@ -110,6 +110,7 @@ import {
 } from './utils/backdropVeil';
 import { applySceneDaylightScope } from './utils/sceneDaylightSetting';
 import { useScenePanelsOnRoot } from './utils/scenePanels';
+import useReportWornLooks from './store/wornLooksReport';
 import { applyKnobDesignScope } from './utils/knobDesign';
 import { applySliderHandleScope } from './utils/sliderHandle';
 import { applySliderSizeScope } from './utils/sliderSize';
@@ -255,6 +256,8 @@ const AppContent = () => {
   useBackdropVeilOnRoot();
   // How much of a Plus scene comes through the EQ page's panels.
   useScenePanelsOnRoot();
+  // What the window wears, for the signed-in member's record on the server.
+  useReportWornLooks();
   /**
    * What sleeps while the window is the amp.
    *

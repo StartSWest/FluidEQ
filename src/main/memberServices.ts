@@ -47,6 +47,8 @@ import { bundledLookFolders, readBundledLooks } from './plus/bundledLooks';
 import type { ILookPack } from '../common/lookPack';
 import { createLookStore, isLookStoreRecord } from './plus/lookStore';
 import { createLookPreviewDiskCache } from './plus/lookPreviewDiskCache';
+import { createWornLookReporter } from './plus/wornLookReport';
+import { createWornLooksSent } from './plus/wornLooksSent';
 import { fetchSceneMedia } from './plus/sceneMediaApi';
 import { verifyScenePackEnvelope } from './scenePackVerify';
 import forgetListening from './usage/forgetListening';
@@ -239,6 +241,14 @@ const registerMemberServices = ({
       return bundledLooks;
     },
     onIdentityChange: accountIpc.onIdentityChange,
+    // Which looks a signed-in member wears, kept for FluidEQ's maker as a scene
+    // added is (premium 0179): told only when it changes.
+    worn: createWornLookReporter({
+      config: ACCOUNT_CONFIG,
+      session: accountIpc.session,
+      sent: createWornLooksSent(userDataDir),
+      logger: log,
+    }),
   });
   // Creators paid for their scenes: their figures, and signing up on Stripe's
   // own pages (premium 0064).

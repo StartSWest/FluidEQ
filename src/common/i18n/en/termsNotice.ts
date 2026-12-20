@@ -49,6 +49,8 @@ const termsNotice = {
     'The Store sells looks for FluidEQ, such as DSP skins and window themes, for credits. A look never changes what you hear, and everything FluidEQ had before stays free. Each look may also join Plus on a date shown on it, and a window theme’s looks join with it. A look can be got before the day it comes out and comes on that day; taken off sale before it, its credits come back.',
   'termsNotice.change.19':
     'Tune with AI is listed among what leaves your computer: the AI assistant you sign in to receives numbers about your music and the names of what you ask it to tune, never the audio.',
+  'termsNotice.change.20':
+    'FluidEQ’s service now keeps, with your account, which looks you wear while you are signed in: what you wear now in each place, and when you first and last put on each look and how many times. Only FluidEQ’s maker sees it, and how long you wear a look is not kept.',
 } as const;
 
 export default termsNotice;

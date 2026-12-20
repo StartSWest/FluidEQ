@@ -41,6 +41,8 @@ const termsNotice = {
     '商店以點數販售 FluidEQ 的外觀，例如 DSP 外觀和視窗主題。外觀絕不會改變您聽到的聲音，FluidEQ 以前已有的一切仍然免費。每個外觀也可能在其標示的日期加入 Plus，視窗主題的外觀隨主題一起加入。外觀可以在發布日期之前取得，並在當天送達；如果在那之前下架，點數會退還。',
   'termsNotice.change.19':
     '「用人工智慧調音」已列入會離開你電腦的內容：你登入的 AI 助手會收到關於你音樂的數字和你請它調音的對象名稱，從不收到音訊。',
+  'termsNotice.change.20':
+    'FluidEQ 的服務現在會與您的帳戶一起保存您登入期間使用的外觀：每個位置現在使用的外觀，以及每個外觀第一次和最後一次換上的時間和次數。只有 FluidEQ 的製造商能看到，您使用一個外觀多久不會被保存。',
 } satisfies Partial<Dictionary>;
 
 export default termsNotice;

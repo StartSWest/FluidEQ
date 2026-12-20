@@ -15,11 +15,15 @@ import type {
   TLookFetchOutcome,
   TLookStoreOutcome,
 } from '../../common/lookStore';
+import { readWornLooks } from '../../common/wornLooks';
 import type { ILookStoreService } from '../plus/lookStore';
+import type { IWornLookReporter } from '../plus/wornLookReport';
+import onWindowMessage from './windowMessages';
 
 /**
  * The Store's looks for the window (premium 0156): the listing and the packs
- * the account has, a buy, and a Store picture. The window decides nothing:
+ * the account has, a buy, a Store picture, and what the window wears, for
+ * the server's record of it (premium 0179). The window decides nothing:
  * a buy is the server's answer, and a pack is drawn only from a file signed
  * by FluidEQ (`plus/lookStore.ts`).
  */
@@ -31,6 +35,7 @@ const CHANNELS = [
   'look-store-fetch',
   'look-store-bundled',
 ] as const;
+const WORN_CHANNEL = 'worn-looks-report';
 const SHA12 = /^[0-9a-f]{12}$/;
 
 export const registerLookStoreIpc = ({
@@ -39,6 +44,7 @@ export const registerLookStoreIpc = ({
   looks,
   bundled,
   onIdentityChange,
+  worn,
 }: {
   getMainWindow: () => BrowserWindow | null;
   config: IAccountConfig;
@@ -46,6 +52,8 @@ export const registerLookStoreIpc = ({
   /** The looks that come with the app (`plus/bundledLooks.ts`), everybody's. */
   bundled: () => Promise<ILookPack[]>;
   onIdentityChange: (listener: () => void) => () => void;
+  /** What the window wears, kept for FluidEQ's maker (premium 0179, `plus/wornLookReport.ts`). */
+  worn: IWornLookReporter;
 }) => {
   const unavailable = { ok: false as const, reason: 'unavailable' as const };
 
@@ -58,6 +66,7 @@ export const registerLookStoreIpc = ({
   const offChanges = looks.subscribe(send);
   // Another account, or none: the window forgets the last one's looks at once.
   const offIdentity = onIdentityChange(() => {
+    worn.forgetWindow();
     send();
     if (isAccountConfigured(config)) {
       looks.refreshNow().catch(() => undefined);
@@ -120,10 +129,19 @@ export const registerLookStoreIpc = ({
     },
   );
 
+  // Said, never asked: wearing a look waits on no answer from here.
+  const offWorn = onWindowMessage(WORN_CHANNEL, (_event, value: unknown) => {
+    const looks = readWornLooks(value);
+    if (looks) {
+      worn.report(looks).catch(() => undefined);
+    }
+  });
+
   return {
     dispose: () => {
       offChanges();
       offIdentity();
+      offWorn();
       CHANNELS.forEach((channel) => ipcMain.removeHandler(channel));
     },
   };

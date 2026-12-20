@@ -39,6 +39,8 @@ const termsNotice = {
     'Il Negozio vende look per FluidEQ, come skin DSP e temi della finestra, in cambio di crediti. Un look non cambia mai ciò che senti, e tutto ciò che FluidEQ aveva prima resta gratuito. Ogni look può anche entrare in Plus in una data indicata su di esso, e i look di un tema della finestra entrano con lui. Un look si può prendere prima del giorno in cui esce e arriva quel giorno; se viene ritirato prima, i crediti tornano.',
   'termsNotice.change.19':
     'Regola con l’IA è tra ciò che lascia il tuo computer: l’assistente IA a cui accedi riceve numeri sulla tua musica e i nomi di ciò che gli chiedi di regolare, mai l’audio.',
+  'termsNotice.change.20':
+    'Il servizio di FluidEQ ora conserva con il tuo account quali look indossi mentre hai effettuato l’accesso: cosa indossi ora in ogni posto, e quando hai messo ogni look per la prima e per l’ultima volta e quante volte. Lo vede solo il creatore di FluidEQ, e per quanto tempo indossi un look non viene conservato.',
 } as const;
 
 export default termsNotice;

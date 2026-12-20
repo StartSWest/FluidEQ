@@ -184,7 +184,7 @@ const terms = {
   'terms.protect.p3':
     'Escenas muestra alias y nombres visibles, nunca direcciones de correo. Los identificadores de cuenta nunca se muestran, pero están dentro de los archivos de escena y en lo que Escenas envía a la aplicación.',
   'terms.protect.p4':
-    'El creador administra el servicio y puede ver lo que guarda, para mantenerlo en marcha, asociar los pagos y moderar lo que publican y comparten los miembros. Nada se vende ni se usa para publicidad, y no hay rastreo. Los únicos recuentos son cuántos ordenadores usaron cada motor de audio cada día, guardado solo como totales anónimos, y cuántos archivos de escenas descarga cada cuenta cada día, guardado para mantener su límite (consulta Qué envía la aplicación, y cuándo).',
+    'El creador administra el servicio y puede ver lo que guarda, para mantenerlo en marcha, asociar los pagos y moderar lo que publican y comparten los miembros. Nada se vende ni se usa para publicidad, y no hay rastreo. Los únicos recuentos son cuántos ordenadores usaron cada motor de audio cada día, guardado solo como totales anónimos; cuántos archivos de escenas descarga cada cuenta cada día, guardado para mantener su límite; y cuántas veces cada cuenta se ha puesto cada uno de sus looks, guardado con la cuenta (consulta Qué envía la aplicación, y cuándo).',
   'terms.protect.p5':
     'El servicio funciona sobre Supabase (inicio de sesión, base de datos y archivos), sirve los archivos de escenas desde Cloudflare y envía correos a través de Resend; los créditos y Plus se pagan con Stripe, y el Foro va por GitHub. El correo que escribes a {contact} llega a través de Cloudflare y se lee en Gmail, el servicio de correo de Google, y las respuestas salen a través de Resend. Cada uno recibe solo lo que su parte necesita.',
   'terms.protect.p5Payouts':
@@ -216,7 +216,7 @@ const terms = {
   'terms.keep.p3':
     'Plus: su plan, su estado y su periodo, si se renueva, y los ids de Stripe de ti como cliente y de tu suscripción Plus se guardan para darte acceso, y las escenas de miembros que pusiste o añadiste por primera vez mientras tenías Plus, para contar cada una una sola vez para quien la hizo. Todo se borra con tu cuenta, y borrar tu cuenta termina antes Plus, para que no se cobre nada más. El registro de cada evento de Stripe solo conserva el id de Stripe y la hora.',
   'terms.keep.p4':
-    'Tu cuenta: pide que la borren y desaparece en un plazo de {deletionDays} días, junto con tu perfil, tus créditos, las escenas que tienes, tu suscripción Plus, los acuerdos, los me gusta, las veces que añadiste, las denuncias, tus valoraciones y reseñas, los presets que compartiste como enlace y las escenas que publicaste con sus archivos. Los créditos que queden en una cuenta borrada desaparecen con ella.',
+    'Tu cuenta: pide que la borren y desaparece en un plazo de {deletionDays} días, junto con tu perfil, tus créditos, las escenas que tienes, tu suscripción Plus, los acuerdos, los me gusta, las veces que añadiste, los looks que llevaste, las denuncias, tus valoraciones y reseñas, los presets que compartiste como enlace y las escenas que publicaste con sus archivos. Los créditos que queden en una cuenta borrada desaparecen con ella.',
   'terms.keep.p5':
     'Escenas: retirar una escena la quita de Escenas junto con su historial de versiones; si otros miembros ya la obtuvieron, FluidEQ conserva su archivo y su imagen para ellos, que solo ellos pueden leer, hasta que se borre tu cuenta. Los me gusta, las veces que se añadió y las denuncias que recibió se conservan hasta que se borren esas cuentas, y vuelven a contar si la publicas de nuevo. Una escena bloqueada por incumplir estas condiciones conserva una huella hecha a partir del id de tu cuenta y del id de la escena, con el motivo y la fecha, para que siga bloqueada.',
   'terms.keep.p10':
@@ -383,6 +383,12 @@ const terms = {
   'terms.sent.lookGet.when': 'Cuando confirmas que lo quieres',
   'terms.sent.lookGet.who':
     'Se guarda con tu cuenta, para que el look siga siendo tuyo',
+  'terms.sent.lookWorn.what':
+    'Qué looks llevas: en el tema de ventana, la piel del DSP, el estilo de gráfica, la onda de arriba, el medidor, los deslizadores y las perillas, el look de la Tienda que lleva cada uno, o el propio de FluidEQ',
+  'terms.sent.lookWorn.when':
+    'Cuando te pones o te quitas un look mientras tienes la sesión iniciada, y cuando inicias sesión en un ordenador que aún no lo ha dicho; nunca mientras llevas lo mismo',
+  'terms.sent.lookWorn.who':
+    'Se guarda con tu cuenta: lo que llevas ahora en cada lugar y desde cuándo, y de cada look que has llevado, cuándo te lo pusiste por primera y por última vez y cuántas veces. Solo lo ve el creador de FluidEQ. No se guarda cuánto tiempo llevas un look.',
 } as const;
 
 export default terms;

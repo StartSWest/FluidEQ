@@ -462,10 +462,6 @@ describe('terms revision 18: looks from the Store', () => {
 describe('terms revision 19: what Tune with AI sends', () => {
   const CODES = Object.keys(TERMS) as TCode[];
 
-  it('is the revision this build carries', () => {
-    expect(PLUS_TERMS_VERSION).toBe(19);
-  });
-
   it('lists Tune with AI among what leaves, in every language, each its own words', () => {
     const missing = CODES.filter((code) => !TERMS[code]['terms.elsewhere.p11']);
     expect(missing).toEqual([]);
@@ -491,6 +487,84 @@ describe('terms revision 19: what Tune with AI sends', () => {
   it('says what changed, in every language', () => {
     const silent = CODES.filter(
       (code) => !NOTICE[code]['termsNotice.change.19'],
+    );
+    expect(silent).toEqual([]);
+  });
+});
+
+/*
+ * Revision 20: the looks a signed-in member wears, kept with the account as
+ * a scene added is (Ivan, 2026-12-20, premium 0179). Every language has the
+ * row, in its own words, names the looks worn among what goes with the
+ * account, and has the notice's sentence; English says how long a look is
+ * worn is not kept, and counts the times each was put on among the only
+ * counts.
+ */
+describe('terms revision 20: the looks you wear', () => {
+  const CODES = Object.keys(TERMS) as TCode[];
+  // The looks worn, as each language's account deletion line names them.
+  const WORN: Readonly<Record<TCode, string>> = {
+    en: 'the looks you wore',
+    es: 'los looks que llevaste',
+    pt: 'os looks que você usou',
+    fr: 'les looks que vous avez portés',
+    de: 'den Looks, die Sie getragen haben',
+    it: 'ai look che hai indossato',
+    ru: 'стилями, которые вы использовали',
+    ja: '使ったルック',
+    ko: '사용한 룩',
+    zh: '你用过的外观',
+    'zh-Hant': '您用過的外觀',
+    hi: 'आपके इस्तेमाल किए लुक',
+  };
+
+  it('is the revision this build carries', () => {
+    expect(PLUS_TERMS_VERSION).toBe(20);
+  });
+
+  it('lists the looks worn among what the app sends, in every language, each its own words', () => {
+    const KEYS = ['what', 'when', 'who'].map(
+      (part) => `terms.sent.lookWorn.${part}`,
+    );
+    const missing = CODES.flatMap((code) =>
+      KEYS.filter((key) => !TERMS[code][key]).map((key) => `${code} ${key}`),
+    );
+    expect(missing).toEqual([]);
+    const copied = CODES.flatMap((code) =>
+      code === 'en'
+        ? []
+        : KEYS.filter((key) => TERMS[code][key] === TERMS.en[key]).map(
+            (key) => `${code} ${key}`,
+          ),
+    );
+    expect(copied).toEqual([]);
+    expect(enTerms['terms.sent.lookWorn.who']).toMatch(
+      /Only FluidEQ’s maker sees it\. How long you wear a look is not kept\./,
+    );
+  });
+
+  it('names the looks worn among what goes with a deleted account', () => {
+    const unnamed = CODES.filter(
+      (code) => !TERMS[code]['terms.keep.p4'].includes(WORN[code]),
+    );
+    expect(unnamed).toEqual([]);
+  });
+
+  it('counts the times each look was put on among the only counts', () => {
+    expect(enTerms['terms.protect.p4']).toMatch(
+      /how many times each account has put on each of its looks/,
+    );
+    // The control: the line still says there is no tracking.
+    expect(enTerms['terms.protect.p4']).toMatch(/there is no tracking/);
+    // Where a language numbered the counts, it numbers three now.
+    expect(TERMS.ru['terms.protect.p4']).toMatch(/Подсчётов только три/);
+    expect(TERMS.zh['terms.protect.p4']).toMatch(/统计只有三项/);
+    expect(TERMS['zh-Hant']['terms.protect.p4']).toMatch(/統計只有三項/);
+  });
+
+  it('says what changed, in every language', () => {
+    const silent = CODES.filter(
+      (code) => !NOTICE[code]['termsNotice.change.20'],
     );
     expect(silent).toEqual([]);
   });

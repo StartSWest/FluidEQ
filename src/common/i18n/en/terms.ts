@@ -27,6 +27,11 @@
  * AI assistant the member signs in to receives numbers about the music and
  * the names of what it is asked to tune, never the audio; the line on what
  * never leaves says so (Ivan, 2026-12-18: "Sí, así").
+ *
+ * Revision 20: the looks a signed-in member wears are kept with the account,
+ * as a scene added is (premium 0179): their row among what is sent, the
+ * looks worn among what goes with the account, and the times each was put
+ * on among the only counts.
  */
 const terms = {
   'terms.eyebrow': 'FluidEQ account',
@@ -214,7 +219,7 @@ const terms = {
   'terms.protect.p3':
     'Scenes shows handles and display names, never email addresses. Account ids are never shown, but they are inside scene files and in what Scenes sends to the app.',
   'terms.protect.p4':
-    'The maker runs the service and can see what it stores, to keep it working, to match payments and to moderate what members publish and share. Nothing is sold or used for advertising, and there is no tracking. The only counts are how many computers ran each audio engine each day, kept only as anonymous totals, and how many scene files each account downloads each day, kept to hold its allowance (see What the app sends, and when).',
+    'The maker runs the service and can see what it stores, to keep it working, to match payments and to moderate what members publish and share. Nothing is sold or used for advertising, and there is no tracking. The only counts are how many computers ran each audio engine each day, kept only as anonymous totals; how many scene files each account downloads each day, kept to hold its allowance; and how many times each account has put on each of its looks, kept with the account (see What the app sends, and when).',
   'terms.protect.p5':
     'The service runs on Supabase (sign-in, database and files), serves scene files from Cloudflare and sends email through Resend; credits and Plus are paid through Stripe, and the Forum goes through GitHub. Mail you write to {contact} arrives through Cloudflare and is read in Gmail, Google’s mail service, and replies go out through Resend. Each receives only what its part needs.',
   'terms.protect.p5Payouts':
@@ -246,7 +251,7 @@ const terms = {
   'terms.keep.p3':
     'Plus: its plan, status and period, whether it renews, and Stripe’s ids for you as a customer and for your Plus subscription are kept to give you access, and the member scenes you first set or added while you had Plus, to count each once for its maker. All of it is deleted with your account, and deleting your account ends Plus first, so nothing more is charged. The record of each Stripe event keeps only Stripe’s id and the time.',
   'terms.keep.p4':
-    'Your account: ask for it to be deleted and it is gone within {deletionDays} days, together with your profile, credits, the scenes you own, your Plus subscription, agreements, likes, adds, reports, your ratings and reviews, the presets you shared as links, and the scenes you published with their files. Credits left on an account that is deleted are gone with it.',
+    'Your account: ask for it to be deleted and it is gone within {deletionDays} days, together with your profile, credits, the scenes you own, your Plus subscription, agreements, likes, adds, the looks you wore, reports, your ratings and reviews, the presets you shared as links, and the scenes you published with their files. Credits left on an account that is deleted are gone with it.',
   'terms.keep.p5':
     'Scenes: unpublishing removes a scene from Scenes with its version history; if members already got it, FluidEQ keeps its file and picture for them, readable by them alone, until your account is deleted. Likes, adds and reports on it stay until those accounts are deleted, and count again if you publish it once more. A scene blocked for breaking these terms keeps a fingerprint made from your account id and the scene’s id, with the reason and the date, so it stays blocked.',
   'terms.keep.p10':
@@ -412,6 +417,12 @@ const terms = {
   'terms.sent.lookGet.what': 'Which look you get, and how many credits it cost',
   'terms.sent.lookGet.when': 'When you confirm getting it',
   'terms.sent.lookGet.who': 'Kept with your account, so the look stays yours',
+  'terms.sent.lookWorn.what':
+    'Which looks you wear: for the window theme, the DSP skin, the graph style, the top wave, the meter, the sliders and the knobs, the Store look on each, or FluidEQ’s own',
+  'terms.sent.lookWorn.when':
+    'When you put a look on or take one off while you are signed in, and when you sign in on a computer that has not told it yet; never while what you wear stays the same',
+  'terms.sent.lookWorn.who':
+    'Kept with your account: what you wear now in each place and since when, and for each look you have worn, when you first and last put it on and how many times. Only FluidEQ’s maker sees it. How long you wear a look is not kept.',
 } as const;
 
 export default terms;

@@ -39,6 +39,8 @@ const termsNotice = {
     'Der Shop verkauft Looks für FluidEQ, etwa DSP-Skins und Fensterthemen, für Credits. Ein Look ändert nie, was Sie hören, und alles, was FluidEQ vorher hatte, bleibt kostenlos. Jeder Look kann außerdem an einem angezeigten Datum zu Plus kommen, und die Looks eines Fensterthemas kommen mit ihm. Ein Look kann vor seinem Erscheinungstag geholt werden und kommt an diesem Tag; wird er vorher zurückgezogen, gehen die Credits zurück.',
   'termsNotice.change.19':
     'Mit KI abstimmen steht nun unter dem, was Ihren Computer verlässt: Der KI-Assistent, bei dem Sie sich anmelden, erhält Zahlen über Ihre Musik und die Namen dessen, was Sie abstimmen lassen, nie das Audio.',
+  'termsNotice.change.20':
+    'Der Dienst von FluidEQ speichert jetzt mit Ihrem Konto, welche Looks Sie tragen, während Sie angemeldet sind: was Sie jetzt an jeder Stelle tragen, und wann Sie jeden Look zum ersten und zum letzten Mal angelegt haben und wie oft. Nur der Macher von FluidEQ sieht es, und wie lange Sie einen Look tragen, wird nicht gespeichert.',
 } as const;
 
 export default termsNotice;

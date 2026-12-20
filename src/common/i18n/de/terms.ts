@@ -185,7 +185,7 @@ const terms = {
   'terms.protect.p3':
     '„Szenen“ zeigt Kürzel und Anzeigenamen, niemals E-Mail-Adressen. Konto-IDs werden nie angezeigt, stehen aber in Szenendateien und in dem, was „Szenen“ an die App sendet.',
   'terms.protect.p4':
-    'Der Macher betreibt den Dienst und kann sehen, was er speichert, um ihn am Laufen zu halten, Zahlungen zuzuordnen und zu moderieren, was Mitglieder veröffentlichen und teilen. Nichts wird verkauft oder für Werbung genutzt, und es gibt kein Tracking. Gezählt wird nur, wie viele Computer an jedem Tag welche Audio-Engine nutzten, nur als anonyme Summe gespeichert, und wie viele Szenendateien jedes Konto pro Tag herunterlädt, gespeichert, um sein Kontingent einzuhalten (siehe Was die App sendet, und wann).',
+    'Der Macher betreibt den Dienst und kann sehen, was er speichert, um ihn am Laufen zu halten, Zahlungen zuzuordnen und zu moderieren, was Mitglieder veröffentlichen und teilen. Nichts wird verkauft oder für Werbung genutzt, und es gibt kein Tracking. Gezählt wird nur, wie viele Computer an jedem Tag welche Audio-Engine nutzten, nur als anonyme Summe gespeichert; wie viele Szenendateien jedes Konto pro Tag herunterlädt, gespeichert, um sein Kontingent einzuhalten; und wie oft jedes Konto jeden seiner Looks angelegt hat, mit dem Konto gespeichert (siehe Was die App sendet, und wann).',
   'terms.protect.p5':
     'Der Dienst läuft auf Supabase (Anmeldung, Datenbank und Dateien), liefert Szenendateien über Cloudflare aus und versendet E-Mails über Resend; Credits und Plus werden über Stripe bezahlt, und das Forum läuft über GitHub. E-Mails, die Sie an {contact} schreiben, kommen über Cloudflare an und werden in Gmail, dem E-Mail-Dienst von Google, gelesen; Antworten gehen über Resend hinaus. Jeder erhält nur, was sein Teil braucht.',
   'terms.protect.p5Payouts':
@@ -217,7 +217,7 @@ const terms = {
   'terms.keep.p3':
     'Plus: Plan, Status und Zeitraum, ob es sich verlängert, und die IDs von Stripe für Sie als Kunden und für Ihr Plus-Abonnement werden gespeichert, um Ihnen Zugang zu geben, und die Mitgliederszenen, die Sie zum ersten Mal festgelegt oder hinzugefügt haben, während Sie Plus hatten, damit jede für ihren Ersteller nur einmal zählt. Alles wird mit Ihrem Konto gelöscht, und das Löschen Ihres Kontos beendet zuerst Plus, damit nichts mehr abgebucht wird. Der Eintrag zu jedem Stripe-Ereignis enthält nur die ID von Stripe und den Zeitpunkt.',
   'terms.keep.p4':
-    'Ihr Konto: Beantragen Sie die Löschung, und es ist innerhalb von {deletionDays} Tagen gelöscht, zusammen mit Ihrem Profil, Ihren Credits, den Szenen, die Ihnen gehören, Ihrem Plus-Abonnement, Zustimmungen, „Gefällt mir“-Angaben, Hinzufügungen, Meldungen, Ihren Bewertungen, den Presets, die Sie als Link geteilt haben, und den Szenen, die Sie veröffentlicht haben, mit ihren Dateien. Credits, die auf einem gelöschten Konto übrig sind, verfallen mit ihm.',
+    'Ihr Konto: Beantragen Sie die Löschung, und es ist innerhalb von {deletionDays} Tagen gelöscht, zusammen mit Ihrem Profil, Ihren Credits, den Szenen, die Ihnen gehören, Ihrem Plus-Abonnement, Zustimmungen, „Gefällt mir“-Angaben, Hinzufügungen, den Looks, die Sie getragen haben, Meldungen, Ihren Bewertungen, den Presets, die Sie als Link geteilt haben, und den Szenen, die Sie veröffentlicht haben, mit ihren Dateien. Credits, die auf einem gelöschten Konto übrig sind, verfallen mit ihm.',
   'terms.keep.p5':
     'Szenen: Das Zurückziehen entfernt eine Szene samt Versionsverlauf aus „Szenen“; haben andere Mitglieder sie bereits erhalten, bewahrt FluidEQ ihre Datei und ihr Bild für sie auf, nur für sie lesbar, bis Ihr Konto gelöscht wird. „Gefällt mir“, Hinzufügungen und Meldungen dazu bleiben, bis die Konten, von denen sie stammen, gelöscht werden, und zählen wieder, wenn Sie die Szene erneut veröffentlichen. Von einer wegen Verstoßes gegen diese Bedingungen gesperrten Szene bleibt ein Fingerabdruck aus Ihrer Konto-ID und der ID der Szene gespeichert, mit Grund und Datum, damit sie gesperrt bleibt.',
   'terms.keep.p10':
@@ -385,6 +385,12 @@ const terms = {
   'terms.sent.lookGet.when': 'Wenn Sie das Holen bestätigen',
   'terms.sent.lookGet.who':
     'Mit Ihrem Konto gespeichert, damit der Look Ihrer bleibt',
+  'terms.sent.lookWorn.what':
+    'Welche Looks Sie tragen: für Fensterthema, DSP-Skin, Diagrammstil, obere Welle, Pegelanzeige, Schieberegler und Drehregler jeweils den Look aus dem Shop oder den eigenen von FluidEQ',
+  'terms.sent.lookWorn.when':
+    'Wenn Sie einen Look anlegen oder ablegen, während Sie angemeldet sind, und wenn Sie sich an einem Computer anmelden, der es noch nicht mitgeteilt hat; nie, solange Sie dasselbe tragen',
+  'terms.sent.lookWorn.who':
+    'Mit Ihrem Konto gespeichert: was Sie jetzt an jeder Stelle tragen und seit wann, und für jeden Look, den Sie getragen haben, wann Sie ihn zum ersten und zum letzten Mal angelegt haben und wie oft. Nur der Macher von FluidEQ sieht es. Wie lange Sie einen Look tragen, wird nicht gespeichert.',
 } as const;
 
 export default terms;

@@ -188,7 +188,7 @@ const terms = {
   'terms.protect.p3':
     'Scènes affiche des identifiants et des noms d’affichage, jamais d’adresses e-mail. Les identifiants de compte ne sont jamais affichés, mais ils figurent dans les fichiers de scène et dans ce que Scènes envoie à l’application.',
   'terms.protect.p4':
-    'Le créateur administre le service et peut voir ce qu’il conserve, pour le faire fonctionner, relier les paiements aux comptes et modérer ce que publient et partagent les membres. Rien n’est vendu ni utilisé pour la publicité, et il n’y a aucun pistage. Les seuls comptages sont le nombre d’ordinateurs ayant utilisé chaque moteur audio chaque jour, conservé uniquement sous forme de totaux anonymes, et le nombre de fichiers de scènes que chaque compte télécharge chaque jour, conservé pour tenir sa limite (voir Ce que l’application envoie, et quand).',
+    'Le créateur administre le service et peut voir ce qu’il conserve, pour le faire fonctionner, relier les paiements aux comptes et modérer ce que publient et partagent les membres. Rien n’est vendu ni utilisé pour la publicité, et il n’y a aucun pistage. Les seuls comptages sont le nombre d’ordinateurs ayant utilisé chaque moteur audio chaque jour, conservé uniquement sous forme de totaux anonymes ; le nombre de fichiers de scènes que chaque compte télécharge chaque jour, conservé pour tenir sa limite ; et le nombre de fois où chaque compte a mis chacun de ses looks, conservé avec le compte (voir Ce que l’application envoie, et quand).',
   'terms.protect.p5':
     'Le service fonctionne sur Supabase (connexion, base de données et fichiers), sert les fichiers de scènes depuis Cloudflare et envoie les e-mails via Resend ; les crédits et Plus sont payés via Stripe, et le Forum passe par GitHub. Les e-mails que vous écrivez à {contact} arrivent via Cloudflare et sont lus dans Gmail, le service de messagerie de Google, et les réponses partent via Resend. Chacun ne reçoit que ce dont sa partie a besoin.',
   'terms.protect.p5Payouts':
@@ -220,7 +220,7 @@ const terms = {
   'terms.keep.p3':
     'Plus : sa formule, son état et sa période, s’il se renouvelle, et les identifiants Stripe de vous comme client et de votre abonnement Plus sont conservés pour vous donner l’accès, ainsi que les scènes de membres que vous avez mises ou ajoutées pour la première fois pendant que vous aviez Plus, pour compter chacune une seule fois pour son auteur. Tout est effacé avec votre compte, et supprimer votre compte met d’abord fin à Plus, pour que plus rien ne soit prélevé. La trace de chaque événement Stripe ne garde que l’identifiant Stripe et l’horodatage.',
   'terms.keep.p4':
-    'Votre compte : demandez sa suppression et il disparaît sous {deletionDays} jours, avec votre profil, vos crédits, les scènes que vous possédez, votre abonnement Plus, les acceptations, les j’aime, les ajouts, les signalements, vos notes et avis, les préréglages que vous avez partagés par lien, et les scènes que vous avez publiées avec leurs fichiers. Les crédits restant sur un compte supprimé disparaissent avec lui.',
+    'Votre compte : demandez sa suppression et il disparaît sous {deletionDays} jours, avec votre profil, vos crédits, les scènes que vous possédez, votre abonnement Plus, les acceptations, les j’aime, les ajouts, les looks que vous avez portés, les signalements, vos notes et avis, les préréglages que vous avez partagés par lien, et les scènes que vous avez publiées avec leurs fichiers. Les crédits restant sur un compte supprimé disparaissent avec lui.',
   'terms.keep.p5':
     'Scènes : dépublier une scène la retire de Scènes avec son historique de versions ; si d’autres membres l’ont déjà obtenue, FluidEQ conserve pour eux son fichier et son image, lisibles par eux seuls, jusqu’à la suppression de votre compte. Les J’aime, les ajouts et les signalements qu’elle a reçus restent jusqu’à la suppression des comptes dont ils proviennent, et comptent à nouveau si vous la publiez une nouvelle fois. Une scène bloquée pour non-respect de ces conditions garde une empreinte faite à partir de l’identifiant de votre compte et de celui de la scène, avec le motif et la date, pour rester bloquée.',
   'terms.keep.p10':
@@ -388,6 +388,12 @@ const terms = {
   'terms.sent.lookGet.when': 'Quand vous confirmez l’obtenir',
   'terms.sent.lookGet.who':
     'Gardé avec votre compte, pour que le look reste à vous',
+  'terms.sent.lookWorn.what':
+    'Les looks que vous portez : pour le thème de fenêtre, l’habillage DSP, le style de graphique, l’onde du haut, le vumètre, les curseurs et les boutons rotatifs, le look de la Boutique porté sur chacun, ou celui de FluidEQ',
+  'terms.sent.lookWorn.when':
+    'Quand vous mettez ou retirez un look pendant que vous êtes connecté, et quand vous vous connectez sur un ordinateur qui ne l’a pas encore indiqué ; jamais tant que vous portez la même chose',
+  'terms.sent.lookWorn.who':
+    'Gardé avec votre compte : ce que vous portez maintenant à chaque endroit et depuis quand, et, pour chaque look que vous avez porté, quand vous l’avez mis pour la première et la dernière fois et combien de fois. Seul le créateur de FluidEQ le voit. La durée pendant laquelle vous portez un look n’est pas conservée.',
 } as const;
 
 export default terms;

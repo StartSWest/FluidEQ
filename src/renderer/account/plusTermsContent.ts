@@ -146,6 +146,15 @@ const sentRows = (payoutsOpen: boolean): readonly ITermsSentRow[] => [
     who: 'terms.sent.lookGet.who',
   },
   {
+    // The looks a signed-in member wears, kept for FluidEQ's maker as a
+    // scene added is (revision 20, premium 0179): told only when it changes.
+    id: 'look-worn',
+    glyph: 'theme',
+    what: 'terms.sent.lookWorn.what',
+    when: 'terms.sent.lookWorn.when',
+    who: 'terms.sent.lookWorn.who',
+  },
+  {
     // A Plus member's first deliberate set, install or add of a member's
     // scene, which earns its maker half a credit once (premium 0122).
     id: 'subscription-claim',

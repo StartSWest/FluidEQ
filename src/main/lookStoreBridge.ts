@@ -12,6 +12,7 @@ import type {
   TLookFetchOutcome,
   TLookStoreOutcome,
 } from '../common/lookStore';
+import type { TWornLooks } from '../common/wornLooks';
 
 // The Store's looks (premium 0156): what is listed and owned, a buy, a picture.
 export const lookStoreBridge = {
@@ -27,6 +28,12 @@ export const lookStoreBridge = {
   /** Brings one look's file to this computer now (`plus/lookStore.ts`). */
   fetchLookPack: (packId: string): Promise<TLookFetchOutcome> =>
     ipcRenderer.invoke('look-store-fetch', packId),
+  /**
+   * What the window wears in each place, each time it changes; main tells
+   * the server when it differs from what was last kept (`plus/wornLookReport.ts`).
+   */
+  reportWornLooks: (worn: TWornLooks): void =>
+    ipcRenderer.send('worn-looks-report', worn),
   onLookStoreChanged: (
     listener: (store: ILookStore | null) => void,
   ): (() => void) => {
