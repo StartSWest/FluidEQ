@@ -996,11 +996,19 @@ files; `macos` took them back by a merge that changed no file):
   Russian update row takes two lines and the menu grows 13px for it), with
   the mark and the Dock's bitmap made from the drawings the real renderer
   makes in the window's colours. The tinted Dock icon fills the same share
-  of its tile as the app's own. Not seen by anybody yet: that menu opening
-  from the menu bar icon and closing at a click elsewhere, the Dock wearing
-  the tinted icon, and the store's and the account's dialogs in the app
-  itself (measured on a stand-in page with the app's sheets at both screen
-  sizes).
+  of its tile as the app's own.
+- The menu bar icon and its menu ran in Electron on this Mac by `tray.ts`
+  itself, in a process of their own with no FluidEQ window: a click on the
+  icon shows the menu's panel, focused, over every Space, while the app in
+  front stays in front and this one stays a Dock app (`lsappinfo`); a
+  second click puts it away, and so does losing the keys. Its own picture
+  (`capturePage`) shows the mark in the window's colours, so the drawing's
+  red and blue reach the head the right way round. For a click at the top
+  of the screen the menu is placed 8px under the menu bar.
+- Not seen by anybody yet: a person's click on the icon in the menu bar,
+  the Dock wearing the tinted icon, and the store's and the account's
+  dialogs in the app itself (measured on a stand-in page with the app's
+  sheets at both screen sizes).
 
 ### Released: FluidEQ 3.0.0 for Mac — 2026-12-20
 
