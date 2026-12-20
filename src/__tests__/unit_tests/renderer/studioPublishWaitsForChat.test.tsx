@@ -63,6 +63,7 @@ const changed: IVersionLine = {
   vars: { version: 21 },
   mark: 'changed',
   seeWhy: false,
+  seeSuggestion: false,
   publish: 'changes',
 };
 /** A scene never published. */

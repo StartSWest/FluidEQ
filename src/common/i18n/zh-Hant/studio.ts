@@ -477,6 +477,7 @@ const studio = {
   'studio.line.unknown': '現在無法查看圖庫。',
   'studio.line.inspect': '此場景的第 {version} 版。',
   'studio.line.seeWhy': '查看原因',
+  'studio.line.seeSuggestion': '查看建議',
   'studio.line.inLooks': '已在我的外觀中',
   'studio.line.looksOlder': '我的外觀中是較早的副本',
   'studio.version.group': '版本',

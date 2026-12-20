@@ -407,6 +407,45 @@ it under the terms of the GNU General Public License version 3 or later.
   }
 }
 
+// Where it stands, and the suggestion's word beside it on the same line: the
+// row is as tall with a suggestion as without.
+.account-published__standing {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+
+  > .account-published__state {
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  > .review-kind {
+    flex: 0 0 auto;
+  }
+}
+
+// The suggestion is the one word here that opens something: it keeps the
+// accent's ink, and its bulb stands where the others have their dot.
+.account-published .review-kind.review-kind--suggestion {
+  padding: 0;
+  line-height: inherit;
+  color: $secondary-light;
+  background: none;
+
+  &::before {
+    display: none;
+  }
+
+  &:hover,
+  &:focus-visible,
+  &[aria-expanded='true'] {
+    background: none;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
 // The refusal's own warning mark gives way to the dot.
 .account-published .review-kind__mark {
   display: none;

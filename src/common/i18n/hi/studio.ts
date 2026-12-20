@@ -539,6 +539,7 @@ const studio = {
   'studio.line.unknown': 'अभी गैलरी की जाँच नहीं हो सकती।',
   'studio.line.inspect': 'इस सीन का संस्करण {version}।',
   'studio.line.seeWhy': 'कारण देखें',
+  'studio.line.seeSuggestion': 'सुझाव देखें',
   'studio.line.inLooks': 'मेरे रूपों में',
   'studio.line.looksOlder': 'मेरे रूपों में पुरानी कॉपी है',
 

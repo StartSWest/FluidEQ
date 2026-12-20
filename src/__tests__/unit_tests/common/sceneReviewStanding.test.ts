@@ -69,6 +69,34 @@ describe('where each scene stands', () => {
     expect(sceneStandings([refused, approved])).toEqual({});
   });
 
+  it('keeps the reviewer’s suggestion beside an approved version, until the next is sent', () => {
+    const suggestion = { en: 'A brighter flash at the drop would lift it.' };
+    const approved = sent({
+      version: 4,
+      state: 'approved',
+      approvalNotes: suggestion,
+      decidedAt: '2026-11-12T09:00:00Z',
+    });
+    expect(sceneStandings([refused, approved])).toEqual({
+      lake: {
+        kind: 'approved',
+        version: 4,
+        suggestion,
+        decidedAt: '2026-11-12T09:00:00Z',
+      },
+    });
+    // Sent again: the review's newest word is the wait, not the suggestion.
+    const again = sent({ version: 5, submittedAt: '2026-11-13T12:00:00Z' });
+    expect(sceneStandings([approved, again]).lake?.kind).toBe('pending');
+    // An older suggestion never outlives a newer approval without one.
+    const plain = sent({
+      version: 5,
+      state: 'approved',
+      decidedAt: '2026-11-14T09:00:00Z',
+    });
+    expect(sceneStandings([approved, plain])).toEqual({});
+  });
+
   it('keeps each scene to its own newest word', () => {
     const other = sent({ sceneId: 'ember', version: 1 });
     expect(Object.keys(sceneStandings([refused, other])).sort()).toEqual([

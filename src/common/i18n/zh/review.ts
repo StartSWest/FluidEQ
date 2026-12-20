@@ -39,6 +39,12 @@ const review = {
   'review.mark.rejected': '未获准进入画廊',
   'review.mark.rejectedOn': '{date} 未获批准',
   'review.mark.pending': '等待审核',
+  'review.mark.suggestion': '已获批准，附审核建议',
+  'review.suggestion.label': '审核给出的建议',
+  'review.suggestion.approvedOn': '{date} 已获批准',
+  'review.suggestion.aside':
+    '你的场景已按现状进入画廊。这只是给下一个版本的一个想法。',
+  'review.suggestion.short': '建议',
 } as const;
 
 export default review;

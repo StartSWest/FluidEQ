@@ -545,6 +545,7 @@ const studio = {
   'studio.line.unknown': 'Não é possível consultar a galeria agora.',
   'studio.line.inspect': 'Versão {version} desta cena.',
   'studio.line.seeWhy': 'Veja por quê',
+  'studio.line.seeSuggestion': 'Veja a sugestão',
   'studio.line.inLooks': 'Nos meus visuais',
   'studio.line.looksOlder': 'Meus visuais têm uma cópia anterior',
 

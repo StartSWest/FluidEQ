@@ -55,6 +55,11 @@ export interface IVersionLine {
   mark: TVersionLineMark;
   /** The review refused the newest version: its reason is one press away. */
   seeWhy: boolean;
+  /**
+   * The version people have was approved with a suggestion for the next
+   * one: the suggestion is one press away, as a refusal's reason is.
+   */
+  seeSuggestion: boolean;
   /** How loudly the bar's Publish asks to be pressed (`TPublishCall`). */
   publish: TPublishCall;
 }
@@ -75,12 +80,15 @@ const line = (
   key: TranslationKey,
   vars: Record<string, number>,
   mark: TVersionLineMark,
-  extra: Partial<Pick<IVersionLine, 'seeWhy' | 'publish'>> = {},
+  extra: Partial<
+    Pick<IVersionLine, 'seeWhy' | 'seeSuggestion' | 'publish'>
+  > = {},
 ): IVersionLine => ({
   key,
   vars,
   mark,
   seeWhy: extra.seeWhy ?? false,
+  seeSuggestion: extra.seeSuggestion ?? false,
   publish: extra.publish ?? 'quiet',
 });
 
@@ -114,8 +122,14 @@ export const studioVersionLine = ({
   }
   const live = gallery.state === 'live' ? gallery.version : undefined;
   // The review speaks only of a version newer than the one people have: an
-  // older word is about a version the gallery has already moved past.
-  if (standing && (live === undefined || standing.version > live)) {
+  // older word is about a version the gallery has already moved past. An
+  // approval is never "waiting": its version is the one people have, or
+  // will have as soon as the gallery's answer catches up.
+  if (
+    standing &&
+    standing.kind !== 'approved' &&
+    (live === undefined || standing.version > live)
+  ) {
     if (standing.kind === 'rejected') {
       return live === undefined
         ? line(
@@ -142,11 +156,16 @@ export const studioVersionLine = ({
   if (live === undefined) {
     return line('studio.line.unpublished', {}, 'off', { publish: 'ready' });
   }
+  // The reviewer's suggestion with the very version people have; one with an
+  // older version is about a scene the gallery has moved past.
+  const seeSuggestion =
+    standing?.kind === 'approved' && standing.version === live;
   if (record?.version === live) {
     return record.unchanged
-      ? line('studio.line.same', { version: live }, 'live')
+      ? line('studio.line.same', { version: live }, 'live', { seeSuggestion })
       : line('studio.line.changed', { version: live }, 'changed', {
           publish: 'changes',
+          seeSuggestion,
         });
   }
   // No record here of the version people have: it went out from another
@@ -156,9 +175,13 @@ export const studioVersionLine = ({
   // the sentence says only that (it said "from another computer" of scenes
   // published from this very one).
   if (record === undefined || record.version < live) {
-    return line('studio.line.elsewhere', { version: live }, 'live');
+    return line('studio.line.elsewhere', { version: live }, 'live', {
+      seeSuggestion,
+    });
   }
   // A newer version went out from here and the review has not said anything
   // about it yet: what people have is all that is known.
-  return line('studio.line.inGallery', { version: live }, 'live');
+  return line('studio.line.inGallery', { version: live }, 'live', {
+    seeSuggestion,
+  });
 };

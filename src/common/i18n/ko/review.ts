@@ -42,6 +42,12 @@ const review = {
   'review.mark.rejected': '갤러리 승인 안 됨',
   'review.mark.rejectedOn': '{date}에 승인되지 않음',
   'review.mark.pending': '검토 대기 중',
+  'review.mark.suggestion': '승인됨 · 검토 제안 있음',
+  'review.suggestion.label': '검토에서 받은 제안',
+  'review.suggestion.approvedOn': '{date}에 승인됨',
+  'review.suggestion.aside':
+    '장면은 지금 그대로 갤러리에 있습니다. 다음 버전을 위한 아이디어일 뿐입니다.',
+  'review.suggestion.short': '제안',
 } satisfies Partial<Dictionary>;
 
 export default review;

@@ -132,6 +132,69 @@ describe('what a maker sent for review', () => {
     expect(approved).not.toHaveProperty('reasonNotes');
   });
 
+  // The server's approval with a suggestion to the maker: the scene is in the
+  // gallery, and the reviewer's line is advice for its next version.
+  describe('the reviewer’s suggestion with an approval', () => {
+    const SUGGESTION = {
+      en: 'Lovely scene. The drop could hit harder with a brighter flash.',
+      ja: '素敵なシーンです。ドロップでもう少し明るく光らせると映えます。',
+    };
+    const approved = (over: Record<string, unknown> = {}) =>
+      submission({
+        state: 'approved',
+        decided_at: '2026-12-19T08:00:00.000Z',
+        ...over,
+      });
+
+    it('reads it in every language it was written in', () => {
+      expect(
+        parseSubmissionRow(approved({ approval_notes: SUGGESTION })),
+      ).toMatchObject({ state: 'approved', approvalNotes: SUGGESTION });
+    });
+
+    it('reads an approval with none, from this server or one before it, as no suggestion', () => {
+      // Control: the same row with a suggestion does carry one.
+      expect(
+        parseSubmissionRow(approved({ approval_notes: SUGGESTION })),
+      ).toHaveProperty('approvalNotes');
+      [{ approval_notes: null }, {}].forEach((over) => {
+        const row = parseSubmissionRow(approved(over));
+        expect(row).toMatchObject({ state: 'approved', sceneId: 'neon-city' });
+        expect(row).not.toHaveProperty('approvalNotes');
+      });
+    });
+
+    it.each([
+      ['a line too long to keep', { en: 'x'.repeat(1001) }],
+      ['a key that names no language', { en: 'Fine.', xx: 'Fine.' }],
+      ['a line that is not text', { en: 42 }],
+      ['no English to fall back to', { de: 'Schön.' }],
+      ['a single string', 'Brighter flash at the drop.'],
+      ['a list', ['Brighter flash at the drop.']],
+    ])('keeps the approval and drops %s', (_label, notes) => {
+      const row = parseSubmissionRow(approved({ approval_notes: notes }));
+      expect(row).toMatchObject({ state: 'approved', version: 3 });
+      expect(row).not.toHaveProperty('approvalNotes');
+    });
+
+    it('keeps a suggestion only on an approval', () => {
+      // Control: the approved row keeps it.
+      expect(
+        parseSubmissionRow(approved({ approval_notes: SUGGESTION })),
+      ).toHaveProperty('approvalNotes', SUGGESTION);
+      [
+        { state: 'pending', decided_at: null },
+        { state: 'rejected', reason: 'flashing' },
+      ].forEach((over) => {
+        const row = parseSubmissionRow(
+          approved({ ...over, approval_notes: SUGGESTION }),
+        );
+        expect(row).toMatchObject({ state: over.state });
+        expect(row).not.toHaveProperty('approvalNotes');
+      });
+    });
+  });
+
   it.each([
     ['a refusal without its reason', { state: 'rejected', reason: null }],
     ['a reason the server never gives', { state: 'rejected', reason: 'ugly' }],

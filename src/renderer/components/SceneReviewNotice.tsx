@@ -82,13 +82,29 @@ export default function SceneReviewNotice() {
         })
       : t('review.notice.approved', { name });
     body = (
-      <p className="scene-review-notice__line">
-        {t(
-          notice.update
-            ? 'review.notice.approvedUpdateBody'
-            : 'review.notice.approvedBody',
+      <>
+        <p className="scene-review-notice__line">
+          {t(
+            notice.update
+              ? 'review.notice.approvedUpdateBody'
+              : 'review.notice.approvedBody',
+          )}
+        </p>
+        {/* The reviewer's idea for a next version, in this app's language:
+            named as a suggestion and in the accent, so a published scene's
+            maker never reads it as something wrong. */}
+        {notice.suggestion && (
+          <>
+            <span className="scene-review-notice__suggestion">
+              <MenuIcon name="idea" />
+              {t('review.suggestion.label')}
+            </span>
+            <p className="scene-review-notice__quote">
+              {noteIn(notice.suggestion, locale)}
+            </p>
+          </>
         )}
-      </p>
+      </>
     );
     action = {
       label: t('review.notice.openMine'),

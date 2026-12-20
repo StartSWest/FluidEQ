@@ -551,6 +551,7 @@ const studio = {
   'studio.line.unknown': 'The gallery can’t be checked right now.',
   'studio.line.inspect': 'Version {version} of this scene.',
   'studio.line.seeWhy': 'See why',
+  'studio.line.seeSuggestion': 'See the suggestion',
   'studio.line.inLooks': 'In my looks',
   'studio.line.looksOlder': 'My looks have an older copy',
 

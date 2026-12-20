@@ -555,6 +555,7 @@ const studio = {
   'studio.line.unknown': 'Impossible de consulter la galerie pour le moment.',
   'studio.line.inspect': 'Version {version} de cette scène.',
   'studio.line.seeWhy': 'Voir pourquoi',
+  'studio.line.seeSuggestion': 'Voir la suggestion',
   'studio.line.inLooks': 'Dans mes styles',
   'studio.line.looksOlder': 'Mes styles ont une copie plus ancienne',
 

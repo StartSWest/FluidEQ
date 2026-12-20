@@ -488,6 +488,7 @@ const studio = {
   'studio.line.unknown': '现在无法查看图库。',
   'studio.line.inspect': '此场景的第 {version} 版。',
   'studio.line.seeWhy': '查看原因',
+  'studio.line.seeSuggestion': '查看建议',
   'studio.line.inLooks': '已在我的外观中',
   'studio.line.looksOlder': '我的外观中是较早的副本',
 

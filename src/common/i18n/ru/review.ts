@@ -41,6 +41,12 @@ const review = {
   'review.mark.rejected': 'Не одобрено для галереи',
   'review.mark.rejectedOn': 'Не одобрено {date}',
   'review.mark.pending': 'Ожидает проверки',
+  'review.mark.suggestion': 'Одобрено, с предложением по итогам проверки',
+  'review.suggestion.label': 'Предложение по итогам проверки',
+  'review.suggestion.approvedOn': 'Одобрено {date}',
+  'review.suggestion.aside':
+    'Ваша сцена уже в галерее в нынешнем виде. Это лишь идея для следующей версии.',
+  'review.suggestion.short': 'Предложение',
 } as const;
 
 export default review;

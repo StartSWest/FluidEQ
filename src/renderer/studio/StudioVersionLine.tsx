@@ -9,6 +9,7 @@ import type { TSceneStanding } from 'common/sceneReviewStanding';
 import type { IStudioLookCopy } from 'main/ipc/studioProjectTypes';
 import Glyph from '../community/Glyph';
 import MenuIcon from '../icons/MenuIcon';
+import SceneReviewSuggestion from '../plus/SceneReviewSuggestion';
 import SceneReviewWhy from '../plus/SceneReviewWhy';
 import { useTranslation } from '../utils/I18nContext';
 import type { IVersionLine, TVersionLineMark } from './versionLine';
@@ -20,7 +21,10 @@ interface IStudioVersionLineProps {
    * its room; undefined when the scene has no version to speak of yet.
    */
   line: IVersionLine | 'asking' | undefined;
-  /** The review's refusal, for "See why" when the line names one. */
+  /**
+   * The review's word: its refusal, for "See why" when the line names one,
+   * or its suggestion with an approval, for "See the suggestion".
+   */
   standing: TSceneStanding | undefined;
   /** The member's own copy in their looks, once they kept one. */
   look: IStudioLookCopy | undefined;
@@ -85,6 +89,11 @@ export default function StudioVersionLine({
       {typeof line === 'object' &&
         line.seeWhy &&
         standing?.kind === 'rejected' && <SceneReviewWhy refusal={standing} />}
+      {typeof line === 'object' &&
+        line.seeSuggestion &&
+        standing?.kind === 'approved' && (
+          <SceneReviewSuggestion approval={standing} />
+        )}
       {look && (
         <span
           className="studio-line__looks"

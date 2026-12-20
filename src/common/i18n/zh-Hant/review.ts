@@ -37,6 +37,12 @@ const review = {
   'review.mark.rejected': '未獲准進入藝廊',
   'review.mark.rejectedOn': '{date} 未獲核准',
   'review.mark.pending': '等待審核',
+  'review.mark.suggestion': '已獲核准，附審核建議',
+  'review.suggestion.label': '審核給出的建議',
+  'review.suggestion.approvedOn': '{date} 已獲核准',
+  'review.suggestion.aside':
+    '您的場景已照原樣進入藝廊。這只是給下一個版本的一個想法。',
+  'review.suggestion.short': '建議',
 } satisfies Partial<Dictionary>;
 
 export default review;

@@ -51,6 +51,20 @@ describe('a maker told what became of their scene', () => {
     ).toMatchObject({ kind: 'approved', version: 5, update: true });
   });
 
+  it('carries the reviewer’s suggestion with an approval, and only when one was left', () => {
+    const suggestion = { en: 'A brighter flash at the drop would lift it.' };
+    expect(
+      sceneReviewNotice({
+        mine: [answer({ approvalNotes: suggestion })],
+        seen: none,
+        now: NOW,
+      }),
+    ).toMatchObject({ kind: 'approved', suggestion });
+    expect(
+      sceneReviewNotice({ mine: [answer()], seen: none, now: NOW }),
+    ).not.toHaveProperty('suggestion');
+  });
+
   it('says why a version was not approved, the admin’s line, and what members keep', () => {
     expect(
       sceneReviewNotice({

@@ -528,6 +528,7 @@ const studio = {
   'studio.line.unknown': '지금은 갤러리를 확인할 수 없습니다.',
   'studio.line.inspect': '이 장면의 버전 {version}.',
   'studio.line.seeWhy': '이유 보기',
+  'studio.line.seeSuggestion': '제안 보기',
   'studio.line.inLooks': '내 외모에 있음',
   'studio.line.looksOlder': '내 외모에 이전 사본이 있습니다',
   'studio.version.group': '버전',

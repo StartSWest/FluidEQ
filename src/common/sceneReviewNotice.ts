@@ -31,6 +31,8 @@ export type TSceneReviewNotice =
       swatch: string[];
       /** True when a version of it was out before: an update, not a first. */
       update: boolean;
+      /** The reviewer's suggestion for its next version, when they left one. */
+      suggestion?: TVersionNotes;
       /** One of FluidEQ's own, kept under the reserved creator (server 0165). */
       official?: true;
       keys: string[];
@@ -107,6 +109,7 @@ export const sceneReviewNotice = ({
       update:
         latest.firstVersion !== undefined &&
         latest.firstVersion < latest.version,
+      ...(latest.approvalNotes ? { suggestion: latest.approvalNotes } : {}),
       ...(latest.official ? { official: true as const } : {}),
       keys,
     };

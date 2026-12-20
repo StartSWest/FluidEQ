@@ -546,6 +546,7 @@ const studio = {
   'studio.line.unknown': 'いまはギャラリーを確認できません。',
   'studio.line.inspect': 'このシーンのバージョン {version}。',
   'studio.line.seeWhy': '理由を見る',
+  'studio.line.seeSuggestion': '提案を見る',
   'studio.line.inLooks': 'マイ表示に追加済み',
   'studio.line.looksOlder': 'マイ表示には古いコピーがあります',
 

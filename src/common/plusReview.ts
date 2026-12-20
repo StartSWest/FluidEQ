@@ -78,6 +78,15 @@ export interface ISceneSubmission {
    * or every scene of the maker, kept from review for so many days.
    */
   block?: IPublishingBlockChoice;
+  /**
+   * The reviewer's suggestion to the maker of a scene they approved, in each
+   * language it was written in (the server's `approval_notes`, same shape as
+   * `reason_notes`). Only while the submission stands approved: the scene is
+   * in the gallery, and this is advice for a next version, never a problem.
+   * Absent from a server before it, and when it cannot be read: a suggestion
+   * that does not parse is no suggestion, never a refused row.
+   */
+  approvalNotes?: TVersionNotes;
   submittedAt: string;
   decidedAt?: string;
   /** The version members have in the gallery now; absent for a first. */
@@ -162,6 +171,12 @@ export const parseSubmissionRow = (
   const firstVersion = readCount(value.first_version);
   const reasonNotes =
     value.state === 'rejected' ? readReasonNotes(value) : undefined;
+  // `readReviewNotes` answers null for none and undefined for notes it
+  // refuses; either way the approval stands without a suggestion.
+  const approvalNotes =
+    value.state === 'approved'
+      ? (readReviewNotes(value.approval_notes) ?? undefined)
+      : undefined;
   const block =
     value.state === 'rejected'
       ? readBlockChoice(value.block_days, value.block_scope)
@@ -178,6 +193,7 @@ export const parseSubmissionRow = (
       : {}),
     ...(reasonNotes ? { reasonNotes } : {}),
     ...(block ? { block } : {}),
+    ...(approvalNotes ? { approvalNotes } : {}),
     submittedAt,
     ...(decidedAt ? { decidedAt } : {}),
     ...(liveVersion ? { liveVersion } : {}),

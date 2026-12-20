@@ -16,10 +16,12 @@ import {
   publicationId,
   sentOnly,
   submissionId,
+  suggestionFor,
   type TMine,
 } from './myScenes';
 import { rememberMyScenes } from './myScenesCount';
 import { openPlusPlace } from './plusNavigation';
+import ReviewSuggestion from './ReviewSuggestion';
 import SubmittedSceneRow, { ReviewState } from './SubmittedSceneRow';
 import '../styles/Review.scss';
 
@@ -285,6 +287,7 @@ function YourScenesList({ me }: IYourScenesProps) {
               })}
             {mine.scenes.map((scene) => {
               const sent = sentFor(scene);
+              const suggestion = suggestionFor(scene, mine.sent);
               const name = resolveSceneName(scene, locale);
               const busy = working === publicationId(scene);
               return (
@@ -307,7 +310,15 @@ function YourScenesList({ me }: IYourScenesProps) {
                     }}
                   />
                   <span className="gallery-row__text">
-                    <span className="gallery-row__name">{name}</span>
+                    {/* The suggestion's tag beside the name, which gives
+                        way with an ellipsis, so the row is never taller for
+                        a suggestion (`ReviewSuggestion`). */}
+                    <span className="review-row__name-line">
+                      <span className="gallery-row__name">{name}</span>
+                      {suggestion && (
+                        <ReviewSuggestion suggestion={suggestion} />
+                      )}
+                    </span>
                     <span className="gallery-row__meta">
                       {categoriesLabel(t, scene)} ·{' '}
                       {t('plus.mine.version', {

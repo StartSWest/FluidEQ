@@ -44,6 +44,12 @@ const pending = (version: number): TSceneStanding => ({
   version,
   submittedAt: '2026-11-24T10:00:00Z',
 });
+const approved = (version: number): TSceneStanding => ({
+  kind: 'approved',
+  version,
+  suggestion: { en: 'A brighter flash at the drop would lift it.' },
+  decidedAt: '2026-11-24T12:00:00Z',
+});
 const refused = (version: number): TSceneStanding => ({
   kind: 'rejected',
   version,
@@ -197,6 +203,7 @@ describe('the sentence for every state the bar can be in', () => {
       vars,
       mark,
       seeWhy,
+      seeSuggestion: false,
       publish,
     });
   });
@@ -226,6 +233,41 @@ describe('the sentence for every state the bar can be in', () => {
         record: undefined,
       }),
     ).toMatchObject({ key: 'studio.line.unpublished' });
+  });
+
+  // The server's approval with a suggestion: one press away beside the
+  // version people have, whatever the bench holds, and never for another.
+  it('offers the suggestion beside the very version the gallery has', () => {
+    expect(
+      studioVersionLine({ ...base, standing: approved(21) }),
+    ).toMatchObject({ key: 'studio.line.same', seeSuggestion: true });
+    expect(
+      studioVersionLine({
+        ...base,
+        record: record(21, false),
+        standing: approved(21),
+      }),
+    ).toMatchObject({ key: 'studio.line.changed', seeSuggestion: true });
+    expect(
+      studioVersionLine({ ...base, record: undefined, standing: approved(21) }),
+    ).toMatchObject({ key: 'studio.line.elsewhere', seeSuggestion: true });
+    // CONTROL: the same scene without the approval's word offers nothing.
+    expect(studioVersionLine(base)).toMatchObject({ seeSuggestion: false });
+  });
+
+  it('never offers an older version’s suggestion, nor calls an approval a wait', () => {
+    expect(
+      studioVersionLine({ ...base, standing: approved(20) }),
+    ).toMatchObject({ key: 'studio.line.same', seeSuggestion: false });
+    // The gallery's answer not caught up with the approval yet: what people
+    // have is all that is said, never "waiting for review".
+    expect(
+      studioVersionLine({ ...base, standing: approved(22) }),
+    ).toMatchObject({ key: 'studio.line.same', seeSuggestion: false });
+    // CONTROL: a version 22 that does wait is said to.
+    expect(studioVersionLine({ ...base, standing: pending(22) })).toMatchObject(
+      { key: 'studio.line.review' },
+    );
   });
 
   it('ignores a review word about a version the gallery has already passed', () => {
@@ -380,6 +422,44 @@ describe('the line in the bar', () => {
     );
     expect(
       screen.queryByRole('button', { name: 'studio.line.seeWhy' }),
+    ).toBeNull();
+  });
+
+  it('opens the reviewer’s suggestion from See the suggestion after an approval', async () => {
+    const standing = approved(21);
+    const { rerender } = render(
+      <StudioVersionLine
+        line={sentence({ standing })}
+        standing={standing}
+        look={undefined}
+        stage={undefined}
+      />,
+    );
+    const see = screen.getByRole('button', {
+      name: 'studio.line.seeSuggestion',
+    });
+    expect(
+      screen.queryByRole('button', { name: 'studio.line.seeWhy' }),
+    ).toBeNull();
+    await userEvent.click(see);
+    const panel = screen.getByRole('dialog');
+    expect(panel).toHaveTextContent(
+      'A brighter flash at the drop would lift it.',
+    );
+    expect(panel).toHaveTextContent('review.suggestion.aside');
+    expect(panel).not.toHaveTextContent('review.next');
+
+    // CONTROL: the same line with no word from the review offers nothing.
+    rerender(
+      <StudioVersionLine
+        line={sentence()}
+        standing={undefined}
+        look={undefined}
+        stage={undefined}
+      />,
+    );
+    expect(
+      screen.queryByRole('button', { name: 'studio.line.seeSuggestion' }),
     ).toBeNull();
   });
 });

@@ -44,6 +44,12 @@ const review = {
   'review.mark.rejected': 'Nicht für die Galerie freigegeben',
   'review.mark.rejectedOn': 'Am {date} nicht freigegeben',
   'review.mark.pending': 'Wartet auf Prüfung',
+  'review.mark.suggestion': 'Freigegeben, mit einem Vorschlag aus der Prüfung',
+  'review.suggestion.label': 'Ein Vorschlag aus der Prüfung',
+  'review.suggestion.approvedOn': 'Am {date} freigegeben',
+  'review.suggestion.aside':
+    'Ihre Szene ist so, wie sie ist, in der Galerie. Das ist nur eine Idee für eine nächste Version.',
+  'review.suggestion.short': 'Vorschlag',
 } as const;
 
 export default review;

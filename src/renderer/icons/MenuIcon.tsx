@@ -253,6 +253,8 @@ const PATHS: Record<string, string> = {
   alert: 'M12 4.5l8.5 15h-17L12 4.5zM12 10v4.5M12 17h0',
   // A frame with a hill and a sun: a picture.
   image: 'M4 5h16v14H4zM4 16l4.5-4.5 3.5 3.5 2.5-2.5L20 17.5M15.5 8.5h0',
+  // A lit bulb: an idea offered, never a problem to fix.
+  idea: 'M9.5 17.5h5M10.5 20.5h3M12 3.5a5.75 5.75 0 0 0-3.4 10.4c.6.45.9 1.05.9 1.75v.35h5v-.35c0-.7.3-1.3.9-1.75A5.75 5.75 0 0 0 12 3.5z',
   // A tick: done, agreed.
   check: 'M5 12.5l4.5 4.5L19 7.5',
   // A padlock: held until something is done.

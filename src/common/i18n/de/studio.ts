@@ -561,6 +561,7 @@ const studio = {
   'studio.line.unknown': 'Die Galerie kann gerade nicht abgefragt werden.',
   'studio.line.inspect': 'Version {version} dieser Szene.',
   'studio.line.seeWhy': 'Grund ansehen',
+  'studio.line.seeSuggestion': 'Vorschlag ansehen',
   'studio.line.inLooks': 'In meinen Darstellungen',
   'studio.line.looksOlder': 'Meine Darstellungen haben einen älteren Stand',
 

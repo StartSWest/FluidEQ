@@ -543,6 +543,7 @@ const studio = {
   'studio.line.unknown': 'Сейчас не получается проверить галерею.',
   'studio.line.inspect': 'Версия {version} этой сцены.',
   'studio.line.seeWhy': 'Узнать почему',
+  'studio.line.seeSuggestion': 'Посмотреть предложение',
   'studio.line.inLooks': 'В моих оформлениях',
   'studio.line.looksOlder': 'В моих оформлениях более ранняя копия',
 
