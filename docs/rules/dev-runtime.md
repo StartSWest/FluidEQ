@@ -56,7 +56,10 @@ Part of the project rules (`CLAUDE.md`, at the root). Read it before touching th
   conversation measured on disk (`sound-chat/facts`), so a reply taken up
   can still put on a measured draft. Electronmon's
   `reset` message is what tells a restart from a quit; any other quit kills
-  the helper by its pid with everything under it. With no main connected,
+  the helper by its pid with everything under it. With no chat running
+  (their panes closed, `chatRest.ts`), main lets the helper go once every
+  Claude Code under it has said it ended, and the next chat starts a new
+  one: an Electron of its own was kept for nothing. With no main connected,
   the helper lets a chat between turns go at once and one mid-turn at its
   turn's end, then writes what nobody collected to `relay-left.json` and
   exits. A tool call that lands in the gap fails (the door is in main).
