@@ -50,5 +50,15 @@ change. Claude asks to install them the first time, or run
 - Do not include proprietary presets, Dolby assets, private data, secrets, or
   generated build output.
 
-By contributing, you agree that your contribution is licensed under GPL-3.0-or-
-later, the license used by this project.
+## Licence and contributor agreement
+
+FluidEQ is published under GPL-3.0-or-later, and what you contribute is
+published here under that licence.
+
+Before a first pull request can be merged, its author signs the
+[FluidEQ Contributor License Agreement](CLA.md). You keep the copyright in
+your work; the agreement lets the maintainer distribute it under the project's
+licence and under other licences as well. A bot asks for it on the pull
+request and you sign by posting one sentence as a comment, once. It does not
+cover code that is not yours: say where such code comes from and under which
+licence, as the agreement describes.
