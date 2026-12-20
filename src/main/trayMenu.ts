@@ -183,6 +183,60 @@ export const hearTrayMenuWindow = (
   };
 };
 
+/**
+ * The menu's rows as they stand now, for whichever menu shows them: the
+ * window below, and the system's own menu where the system draws every
+ * tray menu itself (`linux/linuxTrayMenu.ts`).
+ */
+export const trayMenuNow = (
+  deps: Pick<ITrayMenuDeps, 'getMainWindow' | 'facts' | 'mode' | 'version'>,
+): ITrayMenuModel =>
+  trayMenuModel({
+    facts: deps.facts(),
+    mode: deps.mode(),
+    version: deps.version,
+    // What a window that can no longer answer said is not offered.
+    state: answering(deps.getMainWindow()) ? said.state : undefined,
+    look: said.look,
+  });
+
+/** What a press does, whichever menu it was pressed in. */
+export const runTrayMenuAct = (
+  deps: Pick<ITrayMenuDeps, 'getMainWindow' | 'run' | 'showApp'>,
+  name: TTrayMenuAct,
+) => {
+  const toApp = (command: TTrayMenuCommand) =>
+    answering(deps.getMainWindow())?.send(TRAY_MENU_COMMAND, command);
+  if (name === 'store' || name === 'help') {
+    // A page of the full app: the window first, then the page.
+    deps
+      .showApp()
+      .catch((error: unknown) =>
+        log.warn('The tray menu could not bring the app forward', error),
+      )
+      .finally(() => toApp(name));
+    return;
+  }
+  if (isTrayMenuCommand(name)) {
+    toApp(name);
+    return;
+  }
+  deps.run[name]();
+};
+
+/**
+ * Told when the app's window says something the menu shows. One menu at a
+ * time listens: there is one tray. Returns the way to stop.
+ */
+export const onTrayMenuSaid = (listener: () => void): (() => void) => {
+  onSaid = listener;
+  return () => {
+    if (onSaid === listener) {
+      onSaid = undefined;
+    }
+  };
+};
+
 export const createTrayMenu = (deps: ITrayMenuDeps): ITrayMenu => {
   let menu: BrowserWindow | undefined;
   let pageReady = false;
@@ -194,15 +248,7 @@ export const createTrayMenu = (deps: ITrayMenuDeps): ITrayMenu => {
 
   const appContents = () => answering(deps.getMainWindow());
 
-  const model = (): ITrayMenuModel =>
-    trayMenuModel({
-      facts: deps.facts(),
-      mode: deps.mode(),
-      version: deps.version,
-      // What a window that can no longer answer said is not offered.
-      state: appContents() ? said.state : undefined,
-      look: said.look,
-    });
+  const model = (): ITrayMenuModel => trayMenuNow(deps);
 
   const draw = (isOpening: boolean) => {
     if (menu && !menu.isDestroyed() && pageReady) {
@@ -237,28 +283,11 @@ export const createTrayMenu = (deps: ITrayMenuDeps): ITrayMenu => {
     }
   };
 
-  const toApp = (command: TTrayMenuCommand) =>
-    appContents()?.send(TRAY_MENU_COMMAND, command);
-
   const act = (name: TTrayMenuAct) => {
     if (!STAYS_OPEN.includes(name)) {
       hide();
     }
-    if (name === 'store' || name === 'help') {
-      // A page of the full app: the window first, then the page.
-      deps
-        .showApp()
-        .catch((error: unknown) =>
-          log.warn('The tray menu could not bring the app forward', error),
-        )
-        .finally(() => toApp(name));
-      return;
-    }
-    if (isTrayMenuCommand(name)) {
-      toApp(name);
-      return;
-    }
-    deps.run[name]();
+    runTrayMenuAct(deps, name);
   };
 
   const place = (size: { width: number; height: number }) => {

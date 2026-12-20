@@ -14,11 +14,14 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * the problem, so Windows' own menu must still open when FluidEQ's cannot.
  */
 import type { BrowserWindow } from 'electron';
+import type { ITrayMenuModel, TTrayMenuAct } from 'common/trayMenu';
 import type { ITrayMenuDeps } from 'main/trayMenu';
 
 interface IMenuItem {
   label?: string;
   type?: string;
+  checked?: boolean;
+  click?: () => void;
 }
 
 type TListener = () => void;
@@ -83,10 +86,42 @@ const menu = {
   dispose: jest.fn(),
 };
 let handed: ITrayMenuDeps | undefined;
+/** What the app's window has said, as the rows a menu shows. */
+const rowsWith = (isOn: boolean): ITrayMenuModel => ({
+  lang: 'en',
+  product: 'FluidEQ',
+  version: 'v2.7.0',
+  status: '',
+  isOn,
+  look: { colours: {} },
+  rows: [
+    {
+      kind: 'switch',
+      act: 'power',
+      label: isOn ? 'FluidEQ on' : 'FluidEQ off',
+      icon: 'power',
+      on: isOn,
+      disabled: false,
+    },
+    { kind: 'rule' },
+    { kind: 'action', act: 'quit', label: 'Quit FluidEQ', icon: 'quit' },
+  ],
+});
+let rows = rowsWith(true);
+let windowSaid: (() => void) | undefined;
+const ran = jest.fn<void, [TTrayMenuAct]>();
 jest.mock('main/trayMenu', () => ({
   createTrayMenu: (deps: ITrayMenuDeps) => {
     handed = deps;
     return menu;
+  },
+  trayMenuNow: () => rows,
+  runTrayMenuAct: (_deps: unknown, act: TTrayMenuAct) => ran(act),
+  onTrayMenuSaid: (listener: () => void) => {
+    windowSaid = listener;
+    return () => {
+      windowSaid = undefined;
+    };
   },
 }));
 
@@ -114,6 +149,8 @@ const loadTray = (): TrayModule => {
   builtMenus = [];
   handed = undefined;
   mode = 'app';
+  rows = rowsWith(true);
+  windowSaid = undefined;
   return require('../../../main/tray') as TrayModule;
 };
 
@@ -142,6 +179,8 @@ describe("the tray's menu, drawn by FluidEQ", () => {
 
   // The control for the test above: the same tray without what the drawn
   // menu needs, and on a system where Electron reports no right-click.
+  // The menu's window is never made there; what Linux's panel is handed
+  // instead is the test after this one.
   it("keeps the system's own menu without it, and off Windows", () => {
     onPlatform('win32');
     let tray = loadTray();
@@ -159,6 +198,55 @@ describe("the tray's menu, drawn by FluidEQ", () => {
     expect(icon.setContextMenu).toHaveBeenCalledWith(
       expect.objectContaining({ template: expect.any(Array) }),
     );
+  });
+
+  // A Linux panel owns the click and draws the menu it was handed, so the
+  // rows of FluidEQ's menu go to it as a list (`linux/linuxTrayMenu.ts`).
+  // Before, Linux had Open and Quit.
+  it("hands a Linux panel the rows of FluidEQ's own menu, and again only when they read differently", () => {
+    onPlatform('linux');
+    const tray = loadTray();
+    tray.setUpTray(deps);
+    const shown = () => builtMenus[builtMenus.length - 1];
+    expect(shown().map((item) => item.label ?? item.type)).toEqual([
+      'FluidEQ v2.7.0',
+      'separator',
+      'FluidEQ on',
+      'separator',
+      'Quit FluidEQ',
+    ]);
+    expect(shown()[2]).toMatchObject({ type: 'checkbox', checked: true });
+    shown()[2].click?.();
+    expect(ran).toHaveBeenCalledWith('power');
+
+    // The window says the same again (its colours moved, say): the panel
+    // keeps the menu it has.
+    icon.setContextMenu.mockClear();
+    windowSaid?.();
+    expect(icon.setContextMenu).not.toHaveBeenCalled();
+
+    // The switch moved: the panel is handed the menu as it reads now.
+    rows = rowsWith(false);
+    windowSaid?.();
+    expect(icon.setContextMenu).toHaveBeenCalledTimes(1);
+    expect(shown()[2]).toMatchObject({
+      label: 'FluidEQ off',
+      type: 'checkbox',
+      checked: false,
+    });
+
+    // The window became the player: nothing was said, and the row that
+    // switches must name the other one now. Handed again, and once.
+    icon.setContextMenu.mockClear();
+    rows = rowsWith(true);
+    tray.setTrayWindowMode();
+    expect(icon.setContextMenu).toHaveBeenCalledTimes(1);
+    tray.setTrayWindowMode();
+    expect(icon.setContextMenu).toHaveBeenCalledTimes(1);
+
+    // Gone with the tray: a window that speaks afterwards reaches nothing.
+    tray.destroyTray();
+    expect(windowSaid).toBeUndefined();
   });
 
   it('is told to draw again when what it shows changes, never rebuilt as a Windows menu', () => {

@@ -73,9 +73,16 @@ const TrayMenuLink = () => {
   const latest = useRef({ power, auto, source, stateKey });
   latest.current = { power, auto, source, stateKey };
 
+  // Linux too: its tray menu is the system's own, with these same switches
+  // in it (`main/linux/linuxTrayMenu.ts`). Only the colours below stay
+  // Windows', where FluidEQ draws the menu.
   useEffect(() => {
     const bridge = window.electron?.ipcRenderer;
-    if (window.electron?.platform !== 'win32' || !bridge?.setTrayMenuState) {
+    const platform = window.electron?.platform;
+    if (
+      (platform !== 'win32' && platform !== 'linux') ||
+      !bridge?.setTrayMenuState
+    ) {
       return;
     }
     bridge.setTrayMenuState(JSON.parse(stateKey) as ITrayMenuState).catch(said);

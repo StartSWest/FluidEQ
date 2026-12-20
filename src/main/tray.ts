@@ -24,7 +24,15 @@ import { PRODUCT_NAME } from '../common/branding';
 import { DEFAULT_LOCALE, LocaleCode, translate } from '../common/i18n';
 import type { ITaskbarIconImage } from '../common/taskbarIcon';
 import type { TWindowMode } from '../common/windowMode';
-import { createTrayMenu, type ITrayMenu } from './trayMenu';
+import { linuxTrayShown, linuxTrayTemplate } from './linux/linuxTrayMenu';
+import {
+  createTrayMenu,
+  onTrayMenuSaid,
+  runTrayMenuAct,
+  trayMenuNow,
+  type ITrayMenu,
+  type ITrayMenuDeps,
+} from './trayMenu';
 
 /**
  * The notification-area icon, and the window closing into it.
@@ -244,6 +252,18 @@ let menuWindow: (() => BrowserWindow | null) | null = null;
  */
 let drawnMenu: ITrayMenu | null = null;
 
+/**
+ * The same rows in the menu the system draws, where the system draws every
+ * tray menu itself: Linux (`linux/linuxTrayMenu.ts` says why). Null
+ * everywhere else, and in a build that was not handed what the rows need.
+ */
+let systemRows: {
+  source: TMenuSource;
+  /** What the menu last handed over reads as, to hand it over once. */
+  shown: string | undefined;
+  stop: () => void;
+} | null = null;
+
 /** The display scales a menu icon carries a drawing for, by its size. */
 const MENU_ICON_SCALES = [1, 1.25, 1.5, 2] as const;
 
@@ -431,6 +451,17 @@ export const revealMainWindow = (getMainWindow: () => BrowserWindow | null) => {
 };
 
 const buildMenu = (getMainWindow: () => BrowserWindow | null) => {
+  if (systemRows) {
+    const { source } = systemRows;
+    const model = trayMenuNow(source);
+    systemRows.shown = linuxTrayShown(model);
+    return Menu.buildFromTemplate(
+      linuxTrayTemplate(model, (act) => runTrayMenuAct(source, act), {
+        open: tintedMenuIcon ?? menuIcons?.plain,
+        install: menuIcons?.update,
+      }),
+    );
+  }
   const { onInstallUpdate, onCheckForUpdates, onRecoverWindow } = updateActions;
   const template: Electron.MenuItemConstructorOptions[] = [];
 
@@ -527,6 +558,29 @@ const currentTooltip = () =>
   );
 
 /**
+ * A panel's menu is handed over whole and stays as it was handed: when
+ * something it shows may have moved it is handed over again, and only if it
+ * now reads differently (`linuxTrayShown` says why not every time).
+ */
+const followSystemRows = () => {
+  if (
+    systemRows &&
+    menuWindow &&
+    linuxTrayShown(trayMenuNow(systemRows.source)) !== systemRows.shown
+  ) {
+    applyMenu(menuWindow);
+  }
+};
+
+/**
+ * The window became the player, or the app again. FluidEQ's own menu reads
+ * which as it opens; a panel's menu named the other one until it was told
+ * (seen on GNOME, 2026-12-20: after "Switch to the compact player" the row
+ * still offered the compact player).
+ */
+export const setTrayWindowMode = () => followSystemRows();
+
+/**
  * Rebuild the menu in the language the window is using.
  *
  * The chosen language lives in the renderer — it is a preference in local
@@ -591,6 +645,60 @@ export const setTrayUpdateReady = (
   applyMenu(getMainWindow);
 };
 
+/** What the menu's rows are made from and what a press in them does. */
+type TMenuSource = Omit<ITrayMenuDeps, 'onFailed'>;
+
+const menuSource = (
+  getMainWindow: () => BrowserWindow | null,
+  { mode, setMode, version }: NonNullable<ITrayDeps['drawnMenu']>,
+): TMenuSource => ({
+  getMainWindow,
+  mode,
+  version,
+  facts: () => {
+    const { onInstallUpdate, onCheckForUpdates, onRecoverWindow } =
+      updateActions;
+    const canInstall =
+      areUpdatesEnabled && isUpdateReady && onInstallUpdate !== undefined;
+    // The app's mark as the tray wears it: drawn in the window's colours
+    // while that is on, the installed one otherwise.
+    const mark = tintedHeadMark ?? headMark;
+    return {
+      locale,
+      canInstall,
+      canCheck:
+        areUpdatesEnabled && onCheckForUpdates !== undefined && !isUpdateReady,
+      canRecover: onRecoverWindow !== undefined,
+      ...(mark ? { mark } : {}),
+    };
+  },
+  run: {
+    open: () => revealWindow(getMainWindow),
+    mode: () => {
+      revealWindow(getMainWindow);
+      setMode(mode() === 'player' ? 'app' : 'player').catch((error) =>
+        log.warn('The tray menu could not switch the window', error),
+      );
+    },
+    recover: () => {
+      revealWindow(getMainWindow);
+      updateActions.onRecoverWindow?.();
+    },
+    install: () => updateActions.onInstallUpdate?.(),
+    check: () => updateActions.onCheckForUpdates?.(),
+    quit: () => {
+      beginQuit();
+      app.quit();
+    },
+  },
+  showApp: async () => {
+    revealWindow(getMainWindow);
+    if (mode() === 'player') {
+      await setMode('app');
+    }
+  },
+});
+
 /**
  * FluidEQ's own menu on this tray's right-click, in place of the one
  * Windows draws: a tray with no context menu set reports the click instead
@@ -601,56 +709,10 @@ export const setTrayUpdateReady = (
 const makeDrawnMenu = (
   icon: Tray,
   getMainWindow: () => BrowserWindow | null,
-  { mode, setMode, version }: NonNullable<ITrayDeps['drawnMenu']>,
+  drawn: NonNullable<ITrayDeps['drawnMenu']>,
 ): ITrayMenu => {
   const menu = createTrayMenu({
-    getMainWindow,
-    mode,
-    version,
-    facts: () => {
-      const { onInstallUpdate, onCheckForUpdates, onRecoverWindow } =
-        updateActions;
-      const canInstall =
-        areUpdatesEnabled && isUpdateReady && onInstallUpdate !== undefined;
-      // The app's mark as the tray wears it: drawn in the window's colours
-      // while that is on, the installed one otherwise.
-      const mark = tintedHeadMark ?? headMark;
-      return {
-        locale,
-        canInstall,
-        canCheck:
-          areUpdatesEnabled &&
-          onCheckForUpdates !== undefined &&
-          !isUpdateReady,
-        canRecover: onRecoverWindow !== undefined,
-        ...(mark ? { mark } : {}),
-      };
-    },
-    run: {
-      open: () => revealWindow(getMainWindow),
-      mode: () => {
-        revealWindow(getMainWindow);
-        setMode(mode() === 'player' ? 'app' : 'player').catch((error) =>
-          log.warn('The tray menu could not switch the window', error),
-        );
-      },
-      recover: () => {
-        revealWindow(getMainWindow);
-        updateActions.onRecoverWindow?.();
-      },
-      install: () => updateActions.onInstallUpdate?.(),
-      check: () => updateActions.onCheckForUpdates?.(),
-      quit: () => {
-        beginQuit();
-        app.quit();
-      },
-    },
-    showApp: async () => {
-      revealWindow(getMainWindow);
-      if (mode() === 'player') {
-        await setMode('app');
-      }
-    },
+    ...menuSource(getMainWindow, drawn),
     onFailed: () => {
       if (!icon.isDestroyed()) {
         icon.popUpContextMenu(buildMenu(getMainWindow));
@@ -759,6 +821,15 @@ export const setUpTray = (deps: ITrayDeps) => {
   if (deps.drawnMenu && process.platform === 'win32') {
     drawnMenu = makeDrawnMenu(tray, getMainWindow, deps.drawnMenu);
   }
+  if (deps.drawnMenu && process.platform === 'linux') {
+    const rows: NonNullable<typeof systemRows> = {
+      source: menuSource(getMainWindow, deps.drawnMenu),
+      shown: undefined,
+      // The window said a switch moved or another track plays.
+      stop: onTrayMenuSaid(followSystemRows),
+    };
+    systemRows = rows;
+  }
   applyMenu(getMainWindow);
 
   // Windows convention: left click opens the thing, right click opens the menu
@@ -780,6 +851,8 @@ export const setUpTray = (deps: ITrayDeps) => {
 export const destroyTray = () => {
   drawnMenu?.dispose();
   drawnMenu = null;
+  systemRows?.stop();
+  systemRows = null;
   if (tray && !tray.isDestroyed()) {
     tray.destroy();
   }

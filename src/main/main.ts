@@ -70,6 +70,7 @@ import {
   isAppQuitting,
   revealMainWindow,
   setTrayTintedIcon,
+  setTrayWindowMode,
   setUpTray,
 } from './tray';
 import { consumeUnattendedRestart } from './unattendedUpdate';
@@ -713,6 +714,8 @@ registerSystemMediaIpc({ onMedia: songProgramme.onMedia });
 windowModes.listen(() => {
   placement.saveWindowState();
   placement.sendWindowState();
+  // The tray's menu names the other mode as the one to switch to.
+  setTrayWindowMode();
 }, windowZoom.apply);
 
 // Handlers that own a subject rather than a slice of this file's scope.
