@@ -990,17 +990,31 @@ files; `macos` took them back by a merge that changed no file):
 - Seen in the real window's renderer (the Help captures' harness, at the
   smallest screen's type): Reset all settings on four and three lines with
   nothing cut, and the DSP page's bar one row tall in every one of the 89
-  frames from the first it is in. Not seen by anybody yet: the drawn menu
-  opening from the menu bar and its tinted mark, the Dock icon tinted, the
-  store's and the account's dialogs in the app itself (measured on a
-  stand-in page with the app's sheets at both screen sizes).
+  frames from the first it is in.
+- Seen as pictures, drawn without Electron: the menu's own page with the
+  model main builds for a Mac, in all twelve languages (nothing spills; the
+  Russian update row takes two lines and the menu grows 13px for it), with
+  the mark and the Dock's bitmap made from the drawings the real renderer
+  makes in the window's colours. The tinted Dock icon fills the same share
+  of its tile as the app's own. Not seen by anybody yet: that menu opening
+  from the menu bar icon and closing at a click elsewhere, the Dock wearing
+  the tinted icon, and the store's and the account's dialogs in the app
+  itself (measured on a stand-in page with the app's sheets at both screen
+  sizes).
 
 ### Released: FluidEQ 3.0.0 for Mac — 2026-12-20
 
 `mac-v3.0.0`, built from `macos` at `b7dbb89fe` by
 `release/mac-release/publish-mac-update.sh`, its update feed signed with
-this Mac's key: 2.2.2 for Mac updates itself to it. The site's Mac button
-is changed in `FluidEQ-Site` (`3bbf1dc`) and NOT deployed from here:
-Cloudflare is not signed in on this Mac, and two of the site's checks (the
-app UI regression numbers, the beat game's share card print) fail on macOS
-with or without the change. Deploy it where the site is deployed from.
+this Mac's key: 2.2.2 for Mac updates itself to it. Proven with 2.2.2's
+own updater (the tag's source) on a copy of the 2.2.2 app in a folder of
+its own, against what is published: it finds `mac-v3.0.0`, accepts the
+feed's signature, the zip's hash, the app inside and its code signature,
+and its swap leaves FluidEQ 3.0.0 in place, the default theme in it. Not
+done: the same on a person's Mac, with the app open and relaunching.
+
+The site's Mac button is changed in `FluidEQ-Site` (`3bbf1dc`) and NOT
+deployed from here: the live site runs work that is not on GitHub
+(Cloudflare refuses a version without it), and three of the site's checks
+fail on macOS by a rounding, with or without the change. Deploy it where
+the site is deployed from: `git pull`, then `pnpm run deploy`.
