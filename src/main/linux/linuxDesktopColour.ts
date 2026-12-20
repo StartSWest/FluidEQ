@@ -4,6 +4,7 @@ import { existsSync } from 'fs';
 import path from 'path';
 import { app } from 'electron';
 import log from 'electron-log';
+import barColourFor from './linuxBarColour';
 
 let helper: ChildProcessWithoutNullStreams | undefined;
 let lastColour: string | undefined;
@@ -69,7 +70,8 @@ const setLinuxDesktopColour = (colour: unknown) => {
     }
   }
   lastColour = colour;
-  helper.stdin.write(`${colour}\n`);
+  // The bar's text is the Shell's white: see `linuxBarColour.ts`.
+  helper.stdin.write(`${barColourFor(colour)}\n`);
 };
 
 export default setLinuxDesktopColour;
