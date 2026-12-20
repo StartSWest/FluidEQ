@@ -2,6 +2,7 @@
 #include "pw_router.h"
 
 #include <spa/param/props.h>
+#include <spa/param/route.h>
 #include <spa/pod/builder.h>
 #include <spa/pod/iter.h>
 
@@ -55,6 +56,76 @@ void PipeWireRouter::on_sink_param(void* data, int seq, uint32_t id,
     sink->router->source_volume_changed();
   } else if (sink->router->target_name_ == sink->name) {
     sink->router->sync_source_volume();
+  }
+}
+
+/**
+ * A sound card's output takes its volume from the card, not from its own
+ * node: the card splits it between the hardware mixer and a software
+ * remainder (the node's `softVolumes`) and writes both. Controls written
+ * straight to such a node change the number it reports and nothing that is
+ * heard, which left the real speaker at whatever it was while the system
+ * fader moved FluidEQ's output alone (Ivan, 2026-12-19: "subió el de Fluid
+ * nada más"). So the card is bound, and its active route for this output is
+ * followed; `write_target_volume` writes there, as the system's own mixer
+ * does.
+ */
+void PipeWireRouter::watch_card(Sink& sink) {
+  if (sink.card != nullptr || sink.card_id == SPA_ID_INVALID ||
+      sink.card_output < 0 || sink.name == options_.sink_name) {
+    return;
+  }
+  sink.card = static_cast<pw_proxy*>(pw_registry_bind(
+      registry_, sink.card_id, PW_TYPE_INTERFACE_Device, PW_VERSION_DEVICE, 0));
+  if (sink.card == nullptr) return;
+  static const pw_device_events events = [] {
+    pw_device_events e{};
+    e.version = PW_VERSION_DEVICE_EVENTS;
+    e.param = &PipeWireRouter::on_card_param;
+    return e;
+  }();
+  pw_device_add_listener(reinterpret_cast<pw_device*>(sink.card),
+                         &sink.card_listener, &events, &sink);
+  uint32_t params[] = {SPA_PARAM_Route};
+  pw_device_subscribe_params(reinterpret_cast<pw_device*>(sink.card), params, 1);
+}
+
+void PipeWireRouter::forget_card(Sink& sink) noexcept {
+  if (sink.card == nullptr) return;
+  spa_hook_remove(&sink.card_listener);
+  api_.proxy_destroy(sink.card);
+  sink.card = nullptr;
+  sink.route = -1;
+}
+
+void PipeWireRouter::on_card_param(void* data, int seq, uint32_t id,
+                                   uint32_t index, uint32_t next,
+                                   const spa_pod* param) {
+  (void)seq;
+  (void)index;
+  (void)next;
+  if (id != SPA_PARAM_Route || param == nullptr) return;
+  auto* sink = static_cast<Sink*>(data);
+  // `Route` lists only the routes in use, one for each of the card's
+  // outputs and inputs; this output's is the one that names it.
+  int32_t route = -1;
+  int32_t output = -1;
+  uint32_t direction = SPA_DIRECTION_INPUT;
+  const auto* route_prop =
+      spa_pod_find_prop(param, nullptr, SPA_PARAM_ROUTE_index);
+  const auto* output_prop =
+      spa_pod_find_prop(param, nullptr, SPA_PARAM_ROUTE_device);
+  const auto* direction_prop =
+      spa_pod_find_prop(param, nullptr, SPA_PARAM_ROUTE_direction);
+  if (route_prop == nullptr || output_prop == nullptr ||
+      direction_prop == nullptr ||
+      spa_pod_get_int(&route_prop->value, &route) != 0 ||
+      spa_pod_get_int(&output_prop->value, &output) != 0 ||
+      spa_pod_get_id(&direction_prop->value, &direction) != 0) {
+    return;
+  }
+  if (direction == SPA_DIRECTION_OUTPUT && output == sink->card_output) {
+    sink->route = route;
   }
 }
 
@@ -149,13 +220,40 @@ void PipeWireRouter::write_target_volume() {
   }
   uint8_t bytes[512];
   spa_pod_builder builder = SPA_POD_BUILDER_INIT(bytes, sizeof(bytes));
-  const auto* props = static_cast<const spa_pod*>(spa_pod_builder_add_object(
-      &builder, SPA_TYPE_OBJECT_Props, SPA_PARAM_Props,
-      SPA_PROP_channelVolumes, SPA_POD_Array(sizeof(float), SPA_TYPE_Float,
-          channels, values),
-      SPA_PROP_mute, SPA_POD_Bool(master_mute_ != 0)));
-  if (pw_node_set_param(reinterpret_cast<pw_node*>(sink->proxy),
-                         SPA_PARAM_Props, 0, props) < 0) {
+  int written = -1;
+  if (sink->card != nullptr && sink->route >= 0) {
+    // A card's output: see `watch_card`. Saved, as a level set on the
+    // system's own fader is.
+    spa_pod_frame frame;
+    spa_pod_builder_push_object(&builder, &frame, SPA_TYPE_OBJECT_ParamRoute,
+                                SPA_PARAM_Route);
+    spa_pod_builder_add(&builder,
+        SPA_PARAM_ROUTE_index, SPA_POD_Int(sink->route),
+        SPA_PARAM_ROUTE_device, SPA_POD_Int(sink->card_output), 0);
+    spa_pod_builder_prop(&builder, SPA_PARAM_ROUTE_props, 0);
+    spa_pod_builder_add_object(
+        &builder, SPA_TYPE_OBJECT_Props, SPA_PARAM_Route,
+        SPA_PROP_channelVolumes, SPA_POD_Array(sizeof(float), SPA_TYPE_Float,
+            channels, values),
+        SPA_PROP_mute, SPA_POD_Bool(master_mute_ != 0));
+    spa_pod_builder_prop(&builder, SPA_PARAM_ROUTE_save, 0);
+    spa_pod_builder_bool(&builder, true);
+    const auto* route = static_cast<const spa_pod*>(
+        spa_pod_builder_pop(&builder, &frame));
+    written = pw_device_set_param(reinterpret_cast<pw_device*>(sink->card),
+                                  SPA_PARAM_Route, 0, route);
+  } else {
+    // An output with no card behind it (a network or virtual one) holds its
+    // own controls.
+    const auto* props = static_cast<const spa_pod*>(spa_pod_builder_add_object(
+        &builder, SPA_TYPE_OBJECT_Props, SPA_PARAM_Props,
+        SPA_PROP_channelVolumes, SPA_POD_Array(sizeof(float), SPA_TYPE_Float,
+            channels, values),
+        SPA_PROP_mute, SPA_POD_Bool(master_mute_ != 0)));
+    written = pw_node_set_param(reinterpret_cast<pw_node*>(sink->proxy),
+                                SPA_PARAM_Props, 0, props);
+  }
+  if (written < 0) {
     log_->write("could not set the selected output's system volume");
     sync_source_volume();
     return;

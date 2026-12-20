@@ -262,9 +262,16 @@ void PipeWireRouter::on_node_info(void* data, const pw_node_info* info) {
   if (const char* positions = lookup(info->props, "audio.position")) {
     sink->positions = parse_positions(positions);
   }
+  if (const char* card = lookup(info->props, PW_KEY_DEVICE_ID)) {
+    sink->card_id = static_cast<uint32_t>(std::atoi(card));
+  }
+  if (const char* output = lookup(info->props, "card.profile.device")) {
+    sink->card_output = std::atoi(output);
+  }
   const bool first = !sink->described;
   sink->described = true;
   PipeWireRouter* self = sink->router;
+  self->watch_card(*sink);
   if (sink->name == self->options_.sink_name) return;
   if (first && self->synced_) self->choose_target();
 }
@@ -316,6 +323,7 @@ void PipeWireRouter::forget_sink(uint32_t id) {
   const auto found = sinks_.find(id);
   if (found == sinks_.end()) return;
   Sink& sink = *found->second;
+  forget_card(sink);
   if (sink.proxy != nullptr) {
     spa_hook_remove(&sink.listener);
     api_.proxy_destroy(sink.proxy);

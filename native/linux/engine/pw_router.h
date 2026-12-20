@@ -84,6 +84,13 @@ class PipeWireRouter final : public SoundRouter {
     pw_proxy* proxy = nullptr;
     spa_hook listener{};
     PipeWireRouter* router = nullptr;
+    // A sound card's output: its volume is the card's to set, through the
+    // card's active route for this output (`write_target_volume`).
+    uint32_t card_id = SPA_ID_INVALID;
+    int card_output = -1;
+    int route = -1;
+    pw_proxy* card = nullptr;
+    spa_hook card_listener{};
   };
 
   struct Stream {
@@ -112,6 +119,10 @@ class PipeWireRouter final : public SoundRouter {
   static void on_node_info(void* data, const pw_node_info* info);
   static void on_sink_param(void* data, int seq, uint32_t id,
                             uint32_t index, uint32_t next, const spa_pod* param);
+  static void on_card_param(void* data, int seq, uint32_t id,
+                            uint32_t index, uint32_t next, const spa_pod* param);
+  void watch_card(Sink& sink);
+  void forget_card(Sink& sink) noexcept;
   static int on_metadata_property(void* data, uint32_t subject, const char* key,
                                   const char* type, const char* value);
   static void on_core_done(void* data, uint32_t id, int seq);
