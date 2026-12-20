@@ -311,7 +311,7 @@ const EditablePoint = ({
       }}
       style={
         {
-          touchAction: 'none',
+          // No `touch-action` here: it is the <svg>'s to say (`Chart.tsx`).
           cursor: dragging.current ? 'grabbing' : 'grab',
           '--point-color': point.color,
           '--point-muted-color': point.mutedColor,

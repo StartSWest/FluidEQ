@@ -623,6 +623,17 @@ const Chart = ({
         onPointerCancel={finishSelection}
         style={{
           margin: `${margins.top}px ${margins.right}px ${margins.bottom}px ${margins.left}px`,
+          // A finger on the plot drags a handle or draws the marquee; it
+          // never scrolls. Said here and not on the handle: Chromium honours
+          // `touch-action` on the outer <svg> only, since what is inside one
+          // is `display: inline`, where the property does not apply. On the
+          // handle's <g> it did nothing, so a finger's drag moved the band a
+          // few pixels, the browser took the touch for a pan and sent
+          // `pointercancel`, and the band stopped (Ivan, 2026-12-19: "empieza,
+          // pero se para"). A mouse never pans, which is why it went unseen.
+          // A chart with nothing to drag (Help's picture of one) scrolls with
+          // its page as before.
+          touchAction: hasHandles || onMarqueeSelect ? 'none' : undefined,
         }}
       >
         <defs>
