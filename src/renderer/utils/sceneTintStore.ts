@@ -1244,7 +1244,12 @@ export const showWindowColours = (
  * A Brightness move lands at once, in the same task as the theme's own rule:
  * the slider moves under the pointer, and a cross-fade on every step would be
  * the window lagging behind it. Mid-fade it waits for the fade, which
- * repaints to whatever is wanted when it ends.
+ * repaints to whatever is wanted when it ends - but never across the line
+ * where the words change side. The theme's rule has crossed it already, and
+ * waiting left the other side's words on the new grounds for the rest of the
+ * fade, for good on a capture whose clock stood still (Washi, 2026-12-19: a
+ * light theme put on while a fade ran, its rails' names near-white on paper
+ * white). Across it, the paint lands at once, the fade or not.
  *
  * Not deferred to the next frame. Deferred, the theme's rule changed in the
  * input event and the tint's overrides in a frame callback queued behind
@@ -1255,7 +1260,9 @@ export const showWindowColours = (
  * restyle nothing until something reads.
  */
 const repaintShade = () => {
-  if (!fading && needsPaint()) {
+  const crossed =
+    isLightShade(painted.brightness) !== isLightShade(getThemeShade());
+  if ((!fading || crossed) && needsPaint()) {
     paint();
   }
 };

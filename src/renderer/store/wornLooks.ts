@@ -260,10 +260,10 @@ const drawSurfaces = () => {
   drawThemeFrame(theme === undefined ? undefined : ownedLookPack(theme));
 };
 
+// The theme's grounds follow the Store with its side of Brightness
+// (`keepShadeSide`), never ahead of it.
 watchLookStore(drawRack);
-watchLookStore(drawSurfaces);
 drawRack();
-drawSurfaces();
 
 /** Wears a rack skin the account has, or the bare cards. */
 export const wearRackSkin = (id: string | undefined) => {
@@ -359,16 +359,24 @@ export const wearWindowTheme = (id: string) => {
     return;
   }
   const parts = partsToPutOn(pack);
-  // Its side of Brightness before its Brightness, which stands on it: kept
-  // to the side of the theme worn before, it would be cut short.
-  setThemeShadeSide(shadeSideOf(pack.theme));
-  applyTheme(pack, parts, chooseGraphLook);
   theme = id;
   writeStored(THEME_KEY, id);
   writePutOn(parts);
   noteBought(id);
-  drawSurfaces();
-  wearRackSkin(pack.rack ? id : undefined);
+  // Its side of Brightness before its Brightness, which stands on it: kept
+  // to the side of the theme worn before, it would be cut short. The theme
+  // goes on in that same step, grounds and words together
+  // (`setThemeShadeSide`); a theme worn since is the one that stays on.
+  setThemeShadeSide(shadeSideOf(pack.theme), {
+    alongside: () => {
+      if (theme !== id) {
+        return;
+      }
+      applyTheme(pack, parts, chooseGraphLook);
+      drawSurfaces();
+      wearRackSkin(pack.rack ? id : undefined);
+    },
+  });
   announce();
 };
 
@@ -412,17 +420,21 @@ catchUpTheme();
  * the Store raises it with a side it did not keep before, the window glides
  * to the nearest end of it. Until the pack is read the side kept at the last
  * launch stands (`theme.ts` stores it), so nothing changes on the way in.
+ * The theme's grounds are drawn here too, in the step to its side: drawn
+ * ahead of it they stood under the other side's words for a whole fade.
  */
 const keepShadeSide = () => {
   // No theme, no side: one kept with a theme that is gone by other means
   // (the settings reset) never outlives it.
   if (theme === undefined) {
-    setThemeShadeSide('both');
+    setThemeShadeSide('both', { alongside: drawSurfaces });
     return;
   }
   const pack = ownedLookPack(theme);
   if (pack?.theme) {
-    setThemeShadeSide(shadeSideOf(pack.theme));
+    setThemeShadeSide(shadeSideOf(pack.theme), { alongside: drawSurfaces });
+  } else {
+    drawSurfaces();
   }
 };
 

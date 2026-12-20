@@ -12,15 +12,20 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { readLookPack, type ILookPack } from 'common/lookPack';
 import WindowBrightnessSlider from 'renderer/graph/WindowBrightnessSlider';
-import { ownedLookPack } from 'renderer/store/lookStoreState';
-import { takeOffWindowTheme, wearWindowTheme } from 'renderer/store/wornLooks';
+import { ownedLookPack, watchLookStore } from 'renderer/store/lookStoreState';
+import {
+  takeOffWindowTheme,
+  wearWindowTheme,
+  wornWindowTheme,
+} from 'renderer/store/wornLooks';
 import type * as Theme from 'renderer/utils/theme';
 import {
   getThemeShade,
   getThemeShadeSide,
   setThemeShade,
+  stepThemeShadeWith,
 } from 'renderer/utils/theme';
-import { DARK_END_SHADE } from 'renderer/utils/themeShade';
+import { DARK_END_SHADE, isLightShade } from 'renderer/utils/themeShade';
 import { shadeOnSide, shadeSideOf } from 'renderer/utils/themeShadeSide';
 
 jest.mock('renderer/utils/graphStyle', () => ({
@@ -168,8 +173,10 @@ describe('the window, held to a side', () => {
   it('moves the window through the step it is given, reading the choice when the step runs', () => {
     const store = load({ ...SCALE, 'fluideq.theme': '20' });
     let step: (() => void) | undefined;
-    store.setThemeShadeSide('light', (update) => {
-      step = update;
+    store.setThemeShadeSide('light', {
+      move: (update) => {
+        step = update;
+      },
     });
     // Chosen at once, worn when the step runs: the fade's frame.
     expect(store.getThemeShade()).toBe(20);
@@ -178,9 +185,45 @@ describe('the window, held to a side', () => {
     expect(store.getThemeShade()).toBe(90);
     // Already on the side: no step.
     const steps = jest.fn();
-    store.setThemeShadeSide('light', steps);
-    store.setThemeShadeSide('both', steps);
+    store.setThemeShadeSide('light', { move: steps });
+    store.setThemeShadeSide('both', { move: steps });
     expect(steps).not.toHaveBeenCalled();
+  });
+
+  // Washi (2026-12-19): its light grounds went on at once and the step to its
+  // light side waited for the fade, and for that whole fade every rail's
+  // words stood in the dark window's near-white ink on paper white.
+  it('puts on what goes with the side in the step to it, and at once when nothing moves', () => {
+    const store = load({ ...SCALE, 'fluideq.theme': '20' });
+    let step: (() => void) | undefined;
+    const grounds = jest.fn(() => store.getThemeShade());
+    store.setThemeShadeSide('light', {
+      move: (update) => {
+        step = update;
+      },
+      alongside: grounds,
+    });
+    // Not ahead of the step: the window is still the dark one.
+    expect(grounds).not.toHaveBeenCalled();
+    // Asked again before the step has run: the side is kept, the window is
+    // not on it yet, so this waits for the step too.
+    const again = jest.fn();
+    store.setThemeShadeSide('light', { alongside: again });
+    expect(again).not.toHaveBeenCalled();
+    step?.();
+    expect(again).toHaveBeenCalledTimes(1);
+    // In it, the Brightness already on the light side.
+    expect(grounds).toHaveBeenCalledTimes(1);
+    expect(grounds).toHaveLastReturnedWith(LIGHT_FIRST);
+    // Already on the side, nothing to step (control): at once.
+    const moves = jest.fn();
+    store.setThemeShadeSide('light', { move: moves, alongside: grounds });
+    expect(grounds).toHaveBeenCalledTimes(2);
+    // A new side the Brightness already stands on: at once, and no step.
+    store.setThemeShadeSide('both', { move: moves, alongside: grounds });
+    store.setThemeShadeSide('light', { move: moves, alongside: grounds });
+    expect(grounds).toHaveBeenCalledTimes(4);
+    expect(moves).not.toHaveBeenCalled();
   });
 });
 
@@ -222,6 +265,60 @@ describe('a worn theme’s side', () => {
     wear(pack(92, 'light'));
     expect(getThemeShadeSide()).toBe('light');
     expect(getThemeShade()).toBe(92);
+  });
+
+  it('lays a light theme’s grounds in the step to its light side, never under the dark window’s words', () => {
+    wear(pack(2, 'dark'));
+    const root = document.documentElement;
+    // Positive control: a theme of no surfaces names none on the root.
+    expect(root.dataset.themeSurfaces).toBeUndefined();
+    let step: (() => void) | undefined;
+    // The window's cross-fade, held at its first frame.
+    stepThemeShadeWith((update) => {
+      step = update;
+    });
+    try {
+      const paper = pack(92, 'light');
+      wear({
+        ...paper,
+        theme: {
+          shade: 92,
+          brightness: 'light',
+          surfaces: {
+            cards: {
+              strength: 0.1,
+              layers: [
+                {
+                  gradient: {
+                    angle: 165,
+                    stops: [
+                      ['#ffffff', 0],
+                      ['#f4eee4', 100],
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        },
+      });
+      // Worn and named at once; drawn only with its side.
+      expect(wornWindowTheme()).toBe('paper-studio');
+      expect(isLightShade(getThemeShade())).toBe(false);
+      expect(root.dataset.themeSurfaces).toBeUndefined();
+      // The Store saying something meanwhile draws nothing ahead of it either.
+      act(() =>
+        jest
+          .mocked(watchLookStore)
+          .mock.calls.forEach(([listener]) => listener()),
+      );
+      expect(root.dataset.themeSurfaces).toBeUndefined();
+      act(() => step?.());
+      expect(getThemeShade()).toBe(92);
+      expect(root.dataset.themeSurfaces).toBe('paper-studio');
+    } finally {
+      stepThemeShadeWith((update) => update());
+    }
   });
 
   it('bars the other side on the slider and says which theme keeps the window there', () => {

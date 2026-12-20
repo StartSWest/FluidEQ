@@ -252,6 +252,34 @@ export const stepThemeShadeWith = (next: (update: () => void) => void) => {
 };
 
 /**
+ * What goes on with the side, held for the step to it while that step is on
+ * its way (`setThemeShadeSide`). One list for every step on its way: each
+ * wears the choice as it is when it runs, so the first to run brings the
+ * window onto the side the last one asked for, and puts all of it on.
+ */
+let withStep: (() => void)[] | undefined;
+
+const withSide = (put: () => void) => {
+  if (withStep) {
+    withStep.push(put);
+  } else {
+    put();
+  }
+};
+
+const stepToSide = (move: (update: () => void) => void) => {
+  const waiting = withStep ?? [];
+  withStep = waiting;
+  move(() => {
+    if (withStep === waiting) {
+      withStep = undefined;
+    }
+    wear(chosen[scope]);
+    waiting.splice(0).forEach((put) => put());
+  });
+};
+
+/**
  * Keeps the window on `next` side of the slider from now on, in both windows
  * as a theme dresses both (`wornLooks.ts`): no Brightness off it can be set,
  * by the slider or by anything else. A choice standing off it moves to the
@@ -259,31 +287,48 @@ export const stepThemeShadeWith = (next: (update: () => void) => void) => {
  * cross-fade where it can (`stepThemeShadeWith`). The step reads the
  * choice when it runs, so a Brightness set between the two is the one worn.
  * `both` lifts the limit and moves nothing.
+ *
+ * `alongside` is what changes with the side - a worn theme's own grounds -
+ * and goes on in the step that brings the Brightness onto it, or at once when
+ * no step is on its way (Washi, 2026-12-19: its paper-white panes went on at
+ * once while the step to its light side waited for the cross-fade, and for
+ * that whole fade - for good on a capture whose clock stood still - every
+ * rail's words stood in the dark window's near-white ink on them). A side
+ * asked for again while its step is still on its way waits for that step
+ * too: the side is already kept, the Brightness is not yet on it.
  */
 export const setThemeShadeSide = (
   next: TShadeSide,
-  move: (update: () => void) => void = stepShade,
+  {
+    move = stepShade,
+    alongside,
+  }: {
+    move?: (update: () => void) => void;
+    alongside?: () => void;
+  } = {},
 ) => {
-  if (next === side) {
-    return;
-  }
-  side = next;
-  if (next === 'both') {
-    removeStored(SIDE_KEY);
-  } else {
-    writeStored(SIDE_KEY, next);
-  }
-  (['app', 'player'] as const).forEach((inScope) => {
-    const kept = shadeOnSide(chosen[inScope], side);
-    if (kept !== chosen[inScope]) {
-      choose(inScope, kept);
+  if (next !== side) {
+    side = next;
+    if (next === 'both') {
+      removeStored(SIDE_KEY);
+    } else {
+      writeStored(SIDE_KEY, next);
     }
-  });
-  if (chosen[scope] !== current) {
-    move(() => wear(chosen[scope]));
+    (['app', 'player'] as const).forEach((inScope) => {
+      const kept = shadeOnSide(chosen[inScope], side);
+      if (kept !== chosen[inScope]) {
+        choose(inScope, kept);
+      }
+    });
+    if (chosen[scope] !== current) {
+      stepToSide(move);
+    }
+    // The slider shows the side it keeps to, moved or not.
+    notify();
   }
-  // The slider shows the side it keeps to, moved or not.
-  notify();
+  if (alongside) {
+    withSide(alongside);
+  }
 };
 
 /** One of the two named places on the slider: the tour's "try" buttons. */

@@ -58,7 +58,10 @@ jest.mock('renderer/store/lookWorn', () => ({
 jest.mock('renderer/utils/theme', () => ({
   DEFAULT_SHADE: 40,
   setThemeShadeInBothWindows: jest.fn(),
-  setThemeShadeSide: jest.fn(),
+  // A window that never moves: what goes with the side goes on at once.
+  setThemeShadeSide: jest.fn(
+    (_side: unknown, step?: { alongside?: () => void }) => step?.alongside?.(),
+  ),
 }));
 jest.mock('renderer/utils/windowTint', () => ({
   setWindowTint: jest.fn(),
