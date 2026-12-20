@@ -337,6 +337,9 @@ const studio = {
   'studio.publish.gridChatWorking': 'The chat is working…',
   'studio.publish.gridRequest':
     'Publishing is held: this graph scene is off the EQ grid or its dB scale. {problem} ({where}) Run check_grid, fix what it reports, and run check_grid again until it passes.',
+  'studio.publish.noReceipt':
+    'The server didn’t confirm it received the scene, so it isn’t counted as sent. Try again in a moment.',
+  'studio.publish.failedSaid': '{sentence} The server said: {said}',
   'studio.publish.failed': 'The scene could not be published. Try again.',
   'studio.publish.officialCopy':
     'Most of this scene is one of FluidEQ’s own. Take ideas from them, but make the scene your own before you publish it.',

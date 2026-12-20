@@ -68,6 +68,7 @@ const PUBLISH_FAILURES: Record<string, TranslationKey> = {
   'too-large': 'studio.publish.tooLarge',
   'blocked-scene': 'studio.publish.blockedScene',
   'blocked-account': 'studio.publish.blockedAccount',
+  'no-receipt': 'studio.publish.noReceipt',
   server: 'studio.publish.failed',
 };
 
@@ -202,9 +203,12 @@ export default function useStudioPublish(
   const preparingRef = useRef(false);
   const publishingRef = useRef(false);
   const generation = useRef(0);
+  // A Publish window being prepared when a new build landed: opened again,
+  // on that build, once `begin` holds it.
+  const reopen = useRef(false);
   const lastChoice = useRef(0);
   const accountId = useAccount().identity?.id;
-  const { locale } = useTranslation();
+  const { locale, t } = useTranslation();
   const { pack } = view;
   // What a running publication and a shown notice belong to: this project,
   // for this account. Kept in a ref by the layout effect below, so an answer
@@ -274,13 +278,24 @@ export default function useStudioPublish(
   // it, and the clip is recorded from it at the press. Another project or
   // account, a build that broke, or a build while the dialog is still being
   // prepared (its first cover would be of the old one) still close it.
+  //
+  // A NEW BUILD WHILE THE WINDOW IS STILL BEING PREPARED OPENS IT AGAIN, on
+  // the new build. It used to close it and say nothing: the press of Publish
+  // came to nothing, with no error and no window (a tester's 3.0, 2026-12-20,
+  // on Windows and Linux alike, where every announcement of the Studio was
+  // taken for a new build; `studioStore.ts`).
   useLayoutEffect(() => {
     const keptOpen =
       projectKeyRef.current === projectKey &&
       currentDraft.current !== undefined &&
       !view.problems;
     if (publishingFor.current !== projectKey && !keptOpen) {
+      const rebuiltWhilePreparing =
+        preparingRef.current &&
+        projectKeyRef.current === projectKey &&
+        !view.problems;
       cancel();
+      reopen.current = rebuiltWhilePreparing;
     }
     if (noticeFor.current !== projectKey) {
       noticeFor.current = undefined;
@@ -403,6 +418,15 @@ export default function useStudioPublish(
     setDraft,
     showNotice,
   ]);
+
+  // After the layout effect above let go of a window being prepared for a
+  // new build: `begin` is the new build's by now, and prepares it again.
+  useEffect(() => {
+    if (reopen.current) {
+      reopen.current = false;
+      begin();
+    }
+  }, [begin]);
 
   /**
    * A cover from the moment on the dialog's stage: `frames` are what the
@@ -604,8 +628,24 @@ export default function useStudioPublish(
                 day: 'numeric',
               }).format(new Date(outcome.blockedUntil))
             : undefined;
+          // NEVER A FAILURE WITHOUT THE SERVER'S WORD (a tester's 3.0,
+          // 2026-12-20: no error and no confirmation). A refusal the app has
+          // a sentence for says it; one it has none for says the general
+          // sentence and, after it, what the server answered.
+          const key =
+            PUBLISH_FAILURES[outcome.reason] ?? 'studio.publish.failed';
+          reportInfo(
+            `Studio publish: not sent, ${outcome.reason}${outcome.said ? ` (the server said ${outcome.said})` : ''}.`,
+          );
+          if (outcome.said && !until) {
+            failed('studio.publish.failedSaid', {
+              sentence: t(key, PUBLISH_FAILURE_VARS[outcome.reason]),
+              said: outcome.said,
+            });
+            return undefined;
+          }
           failed(
-            PUBLISH_FAILURES[outcome.reason] ?? 'studio.publish.failed',
+            key,
             until ? { date: until } : PUBLISH_FAILURE_VARS[outcome.reason],
           );
           return undefined;
@@ -625,6 +665,7 @@ export default function useStudioPublish(
       beginProgress,
       showNotice,
       locale,
+      t,
     ],
   );
 

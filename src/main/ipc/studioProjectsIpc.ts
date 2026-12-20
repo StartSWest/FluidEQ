@@ -212,6 +212,7 @@ export const registerStudioProjectsIpc = ({
 
   const studioState = (): IStudioState => {
     const build = studioOpen ? bench.lastBuild() : undefined;
+    const buildId = build ? bench.lastBuildId() : undefined;
     const look = looksCopy.copyOf(build);
     const state = studioStateOf(projects, {
       mayAddProject: mayAddProject(),
@@ -221,6 +222,7 @@ export const registerStudioProjectsIpc = ({
       glances: bench.glances,
       usable,
       ...(build ? { build } : {}),
+      ...(buildId ? { buildId } : {}),
       ...(marks ? { publishedOf: marks.of } : {}),
     });
     return look ? { ...state, look } : state;

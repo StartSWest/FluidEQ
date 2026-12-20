@@ -339,6 +339,9 @@ const studio = {
   'studio.publish.gridChatWorking': 'Le chat travaille…',
   'studio.publish.gridRequest':
     'La publication est bloquée : cette scène de graphique est hors de la grille de l’EQ ou de son échelle en dB. {problem} ({where}) Lance check_grid, corrige ce qu’il signale, et relance check_grid jusqu’à ce qu’il passe.',
+  'studio.publish.noReceipt':
+    'Le serveur n’a pas confirmé avoir reçu la scène : elle ne compte donc pas comme envoyée. Réessayez dans un instant.',
+  'studio.publish.failedSaid': '{sentence} Le serveur a répondu : {said}',
   'studio.publish.failed': 'La scène n’a pas pu être publiée. Réessayez.',
   'studio.publish.officialCopy':
     'Cette scène est pour l’essentiel une scène de FluidEQ. Inspirez-vous-en, mais faites-en votre propre scène avant de la publier.',

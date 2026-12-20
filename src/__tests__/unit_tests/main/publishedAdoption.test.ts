@@ -20,7 +20,10 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import type { IScenePack } from '../../../common/scenePacks';
-import { createPublishedAdoption } from '../../../main/memberScenes/publishedAdoption';
+import {
+  createPublishedAdoption,
+  isHeldPublication,
+} from '../../../main/memberScenes/publishedAdoption';
 import { createPublishedRecords } from '../../../main/memberScenes/publishedRecords';
 
 const pack = (
@@ -171,4 +174,35 @@ it('control: a copy published with other colours is still a change', async () =>
   const { records, adoption } = setUp(stored, onDisk);
   expect(await adoption.adopt([folder])).toBe(false);
   expect(await records.stateOf(folder)).toBeUndefined();
+});
+
+describe('which copies in the looks are publications', () => {
+  const me = 'maker-1';
+  const copy = {
+    own: true,
+    authorId: me,
+    packId: 'lake',
+    version: 1,
+  };
+
+  it('a copy kept as published is one', () => {
+    expect(isHeldPublication(copy, me, 'lake', 1)).toBe(true);
+  });
+
+  it('a copy kept from the bench is not, though it matches in every other way', () => {
+    // A tester's 3.0 (2026-12-20): "Add to my looks" on a scene that never
+    // reached the server, and the log said "version 1 as published".
+    expect(isHeldPublication({ ...copy, fromBench: true }, me, 'lake', 1)).toBe(
+      false,
+    );
+  });
+
+  it('another account, scene or version is not', () => {
+    expect(isHeldPublication(copy, 'someone-else', 'lake', 1)).toBe(false);
+    expect(isHeldPublication(copy, me, 'river', 1)).toBe(false);
+    expect(isHeldPublication(copy, me, 'lake', 2)).toBe(false);
+    expect(isHeldPublication({ ...copy, own: false }, me, 'lake', 1)).toBe(
+      false,
+    );
+  });
 });

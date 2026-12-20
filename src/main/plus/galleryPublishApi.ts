@@ -85,12 +85,27 @@ export type TPublishFailure =
    * gallery is shown under (server: `identity_required`, Ivan 2026-11-12).
    */
   | 'identity-required'
+  /**
+   * The server answered yes, but not with the receipt every submission gets
+   * (`review: 'pending'`, or what it kept): an answer that does not say the
+   * scene was taken is not counted as sent. It was: a reply that could not
+   * be read at all, or one from anything between here and the server that
+   * answers 200 with a page of its own, said "published" with nothing sent.
+   */
+  | 'no-receipt'
   | 'server';
 
 /** A refusal, and when a block that caused it ends. */
 export interface IPublishRefusal {
   reason: TPublishFailure;
   blockedUntil?: string;
+  /**
+   * The server's own words for a refusal the app has no sentence of its own
+   * for: its status and the words it answered with ("500 files_failed"),
+   * shown beside the general sentence so the maker, and a bug report, know
+   * what it said.
+   */
+  said?: string;
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -145,8 +160,25 @@ const publishFailure = async (response: Response): Promise<IPublishRefusal> => {
       blockedUntil: refusal.blockedUntil,
     };
   }
-  return { reason: publishReason(response.status, refusal) };
+  const reason = publishReason(response.status, refusal);
+  return reason === 'server' || reason === 'refused'
+    ? { reason, said: serverWords(response.status, refusal) }
+    : { reason };
 };
+
+/**
+ * What the server said, as a short line of its own words: the status, then
+ * its error and reason words, reduced to the characters such a word is
+ * made of so nothing the answer carries can be drawn as anything else.
+ */
+const serverWords = (
+  status: number,
+  { word, reason }: { word: string; reason: string },
+) =>
+  [String(status), word, reason]
+    .map((part) => part.replace(/[^a-z0-9_.-]/gi, '').slice(0, 40))
+    .filter((part) => part.length > 0)
+    .join(' ');
 
 const publishReason = (
   status: number,
@@ -300,27 +332,35 @@ export const publishScene = async (
   if (!response.ok) {
     return { ok: false, ...(await publishFailure(response)) };
   }
-  // A member's publication waits for the admin (fluideq-premium 0037), and
-  // the answer says so; the admin's own goes straight out and says nothing of
-  // the kind. A body that cannot be read is a publication that went through,
-  // which is what the status already said.
+  // EVERY PUBLICATION WAITS FOR THE ADMIN (fluideq-premium 0037, and 0165
+  // for the admin's own), and the answer says so. Only that answer, or one
+  // that names what the server published or kept, counts as sent: a body
+  // that cannot be read, or one that says none of it, used to count as
+  // published, and the Studio called a scene "in the gallery" that the
+  // server never had.
+  let body: unknown;
   try {
-    const body: unknown = await response.json();
-    if (
-      previewUploadId &&
-      (!isRecord(body) || body.previewUploadId !== previewUploadId)
-    ) {
-      return { ok: false, reason: 'preview-upload' };
-    }
-    const kept = keptCopyOf(body, meant);
-    return isRecord(body) && body.review === 'pending'
-      ? { ok: true, review: 'pending', kept }
-      : { ok: true, kept };
+    body = await response.json();
   } catch {
-    return previewUploadId
-      ? { ok: false, reason: 'preview-upload' }
-      : { ok: true, kept: 'unsaid' };
+    return {
+      ok: false,
+      reason: previewUploadId ? 'preview-upload' : 'no-receipt',
+      said: `${response.status} unreadable`,
+    };
   }
+  if (
+    previewUploadId &&
+    (!isRecord(body) || body.previewUploadId !== previewUploadId)
+  ) {
+    return { ok: false, reason: 'preview-upload' };
+  }
+  const kept = keptCopyOf(body, meant);
+  if (isRecord(body) && body.review === 'pending') {
+    return { ok: true, review: 'pending', kept };
+  }
+  return kept !== 'unsaid' || (isRecord(body) && isRecord(body.published))
+    ? { ok: true, kept }
+    : { ok: false, reason: 'no-receipt', said: `${response.status}` };
 };
 
 export const unpublishScene = async (

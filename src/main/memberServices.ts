@@ -77,7 +77,10 @@ import {
   type IStudioSkill,
 } from './studioChat/studioSkills';
 import { markNotesPublished, stripStoredBrief } from './ipc/studioNotes';
-import { createPublishedAdoption } from './memberScenes/publishedAdoption';
+import {
+  createPublishedAdoption,
+  isHeldPublication,
+} from './memberScenes/publishedAdoption';
 import { createPublishedRecords } from './memberScenes/publishedRecords';
 import { sceneIdOf } from './studioChat/noteDue';
 import { chatLauncherFor } from './studioChat/chatRelayClient';
@@ -294,7 +297,9 @@ const registerMemberServices = ({
   const galleryTimes = new Map<string, number>();
   // A scene published before records were kept is recognised by the copy
   // of it that came back here: FluidEQ's own in the scene store, a member's
-  // in the looks. Read only once the Studio asks, after both exist.
+  // in the looks — never a copy kept from the bench, which is the project
+  // as it stood, sent or not (`isHeldPublication`). Read only once the
+  // Studio asks, after both exist.
   const publishedAdoption = createPublishedAdoption({
     records: publishedRecords,
     // A held copy is decrypted and verified only once its kept summary
@@ -309,13 +314,7 @@ const registerMemberServices = ({
         me &&
         memberScenesIpc.store
           .list()
-          .some(
-            (scene) =>
-              scene.own &&
-              scene.authorId === me &&
-              scene.packId === sceneId &&
-              scene.version === version,
-          )
+          .some((scene) => isHeldPublication(scene, me, sceneId, version))
           ? memberScenesIpc.store.load(me, sceneId)
           : undefined;
       return [official, member].filter(

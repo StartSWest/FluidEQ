@@ -300,6 +300,9 @@ const studio = {
   'studio.publish.gridChatWorking': '聊天正在处理…',
   'studio.publish.gridRequest':
     '发布已暂停：这个图表场景偏离了 EQ 网格或它的 dB 刻度。{problem}（{where}）运行 check_grid，修正它报告的问题，再运行 check_grid，直到通过为止。',
+  'studio.publish.noReceipt':
+    '服务器没有确认收到这个场景，所以它不算已发送。请稍后再试。',
+  'studio.publish.failedSaid': '{sentence} 服务器回复：{said}',
   'studio.publish.failed': '无法发布场景。请重试。',
   'studio.publish.officialCopy':
     '这个场景的大部分内容与 FluidEQ 的某个场景相同。可以从中汲取灵感，但请先把它变成你自己的场景再发布。',

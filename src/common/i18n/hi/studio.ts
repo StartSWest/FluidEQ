@@ -328,6 +328,9 @@ const studio = {
   'studio.publish.gridChatWorking': 'चैट काम कर रही है…',
   'studio.publish.gridRequest':
     'प्रकाशन रुका हुआ है: यह ग्राफ़ सीन EQ ग्रिड या उसके dB स्केल से बाहर है। {problem} ({where}) check_grid चलाओ, जो वह बताए उसे ठीक करो, और check_grid तब तक फिर चलाओ जब तक वह पास न हो जाए।',
+  'studio.publish.noReceipt':
+    'सर्वर ने पुष्टि नहीं की कि उसे सीन मिला, इसलिए इसे भेजा हुआ नहीं माना गया। थोड़ी देर में फिर से कोशिश करें।',
+  'studio.publish.failedSaid': '{sentence} सर्वर ने कहा: {said}',
   'studio.publish.failed': 'सीन प्रकाशित नहीं हो सका। फिर कोशिश करें।',
   'studio.publish.officialCopy':
     'यह सीन ज़्यादातर FluidEQ के एक सीन जैसा ही है। उनसे आइडिया लें, लेकिन प्रकाशित करने से पहले सीन को अपना बनाएँ।',

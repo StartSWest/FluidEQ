@@ -332,6 +332,9 @@ const studio = {
   'studio.publish.gridChatWorking': 'O chat está trabalhando…',
   'studio.publish.gridRequest':
     'A publicação está parada: esta cena de gráfico está fora da grade do EQ ou da sua escala em dB. {problem} ({where}) Rode check_grid, corrija o que ele apontar, e rode check_grid de novo até passar.',
+  'studio.publish.noReceipt':
+    'O servidor não confirmou que recebeu a cena, então ela não conta como enviada. Tente de novo em instantes.',
+  'studio.publish.failedSaid': '{sentence} O servidor respondeu: {said}',
   'studio.publish.failed': 'Não foi possível publicar a cena. Tente de novo.',
   'studio.publish.officialCopy':
     'Quase toda esta cena é uma das cenas do FluidEQ. Tire ideias delas, mas faça a cena ser sua antes de publicá-la.',

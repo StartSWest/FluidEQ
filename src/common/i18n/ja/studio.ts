@@ -328,6 +328,9 @@ const studio = {
   'studio.publish.gridChatWorking': 'チャットが作業中…',
   'studio.publish.gridRequest':
     '公開が止まっています。このグラフのシーンは EQ のグリッドか dB 目盛りからずれています。{problem}（{where}）check_grid を実行して、指摘されたところを直し、合格するまで check_grid をもう一度実行して。',
+  'studio.publish.noReceipt':
+    'サーバーがシーンの受け取りを確認しなかったため、送信済みにはなっていません。少し待ってからもう一度お試しください。',
+  'studio.publish.failedSaid': '{sentence} サーバーの応答: {said}',
   'studio.publish.failed':
     'シーンを公開できませんでした。もう一度お試しください。',
   'studio.publish.officialCopy':

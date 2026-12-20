@@ -325,6 +325,9 @@ const studio = {
   'studio.publish.gridChatWorking': '채팅이 작업 중…',
   'studio.publish.gridRequest':
     '게시가 멈춰 있어. 이 그래프 장면이 EQ 격자나 dB 눈금에서 벗어나 있어. {problem} ({where}) check_grid를 실행하고, 알려 주는 문제를 고친 다음, 통과할 때까지 check_grid를 다시 실행해 줘.',
+  'studio.publish.noReceipt':
+    '서버가 장면을 받았다고 확인하지 않아 보낸 것으로 처리되지 않았습니다. 잠시 후 다시 시도하세요.',
+  'studio.publish.failedSaid': '{sentence} 서버 응답: {said}',
   'studio.publish.failed': '장면을 게시할 수 없습니다. 다시 시도해 보세요.',
   'studio.publish.officialCopy':
     '이 장면의 대부분은 FluidEQ의 장면 중 하나입니다. 그들로부터 아이디어를 얻고, 게시하기 전에 장면을 자신만의 것으로 만드십시오.',

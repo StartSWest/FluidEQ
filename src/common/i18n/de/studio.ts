@@ -338,6 +338,9 @@ const studio = {
   'studio.publish.gridChatWorking': 'Der Chat arbeitet …',
   'studio.publish.gridRequest':
     'Die Veröffentlichung ist angehalten: Diese Diagramm-Szene liegt neben dem EQ-Raster oder seiner dB-Skala. {problem} ({where}) Führe check_grid aus, behebe, was es meldet, und führe check_grid erneut aus, bis es besteht.',
+  'studio.publish.noReceipt':
+    'Der Server hat nicht bestätigt, dass er die Szene erhalten hat, daher gilt sie nicht als gesendet. Versuchen Sie es gleich noch einmal.',
+  'studio.publish.failedSaid': '{sentence} Der Server meldete: {said}',
   'studio.publish.failed':
     'Die Szene konnte nicht veröffentlicht werden. Versuchen Sie es erneut.',
   'studio.publish.officialCopy':

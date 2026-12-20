@@ -79,6 +79,15 @@ export interface IStudioState {
   activeId?: string;
   /** The latest build of the open project, while the Studio is open. */
   build?: TProjectBuild;
+  /**
+   * Which build `build` is, beside it. Every announcement carries the
+   * latest build, a name read or a mark moved as much as a save, and the page
+   * took each as a new version: the stage compiled the same scene again, and
+   * a Publish window still being prepared was closed without a word, as for a
+   * real save (a tester's 3.0, 2026-12-20: Publish pressed, nothing sent,
+   * nothing said).
+   */
+  buildId?: string;
   /** The open project's copy in the member's looks, once they kept one. */
   look?: IStudioLookCopy;
 }
@@ -168,6 +177,8 @@ export const studioStateOf = (
     usable: (project: IStoredProject) => boolean;
     /** The latest build of the open project, while the Studio is open. */
     build?: TProjectBuild;
+    /** Which build that is (`IStudioState.buildId`). */
+    buildId?: string;
     /** What was last published from a folder here (`publishedRecords.ts`). */
     publishedOf?: (folder: string) => IProjectPublished | undefined;
   },
@@ -207,4 +218,5 @@ export const studioStateOf = (
     ? { activeId: list.active }
     : {}),
   ...(seen.build ? { build: seen.build } : {}),
+  ...(seen.build && seen.buildId ? { buildId: seen.buildId } : {}),
 });

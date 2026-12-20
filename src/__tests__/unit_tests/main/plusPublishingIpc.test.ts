@@ -1169,6 +1169,7 @@ describe('publishing from the Studio', () => {
     expect(await invoke('studio-publish', 5, 'space', webpBytes())).toEqual({
       ok: false,
       reason: 'refused',
+      said: '422 refused while',
     });
   });
 });

@@ -19,6 +19,7 @@ import {
   readFolderFingerprint,
   type TPublishedRecords,
 } from './publishedRecords';
+import type { IMemberSceneSummary } from './store';
 
 /**
  * A project published before this computer kept a record of it, recognised
@@ -39,6 +40,31 @@ import {
  * do not count) after the same parse a held copy went through, so a field the
  * parse settles one way on one side cannot differ on the other.
  */
+
+/**
+ * Whether a copy in the member's looks is one of their publications, held
+ * here: their own, of this scene at this version, and NOT kept from the
+ * bench. A copy kept from the Studio project ("Add to my looks", Play on the
+ * graph, a setting saved) is the project as it stood, published or not; read
+ * as a publication, a scene that never reached the server was recorded as
+ * "version 1 as published" the moment its maker added it to their looks
+ * (a tester's 3.0, 2026-12-20: nothing of the scene on the server, and the
+ * log saying it was out).
+ */
+export const isHeldPublication = (
+  scene: Pick<
+    IMemberSceneSummary,
+    'own' | 'authorId' | 'packId' | 'version' | 'fromBench'
+  >,
+  me: string,
+  sceneId: string,
+  version: number,
+): boolean =>
+  scene.own &&
+  scene.fromBench !== true &&
+  scene.authorId === me &&
+  scene.packId === sceneId &&
+  scene.version === version;
 
 interface IPublishedAdoptionDeps {
   records: TPublishedRecords;

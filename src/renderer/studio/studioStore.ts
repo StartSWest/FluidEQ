@@ -47,6 +47,8 @@ export interface IStudioView {
   pack?: IScenePack;
   /** Increments with every build that became a pack. */
   serial: number;
+  /** Which build `pack` came from (`IStudioState.buildId`). */
+  buildId?: string;
   /** The newest build, when it did not become a pack. */
   problems?: Extract<TProjectBuild, { ok: false }>['problems'];
   /**
@@ -82,14 +84,37 @@ const adopt = (state: IStudioState) => {
   // Another project's source is not this one's: the new project's arrives
   // from its own watcher.
   const source = sameProject ? view.source : undefined;
+  // EVERY ANNOUNCEMENT CARRIES THE LATEST BUILD (a name read, a mark moved,
+  // the looks' copy kept), and each was taken here as a new version: the
+  // stage compiled the same scene again, and a Publish window still being
+  // prepared closed without a word (a tester's 3.0, 2026-12-20). The same
+  // build, named by its id, keeps the pack and the count it already has.
+  if (
+    build?.ok &&
+    sameProject &&
+    view.pack &&
+    state.buildId !== undefined &&
+    state.buildId === view.buildId
+  ) {
+    publish({
+      loaded: true,
+      state,
+      pack: view.pack,
+      serial: view.serial,
+      buildId: state.buildId,
+      ...(source ? { source } : {}),
+    });
+    return;
+  }
   if (build?.ok) {
-    // The main process never sends the same build twice, so each one that
-    // arrives is a new version to put on the stage.
+    // A build named by another id, or by none (a main from before ids), is a
+    // new version to put on the stage.
     publish({
       loaded: true,
       state,
       pack: build.pack,
       serial: view.serial + 1,
+      ...(state.buildId ? { buildId: state.buildId } : {}),
       ...(source ? { source } : {}),
     });
     return;
@@ -101,6 +126,7 @@ const adopt = (state: IStudioState) => {
     // on stage: the next build of the new one is what plays.
     pack: sameProject ? view.pack : undefined,
     serial: view.serial,
+    ...(sameProject && view.buildId ? { buildId: view.buildId } : {}),
     ...(build && !build.ok ? { problems: build.problems } : {}),
     ...(source ? { source } : {}),
   });

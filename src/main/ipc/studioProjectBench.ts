@@ -4,6 +4,7 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
+import { randomUUID } from 'crypto';
 import type { BrowserWindow } from 'electron';
 import type { TLocalizedName } from '../../common/scenePacks';
 import {
@@ -52,6 +53,11 @@ export interface IProjectBench {
   readonly glances: ReadonlyMap<string, IProjectGlance>;
   /** The latest build of the open project, while the Studio is open. */
   lastBuild(): TProjectBuild | undefined;
+  /**
+   * Which build that is: new with every build the watcher makes, the same
+   * however often the Studio is told again (`IStudioState.buildId`).
+   */
+  lastBuildId(): string | undefined;
   /** The watcher now, for a rename that has to wait for it to settle. */
   watching(): IProjectWatcher | undefined;
   start(): void;
@@ -84,6 +90,7 @@ export const createProjectBench = ({
   const glances = new Map<string, IProjectGlance>();
   let watcher: IProjectWatcher | undefined;
   let build: TProjectBuild | undefined;
+  let buildId: string | undefined;
   let renaming = false;
   const sourceFeed = createSourceFeed((source) =>
     getMainWindow()?.webContents.send('studio-source-changed', source),
@@ -110,6 +117,7 @@ export const createProjectBench = ({
     watcher = undefined;
     sourceFeed.reset();
     build = undefined;
+    buildId = undefined;
   };
 
   const start = () => {
@@ -123,6 +131,7 @@ export const createProjectBench = ({
       folder,
       (next) => {
         build = next;
+        buildId = randomUUID();
         // Held by the id this watcher started with, so a build that lands as
         // the member switches projects cannot rename the one they switched to.
         if (next.ok) {
@@ -172,6 +181,7 @@ export const createProjectBench = ({
     sceneIds,
     glances,
     lastBuild: () => build,
+    lastBuildId: () => buildId,
     watching: () => watcher,
     start,
     stop,

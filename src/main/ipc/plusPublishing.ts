@@ -71,6 +71,8 @@ export type TPublishOutcome =
         | 'too-large';
       /** When a block the admin chose ends (`blocked-scene`, `blocked-account`). */
       blockedUntil?: string;
+      /** The server's own words, where the app has no sentence for them (`IPublishRefusal`). */
+      said?: string;
     };
 
 export type TUnpublishOutcome =

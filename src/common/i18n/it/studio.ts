@@ -335,6 +335,9 @@ const studio = {
   'studio.publish.gridChatWorking': 'La chat sta lavorando…',
   'studio.publish.gridRequest':
     'La pubblicazione è ferma: questa scena grafico è fuori dalla griglia dell’EQ o dalla sua scala in dB. {problem} ({where}) Esegui check_grid, correggi ciò che segnala, ed esegui di nuovo check_grid finché non passa.',
+  'studio.publish.noReceipt':
+    'Il server non ha confermato di aver ricevuto la scena, quindi non risulta inviata. Riprova tra un momento.',
+  'studio.publish.failedSaid': '{sentence} Il server ha risposto: {said}',
   'studio.publish.failed':
     'Non è stato possibile pubblicare la scena. Riprova.',
   'studio.publish.officialCopy':
