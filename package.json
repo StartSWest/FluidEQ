@@ -290,6 +290,7 @@
           "to": "native/linux-wallpaper",
           "filter": [
             "colours.js",
+            "keyboard.js",
             "install.sh",
             "gnome-extension/**"
           ]

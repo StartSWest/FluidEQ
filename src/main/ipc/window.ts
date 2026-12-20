@@ -42,6 +42,7 @@ import { setWindowCloaked } from '../windowDwm';
 import type { TWindowModes } from '../windowMode';
 import { releaseLinuxWindowSize } from '../linux/linuxWindowSize';
 import setLinuxDesktopColour from '../linux/linuxDesktopColour';
+import setLinuxTouchKeyboard from '../linux/linuxTouchKeyboard';
 import onWindowMessage from './windowMessages';
 
 export interface IWindowIpcDeps {
@@ -146,6 +147,11 @@ export const registerWindowIpc = ({
   ipcMain.handle('window-set-floor', (_event, colour: unknown) => {
     setWindowFloor(colour, getMainWindow());
     setLinuxDesktopColour(colour);
+  });
+
+  /** Linux's on-screen keyboard for a text field: `linuxTouchKeyboard.ts`. */
+  ipcMain.handle('window-touch-keyboard', (_event, shown: unknown) => {
+    setLinuxTouchKeyboard(shown);
   });
 
   ipcMain.handle(

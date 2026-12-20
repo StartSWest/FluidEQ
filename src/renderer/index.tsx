@@ -30,6 +30,7 @@ import App from './App';
 import ErrorBoundary from './ErrorBoundary';
 import { installGlobalErrorHandlers, reportError } from './utils/logger';
 import installTooltipLayer from './utils/tooltipLayer';
+import installTouchKeyboard from './utils/touchKeyboard';
 import forgetReactTimings from './utils/forgetReactTimings';
 import { readInitialLocale } from './utils/windowLocale';
 import { preloadLaunchPages } from './workspacePages';
@@ -80,6 +81,9 @@ window.addEventListener(
 // Every `title` in the window is shown by the app's own tooltip rather than
 // the system's (`utils/tooltipLayer.ts`).
 installTooltipLayer();
+// Linux: a finger in any text field asks the system for its keyboard
+// (`utils/touchKeyboard.ts`).
+installTouchKeyboard();
 
 const container = document.getElementById('root') as HTMLElement;
 const root = createRoot(container);

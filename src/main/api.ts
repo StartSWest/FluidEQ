@@ -189,6 +189,13 @@ const setAppLocale = (locale: string) =>
 const setWindowFloor = (colour: string) =>
   ipcRenderer.invoke('window-set-floor', colour) as Promise<void>;
 
+/**
+ * Linux: the system's on-screen keyboard, asked for when a finger lands in a
+ * text field and put away when it leaves (`renderer/utils/touchKeyboard.ts`).
+ */
+const setTouchKeyboard = (shown: boolean) =>
+  ipcRenderer.invoke('window-touch-keyboard', shown) as Promise<void>;
+
 /** Animated or reduced, as chosen in the tools menu; applies from the next start. */
 const motionPreference = () =>
   ipcRenderer.invoke(
@@ -481,6 +488,7 @@ export default {
     closeWindow,
     setAppLocale,
     setWindowFloor,
+    setTouchKeyboard,
     motionPreference,
     setMotionPreference,
     featuresOff,

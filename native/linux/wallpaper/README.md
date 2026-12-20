@@ -3,9 +3,10 @@
 > From 2.7 FluidEQ no longer plays scenes on the desktop (main, d7770b2c2:
 > desktop backgrounds left for FluidWallpapers), so the source host
 > (`host.js`) and the `FluidEQ-Wallpaper` input helper are gone. What is
-> still used from this folder is the panel colour: `colours.js` and the
-> extension's `SetColour`. The extension's desktop-source methods have no
-> caller left; the sections on them below are history.
+> still used from this folder is the panel colour (`colours.js` and the
+> extension's `SetColour`) and, from 3.0, the on-screen keyboard
+> (`keyboard.js` and `SetKeyboard`, below). The extension's desktop-source
+> methods have no caller left; the sections on them below are history.
 
 This Linux-only companion places the existing FluidEQ wallpaper renderer behind
 GNOME's desktop icons. It introduces no scenes, alternate renderer, account gate,
@@ -35,6 +36,25 @@ this working when wallpaper is stopped. It changes only existing actors' inline
 background styles: no windows, input regions or persistent desktop preferences.
 Their previous styles return on app exit, helper disconnect or extension disable;
 unrelated style changes made while FluidEQ runs are retained.
+
+## On-screen keyboard
+
+Shell opens its on-screen keyboard by itself only for a client that speaks
+Wayland's text-input, and FluidEQ runs under XWayland (it needs X11's window
+placement), so a finger on one of its text fields brought nothing up. The
+renderer reports a text field focused by touch or pen; main starts
+`gjs -m keyboard.js <owner PID>` the first time one is, and writes `1` or `0`
+on a line of its stdin. The helper calls `SetKeyboard(pid, shown)`, which the
+extension answers only for a child of that PID, and opens or closes
+`Main.keyboard`. Shell keeps a keyboard there only while it would offer one at
+all (a touchscreen in use with the keys folded away, or the accessibility
+setting), so a laptop with its keys out sees nothing. The helper leaving the
+bus (stdin EOF, the app closing or crashing) closes the keyboard. An extension
+from before `SetKeyboard` answers UnknownMethod; the helper exits and main
+stops asking until the next start. It types as Shell's keyboard does for any
+X11 client: plain key events to the focused window.
+
+## Desktop source (history)
 
 The shared wallpaper surface starts `gjs -m host.js <decimal XID> <owner PID>`.
 The stdin/stdout protocol is the Windows host's (`native/wallpaper/README.md`),

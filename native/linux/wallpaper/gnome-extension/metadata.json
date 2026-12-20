@@ -1,8 +1,8 @@
 {
   "uuid": "desktop@fluideq.app",
   "name": "FluidEQ Desktop",
-  "description": "Places FluidEQ's existing music visualizers behind desktop icons and matches the top panel and dock to its window colour. FluidEQ must be running.",
+  "description": "Matches the top panel and dock to FluidEQ's window colour and brings up the on-screen keyboard for its text fields. FluidEQ must be running.",
   "shell-version": ["50"],
-  "version": 2,
+  "version": 3,
   "session-modes": ["user", "unlock-dialog"]
 }

@@ -40,6 +40,7 @@ export default class FluidEQDesktop extends Extension {
   enable() {
     this.entries = new Map();
     this.colourClients = new Map();
+    this.keyboardClients = new Map();
     this.colours = new DesktopColours(Main.panel, Main.uiGroup);
     this.signals = [];
     this.exported = Gio.DBusExportedObject.wrapJSObject(INTERFACE, this);
@@ -270,6 +271,60 @@ export default class FluidEQDesktop extends Extension {
     }
   }
 
+  /**
+   * Shell's own on-screen keyboard, for a text field of FluidEQ's. Shell
+   * opens it by itself only for a client that speaks Wayland's text-input,
+   * and FluidEQ is an XWayland one (it needs X11's window placement), so a
+   * finger on one of its fields brought nothing up. Opened here it types
+   * as it does for any X11 client: plain key events to the focused window.
+   * `Main.keyboard` holds a keyboard only while Shell would offer one at all
+   * (a touchscreen in use with no keyboard attached, or the accessibility
+   * setting), so on a laptop with its keys out this does nothing.
+   */
+  SetKeyboardAsync([pid, shown], invocation) {
+    const sender = invocation.get_sender();
+    try {
+      if (!belongsTo(sender, pid)) {
+        throw new Error('Invalid keyboard owner.');
+      }
+      if (shown) {
+        if (!this.keyboardClients.has(sender)) {
+          this.keyboardClients.set(
+            sender,
+            Gio.bus_watch_name_on_connection(
+              Gio.DBus.session,
+              sender,
+              Gio.BusNameWatcherFlags.NONE,
+              null,
+              () => this.removeKeyboard(sender),
+            ),
+          );
+        }
+        Main.keyboard.open(Main.layoutManager.focusIndex);
+      } else {
+        this.removeKeyboard(sender);
+      }
+      invocation.return_value(null);
+    } catch (error) {
+      invocation.return_dbus_error(
+        `${BUS_NAME}.InvalidKeyboard`,
+        String(error),
+      );
+    }
+  }
+
+  removeKeyboard(sender) {
+    const watch = this.keyboardClients.get(sender);
+    if (watch === undefined) {
+      return;
+    }
+    this.keyboardClients.delete(sender);
+    Gio.bus_unwatch_name(watch);
+    if (this.keyboardClients.size === 0) {
+      Main.keyboard.close();
+    }
+  }
+
   removeColour(sender) {
     const client = this.colourClients.get(sender);
     if (!client) {
@@ -344,6 +399,9 @@ export default class FluidEQDesktop extends Extension {
       this.removeColour(sender);
     }
     this.colours.stop();
+    for (const sender of [...this.keyboardClients.keys()]) {
+      this.removeKeyboard(sender);
+    }
     for (const [object, signal] of this.signals) {
       object.disconnect(signal);
     }
