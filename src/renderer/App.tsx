@@ -72,6 +72,7 @@ import showGalleryGraph from './plus/showGalleryGraph';
 import { subscribeGraphShowRequests } from './plus/graphShowRequest';
 import usePlusTabOpensApp from './player/usePlusTabOpensApp';
 import useStudioAgent from './studio/useStudioAgent';
+import { ChatPanesReport } from './studio/chat/chatPanes';
 import { watchStudioChat } from './studio/chat/studioChatStore';
 import { watchStudioMakers } from './studio/chat/studioMakersStore';
 import DynamicLightingLoop from './lighting/DynamicLightingLoop';
@@ -993,6 +994,9 @@ export default function App() {
             {/* A pack's payment confirmed: its coins over whatever is on
                 screen, once, and gone. Renders nothing the rest of the time. */}
             <CoinCelebration />
+            {/* Which chats' panes are up, for main to keep their Claude Code
+                only while one is or works (`chatPanes.ts`). Renders nothing. */}
+            <ChatPanesReport />
             {/* No router: the window has one page and moves between its
                 places with state (`activeWorkspaceTab`). A MemoryRouter with
                 a single route stood here, and its package shipped in the

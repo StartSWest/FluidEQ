@@ -189,6 +189,7 @@ const setUp = (first = AMY) => {
     restarting: () => false,
     takeUp: async () => undefined,
     close: () => undefined,
+    rest: () => undefined,
   };
   const pictures = {
     asks: { tool: jest.fn(async () => true) },

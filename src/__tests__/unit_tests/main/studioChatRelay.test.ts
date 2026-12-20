@@ -220,3 +220,75 @@ it('a host that cannot start says so, and the chat fails instead of working for 
     fs.rmSync(dir, { recursive: true, force: true });
   }
 }, 60000);
+
+/** Whether a process by this id is still there. */
+const isRunning = (pid: number) => {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+/** Until the process is gone: it exits on its own, nobody here can be told. */
+const exited = async (pid: number) => {
+  for (let tries = 0; tries < 200 && isRunning(pid); tries += 1) {
+    // eslint-disable-next-line no-await-in-loop -- each look waits on the one before
+    await new Promise((resolve) => {
+      setTimeout(resolve, 50);
+    });
+  }
+  return !isRunning(pid);
+};
+
+it('a host with no chat left is let go of on rest, and the next chat starts a new one', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'chat-relay-'));
+  const standIn = path.join(dir, 'claude.js');
+  fs.writeFileSync(standIn, STAND_IN);
+  const record = path.join(dir, 'relay.json');
+  const launcher = relayLauncher({ dir, hostProcess: noRestarts() });
+  try {
+    const first = recorder();
+    const chat = launcher.start(
+      'lake',
+      { executable: process.execPath, args: [standIn], cwd: AWAY },
+      first.events,
+    );
+    chat.write(userLine('u-1'));
+    await first.heard('part one');
+    const { pid: host } = JSON.parse(fs.readFileSync(record, 'utf8')) as {
+      pid: number;
+    };
+
+    // Control: a Claude Code still runs under it, so the host stays.
+    launcher.rest();
+    expect(fs.existsSync(record)).toBe(true);
+    expect(isRunning(host)).toBe(true);
+
+    // Its end was what the rest waited on: the host goes by itself.
+    chat.end();
+    await first.closed;
+    expect(fs.existsSync(record)).toBe(false);
+    expect(await exited(host)).toBe(true);
+
+    const second = recorder();
+    launcher
+      .start(
+        'city',
+        { executable: process.execPath, args: [standIn], cwd: AWAY },
+        second.events,
+      )
+      .write(userLine('u-2'));
+    await second.heard('part one');
+    const { pid: next } = JSON.parse(fs.readFileSync(record, 'utf8')) as {
+      pid: number;
+    };
+    expect(next).not.toBe(host);
+    launcher.close();
+    await second.closed;
+  } finally {
+    launcher.close();
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}, 60000);

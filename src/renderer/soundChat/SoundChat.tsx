@@ -8,6 +8,7 @@ import {
   useState,
   useMemo,
 } from 'react';
+import { SOUND_CHAT_KEY } from '../../common/soundChat/soundChat';
 import { withPins } from '../../common/soundChat/soundPins';
 import Glyph from '../community/Glyph';
 import StudioChatAccounts from '../studio/chat/StudioChatAccounts';
@@ -19,6 +20,7 @@ import StudioChatPast from '../studio/chat/StudioChatPast';
 import StudioChatQueue from '../studio/chat/StudioChatQueue';
 import StudioChatSetup from '../studio/chat/StudioChatSetup';
 import StudioChatThread from '../studio/chat/StudioChatThread';
+import { useChatPane } from '../studio/chat/chatPanes';
 import {
   setChatDraftStage,
   setChatDraftText,
@@ -118,6 +120,9 @@ export default function SoundChat() {
   // one more, and the reference it was pressed for is there.
   const [startsAt, setStartsAt] = useState<number>();
 
+  // Every tuning's Claude Code is kept while this pane is up, whichever tab
+  // is in front (`chatPanes.ts`).
+  useChatPane(SOUND_CHAT_KEY);
   // Main's chat follows the tab shown; the tunings not shown go on working.
   useEffect(() => {
     let isCurrent = true;

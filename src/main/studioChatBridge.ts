@@ -55,6 +55,12 @@ const studioChatBridge = {
   },
   studioChatLoad: (): Promise<IStudioChat | undefined> =>
     ipcRenderer.invoke('studio-chat-load'),
+  /**
+   * The chats whose pane the window shows now, by key: main keeps their
+   * Claude Code, and lets the others' go once nothing goes on in them.
+   */
+  studioChatPanes: (keys: readonly string[]): Promise<void> =>
+    ipcRenderer.invoke('studio-chat-panes', keys),
   /** The member's model and effort for a project's open chat, kept in it. */
   studioChatPicks: (picked: IStudioChatPicked): Promise<void> =>
     ipcRenderer.invoke('studio-chat-picks', picked),

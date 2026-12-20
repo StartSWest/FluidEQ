@@ -59,6 +59,11 @@ interface IRecord {
 
 interface IConnection {
   send(request: TRelayRequest): void;
+  /**
+   * This FluidEQ lets the host go: with no FluidEQ connected and nothing
+   * running under it, it writes down nothing and exits (`chatRelayHost.ts`).
+   */
+  leave(): void;
 }
 
 interface IRelayed {
@@ -187,6 +192,30 @@ export const relayLauncher = ({
     });
   };
 
+  /**
+   * No chat runs and none is wanted (`rest`): the host is let go of once
+   * every Claude Code it held has said it ended. It is an Electron of its
+   * own, kept for nothing between chats (Ivan, 2026-12-20: "release claude
+   * agent when not being used"); the next chat starts a new one.
+   */
+  let resting = false;
+  const restNow = () => {
+    if (
+      !resting ||
+      !connected ||
+      [...relayed.values()].some((one) => !one.done)
+    ) {
+      return;
+    }
+    resting = false;
+    const leaving = connected;
+    connected = undefined;
+    setLive(undefined);
+    // The next chat starts a new host rather than look for this one.
+    fs.rmSync(recordFile, { force: true });
+    leaving.then((found) => found.leave()).catch(() => undefined);
+  };
+
   const onReport = (report: TRelayReport) => {
     if (report.type === 'welcome') {
       return;
@@ -214,6 +243,7 @@ export const relayLauncher = ({
         } else {
           one.events?.closed();
         }
+        restNow();
     }
   };
 
@@ -223,6 +253,9 @@ export const relayLauncher = ({
         const socket = net.connect(record.pipe);
         socket.setEncoding('utf8');
         let welcomed = false;
+        // Let go of on purpose (`rest`): what it held ended first, and a
+        // host started since is the chats' own, never lost with this one.
+        let left = false;
         const send = (request: TRelayRequest) => {
           socket.write(relayLine(request));
         };
@@ -235,7 +268,16 @@ export const relayLauncher = ({
             if (report.type === 'welcome') {
               welcomed = true;
               setLive(record);
-              resolve({ connection: { send }, children: report.children });
+              resolve({
+                connection: {
+                  send,
+                  leave: () => {
+                    left = true;
+                    socket.end();
+                  },
+                },
+                children: report.children,
+              });
             }
             return;
           }
@@ -255,7 +297,9 @@ export const relayLauncher = ({
             if (live === record) {
               setLive(undefined);
             }
-            lost();
+            if (!left) {
+              lost();
+            }
           } else {
             reject(new Error('The chat relay closed before it welcomed us.'));
           }
@@ -459,6 +503,7 @@ export const relayLauncher = ({
       if (before) {
         before.done = true;
       }
+      resting = false;
       const one: IRelayed = { events, position: 0, done: false };
       relayed.set(id, one);
       send({ type: 'start', id, executable, args, cwd });
@@ -472,6 +517,10 @@ export const relayLauncher = ({
       return processOf(id, one);
     },
     restarting: () => restarting,
+    rest: () => {
+      resting = true;
+      restNow();
+    },
     close: () => {
       // The host and every Claude Code under it, by the host's id: a request
       // over the pipe may never leave a FluidEQ that is quitting, and this

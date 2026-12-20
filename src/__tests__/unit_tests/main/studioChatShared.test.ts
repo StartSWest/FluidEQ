@@ -141,6 +141,7 @@ const launcher: IChatLauncher = {
   restarting: () => false,
   takeUp: async () => undefined,
   close: () => undefined,
+  rest: () => undefined,
 };
 
 const start = () => {

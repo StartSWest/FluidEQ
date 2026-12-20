@@ -614,6 +614,16 @@ const createChatSessions = ({
     },
 
     /**
+     * Whether the project's Claude Code is being opened for a message now:
+     * between that and the message being written to it, it has no reply yet
+     * and is not idle.
+     */
+    isOpening: (projectId: string) => opening.has(projectId),
+
+    /** Whether any chat's Claude Code is being opened now. */
+    anyOpening: () => opening.size > 0,
+
+    /**
      * The member switched Claude accounts: every chat ends now, or at its
      * reply's end when it is answering (`chatRetire.ts`).
      */

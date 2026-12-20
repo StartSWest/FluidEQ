@@ -158,6 +158,7 @@ const setUp = (
       held.forEach((hand) => hand(adopt));
     },
     close: () => undefined,
+    rest: () => undefined,
   };
   const pictures = {
     asks: { tool: jest.fn(async () => true) },

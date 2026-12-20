@@ -82,6 +82,12 @@ export interface IChatLauncher {
    * reloading").
    */
   close(): void;
+  /**
+   * No chat runs now and none is being opened (`chatRest.ts`): whatever
+   * holds the chats apart from FluidEQ may go, and the next start brings it
+   * back.
+   */
+  rest(): void;
 }
 
 /** Claude Code as FluidEQ's own child, ending when FluidEQ does. */
@@ -117,4 +123,6 @@ export const directLauncher = (): IChatLauncher => ({
   restarting: () => false,
   takeUp: async () => undefined,
   close: () => undefined,
+  // Each Claude Code is FluidEQ's own child: nothing else holds them.
+  rest: () => undefined,
 });

@@ -27,6 +27,7 @@ import type { IChatSession } from './chatLaunch';
 import { createChatPictures } from './chatPictures';
 import type { IChatLauncher } from './chatProcess';
 import createChatQueue from './chatQueue';
+import createChatRest from './chatRest';
 import createChatSessions from './chatSessions';
 import createChatShown from './chatShown';
 import createChatTurns from './chatTurns';
@@ -240,6 +241,29 @@ export const createStudioChat = ({
       soundInFront = on === true ? SOUND_CHAT_KEY : undefined;
     }
   });
+  /**
+   * The chats whose pane the window shows, as it settled
+   * (`renderer/studio/chat/chatPanes.ts`): a scene's while the Studio's
+   * column is open on it, or its tab chosen where the bench is narrow; Tune
+   * with AI while its pane is up. Apart from `sound-chat-front`, which
+   * says only which chat the window's parts talk to.
+   */
+  let shownPanes: readonly string[] = [];
+  handle('studio-chat-panes', undefined, (on) => {
+    shownPanes = Array.isArray(on)
+      ? on.filter((key): key is string => typeof key === 'string')
+      : [];
+    rest.settleAll();
+  });
+  /**
+   * Whether a chat is in view: a tuning while Tune with AI's pane is up,
+   * whichever of its tabs is in front (the member goes from one to another),
+   * and a scene's while its pane shows it.
+   */
+  const isShown = (projectId: string) =>
+    isSoundChatKey(projectId)
+      ? shownPanes.some(isSoundChatKey)
+      : shownPanes.includes(projectId);
   const frontProject = (): TAgentProject =>
     soundInFront
       ? { ok: true, id: soundInFront, folder: sound.folderOf(soundInFront) }
@@ -281,6 +305,8 @@ export const createStudioChat = ({
       setImmediate(() => {
         if (!isBusy(projectId)) {
           letGoOfChat(projectId);
+          // Its pane closed while it worked: its Claude Code goes now.
+          rest.settle(projectId);
         }
       });
     }
@@ -542,6 +568,17 @@ export const createStudioChat = ({
     ...(logger ? { logger } : {}),
   });
   const { sessionFor } = chatSessions;
+  // A chat's Claude Code kept only while its pane is open or it works.
+  const rest = createChatRest({
+    running: () => sessions.keys(),
+    isBusy: (projectId) =>
+      isBusy(projectId) || chatSessions.isOpening(projectId),
+    isShown,
+    isOpening: chatSessions.anyOpening,
+    end: chatSessions.end,
+    rest: () => launcher.rest(),
+    ...(logger ? { logger } : {}),
+  });
 
   const { sceneChat } = createChatTargets(frontProject);
 
