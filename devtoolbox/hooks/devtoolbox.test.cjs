@@ -37,6 +37,7 @@ const FILES_READ = [
   ['scenes-studio', `${WT}\\src\\renderer\\studio\\StudioWork.tsx`],
   ['help', `${WT}\\src\\common\\helpChapters\\dsp.ts`],
   ['whats-new', `${WT}\\CHANGELOG.md`],
+  ['platform-branch', `${MAIN}\\docs\\macos-status.md`],
   ['whats-new', `${WT}\\src\\common\\i18n\\de\\tour27.ts`],
   ['strings', `${WT}\\src\\common\\i18n\\ja\\eq.ts`],
   ['house-style', `${WT}\\src\\renderer\\styles\\Knob.scss`],
@@ -95,6 +96,8 @@ const SUGGESTED = [
     WT,
   ],
   ['update-devtoolbox', 'gh pr create --fill', WT],
+  ['platform-branch', 'git merge --no-ff origin/main', MAIN],
+  ['platform-branch', 'git merge-tree --write-tree HEAD origin/main', MAIN],
 ];
 const COMMANDS_SILENT = [
   ['grep -n jest package.json', MAIN],
@@ -103,6 +106,7 @@ const COMMANDS_SILENT = [
   ['git log -3', WT],
   ['cat .erb/scripts/build-native-dsp.ts', MAIN],
   ['git diff --stat', WT],
+  ['git merge --no-ff task/knob-face', MAIN],
   ['ls native', WT],
   ["cat > m.txt <<'EOF'\npnpm test\ngit commit\nEOF", MAIN],
   ['rm notes.txt', WT],
@@ -117,6 +121,7 @@ const PROMPTS = [
   ['safe-delete', 'delete all the old worktrees'],
   ['run-jest', 'corre todas las pruebas'],
   ['room', 'the room sounds wet'],
+  ['platform-branch', 'take all the changes from main into the macos branch'],
   ['scenes-studio', 'the studio chat stops'],
   ['look-at-ui', 'that panel looks broken'],
   ['house-style', 'quiero el texto de los knobs mas grande'],
@@ -131,6 +136,7 @@ const PROMPTS_SILENT = [
   'is all done?',
   'make it faster please',
   'why is the knob blue',
+  'the main window is too big on this mac',
   'sure go',
 ];
 const TOOLS = [

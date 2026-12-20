@@ -26,7 +26,7 @@ Any other assistant can read `skills/<name>/SKILL.md` directly.
 
 | Group | Skills |
 |---|---|
-| Working without breaking anything | `worktree`, `safe-delete`, `heavy-jobs` |
+| Working without breaking anything | `worktree`, `safe-delete`, `heavy-jobs`, `platform-branch` |
 | Editing and checking | `edit-live`, `quick-checks`, `run-jest`, `prove-tests`, `wait-on-events` |
 | Looking at and designing UI | `look-at-ui`, `house-style` |
 | Maps of the app | `app-map`, `strings`, `engine-build`, `engine-windows`, `dsp-rack`, `eq-graph`, `room`, `scenes-studio`, `audio-trouble` |

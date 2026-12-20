@@ -144,3 +144,23 @@ placement or taste. Therefore:
   order the sheets load in, next to the sheets whose rules it answers: one
   reached only through a page arrives last and wins every tie it should
   lose, and `stylesheetCascade.test.ts` fails for a sheet not listed.
+- **A dialog says its size through `dialog.size`, never in pixels of its
+  own.** The mixin keeps the size in rem (`in-type`, `_dialog.scss`); the
+  small frame and the notices ask the same function. On a screen the app is
+  drawn smaller for, words keep their size and a box sized in pixels does
+  not: the frame's rail is in rem, so the whole of the loss came out of the
+  body, and Buy a look's packs stood cut off at the right with a scrollbar
+  under them, Reset all settings on nine lines (Ivan, 2026-12-20: "make sure
+  all those type of modals are also wider"). A screen with room is drawn
+  exactly as before, so check a dialog at both: a 2K screen, and a
+  1440-wide one.
+- **A window that shows over fullscreen apps is a panel on a Mac**
+  (`type: 'panel'`, and `skipTransformProcessType` on the call that puts it
+  over them). Asked of an ordinary window, macOS grants it by making the
+  whole app one that has no Dock icon, and it stays that way: after the
+  first game's card FluidEQ was in the menu bar alone and Tint app icon had
+  no icon to tint (`gameToast.ts`; measured with `lsappinfo`, Foreground to
+  UIElement). A panel also takes the keys without bringing the app forward,
+  which is what a menu opened from the menu bar needs (`trayMenu.ts`): an
+  ordinary window shown and focused changes Space to wherever the app's
+  window is.

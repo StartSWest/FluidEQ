@@ -35,6 +35,8 @@ module.exports = {
     installer: 'the clean clone and what it must never sign',
     'look-at-ui': 'harnesses, the read-only probe, screenshots, the extremes',
     pictures: 'which stills are stale and how each kind is remade',
+    'platform-branch':
+      'main into macos or linux: the merge, what to adapt, the checks after',
     'prove-tests': 'a test that has never failed proves nothing',
     'quick-checks': 'the fast checks, read correctly',
     room: "the Room's heads, rooms, wire and page",
@@ -51,6 +53,7 @@ module.exports = {
 
   files: [
     ['room', /\/(dsp|dsp-core)\/.*room|\/assets\/room\//i],
+    ['platform-branch', /\/docs\/(macos|linux)-status\.md$/i],
     [
       'dsp-rack',
       /\/src\/(common|renderer)\/dsp\/|\/native\/dsp-core\/|\/soundChat\//,
@@ -145,6 +148,10 @@ module.exports = {
         (p === 'gh' && /^pr\s+create\b/.test(r)),
     ],
     [
+      'platform-branch',
+      (p, r) => p === 'git' && /^merge(-tree)?\b.*\bmain\b/.test(r),
+    ],
+    [
       'safe-delete',
       (p, r) =>
         (/^(rm|rd|rmdir|remove-item|ri)$/.test(p) &&
@@ -216,6 +223,10 @@ module.exports = {
     [
       'run-jest',
       /\bfull suite\b|\bsuite completa\b|\brun (all )?(the )?tests\b|\bcorre(r)? (todas )?las pruebas\b/i,
+    ],
+    [
+      'platform-branch',
+      /\bmain\b.{0,40}\b(into|to|a|en)\b.{0,20}\b(the )?(mac(os)?|linux)\b|\b(mac(os)?|linux)\b.{0,30}\b(branch|rama)\b.{0,40}\bmain\b/i,
     ],
     ['room', /\b(the|la|el) room\b/i],
     ['scenes-studio', /\bscenes?\b|\bescenas?\b|\bthe studio\b|\bel studio\b/i],
