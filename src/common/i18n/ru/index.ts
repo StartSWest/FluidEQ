@@ -35,6 +35,7 @@ import dspCurve from './dspCurve';
 import dspFootsteps from './dspFootsteps';
 import dspDynamics from './dspDynamics';
 import dspKnobEq from './dspKnobEq';
+import dspDialogue from './dspDialogue';
 import dspStageSave from './dspStageSave';
 import ownPresets from './ownPresets';
 import presetShare from './presetShare';
@@ -115,6 +116,7 @@ const ru: Partial<Dictionary> = {
   ...dspFootsteps,
   ...dspDynamics,
   ...dspKnobEq,
+  ...dspDialogue,
   ...dspStageSave,
   ...ownPresets,
   ...presetShare,

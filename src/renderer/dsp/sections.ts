@@ -17,6 +17,7 @@ export type TDspSection =
   | 'normalizer'
   | 'denoise'
   | 'deEsser'
+  | 'dialogue'
   | 'crossfade'
   | 'headset'
   | 'curve'
@@ -70,6 +71,10 @@ export const DSP_SECTIONS: { id: TDspSection; labelKey: TranslationKey }[] = [
   // restoration): a harsh S is a fault of the recording, mended before any
   // stage adds colour that would be cut with it.
   { id: 'deEsser', labelKey: 'dsp.deEsser.title' },
+  // After the De-esser, where the audio runs (`chain_process_dialogue`): a
+  // film's voices held over its blasts on the film as it arrived, before any
+  // stage makes or shapes a sound.
+  { id: 'dialogue', labelKey: 'dsp.dialogue.title' },
   { id: 'exciter', labelKey: 'dsp.exciter.title' },
   // Beside the Exciter, and ahead of the EQ, because that is where the audio
   // runs: `chain_process_bass_forge` sits between the two so the EQ shapes

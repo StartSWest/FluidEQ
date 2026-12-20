@@ -41,6 +41,7 @@ const ENABLED: Record<TDspSection, boolean> = {
   normalizer: true,
   denoise: false,
   deEsser: true,
+  dialogue: false,
   exciter: true,
   bassForge: false,
   // Pop plays its tone as a curve in the main EQ.

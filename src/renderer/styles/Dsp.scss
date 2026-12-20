@@ -37,6 +37,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 @use 'dspDynamicsStage';
 @use 'dspDynamicsCurve';
 @use 'dspKnobEq';
+@use 'dspDialogue';
 // Last: the DSP page's own layout (`.dsp-studio`) over the stages' shared
 // rules, which the Gaming tab and Help's figures draw as they were.
 @use 'dspStudio';

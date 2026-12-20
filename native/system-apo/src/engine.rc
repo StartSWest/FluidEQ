@@ -150,6 +150,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
  *        range from a DRIV trailer an older engine refuses, so the app takes
  *        it off for one (ENGINE_BAND_DRIVE_SINCE); there the bands play
  *        undriven and the stage's dial plays the Fuzz it had.
+ *   1.38 runs Dialogue (`dialogue.h`) from its own DIAL trailer: a film's
+ *        voices held over its blasts and its score, with the voice model
+ *        when the rack asks for it. Older engines receive the rack without
+ *        that trailer (ENGINE_DIALOGUE_SINCE).
  * ENGINE_STATUS_SINCE stays at 1.1: older status-capable engines still report
  * their health even when the new display connection is unavailable.
  */
@@ -161,8 +165,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #endif
 
 VS_VERSION_INFO VERSIONINFO
-FILEVERSION 1, 37, 0, 0
-PRODUCTVERSION 1, 37, 0, 0
+FILEVERSION 1, 38, 0, 0
+PRODUCTVERSION 1, 38, 0, 0
 FILEFLAGSMASK VS_FFI_FILEFLAGSMASK
 FILEFLAGS 0
 FILEOS VOS_NT_WINDOWS32

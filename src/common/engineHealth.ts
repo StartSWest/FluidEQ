@@ -433,6 +433,16 @@ export const ENGINE_BAND_DRIVE_SINCE: readonly [number, number] = [1, 37];
 export const engineRunsBandDrive = (dllVersion: string | undefined): boolean =>
   engineAtLeast(dllVersion, ENGINE_BAND_DRIVE_SINCE);
 
+/**
+ * Dialogue, from its own DIAL trailer: a film's voices held over its blasts.
+ * An older engine refuses a line carrying the trailer and bypasses the whole
+ * rack, so the app takes it off for one (`withoutDialogue`), and the page
+ * says the engine needs updating instead of showing dials that do nothing.
+ */
+export const ENGINE_DIALOGUE_SINCE: readonly [number, number] = [1, 38];
+export const engineRunsDialogue = (dllVersion: string | undefined): boolean =>
+  engineAtLeast(dllVersion, ENGINE_DIALOGUE_SINCE);
+
 /** Versioned Room commands and truthful comparison telemetry. */
 export const ENGINE_ROOM_SINCE: readonly [number, number] = [1, 11];
 export const engineSupportsRoomUpgrade = (

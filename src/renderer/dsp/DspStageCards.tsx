@@ -15,6 +15,7 @@ import DspCurveStage from './DspCurveStage';
 import DspHeadsetStage from './DspHeadsetStage';
 import DspDeEsserCard from './DspDeEsserCard';
 import DspDenoiseCard from './DspDenoiseCard';
+import DspDialogueCard from './DspDialogueCard';
 import DspDimensionCard from './DspDimensionCard';
 import DspDynamicsCard from './DspDynamicsCard';
 import DspKnobEqCard from './DspKnobEqCard';
@@ -258,6 +259,18 @@ const DspStageCards = ({
           room={room}
           live={roomLive}
           onPatch={(next) => onPatch({ room: next })}
+          onCommit={onCommit}
+          onToggle={toggle}
+        />
+      );
+    case 'dialogue':
+      return (
+        <DspDialogueCard
+          dialogue={settings.dialogue}
+          model={voiceModel.model}
+          onDownloadModel={voiceModel.download}
+          onCancelModel={voiceModel.cancel}
+          onPatch={(next) => onPatch({ dialogue: next })}
           onCommit={onCommit}
           onToggle={toggle}
         />

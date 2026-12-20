@@ -197,6 +197,7 @@ void feq_chain_settings_defaults(FeqChainSettings* settings) {
   feq_voice_settings_defaults(&settings->voice);
   feq_reverb_settings_defaults(&settings->reverb);
   feq_knob_eq_settings_defaults(&settings->knob_eq);
+  feq_dialogue_settings_defaults(&settings->dialogue);
   settings->eq.model_amount = 1.0;
   settings->eq.oversample = 1;
   // The cookbook, which is what every test and fixture was built against;
@@ -407,6 +408,9 @@ FeqChain* feq_chain_create(double sample_rate,
   chain->reverb = feq_reverb_create(sample_rate, chain->channels);
   // And one missing the knob EQ.
   chain->knob_eq = feq_knob_eq_create(sample_rate, chain->channels);
+  // And one missing Dialogue.
+  chain->dialogue =
+      feq_dialogue_create(sample_rate, chain->channels, chain->max_frames);
 
   // Both sets, so the first published one is complete and the spare is not a
   // half-built rack waiting to be swapped in.
@@ -467,6 +471,8 @@ void feq_chain_destroy(FeqChain* chain) {
   feq_reverb_destroy(chain->reverb);
   chain->reverb = nullptr;
   feq_knob_eq_destroy(chain->knob_eq);
+  feq_dialogue_destroy(chain->dialogue);
+  chain->dialogue = nullptr;
   chain->knob_eq = nullptr;
   delete chain;
 }
@@ -485,6 +491,13 @@ int feq_chain_load_voice_model(FeqChain* chain,
   if (chain == nullptr) {
     return 0;
   }
+  // Dialogue finds a film's voice with the same model, on the centre alone;
+  // only a rack that asks for it builds one. Its answer is its own: a model
+  // Dialogue could not run plays Dialogue's own split, never no rack.
+  if (chain->settings.enabled != 0 && chain->settings.dialogue.enabled != 0 &&
+      chain->settings.dialogue.ai != 0) {
+    feq_dialogue_load_voice_model(chain->dialogue, model_path, runtime_path);
+  }
   return feq_denoise_load_voice_model(chain->denoise, model_path,
                                       runtime_path);
 }
@@ -492,6 +505,7 @@ int feq_chain_load_voice_model(FeqChain* chain,
 void feq_chain_wake_workers(FeqChain* chain) {
   if (chain != nullptr) {
     feq_denoise_wake_workers(chain->denoise);
+    feq_dialogue_wake(chain->dialogue);
   }
 }
 
@@ -551,6 +565,7 @@ void feq_chain_configure(FeqChain* chain, const FeqChainSettings* settings) {
   feq_voice_configure(chain->voice, &chain->settings.voice);
   feq_reverb_configure(chain->reverb, &chain->settings.reverb);
   feq_knob_eq_configure(chain->knob_eq, &chain->settings.knob_eq);
+  feq_dialogue_configure(chain->dialogue, &chain->settings.dialogue);
   // A rack that becomes a mic's after its meters were set.
   if (chain->settings.voice.enabled != 0 && chain->meters != nullptr) {
     feq_meters_prepare_voice(chain->meters);
@@ -639,6 +654,7 @@ void feq_chain_set_lfe_channel(FeqChain* chain, int channel) {
   feq_room_set_layout(chain->room, chain->room_speakers, chain->lfe_channel);
   chain_apply_deesser_layout(chain);
   chain_apply_footsteps_layout(chain);
+  chain_apply_dialogue_layout(chain);
   feq_compander_set_lfe(chain->compander, chain->lfe_channel);
   feq_knob_eq_set_lfe(chain->knob_eq, chain->lfe_channel);
 }
@@ -662,6 +678,7 @@ void feq_chain_set_room_layout(FeqChain* chain, const int* speaker) {
   feq_room_set_layout(chain->room, chain->room_speakers, chain->lfe_channel);
   chain_apply_deesser_layout(chain);
   chain_apply_footsteps_layout(chain);
+  chain_apply_dialogue_layout(chain);
 }
 
 int feq_chain_room_active(const FeqChain* chain) {
@@ -788,6 +805,9 @@ void feq_chain_reset(FeqChain* chain, FeqChainResetReason reason) {
   feq_reverb_reset(chain->reverb);
   // A fade belongs to the passage it crossed in.
   feq_knob_eq_reset(chain->knob_eq);
+  // A seek is the same film, whose voices keep their level; a new source
+  // learns its own.
+  feq_dialogue_reset(chain->dialogue, reason != FEQ_CHAIN_RESET_SEEK ? 1 : 0);
 
   if (reason != FEQ_CHAIN_RESET_SEEK) {
     /**
@@ -852,6 +872,10 @@ void feq_chain_latency_parts(const FeqChain* chain, FeqChainLatencyParts* out) {
   // less a hop. A stage reporting a latency it is not actually adding puts the
   // deck's crossfade out by that much on every handoff.
   out->restoration = feq_denoise_latency_frames(chain->denoise);
+  // Dialogue's voice model is the restoration's voice cleaner run on the
+  // centre, and its delay is counted with the restoration's: nothing while
+  // Dialogue plays its own split.
+  out->restoration += feq_dialogue_latency_frames(chain->dialogue);
   out->deesser =
       feq_deesser_latency_frames(chain->deesser, chain_deesser_idle(chain) ? 1 : 0);
   out->leveler = feq_live_normalizer_latency(chain->live_normalizer);

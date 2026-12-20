@@ -273,6 +273,23 @@ int feq_chain_settings_decode(const double* values,
     }
     trailer_at += FEQ_CHAIN_BAND_DRIVE_HEADER + band_count;
   }
+  const bool has_dialogue =
+      has_low_latency && count > trailer_at &&
+      values[trailer_at] == FEQ_CHAIN_DIALOGUE_TAG;
+  if (has_dialogue) {
+    // The length first: nothing past the line is read. Then two switches,
+    // Clarity and Guard from none to all, and the model's switch: anything
+    // else is a Dialogue this engine does not know.
+    const double* g = values + trailer_at;
+    if (count < trailer_at + FEQ_CHAIN_DIALOGUE_TRAILER ||
+        g[1] != FEQ_CHAIN_DIALOGUE_SCHEMA ||
+        g[2] != FEQ_CHAIN_DIALOGUE_FIELDS || (g[3] != 0 && g[3] != 1) ||
+        (g[4] != 0 && g[4] != 1) || g[5] < 0 || g[5] > 1 || g[6] < 0 ||
+        g[6] > 1 || (g[7] != 0 && g[7] != 1)) {
+      return 0;
+    }
+    trailer_at += FEQ_CHAIN_DIALOGUE_TRAILER;
+  }
   const bool has_tone = has_low_latency && count > trailer_at;
   uint32_t tone_bands = 0;
   if (has_tone) {
@@ -644,6 +661,14 @@ int feq_chain_settings_decode(const double* values,
     for (uint32_t band = 0; band < out->eq.band_count; ++band) {
       out->eq.bands[band].drive = next();
     }
+  }
+  if (has_dialogue) {
+    at += 3;  // validated tag, schema and field count
+    out->dialogue.enabled = flag();
+    out->dialogue.isolate = flag();
+    out->dialogue.clarity = next();
+    out->dialogue.guard = next();
+    out->dialogue.ai = flag();
   }
   if (has_tone) {
     at += 3; // validated tag, schema and band count

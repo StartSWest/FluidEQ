@@ -79,6 +79,12 @@ import {
   hasDrivenBand,
   isBandDriveTrailer,
 } from './bandDriveWire';
+import {
+  CHAIN_DIALOGUE_TAG,
+  CHAIN_DIALOGUE_TRAILER,
+  dialogueTrailer,
+  isDialogueTrailer,
+} from './dialogueWire';
 import { roomMuteWire } from './roomSpeakers';
 
 /**
@@ -503,6 +509,13 @@ export const encodeChainSettings = (settings: IDspSettings): number[] => {
     }
     values.push(...bandDriveTrailer(eq.bands));
   }
+  // Dialogue last of the stages, on the same terms (`dialogueWire.ts`).
+  if (settings.dialogue.enabled) {
+    if (values.length === gameWord) {
+      values.push(0);
+    }
+    values.push(...dialogueTrailer(settings.dialogue));
+  }
   return values;
 };
 
@@ -676,6 +689,12 @@ export const isChainWirePayload = (value: unknown): value is number[] => {
       return false;
     }
     at += bandDriveTrailerLength(value, at);
+  }
+  if (value[at] === CHAIN_DIALOGUE_TAG) {
+    if (!isDialogueTrailer(value, at)) {
+      return false;
+    }
+    at += CHAIN_DIALOGUE_TRAILER;
   }
   if (value.length > at && !isToneTrailer(value, at)) {
     return false;
@@ -882,11 +901,43 @@ export const withoutBandDrive = (values: number[]): number[] => {
     : line;
 };
 
+/** Where Dialogue's trailer would start: after every band's Saturation. */
+const dialogueSlot = (values: readonly number[]): number => {
+  const slot = bandDriveSlot(values);
+  return (
+    slot + (hasBandDrive(values) ? bandDriveTrailerLength(values, slot) : 0)
+  );
+};
+
+/** Call only after isChainWirePayload at the IPC boundary. */
+export const hasDialogue = (values: readonly number[]): boolean =>
+  values[dialogueSlot(values)] === CHAIN_DIALOGUE_TAG;
+
+/**
+ * The line without Dialogue's trailer, the preset's curve after it kept, for
+ * an engine older than the stage (`ENGINE_DIALOGUE_SINCE`), which refuses a
+ * line longer than it knows. The game word goes too where it was written,
+ * off, only for the trailer to stand after.
+ */
+export const withoutDialogue = (values: number[]): number[] => {
+  if (!hasDialogue(values)) {
+    return values;
+  }
+  const at = dialogueSlot(values);
+  const line = [
+    ...values.slice(0, at),
+    ...values.slice(at + CHAIN_DIALOGUE_TRAILER),
+  ];
+  const gameWord = gameWordAt(line);
+  return line.length === gameWord + 1 && line[gameWord] === 0
+    ? line.slice(0, -1)
+    : line;
+};
+
 /** Where the preset's curve starts on a line, or -1 for none. */
 const toneAt = (values: readonly number[]): number => {
-  const slot = bandDriveSlot(values);
-  const at =
-    slot + (hasBandDrive(values) ? bandDriveTrailerLength(values, slot) : 0);
+  const slot = dialogueSlot(values);
+  const at = slot + (hasDialogue(values) ? CHAIN_DIALOGUE_TRAILER : 0);
   return values.length > at && values[at] === CHAIN_TONE_TAG ? at : -1;
 };
 
@@ -969,15 +1020,19 @@ export const gameModeOnWire = (values: readonly number[]): boolean =>
 /**
  * With Room disabled its extended settings are inaudible, so older racks
  * remain usable. An engine that cannot read the Room's trailer is older than
- * the preset's curve, Footsteps, Dynamics, the knob EQ and the bands'
- * Saturation on the wire too, so all of them go with it.
+ * the preset's curve, Footsteps, Dynamics, the knob EQ, the bands'
+ * Saturation and Dialogue on the wire too, so all of them go with it.
  */
 export const legacyChainWithoutInactiveRoom = (
   values: number[],
 ): number[] | undefined => {
   const line = withoutFootsteps(
     withoutDynamics(
-      withoutVoice(withoutKnobEq(withoutBandDrive(withoutPresetTone(values)))),
+      withoutVoice(
+        withoutKnobEq(
+          withoutBandDrive(withoutDialogue(withoutPresetTone(values))),
+        ),
+      ),
     ),
   );
   if (!hasRoomTrailer(line)) {

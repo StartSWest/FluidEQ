@@ -232,6 +232,11 @@ add_executable(fluideq-engine-knob-eq-line-test tests/knob_eq_line_test.cpp)
 target_link_libraries(fluideq-engine-knob-eq-line-test
   PRIVATE fluideq-engine-dsp feq_strict)
 add_test(NAME engine-knob-eq-line COMMAND fluideq-engine-knob-eq-line-test)
+# Dialogue's trailer, from lines the TypeScript encoder wrote, likewise.
+add_executable(fluideq-engine-dialogue-line-test tests/dialogue_line_test.cpp)
+target_link_libraries(fluideq-engine-dialogue-line-test
+  PRIVATE fluideq-engine-dsp feq_strict)
+add_test(NAME engine-dialogue-line COMMAND fluideq-engine-dialogue-line-test)
 # Each band's Saturation trailer, from lines the TypeScript encoder wrote.
 add_executable(fluideq-engine-band-drive-line-test tests/band_drive_line_test.cpp)
 target_link_libraries(fluideq-engine-band-drive-line-test

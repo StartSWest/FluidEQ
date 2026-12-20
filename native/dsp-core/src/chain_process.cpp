@@ -120,6 +120,10 @@ void feq_chain_process(FeqChain* chain, float* const* channels,
   // `chain_deesser.cpp` for why it stands exactly there.
   chain_process_deesser(chain, channels, frames);
 
+  // Dialogue on the film as it arrived, cleaned and before anything makes or
+  // shapes a sound: see `chain_dialogue.cpp`.
+  chain_process_dialogue(chain, channels, frames);
+
   chain_process_exciter(chain, channels, frames);
   /**
    * Tapped where the visible chain draws its boundary, not where it is

@@ -36,6 +36,7 @@ import { BASS_PUNCH_PRESET_BY_ID } from './bassPunchPresets';
 import { DE_ESSER_DEFAULTS } from './deEsser';
 import { DYNAMICS_DEFAULTS } from './dynamicsStage';
 import { KNOB_EQ_DEFAULTS } from './knobEqStage';
+import { DIALOGUE_DEFAULTS } from './dialogueStage';
 import { FOOTSTEPS_DEFAULTS } from './footsteps';
 
 // The rack as it starts - DSP_DEFAULTS and the EQ rack it is built on - and
@@ -502,6 +503,7 @@ export const DSP_DEFAULTS: IDspSettings = {
   footsteps: FOOTSTEPS_DEFAULTS,
   dynamics: DYNAMICS_DEFAULTS,
   knobEq: KNOB_EQ_DEFAULTS,
+  dialogue: DIALOGUE_DEFAULTS,
   bassPunch: {
     enabled: false,
     isolate: false,

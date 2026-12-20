@@ -20,6 +20,7 @@ import clampDeEsserSettings from './deEsserClamp';
 import clampFootstepsSettings from './footstepsClamp';
 import { clampDynamicsSettings } from './dynamicsStage';
 import { clampKnobEqSettings } from './knobEqStage';
+import { clampDialogueSettings } from './dialogueStage';
 import { clampCrossfadeShape } from './crossfadeShape';
 
 import { isTrebleDesign } from '../filterDesign';
@@ -680,6 +681,7 @@ export const clampDspSettings = (value: unknown): IDspSettings => {
     footsteps: clampFootstepsSettings(value.footsteps),
     dynamics: clampDynamicsSettings(value.dynamics),
     knobEq: clampKnobEqSettings(value.knobEq),
+    dialogue: clampDialogueSettings(value.dialogue),
     bassPunch: {
       enabled: clampBoolean(bassPunch.enabled, DSP_DEFAULTS.bassPunch.enabled),
       isolate: clampBoolean(bassPunch.isolate, DSP_DEFAULTS.bassPunch.isolate),

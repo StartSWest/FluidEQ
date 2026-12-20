@@ -58,6 +58,12 @@ import {
 } from './knobEqPresets';
 import type { IKnobEqSettings } from './knobEqStage';
 import {
+  DIALOGUE_PRESETS,
+  dialogueSettingsOf,
+  IDialoguePreset,
+} from './dialoguePresets';
+import type { IDialogueSettings } from './dialogueStage';
+import {
   DIMENSION_PRESETS,
   IDimensionPreset,
   dimensionSettingsOf,
@@ -178,3 +184,9 @@ export const KNOB_EQ_CATALOGUE: IStageCatalogue<
   IKnobEqPreset,
   IKnobEqSettings
 > = catalogue(KNOB_EQ_PRESETS, [], knobEqSettingsOf);
+
+/** Nor Dialogue: it is for a film, which no genre rack is. */
+export const DIALOGUE_CATALOGUE: IStageCatalogue<
+  IDialoguePreset,
+  IDialogueSettings
+> = catalogue(DIALOGUE_PRESETS, [], dialogueSettingsOf);

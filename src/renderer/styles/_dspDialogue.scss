@@ -1,0 +1,213 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'color' as *;
+@use 'constant' as *;
+@use 'theme' as *;
+@use 'dspTokens' as *;
+
+// *** Dialogue ******************************************************************
+//
+// The stage's page: the scene its dials play (`DspDialogueScene`), then its
+// three parts. The scene sits on the card's own floor like every plot on the
+// rack (`dsp-box`); the parts are cards of dials, each with its edge.
+.dsp-dialogue {
+  // What the picture draws in: the voices in the app's own ink of what is
+  // kept, the loud moments in amber, what is taken away in the ink of what
+  // is removed.
+  --dialogue-voice: #{$ink-added};
+  --dialogue-loud: #{$ink-caution};
+  --dialogue-taken: #{$ink-removed};
+
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  gap: 12px;
+}
+
+.dsp-dialogue-scene {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  @include dsp-box;
+
+  &.is-off {
+    opacity: 0.55;
+  }
+}
+
+// Its height is its own from the first frame: nothing it draws arrives later.
+.dsp-dialogue-scene__plot {
+  position: relative;
+  height: 150px;
+  min-width: 0;
+  border-bottom: 1px solid color-mix(in srgb, $edge-tint 10%, transparent);
+
+  svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+}
+
+.dsp-dialogue-scene__grid {
+  stroke: color-mix(in srgb, $edge-tint 9%, transparent);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+// The film as heard: a ground that rises to amber where it is loud.
+.dsp-dialogue-scene__heard {
+  fill: color-mix(in srgb, var(--dialogue-loud) 16%, transparent);
+}
+
+.dsp-dialogue-scene__edge {
+  fill: none;
+  stroke: var(--dialogue-loud);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+// What the dials take away, between the two outlines.
+.dsp-dialogue-scene__taken {
+  fill: color-mix(in srgb, var(--dialogue-taken) 14%, transparent);
+}
+
+.dsp-dialogue-scene__mixed {
+  fill: none;
+  stroke: color-mix(in srgb, $text-faint 55%, transparent);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+  vector-effect: non-scaling-stroke;
+}
+
+// The most the loud moments may stand over the voices.
+.dsp-dialogue-scene__ceiling {
+  stroke: color-mix(in srgb, var(--dialogue-loud) 70%, transparent);
+  stroke-width: 1;
+  stroke-dasharray: 6 4;
+  vector-effect: non-scaling-stroke;
+}
+
+// The voices' level across the minute, and each line spoken on it.
+.dsp-dialogue-scene__level {
+  stroke: color-mix(in srgb, var(--dialogue-voice) 28%, transparent);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.dsp-dialogue-scene__voice {
+  stroke: var(--dialogue-voice);
+  stroke-width: 5;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+// The two names on the picture, at the height of what they name. Held to one
+// line and inside the plot, whatever the language.
+.dsp-dialogue-scene__tag {
+  position: absolute;
+  max-width: 45%;
+  overflow: hidden;
+  padding: 0 4px;
+  color: $text-faint;
+  font-size: $text-micro;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transform: translateY(-120%);
+
+  // Under its line, where the quiet of the film is: above it stands the
+  // dashed line of the loudest, a few decibels up.
+  &.is-voice {
+    left: 0;
+    color: var(--dialogue-voice);
+    font-weight: $weight-semibold;
+    transform: translateY(15%);
+  }
+
+  &.is-ceiling {
+    right: 0;
+    color: var(--dialogue-loud);
+    font-variant-numeric: tabular-nums;
+  }
+
+  &.is-hidden {
+    visibility: hidden;
+  }
+}
+
+.dsp-dialogue-scene__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  color: $text-faint;
+  font-size: $text-micro;
+}
+
+.dsp-dialogue-scene__key {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
+  &::before {
+    content: '';
+    width: 14px;
+    height: 0;
+    border-top: 2px solid currentcolor;
+  }
+
+  &.is-voice::before {
+    border-top: 4px solid var(--dialogue-voice);
+    border-radius: 2px;
+  }
+
+  &.is-mixed::before {
+    border-top: 1px dashed $text-faint;
+  }
+
+  &.is-heard::before {
+    height: 8px;
+    border-top: 2px solid var(--dialogue-loud);
+    background: color-mix(in srgb, var(--dialogue-loud) 16%, transparent);
+  }
+}
+
+// Three parts side by side where they fit, one under another where they do
+// not: each takes the share of the row its content can live in.
+.dsp-dialogue-parts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  gap: 10px;
+}
+
+.dsp-dialogue-part {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-width: 0;
+  padding: 10px 12px;
+  @include dsp-knob-card;
+
+  .dsp-band-dials {
+    justify-content: center;
+  }
+}
+
+.dsp-dialogue-figure {
+  color: $text-primary;
+  font-variant-numeric: tabular-nums;
+  font-weight: $weight-semibold;
+  white-space: nowrap;
+}
+
+// The model's download keeps its row once the model is here, so the part
+// does not shrink under the pointer.
+.dsp-dialogue-model.is-hidden {
+  visibility: hidden;
+}

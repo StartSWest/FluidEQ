@@ -354,6 +354,8 @@ struct FeqChain {
   FeqReverb* reverb = nullptr;
   /** The knob EQ (`knob_eq.h`): right after the Equaliser. */
   FeqKnobEq* knob_eq = nullptr;
+  /** Dialogue (`dialogue.h`): after the De-esser, before the Exciter. */
+  FeqDialogue* dialogue = nullptr;
 
   ChainEqSlot slots[FEQ_CHAIN_MAX_CHANNELS];
   ChainExciterPath paths[kExciterPaths];
@@ -899,6 +901,9 @@ void chain_process_footsteps(FeqChain* chain, float* const* channels,
                              uint32_t frames);
 /** Tell it which channels are the LFE and the centre. CONTROL thread. */
 void chain_apply_footsteps_layout(FeqChain* chain);
+void chain_apply_dialogue_layout(FeqChain* chain);
+void chain_process_dialogue(FeqChain* chain, float* const* channels,
+                            uint32_t frames);
 void chain_configure_footsteps(FeqChain* chain);
 
 /** The mono maker after the EQ, and its return to a stream's start. */

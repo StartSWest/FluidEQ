@@ -119,6 +119,8 @@ void transfer_histories(FeqChain& prepared, FeqChain& previous) noexcept {
   // Its filters go on from where they were, and where a knob was turned
   // the sound before it plays out beside the new one (`knob_eq.h`).
   feq_knob_eq_transfer(prepared.knob_eq, previous.knob_eq);
+  // The voice's learnt level and every gain it holds go on through an edit.
+  feq_dialogue_transfer(prepared.dialogue, previous.dialogue);
   swap(prepared.bass_punch_low, previous.bass_punch_low);
   swap(prepared.bass_punch_bloom, previous.bass_punch_bloom);
   swap(prepared.bass_punch_bloom_pointers, previous.bass_punch_bloom_pointers);

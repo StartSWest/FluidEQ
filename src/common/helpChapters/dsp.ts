@@ -31,6 +31,11 @@ const DSP_CHAPTERS = [
             text: 'help.deesser.intro',
           },
           {
+            target: '[data-dsp-section="dialogue"]',
+            name: 'dsp.dialogue.title',
+            text: 'help.dsp.dialogue',
+          },
+          {
             target: '[data-dsp-section="exciter"]',
             name: 'dsp.exciter.title',
             text: 'help.dsp.exciter',

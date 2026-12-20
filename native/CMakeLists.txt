@@ -132,6 +132,8 @@ add_library(fluideq-dsp-core STATIC
   dsp-core/src/footsteps_decide.cpp
   dsp-core/src/footsteps_headroom.cpp
   dsp-core/src/game_dialogue.cpp
+  dsp-core/src/dialogue.cpp
+  dsp-core/src/dialogue_decide.cpp
   dsp-core/src/game_environment.cpp
   dsp-core/src/game_shared.cpp
   dsp-core/src/compander.cpp
@@ -163,6 +165,7 @@ add_library(fluideq-dsp-core STATIC
   dsp-core/src/chain_decode.cpp
   dsp-core/src/chain_deesser.cpp
   dsp-core/src/chain_footsteps.cpp
+  dsp-core/src/chain_dialogue.cpp
   dsp-core/src/resampler.cpp
   dsp-core/src/player.cpp
   dsp-core/src/player_roles.cpp
@@ -294,6 +297,10 @@ add_test(NAME knob-eq-change COMMAND fluideq-knob-eq-change-test)
 add_executable(fluideq-knob-eq-chain-test dsp-core/tests/knob_eq_chain_test.cpp)
 target_link_libraries(fluideq-knob-eq-chain-test PRIVATE fluideq-dsp-core feq_strict)
 add_test(NAME knob-eq-chain COMMAND fluideq-knob-eq-chain-test)
+# Dialogue: a film's voices held over its blasts and its score.
+add_executable(fluideq-dialogue-test dsp-core/tests/dialogue_test.cpp)
+target_link_libraries(fluideq-dialogue-test PRIVATE fluideq-dsp-core feq_strict)
+add_test(NAME dialogue COMMAND fluideq-dialogue-test)
 # Saturation's drive on its own: none exact, its taper, its glides.
 add_executable(fluideq-drive-test dsp-core/tests/drive_test.cpp)
 target_link_libraries(fluideq-drive-test PRIVATE fluideq-dsp-core feq_strict)

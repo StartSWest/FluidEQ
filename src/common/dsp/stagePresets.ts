@@ -16,6 +16,7 @@ import { DSP_DEFAULTS, IDspSettings, clampDspSettings } from './chain';
 export const PRESET_STAGES = [
   'denoise',
   'deEsser',
+  'dialogue',
   'exciter',
   'bassForge',
   'knobEq',

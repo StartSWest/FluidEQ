@@ -33,6 +33,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "fluideq/crossfade.h"
 #include "fluideq/deesser.h"
 #include "fluideq/denoise.h"
+#include "fluideq/dialogue.h"
 #include "fluideq/eq.h"
 #include "fluideq/exciter_oversample.h"
 #include "fluideq/footsteps.h"
@@ -270,6 +271,12 @@ typedef struct FeqChainSettings {
    * the stage is on.
    */
   FeqKnobEqSettings knob_eq;
+  /**
+   * Dialogue (`dialogue.h`), after the De-esser and before the Exciter: a
+   * film's voices held over its blasts. On the wire in a tagged trailer of
+   * its own (`FEQ_CHAIN_DIALOGUE_TAG`), written only while the stage is on.
+   */
+  FeqDialogueSettings dialogue;
   /**
    * Stereo width per band. Touches the side signal only, so the mono sum is
    * unchanged at every setting — `dimension_test.cpp` asserts that as equality.
@@ -566,6 +573,17 @@ typedef struct FeqChainSettings {
 #define FEQ_CHAIN_BAND_DRIVE_SCHEMA 1
 #define FEQ_CHAIN_BAND_DRIVE_HEADER 3
 /**
+ * DIAL tag, schema version, field count, then Dialogue's switch, its
+ * Isolate, Clarity, Guard and the voice model's switch. After every band's
+ * Saturation when there is some, before the tone; written only while the
+ * stage is on (`dialogueTrailer` in `dialogueWire.ts`). An engine before
+ * 1.38 refuses the line, so the app takes the trailer off for one.
+ */
+#define FEQ_CHAIN_DIALOGUE_TAG 1145651532
+#define FEQ_CHAIN_DIALOGUE_SCHEMA 1
+#define FEQ_CHAIN_DIALOGUE_FIELDS 5
+#define FEQ_CHAIN_DIALOGUE_TRAILER 8
+/**
  * TONE tag, schema version, band count and design, then each band's type,
  * frequency, gain and Q. Last on the line, after the low-latency word, the
  * Room's trailer and Footsteps' when there are those: `appendPresetTone` in
@@ -578,13 +596,15 @@ typedef struct FeqChainSettings {
 /**
  * Normalizer (3), explicit low latency (1), tagged Room (11), tagged
  * Footsteps at its longest (11), Dynamics (23), a mic's Voice and Reverb,
- * the knob EQ (16), every band's Saturation, and the tone at its longest.
+ * the knob EQ (16), every band's Saturation, Dialogue (8), and the tone at
+ * its longest.
  */
 #define FEQ_CHAIN_MAX_TRAILER                                        \
   (15 + FEQ_CHAIN_GAME_TRAILER + FEQ_CHAIN_DYNAMICS_TRAILER +        \
    FEQ_CHAIN_VOICE_LEVEL_TRAILER + FEQ_CHAIN_REVERB_TRAILER +        \
    FEQ_CHAIN_KNOB_EQ_TRAILER + FEQ_CHAIN_BAND_DRIVE_HEADER +         \
-   FEQ_CHAIN_MAX_EQ_BANDS + FEQ_CHAIN_TONE_HEADER +                  \
+   FEQ_CHAIN_MAX_EQ_BANDS + FEQ_CHAIN_DIALOGUE_TRAILER +             \
+   FEQ_CHAIN_TONE_HEADER +                                           \
    FEQ_CHAIN_MAX_TONE_BANDS * FEQ_CHAIN_TONE_BAND_PARAMS)
 #define FEQ_CHAIN_MAX_PARAMS (FEQ_CHAIN_PARAM_LEAD + FEQ_CHAIN_MAX_EQ_BANDS * FEQ_CHAIN_BAND_PARAMS + FEQ_CHAIN_MAX_TRAILER)
 
