@@ -143,6 +143,10 @@ import {
 import { registerSettingsResetIpc } from './ipc/settingsReset';
 import { resetEngineKey } from './engineKey';
 import { registerTaskbarIconIpc } from './taskbarIcon';
+import {
+  launcherIconPaths,
+  setLinuxLauncherIcon,
+} from './linux/linuxLauncherIcon';
 import { DEFAULT_LIGHTING_SETTINGS } from '../common/lighting/lightingModel';
 import { MOTION_SWITCHES, readMotionPreference } from './motionPreference';
 import { startOnTheFastGpu } from './highPerformanceGpu';
@@ -936,12 +940,22 @@ registerSettingsResetIpc({
 // with (`mainWindow.ts`), found the same way.
 registerTaskbarIconIpc({
   userDataDir,
-  stockIconPath: app.isPackaged
-    ? path.join(process.resourcesPath, 'assets', 'icon.ico')
-    : path.join(__dirname, '../../assets/icon.ico'),
+  // The .ico on Windows and the .png everywhere else, as the window itself
+  // is made (`mainWindow.ts`): Linux reads no .ico.
+  stockIconPath: path.join(
+    app.isPackaged
+      ? path.join(process.resourcesPath, 'assets')
+      : path.join(__dirname, '../../assets'),
+    process.platform === 'win32' ? 'icon.ico' : 'icon.png',
+  ),
   getWindow: () => mainWindow,
   logger: log,
   onIcon: setTrayTintedIcon,
+  // The installed app alone: a development copy has no launcher of its own.
+  onLauncherIcon:
+    process.platform === 'linux' && app.isPackaged
+      ? (png) => setLinuxLauncherIcon(png, launcherIconPaths(userDataDir))
+      : undefined,
 });
 // The process list, which needs the host's pid to include it as a row — the
 // DSP engine is our own child rather than Electron's, so `getAppMetrics` has

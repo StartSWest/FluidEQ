@@ -6,6 +6,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import fs from 'fs/promises';
 import path from 'path';
+import zlib from 'zlib';
 import {
   ipcMain,
   type BrowserWindow,
@@ -52,6 +53,12 @@ export interface ITaskbarIconDeps {
    * (`setTrayTintedIcon`).
    */
   onIcon: (icon: ITrayTintedIcon | undefined) => void;
+  /**
+   * Linux: the drawn icon for the dock, which takes it from the launcher and
+   * not from the window (`linux/linuxLauncherIcon.ts`); undefined for the
+   * installed one. Absent where there is no launcher to dress.
+   */
+  onLauncherIcon?: (png: Buffer | undefined) => Promise<void>;
 }
 
 /** The size of one drawing's pixels: `size` × `size` RGBA. */
@@ -138,8 +145,62 @@ export const encodeIco = (
   return Buffer.concat([header, ...frames]);
 };
 
+const pngChunk = (type: string, data: Buffer): Buffer => {
+  const body = Buffer.concat([Buffer.from(type, 'latin1'), data]);
+  const chunk = Buffer.alloc(8 + data.length + 4);
+  chunk.writeUInt32BE(data.length, 0);
+  body.copy(chunk, 4);
+  chunk.writeUInt32BE(zlib.crc32(body), 8 + data.length);
+  return chunk;
+};
+
+/**
+ * One drawing as a PNG: 8-bit RGBA with its alpha straight, as the drawings
+ * are, every row unfiltered. Linux has no .ico; its panel and its windows
+ * read this.
+ */
+export const encodePng = ({
+  size,
+  rgba,
+}: {
+  size: number;
+  rgba: Uint8Array;
+}): Buffer => {
+  const header = Buffer.alloc(13);
+  header.writeUInt32BE(size, 0);
+  header.writeUInt32BE(size, 4);
+  header.writeUInt8(8, 8);
+  // Colour type 6: red, green, blue, alpha.
+  header.writeUInt8(6, 9);
+  const row = size * 4;
+  const rows = Buffer.alloc((row + 1) * size);
+  for (let line = 0; line < size; line += 1) {
+    // Each row opens with its filter: 0, none.
+    rows.set(rgba.subarray(line * row, (line + 1) * row), line * (row + 1) + 1);
+  }
+  return Buffer.concat([
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    pngChunk('IHDR', header),
+    pngChunk('IDAT', zlib.deflateSync(rows)),
+    pngChunk('IEND', Buffer.alloc(0)),
+  ]);
+};
+
+/**
+ * The size GNOME's panel is handed. GTK publishes a tray file at the size it
+ * is, and a larger one was left cropped there (`tray.ts`, the stock icon).
+ */
+const LINUX_PANEL_PX = 24;
+
 export const registerTaskbarIconIpc = (deps: ITaskbarIconDeps) => {
   const iconPath = path.join(deps.userDataDir, 'taskbar-icon.ico');
+  const whole = async (name: string, bytes: Buffer): Promise<string> => {
+    const file = path.join(deps.userDataDir, name);
+    const temporary = `${file}.tmp`;
+    await fs.writeFile(temporary, bytes);
+    await fs.rename(temporary, file);
+    return file;
+  };
   const fromWindow = (event: IpcMainInvokeEvent) => {
     const contents: WebContents | undefined = deps.getWindow()?.webContents;
     return (
@@ -161,6 +222,30 @@ export const registerTaskbarIconIpc = (deps: ITaskbarIconDeps) => {
     if (request.kind === 'stock') {
       window.setIcon(deps.stockIconPath);
       deps.onIcon(undefined);
+      await deps.onLauncherIcon?.(undefined);
+      return;
+    }
+    if (process.platform === 'linux') {
+      // The window's own icon, for the desktops whose taskbar shows it, and
+      // the panel's at the size the panel wants. GNOME's dock is not among
+      // them: it shows the installed launcher's icon, whatever the window
+      // says.
+      const largest = request.images.reduce((best, image) =>
+        image.size > best.size ? image : best,
+      );
+      const panel =
+        request.images.find(({ size }) => size === LINUX_PANEL_PX) ?? largest;
+      const drawn = encodePng(largest);
+      const windowFile = await whole('taskbar-icon.png', drawn);
+      const panelFile = await whole(
+        `taskbar-icon-${LINUX_PANEL_PX}.png`,
+        encodePng(panel),
+      );
+      if (!window.isDestroyed()) {
+        window.setIcon(windowFile);
+        deps.onIcon({ file: panelFile, drawings: request.images });
+      }
+      await deps.onLauncherIcon?.(drawn);
       return;
     }
     const temporary = `${iconPath}.tmp`;
@@ -176,9 +261,14 @@ export const registerTaskbarIconIpc = (deps: ITaskbarIconDeps) => {
     if (!fromWindow(event)) {
       throw new Error('Only FluidEQ sets its taskbar icon.');
     }
-    // Windows only: the taskbar button is what this is for, and a Mac's dock
-    // icon is another thing with rules of its own.
-    if (process.platform !== 'win32' || !isRequest(request)) {
+    // Windows' taskbar button and notification area, and Linux's window
+    // icon and panel. A Mac's dock icon is another thing with rules of its
+    // own. Linux was left out with the Mac at first, so "Tint app icon" was
+    // a switch there that did nothing (Ivan, 2026-12-19).
+    if (
+      (process.platform !== 'win32' && process.platform !== 'linux') ||
+      !isRequest(request)
+    ) {
       return undefined;
     }
     queue = queue

@@ -8,9 +8,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
+import zlib from 'zlib';
 import type { BrowserWindow, IpcMainInvokeEvent } from 'electron';
 import { TASKBAR_ICON_CHANNEL, TASKBAR_ICON_SIZES } from 'common/taskbarIcon';
-import { encodeIco, registerTaskbarIconIpc } from 'main/taskbarIcon';
+import { encodeIco, encodePng, registerTaskbarIconIpc } from 'main/taskbarIcon';
 
 type THandler = (event: IpcMainInvokeEvent, request: unknown) => unknown;
 const mockHandlers = new Map<string, THandler>();
@@ -169,9 +170,60 @@ describe('setting the taskbar icon', () => {
     expect(window.setIcon).not.toHaveBeenCalled();
   });
 
-  it('leaves the icon alone away from Windows', async () => {
+  it('leaves the icon alone on a Mac', async () => {
     Object.defineProperty(process, 'platform', { value: 'darwin' });
     await askFrom(contents, { kind: 'stock' });
     expect(window.setIcon).not.toHaveBeenCalled();
+  });
+
+  it('on Linux gives the window its largest drawing and the panel the 24px one, as PNG', async () => {
+    Object.defineProperty(process, 'platform', { value: 'linux' });
+    const images = allSizes();
+    await askFrom(contents, { kind: 'drawn', images });
+    const windowFile = path.join(folder, 'taskbar-icon.png');
+    const panelFile = path.join(folder, 'taskbar-icon-24.png');
+    expect(window.setIcon).toHaveBeenCalledWith(windowFile);
+    expect(onIcon).toHaveBeenLastCalledWith({
+      file: panelFile,
+      drawings: images,
+    });
+    // Width and height, big-endian, straight after the IHDR's name.
+    expect(fs.readFileSync(windowFile).readUInt32BE(16)).toBe(256);
+    expect(fs.readFileSync(panelFile).readUInt32BE(16)).toBe(24);
+    expect(fs.existsSync(`${windowFile}.tmp`)).toBe(false);
+    // No .ico is left for a system that reads none.
+    expect(fs.existsSync(path.join(folder, 'taskbar-icon.ico'))).toBe(false);
+    await askFrom(contents, { kind: 'stock' });
+    expect(onIcon).toHaveBeenLastCalledWith(undefined);
+  });
+});
+
+describe('the icon as Linux reads it', () => {
+  it('is a PNG whose pixels are the drawing, alpha untouched', () => {
+    const drawing = solid(4, [10, 20, 30, 128]);
+    drawing.rgba.set([255, 0, 0, 255], 0);
+    const png = encodePng(drawing);
+    expect([...png.subarray(0, 8)]).toEqual([
+      0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
+    ]);
+    expect(png.subarray(12, 16).toString('latin1')).toBe('IHDR');
+    expect(png.readUInt32BE(16)).toBe(4);
+    expect(png.readUInt32BE(20)).toBe(4);
+    // Eight bits a channel, colour type 6.
+    expect([png[24], png[25]]).toEqual([8, 6]);
+    const length = png.readUInt32BE(33);
+    expect(png.subarray(37, 41).toString('latin1')).toBe('IDAT');
+    const rows = zlib.inflateSync(png.subarray(41, 41 + length));
+    // Four rows of a filter byte and sixteen bytes of pixels.
+    expect(rows.length).toBe(4 * 17);
+    expect([...rows.subarray(0, 5)]).toEqual([0, 255, 0, 0, 255]);
+    expect([...rows.subarray(17, 22)]).toEqual([0, 10, 20, 30, 128]);
+    // Every chunk's checksum is over its name and its data.
+    expect(png.readUInt32BE(41 + length)).toBe(
+      zlib.crc32(png.subarray(37, 41 + length)),
+    );
+    expect(
+      png.subarray(png.length - 8, png.length - 4).toString('latin1'),
+    ).toBe('IEND');
   });
 });
