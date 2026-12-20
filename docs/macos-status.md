@@ -956,8 +956,9 @@ Asked for by Ivan in the running app, the day after the refresh.
   `lookStillsFresh.test.ts` passes here (it read all 101 looks as stale,
   each of them running a `translate` this branch had changed).
 
-Shared with Windows and Linux, and so wanted on main (a patch of exactly
-these is kept beside the release kit, `release/mac-release/for-main/`):
+Shared with Windows and Linux, and on main since `47dee9d0f` (four commits
+there, with the tests that name their platform and the lint's thirty-two
+files; `macos` took them back by a merge that changed no file):
 
 - **A bar's words are settled before it is painted** (`useBarWords.ts`): the
   DSP page's bar and every stage's head were drawn with their words and
@@ -986,9 +987,13 @@ these is kept beside the release kit, `release/mac-release/for-main/`):
 - **Tests of Windows' behaviour say so** (`utils/onWindows.ts`): five files
   took the Mac's path on a Mac host and failed on something they were not
   about. The whole suite passes on this Mac, 2,016 files.
-- Not seen by anybody yet: the drawn menu opening from the menu bar, the
-  Dock icon tinted, the three dialogs at their new sizes in the app itself
-  (seen on a stand-in page with the app's styles, at both screen sizes).
+- Seen in the real window's renderer (the Help captures' harness, at the
+  smallest screen's type): Reset all settings on four and three lines with
+  nothing cut, and the DSP page's bar one row tall in every one of the 89
+  frames from the first it is in. Not seen by anybody yet: the drawn menu
+  opening from the menu bar and its tinted mark, the Dock icon tinted, the
+  store's and the account's dialogs in the app itself (measured on a
+  stand-in page with the app's sheets at both screen sizes).
 
 ### Released: FluidEQ 3.0.0 for Mac — 2026-12-20
 
