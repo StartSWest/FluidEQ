@@ -145,6 +145,13 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 .karaoke-maker-preview {
   position: relative;
+  // ITS LAYERS ARE ITS OWN. The splitter (8), the capture guide (7), the
+  // capture set-up (12) and the countdown (20) order themselves inside the
+  // preview, and nothing outside it is theirs to cover. Without a stacking
+  // context of its own they were ranked against the whole Maker, so the
+  // splitter's line ran across the automatic set-up dialog, whose cover is
+  // 6, wherever the dialog crossed the preview's top edge (a short window).
+  isolation: isolate;
   min-width: 0;
   margin: 0;
   overflow: hidden;

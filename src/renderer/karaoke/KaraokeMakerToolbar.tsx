@@ -20,6 +20,7 @@ import karaokeLanguageName from './karaokeLanguageName';
 import KARAOKE_LANGUAGE_CODES from './karaokeLanguageCodes';
 import Dropdown from '../widgets/Dropdown';
 import KaraokeMakerToolbarButton from './KaraokeMakerToolbarButton';
+import KaraokeMakerToolIcon from './KaraokeMakerToolIcon';
 import KaraokeMakerTimingPopover from './KaraokeMakerTimingPopover';
 
 /**
@@ -249,10 +250,14 @@ const KaraokeMakerToolbar = ({
             same "replace the original" default the other button wants. */}
         <button
           type="button"
-          className="button small subtle"
+          className="button small subtle karaoke-maker__add-language"
+          // The tooltip is the name once a narrow Maker leaves the glyph
+          // alone; the word stays in the button as its accessible name.
+          data-tooltip={t('karaoke.translation.add')}
           onClick={() => openLyricsEditor(defaultTranslationTarget)}
         >
-          {t('karaoke.translation.add')}
+          <KaraokeMakerToolIcon name="translate" />
+          <span>{t('karaoke.translation.add')}</span>
         </button>
       </div>
 

@@ -652,6 +652,15 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   position: absolute;
   z-index: 6;
   display: grid;
+  // Between the header and the command dock, which both stand over the cover
+  // (z-index 13 and 12) and stay live. The cover was the whole Maker, so at
+  // the window's floor at 150% (683x533) the dialog, centred in it, reached
+  // up under the header's second row and the tools stood on its title. The
+  // Maker is a grid and this cover its child, so the editor's and the
+  // preview's rows are the cover's box whatever height the header and the
+  // dock take.
+  grid-row: 2 / -2;
+  grid-column: 1 / -1;
   inset: 0;
   padding: 24px;
   place-items: center;

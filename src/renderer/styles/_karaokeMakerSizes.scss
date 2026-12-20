@@ -73,6 +73,55 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   }
 }
 
+// THE WORDED BUTTONS KEEP THEIR GLYPHS AND DROP THEIR WORDS BELOW FULL HD.
+//
+// "Save to library" and "Use in player" beside a title and some twenty tools
+// need a bar about 1,700px wide in English and 2,000 in Russian; a 2560
+// screen at 125% gives the Maker 1,584 between the side bar and the sound
+// panel, and the two buttons stood on the tools (Ivan, 2026-12-19: "those
+// big buttons shall be like icon buttons ... on those resolutions"). On the
+// Maker, not the window: the side panes decide its width. The word stays in
+// the button, at no size, so it is still the button's name; the tooltip
+// names it to the eye. Apply keeps its filled face, which still says it is
+// the way out.
+@container karaoke-maker (max-width: #{$bp-desktop}) {
+  // Two classes: `.karaoke-maker button` gives every button in the Maker its
+  // type size at one class and one element, and a one-class rule left the
+  // words at full size spilling out of a 32px button.
+  .karaoke-maker__header-actions > .karaoke-maker__header-action {
+    width: 32px;
+    min-width: 32px !important;
+    padding-inline: 0 !important;
+    gap: 0;
+    font-size: 0;
+  }
+}
+
+// THE TOOLS' ROW FITS THE NARROWEST MAKER WITHOUT SCROLLING.
+//
+// Under the classic 1024 the edit tools fold into their one button, as they
+// already did on a phone-width window, and "Add a language" keeps its glyph
+// alone: a window at its 1,024 floor gives the Maker 852, and the tools' row
+// (899 in German) ran off its end with Repair and Export out of reach. At
+// 150% the floor is 683 CSS pixels, and the row still fits.
+@container karaoke-maker (max-width: #{$bp-lg}) {
+  .karaoke-maker__wide-edit-tools {
+    display: none;
+  }
+
+  .karaoke-maker__compact-edit-tools {
+    display: flex;
+  }
+
+  .karaoke-maker__translation-group > .button.karaoke-maker__add-language {
+    width: $control-height-sm;
+    min-width: $control-height-sm;
+    padding-inline: 0;
+    gap: 0;
+    font-size: 0;
+  }
+}
+
 @media (max-width: 1120px) {
   .karaoke-maker__header#{$on-the-window} {
     grid-template-columns: minmax(220px, 1fr) auto;
@@ -201,19 +250,6 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     padding: 3px;
   }
 
-  // Labels remain available as hover/focus tooltips. Icons preserve every
-  // action while avoiding a second header collision at minimum window width.
-  .karaoke-maker__header-action#{$on-the-window},
-  .karaoke-maker__fullscreen-exit#{$on-the-window} {
-    width: 32px;
-    min-width: 32px !important;
-    padding-inline: 0 !important;
-
-    > span {
-      display: none;
-    }
-  }
-
   .karaoke-maker__tools#{$on-the-window} {
     width: 100%;
     justify-content: flex-start;
@@ -302,14 +338,6 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   .karaoke-maker__lyrics-word-actions button#{$on-the-window} {
     flex: 1 1 auto;
     justify-content: center;
-  }
-
-  .karaoke-maker__wide-edit-tools#{$on-the-window} {
-    display: none;
-  }
-
-  .karaoke-maker__compact-edit-tools#{$on-the-window} {
-    display: flex;
   }
 
   .karaoke-maker__compact-edit-tools
