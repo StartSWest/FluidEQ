@@ -28,6 +28,11 @@ const soundChat = {
   'soundChat.draft.bringBackHint': '恢復到聊天之前的聲音',
   'soundChat.draft.hearBefore': '之前',
   'soundChat.draft.hearDraft': '草稿',
+  'soundChat.draft.hearAgain': '試聽',
+  'soundChat.draft.onNow': '正在播放',
+  'soundChat.draft.unsaved': '草稿尚未儲存',
+  'soundChat.draft.unsavedNote':
+    '現在播放的是另一種聲音。再聽一次草稿，或保留它。',
   'soundChat.draft.compare': '比較',
   'soundChat.draft.kept': '已儲存為 {name}',
   'soundChat.draft.keptWhere': '在你的預設組中',

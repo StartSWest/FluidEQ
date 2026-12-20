@@ -58,6 +58,7 @@ import {
 import { setSoundProgress } from './soundProgressStore';
 import { chatOfAsk as chatOf, pinsOfAsk, recordOfAsk } from './soundAskRecord';
 import soundDraftWords from './soundDraftWords';
+import soundHeard from './soundHeard';
 import { recordNameOfPins, soundDraftNaming } from './soundDraftName';
 import { listenToOutput } from './soundLive';
 import {
@@ -446,7 +447,7 @@ const SoundChatResponder = () => {
       return;
     }
     keepSoundPlaying(kept, false);
-    setSoundHearing(playsSoundDraft(readDspSettings()) ? 'draft' : 'before');
+    setSoundHearing(soundHeard(readDspSettings(), kept.before));
   });
   useEffect(() => {
     if (isLoading || settled.current) {
@@ -460,18 +461,19 @@ const SoundChatResponder = () => {
   // the next song's own sound - leaves the draft the chat's: its card keeps
   // Before, Draft and Keep, and the DSP page lists it. It used to be let go
   // there, and a song changing took the draft and every way back to it
-  // (2026-12-09). Picked again from that list, it is the one heard.
-  const isDraftHeard = playsSoundDraft(useDspSettings());
+  // (2026-12-09). Picked again from that list, it is the one heard. What
+  // took its place is said for what it is (`soundHeard`).
+  const rack = useDspSettings();
   useEffect(() => {
     const { kept, hearing } = readSoundChat();
     if (kept?.kind !== 'draft') {
       return;
     }
-    const heard = isDraftHeard ? 'draft' : 'before';
+    const heard = soundHeard(rack, kept.before);
     if (heard !== hearing) {
       setSoundHearing(heard);
     }
-  }, [isDraftHeard]);
+  }, [rack]);
 
   return null;
 };

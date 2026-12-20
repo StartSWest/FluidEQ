@@ -372,6 +372,24 @@ $sound-draft-ink: var(--dsp-applied);
   }
 }
 
+// In place of "Play this one" on a card whose sound already plays: said,
+// quietly, at the key's height so the card keeps its size.
+.sound-card__on {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  min-height: $control-height-sm;
+  color: $text-muted;
+  font-size: $text-small;
+
+  .menu-icon {
+    flex: none;
+    width: 13px;
+    height: 13px;
+    color: $sound-draft-ink;
+  }
+}
+
 // A key that is its mark alone: square, at the height of the keys beside it.
 .sound-card__mark {
   justify-content: center;

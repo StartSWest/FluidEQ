@@ -11,7 +11,10 @@ import {
 } from '../../common/soundChat/soundPins';
 import type { IRecordOf } from '../../common/recordPresets';
 import pinsOfMessage from '../../common/soundChat/soundPinsRead';
-import { SOUND_DRAFT_ID } from '../../common/soundChat/soundChat';
+import {
+  SOUND_DRAFT_ID,
+  playsSoundDraft,
+} from '../../common/soundChat/soundChat';
 import { isSoundChatKey } from '../../common/soundChat/soundChatKeys';
 import type { IStudioChat } from '../../common/studioChat';
 import { libraryTrackIdentity } from '../../common/songIdentity';
@@ -20,6 +23,7 @@ import { songOfPin } from '../../common/soundChat/soundPlaying';
 import { pickCovers } from '../../common/songSoundChoices';
 import { readSongSoundParts, songSoundPicked } from '../audio/songSoundSession';
 import { putRecordPreset } from '../dsp/recordPresets';
+import { readDspSettings } from '../dsp/store';
 import { removeUserDspPreset } from '../dsp/userDspPresets';
 import {
   pickLibrarySongSounds,
@@ -30,6 +34,7 @@ import { songsOfKept, type TSoundKeepFor } from './soundKeepFor';
 import {
   keepSoundDraft,
   playSoundBefore,
+  saveSoundDraft,
   type ISoundLayers,
 } from './soundSound';
 import { recordNameParts } from '../../common/recordName';
@@ -141,7 +146,10 @@ const keepSoundDraftForSongs = async (
     const identity = libraryTrackIdentity(track);
     return identity ? [identity] : [];
   });
-  const saved = await keepSoundDraft(target.name, profile, layers);
+  // Saved, not put on: what plays now goes on playing until the member's
+  // own sound comes back below, and only where the draft was what played.
+  const wasPlaying = playsSoundDraft(readDspSettings());
+  const saved = await saveSoundDraft(target.name, profile);
   if (identities.length === 0) {
     // Kept as a preset all the same: nothing of the draft is lost.
     log.error('None of the songs a draft was kept for is in the Library');
@@ -150,7 +158,9 @@ const keepSoundDraftForSongs = async (
   // The member's own sound back BEFORE the songs have theirs, as for a
   // record (`keepSoundDraftFor`): given first, a song of the set playing
   // would hand back the draft at its end.
-  await playSoundBefore(before, layers);
+  if (wasPlaying) {
+    await playSoundBefore(before, layers);
+  }
   await pickLibrarySongSounds(identities, { presetId: saved.id });
   const keys = identities.map((identity) => identity.key);
   songSoundPicked((playing) => pickCovers(playing, { keys }));
@@ -236,6 +246,9 @@ export const keepSoundDraftFor = async (
   // (`recordPresets.ts`), in place of the one it had: not one of the
   // member's presets, and in no list but that record's own.
   const { modifiedFrom: _from, ...settings } = profile.settings;
+  // Kept from the line over the chat while another record plays, the draft
+  // is not what plays: that record's own sound stays (Ivan, 2026-12-19).
+  const wasPlaying = playsSoundDraft(readDspSettings());
   const { preset } = await putRecordPreset(record, settings, profile.curve);
   // The member's own sound back BEFORE the record has its preset: giving it
   // one is told to the window at once, and a song of that record playing
@@ -244,7 +257,9 @@ export const keepSoundDraftFor = async (
   // put back a moment later, landed over the preset the song had just taken,
   // as a change made by hand (Ivan, 2026-12-11: "I am trying to set as album
   // song and nothing happens").
-  await playSoundBefore(before, layers);
+  if (wasPlaying) {
+    await playSoundBefore(before, layers);
+  }
   await give(preset.id);
   // A sound kept for a part that is switched off does not play. The switch
   // is the member's: it is said and offered, as the Library offers it, and

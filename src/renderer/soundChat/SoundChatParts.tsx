@@ -1,8 +1,6 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
-import { useEffect, useState } from 'react';
 import log from 'electron-log/renderer';
-import { useNowPlayingIdentity } from '../audio/nowPlayingIdentity';
 import MenuIcon from '../icons/MenuIcon';
 import {
   requestLibraryPlay,
@@ -27,6 +25,7 @@ import {
   KEEP_WORD,
   useSoundDraftActions,
 } from './SoundDraftActions';
+import useRecordPlaying from './useRecordPlaying';
 
 /** What the line says once kept, by where it was kept. */
 /** What plays meanwhile, by the kind of record the draft was kept for. */
@@ -55,44 +54,9 @@ function SoundKeptPlay({ record }: { record: TSoundKeepFor }) {
   // The player answers from its own tree, so the key works on any page the
   // chat is open on, the DSP page included (`libraryPlayRequests.ts`).
   const canPlay = useCanRequestLibraryPlay();
-  const { identity } = useNowPlayingIdentity();
-  // A set's songs, read once it was kept: whether one of them plays.
-  const [setSongs, setSetSongs] = useState<ReadonlySet<string>>();
-  useEffect(() => {
-    if (record.kind !== 'songs') {
-      return undefined;
-    }
-    let isCurrent = true;
-    songsOfKept(record)
-      .then((ids) => {
-        if (isCurrent) {
-          setSetSongs(new Set(ids));
-        }
-        return undefined;
-      })
-      .catch((error: unknown) =>
-        log.error('The songs a draft was kept for could not be read', error),
-      );
-    return () => {
-      isCurrent = false;
-    };
-  }, [record]);
+  const isOn = useRecordPlaying(record) === 'here';
   // Another player's song is played there, not from here.
-  if (record.kind === 'played') {
-    return null;
-  }
-  let isOn: boolean;
-  if (record.kind === 'album') {
-    isOn = identity?.albumKey === record.key;
-  } else if (record.kind === 'songs') {
-    // Not yet read: nothing said, rather than "none of them plays" wrongly.
-    isOn =
-      setSongs === undefined ||
-      setSongs.has(identity?.key.replace(/^library:/, '') ?? '');
-  } else {
-    isOn = identity?.key === `library:${record.trackId}`;
-  }
-  if (isOn) {
+  if (record.kind === 'played' || isOn) {
     return null;
   }
   return (
@@ -145,6 +109,8 @@ export function SoundDraftLine() {
     isYours,
     savedFor,
     target,
+    place,
+    isDraftsTab,
     bringBack,
     keep,
     keepForRecord,
@@ -203,6 +169,17 @@ export function SoundDraftLine() {
       </>
     );
   }
+  // What plays is said only where it is so: the draft wherever it plays,
+  // the sound from before while the draft's record plays. Another record
+  // playing its own sound was announced as "Hearing your sound from before"
+  // with the other album's name (Ivan, 2026-12-19: "solo muéstralo cuando
+  // esté en ese álbum"). Then the draft waits, unsaved, on its own tab.
+  const isAway = place === 'away';
+  if (hearing === 'other' || (hearing === 'before' && isAway)) {
+    return isAway && !isDraftsTab ? null : (
+      <SoundDraftUnsaved name={kept.profile.name} />
+    );
+  }
   return (
     <div className="sound-chat__draft">
       <p className="sound-chat__draft-what">
@@ -255,6 +232,56 @@ export function SoundDraftLine() {
               : t('soundChat.draft.keepHint')
           }
           disabled={working || hearing !== 'draft'}
+          onClick={target ? keepForRecord : keep}
+        >
+          <MenuIcon name="save" />
+          {t(target ? KEEP_WORD[target.kind] : 'soundChat.draft.keep')}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * A draft kept and not playing: another sound took its place, and it is not
+ * saved. Said as that, with a key to hear it again and its Keep, which
+ * saves it without putting it on (`keepSoundDraftFor`).
+ */
+function SoundDraftUnsaved({ name }: { name: string }) {
+  const { t } = useTranslation();
+  const { kept, working, target, keepFor, keep, keepForRecord, playAgain } =
+    useSoundDraftActions();
+  if (kept?.kind !== 'draft') {
+    return null;
+  }
+  return (
+    <div className="sound-chat__draft is-unsaved">
+      <p className="sound-chat__draft-what">
+        <span className="sound-chat__draft-lamp" aria-hidden="true" />
+        <strong>{t('soundChat.draft.unsaved')}</strong>
+        <span className="sound-chat__draft-name">{name}</span>
+      </p>
+      <small>{t('soundChat.draft.unsavedNote')}</small>
+      <div className="sound-chat__draft-keys">
+        <button
+          type="button"
+          className="button small subtle"
+          title={t('soundChat.draft.playThisHint')}
+          disabled={working}
+          onClick={() => playAgain(kept.profile, keepFor)}
+        >
+          <MenuIcon name="play" />
+          {t('soundChat.draft.hearAgain')}
+        </button>
+        <button
+          type="button"
+          className="button small sound-chat__draft-keep"
+          title={
+            target
+              ? `${target.name}: ${t(KEEP_HINT[target.kind])}`
+              : t('soundChat.draft.keepHint')
+          }
+          disabled={working}
           onClick={target ? keepForRecord : keep}
         >
           <MenuIcon name="save" />

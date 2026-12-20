@@ -48,14 +48,23 @@ export interface ISoundAsked {
   again: boolean;
 }
 
+/**
+ * What the member hears while a draft is kept: the draft, the sound from
+ * before the chat, or neither - another record's own sound, or a preset
+ * picked from a list. Told from "before" by what plays, not by the draft
+ * having stopped: an album with a sound of its own put that on, and the line
+ * said "Hearing your sound from before" over it (Ivan, 2026-12-19).
+ */
+export type TSoundHearing = 'draft' | 'before' | 'other';
+
 interface ISoundChatState {
   /** The chat's pane is out: beside the DSP page, and beside the Library
    * (`SoundChatColumn.tsx`). */
   open: boolean;
   /** What a draft or a Bring back left playing; none before the first draft. */
   kept?: TSoundKept;
-  /** Which of the two the member is hearing, while a draft is kept. */
-  hearing: 'draft' | 'before';
+  /** What the member is hearing, while a draft is kept. */
+  hearing: TSoundHearing;
   /** The name the last draft was saved under, until the next draft. */
   savedAs?: string;
   /** The record it was kept for, where it was kept for one (`soundKeep.ts`). */
@@ -256,8 +265,7 @@ export const setSoundKeepFor = (keepFor: TSoundKeepFor | undefined) => {
   listeners.forEach((listener) => listener());
 };
 
-export const setSoundHearing = (hearing: 'draft' | 'before') =>
-  set({ hearing });
+export const setSoundHearing = (hearing: TSoundHearing) => set({ hearing });
 
 /** One more reference on the message being written. */
 export const pinSoundReference = (pin: ISoundPin) =>

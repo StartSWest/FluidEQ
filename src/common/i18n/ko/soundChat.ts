@@ -30,6 +30,11 @@ const soundChat = {
   'soundChat.draft.bringBackHint': '채팅 전의 소리로 되돌립니다',
   'soundChat.draft.hearBefore': '이전',
   'soundChat.draft.hearDraft': '초안',
+  'soundChat.draft.hearAgain': '듣기',
+  'soundChat.draft.onNow': '지금 재생 중',
+  'soundChat.draft.unsaved': '저장되지 않은 초안',
+  'soundChat.draft.unsavedNote':
+    '지금은 다른 소리가 재생 중입니다. 초안을 다시 듣거나 유지하세요.',
   'soundChat.draft.compare': '비교',
   'soundChat.draft.kept': '{name}(으)로 저장됨',
   'soundChat.draft.keptWhere': '내 프리셋에 있음',

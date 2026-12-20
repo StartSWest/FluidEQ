@@ -396,6 +396,18 @@ $sound-chat-page-min: 560px;
     }
   }
 
+  // A draft kept that is not what plays: the line stays, quieter - no tint,
+  // and its lamp out, a ring where the lit one is a dot.
+  &.is-unsaved {
+    background: none;
+
+    .sound-chat__draft-lamp {
+      box-sizing: border-box;
+      border: 1.5px solid $sound-draft-ink;
+      background: none;
+    }
+  }
+
   // Under "now plays with this album" while another record plays: why the
   // member's own sound is the one heard now. Its own line, quiet.
   .sound-chat__draft-meanwhile {

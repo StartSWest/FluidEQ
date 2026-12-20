@@ -7,7 +7,7 @@
  * landing over it (Ivan, 2026-12-11: "no album song is set and no preset on
  * top").
  */
-import type { ISoundProfile } from 'common/soundChat/soundChat';
+import { SOUND_DRAFT_ID, type ISoundProfile } from 'common/soundChat/soundChat';
 import { songsOfKept } from 'renderer/soundChat/soundKeepFor';
 import { keepSoundDraftFor } from 'renderer/soundChat/soundKeep';
 
@@ -31,6 +31,11 @@ jest.mock('renderer/dsp/recordPresets', () => ({
 jest.mock('renderer/dsp/userDspPresets', () => ({
   removeUserDspPreset: () => mockStep('the draft gone')(),
 }));
+/** The rack playing: the draft, unless a case says another record's. */
+let mockPlaying = SOUND_DRAFT_ID;
+jest.mock('renderer/dsp/store', () => ({
+  readDspSettings: () => ({ presetId: mockPlaying }),
+}));
 jest.mock('renderer/audio/songSoundSession', () => ({
   readSongSoundParts: () => ({ songs: true, albums: true }),
   songSoundPicked: () => mockStep('the playing song asked again')(),
@@ -42,6 +47,7 @@ jest.mock('renderer/utils/songSoundApi', () => ({
 const queryLibrary = jest.fn(() => Promise.resolve(['t1', 't2']));
 beforeEach(() => {
   mockCalls.length = 0;
+  mockPlaying = SOUND_DRAFT_ID;
   window.electron = {
     ipcRenderer: { queryLibrary },
   } as unknown as typeof window.electron;
@@ -64,6 +70,25 @@ it('puts their own sound back before the album has its preset', async () => {
     'the playing song asked again',
   ]);
   expect(kept.keptFor).toEqual(album);
+});
+
+it("leaves another record's own sound playing when the draft was not", async () => {
+  // Kept from the line over the chat while another album plays its own
+  // sound (Ivan, 2026-12-19): putting the member's sound back there would
+  // take that album's away. The case above is its control.
+  mockPlaying = 'user-chain:abbey-road';
+  await keepSoundDraftFor(
+    { ...album, kind: 'album' },
+    { settings: {} } as unknown as ISoundProfile,
+    {} as never,
+    {} as never,
+  );
+  expect(mockCalls).toEqual([
+    'the preset kept',
+    'given to the album',
+    'the draft gone',
+    'the playing song asked again',
+  ]);
 });
 
 it('finds the songs of what it was kept for, to play them', async () => {
