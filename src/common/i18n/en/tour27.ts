@@ -363,8 +363,10 @@ const tour27 = {
   'tour.v27.getPlus.appsLine':
     'The same Plus plays in FluidEQ and FluidWallpapers, on every computer you sign in to.',
   'tour.v27.getPlus.joins': 'Joins Plus on its date',
-  'tour.v27.getPlus.note':
-    'New to Plus? Try it free for {days} days, no card. Credits keep one scene or look for good.',
+  'tour.v27.getPlus.trial':
+    'New to Plus? Try it free for {days} days, no card.',
+  'tour.v27.getPlus.credits':
+    'Credits keep one scene or look for good.',
 } as const;
 
 export default tour27;

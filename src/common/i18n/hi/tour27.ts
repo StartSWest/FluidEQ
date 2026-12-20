@@ -357,8 +357,10 @@ const tour27 = {
   'tour.v27.getPlus.appsLine':
     'वही Plus FluidEQ और FluidWallpapers में चलता है, हर उस कंप्यूटर पर जहाँ आप साइन इन करते हैं।',
   'tour.v27.getPlus.joins': 'अपनी तारीख़ पर Plus में शामिल',
-  'tour.v27.getPlus.note':
-    'Plus पहली बार? {days} दिन मुफ़्त, कोई कार्ड नहीं। क्रेडिट एक सीन या लुक हमेशा के लिए रखता है।',
+  'tour.v27.getPlus.trial':
+    'Plus पहली बार? {days} दिन मुफ़्त, कोई कार्ड नहीं।',
+  'tour.v27.getPlus.credits':
+    'क्रेडिट एक सीन या लुक हमेशा के लिए रखता है।',
 } as const;
 
 export default tour27;

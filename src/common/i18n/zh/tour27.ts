@@ -345,8 +345,10 @@ const tour27 = {
   'tour.v27.getPlus.appsLine':
     '同一个 Plus 可在 FluidEQ 和 FluidWallpapers 中使用，在你登录的每台电脑上都可以。',
   'tour.v27.getPlus.joins': '到日期即加入 Plus',
-  'tour.v27.getPlus.note':
-    '第一次用 Plus？免费试用 {days} 天，无需银行卡。点数可以永久保留一个场景或外观。',
+  'tour.v27.getPlus.trial':
+    '第一次用 Plus？免费试用 {days} 天，无需银行卡。',
+  'tour.v27.getPlus.credits':
+    '点数可以永久保留一个场景或外观。',
 } as const;
 
 export default tour27;

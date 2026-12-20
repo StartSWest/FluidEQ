@@ -199,6 +199,9 @@ export default function GetPlusSlide({ actions }: { actions: ISlideActions }) {
   const { t } = useTranslation();
   // The free week, said beside the button (2026-12-15: "make sure to mention
   // get plus free trial 7 days no card"), its length the server's once known.
+  // A small grey note at the row's far end went unseen (2026-12-20: "lo que
+  // te pedí de que se viera más"): it is a bold accent tag of its own right
+  // after the buttons, and only the credits line stays a quiet note.
   const days = usePlusTrial()?.days ?? TRIAL_DAYS_DEFAULT;
   return (
     <div className="tour-slide tour-getplus">
@@ -242,8 +245,12 @@ export default function GetPlusSlide({ actions }: { actions: ISlideActions }) {
         >
           {t('tour.v27.store.open')}
         </button>
+        <span className="tour-getplus__trial">
+          <Glyph name="gift" className="tour-getplus__trial-glyph" />
+          {t('tour.v27.getPlus.trial', { days })}
+        </span>
         <span className="tour-getplus__note">
-          {t('tour.v27.getPlus.note', { days })}
+          {t('tour.v27.getPlus.credits')}
         </span>
       </div>
     </div>

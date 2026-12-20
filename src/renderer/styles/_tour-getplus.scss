@@ -279,8 +279,34 @@ $point-mark: calc(var(--tour-unit) * 1.5);
   gap: calc(var(--tour-unit) * 0.7);
 }
 
+// The free week, the signed-out offer's tag (`.signed-out__plus-trial`) at
+// the slide's scale: bold, in the accent, on its light ground and edge, so it
+// is read with the button it belongs to.
+.tour-getplus__trial {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--tour-unit) * 0.45);
+  max-width: 100%;
+  padding: calc(var(--tour-unit) * 0.35) calc(var(--tour-unit) * 0.85);
+  border: 1px solid color-mix(in oklab, #{$text-accent} 60%, transparent);
+  border-radius: $radius-pill;
+  background: color-mix(in oklab, #{$text-accent} 20%, transparent);
+  color: $text-accent;
+  font-size: calc(var(--tour-unit) * 1.05);
+  font-weight: $weight-bold;
+  line-height: 1.35;
+}
+
+.tour-getplus__trial-glyph {
+  flex: none;
+  width: 1.15em;
+  height: 1.15em;
+}
+
+// The credits line: a quiet caption on a row of its own under the buttons,
+// so it never ends up alone at the far right of a wrapped row.
 .tour-getplus__note {
-  margin-inline-start: auto;
+  flex-basis: 100%;
   color: $text-muted;
   font-size: calc(var(--tour-unit) * 0.85);
 }
@@ -319,9 +345,5 @@ $point-mark: calc(var(--tour-unit) * 1.5);
 
   .tour-getplus__points {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .tour-getplus__note {
-    margin-inline-start: 0;
   }
 }
