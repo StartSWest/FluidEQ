@@ -229,7 +229,8 @@ const MakerDrawing = () => {
             durationMs={model.effectiveDurationMs}
             viewportStartMs={VIEW_START_MS}
             viewportDurationMs={model.visibleViewDurationMs}
-            playheadMs={HELP_PLAYHEAD_MS}
+            playhead={PLAYHEAD}
+            heldPlayheadMs={undefined}
             waveform={HELP_MAKER_PROJECT.analysis.waveform}
             notes={HELP_MAKER_PROJECT.melody.notes}
             minimumViewportMs={model.minimumViewDurationMs}

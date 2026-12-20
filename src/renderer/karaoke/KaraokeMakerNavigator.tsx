@@ -7,20 +7,34 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import {
   KeyboardEvent,
   PointerEvent as ReactPointerEvent,
-  useCallback,
   useEffect,
+  useLayoutEffect,
   useRef,
+  useState,
 } from 'react';
 import { IKaraokeMakerNote } from '../../common/karaoke/makerProject';
+import { createFramePainter } from '../utils/framePainter';
 import KaraokeMakerToolIcon from './KaraokeMakerToolIcon';
-import { readAccent, readAccentLight } from '../utils/theme';
-import { inkForSide } from './karaokeCanvasInk';
+import type { IKaraokeLiveValue } from './karaokeLiveValue';
+import {
+  createNavigatorSongLayer,
+  karaokeMakerViewportGeometry,
+  paintNavigatorFrame,
+  readNavigatorInks,
+} from './makerNavigatorPaint';
 
 interface IKaraokeMakerNavigatorProps {
   durationMs: number;
   viewportStartMs: number;
   viewportDurationMs: number;
-  playheadMs: number;
+  /**
+   * The playhead as it moves: read in each repaint and repainted on each of
+   * its ticks without React, as the editor's canvas does. As a number prop
+   * it rendered the strip, and drew the whole song again, on every tick.
+   */
+  playhead: IKaraokeLiveValue<number>;
+  /** Where a scrub audition holds the line instead, while one runs. */
+  heldPlayheadMs: number | undefined;
   waveform?: readonly number[];
   notes: readonly IKaraokeMakerNote[];
   minimumViewportMs: number;
@@ -61,24 +75,6 @@ export const karaokeMakerViewportStart = (
 ): number =>
   clamp(requestedStartMs, 0, Math.max(0, durationMs - viewportDurationMs));
 
-const karaokeMakerViewportGeometry = (
-  width: number,
-  durationMs: number,
-  viewportStartMs: number,
-  viewportDurationMs: number,
-) => {
-  const viewportWidth = Math.min(
-    width,
-    Math.max(24, (viewportDurationMs / durationMs) * width),
-  );
-  const viewportLeft = clamp(
-    (viewportStartMs / durationMs) * width,
-    0,
-    Math.max(0, width - viewportWidth),
-  );
-  return { viewportLeft, viewportWidth };
-};
-
 export const karaokeMakerResizedViewport = (
   edge: 'start' | 'end',
   requestedEdgeMs: number,
@@ -118,7 +114,8 @@ const KaraokeMakerNavigator = ({
   durationMs,
   viewportStartMs,
   viewportDurationMs,
-  playheadMs,
+  playhead,
+  heldPlayheadMs,
   waveform,
   notes,
   minimumViewportMs,
@@ -136,7 +133,12 @@ const KaraokeMakerNavigator = ({
   const dragRef = useRef<IKaraokeMakerNavigatorDrag | undefined>(undefined);
   const maximumStartMs = Math.max(0, durationMs - viewportDurationMs);
 
-  const draw = useCallback(() => {
+  const [songLayer] = useState(() =>
+    createNavigatorSongLayer(() => document.createElement('canvas')),
+  );
+  // The paint reads what is current when it runs, so one painter, one
+  // observer and one playhead subscription serve the life of the strip.
+  const paint = () => {
     const canvas = canvasRef.current;
     if (!canvas) {
       return;
@@ -155,168 +157,78 @@ const KaraokeMakerNavigator = ({
     if (!context) {
       return;
     }
-    context.setTransform(ratio, 0, 0, ratio, 0, 0);
-    context.clearRect(0, 0, width, height);
-
-    // No floor and no section lines (Ivan, 2026-11-15: "improve this too,
-    // no background"): the wave and the notes stand on the Maker's own card,
-    // as the pitch strip's notes do.
-
-    if (waveform?.length) {
-      const middle = height * 0.47;
-      const amplitude = height * 0.27;
-      const waveformGradient = context.createLinearGradient(0, 0, width, 0);
-      waveformGradient.addColorStop(
-        0,
-        readAccent(0.42, 'rgba(49, 214, 203, .42)'),
-      );
-      waveformGradient.addColorStop(
-        0.55,
-        readAccent(0.65, 'rgba(82, 233, 220, .65)'),
-      );
-      // All three stops in the accent: the violet the far end had was a hue
-      // of its own that no theme and no palette ever set.
-      waveformGradient.addColorStop(
-        1,
-        readAccentLight(0.42, 'rgba(180, 246, 250, .42)'),
-      );
-      context.strokeStyle = waveformGradient;
-      context.lineWidth = 1;
-      context.beginPath();
-      for (let x = 0; x < width; x += 1) {
-        const index = Math.min(
-          waveform.length - 1,
-          Math.floor((x / Math.max(1, width - 1)) * waveform.length),
-        );
-        const value = clamp(Math.abs(waveform[index] ?? 0), 0, 1);
-        const y = middle - value * amplitude;
-        if (x === 0) {
-          context.moveTo(x, y);
-        } else {
-          context.lineTo(x, y);
-        }
-      }
-      for (let x = width - 1; x >= 0; x -= 1) {
-        const index = Math.min(
-          waveform.length - 1,
-          Math.floor((x / Math.max(1, width - 1)) * waveform.length),
-        );
-        const value = clamp(Math.abs(waveform[index] ?? 0), 0, 1);
-        context.lineTo(x, middle + value * amplitude);
-      }
-      context.closePath();
-      context.globalAlpha = 0.34;
-      context.fillStyle = waveformGradient;
-      context.fill();
-      context.globalAlpha = 1;
-      context.stroke();
-    }
-
-    notes.forEach((note) => {
-      const left = (note.startMs / durationMs) * width;
-      const right = (note.endMs / durationMs) * width;
-      // A free note is faint on the strip too, the way it is hollow on the
-      // canvas: the strip is how a whole song is read at a glance, and a
-      // stretch nobody is scored on should look like one.
-      let tick = readAccent(0.68, 'rgba(54, 225, 213, .68)');
-      if (note.kind === 'golden') {
-        tick = inkForSide('rgba(255, 207, 87, .78)');
-      } else if (note.kind === 'free') {
-        tick = readAccent(0.26, 'rgba(54, 225, 213, .26)');
-      }
-      context.fillStyle = tick;
-      context.fillRect(left, height - 5, Math.max(1, right - left), 2);
-    });
-
+    const inks = readNavigatorInks();
     const { viewportLeft, viewportWidth } = karaokeMakerViewportGeometry(
       width,
       durationMs,
       viewportStartMs,
       viewportDurationMs,
     );
-    // What is off screen is faded, not veiled: a veil over no floor would
-    // paint one. Taking alpha away from what is already drawn fades it on
-    // whatever stands behind the canvas.
-    context.save();
-    context.globalCompositeOperation = 'destination-out';
-    context.fillStyle = 'rgba(0, 0, 0, 0.55)';
-    context.fillRect(0, 0, viewportLeft, height);
-    context.fillRect(
-      viewportLeft + viewportWidth,
-      0,
-      Math.max(0, width - viewportLeft - viewportWidth),
+    paintNavigatorFrame(context, {
+      width,
       height,
-    );
-    context.restore();
-
-    const viewportGradient = context.createLinearGradient(
+      ratio,
+      // The wave and the notes, drawn only when they change: see
+      // `makerNavigatorPaint.ts` for what drawing them each time cost.
+      song: songLayer({
+        width,
+        height,
+        ratio,
+        durationMs,
+        waveform,
+        notes,
+        inks,
+      }),
       viewportLeft,
-      0,
-      viewportLeft + viewportWidth,
-      0,
-    );
-    viewportGradient.addColorStop(
-      0,
-      readAccent(0.27, 'rgba(26, 187, 186, .27)'),
-    );
-    viewportGradient.addColorStop(
-      0.5,
-      readAccent(0.18, 'rgba(54, 232, 216, .18)'),
-    );
-    viewportGradient.addColorStop(
-      1,
-      readAccent(0.24, 'rgba(79, 230, 239, .24)'),
-    );
-    // The window onto the editor, flat: its edge and its fill, no glow round
-    // it or its grips (the window's drawings lost theirs, 2026-09-26/27).
-    context.fillStyle = viewportGradient;
-    context.strokeStyle = readAccentLight(0.98, 'rgba(132, 255, 245, .98)');
-    context.lineWidth = 2;
-    context.beginPath();
-    context.roundRect(viewportLeft, 2, viewportWidth, height - 4, 6);
-    context.fill();
-    context.stroke();
-
-    [viewportLeft, viewportLeft + viewportWidth].forEach((edgeX) => {
-      context.fillStyle = readAccentLight(1, '#bafff8');
-      context.beginPath();
-      context.roundRect(edgeX - 3, height / 2 - 10, 6, 20, 3);
-      context.fill();
-      context.fillStyle = readAccent(
-        0.55,
-        readAccent(0.55, 'rgba(0, 229, 207, 0.55)'),
-      );
-      context.fillRect(edgeX - 0.6, height / 2 - 5, 1.2, 10);
+      viewportWidth,
+      playheadX: clamp(
+        ((heldPlayheadMs ?? playhead.read()) / durationMs) * width,
+        0,
+        width,
+      ),
+      inks,
     });
+  };
+  const paintRef = useRef(paint);
+  paintRef.current = paint;
+  // One paint in the next frame that is due, however many reasons ask.
+  const [painter] = useState(() =>
+    createFramePainter(() => paintRef.current()),
+  );
+  useEffect(() => () => painter.cancel(), [painter]);
 
-    // The editor's playhead, in the same accent and with no glow; it was a
-    // pink of its own here, against the cyan one right above it.
-    const playheadX = clamp((playheadMs / durationMs) * width, 0, width);
-    context.strokeStyle = readAccent(1, '#4fe6ef');
-    context.lineWidth = 1.5;
-    context.beginPath();
-    context.moveTo(playheadX, 3);
-    context.lineTo(playheadX, height - 3);
-    context.stroke();
+  // Drawn before the first frame it is seen in, not one frame after.
+  useLayoutEffect(() => {
+    paintRef.current();
+  }, []);
+
+  // Something it draws changed.
+  useEffect(() => {
+    painter.request();
   }, [
+    painter,
     durationMs,
+    heldPlayheadMs,
     notes,
-    playheadMs,
     viewportDurationMs,
     viewportStartMs,
     waveform,
   ]);
 
+  useEffect(() => playhead.subscribe(painter.request), [painter, playhead]);
+
+  // One observer for the life of the strip. It was made again whenever the
+  // drawing changed - each scroll step and each playhead tick - and a new
+  // observer reports at once, so every one of them drew the strip twice.
   useEffect(() => {
-    draw();
     const canvas = canvasRef.current;
     if (!canvas || typeof ResizeObserver === 'undefined') {
       return undefined;
     }
-    const observer = new ResizeObserver(draw);
+    const observer = new ResizeObserver(painter.request);
     observer.observe(canvas);
     return () => observer.disconnect();
-  }, [draw]);
+  }, [painter]);
 
   const positionFromPointer = (
     event: ReactPointerEvent<HTMLCanvasElement>,

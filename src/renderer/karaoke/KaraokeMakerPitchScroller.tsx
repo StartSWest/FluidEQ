@@ -7,7 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import {
   KeyboardEvent,
   PointerEvent as ReactPointerEvent,
-  useCallback,
+  memo,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -30,6 +30,7 @@ import {
   pitchWindowSpan,
   resizePitchWindow,
 } from './makerPitchView';
+import { createFramePainter } from '../utils/framePainter';
 import { readAccent, readAccentLight } from '../utils/theme';
 import { inkForSide } from './karaokeCanvasInk';
 
@@ -138,7 +139,9 @@ const KaraokeMakerPitchScroller = ({
   const [hoverEdge, setHoverEdge] = useState<TPitchWindowEdge | undefined>();
   const span = pitchWindowSpan(pitchWindow);
 
-  const draw = useCallback(() => {
+  // The paint reads what is current when it runs, so one painter and one
+  // observer serve the life of the strip.
+  const paint = () => {
     const canvas = canvasRef.current;
     if (!canvas) {
       return;
@@ -166,6 +169,16 @@ const KaraokeMakerPitchScroller = ({
     // in miniature, so where the window sits says what it shows.
     const rowHeight = Math.max(1, Math.min(2, height / FULL_SPAN));
     const length = Math.max(1, durationMs);
+    // What is off screen is faint, where the song strip dims it under a
+    // veil: with no floor, a veil would draw the floor back. Read once for
+    // a paint, not once for each note.
+    const ticksAt = (strength: number) => ({
+      plain: readAccent(0.85 * strength, 'rgba(54, 225, 213, .85)'),
+      golden: inkForSide(`rgba(255, 207, 87, ${0.85 * strength})`),
+      free: readAccent(0.3 * strength, 'rgba(54, 225, 213, .3)'),
+    });
+    const shownTicks = ticksAt(1);
+    const hiddenTicks = ticksAt(0.4);
     notes.forEach((note) => {
       const midi = Math.min(
         MAX_NOTE_MIDI,
@@ -174,16 +187,14 @@ const KaraokeMakerPitchScroller = ({
       const y = ((MAX_NOTE_MIDI - midi) / FULL_SPAN) * height;
       const left = 2 + (note.startMs / length) * (width - 4);
       const right = 2 + (note.endMs / length) * (width - 4);
-      // What is off screen is faint, where the song strip dims it under a
-      // veil: with no floor, a veil would draw the floor back.
       const isShown =
         midi >= pitchWindow.lowMidi && midi <= pitchWindow.highMidi;
-      const strength = isShown ? 1 : 0.4;
-      let tick = readAccent(0.85 * strength, 'rgba(54, 225, 213, .85)');
+      const ticks = isShown ? shownTicks : hiddenTicks;
+      let tick = ticks.plain;
       if (note.kind === 'golden') {
-        tick = inkForSide(`rgba(255, 207, 87, ${0.85 * strength})`);
+        tick = ticks.golden;
       } else if (note.kind === 'free') {
-        tick = readAccent(0.3 * strength, 'rgba(54, 225, 213, .3)');
+        tick = ticks.free;
       }
       context.fillStyle = tick;
       context.fillRect(
@@ -222,23 +233,38 @@ const KaraokeMakerPitchScroller = ({
       context.fillStyle = readAccent(0.55, 'rgba(0, 229, 207, 0.55)');
       context.fillRect(width / 2 - 4, edgeY - 0.6, 8, 1.2);
     });
-  }, [durationMs, notes, pitchWindow]);
+  };
+  const paintRef = useRef(paint);
+  paintRef.current = paint;
+  // One paint in the next frame that is due, however many reasons ask.
+  const [painter] = useState(() =>
+    createFramePainter(() => paintRef.current()),
+  );
+  useEffect(() => () => painter.cancel(), [painter]);
 
+  // Drawn before the first frame it is seen in, not one frame after.
   useLayoutEffect(() => {
-    draw();
-  }, [draw]);
+    paintRef.current();
+  }, []);
+
+  // Something it draws changed.
+  useEffect(() => {
+    painter.request();
+  }, [painter, durationMs, notes, pitchWindow]);
 
   // Redrawn at its new size whenever the strip is resized: the grid's height
-  // follows the window, and a canvas keeps the pixels it was drawn at.
+  // follows the window, and a canvas keeps the pixels it was drawn at. One
+  // observer for the life of the strip: made again with each new drawing it
+  // reported at once, and every step of a pitch scroll drew the strip twice.
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas || typeof ResizeObserver === 'undefined') {
       return undefined;
     }
-    const observer = new ResizeObserver(() => draw());
+    const observer = new ResizeObserver(painter.request);
     observer.observe(canvas);
     return () => observer.disconnect();
-  }, [draw]);
+  }, [painter]);
 
   // Through a ref so one listener serves the life of the strip; see
   // `useCanvasWheel.ts` for why a wheel that cancels must be attached by hand.
@@ -386,4 +412,4 @@ const KaraokeMakerPitchScroller = ({
   );
 };
 
-export default KaraokeMakerPitchScroller;
+export default memo(KaraokeMakerPitchScroller);

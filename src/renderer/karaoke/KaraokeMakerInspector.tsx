@@ -4,6 +4,7 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
+import { memo } from 'react';
 import { useTranslation } from '../utils/I18nContext';
 import useKaraokeMakerProject from './useKaraokeMakerProject';
 
@@ -82,4 +83,4 @@ const KaraokeMakerInspector = ({
   );
 };
 
-export default KaraokeMakerInspector;
+export default memo(KaraokeMakerInspector);

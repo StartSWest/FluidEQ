@@ -9,22 +9,14 @@ import KaraokeMakerTimingSliders from './KaraokeMakerTimingSliders';
 import makerNoticeLingerSeconds from './makerNoticeLinger';
 import KaraokeMakerWordInspector from './KaraokeMakerWordInspector';
 import KaraokeMakerSelectionInfo from './KaraokeMakerSelectionInfo';
-import KaraokeMakerEditTools from './KaraokeMakerEditTools';
-import KaraokeMakerStems from './KaraokeMakerStems';
-import KaraokeMakerAnalysisTools from './KaraokeMakerAnalysisTools';
-import KaraokeMakerSpeechMemoryPanel from './KaraokeMakerSpeechMemoryPanel';
-import {
-  KARAOKE_AUTOMATIC_DETECTOR_UI_ENABLED,
-  writeKaraokeWhisperMemorySettings,
-} from './makerAi';
+import { KARAOKE_AUTOMATIC_DETECTOR_UI_ENABLED } from './makerAi';
 import makerProgressView from './makerProgressView';
-import KaraokeMakerToolbar from './KaraokeMakerToolbar';
 import KaraokeMakerWizard from './KaraokeMakerWizard';
 import {
   karaokeMakerLyricSyncKind,
   karaokeMakerLyricSyncPlan,
 } from '../../common/karaoke/makerProject';
-import KaraokeMakerHeader from './KaraokeMakerHeader';
+import KaraokeMakerViewHeader from './KaraokeMakerViewHeader';
 import KaraokeMakerNavigator from './KaraokeMakerNavigator';
 import KaraokeMakerPitchScroller from './KaraokeMakerPitchScroller';
 import KaraokeMakerCaptureCoach from './KaraokeMakerCaptureCoach';
@@ -75,6 +67,13 @@ interface IKaraokeMakerViewProps extends Pick<
  * the capture coach, selection panel, live preview, command dock, progress
  * panels, notices and dialogs. Holds no state and runs no hooks; everything
  * it shows comes from the editor and the tools.
+ *
+ * It is rendered on every step of a scroll or a zoom, because where the
+ * editor is looking is the Maker's state. So what a scroll does not change
+ * is kept out of that render: the header and its toolbar keep their elements
+ * (`KaraokeMakerViewHeader`), and the pitch strip, the capture coach, the
+ * preview and the inspector are memoised, so each takes only props that
+ * stay the same function or value between two renders.
  */
 const KaraokeMakerView = ({
   editor,
@@ -104,29 +103,21 @@ const KaraokeMakerView = ({
     project,
     commit,
     undo,
-    redo,
     canUndo,
-    canRedo,
     restoreToast,
     dismissRestoreToast,
     translationLanguage,
-    setTranslationLanguage,
-    translationLanguages,
     addTranslation,
-    removeTranslation,
     translationMismatch,
     tokens,
     selection,
     setSelection,
     selectedNoteIds,
     setSelectedNoteIds,
-    copiedNotes,
     viewStartMs,
     followViewport,
-    timingScope,
-    setTimingScope,
     previewOpen,
-    setPreviewOpen,
+    togglePreviewOpen,
     previewTextSize,
     setPreviewTextSize,
     previewHeight,
@@ -142,7 +133,6 @@ const KaraokeMakerView = ({
     lyricsDraftChanged,
     lyricsDraftTarget,
     lyricFollowRequestKey,
-    wordShiftMs,
     destructiveAction,
     setDestructiveAction,
     lineEntryMode,
@@ -169,23 +159,15 @@ const KaraokeMakerView = ({
     downloadProgress,
     analysisError,
     analysisRetry,
-    analysisFile,
-    exportOpen,
-    setExportOpen,
-    toolPanel,
-    setToolPanel,
     noticeEntry,
     setNoticeEntry,
-    setNotice,
     whisperConsentOpen,
     setWhisperConsentOpen,
-    whisperSession,
     canvasRef,
     canvasHostRef,
     vocalStemInputRef,
     projectInputRef,
     lyricsInputRef,
-    toolsRef,
     gesture,
     prepareAfterWhisperRef,
     lyricsWorkflowActiveRef,
@@ -203,9 +185,7 @@ const KaraokeMakerView = ({
     selectedNote,
     selectedNoteToken,
     selectedTokenTimingControls,
-    canShiftFromWord,
     previewSong,
-    shiftTimeline,
     followPlayhead,
     moveViewport,
     onCanvasPointerDown,
@@ -223,7 +203,6 @@ const KaraokeMakerView = ({
   const {
     clearLyrics,
     clearNotes,
-    openLyricsEditor,
     restoreOriginal,
     selectLyricsFile,
     ignoreGuidedLine,
@@ -231,23 +210,14 @@ const KaraokeMakerView = ({
     recordLineEntry,
     selectGuidedLine,
     applySyllableSplit,
-    copySelectedNotes,
     deleteSelection,
     detachSelectedNotes,
-    pasteCopiedNotes,
-    splitNote,
     splitSelectedLyricsWord,
     toggleSyllableCutPoint,
-    saveStem,
-    removeBackground,
-    isSeparating,
-    effectiveInstrumental,
-    stemVocalsFile,
     wizardOpen,
     setWizardOpen,
     wizardStep,
     wizardDone,
-    exportProject,
     openProject,
     selectVocalStem,
     auditionLyricsToken,
@@ -259,19 +229,12 @@ const KaraokeMakerView = ({
     startLineEntrySync,
     stopLineEntryRecording,
     toggleHandPanMode,
-    toggleLineEntryMode,
-    toggleNoteEditMode,
-    toggleToolPanel,
-    releaseWhisperNow,
-    requestWhisper,
-    runBasicPitch,
     runWhisper,
     runWizard,
     replaceLyrics,
     cancelCurrentWork,
     dismissAnalysisError,
     retryAnalysis,
-    isModelWorking,
     lineCaptureState,
     captureGuideLine,
     captureGuideNextLine,
@@ -327,79 +290,6 @@ const KaraokeMakerView = ({
     />
   );
 
-  const editTools = (
-    <KaraokeMakerEditTools
-      isRecordingLines={lineEntryMode}
-      onToggleRecordLines={toggleLineEntryMode}
-      noteEditMode={noteEditMode}
-      onToggleNoteEditMode={toggleNoteEditMode}
-      canCopyNotes={selection?.kind === 'note'}
-      onCopyNotes={copySelectedNotes}
-      canPasteNotes={copiedNotes.length > 0}
-      onPasteNotes={pasteCopiedNotes}
-      canSplitNote={Boolean(selectedNote)}
-      onSplitNote={splitNote}
-      canDelete={Boolean(selection)}
-      onDelete={deleteSelection}
-    />
-  );
-
-  const speechMemoryStatusKey = (() => {
-    if (whisperSession.inMemory) {
-      return 'karaoke.maker.speechMemoryReady';
-    }
-    return whisperSession.downloaded
-      ? 'karaoke.maker.speechMemoryCached'
-      : 'karaoke.maker.speechMemoryMissing';
-  })();
-
-  const advancedAnalysisTools = (
-    <>
-      {/*
-        The waves themselves live in the editor's timeline, on the shared time
-        axis; this popover keeps the housekeeping — saving a stem to disk and
-        the guide-vocal level.
-      */}
-      <KaraokeMakerStems
-        instrumental={effectiveInstrumental}
-        vocals={stemVocalsFile}
-        playhead={playhead}
-        durationMs={effectiveDurationMs}
-        onSeek={onSeek}
-        isPlaying={isPlaying}
-        onPlay={onPlay}
-        onPause={onPause}
-        stemFocus={stemFocus}
-        onFocusStem={onFocusStem}
-        backingBlend={backingBlend}
-        onBackingBlend={onBackingBlend}
-        vocalLevel={vocalLevel}
-        onVocalLevel={onVocalLevel}
-        onSave={saveStem}
-      />
-      <KaraokeMakerAnalysisTools
-        isAnalysing={analysisProgress !== undefined || isSeparating}
-        onDetectLyrics={() =>
-          requestWhisper(false, true).catch(() => undefined)
-        }
-        onDetectMelody={() => runBasicPitch().catch(() => undefined)}
-        onRebuild={() => requestWhisper(true).catch(() => undefined)}
-        isUsingSongAudio={analysisFile === audioFile}
-        onChooseVocalStem={() => vocalStemInputRef.current?.click()}
-        onRemoveBackground={() => {
-          removeBackground().catch(() => undefined);
-        }}
-      />
-      <KaraokeMakerSpeechMemoryPanel
-        session={whisperSession}
-        statusKey={speechMemoryStatusKey}
-        isModelWorking={isModelWorking}
-        onRelease={() => releaseWhisperNow().catch(() => undefined)}
-        onSettingsChange={writeKaraokeWhisperMemorySettings}
-      />
-    </>
-  );
-
   const renderEditStatus = () => {
     if (handPanMode) {
       return (
@@ -439,52 +329,6 @@ const KaraokeMakerView = ({
     handPanMode,
     noteEditMode,
   });
-
-  const makerToolbar = (
-    <KaraokeMakerToolbar
-      advancedAnalysisTools={advancedAnalysisTools}
-      canShiftFromWord={canShiftFromWord}
-      editTools={editTools}
-      exportOpen={exportOpen}
-      exportProject={exportProject}
-      onSaveInstrumental={
-        effectiveInstrumental
-          ? () => {
-              // A plain object-URL download. The stem is already a File in
-              // memory, so there is nothing to re-encode or ask the main
-              // process for.
-              const url = URL.createObjectURL(effectiveInstrumental);
-              const link = document.createElement('a');
-              link.href = url;
-              link.download = effectiveInstrumental.name;
-              link.click();
-              URL.revokeObjectURL(url);
-            }
-          : undefined
-      }
-      handPanMode={handPanMode}
-      openLyricsEditor={openLyricsEditor}
-      project={project}
-      projectInputRef={projectInputRef}
-      removeTranslation={removeTranslation}
-      selectedToken={selectedToken}
-      setDestructiveAction={setDestructiveAction}
-      setExportOpen={setExportOpen}
-      setTimingScope={setTimingScope}
-      setToolPanel={setToolPanel}
-      setTranslationLanguage={setTranslationLanguage}
-      shiftTimeline={shiftTimeline}
-      timingScope={timingScope}
-      toggleHandPanMode={toggleHandPanMode}
-      toggleToolPanel={toggleToolPanel}
-      tokens={tokens}
-      toolPanel={toolPanel}
-      toolsRef={toolsRef}
-      translationLanguage={translationLanguage}
-      translationLanguages={translationLanguages}
-      wordShiftMs={wordShiftMs}
-    />
-  );
 
   return (
     <div
@@ -537,24 +381,26 @@ const KaraokeMakerView = ({
         accept=".lrc,.elrc,.txt,text/plain"
         onChange={selectLyricsFile}
       />
-      <KaraokeMakerHeader
-        canRedo={canRedo}
-        canUndo={canUndo}
-        commit={commit}
+      <KaraokeMakerViewHeader
+        editor={editor}
+        tools={tools}
+        audioFile={audioFile}
+        backingBlend={backingBlend}
         isFullScreen={isFullScreen}
-        isModelWorking={isModelWorking}
-        issues={issues}
+        isPlaying={isPlaying}
         onApply={onApply}
+        onBackingBlend={onBackingBlend}
         onClose={onClose}
-        onSaveToSong={songSave?.saveToSong}
-        isSavingToSong={songSave?.save.state === 'busy'}
+        onFocusStem={onFocusStem}
+        onPause={onPause}
+        onPlay={onPlay}
+        onSeek={onSeek}
         onToggleFullScreen={onToggleFullScreen}
-        project={project}
-        redo={redo}
-        setDestructiveAction={setDestructiveAction}
-        setNotice={setNotice}
-        tools={makerToolbar}
-        undo={undo}
+        onVocalLevel={onVocalLevel}
+        playhead={playhead}
+        songSave={songSave}
+        stemFocus={stemFocus}
+        vocalLevel={vocalLevel}
       />
 
       <div ref={canvasHostRef} className="karaoke-maker__canvas-host">
@@ -615,28 +461,25 @@ const KaraokeMakerView = ({
             onFit={fitPitch}
           />
         </div>
-        <KaraokeLiveValue value={playhead}>
-          {(playheadMs) => (
-            <KaraokeMakerNavigator
-              durationMs={effectiveDurationMs}
-              viewportStartMs={viewStartMs}
-              viewportDurationMs={visibleViewDurationMs}
-              playheadMs={scrubAuditionAnchorMs ?? playheadMs}
-              waveform={project.analysis.waveform}
-              notes={project.melody.notes}
-              minimumViewportMs={minimumViewDurationMs}
-              maximumViewportMs={maximumViewDurationMs}
-              follow={followViewport}
-              positionLabel={t('karaoke.maker.songPosition')}
-              followLabel={t('karaoke.lyrics.follow')}
-              resetZoomLabel={t('karaoke.maker.resetZoom')}
-              onMove={moveViewport}
-              onResize={resizeViewport}
-              onFollow={followPlayhead}
-              onResetZoom={resetLyricZoom}
-            />
-          )}
-        </KaraokeLiveValue>
+        <KaraokeMakerNavigator
+          durationMs={effectiveDurationMs}
+          viewportStartMs={viewStartMs}
+          viewportDurationMs={visibleViewDurationMs}
+          playhead={playhead}
+          heldPlayheadMs={scrubAuditionAnchorMs}
+          waveform={project.analysis.waveform}
+          notes={project.melody.notes}
+          minimumViewportMs={minimumViewDurationMs}
+          maximumViewportMs={maximumViewDurationMs}
+          follow={followViewport}
+          positionLabel={t('karaoke.maker.songPosition')}
+          followLabel={t('karaoke.lyrics.follow')}
+          resetZoomLabel={t('karaoke.maker.resetZoom')}
+          onMove={moveViewport}
+          onResize={resizeViewport}
+          onFollow={followPlayhead}
+          onResetZoom={resetLyricZoom}
+        />
       </div>
 
       <KaraokeMakerCaptureCoach
@@ -797,7 +640,7 @@ const KaraokeMakerView = ({
             onSeek={onSeek}
             onTextSize={setPreviewTextSize}
             onHeight={setPreviewHeight}
-            onToggle={() => setPreviewOpen((current) => !current)}
+            onToggle={togglePreviewOpen}
           />
         )}
       </KaraokeLiveValue>

@@ -3,6 +3,7 @@
 import {
   CSSProperties,
   PointerEvent as ReactPointerEvent,
+  memo,
   useCallback,
   useEffect,
   useRef,
@@ -138,14 +139,23 @@ const KaraokeMakerPreviewNotes = ({
 
   useEffect(() => {
     draw();
+  }, [draw]);
+
+  // One observer for the life of the strip, calling whichever drawing is
+  // current. It was made again with each new drawing - every tick of the
+  // playhead - and a new observer reports at once, so each tick drew the
+  // strip twice.
+  const drawRef = useRef(draw);
+  drawRef.current = draw;
+  useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas || typeof ResizeObserver === 'undefined') {
       return undefined;
     }
-    const observer = new ResizeObserver(draw);
+    const observer = new ResizeObserver(() => drawRef.current());
     observer.observe(canvas);
     return () => observer.disconnect();
-  }, [draw]);
+  }, []);
 
   return (
     <canvas
@@ -328,4 +338,4 @@ const KaraokeMakerPreview = ({
   );
 };
 
-export default KaraokeMakerPreview;
+export default memo(KaraokeMakerPreview);

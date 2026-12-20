@@ -180,6 +180,12 @@ export const useKaraokeMakerEditorView = (
     };
   }, [flushEditorView]);
 
+  /** One function for the life of the editor, so the preview is not rendered for it. */
+  const togglePreviewOpen = useCallback(
+    () => setPreviewOpen((current) => !current),
+    [],
+  );
+
   return {
     /** Filled by the caller each render; see the note on this hook. */
     editorViewRef,
@@ -195,6 +201,7 @@ export const useKaraokeMakerEditorView = (
     setTimingScope,
     previewOpen,
     setPreviewOpen,
+    togglePreviewOpen,
     previewTextSize,
     setPreviewTextSize,
     previewHeight,
