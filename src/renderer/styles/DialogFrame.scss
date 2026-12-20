@@ -458,7 +458,10 @@ $on-the-window: ':where(:not(.help-live *))';
   @include dialog.surface-look;
   position: relative;
   display: grid;
-  width: min(460px, 100%);
+  // In rem, as every dialog's size is (`dialog.in-type`): at 460 pixels on
+  // a small screen "Reset all settings?" stood its two paragraphs on nine
+  // lines (Ivan, 2026-12-20: "also need a bit more width").
+  width: min(dialog.in-type(460px), 100%);
   grid-template-columns: auto minmax(0, 1fr);
   overflow: hidden;
 }

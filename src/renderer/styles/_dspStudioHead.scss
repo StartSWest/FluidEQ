@@ -137,6 +137,13 @@ $dsp-bar-pin-inset: 14px;
   }
 }
 
+// The bar's second step (`useBarWords`): glyphs alone still broke the line,
+// so the caption that names the picker goes. The picker says the same on its
+// own title, as it does where a narrow page drops this caption (`_dspEq.scss`).
+.dsp-studio__bar.is-tight .dsp-header-line > .dsp-presets .dsp-eq-preset-label {
+  display: none;
+}
+
 // The pin and the page's name, at their own width, and the chain's preset
 // straight after them. They held the rail's width once, so the caption stood
 // over the stage's left edge - and then dragging the rail's edge pushed every

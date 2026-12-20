@@ -43,8 +43,11 @@ it under the terms of the GNU General Public License version 3 or later.
   flex: 0 0 auto;
 }
 
+// 720 across, not 640 (Ivan, 2026-12-20: "add more width to right pane"):
+// beside the rail, 640 left the receipt and the packs 320 to stand in, and
+// a pack's price ran its "a credit" line onto a second row.
 .dialog-frame.gallery-report-dialog.store-dialog {
-  @include dialog.size(640px, 640px);
+  @include dialog.size(720px, 640px);
 }
 
 // What is being bought, as a receipt line: the scene's own picture, its name

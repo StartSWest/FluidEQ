@@ -289,8 +289,9 @@ const DspPanel = ({
   // The chain's rail: its dragged width and its pin, each remembered.
   const rail = useRailWidth(DSP_RAIL_WIDTH_KEY);
   const [isRailPinned, setRailPinned] = useRailPinned(DSP_RAIL_PINNED_KEY);
-  // The chain's actions say their words while the bar's line has the room.
-  const bar = useBarWords(t);
+  // The chain's actions say their words while the bar's line has the room;
+  // short of room with glyphs alone, its caption goes too (`is-tight`).
+  const bar = useBarWords(t, undefined, 2);
 
   /**
    * Isolate is an audition state owned by the page that exposes its switch.
@@ -377,7 +378,7 @@ const DspPanel = ({
       <header
         className={`dsp-header dsp-studio__bar${
           bar.showWords ? ' has-words' : ''
-        }`}
+        }${bar.tight ? ' is-tight' : ''}`}
       >
         <div className="dsp-header-line" ref={bar.lineRef}>
           <div className="dsp-studio__bar-lead">

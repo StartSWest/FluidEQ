@@ -16,8 +16,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 @mixin notice-frame {
   > .compact-frame {
     width: fit-content;
-    min-width: min(520px, 100%);
-    max-width: min(820px, 100%);
+    min-width: min(dialog.in-type(520px), 100%);
+    max-width: min(dialog.in-type(820px), 100%);
   }
 
   .compact-frame__title,

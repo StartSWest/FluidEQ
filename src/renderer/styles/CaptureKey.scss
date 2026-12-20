@@ -2,6 +2,7 @@
 
 @use 'color' as *;
 @use 'constant' as *;
+@use 'dialog';
 @use 'spacing' as *;
 @use 'theme' as *;
 
@@ -10,7 +11,7 @@
 // nobody could check before posting. Against the frame's own class as well,
 // so this wins over the frame's sheet whichever the cascade reads last.
 .compact-frame.capture-share {
-  width: min(880px, 100%);
+  width: min(dialog.in-type(880px), 100%);
 }
 
 // The picture as it will be posted, whole and at its own shape: never
