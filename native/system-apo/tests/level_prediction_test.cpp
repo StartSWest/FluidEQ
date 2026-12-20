@@ -367,10 +367,18 @@ Handover hand_over(Arrival arrival) {
   std::vector<float*> planes(2);
   for (uint32_t at = 0; at < after[0].size(); at += 480) {
     if (arrival == Arrival::kLater && at == kRate / 5) mailbox.post(kGeneration, shift_db);
+    // Half a second in, read BEFORE the block that starts there: the music
+    // has a kick every half second and the edit lands on one, so that block
+    // holds the next kick. Read after it, "soon" was the very block in which
+    // the guard takes its step for the louder EQ (-2.56 dB going in, -5.41
+    // coming out), and whether the step fell in it or in the next one turned
+    // on the guard's 2 ms of look-ahead; the check that an edit with no
+    // level of its own "waits where it was" then failed on a step it is
+    // meant to allow.
+    if (at == kRate / 2) result.soon = next.auto_preamp_gain_db();
     planes[0] = after[0].data() + at;
     planes[1] = after[1].data() + at;
     next.process(planes.data(), 480);
-    if (at == kRate / 2) result.soon = next.auto_preamp_gain_db();
     if (at == kRate * 7 / 2) result.later = next.auto_preamp_gain_db();
   }
   return result;

@@ -6,6 +6,7 @@ import createAppUpdates from '../../../main/appUpdates';
 import { isDspHostPlaying } from '../../../main/ipc/dspHost';
 import { isRemoteAudioActive } from '../../../main/ipc/remoteAudio';
 import { setUpReleaseAutoUpdates } from '../../../main/signedAutoUpdates';
+import onWindows from '../../utils/onWindows';
 
 jest.mock('electron', () => ({
   app: { isPackaged: true },
@@ -36,6 +37,11 @@ jest.mock('../../../main/tray', () => ({
   setTrayUpdateReady: jest.fn(),
   setTrayUpdatesEnabled: jest.fn(),
 }));
+
+// Windows' updater: a Mac installs from a feed of its own, by its own
+// installer (`macSelfUpdate.test.ts`), and never reaches the one stood in for
+// here.
+onWindows();
 
 let directory = '';
 const installer = {

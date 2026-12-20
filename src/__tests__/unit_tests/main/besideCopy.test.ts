@@ -10,15 +10,22 @@ SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import path from 'path';
+import onWindows from '../../utils/onWindows';
 
-const userData = path.join('X:', 'data', 'FluidEQ-beside');
+// Joined once, and handed to the app as it is: written out a second time
+// with Windows' separators, the two were one folder on Windows alone.
+const mockUserData = path.join('X:', 'data', 'FluidEQ-beside');
 
 jest.mock('electron', () => ({
   app: {
     getPath: (name: string) =>
-      name === 'exe' ? 'X:\\app\\electron.exe' : 'X:\\data\\FluidEQ-beside',
+      name === 'exe' ? 'X:\\app\\electron.exe' : mockUserData,
   },
 }));
+
+// Where Windows' engine keeps its statuses: a Mac's are in its own data
+// folder, and "the engine's folder apart from the copy's" means nothing there.
+onWindows();
 
 const asked = {
   nodeEnv: process.env.NODE_ENV,
@@ -52,7 +59,7 @@ describe('a copy beside the one in use', () => {
       await import('main/registry');
     run('development', '1');
     expect(getFluidEngineConfigDir()).toBe(
-      path.join(userData, 'beside-engine', 'config'),
+      path.join(mockUserData, 'beside-engine', 'config'),
     );
     // The statuses are still read where the engine writes them.
     expect(getFluidEngineRoot()).toMatch(/FluidEQ[\\/]engine$/);

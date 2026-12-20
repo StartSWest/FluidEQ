@@ -14,9 +14,14 @@ import {
   type TProcessReading,
 } from '../../../main/performanceLog';
 
+import onWindows from '../../utils/onWindows';
+
 jest.mock('electron', () => ({ ipcMain: { handle: jest.fn() } }));
 jest.mock('net', () => ({ createServer: jest.fn() }));
 jest.mock('electron-log', () => ({ warn: jest.fn() }));
+
+// The audio service's pipe is Windows'; a Mac's engine answers on a socket.
+onWindows();
 
 const STATS_MAGIC = 0x53514546;
 const AUDIODG = 4242;

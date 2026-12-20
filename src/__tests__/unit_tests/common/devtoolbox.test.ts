@@ -61,7 +61,9 @@ describe('the skills', () => {
           ...text.matchAll(
             /<this skill's folder>[\\/]((?:scripts|references)[\\/][\w.-]+)/g,
           ),
-        ].map(([, file]) => path.join(folder, file)),
+          // A skill written for Windows' shell spells the path with `\`,
+          // which only Windows' `path.join` reads as a separator.
+        ].map(([, file]) => path.join(folder, file.replace(/\\/g, '/'))),
         ...[...text.matchAll(/`(references\/[\w-]+\.md)`/g)].map(([, file]) =>
           path.join(folder, file),
         ),

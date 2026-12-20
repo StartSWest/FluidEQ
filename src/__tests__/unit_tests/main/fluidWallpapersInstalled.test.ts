@@ -144,7 +144,13 @@ const powershell = (script: string): string =>
   ).trim();
 
 onWindows('the real Windows reads', () => {
-  const native = bindInstallCalls();
+  // Bound when the cases run, not when they are listed: a skipped block's
+  // body is still read, and off Windows that loaded kernel32.dll and failed
+  // the whole file, the cases above with it.
+  let native: ReturnType<typeof bindInstallCalls>;
+  beforeAll(() => {
+    native = bindInstallCalls();
+  });
 
   it('finds no package of a family nobody has', () => {
     expect(native.packagesOf('FluidEQ.NoSuchPackage_0000000000000')).toBe(0);
