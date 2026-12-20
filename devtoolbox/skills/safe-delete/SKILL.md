@@ -49,9 +49,16 @@ A full checkout takes a minute or two to compare.
 ## Retiring a finished worktree
 
 1. Its work has landed, and `copy-unique.cjs` shows nothing pending.
-2. `node $S/safe-delete.cjs <worktree> --dry`, then without `--dry`.
-3. `git worktree prune` in the main checkout.
-4. Delete the merged branch (`git branch -d`; `-D` only when `git cherry main <b>`
+2. **Right before deleting it, look again at which conversations are open**,
+   and leave the worktree alone if one works in it or is just starting.
+   A clean, merged worktree with no session can be taken by a new one between
+   the check and the delete: the desktop app reuses and creates worktree
+   folders for new sessions. On 2026-12-20 that emptied two folders of
+   sessions that had just started (one was restored from its own index).
+   Check it per worktree, not once for a whole sweep.
+3. `node $S/safe-delete.cjs <worktree> --dry`, then without `--dry`.
+4. `git worktree prune` in the main checkout.
+5. Delete the merged branch (`git branch -d`; `-D` only when `git cherry main <b>`
    marks every commit `-`, merged by patch). Never `macos`, `linux` or their
    side branches: those are the other platforms' apps.
 
