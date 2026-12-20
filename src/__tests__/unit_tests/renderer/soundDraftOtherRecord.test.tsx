@@ -52,6 +52,7 @@ jest.mock('renderer/audio/nowPlayingIdentity', () => ({
   useNowPlayingIdentity: () => ({ identity: mockIdentity, isPlaying: true }),
 }));
 jest.mock('renderer/dsp/dspPresetCatalog', () => ({
+  ...jest.requireActual('renderer/dsp/dspPresetCatalog'),
   resolveDspPresetCurve: () => undefined,
 }));
 jest.mock('renderer/library/player/libraryPlayRequests', () => ({
@@ -234,6 +235,31 @@ describe("an earlier draft's card while its sound plays", () => {
     expect(
       screen.queryByRole('button', { name: /soundChat\.draft\.playThis$/ }),
     ).toBeNull();
+  });
+
+  it("says it plays over the listener's own surround, Treble and Room", () => {
+    // As a saved chain plays (`savedChainOver`): the member's own surround
+    // and EQ Treble, and their Room switched off under a chain without one.
+    // Jose Jose's card said "Play this one" over its own sound (2026-12-20).
+    mockRack = {
+      ...firmer,
+      presetId: 'user-chain:rec-album-jose',
+      surround: {
+        ...firmer.surround,
+        allChannels: !firmer.surround.allChannels,
+      },
+      eq: {
+        ...firmer.eq,
+        treble: firmer.eq.treble === 'precise' ? 'classic' : 'precise',
+      },
+      room: {
+        ...firmer.room,
+        enabled: false,
+        ambienceMix: firmer.room.ambienceMix + 0.2,
+      },
+    };
+    render(<SoundDraftAgain profile={profile} />);
+    expect(screen.getByText('soundChat.draft.onNow')).toBeInTheDocument();
   });
 
   it('offers to put it on while another sound plays', () => {
