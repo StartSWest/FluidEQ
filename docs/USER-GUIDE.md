@@ -37,38 +37,39 @@ Every picture is drawn by FluidEQ's own interface, in English and its default co
 20. [Normalizer and live level control](#normalizer)
 21. [Denoise & source analysis](#denoise)
 22. [De-esser: soften sharp voices](#deesser)
-23. [Knob EQ: shape the sound by ear](#knobeq)
-24. [Dynamics: quiet and loud passages](#dynamics)
-25. [The Room: surround on headphones](#room)
-26. [Crossfade and custom fade curves](#crossfade)
-27. [Your microphone’s sound](#mic)
+23. [Dialogue: hear the voices in a film](#dialogue)
+24. [Knob EQ: shape the sound by ear](#knobeq)
+25. [Dynamics: quiet and loud passages](#dynamics)
+26. [The Room: surround on headphones](#room)
+27. [Crossfade and custom fade curves](#crossfade)
+28. [Your microphone’s sound](#mic)
 
 **See your music**
 
-28. [The graph and its controls](#graph)
-29. [Styles and scenes](#looks)
+29. [The graph and its controls](#graph)
+30. [Styles and scenes](#looks)
 
 **Scenes and your account**
 
-30. [Your account, Plus and credits](#plus)
-31. [The Scenes gallery](#gallery)
-32. [Make scenes in the Studio](#studio)
-33. [Desktop backgrounds](#desktop)
-34. [Dynamic lighting (beta)](#lighting)
+31. [Your account, Plus and credits](#plus)
+32. [The Scenes gallery](#gallery)
+33. [Make scenes in the Studio](#studio)
+34. [Desktop backgrounds](#desktop)
+35. [Dynamic lighting (beta)](#lighting)
 
 **Listen, sing and share**
 
-35. [Listen with Online Media](#online)
-36. [Browse and tidy your Library](#library)
-37. [Records, Up next and lyrics](#queue)
-38. [Sing with Karaoke](#karaoke)
-39. [Create in Karaoke Maker](#maker)
-40. [Share audio between computers](#share)
+36. [Listen with Online Media](#online)
+37. [Browse and tidy your Library](#library)
+38. [Records, Up next and lyrics](#queue)
+39. [Sing with Karaoke](#karaoke)
+40. [Create in Karaoke Maker](#maker)
+41. [Share audio between computers](#share)
 
 **When you need help**
 
-41. [When something sounds wrong](#trouble)
-42. [Ask in the Forum](#forum)
+42. [When something sounds wrong](#trouble)
+43. [Ask in the Forum](#forum)
 
 <a id="start"></a>
 
@@ -619,23 +620,24 @@ The DSP rack is a chain of studio stages. Under the FluidEQ Engine it processes 
 1. **Normalizer** — Evens out the source’s level before every effect: Loudness, True Peak or off. Picking a chain never changes it.
 2. **Denoise** — Repairs hiss, hum and clicks. The neural voice cleaner works on Library tracks.
 3. **De-esser** — The De-esser reduces sharp S, T and SH sounds when they occur. Its four groups decide what it hears, what it turns down, how fast, and where in the stereo sound it acts.
-4. **Exciter** — Adds harmonics for body and air.
-5. **Bass Forge** — Adds a real octave below the bass, or its harmonics for small speakers.
-6. **Equaliser** — Fifteen parametric bands, with minimum or linear phase.
-7. **Knob EQ** — Bass, mid and treble on knobs, with Texture for analogue colour.
-8. **Bass Punch** — Shapes the attack, sustain and bloom of the bass.
-9. **Dimension** — Widens the stereo picture without changing the mono sum.
-10. **Room** — Surround on headphones: each channel becomes a speaker in a room around you.
-11. **Dynamics** — Dynamics is a three-band compressor that lifts quiet passages and holds loud ones without adding delay. Use it on music, films, speech or a game’s own sound.
-12. **Maximizer** — Raises the level without letting peaks pass the ceiling.
-13. **Master** — Final level, loudness target and peak safety.
-14. **Curve** — A preset’s or a game’s tone, played on top of Your EQ. Drag a dot to change it.
-15. **Crossfade** — Blends one Library track into the next.
-16. **Whole chain** — Ready-made chains for music, genres, devices and repairs. Picking one sets every stage at once.
-17. **Tune with AI** — A chat that measures a reference you name and puts a draft of the rack on for you to hear. It has a chapter of its own.
-18. **Chain actions** — Reset puts the chain back; Save keeps the rack as a chain of your own; Export and Import carry it to another computer. Update shows while one of your own presets plays changed, and puts the sound that is playing into it; FluidEQ’s own presets are never changed.
-19. **Rack switches** — All channels runs the rack on every channel of a surround output, or on the front pair alone; On switches the whole rack.
-20. **Stage preset** — The open stage’s own presets, with its arrows, Reset and Save, which keep this stage alone.
+4. **Dialogue** — Keeps a film’s voices above its explosions and music.
+5. **Exciter** — Adds harmonics for body and air.
+6. **Bass Forge** — Adds a real octave below the bass, or its harmonics for small speakers.
+7. **Equaliser** — Fifteen parametric bands, with minimum or linear phase.
+8. **Knob EQ** — Bass, mid and treble on knobs, with Texture for analogue colour.
+9. **Bass Punch** — Shapes the attack, sustain and bloom of the bass.
+10. **Dimension** — Widens the stereo picture without changing the mono sum.
+11. **Room** — Surround on headphones: each channel becomes a speaker in a room around you.
+12. **Dynamics** — Dynamics is a three-band compressor that lifts quiet passages and holds loud ones without adding delay. Use it on music, films, speech or a game’s own sound.
+13. **Maximizer** — Raises the level without letting peaks pass the ceiling.
+14. **Master** — Final level, loudness target and peak safety.
+15. **Curve** — A preset’s or a game’s tone, played on top of Your EQ. Drag a dot to change it.
+16. **Crossfade** — Blends one Library track into the next.
+17. **Whole chain** — Ready-made chains for music, genres, devices and repairs. Picking one sets every stage at once.
+18. **Tune with AI** — A chat that measures a reference you name and puts a draft of the rack on for you to hear. It has a chapter of its own.
+19. **Chain actions** — Reset puts the chain back; Save keeps the rack as a chain of your own; Export and Import carry it to another computer. Update shows while one of your own presets plays changed, and puts the sound that is playing into it; FluidEQ’s own presets are never changed.
+20. **Rack switches** — All channels runs the rack on every channel of a surround output, or on the front pair alone; On switches the whole rack.
+21. **Stage preset** — The open stage’s own presets, with its arrows, Reset and Save, which keep this stage alone.
 
 ### Try it
 
@@ -804,6 +806,29 @@ The De-esser reduces sharp S, T and SH sounds when they occur. Its four groups d
 6. Save a useful setting from the stage’s preset bar. Choosing a whole-rack chain later can replace the stage settings, so save the complete rack too if you want to keep it.
 
 > **Good to know:** If a voice lisps or the music loses air, reduce Sensitivity or the maximum reduction. This is playback processing, not a microphone effect.
+
+<a id="dialogue"></a>
+
+## Dialogue: hear the voices in a film
+
+Dialogue keeps a film’s voices above its explosions, music and effects. It measures the loud moments against the voices themselves, so you do not have to ride the volume.
+
+![Dialogue: hear the voices in a film](help/dsp-dialogue.png)
+
+1. **Preset** — Keeps a film’s voices above its explosions and music.
+2. **Clarity** — Everything else steps back
+3. **Guard** — Never more than this over the voices
+4. **AI voices** — Finds the voices with the voice model, so music and explosions step back twice as far without taking the voices with them. Uses more processor and delays the sound about 90 ms.
+
+### Try it
+
+1. Open DSP → Dialogue, switch it on and pick a profile: Movie, Dubbed film, Night or Series. The Movie and Movie · Room presets switch it on for you.
+2. Raise Clarity until every word is easy to follow: it sets how far everything else steps back while someone speaks.
+3. Raise Guard if explosions still jump out: it sets how far above the voices a loud moment may go.
+4. Turn Voices only on to hear what the filter takes for voices, then turn it off again.
+5. For a cleaner separation, download the voice model and switch AI voices on. It uses more processor and delays the sound about 90 ms.
+
+> **Good to know:** If the background sounds as if it breathes in and out, lower Clarity. Dialogue is made for films and series; leave it off for music.
 
 <a id="knobeq"></a>
 

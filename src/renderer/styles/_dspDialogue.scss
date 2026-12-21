@@ -197,6 +197,17 @@ SPDX-License-Identifier: GPL-3.0-or-later
   .dsp-band-dials {
     justify-content: center;
   }
+
+  // One dial to a card, with the card's whole width for its name: held to
+  // the knob's own 78px, Russian's was cut in the middle of the word.
+  .labelled-knob {
+    width: auto;
+    min-width: 78px;
+  }
+
+  .labelled-knob__label {
+    overflow-wrap: normal;
+  }
 }
 
 .dsp-dialogue-figure {

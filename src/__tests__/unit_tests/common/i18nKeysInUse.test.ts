@@ -137,6 +137,7 @@ const BUILDERS: Record<string, readonly TBuilt[]> = {
       'tour.v27.{autoNormalize,tune,record,smart,pages,knobEq,saturation,gaming,output,mic,library,features,store,themes,grid,editLook,ideas,favourites,studio}.{kicker,title,lead,open,point1,point2,point3}',
       '*.*',
     ],
+    ['tour.v31.dialogue.{kicker,title,lead,open,point1,point2,point3}', '*.*'],
   ],
   // The four ideas in 2.7's ideas walk.
   'src/renderer/components/featureTour/live27/IdeasLive.tsx': [

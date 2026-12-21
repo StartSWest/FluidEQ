@@ -1,0 +1,42 @@
+/* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
+const tour31 = {
+  'tour.v31.dialogue.name': 'Dialoghi',
+  'tour.v31.dialogue.subtitle': 'Le voci sopra le esplosioni',
+  'tour.v31.dialogue.kicker': 'DSP · DIALOGHI',
+  'tour.v31.dialogue.title': 'Senti ogni parola del film',
+  'tour.v31.dialogue.lead':
+    'Un nuovo filtro tiene le voci di un film sopra le esplosioni, la musica e gli effetti, soprattutto nei film doppiati. Film e Film · Stanza lo usano già. Richiede l’aggiornamento del motore FluidEQ di questa versione.',
+  'tour.v31.dialogue.point1':
+    'Scegli un profilo: Film, Film doppiato, Notte o Serie.',
+  'tour.v31.dialogue.point2':
+    'Chiarezza: tutto il resto si fa indietro mentre qualcuno parla.',
+  'tour.v31.dialogue.point3':
+    'Contenimento: i momenti forti restano appena sopra le voci.',
+  'tour.v31.dialogue.open': 'Apri il DSP',
+  'tour.v31.more.subtitle': 'Tutto il resto della 3.1',
+  'tour.v31.also': 'Anche nella 3.1',
+  'tour.v31.also.youtube':
+    'Regola con l’IA funziona anche con un brano in riproduzione su YouTube.',
+  'tour.v31.also.karaoke':
+    'Il Creatore di karaoke scorre fluido e la sua barra resta chiara al 125% e al 150%.',
+  'tour.v31.also.dspBar':
+    'La barra della pagina DSP resta su una riga a ogni larghezza.',
+  'tour.v31.also.themes':
+    'Un tema può appendere luci, neve o una stella alla finestra e vestire la mascotte.',
+  'tour.v31.also.assistant':
+    'Chiudi Regola con l’IA o una chat dello Studio e si chiude anche il suo assistente, liberando memoria.',
+  'tour.v31.also.pet':
+    'La mascotte ha ora il suo posto in una finestra da 1920 pixel, nella maggior parte delle lingue.',
+  'tour.v31.also.themeStep':
+    'Un tema chiaro cambia sfondi e testi in un solo passo.',
+  'tour.v31.also.before':
+    'La barra con il tuo suono di prima appare solo sul suo album.',
+  'tour.v31.alsoScenes.publish':
+    'Pubblica ti dice se la tua scena è in viaggio, oppure che non è arrivata e perché.',
+  'tour.v31.alsoScenes.suggestion':
+    'Una scena approvata con un suggerimento lo mostra nello Studio e in Le tue scene.',
+  'tour.v31.alsoScenes.song':
+    'L’assistente dello Studio chiede un brano per una scena nuova, non per ogni modifica.',
+};
+
+export default tour31;

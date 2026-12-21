@@ -1,0 +1,34 @@
+/* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
+const tour31 = {
+  'tour.v31.dialogue.name': '对白',
+  'tour.v31.dialogue.subtitle': '人声盖过爆炸声',
+  'tour.v31.dialogue.kicker': 'DSP · 对白',
+  'tour.v31.dialogue.title': '听清电影里的每一句话',
+  'tour.v31.dialogue.lead':
+    '新滤镜让电影的人声始终盖过爆炸、音乐和音效，对配音电影尤其有用。“影院”和“影院 · 房间”已经在用它。需要更新本版本附带的 FluidEQ 引擎。',
+  'tour.v31.dialogue.point1': '选择配置：影院、配音电影、夜间或剧集。',
+  'tour.v31.dialogue.point2': '清晰度：有人说话时，其他声音都会退后。',
+  'tour.v31.dialogue.point3': '压制：响亮的场面只比人声高一点。',
+  'tour.v31.dialogue.open': '打开 DSP',
+  'tour.v31.more.subtitle': '3.1 的其他一切',
+  'tour.v31.also': '3.1 的其他新功能',
+  'tour.v31.also.youtube': '用 AI 调音也能用于 YouTube 上正在播放的歌曲。',
+  'tour.v31.also.karaoke':
+    '卡拉OK 制作器滚动更流畅，在 125% 和 150% 缩放下工具栏依然清楚。',
+  'tour.v31.also.dspBar': '无论窗口多宽，DSP 页面的工具栏都保持在一行。',
+  'tour.v31.also.themes': '主题可以在窗口上挂彩灯、雪或星星，还能给宠物换装。',
+  'tour.v31.also.assistant':
+    '关闭“用 AI 调音”或 Studio 的聊天，它的助手也会随之关闭并释放内存。',
+  'tour.v31.also.pet':
+    '现在，在大多数语言下，1920 像素宽的窗口里也有宠物的位置。',
+  'tour.v31.also.themeStep': '浅色主题会一次切换背景和文字。',
+  'tour.v31.also.before': '恢复之前声音的横条只在对应的专辑上显示。',
+  'tour.v31.alsoScenes.publish':
+    '发布时会告诉你场景已在路上，还是没有送达以及原因。',
+  'tour.v31.alsoScenes.suggestion':
+    '带建议通过的场景，会在 Studio 和“你的场景”中显示该建议。',
+  'tour.v31.alsoScenes.song':
+    'Studio 助手只在制作新场景时请你播放歌曲，不会每次修改都问。',
+};
+
+export default tour31;

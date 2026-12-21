@@ -362,8 +362,7 @@ const tour27 = {
   'tour.v27.getPlus.joins': 'Войдёт в Plus в свой день',
   'tour.v27.getPlus.trial':
     'Ещё не пробовали Plus? {days} дней бесплатно, без карты.',
-  'tour.v27.getPlus.credits':
-    'Кредиты оставляют сцену или стиль навсегда.',
+  'tour.v27.getPlus.credits': 'Кредиты оставляют сцену или стиль навсегда.',
 } as const;
 
 export default tour27;

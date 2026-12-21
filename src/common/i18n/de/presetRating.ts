@@ -7,19 +7,19 @@ SPDX-License-Identifier: GPL-3.0-or-later
 /** Bewertungen, Rezensionen und Meldungen geteilter Presets. Siehe `en/presetRating.ts`. */
 export default {
   'presetRating.reportPreset': 'Preset melden',
-  'presetRating.reportedPreset': 'Du hast dieses Preset gemeldet',
+  'presetRating.reportedPreset': 'Sie haben dieses Preset gemeldet',
 
   'presetRating.cancel': 'Abbrechen',
 
   'presetRating.error.suspended':
     'Dieses Konto kann gerade nicht bewerten oder melden.',
-  'presetRating.error.own': 'Das ist dein eigenes Preset.',
+  'presetRating.error.own': 'Das ist Ihr eigenes Preset.',
   'presetRating.error.takenDown':
-    'Deine Bewertung dieses Presets wurde entfernt.',
+    'Ihre Bewertung dieses Presets wurde entfernt.',
   'presetRating.error.rateLimited':
-    'Zu viele in dieser Stunde. Versuch es später.',
+    'Zu viele in dieser Stunde. Versuchen Sie es später.',
   'presetRating.error.hasLink':
-    'Nimm den Link heraus: Rezensionen enthalten keine Adressen.',
+    'Nehmen Sie den Link heraus: Rezensionen enthalten keine Adressen.',
   'presetRating.error.tooLong': 'Höchstens 280 Zeichen.',
   'presetRating.error.missing': 'Dieses Preset wird nicht mehr geteilt.',
   'presetRating.error.offline': 'Keine Antwort vom FluidEQ-Server.',

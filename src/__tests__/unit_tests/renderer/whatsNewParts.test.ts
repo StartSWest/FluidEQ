@@ -38,6 +38,7 @@ const VISUALS = [
   'ideas-27',
   'studio-27',
   'more-scenes-27',
+  'more-scenes-31',
   // The maker's note at the end of the Visualizers' own; the sound's has a
   // copy of its own, 'support-the-work' (Ivan, 2026-12-08).
   'support-the-work-visuals',
@@ -54,6 +55,7 @@ const VERSIONS = [
   '2.5.0',
   '2.6.0',
   '3.0.0',
+  '3.1.0',
 ];
 
 describe("What's New: the sound's and the visualizers'", () => {
@@ -476,37 +478,40 @@ describe('the release notes and the version', () => {
 });
 
 /**
- * 3.0's notes: only what a member reaches in this release (Ivan,
+ * From 3.0 on, the notes say only what a member reaches in this release (Ivan,
  * 2026-11-12: "make sure you don't put admin things on release notes"), no
  * price and no licence-key word (the site's licence guard refuses them), and
  * the place where looks and scenes are got named Plus, as its tab is (Ivan,
  * 2026-12-15: "1 is the store dude the plus").
  */
-describe('3.0’s notes', () => {
-  const notes30 = release('3.0.0');
+describe.each([
+  ['3.0.0', '#### Tune with AI', 'Plus: scenes and looks'],
+  ['3.1.0', 'Dialogue: the voices', 'Themes that dress the window'],
+])('%s’s notes', (version, app, scenes) => {
+  const words = release(version);
   const PRICE_OR_LICENCE =
     /[$€£¥]|\bprices?\b|activation|licen[cs]e key|per-seat/i;
   const STORE = /\bStore\b/;
 
   it('are there to read', () => {
     // The control for every check below: an empty section passes them all.
-    expect(notes30).toContain('#### Tune with AI');
-    expect(notes30).toContain('Plus: scenes and looks');
+    expect(words).toContain(app);
+    expect(words).toContain(scenes);
   });
 
   it('say nothing only the admin add-on reaches', () => {
-    expect(notes30).not.toMatch(ADMIN_ONLY);
+    expect(words).not.toMatch(ADMIN_ONLY);
     expect('The review queue lists the new scenes').toMatch(ADMIN_ONLY);
   });
 
   it('name no price and no licence-key word', () => {
-    expect(notes30).not.toMatch(PRICE_OR_LICENCE);
+    expect(words).not.toMatch(PRICE_OR_LICENCE);
     expect('A look costs $2').toMatch(PRICE_OR_LICENCE);
     expect('the price of a pack').toMatch(PRICE_OR_LICENCE);
   });
 
   it('call the place Plus, never the Store', () => {
-    expect(notes30).not.toMatch(STORE);
+    expect(words).not.toMatch(STORE);
     expect('Open the Store and wear it').toMatch(STORE);
     // A verb is not the place.
     expect('FluidEQ stores it nowhere').not.toMatch(STORE);

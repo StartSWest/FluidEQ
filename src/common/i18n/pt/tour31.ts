@@ -1,0 +1,42 @@
+/* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
+const tour31 = {
+  'tour.v31.dialogue.name': 'Diálogos',
+  'tour.v31.dialogue.subtitle': 'As vozes acima das explosões',
+  'tour.v31.dialogue.kicker': 'DSP · DIÁLOGOS',
+  'tour.v31.dialogue.title': 'Ouça cada palavra do filme',
+  'tour.v31.dialogue.lead':
+    'Um filtro novo mantém as vozes de um filme acima das explosões, da música e dos efeitos, principalmente nos dublados. Cinema e Cinema · Sala já o usam. Ele precisa da atualização do motor FluidEQ desta versão.',
+  'tour.v31.dialogue.point1':
+    'Escolha um perfil: Cinema, Filme dublado, Noite ou Séries.',
+  'tour.v31.dialogue.point2':
+    'Clareza: todo o resto recua enquanto alguém fala.',
+  'tour.v31.dialogue.point3':
+    'Contenção: os momentos fortes ficam logo acima das vozes.',
+  'tour.v31.dialogue.open': 'Abrir DSP',
+  'tour.v31.more.subtitle': 'Todo o resto da 3.1',
+  'tour.v31.also': 'Também na 3.1',
+  'tour.v31.also.youtube':
+    'Ajustar com IA também funciona com uma música tocando no YouTube.',
+  'tour.v31.also.karaoke':
+    'O Criador de karaokê rola com fluidez, e sua barra fica clara em 125% e 150%.',
+  'tour.v31.also.dspBar':
+    'A barra da página DSP fica em uma linha em qualquer largura.',
+  'tour.v31.also.themes':
+    'Um tema pode pendurar luzes, neve ou uma estrela na janela e vestir o mascote.',
+  'tour.v31.also.assistant':
+    'Feche o Ajustar com IA ou um chat do Studio e o assistente também fecha, liberando memória.',
+  'tour.v31.also.pet':
+    'O mascote agora tem seu lugar em uma janela de 1920 pixels, na maioria dos idiomas.',
+  'tour.v31.also.themeStep':
+    'Um tema claro troca os fundos e os textos de uma só vez.',
+  'tour.v31.also.before':
+    'A barra com o seu som anterior aparece só no próprio álbum.',
+  'tour.v31.alsoScenes.publish':
+    'Publicar diz se sua cena está a caminho, ou que ela não chegou e por quê.',
+  'tour.v31.alsoScenes.suggestion':
+    'Uma cena aprovada com uma sugestão a mostra no Studio e em Suas cenas.',
+  'tour.v31.alsoScenes.song':
+    'O assistente do Studio pede uma música para uma cena nova, não para cada mudança.',
+};
+
+export default tour31;

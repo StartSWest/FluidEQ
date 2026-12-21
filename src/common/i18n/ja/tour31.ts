@@ -1,0 +1,38 @@
+/* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
+const tour31 = {
+  'tour.v31.dialogue.name': 'ダイアログ',
+  'tour.v31.dialogue.subtitle': '声を爆発音より上に',
+  'tour.v31.dialogue.kicker': 'DSP · ダイアログ',
+  'tour.v31.dialogue.title': '映画のセリフを一言も逃さない',
+  'tour.v31.dialogue.lead':
+    '新しいフィルターが、映画の声を爆発や音楽、効果音より上に保ちます。吹き替え映画で特に効きます。「映画」と「映画 · ルーム」ではすでに使われています。このバージョンの FluidEQ エンジンの更新が必要です。',
+  'tour.v31.dialogue.point1':
+    'プロファイルを選びます：映画、吹き替え映画、夜、ドラマ。',
+  'tour.v31.dialogue.point2':
+    '明瞭さ：誰かが話している間、ほかの音が下がります。',
+  'tour.v31.dialogue.point3': 'ガード：大きな場面を声のすぐ上までに抑えます。',
+  'tour.v31.dialogue.open': 'DSP を開く',
+  'tour.v31.more.subtitle': '3.1 のその他すべて',
+  'tour.v31.also': '3.1 のその他の新機能',
+  'tour.v31.also.youtube': 'AI で調整は、YouTube で再生中の曲にも使えます。',
+  'tour.v31.also.karaoke':
+    'カラオケメーカーのスクロールがなめらかになり、125% と 150% でもバーが見やすいままです。',
+  'tour.v31.also.dspBar': 'DSP ページのバーは、どの幅でも 1 行に収まります。',
+  'tour.v31.also.themes':
+    'テーマでウィンドウに明かりや雪、星を飾り、ペットを着せ替えできます。',
+  'tour.v31.also.assistant':
+    '「AI で調整」や Studio のチャットを閉じると、アシスタントも閉じてメモリを解放します。',
+  'tour.v31.also.pet':
+    '幅 1920 ピクセルのウィンドウでも、ほとんどの言語でペットが表示されます。',
+  'tour.v31.also.themeStep': '明るいテーマは、背景と文字を一度に切り替えます。',
+  'tour.v31.also.before':
+    '以前のサウンドに戻すバーは、そのアルバムでだけ表示されます。',
+  'tour.v31.alsoScenes.publish':
+    '公開すると、シーンが届く途中か、届かなかった場合はその理由を伝えます。',
+  'tour.v31.alsoScenes.suggestion':
+    '提案つきで承認されたシーンは、その提案を Studio と「あなたのシーン」に表示します。',
+  'tour.v31.alsoScenes.song':
+    'Studio のアシスタントが曲を求めるのは新しいシーンのときだけで、変更のたびではありません。',
+};
+
+export default tour31;

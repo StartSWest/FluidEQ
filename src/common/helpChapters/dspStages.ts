@@ -3,7 +3,7 @@
 import { type IHelpChapter } from './model';
 
 /**
- * Three of the rack's stages with chapters of their own, in the rack's
+ * Four of the rack's stages with chapters of their own, in the rack's
  * order, among the DSP chapters (`dsp.ts`).
  */
 const DSP_STAGE_CHAPTERS = [
@@ -36,6 +36,41 @@ const DSP_STAGE_CHAPTERS = [
             target: '.dsp-de-esser-controls > .dsp-band:nth-child(4)',
             name: 'dsp.deEsser.group.where',
             text: 'dsp.deEsser.description',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    // Dialogue, drawn by its own bar and controls on the Movie profile.
+    id: 'dialogue',
+    group: 'sound',
+    figures: [
+      {
+        live: 'dsp-dialogue',
+        width: 1180,
+        height: 420,
+        still: 'help/dsp-dialogue.png',
+        controls: [
+          {
+            target: '.dsp-dialogue-bar .dsp-eq-preset',
+            name: 'dsp.eqPreset.label',
+            text: 'help.dsp.dialogue',
+          },
+          {
+            target: '.dsp-dialogue-part:nth-child(1)',
+            name: 'dsp.dialogue.clarity',
+            text: 'dsp.dialogue.clarityHint',
+          },
+          {
+            target: '.dsp-dialogue-part:nth-child(2)',
+            name: 'dsp.dialogue.guard',
+            text: 'dsp.dialogue.guardHint',
+          },
+          {
+            target: '.dsp-dialogue-part:nth-child(3)',
+            name: 'dsp.dialogue.ai',
+            text: 'dsp.dialogue.aiHint',
           },
         ],
       },

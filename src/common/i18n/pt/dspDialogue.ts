@@ -42,4 +42,13 @@ export default {
   'dsp.dialoguePreset.gentle': 'Séries',
   'help.dsp.dialogue':
     'Mantém as vozes de um filme acima das explosões e da música.',
+  'help.dialogue.title': 'Diálogos: ouvir as vozes de um filme',
+  'help.dialogue.intro':
+    'Diálogos mantém as vozes de um filme acima das explosões, da música e dos efeitos. Ele mede os momentos fortes em relação às próprias vozes, para você não precisar mexer no volume.',
+  'help.dialogue.steps':
+    'Abra DSP → Diálogos, ative o filtro e escolha um perfil: Cinema, Filme dublado, Noite ou Séries. Os presets Cinema e Cinema · Sala o ativam para você.\nAumente Clareza até acompanhar bem cada palavra: ela define quanto todo o resto recua enquanto alguém fala.\nAumente Contenção se as explosões ainda saltarem: ela define quanto um momento forte pode passar das vozes.\nAtive Só vozes para ouvir o que o filtro considera voz e depois desative.\nPara uma separação mais limpa, baixe o modelo de voz e ative Vozes com IA. Ele usa mais processador e atrasa o som em cerca de 90 ms.',
+  'help.dialogue.tip':
+    'Se o fundo parecer respirar, diminua Clareza. Diálogos é feito para filmes e séries; deixe-o desligado para música.',
+  'help.dialogue.keywords':
+    'diálogos, vozes, fala, filme, cinema, dublado, dublagem, explosões, efeitos, volume, noite, séries, clareza, contenção, vozes com ia',
 };

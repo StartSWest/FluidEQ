@@ -41,4 +41,13 @@ export default {
   'dsp.dialoguePreset.night': 'Night',
   'dsp.dialoguePreset.gentle': 'Series',
   'help.dsp.dialogue': 'Keeps a film’s voices above its explosions and music.',
+  'help.dialogue.title': 'Dialogue: hear the voices in a film',
+  'help.dialogue.intro':
+    'Dialogue keeps a film’s voices above its explosions, music and effects. It measures the loud moments against the voices themselves, so you do not have to ride the volume.',
+  'help.dialogue.steps':
+    'Open DSP → Dialogue, switch it on and pick a profile: Movie, Dubbed film, Night or Series. The Movie and Movie · Room presets switch it on for you.\nRaise Clarity until every word is easy to follow: it sets how far everything else steps back while someone speaks.\nRaise Guard if explosions still jump out: it sets how far above the voices a loud moment may go.\nTurn Voices only on to hear what the filter takes for voices, then turn it off again.\nFor a cleaner separation, download the voice model and switch AI voices on. It uses more processor and delays the sound about 90 ms.',
+  'help.dialogue.tip':
+    'If the background sounds as if it breathes in and out, lower Clarity. Dialogue is made for films and series; leave it off for music.',
+  'help.dialogue.keywords':
+    'dialogue, voices, speech, film, movie, dubbed, explosions, effects, loud, quiet voices, night mode, series, clarity, guard, ai voices',
 };

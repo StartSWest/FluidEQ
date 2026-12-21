@@ -108,6 +108,11 @@ import {
   MoreScenesSlide,
   StudioSlide27,
 } from './release27Visuals';
+import {
+  DialogueSlide,
+  MoreScenesSlide31,
+  MoreSoundSlide31,
+} from './release31';
 import GetPlusSlide from './GetPlusSlide';
 import { GET_PLUS_SLIDE, PLUS_TAB_SLIDE } from './getPlusOffer';
 
@@ -743,6 +748,36 @@ const RELEASE_27: TSlideEntry[] = [
   },
 ];
 
+/**
+ * 3.1: Plus still opens the tour, one page of it for each person (Ivan,
+ * 2026-12-16: "number 1 is plus"), then Dialogue and the rest of the release;
+ * the Studio's few lines are in the Scenes tab's own.
+ */
+const RELEASE_31: TSlideEntry[] = [
+  ...RELEASE_27.filter(
+    ({ id }) => id === GET_PLUS_SLIDE || id === PLUS_TAB_SLIDE,
+  ),
+  {
+    id: 'dialogue-31',
+    titleKey: 'tour.v31.dialogue.name',
+    subtitleKey: 'tour.v31.dialogue.subtitle',
+    Body: DialogueSlide,
+  },
+  {
+    id: 'more-31',
+    titleKey: 'tour.v27.more.name',
+    subtitleKey: 'tour.v31.more.subtitle',
+    Body: MoreSoundSlide31,
+  },
+  {
+    id: 'more-scenes-31',
+    part: 'visuals',
+    titleKey: 'tour.v27.more.name',
+    subtitleKey: 'tour.v31.more.subtitle',
+    Body: MoreScenesSlide31,
+  },
+];
+
 const announced = (release: string, entries: TSlideEntry[]): ITourSlide[] =>
   entries.map((entry) => ({ ...entry, release }));
 
@@ -759,6 +794,28 @@ const announced = (release: string, entries: TSlideEntry[]): ITourSlide[] =>
  * from decides what is new to them, not the version they are going to.
  */
 const NEW_BY_RELEASE: Record<string, ITourSlide[]> = {
+  // 3.1 first, then 3.0 still new under its number for whoever skipped it,
+  // then everything before, no longer announced. Plus's pages are 3.1's own
+  // here, so they are not shown twice.
+  '3.1': [
+    ...announced('3.1', RELEASE_31),
+    ...announced(
+      '3.0',
+      RELEASE_27.filter((entry) => !RELEASE_31.includes(entry)),
+    ),
+    ...RELEASE_26,
+    SIGNED,
+    ...RELEASE_25,
+    SONG_LEVEL,
+    ...RELEASE_24,
+    ...RELEASE_23,
+    // The walkthrough film opens from 2.5's first page, so it is not shown twice.
+    ...RELEASE_22.filter((entry) => entry.id !== WALKTHROUGH_FILM),
+    ...RELEASE_21.filter((entry) => !RELEASE_23.includes(entry)),
+    ...RELEASE_20.filter(
+      (entry) => !RELEASE_21.includes(entry) && !RELEASE_23.includes(entry),
+    ),
+  ],
   // 3.0 first, then 2.6 still new under its number for whoever skipped it,
   // then everything before, no longer announced.
   '3.0': [

@@ -12,7 +12,7 @@ const DSP_CHAPTERS = [
       {
         live: 'dsp-overview',
         width: 1280,
-        height: 750,
+        height: 850,
         still: 'help/dsp-overview.png',
         controls: [
           {

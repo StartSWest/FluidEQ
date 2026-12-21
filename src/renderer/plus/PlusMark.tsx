@@ -10,6 +10,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * is a pass to every scene in the gallery. It replaced a filled gradient
  * tile Ivan found wrong for the place (2026-11-28).
  *
+ * `fill="none"` is said on the svg and not only in its stylesheet: a button
+ * fills the paths of any glyph that does not say it (`Button.scss`), which
+ * closed the pass into a solid blob on every Get Plus.
+ *
  * Decoration always: whatever it stands beside says "Plus" in words.
  */
 export default function PlusMark({ className }: { className?: string }) {
@@ -17,6 +21,7 @@ export default function PlusMark({ className }: { className?: string }) {
     <svg
       className={`plus-mark${className ? ` ${className}` : ''}`}
       viewBox="0 0 16 16"
+      fill="none"
       aria-hidden="true"
       focusable="false"
     >

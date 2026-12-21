@@ -44,7 +44,7 @@ export default {
   'player.queue.drop': 'Musik hier ablegen',
   'player.queue.emptyTitle': 'Nichts in der Warteschlange',
   'player.queue.emptyNote':
-    'Titel, die du aus der Bibliothek abspielst, reihen sich hier ein – oder lege Musikdateien hier ab.',
+    'Titel, die Sie aus der Bibliothek abspielen, reihen sich hier ein – oder legen Sie Musikdateien hier ab.',
   'player.sound.title': 'Sound',
   'player.sound.fold': 'Klangregler einklappen',
   'player.sound.unfold': 'Klangregler zeigen',

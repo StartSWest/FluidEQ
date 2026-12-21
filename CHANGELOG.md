@@ -6,6 +6,86 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
 
 ---
 
+## 3.1.0
+
+### FluidEQ
+
+#### Films and series
+
+- **Dialogue: the voices over the explosions.** A new stage on the DSP page,
+  after the De-esser, keeps a film's voices above its explosions, music and
+  effects, in dubbed films most of all. It measures the loud moments against
+  the voices themselves, so you never ride the volume. Pick a profile (Movie,
+  Dubbed film, Night or Series), or turn its two dials: Clarity, how far
+  everything else steps back while someone speaks, and Guard, how far above
+  the voices a loud moment may go. Voices only lets you hear what it takes
+  for voices. AI voices uses the voice model Denoise downloads for a cleaner
+  separation, with more work for the processor, and stays off until you turn
+  it on. The Movie and Movie · Room presets turn Dialogue on by themselves.
+  It needs the FluidEQ Engine update in this version, and Help has a page
+  for it.
+
+#### Tune with AI
+
+- **A song on YouTube.** Tune with AI answers about a song that is playing
+  from YouTube, and a reply cut off by a restart is sent again by itself.
+- **Your sound from before, only where it belongs.** The bar that offers it
+  shows only on the album it was made for, and a draft that is already
+  playing says so on its card instead of offering to put itself on.
+- **The assistant leaves when you do.** Once the pane, or a scene's chat in
+  the Studio, is closed with nothing going on in it, its assistant closes
+  too and frees its memory. Your next message picks the conversation up
+  where it was.
+
+#### Window and small things
+
+- **Karaoke Maker scrolls smoothly** through a song, and its buttons stay
+  clear at 125% and 150% display scale.
+- **The DSP page's bar stays on one line** at every width, and is never
+  drawn on two first. The page no longer goes blank in a window 1600 pixels
+  wide.
+- **Themes switch in one step.** A light theme changes its grounds and its
+  words together, and the side bar's controls scroll under the pane's head.
+- **Dialogs are as large as their words** in every language.
+- **Help's EQ pictures fill the graph** from its left edge, as the window
+  does.
+- **FluidEQ speaks one German**, formal everywhere it speaks to you.
+
+### Scenes
+
+#### Plus and looks
+
+- **Themes that dress the window.** A theme can hang lights, snow or a star
+  on the window and on its dialogs, and give the pet something to wear. On
+  Windows its lights can stand outside the window as well. They stay still
+  when Windows is set to show less motion.
+- **The pet in a full HD window.** She now has her place in the title bar of
+  a 1920-pixel window in most languages.
+- **The free week, clearly.** "Free for 7 days, no card" is a bold tag right
+  by the button, on Plus's offer and on its page in What's New. When the
+  week ends, FluidEQ says so once, on whichever tab you open, and asks what
+  kept you from Plus.
+
+#### Studio
+
+- **Publish says what happened:** that your scene is on its way to the
+  gallery, or that it did not arrive, and why.
+- **A reviewer's suggestion.** A scene approved with an idea for its next
+  version shows it in the Studio and in Your scenes.
+- **Fewer questions.** The assistant asks you to play a song for a new
+  scene, not before every small change.
+
+#### Terms
+
+- **Terms, revision 20.** With an account, the looks you wear are kept with
+  it, and so is where in the app you started a purchase or a free week. Plus
+  counts how often each look and scene is opened, previewed or taken to Buy
+  or Get Plus, as daily totals that say nothing about who. What you play,
+  what you search for and how long you use FluidEQ are never kept. The terms
+  say so in every language, and FluidEQ shows you once what changed.
+
+---
+
 ## 3.0.0
 
 ### FluidEQ

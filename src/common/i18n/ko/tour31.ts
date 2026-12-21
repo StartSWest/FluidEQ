@@ -1,0 +1,39 @@
+/* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
+const tour31 = {
+  'tour.v31.dialogue.name': '대사',
+  'tour.v31.dialogue.subtitle': '폭발음 위로 들리는 목소리',
+  'tour.v31.dialogue.kicker': 'DSP · 대사',
+  'tour.v31.dialogue.title': '영화 속 모든 말이 들립니다',
+  'tour.v31.dialogue.lead':
+    '새 필터가 영화의 목소리를 폭발음, 음악, 효과음보다 위에 유지합니다. 더빙 영화에서 특히 좋습니다. 영화와 영화 · 룸은 이미 이 필터를 씁니다. 이 버전의 FluidEQ 엔진 업데이트가 필요합니다.',
+  'tour.v31.dialogue.point1':
+    '프로필을 고르세요: 영화, 더빙 영화, 야간, 시리즈.',
+  'tour.v31.dialogue.point2':
+    '명료도: 누군가 말하는 동안 나머지 소리가 물러납니다.',
+  'tour.v31.dialogue.point3': '억제: 큰 장면이 목소리 바로 위에 머뭅니다.',
+  'tour.v31.dialogue.open': 'DSP 열기',
+  'tour.v31.more.subtitle': '3.1의 나머지 모두',
+  'tour.v31.also': '3.1의 다른 새 기능',
+  'tour.v31.also.youtube':
+    'AI로 조율하기은 YouTube에서 재생 중인 노래에도 쓸 수 있습니다.',
+  'tour.v31.also.karaoke':
+    '노래방 제작 도구가 부드럽게 스크롤되고, 125%와 150%에서도 막대가 또렷합니다.',
+  'tour.v31.also.dspBar':
+    'DSP 페이지의 막대가 어떤 너비에서도 한 줄로 유지됩니다.',
+  'tour.v31.also.themes':
+    '테마로 창에 조명, 눈, 별을 달고 마스코트를 꾸밀 수 있습니다.',
+  'tour.v31.also.assistant':
+    'AI로 조율하기이나 Studio 채팅을 닫으면 도우미도 닫혀 메모리를 비웁니다.',
+  'tour.v31.also.pet':
+    '이제 대부분의 언어에서 1920픽셀 창에도 마스코트 자리가 있습니다.',
+  'tour.v31.also.themeStep': '밝은 테마가 배경과 글자를 한 번에 바꿉니다.',
+  'tour.v31.also.before': '이전 사운드 막대는 해당 앨범에서만 나타납니다.',
+  'tour.v31.alsoScenes.publish':
+    '게시하면 장면이 가는 중인지, 도착하지 못했다면 그 이유를 알려 줍니다.',
+  'tour.v31.alsoScenes.suggestion':
+    '제안과 함께 승인된 장면은 그 제안을 Studio와 ‘당신의 장면’에 보여 줍니다.',
+  'tour.v31.alsoScenes.song':
+    'Studio 도우미는 새 장면에만 노래를 요청하고, 바꿀 때마다 묻지 않습니다.',
+};
+
+export default tour31;

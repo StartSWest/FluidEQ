@@ -1,0 +1,35 @@
+/* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
+const tour31 = {
+  'tour.v31.dialogue.name': '對白',
+  'tour.v31.dialogue.subtitle': '人聲蓋過爆炸聲',
+  'tour.v31.dialogue.kicker': 'DSP · 對白',
+  'tour.v31.dialogue.title': '聽清電影裡的每一句話',
+  'tour.v31.dialogue.lead':
+    '新濾鏡讓電影的人聲始終蓋過爆炸、音樂和音效，對配音電影尤其有用。「電影」和「電影 · 聆聽室」已經在用它。需要更新本版本附帶的 FluidEQ 引擎。',
+  'tour.v31.dialogue.point1': '選擇設定檔：電影、配音電影、夜間或影集。',
+  'tour.v31.dialogue.point2': '清晰度：有人說話時，其他聲音都會退後。',
+  'tour.v31.dialogue.point3': '壓制：響亮的場面只比人聲高一點。',
+  'tour.v31.dialogue.open': '開啟 DSP',
+  'tour.v31.more.subtitle': '3.1 的其他一切',
+  'tour.v31.also': '3.1 的其他新功能',
+  'tour.v31.also.youtube': '用人工智慧調音也能用於 YouTube 上正在播放的歌曲。',
+  'tour.v31.also.karaoke':
+    '卡拉 OK 製作工具捲動更流暢，在 125% 和 150% 縮放下工具列依然清楚。',
+  'tour.v31.also.dspBar': '無論視窗多寬，DSP 頁面的工具列都保持在一行。',
+  'tour.v31.also.themes':
+    '主題可以在視窗上掛彩燈、雪或星星，還能幫吉祥物換裝。',
+  'tour.v31.also.assistant':
+    '關閉「用人工智慧調音」或 Studio 的聊天，它的助理也會隨之關閉並釋放記憶體。',
+  'tour.v31.also.pet':
+    '現在，在大多數語言下，1920 像素寬的視窗裡也有吉祥物的位置。',
+  'tour.v31.also.themeStep': '淺色主題會一次切換背景和文字。',
+  'tour.v31.also.before': '恢復先前聲音的橫條只在對應的專輯上顯示。',
+  'tour.v31.alsoScenes.publish':
+    '發布時會告訴你場景已在路上，還是沒有送達以及原因。',
+  'tour.v31.alsoScenes.suggestion':
+    '附帶建議通過的場景，會在 Studio 和「你的場景」中顯示該建議。',
+  'tour.v31.alsoScenes.song':
+    'Studio 助理只在製作新場景時請你播放歌曲，不會每次修改都問。',
+};
+
+export default tour31;

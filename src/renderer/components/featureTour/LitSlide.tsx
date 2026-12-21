@@ -42,7 +42,8 @@ export type TLitPrefix =
   | 'tour.v27.editLook'
   | 'tour.v27.ideas'
   | 'tour.v27.favourites'
-  | 'tour.v27.studio';
+  | 'tour.v27.studio'
+  | 'tour.v31.dialogue';
 
 const POINTS = [1, 2, 3] as const;
 

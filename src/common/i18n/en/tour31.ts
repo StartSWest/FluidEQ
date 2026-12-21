@@ -1,0 +1,43 @@
+/* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
+
+/** What's New in 3.1: Dialogue's page, and the rest in a line each. */
+const tour31 = {
+  'tour.v31.dialogue.name': 'Dialogue',
+  'tour.v31.dialogue.subtitle': 'Voices over the explosions',
+  'tour.v31.dialogue.kicker': 'DSP · DIALOGUE',
+  'tour.v31.dialogue.title': 'Hear every word of the film',
+  'tour.v31.dialogue.lead':
+    'A new filter keeps a film’s voices above its explosions, music and effects, dubbed films most of all. Movie and Movie · Room already use it. It needs the FluidEQ Engine update in this version.',
+  'tour.v31.dialogue.point1':
+    'Pick a profile: Movie, Dubbed film, Night or Series.',
+  'tour.v31.dialogue.point2':
+    'Clarity: everything else steps back while someone speaks.',
+  'tour.v31.dialogue.point3': 'Guard: loud moments stay just above the voices.',
+  'tour.v31.dialogue.open': 'Open DSP',
+  'tour.v31.more.subtitle': 'Everything else in 3.1',
+  'tour.v31.also': 'Also in 3.1',
+  'tour.v31.also.youtube':
+    'Tune with AI works from a song playing on YouTube too.',
+  'tour.v31.also.karaoke':
+    'Karaoke Maker scrolls smoothly, and its bar stays clear at 125% and 150% zoom.',
+  'tour.v31.also.dspBar':
+    'The DSP page’s bar stays on one line at every width.',
+  'tour.v31.also.themes':
+    'A theme can hang lights, snow or a star on the window, and dress the pet.',
+  'tour.v31.also.assistant':
+    'Close Tune with AI or a Studio chat and its assistant closes too, freeing its memory.',
+  'tour.v31.also.pet':
+    'The pet now has her place in a 1920-pixel window, in most languages.',
+  'tour.v31.also.themeStep':
+    'A light theme changes its grounds and its words in one step.',
+  'tour.v31.also.before':
+    'The bar with your sound from before shows only on its own album.',
+  'tour.v31.alsoScenes.publish':
+    'Publish says when your scene is on its way, or that it did not arrive and why.',
+  'tour.v31.alsoScenes.suggestion':
+    'A scene approved with a suggestion shows it in the Studio and in Your scenes.',
+  'tour.v31.alsoScenes.song':
+    'The Studio’s assistant asks for a song for a new scene, not for every change.',
+};
+
+export default tour31;

@@ -43,4 +43,13 @@ export default {
   'dsp.dialoguePreset.gentle': 'Serien',
   'help.dsp.dialogue':
     'Hält die Stimmen eines Films über Explosionen und Musik.',
+  'help.dialogue.title': 'Dialog: die Stimmen im Film hören',
+  'help.dialogue.intro':
+    'Dialog hält die Stimmen eines Films über Explosionen, Musik und Effekten. Laute Momente werden an den Stimmen selbst gemessen, sodass Sie nicht ständig an der Lautstärke drehen müssen.',
+  'help.dialogue.steps':
+    'Öffnen Sie DSP → Dialog, schalten Sie den Filter ein und wählen Sie ein Profil: Film, Synchronfassung, Nacht oder Serien. Die Presets Film und Film · Raum schalten ihn für Sie ein.\nErhöhen Sie Klarheit, bis jedes Wort gut zu verstehen ist: Sie bestimmt, wie weit alles andere zurücktritt, während jemand spricht.\nErhöhen Sie Begrenzung, wenn Explosionen noch herausspringen: Sie bestimmt, wie weit ein lauter Moment über den Stimmen liegen darf.\nSchalten Sie Nur Stimmen ein, um zu hören, was der Filter als Stimmen erkennt, und danach wieder aus.\nFür eine sauberere Trennung laden Sie das Stimmmodell und schalten KI-Stimmen ein. Das braucht mehr Prozessorleistung und verzögert den Ton um etwa 90 ms.',
+  'help.dialogue.tip':
+    'Wenn der Hintergrund hörbar pumpt, verringern Sie Klarheit. Dialog ist für Filme und Serien gedacht; lassen Sie ihn bei Musik ausgeschaltet.',
+  'help.dialogue.keywords':
+    'dialog, stimmen, sprache, film, kino, synchronfassung, explosionen, effekte, lautstärke, nacht, serien, klarheit, begrenzung, ki-stimmen',
 };
