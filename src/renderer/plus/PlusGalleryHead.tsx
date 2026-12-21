@@ -114,8 +114,7 @@ export function PlusOffer({
         </p>
       </div>
       {/* While a paid checkout is being confirmed, the button says so in
-          its place and the prices step aside; the button stays mounted, so
-          a sheet opened from it is not closed by the return it waits on. */}
+          its place and the prices step aside. */}
       <div className="plus-offer__buy">
         {first && !confirming && (
           <span className="plus-offer__price">

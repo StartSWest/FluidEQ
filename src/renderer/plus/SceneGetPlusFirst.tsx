@@ -4,13 +4,12 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { useState } from 'react';
 import type { IGalleryScene } from 'common/plusGallery';
 import { sceneItem } from 'common/storeSteps';
 import { useTranslation } from '../utils/I18nContext';
-import GetPlusDialog from './GetPlusDialog';
+import { openPlusSheet } from './plusSheet';
 import { plusOnSale, usePlusSubscription } from './plusSubscriptionStore';
-import { noteStoreStep } from './saleFrom';
+import { noteStoreStep, useSaleFrom } from './saleFrom';
 import SceneGet from './SceneGet';
 
 interface ISceneGetPlusFirstProps {
@@ -32,25 +31,20 @@ export default function SceneGetPlusFirst({
 }: ISceneGetPlusFirstProps) {
   const { t } = useTranslation();
   const plus = usePlusSubscription();
-  const [open, setOpen] = useState(false);
+  const from = useSaleFrom();
   if (!plus || !plusOnSale(plus)) {
     return <SceneGet scene={scene} name={name} className={className} />;
   }
   return (
-    <>
-      <button
-        type="button"
-        className={className}
-        onClick={() => {
-          noteStoreStep('plus', sceneItem(scene));
-          setOpen(true);
-        }}
-      >
-        {t('subscription.cardGet')}
-      </button>
-      {open && (
-        <GetPlusDialog keep={{ scene, name }} onClose={() => setOpen(false)} />
-      )}
-    </>
+    <button
+      type="button"
+      className={className}
+      onClick={() => {
+        noteStoreStep('plus', sceneItem(scene));
+        openPlusSheet({ keep: { scene, name }, from });
+      }}
+    >
+      {t('subscription.cardGet')}
+    </button>
   );
 }

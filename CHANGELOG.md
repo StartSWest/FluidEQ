@@ -65,6 +65,9 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   by the button, on Plus's offer and on its page in What's New. When the
   week ends, FluidEQ says so once, on whichever tab you open, and asks what
   kept you from Plus.
+- **Getting Plus says so.** Once you have Plus, or your free week starts, the
+  window stays to tell you it is on and takes you to the scenes, and in a
+  narrow window the plans are shown whole.
 
 #### Studio
 

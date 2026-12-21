@@ -16,7 +16,14 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 .dialog-frame.plus-sheet {
   @include dialog.size(1000px, 820px);
-  grid-template-columns: 22rem minmax(0, 1fr);
+
+  // Two columns only where the frame has two. Said at every width it outranked
+  // the frame's own narrow layout, which stacks the rail over the plans: in a
+  // window under `$bp-md` both stood in the first column, and half the sheet
+  // was empty beside plans squeezed to 352px.
+  @media (min-width: #{$bp-md + 1px}) {
+    grid-template-columns: 22rem minmax(0, 1fr);
+  }
 }
 
 // ------------------------------------------------------------- the showcase

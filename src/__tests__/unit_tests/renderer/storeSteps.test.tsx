@@ -12,6 +12,8 @@ import { PLUS_TERMS_VERSION } from 'common/plusTerms';
 import type { ISceneStore } from 'common/sceneStore';
 import GetPlusButton from 'renderer/plus/GetPlusButton';
 import PackPurchase from 'renderer/plus/PackPurchase';
+import { closePlusSheet } from 'renderer/plus/plusSheet';
+import PlusSheetHost from 'renderer/plus/PlusSheetHost';
 import { resetPlusSubscriptionStore } from 'renderer/plus/plusSubscriptionStore';
 import { resetPlusTrialStore } from 'renderer/plus/plusTrialStore';
 import SaleFrom from 'renderer/plus/saleFrom';
@@ -59,7 +61,12 @@ const show = async (node: React.ReactNode, offerable = false) => {
     days: 7,
   });
   await act(async () => {
-    render(<I18nProvider>{node}</I18nProvider>);
+    render(
+      <I18nProvider>
+        {node}
+        <PlusSheetHost />
+      </I18nProvider>,
+    );
   });
 };
 const press = (name: string | RegExp) =>
@@ -83,6 +90,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  act(() => closePlusSheet());
   cleanup();
   resetPlusTrialStore();
   resetPlusSubscriptionStore();
@@ -120,6 +128,7 @@ describe('the steps counted on a look', () => {
     await show(<SaleFrom place="account">{key}</SaleFrom>);
     await press('Get Plus');
     expect(bridge.noteStoreStep).not.toHaveBeenCalled();
+    act(() => closePlusSheet());
     cleanup();
     await show(
       <SaleFrom place={FROM.place} item={FROM.item}>

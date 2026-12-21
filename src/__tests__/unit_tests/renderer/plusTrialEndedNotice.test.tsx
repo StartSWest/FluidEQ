@@ -6,6 +6,8 @@ import userEvent from '@testing-library/user-event';
 import type { ITrialState } from 'common/plusTrial';
 import type { ISubscriptionState } from 'common/subscription';
 import { PLUS_TERMS_VERSION } from 'common/plusTerms';
+import { closePlusSheet } from 'renderer/plus/plusSheet';
+import PlusSheetHost from 'renderer/plus/PlusSheetHost';
 import PlusTrialEndedCard from 'renderer/plus/PlusTrialEndedCard';
 import PlusTrialEndedNotice from 'renderer/plus/PlusTrialEndedNotice';
 import { resetPlusSubscriptionStore } from 'renderer/plus/plusSubscriptionStore';
@@ -63,6 +65,7 @@ const open = async ({
       <I18nProvider>
         {onScenes && <PlusTrialEndedCard />}
         <PlusTrialEndedNotice />
+        <PlusSheetHost />
       </I18nProvider>,
     );
   });
@@ -83,6 +86,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  act(() => closePlusSheet());
   cleanup();
   resetPlusTrialStore();
   resetPlusSubscriptionStore();

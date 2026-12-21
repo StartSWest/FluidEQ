@@ -57,6 +57,7 @@ import SongSoundHost from '../audio/SongSoundHost';
 import SpeechMemoryNotice from '../components/SpeechMemoryNotice';
 import UpdateNotice from '../components/UpdateNotice';
 import WhatsNewDialog from '../components/WhatsNewDialog';
+import PlusSheetHost from '../plus/PlusSheetHost';
 import PlusTrialEndedNotice from '../plus/PlusTrialEndedNotice';
 import SceneReportHost from '../plus/SceneReportHost';
 import PrereqMissingModal from '../PrereqMissingModal';
@@ -316,6 +317,9 @@ const ShellDialogs = ({
       {/* The free week has ended, and the one question about it: on
           whichever tab FluidEQ opens on. */}
       <PlusTrialEndedNotice />
+      {/* Get Plus, for every key in the window that offers it: those keys
+          go once Plus is on, and the sheet stays to say so. */}
+      <PlusSheetHost />
       {/* The starter credits, offered once a new member is in, then once
           more if put away (`StarterWelcome`). */}
       <StarterWelcome />

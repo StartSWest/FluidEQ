@@ -4,11 +4,10 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { useState } from 'react';
 import type { TLibraryPlanId } from 'common/subscription';
-import GetPlusDialog from './GetPlusDialog';
 import PlusConfirming from './PlusConfirming';
 import PlusMark from './PlusMark';
+import { openPlusSheet } from './plusSheet';
 import { plusConfirming, usePlusSubscription } from './plusSubscriptionStore';
 import { usePlusTrial } from './plusTrialStore';
 import { noteStoreStep, useSaleFrom } from './saleFrom';
@@ -32,7 +31,9 @@ interface IGetPlusButtonProps {
 }
 
 /**
- * A way into the Get Plus sheet, wherever Scenes offers Plus - and, while a
+ * A way into the Get Plus sheet (`plusSheet.ts`: the window's, never this
+ * key's, which goes the moment Plus is on), wherever Plus is offered - and,
+ * while a
  * checkout this account paid is being confirmed, the line that says so in
  * its place, so no place offers a second purchase.
  */
@@ -47,36 +48,29 @@ export default function GetPlusButton({
   const plus = usePlusSubscription();
   const trial = usePlusTrial();
   const from = useSaleFrom();
-  const [open, setOpen] = useState(false);
   // The week with no card is what the sheet leads with while it is on offer,
   // so the way into it says so (`common/plusTrial.ts`).
   let said = label;
   if (trial?.offerable) {
     said = trialLabel ?? t('subscription.trial.button', { days: trial.days });
   }
+  if (plusConfirming(plus)) {
+    return <PlusConfirming />;
+  }
   return (
-    <>
-      {plusConfirming(plus) ? (
-        <PlusConfirming />
-      ) : (
-        <button
-          type="button"
-          className={`${className} plus-get`}
-          onClick={() => {
-            onPress?.();
-            if (from?.item) {
-              noteStoreStep('plus', from.item);
-            }
-            setOpen(true);
-          }}
-        >
-          <PlusMark />
-          {said}
-        </button>
-      )}
-      {/* A sheet open when the paid return lands stays, and says the wait
-          itself; it is not this button's to take away. */}
-      {open && <GetPlusDialog plan={plan} onClose={() => setOpen(false)} />}
-    </>
+    <button
+      type="button"
+      className={`${className} plus-get`}
+      onClick={() => {
+        onPress?.();
+        if (from?.item) {
+          noteStoreStep('plus', from.item);
+        }
+        openPlusSheet({ plan, from });
+      }}
+    >
+      <PlusMark />
+      {said}
+    </button>
   );
 }
