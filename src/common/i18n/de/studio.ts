@@ -68,6 +68,8 @@ const studio = {
   'studio.project.groupOfficial': 'FluidEQ-Szenen zum Hineinschauen',
   'studio.project.groupMember': 'Szenen von Mitgliedern zum Hineinschauen',
   'studio.project.groupPinned': 'Angeheftet',
+  'studio.project.wallpapers':
+    'Das sind Projekte von FluidWallpapers. Öffnen Sie sie in dessen eigenem Studio.',
   'studio.project.groupRecent': 'Zuletzt bearbeitet',
   'studio.pin.add': 'Oben anheften',
   'studio.pin.remove': 'Lösen',

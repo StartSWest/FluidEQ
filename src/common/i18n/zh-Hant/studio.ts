@@ -66,6 +66,8 @@ const studio = {
   'studio.project.groupOfficial': 'FluidEQ 場景檢視內部',
   'studio.project.groupMember': '可查看內部的成員場景',
   'studio.project.groupPinned': '已置頂',
+  'studio.project.wallpapers':
+    '這些是 FluidWallpapers 的專案，請在它自己的 Studio 中開啟。',
   'studio.project.groupRecent': '最近',
   'studio.pin.add': '置頂',
   'studio.pin.remove': '取消置頂',

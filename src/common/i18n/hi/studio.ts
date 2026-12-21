@@ -67,6 +67,8 @@ const studio = {
   'studio.project.groupOfficial': 'अंदर देखने के लिए FluidEQ सीन',
   'studio.project.groupMember': 'अंदर देखने के लिए सदस्यों के सीन',
   'studio.project.groupPinned': 'पिन किए गए',
+  'studio.project.wallpapers':
+    'ये FluidWallpapers के प्रोजेक्ट हैं। इन्हें उसके अपने Studio में खोलिए।',
   'studio.project.groupRecent': 'हाल के',
   'studio.pin.add': 'सबसे ऊपर पिन करें',
   'studio.pin.remove': 'पिन हटाएँ',

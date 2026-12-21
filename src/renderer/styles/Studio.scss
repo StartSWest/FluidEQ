@@ -673,6 +673,24 @@ $studio-stage-floor: 148px;
   white-space: nowrap;
 }
 
+// The app a project is from: its logo alone in a quiet pill, the same height
+// as the state chips beside it, so the logos make one column.
+.studio-projects__app {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border: 1px solid color-mix(in srgb, $ink 14%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, $ink 6%, transparent);
+
+  img {
+    display: block;
+    width: 13px;
+    height: 13px;
+    border-radius: 3px;
+  }
+}
+
 // What each scene's chat is doing, at the end of its row in the picker
 // (Ivan, 2026-11-07: "keep working in parallel on every scene"): a chip in
 // the accent, apart from the green of the watched project, its dot a

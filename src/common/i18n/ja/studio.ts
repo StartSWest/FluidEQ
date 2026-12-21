@@ -67,6 +67,8 @@ const studio = {
   'studio.project.groupOfficial': '中を見られる FluidEQ のシーン',
   'studio.project.groupMember': '中を見られるメンバーのシーン',
   'studio.project.groupPinned': 'ピン留め',
+  'studio.project.wallpapers':
+    'これは FluidWallpapers のプロジェクトです。FluidWallpapers の Studio で開いてください。',
   'studio.project.groupRecent': '最近の作業',
   'studio.pin.add': '先頭にピン留め',
   'studio.pin.remove': 'ピン留めを外す',

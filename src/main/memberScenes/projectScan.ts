@@ -1,6 +1,8 @@
-import type { IFluidWallpapersStudio } from './fluidWallpapersStudio';
+import {
+  isFluidWallpapersProject,
+  type IFluidWallpapersStudio,
+} from './fluidWallpapersStudio';
 import { findScenesBelow, holdsScene } from './projectFolders';
-import type { IFoundScene } from './scannedProjects';
 import {
   isForgotten,
   isLookInside,
@@ -11,10 +13,9 @@ import {
 /**
  * The scenes that appeared since the list was made, in the places the
  * member keeps them (Ivan, 2026-11-29: "find scan new things"): the projects
- * folder, the folders of projects they opened, FluidWallpapers' Studio's
- * projects and its projects folders ("I can't open FluidWallpapers scenes in
- * FluidEQ Studio?? we should be able to"), and every listed folder that is
- * itself no scene but a folder of them.
+ * folder, the folders of projects they opened, and every listed folder that is
+ * itself no scene but a folder of them. What is FluidWallpapers' is left to
+ * its own Studio wherever it is met (`isFluidWallpapersProject`).
  *
  * Measured on his OneDrive projects folder (51 folders, 46 scenes): 6 to
  * 10 ms, so the picker scans on every opening as well as on its button.
@@ -22,8 +23,8 @@ import {
  * and a folder the member took off the list is never put back by a scan.
  */
 export interface IProjectScan {
-  /** Scenes not on the list, FluidWallpapers' own first. */
-  found: IFoundScene[];
+  /** The folders of the scenes not on the list. */
+  found: string[];
   /**
    * Listed "projects" that are folders of projects - no scene of their own,
    * scenes below them - to be kept as folders of projects instead
@@ -32,12 +33,12 @@ export interface IProjectScan {
   roots: { folder: string; first: string }[];
 }
 
-const NO_FLUIDWALLPAPERS: IFluidWallpapersStudio = { projects: [], roots: [] };
+const NO_FLUIDWALLPAPERS: Pick<IFluidWallpapersStudio, 'roots'> = { roots: [] };
 
 const findNewProjects = async (
   list: IProjectList,
   projectsRoot: string,
-  fluidWallpapers: IFluidWallpapersStudio = NO_FLUIDWALLPAPERS,
+  fluidWallpapers: Pick<IFluidWallpapersStudio, 'roots'> = NO_FLUIDWALLPAPERS,
 ): Promise<IProjectScan> => {
   const listedOwn = list.projects
     .filter((project) => !isLookInside(project))
@@ -50,52 +51,23 @@ const findNewProjects = async (
       ),
     )
   ).filter((folder): folder is string => folder !== undefined);
-  const wallpaperRoots = fluidWallpapers.roots;
-  const places = [
-    projectsRoot,
-    ...(list.roots ?? []),
-    ...wallpaperRoots,
-    ...notScenes,
-  ];
+  const places = [projectsRoot, ...(list.roots ?? []), ...notScenes];
   const below = await Promise.all(places.map(findScenesBelow));
   const fromPlace = new Map(
     places.map((place, index) => [place, below[index] ?? []]),
   );
 
-  const theirs = (
-    await Promise.all(
-      fluidWallpapers.projects.map(async (project) =>
-        (await holdsScene(project.folder)) ? project : undefined,
-      ),
-    )
-  )
-    .filter((project) => project !== undefined)
-    .map((project): IFoundScene => ({
-      folder: project.folder,
-      ...(project.kind === 'wallpaper' ? { kind: 'wallpaper' as const } : {}),
-      ...(project.own ? { own: true as const } : {}),
-    }));
-  const inWallpaperRoots = wallpaperRoots.flatMap((root) =>
-    (fromPlace.get(root) ?? []).map((folder): IFoundScene => ({
-      folder,
-      kind: 'wallpaper',
-    })),
-  );
-  const elsewhere = places
-    .filter((place) => !wallpaperRoots.includes(place))
-    .flatMap((place) =>
-      (fromPlace.get(place) ?? []).map((folder): IFoundScene => ({ folder })),
-    );
-
   const isListed = (folder: string) =>
     list.projects.some((project) => sameFolder(project.folder, folder));
-  const found = [...theirs, ...inWallpaperRoots, ...elsewhere].filter(
-    (scene, index, all) =>
-      !isListed(scene.folder) &&
-      !isForgotten(list, scene.folder) &&
-      all.findIndex((other) => sameFolder(other.folder, scene.folder)) ===
-        index,
-  );
+  const found = below
+    .flat()
+    .filter(
+      (folder, index, all) =>
+        !isListed(folder) &&
+        !isForgotten(list, folder) &&
+        !isFluidWallpapersProject({ folder }, fluidWallpapers, projectsRoot) &&
+        all.findIndex((other) => sameFolder(other, folder)) === index,
+    );
   const roots = notScenes.flatMap((folder) => {
     const [first] = fromPlace.get(folder) ?? [];
     return first ? [{ folder, first }] : [];

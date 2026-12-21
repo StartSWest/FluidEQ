@@ -8,9 +8,10 @@ import {
 import { sameFolder, type IStoredProject } from './studioProjects';
 
 /**
- * FluidWallpapers' Studio projects, read only (Ivan, 2026-11-29: "I can't
- * open FluidWallpapers scenes in FluidEQ Studio?? we should be able to, as
- * we do in FluidWallpapers where we open FluidEQ scenes").
+ * FluidWallpapers' Studio projects, read only: which folders are its own, so
+ * that FluidEQ's Studio leaves them to it (Ivan, 2026-12-21: "lets NOT show
+ * the wallpers app scenes inside fluid eq studio"; from 2026-11-29 until then
+ * they were listed here), and what a folder both list publishes as.
  *
  * The mirror of what FluidWallpapers reads of FluidEQ
  * (`FluidWallpapers/src/main/studio/adopt/findFluideqStudio.ts`,
@@ -165,3 +166,27 @@ export const kindOfProject = (
   theirs.projects.find((each) => sameFolder(each.folder, project.folder))
     ?.kind ??
   STUDIO_SCENE_KIND;
+
+/** Whether `folder` is `root` or anywhere below it. */
+const isWithin = (folder: string, root: string): boolean => {
+  const way = path.relative(root, folder);
+  return way === '' || (!way.startsWith('..') && !path.isAbsolute(way));
+};
+
+/**
+ * Whether a project is FluidWallpapers': it lives in one of its projects
+ * folders, or was listed here as a wallpaper while they were. Never one in
+ * FluidEQ's own projects folder, whatever else is said of it, and a projects
+ * folder of theirs that holds FluidEQ's (somebody pointed it at Documents)
+ * says nothing about what is in it.
+ */
+export const isFluidWallpapersProject = (
+  project: Pick<IStoredProject, 'folder' | 'kind'>,
+  theirs: Pick<IFluidWallpapersStudio, 'roots'>,
+  projectsRoot: string,
+): boolean =>
+  !isWithin(project.folder, projectsRoot) &&
+  (project.kind === 'wallpaper' ||
+    theirs.roots.some(
+      (root) => !isWithin(projectsRoot, root) && isWithin(project.folder, root),
+    ));

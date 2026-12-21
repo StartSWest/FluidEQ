@@ -125,7 +125,8 @@ export interface IRescanProjectsResult {
 /** What "Open a folder…" did. */
 export interface ILinkFolderResult {
   state: IStudioState;
-  outcome: 'linked' | 'cancelled' | 'signed-out';
+  /** `wallpapers`: all it holds is FluidWallpapers', which opens it itself. */
+  outcome: 'linked' | 'cancelled' | 'signed-out' | 'wallpapers';
 }
 
 export type TAddOutcome =

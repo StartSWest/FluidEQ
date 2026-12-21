@@ -82,6 +82,9 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   gallery, or that it did not arrive, and why.
 - **A reviewer's suggestion.** A scene approved with an idea for its next
   version shows it in the Studio and in Your scenes.
+- **The Studio lists FluidEQ's own projects.** FluidWallpapers' stay in its own
+  Studio, with their files and chats as they were, and each project here
+  wears FluidEQ's logo.
 - **Fewer questions.** The assistant asks you to play a song for a new
   scene, not before every small change.
 

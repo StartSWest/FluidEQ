@@ -68,6 +68,8 @@ const studio = {
   'studio.project.groupOfficial': 'Escenas de FluidEQ para ver por dentro',
   'studio.project.groupMember': 'Escenas de miembros para ver por dentro',
   'studio.project.groupPinned': 'Fijados',
+  'studio.project.wallpapers':
+    'Esos proyectos son de FluidWallpapers. Ábrelos en su propio Studio.',
   'studio.project.groupRecent': 'Recientes',
   'studio.pin.add': 'Fijar arriba',
   'studio.pin.remove': 'Dejar de fijar',

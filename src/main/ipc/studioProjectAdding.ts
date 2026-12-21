@@ -1,12 +1,19 @@
 import { ipcMain } from 'electron';
-import { readFluidWallpapersStudio } from '../memberScenes/fluidWallpapersStudio';
+import {
+  isFluidWallpapersProject,
+  readFluidWallpapersStudio,
+} from '../memberScenes/fluidWallpapersStudio';
 import { isProjectStart } from '../../common/studioProjectStart';
 import {
   createProjectFolder,
   findProjectFolders,
 } from '../memberScenes/projectFolders';
 import findNewProjects from '../memberScenes/projectScan';
-import { applyScan, withRoots } from '../memberScenes/scannedProjects';
+import {
+  applyScan,
+  withoutWallpapers,
+  withRoots,
+} from '../memberScenes/scannedProjects';
 import {
   withFolder,
   withFolders,
@@ -23,8 +30,9 @@ import type {
 /**
  * Every way a project gets onto the Studio's list from where the member
  * keeps it: "Open a folder…", "New project…", the projects folder chosen,
- * and the scan for new ones - FluidWallpapers' among them - that the
- * picker runs on every opening and on its button (`projectScan.ts`).
+ * and the scan for new ones that the picker runs on every opening and on its
+ * button (`projectScan.ts`). FluidWallpapers' projects are its own Studio's:
+ * a scan takes them off, and "Open a folder" says where they open.
  * Apart from `studioProjectsIpc.ts`, which hands it the list and how to
  * adopt one; making a project out of a scene is `studioProjectMaking.ts`.
  *
@@ -91,8 +99,8 @@ export const registerStudioProjectAdding = ({
   };
 
   // Scenes that appeared where the member keeps them since the list was
-  // made, FluidWallpapers' among them (`projectScan.ts`), and folders of
-  // projects listed as one taken back off (`scannedProjects.ts`). Nothing
+  // made (`projectScan.ts`), folders of projects listed as one taken back
+  // off, and FluidWallpapers' projects too (`scannedProjects.ts`). Nothing
   // is written when nothing changed. Through `oneAtATime`, as every change
   // that adds to the list is, so a scan and "New project" can never each
   // write the list they read.
@@ -101,15 +109,14 @@ export const registerStudioProjectAdding = ({
       if (!mayAddProject()) {
         return { state: studioState(), added: 0, changed: false };
       }
-      const scan = await findNewProjects(
-        list(),
-        projectsRoot(),
-        await readFluidWallpapersStudio(appDataDir, documentsDir),
-      );
+      const theirs = await readFluidWallpapersStudio(appDataDir, documentsDir);
+      const ours = () => withoutWallpapers(list(), theirs, projectsRoot());
+      const scan = await findNewProjects(ours(), projectsRoot(), theirs);
       // Onto the list as it is now: a project picked while the folders
       // were read stays picked.
-      const applied = applyScan(list(), scan);
-      if (!applied.changed || !mayAddProject()) {
+      const before = list();
+      const applied = applyScan(ours(), scan);
+      if (applied.list === before || !mayAddProject()) {
         return { state: studioState(), added: 0, changed: false };
       }
       adopt(applied.list);
@@ -127,9 +134,16 @@ export const registerStudioProjectAdding = ({
         return { state: studioState(), outcome: 'cancelled' };
       }
       // A folder of scene folders lists every one of them, the first open.
-      const found = await findProjectFolders(folder);
+      const theirs = await readFluidWallpapersStudio(appDataDir, documentsDir);
+      const found = (await findProjectFolders(folder)).filter(
+        (each) =>
+          !isFluidWallpapersProject({ folder: each }, theirs, projectsRoot()),
+      );
       if (!mayAddProject()) {
         return { state: studioState(), outcome: 'signed-out' };
+      }
+      if (found.length === 0) {
+        return { state: studioState(), outcome: 'wallpapers' };
       }
       // A folder of projects is remembered as one, and looked through
       // again on every scan for the projects made in it later.
