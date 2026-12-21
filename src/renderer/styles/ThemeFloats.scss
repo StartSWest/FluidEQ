@@ -4,6 +4,13 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
+// What a theme hangs on the window's edges and its dialogs' comes with this
+// sheet, right before it and after every other theme sheet. Reached from here
+// and not from `cascade.ts` because every look's still is held to the code
+// that ran while it was drawn, that list included: a sheet that no look draws
+// with would call for all 101 to be drawn again.
+@use 'ThemeOrnaments';
+
 // WHAT FLOATS WEARS THE THEME'S FRAME (Ivan, 2026-12-16, the main menu open
 // under Bauhaus, a soft rounded card over a window of square panes: "we need
 // all menus and dropdowns and modals to also follow the same border style as
@@ -32,9 +39,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
   // pane's full material under every word would be noise. Opaque, as every
   // dialog and menu is (`solid-panel-face`).
   --float-ground:
-    linear-gradient(
-        color-mix(in srgb, var(--plate-base) 60%, transparent) 0 0
-      ),
+    linear-gradient(color-mix(in srgb, var(--plate-base) 60%, transparent) 0 0),
     var(--plate-skin, linear-gradient(transparent 0 0)), var(--plate-base);
   --float-face: var(--float-ground);
 }

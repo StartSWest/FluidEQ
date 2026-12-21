@@ -355,8 +355,6 @@ import './ThemeScrollCorners.scss';
 // (`ThemeFloats.scss`). Only variables, which the surfaces' mixins read, so
 // its place settles no tie.
 import './ThemeFloats.scss';
-// What a theme hangs on the window's edges and its dialogs', over them both.
-import './ThemeOrnaments.scss';
 // After the window's own sheets: the tooltip layer is installed by
 // `index.tsx` once the whole tree is imported, and its bubble floats over
 // every surface. The crash screen stays last of all.

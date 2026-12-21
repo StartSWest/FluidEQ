@@ -89,6 +89,7 @@ import { lightingBridge } from './lightingBridge';
 import { outputMirrorBridge } from './outputMirrorBridge';
 import { plusTermsNoticeBridge } from './plusTermsNoticeBridge';
 import { recoveredProfilesBridge } from './recoveredProfilesBridge';
+import { outsideOrnamentsBridge } from './outsideOrnamentsBridge';
 import { sceneInsightsBridge } from './sceneInsightsBridge';
 import { sceneStoreBridge } from './sceneStoreBridge';
 import { lookStoreBridge } from './lookStoreBridge';
@@ -536,6 +537,7 @@ export default {
     ...outputMirrorBridge,
     ...plusTermsNoticeBridge,
     ...recoveredProfilesBridge,
+    ...outsideOrnamentsBridge,
     ...sceneInsightsBridge,
     ...sceneStoreBridge,
     ...lookStoreBridge,
