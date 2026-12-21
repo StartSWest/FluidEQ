@@ -3,6 +3,7 @@ import path from 'path';
 import { OFFICIAL_SITE_URL } from '../../common/branding';
 import { parseGalleryRow, type IGalleryScene } from '../../common/plusGallery';
 import { isPublicSceneMediaUrl } from '../../common/publicScenes';
+import { SCENE_PARTS_VERSION } from '../../common/sceneParts';
 import { replaceFileNow } from '../asyncWriter';
 
 /**
@@ -27,7 +28,12 @@ import { replaceFileNow } from '../asyncWriter';
  * did (`galleryCatalogList.ts`).
  */
 
-export const SCENE_CATALOG_URL = `${OFFICIAL_SITE_URL}/api/scenes/catalog`;
+/**
+ * With the scenes whose heavy parts are in files of their own, which this app
+ * opens (`common/sceneParts.ts`). A site without that second list answers the
+ * same address with the first.
+ */
+export const SCENE_CATALOG_URL = `${OFFICIAL_SITE_URL}/api/scenes/catalog?parts=${SCENE_PARTS_VERSION}`;
 
 /** Opening the gallery: at most once a minute, like its own lists. */
 export const CATALOG_ON_GALLERY_MS = 60_000;

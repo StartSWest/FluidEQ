@@ -70,6 +70,7 @@ it("claims a member's scene once, on the subscriber's add, and never again", asy
   expect(backend.bodies.find((each) => each.call === CLAIM)?.body).toEqual({
     p_author: AUTHOR,
     p_scene: 'glow',
+    p_parts: true,
   });
   expect(app.records.claimed(ACCOUNT_ID, GLOW)).toBe(true);
   await adds.added(GLOW);

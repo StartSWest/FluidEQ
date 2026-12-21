@@ -5,11 +5,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { MAX_MEMBER_SCENE_FILE_BYTES } from '../../common/memberSceneFile';
-import {
-  isScenePackEnvelope,
-  type IScenePackEnvelope,
-} from '../../common/scenePacks';
-import { download, type IAuthorised } from './galleryApi';
+import type { IScenePackEnvelope } from '../../common/scenePacks';
+import { download, envelopeOf, type IAuthorised } from './galleryApi';
 
 /**
  * A member scene its maker unpublished, read from the copy FluidEQ keeps for
@@ -44,13 +41,5 @@ export const fetchKeptEnvelope = async (
     MAX_MEMBER_SCENE_FILE_BYTES,
     String(version),
   );
-  if (!bytes) {
-    return undefined;
-  }
-  try {
-    const parsed: unknown = JSON.parse(new TextDecoder().decode(bytes));
-    return isScenePackEnvelope(parsed) ? parsed : undefined;
-  } catch {
-    return undefined;
-  }
+  return bytes ? envelopeOf(auth, bytes) : undefined;
 };

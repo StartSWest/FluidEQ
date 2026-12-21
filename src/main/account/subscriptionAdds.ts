@@ -97,6 +97,7 @@ export const createSubscriptionAdds = ({
       response = await rpc(token, 'claim_library_scene', {
         p_author: member.authorId,
         p_scene: member.packId,
+        p_parts: true,
       });
     } catch (error) {
       asked.delete(key);

@@ -1,5 +1,6 @@
 import { createHash } from 'crypto';
 import type { IAccountConfig } from '../../common/accountConfig';
+import { SCENE_PARTS_VERSION } from '../../common/sceneParts';
 import {
   isSceneDownloadsPaused,
   type ISceneDownloadsPaused,
@@ -28,7 +29,10 @@ export type TSceneMediaItem =
   | { pack: string }
   // A look the account has, and one of the Store's pictures (premium 0156).
   | { lookPack: string }
-  | { lookPreview: string };
+  | { lookPreview: string }
+  // One heavy part of a scene, `<author>/<scene>/<upload>` (premium 0187).
+  // In R2 alone: a `fallback` for one is a download that failed.
+  | { part: string };
 
 export type TSceneMediaOutcome =
   /** The bytes, checked against the size and SHA-256 the server recorded. */
@@ -164,7 +168,12 @@ const askOnce = async (
           'Content-Type': 'application/json',
           Accept: 'application/json',
         },
-        body: JSON.stringify({ items }),
+        // Without it the server refuses a scene whose parts are apart,
+        // which is how a FluidEQ that cannot open one is never handed it.
+        body: JSON.stringify({
+          items,
+          accepts: { parts: SCENE_PARTS_VERSION },
+        }),
       },
     );
   } catch {

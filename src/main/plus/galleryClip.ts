@@ -96,6 +96,7 @@ export const fetchGalleryClip = async (
       p_category: null,
       p_query: null,
       p_sort: 'liked',
+      p_parts: true,
       p_limit: 60,
       p_offset: offset,
     });

@@ -562,7 +562,7 @@ export const registerPlusGalleryIpc = ({
       try {
         // The member's own scene comes back as their own — editable, and
         // theirs to export — exactly as it does from a file.
-        if (ref.authorId === me) {
+        if (ref.authorId === me && !fetched.payload.inParts) {
           store.save(me, fetched.payload.pack);
         } else {
           store.saveImported(fetched.envelope);

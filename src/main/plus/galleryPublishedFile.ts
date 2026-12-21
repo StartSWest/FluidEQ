@@ -12,6 +12,7 @@ export default async function galleryPublishedFile(
       p_author: author,
       p_scene: scene,
       p_file: file,
+      ...(file === 'scene.json' ? { p_parts: true } : {}),
     });
     if (response.status === 404) {
       return legacy;

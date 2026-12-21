@@ -20,6 +20,8 @@ import { MAX_MEMBER_SCENE_FILE_BYTES } from '../../common/memberSceneFile';
 import { readWebpSize } from '../../common/sceneArtwork';
 import galleryPublishedFile from './galleryPublishedFile';
 import { fetchSceneMedia } from './sceneMediaApi';
+import { bringSceneParts } from './scenePartStore';
+import { verifyMemberSceneEnvelope } from '../scenePackVerify';
 
 /**
  * The gallery's server, spoken to with the member's own token, so every rule
@@ -146,6 +148,8 @@ const listOnce = async (
       // only once the rows have shown the server knows it.
       ...(query.notMine ? { p_not_mine: true } : {}),
       ...(kind ? { p_kind: kind } : {}),
+      // Scenes whose heavy parts are apart (premium 0187): this app opens them.
+      p_parts: true,
       p_limit: GALLERY_PAGE_SIZE,
       p_offset: Math.max(0, Math.floor(query.offset ?? 0)),
     });
@@ -213,7 +217,7 @@ export const listPublished = async (
 > => {
   let response: Response;
   try {
-    response = await rpc(auth, 'my_published_scenes', {});
+    response = await rpc(auth, 'my_published_scenes', { p_parts: true });
   } catch {
     return { ok: false, reason: 'offline' };
   }
@@ -445,7 +449,31 @@ export const downloadPicture = async (
   return bytes && isCardPicture(bytes) ? bytes : undefined;
 };
 
-/** The published scene file, unverified: the caller checks the signature. */
+/**
+ * A downloaded scene file, unverified: the caller checks the signature. One
+ * that names its heavy parts by reference is answered only once they are all
+ * here, read off the signed payload alone.
+ */
+export const envelopeOf = async (
+  auth: IAuthorised,
+  bytes: Uint8Array,
+): Promise<IScenePackEnvelope | undefined> => {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(new TextDecoder().decode(bytes));
+  } catch {
+    return undefined;
+  }
+  if (!isScenePackEnvelope(parsed)) {
+    return undefined;
+  }
+  const payload = verifyMemberSceneEnvelope(parsed);
+  return payload === undefined || (await bringSceneParts(auth, payload))
+    ? parsed
+    : undefined;
+};
+
+/** The published scene file (`envelopeOf`). */
 export const fetchEnvelope = async (
   auth: IAuthorised,
   authorId: string,
@@ -468,15 +496,7 @@ export const fetchEnvelope = async (
     MAX_MEMBER_SCENE_FILE_BYTES,
     version === undefined ? undefined : String(version),
   );
-  if (!bytes) {
-    return undefined;
-  }
-  try {
-    const parsed: unknown = JSON.parse(new TextDecoder().decode(bytes));
-    return isScenePackEnvelope(parsed) ? parsed : undefined;
-  } catch {
-    return undefined;
-  }
+  return bytes ? envelopeOf(auth, bytes) : undefined;
 };
 
 /** Counted once per member per scene; the member's own does not count. */

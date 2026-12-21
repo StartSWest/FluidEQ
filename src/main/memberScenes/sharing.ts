@@ -12,6 +12,7 @@ import {
 } from '../../common/scenePacks';
 import storedScenePack from '../../common/sceneStoredPack';
 import { worldKeptWhole } from '../../common/sceneWorldKept';
+import { scenePartsOf } from '../plus/scenePartStore';
 import { verifyMemberSceneEnvelope } from '../scenePackVerify';
 
 /**
@@ -189,7 +190,7 @@ export const openMemberEnvelope = (
   envelope: IScenePackEnvelope,
 ): IMemberScenePayload | null => {
   const payload = verifyMemberSceneEnvelope(envelope);
-  return payload ? parseMemberScenePayload(payload) : null;
+  return payload ? parseMemberScenePayload(payload, scenePartsOf) : null;
 };
 
 /**

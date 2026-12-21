@@ -20,6 +20,11 @@ import normalizeSceneWorld from './sceneWorldRead';
 import isBase64 from './base64';
 import { storedFormOf } from './sceneStoredPack';
 import {
+  hasSceneParts,
+  inlineSceneParts,
+  type TPackPartsOf,
+} from './sceneParts';
+import {
   isNeutralResponse,
   readResponse,
   type ISceneResponse,
@@ -444,8 +449,15 @@ export const normalizeCatalogueEntry = (
   };
 };
 
-/** Never throws: the bytes arrived over a network and were signed, not vetted. */
-export const parseScenePackPayload = (json: string): IScenePack | null => {
+/**
+ * Never throws: the bytes arrived over a network and were signed, not vetted.
+ * `partsOf` reads the parts a pack names by reference (`sceneParts.ts`);
+ * without it, or with one of them missing, such a pack is not opened.
+ */
+export const parseScenePackPayload = (
+  json: string,
+  partsOf?: TPackPartsOf,
+): IScenePack | null => {
   if (new TextEncoder().encode(json).byteLength > MAX_PACK_BYTES) {
     return null;
   }
@@ -454,6 +466,10 @@ export const parseScenePackPayload = (json: string): IScenePack | null => {
     raw = JSON.parse(json);
   } catch {
     return null;
+  }
+  if (hasSceneParts(raw)) {
+    const inline = partsOf ? inlineSceneParts(raw, partsOf) : null;
+    return inline ? normalizeScenePack(inline) : null;
   }
   return normalizeScenePack(raw);
 };

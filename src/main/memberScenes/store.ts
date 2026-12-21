@@ -20,6 +20,7 @@ import type {
   ISceneWindowColours,
   ISceneWindowColourStops,
 } from '../../common/sceneWindowColours';
+import { forgetSceneParts, scenePartsOf } from '../plus/scenePartStore';
 import { verifyMemberSceneEnvelope } from '../scenePackVerify';
 import writeFileAtomically from '../atomicWrite';
 import { logSceneFailure } from '../sceneFailures';
@@ -268,7 +269,9 @@ export const createMemberSceneStore = ({
           return undefined;
         }
         const payload = verifyMemberSceneEnvelope(envelope);
-        const parsed = payload ? parseMemberScenePayload(payload) : null;
+        const parsed = payload
+          ? parseMemberScenePayload(payload, scenePartsOf)
+          : null;
         if (
           !parsed ||
           parsed.author.id !== authorId ||
@@ -450,7 +453,9 @@ export const createMemberSceneStore = ({
     },
     saveImported: (envelope) => {
       const payload = verifyMemberSceneEnvelope(envelope);
-      const parsed = payload ? parseMemberScenePayload(payload) : null;
+      const parsed = payload
+        ? parseMemberScenePayload(payload, scenePartsOf)
+        : null;
       if (!parsed) {
         throw new Error('Not a member scene signed by FluidEQ.');
       }
@@ -471,6 +476,12 @@ export const createMemberSceneStore = ({
           ),
         () => readImported(author.id, pack.id)?.pack,
       );
+      // The maker's own scene arrives this way when its parts are apart: an
+      // older copy under `own` is read first and would hide it for good.
+      if (parsed.inParts) {
+        summaries.forget(ownFile(author.id, pack.id));
+        fs.rmSync(ownFile(author.id, pack.id), { force: true });
+      }
       return summarise(author.id, pack, {
         imported: { authorName: author.name },
       });
@@ -486,6 +497,7 @@ export const createMemberSceneStore = ({
       targets.forEach((target) => summaries.forget(target));
       const existing = targets.filter((target) => fs.existsSync(target));
       existing.forEach((target) => fs.rmSync(target));
+      forgetSceneParts(userDataDir, authorId, packId);
       return existing.length > 0;
     },
     setBlocked: (fingerprints) => {

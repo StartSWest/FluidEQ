@@ -74,7 +74,7 @@ export const fetchSceneStore = async (
 > => {
   let response: Response;
   try {
-    response = await rpc(auth, 'my_store', {});
+    response = await rpc(auth, 'my_store', { p_parts: true });
   } catch {
     return { ok: false, reason: 'offline' };
   }
@@ -102,6 +102,7 @@ export const buyScene = async (
     response = await rpc(auth, 'buy_scene', {
       p_author: scene.authorId,
       p_scene: scene.sceneId,
+      p_parts: true,
     });
   } catch {
     return { ok: false, reason: 'offline' };

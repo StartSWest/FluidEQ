@@ -9,8 +9,10 @@ import type { IEntitlement } from '../account/entitlement';
 import type { IAccountSession } from '../account/session';
 import { MAX_ENVELOPE_BYTES as MAX_PACK_ENVELOPE_BYTES } from '../plus/officialGallery';
 import { fetchSceneMedia } from '../plus/sceneMediaApi';
+import { bringSceneParts } from '../plus/scenePartStore';
 import type { ISceneOwnership } from '../plus/sceneOwnership';
 import { createScenePackCatalogue } from '../scenePackCatalogue';
+import { verifyScenePackEnvelope } from '../scenePackVerify';
 import {
   createScenePackPublications,
   readPublications,
@@ -255,8 +257,9 @@ export const registerScenePacksIpc = ({
     token: string,
     id: string,
   ): Promise<IScenePackListing | null | undefined> => {
+    const auth = { config, accessToken: token, fetchImpl };
     const outcome = await fetchSceneMedia(
-      { config, accessToken: token, fetchImpl },
+      auth,
       { pack: id },
       MAX_PACK_ENVELOPE_BYTES,
     );
@@ -270,7 +273,13 @@ export const registerScenePacksIpc = ({
       const envelope: unknown = JSON.parse(
         Buffer.from(outcome.bytes).toString('utf8'),
       );
-      return isScenePackEnvelope(envelope)
+      if (!isScenePackEnvelope(envelope)) {
+        return undefined;
+      }
+      // Its heavy parts first, when it names them by reference: without them
+      // this version waits for the next look, and the one held goes on.
+      const payload = verifyScenePackEnvelope(envelope);
+      return payload === undefined || (await bringSceneParts(auth, payload))
         ? { id, version: outcome.version, envelope }
         : undefined;
     } catch {

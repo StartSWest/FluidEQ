@@ -173,7 +173,7 @@ export const createSceneRecovery = ({
       accountId() === me
     ) {
       try {
-        if (me !== undefined && authorId === me) {
+        if (me !== undefined && authorId === me && !payload.inParts) {
           store.save(me, payload.pack);
         } else {
           store.saveImported(envelope);
