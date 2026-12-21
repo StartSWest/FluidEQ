@@ -25,6 +25,9 @@ export const lookStoreBridge = {
   /** The looks that come with the app, everybody's (`plus/bundledLooks.ts`). */
   getBundledLooks: (): Promise<ILookPack[]> =>
     ipcRenderer.invoke('look-store-bundled'),
+  /** Which of them the default theme is, or null while it is the app's own (`plus/defaultLook.ts`). */
+  getDefaultLookId: (): Promise<string | null> =>
+    ipcRenderer.invoke('look-store-default-id'),
   /** Brings one look's file to this computer now (`plus/lookStore.ts`). */
   fetchLookPack: (packId: string): Promise<TLookFetchOutcome> =>
     ipcRenderer.invoke('look-store-fetch', packId),

@@ -196,9 +196,9 @@ const eq: Partial<Dictionary> = {
   'graph.backdropVeil': 'पारदर्शिता',
   'graph.backdropVeilHint': 'पैनलों के पार सीन कितना दिखे',
   'graph.sceneTint.brightness': 'चमक',
-  'graph.sceneTint.seasonLights': 'क्रिसमस की सजावट',
+  'graph.sceneTint.seasonLights': 'मौसमी सजावट',
   'graph.sceneTint.seasonLightsHint':
-    'विंडो और उसके डायलॉग पर लाइटें, और पेट के लिए टोपी, 6 जनवरी तक',
+    'यह थीम मौसम के हिसाब से विंडो पर जो टाँगती है',
   'graph.sceneTint.appIcon': 'ऐप आइकन रंगें',
   'graph.sceneTint.appIconHint':
     'टास्कबार बटन और ट्रे आइकन विंडो के रंगों में। बंद होने पर FluidEQ का अपना आइकन रहता है।',

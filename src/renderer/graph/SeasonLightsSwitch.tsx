@@ -5,9 +5,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { useId } from 'react';
-import { DEFAULT_THEME } from '../store/defaultThemeKeys';
+import { ownedLookPack } from '../store/lookStoreState';
 import {
-  isLightsSeason,
+  isDressedForSeason,
   setSeasonLights,
   useSeasonLights,
 } from '../store/seasonLights';
@@ -16,16 +16,16 @@ import { useTranslation } from '../utils/I18nContext';
 import Switch from '../widgets/Switch';
 
 /**
- * What the default theme hangs at Christmas, the lights and the pet's hat, on
- * or off (`seasonLights.ts`), under the window's Brightness and Tint. There only
- * while there is something to switch: the season, with that theme worn.
+ * What the worn theme hangs for the season, the lights and the pet's hat, on
+ * or off (`seasonLights.ts`), under the window's Brightness and Tint. There
+ * only while there is something to switch: a theme that has a season, in it.
  */
 const SeasonLightsSwitch = () => {
   const { t } = useTranslation();
   const id = useId();
   const isOn = useSeasonLights();
   const { theme } = useWornLooks();
-  if (theme !== DEFAULT_THEME || !isLightsSeason(new Date())) {
+  if (!isDressedForSeason(ownedLookPack(theme))) {
     return null;
   }
   const name = t('graph.sceneTint.seasonLights');

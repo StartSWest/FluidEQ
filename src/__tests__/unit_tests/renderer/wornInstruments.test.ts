@@ -23,6 +23,7 @@ import {
 } from 'renderer/store/wornInstruments';
 
 jest.mock('renderer/store/lookStoreState', () => ({
+  defaultThemeId: () => 'blued-steel',
   ownedLookPack: jest.fn(),
   watchLookStore: jest.fn(() => () => {}),
 }));

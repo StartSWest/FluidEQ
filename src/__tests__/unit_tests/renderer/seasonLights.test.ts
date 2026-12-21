@@ -7,8 +7,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import type { ILookPack } from 'common/lookPack';
 import { DEFAULT_THEME } from 'renderer/store/defaultThemeKeys';
 import {
-  isLightsSeason,
-  seasonLightsFor,
+  isDressedForSeason,
+  ornamentsFor,
   setSeasonLights,
 } from 'renderer/store/seasonLights';
 
@@ -38,12 +38,12 @@ describe('the lights the default theme wears at Christmas', () => {
     ['7 January', new Date(2027, 0, 7), false],
     ['6 July', new Date(2027, 6, 6), false],
   ])('on %s', (_day, now, isUp) => {
-    expect(isLightsSeason(now)).toBe(isUp);
-    expect(seasonLightsFor(BLUED_STEEL, now) !== undefined).toBe(isUp);
+    expect(isDressedForSeason(BLUED_STEEL, now)).toBe(isUp);
+    expect(ornamentsFor(BLUED_STEEL, now) !== undefined).toBe(isUp);
   });
 
   it('is a string over the window, on the graph and on the dialogs, and the hat', () => {
-    const lights = seasonLightsFor(BLUED_STEEL, CHRISTMAS);
+    const lights = ornamentsFor(BLUED_STEEL, CHRISTMAS);
     expect(lights?.theme?.ornaments?.map(({ place }) => place)).toEqual([
       'outside-top',
       'graph-top',
@@ -60,23 +60,44 @@ describe('the lights the default theme wears at Christmas', () => {
   });
 
   it('leaves every other theme, and a window with none, as they are', () => {
-    expect(seasonLightsFor(themed('jade-temple'), CHRISTMAS)).toBeUndefined();
-    expect(seasonLightsFor(undefined, CHRISTMAS)).toBeUndefined();
+    expect(ornamentsFor(themed('jade-temple'), CHRISTMAS)).toBeUndefined();
+    expect(ornamentsFor(undefined, CHRISTMAS)).toBeUndefined();
   });
 
-  it('gives way to ornaments the default theme brings of its own', () => {
-    const dressed = themed(DEFAULT_THEME, {
-      ornaments: [
-        { place: 'pane-top', picture: 'snow', width: 240, height: 16 },
-      ],
+  describe('a theme with ornaments of its own', () => {
+    const SNOW = {
+      place: 'pane-top',
+      picture: 'snow',
+      width: 240,
+      height: 16,
+    } as const;
+    const JULY = new Date(2027, 6, 6);
+
+    it('wears its own, the default one too, and all year when it says no season', () => {
+      const dressed = themed(DEFAULT_THEME, { ornaments: [SNOW] });
+      expect(ornamentsFor(dressed, CHRISTMAS)).toBe(dressed);
+      expect(ornamentsFor(dressed, JULY)).toBe(dressed);
+      // Nothing the season takes away, so no switch.
+      expect(isDressedForSeason(dressed, CHRISTMAS)).toBe(false);
     });
-    expect(seasonLightsFor(dressed, CHRISTMAS)).toBeUndefined();
+
+    it('wears them in its season alone, and off when switched off', () => {
+      const summer = themed('beach', {
+        ornaments: [SNOW],
+        season: { from: [6, 21], to: [9, 22] },
+      });
+      expect(ornamentsFor(summer, JULY)).toBe(summer);
+      expect(isDressedForSeason(summer, JULY)).toBe(true);
+      expect(ornamentsFor(summer, CHRISTMAS)).toBeUndefined();
+      setSeasonLights(false);
+      expect(ornamentsFor(summer, JULY)).toBeUndefined();
+    });
   });
 
   it('goes when it is switched off, and comes back', () => {
     setSeasonLights(false);
-    expect(seasonLightsFor(BLUED_STEEL, CHRISTMAS)).toBeUndefined();
+    expect(ornamentsFor(BLUED_STEEL, CHRISTMAS)).toBeUndefined();
     setSeasonLights(true);
-    expect(seasonLightsFor(BLUED_STEEL, CHRISTMAS)).toBeDefined();
+    expect(ornamentsFor(BLUED_STEEL, CHRISTMAS)).toBeDefined();
   });
 });

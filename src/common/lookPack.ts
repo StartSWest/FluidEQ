@@ -24,7 +24,9 @@ import { parseThemeFrame, type IThemeFrame } from './lookPackFrame';
 import {
   parseOrnaments,
   parsePetAccessory,
+  parseSeason,
   type IOrnament,
+  type IOrnamentSeason,
   type IPetAccessory,
 } from './lookPackOrnaments';
 import {
@@ -285,6 +287,8 @@ export interface IThemeRecipe {
   ornaments?: IOrnament[];
   /** What the pet wears while the theme is worn. */
   pet?: { accessory: IPetAccessory };
+  /** The days of the year both are worn; all of it when absent. */
+  season?: IOrnamentSeason;
 }
 
 export interface ILookPack {
@@ -798,6 +802,11 @@ const parseTheme = (
   if (frame !== undefined) {
     theme.frame = frame;
   }
+  const season = parseSeason(value.season);
+  // A season that cannot be read is not all year: what it dates stays off.
+  if (value.season !== undefined && season === undefined) {
+    return theme;
+  }
   const ornaments = parseOrnaments(value.ornaments, pictures);
   if (ornaments !== undefined) {
     theme.ornaments = ornaments;
@@ -805,6 +814,9 @@ const parseTheme = (
   const accessory = parsePetAccessory(value.pet, pictures);
   if (accessory !== undefined) {
     theme.pet = { accessory };
+  }
+  if (season !== undefined && (theme.ornaments || theme.pet)) {
+    theme.season = season;
   }
   return theme;
 };

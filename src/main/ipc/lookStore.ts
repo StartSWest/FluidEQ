@@ -16,6 +16,7 @@ import type {
   TLookStoreOutcome,
 } from '../../common/lookStore';
 import { readWornLooks } from '../../common/wornLooks';
+import type { IDefaultLook } from '../plus/defaultLook';
 import type { ILookStoreService } from '../plus/lookStore';
 import type { IWornLookReporter } from '../plus/wornLookReport';
 import onWindowMessage from './windowMessages';
@@ -34,6 +35,7 @@ const CHANNELS = [
   'look-store-preview',
   'look-store-fetch',
   'look-store-bundled',
+  'look-store-default-id',
 ] as const;
 const WORN_CHANNEL = 'worn-looks-report';
 const SHA12 = /^[0-9a-f]{12}$/;
@@ -42,15 +44,15 @@ export const registerLookStoreIpc = ({
   getMainWindow,
   config,
   looks,
-  bundled,
+  everybodys,
   onIdentityChange,
   worn,
 }: {
   getMainWindow: () => BrowserWindow | null;
   config: IAccountConfig;
   looks: ILookStoreService;
-  /** The looks that come with the app (`plus/bundledLooks.ts`), everybody's. */
-  bundled: () => Promise<ILookPack[]>;
+  /** The looks that are everybody's: the default theme and the app's own (`plus/defaultLook.ts`). */
+  everybodys: Pick<IDefaultLook, 'id' | 'looks'>;
   onIdentityChange: (listener: () => void) => () => void;
   /** What the window wears, kept for FluidEQ's maker (premium 0179, `plus/wornLookReport.ts`). */
   worn: IWornLookReporter;
@@ -80,7 +82,13 @@ export const registerLookStoreIpc = ({
   );
 
   // Asked once by each window; needs no account and no connection.
-  ipcMain.handle('look-store-bundled', (): Promise<ILookPack[]> => bundled());
+  ipcMain.handle('look-store-bundled', (): Promise<ILookPack[]> =>
+    everybodys.looks(),
+  );
+  ipcMain.handle(
+    'look-store-default-id',
+    (): string | null => everybodys.id() ?? null,
+  );
 
   ipcMain.handle(
     'look-store-buy',

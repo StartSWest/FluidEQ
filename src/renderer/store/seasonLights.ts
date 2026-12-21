@@ -6,8 +6,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import { useSyncExternalStore } from 'react';
 import { readLookPack, type ILookPack } from '../../common/lookPack';
+import { isInSeason } from '../../common/lookPackOrnaments';
 import { createFlagSetting } from '../utils/graphStorage';
-import { DEFAULT_THEME } from './defaultThemeKeys';
+import { defaultThemeId } from './lookStoreState';
 import lightsFile from './seasonLights.look-pack.json';
 
 /**
@@ -23,41 +24,54 @@ import lightsFile from './seasonLights.look-pack.json';
  * (`wornOrnaments.ts`), still for somebody who asked for less motion. Its
  * file is made by nobody's Store and holds the pictures alone.
  *
- * Only on the default theme: another theme says itself what hangs on it, and
- * whoever took the default one off asked for a window with nothing on it.
+ * Only on the default theme, and only while that one brings nothing of its
+ * own: a version of it put up with ornaments wins (Ivan, 2026-12-21: "la idea
+ * es que yo pueda actualizar el default desde el admin"). Another theme says
+ * itself what hangs on it, and whoever took the default one off asked for a
+ * window with nothing on it.
+ *
+ * Any theme's ornaments may have a season (`IOrnamentSeason`): out of it they
+ * are not there, and in it one switch takes them off.
  */
 
 // Through the packs' own reader, which takes a file's text.
 const read = readLookPack(JSON.stringify(lightsFile));
 const LIGHTS = read.ok ? read.pack : undefined;
 
-/** On until it is switched off; one answer for every Christmas. */
+/** On until it is switched off; one answer for every season. */
 const setting = createFlagSetting('fluideq.seasonLights', true);
 
 export const setSeasonLights = setting.set;
 export const watchSeasonLights = setting.subscribe;
 
-const DECEMBER = 11;
-const JANUARY = 0;
-/** The day of the Kings, the last the lights are up. */
-const LAST_OF_JANUARY = 6;
+/** The pack whose ornaments a worn theme hangs: its own, or the app's. */
+const dressOf = (pack: ILookPack | undefined): ILookPack | undefined => {
+  if (pack?.theme?.ornaments?.length || pack?.theme?.pet) {
+    return pack;
+  }
+  return pack !== undefined && pack.id === defaultThemeId()
+    ? LIGHTS
+    : undefined;
+};
 
-/** From 1 December to 6 January, by this computer's own calendar. */
-export const isLightsSeason = (now: Date): boolean =>
-  now.getMonth() === DECEMBER ||
-  (now.getMonth() === JANUARY && now.getDate() <= LAST_OF_JANUARY);
+/** Whether the worn theme hangs something now that the season will take away. */
+export const isDressedForSeason = (
+  pack: ILookPack | undefined,
+  now: Date = new Date(),
+): boolean => {
+  const season = dressOf(pack)?.theme?.season;
+  return season !== undefined && isInSeason(season, now);
+};
 
-/** What hangs on the window for the season with this theme worn, if anything. */
-export const seasonLightsFor = (
+/** What hangs on the window with this theme worn, if anything. */
+export const ornamentsFor = (
   pack: ILookPack | undefined,
   now: Date = new Date(),
 ): ILookPack | undefined => {
-  const isBare = !pack?.theme?.ornaments?.length && !pack?.theme?.pet;
-  return pack?.id === DEFAULT_THEME &&
-    isBare &&
-    setting.get() &&
-    isLightsSeason(now)
-    ? LIGHTS
+  const dress = dressOf(pack);
+  const season = dress?.theme?.season;
+  return season === undefined || (setting.get() && isInSeason(season, now))
+    ? dress
     : undefined;
 };
 

@@ -274,6 +274,57 @@ export const parseOrnaments = (
   return ornaments.length > 0 ? ornaments : undefined;
 };
 
+/** A day of any year, as its month (1 to 12) and its day. */
+export type TSeasonDay = [number, number];
+
+/**
+ * The days of the year a theme's ornaments and its pet's accessory are worn,
+ * both ends included; `from` later than `to` runs over the new year (1
+ * December to 6 January). A theme without one wears them all year.
+ */
+export interface IOrnamentSeason {
+  from: TSeasonDay;
+  to: TSeasonDay;
+}
+
+const dayOf = (value: unknown): TSeasonDay | undefined => {
+  if (!Array.isArray(value) || value.length !== 2) {
+    return undefined;
+  }
+  const month = numberIn(value[0], 1, 12);
+  const day = numberIn(value[1], 1, 31);
+  return month !== undefined &&
+    day !== undefined &&
+    Number.isInteger(month) &&
+    Number.isInteger(day)
+    ? [month, day]
+    : undefined;
+};
+
+/** The season as a pack says it, or nothing when it cannot be read. */
+export const parseSeason = (value: unknown): IOrnamentSeason | undefined => {
+  if (!isRecord(value)) {
+    return undefined;
+  }
+  const from = dayOf(value.from);
+  const to = dayOf(value.to);
+  return from && to ? { from, to } : undefined;
+};
+
+/** Whether `now` is in the season, by this computer's own calendar. */
+export const isInSeason = (
+  { from, to }: IOrnamentSeason,
+  now: Date,
+): boolean => {
+  const orderOf = ([month, day]: TSeasonDay) => month * 100 + day;
+  const today = orderOf([now.getMonth() + 1, now.getDate()]);
+  const first = orderOf(from);
+  const last = orderOf(to);
+  return first <= last
+    ? today >= first && today <= last
+    : today >= first || today <= last;
+};
+
 /** What a theme dresses the pet in: `pet.accessory`, or nothing. */
 export const parsePetAccessory = (
   value: unknown,

@@ -51,6 +51,11 @@ export interface ILookListing {
   /** Bought or given: the account's for good. Never Plus (`lookIsTheirs`). */
   owned: boolean;
   onSale: boolean;
+  /**
+   * The theme FluidEQ opens wearing, chosen in Fluid Admin (premium 0197):
+   * one look at a time, every signed-in account's to wear while it is.
+   */
+  isDefault?: true;
   /** When it was first on sale (ms), if it ever was; absent from a server before 0158. */
   soldSince?: number;
   /**
@@ -97,14 +102,17 @@ export const lookIsComing = (look: ILookListing, now: number): boolean =>
 
 /**
  * A look the account may wear now: out, and bought or given, or in the Plus
- * it has. One bought before its day is not yet: its file comes on the day.
+ * it has, or the default theme, everybody's. One bought before its day is not yet: its file comes on the day.
  */
 export const lookIsTheirs = (
   look: ILookListing,
   plusMember: boolean,
   now: number,
 ): boolean =>
-  lookIsOut(look, now) && (look.owned || (plusMember && lookInPlus(look, now)));
+  lookIsOut(look, now) &&
+  (look.owned ||
+    look.isDefault === true ||
+    (plusMember && lookInPlus(look, now)));
 
 /** How long a look first sold is new: the Store's badge and its one notice. */
 export const LOOK_NEW_DAYS = 30;
@@ -296,6 +304,9 @@ export const parseLookListing = (value: unknown): ILookListing[] => {
         soldSince: momentOf(item.soldSince),
         plusFrom: momentOf(item.plusFrom),
         opensAt: momentOf(item.opensAt),
+        ...(item.default === true && kind === 'theme'
+          ? { isDefault: true as const }
+          : {}),
       },
     ];
   });

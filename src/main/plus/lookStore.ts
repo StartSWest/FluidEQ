@@ -26,6 +26,7 @@ import {
   type IScenePackEnvelope,
 } from '../../common/scenePacks';
 import type { IEncryptedJsonStore } from '../encryptedJsonStore';
+import type { IDefaultLook } from './defaultLook';
 import type { IGalleryAuth } from './galleryAccess';
 import { rpc } from './galleryApi';
 import type { TSceneMediaItem, TSceneMediaOutcome } from './sceneMediaApi';
@@ -105,6 +106,8 @@ export interface ILookStoreDeps {
    * name. Without one, every session fetched every card it showed again.
    */
   previewDisk?: IDiskCache;
+  /** The default theme's file, which becomes this computer's base (`defaultLook.ts`). */
+  defaultLook?: Pick<IDefaultLook, 'has' | 'keep'>;
   fetchImpl?: typeof fetch;
   /** Where a file that could not be brought here is told, with its reason. */
   logger?: { warn(message: string): void };
@@ -128,6 +131,7 @@ export const createLookStore = ({
   media,
   onSpent,
   previewDisk,
+  defaultLook,
   fetchImpl = fetch,
   logger,
 }: ILookStoreDeps): ILookStoreService => {
@@ -328,6 +332,12 @@ export const createLookStore = ({
     if (!latest || latest.userId !== userId || accountId() !== userId) {
       return false;
     }
+    // Kept before the window is told, which may ask for it at once.
+    if (
+      latest.listing.some(({ id, isDefault }) => isDefault && id === packId)
+    ) {
+      defaultLook?.keep({ id: packId, version, text });
+    }
     adopt({
       ...latest,
       files: { ...latest.files, [packId]: { version, text } },
@@ -343,6 +353,9 @@ export const createLookStore = ({
    * listing goes back to the version everybody has (premium 0173). A member's
    * listed version never goes down, so for them nothing changes. Stops at the
    * server's pause: the rest keep the copy they have.
+   *
+   * The default theme is brought though nobody pressed anything, first of
+   * all: it is the computer's base (`defaultLook.ts`).
    */
   const renewKept = async (
     userId: string,
@@ -350,10 +363,24 @@ export const createLookStore = ({
     theirs: readonly ILookListing[],
   ) => {
     const kept = stored()?.files ?? {};
-    const stale = theirs.filter(
-      ({ id, version }) =>
-        kept[id] !== undefined && kept[id].version !== version,
-    );
+    const standing = theirs.find(({ isDefault }) => isDefault);
+    const isBaseOld =
+      standing !== undefined &&
+      defaultLook !== undefined &&
+      !(await defaultLook.has(standing.id, standing.version));
+    const here = standing && kept[standing.id];
+    if (isBaseOld && here?.version === standing.version) {
+      defaultLook.keep({ id: standing.id, ...here });
+    }
+    const stale = [
+      ...(isBaseOld && here?.version !== standing.version ? [standing] : []),
+      ...theirs.filter(
+        (look) =>
+          !(isBaseOld && look === standing) &&
+          kept[look.id] !== undefined &&
+          kept[look.id].version !== look.version,
+      ),
+    ];
     // One at a time, each after the one before, inside the server's daily
     // fence; its pause stops the rest, which keep the copy they have.
     await stale.reduce<Promise<boolean>>(async (going, look) => {
@@ -477,7 +504,9 @@ export const createLookStore = ({
     const current = stored();
     if (current && !plusMember()) {
       const owned = new Set(
-        current.listing.filter(({ owned }) => owned).map(({ id }) => id),
+        current.listing
+          .filter(({ owned, isDefault }) => owned || isDefault)
+          .map(({ id }) => id),
       );
       adopt({
         ...current,

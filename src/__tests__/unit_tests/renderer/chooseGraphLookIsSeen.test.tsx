@@ -41,6 +41,7 @@ import {
 type TGraphStyle = typeof import('renderer/utils/graphStyle');
 
 jest.mock('renderer/store/lookStoreState', () => ({
+  defaultThemeId: () => 'blued-steel',
   ownedLookPack: jest.fn(),
   ownedLookPacks: jest.fn(() => []),
   useLookStore: jest.fn(() => ({ packs: [], newer: [] })),

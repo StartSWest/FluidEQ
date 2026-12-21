@@ -28,6 +28,7 @@ jest.mock('renderer/utils/graphStyle', () => ({
   takeOffStoreGraphLook: jest.fn(),
 }));
 jest.mock('renderer/store/lookStoreState', () => ({
+  defaultThemeId: () => 'blued-steel',
   ownedLookPack: jest.fn(),
   ownedLookPacks: jest.fn(() => []),
   useLookStore: jest.fn(() => ({ packs: [] })),

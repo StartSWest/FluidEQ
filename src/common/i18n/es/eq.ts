@@ -199,9 +199,9 @@ const eq: Partial<Dictionary> = {
   'graph.backdropVeil': 'Transparencia',
   'graph.backdropVeilHint': 'Cuánto de la escena se ve a través de los paneles',
   'graph.sceneTint.brightness': 'Brillo',
-  'graph.sceneTint.seasonLights': 'Adornos de Navidad',
+  'graph.sceneTint.seasonLights': 'Adornos de temporada',
   'graph.sceneTint.seasonLightsHint':
-    'Luces en la ventana y en sus diálogos, y un gorro para la mascota, hasta el 6 de enero',
+    'Lo que este tema cuelga en la ventana por la época del año',
   'graph.sceneTint.appIcon': 'Teñir el icono',
   'graph.sceneTint.appIconHint':
     'El botón de la barra de tareas y el icono de la bandeja con los colores de la ventana. Desactivado, queda el icono de FluidEQ.',

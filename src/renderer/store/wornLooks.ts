@@ -8,11 +8,7 @@ import { useSyncExternalStore } from 'react';
 import { SIDE_NAMES, type ILookPack } from '../../common/lookPack';
 import { lookIsTheirs } from '../../common/lookStore';
 import { readStored, removeStored, writeStored } from '../utils/graphStorage';
-import {
-  DEFAULT_THEME,
-  DEFAULT_THEME_KEY,
-  DEFAULT_THEME_REMOVED,
-} from './defaultThemeKeys';
+import { DEFAULT_THEME_KEY, DEFAULT_THEME_REMOVED } from './defaultThemeKeys';
 import {
   KNOB_DESIGNS,
   setKnobDesignInBothWindows,
@@ -61,9 +57,10 @@ import {
 } from './lookPackStageCss';
 import drawThemeFrame from './wornFrame';
 import drawThemeOrnaments from './wornOrnaments';
-import { seasonLightsFor, watchSeasonLights } from './seasonLights';
+import { ornamentsFor, watchSeasonLights } from './seasonLights';
 import { takePackPictures } from './packPictureUrls';
 import {
+  defaultThemeId,
   isBundledLook,
   isLookStorePlusMember,
   isLookStoreSettled,
@@ -261,7 +258,7 @@ const drawSurfaces = () => {
   drawPlate();
   const pack = theme === undefined ? undefined : ownedLookPack(theme);
   drawThemeFrame(pack);
-  drawThemeOrnaments(seasonLightsFor(pack) ?? pack);
+  drawThemeOrnaments(ornamentsFor(pack));
 };
 
 // The theme's grounds follow the Store with its side of Brightness
@@ -479,7 +476,7 @@ export const takeOffWindowTheme = () => {
   // The default theme comes with the app and never lapses, so only the
   // member's own × takes it off: said, so a lapsed Plus theme does not put
   // it back on (`letGoOfLostTheme`).
-  if (id === DEFAULT_THEME) {
+  if (id === defaultThemeId()) {
     writeStored(DEFAULT_THEME_KEY, DEFAULT_THEME_REMOVED);
   }
   // Its second colour goes with it while it is still the one it brought; one
@@ -539,10 +536,10 @@ const letGoOfLostTheme = () => {
   // if the user's Plus ends", then "Blued Steel"). Not when the member took
   // Blued Steel off themselves: that choice stands.
   if (
-    isBundledLook(DEFAULT_THEME) &&
+    ownedLookPack(defaultThemeId()) !== undefined &&
     readStored(DEFAULT_THEME_KEY) !== DEFAULT_THEME_REMOVED
   ) {
-    wearWindowTheme(DEFAULT_THEME);
+    wearWindowTheme(defaultThemeId());
   }
 };
 

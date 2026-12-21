@@ -302,6 +302,9 @@ const KEPT_FILES = [
   // The looks last reported as worn, per account (`wornLooksSent.ts`): what
   // the server was told, so a launch tells it nothing twice.
   'worn-looks-sent.json',
+  // The default theme's newest version (`defaultLook.ts`): the app's own
+  // base brought up to date, no choice of anybody's.
+  'default-look.json',
   'forum-github.json',
   // The app's own bookkeeping, and the corrections it downloaded.
   'bug-report-mark.json',

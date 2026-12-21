@@ -11,6 +11,7 @@ import type {
   ILookStore,
   TLookStoreFailure,
 } from '../../common/lookStore';
+import { DEFAULT_THEME } from './defaultThemeKeys';
 
 /**
  * The Store's looks as the window knows them (`main/plus/lookStore.ts`): the
@@ -51,6 +52,8 @@ const listeners = new Set<() => void>();
  * this account is drawn in the Store's version.
  */
 let bundled: readonly ILookPack[] = [];
+/** Which of them is the default theme, when it is not the one the app came with. */
+let baseDefault: string | undefined;
 
 const withBundled = (packs: ILookPack[]): ILookPack[] => [
   ...packs,
@@ -81,7 +84,32 @@ const askBundled = async () => {
   set(state);
 };
 
+let isDefaultAsked = false;
+/** Whether main has said which look the default theme is (`learnDefaultTheme`). */
+export const isDefaultThemeKnown = (): boolean => isDefaultAsked;
+
+/** Asks main which of everybody's looks is the default theme (`defaultTheme.ts`). */
+export const learnDefaultTheme = async (): Promise<void> => {
+  try {
+    // The account's answer may have come first, and is the newer of the two.
+    baseDefault ??= (await bridge()?.getDefaultLookId?.()) ?? undefined;
+  } catch {
+    // Not said: the app's own is the default, as it is with none brought.
+  }
+  isDefaultAsked = true;
+  set(state);
+};
+
 const adopt = (store: ILookStore) => {
+  // The default theme the account brought is everybody's from here on, as
+  // main keeps it (`defaultLook.ts`): signing out does not take it off.
+  const standing = store.packs.find((pack) =>
+    store.listing.some(({ id, isDefault }) => isDefault && id === pack.id),
+  );
+  if (standing) {
+    baseDefault = standing.id;
+    bundled = [standing, ...bundled.filter(({ id }) => id !== standing.id)];
+  }
   set({
     known: true,
     listing: store.listing,
@@ -219,6 +247,12 @@ export const isLookStorePlusMember = (): boolean => state.plusMember;
 
 /** Every pack this account has, for the drawers that list them. */
 export const ownedLookPacks = (): readonly ILookPack[] => state.packs;
+
+/**
+ * The theme FluidEQ opens wearing: the one Fluid Admin chose, once its file
+ * is here, the one this computer was last told, or the app's own.
+ */
+export const defaultThemeId = (): string => baseDefault ?? DEFAULT_THEME;
 
 /** The packs this account has, by id, for the drawers. */
 export const ownedLookPack = (id: string | undefined): ILookPack | undefined =>

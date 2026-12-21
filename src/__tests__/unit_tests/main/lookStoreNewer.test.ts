@@ -16,6 +16,7 @@ import {
   createLookStore,
   type ILookStoreRecord,
 } from '../../../main/plus/lookStore';
+import type { IDefaultLook } from '../../../main/plus/defaultLook';
 import type { IEncryptedJsonStore } from '../../../main/encryptedJsonStore';
 import type {
   IEntitlementStatus,
@@ -52,10 +53,12 @@ interface IListed {
   id: string;
   owned: boolean;
   inPlus?: boolean;
+  isDefault?: boolean;
 }
 
 const listingOf = (looks: IListed[]) =>
-  looks.map(({ id, owned, inPlus }) => ({
+  looks.map(({ id, owned, inPlus, isDefault }) => ({
+    ...(isDefault ? { default: true } : {}),
     id,
     kind: id === 'future-kind' ? 'app-sounds' : 'theme',
     version: 1,
@@ -133,6 +136,7 @@ const makeStore = ({
   asked = [] as string[],
   media = 'bytes' as 'bytes' | 'paused',
   warned = [] as string[],
+  defaultLook = undefined as Pick<IDefaultLook, 'has' | 'keep'> | undefined,
 } = {}) =>
   createLookStore({
     config: {
@@ -146,6 +150,7 @@ const makeStore = ({
     },
     entitlement: plus,
     store,
+    defaultLook,
     verify: (envelope) =>
       FILES[Buffer.from(envelope.payload, 'base64').toString('utf8')],
     media: async (_auth, item) => {
@@ -420,5 +425,59 @@ describe("main's Store with looks in Plus", () => {
     expect(await looks.fetchPack('plus-theme')).toEqual({ ok: true });
     expect(worn(looks.known()?.packs)).toEqual(['plain-theme', 'plus-theme']);
     expect(asked).toContain('plus-theme');
+  });
+});
+
+// Ivan, 2026-12-21: "solo los que tengan cuenta se conectan a la tienda y
+// siempre descarga el default y actualiza su base".
+describe('the default theme, for an account that never bought it', () => {
+  const LOOKS: IListed[] = [
+    { id: 'plain-theme', owned: false, isDefault: true },
+    { id: 'sold-theme', owned: false },
+  ];
+  const started = async (hasIt: boolean, store = memoryStore()) => {
+    const asked: string[] = [];
+    const kept: string[] = [];
+    const looks = makeStore({
+      asked,
+      store,
+      looks: LOOKS,
+      defaultLook: {
+        has: async () => hasIt,
+        keep: ({ id, version }) => {
+          kept.push(`${id}@${version}`);
+        },
+      },
+    });
+    const brought = new Promise<void>((resolve) => {
+      looks.subscribe(() => {
+        if (kept.length > 0) {
+          resolve();
+        }
+      });
+    });
+    await looks.refreshNow();
+    return { looks, asked, kept, brought };
+  };
+
+  it('is brought by itself, is theirs to wear, and becomes the base', async () => {
+    const { looks, asked, kept, brought } = await started(false);
+    await brought;
+    expect(asked).toEqual(['plain-theme']);
+    expect(kept).toEqual(['plain-theme@1']);
+    expect(worn(looks.known()?.packs)).toEqual(['plain-theme']);
+    // The control: the other one is still nobody's.
+    expect(await looks.fetchPack('sold-theme')).toEqual({
+      ok: false,
+      reason: 'not-theirs',
+    });
+  });
+
+  it('is not brought again where this computer has it', async () => {
+    const { looks, asked, kept } = await started(true);
+    // Another question, answered: whatever the first one began is over.
+    await looks.refreshNow();
+    expect(asked).toEqual([]);
+    expect(kept).toEqual([]);
   });
 });

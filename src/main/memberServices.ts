@@ -49,6 +49,7 @@ import { bundledLookFolders, readBundledLooks } from './plus/bundledLooks';
 import type { ILookPack } from '../common/lookPack';
 import { createLookStore, isLookStoreRecord } from './plus/lookStore';
 import { createLookPreviewDiskCache } from './plus/lookPreviewDiskCache';
+import { createDefaultLook, isDefaultLookRecord } from './plus/defaultLook';
 import { createWornLookReporter } from './plus/wornLookReport';
 import { createWornLooksSent } from './plus/wornLooksSent';
 import { fetchSceneMedia } from './plus/sceneMediaApi';
@@ -224,7 +225,25 @@ const registerMemberServices = ({
   // The Store's looks (premium 0156): listed by the server, a pack's file
   // fetched only once it is the account's, checked against FluidEQ's own key
   // and kept encrypted, so it draws without a connection.
+  // The looks that come with the app: read once, from its own resources.
+  let bundledLooks: Promise<ILookPack[]> | undefined;
+  // The default theme: the app's own, or the newer one an account brought.
+  const defaultLook = createDefaultLook(
+    createEncryptedJsonStore(
+      userDataDir,
+      'default-look.json',
+      isDefaultLookRecord,
+    ),
+    () => {
+      bundledLooks ??= readBundledLooks(
+        bundledLookFolders(process.resourcesPath),
+        log,
+      );
+      return bundledLooks;
+    },
+  );
   const lookStore = createLookStore({
+    defaultLook,
     config: ACCOUNT_CONFIG,
     session: accountIpc.session,
     entitlement: accountIpc.entitlement,
@@ -245,19 +264,11 @@ const registerMemberServices = ({
       sceneOwnership.refreshNow().catch(() => undefined);
     },
   });
-  // The looks that come with the app: read once, from its own resources.
-  let bundledLooks: Promise<ILookPack[]> | undefined;
   const lookStoreIpc = registerLookStoreIpc({
     getMainWindow,
     config: ACCOUNT_CONFIG,
     looks: lookStore,
-    bundled: () => {
-      bundledLooks ??= readBundledLooks(
-        bundledLookFolders(process.resourcesPath),
-        log,
-      );
-      return bundledLooks;
-    },
+    everybodys: defaultLook,
     onIdentityChange: accountIpc.onIdentityChange,
     // Which looks a signed-in member wears, kept for FluidEQ's maker as a scene
     // added is (premium 0179): told only when it changes.

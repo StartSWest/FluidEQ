@@ -84,6 +84,34 @@ describe('a theme’s ornaments, as the app reads them', () => {
   });
 });
 
+describe('the season a theme’s ornaments are worn in', () => {
+  const themeOf = (season: unknown) =>
+    packOf(themeFile({ ornaments: [LIGHTS], season })).theme;
+
+  it('reads one as it was written, over the new year too', () => {
+    const season = { from: [12, 1], to: [1, 6] };
+    expect(themeOf(season)?.season).toEqual(season);
+    expect(themeOf(season)?.ornaments).toEqual([LIGHTS]);
+  });
+
+  // Worn all year it would be the opposite of what its maker asked.
+  it.each([
+    ['a word', 'christmas'],
+    ['a month there is not', { from: [13, 1], to: [1, 6] }],
+    ['half of it', { from: [12, 1] }],
+  ])('hangs nothing when it is %s', (_what, season) => {
+    expect(themeOf(season)?.ornaments).toBeUndefined();
+    expect(themeOf(season)?.season).toBeUndefined();
+  });
+
+  it('says no season for a theme that hangs nothing', () => {
+    expect(
+      packOf(themeFile({ season: { from: [12, 1], to: [1, 6] } })).theme
+        ?.season,
+    ).toBeUndefined();
+  });
+});
+
 describe('what the pet wears', () => {
   it('reads it as it was written', () => {
     expect(accessoryOf(HAT)).toEqual(HAT);

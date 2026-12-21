@@ -28,6 +28,7 @@ jest.mock('renderer/store/useLookPreview', () => ({
   useLookPreview: () => undefined,
 }));
 jest.mock('renderer/store/lookStoreState', () => ({
+  defaultThemeId: () => 'blued-steel',
   useLookStore: () => ({ listing: mockLooks.listing }),
 }));
 jest.mock('renderer/plus/galleryStore', () => ({

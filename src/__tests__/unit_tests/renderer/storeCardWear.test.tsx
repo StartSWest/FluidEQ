@@ -41,6 +41,7 @@ jest.mock('renderer/utils/I18nContext', () => ({
   }),
 }));
 jest.mock('renderer/store/lookStoreState', () => ({
+  defaultThemeId: () => 'blued-steel',
   useLookStore: () => ({
     listing: [],
     packs: mockState.ids.map((id) => ({ id })),
