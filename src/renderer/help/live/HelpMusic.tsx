@@ -6,6 +6,8 @@ import {
   createLiveFrameStore,
   type ILiveAudioFrame,
 } from '../../audio/liveFrameStore';
+import { SPECTRUM_END } from '../../graph/graphFrequencyRanges';
+import { createGraphFrequencyAxis } from '../../graph/graphSlices';
 import { HelpShowsContext } from '../HelpColumn';
 
 /**
@@ -19,23 +21,39 @@ import { HelpShowsContext } from '../HelpColumn';
  * for the capture has it.
  */
 
+/** `points`: 20 Hz to 20 kHz, the span everything but the graphs is tuned to. */
 const AXIS = Array.from(
   { length: 96 },
   (_, index) => 20 * (20000 / 20) ** (index / 95),
 );
 
+/**
+ * `graphPoints`: the graphs' own axis, as the app's reader lays it for the
+ * main graph on a 48 kHz output (`liveFrameReader.ts`). Its scale opens at
+ * 10 Hz: handed the 20 Hz axis, the EQ figure drew nothing in its first
+ * octave, an empty band at the left edge that the window never shows.
+ */
+const GRAPH_AXIS = createGraphFrequencyAxis(48000, undefined, SPECTRUM_END);
+
+/** Where `hz` falls on `AXIS`, counted in its points: the drift's phase. */
+const axisPlace = (hz: number) => (95 * Math.log(hz / 20)) / Math.log(1000);
+
 const shapeDb = (hz: number) => {
   const bass = 12 * Math.exp(-((Math.log10(hz / 60) / 0.5) ** 2));
   const middle = 5 * Math.exp(-((Math.log10(hz / 900) / 0.9) ** 2));
   const top = -14 * Math.min(1, Math.max(0, Math.log10(hz / 6000)));
-  return -38 + bass + middle + top;
+  // Under 20 Hz a mastered record falls away: a high-pass's own bend, as a
+  // straight slope from there drew a corner on the 20 Hz line.
+  const rumble = -10 * Math.log10(1 + (14 / hz) ** 4);
+  return -38 + bass + middle + top + rumble;
 };
 
 const frameAt = (now: number): ILiveAudioFrame => {
   const beat = (now % 500) / 500;
   const punch = 9 * (1 - beat) ** 3;
-  const points = AXIS.map((hz, index) => {
-    const drift = 3 * Math.sin(now / 900 + index / 7);
+  // One sound, read on either axis: where they meet, the same height.
+  const pointAt = (hz: number) => {
+    const drift = 3 * Math.sin(now / 900 + axisPlace(hz) / 7);
     const low =
       punch *
       (0.12 + 0.23 / (1 + (hz / 1200) ** 3) + 0.65 / (1 + (hz / 160) ** 3));
@@ -44,7 +62,7 @@ const frameAt = (now: number): ILiveAudioFrame => {
       x: hz,
       y: Math.max(-20, Math.min(20, ((db + 60) / 60) * 40 - 20)),
     };
-  });
+  };
   const waveform = Array.from({ length: 256 }, (_, index) => {
     const phase = (index / 256) * Math.PI * 2;
     return (
@@ -59,8 +77,8 @@ const frameAt = (now: number): ILiveAudioFrame => {
     0.33 + 0.12 * Math.sin(now / 590 + 1) + 0.1 * (1 - beat),
   ];
   return {
-    points,
-    graphPoints: points,
+    points: AXIS.map(pointAt),
+    graphPoints: GRAPH_AXIS.map(pointAt),
     waveform,
     isClipping: false,
     outputLevels: peaks.map((peak) => ({
