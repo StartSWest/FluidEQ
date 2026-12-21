@@ -128,6 +128,11 @@ describe('the free week ended, wherever FluidEQ opens', () => {
     expect(notice()).toBeNull();
   });
 
+  it('does not ask somebody who has just paid, while that is confirmed', async () => {
+    await open({ plus: { ...FREE, confirming: true } });
+    expect(notice()).toBeNull();
+  });
+
   // Every notice leaves for a dialog: the sheet must not leave with it.
   it('opens the Get Plus sheet, which stays, and says where it was pressed', async () => {
     await open();

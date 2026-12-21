@@ -8,7 +8,11 @@ import { useNoticeTurn } from '../utils/noticeTurn';
 import GetPlusDialog from './GetPlusDialog';
 import PlusMark from './PlusMark';
 import { TrialExitQuestion } from './PlusTrial';
-import { plusOnSale, usePlusSubscription } from './plusSubscriptionStore';
+import {
+  plusConfirming,
+  plusOnSale,
+  usePlusSubscription,
+} from './plusSubscriptionStore';
 import {
   dismissPlusTrial,
   usePlusTrial,
@@ -41,8 +45,12 @@ export default function PlusTrialEndedNotice() {
   const [answeredHere, setAnsweredHere] = useState<string>();
   const [gettingPlus, setGettingPlus] = useState(false);
 
+  // Nor while a payment is being confirmed: "What kept you from Plus?" is no
+  // question for somebody who has just paid for it.
   const ended =
-    plus && !plus.subscribed && !plus.suspended ? trial?.ended : undefined;
+    plus && !plus.subscribed && !plus.suspended && !plusConfirming(plus)
+      ? trial?.ended
+      : undefined;
   const wants =
     ended !== undefined &&
     !cardUp &&

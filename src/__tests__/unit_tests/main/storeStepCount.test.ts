@@ -182,9 +182,10 @@ describe('the Store counts', () => {
     // A server before 0194 has nothing to count into: let go of, not hoarded.
     [404, 0],
     [400, 0],
-    // Failing, or a lapsed sign-in: the same counts go tomorrow.
+    // Failing, too busy, or a lapsed sign-in: the same counts go tomorrow.
     [503, 1],
     [401, 1],
+    [429, 1],
   ])(
     'answered %i, asks no more that day and has %i to send the next',
     async (status, again) => {

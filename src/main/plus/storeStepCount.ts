@@ -37,6 +37,9 @@ import { rpc } from './galleryApi';
 const STEPS_FILE = 'store-steps.json';
 const DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
+/** Refusals that say nothing about the counts: signed out, or too busy. */
+const KEEPS_FOR_TOMORROW: ReadonlySet<number> = new Set([401, 408, 429]);
+
 /** What the server takes in one call: this many entries, each up to this. */
 const MAX_ENTRIES = 200;
 const MAX_COUNT = 50;
@@ -189,13 +192,13 @@ export const createStoreStepCount = ({
     }
     // The server answered, so today is done whatever it said. What it took
     // is let go of, and so is what it will never take (a server before 0194
-    // answers 404); a lapsed sign-in or a server failing keeps it for
-    // tomorrow.
+    // answers 404); a lapsed sign-in, or a server too busy or failing,
+    // keeps it for tomorrow.
     const settled =
       response.ok ||
       (response.status >= 400 &&
         response.status < 500 &&
-        response.status !== 401);
+        !KEEPS_FOR_TOMORROW.has(response.status));
     const { held } = readFile(file);
     write({ day: today, held: settled ? without(held, sent) : held });
     if (!response.ok) {
