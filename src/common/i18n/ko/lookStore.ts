@@ -56,6 +56,9 @@ const lookStore = {
   'lookStore.sliders.lead': 'EQ 슬라이더를 비롯한 모든 슬라이더의 손잡이',
   'lookStore.rack.lead': 'DSP 페이지의 모든 노브 카드의 프레임과 소재',
   'lookStore.theme.lead': '색, DSP 스킨, 컨트롤을 함께',
+  'lookStore.default.chip': '기본 테마',
+  'lookStore.default.while':
+    'FluidEQ가 처음에 쓰는 테마입니다. 기본 테마인 동안에는 계정이 있으면 누구나 사용할 수 있습니다. 구매하면 영구히 보관합니다.',
   'lookStore.owned': '영원히 내 것',
   'lookStore.plus.included': 'Plus에 포함',
   'lookStore.plus.yours': '내 Plus에 포함',

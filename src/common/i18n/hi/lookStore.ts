@@ -58,6 +58,9 @@ const lookStore = {
   'lookStore.sliders.lead': 'EQ के स्लाइडरों और बाकी सभी के हैंडल',
   'lookStore.rack.lead': 'DSP पेज पर नॉब वाले हर कार्ड का फ़्रेम और मटीरियल',
   'lookStore.theme.lead': 'रंग, DSP स्किन और कंट्रोल, एक साथ',
+  'lookStore.default.chip': 'डिफ़ॉल्ट थीम',
+  'lookStore.default.while':
+    'वह थीम जिसके साथ FluidEQ खुलता है: जब तक यह डिफ़ॉल्ट है, खाते वाला कोई भी इसे लगा सकता है। हमेशा के लिए रखने को इसे ख़रीदें।',
   'lookStore.owned': 'हमेशा के लिए आपका',
   'lookStore.plus.included': 'Plus में शामिल',
   'lookStore.plus.yours': 'आपके Plus में',

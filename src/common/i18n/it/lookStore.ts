@@ -63,6 +63,9 @@ const lookStore = {
   'lookStore.rack.lead':
     'La cornice e il materiale di ogni scheda di manopole nella pagina DSP',
   'lookStore.theme.lead': 'Colori, skin DSP e controlli, indossati insieme',
+  'lookStore.default.chip': 'Tema predefinito',
+  'lookStore.default.while':
+    'Il tema con cui si apre FluidEQ: chiunque abbia un account può indossarlo finché lo è. Compralo per tenerlo per sempre.',
   'lookStore.owned': 'Tuo per sempre',
   'lookStore.plus.included': 'Incluso in Plus',
   'lookStore.plus.yours': 'Nel tuo Plus',

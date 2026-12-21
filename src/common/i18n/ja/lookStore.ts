@@ -57,6 +57,9 @@ const lookStore = {
     'EQ のスライダーをはじめ、すべてのスライダーのつまみ',
   'lookStore.rack.lead': 'DSP ページのノブカードすべての枠と素材',
   'lookStore.theme.lead': '色、DSP スキン、コントロールをまとめて',
+  'lookStore.default.chip': '既定のテーマ',
+  'lookStore.default.while':
+    'FluidEQ が最初に使うテーマです。既定である間は、アカウントがあれば誰でも使えます。購入すると、ずっと使えます。',
   'lookStore.owned': 'ずっとあなたのもの',
   'lookStore.plus.included': 'Plus に含まれます',
   'lookStore.plus.yours': 'あなたの Plus に含まれています',

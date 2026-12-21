@@ -65,6 +65,9 @@ const lookStore = {
   'lookStore.rack.lead':
     'El marco y el material de cada tarjeta de perillas de la página DSP',
   'lookStore.theme.lead': 'Colores, piel del DSP y controles, puestos juntos',
+  'lookStore.default.chip': 'Tema por defecto',
+  'lookStore.default.while':
+    'El tema con el que se abre FluidEQ: cualquiera con cuenta puede ponérselo mientras lo sea. Cómpralo para quedártelo para siempre.',
   'lookStore.owned': 'Tuyo para siempre',
   'lookStore.plus.included': 'Incluido en Plus',
   'lookStore.plus.yours': 'En tu Plus',

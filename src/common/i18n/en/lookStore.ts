@@ -64,6 +64,9 @@ const lookStore = {
   'lookStore.rack.lead':
     'The frame and the material of every card of dials on the DSP page',
   'lookStore.theme.lead': 'Colours, DSP skin and controls, worn together',
+  'lookStore.default.chip': 'Default theme',
+  'lookStore.default.while':
+    'The theme FluidEQ opens with: anybody with an account can wear it while it is. Buy it to keep it for good.',
   'lookStore.owned': 'Yours for good',
   'lookStore.plus.included': 'Included in Plus',
   'lookStore.plus.yours': 'In your Plus',

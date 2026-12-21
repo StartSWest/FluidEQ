@@ -55,6 +55,9 @@ const lookStore = {
   'lookStore.sliders.lead': '用於等化器滑桿和其他所有滑桿的握把',
   'lookStore.rack.lead': 'DSP 頁面上每張旋鈕卡片的邊框與材質',
   'lookStore.theme.lead': '顏色、DSP 外觀與控制項，一起套用',
+  'lookStore.default.chip': '預設主題',
+  'lookStore.default.while':
+    'FluidEQ 開啟時使用的主題：只要它是預設主題，有帳戶的人都可以使用。購買後可永久保留。',
   'lookStore.owned': '永久屬於你',
   'lookStore.plus.included': '包含在 Plus 中',
   'lookStore.plus.yours': '在你的 Plus 中',

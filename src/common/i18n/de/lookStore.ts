@@ -64,6 +64,9 @@ const lookStore = {
   'lookStore.rack.lead':
     'Rahmen und Material jeder Reglerkarte auf der DSP-Seite',
   'lookStore.theme.lead': 'Farben, DSP-Skin und Regler, zusammen getragen',
+  'lookStore.default.chip': 'Standarddesign',
+  'lookStore.default.while':
+    'Das Design, mit dem FluidEQ startet: Mit einem Konto können Sie es tragen, solange es das ist. Kaufen Sie es, um es für immer zu behalten.',
   'lookStore.owned': 'Für immer Ihres',
   'lookStore.plus.included': 'In Plus enthalten',
   'lookStore.plus.yours': 'In Ihrem Plus',

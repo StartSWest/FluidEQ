@@ -193,7 +193,8 @@ function BuyKey({
 
 /**
  * What a look's page offers. Bought or given: Wear, for good. In the
- * account's Plus: Wear while Plus lasts, and Buy, quieter, to keep it.
+ * account's Plus: Wear while Plus lasts, and Buy, quieter, to keep it; the
+ * default theme the same, while it is the default.
  * In Plus but not theirs: Plus first (its free week while on offer), Buy
  * second. Neither: Buy, and when it joins Plus, as days left once near.
  */
@@ -231,7 +232,13 @@ function LookKeys({ look, onBuy }: { look: ILookListing; onBuy: () => void }) {
     return (
       <>
         <WearKeys look={look} />
-        <p className="look-page__note">{t('lookStore.plus.while')}</p>
+        <p className="look-page__note">
+          {t(
+            plusMember && lookInPlus(look, now)
+              ? 'lookStore.plus.while'
+              : 'lookStore.default.while',
+          )}
+        </p>
         {look.onSale && (
           <div className="look-page__keys">
             <BuyKey look={look} quiet onBuy={onBuy} />

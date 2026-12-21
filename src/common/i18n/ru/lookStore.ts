@@ -62,6 +62,9 @@ const lookStore = {
   'lookStore.rack.lead':
     'Рамка и материал каждой карточки с ручками на странице DSP',
   'lookStore.theme.lead': 'Цвета, скин DSP и элементы управления вместе',
+  'lookStore.default.chip': 'Тема по умолчанию',
+  'lookStore.default.while':
+    'Тема, с которой открывается FluidEQ: пока это так, её может носить любой, у кого есть аккаунт. Купите её, чтобы оставить навсегда.',
   'lookStore.owned': 'Ваше навсегда',
   'lookStore.plus.included': 'Входит в Plus',
   'lookStore.plus.yours': 'В вашем Plus',

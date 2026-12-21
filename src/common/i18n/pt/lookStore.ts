@@ -61,6 +61,9 @@ const lookStore = {
   'lookStore.rack.lead':
     'A moldura e o material de cada cartão de botões da página DSP',
   'lookStore.theme.lead': 'Cores, skin do DSP e controles, usados juntos',
+  'lookStore.default.chip': 'Tema padrão',
+  'lookStore.default.while':
+    'O tema com que o FluidEQ abre: quem tem conta pode usá-lo enquanto ele for o padrão. Compre para ficar com ele para sempre.',
   'lookStore.owned': 'Seu para sempre',
   'lookStore.plus.included': 'Incluído no Plus',
   'lookStore.plus.yours': 'No seu Plus',

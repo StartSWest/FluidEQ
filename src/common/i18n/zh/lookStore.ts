@@ -55,6 +55,9 @@ const lookStore = {
   'lookStore.sliders.lead': '用于均衡器滑块和其他所有滑块的手柄',
   'lookStore.rack.lead': 'DSP 页面上每张旋钮卡片的边框和材质',
   'lookStore.theme.lead': '颜色、DSP 皮肤和控件，一起穿上',
+  'lookStore.default.chip': '默认主题',
+  'lookStore.default.while':
+    'FluidEQ 打开时使用的主题：只要它是默认主题，有账户的人都可以使用。购买后可永久保留。',
   'lookStore.owned': '永久归你',
   'lookStore.plus.included': '包含在 Plus 中',
   'lookStore.plus.yours': '在你的 Plus 中',

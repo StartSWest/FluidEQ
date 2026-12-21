@@ -166,6 +166,14 @@ export function LookPrice({ look }: { look: ILookListing }) {
       </span>
     );
   }
+  // Everybody's to wear while it is, and still for sale to keep.
+  if (look.isDefault) {
+    return (
+      <span className="look-chip look-chip--owned">
+        {t('lookStore.default.chip')}
+      </span>
+    );
+  }
   return (
     <span className="look-price">
       <Glyph name="credit" />

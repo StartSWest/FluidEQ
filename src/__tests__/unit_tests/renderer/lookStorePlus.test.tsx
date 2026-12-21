@@ -136,6 +136,16 @@ describe('what a look says beside its price', () => {
       'lookStore.owned',
     );
   });
+
+  // Fluid Admin may make any theme on sale the default: worn by somebody who
+  // never bought it, it said its price, or "yours while you have Plus".
+  it('the default theme: that it is, never a price to pay for what they wear', () => {
+    const standing = look({ isDefault: true });
+    expect(termsOf(standing, false)).toBe('lookStore.default.chip');
+    expect(termsOf({ ...standing, owned: true }, false)).toBe(
+      'lookStore.owned',
+    );
+  });
 });
 
 describe('the New badge', () => {
