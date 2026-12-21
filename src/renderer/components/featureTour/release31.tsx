@@ -45,6 +45,7 @@ export function MoreSoundSlide31() {
         ['sparkle', 'tour.v31.also.pet'],
         ['theme', 'tour.v31.also.themeStep'],
         ['album', 'tour.v31.also.before'],
+        ['theme', 'tour.v31.also.seasonLights'],
       ]}
     />
   );

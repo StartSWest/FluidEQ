@@ -200,6 +200,9 @@ const eq: Partial<Dictionary> = {
   'graph.backdropVeil': 'Прозрачность',
   'graph.backdropVeilHint': 'Насколько сцена видна сквозь панели',
   'graph.sceneTint.brightness': 'Яркость',
+  'graph.sceneTint.seasonLights': 'Рождественские огни',
+  'graph.sceneTint.seasonLightsHint':
+    'Гирлянда вдоль верхнего края окна, до 6 января',
   'graph.sceneTint.appIcon': 'Окрасить значок',
   'graph.sceneTint.appIconHint':
     'Кнопка на панели задач и значок в области уведомлений в цветах окна. Если выключено, остаётся значок FluidEQ.',

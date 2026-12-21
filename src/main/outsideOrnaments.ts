@@ -174,11 +174,13 @@ export const createOutsideOrnaments = (
         fold(side);
         return;
       }
-      const strip = strips.get(side) ?? unfold(side, live);
+      // Made the first time it can be seen: a window that fills the screen
+      // or waits in the tray pays for no page nobody sees.
       if (!standsFree(live)) {
-        strip.window.hide();
+        strips.get(side)?.window.hide();
         return;
       }
+      const strip = strips.get(side) ?? unfold(side, live);
       const zoom = live.webContents.getZoomFactor();
       strip.window.setBounds(stripBounds(side, live.getBounds(), zoom));
       paint(strip, side, zoom);

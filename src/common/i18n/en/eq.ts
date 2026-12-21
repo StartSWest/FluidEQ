@@ -207,6 +207,9 @@ const eq = {
   // The window-colours menu's Brightness: the theme's own slider, which also
   // sets how light a visualizer's colours stand.
   'graph.sceneTint.brightness': 'Brightness',
+  'graph.sceneTint.seasonLights': 'Christmas lights',
+  'graph.sceneTint.seasonLightsHint':
+    'A string of lights along the top of the window, until 6 January',
   'graph.sceneTint.appIcon': 'Tint app icon',
   'graph.sceneTint.appIconHint':
     'The taskbar button and the tray icon in the window’s colours. Off keeps FluidEQ’s own icon.',

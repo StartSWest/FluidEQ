@@ -61,6 +61,7 @@ import {
 } from './lookPackStageCss';
 import drawThemeFrame from './wornFrame';
 import drawThemeOrnaments from './wornOrnaments';
+import { seasonLightsFor, watchSeasonLights } from './seasonLights';
 import { takePackPictures } from './packPictureUrls';
 import {
   isBundledLook,
@@ -260,13 +261,15 @@ const drawSurfaces = () => {
   drawPlate();
   const pack = theme === undefined ? undefined : ownedLookPack(theme);
   drawThemeFrame(pack);
-  drawThemeOrnaments(pack);
+  drawThemeOrnaments(seasonLightsFor(pack) ?? pack);
 };
 
 // The theme's grounds follow the Store with its side of Brightness
 // (`keepShadeSide`), never ahead of it.
 watchLookStore(drawRack);
 drawRack();
+// The lights the default theme wears at Christmas, switched on or off.
+watchSeasonLights(drawSurfaces);
 
 /** Wears a rack skin the account has, or the bare cards. */
 export const wearRackSkin = (id: string | undefined) => {

@@ -109,6 +109,7 @@ export const SETTING_STEMS: readonly string[] = [
   'fluideq.windowTintSecondary',
   'fluideq.sceneDaylight',
   'fluideq.pointerSparks',
+  'fluideq.seasonLights',
   // "Tint app icon": cleared is off, the installed icon (`appIconTint.ts`).
   'fluideq.appIconTint',
   'fluideq.sliderHandle',

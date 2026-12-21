@@ -31,6 +31,8 @@ const tour31 = {
     'Un tema claro cambia sus fondos y sus letras en un solo paso.',
   'tour.v31.also.before':
     'La barra con tu sonido anterior sale solo en su propio álbum.',
+  'tour.v31.also.seasonLights':
+    'En Navidad, el tema Acero pavonado cuelga una tira de luces en la ventana. Se quita en el menú principal.',
   'tour.v31.alsoScenes.publish':
     'Publicar te dice si tu escena va en camino, o que no llegó y por qué.',
   'tour.v31.alsoScenes.suggestion':

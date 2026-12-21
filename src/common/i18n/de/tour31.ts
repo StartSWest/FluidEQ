@@ -31,6 +31,8 @@ const tour31 = {
     'Ein helles Design wechselt Flächen und Schrift in einem Schritt.',
   'tour.v31.also.before':
     'Die Leiste mit Ihrem vorherigen Klang erscheint nur bei ihrem eigenen Album.',
+  'tour.v31.also.seasonLights':
+    'Zu Weihnachten hängt das Design „Gebläuter Stahl“ eine Lichterkette ans Fenster. Sie lässt sich im Hauptmenü ausschalten.',
   'tour.v31.alsoScenes.publish':
     'Beim Veröffentlichen erfahren Sie, ob Ihre Szene unterwegs ist oder warum sie nicht ankam.',
   'tour.v31.alsoScenes.suggestion':

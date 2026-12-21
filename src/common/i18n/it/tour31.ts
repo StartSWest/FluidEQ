@@ -31,6 +31,8 @@ const tour31 = {
     'Un tema chiaro cambia sfondi e testi in un solo passo.',
   'tour.v31.also.before':
     'La barra con il tuo suono di prima appare solo sul suo album.',
+  'tour.v31.also.seasonLights':
+    'A Natale il tema Acciaio azzurrato appende un filo di luci alla finestra. Si spegne nel menu principale.',
   'tour.v31.alsoScenes.publish':
     'Pubblica ti dice se la tua scena è in viaggio, oppure che non è arrivata e perché.',
   'tour.v31.alsoScenes.suggestion':

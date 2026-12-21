@@ -24,6 +24,8 @@ const tour31 = {
     '現在，在大多數語言下，1920 像素寬的視窗裡也有吉祥物的位置。',
   'tour.v31.also.themeStep': '淺色主題會一次切換背景和文字。',
   'tour.v31.also.before': '恢復先前聲音的橫條只在對應的專輯上顯示。',
+  'tour.v31.also.seasonLights':
+    '聖誕期間，主題「烤藍鋼」會在視窗上掛一串彩燈，可在主選單中關閉。',
   'tour.v31.alsoScenes.publish':
     '發布時會告訴你場景已在路上，還是沒有送達以及原因。',
   'tour.v31.alsoScenes.suggestion':

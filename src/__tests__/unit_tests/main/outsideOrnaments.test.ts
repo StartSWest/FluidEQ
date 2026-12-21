@@ -98,9 +98,14 @@ const settle = () =>
     Promise.resolve(),
   );
 
-const open = async (said: unknown = SAID, isApp = () => true) => {
+const open = async (
+  said: unknown = SAID,
+  isApp = () => true,
+  state: Partial<FakeWindow['state']> = {},
+) => {
   const main = new FakeWindow();
   main.shown = true;
+  main.state = { ...main.state, ...state };
   FakeWindow.made = [];
   const outside = createOutsideOrnaments(() => main as never, isApp);
   outside.wear(said);
@@ -158,9 +163,19 @@ describe('the strips outside the window', () => {
     },
   );
 
+  it('is made the first time it can be seen, not for a window that fills the screen', async () => {
+    const { main, live } = await open(SAID, () => true, { maximized: true });
+    expect(FakeWindow.made).toHaveLength(0);
+    main.state = { ...main.state, maximized: false };
+    main.emit('unmaximize');
+    await settle();
+    expect(live()).toHaveLength(1);
+    expect(live()[0].shown).toBe(true);
+  });
+
   it('is not there for the compact player', async () => {
-    const { live } = await open(SAID, () => false);
-    expect(live().some((strip) => strip.shown)).toBe(false);
+    await open(SAID, () => false);
+    expect(FakeWindow.made).toHaveLength(0);
   });
 
   it('is gone when the theme is taken off', async () => {

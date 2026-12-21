@@ -31,6 +31,8 @@ const tour31 = {
     'Um tema claro troca os fundos e os textos de uma só vez.',
   'tour.v31.also.before':
     'A barra com o seu som anterior aparece só no próprio álbum.',
+  'tour.v31.also.seasonLights':
+    'No Natal, o tema Aço azulado pendura um cordão de luzes na janela. Dá para desligar no menu principal.',
   'tour.v31.alsoScenes.publish':
     'Publicar diz se sua cena está a caminho, ou que ela não chegou e por quê.',
   'tour.v31.alsoScenes.suggestion':

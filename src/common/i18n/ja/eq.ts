@@ -197,6 +197,9 @@ const eq: Partial<Dictionary> = {
   'graph.backdropVeil': '透明度',
   'graph.backdropVeilHint': 'パネル越しにシーンがどれだけ見えるか',
   'graph.sceneTint.brightness': '明るさ',
+  'graph.sceneTint.seasonLights': 'クリスマスライト',
+  'graph.sceneTint.seasonLightsHint':
+    'ウィンドウの上に飾るライト。1 月 6 日まで',
   'graph.sceneTint.appIcon': 'アプリアイコンを着色',
   'graph.sceneTint.appIconHint':
     'タスクバーのボタンと通知領域のアイコンをウィンドウの色にします。オフにすると FluidEQ 本来のアイコンのままです。',

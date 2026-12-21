@@ -27,6 +27,8 @@ const tour31 = {
   'tour.v31.also.themeStep': '明るいテーマは、背景と文字を一度に切り替えます。',
   'tour.v31.also.before':
     '以前のサウンドに戻すバーは、そのアルバムでだけ表示されます。',
+  'tour.v31.also.seasonLights':
+    'クリスマスには、テーマ「ブルースチール」がウィンドウにライトを飾ります。メインメニューでオフにできます。',
   'tour.v31.alsoScenes.publish':
     '公開すると、シーンが届く途中か、届かなかった場合はその理由を伝えます。',
   'tour.v31.alsoScenes.suggestion':

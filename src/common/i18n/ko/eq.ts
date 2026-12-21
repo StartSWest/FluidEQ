@@ -177,6 +177,8 @@ const eq = {
   'graph.backdropVeil': '투명성',
   'graph.backdropVeilHint': '패널을 통해 표시되는 장면의 양',
   'graph.sceneTint.brightness': '밝기',
+  'graph.sceneTint.seasonLights': '크리스마스 조명',
+  'graph.sceneTint.seasonLightsHint': '창 위쪽에 거는 조명 줄, 1월 6일까지',
   'graph.sceneTint.appIcon': '앱 아이콘에 색조 적용',
   'graph.sceneTint.appIconHint':
     '창 색상의 작업 표시줄 버튼과 트레이 아이콘. Off는 FluidEQ의 자체 아이콘을 유지합니다.',
