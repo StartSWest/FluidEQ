@@ -201,7 +201,8 @@ describe('a bar’s words, decided before the bar is painted', () => {
     // 2026-12-20): with its caption gone it stood wider than the width it
     // broke at with it, so it stepped back, broke, stepped again, and React
     // stopped the page at its maximum update depth.
-    const widthOf = (fit: string | undefined) => (fit === 'tight' ? 1612 : 1600);
+    const widthOf = (fit: string | undefined) =>
+      fit === 'tight' ? 1612 : 1600;
     jest
       .spyOn(HTMLElement.prototype, 'clientWidth', 'get')
       .mockImplementation(function measured(this: HTMLElement) {
@@ -213,9 +214,7 @@ describe('a bar’s words, decided before the bar is painted', () => {
       needs[element.dataset.fit as 'words' | 'glyphs' | 'tight'];
     const ShiftingBar = () => {
       const bar = useBarWords('en', shifting, 2);
-      return (
-        <div data-testid="line" data-fit={fitOf(bar)} ref={bar.lineRef} />
-      );
+      return <div data-testid="line" data-fit={fitOf(bar)} ref={bar.lineRef} />;
     };
     const { getByTestId } = render(<ShiftingBar />);
     expect(getByTestId('line').dataset.fit).toBe('tight');
