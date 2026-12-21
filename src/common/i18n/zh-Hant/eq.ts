@@ -168,8 +168,9 @@ const eq = {
   'graph.backdropVeil': '透明度',
   'graph.backdropVeilHint': '場景透過面板顯示了多少內容',
   'graph.sceneTint.brightness': '亮度',
-  'graph.sceneTint.seasonLights': '聖誕彩燈',
-  'graph.sceneTint.seasonLightsHint': '視窗上方的一串彩燈，到 1 月 6 日為止',
+  'graph.sceneTint.seasonLights': '聖誕裝飾',
+  'graph.sceneTint.seasonLightsHint':
+    '視窗和對話方塊上的彩燈，還有吉祥物的帽子，到 1 月 6 日為止',
   'graph.sceneTint.appIcon': '給應用程式圖示著色',
   'graph.sceneTint.appIconHint':
     '工作列按鈕和托盤圖示採用視窗顏色。關閉保留 FluidEQ 自己的圖示。',

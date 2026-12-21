@@ -14,6 +14,8 @@ import { createPortal } from 'react-dom';
 import { HELP_CHAPTERS } from 'common/helpGuide';
 import { PRODUCT_NAME } from 'common/branding';
 import { useTranslation } from '../utils/I18nContext';
+import DialogOrnaments from '../ornaments/DialogOrnaments';
+import useOrnamentAnchor from '../ornaments/useOrnamentAnchor';
 import DialogClose from '../components/DialogClose';
 import MenuIcon from '../icons/MenuIcon';
 import DialogIdentity from '../components/DialogIdentity';
@@ -95,6 +97,7 @@ const stepThroughMarks = (viewport: HTMLElement, direction: 1 | -1) => {
 
 export default function HelpGuide({ onClose }: IHelpGuideProps) {
   const { t, locale } = useTranslation();
+  const anchor = useOrnamentAnchor();
   const dialog = useRef<HTMLDialogElement>(null);
   // The reading text's size, shared with the Forum; every reading size in
   // the article is multiplied by it (`reading()` in HelpGuide.scss).
@@ -275,12 +278,19 @@ export default function HelpGuide({ onClose }: IHelpGuideProps) {
             ref={dialog}
             className="dialog-frame help-guide"
             aria-labelledby="help-title"
-            style={{ '--reading-scale': readingSize } as CSSProperties}
+            style={
+              {
+                '--reading-scale': readingSize,
+                anchorName: anchor,
+              } as CSSProperties
+            }
             onCancel={(event) => {
               event.preventDefault();
               onClose();
             }}
           >
+            {/* In it, not beside it: beside a native dialog is under it. */}
+            <DialogOrnaments anchor={anchor} />
             <aside className="dialog-frame__rail help-guide__rail">
               <DialogIdentity
                 icon={<MenuIcon name="guide" />}

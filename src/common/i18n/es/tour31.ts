@@ -32,7 +32,7 @@ const tour31 = {
   'tour.v31.also.before':
     'La barra con tu sonido anterior sale solo en su propio álbum.',
   'tour.v31.also.seasonLights':
-    'En Navidad, el tema Acero pavonado cuelga una tira de luces en la ventana. Se quita en el menú principal.',
+    'En Navidad, el tema Acero pavonado cuelga luces en la gráfica y en los diálogos, y la mascota lleva gorro. Se quita en el menú principal.',
   'tour.v31.alsoScenes.publish':
     'Publicar te dice si tu escena va en camino, o que no llegó y por qué.',
   'tour.v31.alsoScenes.suggestion':

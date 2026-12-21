@@ -3,6 +3,8 @@ import { createPortal } from 'react-dom';
 import DialogClose from '../../components/DialogClose';
 import MenuIcon from '../../icons/MenuIcon';
 import { useTranslation } from '../../utils/I18nContext';
+import DialogOrnaments from '../../ornaments/DialogOrnaments';
+import useOrnamentAnchor from '../../ornaments/useOrnamentAnchor';
 import useModalKeys from '../../utils/useModalKeys';
 import AnimationView from './AnimationView';
 import type { IAnimationPlayer } from './useAnimationPlayer';
@@ -30,6 +32,7 @@ export default function StudioAnimationModal({
   onClose,
 }: IStudioAnimationModalProps) {
   const { t } = useTranslation();
+  const anchor = useOrnamentAnchor();
   const titleId = useId();
   const surfaceRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -77,6 +80,7 @@ export default function StudioAnimationModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
+        style={{ anchorName: anchor }}
       >
         <div className="studio-lightbox__head">
           <span className="dialog-frame__tile" aria-hidden="true">
@@ -106,6 +110,7 @@ export default function StudioAnimationModal({
           <AnimationView viewed={viewed} player={player} />
         </div>
       </div>
+      <DialogOrnaments anchor={anchor} />
     </div>,
     document.body,
   );

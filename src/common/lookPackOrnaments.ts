@@ -26,14 +26,16 @@ export const OUTSIDE_ORNAMENTS_CHANNEL = 'outside-ornaments';
  * the desktop round it, drawn by a strip of its own (`outsideOrnaments.ts`)
  * while the window does not fill the screen; `window-top` is inside the
  * window's edge, for a window that does, or a theme that wants it there. What
- * is on a dialog's edge stands outside the dialog. Both may run past the
- * corners.
+ * is on a dialog's edge stands outside the dialog. `graph-top` hangs from
+ * the top of the EQ's graph, under its scale and its curves. An
+ * outside or a dialog's string may run past the corners.
  */
 export const ORNAMENT_EDGES = [
   'outside-top',
   'outside-foot',
   'window-top',
   'pane-top',
+  'graph-top',
   'dialog-top',
   'dialog-foot',
 ] as const;
@@ -66,6 +68,7 @@ export const ORNAMENT_MAX_HEIGHT: Record<TOrnamentPlace, number> = {
   'outside-foot': 56,
   'window-top': 18,
   'pane-top': 16,
+  'graph-top': 48,
   'dialog-top': 48,
   'dialog-foot': 48,
   'outside-top-left': 64,
@@ -179,6 +182,10 @@ export const isOrnamentEdge = (place: TOrnamentPlace): place is TOrnamentEdge =>
 export const isOutsideOrnament = ({ place }: Pick<IOrnament, 'place'>) =>
   place.startsWith('outside-');
 
+/** Hung from the top of the EQ's graph. */
+export const isGraphOrnament = ({ place }: Pick<IOrnament, 'place'>) =>
+  place === 'graph-top';
+
 /** On a dialog, or on the window itself. */
 export const isDialogOrnament = ({ place }: Pick<IOrnament, 'place'>) =>
   place.startsWith('dialog-');
@@ -236,7 +243,7 @@ const parseOrnament = (
     return at === undefined ? ornament : { ...ornament, at };
   }
   const overlap =
-    place === 'window-top'
+    place === 'window-top' || place === 'graph-top'
       ? undefined
       : numberIn(value.overlap, 0, limits.overlap);
   if (overlap !== undefined) {

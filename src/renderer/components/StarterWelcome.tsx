@@ -22,6 +22,8 @@ import {
 import { isDialogDue, useStarterWelcome } from '../plus/starterWelcome';
 import holdFocusReturn from '../utils/focusReturn';
 import { useTranslation } from '../utils/I18nContext';
+import DialogOrnaments from '../ornaments/DialogOrnaments';
+import useOrnamentAnchor from '../ornaments/useOrnamentAnchor';
 import { useNoticeTurn } from '../utils/noticeTurn';
 import { moveTabStop } from '../utils/useModalKeys';
 
@@ -77,6 +79,7 @@ function StarterWelcomeFor({ accountId }: { accountId: string }) {
 
 function WelcomeDialog({ onAnswer }: { onAnswer: (later: boolean) => void }) {
   const { t, locale } = useTranslation();
+  const anchor = useOrnamentAnchor();
   const surfaceRef = useRef<HTMLElement>(null);
   const actionRef = useRef<HTMLButtonElement>(null);
   const { phase, failure, claim } = useStarterClaim();
@@ -126,6 +129,7 @@ function WelcomeDialog({ onAnswer }: { onAnswer: (later: boolean) => void }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="starter-welcome-title"
+        style={{ anchorName: anchor }}
       >
         <div className="starter-welcome__hero">
           <StarterFan />
@@ -199,6 +203,7 @@ function WelcomeDialog({ onAnswer }: { onAnswer: (later: boolean) => void }) {
           )}
         </footer>
       </section>
+      <DialogOrnaments anchor={anchor} />
     </div>
   );
 }

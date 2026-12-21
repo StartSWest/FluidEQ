@@ -33,7 +33,7 @@ const tour31 = {
   'tour.v31.also.before':
     'The bar with your sound from before shows only on its own album.',
   'tour.v31.also.seasonLights':
-    'At Christmas, Blued Steel hangs a string of lights on the window. Switch it off in the main menu.',
+    'At Christmas, Blued Steel hangs lights on the graph and the dialogs, and the pet wears a hat. Switch it off in the main menu.',
   'tour.v31.alsoScenes.publish':
     'Publish says when your scene is on its way, or that it did not arrive and why.',
   'tour.v31.alsoScenes.suggestion':

@@ -16,8 +16,8 @@ import { useTranslation } from '../utils/I18nContext';
 import Switch from '../widgets/Switch';
 
 /**
- * The string of lights the default theme wears at Christmas, on or off
- * (`seasonLights.ts`), under the window's Brightness and Tint. There only
+ * What the default theme hangs at Christmas, the lights and the pet's hat, on
+ * or off (`seasonLights.ts`), under the window's Brightness and Tint. There only
  * while there is something to switch: the season, with that theme worn.
  */
 const SeasonLightsSwitch = () => {

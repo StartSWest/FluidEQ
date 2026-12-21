@@ -8,6 +8,7 @@ import { useSyncExternalStore } from 'react';
 import type { ILookPack } from '../../common/lookPack';
 import {
   isDialogOrnament,
+  isGraphOrnament,
   isOutsideOrnament,
   type IOrnament,
   type IPetAccessory,
@@ -16,7 +17,7 @@ import { takePackPictures } from './packPictureUrls';
 
 /**
  * What the worn theme hangs on the window, on its dialogs and on the pet,
- * for the parts that draw them (`WindowOrnaments`, `DialogOrnaments`,
+ * for the parts that draw them (`WindowOrnaments`, `GraphOrnaments`, `DialogOrnaments`,
  * `PetCanvas`): there while the account has the theme, and gone with it, as
  * its frame is (`wornFrame.ts`).
  */
@@ -41,6 +42,7 @@ export interface IOutsideWear {
 interface IWornOrnaments {
   outside: IOutsideWear;
   window: IDrawnOrnament[];
+  graph: IDrawnOrnament[];
   dialog: IDrawnOrnament[];
   pet: IPetWear | undefined;
 }
@@ -48,6 +50,7 @@ interface IWornOrnaments {
 const NONE: IWornOrnaments = {
   outside: { ornaments: [], pictures: {} },
   window: [],
+  graph: [],
   dialog: [],
   pet: undefined,
 };
@@ -113,8 +116,12 @@ export default function drawThemeOrnaments(pack: ILookPack | undefined) {
   show({
     outside: outsideWear(pack, ornaments),
     window: placed.filter(
-      (ornament) => !isDialogOrnament(ornament) && !isOutsideOrnament(ornament),
+      (ornament) =>
+        !isDialogOrnament(ornament) &&
+        !isOutsideOrnament(ornament) &&
+        !isGraphOrnament(ornament),
     ),
+    graph: placed.filter(isGraphOrnament),
     dialog: placed.filter(isDialogOrnament),
     pet: undefined,
   });
@@ -154,6 +161,8 @@ export const useOutsideOrnaments = () =>
   useSyncExternalStore(subscribe, () => worn.outside);
 export const useWindowOrnaments = () =>
   useSyncExternalStore(subscribe, () => worn.window);
+export const useGraphOrnaments = () =>
+  useSyncExternalStore(subscribe, () => worn.graph);
 export const useDialogOrnaments = () =>
   useSyncExternalStore(subscribe, () => worn.dialog);
 export const usePetWear = () => useSyncExternalStore(subscribe, () => worn.pet);

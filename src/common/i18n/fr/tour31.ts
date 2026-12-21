@@ -32,7 +32,7 @@ const tour31 = {
   'tour.v31.also.before':
     'La barre de votre son précédent n’apparaît que sur son propre album.',
   'tour.v31.also.seasonLights':
-    'À Noël, le thème Acier bleui accroche une guirlande lumineuse à la fenêtre. Elle s’éteint dans le menu principal.',
+    'À Noël, le thème Acier bleui accroche des lumières au graphique et aux boîtes de dialogue, et la mascotte porte un bonnet. Cela s’éteint dans le menu principal.',
   'tour.v31.alsoScenes.publish':
     'À la publication, vous savez si votre scène est en route, ou qu’elle n’est pas arrivée et pourquoi.',
   'tour.v31.alsoScenes.suggestion':

@@ -8,7 +8,9 @@
 
 import '@testing-library/jest-dom';
 import { act, render, screen } from '@testing-library/react';
+import CompactFrame from 'renderer/components/CompactFrame';
 import DialogFrame from 'renderer/components/DialogFrame';
+import GraphOrnaments from 'renderer/ornaments/GraphOrnaments';
 import WindowOrnaments from 'renderer/ornaments/WindowOrnaments';
 import drawThemeOrnaments from 'renderer/store/wornOrnaments';
 import { packOf, themeFile } from '../../utils/lookPackKit';
@@ -76,4 +78,41 @@ it('leaves the window’s own string to a window with no outside', () => {
   wear(at('window-top'), at('outside-top'));
   expect(ornamentsOn(container)).toHaveLength(1);
   expect(ornamentsOn(container)[0]).toHaveAttribute('data-yields');
+});
+
+// Ivan, 2026-12-21: the lights go on "todas las modals". The small questions
+// are drawn by another frame, which the notices share.
+it('hangs on a question too, and never on a notice', () => {
+  const { container } = render(
+    <>
+      <CompactFrame title="Empty EQ?" titleId="ask" icon={null} />
+      <CompactFrame
+        title="News"
+        titleId="news"
+        icon={null}
+        role="status"
+        aria-modal={undefined}
+      />
+      <CompactFrame
+        title="More news"
+        titleId="more"
+        icon={null}
+        role="dialog"
+        aria-modal="false"
+      />
+    </>,
+  );
+  wear(at('dialog-top'));
+  expect(ornamentsOn(container)).toHaveLength(1);
+  expect(screen.getByRole('alertdialog').nextElementSibling).toHaveClass(
+    'theme-ornament',
+  );
+});
+
+it('hangs what goes on the graph there, and nowhere else', () => {
+  const graph = render(<GraphOrnaments />);
+  const bar = render(<WindowOrnaments />);
+  wear(at('graph-top'));
+  expect(ornamentsOn(graph.container)).toHaveLength(1);
+  expect(ornamentsOn(bar.container)).toHaveLength(0);
 });

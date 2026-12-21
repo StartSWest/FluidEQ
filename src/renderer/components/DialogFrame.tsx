@@ -17,13 +17,13 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 import {
-  useId,
   type HTMLAttributes,
   type ReactNode,
   type Ref,
   type RefObject,
 } from 'react';
 import DialogOrnaments from '../ornaments/DialogOrnaments';
+import useOrnamentAnchor from '../ornaments/useOrnamentAnchor';
 import DialogClose from './DialogClose';
 import DialogIdentity, { type IDialogIdentityProps } from './DialogIdentity';
 import '../styles/DialogFrame.scss';
@@ -83,9 +83,7 @@ export default function DialogFrame({
   children,
   ...surface
 }: IDialogFrameProps) {
-  // The name a worn theme's ornaments find this dialog by, its own even with
-  // another dialog open over it. An id's punctuation is no CSS name's.
-  const anchor = `--dialog-${useId().replace(/\W/g, '')}`;
+  const anchor = useOrnamentAnchor();
   const frame = (
     <div
       ref={ref}

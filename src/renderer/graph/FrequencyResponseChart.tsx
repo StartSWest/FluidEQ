@@ -132,6 +132,7 @@ import { FullScreenKey, FullScreenPins } from '../widgets/FullScreenToggles';
 import ViewBar from '../widgets/ViewBar';
 import { setChromeHeld } from '../utils/idleChrome';
 import useIsGraphChromeIdle from './graphChromeIdle';
+import GraphOrnaments from '../ornaments/GraphOrnaments';
 import GraphCornerLegend, { ICurveChip } from './GraphCornerLegend';
 import viewAfterPlotDoubleClick from './plotDoubleClick';
 import {
@@ -1868,6 +1869,7 @@ const FrequencyResponseChart = ({
         className={`graph-plot${width > 0 && height > 0 ? ' is-measured' : ''}`}
         ref={ref}
       >
+        {windowMode !== 'player' && <GraphOrnaments />}
         {/* Mounted in Clean too, with nothing to draw: the grid is the
             chart's, and Clean keeps the grid. */}
         {isLoading ? (

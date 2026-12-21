@@ -29,7 +29,7 @@ const tour31 = {
   'tour.v31.also.themeStep': '밝은 테마가 배경과 글자를 한 번에 바꿉니다.',
   'tour.v31.also.before': '이전 사운드 막대는 해당 앨범에서만 나타납니다.',
   'tour.v31.also.seasonLights':
-    '크리스마스에는 ‘블루 스틸’ 테마가 창에 조명 줄을 겁니다. 메인 메뉴에서 끌 수 있습니다.',
+    '크리스마스에는 ‘블루 스틸’ 테마가 그래프와 대화 상자에 조명을 달고, 마스코트가 모자를 씁니다. 메인 메뉴에서 끌 수 있습니다.',
   'tour.v31.alsoScenes.publish':
     '게시하면 장면이 가는 중인지, 도착하지 못했다면 그 이유를 알려 줍니다.',
   'tour.v31.alsoScenes.suggestion':

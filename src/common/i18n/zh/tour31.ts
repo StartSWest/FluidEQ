@@ -24,7 +24,7 @@ const tour31 = {
   'tour.v31.also.themeStep': '浅色主题会一次切换背景和文字。',
   'tour.v31.also.before': '恢复之前声音的横条只在对应的专辑上显示。',
   'tour.v31.also.seasonLights':
-    '圣诞期间，主题“烤蓝钢”会在窗口上挂一串彩灯，可在主菜单中关闭。',
+    '圣诞期间，主题“烤蓝钢”会在图表和对话框上挂彩灯，宠物也会戴上帽子，可在主菜单中关闭。',
   'tour.v31.alsoScenes.publish':
     '发布时会告诉你场景已在路上，还是没有送达以及原因。',
   'tour.v31.alsoScenes.suggestion':

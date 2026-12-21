@@ -185,8 +185,9 @@ const eq: Partial<Dictionary> = {
   'graph.backdropVeil': '透明度',
   'graph.backdropVeilHint': '透过面板能看到多少场景',
   'graph.sceneTint.brightness': '亮度',
-  'graph.sceneTint.seasonLights': '圣诞彩灯',
-  'graph.sceneTint.seasonLightsHint': '窗口上方的一串彩灯，到 1 月 6 日为止',
+  'graph.sceneTint.seasonLights': '圣诞装饰',
+  'graph.sceneTint.seasonLightsHint':
+    '窗口和对话框上的彩灯，还有宠物的帽子，到 1 月 6 日为止',
   'graph.sceneTint.appIcon': '为应用图标着色',
   'graph.sceneTint.appIconHint':
     '任务栏按钮和通知区域图标使用窗口的颜色。关闭时保留 FluidEQ 原来的图标。',

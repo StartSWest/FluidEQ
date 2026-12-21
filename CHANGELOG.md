@@ -59,9 +59,10 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   on the window and on its dialogs, and give the pet something to wear. On
   Windows its lights can stand outside the window as well. They stay still
   when Windows is set to show less motion.
-- **Christmas lights on Blued Steel.** The theme FluidEQ opens with hangs one
-  string of lights along the top of the window from 1 December to 6 January.
-  A switch in the main menu, under Tint, turns it off.
+- **Christmas on Blued Steel.** From 1 December to 6 January, the theme
+  FluidEQ opens with hangs lights over the window, on the EQ's graph and on
+  every dialog, and the pet wears a hat. **Christmas decorations** in the main
+  menu, under Tint, takes it all off.
 - **The pet in a full HD window.** She now has her place in the title bar of
   a 1920-pixel window in most languages.
 - **The free week, clearly.** "Free for 7 days, no card" is a bold tag right

@@ -11,16 +11,17 @@ import { DEFAULT_THEME } from './defaultThemeKeys';
 import lightsFile from './seasonLights.look-pack.json';
 
 /**
- * A STRING OF CHRISTMAS LIGHTS ON THE THEME THAT COMES WITH FLUIDEQ (Ivan,
- * 2026-12-21: "el otro tema que te pedí fue que pusieras como que una
- * lucecita al tema default"). One string along the window's top and nothing
- * else: the snow, the star and the pet's hat are what a Christmas theme
- * brings, and this is the everyday window at Christmas, not that theme.
+ * CHRISTMAS ON THE THEME THAT COMES WITH FLUIDEQ (Ivan, 2026-12-21: "el otro
+ * tema que te pedí fue que pusieras como que una lucecita al tema default";
+ * then "no le pusiste gorro al pet ni los leds a la ventana de what new y
+ * todas las modals", and the lights inside "debajo en el gráfico", not along
+ * the title bar). A string of lights over the window, one from the top of the
+ * EQ's graph, one on every dialog, and the pet's hat. No snow and no star:
+ * this is the everyday window at Christmas, not the Christmas theme.
  *
  * It is a pack of the app's own, drawn as any theme's ornaments are
- * (`wornOrnaments.ts`): outside a window that stands free, inside the edge of
- * one that fills the screen, still for somebody who asked for less motion.
- * Its file is made by nobody's Store and holds the pictures alone.
+ * (`wornOrnaments.ts`), still for somebody who asked for less motion. Its
+ * file is made by nobody's Store and holds the pictures alone.
  *
  * Only on the default theme: another theme says itself what hangs on it, and
  * whoever took the default one off asked for a window with nothing on it.

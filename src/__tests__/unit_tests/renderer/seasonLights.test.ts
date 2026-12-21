@@ -42,12 +42,14 @@ describe('the lights the default theme wears at Christmas', () => {
     expect(seasonLightsFor(BLUED_STEEL, now) !== undefined).toBe(isUp);
   });
 
-  it('is one string along the top, outside the window and inside a full one', () => {
+  it('is a string over the window, on the graph and on the dialogs, and the hat', () => {
     const lights = seasonLightsFor(BLUED_STEEL, CHRISTMAS);
     expect(lights?.theme?.ornaments?.map(({ place }) => place)).toEqual([
       'outside-top',
-      'window-top',
+      'graph-top',
+      'dialog-top',
     ]);
+    expect(lights?.theme?.pet?.accessory.spot).toBe('crown');
     // Every picture an ornament names came through the pack reader.
     lights?.theme?.ornaments?.forEach(({ picture, lights: lit = [] }) => {
       [picture, ...lit].forEach((name) =>

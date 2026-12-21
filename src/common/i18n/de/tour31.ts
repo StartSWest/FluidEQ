@@ -32,7 +32,7 @@ const tour31 = {
   'tour.v31.also.before':
     'Die Leiste mit Ihrem vorherigen Klang erscheint nur bei ihrem eigenen Album.',
   'tour.v31.also.seasonLights':
-    'Zu Weihnachten hängt das Design „Gebläuter Stahl“ eine Lichterkette ans Fenster. Sie lässt sich im Hauptmenü ausschalten.',
+    'Zu Weihnachten hängt das Design „Gebläuter Stahl“ Lichter an das Diagramm und die Dialoge, und das Tier trägt eine Mütze. Ausschalten lässt es sich im Hauptmenü.',
   'tour.v31.alsoScenes.publish':
     'Beim Veröffentlichen erfahren Sie, ob Ihre Szene unterwegs ist oder warum sie nicht ankam.',
   'tour.v31.alsoScenes.suggestion':

@@ -66,8 +66,36 @@ SPDX-License-Identifier: GPL-3.0-or-later
   bottom: calc(anchor(top) - var(--frame-top, 8px) - var(--ornament-overlap));
 }
 
+// From the top of the EQ's graph, which it is drawn in: over the picture and
+// under the scale and the curves, the graph's next sheet (`.graph-plot > svg`).
+.theme-ornament[data-place='graph-top'] {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  right: 0;
+  left: 0;
+  width: auto;
+  justify-self: stretch;
+  position-visibility: always;
+}
+
+// Standing on the dialog; where a tall one leaves no room over it, small and
+// inside its own edge, over nothing but the bare strip above its words.
 .theme-ornament[data-place='dialog-top'] {
   bottom: calc(anchor(top) - var(--ornament-overlap));
+  container-type: size;
+  position-try-fallbacks: --dialog-top-inside;
+
+  > span {
+    background-size: calc(100cqh * var(--ornament-ratio)) 100cqh;
+  }
+}
+
+@position-try --dialog-top-inside {
+  top: anchor(top);
+  bottom: auto;
+  width: anchor-size(width);
+  height: 16px;
 }
 
 .theme-ornament[data-place='dialog-foot'] {

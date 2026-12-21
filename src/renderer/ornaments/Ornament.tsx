@@ -23,7 +23,7 @@ export default function Ornament({
   yieldsToOutside = false,
 }: {
   ornament: IDrawnOrnament;
-  /** The name of the box it hangs on; none for the window's own top. */
+  /** The name of the box it hangs on; none for the window's own top and the graph's. */
   anchor?: string;
   /** Not drawn while the window shows the same edge's outside. */
   yieldsToOutside?: boolean;
@@ -32,6 +32,7 @@ export default function Ornament({
   const style: TOrnamentStyle = {
     '--ornament-width': px(ornament.width),
     '--ornament-height': px(ornament.height),
+    '--ornament-ratio': `${ornament.width / ornament.height}`,
     '--ornament-overlap': px(ornament.overlap ?? 0),
     '--ornament-past': px(ornament.past ?? 0),
     '--ornament-x': px(x),
