@@ -299,6 +299,9 @@ const KEPT_FILES = [
   // Public copy and what was already read, not a preference to reset.
   'app-news.json',
   'scene-review-notice.json',
+  // The looks last reported as worn, per account (`wornLooksSent.ts`): what
+  // the server was told, so a launch tells it nothing twice.
+  'worn-looks-sent.json',
   'forum-github.json',
   // The app's own bookkeeping, and the corrections it downloaded.
   'bug-report-mark.json',

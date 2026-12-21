@@ -24,7 +24,18 @@ const valueOf = (rules: IRule[], selector: string, property: string) =>
     .filter(Boolean);
 
 describe('the frame a theme gives what floats', () => {
-  const floats = rulesOf('ThemeFloats.scss');
+  // What a theme hangs on the window comes with this sheet, before its own
+  // rules (`@use`), and is held by `dialogOrnaments.test.tsx`.
+  const hung = rulesOf('ThemeOrnaments.scss');
+  const whole = rulesOf('ThemeFloats.scss');
+  const floats = whole.slice(hung.length);
+
+  it('comes after what a theme hangs on the window, which it carries whole', () => {
+    expect(hung.length).toBeGreaterThan(0);
+    expect(whole.slice(0, hung.length).map((rule) => rule.selectors)).toEqual(
+      hung.map((rule) => rule.selectors),
+    );
+  });
 
   it('is set only under a worn frame: with no theme nothing changes', () => {
     expect(floats.length).toBeGreaterThan(0);
