@@ -81,7 +81,10 @@ describe('a world’s objects, counted', () => {
 
 describe('publishing a scene with words', () => {
   it('sends the pack with its words as it is, and takes the answer', async () => {
-    const fetchImpl = jest.fn(async () => fakeResponse(200, {}));
+    // The receipt every submission gets: a yes without it is not one.
+    const fetchImpl = jest.fn(async () =>
+      fakeResponse(200, { review: 'pending' }),
+    );
     expect(
       await publishScene(
         { config, accessToken: 'token', fetchImpl },
