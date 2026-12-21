@@ -112,6 +112,10 @@ int main() {
   max.insert(max.end(), {FEQ_CHAIN_BAND_DRIVE_TAG, FEQ_CHAIN_BAND_DRIVE_SCHEMA,
                         static_cast<double>(FEQ_CHAIN_MAX_EQ_BANDS)});
   max.insert(max.end(), FEQ_CHAIN_MAX_EQ_BANDS, 0.5);
+  // Dialogue: in the bound since it came (3866b28e0), and missing from this
+  // line, which fell 8 short.
+  max.insert(max.end(), {FEQ_CHAIN_DIALOGUE_TAG, FEQ_CHAIN_DIALOGUE_SCHEMA,
+                        FEQ_CHAIN_DIALOGUE_FIELDS, 1, 0, 0.6, 0.7, 0});
   max.push_back(FEQ_CHAIN_TONE_TAG);
   max.push_back(FEQ_CHAIN_TONE_SCHEMA);
   max.push_back(FEQ_CHAIN_MAX_TONE_BANDS);
@@ -132,10 +136,12 @@ int main() {
             settings.voice.level_target_db == -18 &&
             settings.reverb.enabled == 1 && settings.reverb.duck_db == 6 &&
             settings.knob_eq.enabled == 1 && settings.knob_eq.texture == 0.3 &&
-            settings.eq.bands[FEQ_CHAIN_MAX_EQ_BANDS - 1].drive == 0.5,
+            settings.eq.bands[FEQ_CHAIN_MAX_EQ_BANDS - 1].drive == 0.5 &&
+            settings.dialogue.enabled == 1 && settings.dialogue.clarity == 0.6 &&
+            settings.dialogue.guard == 0.7,
         "the longest payload, 64 bands, Room, Footsteps, Dynamics, Voice level, "
-        "Reverb, the knob EQ, every band's Saturation and a curve, fits the "
-        "shared host/APO bound");
+        "Reverb, the knob EQ, every band's Saturation, Dialogue and a curve, "
+        "fits the shared host/APO bound");
   max.push_back(0);
   check(!decode(max, &settings), "a value beyond the complete rack bound is refused");
   return feq_test::finish();
