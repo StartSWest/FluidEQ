@@ -46,6 +46,8 @@ const lookStore = {
   'lookStore.part.colours': 'Fensterfarben',
   'lookStore.part.surfaces': 'Fenstertexturen',
   'lookStore.part.frame': 'Fensterrahmen',
+  'lookStore.part.ornaments': 'Fensterschmuck',
+  'lookStore.part.pet': 'Etwas zum Anziehen für das Tier',
   'lookStore.part.amp': 'Kompakter Player',
   'lookStore.part.rack': 'DSP-Skin',
   'lookStore.part.knob': 'Drehregler',

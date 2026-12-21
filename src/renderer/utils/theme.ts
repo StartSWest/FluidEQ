@@ -477,6 +477,7 @@ export const subscribeRoot = (listener: () => void) => {
         'style',
         'class',
         SHADE_ATTRIBUTE,
+        WINDOW_INK_ATTRIBUTE,
         'data-scene-tint',
         // A Store slider worn, and whether its pane is kept (`sliderPane.ts`).
         'data-slider-cap',

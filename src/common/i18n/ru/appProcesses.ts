@@ -48,6 +48,9 @@ const appProcesses: Record<keyof typeof en, string> = {
   'app.processes.name.gameCard': 'Игровое уведомление',
   'app.processes.what.gameCard':
     'Уведомление на рабочем столе: при запуске игры сообщает, что включён её звук, а при закрытии — что вернулся ваш звук для музыки. Видно несколько секунд и закрывается само.',
+  'app.processes.name.ornaments': 'Украшения окна',
+  'app.processes.what.ornaments':
+    'Огоньки и картинки, которые тема окна развешивает снаружи окна.',
   'app.processes.name.trayMenu': 'Меню в области уведомлений',
   'app.processes.what.trayMenu':
     'Меню значка FluidEQ в области уведомлений панели задач. Оно есть, пока указатель находится на значке или меню открыто, а потом исчезает.',

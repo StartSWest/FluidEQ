@@ -1,0 +1,96 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+import { isOrnamentEdge, type IOrnament } from '../common/lookPackOrnaments';
+
+/** The two strips that stand along the window, one over its top, one at its foot. */
+export const OUTSIDE_SIDES = ['top', 'foot'] as const;
+export type TOutsideSide = (typeof OUTSIDE_SIDES)[number];
+
+/**
+ * How far a strip reaches past the window and how far over it, in the page's
+ * CSS pixels: the tallest ornament on an edge stands outside whole, and half
+ * the largest corner piece lies over the corner it is centred on.
+ */
+export const OUTSIDE_REACH = 64;
+export const OUTSIDE_OVER = 32;
+
+export interface IBox {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+export const sideOf = ({
+  place,
+}: Pick<IOrnament, 'place'>): TOutsideSide | undefined =>
+  OUTSIDE_SIDES.find((side) => place.startsWith(`outside-${side}`));
+
+/** Where a side's strip stands for a window at `window`, its page at `zoom`. */
+export const stripBounds = (
+  side: TOutsideSide,
+  window: IBox,
+  zoom: number,
+): IBox => {
+  const reach = Math.round(OUTSIDE_REACH * zoom);
+  const over = Math.round(OUTSIDE_OVER * zoom);
+  return {
+    x: window.x - reach,
+    y: side === 'top' ? window.y - reach : window.y + window.height - over,
+    width: window.width + reach * 2,
+    height: reach + over,
+  };
+};
+
+const placeCss = (ornament: IOrnament, side: TOutsideSide): string => {
+  const { width, height, overlap = 0, past = 0, at = [0, 0] } = ornament;
+  if (isOrnamentEdge(ornament.place)) {
+    const end = OUTSIDE_REACH - past;
+    const across = `left: ${end}px; right: ${end}px; height: ${height}px;`;
+    return side === 'top'
+      ? `${across} bottom: ${OUTSIDE_OVER - overlap}px;`
+      : `${across} top: ${OUTSIDE_OVER - overlap}px;`;
+  }
+  const [x, y] = at;
+  const left = ornament.place.endsWith('-left')
+    ? `${OUTSIDE_REACH + x}px`
+    : `calc(100% - ${OUTSIDE_REACH - x}px)`;
+  const line = side === 'top' ? OUTSIDE_REACH : OUTSIDE_OVER;
+  return `left: ${left}; top: ${line + y}px; width: ${width}px; height: ${height}px; translate: -50% -50%;`;
+};
+
+/**
+ * The sheet one strip is drawn by. Every value in it is a number this app
+ * bounded or a picture's own base64, checked character by character
+ * (`parsePictures`), so nothing a pack says is read as style.
+ */
+export const outsideOrnamentsCss = (
+  ornaments: readonly IOrnament[],
+  pictures: Record<string, string>,
+  side: TOutsideSide,
+  zoom: number,
+): string =>
+  [
+    `html { zoom: ${zoom}; }`,
+    ...ornaments
+      .filter((ornament) => sideOf(ornament) === side)
+      .flatMap((ornament, index) => {
+        const nth = `i:nth-of-type(${index + 1})`;
+        const { width, height } = ornament;
+        const repeat = isOrnamentEdge(ornament.place)
+          ? // Whole tiles from end to end, as on a dialog (`ThemeOrnaments.scss`).
+            'round no-repeat'
+          : 'no-repeat';
+        return [
+          `${nth} { display: block; ${placeCss(ornament, side)} }`,
+          ...[ornament.picture, ...(ornament.lights ?? [])].map(
+            (name, layer) =>
+              `${nth} b:nth-of-type(${layer + 1}) { display: block; background: url("${pictures[name]}") 0 0 / ${width}px ${height}px ${repeat}; }`,
+          ),
+        ];
+      }),
+  ].join('\n');

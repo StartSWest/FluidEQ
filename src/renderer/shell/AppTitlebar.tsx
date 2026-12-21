@@ -26,6 +26,7 @@ import TrafficLightSlot from '../components/TrafficLightSlot';
 import HelpMenu from '../help/HelpMenu';
 import type { IHelpHandlers } from '../help/helpMenuActions';
 import WindowModeSwitch from '../player/WindowModeSwitch';
+import WindowOrnaments from '../ornaments/WindowOrnaments';
 import SupportPet from '../SupportPet';
 import { useTranslation } from '../utils/I18nContext';
 import runsOnMac from '../utils/platform';
@@ -336,6 +337,9 @@ const AppTitlebar = ({
           </div>
         )}
       </div>
+      {/* The worn theme's lights and snow: out of the grid's flow, after
+          everything that is in it. */}
+      <WindowOrnaments />
     </header>
   );
 };

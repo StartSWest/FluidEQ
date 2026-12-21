@@ -19,6 +19,7 @@ import {
   mix,
   WHITE,
 } from './furFace';
+import { paintAccessory } from './petAccessory';
 
 export { furPalette, type IFurFrame, type IFurPalette } from './furFace';
 
@@ -367,6 +368,9 @@ export const drawFurPet = (
   paintLimbs(context, frame, centreY, radius, small);
   paintHeadphones(context, frame, centreY, radius);
   paintFace(context, frame, centreY, radius);
+  if (frame.accessory) {
+    paintAccessory(context, frame.accessory, pose, centreY, radius);
+  }
   if (frame.star > 0.01) {
     paintStar(context, frame, radius * 1.02, centreY - radius, radius * 0.2);
   }

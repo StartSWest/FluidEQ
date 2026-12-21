@@ -1,0 +1,165 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'constant' as *;
+@use 'theme' as *;
+
+// WHAT A WORN THEME HANGS ON THE WINDOW AND ITS DIALOGS (Ivan, 2026-12-20: "if
+// I want to put lights or snow outside the windows themes should be able to
+// do so"): `common/lookPackOrnaments.ts` bounds the sizes, this places them.
+// Placed by the browser against the box they hang on (`position-anchor`), so
+// they follow a pane that folds and a dialog that grows with nothing measured
+// in script. None of it is there with no theme that brings it.
+
+// The pane the page stands on, half the theme's gap in from its neighbours.
+.center-workspace {
+  anchor-name: --theme-pane;
+}
+
+.theme-ornament {
+  position: fixed;
+  z-index: 0;
+  display: block;
+  height: var(--ornament-height);
+  pointer-events: none;
+
+  // Not drawn at all where it does not fit whole inside the window: a dialog
+  // as wide as a narrow window leaves no room to run past its corners, and a
+  // string cut by the window's edge reads as broken.
+  position-visibility: no-overflow;
+
+  > span {
+    position: absolute;
+    inset: 0;
+    display: block;
+    background-position: 0 0;
+    background-repeat: round no-repeat;
+    background-size: var(--ornament-width) var(--ornament-height);
+  }
+}
+
+// *** Along an edge *********************************************************
+
+// From end to end, in whole tiles: each is drawn a little wider or narrower
+// so that a whole number of them fits (`background-repeat: round`). A string
+// ends on a bulb, never through one; with the last tile left out instead, one
+// made of long tiles stopped short of the corners it was to run past.
+.theme-ornament--edge {
+  // No wider than the window, where a dialog leaves less room than it asks.
+  width: min(calc(anchor-size(width) + 2 * var(--ornament-past)), 100vw);
+  justify-self: anchor-center;
+}
+
+.theme-ornament[data-place='window-top'] {
+  top: 0;
+  right: 0;
+  left: 0;
+  width: auto;
+  justify-self: stretch;
+  position-visibility: always;
+}
+
+.theme-ornament[data-place='pane-top'] {
+  bottom: calc(anchor(top) - var(--frame-top, 8px) - var(--ornament-overlap));
+}
+
+.theme-ornament[data-place='dialog-top'] {
+  bottom: calc(anchor(top) - var(--ornament-overlap));
+}
+
+.theme-ornament[data-place='dialog-foot'] {
+  top: calc(anchor(bottom) - var(--ornament-overlap));
+}
+
+// *** On a corner ***********************************************************
+
+.theme-ornament--corner {
+  --ornament-side: 0px;
+  --ornament-drop: 0px;
+  width: var(--ornament-width);
+  translate: -50% -50%;
+
+  > span {
+    background-repeat: no-repeat;
+  }
+
+  &[data-place$='-top-left'],
+  &[data-place$='-top-right'] {
+    top: calc(anchor(top) + var(--ornament-drop) + var(--ornament-y));
+  }
+
+  &[data-place$='-foot-left'],
+  &[data-place$='-foot-right'] {
+    top: calc(anchor(bottom) + var(--ornament-y));
+  }
+
+  &[data-place$='-left'] {
+    left: calc(anchor(left) + var(--ornament-side) + var(--ornament-x));
+  }
+
+  &[data-place$='-right'] {
+    left: calc(anchor(right) - var(--ornament-side) + var(--ornament-x));
+  }
+
+  &[data-place^='pane-'] {
+    --ornament-side: var(--frame-half, 0px);
+    --ornament-drop: var(--frame-top, 8px);
+  }
+}
+
+// *** Which window **********************************************************
+
+.theme-ornament[data-window='light'] {
+  display: none;
+}
+
+:root[data-window-ink='dark'] {
+  .theme-ornament[data-window='light'] {
+    display: block;
+  }
+
+  .theme-ornament[data-window='dark'] {
+    display: none;
+  }
+}
+
+// One string along the top, not two: the one inside is for a window that
+// fills the screen, and for a system that draws none outside.
+:root[data-platform='win32']:not(.is-window-filled)
+  .theme-ornament[data-yields] {
+  display: none;
+}
+
+// *** The lights ************************************************************
+
+// Two sets that brighten and dim in turn. In steps, because the change is
+// slow enough that every frame of it would be drawn for nothing.
+@keyframes theme-ornament-light {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .theme-ornament__light {
+    animation: theme-ornament-light 1.8s steps(12, jump-none) infinite alternate;
+  }
+
+  .theme-ornament__light + .theme-ornament__light {
+    animation-delay: -1.8s;
+  }
+}
+
+// *** In a picture of the app ***********************************************
+
+// A dialog drawn inside a Help page is a picture of one: nothing hangs on it.
+.help-figure .theme-ornament {
+  display: none;
+}

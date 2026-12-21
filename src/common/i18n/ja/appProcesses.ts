@@ -47,6 +47,9 @@ const appProcesses: Record<keyof typeof en, string> = {
   'app.processes.name.gameCard': 'ゲームの通知',
   'app.processes.what.gameCard':
     'ゲームを起動するとその音が有効になったことを、閉じると音楽用の音に戻ったことを知らせる、デスクトップ上の通知です。数秒表示され、自動で閉じます。',
+  'app.processes.name.ornaments': 'ウィンドウの飾り',
+  'app.processes.what.ornaments':
+    'ウィンドウのテーマがウィンドウの外側に飾るライトや絵です。',
   'app.processes.name.trayMenu': 'トレイのメニュー',
   'app.processes.what.trayMenu':
     'タスクバーの通知領域にある FluidEQ アイコンのメニューです。ポインターがアイコンの上にある間、またはメニューが開いている間だけ存在し、その後は消えます。',

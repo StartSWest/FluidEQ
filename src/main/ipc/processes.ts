@@ -46,6 +46,7 @@ import {
   IAppProcess,
   byRole,
   isGameCardPage,
+  isOrnamentsPage,
   isTrayMenuPage,
   megabytes,
   roleFor,
@@ -147,6 +148,7 @@ export const registerProcessIpc = (
       appWindowPid: processIdOf(window?.webContents),
       gameCardPids: pidsOf(pages, isGameCardPage),
       trayMenuPids: pidsOf(pages, isTrayMenuPage),
+      ornamentPids: pidsOf(pages, isOrnamentsPage),
     };
 
     const rows: IAppProcess[] = app.getAppMetrics().map((metric) => {

@@ -75,6 +75,11 @@ export type TProcessRole =
    */
   | 'trayMenu'
   /**
+   * What a worn theme hangs outside the window, in see-through strips of its
+   * own while the window stands free (`outsideOrnaments.ts`).
+   */
+  | 'ornaments'
+  /**
    * `FluidEQ-Media.exe`, which is told what other apps are playing for the
    * transport bar (`systemMedia.ts`).
    */
@@ -239,6 +244,8 @@ export interface IRoleContext {
   gameCardPids?: ReadonlySet<number>;
   /** The renderer of the tray's menu, while its window exists. */
   trayMenuPids?: ReadonlySet<number>;
+  /** The renderers of a theme's ornaments outside the window. */
+  ornamentPids?: ReadonlySet<number>;
 }
 
 /**
@@ -267,9 +274,18 @@ export const isTrayMenuPage = (url: string): boolean => {
   }
 };
 
+/** Whether a page is a strip of ornaments' (`outsideOrnaments.ts`). */
+export const isOrnamentsPage = (url: string): boolean => {
+  try {
+    return new URL(url).pathname.endsWith('/outside-ornaments.html');
+  } catch {
+    return false;
+  }
+};
+
 export const roleFor = (
   metric: IElectronProcess,
-  { appWindowPid, gameCardPids, trayMenuPids }: IRoleContext,
+  { appWindowPid, gameCardPids, trayMenuPids, ornamentPids }: IRoleContext,
 ): TProcessRole => {
   if (metric.type === 'Browser') {
     return 'core';
@@ -280,6 +296,9 @@ export const roleFor = (
     }
     if (trayMenuPids?.has(metric.pid)) {
       return 'trayMenu';
+    }
+    if (ornamentPids?.has(metric.pid)) {
+      return 'ornaments';
     }
     return gameCardPids?.has(metric.pid) ? 'gameCard' : 'page';
   }
@@ -403,6 +422,7 @@ const ROLE_ORDER: readonly TProcessRole[] = [
   'games',
   'gameCard',
   'trayMenu',
+  'ornaments',
   'mediaWatch',
   'chatRelay',
   'studioChat',

@@ -58,6 +58,8 @@ const PART: Record<
   graph: { glyph: 'graph-style', name: 'lookStore.part.graph' },
   wave: { glyph: 'wave', name: 'lookStore.part.wave' },
   meter: { glyph: 'meter', name: 'lookStore.part.meter' },
+  ornaments: { glyph: 'image', name: 'lookStore.part.ornaments' },
+  pet: { glyph: 'heart', name: 'lookStore.part.pet' },
 };
 
 /** What a look of each kind changes in the window, said under its name. */

@@ -18,6 +18,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * the same note at the head of `api.ts`.
  */
 import { ipcRenderer, IpcRendererEvent } from 'electron';
+import { OUTSIDE_ORNAMENTS_CHANNEL } from '../../common/lookPackOrnaments';
 import type { IDspDiagnosticEvent } from '../../common/dsp/diagnostics';
 import type { IDspHostStatus } from '../ipc/dspHost';
 import type { IHostAnalysis, IHostTelemetry } from './wire';
@@ -314,6 +315,10 @@ const showGameToast = (said: {
   icon?: string;
 }): void => ipcRenderer.send('game-toast', [said]);
 
+/** What a worn theme hangs outside the window: main draws it. */
+const wearOutsideOrnaments = (said: unknown): void =>
+  ipcRenderer.send(OUTSIDE_ORNAMENTS_CHANNEL, [said]);
+
 /** Be told when this game ends, which is what puts the sound back; 0 none. */
 const holdGameProcess = (pid: number): void =>
   ipcRenderer.send('game-hold', [pid]);
@@ -370,6 +375,7 @@ export const dspHostBridge = {
   watchGames,
   chooseGameProgram,
   showGameToast,
+  wearOutsideOrnaments,
   holdGameProcess,
   readEngineKey,
   setEngineKey,

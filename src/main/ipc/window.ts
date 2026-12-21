@@ -37,6 +37,8 @@ import {
   trafficLightPlacement,
 } from '../macWindowChrome';
 import { setTrayLocale } from '../tray';
+import { OUTSIDE_ORNAMENTS_CHANNEL } from '../../common/lookPackOrnaments';
+import { createOutsideOrnaments } from '../outsideOrnaments';
 import { setWindowFloor } from '../windowBackdrop';
 import { setWindowCloaked } from '../windowDwm';
 import type { TWindowModes } from '../windowMode';
@@ -168,6 +170,21 @@ export const registerWindowIpc = ({
       return windowModes.mode();
     }
     return windowModes.setMode(mainWindow, next);
+  });
+
+  /** What a worn theme hangs outside the window, which only main can draw. */
+  const outside = createOutsideOrnaments(
+    getMainWindow,
+    () => windowModes.mode() === 'app',
+  );
+  onWindowMessage(OUTSIDE_ORNAMENTS_CHANNEL, (event, arg: unknown) => {
+    // Only Windows' own windows have been seen to carry them.
+    if (
+      process.platform === 'win32' &&
+      event.sender === getMainWindow()?.webContents
+    ) {
+      outside.wear(Array.isArray(arg) ? arg[0] : undefined);
+    }
   });
 
   /** The player's Always on top. */

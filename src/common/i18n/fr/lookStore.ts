@@ -47,6 +47,8 @@ const lookStore = {
   'lookStore.part.colours': 'Couleurs de la fenêtre',
   'lookStore.part.surfaces': 'Textures de la fenêtre',
   'lookStore.part.frame': 'Cadre de la fenêtre',
+  'lookStore.part.ornaments': 'Décorations de la fenêtre',
+  'lookStore.part.pet': 'Un accessoire pour la mascotte',
   'lookStore.part.amp': 'Lecteur compact',
   'lookStore.part.rack': 'Habillage DSP',
   'lookStore.part.knob': 'Bouton rotatif',

@@ -44,6 +44,8 @@ const lookStore = {
   'lookStore.part.colours': 'Cores da janela',
   'lookStore.part.surfaces': 'Texturas da janela',
   'lookStore.part.frame': 'Moldura da janela',
+  'lookStore.part.ornaments': 'Enfeites da janela',
+  'lookStore.part.pet': 'Algo para o mascote vestir',
   'lookStore.part.amp': 'Player compacto',
   'lookStore.part.rack': 'Skin do DSP',
   'lookStore.part.knob': 'Botão giratório',

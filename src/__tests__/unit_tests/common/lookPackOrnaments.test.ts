@@ -1,0 +1,115 @@
+/* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
+
+/**
+ * What a theme hangs on the window and on the pet (Ivan, 2026-12-20). A theme
+ * published after a release must be worn by that release: what it does not
+ * know is dropped and the rest is worn, and nothing a pack says may stand
+ * where it would cover a control.
+ */
+
+import { lookPackParts } from 'common/lookPack';
+import {
+  ORNAMENT_CORNERS,
+  ORNAMENT_EDGES,
+  ORNAMENT_MAX_HEIGHT,
+} from 'common/lookPackOrnaments';
+import { packOf, themeFile } from '../../utils/lookPackKit';
+
+const LIGHTS = {
+  place: 'outside-top',
+  picture: 'grain',
+  width: 150,
+  height: 43,
+  lights: ['screw', 'grain'],
+  overlap: 4,
+  past: 30,
+};
+const HAT = {
+  picture: 'screw',
+  spot: 'crown',
+  width: 0.9,
+  pin: [48, 80],
+  turn: -9,
+};
+
+const ornamentsOf = (...ornaments: unknown[]) =>
+  packOf(themeFile({ ornaments })).theme?.ornaments;
+const accessoryOf = (accessory: unknown) =>
+  packOf(themeFile({ pet: { accessory } })).theme?.pet?.accessory;
+
+describe('a theme’s ornaments, as the app reads them', () => {
+  it('reads one as it was written', () => {
+    expect(ornamentsOf(LIGHTS)).toEqual([LIGHTS]);
+  });
+
+  it.each([...ORNAMENT_EDGES, ...ORNAMENT_CORNERS])(
+    'holds %s to its height, over which it is dropped',
+    (place) => {
+      const tallest = ORNAMENT_MAX_HEIGHT[place];
+      const at = (height: number) =>
+        ornamentsOf({ place, picture: 'grain', width: 16, height });
+      expect(at(tallest)).toHaveLength(1);
+      expect(at(tallest + 1)).toBeUndefined();
+    },
+  );
+
+  it('drops one it cannot place and wears the rest', () => {
+    expect(
+      ornamentsOf(
+        { ...LIGHTS, place: 'sky' },
+        { ...LIGHTS, picture: 'nowhere' },
+        { ...LIGHTS, window: 'sepia' },
+        'garland',
+        LIGHTS,
+      ),
+    ).toEqual([LIGHTS]);
+  });
+
+  it('keeps nothing where it means nothing: no running past inside the window', () => {
+    expect(ornamentsOf({ ...LIGHTS, place: 'pane-top', height: 16 })).toEqual([
+      expect.not.objectContaining({ past: 30 }),
+    ]);
+    // Control: on a dialog the same words are kept.
+    expect(ornamentsOf({ ...LIGHTS, place: 'dialog-top' })).toEqual([
+      expect.objectContaining({ past: 30 }),
+    ]);
+  });
+
+  it('ignores a field from a later app', () => {
+    expect(ornamentsOf({ ...LIGHTS, sways: true })).toEqual([LIGHTS]);
+  });
+
+  it('wears sixteen at most', () => {
+    expect(ornamentsOf(...Array(20).fill(LIGHTS))).toHaveLength(16);
+  });
+});
+
+describe('what the pet wears', () => {
+  it('reads it as it was written', () => {
+    expect(accessoryOf(HAT)).toEqual(HAT);
+  });
+
+  it.each([
+    ['a spot this app does not know', { spot: 'tail' }],
+    ['a picture the pack has not', { picture: 'nowhere' }],
+    ['a size past her own', { width: 3 }],
+    ['no pin, which is what lines it up', { pin: undefined }],
+  ])('leaves her bare for %s, and the theme is worn', (_why, change) => {
+    const pack = packOf(
+      themeFile({ pet: { accessory: { ...HAT, ...change } } }),
+    );
+    expect(pack.theme?.pet).toBeUndefined();
+    expect(pack.theme?.shade).toBe(30);
+  });
+});
+
+it('names both among what the theme brings, and neither for one without', () => {
+  const dressed = themeFile({ ornaments: [LIGHTS], pet: { accessory: HAT } });
+  expect(lookPackParts(packOf(dressed))).toEqual(
+    expect.arrayContaining(['ornaments', 'pet']),
+  );
+  const bare = lookPackParts(packOf(themeFile({})));
+  expect(bare).toContain('colours');
+  expect(bare).not.toContain('ornaments');
+  expect(bare).not.toContain('pet');
+});

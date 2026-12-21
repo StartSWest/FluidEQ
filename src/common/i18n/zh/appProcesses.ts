@@ -47,6 +47,8 @@ const appProcesses: Record<keyof typeof en, string> = {
   'app.processes.name.gameCard': '游戏通知',
   'app.processes.what.gameCard':
     '桌面上的通知：游戏启动时告诉你它的声音已启用，关闭游戏时告诉你音乐的声音已恢复。显示几秒后自动关闭。',
+  'app.processes.name.ornaments': '窗口装饰',
+  'app.processes.what.ornaments': '窗口主题挂在窗口外面的彩灯和图片。',
   'app.processes.name.trayMenu': '托盘菜单',
   'app.processes.what.trayMenu':
     '任务栏托盘中 FluidEQ 图标的菜单。指针停在图标上或菜单打开时它才存在，之后就会消失。',

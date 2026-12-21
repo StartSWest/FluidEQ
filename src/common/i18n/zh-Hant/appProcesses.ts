@@ -47,6 +47,8 @@ const appProcesses: Record<keyof typeof en, string> = {
   'app.processes.name.gameCard': '遊戲通知',
   'app.processes.what.gameCard':
     '桌面上的通知：遊戲啟動時告訴您它的聲音已啟用，關閉遊戲時告訴您音樂的聲音已恢復。顯示幾秒後自動關閉。',
+  'app.processes.name.ornaments': '視窗裝飾',
+  'app.processes.what.ornaments': '視窗主題掛在視窗外面的彩燈和圖片。',
   'app.processes.name.trayMenu': '系統匣選單',
   'app.processes.what.trayMenu':
     '工作列系統匣中 FluidEQ 圖示的選單。指標停在圖示上或選單開啟時才會存在，之後就會消失。',

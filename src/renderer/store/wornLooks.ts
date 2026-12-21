@@ -60,6 +60,7 @@ import {
   stageShapeAttributes,
 } from './lookPackStageCss';
 import drawThemeFrame from './wornFrame';
+import drawThemeOrnaments from './wornOrnaments';
 import { takePackPictures } from './packPictureUrls';
 import {
   isBundledLook,
@@ -257,7 +258,9 @@ const drawPlate = () => {
 const drawSurfaces = () => {
   drawThemeSurfaces();
   drawPlate();
-  drawThemeFrame(theme === undefined ? undefined : ownedLookPack(theme));
+  const pack = theme === undefined ? undefined : ownedLookPack(theme);
+  drawThemeFrame(pack);
+  drawThemeOrnaments(pack);
 };
 
 // The theme's grounds follow the Store with its side of Brightness

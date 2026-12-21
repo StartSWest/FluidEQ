@@ -47,6 +47,8 @@ const appProcesses: Record<keyof typeof en, string> = {
   'app.processes.name.gameCard': '게임 알림',
   'app.processes.what.gameCard':
     '게임을 시작하면 게임 사운드가 켜졌다고, 게임을 닫으면 음악 사운드로 돌아왔다고 알려 주는 바탕 화면 알림입니다. 몇 초 동안 표시된 뒤 저절로 닫힙니다.',
+  'app.processes.name.ornaments': '창 장식',
+  'app.processes.what.ornaments': '창 테마가 창 바깥에 거는 조명과 그림입니다.',
   'app.processes.name.trayMenu': '트레이 메뉴',
   'app.processes.what.trayMenu':
     '작업 표시줄 트레이에 있는 FluidEQ 아이콘의 메뉴입니다. 포인터가 아이콘 위에 있거나 메뉴가 열려 있는 동안에만 있고, 그 뒤에는 사라집니다.',

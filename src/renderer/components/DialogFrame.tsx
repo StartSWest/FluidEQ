@@ -16,7 +16,14 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-import type { HTMLAttributes, ReactNode, Ref, RefObject } from 'react';
+import {
+  useId,
+  type HTMLAttributes,
+  type ReactNode,
+  type Ref,
+  type RefObject,
+} from 'react';
+import DialogOrnaments from '../ornaments/DialogOrnaments';
 import DialogClose from './DialogClose';
 import DialogIdentity, { type IDialogIdentityProps } from './DialogIdentity';
 import '../styles/DialogFrame.scss';
@@ -72,10 +79,14 @@ export default function DialogFrame({
   closeRef,
   ref,
   className,
+  style,
   children,
   ...surface
 }: IDialogFrameProps) {
-  return (
+  // The name a worn theme's ornaments find this dialog by, its own even with
+  // another dialog open over it. An id's punctuation is no CSS name's.
+  const anchor = `--dialog-${useId().replace(/\W/g, '')}`;
+  const frame = (
     <div
       ref={ref}
       className={`dialog-frame${className ? ` ${className}` : ''}`}
@@ -84,6 +95,7 @@ export default function DialogFrame({
       aria-labelledby={titleId}
       // eslint-disable-next-line react/jsx-props-no-spreading -- a dialog's own role, handlers and labels land on its surface
       {...surface}
+      style={{ ...style, anchorName: anchor }}
     >
       <div
         className={`dialog-frame__rail${cover ? ' dialog-frame__rail--covered' : ''}`}
@@ -105,5 +117,11 @@ export default function DialogFrame({
       <div className="dialog-frame__body">{children}</div>
       {footer && <div className="dialog-frame__foot">{footer}</div>}
     </div>
+  );
+  return (
+    <>
+      {frame}
+      <DialogOrnaments anchor={anchor} />
+    </>
   );
 }

@@ -4,6 +4,7 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
+import type { IPaintedAccessory } from './petAccessory';
 import type { IPetPose } from './petPose';
 
 /** Her face, her colours and her star (`furPaint.ts` draws the rest). */
@@ -74,6 +75,8 @@ export interface IFurFrame {
   starTurn: number;
   /** How far a press has squashed her, 0..1. */
   press: number;
+  /** What a worn theme dresses her in. */
+  accessory?: IPaintedAccessory;
 }
 
 const paintEye = (

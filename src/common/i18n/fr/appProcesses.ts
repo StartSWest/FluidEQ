@@ -48,6 +48,9 @@ const appProcesses: Record<keyof typeof en, string> = {
   'app.processes.name.gameCard': 'Notification de jeu',
   'app.processes.what.gameCard':
     'La notification sur le bureau qui indique que le son d’un jeu est actif à son lancement, et que votre son de musique est revenu quand vous le fermez. Elle s’affiche quelques secondes et se ferme d’elle-même.',
+  'app.processes.name.ornaments': 'Décorations de la fenêtre',
+  'app.processes.what.ornaments':
+    'Les lumières et les images que votre thème accroche à l’extérieur de la fenêtre.',
   'app.processes.name.trayMenu': 'Menu de la zone de notification',
   'app.processes.what.trayMenu':
     'Le menu de l’icône FluidEQ dans la zone de notification de la barre des tâches. Il est là tant que le pointeur est sur l’icône ou que le menu est ouvert, puis il disparaît.',

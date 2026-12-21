@@ -22,6 +22,12 @@ import {
 import { parseLookColour, type TLookColour } from './lookPackColour';
 import { parseThemeFrame, type IThemeFrame } from './lookPackFrame';
 import {
+  parseOrnaments,
+  parsePetAccessory,
+  type IOrnament,
+  type IPetAccessory,
+} from './lookPackOrnaments';
+import {
   parseStagePlate,
   parseStageShape,
   type IStagePlate,
@@ -275,6 +281,10 @@ export interface IThemeRecipe {
    * theme's own choice; one it leaves out is the window's.
    */
   frame?: IThemeFrame;
+  /** Lights, snow, a star: on the window's edges and its dialogs' (`lookPackOrnaments.ts`). */
+  ornaments?: IOrnament[];
+  /** What the pet wears while the theme is worn. */
+  pet?: { accessory: IPetAccessory };
 }
 
 export interface ILookPack {
@@ -340,7 +350,8 @@ export const parseLookNames = (
   return names.en === undefined ? undefined : names;
 };
 
-const parsePictures = (value: unknown): Record<string, string> => {
+/** A pack's pictures by name: only data the app may draw, whoever hands it over. */
+export const parsePictures = (value: unknown): Record<string, string> => {
   const pictures: Record<string, string> = {};
   if (!isRecord(value)) {
     return pictures;
@@ -787,6 +798,14 @@ const parseTheme = (
   if (frame !== undefined) {
     theme.frame = frame;
   }
+  const ornaments = parseOrnaments(value.ornaments, pictures);
+  if (ornaments !== undefined) {
+    theme.ornaments = ornaments;
+  }
+  const accessory = parsePetAccessory(value.pet, pictures);
+  if (accessory !== undefined) {
+    theme.pet = { accessory };
+  }
   return theme;
 };
 
@@ -975,6 +994,8 @@ export const LOOK_PACK_PARTS = [
   'graph',
   'wave',
   'meter',
+  'ornaments',
+  'pet',
 ] as const;
 export type TLookPackPart = (typeof LOOK_PACK_PARTS)[number];
 
@@ -1000,6 +1021,8 @@ export const lookPackParts = (pack: ILookPack): TLookPackPart[] => [
   ...(pack.graph ? (['graph'] as const) : []),
   ...(pack.wave ? (['wave'] as const) : []),
   ...(pack.meter ? (['meter'] as const) : []),
+  ...(pack.theme?.ornaments ? (['ornaments'] as const) : []),
+  ...(pack.theme?.pet ? (['pet'] as const) : []),
 ];
 
 /** A pack's name in `locale`, or its English one. */

@@ -47,6 +47,9 @@ const appProcesses: Record<keyof typeof en, string> = {
   'app.processes.name.gameCard': 'गेम सूचना',
   'app.processes.what.gameCard':
     'डेस्कटॉप पर दिखने वाली सूचना, जो बताती है कि गेम शुरू होते ही उसकी आवाज़ चालू हो गई, और गेम बंद करने पर आपकी संगीत वाली आवाज़ लौट आई। यह कुछ सेकंड दिखती है और अपने-आप बंद हो जाती है।',
+  'app.processes.name.ornaments': 'विंडो की सजावट',
+  'app.processes.what.ornaments':
+    'वे लाइटें और चित्र जो आपकी विंडो थीम विंडो के बाहर लगाती है।',
   'app.processes.name.trayMenu': 'ट्रे मेनू',
   'app.processes.what.trayMenu':
     'टास्कबार की ट्रे में FluidEQ के आइकन का मेनू। जब तक पॉइंटर आइकन पर हो या मेनू खुला हो, तब तक यह रहता है, फिर हट जाता है।',
