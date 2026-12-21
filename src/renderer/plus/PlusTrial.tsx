@@ -90,7 +90,14 @@ const EXIT_REASON: Readonly<Record<TTrialExitReason, TranslationKey>> = {
 };
 
 /** "What kept you from Plus?": optional, one tap, asked once. */
-function TrialExitQuestion({ answered }: { answered: boolean }) {
+export function TrialExitQuestion({
+  answered,
+  onAnswer,
+}: {
+  answered: boolean;
+  /** Told of the tap, before main says the question is answered. */
+  onAnswer?: () => void;
+}) {
   const { t } = useTranslation();
   const titleId = useId();
   const [thanked, setThanked] = useState(answered);
@@ -119,6 +126,7 @@ function TrialExitQuestion({ answered }: { answered: boolean }) {
               // again later if it does not arrive. The chips never come back
               // (Ivan, 2026-12-16: "say thanks and hide this line").
               setThanked(true);
+              onAnswer?.();
               reportPlusTrialExit(reason).catch(() => false);
             }}
           >

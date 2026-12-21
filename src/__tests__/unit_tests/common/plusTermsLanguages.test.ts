@@ -522,9 +522,9 @@ describe('terms revision 20: the looks you wear', () => {
     expect(PLUS_TERMS_VERSION).toBe(20);
   });
 
-  it('lists the looks worn among what the app sends, in every language, each its own words', () => {
-    const KEYS = ['what', 'when', 'who'].map(
-      (part) => `terms.sent.lookWorn.${part}`,
+  it('lists the looks worn and the Store’s counts among what the app sends, in every language, each its own words', () => {
+    const KEYS = ['lookWorn', 'storeSteps'].flatMap((row) =>
+      ['what', 'when', 'who'].map((part) => `terms.sent.${row}.${part}`),
     );
     const missing = CODES.flatMap((code) =>
       KEYS.filter((key) => !TERMS[code][key]).map((key) => `${code} ${key}`),
@@ -554,12 +554,39 @@ describe('terms revision 20: the looks you wear', () => {
     expect(enTerms['terms.protect.p4']).toMatch(
       /how many times each account has put on each of its looks/,
     );
-    // The control: the line still says there is no tracking.
-    expect(enTerms['terms.protect.p4']).toMatch(/there is no tracking/);
-    // Where a language numbered the counts, it numbers three now.
-    expect(TERMS.ru['terms.protect.p4']).toMatch(/Подсчётов только три/);
-    expect(TERMS.zh['terms.protect.p4']).toMatch(/统计只有三项/);
-    expect(TERMS['zh-Hant']['terms.protect.p4']).toMatch(/統計只有三項/);
+    expect(enTerms['terms.protect.p4']).toMatch(
+      /how many times each look and scene in the Store was opened, previewed or taken to Buy or Get Plus each day, both kept only as anonymous totals/,
+    );
+    // The control: what is never kept is still said, in place of "there is
+    // no tracking", which the counts made too broad to be true.
+    expect(enTerms['terms.protect.p4']).toMatch(
+      /never keeps what you play, what you search for or how long you use FluidEQ/,
+    );
+    expect(enTerms['terms.protect.p4']).not.toMatch(/tracking/);
+    // Where a language numbered the counts, it numbers four now.
+    expect(TERMS.ru['terms.protect.p4']).toMatch(/Подсчётов только четыре/);
+    expect(TERMS.zh['terms.protect.p4']).toMatch(/统计只有四项/);
+    expect(TERMS['zh-Hant']['terms.protect.p4']).toMatch(/統計只有四項/);
+  });
+
+  // The lines the counts and the places a sale starts from would have made
+  // false had they stayed as they were (premium 0194).
+  it('says the same where it speaks of the Store, of a payment and of a deleted account', () => {
+    expect(enTerms['terms.sent.gallery.who']).toMatch(
+      /^Searches are not kept\. What you open is kept only in the Store’s daily totals/,
+    );
+    expect(enTerms['terms.sent.lookStore.who']).toMatch(
+      /Which looks you look at is kept only in the Store’s daily totals/,
+    );
+    expect(enTerms['terms.sent.subscriptionPayment.what']).toMatch(
+      /where in it you pressed Get Plus and on which look or scene/,
+    );
+    expect(enTerms['terms.sent.credits.what']).toMatch(
+      /where in the app you pressed it and for which look or scene/,
+    );
+    expect(enTerms['terms.keep.p4']).toMatch(
+      /where in the app you started each purchase or trial/,
+    );
   });
 
   it('says what changed, in every language', () => {

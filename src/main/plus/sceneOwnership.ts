@@ -19,6 +19,7 @@ import {
   STARTER_CREDITS,
 } from '../../common/sceneStore';
 import type { IAccountConfig } from '../../common/accountConfig';
+import type { ISaleFrom } from '../../common/storeSteps';
 import type { ILibraryFields } from '../../common/subscription';
 import type { IEntitlement } from '../account/entitlement';
 import type { IAccountSession } from '../account/session';
@@ -112,6 +113,7 @@ export interface ISceneOwnership {
   checkout(
     packId: string,
     locale: TCheckoutLocale,
+    from?: ISaleFrom,
   ): Promise<
     { ok: true; url: string } | { ok: false; reason: TCheckoutFailure }
   >;
@@ -418,13 +420,16 @@ export const createSceneOwnership = ({
         ? { ok: true, store: refreshed.store }
         : { ok: false, reason: refreshed.reason };
     },
-    checkout: async (packId, locale) => {
+    checkout: async (packId, locale, from) => {
       const userId = accountId();
       const auth = userId ? await authFor(userId) : undefined;
       if (!userId || !auth) {
         return { ok: false, reason: 'signed-out' };
       }
-      const page = await startCreditCheckout(auth, packId, locale, { logger });
+      const page = await startCreditCheckout(auth, packId, locale, {
+        from,
+        logger,
+      });
       if (page.ok && accountId() === userId) {
         owe({ userId, balance: known()?.balance ?? 0 });
       }

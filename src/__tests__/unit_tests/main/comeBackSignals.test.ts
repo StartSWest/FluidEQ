@@ -206,6 +206,7 @@ describe('accountComeBackSteps', () => {
       sceneReviews: { refreshIfDue: jest.fn(record('scene reviews')) },
       plusTermsNotice: { checkIfDue: jest.fn(record('Plus terms notice')) },
       engineCount: { countIfDue: jest.fn(record('engine count')) },
+      storeStepCount: { sendIfDue: jest.fn(record('Store counts')) },
       sceneAnnouncements: {
         refreshIfDue: jest.fn(async () => {
           calls.push('scene announcements');
@@ -249,6 +250,7 @@ describe('accountComeBackSteps', () => {
       'scene reviews',
       'Plus terms notice',
       'engine count',
+      'Store counts',
       'scene announcements',
     ]);
     expect(refreshers.entitlement.checkIfDue).toHaveBeenCalledWith(
@@ -297,6 +299,7 @@ describe('accountComeBackSteps', () => {
       'scene reviews',
       'Plus terms notice',
       'engine count',
+      'Store counts',
       'scene announcements',
     ]);
     expect(harness.logger.warn.mock.calls).toEqual([

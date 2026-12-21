@@ -310,6 +310,9 @@ const KEPT_FILES = [
   // The day the engine was last counted (`engineCount.ts`): reset away, the
   // same computer would be counted twice that day, and the totals are daily.
   'engine-count.json',
+  // The Store's counts not yet sent, and the day the last ones went
+  // (`storeStepCount.ts`): reset away, a day could be sent twice.
+  'store-steps.json',
   'listening-ledger.json',
   'usage-ledger.json',
   'scene-plays.json',

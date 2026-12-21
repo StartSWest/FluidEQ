@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from 'react';
 import { PLUS_TERMS_VERSION } from 'common/plusTerms';
+import type { ISaleFrom } from 'common/storeSteps';
 import type {
   ITrialState,
   TTrialDismissal,
@@ -69,10 +70,14 @@ export const usePlusTrial = (): ITrialState | undefined =>
 /**
  * Starts the week, under the terms revision this window shows beside the
  * button: main refuses any other (`terms-changed`), so the agreement
- * recorded is the one that was on screen.
+ * recorded is the one that was on screen. `from`: where it was pressed
+ * (`saleFrom.tsx`).
  */
-export const startPlusTrial = (locale: string): Promise<TTrialStartResult> =>
-  bridge()?.startPlusTrial?.(locale, PLUS_TERMS_VERSION) ??
+export const startPlusTrial = (
+  locale: string,
+  from?: ISaleFrom,
+): Promise<TTrialStartResult> =>
+  bridge()?.startPlusTrial?.(locale, PLUS_TERMS_VERSION, from) ??
   Promise.resolve('failed');
 
 /** Puts away the reminder, or the end. */
@@ -85,11 +90,42 @@ export const reportPlusTrialExit = (
 ): Promise<boolean> =>
   bridge()?.reportPlusTrialExit?.(reason) ?? Promise.resolve(false);
 
+/**
+ * How many of the Scenes page's "Your free week has ended" cards are up, so
+ * the notice that says the same on every other tab stands down for it.
+ */
+let endedCards = 0;
+const endedCardListeners = new Set<() => void>();
+
+const changeEndedCards = (by: 1 | -1) => {
+  endedCards += by;
+  endedCardListeners.forEach((listener) => listener());
+};
+
+export const holdTrialEndedCard = () => {
+  changeEndedCards(1);
+  return () => changeEndedCards(-1);
+};
+
+const subscribeEndedCards = (listener: () => void) => {
+  endedCardListeners.add(listener);
+  return () => {
+    endedCardListeners.delete(listener);
+  };
+};
+
+const endedCardUp = () => endedCards > 0;
+
+export const useTrialEndedCardUp = (): boolean =>
+  useSyncExternalStore(subscribeEndedCards, endedCardUp, endedCardUp);
+
 /** For tests: a clean module between runs. */
 export const resetPlusTrialStore = () => {
   stopListening?.();
   stopListening = undefined;
   state = undefined;
   started = false;
+  endedCards = 0;
+  endedCardListeners.clear();
   listeners.clear();
 };

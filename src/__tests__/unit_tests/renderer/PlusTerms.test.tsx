@@ -278,14 +278,13 @@ describe('the Plus terms', () => {
   /**
    * Nothing about how anybody uses FluidEQ is sent (Ivan, 2026-10-24; premium
    * 0068 and 0071): no row for listening time, time on screen or the engine,
-   * and the one sentence that says so is true because of it. A sent row
-   * that came back would contradict "no tracking or analytics" on the same
-   * page.
+   * and the one sentence that says so is true because of it.
    */
   // Revision 13 (Ivan, 2026-11-13: "solo totales"): nothing about listening
   // or what is on screen, and the engine only as the one anonymous daily
-  // count, said as exactly that.
-  it('list nothing sent about how FluidEQ is used but the one anonymous engine count', () => {
+  // count, said as exactly that. Revision 20 (2026-12-21): the Store's
+  // counts beside it, on the same terms.
+  it('list nothing sent about how FluidEQ is used but the two anonymous counts', () => {
     [OPEN, CLOSED].forEach((layout) => {
       const rows = layout.sentRows;
       expect(rows.filter((row) => /listening|scene-time/.test(row.id))).toEqual(
@@ -302,13 +301,21 @@ describe('the Plus terms', () => {
       expect(translate('en', engine[0].who)).toMatch(
         /nothing ties it to you, your account or your computer/i,
       );
+      const store = rows.filter((row) => row.id === 'store-steps');
+      expect(store).toHaveLength(1);
+      expect(translate('en', store[0].who)).toMatch(/only daily totals/i);
+      expect(translate('en', store[0].who)).toMatch(
+        /nothing ties them to you, your account or your computer/i,
+      );
     });
-    // The privacy paragraph still says there is no tracking, and names the
-    // one count rather than promising there is none.
+    // The privacy paragraph names the counts, and what is never kept rather
+    // than a "no tracking" nobody could hold it to.
     const p4 = translate('en', 'terms.protect.p4');
-    expect(p4).toMatch(/there is no tracking\./);
-    expect(p4).toMatch(/anonymous totals/);
-    expect(p4).not.toMatch(/no tracking or analytics/);
+    expect(p4).toMatch(/both kept only as anonymous totals/);
+    expect(p4).toMatch(
+      /never keeps what you play, what you search for or how long you use FluidEQ/,
+    );
+    expect(p4).not.toMatch(/tracking/);
   });
 
   /**

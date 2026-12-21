@@ -13,6 +13,7 @@ import {
   type TTrialStartResult,
 } from '../../common/plusTrial';
 import { isCheckoutLocale } from '../../common/sceneStore';
+import type { ISaleFrom } from '../../common/storeSteps';
 import type { IGalleryAuth } from '../plus/galleryAccess';
 import { headers, rpc } from '../plus/galleryApi';
 import type { ISceneOwnership } from '../plus/sceneOwnership';
@@ -45,7 +46,12 @@ const READ_AGAIN_AFTER_MS = 30_000;
 
 export interface ITrialService {
   state(): ITrialState;
-  start(locale: unknown, termsShown: unknown): Promise<TTrialStartResult>;
+  /** `from`: where it was pressed, for FluidEQ's maker (premium 0194). */
+  start(
+    locale: unknown,
+    termsShown: unknown,
+    from?: ISaleFrom,
+  ): Promise<TTrialStartResult>;
   dismiss(what: unknown): void;
   /**
    * The one-tap "what kept you from Plus?" after the trial ended: answered
@@ -299,6 +305,7 @@ export const createTrialService = ({
   const start = async (
     locale: unknown,
     termsShown: unknown,
+    from: ISaleFrom | undefined,
   ): Promise<TTrialStartResult> => {
     const id = accountId();
     if (!id) {
@@ -338,6 +345,8 @@ export const createTrialService = ({
             ...(BILLING_MODE === 'test' ? { mode: 'test' } : {}),
             termsVersion: PLUS_TERMS_VERSION,
             locale: isCheckoutLocale(locale) ? locale : 'en',
+            // Under the terms agreed to in this same request.
+            ...(from ? { from } : {}),
           }),
         },
       );
@@ -397,9 +406,9 @@ export const createTrialService = ({
 
   return {
     state,
-    start: (locale, termsShown) => {
+    start: (locale, termsShown, from) => {
       logger?.info('Start the trial: asked');
-      return start(locale, termsShown)
+      return start(locale, termsShown, from)
         .catch((error: unknown): TTrialStartResult => {
           logger?.warn(`Starting the trial failed: ${String(error)}`);
           return 'failed';

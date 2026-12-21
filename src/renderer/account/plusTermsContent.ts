@@ -155,6 +155,14 @@ const sentRows = (payoutsOpen: boolean): readonly ITermsSentRow[] => [
     who: 'terms.sent.lookWorn.who',
   },
   {
+    // The Store's anonymous daily counts (revision 20, premium 0194).
+    id: 'store-steps',
+    glyph: 'store',
+    what: 'terms.sent.storeSteps.what',
+    when: 'terms.sent.storeSteps.when',
+    who: 'terms.sent.storeSteps.who',
+  },
+  {
     // A Plus member's first deliberate set, install or add of a member's
     // scene, which earns its maker half a credit once (premium 0122).
     id: 'subscription-claim',

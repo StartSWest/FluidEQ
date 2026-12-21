@@ -2,13 +2,15 @@
 
 import { ipcMain, type BrowserWindow, type IpcMainInvokeEvent } from 'electron';
 import { PLUS_TRIAL_CHANNELS } from '../../common/plusTrial';
+import { readSaleFrom } from '../../common/storeSteps';
 import type { ITrialService } from '../account/trialService';
 
 /**
  * The week of Plus with no card, for the main window's own page and nothing
  * else (as Plus's own channels, `plusSubscription.ts`). What crosses from the
- * window is a language, the terms revision it showed, or a word for what was
- * put away or answered, each a short value the service then checks; what
+ * window is a language, the terms revision it showed, where it was pressed,
+ * or a word for what was put away or answered, each a short value checked
+ * here or by the service; what
  * goes back is the outcome and the state. No token crosses, and the server
  * decides who may have a trial.
  */
@@ -49,10 +51,17 @@ const registerPlusTrialIpc = ({
     fromMainWindow(event);
     return trial.state();
   });
-  ipcMain.handle(C.start, (event, locale: unknown, termsShown: unknown) => {
-    fromMainWindow(event);
-    return trial.start(argument(locale), revision(termsShown));
-  });
+  ipcMain.handle(
+    C.start,
+    (event, locale: unknown, termsShown: unknown, from: unknown) => {
+      fromMainWindow(event);
+      return trial.start(
+        argument(locale),
+        revision(termsShown),
+        readSaleFrom(from),
+      );
+    },
+  );
   ipcMain.handle(C.dismiss, (event, what: unknown) => {
     fromMainWindow(event);
     trial.dismiss(argument(what));

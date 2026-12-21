@@ -7,6 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { SCENE_PRICE_CREDITS } from 'common/sceneStore';
+import { sceneItem } from 'common/storeSteps';
 import type { ILibraryPlan, TLibraryPlanId } from 'common/subscription';
 import type { IGalleryScene } from 'common/plusGallery';
 import DialogFrame from '../components/DialogFrame';
@@ -28,6 +29,7 @@ import {
 } from './plusWords';
 import BuySceneDialog from './BuySceneDialog';
 import { addGalleryScene } from './galleryActions';
+import { noteStoreStep } from './saleFrom';
 import StoreTermsDialog from './StoreTermsDialog';
 import { useGetPlusCheckout, useManagePlus } from './useGetPlus';
 import {
@@ -147,7 +149,10 @@ function KeepOne({ scene, name }: { scene: IGalleryScene; name: string }) {
       <button
         type="button"
         className="button small subtle coin-action store-get"
-        onClick={() => setBuying(true)}
+        onClick={() => {
+          noteStoreStep('buy', sceneItem(scene));
+          setBuying(true);
+        }}
       >
         <Glyph name="credit" />
         {t('store.get', {

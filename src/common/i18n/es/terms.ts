@@ -62,11 +62,11 @@ const terms = {
   'terms.sent.subscription.who':
     'Solo tú y el creador. Tu ordenador guarda la respuesta cifrada, para que Plus siga funcionando sin conexión mientras pueda.',
   'terms.sent.subscriptionPayment.what':
-    'El plan que eliges, la aplicación desde la que te haces Plus, tu idioma y la versión de las condiciones que aceptaste; y luego, desde Stripe: el correo con el que pagas, el plan, el estado y el periodo de tu suscripción Plus, si se renueva, y los ids de Stripe de ti como cliente, de tu suscripción Plus y de sus pagos',
+    'El plan que eliges, la aplicación desde la que te haces Plus, en qué lugar de ella pulsaste Hazte Plus y en qué look o escena, tu idioma y la versión de las condiciones que aceptaste; y luego, desde Stripe: el correo con el que pagas, el plan, el estado y el periodo de tu suscripción Plus, si se renueva, y los ids de Stripe de ti como cliente, de tu suscripción Plus y de sus pagos',
   'terms.sent.subscriptionPayment.when':
     'Cuando eliges un plan y continúas al pago, cuando empiezas la prueba gratuita, cuando abres Gestionar Plus, y cuando Stripe lo confirma, lo renueva, lo cambia, lo cancela, lo reembolsa o se disputa',
   'terms.sent.subscriptionPayment.who':
-    'El creador, para activar y desactivar tu Plus. Tu tarjeta solo va a Stripe.',
+    'El creador, para activar y desactivar tu Plus, y para ver qué partes de la app llevan a Plus. Tu tarjeta solo va a Stripe.',
   'terms.sent.subscriptionClaim.what':
     'Qué escena de un miembro pones como fondo de pantalla, instalas o añades mientras tienes Plus',
   'terms.sent.subscriptionClaim.when':
@@ -133,7 +133,7 @@ const terms = {
   'terms.sent.gallery.when':
     'Cuando exploras Escenas o pulsas Añadir o Denunciar, y cuando la aplicación busca versiones nuevas de las escenas que añadiste pidiendo las escenas de sus creadores',
   'terms.sent.gallery.who':
-    'Las búsquedas y lo que abres no se guardan. Lo que añades se guarda con tu cuenta; los miembros ven cuántos añadieron una escena, nunca quién. Una denuncia se guarda con tu cuenta y con una huella de la escena tal como estaba; el creador de FluidEQ ve cuántas denuncias tiene una escena y por qué, nunca quién las envió.',
+    'Las búsquedas no se guardan. Lo que abres se guarda solo en los totales diarios de la Tienda, que no dicen nada de quién. Lo que añades se guarda con tu cuenta; los miembros ven cuántos añadieron una escena, nunca quién. Una denuncia se guarda con tu cuenta y con una huella de la escena tal como estaba; el creador de FluidEQ ve cuántas denuncias tiene una escena y por qué, nunca quién las envió.',
   'terms.sent.presetLink.what':
     'Un preset tuyo que compartes como enlace: su nombre y sus ajustes, la curva y el rack que suenan',
   'terms.sent.presetLink.when':
@@ -184,7 +184,7 @@ const terms = {
   'terms.protect.p3':
     'Escenas muestra alias y nombres visibles, nunca direcciones de correo. Los identificadores de cuenta nunca se muestran, pero están dentro de los archivos de escena y en lo que Escenas envía a la aplicación.',
   'terms.protect.p4':
-    'El creador administra el servicio y puede ver lo que guarda, para mantenerlo en marcha, asociar los pagos y moderar lo que publican y comparten los miembros. Nada se vende ni se usa para publicidad, y no hay rastreo. Los únicos recuentos son cuántos ordenadores usaron cada motor de audio cada día, guardado solo como totales anónimos; cuántos archivos de escenas descarga cada cuenta cada día, guardado para mantener su límite; y cuántas veces cada cuenta se ha puesto cada uno de sus looks, guardado con la cuenta (consulta Qué envía la aplicación, y cuándo).',
+    'El creador administra el servicio y puede ver lo que guarda, para mantenerlo en marcha, asociar los pagos y moderar lo que publican y comparten los miembros. Nada se vende ni se usa para publicidad, y el servicio de FluidEQ nunca guarda qué escuchas, qué buscas ni cuánto tiempo usas FluidEQ. Los únicos recuentos son cuántos ordenadores usaron cada motor de audio cada día, y cuántas veces se abrió, se vio en vista previa o se llevó a Comprar o a Hazte Plus cada look y cada escena de la Tienda cada día, ambos guardados solo como totales anónimos; cuántos archivos de escenas descarga cada cuenta cada día, guardado para mantener su límite; y cuántas veces cada cuenta se ha puesto cada uno de sus looks, guardado con la cuenta (consulta Qué envía la aplicación, y cuándo).',
   'terms.protect.p5':
     'El servicio funciona sobre Supabase (inicio de sesión, base de datos y archivos), sirve los archivos de escenas desde Cloudflare y envía correos a través de Resend; los créditos y Plus se pagan con Stripe, y el Foro va por GitHub. El correo que escribes a {contact} llega a través de Cloudflare y se lee en Gmail, el servicio de correo de Google, y las respuestas salen a través de Resend. Cada uno recibe solo lo que su parte necesita.',
   'terms.protect.p5Payouts':
@@ -216,7 +216,7 @@ const terms = {
   'terms.keep.p3':
     'Plus: su plan, su estado y su periodo, si se renueva, y los ids de Stripe de ti como cliente y de tu suscripción Plus se guardan para darte acceso, y las escenas de miembros que pusiste o añadiste por primera vez mientras tenías Plus, para contar cada una una sola vez para quien la hizo. Todo se borra con tu cuenta, y borrar tu cuenta termina antes Plus, para que no se cobre nada más. El registro de cada evento de Stripe solo conserva el id de Stripe y la hora.',
   'terms.keep.p4':
-    'Tu cuenta: pide que la borren y desaparece en un plazo de {deletionDays} días, junto con tu perfil, tus créditos, las escenas que tienes, tu suscripción Plus, los acuerdos, los me gusta, las veces que añadiste, los looks que llevaste, las denuncias, tus valoraciones y reseñas, los presets que compartiste como enlace y las escenas que publicaste con sus archivos. Los créditos que queden en una cuenta borrada desaparecen con ella.',
+    'Tu cuenta: pide que la borren y desaparece en un plazo de {deletionDays} días, junto con tu perfil, tus créditos, las escenas que tienes, tu suscripción Plus, los acuerdos, los me gusta, las veces que añadiste, los looks que llevaste, en qué lugar de la app empezaste cada compra o prueba, las denuncias, tus valoraciones y reseñas, los presets que compartiste como enlace y las escenas que publicaste con sus archivos. Los créditos que queden en una cuenta borrada desaparecen con ella.',
   'terms.keep.p5':
     'Escenas: retirar una escena la quita de Escenas junto con su historial de versiones; si otros miembros ya la obtuvieron, FluidEQ conserva su archivo y su imagen para ellos, que solo ellos pueden leer, hasta que se borre tu cuenta. Los me gusta, las veces que se añadió y las denuncias que recibió se conservan hasta que se borren esas cuentas, y vuelven a contar si la publicas de nuevo. Una escena bloqueada por incumplir estas condiciones conserva una huella hecha a partir del id de tu cuenta y del id de la escena, con el motivo y la fecha, para que siga bloqueada.',
   'terms.keep.p10':
@@ -318,11 +318,11 @@ const terms = {
   'terms.sent.store.who':
     'Solo tú y el creador. Tu computadora guarda la respuesta cifrada, para que las escenas que tienes se reproduzcan sin conexión.',
   'terms.sent.credits.what':
-    'El paquete que eliges y la versión de las condiciones que aceptaste, y luego, desde Stripe: el correo con el que pagas, el importe, el paquete y los ids de Stripe del pago',
+    'El paquete que eliges, en qué lugar de la app lo pulsaste y para qué look o escena, y la versión de las condiciones que aceptaste, y luego, desde Stripe: el correo con el que pagas, el importe, el paquete y los ids de Stripe del pago',
   'terms.sent.credits.when':
     'Cuando eliges un paquete y continúas al pago, y cuando Stripe confirma, reembolsa o disputa ese pago',
   'terms.sent.credits.who':
-    'El creador, para dar los créditos del paquete a tu cuenta y retirarlos si el pago se reembolsa o se disputa. Tu tarjeta solo va a Stripe.',
+    'El creador, para dar los créditos del paquete a tu cuenta, retirarlos si el pago se reembolsa o se disputa, y ver qué partes de la app llevan a una compra. Tu tarjeta solo va a Stripe.',
   'terms.sent.sceneGet.what':
     'Qué escena consigues con un crédito, y los créditos de inicio cuando los recibes',
   'terms.sent.sceneGet.when':
@@ -378,7 +378,7 @@ const terms = {
   'terms.sent.lookStore.when':
     'Cuando abres la Tienda, cuando se inicia la app y después de conseguir un look',
   'terms.sent.lookStore.who':
-    'Solo tú y el creador. No se guarda qué looks miras: solo la cuenta del día de imágenes y archivos. Cada look va firmado, y tu ordenador comprueba la firma antes de dibujarlo.',
+    'Solo tú y el creador. Qué looks miras se guarda solo en los totales diarios de la Tienda, que no dicen nada de quién, junto a la cuenta del día de imágenes y archivos. Cada look va firmado, y tu ordenador comprueba la firma antes de dibujarlo.',
   'terms.sent.lookGet.what': 'Qué look consigues y cuántos créditos costó',
   'terms.sent.lookGet.when': 'Cuando confirmas que lo quieres',
   'terms.sent.lookGet.who':
@@ -389,6 +389,12 @@ const terms = {
     'Cuando te pones o te quitas un look mientras tienes la sesión iniciada, y cuando inicias sesión en un ordenador que aún no lo ha dicho; nunca mientras llevas lo mismo',
   'terms.sent.lookWorn.who':
     'Se guarda con tu cuenta: lo que llevas ahora en cada lugar y desde cuándo, y de cada look que has llevado, cuándo te lo pusiste por primera y por última vez y cuántas veces. Solo lo ve el creador de FluidEQ. No se guarda cuánto tiempo llevas un look.',
+  'terms.sent.storeSteps.what':
+    'Cuántas veces abriste, viste en vista previa o pulsaste Comprar o Hazte Plus en cada look y cada escena que aún no tienes, como números, sin nada sobre ti ni sobre este ordenador',
+  'terms.sent.storeSteps.when':
+    'Se cuenta en tu ordenador y se envía todo junto, como mucho una vez al día, mientras tienes la sesión iniciada, después de que se te hayan mostrado estas condiciones',
+  'terms.sent.storeSteps.who':
+    'Solo se guardan totales diarios, durante 400 días: un número por look o escena, y por paso, cada día. Nada los vincula contigo, con tu cuenta ni con tu ordenador, y el creador de FluidEQ solo ve cuántos.',
 } as const;
 
 export default terms;

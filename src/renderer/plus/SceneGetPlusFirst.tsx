@@ -6,9 +6,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import { useState } from 'react';
 import type { IGalleryScene } from 'common/plusGallery';
+import { sceneItem } from 'common/storeSteps';
 import { useTranslation } from '../utils/I18nContext';
 import GetPlusDialog from './GetPlusDialog';
 import { plusOnSale, usePlusSubscription } from './plusSubscriptionStore';
+import { noteStoreStep } from './saleFrom';
 import SceneGet from './SceneGet';
 
 interface ISceneGetPlusFirstProps {
@@ -36,7 +38,14 @@ export default function SceneGetPlusFirst({
   }
   return (
     <>
-      <button type="button" className={className} onClick={() => setOpen(true)}>
+      <button
+        type="button"
+        className={className}
+        onClick={() => {
+          noteStoreStep('plus', sceneItem(scene));
+          setOpen(true);
+        }}
+      >
         {t('subscription.cardGet')}
       </button>
       {open && (

@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { resolveSceneName } from 'common/scenePacks';
+import { sceneItem } from 'common/storeSteps';
 import { useAccount } from '../account/accountStore';
 import { useTranslation } from '../utils/I18nContext';
 import { useGalleryNotice, type IGalleryNotice } from './galleryActions';
@@ -21,6 +22,7 @@ import {
   usePlusNavigation,
   type TGalleryPage,
 } from './plusNavigation';
+import SaleFrom from './saleFrom';
 import ScenePage from './ScenePage';
 import YourScenes from './YourScenes';
 import '../styles/Gallery.scss';
@@ -101,13 +103,15 @@ export default function VisualizersView({
   let content = <GalleryView me={me} />;
   if (page.kind === 'scene') {
     content = (
-      <ScenePage
-        key={page.scene.lookId}
-        scene={page.scene}
-        from={page.from}
-        me={me}
-        onShowGraph={onShowGraph}
-      />
+      <SaleFrom place="scene-page" item={sceneItem(page.scene)}>
+        <ScenePage
+          key={page.scene.lookId}
+          scene={page.scene}
+          from={page.from}
+          me={me}
+          onShowGraph={onShowGraph}
+        />
+      </SaleFrom>
     );
   } else if (page.kind === 'maker') {
     content = (

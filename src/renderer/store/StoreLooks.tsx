@@ -19,10 +19,12 @@ import {
   type TLookListingKind,
 } from '../../common/lookStore';
 import { lookMatches, lookQueryWords } from '../../common/lookSearch';
+import { lookItem } from '../../common/storeSteps';
 import Glyph from '../community/Glyph';
 import GalleryEmpty from '../plus/GalleryEmpty';
 import GallerySearch from '../plus/GallerySearch';
 import { openPlusPlace } from '../plus/plusNavigation';
+import SaleFrom from '../plus/saleFrom';
 import { useTranslation } from '../utils/I18nContext';
 import FeaturedFront, { type IFeaturedShelf } from './FeaturedFront';
 import { GhostCard } from '../plus/GallerySkeleton';
@@ -267,11 +269,13 @@ export default function StoreLooks({ place }: { place: TStoreLookPlace }) {
     const shelf = shelfOfKind(opened.kind);
     return (
       <div className="gallery-visualizers look-store" ref={scroller}>
-        <LookPage
-          key={opened.id}
-          look={opened}
-          onBack={() => setOpen(undefined)}
-        />
+        <SaleFrom place="look-page" item={lookItem(opened.id)}>
+          <LookPage
+            key={opened.id}
+            look={opened}
+            onBack={() => setOpen(undefined)}
+          />
+        </SaleFrom>
         {more.length > 0 && (
           <section className="look-more">
             <h3 className="look-more__title">{t(HEAD[shelf].title)}</h3>

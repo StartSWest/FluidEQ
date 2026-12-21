@@ -15,6 +15,7 @@ import Glyph from '../../community/Glyph';
 import { FluidWallpapersMark } from '../../fluidWallpapers/FluidWallpapersPointers';
 import BrandMark from '../../icons/BrandMark';
 import GetPlusButton from '../../plus/GetPlusButton';
+import SaleFrom from '../../plus/saleFrom';
 import PlusMark from '../../plus/PlusMark';
 import { KIND_GLYPH } from '../../store/LookCard';
 import LookCardFace from '../../store/LookCardFace';
@@ -237,7 +238,12 @@ export default function GetPlusSlide({ actions }: { actions: ISlideActions }) {
         </li>
       </ul>
       <div className="tour-getplus__actions">
-        <GetPlusButton className="button small" label={t('subscription.get')} />
+        <SaleFrom place="whats-new">
+          <GetPlusButton
+            className="button small"
+            label={t('subscription.get')}
+          />
+        </SaleFrom>
         <button
           type="button"
           className="button small subtle"

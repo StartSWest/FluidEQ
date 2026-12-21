@@ -20,6 +20,7 @@ import { planPriceText, plusDate } from './plusWords';
 import { useManagePlus } from './useGetPlus';
 import { PlusTrialLine } from './PlusTrial';
 import { usePlusTrial } from './plusTrialStore';
+import SaleFrom from './saleFrom';
 
 /**
  * Whether a member's Plus was cancelled to end at its period's end: it still
@@ -204,10 +205,18 @@ export default function PlusGalleryHead() {
     return null;
   }
   if (plus.subscribed && trial?.active) {
-    return <PlusTrialLine active={trial.active} days={trial.days} />;
+    return (
+      <SaleFrom place="trial-running">
+        <PlusTrialLine active={trial.active} days={trial.days} />
+      </SaleFrom>
+    );
   }
   if (plus.subscribed) {
     return <PlusMemberLine plus={plus} />;
   }
-  return plusOnSale(plus) && !plus.lapse ? <PlusOffer plus={plus} /> : null;
+  return plusOnSale(plus) && !plus.lapse ? (
+    <SaleFrom place="scenes-front">
+      <PlusOffer plus={plus} />
+    </SaleFrom>
+  ) : null;
 }

@@ -57,6 +57,7 @@ import SongSoundHost from '../audio/SongSoundHost';
 import SpeechMemoryNotice from '../components/SpeechMemoryNotice';
 import UpdateNotice from '../components/UpdateNotice';
 import WhatsNewDialog from '../components/WhatsNewDialog';
+import PlusTrialEndedNotice from '../plus/PlusTrialEndedNotice';
 import SceneReportHost from '../plus/SceneReportHost';
 import PrereqMissingModal from '../PrereqMissingModal';
 import SupportNoteHost from '../support/SupportNoteHost';
@@ -312,6 +313,9 @@ const ShellDialogs = ({
       {/* Desktop backgrounds moved to FluidWallpapers: said once, on
           whichever tab is open, to a listener who had one playing. */}
       <DesktopMovedNotice />
+      {/* The free week has ended, and the one question about it: on
+          whichever tab FluidEQ opens on. */}
+      <PlusTrialEndedNotice />
       {/* The starter credits, offered once a new member is in, then once
           more if put away (`StarterWelcome`). */}
       <StarterWelcome />

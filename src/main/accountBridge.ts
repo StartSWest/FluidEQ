@@ -33,6 +33,7 @@ import {
   type TTrialExitReason,
   type TTrialStartResult,
 } from '../common/plusTrial';
+import type { ISaleFrom } from '../common/storeSteps';
 import type { IAccountState } from './account/session';
 import type { IEntitlementStatus } from './account/entitlement';
 
@@ -134,14 +135,21 @@ const getPlusState = () =>
 
 /**
  * Stripe's checkout for a plan, opened in the browser by main, under the
- * terms revision this window showed beside Continue.
+ * terms revision this window showed beside Continue. `from`: where in the
+ * app it was pressed (`common/storeSteps.ts`).
  */
-const getPlus = (plan: TLibraryPlanId, locale: string, termsShown: number) =>
+const getPlus = (
+  plan: TLibraryPlanId,
+  locale: string,
+  termsShown: number,
+  from?: ISaleFrom,
+) =>
   ipcRenderer.invoke(
     PLUS.subscribe,
     plan,
     locale,
     termsShown,
+    from,
   ) as Promise<TSubscribeResult>;
 
 /** Stripe's portal (cancel, card, monthly or yearly), opened by main. */
@@ -178,11 +186,12 @@ const getPlusTrialState = () =>
   ipcRenderer.invoke(TRIAL.state) as Promise<ITrialState>;
 
 /** Starts the week, under the terms revision this window showed beside it. */
-const startPlusTrial = (locale: string, termsShown: number) =>
+const startPlusTrial = (locale: string, termsShown: number, from?: ISaleFrom) =>
   ipcRenderer.invoke(
     TRIAL.start,
     locale,
     termsShown,
+    from,
   ) as Promise<TTrialStartResult>;
 
 /** Puts away the trial's reminder or its end. */

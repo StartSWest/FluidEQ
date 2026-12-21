@@ -8,6 +8,7 @@ import { useState } from 'react';
 import type { Translate } from 'common/i18n';
 import type { IGalleryScene } from 'common/plusGallery';
 import { SCENE_PRICE_CREDITS } from 'common/sceneStore';
+import { sceneItem } from 'common/storeSteps';
 import Glyph from '../community/Glyph';
 import { useTranslation } from '../utils/I18nContext';
 import BuySceneDialog from './BuySceneDialog';
@@ -16,6 +17,7 @@ import { addGalleryScene } from './galleryActions';
 import GetPlusButton from './GetPlusButton';
 import PlusMark from './PlusMark';
 import { plusOnSale, usePlusSubscription } from './plusSubscriptionStore';
+import { noteStoreStep } from './saleFrom';
 import { TASTE_SECONDS } from './SceneTaste';
 
 interface ISceneGetProps {
@@ -48,7 +50,10 @@ export default function SceneGet({
       <button
         type="button"
         className={`${className} coin-action store-get`}
-        onClick={() => setOpen(true)}
+        onClick={() => {
+          noteStoreStep('buy', sceneItem(scene));
+          setOpen(true);
+        }}
       >
         <Glyph name="credit" />
         {label ??

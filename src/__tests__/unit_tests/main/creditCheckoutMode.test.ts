@@ -6,6 +6,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 @jest-environment node
 */
 
+import { PLUS_TERMS_VERSION } from '../../../common/plusTerms';
 import type { IGalleryAuth } from '../../../main/plus/galleryAccess';
 import { startCreditCheckout } from '../../../main/plus/sceneStoreApi';
 
@@ -81,6 +82,20 @@ describe('Get more credits in the Stripe mode the build buys in', () => {
       startCreditCheckout(auth, 'pack-5', 'en'),
     ).resolves.toMatchObject({ ok: true });
     expect(sent()).not.toHaveProperty('mode');
+  });
+
+  // Premium 0194: beside the agreement to the terms that say it is kept.
+  it('says where it was pressed, and nothing when no place names itself', async () => {
+    const from = { place: 'look-page', item: 'look:walnut' } as const;
+    const said = answering(200, { url: LIVE_PAGE });
+    await startCreditCheckout(said.auth, 'pack-5', 'en', { from });
+    expect(said.sent()).toMatchObject({
+      termsVersion: PLUS_TERMS_VERSION,
+      from,
+    });
+    const silent = answering(200, { url: LIVE_PAGE });
+    await startCreditCheckout(silent.auth, 'pack-5', 'en');
+    expect(silent.sent()).not.toHaveProperty('from');
   });
 
   // A server from before premium 0125 ignores the mode and makes a live page:

@@ -1,7 +1,7 @@
 /**
- * The notice that tells a Plus member the terms changed since the version
- * they agreed to. Not the terms themselves — those are `terms.ts`, and a word
- * changed here raises no version.
+ * The notice that tells a signed-in account the terms changed since the
+ * version it agreed to. Not the terms themselves — those are `terms.ts`, and
+ * a word changed here raises no version.
  *
  * One sentence per version, saying what that version changed, in words a
  * member takes in at a glance; the terms carry the detail. Raising
@@ -50,7 +50,7 @@ const termsNotice = {
   'termsNotice.change.19':
     'Tune with AI is listed among what leaves your computer: the AI assistant you sign in to receives numbers about your music and the names of what you ask it to tune, never the audio.',
   'termsNotice.change.20':
-    'FluidEQ’s service now keeps, with your account, which looks you wear while you are signed in: what you wear now in each place, and when you first and last put on each look and how many times. Only FluidEQ’s maker sees it, and how long you wear a look is not kept.',
+    'FluidEQ’s service now keeps, with your account, which looks you wear, when and how many times you put them on, and where in the app you started each purchase or free trial; only FluidEQ’s maker sees it. The Store also counts, as anonymous daily totals, how many times each look and scene is opened, previewed or taken to Buy or Get Plus. What you play, what you search for and how long you use FluidEQ are never kept.',
 } as const;
 
 export default termsNotice;

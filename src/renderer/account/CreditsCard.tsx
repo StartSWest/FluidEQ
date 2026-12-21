@@ -11,6 +11,7 @@ import Glyph from '../community/Glyph';
 import { creditsText, creditsUnit } from '../plus/credits';
 import CreditCoin from '../plus/CreditCoin';
 import PackPurchase from '../plus/PackPurchase';
+import SaleFrom from '../plus/saleFrom';
 import { useSceneStore } from '../plus/sceneStore';
 import { useTranslation } from '../utils/I18nContext';
 import useModalKeys from '../utils/useModalKeys';
@@ -65,7 +66,11 @@ function CreditsDialog({ onClose }: { onClose: () => void }) {
         onClose={close}
         closeRef={closeRef}
       >
-        {store && <PackPurchase store={store} />}
+        {store && (
+          <SaleFrom place="account">
+            <PackPurchase store={store} />
+          </SaleFrom>
+        )}
       </DialogFrame>
     </div>,
     document.body,

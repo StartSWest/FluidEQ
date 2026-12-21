@@ -13,9 +13,11 @@ import {
   type ILookListing,
   type TLookListingKind,
 } from '../../common/lookStore';
+import { lookItem } from '../../common/storeSteps';
 import Glyph, { type TCommunityGlyph } from '../community/Glyph';
 import { creditsText } from '../plus/credits';
 import GetPlusButton from '../plus/GetPlusButton';
+import SaleFrom, { noteStoreStep } from '../plus/saleFrom';
 import { useTranslation } from '../utils/I18nContext';
 import BuyLookDialog from './BuyLookDialog';
 import LookCardFace from './LookCardFace';
@@ -137,11 +139,13 @@ export default function LookCard({
               way (Ivan, 2026-12-16: "las perillas deben decir tambien hazte
               plus"). A member has every look in Plus, so never sees this. */}
           {!theirs && !look.owned && lookInPlus(look, Date.now()) && (
-            <GetPlusButton
-              label={t('subscription.get')}
-              trialLabel={t('subscription.get')}
-              className="button small subtle look-card__key"
-            />
+            <SaleFrom place="look-card" item={lookItem(look.id)}>
+              <GetPlusButton
+                label={t('subscription.get')}
+                trialLabel={t('subscription.get')}
+                className="button small subtle look-card__key"
+              />
+            </SaleFrom>
           )}
           {!theirs &&
             !look.owned &&
@@ -154,7 +158,10 @@ export default function LookCard({
                   name,
                   credits: creditsText(t, locale, look.price),
                 })}
-                onClick={() => setBuying(true)}
+                onClick={() => {
+                  noteStoreStep('buy', lookItem(look.id));
+                  setBuying(true);
+                }}
               >
                 <Glyph name="credit" />
                 {t('lookStore.card.buy')}
@@ -163,11 +170,13 @@ export default function LookCard({
         </div>
       </div>
       {buying && (
-        <BuyLookDialog
-          look={look}
-          onBuy={() => buyLook(look)}
-          onClose={() => setBuying(false)}
-        />
+        <SaleFrom place="look-card" item={lookItem(look.id)}>
+          <BuyLookDialog
+            look={look}
+            onBuy={() => buyLook(look)}
+            onClose={() => setBuying(false)}
+          />
+        </SaleFrom>
       )}
     </article>
   );

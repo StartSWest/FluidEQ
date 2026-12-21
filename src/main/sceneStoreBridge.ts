@@ -8,6 +8,11 @@ import type {
   TSuspensionRefundOutcome,
 } from '../common/sceneStore';
 import {
+  STORE_STEP_CHANNEL,
+  type ISaleFrom,
+  type IStoreStep,
+} from '../common/storeSteps';
+import {
   isSceneDownloadsPaused,
   type ISceneDownloadsPaused,
 } from '../common/sceneDownloads';
@@ -24,8 +29,16 @@ export const sceneStoreBridge = {
   checkoutCreditPack: (
     packId: string,
     locale: string,
+    from?: ISaleFrom,
   ): Promise<TCheckoutOutcome> =>
-    ipcRenderer.invoke('scene-store-checkout', packId, locale),
+    ipcRenderer.invoke('scene-store-checkout', packId, locale, from),
+  /**
+   * A look's or a scene's page opened, a clip seen, Buy or Get Plus pressed
+   * (`common/storeSteps.ts`). Nothing comes back: main decides whether it is
+   * counted.
+   */
+  noteStoreStep: (step: IStoreStep): void =>
+    ipcRenderer.send(STORE_STEP_CHANNEL, step),
   // A suspended account's one ask (premium 0105), and notices read once.
   requestSuspensionRefund: (): Promise<TSuspensionRefundOutcome> =>
     ipcRenderer.invoke('scene-store-suspension-refund'),

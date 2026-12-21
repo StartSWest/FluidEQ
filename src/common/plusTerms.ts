@@ -298,6 +298,16 @@
  * a row among what the app sends, the looks worn among what goes with a
  * deleted account, and the count of times each look was put on among the
  * only counts. How long a look is worn is not kept, and the terms say so.
+ *
+ * Amended, not raised, before its first release (2026-12-21, for 3.1;
+ * premium 0194): 3.0 carries 19, so nobody has been shown 20 by a release. The Store counts, as anonymous daily totals,
+ * how often each look and scene is opened, previewed and gone to buy, and a
+ * purchase or a trial keeps, with the account, where in the app it was
+ * started. An app sends the counts only for an account shown this text
+ * (`STORE_COUNT_TERMS`), and where a sale started only in the request that
+ * agrees to it. "There is no tracking" is gone from the text, which names
+ * what is never recorded instead: what is played, searches, time in the app.
+ * From this revision every signed-in account is told, not only members.
  */
 /** Internal acceptance revision used by checkout, publishing and saved agreements.
  * Do not reset it: pre-release revisions may already be recorded by the server.
@@ -316,7 +326,7 @@ export const PLUS_TERMS_EDITION = 12;
 export const PLUS_TERMS_FIRST_PUBLIC_REVISION = 7;
 
 /** The day this version took effect, as a calendar date. */
-export const PLUS_TERMS_EFFECTIVE = '2026-12-20';
+export const PLUS_TERMS_EFFECTIVE = '2026-12-21';
 
 /**
  * Days Plus keeps working without the server confirming the subscription: a

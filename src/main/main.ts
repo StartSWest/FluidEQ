@@ -1016,6 +1016,7 @@ const comeBack = createComeBackWatch({
     sceneReviews: members.plusReviewIpc,
     plusTermsNotice: members.plusTermsNoticeIpc,
     engineCount: members.engineCount,
+    storeStepCount: members.storeStepCount,
     sceneAnnouncements: members.sceneAnnouncementsIpc,
   }),
   getActiveAutoUpdater: updates.getActiveAutoUpdater,

@@ -14,11 +14,13 @@ import {
   lookIsTheirs,
   type ILookListing,
 } from '../../common/lookStore';
+import { lookItem } from '../../common/storeSteps';
 import Glyph, { type TCommunityGlyph } from '../community/Glyph';
 import { creditsText } from '../plus/credits';
 import { useTranslation } from '../utils/I18nContext';
 import BuyLookDialog from './BuyLookDialog';
 import GetPlusButton from '../plus/GetPlusButton';
+import { noteStoreStep } from '../plus/saleFrom';
 import {
   LOOK_WHAT,
   LookPicture,
@@ -312,6 +314,14 @@ export default function LookPage({
   );
   const picture = previews[shown];
   useWearOnceTheirs(look);
+  // For the Store's anonymous daily counts: a look this account can still get.
+  const { plusMember } = useLookStore();
+  const mayGet = !lookIsTheirs(look, plusMember, Date.now());
+  useEffect(() => {
+    if (mayGet) {
+      noteStoreStep('opened', lookItem(look.id));
+    }
+  }, [look.id, mayGet]);
 
   return (
     <div className="look-page">
@@ -362,7 +372,13 @@ export default function LookPage({
             <div className="look-page__price">
               <LookTerms look={look} />
             </div>
-            <LookKeys look={look} onBuy={() => setBuying(true)} />
+            <LookKeys
+              look={look}
+              onBuy={() => {
+                noteStoreStep('buy', lookItem(look.id));
+                setBuying(true);
+              }}
+            />
           </div>
         </aside>
       </div>

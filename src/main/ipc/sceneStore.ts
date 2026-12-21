@@ -17,6 +17,7 @@ import type {
   TSuspensionRefundOutcome,
 } from '../../common/sceneStore';
 import { isCheckoutLocale } from '../../common/sceneStore';
+import { readSaleFrom } from '../../common/storeSteps';
 import { onAppLink } from '../appLinks';
 import { sceneRefOf } from '../plus/galleryAccess';
 import type { ISceneOwnership } from '../plus/sceneOwnership';
@@ -125,6 +126,7 @@ export const registerSceneStoreIpc = ({
       _event,
       packId: unknown,
       locale: unknown,
+      from: unknown,
     ): Promise<TCheckoutOutcome> => {
       if (typeof packId !== 'string') {
         return { ok: false, reason: 'not-on-sale' };
@@ -137,6 +139,7 @@ export const registerSceneStoreIpc = ({
       const page = await ownership.checkout(
         packId,
         isCheckoutLocale(locale) ? locale : 'en',
+        readSaleFrom(from),
       );
       if (!page.ok) {
         return page;

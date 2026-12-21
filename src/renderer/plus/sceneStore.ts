@@ -15,6 +15,7 @@ import {
   type TStoreFailure,
   type TSuspensionRefundOutcome,
 } from 'common/sceneStore';
+import type { ISaleFrom } from 'common/storeSteps';
 import { getAccountSnapshot, subscribeAccount } from '../account/accountStore';
 import {
   getMemberSceneListing,
@@ -192,13 +193,15 @@ export const dismissMemberNotices = async (ids: number[]): Promise<void> => {
  * Opens Stripe's page in the browser, in the window's language. The credits
  * arrive by themselves once the payment lands, the window in front or not;
  * the return page's "Back to FluidEQ" and the window's next focus ask too.
+ * `from`: where it was pressed (`saleFrom.tsx`).
  */
 export const checkoutCreditPack = async (
   packId: string,
   locale: string,
+  from?: ISaleFrom,
 ): Promise<TCheckoutOutcome> =>
   (await bridge()
-    ?.checkoutCreditPack?.(packId, locale)
+    ?.checkoutCreditPack?.(packId, locale, from)
     .catch(() => undefined)) ?? { ok: false, reason: 'offline' };
 
 /**

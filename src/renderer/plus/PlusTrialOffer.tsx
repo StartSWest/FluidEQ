@@ -12,6 +12,7 @@ import { useTranslation } from '../utils/I18nContext';
 import PlusMark from './PlusMark';
 import { startPlusTrial } from './plusTrialStore';
 import { plusDate } from './plusWords';
+import { useSaleFrom } from './saleFrom';
 import WeekDial from './WeekDial';
 
 /**
@@ -44,13 +45,14 @@ const endIfStartedNow = (days: number, now: number): string =>
  */
 export const useStartTrial = () => {
   const { locale } = useTranslation();
+  const from = useSaleFrom();
   const [starting, setStarting] = useState(false);
   const [failure, setFailure] = useState<TranslationKey>();
   const [startedNow, setStartedNow] = useState(false);
   const start = () => {
     setStarting(true);
     setFailure(undefined);
-    startPlusTrial(locale)
+    startPlusTrial(locale, from)
       .catch((): TTrialStartResult => 'failed')
       .then((result) => {
         setStarting(false);

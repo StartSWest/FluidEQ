@@ -22,6 +22,7 @@ import {
   type TBillingMode,
 } from '../../common/billingMode';
 import { PLUS_TERMS_VERSION } from '../../common/plusTerms';
+import type { ISaleFrom } from '../../common/storeSteps';
 import {
   parseLibraryFields,
   type ILibraryFields,
@@ -158,9 +159,12 @@ export const startCreditCheckout = async (
   locale: TCheckoutLocale,
   {
     mode = BILLING_MODE,
+    from,
     logger,
   }: {
     mode?: TBillingMode;
+    /** Where in the app this was pressed (premium 0194). */
+    from?: ISaleFrom;
     logger?: { warn(message: string): void };
   } = {},
 ): Promise<
@@ -181,11 +185,13 @@ export const startCreditCheckout = async (
         // language picks Stripe's and the page the payment returns to; a
         // server from before it ignores the field. The mode is sent only
         // when it is test, so a release asks exactly what it always asked.
+        // Where it was pressed goes under the terms agreed to right here.
         body: JSON.stringify({
           packId,
           termsVersion: PLUS_TERMS_VERSION,
           locale,
           ...(mode === 'test' ? { mode } : {}),
+          ...(from ? { from } : {}),
         }),
       },
     );

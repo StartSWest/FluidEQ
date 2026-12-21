@@ -31,7 +31,11 @@
  * Revision 20: the looks a signed-in member wears are kept with the account,
  * as a scene added is (premium 0179): their row among what is sent, the
  * looks worn among what goes with the account, and the times each was put
- * on among the only counts.
+ * on among the only counts. Amended before any release carried it (Ivan,
+ * 2026-12-21; premium 0194): the Store's anonymous daily counts have their
+ * own row and stand among the only counts, where a purchase or a trial was
+ * started from joins the two payment rows and what goes with the account,
+ * and "there is no tracking" says instead what is never recorded.
  */
 const terms = {
   'terms.eyebrow': 'FluidEQ account',
@@ -96,11 +100,11 @@ const terms = {
   'terms.sent.subscription.who':
     'Only you and the maker. Your computer keeps the answer encrypted, so Plus keeps working without a connection for as long as it may.',
   'terms.sent.subscriptionPayment.what':
-    'The plan you choose, the app you get Plus from, your language and the terms version you agreed to; then, from Stripe: the email you pay with, your Plus subscription’s plan, status and period, whether it renews, and Stripe’s ids for you as a customer, your Plus subscription and its payments',
+    'The plan you choose, the app you get Plus from, where in it you pressed Get Plus and on which look or scene, your language and the terms version you agreed to; then, from Stripe: the email you pay with, your Plus subscription’s plan, status and period, whether it renews, and Stripe’s ids for you as a customer, your Plus subscription and its payments',
   'terms.sent.subscriptionPayment.when':
     'When you choose a plan and continue to payment, when you start the free trial, when you open Manage Plus, and when Stripe confirms, renews, changes, cancels, refunds or disputes it',
   'terms.sent.subscriptionPayment.who':
-    'The maker, to turn your Plus on and off. Your card goes only to Stripe.',
+    'The maker, to turn your Plus on and off, and to see which parts of the app lead to Plus. Your card goes only to Stripe.',
   'terms.sent.subscriptionClaim.what':
     'Which member’s scene you set as a wallpaper, install or add while you have Plus',
   'terms.sent.subscriptionClaim.when':
@@ -168,7 +172,7 @@ const terms = {
   'terms.sent.gallery.when':
     'When you browse Scenes or press Add or Report, and when the app looks for new versions of the scenes you added by asking for their makers’ scenes',
   'terms.sent.gallery.who':
-    'Searches and what you open are not kept. An add is kept with your account; members see how many added a scene, never who. A report is kept with your account and a fingerprint of the scene as it was; FluidEQ’s maker sees how many reports a scene has and why, never who sent them.',
+    'Searches are not kept. What you open is kept only in the Store’s daily totals, which say nothing about who. An add is kept with your account; members see how many added a scene, never who. A report is kept with your account and a fingerprint of the scene as it was; FluidEQ’s maker sees how many reports a scene has and why, never who sent them.',
   'terms.sent.presetLink.what':
     'A preset of yours you share as a link: its name and its settings, the curve and the rack it plays',
   'terms.sent.presetLink.when':
@@ -219,7 +223,7 @@ const terms = {
   'terms.protect.p3':
     'Scenes shows handles and display names, never email addresses. Account ids are never shown, but they are inside scene files and in what Scenes sends to the app.',
   'terms.protect.p4':
-    'The maker runs the service and can see what it stores, to keep it working, to match payments and to moderate what members publish and share. Nothing is sold or used for advertising, and there is no tracking. The only counts are how many computers ran each audio engine each day, kept only as anonymous totals; how many scene files each account downloads each day, kept to hold its allowance; and how many times each account has put on each of its looks, kept with the account (see What the app sends, and when).',
+    'The maker runs the service and can see what it stores, to keep it working, to match payments and to moderate what members publish and share. Nothing is sold or used for advertising, and FluidEQ’s service never keeps what you play, what you search for or how long you use FluidEQ. The only counts are how many computers ran each audio engine each day, and how many times each look and scene in the Store was opened, previewed or taken to Buy or Get Plus each day, both kept only as anonymous totals; how many scene files each account downloads each day, kept to hold its allowance; and how many times each account has put on each of its looks, kept with the account (see What the app sends, and when).',
   'terms.protect.p5':
     'The service runs on Supabase (sign-in, database and files), serves scene files from Cloudflare and sends email through Resend; credits and Plus are paid through Stripe, and the Forum goes through GitHub. Mail you write to {contact} arrives through Cloudflare and is read in Gmail, Google’s mail service, and replies go out through Resend. Each receives only what its part needs.',
   'terms.protect.p5Payouts':
@@ -251,7 +255,7 @@ const terms = {
   'terms.keep.p3':
     'Plus: its plan, status and period, whether it renews, and Stripe’s ids for you as a customer and for your Plus subscription are kept to give you access, and the member scenes you first set or added while you had Plus, to count each once for its maker. All of it is deleted with your account, and deleting your account ends Plus first, so nothing more is charged. The record of each Stripe event keeps only Stripe’s id and the time.',
   'terms.keep.p4':
-    'Your account: ask for it to be deleted and it is gone within {deletionDays} days, together with your profile, credits, the scenes you own, your Plus subscription, agreements, likes, adds, the looks you wore, reports, your ratings and reviews, the presets you shared as links, and the scenes you published with their files. Credits left on an account that is deleted are gone with it.',
+    'Your account: ask for it to be deleted and it is gone within {deletionDays} days, together with your profile, credits, the scenes you own, your Plus subscription, agreements, likes, adds, the looks you wore, where in the app you started each purchase or trial, reports, your ratings and reviews, the presets you shared as links, and the scenes you published with their files. Credits left on an account that is deleted are gone with it.',
   'terms.keep.p5':
     'Scenes: unpublishing removes a scene from Scenes with its version history; if members already got it, FluidEQ keeps its file and picture for them, readable by them alone, until your account is deleted. Likes, adds and reports on it stay until those accounts are deleted, and count again if you publish it once more. A scene blocked for breaking these terms keeps a fingerprint made from your account id and the scene’s id, with the reason and the date, so it stays blocked.',
   'terms.keep.p10':
@@ -353,11 +357,11 @@ const terms = {
   'terms.sent.store.who':
     'Only you and the maker. Your computer keeps the answer encrypted, so the scenes you own play without a connection.',
   'terms.sent.credits.what':
-    'The pack you choose and the terms version you agreed to, and then, from Stripe: the email you pay with, the amount, the pack, and Stripe’s ids for the payment',
+    'The pack you choose, where in the app you pressed it and for which look or scene, and the terms version you agreed to, and then, from Stripe: the email you pay with, the amount, the pack, and Stripe’s ids for the payment',
   'terms.sent.credits.when':
     'When you choose a pack and continue to payment, and when Stripe confirms, refunds or disputes that payment',
   'terms.sent.credits.who':
-    'The maker, to give the pack’s credits to your account, and to take them back if the payment is refunded or disputed. Your card goes only to Stripe.',
+    'The maker, to give the pack’s credits to your account, to take them back if the payment is refunded or disputed, and to see which parts of the app lead to a purchase. Your card goes only to Stripe.',
   'terms.sent.sceneGet.what':
     'Which scene you get with a credit, and the starter credits when you take them',
   'terms.sent.sceneGet.when':
@@ -413,7 +417,7 @@ const terms = {
   'terms.sent.lookStore.when':
     'When you open the Store, when the app starts, and after you get a look',
   'terms.sent.lookStore.who':
-    'Only you and the maker. Which looks you look at is not kept: only the day’s count of pictures and files. Every look is signed, and your computer checks the signature before drawing it.',
+    'Only you and the maker. Which looks you look at is kept only in the Store’s daily totals, which say nothing about who, beside the day’s count of pictures and files. Every look is signed, and your computer checks the signature before drawing it.',
   'terms.sent.lookGet.what': 'Which look you get, and how many credits it cost',
   'terms.sent.lookGet.when': 'When you confirm getting it',
   'terms.sent.lookGet.who': 'Kept with your account, so the look stays yours',
@@ -423,6 +427,12 @@ const terms = {
     'When you put a look on or take one off while you are signed in, and when you sign in on a computer that has not told it yet; never while what you wear stays the same',
   'terms.sent.lookWorn.who':
     'Kept with your account: what you wear now in each place and since when, and for each look you have worn, when you first and last put it on and how many times. Only FluidEQ’s maker sees it. How long you wear a look is not kept.',
+  'terms.sent.storeSteps.what':
+    'How many times you opened, previewed, or pressed Buy or Get Plus on each look and scene you do not have yet, as numbers with nothing about you or this computer',
+  'terms.sent.storeSteps.when':
+    'Counted on your computer and sent together, at most once a day, while you are signed in, once you have been shown these terms',
+  'terms.sent.storeSteps.who':
+    'Only daily totals are kept, for 400 days: one number per look or scene, and per step, each day. Nothing ties them to you, your account or your computer, and FluidEQ’s maker sees only how many.',
 } as const;
 
 export default terms;

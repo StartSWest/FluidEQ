@@ -39,8 +39,9 @@ import { useLayoutEffect, useReducer, useSyncExternalStore } from 'react';
  *   which keeps the picture clear. Then the outputs whose lost profile
  *   the launch replaced, then the Plus terms notice, then news of a scene
  *   reviewed, then the server's word on the account's scenes, then the one
- *   word that desktop backgrounds moved to FluidWallpapers, then new scenes
- *   announced.
+ *   word that desktop backgrounds moved to FluidWallpapers, then the free
+ *   week that ended, then the starter credits, then the terms said to an
+ *   account that has agreed to none, then new scenes announced.
  *
  * - **Auto EQ's panel**, open, holds every notice back, engine and news:
  *   it opens above its button when the page has no room below, up to the
@@ -73,8 +74,12 @@ export type TNoticeClaim =
   | 'memberNotice'
   /** Desktop backgrounds moved to FluidWallpapers, said once (`DesktopMovedNotice`). */
   | 'desktopMoved'
+  /** The free week has ended, and what kept them from Plus (`PlusTrialEndedNotice`). */
+  | 'trialEnded'
   /** The starter credits offered to a new member (`StarterWelcome`). */
   | 'starterWelcome'
+  /** The terms, for an account that has agreed to none (`PlusTermsNotice`). */
+  | 'accountTerms'
   /** New scenes announced, big (`SceneAnnouncementDialog`). */
   | 'sceneAnnouncement'
   | 'appNews'
@@ -133,6 +138,14 @@ export const NOTICE_WAITS_FOR: Readonly<
     'sceneReview',
     'memberNotice',
   ],
+  trialEnded: [
+    ...CORNER_WAITS_FOR,
+    'profiles',
+    'plusTerms',
+    'sceneReview',
+    'memberNotice',
+    'desktopMoved',
+  ],
   // After everything about the account that is owed an answer; ahead of
   // the news, which a new member has no stake in yet.
   starterWelcome: [
@@ -142,6 +155,19 @@ export const NOTICE_WAITS_FOR: Readonly<
     'sceneReview',
     'memberNotice',
     'desktopMoved',
+    'trialEnded',
+  ],
+  // Not `plusTerms`, which tells somebody a text they agreed to has changed:
+  // an account just made has its free credits to hear about first.
+  accountTerms: [
+    ...CORNER_WAITS_FOR,
+    'profiles',
+    'plusTerms',
+    'sceneReview',
+    'memberNotice',
+    'desktopMoved',
+    'trialEnded',
+    'starterWelcome',
   ],
   // Waits for every notice that carries something to do or to know first:
   // an announcement is news, never urgent.
@@ -152,7 +178,9 @@ export const NOTICE_WAITS_FOR: Readonly<
     'sceneReview',
     'memberNotice',
     'desktopMoved',
+    'trialEnded',
     'starterWelcome',
+    'accountTerms',
   ],
   appFull: [],
   autoEqPanel: [],
@@ -163,7 +191,9 @@ export const NOTICE_WAITS_FOR: Readonly<
     'sceneReview',
     'memberNotice',
     'desktopMoved',
+    'trialEnded',
     'starterWelcome',
+    'accountTerms',
     'sceneAnnouncement',
   ],
   // The quietest news: a look for sale, after the app's own.
@@ -174,7 +204,9 @@ export const NOTICE_WAITS_FOR: Readonly<
     'sceneReview',
     'memberNotice',
     'desktopMoved',
+    'trialEnded',
     'starterWelcome',
+    'accountTerms',
     'sceneAnnouncement',
     'appNews',
   ],

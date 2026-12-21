@@ -1,6 +1,7 @@
 /** @jest-environment node */
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
+import { PLUS_TERMS_VERSION } from '../../../common/plusTerms';
 import {
   createTrialService,
   type ITrialService,
@@ -132,6 +133,35 @@ const reports = (sent: ISent[]) =>
   sent
     .filter(({ name }) => name === 'report_trial_exit')
     .map(({ body }) => body);
+
+describe('where the week was started from', () => {
+  // Premium 0194: beside the agreement to the terms that say it is kept.
+  it('goes with the start, and nothing does when no place names itself', async () => {
+    const from = { place: 'scene-card', item: 'scene:dune' } as const;
+    const bodies: Record<string, unknown>[] = [];
+    const fetchImpl = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      if (String(input).endsWith('/start-plus-trial')) {
+        bodies.push(JSON.parse(String(init?.body)) as Record<string, unknown>);
+        return new Response('{}', { status: 500 });
+      }
+      return new Response(
+        JSON.stringify({
+          enabled: true,
+          days: 7,
+          state: 'eligible',
+          termsVersion: 16,
+        }),
+        { status: 200 },
+      );
+    }) as typeof fetch;
+    const { trial } = service(fetchImpl);
+    await trial.start('en', PLUS_TERMS_VERSION, from);
+    await trial.start('en', PLUS_TERMS_VERSION);
+    expect(bodies).toHaveLength(2);
+    expect(bodies[0]).toMatchObject({ termsVersion: PLUS_TERMS_VERSION, from });
+    expect(bodies[1]).not.toHaveProperty('from');
+  });
+});
 
 describe('the answer to "what kept you from Plus?"', () => {
   it('is answered here at once and goes with this app and version', async () => {

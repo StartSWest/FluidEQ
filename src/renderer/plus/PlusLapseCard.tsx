@@ -5,6 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { resolveSceneName } from 'common/scenePacks';
+import { sceneItem } from 'common/storeSteps';
 import type { ILapsedScene } from 'common/subscription';
 import Glyph from '../community/Glyph';
 import { useTranslation } from '../utils/I18nContext';
@@ -18,6 +19,7 @@ import {
   plusOnSale,
   usePlusSubscription,
 } from './plusSubscriptionStore';
+import SaleFrom from './saleFrom';
 import SceneGet from './SceneGet';
 
 /** How many of the scenes that stopped the card shows; the rest are counted. */
@@ -48,7 +50,9 @@ function LapsedScene({ lapsed }: { lapsed: ILapsedScene }) {
         {name}
       </span>
       {scene ? (
-        <SceneGet scene={scene} name={name} className="button small subtle" />
+        <SaleFrom place="plus-ended" item={sceneItem(scene)}>
+          <SceneGet scene={scene} name={name} className="button small subtle" />
+        </SaleFrom>
       ) : (
         <button
           type="button"
@@ -86,10 +90,12 @@ export default function PlusLapseCard() {
         <p className="plus-lapse__body">{t('subscription.lapse.body')}</p>
         <div className="plus-lapse__actions">
           {plusOnSale(plus) && (
-            <GetPlusButton
-              label={t('subscription.getAgain')}
-              className="button small"
-            />
+            <SaleFrom place="plus-ended">
+              <GetPlusButton
+                label={t('subscription.getAgain')}
+                className="button small"
+              />
+            </SaleFrom>
           )}
           <button
             type="button"

@@ -1,0 +1,31 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'theme' as *;
+
+// In the notices' stack (`NoticeDock.scss`), like the terms notice: a short
+// window scrolls the words and the reasons inside the card, and the two
+// answers stay in reach.
+.compact-frame.trial-ended-notice {
+  grid-template-rows: minmax(0, 1fr);
+
+  .compact-frame__main {
+    min-height: 0;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+
+  .compact-frame__message {
+    display: grid;
+    gap: 14px;
+    min-height: 0;
+    overflow-y: auto;
+    @include slim-scrollbar;
+  }
+}
+
+.trial-ended-notice__body {
+  margin: 0;
+}

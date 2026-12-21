@@ -42,6 +42,8 @@ import { registerPlusReviewIpc } from './ipc/plusReview';
 import { registerPlusTermsNoticeIpc } from './ipc/plusTermsNotice';
 import { registerSceneAnnouncementsIpc } from './ipc/sceneAnnouncements';
 import { registerSceneStoreIpc } from './ipc/sceneStore';
+import registerStoreStepsIpc from './ipc/storeSteps';
+import { createStoreStepCount } from './plus/storeStepCount';
 import { registerLookStoreIpc } from './ipc/lookStore';
 import { bundledLookFolders, readBundledLooks } from './plus/bundledLooks';
 import type { ILookPack } from '../common/lookPack';
@@ -142,15 +144,15 @@ const registerMemberServices = ({
   // The leaderboard's listening tally and computer id, gone with the board.
   forgetListening(userDataDir, log);
 
-  // The Plus terms promise that a member is told when they change. Asks the
-  // server which version this account agreed to on the same events as the
-  // membership, and only until it knows.
+  // The terms promise that an account is told when they change. Asks the
+  // server which version this one agreed to when it signs in and when
+  // somebody comes back, and only until it knows.
   const plusTermsNoticeIpc = registerPlusTermsNoticeIpc({
     getMainWindow,
     userDataDir,
     config: ACCOUNT_CONFIG,
     session: accountIpc.session,
-    entitlement: accountIpc.entitlement,
+    onIdentityChange: accountIpc.onIdentityChange,
     logger: log,
   });
 
@@ -206,6 +208,19 @@ const registerMemberServices = ({
     ownership: sceneOwnership,
     openExternal: openExternalIfSafe,
   });
+  // Which looks and scenes are opened, tried and gone to buy, as anonymous
+  // daily totals (premium 0194): held here and sent together once a day, for
+  // an account shown the terms that say so.
+  const storeStepCount = createStoreStepCount({
+    config: ACCOUNT_CONFIG,
+    userDataDir,
+    accountId: () => accountIpc.session.state().identity?.id,
+    accessToken: () => accountIpc.session.accessToken(),
+    toldOf: plusTermsNoticeIpc.toldOf,
+    isMaker: () => sceneOwnership.known()?.everything === true,
+    logger: log,
+  });
+  const disposeStoreSteps = registerStoreStepsIpc(storeStepCount);
   // The Store's looks (premium 0156): listed by the server, a pack's file
   // fetched only once it is the account's, checked against FluidEQ's own key
   // and kept encrypted, so it draws without a connection.
@@ -678,6 +693,7 @@ const registerMemberServices = ({
     accountIpc.dispose();
     plusTermsNoticeIpc.dispose();
     sceneStoreIpc.dispose();
+    disposeStoreSteps();
     lookStoreIpc.dispose();
     creatorIpc.dispose();
     plusSubscription.dispose();
@@ -718,6 +734,7 @@ const registerMemberServices = ({
       sceneOwnership.ownsAnything(memberScenesIpc.heldLookIds()),
     plusTermsNoticeIpc,
     engineCount,
+    storeStepCount,
     scenePacksIpc,
     memberSharingIpc,
     plusGalleryIpc,

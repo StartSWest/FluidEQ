@@ -106,8 +106,9 @@ afterEach(() => {
 it('answers the main window’s own page', async () => {
   const { call, fromWindow, service, registration } = setup();
   expect(call(C.state, fromWindow)).toEqual(STATE);
-  await call(C.subscribe, fromWindow, 'yearly', 'es', 15);
-  expect(service.subscribe).toHaveBeenCalledWith('yearly', 'es', 15);
+  const from = { place: 'scene-page', item: 'scene:dune' };
+  await call(C.subscribe, fromWindow, 'yearly', 'es', 15, from);
+  expect(service.subscribe).toHaveBeenCalledWith('yearly', 'es', 15, from);
   await call(C.manage, fromWindow, 'de');
   expect(service.manage).toHaveBeenCalledWith('de');
   call(C.dismissLapse, fromWindow, 'ending-1');
@@ -132,14 +133,22 @@ it.each([
   registration.dispose();
 });
 
-it('hands the service nothing long, and no revision that is not a whole number', async () => {
+it('hands the service nothing long, no revision that is not a whole number and no place it does not know', async () => {
   const { call, fromWindow, service, registration } = setup();
-  await call(C.subscribe, fromWindow, 'm'.repeat(81), { en: 1 }, '15');
-  expect(service.subscribe).toHaveBeenLastCalledWith('', '', undefined);
+  await call(C.subscribe, fromWindow, 'm'.repeat(81), { en: 1 }, '15', {
+    place: 'somewhere else',
+  });
+  expect(service.subscribe).toHaveBeenLastCalledWith(
+    '',
+    '',
+    undefined,
+    undefined,
+  );
   await call(C.subscribe, fromWindow, 'monthly', 'en', 14.5);
   expect(service.subscribe).toHaveBeenLastCalledWith(
     'monthly',
     'en',
+    undefined,
     undefined,
   );
   registration.dispose();

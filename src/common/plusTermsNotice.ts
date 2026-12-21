@@ -1,15 +1,20 @@
 import type { TranslationKey } from './i18n/en';
 
 /**
- * Telling members that the Plus terms changed.
+ * Telling every signed-in account that the terms changed.
  *
  * The terms promise it — "If these terms change, the new version appears
  * here with its date, and the app tells you before it applies to you" — and
- * for the first four versions nothing kept that promise. A member
+ * for the first four versions nothing kept that promise. Somebody
  * agreed to one version of the text and no other, so when the app carries a
  * newer one they are told, once, in a notice that sits beside the work rather
  * than in front of it: what changed since the version they agreed to, and the
  * way to the terms themselves.
+ *
+ * Only members were told until revision 20. What the terms list is sent for
+ * any signed-in account, and several of those things wait on the account
+ * having been shown the revision that says so (`toldOf`), so an account
+ * without Plus was promised a notice it never got.
  *
  * Once per account and version. Putting the notice away and opening the terms
  * from it both count as having been told; a later version is told afresh, and
@@ -59,13 +64,11 @@ export interface IPlusTermsNoticeFacts {
   termsOffered: boolean;
   /** The signed-in account, or undefined when nobody is signed in. */
   accountId: string | undefined;
-  /** Plus is on for that account: paid for, or within its offline grace. */
-  member: boolean;
   /**
    * The newest version the server has on record as this account's agreement,
    * or undefined while that is not known — not asked yet, or not answered.
    * Zero is an answer: an account with no agreement on record at all, which
-   * a membership paid for outside the app's checkout can be.
+   * is every one that has never paid, tried Plus or shared a scene.
    */
   agreed: number | undefined;
   /** The newest version whose notice this account has already been shown. */
@@ -79,30 +82,33 @@ export interface IPlusTermsNotice {
   version: number;
   /** The versions whose changes it names, newest first. */
   changes: number[];
+  /**
+   * The account has agreed to no version, so nothing "has changed" for it:
+   * it is told what the terms say, not that they moved.
+   */
+  first?: true;
 }
 
 /** Everything but the agreement: whether this account could be owed one. */
 const couldBeOwed = ({
   termsOffered,
   accountId,
-  member,
   seen,
   current,
 }: IPlusTermsNoticeFacts) =>
-  termsOffered && accountId !== undefined && member && seen < current;
+  termsOffered && accountId !== undefined && seen < current;
 
 /**
  * Whether the server is worth asking for this account's agreements.
  *
  * Only while the answer is missing and could still lead to a notice: an
- * account already told about this version, or one that is not a member, has
- * nothing a request could change.
+ * account already told about this version has nothing a request could change.
  */
 export const shouldAskAgreedTerms = (facts: IPlusTermsNoticeFacts): boolean =>
   couldBeOwed(facts) && facts.agreed === undefined;
 
 /**
- * The versions a member who agreed to `agreed` has not been shown, newest
+ * The versions somebody who agreed to `agreed` has not been shown, newest
  * first.
  *
  * With nothing on record there is no older text to compare against, and a
@@ -143,5 +149,6 @@ export const plusTermsNotice = (
   return {
     version: facts.current,
     changes: changedSince(facts.agreed, facts.current),
+    ...(facts.agreed === 0 ? { first: true as const } : {}),
   };
 };

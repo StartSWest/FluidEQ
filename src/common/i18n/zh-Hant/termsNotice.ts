@@ -42,7 +42,7 @@ const termsNotice = {
   'termsNotice.change.19':
     '「用人工智慧調音」已列入會離開你電腦的內容：你登入的 AI 助手會收到關於你音樂的數字和你請它調音的對象名稱，從不收到音訊。',
   'termsNotice.change.20':
-    'FluidEQ 的服務現在會與您的帳戶一起保存您登入期間使用的外觀：每個位置現在使用的外觀，以及每個外觀第一次和最後一次換上的時間和次數。只有 FluidEQ 的製造商能看到，您使用一個外觀多久不會被保存。',
+    'FluidEQ 的服務現在會與您的帳戶一起保存您使用哪些外觀、何時換上以及換上多少次，還有您在應用程式的哪個位置開始每次購買或免費試用；只有 FluidEQ 的作者能看到。商店還會以匿名的每日總數統計每個外觀和場景被開啟、預覽或進入「購買」或「開通 Plus」的次數。您播放什麼、搜尋什麼以及使用 FluidEQ 多久，從不會被保存。',
 } satisfies Partial<Dictionary>;
 
 export default termsNotice;

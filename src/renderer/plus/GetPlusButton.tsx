@@ -11,6 +11,7 @@ import PlusConfirming from './PlusConfirming';
 import PlusMark from './PlusMark';
 import { plusConfirming, usePlusSubscription } from './plusSubscriptionStore';
 import { usePlusTrial } from './plusTrialStore';
+import { noteStoreStep, useSaleFrom } from './saleFrom';
 import { useTranslation } from '../utils/I18nContext';
 
 interface IGetPlusButtonProps {
@@ -45,6 +46,7 @@ export default function GetPlusButton({
   const { t } = useTranslation();
   const plus = usePlusSubscription();
   const trial = usePlusTrial();
+  const from = useSaleFrom();
   const [open, setOpen] = useState(false);
   // The week with no card is what the sheet leads with while it is on offer,
   // so the way into it says so (`common/plusTrial.ts`).
@@ -62,6 +64,9 @@ export default function GetPlusButton({
           className={`${className} plus-get`}
           onClick={() => {
             onPress?.();
+            if (from?.item) {
+              noteStoreStep('plus', from.item);
+            }
             setOpen(true);
           }}
         >
