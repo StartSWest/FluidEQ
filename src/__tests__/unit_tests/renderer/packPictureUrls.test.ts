@@ -229,7 +229,7 @@ describe("a knobs-and-sliders pack's sheet", () => {
     document.querySelector('style[data-controls-pack="test-brass"]')
       ?.textContent ?? null;
 
-  it('points at one address per picture while something draws it, and lets them go after', () => {
+  it('points at one address per picture, and goes when the next sheet comes', () => {
     made.clear();
     revoked.length = 0;
     const brass = controlsPack();
@@ -242,8 +242,34 @@ describe("a knobs-and-sliders pack's sheet", () => {
     expect(made.size).toBe(Object.keys(brass.pictures).length);
     first.unmount();
     expect(revoked).toEqual([]);
+    // Nobody draws it now, and it stays: taken out here, it restyled the
+    // whole window in the middle of React's commit.
     second.unmount();
+    expect(packSheet()).toBe(text);
+    expect(revoked).toEqual([]);
+    const brassAddresses = new Set(made.keys());
+    const next = renderHook(() =>
+      useControlsPackSheet({ ...controlsPack(), id: 'test-copper' }),
+    );
     expect(packSheet()).toBeNull();
-    expect(new Set(revoked)).toEqual(new Set(made.keys()));
+    expect(new Set(revoked)).toEqual(brassAddresses);
+    next.unmount();
+  });
+
+  it('is one at most of those nobody draws, when a page of them closes', () => {
+    const left = () =>
+      document.querySelectorAll('style[data-controls-pack]').length;
+    const page = ['one', 'two', 'three', 'four', 'five'].map((id) =>
+      renderHook(() =>
+        useControlsPackSheet({ ...controlsPack(), id: `test-${id}` }),
+      ),
+    );
+    expect(left()).toBe(5);
+    revoked.length = 0;
+    page.forEach((drawn) => drawn.unmount());
+    expect(left()).toBe(1);
+    expect(revoked).toHaveLength(
+      4 * Object.keys(controlsPack().pictures).length,
+    );
   });
 });

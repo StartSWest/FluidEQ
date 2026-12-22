@@ -21,6 +21,7 @@ import {
 } from './sceneTint';
 import { DARK_KNEE, darkenSurfaces } from './sceneTintDark';
 import { getThemeShade, stepThemeShadeWith, subscribeTheme } from './theme';
+import { tellOnceWritten, writeThenTell } from './windowWrites';
 import { setLightWindow } from './windowSide';
 import { migrateStopKey } from './sceneDayColours';
 import pickedWindow, { type TSurfaceWalk } from './pickedWindow';
@@ -654,6 +655,7 @@ let painted: {
 };
 
 const wantedListeners = new Set<() => void>();
+const tellWanted = () => wantedListeners.forEach((listener) => listener());
 
 const SCENE_TINT_TRANSITION = 'scene-tint';
 
@@ -1116,7 +1118,13 @@ export const fadeWindow = (update: () => void) => {
   }
   const transition = document.startViewTransition({
     update: () => {
-      update();
+      // The colours with it, before anybody is told and reads them.
+      writeThenTell(() => {
+        update();
+        if (needsPaint()) {
+          paint();
+        }
+      });
       if (needsPaint()) {
         paint();
       }
@@ -1157,7 +1165,7 @@ const showSky = (
     wantedTone = tone;
     wantedPicked = picked;
     wantedWalk = walk;
-    wantedListeners.forEach((listener) => listener());
+    tellOnceWritten(tellWanted);
   }
   // Only the paint reads it: nothing that listens for the sky shows "on".
   if (!sameOn(on, wantedOn)) {

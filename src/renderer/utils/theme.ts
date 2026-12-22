@@ -9,6 +9,7 @@ it under the terms of the GNU General Public License version 3 or later.
 import { useSyncExternalStore } from 'react';
 import { readStored, removeStored, writeStored } from './graphStorage';
 import { WINDOW_INK_ATTRIBUTE } from './themeInk';
+import { tellOnceWritten, writeThenTell } from './windowWrites';
 import { setLightWindow } from './windowSide';
 import { scopedWindowToken } from './windowInkScope';
 import {
@@ -180,7 +181,8 @@ if (isLightShade(current)) {
   setLightWindow(true);
 }
 
-const notify = () => listeners.forEach((listener) => listener());
+const tellAll = () => listeners.forEach((listener) => listener());
+const notify = () => tellOnceWritten(tellAll);
 
 export const getThemeShade = (): number => current;
 
@@ -286,8 +288,10 @@ const stepToSide = (move: (update: () => void) => void) => {
     if (withStep === waiting) {
       withStep = undefined;
     }
-    wear(chosen[scope]);
-    waiting.splice(0).forEach((put) => put());
+    writeThenTell(() => {
+      wear(chosen[scope]);
+      waiting.splice(0).forEach((put) => put());
+    });
   });
 };
 
@@ -308,18 +312,24 @@ const stepToSide = (move: (update: () => void) => void) => {
  * rail's words stood in the dark window's near-white ink on them). A side
  * asked for again while its step is still on its way waits for that step
  * too: the side is already kept, the Brightness is not yet on it.
+ *
+ * `isStep` makes a step of it on the same side as well, for a theme put on by
+ * hand: its materials went on at once and its colours faded in after them.
  */
 export const setThemeShadeSide = (
   next: TShadeSide,
   {
     move = stepShade,
     alongside,
+    isStep = false,
   }: {
     move?: (update: () => void) => void;
     alongside?: () => void;
+    isStep?: boolean;
   } = {},
 ) => {
-  if (next !== side) {
+  const isNewSide = next !== side;
+  if (isNewSide) {
     side = next;
     if (next === 'both') {
       removeStored(SIDE_KEY);
@@ -335,12 +345,19 @@ export const setThemeShadeSide = (
     if (chosen[scope] !== current) {
       stepToSide(move);
     }
-    // The slider shows the side it keeps to, moved or not.
-    notify();
   }
-  if (alongside) {
-    withSide(alongside);
+  if (isStep && !withStep) {
+    stepToSide(move);
   }
+  writeThenTell(() => {
+    if (alongside) {
+      withSide(alongside);
+    }
+    if (isNewSide) {
+      // The slider shows the side it keeps to, moved or not.
+      notify();
+    }
+  });
 };
 
 /** One of the two named places on the slider: the tour's "try" buttons. */

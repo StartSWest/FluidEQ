@@ -9,8 +9,10 @@ import { skyFromWindowColours, windowColoursOfSky } from './sceneOwnColours';
 import type { IWindowRequest } from './sceneTintStore';
 import { isHueless, withoutHue } from './windowLight';
 import {
+  getWindowTintSecondary,
   tintedLagoon,
   windowPrimaryColour,
+  windowTintSnapshot,
   windowTintStops,
 } from './windowTint';
 
@@ -36,6 +38,12 @@ export interface IOwnWindowChoice {
   /** "On" (`IOwnOn`): the second colour, or undefined for the first. */
   second: string | undefined;
 }
+
+/** The Tint as it stands this moment, for a step outside React. */
+export const ownWindowChoiceNow = (): IOwnWindowChoice => {
+  const { tint, colour } = windowTintSnapshot();
+  return { tint, colour, second: getWindowTintSecondary() };
+};
 
 /**
  * What the window is asked to wear in its own colours. The Tint's colour

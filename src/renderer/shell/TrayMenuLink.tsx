@@ -90,8 +90,25 @@ const TrayMenuLink = () => {
     }
     const sayLook = () =>
       bridge.setTrayMenuLook(readTrayMenuLookNow()).catch(said);
-    sayLook();
-    const offTheme = subscribeTheme(sayLook);
+    // Read once the window has been drawn in its new colours, two frames on,
+    // when the page is clean and the reading is free: read as the theme went
+    // on, it restyled the whole window for a menu nobody had open. A hidden
+    // window draws no frames, and that is when its tray is used: it says them
+    // at once, or an app started in the tray opened its first menu in the
+    // colours of no theme and changed them in sight.
+    let frame = 0;
+    const sayDrawnLook = () => {
+      window.cancelAnimationFrame(frame);
+      if (document.hidden) {
+        sayLook();
+        return;
+      }
+      frame = window.requestAnimationFrame(() => {
+        frame = window.requestAnimationFrame(sayLook);
+      });
+    };
+    sayDrawnLook();
+    const offTheme = subscribeTheme(sayDrawnLook);
     const offAsk = bridge.onTrayMenuAsk?.(() => {
       sayLook();
       bridge
@@ -101,6 +118,7 @@ const TrayMenuLink = () => {
         .catch(said);
     });
     return () => {
+      window.cancelAnimationFrame(frame);
       offTheme();
       offAsk?.();
     };

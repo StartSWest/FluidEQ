@@ -22,6 +22,7 @@ import {
   type ILab,
 } from './oklab';
 import { isLightWindow, subscribeWindowSide } from './windowSide';
+import { tellOnceWritten } from './windowWrites';
 import { scopedRainbowStops } from './windowInkScope';
 
 /**
@@ -528,6 +529,8 @@ export const paletteForSide = (
 export const getRainbowStops = (): readonly string[] =>
   scopedRainbowStops() ?? stops;
 
+const tellAll = () => listeners.forEach((listener) => listener());
+
 /** Wear the chosen palette as this side of the window wants it. */
 const wear = () => {
   const next = paletteForSide(chosen, isLightWindow());
@@ -536,7 +539,7 @@ const wear = () => {
   }
   stops = next;
   paintRoot();
-  listeners.forEach((listener) => listener());
+  tellOnceWritten(tellAll);
 };
 
 /**

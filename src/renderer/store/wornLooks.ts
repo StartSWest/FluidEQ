@@ -61,9 +61,11 @@ import {
   STAGE_SHAPE_ATTRIBUTES,
   stageShapeAttributes,
 } from './lookPackStageCss';
+import { drawThemeControls } from './controlsPackSheets';
 import drawThemeFrame from './wornFrame';
 import drawThemeOrnaments from './wornOrnaments';
 import { ornamentsFor, watchSeasonLights } from './seasonLights';
+import { wearOwnColoursNow } from '../utils/ownWindowNow';
 import { takePackPictures } from './packPictureUrls';
 import {
   defaultThemeId,
@@ -287,6 +289,7 @@ const drawSurfaces = () => {
   drawThemeSurfaces();
   drawPlate();
   const pack = theme === undefined ? undefined : ownedLookPack(theme);
+  drawThemeControls(pack);
   drawThemeFrame(pack);
   drawThemeOrnaments(ornamentsFor(pack));
 };
@@ -428,7 +431,9 @@ export const wearWindowTheme = (id: string, by: TThemeBy = 'hand') => {
       applyTheme(pack, parts, graphOnBy(by));
       drawSurfaces();
       wearRackSkin(pack.rack ? id : undefined);
+      wearOwnColoursNow();
     },
+    isStep: by === 'hand',
   });
   announce();
   announceTheme(by);
@@ -550,6 +555,7 @@ export const takeOffWindowTheme = (by: TThemeBy = 'hand') => {
   }
   takeOffInstrumentWhereWorn('wave', id);
   takeOffInstrumentWhereWorn('meter', id);
+  wearOwnColoursNow();
   announceTheme(by);
 };
 

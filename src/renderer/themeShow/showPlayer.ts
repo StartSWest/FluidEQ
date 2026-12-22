@@ -38,6 +38,7 @@ import { wornInstrumentId } from '../store/wornInstruments';
 import { getGraphLookId } from '../utils/graphStyle';
 import { getKnobDesign } from '../utils/knobDesign';
 import { fadeWindow } from '../utils/sceneTintStore';
+import { wearOwnColoursNow } from '../utils/ownWindowNow';
 import { getSliderHandle } from '../utils/sliderHandle';
 import { getThemeShadeSide, setThemeShadeSide } from '../utils/theme';
 import { restoreWindowTint, windowTintSnapshot } from '../utils/windowTint';
@@ -263,6 +264,7 @@ export const putWindowBack = () => {
         alongside: () => {
           restoreBothWindows(both);
           restoreWindowTint(tint);
+          wearOwnColoursNow();
         },
       });
     }
