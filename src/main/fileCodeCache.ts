@@ -28,6 +28,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
  *    a local file, WebAssembly and the production CSP behaved identically,
  *    inline script still refused.
  *
+ * Launch 3 is Chromium's rule for any script. The main window asks for one
+ * launch sooner (`v8CacheOptions` in `mainWindow.ts`).
+ *
  * The page's origin had to stay: localStorage holds saved DSP chains, the
  * disclaimer and every setting, and Cache Storage the speech model, all keyed
  * by it. The cache is checked against a hash of the script's text

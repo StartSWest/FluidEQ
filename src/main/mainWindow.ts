@@ -347,6 +347,19 @@ export const createMainWindowFactory = ({
         // (Ivan, 2026-09-29). The Studio's stage, the one full screen of this
         // document's own, asks for the window as the app's others do.
         disableHtmlFullscreenWindowResize: true,
+        // The page's compiled scripts kept from the FIRST launch after an
+        // update, and read from the second. Chromium's own rule only marks a
+        // script on its first run, keeps its code on the second if that is
+        // under three days later, and reads it from the third
+        // (`fileCodeCache.ts`): each update opened twice from nothing, and
+        // FluidEQ opened once a week never any other way. Measured in Electron
+        // 43.9.2 on a generated script of the window's size, by V8's own
+        // events: kept on launch 1 and read on launch 2 with this, 2 and 3
+        // without. Keeping it takes about 0.2 s of the launch that does so,
+        // now the first one rather than the second. The code is checked
+        // against the script's text either way, so a changed script is
+        // compiled anew and never run from the build before it.
+        v8CacheOptions: 'bypassHeatCheck',
       },
     });
     setMainWindow(created);

@@ -321,6 +321,17 @@ describe('a page going full screen', () => {
   });
 });
 
+// Chromium's own rule keeps a script's compiled code on its second run and
+// reads it on the third, so each update opened slowly twice.
+describe("the page's compiled scripts", () => {
+  it('are kept from the first launch after an update', () => {
+    const { window } = open();
+    expect(window.options?.webPreferences).toMatchObject({
+      v8CacheOptions: 'bypassHeatCheck',
+    });
+  });
+});
+
 describe("the window's size and position", () => {
   it('saves the startup placement before any move or resize', () => {
     const { windowModes } = deps();
