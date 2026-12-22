@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import { leavesForNetwork } from '../networkPath';
+import { namesOfFolder, reachesNetwork } from '../networkPath';
 import type {
   IProjectList,
   IStoredProject,
@@ -44,6 +44,26 @@ export const sameFolder = (
   return left === right;
 };
 
+/**
+ * Which listed project a caller's folder is. One on another computer is never
+ * asked of the disk (`networkPath.ts`): it is a project's only by a name that
+ * project already has.
+ */
+const projectIn = (
+  list: IProjectList,
+  folder: string,
+): IStoredProject | undefined => {
+  if (!reachesNetwork(folder)) {
+    return list.projects.find((project) => sameFolder(project.folder, folder));
+  }
+  const named = path.resolve(folder);
+  return list.projects.find((project) =>
+    namesOfFolder(project.folder).some(
+      (name) => path.relative(name, named) === '',
+    ),
+  );
+};
+
 export const findAgentProject = (
   list: IProjectList,
   folder: string | undefined,
@@ -52,13 +72,7 @@ export const findAgentProject = (
   const found =
     folder === undefined
       ? list.projects.find((project) => project.id === list.active)
-      : list.projects.find(
-          (project) =>
-            // The caller's words: a share none of the projects is on is
-            // never asked about (`networkPath.ts`).
-            !leavesForNetwork(project.folder, folder) &&
-            sameFolder(project.folder, folder),
-        );
+      : projectIn(list, folder);
   if (!found) {
     return {
       ok: false,

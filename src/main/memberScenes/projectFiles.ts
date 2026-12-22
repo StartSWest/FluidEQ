@@ -5,6 +5,7 @@ import type {
   TMemberSceneFile,
 } from '../../common/memberScenes';
 import { replaceBytesOverReaders } from '../atomicWrite';
+import { leavesForNetwork } from '../networkPath';
 
 /**
  * Every file a project folder hands the Studio, found and bounded before a
@@ -56,6 +57,8 @@ export const isPlainFileName = (name: string, file: TMemberSceneFile) =>
  * `..` and separators are refused by the name pattern before the filesystem
  * is asked anything; the real-path comparison then catches the one route the
  * pattern cannot see — a plain name that is itself a link out of the folder.
+ * One that leads to another computer is refused before it is followed
+ * (`networkPath.ts`).
  */
 export const resolveInside = async (
   folder: string,
@@ -63,6 +66,9 @@ export const resolveInside = async (
   file: TMemberSceneFile,
 ): Promise<string> => {
   if (!isPlainFileName(name, file)) {
+    throw new ProjectProblem('unsafe-path', file);
+  }
+  if (await leavesForNetwork(folder, name)) {
     throw new ProjectProblem('unsafe-path', file);
   }
   let real: string;
@@ -228,6 +234,9 @@ export const boundedDraft = (
 export const readManifest = async (
   folder: string,
 ): Promise<Record<string, unknown>> => {
+  if (await leavesForNetwork(folder, MANIFEST_FILE)) {
+    throw new ProjectProblem('unsafe-path', 'pack.json');
+  }
   let real: string;
   try {
     real = await fs.promises.realpath(path.join(folder, MANIFEST_FILE));
