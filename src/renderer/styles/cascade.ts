@@ -346,6 +346,9 @@ import './ThemeDspControls.scss';
 import './ThemeControls.scss';
 // What is lit, in the plate's metal: over the marks' dress, so after it.
 import './ThemeLit.scss';
+// The theme's own numbers, titles and places' icons, over the sheets that
+// set each of them.
+import './ThemeHand.scss';
 // The corners and scrollbars a theme's panes take (`ThemeScrollCorners.scss`),
 // over the frame's panes and the window's own scrollbars. It reached the
 // window only through `App.tsx`, after this whole list; it is listed here,

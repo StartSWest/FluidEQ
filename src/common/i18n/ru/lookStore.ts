@@ -46,6 +46,7 @@ const lookStore = {
   'lookStore.part.colours': 'Цвета окна',
   'lookStore.part.surfaces': 'Текстуры окна',
   'lookStore.part.frame': 'Рамка окна',
+  'lookStore.part.hand': 'Собственные цифры, заголовки и значки',
   'lookStore.part.ornaments': 'Украшения окна',
   'lookStore.part.pet': 'Наряд для питомца',
   'lookStore.part.amp': 'Компактный плеер',

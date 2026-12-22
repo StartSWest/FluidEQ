@@ -203,6 +203,9 @@ const eq: Partial<Dictionary> = {
   'graph.backdropVeilHint':
     'Quelle part de la scène transparaît à travers les panneaux',
   'graph.sceneTint.brightness': 'Luminosité',
+  'graph.sceneTint.hand': 'Écriture du thème',
+  'graph.sceneTint.handHint':
+    'Les chiffres, les titres et les icônes que ce thème dessine à sa façon. Désactivé, ceux de FluidEQ restent.',
   'graph.sceneTint.seasonLights': 'Décorations de saison',
   'graph.sceneTint.seasonLightsHint':
     'Ce que ce thème accroche à la fenêtre pour la saison',

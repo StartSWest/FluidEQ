@@ -1,0 +1,125 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'theme' as *;
+
+// A WORN THEME'S OWN HAND: its numbers, its titles and its places' icons
+// (`common/lookPackHand.ts`), written by `themeHand/themeHandCss.ts` as the
+// faces and the pen read here. Each part is there only while the theme brings
+// it, and every size in it is the face's own: nothing below sets a font size,
+// a line height or a box, which is why nothing in the window moves for it.
+//
+// Not in the compact player, which wears a theme round it and stays as it is
+// inside (`data-amp` is there while it holds the window).
+
+:root {
+  // What a face is written over: the window's own letters for every
+  // character it does not have.
+  --font-ui: #{$font-ui};
+}
+
+// *** Numbers ****************************************************************
+
+:root[data-theme-hand~='numbers']:not([data-amp]) {
+  // Over the type a slider's panel prints its legends in as well
+  // (`ISliderPanel`): one letter to a theme.
+  .waveform-visualizer__peak,
+  .waveform-visualizer__loudness {
+    font-family: var(--hand-caption);
+  }
+
+  // Elbow to elbow there is no room for a larger figure than the window's.
+  .band-frequency-caption,
+  .band-gain-caption {
+    font-family: var(--hand-tight);
+  }
+
+  // Where there is, a figure half as large again in the box it always had, 18px
+  // tall and cut at its edge: standing on the small text's line its head was
+  // cut off, so it stands a pixel and a half lower. And it is not made larger
+  // twice: the least size small text may have on a screen at 100% was raised
+  // for the window's own letter, and this one is past it.
+  .bandWrapper:not(.bandWrapper--dense)
+    :is(.band-frequency-caption, .band-gain-caption) {
+    --type-floor: 0px;
+
+    height: 18px;
+    font-family: var(--hand-caption);
+    line-height: 21px;
+  }
+
+  // Its column is 95px: wider, the reading fell under the name and pushed
+  // the meter down.
+  .side-bar__reading {
+    font-family: var(--hand-tight);
+  }
+
+  // On a narrow bar the wave's own width is all there is, and a wider reading
+  // moved the preset's name beside it by 15px.
+  @container wave-meter (max-width: 300px) {
+    .waveform-visualizer__peak,
+    .waveform-visualizer__loudness {
+      font-family: var(--hand-tight);
+    }
+  }
+
+  .knob-readout__value {
+    font-family: var(--hand-dial);
+  }
+
+  // A unit is a word, and the k of its kHz one of its letters.
+  .knob-readout__unit {
+    font-family: var(--font-ui);
+  }
+}
+
+// *** Titles *****************************************************************
+
+// The panes' titles and an empty page's own: what is already set apart by
+// size. Never a label, a tab's word, a key or a price. In a language the face
+// cannot write the variables are not there, and the window's own is.
+:root[data-theme-hand~='titles']:not([data-amp]) {
+  .sidebar-section__title,
+  .remote-audio__bar h2 {
+    font-family: var(--hand-title, var(--font-ui));
+    // Room for a taller face's tails inside a box that cuts what leaves it;
+    // taken back outside, so the title stands where it did.
+    padding-block: 3px;
+    margin-block: -3px;
+  }
+
+  .library-empty h2,
+  .mic-empty__title,
+  .games-empty__title,
+  .karaoke-workspace__empty-copy h3 {
+    font-family: var(--hand-heading, var(--font-ui));
+  }
+}
+
+// *** The places' icons ******************************************************
+
+// The app's own drawings by another pen: whatever the pen, each still says
+// what it said. Its size is a scale, so the tab round it keeps its own.
+:root[data-theme-hand~='pen']:not([data-amp]) .place-icon {
+  stroke-width: var(--hand-pen, 1.7);
+  stroke-linecap: var(--hand-pen-end, round);
+  stroke-linejoin: var(--hand-pen-corner, round);
+  filter: var(--hand-pen-echo, none);
+  scale: var(--hand-icon-size, 1);
+}
+
+// The theme's own drawings, a strip of them seen through the tab's ink: in
+// the drawing's own box, one cell to a place.
+:root[data-theme-hand~='strip']:not([data-amp]) .place-icon {
+  background: currentColor;
+  mask: var(--hand-strip) var(--hand-cell) 50% / var(--hand-strip-width) 100%
+    no-repeat;
+  scale: var(--hand-icon-size, 1);
+
+  > * {
+    display: none;
+  }
+}

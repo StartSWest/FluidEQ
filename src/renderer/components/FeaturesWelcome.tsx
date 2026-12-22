@@ -13,6 +13,7 @@ import {
 } from 'common/features';
 import Chevron from '../icons/Chevron';
 import MenuIcon from '../icons/MenuIcon';
+import PlaceIcon from '../shell/PlaceIcon';
 import { WORKSPACE_PLACES } from '../shell/workspacePlaces';
 import { setFeaturesOff, useFeaturesOff } from '../utils/features';
 import { useTranslation } from '../utils/I18nContext';
@@ -95,14 +96,14 @@ const PresetCard = ({ preset }: { preset: TFeaturePreset }) => {
       </span>
       <span className="features-welcome__glyphs" aria-hidden="true">
         <span className="features-welcome__glyph is-fixed">
-          <MenuIcon name="layout" />
+          <PlaceIcon place="eq" />
         </span>
         {FEATURES.map((feature) => (
           <span
             key={feature}
             className={`features-welcome__glyph${goes.includes(feature) ? ' is-out' : ''}`}
           >
-            <MenuIcon name={WORKSPACE_PLACES[feature].icon} />
+            <PlaceIcon place={feature} />
           </span>
         ))}
       </span>
@@ -115,10 +116,10 @@ const EachRow = ({ feature }: { feature: TFeature }) => {
   const id = useId();
   const off = useFeaturesOff();
   const isOn = !off.includes(feature);
-  const { icon, label } = WORKSPACE_PLACES[feature];
+  const { label } = WORKSPACE_PLACES[feature];
   return (
     <div className={`features-welcome__row${isOn ? '' : ' is-off'}`}>
-      <MenuIcon name={icon} />
+      <PlaceIcon place={feature} />
       <label htmlFor={id}>
         <span className="features-welcome__row-name">{t(label)}</span>
         <span className="features-welcome__row-stops">

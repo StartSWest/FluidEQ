@@ -203,6 +203,9 @@ const eq: Partial<Dictionary> = {
   'graph.backdropVeil': 'Transparenz',
   'graph.backdropVeilHint': 'Wie viel von der Szene durch die Flächen scheint',
   'graph.sceneTint.brightness': 'Helligkeit',
+  'graph.sceneTint.hand': 'Schrift des Designs',
+  'graph.sceneTint.handHint':
+    'Die Zahlen, Titel und Symbole, die dieses Design auf seine Art zeichnet. Aus behält die von FluidEQ.',
   'graph.sceneTint.seasonLights': 'Saisonschmuck',
   'graph.sceneTint.seasonLightsHint':
     'Was dieses Design zur Jahreszeit ans Fenster hängt',

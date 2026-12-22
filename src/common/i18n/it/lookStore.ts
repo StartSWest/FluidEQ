@@ -46,6 +46,7 @@ const lookStore = {
   'lookStore.part.colours': 'Colori della finestra',
   'lookStore.part.surfaces': 'Texture della finestra',
   'lookStore.part.frame': 'Cornice della finestra',
+  'lookStore.part.hand': 'Numeri, titoli e icone propri',
   'lookStore.part.ornaments': 'Decorazioni della finestra',
   'lookStore.part.pet': 'Qualcosa da far indossare alla mascotte',
   'lookStore.part.amp': 'Lettore compatto',

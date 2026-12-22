@@ -44,6 +44,7 @@ const lookStore = {
   'lookStore.part.colours': 'विंडो के रंग',
   'lookStore.part.surfaces': 'विंडो की बनावट',
   'lookStore.part.frame': 'विंडो का फ्रेम',
+  'lookStore.part.hand': 'अपने अंक, शीर्षक और आइकन',
   'lookStore.part.ornaments': 'विंडो की सजावट',
   'lookStore.part.pet': 'पेट के पहनने की चीज़',
   'lookStore.part.amp': 'कॉम्पैक्ट प्लेयर',

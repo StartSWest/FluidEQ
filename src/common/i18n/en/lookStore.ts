@@ -49,6 +49,7 @@ const lookStore = {
   'lookStore.part.colours': 'Window colours',
   'lookStore.part.surfaces': 'Window textures',
   'lookStore.part.frame': 'Window frame',
+  'lookStore.part.hand': 'Its own numbers, titles and icons',
   'lookStore.part.ornaments': 'Window ornaments',
   'lookStore.part.pet': 'Something for the pet to wear',
   'lookStore.part.amp': 'Compact player',

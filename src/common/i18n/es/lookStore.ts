@@ -47,6 +47,7 @@ const lookStore = {
   'lookStore.part.colours': 'Colores de la ventana',
   'lookStore.part.surfaces': 'Texturas de la ventana',
   'lookStore.part.frame': 'Marco de la ventana',
+  'lookStore.part.hand': 'Números, títulos e iconos propios',
   'lookStore.part.ornaments': 'Adornos de la ventana',
   'lookStore.part.pet': 'Algo que ponerle a la mascota',
   'lookStore.part.amp': 'Reproductor compacto',

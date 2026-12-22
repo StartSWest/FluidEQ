@@ -177,6 +177,9 @@ const eq = {
   'graph.backdropVeil': '투명성',
   'graph.backdropVeilHint': '패널을 통해 표시되는 장면의 양',
   'graph.sceneTint.brightness': '밝기',
+  'graph.sceneTint.hand': '테마 글씨',
+  'graph.sceneTint.handHint':
+    '이 테마가 고유하게 그리는 숫자, 제목, 아이콘입니다. 끄면 FluidEQ의 것을 유지합니다.',
   'graph.sceneTint.seasonLights': '계절 장식',
   'graph.sceneTint.seasonLightsHint': '이 테마가 계절에 맞춰 창에 다는 장식',
   'graph.sceneTint.appIcon': '앱 아이콘에 색조 적용',

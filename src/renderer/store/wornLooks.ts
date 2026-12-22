@@ -66,6 +66,7 @@ import drawThemeFrame from './wornFrame';
 import drawThemeOrnaments from './wornOrnaments';
 import { ornamentsFor, watchSeasonLights } from './seasonLights';
 import { wearOwnColoursNow } from '../utils/ownWindowNow';
+import drawThemeHand, { watchThemeHand } from '../themeHand/wornHand';
 import { takePackPictures } from './packPictureUrls';
 import {
   defaultThemeId,
@@ -293,6 +294,7 @@ const drawSurfaces = () => {
   drawThemeControls(pack);
   drawThemeFrame(pack);
   drawThemeOrnaments(ornamentsFor(pack));
+  drawThemeHand(pack);
 };
 
 // The theme's grounds follow the Store with its side of Brightness
@@ -301,6 +303,8 @@ watchLookStore(drawRack);
 drawRack();
 // The lights the default theme wears at Christmas, switched on or off.
 watchSeasonLights(drawSurfaces);
+// The theme's own letter, likewise.
+watchThemeHand(drawSurfaces);
 
 /** Wears a rack skin the account has, or the bare cards. */
 export const wearRackSkin = (id: string | undefined) => {

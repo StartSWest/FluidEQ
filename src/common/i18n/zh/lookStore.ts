@@ -41,6 +41,7 @@ const lookStore = {
   'lookStore.part.colours': '窗口颜色',
   'lookStore.part.surfaces': '窗口纹理',
   'lookStore.part.frame': '窗口边框',
+  'lookStore.part.hand': '自有的数字、标题和图标',
   'lookStore.part.ornaments': '窗口装饰',
   'lookStore.part.pet': '宠物配饰',
   'lookStore.part.amp': '迷你播放器',

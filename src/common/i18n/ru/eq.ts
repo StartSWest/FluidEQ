@@ -200,6 +200,9 @@ const eq: Partial<Dictionary> = {
   'graph.backdropVeil': 'Прозрачность',
   'graph.backdropVeilHint': 'Насколько сцена видна сквозь панели',
   'graph.sceneTint.brightness': 'Яркость',
+  'graph.sceneTint.hand': 'Шрифт темы',
+  'graph.sceneTint.handHint':
+    'Цифры, заголовки и значки, которые эта тема рисует по-своему. Если выключено, они остаются такими, как в FluidEQ.',
   'graph.sceneTint.seasonLights': 'Сезонные украшения',
   'graph.sceneTint.seasonLightsHint':
     'То, что эта тема вешает на окно по сезону',

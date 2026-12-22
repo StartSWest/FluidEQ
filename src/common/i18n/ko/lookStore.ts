@@ -42,6 +42,7 @@ const lookStore = {
   'lookStore.part.colours': '창 색상',
   'lookStore.part.surfaces': '창 질감',
   'lookStore.part.frame': '창 프레임',
+  'lookStore.part.hand': '고유한 숫자, 제목, 아이콘',
   'lookStore.part.ornaments': '창 장식',
   'lookStore.part.pet': '마스코트 소품',
   'lookStore.part.amp': '컴팩트 플레이어',

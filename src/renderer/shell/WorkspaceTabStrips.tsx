@@ -21,13 +21,13 @@ import type { ReactNode } from 'react';
 import { isAccountConfigured } from 'common/accountConfig';
 import WorkspaceTabStrip from '../components/WorkspaceTabStrip';
 import { useSoundingGame } from '../games/useGameSound';
-import MenuIcon from '../icons/MenuIcon';
 import { useTranslation } from '../utils/I18nContext';
 import { usePlaceOn } from '../utils/features';
 import type { TTitlebarPlace } from '../utils/titlebarPlaces';
 import useMediaQuery from '../utils/useMediaQuery';
 import type { TWorkspaceTab } from '../workspaceTabs';
 import { isEqGroupTab, MEDIA_TAB_ONE_WORD_QUERY } from './workspaceGroups';
+import PlaceIcon from './PlaceIcon';
 import { WORKSPACE_PLACES } from './workspacePlaces';
 
 /**
@@ -71,7 +71,7 @@ interface IPlaceTabProps {
 const PlaceTab = ({ place, nav, shown, children }: IPlaceTabProps) => {
   const { t } = useTranslation();
   const { activeTab, onSelect, onApproach } = nav;
-  const { icon, label } = WORKSPACE_PLACES[place];
+  const { label } = WORKSPACE_PLACES[place];
   const active = activeTab === place;
   const isOn = usePlaceOn(place);
   // Switched off in the main menu: no tab, and the bar closes up around it.
@@ -90,7 +90,7 @@ const PlaceTab = ({ place, nav, shown, children }: IPlaceTabProps) => {
       onPointerEnter={() => onApproach(place)}
       onFocus={() => onApproach(place)}
     >
-      <MenuIcon name={icon} />
+      <PlaceIcon place={place} />
       <span className="workspace-tab__label">{shown ?? t(label)}</span>
       {children}
     </button>
@@ -161,7 +161,7 @@ export const WorkspaceTabsLeft = ({
         onPointerEnter={() => onApproach(lastEqTab)}
         onFocus={() => onApproach(lastEqTab)}
       >
-        <MenuIcon name="layout" />
+        <PlaceIcon place="eq" />
         <span className="workspace-tab__label">{t('tabs.eq')}</span>
       </button>
     </WorkspaceTabStrip>

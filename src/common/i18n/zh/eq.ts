@@ -185,6 +185,9 @@ const eq: Partial<Dictionary> = {
   'graph.backdropVeil': '透明度',
   'graph.backdropVeilHint': '透过面板能看到多少场景',
   'graph.sceneTint.brightness': '亮度',
+  'graph.sceneTint.hand': '主题字体',
+  'graph.sceneTint.handHint':
+    '此主题以自己的方式绘制的数字、标题和图标。关闭时保留 FluidEQ 原来的样式。',
   'graph.sceneTint.seasonLights': '季节装饰',
   'graph.sceneTint.seasonLightsHint': '此主题为应景而挂在窗口上的装饰',
   'graph.sceneTint.appIcon': '为应用图标着色',

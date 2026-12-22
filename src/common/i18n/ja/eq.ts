@@ -197,6 +197,9 @@ const eq: Partial<Dictionary> = {
   'graph.backdropVeil': '透明度',
   'graph.backdropVeilHint': 'パネル越しにシーンがどれだけ見えるか',
   'graph.sceneTint.brightness': '明るさ',
+  'graph.sceneTint.hand': 'テーマの文字',
+  'graph.sceneTint.handHint':
+    'このテーマが独自に描く数字、見出し、アイコン。オフにすると FluidEQ 本来のものになります。',
   'graph.sceneTint.seasonLights': '季節の飾り',
   'graph.sceneTint.seasonLightsHint':
     'このテーマが季節に合わせてウィンドウに飾るもの',

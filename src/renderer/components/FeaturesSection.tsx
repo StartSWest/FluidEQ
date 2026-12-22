@@ -14,6 +14,7 @@ import {
 } from 'common/features';
 import type { TranslationKey } from 'common/i18n/en';
 import MenuIcon from '../icons/MenuIcon';
+import PlaceIcon from '../shell/PlaceIcon';
 import { WORKSPACE_PLACES } from '../shell/workspacePlaces';
 import { setFeaturesOff, useFeaturesOff } from '../utils/features';
 import { useTranslation } from '../utils/I18nContext';
@@ -61,12 +62,12 @@ const FeatureRow = ({
   const { t } = useTranslation();
   const id = useId();
   const isOn = !off.includes(feature);
-  const { icon, label } = WORKSPACE_PLACES[feature];
+  const { label } = WORKSPACE_PLACES[feature];
   const name = t(label);
   return (
     <div className="menu-preference" title={t(FEATURE_STOPS[feature])}>
-      <MenuIcon
-        name={icon}
+      <PlaceIcon
+        place={feature}
         className={`menu-preference__icon features-menu__glyph${isOn ? '' : ' is-off'}`}
       />
       <label

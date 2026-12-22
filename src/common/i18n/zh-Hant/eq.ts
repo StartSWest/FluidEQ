@@ -168,6 +168,9 @@ const eq = {
   'graph.backdropVeil': '透明度',
   'graph.backdropVeilHint': '場景透過面板顯示了多少內容',
   'graph.sceneTint.brightness': '亮度',
+  'graph.sceneTint.hand': '主題字體',
+  'graph.sceneTint.handHint':
+    '此主題以自己的方式繪製的數字、標題和圖示。關閉時保留 FluidEQ 原來的樣式。',
   'graph.sceneTint.seasonLights': '季節裝飾',
   'graph.sceneTint.seasonLightsHint': '此主題為應景而掛在視窗上的裝飾',
   'graph.sceneTint.appIcon': '給應用程式圖示著色',

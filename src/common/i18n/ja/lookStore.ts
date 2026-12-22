@@ -42,6 +42,7 @@ const lookStore = {
   'lookStore.part.colours': 'ウィンドウの色',
   'lookStore.part.surfaces': 'ウィンドウのテクスチャ',
   'lookStore.part.frame': 'ウィンドウの枠',
+  'lookStore.part.hand': '独自の数字、見出し、アイコン',
   'lookStore.part.ornaments': 'ウィンドウの飾り',
   'lookStore.part.pet': 'ペットの小物',
   'lookStore.part.amp': 'コンパクトプレーヤー',

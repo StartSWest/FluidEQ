@@ -63,6 +63,25 @@ OFL-1.1-LICENSE.txt beside this notice, and none has a Reserved Font Name.
   Oswald          Copyright 2016 The Oswald Project Authors
                   (https://github.com/googlefonts/OswaldFont)
 
+A theme's numbers and titles, in the window
+-------------------------------------------
+Faces a FluidEQ theme may write with. Each is used under the SIL Open Font
+License, Version 1.1, included as OFL-1.1-LICENSE.txt beside this notice.
+
+  VT323           Copyright 2011, The VT323 Project Authors
+                  (peter.hull@oikoi.com)
+  Zen Antique     Copyright 2021 The Zen Antique Project Authors
+                  (https://github.com/googlefonts/zen-antique)
+  Jost            Copyright 2020 The Jost Project Authors
+                  (https://github.com/indestructible-type/Jost)
+
+Modified for FluidEQ, so that every digit is as wide as the next, and named
+apart from the faces they were made from:
+
+  FluidEQ Brush Figures   from Zen Antique, above
+  FluidEQ Manuscript      from Caudex Bold, Copyright (c) 2011, Hjort Nidudsson
+                          (http://caudex.sf.net), with Reserved Font Name Caudex
+
 
 Karaoke Maker and Denoise models
 --------------------------------

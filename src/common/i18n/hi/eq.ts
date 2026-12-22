@@ -196,6 +196,9 @@ const eq: Partial<Dictionary> = {
   'graph.backdropVeil': 'पारदर्शिता',
   'graph.backdropVeilHint': 'पैनलों के पार सीन कितना दिखे',
   'graph.sceneTint.brightness': 'चमक',
+  'graph.sceneTint.hand': 'थीम की लिखावट',
+  'graph.sceneTint.handHint':
+    'वे अंक, शीर्षक और आइकन जिन्हें यह थीम अपने ढंग से बनाती है। बंद होने पर FluidEQ के अपने रहते हैं।',
   'graph.sceneTint.seasonLights': 'मौसमी सजावट',
   'graph.sceneTint.seasonLightsHint':
     'यह थीम मौसम के हिसाब से विंडो पर जो टाँगती है',
