@@ -29,6 +29,10 @@ export const OUTSIDE_ORNAMENTS_CHANNEL = 'outside-ornaments';
  * is on a dialog's edge stands outside the dialog. `graph-top` hangs from
  * the top of the EQ's graph, under its scale and its curves. An
  * outside or a dialog's string may run past the corners.
+ *
+ * `header-foot` hangs from the title bar and `bar-top` stands on the transport
+ * bar; `side-top` and `sound-top` stand on the two side panes, as `pane-top`
+ * does on the page's.
  */
 export const ORNAMENT_EDGES = [
   'outside-top',
@@ -38,8 +42,27 @@ export const ORNAMENT_EDGES = [
   'graph-top',
   'dialog-top',
   'dialog-foot',
+  'header-foot',
+  'bar-top',
+  'side-top',
+  'sound-top',
+  'outside-left',
+  'outside-right',
+  'pane-left',
+  'pane-right',
 ] as const;
 export type TOrnamentEdge = (typeof ORNAMENT_EDGES)[number];
+
+/**
+ * The edges that run down a side: along these a tile's height is what is
+ * repeated, and its width how far it stands out.
+ */
+export const UPRIGHT_EDGES: readonly TOrnamentEdge[] = [
+  'outside-left',
+  'outside-right',
+  'pane-left',
+  'pane-right',
+];
 
 /** The corners one picture is centred on. */
 export const ORNAMENT_CORNERS = [
@@ -53,12 +76,17 @@ export const ORNAMENT_CORNERS = [
   'dialog-top-right',
   'dialog-foot-left',
   'dialog-foot-right',
+  'pane-foot-left',
+  'pane-foot-right',
+  'bar-top-left',
+  'bar-top-right',
 ] as const;
 export type TOrnamentCorner = (typeof ORNAMENT_CORNERS)[number];
 export type TOrnamentPlace = TOrnamentEdge | TOrnamentCorner;
 
 /**
- * How tall an ornament may stand at each place, px. The window's top and the
+ * How tall an ornament may stand at each place, px; on an upright edge, how
+ * wide. The window's top and the
  * pane's have only the bare strip between the window's edge, the title bar's
  * words and the page: at its shortest the bar is 56px and its words start
  * 18px down.
@@ -71,6 +99,14 @@ export const ORNAMENT_MAX_HEIGHT: Record<TOrnamentPlace, number> = {
   'graph-top': 48,
   'dialog-top': 48,
   'dialog-foot': 48,
+  'header-foot': 16,
+  'bar-top': 16,
+  'side-top': 16,
+  'sound-top': 16,
+  'outside-left': 56,
+  'outside-right': 56,
+  'pane-left': 16,
+  'pane-right': 16,
   'outside-top-left': 64,
   'outside-top-right': 64,
   'outside-foot-left': 64,
@@ -81,6 +117,10 @@ export const ORNAMENT_MAX_HEIGHT: Record<TOrnamentPlace, number> = {
   'dialog-top-right': 48,
   'dialog-foot-left': 48,
   'dialog-foot-right': 48,
+  'pane-foot-left': 32,
+  'pane-foot-right': 32,
+  'bar-top-left': 32,
+  'bar-top-right': 32,
 };
 
 /**
@@ -178,6 +218,9 @@ const pairIn = (
 export const isOrnamentEdge = (place: TOrnamentPlace): place is TOrnamentEdge =>
   ORNAMENT_EDGES.some((edge) => edge === place);
 
+export const isUprightEdge = (place: TOrnamentPlace): boolean =>
+  UPRIGHT_EDGES.some((edge) => edge === place);
+
 /** Outside the window, on the desktop round it. */
 export const isOutsideOrnament = ({ place }: Pick<IOrnament, 'place'>) =>
   place.startsWith('outside-');
@@ -206,12 +249,19 @@ const parseOrnament = (
   const limits = ORNAMENT_LIMITS;
   const isEdge = isOrnamentEdge(place);
   const tallest = ORNAMENT_MAX_HEIGHT[place];
+  // Along its edge a tile is as long as it likes; across it, and both ways on
+  // a corner, it is held to the place.
+  const isUpright = isUprightEdge(place);
   const width = numberIn(
     value.width,
     limits.size,
-    isEdge ? limits.tile : tallest,
+    isEdge && !isUpright ? limits.tile : tallest,
   );
-  const height = numberIn(value.height, limits.size, tallest);
+  const height = numberIn(
+    value.height,
+    limits.size,
+    isUpright ? limits.tile : tallest,
+  );
   // A side of the window this app does not know is a window it cannot name:
   // drawn on both, snow made for a white window would stand on a black one.
   const side =

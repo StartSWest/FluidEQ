@@ -12,6 +12,7 @@ import {
   ORNAMENT_CORNERS,
   ORNAMENT_EDGES,
   ORNAMENT_MAX_HEIGHT,
+  isUprightEdge,
 } from 'common/lookPackOrnaments';
 import { packOf, themeFile } from '../../utils/lookPackKit';
 
@@ -43,11 +44,17 @@ describe('a theme’s ornaments, as the app reads them', () => {
   });
 
   it.each([...ORNAMENT_EDGES, ...ORNAMENT_CORNERS])(
-    'holds %s to its height, over which it is dropped',
+    'holds %s to how far it may stand out, over which it is dropped',
     (place) => {
       const tallest = ORNAMENT_MAX_HEIGHT[place];
-      const at = (height: number) =>
-        ornamentsOf({ place, picture: 'grain', width: 16, height });
+      // Down a side it is the width that stands out.
+      const at = (out: number) =>
+        ornamentsOf({
+          place,
+          picture: 'grain',
+          width: isUprightEdge(place) ? out : 16,
+          height: isUprightEdge(place) ? 16 : out,
+        });
       expect(at(tallest)).toHaveLength(1);
       expect(at(tallest + 1)).toBeUndefined();
     },

@@ -207,7 +207,8 @@ const drawThemeSurfaces = () => {
     pack?.theme?.surfaces ||
     pack?.theme?.amp ||
     pack?.theme?.sides ||
-    pack?.theme?.paper
+    pack?.theme?.paper ||
+    pack?.theme?.words
       ? pack.theme
       : undefined;
   const next = pack && surfaces ? `${pack.id}@${pack.version}` : undefined;

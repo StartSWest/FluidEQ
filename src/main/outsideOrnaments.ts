@@ -21,12 +21,13 @@ import {
 /**
  * LIGHTS OUTSIDE THE WINDOW (Ivan, 2026-12-20: "if I want to put lights or
  * snow outside the windows themes should be able to do so"). Windows clips a
- * window to its own rectangle, so what stands outside is drawn by two see-
- * through strips of the app's own, one along the window's top and one along
- * its foot, which belong to it: they lie over it and nothing else, go down to
- * the taskbar with it, and take no press, no focus and no place in Alt+Tab.
+ * window to its own rectangle, so what stands outside is drawn by see-through
+ * strips of the app's own, one along each side of the window that has
+ * something on it, which belong to it: they lie over it and nothing else, go
+ * down to the taskbar with it, and take no press, no focus and no place in
+ * Alt+Tab.
  *
- * Two strips and not one sheet round the window: a sheet would lay a second
+ * Strips and not one sheet round the window: a sheet would lay a second
  * full-size surface over the app for the screen to blend every frame.
  *
  * Only while the window stands free. Filling the screen it has no outside,
@@ -165,7 +166,7 @@ export const createOutsideOrnaments = (
     return strip;
   };
 
-  /** Both strips to where the window is and what it wears, or gone. */
+  /** Every strip to where the window is and what it wears, or gone. */
   function place() {
     const main = getMainWindow();
     const live = main && !main.isDestroyed() ? main : undefined;

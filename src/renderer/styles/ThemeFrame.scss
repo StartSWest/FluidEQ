@@ -143,7 +143,7 @@ $shell: '#{$framed} .app-workspace:not(.is-app-full)';
   bottom: $pane-foot;
   box-sizing: border-box;
   @include pane-rim(var(--plate-edge, #{$card-edge}));
-  border-radius: $frame-radius;
+  @include pane-corners;
   // The theme's seam, inside the pane's edge as it is inside the plate's;
   // transparent draws nothing.
   outline: 1px dashed var(--plate-stitch, transparent);
@@ -379,6 +379,47 @@ $rack-page: ':has(> .middle-content > .workspace-tab-panel--dsp > .workspace-tab
 $off-plate: '#{$framed}:not(.is-scene-column) .app-workspace:not(.is-app-full) > .center-workspace:not(.is-graph-full):not(#{$eq-page}):not(#{$rack-page})';
 $off-plate-fitted: ':root[data-theme-plate][data-frame-fitting]:not(.is-scene-column) .app-workspace:not(.is-app-full) > .center-workspace:not(.is-graph-full):not(#{$eq-page}):not(#{$rack-page})';
 
+// INSIDE A DRAWN FRAME (`rim.frame`) the page fills what the band leaves of its
+// pane: its own edge, which has no colour, is as wide as the band. Not every
+// page keeps clear of a seam, as those on the plate do: the Plus page's list
+// ran under the gold. One that does keeps no more for a seam that is not
+// there. The graph's card under the page, or over it, meets it at the line
+// they always shared.
+$off-plate-drawn: ':root[data-theme-plate][data-frame-drawn]:not(.is-scene-column) .app-workspace:not(.is-app-full) > .center-workspace:not(.is-graph-full):not(#{$eq-page}):not(#{$rack-page})';
+
+#{$off-plate-drawn} {
+  --frame-band: var(--pane-frame-width, 1px);
+
+  > .middle-content > :is(.workspace-tab-panel, .workspace-tab-panel--video),
+  > .middle-content > .workspace-tab-panel--community > .community--plus,
+  > .graph-wrapper {
+    --plate-seam-room: 0px;
+    border-width: var(--frame-band);
+  }
+
+  &:has(> .graph-wrapper):not(.is-graph-first) {
+    > .middle-content > :is(.workspace-tab-panel, .workspace-tab-panel--video),
+    > .middle-content > .workspace-tab-panel--community > .community--plus {
+      border-bottom-width: 1px;
+    }
+
+    > .graph-wrapper {
+      border-top-width: 1px;
+    }
+  }
+
+  &.is-graph-first:has(> .graph-wrapper) {
+    > .middle-content > :is(.workspace-tab-panel, .workspace-tab-panel--video),
+    > .middle-content > .workspace-tab-panel--community > .community--plus {
+      border-top-width: 1px;
+    }
+
+    > .graph-wrapper {
+      border-bottom-width: 1px;
+    }
+  }
+}
+
 #{$off-plate} {
   // THE PAGE FILLS ITS PANE, AND THE SEAM IS STITCHED OVER IT (Ivan,
   // 2026-12-15, the Library in Velvet lounge: "inside the centre pane there
@@ -422,7 +463,7 @@ $off-plate-fitted: ':root[data-theme-plate][data-frame-fitting]:not(.is-scene-co
     left: var(--frame-half);
     box-sizing: border-box;
     @include pane-rim(var(--plate-edge, #{$card-edge}));
-    border-radius: $frame-radius;
+    @include pane-corners;
     background: none;
     outline: 1px dashed var(--plate-stitch, transparent);
     outline-offset: -7px;
@@ -462,29 +503,29 @@ $off-plate-fitted: ':root[data-theme-plate][data-frame-fitting]:not(.is-scene-co
   // over it) shares the pane's corners with it.
   > .middle-content > :is(.workspace-tab-panel, .workspace-tab-panel--video),
   > .middle-content > .workspace-tab-panel--community > .community--plus {
-    border-radius: $frame-radius;
+    @include pane-corners;
   }
 
   &:has(> .graph-wrapper):not(.is-graph-first) > .middle-content {
     > :is(.workspace-tab-panel, .workspace-tab-panel--video),
     > .workspace-tab-panel--community > .community--plus {
-      border-radius: $frame-radius $frame-radius 0 0;
+      @include pane-corners($frame-radius $frame-radius 0 0);
     }
   }
 
   &.is-graph-first:has(> .graph-wrapper) > .middle-content {
     > :is(.workspace-tab-panel, .workspace-tab-panel--video),
     > .workspace-tab-panel--community > .community--plus {
-      border-radius: 0 0 $frame-radius $frame-radius;
+      @include pane-corners(0 0 $frame-radius $frame-radius);
     }
   }
 
   &:not(.is-graph-first) > .graph-wrapper {
-    border-radius: 0 0 $frame-radius $frame-radius;
+    @include pane-corners(0 0 $frame-radius $frame-radius);
   }
 
   &.is-graph-first > .graph-wrapper {
-    border-radius: $frame-radius $frame-radius 0 0;
+    @include pane-corners($frame-radius $frame-radius 0 0);
   }
 
   // Between the page and the graph's card under it, the theme's rule, as on
@@ -554,7 +595,7 @@ $off-plate-fitted: ':root[data-theme-plate][data-frame-fitting]:not(.is-scene-co
   > .center-workspace:not(.is-graph-full)#{$rack-page}
   > .graph-wrapper {
   background: var(--plate-skin, none), var(--plate-base, #{$surface-base});
-  border-radius: 0 0 $frame-radius $frame-radius;
+  @include pane-corners(0 0 $frame-radius $frame-radius);
   background-clip: padding-box;
 }
 
@@ -562,7 +603,7 @@ $off-plate-fitted: ':root[data-theme-plate][data-frame-fitting]:not(.is-scene-co
   .app-workspace
   > .center-workspace.is-graph-first:not(.is-graph-full)#{$rack-page}
   > .graph-wrapper {
-  border-radius: $frame-radius $frame-radius 0 0;
+  @include pane-corners($frame-radius $frame-radius 0 0);
 }
 
 // *** Joined, and one surface ***********************************************

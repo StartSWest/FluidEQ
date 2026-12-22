@@ -5,7 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import type { CSSProperties } from 'react';
-import { isOrnamentEdge } from '../../common/lookPackOrnaments';
+import { isOrnamentEdge, isUprightEdge } from '../../common/lookPackOrnaments';
 import type { IDrawnOrnament } from '../store/wornOrnaments';
 
 /** The custom properties `ThemeOrnaments.scss` places an ornament by. */
@@ -43,6 +43,7 @@ export default function Ornament({
     <span
       className={`theme-ornament theme-ornament--${isOrnamentEdge(ornament.place) ? 'edge' : 'corner'}`}
       data-place={ornament.place}
+      data-upright={isUprightEdge(ornament.place) || undefined}
       data-window={ornament.window}
       data-yields={yieldsToOutside || undefined}
       style={style}

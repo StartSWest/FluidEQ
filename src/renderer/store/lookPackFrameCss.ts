@@ -14,8 +14,9 @@ import {
   type TPagePaint,
 } from '../../common/lookPackFrame';
 import type { TSurfaceLayer } from '../../common/lookPack';
+import type { TCornerShape } from '../../common/lookPackRim';
 import { lookColourCss, type TLookColour } from '../../common/lookPackColour';
-import { surfaceLayerCss } from './lookPackCss';
+import { surfaceLayerCss } from './surfaceLayerCss';
 import { luminance, parseCssColour, rgbToLab, toLinear } from '../utils/oklab';
 
 /**
@@ -276,6 +277,13 @@ const shapeLines = (
   return lines;
 };
 
+/** A pack's corner as CSS names it (`corner-shape`). */
+const CORNER_CSS: Record<Exclude<TCornerShape, 'round'>, string> = {
+  cut: 'bevel',
+  notch: 'notch',
+  scoop: 'scoop',
+};
+
 /**
  * How the panes stand: the gap the frame's sheets read (`ThemeFrame.scss`,
  * the side panes' places, the centre's, the bars made panes, the panes'
@@ -294,6 +302,10 @@ const layoutLines = (frame: IThemeFrame): TLine[] => {
       ['--frame-gap', px(layout.gap)],
       ['--frame-half', px(layout.gap / 2)],
     );
+  }
+  // A joined theme's panes are square, and have no corner to cut.
+  if (layout.corner !== undefined && layout.gap !== 0) {
+    lines.push(['--frame-corner', CORNER_CSS[layout.corner]]);
   }
   if (layout.gap === 0) {
     lines.push(
@@ -323,6 +335,54 @@ const block = (selector: string, lines: TLine[]): string[] =>
         `${selector} { ${lines.map(([name, value]) => `${name}: ${value};`).join(' ')} }`,
       ];
 
+/** What a pane's own padding leaves between its edge and what stands on it. */
+const RIM_ROOM = 2;
+/** The least clear space between a drawn frame's band and a word. */
+const FRAME_CLEAR = 3;
+/** The least share of the seam's room any pane keeps (`ThemeFrame.scss`). */
+const LEAST_SEAM_SHARE = 0.7;
+
+/**
+ * The frame drawn round every pane (`IDrawnFrame`), for each window ink: the
+ * border image the rim draws (`pane-rim`, `_framePanes.scss`), and its room.
+ *
+ * Its room is the seam's. Everything on a pane already keeps clear of a
+ * stitched seam (`--plate-seam-room`), in every page, so a frame asks for the
+ * same room and as much of it as its band is wide; the seam itself, which
+ * would be stitched along the band, is not drawn. Its sides past the band are
+ * see-through and its corners come in as far as the pane's own corner leaves
+ * room.
+ */
+const drawnFrameLines = (
+  frame: IThemeFrame,
+  pictures: Record<string, string>,
+  side: 'dark' | 'light',
+): TLine[] => {
+  const drawn = frame.rim?.frame;
+  const name =
+    side === 'light' ? (drawn?.light ?? drawn?.picture) : drawn?.picture;
+  const data = name === undefined ? undefined : pictures[name];
+  if (!drawn || data === undefined) {
+    return [];
+  }
+  const room = Math.max(
+    Math.ceil((drawn.width - RIM_ROOM + FRAME_CLEAR) / LEAST_SEAM_SHARE),
+    // The side bar shares it between its two sides.
+    2 * drawn.width,
+  );
+  return [
+    [
+      '--pane-frame',
+      `url("${data}") ${drawn.slice} / ${px(drawn.reach)} / 0 ${drawn.repeat}`,
+    ],
+    ['--pane-frame-width', px(drawn.width)],
+    ['--pane-frame-reach', px(drawn.reach)],
+    ['--pane-fitting', 'none'],
+    ['--plate-seam-room', px(room)],
+    ['--plate-stitch', 'transparent'],
+  ];
+};
+
 /** The whole sheet for one worn theme's frame. */
 export const themeFrameCss = (
   frame: IThemeFrame,
@@ -346,6 +406,15 @@ export const themeFrameCss = (
     // Over the frame's own defaults, which stand on the same root
     // (`ThemeFrame.scss`), whatever order the sheets come in.
     ...block(':root[data-theme-frame][data-theme-plate]', layoutLines(frame)),
+    // Over the plate's own seam, which its sheet writes for each window ink.
+    ...block(
+      ":root[data-theme-frame][data-theme-plate]:not([data-window-ink='dark'])",
+      drawnFrameLines(frame, pictures, 'dark'),
+    ),
+    ...block(
+      ":root[data-theme-frame][data-theme-plate][data-window-ink='dark']",
+      drawnFrameLines(frame, pictures, 'light'),
+    ),
     // The band in the tint while the sliders wear the app's texture
     // (`tintedPageBand`), each window ink its own side's, a step more
     // particular than the sides above.
@@ -408,6 +477,9 @@ export const themeFrameAttributes = (
   }
   if (frame.rim || frame.dark?.rim || frame.light?.rim) {
     attributes.frameRim = frame.rim?.style ?? 'line';
+    if (frame.rim?.frame) {
+      attributes.frameDrawn = '';
+    }
     if (frame.rim?.fitting) {
       attributes.frameFitting = '';
     }

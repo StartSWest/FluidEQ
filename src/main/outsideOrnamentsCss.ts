@@ -4,10 +4,14 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { isOrnamentEdge, type IOrnament } from '../common/lookPackOrnaments';
+import {
+  isOrnamentEdge,
+  isUprightEdge,
+  type IOrnament,
+} from '../common/lookPackOrnaments';
 
-/** The two strips that stand along the window, one over its top, one at its foot. */
-export const OUTSIDE_SIDES = ['top', 'foot'] as const;
+/** The strips that stand along the window, one on each side of it that has something. */
+export const OUTSIDE_SIDES = ['top', 'foot', 'left', 'right'] as const;
 export type TOutsideSide = (typeof OUTSIDE_SIDES)[number];
 
 /**
@@ -38,6 +42,14 @@ export const stripBounds = (
 ): IBox => {
   const reach = Math.round(OUTSIDE_REACH * zoom);
   const over = Math.round(OUTSIDE_OVER * zoom);
+  if (side === 'left' || side === 'right') {
+    return {
+      x: side === 'left' ? window.x - reach : window.x + window.width - over,
+      y: window.y - reach,
+      width: reach + over,
+      height: window.height + reach * 2,
+    };
+  }
   return {
     x: window.x - reach,
     y: side === 'top' ? window.y - reach : window.y + window.height - over,
@@ -50,6 +62,10 @@ const placeCss = (ornament: IOrnament, side: TOutsideSide): string => {
   const { width, height, overlap = 0, past = 0, at = [0, 0] } = ornament;
   if (isOrnamentEdge(ornament.place)) {
     const end = OUTSIDE_REACH - past;
+    if (side === 'left' || side === 'right') {
+      const down = `top: ${end}px; bottom: ${end}px; width: ${width}px;`;
+      return `${down} ${side === 'left' ? 'right' : 'left'}: ${OUTSIDE_OVER - overlap}px;`;
+    }
     const across = `left: ${end}px; right: ${end}px; height: ${height}px;`;
     return side === 'top'
       ? `${across} bottom: ${OUTSIDE_OVER - overlap}px;`
@@ -81,10 +97,11 @@ export const outsideOrnamentsCss = (
       .flatMap((ornament, index) => {
         const nth = `i:nth-of-type(${index + 1})`;
         const { width, height } = ornament;
-        const repeat = isOrnamentEdge(ornament.place)
-          ? // Whole tiles from end to end, as on a dialog (`ThemeOrnaments.scss`).
-            'round no-repeat'
-          : 'no-repeat';
+        // Whole tiles from end to end, as on a dialog (`ThemeOrnaments.scss`).
+        const along = isUprightEdge(ornament.place)
+          ? 'no-repeat round'
+          : 'round no-repeat';
+        const repeat = isOrnamentEdge(ornament.place) ? along : 'no-repeat';
         return [
           `${nth} { display: block; ${placeCss(ornament, side)} }`,
           ...[ornament.picture, ...(ornament.lights ?? [])].map(

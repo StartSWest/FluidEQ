@@ -69,8 +69,11 @@ $window-keys-room: 8px;
   position: absolute;
   z-index: -1;
   box-sizing: border-box;
+  // A bar is as low as its words: a drawn frame's band would run under them.
+  --pane-frame: none;
+  --pane-frame-width: 1px;
   @include pane-rim(var(--plate-edge, #{$card-edge}));
-  border-radius: $frame-radius;
+  @include pane-corners;
   @include rail-ground($name);
   outline: 1px dashed var(--plate-stitch, transparent);
   outline-offset: -7px;

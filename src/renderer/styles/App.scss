@@ -4118,6 +4118,19 @@ $sound-pane-key-top: 13px;
   );
 }
 
+// And of a drawn frame: its corner, which comes further in than its band, and
+// the band itself, which is wider than the room over the key.
+:root[data-frame-drawn] .right-content.is-shown .right-content__head {
+  height: calc(
+    #{$sound-pane-key-top} + #{$sound-pane-fold} + var(--pane-frame-width, 0px)
+  );
+  padding-top: calc(#{$sound-pane-key-top} + var(--pane-frame-width, 0px));
+  padding-left: calc(
+    #{$sound-pane-fold-inset} +
+      var(--pane-frame-reach, 0px) - var(--pane-frame-width, 0px)
+  );
+}
+
 // A quiet square, the Plus rail's own fold button in shape: the panel glyph,
 // its arrow pointing the way the panel will go.
 .right-content__fold {

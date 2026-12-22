@@ -121,7 +121,10 @@ $picture-accent-light: color-mix(
   border: 1px solid dress(field-edge, $edge-rest);
   // Never rounder than a worn theme's own corner (`theme-corner`,
   // `_themeTokens.scss`): a capsule mark's half-height field is a pill.
-  border-radius: min(dress(field-radius, $radius-xs), var(--theme-corner, 999px));
+  border-radius: min(
+    dress(field-radius, $radius-xs),
+    var(--theme-corner, 999px)
+  );
   background: dress(field-face, none);
   box-shadow: dress(field-relief, none);
   transition: $transition-control;
@@ -477,7 +480,8 @@ $picture-accent-light: color-mix(
   // No drop shadow: it fell onto whatever pane stood below it — the
   // titlebar's darkened the top twenty pixels of all three columns, which
   // read as a second, darker strip inside each.
-  background: linear-gradient(
+  background:
+    linear-gradient(
       color-mix(
           in srgb,
           #{panel-top($accent, $amount)} var(--theme-panes-veil, 100%),
@@ -519,7 +523,11 @@ $picture-accent-light: color-mix(
 // opaque colour does. None at the theme's own Brightness and with no theme:
 // clear.
 $card-theme-ground: linear-gradient(
-  color-mix(in srgb, #{$surface-base} var(--theme-cards-ground, 0%), transparent)
+  color-mix(
+      in srgb,
+      #{$surface-base} var(--theme-cards-ground, 0%),
+      transparent
+    )
     0 0
 );
 
@@ -531,15 +539,20 @@ $card-theme-ground: linear-gradient(
   // The glow on top; under it a worn theme's cards beneath the card's colour
   // laid back over them on the window's base (`windowSurfacesCss`,
   // `$card-theme-ground`); with no theme, the colour.
-  background: $card-glow,
+  background:
+    $card-glow,
     linear-gradient(
-      color-mix(in srgb, #{$surface-card} var(--theme-cards-veil, 100%), transparent)
+      color-mix(
+          in srgb,
+          #{$surface-card} var(--theme-cards-veil, 100%),
+          transparent
+        )
         0 0
     ),
     $card-theme-ground,
-    var(--theme-cards-layers, linear-gradient(transparent 0 0)),
-    $surface-card;
-  background-blend-mode: normal, normal, normal, var(--theme-cards-blend, normal);
+    var(--theme-cards-layers, linear-gradient(transparent 0 0)), $surface-card;
+  background-blend-mode:
+    normal, normal, normal, var(--theme-cards-blend, normal);
   box-shadow: none;
 }
 
@@ -547,16 +560,20 @@ $card-theme-ground: linear-gradient(
 // place of it — on its own the tint is mostly transparent, and a card that
 // lost its fill on hover went darker as it was pointed at.
 @mixin card-hover {
-  background: linear-gradient($hover-accent 0 0), $card-glow,
+  background:
+    linear-gradient($hover-accent 0 0), $card-glow,
     linear-gradient(
-      color-mix(in srgb, #{$surface-card} var(--theme-cards-veil, 100%), transparent)
+      color-mix(
+          in srgb,
+          #{$surface-card} var(--theme-cards-veil, 100%),
+          transparent
+        )
         0 0
     ),
     $card-theme-ground,
-    var(--theme-cards-layers, linear-gradient(transparent 0 0)),
-    $surface-card;
-  background-blend-mode: normal, normal, normal, normal,
-    var(--theme-cards-blend, normal);
+    var(--theme-cards-layers, linear-gradient(transparent 0 0)), $surface-card;
+  background-blend-mode:
+    normal, normal, normal, normal, var(--theme-cards-blend, normal);
 }
 
 // A section's face (`$surface-section`): the pane's edge, a block's corner.
@@ -571,7 +588,12 @@ $card-theme-ground: linear-gradient(
   // lines gone the grey read as the loudest line in the window.
   border: 1px solid $card-edge;
   border-radius: $card-radius;
-  background: $surface-section;
+  // A theme whose cards stand whole dresses the sections in them too
+  // (`sectionsCss`, `themeGroundCss.ts`): beside such cards the window's plain
+  // colour was a grey box on cork. No other theme writes it.
+  background:
+    var(--theme-sections, linear-gradient(transparent 0 0)), $surface-section;
+  background-blend-mode: var(--theme-sections-blend, normal);
   box-shadow: none;
 }
 
@@ -692,7 +714,10 @@ $card-theme-ground: linear-gradient(
   appearance: none;
   border: 1px solid dress(check-edge, $border-control);
   // Never rounder than a worn theme's own corner (`theme-corner`).
-  border-radius: min(dress(check-radius, $radius-2xs), var(--theme-corner, 999px));
+  border-radius: min(
+    dress(check-radius, $radius-2xs),
+    var(--theme-corner, 999px)
+  );
   background: dress(check-face, $track-well);
   box-shadow: dress(check-relief, none);
   vertical-align: middle;

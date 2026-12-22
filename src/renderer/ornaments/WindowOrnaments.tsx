@@ -39,10 +39,19 @@ const useOutsideStrips = () => {
 };
 
 /**
- * The page's pane, named by `ThemeOrnaments.scss` for what stands on it. The
- * name is the stylesheet's, so the pane is its own element's business.
+ * The boxes something stands on, named by `ThemeOrnaments.scss` and
+ * `DressPanel.scss`. The names are the stylesheets', so each box is its own element's business. The title bar
+ * is the one this is drawn in, and the transport bar says its height instead.
  */
-const PANE_ANCHOR = '--theme-pane';
+const anchorOf = (place: IOrnament['place']): string | undefined => {
+  if (place.startsWith('pane-')) {
+    return '--theme-pane';
+  }
+  if (place === 'side-top') {
+    return '--side-pane';
+  }
+  return place === 'sound-top' ? '--sound-pane' : undefined;
+};
 
 /**
  * What the worn theme hangs on the window itself. In the title bar, so it is
@@ -55,7 +64,7 @@ export default function WindowOrnaments() {
     <Ornament
       key={ornament.key}
       ornament={ornament}
-      anchor={ornament.place === 'window-top' ? undefined : PANE_ANCHOR}
+      anchor={anchorOf(ornament.place)}
       // One string along the top, not two: the one inside waits for a window
       // that fills the screen, where there is no outside.
       yieldsToOutside={hasOutsideTop && ornament.place === 'window-top'}

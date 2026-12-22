@@ -19,6 +19,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
   anchor-name: --theme-pane;
 }
 
+// The two side panes have their names already (`--side-pane`, `--sound-pane`,
+// `DressPanel.scss`), and a box named twice keeps the last. What stands on a
+// box that is not on screen has no width (`anchor-size`'s own fallback).
+
 .theme-ornament {
   position: fixed;
   z-index: 0;
@@ -49,7 +53,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // made of long tiles stopped short of the corners it was to run past.
 .theme-ornament--edge {
   // No wider than the window, where a dialog leaves less room than it asks.
-  width: min(calc(anchor-size(width) + 2 * var(--ornament-past)), 100vw);
+  width: min(calc(anchor-size(width, 0px) + 2 * var(--ornament-past)), 100vw);
   justify-self: anchor-center;
 }
 
@@ -64,6 +68,74 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 .theme-ornament[data-place='pane-top'] {
   bottom: calc(anchor(top) - var(--frame-top, 8px) - var(--ornament-overlap));
+}
+
+.theme-ornament:is([data-place='side-top'], [data-place='sound-top']) {
+  bottom: calc(anchor(top) - var(--frame-top, 8px) - var(--ornament-overlap));
+}
+
+// From the title bar's foot, which this is drawn in.
+.theme-ornament[data-place='header-foot'] {
+  position: absolute;
+  top: calc(100% - var(--ornament-overlap));
+  right: 0;
+  left: 0;
+  width: auto;
+  justify-self: stretch;
+  position-visibility: always;
+}
+
+// The transport bar is no anchor: it is fixed and comes after the title bar in
+// the page, and what is placed by a box has to come after it. Its height is
+// said on the root (`useTransportStrip.ts`); made a pane, its head stands over
+// it and its sides in from the window's (`ThemeRails.scss`).
+.theme-ornament[data-place^='bar-'] {
+  --bar-side: 0px;
+  --bar-head: var(--now-playing-bar-height, 0px);
+  position-visibility: always;
+}
+
+:root[data-frame-bar='pane'] .theme-ornament[data-place^='bar-'] {
+  --bar-side: var(--frame-gap, 6px);
+  --bar-head: calc(
+    var(--now-playing-bar-height, 0px) +
+      var(--frame-foot, 10px) - var(--frame-rail-gap, 6px)
+  );
+}
+
+#root:is(:not(.has-now-playing), .is-floating-bar)
+  .theme-ornament[data-place^='bar-'] {
+  display: none;
+}
+
+.theme-ornament[data-place='bar-top'] {
+  right: var(--bar-side);
+  bottom: calc(var(--bar-head) - var(--ornament-overlap));
+  left: var(--bar-side);
+  width: auto;
+  justify-self: stretch;
+}
+
+// Down the page's pane, in the gap between it and its neighbour.
+.theme-ornament[data-upright] {
+  width: var(--ornament-width);
+  height: calc(
+    anchor-size(height, 0px) - var(--frame-top, 8px) - var(--frame-foot, 10px)
+  );
+  justify-self: auto;
+  top: calc(anchor(top) + var(--frame-top, 8px));
+
+  > span {
+    background-repeat: no-repeat round;
+  }
+}
+
+.theme-ornament[data-place='pane-left'] {
+  right: calc(anchor(left) - var(--frame-half, 0px) - var(--ornament-overlap));
+}
+
+.theme-ornament[data-place='pane-right'] {
+  left: calc(anchor(right) - var(--frame-half, 0px) - var(--ornament-overlap));
 }
 
 // From the top of the EQ's graph, which it is drawn in: over the picture and
@@ -121,7 +193,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
   &[data-place$='-foot-left'],
   &[data-place$='-foot-right'] {
-    top: calc(anchor(bottom) + var(--ornament-y));
+    top: calc(anchor(bottom) - var(--ornament-rise, 0px) + var(--ornament-y));
   }
 
   &[data-place$='-left'] {
@@ -132,9 +204,22 @@ SPDX-License-Identifier: GPL-3.0-or-later
     left: calc(anchor(right) - var(--ornament-side) + var(--ornament-x));
   }
 
+  &[data-place^='bar-'] {
+    top: calc(100vh - var(--bar-head) + var(--ornament-y));
+  }
+
+  &[data-place='bar-top-left'] {
+    left: calc(var(--bar-side) + var(--ornament-x));
+  }
+
+  &[data-place='bar-top-right'] {
+    left: calc(100vw - var(--bar-side) + var(--ornament-x));
+  }
+
   &[data-place^='pane-'] {
     --ornament-side: var(--frame-half, 0px);
     --ornament-drop: var(--frame-top, 8px);
+    --ornament-rise: var(--frame-foot, 10px);
   }
 }
 

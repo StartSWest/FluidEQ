@@ -28,6 +28,7 @@ const ATTRIBUTES = [
   'frameName',
   'frameRim',
   'frameFitting',
+  'frameDrawn',
   'frameJoined',
   'frameSides',
   'framePageBand',

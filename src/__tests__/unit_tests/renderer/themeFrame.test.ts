@@ -536,7 +536,7 @@ describe('the plate under the frame', () => {
       /^:root\[data-theme-plate\]\[data-frame-fitting\]/,
     );
     expect(fittings[0].declarations.get('background')).toContain(
-      'var(--frame-fitting) left var(--frame-fitting-inset) top var(--frame-fitting-inset)',
+      'var(--pane-fitting, var(--frame-fitting)) left var(--frame-fitting-inset) top var(--frame-fitting-inset)',
     );
     seams[0].selectors.forEach((selector) =>
       expect(selector.startsWith(':root[data-theme-plate]')).toBe(true),

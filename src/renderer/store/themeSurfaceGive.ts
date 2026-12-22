@@ -4,6 +4,7 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
+import { MAX_SURFACE_STRENGTH } from '../../common/lookPackWords';
 import { clamp01, paneLightness } from '../utils/oklab';
 import {
   DARK_END_SHADE,
@@ -44,6 +45,10 @@ import {
  * material at the strongest a card may be 4.1:1 under a light window's quiet
  * words.
  *
+ * A material that stands whole (`strengthWithin`) gives down to the same
+ * place as the strongest of the others: a quarter of all of it, black under
+ * a light window's words, would be the mud this ends.
+ *
  * One rule for every theme, worked out in the sheet itself from the
  * lightness the Brightness writes (`--window-lightness`, `themeShadeRule`),
  * so dragging the slider repaints no sheet of the theme's.
@@ -66,9 +71,13 @@ export const giveOf = (panes: number, own: number): number =>
  */
 export const CARD_SHARE = 0.34;
 
+/** The share of its strength a surface loses by giving all the way. */
+const fallOf = (strength: number): number =>
+  1 - (KEPT * Math.min(strength, MAX_SURFACE_STRENGTH)) / (strength || 1);
+
 /** What is left of a surface's strength where it has given `give`. */
 export const strengthAfter = (strength: number, give: number): number =>
-  strength * (1 - (1 - KEPT) * give);
+  strength * (1 - fallOf(strength) * give);
 
 /**
  * The least a theme's surfaces give anywhere on the light stretch: none for
@@ -98,12 +107,15 @@ export const giveCss = (own: number): string => {
   return `--theme-surface-give: clamp(0, (${apart} - ${GIVE_FROM}) / ${GIVE_SPAN}, 1);`;
 };
 
+/** How much of the material a card shows with this much strength left to it, and no cover. */
+export const cardShows = (left: number): number => 1 - CARD_SHARE * (1 - left);
+
 /**
  * How much of the material a card shows where its surfaces have given all
  * the way, under its veil (risen with them) and no cover.
  */
 export const cardShowsGiven = (strength: number): number =>
-  1 - CARD_SHARE * (1 - strengthAfter(strength, 1));
+  cardShows(strengthAfter(strength, 1));
 
 /**
  * The share of the window's base under a card where the surfaces have given
@@ -120,5 +132,5 @@ export const cardGroundCss = (strength: number): string =>
 /** A surface's veil that rises as the surfaces give. */
 export const givingVeilCss = (strength: number): string => {
   const percent = Math.round(strength * 1000) / 10;
-  return `calc(100% - ${percent}% * (1 - ${1 - KEPT} * var(--theme-surface-give, 0)))`;
+  return `calc(100% - ${percent}% * (1 - ${round(fallOf(strength))} * var(--theme-surface-give, 0)))`;
 };
