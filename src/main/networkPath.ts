@@ -61,7 +61,12 @@ const isWithin = (folder: string, target: string): boolean => {
   return here === base || here.startsWith(`${base}${path.sep}`);
 };
 
-/** What stands at a path, its own name alone: where its link leads, if one. */
+/**
+ * What stands at a path, its own name alone: where its link leads, if one.
+ * Only a link is one. OneDrive keeps every file as something Windows calls by
+ * the same name, and the disk says of those that they are plain (3,188 of
+ * them asked on 2026-12-22, the online-only ones too).
+ */
 type TStands = { leads: string } | 'plain' | 'nothing' | 'unreadable';
 
 /**
