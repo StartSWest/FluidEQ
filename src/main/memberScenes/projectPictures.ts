@@ -24,6 +24,7 @@ import {
   resolveInside,
   writeInside,
 } from './projectFiles';
+import { queueSettingsWrite } from './settingsWrites';
 import { readArtworkRegions } from './artworkRegions';
 
 /**
@@ -270,26 +271,30 @@ const exists = async (target: string) => {
  * anything else, so it is refused here before the file exists. A file of
  * that name already there is replaced, unless it is a link out of the
  * folder, which would carry the write somewhere else entirely.
+ *
+ * In the project's queue of writes from its first read: the last one asked is
+ * the last one written.
  */
-export const writePictureImage = async (
+export const writePictureImage = (
   folder: string,
   bytes: Uint8Array,
-): Promise<TArtworkWrite> => {
-  const read = await readPictureAtlas(folder);
-  if (read.kind !== 'atlas') {
-    return read.kind === 'none' ? 'no-slot' : 'bad-slot';
-  }
-  const { atlas } = read;
-  if (!isAtlasImage(bytes, atlas.width, atlas.height)) {
-    return 'bad-picture';
-  }
-  try {
-    await writeInside(folder, atlas.file, 'artwork', bytes);
-    return 'written';
-  } catch {
-    return 'failed';
-  }
-};
+): Promise<TArtworkWrite> =>
+  queueSettingsWrite(folder, async (): Promise<TArtworkWrite> => {
+    const read = await readPictureAtlas(folder);
+    if (read.kind !== 'atlas') {
+      return read.kind === 'none' ? 'no-slot' : 'bad-slot';
+    }
+    const { atlas } = read;
+    if (!isAtlasImage(bytes, atlas.width, atlas.height)) {
+      return 'bad-picture';
+    }
+    try {
+      await writeInside(folder, atlas.file, 'artwork', bytes);
+      return 'written';
+    } catch {
+      return 'failed';
+    }
+  });
 
 // ------------------------------------------------------------ kept photos
 

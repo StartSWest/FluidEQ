@@ -14,6 +14,7 @@ import { readProject } from './project';
 import { readProjectAnimation } from './projectAnimations';
 import { readProjectCode, type TProjectCodeRole } from './projectCode';
 import { writeInside } from './projectFiles';
+import { queueSettingsWrite } from './settingsWrites';
 
 /**
  * A file of the scene edited in the Studio's Code tab (Ivan, 2026-11-11,
@@ -168,8 +169,8 @@ export const checkCodeDraft = async (
     : { ok: false, refused: 'not-editable' };
 };
 
-/** The draft of `file` written over it, when it passes its check. */
-export const writeCodeFile = async (
+/** `writeCodeFile`, in the file's turn. */
+const saveCodeFile = async (
   folder: string,
   file: string,
   text: string,
@@ -206,14 +207,31 @@ export const writeCodeFile = async (
         ? 'written'
         : { problems: [{ code: 'bad-animation' }] };
     }
-    await writeInside(
-      folder,
-      file,
-      role === 'scene' ? 'source' : 'world',
-      text,
+    // In the project's one queue of writes: what reads the file to change it
+    // never does so half way round this.
+    await queueSettingsWrite(folder, () =>
+      writeInside(folder, file, role === 'scene' ? 'source' : 'world', text),
     );
     return 'written';
   } catch {
     return 'failed';
   }
 };
+
+/**
+ * The draft of `file` written over it, when it passes its check.
+ *
+ * One save of a file at a time, from its check on, so the last one asked is
+ * the last one written: the check builds the whole project, and an older
+ * draft that took longer over it was written over the newer one. A queue of
+ * its own, never the project's, which that check may wait for.
+ */
+export const writeCodeFile = (
+  folder: string,
+  file: string,
+  text: string,
+): Promise<TCodeWrite> =>
+  // No path holds a NUL character, so this is no folder's queue.
+  queueSettingsWrite(`${folder}\0${file}`, () =>
+    saveCodeFile(folder, file, text),
+  );
