@@ -29,7 +29,16 @@ const mock: {
   trial?: Partial<ITrialState>;
   packs: { id: string }[];
   isDressed: boolean;
-} = { plus: {}, packs: [], isDressed: true };
+  known: boolean;
+  plusMember: boolean;
+} = { plus: {}, packs: [], isDressed: true, known: true, plusMember: true };
+const mockBefore = jest.fn();
+jest.mock('renderer/dress/beforeWeek', () => ({
+  keepBeforeWeek: () => mockBefore('keep'),
+  noteWeekWorn: () => mockBefore('note'),
+  putBackBeforeWeek: () => mockBefore('back'),
+  forgetBeforeWeek: () => mockBefore('forget'),
+}));
 const mockWear = jest.fn();
 const mockBring = jest.fn();
 jest.mock('renderer/plus/plusSubscriptionStore', () => ({
@@ -45,7 +54,11 @@ jest.mock('renderer/account/accountStore', () => ({
   }),
 }));
 jest.mock('renderer/store/lookStoreState', () => ({
-  useLookStore: () => ({ packs: mock.packs, plusMember: true }),
+  useLookStore: () => ({
+    packs: mock.packs,
+    plusMember: mock.plusMember,
+    known: mock.known,
+  }),
 }));
 jest.mock('renderer/store/lookFetch', () => ({
   bringLook: (id: string) => mockBring(id),
@@ -97,6 +110,8 @@ beforeEach(() => {
     trial: { active: { endsAt: ENDS, daysLeft: 5, reminder: false } },
     packs: [],
     isDressed: true,
+    known: true,
+    plusMember: true,
   });
   Object.defineProperty(window, 'electron', {
     configurable: true,
@@ -109,6 +124,49 @@ afterEach(() => {
     dropWeek();
   });
   cleanup();
+});
+
+describe('the window before the week', () => {
+  const done = async (state: Partial<typeof mock>) => {
+    Object.assign(mock, state);
+    await mount();
+    return mockBefore.mock.calls.flat();
+  };
+  const OVER = {
+    plus: { subscribed: false },
+    trial: { offerable: false, spent: 'ended' as const },
+  };
+
+  it('is kept while a week may start', async () => {
+    expect(
+      await done({
+        plus: { subscribed: false },
+        trial: { offerable: true },
+        plusMember: false,
+      }),
+    ).toEqual(['keep']);
+  });
+
+  it('stands while the week runs, which only notes what is worn', async () => {
+    expect(await done({})).toEqual(['note']);
+  });
+
+  it('goes back on once the week is over and its looks are gone', async () => {
+    expect(await done({ ...OVER, plusMember: false })).toEqual(['back']);
+  });
+
+  it('waits for the looks to be read, and for them to go', async () => {
+    expect(await done({ ...OVER, plusMember: false, known: false })).toEqual(
+      [],
+    );
+    expect(await done({ ...OVER, plusMember: true, known: true })).toEqual([]);
+  });
+
+  it('is forgotten once Plus is paid for', async () => {
+    expect(
+      await done({ plus: { subscribed: true }, trial: { offerable: false } }),
+    ).toEqual(['forget']);
+  });
 });
 
 describe('while the week runs', () => {

@@ -9,6 +9,14 @@ import { useLookStore } from '../store/lookStoreState';
 import { useTranslation } from '../utils/I18nContext';
 import bringScene, { sceneHint } from './bringScene';
 import { useDressView } from './dressView';
+import { useThemeShade } from '../utils/theme';
+import { useWindowTintKey } from '../utils/windowTint';
+import {
+  forgetBeforeWeek,
+  keepBeforeWeek,
+  noteWeekWorn,
+  putBackBeforeWeek,
+} from './beforeWeek';
 import useWornChoices from './useWornChoices';
 import {
   isDressed,
@@ -42,7 +50,9 @@ export default function WeekKeeper() {
   const worn = useWornChoices();
   const kept = useWeekKept();
   const isPanelOpen = useDressView() !== undefined;
-  const { packs, plusMember } = useLookStore();
+  const { packs, plusMember, known, failure } = useLookStore();
+  const shade = useThemeShade();
+  const tint = useWindowTintKey();
   const { locale } = useTranslation();
 
   useEffect(() => {
@@ -84,10 +94,31 @@ export default function WeekKeeper() {
     };
   }, [id, endsAt, pictured, isPanelOpen, plusMember, worn, locale]);
 
+  // The window before the week, up to the moment it starts; then what is
+  // worn in it; and, the looks gone with it, what they stood over again.
+  const isSettled = known && failure === undefined;
+  const mayStart = trial?.offerable === true;
+  const isOver = trial?.spent === 'ended' && plus?.subscribed === false;
+  useEffect(() => {
+    if (id === undefined || !isSettled) {
+      return;
+    }
+    if (mayStart && !plusMember) {
+      keepBeforeWeek(id, worn);
+    } else if (endsAt !== undefined && plusMember) {
+      noteWeekWorn(id, worn);
+    } else if (isOver && !plusMember) {
+      putBackBeforeWeek(id, worn);
+    }
+  }, [id, isSettled, mayStart, endsAt, isOver, plusMember, worn, shade, tint]);
+
   // Plus of their own: the week has done its work. The window goes back on
   // first when that was the answer, each of its looks brought here before.
   const isPaid = plus?.subscribed === true && plus.trial === undefined;
   useEffect(() => {
+    if (isPaid) {
+      forgetBeforeWeek();
+    }
     if (!isPaid || !kept || !plusMember) {
       return;
     }

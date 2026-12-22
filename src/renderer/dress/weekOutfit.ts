@@ -33,7 +33,7 @@ const KEY = 'fluideq.weekOutfit';
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
-const choicesOf = (value: unknown): IWornChoices | undefined => {
+export const choicesOf = (value: unknown): IWornChoices | undefined => {
   if (!isRecord(value)) {
     return undefined;
   }

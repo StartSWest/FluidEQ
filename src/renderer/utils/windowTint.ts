@@ -217,6 +217,13 @@ const subscribe = (listener: () => void) => {
   };
 };
 
+/** One word that changes with any part of the Tint, for whoever keeps it. */
+const tintKey = () =>
+  [tint, colour, secondChoice].map((part) => part ?? '').join(' ');
+
+export const useWindowTintKey = () =>
+  useSyncExternalStore(subscribe, tintKey, tintKey);
+
 /**
  * The second colour as the window wears it, read by the drawings outside
  * React: the one chosen, the default where none was, undefined for one
