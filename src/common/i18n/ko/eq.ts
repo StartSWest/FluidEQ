@@ -272,6 +272,9 @@ const eq = {
     '{name}은(는) 가장 작은 크기에서도 이 컴퓨터의 그래픽에 너무 무겁습니다.',
   'graph.look.refused.unavailable':
     '이 컴퓨터의 그래픽으로는 장면을 실행할 수 없어 {name}을(를) 여기서 재생할 수 없습니다. 기본 룩은 계속 사용할 수 있습니다: 룩 메뉴에서 하나를 고르세요.',
+  'graph.look.refused.noGraphics':
+    '이 컴퓨터의 그래픽으로는 {name}을(를) 그릴 수 없습니다.',
+  'graph.look.refused.standIn': '대신 {look}를 표시합니다.',
   'graph.look.refused.driver':
     '{name}을(를) 그리는 중에 그래픽 드라이버가 멈췄습니다.',
   'graph.look.thisScene': '이 장면',
@@ -393,6 +396,7 @@ const eq = {
   'graph.family.points': '포인트',
   'graph.family.scenes': '장면',
   'graph.family.animated': '애니메이션',
+  'graph.family.illustrated': '일러스트',
   'graph.seeThrough': '투명도',
   'graph.seeThroughHint': '그래프를 통해 표시되는 페이지의 양',
   'graph.scenePanelsHint': '페이지 패널을 통해 보이는 장면의 양',

@@ -213,24 +213,24 @@ describe('the window’s own keys under a worn theme', () => {
 });
 
 describe('a theme that names its own "on"', () => {
-  it('lights its keys and its switches in the fill of its open tab', () => {
+  it('lights its keys and its switches in the fill of its open tab, where that is a colour', () => {
     const values = (property: string) =>
       controls
         .map((rule) => rule.declarations.get(property))
         .filter((value): value is string => value !== undefined);
-    const own = 'var(--frame-tabs-fill, var(--accent))';
+    const own = 'var(--frame-lit-fill, var(--accent))';
     expect(values('--dress-lit-face').some((v) => v.endsWith(own))).toBe(true);
     expect(values('--dress-on-face').some((v) => v.endsWith(own))).toBe(true);
     expect(
       values('--dress-switch-on-face').some((v) =>
         v.startsWith(
-          'linear-gradient(var(--frame-tabs-fill, transparent), var(--frame-tabs-fill, transparent))',
+          'linear-gradient(var(--frame-lit-fill, transparent), var(--frame-lit-fill, transparent))',
         ),
       ),
     ).toBe(true);
     // Control: a key's "on" is its plate, never the tab's fill.
     expect(
-      values('--dress-on-face').some((v) => !v.includes('--frame-tabs-fill')),
+      values('--dress-on-face').some((v) => !v.includes('--frame-lit-fill')),
     ).toBe(true);
   });
 });

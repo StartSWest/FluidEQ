@@ -18,7 +18,13 @@ import {
   type TSurfaceLayer,
 } from '../../common/lookPack';
 import { HEX_COLOUR, lookColourCss } from '../../common/lookPackColour';
-import { luminance, parseCssColour, toGamma, toLinear } from '../utils/oklab';
+import {
+  luminance,
+  parseCssColour,
+  rgbToLab,
+  toGamma,
+  toLinear,
+} from '../utils/oklab';
 import {
   PLATE_VARS,
   STAGE_VARS,
@@ -294,6 +300,21 @@ export const surfaceLines = <TName extends string>(
     ];
   });
 
+/** The most colour a pane takes: past it the pane is a poster. */
+const MAX_PAPER_CHROMA = 0.034;
+
+/** A theme's paper (`IThemeRecipe.paper`) as the hue and the colour `ThemeSurfaceInk.scss` gives the window's surfaces. */
+const paperCss = (paper: string | undefined): string => {
+  const parsed = paper === undefined ? undefined : parseCssColour(paper);
+  if (!parsed) {
+    return '';
+  }
+  const { a, b } = rgbToLab(parsed.rgb);
+  const chroma = Math.min(Math.hypot(a, b), MAX_PAPER_CHROMA);
+  const hue = ((Math.atan2(b, a) * 180) / Math.PI + 360) % 360;
+  return ` --theme-paper-chroma: ${Math.round(chroma * 10000) / 10000}; --theme-paper-hue: ${Math.round(hue * 10) / 10};`;
+};
+
 /**
  * A window theme's surfaces, as the variables the window's own surfaces
  * read (`#root`, the title bar, `panel-surface`, `card-surface`), the
@@ -306,7 +327,7 @@ export const surfaceLines = <TName extends string>(
  */
 export const windowSurfacesCss = (
   theme: Pick<IThemeRecipe, 'surfaces' | 'amp' | 'sides'> &
-    Partial<Pick<IThemeRecipe, 'shade'>>,
+    Partial<Pick<IThemeRecipe, 'shade' | 'paper'>>,
   pictures: Record<string, string>,
 ): string => {
   const own = theme.shade === undefined ? undefined : lightnessAt(theme.shade);
@@ -345,8 +366,9 @@ export const windowSurfacesCss = (
     ...sides,
     ...(sides.length > 0 ? edges : []),
   ];
+  const paper = paperCss(theme.paper);
   if (lines.length === 0) {
-    return '';
+    return paper && `:root[data-theme-surfaces] {${paper} }`;
   }
   // The strongest of the surfaces the window's words stand on, where it is
   // drawn at all (a surface whose pictures are missing writes nothing).
@@ -377,7 +399,7 @@ export const windowSurfacesCss = (
             : []),
         ];
   return [
-    `:root[data-theme-surfaces] { ${[...give, ...lines].join(' ')} }`,
+    `:root[data-theme-surfaces] { ${[...give, ...lines].join(' ')}${paper} }`,
     ...(ceiling < LIGHT_WINDOW_INK_CEILING
       ? [
           `:root[data-theme-surfaces][data-window-ink='dark'] { --theme-ink-ceiling: ${ceiling}; }`,

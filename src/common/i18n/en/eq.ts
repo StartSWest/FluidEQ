@@ -314,6 +314,9 @@ const eq = {
     '{name} is too heavy for this computer’s graphics, even at its smallest size.',
   'graph.look.refused.unavailable':
     'This computer’s graphics can’t run scenes, so {name} can’t play here. The standard looks still work: pick one from the looks menu.',
+  'graph.look.refused.noGraphics':
+    'This computer’s graphics cannot draw {name}.',
+  'graph.look.refused.standIn': 'Showing the {look} instead.',
   'graph.look.refused.driver':
     'The graphics driver stopped while drawing {name}.',
   'graph.look.thisScene': 'this scene',
@@ -443,6 +446,7 @@ const eq = {
   'graph.family.points': 'Points',
   'graph.family.scenes': 'Scenes',
   'graph.family.animated': 'Animated',
+  'graph.family.illustrated': 'Illustrated',
   'graph.seeThrough': 'See through',
   'graph.seeThroughHint': 'How much of the page shows through the graph',
   'graph.scenePanelsHint':

@@ -35,6 +35,8 @@ jest.mock('../../../renderer/utils/I18nContext', () => ({
       vars ? `${key}:${Object.values(vars).join('|')}` : key,
   }),
 }));
+// One list for good: the drawn styles are read again when it is another.
+const mockNoPacks: never[] = [];
 jest.mock('../../../renderer/store/lookStoreState', () => ({
   useLookStore: () => ({
     known: true,
@@ -47,6 +49,7 @@ jest.mock('../../../renderer/store/lookStoreState', () => ({
   // What the Store's other parts ask of it as they load.
   watchLookStore: () => () => undefined,
   ownedLookPack: () => undefined,
+  ownedLookPacks: () => mockNoPacks,
   refreshLookStore: () => Promise.resolve(),
   clearLookPageRequest: () => undefined,
   useRequestedLook: () => undefined,

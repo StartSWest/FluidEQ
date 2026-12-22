@@ -15,11 +15,13 @@ import { act, render } from '@testing-library/react';
 import type { IChartPointData } from 'renderer/graph/ChartController';
 import { WAVEFORM_POINT_COUNT } from 'renderer/graph/liveSpectrumFrames';
 import paintWaveArt from 'renderer/waveformArt';
+import paintWaveStrip from 'renderer/waveformStrip';
 import { WAVEFORM_BLEED } from 'renderer/waveformPaint';
 import WaveformVisualizer, {
   RECORDER_INTRODUCED_KEY,
 } from 'renderer/WaveformVisualizer';
 import type { WaveformStyle } from 'common/waveformStyles';
+import type { IWaveStrip } from 'common/waveStrip';
 
 const mockAudio = {
   frame: {
@@ -60,7 +62,14 @@ jest.mock('renderer/waveformArt', () => ({
   default: jest.fn(),
 }));
 
-const mockWorn: { style: WaveformStyle } = { style: 'blocks' };
+jest.mock('renderer/waveformStrip', () => ({
+  __esModule: true,
+  default: jest.fn(),
+}));
+
+const mockWorn: { style: WaveformStyle; strip?: IWaveStrip } = {
+  style: 'blocks',
+};
 jest.mock('renderer/store/wornInstruments', () => ({
   wearInstrument: jest.fn(),
   useWornInstrumentRecipes: () => ({
@@ -71,6 +80,7 @@ jest.mock('renderer/store/wornInstruments', () => ({
         light: { stops: [{ colour: '#1e3c90', at: 0 }] },
         glow: 0,
         art: { figures: [] },
+        strip: mockWorn.strip,
       },
       names: { en: 'Bauhaus wave' },
       pictures: {},
@@ -108,6 +118,8 @@ let realResizeObserver: unknown;
 beforeEach(() => {
   jest.useFakeTimers();
   jest.mocked(paintWaveArt).mockClear();
+  jest.mocked(paintWaveStrip).mockClear();
+  mockWorn.strip = undefined;
   window.localStorage.clear();
   window.localStorage.setItem(RECORDER_INTRODUCED_KEY, 'true');
   jest
@@ -166,6 +178,34 @@ describe('a pack’s own wave in the title bar', () => {
     // (`FULL_HEIGHT_STYLES`): there the figures start under the row.
     mockWorn.style = 'dots';
     const box = drawnBox();
+    expect(box.y).toBe(WAVEFORM_BLEED + LABEL_ROOM - 2);
+    expect(box.y + box.height).toBe(WAVEFORM_BLEED + 24);
+  });
+
+  it('draws the pack’s materials in its place, in the same room', () => {
+    mockWorn.style = 'dots';
+    mockWorn.strip = {
+      height: 28,
+      reading: {
+        from: 'spectrum',
+        rise: 20,
+        fall: 150,
+        detail: 16,
+        taper: 0,
+        inset: 0,
+        seconds: 6,
+      },
+      layers: [],
+    };
+    render(<WaveformVisualizer />);
+    act(() => {
+      jest.advanceTimersByTime(200);
+    });
+    expect(paintWaveArt).not.toHaveBeenCalled();
+    const { calls } = jest.mocked(paintWaveStrip).mock;
+    expect(calls.length).toBeGreaterThan(0);
+    const { box, strip } = calls[calls.length - 1][0];
+    expect(strip).toBe(mockWorn.strip);
     expect(box.y).toBe(WAVEFORM_BLEED + LABEL_ROOM - 2);
     expect(box.y + box.height).toBe(WAVEFORM_BLEED + 24);
   });

@@ -6,7 +6,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import { useEffect, useRef, useState } from 'react';
 import { useLiveAudioCapture } from '../audio/LiveAudioContext';
-import LiveTraceCanvas from '../graph/LiveTraceCanvas';
+import GraphTrace from '../graph/GraphTrace';
 import usePlayerTrace from './playerTrace';
 
 /**
@@ -47,7 +47,7 @@ const FoldTrace = () => {
   return (
     <div className="player-fold-trace" ref={boxRef} aria-hidden="true">
       {box.width > 0 && box.height > 0 && (
-        <LiveTraceCanvas
+        <GraphTrace
           curves={curves}
           xScale={xScale}
           yScale={yScale}

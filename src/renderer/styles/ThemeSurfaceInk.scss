@@ -53,3 +53,52 @@ SPDX-License-Identifier: GPL-3.0-or-later
     from var(--outside-text-faint) min(l, var(--theme-ink-ceiling, 1)) c h
   );
 }
+
+// THE LIBRARY'S QUIET INKS ON A THEME'S MATERIAL. They are shares of the words'
+// own colour (`_libraryTokens.scss`), fixed for the window's plain ground: 44%
+// of it on a texture left the counts beside Albums and Songs at 2.5 to 3.5:1
+// in every theme (Ivan, 2026-12-22: "search for poor contrast and not readable
+// text").
+:root[data-theme-surfaces] {
+  --studio-t2-share: 88%;
+  --studio-t3-share: 76%;
+}
+
+// THE WINDOW'S SURFACES IN WHAT THE THEME IS MADE OF (`IThemeRecipe.paper`).
+// Each keeps the lightness the Brightness gave it, so every word on it reads as
+// it did, and takes the theme's hue and colour in place of the window's own
+// lean, which knows only the Tint: neutral on a light window, the accent's on a
+// dark one. White holds no colour, so a surface that near it comes down by as
+// much as the colour needs. With no paper named, each is itself. Two elements,
+// as above: a property cannot be made from itself.
+$papered: (
+  surface-base,
+  surface-panel,
+  surface-block,
+  surface-field,
+  surface-field-end,
+  surface-menu,
+  surface-menu-top,
+  surface-menu-face,
+  surface-menu-floor,
+  surface-control,
+  surface-well
+);
+
+:root[data-theme-surfaces] {
+  @each $name in $papered {
+    --outside-#{$name}: var(--#{$name});
+  }
+}
+
+:root[data-theme-surfaces] body {
+  @each $name in $papered {
+    --#{$name}: oklch(
+      from var(--outside-#{$name})
+        min(l, calc(1 - 1.1 * var(--theme-paper-chroma, 0)))
+        var(--theme-paper-chroma, c)
+        var(--theme-paper-hue, h) /
+        alpha
+    );
+  }
+}

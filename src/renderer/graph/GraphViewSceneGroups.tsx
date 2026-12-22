@@ -7,6 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import { useTranslation } from '../utils/I18nContext';
 import { useOwnAmbient } from '../utils/sceneAmbientStore';
 import { useSceneTintMode, useStudioTintSource } from '../utils/sceneTintStore';
+import { isStoreLookId } from '../utils/storeGraphLooks';
 import { Group, type TGroupProps } from './GraphViewMenuFrame';
 import SceneAmbientMenu from './SceneAmbientMenu';
 import SceneColourControls, {
@@ -41,6 +42,23 @@ export default function GraphViewSceneGroups({
   // The Studio colours the window just now, so these would change nothing
   // on screen; the app's menu holds them and says why (`WindowLookSection`).
   const isHeldByStudio = useStudioTintSource() !== undefined;
+  // A graph style lends the window nothing: the window's colours are its own.
+  const lendsColours = !isStoreLookId(lookId);
+  // With nothing for the second half, the answer to the music is it: the
+  // panel's other half stood empty beside a long first one.
+  const standsAlone = !hasElements && (isHeldByStudio || !lendsColours);
+  const response = (
+    <Group
+      title={t('studio.settings.response')}
+      // eslint-disable-next-line react/jsx-props-no-spreading -- three props of one group, named together
+      {...groupProps(
+        'sceneResponse',
+        standsAlone || (!hasControls && !hasColours),
+      )}
+    >
+      <SceneResponseMenu lookId={lookId} />
+    </Group>
+  );
   return (
     <div className="scene-look-menu__columns">
       <div className="scene-look-menu__column">
@@ -64,15 +82,10 @@ export default function GraphViewSceneGroups({
             </div>
           </Group>
         )}
-        <Group
-          title={t('studio.settings.response')}
-          // eslint-disable-next-line react/jsx-props-no-spreading -- three props of one group, named together
-          {...groupProps('sceneResponse', !hasControls && !hasColours)}
-        >
-          <SceneResponseMenu lookId={lookId} />
-        </Group>
+        {!standsAlone && response}
       </div>
       <div className="scene-look-menu__column">
+        {standsAlone && response}
         {hasElements && (
           <Group
             title={t('studio.settings.ambient')}
@@ -82,7 +95,7 @@ export default function GraphViewSceneGroups({
             <SceneAmbientMenu lookId={lookId} />
           </Group>
         )}
-        {!isHeldByStudio && (
+        {!isHeldByStudio && lendsColours && (
           <Group
             title={t('graph.sceneTint.label')}
             // eslint-disable-next-line react/jsx-props-no-spreading -- three props of one group, named together

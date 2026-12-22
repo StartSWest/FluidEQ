@@ -64,6 +64,8 @@ export function MoreSoundSlide31() {
     <MoreSlide
       kicker="tour.v31.also"
       lines={[
+        ['theme', 'tour.v31.also.graphs'],
+        ['layout', 'tour.v31.also.themesWhole'],
         ['sparkle', 'tour.v31.also.youtube'],
         ['playlist', 'tour.v31.also.karaoke'],
         ['layout', 'tour.v31.also.dspBar'],

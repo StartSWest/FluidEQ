@@ -145,7 +145,7 @@ describe('a graph pack wearing a finish', () => {
       {},
     );
     expect(recipe.ok).toBe(true);
-    if (!recipe.ok) {
+    if (!recipe.ok || !('recipe' in recipe)) {
       return;
     }
     const tuning = normalizeTuning(recipe.recipe.tuning, 'blocks');

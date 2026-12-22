@@ -3,7 +3,9 @@ import { isMemberLookId } from 'common/memberScenes';
 import { packIdOfLook, type IScenePack } from 'common/scenePacks';
 import { unblockMemberScene } from '../utils/memberScenes';
 import { unblockScene } from '../utils/scenePacks';
+import { allowDrawnStyle } from '../utils/drawnStyles';
 import { setGraphLook } from '../utils/graphStyle';
+import { isStoreLookId } from '../utils/storeGraphLooks';
 
 /**
  * Why the graph could not play the look it was given: its code would not
@@ -56,7 +58,9 @@ export const clearLookRefusal = (lookId: string) => {
 /** Back on the graph: this session's verdict on it let go, and chosen again. */
 export const retryLook = (lookId: string) => {
   clearLookRefusal(lookId);
-  if (isMemberLookId(lookId)) {
+  if (isStoreLookId(lookId)) {
+    allowDrawnStyle(lookId);
+  } else if (isMemberLookId(lookId)) {
     unblockMemberScene(lookId);
   } else {
     unblockScene(packIdOfLook(lookId));

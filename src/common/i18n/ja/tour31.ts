@@ -27,6 +27,10 @@ const tour31 = {
   'tour.v31.show.open': 'テーマを選ぶ',
   'tour.v31.more.subtitle': '3.1 のその他すべて',
   'tour.v31.also': '3.1 のその他の新機能',
+  'tour.v31.also.graphs':
+    'Plus のグラフスタイルはすべて専用の絵になり、どのテーマにも専用のグラフ、上部の波形、メーターが付きます。',
+  'tour.v31.also.themesWhole':
+    'すべてのテーマを見直しました。タイトルバーは端まで届き、ボタンも文字も見やすくなりました。',
   'tour.v31.also.youtube': 'AI で調整は、YouTube で再生中の曲にも使えます。',
   'tour.v31.also.karaoke':
     'カラオケメーカーのスクロールがなめらかになり、125% と 150% でもバーが見やすいままです。',

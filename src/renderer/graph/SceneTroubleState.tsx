@@ -73,12 +73,26 @@ export default function SceneTroubleState({
   // "this scene" stands mid-sentence in some lines and opens others, so it is
   // written in lower case and a line that opens with it is capitalised -
   // "so This scene can't play" read as a mistake (2026-11-14).
-  const said = t(SAID[trouble.reason], { name });
-  const text = said.charAt(0).toLocaleUpperCase(locale) + said.slice(1);
+  const said = t(
+    trouble.hasStandIn && trouble.reason === 'unavailable'
+      ? 'graph.look.refused.noGraphics'
+      : SAID[trouble.reason],
+    { name },
+  );
+  const why = said.charAt(0).toLocaleUpperCase(locale) + said.slice(1);
+  const text = trouble.hasStandIn
+    ? `${why} ${t('graph.look.refused.standIn', {
+        look: t('graph.styleName.analyzer'),
+      })}`
+    : why;
   // Gone from the account is not something trying again can mend.
   const canRetry = trouble.reason !== 'gone';
   return (
-    <div ref={clearOfGallery} className="chart-scene-trouble" style={size}>
+    <div
+      ref={clearOfGallery}
+      className={`chart-scene-trouble${trouble.hasStandIn ? ' has-stand-in' : ''}`}
+      style={size}
+    >
       {/* The room between the corner and the reel, which the card's words
           answer to (`_graphThemePlot.scss`). */}
       <div ref={setRoom} className="chart-scene-trouble__room">

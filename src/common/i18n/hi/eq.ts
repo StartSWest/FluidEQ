@@ -296,6 +296,9 @@ const eq: Partial<Dictionary> = {
     '{name} सबसे छोटे आकार में भी इस कंप्यूटर के ग्राफ़िक्स के लिए बहुत भारी है।',
   'graph.look.refused.unavailable':
     'इस कंप्यूटर के ग्राफ़िक्स सीन नहीं चला सकते, इसलिए {name} यहाँ नहीं चल सकता। मानक लुक अब भी काम करते हैं: लुक मेनू से एक चुनें।',
+  'graph.look.refused.noGraphics':
+    'इस कंप्यूटर के ग्राफ़िक्स {name} नहीं बना सकते।',
+  'graph.look.refused.standIn': 'इसकी जगह {look} दिखाया जा रहा है।',
   'graph.look.refused.driver': '{name} बनाते समय ग्राफ़िक्स ड्राइवर रुक गया।',
   'graph.look.thisScene': 'यह सीन',
   'graph.look.refused.gone':
@@ -424,6 +427,7 @@ const eq: Partial<Dictionary> = {
   'graph.family.points': 'बिंदु',
   'graph.family.scenes': 'सीन',
   'graph.family.animated': 'एनिमेटेड',
+  'graph.family.illustrated': 'सचित्र',
   'graph.seeThrough': 'पारदर्शिता',
   'graph.seeThroughHint': 'ग्राफ़ के आर-पार पृष्ठ कितना दिखाई दे',
   'graph.scenePanelsHint': 'पृष्ठ के पैनलों के आर-पार सीन कितना दिखाई दे',

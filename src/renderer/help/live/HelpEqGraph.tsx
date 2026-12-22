@@ -6,7 +6,7 @@ import {
   isBandEnabled,
   type IVoicingSettings,
 } from 'common/constants';
-import { resolveBuiltInLook, type IResolvedLook } from 'common/customLooks';
+import { resolveBuiltInLook } from 'common/customLooks';
 import { DEFAULT_GRAPH_LOOK } from 'common/graphStyles';
 import Chart from '../../graph/Chart';
 import type { IEditableChartPoint } from '../../graph/ChartController';
@@ -16,6 +16,7 @@ import liveTraceCurves from '../../graph/liveTraceCurves';
 import { GRID_BOTTOM_MARGIN, plotTopMargin } from '../../graph/plotMargins';
 import { getLineGainAtFrequency } from '../../graph/utils';
 import { getBandColor } from '../../utils/bandColors';
+import type { TLookPicture } from '../../utils/drawnStyles';
 import FILTER_TYPE_NAME_KEYS from '../../utils/filterTypeNames';
 import type { ITuneDustSource } from '../../soundChat/tuneDust';
 import { useTranslation } from '../../utils/I18nContext';
@@ -103,7 +104,7 @@ export const HelpEqPlot = ({
   size: IHelpGraphSize;
   selected?: readonly string[];
   /** What the music is drawn in: the look the window opens on, unless told. */
-  look?: IResolvedLook;
+  look?: TLookPicture;
   /** The preset whose curve is drawn beside the bands'. */
   voicing?: IVoicingSettings;
   /** A made-up measurement forming over the plot. */
@@ -215,7 +216,7 @@ export const HelpEqGraphCard = ({
 }: {
   size: IHelpGraphSize;
   isIdle: boolean;
-  look?: IResolvedLook;
+  look?: TLookPicture;
   /** A scene's still behind the plot, where its picture would be drawn. */
   still?: { src: string; style?: CSSProperties };
   /** What stands over the plot's corner: the look's editor. */

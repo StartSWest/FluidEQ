@@ -28,6 +28,10 @@ const tour31 = {
   'tour.v31.show.open': 'Scegli i temi',
   'tour.v31.more.subtitle': 'Tutto il resto della 3.1',
   'tour.v31.also': 'Anche nella 3.1',
+  'tour.v31.also.graphs':
+    'Ogni stile del grafico di Plus ha un disegno tutto suo, e ogni tema il proprio grafico, la propria onda in alto e il proprio misuratore.',
+  'tour.v31.also.themesWhole':
+    'Tutti i temi sono stati rivisti: barre del titolo intere, pulsanti chiari e testi leggibili.',
   'tour.v31.also.youtube':
     'Regola con l’IA funziona anche con un brano in riproduzione su YouTube.',
   'tour.v31.also.karaoke':

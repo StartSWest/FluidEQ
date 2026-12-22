@@ -43,6 +43,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
   --field-edge-share: 24%;
   --field-edge-hover-share: 50%;
   --disabled-opacity: 0.45;
+  // A whole page whose engine is not on: quieter, and still read.
+  --idle-page-opacity: 0.78;
   // Ocean: the slate-navy the app was designed on. Hue 206 throughout; only
   // the lightness moves between rungs.
   --surface-base: #0d2030;

@@ -268,6 +268,18 @@ export interface IThemeRecipe {
    * that predates it reads the first alone, as before.
    */
   tintSecond?: string;
+  /**
+   * What the window's own surfaces are made of under it: its panes, its
+   * cards, its fields and its menus take this colour's hue and as much of its
+   * colour as a pane can carry, each at its own lightness. Without it they
+   * follow the window, which knows only the Tint (`pickedWindow.ts`): a light
+   * window's are neutral grey, so cork and handmade paper had bare grey panes;
+   * a dark one's lean to the accent, so grey concrete stood between brown
+   * panes, and blue denim too, because their buttons are orange (Ivan,
+   * 2026-12-22: "find issues and inconsistencies"). Left out, or in an app
+   * that predates it, they stay as the window makes them.
+   */
+  paper?: string;
   /** Which of the app's own handles and knobs it wears, by name. */
   handle?: string;
   knob?: string;
@@ -778,6 +790,14 @@ const parseTheme = (
   ) {
     theme.tintSecond = tintSecond.toLowerCase();
   }
+  const paper = parseLookColour(value.paper);
+  if (
+    typeof paper === 'string' &&
+    paper.startsWith('#') &&
+    paper.length === 7
+  ) {
+    theme.paper = paper.toLowerCase();
+  }
   if (typeof value.handle === 'string' && CHOICE.test(value.handle)) {
     theme.handle = value.handle;
   }
@@ -960,9 +980,9 @@ export const readLookPack = (text: string): TLookPackRead => {
   if (kind === 'theme' && value.graph !== undefined) {
     // A theme may bring the graph's look too, in the graph style packs' own
     // recipe (Ivan, 2026-12-13: "windows theme needs to bring also standard
-    // viz with them so the entire look comes with them"): one of the free
-    // standard forms in the theme's colours. A recipe this app cannot read,
-    // or too new for it, is dropped and the theme still wears the rest.
+    // viz with them so the entire look comes with them"), with a drawing made
+    // for the theme in it (Ivan, 2026-12-21). A recipe this app cannot read, or
+    // too new for it, is dropped and the theme still wears the rest.
     const graph = readGraphRecipe(value.graph, pictures);
     if (graph.ok) {
       pack.graph = graph.recipe;

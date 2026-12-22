@@ -117,6 +117,7 @@ import {
   useGraphLook,
   useGraphPalette,
   useIsPaletteSelectable,
+  useDrawnStyleLook,
   useSceneLook,
   useSelectedSceneLookId,
   useSelectedLookId,
@@ -434,6 +435,10 @@ const FrequencyResponseChart = ({
   // A Plus look or a member's scene: either has no tuning for the designer.
   const isPremiumSceneSelected =
     isPremiumLookId(selectedLookId) || isMemberLookId(selectedLookId);
+  // A graph style with its own drawing has settings of its own too, and
+  // nothing for the designer (`drawnStyles.ts`).
+  const drawnStyle = useDrawnStyleLook();
+  const hasOwnSettings = isPremiumSceneSelected || drawnStyle !== undefined;
   // The Plus visualizer actually on the plot, for the View menu's attack and
   // release: null while it falls back or the designer's draft is showing.
   const drawnScene = useSceneLook();
@@ -1544,7 +1549,7 @@ const FrequencyResponseChart = ({
     <div
       onPointerDownCapture={isEqAsleep ? wakeEqFromHandle : undefined}
       onWheelCapture={isEqAsleep ? wakeEqFromWheel : undefined}
-      className={`graph-wrapper${
+      className={`graph-wrapper${drawnStyle ? ' has-drawn-style' : ''}${
         bypassed.includes('eq') ? ' is-eq-bypassed' : ''
       }${areHandlesHidden || isLiveOutputForeground ? ' is-handles-hidden' : ''}${
         isGridHidden ? ' is-gridless' : ''
@@ -1622,7 +1627,7 @@ const FrequencyResponseChart = ({
                   brings its own colours and has none to cycle; what it lends
                   the window is chosen in the actions menu (Ivan,
                   2026-11-16). */}
-              {!isPremiumSceneSelected && (
+              {!hasOwnSettings && (
                 <button
                   type="button"
                   className="graph-look-step graph-look-step--toggle"
@@ -1660,7 +1665,7 @@ const FrequencyResponseChart = ({
               )}
               {/* The look on the graph, changed: a style FluidEQ ships or
                   one the member made, saved where it is or as a copy. */}
-              {!isPremiumSceneSelected && (
+              {!hasOwnSettings && (
                 <button
                   type="button"
                   className={`graph-solo${isDesignerOpen ? ' is-on' : ''}`}
@@ -1688,7 +1693,7 @@ const FrequencyResponseChart = ({
                   <EditLookKeyFace label={t('graph.design.edit')} />
                 </button>
               )}
-              {!isPremiumSceneSelected && (
+              {!hasOwnSettings && (
                 <StyleLookMenu
                   isOpen={isDesignerOpen}
                   onClose={closeDesigner}
@@ -1697,10 +1702,12 @@ const FrequencyResponseChart = ({
               {/* And a scene's own settings in the same place, from the
                   moment it is chosen: waiting for it to be on the plot, the
                   button arrived late and widened the bar. */}
-              {isPremiumSceneSelected && (
+              {hasOwnSettings && (
                 <SceneLookMenu
                   lookId={selectedLookId}
-                  isDisabled={isDisplayedWaveHidden || !drawnScene}
+                  isDisabled={
+                    isDisplayedWaveHidden || !(drawnScene || drawnStyle)
+                  }
                   isHidden={isDisplayedWaveHidden}
                 />
               )}

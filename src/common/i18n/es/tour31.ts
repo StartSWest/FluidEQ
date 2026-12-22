@@ -28,6 +28,10 @@ const tour31 = {
   'tour.v31.show.open': 'Elegir temas',
   'tour.v31.more.subtitle': 'Todo lo demás de la 3.1',
   'tour.v31.also': 'También en la 3.1',
+  'tour.v31.also.graphs':
+    'Cada estilo de gráfica de Plus tiene su propio dibujo, y cada tema su gráfica, su onda y su medidor.',
+  'tour.v31.also.themesWhole':
+    'Todos los temas están repasados: barras de título completas, botones claros y textos que se leen.',
   'tour.v31.also.youtube':
     'Afinar con IA también funciona con una canción que suena en YouTube.',
   'tour.v31.also.karaoke':

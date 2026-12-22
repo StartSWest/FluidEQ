@@ -9,12 +9,14 @@ import {
   RAIL_STRENGTH_WITHOUT_INK,
   type IFrameSkin,
   type IRailSkin,
+  type TLitFace,
   type IThemeFrame,
   type TPagePaint,
 } from '../../common/lookPackFrame';
+import type { TSurfaceLayer } from '../../common/lookPack';
 import { lookColourCss, type TLookColour } from '../../common/lookPackColour';
 import { surfaceLayerCss } from './lookPackCss';
-import { parseCssColour, rgbToLab } from '../utils/oklab';
+import { luminance, parseCssColour, rgbToLab, toLinear } from '../utils/oklab';
 
 /**
  * A worn theme's frame as the variables `ThemeRails.scss` reads
@@ -94,6 +96,27 @@ const tintedPageBand = (paint: TPagePaint | undefined): TLine[] => {
   ];
 };
 
+/**
+ * The tallest a strip along a rail may stand in the compact player, whose title
+ * is a third lower than the window's: a garland or a row of keys drawn for the
+ * window came up over the name there. px.
+ */
+const MAX_AMP_TRIM = 8;
+
+/** A picture that runs along the rail once, as a moulding does. */
+const isTrim = (layer: TSurfaceLayer) =>
+  'picture' in layer &&
+  layer.repeat === 'repeat-x' &&
+  layer.height > MAX_AMP_TRIM;
+
+const lowTrim = (layer: TSurfaceLayer): TSurfaceLayer => {
+  if (!('picture' in layer) || !isTrim(layer)) {
+    return layer;
+  }
+  const share = MAX_AMP_TRIM / layer.height;
+  return { ...layer, width: layer.width * share, height: MAX_AMP_TRIM };
+};
+
 /** A rail's ground, edge and words. */
 const railLines = (
   name: 'header' | 'bar',
@@ -121,6 +144,15 @@ const railLines = (
     : [];
   const layers = [...drawn, ...material];
   const lines: TLine[] = [];
+  if (name === 'header' && rail.layers?.some(isTrim)) {
+    const low = rail.layers.flatMap(
+      (layer) => surfaceLayerCss(lowTrim(layer), pictures) ?? [],
+    );
+    lines.push([
+      `${prefix}-amp-layers`,
+      [...low, ...material.map(({ css }) => css)].join(', '),
+    ]);
+  }
   if (layers.length > 0) {
     const cap =
       rail.ink === undefined && !rail.material ? RAIL_STRENGTH_WITHOUT_INK : 1;
@@ -148,9 +180,49 @@ const railLines = (
   return lines;
 };
 
+/**
+ * The open tab's fill as the face of every key that is lit, too, unless the
+ * theme asks for its accent there or the fill is a see-through wash. Christmas
+ * lights its tab with a little white over the red bar; as the face of Play,
+ * Update and Surprise me that wash was a grey key with dark words, which read
+ * as one that cannot be pressed (Ivan, 2026-12-22: "the primary button looking
+ * disabled").
+ *
+ * And its words with it: the window's label on a filled key was solved for the
+ * accent, which this is not. White on Bauhaus's coral stood 3:1.
+ */
+const LIT_INKS = ['#ffffff', '#141414'] as const;
+
+const litInkOn = (fill: string): string => {
+  const ground = parseCssColour(fill);
+  if (!ground) {
+    return LIT_INKS[0];
+  }
+  const under = luminance(ground.rgb.map(toLinear));
+  const [white, black] = LIT_INKS;
+  return 1.05 / (under + 0.05) >= 4.5 ? white : black;
+};
+
+const litFillLine = (
+  fill: TLookColour | undefined,
+  lit: TLitFace | undefined,
+): TLine[] =>
+  lit === 'accent' ||
+  (typeof fill === 'string' &&
+    /^#[0-9a-f]{8}$/i.test(fill) &&
+    !/ff$/i.test(fill))
+    ? []
+    : [
+        ...colourLine('--frame-lit-fill', fill),
+        ...(typeof fill === 'string'
+          ? [['--frame-lit-ink', litInkOn(fill)] satisfies TLine]
+          : []),
+      ];
+
 const skinLines = (
   skin: IFrameSkin | undefined,
   pictures: Record<string, string>,
+  lit: TLitFace | undefined,
 ): TLine[] => {
   if (!skin) {
     return [];
@@ -160,6 +232,7 @@ const skinLines = (
     ...(skin.bar ? railLines('bar', skin.bar, pictures) : []),
     ...colourLine('--frame-tabs-lamp', skin.tabs?.lamp),
     ...colourLine('--frame-tabs-fill', skin.tabs?.fill),
+    ...litFillLine(skin.tabs?.fill, lit),
     ...colourLine('--frame-tabs-ink', skin.tabs?.ink),
     ...colourLine('--frame-tabs-ink-active', skin.tabs?.inkActive),
     ...colourLine('--frame-name-light', skin.name?.light),
@@ -255,8 +328,8 @@ export const themeFrameCss = (
   frame: IThemeFrame,
   pictures: Record<string, string>,
 ): string => {
-  const dark = skinLines(frame.dark, pictures);
-  const light = skinLines(frame.light, pictures);
+  const dark = skinLines(frame.dark, pictures, frame.tabs?.lit);
+  const light = skinLines(frame.light, pictures, frame.tabs?.lit);
   const named = new Set(light.map(([name]) => name));
   const takenBack: TLine[] = dark
     .filter(([name]) => !named.has(name))

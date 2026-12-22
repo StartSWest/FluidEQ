@@ -82,6 +82,12 @@ import {
   type IUsableScene,
 } from './scenePacks';
 import type { TDrawableScene } from '../graph/SceneCanvas';
+import {
+  getDrawnStyle,
+  getDrawnStyles,
+  onePerDrawing,
+  type IDrawnStyle,
+} from './drawnStyles';
 import { isSceneRenderingAvailable } from '../graph/sceneHealth';
 import { findGalleryScene } from '../plus/galleryStore';
 import { forgetLooks, noteLookChange, takeLookToReturnTo } from './lookHistory';
@@ -196,6 +202,18 @@ const resolveSceneRow = (
   id: scene.lookId,
   label: scene.names.en,
 });
+
+/**
+ * The row of a graph style with its own drawing (`drawnStyles.ts`). Its
+ * numbers are a scene's, there for what reads a look's and never drawn: the
+ * style is only ever drawn as itself (`GraphTrace`).
+ */
+export const resolveDrawnRow = (style: IDrawnStyle): IResolvedLook => ({
+  ...SCENE_TUNING,
+  id: style.lookId,
+  label: style.name,
+  isCustom: true,
+});
 try {
   selectedId = canonicalLookId(
     window.localStorage.getItem(STORAGE_KEY) || selectedId,
@@ -224,6 +242,10 @@ const getWearableLooks = (): readonly ICustomLook[] => [
   ...getCustomLooks(),
   ...getStoreGraphLooks(),
 ];
+
+/** Whether the account has the graph style a `store-look:` id names, of either kind. */
+const isStoreLookHere = (id: string): boolean =>
+  getStoreGraphLook(id) !== undefined || getDrawnStyle(id) !== undefined;
 
 /** What the selection draws, whatever the designer is showing over it. */
 const computeSelected = (): IResolvedLook => {
@@ -259,7 +281,10 @@ let resolved: IResolvedLook = computeResolved();
 setGraphLookFamily(lookFamilyOf(selectedId));
 
 const refresh = () => {
-  resolved = computeResolved();
+  // A style with its own drawing is known only once the account's packs are
+  // here, and their coming always ends in this.
+  const drawn = draft ? undefined : getDrawnStyle(selectedId);
+  resolved = drawn ? resolveDrawnRow(drawn) : computeResolved();
   // Every change of selection comes through here, so the grid, the wave and
   // the rest follow the family of look now on the plot (`setGraphLookFamily`).
   setGraphLookFamily(lookFamilyOf(selectedId));
@@ -359,6 +384,8 @@ export const getSelectableLooks = (
   away: readonly IAwayScene[] = getAwayScenes(),
   /** The listener's changes to the standard looks, for the same reason. */
   edits: TStyleEdits = getStyleEdits(),
+  /** The account's graph styles that bring their own drawing. */
+  drawn: readonly IDrawnStyle[] = [],
 ): IResolvedLook[] => {
   const selected = getGraphLook(selectedId).style;
   return [
@@ -382,6 +409,7 @@ export const getSelectableLooks = (
       ),
       customLooks.map(resolveCustomLook),
     ),
+    ...drawn.map(resolveDrawnRow),
     // A publisher's own copy of one of those is the same scene again, walked
     // once: as FluidEQ's, or as the copy when it was kept from the Studio.
     ...withoutStoodInFor(scenes, memberScenes).map(resolveSceneRow),
@@ -473,6 +501,8 @@ export interface ILookWalkSources {
   away?: readonly IAwayScene[];
   /** The listener's changes to the standard looks; the store's if left out. */
   edits?: TStyleEdits;
+  /** The graph styles with their own drawing; none where left out (tests). */
+  drawn?: readonly IDrawnStyle[];
   /** The catalogue's order, from the picker's Sort menu (`lookOrder.ts`). */
   sort: TLookSort;
   /** The window's language: scenes go by their names in it. */
@@ -488,6 +518,7 @@ const liveWalkSources = (): ILookWalkSources => ({
   scenes: getUsableScenes(),
   memberScenes: getUsableMemberScenes(),
   away: getAwayScenes(),
+  drawn: onePerDrawing(getDrawnStyles(), selectedId),
   sort: getLookSorts().catalogue,
   locale: getWindowLocale(),
   findInGallery: findGalleryScene,
@@ -512,6 +543,7 @@ export const getLookWalk = (
     sources.memberScenes,
     sources.away ?? [],
     sources.edits,
+    sources.drawn,
   );
   const sceneOf = new Map<string, IUsableScene | IUsableMemberScene>(
     [...sources.scenes, ...sources.memberScenes].map((scene) => [
@@ -685,7 +717,7 @@ const canReturnTo = (id: string): boolean => {
     return getCustomLook(id) !== undefined;
   }
   if (isStoreLookId(id)) {
-    return getStoreGraphLook(id) !== undefined;
+    return isStoreLookHere(id);
   }
   if (isPremiumLookId(id)) {
     return getUsableScene(packIdOfLook(id)) !== undefined;
@@ -729,7 +761,7 @@ subscribeStoreGraphLooks(() => {
   if (
     isStoreLookId(selectedId) &&
     isLookStoreSettled() &&
-    !getStoreGraphLook(selectedId)
+    !isStoreLookHere(selectedId)
   ) {
     selectedId = canonicalLookId(
       takeLookToReturnTo(canReturnTo) ?? DEFAULT_GRAPH_LOOK_ID,
@@ -909,6 +941,18 @@ export const useSelectedSceneLookId = () =>
 
 export const useSceneLook = () =>
   useSyncExternalStore(subscribe, selectedScene, () => null);
+
+/**
+ * The graph style with its own drawing the graph wears, or undefined for any
+ * other look. Apart from the scenes on purpose: it is drawn in the plot where
+ * a standard look is (`GraphTrace`), and nothing that a scene does to the
+ * window, the lamps or the pages follows it.
+ */
+const selectedDrawnStyle = (): IDrawnStyle | undefined =>
+  draft ? undefined : getDrawnStyle(selectedId);
+
+export const useDrawnStyleLook = () =>
+  useSyncExternalStore(subscribe, selectedDrawnStyle, () => undefined);
 
 // The layers beneath this one. Re-exported so every caller keeps one address
 // for the graph store: the split is how the code is organised, not something

@@ -17,7 +17,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // A rail's ground: the theme's layers for it under the window's colour laid
 // back over them at what is left of its strength; with none, the theme's
 // bars, as the rail wore before.
-@mixin rail-ground($name) {
+@mixin rail-ground($name, $layers: --frame-#{$name}-layers) {
   background:
     linear-gradient(
       color-mix(
@@ -32,10 +32,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
         0 0
     ),
     var(
-      --frame-#{$name}-layers,
+      #{$layers},
       var(
-        --theme-bars-layers,
-        var(--theme-ground-layers, linear-gradient(transparent 0 0))
+        --frame-#{$name}-layers,
+        var(
+          --theme-bars-layers,
+          var(--theme-ground-layers, linear-gradient(transparent 0 0))
+        )
       )
     ),
     $surface-base;

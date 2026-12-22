@@ -302,6 +302,9 @@ const eq: Partial<Dictionary> = {
     '{name} está pesada demais para a placa de vídeo deste computador, mesmo no menor tamanho.',
   'graph.look.refused.unavailable':
     'A placa de vídeo deste computador não consegue rodar cenas, então {name} não pode aparecer aqui. Os visuais padrão continuam funcionando: escolha um no menu de visuais.',
+  'graph.look.refused.noGraphics':
+    'A placa de vídeo deste computador não consegue desenhar {name}.',
+  'graph.look.refused.standIn': 'Mostrando o {look} no lugar.',
   'graph.look.refused.driver':
     'O driver de vídeo parou enquanto desenhava {name}.',
   'graph.look.thisScene': 'esta cena',
@@ -434,6 +437,7 @@ const eq: Partial<Dictionary> = {
   'graph.family.points': 'Pontos',
   'graph.family.scenes': 'Cenas',
   'graph.family.animated': 'Animados',
+  'graph.family.illustrated': 'Ilustrados',
   'graph.seeThrough': 'Transparência',
   'graph.seeThroughHint': 'Quanto da página aparece através do gráfico',
   'graph.scenePanelsHint':

@@ -26,7 +26,6 @@ import {
   useRef,
   useState,
 } from 'react';
-import type { IResolvedLook } from 'common/customLooks';
 import { levelAxisSuitsLook } from 'common/graphAnalysis';
 import Axis from './Axis';
 import { ChartIdsContext, TChartIdOf } from './chartIds';
@@ -47,8 +46,11 @@ import { useGraphFrequencyRange } from '../utils/graphScaleSettings';
 import {
   useGraphGridHidden,
   useGraphLook,
+  resolveDrawnRow,
+  useDrawnStyleLook,
   useSceneLook,
 } from '../utils/graphStyle';
+import { isDrawnPicture, type TLookPicture } from '../utils/drawnStyles';
 import { toggleChromeNow } from '../utils/idleChrome';
 import CoverageOverlay from './CoverageOverlay';
 import SmartEqDust from './SmartEqDust';
@@ -63,7 +65,7 @@ import BandLabels from './BandLabels';
 import type { ILabelBox } from './bandLabelLayout';
 import GenrePins, { useGenrePinSpots } from './GenrePins';
 import { useFluidEqContext } from '../utils/FluidEqContext';
-import LiveTraceCanvas from './LiveTraceCanvas';
+import GraphTrace from './GraphTrace';
 import ScenePlot from './ScenePlot';
 import SceneTroubleState from './SceneTroubleState';
 import { useSceneTrouble } from './sceneTrouble';
@@ -150,7 +152,7 @@ interface IChartProps {
    * graph's look or scene: Help's figures (`HelpEqGraph`), which show the
    * window as it opens and must not start the reader's chosen scene.
    */
-  livePicture?: IResolvedLook;
+  livePicture?: TLookPicture;
   /**
    * A made-up measurement forming over the picture. Without one a picture
    * draws none: the listener's own, or their Smart correction's, is theirs.
@@ -260,11 +262,23 @@ const Chart = ({
   const chosenSceneTrouble = useSceneTrouble();
   const scene = livePicture ? undefined : chosenScene;
   const sceneTrouble = livePicture ? undefined : chosenSceneTrouble;
-  const hasScene = Boolean(scene);
+  // A graph style with its own drawing stands in the plot as a wave does, and
+  // on the scale and the way up a scene is drawn at (`GraphTrace`).
+  const drawnStyle = useDrawnStyleLook();
+  const drawnPicture =
+    livePicture && isDrawnPicture(livePicture) ? livePicture : undefined;
+  const hasScene =
+    Boolean(scene) ||
+    drawnPicture !== undefined ||
+    (!livePicture && drawnStyle !== undefined);
   // Only to decide whether the level scale describes what is drawn; the
   // trace subscribes to the look itself and is not re-rendered from here.
   const chosenLook = useGraphLook();
-  const look = livePicture ?? chosenLook;
+  const formPicture =
+    livePicture && !isDrawnPicture(livePicture) ? livePicture : undefined;
+  const look = drawnPicture
+    ? resolveDrawnRow(drawnPicture)
+    : (formPicture ?? chosenLook);
   const liveLevelScale = useMemo(
     () =>
       liveLevelScaleFor({
@@ -496,12 +510,13 @@ const Chart = ({
           which is what keeps this chart still while the music plays. */}
       {/* A scene chosen and not drawable right now: its loading or what
           happened to it, never the 2D trace drawing a standard look in its
-          place (`sceneTrouble.ts`). */}
+          place (`sceneTrouble.ts`). A graph style is the exception: the
+          analyzer stands in for it, under the card. */}
       {/* Filling the plot box by its own style, never a size measured
           before the plot had one. */}
       {sceneTrouble && <SceneTroubleState trouble={sceneTrouble} />}
       {liveCurves.length > 0 &&
-        !sceneTrouble &&
+        (!sceneTrouble || sceneTrouble.hasStandIn) &&
         (scene ? (
           // A scene owns the whole plot and the 2D trace is not drawn under
           // it. The scene itself runs above the pages (`GraphScene`); the
@@ -520,7 +535,7 @@ const Chart = ({
             isPartOfWindow={isPlotPartOfWindow}
           />
         ) : (
-          <LiveTraceCanvas
+          <GraphTrace
             curves={liveCurves}
             xScale={xScaleFreq}
             yScale={yScaleGain}

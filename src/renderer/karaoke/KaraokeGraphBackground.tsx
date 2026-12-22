@@ -6,7 +6,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import { useEffect, useRef, useState } from 'react';
 import { useLiveAudioCapture } from '../audio/LiveAudioContext';
-import LiveTraceCanvas from '../graph/LiveTraceCanvas';
+import GraphTrace from '../graph/GraphTrace';
 import { useStandInForGraphScene } from '../graph/sceneStandIn';
 import usePlayerTrace from '../player/playerTrace';
 import useGraphScenePack from '../player/useGraphScenePack';
@@ -79,7 +79,7 @@ export default function KaraokeGraphBackground() {
         scene.state !== 'loading' &&
         box.width > 0 &&
         box.height > 0 && (
-          <LiveTraceCanvas
+          <GraphTrace
             curves={curves}
             xScale={xScale}
             yScale={yScale}

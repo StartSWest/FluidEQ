@@ -440,6 +440,50 @@ it under the terms of the GNU General Public License version 3 or later.
   }
 }
 
+// With the analyzer drawn in the style's place, the card is a strip along the
+// top of the plot: said, and out of the way of what is playing.
+.chart-scene-trouble.has-stand-in {
+  container: stand-in / inline-size;
+  padding-top: 12px;
+
+  // Under the gallery's corner while the plot is too narrow for both side by
+  // side, and beside it from there up.
+  .chart-scene-trouble__room {
+    height: calc(100% - max(0px, var(--gallery-clear-top, 0px) - 12px));
+    margin-top: max(0px, var(--gallery-clear-top, 0px) - 12px);
+    place-items: start center;
+  }
+
+  @container stand-in (min-width: #{$bp-lg}) {
+    .chart-scene-trouble__room {
+      height: 100%;
+      margin-top: 0;
+    }
+  }
+
+  .chart-scene-trouble__card {
+    display: flex;
+    max-width: min(100%, 76ch);
+    align-items: center;
+    gap: 14px;
+    padding: 8px 10px 8px 14px;
+    text-align: start;
+  }
+
+  .chart-scene-trouble__text {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  .chart-scene-trouble__card .button {
+    flex: none;
+  }
+
+  .chart-scene-trouble__hint {
+    display: none;
+  }
+}
+
 // One line: the words, cut short and said whole on hover, and Try again
 // beside them, while the room between the corner and the reel is shorter than
 // the card as it is. Measured, not set at a height (`troubleCardFit.ts`): the

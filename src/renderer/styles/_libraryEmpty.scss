@@ -110,7 +110,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   place-items: center;
   border-color: color-mix(in srgb, $edge-tint 14%, transparent);
   border-top-color: color-mix(in srgb, $edge-tint 32%, transparent);
-  color: $secondary-default;
+  color: $secondary-light;
   background: color-mix(in srgb, $edge-tint 9%, $surface-panel);
   transform: translateX(-50%);
 }
@@ -236,7 +236,9 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 .library-empty__feature-icon {
   width: 16px;
   height: 16px;
-  color: $secondary-default;
+  // The accent as an ink: on a light window the plain one is a fill's colour
+  // and stood 2.4:1 as a thin line.
+  color: $secondary-light;
 }
 
 .library-empty__karaoke-note {

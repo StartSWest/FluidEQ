@@ -297,6 +297,9 @@ const eq: Partial<Dictionary> = {
     '{name} は、最小サイズでもこのコンピューターのグラフィックスには重すぎます。',
   'graph.look.refused.unavailable':
     'このコンピューターのグラフィックスではシーンを実行できないため、{name} はここで再生できません。標準のルックは引き続き使えます：ルックメニューから選んでください。',
+  'graph.look.refused.noGraphics':
+    'このコンピューターのグラフィックスでは {name} を描画できません。',
+  'graph.look.refused.standIn': '代わりに{look}を表示しています。',
   'graph.look.refused.driver':
     '{name} の描画中にグラフィックスドライバーが停止しました。',
   'graph.look.thisScene': 'このシーン',
@@ -429,6 +432,7 @@ const eq: Partial<Dictionary> = {
   'graph.family.points': 'ドット',
   'graph.family.scenes': 'シーン',
   'graph.family.animated': 'アニメーション',
+  'graph.family.illustrated': 'イラスト',
   'graph.seeThrough': '透明度',
   'graph.seeThroughHint': 'グラフ越しにページが見える度合い',
   'graph.scenePanelsHint': 'ページのパネル越しにシーンが見える度合い',

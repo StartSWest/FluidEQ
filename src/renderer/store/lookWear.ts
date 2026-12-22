@@ -14,6 +14,7 @@ import {
 } from '../../common/lookStore';
 import { useTranslation } from '../utils/I18nContext';
 import { chooseGraphLook } from '../utils/graphStyle';
+import { useDrawnStyles } from '../utils/drawnStyles';
 import { storeLookId, useStoreGraphLooks } from '../utils/storeGraphLooks';
 import { bringLook, useLookFetch } from './lookFetch';
 import { refreshLookStore, useLookStore } from './lookStoreState';
@@ -64,6 +65,7 @@ export const useLookWear = (look: ILookListing): TLookWear => {
   const controls = useWornControls(look.id);
   const isWorn = useLookWorn(look);
   const graphLooks = useStoreGraphLooks();
+  const drawnStyles = useDrawnStyles();
   const graphId = storeLookId(look.id);
   const here = packs.some((pack) => pack.id === look.id);
   const fetch = useLookFetch(look.id);
@@ -71,7 +73,8 @@ export const useLookWear = (look: ILookListing): TLookWear => {
   const graphTooNew =
     look.kind === 'graph' &&
     here &&
-    !graphLooks.some((each) => each.id === graphId);
+    !graphLooks.some((each) => each.id === graphId) &&
+    !drawnStyles.some((each) => each.lookId === graphId);
   if (look.kind === 'newer' || newer.includes(look.id) || graphTooNew) {
     return { state: 'newer' };
   }

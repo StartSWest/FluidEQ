@@ -9,7 +9,7 @@ import { isMemberLookId } from 'common/memberScenes';
 import { useLastShown } from '../audio/lastShown';
 import { useLiveAudioCapture } from '../audio/LiveAudioContext';
 import LightingToggle from '../graph/LightingToggle';
-import LiveTraceCanvas from '../graph/LiveTraceCanvas';
+import GraphTrace from '../graph/GraphTrace';
 import { frequencyScale } from '../graph/ChartController';
 import { liveLevelScaleFor } from '../graph/graphPaper';
 import SceneLikeButton from '../graph/SceneLikeButton';
@@ -22,6 +22,7 @@ import {
   useHoldGraphAutoCycle,
 } from '../utils/graphAutoCycle';
 import {
+  useDrawnStyleLook,
   useGraphLook,
   useSelectedLookId,
   useSelectedSceneLookId,
@@ -121,6 +122,7 @@ const PlayerHero = ({
 
   // A standard look's trace, only ever for a standard look: a chosen scene is
   // drawn as itself or its state is shown, never a look in its place.
+  const drawnStyle = useDrawnStyleLook();
   const isTrace =
     scene === undefined && !isLoading && sceneChosen === undefined;
   let drawn: 'trace' | 'scene' | 'none' = 'none';
@@ -209,7 +211,9 @@ const PlayerHero = ({
 
   return (
     <section
-      className={`player-hero${scene ? ' has-scene' : ''}`}
+      className={`player-hero${scene ? ' has-scene' : ''}${
+        isTrace && drawnStyle ? ' has-drawing' : ''
+      }`}
       aria-label={t('player.deck.aria')}
     >
       {isDrawn && (
@@ -227,7 +231,7 @@ const PlayerHero = ({
           )}
           {isTrace && hasBox && (
             <div className="player-hero__trace">
-              <LiveTraceCanvas
+              <GraphTrace
                 curves={traceCurves}
                 xScale={xScale}
                 yScale={yScale}

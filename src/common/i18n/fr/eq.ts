@@ -305,6 +305,9 @@ const eq: Partial<Dictionary> = {
     '{name} est trop lourde pour la carte graphique de cet ordinateur, même à sa plus petite taille.',
   'graph.look.refused.unavailable':
     'La carte graphique de cet ordinateur ne peut pas faire tourner les scènes, donc {name} ne peut pas s’afficher ici. Les styles standard fonctionnent toujours : choisissez-en un dans le menu des styles.',
+  'graph.look.refused.noGraphics':
+    'La carte graphique de cet ordinateur ne peut pas dessiner {name}.',
+  'graph.look.refused.standIn': 'L’{look} s’affiche à la place.',
   'graph.look.refused.driver':
     'Le pilote graphique s’est arrêté pendant le dessin de {name}.',
   'graph.look.thisScene': 'cette scène',
@@ -439,6 +442,7 @@ const eq: Partial<Dictionary> = {
   'graph.family.points': 'Points',
   'graph.family.scenes': 'Scènes',
   'graph.family.animated': 'Animés',
+  'graph.family.illustrated': 'Illustrés',
   'graph.seeThrough': 'Transparence',
   'graph.seeThroughHint': 'Part de la page visible à travers le graphique',
   'graph.scenePanelsHint':

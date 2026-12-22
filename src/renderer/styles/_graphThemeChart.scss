@@ -109,6 +109,29 @@ it under the terms of the GNU General Public License version 3 or later.
   }
 }
 
+// OVER A GRAPH STYLE WITH ITS OWN DRAWING (`GraphTrace`) the figures stand on
+// a picture, solid and full of small light and dark: a pile of chips, notes on
+// a cord. Either ink alone is lost in half of it (Ivan, 2026-12-22: "search for
+// poor contrast and not readable text"), so each wears its full ink and a soft
+// halo of the other, wider than a scene's, which has whole skies to stand on.
+.graph-wrapper.has-drawn-style {
+  .chart-axis--inside text,
+  .chart-axis--inside-bottom text {
+    font-weight: $weight-semibold;
+
+    &[data-scene-ink='light'] {
+      fill: $picture-ink-light;
+      filter: drop-shadow(0 0 1px rgba(2, 8, 15, 0.9))
+        drop-shadow(0 0 2px rgba(2, 8, 15, 0.75));
+    }
+
+    &[data-scene-ink='dark'] {
+      filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.9))
+        drop-shadow(0 0 2px rgba(255, 255, 255, 0.8));
+    }
+  }
+}
+
 // The highest figure hangs under its line: above it was cut off by the
 // graph's top edge (measured in the running window, 2026-11-16).
 .chart-axis--inside .tick.is-top text {
@@ -456,7 +479,13 @@ it under the terms of the GNU General Public License version 3 or later.
   // colour out of a whole page, so a switched-off tab was grey beside tabs
   // that are teal — which reads as broken rather than as idle, and made this
   // page and the DSP page two different kinds of "off".
-  opacity: $disabled-opacity;
+  //
+  // A page still has to be read while it is off: it says which correction is
+  // on and what each button would do. At the dim of one disabled control its
+  // small words stood under 2:1 on a theme's texture (Ivan, 2026-12-22,
+  // Headphone corrections under Cork board, circled). The pointer says the
+  // rest.
+  opacity: $idle-page-opacity;
 }
 
 // The cursor belongs only to the pages whose controls have stopped working.

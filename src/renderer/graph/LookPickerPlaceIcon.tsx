@@ -67,6 +67,7 @@ const GLYPHS: Record<TPickerPlace, { menu: MenuIconName } | { path: string }> =
     'all-scenes': { menu: 'scene' },
     analysis: { menu: 'graph' },
     scenes: { menu: 'eqBars' },
+    illustrated: { menu: 'image' },
     lines: { menu: 'graph' },
     fills: { menu: 'graph' },
     bars: { menu: 'eqBars' },

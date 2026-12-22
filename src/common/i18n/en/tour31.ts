@@ -29,6 +29,10 @@ const tour31 = {
   'tour.v31.show.open': 'Choose themes',
   'tour.v31.more.subtitle': 'Everything else in 3.1',
   'tour.v31.also': 'Also in 3.1',
+  'tour.v31.also.graphs':
+    'Every graph style in Plus has a drawing of its own, and every window theme its own graph, top wave and meter.',
+  'tour.v31.also.themesWhole':
+    'Every window theme was gone over: whole title bars, clear buttons and words that read.',
   'tour.v31.also.youtube':
     'Tune with AI works from a song playing on YouTube too.',
   'tour.v31.also.karaoke':

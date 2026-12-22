@@ -606,6 +606,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 // of empty space to fit a single word.
 .dsp-eq-preset-label {
   flex: 0 0 auto;
+  // Clear of the field it names, whose dress under a theme has an edge.
+  margin-right: 6px;
   color: $text-faint;
   font-size: $text-micro;
   text-transform: uppercase;

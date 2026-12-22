@@ -20,6 +20,8 @@ import LookIcon from '../icons/LookIcon';
 import usePlayerTrace from '../player/playerTrace';
 import useReducedMotion from '../utils/useReducedMotion';
 import LiveTraceCanvas, { type ILiveTraceDriver } from './LiveTraceCanvas';
+import { useDrawnStyles } from '../utils/drawnStyles';
+import DrawnStyleStill from './DrawnStyleStill';
 import LookStillPainter from './LookStillPainter';
 import { usePlateStill } from './lookStillPlate';
 import { keepLookStill, useStillTurn } from './lookStillStore';
@@ -218,7 +220,7 @@ const usePlate = () => {
  * kept is there from the first frame. The icon stands only where no still
  * can be had at all (no demo song, no offline audio) and nothing is live.
  */
-const LookTileArt = ({
+const FormTileArt = ({
   look,
   playing,
 }: {
@@ -392,6 +394,25 @@ const LookTileArt = ({
         </span>
       )}
     </span>
+  );
+};
+
+/**
+ * A look's tile: one on the app's own forms as above, and a graph style with
+ * a drawing of its own as the picture the engine makes of it.
+ */
+const LookTileArt = ({
+  look,
+  playing,
+}: {
+  look: IResolvedLook;
+  playing: boolean;
+}) => {
+  const drawn = useDrawnStyles().find((style) => style.lookId === look.id);
+  return drawn ? (
+    <DrawnStyleStill style={drawn} />
+  ) : (
+    <FormTileArt look={look} playing={playing} />
   );
 };
 

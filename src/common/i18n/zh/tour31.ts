@@ -22,6 +22,10 @@ const tour31 = {
   'tour.v31.show.open': '选择主题',
   'tour.v31.more.subtitle': '3.1 的其他一切',
   'tour.v31.also': '3.1 的其他新功能',
+  'tour.v31.also.graphs':
+    'Plus 的每个图表样式都有自己的绘图，每个主题都有自己的图表、顶部波形和电平表。',
+  'tour.v31.also.themesWhole':
+    '所有主题都重新检查过：标题栏完整、按钮清楚、文字易读。',
   'tour.v31.also.youtube': '用 AI 调音也能用于 YouTube 上正在播放的歌曲。',
   'tour.v31.also.karaoke':
     '卡拉OK 制作器滚动更流畅，在 125% 和 150% 缩放下工具栏依然清楚。',

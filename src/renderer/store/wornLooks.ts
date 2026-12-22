@@ -30,6 +30,7 @@ import {
   setGraphLook,
   takeOffStoreGraphLook,
 } from '../utils/graphStyle';
+import { drawnStyleOf } from '../utils/drawnStyles';
 import { storeGraphLookOf, storeLookId } from '../utils/storeGraphLooks';
 import { getWindowLocale } from '../utils/windowLocale';
 import {
@@ -200,7 +201,10 @@ const drawThemeSurfaces = () => {
   const pack = theme === undefined ? undefined : ownedLookPack(theme);
   // The window's surfaces and the compact player's, one sheet for both.
   const surfaces =
-    pack?.theme?.surfaces || pack?.theme?.amp || pack?.theme?.sides
+    pack?.theme?.surfaces ||
+    pack?.theme?.amp ||
+    pack?.theme?.sides ||
+    pack?.theme?.paper
       ? pack.theme
       : undefined;
   const next = pack && surfaces ? `${pack.id}@${pack.version}` : undefined;
@@ -359,7 +363,11 @@ const applyTheme = (
   // theme's id, and when the theme is ever gone (Plus ended, a pack taken
   // back) the graph goes back to the look played before it (`graphStyle.ts`).
   // One this app does not draw leaves the graph as it is.
-  if (parts.includes('graph') && storeGraphLookOf(pack, getWindowLocale())) {
+  if (
+    parts.includes('graph') &&
+    (storeGraphLookOf(pack, getWindowLocale()) ||
+      drawnStyleOf(pack, getWindowLocale()))
+  ) {
     putGraphOn(storeLookId(pack.id));
   }
   // Its wave and meter, worn as their packs are, by the theme's id: when the

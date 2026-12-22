@@ -305,6 +305,9 @@ const eq: Partial<Dictionary> = {
     '{name} ist für die Grafik dieses Computers zu schwer, selbst in der kleinsten Größe.',
   'graph.look.refused.unavailable':
     'Die Grafik dieses Computers kann keine Szenen ausführen, deshalb kann {name} hier nicht laufen. Die Standard-Looks funktionieren weiterhin: Wählen Sie einen im Look-Menü.',
+  'graph.look.refused.noGraphics':
+    'Die Grafik dieses Computers kann {name} nicht zeichnen.',
+  'graph.look.refused.standIn': 'Stattdessen wird der {look} gezeigt.',
   'graph.look.refused.driver':
     'Der Grafiktreiber hat beim Zeichnen von {name} angehalten.',
   'graph.look.thisScene': 'diese Szene',
@@ -439,6 +442,7 @@ const eq: Partial<Dictionary> = {
   'graph.family.points': 'Punkte',
   'graph.family.scenes': 'Szenen',
   'graph.family.animated': 'Animiert',
+  'graph.family.illustrated': 'Illustriert',
   'graph.seeThrough': 'Transparenz',
   'graph.seeThroughHint': 'Wie viel der Seite durch das Diagramm sichtbar ist',
   'graph.scenePanelsHint':

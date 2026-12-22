@@ -28,6 +28,10 @@ const tour31 = {
   'tour.v31.show.open': 'Themen auswählen',
   'tour.v31.more.subtitle': 'Alles Weitere in 3.1',
   'tour.v31.also': 'Außerdem in 3.1',
+  'tour.v31.also.graphs':
+    'Jeder Diagrammstil in Plus hat eine eigene Zeichnung, und jedes Fensterthema sein eigenes Diagramm, seine eigene obere Welle und seine eigene Pegelanzeige.',
+  'tour.v31.also.themesWhole':
+    'Alle Fensterthemen wurden überarbeitet: vollständige Titelleisten, klare Schaltflächen und gut lesbare Texte.',
   'tour.v31.also.youtube':
     'Mit KI abstimmen arbeitet auch mit einem Song, der auf YouTube läuft.',
   'tour.v31.also.karaoke':

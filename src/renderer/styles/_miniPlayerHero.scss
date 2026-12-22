@@ -98,6 +98,40 @@ SPDX-License-Identifier: GPL-3.0-or-later
   pointer-events: none;
 }
 
+// How far the song stands in from the panel's sides.
+$hero-side: 14px;
+
+// OVER A GRAPH STYLE WITH ITS OWN DRAWING the panel is a picture too (Ivan,
+// 2026-12-22: "la amp apesta, no se ve"). The shade above was made for a
+// curve's thin line: nearly the pane's whole colour over the lower half, which
+// is where a drawing stands, so of chips, notes or tulips only the highest tips
+// were seen. The picture keeps its colour, and the pane's stands behind the
+// song's words alone, from the cover to where the words end.
+.player-hero.has-drawing {
+  .player-hero__shade {
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--surface-base) 55%, transparent) 0%,
+      transparent 24%
+    );
+  }
+
+  .player-hero__now::before {
+    position: absolute;
+    z-index: -1;
+    inset: -22px 0 -10px (-$hero-side);
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--player-pane) 86%, transparent) 0%,
+      color-mix(in srgb, var(--player-pane) 80%, transparent) 52%,
+      transparent 88%
+    );
+    mask-image: linear-gradient(180deg, transparent 0%, #000 34%);
+    content: '';
+    pointer-events: none;
+  }
+}
+
 // OVER A PLUS VISUALIZER, ONE SHADE ACROSS THE PANEL AND THE TRANSPORT (Ivan,
 // 2026-10-25: "I can see the divider line still"). The picture runs on behind
 // the transport, so a shade that ended at the panel's foot drew that foot as a
@@ -301,7 +335,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 }
 
 // ======================================================= the song ==========
-$hero-side: 14px;
 
 .player-hero__now {
   position: absolute;

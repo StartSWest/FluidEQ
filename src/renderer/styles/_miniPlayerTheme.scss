@@ -41,8 +41,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
         )
         0 0
     ),
-    var(--theme-amp-#{$name}-layers, linear-gradient(transparent 0 0)),
-    $colour;
+    var(--theme-amp-#{$name}-layers, linear-gradient(transparent 0 0)), $colour;
   background-blend-mode: normal, var(--theme-amp-#{$name}-blend, normal);
 }
 
@@ -118,7 +117,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
   --player-ink-dim: color-mix(in srgb, var(--player-ink) 45%, transparent);
 
   .player-title {
-    @include rail-ground(header);
+    // A strip along the title is lower here, under the name and not on it.
+    @include rail-ground(header, --frame-header-amp-layers);
     @include rail-inks(header);
     // The amp's own quiet inks follow the rail's, as on the transport's rail
     // below: set once at the amp's root they were the window's grey at 62%,
@@ -197,7 +197,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 }
 
 // The transport, the play bar's rail, unless a scene plays behind it.
-:scope[data-theme-plate] .mini-player:not(.is-backdrop, .has-scene) .player-dock {
+:scope[data-theme-plate]
+  .mini-player:not(.is-backdrop, .has-scene)
+  .player-dock {
   // As strong as the window's play bar wears it (`ThemeRails.scss`).
   --frame-bar-veil: 12%;
   --theme-bars-veil: 20%;
@@ -208,5 +210,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
   --player-text-muted: var(--text-muted);
   --player-text-soft: var(--text-muted);
   --player-ink-bright: var(--accent-light);
-  box-shadow: inset 0 1px 0 var(--frame-bar-edge, var(--plate-rule, #{$card-edge}));
+  box-shadow: inset 0 1px 0
+    var(--frame-bar-edge, var(--plate-rule, #{$card-edge}));
 }

@@ -102,7 +102,7 @@ import drawLiveTraceFrame from './drawLiveTraceFrame';
 import { noteGraphFrame } from './graphLabelInk';
 import { onTextureReady } from './texturePictures';
 
-interface ILiveTraceCanvasProps {
+export interface ILiveTraceCanvasProps {
   /**
    * The live curves, in draw order.
    *

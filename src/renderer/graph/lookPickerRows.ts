@@ -6,8 +6,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import type { IResolvedLook } from 'common/customLooks';
 import {
+  GRAPH_STYLE_FAMILIES,
   graphStyleFamily,
-  type TGraphStyleFamily,
 } from 'common/graphStyleFamilies';
 import type { LocaleCode, TranslationKey } from 'common/i18n';
 import { isMemberLookId, parseMemberLookId } from 'common/memberScenes';
@@ -62,7 +62,7 @@ export interface IStyleRow {
   id: string;
   name: string;
   look: IResolvedLook;
-  family: TGraphStyleFamily;
+  family: TPickerFamily;
   /** A look the member built in the designer. */
   yours: boolean;
   /** Everything the search box matches it by, folded. */
@@ -111,7 +111,21 @@ export interface IPlusRow {
   search: string;
 }
 
-export const FAMILY_KEYS: Record<TGraphStyleFamily, TranslationKey> = {
+/**
+ * The families the picker files styles under: the app's own forms by what they
+ * draw, and apart from them the styles that bring a drawing of their own (Ivan,
+ * 2026-12-22: "create a new category for those, below Animated, removed from
+ * Analysis"). They stood in Analysis because their numbers are a scene's, which
+ * says nothing of what is drawn.
+ */
+export const PICKER_FAMILIES = [
+  ...GRAPH_STYLE_FAMILIES,
+  'illustrated',
+] as const;
+
+export type TPickerFamily = (typeof PICKER_FAMILIES)[number];
+
+export const FAMILY_KEYS: Record<TPickerFamily, TranslationKey> = {
   analysis: 'graph.family.analysis',
   lines: 'graph.family.lines',
   fills: 'graph.family.fills',
@@ -120,6 +134,7 @@ export const FAMILY_KEYS: Record<TGraphStyleFamily, TranslationKey> = {
   // Animated in the picker, so "Scenes" names only the scene packs (Ivan,
   // 2026-11-19: "go with Animated").
   scenes: 'graph.family.animated',
+  illustrated: 'graph.family.illustrated',
 };
 
 export const categoryName = (t: TTranslate, category: TPlusCategory) =>
@@ -141,14 +156,21 @@ const galleryCategories = (scene: IGalleryScene | undefined) =>
     ? [scene.category, ...(scene.category2 ? [scene.category2] : [])]
     : undefined;
 
+const NO_DRAWN: ReadonlySet<string> = new Set();
+
 export const buildStyleRows = (
   looks: readonly IResolvedLook[],
   t: TTranslate,
+  /** The looks that bring their own drawing (`drawnStyles.ts`), by id. */
+  drawn: ReadonlySet<string> = NO_DRAWN,
 ): IStyleRow[] =>
   looks
     .filter((look) => !isPremiumLookId(look.id) && !isMemberLookId(look.id))
     .map((look) => {
-      const family = graphStyleFamily(look.style);
+      const isDrawn = drawn.has(look.id);
+      const family = isDrawn ? 'illustrated' : graphStyleFamily(look.style);
+      // FluidEQ's, not the member's, though the account keeps it beside theirs.
+      const yours = look.isCustom && !isDrawn;
       const name = look.isCustom
         ? look.label
         : t(`graph.styleName.${look.style}` as TranslationKey);
@@ -157,12 +179,12 @@ export const buildStyleRows = (
         name,
         look,
         family,
-        yours: look.isCustom,
+        yours,
         search: foldForSearch(
           [
             name,
             t(FAMILY_KEYS[family]),
-            look.isCustom ? t('graph.picker.yours') : '',
+            yours ? t('graph.picker.yours') : '',
           ].join(' '),
         ),
       };

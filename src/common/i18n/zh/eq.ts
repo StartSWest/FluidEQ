@@ -278,6 +278,8 @@ const eq: Partial<Dictionary> = {
     '即使在最小尺寸下，{name} 对这台电脑的显卡来说也太重了。',
   'graph.look.refused.unavailable':
     '这台电脑的显卡无法运行场景，所以 {name} 无法在这里播放。标准外观仍然可以使用：请从外观菜单中选择一个。',
+  'graph.look.refused.noGraphics': '这台电脑的显卡无法绘制 {name}。',
+  'graph.look.refused.standIn': '已改为显示{look}。',
   'graph.look.refused.driver': '绘制 {name} 时显卡驱动停止了。',
   'graph.look.thisScene': '此场景',
   'graph.look.refused.gone':
@@ -401,6 +403,7 @@ const eq: Partial<Dictionary> = {
   'graph.family.points': '点',
   'graph.family.scenes': '场景',
   'graph.family.animated': '动画',
+  'graph.family.illustrated': '插画',
   'graph.seeThrough': '透明度',
   'graph.seeThroughHint': '页面透过图表显示的程度',
   'graph.scenePanelsHint': '场景透过页面面板显示的程度',

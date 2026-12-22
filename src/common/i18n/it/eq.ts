@@ -299,6 +299,9 @@ const eq: Partial<Dictionary> = {
     '{name} è troppo pesante per la grafica di questo computer, anche alla dimensione più piccola.',
   'graph.look.refused.unavailable':
     'La grafica di questo computer non può eseguire le scene, quindi {name} non può comparire qui. Gli aspetti standard funzionano ancora: scegline uno dal menu degli aspetti.',
+  'graph.look.refused.noGraphics':
+    'La grafica di questo computer non può disegnare {name}.',
+  'graph.look.refused.standIn': 'Al suo posto è mostrato l’{look}.',
   'graph.look.refused.driver':
     'Il driver grafico si è fermato mentre disegnava {name}.',
   'graph.look.thisScene': 'questa scena',
@@ -431,6 +434,7 @@ const eq: Partial<Dictionary> = {
   'graph.family.points': 'Punti',
   'graph.family.scenes': 'Scene',
   'graph.family.animated': 'Animati',
+  'graph.family.illustrated': 'Illustrati',
   'graph.seeThrough': 'Trasparenza',
   'graph.seeThroughHint': 'Quanto della pagina traspare attraverso il grafico',
   'graph.scenePanelsHint':

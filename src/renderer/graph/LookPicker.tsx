@@ -19,6 +19,7 @@ import LookIcon from '../icons/LookIcon';
 import SceneLookIcon from '../icons/SceneLookIcon';
 import { useGalleryFinder } from '../plus/galleryStore';
 import { useFluidEqHelpers } from '../plus/sceneStore';
+import { onePerDrawing, useDrawnStyles } from '../utils/drawnStyles';
 import { useWearableLooks } from '../utils/storeGraphLooks';
 import { useHoldGraphAutoCycle } from '../utils/graphAutoCycle';
 import { getSelectableLooks, useGraphPalette } from '../utils/graphStyle';
@@ -135,6 +136,7 @@ const LookPicker = ({
 }: ILookPickerProps) => {
   const { t, locale } = useTranslation();
   const customLooks = useWearableLooks();
+  const drawn = useDrawnStyles();
   const edits = useStyleEdits();
   const palette = useGraphPalette();
   const usable = useUsableScenes();
@@ -169,14 +171,22 @@ const LookPicker = ({
   const triggerRef = useRef<HTMLButtonElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
 
-  const styleRows = useMemo(
-    () =>
-      buildStyleRows(
-        getSelectableLooks(customLooks, palette, usable, members, away, edits),
-        t,
+  const styleRows = useMemo(() => {
+    const once = onePerDrawing(drawn, value);
+    return buildStyleRows(
+      getSelectableLooks(
+        customLooks,
+        palette,
+        usable,
+        members,
+        away,
+        edits,
+        once,
       ),
-    [customLooks, palette, usable, members, away, edits, t],
-  );
+      t,
+      new Set(once.map((style) => style.lookId)),
+    );
+  }, [customLooks, palette, usable, members, away, edits, drawn, value, t]);
   // The standard looks' stills fetched while the picker is still shut, in
   // the colours the window wears, so its first frame finds every one in
   // memory and paints the whole grid at once (`ShippedLookStill`). In the

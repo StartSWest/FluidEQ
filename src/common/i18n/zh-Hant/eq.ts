@@ -259,6 +259,8 @@ const eq = {
     '即使在最小尺寸下，{name} 對這台電腦的顯示卡來說也太重了。',
   'graph.look.refused.unavailable':
     '這台電腦的顯示卡無法執行場景，所以 {name} 無法在這裡播放。標準外觀仍然可以使用：請從外觀選單中選擇一個。',
+  'graph.look.refused.noGraphics': '這台電腦的顯示卡無法繪製 {name}。',
+  'graph.look.refused.standIn': '已改為顯示{look}。',
   'graph.look.refused.driver': '繪製 {name} 時顯示卡驅動程式停止了。',
   'graph.look.thisScene': '此場景',
   'graph.look.refused.gone':
@@ -375,6 +377,7 @@ const eq = {
   'graph.family.points': '積分',
   'graph.family.scenes': '場景',
   'graph.family.animated': '動畫',
+  'graph.family.illustrated': '插畫',
   'graph.seeThrough': '透明度',
   'graph.seeThroughHint': '頁面有多少內容透過圖表顯示',
   'graph.scenePanelsHint': '場景透過頁面面板顯示的程度',

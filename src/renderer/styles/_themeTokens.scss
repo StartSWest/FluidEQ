@@ -104,6 +104,7 @@ $field-padding-inline: 11px;
 // 0.45 up to Ocean; above it, as much more as keeps a disabled word at 3:1 on
 // the lighter ground (`themeInk.ts`), which at 100% is 0.56.
 $disabled-opacity: var(--disabled-opacity);
+$idle-page-opacity: var(--idle-page-opacity);
 
 // *** Typography *************************************************************
 

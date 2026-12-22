@@ -78,6 +78,23 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   put on yourself always wins, and **Put mine back** returns the window you
   had before the show. Themes that need Plus wait in the show, marked, and it
   goes on with the rest.
+- **Graph styles with a drawing of their own.** Every graph style in Plus is
+  drawn anew, out of a real thing: poker chips that drop and stack, a cord of
+  Christmas lights, leaded glass, a slab of walnut with a river of resin. They
+  move smoothly with the music, stand over the frequencies they play, and have
+  their own settings under Edit look. The look picker keeps them together,
+  under **Illustrated**.
+- **Every window theme brings a graph made for it,** in place of a standard
+  style in its colours.
+- **The graph is never empty.** Where a computer's graphics cannot draw a graph
+  style, the Analyzer stands in its place and the graph says which style it was
+  and why, with Try again.
+- **Window themes, gone over one by one.** Title bars reach the end of the
+  window with its three buttons inside, the button to press never looks switched
+  off, panes and menus are the colour of what the theme is made of, and small
+  words and counts can be read on all of them.
+- **The compact player shows its whole graph.** Under a graph style, the shade
+  behind the song's name covers the name alone.
 - **A scene is whole from its first frame.** Scenes that count what they draw,
   such as Neon City with its windows, showed a few large ones for a second and
   then all of them.
