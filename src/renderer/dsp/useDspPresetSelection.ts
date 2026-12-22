@@ -14,7 +14,7 @@ import {
 } from './dspPresetCatalog';
 import { noteUsedPresets } from './lastUsedPresets';
 import { holdRackForApo, releaseRackHold } from './rackHeldForApo';
-import { dspEditAfter } from './store';
+import { dspEditAfter, readDspOutputKey } from './store';
 import { dspPresetVoicing } from '../../common/dsp/presetVoicing';
 
 /**
@@ -60,6 +60,11 @@ export const useDspPresetSelection = (
     ]);
     selection.current += 1;
     const revision = selection.current;
+    // The rack here belongs to whichever output is open: one opened while
+    // the curve was on its way must not be given this preset.
+    const output = readDspOutputKey();
+    const isWanted = () =>
+      revision === selection.current && output === readDspOutputKey();
     const heldForApo = quick && status?.engine === 'apo' && id !== 'none';
     const rack = heldForApo
       ? { ...next, enabled: false, gameMode: false }
@@ -75,13 +80,13 @@ export const useDspPresetSelection = (
         setSelecting(true);
         const layer = dspPresetVoicing(id, curve);
         await setVoicingApi(layer.profileId, 1, curve, carried);
-        if (revision === selection.current) {
+        if (isWanted()) {
           setVoicing(layer);
         }
       } else if (voicing?.profileId || voicing?.apoOverride) {
         setSelecting(true);
         await setVoicingApi('', 1, undefined, carried);
-        if (revision === selection.current) {
+        if (isWanted()) {
           setVoicing({ profileId: '', intensity: 1 });
         }
       }
@@ -93,7 +98,7 @@ export const useDspPresetSelection = (
       // Put on even where the curve failed: main takes the rack before the
       // curve's write (an engine that cannot be written to fails after), so
       // the window holds it too, or the two disagree until the next rack edit.
-      if (revision === selection.current) {
+      if (isWanted()) {
         if (heldForApo) {
           holdRackForApo(next.presetId);
         } else {

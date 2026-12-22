@@ -54,6 +54,7 @@ import {
   IUserPreset,
   USER_PRESET_NAME_MAX,
   USER_PRESET_PREFIX,
+  addUserPreset,
   findUserPreset,
   readUserPresets,
   removeUserPreset,
@@ -299,7 +300,7 @@ const DspEqBar = ({ eq, sampleRate, onChange, onCommit }: IDspEqBarProps) => {
      */
     const shared = fromPresetFile(text);
     if (shared) {
-      const saved = saveUserPreset(shared.name, shared.eq);
+      const saved = addUserPreset(shared.name, shared.eq);
       setUserPresets(readUserPresets());
       setIsImporting(false);
       applyUserPreset(saved);

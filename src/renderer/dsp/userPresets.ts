@@ -9,6 +9,7 @@ import {
   clampDspSettings,
   DSP_DEFAULTS,
 } from '../../common/dsp/chain';
+import { uniqueUserPresetName } from '../../common/userPresetsFile';
 
 /**
  * Presets the user made, kept whole.
@@ -89,6 +90,34 @@ const write = (presets: readonly IUserPreset[]): void => {
   }
 };
 
+const newPreset = (name: string, eq: IEqSettings): IUserPreset => ({
+  // The time, and a little chance against another in the same millisecond.
+  id: `${USER_PRESET_PREFIX}${Date.now().toString(36)}${Math.random()
+    .toString(36)
+    .slice(2, 6)}`,
+  name,
+  eq: { ...eq, enabled: DSP_DEFAULTS.eq.enabled, presetId: '' },
+});
+
+/**
+ * A curve that came in from a file, at the top of the list. A name one of the
+ * listener's own already has is numbered, "Night (2)", the way every other
+ * preset taken in is: an import that wrote over it lost a curve nobody had
+ * asked to replace, with no way back.
+ */
+export const addUserPreset = (name: string, eq: IEqSettings): IUserPreset => {
+  const existing = readUserPresets();
+  const added = newPreset(
+    uniqueUserPresetName(
+      name,
+      existing.map((one) => one.name),
+    ),
+    eq,
+  );
+  write([added, ...existing]);
+  return added;
+};
+
 /**
  * Save the rack as it stands, under a name.
  *
@@ -103,11 +132,8 @@ export const saveUserPreset = (name: string, eq: IEqSettings): IUserPreset => {
   const already = existing.find(
     (one) => one.name.toLowerCase() === trimmed.toLowerCase(),
   );
-  const saved: IUserPreset = {
-    id: already?.id ?? `${USER_PRESET_PREFIX}${Date.now().toString(36)}`,
-    name: trimmed,
-    eq: { ...eq, enabled: DSP_DEFAULTS.eq.enabled, presetId: '' },
-  };
+  const fresh = newPreset(trimmed, eq);
+  const saved = already ? { ...fresh, id: already.id } : fresh;
   write(
     already
       ? existing.map((one) => (one.id === already.id ? saved : one))

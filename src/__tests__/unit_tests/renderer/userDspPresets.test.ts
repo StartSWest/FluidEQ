@@ -167,3 +167,40 @@ it('keeps the listener’s Normalizer and Master when a saved chain is applied',
   // POSITIVE CONTROL: the chain's own stages still come back with it.
   expect(selected?.dimension.enabled).toBe(true);
 });
+
+describe('a chain of a name the listener already has', () => {
+  const post = { sharedId: 'abcd1234' };
+
+  it('is numbered when it comes in, and theirs stays as it was', async () => {
+    const { store } = await fresh();
+    if (!metal) {
+      throw new Error('no Metal');
+    }
+    const mine = await store.addUserDspPreset(
+      'My Movie',
+      metal.settings,
+      undefined,
+    );
+    const theirs = await store.addUserDspPreset(
+      'my movie',
+      DSP_DEFAULTS,
+      undefined,
+    );
+    expect(theirs.name).toBe('my movie (2)');
+    expect(store.findUserDspPreset(mine.id)).toEqual(mine);
+    expect(store.readUserDspPresets()).toHaveLength(2);
+  });
+
+  it('keeps its link when the listener saves over it on purpose', async () => {
+    const { store } = await fresh();
+    const shared = await store.addUserDspPreset(
+      'Night',
+      DSP_DEFAULTS,
+      undefined,
+      undefined,
+      post,
+    );
+    const saved = await store.saveUserDspPreset('night', DSP_DEFAULTS);
+    expect(saved).toMatchObject({ id: shared.id, ...post });
+  });
+});
