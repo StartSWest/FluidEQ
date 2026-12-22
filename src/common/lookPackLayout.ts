@@ -49,10 +49,6 @@ export const LAYOUT_PLANS = [
 ] as const;
 export type TLayoutPlan = (typeof LAYOUT_PLANS)[number];
 
-/** Where the stage's picture stands; each plan has a place of its own when absent. */
-export const LAYOUT_SCREENS = ['top', 'glass', 'side', 'unit'] as const;
-export type TLayoutScreen = (typeof LAYOUT_SCREENS)[number];
-
 /** What draws a dial: the worn knob, a fader, or a rule. The same control behind each. */
 export const LAYOUT_CONTROLS = ['knob', 'fader', 'rule'] as const;
 export type TLayoutControl = (typeof LAYOUT_CONTROLS)[number];
@@ -68,9 +64,6 @@ export type TLayoutSwitch = (typeof LAYOUT_SWITCHES)[number];
 
 export const LAYOUT_CHOICES = ['theme', 'keys', 'selector', 'words'] as const;
 export type TLayoutChoice = (typeof LAYOUT_CHOICES)[number];
-
-export const LAYOUT_WORDS = ['plate', 'margin', 'hint'] as const;
-export type TLayoutWords = (typeof LAYOUT_WORDS)[number];
 
 /** A pack's picture and the size it is drawn at, in px. */
 export interface ILayoutPicture {
@@ -93,7 +86,6 @@ export interface ILayoutDials {
 /** The part of an arrangement one stage may say apart from the others. */
 export interface IStageLayout {
   plan: TLayoutPlan;
-  screenAt?: TLayoutScreen;
   /** A group's main dial, and its others. */
   lead?: ILayoutDials;
   trims?: ILayoutDials;
@@ -107,7 +99,6 @@ export interface IStageLayout {
   /** The switch's own two pictures, for `lever`; the app's when absent. */
   switch?: { on: string; off: string; width: number; height: number };
   choices?: TLayoutChoice;
-  words?: TLayoutWords;
   /** Cables between the groups, along the stage's own path; with `panels`. */
   cables?: { colours: TLookColour[]; sag: number };
   /** The bolt in each corner of a unit, by its ears; with `units`. */
@@ -225,26 +216,22 @@ const parseParts = (
   pictures: Record<string, string>,
 ): Partial<IStageLayout> => {
   const plan = oneOf(LAYOUT_PLANS, value.plan);
-  const screenAt = oneOf(LAYOUT_SCREENS, value.screenAt);
   const lead = parseDials(value.lead, pictures);
   const trims = parseDials(value.trims, pictures);
   const own = parseSwitch(value.switch, pictures);
   const frequencies = oneOf(['dials', 'scale'] as const, value.frequencies);
   const switches = oneOf(LAYOUT_SWITCHES, value.switches);
   const choices = oneOf(LAYOUT_CHOICES, value.choices);
-  const words = oneOf(LAYOUT_WORDS, value.words);
   const cables = parseCables(value.cables);
   const ears = parsePicture(value.ears, pictures);
   return {
     ...(plan === undefined ? {} : { plan }),
-    ...(screenAt === undefined ? {} : { screenAt }),
     ...(lead === undefined ? {} : { lead }),
     ...(trims === undefined ? {} : { trims }),
     ...(frequencies === undefined ? {} : { frequencies }),
     ...(switches === undefined ? {} : { switches }),
     ...(own === undefined ? {} : { switch: own }),
     ...(choices === undefined ? {} : { choices }),
-    ...(words === undefined ? {} : { words }),
     ...(cables === undefined ? {} : { cables }),
     ...(ears === undefined ? {} : { ears }),
     ...(value.wheel === true ? { wheel: true } : {}),

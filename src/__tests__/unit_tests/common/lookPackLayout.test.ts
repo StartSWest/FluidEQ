@@ -45,7 +45,6 @@ const readLayout = (layout: unknown) => rackOf(layout).layout;
 
 const DESK: IRackLayout = {
   plan: 'strips',
-  screenAt: 'top',
   lead: {
     as: 'fader',
     size: 1.4,
@@ -55,7 +54,6 @@ const DESK: IRackLayout = {
   frequencies: 'dials',
   switches: 'key',
   choices: 'keys',
-  words: 'plate',
 };
 
 describe('A skin that says how a stage’s parts stand', () => {

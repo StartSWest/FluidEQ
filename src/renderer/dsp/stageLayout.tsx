@@ -126,12 +126,8 @@ export const useNeedles = (
 
 interface ICardLayoutProps {
   'data-plan'?: string;
-  'data-plan-screen'?: string;
   'data-plan-switches'?: string;
   'data-plan-choices'?: string;
-  'data-plan-words'?: string;
-  'data-plan-lead'?: string;
-  'data-plan-trims'?: string;
   'data-plan-ears'?: string;
   style?: CSSProperties;
 }
@@ -143,16 +139,11 @@ export const cardLayoutProps = (
   if (!layout) {
     return {};
   }
-  const { plan, screenAt, switches, choices, words, lead, trims, ears } =
-    layout;
+  const { plan, switches, choices, lead, trims, ears } = layout;
   return {
     'data-plan': plan,
-    'data-plan-screen': screenAt,
     'data-plan-switches': switches === 'theme' ? undefined : switches,
     'data-plan-choices': choices === 'theme' ? undefined : choices,
-    'data-plan-words': words,
-    'data-plan-lead': lead?.as ?? 'knob',
-    'data-plan-trims': trims?.as ?? 'knob',
     'data-plan-ears': ears === undefined ? undefined : '',
     style: {
       ...(lead?.size === undefined ? {} : { '--plan-lead': lead.size }),
