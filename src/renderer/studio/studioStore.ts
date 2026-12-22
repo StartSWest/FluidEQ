@@ -19,6 +19,7 @@ import type {
   TCodeWrite,
 } from 'main/memberScenes/projectCodeDraft';
 import { forgetChatDraft } from './chat/chatDraftStore';
+import { forgetUnsavedCode } from './codeUnsaved';
 
 /**
  * The Studio, as the renderer sees it: the member's projects, the latest
@@ -362,6 +363,7 @@ export const importMemberScene = async (): Promise<TImportOutcome> =>
 export const resetStudioStore = () => {
   view = INITIAL;
   listeners.clear();
+  forgetUnsavedCode();
 };
 
 /** For tests: hand the store a state without an IPC bridge. */

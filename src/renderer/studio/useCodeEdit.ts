@@ -10,6 +10,7 @@ import {
   undo,
 } from './codeHistory';
 import { dropCodeDraft, showCodeDraft } from './codeDraftStore';
+import { holdCode, unsavedCodeOf } from './codeUnsaved';
 import { describeChange } from './lineDiff';
 import type { IOutsideChange } from './StudioCodeCard';
 import { checkStudioCode, writeStudioCode } from './studioStore';
@@ -37,15 +38,21 @@ interface IChecked {
  * Live like the shader always was: a save from outside the tab - the
  * member's AI, their editor - is taken at once while nothing is typed, and
  * offered rather than written over typing that is not saved.
+ *
+ * What is typed outlives the tab (`codeUnsaved.ts`): left and come back to,
+ * the file is as it was, Undo included, and is checked and played again.
  */
 export default function useCodeEdit(
   projectId: string,
   file: string,
   diskText: string,
 ) {
-  const [history, setHistory] = useState(() => startHistory(diskText));
+  const [left] = useState(() => unsavedCodeOf(projectId, file));
+  const [history, setHistory] = useState(
+    () => left?.history ?? startHistory(diskText),
+  );
   // The disk text the draft started from: unequal means unsaved typing.
-  const [base, setBase] = useState(diskText);
+  const [base, setBase] = useState(left?.base ?? diskText);
   const [incoming, setIncoming] = useState<string>();
   const [change, setChange] = useState<IOutsideChange>();
   const [checked, setChecked] = useState<IChecked>();
@@ -69,6 +76,10 @@ export default function useCodeEdit(
     };
   }, [projectId, file]);
 
+  useEffect(() => {
+    holdCode(projectId, file, { history, base });
+  }, [projectId, file, history, base]);
+
   const adoptOutside = useCallback((before: string, after: string) => {
     const detail = describeChange(before, after);
     changesRef.current += 1;
@@ -84,6 +95,11 @@ export default function useCodeEdit(
     // What the tab itself just saved coming back, or nothing new.
     if (diskText === draftRef.current) {
       setBase(diskText);
+      setIncoming(undefined);
+      return;
+    }
+    // The file the typing started from: come back to, or put back.
+    if (diskText === baseRef.current) {
       setIncoming(undefined);
       return;
     }
