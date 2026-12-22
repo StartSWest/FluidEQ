@@ -28,6 +28,20 @@ const devtoolsConfig =
       }
     : {};
 
+/** Runs in a minifier's own thread, so it uses nothing from around it. */
+const inLatinLetters = async (
+  input: Record<string, string | Buffer>,
+): Promise<{ code: string }> => ({
+  code: Object.values(input)
+    .join('')
+    .replace(
+      /[^\u{0}-\u{ff}]/gu,
+      (letter) => `\\${letter.codePointAt(0)?.toString(16)} `,
+    ),
+});
+
+const WIDE_SCRIPT_LOCALES = /^locale-(?:hi|ja|ko|ru|zh|zh-Hant)\.js$/;
+
 const configuration: webpack.Configuration = {
   ...devtoolsConfig,
 
@@ -157,10 +171,24 @@ const configuration: webpack.Configuration = {
   optimization: {
     minimize: true,
     minimizer: [
+      // Written in ASCII, every other letter as an escape. Chromium keeps a
+      // script's whole text for as long as the window lives, one byte a
+      // letter if every letter fits in Latin-1 and two if a single one does
+      // not: 3,886 curly quotes, dashes and dots in the window's 6.3 million
+      // letters had it kept as 12 MB instead of 6.
       new TerserPlugin({
         parallel: true,
+        exclude: WIDE_SCRIPT_LOCALES,
+        terserOptions: { format: { ascii_only: true } },
       }),
-      new CssMinimizerPlugin(),
+      // Except the languages whose own letters are the ones past Latin-1:
+      // escaped, six letters stand for each, and two bytes would become six.
+      new TerserPlugin({ parallel: true, include: WIDE_SCRIPT_LOCALES }),
+      // The styles the same way: a star and a dot had 2.5 million letters kept
+      // as 5 MB. Written as an escape, which a rule reads as the letter.
+      new CssMinimizerPlugin({
+        minify: [CssMinimizerPlugin.cssnanoMinify, inLatinLetters],
+      }),
     ],
   },
 
