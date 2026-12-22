@@ -9,7 +9,11 @@
  */
 
 import type { ILookPack } from 'common/lookPack';
-import { chooseGraphLook, setGraphLook } from 'renderer/utils/graphStyle';
+import {
+  chooseGraphLook,
+  setGraphLook,
+  showGraphLook,
+} from 'renderer/utils/graphStyle';
 import { takeOffKnobDesignWhereWorn } from 'renderer/utils/knobDesign';
 import {
   setSliderHandleInBothWindows,
@@ -27,6 +31,7 @@ jest.mock('renderer/utils/graphStyle', () => ({
   chooseGraphLook: jest.fn(),
   getGraphLookId: jest.fn(),
   setGraphLook: jest.fn(),
+  showGraphLook: jest.fn(),
   takeOffStoreGraphLook: jest.fn(),
 }));
 jest.mock('renderer/store/lookStoreState', () => ({
@@ -100,6 +105,16 @@ describe('a window theme worn with the graph look it brings', () => {
   it('puts its graph look on, under the theme’s Store id', () => {
     wear(theme(AFTERGLOW));
     expect(chooseGraphLook).toHaveBeenCalledWith('store-look:walnut-study');
+  });
+
+  // The default theme at a first launch: seen as well, and nobody's choice
+  // (`chosenGraphLook.ts`).
+  it('puts it on as the app’s own when the app put the theme on', () => {
+    const pack = theme(AFTERGLOW);
+    jest.mocked(ownedLookPack).mockReturnValue(pack);
+    wearWindowTheme(pack.id, 'store');
+    expect(showGraphLook).toHaveBeenCalledWith('store-look:walnut-study');
+    expect(chooseGraphLook).not.toHaveBeenCalled();
   });
 
   it('leaves the graph as it is when the form is one this app does not draw', () => {

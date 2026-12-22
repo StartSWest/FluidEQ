@@ -21,5 +21,13 @@ export const DEFAULT_THEME_ID_KEY = 'fluideq.windowTheme.default.id';
 /** The colours the default theme set as it went on (`ownChoices.ts`). */
 export const DEFAULT_THEME_COLOURS_KEY = 'fluideq.windowTheme.default.colours';
 
+/**
+ * The graph's look last chosen by hand (`chosenGraphLook.ts`). Under the
+ * default theme's name because that theme's graph is the only one it is ever
+ * asked about, and so that a reset, which puts the theme on again by itself,
+ * forgets it with the rest.
+ */
+export const DEFAULT_THEME_GRAPH_KEY = 'fluideq.windowTheme.default.graph';
+
 /** The value that says the member took the default theme off themselves. */
 export const DEFAULT_THEME_REMOVED = 'removed';

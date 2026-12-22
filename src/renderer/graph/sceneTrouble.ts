@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from 'react';
 import { isMemberLookId } from 'common/memberScenes';
 import { packIdOfLook, type IScenePack } from 'common/scenePacks';
+import { isLookTheApps } from '../utils/chosenGraphLook';
 import { useIsDrawnStyleRefused } from '../utils/drawnStyles';
 import {
   useDrawnStyleLook,
@@ -89,7 +90,9 @@ export const useSceneTrouble = (): ISceneTrouble | undefined => {
   useSyncExternalStore(subscribeLists, listMoves, listMoves);
   const drawn = useDrawnStyleLook();
   const isDrawnRefused = useIsDrawnStyleRefused(drawn?.lookId);
-  if (drawn && isDrawnRefused) {
+  // The one the app put on by itself is nobody's to be told about: the
+  // analyzer is on the graph in its place, and that is all there is to see.
+  if (drawn && isDrawnRefused && !isLookTheApps(drawn.lookId)) {
     return {
       lookId: drawn.lookId,
       names: drawn.pack.names,

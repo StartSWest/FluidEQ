@@ -79,7 +79,8 @@ export default function GraphTrace({
     // eslint-disable-next-line react/jsx-props-no-spreading -- the trace canvas's own props, handed on whole
     return <LiveTraceCanvas {...trace} picture={form} />;
   }
-  // And the graph's own card says so, with why (`sceneTrouble.ts`).
+  // And the graph's own card says so, with why (`sceneTrouble.ts`), unless
+  // the app put the look on by itself.
   if (isRefused) {
     // eslint-disable-next-line react/jsx-props-no-spreading -- the trace canvas's own props, handed on whole
     return <LiveTraceCanvas {...trace} picture={STAND_IN} />;

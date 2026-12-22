@@ -99,6 +99,7 @@ import {
   type ISceneOrderFacts,
   type TLookSort,
 } from './lookOrder';
+import { noteLookChosen } from './chosenGraphLook';
 import { getWindowLocale } from './windowLocale';
 
 import {
@@ -642,6 +643,7 @@ export const cycleGraphLook = (direction: 1 | -1 = 1) => {
   // is one control doing one job rather than a second form picker inside the
   // panel duplicating the one already in the header.
   stepLook(direction, () => true);
+  noteLookChosen(selectedId);
   // A step by hand is a choice, and a choice is seen (`chooseGraphLook`).
   showGraphWave();
 };
@@ -652,6 +654,17 @@ export const setGraphLook = (id: string) => {
     return;
   }
   select(next);
+};
+
+/**
+ * A look on the graph and seen there, whoever put it on: the default theme's
+ * at a first launch, as if it had been chosen.
+ */
+export const showGraphLook = (id: string) => {
+  setGraphLook(id);
+  // After the look is on: the wave is hidden or shown per family of look
+  // (`lookFamilyOf`), and it is the look's own family that has to show it.
+  showGraphWave();
 };
 
 /**
@@ -670,10 +683,8 @@ export const setGraphLook = (id: string) => {
  * Auto walk) leaves the wave as it was.
  */
 export const chooseGraphLook = (id: string) => {
-  setGraphLook(id);
-  // After the look is on: the wave is hidden or shown per family of look
-  // (`lookFamilyOf`), and it is the chosen look's family that has to show it.
-  showGraphWave();
+  noteLookChosen(canonicalLookId(id));
+  showGraphLook(id);
 };
 
 /**

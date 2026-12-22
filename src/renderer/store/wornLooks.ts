@@ -28,6 +28,7 @@ import {
   chooseGraphLook,
   getGraphLookId,
   setGraphLook,
+  showGraphLook,
   takeOffStoreGraphLook,
 } from '../utils/graphStyle';
 import { drawnStyleOf } from '../utils/drawnStyles';
@@ -313,9 +314,9 @@ export const wearRackSkin = (id: string | undefined) => {
 };
 
 /**
- * `putGraphOn` is how its graph look goes on: chosen with the theme it is
- * seen, wave and all (`chooseGraphLook`); arriving with a pack's update, it
- * changes the look and leaves the wave as the listener set it.
+ * `putGraphOn` is how its graph look goes on (`graphOnBy`); arriving with a
+ * pack's update, it changes the look and leaves the wave as the listener set
+ * it.
  */
 const applyTheme = (
   pack: ILookPack,
@@ -389,6 +390,18 @@ const noteBought = (id: string) => {
 };
 
 /**
+ * How a theme's graph look goes on. Chosen with the theme, it is seen, wave
+ * and all, and is the member's choice from then on; put on by the app it is
+ * seen too, and nobody's; the show changes the look alone.
+ */
+const graphOnBy = (by: TThemeBy) => {
+  if (by === 'show') {
+    return setGraphLook;
+  }
+  return by === 'hand' ? chooseGraphLook : showGraphLook;
+};
+
+/**
  * Wears a window theme the account has: its colours and controls now, its
  * rack skin with them. The show changes the graph's look and leaves its wave
  * as the listener set it, as every look the app puts on by itself does.
@@ -412,7 +425,7 @@ export const wearWindowTheme = (id: string, by: TThemeBy = 'hand') => {
       if (theme !== id) {
         return;
       }
-      applyTheme(pack, parts, by === 'show' ? setGraphLook : chooseGraphLook);
+      applyTheme(pack, parts, graphOnBy(by));
       drawSurfaces();
       wearRackSkin(pack.rack ? id : undefined);
     },
