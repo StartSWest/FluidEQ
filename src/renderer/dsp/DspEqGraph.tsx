@@ -27,8 +27,11 @@ import {
   readAccentLight,
   readSurface,
   readSurfaceAlpha,
+  subscribeRoot,
 } from '../utils/theme';
 import { spectrumInk } from './dspInks';
+import { drawnInkOf } from '../store/stageSides';
+import { inWindowInk } from '../utils/windowInkScope';
 import curveInkRgba from './curveInk';
 import { drawEarTag, isHeardOn, rackPlaysEars } from './dspEqEars';
 import { driveGrainAt, isDriven } from './driveGrain';
@@ -1035,7 +1038,7 @@ const DspEqGraph = ({
 
     function tick() {
       frame = 0;
-      paint();
+      inWindowInk(drawnInkOf(canvas), paint);
       if (spectrumTap()) {
         schedule();
       }
@@ -1064,6 +1067,8 @@ const DspEqGraph = ({
      * spectrum clears instead of freezing on whatever the host sent last.
      */
     const unwatch = subscribeDspAnalysers(schedule);
+    // And a theme or a skin put on while nothing plays (`graphLoop.ts`).
+    const unwatchInks = subscribeRoot(schedule);
 
     return () => {
       if (frame !== 0) {
@@ -1071,6 +1076,7 @@ const DspEqGraph = ({
       }
       observer?.disconnect();
       unwatch();
+      unwatchInks();
     };
   }, []);
 

@@ -9,6 +9,7 @@ import LiveFigure from '../components/LiveFigure';
 import { useTranslation } from '../utils/I18nContext';
 import writeLiveText from '../utils/liveText';
 import { readTextInk } from '../utils/theme';
+import { windowInkScope } from '../utils/windowInkScope';
 import { isLightWindow } from '../utils/windowSide';
 import { amberInk, appliedInk, outputInk } from './dspInks';
 import { readDspFootstepsReport } from './footstepsTelemetry';
@@ -193,7 +194,7 @@ const DspFootstepsGraph = ({ enabled, isolate }: IDspFootstepsGraphProps) => {
       // the De-esser draws what it leaves,
       // so the lift is the one coloured thing on the strip whatever colours
       // a scene gives the page.
-      const onWhite = isLightWindow();
+      const onWhite = windowInkScope()?.isLight ?? isLightWindow();
       const inks: IFootstepsInks = {
         level: outputInk(),
         cue: onWhite ? CUE_INK_ON_WHITE : CUE_INK,
@@ -228,6 +229,7 @@ const DspFootstepsGraph = ({ enabled, isolate }: IDspFootstepsGraphProps) => {
     };
 
     const loop = startGraphLoop(paint, {
+      canvas: () => canvasRef.current,
       // The strip empties when the engine lets go, as every time strip in
       // the rack does: resumed later, the join would be drawn as eight
       // unbroken seconds.

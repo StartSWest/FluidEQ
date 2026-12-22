@@ -380,6 +380,7 @@ const DspDeEsserGraph = ({ deEsser, tune }: IDspDeEsserGraphProps) => {
     };
 
     const loop = startGraphLoop(paint, {
+      canvas: () => canvasRef.current,
       // The strip empties when the engine lets go, for the reason every time
       // strip in the rack does: resumed later, the join would be drawn as
       // four unbroken seconds.

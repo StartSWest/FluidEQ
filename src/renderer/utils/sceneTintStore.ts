@@ -38,6 +38,7 @@ import { darkInkSet, inkForSurface } from './windowLight';
 import { WINDOW_LABELS } from './windowTokens';
 import {
   DARK_END_SHADE,
+  THEME_SHADE_MAX,
   darkStepOf,
   isLightShade,
   shadeOfDarkStep,
@@ -924,6 +925,35 @@ export const windowTokensFor = (
     }
   });
   return tokens;
+};
+
+/**
+ * Every token the root would wear on one side of the Brightness, in the
+ * colours it is lent now: as it stands on the window's own side, and as the
+ * dark window nearest a light one, or the white window of a dark one, on the
+ * other. For a DSP skin's plate and screens, which are the side their
+ * material is (`store/stageSides.ts`).
+ */
+export const windowTokensOn = (
+  side: 'light' | 'dark',
+): Readonly<Record<string, string>> => {
+  const own = wornBrightnessOf(getThemeShade());
+  const across = side === 'light' ? THEME_SHADE_MAX : DARK_END_SHADE;
+  const brightness = isLightShade(own) === (side === 'light') ? own : across;
+  return {
+    ...baseOf(brightness),
+    ...themeInkTokens(brightness),
+    ...wornTokens(
+      {
+        sky: wanted,
+        tone: wantedTone,
+        picked: wantedPicked,
+        walk: wantedWalk,
+        on: wantedOn,
+      },
+      brightness,
+    ),
+  };
 };
 
 /**

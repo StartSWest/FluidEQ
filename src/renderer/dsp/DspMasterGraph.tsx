@@ -303,6 +303,7 @@ const DspMasterGraph = ({ master, loudnessGainDb }: IDspMasterGraphProps) => {
     };
 
     const loop = startGraphLoop(paint, {
+      canvas: () => canvasRef.current,
       /**
        * The strip empties when the engine lets go.
        *

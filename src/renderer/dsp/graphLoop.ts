@@ -29,6 +29,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * That is one ref read per render against a permanent 60fps loop, and it is
  * the reason stopping is safe.
  */
+import { drawnInkOf } from '../store/stageSides';
+import { subscribeRoot } from '../utils/theme';
+import { inWindowInk } from '../utils/windowInkScope';
 import { readDspAnalysisLive, subscribeDspAnalysers } from './store';
 
 /** Handed to `paint`, so it can ask for a frame the engine would not give. */
@@ -65,6 +68,12 @@ export interface IGraphLoopOptions {
    * from the left when audio returns.
    */
   onEngineGone?: () => void;
+  /**
+   * The canvas this loop draws. What it stands on may be the other side of
+   * the window's - a valve amplifier's dark glass in a light window - and
+   * the frame is then painted in the inks that read there (`stageSides.ts`).
+   */
+  canvas?: () => Element | null;
 }
 
 export const startGraphLoop = (
@@ -87,7 +96,7 @@ export const startGraphLoop = (
     // Cleared before painting, not after, so a `schedule` from inside `paint`
     // is honoured instead of being swallowed as "one is already pending".
     frame = 0;
-    paint(handle);
+    inWindowInk(drawnInkOf(options.canvas?.()), () => paint(handle));
     if (readDspAnalysisLive()) {
       schedule();
     }
@@ -104,6 +113,9 @@ export const startGraphLoop = (
     // host happened to send last.
     schedule();
   });
+  // A theme or a skin put on while nothing plays: the frame standing on the
+  // canvas is in the old one's inks, and no engine is coming to replace it.
+  const unwatchInks = options.canvas && subscribeRoot(schedule);
 
   schedule();
 
@@ -116,6 +128,7 @@ export const startGraphLoop = (
         frame = 0;
       }
       unwatch();
+      unwatchInks?.();
     },
   };
 };

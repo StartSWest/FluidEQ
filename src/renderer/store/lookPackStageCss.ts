@@ -60,6 +60,7 @@ const COLOUR_VARS = {
   lamp: 'lamp',
   lampOff: 'lamp-off',
   silk: 'silk',
+  screenInk: 'screen-ink',
   rule: 'rule',
   ruleRelief: 'rule-relief',
   sectionInk: 'section-ink',

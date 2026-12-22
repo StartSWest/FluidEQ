@@ -16,6 +16,7 @@ import {
   type TSkinLayer,
 } from '../../common/lookPack';
 import { HEX_COLOUR, lookColourCss } from '../../common/lookPackColour';
+import type { TStageSide } from '../../common/lookPackStage';
 import {
   luminance,
   parseCssColour,
@@ -153,7 +154,15 @@ const lightGroundOf = (base: IPlate['base']): number | undefined => {
   return 'from' in base && base.max < 1 ? base.max ** 3 : undefined;
 };
 
-const inkCeilingCss = (plate: IPlate, prefix: IPlateVars['prefix']): string => {
+const inkCeilingCss = (
+  plate: IPlate,
+  prefix: IPlateVars['prefix'],
+  window: TStageSide,
+): string => {
+  // Whose plate is light, in whichever window (`stageSides.ts`).
+  if ((plate.stage?.side ?? window) !== 'light') {
+    return '';
+  }
   const ground = lightGroundOf(plate.base);
   if (ground === undefined) {
     return '';
@@ -424,8 +433,8 @@ export const rackSkinCss = (
   pictures: Record<string, string>,
 ): string => {
   const rules = [
-    `:root[data-rack-skin] { ${plateCss(recipe.dark, pictures, STAGE_VARS)} }`,
-    `:root[data-rack-skin][data-window-ink='dark'] { ${plateCss(recipe.light, pictures, STAGE_VARS, recipe.dark)}${inkCeilingCss(recipe.light, 'rack')} }`,
+    `:root[data-rack-skin] { ${plateCss(recipe.dark, pictures, STAGE_VARS)}${inkCeilingCss(recipe.dark, 'rack', 'dark')} }`,
+    `:root[data-rack-skin][data-window-ink='dark'] { ${plateCss(recipe.light, pictures, STAGE_VARS, recipe.dark)}${inkCeilingCss(recipe.light, 'rack', 'light')} }`,
   ];
   const shape = [
     ...stageShapeCss(recipe),
@@ -469,7 +478,7 @@ export const themePlateCss = (
 ): string => {
   const rules = [
     `:root[data-theme-plate] { ${plateCss(recipe.dark, pictures, PLATE_VARS)}${seamRoomCss(recipe.dark)} }`,
-    `:root[data-theme-plate][data-window-ink='dark'] { ${plateCss(recipe.light, pictures, PLATE_VARS, recipe.dark)}${inkCeilingCss(recipe.light, 'plate')}${seamRoomCss(recipe.light, recipe.dark)} }`,
+    `:root[data-theme-plate][data-window-ink='dark'] { ${plateCss(recipe.light, pictures, PLATE_VARS, recipe.dark)}${inkCeilingCss(recipe.light, 'plate', 'light')}${seamRoomCss(recipe.light, recipe.dark)} }`,
   ];
   const shape: string[] = [];
   const bezel = recipe.stage?.bezelWidth;

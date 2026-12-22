@@ -105,7 +105,9 @@ $head: '#{$sections} > .dsp-band-head';
 // The name in the head's middle, its switch or figure at the far end: three
 // columns, the outer two of one width, so the name is in the middle of the
 // section whatever stands beside it.
-:root[data-rack-label='centre']:not([data-rack-head='open']) #{$stage} #{$head} {
+:root[data-rack-label='centre']:not([data-rack-head='open'])
+  #{$stage}
+  #{$head} {
   display: grid;
   // Each outer column at least as wide as what stands in it: at the
   // narrowest card the figure broke at its dash ("200 Hz– / 6 kHz"), so
@@ -151,13 +153,7 @@ $head: '#{$sections} > .dsp-band-head';
 // the silk's dark letters; the shade a dark plate's head takes would sink
 // them.
 :root[data-window-ink='dark'] #{$stage} > .dsp-card {
-  --stage-head-fill: var(
-    --rack-head-fill,
-    linear-gradient(
-      color-mix(in srgb, white 62%, transparent),
-      color-mix(in srgb, white 38%, transparent)
-    )
-  );
+  --stage-head-fill: var(--rack-head-fill, #{$head-on-light});
 }
 
 // A band: the head is a strip of its own fill across the section's top, the
@@ -221,7 +217,9 @@ $head: '#{$sections} > .dsp-band-head';
 
 // *** The room between sections ************************************************
 
-:root[data-rack-spaced] #{$stage} :is(
+:root[data-rack-spaced]
+  #{$stage}
+  :is(
     .dsp-denoise-modules,
     .dsp-exciter-controls,
     .dsp-exciter-band-row,

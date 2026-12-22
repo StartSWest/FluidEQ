@@ -41,8 +41,21 @@ export interface IGraticule {
   y?: number;
 }
 
+/** Which window a material is as: a light one, drawn on in dark inks, or a dark one. */
+export const STAGE_SIDES = ['light', 'dark'] as const;
+export type TStageSide = (typeof STAGE_SIDES)[number];
+
 /** The stage card's colours for one window ink, beside the plate's own. */
 export interface IStagePlate {
+  /**
+   * Which side this plate is, and its screens, for a material of its own
+   * colour: brushed metal is a light one's in a dark window too, a valve
+   * amplifier's glass a dark one's in a light window. Everything on each is
+   * then drawn in the inks that read there (`store/stageSides.ts`). The
+   * window's own side when absent, and a screen's is its plate's.
+   */
+  side?: TStageSide;
+  screenSide?: TStageSide;
   /** The band across the card's head. */
   band?: TStageFill;
   /** The stage's name, its plate and the plate's edge. */
@@ -63,6 +76,8 @@ export interface IStagePlate {
   ruleRelief?: TLookColour;
   /** The screen a stage's picture is behind, its bezel and the light on its glass. */
   screen?: TStageFill;
+  /** What the screen prints on its own glass; the silk's ink when absent. */
+  screenInk?: TLookColour;
   bezel?: TStageFill;
   glare?: TStageFill;
   graticule?: IGraticule;
@@ -229,6 +244,7 @@ const COLOURS = [
   'lamp',
   'lampOff',
   'silk',
+  'screenInk',
   'rule',
   'ruleRelief',
   'sectionInk',
@@ -273,6 +289,12 @@ export const parseStagePlate = (
   if (graticule !== undefined) {
     plate.graticule = graticule;
   }
+  (['side', 'screenSide'] as const).forEach((name) => {
+    const side = STAGE_SIDES.find((each) => each === value[name]);
+    if (side !== undefined) {
+      plate[name] = side;
+    }
+  });
   return Object.keys(plate).length > 0 ? plate : undefined;
 };
 

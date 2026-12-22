@@ -46,7 +46,7 @@ $units: planned(units);
   grid-row: auto;
   grid-column: 1 / -1;
   grid-template-rows: auto auto;
-  grid-template-columns: clamp(118px, 18cqi, 190px) minmax(0, 1fr);
+  grid-template-columns: clamp(118px, 16cqi, 190px) minmax(0, 1fr);
   align-content: center;
   align-items: center;
   gap: 4px 16px;
@@ -108,7 +108,11 @@ $units: planned(units);
   grid-row: 1;
   grid-auto-columns: auto;
   grid-auto-flow: row;
-  grid-template-columns: minmax(0, 1.24fr) repeat(4, minmax(0, 1fr));
+  // A column gives way down to the longest word in it, and no further.
+  grid-template-columns: minmax(min-content, 1.24fr) repeat(
+      4,
+      minmax(min-content, 1fr)
+    );
   align-items: center;
   justify-content: stretch;
   gap: 8px;
@@ -117,7 +121,10 @@ $units: planned(units);
 // As many columns as the fullest unit of this rack has dials, so a rack of
 // four gives each name the room of a fifth.
 #{$units} #{$deck}:not(:has(#{$dials} > :nth-child(5))) #{$dials} {
-  grid-template-columns: minmax(0, 1.2fr) repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(min-content, 1.2fr) repeat(
+      3,
+      minmax(min-content, 1fr)
+    );
 }
 
 // The main dial leads every row, wherever its page keeps it.
@@ -134,7 +141,8 @@ $units: planned(units);
 #{$units} #{$deck} #{$dial}:not(:has(.knob--track)) {
   display: grid;
   width: 100%;
-  grid-template-columns: var(--face) minmax(0, 1fr);
+  padding-inline: 0;
+  grid-template-columns: var(--face) minmax(min-content, 1fr);
   align-items: center;
   column-gap: 8px;
 
@@ -226,14 +234,15 @@ $units: planned(units);
   --bolt: var(--rack-ear-width) var(--rack-ear-height) no-repeat;
 
   > .dsp-card-header,
-  #{$deck} #{$group} {
-    padding-inline: calc(var(--rack-ear-width) + 30px);
+  :is(#{$group}, #{$surface}) {
+    position: relative;
+    padding-inline: calc(var(--rack-ear-width) + 24px);
   }
 
   // The name's unit has a coat of its own colour under its band already
   // (`_dspStageCard.scss`): the bolts lie on the band, over both.
   > .dsp-card-header::after,
-  #{$deck} #{$group}::before {
+  :is(#{$group}, #{$surface})::before {
     position: absolute;
     background:
       var(--rack-ear) left 13px top 11px / var(--bolt),

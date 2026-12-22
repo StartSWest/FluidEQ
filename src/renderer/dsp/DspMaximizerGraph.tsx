@@ -454,6 +454,7 @@ const DspMaximizerGraph = ({ maximizer }: IDspMaximizerGraphProps) => {
     };
 
     const loop = startGraphLoop(paint, {
+      canvas: () => canvasRef.current,
       /**
        * The strip empties when the engine lets go.
        *

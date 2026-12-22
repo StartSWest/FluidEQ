@@ -50,12 +50,28 @@ SPDX-License-Identifier: GPL-3.0-or-later
   gap: 12px 6px;
   padding: 0;
   border: 0;
+
+  // A dial is drawn at the size given here, not at a share of its place
+  // (`_dspStageDials.scss`), which left the smallest at 35px.
+  --stage-trim-dial: 1;
+}
+
+// The stage's name takes two lines rather than run off a narrow card: it is
+// written large and as its device writes it, and Russian's longest is wider
+// than the rack's narrowest.
+#{planned()} > .dsp-card-header .dsp-card-title.is-visually-hidden {
+  max-width: 100%;
+  box-sizing: border-box;
+  line-height: 1.2;
+  white-space: normal;
 }
 
 #{planned()} #{$dials} #{$dial} {
   --face: var(--plan-trim-face);
 
   width: max(var(--face), var(--plan-name));
+  // And never narrower than the longest word of its name.
+  min-width: min-content;
 
   // The dial and its reading are as wide as the face, not as the name.
   .knob-readout {
@@ -77,6 +93,26 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 #{planned()} #{$dials} #{$lead} {
   --face: var(--plan-lead-face);
+}
+
+// A page with one group (Bass Punch, Bass Forge, the Normalizer, the Master)
+// has the card's whole width for its dials: each name has the room to stand
+// whole beside the next, and the row the room to breathe.
+#{planned()} #{$dials}:not(#{$deck} #{$dials}) {
+  --plan-name: 88px;
+
+  gap: 14px 16px;
+}
+
+// The Equaliser's four overall dials keep a name's room each, the phase
+// meter beside them going under: a skin whose frame takes the card's sides
+// left them 46px, and their names broke inside a word.
+#{planned()} .dsp-eq-global-row {
+  flex-wrap: wrap;
+
+  > .dsp-eq-global-controls {
+    min-width: min(100%, calc(4 * var(--plan-name) + 30px));
+  }
 }
 
 // The rule a skin draws between two dials belongs to a row on one line.
@@ -123,6 +159,19 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 #{planned()} .knob.knob--rule {
   height: calc(var(--track-grip-height, 24px) + 10px);
+}
+
+// The rows whose first dial is sized as a square by its own rule
+// (`_dspStageDials.scss`): a fader or a rule there is a track all the same.
+#{planned()} #{$dials} > #{$dial}:first-child {
+  .knob--track {
+    height: var(--track-length, 196px);
+    aspect-ratio: auto;
+  }
+
+  .knob--rule {
+    height: calc(var(--track-grip-height, 24px) + 10px);
+  }
 }
 
 // A fader is as wide as its scale; its reading under it is a window in the
@@ -195,7 +244,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 // A group is named as its device names a control, large and as written, not
 // captioned.
-#{planned()} :is(#{$group}, .dsp-dynamics-band) .dsp-band-title {
+#{planned()} :is(#{$group}, #{$surface}, .dsp-dynamics-band) .dsp-band-title {
   color: var(--stage-silk);
   font-size: $text-title;
   font-weight: $weight-bold;

@@ -37,6 +37,26 @@ $screw: radial-gradient(
   gap: 2px;
 }
 
+// A page with no groups is one module across the case.
+#{$panels} #{$surface} {
+  position: relative;
+  border-radius: var(--stage-section-radius);
+  background: var(--stage-section-fill);
+  padding: 18px 16px;
+}
+
+// What the page says between its parts is printed on a blank panel, as a
+// case closes the room no module takes: loose words stood on the case itself,
+// in the modules' own ink.
+#{$panels} > .dsp-card-body > :is(p, .dsp-band-hint, .dsp-dynamics-head) {
+  width: 100%;
+  max-width: none;
+  box-sizing: border-box;
+  padding: 9px 16px;
+  border-radius: var(--stage-section-radius);
+  background: var(--stage-section-fill);
+}
+
 #{$panels} #{$deck} #{$group} {
   position: relative;
   display: flex;

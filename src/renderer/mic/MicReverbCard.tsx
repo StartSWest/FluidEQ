@@ -15,7 +15,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * whole from the first frame, so nothing on the card moves as data comes.
  */
 
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import {
   IReverbSettings,
   REVERB_DEFAULTS,
@@ -26,7 +26,9 @@ import {
 import type { TranslationKey } from '../../common/i18n';
 import { Dial, ProcessorCard } from '../dsp/DspControls';
 import { spectrumInk } from '../dsp/dspInks';
-import { readInk, readTextInk } from '../utils/theme';
+import { drawnInkOf } from '../store/stageSides';
+import { readInk, readTextInk, subscribeRoot } from '../utils/theme';
+import { inWindowInk } from '../utils/windowInkScope';
 import { useTranslation } from '../utils/I18nContext';
 import Switch from '../widgets/Switch';
 import MicPresetBar from './MicPresetBar';
@@ -231,19 +233,26 @@ const MicReverbTail = ({ reverb, on }: ITailProps) => {
     context.fillText(seconds(span), plot.right, plot.height - 3);
   };
 
-  useEffect(() => {
-    draw.current();
-  });
+  // In the inks that read on this screen (`stageSides.ts`).
+  const redraw = useCallback(
+    () => inWindowInk(drawnInkOf(canvas.current), draw.current),
+    [],
+  );
+
+  useEffect(redraw);
+
+  // A theme or a skin put on: nothing else here redraws the picture.
+  useEffect(() => subscribeRoot(redraw), [redraw]);
 
   useEffect(() => {
     const element = canvas.current;
     if (!element) {
       return undefined;
     }
-    const observer = new ResizeObserver(() => draw.current());
+    const observer = new ResizeObserver(redraw);
     observer.observe(element);
     return () => observer.disconnect();
-  }, []);
+  }, [redraw]);
 
   return (
     <div

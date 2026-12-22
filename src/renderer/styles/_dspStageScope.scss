@@ -4,8 +4,29 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
+@use 'color' as *;
+
 // Where a stage is a device in its card: where it is edited (the DSP page,
 // the Gaming tab, the Mic page). Help's figures draw the same stages in
 // frames of their own. Read by the card's sheets (`_dspStageCard.scss`,
 // `_dspStageScreens.scss`).
 $stage: ':is(.dsp-studio, .gaming-lab, .mic-page) .dsp-stage';
+
+// The screens of a stage: every box its picture or its readings are behind
+// glass in (`_dspStageScreens.scss`, `_dspStageSides.scss`).
+//
+// The Mic page's pictures of the voice are its stages' screens too, as the
+// rack's are (Ivan, 2026-12-17: "mic dsp card graph not good needs to be
+// all like dsp page"): drawn on the card's plate, they were a chart on wood.
+$screens: ':is(.dsp-eq-plot, .dsp-denoise-graph, .dsp-dimension-graph, .dsp-room-graph, .dsp-dynamics-curve, .dsp-normalizer-meter, .dsp-crossfade-preview, .dsp-card-body > .dsp-normalizer-stats, .dsp-knob-eq__meter, .mic-live-picture__canvas)';
+
+// A section's head drawn as a band or a tab, with no fill of the skin's own:
+// a shade sunk into a dark plate, a lighter strip on a light one.
+$head-on-dark: linear-gradient(
+  color-mix(in srgb, #{$black} 26%, transparent),
+  color-mix(in srgb, #{$black} 12%, transparent)
+);
+$head-on-light: linear-gradient(
+  color-mix(in srgb, white 62%, transparent),
+  color-mix(in srgb, white 38%, transparent)
+);

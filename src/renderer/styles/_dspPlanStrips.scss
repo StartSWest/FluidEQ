@@ -29,7 +29,8 @@ $strips: planned(strips);
     margin: 0 calc(var(--stage-side) * -1) 0 0;
     padding: 14px;
     min-width: 0;
-    flex: 1 0 212px;
+    // Wide enough for the longest name in one word ("Rauschentfernung").
+    flex: 1 0 236px;
     align-content: flex-start;
     border-bottom: 0;
     border-left: 1px solid var(--stage-rule);
@@ -63,14 +64,14 @@ $strips: planned(strips);
       flex-wrap: wrap;
     }
 
-    // The preset gives its arrows their room and keeps the line with them.
+    // The preset has the strip's width, so its name is read whole, and its
+    // arrows stand under it with the way back and Save.
     .dsp-eq-preset-first {
-      width: 100%;
-      flex-wrap: nowrap;
+      display: contents;
 
       > .rich-pick {
         min-width: 0;
-        flex: 1 1 0;
+        flex: 1 1 100%;
 
         .rich-pick__trigger {
           width: 100%;
@@ -81,11 +82,7 @@ $strips: planned(strips);
 
     // A long name takes two lines of its plate rather than run off the strip.
     .dsp-card-title.is-visually-hidden {
-      max-width: 100%;
-      box-sizing: border-box;
-      line-height: 1.2;
       padding-block: 6px;
-      white-space: normal;
     }
   }
 
@@ -99,13 +96,15 @@ $strips: planned(strips);
 // A page that needs the whole width has its strip across the top.
 #{$strips}#{$wide-page} > .dsp-card-header {
   margin: 0 calc(var(--stage-side) * -1);
+  // The settings under it run to the card's edges by the same measure.
+  padding-inline: var(--stage-side);
   flex-basis: 100%;
   border-bottom: 1px solid var(--stage-rule);
   border-left: 0;
   box-shadow: 0 1px 0 var(--stage-relief);
 
   .dsp-eq-preset-first {
-    width: auto;
+    display: flex;
 
     > .rich-pick {
       flex: 0 1 auto;
@@ -128,7 +127,7 @@ $strips: planned(strips);
   flex-direction: column;
   align-items: stretch;
   gap: 10px;
-  padding: 10px 10px 12px;
+  padding: 10px 8px 12px;
   border: 0;
   border-right: 1px solid var(--stage-rule);
   border-radius: 0;
@@ -173,7 +172,10 @@ $strips: planned(strips);
 // Everything a group has besides its dials stands over them, wherever its
 // page keeps it: under them it would lift one strip's main dial off the line
 // the others stand on.
-#{$strips} #{$deck} #{$group} > :not(#{$dials}, .dsp-knob-eq__texture, .dsp-band-title) {
+#{$strips}
+  #{$deck}
+  #{$group}
+  > :not(#{$dials}, .dsp-knob-eq__texture, .dsp-band-title) {
   flex: 0 0 auto;
   order: -1;
 }
@@ -206,8 +208,6 @@ $strips: planned(strips);
 // its trims at their full size, in one row with their main dial.
 #{$strips} #{$dials}:not(#{$deck} #{$dials}) {
   --plan-trim-face: var(--plan-face);
-
-  gap: 14px 18px;
 }
 
 #{$strips} #{$deck} .dsp-knob-eq__texture {
@@ -219,9 +219,9 @@ $strips: planned(strips);
 #{$strips} #{$deck} #{$trim}:not(:has(.knob--track)) {
   display: grid;
   width: 100%;
-  grid-template-columns: var(--face) minmax(0, 1fr);
+  grid-template-columns: var(--face) minmax(min-content, 1fr);
   align-items: center;
-  column-gap: 8px;
+  column-gap: 6px;
 
   .knob-readout {
     display: contents;

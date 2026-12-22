@@ -359,7 +359,9 @@ const DspBassForgeGraph = ({ bassForge }: IDspBassForgeGraphProps) => {
       );
     };
 
-    const loop = startGraphLoop(paint);
+    const loop = startGraphLoop(paint, {
+      canvas: () => canvasRef.current,
+    });
     redraw.current = loop.schedule;
     return () => {
       redraw.current = undefined;

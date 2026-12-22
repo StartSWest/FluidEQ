@@ -1,0 +1,113 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'color' as *;
+@use 'dspStageScope' as *;
+@use 'theme' as *;
+@use 'windowSide' as *;
+
+// A PLATE OR A SCREEN THAT SAYS WHICH SIDE IT IS (`store/stageSides.ts`):
+// brushed metal in a dark window, dark glass in a light one. Everything on it
+// - the words, the figures, the legend, the curves drawn from the stylesheet
+// and, through `drawnInkOf`, every canvas - is drawn as the window would draw
+// it on that side, whose tokens the app writes on the root.
+
+// The window's tokens (`utils/windowTokens.ts`, `INK_TOKENS`), each handed
+// on from the one the app wrote. `stageSides.test.ts` holds the list to what
+// it writes.
+$handed-on:
+  'surface-base', 'surface-panel', 'surface-block', 'surface-field',
+  'surface-field-end', 'surface-menu', 'surface-menu-top', 'surface-menu-face',
+  'surface-well', 'track-well', 'border-subtle', 'border-panel', 'border-menu',
+  'accent', 'accent-light', 'accent-dark', 'accent-darker', 'active',
+  'text-primary', 'text-muted', 'text-faint', 'disabled-opacity',
+  'field-edge-share', 'field-edge-hover-share', 'text-dim-share', 'rule-major',
+  'rule-minor', 'edge-tint', 'ink';
+
+@mixin side($side) {
+  @each $token in $handed-on {
+    --#{$token}: var(--side-#{$side}-#{$token});
+  }
+
+  // Worked out from those on the root, so worked out again here.
+  @include worked-out-tokens;
+  @include dsp-inks;
+
+  // For `drawnInkOf`, which asks an element on which side it is drawn.
+  --drawn-on: #{$side};
+
+  color: $text-primary;
+
+  // The labels on a filled control: what somebody's own colours write, and
+  // the side's own otherwise.
+  @if $side == 'light' {
+    @include light-window-inks;
+
+    --on-accent: var(--side-light-on-accent, var(--surface-panel));
+    --on-active: var(--side-light-on-active, var(--surface-panel));
+    --knob-eq-warm: #b86600;
+  } @else {
+    @include dark-window-inks;
+
+    --on-accent: var(--side-dark-on-accent, var(--surface-base));
+    --on-active: var(--side-dark-on-active, var(--surface-base));
+    --knob-eq-warm: #{$amber};
+  }
+}
+
+@each $side in 'light', 'dark' {
+  :root[data-rack-skin][data-rack-plate-side='#{$side}'] #{$stage} > .dsp-card {
+    @include side($side);
+
+    // The skin's own two quiet inks, chosen on this very plate.
+    --text-muted: var(--rack-ink-muted);
+    --text-faint: var(--rack-ink-faint);
+
+    @if $side == 'light' {
+      // The accent as words, down to what reads on this plate (`plate-ink`,
+      // `_plateTokens.scss`).
+      --accent-light: oklch(
+        from var(--side-light-accent-light)
+          min(l, var(--rack-ink-ceiling, 1))
+          c
+          h
+      );
+      --ink-ceiling: min(0.5, var(--rack-ink-ceiling, 1));
+      --stage-head-fill: var(--rack-head-fill, #{$head-on-light});
+    } @else {
+      --stage-head-fill: var(--rack-head-fill, #{$head-on-dark});
+    }
+  }
+}
+
+@each $side in 'light', 'dark' {
+  :root[data-rack-skin][data-rack-screen-side='#{$side}']
+    #{$stage}
+    #{$screens} {
+    @include side($side);
+  }
+}
+
+// The accent a control is filled with. Rainbow mode fills them from its own
+// palette on the root (`Rainbow.scss`), and that stands.
+:root:not(.is-euphoric):is([data-rack-plate-side], [data-rack-screen-side])
+  #{$stage}
+  > .dsp-card,
+:root:not(.is-euphoric):is([data-rack-plate-side], [data-rack-screen-side])
+  #{$stage}
+  #{$screens} {
+  @include filled-control-tokens;
+}
+
+// Under a Plus scene, whose "on" colour the drawings take (App.scss).
+:root[data-scene-tint]:is([data-rack-plate-side], [data-rack-screen-side])
+  #{$stage}
+  > .dsp-card,
+:root[data-scene-tint]:is([data-rack-plate-side], [data-rack-screen-side])
+  #{$stage}
+  #{$screens} {
+  @include dsp-inks-tinted;
+}

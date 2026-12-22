@@ -379,37 +379,41 @@ export const useThemeShadeSide = (): TShadeSide =>
 export const useTheme = (): TTheme =>
   useSyncExternalStore(subscribeTheme, getTheme, () => 'black');
 
-export type TSurfaceName =
-  | '--surface-base'
-  | '--surface-panel'
-  | '--surface-block'
-  | '--surface-well'
-  | '--track-well'
-  | '--accent'
-  | '--accent-light'
-  | '--accent-dark'
-  | '--accent-darker'
-  | '--active'
-  | '--dsp-base-curve'
-  | '--dsp-contrast'
-  | '--dsp-output'
-  | '--dsp-applied'
-  | '--dsp-sky'
-  | '--dsp-field'
-  | '--dsp-spectrum'
-  | '--text-primary'
-  | '--text-muted'
-  | '--text-faint'
-  | '--edge-tint'
-  | '--ink'
-  | '--ink-caution'
-  | '--meter-well'
-  | '--meter-well-pulse'
-  | '--meter-unlit'
+/** Every token a drawing may ask `readSurface` for. */
+export const SURFACE_NAMES = [
+  '--surface-base',
+  '--surface-panel',
+  '--surface-block',
+  '--surface-well',
+  '--track-well',
+  '--accent',
+  '--accent-light',
+  '--accent-dark',
+  '--accent-darker',
+  '--active',
+  '--dsp-base-curve',
+  '--dsp-contrast',
+  '--dsp-output',
+  '--dsp-applied',
+  '--dsp-sky',
+  '--dsp-field',
+  '--dsp-spectrum',
+  '--text-primary',
+  '--text-muted',
+  '--text-faint',
+  '--edge-tint',
+  '--ink',
+  '--ink-caution',
+  '--meter-well',
+  '--meter-well-pulse',
+  '--meter-unlit',
   // Not a colour: the share of the accent's light a control's edge is drawn
   // at (`themeInk.ts`), for the Media page's site, which has to be handed
   // the edge as a plain colour.
-  | '--field-edge-share';
+  '--field-edge-share',
+] as const;
+
+export type TSurfaceName = (typeof SURFACE_NAMES)[number];
 
 /**
  * Changes to the stylesheets themselves: one added or removed, or one
@@ -511,6 +515,11 @@ export const subscribeRoot = (listener: () => void) => {
         // A Store slider worn, and whether its pane is kept (`sliderPane.ts`).
         'data-slider-cap',
         'data-slider-pane',
+        // A DSP skin worn, and the side its plate and its glass are
+        // (`stageSides.ts`): a graph on one is drawn in that side's inks.
+        'data-rack-skin',
+        'data-rack-plate-side',
+        'data-rack-screen-side',
       ],
     });
   }

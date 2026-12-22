@@ -17,7 +17,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 // A tint a screen may light over its glass (`--screen-tint`: the Knob EQ's
 // valve), then the skin's graticule and its glass inside the bezel.
-$tint: linear-gradient(var(--screen-tint, transparent), var(--screen-tint, transparent));
+$tint: linear-gradient(
+  var(--screen-tint, transparent),
+  var(--screen-tint, transparent)
+);
 
 @mixin stage-screen {
   box-sizing: border-box;
@@ -39,11 +42,6 @@ $screw: radial-gradient(
   color-mix(in srgb, #{$black} 60%, transparent) 3.3px 3.8px,
   transparent 4.1px
 );
-
-// The Mic page's pictures of the voice are its stages' screens too, as the
-// rack's are (Ivan, 2026-12-17: "mic dsp card graph not good needs to be
-// all like dsp page"): drawn on the card's plate, they were a chart on wood.
-$screens: ':is(.dsp-eq-plot, .dsp-denoise-graph, .dsp-dimension-graph, .dsp-room-graph, .dsp-dynamics-curve, .dsp-normalizer-meter, .dsp-crossfade-preview, .dsp-card-body > .dsp-normalizer-stats, .dsp-knob-eq__meter, .mic-live-picture__canvas)';
 
 // EVERY STAGE'S PICTURE IS A SCREEN (Ivan, 2026-12-16, the Equaliser beside
 // Denoise in Brushed copper: "not all filter ui are fixed, for example
@@ -100,8 +98,9 @@ $screens: ':is(.dsp-eq-plot, .dsp-denoise-graph, .dsp-dimension-graph, .dsp-room
 }
 
 // What a screen prints on itself, small, in the skin's lettering.
-#{$stage} :is(.dsp-denoise-legend-key, .dsp-normalizer-stats dt, .dsp-room-graph-hint) {
-  color: var(--stage-silk);
+#{$stage}
+  :is(.dsp-denoise-legend-key, .dsp-normalizer-stats dt, .dsp-room-graph-hint) {
+  color: var(--stage-screen-ink);
 }
 
 #{$stage} .dsp-eq-plot {
@@ -118,14 +117,21 @@ $screens: ':is(.dsp-eq-plot, .dsp-denoise-graph, .dsp-dimension-graph, .dsp-room
 
 // What the screen says about itself is printed on it, small.
 #{$stage} .dsp-eq-plot :is(.dsp-eq-legend, .dsp-master-status) {
-  color: var(--stage-silk);
+  color: var(--stage-screen-ink);
   text-transform: uppercase;
   @include tracking(0.06em);
 }
 
 // A stage switched off dims its picture, not its screen: the glass and the
 // bezel faded with the trace, and a skin's wood showed through the screen.
-#{$stage} :is(.dsp-eq-plot, .dsp-denoise-graph, .dsp-dimension-graph, .dsp-room-graph, .dsp-crossfade-preview) {
+#{$stage}
+  :is(
+    .dsp-eq-plot,
+    .dsp-denoise-graph,
+    .dsp-dimension-graph,
+    .dsp-room-graph,
+    .dsp-crossfade-preview
+  ) {
   &.is-off {
     opacity: 1;
   }
@@ -181,9 +187,13 @@ $screens: ':is(.dsp-eq-plot, .dsp-denoise-graph, .dsp-dimension-graph, .dsp-room
     $tint padding-box,
     var(--stage-graticule) padding-box,
     var(--stage-screen) padding-box,
-    $screw left var(--screw-at) top var(--screw-at) / 9px 9px no-repeat border-box,
-    $screw right var(--screw-at) top var(--screw-at) / 9px 9px no-repeat border-box,
-    $screw left var(--screw-at) bottom var(--screw-at) / 9px 9px no-repeat border-box,
-    $screw right var(--screw-at) bottom var(--screw-at) / 9px 9px no-repeat border-box,
+    $screw left var(--screw-at) top var(--screw-at) / 9px 9px no-repeat
+      border-box,
+    $screw right var(--screw-at) top var(--screw-at) / 9px 9px no-repeat
+      border-box,
+    $screw left var(--screw-at) bottom var(--screw-at) / 9px 9px no-repeat
+      border-box,
+    $screw right var(--screw-at) bottom var(--screw-at) / 9px 9px no-repeat
+      border-box,
     var(--stage-bezel) border-box;
 }

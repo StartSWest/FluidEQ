@@ -98,117 +98,120 @@ const MicLevelLive = ({ targetDb, latest, live }: IMicLevelLiveProps) => {
     const samples: ISample[] = [];
     let seen: IMicLevel | undefined;
 
-    const loop = startGraphLoop(({ schedule }) => {
-      const plot = fitMicCanvas(element, context, PADS);
-      if (!plot) {
-        schedule();
-        return;
-      }
-      const now = performance.now();
-      const { targetDb: target, live: isLive } = settings.current;
-      const level = latest.current;
-      if (!isLive) {
-        samples.length = 0;
-      } else if (
-        level &&
-        level !== seen &&
-        level.levelHeardDb !== undefined &&
-        level.levelGainDb !== undefined
-      ) {
-        seen = level;
-        samples.push({
-          at: now,
-          heardDb: level.levelHeardDb,
-          gainDb: level.levelGainDb,
-        });
-      }
-      while (samples.length > 0 && now - samples[0].at > SPAN_MS) {
-        samples.shift();
-      }
-      const y = (db: number) => yOfDb(plot, db, TOP_DB, FLOOR_DB);
-      const x = (at: number) =>
-        plot.right - ((now - at) / SPAN_MS) * (plot.right - plot.left);
-      context.font = MIC_PLOT_FONT;
-
-      context.strokeStyle = readInk(0.06);
-      context.lineWidth = 1;
-      context.fillStyle = readTextInk();
-      context.textAlign = 'left';
-      GRID_DB.forEach((db) => {
-        const at = Math.round(y(db)) + 0.5;
-        context.beginPath();
-        context.moveTo(plot.left, at);
-        context.lineTo(plot.right, at);
-        context.stroke();
-        context.fillText(`${signedTick(db)} dB`, plot.left + 4, at - 3);
-      });
-      context.fillText(words.current.ago, plot.left, plot.height - 3);
-      context.textAlign = 'right';
-      context.fillText(words.current.now, plot.right, plot.height - 3);
-
-      const area = (levelOf: (sample: ISample) => number) => {
-        context.beginPath();
-        samples.forEach((sample, index) => {
-          const point = [x(sample.at), y(levelOf(sample))] as const;
-          if (index === 0) {
-            context.moveTo(...point);
-          } else {
-            context.lineTo(...point);
-          }
-        });
-      };
-      if (samples.length > 1) {
-        const voiceInk = spectrumInk();
-        // As it arrives, grey behind.
-        area((sample) => sample.heardDb);
-        context.lineTo(x(samples[samples.length - 1].at), plot.bottom);
-        context.lineTo(x(samples[0].at), plot.bottom);
-        context.closePath();
-        context.fillStyle = readInk(0.1);
-        context.fill();
-        // Levelled, in the voice's colour in front.
-        area((sample) => sample.heardDb + sample.gainDb);
-        context.strokeStyle = `rgba(${voiceInk}, 0.95)`;
-        context.lineWidth = 1.4;
-        context.stroke();
-        context.lineTo(x(samples[samples.length - 1].at), plot.bottom);
-        context.lineTo(x(samples[0].at), plot.bottom);
-        context.closePath();
-        context.fillStyle = `rgba(${voiceInk}, 0.26)`;
-        context.fill();
-      }
-
-      // The target, in the gate's colour as the line a level is held to.
-      const targetY = Math.round(y(target)) + 0.5;
-      context.strokeStyle = gateInk(1);
-      context.lineWidth = 2;
-      context.beginPath();
-      context.moveTo(plot.left, targetY);
-      context.lineTo(plot.right, targetY);
-      context.stroke();
-      context.font = `600 ${MIC_PLOT_FONT}`;
-      context.fillStyle = gateInk(1);
-      context.textAlign = 'right';
-      haloText(context, words.current.target, plot.right - 4, targetY - 6);
-      context.font = MIC_PLOT_FONT;
-
-      const last = samples[samples.length - 1];
-      if (lifted.current) {
-        lifted.current.textContent = last ? signedDb(last.gainDb) : '—';
-      }
-      if (doing.current) {
-        let said = '—';
-        if (last && samples.length > 1) {
-          const before = samples[samples.length - 2].gainDb;
-          said =
-            Math.abs(last.gainDb - before) > 0.05 ||
-            Math.abs(last.gainDb) < RESTING_DB
-              ? words.current.following
-              : words.current.holding;
+    const loop = startGraphLoop(
+      ({ schedule }) => {
+        const plot = fitMicCanvas(element, context, PADS);
+        if (!plot) {
+          schedule();
+          return;
         }
-        doing.current.textContent = said;
-      }
-    });
+        const now = performance.now();
+        const { targetDb: target, live: isLive } = settings.current;
+        const level = latest.current;
+        if (!isLive) {
+          samples.length = 0;
+        } else if (
+          level &&
+          level !== seen &&
+          level.levelHeardDb !== undefined &&
+          level.levelGainDb !== undefined
+        ) {
+          seen = level;
+          samples.push({
+            at: now,
+            heardDb: level.levelHeardDb,
+            gainDb: level.levelGainDb,
+          });
+        }
+        while (samples.length > 0 && now - samples[0].at > SPAN_MS) {
+          samples.shift();
+        }
+        const y = (db: number) => yOfDb(plot, db, TOP_DB, FLOOR_DB);
+        const x = (at: number) =>
+          plot.right - ((now - at) / SPAN_MS) * (plot.right - plot.left);
+        context.font = MIC_PLOT_FONT;
+
+        context.strokeStyle = readInk(0.06);
+        context.lineWidth = 1;
+        context.fillStyle = readTextInk();
+        context.textAlign = 'left';
+        GRID_DB.forEach((db) => {
+          const at = Math.round(y(db)) + 0.5;
+          context.beginPath();
+          context.moveTo(plot.left, at);
+          context.lineTo(plot.right, at);
+          context.stroke();
+          context.fillText(`${signedTick(db)} dB`, plot.left + 4, at - 3);
+        });
+        context.fillText(words.current.ago, plot.left, plot.height - 3);
+        context.textAlign = 'right';
+        context.fillText(words.current.now, plot.right, plot.height - 3);
+
+        const area = (levelOf: (sample: ISample) => number) => {
+          context.beginPath();
+          samples.forEach((sample, index) => {
+            const point = [x(sample.at), y(levelOf(sample))] as const;
+            if (index === 0) {
+              context.moveTo(...point);
+            } else {
+              context.lineTo(...point);
+            }
+          });
+        };
+        if (samples.length > 1) {
+          const voiceInk = spectrumInk();
+          // As it arrives, grey behind.
+          area((sample) => sample.heardDb);
+          context.lineTo(x(samples[samples.length - 1].at), plot.bottom);
+          context.lineTo(x(samples[0].at), plot.bottom);
+          context.closePath();
+          context.fillStyle = readInk(0.1);
+          context.fill();
+          // Levelled, in the voice's colour in front.
+          area((sample) => sample.heardDb + sample.gainDb);
+          context.strokeStyle = `rgba(${voiceInk}, 0.95)`;
+          context.lineWidth = 1.4;
+          context.stroke();
+          context.lineTo(x(samples[samples.length - 1].at), plot.bottom);
+          context.lineTo(x(samples[0].at), plot.bottom);
+          context.closePath();
+          context.fillStyle = `rgba(${voiceInk}, 0.26)`;
+          context.fill();
+        }
+
+        // The target, in the gate's colour as the line a level is held to.
+        const targetY = Math.round(y(target)) + 0.5;
+        context.strokeStyle = gateInk(1);
+        context.lineWidth = 2;
+        context.beginPath();
+        context.moveTo(plot.left, targetY);
+        context.lineTo(plot.right, targetY);
+        context.stroke();
+        context.font = `600 ${MIC_PLOT_FONT}`;
+        context.fillStyle = gateInk(1);
+        context.textAlign = 'right';
+        haloText(context, words.current.target, plot.right - 4, targetY - 6);
+        context.font = MIC_PLOT_FONT;
+
+        const last = samples[samples.length - 1];
+        if (lifted.current) {
+          lifted.current.textContent = last ? signedDb(last.gainDb) : '—';
+        }
+        if (doing.current) {
+          let said = '—';
+          if (last && samples.length > 1) {
+            const before = samples[samples.length - 2].gainDb;
+            said =
+              Math.abs(last.gainDb - before) > 0.05 ||
+              Math.abs(last.gainDb) < RESTING_DB
+                ? words.current.following
+                : words.current.holding;
+          }
+          doing.current.textContent = said;
+        }
+      },
+      { canvas: () => element },
+    );
     redraw.current = loop.schedule;
     return () => {
       redraw.current = undefined;

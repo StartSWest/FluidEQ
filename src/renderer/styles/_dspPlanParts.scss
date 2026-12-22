@@ -33,6 +33,10 @@ $deck-rows: ':is(.dsp-exciter-band-row, .dsp-exciter-global-row)';
 $group: ':is(.dsp-band:not(.dsp-dynamics-band), .dsp-dimension-group, .dsp-knob-eq__range)';
 $group-aside: ':is(.dsp-band-align, .dsp-band-organic, .dsp-knob-eq__range--texture, .dsp-dynamics-timing)';
 
+// What stands as a group does on a page that has none: the Normalizer's
+// three parts and the row of the Master's dials.
+$surface: ':is(.dsp-normalizer-control-surface, .dsp-normalizer-analysis, .dsp-normalizer-live, .dsp-crossovers)';
+
 // A group's dials, and one dial with its name.
 $dials: ':is(.dsp-band-dials, .dsp-dimension-group-dials, .dsp-normalizer-dials, .dsp-crossovers, .dsp-knob-eq__dials)';
 $dial: '.labelled-knob';

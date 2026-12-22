@@ -445,6 +445,7 @@ const DspDimensionGraph = ({
     };
 
     const loop = startGraphLoop(paint, {
+      canvas: () => fieldRef.current,
       /**
        * The strip empties when the engine lets go.
        *

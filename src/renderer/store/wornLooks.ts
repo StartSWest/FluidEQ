@@ -69,6 +69,7 @@ import { piecesFor, watchPlayerPieces } from './playerPieces';
 import { wearOwnColoursNow } from '../utils/ownWindowNow';
 import drawThemeHand, { watchThemeHand } from '../themeHand/wornHand';
 import { takePackPictures } from './packPictureUrls';
+import { setStageSides } from './stageSides';
 import { setWornStageLayout } from './wornStageLayout';
 import {
   defaultThemeId,
@@ -162,6 +163,7 @@ const drawRack = () => {
     delete root.dataset.rackFrame;
     STAGE_SHAPE_ATTRIBUTES.forEach((name) => delete root.dataset[name]);
     setWornStageLayout(undefined);
+    setStageSides();
     return;
   }
   if (!sheet) {
@@ -187,6 +189,8 @@ const drawRack = () => {
   });
   // How it stands a stage's parts, in the same step as its colours.
   setWornStageLayout(recipe.layout);
+  // And the inks its plate and its screens are drawn on in.
+  setStageSides(recipe);
   // Its fittings take the card's side margins only when it has a frame.
   if (recipe.frame) {
     root.dataset.rackFrame = '';

@@ -429,6 +429,7 @@ const DspBassPunchGraph = ({ bassPunch }: IDspBassPunchGraphProps) => {
     };
 
     const loop = startGraphLoop(paint, {
+      canvas: () => canvasRef.current,
       /**
        * The strip empties when the engine lets go.
        *
