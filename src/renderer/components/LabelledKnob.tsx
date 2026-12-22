@@ -4,11 +4,19 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
+import type { TStagePlace } from '../../common/stagePlaces';
+import { usePlacedDial } from '../dsp/stageLayout';
 import useEngagement from '../utils/useEngagement';
 import Knob from '../widgets/Knob';
 import '../styles/LabelledKnob.scss';
 
 export interface ILabelledKnobProps {
+  /**
+   * Which dial of which DSP stage it is (`stagePlaces.ts`), so a worn skin's
+   * arrangement can say where it stands and what draws it. None for a dial
+   * that is on no stage's page.
+   */
+  place?: TStagePlace;
   /** The parameter's name. Shown under the dial and read out as its label. */
   label: string;
   value: number;
@@ -56,6 +64,7 @@ export interface ILabelledKnobProps {
  * when the drag ends outside the control, and `keyup` covers the arrow keys.
  */
 const LabelledKnob = ({
+  place,
   label,
   value,
   min,
@@ -69,6 +78,7 @@ const LabelledKnob = ({
   onEngage,
 }: ILabelledKnobProps) => {
   const engagement = useEngagement(isDisabled ? undefined : onEngage);
+  const { role, track } = usePlacedDial(place);
   return (
     // Not interactive itself — a layout box that happens to be where the
     // events surface — so no role and no tab stop. The knob inside is the
@@ -76,6 +86,8 @@ const LabelledKnob = ({
     // eslint-disable-next-line jsx-a11y/no-static-element-interactions
     <div
       className="labelled-knob"
+      data-place={place}
+      data-role={role}
       onPointerUp={onCommit}
       onKeyUp={onCommit}
       onPointerEnter={engagement.onPointerEnter}
@@ -92,6 +104,7 @@ const LabelledKnob = ({
         unit={unit}
         defaultValue={defaultValue}
         isDisabled={isDisabled}
+        track={track}
         handleChange={async (next: number) => onChange(next)}
       />
       <span className="labelled-knob__label">{label}</span>

@@ -1,0 +1,117 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'color' as *;
+@use 'constant' as *;
+@use 'dspPlanParts' as *;
+@use 'theme' as *;
+
+// LEADS: an amplifier's front. Every group's main dial large and in one row,
+// its trims small under it; the stage's picture across the top, behind the
+// glass the skin draws, with the nameplate under it.
+$leads: planned(leads);
+
+#{$leads} {
+  --plan-face: 72px;
+
+  gap: 14px;
+  padding-bottom: 18px;
+
+  > .dsp-card-body {
+    display: contents;
+
+    // The picture over the name: the glass is the first thing on the front.
+    // The page's order is untouched, so the name is still what is read first.
+    > #{$screen} {
+      flex: none;
+      order: -1;
+      margin: 0 calc(var(--stage-side) * -1);
+      width: auto;
+      border-width: 0 0 3px;
+      border-radius: 0;
+    }
+  }
+
+  > .dsp-card-header {
+    // Straight under the glass: the front is one plate.
+    margin-top: -14px;
+    border-bottom: 0;
+    box-shadow: none;
+  }
+}
+
+#{$leads} #{$deck} {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(154px, 1fr));
+  align-items: stretch;
+  gap: 18px 0;
+}
+
+#{$leads} #{$deck} #{$group} {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 10px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  grid-row: auto;
+}
+
+// A line cut into the plate between two groups of one row.
+#{$leads} #{$deck} #{$group}::before {
+  position: absolute;
+  top: 10px;
+  bottom: 10px;
+  left: 0;
+  width: 1px;
+  background: var(--stage-rule);
+  box-shadow: 1px 0 0 var(--stage-relief);
+  content: '';
+}
+
+#{$leads} #{$deck} #{$group} {
+  position: relative;
+}
+
+#{$leads} #{$deck} #{$deck-rows}:first-child > #{$group}:first-child::before,
+#{$leads} #{$deck} > #{$group}:first-child::before {
+  display: none;
+}
+
+#{$leads} #{$deck} :is(.dsp-band-head, .dsp-de-esser-head) {
+  width: 100%;
+  flex-flow: row wrap;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  border: 0;
+  background: none;
+}
+
+#{$leads} #{$deck} #{$dials} {
+  gap: 14px 6px;
+}
+
+// Its own line over the trims, wherever its page keeps it.
+#{$leads} #{$deck} #{$dials} > #{$lead},
+#{$leads} #{$deck} .dsp-knob-eq__dials > .dsp-knob-eq__dial:has(> #{$lead}) {
+  order: -1;
+  flex: 1 0 100%;
+}
+
+// The sentence under the dials: over them it would push one group's main dial
+// below its neighbours', and the row of them is the plan.
+#{$leads} #{$deck} #{$group} > .dsp-band-hint {
+  order: 3;
+  margin-top: auto;
+  text-align: center;
+}
+
+#{$leads} #{$deck} {
+  @include shared-rows;
+}

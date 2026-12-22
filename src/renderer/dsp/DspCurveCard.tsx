@@ -32,6 +32,11 @@ import DspEqGraph from './DspEqGraph';
 import { InfoMark } from './GenreNotesParts';
 import { genreNotesFor } from './genreNotesModel';
 import { openGenreNotes } from './genreNotesStore';
+import {
+  cardLayoutProps,
+  StageLayoutProvider,
+  useCardLayout,
+} from './stageLayout';
 import type { TranslationKey } from '../../common/i18n/en';
 import useCurveStartFrom, { type ICurveStart } from './useCurveStartFrom';
 import HeardSpectrum, { type ISpectrumTap } from './HeardSpectrum';
@@ -162,6 +167,7 @@ const DspCurveCard = ({
   };
 
   const ink = isDraft ? ColorEnum.PRESET_EDIT : undefined;
+  const layout = useCardLayout(id);
 
   return (
     <section
@@ -170,6 +176,8 @@ const DspCurveCard = ({
         isDraft ? ' is-draft' : ''
       }`}
       aria-labelledby={`${id}-title`}
+      // eslint-disable-next-line react/jsx-props-no-spreading -- what the card says of its arrangement is one group of attributes, named together
+      {...cardLayoutProps(layout)}
     >
       <header className="dsp-card-header has-toolbar">
         <h3 className="dsp-card-title is-visually-hidden" id={`${id}-title`}>
@@ -297,31 +305,34 @@ const DspCurveCard = ({
           onAdd={addBand}
         />
 
-        <div className="dsp-curve-strip">
-          {strength && (
-            <div className="dsp-eq-strip-dials dsp-curve-strength">
-              <LabelledKnob
-                label={t('dsp.curve.strength')}
-                value={Math.round(strength.value * 100)}
-                min={0}
-                max={Math.round(CURVE_MAX_INTENSITY * 100)}
-                step={1}
-                unit="%"
-                defaultValue={100}
-                isDisabled={curve === undefined}
-                onChange={(percent) => strength.onChange(percent / 100)}
-                onCommit={onCommit}
-              />
-            </div>
-          )}
-          <DspCurveBandFields
-            band={selected < 0 ? undefined : shown.bands[selected]}
-            isDisabled={false}
-            onPatch={(patch) => patchBand(selected, patch)}
-            onCommit={onCommit}
-            onRemove={removeBand}
-          />
-        </div>
+        <StageLayoutProvider value={layout}>
+          <div className="dsp-curve-strip">
+            {strength && (
+              <div className="dsp-eq-strip-dials dsp-curve-strength">
+                <LabelledKnob
+                  place="curve.curve.strength"
+                  label={t('dsp.curve.strength')}
+                  value={Math.round(strength.value * 100)}
+                  min={0}
+                  max={Math.round(CURVE_MAX_INTENSITY * 100)}
+                  step={1}
+                  unit="%"
+                  defaultValue={100}
+                  isDisabled={curve === undefined}
+                  onChange={(percent) => strength.onChange(percent / 100)}
+                  onCommit={onCommit}
+                />
+              </div>
+            )}
+            <DspCurveBandFields
+              band={selected < 0 ? undefined : shown.bands[selected]}
+              isDisabled={false}
+              onPatch={(patch) => patchBand(selected, patch)}
+              onCommit={onCommit}
+              onRemove={removeBand}
+            />
+          </div>
+        </StageLayoutProvider>
       </div>
     </section>
   );

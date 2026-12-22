@@ -66,6 +66,7 @@ const DspMasterCard = ({
       <p className="dsp-band-hint">{t('dsp.master.independent')}</p>
       <div className="dsp-crossovers">
         <Dial
+          place="master.level.trim"
           labelKey="dsp.master.outputTrim"
           value={master.outputTrimDb}
           defaultValue={DSP_DEFAULTS.master.outputTrimDb}
@@ -78,6 +79,7 @@ const DspMasterCard = ({
           onChange={(outputTrimDb) => onPatch({ ...master, outputTrimDb })}
         />
         <Dial
+          place="master.level.ceiling"
           labelKey="dsp.master.ceiling"
           value={master.ceilingDb}
           defaultValue={DSP_DEFAULTS.master.ceilingDb}
@@ -90,6 +92,7 @@ const DspMasterCard = ({
           onChange={(ceilingDb) => patchDelivery({ ceilingDb })}
         />
         <Dial
+          place="master.level.loudness"
           labelKey="dsp.master.loudnessTarget"
           value={master.loudnessTargetLufs}
           defaultValue={DSP_DEFAULTS.master.loudnessTargetLufs}
@@ -107,6 +110,7 @@ const DspMasterCard = ({
             Beside the target rather than under a heading of its own, because
             the two are one decision: how loud, and what it may cost. */}
         <Dial
+          place="master.level.limiting"
           labelKey="dsp.master.peakLimiting"
           value={master.peakLimitingDb}
           defaultValue={DSP_DEFAULTS.master.peakLimitingDb}
@@ -123,6 +127,7 @@ const DspMasterCard = ({
             heard and limiting that is not, which matters far more now that the
             target actually engages the limiter. */}
         <Dial
+          place="master.level.release"
           labelKey="dsp.master.release"
           value={master.releaseMs}
           defaultValue={DSP_DEFAULTS.master.releaseMs}

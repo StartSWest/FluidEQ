@@ -1,0 +1,91 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'dspStageScope' as *;
+
+// THE PARTS OF A STAGE'S PAGE, BY THE NAMES EACH PAGE GAVE THEM. A DSP
+// skin's arrangement (`common/lookPackLayout.ts`, `_dspPlan*.scss`) places a
+// stage's parts and knows no stage: which class is a group on which page is
+// said here, once.
+
+/// The card of a stage a skin arranges; `$plan` for one plan's alone.
+@function planned($plan: null) {
+  @if $plan {
+    @return '#{$stage} > .dsp-card[data-plan="#{$plan}"]';
+  }
+
+  @return '#{$stage} > .dsp-card[data-plan]';
+}
+
+// The stage's picture, where it is a part of its own on the card's body.
+$screen: ':is(.dsp-eq-plot, .dsp-denoise-graph, .dsp-dimension-graph)';
+
+// What stands the groups side by side. The Exciter has two rows of them, its
+// bands and what the whole of it does; an arrangement reads them as one.
+$deck: ':is(.dsp-exciter-controls, .dsp-de-esser-controls, .dsp-denoise-modules, .dsp-maximizer-controls, .dsp-dimension-controls, .dsp-knob-eq__deck, .dsp-dialogue-parts, .dsp-game-parts)';
+$deck-rows: ':is(.dsp-exciter-band-row, .dsp-exciter-global-row)';
+
+// One group. The Dynamics' bands are curves with their figures, and keep
+// the page's own arrangement inside each.
+$group: ':is(.dsp-band:not(.dsp-dynamics-band), .dsp-dimension-group, .dsp-knob-eq__range)';
+$group-aside: ':is(.dsp-band-align, .dsp-band-organic, .dsp-knob-eq__range--texture, .dsp-dynamics-timing)';
+
+// A group's dials, and one dial with its name.
+$dials: ':is(.dsp-band-dials, .dsp-dimension-group-dials, .dsp-normalizer-dials, .dsp-crossovers, .dsp-knob-eq__dials)';
+$dial: '.labelled-knob';
+$lead: '.labelled-knob[data-role="lead"]';
+$trim: '.labelled-knob[data-role="trim"]';
+
+// ONE LINE ACROSS THE GROUPS. A front panel lines its dials up whatever
+// stands over them; a page whose groups have a choice of their own (the
+// De-esser, Denoise's hum) pushed the main dial of those groups below its
+// neighbours'. Where any group has one, all of them share their rows: the
+// name, the choice, the dials, the words, whatever else.
+@mixin shared-rows {
+  &:has(.segmented) > #{$group} {
+    display: grid;
+    grid-row: span 5;
+    grid-template-rows: subgrid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0;
+
+    > * {
+      grid-row: 5;
+      margin-top: 10px;
+    }
+
+    > :is(.dsp-band-head, .dsp-de-esser-head) {
+      margin-top: 0;
+      grid-row: 1;
+    }
+
+    > .segmented {
+      grid-row: 2;
+      justify-self: center;
+    }
+
+    > #{$dials} {
+      align-self: start;
+      grid-row: 3;
+    }
+
+    > .dsp-band-hint {
+      grid-row: 4;
+    }
+  }
+
+  // The De-esser keeps a choice in the head it belongs to: on a line of its
+  // own there, and the heads share theirs.
+  .dsp-de-esser-head > .segmented {
+    flex: 1 0 100%;
+    justify-content: center;
+  }
+}
+
+// The pages whose head or whose groups need the card's whole width: the
+// Equaliser's settings, and the three curves side by side, which turn into
+// one behind tabs on a narrower card.
+$wide-page: ':has(> .dsp-card-header > .dsp-eq-settings, .dsp-dynamics-curves)';

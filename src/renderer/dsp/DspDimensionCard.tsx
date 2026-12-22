@@ -170,6 +170,7 @@ const DspDimensionCard = ({
                 low frequencies carry the energy and none of the localisation,
                 so width down there costs headroom and buys no picture. */}
             <Dial
+              place="dimension.width.low"
               labelKey="dsp.dimension.lowWidth"
               value={dimension.lowWidth}
               defaultValue={DSP_DEFAULTS.dimension.lowWidth}
@@ -182,6 +183,7 @@ const DspDimensionCard = ({
               onChange={(lowWidth) => patch({ lowWidth })}
             />
             <Dial
+              place="dimension.width.mid"
               labelKey="dsp.dimension.midWidth"
               value={dimension.midWidth}
               defaultValue={DSP_DEFAULTS.dimension.midWidth}
@@ -194,6 +196,7 @@ const DspDimensionCard = ({
               onChange={(midWidth) => patch({ midWidth })}
             />
             <Dial
+              place="dimension.width.high"
               labelKey="dsp.dimension.highWidth"
               value={dimension.highWidth}
               defaultValue={DSP_DEFAULTS.dimension.highWidth}
@@ -216,6 +219,7 @@ const DspDimensionCard = ({
           </div>
           <div className="dsp-dimension-group-dials">
             <Dial
+              place="dimension.split.low"
               labelKey="dsp.dimension.lowHz"
               value={dimension.lowHz}
               defaultValue={DSP_DEFAULTS.dimension.lowHz}
@@ -228,6 +232,7 @@ const DspDimensionCard = ({
               onChange={(lowHz) => patch({ lowHz })}
             />
             <Dial
+              place="dimension.split.high"
               labelKey="dsp.dimension.highHz"
               value={dimension.highHz}
               defaultValue={DSP_DEFAULTS.dimension.highHz}
@@ -240,6 +245,7 @@ const DspDimensionCard = ({
               onChange={(highHz) => patch({ highHz })}
             />
             <Dial
+              place="dimension.split.decorrelation"
               labelKey="dsp.dimension.decorrelation"
               value={dimension.decorrelation}
               defaultValue={DSP_DEFAULTS.dimension.decorrelation}

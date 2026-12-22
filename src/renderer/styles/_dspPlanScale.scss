@@ -1,0 +1,90 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'color' as *;
+@use 'constant' as *;
+@use 'dspPlanParts' as *;
+@use 'theme' as *;
+
+// SCALE: a receiver. The picture is one long lit scale across the front, the
+// dials under it in one row; what is in hertz may be a pointer on the scale
+// itself, and one large wheel finely turns whatever was touched last
+// (`StageWheel.tsx`).
+$scale: planned(scale);
+
+#{$scale} {
+  > .dsp-card-header {
+    border-bottom: 0;
+    box-shadow: none;
+  }
+
+  > .dsp-card-body {
+    align-content: flex-start;
+  }
+}
+
+#{$scale} #{$deck} {
+  display: grid;
+  min-width: 0;
+  flex: 999 1 560px;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  align-content: start;
+  align-items: stretch;
+  gap: 14px 0;
+}
+
+#{$scale} #{$deck} #{$group} {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 10px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  grid-row: auto;
+
+  &::before {
+    position: absolute;
+    top: 6px;
+    bottom: 6px;
+    left: 0;
+    width: 1px;
+    background: var(--stage-rule);
+    box-shadow: 1px 0 0 var(--stage-relief);
+    content: '';
+  }
+}
+
+#{$scale} #{$deck} #{$deck-rows}:first-child > #{$group}:first-child::before,
+#{$scale} #{$deck} > #{$group}:first-child::before {
+  display: none;
+}
+
+#{$scale} #{$deck} :is(.dsp-band-head, .dsp-de-esser-head) {
+  width: 100%;
+  flex-flow: row wrap;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  border: 0;
+  background: none;
+}
+
+#{$scale} #{$deck} #{$dials} > #{$lead},
+#{$scale} #{$deck} .dsp-knob-eq__dials > .dsp-knob-eq__dial:has(> #{$lead}) {
+  order: -1;
+  flex: 1 0 100%;
+}
+
+#{$scale} #{$deck} #{$group} > .dsp-band-hint {
+  order: 3;
+}
+
+#{$scale} #{$deck} {
+  @include shared-rows;
+}

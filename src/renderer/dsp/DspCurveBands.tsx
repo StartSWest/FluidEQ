@@ -176,6 +176,7 @@ export const DspCurveBandFields = ({
       </div>
       <div className="dsp-eq-strip-dials">
         <LabelledKnob
+          place="curve.band.freq"
           label={t('dsp.eq.frequency')}
           value={shown.frequency}
           min={20}
@@ -188,6 +189,7 @@ export const DspCurveBandFields = ({
           onCommit={onCommit}
         />
         <LabelledKnob
+          place="curve.band.gain"
           label={t('dsp.eq.gain')}
           value={shown.gainDb}
           min={MIN_GAIN}
@@ -200,6 +202,7 @@ export const DspCurveBandFields = ({
           onCommit={onCommit}
         />
         <LabelledKnob
+          place="curve.band.q"
           label={t('dsp.eq.quality')}
           value={shown.quality}
           min={0.1}

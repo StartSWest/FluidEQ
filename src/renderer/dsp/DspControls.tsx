@@ -6,9 +6,15 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import { ReactNode } from 'react';
 import { TranslationKey } from '../../common/i18n/en';
+import type { TStagePlace } from '../../common/stagePlaces';
 import LabelledKnob from '../components/LabelledKnob';
 import { useTranslation } from '../utils/I18nContext';
 import Switch from '../widgets/Switch';
+import {
+  cardLayoutProps,
+  StageLayoutProvider,
+  useCardLayout,
+} from './stageLayout';
 import useBarWords from './useBarWords';
 
 /**
@@ -21,6 +27,8 @@ import useBarWords from './useBarWords';
  */
 
 interface IDialProps {
+  /** @see ILabelledKnobProps.place */
+  place?: TStagePlace;
   labelKey: TranslationKey;
   value: number;
   min: number;
@@ -45,6 +53,7 @@ interface IDialProps {
  * Ctrl+click would be the odd one out.
  */
 export const Dial = ({
+  place,
   labelKey,
   value,
   min,
@@ -60,6 +69,7 @@ export const Dial = ({
   const { t } = useTranslation();
   return (
     <LabelledKnob
+      place={place}
       label={t(labelKey)}
       value={value}
       min={min}
@@ -144,11 +154,14 @@ export const ProcessorCard = ({
   // icons where there is plenty room"); the glyphs stand alone once it
   // breaks. Asked of the head itself, in each language.
   const head = useBarWords(locale, stageHeadWraps);
+  const layout = useCardLayout(id);
   return (
     <section
       id={id}
       className={`dsp-card${isEnabled ? ' is-active' : ''}`}
       aria-labelledby={`${id}-title`}
+      // eslint-disable-next-line react/jsx-props-no-spreading -- what the card says of its arrangement is one group of attributes, named together
+      {...cardLayoutProps(layout)}
     >
       {/* The preset on the left, the on/off on the RIGHT.
 
@@ -206,7 +219,9 @@ export const ProcessorCard = ({
           />
         </div>
       </header>
-      <div className="dsp-card-body">{children}</div>
+      <StageLayoutProvider value={layout}>
+        <div className="dsp-card-body">{children}</div>
+      </StageLayoutProvider>
     </section>
   );
 };

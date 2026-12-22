@@ -1,0 +1,181 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'color' as *;
+@use 'motion' as *;
+@use 'theme' as *;
+
+// A DIAL DRAWN AS A TRACK (`KnobTrack.tsx`): the fader and the rule a DSP
+// skin's arrangement stands for a knob (`lookPackLayout.ts`). The knob's own
+// colours: the well with its hairline, the value in the solid accent, the
+// grip of the knob's cap. A pack that brings a grip of its own draws it over
+// the app's (`--track-grip`, `store/lookPackStageCss.ts`).
+//
+// The track's ends stand half a grip in from the box's, so the grip is whole
+// at both; the gesture measures the track, so its ends are the range's.
+$grip-face: oklch(from var(--surface-panel) calc(l + 0.2) calc(c * 1.05) h);
+$grip-edge: oklch(from var(--surface-panel) calc(l - 0.1) c h);
+
+.knob--track {
+  --grip-width: var(--track-grip-width, 40px);
+  --grip-height: var(--track-grip-height, 58px);
+
+  width: 100%;
+  border-radius: $radius-s;
+}
+
+.knob-track {
+  position: absolute;
+  display: block;
+  inset: 0;
+}
+
+.knob-track__line {
+  position: absolute;
+  display: block;
+  border-radius: 999px;
+  background: $track-well;
+  box-shadow: 0 0 0 1px $border-subtle;
+}
+
+.knob-track__run {
+  position: absolute;
+  display: block;
+  border-radius: inherit;
+  background: $secondary-default;
+}
+
+.knob-track__grip {
+  position: absolute;
+  display: block;
+  box-sizing: border-box;
+  width: var(--grip-width);
+  height: var(--grip-height);
+  border: 1px solid var(--track-grip-edge, #{$grip-edge});
+  border-radius: $radius-xs;
+  translate: -50% 50%;
+}
+
+// *** The fader *************************************************************
+
+.knob.knob--fader {
+  height: var(--track-length, 196px);
+  min-width: var(--grip-width);
+  cursor: ns-resize;
+
+  .knob-track__line {
+    top: calc(var(--grip-height) / 2);
+    bottom: calc(var(--grip-height) / 2);
+    left: 50%;
+    width: 6px;
+    translate: -50%;
+  }
+
+  // The scale either side of the slot, eleven lines from end to end.
+  .knob-track__line::before {
+    position: absolute;
+    top: 0;
+    bottom: -1px;
+    left: 50%;
+    width: calc(var(--grip-width) + 16px);
+    background:
+      repeating-linear-gradient(
+        color-mix(in srgb, currentcolor 46%, transparent) 0 1px,
+        transparent 1px 10%
+      );
+    content: '';
+    mask: linear-gradient(90deg, #{$black} 0 10px, transparent 10px calc(100% - 10px), #{$black} calc(100% - 10px));
+    translate: -50%;
+  }
+
+  .knob-track__run {
+    right: 1px;
+    bottom: calc(var(--track-from) * 100%);
+    left: 1px;
+    height: calc(var(--track-run) * 100%);
+  }
+
+  // A cap as a mixing desk's: a finger's hollow between two shoulders, its
+  // line across the value.
+  .knob-track__grip {
+    bottom: calc(var(--track-at) * 100%);
+    left: 50%;
+    background:
+      var(--track-grip-line, linear-gradient(#{$secondary-default}, #{$secondary-default})) center / 100% 2px no-repeat,
+      var(
+        --track-grip,
+        linear-gradient(
+          color-mix(in srgb, #{$grip-face}, white 16%),
+          #{$grip-face} 26%,
+          color-mix(in srgb, #{$grip-face}, #{$black} 22%) 48%,
+          color-mix(in srgb, #{$grip-face}, white 10%) 74%,
+          color-mix(in srgb, #{$grip-face}, #{$black} 12%)
+        )
+      )
+      center / 100% 100% no-repeat;
+  }
+}
+
+// *** The rule ***************************************************************
+
+.knob.knob--rule {
+  --grip-width: var(--track-grip-width, 14px);
+  --grip-height: var(--track-grip-height, 24px);
+
+  height: calc(var(--grip-height) + 10px);
+  cursor: ew-resize;
+
+  .knob-track__line {
+    right: calc(var(--grip-width) / 2);
+    bottom: 6px;
+    left: calc(var(--grip-width) / 2);
+    height: 4px;
+  }
+
+  .knob-track__line::before {
+    position: absolute;
+    right: -1px;
+    bottom: 100%;
+    left: 0;
+    height: 7px;
+    background:
+      repeating-linear-gradient(
+        90deg,
+        color-mix(in srgb, currentcolor 46%, transparent) 0 1px,
+        transparent 1px 10%
+      );
+    content: '';
+  }
+
+  .knob-track__run {
+    top: 0;
+    bottom: 0;
+    left: calc(var(--track-from) * 100%);
+    width: calc(var(--track-run) * 100%);
+  }
+
+  .knob-track__grip {
+    bottom: 100%;
+    left: calc(var(--track-at) * 100%);
+    border-radius: 3px 3px 50% 50%;
+    background: var(--track-grip, linear-gradient(#{$secondary-default}, #{$secondary-default})) center / 100% 100% no-repeat;
+    translate: -50%;
+  }
+}
+
+// *** In the hand **************************************************************
+
+.knob--track:hover:not(.knob--disabled) .knob-track__line {
+  background: color-mix(in oklab, #{$secondary-default} 32%, #{$track-well});
+}
+
+.knob--track:active:not(.knob--disabled) .knob-track__grip {
+  border-color: $secondary-default;
+}
+
+.knob--track:has(.knob__input:focus-visible) {
+  @include focus-outline(1px);
+}

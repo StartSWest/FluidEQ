@@ -111,6 +111,7 @@ const DspDeEsserControls = ({
         <p className="dsp-band-hint">{t('dsp.deEsser.group.findHint')}</p>
         <div className="dsp-band-dials">
           <Dial
+            place="deEsser.find.sensitivity"
             labelKey="dsp.deEsser.sensitivity"
             onEngage={engage({ control: 'sensitivity' })}
             value={deEsser.sensitivity * 100}
@@ -124,6 +125,7 @@ const DspDeEsserControls = ({
             onChange={(value) => onEdit({ sensitivity: value / 100 })}
           />
           <Dial
+            place="deEsser.find.low"
             labelKey="dsp.deEsser.lowHz"
             onEngage={engage({ control: 'listening' })}
             value={deEsser.lowHz / 1000}
@@ -137,6 +139,7 @@ const DspDeEsserControls = ({
             onChange={(value) => setLow(value * 1000)}
           />
           <Dial
+            place="deEsser.find.high"
             labelKey="dsp.deEsser.highHz"
             onEngage={engage({ control: 'listening' })}
             value={deEsser.highHz / 1000}
@@ -187,6 +190,7 @@ const DspDeEsserControls = ({
         <p className="dsp-band-hint">{t(MODE_HINTS[deEsser.mode])}</p>
         <div className="dsp-band-dials">
           <Dial
+            place="deEsser.reduce.range"
             labelKey="dsp.deEsser.rangeDb"
             onEngage={engage({ control: 'depth' })}
             value={deEsser.rangeDb}
@@ -203,6 +207,7 @@ const DspDeEsserControls = ({
               voice cut by the deepest band alone, which no spread changes,
               so it rests there rather than turning nothing. */}
           <Dial
+            place="deEsser.reduce.width"
             labelKey="dsp.deEsser.widthOct"
             onEngage={engage({ control: 'width' })}
             value={deEsser.widthOct}
@@ -227,6 +232,7 @@ const DspDeEsserControls = ({
         <p className="dsp-band-hint">{t('dsp.deEsser.group.timingHint')}</p>
         <div className="dsp-band-dials">
           <Dial
+            place="deEsser.timing.attack"
             labelKey="dsp.deEsser.attackMs"
             onEngage={engage({ control: 'attack' })}
             value={deEsser.attackMs}
@@ -240,6 +246,7 @@ const DspDeEsserControls = ({
             onChange={(attackMs) => onEdit({ attackMs })}
           />
           <Dial
+            place="deEsser.timing.release"
             labelKey="dsp.deEsser.releaseMs"
             onEngage={engage({ control: 'release' })}
             value={deEsser.releaseMs}
@@ -298,6 +305,7 @@ const DspDeEsserControls = ({
         </p>
         <div className="dsp-band-dials">
           <Dial
+            place="deEsser.where.keep"
             labelKey="dsp.deEsser.keepCymbals"
             onEngage={engage({ control: 'keepCymbals' })}
             value={deEsser.keepCymbals * 100}

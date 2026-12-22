@@ -105,6 +105,7 @@ const DspBassPunchCard = ({
           {/* Focus within the bass band. The final contribution filter also
               contains the sidebands created by changing the bass envelope. */}
           <Dial
+            place="bassPunch.punch.split"
             labelKey="dsp.bassPunch.splitHz"
             value={bassPunch.splitHz}
             defaultValue={DSP_DEFAULTS.bassPunch.splitHz}
@@ -120,6 +121,7 @@ const DspBassPunchCard = ({
               leading edge, right of it hardens it; zero leaves the transient
               exactly as it arrived. Bounds mirror `RANGES.bassPunchShape`. */}
           <Dial
+            place="bassPunch.punch.attack"
             labelKey="dsp.bassPunch.attack"
             value={bassPunch.attack}
             defaultValue={DSP_DEFAULTS.bassPunch.attack}
@@ -137,6 +139,7 @@ const DspBassPunchCard = ({
               and this shapes the tail after they have converged. A profile can
               hit hard and decay short. */}
           <Dial
+            place="bassPunch.punch.sustain"
             labelKey="dsp.bassPunch.sustain"
             value={bassPunch.sustain}
             defaultValue={DSP_DEFAULTS.bassPunch.sustain}
@@ -152,6 +155,7 @@ const DspBassPunchCard = ({
               note, which is real tail energy and the one thing a neighbour
               through a wall can hear. */}
           <Dial
+            place="bassPunch.punch.bloom"
             labelKey="dsp.bassPunch.bloomAmount"
             value={bassPunch.bloomAmount}
             defaultValue={DSP_DEFAULTS.bassPunch.bloomAmount}
@@ -167,6 +171,7 @@ const DspBassPunchCard = ({
               amount is zero, which is why four profiles still carry a figure
               here. Bounds mirror `RANGES.bassPunchBloomDecayMs`. */}
           <Dial
+            place="bassPunch.punch.decay"
             labelKey="dsp.bassPunch.bloomDecayMs"
             value={bassPunch.bloomDecayMs}
             defaultValue={DSP_DEFAULTS.bassPunch.bloomDecayMs}
@@ -181,6 +186,7 @@ const DspBassPunchCard = ({
           {/* Tail duck clears the added bloom under a new bass hit. Without
               bloom there is no generated tail for this control to reduce. */}
           <Dial
+            place="bassPunch.punch.duck"
             labelKey="dsp.bassPunch.duck"
             value={bassPunch.duck}
             defaultValue={DSP_DEFAULTS.bassPunch.duck}
@@ -193,6 +199,7 @@ const DspBassPunchCard = ({
             onChange={(duck) => patch({ duck })}
           />
           <Dial
+            place="bassPunch.punch.mix"
             labelKey="dsp.bassPunch.mix"
             value={bassPunch.mix * 100}
             defaultValue={DSP_DEFAULTS.bassPunch.mix * 100}

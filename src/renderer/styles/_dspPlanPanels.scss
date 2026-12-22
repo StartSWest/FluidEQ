@@ -1,0 +1,93 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'color' as *;
+@use 'constant' as *;
+@use 'dspPlanParts' as *;
+@use 'theme' as *;
+
+// PANELS: a modular case. Each group is a module of its own, screwed into the
+// case side by side, its dials packed on it; cables run between the modules
+// along the stage's own path (`StageCables.tsx`), in a band at their heads
+// that nothing else stands in.
+$panels: planned(panels);
+
+$screw: radial-gradient(
+  circle at 38% 38%,
+  color-mix(in srgb, var(--stage-screw), white 45%) 0 1px,
+  var(--stage-screw) 1.6px 3px,
+  color-mix(in srgb, #{$black} 60%, transparent) 3.3px 3.8px,
+  transparent 4.1px
+);
+
+#{$panels} {
+  > .dsp-card-body {
+    position: relative;
+    gap: 6px;
+  }
+}
+
+#{$panels} #{$deck} {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(156px, 1fr));
+  align-items: stretch;
+  gap: 2px;
+}
+
+#{$panels} #{$deck} #{$group} {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 12px 18px;
+  grid-row: auto;
+
+  // The four screws a module is held by.
+  &::before {
+    position: absolute;
+    background:
+      $screw left top / 9px 9px no-repeat,
+      $screw right top / 9px 9px no-repeat,
+      $screw left bottom / 9px 9px no-repeat,
+      $screw right bottom / 9px 9px no-repeat;
+    content: '';
+    inset: 4px;
+    pointer-events: none;
+  }
+}
+
+#{$panels} #{$deck} :is(.dsp-band-head, .dsp-de-esser-head) {
+  width: 100%;
+  flex-flow: row wrap;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding-inline: 10px;
+  border: 0;
+  background: none;
+}
+
+#{$panels} #{$deck} #{$dials} > #{$lead},
+#{$panels} #{$deck} .dsp-knob-eq__dials > .dsp-knob-eq__dial:has(> #{$lead}) {
+  order: -1;
+  flex: 1 0 100%;
+}
+
+#{$panels} #{$deck} #{$group} > .dsp-band-hint {
+  order: 3;
+  margin-top: auto;
+}
+
+// The band the cables hang in, kept only where there are cables: the card is
+// wide enough for its modules to stand in one row.
+#{$panels} #{$deck} #{$group}:has(> .stage-jacks) {
+  padding-top: 10px;
+}
+
+#{$panels} #{$deck} {
+  @include shared-rows;
+}

@@ -27,6 +27,7 @@ import {
   PLATE_VARS,
   STAGE_VARS,
   stagePlateCss,
+  stageLayoutCss,
   stageShapeCss,
   type IPlateVars,
 } from './lookPackStageCss';
@@ -426,7 +427,10 @@ export const rackSkinCss = (
     `:root[data-rack-skin] { ${plateCss(recipe.dark, pictures, STAGE_VARS)} }`,
     `:root[data-rack-skin][data-window-ink='dark'] { ${plateCss(recipe.light, pictures, STAGE_VARS, recipe.dark)}${inkCeilingCss(recipe.light, 'rack')} }`,
   ];
-  const shape = stageShapeCss(recipe);
+  const shape = [
+    ...stageShapeCss(recipe),
+    ...(recipe.layout ? stageLayoutCss(recipe.layout, pictures) : []),
+  ];
   if (shape.length > 0) {
     rules.push(`:root[data-rack-skin] { ${shape.join(' ')} }`);
   }

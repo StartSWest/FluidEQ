@@ -56,6 +56,7 @@ const DspRoomQuick = ({
         {isNew ? (
           <>
             <Dial
+              place="room.quick.space"
               labelKey="dsp.room.quick.space"
               value={spaceOfDb(room.earlyReflectionDb)}
               min={0}
@@ -70,6 +71,7 @@ const DspRoomQuick = ({
               onCommit={onCommit}
             />
             <Dial
+              place="room.quick.ambience"
               labelKey="dsp.room.quick.ambience"
               value={Math.round(room.ambienceMix * 100)}
               min={0}
@@ -84,6 +86,7 @@ const DspRoomQuick = ({
           </>
         ) : undefined}
         <Dial
+          place="room.quick.distance"
           labelKey="dsp.room.distance"
           value={room.distanceM}
           min={0.5}

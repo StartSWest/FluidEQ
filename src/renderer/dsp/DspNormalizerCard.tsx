@@ -125,6 +125,7 @@ export const DspNormalizerView = ({
           <p className="dsp-band-hint">{t('dsp.normalizer.independent')}</p>
           <div className="dsp-normalizer-dials">
             <Dial
+              place="normalizer.mode.ceiling"
               labelKey="dsp.normalizer.ceiling"
               value={normalizer.truePeakDbtp}
               defaultValue={DSP_DEFAULTS.normalizer.truePeakDbtp}
@@ -139,6 +140,7 @@ export const DspNormalizerView = ({
               }
             />
             <Dial
+              place="normalizer.mode.target"
               labelKey="dsp.normalizer.target"
               value={normalizer.targetLufs}
               defaultValue={DSP_DEFAULTS.normalizer.targetLufs}

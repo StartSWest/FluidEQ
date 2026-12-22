@@ -1,0 +1,212 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'color' as *;
+@use 'constant' as *;
+@use 'dspPlanParts' as *;
+@use 'theme' as *;
+
+// STRIPS: a mixing desk. The groups stand side by side as channel strips,
+// each one's dials falling one under another with its main dial at the foot,
+// so the same hand height is the same control on every strip; the stage's
+// name, its preset and its switches are a strip of their own beside them,
+// and the picture is the meter bridge over the channels.
+$strips: planned(strips);
+
+// *** The desk ****************************************************************
+
+// The master strip takes the right side while the channels keep a desk's
+// width, and goes over them when they do not: the strip gives way by its own
+// basis, with no width written down for it.
+#{$strips} {
+  flex-flow: row-reverse wrap;
+  align-items: stretch;
+
+  > .dsp-card-header {
+    margin: 0 calc(var(--stage-side) * -1) 0 0;
+    padding: 14px;
+    min-width: 0;
+    flex: 1 1 212px;
+    align-content: flex-start;
+    border-bottom: 0;
+    border-left: 1px solid var(--stage-rule);
+    box-shadow: -1px 0 0 var(--stage-relief);
+
+    > .dsp-card-power {
+      margin-inline-start: auto;
+      padding-left: 0;
+      border-left: 0;
+    }
+
+    > .dsp-card-titles {
+      flex: 1 1 100%;
+    }
+
+    // The stage's own bar breaks inside its groups here: a set of choices
+    // with a longer name than the strip is wide stands under its caption.
+    :is(.dsp-eq-bar, .dsp-eq-bar > *, .segmented) {
+      min-width: 0;
+      max-width: 100%;
+      flex-wrap: wrap;
+    }
+
+    // The preset gives its arrows their room and keeps the line with them.
+    .dsp-eq-preset-first {
+      width: 100%;
+      flex-wrap: nowrap;
+
+      > .rich-pick {
+        min-width: 0;
+        flex: 1 1 0;
+
+        .rich-pick__trigger {
+          width: 100%;
+          min-width: 0;
+        }
+      }
+    }
+
+    // A long name takes two lines of its plate rather than run off the strip.
+    .dsp-card-title.is-visually-hidden {
+      max-width: 100%;
+      box-sizing: border-box;
+      line-height: 1.2;
+      padding-block: 6px;
+    }
+  }
+
+  > :is(.dsp-card-body, .dsp-curve) {
+    flex: 999 1 640px;
+    align-content: flex-start;
+    padding-right: 14px;
+  }
+}
+
+// A page that needs the whole width has its strip across the top.
+#{$strips}#{$wide-page} > .dsp-card-header {
+  margin: 0 calc(var(--stage-side) * -1);
+  flex-basis: 100%;
+  border-bottom: 1px solid var(--stage-rule);
+  border-left: 0;
+  box-shadow: 0 1px 0 var(--stage-relief);
+
+  .dsp-eq-preset-first {
+    width: auto;
+
+    > .rich-pick {
+      flex: 0 1 auto;
+    }
+  }
+}
+
+// *** The channels ***************************************************************
+
+#{$strips} #{$deck} {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
+  align-items: stretch;
+  gap: 0;
+  border-left: 1px solid var(--stage-rule);
+}
+
+#{$strips} #{$deck} #{$group} {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  padding: 10px 10px 12px;
+  border: 0;
+  border-right: 1px solid var(--stage-rule);
+  border-radius: 0;
+  box-shadow: 1px 0 0 var(--stage-relief);
+  grid-row: auto;
+}
+
+// The switch heads its strip and the name is written at its foot, on the
+// plate a desk is labelled on: two ends of one head, whose box gives way.
+#{$strips} #{$deck} :is(.dsp-band-head, .dsp-de-esser-head) {
+  display: contents;
+
+  > :is(.dsp-band-title, .dsp-dynamics-band__name) {
+    order: 9;
+    padding: 5px 6px;
+    border: 0;
+    border-radius: 2px;
+    font-weight: $weight-bold;
+    background: var(--stage-head-fill);
+    color: var(--stage-head-ink);
+    font-size: $text-body;
+    text-align: center;
+    translate: none;
+  }
+
+  > :not(.dsp-band-title, .dsp-dynamics-band__name) {
+    order: -1;
+    align-self: flex-end;
+  }
+
+  > .segmented {
+    align-self: stretch;
+  }
+}
+
+#{$strips} #{$deck} #{$group} > .dsp-band-hint {
+  flex: 0 0 auto;
+}
+
+// The dials fall from the top, the main one at the foot: it stands at the
+// same height on every strip, however many dials are over it.
+#{$strips} #{$deck} #{$dials} {
+  flex: 1 1 auto;
+  flex-flow: column nowrap;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 8px;
+}
+
+#{$strips} #{$deck} #{$dials} > #{$lead},
+#{$strips} #{$deck} .dsp-knob-eq__dial:has(> #{$lead}) {
+  order: 5;
+  margin-top: auto;
+  padding-top: 6px;
+  align-self: center;
+}
+
+#{$strips} #{$deck} .dsp-knob-eq__texture {
+  flex-direction: column-reverse;
+  justify-content: space-between;
+}
+
+// A trim reads across: its dial, then its name over its reading.
+#{$strips} #{$deck} #{$trim}:not(:has(.knob--track)) {
+  display: grid;
+  width: 100%;
+  grid-template-columns: var(--face) minmax(0, 1fr);
+  align-items: center;
+  column-gap: 8px;
+
+  .knob-readout {
+    display: contents;
+  }
+
+  .knob {
+    grid-row: 1 / 3;
+  }
+
+  .labelled-knob__label {
+    align-self: end;
+    grid-column: 2;
+    grid-row: 1;
+    text-align: start;
+  }
+
+  .knob-readout__value {
+    align-self: start;
+    justify-self: start;
+    grid-column: 2;
+    grid-row: 2;
+  }
+}

@@ -1,0 +1,292 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'color' as *;
+@use 'dspStageScope' as *;
+@use 'theme' as *;
+
+// THE SWITCHES AND CHOICES OF A SKIN'S ARRANGEMENT (`_dspPlan.scss`,
+// `common/lookPackLayout.ts`): a lit key, a lever, a rocker or a box ticked
+// by hand for a switch; keys, a selector or plain words for a set of
+// choices. The control is the page's own in its own box: only its face
+// changes, on its card alone.
+
+@function switches($kind) {
+  @return '#{$stage} > .dsp-card[data-plan-switches="#{$kind}"] .switch';
+}
+
+@function choices($kind) {
+  @return '#{$stage} > .dsp-card[data-plan-choices="#{$kind}"] .segmented';
+}
+
+$lamp: var(--rack-lamp, #{$secondary-default});
+$metal-light: color-mix(in srgb, #{$edge-tint} 78%, white);
+$metal: color-mix(in srgb, #{$edge-tint} 52%, #{$black});
+$metal-dark: color-mix(in srgb, #{$edge-tint} 20%, #{$black});
+
+// *** A key, lit when it is in *********************************************
+
+#{switches(key)} {
+  --switch-width: 34px;
+  --switch-height: 24px;
+
+  .switch-label {
+    border-color: color-mix(in srgb, #{$black} 78%, transparent);
+    border-radius: 4px;
+    background: linear-gradient($metal, $metal-dark);
+    box-shadow: inset 0 1px 0 color-mix(in srgb, white 26%, transparent);
+  }
+
+  .switch-button {
+    display: none;
+  }
+
+  .switch-checkbox:checked + .switch-label {
+    background: radial-gradient(
+      circle at 50% 36%,
+      white,
+      color-mix(in srgb, $lamp 80%, white) 40%,
+      $lamp
+    );
+    box-shadow: 0 0 0 1px color-mix(in srgb, $lamp 45%, transparent);
+  }
+}
+
+// *** A lever *****************************************************************
+
+// Thrown up for on, on its nut. A pack that brings its own two pictures draws
+// them over the app's: the box is the picture's size, so nothing round it
+// moves whichever way it is thrown.
+#{switches(lever)} {
+  --switch-width: 30px;
+  --switch-height: 38px;
+
+  .switch-label {
+    border: 0;
+    background: none;
+    box-shadow: none;
+
+    &::before {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: var(--rack-switch-width, 24px);
+      height: var(--rack-switch-height, 24px);
+      background: var(
+        --rack-switch-off,
+        radial-gradient(circle, #{$metal-dark} 0 22%, transparent 24%),
+        conic-gradient(from 20deg, $metal-light, $metal 25%, $metal-light 45%, $metal 70%, $metal-light)
+      )
+      center / 100% 100% no-repeat;
+      clip-path: var(
+        --rack-switch-clip,
+        polygon(25% 4%, 75% 4%, 100% 50%, 75% 96%, 25% 96%, 0 50%)
+      );
+      content: '';
+      translate: -50% -50%;
+    }
+  }
+
+  .switch-button {
+    display: var(--rack-switch-bat, block);
+    top: 50%;
+    left: 50%;
+    width: 9px;
+    height: 20px;
+    border-radius: 6px 6px 4px 4px;
+    background: linear-gradient(90deg, $metal, white 38%, $metal-light 52%, $metal-dark);
+    box-shadow: none;
+    transition: none;
+    translate: -50% -4px;
+  }
+
+  .switch-checkbox:checked + .switch-label {
+    border: 0;
+    background: none;
+    box-shadow: none;
+
+    &::before {
+      background-image: var(--rack-switch-on);
+    }
+
+    .switch-button {
+      left: 50%;
+      background: linear-gradient(90deg, $metal, white 38%, $metal-light 52%, $metal-dark);
+      translate: -50% calc(-100% + 4px);
+    }
+  }
+}
+
+// *** A rocker *****************************************************************
+
+#{switches(rocker)} {
+  --switch-width: 28px;
+  --switch-height: 40px;
+
+  .switch-label {
+    border-color: color-mix(in srgb, #{$edge-tint} 30%, transparent);
+    border-radius: 5px;
+    background: #{$black};
+    box-shadow: none;
+  }
+
+  .switch-button {
+    inset: 2px;
+    width: auto;
+    height: auto;
+    border-radius: 3px;
+    background:
+      radial-gradient(circle at 50% 22%, transparent 2.5px, color-mix(in srgb, white 34%, transparent) 3px 4px, transparent 4.5px),
+      linear-gradient(#{$metal-dark} 48%, $metal 52%, $metal-dark);
+    box-shadow: none;
+    transition: none;
+  }
+
+  .switch-checkbox:checked + .switch-label {
+    border-color: color-mix(in srgb, #{$edge-tint} 30%, transparent);
+    background: #{$black};
+    box-shadow: none;
+
+    .switch-button {
+      left: 2px;
+      background:
+        linear-gradient($lamp, $lamp) center bottom 22% / 3px 9px no-repeat,
+        linear-gradient($metal-dark, $metal 46%, #{$metal-dark} 54%);
+    }
+  }
+}
+
+// *** A box ticked by hand *****************************************************
+
+#{switches(check)} {
+  --switch-width: 22px;
+  --switch-height: 22px;
+
+  .switch-label {
+    border: 1.6px solid var(--stage-silk);
+    border-radius: 2px 3px 2px 4px;
+    background: none;
+    box-shadow: none;
+  }
+
+  .switch-button {
+    top: -4px;
+    left: 2px;
+    width: 24px;
+    height: 20px;
+    border-radius: 0;
+    background: $lamp;
+    box-shadow: none;
+    clip-path: path('M1 11C4 12 6 15 8 18C11 10 16 4 24 0C17 6 12 13 9.5 21C8.5 21 7.5 20.5 7 20C5.5 16.5 3.5 13 1 11Z');
+    opacity: 0;
+    transition: none;
+  }
+
+  .switch-checkbox:checked + .switch-label {
+    border-color: var(--stage-silk);
+    background: none;
+    box-shadow: none;
+
+    .switch-button {
+      left: 2px;
+      background: $lamp;
+      opacity: 1;
+    }
+  }
+}
+
+// *** A set of choices **********************************************************
+
+// Keys in a row, the chosen one lit as a switch's key is.
+#{choices(keys)} {
+  width: auto;
+  max-width: 100%;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+
+  .segmented__option {
+    border: 1px solid color-mix(in srgb, #{$black} 78%, transparent);
+    border-radius: 4px;
+    background: linear-gradient($metal, $metal-dark);
+    box-shadow: inset 0 1px 0 color-mix(in srgb, white 22%, transparent);
+    color: white;
+
+    &.is-selected {
+      background: linear-gradient(color-mix(in srgb, $lamp 86%, white), $lamp);
+      color: oklch(from #{$lamp} calc((0.62 - l) * 1000) 0 h);
+    }
+  }
+}
+
+// Plain words on the plate, the chosen one ringed.
+#{choices(words)} {
+  flex-wrap: wrap;
+  gap: 2px 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+
+  .segmented__option {
+    position: relative;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    color: var(--stage-silk);
+
+    &.is-selected::after {
+      position: absolute;
+      border: 2px solid $lamp;
+      border-radius: 52% 48% 46% 54% / 58% 46% 54% 42%;
+      content: '';
+      inset: -1px -2px;
+      pointer-events: none;
+      rotate: -2.5deg;
+    }
+  }
+}
+
+// A selector: the names round a pointer turned to the chosen one is a row of
+// names with a mark over it, which reads the same at any width.
+#{choices(selector)} {
+  flex-wrap: wrap;
+  gap: 0;
+  padding: 10px 0 0;
+  border: 0;
+  background: none;
+
+  .segmented__option {
+    position: relative;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    color: color-mix(in srgb, var(--stage-silk) 70%, transparent);
+
+    &::before {
+      position: absolute;
+      top: -6px;
+      left: 50%;
+      width: 1px;
+      height: 6px;
+      background: currentcolor;
+      content: '';
+    }
+
+    &.is-selected {
+      color: var(--stage-silk);
+
+      &::before {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: $lamp;
+        translate: -50% -2px;
+      }
+    }
+  }
+}

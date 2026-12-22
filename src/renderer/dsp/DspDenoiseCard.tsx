@@ -319,6 +319,7 @@ const DspDenoiseCard = ({
           </div>
           <div className="dsp-band-dials">
             <Dial
+              place="denoise.hiss.amount"
               labelKey="dsp.denoise.amount"
               value={denoise.hiss.amount}
               defaultValue={DSP_DEFAULTS.denoise.hiss.amount}
@@ -333,6 +334,7 @@ const DspDenoiseCard = ({
               }
             />
             <Dial
+              place="denoise.hiss.limit"
               labelKey="dsp.denoise.reductionLimit"
               value={denoise.hiss.floorDb}
               defaultValue={DSP_DEFAULTS.denoise.hiss.floorDb}
@@ -347,6 +349,7 @@ const DspDenoiseCard = ({
               }
             />
             <Dial
+              place="denoise.hiss.sensitivity"
               labelKey="dsp.denoise.sensitivity"
               value={denoise.hiss.sensitivityDb}
               defaultValue={DSP_DEFAULTS.denoise.hiss.sensitivityDb}
@@ -361,6 +364,7 @@ const DspDenoiseCard = ({
               }
             />
             <Dial
+              place="denoise.hiss.smoothing"
               labelKey="dsp.denoise.smoothing"
               value={denoise.hiss.smoothing}
               defaultValue={DSP_DEFAULTS.denoise.hiss.smoothing}
@@ -415,6 +419,7 @@ const DspDenoiseCard = ({
           </div>
           <div className="dsp-band-dials">
             <Dial
+              place="denoise.hum.harmonics"
               labelKey="dsp.denoise.harmonics"
               value={denoise.hum.harmonics}
               defaultValue={DSP_DEFAULTS.denoise.hum.harmonics}
@@ -429,6 +434,7 @@ const DspDenoiseCard = ({
               }
             />
             <Dial
+              place="denoise.hum.depth"
               labelKey="dsp.denoise.depth"
               value={denoise.hum.depthDb}
               defaultValue={DSP_DEFAULTS.denoise.hum.depthDb}
@@ -443,6 +449,7 @@ const DspDenoiseCard = ({
               }
             />
             <Dial
+              place="denoise.hum.width"
               labelKey="dsp.denoise.width"
               value={denoise.hum.quality}
               defaultValue={DSP_DEFAULTS.denoise.hum.quality}
@@ -488,6 +495,7 @@ const DspDenoiseCard = ({
           </div>
           <div className="dsp-band-dials">
             <Dial
+              place="denoise.clicks.sensitivity"
               labelKey="dsp.denoise.sensitivity"
               value={denoise.click.sensitivity}
               defaultValue={DSP_DEFAULTS.denoise.click.sensitivity}
@@ -502,6 +510,7 @@ const DspDenoiseCard = ({
               }
             />
             <Dial
+              place="denoise.clicks.maxRepair"
               labelKey="dsp.denoise.maxRepair"
               value={denoise.click.maxRepairSamples}
               defaultValue={DSP_DEFAULTS.denoise.click.maxRepairSamples}
@@ -536,6 +545,7 @@ const DspDenoiseCard = ({
           </div>
           <div className="dsp-band-dials">
             <Dial
+              place="denoise.voice.amount"
               labelKey="dsp.denoise.amount"
               value={denoise.voice.amount}
               defaultValue={DSP_DEFAULTS.denoise.voice.amount}

@@ -55,6 +55,7 @@ const DspDialogueControls = ({
           </span>
           <div className="dsp-band-dials">
             <Dial
+              place="dialogue.voices.clarity"
               labelKey="dsp.dialogue.clarity"
               value={Math.round(dialogue.clarity * 100)}
               defaultValue={DIALOGUE_DEFAULTS.clarity * 100}
@@ -80,6 +81,7 @@ const DspDialogueControls = ({
           <span className="dsp-band-title">{t('dsp.dialogue.guardTitle')}</span>
           <div className="dsp-band-dials">
             <Dial
+              place="dialogue.guard.guard"
               labelKey="dsp.dialogue.guard"
               value={Math.round(dialogue.guard * 100)}
               defaultValue={DIALOGUE_DEFAULTS.guard * 100}

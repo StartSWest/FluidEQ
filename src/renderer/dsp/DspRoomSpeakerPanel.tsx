@@ -193,6 +193,7 @@ const DspRoomSpeakerPanel = ({
               </label>
             </div>
             <Dial
+              place="room.speaker.distance"
               labelKey="dsp.room.speaker.distance"
               value={room.distances[pick]}
               min={0.5}
@@ -209,6 +210,7 @@ const DspRoomSpeakerPanel = ({
           </>
         ) : undefined}
         <Dial
+          place="room.speaker.level"
           labelKey="dsp.room.speaker.level"
           value={isSub ? room.subDb : room.levels[pick]}
           min={isSub ? -12 : -24}

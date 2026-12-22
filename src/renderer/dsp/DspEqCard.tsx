@@ -272,6 +272,7 @@ const DspEqCard = ({ eq, sampleRate, onChange, onCommit }: IDspEqCardProps) => {
               them collapses to the plain cookbook, so this is the off switch
               as well as the dial. */}
             <LabelledKnob
+              place="eq.global.character"
               label={t('dsp.eq.character')}
               value={Math.round(eq.modelAmount * 100)}
               min={0}
@@ -288,6 +289,7 @@ const DspEqCard = ({ eq, sampleRate, onChange, onCommit }: IDspEqCardProps) => {
             {/* Cone protection, not tone. Rumble below hearing still costs real
               excursion, and the woofer spends it on nothing. */}
             <LabelledKnob
+              place="eq.global.subsonic"
               label={t('dsp.eq.subsonic')}
               value={eq.subsonicHz}
               min={0}
@@ -309,6 +311,7 @@ const DspEqCard = ({ eq, sampleRate, onChange, onCommit }: IDspEqCardProps) => {
               the mix driven, at the same loudness. Zero is off and costs
               nothing; the stage is skipped entirely. */}
             <LabelledKnob
+              place="eq.global.saturation"
               label={t('dsp.eq.saturation')}
               value={Math.round(eq.fuzzAmount * 100)}
               min={0}
@@ -327,6 +330,7 @@ const DspEqCard = ({ eq, sampleRate, onChange, onCommit }: IDspEqCardProps) => {
               phone speaker does — this removes the part that can cancel and
               leaves the middle whole. */}
             <LabelledKnob
+              place="eq.global.monoBelow"
               label={t('dsp.eq.monoBelow')}
               value={eq.monoBelowHz}
               min={0}
@@ -353,6 +357,7 @@ const DspEqCard = ({ eq, sampleRate, onChange, onCommit }: IDspEqCardProps) => {
               beside the stage's dial. Zero drives nothing and costs nothing. */}
           <div className="dsp-eq-band-drive">
             <LabelledKnob
+              place="eq.band.saturation"
               label={t('dsp.eq.saturation')}
               value={Math.round((band.drive ?? 0) * 100)}
               min={0}
@@ -372,6 +377,7 @@ const DspEqCard = ({ eq, sampleRate, onChange, onCommit }: IDspEqCardProps) => {
               controls instead of appearing with the global tone controls. */}
           <div className="dsp-eq-dynamic">
             <LabelledKnob
+              place="eq.band.threshold"
               label={t('dsp.eq.threshold')}
               value={band.thresholdDb}
               min={-60}
@@ -427,6 +433,7 @@ const DspEqCard = ({ eq, sampleRate, onChange, onCommit }: IDspEqCardProps) => {
               strip between groups, never leaving a lone button on a line. */}
           <div className="dsp-eq-strip-dials">
             <LabelledKnob
+              place="eq.band.freq"
               label={t('dsp.eq.frequency')}
               value={band.frequency}
               min={20}
@@ -439,6 +446,7 @@ const DspEqCard = ({ eq, sampleRate, onChange, onCommit }: IDspEqCardProps) => {
               onCommit={onCommit}
             />
             <LabelledKnob
+              place="eq.band.gain"
               label={t('dsp.eq.gain')}
               value={band.gainDb}
               min={-24}
@@ -454,6 +462,7 @@ const DspEqCard = ({ eq, sampleRate, onChange, onCommit }: IDspEqCardProps) => {
               onCommit={onCommit}
             />
             <LabelledKnob
+              place="eq.band.q"
               label={t('dsp.eq.quality')}
               value={band.quality}
               min={0.1}

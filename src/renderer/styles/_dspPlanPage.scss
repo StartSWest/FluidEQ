@@ -1,0 +1,132 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'color' as *;
+@use 'constant' as *;
+@use 'dspPlanParts' as *;
+@use 'theme' as *;
+
+// PAGE: no device at all. The stage's name, its preset, its switches and its
+// sentence stand in a margin, set against the line that parts it from the
+// page; the picture is a figure on the page and the groups are its
+// paragraphs, with no edge and no ground of their own.
+$page: planned(page);
+
+#{$page} {
+  flex-flow: row wrap;
+  align-items: stretch;
+  gap: 0 30px;
+  padding: 26px 30px 30px;
+
+  // The margin gives way as the desk's strip does: over the page when the
+  // page would be left too narrow.
+  > .dsp-card-header {
+    margin: 0;
+    padding: 0 20px 14px 0;
+    flex: 1 1 216px;
+    align-content: flex-start;
+    justify-content: flex-end;
+    border: 0;
+    border-right: 1px solid var(--stage-rule);
+    background: none;
+    box-shadow: 1px 0 0 var(--stage-relief);
+    text-align: end;
+
+    > :is(.dsp-card-titles, .dsp-eq-bar, .dsp-card-title) {
+      flex: 1 1 100%;
+      justify-content: flex-end;
+    }
+
+    > .dsp-card-power {
+      padding-left: 0;
+      border-left: 0;
+    }
+
+    &::before {
+      display: none;
+    }
+  }
+
+  > :is(.dsp-card-body, .dsp-curve) {
+    flex: 999 1 560px;
+    align-content: flex-start;
+    gap: 22px;
+    padding: 0;
+  }
+}
+
+#{$page} .dsp-card-title.is-visually-hidden {
+  justify-content: flex-end;
+  text-align: end;
+}
+
+#{$page} #{$deck} {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  align-items: start;
+  gap: 24px 32px;
+}
+
+#{$page} #{$deck} #{$group} {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  grid-row: auto;
+}
+
+#{$page} #{$deck} :is(.dsp-band-head, .dsp-de-esser-head) {
+  flex-flow: row wrap;
+  align-items: center;
+  justify-content: flex-start;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+
+  &::before,
+  &::after {
+    display: none;
+  }
+
+  > .switch {
+    order: -1;
+  }
+
+  > .segmented {
+    align-self: flex-start;
+  }
+}
+
+#{$page} #{$deck} .dsp-band-title {
+  color: var(--stage-name-ink);
+  font-size: $text-title;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+#{$page} #{$deck} #{$dials} {
+  justify-content: flex-start;
+}
+
+// A rule is a line of the paragraph.
+#{$page} #{$deck} #{$dials}:has(.knob--rule) {
+  flex-flow: column nowrap;
+  align-items: stretch;
+  gap: 6px;
+}
+
+#{$page} #{$deck} #{$dials} > #{$lead},
+#{$page} #{$deck} .dsp-knob-eq__dials > .dsp-knob-eq__dial:has(> #{$lead}) {
+  order: -1;
+}
+
+#{$page} #{$deck} .dsp-knob-eq__dial {
+  width: 100%;
+}

@@ -59,6 +59,7 @@ const DspRoomTune = ({
         </div>
         <div className="dsp-band-dials">
           <Dial
+            place="room.character.size"
             labelKey="dsp.room.size"
             value={room.sizeM}
             min={2}
@@ -71,6 +72,7 @@ const DspRoomTune = ({
             onCommit={onCommit}
           />
           <Dial
+            place="room.character.walls"
             labelKey="dsp.room.walls"
             value={room.walls}
             min={0}
@@ -85,6 +87,7 @@ const DspRoomTune = ({
           {isNew ? (
             <>
               <Dial
+                place="room.character.decay"
                 labelKey="dsp.room.tune.decay"
                 value={room.ambienceDecayS}
                 min={0.1}
@@ -97,6 +100,7 @@ const DspRoomTune = ({
                 onCommit={onCommit}
               />
               <Dial
+                place="room.character.damping"
                 labelKey="dsp.room.tune.damping"
                 value={room.ambienceDampingHz}
                 min={1000}
@@ -166,6 +170,7 @@ const DspRoomTune = ({
             />
             <div className="dsp-room-row__dial">
               <Dial
+                place="room.bass.crossover"
                 labelKey="dsp.room.crossover"
                 value={room.crossoverHz}
                 min={40}
@@ -187,6 +192,7 @@ const DspRoomTune = ({
           <div className="dsp-room-row__controls">
             <div className="dsp-room-row__dial">
               <Dial
+                place="room.bass.centre"
                 labelKey="dsp.room.centre"
                 value={room.centreDb}
                 min={-12}
@@ -201,6 +207,7 @@ const DspRoomTune = ({
             </div>
             <div className="dsp-room-row__dial">
               <Dial
+                place="room.bass.sub"
                 labelKey="dsp.room.sub"
                 value={room.subDb}
                 min={-12}
@@ -261,6 +268,7 @@ const DspRoomTune = ({
             />
             <div className="dsp-room-row__dial">
               <Dial
+                place="room.stereo.music"
                 labelKey="dsp.room.music.amount"
                 value={room.upmixAmount}
                 min={0}

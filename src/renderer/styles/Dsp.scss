@@ -46,3 +46,12 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 @use 'dspStageSections';
 @use 'dspStageScreens';
 @use 'dspStageDials';
+// Last, over the card's own arrangement: a DSP skin's (`_dspPlan.scss`).
+@use 'dspPlan';
+@use 'dspPlanControls';
+@use 'dspPlanStrips';
+@use 'dspPlanUnits';
+@use 'dspPlanLeads';
+@use 'dspPlanPanels';
+@use 'dspPlanScale';
+@use 'dspPlanPage';

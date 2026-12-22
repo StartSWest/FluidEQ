@@ -23,6 +23,12 @@ import centredSweep from './centredSweep';
  * what a real knob does.
  */
 const DRAG_TRAVEL_PX = 280;
+/**
+ * Within this of where the value stands, a press takes hold of a track's
+ * grip where it is; further off it brings the grip to the hand, as a press on
+ * a fader's slot does.
+ */
+const GRIP_REACH_PX = 24;
 /** Shift narrows each pixel for placing an exact value. */
 const FINE_DRAG_FACTOR = 4;
 /** How many wheel notches a key turns the dial by, and which way. */
@@ -61,8 +67,28 @@ export interface IDialGesture {
   centre?: number;
   /** What Ctrl+click does where going home is not writing `defaultValue`. */
   onReset?: () => void;
+  /**
+   * The dial is drawn as a track (a fader, a rule: `KnobTrack`) and its
+   * value is where the grip stands on it: the way the track runs from its
+   * low end. The hand then moves the grip itself, pixel for pixel, over the
+   * element that carries `data-track`.
+   */
+  along?: TTrackRun;
   handleChange: (newValue: number) => Promise<void> | void;
 }
+
+export type TTrackRun = 'up' | 'right';
+
+/** Where along its track the pointer is, 0 at the low end. */
+const alongTrack = (event: PointerEvent<HTMLDivElement>, run: TTrackRun) => {
+  const track =
+    event.currentTarget.querySelector('[data-track]') ?? event.currentTarget;
+  const box = track.getBoundingClientRect();
+  const length = run === 'up' ? box.height : box.width;
+  const from =
+    run === 'up' ? box.bottom - event.clientY : event.clientX - box.left;
+  return { at: length > 0 ? from / length : 0, length };
+};
 
 /**
  * Everything a dial does that is not drawing: how its range maps onto the
@@ -84,6 +110,7 @@ const useDialGesture = ({
   defaultValue,
   centre,
   onReset,
+  along,
   handleChange,
 }: IDialGesture) => {
   const inputRef = useRef<HTMLInputElement>(null);
@@ -312,7 +339,7 @@ const useDialGesture = ({
 
   // Drag up to open the filter out, down to narrow it, over a travel distance
   // that has nothing to do with the widget's own size.
-  const drag = useRef<{ y: number; position: number } | null>(null);
+  const drag = useRef<{ from: number; position: number } | null>(null);
 
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     if (isDisabled || event.button !== 0) {
@@ -338,7 +365,16 @@ const useDialGesture = ({
       event.preventDefault();
       return;
     }
-    drag.current = { y: event.clientY, position };
+    if (along) {
+      const { at, length } = alongTrack(event, along);
+      const isHeld = Math.abs(at - position) * length <= GRIP_REACH_PX;
+      drag.current = { from: at, position: isHeld ? position : at };
+      if (!isHeld) {
+        updateValue(toValue(Math.min(1, Math.max(0, at))));
+      }
+    } else {
+      drag.current = { from: event.clientY, position };
+    }
     event.currentTarget.setPointerCapture(event.pointerId);
     // Pointer drives the value, but the range input still owns focus so the
     // arrow keys keep working after a drag.
@@ -368,9 +404,11 @@ const useDialGesture = ({
     if (!gesture) {
       return;
     }
-    const travel = DRAG_TRAVEL_PX * (event.shiftKey ? FINE_DRAG_FACTOR : 1);
-    const next =
-      gesture.position + ((gesture.y - event.clientY) / travel) * sensitivity;
+    const fine = event.shiftKey ? FINE_DRAG_FACTOR : 1;
+    const turned = along
+      ? alongTrack(event, along).at - gesture.from
+      : ((gesture.from - event.clientY) / DRAG_TRAVEL_PX) * sensitivity;
+    const next = gesture.position + turned / fine;
     updateValue(toValue(Math.min(1, Math.max(0, next))));
   };
 

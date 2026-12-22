@@ -51,6 +51,7 @@ const DspGameVoices = ({
       <p className="dsp-band-hint">{t('dsp.game.dialogueHint')}</p>
       <div className="dsp-band-dials">
         <Dial
+          place="footsteps.voices.voices"
           labelKey="dsp.game.voices"
           value={footsteps.voices * 100}
           defaultValue={FOOTSTEPS_DEFAULTS.voices * 100}

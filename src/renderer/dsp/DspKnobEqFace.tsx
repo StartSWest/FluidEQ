@@ -16,6 +16,7 @@ import {
   TKnobEqVoice,
 } from '../../common/dsp/knobEqStage';
 import type { TranslationKey } from '../../common/i18n/en';
+import type { TStagePlace } from '../../common/stagePlaces';
 import LabelledKnob from '../components/LabelledKnob';
 import { useTranslation } from '../utils/I18nContext';
 import DspKnobEqNeedles from './DspKnobEqNeedles';
@@ -52,6 +53,7 @@ const SPANS: Readonly<Record<TKnobEqRange, string>> = {
 interface IKnobEqDialProps {
   label: string;
   value: number;
+  place: TStagePlace;
   min: number;
   max: number;
   step: number;
@@ -112,6 +114,7 @@ const DspKnobEqFace = ({ knobEq, onPatch, onCommit }: IDspKnobEqFaceProps) => {
               </header>
               <div className="dsp-knob-eq__dials">
                 <KnobEqDial
+                  place={`knobEq.${range}.gain`}
                   label={t('dsp.eq.gain')}
                   value={knobEq[range].gainDb}
                   min={KNOB_EQ_LIMITS.gainDb.min}
@@ -124,6 +127,7 @@ const DspKnobEqFace = ({ knobEq, onPatch, onCommit }: IDspKnobEqFaceProps) => {
                   onCommit={onCommit}
                 />
                 <KnobEqDial
+                  place={`knobEq.${range}.freq`}
                   label={t('dsp.exciter.bandFreq')}
                   value={knobEq[range].frequencyHz / per}
                   min={sweep.min / per}
@@ -138,6 +142,7 @@ const DspKnobEqFace = ({ knobEq, onPatch, onCommit }: IDspKnobEqFaceProps) => {
                   onCommit={onCommit}
                 />
                 <KnobEqDial
+                  place={`knobEq.${range}.focus`}
                   label={t('dsp.knobEq.focus')}
                   value={Math.round(knobEq[range].focus * 100)}
                   min={0}
@@ -160,6 +165,7 @@ const DspKnobEqFace = ({ knobEq, onPatch, onCommit }: IDspKnobEqFaceProps) => {
           <div className="dsp-knob-eq__texture">
             <div className="dsp-knob-eq__dial">
               <LabelledKnob
+                place="knobEq.texture.texture"
                 label={t('dsp.exciter.texture')}
                 value={Math.round(knobEq.texture * 100)}
                 min={0}

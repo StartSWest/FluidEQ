@@ -106,6 +106,7 @@ const DspBassForgeCard = ({
               this one defines: nothing above it reaches either generator.
               Bounds mirror `RANGES.bassSplitHz`, which is what clamps them. */}
           <Dial
+            place="bassForge.forge.split"
             labelKey="dsp.bassForge.splitHz"
             value={bassForge.splitHz}
             defaultValue={DSP_DEFAULTS.bassForge.splitHz}
@@ -123,6 +124,7 @@ const DspBassForgeCard = ({
               of this dial at half the effect the generator can make wherever
               Mix sat below full. `RANGES.bassForgeAmount` carries the rest. */}
           <Dial
+            place="bassForge.forge.sub"
             labelKey="dsp.bassForge.subAmount"
             value={bassForge.subAmount}
             defaultValue={DSP_DEFAULTS.bassForge.subAmount}
@@ -139,6 +141,7 @@ const DspBassForgeCard = ({
               octave, which let the ear reconstruct a pitch a laptop speaker
               radiates nothing at. */}
           <Dial
+            place="bassForge.forge.presence"
             labelKey="dsp.bassForge.presenceAmount"
             value={bassForge.presenceAmount}
             defaultValue={DSP_DEFAULTS.bassForge.presenceAmount}
@@ -155,6 +158,7 @@ const DspBassForgeCard = ({
               The full span, unlike the Exciter's 0.7 ceiling: see
               `RANGES.bassForgeTexture` for why that ceiling does not apply. */}
           <Dial
+            place="bassForge.forge.texture"
             labelKey="dsp.bassForge.texture"
             value={bassForge.texture}
             defaultValue={DSP_DEFAULTS.bassForge.texture}
@@ -170,6 +174,7 @@ const DspBassForgeCard = ({
               and a gain has nothing to bite on. It pushes what they made into
               an asymmetric saturator, which is the whole of "hot" here. */}
           <Dial
+            place="bassForge.forge.drive"
             labelKey="dsp.bassForge.driveDb"
             value={bassForge.driveDb}
             defaultValue={DSP_DEFAULTS.bassForge.driveDb}
@@ -184,6 +189,7 @@ const DspBassForgeCard = ({
           {/* Last, because it scales everything to its left: how much of what
               the two generators made is allowed back into the signal. */}
           <Dial
+            place="bassForge.forge.mix"
             labelKey="dsp.bassForge.mix"
             value={bassForge.mix}
             defaultValue={DSP_DEFAULTS.bassForge.mix}

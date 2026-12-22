@@ -229,6 +229,7 @@ const DspCrossfadeCard = ({
 
         <section className="dsp-crossfade-controls">
           <Dial
+            place="crossfade.fade.duration"
             labelKey="dsp.crossfade.duration"
             value={crossfade.durationMs / 1_000}
             defaultValue={DSP_DEFAULTS.crossfade.durationMs / 1_000}

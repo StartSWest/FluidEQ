@@ -10,6 +10,7 @@ the Free Software Foundation, either version 3 of the License, or
 
 import useDialGesture from './dialGesture';
 import KnobView from './KnobView';
+import { TRACK_RUNS, type TTrack } from './KnobTrack';
 
 interface IKnobProps {
   name: string;
@@ -54,6 +55,11 @@ interface IKnobProps {
    * Given this, the gesture calls it instead of writing `defaultValue`.
    */
   onReset?: () => void;
+  /**
+   * What draws it where a DSP skin's arrangement says so: a fader or a rule
+   * in the knob's place (`KnobTrack`), the same control behind it.
+   */
+  track?: TTrack;
   handleChange: (newValue: number) => Promise<void>;
 }
 
@@ -74,6 +80,7 @@ const Knob = ({
   defaultValue,
   centre,
   onReset,
+  track,
   handleChange,
 }: IKnobProps) => {
   const view = useDialGesture({
@@ -88,10 +95,13 @@ const Knob = ({
     defaultValue,
     centre,
     onReset,
+    along: track && TRACK_RUNS[track],
     handleChange,
   });
 
-  return <KnobView view={view} unit={unit} isDisabled={isDisabled} />;
+  return (
+    <KnobView view={view} unit={unit} isDisabled={isDisabled} track={track} />
+  );
 };
 
 export default Knob;

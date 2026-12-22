@@ -84,6 +84,7 @@ const DspMaximizerCard = ({
           <div className="dsp-band-dials">
             {/* A cut here reserves headroom before the limiter. */}
             <Dial
+              place="maximizer.level.drive"
               labelKey="dsp.maximizer.drive"
               value={maximizer.driveDb}
               defaultValue={DSP_DEFAULTS.maximizer.driveDb}
@@ -96,6 +97,7 @@ const DspMaximizerCard = ({
               onChange={(driveDb) => patch({ driveDb })}
             />
             <Dial
+              place="maximizer.level.ceiling"
               labelKey="dsp.maximizer.ceiling"
               value={maximizer.ceilingDb}
               defaultValue={DSP_DEFAULTS.maximizer.ceilingDb}
@@ -119,6 +121,7 @@ const DspMaximizerCard = ({
           <p className="dsp-band-hint">{t('dsp.maximizer.group.timingHint')}</p>
           <div className="dsp-band-dials">
             <Dial
+              place="maximizer.timing.lookAhead"
               labelKey="dsp.maximizer.lookAhead"
               value={maximizer.lookAheadMs}
               defaultValue={DSP_DEFAULTS.maximizer.lookAheadMs}
@@ -131,6 +134,7 @@ const DspMaximizerCard = ({
               onChange={(lookAheadMs) => patch({ lookAheadMs })}
             />
             <Dial
+              place="maximizer.timing.release"
               labelKey="dsp.maximizer.release"
               value={maximizer.releaseMs}
               defaultValue={DSP_DEFAULTS.maximizer.releaseMs}

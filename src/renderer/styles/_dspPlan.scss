@@ -1,0 +1,207 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'color' as *;
+@use 'constant' as *;
+@use 'dspPlanParts' as *;
+@use 'theme' as *;
+
+// A DSP SKIN'S OWN ARRANGEMENT OF A STAGE'S PAGE (Ivan, 2026-12-22: "quiero
+// que cada thema ponga su propio layout"). A skin names a plan
+// (`common/lookPackLayout.ts`); the card says it (`data-plan`,
+// `dsp/stageLayout.tsx`), and these sheets set the card's parts out by it.
+//
+// ONLY WHERE THINGS STAND IS SAID HERE. The parts are the page's own
+// elements in the page's own order, so the keyboard and a screen reader meet
+// what they always met; the materials are the skin's (`--rack-*`). A card
+// with no plan matches nothing in these sheets.
+//
+// This one holds what every plan shares: a row of dials that wraps, a dial's
+// size against its group's, faders and rules, switches and choices. Each
+// plan's own sheet says where the name, the picture and the groups go.
+
+#{planned()} {
+  // A dial's face at its own size. The skin's `lead` and `trims` sizes stand
+  // against it; no dial is ever drawn under 40px.
+  --plan-face: 64px;
+  --plan-lead-face: max(40px, calc(var(--plan-face) * var(--plan-lead, 1.35)));
+  --plan-trim-face: max(40px, calc(var(--plan-face) * var(--plan-trim, 0.85)));
+  // The room a dial's name has whatever its face: names never break inside a
+  // word, so a small face still stands in a column a word wide.
+  --plan-name: 66px;
+
+  align-self: stretch;
+}
+
+// *** A row of dials *********************************************************
+
+// Wrapping, each dial its own size: the page's tracks shrink every dial of a
+// row alike to keep them on one line, which is one arrangement among others.
+#{planned()} #{$dials} {
+  display: flex;
+  width: 100%;
+  box-sizing: border-box;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 12px 6px;
+  padding: 0;
+  border: 0;
+}
+
+#{planned()} #{$dials} #{$dial} {
+  --face: var(--plan-trim-face);
+
+  width: max(var(--face), var(--plan-name));
+
+  // The dial and its reading are as wide as the face, not as the name.
+  .knob-readout {
+    width: 100%;
+  }
+
+  .knob:not(.knob--track) {
+    width: var(--face);
+    height: var(--face);
+    flex: none;
+    aspect-ratio: 1;
+    margin-inline: auto;
+  }
+
+  .labelled-knob__label {
+    overflow-wrap: break-word;
+  }
+}
+
+#{planned()} #{$dials} #{$lead} {
+  --face: var(--plan-lead-face);
+}
+
+// The rule a skin draws between two dials belongs to a row on one line.
+#{planned()} .dsp-band > .dsp-band-dials > .labelled-knob + .labelled-knob::before {
+  display: none;
+}
+
+// The Knob EQ wraps each of its dials in a column.
+#{planned()} .dsp-knob-eq__dial {
+  flex: 0 0 auto;
+  width: auto;
+}
+
+// *** Faders and rules *********************************************************
+
+#{planned()} #{$lead} {
+  --track-grip: var(--rack-lead-grip);
+  --track-grip-line: var(--rack-lead-grip-line);
+  --track-grip-edge: var(--rack-lead-grip-edge);
+  --track-grip-width: var(--rack-lead-grip-width);
+  --track-grip-height: var(--rack-lead-grip-height);
+}
+
+#{planned()} #{$trim} {
+  --track-grip: var(--rack-trim-grip);
+  --track-grip-line: var(--rack-trim-grip-line);
+  --track-grip-edge: var(--rack-trim-grip-edge);
+  --track-grip-width: var(--rack-trim-grip-width);
+  --track-grip-height: var(--rack-trim-grip-height);
+}
+
+// A track is as long as its plan says and as tall as its grip needs, never a
+// knob's square.
+#{planned()} .knob.knob--track {
+  width: 100%;
+  height: var(--track-length, 196px);
+  flex: none;
+  aspect-ratio: auto;
+}
+
+#{planned()} .knob.knob--rule {
+  height: calc(var(--track-grip-height, 24px) + 10px);
+}
+
+// A fader is as wide as its scale; its reading under it is a window in the
+// plate, since the eye reads the grip's height first and the figure second.
+#{planned()} #{$dial}:has(.knob--fader) {
+  width: max(84px, var(--plan-name));
+}
+
+// A rule is a line of the page: its name at its start, its reading at its
+// end, the rule under both.
+#{planned()} #{$dial}:has(.knob--rule) {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: 10px;
+
+  .knob-readout {
+    display: contents;
+  }
+
+  .knob {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .labelled-knob__label {
+    grid-column: 1;
+    grid-row: 1;
+    text-align: start;
+  }
+
+  .knob-readout__value {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+
+// *** The groups ****************************************************************
+
+#{planned()} #{$deck-rows} {
+  display: contents;
+}
+
+#{planned()} #{$group} {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+// The Knob EQ's Texture has a row to itself on its page; in an arrangement it
+// is a group like the others, its five sounds under its dial.
+#{planned()} .dsp-knob-eq__range--texture {
+  grid-column: auto;
+
+  .dsp-knob-eq__texture {
+    display: flex;
+    width: 100%;
+    flex: 1 1 auto;
+    flex-flow: column nowrap;
+    align-items: center;
+    gap: 10px;
+  }
+}
+
+#{planned()} .dsp-knob-eq {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+// A group is named as its device names a control, large and as written, not
+// captioned.
+#{planned()} :is(#{$group}, .dsp-dynamics-band) .dsp-band-title {
+  color: var(--stage-silk);
+  font-size: $text-title;
+  font-weight: $weight-bold;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+// A sentence reads against the group's own middle or start, as the skin's
+// labels do, and never sets the group's width.
+#{planned()} #{$group} > .dsp-band-hint {
+  width: 100%;
+  contain: inline-size;
+}

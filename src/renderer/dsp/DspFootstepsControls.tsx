@@ -165,6 +165,7 @@ const DspFootstepsControls = ({
       <p className="dsp-band-hint">{t('dsp.footsteps.liftHint')}</p>
       <div className="dsp-band-dials">
         <Dial
+          place="footsteps.steps.lift"
           labelKey="dsp.footsteps.lift"
           value={footsteps.lift * 100}
           defaultValue={FOOTSTEPS_DEFAULTS.lift * 100}
@@ -177,6 +178,7 @@ const DspFootstepsControls = ({
           onChange={(value) => onEdit({ lift: value / 100 })}
         />
         <Dial
+          place="footsteps.steps.calm"
           labelKey="dsp.footsteps.calm"
           value={footsteps.calm * 100}
           defaultValue={FOOTSTEPS_DEFAULTS.calm * 100}

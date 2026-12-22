@@ -1,0 +1,273 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'color' as *;
+@use 'constant' as *;
+@use 'dspPlanParts' as *;
+@use 'theme' as *;
+
+// UNITS: a rack of gear. The name and the picture are one unit at the top,
+// and each group is a unit of its own across the rack: its name at the left,
+// its dials in one row, the same dial in the same column of every unit, so
+// the rack reads as a table. Groups of another kind share a row, two halves.
+$units: planned(units);
+
+#{$units} {
+  // Between two units the rack shows, as it does between the card's edge and
+  // the first of them.
+  --unit-gap: 4px;
+
+  > .dsp-card-header {
+    border-bottom: 0;
+    box-shadow: none;
+  }
+
+  > :is(.dsp-card-body, .dsp-curve) {
+    gap: var(--unit-gap);
+  }
+}
+
+#{$units} #{$deck} {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--unit-gap);
+}
+
+// *** A unit *******************************************************************
+
+#{$units} #{$deck} #{$group} {
+  position: relative;
+  display: grid;
+  min-height: 104px;
+  // The rows it may share with other groups on the page are its own here.
+  grid-row: auto;
+  grid-column: 1 / -1;
+  grid-template-rows: auto auto;
+  grid-template-columns: clamp(118px, 18cqi, 190px) minmax(0, 1fr);
+  align-content: center;
+  align-items: center;
+  gap: 4px 16px;
+  padding-block: 10px;
+}
+
+#{$units} #{$deck} #{$group}:not(:has(> .dsp-band-hint)) {
+  grid-template-rows: auto;
+}
+
+#{$units} #{$deck} #{$group} > :is(.dsp-band-head, .dsp-de-esser-head, .dsp-band-title) {
+  display: flex;
+  min-height: 0;
+  flex-flow: row wrap;
+  grid-column: 1;
+  grid-row: 1 / -1;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px 12px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+
+  &::before,
+  &::after {
+    display: none;
+  }
+
+  // The switch before the name, where a unit's power is.
+  > .switch {
+    order: -1;
+  }
+
+  > .segmented {
+    flex: 0 1 auto;
+    align-self: auto;
+  }
+}
+
+#{$units} #{$deck} #{$group} > :not(.dsp-band-head, .dsp-de-esser-head, .dsp-band-title) {
+  grid-column: 2;
+}
+
+#{$units} #{$deck} #{$group} > .dsp-band-hint {
+  grid-row: 2;
+  text-align: start;
+}
+
+// The row of dials: columns every unit of the rack shares.
+#{$units} #{$deck} #{$dials} {
+  display: grid;
+  grid-row: 1;
+  grid-auto-columns: auto;
+  grid-auto-flow: row;
+  grid-template-columns: minmax(0, 1.24fr) repeat(4, minmax(0, 1fr));
+  align-items: center;
+  justify-content: stretch;
+  gap: 8px;
+}
+
+// As many columns as the fullest unit of this rack has dials, so a rack of
+// four gives each name the room of a fifth.
+#{$units} #{$deck}:not(:has(#{$dials} > :nth-child(5))) #{$dials} {
+  grid-template-columns: minmax(0, 1.2fr) repeat(3, minmax(0, 1fr));
+}
+
+// The main dial leads every row, wherever its page keeps it.
+#{$units} #{$deck} #{$lead},
+#{$units} #{$deck} .dsp-knob-eq__dial:has(> #{$lead}) {
+  order: -1;
+}
+
+// A dial reads across, its name and figure at its right.
+#{$units} #{$deck} #{$dial} {
+  grid-column: auto;
+}
+
+#{$units} #{$deck} #{$dial}:not(:has(.knob--track)) {
+  display: grid;
+  width: 100%;
+  grid-template-columns: var(--face) minmax(0, 1fr);
+  align-items: center;
+  column-gap: 8px;
+
+  .knob-readout {
+    display: contents;
+  }
+
+  .knob {
+    grid-row: 1 / 3;
+  }
+
+  .labelled-knob__label {
+    align-self: end;
+    grid-column: 2;
+    grid-row: 1;
+    text-align: start;
+  }
+
+  .knob-readout__value {
+    align-self: start;
+    justify-self: start;
+    grid-column: 2;
+    grid-row: 2;
+  }
+}
+
+#{$units} #{$deck} .dsp-knob-eq__dial {
+  width: 100%;
+}
+
+// A sound's five names stand beside its dial, across the unit.
+#{$units} #{$deck} .dsp-knob-eq__texture {
+  flex-flow: row wrap;
+  justify-content: flex-start;
+  gap: 8px 28px;
+
+  > .dsp-knob-eq__dial {
+    width: 190px;
+  }
+
+  > .dsp-knob-eq__voices {
+    display: flex;
+    flex-flow: row wrap;
+    gap: 6px 14px;
+  }
+}
+
+// *** Two halves ****************************************************************
+
+#{$units} #{$deck} #{$group}#{$group-aside}:not(.dsp-knob-eq__range--texture) {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  grid-column: span 1;
+  gap: 6px;
+
+  > :is(.dsp-band-head, .dsp-band-title) {
+    align-self: flex-start;
+  }
+
+  #{$dials} {
+    display: flex;
+    justify-content: flex-start;
+    gap: 8px 14px;
+  }
+
+  #{$dial}:not(:has(.knob--track)) {
+    width: auto;
+    grid-template-columns: var(--face) auto;
+  }
+}
+
+// *** The ears *********************************************************************
+
+// Bolted by its ears: the pack's bolt in each corner of every unit, over its
+// own ground, the room for it kept at both ends.
+#{$units}[data-plan-ears] {
+  --bolt: var(--rack-ear-width) var(--rack-ear-height) no-repeat;
+
+  > .dsp-card-header,
+  #{$deck} #{$group} {
+    padding-inline: calc(var(--rack-ear-width) + 30px);
+  }
+
+  // The name's unit has a coat of its own colour under its band already
+  // (`_dspStageCard.scss`): the bolts lie on the band, over both.
+  > .dsp-card-header::after,
+  #{$deck} #{$group}::before {
+    position: absolute;
+    background:
+      var(--rack-ear) left 13px top 11px / var(--bolt),
+      var(--rack-ear) right 13px top 11px / var(--bolt),
+      var(--rack-ear) left 13px bottom 11px / var(--bolt),
+      var(--rack-ear) right 13px bottom 11px / var(--bolt);
+    content: '';
+    inset: 0;
+    pointer-events: none;
+  }
+}
+
+// *** Narrower ***********************************************************************
+
+@container dsp-card (max-width: #{$bp-md}) {
+  #{$units} #{$deck} #{$dial}:not(:has(.knob--track)) {
+    display: flex;
+
+    .knob-readout {
+      display: flex;
+    }
+
+    .labelled-knob__label {
+      text-align: center;
+    }
+  }
+
+  #{$units} #{$deck} #{$group} {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+
+    > * {
+      grid-column: 1;
+      grid-row: auto;
+    }
+  }
+
+  #{$units} #{$deck} #{$group} > :is(.dsp-band-head, .dsp-de-esser-head, .dsp-band-title),
+  #{$units} #{$deck} #{$group} > :not(.dsp-band-head, .dsp-de-esser-head, .dsp-band-title) {
+    grid-column: 1;
+    grid-row: auto;
+  }
+}
+
+@container dsp-card (max-width: #{$bp-sm}) {
+  #{$units} #{$deck} #{$group}#{$group-aside} {
+    grid-column: 1 / -1;
+  }
+
+  #{$units} #{$deck} #{$group}:not(#{$group-aside}) #{$dials} {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

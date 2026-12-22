@@ -55,6 +55,7 @@ const DspGameEnvironment = ({
       <p className="dsp-band-hint">{t('dsp.game.environmentHint')}</p>
       <div className="dsp-band-dials">
         <Dial
+          place="footsteps.environment.environment"
           labelKey="dsp.game.environmentDial"
           value={footsteps.environment * 100}
           defaultValue={FOOTSTEPS_DEFAULTS.environment * 100}
