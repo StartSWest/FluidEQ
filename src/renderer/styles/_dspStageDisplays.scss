@@ -180,15 +180,12 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 // long. With those, all ten stages fit that window whole, the Room apart, whose
 // page is its six bands. Last in the file because the rules it overrides are
 // spread through it.
-@media (max-height: $bp-laptop-height) {
-  .dsp-eq-graph.dsp-exciter-canvas {
-    height: 150px;
-  }
-
-  #dsp-exciter .dsp-exciter-controls {
-    gap: 6px;
-  }
-
+//
+// And in a pane that short in a taller window, on the rack's own page: a 2K
+// screen at 150 % is a window of 928, over the laptop's height, and the
+// player's bar leaves its pane 733 (Ivan, 2026-12-22: "all needs to look well
+// in dsp even at 150% zoom").
+@mixin low-pictures {
   .dsp-eq .dsp-eq-graph,
   .dsp-bass-forge-canvas,
   .dsp-dimension-canvas {
@@ -205,4 +202,20 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   .dsp-bass-punch-canvas {
     height: 240px;
   }
+}
+
+@media (max-height: $bp-laptop-height) {
+  .dsp-eq-graph.dsp-exciter-canvas {
+    height: 150px;
+  }
+
+  #dsp-exciter .dsp-exciter-controls {
+    gap: 6px;
+  }
+
+  @include low-pictures;
+}
+
+@container stage-pane (max-height: #{$bp-short-height}) {
+  @include low-pictures;
 }

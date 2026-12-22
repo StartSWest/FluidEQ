@@ -598,7 +598,11 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     .dsp-dynamics-note,
     .dsp-dimension-note
   ) {
-  padding-right: max(0px, calc(100% - 620px));
+  // A narrow card is a short page too (a 2K screen at 150 %), and the measure
+  // broke every one of these sentences in two there: it is a line's worth.
+  @container dsp-card (min-width: #{$bp-lg}) {
+    padding-right: max(0px, calc(100% - 620px));
+  }
 }
 
 // Beside the field rather than stacked over it. Above it, the pair stood two

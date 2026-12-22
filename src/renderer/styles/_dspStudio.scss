@@ -109,6 +109,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
   // One line, cut at its end (Ivan, 2026-12-17: "none of those can wrap onto two lines; they have to
   // be responsive, show the ellipsis and keep the icons").
   @include truncate;
+
+  // Six headings' air, on a window no taller than Full HD's: with it the last
+  // row stood half under the foot of the rail on a 2K screen at 150 %.
+  @media (max-height: $bp-full-hd-height) {
+    padding-block: 8px 3px;
+  }
 }
 
 // FOLDED, the glyphs pack from the top as the Library's folded shelves do:

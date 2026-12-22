@@ -174,8 +174,36 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // The Equaliser's own settings are the nameplate's second floor.
 #{$stage} > .dsp-card > .dsp-card-header > .dsp-eq-settings {
   margin: 6px calc(var(--stage-side) * -1) -11px;
-  padding: 9px var(--stage-side) 10px;
+  padding: 7px var(--stage-side) 9px;
   border-top: 1px solid var(--stage-hair);
+  // Six settings on one line on a 2K screen at 125 %, and at 150 % (Ivan,
+  // 2026-12-22). Beside their keys the six names took over 400px of it and
+  // the row broke in two; over them they take none, and each reads as the
+  // caption of its keys. A long language may still break it, between keys.
+  gap: 6px clamp(8px, 1.1cqi, 22px);
+
+  .dsp-eq-settings-group {
+    align-items: flex-end;
+  }
+}
+
+// The Exciter's two, in its own bar, as the Equaliser's six: at 150 % the
+// second of them fell under the first and took a row of the page.
+#{$stage}
+  .dsp-card-header
+  :is(.dsp-eq-settings, .dsp-exciter-bar)
+  .dsp-eq-preset:not(.dsp-eq-preset-first) {
+  flex-flow: column nowrap;
+  align-items: center;
+  gap: 3px;
+
+  .dsp-eq-preset-label {
+    margin-right: 0;
+  }
+
+  .segmented__option {
+    padding: 4px clamp(6px, 0.7cqi, 9px);
+  }
 }
 
 #{$stage}

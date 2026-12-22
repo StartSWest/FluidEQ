@@ -549,6 +549,16 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 // setting's number and not a fourth room dial.
 .dsp-room-row__dial {
   --dsp-knob: 54px;
+
+  // As wide as the longest word of its name, which German's "Trennfrequenz" is
+  // past the face: it stood in two pieces under it.
+  .labelled-knob {
+    min-width: min-content;
+  }
+
+  .labelled-knob__label {
+    overflow-wrap: break-word;
+  }
 }
 
 // The two pictures beside the switches. Both take their colours from the
