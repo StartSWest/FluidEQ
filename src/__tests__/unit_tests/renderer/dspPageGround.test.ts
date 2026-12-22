@@ -44,6 +44,10 @@ describe('the DSP page’s ground under a theme', () => {
     const face = pages?.declarations.get('background') ?? '';
     expect(face).not.toMatch(/^(none|transparent)$/);
     expect(rack?.declarations.get('background')).toBe(face);
+    // A theme whose cards stand whole blends its material into both alike.
+    const blend = pages?.declarations.get('background-blend-mode');
+    expect(blend).toBeDefined();
+    expect(rack?.declarations.get('background-blend-mode')).toBe(blend);
   });
 });
 

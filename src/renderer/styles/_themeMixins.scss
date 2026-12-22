@@ -576,6 +576,16 @@ $card-theme-ground: linear-gradient(
     normal, normal, normal, normal, var(--theme-cards-blend, normal);
 }
 
+// What a section stands in. A theme whose cards stand whole dresses the
+// sections in them too (`sectionsCss`, `themeGroundCss.ts`): beside such
+// cards the window's plain colour was a grey box on cork. No other theme
+// writes it. A page with no card of its own, the rack's, lays the same.
+@mixin section-face {
+  background:
+    var(--theme-sections, linear-gradient(transparent 0 0)), $surface-section;
+  background-blend-mode: var(--theme-sections-blend, normal);
+}
+
 // A section's face (`$surface-section`): the pane's edge, a block's corner.
 // What stands on it keeps its own surface — a card is still a card on it,
 // and a group of controls still only an edge. Not `section-surface`: that is
@@ -588,12 +598,8 @@ $card-theme-ground: linear-gradient(
   // lines gone the grey read as the loudest line in the window.
   border: 1px solid $card-edge;
   border-radius: $card-radius;
-  // A theme whose cards stand whole dresses the sections in them too
-  // (`sectionsCss`, `themeGroundCss.ts`): beside such cards the window's plain
-  // colour was a grey box on cork. No other theme writes it.
-  background:
-    var(--theme-sections, linear-gradient(transparent 0 0)), $surface-section;
-  background-blend-mode: var(--theme-sections-blend, normal);
+  @include section-face;
+
   box-shadow: none;
 }
 

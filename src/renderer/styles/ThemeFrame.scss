@@ -575,7 +575,7 @@ $off-plate-drawn: ':root[data-theme-plate][data-frame-drawn]:not(.is-scene-colum
 #{$framed}:not(.is-scene-column)
   .app-workspace
   > .center-workspace:not(.is-graph-full)#{$rack-page}::before {
-  background: $surface-section;
+  @include section-face;
 }
 
 // THE GRAPH'S CARD UNDER IT KEEPS THE THEME'S MATERIAL (Ivan, the same day,
