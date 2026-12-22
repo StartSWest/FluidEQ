@@ -69,7 +69,12 @@ jest.mock('renderer/graph/LiveTraceCanvas', () => ({
 }));
 jest.mock('renderer/player/playerTrace', () => ({
   __esModule: true,
-  default: () => ({ curves: [], xScale: 'x', yScale: 'y' }),
+  // Scales that answer: the graph reads where the wave's floor and ceiling lie.
+  default: () => ({
+    curves: [],
+    xScale: (frequency: number) => frequency,
+    yScale: (gain: number) => -gain,
+  }),
 }));
 // A declaration, not a const: the factories below run when the amp is
 // imported, before any const in this file has its value.
