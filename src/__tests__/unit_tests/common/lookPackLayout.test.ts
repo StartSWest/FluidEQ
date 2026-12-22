@@ -9,6 +9,7 @@
 
 import { readLookPack } from 'common/lookPack';
 import { layoutOf, type IRackLayout } from 'common/lookPackLayout';
+import lookPackRefusals from 'common/lookPackRefusals';
 import { rackSkinCss } from 'renderer/store/lookPackCss';
 
 const TILE = `data:image/png;base64,${'iVBORw0KGgo'.padEnd(64, 'A')}`;
@@ -22,19 +23,20 @@ const plate = {
   skin: [],
 };
 
+const fileOf = (layout: unknown, stage?: unknown) =>
+  JSON.stringify({
+    format: 'fluideq-look-pack',
+    schema: 1,
+    id: 'desk',
+    kind: 'rack',
+    version: 1,
+    names: { en: 'Desk' },
+    pictures: { cap: TILE, up: TILE, down: TILE, bolt: TILE },
+    rack: { dark: { ...plate, stage }, light: plate, layout },
+  });
+
 const rackOf = (layout: unknown) => {
-  const read = readLookPack(
-    JSON.stringify({
-      format: 'fluideq-look-pack',
-      schema: 1,
-      id: 'desk',
-      kind: 'rack',
-      version: 1,
-      names: { en: 'Desk' },
-      pictures: { cap: TILE, up: TILE, down: TILE, bolt: TILE },
-      rack: { dark: plate, light: plate, layout },
-    }),
-  );
+  const read = readLookPack(fileOf(layout));
   if (!read.ok || !read.pack.rack) {
     throw new Error('The pack was refused');
   }
@@ -55,6 +57,91 @@ const DESK: IRackLayout = {
   switches: 'key',
   choices: 'keys',
 };
+
+describe('What of an arrangement is left out, in words', () => {
+  it('is nothing for one the app draws whole', () => {
+    expect(lookPackRefusals(fileOf(DESK, { side: 'light' }))).toEqual([]);
+  });
+
+  it.each<[string, unknown, unknown]>([
+    [
+      'a plan it does not know',
+      { ...DESK, plan: 'orbit' },
+      { at: 'rack.layout.plan', wrong: 'not-a-choice' },
+    ],
+    [
+      'no plan',
+      { lead: { as: 'fader' } },
+      { at: 'rack.layout.plan', wrong: 'incomplete' },
+    ],
+    [
+      'a dial too large',
+      { ...DESK, trims: { size: 3 } },
+      {
+        at: 'rack.layout.trims.size',
+        wrong: 'out-of-range',
+        range: [0.6, 2],
+      },
+    ],
+    [
+      'a grip the pack has not got',
+      {
+        ...DESK,
+        lead: { grip: { picture: 'gone', width: 40, height: 60 } },
+      },
+      { at: 'rack.layout.lead.grip.picture', wrong: 'no-such-picture' },
+    ],
+    [
+      'a picture with no height',
+      { ...DESK, ears: { picture: 'bolt', width: 16 } },
+      { at: 'rack.layout.ears.height', wrong: 'incomplete' },
+    ],
+    [
+      'a cable of no colour',
+      { ...DESK, cables: { colours: ['#e5484d', 'red'] } },
+      { at: 'rack.layout.cables.colours.1', wrong: 'not-a-colour' },
+    ],
+    [
+      'a sag it reads as its own',
+      { ...DESK, cables: { colours: ['#e5484d'], sag: 4 } },
+      {
+        at: 'rack.layout.cables.sag',
+        wrong: 'out-of-range',
+        range: [0, 1],
+        read: 0.35,
+      },
+    ],
+    [
+      'a field of an earlier draft',
+      { ...DESK, screenAt: 'top' },
+      { at: 'rack.layout.screenAt', wrong: 'not-known' },
+    ],
+    [
+      'a filter there is no page for',
+      { ...DESK, filters: { reverse: { plan: 'units' } } },
+      { at: 'rack.layout.filters.reverse', wrong: 'not-known' },
+    ],
+    [
+      'something of one filter',
+      { ...DESK, filters: { exciter: { switches: 'dimmer' } } },
+      {
+        at: 'rack.layout.filters.exciter.switches',
+        wrong: 'not-a-choice',
+      },
+    ],
+  ])('says %s', (_, layout, refusal) => {
+    expect(lookPackRefusals(fileOf(layout))).toEqual([refusal]);
+  });
+
+  it('says a side that is none, and an ink that is no colour', () => {
+    expect(
+      lookPackRefusals(fileOf(DESK, { side: 'grey', screenInk: 'pale' })),
+    ).toEqual([
+      { at: 'rack.dark.stage.side', wrong: 'not-a-choice' },
+      { at: 'rack.dark.stage.screenInk', wrong: 'not-a-colour' },
+    ]);
+  });
+});
 
 describe('A skin that says how a stage’s parts stand', () => {
   it('keeps everything the app knows', () => {

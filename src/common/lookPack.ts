@@ -833,6 +833,7 @@ const parseSides = (
 const parsePlate = (
   value: unknown,
   pictures: Record<string, string>,
+  place: { at: string; refuse: TLookRefuse },
 ): IPlate | undefined => {
   if (!isRecord(value)) {
     return undefined;
@@ -860,6 +861,7 @@ const parsePlate = (
   const stage = parseStagePlate(
     value.stage,
     (raw) => parseLayer(raw, pictures) ?? parseRadial(raw),
+    { ...place, at: `${place.at}.stage` },
   );
   return {
     base,
@@ -935,18 +937,19 @@ const parseFrame = (
 const parseRack = (
   value: unknown,
   pictures: Record<string, string>,
+  refuse: TLookRefuse,
 ): IRackRecipe | undefined => {
   if (!isRecord(value)) {
     return undefined;
   }
-  const dark = parsePlate(value.dark, pictures);
-  const light = parsePlate(value.light, pictures);
+  const dark = parsePlate(value.dark, pictures, { at: 'rack.dark', refuse });
+  const light = parsePlate(value.light, pictures, { at: 'rack.light', refuse });
   if (dark === undefined || light === undefined) {
     return undefined;
   }
   const frame = parseFrame(value.frame, pictures);
   const stage = parseStageShape(value.stage);
-  const layout = parseRackLayout(value.layout, pictures);
+  const layout = parseRackLayout(value.layout, pictures, refuse);
   return {
     dark,
     light,
@@ -1148,7 +1151,7 @@ export const readLookPack = (
   }
   const pictures = parsePictures(value.pictures, refuse);
   const pack: ILookPack = { id, kind, version, names, pictures };
-  const rack = parseRack(value.rack, pictures);
+  const rack = parseRack(value.rack, pictures, refuse);
   if (rack !== undefined) {
     pack.rack = rack;
   }

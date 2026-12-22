@@ -6,6 +6,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import type { IRadialLayer, TSkinLayer } from './lookPack';
 import { parseLookColour, type TLookColour } from './lookPackColour';
+import { refuseSilently, type TLookRefuse } from './lookPackRefuse';
 
 /**
  * WHAT A DSP SKIN MAKES OF A STAGE'S CARD (Ivan, 2026-12-13: "this needs to
@@ -268,6 +269,10 @@ const FILLS = [
 export const parseStagePlate = (
   value: unknown,
   parseLayer: TStageLayerReader,
+  { at, refuse }: { at: string; refuse: TLookRefuse } = {
+    at: '',
+    refuse: refuseSilently,
+  },
 ): IStagePlate | undefined => {
   if (!isRecord(value)) {
     return undefined;
@@ -293,8 +298,13 @@ export const parseStagePlate = (
     const side = STAGE_SIDES.find((each) => each === value[name]);
     if (side !== undefined) {
       plate[name] = side;
+    } else if (value[name] !== undefined) {
+      refuse({ at: `${at}.${name}`, wrong: 'not-a-choice' });
     }
   });
+  if (value.screenInk !== undefined && plate.screenInk === undefined) {
+    refuse({ at: `${at}.screenInk`, wrong: 'not-a-colour' });
+  }
   return Object.keys(plate).length > 0 ? plate : undefined;
 };
 

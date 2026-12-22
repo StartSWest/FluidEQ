@@ -5,6 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { parseLookColour, type TLookColour } from './lookPackColour';
+import { refuseSilently, type TLookRefuse } from './lookPackRefuse';
 import { isPlacedStage, type TPlacedStage } from './stagePlaces';
 
 /**
@@ -48,6 +49,8 @@ export const LAYOUT_PLANS = [
   'page',
 ] as const;
 export type TLayoutPlan = (typeof LAYOUT_PLANS)[number];
+
+export const LAYOUT_FREQUENCIES = ['dials', 'scale'] as const;
 
 /** What draws a dial: the worn knob, a fader, or a rule. The same control behind each. */
 export const LAYOUT_CONTROLS = ['knob', 'fader', 'rule'] as const;
@@ -94,7 +97,7 @@ export interface IStageLayout {
    * others (`dials`), or a pointer on the picture itself (`scale`). A pointer
    * needs a picture it can be read on, so a narrow card draws dials.
    */
-  frequencies?: 'dials' | 'scale';
+  frequencies?: (typeof LAYOUT_FREQUENCIES)[number];
   switches?: TLayoutSwitch;
   /** The switch's own two pictures, for `lever`; the app's when absent. */
   switch?: { on: string; off: string; width: number; height: number };
@@ -119,34 +122,115 @@ export interface IRackLayout extends IStageLayout {
 export const LAYOUT_DIAL_SIZE = { min: 0.6, max: 2 } as const;
 const PART_SIZE = { min: 8, max: 120 } as const;
 const MAX_CABLE_COLOURS = 6;
+const SAG = { min: 0, max: 1 } as const;
 const CABLE_SAG = 0.35;
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
-const numberIn = (value: unknown, low: number, high: number) =>
-  typeof value === 'number' &&
-  Number.isFinite(value) &&
-  value >= low &&
-  value <= high
-    ? value
-    : undefined;
+/** Every field an arrangement has; any other is said, not passed over. */
+const FIELDS: ReadonlySet<string> = new Set([
+  'plan',
+  'lead',
+  'trims',
+  'frequencies',
+  'switches',
+  'switch',
+  'choices',
+  'cables',
+  'ears',
+  'wheel',
+  'filters',
+] satisfies (keyof IRackLayout)[]);
 
-const oneOf = <T extends string>(
+/** Where the reader is in the pack, and who is told of what it cannot use. */
+interface IReading {
+  at: string;
+  pictures: Record<string, string>;
+  refuse: TLookRefuse;
+}
+
+const within = (reading: IReading, name: string): IReading => ({
+  ...reading,
+  at: `${reading.at}.${name}`,
+});
+
+const choiceIn = <T extends string>(
   names: readonly T[],
   value: unknown,
-): T | undefined => names.find((name) => name === value);
+  { at, refuse }: IReading,
+): T | undefined => {
+  const name = names.find((each) => each === value);
+  if (name === undefined && value !== undefined) {
+    refuse({ at, wrong: 'not-a-choice' });
+  }
+  return name;
+};
 
-const isPictureOf = (
+/** A number in its range, or `otherwise` for one that is not. */
+const numberIn = (
   value: unknown,
-  pictures: Record<string, string>,
-): value is string =>
-  typeof value === 'string' &&
-  Object.prototype.hasOwnProperty.call(pictures, value);
+  { min, max }: { min: number; max: number },
+  { at, refuse }: IReading,
+  otherwise?: number,
+): number | undefined => {
+  if (value === undefined) {
+    return otherwise;
+  }
+  if (
+    typeof value === 'number' &&
+    Number.isFinite(value) &&
+    value >= min &&
+    value <= max
+  ) {
+    return value;
+  }
+  refuse({
+    at,
+    wrong: 'out-of-range',
+    range: [min, max],
+    ...(otherwise === undefined ? {} : { read: otherwise }),
+  });
+  return otherwise;
+};
 
-const partSize = (value: Record<string, unknown>) => {
-  const width = numberIn(value.width, PART_SIZE.min, PART_SIZE.max);
-  const height = numberIn(value.height, PART_SIZE.min, PART_SIZE.max);
+const pictureIn = (
+  value: unknown,
+  { at, pictures, refuse }: IReading,
+): string | undefined => {
+  if (
+    typeof value === 'string' &&
+    Object.prototype.hasOwnProperty.call(pictures, value)
+  ) {
+    return value;
+  }
+  refuse({ at, wrong: 'no-such-picture' });
+  return undefined;
+};
+
+/** An object, or nothing, and a word for anything else said there. */
+const recordIn = (
+  value: unknown,
+  { at, refuse }: IReading,
+): Record<string, unknown> | undefined => {
+  if (isRecord(value)) {
+    return value;
+  }
+  if (value !== undefined) {
+    refuse({ at, wrong: 'not-an-object' });
+  }
+  return undefined;
+};
+
+/** The size a pack's picture is drawn at: both sides, or no picture. */
+const sizeOf = (value: Record<string, unknown>, reading: IReading) => {
+  const [width, height] = (['width', 'height'] as const).map((side) => {
+    if (value[side] === undefined) {
+      reading.refuse({ at: `${reading.at}.${side}`, wrong: 'incomplete' });
+      return undefined;
+    }
+    return numberIn(value[side], PART_SIZE, within(reading, side));
+  });
   return width === undefined || height === undefined
     ? undefined
     : { width, height };
@@ -154,40 +238,46 @@ const partSize = (value: Record<string, unknown>) => {
 
 const parsePicture = (
   value: unknown,
-  pictures: Record<string, string>,
+  reading: IReading,
 ): ILayoutPicture | undefined => {
-  if (!isRecord(value) || !isPictureOf(value.picture, pictures)) {
+  const said = recordIn(value, reading);
+  if (said === undefined) {
     return undefined;
   }
-  const size = partSize(value);
-  return size && { picture: value.picture, ...size };
+  const picture = pictureIn(said.picture, within(reading, 'picture'));
+  const size = sizeOf(said, reading);
+  return picture === undefined || size === undefined
+    ? undefined
+    : { picture, ...size };
 };
 
 const parseSwitch = (
   value: unknown,
-  pictures: Record<string, string>,
+  reading: IReading,
 ): IStageLayout['switch'] => {
-  if (
-    !isRecord(value) ||
-    !isPictureOf(value.on, pictures) ||
-    !isPictureOf(value.off, pictures)
-  ) {
+  const said = recordIn(value, reading);
+  if (said === undefined) {
     return undefined;
   }
-  const size = partSize(value);
-  return size && { on: value.on, off: value.off, ...size };
+  const on = pictureIn(said.on, within(reading, 'on'));
+  const off = pictureIn(said.off, within(reading, 'off'));
+  const size = sizeOf(said, reading);
+  return on === undefined || off === undefined || size === undefined
+    ? undefined
+    : { on, off, ...size };
 };
 
 const parseDials = (
   value: unknown,
-  pictures: Record<string, string>,
+  reading: IReading,
 ): ILayoutDials | undefined => {
-  if (!isRecord(value)) {
+  const said = recordIn(value, reading);
+  if (said === undefined) {
     return undefined;
   }
-  const as = oneOf(LAYOUT_CONTROLS, value.as);
-  const size = numberIn(value.size, LAYOUT_DIAL_SIZE.min, LAYOUT_DIAL_SIZE.max);
-  const grip = parsePicture(value.grip, pictures);
+  const as = choiceIn(LAYOUT_CONTROLS, said.as, within(reading, 'as'));
+  const size = numberIn(said.size, LAYOUT_DIAL_SIZE, within(reading, 'size'));
+  const grip = parsePicture(said.grip, within(reading, 'grip'));
   return as === undefined && size === undefined && grip === undefined
     ? undefined
     : {
@@ -197,33 +287,61 @@ const parseDials = (
       };
 };
 
-const parseCables = (value: unknown): IStageLayout['cables'] => {
-  if (!isRecord(value) || !Array.isArray(value.colours)) {
+const parseCables = (
+  value: unknown,
+  reading: IReading,
+): IStageLayout['cables'] => {
+  const said = recordIn(value, reading);
+  if (said === undefined) {
     return undefined;
   }
-  const colours = value.colours
-    .slice(0, MAX_CABLE_COLOURS)
-    .map(parseLookColour)
-    .filter((colour): colour is TLookColour => colour !== undefined);
-  return colours.length === 0
+  const inColours = within(reading, 'colours');
+  const list = Array.isArray(said.colours) ? said.colours : [];
+  if (list.length === 0 || list.length > MAX_CABLE_COLOURS) {
+    reading.refuse({
+      at: inColours.at,
+      wrong: 'out-of-range',
+      range: [1, MAX_CABLE_COLOURS],
+    });
+  }
+  const colours = list.slice(0, MAX_CABLE_COLOURS).flatMap((each, index) => {
+    const colour = parseLookColour(each);
+    if (colour === undefined) {
+      reading.refuse({ at: `${inColours.at}.${index}`, wrong: 'not-a-colour' });
+      return [];
+    }
+    return [colour];
+  });
+  const sag = numberIn(said.sag, SAG, within(reading, 'sag'), CABLE_SAG);
+  return colours.length === 0 || sag === undefined
     ? undefined
-    : { colours, sag: numberIn(value.sag, 0, 1) ?? CABLE_SAG };
+    : { colours, sag };
 };
 
-/** Everything but the plan, which only a whole arrangement must name. */
+/** Everything but the plan's own need to be there, which only a whole arrangement has. */
 const parseParts = (
   value: Record<string, unknown>,
-  pictures: Record<string, string>,
+  reading: IReading,
 ): Partial<IStageLayout> => {
-  const plan = oneOf(LAYOUT_PLANS, value.plan);
-  const lead = parseDials(value.lead, pictures);
-  const trims = parseDials(value.trims, pictures);
-  const own = parseSwitch(value.switch, pictures);
-  const frequencies = oneOf(['dials', 'scale'] as const, value.frequencies);
-  const switches = oneOf(LAYOUT_SWITCHES, value.switches);
-  const choices = oneOf(LAYOUT_CHOICES, value.choices);
-  const cables = parseCables(value.cables);
-  const ears = parsePicture(value.ears, pictures);
+  Object.keys(value)
+    .filter((name) => !FIELDS.has(name))
+    .forEach((name) =>
+      reading.refuse({ at: `${reading.at}.${name}`, wrong: 'not-known' }),
+    );
+  const on = (name: keyof IRackLayout) => within(reading, name);
+  const plan = choiceIn(LAYOUT_PLANS, value.plan, on('plan'));
+  const lead = parseDials(value.lead, on('lead'));
+  const trims = parseDials(value.trims, on('trims'));
+  const own = parseSwitch(value.switch, on('switch'));
+  const frequencies = choiceIn(
+    LAYOUT_FREQUENCIES,
+    value.frequencies,
+    on('frequencies'),
+  );
+  const switches = choiceIn(LAYOUT_SWITCHES, value.switches, on('switches'));
+  const choices = choiceIn(LAYOUT_CHOICES, value.choices, on('choices'));
+  const cables = parseCables(value.cables, on('cables'));
+  const ears = parsePicture(value.ears, on('ears'));
   return {
     ...(plan === undefined ? {} : { plan }),
     ...(lead === undefined ? {} : { lead }),
@@ -241,34 +359,47 @@ const parseParts = (
 /**
  * A skin's arrangement, or none when it names no plan this app draws. A stage
  * of its own whose plan this app does not know keeps the skin's plan; a stage
- * it has no page for is dropped.
+ * it has no page for is dropped. Each thing left out is said to `refuse`
+ * (`lookPackRefuse.ts`), for whoever is making the pack.
  */
 export const parseRackLayout = (
   value: unknown,
   pictures: Record<string, string>,
+  refuse: TLookRefuse = refuseSilently,
 ): IRackLayout | undefined => {
-  if (!isRecord(value)) {
+  const reading: IReading = { at: 'rack.layout', pictures, refuse };
+  const said = recordIn(value, reading);
+  if (said === undefined) {
     return undefined;
   }
-  const parts = parseParts(value, pictures);
+  const parts = parseParts(said, reading);
   if (parts.plan === undefined) {
+    if (said.plan === undefined) {
+      refuse({ at: 'rack.layout.plan', wrong: 'incomplete' });
+    }
     return undefined;
   }
   const layout: IRackLayout = { ...parts, plan: parts.plan };
-  if (isRecord(value.filters)) {
-    const filters: IRackLayout['filters'] = {};
-    Object.entries(value.filters).forEach(([stage, own]) => {
-      if (!isPlacedStage(stage) || !isRecord(own)) {
+  const inFilters = within(reading, 'filters');
+  const filters: IRackLayout['filters'] = {};
+  Object.entries(recordIn(said.filters, inFilters) ?? {}).forEach(
+    ([stage, own]) => {
+      const inStage = within(inFilters, stage);
+      if (!isPlacedStage(stage)) {
+        refuse({ at: inStage.at, wrong: 'not-known' });
         return;
       }
-      const said = parseParts(own, {});
-      if (Object.keys(said).length > 0) {
-        filters[stage] = said;
+      // With no pictures: a skin has one set of them for every stage, so one
+      // named here is one the stage has not got.
+      const of = recordIn(own, inStage);
+      const parted = of && parseParts(of, { ...inStage, pictures: {} });
+      if (parted && Object.keys(parted).length > 0) {
+        filters[stage] = parted;
       }
-    });
-    if (Object.keys(filters).length > 0) {
-      layout.filters = filters;
-    }
+    },
+  );
+  if (Object.keys(filters).length > 0) {
+    layout.filters = filters;
   }
   return layout;
 };
