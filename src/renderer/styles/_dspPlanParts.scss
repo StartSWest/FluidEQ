@@ -25,7 +25,7 @@ $screen: ':is(.dsp-eq-plot, .dsp-denoise-graph, .dsp-dimension-graph)';
 
 // What stands the groups side by side. The Exciter has two rows of them, its
 // bands and what the whole of it does; an arrangement reads them as one.
-$deck: ':is(.dsp-exciter-controls, .dsp-de-esser-controls, .dsp-denoise-modules, .dsp-maximizer-controls, .dsp-dimension-controls, .dsp-knob-eq__deck, .dsp-dialogue-parts, .dsp-game-parts, .mic-stage-groups)';
+$deck: ':is(.dsp-exciter-controls, .dsp-de-esser-controls, .dsp-denoise-modules, .dsp-maximizer-controls, .dsp-dimension-controls, .dsp-knob-eq__deck, .dsp-dialogue-parts, .dsp-game-parts, .mic-stage-groups, .dsp-eq-modules)';
 $deck-rows: ':is(.dsp-exciter-band-row, .dsp-exciter-global-row)';
 
 // One group. The Dynamics' bands are curves with their figures, and keep
@@ -76,7 +76,7 @@ $trim: '.labelled-knob[data-role="trim"]';
       grid-row: 1;
     }
 
-    > .segmented {
+    > :is(.segmented, .dsp-eq-shape) {
       grid-row: 2;
       justify-self: center;
     }

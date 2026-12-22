@@ -414,6 +414,7 @@ const dsp = {
   'dsp.eq.title': 'Equalizzatore',
   'dsp.eq.band': 'Banda',
   'dsp.eq.bands': 'Bande',
+  'dsp.eq.whole': 'Tutto l’EQ',
   'dsp.eq.shape': 'Tipo di banda',
   'dsp.eq.bandOff': 'Spenta',
   'dsp.eq.addLeft': 'Aggiungi una banda sotto questa',

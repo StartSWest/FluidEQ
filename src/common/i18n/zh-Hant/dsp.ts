@@ -378,6 +378,7 @@ const dsp = {
   'dsp.eq.title': '等化器',
   'dsp.eq.band': '頻段',
   'dsp.eq.bands': '頻段',
+  'dsp.eq.whole': '整個等化器',
   'dsp.eq.shape': '帶狀',
   'dsp.eq.bandOff': '關閉',
   'dsp.eq.addLeft': '在該區域下方新增一個區域',

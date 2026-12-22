@@ -22,6 +22,7 @@ import {
   isPlacedStage,
   keepsOwnDials,
   stageDialAt,
+  stageOrderAt,
   type TPlacedStage,
   type TStagePlace,
 } from '../../common/stagePlaces';
@@ -129,8 +130,13 @@ interface ICardLayoutProps {
   'data-plan-switches'?: string;
   'data-plan-choices'?: string;
   'data-plan-ears'?: string;
+  'data-plan-hand'?: string;
   style?: CSSProperties;
 }
+
+/** Whether the card this is on is arranged, for a page that then sets its parts out as groups. */
+export const useIsArranged = (): boolean =>
+  useContext(StageLayoutContext) !== undefined;
 
 /** What a card says of its arrangement: the names its sheets draw by, and its sizes. */
 export const cardLayoutProps = (
@@ -139,12 +145,13 @@ export const cardLayoutProps = (
   if (!layout) {
     return {};
   }
-  const { plan, switches, choices, lead, trims, ears } = layout;
+  const { plan, switches, choices, lead, trims, ears, hand } = layout;
   return {
     'data-plan': plan,
     'data-plan-switches': switches === 'theme' ? undefined : switches,
     'data-plan-choices': choices === 'theme' ? undefined : choices,
     'data-plan-ears': ears === undefined ? undefined : '',
+    'data-plan-hand': hand,
     style: {
       ...(lead?.size === undefined ? {} : { '--plan-lead': lead.size }),
       ...(trims?.size === undefined ? {} : { '--plan-trim': trims.size }),
@@ -155,12 +162,19 @@ export const cardLayoutProps = (
 const trackOf = (dials: ILayoutDials | undefined): TTrack | undefined =>
   dials?.as === 'fader' || dials?.as === 'rule' ? dials.as : undefined;
 
+/** The groups whose own level the engine reports: a light stands beside no other. */
+const LIT = /^exciter\.(low|mid|high|organic)\./;
+
 export interface IPlacedDial {
   /** Whether it is its group's main dial; unsaid for a dial with no place. */
   role?: 'lead' | 'trim';
   /** What draws it, where that is not the knob. */
   track?: TTrack;
   held?: IHeldDials;
+  /** Its group's place on the page and its own among the trims, for a skin's colours. */
+  order?: { group: number; trim: number };
+  /** The level lights beside it: its stage and group. */
+  lights?: string;
 }
 
 /** How a dial stands in the card it is on: its part in its group, and what draws it. */
@@ -175,12 +189,18 @@ export const usePlacedDial = (place: TStagePlace | undefined): IPlacedDial => {
     return { role };
   }
   const { layout, hasNeedles, held } = arrangement;
+  const track =
+    hasNeedles && dial.onScreen
+      ? 'needle'
+      : trackOf(role === 'lead' ? layout.lead : layout.trims);
   return {
     role,
-    track:
-      hasNeedles && dial.onScreen
-        ? 'needle'
-        : trackOf(role === 'lead' ? layout.lead : layout.trims),
+    track,
     held,
+    order: stageOrderAt(place),
+    lights:
+      layout.lights && track === 'fader' && LIT.test(place)
+        ? place.split('.').slice(0, 2).join('.')
+        : undefined,
   };
 };

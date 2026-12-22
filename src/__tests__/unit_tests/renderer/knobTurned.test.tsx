@@ -156,7 +156,7 @@ describe('A turned body, drawn', () => {
       });
     };
     expect(sheet(TURNED)).toContain('blob:steps');
-    expect(sheet(TURNED)).toContain('background-size: 1200% 100%');
+    expect(sheet(TURNED)).toContain('100% 100%, 1200% 100%');
     expect(sheet()).not.toContain('data-turned');
   });
 });

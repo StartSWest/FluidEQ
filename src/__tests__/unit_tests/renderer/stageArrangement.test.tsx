@@ -327,12 +327,25 @@ describe('A page under a skin’s arrangement', () => {
 
   it('leaves the dials of a page worked by its picture as knobs', () => {
     act(() => setWornStageLayout(DESK));
-    const { container } = page('eq');
-    expect(container.querySelector('#dsp-eq')).toHaveAttribute(
+    const { container } = page('curve');
+    expect(container.querySelector('#dsp-curve')).toHaveAttribute(
       'data-plan',
       'strips',
     );
     expect(container.querySelector('.knob--track')).toBeNull();
+  });
+
+  it('sets the Equaliser out as groups, its band’s Gain the main one', () => {
+    act(() => setWornStageLayout(DESK));
+    const { container } = page('eq');
+    const groups = container.querySelectorAll('.dsp-eq-modules > .dsp-band');
+    expect(groups).toHaveLength(4);
+    expect(
+      container.querySelector('[data-place="eq.band.gain"] .knob--fader'),
+    ).not.toBeNull();
+    // Each dial once: the page's own row is not there as well.
+    expect(container.querySelector('.dsp-eq-strip')).toBeNull();
+    expect(container.querySelectorAll('[data-place^="eq."]')).toHaveLength(9);
   });
 
   it('is not drawn in Help’s or What’s New’s figures of the same card', () => {

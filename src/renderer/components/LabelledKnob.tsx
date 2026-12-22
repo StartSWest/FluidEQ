@@ -6,6 +6,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import { useEffect } from 'react';
 import type { TStagePlace } from '../../common/stagePlaces';
+import StageLights from '../dsp/StageLights';
 import { usePlacedDial } from '../dsp/stageLayout';
 import useEngagement from '../utils/useEngagement';
 import Knob from '../widgets/Knob';
@@ -79,7 +80,7 @@ const LabelledKnob = ({
   onEngage,
 }: ILabelledKnobProps) => {
   const engagement = useEngagement(isDisabled ? undefined : onEngage);
-  const { role, track, held } = usePlacedDial(place);
+  const { role, track, held, order, lights } = usePlacedDial(place);
   const hold = () => {
     if (held && place !== undefined) {
       held.hold({
@@ -113,6 +114,8 @@ const LabelledKnob = ({
       className="labelled-knob"
       data-place={place}
       data-role={role}
+      data-group={order?.group}
+      data-trim={order && order.trim >= 0 ? order.trim : undefined}
       onPointerDown={hold}
       onPointerUp={onCommit}
       onKeyUp={onCommit}
@@ -137,6 +140,7 @@ const LabelledKnob = ({
         handleChange={async (next: number) => onChange(next)}
       />
       <span className="labelled-knob__label">{label}</span>
+      {lights && <StageLights group={lights} />}
     </div>
   );
 };

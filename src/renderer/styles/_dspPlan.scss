@@ -136,6 +136,32 @@ SPDX-License-Identifier: GPL-3.0-or-later
   }
 }
 
+// The Equaliser's picked band keeps its shape over its dials, as wide as the
+// module and named by what it shows; the pair that adds a band stands under
+// them. The phase fills what its module has.
+#{planned()} .dsp-eq-modules {
+  width: 100%;
+  min-width: 0;
+
+  .dsp-eq-shape {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+  }
+
+  .dsp-eq-field-label {
+    display: none;
+  }
+
+  .dsp-eq-insert {
+    justify-content: center;
+  }
+
+  .dsp-eq-phase {
+    max-width: none;
+  }
+}
+
 // The Crossfade's dial and its choice stand together in the middle of their
 // box: the choice took all the room beside the dial, which was left alone at
 // the far end of a plate the card's whole width.

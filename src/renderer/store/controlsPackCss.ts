@@ -506,7 +506,7 @@ export const controlsPackCss = (
       // side, the one for the dial's angle shown (`PackDial`). The mask and
       // the paint of that layer, if it has them, are the older app's drawing.
       rules.push(
-        `.${layerClass(id, 'k', 0)}[data-turned] { background-image: ${url(pictures[turned.picture])}; background-size: ${turned.frames * 100}% 100%; -webkit-mask-image: none; mask-image: none; background-color: transparent; }`,
+        `.${layerClass(id, 'k', 0)}[data-turned] { background-image: var(--dial-cap, none), ${url(pictures[turned.picture])}; background-size: 100% 100%, ${turned.frames * 100}% 100%; -webkit-mask-image: none; mask-image: none; background-color: transparent; }`,
       );
     }
     const colours = knobColours(recipe);

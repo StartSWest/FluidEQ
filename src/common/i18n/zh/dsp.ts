@@ -396,6 +396,7 @@ const dsp = {
   'dsp.eq.title': '均衡器',
   'dsp.eq.band': '频段',
   'dsp.eq.bands': '频段',
+  'dsp.eq.whole': '整个均衡器',
   'dsp.eq.shape': '频段类型',
   'dsp.eq.bandOff': '关闭',
   'dsp.eq.addLeft': '在此频段下方添加一个',

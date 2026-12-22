@@ -75,6 +75,13 @@ export interface ILayoutPicture {
   height: number;
 }
 
+/** The most groups and small dials a skin gives a colour each. */
+const MAX_INKS = 6;
+
+/** How a stage's picture is drawn: FluidEQ's lines, or a panel of lights. */
+export const LAYOUT_HANDS = ['led'] as const;
+export type TLayoutHand = (typeof LAYOUT_HANDS)[number];
+
 export interface ILayoutDials {
   as?: TLayoutControl;
   /** Against the dial's own size: 0.6 to 2. */
@@ -108,6 +115,15 @@ export interface IStageLayout {
   ears?: ILayoutPicture;
   /** A large wheel that finely turns whatever was touched last; with `scale`. */
   wheel?: boolean;
+  hand?: TLayoutHand;
+  /** A ladder of lights beside each fader whose group's level is known. */
+  lights?: boolean;
+  /** Each group's colour in the page's order: its lights, its name, its fader's line. */
+  groupInks?: string[];
+  /** Each small dial's colour in its group's order: its ring. */
+  trimInks?: string[];
+  /** Each small dial's cap, the pack's own, laid on the knob's body in its box. */
+  trimCaps?: string[];
 }
 
 export interface IRackLayout extends IStageLayout {
@@ -140,6 +156,11 @@ const FIELDS: ReadonlySet<string> = new Set([
   'cables',
   'ears',
   'wheel',
+  'hand',
+  'lights',
+  'groupInks',
+  'trimInks',
+  'trimCaps',
   'filters',
 ] satisfies (keyof IRackLayout)[]);
 
@@ -318,6 +339,41 @@ const parseCables = (
     : { colours, sag };
 };
 
+/** Up to six, each read by `read`; one that is not leaves its place to the skin's own. */
+const parseList = (
+  value: unknown,
+  reading: IReading,
+  read: (each: unknown, at: IReading) => string | undefined,
+): string[] | undefined => {
+  if (value === undefined) {
+    return undefined;
+  }
+  if (!Array.isArray(value) || value.length === 0 || value.length > MAX_INKS) {
+    reading.refuse({
+      at: reading.at,
+      wrong: 'out-of-range',
+      range: [1, MAX_INKS],
+    });
+    return undefined;
+  }
+  const all = value.map((each, index) =>
+    read(each, within(reading, `${index}`)),
+  );
+  // In order or not at all: one left out would hand its colour to the next.
+  return all.every((each): each is string => each !== undefined)
+    ? all
+    : undefined;
+};
+
+/** A colour a canvas can be handed as well as a sheet: six digits. */
+const inkIn = (value: unknown, { at, refuse }: IReading) => {
+  if (typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value)) {
+    return value;
+  }
+  refuse({ at, wrong: 'not-a-colour' });
+  return undefined;
+};
+
 /** Everything but the plan's own need to be there, which only a whole arrangement has. */
 const parseParts = (
   value: Record<string, unknown>,
@@ -342,6 +398,10 @@ const parseParts = (
   const choices = choiceIn(LAYOUT_CHOICES, value.choices, on('choices'));
   const cables = parseCables(value.cables, on('cables'));
   const ears = parsePicture(value.ears, on('ears'));
+  const hand = choiceIn(LAYOUT_HANDS, value.hand, on('hand'));
+  const groupInks = parseList(value.groupInks, on('groupInks'), inkIn);
+  const trimInks = parseList(value.trimInks, on('trimInks'), inkIn);
+  const trimCaps = parseList(value.trimCaps, on('trimCaps'), pictureIn);
   return {
     ...(plan === undefined ? {} : { plan }),
     ...(lead === undefined ? {} : { lead }),
@@ -353,6 +413,11 @@ const parseParts = (
     ...(cables === undefined ? {} : { cables }),
     ...(ears === undefined ? {} : { ears }),
     ...(value.wheel === true ? { wheel: true } : {}),
+    ...(hand === undefined ? {} : { hand }),
+    ...(value.lights === true ? { lights: true } : {}),
+    ...(groupInks === undefined ? {} : { groupInks }),
+    ...(trimInks === undefined ? {} : { trimInks }),
+    ...(trimCaps === undefined ? {} : { trimCaps }),
   };
 };
 

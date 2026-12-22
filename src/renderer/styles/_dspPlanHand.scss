@@ -1,0 +1,162 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'color' as *;
+@use 'constant' as *;
+@use 'dspPlanParts' as *;
+@use 'theme' as *;
+
+// A DEVICE'S OWN COLOURS, LIGHTS AND WINDOWS (Ivan, 2026-12-22, holding the
+// mockup he had approved beside what was built: "con el graph ese ... y todos
+// los nice sliders ... cada cosa tiene que ser única"). What a skin gives its
+// groups and its small dials (`common/lookPackLayout.ts`), handed to the dial
+// that wears each.
+
+@for $i from 0 to 6 {
+  #{planned()} #{$dial}[data-group='#{$i}'] {
+    --group-ink: var(--rack-group-ink-#{$i});
+  }
+
+  #{planned()} #{$dial}[data-trim='#{$i}'] .knob:not(.knob--track) {
+    --dial-cap: var(--rack-trim-cap-#{$i});
+    --ctl-v0: var(--rack-trim-ink-#{$i}, var(--accent));
+  }
+}
+
+// The line across a fader's cap, in its strip's colour.
+#{planned()} #{$dial}[data-group] .knob--fader .knob-track__grip::after {
+  position: absolute;
+  top: 43.3%;
+  right: 21.5%;
+  left: 21.5%;
+  height: 3px;
+  border-radius: 1px;
+  background: var(--group-ink, transparent);
+  content: '';
+}
+
+// The ladder beside it: fourteen lights, lit from the foot as far as the
+// group's level goes.
+#{planned()} .stage-lights {
+  $light: 7px;
+  $room: 3px;
+
+  position: absolute;
+  right: 4px;
+  width: 7px;
+  height: 14 * ($light + $room) - $room;
+  background: repeating-linear-gradient(
+    to top,
+    color-mix(in srgb, #{$edge-tint} 12%, transparent) 0 $light,
+    transparent $light ($light + $room)
+  );
+
+  &::after {
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      to top,
+      #7dffd0 0 $light,
+      transparent $light ($light + $room)
+    );
+    clip-path: inset(calc((1 - var(--level, 0)) * 100%) 0 0 0);
+    content: '';
+  }
+}
+
+// *** A desk with a panel of lights *******************************************
+
+$desk: '#{planned(strips)}[data-plan-hand="led"]';
+
+// The page's own legend is the names on the panel.
+#{planned()}[data-plan-hand='led']
+  #{$screen}:has(.dsp-exciter-display)
+  .dsp-eq-legend,
+#{planned()}[data-plan-hand='led'] .dsp-exciter-display .dsp-eq-legend {
+  display: none;
+}
+
+// A trim: its dial at the left, and at its right its name over its figure,
+// white and heavy; a hairline under each.
+@container dsp-card (min-width: #{$bp-md}) {
+  :root:not([data-small-screen])
+    #{$desk}
+    #{$deck}
+    #{$trim}:not(:has(.knob--track)) {
+    column-gap: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid color-mix(in srgb, #{$edge-tint} 8%, transparent);
+
+    .knob {
+      grid-row: 1 / span 2;
+    }
+
+    .labelled-knob__label {
+      align-self: end;
+      grid-column: 2;
+      grid-row: 1;
+      color: var(--stage-silk);
+      font-weight: $weight-semibold;
+    }
+
+    .knob-readout__value {
+      align-self: start;
+      color: $text-primary;
+      font-size: $text-body;
+      font-weight: $weight-bold;
+    }
+  }
+}
+
+// The fader's reading, in a window under it.
+#{$desk} #{$dial}:has(.knob--fader) {
+  position: relative;
+
+  .knob-readout__value {
+    min-width: 62px;
+    height: auto;
+    justify-content: center;
+    line-height: 1.25;
+    padding: 4px 10px;
+    border-radius: 4px;
+    background: #0a0d10;
+    box-shadow:
+      inset 0 0 0 1px $black,
+      0 1px 0 color-mix(in srgb, #{$edge-tint} 14%, transparent);
+    color: #9dffc4;
+    font-size: $text-title;
+    font-weight: $weight-bold;
+  }
+
+  .labelled-knob__label {
+    font-weight: $weight-semibold;
+  }
+
+  .stage-lights {
+    top: 26px;
+    right: -18px;
+  }
+}
+
+// The master strip's foot: the vents every desk has there.
+#{$desk} > .dsp-card-header::after {
+  min-height: 120px;
+  flex: 1 1 190px;
+  align-self: stretch;
+  order: 99;
+  width: 100%;
+  margin-top: auto;
+  border-radius: 6px;
+  background: radial-gradient(
+      circle,
+      #0a0c0e 1.9px,
+      rgb(255 255 255 / 0.07) 2.3px,
+      transparent 2.9px
+    )
+    50% 0 / 9px 9px;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.32);
+  content: '';
+}

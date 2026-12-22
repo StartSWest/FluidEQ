@@ -172,12 +172,19 @@ export const STAGE_PLACES = {
     ],
   },
   // The Equaliser and the Curve are bands on their own picture, picked from a
-  // row under it; the dials below turn the picked one.
+  // row under it; the dials of `band` turn the picked one.
   eq: {
-    own: true,
     groups: [
       {
-        id: 'global',
+        id: 'band',
+        dials: [{ id: 'freq' }, { id: 'gain', lead: true }, { id: 'q' }],
+      },
+      {
+        id: 'dynamics',
+        dials: [{ id: 'threshold', lead: true }, { id: 'saturation' }],
+      },
+      {
+        id: 'whole',
         dials: [
           { id: 'character' },
           { id: 'subsonic' },
@@ -185,16 +192,16 @@ export const STAGE_PLACES = {
           { id: 'monoBelow' },
         ],
       },
-      {
-        id: 'band',
-        dials: [
-          { id: 'saturation' },
-          { id: 'threshold' },
-          { id: 'freq' },
-          { id: 'gain', lead: true },
-          { id: 'q' },
-        ],
-      },
+    ],
+    // What a band's threshold hears is what reaches the bands, and what it
+    // does is turn the band. The whole EQ's low cut plays before the bands and
+    // the rest of it after them: it stands where most of it is.
+    flow: [
+      ['in', 'band'],
+      ['in', 'dynamics'],
+      ['dynamics', 'band'],
+      ['band', 'whole'],
+      ['whole', 'out'],
     ],
   },
   curve: {
@@ -425,6 +432,26 @@ const PLACES: ReadonlyMap<string, IStageDialPlace> = new Map(
     ),
   ),
 );
+
+/**
+ * Where a dial stands among the colours a skin gives its groups and its small
+ * dials: its group's place on the page, and its own among that group's
+ * trims. A desk paints every strip's second knob green.
+ */
+export const stageOrderAt = (
+  place: TStagePlace,
+): { group: number; trim: number } => {
+  const [stage, group] = place.split('.');
+  const groups: readonly IStageGroupPlace[] = isPlacedStage(stage)
+    ? STAGE_PLACES[stage].groups
+    : [];
+  const at = groups.findIndex(({ id }) => id === group);
+  const trims = (groups[at]?.dials ?? []).filter(({ lead }) => !lead);
+  return {
+    group: at,
+    trim: trims.findIndex(({ id }) => `${stage}.${group}.${id}` === place),
+  };
+};
 
 /** What the list says of a place. */
 export const stageDialAt = (place: TStagePlace): IStageDialPlace => {

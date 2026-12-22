@@ -308,6 +308,17 @@ export const stageLayoutCss = (
       `--rack-switch-height: ${round(own.height)}px;`,
     );
   }
+  layout.groupInks?.forEach((ink, index) => {
+    lines.push(`--rack-group-ink-${index}: ${ink};`);
+  });
+  layout.trimInks?.forEach((ink, index) => {
+    lines.push(`--rack-trim-ink-${index}: ${ink};`);
+  });
+  layout.trimCaps?.forEach((name, index) => {
+    if (pictures[name]) {
+      lines.push(`--rack-trim-cap-${index}: url("${pictures[name]}");`);
+    }
+  });
   const { ears } = layout;
   if (ears && pictures[ears.picture]) {
     lines.push(

@@ -47,7 +47,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // through one flute stand side by side in one picture, and the one for the
 // dial's angle is shown (`--ctl-step`, `PackDial`).
 .ctl-layer[data-turned] {
-  background-position: var(--ctl-step, 0%) 0;
+  // Over it, a cap of its own colour where the skin gives the dial one.
+  background-position:
+    center,
+    var(--ctl-step, 0%) 0;
 }
 
 // A shape filled with its light (`shade`): the light is drawn on the

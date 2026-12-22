@@ -24,9 +24,11 @@ import DspBandMenu from './DspBandMenu';
 import DspEqGraph from './DspEqGraph';
 import { rackPlaysEars } from './dspEqEars';
 import DspEqLegend from './DspEqLegend';
+import DspEqModules from './DspEqModules';
 import DspFilterShapeIcon from './DspFilterShapeIcon';
 import DspPhaseMeter from './DspPhaseMeter';
 import DspDynamicReadout from './DspDynamicReadout';
+import { useIsArranged } from './stageLayout';
 import useRackTreble from './useRackTreble';
 
 /** This card's order; the names are the ones the Bands page uses too. */
@@ -175,9 +177,242 @@ const DspEqCard = ({ eq, sampleRate, onChange, onCommit }: IDspEqCardProps) => {
   }
 
   const twoEared = rackPlaysEars(eq);
+  const isArranged = useIsArranged();
 
-  return (
-    <div className="dsp-eq">
+  // Every dial, field and button of the page is said once here, then stands in
+  // the page's own rows or, under a skin that arranges it, on its modules.
+  // How much of the chosen character to apply. At zero every one of
+  // them collapses to the plain cookbook, so this is the off switch
+  // as well as the dial.
+  const characterDial = (
+    <LabelledKnob
+      place="eq.whole.character"
+      label={t('dsp.eq.character')}
+      value={Math.round(eq.modelAmount * 100)}
+      min={0}
+      max={100}
+      step={1}
+      unit="%"
+      defaultValue={100}
+      isDisabled={eq.model === 'clean'}
+      onChange={(percent) =>
+        onChange(eqEdited(eq, { modelAmount: percent / 100 }))
+      }
+      onCommit={onCommit}
+    />
+  );
+
+  // Cone protection, not tone. Rumble below hearing still costs real
+  // excursion, and the woofer spends it on nothing.
+  const subsonicDial = (
+    <LabelledKnob
+      place="eq.whole.subsonic"
+      label={t('dsp.eq.subsonic')}
+      value={eq.subsonicHz}
+      min={0}
+      max={40}
+      step={1}
+      unit="Hz"
+      defaultValue={0}
+      isDisabled={false}
+      // Below the clamp's floor there is no useful filter, so the dial
+      // steps straight from off to the lowest one worth having.
+      onChange={(hz) =>
+        onChange(eqEdited(eq, { subsonicHz: hz > 0 && hz < 10 ? 10 : hz }))
+      }
+      onCommit={onCommit}
+    />
+  );
+
+  // The only colour in the rack that filters cannot make: the body of
+  // the mix driven, at the same loudness. Zero is off and costs
+  // nothing; the stage is skipped entirely.
+  const fuzzDial = (
+    <LabelledKnob
+      place="eq.whole.saturation"
+      label={t('dsp.eq.saturation')}
+      value={Math.round(eq.fuzzAmount * 100)}
+      min={0}
+      max={100}
+      step={1}
+      unit="%"
+      defaultValue={0}
+      isDisabled={false}
+      onChange={(percent) =>
+        onChange(eqEdited(eq, { fuzzAmount: percent / 100 }))
+      }
+      onCommit={onCommit}
+    />
+  );
+
+  // The phase-cancellation fix. Bass out of phase between the two
+  // channels vanishes the moment they are summed, which is what a
+  // phone speaker does — this removes the part that can cancel and
+  // leaves the middle whole.
+  const monoBelowDial = (
+    <LabelledKnob
+      place="eq.whole.monoBelow"
+      label={t('dsp.eq.monoBelow')}
+      value={eq.monoBelowHz}
+      min={0}
+      max={300}
+      step={5}
+      unit="Hz"
+      defaultValue={0}
+      isDisabled={false}
+      onChange={(hz) =>
+        onChange(eqEdited(eq, { monoBelowHz: hz > 0 && hz < 40 ? 40 : hz }))
+      }
+      onCommit={onCommit}
+    />
+  );
+
+  const driveDial = (
+    <LabelledKnob
+      place="eq.dynamics.saturation"
+      label={t('dsp.eq.saturation')}
+      value={Math.round((band.drive ?? 0) * 100)}
+      min={0}
+      max={100}
+      step={1}
+      unit="%"
+      defaultValue={0}
+      isDisabled={active < 0 || !band.enabled}
+      onChange={(percent) => patchBand(active, { drive: percent / 100 })}
+      onCommit={onCommit}
+    />
+  );
+
+  const thresholdDial = (
+    <LabelledKnob
+      place="eq.dynamics.threshold"
+      label={t('dsp.eq.threshold')}
+      value={band.thresholdDb}
+      min={-60}
+      max={0}
+      step={0.5}
+      unit="dB"
+      defaultValue={fallback.thresholdDb}
+      // Live even while the band is static, because reaching for the
+      // threshold is asking for the band to react.
+      isDisabled={active < 0 || !band.enabled}
+      onChange={(thresholdDb) =>
+        patchBand(active, { thresholdDb, dynamic: true })
+      }
+      onCommit={onCommit}
+    />
+  );
+
+  const freqDial = (
+    <LabelledKnob
+      place="eq.band.freq"
+      label={t('dsp.eq.frequency')}
+      value={band.frequency}
+      min={20}
+      max={20_000}
+      step={1}
+      unit="Hz"
+      defaultValue={fallback.frequency}
+      isDisabled={active < 0 || !band.enabled}
+      onChange={(frequency) => patchBand(active, { frequency })}
+      onCommit={onCommit}
+    />
+  );
+
+  const gainDial = (
+    <LabelledKnob
+      place="eq.band.gain"
+      label={t('dsp.eq.gain')}
+      value={band.gainDb}
+      min={-24}
+      max={24}
+      step={0.1}
+      unit="dB"
+      defaultValue={0}
+      // Shown and inert rather than removed for a notch or a pass: a
+      // strip whose controls appear and vanish as the shape changes is
+      // one that jumps under the hand.
+      isDisabled={!band.enabled || isFlat}
+      onChange={(gainDb) => patchBand(active, { gainDb })}
+      onCommit={onCommit}
+    />
+  );
+
+  const qualityDial = (
+    <LabelledKnob
+      place="eq.band.q"
+      label={t('dsp.eq.quality')}
+      value={band.quality}
+      min={0.1}
+      max={18}
+      step={0.01}
+      unit="Q"
+      defaultValue={fallback.quality}
+      isDisabled={active < 0 || !band.enabled}
+      onChange={(quality) => patchBand(active, { quality })}
+      onCommit={onCommit}
+    />
+  );
+
+  const shape = (
+    <div className="dsp-eq-shape">
+      <span className="dsp-eq-field-label">{t('dsp.eq.shape')}</span>
+      <Dropdown
+        name={t('dsp.eq.shape')}
+        value={band.type}
+        isDisabled={active < 0 || !band.enabled}
+        options={BAND_TYPES.map(({ type, labelKey }) => ({
+          value: type,
+          label: t(labelKey),
+          display: (
+            <span className="dsp-shape-option">
+              <DspFilterShapeIcon type={type} />
+              {t(labelKey)}
+            </span>
+          ),
+        }))}
+        handleChange={(next: string) => {
+          patchBand(active, { type: next });
+          onCommit();
+        }}
+      />
+    </div>
+  );
+
+  const insert = (
+    <div className="dsp-eq-insert">
+      <button
+        type="button"
+        className="button small subtle"
+        disabled={eq.bands.length >= EQ_MAX_BAND_COUNT}
+        title={t('dsp.eq.addLeft')}
+        onClick={() => addBand(active, 'left')}
+      >
+        + ◀
+      </button>
+      <button
+        type="button"
+        className="button small subtle"
+        disabled={eq.bands.length >= EQ_MAX_BAND_COUNT}
+        title={t('dsp.eq.addRight')}
+        onClick={() => addBand(active, 'right')}
+      >
+        ▶ +
+      </button>
+    </div>
+  );
+
+  const toggleBand = () => {
+    patchBand(active, { enabled: !band.enabled });
+    onCommit();
+  };
+  const toggleDynamic = () => {
+    patchBand(active, { dynamic: !band.dynamic });
+    onCommit();
+  };
+
+  const picture = (
+    <>
       {/* The legend rides on the plot rather than under it: it names lines
           that are on screen right there, and a row beneath the graph put the
           answer a glance away from the question. It does not take the
@@ -262,90 +497,72 @@ const DspEqCard = ({ eq, sampleRate, onChange, onCommit }: IDspEqCardProps) => {
           onClose={() => setMenu(undefined)}
         />
       )}
+    </>
+  );
+
+  if (isArranged) {
+    return (
+      <>
+        {picture}
+        <DspEqModules
+          bandNumber={(active < 0 ? lastPicked.current : active) + 1}
+          shape={shape}
+          insert={insert}
+          dials={{
+            band: (
+              <>
+                {freqDial}
+                {gainDial}
+                {qualityDial}
+              </>
+            ),
+            dynamics: (
+              <>
+                {thresholdDial}
+                {driveDial}
+              </>
+            ),
+            whole: (
+              <>
+                {characterDial}
+                {subsonicDial}
+                {fuzzDial}
+                {monoBelowDial}
+              </>
+            ),
+          }}
+          bandSwitch={{
+            id: 'dsp-eq-band-on',
+            isOn: band.enabled,
+            isDisabled: active < 0,
+            label: t('dsp.eq.band'),
+            onToggle: toggleBand,
+          }}
+          dynamicSwitch={{
+            id: `dsp-eq-dynamic-${active}`,
+            isOn: band.dynamic,
+            isDisabled: active < 0 || !band.enabled || !eq.enabled,
+            label: t('dsp.eq.dynamic'),
+            onToggle: toggleDynamic,
+          }}
+        />
+      </>
+    );
+  }
+
+  return (
+    <div className="dsp-eq">
+      {picture}
 
       {/* Two deliberate rows with one centred axis: global controls and phase
           above, then the selected band's controls below. */}
       <div className="dsp-eq-bottom">
         <div className="dsp-eq-global-row">
           <div className="dsp-eq-global-controls">
-            {/* How much of the chosen character to apply. At zero every one of
-              them collapses to the plain cookbook, so this is the off switch
-              as well as the dial. */}
-            <LabelledKnob
-              place="eq.global.character"
-              label={t('dsp.eq.character')}
-              value={Math.round(eq.modelAmount * 100)}
-              min={0}
-              max={100}
-              step={1}
-              unit="%"
-              defaultValue={100}
-              isDisabled={eq.model === 'clean'}
-              onChange={(percent) =>
-                onChange(eqEdited(eq, { modelAmount: percent / 100 }))
-              }
-              onCommit={onCommit}
-            />
-            {/* Cone protection, not tone. Rumble below hearing still costs real
-              excursion, and the woofer spends it on nothing. */}
-            <LabelledKnob
-              place="eq.global.subsonic"
-              label={t('dsp.eq.subsonic')}
-              value={eq.subsonicHz}
-              min={0}
-              max={40}
-              step={1}
-              unit="Hz"
-              defaultValue={0}
-              isDisabled={false}
-              // Below the clamp's floor there is no useful filter, so the dial
-              // steps straight from off to the lowest one worth having.
-              onChange={(hz) =>
-                onChange(
-                  eqEdited(eq, { subsonicHz: hz > 0 && hz < 10 ? 10 : hz }),
-                )
-              }
-              onCommit={onCommit}
-            />
-            {/* The only colour in the rack that filters cannot make: the body of
-              the mix driven, at the same loudness. Zero is off and costs
-              nothing; the stage is skipped entirely. */}
-            <LabelledKnob
-              place="eq.global.saturation"
-              label={t('dsp.eq.saturation')}
-              value={Math.round(eq.fuzzAmount * 100)}
-              min={0}
-              max={100}
-              step={1}
-              unit="%"
-              defaultValue={0}
-              isDisabled={false}
-              onChange={(percent) =>
-                onChange(eqEdited(eq, { fuzzAmount: percent / 100 }))
-              }
-              onCommit={onCommit}
-            />
-            {/* The phase-cancellation fix. Bass out of phase between the two
-              channels vanishes the moment they are summed, which is what a
-              phone speaker does — this removes the part that can cancel and
-              leaves the middle whole. */}
-            <LabelledKnob
-              place="eq.global.monoBelow"
-              label={t('dsp.eq.monoBelow')}
-              value={eq.monoBelowHz}
-              min={0}
-              max={300}
-              step={5}
-              unit="Hz"
-              defaultValue={0}
-              isDisabled={false}
-              onChange={(hz) =>
-                onChange(
-                  eqEdited(eq, { monoBelowHz: hz > 0 && hz < 40 ? 40 : hz }),
-                )
-              }
-              onCommit={onCommit}
-            />
+            {characterDial}
+            {subsonicDial}
+            {fuzzDial}
+            {monoBelowDial}
           </div>
 
           <DspPhaseMeter />
@@ -355,157 +572,40 @@ const DspEqCard = ({ eq, sampleRate, onChange, onCommit }: IDspEqCardProps) => {
           {/* The band's own Saturation leads its controls, in the place Ivan
               marked for it (2026-12-15): what this band shapes, driven alone,
               beside the stage's dial. Zero drives nothing and costs nothing. */}
-          <div className="dsp-eq-band-drive">
-            <LabelledKnob
-              place="eq.band.saturation"
-              label={t('dsp.eq.saturation')}
-              value={Math.round((band.drive ?? 0) * 100)}
-              min={0}
-              max={100}
-              step={1}
-              unit="%"
-              defaultValue={0}
-              isDisabled={active < 0 || !band.enabled}
-              onChange={(percent) =>
-                patchBand(active, { drive: percent / 100 })
-              }
-              onCommit={onCommit}
-            />
-          </div>
+          <div className="dsp-eq-band-drive">{driveDial}</div>
 
           {/* Dynamics belongs to the selected band, so it leads that band's
               controls instead of appearing with the global tone controls. */}
           <div className="dsp-eq-dynamic">
-            <LabelledKnob
-              place="eq.band.threshold"
-              label={t('dsp.eq.threshold')}
-              value={band.thresholdDb}
-              min={-60}
-              max={0}
-              step={0.5}
-              unit="dB"
-              defaultValue={fallback.thresholdDb}
-              // Live even while the band is static, because reaching for the
-              // threshold is asking for the band to react.
-              isDisabled={active < 0 || !band.enabled}
-              onChange={(thresholdDb) =>
-                patchBand(active, { thresholdDb, dynamic: true })
-              }
-              onCommit={onCommit}
-            />
+            {thresholdDial}
             <DspDynamicReadout
               bandIndex={active}
               isDynamic={band.dynamic}
               isDisabled={active < 0 || !band.enabled}
               isRackEnabled={eq.enabled}
-              onToggle={() => {
-                patchBand(active, { dynamic: !band.dynamic });
-                onCommit();
-              }}
+              onToggle={toggleDynamic}
             />
           </div>
 
-          <div className="dsp-eq-shape">
-            <span className="dsp-eq-field-label">{t('dsp.eq.shape')}</span>
-            <Dropdown
-              name={t('dsp.eq.shape')}
-              value={band.type}
-              isDisabled={active < 0 || !band.enabled}
-              options={BAND_TYPES.map(({ type, labelKey }) => ({
-                value: type,
-                label: t(labelKey),
-                display: (
-                  <span className="dsp-shape-option">
-                    <DspFilterShapeIcon type={type} />
-                    {t(labelKey)}
-                  </span>
-                ),
-              }))}
-              handleChange={(next: string) => {
-                patchBand(active, { type: next });
-                onCommit();
-              }}
-            />
-          </div>
+          {shape}
 
           {/* The filter's three numbers wrap as one group, and so do the
               insert pair with the band's own switch: a narrow card breaks the
               strip between groups, never leaving a lone button on a line. */}
           <div className="dsp-eq-strip-dials">
-            <LabelledKnob
-              place="eq.band.freq"
-              label={t('dsp.eq.frequency')}
-              value={band.frequency}
-              min={20}
-              max={20_000}
-              step={1}
-              unit="Hz"
-              defaultValue={fallback.frequency}
-              isDisabled={active < 0 || !band.enabled}
-              onChange={(frequency) => patchBand(active, { frequency })}
-              onCommit={onCommit}
-            />
-            <LabelledKnob
-              place="eq.band.gain"
-              label={t('dsp.eq.gain')}
-              value={band.gainDb}
-              min={-24}
-              max={24}
-              step={0.1}
-              unit="dB"
-              defaultValue={0}
-              // Shown and inert rather than removed for a notch or a pass: a
-              // strip whose controls appear and vanish as the shape changes is
-              // one that jumps under the hand.
-              isDisabled={!band.enabled || isFlat}
-              onChange={(gainDb) => patchBand(active, { gainDb })}
-              onCommit={onCommit}
-            />
-            <LabelledKnob
-              place="eq.band.q"
-              label={t('dsp.eq.quality')}
-              value={band.quality}
-              min={0.1}
-              max={18}
-              step={0.01}
-              unit="Q"
-              defaultValue={fallback.quality}
-              isDisabled={active < 0 || !band.enabled}
-              onChange={(quality) => patchBand(active, { quality })}
-              onCommit={onCommit}
-            />
+            {freqDial}
+            {gainDial}
+            {qualityDial}
           </div>
 
           <div className="dsp-eq-strip-actions">
-            <div className="dsp-eq-insert">
-              <button
-                type="button"
-                className="button small subtle"
-                disabled={eq.bands.length >= EQ_MAX_BAND_COUNT}
-                title={t('dsp.eq.addLeft')}
-                onClick={() => addBand(active, 'left')}
-              >
-                + ◀
-              </button>
-              <button
-                type="button"
-                className="button small subtle"
-                disabled={eq.bands.length >= EQ_MAX_BAND_COUNT}
-                title={t('dsp.eq.addRight')}
-                onClick={() => addBand(active, 'right')}
-              >
-                ▶ +
-              </button>
-            </div>
+            {insert}
 
             <button
               type="button"
               className={`button small${band.enabled ? '' : ' subtle'}`}
               aria-pressed={band.enabled}
-              onClick={() => {
-                patchBand(active, { enabled: !band.enabled });
-                onCommit();
-              }}
+              onClick={toggleBand}
             >
               {band.enabled ? t('dsp.enabled') : t('dsp.eq.bandOff')}
             </button>
