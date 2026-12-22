@@ -94,6 +94,10 @@ describe('the floors', () => {
       width: WINDOW_MIN_WIDTH,
       height: WINDOW_MIN_HEIGHT,
     });
+    // A 4K screen's work area: the floor grows with what the app is drawn at.
+    const large = appMinimumSize({ width: 3840, height: 2112 });
+    expect(large.width / large.height).toBeCloseTo(1024 / 800, 2);
+    expect(large.width).toBeGreaterThan(1400);
     expect(appMinimumSize({ width: 910, height: 480 })).toEqual({
       width: 910,
       height: 480,
