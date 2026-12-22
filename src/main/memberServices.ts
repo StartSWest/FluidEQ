@@ -21,7 +21,7 @@ import { app, BrowserWindow } from 'electron';
 import log from 'electron-log';
 import fs from 'fs';
 import path from 'path';
-import { premiumLookId, type IScenePack } from '../common/scenePacks';
+import { premiumLookId } from '../common/scenePacks';
 import { ACCOUNT_CONFIG } from '../common/accountConfig';
 import type { TAudioEngine } from '../common/audioEngine';
 import { createEngineCount } from './account/engineCount';
@@ -80,11 +80,15 @@ import {
   type IStudioSkill,
 } from './studioChat/studioSkills';
 import { markNotesPublished, stripStoredBrief } from './ipc/studioNotes';
+import { createHeldPublications } from './memberScenes/heldPublications';
 import {
   createPublishedAdoption,
-  isHeldPublication,
+  sceneSha256,
 } from './memberScenes/publishedAdoption';
-import { createPublishedRecords } from './memberScenes/publishedRecords';
+import {
+  createPublicationRecorder,
+  createPublishedRecords,
+} from './memberScenes/publishedRecords';
 import { sceneIdOf } from './studioChat/noteDue';
 import { chatLauncherFor } from './studioChat/chatRelayClient';
 import registerFluidWallpapersIpc from './fluidWallpapers/register';
@@ -326,28 +330,15 @@ const registerMemberServices = ({
   // in the looks — never a copy kept from the bench, which is the project
   // as it stood, sent or not (`isHeldPublication`). Read only once the
   // Studio asks, after both exist.
+  const heldPublications = createHeldPublications({
+    official: () => scenePacksIpc.store,
+    member: () => memberScenesIpc.store,
+    accountId: () => accountIpc.session.state().identity?.id,
+  });
   const publishedAdoption = createPublishedAdoption({
     records: publishedRecords,
-    // A held copy is decrypted and verified only once its kept summary
-    // names the version asked for: each is a whole scene.
-    heldOf: (sceneId, version) => {
-      const me = accountIpc.session.state().identity?.id;
-      const official =
-        scenePacksIpc.store.newestVersion(sceneId) === version
-          ? scenePacksIpc.store.load(sceneId)
-          : undefined;
-      const member =
-        me &&
-        memberScenesIpc.store
-          .list()
-          .some((scene) => isHeldPublication(scene, me, sceneId, version))
-          ? memberScenesIpc.store.load(me, sceneId)
-          : undefined;
-      return [official, member].filter(
-        (pack): pack is IScenePack =>
-          pack !== undefined && pack.version === version,
-      );
-    },
+    heldOf: heldPublications.heldOf,
+    keptFromBench: heldPublications.keptFromBench,
     differsFile: path.join(userDataDir, 'studio-published-checked.json'),
     logger: log,
   });
@@ -627,12 +618,27 @@ const registerMemberServices = ({
     activeKind: memberScenesIpc.activeKind,
     mayPublishActive: memberScenesIpc.mayUseActive,
     onTermsAgreed: plusTermsNoticeIpc.agreed,
-    // The update note went out with this version: taken from the notes, and
-    // the notes stamped with the moment, first, so the folder recorded is
-    // the folder as it now stays.
-    recordPublished: (folder, sceneId, version) => {
-      markNotesPublished(folder, Date.now());
-      publishedRecords.record(folder, sceneId, version);
+    // The update note went out with this version: taken from the notes too.
+    recordPublished: createPublicationRecorder({
+      records: publishedRecords,
+      hashOfScene: sceneSha256,
+      stampNotes: (folder) => {
+        markNotesPublished(folder, Date.now());
+      },
+      askAgain: () => memberScenesIpc.publishedMayHaveChanged(),
+    }),
+    onPublishedRead: (folder, pack) => {
+      publishedAdoption
+        .settle(folder, pack)
+        .then((moved) => {
+          if (moved) {
+            memberScenesIpc.publishedMayHaveChanged();
+          }
+          return undefined;
+        })
+        .catch((error: unknown) =>
+          log.warn('A published scene could not be compared', error),
+        );
     },
     onMine: (scenes) => {
       scenes.forEach(({ sceneId, updatedAt }) => {

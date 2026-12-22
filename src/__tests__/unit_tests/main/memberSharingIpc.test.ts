@@ -350,7 +350,10 @@ describe('opening a scene file', () => {
       'member-scenes-import',
     );
     expect(outcome).toMatchObject({ ok: true, own: true });
-    expect(store.list()).toMatchObject([{ authorId: ME, own: true }]);
+    // Kept as the bench's: an export says nothing of what was published.
+    expect(store.list()).toMatchObject([
+      { authorId: ME, own: true, fromBench: true },
+    ]);
     registration.dispose();
   });
 

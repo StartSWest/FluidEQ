@@ -36,6 +36,7 @@ import * as projects from '../../../main/memberScenes/project';
 import { previewPackSha256 } from '../../../main/plus/scenePreviewApi';
 import type { IScenePreviewUpload } from '../../../common/scenePreviewMedia';
 import { writeProjectSettings } from '../../../main/memberScenes/projectSettings';
+import { folderFingerprint } from '../../../main/memberScenes/publishedRecords';
 import { readAgreedTerms } from '../../../main/memberScenes/termsAgreement';
 import type { IGalleryAccess } from '../../../main/plus/galleryAccess';
 import {
@@ -160,7 +161,7 @@ const setup = (
   onTermsAgreed?: (version: number) => void,
   more: Pick<
     Parameters<typeof registerPlusPublishingIpc>[0],
-    'logger' | 'refreshOwnCopy' | 'activeKind'
+    'logger' | 'refreshOwnCopy' | 'activeKind' | 'onPublishedRead'
   > = {},
 ) =>
   registerPlusPublishingIpc({
@@ -431,7 +432,8 @@ describe('what the open project was published as', () => {
         ],
       }),
     );
-    setup();
+    const onPublishedRead = jest.fn();
+    setup(undefined, { onPublishedRead });
     const outcome = await invoke<Promise<TPublishedSettingsOutcome>>(
       'studio-published-settings',
     );
@@ -442,6 +444,11 @@ describe('what the open project was published as', () => {
         settings: { params: { glow: 0.2 }, ambient: {} },
       },
     });
+    // The same signed copy settles the project's Published mark.
+    expect(onPublishedRead).toHaveBeenCalledWith(
+      folder,
+      expect.objectContaining({ id: 'my-first-scene', version: 5 }),
+    );
   });
 
   it('says a scene that has never been published, which is not a failure', async () => {
@@ -682,8 +689,11 @@ describe('publishing from the Studio', () => {
     // What the folder holds is what went out, under the version it went at.
     expect(recordPublished).toHaveBeenCalledWith(
       folder,
-      'my-first-scene',
-      (publishRequest()?.body.pack as { version: number }).version,
+      expect.objectContaining({
+        id: 'my-first-scene',
+        version: (publishRequest()?.body.pack as { version: number }).version,
+      }),
+      folderFingerprint(folder as string),
     );
   });
 

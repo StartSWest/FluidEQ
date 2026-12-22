@@ -8,6 +8,7 @@ import { createHash } from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import { PREVIEW_FILE } from '../../common/memberScenes';
+import type { IScenePack } from '../../common/scenePacks';
 import writeFileAtomically from '../atomicWrite';
 
 /**
@@ -30,8 +31,25 @@ import writeFileAtomically from '../atomicWrite';
 export interface IPublishedRecord {
   sceneId: string;
   version: number;
-  /** The folder's files, by path, size and time written, at that moment. */
+  /**
+   * The folder's files, by path, size and time written, at that moment;
+   * empty when the folder did not hold that version then.
+   */
   fingerprint: string;
+  /**
+   * The scene itself as it went out (`sceneSha256`): what the folder is
+   * compared with once a file in it moved, and what makes the record certain.
+   * Absent from a record made before 2026-12-21. FluidWallpapers' records
+   * name it the same.
+   */
+  packSha256?: string;
+}
+
+/** What is known of the scene a record is made for. */
+export interface IRecordedScene {
+  packSha256?: string;
+  /** False when the folder is known to hold something else by now. */
+  isHeld?: boolean;
 }
 
 export interface IProjectPublished {
@@ -131,6 +149,8 @@ export const readFolderFingerprint = async (
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
+const SHA256 = /^[0-9a-f]{64}$/;
+
 const readRecord = (raw: unknown): IPublishedRecord | undefined =>
   isRecord(raw) &&
   typeof raw.sceneId === 'string' &&
@@ -141,6 +161,9 @@ const readRecord = (raw: unknown): IPublishedRecord | undefined =>
         sceneId: raw.sceneId,
         version: raw.version,
         fingerprint: raw.fingerprint,
+        ...(typeof raw.packSha256 === 'string' && SHA256.test(raw.packSha256)
+          ? { packSha256: raw.packSha256 }
+          : {}),
       }
     : undefined;
 
@@ -172,28 +195,51 @@ export const createPublishedRecords = (
     }
   };
   let records = read();
+  const keep = () => {
+    try {
+      writeFileAtomically(file, JSON.stringify(records), 0o600);
+    } catch (error) {
+      logger?.warn(`The published folder could not be kept: ${String(error)}`);
+    }
+  };
 
   return {
     /**
-     * A version just went out from this folder: what it holds now is it.
-     * Never throws: the publication stands whether or not this is kept.
+     * A version went out from this folder: what it holds now is it, unless
+     * `isHeld` says otherwise. Never throws: the publication stands whether
+     * or not this is kept.
      */
-    record: (folder: string, sceneId: string, version: number) => {
-      const fingerprint = folderFingerprint(folder);
-      if (!fingerprint) {
+    record: (
+      folder: string,
+      sceneId: string,
+      version: number,
+      { packSha256, isHeld = true }: IRecordedScene = {},
+    ) => {
+      const fingerprint = isHeld ? folderFingerprint(folder) : '';
+      if (fingerprint === undefined) {
         return;
       }
       records = {
         ...records,
-        [folderKey(folder)]: { sceneId, version, fingerprint },
+        [folderKey(folder)]: {
+          sceneId,
+          version,
+          fingerprint,
+          ...(packSha256 ? { packSha256 } : {}),
+        },
       };
-      try {
-        writeFileAtomically(file, JSON.stringify(records), 0o600);
-      } catch (error) {
-        logger?.warn(
-          `The published folder could not be kept: ${String(error)}`,
-        );
-      }
+      keep();
+    },
+
+    /** The record itself, as kept. */
+    of: (folder: string): IPublishedRecord | undefined =>
+      records[folderKey(folder)],
+
+    /** Takes back a record that cannot be stood by. */
+    forget: (folder: string) => {
+      const { [folderKey(folder)]: _gone, ...rest } = records;
+      records = rest;
+      keep();
     },
 
     /** Whether a version of the scene in this folder went out, as known here. */
@@ -222,5 +268,45 @@ export const createPublishedRecords = (
     },
   };
 };
+
+/**
+ * A scene just went out from `folder`: the pack exactly as sent, and the
+ * folder's fingerprint as it was read for it.
+ */
+export type TRecordPublished = (
+  folder: string,
+  pack: IScenePack,
+  fingerprint: string | undefined,
+) => void;
+
+/**
+ * Records a publication. The notes are stamped with the moment first, so the
+ * folder recorded is the folder as it now stays; a folder written while the
+ * scene was being sent does not hold what went out, and is asked about again.
+ */
+export const createPublicationRecorder =
+  ({
+    records,
+    hashOfScene,
+    stampNotes,
+    askAgain,
+  }: {
+    records: Pick<TPublishedRecords, 'record'>;
+    hashOfScene: (pack: IScenePack) => string | undefined;
+    stampNotes: (folder: string) => void;
+    askAgain: () => void;
+  }): TRecordPublished =>
+  (folder, pack, fingerprint) => {
+    const isHeld =
+      fingerprint !== undefined && folderFingerprint(folder) === fingerprint;
+    stampNotes(folder);
+    records.record(folder, pack.id, pack.version, {
+      packSha256: hashOfScene(pack),
+      isHeld,
+    });
+    if (!isHeld) {
+      askAgain();
+    }
+  };
 
 export type TPublishedRecords = ReturnType<typeof createPublishedRecords>;

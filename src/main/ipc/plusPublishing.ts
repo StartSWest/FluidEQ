@@ -7,6 +7,7 @@ import {
 } from '../../common/sceneSettings';
 import type { IScenePack } from '../../common/scenePacks';
 import { readProject } from '../memberScenes/project';
+import type { TRecordPublished } from '../memberScenes/publishedRecords';
 import { openMemberEnvelope } from '../memberScenes/sharing';
 import {
   fetchEnvelope,
@@ -126,7 +127,13 @@ export interface IPlusPublishingIpcDeps {
    * A version went out from this folder: what the folder holds is it
    * (`publishedRecords.ts`), for the project list's Published mark.
    */
-  recordPublished?: (folder: string, sceneId: string, version: number) => void;
+  recordPublished?: TRecordPublished;
+  /**
+   * The gallery's own copy of the open project's scene, its signature
+   * checked: what settles whether the folder still holds it
+   * (`publishedAdoption.ts`).
+   */
+  onPublishedRead?: (folder: string, pack: IScenePack) => void;
   /** The member's scenes in the gallery, as the gallery just said. */
   onMine?: (scenes: readonly IPublishedScene[]) => void;
   /** This computer's copies fetched now (`studioPublish.ts`). */
@@ -151,6 +158,7 @@ export const registerPlusPublishingIpc = ({
   onTermsAgreed,
   onPublished,
   recordPublished,
+  onPublishedRead,
   onMine,
   refreshOwnCopy,
   logger,
@@ -254,6 +262,7 @@ export const registerPlusPublishingIpc = ({
       ) {
         return { ok: false };
       }
+      onPublishedRead?.(folder, payload.pack);
       return {
         ok: true,
         published: {

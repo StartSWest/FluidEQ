@@ -327,8 +327,10 @@ export const registerMemberSharingIpc = ({
     try {
       // Somebody moving their own work to a new computer gets it back as
       // their own: a look of theirs, and below, a project again.
+      // Kept as the bench's: an export signs the project as it stands,
+      // published or not, so the file never says the scene went out.
       if (own) {
-        store.save(me, pack);
+        store.save(me, pack, { fromBench: true });
       } else {
         store.saveImported(read.envelope);
       }

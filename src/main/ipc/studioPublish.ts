@@ -29,6 +29,10 @@ import {
 } from '../plus/scenePreviewApi';
 import { readProject } from '../memberScenes/project';
 import { setPublishedVersion } from '../memberScenes/projectVersion';
+import {
+  readFolderFingerprint,
+  type TRecordPublished,
+} from '../memberScenes/publishedRecords';
 import { writeAgreedTerms } from '../memberScenes/termsAgreement';
 import {
   isCardPicture,
@@ -73,7 +77,7 @@ export interface IStudioPublishDeps {
   /** A publication landed: who published, and the pack exactly as it went out. */
   onPublished?: (author: string, pack: IScenePack) => void;
   /** A version went out from this folder (`publishedRecords.ts`). */
-  recordPublished?: (folder: string, sceneId: string, version: number) => void;
+  recordPublished?: TRecordPublished;
   /**
    * Fetches this computer's copies of the scenes it holds from the gallery
    * now; true once `sceneId` is held at `version`. One of FluidEQ's own
@@ -378,6 +382,9 @@ export const registerStudioPublish = ({
       if ((await setPublishedVersion(folder, held)) === 'failed') {
         return { ok: false, reason: 'no-build' };
       }
+      // The folder as what goes out is read from it: a file written while it
+      // is being sent is a change made since, never part of it.
+      const fingerprint = await readFolderFingerprint(folder);
       const raised = await readProject(folder);
       if (!raised.ok || raised.pack.id !== sceneId) {
         return { ok: false, reason: 'no-build' };
@@ -428,7 +435,7 @@ export const registerStudioPublish = ({
         writeAgreedTerms(userDataDir, me, termsVersion);
         // What the folder holds is what went out; before the Studio is
         // told of the publication below, so the list says so at once.
-        recordPublished?.(folder, raised.pack.id, raised.pack.version);
+        recordPublished?.(folder, raised.pack, fingerprint);
         // The completion belongs to the original author; a new account must
         // not adopt its agreement through the current-account callback.
         if (access.accountId() === me) {

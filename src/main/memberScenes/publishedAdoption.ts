@@ -4,6 +4,7 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
+import { createHash } from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import {
@@ -19,7 +20,7 @@ import {
   readFolderFingerprint,
   type TPublishedRecords,
 } from './publishedRecords';
-import type { IMemberSceneSummary } from './store';
+import type { IHeldPublication } from './heldPublications';
 
 /**
  * A project published before this computer kept a record of it, recognised
@@ -39,32 +40,17 @@ import type { IMemberSceneSummary } from './store';
  * (`canonicalPreviewPayload`: comments and a world's editor-only node names
  * do not count) after the same parse a held copy went through, so a field the
  * parse settles one way on one side cannot differ on the other.
+ *
+ * A record is only as good as what it was made from. One made as a version
+ * went out, or from a signed copy of it, keeps the scene's hash and is
+ * certain: a scene changed and put back is published again. One made by 3.0
+ * may hold a scene that never went out: a setting let go of in the Studio
+ * keeps the scene in the looks too, and 3.0 took that copy for the
+ * publication, so a changed scene read as published from the next switch of
+ * scene on (a maker's report, 2026-12-21). Such a record is not stood by
+ * while the looks hold a copy from the bench; the gallery's own copy, which
+ * the Studio reads as the project opens, then settles it (`settle`).
  */
-
-/**
- * Whether a copy in the member's looks is one of their publications, held
- * here: their own, of this scene at this version, and NOT kept from the
- * bench. A copy kept from the Studio project ("Add to my looks", Play on the
- * graph, a setting saved) is the project as it stood, published or not; read
- * as a publication, a scene that never reached the server was recorded as
- * "version 1 as published" the moment its maker added it to their looks
- * (a tester's 3.0, 2026-12-20: nothing of the scene on the server, and the
- * log saying it was out).
- */
-export const isHeldPublication = (
-  scene: Pick<
-    IMemberSceneSummary,
-    'own' | 'authorId' | 'packId' | 'version' | 'fromBench'
-  >,
-  me: string,
-  sceneId: string,
-  version: number,
-): boolean =>
-  scene.own &&
-  scene.fromBench !== true &&
-  scene.authorId === me &&
-  scene.packId === sceneId &&
-  scene.version === version;
 
 interface IPublishedAdoptionDeps {
   records: TPublishedRecords;
@@ -73,7 +59,9 @@ interface IPublishedAdoptionDeps {
    * may have published it: only the newest of each is looked at, and only
    * read whole once its version is the one asked for.
    */
-  heldOf: (sceneId: string, version: number) => readonly IScenePack[];
+  heldOf: (sceneId: string, version: number) => readonly IHeldPublication[];
+  /** Whether the member's own copy of it came from their bench. */
+  keptFromBench?: (sceneId: string, version: number) => boolean;
   /**
    * Where the folders compared and found to differ are kept, so a scene
    * edited since it went out is read whole once, not at every launch.
@@ -144,10 +132,27 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 const sceneOf = (pack: IScenePack) => {
   try {
     const parsed = parseScenePackPayload(JSON.stringify(storedScenePack(pack)));
-    return parsed ? canonicalPreviewPayload(parsed) : undefined;
+    return parsed
+      ? canonicalPreviewPayload(storedScenePack(parsed))
+      : undefined;
   } catch {
     return undefined;
   }
+};
+
+const sha256 = (text: string) =>
+  createHash('sha256').update(text).digest('hex');
+
+/**
+ * A scene as it is compared, as one hash; undefined if unreadable. The very
+ * hash its preview clip is stamped with (`previewPackSha256`), which is what
+ * FluidWallpapers compares a project it takes over with: over the parsed
+ * form instead, whose controls and window colours are laid out otherwise,
+ * every untouched project would read as changed there.
+ */
+export const sceneSha256 = (pack: IScenePack): string | undefined => {
+  const scene = sceneOf(pack);
+  return scene === undefined ? undefined : sha256(scene);
 };
 
 /**
@@ -171,6 +176,7 @@ const partsApart = (scene: string, copy: string | undefined) => {
 export const createPublishedAdoption = ({
   records,
   heldOf,
+  keptFromBench = () => false,
   differsFile,
   readPack = readPackOf,
   logger,
@@ -197,66 +203,170 @@ export const createPublishedAdoption = ({
     }
   };
 
+  /** The folder's scene, read whole; undefined when a save landed mid-read. */
+  const readScene = async (folder: string, sceneId: string, before: string) => {
+    const pack = await readPack(folder);
+    const scene = pack && pack.id === sceneId ? sceneOf(pack) : undefined;
+    // What was read must still be what the folder holds: a record would
+    // otherwise keep a fingerprint the scene compared never had.
+    return (await readFolderFingerprint(folder)) === before ? scene : undefined;
+  };
+
+  const differsNow = (key: string, fingerprint: string) => {
+    differs.set(key, fingerprint);
+    keepDiffers();
+  };
+  const differsNoMore = (key: string) => {
+    if (differs.delete(key)) {
+      keepDiffers();
+    }
+  };
+
   const adoptOne = async (folder: string): Promise<boolean> => {
     const head = await headOf(folder);
     if (!head) {
       return false;
     }
-    const known = await records.stateOf(folder);
-    if (
-      known?.sceneId === head.id &&
-      known.version === head.version &&
-      known.unchanged
-    ) {
+    const kept = records.of(folder);
+    const one =
+      kept?.sceneId === head.id && kept.version === head.version
+        ? kept
+        : undefined;
+    const isMarked =
+      one !== undefined && (await records.stateOf(folder))?.unchanged === true;
+    const isDoubted =
+      isMarked &&
+      one.packSha256 === undefined &&
+      keptFromBench(head.id, head.version);
+    if (isMarked && !isDoubted) {
       return false;
     }
     const key = folderKey(folder);
     const before = await readFolderFingerprint(folder);
-    if (!before || differs.get(key) === before) {
-      return false;
-    }
-    const held = heldOf(head.id, head.version);
-    if (held.length === 0) {
-      return false;
-    }
-    const pack = await readPack(folder);
-    const scene = pack && pack.id === head.id ? sceneOf(pack) : undefined;
-    const copies = held.map(sceneOf);
-    // What was read must still be what the folder holds: a save landing
-    // mid-read would record a fingerprint the scene compared never had.
+    // A version that went out meanwhile has a record of its own, made at
+    // once and never waiting its turn: what was read here is about the last.
     if (
-      scene === undefined ||
-      (await readFolderFingerprint(folder)) !== before ||
-      !copies.includes(scene)
+      !before ||
+      records.of(folder) !== kept ||
+      (!isDoubted && differs.get(key) === before)
     ) {
-      if (scene !== undefined) {
+      return false;
+    }
+    const proof = one?.packSha256;
+    const held = proof ? [] : heldOf(head.id, head.version);
+    if (!proof && held.length === 0) {
+      if (isDoubted) {
+        records.forget(folder);
         logger?.info(
-          `The Studio's ${head.id} differs from version ${head.version} as published: ${partsApart(scene, copies[0])}.`,
+          `The Studio cannot say ${head.id} is version ${head.version} as published until the gallery is read.`,
         );
       }
-      differs.set(key, before);
-      keepDiffers();
+      return isDoubted;
+    }
+    const scene = await readScene(folder, head.id, before);
+    if (scene === undefined) {
+      if (!isDoubted) {
+        differsNow(key, before);
+      }
       return false;
     }
-    if (differs.delete(key)) {
-      keepDiffers();
+    const copies = held.map(({ pack, signed }) => ({
+      copy: sceneOf(pack),
+      signed,
+    }));
+    const isSame = proof
+      ? sha256(scene) === proof
+      : copies.some(({ copy }) => copy === scene);
+    // A record is certain once a signed copy of the version stands behind it.
+    const signedCopy = copies.find(({ signed }) => signed)?.copy;
+    const packSha256 =
+      proof ?? (signedCopy === undefined ? undefined : sha256(signedCopy));
+    if (!isSame) {
+      logger?.info(
+        `The Studio's ${head.id} differs from version ${head.version} as published${
+          proof ? '' : `: ${partsApart(scene, copies[0]?.copy)}`
+        }.`,
+      );
+      differsNow(key, before);
+      if (isDoubted) {
+        records.record(folder, head.id, head.version, {
+          packSha256,
+          isHeld: false,
+        });
+      }
+      return isDoubted;
     }
-    records.record(folder, head.id, head.version);
+    differsNoMore(key);
+    records.record(folder, head.id, head.version, { packSha256 });
     logger?.info(
       `The Studio's ${head.id} is version ${head.version} as published.`,
     );
     return true;
   };
 
+  const settleOne = async (
+    folder: string,
+    published: IScenePack,
+  ): Promise<boolean> => {
+    const head = await headOf(folder);
+    const kept = records.of(folder);
+    if (
+      head?.id !== published.id ||
+      head.version !== published.version ||
+      // Certain already: a version's content never changes once it is out.
+      (kept?.packSha256 !== undefined &&
+        kept.sceneId === published.id &&
+        kept.version === published.version)
+    ) {
+      return false;
+    }
+    const packSha256 = sceneSha256(published);
+    const before = await readFolderFingerprint(folder);
+    if (!packSha256 || !before) {
+      return false;
+    }
+    const scene = await readScene(folder, head.id, before);
+    if (records.of(folder) !== kept) {
+      return false;
+    }
+    const isHeld = scene !== undefined && sha256(scene) === packSha256;
+    records.record(folder, head.id, head.version, { packSha256, isHeld });
+    differsNoMore(folderKey(folder));
+    logger?.info(
+      `The Studio's ${head.id} ${isHeld ? 'is' : 'differs from'} version ${head.version} as the gallery has it.`,
+    );
+    return true;
+  };
+
+  /**
+   * One at a time: the list's pass and the gallery's answer land together as
+   * a project opens, and a pass that read the record before the answer would
+   * take back what the answer had just settled.
+   */
+  let turn: Promise<unknown> = Promise.resolve();
+  const inTurn = <T>(work: () => Promise<T>): Promise<T> => {
+    const next = turn.then(work);
+    turn = next.catch(() => undefined);
+    return next;
+  };
+
   return {
     /**
-     * Records every folder that holds a publication held here; true when
-     * one was. One folder at a time: each read is a whole scene.
+     * Records every folder that holds a publication held here; true when a
+     * record moved. One folder at a time: each read is a whole scene.
      */
     adopt: (folders: readonly string[]): Promise<boolean> =>
-      folders.reduce<Promise<boolean>>(async (sofar, folder) => {
-        const any = await sofar;
-        return (await adoptOne(folder)) || any;
-      }, Promise.resolve(false)),
+      inTurn(() =>
+        folders.reduce<Promise<boolean>>(async (sofar, folder) => {
+          const any = await sofar;
+          return (await adoptOne(folder)) || any;
+        }, Promise.resolve(false)),
+      ),
+    /**
+     * The gallery's own copy of the open project's scene, its signature
+     * checked, compared with the folder; true when the record moved.
+     */
+    settle: (folder: string, published: IScenePack): Promise<boolean> =>
+      inTurn(() => settleOne(folder, published)),
   };
 };
