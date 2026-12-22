@@ -97,6 +97,8 @@ import { getWindowLocale } from './utils/windowLocale';
 import { rainbowGradientStops, useRainbowStops } from './utils/rainbowPalette';
 import paintFlatMeter from './waveformFlatPaint';
 import paintWaveArt from './waveformArt';
+import paintWaveStrip from './waveformStrip';
+import { advanceStrip, createStripState } from './waveStripReading';
 import { watchArtImages } from './store/artImages';
 import { BODY_TINT, LIGHT_BODY_TINT } from './waveformFlatKit';
 import { type IRecorderView, createRecorderView } from './waveformRecorderView';
@@ -396,6 +398,8 @@ const WaveformVisualizer = ({ overlay }: IWaveformVisualizerProps) => {
   // What the styles remember between frames (`waveformFlatState.ts`), and how
   // long since the last moment was kept.
   const flatStateRef = useRef(createFlatMeterState());
+  // What a worn pack's strip remembers (`waveStripReading.ts`).
+  const stripStateRef = useRef(createStripState());
   const sinceHistoryRef = useRef({ value: 0 });
   // The recorder (`waveformRecorderView.ts`), which keeps the music it has
   // drawn, and the loudness figure it writes.
@@ -606,7 +610,8 @@ const WaveformVisualizer = ({ overlay }: IWaveformVisualizerProps) => {
     // last 8px of a 28px stage (Ivan, 2026-12-16, Bauhaus's wave a thin
     // strip with the music playing: "fix the height").
     const wornWaveNow = wornWaveRef.current;
-    if (wornWaveNow?.recipe.art) {
+    if (wornWaveNow?.recipe.strip || wornWaveNow?.recipe.art) {
+      const { strip, art } = wornWaveNow.recipe;
       const meterTop = FULL_HEIGHT_STYLES.has(styleRef.current)
         ? pane.y + sizeRef.current.meterOffset
         : pane.y;
@@ -616,10 +621,9 @@ const WaveformVisualizer = ({ overlay }: IWaveformVisualizerProps) => {
       } else if (isPausedRef.current) {
         stateInk = PAUSED_STROKE;
       }
-      paintWaveArt({
+      const drawn = {
         context,
         worn: wornWaveNow,
-        art: wornWaveNow.recipe.art,
         isLight: isLightWindow,
         box: {
           x: pane.x,
@@ -627,10 +631,27 @@ const WaveformVisualizer = ({ overlay }: IWaveformVisualizerProps) => {
           width: pane.width,
           height: Math.max(1, pane.y + pane.height - meterTop),
         },
-        wave: smoothed,
-        bands,
         stateInk,
-      });
+      };
+      // The pack's materials where it brings them, its figures otherwise.
+      if (strip) {
+        const isStripMoving = advanceStrip(
+          stripStateRef.current,
+          strip.reading,
+          { bands, wave: smoothed },
+          isPausedRef.current ? 0 : deltaMs,
+        );
+        paintWaveStrip({
+          ...drawn,
+          strip,
+          state: stripStateRef.current,
+          ratio,
+        });
+        return moving || isStripMoving;
+      }
+      if (art) {
+        paintWaveArt({ ...drawn, art, wave: smoothed, bands });
+      }
       return moving;
     }
 
