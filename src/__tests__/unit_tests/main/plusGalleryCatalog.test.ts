@@ -274,7 +274,7 @@ it('shows a picture asked without a revision from disk, by the revision the cata
     1,
     revision,
   );
-  expect(seen).toMatch(/^data:image\/webp;base64,/);
+  expect(seen).toMatch(/^fluideq-media:\/\/picture\/gallery-/);
   // A later session, asking as the graph's scene list does: no revision.
   handlers.clear();
   asked = [];

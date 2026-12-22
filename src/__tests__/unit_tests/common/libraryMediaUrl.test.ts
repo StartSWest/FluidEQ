@@ -17,6 +17,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 import {
+  keptPictureUrl,
   libraryMediaUrl,
   librarySizedArtUrl,
   parseLibraryMediaUrl,
@@ -34,7 +35,29 @@ describe('the media URL the renderer is handed', () => {
     });
   });
 
-  it('refuses anything that is not one of those two shapes', () => {
+  it('names a kept picture by its shelf and its file, and nothing beside them', () => {
+    const name = '0f'.repeat(32);
+    expect(parseLibraryMediaUrl(keptPictureUrl('gallery', name))).toEqual({
+      kind: 'picture',
+      shelf: 'gallery',
+      id: name,
+    });
+    expect(parseLibraryMediaUrl(keptPictureUrl('looks', name))).toEqual({
+      kind: 'picture',
+      shelf: 'looks',
+      id: name,
+    });
+    // A shelf there is not, a name that is not a whole hash, a way out.
+    [
+      `fluideq-media://picture/library-${name}`,
+      `fluideq-media://picture/gallery-${name.slice(2)}`,
+      `fluideq-media://picture/gallery-${name}.webp`,
+      `fluideq-media://picture/gallery-${name}?size=small`,
+      'fluideq-media://picture/gallery-../../secret',
+    ].forEach((url) => expect(parseLibraryMediaUrl(url)).toBeUndefined());
+  });
+
+  it('refuses anything that is not one of those shapes', () => {
     // Everything this scheme will ever serve is addressed by an id. A URL
     // carrying a path is not a request it can answer.
     expect(

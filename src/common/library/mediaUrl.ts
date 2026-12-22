@@ -48,6 +48,15 @@ export const librarySizedArtUrl = (id: string, size: TCoverSize): string =>
   `${LIBRARY_MEDIA_SCHEME}://art/${id}?size=${size}`;
 
 /**
+ * The pictures main keeps on disk for the gallery and the Store
+ * (`main/plus/keptPictures.ts`): which of the two, and the file's own name.
+ */
+export type TPictureShelf = 'gallery' | 'looks';
+
+export const keptPictureUrl = (shelf: TPictureShelf, name: string): string =>
+  `${LIBRARY_MEDIA_SCHEME}://picture/${shelf}-${name}`;
+
+/**
  * Ids only, and never a path.
  *
  * The host carries the kind and the single path segment carries the id, which
@@ -61,7 +70,17 @@ export const parseLibraryMediaUrl = (
 ):
   | { kind: 'track'; id: string }
   | { kind: 'art'; id: string; size?: TCoverSize }
+  | { kind: 'picture'; shelf: TPictureShelf; id: string }
   | undefined => {
+  const picture =
+    /^fluideq-media:\/\/picture\/(gallery|looks)-([0-9a-f]{64})$/.exec(url);
+  if (picture) {
+    return {
+      kind: 'picture',
+      shelf: picture[1] === 'looks' ? 'looks' : 'gallery',
+      id: picture[2],
+    };
+  }
   const match =
     /^fluideq-media:\/\/(track|art)\/([0-9a-f]{6,64})(?:\?size=(small|medium))?$/.exec(
       url,

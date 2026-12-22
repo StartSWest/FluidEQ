@@ -24,6 +24,8 @@ This file tests a main-process protocol handler, not anything DOM-shaped;
 jsdom, this suite's default test environment, has no reason to run it.
 */
 
+import path from 'path';
+
 const handlers = new Map<string, (request: Request) => Promise<Response>>();
 
 jest.mock('electron', () => ({
@@ -84,6 +86,7 @@ jest.mock('../../../main/library/libraryArtwork', () => ({
 // eslint-disable-next-line import/first -- the mock must be installed first
 // eslint-disable-next-line import/first
 import {
+  keptPictureUrl,
   LIBRARY_MEDIA_SCHEME,
   libraryMediaUrl,
   librarySizedArtUrl,
@@ -230,8 +233,9 @@ describe('answering a fluideq-media request for an id the index no longer knows 
   });
 });
 
+const USER_DATA = 'C:\\data';
+
 describe('serving a cover', () => {
-  const USER_DATA = 'C:\\data';
   const ART_ID = 'a1b2c3d4';
   const coverPath = (): string => {
     const resolved = artworkPath(USER_DATA, ART_ID);
@@ -278,6 +282,27 @@ describe('serving a cover', () => {
     await handler?.(new Request(libraryMediaUrl('art', ART_ID)));
     expect(mockEnsureSized).not.toHaveBeenCalled();
     expect(opened()).toEqual([coverPath()]);
+  });
+});
+
+describe("serving a kept picture of the gallery's or the Store's", () => {
+  it('opens the file on the shelf the address names', async () => {
+    const name = 'ab'.repeat(32);
+    handleLibraryMedia({
+      userDataDir: USER_DATA,
+      getTrackPath: () => undefined,
+    });
+    const handler = handlers.get(LIBRARY_MEDIA_SCHEME);
+    const gallery = await handler?.(
+      new Request(keptPictureUrl('gallery', name)),
+    );
+    await handler?.(new Request(keptPictureUrl('looks', name)));
+    expect(gallery?.status).toBe(200);
+    expect(gallery?.headers.get('content-type')).toBe('image/webp');
+    expect(opened()).toEqual([
+      path.join(USER_DATA, 'gallery-pictures', `${name}.webp`),
+      path.join(USER_DATA, 'look-pictures', `${name}.webp`),
+    ]);
   });
 });
 

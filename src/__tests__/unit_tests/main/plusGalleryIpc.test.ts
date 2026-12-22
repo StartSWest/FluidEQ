@@ -34,6 +34,7 @@ jest.mock('electron', () => ({
 
 /* eslint-disable import/first -- the electron mock must be installed first */
 import type { IAccountConfig } from '../../../common/accountConfig';
+import { parseLibraryMediaUrl } from '../../../common/library/mediaUrl';
 import { memberLookId } from '../../../common/memberScenes';
 import { FLUIDEQ_CREATOR_ID } from '../../../common/plusGallery';
 import {
@@ -49,6 +50,7 @@ import {
   type IMemberSceneStore,
 } from '../../../main/memberScenes/store';
 import type { IGalleryAccess } from '../../../main/plus/galleryAccess';
+import { keptPicturePath } from '../../../main/plus/keptPictures';
 import {
   fakeResponse,
   ME,
@@ -566,7 +568,7 @@ describe('pictures', () => {
       await invoke('plus-gallery-picture', FLUIDEQ_CREATOR_ID, 'alpine', 47),
     ).toMatch(/^data:image\/webp;base64,/);
   });
-  it('hands the page a WebP as a data URL, once fetched', async () => {
+  it('hands the page a WebP it has no file for as a data URL, once fetched', async () => {
     setup();
     bucket.set(`${SOMEONE}/neon-city/picture.webp`, webpBytes());
     const first = await invoke<Promise<string>>(
@@ -852,6 +854,25 @@ describe('pictures kept between sessions', () => {
       revision,
     );
     expect(pictureCalls()).toBe(1);
+    // The page is told where the picture is, never handed its bytes: as text
+    // each was held here, twice in the page and again in its <img>.
+    const address = parseLibraryMediaUrl(shown);
+    expect(address).toEqual({
+      kind: 'picture',
+      shelf: 'gallery',
+      id: expect.stringMatching(/^[0-9a-f]{64}$/),
+    });
+    expect(
+      new Uint8Array(
+        fs.readFileSync(
+          keptPicturePath(
+            path.join(root, 'userData'),
+            'gallery',
+            address?.id ?? '',
+          ),
+        ),
+      ),
+    ).toEqual(webpBytes(96));
     first.dispose();
 
     session();

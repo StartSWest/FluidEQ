@@ -48,6 +48,7 @@ import { registerLookStoreIpc } from './ipc/lookStore';
 import { bundledLookFolders, readBundledLooks } from './plus/bundledLooks';
 import type { ILookPack } from '../common/lookPack';
 import { createLookStore, isLookStoreRecord } from './plus/lookStore';
+import { pictureShelfDir } from './plus/keptPictures';
 import { createLookPreviewDiskCache } from './plus/lookPreviewDiskCache';
 import { createDefaultLook, isDefaultLookRecord } from './plus/defaultLook';
 import { createWornLookReporter } from './plus/wornLookReport';
@@ -260,7 +261,7 @@ const registerMemberServices = ({
     media: (auth, item, maxBytes) => fetchSceneMedia(auth, item, maxBytes),
     // Store pictures kept between sessions (`plus/lookPreviewDiskCache.ts`).
     previewDisk: createLookPreviewDiskCache(
-      path.join(userDataDir, 'look-pictures'),
+      pictureShelfDir(userDataDir, 'looks'),
     ),
     logger: log,
     // A look bought moves the credits' balance the scene store shows.
@@ -494,7 +495,7 @@ const registerMemberServices = ({
     logger: log,
     // Gallery pictures kept between sessions, so a card seen before is not
     // downloaded again (`plus/pictureDiskCache.ts`).
-    pictureDir: path.join(userDataDir, 'gallery-pictures'),
+    pictureDir: pictureShelfDir(userDataDir, 'gallery'),
     catalog: galleryCatalog.catalog,
     marks: galleryCatalog.marks,
     ownedOutright: galleryCatalog.ownedOutright,

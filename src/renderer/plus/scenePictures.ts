@@ -10,6 +10,13 @@ import type { IGalleryScene } from 'common/plusGallery';
  */
 
 export type TScenePicture =
+  /**
+   * Not asked for yet: its card is not near the screen. Apart from `loading`
+   * so that a card nobody can see does not shimmer - the ones under a page of
+   * the gallery drew 3,700 times a second between them, and kept half a
+   * processor core at it for as long as the page stood open.
+   */
+  | { state: 'waiting' }
   | { state: 'loading' }
   | { state: 'ready'; url: string }
   /** Nothing could be downloaded or drawn. */
@@ -21,13 +28,17 @@ type TSceneRef = Pick<
 > &
   Partial<Pick<IGalleryScene, 'updatedAt'>>;
 
-/** Pictures by scene version: a data URL, or null for one that cannot draw. */
+/**
+ * Pictures by scene version: where main keeps each (`main/plus/keptPictures`,
+ * a data URL for one no file could be kept for), or null for one that cannot
+ * draw.
+ */
 const pictures = new Map<string, string | null>();
 
 /**
- * Pictures kept here at most. Each is a few hundred kilobytes of text; past
- * this the longest-kept go first, and a card that scrolls back asks the main
- * process, which keeps its own.
+ * Pictures known here at most. Nearly all are addresses; one sent as text is
+ * a few hundred kilobytes, so past this the longest-known go first, and a
+ * card that scrolls back asks the main process again.
  */
 const MAX_PICTURES = 120;
 
@@ -78,7 +89,7 @@ const pictureOf = (scene: TSceneRef) => {
 
 const asPicture = (value: string | null | undefined): TScenePicture => {
   if (value === undefined) {
-    return { state: 'loading' };
+    return { state: 'waiting' };
   }
   return value === null ? { state: 'none' } : { state: 'ready', url: value };
 };
@@ -114,6 +125,7 @@ export const useScenePicture = (
     }
     let cancelled = false;
     const ask = () => {
+      setPicture({ state: 'loading' });
       pictureOf(scene)
         .then((result) => {
           if (!cancelled) {

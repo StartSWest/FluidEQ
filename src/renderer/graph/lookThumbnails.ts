@@ -53,12 +53,15 @@ export interface ILookThumbnailRef {
 export type TLookThumbnail =
   { state: 'loading' } | { state: 'ready'; url: string } | { state: 'none' };
 
-/** Pictures by scene version, as data URLs; never the lack of one. */
+/**
+ * Pictures by scene version: the address of the one published, or a data URL
+ * for a frame drawn here; never the lack of one.
+ */
 const pictures = new Map<string, string>();
 
 /**
- * Kept here at most, the longest-kept going first. A few hundred kilobytes of
- * text each, as the gallery's are.
+ * Kept here at most, the longest-kept going first: a frame drawn here is a
+ * few hundred kilobytes of text.
  */
 const MAX_PICTURES = 120;
 

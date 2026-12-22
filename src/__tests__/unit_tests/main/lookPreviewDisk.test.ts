@@ -12,6 +12,7 @@
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
+import { parseLibraryMediaUrl } from '../../../common/library/mediaUrl';
 import type { IDiskCache } from '../../../main/plus/boundedDiskCache';
 import { createLookPreviewDiskCache } from '../../../main/plus/lookPreviewDiskCache';
 import { createLookStore } from '../../../main/plus/lookStore';
@@ -68,24 +69,13 @@ afterEach(() => {
 describe("the Store's pictures between sessions", () => {
   it('fetches a picture once, and reads it from disk in the next session', async () => {
     const asked: string[] = [];
-    // The store writes the picture down beside the fetch and never waits on
-    // it; the test holds the write to know when it has landed.
-    const disk = createLookPreviewDiskCache(dir);
-    const writes: Promise<void>[] = [];
-    const watched: IDiskCache = {
-      read: (key) => disk.read(key),
-      write: (key, bytes) => {
-        const written = disk.write(key, bytes);
-        writes.push(written);
-        return written;
-      },
-    };
-    const first = store(watched, asked);
+    const first = store(createLookPreviewDiskCache(dir), asked);
     const url = await first.preview('knob-alu', 'bf83acda03ce');
-    expect(url?.startsWith('data:image/webp;base64,')).toBe(true);
+    // Where the picture is, not the picture: the file is there already.
+    const address = parseLibraryMediaUrl(url ?? '');
+    expect(address).toMatchObject({ kind: 'picture', shelf: 'looks' });
+    expect(fs.readdirSync(dir)).toEqual([`${address?.id}.webp`]);
     expect(asked).toHaveLength(1);
-    expect(writes).toHaveLength(1);
-    await Promise.all(writes);
 
     // A new session: a new store, the same folder.
     const next = store(createLookPreviewDiskCache(dir), asked);
@@ -96,7 +86,12 @@ describe("the Store's pictures between sessions", () => {
   // The control: with no disk, every session asks again.
   it('asks again in every session without a disk', async () => {
     const asked: string[] = [];
-    await store(undefined, asked).preview('knob-alu', 'bf83acda03ce');
+    const url = await store(undefined, asked).preview(
+      'knob-alu',
+      'bf83acda03ce',
+    );
+    // With nowhere to point the page, it is handed the picture itself.
+    expect(url?.startsWith('data:image/webp;base64,')).toBe(true);
     await store(undefined, asked).preview('knob-alu', 'bf83acda03ce');
     expect(asked).toHaveLength(2);
   });
@@ -106,7 +101,8 @@ describe("the Store's pictures between sessions", () => {
     await disk.write('knob-alu/bf83acda03ce', new Uint8Array([1, 2, 3]));
     const asked: string[] = [];
     const url = await store(disk, asked).preview('knob-alu', 'bf83acda03ce');
-    expect(url?.startsWith('data:image/webp;base64,')).toBe(true);
+    expect(parseLibraryMediaUrl(url ?? '')).toMatchObject({ shelf: 'looks' });
+    expect(await disk.read('knob-alu/bf83acda03ce')).toEqual(WEBP);
     expect(asked).toHaveLength(1);
   });
 });

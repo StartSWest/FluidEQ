@@ -9,8 +9,9 @@ import { lookPreviewItem, type ILookPreviewRef } from '../../common/lookStore';
 
 /**
  * One of the Store's pictures of a look, as main fetched it from the server
- * (`look-store-preview`): a data URL, or undefined while it is on its way or
- * cannot be had. Asked once per picture for the window's life.
+ * (`look-store-preview`): the address of the file it keeps, or undefined
+ * while it is on its way or cannot be had. Asked once per picture for the
+ * window's life.
  */
 
 const cache = new Map<string, string>();

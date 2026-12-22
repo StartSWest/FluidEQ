@@ -29,6 +29,7 @@ import type { IEncryptedJsonStore } from '../encryptedJsonStore';
 import type { IDefaultLook } from './defaultLook';
 import type { IGalleryAuth } from './galleryAccess';
 import { rpc } from './galleryApi';
+import { keptPictureAddress } from './keptPictures';
 import type { TSceneMediaItem, TSceneMediaOutcome } from './sceneMediaApi';
 
 /**
@@ -67,7 +68,7 @@ export const isLookStoreRecord = (value: unknown): value is ILookStoreRecord =>
 /** A pack's file and a picture are each a few hundred kilobytes at most. */
 const MAX_FILE_BYTES = 1_100_000;
 const MAX_PREVIEW_BYTES = 700_000;
-/** Pictures kept in memory for the Store, newest last. */
+/** Pictures no file could be kept for, held in memory, newest last. */
 const MAX_PREVIEWS = 48;
 
 export interface ILookStoreService {
@@ -80,7 +81,10 @@ export interface ILookStoreService {
    */
   fetchPack(packId: string): Promise<TLookFetchOutcome>;
   buy(packId: string, price: number): Promise<TLookBuyOutcome>;
-  /** One Store picture, as a data URL, or undefined while it cannot be had. */
+  /**
+   * One Store picture, by the address of its kept file (`keptPictures.ts`) or,
+   * where none could be kept, as a data URL; undefined while it cannot be had.
+   */
   preview(packId: string, sha12: string): Promise<string | undefined>;
   subscribe(listener: () => void): () => void;
 }
@@ -100,7 +104,8 @@ export interface ILookStoreDeps {
   /** After a buy, the credits' balance has moved: the scene store asks again. */
   onSpent?: () => void;
   /**
-   * Where Store pictures are kept between sessions (`lookPreviewDiskCache`).
+   * Where Store pictures are kept between sessions (`lookPreviewDiskCache`),
+   * on the looks' shelf (`pictureShelfDir`): their addresses name files in it.
    * A picture is named by its pack and the first twelve hex of its own
    * hash, so a file kept is never out of date: a new picture has a new
    * name. Without one, every session fetched every card it showed again.
@@ -541,23 +546,26 @@ export const createLookStore = ({
     // From disk first: a picture seen in an earlier session is not asked of
     // the server again (Ivan, 2026-12-13: "are we caching the elements like
     // in scenes to free the server each time user navigates to the page?").
-    let bytes = await previewDisk?.read(key).catch(() => undefined);
-    if (!bytes) {
-      const userId = accountId();
-      const auth = userId ? await authFor(userId) : undefined;
-      if (!auth) {
-        return undefined;
-      }
-      const outcome = await media(
-        auth,
-        { lookPreview: key },
-        MAX_PREVIEW_BYTES,
-      );
-      if (outcome.kind !== 'bytes') {
-        return undefined;
-      }
-      ({ bytes } = outcome);
-      previewDisk?.write(key, bytes).catch(() => undefined);
+    if (await previewDisk?.read(key).catch(() => undefined)) {
+      return keptPictureAddress('looks', key);
+    }
+    const userId = accountId();
+    const auth = userId ? await authFor(userId) : undefined;
+    if (!auth) {
+      return undefined;
+    }
+    const outcome = await media(auth, { lookPreview: key }, MAX_PREVIEW_BYTES);
+    if (outcome.kind !== 'bytes') {
+      return undefined;
+    }
+    const { bytes } = outcome;
+    const isKept = await previewDisk?.write(key, bytes).then(
+      () => true,
+      () => false,
+    );
+    // The file itself is checked as it is read: only a picture is pointed at.
+    if (isKept && (await previewDisk?.read(key).catch(() => undefined))) {
+      return keptPictureAddress('looks', key);
     }
     const url = `data:image/webp;base64,${Buffer.from(bytes).toString('base64')}`;
     previews.set(key, url);
