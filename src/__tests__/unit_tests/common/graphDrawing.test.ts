@@ -55,6 +55,17 @@ describe('a graph style’s own drawing', () => {
     expect(readGraphDrawing(value)).toBeUndefined();
   });
 
+  it('is read, or not, when a part of it is nested past writing', () => {
+    // As a file says it, which is parsed without trouble at any depth.
+    const deep: unknown = JSON.parse(
+      `${'['.repeat(60_000)}1${']'.repeat(60_000)}`,
+    );
+    expect(readGraphDrawing(drawing({ params: [{ deep }] }))).toBeUndefined();
+    const read = readGraphDrawing(drawing({ response: { deep } }));
+    expect(read?.source).toBe(SOURCE);
+    expect(read?.response).toBeUndefined();
+  });
+
   it('never hands on the parts only a scene has', () => {
     const read = readGraphDrawing(
       drawing({ world: { rooms: 1 }, windowColours: { accent: '#fff' } }),

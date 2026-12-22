@@ -28,6 +28,8 @@ export const MAX_DRAWING_SOURCE = 256 * 1024;
 /** Its sliders, choices, colours and palettes together: 8, 4 and 2. */
 const MAX_DRAWING_CONTROLS = 14;
 const MAX_CONTROLS_CHARS = 64 * 1024;
+/** A dozen numbers with their names, many times over. */
+const MAX_RESPONSE_CHARS = 16 * 1024;
 const MAX_CONTRACT = 1000;
 /** The one thing the source must provide, as a scene's must. */
 const ENTRY_POINT = /\bvec4\s+sceneColour\s*\(\s*vec2\s+\w+\s*\)/;
@@ -54,6 +56,19 @@ export interface IGraphDrawing {
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
+/**
+ * Whether a part of the pack is written in no more than `most` characters. One
+ * nested deeper than it can be written at all is not: it threw out of the
+ * reader, and one such file left the account without any of its looks.
+ */
+const isWithin = (value: unknown, most: number): boolean => {
+  try {
+    return JSON.stringify(value).length <= most;
+  } catch {
+    return false;
+  }
+};
+
 /** A pack's drawing, or undefined for one that could not be played. */
 export const readGraphDrawing = (value: unknown): IGraphDrawing | undefined => {
   if (!isRecord(value)) {
@@ -77,7 +92,7 @@ export const readGraphDrawing = (value: unknown): IGraphDrawing | undefined => {
     !Array.isArray(controls) ||
     controls.length > MAX_DRAWING_CONTROLS ||
     !controls.every(isRecord) ||
-    JSON.stringify(controls).length > MAX_CONTROLS_CHARS
+    !isWithin(controls, MAX_CONTROLS_CHARS)
   ) {
     return undefined;
   }
@@ -85,6 +100,8 @@ export const readGraphDrawing = (value: unknown): IGraphDrawing | undefined => {
     contract,
     source,
     params: controls,
-    ...(isRecord(response) ? { response } : {}),
+    ...(isRecord(response) && isWithin(response, MAX_RESPONSE_CHARS)
+      ? { response }
+      : {}),
   };
 };

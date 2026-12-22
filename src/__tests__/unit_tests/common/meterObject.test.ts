@@ -8,6 +8,7 @@
  */
 
 import { readMeterRecipe } from 'common/instrumentPack';
+import { parsePictures } from 'common/lookPack';
 
 const INKS = {
   safe: '#10a060',
@@ -80,6 +81,10 @@ describe("a pack's object meter", () => {
     ['a column', { column: { ...OBJECT.column, width: 400 } }],
     ['a held peak', { peak: undefined }],
     ['a scale', { scale: { ...OBJECT.scale, labels: [] } }],
+    [
+      'a middle to repeat down the case',
+      { case: { ...OBJECT.case, height: 95.001 } },
+    ],
   ])('is dropped whole without %s, and the form is still drawn', (_, part) => {
     const read = recipeWith({ ...OBJECT, ...part });
     expect(read.ok).toBe(true);
@@ -105,6 +110,25 @@ describe("a pack's object meter", () => {
     expect(object?.motes).toEqual([]);
     expect(object?.column.liquid).toBeUndefined();
     expect(object?.column.flow).toHaveLength(1);
+  });
+
+  it('knows a picture by the pack that brings it, and by nothing else', () => {
+    const pictures = parsePictures(PICTURES);
+    const withCase = (picture: string) =>
+      readMeterRecipe(
+        {
+          schema: 1,
+          style: 'leds',
+          dark: INKS,
+          light: INKS,
+          glow: 0,
+          object: { ...OBJECT, case: { ...OBJECT.case, picture } },
+        },
+        pictures,
+      );
+    const [good, bad] = ['case', 'constructor'].map(withCase);
+    expect(good.ok && good.recipe.object).toBeDefined();
+    expect(bad.ok && bad.recipe.object).toBeUndefined();
   });
 
   it('refuses a figure that begins after it ends', () => {

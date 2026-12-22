@@ -39,6 +39,8 @@ import { readLetters, readList, readScale } from './meterObjectReadPrint';
 const MAX_VARIANTS = 6;
 const MAX_MOTES = 2;
 const MAX_FLOWS = 2;
+/** The middle of a slab repeats down the case: a sliver, thousands of times. */
+const LEAST_MIDDLE = 8;
 
 type TPictures = Record<string, string>;
 
@@ -57,7 +59,7 @@ const readSlab = (
     height === undefined ||
     top === undefined ||
     foot === undefined ||
-    top + foot >= height
+    height - top - foot < LEAST_MIDDLE
     ? undefined
     : { picture, height, top, foot };
 };

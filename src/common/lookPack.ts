@@ -368,7 +368,9 @@ export const parseLookNames = (
 
 /** A pack's pictures by name: only data the app may draw, whoever hands it over. */
 export const parsePictures = (value: unknown): Record<string, string> => {
-  const pictures: Record<string, string> = {};
+  // With nothing in it but what is put there: `constructor`, asked of an
+  // ordinary object, is a picture the pack never brought.
+  const pictures = Object.create(null) as Record<string, string>;
   if (!isRecord(value)) {
     return pictures;
   }

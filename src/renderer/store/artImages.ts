@@ -18,6 +18,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 interface IHeld {
   image: HTMLImageElement;
   isReady: boolean;
+  /** It did not decode, and will not: the file is damaged. */
+  isBroken?: boolean;
 }
 
 const held = new Map<string, IHeld>();
@@ -59,11 +61,17 @@ export const artImage = (
     listeners.forEach((listener) => listener());
   };
   decode().catch((error: unknown) => {
+    entry.isBroken = true;
+    listeners.forEach((listener) => listener());
     // eslint-disable-next-line no-console -- the one trace of a picture the instrument could not draw: the reader let only WebP and PNG data through, so this is a damaged file, and the rest of the drawing stands
     console.error(`artImages: ${key} did not decode`, error);
   });
   return undefined;
 };
+
+/** Whether a picture that was asked for turned out not to be one. */
+export const isArtImageBroken = (pack: string, name: string): boolean =>
+  held.get(`${pack}/${name}`)?.isBroken === true;
 
 /** The picture's shape filled with `colour`, for a stencil printed in an ink. */
 export const artStencil = (

@@ -101,6 +101,7 @@ import {
   meterObjectState,
   objectChipPlace,
 } from './meter/meterObject';
+import { drawableObject } from './meter/meterObjectSheets';
 import { artColourFor } from '../../common/instrumentArt';
 import {
   type IMeterPrint,
@@ -560,7 +561,7 @@ const OutputLevelMeter = ({ onReading }: IOutputLevelMeterProps) => {
       // draws its own meter has its channel letters at the foot too
       // (`artLetterCentre`), so its foot is `ART_FOOT_BAND`.
       const worn = wornMeterRef.current;
-      const object = worn?.recipe.object;
+      const object = drawableObject(worn);
       // An object is drawn whatever art the pack brings beside it: that is
       // for an app that cannot read the object.
       const art = object ? undefined : worn?.recipe.art;

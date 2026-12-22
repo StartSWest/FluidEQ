@@ -5,10 +5,14 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { artColourFor } from '../../../common/instrumentArt';
+import type { IMeterRecipe } from '../../../common/instrumentPack';
 import type {
+  IMeterObject,
   IMeterSlab,
   IMeterZonePictures,
 } from '../../../common/meterObject';
+import { isArtImageBroken } from '../../store/artImages';
+import type { IWornInstrument } from '../../store/wornInstruments';
 import { keepCanvasPicture, takeCanvasEmptied } from '../../utils/canvasLoss';
 import { HOT, OVER } from './meterArtKit';
 import {
@@ -331,21 +335,44 @@ const baseSheet = (box: IMeterObjectBox) => {
   return canvas;
 };
 
-/** The pictures the sheets are made of, all decoded, or not yet. */
-const isReady = (box: IMeterObjectBox) => {
-  const { column, front, scale, letters } = box.object;
+/** The pictures the sheets are made of, by name. */
+const sheetPictures = ({
+  case: body,
+  column,
+  front,
+  scale,
+  letters,
+}: IMeterObject): string[] => [
+  body.picture,
+  ...(front ? [front.picture] : []),
+  ...(column.rest === undefined ? [] : [column.rest]),
+  ...ZONES.flatMap((zone) => column.pieces[zone]),
+  ...scale.labels.map((label) => label.picture),
+  ...(letters?.pictures.map((letter) => letter.picture) ?? []),
+];
+
+/** All of them decoded, or not yet. */
+const isReady = (box: IMeterObjectBox) =>
   // Every one is asked for, not only up to the first that is missing: asking
   // is what starts a picture decoding.
-  return [
-    box.object.case.picture,
-    ...(front ? [front.picture] : []),
-    ...(column.rest === undefined ? [] : [column.rest]),
-    ...ZONES.flatMap((zone) => column.pieces[zone]),
-    ...scale.labels.map((label) => label.picture),
-    ...(letters?.pictures.map((letter) => letter.picture) ?? []),
-  ]
+  sheetPictures(box.object)
     .map((name) => pictureOf(box, name) !== undefined)
     .every((ready) => ready);
+
+/**
+ * The worn meter's object, or none where a picture its sheets need did not
+ * decode: they would be waited for with no meter on the bar at all, and the
+ * recipe has its older art, and its form, to read by.
+ */
+export const drawableObject = (
+  worn: IWornInstrument<IMeterRecipe> | undefined,
+): IMeterObject | undefined => {
+  const object = worn?.recipe.object;
+  return worn &&
+    object &&
+    !sheetPictures(object).some((name) => isArtImageBroken(worn.pack, name))
+    ? object
+    : undefined;
 };
 
 /** The sheets for this box: the ones held while nothing about it changed. */
