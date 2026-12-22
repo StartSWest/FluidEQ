@@ -137,7 +137,8 @@ export const createLookStore = ({
 }: ILookStoreDeps): ILookStoreService => {
   let record: ILookStoreRecord | undefined;
   let loaded = false;
-  let inFlight: Promise<TLookStoreOutcome> | undefined;
+  let inFlight:
+    { userId: string; answer: Promise<TLookStoreOutcome> } | undefined;
   const listeners = new Set<() => void>();
   const previews = new Map<string, string>();
 
@@ -446,10 +447,17 @@ export const createLookStore = ({
     if (!userId) {
       return Promise.resolve({ ok: false, reason: 'signed-out' });
     }
-    inFlight ??= ask(userId).finally(() => {
-      inFlight = undefined;
-    });
-    return inFlight;
+    // Shared only while the same account asks: one signing in took up the
+    // question of the one before, and was told it was signed out.
+    if (inFlight?.userId !== userId) {
+      const answer = ask(userId).finally(() => {
+        if (inFlight?.answer === answer) {
+          inFlight = undefined;
+        }
+      });
+      inFlight = { userId, answer };
+    }
+    return inFlight.answer;
   };
 
   const buy = async (

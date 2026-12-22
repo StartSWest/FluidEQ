@@ -61,8 +61,15 @@ jest.mock('renderer/store/lookStoreState', () => ({
     known: mock.known,
   }),
 }));
+/** The looks that would not come. */
+const mockFailed = new Map<string, string>();
 jest.mock('renderer/store/lookFetch', () => ({
   bringLook: (id: string) => mockBring(id),
+  lookFetch: (id: string) =>
+    mockFailed.has(id)
+      ? { state: 'failed', reason: mockFailed.get(id) }
+      : undefined,
+  useFailedLooks: () => mockFailed.size,
 }));
 jest.mock('renderer/utils/I18nContext', () => ({
   useTranslation: () => ({ locale: 'en' }),
@@ -103,6 +110,7 @@ const leaveWindow = () =>
   });
 
 beforeEach(() => {
+  mockFailed.clear();
   jest.clearAllMocks();
   window.localStorage.clear();
   document.body.innerHTML = '<div class="graph-wrapper"></div>';
@@ -219,6 +227,39 @@ describe('once they have Plus', () => {
     cleanup();
     mock.packs = [{ id: 'cathedral' }];
     await mount();
+    expect(mockWear).toHaveBeenCalledWith(WORN, true);
+    expect(readWeekOutfit(ACCOUNT)).toBeUndefined();
+  });
+
+  it('keeps the window for later when a look did not come this time', async () => {
+    paid(true);
+    // Failed earlier in the session: asked for again all the same.
+    mockFailed.set('cathedral', 'failed');
+    let view: ReturnType<typeof render> | undefined;
+    await act(async () => {
+      view = render(<WeekKeeper />);
+    });
+    expect(mockBring).toHaveBeenCalledTimes(1);
+    await act(async () => view?.rerender(<WeekKeeper />));
+    expect(mockWear).not.toHaveBeenCalled();
+    expect(readWeekOutfit(ACCOUNT)?.isWanted).toBe(true);
+    // Once, until something changes: online again is asked about.
+    expect(mockBring).toHaveBeenCalledTimes(1);
+    await act(async () => {
+      window.dispatchEvent(new Event('online'));
+    });
+    expect(mockBring).toHaveBeenCalledTimes(2);
+  });
+
+  it('puts back the rest when one look will never come', async () => {
+    paid(true);
+    let view: ReturnType<typeof render> | undefined;
+    await act(async () => {
+      view = render(<WeekKeeper />);
+    });
+    expect(mockWear).not.toHaveBeenCalled();
+    mockFailed.set('cathedral', 'not-theirs');
+    await act(async () => view?.rerender(<WeekKeeper />));
     expect(mockWear).toHaveBeenCalledWith(WORN, true);
     expect(readWeekOutfit(ACCOUNT)).toBeUndefined();
   });

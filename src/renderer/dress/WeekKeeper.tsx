@@ -1,10 +1,11 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import type { TLookFetchFailure } from 'common/lookStore';
 import { useAccount } from '../account/accountStore';
 import { usePlusSubscription } from '../plus/plusSubscriptionStore';
 import { usePlusTrial } from '../plus/plusTrialStore';
-import { bringLook } from '../store/lookFetch';
+import { bringLook, lookFetch, useFailedLooks } from '../store/lookFetch';
 import { useLookStore } from '../store/lookStoreState';
 import { useTranslation } from '../utils/I18nContext';
 import { useWindowBefore } from '../themeShow/windowBefore';
@@ -27,6 +28,12 @@ import {
 } from './wearOutfit';
 import { sameChoices } from './weekOutfit';
 import { dropWeek, keepWeek, loadWeek, useWeekKept } from './weekStore';
+
+/** Why a look will not come however often it is asked for. */
+const NEVER_COMES: ReadonlySet<TLookFetchFailure> = new Set([
+  'not-theirs',
+  'refused',
+]);
 
 /** Nothing over the window: its picture is of the window, not of a dialog. */
 const isWindowClear = () =>
@@ -131,6 +138,19 @@ export default function WeekKeeper() {
   // Plus of their own: the week has done its work. The window goes back on
   // first when that was the answer, each of its looks brought here before.
   const isPaid = plus?.subscribed === true && plus.trial === undefined;
+  const failedLooks = useFailedLooks();
+  // Each look asked for once here, whatever became of it earlier. Online
+  // again is worth asking about; so is the next launch.
+  const askedFor = useRef(new Set<string>());
+  const [timesOnline, setTimesOnline] = useState(0);
+  useEffect(() => {
+    const again = () => {
+      askedFor.current.clear();
+      setTimesOnline((times) => times + 1);
+    };
+    window.addEventListener('online', again);
+    return () => window.removeEventListener('online', again);
+  }, []);
   useEffect(() => {
     if (isPaid) {
       forgetBeforeWeek();
@@ -146,8 +166,23 @@ export default function WeekKeeper() {
     const missing = packsOfOutfit(wanted).filter(
       (pack) => !packs.some((each) => each.id === pack),
     );
-    if (missing.length > 0) {
-      missing.forEach(bringLook);
+    const unasked = missing.filter((pack) => !askedFor.current.has(pack));
+    if (unasked.length > 0) {
+      unasked.forEach((pack) => {
+        askedFor.current.add(pack);
+        bringLook(pack);
+      });
+      return;
+    }
+    // One that never will be here is not waited for: a look withdrawn since
+    // kept the whole window somebody had just paid for from going back on.
+    // One that did not come this time is: worn without it, the window would
+    // be put back in part and what it was thrown away.
+    const isWaiting = missing.some((pack) => {
+      const fetch = lookFetch(pack);
+      return !(fetch?.state === 'failed' && NEVER_COMES.has(fetch.reason));
+    });
+    if (isWaiting) {
       return;
     }
     const wear = (isSceneHere: boolean) => {
@@ -161,6 +196,6 @@ export default function WeekKeeper() {
     } else {
       wear(true);
     }
-  }, [isPaid, kept, plusMember, packs]);
+  }, [isPaid, kept, plusMember, packs, failedLooks, timesOnline]);
   return null;
 }

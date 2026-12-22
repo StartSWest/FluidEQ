@@ -28,6 +28,13 @@ import { getThemeShadeSide, setThemeShadeSide } from '../utils/theme';
 const choiceOf = <T extends string>(names: readonly T[], kept: string) =>
   isPackChoice(kept) ? kept : names.find((name) => name === kept);
 
+/** Nothing to wait for: a part of the app's own, or a look on this computer. */
+const isHere = (pack: string | undefined) =>
+  pack === undefined || ownedLookPack(pack) !== undefined;
+
+const storeGraphPack = (graph: string) =>
+  isStoreLookId(graph) ? graph.slice(STORE_LOOK_PREFIX.length) : undefined;
+
 /** A scene of the gallery, FluidEQ's own or a member's. */
 export const isSceneLook = (lookId: string): boolean =>
   isPremiumLookId(lookId) || parseMemberLookId(lookId) !== undefined;
@@ -42,9 +49,7 @@ export const packsOfOutfit = (worn: IWornChoices): string[] => [
       worn.meter,
       packIdOf(worn.slider),
       packIdOf(worn.knob),
-      isStoreLookId(worn.graph)
-        ? worn.graph.slice(STORE_LOOK_PREFIX.length)
-        : undefined,
+      storeGraphPack(worn.graph),
     ].filter((id): id is string => id !== undefined),
   ),
 ];
@@ -66,7 +71,8 @@ export const isDressed = (worn: IWornChoices): boolean =>
  * first, which sets every part it brings, then each part as it was, in the
  * same step the theme goes on in (`setThemeShadeSide`), so a knob chosen over
  * the theme's is the one that stays. A scene that could not come leaves the
- * graph as the theme draws it.
+ * graph as the theme draws it, and a look that could not come leaves its part
+ * as it finds it.
  */
 export const wearOutfit = (
   worn: IWornChoices,
@@ -80,16 +86,22 @@ export const wearOutfit = (
   }
   setThemeShadeSide(getThemeShadeSide(), {
     alongside: () => {
-      wearRackSkin(worn.rack);
-      wearInstrument('wave', worn.wave);
-      wearInstrument('meter', worn.meter);
-      if (slider) {
+      if (isHere(worn.rack)) {
+        wearRackSkin(worn.rack);
+      }
+      if (isHere(worn.wave)) {
+        wearInstrument('wave', worn.wave);
+      }
+      if (isHere(worn.meter)) {
+        wearInstrument('meter', worn.meter);
+      }
+      if (slider && isHere(packIdOf(slider))) {
         setSliderHandleInBothWindows(slider);
       }
-      if (knob) {
+      if (knob && isHere(packIdOf(knob))) {
         setKnobDesignInBothWindows(knob);
       }
-      if (isGraphHere) {
+      if (isGraphHere && isHere(storeGraphPack(worn.graph))) {
         // The show leaves the graph's wave as the listener set it.
         (by === 'show' ? setGraphLook : chooseGraphLook)(worn.graph);
       }

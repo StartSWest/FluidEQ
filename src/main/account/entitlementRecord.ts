@@ -60,6 +60,11 @@ export interface IEntitlementRecord {
   periodEndsAt: number;
   /** Epoch ms when the server last confirmed this. */
   verifiedAt: number;
+  /**
+   * The latest this computer's clock has read with this record kept, when
+   * later than `verifiedAt`. Written at most once an hour.
+   */
+  seenAt?: number;
   plan: string;
   /** The person has asked for it to end when the paid period does. */
   cancelAtPeriodEnd: boolean;
@@ -96,6 +101,7 @@ export const isEntitlementRecord = (
     Number.isFinite(candidate.periodEndsAt) &&
     typeof candidate.verifiedAt === 'number' &&
     Number.isFinite(candidate.verifiedAt) &&
+    (candidate.seenAt === undefined || Number.isFinite(candidate.seenAt)) &&
     typeof candidate.plan === 'string' &&
     candidate.plan.length <= 64 &&
     typeof candidate.cancelAtPeriodEnd === 'boolean' &&
@@ -117,10 +123,37 @@ export interface IEntitlementStatus {
 
 const NONE: IEntitlementStatus = { state: 'none' };
 
-/** What a stored record means at this moment. */
+/**
+ * A clock further on than this past the server's word was never right: the
+ * year typed wrong. The longest period and its grace fit well inside.
+ */
+const FURTHEST_SEEN_MS = 400 * 24 * 60 * 60 * 1000;
+
+/** The latest time this record knows it has got to. */
+export const lastSeenOf = ({
+  verifiedAt,
+  seenAt,
+}: Pick<IEntitlementRecord, 'verifiedAt' | 'seenAt'>): number =>
+  seenAt !== undefined &&
+  seenAt > verifiedAt &&
+  seenAt - verifiedAt <= FURTHEST_SEEN_MS
+    ? seenAt
+    : verifiedAt;
+
+/**
+ * What a stored record means at this moment, on a clock that never goes back.
+ *
+ * Offline, the clock is all there is to say a period ended, and set back a
+ * month it said the period was still running, for as long as nobody went
+ * online. A time before one this record has already seen is that clock's
+ * mistake or somebody's idea, and the record goes on from the later one. The
+ * server's next answer replaces the record, and it is asked again as soon as
+ * the clock is behind the last answer (`checkIfDue`), so one set ahead by
+ * accident costs nothing past the next time online.
+ */
 export const resolveEntitlementState = (
   record: IEntitlementRecord | undefined,
-  now: number,
+  clock: number,
 ): IEntitlementStatus => {
   if (
     !record ||
@@ -130,6 +163,7 @@ export const resolveEntitlementState = (
   ) {
     return NONE;
   }
+  const now = Math.max(clock, lastSeenOf(record));
   const shared = {
     plan: record.plan,
     periodEndsAt: record.periodEndsAt,
@@ -158,8 +192,6 @@ export const resolveEntitlementState = (
   // the renewal itself, card retries included (`past_due`), so the only
   // renewal a period's end can still be hiding is a notice on its way, and
   // fourteen days from that end is long past any delivery Stripe retries.
-  // The same bound keeps a clock set backwards from buying another
-  // fortnight: the period ended no later than now.
   const graceEndsAt =
     Math.min(record.verifiedAt, record.periodEndsAt) + ENTITLEMENT_GRACE_MS;
   return graceEndsAt > now ? { state: 'grace', graceEndsAt, ...shared } : NONE;

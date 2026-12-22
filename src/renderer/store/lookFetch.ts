@@ -67,6 +67,15 @@ export const lookFetch = (id: string): TLookFetch | undefined =>
   fetches.get(id);
 export const watchLookFetches = subscribe;
 
+/** How many looks could not be brought: changes as one fails or is asked again. */
+export const useFailedLooks = (): number =>
+  useSyncExternalStore(
+    subscribe,
+    () =>
+      [...fetches.values()].filter(({ state }) => state === 'failed').length,
+    () => 0,
+  );
+
 /** Where one look's file stands: on its way, failed, or nothing asked. */
 export const useLookFetch = (id: string): TLookFetch | undefined =>
   useSyncExternalStore(

@@ -186,24 +186,26 @@ function OnlyTheirLook() {
   );
 }
 
-function WeekOverDialog({
-  plus,
-  trial,
-  onClose,
-}: {
+interface IWeekOverProps {
   plus: ISubscriptionState;
   trial: ITrialState;
   onClose: () => void;
+}
+
+function WeekOverWindow({
+  plus,
+  trial,
+  onClose,
+  yours,
+  now,
+}: IWeekOverProps & {
+  yours: IWeekWindow | undefined;
+  now: IWeekWindow | undefined;
 }) {
   const { t } = useTranslation();
   const titleId = useId();
   const surfaceRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
-  const kept = useWeekKept();
-  // The window they dressed and the one they have, held as it opened: once
-  // the answer is yes the kept one is let go while this still says so.
-  const [yours] = useState(kept?.picture);
-  const [now, setNow] = useState<IWeekWindow>();
   const [isLeaving, setIsLeaving] = useState(false);
   const checkout = useGetPlusCheckout(plus);
   const isAnswered = trial.ended?.answered ?? true;
@@ -215,30 +217,6 @@ function WeekOverDialog({
     }
   }, [isAnswered, isLeaving, checkout.done, onClose]);
   useModalKeys(surfaceRef, closeRef, { busy: false, onCancel: leave });
-  // Taken before this is drawn over it: the component waits for it below.
-  const [isReady, setIsReady] = useState(yours === undefined);
-  useEffect(() => {
-    if (yours === undefined) {
-      return undefined;
-    }
-    let isLive = true;
-    (window.electron?.ipcRenderer?.weekWindowNow?.() ?? Promise.resolve(false))
-      .catch(() => false as const)
-      .then((picture) => {
-        if (isLive) {
-          setNow(picture || undefined);
-          setIsReady(true);
-        }
-        return undefined;
-      })
-      .catch(() => undefined);
-    return () => {
-      isLive = false;
-    };
-  }, [yours]);
-  if (!isReady) {
-    return null;
-  }
 
   let title = t(yours ? 'dress.over.title' : 'subscription.trial.endedTitle');
   let body = (
@@ -326,6 +304,49 @@ function WeekOverDialog({
     </div>,
     document.body,
   );
+}
+
+/**
+ * Waits for the picture of the window as it is, which has to be taken before
+ * the question is drawn over it. A component of its own: a dialog takes the
+ * keyboard as it mounts, and one mounted before there was anything to draw
+ * left Tab and Enter with the window behind it.
+ */
+function WeekOverDialog({ plus, trial, onClose }: IWeekOverProps) {
+  const kept = useWeekKept();
+  // The window they dressed and the one they have, held as it opened: once
+  // the answer is yes the kept one is let go while this still says so.
+  const [yours] = useState(kept?.picture);
+  const [now, setNow] = useState<IWeekWindow>();
+  const [isReady, setIsReady] = useState(yours === undefined);
+  useEffect(() => {
+    if (yours === undefined) {
+      return undefined;
+    }
+    let isLive = true;
+    (window.electron?.ipcRenderer?.weekWindowNow?.() ?? Promise.resolve(false))
+      .catch(() => false as const)
+      .then((picture) => {
+        if (isLive) {
+          setNow(picture || undefined);
+          setIsReady(true);
+        }
+        return undefined;
+      })
+      .catch(() => undefined);
+    return () => {
+      isLive = false;
+    };
+  }, [yours]);
+  return isReady ? (
+    <WeekOverWindow
+      plus={plus}
+      trial={trial}
+      onClose={onClose}
+      yours={yours}
+      now={now}
+    />
+  ) : null;
 }
 
 /**

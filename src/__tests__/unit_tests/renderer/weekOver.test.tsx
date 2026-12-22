@@ -136,6 +136,12 @@ describe('the free week ended', () => {
     ).toHaveValue('42');
   });
 
+  it('takes the keyboard as it opens, though its picture came first', async () => {
+    await open();
+    expect(question()).toContainElement(document.activeElement as HTMLElement);
+    expect(document.activeElement).not.toBe(document.body);
+  });
+
   it('says it has ended where no window was kept', async () => {
     await open({ dressed: false });
     expect(

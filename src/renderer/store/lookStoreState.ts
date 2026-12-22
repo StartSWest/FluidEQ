@@ -119,8 +119,12 @@ const adopt = (store: ILookStore) => {
   });
 };
 
+/** Counts the accounts main has spoken for: another signed in, another number. */
+let account = 0;
+
 /** Asks main again: on opening the Store's shelves, and after a buy. */
 export const refreshLookStore = async (): Promise<void> => {
+  const askedFor = account;
   const api = bridge();
   if (!api?.getLookStore) {
     set({
@@ -134,6 +138,11 @@ export const refreshLookStore = async (): Promise<void> => {
     return;
   }
   const outcome = await api.getLookStore();
+  if (askedFor !== account) {
+    // Asked for the account before this one, and refused when it left: shown,
+    // it was the new account's shelves failing to load.
+    return;
+  }
   if (outcome.ok) {
     adopt(outcome.store);
   } else {
@@ -145,12 +154,23 @@ let asking: Promise<void> | undefined;
 
 /** One question at a time: the first listener and the shelves opening share it. */
 const askOnce = (): Promise<void> => {
-  asking ??= refreshLookStore()
-    .catch(() => set({ ...state, known: true, failure: 'server' }))
+  if (asking) {
+    return asking;
+  }
+  const askedFor = account;
+  const ask = refreshLookStore()
+    .catch(() => {
+      if (askedFor === account) {
+        set({ ...state, known: true, failure: 'server' });
+      }
+    })
     .finally(() => {
-      asking = undefined;
+      if (asking === ask) {
+        asking = undefined;
+      }
     });
-  return asking;
+  asking = ask;
+  return ask;
 };
 
 /**
@@ -168,6 +188,8 @@ const adoptPushed = (store: ILookStore | null) => {
     adopt(store);
     return;
   }
+  account += 1;
+  asking = undefined;
   set(EMPTY);
   askOnce();
 };

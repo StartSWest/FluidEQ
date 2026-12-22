@@ -301,6 +301,8 @@ export const createSceneOwnership = ({
     if (
       awaiting?.userId === userId ||
       checkedFor !== userId ||
+      // Behind the last answer, the clock was ahead then and is right now.
+      now() < checkedAt ||
       now() - checkedAt >= SCENE_STORE_STALE_AFTER_MS
     ) {
       await refreshNow();
