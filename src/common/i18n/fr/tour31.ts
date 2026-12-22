@@ -29,7 +29,7 @@ const tour31 = {
   'tour.v31.more.subtitle': 'Tout le reste de la 3.1',
   'tour.v31.also': 'Aussi dans la 3.1',
   'tour.v31.also.graphs':
-    'Chaque style de graphique de Plus a son propre dessin, et chaque thème son graphique, son onde du haut et son vumètre.',
+    'Chaque style de graphique de Plus a son propre dessin, et chaque thème son graphique et son vumètre.',
   'tour.v31.also.themesWhole':
     'Tous les thèmes ont été revus : barres de titre entières, boutons nets et textes lisibles.',
   'tour.v31.also.youtube':

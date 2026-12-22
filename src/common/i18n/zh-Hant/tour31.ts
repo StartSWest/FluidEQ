@@ -23,7 +23,7 @@ const tour31 = {
   'tour.v31.more.subtitle': '3.1 的其他一切',
   'tour.v31.also': '3.1 的其他新功能',
   'tour.v31.also.graphs':
-    'Plus 的每個圖表樣式都有自己的繪圖，每個主題都有自己的圖表、頂部波形和音量表。',
+    'Plus 的每個圖表樣式都有自己的繪圖，每個主題都有自己的圖表和音量表。',
   'tour.v31.also.themesWhole':
     '所有主題都重新檢查過：標題列完整、按鈕清楚、文字易讀。',
   'tour.v31.also.youtube': '用人工智慧調音也能用於 YouTube 上正在播放的歌曲。',
