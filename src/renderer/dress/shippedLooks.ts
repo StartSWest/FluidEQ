@@ -2,18 +2,20 @@
 
 import type { TLookPackKind } from '../../common/lookPack';
 import cathedral from '../../../assets/store/dress/window-cathedral.jpg';
+import jadeKnob from '../../../assets/store/dress/look-knob-jade.jpg';
 import springGarden from '../../../assets/store/dress/window-spring-garden.jpg';
 import synthwave from '../../../assets/store/dress/window-synthwave.jpg';
 import walnutStudy from '../../../assets/store/dress/window-walnut-study.jpg';
 import sakura from '../../../assets/store/graph-sakura.jpg';
-import chronograph from '../../../assets/store/knob-chrono.jpg';
 
 /**
  * LOOKS SHOWN TO SOMEBODY WITH NO ACCOUNT, as pictures that come with the app
  * (Ivan, 2026-12-21: "el que no tiene cuenta no sabe lo que se está
  * perdiendo"). Without an account the Store answers nothing, so its listing,
  * its pictures and its names cannot be asked for: these are whole windows
- * first, then a graph and a knob, each named as its own pack names it.
+ * first, then a graph and a knob, each named as its own pack names it. Never
+ * one the default theme already brings: its Chronograph knob is everybody's
+ * (Ivan, 2026-12-21).
  *
  * Each keeps its look's id, so once somebody signs in on one of them the
  * Store's own listing takes its place (`useDressSubject`).
@@ -122,23 +124,23 @@ const SHIPPED_LOOKS: readonly IShippedLook[] = [
     src: sakura,
   },
   {
-    id: 'knob-chrono',
+    id: 'knob-jade',
     kind: 'knob',
     names: {
-      en: 'Chronograph knob',
-      de: 'Drehknopf Chronograph',
-      es: 'Perilla Cronógrafo',
-      fr: 'Bouton Chronographe',
-      hi: 'क्रोनोग्राफ़ नॉब',
-      it: 'Manopola Cronografo',
-      ja: 'クロノグラフノブ',
-      ko: '크로노그래프 노브',
-      pt: 'Botão Cronógrafo',
-      ru: 'Регулятор «Хронограф»',
-      zh: '计时码表旋钮',
-      'zh-Hant': '計時碼錶旋鈕',
+      en: 'Jade knob',
+      de: 'Drehknopf Jade',
+      es: 'Perilla Jade',
+      fr: 'Bouton Jade',
+      hi: 'जेड नॉब',
+      it: 'Manopola Giada',
+      ja: '翡翠ノブ',
+      ko: '비취 노브',
+      pt: 'Botão Jade',
+      ru: 'Регулятор «Нефрит»',
+      zh: '翡翠旋钮',
+      'zh-Hant': '翡翠旋鈕',
     },
-    src: chronograph,
+    src: jadeKnob,
   },
 ];
 

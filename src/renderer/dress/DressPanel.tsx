@@ -52,23 +52,30 @@ function SignedOut() {
           ))}
         </div>
       </div>
-      <div className="dress-join">
-        <button
-          type="button"
-          className="button dress-loud"
-          onClick={() => requestAccountPanel('signUp')}
-        >
-          {t('plus.signedOut.create')}
-        </button>
-        <button
-          type="button"
-          className="button small subtle"
-          onClick={() => requestAccountPanel()}
-        >
-          {t('account.signIn')}
-        </button>
-      </div>
     </>
+  );
+}
+
+/** The free account, at the panel's foot while nobody is signed in. */
+function Join() {
+  const { t } = useTranslation();
+  return (
+    <div className="dress-join">
+      <button
+        type="button"
+        className="button dress-loud"
+        onClick={() => requestAccountPanel('signUp')}
+      >
+        {t('plus.signedOut.create')}
+      </button>
+      <button
+        type="button"
+        className="button small subtle"
+        onClick={() => requestAccountPanel()}
+      >
+        {t('account.signIn')}
+      </button>
+    </div>
   );
 }
 
@@ -252,6 +259,7 @@ export function DressHead({ view }: { view: TDressView }) {
 export default function DressPanel({ isShown }: { isShown: boolean }) {
   const { t } = useTranslation();
   const view = useDressView();
+  const isSignedIn = useAccount().status === 'signed-in';
   if (!view) {
     return null;
   }
@@ -263,7 +271,10 @@ export default function DressPanel({ isShown }: { isShown: boolean }) {
       aria-label={t('dress.title')}
       inert={!isShown}
     >
-      <Body view={view} />
+      <div className="dress-panel__scroll">
+        <Body view={view} />
+      </div>
+      {view.step === 'shelf' && !isSignedIn && <Join />}
     </section>
   );
 }

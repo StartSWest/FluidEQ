@@ -1,19 +1,18 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
 import { useTranslation } from '../utils/I18nContext';
-import jade from '../../../assets/store/dress/jade.jpg';
-import marble from '../../../assets/store/dress/marble.jpg';
-import porcelainKnob from '../../../assets/store/dress/porcelain-knob.jpg';
-import synthwave from '../../../assets/store/dress/synthwave.jpg';
-import walnut from '../../../assets/store/dress/walnut.jpg';
-import walnutKnob from '../../../assets/store/dress/walnut-knob.jpg';
+import jade from '../../../assets/store/dress/knob-jade.png';
+import marble from '../../../assets/store/dress/knob-marble.png';
+import porcelain from '../../../assets/store/dress/knob-porcelain.png';
+import silver from '../../../assets/store/dress/knob-silver.png';
+import walnut from '../../../assets/store/dress/knob-walnut.png';
 import { openDress, useDressView } from './dressView';
 import { useDressKey, type TDressKey } from './useDressKey';
 import { askWeekOver, useWeekKept } from './weekStore';
 import '../styles/FluidWallpapersPointers.scss';
 
-/** The knob in front, in the looks it goes through (`DressKey.scss`). */
-const KNOBS = [walnut, jade, synthwave, marble];
+/** The knob nearest the words' far end, in the looks it goes through. */
+const KNOBS = [jade, silver, marble];
 
 /** A clothes hanger: what the key does, before a word is read. */
 function Hanger() {
@@ -25,17 +24,22 @@ function Hanger() {
   );
 }
 
-/** Two small looks behind, and in front the knob itself, dressed in turn. */
+/**
+ * Three knobs side by side, apart and of one size (Ivan, 2026-12-21, of three
+ * laid over one another: "no me gusta porque están overlap, no se ven bien").
+ * The last changes look. It comes first here and stands at the far end
+ * (`row-reverse`), so where the words leave less room it is the one kept.
+ */
 function Knobs() {
   return (
     <span className="dress-key__looks" aria-hidden="true">
-      <img src={walnutKnob} alt="" draggable={false} />
-      <img src={porcelainKnob} alt="" draggable={false} />
       <span className="dress-key__knob">
         {KNOBS.map((src) => (
           <img key={src} src={src} alt="" draggable={false} />
         ))}
       </span>
+      <img src={porcelain} alt="" draggable={false} />
+      <img src={walnut} alt="" draggable={false} />
     </span>
   );
 }

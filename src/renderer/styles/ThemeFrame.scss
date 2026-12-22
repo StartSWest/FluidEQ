@@ -294,8 +294,14 @@ $shell: '#{$framed} .app-workspace:not(.is-app-full)';
 // keeps the place it has with no theme, inside the rim, its mark inside a
 // seam.
 #{$shell} > .right-content > .right-content__panel {
+  // What the pane takes at the rows' far side, for what stands in the head.
+  --sound-pane-end: calc(
+    var(--frame-gap) + #{$pane-rim-room} + 0.7 * var(--plate-seam-room, 0px)
+  );
+
   > .right-content__scroll,
-  > .right-content__footer {
+  > .right-content__footer,
+  > .dress-panel {
     width: calc(var(--sound-pane-open) - 1px - var(--sound-pane-frame));
     margin-right: calc(
       var(--frame-gap) + #{$pane-rim-room} + 0.7 * var(--plate-seam-room, 0px)
@@ -305,11 +311,13 @@ $shell: '#{$framed} .app-workspace:not(.is-app-full)';
     );
   }
 
-  > .right-content__scroll {
+  > .right-content__scroll,
+  > .dress-panel {
     margin-top: calc(0.7 * var(--plate-seam-room, 0px));
   }
 
-  > .right-content__footer {
+  > .right-content__footer,
+  > .dress-panel {
     margin-bottom: calc(
       #{$pane-foot} + #{$pane-rim-room} + 0.7 * var(--plate-seam-room, 0px)
     );

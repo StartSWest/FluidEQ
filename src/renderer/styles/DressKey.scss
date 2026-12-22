@@ -25,6 +25,15 @@
   }
 }
 
+// From the head's own padding, which is the fold key's inset at both ends.
+$dress-end: calc(
+  max(
+      var(--sound-pane-end, 0px) + 8px,
+      var(--frame-gap, 0px) + var(--frame-fitting-inset, 0px) +
+        var(--frame-fitting-size, 0px) + 4px
+    ) -
+    #{$sound-pane-fold-inset}
+);
 $dress-ring: 2.5px;
 $dress-key-height: 36px;
 
@@ -43,9 +52,13 @@ $dress-key-height: 36px;
   flex: 1;
   align-items: center;
   gap: 8px;
-  // Centred on the fold key beside it, which stands 32px tall.
-  margin: calc((#{$sound-pane-fold} - #{$dress-key-height}) / 2) 6px 0 6px;
-  padding: 0 5px 0 11px;
+  // Centred on the fold key beside it, which stands 32px tall. Its far end is
+  // the cards' own under it (8px, their row's gutter), and clear of a theme's
+  // fitting in that corner, as the fold key is of the one in the other (Ivan,
+  // 2026-12-21: "está encima de los tornillitos ... más padding").
+  margin: calc((#{$sound-pane-fold} - #{$dress-key-height}) / 2) $dress-end 0
+    6px;
+  padding: 0 8px 0 11px;
   border: 0;
   border-radius: $radius-s;
   background: none;
@@ -124,48 +137,44 @@ $dress-key-height: 36px;
 .dress-key__words {
   overflow: hidden;
   min-width: 0;
-  flex: 1;
+  flex: 0 1 auto;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
+// The knobs, each whole and clear of the next. One row high and wrapping: a
+// language whose words need the room pushes the ones that do not fit under
+// the edge, never over one another.
+$dress-knob: 23px;
+
 .dress-key__looks {
   display: flex;
-  flex: none;
-  align-items: center;
+  overflow: hidden;
+  height: $dress-knob;
+  min-width: $dress-knob;
+  flex: 1 1 0;
+  flex-flow: row-reverse wrap;
+  gap: 5px;
 
-  > img {
-    width: 22px;
-    height: 22px;
-    margin-left: -5px;
-    border: 2px solid $surface-block;
-    border-radius: 50%;
-    object-fit: cover;
+  > * {
+    width: $dress-knob;
+    height: $dress-knob;
+    flex: none;
   }
 }
 
-// The knob in front, a size larger: it goes through four looks, each
-// fading in over the last.
+// The last of them goes through three looks, each fading in over the one before.
 .dress-key__knob {
   position: relative;
-  width: 28px;
-  height: 28px;
-  flex: none;
-  margin-left: -8px;
-  overflow: hidden;
-  border: 1.5px solid $surface-block;
-  border-radius: 50%;
-  box-sizing: content-box;
 
   img {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
-    object-fit: cover;
-    animation: dress-knob 12s linear infinite both;
+    animation: dress-knob 9s linear infinite both;
 
-    @for $at from 1 through 4 {
+    @for $at from 1 through 3 {
       &:nth-child(#{$at}) {
         animation-delay: ($at - 1) * 3s - 1.5s;
       }
@@ -178,18 +187,19 @@ $dress-key-height: 36px;
     opacity: 0;
   }
 
-  4%,
-  25% {
+  5%,
+  33% {
     opacity: 1;
   }
 
-  29%,
+  38%,
   100% {
     opacity: 0;
   }
 }
 
 .dress-key__window {
+  margin-left: auto;
   width: 44px;
   height: 27px;
   flex: none;
@@ -207,7 +217,7 @@ $dress-key-height: 36px;
   height: auto;
   flex-direction: column;
   margin: 0;
-  padding: 9px 0 5px;
+  padding: 9px 0 7px;
 
   .dress-key__words {
     max-height: 60vh;
@@ -216,19 +226,15 @@ $dress-key-height: 36px;
   }
 
   .dress-key__looks {
-    flex-direction: column;
+    height: auto;
+    flex: none;
+    flex-flow: column-reverse nowrap;
+    gap: 4px;
 
-    > img {
-      width: 20px;
-      height: 20px;
-      margin: -4px 0 0;
+    > * {
+      width: 21px;
+      height: 21px;
     }
-  }
-
-  .dress-key__knob {
-    width: 22px;
-    height: 22px;
-    margin: -6px 0 0;
   }
 
   .dress-key__window {

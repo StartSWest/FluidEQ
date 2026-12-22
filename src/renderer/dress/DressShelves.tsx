@@ -37,6 +37,13 @@ const FIRST: Partial<Record<TLookPackKind, readonly string[]>> = {
   rack: ['walnut-valves', 'carbon-console'],
 };
 
+/**
+ * What the default theme wears already, sold as looks of their own: nothing new
+ * to anybody (Ivan, 2026-12-21, shown the Chronograph knob: "trata de poner
+ * otras cosas"). In the Store as ever; only not offered here.
+ */
+const ALREADY_WORN: ReadonlySet<string> = new Set(['knob-chrono', 'meter-vu']);
+
 /** How many of each kind stand here: a taste, with the Store's shelf after it. */
 const SHOWN: Record<TLookPackKind, number> = {
   theme: 6,
@@ -70,6 +77,7 @@ const shelfOf = (
         look.kind === kind &&
         look.onSale &&
         !look.isDefault &&
+        !ALREADY_WORN.has(look.id) &&
         lookIsOut(look, now) &&
         lookInPlus(look, now),
     )
