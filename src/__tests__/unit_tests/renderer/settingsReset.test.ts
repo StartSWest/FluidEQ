@@ -26,6 +26,8 @@ const ROOTS = ['src/renderer', 'src/common'];
 
 /** Stored, and not a setting: the sound, the listener's things, where they were. */
 const KEPT = [
+  // The themes somebody chose for the theme show: made, not a setting.
+  'fluideq.themeShow',
   // The sound: the rack, Smart EQ and what it trusts.
   'fluideq.dsp.v1',
   'fluideq.correctionLimitDb',

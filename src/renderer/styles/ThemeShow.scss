@@ -1,0 +1,717 @@
+/* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
+
+@use 'buttonFaces' as *;
+@use 'color' as *;
+@use 'constant' as *;
+@use 'theme' as *;
+
+// THE THEME SHOW (`src/renderer/themeShow`): its key in the title bar, the
+// panel it opens, its row in the menus and its button on a theme's card.
+//
+// Nothing here animates: the lines that say how far the wait has gone are
+// moved a step at a time (`useShowClock.ts`), so a window at rest stays at
+// rest however long the wait is.
+
+// The key, of the camera's make beside it, and the arrow of its panel.
+.theme-show {
+  display: inline-flex;
+  margin-left: 2px;
+}
+
+.theme-show__play,
+.theme-show__more {
+  min-width: 0;
+  height: $control-height-xs;
+  padding: 0;
+  border-radius: $radius-xs;
+  @include button-plain;
+}
+
+.theme-show__play {
+  position: relative;
+  width: 32px;
+
+  svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .is-solid {
+    fill: currentColor;
+    stroke: none;
+  }
+}
+
+.theme-show.is-playing .theme-show__play {
+  color: $secondary-default;
+}
+
+.theme-show__more {
+  width: 14px;
+
+  svg {
+    width: 10px;
+    height: 10px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+// How far the wait has gone, under the mark.
+.theme-show__line {
+  position: absolute;
+  right: 7px;
+  bottom: 2px;
+  left: 7px;
+  height: 2px;
+  overflow: hidden;
+  border-radius: 1px;
+
+  > span {
+    display: block;
+    height: 100%;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+}
+
+.theme-show:not(.is-playing) .theme-show__line {
+  opacity: 0.5;
+}
+
+// The panel. Its picture runs to its edges.
+.theme-show-menu {
+  @include menu-surface;
+  box-sizing: border-box;
+  width: min(376px, calc(100vw - 16px));
+  padding: 0;
+  overflow-x: hidden;
+}
+
+.theme-show-panel {
+  color: $text-primary;
+  display: flex;
+  flex-direction: column;
+}
+
+// Words over a picture of any theme, light or dark: their own ground under
+// them and white on it, whatever the window's ink is.
+.theme-show-stage {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  background: $black;
+  color: white;
+
+  > .look-picture,
+  > .theme-show-art {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  &::after {
+    position: absolute;
+    inset: 45% 0 0;
+    background: linear-gradient(transparent, rgb(0 0 0 / 82%));
+    content: '';
+  }
+}
+
+.theme-show-stage__words {
+  position: absolute;
+  z-index: 1;
+  right: 132px;
+  bottom: 14px;
+  left: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12px;
+
+  b {
+    overflow: hidden;
+    font-size: 17px;
+    font-weight: $weight-bold;
+    line-height: 1.2;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  > span {
+    display: flex;
+    min-height: 1.5em;
+    gap: 6px;
+  }
+}
+
+.theme-show-stage__next {
+  min-width: 0;
+  overflow: hidden;
+  color: rgb(255 255 255 / 84%);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.theme-show-stage__left {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  font-weight: $weight-semibold;
+}
+
+.theme-show-stage__keys {
+  position: absolute;
+  z-index: 1;
+  right: 10px;
+  bottom: 11px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+
+  button {
+    display: grid;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: white;
+    cursor: pointer;
+    place-items: center;
+
+    &:hover {
+      background: rgb(255 255 255 / 18%);
+    }
+
+    svg {
+      width: 18px;
+      height: 18px;
+    }
+  }
+
+  .is-main {
+    width: 40px;
+    height: 40px;
+    background: white;
+    color: $black;
+
+    &:hover {
+      background: rgb(255 255 255 / 88%);
+    }
+
+    svg {
+      width: 20px;
+      height: 20px;
+    }
+  }
+}
+
+.theme-show-stage__line {
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  background: rgb(255 255 255 / 22%);
+
+  > span {
+    display: block;
+    height: 100%;
+    background: white;
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+}
+
+// A theme drawn where it has no picture (`ThemeShowArt.tsx`).
+.theme-show-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+
+  .is-base {
+    fill: var(--show-art-base, #{$surface-base});
+  }
+
+  .is-pane {
+    fill: color-mix(
+      in srgb,
+      var(--show-art-tint, #{$secondary-default}) 16%,
+      transparent
+    );
+  }
+
+  .is-curve,
+  .is-bands {
+    fill: none;
+    stroke: var(--show-art-tint, #{$secondary-default});
+    stroke-width: 1.6;
+  }
+
+  .is-bands {
+    opacity: 0.45;
+  }
+}
+
+// Fewer than two themes: what is in, and the place of the one missing.
+.theme-show-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 22px 26px 20px;
+  text-align: center;
+
+  b {
+    font-size: 15px;
+    font-weight: $weight-bold;
+  }
+
+  p {
+    margin: 0 0 6px;
+    color: $text-muted;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+}
+
+.theme-show-empty__pair {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 6px;
+
+  > span {
+    position: relative;
+    width: 112px;
+    height: 70px;
+    box-sizing: border-box;
+    overflow: hidden;
+    border-radius: $radius-xs;
+  }
+
+  > span:empty {
+    border: 1.5px dashed $edge-rest;
+  }
+}
+
+.theme-show-note {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 14px;
+  border-bottom: 1px solid $border-subtle;
+
+  p {
+    flex: 1;
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.4;
+  }
+
+  .button {
+    flex: none;
+  }
+
+  &.is-plus {
+    border-top: 1px solid $border-subtle;
+    border-bottom: 0;
+  }
+}
+
+.theme-show-set {
+  display: grid;
+  align-items: center;
+  gap: 8px 12px;
+  grid-template-columns: max-content minmax(0, 1fr);
+  padding: 14px 14px 12px;
+
+  .segmented {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .segmented__option {
+    min-width: 0;
+    flex: 1 1 auto;
+    padding-inline: 6px;
+  }
+}
+
+.theme-show-set__label {
+  max-width: 116px;
+  color: $text-muted;
+  font-size: 12.5px;
+  line-height: 1.25;
+}
+
+.theme-show-every {
+  display: flex;
+  min-width: 0;
+  gap: 8px;
+}
+
+.theme-show-step {
+  display: inline-flex;
+  flex: none;
+  align-items: stretch;
+  border: 1px solid $edge-rest;
+  border-radius: $radius-xs;
+
+  button {
+    width: 22px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+    font: inherit;
+    font-size: 15px;
+
+    &:disabled {
+      cursor: default;
+      opacity: 0.4;
+    }
+  }
+
+  input {
+    width: 32px;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+}
+
+.theme-show-list {
+  max-height: 244px;
+  flex: none;
+  padding: 4px 6px;
+  margin: 0;
+  overflow: hidden auto;
+  border-top: 1px solid $border-subtle;
+  list-style: none;
+  overscroll-behavior: contain;
+  @include slim-scrollbar;
+}
+
+.theme-show-row {
+  display: flex;
+  align-items: center;
+  padding: 5px 4px;
+  border-radius: $radius-xs;
+  gap: 9px;
+
+  &.is-now {
+    background: color-mix(in srgb, currentColor 9%, transparent);
+  }
+
+  &.is-over {
+    box-shadow: inset 0 0 0 1px $secondary-default;
+  }
+
+  &.is-waiting .look-picture,
+  &.is-waiting .theme-show-art {
+    opacity: 0.42;
+  }
+}
+
+.theme-show-row__grip,
+.theme-show-row__off {
+  display: grid;
+  padding: 0;
+  border: 0;
+  border-radius: $radius-xs;
+  background: none;
+  color: $text-muted;
+  place-items: center;
+
+  &:hover {
+    color: $text-primary;
+  }
+
+  svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+  }
+}
+
+.theme-show-row__grip {
+  width: 16px;
+  height: 30px;
+  cursor: grab;
+
+  svg {
+    width: 8px;
+    height: 14px;
+    stroke-width: 2;
+  }
+}
+
+.theme-show-row__off {
+  width: 26px;
+  height: 26px;
+  cursor: pointer;
+
+  svg {
+    width: 14px;
+    height: 14px;
+    stroke-width: 1.5;
+  }
+}
+
+.theme-show-row__picture {
+  position: relative;
+  width: 58px;
+  height: 36px;
+  flex: none;
+  overflow: hidden;
+  border-radius: 4px;
+  background: $black;
+
+  > .menu-icon {
+    position: absolute;
+    inset: 0;
+    width: 16px;
+    height: 16px;
+    margin: auto;
+    color: white;
+  }
+}
+
+.theme-show-row__words {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  font-size: 13px;
+  line-height: 1.3;
+
+  b {
+    overflow: hidden;
+    font-weight: $weight-semibold;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  small {
+    color: $text-muted;
+    font-size: 11.5px;
+  }
+}
+
+// Clear of the fittings a theme puts in the panel's lower corners.
+.theme-show-foot {
+  display: flex;
+  flex-wrap: wrap;
+  padding: 10px 14px
+    calc(
+      14px + var(--frame-fitting-inset, 0px) + var(--frame-fitting-size, 0px)
+    );
+  border-top: 1px solid $border-subtle;
+  gap: 8px;
+
+  .button {
+    min-width: 0;
+    flex: 1 1 auto;
+    justify-content: center;
+    gap: 6px;
+
+    > span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    svg {
+      width: 15px;
+      height: 15px;
+      flex: none;
+    }
+  }
+}
+
+// On a theme's card, over its picture's free corner (New has the other): white
+// on its own dark ground, for a picture may be of any colour.
+.look-card--theme {
+  position: relative;
+}
+
+.theme-show-add {
+  position: absolute;
+  z-index: 2;
+  top: 7px;
+  left: 7px;
+  display: inline-flex;
+  height: 28px;
+  align-items: center;
+  padding: 0 10px 0 7px;
+  border: 1px solid rgb(255 255 255 / 28%);
+  border-radius: $radius-xs;
+  background: rgb(10 14 22 / 82%);
+  color: white;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: $weight-semibold;
+  gap: 5px;
+
+  svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  &:hover {
+    background: rgb(10 14 22 / 94%);
+  }
+
+  &.is-in {
+    border-color: transparent;
+    background: white;
+    color: $black;
+  }
+}
+
+.look-page__show > .button {
+  gap: 6px;
+
+  > .menu-icon {
+    width: 15px;
+    height: 15px;
+  }
+}
+
+// Its row in the actions menu and in the compact player's.
+.theme-show-entry__end {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: flex-end;
+  margin-left: auto;
+  gap: 4px;
+}
+
+.theme-show-entry__open {
+  min-width: 0;
+  padding: 4px 6px;
+  overflow: hidden;
+  border-radius: $radius-xs;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  @include button-plain;
+}
+
+.theme-show-entry__play {
+  display: grid;
+  width: 28px;
+  height: 26px;
+  flex: none;
+  padding: 0;
+  border-radius: $radius-xs;
+  place-items: center;
+  @include button-plain;
+
+  svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+// The show drawn for What's New and Help (`help/live/themeShowFigure.tsx`): a
+// window going through its themes, and the panel that does it.
+.theme-show-figure {
+  display: grid;
+  align-items: center;
+  gap: 28px;
+  grid-template-columns: minmax(0, 1fr) 376px;
+}
+
+.theme-show-figure__windows {
+  position: relative;
+  overflow: hidden;
+  border-radius: $radius-m;
+  aspect-ratio: 16 / 10;
+}
+
+.theme-show-figure__window {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+
+  &:not(:first-child) {
+    opacity: 0;
+  }
+}
+
+.theme-show-figure__panel {
+  overflow: hidden;
+  border: 1px solid $card-edge;
+  border-radius: $radius-m;
+  background: $surface-base;
+
+  .theme-show-list {
+    max-height: none;
+  }
+
+  .theme-show-stage > img,
+  .theme-show-row__picture > img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+// Each window held for a quarter of the round and faded into the next. The
+// first stays under them all, so a fade is never to nothing.
+@keyframes theme-show-figure {
+  0%,
+  22% {
+    opacity: 0;
+  }
+
+  26%,
+  47% {
+    opacity: 1;
+  }
+
+  51%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .theme-show-figure__window:not(:first-child) {
+    animation: theme-show-figure 16s linear infinite;
+  }
+
+  .theme-show-figure__window:nth-child(3) {
+    animation-delay: 4s;
+  }
+
+  .theme-show-figure__window:nth-child(4) {
+    animation-delay: 8s;
+  }
+}

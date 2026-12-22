@@ -30,6 +30,7 @@ import {
   wearWhenHere,
 } from './lookWear';
 import { useLookWorn } from './lookWorn';
+import ThemeShowAdd from '../themeShow/ThemeShowAdd';
 
 /** Each kind's mark, the one the Store's rail and a look's page give it. */
 export const KIND_GLYPH: Record<TLookListingKind, TCommunityGlyph> = {
@@ -98,6 +99,7 @@ export default function LookCard({
           <span className="gallery-card__new">{t('lookStore.new')}</span>
         )}
       </button>
+      {look.kind === 'theme' && <ThemeShowAdd look={look} place="card" />}
       <div className="gallery-card__body">
         <span className="look-card__kind">
           <Glyph name={KIND_GLYPH[look.kind]} />

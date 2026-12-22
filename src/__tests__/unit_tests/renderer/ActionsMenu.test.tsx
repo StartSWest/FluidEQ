@@ -573,6 +573,12 @@ describe('opening and closing the actions menu', () => {
       }),
     ).toHaveFocus();
 
+    // The theme show, under the window theme it changes.
+    fireEvent.keyDown(menu, { key: 'ArrowUp' });
+    expect(
+      screen.getByRole('menuitem', { name: en['themeShow.choose'] }),
+    ).toHaveFocus();
+
     // The window theme, at the head of the look's column.
     fireEvent.keyDown(menu, { key: 'ArrowUp' });
     expect(choose(en['lookStore.kind.theme'])).toHaveFocus();

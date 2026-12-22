@@ -1,0 +1,196 @@
+/* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
+
+import '@testing-library/jest-dom';
+import { act, cleanup, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import type { ILookListing } from 'common/lookStore';
+import { pauseShow } from 'renderer/themeShow/showPlayer';
+import {
+  addToShow,
+  readShowAgain,
+  setShowByHand,
+  themeShow,
+} from 'renderer/themeShow/showStore';
+import ThemeShowAdd from 'renderer/themeShow/ThemeShowAdd';
+import ThemeShowKey from 'renderer/themeShow/ThemeShowKey';
+import ThemeShowPanel from 'renderer/themeShow/ThemeShowPanel';
+import { showLeftText, showTimeText } from 'renderer/themeShow/themeShowWords';
+import { I18nProvider } from 'renderer/utils/I18nContext';
+
+/** What the show looks like to its owner: its key, its panel, its button. */
+
+const mock: { listing: ILookListing[] } = { listing: [] };
+jest.mock('renderer/store/lookStoreState', () => ({
+  ...jest.requireActual('renderer/store/lookStoreState'),
+  listedLook: (id: string) => mock.listing.find((each) => each.id === id),
+  ownedLookPack: () => undefined,
+  useLookStore: () => ({
+    known: true,
+    listing: mock.listing,
+    packs: [],
+    newer: [],
+    plusMember: false,
+  }),
+}));
+jest.mock('renderer/store/lookFetch', () => ({
+  ...jest.requireActual('renderer/store/lookFetch'),
+  bringLook: jest.fn(),
+}));
+jest.mock('renderer/plus/GetPlusButton', () => ({
+  __esModule: true,
+  default: ({ label }: { label: string }) => (
+    <button type="button">{label}</button>
+  ),
+}));
+
+const look = (id: string, owned = true): ILookListing => ({
+  id,
+  kind: 'theme',
+  version: 1,
+  price: 3,
+  names: { en: `The ${id}` },
+  previews: [],
+  parts: [],
+  owned,
+  onSale: true,
+});
+const add = (id: string) =>
+  act(() => addToShow({ id, names: { en: `The ${id}` } }));
+const show = async (what: React.ReactNode) => {
+  await act(async () => {
+    render(<I18nProvider>{what}</I18nProvider>);
+  });
+};
+const rows = () =>
+  within(screen.getByRole('list'))
+    .getAllByRole('listitem')
+    .map((row) => row.querySelector('b')?.textContent);
+
+beforeEach(() => {
+  window.localStorage.clear();
+  act(() => readShowAgain());
+  mock.listing = ['cathedral', 'synthwave', 'jade'].map((id) => look(id));
+});
+afterEach(() => {
+  act(() => pauseShow());
+  cleanup();
+});
+
+describe('the key in the title bar', () => {
+  it('is there only while the show has two themes to go between', async () => {
+    await show(<ThemeShowKey />);
+    expect(screen.queryByRole('button')).toBeNull();
+    add('cathedral');
+    expect(screen.queryByRole('button')).toBeNull();
+    add('synthwave');
+    expect(
+      screen.getByRole('button', { name: 'Play the theme show' }),
+    ).toBeInTheDocument();
+  });
+
+  it('does not count a theme the account cannot wear', async () => {
+    mock.listing = [look('cathedral'), look('synthwave', false)];
+    await show(<ThemeShowKey />);
+    add('cathedral');
+    add('synthwave');
+    expect(screen.queryByRole('button')).toBeNull();
+  });
+
+  it('opens the panel', async () => {
+    await show(<ThemeShowKey />);
+    add('cathedral');
+    add('synthwave');
+    await userEvent.click(screen.getByRole('button', { name: 'Theme show' }));
+    expect(
+      screen.getByRole('dialog', { name: 'Theme show' }),
+    ).toBeInTheDocument();
+  });
+});
+
+describe('the panel', () => {
+  it('asks for themes while there are none, then for one more', async () => {
+    await show(<ThemeShowPanel />);
+    expect(screen.getByText('Your show is empty')).toBeInTheDocument();
+    add('cathedral');
+    expect(
+      screen.getByText(
+        'The cathedral is in. With another one, the show can start.',
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it('lists the themes, moves one with the keys and takes one out', async () => {
+    await show(<ThemeShowPanel />);
+    ['cathedral', 'synthwave', 'jade'].forEach(add);
+    expect(rows()).toEqual(['The cathedral', 'The synthwave', 'The jade']);
+    screen.getByRole('button', { name: 'Move The jade' }).focus();
+    await userEvent.keyboard('{ArrowUp}');
+    expect(rows()).toEqual(['The cathedral', 'The jade', 'The synthwave']);
+    await userEvent.click(
+      screen.getByRole('button', {
+        name: 'Take The cathedral out of the show',
+      }),
+    );
+    expect(rows()).toEqual(['The jade', 'The synthwave']);
+  });
+
+  it('keeps a theme that needs Plus, marked, and offers Plus', async () => {
+    mock.listing = [look('cathedral'), look('jade'), look('synthwave', false)];
+    await show(<ThemeShowPanel />);
+    ['cathedral', 'jade', 'synthwave'].forEach(add);
+    expect(screen.getByText('With Plus')).toBeInTheDocument();
+    expect(
+      screen.getByText('Waiting for Plus: 1. The show goes on with the rest.'),
+    ).toBeInTheDocument();
+  });
+
+  it('takes a number as it is typed and holds it to the least when left', async () => {
+    await show(<ThemeShowPanel />);
+    ['cathedral', 'synthwave'].forEach(add);
+    const field = screen.getByRole('textbox', { name: /Change every/ });
+    await userEvent.clear(field);
+    await userEvent.type(field, '45');
+    expect(themeShow().every).toBe(30);
+    await userEvent.tab();
+    expect(themeShow().every).toBe(45);
+    await userEvent.clear(field);
+    await userEvent.type(field, '3{Enter}');
+    expect(themeShow().every).toBe(10);
+    expect(field).toHaveValue('10');
+  });
+
+  it('says why it stopped for a theme put on by hand, and can take it in', async () => {
+    await show(<ThemeShowPanel />);
+    ['cathedral', 'synthwave'].forEach(add);
+    act(() => setShowByHand('jade'));
+    expect(
+      screen.getByText(
+        'The show is paused to leave you The jade. Press Play to go on.',
+      ),
+    ).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Add it' }));
+    expect(themeShow().items.map(({ id }) => id)).toContain('jade');
+  });
+});
+
+it('puts a theme in the show from its card and takes it out again', async () => {
+  await show(<ThemeShowAdd look={look('cathedral')} place="card" />);
+  const button = screen.getByRole('button', {
+    name: 'The cathedral in your show',
+  });
+  expect(button).toHaveAttribute('aria-pressed', 'false');
+  await userEvent.click(button);
+  expect(button).toHaveAttribute('aria-pressed', 'true');
+  expect(button).toHaveTextContent('In your show');
+  await userEvent.click(button);
+  expect(themeShow().items).toEqual([]);
+});
+
+it('writes times in the language’s own words', () => {
+  expect(showTimeText('es', { every: 1, unit: 'days' })).toBe('1 día');
+  expect(showTimeText('ru', { every: 3, unit: 'days' })).toBe('3 дня');
+  expect(showLeftText('en', 17_200)).toBe('0:18');
+  expect(showLeftText('en', 754_000)).toBe('12:34');
+  expect(showLeftText('en', 2.5 * 3_600_000)).toBe('3 hours');
+  expect(showLeftText('en', 1.2 * 86_400_000)).toBe('2 days');
+});

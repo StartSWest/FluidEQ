@@ -113,6 +113,27 @@ const listeners = new Set<() => void>();
 
 const announce = () => listeners.forEach((listener) => listener());
 
+/**
+ * Who changed the window's theme: its owner, the theme show
+ * (`themeShow/showPlayer.ts`), or the Store (the default theme put on, a
+ * theme the account no longer has taken off). The show stands aside for the
+ * first and goes on after the third.
+ */
+export type TThemeBy = 'hand' | 'show' | 'store';
+const themeListeners = new Set<(by: TThemeBy) => void>();
+const announceTheme = (by: TThemeBy) =>
+  themeListeners.forEach((listener) => listener(by));
+
+/** Told each time a theme is put on or taken off, and by whom. */
+export const watchWornTheme = (
+  listener: (by: TThemeBy) => void,
+): (() => void) => {
+  themeListeners.add(listener);
+  return () => {
+    themeListeners.delete(listener);
+  };
+};
+
 /** The worn skin's sheet on the document, or none: what the root says is what is drawn. */
 const drawRack = () => {
   if (typeof document === 'undefined') {
@@ -359,8 +380,12 @@ const noteBought = (id: string) => {
   }
 };
 
-/** Wears a window theme the account has: its colours and controls now, its rack skin with them. */
-export const wearWindowTheme = (id: string) => {
+/**
+ * Wears a window theme the account has: its colours and controls now, its
+ * rack skin with them. The show changes the graph's look and leaves its wave
+ * as the listener set it, as every look the app puts on by itself does.
+ */
+export const wearWindowTheme = (id: string, by: TThemeBy = 'hand') => {
   const pack = ownedLookPack(id);
   if (!pack?.theme) {
     return;
@@ -379,12 +404,13 @@ export const wearWindowTheme = (id: string) => {
       if (theme !== id) {
         return;
       }
-      applyTheme(pack, parts, chooseGraphLook);
+      applyTheme(pack, parts, by === 'show' ? setGraphLook : chooseGraphLook);
       drawSurfaces();
       wearRackSkin(pack.rack ? id : undefined);
     },
   });
   announce();
+  announceTheme(by);
 };
 
 /**
@@ -472,15 +498,16 @@ export const forgetWindowTheme = () => {
  * as the theme set them (Ivan: "so it can be reset and set by themes").
  * In both windows, as it was worn in both (`applyTheme`).
  */
-export const takeOffWindowTheme = () => {
+export const takeOffWindowTheme = (by: TThemeBy = 'hand') => {
   const id = theme;
   if (id === undefined) {
     return;
   }
   // The default theme comes with the app and never lapses, so only the
   // member's own × takes it off: said, so a lapsed Plus theme does not put
-  // it back on (`letGoOfLostTheme`).
-  if (id === defaultThemeId()) {
+  // it back on (`letGoOfLostTheme`). The show only passes through the window
+  // without a theme.
+  if (by === 'hand' && id === defaultThemeId()) {
     writeStored(DEFAULT_THEME_KEY, DEFAULT_THEME_REMOVED);
   }
   // Its second colour goes with it while it is still the one it brought; one
@@ -502,6 +529,7 @@ export const takeOffWindowTheme = () => {
   }
   takeOffInstrumentWhereWorn('wave', id);
   takeOffInstrumentWhereWorn('meter', id);
+  announceTheme(by);
 };
 
 /**
@@ -543,7 +571,7 @@ const letGoOfLostTheme = () => {
   ) {
     return;
   }
-  takeOffWindowTheme();
+  takeOffWindowTheme('store');
   // Back to the theme that comes with the app, which is everybody's, not to
   // the window's bare look: a Plus theme let go of left a member who had
   // dressed the window with nothing on it (Ivan, 2026-12-18: "what happens
@@ -553,7 +581,7 @@ const letGoOfLostTheme = () => {
     ownedLookPack(defaultThemeId()) !== undefined &&
     readStored(DEFAULT_THEME_KEY) !== DEFAULT_THEME_REMOVED
   ) {
-    wearWindowTheme(defaultThemeId());
+    wearWindowTheme(defaultThemeId(), 'store');
   }
 };
 

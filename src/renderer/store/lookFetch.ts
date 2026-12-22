@@ -62,6 +62,11 @@ const subscribe = (listener: () => void) => {
   };
 };
 
+/** The same outside React (`themeShow/showPlayer.ts`), and told of each change. */
+export const lookFetch = (id: string): TLookFetch | undefined =>
+  fetches.get(id);
+export const watchLookFetches = subscribe;
+
 /** Where one look's file stands: on its way, failed, or nothing asked. */
 export const useLookFetch = (id: string): TLookFetch | undefined =>
   useSyncExternalStore(

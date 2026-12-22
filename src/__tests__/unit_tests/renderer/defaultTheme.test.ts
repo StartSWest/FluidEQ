@@ -76,14 +76,14 @@ beforeEach(() => {
 describe('the theme FluidEQ opens wearing', () => {
   it('is put on at a new install’s first launch', () => {
     launch();
-    expect(wearWindowTheme).toHaveBeenCalledWith(THEME);
+    expect(wearWindowTheme).toHaveBeenCalledWith(THEME, 'store');
   });
 
   it('is put on at the first launch after an update from 2.6, over its own colours', () => {
     window.localStorage.setItem('fluideq.theme', '80');
     window.localStorage.setItem('fluideq.knobDesign', 'neon');
     launch();
-    expect(wearWindowTheme).toHaveBeenCalledWith(THEME);
+    expect(wearWindowTheme).toHaveBeenCalledWith(THEME, 'store');
   });
 
   it('waits for the app’s own looks to be read, then is put on', () => {
@@ -123,14 +123,14 @@ describe('the theme FluidEQ opens wearing', () => {
     jest.mocked(wearWindowTheme).mockClear();
     resetSettings(window.localStorage);
     launch();
-    expect(wearWindowTheme).toHaveBeenCalledWith(THEME);
+    expect(wearWindowTheme).toHaveBeenCalledWith(THEME, 'store');
   });
 
   it('is not put on by a build without it, and is by the next build that has it', () => {
     launch({ bundled: [] });
     expect(wearWindowTheme).not.toHaveBeenCalled();
     launch();
-    expect(wearWindowTheme).toHaveBeenCalledWith(THEME);
+    expect(wearWindowTheme).toHaveBeenCalledWith(THEME, 'store');
   });
 
   // Ivan, 2026-12-21: "que lo cambie desde el admin cuando quiera".
@@ -143,7 +143,7 @@ describe('the theme FluidEQ opens wearing', () => {
       launch();
       jest.mocked(wearWindowTheme).mockClear();
       change(THEME);
-      expect(wearWindowTheme).toHaveBeenCalledWith(NEXT);
+      expect(wearWindowTheme).toHaveBeenCalledWith(NEXT, 'store');
       jest.mocked(wearWindowTheme).mockClear();
       // Back to the old one by hand, from then on: that is a choice.
       change(THEME);

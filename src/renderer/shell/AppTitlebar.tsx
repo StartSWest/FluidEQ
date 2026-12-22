@@ -27,6 +27,7 @@ import HelpMenu from '../help/HelpMenu';
 import type { IHelpHandlers } from '../help/helpMenuActions';
 import WindowModeSwitch from '../player/WindowModeSwitch';
 import WindowOrnaments from '../ornaments/WindowOrnaments';
+import ThemeShowKey from '../themeShow/ThemeShowKey';
 import SupportPet from '../SupportPet';
 import { useTranslation } from '../utils/I18nContext';
 import runsOnMac from '../utils/platform';
@@ -250,6 +251,9 @@ const AppTitlebar = ({
           {/* The camera, after the menu (Ivan, 2026-12-10): the window's own
               picture for the forum (`CaptureKey`). */}
           <CaptureKey />
+          {/* The theme show's Play, only while there are themes to go between
+              (`ThemeShowKey`). */}
+          <ThemeShowKey />
           {/* Help, as one more glyph in the capsule beside the engine's
               (Ivan, 2026-09-22: "put the help menu as icon next to the
               other menu icon inside the pill"). It stood outside as a word

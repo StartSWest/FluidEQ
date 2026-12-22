@@ -26,6 +26,7 @@ import { useTranslation } from '../utils/I18nContext';
 import { takeOffKnobDesign, useKnobDesign } from '../utils/knobDesign';
 import { takeOffSliderHandle, useSliderHandle } from '../utils/sliderHandle';
 import { STORE_LOOK_PREFIX, isStoreLookId } from '../utils/storeGraphLooks';
+import ThemeShowRow from '../themeShow/ThemeShowRow';
 import KnobArt from './controls/KnobArt';
 import SliderArt from './controls/SliderArt';
 import SliderMenuChoices from './controls/SliderMenuChoices';
@@ -262,7 +263,12 @@ const WornLooksSection = ({
                 )}
               </span>
             </div>
-            {row.key === 'theme' && themeColours}
+            {row.key === 'theme' && (
+              <>
+                <ThemeShowRow />
+                {themeColours}
+              </>
+            )}
             {row.key === 'sliders' && (
               <>
                 <SliderMenuChoices />

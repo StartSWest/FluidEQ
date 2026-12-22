@@ -47,7 +47,8 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
 const COLOUR = /^#[0-9a-f]{6}$/;
-const tintOf = (value: unknown): IWindowTintSnapshot | undefined => {
+/** A stored Tint, as `windowTintSnapshot` wrote it. */
+export const tintOf = (value: unknown): IWindowTintSnapshot | undefined => {
   if (!isRecord(value)) {
     return undefined;
   }

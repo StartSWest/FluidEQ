@@ -13,6 +13,7 @@ import { useAppKnobDesign } from '../utils/knobDesign';
 import { useAppSliderHandle } from '../utils/sliderHandle';
 import { STORE_LOOK_PREFIX, isStoreLookId } from '../utils/storeGraphLooks';
 import { areBundledLooksKnown, useLookStore } from './lookStoreState';
+import { useWindowBefore } from '../themeShow/windowBefore';
 import { useWornInstruments } from './wornInstruments';
 import { useWornLooks } from './wornLooks';
 
@@ -81,6 +82,10 @@ export const wornLooksOf = (
  * and again each time a place changes. The Store answering again after it
  * lost the account, or the server, says it again: another account may be
  * the one signed in now. Mounted once, at the top of the window.
+ *
+ * While the theme show plays, what its owner wears is the window they left
+ * (`windowBefore.ts`): its themes are not choices, and one every ten seconds
+ * would be one write to the server every ten seconds.
  */
 const useReportWornLooks = () => {
   const store = useLookStore();
@@ -92,12 +97,13 @@ const useReportWornLooks = () => {
   const settled =
     store.known && store.failure === undefined && areBundledLooksKnown();
   const { packs } = store;
+  const own = useWindowBefore()?.worn;
 
   const worn = useMemo(
     () =>
       settled
         ? wornLooksOf(
-            {
+            own ?? {
               theme,
               rack,
               graph,
@@ -109,7 +115,7 @@ const useReportWornLooks = () => {
             (id) => packs.find((pack) => pack.id === id),
           )
         : undefined,
-    [settled, theme, rack, graph, instruments, slider, knob, packs],
+    [settled, own, theme, rack, graph, instruments, slider, knob, packs],
   );
 
   const said = useRef<TWornLooks | undefined>(undefined);

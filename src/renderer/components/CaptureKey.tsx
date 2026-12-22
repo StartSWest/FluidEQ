@@ -1,6 +1,6 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { REPOSITORY_URL } from '../../common/branding';
 import type { IWindowCapture } from '../../common/windowCapture';
@@ -13,6 +13,14 @@ import CompactFrame from './CompactFrame';
 import '../styles/Button.scss';
 import '../styles/RestartAudioDialog.scss';
 import '../styles/CaptureKey.scss';
+
+/**
+ * The picture asked for from the actions menu, while the key's place on the
+ * bar is the theme show's (`useTitlebarRoom`). The key stays mounted: what
+ * takes the picture and shows it is one thing, wherever it is asked from.
+ */
+const asks = new Set<() => void>();
+export const askForCapture = () => asks.forEach((ask) => ask());
 
 /** The forum's board for showing something off. */
 const SHOW_BOARD = 'show-and-tell';
@@ -164,6 +172,13 @@ const CaptureKey = () => {
       })
       .finally(() => setIsTaking(false));
   };
+
+  useEffect(() => {
+    asks.add(take);
+    return () => {
+      asks.delete(take);
+    };
+  });
 
   const name = t('forum.capture.key');
   return (

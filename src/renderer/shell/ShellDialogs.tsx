@@ -59,6 +59,7 @@ import UpdateNotice from '../components/UpdateNotice';
 import WhatsNewDialog from '../components/WhatsNewDialog';
 import PlusSheetHost from '../plus/PlusSheetHost';
 import WeekKeeper from '../dress/WeekKeeper';
+import ThemeShowKeeper from '../themeShow/ThemeShowKeeper';
 import WeekOver from '../dress/WeekOver';
 import SceneReportHost from '../plus/SceneReportHost';
 import PrereqMissingModal from '../PrereqMissingModal';
@@ -320,6 +321,8 @@ const ShellDialogs = ({
           FluidEQ opens on. */}
       <WeekKeeper />
       <WeekOver />
+      {/* The window's themes taking turns, while their owner plays the show. */}
+      <ThemeShowKeeper />
       {/* Get Plus, for every key in the window that offers it: those keys
           go once Plus is on, and the sheet stays to say so. */}
       <PlusSheetHost />

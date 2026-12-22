@@ -77,6 +77,7 @@ import engineUpdate from './engineUpdate';
 import lighting from './lighting';
 import lookStore from './lookStore';
 import dress from './dress';
+import themeShow from './themeShow';
 import fluidWallpapers from './fluidWallpapers';
 import bugReport from './bugReport';
 import review from './review';
@@ -160,6 +161,7 @@ const it: Partial<Dictionary> = {
   ...lighting,
   ...lookStore,
   ...dress,
+  ...themeShow,
   ...fluidWallpapers,
   ...bugReport,
   ...review,

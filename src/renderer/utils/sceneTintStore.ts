@@ -1103,12 +1103,13 @@ const fadeToWanted = () => {
 /**
  * A change of the window's own Brightness that nobody's hand is on, cross-
  * faded as the window's colours are: a worn theme keeping the window on its
- * side of the slider (`setThemeShadeSide`, `theme.ts`). `update` and the
+ * side of the slider (`setThemeShadeSide`, `theme.ts`), or the theme show
+ * putting its next theme on (`themeShow/showPlayer.ts`). `update` and the
  * paint that follows it are the one step the fade shows, so the words and
  * the grounds change together. At once while another fade runs (this one
  * would cut it short) or where the window cannot fade (`canFade`).
  */
-const fadeWindow = (update: () => void) => {
+export const fadeWindow = (update: () => void) => {
   if (fading || !canFade()) {
     update();
     return;

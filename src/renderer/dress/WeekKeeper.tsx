@@ -7,6 +7,7 @@ import { usePlusTrial } from '../plus/plusTrialStore';
 import { bringLook } from '../store/lookFetch';
 import { useLookStore } from '../store/lookStoreState';
 import { useTranslation } from '../utils/I18nContext';
+import { useWindowBefore } from '../themeShow/windowBefore';
 import bringScene, { sceneHint } from './bringScene';
 import { useDressView } from './dressView';
 import { useThemeShade } from '../utils/theme';
@@ -48,6 +49,9 @@ export default function WeekKeeper() {
   const trial = usePlusTrial();
   const endsAt = plus?.trial ? trial?.active?.endsAt : undefined;
   const worn = useWornChoices();
+  // While the theme show dresses the window, what is theirs is the one they
+  // left: neither the show's picture is kept nor its themes noted.
+  const left = useWindowBefore();
   const kept = useWeekKept();
   const isPanelOpen = useDressView() !== undefined;
   const { packs, plusMember, known, failure } = useLookStore();
@@ -70,6 +74,7 @@ export default function WeekKeeper() {
       endsAt === undefined ||
       pictured ||
       isPanelOpen ||
+      left !== undefined ||
       !plusMember
     ) {
       return undefined;
@@ -92,7 +97,7 @@ export default function WeekKeeper() {
       window.removeEventListener('blur', take);
       document.documentElement.removeEventListener('mouseleave', take);
     };
-  }, [id, endsAt, pictured, isPanelOpen, plusMember, worn, locale]);
+  }, [id, endsAt, pictured, isPanelOpen, left, plusMember, worn, locale]);
 
   // The window before the week, up to the moment it starts; then what is
   // worn in it; and, the looks gone with it, what they stood over again.
@@ -104,13 +109,26 @@ export default function WeekKeeper() {
       return;
     }
     if (mayStart && !plusMember) {
-      keepBeforeWeek(id, worn);
+      if (left === undefined) {
+        keepBeforeWeek(id, worn);
+      }
     } else if (endsAt !== undefined && plusMember) {
-      noteWeekWorn(id, worn);
+      noteWeekWorn(id, left?.worn ?? worn);
     } else if (isOver && !plusMember) {
       putBackBeforeWeek(id, worn);
     }
-  }, [id, isSettled, mayStart, endsAt, isOver, plusMember, worn, shade, tint]);
+  }, [
+    id,
+    isSettled,
+    mayStart,
+    endsAt,
+    isOver,
+    plusMember,
+    left,
+    worn,
+    shade,
+    tint,
+  ]);
 
   // Plus of their own: the week has done its work. The window goes back on
   // first when that was the answer, each of its looks brought here before.

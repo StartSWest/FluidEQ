@@ -64,10 +64,10 @@ const wearDefault = () => {
     writeStored(DEFAULT_THEME_ID_KEY, id);
   }
   if (said === null && worn === undefined) {
-    wearWindowTheme(id);
+    wearWindowTheme(id, 'store');
   } else if (said !== null && last !== id && worn === last) {
     const putBack = ownChoicesOver(last, ownedLookPack(last));
-    wearWindowTheme(id);
+    wearWindowTheme(id, 'store');
     putBack();
   }
   if (wornWindowTheme() === id) {

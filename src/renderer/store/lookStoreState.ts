@@ -245,6 +245,9 @@ export const listedLook = (id: string): ILookListing | undefined =>
 /** Whether the account has Plus, as main last said. */
 export const isLookStorePlusMember = (): boolean => state.plusMember;
 
+/** The account's looks this app is too old to draw, by id. */
+export const newerLooks = (): readonly string[] => state.newer;
+
 /** Every pack this account has, for the drawers that list them. */
 export const ownedLookPacks = (): readonly ILookPack[] => state.packs;
 

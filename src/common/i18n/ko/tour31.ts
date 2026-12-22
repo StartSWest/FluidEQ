@@ -12,6 +12,19 @@ const tour31 = {
     '명료도: 누군가 말하는 동안 나머지 소리가 물러납니다.',
   'tour.v31.dialogue.point3': '억제: 큰 장면이 목소리 바로 위에 머뭅니다.',
   'tour.v31.dialogue.open': 'DSP 열기',
+  'tour.v31.show.name': '테마 쇼',
+  'tour.v31.show.subtitle': '내 테마가 차례대로',
+  'tour.v31.show.kicker': '창 테마 · 쇼',
+  'tour.v31.show.title': '창이 저절로 바뀝니다',
+  'tour.v31.show.lead':
+    '마음에 드는 테마를 고르고 재생을 누르면 FluidEQ가 차례로 바꿔 줍니다. 내 창은 원할 때 언제든 돌아옵니다.',
+  'tour.v31.show.point1':
+    '재생과 일시정지. 쇼에 테마가 두 개 있으면 제목 표시줄에서도 할 수 있습니다.',
+  'tour.v31.show.point2':
+    '몇 초, 몇 분, 몇 시간, 며칠마다, 정한 순서대로 또는 무작위로.',
+  'tour.v31.show.point3':
+    '끌어서 순서를 정하세요. 테마는 Plus의 카드에서 추가합니다.',
+  'tour.v31.show.open': '테마 고르기',
   'tour.v31.more.subtitle': '3.1의 나머지 모두',
   'tour.v31.also': '3.1의 다른 새 기능',
   'tour.v31.also.youtube':

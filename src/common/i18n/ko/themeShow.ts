@@ -1,0 +1,50 @@
+/* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
+
+const themeShow = {
+  'themeShow.title': '테마 쇼',
+  'themeShow.play': '테마 쇼 재생',
+  'themeShow.pause': '테마 쇼 일시정지',
+  'themeShow.previous': '이전 테마',
+  'themeShow.next': '다음 테마',
+  'themeShow.upNext': '다음: {name}',
+  'themeShow.now': '지금 사용 중',
+  'themeShow.byHand': '직접 고른 테마',
+  'themeShow.byHand.note':
+    '{name}을(를) 그대로 두려고 쇼를 멈췄습니다. 재생을 누르면 이어집니다.',
+  'themeShow.byHand.add': '추가',
+  'themeShow.back': '내 창으로 되돌리기',
+  'themeShow.back.note': '창이 쇼가 멈춘 상태 그대로입니다.',
+  'themeShow.every': '바꾸는 간격',
+  'themeShow.every.less': '줄이기',
+  'themeShow.every.more': '늘리기',
+  'themeShow.every.unit': '단위',
+  'themeShow.unit.seconds': '초',
+  'themeShow.unit.minutes': '분',
+  'themeShow.unit.hours': '시간',
+  'themeShow.unit.days': '일',
+  'themeShow.order': '순서',
+  'themeShow.order.list': '목록 순서',
+  'themeShow.order.shuffle': '무작위',
+  'themeShow.order.shuffle.hint': '모든 테마를 한 번씩, 매번 새로운 순서로',
+  'themeShow.withPlus': 'Plus로 사용',
+  'themeShow.remove': '쇼에서 {name} 빼기',
+  'themeShow.move': '{name} 이동',
+  'themeShow.move.hint': '끌어서 옮기거나 위아래 화살표를 사용하세요',
+  'themeShow.waiting': 'Plus 대기 중: {count}. 나머지 테마로 쇼가 계속됩니다.',
+  'themeShow.add': '테마 추가',
+  'themeShow.none': '테마 없음',
+  'themeShow.empty': '쇼가 비어 있습니다',
+  'themeShow.empty.body':
+    '테마를 두 개 이상 추가하면 FluidEQ가 차례로 바꿔 줍니다.',
+  'themeShow.oneMore': '테마가 하나 더 필요합니다',
+  'themeShow.oneMore.body':
+    '{name}이(가) 들어 있습니다. 하나 더 추가하면 쇼를 시작할 수 있습니다.',
+  'themeShow.choose': '테마 고르기',
+  'themeShow.card.add': '쇼',
+  'themeShow.page.add': '내 쇼에 추가',
+  'themeShow.addName': '내 쇼의 {name}',
+  'themeShow.in': '내 쇼에 있음',
+  'themeShow.sum': '테마 {count}개 · {time}',
+};
+
+export default themeShow;

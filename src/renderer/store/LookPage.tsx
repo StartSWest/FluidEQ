@@ -29,6 +29,7 @@ import {
   plusDateText,
   plusSoonText,
 } from './LookParts';
+import ThemeShowAdd from '../themeShow/ThemeShowAdd';
 import LookSides, {
   firstForSide,
   groundClass,
@@ -386,6 +387,11 @@ export default function LookPage({
                 setBuying(true);
               }}
             />
+            {look.kind === 'theme' && (
+              <div className="look-page__show">
+                <ThemeShowAdd look={look} place="page" />
+              </div>
+            )}
           </div>
         </aside>
       </div>

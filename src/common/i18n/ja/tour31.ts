@@ -12,6 +12,19 @@ const tour31 = {
     '明瞭さ：誰かが話している間、ほかの音が下がります。',
   'tour.v31.dialogue.point3': 'ガード：大きな場面を声のすぐ上までに抑えます。',
   'tour.v31.dialogue.open': 'DSP を開く',
+  'tour.v31.show.name': 'テーマショー',
+  'tour.v31.show.subtitle': 'お気に入りのテーマを順番に',
+  'tour.v31.show.kicker': 'ウィンドウテーマ · ショー',
+  'tour.v31.show.title': 'ウィンドウが自動で変わります',
+  'tour.v31.show.lead':
+    '好きなテーマを選んで再生を押すと、FluidEQが順に切り替えます。自分のウィンドウにはいつでも戻せます。',
+  'tour.v31.show.point1':
+    '再生と一時停止。ショーにテーマが2つあれば、タイトルバーからも操作できます。',
+  'tour.v31.show.point2':
+    '数秒、数分、数時間、数日ごとに。好きな順番でも、シャッフルでも。',
+  'tour.v31.show.point3':
+    'ドラッグして並べ替え。テーマはPlusのカードから追加します。',
+  'tour.v31.show.open': 'テーマを選ぶ',
   'tour.v31.more.subtitle': '3.1 のその他すべて',
   'tour.v31.also': '3.1 のその他の新機能',
   'tour.v31.also.youtube': 'AI で調整は、YouTube で再生中の曲にも使えます。',

@@ -13,6 +13,19 @@ const tour31 = {
   'tour.v31.dialogue.point3':
     'Contenimento: i momenti forti restano appena sopra le voci.',
   'tour.v31.dialogue.open': 'Apri il DSP',
+  'tour.v31.show.name': 'Show di temi',
+  'tour.v31.show.subtitle': 'I tuoi temi, a turno',
+  'tour.v31.show.kicker': 'TEMI DELLA FINESTRA · SHOW',
+  'tour.v31.show.title': 'La tua finestra cambia da sola',
+  'tour.v31.show.lead':
+    'Scegli i temi che ti piacciono e premi Play: FluidEQ passa dall’uno all’altro, e la tua finestra torna quando vuoi.',
+  'tour.v31.show.point1':
+    'Play e pausa, qui o nella barra del titolo quando lo show ha due temi.',
+  'tour.v31.show.point2':
+    'Ogni pochi secondi, minuti, ore o giorni, nel tuo ordine o a caso.',
+  'tour.v31.show.point3':
+    'Trascina per ordinare. Aggiungi temi dalle loro schede in Plus.',
+  'tour.v31.show.open': 'Scegli i temi',
   'tour.v31.more.subtitle': 'Tutto il resto della 3.1',
   'tour.v31.also': 'Anche nella 3.1',
   'tour.v31.also.youtube':

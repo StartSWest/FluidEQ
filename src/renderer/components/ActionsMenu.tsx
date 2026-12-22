@@ -22,7 +22,11 @@ import MenuIcon, { type MenuIconName } from '../icons/MenuIcon';
 import { useTranslation } from '../utils/I18nContext';
 import useExitAnimation from '../utils/useExitAnimation';
 import type { TTitlebarPlace } from '../utils/titlebarPlaces';
-import { useTitlebarToolsShed } from '../utils/useTitlebarRoom';
+import {
+  useTitlebarCameraShed,
+  useTitlebarToolsShed,
+} from '../utils/useTitlebarRoom';
+import { askForCapture } from './CaptureKey';
 import { openPlusPlace } from '../plus/plusNavigation';
 import { requestLookPage } from '../store/lookStoreState';
 import { requestPlusTab } from '../plus/plusTabRequest';
@@ -167,6 +171,7 @@ const ActionsMenu = ({
 }: IActionsMenuProps) => {
   const { t, locale } = useTranslation();
   const isToolsShed = useTitlebarToolsShed();
+  const isCameraShed = useTitlebarCameraShed();
   // Help's count of what is new in the Forum comes here with Help's entries
   // while Help's own button is away.
   const forumNewsAll = useForumNewsCount();
@@ -470,6 +475,14 @@ const ActionsMenu = ({
               entries, less fixing audio and supporting the work, which this
               menu has rows of its own for, and the switch to the compact
               player, in its own drawing. */}
+              {isCameraShed && (
+                <>
+                  <hr className="actions-menu__rule" />
+                  <Item icon="camera" onSelect={run(askForCapture)}>
+                    {t('forum.capture.key')}
+                  </Item>
+                </>
+              )}
               {isToolsShed && help && (
                 <>
                   <hr className="actions-menu__rule" />

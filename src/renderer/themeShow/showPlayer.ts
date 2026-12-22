@@ -1,0 +1,488 @@
+/* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
+
+import { lookIsTheirs } from '../../common/lookStore';
+import {
+  NO_THEME,
+  besideInShow,
+  everyWithin,
+  goesByCalendar,
+  roundOver,
+  showLeftMs,
+  showWaitMs,
+  type IShowItem,
+  type TShowUnit,
+} from '../../common/themeShow';
+import { wearOutfit } from '../dress/wearOutfit';
+import { bringLook, lookFetch, watchLookFetches } from '../store/lookFetch';
+import {
+  defaultThemeId,
+  isBundledLook,
+  isLookStorePlusMember,
+  isLookStoreSettled,
+  listedLook,
+  newerLooks,
+  ownedLookPack,
+  watchLookStore,
+} from '../store/lookStoreState';
+import { takePackPictures } from '../store/packPictureUrls';
+import {
+  takeOffWindowTheme,
+  watchWornTheme,
+  wearWindowTheme,
+  wornRackSkin,
+  wornWindowTheme,
+  type TThemeBy,
+} from '../store/wornLooks';
+import { wornInstrumentId } from '../store/wornInstruments';
+import { getGraphLookId } from '../utils/graphStyle';
+import { getKnobDesign } from '../utils/knobDesign';
+import { fadeWindow } from '../utils/sceneTintStore';
+import { getSliderHandle } from '../utils/sliderHandle';
+import {
+  getThemeShade,
+  getThemeShadeSide,
+  setThemeShadeInBothWindows,
+  setThemeShadeSide,
+} from '../utils/theme';
+import { restoreWindowTint, windowTintSnapshot } from '../utils/windowTint';
+import {
+  keepShowWait,
+  setShowByHand,
+  setShowPlay,
+  themeShow,
+  watchThemeShow,
+} from './showStore';
+import { waitByAnimation, type IShowWait, type TShowWaiter } from './showWait';
+import {
+  forgetWindowBefore,
+  keepWindowBefore,
+  windowBefore,
+  type IWindowBefore,
+} from './windowBefore';
+
+/**
+ * WHAT MAKES THE SHOW GO: it waits its owner's time, brings the next theme
+ * and puts it on. One per window, started once (`ThemeShowKeeper`), in the
+ * app and in the compact player alike.
+ *
+ * The wait is a stamp, `endsAt`, compared with the clock each time something
+ * is heard: the end of a piece of the wait (`showWait.ts`), the window coming
+ * back on screen, the launch. So a hidden window, a sleeping PC and a restart
+ * are one case, and the show changes once when it is seen again, never several
+ * times to catch up.
+ *
+ * It wears themes as their owner does (`wearWindowTheme`), so what a theme
+ * brings, what the account may wear and what happens when it no longer may
+ * are decided in the one place they always were.
+ */
+
+/** The wait is cut in this many pieces, one for each step of the key's line. */
+const LINE_STEPS = 60;
+/** No piece is shorter: ten seconds in sixty is as fine as the line can show. */
+const SHORTEST_PIECE_MS = 160;
+
+let waiter: TShowWaiter = waitByAnimation;
+let wait: IShowWait | undefined;
+/** When the wait under way ends; none while the show stands. */
+let endsAt: number | undefined;
+/** The theme on its way onto the window, until the cross-fade puts it on. */
+let arriving: string | undefined;
+/** The theme whose file the show is waiting for, and which way it was going. */
+let awaited: { id: string; direction: 1 | -1 } | undefined;
+/** Themes whose file could not come, passed over until one is put on. */
+const missing = new Set<string>();
+
+const progressListeners = new Set<() => void>();
+const tellProgress = () => progressListeners.forEach((listener) => listener());
+/** Told as the wait goes on, a step of the line at a time. */
+export const watchShowProgress = (listener: () => void): (() => void) => {
+  progressListeners.add(listener);
+  return () => {
+    progressListeners.delete(listener);
+  };
+};
+
+/** What is left of the wait, running or paused. */
+export const showLeft = (): number =>
+  endsAt === undefined
+    ? showLeftMs(themeShow(), Date.now())
+    : Math.max(0, endsAt - Date.now());
+
+/** How far the wait has gone, 0 to 1. */
+export const showProgress = (): number =>
+  awaited || arriving ? 1 : 1 - showLeft() / showWaitMs(themeShow());
+
+/** The theme on the window, or on its way there. */
+export const themeOnShow = (): string =>
+  arriving ?? wornWindowTheme() ?? NO_THEME;
+
+/**
+ * Whether the show may put a theme on now. One the account does not have
+ * stays in the show and waits (Plus not there yet, or ended).
+ */
+export const canShow = (id: string): boolean => {
+  if (id === NO_THEME || isBundledLook(id)) {
+    return true;
+  }
+  if (newerLooks().includes(id)) {
+    return false;
+  }
+  const look = listedLook(id);
+  return look
+    ? lookIsTheirs(look, isLookStorePlusMember(), Date.now())
+    : ownedLookPack(id) !== undefined;
+};
+
+export const playableInShow = (items: readonly IShowItem[]): string[] =>
+  items.map(({ id }) => id).filter(canShow);
+
+const candidates = () =>
+  playableInShow(themeShow().items).filter((id) => !missing.has(id));
+
+/** The theme the show goes to next, dealt for a shuffled show and kept so. */
+const nextUp = (direction: 1 | -1): string | undefined => {
+  const { shuffle, round } = themeShow();
+  const ids = candidates();
+  const current = themeOnShow();
+  if (!shuffle || direction === -1) {
+    return besideInShow(ids, current, direction);
+  }
+  if (!ids.some((id) => id !== current)) {
+    return undefined;
+  }
+  const left = roundOver(round, ids, current, Math.random);
+  if (left.join() !== round.join()) {
+    setShowPlay({ round: left });
+  }
+  return left[0];
+};
+
+/** What the panel names as next; the order is read and never dealt here. */
+export const nextOnShow = (): string | undefined => {
+  const { shuffle, round } = themeShow();
+  const ids = candidates();
+  const current = themeOnShow();
+  return shuffle
+    ? round.find((id) => id !== current && ids.includes(id))
+    : besideInShow(ids, current, 1);
+};
+
+/** The next theme's pictures, decoded while the wait runs and held until it goes on. */
+let prepared: { id: string; release: () => void } | undefined;
+const prepare = (id: string | undefined) => {
+  if (prepared?.id === id) {
+    return;
+  }
+  prepared?.release();
+  prepared = undefined;
+  if (id === undefined || id === NO_THEME) {
+    return;
+  }
+  const pack = ownedLookPack(id);
+  if (!pack) {
+    bringLook(id);
+    return;
+  }
+  const { urls, release } = takePackPictures(pack);
+  prepared = { id, release };
+  Object.values(urls).forEach((url) => {
+    const picture = new Image();
+    picture.src = url;
+    // One that cannot be decoded is drawn, or not, when the theme is worn.
+    picture.decode?.().catch(() => undefined);
+  });
+};
+
+const dropWait = () => {
+  wait?.drop();
+  wait = undefined;
+};
+
+/** The wait stops where it is, and where it is is kept. */
+const hold = () => {
+  dropWait();
+  if (endsAt === undefined) {
+    return;
+  }
+  const left = Math.max(0, endsAt - Date.now());
+  endsAt = undefined;
+  if (!goesByCalendar(themeShow().unit)) {
+    keepShowWait({ leftMs: left });
+  }
+};
+
+export const pauseShow = () => {
+  const leftMs = showLeft();
+  hold();
+  setShowPlay({ playing: false, leftMs, dueAt: undefined });
+  tellProgress();
+};
+
+/** Everything the window wears and its colours, as they stand. */
+const windowNow = (): IWindowBefore => ({
+  worn: {
+    theme: wornWindowTheme(),
+    rack: wornRackSkin(),
+    graph: getGraphLookId(),
+    wave: wornInstrumentId('wave'),
+    meter: wornInstrumentId('meter'),
+    slider: getSliderHandle(),
+    knob: getKnobDesign(),
+  },
+  shade: getThemeShade(),
+  tint: windowTintSnapshot(),
+});
+
+/**
+ * The window its owner left, back on: asked for in the panel, and by itself
+ * when the show has nothing left to go between (Plus ended, its themes taken
+ * out). A theme of theirs that is gone by then leaves the one FluidEQ opens
+ * wearing, as losing it any other way does.
+ */
+export const putWindowBack = () => {
+  const mine = windowBefore();
+  if (!mine) {
+    return;
+  }
+  const { worn, shade, tint } = mine;
+  fadeWindow(() => {
+    if (worn.theme !== undefined && !ownedLookPack(worn.theme)) {
+      wearWindowTheme(defaultThemeId(), 'show');
+    } else {
+      if (worn.theme === undefined) {
+        takeOffWindowTheme('show');
+      }
+      wearOutfit(worn, true, 'show');
+      setThemeShadeSide(getThemeShadeSide(), {
+        alongside: () => {
+          setThemeShadeInBothWindows(shade);
+          restoreWindowTint(tint);
+        },
+      });
+    }
+    forgetWindowBefore();
+  });
+};
+
+/** Nothing left to go between: the show stands, and the window is its owner's again. */
+const endShow = () => {
+  pauseShow();
+  putWindowBack();
+};
+
+const turn = (direction: 1 | -1) => {
+  dropWait();
+  endsAt = undefined;
+  const id = nextUp(direction);
+  if (id === undefined) {
+    missing.clear();
+    if (themeShow().playing) {
+      endShow();
+    }
+    return;
+  }
+  if (id !== NO_THEME && ownedLookPack(id) === undefined) {
+    awaited = { id, direction };
+    tellProgress();
+    bringLook(id);
+    return;
+  }
+  awaited = undefined;
+  arriving = id;
+  setShowPlay({ leftMs: undefined, dueAt: undefined });
+  setShowByHand(undefined);
+  tellProgress();
+  fadeWindow(() => {
+    // Another theme was put on by hand while the old window was captured.
+    if (arriving !== id) {
+      return;
+    }
+    keepWindowBefore(windowNow());
+    if (id === NO_THEME) {
+      takeOffWindowTheme('show');
+    } else {
+      wearWindowTheme(id, 'show');
+    }
+    arriving = undefined;
+    missing.clear();
+    start();
+  });
+};
+
+/** One piece of the wait has ended: the stamp says whether it was the last. */
+const goOn = () => {
+  wait = undefined;
+  if (endsAt === undefined) {
+    return;
+  }
+  const left = endsAt - Date.now();
+  if (left <= 0) {
+    turn(1);
+    return;
+  }
+  tellProgress();
+  const piece = Math.max(
+    SHORTEST_PIECE_MS,
+    showWaitMs(themeShow()) / LINE_STEPS,
+  );
+  wait = waiter(Math.min(left, piece), goOn);
+};
+
+/** The wait from where it stands: at play, after a change, back on screen. */
+function start() {
+  dropWait();
+  endsAt = undefined;
+  const show = themeShow();
+  if (!show.playing || document.hidden || arriving || awaited) {
+    tellProgress();
+    return;
+  }
+  const next = nextUp(1);
+  if (next === undefined) {
+    // Nothing to change to. While the account's looks are not known that is
+    // not known either, and the Store's word starts this again.
+    if (isLookStoreSettled()) {
+      endShow();
+    }
+    return;
+  }
+  const now = Date.now();
+  endsAt = now + showLeftMs(show, now);
+  if (goesByCalendar(show.unit) && show.dueAt === undefined) {
+    keepShowWait({ dueAt: endsAt, leftMs: undefined });
+  }
+  prepare(next);
+  goOn();
+}
+
+/** The same show, changed under its wait: what was waited already counts. */
+const startAgain = () => {
+  hold();
+  start();
+};
+
+const startWhole = () => {
+  hold();
+  setShowPlay({ leftMs: undefined, dueAt: undefined });
+  start();
+};
+
+export const playShow = () => {
+  setShowByHand(undefined);
+  setShowPlay({ playing: true });
+  if (candidates().includes(themeOnShow())) {
+    start();
+  } else {
+    // The window wears none of them: the show begins with its first.
+    turn(1);
+  }
+};
+
+/** The theme before or after, now; a paused show stays paused. */
+export const stepShow = (direction: 1 | -1) => {
+  if (!arriving) {
+    turn(direction);
+  }
+};
+
+export const setShowEvery = (every: number, unit: TShowUnit) => {
+  setShowPlay({ every: everyWithin(every, unit), unit });
+  startWhole();
+};
+
+export const setShowShuffle = (shuffle: boolean) => {
+  setShowPlay({ shuffle, round: [] });
+  startAgain();
+};
+
+/** A theme put on or taken off by anybody but the show. */
+const onWorn = (by: TThemeBy) => {
+  if (by === 'show') {
+    return;
+  }
+  arriving = undefined;
+  awaited = undefined;
+  if (by === 'hand') {
+    // This is the window they want now.
+    forgetWindowBefore();
+  }
+  if (!themeShow().playing) {
+    setShowByHand(undefined);
+    return;
+  }
+  if (by === 'hand' && !candidates().includes(themeOnShow())) {
+    // Its owner wanted this one: the show stands aside and says so.
+    pauseShow();
+    setShowByHand(themeOnShow());
+    return;
+  }
+  startWhole();
+};
+
+const onStore = () => {
+  if (awaited && ownedLookPack(awaited.id)) {
+    const { direction } = awaited;
+    awaited = undefined;
+    turn(direction);
+  } else if (themeShow().playing && !awaited && !arriving) {
+    startAgain();
+  }
+};
+
+const onFetch = () => {
+  if (awaited && lookFetch(awaited.id)?.state === 'failed') {
+    const { id, direction } = awaited;
+    awaited = undefined;
+    missing.add(id);
+    turn(direction);
+  }
+};
+
+/** The themes in the show as last heard: put in, taken out or moved. */
+let heard = themeShow().items;
+const onList = () => {
+  const { items } = themeShow();
+  if (items === heard) {
+    return;
+  }
+  heard = items;
+  // The one whose file it was waiting for: it goes on without it.
+  if (awaited && !items.some(({ id }) => id === awaited?.id)) {
+    awaited = undefined;
+  }
+  startAgain();
+};
+
+const onSeen = () => {
+  if (document.hidden) {
+    hold();
+  } else {
+    start();
+  }
+};
+
+/** Starts the window's show, and stops it when the window goes. */
+export const startThemeShow = (
+  through: TShowWaiter = waitByAnimation,
+): (() => void) => {
+  waiter = through;
+  heard = themeShow().items;
+  const stops = [
+    watchWornTheme(onWorn),
+    watchLookStore(onStore),
+    watchLookFetches(onFetch),
+    watchThemeShow(onList),
+  ];
+  document.addEventListener('visibilitychange', onSeen);
+  window.addEventListener('pagehide', hold);
+  start();
+  return () => {
+    hold();
+    prepare(undefined);
+    arriving = undefined;
+    awaited = undefined;
+    stops.forEach((stop) => stop());
+    document.removeEventListener('visibilitychange', onSeen);
+    window.removeEventListener('pagehide', hold);
+  };
+};

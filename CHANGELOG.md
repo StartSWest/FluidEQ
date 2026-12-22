@@ -55,6 +55,15 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
 
 #### Plus and looks
 
+- **The theme show.** Your window changes theme by itself. Choose the themes
+  you like with **Show** on their cards in Plus, press Play, and FluidEQ goes
+  from one to the next every few seconds, minutes, hours or days, in your
+  order or shuffled. Once your show has two themes, its Play stands in the
+  title bar beside the camera, and the arrow next to it opens everything
+  else; it is also in the main menu and in the compact player's. A theme you
+  put on yourself always wins, and **Put mine back** returns the window you
+  had before the show. Themes that need Plus wait in the show, marked, and it
+  goes on with the rest.
 - **Themes that dress the window.** A theme can hang lights, snow or a star
   on the window and on its dialogs, and give the pet something to wear. On
   Windows its lights can stand outside the window as well. They stay still

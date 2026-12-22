@@ -64,6 +64,16 @@ import { PLACE_SHED_ORDER, watchTitlebarPlaces } from './titlebarPlaces';
  * past its edge and comes back when the ends have room for what it takes
  * back, remembered as it went; the last to go is the first back, and the
  * creature comes back only after both.
+ *
+ * THE THEME SHOW'S KEY COSTS NOBODY THEIR PLACE (2026-12-22). It stands in
+ * the capsule only while there is a show, 48px with the arrow that opens its
+ * panel. At 1920, where the places are written out in words, that took the
+ * wave from French and Italian, the creature from Spanish, and the camera,
+ * Help and the compact-player switch from Russian. So the bar is laid out
+ * twice: with the key on the camera's place, exactly as wide
+ * (`data-show-tight`: no arrow, the camera in the actions menu, the panel on
+ * its row there), then whole; and it stays whole only where nothing is gone
+ * from the bar that the first had.
  */
 
 /** An end with less room than this beside its content has none to give. */
@@ -176,6 +186,26 @@ const subscribeToolsShed = (listener: () => void) => {
 export const useTitlebarToolsShed = () =>
   useSyncExternalStore(subscribeToolsShed, () => toolsShed);
 
+// Whether the camera is out of the bar, for the actions menu to take it in.
+let cameraShed = false;
+const cameraShedListeners = new Set<() => void>();
+const setCameraShed = (next: boolean) => {
+  if (next !== cameraShed) {
+    cameraShed = next;
+    cameraShedListeners.forEach((listener) => listener());
+  }
+};
+const subscribeCameraShed = (listener: () => void) => {
+  cameraShedListeners.add(listener);
+  return () => {
+    cameraShedListeners.delete(listener);
+  };
+};
+
+/** True while the camera is out of the titlebar. */
+export const useTitlebarCameraShed = () =>
+  useSyncExternalStore(subscribeCameraShed, () => cameraShed);
+
 const gapOf = (element: HTMLElement) =>
   Number.parseFloat(getComputedStyle(element).columnGap) || 0;
 
@@ -269,7 +299,7 @@ export const watchTitlebarRoom = (
   const tools = () =>
     Array.from(
       right.querySelectorAll<HTMLElement>(
-        '.titlebar-instrument > :is(.help-menu, .window-mode-switch)',
+        '.titlebar-instrument > :is(.help-menu, .window-mode-switch, .theme-show)',
       ),
     );
   // What each would take back, measured the moment it went: the name and the
@@ -412,12 +442,58 @@ export const watchTitlebarRoom = (
   // the name, the meter, the tools and every place, and the place on screen
   // coming back first; the bound is one more than that.
   const rounds = 4 + PLACE_SHED_ORDER.length + 2;
-  const measure = () => {
+  const settle = () => {
     for (let round = 0; round < rounds; round += 1) {
       if (!decide()) {
         return;
       }
     }
+  };
+
+  /** What the bar has let go of as it stands, by name. */
+  const gone = () => [
+    ...[
+      'data-crowded',
+      'data-shed-name',
+      'data-shed-meter',
+      'data-shed-tools',
+    ].filter((name) => bar.hasAttribute(name)),
+    ...(meterWidth() < PET_METER_FLOOR_PX ? ['meter'] : []),
+    ...(places.isAnyShed() ? ['places'] : []),
+  ];
+
+  // Tried again only when what decides it has changed, the bar's width or the
+  // words on it: a tab chosen changes neither, and each trial can take the
+  // creature out and back, which starts her over.
+  let triedWith: string | undefined;
+  const words = () =>
+    Array.from(bar.querySelectorAll('.workspace-tab'))
+      .map((tab) => tab.textContent ?? '')
+      .join('|');
+  const measure = () => {
+    const key = right.querySelector('.titlebar-instrument > .theme-show');
+    const tryWith = key ? `${bar.clientWidth}|${words()}` : undefined;
+    if (tryWith === triedWith) {
+      settle();
+    } else if (tryWith === undefined) {
+      bar.removeAttribute('data-show-tight');
+      settle();
+    } else {
+      bar.setAttribute('data-show-tight', '');
+      settle();
+      const before = gone();
+      bar.removeAttribute('data-show-tight');
+      settle();
+      if (gone().some((part) => !before.includes(part))) {
+        bar.setAttribute('data-show-tight', '');
+        settle();
+      }
+    }
+    triedWith = tryWith;
+    setCameraShed(
+      bar.hasAttribute('data-show-tight') ||
+        bar.hasAttribute('data-shed-tools'),
+    );
   };
 
   measure();
@@ -444,7 +520,9 @@ export const watchTitlebarRoom = (
     bar.removeAttribute('data-shed-name');
     bar.removeAttribute('data-shed-meter');
     bar.removeAttribute('data-shed-tools');
+    bar.removeAttribute('data-show-tight');
     setToolsShed(false);
+    setCameraShed(false);
     places.reset();
   };
 };

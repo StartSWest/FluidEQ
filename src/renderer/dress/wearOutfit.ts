@@ -9,7 +9,11 @@ import {
   ownedLookPack,
 } from '../store/lookStoreState';
 import { wearInstrument } from '../store/wornInstruments';
-import { wearRackSkin, wearWindowTheme } from '../store/wornLooks';
+import {
+  wearRackSkin,
+  wearWindowTheme,
+  type TThemeBy,
+} from '../store/wornLooks';
 import { isPackChoice, packIdOf } from '../utils/controlPack';
 import { chooseGraphLook } from '../utils/graphStyle';
 import { KNOB_DESIGNS, setKnobDesignInBothWindows } from '../utils/knobDesign';
@@ -64,11 +68,15 @@ export const isDressed = (worn: IWornChoices): boolean =>
  * the theme's is the one that stays. A scene that could not come leaves the
  * graph as the theme draws it.
  */
-export const wearOutfit = (worn: IWornChoices, isGraphHere: boolean) => {
+export const wearOutfit = (
+  worn: IWornChoices,
+  isGraphHere: boolean,
+  by: TThemeBy = 'hand',
+) => {
   const slider = choiceOf(SLIDER_HANDLES, worn.slider);
   const knob = choiceOf(KNOB_DESIGNS, worn.knob);
   if (worn.theme !== undefined) {
-    wearWindowTheme(worn.theme);
+    wearWindowTheme(worn.theme, by);
   }
   setThemeShadeSide(getThemeShadeSide(), {
     alongside: () => {

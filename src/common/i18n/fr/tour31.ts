@@ -13,6 +13,19 @@ const tour31 = {
   'tour.v31.dialogue.point3':
     'Retenue : les moments forts restent juste au-dessus des voix.',
   'tour.v31.dialogue.open': 'Ouvrir le DSP',
+  'tour.v31.show.name': 'Défilé de thèmes',
+  'tour.v31.show.subtitle': 'Vos thèmes, à tour de rôle',
+  'tour.v31.show.kicker': 'THÈMES DE FENÊTRE · DÉFILÉ',
+  'tour.v31.show.title': 'Votre fenêtre change toute seule',
+  'tour.v31.show.lead':
+    'Choisissez les thèmes que vous aimez et appuyez sur Lecture : FluidEQ passe de l’un à l’autre, et votre propre fenêtre revient quand vous le voulez.',
+  'tour.v31.show.point1':
+    'Lecture et pause, ici ou dans la barre de titre dès que le défilé a deux thèmes.',
+  'tour.v31.show.point2':
+    'Toutes les quelques secondes, minutes, heures ou jours, dans votre ordre ou au hasard.',
+  'tour.v31.show.point3':
+    'Faites glisser pour ordonner. Ajoutez des thèmes depuis leurs cartes dans Plus.',
+  'tour.v31.show.open': 'Choisir des thèmes',
   'tour.v31.more.subtitle': 'Tout le reste de la 3.1',
   'tour.v31.also': 'Aussi dans la 3.1',
   'tour.v31.also.youtube':

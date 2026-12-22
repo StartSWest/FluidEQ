@@ -110,6 +110,7 @@ import {
 } from './release27Visuals';
 import {
   DialogueSlide,
+  ThemeShowSlide,
   MoreScenesSlide31,
   MoreSoundSlide31,
 } from './release31';
@@ -750,7 +751,7 @@ const RELEASE_27: TSlideEntry[] = [
 
 /**
  * 3.1: Plus still opens the tour, one page of it for each person (Ivan,
- * 2026-12-16: "number 1 is plus"), then Dialogue and the rest of the release;
+ * 2026-12-16: "number 1 is plus"), then Dialogue, the theme show and the rest;
  * the Studio's few lines are in the Scenes tab's own.
  */
 const RELEASE_31: TSlideEntry[] = [
@@ -762,6 +763,12 @@ const RELEASE_31: TSlideEntry[] = [
     titleKey: 'tour.v31.dialogue.name',
     subtitleKey: 'tour.v31.dialogue.subtitle',
     Body: DialogueSlide,
+  },
+  {
+    id: 'theme-show-31',
+    titleKey: 'tour.v31.show.name',
+    subtitleKey: 'tour.v31.show.subtitle',
+    Body: ThemeShowSlide,
   },
   {
     id: 'more-31',

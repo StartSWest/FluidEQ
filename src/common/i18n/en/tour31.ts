@@ -14,6 +14,19 @@ const tour31 = {
     'Clarity: everything else steps back while someone speaks.',
   'tour.v31.dialogue.point3': 'Guard: loud moments stay just above the voices.',
   'tour.v31.dialogue.open': 'Open DSP',
+  'tour.v31.show.name': 'Theme show',
+  'tour.v31.show.subtitle': 'Your themes, taking turns',
+  'tour.v31.show.kicker': 'WINDOW THEMES · SHOW',
+  'tour.v31.show.title': 'Your window changes by itself',
+  'tour.v31.show.lead':
+    'Choose the themes you like and press Play: FluidEQ goes from one to the next, and your own window comes back whenever you want it.',
+  'tour.v31.show.point1':
+    'Play and pause, here or in the title bar once your show has two themes.',
+  'tour.v31.show.point2':
+    'Every few seconds, minutes, hours or days, in your order or shuffled.',
+  'tour.v31.show.point3':
+    'Drag to set the order. Add themes from their cards in Plus.',
+  'tour.v31.show.open': 'Choose themes',
   'tour.v31.more.subtitle': 'Everything else in 3.1',
   'tour.v31.also': 'Also in 3.1',
   'tour.v31.also.youtube':

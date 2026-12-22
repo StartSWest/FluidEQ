@@ -93,6 +93,11 @@ export const SETTING_STEMS: readonly string[] = [
   // the packs stay the account's, on the server and on the computer.
   'fluideq.rackSkin',
   'fluideq.windowTheme',
+  // How the theme show plays, not the themes in it, which are its owner's
+  // (`themeShow/showStore.ts`): a reset window is not dressed again by it.
+  'fluideq.themeShowPlay',
+  // The window as it was before the show dressed it (`windowBefore.ts`).
+  'fluideq.themeShowBefore',
   // The side of Brightness the worn theme keeps the window on (`theme.ts`):
   // with the theme taken off, the whole slider is the window's again.
   'fluideq.themeShadeSide',

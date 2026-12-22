@@ -95,6 +95,7 @@ import engineUpdate from './engineUpdate';
 import lighting from './lighting';
 import lookStore from './lookStore';
 import dress from './dress';
+import themeShow from './themeShow';
 import fluidWallpapers from './fluidWallpapers';
 import bugReport from './bugReport';
 import review from './review';
@@ -178,6 +179,7 @@ const en = {
   ...lighting,
   ...lookStore,
   ...dress,
+  ...themeShow,
   ...fluidWallpapers,
   ...bugReport,
   ...review,
