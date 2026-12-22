@@ -35,8 +35,12 @@ export interface IScenePartsScene {
   version: number;
 }
 
-/** Reads one part, held to its reference; undefined when it is not here. */
-export type TScenePartReader = (ref: IScenePartRef) => Uint8Array | undefined;
+/**
+ * Reads one part, held to its reference, as the base64 a pack carries;
+ * undefined when it is not here. The text and not the bytes: a 32 MB picture
+ * put into text here, character by character, held the app for two seconds.
+ */
+export type TScenePartReader = (ref: IScenePartRef) => string | undefined;
 
 /** Where the parts of one scene are read from (`main/plus/scenePartStore.ts`). */
 export type TScenePartsOf = (scene: IScenePartsScene) => TScenePartReader;
@@ -103,15 +107,6 @@ export const scenePartRefs = (pack: unknown): IScenePartRef[] => {
   return [...refs.values()];
 };
 
-/** Bytes as base64, in chunks so a 32 MB picture does not overflow the stack. */
-const base64Of = (bytes: Uint8Array): string => {
-  let binary = '';
-  for (let at = 0; at < bytes.length; at += 0x8000) {
-    binary += String.fromCharCode(...bytes.subarray(at, at + 0x8000));
-  }
-  return btoa(binary);
-};
-
 /**
  * The `schema: 1` pack a `schema: 2` one stands for: every part FluidEQ draws
  * put back as its `data`, its overlays left out (this reader keeps none).
@@ -133,12 +128,12 @@ export const inlineSceneParts = (
     if (!ref || !isRecord(slot)) {
       return undefined;
     }
-    const bytes = readPart(ref);
-    if (!bytes) {
+    const data = readPart(ref);
+    if (data === undefined) {
       return null;
     }
     const { part: _part, bytes: _bytes, sha256: _sha256, ...rest } = slot;
-    return { ...rest, data: base64Of(bytes) };
+    return { ...rest, data };
   };
   const { overlays: _overlays, ...rest } = pack;
   const next: Record<string, unknown> = { ...rest, schema: 1 };

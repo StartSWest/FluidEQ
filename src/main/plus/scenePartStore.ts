@@ -77,7 +77,7 @@ export const scenePartsOf: TScenePartsOf = (scene) => (ref) => {
       safeStorage.decryptString(fs.readFileSync(file)),
       'base64',
     );
-    return isPart(bytes, ref) ? bytes : undefined;
+    return isPart(bytes, ref) ? bytes.toString('base64') : undefined;
   } catch {
     // A key that is locked or a file that is damaged: not here, for now.
     return undefined;
@@ -153,7 +153,7 @@ export const waitsForSceneParts = (payload: string): boolean => {
     return false;
   }
   const read = scenePartsOf(named.scene);
-  return named.refs.some((ref) => !read(ref));
+  return named.refs.some((ref) => read(ref) === undefined);
 };
 
 /** Drops every version's folder but this one and the newest before it. */
@@ -200,7 +200,7 @@ export const bringSceneParts = async (
     if (!file) {
       return false;
     }
-    if (read(ref)) {
+    if (read(ref) !== undefined) {
       return true;
     }
     const outcome = await fetchSceneMedia(
