@@ -187,7 +187,11 @@ const configuration: webpack.Configuration = {
       new TerserPlugin({ parallel: true, include: WIDE_SCRIPT_LOCALES }),
       // The styles the same way: a star and a dot had 2.5 million letters kept
       // as 5 MB. Written as an escape, which a rule reads as the letter.
-      new CssMinimizerPlugin({
+      // One kind of options for each of the two: left out, the plugin's types
+      // take the pair for a single minifier.
+      new CssMinimizerPlugin<
+        [Record<string, unknown>, Record<string, unknown>]
+      >({
         minify: [CssMinimizerPlugin.cssnanoMinify, inLatinLetters],
       }),
     ],
