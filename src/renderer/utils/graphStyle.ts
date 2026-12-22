@@ -32,6 +32,7 @@ import {
 import {
   ICustomLook,
   IResolvedLook,
+  MAX_LOOK_COLOURS,
   isCustomLookId,
   resolveBuiltInLook,
   resolveCustomLook,
@@ -207,12 +208,15 @@ const resolveSceneRow = (
 /**
  * The row of a graph style with its own drawing (`drawnStyles.ts`). Its
  * numbers are a scene's, there for what reads a look's and never drawn: the
- * style is only ever drawn as itself (`GraphTrace`).
+ * style is only ever drawn as itself (`GraphTrace`). Its colours are its own,
+ * for its small picture in the menus (`LookIcon`).
  */
 export const resolveDrawnRow = (style: IDrawnStyle): IResolvedLook => ({
   ...SCENE_TUNING,
   id: style.lookId,
   label: style.name,
+  palette: 'level',
+  colours: style.pack.swatch.slice(0, MAX_LOOK_COLOURS),
   isCustom: true,
 });
 try {

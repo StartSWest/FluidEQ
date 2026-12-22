@@ -65,7 +65,12 @@ export const drawnStyleOf = (
     ? {
         lookId: storeLookId(pack.id),
         name: lookPackName(pack.names, locale) || pack.id,
-        pack: scene,
+        // Its small picture in the menus is painted in its own colours: a
+        // drawing declares none, and every style's was the same green.
+        pack: {
+          ...scene,
+          swatch: [...(scene.palettes?.[0]?.stops ?? scene.swatch)],
+        },
       }
     : undefined;
 };
