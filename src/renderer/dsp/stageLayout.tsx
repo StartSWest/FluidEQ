@@ -4,7 +4,15 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { createContext, CSSProperties, useContext, useMemo } from 'react';
+import {
+  createContext,
+  CSSProperties,
+  RefObject,
+  useContext,
+  useLayoutEffect,
+  useMemo,
+  useState,
+} from 'react';
 import {
   layoutOf,
   type ILayoutDials,
@@ -19,6 +27,7 @@ import {
 } from '../../common/stagePlaces';
 import { useWornStageLayout } from '../store/wornStageLayout';
 import type { TTrack } from '../widgets/KnobTrack';
+import type { IHeldDials } from './heldDial';
 
 /**
  * A stage's card under a DSP skin that brings an arrangement
@@ -27,7 +36,17 @@ import type { TTrack } from '../widgets/KnobTrack';
  * kept, a card carries nothing and is what it always was.
  */
 
-const StageLayoutContext = createContext<IStageLayout | undefined>(undefined);
+export interface IStageArrangement {
+  layout: IStageLayout;
+  /** Its frequency dials are needles on the picture (`StageNeedles`). */
+  hasNeedles?: boolean;
+  /** The dial last touched, for a wheel that turns it (`StageWheel`). */
+  held?: IHeldDials;
+}
+
+const StageLayoutContext = createContext<IStageArrangement | undefined>(
+  undefined,
+);
 
 export const StageLayoutProvider = StageLayoutContext.Provider;
 
@@ -58,6 +77,33 @@ export const useCardLayout = (cardId: string): IStageLayout | undefined => {
     const layout = layoutOf(worn, stage);
     return keepsOwnDials(stage) ? withOwnDials(layout) : layout;
   }, [cardId, worn]);
+};
+
+/** The narrowest card body whose picture a needle can be read on. */
+const NEEDLES_FROM = 640;
+
+/**
+ * Whether a card's frequency dials are needles: the skin asks for them and
+ * the picture has the width. Read before the first paint, so a needle is
+ * never first seen as a dial; with none asked for, nothing is measured.
+ */
+export const useNeedles = (
+  body: RefObject<HTMLElement | null>,
+  isAsked: boolean,
+): boolean => {
+  const [isWide, setIsWide] = useState(false);
+  useLayoutEffect(() => {
+    const element = body.current;
+    if (!element || !isAsked) {
+      return undefined;
+    }
+    const look = () => setIsWide(element.offsetWidth >= NEEDLES_FROM);
+    look();
+    const observer = new ResizeObserver(look);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [body, isAsked]);
+  return isAsked && isWide;
 };
 
 interface ICardLayoutProps {
@@ -105,17 +151,27 @@ export interface IPlacedDial {
   role?: 'lead' | 'trim';
   /** What draws it, where that is not the knob. */
   track?: TTrack;
+  held?: IHeldDials;
 }
 
 /** How a dial stands in the card it is on: its part in its group, and what draws it. */
 export const usePlacedDial = (place: TStagePlace | undefined): IPlacedDial => {
-  const layout = useContext(StageLayoutContext);
+  const arrangement = useContext(StageLayoutContext);
   if (place === undefined) {
     return {};
   }
-  const role = stageDialAt(place).lead ? 'lead' : 'trim';
+  const dial = stageDialAt(place);
+  const role = dial.lead ? 'lead' : 'trim';
+  if (!arrangement) {
+    return { role };
+  }
+  const { layout, hasNeedles, held } = arrangement;
   return {
     role,
-    track: layout && trackOf(role === 'lead' ? layout.lead : layout.trims),
+    track:
+      hasNeedles && dial.onScreen
+        ? 'needle'
+        : trackOf(role === 'lead' ? layout.lead : layout.trims),
+    held,
   };
 };

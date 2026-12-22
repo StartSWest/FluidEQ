@@ -162,6 +162,33 @@ $dsp-bar-pin-inset: 14px;
   }
 }
 
+// Whose arrangement the stages are drawn by (`StageLayoutButton.tsx`): the
+// pin's own square, lit while it is the theme's.
+.dsp-layout-choice {
+  display: grid;
+  width: $control-height-xs;
+  height: $control-height-xs;
+  flex: 0 0 auto;
+  place-items: center;
+  padding: 0;
+  border-radius: $radius-m;
+  cursor: pointer;
+  transition: $transition-control;
+  @include button-plain-bare;
+
+  svg {
+    width: 16px;
+    height: 16px;
+    stroke: currentcolor;
+    stroke-linejoin: round;
+    stroke-width: 1.3;
+  }
+
+  &.is-on {
+    color: $text-accent;
+  }
+}
+
 // No rail to pin on a card this narrow: it folds whatever the pin says
 // (`StudioRail.scss`), and the pin goes with it, as it does in a rail's head.
 @container studio-page (max-width: #{$bp-lg}) {

@@ -28,7 +28,8 @@ export interface IStageDialPlace {
   lead?: true;
   /**
    * The dial says where on the stage's own picture something happens, in
-   * hertz: a theme may draw it as a pointer on that picture's axis.
+   * hertz: a theme may draw it as a needle on that picture's axis
+   * (`dsp/StageNeedles.tsx`).
    */
   onScreen?: true;
 }
@@ -113,8 +114,8 @@ export const STAGE_PLACES = {
         id: 'find',
         dials: [
           { id: 'sensitivity', lead: true },
-          { id: 'low', onScreen: true },
-          { id: 'high', onScreen: true },
+          { id: 'low' },
+          { id: 'high' },
         ],
       },
       { id: 'reduce', dials: [{ id: 'range', lead: true }, { id: 'width' }] },

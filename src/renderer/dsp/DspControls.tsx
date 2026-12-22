@@ -4,17 +4,23 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { ReactNode } from 'react';
+import { ReactNode, useMemo, useRef } from 'react';
 import { TranslationKey } from '../../common/i18n/en';
 import type { TStagePlace } from '../../common/stagePlaces';
 import LabelledKnob from '../components/LabelledKnob';
 import { useTranslation } from '../utils/I18nContext';
 import Switch from '../widgets/Switch';
+import { createHeldDials } from './heldDial';
+import StageCables from './StageCables';
 import {
   cardLayoutProps,
+  stageOfCard,
   StageLayoutProvider,
   useCardLayout,
+  useNeedles,
 } from './stageLayout';
+import StageNeedles from './StageNeedles';
+import StageWheel from './StageWheel';
 import useBarWords from './useBarWords';
 
 /**
@@ -155,6 +161,23 @@ export const ProcessorCard = ({
   // breaks. Asked of the head itself, in each language.
   const head = useBarWords(locale, stageHeadWraps);
   const layout = useCardLayout(id);
+  const stage = stageOfCard(id);
+  const body = useRef<HTMLDivElement>(null);
+  const hasNeedles = useNeedles(
+    body,
+    layout?.frequencies === 'scale' && stage === 'exciter',
+  );
+  const hasWheel = layout?.plan === 'scale' && layout.wheel === true;
+  const held = useMemo(
+    () => (hasWheel ? createHeldDials() : undefined),
+    [hasWheel],
+  );
+  const arrangement = useMemo(
+    () => layout && { layout, hasNeedles, held },
+    [hasNeedles, held, layout],
+  );
+  const cables =
+    layout?.plan === 'panels' && stage ? layout.cables : undefined;
   return (
     <section
       id={id}
@@ -219,8 +242,15 @@ export const ProcessorCard = ({
           />
         </div>
       </header>
-      <StageLayoutProvider value={layout}>
-        <div className="dsp-card-body">{children}</div>
+      <StageLayoutProvider value={arrangement}>
+        <div ref={body} className="dsp-card-body">
+          {children}
+          {held ? <StageWheel held={held} /> : undefined}
+          {cables && stage ? (
+            <StageCables body={body} stage={stage} cables={cables} />
+          ) : undefined}
+          {hasNeedles ? <StageNeedles body={body} /> : undefined}
+        </div>
       </StageLayoutProvider>
     </section>
   );

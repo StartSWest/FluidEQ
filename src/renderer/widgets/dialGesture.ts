@@ -12,6 +12,7 @@ import {
   WheelEvent,
 } from 'react';
 import centredSweep from './centredSweep';
+import { dialSweep, isProportionalRange } from './dialSweep';
 
 /**
  * Vertical travel, in pixels, that sweeps a dial end to end.
@@ -137,27 +138,10 @@ const useDialGesture = ({
    * or — where the dial names the value at its top — one that stands that
    * value there and compresses the longer side (`centredSweep`).
    */
-  const isProportional = min > 0 && centre === undefined;
-  const ratio = isProportional ? max / min : 1;
+  const isProportional = isProportionalRange(min) && centre === undefined;
   const sweep =
     centre === undefined ? undefined : centredSweep(min, centre, max);
-  const toPosition = (input: number) => {
-    if (sweep) {
-      return sweep.toPosition(input);
-    }
-    const clamped = Math.min(max, Math.max(min, input));
-    return isProportional
-      ? Math.log(clamped / min) / Math.log(ratio)
-      : (clamped - min) / (max - min);
-  };
-  const toValue = (position: number) => {
-    if (sweep) {
-      return sweep.toValue(position);
-    }
-    return isProportional
-      ? min * ratio ** position
-      : min + position * (max - min);
-  };
+  const { toPosition, toValue } = sweep ?? dialSweep(min, max);
 
   const position = toPosition(value);
   const clampedProgress = Math.min(100, Math.max(0, position * 100));

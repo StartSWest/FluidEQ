@@ -82,10 +82,78 @@ $screw: radial-gradient(
   margin-top: auto;
 }
 
-// The band the cables hang in, kept only where there are cables: the card is
-// wide enough for its modules to stand in one row.
-#{$panels} #{$deck} #{$group}:has(> .stage-jacks) {
-  padding-top: 10px;
+// *** The cables ***************************************************************
+
+// Kept only where there are cables to hang (`StageCables.tsx` says so on the
+// body, before the paint): the modules stand in one row, their sockets in a
+// band at their heads that is the cables' alone, and the picture gives its
+// left end to the stage's own two sockets.
+#{$panels} > .dsp-card-body[data-cabled] {
+  > #{$screen} {
+    box-sizing: border-box;
+    width: calc(100% - 82px);
+    flex-basis: calc(100% - 82px);
+    margin-left: 82px;
+  }
+
+  #{$deck} #{$group} {
+    padding-top: 78px;
+  }
+}
+
+.stage-cables {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  left: 0;
+  overflow: visible;
+  pointer-events: none;
+
+  path {
+    fill: none;
+    stroke-linecap: round;
+  }
+
+  .is-shade {
+    stroke: color-mix(in srgb, #{$black} 34%, transparent);
+    stroke-width: 6;
+  }
+
+  .is-cable {
+    stroke: color-mix(in srgb, currentcolor 82%, #{$black});
+    stroke-width: 5.5;
+  }
+
+  .is-light {
+    stroke: color-mix(in srgb, currentcolor 66%, white);
+    stroke-width: 1.6;
+  }
+
+  .is-plug {
+    fill: currentcolor;
+    stroke: color-mix(in srgb, currentcolor 60%, #{$black});
+    stroke-width: 1.5;
+  }
+}
+
+.stage-cables__socket {
+  text {
+    fill: var(--stage-silk);
+    font-size: $text-micro;
+    font-weight: $weight-bold;
+    letter-spacing: 0.06em;
+    text-anchor: middle;
+  }
+
+  .is-nut {
+    fill: color-mix(in srgb, #{$edge-tint} 46%, white);
+    stroke: color-mix(in srgb, #{$edge-tint} 40%, #{$black});
+    stroke-width: 1.5;
+  }
+
+  .is-hole {
+    fill: #{$black};
+  }
 }
 
 #{$panels} #{$deck} {

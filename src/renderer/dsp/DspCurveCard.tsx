@@ -305,7 +305,7 @@ const DspCurveCard = ({
           onAdd={addBand}
         />
 
-        <StageLayoutProvider value={layout}>
+        <StageLayoutProvider value={layout && { layout }}>
           <div className="dsp-curve-strip">
             {strength && (
               <div className="dsp-eq-strip-dials dsp-curve-strength">

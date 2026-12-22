@@ -4,6 +4,7 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
+import { useEffect } from 'react';
 import type { TStagePlace } from '../../common/stagePlaces';
 import { usePlacedDial } from '../dsp/stageLayout';
 import useEngagement from '../utils/useEngagement';
@@ -78,7 +79,31 @@ const LabelledKnob = ({
   onEngage,
 }: ILabelledKnobProps) => {
   const engagement = useEngagement(isDisabled ? undefined : onEngage);
-  const { role, track } = usePlacedDial(place);
+  const { role, track, held } = usePlacedDial(place);
+  const hold = () => {
+    if (held && place !== undefined) {
+      held.hold({
+        place,
+        label,
+        value,
+        min,
+        max,
+        step,
+        unit,
+        isDisabled,
+        onChange,
+        onCommit,
+      });
+    }
+  };
+  // What the wheel holds follows its dial as it turns, by whichever hand; the
+  // first dial of the page is held until one is touched.
+  useEffect(() => {
+    const now = held?.get();
+    if (held && (now === undefined || now.place === place)) {
+      hold();
+    }
+  });
   return (
     // Not interactive itself — a layout box that happens to be where the
     // events surface — so no role and no tab stop. The knob inside is the
@@ -88,11 +113,15 @@ const LabelledKnob = ({
       className="labelled-knob"
       data-place={place}
       data-role={role}
+      onPointerDown={hold}
       onPointerUp={onCommit}
       onKeyUp={onCommit}
       onPointerEnter={engagement.onPointerEnter}
       onPointerLeave={engagement.onPointerLeave}
-      onFocus={engagement.onFocus}
+      onFocus={(event) => {
+        hold();
+        engagement.onFocus?.(event);
+      }}
       onBlur={engagement.onBlur}
     >
       <Knob

@@ -7,7 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import { KeyboardEvent, useLayoutEffect, useRef, useState } from 'react';
 import type { TDialView } from './dialGesture';
 import KnobDrawing, { knobClassOf } from './KnobDrawing';
-import KnobTrack, { type TTrack } from './KnobTrack';
+import KnobTrack, { trackStyle, type TTrack } from './KnobTrack';
 import parseTypedNumber from './typedNumber';
 import { useTranslation } from '../utils/I18nContext';
 import { useKnobDesign } from '../utils/knobDesign';
@@ -128,6 +128,9 @@ const KnobView = ({ view, unit, isDisabled, track }: IKnobViewProps) => {
   return (
     <div
       className={`knob-readout${isLit ? ' is-lit' : ''}${isDisabled ? ' is-disabled' : ''}`}
+      style={
+        track ? trackStyle(clampedProgress, arcStart, arcLength) : undefined
+      }
     >
       <div
         className={`knob ${track ? `knob--track knob--${track}` : knobClassOf(design)}${isDisabled ? ' knob--disabled' : ''}`}
@@ -135,11 +138,7 @@ const KnobView = ({ view, unit, isDisabled, track }: IKnobViewProps) => {
         {...dialProps}
       >
         {track ? (
-          <KnobTrack
-            progress={clampedProgress}
-            arcStart={arcStart}
-            arcLength={arcLength}
-          />
+          <KnobTrack />
         ) : (
           <KnobDrawing
             design={design}
