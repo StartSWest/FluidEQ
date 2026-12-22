@@ -74,6 +74,20 @@ License, Version 1.1, included as OFL-1.1-LICENSE.txt beside this notice.
                   (https://github.com/googlefonts/zen-antique)
   Jost            Copyright 2020 The Jost Project Authors
                   (https://github.com/indestructible-type/Jost)
+  Oswald          Copyright 2016 The Oswald Project Authors
+                  (https://github.com/googlefonts/OswaldFont)
+  Oxanium         Copyright 2019 The Oxanium Project Authors
+                  (https://github.com/sevmeyer/oxanium)
+  Chakra Petch    Copyright (c) 2018, Cadson Demak
+                  (https://github.com/googlefonts/Chakra-Petch)
+  Philosopher     Copyright 2011 The Philosopher Project Authors
+                  (https://github.com/alexeiva/philosopher)
+  Libre Caslon Text  Copyright 2018 The Libre Caslon Text Project Authors
+                  (https://github.com/thundernixon/Libre-Caslon)
+  DM Serif Display  Copyright 2014 The DM Serif Project Authors
+                  (https://github.com/googlefonts/dm-fonts)
+  Patrick Hand    Copyright (c) 2010-2012 Patrick Wagesreiter
+                  (https://github.com/googlefonts/patrickhand)
 
 Modified for FluidEQ, so that every digit is as wide as the next, and named
 apart from the faces they were made from:
@@ -81,6 +95,27 @@ apart from the faces they were made from:
   FluidEQ Brush Figures   from Zen Antique, above
   FluidEQ Manuscript      from Caudex Bold, Copyright (c) 2011, Hjort Nidudsson
                           (http://caudex.sf.net), with Reserved Font Name Caudex
+  FluidEQ Wireless        from Josefin Sans SemiBold, Copyright 2010 The Josefin
+                          Sans Project Authors, with Reserved Font Name
+                          "Josefin Sans"
+                          (https://github.com/ThomasJockin/JosefinSansFont-master)
+  FluidEQ Marquee         from Limelight, Copyright (c) 2011 by Sorkin Type Co
+                          (www.sorkintype.com), with Reserved Font Name
+                          "Limelight"
+  FluidEQ Varsity         from Graduate, Copyright 2012 The Graduate Project
+                          Authors (https://github.com/etunni/graduate), with
+                          Reserved Font Name "Graduate"
+  FluidEQ Bubble          from Comfortaa Bold, Copyright 2011 The Comfortaa
+                          Project Authors (https://github.com/alexeiva/comfortaa),
+                          with Reserved Font Name "Comfortaa"
+  FluidEQ Jukebox         from Righteous, Copyright (c) 2011 by Brian J.
+                          Bonislawsky DBA Astigmatic (AOETI), with Reserved Font
+                          Names "Righteous"
+  FluidEQ Console Figures from Oswald Medium, above
+  FluidEQ Cockpit Figures from Chakra Petch SemiBold, above
+  FluidEQ Chisel Figures  from Philosopher Bold, above
+  FluidEQ Recital Figures from DM Serif Display, above
+  FluidEQ Pencil Figures  from Patrick Hand, above
 
 
 Karaoke Maker and Denoise models

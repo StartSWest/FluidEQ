@@ -99,15 +99,17 @@ no Reserved Font Name. Each family's copyright line is in
 `assets/licenses/OFL-1.1-LICENSE.txt`, both installed beside the application;
 each family's own `OFL.txt` sits beside its files in the source.
 
-A theme may write the window's numbers and titles in one of four more faces the
-application ships (`src/renderer/themeHand/faces`), each under the SIL Open Font
-License 1.1: VT323, Zen Antique and Jost, as Google Fonts' own woff2 subsets,
-and two files cut from their authors' with
-`scripts/theme-faces/cut-face.mjs`, which gives every digit one width: "FluidEQ
-Brush Figures" from Zen Antique, and "FluidEQ Manuscript" from Caudex Bold. The
-last carries a name of its own because Caudex is a Reserved Font Name of its
-author's. The licence is the same file and each family's own `OFL.txt` is beside
-its files, as above.
+A theme may write the window's numbers and titles in one of sixteen more faces
+the application ships (`src/renderer/themeHand/faces`), each under the SIL Open
+Font License 1.1. Ten are Google Fonts' own woff2 subsets: VT323, Zen Antique,
+Jost, Oswald, Oxanium, Chakra Petch, Philosopher, Libre Caslon Text, DM Serif
+Display and Patrick Hand. The others, and the digits of six of those ten, are
+files cut from their authors' with `scripts/theme-faces/cut-face.mjs`, which
+gives every digit one width. Each carries a name of its own, because Caudex,
+Josefin Sans, Limelight, Graduate, Comfortaa and Righteous are Reserved Font
+Names of their authors': which file came from which face is in
+`assets/licenses/THIRD-PARTY-NOTICES.txt`. The licence is the same file and each
+family's own `OFL.txt` is beside its files, as above.
 
 The Karaoke Maker's melody detector falls back to **SwiftF0** by Lars
 Nieradzik, and its weights are the one machine-learning model FluidEQ

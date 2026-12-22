@@ -44,14 +44,39 @@ cuts. All of these were earned the expensive way.
   bundled and both taken back out. Windows leans on TrueType hinting at the
   9-15px this UI lives at and the system fonts are hinted for exactly that; an
   unhinted variable woff2 has nothing to compete with, and it was visibly softer
-  on screen — worst on bold text, where there is more stem area to blur. A
-  bundled display face for headings alone is still open; UI text is settled.
+  on screen — worst on bold text, where there is more stem area to blur. UI text
+  is settled; what a worn theme writes is the one exception, below.
 - **Any font swap must keep `font-variant-numeric: tabular-nums` on the shell.**
   Segoe UI carries no proportional figures at all, so every readout in this app
   has been tabular by accident of the fallback. A font with proportional digits
   — Inter spreads "111" against "000" by 30px at 40px — makes a gain counting
   1.1 → 8.8 shove its neighbours every frame while a band is dragged. No test
   can see it.
+
+### A worn theme's own letter
+
+A theme may write its numbers and its pane titles in a face of its own
+(`theme.hand`, `src/renderer/themeHand/`; Ivan, 2026-12-22). It is not a font
+swap: labels, keys, tabs and prices stay in the system font, and one switch in
+the window's menu takes the theme's letter off.
+
+- **The app ships the faces; a theme only names one.** A theme that brought a
+  font would bring a licence nobody checked and a file nobody hinted. A new face
+  needs its licence from the author's own repository, its `OFL.txt` beside it and
+  a line in the third-party notices. A face cut from the author's file takes
+  another name when the licence reserves the first.
+- **Nothing in the window moves for it.** The face is laid over the system font
+  with `unicode-range` and sized with `size-adjust`, and the space is left out of
+  the range, so the system font still sets every line. A `font-size` or
+  `line-height` changed for it instead moves the rows below.
+- **Every digit is as wide as the next.** Two of the first four faces had a
+  narrow 1 and a live reading trembled; `scripts/theme-faces/cut-face.mjs` cuts
+  the digits to one width.
+- **Not where the bands stand elbow to elbow.** With 31 bands a column is as wide
+  as its widest figure: a pixel in each moved the last fader by up to 143px.
+- **A title is written only in a script the face has**, one `:lang()` at a time
+  inside `:is()`: Chromium drops a whole rule over `:lang(a, b)`, and no title
+  changed in any language.
 
 Two ways of checking that are worth the keystrokes, because both caught things
 reasoning did not:

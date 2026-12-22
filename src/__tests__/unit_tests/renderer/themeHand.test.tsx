@@ -104,14 +104,17 @@ describe('the faces a theme writes with', () => {
     );
   };
 
-  it.each(['manuscript/manuscript.ttf', 'zen-antique/brush-figures.ttf'])(
-    '%s gives every digit one width',
-    (file) => {
-      const widths = digitWidths(path.join(FACES, file));
-      expect(widths[0]).toBeGreaterThan(400);
-      expect(new Set(widths).size).toBe(1);
-    },
-  );
+  it.each(
+    readdirSync(FACES).flatMap((face) =>
+      readdirSync(path.join(FACES, face))
+        .filter((file) => file.endsWith('.ttf'))
+        .map((file) => `${face}/${file}`),
+    ),
+  )('%s gives every digit one width', (file) => {
+    const widths = digitWidths(path.join(FACES, file));
+    expect(widths[0]).toBeGreaterThan(400);
+    expect(new Set(widths).size).toBe(1);
+  });
 
   it('ships each with its licence, and names them where the licences are', () => {
     const notices = readFileSync(
@@ -123,9 +126,24 @@ describe('the faces a theme writes with', () => {
       const licence = readFileSync(path.join(FACES, face, 'OFL.txt'), 'utf8');
       expect(licence).toContain('SIL Open Font License, Version 1.1');
     });
-    ['VT323', 'Zen Antique', 'Jost', 'FluidEQ Manuscript'].forEach((name) =>
-      expect(notices).toContain(name),
-    );
+    [
+      'VT323',
+      'Zen Antique',
+      'Jost',
+      'FluidEQ Manuscript',
+      'FluidEQ Wireless',
+      'FluidEQ Marquee',
+      'FluidEQ Varsity',
+      'FluidEQ Bubble',
+      'FluidEQ Jukebox',
+      'Oswald',
+      'Oxanium',
+      'Chakra Petch',
+      'Philosopher',
+      'Libre Caslon Text',
+      'DM Serif Display',
+      'Patrick Hand',
+    ].forEach((name) => expect(notices).toContain(name));
   });
 });
 

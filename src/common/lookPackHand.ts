@@ -27,6 +27,20 @@ export const HAND_FACES = [
   'zen-antique',
   'jost',
   'manuscript',
+  // The next twelve came with the rest of the themes. A name that is not the
+  // letter's own stands for one its author keeps for his own file.
+  'wireless',
+  'marquee',
+  'varsity',
+  'bubble',
+  'jukebox',
+  'oswald',
+  'oxanium',
+  'chakra-petch',
+  'philosopher',
+  'libre-caslon',
+  'dm-serif',
+  'patrick-hand',
 ] as const;
 export type THandFace = (typeof HAND_FACES)[number];
 
