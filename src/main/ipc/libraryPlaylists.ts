@@ -65,13 +65,18 @@ let isLoaded = false;
  * Registration happens at module scope in `main.ts`, before `whenReady`, and
  * the userData directory is not guaranteed to exist that early. The first
  * thing the renderer asks for is the set itself, so a lazy read costs nothing
- * and removes the ordering question entirely.
+ * and removes the ordering question entirely. A file another program holds is
+ * asked for again at the next request, and nothing is written until it has
+ * been read (`commit`).
  */
 const ensureLoaded = (userDataDir: string): void => {
   if (isLoaded) {
     return;
   }
   const result = loadLibraryPlaylists(userDataDir);
+  if (!result) {
+    return;
+  }
   current = result.playlists;
   wasReset = result.wasReset;
   isLoaded = true;
@@ -81,6 +86,9 @@ const commit = (
   deps: ILibraryPlaylistsIpcDeps,
   playlists: ILibraryPlaylist[],
 ): ILibraryPlaylists => {
+  if (!isLoaded) {
+    return current;
+  }
   current = { version: 1, playlists };
   try {
     saveLibraryPlaylists(deps.userDataDir, current);

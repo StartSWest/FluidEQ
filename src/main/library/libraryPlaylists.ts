@@ -59,22 +59,34 @@ const backupUnreadablePlaylists = (target: string): void => {
 };
 
 /**
- * `wasReset` is true only for a file that existed and could not be read.
+ * `wasReset` is true only for a file that existed and held no playlists.
  *
  * A first run has no file and nothing was lost, so it is false there — the
  * renderer uses this to say "your playlists could not be read", which would
  * be a lie to somebody who never had any.
+ *
+ * Undefined when the file is there and another program holds it: nothing is
+ * wrong with it, so it is neither set aside nor taken for an empty set,
+ * which the next change would have written over it.
  */
 export const loadLibraryPlaylists = (
   userDataDir: string,
-): { playlists: ILibraryPlaylists; wasReset: boolean } => {
+): { playlists: ILibraryPlaylists; wasReset: boolean } | undefined => {
   const target = libraryPlaylistsPath(userDataDir);
-  if (!fs.existsSync(target)) {
-    return { playlists: emptyLibraryPlaylists(), wasReset: false };
+  let text: string;
+  try {
+    text = fs.readFileSync(target, 'utf8');
+  } catch (error) {
+    if (error instanceof Error && 'code' in error && error.code === 'ENOENT') {
+      return { playlists: emptyLibraryPlaylists(), wasReset: false };
+    }
+    // eslint-disable-next-line no-console -- this project's one sanctioned console sink; see libraryIndex.ts
+    console.error(`Could not open the library playlists at ${target}`, error);
+    return undefined;
   }
   let parsed: ILibraryPlaylists | undefined;
   try {
-    parsed = parseLibraryPlaylists(JSON.parse(fs.readFileSync(target, 'utf8')));
+    parsed = parseLibraryPlaylists(JSON.parse(text));
   } catch {
     parsed = undefined;
   }
