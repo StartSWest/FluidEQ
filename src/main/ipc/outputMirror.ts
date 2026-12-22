@@ -84,6 +84,12 @@ export const registerOutputMirrorIpc = (
     });
   };
   stopAll = reset;
+  /** The same, for an event nobody waits on: what fails is said, not thrown. */
+  const resetNow = () => {
+    reset().catch((error: unknown) =>
+      log.error('A second output did not close', error),
+    );
+  };
   retargetMain = async (targetId, changeOutput, afterChange) => {
     // Already-started work settles first; new starts wait at outputsSettled.
     // There is no receiver readiness wait, only ownership of local handles.
@@ -105,15 +111,15 @@ export const registerOutputMirrorIpc = (
       throw new Error('Second output request came from an unknown window.');
     }
     if (owner !== event.sender) {
-      reset();
+      resetNow();
       owner = event.sender;
-      owner.on('render-process-gone', reset);
+      owner.on('render-process-gone', resetNow);
       owner.on('did-start-navigation', (_event, _url, inPlace, mainFrame) => {
         if (mainFrame && !inPlace) {
-          reset();
+          resetNow();
         }
       });
-      owner.once('destroyed', reset);
+      owner.once('destroyed', resetNow);
     }
   };
   ipcMain.handle(

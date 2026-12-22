@@ -29,6 +29,7 @@ const makeHarness = (
   overrides: {
     isInstallerReady?: boolean;
     isPlayingAudio?: boolean;
+    isWorking?: boolean;
     isWindowOnScreen?: boolean;
   } = {},
 ) => {
@@ -38,6 +39,7 @@ const makeHarness = (
     install,
     isInstallerReady: () => overrides.isInstallerReady ?? true,
     isPlayingAudio: () => overrides.isPlayingAudio ?? false,
+    isWorking: () => overrides.isWorking ?? false,
     isWindowOnScreen: () => overrides.isWindowOnScreen ?? false,
     rememberRestart,
   });
@@ -71,6 +73,14 @@ describe('createUnattendedUpdate', () => {
 
     expect(harness.unattended.applyIfUnattended('a test')).toBe(false);
     expect(harness.install).not.toHaveBeenCalled();
+  });
+
+  it('does not cut short work FluidEQ is in the middle of', () => {
+    const harness = makeHarness({ isWorking: true });
+
+    expect(harness.unattended.applyIfUnattended('a test')).toBe(false);
+    expect(harness.install).not.toHaveBeenCalled();
+    expect(harness.rememberRestart).not.toHaveBeenCalled();
   });
 
   it('does not cut off audio that is playing', () => {

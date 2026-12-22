@@ -86,6 +86,45 @@ const makeHarness = () => {
   };
 };
 
+/** A feed signed by the maker's key, but where a case says otherwise. */
+let signedFeed: jest.SpyInstance;
+beforeEach(() => {
+  signedFeed = jest
+    .spyOn(updateFeed, 'verifyUpdateFeedSignature')
+    .mockReturnValue({ valid: true });
+});
+afterEach(() => signedFeed.mockRestore());
+
+describe('a release whose feed the maker did not sign', () => {
+  it('is not offered, nor taken at its word that it must be installed', async () => {
+    signedFeed.mockRestore();
+    const harness = makeHarness();
+    const onManualCheckResult = jest.fn();
+    const controller = await setUpReleaseAutoUpdates({
+      ...harness.options,
+      onManualCheckResult,
+    });
+    await controller?.checkNow();
+    harness.listeners.get('update-available')?.({
+      version: '99.0.0',
+      files: [{ sha512: 'somebody else’s' }],
+      vendor: { fluidEqMandatoryUpdate: 'required' },
+    });
+    harness.listeners.get('download-progress')?.({ percent: 40 });
+    await harness.listeners.get('update-downloaded')?.({
+      version: '99.0.0',
+      downloadedFile: 'C:\\Temp\\FluidEQ-Setup.exe',
+    });
+    // Authenticode answers valid here; the feed, asked after it, refuses.
+    await harness.verifyPublisher.mock.results[1]?.value;
+    await Promise.resolve();
+
+    expect(harness.options.sendStatus).not.toHaveBeenCalled();
+    expect(onManualCheckResult).toHaveBeenCalledWith('failed', undefined);
+    expect(controller?.isReadyToInstall()).toBe(false);
+  });
+});
+
 describe('current executable update authorization', () => {
   it.each([
     ['development', { isPackaged: false }],

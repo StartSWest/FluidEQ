@@ -202,11 +202,15 @@ export const parseEngineSetupOutput = (
       typeof raw.error === 'string' && raw.error.length > 0
         ? raw.error
         : undefined;
+    const isStale = exitCode !== 0 && !declined && raw.ok === true;
     return {
-      ok: !declined && raw.ok === true,
+      // The document alone is not enough: when elevation fails, the helper
+      // prints the last run's again, "ok" and all. Every run that worked
+      // leaves with 0.
+      ok: exitCode === 0 && raw.ok === true,
       declined,
-      error,
-      endpoints: parseSetupEndpoints(raw.endpoints),
+      error: isStale ? 'The setup helper did not finish.' : error,
+      endpoints: isStale ? [] : parseSetupEndpoints(raw.endpoints),
     };
   }
 

@@ -30,11 +30,14 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
  *
  *   - The window is on screen. Making a window the user is looking at
  *     disappear and come back is not an improvement on a wizard.
- *   - FluidEQ is playing something. The host keeps playing with the window
- *     hidden into the tray, so "hidden" is not "idle" — the audio state has to
- *     be asked about separately or the update cuts a song off mid-bar.
+ *   - Something is playing. The host keeps playing with the window hidden
+ *     into the tray, so "hidden" is not "idle" — the audio state has to be
+ *     asked about separately or the update cuts a song off mid-bar. Another
+ *     program's sound counts as much (`soundNow.ts`): the EQ it is heard
+ *     through goes with the process and comes back with the new one.
+ *   - FluidEQ is in the middle of work that would be lost (`workUnderway.ts`).
  *
- * Neither is a permanent refusal. `applyIfUnattended` is called again from
+ * None is a permanent refusal. `applyIfUnattended` is called again from
  * every event that means one of those just stopped being true, so the update
  * lands the moment the app is out of the way rather than at some arbitrary
  * moment chosen by a clock. THERE IS NO TIMER HERE ON PURPOSE — a deferred
@@ -135,8 +138,10 @@ export interface IUnattendedUpdateDeps {
   rememberRestart: () => void;
   /** Is there a downloaded installer that passed release-channel verification? */
   isInstallerReady: () => boolean;
-  /** Is the host pushing audio at a device right now? */
+  /** Would the restart be heard: is anything playing on this computer? */
   isPlayingAudio: () => boolean;
+  /** Would the restart cut short something FluidEQ is doing? */
+  isWorking: () => boolean;
   /** Is the main window actually in front of the user? */
   isWindowOnScreen: () => boolean;
   logger?: { info(message: string, ...args: unknown[]): void };
@@ -161,6 +166,7 @@ export const createUnattendedUpdate = (
     isInstallerReady,
     isPlayingAudio,
     isWindowOnScreen,
+    isWorking,
     logger,
     rememberRestart,
   } = deps;
@@ -196,7 +202,13 @@ export const createUnattendedUpdate = (
       }
       if (isPlayingAudio()) {
         logger?.info(
-          `Update install held back on ${reason}: FluidEQ is playing.`,
+          `Update install held back on ${reason}: something is playing.`,
+        );
+        return false;
+      }
+      if (isWorking()) {
+        logger?.info(
+          `Update install held back on ${reason}: FluidEQ is working.`,
         );
         return false;
       }

@@ -102,6 +102,8 @@ export interface ILightingService {
    */
   windowFocused(): void;
   helperPid(): number | undefined;
+  /** Whether the lights follow the sound now, which keeps an output open. */
+  isOn(): boolean;
   dispose(): void;
 }
 
@@ -486,6 +488,7 @@ export const createLightingService = (
       }
     },
     helperPid: () => host?.pid,
+    isOn: () => settings.enabled,
     dispose: () => {
       live = false;
       chroma.release();

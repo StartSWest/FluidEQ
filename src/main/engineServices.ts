@@ -84,9 +84,18 @@ export const chooseLaunchEngine = async (
   const enginePreference = loadAudioEnginePreference(userDataDir);
   const isWindows = process.platform === 'win32';
   const unanswered = enginePreference.engine === null && isWindows;
+  // A registry that will not answer is an Equalizer APO not found, as the
+  // engine card takes it (`probeApoInstalled`). This is the first thing the
+  // launch does: a computer whose policy blocks the script host the probe
+  // runs on opened no window and no tray icon, and said nothing.
+  const probeApo = () =>
+    isEqualizerAPOInstalled().catch((error: unknown) => {
+      log.error('Equalizer APO install probe failed at launch', error);
+      return false;
+    });
   const migration = migrateAudioEnginePreference(enginePreference, {
     isWindows,
-    apoInstalled: unanswered ? await isEqualizerAPOInstalled() : false,
+    apoInstalled: unanswered ? await probeApo() : false,
     fluidInstalled: unanswered && fs.existsSync(getFluidEngineDllPath()),
   });
   if (migration.persist && migration.engine !== null) {

@@ -632,7 +632,9 @@ export const FluidEqProvider = ({ children }: IFluidEqProviderProps) => {
     const unsubscribe = window.electron.ipcRenderer.on(
       ChannelEnum.SET_SMART_HEADROOM_MEASUREMENT,
       (payload) => {
-        const applied = (payload as { result?: unknown } | undefined)?.result;
+        const applied = (
+          payload as { result?: { preAmp?: unknown } } | undefined
+        )?.result?.preAmp;
         if (typeof applied === 'number' && Number.isFinite(applied)) {
           setPreAmp(applied);
         }

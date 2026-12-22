@@ -122,7 +122,7 @@ const pendingWrites = new Map<string, object>();
  * was handed the knob EQ's trailer, refused the whole line and bypassed the
  * rack.
  */
-const needsEngineReads = (values: readonly number[]): boolean => {
+export const needsEngineReads = (values: readonly number[]): boolean => {
   const oldest = lineForEngine([...values], ENGINE_READS_NONE);
   return (
     oldest.length !== values.length ||

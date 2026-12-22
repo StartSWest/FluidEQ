@@ -36,10 +36,15 @@ export interface ISystemMediaIpcDeps {
    * (`songProgramme.ts`).
    */
   onMedia: (snapshot: ISystemMediaSnapshot | undefined) => Promise<void>;
+  /** The window stopped watching: the last reading says nothing any more. */
+  onStopped: () => void;
 }
 
 /** What the rest of the machine is playing, and its transport. */
-const registerSystemMediaIpc = ({ onMedia }: ISystemMediaIpcDeps) => {
+const registerSystemMediaIpc = ({
+  onMedia,
+  onStopped,
+}: ISystemMediaIpcDeps) => {
   /**
    * The titlebar's transport buttons, pressed on behalf of the whole machine.
    *
@@ -87,6 +92,7 @@ const registerSystemMediaIpc = ({ onMedia }: ISystemMediaIpcDeps) => {
   ipcMain.handle('system-media-watch', (event, enabled: unknown) => {
     if (enabled !== true) {
       stopWatchingSystemMedia();
+      onStopped();
       return;
     }
     watchSystemMedia((snapshot) => {

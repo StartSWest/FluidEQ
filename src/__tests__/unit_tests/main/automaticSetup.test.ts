@@ -16,6 +16,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import { createAutomaticSetup } from 'main/automaticSetup';
+import { SLOT_LADDER } from 'main/engineOutputRepair';
 
 const pending = <T>() => {
   let finish!: (value: T) => void;
@@ -61,19 +62,20 @@ describe('the automatic setup gate', () => {
     expect(on).toHaveBeenCalledTimes(1);
   });
 
-  it('lets the slot ladder take its four steps in a session, and no more', async () => {
-    // Five slots, newest to oldest; the first is where an attach goes, so
-    // there are four moves at most — each after the sound was heard again.
+  it('lets the slot ladder take every step in a session, and no more', async () => {
+    // The first slot is where an attach goes, so there is one move fewer
+    // than there are slots — each after the sound was heard again.
+    const moves = SLOT_LADDER.length - 1;
     const gate = createAutomaticSetup();
     const move = jest.fn(async () => 'moved');
-    for (let step = 0; step < 4; step += 1) {
+    for (let step = 0; step < moves; step += 1) {
       expect(gate.wanted('move-slot')).toBe(true);
       // eslint-disable-next-line no-await-in-loop -- one rung after another
       await expect(gate.attempt('move-slot', move)).resolves.toBe('moved');
     }
     expect(gate.wanted('move-slot')).toBe(false);
     await expect(gate.attempt('move-slot', move)).resolves.toBeUndefined();
-    expect(move).toHaveBeenCalledTimes(4);
+    expect(move).toHaveBeenCalledTimes(moves);
     // Still once for the others.
     const install = jest.fn(async () => 'installed');
     await gate.attempt('install', install);

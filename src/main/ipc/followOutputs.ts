@@ -85,6 +85,12 @@ export const createOutputFollower = ({
    * real error behind "failed after 5 retries".
    */
   const flushOutputs = async () => {
+    // Between two engines, the folder known here is still the one being left:
+    // written to now, its EQ came back on with nothing to take it off again.
+    // The switch writes every output itself when it ends (`updatePath.ts`).
+    if (session.engineSwitching) {
+      return;
+    }
     try {
       if (!session.configPath) {
         session.configPath = await getConfigPath(session.audioEngine ?? 'apo');

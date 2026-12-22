@@ -64,6 +64,8 @@ export interface ISecondOutputs {
   ) => Promise<INativeOutputMirror>;
   /** The chosen engine changed: each second output moves to its way now. */
   reroute: () => Promise<void>;
+  /** The engine's file is not as it was left: written again, whatever it says. */
+  republish: () => Promise<void>;
   /** Keep unaffected native streams while the Windows main output changes. */
   retargetMain: (
     main: IAudioDevice,
@@ -310,6 +312,12 @@ export const createSecondOutputs = (
         },
       };
     },
+    republish: () =>
+      serial(() => {
+        published = [];
+        publishedText = '';
+        return publish();
+      }),
     // One output after another, so the file is written in the order the
     // outputs move and never from two states at once.
     reroute: () =>

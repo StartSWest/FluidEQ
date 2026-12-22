@@ -89,6 +89,11 @@ const useShellEngine = () => {
   // `handleAskAboutEngine`. A card put away for the session comes back on a
   // press rather than staying away because it was dismissed once.
   const [engineAskCount, setEngineAskCount] = useState(0);
+  // The outputs the engine has nowhere left to go on: pressed again, the
+  // card's "Try another place" would do nothing and say nothing.
+  const [triedEverywhere, setTriedEverywhere] = useState<ReadonlySet<string>>(
+    () => new Set(),
+  );
   // The engine is not running the output being listened to, which takes the
   // rack with it (`rackPlacement.ts`).
   //
@@ -467,9 +472,18 @@ const useShellEngine = () => {
       `Moving the engine on ${guid} to another slot: it was asked for, on an ` +
         'output whose sound has never reached the engine',
     );
-    repairEngine(guid).catch((error) =>
-      reportError('The engine could not be moved to another slot', error),
-    );
+    repairEngine(guid)
+      .then((outcome) => {
+        // Not one that could not start, nor one the person said no to.
+        if (outcome?.nothingLeft) {
+          reportInfo(`Nowhere left for the engine on ${guid}`);
+          setTriedEverywhere((known) => new Set(known).add(guid));
+        }
+        return undefined;
+      })
+      .catch((error) =>
+        reportError('The engine could not be moved to another slot', error),
+      );
   };
 
   /**
@@ -555,6 +569,7 @@ const useShellEngine = () => {
     suppressAudioNotices,
     handleRestartWindowsAudio: audioRestart.open,
     handleTryAnotherSlot,
+    triedEverywhere,
     handleAskAboutEngine,
     handleInstallEngineForTrouble,
     isTryingSlots,

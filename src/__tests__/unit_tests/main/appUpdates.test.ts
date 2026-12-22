@@ -6,6 +6,7 @@ import createAppUpdates from '../../../main/appUpdates';
 import { isDspHostPlaying } from '../../../main/ipc/dspHost';
 import { isRemoteAudioActive } from '../../../main/ipc/remoteAudio';
 import { setUpReleaseAutoUpdates } from '../../../main/signedAutoUpdates';
+import { beginWork } from '../../../main/workUnderway';
 import onWindows from '../../utils/onWindows';
 
 jest.mock('electron', () => ({
@@ -50,6 +51,7 @@ const installer = {
   checkNow: jest.fn(),
   checkIfDue: jest.fn(),
 };
+const isSoundPlaying = jest.fn(() => false);
 const settleInstall = () =>
   new Promise<void>((resolve) => {
     setImmediate(resolve);
@@ -57,6 +59,7 @@ const settleInstall = () =>
 const startUpdates = async () => {
   const updates = createAppUpdates({
     getMainWindow: () => null,
+    isSoundPlaying,
     unattendedRestartMarkerPath: path.join(directory, 'restart.json'),
   });
   await updates.setUpAutoUpdates();
@@ -67,6 +70,7 @@ beforeEach(() => {
   jest.clearAllMocks();
   directory = fs.mkdtempSync(path.join(os.tmpdir(), 'fluideq-update-audio-'));
   jest.mocked(isDspHostPlaying).mockReturnValue(false);
+  isSoundPlaying.mockReturnValue(false);
   jest.mocked(isRemoteAudioActive).mockReturnValue(false);
   jest.mocked(setUpReleaseAutoUpdates).mockResolvedValue(installer);
 });
@@ -93,6 +97,25 @@ it.each(['Library', 'Share Audio'])(
     expect(fs.existsSync(path.join(directory, 'restart.json'))).toBe(true);
   },
 );
+
+it('waits for another program’s sound, and for a reply being written', async () => {
+  isSoundPlaying.mockReturnValue(true);
+  const updates = await startUpdates();
+  updates.applyUpdateIfUnattended('window hidden during a film');
+  await settleInstall();
+  expect(installer.quitAndInstall).not.toHaveBeenCalled();
+
+  isSoundPlaying.mockReturnValue(false);
+  const endWork = beginWork();
+  updates.applyUpdateIfUnattended('the last sound ending');
+  await settleInstall();
+  expect(installer.quitAndInstall).not.toHaveBeenCalled();
+
+  endWork();
+  updates.applyUpdateIfUnattended('the work ending');
+  await settleInstall();
+  expect(installer.quitAndInstall).toHaveBeenCalledTimes(1);
+});
 
 it('still allows a deliberate restart while Share Audio is active', async () => {
   jest.mocked(isRemoteAudioActive).mockReturnValue(true);

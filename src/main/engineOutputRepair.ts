@@ -268,7 +268,12 @@ export const createEngineOutputRepair = ({
       log.info(
         `Nothing left to try for the engine on ${guid}: ${step.because}`,
       );
-      return { ok: false, declined: false, detail: step.because };
+      return {
+        ok: false,
+        declined: false,
+        detail: step.because,
+        nothingLeft: true,
+      };
     }
     const kind = step.kind === 'install' ? 'install' : 'move-slot';
     const describe = describeStep(step, guid);

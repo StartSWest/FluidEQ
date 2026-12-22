@@ -252,6 +252,7 @@ const ShellDialogs = ({
         onRestartAudio={engine.handleRestartWindowsAudio}
         onUseApo={engine.handleOpenEngineDialog}
         onTryAnotherSlot={engine.handleTryAnotherSlot}
+        triedEverywhere={engine.triedEverywhere}
         onInstallEngine={engine.handleInstallEngineForTrouble}
         reopenCount={engine.engineAskCount}
       />

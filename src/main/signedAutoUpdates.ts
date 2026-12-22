@@ -26,7 +26,10 @@ import {
   SIGNED_UPDATE_FEED_URL,
 } from '../common/updateChannel';
 import { POWERSHELL_PATH, utf8Command } from './powershell';
-import { verifyDownloadedUpdateFeed } from './updateFeedSignature';
+import {
+  verifyDownloadedUpdateFeed,
+  verifyUpdateFeedSignature,
+} from './updateFeedSignature';
 
 /**
  * How stale a check has to be before another one is worth making.
@@ -499,6 +502,8 @@ export const setUpReleaseAutoUpdates = async (
   };
 
   let isMandatoryPending = false;
+  /** The update last heard of was signed by a key this build trusts. */
+  let isFeedTrusted = false;
   let hasDownloaded = false;
   let isInstallerAuthorized = false;
   let installerGeneration = 0;
@@ -538,6 +543,18 @@ export const setUpReleaseAutoUpdates = async (
     installerGeneration += 1;
     hasDownloaded = false;
     isInstallerAuthorized = false;
+    // Before a word of it is shown. Its installer would be refused anyway,
+    // but a release somebody else put up could say "you must update", and
+    // the window that says so offers the page to get it from by hand.
+    const feed = verifyUpdateFeedSignature(info);
+    isFeedTrusted = feed.valid;
+    if (!feed.valid) {
+      logger.error(
+        `Update ${info.version} ignored: ${feed.reason || 'its feed is not trusted'}`,
+      );
+      settleManualCheck('failed');
+      return;
+    }
     if (isMandatoryUpdate(info)) {
       isMandatoryPending = true;
       logger.info(`Update ${info.version} is marked mandatory`);
@@ -555,6 +572,9 @@ export const setUpReleaseAutoUpdates = async (
   });
 
   updater.on('download-progress', (progress) => {
+    if (!isFeedTrusted) {
+      return;
+    }
     sendStatus({
       phase: 'downloading',
       percent: Math.round(progress.percent),

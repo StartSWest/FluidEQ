@@ -59,13 +59,13 @@ export interface IAutomaticSetup {
 
 /**
  * How many times a kind may run in one session. Once, except the slot
- * ladder: it has four rungs below the first and needs to be able to take
- * them all in one sitting, each after the sound has been heard again —
- * and it can take no more than that, because each step is to the rung
+ * ladder: it has seven rungs below the first (`SLOT_LADDER`) and needs to be
+ * able to take them all in one sitting, each after the sound has been heard
+ * again — and it can take no more than that, because each step is to the rung
  * after the one the helper reports, so the count is the bound.
  */
 const RUNS_ALLOWED: Partial<Record<TAutomaticSetup, number>> = {
-  'move-slot': 4,
+  'move-slot': 7,
 };
 
 export const createAutomaticSetup = (): IAutomaticSetup => {

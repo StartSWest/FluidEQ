@@ -148,6 +148,8 @@ export interface IProfilesIpcDeps {
     secondOutputDevices?: IAudioDevice[];
     hasActiveSessionOverride: boolean;
     audioEngine: TAudioEngine | null;
+    /** Between two engines: nothing is written to the one being left. */
+    engineSwitching?: boolean;
   };
   handleUpdate: (
     event: Electron.IpcMainEvent,
@@ -900,7 +902,14 @@ export const registerProfilesIpc = (deps: IProfilesIpcDeps): IProfilesIpc => {
       resetStateToDefaults();
       state.customFx = undefined;
     }
-    await saveDeviceProfileSettings(deviceProfileSettings, userDataDir);
+    try {
+      await saveDeviceProfileSettings(deviceProfileSettings, userDataDir);
+    } catch (error) {
+      // A full or locked disk: said, where it used to end the whole app.
+      log.error(`Could not save forgetting the output "${deviceId}"`, error);
+      handleError(event, channel, ErrorCode.FAILURE);
+      return;
+    }
     if (session.configPath) {
       const customFilePath = path.join(
         session.configPath,

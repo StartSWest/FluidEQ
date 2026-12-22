@@ -204,6 +204,10 @@ export const forLog = (url: string): string => {
   }
 };
 
+/** A page's own words, with every address in them as `forLog` keeps one. */
+const withoutQueries = (message: string): string =>
+  message.replace(/\bhttps?:\/\/[^\s'"<>()[\]]+/gi, forLog);
+
 /** Every attached player, for pushing a settings change out to all of them. */
 export const attachedPlayers = new Set<WebContents>();
 
@@ -241,7 +245,7 @@ export const forwardConsole = (contents: WebContents, tag: string) => {
       return;
     }
     const where = details.sourceId
-      ? ` (${details.sourceId}:${details.lineNumber})`
+      ? ` (${forLog(details.sourceId)}:${details.lineNumber})`
       : '';
     /*
      * Truncated, because an ad tracker's URL is not a diagnosis — but errors
@@ -261,10 +265,10 @@ export const forwardConsole = (contents: WebContents, tag: string) => {
      */
     const limit =
       details.level === 'error' ? CONSOLE_ERROR_LIMIT : CONSOLE_MESSAGE_LIMIT;
-    const message =
-      details.message.length > limit
-        ? `${details.message.slice(0, limit)}…`
-        : details.message;
+    // An address's query first: what was searched for, or a sign-in on its
+    // way back, in a log that goes out with a bug report.
+    const said = withoutQueries(details.message);
+    const message = said.length > limit ? `${said.slice(0, limit)}…` : said;
     /*
      * ITS OWN TAG FAMILY, because none of this is ours.
      *

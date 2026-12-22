@@ -56,6 +56,8 @@ interface IEngineTroubleNoticeProps {
    * do this on its own.
    */
   onTryAnotherSlot: (guid: string) => void;
+  /** The outputs with no place left to move the engine to. */
+  triedEverywhere?: ReadonlySet<string>;
   /**
    * Put this app's own engine in place — the same step the help page's
    * troubleshooter offers. The one repair for a rack the engine could not
@@ -85,6 +87,7 @@ const EngineTroubleNotice = ({
   onRestartAudio,
   onUseApo,
   onTryAnotherSlot,
+  triedEverywhere,
   onInstallEngine,
   reopenCount = 0,
 }: IEngineTroubleNoticeProps) => {
@@ -134,6 +137,10 @@ const EngineTroubleNotice = ({
   // Restarting the audio rebuilds the same chains and changes nothing; the
   // engine has to be moved to another of the output's slots.
   const bypassed = trouble.kind === 'off' && trouble.bypassed === true;
+  // With every place tried, that button would do nothing at all, and it is the
+  // same card as an engine Windows has never created.
+  const noPlaceLeft =
+    bypassed && triedEverywhere?.has(trouble.device.guid ?? '') === true;
   const canRestartHelp =
     trouble.kind === 'off' ? !neverRan && !bypassed : trouble.canRestartHelp;
   // The engine failing is Equalizer APO's cue; the engine's own DSP failing is
@@ -159,7 +166,7 @@ const EngineTroubleNotice = ({
     <Button
       ariaLabel={t('engineHealth.useApo')}
       isDisabled={false}
-      className={neverRan ? 'small' : 'small subtle'}
+      className={neverRan || noPlaceLeft ? 'small' : 'small subtle'}
       handleChange={onUseApo}
     >
       {t('engineHealth.useApo')}
@@ -224,7 +231,7 @@ const EngineTroubleNotice = ({
         {restart}
       </>
     );
-  } else if (bypassed) {
+  } else if (bypassed && !noPlaceLeft) {
     // Windows is playing this output through a chain the engine is not in.
     // Moving it to another of the output's effect slots is the one thing that
     // can put it in the way of the music, so it is the recommendation; a
@@ -243,9 +250,10 @@ const EngineTroubleNotice = ({
         </Button>
       </>
     );
-  } else if (neverRan) {
-    // An engine Windows has never created: Equalizer APO is the way to have
-    // any processing at all, so it is the loud one here.
+  } else if (neverRan || noPlaceLeft) {
+    // An engine Windows has never created, or goes past wherever it is put:
+    // Equalizer APO is the way to have any processing at all, so it is the
+    // loud one here.
     actions = (
       <>
         {notNow}

@@ -28,6 +28,7 @@ import type { TranslationKey } from '../../common/i18n';
 import MenuIcon from '../icons/MenuIcon';
 import { attachFluidEngine } from '../utils/audioEngineApi';
 import { useTranslation } from '../utils/I18nContext';
+import useWindowShown from '../utils/useWindowShown';
 import { reportError } from '../utils/logger';
 import { openWindowsSoundSettings } from '../utils/soundSettings';
 import {
@@ -98,6 +99,7 @@ const MicPage = () => {
   const { status } = useAudioEngineStatus();
   const sound = useMicSound();
   const windowSeesMic = useWindowSeesMic();
+  const isWindowShown = useWindowShown();
   const own = useMicOwnEffects(sound.mic);
   const { mic, microphones, entry } = sound;
   const [stage, setStage] = useState<TMicStage>('lowCut');
@@ -126,7 +128,9 @@ const MicPage = () => {
   const levels = useMicLevels(
     mic?.guid,
     mic?.name ?? '',
-    mic !== undefined,
+    // Closed to the tray or minimised, nobody is looking at the mic: left
+    // open, Windows went on showing it in use for as long as FluidEQ ran.
+    mic !== undefined && isWindowShown,
     status,
   );
   const live = listening && levels.state === 'live';
