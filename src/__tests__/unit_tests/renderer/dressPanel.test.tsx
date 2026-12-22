@@ -5,6 +5,7 @@ import { act, cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ILookListing } from 'common/lookStore';
 import type { ITrialState } from 'common/plusTrial';
+import type { ISubscriptionState } from 'common/subscription';
 import DressPanel, { DressHead } from 'renderer/dress/DressPanel';
 import {
   closeDress,
@@ -27,6 +28,9 @@ const mock: {
   plusMember: boolean;
   state: string;
   trial: ITrialState;
+  plus?: ISubscriptionState;
+  /** The window kept from before the week, when this computer has one. */
+  before?: object;
 } = {
   listing: [],
   plusMember: false,
@@ -57,6 +61,13 @@ jest.mock('renderer/store/lookWear', () => ({
 jest.mock('renderer/plus/plusTrialStore', () => ({
   usePlusTrial: () => mock.trial,
 }));
+jest.mock('renderer/plus/plusSubscriptionStore', () => ({
+  ...jest.requireActual('renderer/plus/plusSubscriptionStore'),
+  usePlusSubscription: () => mock.plus,
+}));
+jest.mock('renderer/dress/beforeWeek', () => ({
+  readBeforeWeek: () => mock.before,
+}));
 jest.mock('renderer/plus/PlusTrialOffer', () => ({
   useStartTrial: () => ({
     starting: false,
@@ -67,7 +78,7 @@ jest.mock('renderer/plus/PlusTrialOffer', () => ({
 }));
 jest.mock('renderer/account/accountStore', () => ({
   ...jest.requireActual('renderer/account/accountStore'),
-  useAccount: () => ({ status: 'signed-in' }),
+  useAccount: () => ({ status: 'signed-in', identity: { id: 'me' } }),
 }));
 
 const look = (id: string, more: Partial<ILookListing> = {}): ILookListing => ({
@@ -114,6 +125,8 @@ beforeEach(() => {
     state: 'ready',
     listing: [],
     trial: WEEK,
+    plus: undefined,
+    before: undefined,
   });
 });
 afterEach(() => {
@@ -211,6 +224,40 @@ describe('the last days, left open through the end of the week', () => {
     expect(screen.getByText('Your free week has ended')).toBeInTheDocument();
     expect(names()).toEqual(['cathedral']);
     expect(screen.queryByText('Your window goes today')).toBeNull();
+  });
+});
+
+describe('what the last days say comes back', () => {
+  it.each([
+    ['their usual window, where it was kept', {}, true],
+    ['nothing, where none was', undefined, false],
+  ])('%s', async (_name, before, isPromised) => {
+    mock.trial = {
+      signedIn: true,
+      offerable: false,
+      days: 7,
+      active: {
+        endsAt: new Date(Date.now() + DAY).toISOString(),
+        daysLeft: 2,
+        reminder: true,
+      },
+    };
+    mock.plus = {
+      signedIn: true,
+      plans: [],
+      subscribed: true,
+      trial: { endsAt: new Date(Date.now() + DAY).toISOString() },
+      manageable: false,
+    };
+    mock.before = before;
+    act(() => openDress({ step: 'ending' }));
+    await show();
+    expect(screen.queryByText(/your usual one comes back/) !== null).toBe(
+      isPromised,
+    );
+    expect(screen.queryByText(/You are in your free week/) !== null).toBe(
+      !isPromised,
+    );
   });
 });
 

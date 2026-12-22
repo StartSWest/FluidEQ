@@ -12,6 +12,7 @@ import SaleFrom from '../plus/saleFrom';
 import { useGetPlusCheckout } from '../plus/useGetPlus';
 import { openLookStore, useLookStore } from '../store/lookStoreState';
 import { useTranslation } from '../utils/I18nContext';
+import { readBeforeWeek } from './beforeWeek';
 import DressItem from './DressItem';
 import DressShelves from './DressShelves';
 import { ShippedTile } from './DressTiles';
@@ -123,6 +124,10 @@ function Ending({ plus }: { plus: ISubscriptionState }) {
   const kept = useWeekKept();
   const trial = usePlusTrial();
   const checkout = useGetPlusCheckout(plus);
+  const id = useAccount().identity?.id;
+  // Their usual window is promised only where it was kept: a week started on
+  // another computer, or before FluidEQ kept it, has none to give back here.
+  const isUsualKept = id !== undefined && readBeforeWeek(id) !== undefined;
   if (checkout.done || (plus.subscribed && plus.trial === undefined)) {
     return (
       <p className="dress-lead" role="status">
@@ -146,7 +151,7 @@ function Ending({ plus }: { plus: ISubscriptionState }) {
         />
       )}
       <p className="dress-lead">
-        {t('dress.ending.body', {
+        {t(isUsualKept ? 'dress.ending.body' : 'subscription.trial.during', {
           date: plusDate(trial.active.endsAt, locale),
         })}
       </p>
