@@ -105,7 +105,8 @@ const voice = (
   });
 };
 
-const render = (): Promise<AudioBuffer> => {
+/** The two bars, from the first kick. */
+export const renderMusic = (): Promise<AudioBuffer> => {
   const context = new OfflineAudioContext(2, RATE * LENGTH, RATE);
   const source = noise(context);
   for (let beat = 0; beat < 4 * BARS; beat += 1) {
@@ -129,7 +130,7 @@ const render = (): Promise<AudioBuffer> => {
 const captureMusic = async (): Promise<MediaStream> => {
   const context = new AudioContext({ sampleRate: RATE });
   const player = context.createBufferSource();
-  player.buffer = await render();
+  player.buffer = await renderMusic();
   player.loop = true;
   const destination = context.createMediaStreamDestination();
   // Well under full scale, as a mastered record plays: louder, and the
