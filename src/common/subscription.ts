@@ -380,8 +380,9 @@ export interface ISubscriptionState {
    * Stripe's page said this account's checkout was paid and the server has
    * not said so yet (its webhook can be late, or fail): every place that
    * offers Plus says it is being confirmed instead of offering it, and main
-   * refuses another checkout (`confirming`), so nobody pays twice. Ends when
-   * the account has Plus, by the server's own word or push; or when Stripe's
+   * refuses another checkout (`confirming`), so nobody pays twice. It can stand
+   * beside `subscribed` in the week with no card, which is not it. Ends when
+   * the account has Plus of its own, by the server's own word or push; or when Stripe's
    * return says a checkout was cancelled; or with the account or the app.
    */
   confirming?: true;

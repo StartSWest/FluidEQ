@@ -182,7 +182,9 @@ export const createSubscriptionService = ({
   let knownSubscribed: string | undefined;
   const paid = createCheckoutConfirming({
     accountId,
-    subscribed: () => subscription.subscribed(),
+    // Plus that is paid for. The week with no card is Plus as well, and taken
+    // for the one just bought it hid the wait and let a second be bought.
+    subscribed: () => subscription.subscribed() && !trial?.trialPlaying(),
     expectChange: () => subscription.expectChange(),
     logger,
   });
@@ -523,7 +525,10 @@ export const createSubscriptionService = ({
     emit();
   });
   const offRecords = records.onChange(emit);
-  const offTrial = trial?.onChange(emit);
+  const offTrial = trial?.onChange(() => {
+    paid.settle();
+    emit();
+  });
   // A scene got with a credit leaves the lapse offer.
   const offOwnership = ownership.subscribe(emit);
 

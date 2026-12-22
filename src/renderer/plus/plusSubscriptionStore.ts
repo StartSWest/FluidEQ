@@ -90,7 +90,7 @@ export const usePlusSubscription = (): ISubscriptionState | undefined =>
 /**
  * A checkout this account paid is still being confirmed: every Get Plus
  * says so in its place (`PlusConfirming`), and main refuses another. It is
- * main's word (`ISubscriptionState.confirming`, never sent beside Plus), so
+ * main's word (`ISubscriptionState.confirming`, never sent beside a Plus that is paid), so
  * every place in the window says the same thing and ends the wait in the
  * same frame Plus switches on.
  */
