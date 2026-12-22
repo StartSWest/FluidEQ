@@ -38,6 +38,32 @@ export const createSignalEdge = () => {
   };
 };
 
+/**
+ * Whether the live capture hears anything now: true, false, or undefined
+ * while there is none to ask (stopped, paused, or its window out of sight).
+ * For work that follows the sound and can rest while there is none; whoever
+ * cannot tell has to go on as if there were.
+ */
+let isHeard: boolean | undefined;
+const hearers = new Set<() => void>();
+
+export const outputHearing = {
+  read: (): boolean | undefined => isHeard,
+  subscribe: (listener: () => void): (() => void) => {
+    hearers.add(listener);
+    return () => {
+      hearers.delete(listener);
+    };
+  },
+  /** For the capture alone; asked with every block, heard on a change. */
+  set: (next: boolean | undefined): void => {
+    if (next !== isHeard) {
+      isHeard = next;
+      hearers.forEach((listener) => listener());
+    }
+  },
+};
+
 export const announceOutputSignal = (context: AudioContext): void => {
   window.dispatchEvent(
     new CustomEvent<IOutputSignalDetail>(OUTPUT_SIGNAL_EVENT, {

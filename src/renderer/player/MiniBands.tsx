@@ -120,6 +120,7 @@ const MiniBand = ({ band, progress, isDisabled, onFocus }: IMiniBandProps) => {
  */
 const MiniBands = ({ onFocus }: { onFocus?: TFocus }) => {
   const { t } = useTranslation();
+  const eq = useFluidEqContext();
   const {
     filters,
     isAutoPreAmpOn,
@@ -128,9 +129,9 @@ const MiniBands = ({ onFocus }: { onFocus?: TFocus }) => {
     preAmp,
     setGlobalError,
     setPreAmp,
-  } = useFluidEqContext();
+  } = eq;
   const isFluid = useCurrentEngine() === 'fluid';
-  useEnginePreampReader(isFluid && isAutoPreAmpOn);
+  useEnginePreampReader(isFluid && isAutoPreAmpOn, eq);
   const livePreamp = useEnginePreamp();
   const automaticPreamp = livePreamp?.enabled ? livePreamp.gainDb : 0;
   const shownPreamp = isFluid && isAutoPreAmpOn ? automaticPreamp : preAmp;

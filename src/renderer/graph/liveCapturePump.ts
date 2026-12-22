@@ -20,7 +20,11 @@ import type {
   ILiveAudioFrame,
   ILiveFrameStoreWriter,
 } from '../audio/liveFrameStore';
-import { announceOutputSignal, createSignalEdge } from '../audio/outputSignal';
+import {
+  announceOutputSignal,
+  createSignalEdge,
+  outputHearing,
+} from '../audio/outputSignal';
 import {
   createAxisCells,
   IAxisCell,
@@ -175,6 +179,7 @@ const createCapturePump = ({
     // this stream — it hears the source (`rawSource.ts`) — so a hidden
     // window has nothing here to keep running.
     if (isHiddenRef.current || isPausedRef.current) {
+      outputHearing.set(undefined);
       return;
     }
     // Everything this block changes, published together at its end: one
@@ -189,6 +194,7 @@ const createCapturePump = ({
     if (isSignalEdge(peak !== undefined)) {
       announceOutputSignal(context);
     }
+    outputHearing.set(peak !== undefined);
 
     let reference: number | undefined;
     if (peak !== undefined) {

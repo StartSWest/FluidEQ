@@ -16,6 +16,7 @@ import PlayerStage from 'renderer/player/PlayerStage';
 import type { IGraphScenePack } from 'renderer/player/useGraphScenePack';
 import { useGraphAutoCycle } from 'renderer/utils/graphAutoCycle';
 import { cycleGraphLookUnattended } from 'renderer/utils/graphStyle';
+import installFakeWaits, { type IFakeWaits } from '../../../utils/fakeWaits';
 
 let drawFrame: ((frame: ISceneFrame) => void) | undefined;
 
@@ -44,36 +45,20 @@ const Amp = ({ scene }: { scene: IGraphScenePack | undefined }) => {
 };
 
 describe("Auto in the Compact player's stage", () => {
-  let now = 0;
-  let nextId = 0;
-  const frames = new Map<number, FrameRequestCallback>();
-  const paintAt = (time: number) => {
-    now = time;
-    const callbacks = [...frames.values()];
-    frames.clear();
-    act(() => callbacks.forEach((callback) => callback(time)));
-  };
+  let waits: IFakeWaits;
+  const paintAt = (time: number) => act(() => waits.endBy(time));
 
   beforeEach(() => {
-    now = 0;
-    frames.clear();
+    waits = installFakeWaits();
     drawFrame = undefined;
     jest.clearAllMocks();
-    jest.spyOn(performance, 'now').mockImplementation(() => now);
     jest.spyOn(document, 'hidden', 'get').mockReturnValue(false);
-    jest
-      .spyOn(window, 'requestAnimationFrame')
-      .mockImplementation((callback) => {
-        nextId += 1;
-        frames.set(nextId, callback);
-        return nextId;
-      });
-    jest
-      .spyOn(window, 'cancelAnimationFrame')
-      .mockImplementation((id) => frames.delete(id));
   });
 
-  afterEach(() => jest.restoreAllMocks());
+  afterEach(() => {
+    jest.restoreAllMocks();
+    waits.restore();
+  });
 
   it('switches on the interval with no scene to wait for', () => {
     const { unmount } = render(<Amp scene={undefined} />);

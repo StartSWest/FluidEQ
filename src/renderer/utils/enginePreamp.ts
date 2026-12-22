@@ -4,6 +4,7 @@ import { readKnownAudioDevices } from './equalizerApi';
 import { readOutputEditor } from './outputEditor';
 import { reportError } from './logger';
 import { displayTickMs, isFrameDue, WINDOW_DRAWING_PACE_MS } from './framePace';
+import { outputHearing } from '../audio/outputSignal';
 
 /**
  * How far the engine's automatic preamp has to move before the window hears.
@@ -73,9 +74,25 @@ export const useEnginePreampAudible = (): boolean =>
     () => Math.abs(liveEnginePreamp.read()) > 0.01,
   );
 
+/**
+ * How long the engine's answer has been the same to its last digit, with
+ * nothing sounding, before the reader rests. A ramp still ending, however
+ * slowly, is a new answer every time.
+ */
+const STILL_MS = 1500;
+
+/** How a hand on the window begins, whatever it goes on to change. */
+const HAND = ['pointermove', 'pointerdown', 'wheel', 'keydown'] as const;
+
 type TReadEnginePreamp = (
   endpoint: string,
 ) => Promise<IEnginePreamp | undefined>;
+
+interface IReader {
+  /** Reads again, if it was resting. */
+  wake: () => void;
+  stop: () => void;
+}
 
 /**
  * One engine read per frame while the window is on screen, at the window's
@@ -85,17 +102,43 @@ type TReadEnginePreamp = (
  * Each read is a round trip to main. At every frame a 240 Hz display offers
  * that was 240 a second for a value only the graph's output curve draws,
  * which is itself drawn at that pace.
+ *
+ * And it rests in silence. The engine moves its gain by the sound it is
+ * given, so with none, and nobody changing anything, it is one number: asked
+ * for at every frame, it kept the window, main and the engine awake for as
+ * long as the window was open with nothing playing. Sound, a hand on the
+ * window and any change of the equaliser's state (`wake`) set it going
+ * again. Where the capture cannot say whether anything sounds, it never
+ * rests: the capture hears the default output alone, and the one being edited
+ * can be another, with music on it.
  */
-const startReader = (read: TReadEnginePreamp): (() => void) => {
+const startReader = (read: TReadEnginePreamp): IReader => {
   let disposed = false;
   let generation = 0;
   let animation = 0;
   let endpoint: string | undefined;
+  /** Whether `endpoint` is the output the capture hears. */
+  let isHeardOutput = false;
   // Said once per run of failures, not once a frame.
   let failing = false;
   let lastReadAt: number | undefined;
   let lastTickAt: number | undefined;
   let tickMs = 1000 / 60;
+  let isResting = false;
+  let answer = '';
+  let answeredSince: number | undefined;
+  const isStill = (next: IEnginePreamp | undefined, now: number): boolean => {
+    const said = `${next?.enabled} ${next?.active} ${next?.gainDb}`;
+    if (said !== answer || answeredSince === undefined) {
+      answer = said;
+      answeredSince = now;
+    }
+    return (
+      isHeardOutput &&
+      outputHearing.read() === false &&
+      now - answeredSince >= STILL_MS
+    );
+  };
   const paint = async (now: number) => {
     const current = generation;
     if (disposed || document.hidden || !endpoint) {
@@ -111,8 +154,9 @@ const startReader = (read: TReadEnginePreamp): (() => void) => {
       return;
     }
     lastReadAt = now;
+    let next: IEnginePreamp | undefined;
     try {
-      const next = await read(endpoint);
+      next = await read(endpoint);
       if (disposed || current !== generation) {
         return;
       }
@@ -131,9 +175,23 @@ const startReader = (read: TReadEnginePreamp): (() => void) => {
     // After a failure too: one read that failed used to end the loop, and the
     // live preamp stayed blank until the output changed or the window was
     // hidden and shown again.
+    if (isStill(next, now)) {
+      isResting = true;
+      return;
+    }
     animation = requestAnimationFrame(paint);
   };
+  const wake = () => {
+    // Counted again from here even when it was not resting: what the hand
+    // changes reaches the engine a moment after it.
+    answeredSince = undefined;
+    if (isResting) {
+      isResting = false;
+      animation = requestAnimationFrame(paint);
+    }
+  };
   const start = async () => {
+    isResting = false;
     generation += 1;
     const current = generation;
     cancelAnimationFrame(animation);
@@ -146,9 +204,9 @@ const startReader = (read: TReadEnginePreamp): (() => void) => {
       if (disposed || current !== generation) {
         return;
       }
-      endpoint =
-        readOutputEditor().editor?.device.guid ??
-        devices.find((device) => device.isDefault)?.guid;
+      const heard = devices.find((device) => device.isDefault)?.guid;
+      endpoint = readOutputEditor().editor?.device.guid ?? heard;
+      isHeardOutput = endpoint === heard;
       if (endpoint) {
         animation = requestAnimationFrame(paint);
       }
@@ -157,22 +215,32 @@ const startReader = (read: TReadEnginePreamp): (() => void) => {
     }
   };
   start();
+  const stopHearing = outputHearing.subscribe(wake);
+  HAND.forEach((name) =>
+    window.addEventListener(name, wake, { capture: true, passive: true }),
+  );
   window.addEventListener('fluideq-output-changed', start);
   window.addEventListener('fluideq-editor-changed', start);
   document.addEventListener('visibilitychange', start);
-  return () => {
-    disposed = true;
-    generation += 1;
-    cancelAnimationFrame(animation);
-    publish();
-    window.removeEventListener('fluideq-output-changed', start);
-    window.removeEventListener('fluideq-editor-changed', start);
-    document.removeEventListener('visibilitychange', start);
+  return {
+    wake,
+    stop: () => {
+      disposed = true;
+      generation += 1;
+      isResting = false;
+      stopHearing();
+      HAND.forEach((name) => window.removeEventListener(name, wake, true));
+      cancelAnimationFrame(animation);
+      publish();
+      window.removeEventListener('fluideq-output-changed', start);
+      window.removeEventListener('fluideq-editor-changed', start);
+      document.removeEventListener('visibilitychange', start);
+    },
   };
 };
 
 let holders = 0;
-let stopReader: (() => void) | undefined;
+let reader: IReader | undefined;
 
 /**
  * Keep the live preamp read while `enabled`, one reader for every caller.
@@ -183,8 +251,12 @@ let stopReader: (() => void) | undefined;
  * engine twice a frame for one number. The first caller now starts the one
  * loop and the last to leave stops it; a caller that is not reading clears
  * the value only when nobody else is.
+ *
+ * `state` is what the engine's gain can follow besides the sound - the
+ * equaliser's state - and a new one wakes a reader resting in silence: a
+ * preset put on from the tray moves the gain with no hand on the window.
  */
-export const useEnginePreampReader = (enabled: boolean) => {
+export const useEnginePreampReader = (enabled: boolean, state: unknown) => {
   useEffect(() => {
     const read = window.electron?.ipcRenderer?.readEnginePreamp;
     if (!enabled || !read) {
@@ -195,14 +267,17 @@ export const useEnginePreampReader = (enabled: boolean) => {
     }
     holders += 1;
     if (holders === 1) {
-      stopReader = startReader(read);
+      reader = startReader(read);
     }
     return () => {
       holders -= 1;
       if (holders === 0) {
-        stopReader?.();
-        stopReader = undefined;
+        reader?.stop();
+        reader = undefined;
       }
     };
   }, [enabled]);
+  useEffect(() => {
+    reader?.wake();
+  }, [state]);
 };

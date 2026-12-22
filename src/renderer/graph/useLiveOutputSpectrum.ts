@@ -22,6 +22,7 @@ import {
   loadAudioClock,
   startAudioClock,
 } from '../audio/audioClock';
+import { outputHearing } from '../audio/outputSignal';
 import createSilentAudioContext from '../audio/silentAudioContext';
 import { useTranslation } from '../utils/I18nContext';
 import { IChartPointData } from './ChartController';
@@ -232,6 +233,7 @@ const useLiveOutputSpectrum = () => {
     isPausedRef.current = false;
     setIsPaused(false);
     isClippingRef.current = false;
+    outputHearing.set(undefined);
     pointsRef.current = NO_POINTS;
     // The meter emptied rather than left at the floor. A meter pinned at
     // silence says "nothing is playing"; there being no capture at all is a

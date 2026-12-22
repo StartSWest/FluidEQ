@@ -9,8 +9,9 @@
  * of nothing, spent whole in its delay: the browser asks for no frame until
  * it ends, and its end is the event (measured 2026-12-22 on a still page over
  * four seconds: no frame drawn and none asked for, against 958 of a painted-
- * frame loop). A loop on painted frames, as the scenes' Auto counts, would
- * keep a window at rest awake for a change that may be days away.
+ * frame loop). A loop on painted frames would keep a window at rest awake
+ * for a change that may be days away; the scenes' Auto counted so, and now
+ * waits here too (`graphAutoCycle.ts`).
  *
  * Its end is never taken as the time: whoever waits compares a stamp of its
  * own with the clock (`showPlayer.ts`), so a sleeping PC, or a page the

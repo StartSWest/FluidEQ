@@ -73,11 +73,11 @@ const SideBar = ({
   onAskAboutEngine,
   onGraphVisibilityChange,
 }: SideBarProps) => {
-  const { isAutoPreAmpOn, isLoading, preAmp, setGlobalError, setPreAmp } =
-    useFluidEqContext();
+  const eq = useFluidEqContext();
+  const { isAutoPreAmpOn, isLoading, preAmp, setGlobalError, setPreAmp } = eq;
   const { t } = useTranslation();
   const isFluid = useCurrentEngine() === 'fluid';
-  useEnginePreampReader(isFluid && isAutoPreAmpOn);
+  useEnginePreampReader(isFluid && isAutoPreAmpOn, eq);
   const livePreamp = useEnginePreamp();
   const automaticPreamp = livePreamp?.enabled ? livePreamp.gainDb : 0;
   const displayedPreamp = isFluid && isAutoPreAmpOn ? automaticPreamp : preAmp;

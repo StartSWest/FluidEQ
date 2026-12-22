@@ -52,8 +52,8 @@ const PlayerTone = ({
 }) => {
   const { t } = useTranslation();
   const { tone, isDisabled, turnTone, resetTone, resetAllTone } = useTone();
-  const { isAutoPreAmpOn, isEnabled, preAmp, setGlobalError, setPreAmp } =
-    useFluidEqContext();
+  const eq = useFluidEqContext();
+  const { isAutoPreAmpOn, isEnabled, preAmp, setGlobalError, setPreAmp } = eq;
   // With the equalizer switched off nothing here is heard, so nothing here
   // turns: the faders' face locks the same way (`MiniBands`). The dials
   // turned with the power off (Ivan, 2026-12-18: "if engine is off I cannot
@@ -66,7 +66,7 @@ const PlayerTone = ({
   // the EQ page's Tone tab (`useLayerWake`).
   const toneWake = useLayerWake('tone');
   const isFluid = useCurrentEngine() === 'fluid';
-  useEnginePreampReader(isFluid && isAutoPreAmpOn);
+  useEnginePreampReader(isFluid && isAutoPreAmpOn, eq);
   const livePreamp = useEnginePreamp();
   const automaticPreamp = livePreamp?.enabled ? livePreamp.gainDb : 0;
   const shownPreamp = isFluid && isAutoPreAmpOn ? automaticPreamp : preAmp;
