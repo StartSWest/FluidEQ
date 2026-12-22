@@ -29,16 +29,26 @@ $strips: planned(strips);
     margin: 0 calc(var(--stage-side) * -1) 0 0;
     padding: 14px;
     min-width: 0;
-    flex: 1 1 212px;
+    flex: 1 0 212px;
     align-content: flex-start;
     border-bottom: 0;
     border-left: 1px solid var(--stage-rule);
     box-shadow: -1px 0 0 var(--stage-relief);
 
     > .dsp-card-power {
+      max-width: 100%;
+      flex-wrap: wrap;
+      justify-content: flex-end;
       margin-inline-start: auto;
       padding-left: 0;
       border-left: 0;
+
+      // Each switch on a line with its own word: Isolate, then the power.
+      > .dsp-card-before-power {
+        display: flex;
+        flex: 1 0 100%;
+        justify-content: flex-end;
+      }
     }
 
     > .dsp-card-titles {
@@ -75,6 +85,7 @@ $strips: planned(strips);
       box-sizing: border-box;
       line-height: 1.2;
       padding-block: 6px;
+      white-space: normal;
     }
   }
 
@@ -126,25 +137,18 @@ $strips: planned(strips);
 }
 
 // The switch heads its strip and the name is written at its foot, on the
-// plate a desk is labelled on: two ends of one head, whose box gives way.
+// plate a desk is labelled on: two ends of one head, whose box gives way. On
+// a page whose groups have no head the name stands in the group itself.
 #{$strips} #{$deck} :is(.dsp-band-head, .dsp-de-esser-head) {
   display: contents;
 
-  > :is(.dsp-band-title, .dsp-dynamics-band__name) {
-    order: 9;
-    padding: 5px 6px;
-    border: 0;
-    border-radius: 2px;
-    font-weight: $weight-bold;
-    background: var(--stage-head-fill);
-    color: var(--stage-head-ink);
-    font-size: $text-body;
-    text-align: center;
-    translate: none;
+  > .switch {
+    order: -3;
+    align-self: flex-end;
   }
 
-  > :not(.dsp-band-title, .dsp-dynamics-band__name) {
-    order: -1;
+  > :not(.dsp-band-title, .switch) {
+    order: -2;
     align-self: flex-end;
   }
 
@@ -153,8 +157,25 @@ $strips: planned(strips);
   }
 }
 
-#{$strips} #{$deck} #{$group} > .dsp-band-hint {
+#{$strips} #{$deck} #{$group} .dsp-band-title {
+  order: 9;
+  margin-top: auto;
+  padding: 5px 6px;
+  border: 0;
+  border-radius: 2px;
+  background: var(--stage-head-fill);
+  color: var(--stage-head-ink);
+  font-size: $text-body;
+  text-align: center;
+  translate: none;
+}
+
+// Everything a group has besides its dials stands over them, wherever its
+// page keeps it: under them it would lift one strip's main dial off the line
+// the others stand on.
+#{$strips} #{$deck} #{$group} > :not(#{$dials}, .dsp-knob-eq__texture, .dsp-band-title) {
   flex: 0 0 auto;
+  order: -1;
 }
 
 // The dials fall from the top, the main one at the foot: it stands at the
@@ -173,6 +194,20 @@ $strips: planned(strips);
   margin-top: auto;
   padding-top: 6px;
   align-self: center;
+
+  // Two lines of name for every main dial, so one that takes both stands no
+  // higher than its neighbours.
+  .labelled-knob__label {
+    min-height: 2.4em;
+  }
+}
+
+// A page with no strips of its own (one group, or the Dynamics' timing) has
+// its trims at their full size, in one row with their main dial.
+#{$strips} #{$dials}:not(#{$deck} #{$dials}) {
+  --plan-trim-face: var(--plan-face);
+
+  gap: 14px 18px;
 }
 
 #{$strips} #{$deck} .dsp-knob-eq__texture {

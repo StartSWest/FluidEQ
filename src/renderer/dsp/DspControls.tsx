@@ -176,8 +176,7 @@ export const ProcessorCard = ({
     () => layout && { layout, hasNeedles, held },
     [hasNeedles, held, layout],
   );
-  const cables =
-    layout?.plan === 'panels' && stage ? layout.cables : undefined;
+  const cables = layout?.plan === 'panels' && stage ? layout.cables : undefined;
   return (
     <section
       id={id}

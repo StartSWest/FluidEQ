@@ -78,9 +78,18 @@ describe('A skin that says how a stage’s parts stand', () => {
     ['a size that is no number', { trims: { size: '1' } }],
     ['a control it does not draw', { lead: { as: 'joystick' } }],
     ['a switch it does not draw', { switches: 'button' }],
-    ['a grip of a picture it has not got', { lead: { grip: { picture: 'none', width: 40, height: 40 } } }],
-    ['a grip too large to hold', { lead: { grip: { picture: 'cap', width: 400, height: 40 } } }],
-    ['a lever with one of its two ways', { switch: { on: 'up', width: 30, height: 40 } }],
+    [
+      'a grip of a picture it has not got',
+      { lead: { grip: { picture: 'none', width: 40, height: 40 } } },
+    ],
+    [
+      'a grip too large to hold',
+      { lead: { grip: { picture: 'cap', width: 400, height: 40 } } },
+    ],
+    [
+      'a lever with one of its two ways',
+      { switch: { on: 'up', width: 30, height: 40 } },
+    ],
     ['cables of no colour', { cables: { colours: ['not a colour'] } }],
     ['a wheel that is not a yes', { wheel: 'yes' }],
   ])('drops %s and keeps the plan', (_, part) => {
@@ -88,11 +97,21 @@ describe('A skin that says how a stage’s parts stand', () => {
   });
 
   it('gives cables with no sag of their own the usual one, and six colours at most', () => {
-    const colours = ['#111111', '#222222', '#333333', '#444444', '#555555', '#666666', '#777777'];
-    expect(readLayout({ plan: 'panels', cables: { colours } })?.cables).toEqual({
-      colours: colours.slice(0, 6),
-      sag: 0.35,
-    });
+    const colours = [
+      '#111111',
+      '#222222',
+      '#333333',
+      '#444444',
+      '#555555',
+      '#666666',
+      '#777777',
+    ];
+    expect(readLayout({ plan: 'panels', cables: { colours } })?.cables).toEqual(
+      {
+        colours: colours.slice(0, 6),
+        sag: 0.35,
+      },
+    );
   });
 
   it('lets one filter stand apart, and drops a filter it has no page for', () => {
@@ -122,7 +141,12 @@ describe('A skin that says how a stage’s parts stand', () => {
 
 describe('The pictures of an arrangement', () => {
   const sheet = (layout: unknown) =>
-    rackSkinCss(rackOf(layout), { cap: 'blob:cap', up: 'blob:up', down: 'blob:down', bolt: 'blob:bolt' });
+    rackSkinCss(rackOf(layout), {
+      cap: 'blob:cap',
+      up: 'blob:up',
+      down: 'blob:down',
+      bolt: 'blob:bolt',
+    });
 
   it('are written for the grip, the lever and the bolts a skin brings', () => {
     const css = sheet({
@@ -137,6 +161,8 @@ describe('The pictures of an arrangement', () => {
   });
 
   it('are none for a skin that brings none, and the app’s own are drawn', () => {
-    expect(sheet({ plan: 'units' })).not.toMatch(/--rack-(lead|trim|switch|ear)/);
+    expect(sheet({ plan: 'units' })).not.toMatch(
+      /--rack-(lead|trim|switch|ear)/,
+    );
   });
 });

@@ -81,13 +81,17 @@ $grip-edge: oklch(from var(--surface-panel) calc(l - 0.1) c h);
     bottom: -1px;
     left: 50%;
     width: calc(var(--grip-width) + 16px);
-    background:
-      repeating-linear-gradient(
-        color-mix(in srgb, currentcolor 46%, transparent) 0 1px,
-        transparent 1px 10%
-      );
+    background: repeating-linear-gradient(
+      color-mix(in srgb, currentcolor 46%, transparent) 0 1px,
+      transparent 1px 10%
+    );
     content: '';
-    mask: linear-gradient(90deg, #{$black} 0 10px, transparent 10px calc(100% - 10px), #{$black} calc(100% - 10px));
+    mask: linear-gradient(
+      90deg,
+      #{$black} 0 10px,
+      transparent 10px calc(100% - 10px),
+      #{$black} calc(100% - 10px)
+    );
     translate: -50%;
   }
 
@@ -104,18 +108,22 @@ $grip-edge: oklch(from var(--surface-panel) calc(l - 0.1) c h);
     bottom: calc(var(--track-at) * 100%);
     left: 50%;
     background:
-      var(--track-grip-line, linear-gradient(#{$secondary-default}, #{$secondary-default})) center / 100% 2px no-repeat,
       var(
-        --track-grip,
-        linear-gradient(
-          color-mix(in srgb, #{$grip-face}, white 16%),
-          #{$grip-face} 26%,
-          color-mix(in srgb, #{$grip-face}, #{$black} 22%) 48%,
-          color-mix(in srgb, #{$grip-face}, white 10%) 74%,
-          color-mix(in srgb, #{$grip-face}, #{$black} 12%)
+          --track-grip-line,
+          linear-gradient(#{$secondary-default}, #{$secondary-default})
         )
-      )
-      center / 100% 100% no-repeat;
+        center / 100% 2px no-repeat,
+      var(
+          --track-grip,
+          linear-gradient(
+            color-mix(in srgb, #{$grip-face}, white 16%),
+            #{$grip-face} 26%,
+            color-mix(in srgb, #{$grip-face}, #{$black} 22%) 48%,
+            color-mix(in srgb, #{$grip-face}, white 10%) 74%,
+            color-mix(in srgb, #{$grip-face}, #{$black} 12%)
+          )
+        )
+        center / 100% 100% no-repeat;
   }
 }
 
@@ -141,12 +149,11 @@ $grip-edge: oklch(from var(--surface-panel) calc(l - 0.1) c h);
     bottom: 100%;
     left: 0;
     height: 7px;
-    background:
-      repeating-linear-gradient(
-        90deg,
-        color-mix(in srgb, currentcolor 46%, transparent) 0 1px,
-        transparent 1px 10%
-      );
+    background: repeating-linear-gradient(
+      90deg,
+      color-mix(in srgb, currentcolor 46%, transparent) 0 1px,
+      transparent 1px 10%
+    );
     content: '';
   }
 
@@ -161,7 +168,11 @@ $grip-edge: oklch(from var(--surface-panel) calc(l - 0.1) c h);
     bottom: 100%;
     left: calc(var(--track-at) * 100%);
     border-radius: 3px 3px 50% 50%;
-    background: var(--track-grip, linear-gradient(#{$secondary-default}, #{$secondary-default})) center / 100% 100% no-repeat;
+    background: var(
+        --track-grip,
+        linear-gradient(#{$secondary-default}, #{$secondary-default})
+      )
+      center / 100% 100% no-repeat;
     translate: -50%;
   }
 }
@@ -197,8 +208,11 @@ $grip-edge: oklch(from var(--surface-panel) calc(l - 0.1) c h);
     height: auto;
     border: 0;
     border-radius: 0;
-    background:
-      linear-gradient(var(--needle-ink, #{$secondary-default}), var(--needle-ink, #{$secondary-default})) center / 2px 100% no-repeat;
+    background: linear-gradient(
+        var(--needle-ink, #{$secondary-default}),
+        var(--needle-ink, #{$secondary-default})
+      )
+      center / 2px 100% no-repeat;
     pointer-events: auto;
     translate: -50%;
   }
@@ -208,7 +222,9 @@ $grip-edge: oklch(from var(--surface-panel) calc(l - 0.1) c h);
   }
 
   &:is(:hover, :active) .knob-track__grip {
-    background-size: 4px 100%, 4px 100%;
+    background-size:
+      4px 100%,
+      4px 100%;
   }
 }
 

@@ -47,8 +47,7 @@ const PATCH = { out: 22, in: 56 };
 /** The names on the panels: as printed on such gear, in every language. */
 const SOCKET_NAME = { in: 'IN', out: 'OUT' } as const;
 
-const GROUP =
-  ':is(.dsp-band, .dsp-dimension-group, .dsp-knob-eq__range)';
+const GROUP = ':is(.dsp-band, .dsp-dimension-group, .dsp-knob-eq__range)';
 const SCREEN = '.dsp-eq-plot';
 
 /** The module of a group, found by a dial that stands on it. */
@@ -128,7 +127,8 @@ const measure = (
       way,
     };
   };
-  const spare = cables.colours.length > 2 ? cables.colours.slice(1, -1) : cables.colours;
+  const spare =
+    cables.colours.length > 2 ? cables.colours.slice(1, -1) : cables.colours;
   const runs = flow.map(([a, b], index): IRun => {
     const ends = [socketOf(a, 'out'), socketOf(b, 'in')] as const;
     let colour = spare[index % spare.length];
@@ -138,8 +138,7 @@ const measure = (
       colour = cables.colours[cables.colours.length - 1];
     }
     const depth =
-      HANG.min +
-      ((HANG.max - HANG.min) * cables.sag * (1 + (index % 4))) / 2;
+      HANG.min + ((HANG.max - HANG.min) * cables.sag * (1 + (index % 4))) / 2;
     return {
       key: `${a}-${b}`,
       d: drape(ends[0], ends[1], Math.min(HANG.max, depth)),
@@ -217,7 +216,13 @@ const StageCables = ({ body, stage, cables }: IStageCablesProps) => {
           <path className="is-cable" d={d} />
           <path className="is-light" d={d} transform="translate(-0.8 -1.4)" />
           {ends.map(({ x, y }) => (
-            <circle key={`${x}/${y}`} className="is-plug" cx={x} cy={y} r="6.5" />
+            <circle
+              key={`${x}/${y}`}
+              className="is-plug"
+              cx={x}
+              cy={y}
+              r="6.5"
+            />
           ))}
         </g>
       ))}

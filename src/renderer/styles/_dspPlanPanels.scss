@@ -141,7 +141,7 @@ $screw: radial-gradient(
     fill: var(--stage-silk);
     font-size: $text-micro;
     font-weight: $weight-bold;
-    letter-spacing: 0.06em;
+    @include tracking(0.06em);
     text-anchor: middle;
   }
 

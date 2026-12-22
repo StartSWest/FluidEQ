@@ -80,7 +80,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
 }
 
 // The rule a skin draws between two dials belongs to a row on one line.
-#{planned()} .dsp-band > .dsp-band-dials > .labelled-knob + .labelled-knob::before {
+#{planned()}
+  .dsp-band
+  > .dsp-band-dials
+  > .labelled-knob
+  + .labelled-knob::before {
   display: none;
 }
 

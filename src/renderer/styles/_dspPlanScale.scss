@@ -151,8 +151,24 @@ $metal: color-mix(in srgb, #{$edge-tint} 64%, #{$black});
   aspect-ratio: 1;
   // A spun face: the light in two wedges across it, still as it turns.
   background:
-    radial-gradient(closest-side, transparent 92%, color-mix(in srgb, #{$black} 34%, transparent) 93% 95%, transparent 96%),
-    conic-gradient(from 20deg, #{$metal-light}, #{$metal} 12%, #{$metal-light} 26%, white 34%, #{$metal-light} 44%, #{$metal} 62%, #{$metal-light} 76%, white 84%, #{$metal-light});
+    radial-gradient(
+      closest-side,
+      transparent 92%,
+      color-mix(in srgb, #{$black} 34%, transparent) 93% 95%,
+      transparent 96%
+    ),
+    conic-gradient(
+      from 20deg,
+      #{$metal-light},
+      #{$metal} 12%,
+      #{$metal-light} 26%,
+      white 34%,
+      #{$metal-light} 44%,
+      #{$metal} 62%,
+      #{$metal-light} 76%,
+      white 84%,
+      #{$metal-light}
+    );
 }
 
 // The hollow for a fingertip: it turns with the hand.
@@ -168,7 +184,12 @@ $metal: color-mix(in srgb, #{$edge-tint} 64%, #{$black});
     width: 17%;
     border-radius: 50%;
     aspect-ratio: 1;
-    background: radial-gradient(circle at 58% 70%, white, #{$metal-light} 42%, #{$metal} 82%);
+    background: radial-gradient(
+      circle at 58% 70%,
+      white,
+      #{$metal-light} 42%,
+      #{$metal} 82%
+    );
     content: '';
     translate: -50%;
   }

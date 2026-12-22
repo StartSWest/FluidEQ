@@ -76,11 +76,18 @@ $metal-dark: color-mix(in srgb, #{$edge-tint} 20%, #{$black});
       width: var(--rack-switch-width, 24px);
       height: var(--rack-switch-height, 24px);
       background: var(
-        --rack-switch-off,
-        radial-gradient(circle, #{$metal-dark} 0 22%, transparent 24%),
-        conic-gradient(from 20deg, $metal-light, $metal 25%, $metal-light 45%, $metal 70%, $metal-light)
-      )
-      center / 100% 100% no-repeat;
+          --rack-switch-off,
+          radial-gradient(circle, #{$metal-dark} 0 22%, transparent 24%),
+          conic-gradient(
+            from 20deg,
+            $metal-light,
+            $metal 25%,
+            $metal-light 45%,
+            $metal 70%,
+            $metal-light
+          )
+        )
+        center / 100% 100% no-repeat;
       clip-path: var(
         --rack-switch-clip,
         polygon(25% 4%, 75% 4%, 100% 50%, 75% 96%, 25% 96%, 0 50%)
@@ -97,7 +104,13 @@ $metal-dark: color-mix(in srgb, #{$edge-tint} 20%, #{$black});
     width: 9px;
     height: 20px;
     border-radius: 6px 6px 4px 4px;
-    background: linear-gradient(90deg, $metal, white 38%, $metal-light 52%, $metal-dark);
+    background: linear-gradient(
+      90deg,
+      $metal,
+      white 38%,
+      $metal-light 52%,
+      $metal-dark
+    );
     box-shadow: none;
     transition: none;
     translate: -50% -4px;
@@ -114,7 +127,13 @@ $metal-dark: color-mix(in srgb, #{$edge-tint} 20%, #{$black});
 
     .switch-button {
       left: 50%;
-      background: linear-gradient(90deg, $metal, white 38%, $metal-light 52%, $metal-dark);
+      background: linear-gradient(
+        90deg,
+        $metal,
+        white 38%,
+        $metal-light 52%,
+        $metal-dark
+      );
       translate: -50% calc(-100% + 4px);
     }
   }
@@ -139,7 +158,12 @@ $metal-dark: color-mix(in srgb, #{$edge-tint} 20%, #{$black});
     height: auto;
     border-radius: 3px;
     background:
-      radial-gradient(circle at 50% 22%, transparent 2.5px, color-mix(in srgb, white 34%, transparent) 3px 4px, transparent 4.5px),
+      radial-gradient(
+        circle at 50% 22%,
+        transparent 2.5px,
+        color-mix(in srgb, white 34%, transparent) 3px 4px,
+        transparent 4.5px
+      ),
       linear-gradient(#{$metal-dark} 48%, $metal 52%, $metal-dark);
     box-shadow: none;
     transition: none;
@@ -180,7 +204,9 @@ $metal-dark: color-mix(in srgb, #{$edge-tint} 20%, #{$black});
     border-radius: 0;
     background: $lamp;
     box-shadow: none;
-    clip-path: path('M1 11C4 12 6 15 8 18C11 10 16 4 24 0C17 6 12 13 9.5 21C8.5 21 7.5 20.5 7 20C5.5 16.5 3.5 13 1 11Z');
+    clip-path: path(
+      'M1 11C4 12 6 15 8 18C11 10 16 4 24 0C17 6 12 13 9.5 21C8.5 21 7.5 20.5 7 20C5.5 16.5 3.5 13 1 11Z'
+    );
     opacity: 0;
     transition: none;
   }

@@ -41,7 +41,9 @@ const onPatch = jest.fn();
 
 const page = (section: TPlacedStage, settings: IDspSettings = DSP_DEFAULTS) =>
   render(
-    <FluidEqProviderWrapper value={{ ...defaultFluidEqContext, isEnabled: true }}>
+    <FluidEqProviderWrapper
+      value={{ ...defaultFluidEqContext, isEnabled: true }}
+    >
       <DspStageCards
         section={section}
         settings={settings}
@@ -94,10 +96,13 @@ afterEach(() => {
 });
 
 describe('What a stage’s page holds', () => {
-  it.each(WHOLE)('%s: its dials are the list’s, in the list’s order', (stage) => {
-    const { container } = page(stage);
-    expect(placesOn(container)).toEqual(placesOf(stage));
-  });
+  it.each(WHOLE)(
+    '%s: its dials are the list’s, in the list’s order',
+    (stage) => {
+      const { container } = page(stage);
+      expect(placesOn(container)).toEqual(placesOf(stage));
+    },
+  );
 
   it('every place in the list is on some page, the ones a page shows by turns included', () => {
     const folder = path.join(process.cwd(), 'src/renderer/dsp');
@@ -116,7 +121,9 @@ describe('What a stage’s page holds', () => {
 
   it('has one main dial at most in a group', () => {
     Object.values(STAGE_PLACES)
-      .flatMap(({ groups }) => groups as readonly { dials: readonly object[] }[])
+      .flatMap(
+        ({ groups }) => groups as readonly { dials: readonly object[] }[],
+      )
       .forEach(({ dials }) => {
         expect(dials.filter((dial) => 'lead' in dial).length).toBeLessThan(2);
       });

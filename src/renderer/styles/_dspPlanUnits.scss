@@ -57,7 +57,10 @@ $units: planned(units);
   grid-template-rows: auto;
 }
 
-#{$units} #{$deck} #{$group} > :is(.dsp-band-head, .dsp-de-esser-head, .dsp-band-title) {
+#{$units}
+  #{$deck}
+  #{$group}
+  > :is(.dsp-band-head, .dsp-de-esser-head, .dsp-band-title) {
   display: flex;
   min-height: 0;
   flex-flow: row wrap;
@@ -87,7 +90,10 @@ $units: planned(units);
   }
 }
 
-#{$units} #{$deck} #{$group} > :not(.dsp-band-head, .dsp-de-esser-head, .dsp-band-title) {
+#{$units}
+  #{$deck}
+  #{$group}
+  > :not(.dsp-band-head, .dsp-de-esser-head, .dsp-band-title) {
   grid-column: 2;
 }
 
@@ -176,6 +182,16 @@ $units: planned(units);
   }
 }
 
+// The Master's dials stand on no group of its page; in the rack they are a
+// unit like the others.
+#{$units} .dsp-crossovers {
+  min-height: 104px;
+  align-content: center;
+  border-radius: var(--stage-section-radius);
+  background: var(--stage-section-fill);
+  padding-block: 10px;
+}
+
 // *** Two halves ****************************************************************
 
 #{$units} #{$deck} #{$group}#{$group-aside}:not(.dsp-knob-eq__range--texture) {
@@ -255,8 +271,14 @@ $units: planned(units);
     }
   }
 
-  #{$units} #{$deck} #{$group} > :is(.dsp-band-head, .dsp-de-esser-head, .dsp-band-title),
-  #{$units} #{$deck} #{$group} > :not(.dsp-band-head, .dsp-de-esser-head, .dsp-band-title) {
+  #{$units}
+    #{$deck}
+    #{$group}
+    > :is(.dsp-band-head, .dsp-de-esser-head, .dsp-band-title),
+  #{$units}
+    #{$deck}
+    #{$group}
+    > :not(.dsp-band-head, .dsp-de-esser-head, .dsp-band-title) {
     grid-column: 1;
     grid-row: auto;
   }

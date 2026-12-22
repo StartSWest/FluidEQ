@@ -119,7 +119,10 @@ export const STAGE_PLACES = {
         ],
       },
       { id: 'reduce', dials: [{ id: 'range', lead: true }, { id: 'width' }] },
-      { id: 'timing', dials: [{ id: 'attack', lead: true }, { id: 'release' }] },
+      {
+        id: 'timing',
+        dials: [{ id: 'attack', lead: true }, { id: 'release' }],
+      },
       { id: 'where', dials: [{ id: 'keep', lead: true }] },
     ],
     // `chain_process_deesser`: what it listens to, where the S is, how fast
@@ -198,7 +201,10 @@ export const STAGE_PLACES = {
     own: true,
     groups: [
       { id: 'curve', dials: [{ id: 'strength' }] },
-      { id: 'band', dials: [{ id: 'freq' }, { id: 'gain', lead: true }, { id: 'q' }] },
+      {
+        id: 'band',
+        dials: [{ id: 'freq' }, { id: 'gain', lead: true }, { id: 'q' }],
+      },
     ],
   },
   bassForge: {
@@ -261,12 +267,19 @@ export const STAGE_PLACES = {
           { id: 'damping' },
         ],
       },
-      { id: 'bass', dials: [{ id: 'crossover' }, { id: 'centre' }, { id: 'sub' }] },
+      {
+        id: 'bass',
+        dials: [{ id: 'crossover' }, { id: 'centre' }, { id: 'sub' }],
+      },
       { id: 'stereo', dials: [{ id: 'music' }] },
       // The page's first look, before its own tuning is opened.
       {
         id: 'quick',
-        dials: [{ id: 'space', lead: true }, { id: 'ambience' }, { id: 'distance' }],
+        dials: [
+          { id: 'space', lead: true },
+          { id: 'ambience' },
+          { id: 'distance' },
+        ],
       },
       // The loudspeaker picked on the picture.
       { id: 'speaker', dials: [{ id: 'distance' }, { id: 'level' }] },
@@ -337,12 +350,14 @@ export type TPlacedStage = keyof typeof STAGE_PLACES;
 
 type TGroupsOf<Stage extends TPlacedStage> =
   (typeof STAGE_PLACES)[Stage]['groups'][number];
-type TDialsOf<Stage extends TPlacedStage, Group> =
-  Group extends { id: infer GroupId extends string; dials: infer Dials }
-    ? Dials extends readonly { id: infer DialId extends string }[]
-      ? `${Stage}.${GroupId}.${DialId}`
-      : never
-    : never;
+type TDialsOf<Stage extends TPlacedStage, Group> = Group extends {
+  id: infer GroupId extends string;
+  dials: infer Dials;
+}
+  ? Dials extends readonly { id: infer DialId extends string }[]
+    ? `${Stage}.${GroupId}.${DialId}`
+    : never
+  : never;
 
 /** A dial's place, as its page names it: `exciter.low.freq`. */
 export type TStagePlace = {
