@@ -51,6 +51,7 @@ import {
   savePreset,
 } from './flush';
 import type { IMainSession } from './mainSession';
+import restoreDamagedProfiles from './damagedProfiles';
 import recoverMissingProfiles from './missingProfiles';
 import { migrateLegacyOutputDesigns } from './outputSoundMigration';
 import { defaultOutputSound } from './outputSoundPersistence';
@@ -263,6 +264,11 @@ export const createProfileStore = ({
 
     // After the moves, which can put a profile back where it belongs, and
     // before anything below reads an output's folder.
+    restoreDamagedProfiles(
+      deviceProfileSettings,
+      presetDirForDevice,
+      baselineDirForDevice,
+    );
     recoveredProfiles = recoverMissingProfiles(
       deviceProfileSettings,
       presetPath,
