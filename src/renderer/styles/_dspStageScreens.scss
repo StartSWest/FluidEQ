@@ -97,9 +97,19 @@ $screw: radial-gradient(
     var(--stage-section-fill);
 }
 
-// What a screen prints on itself, small, in the skin's lettering.
+// What a screen prints on itself, small, in the skin's lettering. A page's
+// readings are a screen where they stand on the card's body, and part of
+// the plate inside a section, in the plate's ink (the Normalizer's).
+#{$stage} .dsp-normalizer-stats dt {
+  color: var(--stage-silk);
+}
+
 #{$stage}
-  :is(.dsp-denoise-legend-key, .dsp-normalizer-stats dt, .dsp-room-graph-hint) {
+  :is(
+    .dsp-denoise-legend-key,
+    .dsp-card-body > .dsp-normalizer-stats dt,
+    .dsp-room-graph-hint
+  ) {
   color: var(--stage-screen-ink);
 }
 

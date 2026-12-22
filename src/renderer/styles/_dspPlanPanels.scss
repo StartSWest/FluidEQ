@@ -47,9 +47,17 @@ $screw: radial-gradient(
 
 // What the page says between its parts is printed on a blank panel, as a
 // case closes the room no module takes: loose words stood on the case itself,
-// in the modules' own ink.
+// in the modules' own ink. So do the bands of the Equaliser and of the Curve,
+// the Dimension's guard and the Room's own notice.
 #{$panels} > .dsp-card-body > :is(p, .dsp-band-hint),
-#{$panels} .dsp-dynamics-head {
+#{$panels}
+  :is(
+    .dsp-dynamics-head,
+    .dsp-eq-picker,
+    .dsp-curve-bands,
+    .dsp-dimension-guard,
+    .dsp-room-source
+  ) {
   width: 100%;
   max-width: none;
   box-sizing: border-box;
