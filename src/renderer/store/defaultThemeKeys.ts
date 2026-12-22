@@ -18,5 +18,8 @@ export const DEFAULT_THEME_KEY = 'fluideq.windowTheme.default';
 /** The default theme last put on, or found: absent for the app's own. */
 export const DEFAULT_THEME_ID_KEY = 'fluideq.windowTheme.default.id';
 
+/** The colours the default theme set as it went on (`ownChoices.ts`). */
+export const DEFAULT_THEME_COLOURS_KEY = 'fluideq.windowTheme.default.colours';
+
 /** The value that says the member took the default theme off themselves. */
 export const DEFAULT_THEME_REMOVED = 'removed';

@@ -104,6 +104,9 @@ export const wornWave = (): IWornInstrument<IWaveRecipe> | undefined =>
 export const wornMeter = (): IWornInstrument<IMeterRecipe> | undefined =>
   meterRecipe;
 
+/** The wave or meter chosen now, by pack id (drawn or not), outside React. */
+export const wornInstrumentId = (instrument: TInstrument) => worn[instrument];
+
 /** Wears the pack `id`'s wave or meter, or the instrument's own look with none. */
 export const wearInstrument = (
   instrument: TInstrument,

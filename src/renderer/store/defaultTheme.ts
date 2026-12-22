@@ -19,6 +19,7 @@ import {
   DEFAULT_THEME_KEY,
   DEFAULT_THEME_REMOVED,
 } from './defaultThemeKeys';
+import { noteDefaultColours, ownChoicesOver } from './ownChoices';
 import { wearWindowTheme, wornWindowTheme } from './wornLooks';
 
 /**
@@ -38,17 +39,15 @@ import { wearWindowTheme, wornWindowTheme } from './wornLooks';
  *
  * Which theme it is can change (Ivan, 2026-12-21: "que lo cambie desde el
  * admin cuando quiera"; `main/plus/defaultLook.ts`): a window still wearing
- * the last default puts on the new one. One that wears another theme, or
- * whose member took the default off, is left as it is.
+ * the last default puts on the new one, under whatever its member has chosen
+ * over the last (`ownChoices.ts`). One that wears another theme, or whose
+ * member took the default off, is left as it is.
  */
 
 const wearDefault = () => {
   const id = defaultThemeId();
-  if (
-    !areBundledLooksKnown() ||
-    !isDefaultThemeKnown() ||
-    ownedLookPack(id) === undefined
-  ) {
+  const pack = ownedLookPack(id);
+  if (!areBundledLooksKnown() || !isDefaultThemeKnown() || pack === undefined) {
     return;
   }
   const said = readStored(DEFAULT_THEME_KEY);
@@ -64,8 +63,15 @@ const wearDefault = () => {
   if (last !== id) {
     writeStored(DEFAULT_THEME_ID_KEY, id);
   }
-  if (said === null ? worn === undefined : last !== id && worn === last) {
+  if (said === null && worn === undefined) {
     wearWindowTheme(id);
+  } else if (said !== null && last !== id && worn === last) {
+    const putBack = ownChoicesOver(last, ownedLookPack(last));
+    wearWindowTheme(id);
+    putBack();
+  }
+  if (wornWindowTheme() === id) {
+    noteDefaultColours(pack);
   }
 };
 

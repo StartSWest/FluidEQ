@@ -8,7 +8,11 @@ import { useSyncExternalStore } from 'react';
 import { SIDE_NAMES, type ILookPack } from '../../common/lookPack';
 import { lookIsTheirs } from '../../common/lookStore';
 import { readStored, removeStored, writeStored } from '../utils/graphStorage';
-import { DEFAULT_THEME_KEY, DEFAULT_THEME_REMOVED } from './defaultThemeKeys';
+import {
+  DEFAULT_THEME_ID_KEY,
+  DEFAULT_THEME_KEY,
+  DEFAULT_THEME_REMOVED,
+} from './defaultThemeKeys';
 import {
   KNOB_DESIGNS,
   setKnobDesignInBothWindows,
@@ -529,6 +533,16 @@ const letGoOfLostTheme = () => {
   } else if (readStored(THEME_BOUGHT_KEY) === 'yes') {
     return;
   }
+  // The default until now, with the new one here: `defaultTheme.ts` changes
+  // the one for the other, and keeps what the member chose over it.
+  if (
+    theme === readStored(DEFAULT_THEME_ID_KEY) &&
+    theme !== defaultThemeId() &&
+    ownedLookPack(defaultThemeId()) !== undefined &&
+    readStored(DEFAULT_THEME_KEY) !== DEFAULT_THEME_REMOVED
+  ) {
+    return;
+  }
   takeOffWindowTheme();
   // Back to the theme that comes with the app, which is everybody's, not to
   // the window's bare look: a Plus theme let go of left a member who had
@@ -562,6 +576,9 @@ const read = () => {
 
 /** The window theme worn now, by pack id, outside React. */
 export const wornWindowTheme = (): string | undefined => theme;
+
+/** The rack skin worn now, by pack id, outside React. */
+export const wornRackSkin = (): string | undefined => rack;
 
 /** The rack skin and the window theme worn now, by pack id. */
 export const useWornLooks = () => useSyncExternalStore(subscribe, read, read);

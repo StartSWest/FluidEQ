@@ -28,7 +28,9 @@ jest.mock('renderer/store/lookStoreState', () => ({
   watchLookStore: jest.fn(() => () => {}),
 }));
 jest.mock('renderer/store/wornLooks', () => ({
+  wearRackSkin: jest.fn(),
   wearWindowTheme: jest.fn(),
+  wornRackSkin: jest.fn(),
   wornWindowTheme: jest.fn(),
 }));
 
