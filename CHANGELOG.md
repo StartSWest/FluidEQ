@@ -79,12 +79,6 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   by the button, on Plus's offer and on its page in What's New.
 - **A wider Plus page** for somebody without an account, on a large window and
   on a Full HD one.
-- **What FluidEQ keeps with your account.** Signed in, it now keeps which
-  looks from Plus you wear, as it already kept your scenes; only FluidEQ's
-  maker sees it. Anonymous daily totals count which looks and scenes are
-  opened there, and a purchase or a free week says which page it started from.
-  What you play, what you search for and how long you use FluidEQ are never
-  kept. FluidEQ's terms say it in full.
 - **Getting Plus says so.** Once you have Plus, or your free week starts, the
   window stays to tell you it is on and takes you to the scenes, and in a
   narrow window the plans are shown whole.
@@ -93,6 +87,10 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
 
 - **Publish says what happened:** that your scene is on its way to the
   gallery, or that it did not arrive, and why.
+- **Changed stays Changed.** Move a setting of a scene you published and the
+  Studio says it has changes until you publish them, also after you open
+  another scene or start FluidEQ again. Put the setting back, and it reads
+  Published again.
 - **A reviewer's suggestion.** A scene approved with an idea for its next
   version shows it in the Studio and in Your scenes.
 - **The Studio lists FluidEQ's own projects.** FluidWallpapers' stay in its own
