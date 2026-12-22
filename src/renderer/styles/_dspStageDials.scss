@@ -122,4 +122,44 @@ $dial-rows: ':is(.dsp-band-dials, .dsp-eq-global-controls, .dsp-eq-strip-dials, 
 
     column-gap: var(--dial-room);
   }
+
+  // The Room's, which stand beside the switches and pictures they belong to.
+  :root[data-rack-collar='#{$collar}']
+    #{$stage}
+    .dsp-card
+    .dsp-room-row__controls {
+    column-gap: #{$room};
+  }
+
+  // The Knob EQ's stand in thirds of their range at a size of their own: on
+  // a narrow card a third is less than a dial and its collar. The main dial's
+  // place is the widest of the three, and a dial gives way to its place. Its
+  // column is said, or it would be as wide as the dial in it.
+  :root[data-rack-collar='#{$collar}'] #{$stage} .dsp-knob-eq__dials {
+    grid-template-columns: minmax(0, 1.5fr) repeat(2, minmax(0, 1fr));
+  }
+
+  :root[data-rack-collar='#{$collar}'] #{$stage} .dsp-knob-eq__dial {
+    grid-template-columns: minmax(0, 1fr);
+
+    .labelled-knob {
+      max-width: 100%;
+    }
+
+    .knob-readout {
+      width: 100%;
+    }
+
+    .knob {
+      max-width: 100%;
+      height: auto;
+      flex: none;
+      aspect-ratio: 1;
+    }
+  }
+}
+
+// The deep well comes down over the dial's reading, which stood 2px under it.
+:root[data-rack-collar='deep'] #{$stage} .dsp-card .knob-readout {
+  row-gap: 7px;
 }
