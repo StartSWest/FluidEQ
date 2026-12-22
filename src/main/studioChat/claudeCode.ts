@@ -88,7 +88,9 @@ export const findClaudeCode = ({
  * Starts Claude Code with `args`. An npm install leaves a `.cmd` on Windows,
  * which only the command processor runs: each argument is quoted for it.
  * Every argument FluidEQ passes is a flag or a path in its own folders, and
- * the member's words go over stdin, never on this line.
+ * the member's words go over stdin, never on this line. The command processor
+ * finds the programs that `.cmd` names on PATH alone, never in the folder the
+ * chat works in.
  */
 export const startClaudeCode = (
   executable: string,
@@ -102,6 +104,10 @@ export const startClaudeCode = (
       ['/d', '/s', '/c', `"${line}"`],
       {
         ...options,
+        env: {
+          ...(options.env ?? process.env),
+          NoDefaultCurrentDirectoryInExePath: '1',
+        },
         windowsVerbatimArguments: true,
       },
     );

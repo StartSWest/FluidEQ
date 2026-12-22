@@ -305,8 +305,11 @@ const systemEvents = (message: Record<string, unknown>): TChatStreamEvent[] => {
   return [];
 };
 
-/** Longest line of a tool's input the member is shown on its card. */
-const MAX_DETAIL = 600;
+/**
+ * The most of a tool's input the member is shown on its card, which scrolls:
+ * past the longest command Windows takes, and one cut even so says it is.
+ */
+const MAX_DETAIL = 40_000;
 
 /**
  * What a tool asked about is about to do: its command, skill, address or
@@ -324,7 +327,10 @@ const detailOf = (
     input.file_path,
     description,
   ].find((value): value is string => typeof value === 'string' && value !== '');
-  return (named ?? JSON.stringify(input)).slice(0, MAX_DETAIL);
+  const detail = named ?? JSON.stringify(input);
+  return detail.length > MAX_DETAIL
+    ? `${detail.slice(0, MAX_DETAIL)}…`
+    : detail;
 };
 
 /** Claude Code asking the chat whether a tool may run, as an event. */
