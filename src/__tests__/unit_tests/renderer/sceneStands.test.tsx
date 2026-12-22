@@ -33,10 +33,14 @@ const mockMusic = () => ({
   runSpeed: mockSpeed,
 });
 
+// One store for the test's life, as the app's is.
+const mockFrames = {
+  read: () => ({ points: [{ x: 1000, y: -20 }], waveform: [] }),
+  subscribe: () => () => undefined,
+};
 jest.mock('../../../renderer/audio/SceneAudioContext', () => ({
   useSceneAudio: () => ({
-    points: [{ x: 1000, y: -20 }],
-    waveform: [],
+    frames: mockFrames,
     isPaused: false,
     readFrame: () => ({
       points: [{ x: 1000, y: mockGain }],
