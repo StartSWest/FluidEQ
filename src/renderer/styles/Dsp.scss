@@ -47,6 +47,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 @use 'dspStageScreens';
 @use 'dspStageSides';
 @use 'dspStageDials';
+@use 'dspStageOff';
 // Last, over the card's own arrangement: a DSP skin's (`_dspPlan.scss`).
 @use 'dspPlan';
 @use 'dspPlanControls';

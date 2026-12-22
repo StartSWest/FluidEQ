@@ -1,0 +1,90 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'constant' as *;
+@use 'dspStageScope' as *;
+
+// OFF IS UNLIT, NEVER SEE-THROUGH (Ivan, 2026-12-22, the Knob EQ in Guitar
+// stack on an output with no engine: "los panes apestan porque se ve el bg
+// incluso en los meters"). A stage that was off, and every dial, picture and
+// meter on it that was, faded to 0.45, and one inside another to a fifth: on
+// FluidEQ's own flat page that reads as quiet, and on a skin's plate the
+// leather showed through the glass and through the knobs. A device whose
+// power is off keeps every part whole; its lights go out and its colours
+// with them.
+//
+// Only on a device: with no DSP skin nothing here applies.
+$device: ':root[data-rack-skin] #{$stage}';
+
+// The one look of a part with no power, dark metal and light alike.
+#{$device} {
+  --unlit: saturate(0.45) brightness(0.8);
+}
+
+:root[data-rack-skin][data-rack-plate-side='light'] #{$stage},
+:root[data-rack-skin][data-window-ink='dark']:not([data-rack-plate-side])
+  #{$stage} {
+  --unlit: saturate(0.3) brightness(0.93);
+}
+
+// Whole again, whatever switched it off.
+#{$device}.is-disabled > * > *,
+#{$device}
+  :is(
+    .knob-readout.is-disabled,
+    .knob--disabled,
+    .dsp-knob-eq__meters.is-off,
+    .dsp-dynamics-curves.is-off,
+    .dsp-dimension-guard.is-off,
+    .dsp-dialogue-scene.is-off,
+    .stage-wheel.is-off
+  ),
+#{$device}
+  .dsp-dynamics-curves.is-off
+  :is(.dsp-dynamics-curve, .dsp-dynamics-tabs),
+#{$device}
+  :is(
+    .dsp-eq-plot,
+    .dsp-denoise-graph,
+    .dsp-dimension-graph,
+    .dsp-room-graph,
+    .dsp-crossfade-preview
+  ).is-off
+  > * {
+  opacity: 1;
+}
+
+// Its figures and its lamps' names stay read: quiet, not gone.
+#{$device} .knob-readout.is-disabled .knob-readout__value,
+#{$device} .dsp-knob-eq__voice:disabled {
+  opacity: 0.75;
+}
+
+// The whole chain off, or no engine on the output: the device is dark.
+#{$device}.is-disabled > .dsp-card {
+  filter: var(--unlit);
+}
+
+// This stage alone bypassed: what is on it is dark, and its head, whose
+// switch turns it on, is not.
+#{$device}:not(.is-disabled)
+  > .dsp-card:not(.is-active)
+  > .dsp-card-body
+  > :not(.dsp-crossfade-layout),
+#{$device}:not(.is-disabled)
+  > .dsp-card:not(.is-active)
+  > .dsp-card-body
+  > .dsp-crossfade-layout
+  > * {
+  filter: var(--unlit);
+}
+
+// One group off on a stage that plays, or one dial with nothing to turn.
+#{$device}:not(.is-disabled)
+  > .dsp-card.is-active
+  :is(.knob--disabled, .stage-wheel.is-off) {
+  filter: var(--unlit);
+}
