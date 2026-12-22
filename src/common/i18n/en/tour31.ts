@@ -34,6 +34,8 @@ const tour31 = {
     'The bar with your sound from before shows only on its own album.',
   'tour.v31.also.seasonLights':
     'At Christmas, Blued Steel hangs lights on the graph and the dialogs, and the pet wears a hat. Switch it off in the main menu.',
+  'tour.v31.alsoScenes.dress':
+    'Without Plus, Dress your FluidEQ at the top of the sound panel shows the themes, graphs, scenes and knobs large, and your free week starts with the one you pick.',
   'tour.v31.alsoScenes.publish':
     'Publish says when your scene is on its way, or that it did not arrive and why.',
   'tour.v31.alsoScenes.suggestion':

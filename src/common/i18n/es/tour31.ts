@@ -24,7 +24,7 @@ const tour31 = {
   'tour.v31.also.themes':
     'Un tema puede poner luces, nieve o una estrella en la ventana, y vestir a la mascota.',
   'tour.v31.also.assistant':
-    'Al cerrar Afinar con IA o un chat del Studio se cierra también su asistente y libera memoria.',
+    'Al cerrar Afinar con IA o un chat del Estudio se cierra también su asistente y libera memoria.',
   'tour.v31.also.pet':
     'La mascota ya tiene su sitio en una ventana de 1920 píxeles, en la mayoría de los idiomas.',
   'tour.v31.also.themeStep':
@@ -33,12 +33,14 @@ const tour31 = {
     'La barra con tu sonido anterior sale solo en su propio álbum.',
   'tour.v31.also.seasonLights':
     'En Navidad, el tema Acero pavonado cuelga luces en la gráfica y en los diálogos, y la mascota lleva gorro. Se quita en el menú principal.',
+  'tour.v31.alsoScenes.dress':
+    'Sin Plus, «Viste tu FluidEQ», en lo alto del panel de sonido, te enseña en grande los temas, gráficas, escenas y perillas, y tu semana gratis empieza con lo que elijas.',
   'tour.v31.alsoScenes.publish':
     'Publicar te dice si tu escena va en camino, o que no llegó y por qué.',
   'tour.v31.alsoScenes.suggestion':
-    'Una escena aprobada con una sugerencia la muestra en el Studio y en Tus escenas.',
+    'Una escena aprobada con una sugerencia la muestra en el Estudio y en Tus escenas.',
   'tour.v31.alsoScenes.song':
-    'El asistente del Studio te pide una canción para una escena nueva, no para cada cambio.',
+    'El asistente del Estudio te pide una canción para una escena nueva, no para cada cambio.',
 };
 
 export default tour31;

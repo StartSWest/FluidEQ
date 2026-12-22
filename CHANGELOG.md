@@ -69,19 +69,22 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
 - **The pet in a full HD window.** She now has her place in the title bar of
   a 1920-pixel window in most languages.
 - **Dress your FluidEQ.** Without Plus, a new button at the top of the sound
-  panel opens Plus's window themes, graph styles, scenes and knobs right
-  there. Pick one to see it large, and start your free week with it already
-  on: 7 days, no card.
-- **Dress your FluidEQ.** Without Plus, a key at the head of the sound panel
-  opens the looks right there: whole themes first, then graphs, scenes and
-  knobs. See one large and start the free week from it, with no card. When
-  the week ends, FluidEQ asks if you want to keep your window, with the one
-  you dressed beside the one you have now. With no account yet, it takes you
-  to a free one.
+  panel opens Plus's looks right there: whole themes first, then graphs,
+  scenes and knobs. Pick one to see it large, and start your free week with
+  it already on: 7 days, no card. When the week ends, FluidEQ asks if you
+  want to keep your window, with the one you dressed beside the one you have
+  now. With no account yet, it shows you dressed windows and takes you to a
+  free one.
 - **The free week, clearly.** "Free for 7 days, no card" is a bold tag right
   by the button, on Plus's offer and on its page in What's New.
 - **A wider Plus page** for somebody without an account, on a large window and
   on a Full HD one.
+- **What FluidEQ keeps with your account.** Signed in, it now keeps which
+  looks from Plus you wear, as it already kept your scenes; only FluidEQ's
+  maker sees it. Anonymous daily totals count which looks and scenes are
+  opened there, and a purchase or a free week says which page it started from.
+  What you play, what you search for and how long you use FluidEQ are never
+  kept. FluidEQ's terms say it in full.
 - **Getting Plus says so.** Once you have Plus, or your free week starts, the
   window stays to tell you it is on and takes you to the scenes, and in a
   narrow window the plans are shown whole.

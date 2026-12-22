@@ -24,7 +24,7 @@ const tour31 = {
   'tour.v31.also.themes':
     'Um tema pode pendurar luzes, neve ou uma estrela na janela e vestir o mascote.',
   'tour.v31.also.assistant':
-    'Feche o Ajustar com IA ou um chat do Studio e o assistente também fecha, liberando memória.',
+    'Feche o Ajustar com IA ou um chat do Estúdio e o assistente também fecha, liberando memória.',
   'tour.v31.also.pet':
     'O mascote agora tem seu lugar em uma janela de 1920 pixels, na maioria dos idiomas.',
   'tour.v31.also.themeStep':
@@ -33,12 +33,14 @@ const tour31 = {
     'A barra com o seu som anterior aparece só no próprio álbum.',
   'tour.v31.also.seasonLights':
     'No Natal, o tema Aço azulado pendura luzes no gráfico e nas caixas de diálogo, e o mascote usa gorro. Dá para desligar no menu principal.',
+  'tour.v31.alsoScenes.dress':
+    'Sem o Plus, “Vista o seu FluidEQ”, no alto do painel de som, mostra em tamanho grande os temas, gráficos, cenas e botões giratórios, e sua semana grátis começa com o que você escolher.',
   'tour.v31.alsoScenes.publish':
     'Publicar diz se sua cena está a caminho, ou que ela não chegou e por quê.',
   'tour.v31.alsoScenes.suggestion':
-    'Uma cena aprovada com uma sugestão a mostra no Studio e em Suas cenas.',
+    'Uma cena aprovada com uma sugestão a mostra no Estúdio e em Suas cenas.',
   'tour.v31.alsoScenes.song':
-    'O assistente do Studio pede uma música para uma cena nova, não para cada mudança.',
+    'O assistente do Estúdio pede uma música para uma cena nova, não para cada mudança.',
 };
 
 export default tour31;

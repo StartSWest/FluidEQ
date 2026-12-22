@@ -56,6 +56,7 @@ export function MoreScenesSlide31() {
     <MoreSlide
       kicker="tour.v31.also"
       lines={[
+        ['theme', 'tour.v31.alsoScenes.dress'],
         ['bell', 'tour.v31.alsoScenes.publish'],
         ['sparkle', 'tour.v31.alsoScenes.suggestion'],
         ['album', 'tour.v31.alsoScenes.song'],

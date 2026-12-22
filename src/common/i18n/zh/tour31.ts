@@ -25,6 +25,8 @@ const tour31 = {
   'tour.v31.also.before': '恢复之前声音的横条只在对应的专辑上显示。',
   'tour.v31.also.seasonLights':
     '圣诞期间，主题“烤蓝钢”会在图表和对话框上挂彩灯，宠物也会戴上帽子，可在主菜单中关闭。',
+  'tour.v31.alsoScenes.dress':
+    '没有 Plus 时，声音面板顶部的“装扮你的 FluidEQ”会放大展示 Plus 的主题、图表、场景和旋钮，免费的一周就从你选的那个开始。',
   'tour.v31.alsoScenes.publish':
     '发布时会告诉你场景已在路上，还是没有送达以及原因。',
   'tour.v31.alsoScenes.suggestion':

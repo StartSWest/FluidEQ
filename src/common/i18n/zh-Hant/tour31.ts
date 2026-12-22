@@ -26,6 +26,8 @@ const tour31 = {
   'tour.v31.also.before': '恢復先前聲音的橫條只在對應的專輯上顯示。',
   'tour.v31.also.seasonLights':
     '聖誕期間，主題「烤藍鋼」會在圖表和對話方塊上掛彩燈，吉祥物也會戴上帽子，可在主選單中關閉。',
+  'tour.v31.alsoScenes.dress':
+    '沒有 Plus 時，聲音面板頂端的「裝扮你的 FluidEQ」會放大展示 Plus 的主題、圖表、場景和旋鈕，免費的一週就從你選的那個開始。',
   'tour.v31.alsoScenes.publish':
     '發布時會告訴你場景已在路上，還是沒有送達以及原因。',
   'tour.v31.alsoScenes.suggestion':

@@ -22,17 +22,19 @@ const tour31 = {
   'tour.v31.also.dspBar':
     'Die Leiste der DSP-Seite bleibt bei jeder Breite einzeilig.',
   'tour.v31.also.themes':
-    'Ein Design kann Lichter, Schnee oder einen Stern ans Fenster hängen und das Tier einkleiden.',
+    'Ein Fensterthema kann Lichter, Schnee oder einen Stern ans Fenster hängen und das Tier einkleiden.',
   'tour.v31.also.assistant':
     'Schließen Sie Mit KI abstimmen oder einen Studio-Chat, schließt sich auch der Assistent und gibt Speicher frei.',
   'tour.v31.also.pet':
     'Das Tier hat jetzt seinen Platz in einem 1920 Pixel breiten Fenster, in den meisten Sprachen.',
   'tour.v31.also.themeStep':
-    'Ein helles Design wechselt Flächen und Schrift in einem Schritt.',
+    'Ein helles Fensterthema wechselt Flächen und Schrift in einem Schritt.',
   'tour.v31.also.before':
     'Die Leiste mit Ihrem vorherigen Klang erscheint nur bei ihrem eigenen Album.',
   'tour.v31.also.seasonLights':
-    'Zu Weihnachten hängt das Design „Gebläuter Stahl“ Lichter an das Diagramm und die Dialoge, und das Tier trägt eine Mütze. Ausschalten lässt es sich im Hauptmenü.',
+    'Zu Weihnachten hängt das Fensterthema „Gebläuter Stahl“ Lichter an das Diagramm und die Dialoge, und das Tier trägt eine Mütze. Ausschalten lässt es sich im Hauptmenü.',
+  'tour.v31.alsoScenes.dress':
+    'Ohne Plus zeigt „Kleiden Sie Ihr FluidEQ“ oben im Sound-Panel die Themen, Graphen, Szenen und Drehregler groß, und Ihre Gratiswoche beginnt mit dem, was Sie wählen.',
   'tour.v31.alsoScenes.publish':
     'Beim Veröffentlichen erfahren Sie, ob Ihre Szene unterwegs ist oder warum sie nicht ankam.',
   'tour.v31.alsoScenes.suggestion':
