@@ -68,7 +68,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
   white-space: normal;
 }
 
-#{planned()} #{$dials} #{$dial} {
+#{planned()} #{$dial-homes} #{$dial} {
   --face: var(--plan-trim-face);
 
   width: max(var(--face), var(--plan-name));
@@ -87,7 +87,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
   }
 }
 
-#{planned()} #{$dials} #{$lead} {
+#{planned()} #{$dial-homes} #{$lead} {
   --face: var(--plan-lead-face);
 }
 

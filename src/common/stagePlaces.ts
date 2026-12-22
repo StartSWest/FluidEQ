@@ -334,7 +334,6 @@ export const STAGE_PLACES = {
     ],
   },
   crossfade: {
-    own: true,
     groups: [{ id: 'fade', dials: [{ id: 'duration', lead: true }] }],
   },
   footsteps: {

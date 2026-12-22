@@ -34,11 +34,15 @@ $group: ':is(.dsp-band:not(.dsp-dynamics-band), .dsp-dimension-group, .dsp-knob-
 $group-aside: ':is(.dsp-band-align, .dsp-band-organic, .dsp-knob-eq__range--texture, .dsp-dynamics-timing)';
 
 // What stands as a group does on a page that has none: the Normalizer's
-// three parts and the row of the Master's dials.
-$surface: ':is(.dsp-normalizer-control-surface, .dsp-normalizer-analysis, .dsp-normalizer-live, .dsp-crossovers)';
+// three parts, the row of the Master's dials and the Crossfade's one dial
+// with its choice.
+$surface: ':is(.dsp-normalizer-control-surface, .dsp-normalizer-analysis, .dsp-normalizer-live, .dsp-crossovers, .dsp-crossfade-controls)';
 
 // A group's dials, and one dial with its name.
 $dials: ':is(.dsp-band-dials, .dsp-dimension-group-dials, .dsp-normalizer-dials, .dsp-crossovers, .dsp-knob-eq__dials)';
+// The Crossfade's dial stands straight in its box, beside its choice, and has
+// a dial's size with no row round it.
+$dial-homes: ':is(.dsp-band-dials, .dsp-dimension-group-dials, .dsp-normalizer-dials, .dsp-crossovers, .dsp-knob-eq__dials, .dsp-crossfade-controls)';
 $dial: '.labelled-knob';
 $lead: '.labelled-knob[data-role="lead"]';
 $trim: '.labelled-knob[data-role="trim"]';

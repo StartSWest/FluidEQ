@@ -23,9 +23,19 @@ $leads: planned(leads);
   > .dsp-card-body {
     display: contents;
 
+    // The Crossfade keeps its picture and its controls in a box of their own.
+    > .dsp-crossfade-layout {
+      display: contents;
+
+      > .dsp-crossfade-controls {
+        flex: none;
+      }
+    }
+
     // The picture over the name: the glass is the first thing on the front.
     // The page's order is untouched, so the name is still what is read first.
-    > #{$screen} {
+    > #{$screen},
+    > .dsp-crossfade-layout > .dsp-crossfade-preview {
       flex: none;
       order: -1;
       margin: 0 calc(var(--stage-side) * -1);
@@ -36,10 +46,16 @@ $leads: planned(leads);
   }
 
   > .dsp-card-header {
-    // Straight under the glass: the front is one plate.
-    margin-top: -14px;
     border-bottom: 0;
     box-shadow: none;
+  }
+
+  // Straight under the glass: the front is one plate. A page with no glass
+  // over its name (the Equaliser's is among its controls, the Knob EQ has
+  // needles) keeps the plate's own room, or the name stood cut at its edge.
+  &:has(> .dsp-card-body > #{$screen}, .dsp-crossfade-preview)
+    > .dsp-card-header {
+    margin-top: -14px;
   }
 }
 
