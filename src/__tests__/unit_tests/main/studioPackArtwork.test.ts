@@ -27,6 +27,8 @@ jest.mock('electron', () => ({
 
 // eslint-disable-next-line import/first -- the mock must be installed first
 import createPackArtworkTool from '../../../main/studioChat/packArtworkTool';
+// eslint-disable-next-line import/first -- the mock must be installed first
+import { queueSettingsWrite } from '../../../main/memberScenes/settingsWrites';
 
 const folders: string[] = [];
 
@@ -56,18 +58,27 @@ const projectWith = (manifest: Record<string, unknown>) => {
   return folder;
 };
 
-const pack = async (folder: string, pieces: unknown[]) => {
+/** `meanwhile` happens while the window puts the artwork together. */
+const pack = async (
+  folder: string,
+  pieces: unknown[],
+  meanwhile: () => void | Promise<void> = () => undefined,
+) => {
   const asks: Omit<IStudioChatPackAsk, 'id'>[] = [];
   const tool = createPackArtworkTool({
     project: () => ({ ok: true, id: 'alpine', folder }),
     packInWindow: async (ask) => {
       asks.push(ask);
+      await meanwhile();
       return { ok: true, webp: webpHeader(1, 1) };
     },
   });
   const result = await tool.call({ pieces });
   return { result, asks };
 };
+
+const manifestOf = (folder: string) =>
+  JSON.parse(fs.readFileSync(path.join(folder, 'pack.json'), 'utf8'));
 
 const BIRD = { id: 'bird', from: 'art/bird.png', kind: 'subject' };
 const AURORA = { id: 'aurora', x: 32, y: 32, width: 1536, height: 383 };
@@ -145,5 +156,85 @@ describe('pack_artwork beside a region it cannot read', () => {
     expect(result.isError).toBe(true);
     expect(JSON.stringify(result.content)).toContain('do not fit');
     expect(asks).toHaveLength(0);
+  });
+});
+
+/**
+ * What the member does while the window puts the artwork together. The whole
+ * `pack.json` read before it was written back after it, so a slider moved in
+ * between went back to where it had been (found by reading, 2026-12-22).
+ */
+describe('pack_artwork while the member goes on working', () => {
+  const change = (folder: string, values: Record<string, unknown>) =>
+    fs.writeFileSync(
+      path.join(folder, 'pack.json'),
+      JSON.stringify({ ...manifestOf(folder), ...values }),
+    );
+
+  it('keeps a slider moved meanwhile, and writes its own part', async () => {
+    const folder = projectWith({ artworkRegions: [AURORA], intensity: 0.2 });
+
+    const { result } = await pack(folder, [BIRD], () =>
+      change(folder, { intensity: 0.9 }),
+    );
+
+    expect(result.isError).toBeUndefined();
+    expect(manifestOf(folder).intensity).toBe(0.9);
+    expect(
+      manifestOf(folder).artworkRegions.map(({ id }: { id: string }) => id),
+    ).toEqual(['bird']);
+  });
+
+  it('writes after a save still under way, over what it leaves', async () => {
+    const folder = projectWith({ artworkRegions: [AURORA], intensity: 0.2 });
+    let saved: Promise<unknown> | undefined;
+
+    const { result } = await pack(folder, [BIRD], () => {
+      saved = queueSettingsWrite(folder, async () => {
+        const now = manifestOf(folder);
+        await fs.promises.stat(folder);
+        fs.writeFileSync(
+          path.join(folder, 'pack.json'),
+          JSON.stringify({ ...now, intensity: 0.9 }),
+        );
+      });
+    });
+
+    await saved;
+    expect(result.isError).toBeUndefined();
+    expect(manifestOf(folder).intensity).toBe(0.9);
+    expect(manifestOf(folder).artworkRegions).toHaveLength(1);
+  });
+
+  it('writes nothing over an artwork the member changed meanwhile', async () => {
+    const folder = projectWith({ artworkRegions: [AURORA] });
+    const theirs = Buffer.concat([webpHeader(4096, 2048), Buffer.from([1])]);
+    const before = manifestOf(folder);
+
+    const { result } = await pack(folder, [BIRD], () =>
+      fs.writeFileSync(path.join(folder, 'artwork.webp'), theirs),
+    );
+
+    expect(result.isError).toBe(true);
+    expect(
+      Buffer.compare(
+        fs.readFileSync(path.join(folder, 'artwork.webp')),
+        theirs,
+      ),
+    ).toBe(0);
+    expect(manifestOf(folder)).toEqual(before);
+  });
+
+  it('writes nothing when the pieces it lists were changed meanwhile', async () => {
+    const folder = projectWith({ artworkRegions: [AURORA] });
+
+    const { result } = await pack(folder, [BIRD], () =>
+      change(folder, { artworkRegions: [{ ...AURORA, id: 'sky' }] }),
+    );
+
+    expect(result.isError).toBe(true);
+    expect(manifestOf(folder).artworkRegions).toEqual([
+      { ...AURORA, id: 'sky' },
+    ]);
   });
 });

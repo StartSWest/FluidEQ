@@ -6,6 +6,7 @@ import type {
 } from '../../common/memberScenes';
 import { replaceBytesOverReaders } from '../atomicWrite';
 import { leavesForNetwork } from '../networkPath';
+import { queueSettingsWrite } from './settingsWrites';
 
 /**
  * Every file a project folder hands the Studio, found and bounded before a
@@ -93,32 +94,6 @@ export const resolveInside = async (
   return real;
 };
 
-/** The last write asked of each project file still being written, by its path. */
-const lastWrites = new Map<string, Promise<void>>();
-
-/**
- * `write` once every write asked of this file before it has ended, well or
- * badly. Two at once stood in each other's way: each opens the file to check
- * it, and Windows refuses to replace a file somebody has open, so a save of
- * the member's was reported as failed over one of our own (2026-12-22). In
- * turn, the last one asked is also the one that is kept.
- */
-const inTurn = (filePath: string, write: () => Promise<void>) => {
-  // Windows takes two spellings of one name for the same file.
-  const key = process.platform === 'win32' ? filePath.toLowerCase() : filePath;
-  const before = lastWrites.get(key) ?? Promise.resolve();
-  // One that failed told its own caller: the next only waits for its end.
-  const mine = before.catch(() => undefined).then(write);
-  lastWrites.set(key, mine);
-  const forget = () => {
-    if (lastWrites.get(key) === mine) {
-      lastWrites.delete(key);
-    }
-  };
-  mine.then(forget, forget);
-  return mine;
-};
-
 /**
  * Writes a file in the project folder, and only there: created fresh when
  * nothing has the name (so nothing can be followed), otherwise only over the
@@ -186,14 +161,23 @@ const writeNow = async (
   );
 };
 
-/** `writeNow`, after every write already asked of the same file. */
+/**
+ * `writeNow`, after every write already asked of the same file. Two at once
+ * stood in each other's way: each opens the file to check it, and Windows
+ * refuses to replace a file somebody has open, so a save of the member's was
+ * reported as failed over one of our own (2026-12-22). A project's saves
+ * queue by its folder before they come here; this is the file's own turn,
+ * for whoever writes one outside that queue.
+ */
 export const writeInside = (
   folder: string,
   name: string,
   file: TMemberSceneFile,
   data: string | Uint8Array,
 ): Promise<void> =>
-  inTurn(path.resolve(folder, name), () => writeNow(folder, name, file, data));
+  queueSettingsWrite(path.resolve(folder, name), () =>
+    writeNow(folder, name, file, data),
+  );
 
 export const readBounded = async (
   real: string,

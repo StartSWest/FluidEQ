@@ -28,6 +28,10 @@ import {
   readArtworkSources,
   writeArtworkSources,
 } from '../memberScenes/artworkSources';
+import {
+  queueSettingsWrite,
+  waitForSettingsWrites,
+} from '../memberScenes/settingsWrites';
 import type { IMcpTool, IMcpToolResult } from '../studioAgent/mcpProtocol';
 import { ART_DIR, failure, readArt, text } from './artFolder';
 import { layoutArtwork, type ILayoutPiece, type IRect } from './artworkLayout';
@@ -195,6 +199,22 @@ const pixelsOfPng = (png: Uint8Array) => {
   };
 };
 
+/** What of `pack.json` is the artwork's: all this tool reads to lay it out. */
+const artworkPart = (manifest: Record<string, unknown>): string =>
+  JSON.stringify([
+    manifest.artworkFile,
+    manifest.artworkWidth,
+    manifest.artworkHeight,
+    manifest.artworkRegions,
+    manifest.pictures,
+  ]);
+
+const sameBytes = (one?: Uint8Array, other?: Uint8Array): boolean =>
+  one === other ||
+  (one !== undefined &&
+    other !== undefined &&
+    Buffer.compare(one, other) === 0);
+
 const createPackArtworkTool = ({
   project,
   packInWindow,
@@ -217,6 +237,8 @@ const createPackArtworkTool = ({
     }
     let manifest: Record<string, unknown>;
     try {
+      // A slider let go of just before is still being saved.
+      await waitForSettingsWrites(open.folder);
       manifest = await readManifest(open.folder);
     } catch {
       return failure('pack.json cannot be read; fix it first.');
@@ -310,8 +332,7 @@ const createPackArtworkTool = ({
       isPlainFileName(manifest.artworkFile, 'artwork')
         ? manifest.artworkFile
         : DEFAULT_ARTWORK_FILE;
-    const next: Record<string, unknown> = {
-      ...manifest,
+    const artwork: Record<string, unknown> = {
       artworkFile: file,
       artworkWidth: layout.width,
       artworkHeight: layout.height,
@@ -335,19 +356,45 @@ const createPackArtworkTool = ({
           }
         : {}),
     };
+    // In the project's queue of saves, over `pack.json` as it is by now. The
+    // window took a while to put the artwork together, and the whole file as
+    // it was before that was written back: a slider the member moved
+    // meanwhile went back to where it had been.
+    let written: boolean;
     try {
-      await writeInside(open.folder, file, 'artwork', answer.webp);
-      await writeInside(
-        open.folder,
-        'pack.json',
-        'pack.json',
-        `${JSON.stringify(next, null, 2)}\n`,
-      );
+      written = await queueSettingsWrite(open.folder, async () => {
+        const now = await readManifest(open.folder);
+        const image =
+          atlas.kind === 'atlas'
+            ? await readPictureImage(open.folder, atlas.atlas)
+            : undefined;
+        // Laid out over an artwork that is no longer there, it would take a
+        // photo the member has just put in it away.
+        if (
+          artworkPart(now) !== artworkPart(manifest) ||
+          !sameBytes(image, current)
+        ) {
+          return false;
+        }
+        await writeInside(open.folder, file, 'artwork', answer.webp);
+        await writeInside(
+          open.folder,
+          'pack.json',
+          'pack.json',
+          `${JSON.stringify({ ...now, ...artwork }, null, 2)}\n`,
+        );
+        return true;
+      });
     } catch (error) {
       logger?.warn(
         `The Studio's artwork could not be written: ${String(error)}`,
       );
       return failure('The artwork could not be written into the project.');
+    }
+    if (!written) {
+      return failure(
+        'The member changed the artwork while this one was being put together, so nothing was written. Read pack.json again and call pack_artwork once more.',
+      );
     }
     // Where each piece came from, for the Animations tab: a picture of
     // art/, or what the record said of the region a kept piece keeps.
