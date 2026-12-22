@@ -71,10 +71,9 @@ const HISTORY_LIMIT = 80;
  *
  *  - Every edit goes through `commit`, which stamps `updatedAt` and pushes the
  *    previous project onto the undo stack. Anything calling `setProject`
- *    directly is deliberately skipping history, and there are only two such
- *    places: the waveform decode, which is not an edit, and a whole-project
- *    import, which clears history instead. Provenance is the third thing
- *    that is not an edit, and has its own door (`recordProvenance`).
+ *    directly is deliberately skipping history, and there is only one such
+ *    place: the waveform decode, which is not an edit. Provenance is the other
+ *    thing that is not one, and has its own door (`recordProvenance`).
  *  - Autosave fires on `updatedAt` changing and nothing else, so a render that
  *    did not edit anything cannot write to disk. One save is on the wire at a
  *    time and the newest project waits behind it (`saveDraft`).
@@ -385,12 +384,6 @@ const useKaraokeMakerProject = ({
     setFuture([]);
   }, []);
 
-  /** For replacing the whole project, where no earlier state still applies. */
-  const clearHistory = useCallback(() => {
-    setPast([]);
-    setFuture([]);
-  }, []);
-
   /**
    * Throw the editing away and rebuild the project the import produced.
    *
@@ -434,7 +427,6 @@ const useKaraokeMakerProject = ({
     canUndo: past.length > 0,
     canRedo: future.length > 0,
     pushHistory,
-    clearHistory,
     restoreOriginal,
     draftReady,
     adoptedDraft,

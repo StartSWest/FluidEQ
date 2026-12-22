@@ -65,7 +65,6 @@ const useKaraokeMakerTools = (
     recordProvenance,
     undo,
     pushHistory,
-    clearHistory,
     restoreOriginalProject,
     translationLanguage,
     tokens,
@@ -284,7 +283,7 @@ const useKaraokeMakerTools = (
   } = useMakerWizardOffer({ song, project });
 
   const { exportProject, openProject, selectVocalStem } = useMakerProjectFiles({
-    clearHistory,
+    commit,
     flushEditorView,
     localizeMakerError,
     project,
@@ -296,7 +295,6 @@ const useKaraokeMakerTools = (
     setPreviewHeight,
     setPreviewOpen,
     setPreviewTextSize,
-    setProject,
     setSelection,
     setTimingScope,
     setViewDurationMs,
