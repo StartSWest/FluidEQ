@@ -81,9 +81,6 @@ const writeTagFields = (tag: Tag, fields: TTagFields): void => {
   });
 };
 
-const fillNewTags = (file: File, before: TTagFields): void =>
-  writeTagFields(file.tag, before);
-
 const replaceCover = (
   file: File,
   cover: IResolvedCover | null,
@@ -113,7 +110,7 @@ export const applyTagEdit = (
   const onDisk = file.tagTypesOnDisk;
   const family = FAMILY_BY_FORMAT[format];
   const before = readTagFields(file.tag);
-  let created = false;
+  let isPrimaryNew = false;
   let primary: Tag | undefined;
 
   if (family === 'id3') {
@@ -127,11 +124,10 @@ export const applyTagEdit = (
         id3.version = 3;
       }
     }
-    created = created || !hadId3v2;
+    isPrimaryNew = !hadId3v2;
     // A WAV keeps the ID3 chunk and RIFF INFO in step: Explorer reads INFO,
     // nearly everything else the ID3 chunk.
     if (format === 'wav') {
-      created = created || !hasType(onDisk, TagTypes.RiffInfo);
       file.getTag(TagTypes.RiffInfo, true);
     }
   } else if (family === 'xiph') {
@@ -149,11 +145,13 @@ export const applyTagEdit = (
     ? (edit.keepId3v1 ?? hadId3v1)
     : hadId3v1;
   if (wantsId3v1) {
-    created = created || !hadId3v1;
     file.getTag(TagTypes.Id3v1, true);
   }
-  if (created) {
-    fillNewTags(file, before);
+  // Never into a main tag that was there already: what the editor shows is
+  // shorter than what a tag can hold, and writing it back made one artist of
+  // two and a year of a whole date, in a song asked only for a new title.
+  if (isPrimaryNew && primary) {
+    writeTagFields(primary, before);
   }
   // Every other tag the file carries — an MP3's ID3v1 and APEv2, a WAV's
   // RIFF INFO, a FLAC's leftover ID3 — is brought in step with what the
