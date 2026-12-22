@@ -11,6 +11,7 @@ import {
   WINDOW_MIN_HEIGHT,
   WINDOW_MIN_WIDTH,
 } from './constants';
+import { screenScaleFor } from './screenScale';
 
 /**
  * What the window is: the full app, or the player it turns into.
@@ -140,12 +141,17 @@ export interface ISize {
  *
  * Capped because a floor larger than the screen is a window that cannot be
  * put on it: a 1366×768 laptop at 150% scaling has a work area about 910 by
- * 480, and there the app is simply as large as the screen allows.
+ * 480, and there the app is simply as large as the screen allows. On a screen
+ * the app is drawn larger for (`screenScale.ts`) the floor grows with it, or
+ * the smallest window would hold two thirds of what it holds elsewhere.
  */
-export const appMinimumSize = (workArea: ISize): ISize => ({
-  width: Math.min(WINDOW_MIN_WIDTH, workArea.width),
-  height: Math.min(WINDOW_MIN_HEIGHT, workArea.height),
-});
+export const appMinimumSize = (workArea: ISize): ISize => {
+  const scale = Math.max(1, screenScaleFor(workArea.width, workArea.height));
+  return {
+    width: Math.min(Math.round(WINDOW_MIN_WIDTH * scale), workArea.width),
+    height: Math.min(Math.round(WINDOW_MIN_HEIGHT * scale), workArea.height),
+  };
+};
 
 /**
  * The player's floor, in window units: the amp's one width, and one line of

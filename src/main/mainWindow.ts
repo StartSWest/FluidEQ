@@ -113,6 +113,7 @@ export interface IMainWindowDeps {
     player?: IRect;
     isPinned?: boolean;
     zoom?: number;
+    zoomRule?: number;
   };
   /**
    * Asks for the geometry to be written, and returns at once: the write is
@@ -202,7 +203,7 @@ export const createMainWindowFactory = ({
     };
 
     const restored = loadWindowState();
-    windowZoom.restore(restored.zoom);
+    windowZoom.restore(restored.zoom, restored.zoomRule);
     const isFirstRun = restored.width === undefined;
     const firstRun = firstRunPlacement();
     // Closed as the player, it opens as the player — where it was, pulled

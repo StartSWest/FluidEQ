@@ -65,6 +65,11 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
 - **Help's EQ pictures fill the graph** from its left edge, as the window
   does.
 - **FluidEQ speaks one German**, formal everywhere it speaks to you.
+- **On a 4K screen FluidEQ is as large as on a 2K one**, so nothing in it is
+  tiny. The size you choose in the menu goes on top of that.
+- **The DSP pages and the left column fit at 125% and 150%.** The Equaliser's
+  options stand on one line, its graph is lower, and no meter or dial is cut.
+- **Any filter opens with the whole DSP off**, to look at what it has.
 
 ### Scenes
 
