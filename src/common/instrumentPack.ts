@@ -7,8 +7,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import { readMeterArt, type IMeterArt } from './meterArt';
 import type { IMeterObject } from './meterObject';
 import readMeterObject from './meterObjectRead';
-import type { IWaveStrip } from './waveStrip';
-import readWaveStrip from './waveStripReader';
 import { METER_STYLES, type MeterStyle } from './meterStyles';
 import { readWaveArt, type IWaveArt } from './waveArt';
 import { WAVEFORM_STYLES, type WaveformStyle } from './waveformStyles';
@@ -61,8 +59,6 @@ export interface IWaveRecipe {
   glow: number;
   /** The wave's own drawing (`waveArt.ts`); its form and inks are what an app without it draws. */
   art?: IWaveArt;
-  /** The wave built from the pack's materials (`waveStrip.ts`), in place of both where it can be read. */
-  strip?: IWaveStrip;
 }
 
 /** The meter's inks on one side of the Brightness. */
@@ -210,7 +206,6 @@ export const readWaveRecipe = (
     return { ok: false, reason: 'inks' };
   }
   const art = readWaveArt(value.art, pictures);
-  const strip = readWaveStrip(value.strip, pictures);
   return {
     ok: true,
     recipe: {
@@ -219,7 +214,6 @@ export const readWaveRecipe = (
       light,
       glow: glowOf(value.glow),
       ...(art === undefined ? {} : { art }),
-      ...(strip === undefined ? {} : { strip }),
     },
   };
 };
