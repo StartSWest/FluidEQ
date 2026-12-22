@@ -169,7 +169,8 @@ bool detach_one(const std::wstring& guid, bool& attached,
   // there, and only our own entry comes out of the lists.
   const FxValues& reference = saved.has_value() ? *saved : current;
   const FxPlan plan = plan_detach(current, reference, kEngineClsid);
-  if (plan.changed && !write_fx_values(guid, current, plan.after, error)) {
+  if (plan.changed && !write_fx_values(guid, current, plan.after, error,
+                                       nullptr, &reference)) {
     return false;
   }
   attached = is_attached(plan.after, kEngineClsid);
@@ -342,6 +343,14 @@ bool restore_apo_one(const std::wstring& guid, bool& attached,
     attached = false;
     return true;
   }
+  // Gone from Windows since: there is no output to put it back on, and the
+  // key cannot be made again. Tried all the same, it failed on every try and
+  // read as an Equalizer APO that could not be put back.
+  if (endpoint_is_gone(guid)) {
+    remove_apo_off(guid);
+    attached = false;
+    return true;
+  }
   // The output's own effects first, where they were switched off: that
   // switch means "only the FluidEQ Engine", and somebody choosing Equalizer
   // APO has chosen otherwise. Equalizer APO's record is then written over an
@@ -354,7 +363,8 @@ bool restore_apo_one(const std::wstring& guid, bool& attached,
     return false;
   }
   const FxPlan plan = plan_restore_apo(current, *saved, kEngineClsid);
-  if (plan.changed && !write_fx_values(guid, current, plan.after, error)) {
+  if (plan.changed && !write_fx_values(guid, current, plan.after, error,
+                                       nullptr, &*saved)) {
     return false;
   }
   // Only once it is actually back. A record kept after a failed write is what
@@ -458,6 +468,56 @@ void detach_each(const std::vector<std::wstring>& guids,
       return;
     }
     result.endpoints.push_back(one);
+  }
+}
+
+/** Every output and microphone with something recorded to put back on it. */
+std::vector<std::wstring> outputs_owed_effects() {
+  std::vector<std::wstring> owed = apo_off_endpoints();
+  for (const std::vector<std::wstring>& more :
+       {mic_own_off_endpoints(), output_own_off_endpoints()}) {
+    owed.insert(owed.end(), more.begin(), more.end());
+  }
+  return owed;
+}
+
+/**
+ * The engine off every output and microphone it is on, for an uninstall.
+ *
+ * One that will not let go is passed over and said at the end, where a
+ * `detach` stops at it: stopping left the engine on every output after it,
+ * and what could have finished is deleted by the uninstaller next. An
+ * endpoint Windows no longer has is done by being gone. The maker's own
+ * effects are put back on the way, and one that cannot be — its driver has
+ * written a value of its own since — is no reason to leave the engine there.
+ */
+void detach_everywhere(const std::vector<std::wstring>& guids,
+                       CommandResult& result) {
+  size_t still_on = 0;
+  for (const std::wstring& guid : guids) {
+    if (endpoint_is_gone(guid)) {
+      remove_backup(guid);
+      continue;
+    }
+    EndpointResult one;
+    one.guid = guid;
+    one.attached = true;
+    std::wstring own_effects;
+    restore_mic_own_one(guid, own_effects);
+    restore_output_own_one(guid, own_effects);
+    if (!detach_one(guid, one.attached, one.error)) {
+      ++still_on;
+      if (one.error.empty()) {
+        one.error = L"the engine could not be taken off";
+      }
+    } else if (!own_effects.empty()) {
+      one.error = L"its own effects stay as they are: " + own_effects;
+    }
+    result.endpoints.push_back(one);
+  }
+  if (still_on != 0) {
+    fail(result, L"the engine could not be taken off " +
+                     std::to_wstring(still_on) + L" output(s)");
   }
 }
 
@@ -604,8 +664,13 @@ void run_uninstall(const Options& options, CommandResult& result) {
       }
     }
   }
-  detach_each(guids, result);
+  // Before anything is put back, since the detach puts some of it back.
+  const std::vector<std::wstring> owed = outputs_owed_effects();
+  detach_everywhere(guids, result);
   if (!result.ok) {
+    // Still named by an output, the engine stays registered: Windows would
+    // fail to create it there, where with FluidEQ gone it only passes the
+    // sound through.
     return;
   }
   // Whatever was switched off to make room for this engine goes back on the
@@ -651,6 +716,21 @@ void run_uninstall(const Options& options, CommandResult& result) {
   if (!unregister_engine(result.error)) {
     result.ok = false;
     return;
+  }
+  // Windows reads an output's effects when its audio starts: Equalizer APO
+  // back in its place was silent until the computer was restarted, with
+  // nothing to say so. Only where something was put back on an output that is
+  // there, since it cuts the sound for a moment; and one that fails is a
+  // restart away, not a failure to uninstall.
+  const std::vector<std::wstring> still_owed = outputs_owed_effects();
+  const bool brought_back = std::any_of(
+      owed.begin(), owed.end(), [&still_owed](const std::wstring& guid) {
+        return std::count(still_owed.begin(), still_owed.end(), guid) == 0 &&
+               endpoint_key_exists(guid);
+      });
+  if (brought_back) {
+    std::wstring ignored;
+    restart_audio(ignored);
   }
   const std::wstring target = install_dir();
   if (!target.empty()) {

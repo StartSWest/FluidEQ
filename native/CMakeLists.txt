@@ -301,6 +301,12 @@ add_test(NAME knob-eq-chain COMMAND fluideq-knob-eq-chain-test)
 add_executable(fluideq-dialogue-test dsp-core/tests/dialogue_test.cpp)
 target_link_libraries(fluideq-dialogue-test PRIVATE fluideq-dsp-core feq_strict)
 add_test(NAME dialogue COMMAND fluideq-dialogue-test)
+# One sample that is not a number, and the rack playing on after it.
+add_executable(fluideq-chain-broken-sample-test
+  dsp-core/tests/chain_broken_sample_test.cpp)
+target_link_libraries(fluideq-chain-broken-sample-test
+  PRIVATE fluideq-dsp-core feq_strict)
+add_test(NAME chain-broken-sample COMMAND fluideq-chain-broken-sample-test)
 # Saturation's drive on its own: none exact, its taper, its glides.
 add_executable(fluideq-drive-test dsp-core/tests/drive_test.cpp)
 target_link_libraries(fluideq-drive-test PRIVATE fluideq-dsp-core feq_strict)

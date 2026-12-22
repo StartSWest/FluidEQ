@@ -142,6 +142,12 @@ void feq_dialogue_transfer(FeqDialogue* prepared, FeqDialogue* previous);
  */
 void feq_dialogue_reset(FeqDialogue* dialogue, int forget);
 
+/**
+ * Its histories cleared and the voice's level forgotten, the model left as it
+ * runs: a reset the AUDIO thread may ask for.
+ */
+void feq_dialogue_restart(FeqDialogue* dialogue);
+
 /** What the last blocks did. AUDIO thread, after `process`. */
 void feq_dialogue_block_report(FeqDialogue* dialogue, FeqDialogueReport* out);
 

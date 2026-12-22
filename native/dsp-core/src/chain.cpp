@@ -749,10 +749,16 @@ void feq_chain_reset_room(FeqChain* chain) {
   feq_meters_publish_room(chain->meters, &inactive);
 }
 
-void feq_chain_reset(FeqChain* chain, FeqChainResetReason reason) {
-  if (chain == nullptr) {
-    return;
-  }
+namespace {
+
+/**
+ * Every history of the rack started over. `models` is whether the voice
+ * models start over too, which loads each one afresh and may only be asked
+ * of a control thread; without it nothing here allocates, waits or calls
+ * Windows.
+ */
+void reset_histories(FeqChain* chain, FeqChainResetReason reason,
+                     bool models) {
   for (auto& slot : chain->slots) {
     feq_biquad_reset(&slot.subsonic);
     feq_oversampler_reset(&slot.eq_oversampler);
@@ -769,7 +775,11 @@ void feq_chain_reset(FeqChain* chain, FeqChainResetReason reason) {
   }
   // Nothing of the previous passage is crossed from.
   chain_eq_fade_stop(chain);
-  feq_denoise_reset(chain->denoise);
+  if (models) {
+    feq_denoise_reset(chain->denoise);
+  } else {
+    feq_denoise_restart(chain->denoise);
+  }
   feq_live_normalizer_reset(chain->live_normalizer);
   chain->previous_input_peak = 0.0;
   chain_mono_maker_reset(chain);
@@ -807,7 +817,11 @@ void feq_chain_reset(FeqChain* chain, FeqChainResetReason reason) {
   feq_knob_eq_reset(chain->knob_eq);
   // A seek is the same film, whose voices keep their level; a new source
   // learns its own.
-  feq_dialogue_reset(chain->dialogue, reason != FEQ_CHAIN_RESET_SEEK ? 1 : 0);
+  if (models) {
+    feq_dialogue_reset(chain->dialogue, reason != FEQ_CHAIN_RESET_SEEK ? 1 : 0);
+  } else {
+    feq_dialogue_restart(chain->dialogue);
+  }
 
   if (reason != FEQ_CHAIN_RESET_SEEK) {
     /**
@@ -858,6 +872,14 @@ void feq_chain_reset(FeqChain* chain, FeqChainResetReason reason) {
   }
 }
 
+}  // namespace
+
+void feq_chain_reset(FeqChain* chain, FeqChainResetReason reason) {
+  if (chain != nullptr) {
+    reset_histories(chain, reason, true);
+  }
+}
+
 void feq_chain_latency_parts(const FeqChain* chain, FeqChainLatencyParts* out) {
   if (out == nullptr) {
     return;
@@ -872,10 +894,10 @@ void feq_chain_latency_parts(const FeqChain* chain, FeqChainLatencyParts* out) {
   // less a hop. A stage reporting a latency it is not actually adding puts the
   // deck's crossfade out by that much on every handoff.
   out->restoration = feq_denoise_latency_frames(chain->denoise);
-  // Dialogue's voice model is the restoration's voice cleaner run on the
-  // centre, and its delay is counted with the restoration's: nothing while
-  // Dialogue plays its own split.
-  out->restoration += feq_dialogue_latency_frames(chain->dialogue);
+  // Dialogue's voice model; nothing while it plays its own split. It was
+  // counted with the restoration's, being the same cleaner, and the delay
+  // menu then blamed a Denoise that was off.
+  out->dialogue = feq_dialogue_latency_frames(chain->dialogue);
   out->deesser =
       feq_deesser_latency_frames(chain->deesser, chain_deesser_idle(chain) ? 1 : 0);
   out->leveler = feq_live_normalizer_latency(chain->live_normalizer);
@@ -906,7 +928,8 @@ int feq_chain_latency_parts_equal(const FeqChainLatencyParts* one,
                  one->leveler == other->leveler && one->room == other->room &&
                  one->bass_punch == other->bass_punch &&
                  one->maximizer == other->maximizer &&
-                 one->headroom == other->headroom
+                 one->headroom == other->headroom &&
+                 one->dialogue == other->dialogue
              ? 1
              : 0;
 }
@@ -915,7 +938,8 @@ uint32_t feq_chain_latency_frames(const FeqChain* chain) {
   FeqChainLatencyParts parts{};
   feq_chain_latency_parts(chain, &parts);
   return parts.eq + parts.restoration + parts.deesser + parts.leveler +
-         parts.room + parts.bass_punch + parts.maximizer + parts.headroom;
+         parts.room + parts.bass_punch + parts.maximizer + parts.headroom +
+         parts.dialogue;
 }
 
 uint32_t feq_chain_active_stages(const FeqChain* chain) {
@@ -942,6 +966,7 @@ uint32_t feq_chain_active_stages(const FeqChain* chain) {
       // lag"). Every stage that is on is said, with whatever it adds.
       settings.knob_eq.enabled != 0 && chain->knob_eq != nullptr,
       settings.compander.enabled != 0 && chain->compander != nullptr,
+      settings.dialogue.enabled != 0 && chain->dialogue != nullptr,
   };
   uint32_t mask = 0;
   for (uint32_t stage = 0; stage < FEQ_CHAIN_STAGE_BITS; ++stage) {
@@ -1002,3 +1027,36 @@ void feq_chain_notify_input_silence(FeqChain* chain, uint32_t frames) {
 }
 
 }  // extern "C"
+
+/**
+ * The rack after a block that came out as something other than numbers.
+ *
+ * As at a new source, everything it holds dropped: which stage's history
+ * went bad cannot be told, one that did plays silence for ever, and the
+ * levels it measured since are no levels.
+ */
+void chain_recover(FeqChain* chain) {
+  reset_histories(chain, FEQ_CHAIN_RESET_SOURCE_CHANGE, false);
+  // And what a new source keeps, or never had to clear: it is good sound
+  // there, and here each of these holds what is not a number for ever.
+  feq_dimension_reset(&chain->dimension);
+  for (FeqBandDynamics& band : chain->band_dynamics) {
+    band.envelope = 0.0;
+    band.amount = 0.0;
+  }
+  for (uint32_t path = 0; path < kExciterPaths; ++path) {
+    // Its buffers keep their size, so nothing is allocated; its oversampling
+    // is a choice of the settings and stays as it was.
+    const auto quality = chain->paths[path].exciter.quality;
+    chain_prepare_exciter_path(chain, path);
+    chain->paths[path].exciter.quality = quality;
+    chain->paths[path].organic_mix = 0.0;
+  }
+  for (uint32_t channel = 0; channel < FEQ_CHAIN_MAX_CHANNELS; ++channel) {
+    feq_convolver_reset(chain->convolvers[channel]);
+    feq_convolver_reset(chain->convolvers_next[channel]);
+  }
+  // The level held for peaks that were never sound: kept, the music came
+  // back tens of dB down, and took ten seconds to climb.
+  chain->maximizer.platform_db = 0.0;
+}

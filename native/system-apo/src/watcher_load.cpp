@@ -44,6 +44,7 @@ std::vector<std::pair<std::string, unsigned>> latency_parts_of(
       {"leveler", parts.rack.leveler},
       {"restoration", parts.rack.restoration},
       {"deEsser", parts.rack.deesser},
+      {"dialogue", parts.rack.dialogue},
       {"exciter", 0u},
       {"bassForge", 0u},
       {"linearEq", parts.rack.eq},

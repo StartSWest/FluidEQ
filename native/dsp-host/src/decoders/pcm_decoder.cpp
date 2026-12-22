@@ -321,19 +321,21 @@ double decode_sample(const PcmFile& file, const uint8_t* at) {
       return value;
     }
     case Encoding::Integer: {
-      int32_t value = 0;
+      // Wider than any sample: in 32 bits a 32-bit file's own sign bit is a
+      // negative number, and dividing by it turned the sound upside down.
+      int64_t value = 0;
       for (uint32_t index = 0; index < file.bytes_per_sample; ++index) {
         const uint32_t byte =
             file.big_endian != 0 ? index : file.bytes_per_sample - 1 - index;
-        value = (value << 8) | static_cast<int32_t>(at[byte]);
+        value = (value << 8) | static_cast<int64_t>(at[byte]);
       }
       // Sign-extend from whatever width it actually was. 24-bit is the case
       // that matters: read as a 32-bit value every negative sample becomes a
       // very large positive one, which is full-scale noise rather than audio.
       const uint32_t bits = file.bytes_per_sample * 8;
-      const int32_t sign_bit = static_cast<int32_t>(1u << (bits - 1));
+      const int64_t sign_bit = int64_t{1} << (bits - 1);
       if ((value & sign_bit) != 0) {
-        value -= static_cast<int32_t>(1u << bits);
+        value -= int64_t{1} << bits;
       }
       return static_cast<double>(value) / static_cast<double>(sign_bit);
     }

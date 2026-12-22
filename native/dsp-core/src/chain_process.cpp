@@ -12,8 +12,39 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "chain_internal.h"
 
 #include <algorithm>
+#include <algorithm>
 #include <cmath>
 #include <cstring>
+
+namespace {
+
+/**
+ * 180 dB over full scale. No sound is, and a stage that lifts one goes past
+ * what a float holds: a number this side of the rack and none on the other.
+ */
+constexpr float kNoSampleOver = 1.0e9f;
+
+/**
+ * Every sample that is no sound made silence, and whether there was one. Any
+ * other is never changed.
+ */
+bool silence_broken_samples(const FeqChain* chain, float* const* channels,
+                            uint32_t frames) {
+  bool found = false;
+  for (uint32_t channel = 0; channel < chain->channels; ++channel) {
+    float* samples = channels[channel];
+    for (uint32_t at = 0; at < frames; ++at) {
+      // Said this way round, one that is not a number is found too.
+      if (!(std::fabs(samples[at]) <= kNoSampleOver)) {
+        samples[at] = 0.0f;
+        found = true;
+      }
+    }
+  }
+  return found;
+}
+
+}  // namespace
 
 extern "C" {
 
@@ -37,6 +68,19 @@ void feq_chain_process(FeqChain* chain, float* const* channels,
     return;
   }
 
+  // A rack that went bad twice in a second makes it out of its own settings,
+  // and starting over at once made a burst of every few blocks. Silent for a
+  // second instead, and then it is tried again.
+  const uint32_t second = static_cast<uint32_t>(chain->sample_rate);
+  if (chain->since_recovery < second) chain->since_recovery += frames;
+  if (chain->rest_frames > 0) {
+    chain->rest_frames -= std::min(chain->rest_frames, frames);
+    for (uint32_t channel = 0; channel < chain->channels; ++channel) {
+      std::fill_n(channels[channel], frames, 0.0f);
+    }
+    return;
+  }
+
   /**
    * The rack for this block, chosen once and used throughout.
    *
@@ -56,6 +100,12 @@ void feq_chain_process(FeqChain* chain, float* const* channels,
   // the same point: this is the one moment in a block where swapping a filter
   // costs nothing, because none of it has been used yet.
   chain_adopt_kernel_handoff(chain);
+
+  // One sample that is not a number, from any program playing or from a
+  // driver's effect before this one: silence for that sample. Let in, it sat
+  // in the first filter's history for good, and the output played nothing
+  // until the program opened its sound again.
+  silence_broken_samples(chain, channels, frames);
 
   chain_process_input_gain(chain, channels, frames);
 
@@ -222,6 +272,10 @@ void feq_chain_process(FeqChain* chain, float* const* channels,
    * been held down, and it spends its range rebuilding an attack that was
    * just taken away.
    */
+  // Looked at here too: Punch reads a sample that is not a number as none, so
+  // what a stage before it had broken came out of it as silence, and the end
+  // of the rack found nothing wrong with a rack that would never play again.
+  bool went_bad = silence_broken_samples(chain, channels, frames);
   chain_process_bass_punch(chain, channels, frames);
   /**
    * Three gains, which are the only evidence the stage is doing what it says.
@@ -315,16 +369,11 @@ void feq_chain_process(FeqChain* chain, float* const* channels,
    * The one thing that does leave here is a sample that is not a number: a
    * NaN or an infinity plays as silence or a full-scale burst and, inside a
    * biquad's history, never ends. It is replaced by silence without a meter,
-   * because a finite sample is never changed by this.
+   * because a finite sample is never changed by this. None came in (see the
+   * top of this function), so a stage made it, and what made it goes on making
+   * it: the rack starts over once this block is done with.
    */
-  for (uint32_t channel = 0; channel < chain->channels; ++channel) {
-    float* samples = channels[channel];
-    for (uint32_t at = 0; at < frames; ++at) {
-      if (!std::isfinite(samples[at])) {
-        samples[at] = 0.0f;
-      }
-    }
-  }
+  went_bad = silence_broken_samples(chain, channels, frames) || went_bad;
 
   /**
    * What the Master's Auto Headroom just did, for the card that shows it.
@@ -370,6 +419,12 @@ void feq_chain_process(FeqChain* chain, float* const* channels,
   FeqLoudnessReading loudness{};
   feq_loudness_meter_read(chain->loudness_meter, &loudness);
   feq_meters_publish_loudness(chain->meters, &loudness);
+
+  if (went_bad) {
+    if (chain->since_recovery < second) chain->rest_frames = second;
+    chain->since_recovery = 0;
+    chain_recover(chain);
+  }
 }
 
 }  // extern "C"

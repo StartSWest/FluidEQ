@@ -94,7 +94,7 @@ void restarts_everything_in_dependency_order() {
   CHECK(restart_services(control, kAudio, kBuilder, error));
   CHECK(error.empty());
   const std::vector<std::wstring> expected = {
-      L"list Audiosrv",        L"stop VendorA",
+      L"list AudioEndpointBuilder",        L"stop VendorA",
       L"stop VendorB",         L"stop Audiosrv",
       L"stop AudioEndpointBuilder", L"start AudioEndpointBuilder",
       L"start Audiosrv",       L"start VendorB",
@@ -113,7 +113,7 @@ void a_dependent_that_refuses_to_stop_leaves_the_others_running() {
   // VendorA was stopped, so it is started again; Audiosrv and the builder
   // were never touched, so they are not.
   const std::vector<std::wstring> expected = {
-      L"list Audiosrv", L"stop VendorA", L"stop VendorB", L"start VendorA"};
+      L"list AudioEndpointBuilder", L"stop VendorA", L"stop VendorB", L"start VendorA"};
   CHECK(control.calls == expected);
 }
 
@@ -126,7 +126,7 @@ void a_builder_that_refuses_to_stop_brings_audio_back() {
   CHECK(!restart_services(control, kAudio, kBuilder, error));
   CHECK(contains(error, L"could not stop AudioEndpointBuilder"));
   const std::vector<std::wstring> expected = {
-      L"list Audiosrv",  L"stop VendorA",   L"stop Audiosrv",
+      L"list AudioEndpointBuilder",  L"stop VendorA",   L"stop Audiosrv",
       L"stop AudioEndpointBuilder", L"start Audiosrv", L"start VendorA"};
   CHECK(control.calls == expected);
 }
@@ -173,7 +173,24 @@ void a_failed_listing_touches_nothing() {
   std::wstring error;
   CHECK(!restart_services(control, kAudio, kBuilder, error));
   CHECK(error == L"access is denied");
-  CHECK(control.calls == std::vector<std::wstring>{L"list Audiosrv"});
+  CHECK(control.calls == std::vector<std::wstring>{L"list AudioEndpointBuilder"});
+}
+
+void what_hangs_from_the_builder_alone_is_stopped_too() {
+  std::printf("what hangs from the builder alone is stopped too\n");
+  // Windows' MIDI service, as the manager lists it on Windows 11: over the
+  // builder, not over Windows Audio, which is in the list as well.
+  FakeControl control;
+  control.dependents = {L"midisrv", L"VendorA", L"AudioSrv"};
+  std::wstring error;
+  CHECK(restart_services(control, kAudio, kBuilder, error));
+  const std::vector<std::wstring> expected = {
+      L"list AudioEndpointBuilder", L"stop midisrv",
+      L"stop VendorA",              L"stop AudioSrv",
+      L"stop AudioEndpointBuilder", L"start AudioEndpointBuilder",
+      L"start AudioSrv",            L"start VendorA",
+      L"start midisrv"};
+  CHECK(control.calls == expected);
 }
 
 void no_dependents_is_the_plain_restart() {
@@ -182,7 +199,7 @@ void no_dependents_is_the_plain_restart() {
   std::wstring error;
   CHECK(restart_services(control, kAudio, kBuilder, error));
   const std::vector<std::wstring> expected = {
-      L"list Audiosrv", L"stop Audiosrv", L"stop AudioEndpointBuilder",
+      L"list AudioEndpointBuilder", L"stop Audiosrv", L"stop AudioEndpointBuilder",
       L"start AudioEndpointBuilder", L"start Audiosrv"};
   CHECK(control.calls == expected);
 }
@@ -197,6 +214,7 @@ int main() {
   audio_that_will_not_start_is_reported_and_the_rest_still_try();
   both_failures_are_reported_together();
   a_failed_listing_touches_nothing();
+  what_hangs_from_the_builder_alone_is_stopped_too();
   no_dependents_is_the_plain_restart();
   if (g_failures != 0) {
     std::printf("%d failure(s)\n", g_failures);

@@ -53,6 +53,28 @@ it('refuses unavailable or inconsistent processing snapshots without discarding 
 });
 
 /**
+ * Dialogue's voice model holds the sound for 90 ms, and the frame has no word
+ * left for it: it rides over the stages' bits. Left out, the parts did not
+ * add up and the whole reading was thrown away.
+ */
+it('reads Dialogue’s delay from the upper half of the stages’ word', () => {
+  const bytes = Buffer.alloc(192);
+  bytes.writeUInt32LE(MAGIC_TELEMETRY, 0);
+  bytes.writeUInt32LE(48000, 80);
+  bytes.writeUInt32LE(240 + 4320, 112);
+  bytes.writeUInt32LE(240, 136);
+  bytes.writeUInt32LE((1 << 8) + (1 << 15) + 4320 * 0x10000, 148); // eslint-disable-line no-bitwise -- the native active-stage bitmask
+  expect(decodeTelemetry(bytes)?.processingLatency).toEqual({
+    rate: 48000,
+    frames: 4560,
+    parts: [
+      { stage: 'maximizer', frames: 240, active: true },
+      { stage: 'dialogue', frames: 4320, active: true },
+    ],
+  });
+});
+
+/**
  * A filter that is on is in the list, with what it adds, nothing included
  * (Ivan, 2026-12-17: "knob eq still not counted in the lag"). The Knob EQ
  * and Dynamics add no delay; the host says they are on in bits 13 and 14 of

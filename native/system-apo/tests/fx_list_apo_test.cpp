@@ -14,6 +14,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * both share fx_list_test_support.h.
  */
 #include "../setup/fx_list.h"
+#include "../setup/value_guard.h"
 #include <cstdio>
 #include <optional>
 #include <string>
@@ -21,6 +22,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "fx_list_test_support.h"
 
 using namespace feq_fx_list_test;
+using fluideq_engine::setup::refused_value_change;
+using fluideq_engine::setup::RefusedValues;
 
 namespace {
 
@@ -257,9 +260,52 @@ void restore_without_our_effect_is_the_saved_state() {
   expect_values(plan.after, saved, "restore to singles");
 }
 
+/**
+ * The engine in the slot Equalizer APO was taken out of, which is where the
+ * slot ladder ends on a driver that reads no list. The writer's guard refused
+ * the way back out of it, for a restore and for a detach alike: that output
+ * could never have Equalizer APO again, nor be rid of this engine.
+ */
+void the_way_back_from_equalizer_apos_own_slot() {
+  std::printf("ours out of Equalizer APO's own slot, and it back in\n");
+  FxValues found;
+  found.single[kSfx] = kVendorSfx;
+  found.single[kMfx] = kApoMfx;
+  FxValues now = found;
+  now.single[kMfx] = kOurs;
+
+  const FxPlan restored = plan_restore_apo(now, found, kOurs);
+  CHECK(restored.after.single[kMfx] == found.single[kMfx]);
+  CHECK(refused_value_change(now, restored.after, nullptr, &found) ==
+        RefusedValues::None);
+  const FxPlan detached = plan_detach(now, found, kOurs);
+  CHECK(detached.after.single[kMfx] == found.single[kMfx]);
+  CHECK(refused_value_change(now, detached.after, nullptr, &found) ==
+        RefusedValues::None);
+  // Controls: never without the record, never one the record does not have,
+  // and never over what is not ours.
+  CHECK(refused_value_change(now, restored.after, nullptr, nullptr) ==
+        RefusedValues::Single);
+  FxValues other = found;
+  other.single[kMfx] = kApoEfx;
+  CHECK(refused_value_change(now, restored.after, nullptr, &other) ==
+        RefusedValues::Single);
+  FxValues vendor = now;
+  vendor.single[kMfx] = kVendorMfx;
+  CHECK(refused_value_change(vendor, restored.after, nullptr, &found) ==
+        RefusedValues::Single);
+  FxValues becomes_vendor = now;
+  becomes_vendor.single[kMfx] = kVendorMfx;
+  FxValues had_vendor = found;
+  had_vendor.single[kMfx] = kVendorMfx;
+  CHECK(refused_value_change(now, becomes_vendor, nullptr, &had_vendor) ==
+        RefusedValues::Single);
+}
+
 }  // namespace
 
 int main() {
+  the_way_back_from_equalizer_apos_own_slot();
   std::printf("fx list: Equalizer APO\n\n");
   case_insensitive_match();
   json_round_trip();

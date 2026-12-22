@@ -21,7 +21,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * over eight seconds, K-weighted, and never under the programme by more
  * than 24 dB. Before the first voice it stands 8 dB under the programme and
  * the guard takes at most 6 dB, so a film that opens on its score is not
- * flattened by a guess.
+ * flattened by a guess. It goes back to that guess, over half a minute, once
+ * two minutes of sound have had no voice in them: a quiet film's level held
+ * the music played after it 15 dB down for as long as it played.
  *
  * **What is asked.** The rest held to the anchor plus the headroom; without
  * the model the centre's voice band too, 5 dB further (a centred blast);
@@ -66,6 +68,10 @@ constexpr double kVoiceAttackMs = 40.0;
 constexpr double kVoiceReleaseMs = 500.0;
 constexpr double kHoldMs = 400.0;
 constexpr double kAnchorMs = 8000.0;
+/** Longer than a film goes without a word, near enough always. */
+constexpr double kForgetAfterMs = 120000.0;
+constexpr double kForgetMs = 10000.0;
+constexpr double kRecallMs = 300.0;
 constexpr double kGainAttackMs = 2.0;
 constexpr double kGainReleaseMs = 400.0;
 
@@ -141,6 +147,10 @@ void design_for(Design& design, double rate) {
   design.hold_decisions =
       static_cast<uint32_t>(std::lround(kHoldMs * 0.001 * control));
   design.a_anchor = pole_of(control, kAnchorMs);
+  design.forget_decisions =
+      static_cast<uint32_t>(std::lround(kForgetAfterMs * 0.001 * control));
+  design.a_forget = pole_of(control, kForgetMs);
+  design.a_recall = pole_of(control, kRecallMs);
   design.a_gain_attack = pole_of(control, kGainAttackMs);
   design.a_gain_release = pole_of(control, kGainReleaseMs);
   design.a_place = pole_of(control, kPlaceMs);
@@ -268,13 +278,33 @@ void decide(const Design& design, State& state, double clarity, double guard,
     } else {
       state.anchor_db += design.a_anchor * (part_db - state.anchor_db);
     }
+    state.since_voice = 0;
+    if (state.known < 1.0) {
+      state.known += design.a_recall * (1.0 - state.known);
+      if (state.known > 0.999) state.known = 1.0;
+    }
+  } else if (state.learnt && programme_db > kPlayingDb) {
+    if (state.since_voice < design.forget_decisions) {
+      ++state.since_voice;
+    } else {
+      state.known -= design.a_forget * state.known;
+    }
   }
-  const double anchor =
-      state.learnt ? std::max(state.anchor_db,
-                              programme_db - kAnchorUnderProgrammeDb)
-                   : programme_db - kGuessUnderProgrammeDb;
+  const double guess = programme_db - kGuessUnderProgrammeDb;
+  double anchor = guess;
+  double most = kGuessMaxCutDb;
+  if (state.learnt) {
+    const double voice_level =
+        std::max(state.anchor_db, programme_db - kAnchorUnderProgrammeDb);
+    // Exactly the level while it counts whole: a film is held as it was.
+    anchor = state.known >= 1.0 ? voice_level
+                                : guess + state.known * (voice_level - guess);
+    most = state.known >= 1.0
+               ? FEQ_DIALOGUE_MAX_CUT_DB
+               : kGuessMaxCutDb + state.known * (FEQ_DIALOGUE_MAX_CUT_DB -
+                                                 kGuessMaxCutDb);
+  }
   const double headroom = FEQ_DIALOGUE_HEADROOM_MAX_DB * (1.0 - guard);
-  const double most = state.learnt ? FEQ_DIALOGUE_MAX_CUT_DB : kGuessMaxCutDb;
   double want_rest = std::min(0.0, anchor + headroom - rest_db);
   // With the model the centre's part is the voice alone: held, it would be
   // the voice under every blast the model let a little of through.

@@ -407,6 +407,17 @@ add_library(fluideq-engine-setup-core STATIC
   setup/value_guard.cpp)
 target_link_libraries(fluideq-engine-setup-core PRIVATE feq_strict)
 
+# The same rules again, for the helper itself, with the C++ runtime inside.
+# The helper runs elevated out of the app's own folder, which anything the
+# user runs can write to, and Windows looks for a program's DLLs beside it
+# first: a runtime DLL put there ran with administrator rights behind
+# FluidEQ's name on the consent prompt, before a line of the helper had.
+get_target_property(FEQ_SETUP_CORE_SOURCES fluideq-engine-setup-core SOURCES)
+add_library(fluideq-engine-setup-core-static STATIC ${FEQ_SETUP_CORE_SOURCES})
+target_link_libraries(fluideq-engine-setup-core-static PRIVATE feq_strict)
+set_target_properties(fluideq-engine-setup-core-static PROPERTIES
+  MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+
 # An output's own effects taken off and put back (`output_effects.h`): the
 # plan in each generation the engine can sit in, what the writer's guard lets
 # it remove and what it refuses, and the way back after somebody else wrote
@@ -536,7 +547,7 @@ add_dependencies(fluideq-engine-setup fluideq-engine-shipped-dlls)
 target_include_directories(fluideq-engine-setup PRIVATE
   "${FEQ_SHIPPED_DLLS_DIR}")
 target_link_libraries(fluideq-engine-setup PRIVATE
-  fluideq-engine-setup-core feq_strict
+  fluideq-engine-setup-core-static feq_strict
   # advapi32: the registry, the service control manager and the security
   # descriptor. shell32: the known folders and the elevated relaunch. ole32:
   # the device enumerator. version: the installed DLL's version resource, and
@@ -556,6 +567,7 @@ add_test(NAME engine-digest
   COMMAND fluideq-engine-digest-test $<TARGET_FILE:fluideq-engine>)
 set_target_properties(fluideq-engine-setup PROPERTIES
   OUTPUT_NAME "FluidEQ-Engine-Setup"
+  MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>"
   # The windows subsystem, so Windows never gives this program a console of
   # its own. The installer has to run it through StdUtils' `ExecShellWaitEx`
   # to read its exit code at all, and that call hard-codes `SW_SHOWNORMAL` —
@@ -578,4 +590,7 @@ target_link_options(fluideq-engine-setup PRIVATE
   # Spelled out rather than left to the linker's guess at which start-up
   # routine goes with which entry point: the wide one is what keeps endpoint
   # names and paths out of the ANSI code page.
-  "/ENTRY:wWinMainCRTStartup")
+  "/ENTRY:wWinMainCRTStartup"
+  # What is left to load comes from System32 and nowhere else (0x800,
+  # LOAD_LIBRARY_SEARCH_SYSTEM32), for the reason the runtime is inside.
+  "/DEPENDENTLOADFLAG:0x800")

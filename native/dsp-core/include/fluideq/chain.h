@@ -812,6 +812,8 @@ typedef struct FeqChainLatencyParts {
   uint32_t maximizer;
   /** The Master's auto headroom look-ahead; nothing while it holds nothing. */
   uint32_t headroom;
+  /** Dialogue's voice model; nothing while it plays its own split. */
+  uint32_t dialogue;
 } FeqChainLatencyParts;
 
 void feq_chain_latency_parts(const FeqChain* chain, FeqChainLatencyParts* out);
@@ -836,8 +838,9 @@ int feq_chain_latency_parts_equal(const FeqChainLatencyParts* one,
  * read before publishing a prepared chain. Room protection reflects the planned
  * configuration, not an audio-owned Room report during a handover. */
 uint32_t feq_chain_active_stages(const FeqChain* chain);
-/** How many bits that mask has: the list above, then Knob EQ and Dynamics. */
-#define FEQ_CHAIN_STAGE_BITS 15u
+/** How many bits that mask has: the list above, then Knob EQ, Dynamics and
+ * Dialogue. */
+#define FEQ_CHAIN_STAGE_BITS 16u
 /** AUDIO snapshot: Room and Dimension reflect the last actually processed block. */
 uint32_t feq_chain_processed_stages(const FeqChain* chain);
 

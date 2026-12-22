@@ -73,6 +73,11 @@ bool restore_mic_own_one(const std::wstring& guid, std::wstring& error) {
   if (!saved.has_value()) {
     return true;
   }
+  if (endpoint_is_gone(guid)) {
+    // Gone from Windows: nothing to put them back on, and never will be.
+    remove_mic_own_off(guid);
+    return true;
+  }
   FxValues current;
   if (!read_fx_values(guid, current, error)) {
     return false;

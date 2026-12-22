@@ -491,6 +491,7 @@ void every_filter_is_listed_and_delays_by_what_it_reports() {
        false, true},
       {"Dimension", 7, [](FeqChainSettings& s) { s.dimension.enabled = 1; }},
       {"Dynamics", 14, [](FeqChainSettings& s) { s.compander.enabled = 1; }},
+      {"Dialogue", 15, [](FeqChainSettings& s) { s.dialogue.enabled = 1; }},
       {"Maximizer", 8, [](FeqChainSettings& s) { s.maximizer.enabled = 1; }},
       {"Master, auto headroom", 9,
        [](FeqChainSettings& s) {

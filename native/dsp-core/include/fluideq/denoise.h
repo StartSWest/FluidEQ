@@ -212,6 +212,12 @@ int feq_denoise_load_voice_model(FeqDenoise* denoise,
 void feq_denoise_reset(FeqDenoise* denoise);
 
 /**
+ * Its histories cleared and the voice model left as it runs, which a reset
+ * loads afresh: the one the AUDIO thread may ask for.
+ */
+void feq_denoise_restart(FeqDenoise* denoise);
+
+/**
  * Whether the next voice-model load keeps the low-lag margin: one device
  * block of finished hops instead of four, about 20 ms instead of 50 at
  * 48 kHz in 10 ms blocks. A mic is always low lag (Ivan, 2026-11-20); a

@@ -154,6 +154,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
  *        voices held over its blasts and its score, with the voice model
  *        when the rack asks for it. Older engines receive the rack without
  *        that trailer (ENGINE_DIALOGUE_SINCE).
+ *   1.39 plays on after a sample that is not a number, from another program or
+ *        from a stage of its own, instead of silence until the stream is
+ *        opened again; lets go of a film's voice level after two minutes with
+ *        no voice; and lists Dialogue in its delay on its own. Its setup
+ *        helper stops what hangs from the endpoint builder alone, and puts
+ *        Equalizer APO back into a slot this engine stands in. The app asks
+ *        nothing new of it.
  * ENGINE_STATUS_SINCE stays at 1.1: older status-capable engines still report
  * their health even when the new display connection is unavailable.
  */
@@ -165,8 +172,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #endif
 
 VS_VERSION_INFO VERSIONINFO
-FILEVERSION 1, 38, 0, 0
-PRODUCTVERSION 1, 38, 0, 0
+FILEVERSION 1, 39, 0, 0
+PRODUCTVERSION 1, 39, 0, 0
 FILEFLAGSMASK VS_FFI_FILEFLAGSMASK
 FILEFLAGS 0
 FILEOS VOS_NT_WINDOWS32

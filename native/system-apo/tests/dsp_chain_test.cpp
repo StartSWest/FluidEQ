@@ -711,7 +711,7 @@ void the_whole_path_reports_its_delay_and_game_mode_shortens_it() {
     const FeqChainLatencyParts& rack = parts.rack;
     return rack.eq + rack.restoration + rack.deesser + rack.leveler +
            rack.room + rack.bass_punch + rack.maximizer + rack.headroom +
-           parts.curves + parts.eq_phase + parts.curve_phase +
+           rack.dialogue + parts.curves + parts.eq_phase + parts.curve_phase +
            parts.convolution + parts.guard;
   };
 

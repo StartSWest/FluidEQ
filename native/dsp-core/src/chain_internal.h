@@ -759,6 +759,10 @@ struct FeqChain {
 
   /* ------------------------------------------------------ auto headroom -- */
   FeqPostFilterNormalizer post_normalizer{};
+  /** AUDIO thread: frames still to be silent, see `feq_chain_process`. */
+  uint32_t rest_frames = 0;
+  /** AUDIO thread: frames since the rack last started over, to a second. */
+  uint32_t since_recovery = UINT32_MAX;
   std::vector<FeqTruePeak> post_detectors;
   std::vector<float> post_delay[FEQ_CHAIN_MAX_CHANNELS];
   std::vector<float*> post_delay_pointers;
@@ -867,6 +871,8 @@ void chain_tone_inverse(FeqChain* chain, float* const* channels,
                         uint32_t frames);
 /** A new programme: nothing left to glide from, the rings are emptied too. */
 void chain_tone_restart(FeqChain* chain);
+/** AUDIO thread: the rack started over after a stage of it went bad. */
+void chain_recover(FeqChain* chain);
 /** A handover: the playing curve and its histories go to the chain taking over. */
 void chain_tone_transfer(FeqChain& prepared, FeqChain& previous);
 

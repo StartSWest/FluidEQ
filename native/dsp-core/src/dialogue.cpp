@@ -62,10 +62,14 @@ void settle_ai(FeqDialogue* d) {
 void clear_state(FeqDialogue* d, bool forget) {
   const double anchor = d->state.anchor_db;
   const bool learnt = d->state.learnt;
+  const double known = d->state.known;
+  const uint32_t since_voice = d->state.since_voice;
   d->state = State{};
   if (!forget) {
     d->state.anchor_db = anchor;
     d->state.learnt = learnt;
+    d->state.known = known;
+    d->state.since_voice = since_voice;
   }
   for (auto& line : d->delay) std::fill(line.begin(), line.end(), 0.0f);
   d->delay_at = 0;
@@ -336,6 +340,10 @@ void feq_dialogue_reset(FeqDialogue* d, int forget) {
   if (d == nullptr) return;
   clear_state(d, forget != 0);
   if (d->model != nullptr) feq_denoise_reset(d->model);
+}
+
+void feq_dialogue_restart(FeqDialogue* d) {
+  if (d != nullptr) clear_state(d, true);
 }
 
 void feq_dialogue_block_report(FeqDialogue* d, FeqDialogueReport* out) {

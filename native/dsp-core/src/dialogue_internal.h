@@ -66,6 +66,9 @@ struct Design {
   double a_gain_release = 0.0;
   double a_place = 0.0;
   uint32_t unused_decisions = 0;
+  uint32_t forget_decisions = 0;
+  double a_forget = 0.0;
+  double a_recall = 0.0;
 };
 
 /** A K-weighting pair's histories for one signal. */
@@ -148,6 +151,11 @@ struct State {
   /** The voice's learnt level, K-weighted dB; meaningful once `learnt`. */
   double anchor_db = kFloorDb;
   bool learnt = false;
+  /** How far that level still counts: 1 in a film, 0 once no voice has been
+   * heard for so long that what plays is no film. */
+  double known = 1.0;
+  /** Decisions since a voice last spoke, while something plays. */
+  uint32_t since_voice = 0;
   uint32_t until_decision = 0;
   /** What the report takes. */
   float report_voice = 0.0f;

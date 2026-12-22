@@ -224,10 +224,17 @@ void feq_denoise_reset(FeqDenoise* denoise) {
   if (denoise == nullptr) {
     return;
   }
+  denoise_voice_reset(denoise);
+  feq_denoise_restart(denoise);
+}
+
+void feq_denoise_restart(FeqDenoise* denoise) {
+  if (denoise == nullptr) {
+    return;
+  }
   denoise_spectral_reset(denoise);
   denoise_hum_reset(denoise);
   denoise_click_reset(denoise);
-  denoise_voice_reset(denoise);
   // Isolate's delay line holds the previous stream's audio. Left in place, the
   // first blocks after a seek subtract a bar of the old position from the new
   // one, which is the same defect this delay exists to remove.

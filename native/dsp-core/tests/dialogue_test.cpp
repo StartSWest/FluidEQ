@@ -432,6 +432,65 @@ void reset_keeps_or_forgets() {
   check(forgotten.anchor_db < -100.0, "a new programme forgets it");
 }
 
+/**
+ * A quiet film, then an album on the same open stream: the film's voice is no
+ * measure of the album, and held it 15 dB down for as long as it played.
+ */
+void a_film_is_forgotten() {
+  // Minutes of sound: a rate that holds the voice's band and costs a third.
+  const double rate = 16000.0;
+  const uint32_t block = 160;
+  const FeqDialogueSettings s = on(0.6, 0.8);
+  FeqDialogue* d = feq_dialogue_create(rate, 2, block);
+  feq_dialogue_configure(d, &s);
+  double t = 0.0;
+  Bed bed;
+  std::vector<float> left(block), right(block);
+  float* planes[2] = {left.data(), right.data()};
+  FeqDialogueReport report{};
+  // The deepest hold over `seconds` of the film's voice, or of the album.
+  const auto play = [&](double seconds, bool film) {
+    float deepest = 0.0f;
+    for (size_t at = 0; at < static_cast<size_t>(seconds * 100.0); ++at) {
+      for (uint32_t i = 0; i < block; ++i, t += 1.0 / rate) {
+        // Wound back every 20 s: its vibrato is written for the seconds the
+        // other cases play, and minutes in, it is no voice any more.
+        const double voice =
+            film ? 0.1 * voice_at(std::fmod(t, 20.0)) : 0.0;
+        left[i] = static_cast<float>(voice + (film ? 0.0 : 6.0 * bed.at(t, 0)));
+        right[i] = static_cast<float>(voice + (film ? 0.0 : 6.0 * bed.at(t, 1)));
+      }
+      feq_dialogue_process(d, planes, block);
+      feq_dialogue_block_report(d, &report);
+      deepest = std::min(deepest, report.rest_db);
+    }
+    return deepest;
+  };
+  play(20.0, true);
+  const float learnt = report.anchor_db;
+  play(10.0, false);
+  const float after = play(5.0, false);
+  // A scene without a word, however long, is still that film.
+  play(85.0, false);
+  const float scene = play(5.0, false);
+  play(80.0, false);
+  const float album = play(5.0, false);
+  play(3.0, true);
+  const float back = report.anchor_db;
+  play(1.0, false);
+  const float held = play(1.0, false);
+  feq_dialogue_destroy(d);
+  std::printf("  an album after a quiet film: held %.1f dB, %.1f after a minute "
+              "and a half, %.1f after three; %.1f once the film is back\n",
+              after, scene, album, held);
+  check(learnt > -60.0, "the quiet film's voice is learnt");
+  check(after < -12.0, "control: the album after it is held at the film's level");
+  check(std::fabs(scene - after) < 0.5, "and a wordless scene is held as before");
+  check(album > -6.5, "with no voice for minutes only the guess holds it");
+  check(std::fabs(back - learnt) < 3.0, "the film's voice was not lost");
+  check(held < -12.0, "and holds again as soon as it is back");
+}
+
 /** A handover mid-film plays on as if nothing happened. */
 void transfer_carries_on() {
   const double rate = 48000.0;
@@ -524,6 +583,7 @@ int main() {
   the_content_changes_while_playing();
   isolate_is_the_voice();
   reset_keeps_or_forgets();
+  a_film_is_forgotten();
   transfer_carries_on();
   the_rack_runs_it();
   return feq_test::finish();

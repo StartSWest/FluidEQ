@@ -115,7 +115,7 @@ Graph::Graph(const Chain& chain, uint32_t sample_rate, uint32_t channels,
   const char* const names[FEQ_CHAIN_STAGE_BITS] = {"leveler", "restoration",
       "exciter", "bassForge", "linearEq", "bassPunch", "room", "dimension",
       "maximizer", "headroom", "master", "deEsser", "footsteps", "knobEq",
-      "dynamics"};
+      "dynamics", "dialogue"};
   for (uint32_t stage = 0; stage < FEQ_CHAIN_STAGE_BITS; ++stage) {
     if ((rack_active_ & (1u << stage)) != 0u) active_stages_.emplace_back(names[stage]);
   }

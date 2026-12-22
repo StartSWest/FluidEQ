@@ -481,7 +481,7 @@ const processingLatencyOf = (view: DataView): IEngineLatency | undefined => {
   ];
   // The bits of `feq_chain_active_stages`: the De-esser's and Footsteps'
   // appended, then the Knob EQ's and Dynamics', which add no delay and are
-  // listed for being on.
+  // listed for being on, then Dialogue's.
   const active: TLatencyStage[] = [
     'leveler',
     'restoration',
@@ -498,12 +498,22 @@ const processingLatencyOf = (view: DataView): IEngineLatency | undefined => {
     'footsteps',
     'knobEq',
     'dynamics',
+    'dialogue',
   ];
-  const mask = view.getUint32(148, true);
-  const counts = delayed.map((stage, index) => ({
-    stage,
-    frames: view.getUint32(116 + index * 4, true),
-  }));
+  // The bits in the lower half; Dialogue's own delay in the upper, the frame
+  // having no word left for it.
+  const word = view.getUint32(148, true);
+  const mask = word % 0x10000;
+  const counts = [
+    ...delayed.map((stage, index) => ({
+      stage,
+      frames: view.getUint32(116 + index * 4, true),
+    })),
+    {
+      stage: 'dialogue' as TLatencyStage,
+      frames: Math.floor(word / 0x10000),
+    },
+  ];
   if (counts.reduce((sum, part) => sum + part.frames, 0) !== frames) {
     return undefined;
   }

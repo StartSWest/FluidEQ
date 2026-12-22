@@ -32,10 +32,15 @@ enum class RefusedValues { None, Single, Legacy };
  * `own_record` is the record of an output's own effects somebody switched
  * off (`output_effects.h`), or null: only with it may a vendor's value be
  * removed or put back, and only as the record has it.
+ *
+ * `first_found` is the record of what the output had before this engine, or
+ * before Equalizer APO was switched off, or null: only with it may ours give
+ * way to Equalizer APO's own class id, and only where the record has it.
  */
 RefusedValues refused_value_change(const FxValues& before,
                                    const FxValues& after,
-                                   const FxValues* own_record);
+                                   const FxValues* own_record,
+                                   const FxValues* first_found = nullptr);
 
 }  // namespace fluideq_engine::setup
 
