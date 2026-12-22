@@ -33,6 +33,8 @@ import {
  */
 
 const MAX_STRIP_LAYERS = 12;
+/** What repeats between a plate's ends: a sliver, by the million. */
+const LEAST_BETWEEN = 2;
 
 type TPictures = Record<string, string>;
 
@@ -187,7 +189,7 @@ const readPlate = (
   });
   return picture === undefined ||
     !numbers ||
-    numbers.left + numbers.right >= numbers.width
+    numbers.width - numbers.left - numbers.right < LEAST_BETWEEN
     ? undefined
     : {
         kind: 'plate',

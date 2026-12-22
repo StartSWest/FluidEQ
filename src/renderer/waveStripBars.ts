@@ -30,7 +30,11 @@ const paintBars = (stage: IStage, bars: IStripBars) => {
     return;
   }
   const room = width - bars.inset * 2;
-  const count = Math.max(1, Math.round(room / bars.pitch));
+  if (room <= 0) {
+    return;
+  }
+  // Never closer than two device pixels, where bars are a grey and no bars.
+  const count = Math.max(1, Math.round(room / Math.max(bars.pitch, pixel * 2)));
   const pitch = room / count;
   const across = picture.width / frames;
   const perUnit = picture.height / tall;

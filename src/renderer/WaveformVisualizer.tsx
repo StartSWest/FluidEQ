@@ -98,6 +98,7 @@ import { rainbowGradientStops, useRainbowStops } from './utils/rainbowPalette';
 import paintFlatMeter from './waveformFlatPaint';
 import paintWaveArt from './waveformArt';
 import paintWaveStrip from './waveformStrip';
+import { drawableStrip } from './waveStripPictures';
 import { advanceStrip, createStripState } from './waveStripReading';
 import { watchArtImages } from './store/artImages';
 import { BODY_TINT, LIGHT_BODY_TINT } from './waveformFlatKit';
@@ -610,8 +611,9 @@ const WaveformVisualizer = ({ overlay }: IWaveformVisualizerProps) => {
     // last 8px of a 28px stage (Ivan, 2026-12-16, Bauhaus's wave a thin
     // strip with the music playing: "fix the height").
     const wornWaveNow = wornWaveRef.current;
-    if (wornWaveNow?.recipe.strip || wornWaveNow?.recipe.art) {
-      const { strip, art } = wornWaveNow.recipe;
+    const strip = wornWaveNow && drawableStrip(wornWaveNow);
+    if (wornWaveNow && (strip || wornWaveNow.recipe.art)) {
+      const { art } = wornWaveNow.recipe;
       const meterTop = FULL_HEIGHT_STYLES.has(styleRef.current)
         ? pane.y + sizeRef.current.meterOffset
         : pane.y;

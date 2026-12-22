@@ -68,8 +68,15 @@ export const panelSize = (
 export const sceneSizeAhead = (scale: number, settles: number): number =>
   settles / scale;
 
-/** The pixel's own place given to a hash: the grain that hides banding. */
-const PIXEL_GRAIN = /\w*(?:hash|noise|rand|dither)\w*\s*\(\s*gl_FragCoord\b/gi;
+/**
+ * The pixel's own place given to a hash: the grain that hides banding. Found
+ * by the end of the name, with every run bounded: a world's text holds its
+ * models, whose letters run on by the thousand, and a pattern that begins
+ * with any run of them reads each run once for every letter in it (32 KB of
+ * one letter: 1.8 s).
+ */
+const PIXEL_GRAIN =
+  /(?:hash|noise|rand|dither)\w{0,64}\s{0,64}\(\s{0,64}gl_FragCoord\b/gi;
 
 /**
  * Whether a scene finds its place in the picture from the pixel it is on, and

@@ -86,7 +86,9 @@ const paintLine = (stage: IStage, drawn: IStripLine) => {
   context.lineWidth = drawn.width;
   context.lineJoin = 'round';
   context.lineCap = drawn.dash ? 'butt' : 'round';
-  context.setLineDash(drawn.dash ?? []);
+  context.setLineDash(
+    (drawn.dash ?? []).map((run) => Math.max(run, stage.pixel)),
+  );
   context.beginPath();
   for (let index = 0; index <= steps; index += 1) {
     const x = drawn.inset + ((end - drawn.inset) * index) / steps;

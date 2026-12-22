@@ -35,6 +35,17 @@ describe('the size a scene is told of', () => {
     expect(sizeAheadFor(false, undefined)).toBe(1);
   });
 
+  it('is known at once of a source with a long run of letters', () => {
+    // A world's models are base64, and a megabyte of one letter is a second
+    // and a half for every 32 KB to a pattern that begins with any run.
+    const began = performance.now();
+    expect(placesByPixel('A'.repeat(1024 * 1024))).toBe(false);
+    expect(placesByPixel(`${'hash'.repeat(4096)}(gl_FragCoord.xy)`)).toBe(
+      false,
+    );
+    expect(performance.now() - began).toBeLessThan(2000);
+  });
+
   it.each([
     ['nothing of the pixel', 'vec4 sceneColour(vec2 uv) {}', false],
     ['its place', 'vec2 uv = gl_FragCoord.xy / uResolution;', true],
