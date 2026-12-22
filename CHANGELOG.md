@@ -58,8 +58,9 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
 - **The DSP page's bar stays on one line** at every width, and is never
   drawn on two first. The page no longer goes blank in a window 1600 pixels
   wide.
-- **Themes switch in one step.** A light theme changes its grounds and its
-  words together, and the side bar's controls scroll under the pane's head.
+- **Themes switch in one step, and sooner.** A light theme changes its grounds
+  and its words together, the window stops for less time while a theme goes on,
+  and the side bar's controls scroll under the pane's head.
 - **Dialogs are as large as their words** in every language.
 - **Help's EQ pictures fill the graph** from its left edge, as the window
   does.
@@ -106,6 +107,9 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   on the window and on its dialogs, and give the pet something to wear. On
   Windows its lights can stand outside the window as well. They stay still
   when Windows is set to show less motion.
+- **Blued Steel, drawn anew.** The theme FluidEQ opens with has a graph and an
+  output meter of its own, for everybody, and its graph asks less of the
+  computer's graphics than the one before.
 - **Christmas on Blued Steel.** From 1 December to 6 January, the theme
   FluidEQ opens with hangs lights over the window, on the EQ's graph and on
   every dialog, and the pet wears a hat. **Seasonal decorations** in the main
