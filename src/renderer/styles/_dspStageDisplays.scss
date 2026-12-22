@@ -218,4 +218,15 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 @container stage-pane (max-height: #{$bp-short-height}) {
   @include low-pictures;
+
+  // Its two rows of sections, whole under the page's notice.
+  #dsp-exciter:not([data-plan]) {
+    .dsp-exciter-canvas.dsp-exciter-canvas {
+      height: 100px;
+    }
+
+    .dsp-exciter-global-row {
+      padding-top: 7px;
+    }
+  }
 }

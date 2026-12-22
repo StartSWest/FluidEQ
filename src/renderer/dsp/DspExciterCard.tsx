@@ -79,7 +79,7 @@ const DspExciterCard = ({
       onToggle={onToggle}
       beforePower={
         <div
-          className="dsp-exciter-isolate"
+          className="dsp-monitor-isolate"
           title={
             exciter.isolate
               ? t('dsp.exciter.isolateOn')
@@ -87,7 +87,7 @@ const DspExciterCard = ({
           }
         >
           <span
-            className={`dsp-exciter-isolate-label${
+            className={`dsp-monitor-isolate-label${
               exciter.isolate ? ' is-on' : ''
             }`}
             aria-hidden="true"

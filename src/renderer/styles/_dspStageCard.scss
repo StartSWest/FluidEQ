@@ -187,11 +187,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
   }
 }
 
-// The Exciter's two, in its own bar, as the Equaliser's six: at 150 % the
-// second of them fell under the first and took a row of the page.
 #{$stage}
   .dsp-card-header
-  :is(.dsp-eq-settings, .dsp-exciter-bar)
+  .dsp-eq-settings
   .dsp-eq-preset:not(.dsp-eq-preset-first) {
   flex-flow: column nowrap;
   align-items: center;

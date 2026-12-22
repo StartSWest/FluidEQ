@@ -455,33 +455,6 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   min-width: 0;
 }
 
-// Two groups of a bar that wrap as one, so the last of them is never left on
-// a line by itself: the Exciter's Save stood alone under its Oversampling in
-// French at a 1080p window. Spaced and ruled as the bar's own groups are.
-.dsp-eq-bar-unit {
-  display: flex;
-  align-items: center;
-  gap: inherit;
-  column-rule: inherit;
-  min-width: 0;
-}
-
-// The Exciter's Preset, Applies to, Oversampling and Save on one line beside
-// Isolate and On, down to a laptop's 1700px window: there the line needed
-// 788px of the 737 it had, and Oversampling fell under the rest by itself
-// (Ivan, 2026-10-15: "we need both on top"). The picker gives up 50px — a
-// preset's name truncates in it, the list shows it whole — and the groups
-// stand 12px apart instead of 16. Above the shared sizes' own picker floor and
-// bar gap (`_dspEqSizes.scss`), which come later in the sheet.
-.dsp-eq-bar.dsp-exciter-bar {
-  column-gap: 12px;
-
-  .dsp-eq-preset-first .rich-pick__trigger {
-    width: 140px;
-    min-width: 140px;
-  }
-}
-
 // The glyph on a preset-row button. Sized to the text beside it rather than to
 // a grid, so the pair reads as one word with a picture in front of it.
 .dsp-bar-icon {
@@ -824,12 +797,6 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   border-right: 1px solid color-mix(in srgb, $edge-tint 10%, transparent);
 }
 
-.dsp-exciter-isolate {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-}
-
 .dsp-monitor-isolate {
   display: flex;
   align-items: center;
@@ -841,7 +808,6 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 // full strength when on — not spaced capitals turning cyan beside a switch
 // that is already cyan (Ivan, 2026-09-26: "the On and all that make it more
 // like the other text").
-.dsp-exciter-isolate-label,
 .dsp-monitor-isolate-label,
 .dsp-card-power-label {
   color: $text-faint;

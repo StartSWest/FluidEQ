@@ -100,14 +100,7 @@ describe('DSP processor headers', () => {
         header.querySelector(':scope > .dsp-eq-bar')?.children ?? [],
       );
       expect(groups.length).toBeGreaterThan(0);
-      // A unit is two groups kept on one line when the bar wraps
-      // (`.dsp-eq-bar-unit`); what it holds answers to the same rule.
-      const flat = groups.flatMap((group) =>
-        group.classList.contains('dsp-eq-bar-unit')
-          ? Array.from(group.children)
-          : [group],
-      );
-      flat.forEach((group) => {
+      groups.forEach((group) => {
         expect(
           ['dsp-eq-preset', 'dsp-eq-transfer', 'dsp-eq-rack'].some((kind) =>
             group.classList.contains(kind),
@@ -115,6 +108,27 @@ describe('DSP processor headers', () => {
         ).toBe(true);
       });
     });
+  });
+
+  /**
+   * In the bar the second of them and Save fell to a row of their own beside a
+   * skin's wide name plate, or with "Bypassed" for "On" (Ivan, 2026-12-22: "so
+   * is one line").
+   */
+  it('stands the Exciter’s two settings on a line of their own, as the Equaliser’s', () => {
+    const { container } = renderPanel();
+    const header = openPage(container, 'Exciter', 'dsp-exciter');
+    const toolbar = header.querySelector(':scope > .dsp-eq-bar') as HTMLElement;
+    const settings = header.querySelector(
+      ':scope > .dsp-eq-settings',
+    ) as HTMLElement;
+    ['Applies to', 'Oversampling'].forEach((name) => {
+      expect(within(settings).getByRole('radiogroup', { name })).toBeVisible();
+      expect(within(toolbar).queryByRole('radiogroup', { name })).toBeNull();
+    });
+    expect(
+      within(toolbar).getByRole('button', { name: 'Save' }),
+    ).toBeInTheDocument();
   });
 
   it('POSITIVE CONTROL: puts Reset inside the toolbar it belongs to', () => {

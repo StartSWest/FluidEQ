@@ -46,6 +46,12 @@ $dsp-bar-pin-inset: 14px;
 // the stage's, with no rule between them.
 .dsp-studio__main {
   gap: 22px;
+
+  // A notice is about the stage under it, and stands near it: with the page's
+  // whole gap a stage on a 2K screen at 150 % was cut at the fold.
+  &:has(> .dsp-header-notices > *) {
+    gap: 10px;
+  }
 }
 
 // *** A stage's actions: the Library bar's squares **************************
