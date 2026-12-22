@@ -5,7 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { useEffect, useMemo, useState } from 'react';
-import type { ISceneAudio } from '../audio/SceneAudioContext';
+import { unchangingFrames, type ISceneAudio } from '../audio/SceneAudioContext';
 import { reportError } from '../utils/logger';
 import createPublishDemoAudio from './publishDemoAudio';
 
@@ -15,8 +15,7 @@ const nothing = () => undefined;
 
 /** Before the demo has started, or where it could not. */
 const SILENT: ISceneAudio = {
-  points: [],
-  waveform: [],
+  frames: unchangingFrames({ points: [], waveform: [] }),
   isPaused: true,
   readFrame: nothing,
 };
@@ -79,8 +78,7 @@ export default function usePublishSignal(): IPublishSignal {
         ? {
             // The demo's own arrays, filled in place by `readFrame`: never
             // empty, so the runner wakes a scene that had come to rest.
-            points: demo.points,
-            waveform: demo.waveform,
+            frames: unchangingFrames(demo),
             isPaused: false,
             readFrame: demo.readFrame,
           }

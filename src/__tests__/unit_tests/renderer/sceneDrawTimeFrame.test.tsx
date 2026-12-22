@@ -32,7 +32,10 @@ const SILENT = -120;
  */
 const FIRST_HEARD = 0.55;
 
-let mockReactPoints = flat(SILENT);
+let mockPublished = flat(SILENT);
+/** Tells whoever listens to the frames that there is a new one. */
+let mockTell: (() => void) | undefined;
+const mockKick = jest.fn();
 let mockFresh:
   { points: { x: number; y: number }[]; waveform: number[] } | undefined;
 const mockDraw = jest.fn();
@@ -48,8 +51,13 @@ let mockFrameCallback: ((elapsedMs: number) => boolean) | undefined;
 // graph fills from the capture and a desktop background from its own relay.
 jest.mock('../../../renderer/audio/SceneAudioContext', () => ({
   useSceneAudio: () => ({
-    points: mockReactPoints,
-    waveform: [],
+    frames: {
+      read: () => ({ points: mockPublished, waveform: [] }),
+      subscribe: (listener: () => void) => {
+        mockTell = listener;
+        return () => undefined;
+      },
+    },
     isPaused: false,
     readFrame: () => mockFresh,
   }),
@@ -58,7 +66,7 @@ jest.mock('../../../renderer/utils/useSmoothFrames', () => ({
   __esModule: true,
   default: (onFrame: (elapsedMs: number) => boolean) => {
     mockFrameCallback = onFrame;
-    return jest.fn();
+    return mockKick;
   },
 }));
 jest.mock('../../../renderer/graph/sceneWorkerClient', () => ({
@@ -171,7 +179,7 @@ const drawBass = () => {
 
 beforeEach(() => {
   jest.clearAllMocks();
-  mockReactPoints = flat(SILENT);
+  mockPublished = flat(SILENT);
   mockLoadResult = { kind: 'ready', rebuilt: true };
   mockFresh = undefined;
   // jsdom lays nothing out, and a scene with no box on screen draws nothing.
@@ -195,7 +203,7 @@ describe('a scene frame', () => {
   it('is drawn from the music as it is when the frame is drawn', async () => {
     await renderLoaded();
     expect(drawBass()).toBe(0);
-    // The React frame still says silence; the draw-time read says music.
+    // The published frame still says silence; the draw-time read says music.
     mockFresh = { points: flat(20), waveform: [] };
     expect(drawBass()).toBeCloseTo(FIRST_HEARD, 3);
   });
@@ -223,10 +231,23 @@ describe('a scene frame', () => {
     mockDraw.mockReset();
   });
 
+  // Nothing re-renders for a frame any more: a loop that had come to rest in
+  // silence starts again because the runner listens to the frames itself.
+  it('wakes a resting loop when music is published, and not for silence', async () => {
+    mockPublished = [];
+    await renderLoaded();
+    mockKick.mockClear();
+    mockTell?.();
+    expect(mockKick).not.toHaveBeenCalled();
+    mockPublished = flat(20);
+    mockTell?.();
+    expect(mockKick).toHaveBeenCalledTimes(1);
+  });
+
   it('falls back to the published frame when there is no live read', async () => {
     // Positive control for the test above: with nothing read at draw time the
-    // same loop draws the React frame, loud as it is.
-    mockReactPoints = flat(20);
+    // same loop draws the published frame, loud as it is.
+    mockPublished = flat(20);
     await renderLoaded();
     expect(drawBass()).toBeCloseTo(FIRST_HEARD, 3);
   });

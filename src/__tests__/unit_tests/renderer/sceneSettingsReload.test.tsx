@@ -27,8 +27,10 @@ jest.mock('../../../renderer/plus/galleryStore', () => ({
 // graph fills from the capture and a desktop background from its own relay.
 jest.mock('../../../renderer/audio/SceneAudioContext', () => ({
   useSceneAudio: () => ({
-    points: [],
-    waveform: [],
+    frames: {
+      read: () => ({ points: [], waveform: [] }),
+      subscribe: () => () => undefined,
+    },
     isPaused: false,
     readFrame: () => undefined,
   }),

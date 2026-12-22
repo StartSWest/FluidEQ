@@ -79,6 +79,10 @@ import { getGraphAnalyserSlope } from '../utils/graphScaleSettings';
 export type { ISceneRunnerOptions, ISceneSource } from './sceneRunnerTypes';
 export type { ISceneTuning } from './sceneTuner';
 
+/** What a paused window hears. */
+const SILENCE = { points: NO_POINTS, waveform: NO_WAVEFORM };
+const hearSilence = () => SILENCE;
+
 /**
  * The least time to leave between frames, for every surface a scene is drawn
  * on — the graph, the amp, the Studio's stage, the desktop: the listener's
@@ -199,7 +203,7 @@ export default function useSceneRunner({
   probe,
   adopt,
 }: ISceneRunnerOptions): RefObject<HTMLDivElement | null> {
-  const { points, waveform, isPaused, readFrame } = useSceneAudio();
+  const { frames, isPaused, readFrame } = useSceneAudio();
   // The listener's frame rate and quality, from this window's store unless
   // the page was handed main's copy (the desktop).
   const storedPerformance = useScenePerformance();
@@ -356,10 +360,9 @@ export default function useSceneRunner({
    * window, for a scene that had been running whole seconds before.
    */
   const ladderProgramRef = useRef<string | undefined>(undefined);
-  const pointsRef = useRef(points);
-  pointsRef.current = isPaused ? NO_POINTS : points;
-  const waveformSamplesRef = useRef(waveform);
-  waveformSamplesRef.current = isPaused ? NO_WAVEFORM : waveform;
+  /** The music as last published, for a frame `readFrame` has none for. */
+  const publishedRef = useRef(frames.read);
+  publishedRef.current = isPaused ? hearSilence : frames.read;
   const readFrameRef = useRef(readFrame);
   readFrameRef.current = readFrame;
   const interactionRef = useRef(interaction);
@@ -378,8 +381,6 @@ export default function useSceneRunner({
   // the setting can change while a scene is playing.
   const motionRef = useRef(1);
   motionRef.current = useSceneMotionSpeed();
-
-  const playing = !isPaused && points.length > 0;
 
   const setWaiting = useCallback((waiting: boolean) => {
     if (waitingRef.current !== waiting) {
@@ -446,12 +447,10 @@ export default function useSceneRunner({
       const intervalMs = cadenceRef.current.intervalMs();
       // The music as it is at this frame, not at the pump's last tick, which
       // was 16 ms stale at the median. Paused, sent from another PC or not
-      // capturing, it answers nothing and the React frame stands.
+      // capturing, it answers nothing and the frame last published stands.
       const fresh = readFrameRef.current();
-      const currentPoints = fresh ? fresh.points : pointsRef.current;
-      const currentWaveform = fresh
-        ? fresh.waveform
-        : waveformSamplesRef.current;
+      const { points: currentPoints, waveform: currentWaveform } =
+        fresh ?? publishedRef.current();
       const isPlaying = currentPoints.length > 0;
       // The viewer's hand, read on the real clock: a drag glides and a tap
       // ages at the speed the hand moved, not at a reduced-motion quarter.
@@ -1473,15 +1472,20 @@ export default function useSceneRunner({
 
   // Audio can wake a ready scene, but cannot restart hidden rendering.
   useEffect(() => {
-    if (
-      playing &&
-      visibleRef.current &&
-      !asleepRef.current &&
-      !document.hidden
-    ) {
-      start();
-    }
-  }, [playing, start, points]);
+    const wake = () => {
+      if (
+        !isPaused &&
+        frames.read().points.length > 0 &&
+        visibleRef.current &&
+        !asleepRef.current &&
+        !document.hidden
+      ) {
+        start();
+      }
+    };
+    wake();
+    return frames.subscribe(wake);
+  }, [frames, isPaused, start]);
 
   // Woken: the loop stopped itself on the frame that found the scene asleep,
   // and nothing else will start it again.

@@ -1,9 +1,21 @@
 import { createContext, useContext } from 'react';
 import type { ILiveFrame } from '../graph/liveFrameReader';
+import type { IReadableStore } from '../utils/useStoreSelector';
 
+type TSceneFrame = Pick<ILiveFrame, 'points' | 'waveform'>;
+
+/**
+ * What a scene hears. Its identity changes when the music comes from
+ * somewhere else, never with a frame of it: the frames are a store. They were
+ * two values of this context, so each one, thirty a second, had React go
+ * through the whole window looking for a scene to tell - with none open, and
+ * into the pages asleep behind the compact player, whose graph it drew again
+ * for nobody (measured 2026-12-22: 61 changes a second there, 30 of them
+ * this).
+ */
 export interface ISceneAudio {
-  points: ILiveFrame['points'];
-  waveform: ILiveFrame['waveform'];
+  /** The frames as they are published, for when `readFrame` has none. */
+  frames: IReadableStore<TSceneFrame>;
   isPaused: boolean;
   /**
    * The music as it is now. `stereo` wherever the capture it comes from is
@@ -21,6 +33,14 @@ export interface ISceneAudio {
         })
     | undefined;
 }
+
+/** Frames that are always these: a demo song's, which it fills in place. */
+export const unchangingFrames = (
+  frame: TSceneFrame,
+): ISceneAudio['frames'] => ({
+  read: () => frame,
+  subscribe: () => () => undefined,
+});
 
 const SceneAudioContext = createContext<ISceneAudio | undefined>(undefined);
 export const SceneAudioProvider = SceneAudioContext.Provider;
