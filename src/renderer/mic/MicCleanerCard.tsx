@@ -99,6 +99,7 @@ const MicCleanerCard = ({
       <div className="dsp-band mic-cleaner__band">
         <div className="mic-cleaner__row">
           <Dial
+            place="micCleaner.voice.strength"
             labelKey="mic.cleaner.strength"
             value={denoise.voice.amount * 100}
             defaultValue={100}

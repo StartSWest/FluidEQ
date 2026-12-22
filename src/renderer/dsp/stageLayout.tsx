@@ -7,7 +7,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import {
   createContext,
   CSSProperties,
-  RefObject,
   useContext,
   useLayoutEffect,
   useMemo,
@@ -50,12 +49,15 @@ const StageLayoutContext = createContext<IStageArrangement | undefined>(
 
 export const StageLayoutProvider = StageLayoutContext.Provider;
 
-/** `dsp-de-esser` → `deEsser`: a stage's card is named after its stage. */
+/**
+ * `dsp-de-esser` → `deEsser`, `mic-low-cut` → `micLowCut`: a stage's card
+ * is named after its stage, a stage the microphone alone has by its page too.
+ */
 export const stageOfCard = (id: string): TPlacedStage | undefined => {
   const name = id
     .replace(/^dsp-/, '')
     .replace(/-([a-z])/g, (_, letter: string) => letter.toUpperCase());
-  return id.startsWith('dsp-') && isPlacedStage(name) ? name : undefined;
+  return isPlacedStage(name) ? name : undefined;
 };
 
 /** A stage that keeps its own dials takes the rest of the arrangement alone. */
@@ -88,12 +90,11 @@ const NEEDLES_FROM = 640;
  * never first seen as a dial; with none asked for, nothing is measured.
  */
 export const useNeedles = (
-  body: RefObject<HTMLElement | null>,
+  element: HTMLElement | null,
   isAsked: boolean,
 ): boolean => {
   const [isWide, setIsWide] = useState(false);
   useLayoutEffect(() => {
-    const element = body.current;
     if (!element || !isAsked) {
       return undefined;
     }
@@ -102,7 +103,7 @@ export const useNeedles = (
     const observer = new ResizeObserver(look);
     observer.observe(element);
     return () => observer.disconnect();
-  }, [body, isAsked]);
+  }, [element, isAsked]);
   return isAsked && isWide;
 };
 

@@ -375,30 +375,33 @@ const DspPhaseMeter = () => {
        * it. That was a frame and a measurement sixty times a second on a page
        * with nothing playing; the registration is what re-arms it now.
        */
-      const loop = startGraphLoop(() => {
-        const box = measure(view === 'scope' && !isFirstFrame);
-        if (box) {
-          isFirstFrame = false;
-        }
-        // Nothing to report on, or nowhere to draw it yet: the observer asks
-        // again when a box arrives, and the engine when it starts publishing.
-        if (!box || !readDspAnalyser('eq')) {
-          return;
-        }
-        if (view === 'scope') {
-          drawScope(context, box);
-        } else {
-          // Slow enough to be read at a glance. The figure it is drawing moves
-          // twenty-three times a second and a needle that followed it exactly
-          // would be a blur — an analogue meter has mass for the same reason.
-          const now = performance.now();
-          shown +=
-            (readDspCorrelation() - shown) *
-            getEaseFactor(now - swungAt, NEEDLE_HALF_LIFE_MS);
-          swungAt = now;
-          drawDial(box, shown);
-        }
-      });
+      const loop = startGraphLoop(
+        () => {
+          const box = measure(view === 'scope' && !isFirstFrame);
+          if (box) {
+            isFirstFrame = false;
+          }
+          // Nothing to report on, or nowhere to draw it yet: the observer asks
+          // again when a box arrives, and the engine when it starts publishing.
+          if (!box || !readDspAnalyser('eq')) {
+            return;
+          }
+          if (view === 'scope') {
+            drawScope(context, box);
+          } else {
+            // Slow enough to be read at a glance. The figure it is drawing moves
+            // twenty-three times a second and a needle that followed it exactly
+            // would be a blur — an analogue meter has mass for the same reason.
+            const now = performance.now();
+            shown +=
+              (readDspCorrelation() - shown) *
+              getEaseFactor(now - swungAt, NEEDLE_HALF_LIFE_MS);
+            swungAt = now;
+            drawDial(box, shown);
+          }
+        },
+        { canvas: () => canvas },
+      );
       redraw = loop.schedule;
       stop = loop.stop;
     }

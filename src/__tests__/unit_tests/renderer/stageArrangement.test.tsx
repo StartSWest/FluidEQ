@@ -21,6 +21,11 @@ import {
   type TPlacedStage,
 } from 'common/stagePlaces';
 import DspStageCards from 'renderer/dsp/DspStageCards';
+import MicCleanerCard from 'renderer/mic/MicCleanerCard';
+import MicLevelCard from 'renderer/mic/MicLevelCard';
+import MicReverbCard from 'renderer/mic/MicReverbCard';
+import { MicGateCard, MicLowCutCard } from 'renderer/mic/MicVoiceCards';
+import { VOICE_DEFAULTS } from 'common/dsp/voiceStage';
 import {
   keepOwnStageLayout,
   setWornStageLayout,
@@ -39,7 +44,10 @@ const ROOM_LIVE = { state: 'off' } as unknown as IRoomLive;
 
 const onPatch = jest.fn();
 
-const page = (section: TPlacedStage, settings: IDspSettings = DSP_DEFAULTS) =>
+/** The rack's stages; the microphone's own have cards of their own. */
+type TRackStage = Exclude<TPlacedStage, `mic${string}`>;
+
+const page = (section: TRackStage, settings: IDspSettings = DSP_DEFAULTS) =>
   render(
     <FluidEqProviderWrapper
       value={{ ...defaultFluidEqContext, isEnabled: true }}
@@ -61,7 +69,7 @@ const placesOn = (container: HTMLElement) =>
   );
 
 /** The pages that show every dial they have at once. */
-const WHOLE: TPlacedStage[] = [
+const WHOLE: TRackStage[] = [
   'normalizer',
   'denoise',
   'deEsser',
@@ -76,6 +84,67 @@ const WHOLE: TPlacedStage[] = [
   'master',
   'crossfade',
   'footsteps',
+];
+
+const nothing = jest.fn();
+const unheard = { current: undefined };
+
+/** The microphone's own cards, by their stage's name. */
+const MIC: [TPlacedStage, React.ReactElement][] = [
+  [
+    'micLowCut',
+    <MicLowCutCard
+      key="low-cut"
+      voice={VOICE_DEFAULTS}
+      kept={undefined}
+      live={false}
+      onPatch={nothing}
+      onCommit={nothing}
+      onSwitch={nothing}
+    />,
+  ],
+  [
+    'micGate',
+    <MicGateCard
+      key="gate"
+      voice={VOICE_DEFAULTS}
+      latest={unheard}
+      live={false}
+      onPatch={nothing}
+      onCommit={nothing}
+    />,
+  ],
+  [
+    'micLevel',
+    <MicLevelCard
+      key="level"
+      voice={VOICE_DEFAULTS}
+      latest={unheard}
+      live={false}
+      onPatch={nothing}
+      onCommit={nothing}
+    />,
+  ],
+  [
+    'micCleaner',
+    <MicCleanerCard
+      key="cleaner"
+      settings={DSP_DEFAULTS}
+      latest={unheard}
+      live={false}
+      onPatch={nothing}
+      onCommit={nothing}
+    />,
+  ],
+  [
+    'micReverb',
+    <MicReverbCard
+      key="reverb"
+      reverb={undefined}
+      onPatch={nothing}
+      onCommit={nothing}
+    />,
+  ],
 ];
 
 const DESK: IRackLayout = {
@@ -104,6 +173,21 @@ describe('What a stage’s page holds', () => {
     },
   );
 
+  it.each(MIC)(
+    '%s: the same of the microphone’s own cards, arranged as the rack’s are',
+    (stage, card) => {
+      const { container } = render(card);
+      expect(placesOn(container)).toEqual(placesOf(stage));
+      expect(container.querySelector('[data-plan]')).toBeNull();
+      act(() => setWornStageLayout(DESK));
+      expect(container.querySelector('.dsp-card')).toHaveAttribute(
+        'data-plan',
+        'strips',
+      );
+      expect(placesOn(container)).toEqual(placesOf(stage));
+    },
+  );
+
   it('every place in the list is on some page, the ones a page shows by turns included', () => {
     const folder = path.join(process.cwd(), 'src/renderer/dsp');
     const sources = readdirSync(folder)
@@ -114,7 +198,11 @@ describe('What a stage’s page holds', () => {
       [...sources.matchAll(/place="([^"]+)"/g)].map(([, place]) => place),
     );
     const byTurns = (Object.keys(STAGE_PLACES) as TPlacedStage[])
-      .filter((stage) => !WHOLE.includes(stage))
+      .filter(
+        (stage) =>
+          !WHOLE.some((name) => name === stage) &&
+          !MIC.some(([name]) => name === stage),
+      )
       .flatMap(placesOf);
     expect(byTurns.filter((place) => !said.has(place))).toEqual([]);
   });
@@ -132,6 +220,51 @@ describe('What a stage’s page holds', () => {
   it('knows a stage from a name that is none', () => {
     expect(isPlacedStage('exciter')).toBe(true);
     expect(isPlacedStage('toString')).toBe(false);
+  });
+});
+
+describe('What is laid over a card', () => {
+  /**
+   * jsdom lays nothing out: each module where its place in the page says, and
+   * everything else with no size, as jsdom has it.
+   */
+  const laidOut = () =>
+    jest
+      .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+      .mockImplementation(function rect(this: HTMLElement) {
+        const at = [...document.querySelectorAll('.dsp-band')].indexOf(this);
+        const [left, width, height] = at < 0 ? [0, 0, 0] : [at * 180, 170, 300];
+        const box = {
+          x: left,
+          y: 0,
+          left,
+          top: 0,
+          width,
+          height,
+          right: left + width,
+          bottom: height,
+        };
+        return { ...box, toJSON: () => box };
+      });
+
+  it('hangs the cables on a page opened with them, and none on a page with no path', () => {
+    const rects = laidOut();
+    act(() =>
+      setWornStageLayout({
+        plan: 'panels',
+        cables: { colours: ['#e5333f', '#2b67d8'], sag: 0.4 },
+      }),
+    );
+    // Opened with the skin already on: the card's body is not there yet when
+    // its children are first laid.
+    const opened = page('exciter');
+    expect(
+      opened.container.querySelectorAll('.stage-cables .is-cable'),
+    ).toHaveLength(STAGE_PLACES.exciter.flow.length);
+    opened.unmount();
+    const other = page('maximizer');
+    expect(other.container.querySelector('.stage-cables')).toBeNull();
+    rects.mockRestore();
   });
 });
 

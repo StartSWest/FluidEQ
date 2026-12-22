@@ -353,7 +353,11 @@ $environment-ink: list.nth($lagoon, 1);
 // white, and the voice's lamp fills in the star's deep gold (`$ink-star`),
 // where the neon yellow was 1.2:1 against its track. A dark window keeps
 // every rule above as it is.
-:root[data-window-ink='dark'] {
+//
+// And on a DSP skin that says which side its plate is (`_dspStageSides.scss`),
+// whichever window it stands in: these are made from the inks' own tokens,
+// which the plate has as its side has them.
+:root:is([data-window-ink='dark'], [data-rack-plate-side]) {
   .dsp-footsteps-status .is-calm,
   .dsp-footsteps-reach.is-calm,
   .dsp-footsteps-engine > p {

@@ -260,12 +260,21 @@ $units: planned(units);
 @container dsp-card (max-width: #{$bp-md}) {
   #{$units} #{$deck} #{$dial}:not(:has(.knob--track)) {
     display: flex;
+    flex-direction: column;
+    align-items: center;
 
     .knob-readout {
       display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .knob-readout__value {
+      align-self: center;
     }
 
     .labelled-knob__label {
+      align-self: center;
       text-align: center;
     }
   }

@@ -63,7 +63,7 @@ beforeEach(() => {
   jest.mocked(startGraphLoop).mockImplementation((callback) => {
     const schedule = jest.fn();
     paint = () => callback({ schedule });
-    return { schedule, stop: jest.fn() };
+    return { schedule, paint: jest.fn(), stop: jest.fn() };
   });
   jest
     .spyOn(HTMLElement.prototype, 'getBoundingClientRect')

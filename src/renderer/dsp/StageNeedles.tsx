@@ -4,14 +4,14 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { RefObject, useLayoutEffect } from 'react';
+import { useLayoutEffect } from 'react';
 import { exciterFrequencyToX } from './exciterPlot';
 
 const SCREEN = '.dsp-exciter-display > canvas';
 const NEEDLE = '.labelled-knob:has(.knob--needle)';
 
 interface IStageNeedlesProps {
-  body: RefObject<HTMLDivElement | null>;
+  body: HTMLElement;
 }
 
 /**
@@ -31,16 +31,14 @@ interface IStageNeedlesProps {
  */
 const StageNeedles = ({ body }: IStageNeedlesProps) => {
   useLayoutEffect(() => {
-    const element = body.current;
-    const canvas = element?.querySelector<HTMLElement>(SCREEN);
-    if (!element || !canvas) {
+    const canvas = body.querySelector<HTMLElement>(SCREEN);
+    if (!canvas) {
       return undefined;
     }
     const lay = () => {
-      const scale =
-        element.getBoundingClientRect().width / element.offsetWidth || 1;
+      const scale = body.getBoundingClientRect().width / body.offsetWidth || 1;
       const glass = canvas.getBoundingClientRect();
-      element.querySelectorAll<HTMLElement>(NEEDLE).forEach((needle) => {
+      body.querySelectorAll<HTMLElement>(NEEDLE).forEach((needle) => {
         const input = needle.querySelector('input');
         const parent = needle.offsetParent?.getBoundingClientRect();
         if (!input || !parent) {
@@ -69,7 +67,7 @@ const StageNeedles = ({ body }: IStageNeedlesProps) => {
     lay();
     const observer = new ResizeObserver(lay);
     observer.observe(canvas);
-    observer.observe(element);
+    observer.observe(body);
     return () => observer.disconnect();
   }, [body]);
 

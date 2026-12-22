@@ -28,8 +28,9 @@ $strips: planned(strips);
   > .dsp-card-header {
     margin: 0 calc(var(--stage-side) * -1) 0 0;
     padding: 14px;
-    min-width: 0;
-    // Wide enough for the longest name in one word ("Rauschentfernung").
+    // Wide enough for the longest name in one word ("Rauschentfernung"), and
+    // as wide as a longer one asks ("Geräuschunterdrückung").
+    min-width: min-content;
     flex: 1 0 236px;
     align-content: flex-start;
     border-bottom: 0;
@@ -178,6 +179,11 @@ $strips: planned(strips);
   > :not(#{$dials}, .dsp-knob-eq__texture, .dsp-band-title) {
   flex: 0 0 auto;
   order: -1;
+}
+
+// What each dial reaches is read under them, over the strip's name.
+#{$strips} #{$deck} #{$group} > .dsp-game-reach {
+  order: 1;
 }
 
 // The dials fall from the top, the main one at the foot: it stands at the

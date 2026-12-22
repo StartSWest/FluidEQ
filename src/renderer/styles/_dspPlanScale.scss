@@ -33,7 +33,10 @@ $metal: color-mix(in srgb, #{$edge-tint} 64%, #{$black});
   display: grid;
   min-width: 0;
   flex: 999 1 560px;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  // Five groups beside the wheel, two trims across in each.
+  --plan-name: 54px;
+
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
   align-content: start;
   align-items: stretch;
   gap: 14px 0;
@@ -45,7 +48,7 @@ $metal: color-mix(in srgb, #{$edge-tint} 64%, #{$black});
   flex-direction: column;
   align-items: center;
   gap: 8px;
-  padding: 2px 10px;
+  padding: 2px 8px;
   border: 0;
   background: none;
   box-shadow: none;
@@ -119,6 +122,20 @@ $metal: color-mix(in srgb, #{$edge-tint} 64%, #{$black});
     translate: -50%;
     white-space: nowrap;
   }
+
+  .knob-readout__unit {
+    color: color-mix(in srgb, white 72%, transparent);
+  }
+}
+
+// The one group whose frequency may stand anywhere on the scale, on top of
+// another's: its reading rides a line higher.
+#{$scale}
+  #{$deck}
+  #{$group-aside}
+  #{$dial}:has(.knob--needle)
+  .knob-readout__value {
+  bottom: 46px;
 }
 
 // *** The wheel ********************************************************************

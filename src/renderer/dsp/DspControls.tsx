@@ -4,7 +4,7 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { ReactNode, useMemo, useRef } from 'react';
+import { ReactNode, useMemo, useState } from 'react';
 import { TranslationKey } from '../../common/i18n/en';
 import type { TStagePlace } from '../../common/stagePlaces';
 import LabelledKnob from '../components/LabelledKnob';
@@ -162,7 +162,11 @@ export const ProcessorCard = ({
   const head = useBarWords(locale, stageHeadWraps);
   const layout = useCardLayout(id);
   const stage = stageOfCard(id);
-  const body = useRef<HTMLDivElement>(null);
+  // The element itself, not a ref to it: what is laid over the card's body is
+  // laid by its children, whose first layout runs before a ref of their
+  // parent's is filled, and a page opened with cables never hung them. Only
+  // an arranged card is told, so any other renders as often as it did.
+  const [body, setBody] = useState<HTMLDivElement | null>(null);
   const hasNeedles = useNeedles(
     body,
     layout?.frequencies === 'scale' && stage === 'exciter',
@@ -242,13 +246,13 @@ export const ProcessorCard = ({
         </div>
       </header>
       <StageLayoutProvider value={arrangement}>
-        <div ref={body} className="dsp-card-body">
+        <div ref={layout && setBody} className="dsp-card-body">
           {children}
           {held ? <StageWheel held={held} /> : undefined}
-          {cables && stage ? (
+          {body && cables && stage ? (
             <StageCables body={body} stage={stage} cables={cables} />
           ) : undefined}
-          {hasNeedles ? <StageNeedles body={body} /> : undefined}
+          {body && hasNeedles ? <StageNeedles body={body} /> : undefined}
         </div>
       </StageLayoutProvider>
     </section>

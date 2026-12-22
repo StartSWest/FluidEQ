@@ -51,6 +51,12 @@ export interface IGraphLoopFrame {
 export interface IGraphLoop {
   /** Ask for one frame. A no-op while one is already pending. */
   schedule: () => void;
+  /**
+   * Paint at once, for a canvas whose size has just changed and is blank
+   * until it is drawn. Never by calling the drawing itself: this one is in
+   * the inks of what the canvas stands on, as every frame of the loop is.
+   */
+  paint: () => void;
   /** Cancel any pending frame and let go of the registration listener. */
   stop: () => void;
 }
@@ -92,11 +98,14 @@ export const startGraphLoop = (
 
   const handle: IGraphLoopFrame = { schedule };
 
+  const paintNow = () =>
+    inWindowInk(drawnInkOf(options.canvas?.()), () => paint(handle));
+
   function run() {
     // Cleared before painting, not after, so a `schedule` from inside `paint`
     // is honoured instead of being swallowed as "one is already pending".
     frame = 0;
-    inWindowInk(drawnInkOf(options.canvas?.()), () => paint(handle));
+    paintNow();
     if (readDspAnalysisLive()) {
       schedule();
     }
@@ -121,6 +130,7 @@ export const startGraphLoop = (
 
   return {
     schedule,
+    paint: paintNow,
     stop: () => {
       stopped = true;
       if (frame !== 0) {

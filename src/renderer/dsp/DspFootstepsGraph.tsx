@@ -253,7 +253,7 @@ const DspFootstepsGraph = ({ enabled, isolate }: IDspFootstepsGraphProps) => {
       },
     });
     redraw.current = loop.schedule;
-    paintNow.current = () => paint({ schedule: loop.schedule });
+    paintNow.current = loop.paint;
     return () => {
       redraw.current = undefined;
       paintNow.current = undefined;

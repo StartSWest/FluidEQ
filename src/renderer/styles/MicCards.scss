@@ -17,6 +17,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // What a stage took away, on both pictures: `TAKEN_INK` in `micPlot.ts`.
 $mic-taken: #e86a34;
 
+// A card's groups of dials, under its picture. No box of its own: only a DSP
+// skin's arrangement lays them out as one (`_dspPlanParts.scss`).
+.mic-stage-groups {
+  display: contents;
+}
+
 // *** Noise cancelling ******************************************************
 
 .mic-cleaner__row {

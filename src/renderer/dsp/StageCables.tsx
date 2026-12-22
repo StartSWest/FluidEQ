@@ -4,7 +4,7 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { RefObject, useLayoutEffect, useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
 import type { IStageLayout } from '../../common/lookPackLayout';
 import { lookColourCss } from '../../common/lookPackColour';
 import { flowOf, type TPlacedStage } from '../../common/stagePlaces';
@@ -14,6 +14,8 @@ interface ISocket {
   x: number;
   y: number;
   way: 'in' | 'out';
+  /** One of the case's own two, beside the picture: what reaches the stage and what leaves it. */
+  isCase?: boolean;
 }
 
 interface IRun {
@@ -31,7 +33,7 @@ interface IPicture {
 }
 
 interface IStageCablesProps {
-  body: RefObject<HTMLDivElement | null>;
+  body: HTMLElement;
   stage: TPlacedStage;
   cables: NonNullable<IStageLayout['cables']>;
 }
@@ -48,7 +50,7 @@ const PATCH = { out: 22, in: 56 };
 const SOCKET_NAME = { in: 'IN', out: 'OUT' } as const;
 
 const GROUP = ':is(.dsp-band, .dsp-dimension-group, .dsp-knob-eq__range)';
-const SCREEN = '.dsp-eq-plot';
+const SCREEN = ':is(.dsp-eq-plot, .dsp-denoise-graph, .dsp-dimension-graph)';
 
 /** The module of a group, found by a dial that stands on it. */
 const moduleOf = (body: HTMLElement, stage: string, group: string) =>
@@ -104,6 +106,8 @@ const measure = (
   const tops = [...modules.values()].map(({ top }) => top);
   if (
     !screen ||
+    // A stage whose groups are no steps of one path has nothing to join.
+    names.length === 0 ||
     modules.size !== names.length ||
     Math.max(...tops) - Math.min(...tops) > 1
   ) {
@@ -114,8 +118,18 @@ const measure = (
     // What reaches the stage leaves the picture, and comes back to it.
     if (name === 'in' || name === 'out') {
       return name === 'in'
-        ? { x: PATCH.out, y: glass.top + glass.height * 0.36, way: 'out' }
-        : { x: PATCH.in, y: glass.top + glass.height * 0.66, way: 'in' };
+        ? {
+            x: PATCH.out,
+            y: glass.top + glass.height * 0.36,
+            way: 'out',
+            isCase: true,
+          }
+        : {
+            x: PATCH.in,
+            y: glass.top + glass.height * 0.66,
+            way: 'in',
+            isCase: true,
+          };
     }
     const at = modules.get(name);
     if (!at) {
@@ -172,22 +186,18 @@ const StageCables = ({ body, stage, cables }: IStageCablesProps) => {
   const [picture, setPicture] = useState<IPicture | undefined>(undefined);
 
   useLayoutEffect(() => {
-    const element = body.current;
-    if (!element) {
-      return undefined;
-    }
     const look = () => {
-      const next = measure(element, stage, cables);
-      element.toggleAttribute('data-cabled', next !== undefined);
+      const next = measure(body, stage, cables);
+      body.toggleAttribute('data-cabled', next !== undefined);
       // The band's own height moves the modules: measured again with it on.
-      setPicture(next && measure(element, stage, cables));
+      setPicture(next && measure(body, stage, cables));
     };
     look();
     const observer = new ResizeObserver(look);
-    observer.observe(element);
+    observer.observe(body);
     return () => {
       observer.disconnect();
-      element.removeAttribute('data-cabled');
+      body.removeAttribute('data-cabled');
     };
   }, [body, cables, stage]);
 
@@ -201,8 +211,11 @@ const StageCables = ({ body, stage, cables }: IStageCablesProps) => {
       height={picture.height}
       aria-hidden="true"
     >
-      {picture.sockets.map(({ x, y, way }) => (
-        <g key={`${x}/${y}`} className="stage-cables__socket">
+      {picture.sockets.map(({ x, y, way, isCase }) => (
+        <g
+          key={`${x}/${y}`}
+          className={`stage-cables__socket${isCase ? ' is-case' : ''}`}
+        >
           <text x={x} y={y - 16}>
             {SOCKET_NAME[way]}
           </text>

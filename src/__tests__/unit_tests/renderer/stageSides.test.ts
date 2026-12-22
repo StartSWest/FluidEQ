@@ -151,6 +151,10 @@ describe('a canvas on a side', () => {
     expect(inks[0]).toBe('#123456');
     expect(inks[1]).not.toBe('#123456');
 
+    // At once, as a canvas that has just changed size is.
+    told.paint();
+    expect(inks[2]).toBe('#123456');
+
     // Nothing plays, so no engine asks for a frame: the skin taken off does,
     // of the loop that says what it draws and of no other.
     await Promise.resolve();

@@ -64,6 +64,7 @@ import './TextInput.scss';
 // A box's Paste button, over the button's own sizes.
 import './PasteButton.scss';
 import './Knob.scss';
+import './KnobTrack.scss';
 import './Switch.scss';
 import './GenreNotes.scss';
 import './VoicingQuickPick.scss';

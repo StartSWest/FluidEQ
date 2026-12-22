@@ -322,36 +322,40 @@ const MicLevelCard = ({
         latest={latest}
         live={live && on}
       />
-      <div className="dsp-band">
-        <div className="dsp-band-head">
-          <span className="dsp-band-title">{t('mic.level.group')}</span>
-        </div>
-        <p className="dsp-band-hint">{t('mic.level.groupHint')}</p>
-        <div className="dsp-band-dials">
-          <Dial
-            labelKey="mic.level.target"
-            value={voice.levelTargetDb}
-            defaultValue={-18}
-            min={VOICE_RANGES.levelTargetDb.min}
-            max={VOICE_RANGES.levelTargetDb.max}
-            unit="dB"
-            step={1}
-            isDisabled={!on}
-            onChange={(levelTargetDb) => patch({ levelTargetDb })}
-            onCommit={onCommit}
-          />
-          <Dial
-            labelKey="mic.level.maxLift"
-            value={voice.levelMaxLiftDb}
-            defaultValue={18}
-            min={VOICE_RANGES.levelMaxLiftDb.min}
-            max={VOICE_RANGES.levelMaxLiftDb.max}
-            unit="dB"
-            step={1}
-            isDisabled={!on}
-            onChange={(levelMaxLiftDb) => patch({ levelMaxLiftDb })}
-            onCommit={onCommit}
-          />
+      <div className="mic-stage-groups">
+        <div className="dsp-band">
+          <div className="dsp-band-head">
+            <span className="dsp-band-title">{t('mic.level.group')}</span>
+          </div>
+          <p className="dsp-band-hint">{t('mic.level.groupHint')}</p>
+          <div className="dsp-band-dials">
+            <Dial
+              place="micLevel.level.target"
+              labelKey="mic.level.target"
+              value={voice.levelTargetDb}
+              defaultValue={-18}
+              min={VOICE_RANGES.levelTargetDb.min}
+              max={VOICE_RANGES.levelTargetDb.max}
+              unit="dB"
+              step={1}
+              isDisabled={!on}
+              onChange={(levelTargetDb) => patch({ levelTargetDb })}
+              onCommit={onCommit}
+            />
+            <Dial
+              place="micLevel.level.maxLift"
+              labelKey="mic.level.maxLift"
+              value={voice.levelMaxLiftDb}
+              defaultValue={18}
+              min={VOICE_RANGES.levelMaxLiftDb.min}
+              max={VOICE_RANGES.levelMaxLiftDb.max}
+              unit="dB"
+              step={1}
+              isDisabled={!on}
+              onChange={(levelMaxLiftDb) => patch({ levelMaxLiftDb })}
+              onCommit={onCommit}
+            />
+          </div>
         </div>
       </div>
     </ProcessorCard>

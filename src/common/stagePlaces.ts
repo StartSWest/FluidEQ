@@ -344,6 +344,54 @@ export const STAGE_PLACES = {
       { id: 'environment', dials: [{ id: 'environment', lead: true }] },
     ],
   },
+  // The microphone's own (the Mic page's other cards are the rack's).
+  micLowCut: {
+    groups: [
+      { id: 'below', dials: [{ id: 'cut', lead: true }, { id: 'proximity' }] },
+      { id: 'pops', dials: [{ id: 'plosive', lead: true }] },
+    ],
+  },
+  micGate: {
+    groups: [
+      {
+        id: 'level',
+        dials: [{ id: 'threshold', lead: true }, { id: 'range' }],
+      },
+      {
+        id: 'time',
+        dials: [
+          { id: 'attack' },
+          { id: 'hold' },
+          { id: 'release', lead: true },
+        ],
+      },
+    ],
+  },
+  micCleaner: {
+    // One dial with its sentence beside it.
+    own: true,
+    groups: [{ id: 'voice', dials: [{ id: 'strength', lead: true }] }],
+  },
+  micLevel: {
+    groups: [
+      { id: 'level', dials: [{ id: 'target', lead: true }, { id: 'maxLift' }] },
+    ],
+  },
+  micReverb: {
+    groups: [
+      {
+        id: 'tail',
+        dials: [{ id: 'mix', lead: true }, { id: 'decay' }, { id: 'predelay' }],
+      },
+      {
+        id: 'colour',
+        dials: [{ id: 'tone', lead: true }, { id: 'lowCut' }, { id: 'width' }],
+      },
+      { id: 'duck', dials: [{ id: 'depth', lead: true }] },
+    ],
+  },
+  // What Windows adds to the microphone: words and a switch, no dial.
+  micOwn: { own: true, groups: [] },
 } as const satisfies Record<string, IStagePlaces>;
 
 export type TPlacedStage = keyof typeof STAGE_PLACES;

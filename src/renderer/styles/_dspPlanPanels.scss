@@ -48,7 +48,8 @@ $screw: radial-gradient(
 // What the page says between its parts is printed on a blank panel, as a
 // case closes the room no module takes: loose words stood on the case itself,
 // in the modules' own ink.
-#{$panels} > .dsp-card-body > :is(p, .dsp-band-hint, .dsp-dynamics-head) {
+#{$panels} > .dsp-card-body > :is(p, .dsp-band-hint),
+#{$panels} .dsp-dynamics-head {
   width: 100%;
   max-width: none;
   box-sizing: border-box;
@@ -163,6 +164,11 @@ $screw: radial-gradient(
     font-weight: $weight-bold;
     @include tracking(0.06em);
     text-anchor: middle;
+  }
+
+  // On the case itself, beside the picture and in the picture's ink.
+  &.is-case text {
+    fill: var(--stage-screen-ink);
   }
 
   .is-nut {

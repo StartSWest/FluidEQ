@@ -236,6 +236,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
   }
 }
 
+// The mic's groups have no box of their own on their page (`MicCards.scss`);
+// in an arrangement they are the card's whole width, under its picture.
+#{planned()} .mic-stage-groups {
+  min-width: 0;
+  flex: 1 1 100%;
+}
+
 #{planned()} .dsp-knob-eq {
   padding: 0;
   border: 0;
