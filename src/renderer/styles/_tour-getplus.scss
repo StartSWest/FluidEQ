@@ -28,9 +28,10 @@ $getplus-narrow: 560px;
   text-wrap: pretty;
 }
 
-// The lead scene down the first column, two scenes in the second; the window
-// theme across the last two, its knob and slider under it.
+// The large picture down the first column, two scenes in the second; the
+// window theme across the last two, two pieces of the Store under it.
 .tour-getplus__wall {
+  position: relative;
   display: grid;
   min-height: 170px;
   gap: calc(var(--tour-unit) * 0.45);
@@ -49,14 +50,79 @@ $getplus-narrow: 560px;
   border-radius: $radius-m;
   background: $surface-panel;
 
+  &.is-lead {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+
+    // It drifts the way a scene moves, as the signed-out wall's lead does.
+    .tour-getplus__shown > img {
+      animation: tour-getplus-drift 14s ease-in-out infinite alternate;
+    }
+  }
+
+  &.is-scene-one,
+  &.is-scene-two {
+    grid-column: 2;
+  }
+
+  &.is-scene-one {
+    grid-row: 1;
+  }
+
+  &.is-scene-two {
+    grid-row: 2;
+  }
+
+  // The looks stand a step apart from the scenes, on their own side.
+  &.is-theme,
+  &.is-piece-one {
+    margin-inline-start: calc(var(--tour-unit) * 0.35);
+  }
+
+  &.is-theme {
+    grid-column: 3 / span 2;
+    grid-row: 1;
+
+    // A wide, low place: the title bar goes and the graph stays.
+    .tour-getplus__shown > img {
+      object-position: 50% 62%;
+    }
+  }
+
+  &.is-piece-one {
+    grid-column: 3;
+    grid-row: 2;
+  }
+
+  &.is-piece-two {
+    grid-column: 4;
+    grid-row: 2;
+  }
+}
+
+// What a place shows, over what it showed: the new one fades in and the old
+// one goes once it is covered.
+.tour-getplus__shown {
+  position: absolute;
+  inset: 0;
+  display: block;
+
+  &.is-arriving {
+    animation: tour-getplus-arrive 900ms ease-in-out both;
+  }
+
   > img {
-    position: absolute;
-    inset: 0;
     display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
     user-select: none;
+  }
+
+  > .tour-getplus__card {
+    position: absolute;
+    inset: 0;
+    display: block;
   }
 
   // A look's card face fills its place, whatever the place's shape.
@@ -65,41 +131,29 @@ $getplus-narrow: 560px;
     inset: 0;
     aspect-ratio: auto;
   }
+}
 
-  &.is-lead {
-    grid-column: 1;
-    grid-row: 1 / span 2;
+// The wall's pace: each round of this one gives one place its next picture.
+.tour-getplus__pace {
+  position: absolute;
+  width: 0;
+  height: 0;
+  animation: tour-getplus-turn 2.8s linear infinite;
+}
 
-    // It drifts the way the scene moves, as the signed-out wall's lead
-    // does: the only thing on the page that moves.
-    > img {
-      animation: tour-getplus-drift 14s ease-in-out infinite alternate;
-    }
+@keyframes tour-getplus-turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@keyframes tour-getplus-arrive {
+  from {
+    opacity: 0;
   }
 
-  &.is-scene {
-    grid-column: 2;
-  }
-
-  // The looks stand a step apart from the scenes, on their own side.
-  &.is-theme,
-  &.is-knob {
-    margin-inline-start: calc(var(--tour-unit) * 0.35);
-  }
-
-  &.is-theme {
-    grid-column: 3 / span 2;
-    grid-row: 1;
-  }
-
-  &.is-knob {
-    grid-column: 3;
-    grid-row: 2;
-  }
-
-  &.is-slider {
-    grid-column: 4;
-    grid-row: 2;
+  to {
+    opacity: 1;
   }
 }
 
@@ -114,7 +168,9 @@ $getplus-narrow: 560px;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tour-getplus__place.is-lead > img {
+  .tour-getplus__place.is-lead .tour-getplus__shown > img,
+  .tour-getplus__shown.is-arriving,
+  .tour-getplus__pace {
     animation: none;
   }
 }
@@ -131,8 +187,7 @@ $getplus-narrow: 560px;
   background: rgba($black, 0.62);
 
   // A scene is Plus's own: named in its purple.
-  .is-lead &,
-  .is-scene & {
+  &.is-of-plus {
     --look-kind: #{color-mix(in srgb, $active 45%, $white)};
   }
 
@@ -330,15 +385,16 @@ $point-mark: calc(var(--tour-unit) * 1.5);
       aspect-ratio: 16 / 9;
     }
 
-    &.is-scene,
-    &.is-knob,
-    &.is-slider {
+    &.is-scene-one,
+    &.is-scene-two,
+    &.is-piece-one,
+    &.is-piece-two {
       grid-column: auto;
       grid-row: auto;
     }
 
     &.is-theme,
-    &.is-knob {
+    &.is-piece-one {
       margin-inline-start: 0;
     }
   }
