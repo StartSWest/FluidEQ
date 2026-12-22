@@ -2,6 +2,7 @@
 
 @use 'buttonFaces' as *;
 @use 'color' as *;
+@use 'framePanes' as frame;
 @use 'constant' as *;
 @use 'motion' as *;
 @use 'theme' as *;
@@ -453,13 +454,34 @@ $dress-foot: calc(
 
 // ------------------------------------------------- the look, large over the page
 
+//
+// Over the side pane and the page's, exactly, and nothing else (Ivan,
+// 2026-12-21: "tiene que ser exacto, cubriendo ... el panel de la izquierda y
+// el centro. Exactamente"). Tied to the columns themselves: it stopped at the
+// sound panel's width without a theme, and one with a frame makes that column
+// wider, so it lay 13px over the panel. The page's column is
+// `--theme-pane` (`ThemeOrnaments.scss`).
+.side-bar {
+  anchor-name: --side-pane;
+}
+
+.right-content__panel {
+  anchor-name: --sound-pane;
+}
+
 .dress-preview {
+  // The page's side of the sound panel, wherever that stands over the page in
+  // a narrow window.
+  --page-end: max(
+    anchor(--theme-pane right, 0px),
+    anchor(--sound-pane left, 0px)
+  );
   position: fixed;
   z-index: 60;
-  top: $title-bar-height;
-  right: $sound-pane-docked;
-  bottom: 0;
-  left: 0;
+  top: anchor(--theme-pane top, #{$title-bar-height});
+  right: var(--page-end);
+  bottom: anchor(--theme-pane bottom, 0px);
+  left: anchor(--side-pane left, 0px);
   display: grid;
   place-items: center;
   padding: clamp(12px, 4%, 48px);
@@ -469,8 +491,36 @@ $dress-foot: calc(
   position: absolute;
   inset: 0;
   border: 0;
-  background: rgba(4, 6, 14, 0.74);
+  background: none;
   cursor: default;
+
+  // The veil itself: one on each pane, on the lines a theme's frame draws it
+  // at (`ThemeFrame.scss`), its corners too. With no frame the two meet.
+  &::before,
+  &::after {
+    content: '';
+    position: fixed;
+    top: calc(
+      anchor(--theme-pane top, #{$title-bar-height}) + var(--frame-top, 0px)
+    );
+    bottom: calc(anchor(--theme-pane bottom, 0px) + var(--frame-foot, 0px));
+    background: rgba(4, 6, 14, 0.74);
+  }
+
+  &::before {
+    right: calc(anchor(--side-pane right, 100%) + var(--frame-half, 0px));
+    left: calc(anchor(--side-pane left, 0px) + var(--frame-gap, 0px));
+  }
+
+  &::after {
+    right: calc(var(--page-end) + var(--frame-half, 0px));
+    left: calc(anchor(--theme-pane left, 0px) + var(--frame-half, 0px));
+  }
+}
+
+:root[data-theme-plate] .dress-preview__ground::before,
+:root[data-theme-plate] .dress-preview__ground::after {
+  border-radius: frame.$frame-radius;
 }
 
 .dress-preview__figure {
