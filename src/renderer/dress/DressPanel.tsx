@@ -123,12 +123,15 @@ function Ending({ plus }: { plus: ISubscriptionState }) {
   const kept = useWeekKept();
   const trial = usePlusTrial();
   const checkout = useGetPlusCheckout(plus);
-  if (checkout.done || !trial?.active) {
+  if (checkout.done || (plus.subscribed && plus.trial === undefined)) {
     return (
       <p className="dress-lead" role="status">
         {t('subscription.sheet.done.body')}
       </p>
     );
+  }
+  if (!trial?.active) {
+    return null;
   }
   return (
     <>
@@ -215,7 +218,10 @@ const useTitle = (view: TDressView): string => {
         ? t('subscription.trial.startedTitle')
         : t('dress.title');
     case 'ending':
-      return trial?.active && trial.active.daysLeft > 1
+      if (!trial?.active) {
+        return t('dress.title');
+      }
+      return trial.active.daysLeft > 1
         ? t('dress.ending.title', { count: trial.active.daysLeft })
         : t('dress.ending.today');
     default:
@@ -223,9 +229,27 @@ const useTitle = (view: TDressView): string => {
   }
 };
 
+/**
+ * The view as it stands now. The last days are over once the week is: left
+ * open through its end, the panel said Plus was theirs while the looks were
+ * going, so it is the shelves again, which say the week has ended. Paid for,
+ * it stays, and says so.
+ */
+const useStandingView = (view: TDressView): TDressView => {
+  const plus = usePlusSubscription();
+  const trial = usePlusTrial();
+  const isOver =
+    view.step === 'ending' &&
+    trial !== undefined &&
+    trial.active === undefined &&
+    plus?.subscribed !== true;
+  return isOver ? { step: 'shelf' } : view;
+};
+
 /** The title and the way out, in the panel's own head beside its fold key. */
-export function DressHead({ view }: { view: TDressView }) {
+export function DressHead({ view: asked }: { view: TDressView }) {
   const { t } = useTranslation();
+  const view = useStandingView(asked);
   const title = useTitle(view);
   return (
     <div className="dress-head">
@@ -256,17 +280,16 @@ export function DressHead({ view }: { view: TDressView }) {
   );
 }
 
-/**
- * "Dress your FluidEQ", in the sound panel (`dressView.ts`): over the panel's
- * own content, which stays mounted and awake under it.
- */
-export default function DressPanel({ isShown }: { isShown: boolean }) {
+function OpenPanel({
+  view: asked,
+  isShown,
+}: {
+  view: TDressView;
+  isShown: boolean;
+}) {
   const { t } = useTranslation();
-  const view = useDressView();
+  const view = useStandingView(asked);
   const isSignedIn = useAccount().status === 'signed-in';
-  if (!view) {
-    return null;
-  }
   return (
     <section
       // Each step opens at its top, not where the last one was scrolled to.
@@ -281,4 +304,13 @@ export default function DressPanel({ isShown }: { isShown: boolean }) {
       {view.step === 'shelf' && !isSignedIn && <Join />}
     </section>
   );
+}
+
+/**
+ * "Dress your FluidEQ", in the sound panel (`dressView.ts`): over the panel's
+ * own content, which stays mounted and awake under it.
+ */
+export default function DressPanel({ isShown }: { isShown: boolean }) {
+  const view = useDressView();
+  return view ? <OpenPanel view={view} isShown={isShown} /> : null;
 }

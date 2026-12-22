@@ -1,5 +1,6 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
+import { useId } from 'react';
 import type { ILibraryPlan, TLibraryPlanId } from 'common/subscription';
 import Glyph from '../community/Glyph';
 import { useTranslation } from '../utils/I18nContext';
@@ -16,7 +17,9 @@ interface IPlanRowsProps {
 /**
  * The plans on sale, side by side as cards (Ivan, 2026-12-16, "B
  * escaparate"): the name and the year's saving, the price large, what it
- * comes to, and a tick on the one chosen. Still a radio group, one press each.
+ * comes to, and a tick on the one chosen. Still a radio group, one press each:
+ * its own group and names, since the sheet and the sound panel can hold one
+ * each, and a press on the one belonged to the other.
  */
 export default function PlanRows({
   plans,
@@ -26,10 +29,11 @@ export default function PlanRows({
   labelledBy,
 }: IPlanRowsProps) {
   const { t, locale } = useTranslation();
+  const group = useId();
   return (
     <div className="plus-plans" role="radiogroup" aria-labelledby={labelledBy}>
       {plans.map((plan) => {
-        const id = `plus-plan-${plan.id}`;
+        const id = `${group}-${plan.id}`;
         const saving = planSaving(t, plans, plan);
         const chosen = selected === plan.id;
         return (
@@ -42,7 +46,7 @@ export default function PlanRows({
               id={id}
               className="plus-plan__input"
               type="radio"
-              name="plus-plan"
+              name={group}
               value={plan.id}
               checked={chosen}
               disabled={disabled}

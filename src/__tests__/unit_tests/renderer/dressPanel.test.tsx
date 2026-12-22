@@ -5,8 +5,13 @@ import { act, cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ILookListing } from 'common/lookStore';
 import type { ITrialState } from 'common/plusTrial';
-import DressPanel from 'renderer/dress/DressPanel';
-import { closeDress, dressView, openDress } from 'renderer/dress/dressView';
+import DressPanel, { DressHead } from 'renderer/dress/DressPanel';
+import {
+  closeDress,
+  dressView,
+  openDress,
+  useDressView,
+} from 'renderer/dress/dressView';
 import { I18nProvider } from 'renderer/utils/I18nContext';
 
 /**
@@ -79,8 +84,13 @@ const look = (id: string, more: Partial<ILookListing> = {}): ILookListing => ({
   ...more,
 });
 
+const Head = () => {
+  const view = useDressView();
+  return view ? <DressHead view={view} /> : null;
+};
 const panel = () => (
   <I18nProvider>
+    <Head />
     <DressPanel isShown />
   </I18nProvider>
 );
@@ -173,6 +183,34 @@ describe('an account whose free week is over', () => {
       screen.getByRole('heading', { name: 'Wear it with Plus' }),
     ).toBeInTheDocument();
     expect(screen.queryByText(ENDED)).toBeNull();
+  });
+});
+
+describe('the last days, left open through the end of the week', () => {
+  const LAST: ITrialState = {
+    signedIn: true,
+    offerable: false,
+    days: 7,
+    active: {
+      endsAt: new Date(Date.now() + DAY).toISOString(),
+      daysLeft: 1,
+      reminder: true,
+    },
+  };
+
+  it('become the shelves, which say it has ended', async () => {
+    mock.trial = LAST;
+    mock.listing = [look('cathedral')];
+    act(() => openDress({ step: 'ending' }));
+    const shown = await show();
+    // Control: while it runs, the last days are what is up.
+    expect(screen.queryByText('Your free week has ended')).toBeNull();
+    expect(screen.getByText('Your window goes today')).toBeInTheDocument();
+    mock.trial = { signedIn: true, offerable: false, days: 7, spent: 'ended' };
+    await act(async () => shown?.rerender(panel()));
+    expect(screen.getByText('Your free week has ended')).toBeInTheDocument();
+    expect(names()).toEqual(['cathedral']);
+    expect(screen.queryByText('Your window goes today')).toBeNull();
   });
 });
 
