@@ -5,6 +5,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { readMeterArt, type IMeterArt } from './meterArt';
+import type { IMeterObject } from './meterObject';
+import readMeterObject from './meterObjectRead';
 import { METER_STYLES, type MeterStyle } from './meterStyles';
 import { readWaveArt, type IWaveArt } from './waveArt';
 import { WAVEFORM_STYLES, type WaveformStyle } from './waveformStyles';
@@ -79,6 +81,8 @@ export interface IMeterRecipe {
   glow: number;
   /** The meter's own drawing (`meterArt.ts`); its form and inks are what an app without it draws. */
   art?: IMeterArt;
+  /** The meter as an object of the pack's own pictures (`meterObject.ts`); an app without it draws `art`. */
+  object?: IMeterObject;
 }
 
 /** Why a recipe cannot be drawn; `schema` means too new for this app. */
@@ -235,6 +239,7 @@ export const readMeterRecipe = (
     return { ok: false, reason: 'inks' };
   }
   const art = readMeterArt(value.art, pictures);
+  const object = readMeterObject(value.object, pictures);
   return {
     ok: true,
     recipe: {
@@ -243,6 +248,7 @@ export const readMeterRecipe = (
       light,
       glow: glowOf(value.glow),
       ...(art === undefined ? {} : { art }),
+      ...(object === undefined ? {} : { object }),
     },
   };
 };

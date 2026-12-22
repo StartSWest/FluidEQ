@@ -96,6 +96,11 @@ import {
 } from './meter/meterPaint';
 import { watchArtImages } from '../store/artImages';
 import { ART_FOOT_BAND, artChipPlace, drawMeterArt } from './meter/meterArt';
+import {
+  drawMeterObject,
+  meterObjectState,
+  objectChipPlace,
+} from './meter/meterObject';
 import { artColourFor } from '../../common/instrumentArt';
 import {
   type IMeterPrint,
@@ -411,6 +416,8 @@ const OutputLevelMeter = ({ onReading }: IOutputLevelMeterProps) => {
    */
   const printSheetRef = useRef<HTMLCanvasElement | null>(null);
   const printKeyRef = useRef('');
+  /** A pack's object meter: its sheets, and how its parts were moving. */
+  const objectStateRef = useRef(meterObjectState());
   const drawFrame = useCallback(
     (deltaMs: number) => {
       const textInk = readTextInk();
@@ -553,7 +560,10 @@ const OutputLevelMeter = ({ onReading }: IOutputLevelMeterProps) => {
       // draws its own meter has its channel letters at the foot too
       // (`artLetterCentre`), so its foot is `ART_FOOT_BAND`.
       const worn = wornMeterRef.current;
-      const art = worn?.recipe.art;
+      const object = worn?.recipe.object;
+      // An object is drawn whatever art the pack brings beside it: that is
+      // for an app that cannot read the object.
+      const art = object ? undefined : worn?.recipe.art;
       // And room over the scale's 0 and the clip lamps over the wells: at
       // 12 the lamps stood 1px under a pack plate's top edge and the 0 on it
       // (Ivan, 2026-12-17, Brushed copper: "add top padding to the meter on
@@ -570,13 +580,10 @@ const OutputLevelMeter = ({ onReading }: IOutputLevelMeterProps) => {
             ? lookPackName(wornMeterRef.current.names, getWindowLocale())
             : t(METER_STYLE_NAME_KEYS[styleRef.current])
           ).toUpperCase();
-      let print: IMeterPrint;
-      if (worn && art) {
-        const isLight = isLightWindow();
-        // A pack that draws the meter its own way (`meterArt.ts`): the same
-        // channels, readings and clip envelope, in its drawing, and only the
-        // chip printed on the sheet below.
-        const channels = easedRef.current.map((eased, i) => {
+      // What a pack that draws its own meter is given: the same readings and
+      // clip envelope as the app's forms.
+      const readChannels = () =>
+        easedRef.current.map((eased, i) => {
           const clipped = !isOff && eased.peakZone === 'clip';
           const previous = warnEnvelopeRef.current[i] ?? 0;
           const warn = clipped ? 1 : Math.max(0, previous - deltaMs / 200);
@@ -586,6 +593,46 @@ const OutputLevelMeter = ({ onReading }: IOutputLevelMeterProps) => {
           }
           return { level: eased.level, peak: eased.peak, warn };
         });
+      let print: IMeterPrint;
+      if (worn && object) {
+        const isLight = isLightWindow();
+        const frame = {
+          context,
+          worn,
+          object,
+          isLight,
+          isOff,
+          boxWidth,
+          boxHeight,
+          ratio,
+          channels: readChannels(),
+          now: performance.now(),
+        };
+        if (drawMeterObject(frame, objectStateRef.current)) {
+          moving = true;
+        }
+        print = {
+          boxWidth,
+          boxHeight,
+          startX,
+          totalWidth,
+          channelWidth,
+          channelGap,
+          rectY,
+          rectHeight,
+          scale: undefined,
+          letters: [],
+          styleName: chipName,
+          ink: textInk,
+          ceiling: inks.zones.over,
+          chip: objectChipPlace(frame),
+        };
+      } else if (worn && art) {
+        const isLight = isLightWindow();
+        // A pack that draws the meter its own way (`meterArt.ts`): the same
+        // channels, readings and clip envelope, in its drawing, and only the
+        // chip printed on the sheet below.
+        const channels = readChannels();
         drawMeterArt({
           context,
           worn,

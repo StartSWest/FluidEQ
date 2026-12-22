@@ -86,6 +86,10 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   under **Illustrated**.
 - **Every window theme brings a graph made for it,** in place of a standard
   style in its colours.
+- **An output meter made for every theme.** In the side bar, each theme's meter
+  is a thing of its own world, such as a zip on denim, a comb that fills
+  with honey or a stack of chips, and its column still stands at the exact
+  level.
 - **The graph is never empty.** Where a computer's graphics cannot draw a graph
   style, the Analyzer stands in its place and the graph says which style it was
   and why, with Try again.

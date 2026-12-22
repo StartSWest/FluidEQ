@@ -93,6 +93,8 @@ export interface IChipPlace {
    * Without one the chip is a faint tint of the ink over the window.
    */
   ground?: string;
+  /** The name alone, for a case that has a place of its own for it. */
+  isBare?: boolean;
 }
 
 /** The name as it is printed: its lines, their size and tracking, the chip's width. */
@@ -273,14 +275,16 @@ const drawStyleChip = (
     context.fillStyle = place.ground;
     context.fill();
   }
-  context.globalAlpha = 0.06;
-  context.fillStyle = place.ink;
-  context.fill();
-  context.globalAlpha = 0.22;
-  context.strokeStyle = place.ink;
-  context.lineWidth = 1;
-  context.stroke();
-  context.globalAlpha = place.ground ? 0.9 : 0.7;
+  if (!place.isBare) {
+    context.globalAlpha = 0.06;
+    context.fillStyle = place.ink;
+    context.fill();
+    context.globalAlpha = 0.22;
+    context.strokeStyle = place.ink;
+    context.lineWidth = 1;
+    context.stroke();
+  }
+  context.globalAlpha = place.ground || place.isBare ? 0.9 : 0.7;
   context.fillStyle = place.ink;
   // The tracking follows every letter, the last included: half of it back
   // keeps the word centred in its pill.
