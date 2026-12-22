@@ -1,6 +1,6 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from '../utils/I18nContext';
 import useExitAnimation from '../utils/useExitAnimation';
 import MenuIcon from '../icons/MenuIcon';
@@ -11,10 +11,24 @@ import ForumNewsBadge, {
 import ForumNewsMenuItems from '../forum/ForumNewsMenuItems';
 import { useForumNewsHidden } from '../forum/forumNewsPref';
 import { watchForumNews } from '../forum/forumStore';
-import HelpGuide from './HelpGuide';
+import { FeatureTourPage } from '../components/featureTour/featureTourPage';
+import { showOnceLoaded } from '../utils/lazyPage';
+import { reportError } from '../utils/logger';
+import HelpGuidePage from './helpGuidePage';
 import { onHelpGuideRequest } from './helpGuideRequests';
 import helpMenuActions, { type IHelpHandlers } from './helpMenuActions';
 import '../styles/HelpGuide.scss';
+
+/**
+ * The menu open is when the guide's and What's New's code is fetched, so
+ * either opens on the press. Not on a pointer passing over the button, which
+ * would load both for everybody on the way to the button beside it.
+ */
+const fetchWhatTheMenuOpens = () => {
+  Promise.all([HelpGuidePage.preload(), FeatureTourPage.preload()]).catch(
+    (error: unknown) => reportError('Fetching Help ahead of its press', error),
+  );
+};
 
 interface IHelpMenuProps extends IHelpHandlers {
   /**
@@ -41,6 +55,10 @@ export default function HelpMenu({
   const shown = newsHidden ? 0 : news;
   const [open, setOpen] = useState(false);
   const [showGuide, setShowGuide] = useState(false);
+  const openGuide = useCallback(
+    () => showOnceLoaded(HelpGuidePage, 'the guide', () => setShowGuide(true)),
+    [],
+  );
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
@@ -58,12 +76,12 @@ export default function HelpMenu({
       ) {
         event.preventDefault();
         setOpen(false);
-        setShowGuide(true);
+        openGuide();
       }
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, []);
+  }, [openGuide]);
 
   // The Forum's count of what is new, kept fresh from here: this menu is
   // mounted for as long as the titlebar is, including while its button has
@@ -76,15 +94,16 @@ export default function HelpMenu({
     () =>
       onHelpGuideRequest(() => {
         setOpen(false);
-        setShowGuide(true);
+        openGuide();
       }),
-    [],
+    [openGuide],
   );
 
   useEffect(() => {
     if (!open) {
       return undefined;
     }
+    fetchWhatTheMenuOpens();
     menu.current?.querySelector<HTMLButtonElement>('button')?.focus();
     const dismiss = (event: PointerEvent) => {
       if (
@@ -109,7 +128,7 @@ export default function HelpMenu({
       onSupport,
       onAbout,
     },
-    () => setShowGuide(true),
+    openGuide,
   );
   // "Help · New: 12" — two names the app already has in every language,
   // joined by a mark that reads as a separator in every interface language.
@@ -229,7 +248,7 @@ export default function HelpMenu({
           ))}
         </div>
       )}
-      {showGuide && <HelpGuide onClose={() => setShowGuide(false)} />}
+      {showGuide && <HelpGuidePage.Page onClose={() => setShowGuide(false)} />}
     </div>
   );
 }

@@ -22,6 +22,7 @@ import { BrowserWindow, app, desktopCapturer, screen } from 'electron';
 import log from 'electron-log';
 import { PRODUCT_NAME } from '../common/branding';
 import { RENDERER_READY_EVENT } from '../common/constants';
+import { isPageStages, launchLine } from '../common/launchStages';
 import {
   appMinimumSize,
   centreIn,
@@ -546,6 +547,7 @@ export const createMainWindowFactory = ({
     // decision the user made and was never overridden here. Toggling the graph
     // in-session still resizes.
 
+    let askedForPageAt = 0;
     let hasRevealedMainWindow = false;
     let stopWaitingForPaint: (() => void) | undefined;
     const revealMainWindow = () => {
@@ -620,11 +622,19 @@ export const createMainWindowFactory = ({
      * that window stays hidden, where it used to appear frozen, and the tray
      * still opens it.
      */
-    const stopReadyMessages = onWindowMessage(RENDERER_READY_EVENT, (event) => {
-      if (!created.isDestroyed() && event.sender === created.webContents) {
+    const stopReadyMessages = onWindowMessage(
+      RENDERER_READY_EVENT,
+      (event, args: unknown) => {
+        if (created.isDestroyed() || event.sender !== created.webContents) {
+          return;
+        }
         revealMainWindow();
-      }
-    });
+        const [stages] = Array.isArray(args) ? (args as unknown[]) : [];
+        if (isPageStages(stages)) {
+          log.info(launchLine(performance.timeOrigin, askedForPageAt, stages));
+        }
+      },
+    );
     const revealOnFailedLoad = (
       _event: Electron.Event,
       _code: number,
@@ -744,6 +754,7 @@ export const createMainWindowFactory = ({
     // webpack.config.renderer.dev.ts), and webpack-dev-middleware holds the
     // request until the bundle is built — so there is nothing to wait for
     // here. This used to poll the server every 100 ms for up to two minutes.
+    askedForPageAt = Date.now();
     const firstLoad = created.loadURL(appUrl()).catch((error) => {
       // Replaced by a newer navigation, which loads the page itself.
       if (isSupersededNavigation(error)) {

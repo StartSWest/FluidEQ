@@ -7,7 +7,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import '@testing-library/jest-dom';
 import { act, cleanup, render, screen } from '@testing-library/react';
 import { Suspense, useEffect, useState } from 'react';
-import lazyPage from '../../../renderer/utils/lazyPage';
+import lazyPage, { showOnceLoaded } from '../../../renderer/utils/lazyPage';
+import { reportError } from '../../../renderer/utils/logger';
+
+jest.mock('../../../renderer/utils/logger', () => ({ reportError: jest.fn() }));
 
 /** A page whose code arrives when the test says so. */
 const deferredPage = () => {
@@ -108,5 +111,30 @@ describe('lazyPage', () => {
     // The positive control: a second fetch really was made.
     expect(load).toHaveBeenCalledTimes(2);
     retried.catch(() => undefined);
+  });
+});
+
+describe('showOnceLoaded', () => {
+  it('shows a dialog at once when its code is here, and waits for it when not', async () => {
+    const { page, arrive } = deferredPage();
+    const show = jest.fn();
+    showOnceLoaded(page, 'the guide', show);
+    // What is on screen stays until the dialog can be drawn whole.
+    expect(show).not.toHaveBeenCalled();
+    await act(async () => arrive());
+    expect(show).toHaveBeenCalledTimes(1);
+
+    showOnceLoaded(page, 'the guide', show);
+    expect(show).toHaveBeenCalledTimes(2);
+  });
+
+  it('reports a dialog that cannot be fetched and leaves the window as it was', async () => {
+    const { page, fail } = deferredPage();
+    const show = jest.fn();
+    const missing = new Error('chunk missing');
+    showOnceLoaded(page, 'the guide', show);
+    await act(async () => fail(missing));
+    expect(show).not.toHaveBeenCalled();
+    expect(reportError).toHaveBeenCalledWith('Loading the guide', missing);
   });
 });

@@ -29,6 +29,7 @@ import {
   type ITourSlide,
   type TTourTab,
 } from './slides';
+import SLIDE_BODIES from './slideBodies';
 import {
   GET_PLUS_SLIDE,
   PLUS_TAB_SLIDE,
@@ -195,7 +196,7 @@ export default function FeatureTour({
   );
 
   const slide = slides[index];
-  const { Body } = slide;
+  const Body = SLIDE_BODIES[slide.id];
 
   return (
     <div

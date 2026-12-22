@@ -4,9 +4,8 @@ import '@testing-library/jest-dom';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { loadLocale, translate } from 'common/i18n';
 import { featureTourFor } from 'renderer/components/featureTour/slides';
-import WalkthroughSlide, {
-  WALKTHROUGH_FILM,
-} from 'renderer/components/featureTour/WalkthroughSlide';
+import WalkthroughSlide from 'renderer/components/featureTour/WalkthroughSlide';
+import WALKTHROUGH_FILM from 'renderer/components/featureTour/walkthroughFilm';
 import {
   FEATURE_FILMS,
   featureFilmUrl,

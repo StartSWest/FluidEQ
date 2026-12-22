@@ -35,7 +35,10 @@ import FeaturesWelcome, {
 } from '../components/FeaturesWelcome';
 import EngineTroubleNotice from '../components/EngineTroubleNotice';
 import EngineUpdateNotice from '../components/EngineUpdateNotice';
-import FeatureTour from '../components/featureTour/FeatureTour';
+import {
+  FEATURE_TOUR_DISMISSED_KEY,
+  FeatureTourPage,
+} from '../components/featureTour/featureTourPage';
 import { featureTourFor } from '../components/featureTour/slides';
 import MandatoryUpdateModal from '../components/MandatoryUpdateModal';
 import MemberNotice from '../components/MemberNotice';
@@ -69,10 +72,7 @@ import { useFluidEqShell } from '../utils/FluidEqContext';
 import { useTranslation } from '../utils/I18nContext';
 import type { TWorkspaceTab } from '../workspaceTabs';
 import { ImportNotice, RecoverableErrorNotice } from './ShellNotices';
-import {
-  FEATURE_TOUR_DISMISSED_KEY,
-  type TShellDialogs,
-} from './useShellDialogs';
+import type { TShellDialogs } from './useShellDialogs';
 import type useShellEngine from './useShellEngine';
 
 /** What this version brought, then the standing slides. */
@@ -343,7 +343,7 @@ const ShellDialogs = ({
       {/* The way back to the Store from the page a look was worn for. */}
       <WornArrivalNotice activeTab={activeWorkspaceTab} />
       {showFeatureTour && !isFirstRunOpen && (
-        <FeatureTour
+        <FeatureTourPage.Page
           // The other What's New starts afresh, on its first slide.
           key={featureTourPart}
           version={PRODUCT_VERSION}

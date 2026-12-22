@@ -24,6 +24,16 @@ import { reloadForumNewsHidden } from '../../../renderer/forum/forumNewsPref';
 import { resetForumStore } from '../../../renderer/forum/forumStore';
 import HelpMenu from '../../../renderer/help/HelpMenu';
 
+// The menu fetches the guide and What's New as it opens; neither is opened
+// here, and both would load after the test that opened the menu had ended.
+jest.mock('../../../renderer/help/helpGuidePage', () => ({
+  __esModule: true,
+  default: { preload: () => Promise.resolve(), isLoaded: () => false },
+}));
+jest.mock('../../../renderer/components/featureTour/featureTourPage', () => ({
+  FeatureTourPage: { preload: () => Promise.resolve() },
+}));
+
 jest.mock('../../../renderer/utils/I18nContext', () => ({
   useTranslation: () => ({
     locale: 'en',

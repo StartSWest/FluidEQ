@@ -12,7 +12,7 @@ import PlayerIcon from '../../player/PlayerIcon';
 import { useTranslation } from '../../utils/I18nContext';
 import FeatureFilmLarge from './FeatureFilmLarge';
 import SignedCounter from './SignedCounter';
-import { WALKTHROUGH_FILM } from './WalkthroughSlide';
+import WALKTHROUGH_FILM from './walkthroughFilm';
 import { FEATURE_FILMS, featureFilmLocale } from './featureFilms';
 import appIcon from '../../../../assets/icons/256x256.png';
 import sceneAurora from '../../../../assets/tour/scene-aurora.jpg';

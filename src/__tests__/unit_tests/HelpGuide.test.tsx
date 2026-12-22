@@ -10,6 +10,7 @@ import {
   within,
 } from '@testing-library/react';
 import HelpMenu from 'renderer/help/HelpMenu';
+import HelpGuidePage from 'renderer/help/helpGuidePage';
 import { requestHelpGuide } from 'renderer/help/helpGuideRequests';
 import { HELP_CHAPTERS } from 'common/helpGuide';
 import { I18nProvider } from 'renderer/utils/I18nContext';
@@ -61,6 +62,10 @@ beforeAll(() => {
     },
   });
 });
+
+// Its code is fetched when the menu opens, or on the first F1; here it has
+// arrived, as it has on every opening but the first.
+beforeAll(() => HelpGuidePage.preload());
 
 afterEach(() => {
   cleanup();

@@ -16,6 +16,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import { EventEmitter } from 'events';
 import { ipcMain } from 'electron';
+import log from 'electron-log';
 import { RENDERER_READY_EVENT } from 'common/constants';
 import { GROUP_MEDIA_WATCH } from 'common/groupMediaTransport';
 import { ENGINE_KEY_GET, ENGINE_KEY_SET } from 'common/engineKey';
@@ -183,8 +184,8 @@ const open = (overrides: Partial<IMainWindowDeps> = {}) => {
   return { window, done };
 };
 
-const say = (channel: string, sender: unknown) =>
-  ipcListeners.get(channel)?.forEach((listener) => listener({ sender }, []));
+const say = (channel: string, sender: unknown, ...sent: unknown[]) =>
+  ipcListeners.get(channel)?.forEach((listener) => listener({ sender }, sent));
 
 beforeEach(() => {
   jest.useFakeTimers({ doNotFake: ['nextTick', 'queueMicrotask'] });
@@ -226,6 +227,38 @@ describe('when the window appears', () => {
     // The positive control: the page saying it painted shows it.
     say(RENDERER_READY_EVENT, window.webContents);
     expect(window.show).toHaveBeenCalledTimes(1);
+  });
+
+  it('says in the log when each part of the launch was done, once', () => {
+    const info = jest.spyOn(log, 'info').mockImplementation(() => undefined);
+    const said = () =>
+      info.mock.calls
+        .map(([line]) => String(line))
+        .filter((line) => line.startsWith('Window painted'));
+    // The faked clock has no origin; Electron's own does.
+    const began = Date.now() - 300;
+    Object.defineProperty(performance, 'timeOrigin', {
+      configurable: true,
+      value: began,
+    });
+    const { window } = open();
+    const stages = {
+      ran: began + 1400,
+      loaded: began + 1500,
+      painted: began + 2600,
+    };
+    // Another window's word is nobody's launch.
+    say(RENDERER_READY_EVENT, {}, stages);
+    expect(said()).toEqual([]);
+    say(RENDERER_READY_EVENT, window.webContents, stages);
+    say(RENDERER_READY_EVENT, window.webContents, stages);
+    expect(said()).toEqual([
+      expect.stringMatching(
+        /^Window painted 2600 ms after FluidEQ began: page asked for at 3\d\d ms, its script run by 1400 ms, drawing from 1500 ms\.$/,
+      ),
+    ]);
+    Reflect.deleteProperty(performance, 'timeOrigin');
+    info.mockRestore();
   });
 
   it("takes the page's word from its own window only, and shows it once", () => {

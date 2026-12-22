@@ -5,13 +5,16 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { useSyncExternalStore } from 'react';
+// From the session's own files and never the folder's index: this notice is in
+// the script the window opens with, and the index brought the Maker's whole
+// detector into it.
+import { KARAOKE_AUTOMATIC_DETECTOR_UI_ENABLED } from '../karaoke/makerAi/audio';
 import {
-  KARAOKE_AUTOMATIC_DETECTOR_UI_ENABLED,
   getKaraokeWhisperSessionSnapshot,
   keepKaraokeWhisperModelForNow,
   releaseKaraokeWhisperModel,
   subscribeKaraokeWhisperSession,
-} from '../karaoke/makerAi';
+} from '../karaoke/makerAi/whisperSession';
 import MenuIcon from '../icons/MenuIcon';
 import { useTranslation } from '../utils/I18nContext';
 import CompactFrame from './CompactFrame';
