@@ -42,6 +42,7 @@ import {
   SCENE_REST_PACE_MS,
   type IRestWatch,
 } from './sceneRest';
+import { createStandWatch, readsNoClock } from './sceneStands';
 import { musicFrameOf } from './sceneMusicFrame';
 import { sceneRulesFor } from './sceneRules';
 import { createDaylightFollower, pageDaylight } from './sceneDaylight';
@@ -183,6 +184,7 @@ export default function useSceneRunner({
   picture = 'scene',
   blurPx,
   asleep,
+  standsInSilence = false,
   held,
   captureFrames = false,
   captureSize,
@@ -265,6 +267,10 @@ export default function useSceneRunner({
   const ladderKeepsUpRef = useRef<TKeepsUp>(planRef.current.keepsUp);
   /** Whether nothing has played for a while (`sceneRest.ts`). */
   const restRef = useRef<IRestWatch>(createRestWatch());
+  /** Whether its picture has anything left to change by (`sceneStands.ts`). */
+  const standRef = useRef(createStandWatch());
+  const standsRef = useRef(standsInSilence);
+  standsRef.current = standsInSilence;
   /** The size the last frames were drawn at, and for how many in a row. */
   const heldScaleRef = useRef<number | undefined>(undefined);
   const heldFramesRef = useRef(0);
@@ -678,6 +684,34 @@ export default function useSceneRunner({
       // The pace this loop is keeping, so the worker can tell a page that
       // has fallen behind from one drawing every other frame on purpose.
       const paceMs = paceMsOf(performanceRef.current, ladder, restRef.current);
+      // At rest, a scene that reads no clock is left standing where its place
+      // allows it: the picture on the canvas is the one this frame would draw
+      // again. The loop goes on looking, and the first frame that differs in
+      // anything is drawn.
+      if (
+        !standsRef.current ||
+        !restRef.current.resting() ||
+        !readsNoClock(packRef.current)
+      ) {
+        standRef.current.reset();
+      } else {
+        const stand = standRef.current.frame(
+          frame,
+          [
+            drawnGeneration,
+            ...[drawn, output].flatMap((size) => [size.width, size.height]),
+            finish.fsr,
+            finish.fxaa,
+            clipRef.current,
+          ].join(' '),
+        );
+        if (stand === 'stopped') {
+          renderer.idle();
+        }
+        if (stand !== 'drawn') {
+          return true;
+        }
+      }
       renderer.draw(
         frame,
         drawn,
@@ -790,10 +824,16 @@ export default function useSceneRunner({
     () => paceMsOf(performanceRef.current, ladderRef.current, restRef.current),
     [],
   );
-  const kick = useSmoothFrames(onFrame, {
+  const start = useSmoothFrames(onFrame, {
     isEnabled: true,
     minFrameMs: scenePace,
   });
+  // Kicked for a reason, the next frame is drawn even where the picture
+  // stands: a canvas held off the screen comes back on a frame drawn for it.
+  const kick = useCallback(() => {
+    standRef.current.reset();
+    start();
+  }, [start]);
 
   /**
    * The pack a scene put away while nobody could see it, to build again when
@@ -1439,9 +1479,9 @@ export default function useSceneRunner({
       !asleepRef.current &&
       !document.hidden
     ) {
-      kick();
+      start();
     }
-  }, [playing, kick, points]);
+  }, [playing, start, points]);
 
   // Woken: the loop stopped itself on the frame that found the scene asleep,
   // and nothing else will start it again.
@@ -1466,6 +1506,8 @@ export default function useSceneRunner({
   // The places read on the renderer there is; a renderer started later is
   // told by `startRenderer`.
   useEffect(() => {
+    // Read off drawn frames, so there has to be one.
+    standRef.current.reset();
     rendererRef.current?.probe(probe?.rects ?? [], probe?.heard);
   }, [probe]);
 

@@ -210,6 +210,13 @@ export interface ISceneRunnerOptions {
    */
   asleep?: boolean;
   /**
+   * Leave the picture standing in a long silence, with nothing asked of the
+   * graphics card, where the scene reads no clock (`sceneStands.ts`). Said by
+   * a place that has no use for more frames of a picture that does not change:
+   * a recording and the Studio's reading of the rate both live on them.
+   */
+  standsInSilence?: boolean;
+  /**
    * The picture off the screen while the graph that frames it is on its way
    * somewhere else — a scene on a layer of the window, while the window
    * changes size for full screen (`graphArrival.ts`). It keeps drawing, and

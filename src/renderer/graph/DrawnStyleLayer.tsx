@@ -97,6 +97,7 @@ export default function DrawnStyleLayer({
     height,
     spectrumRect,
     tuning,
+    standsInSilence: true,
     onLoaded,
   });
   return (
