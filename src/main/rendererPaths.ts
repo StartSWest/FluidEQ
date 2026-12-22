@@ -1,3 +1,5 @@
+import { isNetworkPath } from './networkPath';
+
 /**
  * A path the window named, before main touches it.
  *
@@ -25,19 +27,6 @@
 
 /** Longer than any real path, and short enough that nothing chokes on it. */
 const MAX_PATH_LENGTH = 2048;
-
-/**
- * `\\host\share`, `//host/share`, and the extended-length spellings Windows
- * also accepts for them (`\\?\UNC\host\share`). Two leading separators is the
- * whole signature; `\\?\C:\...` is a local drive and is not one.
- */
-const isNetworkPath = (value: string) => {
-  const normalized = value.replace(/\//g, '\\');
-  if (/^\\\\\?\\UNC\\/i.test(normalized)) {
-    return true;
-  }
-  return normalized.startsWith('\\\\') && !/^\\\\[?.]\\/.test(normalized);
-};
 
 /**
  * Whether main may ask the filesystem about a path the window named: text, of
