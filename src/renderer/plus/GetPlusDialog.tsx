@@ -290,7 +290,13 @@ function GetPlusBody({
   const chosen = plus.plans.find((each) => each.id === checkout.selected);
   return (
     <>
-      <h3 className="plus-sheet__heading">{t('subscription.sheet.heading')}</h3>
+      <h3 className="plus-sheet__heading">
+        {t(
+          trial?.spent === 'ended'
+            ? 'subscription.trial.endedTitle'
+            : 'subscription.sheet.heading',
+        )}
+      </h3>
       <p className="plus-sheet__lead">
         {plus.trial
           ? t('subscription.trial.during', {

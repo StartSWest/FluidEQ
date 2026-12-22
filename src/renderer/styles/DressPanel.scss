@@ -136,6 +136,16 @@ $dress-foot: calc(
   text-wrap: pretty;
 }
 
+// The free week is over: said over the shelves, before what they offer.
+.dress-spent {
+  margin: 0;
+  color: $text-primary;
+  font-size: $text-title;
+  font-weight: $weight-semibold;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
 .dress-fine {
   font-size: $text-body;
 }
@@ -388,6 +398,15 @@ $dress-foot: calc(
   p {
     font-size: $text-body;
     line-height: 1.45;
+  }
+
+  // After a week that ended: what Plus is now, under what is over.
+  .dress-offer__next {
+    padding-top: 13px;
+    border-top: 1px solid color-mix(in srgb, $active 40%, transparent);
+    color: $text-primary;
+    font-size: $text-title;
+    font-weight: $weight-semibold;
   }
 
   ul {

@@ -4,6 +4,7 @@ import '@testing-library/jest-dom';
 import { act, cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ILookListing } from 'common/lookStore';
+import type { ITrialState } from 'common/plusTrial';
 import DressPanel from 'renderer/dress/DressPanel';
 import { closeDress, dressView, openDress } from 'renderer/dress/dressView';
 import { I18nProvider } from 'renderer/utils/I18nContext';
@@ -15,10 +16,17 @@ import { I18nProvider } from 'renderer/utils/I18nContext';
 
 const DAY = 86_400_000;
 const mockWear = jest.fn();
-const mock: { listing: ILookListing[]; plusMember: boolean; state: string } = {
+const WEEK = { signedIn: true, offerable: true, days: 7 };
+const mock: {
+  listing: ILookListing[];
+  plusMember: boolean;
+  state: string;
+  trial: ITrialState;
+} = {
   listing: [],
   plusMember: false,
   state: 'ready',
+  trial: WEEK,
 };
 const mockStart = jest.fn();
 jest.mock('renderer/store/lookStoreState', () => ({
@@ -42,7 +50,7 @@ jest.mock('renderer/store/lookWear', () => ({
   buyLook: jest.fn(),
 }));
 jest.mock('renderer/plus/plusTrialStore', () => ({
-  usePlusTrial: () => ({ signedIn: true, offerable: true, days: 7 }),
+  usePlusTrial: () => mock.trial,
 }));
 jest.mock('renderer/plus/PlusTrialOffer', () => ({
   useStartTrial: () => ({
@@ -91,7 +99,12 @@ const names = () =>
 
 beforeEach(() => {
   jest.clearAllMocks();
-  Object.assign(mock, { plusMember: false, state: 'ready', listing: [] });
+  Object.assign(mock, {
+    plusMember: false,
+    state: 'ready',
+    listing: [],
+    trial: WEEK,
+  });
 });
 afterEach(() => {
   act(() => closeDress());
@@ -120,6 +133,46 @@ describe('the shelves', () => {
     expect(names()).toEqual(['cathedral']);
     await userEvent.click(screen.getByRole('button', { name: 'More parts' }));
     expect(names()).toEqual(['cathedral', 'meter-neon']);
+  });
+});
+
+describe('an account whose free week is over', () => {
+  const ENDED = 'Your free week has ended';
+
+  it('is told so over the shelves and on a look, and is offered Plus', async () => {
+    mock.trial = { signedIn: true, offerable: false, days: 7, spent: 'ended' };
+    mock.listing = [look('cathedral')];
+    act(() => openDress({ step: 'shelf' }));
+    await show();
+    expect(screen.getByText(ENDED)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'cathedral' }));
+    expect(screen.getByRole('heading', { name: ENDED })).toBeInTheDocument();
+    expect(screen.getByText('Wear it with Plus')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Put it on now' })).toBeNull();
+  });
+
+  it('says why there is no week when it was refused one', async () => {
+    mock.trial = { signedIn: true, offerable: false, days: 7, spent: 'had' };
+    mock.listing = [look('cathedral')];
+    act(() => openDress({ step: 'shelf' }));
+    await show();
+    await userEvent.click(screen.getByRole('button', { name: 'cathedral' }));
+    expect(
+      screen.getByRole('heading', { name: 'You have already tried Plus' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(ENDED)).toBeNull();
+  });
+
+  it('control: one with no week to speak of is only offered Plus', async () => {
+    mock.trial = { signedIn: true, offerable: false, days: 7 };
+    mock.listing = [look('cathedral')];
+    act(() => openDress({ step: 'shelf' }));
+    await show();
+    await userEvent.click(screen.getByRole('button', { name: 'cathedral' }));
+    expect(
+      screen.getByRole('heading', { name: 'Wear it with Plus' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(ENDED)).toBeNull();
   });
 });
 

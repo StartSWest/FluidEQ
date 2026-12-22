@@ -16,6 +16,8 @@ const dress = {
   'dress.others': '看看其他',
   'dress.offer.week': '免費使用 {count} 天',
   'dress.offer.plus': '用 Plus 換上',
+  'dress.had.title': '你已經試用過 Plus',
+  'dress.had.body': '免費的一週每人限一次。',
   'dress.offer.all': '包含 Plus 中的所有場景和外觀。',
   'dress.offer.noCard': '不需信用卡，不收取任何費用。',
   'dress.offer.ask': '{date} 我們會問你是否繼續。',

@@ -16,6 +16,8 @@ const dress = {
   'dress.others': '다른 것 보기',
   'dress.offer.week': '{count}일 동안 무료로 사용',
   'dress.offer.plus': 'Plus로 사용',
+  'dress.had.title': '이미 Plus를 사용해 보셨습니다',
+  'dress.had.body': '무료 일주일은 한 사람당 한 번입니다.',
   'dress.offer.all': 'Plus의 모든 장면과 룩을 함께 사용합니다.',
   'dress.offer.noCard': '카드가 필요 없고 요금도 없습니다.',
   'dress.offer.ask': '{date}에 계속할지 여쭤봅니다.',

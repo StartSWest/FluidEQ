@@ -1,7 +1,7 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
 import { useEffect, useState, type ReactNode } from 'react';
-import { DAY_MS } from 'common/plusTrial';
+import { DAY_MS, type TTrialSpent } from 'common/plusTrial';
 import Glyph from '../community/Glyph';
 import BuySceneDialog from '../plus/BuySceneDialog';
 import { creditsText } from '../plus/credits';
@@ -20,6 +20,7 @@ import { chooseGraphLook } from '../utils/graphStyle';
 import { useTranslation } from '../utils/I18nContext';
 import { PutOnOnceTheirs, type TDressSubject } from './dressSubject';
 import { openDress } from './dressView';
+import WEEK_SPENT from './weekSpent';
 
 function Point({ children }: { children: ReactNode }) {
   return (
@@ -79,12 +80,23 @@ function WeekOffer({ days }: { days: number }) {
   );
 }
 
-/** Plus, for somebody whose free week is spent or not on offer. */
-function PlusOffer() {
+/**
+ * Plus, for somebody whose free week is over, which is said first, or for
+ * whom there is none on offer.
+ */
+function PlusOffer({ spent }: { spent: TTrialSpent | undefined }) {
   const { t } = useTranslation();
   return (
     <section className="dress-offer">
-      <h4>{t('dress.offer.plus')}</h4>
+      {spent ? (
+        <>
+          <h4>{t(WEEK_SPENT[spent].title)}</h4>
+          <p>{t(WEEK_SPENT[spent].body)}</p>
+          <p className="dress-offer__next">{t('dress.offer.plus')}</p>
+        </>
+      ) : (
+        <h4>{t('dress.offer.plus')}</h4>
+      )}
       <ul>
         <Point>{t('dress.offer.all')}</Point>
         <Point>{t('subscription.plan.cancelAnytime')}</Point>
@@ -156,7 +168,7 @@ export default function DressItem({ subject }: { subject: TDressSubject }) {
   useEffect(() => {
     noteStoreStep('opened', subject.store);
   }, [subject.store]);
-  let offer = <PlusOffer />;
+  let offer = <PlusOffer spent={trial?.spent} />;
   if (!isSignedIn) {
     offer = (
       <section className="dress-offer">

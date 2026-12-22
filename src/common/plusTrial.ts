@@ -141,6 +141,14 @@ export interface ITrialMemory {
 
 export const emptyTrialMemory = (): ITrialMemory => ({});
 
+/**
+ * Why there is no free week for the account: its own `ended`, or it is
+ * refused one because this person had the week or Plus before (`had`: a member
+ * who left, the week taken under another account). The server gives the
+ * second no dates, so nothing is said of when.
+ */
+export type TTrialSpent = 'ended' | 'had';
+
 /** What the window is told of the trial. */
 export interface ITrialState {
   signedIn: boolean;
@@ -164,6 +172,14 @@ export interface ITrialState {
    * `answered`: the one-tap "what kept you from Plus?" was answered here.
    */
   ended?: { endsAt: string; answered: boolean };
+  /**
+   * The account has had its free week and has no Plus now, however long ago
+   * and whether or not its ending was put away: what an offer of Plus says.
+   * `ended` is the notice, and stops; without this, an account whose week
+   * ended a month ago read as one that never had it (Ivan, 2026-12-21: "it
+   * should say that your trial ended").
+   */
+  spent?: TTrialSpent;
 }
 
 export interface ITrialFacts {
@@ -201,6 +217,9 @@ export const trialView = (facts: ITrialFacts): ITrialState => {
     offerable: trialOfferable(facts),
     days,
   };
+  if (facts.signedIn && offer?.state === 'ineligible' && !facts.member) {
+    return { ...base, spent: 'had' };
+  }
   if (!facts.signedIn || !offer?.endsAt) {
     return base;
   }
@@ -218,20 +237,22 @@ export const trialView = (facts: ITrialFacts): ITrialState => {
       },
     };
   }
-  // Over: said once, unless the account has Plus now (it subscribed, which
-  // is not an ending), it was put away, or it is long past.
+  // Over, unless the account has Plus now: it subscribed, which is not an
+  // ending.
   if (
-    (offer.state === 'ended' || (offer.state === 'active' && end <= now)) &&
-    !facts.member &&
-    memory.endedDismissed !== endsAt &&
-    now - end < ENDED_SHOWN_FOR_MS
+    facts.member ||
+    !(offer.state === 'ended' || (offer.state === 'active' && end <= now))
   ) {
-    return {
-      ...base,
-      ended: { endsAt, answered: memory.exitAnswered === endsAt },
-    };
+    return base;
   }
-  return base;
+  // The notice is said once: not when put away, nor long past.
+  return memory.endedDismissed !== endsAt && now - end < ENDED_SHOWN_FOR_MS
+    ? {
+        ...base,
+        spent: 'ended',
+        ended: { endsAt, answered: memory.exitAnswered === endsAt },
+      }
+    : { ...base, spent: 'ended' };
 };
 
 /**

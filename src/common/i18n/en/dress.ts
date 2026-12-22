@@ -22,6 +22,8 @@ const dress = {
   'dress.others': 'See others',
   'dress.offer.week': 'Wear it free for {count} days',
   'dress.offer.plus': 'Wear it with Plus',
+  'dress.had.title': 'You have already tried Plus',
+  'dress.had.body': 'The free week is once per person.',
   'dress.offer.all': 'With every scene and look in Plus.',
   'dress.offer.noCard': 'No card. Nothing is charged.',
   'dress.offer.ask': 'On {date} we ask whether you want to go on.',

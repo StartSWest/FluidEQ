@@ -18,6 +18,8 @@ const dress: Partial<Dictionary> = {
   'dress.others': 'Vedi altri',
   'dress.offer.week': 'Indossalo gratis per {count} giorni',
   'dress.offer.plus': 'Indossalo con Plus',
+  'dress.had.title': 'Hai già provato Plus',
+  'dress.had.body': 'La settimana gratis è una per persona.',
   'dress.offer.all': 'Con tutte le scene e i look di Plus.',
   'dress.offer.noCard': 'Senza carta. Non viene addebitato nulla.',
   'dress.offer.ask': 'Il {date} ti chiediamo se vuoi continuare.',

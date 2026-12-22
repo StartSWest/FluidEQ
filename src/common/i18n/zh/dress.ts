@@ -18,6 +18,8 @@ const dress: Partial<Dictionary> = {
   'dress.others': '看看其他',
   'dress.offer.week': '免费使用 {count} 天',
   'dress.offer.plus': '用 Plus 换上',
+  'dress.had.title': '你已经试用过 Plus',
+  'dress.had.body': '免费的一周每人限一次。',
   'dress.offer.all': '包含 Plus 中的所有场景和外观。',
   'dress.offer.noCard': '无需银行卡，不收取任何费用。',
   'dress.offer.ask': '{date} 我们会问你是否继续。',

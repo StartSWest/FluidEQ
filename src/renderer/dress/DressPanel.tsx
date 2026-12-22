@@ -24,6 +24,7 @@ import {
   type TDressView,
 } from './dressView';
 import SHIPPED_LOOKS, { type IShippedLook } from './shippedLooks';
+import WEEK_SPENT from './weekSpent';
 import { useWeekKept } from './weekStore';
 import '../styles/FluidWallpapersPointers.scss';
 
@@ -93,6 +94,9 @@ function Shelves() {
   }
   return (
     <>
+      {trial?.spent && (
+        <p className="dress-spent">{t(WEEK_SPENT[trial.spent].title)}</p>
+      )}
       <p className="dress-lead">
         {trial?.offerable
           ? t('dress.lead.week', { count: trial.days })
