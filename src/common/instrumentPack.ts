@@ -9,6 +9,7 @@ import type { IMeterObject } from './meterObject';
 import readMeterObject from './meterObjectRead';
 import { METER_STYLES, type MeterStyle } from './meterStyles';
 import { readWaveArt, type IWaveArt } from './waveArt';
+import { readWaveFigure, type IWaveFigure } from './waveFigure';
 import { WAVEFORM_STYLES, type WaveformStyle } from './waveformStyles';
 
 /**
@@ -59,6 +60,8 @@ export interface IWaveRecipe {
   glow: number;
   /** The wave's own drawing (`waveArt.ts`); its form and inks are what an app without it draws. */
   art?: IWaveArt;
+  /** One of audio's own instruments (`waveFigure.ts`), in place of both. */
+  figure?: IWaveFigure;
 }
 
 /** The meter's inks on one side of the Brightness. */
@@ -206,6 +209,7 @@ export const readWaveRecipe = (
     return { ok: false, reason: 'inks' };
   }
   const art = readWaveArt(value.art, pictures);
+  const figure = readWaveFigure(value.figure);
   return {
     ok: true,
     recipe: {
@@ -214,6 +218,7 @@ export const readWaveRecipe = (
       light,
       glow: glowOf(value.glow),
       ...(art === undefined ? {} : { art }),
+      ...(figure === undefined ? {} : { figure }),
     },
   };
 };

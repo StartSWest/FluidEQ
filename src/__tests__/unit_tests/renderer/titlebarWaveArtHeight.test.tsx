@@ -20,6 +20,7 @@ import WaveformVisualizer, {
   RECORDER_INTRODUCED_KEY,
 } from 'renderer/WaveformVisualizer';
 import type { WaveformStyle } from 'common/waveformStyles';
+import type { IWaveFigure } from 'common/waveFigure';
 
 const mockAudio = {
   frame: {
@@ -60,7 +61,14 @@ jest.mock('renderer/waveformArt', () => ({
   default: jest.fn(),
 }));
 
-const mockWorn: { style: WaveformStyle } = { style: 'blocks' };
+const mockDrawFigure = jest.fn(() => false);
+jest.mock('renderer/waveFigureView', () => ({
+  createWaveFigureView: () => ({ draw: mockDrawFigure }),
+}));
+
+const mockWorn: { style: WaveformStyle; figure?: IWaveFigure } = {
+  style: 'blocks',
+};
 jest.mock('renderer/store/wornInstruments', () => ({
   wearInstrument: jest.fn(),
   useWornInstrumentRecipes: () => ({
@@ -71,6 +79,7 @@ jest.mock('renderer/store/wornInstruments', () => ({
         light: { stops: [{ colour: '#1e3c90', at: 0 }] },
         glow: 0,
         art: { figures: [] },
+        figure: mockWorn.figure,
       },
       names: { en: 'Bauhaus wave' },
       pictures: {},
@@ -108,6 +117,8 @@ let realResizeObserver: unknown;
 beforeEach(() => {
   jest.useFakeTimers();
   jest.mocked(paintWaveArt).mockClear();
+  mockDrawFigure.mockClear();
+  mockWorn.figure = undefined;
   window.localStorage.clear();
   window.localStorage.setItem(RECORDER_INTRODUCED_KEY, 'true');
   jest
@@ -168,5 +179,33 @@ describe('a pack’s own wave in the title bar', () => {
     const box = drawnBox();
     expect(box.y).toBe(WAVEFORM_BLEED + LABEL_ROOM - 2);
     expect(box.y + box.height).toBe(WAVEFORM_BLEED + 24);
+  });
+
+  it('gives a figure the whole pane, and draws nothing else in it', () => {
+    mockWorn.style = 'blocks';
+    mockWorn.figure = {
+      figure: 'curve',
+      dark: ['#111111', '#222222', '#333333'],
+      light: ['#111111', '#222222', '#333333'],
+    };
+    const { container } = render(<WaveformVisualizer />);
+    act(() => {
+      jest.advanceTimersByTime(200);
+    });
+    expect(mockDrawFigure).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        recipe: mockWorn.figure,
+        box: {
+          x: WAVEFORM_BLEED,
+          y: WAVEFORM_BLEED,
+          width: 160,
+          height: 24,
+        },
+      }),
+    );
+    expect(
+      container.querySelector('.waveform-visualizer.is-full-height'),
+    ).not.toBeNull();
+    expect(paintWaveArt).not.toHaveBeenCalled();
   });
 });

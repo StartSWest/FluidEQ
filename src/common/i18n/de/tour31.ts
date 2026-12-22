@@ -28,7 +28,7 @@ const tour31 = {
   'tour.v31.more.subtitle': 'Alles Weitere in 3.1',
   'tour.v31.also': 'Außerdem in 3.1',
   'tour.v31.also.graphs':
-    'In Plus hat jeder Diagrammstil eine eigene Zeichnung und jedes Fensterthema sein eigenes Diagramm und seine eigene Pegelanzeige.',
+    'In Plus hat jeder Diagrammstil eine eigene Zeichnung und jedes Fensterthema sein eigenes Diagramm, seine eigene Pegelanzeige und seine eigene obere Welle.',
   'tour.v31.also.themesWhole':
     'Alle Fensterthemen wurden überarbeitet: vollständige Titelleisten, klare Schaltflächen und gut lesbare Texte.',
   'tour.v31.also.youtube':

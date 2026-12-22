@@ -97,6 +97,7 @@ import { getWindowLocale } from './utils/windowLocale';
 import { rainbowGradientStops, useRainbowStops } from './utils/rainbowPalette';
 import paintFlatMeter from './waveformFlatPaint';
 import paintWaveArt from './waveformArt';
+import { createWaveFigureView, type IWaveFigureView } from './waveFigureView';
 import { watchArtImages } from './store/artImages';
 import { BODY_TINT, LIGHT_BODY_TINT } from './waveformFlatKit';
 import { type IRecorderView, createRecorderView } from './waveformRecorderView';
@@ -396,6 +397,8 @@ const WaveformVisualizer = ({ overlay }: IWaveformVisualizerProps) => {
   // What the styles remember between frames (`waveformFlatState.ts`), and how
   // long since the last moment was kept.
   const flatStateRef = useRef(createFlatMeterState());
+  // A worn pack's figure, with the music it has read (`waveFigureView.ts`).
+  const figureViewRef = useRef<IWaveFigureView | undefined>(undefined);
   const sinceHistoryRef = useRef({ value: 0 });
   // The recorder (`waveformRecorderView.ts`), which keeps the music it has
   // drawn, and the loudness figure it writes.
@@ -606,6 +609,31 @@ const WaveformVisualizer = ({ overlay }: IWaveformVisualizerProps) => {
     // last 8px of a 28px stage (Ivan, 2026-12-16, Bauhaus's wave a thin
     // strip with the music playing: "fix the height").
     const wornWaveNow = wornWaveRef.current;
+    const figure = wornWaveNow?.recipe.figure;
+    if (!figure) {
+      figureViewRef.current = undefined;
+    } else {
+      figureViewRef.current ??= createWaveFigureView();
+      let figureInk: string | undefined;
+      if (isOverloadingRef.current) {
+        figureInk = CLIP_STROKE;
+      } else if (isPausedRef.current) {
+        figureInk = PAUSED_STROKE;
+      }
+      const isFigureMoving = figureViewRef.current.draw({
+        context,
+        recipe: figure,
+        isLight: isLightWindow,
+        ratio,
+        box: pane,
+        stateInk: figureInk,
+        frame: fresh,
+        points: framePoints,
+        waveform: targetRef.current,
+        deltaMs: isPausedRef.current ? 0 : deltaMs,
+      });
+      return moving || isFigureMoving;
+    }
     if (wornWaveNow?.recipe.art) {
       const meterTop = FULL_HEIGHT_STYLES.has(styleRef.current)
         ? pane.y + sizeRef.current.meterOffset
@@ -919,7 +947,9 @@ const WaveformVisualizer = ({ overlay }: IWaveformVisualizerProps) => {
         className={`waveform-visualizer waveform-visualizer--${style}${isActive && !isOff ? ' is-active' : ''}${
           isPaused && !isOff ? ' is-paused' : ''
         }${isOverloading && !isOff ? ' is-clipping' : ''}${isOff ? ' is-off' : ''}${
-          !isOff && FULL_HEIGHT_STYLES.has(drawableStyle)
+          !isOff &&
+          (wornWave?.recipe.figure !== undefined ||
+            FULL_HEIGHT_STYLES.has(drawableStyle))
             ? ' is-full-height'
             : ''
         }`}

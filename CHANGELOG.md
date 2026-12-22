@@ -93,6 +93,11 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   is a thing of its own world, such as a zip on denim, a comb that fills
   with honey or a stack of chips, and its column still stands at the exact
   level.
+- **A top wave for every theme in Plus.** The wave in the title bar is one of
+  audio's own instruments in the theme's colours: a spectrum under snow, a neon
+  oscilloscope, amber LEDs, the song going by as a DJ deck shows it, a heat map.
+  It uses the whole height of the bar, and follows the music as closely when
+  the volume is low.
 - **The graph is never empty.** Where a computer's graphics cannot draw a graph
   style, the Analyzer stands in its place and the graph says which style it was
   and why, with Try again.
