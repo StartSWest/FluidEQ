@@ -115,6 +115,8 @@ const studio = {
     'Accanto c’è già una cartella chiamata {name}. Scegli un altro nome.',
   'studio.rename.failed':
     'Non è stato possibile rinominare la cartella. Chiudi ciò che usa i suoi file e riprova.',
+  'studio.rename.working':
+    'Il suo assistente sta ancora lavorando in questa cartella. Lascialo finire o premi Interrompi, poi rinominala.',
 
   'studio.new.title': 'Nuovo progetto',
   'studio.new.lead':

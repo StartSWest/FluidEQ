@@ -116,6 +116,8 @@ const studio = {
     'Un dossier nommé {name} existe déjà à côté. Choisissez un autre nom.',
   'studio.rename.failed':
     'Le dossier n’a pas pu être renommé. Fermez ce qui utilise ses fichiers, puis réessayez.',
+  'studio.rename.working':
+    'Son assistant travaille encore dans ce dossier. Laissez-le finir ou appuyez sur Arrêter, puis renommez-le.',
 
   'studio.new.title': 'Nouveau projet',
   'studio.new.lead':

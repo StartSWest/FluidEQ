@@ -105,6 +105,8 @@ export interface IStudioProjectsIpcDeps {
    * by its folder (`studioShare/sharedChats.ts`), follows it.
    */
   onFolderMoved?: (from: string, to: string) => void;
+  /** A project's chat lets go of its folder; false while it is answering. */
+  leaveFolder?: (id: string) => Promise<boolean>;
 }
 
 export interface IStudioProjectsIpcRegistration {
@@ -168,6 +170,7 @@ export const registerStudioProjectsIpc = ({
   tidyProject,
   onTrusted,
   onFolderMoved,
+  leaveFolder,
 }: IStudioProjectsIpcDeps): IStudioProjectsIpcRegistration => {
   const studioPath = path.join(userDataDir, STUDIO_FILE);
 
@@ -395,6 +398,7 @@ export const registerStudioProjectsIpc = ({
     adopt,
     bench,
     ...(onFolderMoved ? { onFolderMoved } : {}),
+    ...(leaveFolder ? { leaveFolder } : {}),
     ...(logger ? { logger } : {}),
   });
 

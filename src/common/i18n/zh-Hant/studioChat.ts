@@ -111,6 +111,8 @@ const studioChat = {
     'FluidEQ 在這則回答進行中重新啟動了，回答從原處繼續。',
   'studioChat.restartedSentAgain':
     'FluidEQ 重新啟動，這則回答被中斷了，你的訊息已重新傳送。',
+  'studioChat.newConversation':
+    'Claude 已沒有這段對話的紀錄，因此這則回答開始了新的對話。它不記得上面說過的內容。',
   'studioChat.carryOnMessage': '請從停下的地方繼續前進。',
   'studioChat.resize': '拖曳以調整聊天大小',
   'studioChat.effortHint': '克勞德多麼努力地想。中等適合大多數變化。',

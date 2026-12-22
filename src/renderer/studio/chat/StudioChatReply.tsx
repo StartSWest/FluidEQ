@@ -9,8 +9,10 @@ import type {
   IStudioChatMade,
   IStudioChatStep,
   TStudioChatEntry,
+  TStudioChatRestart,
   TStudioChatRestore,
 } from 'common/studioChat';
+import type { TranslationKey } from 'common/i18n';
 import Glyph from '../../community/Glyph';
 import SoundStepCard from '../../soundChat/SoundStepCard';
 import StudioIdeaBoard from '../ideas/StudioIdeaBoard';
@@ -24,6 +26,13 @@ import { isCutOut, pictureKey, stepLabel } from './chatPictureList';
 import '../../styles/StudioChatReply.scss';
 
 type TReply = Extract<TStudioChatEntry, { kind: 'claude' }>;
+
+/** What the line over a reply says of how it came to be. */
+const RESTARTED: Record<TStudioChatRestart, TranslationKey> = {
+  'went-on': 'studioChat.restartedWentOn',
+  'sent-again': 'studioChat.restartedSentAgain',
+  'new-conversation': 'studioChat.newConversation',
+};
 
 /**
  * A draft of Tune with AI's that FluidEQ measured on the song and sent back
@@ -324,11 +333,7 @@ export default function StudioChatReply({
           <span className="studio-chat__restarted-mark" aria-hidden="true">
             <Glyph name="refresh" />
           </span>
-          {t(
-            reply.restarted === 'went-on'
-              ? 'studioChat.restartedWentOn'
-              : 'studioChat.restartedSentAgain',
-          )}
+          {t(RESTARTED[reply.restarted])}
         </p>
       )}
       {steps.length > 0 && (

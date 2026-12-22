@@ -36,6 +36,24 @@ afterEach(() => {
 const folderAt = (name: string) => path.join(root, name);
 
 describe('the Studio’s projects', () => {
+  it('keeps a list it cannot read beside the next one', () => {
+    fs.mkdirSync(path.dirname(file()), { recursive: true });
+    fs.writeFileSync(file(), '{"projects":[{"half');
+    expect(readProjectList(file())).toEqual({ projects: [] });
+    writeProjectList(file(), { projects: [] });
+    const aside = fs
+      .readdirSync(path.dirname(file()))
+      .filter((name) => name.endsWith('.unreadable'));
+    expect(aside).toHaveLength(1);
+    expect(
+      fs.readFileSync(path.join(path.dirname(file()), aside[0]), 'utf8'),
+    ).toBe('{"projects":[{"half');
+    // CONTROL: none at all is a first launch, and leaves nothing.
+    fs.rmSync(path.dirname(file()), { recursive: true });
+    expect(readProjectList(file())).toEqual({ projects: [] });
+    expect(fs.existsSync(path.dirname(file()))).toBe(false);
+  });
+
   it('reads the one linked folder of before as a list of one, open', () => {
     fs.mkdirSync(path.dirname(file()), { recursive: true });
     fs.writeFileSync(file(), JSON.stringify({ folder: folderAt('city') }));

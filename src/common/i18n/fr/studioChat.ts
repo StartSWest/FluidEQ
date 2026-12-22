@@ -113,6 +113,8 @@ const studioChat = {
     'FluidEQ a redémarré pendant cette réponse. Elle a repris là où elle en était.',
   'studioChat.restartedSentAgain':
     'FluidEQ a redémarré et a interrompu cette réponse. Votre message a été renvoyé.',
+  'studioChat.newConversation':
+    'Claude n’avait plus cette conversation : cette réponse en commence une nouvelle. Il ne se souvient pas de ce qui a été dit plus haut.',
   'studioChat.carryOnMessage': 'Continue là où tu t’es arrêté, s’il te plaît.',
   'studioChat.resize': 'Faites glisser pour redimensionner la discussion',
   'studioChat.effortHint':

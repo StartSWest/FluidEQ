@@ -70,6 +70,7 @@ const fakePage = () => {
         waiter.resolve(one);
       }
     },
+    on: () => page,
     once: () => page,
     removeListener: () => page,
   };

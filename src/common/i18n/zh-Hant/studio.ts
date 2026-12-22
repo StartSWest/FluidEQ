@@ -108,6 +108,8 @@ const studio = {
     '旁邊已經有一個名為 {name} 的資料夾。選擇另一個名稱。',
   'studio.rename.failed':
     '無法重新命名該資料夾。關閉所有使用其檔案的內容，然後重試。',
+  'studio.rename.working':
+    '助理仍在此資料夾中工作。請等它完成或按「停止」，然後再重新命名。',
   'studio.new.title': '新專案',
   'studio.new.lead': '給它取個名字，再選擇起始內容。FluidEQ 會建立它的資料夾。',
   'studio.new.start': '起始內容',

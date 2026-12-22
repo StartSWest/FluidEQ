@@ -196,6 +196,8 @@ export const createSoundTuning = ({
       facts.forget();
       output.doneListening(key);
     },
+    /** A new conversation, which has measured nothing yet. */
+    forgetFacts: () => facts.forget(),
     /** A reply ended: nothing is being measured, and its host goes. */
     replyEnded: () => {
       output.doneListening(key);

@@ -106,6 +106,8 @@ const studio = {
   'studio.rename.exists': '旁边已有名为 {name} 的文件夹。请换一个名称。',
   'studio.rename.failed':
     '无法重命名该文件夹。请关闭正在使用其中文件的程序，然后重试。',
+  'studio.rename.working':
+    '助手仍在此文件夹中工作。请等它完成或按“停止”，然后再重命名。',
 
   'studio.new.title': '新建项目',
   'studio.new.lead': '给它起个名字，再选择起始内容。FluidEQ 会创建它的文件夹。',

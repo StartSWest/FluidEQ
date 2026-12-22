@@ -89,6 +89,7 @@ import os from 'os';
 import path from 'path';
 import { SOUND_CHAT_KEY } from '../../../common/soundChat/soundChat';
 import { soundChatKeyOf } from '../../../common/soundChat/soundChatKeys';
+import type { TStudioChatEntry } from '../../../common/studioChat';
 import type {
   IChatCommand,
   IChatLauncher,
@@ -106,15 +107,29 @@ const doneLine = say({ type: 'result', subtype: 'success', is_error: false });
 
 let base: string;
 let front = PROJECT;
+/** Whether an idle one is let go of rather than ended (`chatProcess.ts`). */
+let canLeave = false;
 let started: {
   command: IChatCommand;
   events: IChatProcessEvents;
   end: jest.Mock;
+  leave: jest.Mock;
+  /** What it was written, line by line. */
+  written: string[];
 }[];
 let rest: jest.Mock;
+/** Every entry the window was shown, in order. */
+let shown: TStudioChatEntry[];
 let chat: ReturnType<typeof createStudioChat> | undefined;
 
-const page = { isDestroyed: () => false, send: () => undefined };
+const page = {
+  isDestroyed: () => false,
+  send: (channel: string, payload: { entry: TStudioChatEntry }) => {
+    if (channel === 'studio-chat-entry') {
+      shown.push(payload.entry);
+    }
+  },
+};
 const window = { isDestroyed: () => false, webContents: page };
 
 const call = async (channel: string, arg?: unknown): Promise<unknown> => {
@@ -136,8 +151,15 @@ const start = () => {
   const launcher: IChatLauncher = {
     start: (_id, command, events) => {
       const end = jest.fn();
-      started.push({ command, events, end });
-      return { write: () => undefined, end, position: () => 0 };
+      const leave = jest.fn();
+      const written: string[] = [];
+      started.push({ command, events, end, leave, written });
+      return {
+        write: (line) => written.push(line),
+        end,
+        ...(canLeave ? { leave } : {}),
+        position: () => 0,
+      };
     },
     restarting: () => false,
     takeUp: async () => undefined,
@@ -192,6 +214,7 @@ beforeEach(() => {
   base = fs.mkdtempSync(path.join(os.tmpdir(), 'fluideq-chat-rest-'));
   front = PROJECT;
   started = [];
+  shown = [];
   mockHandlers.clear();
   start();
 });
@@ -291,5 +314,159 @@ describe("a chat's Claude Code, kept only while it is used", () => {
     // The Studio's pane is no tuning's.
     await panes([PROJECT]);
     expect(one.end).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('one that leaves by itself', () => {
+  beforeEach(() => {
+    canLeave = true;
+  });
+  afterEach(() => {
+    canLeave = false;
+  });
+
+  it('is asked to go, not ended, so its last answer is written down', async () => {
+    await paneUp(PROJECT);
+    const one = await ask('Rain on the glass');
+    await answer(one);
+    await panes([]);
+    expect(one.leave).toHaveBeenCalledTimes(1);
+    expect(one.end).not.toHaveBeenCalled();
+  });
+
+  it('puts back nothing the next one holds when it is slow to go', async () => {
+    await paneUp(PROJECT);
+    const one = await ask('Rain on the glass');
+    await answer(one);
+    await panes([]);
+    await panes([PROJECT]);
+    const two = await ask('And thunder');
+    // Written while it answers, and handed over at its next step.
+    await call('studio-chat-send', {
+      text: 'Louder',
+      brief: 'brief',
+      model: 'default',
+      effort: 'default',
+    });
+    two.events.line(
+      say({
+        type: 'assistant',
+        message: {
+          content: [{ type: 'tool_use', id: 't-1', name: 'Read', input: {} }],
+        },
+      }),
+    );
+    const times = () => two.written.join('').split('Louder').length - 1;
+    expect(times()).toBe(1);
+
+    one.events.closed();
+    two.events.line(
+      say({
+        type: 'assistant',
+        message: {
+          content: [{ type: 'tool_use', id: 't-2', name: 'Read', input: {} }],
+        },
+      }),
+    );
+    expect(times()).toBe(1);
+  });
+});
+
+/**
+ * A chat left for over a month, or whose project was renamed: Claude Code
+ * says it has no such conversation, and says it of every message after. The
+ * line is its own, read on 2.1.336 (2026-12-22), its usage left out.
+ */
+describe('a conversation Claude Code no longer has', () => {
+  const goneLine = say({
+    type: 'result',
+    subtype: 'error_during_execution',
+    is_error: true,
+    num_turns: 0,
+    session_id: SESSION,
+    errors: [`No conversation found with session ID: ${SESSION}`],
+    startup_failure_reason: 'resume_target_not_found',
+  });
+  const replies = () =>
+    shown.filter((entry) => entry.kind === 'claude').slice(-1);
+
+  it('gives way to a new one, which answers the same message and says so', async () => {
+    await paneUp(PROJECT);
+    await answer(await ask('Rain on the glass'));
+    await panes([]);
+    await panes([PROJECT]);
+    await call('studio-chat-send', {
+      text: 'And thunder',
+      brief: 'brief',
+      model: 'default',
+      effort: 'default',
+    });
+    const [, two] = started;
+    expect(two.command.args).toContain('--resume');
+
+    two.events.line(goneLine);
+    expect(two.end).toHaveBeenCalled();
+    two.events.closed();
+    await turnOver();
+
+    expect(started).toHaveLength(3);
+    const [, , three] = started;
+    expect(three.command.args).not.toContain('--resume');
+    expect(three.written.join('')).toContain('And thunder');
+    expect(replies()).toMatchObject([
+      { state: 'working', restarted: 'new-conversation' },
+    ]);
+    // The new one is a conversation like any other from here.
+    three.events.line(initLine);
+    await answer(three);
+    expect(replies()).toMatchObject([{ state: 'done' }]);
+    expect(shown.some((entry) => 'failure' in entry)).toBe(false);
+  });
+
+  it('says so at the next message when nothing was asked of it in words', async () => {
+    await paneUp(PROJECT);
+    await answer(await ask('Rain on the glass'));
+    await panes([]);
+    await panes([PROJECT]);
+    await call('studio-chat-compact', {
+      brief: 'brief',
+      model: 'default',
+      effort: 'default',
+    });
+    const [, two] = started;
+    two.events.line(goneLine);
+    two.events.closed();
+    await turnOver();
+    // Nothing to make smaller, and no "Stopped" nobody pressed.
+    expect(started).toHaveLength(2);
+    expect(replies()).toMatchObject([
+      { state: 'done', restarted: 'new-conversation' },
+    ]);
+  });
+
+  it('is not answered for the member when they pressed Stop on it', async () => {
+    await paneUp(PROJECT);
+    await answer(await ask('Rain on the glass'));
+    await panes([]);
+    await panes([PROJECT]);
+    await call('studio-chat-send', {
+      text: 'And thunder',
+      brief: 'brief',
+      model: 'default',
+      effort: 'default',
+    });
+    const [, two] = started;
+    await call('studio-chat-stop');
+    two.events.line(goneLine);
+    two.events.closed();
+    await turnOver();
+    expect(started).toHaveLength(2);
+
+    // What it had been is gone all the same, and the next answer says it.
+    const three = await ask('Thunder, then');
+    expect(three.command.args).not.toContain('--resume');
+    expect(replies()).toMatchObject([
+      { state: 'working', restarted: 'new-conversation' },
+    ]);
   });
 });

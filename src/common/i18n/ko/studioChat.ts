@@ -115,6 +115,8 @@ const studioChat = {
     '이 답변 도중 FluidEQ가 다시 시작되었습니다. 답변은 그대로 이어졌습니다.',
   'studioChat.restartedSentAgain':
     'FluidEQ가 다시 시작되어 이 답변이 중간에 끊겼습니다. 메시지를 다시 보냈습니다.',
+  'studioChat.newConversation':
+    'Claude에 이 대화가 더 이상 남아 있지 않아, 이 답변부터 새 대화가 시작됩니다. 위에서 나눈 내용은 기억하지 못합니다.',
   'studioChat.carryOnMessage': '멈춘 곳에서 계속 진행하세요.',
   'studioChat.resize': '채팅 크기를 조정하려면 드래그하세요.',
   'studioChat.effortHint':

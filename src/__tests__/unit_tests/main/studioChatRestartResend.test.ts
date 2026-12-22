@@ -261,6 +261,9 @@ describe('a reply a restart of main came in the middle of', () => {
           model: 'sonnet',
           effort: 'medium',
         },
+        'sent-again',
+        // The chat on disk has only the member's words of what it was asked.
+        undefined,
       );
       // What the chat would send: the member's own words, once.
       expect(resendOf(fluid.transcriptOf('tune').entries, 'r-1')).toEqual({
@@ -301,6 +304,8 @@ describe('a reply a restart of main came in the middle of', () => {
         'C:/Sound/record',
         'r-1',
         expect.objectContaining({ brief: 'the brief' }),
+        'sent-again',
+        undefined,
       );
 
       const stopped = setUp(root, {

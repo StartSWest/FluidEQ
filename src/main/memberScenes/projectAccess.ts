@@ -58,8 +58,10 @@ export const settledList = (
   if (fallback) {
     return withActive(list, fallback.id, Date.now());
   }
-  return {
-    projects: list.projects,
-    ...(list.root ? { root: list.root } : {}),
-  };
+  // Nothing open, and the rest as it is. This list is what is written to
+  // disk: rebuilt from two of its fields, signing out forgot which projects
+  // the member had taken off it, and the next look through their folders
+  // put every one back.
+  const { active: _open, ...rest } = list;
+  return rest;
 };

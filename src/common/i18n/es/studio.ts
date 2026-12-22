@@ -115,6 +115,8 @@ const studio = {
     'Ya hay una carpeta llamada {name} a su lado. Elige otro nombre.',
   'studio.rename.failed':
     'No se pudo renombrar la carpeta. Cierra lo que esté usando sus archivos y vuelve a intentarlo.',
+  'studio.rename.working':
+    'Su asistente sigue trabajando en esta carpeta. Espera a que termine o pulsa Detener y luego cámbiale el nombre.',
 
   'studio.new.title': 'Proyecto nuevo',
   'studio.new.lead':

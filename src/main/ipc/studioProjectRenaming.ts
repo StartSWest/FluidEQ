@@ -29,6 +29,8 @@ export interface IStudioProjectRenamingDeps {
     | 'start'
     | 'refreshNames'
   >;
+  /** Its chat lets go of its folder; false while it is answering in it. */
+  leaveFolder?: (id: string) => Promise<boolean>;
   /**
    * A project's folder was renamed: its chat, shared with FluidWallpapers
    * by its folder (`studioShare/sharedChats.ts`), follows it.
@@ -42,6 +44,7 @@ export const registerStudioProjectRenaming = ({
   list,
   adopt,
   bench,
+  leaveFolder,
   onFolderMoved,
   logger,
 }: IStudioProjectRenamingDeps) => {
@@ -69,6 +72,10 @@ export const registerStudioProjectRenaming = ({
         return 'failed';
       }
       bench.setRenaming(true);
+      if (leaveFolder && !(await leaveFolder(project.id))) {
+        bench.setRenaming(false);
+        return 'working';
+      }
       const holding =
         project.id === list().active ? bench.watching() : undefined;
       if (holding) {

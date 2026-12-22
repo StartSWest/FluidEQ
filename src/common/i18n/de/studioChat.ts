@@ -115,6 +115,8 @@ const studioChat = {
     'FluidEQ wurde während dieser Antwort neu gestartet. Sie ging dort weiter, wo sie war.',
   'studioChat.restartedSentAgain':
     'FluidEQ wurde neu gestartet und hat diese Antwort abgebrochen. Ihre Nachricht wurde erneut gesendet.',
+  'studioChat.newConversation':
+    'Claude hatte dieses Gespräch nicht mehr, daher beginnt mit dieser Antwort ein neues. Was oben steht, ist ihm nicht mehr bekannt.',
   'studioChat.carryOnMessage': 'Bitte mach dort weiter, wo du aufgehört hast.',
   'studioChat.resize': 'Ziehen, um die Breite des Chats zu ändern',
   'studioChat.effortHint':

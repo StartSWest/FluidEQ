@@ -142,7 +142,13 @@ export type TAddOutcome =
     };
 
 export type TRenameProjectResult =
-  'renamed' | 'exists' | 'invalid' | 'failed' | 'refused';
+  | 'renamed'
+  | 'exists'
+  | 'invalid'
+  | 'failed'
+  | 'refused'
+  /** Its assistant is answering in it, and is not cut short for a name. */
+  | 'working';
 
 /**
  * What importing one's own scene did to the Studio's list: made a project of

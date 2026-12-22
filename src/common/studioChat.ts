@@ -134,15 +134,23 @@ export interface IStudioChatMade {
 export type { TStudioChatFailure };
 
 /**
- * What a restart of FluidEQ's main did to a reply, in development, where a
- * change to its own code restarts main and the chats' Claude Code runs on
- * beneath it (`main/studioChat/chatSessions.ts`):
+ * Why a reply did not simply begin on the member's message. The first two are
+ * what a restart of FluidEQ's main did to it, in development, where a change
+ * to its own code restarts main and the chats' Claude Code runs on beneath it
+ * (`main/studioChat/chatSessions.ts`):
  * - went-on: its Claude Code was still answering, and the reply was taken up
  *   where it was;
  * - sent-again: its Claude Code ended in the middle of it, and the member's
- *   message was sent again, once, on a Claude Code started afresh.
+ *   message was sent again, once, on a Claude Code started afresh;
+ * - new-conversation: Claude Code had deleted the conversation, or no longer
+ *   finds it, so the message began a new one, which knows nothing of what
+ *   the chat above it says.
  */
-export const STUDIO_CHAT_RESTARTS = ['went-on', 'sent-again'] as const;
+export const STUDIO_CHAT_RESTARTS = [
+  'went-on',
+  'sent-again',
+  'new-conversation',
+] as const;
 export type TStudioChatRestart = (typeof STUDIO_CHAT_RESTARTS)[number];
 
 export const isStudioChatRestart = (

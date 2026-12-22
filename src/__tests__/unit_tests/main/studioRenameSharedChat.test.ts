@@ -103,6 +103,25 @@ describe('a renamed project', () => {
     ).toEqual([{ kind: 'me', id: 'me-1', text: 'Aurora' }]);
   });
 
+  it('waits for its assistant to leave the folder, and never cuts one short', async () => {
+    let isWorking = true;
+    const left = jest.fn(async () => !isWorking);
+    dispose = registerStudioProjectRenaming({
+      list: () => list,
+      adopt: (next) => {
+        list = next;
+      },
+      bench,
+      leaveFolder: left,
+    });
+    const was = list.projects[0].folder;
+    expect(await rename('Aurora Borealis')).toBe('working');
+    expect(fs.existsSync(was)).toBe(true);
+    isWorking = false;
+    expect(await rename('Aurora Borealis')).toBe('renamed');
+    expect(left).toHaveBeenCalledWith(ID);
+  });
+
   it('is renamed all the same when its chat could not follow', async () => {
     const warn = jest.fn();
     dispose = registerStudioProjectRenaming({

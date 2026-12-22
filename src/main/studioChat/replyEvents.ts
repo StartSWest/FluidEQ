@@ -17,6 +17,7 @@ const withEvent = (
   event: Exclude<
     TChatStreamEvent,
     | { type: 'session' }
+    | { type: 'gone' }
     | { type: 'read' }
     | { type: 'end' }
     // A question for the member, not part of the reply (`chatPermission.ts`).

@@ -347,7 +347,10 @@ const registerMemberServices = ({
   let sceneBuilds: ISceneBuilds | undefined;
   // The Studio's chat is made after the projects it works in, so the trust
   // a project is given reaches it through this, once it exists.
-  const chatTrust: { trusted?: (id: string) => void } = {};
+  const chatTrust: {
+    trusted?: (id: string) => void;
+    leaveFolder?: (id: string) => Promise<boolean>;
+  } = {};
   // The Studio's chats, kept in the member's own folder by each project's
   // folder and shared with FluidWallpapers: the same chat in either app
   // (`studioShare/sharedChats.ts`).
@@ -355,6 +358,7 @@ const registerMemberServices = ({
   const memberScenesIpc = registerMemberScenesIpc({
     onPlayed: (lookId) => galleryCatalog.played(lookId),
     onTrusted: (id) => chatTrust.trusted?.(id),
+    leaveFolder: (id) => chatTrust.leaveFolder?.(id) ?? Promise.resolve(true),
     onFolderMoved: (from, to) => {
       moveSharedChat(sharedChats, from, to, 'fluideq');
     },
@@ -610,6 +614,7 @@ const registerMemberServices = ({
     logger: log,
   });
   chatTrust.trusted = studioChat.trusted;
+  chatTrust.leaveFolder = studioChat.leaveFolder;
   const plusPublishingIpc = registerPlusPublishingIpc({
     access: galleryAccess,
     userDataDir,

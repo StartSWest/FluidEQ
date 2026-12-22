@@ -116,6 +116,8 @@ const studioChat = {
     'FluidEQ restarted during this answer. It carried on where it was.',
   'studioChat.restartedSentAgain':
     'FluidEQ restarted and cut this answer off. Your message was sent again.',
+  'studioChat.newConversation':
+    'Claude no longer had this conversation, so this answer begins a new one. It does not remember what was said above.',
   'studioChat.carryOnMessage': 'Please carry on where you stopped.',
   'studioChat.resize': 'Drag to resize the chat',
   'studioChat.effortHint': 'How hard Claude thinks. Medium suits most changes.',

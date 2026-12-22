@@ -199,6 +199,7 @@ export const readClaudeHistory = (
       if (
         reply &&
         event.type !== 'session' &&
+        event.type !== 'gone' &&
         event.type !== 'read' &&
         event.type !== 'end' &&
         event.type !== 'permission'

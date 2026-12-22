@@ -152,6 +152,24 @@ export const retryOf = (
 };
 
 /**
+ * Whether the chat still ends on that reply, unfinished, and it was not
+ * itself sent again already.
+ */
+export const mayGoAgain = (
+  entries: readonly TStudioChatEntry[],
+  replyId: string,
+): boolean => {
+  const last = entries[entries.length - 1];
+  return (
+    last?.kind === 'claude' &&
+    last.id === replyId &&
+    last.state !== 'done' &&
+    last.restarted !== 'sent-again' &&
+    last.restarted !== 'new-conversation'
+  );
+};
+
+/**
  * What sending again a reply cut off by a restart would send (`retryOf`):
  * nothing unless the chat still ends on that reply, unfinished, and it was
  * not itself sent again already - a message goes again once, never in a
@@ -160,12 +178,5 @@ export const retryOf = (
 export const resendOf = (
   entries: readonly TStudioChatEntry[],
   replyId: string,
-): TAnswerAgain | undefined => {
-  const last = entries[entries.length - 1];
-  return last?.kind === 'claude' &&
-    last.id === replyId &&
-    last.state !== 'done' &&
-    last.restarted !== 'sent-again'
-    ? answerAgain(entries)
-    : undefined;
-};
+): TAnswerAgain | undefined =>
+  mayGoAgain(entries, replyId) ? answerAgain(entries) : undefined;

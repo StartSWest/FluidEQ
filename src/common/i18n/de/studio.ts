@@ -117,6 +117,8 @@ const studio = {
     'Daneben gibt es bereits einen Ordner namens {name}. Wählen Sie einen anderen Namen.',
   'studio.rename.failed':
     'Der Ordner konnte nicht umbenannt werden. Schließen Sie alles, was seine Dateien verwendet, und versuchen Sie es erneut.',
+  'studio.rename.working':
+    'Der Assistent arbeitet noch in diesem Ordner. Lassen Sie ihn fertig werden oder klicken Sie auf Anhalten und benennen Sie ihn dann um.',
 
   'studio.new.title': 'Neues Projekt',
   'studio.new.lead':

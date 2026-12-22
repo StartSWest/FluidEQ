@@ -16,6 +16,7 @@ import removeAnimatorChats from './oldAnimatorChats';
 import type { TAgentProject } from '../studioAgent/agentProject';
 import type { IStudioLook } from '../studioAgent/studioTools';
 import {
+  mayGoAgain,
   readChatMessage,
   readChatPicks,
   resendOf,
@@ -23,7 +24,7 @@ import {
   type IChatMessage,
 } from './chatMessage';
 import createChatDrafts from './chatDraft';
-import type { IChatSession } from './chatLaunch';
+import type { IChatAsked, IChatSession } from './chatLaunch';
 import { createChatPictures } from './chatPictures';
 import type { IChatLauncher } from './chatProcess';
 import createChatQueue from './chatQueue';
@@ -64,6 +65,7 @@ import { SOUND_CHAT_KEY } from '../../common/soundChat/soundChat';
 import { isSoundChatKey } from '../../common/soundChat/soundChatKeys';
 import chatFolderNameOf from './chatFolderName';
 import { createSoundChat, type ISoundLibrary } from '../soundChat/soundChat';
+import { noteWorkOver, watchWork } from '../workUnderway';
 import {
   claudeConfigFolder,
   findClaudeCode,
@@ -135,6 +137,9 @@ export interface IStudioChatDeps {
   library?: () => ISoundLibrary | undefined;
   logger?: { info(message: string): void; warn(message: string): void };
 }
+
+/** Claude Code's own command that makes a conversation smaller. */
+const COMPACT = '/compact';
 
 export const createStudioChat = ({
   userDataDir,
@@ -290,6 +295,15 @@ export const createStudioChat = ({
   const isBusy = (projectId: string) =>
     turns.isWorking(projectId, sessions.get(projectId));
 
+  // A reply being written, or a message on its way to one, holds back an
+  // update that would restart FluidEQ under it (`workUnderway.ts`).
+  // So does a picture still coming in, made and paid for by then.
+  const forgetWork = watchWork(() =>
+    [...sessions.keys()].some(
+      (projectId) => isBusy(projectId) || turns.isBringing(projectId),
+    ),
+  );
+
   /** One entry changed: the window upserts it by id. */
   const tell = (projectId: string, entry: TStudioChatEntry) => {
     pageOf()?.send('studio-chat-entry', {
@@ -307,6 +321,7 @@ export const createStudioChat = ({
           letGoOfChat(projectId);
           // Its pane closed while it worked: its Claude Code goes now.
           rest.settle(projectId);
+          noteWorkOver();
         }
       });
     }
@@ -433,6 +448,24 @@ export const createStudioChat = ({
     isPublished,
     galleryAt,
     fetchMade: fetchMadeFromWeb,
+    tookLost: (projectId) => chatSessions.tookLost(projectId),
+    take: (projectId, folder, session) => {
+      if (!claimChat(projectId, folder)) {
+        return false;
+      }
+      // Taking it reads what FluidWallpapers wrote since, which ends this
+      // Claude Code: it knows a conversation the chat has left behind.
+      // Nor one the member's next message has another in the place of: its
+      // last word would open a second reply over the one being written.
+      const speaking = sessions.get(projectId);
+      if (speaking !== session) {
+        if (!speaking) {
+          letGoOfChat(projectId);
+        }
+        return false;
+      }
+      return true;
+    },
   });
 
   // The copy of the skills the first version kept here: the chat loads
@@ -491,12 +524,12 @@ export const createStudioChat = ({
   const chatSessions = createChatSessions({
     root,
     ownDirOf: (projectId) => path.join(root, chatFolderNameOf(projectId)),
-    resend: (projectId, folder, replyId, picks) => {
-      resendAfterRestart(projectId, folder, replyId, picks).catch(
+    // What the conversation before it had measured is not this one's to say.
+    onLost: (projectId) => sound.tuningOf(projectId)?.forgetFacts(),
+    resend: (projectId, folder, replyId, picks, why, asked) => {
+      answerAgain(projectId, folder, replyId, picks, why, asked).catch(
         (error: unknown) => {
-          logger?.warn(
-            `A Studio reply cut off by a restart was not sent again: ${String(error)}`,
-          );
+          logger?.warn(`A Studio reply was not sent again: ${String(error)}`);
         },
       );
     },
@@ -572,7 +605,9 @@ export const createStudioChat = ({
   const rest = createChatRest({
     running: () => sessions.keys(),
     isBusy: (projectId) =>
-      isBusy(projectId) || chatSessions.isOpening(projectId),
+      isBusy(projectId) ||
+      turns.isBringing(projectId) ||
+      chatSessions.isOpening(projectId),
     isShown,
     isOpening: chatSessions.anyOpening,
     end: chatSessions.end,
@@ -643,7 +678,7 @@ export const createStudioChat = ({
     }
     const session = await sessionFor(chat.key, chat.folder, picks);
     if (session) {
-      turns.begin(chat.key, session, [{ words: '/compact' }]);
+      turns.begin(chat.key, session, [{ words: COMPACT }]);
     } else {
       letGoOfChat(chat.key);
     }
@@ -778,41 +813,65 @@ export const createStudioChat = ({
       return;
     }
     const at = transcript.entries.findIndex(({ id }) => id === again.replyId);
-    if (at !== -1) {
-      transcript.entries.splice(at, 1);
-    }
+    const [failed] = at === -1 ? [] : transcript.entries.splice(at, 1);
+    // The conversation is as new as it was when that one failed.
+    const isNew =
+      failed?.kind === 'claude' && failed.restarted === 'new-conversation';
     turns.begin(
       chat.key,
       session,
       [...again.messages, ...stageView(chat.key)],
       again.replyId,
+      isNew ? 'new-conversation' : undefined,
     );
   };
 
   /**
    * A reply a restart of main cut off - its Claude Code ended in the middle
-   * of it - answered again in its place, once, on the member's words before
-   * it and the picks its Claude Code was started with: the member asked
-   * once and is answered without asking again. Not while the chat answers
-   * something else, nor once the member has written since.
+   * of it - or one Claude Code had no conversation left for, answered again
+   * in its place, once, on what it was asked with (the member's words before
+   * it, where a restart left only the chat) and the picks its Claude Code was
+   * started with: the member asked once and is answered without asking again.
+   * Not while the chat answers something else, nor once the member has
+   * written since.
    */
-  const resendAfterRestart = async (
+  const answerAgain = async (
     projectId: string,
     folder: string,
     replyId: string,
     picks: Pick<IChatMessage, 'brief' | 'model' | 'effort'>,
+    why: 'sent-again' | 'new-conversation',
+    asked?: IChatAsked,
   ): Promise<void> => {
     await chatSessions.ready;
-    if (
-      isBusy(projectId) ||
-      !resendOf(transcriptOf(projectId).entries, replyId) ||
-      !claimChat(projectId, folder)
-    ) {
+    const againOf = (): IChatAsked | undefined => {
+      const { entries } = transcriptOf(projectId);
+      return asked && mayGoAgain(entries, replyId)
+        ? asked
+        : resendOf(entries, replyId);
+    };
+    if (isBusy(projectId) || !againOf() || !claimChat(projectId, folder)) {
+      return;
+    }
+    if (asked?.messages[0]?.words === COMPACT) {
+      // Nothing to make smaller: a new conversation is as small as one gets.
+      const { entries } = transcriptOf(projectId);
+      const last = entries[entries.length - 1];
+      if (last?.kind === 'claude') {
+        chatSessions.tookLost(projectId);
+        upsert(projectId, {
+          ...last,
+          state: 'done',
+          restarted: 'new-conversation',
+        });
+        save(projectId);
+      }
+      letGoOfChat(projectId);
       return;
     }
     const session = await sessionFor(projectId, folder, picks);
     // The member may have written while it was being opened: theirs goes.
-    const again = resendOf(transcriptOf(projectId).entries, replyId);
+    const again = againOf();
     if (!session || !again || isBusy(projectId)) {
       if (!isBusy(projectId)) {
         letGoOfChat(projectId);
@@ -821,15 +880,19 @@ export const createStudioChat = ({
     }
     const transcript = transcriptOf(projectId);
     transcript.entries = transcript.entries.filter(({ id }) => id !== replyId);
-    turns.begin(
-      projectId,
-      session,
-      [...again.messages, ...stageView(projectId)],
-      replyId,
-      'sent-again',
-    );
+    if (asked) {
+      turns.askAgain(projectId, session, asked, replyId);
+    } else {
+      turns.begin(
+        projectId,
+        session,
+        [...again.messages, ...stageView(projectId)],
+        replyId,
+        why,
+      );
+    }
     logger?.info(
-      `The Studio chat for ${projectId} sent its message again: a restart cut its reply off.`,
+      `The Studio chat for ${projectId} sent its message again: ${why}.`,
     );
   };
 
@@ -874,6 +937,30 @@ export const createStudioChat = ({
   let noticed = false;
 
   /**
+   * What the member wrote while FluidWallpapers answered in a chat, sent once
+   * it has. Asked as that app lets the chat go, and as the chat is opened: it
+   * may have let it go while another was on screen, with nobody watching.
+   */
+  const sendHeld = (projectId: string, folder: string) => {
+    if (
+      !heldForOther.has(projectId) ||
+      isBusy(projectId) ||
+      elsewhere(projectId)
+    ) {
+      return;
+    }
+    heldForOther.delete(projectId);
+    const waiting = queue.takeWaiting(projectId);
+    if (waiting.length > 0) {
+      dispatch(projectId, folder, waiting).catch((error: unknown) => {
+        logger?.warn(
+          `A message that waited for FluidWallpapers was not sent: ${String(error)}`,
+        );
+      });
+    }
+  };
+
+  /**
    * The open chat's shared folder watched, never polled: when
    * FluidWallpapers writes the chat, or takes it or lets it go, the window
    * loads it again (`studio-chat-shared`), so what its reply says shows here
@@ -900,17 +987,7 @@ export const createStudioChat = ({
             return;
           }
           pageOf()?.send('studio-chat-shared', { projectId });
-          if (heldForOther.has(projectId) && !elsewhere(projectId)) {
-            heldForOther.delete(projectId);
-            const waiting = queue.takeWaiting(projectId);
-            if (waiting.length > 0) {
-              dispatch(projectId, folder, waiting).catch((error: unknown) => {
-                logger?.warn(
-                  `A message that waited for FluidWallpapers was not sent: ${String(error)}`,
-                );
-              });
-            }
-          }
+          sendHeld(projectId, folder);
         });
       });
       watcher.on('error', () => {
@@ -936,6 +1013,7 @@ export const createStudioChat = ({
     }
     watchChat(chat.key, chat.folder);
     catchUp(chat.key);
+    sendHeld(chat.key, chat.folder);
     const shown = chatOf(chat);
     const other = holding.has(chat.key) ? undefined : elsewhere(chat.key);
     return shown && other ? { ...shown, elsewhere: other } : shown;
@@ -1018,7 +1096,24 @@ export const createStudioChat = ({
      * Claude Code rules.
      */
     trusted: (projectId: string) => pictures.asks.trusted(projectId),
+    /**
+     * A project's folder let go of, for a rename: its Claude Code stands in
+     * it, and Windows renames no folder a program stands in. False while it
+     * works, which a rename never cuts short.
+     */
+    leaveFolder: async (projectId: string): Promise<boolean> => {
+      if (
+        isBusy(projectId) ||
+        turns.isBringing(projectId) ||
+        chatSessions.isOpening(projectId)
+      ) {
+        return false;
+      }
+      await chatSessions.endAndWait(projectId);
+      return true;
+    },
     dispose: () => {
+      forgetWork();
       watching?.watcher.close();
       watching = undefined;
       [...holding].forEach(letGoOfChat);

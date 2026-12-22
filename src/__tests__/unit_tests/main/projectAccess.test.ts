@@ -95,3 +95,14 @@ describe('the list the page is sent', () => {
     });
   });
 });
+
+it('signing out closes the open project and forgets nothing else of the list', () => {
+  const mine: IProjectList = {
+    ...list([project({ id: 'a' })], 'a'),
+    root: 'D:/projects',
+    roots: ['E:/scenes'],
+    forgotten: ['D:/projects/old'],
+  };
+  const { active: _active, ...rest } = mine;
+  expect(settledList(mine, OUT)).toEqual(rest);
+});

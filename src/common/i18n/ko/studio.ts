@@ -114,6 +114,8 @@ const studio = {
     '그 옆에는 이미 {name}라는 폴더가 있습니다. 다른 이름을 선택하세요.',
   'studio.rename.failed':
     '폴더 이름을 바꿀 수 없습니다. 해당 파일을 사용하여 모든 항목을 닫은 후 다시 시도하세요.',
+  'studio.rename.working':
+    '어시스턴트가 아직 이 폴더에서 작업 중입니다. 끝날 때까지 기다리거나 정지를 누른 다음 이름을 바꾸세요.',
   'studio.new.title': '새 프로젝트',
   'studio.new.lead':
     '이름을 짓고 무엇으로 시작할지 고르세요. FluidEQ가 폴더를 만듭니다.',

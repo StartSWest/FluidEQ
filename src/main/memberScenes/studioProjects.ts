@@ -216,14 +216,38 @@ const remembering = (
 export const isForgotten = (list: IProjectList, folder: string) =>
   (list.forgotten ?? []).some((gone) => sameFolder(gone, folder));
 
+/** Lists that could not be read and still stand where the next is written. */
+const unreadLists = new Set<string>();
+
+/**
+ * A list that cannot be read, kept beside its place under a name of its own:
+ * the next one was written over it, with every project opened outside the
+ * projects folder gone from it for good.
+ */
+const setListAside = (file: string) => {
+  try {
+    const { mtimeMs } = fs.statSync(file);
+    fs.renameSync(file, `${file}.${Math.floor(mtimeMs)}.unreadable`);
+    unreadLists.delete(file);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+      unreadLists.delete(file);
+      return;
+    }
+    unreadLists.add(file);
+  }
+};
+
 export const readProjectList = (file: string): IProjectList => {
   let parsed: unknown;
   try {
     parsed = JSON.parse(fs.readFileSync(file, 'utf8'));
   } catch {
+    setListAside(file);
     return { projects: [] };
   }
   if (!isRecord(parsed)) {
+    setListAside(file);
     return { projects: [] };
   }
   if (typeof parsed.folder === 'string' && path.isAbsolute(parsed.folder)) {
@@ -265,8 +289,17 @@ export const readProjectList = (file: string): IProjectList => {
   };
 };
 
-export const writeProjectList = (file: string, list: IProjectList) =>
+export const writeProjectList = (file: string, list: IProjectList) => {
+  if (unreadLists.has(file)) {
+    setListAside(file);
+    if (unreadLists.has(file)) {
+      // Still held: this one lasts until FluidEQ closes, and the one on disk
+      // is read again when it opens.
+      return;
+    }
+  }
   writeFileAtomically(file, JSON.stringify(list));
+};
 
 /** Most recently opened first. */
 export const byRecent = (list: IProjectList): IStoredProject[] =>

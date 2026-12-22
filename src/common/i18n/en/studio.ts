@@ -122,6 +122,8 @@ const studio = {
     'There is already a folder called {name} beside it. Choose another name.',
   'studio.rename.failed':
     'The folder could not be renamed. Close anything using its files, then try again.',
+  'studio.rename.working':
+    'Its assistant is still working in this folder. Let it finish or press Stop, then rename it.',
 
   'studio.new.title': 'New project',
   'studio.new.lead':

@@ -51,7 +51,7 @@ interface IWritten {
 }
 
 /** A chat on a fake Claude Code: every line written, every entry shown. */
-const setUp = () => {
+const setUp = (take?: () => boolean) => {
   const lines: IWritten[] = [];
   const entries: TStudioChatEntry[] = [];
   const queue = createChatQueue(() => undefined);
@@ -71,6 +71,7 @@ const setUp = () => {
     versionsOf: () => 'versions',
     entriesOf: () => [],
     dropAsks: () => undefined,
+    ...(take ? { take } : {}),
   });
   const session: IChatSession = {
     process: {
@@ -209,6 +210,46 @@ describe("the Studio chat's turns", () => {
     turns.onEvent(PROJECT, session, { type: 'end' });
     expect(turns.isWorking(PROJECT, session)).toBe(false);
     expect(entries.filter(({ kind }) => kind === 'me')).toHaveLength(1);
+  });
+
+  /**
+   * A command left running in the background ends after the reply that
+   * started it, and Claude Code opens a turn on it by itself.
+   */
+  it('a turn nobody asked for is a reply of its own, and what is written meanwhile waits for it', () => {
+    const { users, texts, entries, turns, session } = setUp();
+    turns.begin(PROJECT, session, [message('make the video')]);
+    turns.onEvent(PROJECT, session, { type: 'end' });
+    expect(turns.isWorking(PROJECT, session)).toBe(false);
+
+    turns.onEvent(PROJECT, session, { type: 'text', text: 'The video ' });
+    expect(turns.isWorking(PROJECT, session)).toBe(true);
+    turns.onEvent(PROJECT, session, { type: 'text', text: 'is ready.' });
+    // As the window does with a chat that is answering.
+    turns.queueMessage(PROJECT, message('now make it blue'));
+    expect(users()).toHaveLength(1);
+    turns.onEvent(PROJECT, session, { type: 'end' });
+
+    expect(entries).toMatchObject([
+      { kind: 'claude', state: 'done' },
+      { kind: 'claude', state: 'done', text: 'The video is ready.' },
+    ]);
+    expect(users()).toHaveLength(2);
+    expect(texts(users()[1])).toEqual(['now make it blue']);
+  });
+
+  it('a turn nobody asked for is not written while the other app is answering in the chat', () => {
+    const { entries, turns, session } = setUp(() => false);
+    turns.onEvent(PROJECT, session, { type: 'text', text: 'Ready.' });
+    turns.onEvent(PROJECT, session, { type: 'end' });
+    expect(entries).toEqual([]);
+  });
+
+  it('nothing but words or a step opens one', () => {
+    const { turns, session } = setUp();
+    turns.onEvent(PROJECT, session, { type: 'paragraph' });
+    turns.onEvent(PROJECT, session, { type: 'end' });
+    expect(turns.isWorking(PROJECT, session)).toBe(false);
   });
 
   it("Claude Code reading the member's own line shows nothing new", () => {

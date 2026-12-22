@@ -114,6 +114,8 @@ const studio = {
     'Já existe uma pasta chamada {name} ao lado. Escolha outro nome.',
   'studio.rename.failed':
     'Não foi possível renomear a pasta. Feche o que estiver usando os arquivos dela e tente de novo.',
+  'studio.rename.working':
+    'O assistente ainda está trabalhando nesta pasta. Espere terminar ou aperte Parar e depois renomeie.',
 
   'studio.new.title': 'Novo projeto',
   'studio.new.lead':

@@ -76,6 +76,8 @@ export interface IMemberScenesIpcDeps {
   onTrusted?: (id: string) => void;
   /** A project's folder was renamed: its shared chat follows it (`studioProjectsIpc.ts`). */
   onFolderMoved?: (from: string, to: string) => void;
+  /** A project's chat lets go of its folder; false while it is answering. */
+  leaveFolder?: (id: string) => Promise<boolean>;
   /** A look removed from this computer: its last build goes with it (`sceneBuilds.ts`). */
   forgetBuild?: (lookId: string) => void;
   /**
@@ -155,6 +157,7 @@ export const registerMemberScenesIpc = ({
   forgetBuild,
   onTrusted,
   onFolderMoved,
+  leaveFolder,
   onPlayed,
 }: IMemberScenesIpcDeps): IMemberScenesIpcRegistration => {
   const store = createMemberSceneStore({ userDataDir, logger });
@@ -212,6 +215,7 @@ export const registerMemberScenesIpc = ({
     ...(tidyProject ? { tidyProject } : {}),
     ...(onTrusted ? { onTrusted } : {}),
     ...(onFolderMoved ? { onFolderMoved } : {}),
+    ...(leaveFolder ? { leaveFolder } : {}),
   });
 
   // A buy, a publication, an account changing, Plus: which scenes play

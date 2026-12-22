@@ -113,6 +113,8 @@ const studioChat = {
     'O FluidEQ reiniciou durante esta resposta. Ela continuou de onde estava.',
   'studioChat.restartedSentAgain':
     'O FluidEQ reiniciou e interrompeu esta resposta. Sua mensagem foi enviada de novo.',
+  'studioChat.newConversation':
+    'O Claude não tinha mais esta conversa, então esta resposta começa uma nova. Ele não se lembra do que foi dito acima.',
   'studioChat.carryOnMessage': 'Por favor, continue de onde parou.',
   'studioChat.resize': 'Arraste para redimensionar a conversa',
   'studioChat.effortHint':

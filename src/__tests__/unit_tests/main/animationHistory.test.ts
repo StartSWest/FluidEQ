@@ -191,6 +191,30 @@ describe("an animation's history", () => {
     );
   });
 
+  it('changes nothing while the history there cannot be read', async () => {
+    await record(1);
+    await record(2);
+    const root = path.join(project, 'art', 'history', 'whale');
+    const state = [
+      path.join(project, 'animation-history', 'whale', 'state.json'),
+      path.join(root, 'state.json'),
+    ].find((file) => fs.existsSync(file));
+    if (!state) {
+      throw new Error('no history was written');
+    }
+    const kept = fs.readFileSync(state);
+    fs.writeFileSync(state, '{"half');
+
+    expect((await record(3)).ok).toBe(false);
+    expect((await moveHistory(project, 'whale', 'delete')).ok).toBe(false);
+
+    // Read again: every version is where it was.
+    fs.writeFileSync(state, kept);
+    expect(await liveMark()).toBe(2);
+    expect((await moveHistory(project, 'whale', 'original')).ok).toBe(true);
+    expect(await liveMark()).toBe(1);
+  });
+
   it("keeps the member's files as they came with the original, and only proper ones", async () => {
     const gif = new Uint8Array(Buffer.from('GIF89a the chibi'));
     const kept = await recordSheet(project, 'chibi', sheet(1), play(), {

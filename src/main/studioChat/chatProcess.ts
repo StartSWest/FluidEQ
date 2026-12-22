@@ -34,6 +34,13 @@ export interface IChatProcess {
   /** Ends it and everything it started. */
   end(): void;
   /**
+   * Its input closed, so it writes down what it has and goes by itself. A
+   * Claude Code writes its conversation a moment after its last line, and
+   * one ended in that moment forgot its last answer. Absent where only an
+   * end can be asked for (`chatRelayClient.ts`).
+   */
+  leave?(): void;
+  /**
    * How many lines it has handed over, counting the one being handed over
    * now: where a reply opened in its stream, so a restart can read it again
    * from there (`chatAdopt.ts`).
@@ -117,6 +124,9 @@ export const directLauncher = (): IChatLauncher => ({
         child.stdin?.write(text);
       },
       end: () => endProcessTree(child),
+      leave: () => {
+        child.stdin?.end();
+      },
       position: () => lines,
     };
   },

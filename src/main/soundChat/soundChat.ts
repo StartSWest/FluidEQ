@@ -346,6 +346,10 @@ export const createSoundChat = ({
     tools: ownTuning.tools,
     log: ownLog,
     about,
+    // What was measured is kept on disk with the draft, and it was measured
+    // for the conversation before: the next one could call a draft it never
+    // listened to measured.
+    onHello: () => ownTuning.forgetFacts(),
     // FluidEQ adds itself to every AI assistant on the computer, by
     // itself (Ivan, 2026-12-15: "never pending on any other ai").
     registry: createAgentRegistry({

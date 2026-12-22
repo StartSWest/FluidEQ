@@ -10,7 +10,7 @@ import type {
   TStudioChatFailure,
   TStudioChatRestart,
 } from '../../common/studioChat';
-import type { IChatSession } from './chatLaunch';
+import type { IChatAsked, IChatSession } from './chatLaunch';
 import { userLine, type IChatMessage } from './chatMessage';
 import { chatPictureFromBytes, chatPictureFromDataUrl } from './chatPicture';
 import type { TChatQueue } from './chatQueue';
@@ -57,6 +57,16 @@ interface IChatTurnsDeps {
   galleryAt?: (sceneId: string) => number | undefined;
   /** A finished Higgsfield picture brought in (`chatPicturesFlow.ts`). */
   fetchMade?: TFetchMade;
+  /**
+   * The chat taken to write in, for a turn Claude Code began by itself; false
+   * while FluidWallpapers is answering in it.
+   */
+  take?: (projectId: string, folder: string, session: IChatSession) => boolean;
+  /**
+   * Whether the conversation the chat had is gone and no reply has said so
+   * yet; the reply that asks says it.
+   */
+  tookLost?: (projectId: string) => boolean;
 }
 
 /** One of Claude Code's own control requests, as a line of its input. */
@@ -89,6 +99,8 @@ const createChatTurns = ({
   isPublished = () => false,
   galleryAt = () => undefined,
   fetchMade,
+  take = () => true,
+  tookLost = () => false,
 }: IChatTurnsDeps) => {
   const write = (session: IChatSession, line: string) => {
     session.process.write(line);
@@ -107,8 +119,10 @@ const createChatTurns = ({
     projectId: string,
     session: IChatSession,
     id?: string,
-    restarted?: TStudioChatRestart,
+    said?: TStudioChatRestart,
   ) => {
+    const isNew = tookLost(projectId);
+    const restarted = said ?? (isNew ? 'new-conversation' : undefined);
     session.replyFrom = session.process.position();
     session.reply = {
       kind: 'claude',
@@ -121,6 +135,42 @@ const createChatTurns = ({
     session.controller = new AbortController();
     tell(projectId, session.reply);
     saveWith(projectId, { ...session.reply });
+  };
+
+  /**
+   * The scene as this turn finds it, kept until its note is settled. Taken
+   * once: turns that end with more waiting, or stopped, are judged together
+   * at the next good end. Only for a scene in the gallery, which has a
+   * version to be new against: a first version's line is asked for by the
+   * publish dialog.
+   */
+  const markNote = (session: IChatSession) => {
+    if (!session.noteMark && isPublished(session.folder)) {
+      clearOldNote(session.folder, galleryAt);
+      session.noteMark = noteMarkOf(session.folder);
+    }
+  };
+
+  /**
+   * A turn nobody asked for: a command Claude left running ended, and Claude
+   * Code took it up by itself. A reply of its own from its first word or
+   * step. With none open its words went nowhere, the chat looked free, and
+   * what the member wrote meanwhile was ended by that turn's end, its real
+   * answer dropped.
+   */
+  const openUnasked = (
+    projectId: string,
+    session: IChatSession,
+    event: TChatStreamEvent,
+  ) => {
+    if (
+      (event.type === 'text' || event.type === 'step') &&
+      !session.retiring &&
+      take(projectId, session.folder, session)
+    ) {
+      markNote(session);
+      open(projectId, session);
+    }
   };
 
   /**
@@ -180,6 +230,26 @@ const createChatTurns = ({
     return line;
   };
 
+  /** A reply begins on what is asked: shown working, then written. */
+  const ask = (
+    projectId: string,
+    session: IChatSession,
+    asked: IChatAsked,
+    /** The failed reply this one takes the place of, by its id. */
+    replacing?: string,
+    restarted?: 'sent-again' | 'new-conversation',
+  ) => {
+    if (asked.forNote) {
+      clearOldNote(session.folder, galleryAt);
+      session.askingNote = true;
+    } else {
+      markNote(session);
+    }
+    open(projectId, session, replacing, restarted);
+    session.asked = asked;
+    write(session, userLine(randomUUID(), ...asked.messages));
+  };
+
   /**
    * FluidEQ asks for the update note, or for the line the member set to be
    * written in every language: a reply of its own, nothing shown as the
@@ -192,15 +262,10 @@ const createChatTurns = ({
     first = false,
     categories = false,
   ) => {
-    clearOldNote(session.folder, galleryAt);
-    session.askingNote = true;
-    open(projectId, session);
-    write(
-      session,
-      userLine(randomUUID(), {
-        words: noteAskWords(translation, first, categories),
-      }),
-    );
+    ask(projectId, session, {
+      messages: [{ words: noteAskWords(translation, first, categories) }],
+      forNote: true,
+    });
   };
 
   /**
@@ -262,27 +327,23 @@ const createChatTurns = ({
   };
 
   return {
-    /** A reply begins on the member's words: shown working, then written. */
+    /** A reply begins on the member's words. */
     begin: (
       projectId: string,
       session: IChatSession,
       messages: readonly TWords[],
-      /** The failed reply this one takes the place of, by its id. */
       replacing?: string,
       /** Sent again by main itself, its reply's Claude Code gone in a restart. */
-      restarted?: 'sent-again',
-    ) => {
-      // Taken once until the note is settled: turns that end with more
-      // waiting, or stopped, are judged together at the next good end. Only
-      // for a scene in the gallery, which has a version to be new against: a
-      // first version's line is asked for by the publish dialog.
-      if (!session.noteMark && isPublished(session.folder)) {
-        clearOldNote(session.folder, galleryAt);
-        session.noteMark = noteMarkOf(session.folder);
-      }
-      open(projectId, session, replacing, restarted);
-      write(session, userLine(randomUUID(), ...messages));
-    },
+      restarted?: 'sent-again' | 'new-conversation',
+    ) => ask(projectId, session, { messages }, replacing, restarted),
+
+    /** A reply asked again as it was, on a conversation just begun. */
+    askAgain: (
+      projectId: string,
+      session: IChatSession,
+      asked: IChatAsked,
+      replacing: string,
+    ) => ask(projectId, session, asked, replacing, 'new-conversation'),
 
     /**
      * A reply a FluidEQ before this one left running, open again under its
@@ -331,6 +392,9 @@ const createChatTurns = ({
     /** Whether Claude is answering, or about to answer what it was handed. */
     isWorking: (projectId: string, session: IChatSession | undefined) =>
       session?.reply !== undefined || queue.hasSent(projectId),
+
+    /** Whether a picture its replies made is still being brought in. */
+    isBringing: pictures.isBringing,
 
     /** A message sent while Claude answers: it waits for Claude's next step. */
     queueMessage: (projectId: string, message: IChatMessage) =>
@@ -409,6 +473,13 @@ const createChatTurns = ({
       if (event.type === 'read') {
         read(projectId, session, event);
         return undefined;
+      }
+      // The session's to act on (`chatSessions.ts`): no turn ever began.
+      if (event.type === 'gone') {
+        return undefined;
+      }
+      if (!session.reply) {
+        openUnasked(projectId, session, event);
       }
       const { reply } = session;
       if (!reply) {
