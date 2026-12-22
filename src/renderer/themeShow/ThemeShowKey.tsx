@@ -17,8 +17,10 @@ import '../styles/FluidWallpapersPointers.scss';
  * the wait has gone, and the panel beside it. Its mark is a window with
  * another behind it, so it is not taken for the music's Play.
  *
- * Only while the show has two themes to go between (Ivan's header is full in
- * several languages at 1920): nobody who does not use it sees the bar change.
+ * Always there (Ivan, 2026-12-22: "the show button has to be out always, so
+ * that people know it is a feature"). Until the show has two themes to go
+ * between there is nothing to play: the key opens the panel, which says what
+ * a show is and takes you to choose them, and it has no arrow beside it.
  * Where the bar has no room for all of it, it stands on the camera's place
  * and lends it nothing (`useTitlebarRoom`): the panel is then the menu's.
  */
@@ -31,18 +33,20 @@ export default function ThemeShowKey() {
   const isArrowGone = useTitlebarCameraShed();
   const line = useRef<HTMLSpanElement>(null);
   const isReady = playableInShow(items).length > 1;
-  if (!isReady) {
-    return null;
-  }
-  const name = t(playing ? 'themeShow.pause' : 'themeShow.play');
+  const playName = t(playing ? 'themeShow.pause' : 'themeShow.play');
+  const name = isReady ? playName : t('themeShow.title');
+  const play = playing ? pauseShow : playShow;
   return (
     <span className={`theme-show${playing ? ' is-playing' : ''}`}>
       <button
+        ref={isReady ? undefined : panel.setAnchor}
         type="button"
         className="theme-show__play"
         aria-label={name}
         title={name}
-        onClick={playing ? pauseShow : playShow}
+        aria-haspopup={isReady ? undefined : 'dialog'}
+        aria-expanded={isReady ? undefined : panel.isOpen}
+        onClick={isReady ? play : panel.toggle}
       >
         <svg viewBox="0 0 20 20" aria-hidden="true">
           <path d="M6 4.2V3.4A1.4 1.4 0 0 1 7.4 2h9.2A1.4 1.4 0 0 1 18 3.4v6.8a1.4 1.4 0 0 1-1.4 1.4h-.8" />
@@ -58,23 +62,25 @@ export default function ThemeShowKey() {
         </svg>
         <ShowLine line={line} />
       </button>
-      <button
-        ref={panel.setAnchor}
-        type="button"
-        className="theme-show__more"
-        aria-haspopup="dialog"
-        aria-expanded={panel.isOpen}
-        aria-label={t('themeShow.title')}
-        title={t('themeShow.title')}
-        onClick={panel.toggle}
-      >
-        <svg viewBox="0 0 10 10" aria-hidden="true">
-          <path d="M2.5 4l2.5 2.5L7.5 4" />
-        </svg>
-      </button>
+      {isReady && (
+        <button
+          ref={panel.setAnchor}
+          type="button"
+          className="theme-show__more"
+          aria-haspopup="dialog"
+          aria-expanded={panel.isOpen}
+          aria-label={t('themeShow.title')}
+          title={t('themeShow.title')}
+          onClick={panel.toggle}
+        >
+          <svg viewBox="0 0 10 10" aria-hidden="true">
+            <path d="M2.5 4l2.5 2.5L7.5 4" />
+          </svg>
+        </button>
+      )}
       <AnchoredMenu
         anchor={panel.anchor}
-        isOpen={panel.isOpen && !isArrowGone}
+        isOpen={panel.isOpen && !(isReady && isArrowGone)}
         role="dialog"
         className="theme-show-menu"
         ariaLabel={t('themeShow.title')}

@@ -1,0 +1,53 @@
+/* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
+
+/**
+ * A line for each window theme, under its name on its page (`LookPage`,
+ * `store/themeLines.ts`): what it feels like to wear, never what it brings,
+ * which the page lists. A theme without one says the kind's own.
+ */
+const themeLines = {
+  'themeLine.arcade': 'सिक्का डालिए। पहली चाल बेस की।',
+  'themeLine.bauhaus': 'गोला, चौकोर, त्रिकोण, और फिर बेस।',
+  'themeLine.blued-steel': 'नीला तपा स्टील, जो हर सुर पर चमकता है।',
+  'themeLine.blueprint': 'आपकी आवाज़, पैमाने पर खींची हुई।',
+  'themeLine.brushed-aluminium': 'साफ़ धातु, बारीक रेखाएँ, और कुछ फ़ालतू नहीं।',
+  'themeLine.brushed-copper': 'संगीत गरमाए तो ताँबा दमक उठता है।',
+  'themeLine.carbon-racing': 'कोरस आते ही रेडलाइन पर।',
+  'themeLine.card-table': 'हर बीट पर दाँव बढ़ता है।',
+  'themeLine.cathedral': 'संगीत से रंगीन काँच को रोशन होने दीजिए।',
+  'themeLine.christmas': 'जब भी चलाएँ दबाएँ, क्रिसमस।',
+  'themeLine.chronograph': 'घड़ी के पुर्ज़ों-सा चलता संगीत।',
+  'themeLine.concrete-studio': 'कच्चा कंक्रीट, ताल पर ढला हुआ।',
+  'themeLine.contour-map': 'कोरस पर चढ़िए, ब्रिज से उतरिए।',
+  'themeLine.cork-board': 'बेस यहाँ पिन कीजिए, ऊँचे सुर वहाँ।',
+  'themeLine.damascus-forge': 'तह किया स्टील, ड्रॉप पर लाल-तपता।',
+  'themeLine.deep-sea-theme': 'उस गहराई में, जहाँ बेस ही धारा है।',
+  'themeLine.deep-space': 'हेडफ़ोन लगाइए। गुरुत्वाकर्षण बंद।',
+  'themeLine.denim': 'आपके पसंदीदा रिकॉर्ड जितना अपना।',
+  'themeLine.herringbone': 'पैरों तले ओक, ताल पर सुइयाँ।',
+  'themeLine.hoarfrost': 'ऊँचे सुरों के साथ बढ़ती बर्फ़।',
+  'themeLine.honeycomb': 'आवाज़ बढ़ाइए, शहद भी चढ़ेगा।',
+  'themeLine.jade-temple': 'साँस लीजिए। गहरे सुरों को ठहरने दीजिए।',
+  'themeLine.lapis-gold': 'गहरा नीला, हर लहर में सोना।',
+  'themeLine.marble-gold': 'सफ़ेद संगमरमर, और गाने में सोने की एक लकीर।',
+  'themeLine.moss-garden': 'शांत हरियाली, जो संगीत के साथ हिलती है।',
+  'themeLine.nero-marble': 'काला संगमरमर, सफ़ेद धारियाँ, आवाज़ ऊपर।',
+  'themeLine.night-glass': 'आधी रात के बाद के लिए धुआँई काँच।',
+  'themeLine.obsidian': 'ज्वालामुखी का काँच, हर बीट पर एक धार।',
+  'themeLine.paper-studio': 'कटा काग़ज़, गर्म रोशनी, मेज़ पर एक गाना।',
+  'themeLine.porcelain-theme': 'नीली कूची की रेखाएँ, गाने के साथ लहराती।',
+  'themeLine.saddle-leather': 'हाथ की सिलाई, हर बार सुनने पर और निखरती।',
+  'themeLine.sandstone': 'रेगिस्तान, हर सप्तक की एक परत।',
+  'themeLine.slate-studio': 'गहरा पत्थर, सफ़ेद चाक, आपका मिक्स।',
+  'themeLine.spring-garden': 'हर कोरस में फूल खिलते हैं।',
+  'themeLine.synthwave': 'ढलते सूरज की ओर चलिए। ताल सूरज देता है।',
+  'themeLine.tatami-room': 'जूते बाहर। संगीत चालू।',
+  'themeLine.terrazzo': 'रंग के हज़ार टुकड़े, नाचते हुए।',
+  'themeLine.vellum': 'आख़िरी सुर की स्याही अभी गीली है।',
+  'themeLine.velvet-lounge': 'आगे की मेज़, मद्धम रोशनी, एक गाना और।',
+  'themeLine.walnut-study': 'अच्छी कुर्सी, गर्म रोशनी, साइड A।',
+  'themeLine.walnut-workshop': 'गर्म लकड़ी, तेज़ औज़ार, दिन भर संगीत।',
+  'themeLine.washi': 'काली स्याही, एक साँस, एक रेखा।',
+};
+
+export default themeLines;

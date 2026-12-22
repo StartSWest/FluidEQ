@@ -156,8 +156,7 @@ const lookStore = {
   'lookStore.page.photos':
     '이 룩을 입힌 FluidEQ 자체 창의 사진입니다. 룩은 내 것이 된 뒤에 컴퓨터로 옵니다.',
   'lookStore.page.photo': '사진 {number}/{count}',
-  'lookStore.page.what.theme':
-    '창 전체를 한 번에: 색, 질감, 그리고 테마에 담긴 모든 것.',
+  'lookStore.page.what.theme': '한 번 누르면 창 전체가 다른 곳이 됩니다.',
   'lookStore.page.what.rack': 'DSP의 모든 카드를 꾸밉니다: 테두리와 재질.',
   'lookStore.page.what.knob': '모든 노브를 바꿉니다: EQ, 앰프, 각 효과의 노브.',
   'lookStore.page.what.slider':

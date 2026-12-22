@@ -251,8 +251,8 @@ const AppTitlebar = ({
           {/* The camera, after the menu (Ivan, 2026-12-10): the window's own
               picture for the forum (`CaptureKey`). */}
           <CaptureKey />
-          {/* The theme show's Play, only while there are themes to go between
-              (`ThemeShowKey`). */}
+          {/* The theme show, always there, and its Play once there are themes
+              to go between (`ThemeShowKey`). */}
           <ThemeShowKey />
           {/* Help, as one more glyph in the capsule beside the engine's
               (Ivan, 2026-09-22: "put the help menu as icon next to the

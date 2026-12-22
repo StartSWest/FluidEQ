@@ -1,10 +1,9 @@
 /**
  * @jest-environment jsdom
  *
- * A look's page (Ivan, 2026-12-14, option A: "the picture and a card of the
- * same height, with the key at its foot"): under its name, what the look
- * changes; in its card, its pictures, a control's two as the window's two
- * sides, named, the one on the stage pressed; the picture of this window's
+ * A look's page: under its name, what the look changes, or a theme's own line;
+ * its pictures, a control's two as the window's two sides, named, the one on
+ * the stage pressed; the picture of this window's
  * side shown first, and a picture of the other side standing on that side's
  * ground.
  */
@@ -16,11 +15,13 @@ import {
   fireEvent,
   render,
   screen,
+  within,
 } from '@testing-library/react';
 import en from 'common/i18n/en';
 import type { ILookListing, ILookPreviewRef } from 'common/lookStore';
 import LookPage from 'renderer/store/LookPage';
 import { firstForSide, groundClass } from 'renderer/store/LookSides';
+import THEME_LINE from 'renderer/store/themeLines';
 import { setLightWindow } from 'renderer/utils/windowSide';
 
 jest.mock('renderer/store/lookStoreState', () => ({
@@ -107,6 +108,45 @@ describe("a look's page", () => {
     expect(document.querySelector('.look-page__what')).toHaveTextContent(
       en['lookStore.page.what.knob'],
     );
+  });
+
+  it("says a theme's own line, and what every theme is for one without", () => {
+    const theme = look('theme', [preview('cccccccccccc')]);
+    const page = render(
+      <LookPage look={{ ...theme, id: 'tatami-room' }} onBack={jest.fn()} />,
+    );
+    expect(document.querySelector('.look-page__what')).toHaveTextContent(
+      en['themeLine.tatami-room'],
+    );
+    page.unmount();
+    render(<LookPage look={theme} onBack={jest.fn()} />);
+    expect(document.querySelector('.look-page__what')).toHaveTextContent(
+      en['lookStore.page.what.theme'],
+    );
+  });
+
+  it('has every line the words have, and no line without its words', () => {
+    const said = Object.keys(en).filter((key) => key.startsWith('themeLine.'));
+    expect(said.length).toBeGreaterThan(0);
+    expect(Object.values(THEME_LINE).sort()).toEqual(said.sort());
+    Object.entries(THEME_LINE).forEach(([id, key]) =>
+      expect(key).toBe(`themeLine.${id}`),
+    );
+  });
+
+  it("stands a theme's keys and its place in the show in one row", () => {
+    render(
+      <LookPage
+        look={{ ...look('theme', [DARK]), owned: true }}
+        onBack={jest.fn()}
+      />,
+    );
+    const row = document.querySelector<HTMLElement>('.look-page__actions');
+    expect(
+      within(row as HTMLElement).getByRole('button', { name: /show/i }),
+    ).toBeInTheDocument();
+    // Theirs already: nothing is said of when it would come.
+    expect(document.querySelector('.look-page__about')).toBeNull();
   });
 
   it("names a control's pictures as the window's sides, this window's shown", () => {

@@ -148,8 +148,7 @@ const lookStore = {
   'lookStore.page.photos':
     'FluidEQ 自己的視窗套用它的圖片。外觀在屬於你之後才會來到你的電腦。',
   'lookStore.page.photo': '圖片 {number}/{count}',
-  'lookStore.page.what.theme':
-    '一次改變整個視窗：它的顏色、表面，以及主題帶來的一切。',
+  'lookStore.page.what.theme': '輕點一下，整個視窗換了天地。',
   'lookStore.page.what.rack': '裝扮 DSP 的每張卡片：邊框和材質。',
   'lookStore.page.what.knob': '改變所有旋鈕：EQ、擴大機和每個效果的旋鈕。',
   'lookStore.page.what.slider': '改變每個滑桿的握把：EQ 和每個效果的滑桿。',

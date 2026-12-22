@@ -20,8 +20,7 @@ const tour31 = {
   'tour.v31.show.title': 'Your window changes by itself',
   'tour.v31.show.lead':
     'Choose the themes you like and press Play: FluidEQ goes from one to the next, and your own window comes back whenever you want it.',
-  'tour.v31.show.point1':
-    'Play and pause, here or in the title bar once your show has two themes.',
+  'tour.v31.show.point1': 'Play and pause, here or in the title bar.',
   'tour.v31.show.point2':
     'Every few seconds, minutes, hours or days, in your order or shuffled.',
   'tour.v31.show.point3':

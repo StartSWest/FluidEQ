@@ -16,7 +16,7 @@ const tour31 = {
   'tour.v31.show.title': '你的窗口自动变换',
   'tour.v31.show.lead':
     '选择喜欢的主题并按播放：FluidEQ 会依次切换，你自己的窗口随时可以恢复。',
-  'tour.v31.show.point1': '播放和暂停：在这里，或轮播有两个主题后在标题栏。',
+  'tour.v31.show.point1': '播放和暂停：在这里，或在标题栏。',
   'tour.v31.show.point2': '每隔几秒、几分钟、几小时或几天，按你的顺序或随机。',
   'tour.v31.show.point3': '拖动即可排序。在 Plus 的主题卡片上添加主题。',
   'tour.v31.show.open': '选择主题',

@@ -77,14 +77,27 @@ afterEach(() => {
 });
 
 describe('the key in the title bar', () => {
-  it('is there only while the show has two themes to go between', async () => {
+  // Ivan, 2026-12-22: "the show button has to be out always, so that people
+  // know it is a feature".
+  it('is always there: it opens the panel until two themes can play', async () => {
     await show(<ThemeShowKey />);
-    expect(screen.queryByRole('button')).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: 'Theme show' }));
+    expect(
+      within(screen.getByRole('dialog', { name: 'Theme show' })).getByRole(
+        'button',
+        { name: 'Choose themes' },
+      ),
+    ).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Theme show' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
     add('cathedral');
-    expect(screen.queryByRole('button')).toBeNull();
+    expect(screen.getAllByRole('button')).toHaveLength(1);
     add('synthwave');
     expect(
       screen.getByRole('button', { name: 'Play the theme show' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Theme show' }),
     ).toBeInTheDocument();
   });
 
@@ -93,7 +106,10 @@ describe('the key in the title bar', () => {
     await show(<ThemeShowKey />);
     add('cathedral');
     add('synthwave');
-    expect(screen.queryByRole('button')).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Play/ })).toBeNull();
+    expect(
+      screen.getByRole('button', { name: 'Theme show' }),
+    ).toBeInTheDocument();
   });
 
   it('opens the panel', async () => {

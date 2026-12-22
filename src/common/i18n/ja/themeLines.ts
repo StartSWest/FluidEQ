@@ -1,0 +1,53 @@
+/* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
+
+/**
+ * A line for each window theme, under its name on its page (`LookPage`,
+ * `store/themeLines.ts`): what it feels like to wear, never what it brings,
+ * which the page lists. A theme without one says the kind's own.
+ */
+const themeLines = {
+  'themeLine.arcade': 'コインを入れて。先攻はベース。',
+  'themeLine.bauhaus': '丸、四角、三角、そしてドロップ。',
+  'themeLine.blued-steel': '青く焼いた鋼が、一音ごとに光る。',
+  'themeLine.blueprint': 'あなたの音を、縮尺どおりに。',
+  'themeLine.brushed-aluminium': '澄んだ金属、細い線、余計なものはなし。',
+  'themeLine.brushed-copper': '音楽が熱を帯びると、銅が輝く。',
+  'themeLine.carbon-racing': 'サビでレッドゾーンへ。',
+  'themeLine.card-table': '一拍ごとに、賭け金が上がる。',
+  'themeLine.cathedral': '音楽が、ステンドグラスに光を灯す。',
+  'themeLine.christmas': '再生を押すたび、クリスマス。',
+  'themeLine.chronograph': '時計仕掛けで回る音楽。',
+  'themeLine.concrete-studio': '打ちっぱなしを、ビートに合わせて。',
+  'themeLine.contour-map': 'サビを登り、ブリッジを下る。',
+  'themeLine.cork-board': '低音はここに、高音はあちらに留める。',
+  'themeLine.damascus-forge': '折り重ねた鋼が、ドロップで灼ける。',
+  'themeLine.deep-sea-theme': '低音が海流になる、深い場所へ。',
+  'themeLine.deep-space': 'ヘッドホンをつけて、重力をオフに。',
+  'themeLine.denim': '聴き込んだレコードのように、よく馴染む。',
+  'themeLine.herringbone': '足もとにオーク、針はビートの上。',
+  'themeLine.hoarfrost': '高音とともに伸びる霜。',
+  'themeLine.honeycomb': '音量を上げれば、蜜も上がる。',
+  'themeLine.jade-temple': '息を吸って。低音が静まるのを待つ。',
+  'themeLine.lapis-gold': '群青に、波ごとの金。',
+  'themeLine.marble-gold': '白い大理石に、曲を貫く金の筋。',
+  'themeLine.moss-garden': '静かな緑が、音楽とともに揺れる。',
+  'themeLine.nero-marble': '黒大理石、白い脈、音量は上へ。',
+  'themeLine.night-glass': '真夜中すぎのための、スモークガラス。',
+  'themeLine.obsidian': '一拍ごとに刃が立つ、火山のガラス。',
+  'themeLine.paper-studio': '切り紙と暖かな灯り、机の上に一曲。',
+  'themeLine.porcelain-theme': '曲とともに波打つ、藍の筆づかい。',
+  'themeLine.saddle-leather': '手縫いの革は、聴くほどに深まる。',
+  'themeLine.sandstone': '砂漠の地層を、1オクターブに一枚。',
+  'themeLine.slate-studio': '黒い石に白いチョーク、あなたのミックス。',
+  'themeLine.spring-garden': 'サビのたびに、花がひらく。',
+  'themeLine.synthwave': '夕日へ走ろう。太陽がリズムを刻む。',
+  'themeLine.tatami-room': '靴を脱いで、音楽をどうぞ。',
+  'themeLine.terrazzo': '千の色のかけらが、踊りだす。',
+  'themeLine.vellum': '最後の音のインクは、まだ乾かない。',
+  'themeLine.velvet-lounge': '最前列の席、落とした灯り、もう一曲。',
+  'themeLine.walnut-study': '良い椅子と暖かいランプ、そしてA面。',
+  'themeLine.walnut-workshop': '温かい木と冴えた道具、一日中の音楽。',
+  'themeLine.washi': '墨と、ひと息と、一筆。',
+};
+
+export default themeLines;

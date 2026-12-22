@@ -164,7 +164,7 @@ const lookStore = {
     'Pictures of FluidEQ’s own window wearing it. The look comes to your computer once it is yours.',
   'lookStore.page.photo': 'Picture {number} of {count}',
   'lookStore.page.what.theme':
-    'The whole window at once: its colours, its surfaces and everything it brings.',
+    'One press, and the whole window is somewhere else.',
   'lookStore.page.what.rack':
     'Dresses every card of the DSP: its frame and its material.',
   'lookStore.page.what.knob':

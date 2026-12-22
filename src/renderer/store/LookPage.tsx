@@ -30,6 +30,7 @@ import {
   plusSoonText,
 } from './LookParts';
 import ThemeShowAdd from '../themeShow/ThemeShowAdd';
+import THEME_LINE from './themeLines';
 import LookSides, {
   firstForSide,
   groundClass,
@@ -291,15 +292,21 @@ function LookKeys({ look, onBuy }: { look: ILookListing; onBuy: () => void }) {
 }
 
 /**
- * A look's page in the Store (Ivan, 2026-12-14, option A: "the picture and a
- * card of the same height, with the key at its foot"): the picture in one
- * frame across most of the pane, and beside it a card as tall as it, with
- * what the look is and changes, what it brings, its pictures (the window's
- * two sides for a control or a graph style) and, at the card's foot under a
- * rule, its price and the one thing to press: Buy until it is the account's,
- * then Wear. No trying it on: the look's file reaches the computer only once
- * it is the account's (Ivan, 2026-12-12; FluidEQ is GPL, and a file sent to
- * try is a file anybody keeps).
+ * A look's page in the Store: the picture in one frame across most of the
+ * pane, and beside it, on the page itself, its name and a line about it, its
+ * price and the things to press in one row, and under them what it brings and
+ * its pictures (the window's two sides for a control or a graph style).
+ *
+ * The words stood in a card as tall as the picture with the key across its
+ * foot (Ivan, 2026-12-14, option A), and beside a theme's picture most of
+ * that card was empty: "there is a lot of empty, wasted space", "I don't
+ * like the button that is full and the one down on the right" (2026-12-22).
+ * What is pressed comes right after what it is, at its own size, and what
+ * the look brings has the room that was bare.
+ *
+ * Buy until it is the account's, then Wear. No trying it on: the look's file
+ * reaches the computer only once it is the account's (Ivan, 2026-12-12;
+ * FluidEQ is GPL, and a file sent to try is a file anybody keeps).
  */
 export default function LookPage({
   look,
@@ -346,7 +353,9 @@ export default function LookPage({
         </button>
         <span className="gallery-pagebar__title">{name}</span>
       </div>
-      <div className="look-page__body">
+      <div
+        className={`look-page__body${look.kind === 'theme' ? ' look-page__body--theme' : ''}`}
+      >
         <div className="look-page__pictures">
           <div className={`look-page__stage look-page__stage--${look.kind}`}>
             <LookPicture
@@ -365,8 +374,33 @@ export default function LookPage({
           </div>
           <h3 className="look-page__name">{name}</h3>
           {look.kind !== 'newer' && (
-            <p className="look-page__what">{t(LOOK_WHAT[look.kind])}</p>
+            <p className="look-page__what">
+              {t(
+                (look.kind === 'theme' ? THEME_LINE[look.id] : undefined) ??
+                  LOOK_WHAT[look.kind],
+              )}
+            </p>
           )}
+          <div className="look-page__deal">
+            <div className="look-page__price">
+              <LookTerms look={look} />
+            </div>
+            {/* One row for all there is to press: the keys of what the
+                account may do, then the show, and the notes under them
+                (`_galleryLookPage.scss`). */}
+            <div className="look-page__actions">
+              <LookKeys
+                look={look}
+                onBuy={() => {
+                  noteStoreStep('buy', lookItem(look.id));
+                  setBuying(true);
+                }}
+              />
+              {look.kind === 'theme' && (
+                <ThemeShowAdd look={look} place="page" />
+              )}
+            </div>
+          </div>
           {/* Only a look of several parts lists them: a knob's or a slider's
               one part only said again what the kind above already says
               (Ivan, 2026-12-14: "fix the repeated knob ... just remove that
@@ -375,24 +409,10 @@ export default function LookPage({
           {previews.length > 1 && (
             <LookSides look={look} shown={shown} onShow={setPicked} />
           )}
-          <p className="look-page__about">{t('lookStore.page.photos')}</p>
-          <div className="look-page__deal">
-            <div className="look-page__price">
-              <LookTerms look={look} />
-            </div>
-            <LookKeys
-              look={look}
-              onBuy={() => {
-                noteStoreStep('buy', lookItem(look.id));
-                setBuying(true);
-              }}
-            />
-            {look.kind === 'theme' && (
-              <div className="look-page__show">
-                <ThemeShowAdd look={look} place="page" />
-              </div>
-            )}
-          </div>
+          {/* Somebody who has it needs no telling when it comes. */}
+          {mayGet && (
+            <p className="look-page__about">{t('lookStore.page.photos')}</p>
+          )}
         </aside>
       </div>
       {buying && (

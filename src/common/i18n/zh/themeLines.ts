@@ -1,0 +1,53 @@
+/* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
+
+/**
+ * A line for each window theme, under its name on its page (`LookPage`,
+ * `store/themeLines.ts`): what it feels like to wear, never what it brings,
+ * which the page lists. A theme without one says the kind's own.
+ */
+const themeLines = {
+  'themeLine.arcade': '投币开局，低音先手。',
+  'themeLine.bauhaus': '圆形、方形、三角，然后低音落下。',
+  'themeLine.blued-steel': '烤蓝的钢，每个音符都将它点亮。',
+  'themeLine.blueprint': '你的声音，按比例绘制。',
+  'themeLine.brushed-aluminium': '干净的金属，细致的线条，别无他物。',
+  'themeLine.brushed-copper': '音乐渐热，铜色渐亮。',
+  'themeLine.carbon-racing': '副歌一到，直冲红线。',
+  'themeLine.card-table': '每一拍，都在加注。',
+  'themeLine.cathedral': '让音乐点亮彩窗。',
+  'themeLine.christmas': '每按一次播放，都是圣诞。',
+  'themeLine.chronograph': '音乐如钟表般精准运转。',
+  'themeLine.concrete-studio': '清水混凝土，随节拍浇筑。',
+  'themeLine.contour-map': '登上副歌，走下桥段。',
+  'themeLine.cork-board': '低音钉在这，高音钉在那。',
+  'themeLine.damascus-forge': '折叠锻钢，低音一落便烧得通红。',
+  'themeLine.deep-sea-theme': '潜入深处，低音就是洋流。',
+  'themeLine.deep-space': '戴上耳机，关掉重力。',
+  'themeLine.denim': '像你最爱的唱片，越旧越合身。',
+  'themeLine.herringbone': '脚下是橡木，指针踩着节拍。',
+  'themeLine.hoarfrost': '随高音生长的霜花。',
+  'themeLine.honeycomb': '调高音量，蜜也随之上涨。',
+  'themeLine.jade-temple': '深呼吸，让低音沉静下来。',
+  'themeLine.lapis-gold': '群青之中，每道波都镶着金。',
+  'themeLine.marble-gold': '白色大理石，一线金贯穿全曲。',
+  'themeLine.moss-garden': '一片静谧的绿，随音乐而动。',
+  'themeLine.nero-marble': '黑色大理石，白色纹理，音量拉满。',
+  'themeLine.night-glass': '烟色玻璃，留给午夜之后。',
+  'themeLine.obsidian': '火山玻璃，每一拍都有锋芒。',
+  'themeLine.paper-studio': '剪纸、暖光，桌上放着一首歌。',
+  'themeLine.porcelain-theme': '青花笔触，随歌荡漾。',
+  'themeLine.saddle-leather': '手工缝线，越听越有味道。',
+  'themeLine.sandstone': '沙漠的岩层，一个八度一层。',
+  'themeLine.slate-studio': '深色石板，白色粉笔，你的混音。',
+  'themeLine.spring-garden': '每一段副歌，都会开花。',
+  'themeLine.synthwave': '驶向日落，太阳打着拍子。',
+  'themeLine.tatami-room': '脱下鞋子，打开音乐。',
+  'themeLine.terrazzo': '千片碎色，一起起舞。',
+  'themeLine.vellum': '最后一个音符，墨迹未干。',
+  'themeLine.velvet-lounge': '前排座位，灯光调暗，再来一首。',
+  'themeLine.walnut-study': '一把好椅，一盏暖灯，唱片A面。',
+  'themeLine.walnut-workshop': '温润的木头，锋利的工具，整日的音乐。',
+  'themeLine.washi': '一口气，一笔墨。',
+};
+
+export default themeLines;

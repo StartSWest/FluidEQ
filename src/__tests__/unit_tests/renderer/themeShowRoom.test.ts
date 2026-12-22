@@ -49,6 +49,7 @@ const mount = (width: number) => {
   const identity = make('identity', left);
   const strip = make('strip', right);
   const instrument = make('titlebar-instrument', right);
+  const camera = make('capture-key', instrument);
   const help = make('help-menu', instrument);
   const modeSwitch = make('window-mode-switch', instrument);
   const keys = make('keys', right);
@@ -56,12 +57,14 @@ const mount = (width: number) => {
   const key = () => instrument.querySelector<HTMLElement>('.theme-show');
 
   const tools = () => (has('data-shed-tools') ? 0 : 1);
-  const showWidth = () =>
-    key() ? tools() * (KEY + (has('data-show-tight') ? 0 : ARROW)) : 0;
+  const arrow = () =>
+    key()?.querySelector('.theme-show__more') && !has('data-show-tight')
+      ? ARROW
+      : 0;
+  const showWidth = () => (key() ? tools() * (KEY + arrow()) : 0);
+  const cameraWidth = () => (has('data-show-tight') ? 0 : tools() * CAMERA);
   const instrumentWidth = () =>
-    MENU +
-    tools() * (HELP + SWITCH + (has('data-show-tight') ? 0 : CAMERA)) +
-    showWidth();
+    MENU + tools() * (HELP + SWITCH) + cameraWidth() + showWidth();
   const rightWidth = () => TABS + instrumentWidth() + KEYS;
   const wave = () => (has('data-shed-meter') ? 0 : WAVE_FLOOR);
   const over = () => NAME + wave() + rightWidth() - width;
@@ -76,6 +79,7 @@ const mount = (width: number) => {
   stub(identity, () => ({ width: NAME }));
   stub(strip, () => ({ width: TABS }));
   stub(instrument, () => ({ width: instrumentWidth() }));
+  stub(camera, () => ({ width: cameraWidth() }));
   stub(help, () => ({ width: HELP * tools() }));
   stub(modeSwitch, () => ({ width: SWITCH * tools() }));
   stub(keys, () => ({ width: KEYS }));
@@ -83,10 +87,19 @@ const mount = (width: number) => {
     bar,
     left,
     right,
-    addKey: async () => {
+    addArrow: async () => {
+      make('theme-show__more', key() as HTMLElement);
+      await new Promise<void>((resolve) => {
+        queueMicrotask(resolve);
+      });
+    },
+    addKey: async (hasArrow = true) => {
       const show = document.createElement('span');
       show.className = 'theme-show';
       stub(show, () => ({ width: showWidth() }));
+      if (hasArrow) {
+        make('theme-show__more', show);
+      }
       instrument.append(show);
       // The watch hears of it as a change to the bar's end.
       await new Promise<void>((resolve) => {
@@ -126,6 +139,18 @@ describe('the theme show’s key on the title bar', () => {
     const stop = watchTitlebarRoom(bar, left, right);
     await addKey();
     expect(bar.hasAttribute('data-show-tight')).toBe(false);
+    stop();
+  });
+
+  it('is measured again when its arrow comes with the second theme', async () => {
+    // Room for the key beside the camera, and not for its arrow too.
+    const { bar, left, right, addKey, addArrow } = mount(FULL + KEY + 4);
+    const stop = watchTitlebarRoom(bar, left, right);
+    await addKey(false);
+    expect(bar.hasAttribute('data-show-tight')).toBe(false);
+    await addArrow();
+    expect(bar.hasAttribute('data-show-tight')).toBe(true);
+    expect(bar.hasAttribute('data-shed-tools')).toBe(false);
     stop();
   });
 });

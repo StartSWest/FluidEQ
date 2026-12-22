@@ -73,12 +73,14 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
 - **The theme show.** Your window changes theme by itself. Choose the themes
   you like with **Show** on their cards in Plus, press Play, and FluidEQ goes
   from one to the next every few seconds, minutes, hours or days, in your
-  order or shuffled. Once your show has two themes, its Play stands in the
-  title bar beside the camera, and the arrow next to it opens everything
-  else; it is also in the main menu and in the compact player's. A theme you
+  order or shuffled. Its button stands in the title bar beside the camera,
+  and it is also in the main menu and in the compact player's. A theme you
   put on yourself always wins, and **Put mine back** returns the window you
   had before the show. Themes that need Plus wait in the show, marked, and it
   goes on with the rest.
+- **Every theme's page, made again.** A larger picture, a line of its own for
+  each theme, what it brings laid out in full, and the keys together, right
+  under its name.
 - **Graph styles with a drawing of their own.** Every graph style in Plus is
   drawn anew, out of a real thing: poker chips that drop and stack, a cord of
   Christmas lights, leaded glass, a slab of walnut with a river of resin. They

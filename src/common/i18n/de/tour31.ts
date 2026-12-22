@@ -19,8 +19,7 @@ const tour31 = {
   'tour.v31.show.title': 'Ihr Fenster wechselt von selbst',
   'tour.v31.show.lead':
     'Wählen Sie Ihre Lieblingsthemen und drücken Sie Play: FluidEQ geht von einem zum nächsten, und Ihr eigenes Fenster kommt zurück, wann immer Sie möchten.',
-  'tour.v31.show.point1':
-    'Play und Pause, hier oder in der Titelleiste, sobald Ihre Show zwei Themen hat.',
+  'tour.v31.show.point1': 'Play und Pause, hier oder in der Titelleiste.',
   'tour.v31.show.point2':
     'Alle paar Sekunden, Minuten, Stunden oder Tage, in Ihrer Reihenfolge oder zufällig.',
   'tour.v31.show.point3':

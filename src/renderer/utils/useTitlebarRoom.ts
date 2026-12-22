@@ -66,8 +66,8 @@ import { PLACE_SHED_ORDER, watchTitlebarPlaces } from './titlebarPlaces';
  * creature comes back only after both.
  *
  * THE THEME SHOW'S KEY COSTS NOBODY THEIR PLACE (2026-12-22). It stands in
- * the capsule only while there is a show, 48px with the arrow that opens its
- * panel. At 1920, where the places are written out in words, that took the
+ * the capsule always, 34px, and 48 with the arrow that opens its panel once
+ * there is a show to play. At 1920, where the places are written out in words, that took the
  * wave from French and Italian, the creature from Spanish, and the camera,
  * Help and the compact-player switch from Russian. So the bar is laid out
  * twice: with the key on the camera's place, exactly as wide
@@ -304,10 +304,13 @@ export const watchTitlebarRoom = (
       '.workspace-header__identity > .header-wordmark',
     );
   const meter = () => bar.querySelector<HTMLElement>(':scope > .titlebar-nav');
+  // The camera with them, as `data-shed-tools` takes it: left out of the sum,
+  // there was a width where they came back to a bar without room for it, went
+  // again, and were left standing past its edge.
   const tools = () =>
     Array.from(
       right.querySelectorAll<HTMLElement>(
-        '.titlebar-instrument > :is(.help-menu, .window-mode-switch, .theme-show)',
+        '.titlebar-instrument > :is(.help-menu, .window-mode-switch, .capture-key, .theme-show)',
       ),
     );
   // What each would take back, measured the moment it went: the name and the
@@ -465,8 +468,8 @@ export const watchTitlebarRoom = (
     ...(places.isAnyShed() ? ['places'] : []),
   ];
 
-  // Tried again only when what decides it has changed, the bar's width or the
-  // words on it: a tab chosen changes neither, and each trial can take the
+  // Tried again only when what decides it has changed, the bar's width, the
+  // key's arrow or the words on it: a tab chosen changes neither, and each trial can take the
   // creature out and back, which starts her over.
   let triedWith: string | undefined;
   const words = () =>
@@ -475,7 +478,9 @@ export const watchTitlebarRoom = (
       .join('|');
   const measure = () => {
     const key = right.querySelector('.titlebar-instrument > .theme-show');
-    const tryWith = key ? `${bar.clientWidth}|${words()}` : undefined;
+    // Its arrow comes with the second theme, and takes room of its own.
+    const arrow = key?.querySelector('.theme-show__more') ? 'arrow' : '';
+    const tryWith = key ? `${bar.clientWidth}|${arrow}|${words()}` : undefined;
     if (tryWith === triedWith) {
       settle();
     } else if (tryWith === undefined) {

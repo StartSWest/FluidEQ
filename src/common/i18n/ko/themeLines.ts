@@ -1,0 +1,53 @@
+/* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
+
+/**
+ * A line for each window theme, under its name on its page (`LookPage`,
+ * `store/themeLines.ts`): what it feels like to wear, never what it brings,
+ * which the page lists. A theme without one says the kind's own.
+ */
+const themeLines = {
+  'themeLine.arcade': '동전을 넣으세요. 베이스부터 시작합니다.',
+  'themeLine.bauhaus': '원, 사각형, 삼각형, 그리고 드롭.',
+  'themeLine.blued-steel': '푸르게 달군 강철이 음마다 빛납니다.',
+  'themeLine.blueprint': '당신의 소리를 축척대로 그립니다.',
+  'themeLine.brushed-aluminium': '깨끗한 금속, 가는 선, 군더더기 없음.',
+  'themeLine.brushed-copper': '음악이 달아오르면 구리가 빛납니다.',
+  'themeLine.carbon-racing': '후렴에서 레드존까지.',
+  'themeLine.card-table': '박자마다 판돈이 올라갑니다.',
+  'themeLine.cathedral': '음악이 스테인드글라스를 밝힙니다.',
+  'themeLine.christmas': '재생을 누를 때마다 크리스마스.',
+  'themeLine.chronograph': '시계 장치처럼 돌아가는 음악.',
+  'themeLine.concrete-studio': '박자에 맞춰 부은 노출 콘크리트.',
+  'themeLine.contour-map': '후렴을 오르고, 브리지를 내려옵니다.',
+  'themeLine.cork-board': '저음은 여기, 고음은 저기 꽂아 두세요.',
+  'themeLine.damascus-forge': '접어 벼린 강철이 드롭에서 달아오릅니다.',
+  'themeLine.deep-sea-theme': '저음이 해류가 되는 깊은 곳.',
+  'themeLine.deep-space': '헤드폰은 켜고, 중력은 끄고.',
+  'themeLine.denim': '아끼는 음반처럼 길들었습니다.',
+  'themeLine.herringbone': '발밑엔 참나무, 바늘은 박자 위에.',
+  'themeLine.hoarfrost': '고음을 따라 자라는 서리.',
+  'themeLine.honeycomb': '볼륨을 올리면 꿀도 차오릅니다.',
+  'themeLine.jade-temple': '숨을 들이쉬고, 낮은 음을 가라앉히세요.',
+  'themeLine.lapis-gold': '군청 속, 물결마다 금빛.',
+  'themeLine.marble-gold': '하얀 대리석, 노래를 가로지르는 금빛 한 줄.',
+  'themeLine.moss-garden': '음악이 흐르면 깨어나는 고요한 초록.',
+  'themeLine.nero-marble': '검은 대리석, 하얀 결, 볼륨은 위로.',
+  'themeLine.night-glass': '자정이 지난 시간을 위한 스모크 글라스.',
+  'themeLine.obsidian': '박자마다 날이 서는 화산 유리.',
+  'themeLine.paper-studio': '오린 종이, 따뜻한 빛, 책상 위의 노래 한 곡.',
+  'themeLine.porcelain-theme': '노래를 따라 일렁이는 푸른 붓질.',
+  'themeLine.saddle-leather': '손바느질 가죽, 들을수록 멋이 듭니다.',
+  'themeLine.sandstone': '옥타브마다 한 겹씩 쌓인 사막.',
+  'themeLine.slate-studio': '어두운 돌, 하얀 분필, 당신의 믹스.',
+  'themeLine.spring-garden': '후렴마다 꽃이 핍니다.',
+  'themeLine.synthwave': '노을 속으로 달리세요. 태양이 박자를 맞춥니다.',
+  'themeLine.tatami-room': '신발은 벗고, 음악은 켜고.',
+  'themeLine.terrazzo': '천 개의 색 조각이 춤을 춥니다.',
+  'themeLine.vellum': '마지막 음의 잉크가 아직 마르지 않았습니다.',
+  'themeLine.velvet-lounge': '맨 앞자리, 낮은 조명, 한 곡 더.',
+  'themeLine.walnut-study': '좋은 의자, 따뜻한 등불, 그리고 A면.',
+  'themeLine.walnut-workshop': '따뜻한 나무, 날 선 연장, 온종일 음악.',
+  'themeLine.washi': '먹, 한 호흡, 한 획.',
+};
+
+export default themeLines;
