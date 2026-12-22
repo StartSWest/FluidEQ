@@ -23,8 +23,9 @@ const theme = styleRules(compileStylesheet('ThemeScrollCorners.scss')).filter(
   (rule) => !rule.within.some((w) => w.includes('@keyframes')),
 );
 
-/** The first step, a 2K screen's height at 150%, and the shortest window's. */
+/** A 2K screen's height at 150%, a laptop's, and the shortest window's. */
 const SCALED_2K = 960;
+const LAPTOP = 900;
 const SHORT = 760;
 
 const px = (value: string | undefined) => Number.parseFloat(value ?? 'NaN');
@@ -91,7 +92,8 @@ describe('the side bar in a short window', () => {
   });
 
   it('takes the air before the controls, and keeps every control', () => {
-    expect(px(value(SCALED_2K, '.side-bar__rule', 'margin'))).toBe(3);
+    expect(px(value(SCALED_2K, '.side-bar__rule', 'margin'))).toBe(7);
+    expect(px(value(LAPTOP, '.side-bar__rule', 'margin'))).toBe(3);
     // Long languages' names on two lines, on a tighter leading.
     expect(value(SCALED_2K, '.side-bar', 'line-height')).toBe('1.15');
     // The dials come down a step under the shortest height, and only there.
