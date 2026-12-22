@@ -256,7 +256,12 @@ describe('the frame, as the stylesheets draw it', () => {
     // section's, which the other pages' cards lay over their panes (Ivan,
     // 2026-12-16: with none, the rack's page stood on the window's raw
     // ground, "is not the theme is dsp page bg"; `dspPageGround.test.ts`).
-    expect([...faces[0].declarations.keys()]).toEqual(['background']);
+    // The face is the section's whole (`section-face`): a theme whose cards
+    // stand whole lays its material there, blended as it says.
+    expect([...faces[0].declarations.keys()]).toEqual([
+      'background',
+      'background-blend-mode',
+    ]);
     expect(faces[0].declarations.get('background')).not.toMatch(
       /^(none|transparent)$/,
     );
