@@ -10,6 +10,7 @@ import { isMonitoring, withoutMonitors } from '../../common/dsp/monitors';
 import DspCurveStage from '../dsp/DspCurveStage';
 import DspStageCards from '../dsp/DspStageCards';
 import { DspPresetScopeProvider } from '../dsp/presetScope';
+import { ArrangedStages } from '../dsp/stageLayout';
 import { isRackStage, type TRackStage } from '../dsp/sections';
 import {
   applyDspSettings,
@@ -115,7 +116,7 @@ interface IGamingStageEditorProps {
  * (Ivan, 2026-12-02, "One Curve filter"): a game has one curve, edited here,
  * and My curves are one of the places it can start from.
  */
-const GamingStageEditor = ({ stage, gameName }: IGamingStageEditorProps) => {
+const GamingStage = ({ stage, gameName }: IGamingStageEditorProps) => {
   // A stage's card, in the stage's frame the Curve's stands in too.
   if (stage === 'headset') {
     return (
@@ -146,5 +147,11 @@ const GamingStageEditor = ({ stage, gameName }: IGamingStageEditorProps) => {
     </div>
   );
 };
+
+const GamingStageEditor = ({ stage, gameName }: IGamingStageEditorProps) => (
+  <ArrangedStages>
+    <GamingStage stage={stage} gameName={gameName} />
+  </ArrangedStages>
+);
 
 export default GamingStageEditor;

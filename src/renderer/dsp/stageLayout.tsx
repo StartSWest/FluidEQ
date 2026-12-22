@@ -7,6 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import {
   createContext,
   CSSProperties,
+  ReactNode,
   useContext,
   useLayoutEffect,
   useMemo,
@@ -49,13 +50,28 @@ const StageLayoutContext = createContext<IStageArrangement | undefined>(
 
 export const StageLayoutProvider = StageLayoutContext.Provider;
 
+const ArrangedStagesContext = createContext(false);
+
+/**
+ * A page where stages are edited, as devices: the DSP page, the Gaming tab,
+ * the Mic page (`_dspStageScope.scss`). Help and What's New draw the same
+ * cards in figures of their own, where a skin's arrangement has no rule to
+ * place anything: a card there is FluidEQ's own whatever is worn.
+ */
+export const ArrangedStages = ({ children }: { children: ReactNode }) => (
+  <ArrangedStagesContext.Provider value>
+    {children}
+  </ArrangedStagesContext.Provider>
+);
+
 /**
  * `dsp-de-esser` → `deEsser`, `mic-low-cut` → `micLowCut`: a stage's card
- * is named after its stage, a stage the microphone alone has by its page too.
+ * is named after its stage, one the Gaming tab has of its own after the same
+ * stage, and a stage the microphone alone has by its page too.
  */
 export const stageOfCard = (id: string): TPlacedStage | undefined => {
   const name = id
-    .replace(/^dsp-/, '')
+    .replace(/^(dsp|gaming)-/, '')
     .replace(/-([a-z])/g, (_, letter: string) => letter.toUpperCase());
   return isPlacedStage(name) ? name : undefined;
 };
@@ -70,15 +86,16 @@ const withOwnDials = (layout: IStageLayout): IStageLayout => ({
 
 /** The worn arrangement for a card, by its id, or none. */
 export const useCardLayout = (cardId: string): IStageLayout | undefined => {
+  const isArranged = useContext(ArrangedStagesContext);
   const worn = useWornStageLayout();
   return useMemo(() => {
     const stage = stageOfCard(cardId);
-    if (!worn || !stage) {
+    if (!isArranged || !worn || !stage) {
       return undefined;
     }
     const layout = layoutOf(worn, stage);
     return keepsOwnDials(stage) ? withOwnDials(layout) : layout;
-  }, [cardId, worn]);
+  }, [cardId, isArranged, worn]);
 };
 
 /** The narrowest card body whose picture a needle can be read on. */

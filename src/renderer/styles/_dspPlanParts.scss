@@ -111,6 +111,6 @@ $trim: '.labelled-knob[data-role="trim"]';
 }
 
 // The pages whose head or whose groups need the card's whole width: the
-// Equaliser's settings, and the three curves side by side, which turn into
-// one behind tabs on a narrower card.
-$wide-page: ':has(> .dsp-card-header > .dsp-eq-settings, .dsp-dynamics-curves)';
+// Equaliser's settings, the three curves side by side, which turn into one
+// behind tabs on a narrower card, and the headphone correction's list.
+$wide-page: ':has(> .dsp-card-header > .dsp-eq-settings, .dsp-dynamics-curves, .gaming-headset)';

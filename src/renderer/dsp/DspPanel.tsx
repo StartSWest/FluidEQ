@@ -12,6 +12,7 @@ import {
   withoutMonitors,
 } from '../../common/dsp/monitors';
 import DspStageCards from './DspStageCards';
+import { ArrangedStages } from './stageLayout';
 import { useDspPageRoomLive } from './useRoomLive';
 import DspChainPresetBar from './DspChainPresetBar';
 import SoundChatColumn from '../soundChat/SoundChatColumn';
@@ -444,14 +445,16 @@ const DspPanel = ({
           inert={isStageDisabled ? true : undefined}
           aria-disabled={isStageDisabled}
         >
-          <DspStageCards
-            section={section}
-            settings={settings}
-            onPatch={patch}
-            onCommit={onCommit}
-            isSystemWide={isSystemWide}
-            roomLive={roomLive}
-          />
+          <ArrangedStages>
+            <DspStageCards
+              section={section}
+              settings={settings}
+              onPatch={patch}
+              onCommit={onCommit}
+              isSystemWide={isSystemWide}
+              roomLive={roomLive}
+            />
+          </ArrangedStages>
         </div>
       </div>
       {/* Tune with AI, in a pane of its own beside the page. */}

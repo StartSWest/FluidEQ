@@ -21,6 +21,7 @@ import {
   type TPlacedStage,
 } from 'common/stagePlaces';
 import DspStageCards from 'renderer/dsp/DspStageCards';
+import { ArrangedStages } from 'renderer/dsp/stageLayout';
 import MicCleanerCard from 'renderer/mic/MicCleanerCard';
 import MicLevelCard from 'renderer/mic/MicLevelCard';
 import MicReverbCard from 'renderer/mic/MicReverbCard';
@@ -47,21 +48,22 @@ const onPatch = jest.fn();
 /** The rack's stages; the microphone's own have cards of their own. */
 type TRackStage = Exclude<TPlacedStage, `mic${string}`>;
 
-const page = (section: TRackStage, settings: IDspSettings = DSP_DEFAULTS) =>
-  render(
-    <FluidEqProviderWrapper
-      value={{ ...defaultFluidEqContext, isEnabled: true }}
-    >
-      <DspStageCards
-        section={section}
-        settings={settings}
-        onPatch={onPatch}
-        onCommit={jest.fn()}
-        isSystemWide={false}
-        roomLive={ROOM_LIVE}
-      />
-    </FluidEqProviderWrapper>,
-  );
+/** A page where stages are edited, or a figure that draws one elsewhere. */
+const card = (section: TRackStage, settings: IDspSettings = DSP_DEFAULTS) => (
+  <FluidEqProviderWrapper value={{ ...defaultFluidEqContext, isEnabled: true }}>
+    <DspStageCards
+      section={section}
+      settings={settings}
+      onPatch={onPatch}
+      onCommit={jest.fn()}
+      isSystemWide={false}
+      roomLive={ROOM_LIVE}
+    />
+  </FluidEqProviderWrapper>
+);
+
+const page = (section: TRackStage, settings?: IDspSettings) =>
+  render(<ArrangedStages>{card(section, settings)}</ArrangedStages>);
 
 const placesOn = (container: HTMLElement) =>
   [...container.querySelectorAll('[data-place]')].map((dial) =>
@@ -175,8 +177,8 @@ describe('What a stage’s page holds', () => {
 
   it.each(MIC)(
     '%s: the same of the microphone’s own cards, arranged as the rack’s are',
-    (stage, card) => {
-      const { container } = render(card);
+    (stage, own) => {
+      const { container } = render(<ArrangedStages>{own}</ArrangedStages>);
       expect(placesOn(container)).toEqual(placesOf(stage));
       expect(container.querySelector('[data-plan]')).toBeNull();
       act(() => setWornStageLayout(DESK));
@@ -330,6 +332,14 @@ describe('A page under a skin’s arrangement', () => {
       'data-plan',
       'strips',
     );
+    expect(container.querySelector('.knob--track')).toBeNull();
+  });
+
+  it('is not drawn in Help’s or What’s New’s figures of the same card', () => {
+    act(() => setWornStageLayout(DESK));
+    const { container } = render(card('exciter'));
+    expect(container.querySelector('#dsp-exciter')).not.toBeNull();
+    expect(container.querySelector('[data-plan]')).toBeNull();
     expect(container.querySelector('.knob--track')).toBeNull();
   });
 

@@ -344,6 +344,8 @@ export const STAGE_PLACES = {
       { id: 'environment', dials: [{ id: 'environment', lead: true }] },
     ],
   },
+  // The headphone correction: a list to choose from, no dial.
+  headset: { own: true, groups: [] },
   // The microphone's own (the Mic page's other cards are the rack's).
   micLowCut: {
     groups: [
