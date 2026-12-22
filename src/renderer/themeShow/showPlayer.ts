@@ -438,13 +438,15 @@ const onWorn = (by: TThemeBy) => {
     setShowByHand(undefined);
     return;
   }
-  if (!candidates().includes(themeOnShow())) {
-    // Its owner wanted this one: the show stands aside and says so.
-    pauseShow();
-    setShowByHand(themeOnShow());
-    return;
-  }
-  startWhole();
+  // Its owner wanted this one, in the show or not: the show stands aside for
+  // it (Ivan, 2026-12-22: a theme chosen in the Store was taken off again at
+  // the next change). Played again, it goes on from it with a whole wait, and
+  // one that is not in the show is offered a place in it.
+  pauseShow();
+  setShowPlay({ leftMs: undefined });
+  setShowByHand(
+    candidates().includes(themeOnShow()) ? undefined : themeOnShow(),
+  );
 };
 
 const onStore = () => {

@@ -75,8 +75,8 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   from one to the next every few seconds, minutes, hours or days, in your
   order or shuffled. Its button stands in the title bar beside the camera,
   and it is also in the main menu and in the compact player's. A theme you
-  put on yourself always wins, and **Put mine back** returns the window you
-  had before the show. Themes that need Plus wait in the show, marked, and it
+  put on yourself pauses it, and **Put mine back** returns the window you had
+  before the show. Themes that need Plus wait in the show, marked, and it
   goes on with the rest.
 - **Every theme's page, made again.** A larger picture, a line of its own for
   each theme, what it brings laid out in full, and the keys together, right

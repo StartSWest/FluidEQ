@@ -270,12 +270,17 @@ it('pauses for a theme of its owner that is not in it, and says which', () => {
   expect(themeShow().byHand).toBeUndefined();
 });
 
-it('goes on from a theme of its owner that is in it, with a whole wait', () => {
+it('pauses for one that is in it too, and goes on from it with a whole wait', () => {
   playShow();
   pass(20_000);
   mock.worn = 'cc';
   mock.told.forEach((tell) => tell('hand'));
-  expect(themeShow().playing).toBe(true);
+  expect(themeShow().playing).toBe(false);
+  // In the show already: nothing to offer.
+  expect(themeShow().byHand).toBeUndefined();
+  pass(100_000);
+  expect(mockChanges).toEqual([]);
+  playShow();
   pass(29_000);
   expect(mockChanges).toEqual([]);
   pass(1_100);
