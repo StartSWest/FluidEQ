@@ -6,7 +6,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import fs from 'fs';
 import path from 'path';
-import { leavesForNetwork } from '../networkPath';
+import { isAddress, namesOfFolder, reachesNetwork } from '../networkPath';
 
 /**
  * Whether a path FluidEQ's own Studio tools are handed lies inside the open
@@ -17,8 +17,8 @@ import { leavesForNetwork } from '../networkPath';
  * import) read and write only inside the project; Claude's own tools follow
  * the member's own Claude Code permissions.
  *
- * A path on another machine is judged by its text, before the disk is asked
- * where it really is (`networkPath.ts`).
+ * A path on another machine, itself or through a link, is judged by its name
+ * before the disk is asked where it really is (`networkPath.ts`).
  */
 
 const sameCase = (value: string) =>
@@ -55,11 +55,12 @@ export const insideFolder = (
   if (typeof raw !== 'string' || raw === '' || raw.includes('\0')) {
     return undefined;
   }
-  if (leavesForNetwork(folder, raw)) {
+  const asked = path.resolve(folder, raw);
+  if (isAddress(raw) || reachesNetwork(asked, namesOfFolder(folder))) {
     return undefined;
   }
   const root = realLocation(path.resolve(folder));
-  const real = realLocation(path.resolve(folder, raw));
+  const real = realLocation(asked);
   if (!root || !real) {
     return undefined;
   }

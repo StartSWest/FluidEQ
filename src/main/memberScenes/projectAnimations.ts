@@ -14,6 +14,7 @@ import {
   readStudioAnimation,
   type IStudioAnimation,
 } from '../../common/studioAnimation';
+import { leavesForNetwork } from '../networkPath';
 
 /**
  * A project's animations, read as a stranger's files (`projectFiles.ts`):
@@ -38,6 +39,9 @@ const plainFileInside = async (
   limit: number,
 ): Promise<string | undefined> => {
   try {
+    if (await leavesForNetwork(folder, relative)) {
+      return undefined;
+    }
     const home = await fs.promises.realpath(folder);
     const real = await fs.promises.realpath(path.join(folder, relative));
     const inside = path.relative(home, real);
