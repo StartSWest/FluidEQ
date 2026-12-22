@@ -24,7 +24,7 @@ import {
   type TDressView,
 } from './dressView';
 import { useWeekKept } from './weekStore';
-import '../styles/DressPanel.scss';
+import '../styles/FluidWallpapersPointers.scss';
 
 /** Without an account there is no Store to list: a few scenes, and the way in. */
 function SignedOut() {

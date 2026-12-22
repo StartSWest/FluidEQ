@@ -94,7 +94,10 @@ it under the terms of the GNU General Public License version 3 or later.
   // to the offer when the window is short.
   flex: none;
   width: 100%;
-  max-width: 1120px;
+  // Wider where the tab is (Ivan, 2026-12-21: "un poco más ancha, pero que
+  // funcione en Full HD también"): the scenes behind it still show at both
+  // sides, on a Full HD window as on a large one.
+  max-width: clamp(1120px, 88cqi, 1400px);
   margin: auto;
 }
 
@@ -205,19 +208,22 @@ it under the terms of the GNU General Public License version 3 or later.
 // Rows at least a 4:3 picture tall, measured from the story's width, so the
 // wall reserves its room before a picture has decoded; and growing into
 // whatever height the offer beside it leaves, so the story never ends above
-// the offer with a hole under it. At the modal's full width the two come out
-// level with the rows at their 4:3 floor; in a narrower window the offer's
-// words wrap taller and the pictures stand taller with them. Folded to one
-// column there is nothing beside it, and the rows stay at the floor.
+// the offer with a hole under it. At 1120px the two come out level with the
+// rows at their 4:3 floor; in a narrower window the offer's words wrap taller
+// and the pictures stand taller with them. Wider, the floor is lower, so a
+// wider modal is not a taller one. Folded to one column there is nothing
+// beside it, and the rows stay at the floor.
 .signed-out__wall {
   --wall-columns: 3;
+  --wall-floor: 0.75;
   display: grid;
   flex: 1 0 auto;
   grid-template-columns: repeat(var(--wall-columns), minmax(0, 1fr));
   // `cqi` is the story's content box: its padding is already left out.
   grid-auto-rows: minmax(
     calc(
-      (100cqi - (var(--wall-columns) - 1) * 8px) / var(--wall-columns) * 0.75
+      (100cqi - (var(--wall-columns) - 1) * 8px) / var(--wall-columns) *
+        var(--wall-floor)
     ),
     1fr
   );
@@ -507,6 +513,13 @@ it under the terms of the GNU General Public License version 3 or later.
   }
 }
 
+// A tab the modal is wider than 1120px in (`.signed-out__modal`).
+@container signed-out (min-width: 1280px) {
+  .signed-out__wall {
+    --wall-floor: 0.56;
+  }
+}
+
 // Narrow: one column. The way in under the headline, the offer after the
 // scenes, the hairline across between them.
 @container signed-out (max-width: 760px) {
@@ -554,5 +567,4 @@ it under the terms of the GNU General Public License version 3 or later.
   .signed-out__wall {
     --wall-columns: 2;
   }
-
 }

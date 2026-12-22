@@ -10,7 +10,7 @@ import walnutKnob from '../../../assets/store/dress/walnut-knob.jpg';
 import { openDress, useDressView } from './dressView';
 import { useDressKey, type TDressKey } from './useDressKey';
 import { askWeekOver, useWeekKept } from './weekStore';
-import '../styles/DressKey.scss';
+import '../styles/FluidWallpapersPointers.scss';
 
 /** The knob in front, in the looks it goes through (`DressKey.scss`). */
 const KNOBS = [walnut, jade, synthwave, marble];

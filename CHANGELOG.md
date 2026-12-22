@@ -72,12 +72,16 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   panel opens Plus's window themes, graph styles, scenes and knobs right
   there. Pick one to see it large, and start your free week with it already
   on: 7 days, no card.
+- **Dress your FluidEQ.** Without Plus, a key at the head of the sound panel
+  opens the looks right there: whole themes first, then graphs, scenes and
+  knobs. See one large and start the free week from it, with no card. When
+  the week ends, FluidEQ asks if you want to keep your window, with the one
+  you dressed beside the one you have now. With no account yet, it takes you
+  to a free one.
 - **The free week, clearly.** "Free for 7 days, no card" is a bold tag right
-  by the button, on Plus's offer and on its page in What's New. When the
-  week ends, nothing is charged, and FluidEQ asks once, on whichever tab you
-  open, whether you want to keep your window: the one you dressed beside the
-  one you have now. Say yes and it comes back as you left it. The picture of
-  your window stays on your computer.
+  by the button, on Plus's offer and on its page in What's New.
+- **A wider Plus page** for somebody without an account, on a large window and
+  on a Full HD one.
 - **Getting Plus says so.** Once you have Plus, or your free week starts, the
   window stays to tell you it is on and takes you to the scenes, and in a
   narrow window the plans are shown whole.

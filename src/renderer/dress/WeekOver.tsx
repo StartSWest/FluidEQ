@@ -44,7 +44,7 @@ import {
   useWeekOverAsked,
   wantWeekBack,
 } from './weekStore';
-import '../styles/WeekOver.scss';
+import '../styles/FluidWallpapersPointers.scss';
 
 /** Where the line stands as the question opens: more of theirs than of now. */
 const LINE_AT = 42;
