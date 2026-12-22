@@ -248,6 +248,15 @@ $dynamics-high: $neon-yellow;
   min-width: 0;
 }
 
+// The square is as tall as it is wide, so on the rack's own page its width
+// is held to what the pane has beside the rest of the stage, 540px of it: the
+// timing's dials stand under the curves, and were under the fold of a 2K
+// screen at 150 % (2026-12-22).
+.workspace-tab-panel--dsp .dsp-dynamics-bands .dsp-dynamics-band__plot {
+  max-width: max(200px, calc(100cqb - 540px));
+  margin-inline: auto;
+}
+
 // The gain now, large, and under it the word for what the band is doing.
 // Every word sits in one cell and all but one are hidden, so the readout is
 // its longest word wide in every language and nothing beside it moves.
@@ -319,7 +328,8 @@ $dynamics-high: $neon-yellow;
   color: $text-faint;
 }
 
-// The five numbers, under the curve and no wider than it. Each column at
+// The five numbers, under the curve and no wider than it, but for a curve so
+// small that their names broke in two under it. Each column at
 // least as wide as its name: at a third of a 1280 window the columns shrank
 // under their names and the Russian ones ran into each other ("Начало" and
 // "Соотношение" read as one word); a name breaks only at its spaces.
@@ -329,7 +339,7 @@ $dynamics-high: $neon-yellow;
   align-items: center;
   gap: 4px;
   width: 100%;
-  max-width: var(--dynamics-plot-width);
+  max-width: max(280px, var(--dynamics-plot-width));
   margin-inline: auto;
   padding-top: 2px;
 }

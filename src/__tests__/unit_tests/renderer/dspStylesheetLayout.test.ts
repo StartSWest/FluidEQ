@@ -34,12 +34,14 @@ const compiled = compile(path.join(STYLES_DIR, 'Dsp.scss'), {
 /** Tailwind's scale, which carries the classic 768, 1024 and 1280. */
 const STANDARD_WIDTHS = [640, 768, 1024, 1280, 1536];
 /**
- * The two density tiers, both named in `_constant.scss`: Full HD's height
- * (`$bp-full-hd-height`) and a laptop's (`$bp-laptop-height`, the 900 of a
- * 1440x900 screen and of a Mac's 200% view of this window). Each may change
- * how dense a page is; neither may change how it is arranged.
+ * The three density tiers, all named in `_constant.scss`: Full HD's height
+ * (`$bp-full-hd-height`), a laptop's (`$bp-laptop-height`, the 900 of a
+ * 1440x900 screen and of a Mac's 200% view of this window) and the shortest
+ * the app is made for (`$bp-short-height`), which is also what the player's
+ * bar leaves the stage's pane on a 2K screen at 150%. Each may change how
+ * dense a page is; none may change how it is arranged.
  */
-const STANDARD_HEIGHTS = [900, 1080];
+const STANDARD_HEIGHTS = [760, 900, 1080];
 
 /** A property that decides where things go rather than how dense they are. */
 const ARRANGEMENT = new Set([
@@ -167,6 +169,27 @@ describe('the DSP stylesheet', () => {
       '@media (max-height: 1100px) { .y { color: red; } }\n' +
       '@container dsp-card (width < 1024px) { .z { color: red; } }';
     expect(offScale(measured).map(({ px }) => px)).toEqual([900, 1100]);
+  });
+
+  it('gives the Equaliser’s picture what its pane has left, between a floor and a ceiling', () => {
+    // A share of the window's height, less a figure measured on one page,
+    // left the band's dials under the fold wherever a notice, a skin's plate
+    // or the player's bar took room it had not counted (2026-12-22).
+    const onItsPage = (part: string) =>
+      blocks(compiled)
+        .filter(
+          ({ prelude }) =>
+            prelude.includes('.dsp-stage:has(') &&
+            prelude.includes('#dsp-eq') &&
+            prelude.trim().endsWith(part),
+        )
+        .map(({ body }) => body.replace(/\s+/g, ' '))
+        .join(' ');
+    expect(onItsPage(' .dsp-eq-plot')).toMatch(/min-height: \d+px;/);
+    expect(onItsPage(' .dsp-eq-plot')).toMatch(/max-height: min\(/);
+    expect(onItsPage(' .dsp-eq-plot')).toMatch(/flex: 1 1 0/);
+    // No height of its own: its backing store would feed the box it is in.
+    expect(onItsPage(' .dsp-eq-graph')).toMatch(/(^| )height: 0;/);
   });
 
   it('lets the window height change density and never arrangement', () => {

@@ -4,6 +4,7 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
+@use 'constant' as *;
 @use 'dspStageScope' as *;
 
 // The dials of the stage's card (`_dspStageCard.scss`), whose settings
@@ -50,6 +51,50 @@ $main-dial: ':is(:first-child:not(#{$main-elsewhere} > *), .dsp-exciter-band-row
     var(--stage-trim);
 }
 
+// A narrow card's band stands its four trims two by two beside its Amount.
+// Five abreast left a trim's place under its name's width, and the three
+// over two such a card had of its own (`_dspCards.scss`) spanned halves of
+// tracks this sheet had made whole: at a 2K screen's 150 % the five came out
+// two, one and two, the largest at the foot (seen 2026-12-22).
+@container dsp-card (max-width: #{$bp-lg}) {
+  #{$stage} .dsp-exciter-band-row > .dsp-band > .dsp-band-dials {
+    grid-auto-flow: row;
+    grid-template-columns:
+      minmax(0, 1.4fr)
+      repeat(2, var(--stage-trim));
+
+    > .labelled-knob {
+      grid-column: auto;
+    }
+
+    > .labelled-knob:nth-child(4) {
+      align-self: center;
+      grid-area: 1 / 1 / span 2 / auto;
+      justify-self: center;
+      width: calc(var(--dsp-knob) * var(--stage-main-dial));
+      max-width: 100%;
+    }
+  }
+
+  // The two that work on the whole stage say what they do beside their dials
+  // and not over them, and their main dial is hardly larger than its trims:
+  // under the bands and an engine's notice they were cut by the pane's foot.
+  #{$stage} .dsp-exciter-global-row > .dsp-band {
+    --dsp-knob: 54px;
+    --stage-main-dial: min(1.15, var(--rack-main-dial, 1.32));
+    --stage-trim-dial: calc(1 - (var(--stage-main-dial) - 1) * 0.8);
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 14px;
+
+    > .dsp-band-head {
+      grid-column: 1 / -1;
+    }
+  }
+}
+
 #{$stage}
   :is(.dsp-eq-strip-dials, .dsp-denoise-module.is-hum > .dsp-band-dials) {
   grid-template-columns: var(--stage-trim) var(--stage-main) var(--stage-trim);
@@ -87,6 +132,41 @@ $main-dial: ':is(:first-child:not(#{$main-elsewhere} > *), .dsp-exciter-band-row
 
 #{$stage} .dsp-knob-eq__dials > .dsp-knob-eq__dial:first-child {
   --dsp-knob: calc(var(--knob-eq-dial) * var(--stage-main-dial));
+}
+
+// A NAME IS NEVER BROKEN INSIDE A WORD. A dial's place was as wide as the row
+// could give it and its name broke anywhere to fit, so Russian's
+// "Интенсивность" and German's "Empfindlichkeit" stood with their last letters
+// on a line of their own. The place is as wide as the longest word, and the
+// others give up what it takes; the face keeps its size in it. Not on the
+// narrowest cards, where a row has nothing left to give.
+@container dsp-card (min-width: #{$bp-md}) {
+  #{$stage} #{$trimmed-row} {
+    --stage-main: minmax(
+      min-content,
+      calc(var(--dsp-knob) * var(--stage-main-dial))
+    );
+    --stage-trim: minmax(min-content, var(--dsp-knob));
+  }
+
+  #{$stage} #{$trimmed-flex} > .labelled-knob {
+    min-width: min-content;
+  }
+
+  #{$stage} :is(#{$trimmed-row}, #{$trimmed-flex}) > .labelled-knob {
+    .labelled-knob__label {
+      overflow-wrap: break-word;
+    }
+
+    .knob {
+      max-width: calc(var(--dsp-knob) * var(--stage-trim-dial));
+      margin-inline: auto;
+    }
+
+    &#{$main-dial} .knob {
+      max-width: calc(var(--dsp-knob) * var(--stage-main-dial));
+    }
+  }
 }
 
 // *** The collar a dial is set in ********************************************
