@@ -99,9 +99,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // down to where its scale still reads, then a little off each dial: every
 // control keeps its place, its name and its order.
 //
-// Under a laptop's height the strip is the laptop's, whatever the screen,
-// with half the hairlines' air and a lower floor under the meter.
-@media (max-height: $bp-laptop-height) {
+// Under a 2K screen's height at 150% the strip is the laptop's, whatever the
+// screen, with half the hairlines' air and a lower floor under the meter. The
+// step was the laptop's own 900 until that window, 928 tall, came 37px short
+// with the play bar and cut the meter's foot (Ivan, 2026-12-22: "we need to
+// improve spacing for 150%"): measured in his window, 805 of strip in 768.
+@media (max-height: $bp-scaled-2k-height) {
   // Both roots: on a laptop's screen the rules above carry its mark, and
   // the step must outrank them, not lose to them.
   :root,
