@@ -15,7 +15,7 @@ import {
   type TThemeBy,
 } from '../store/wornLooks';
 import { isPackChoice, packIdOf } from '../utils/controlPack';
-import { chooseGraphLook } from '../utils/graphStyle';
+import { chooseGraphLook, setGraphLook } from '../utils/graphStyle';
 import { KNOB_DESIGNS, setKnobDesignInBothWindows } from '../utils/knobDesign';
 import {
   setSliderHandleInBothWindows,
@@ -90,7 +90,8 @@ export const wearOutfit = (
         setKnobDesignInBothWindows(knob);
       }
       if (isGraphHere) {
-        chooseGraphLook(worn.graph);
+        // The show leaves the graph's wave as the listener set it.
+        (by === 'show' ? setGraphLook : chooseGraphLook)(worn.graph);
       }
     },
   });

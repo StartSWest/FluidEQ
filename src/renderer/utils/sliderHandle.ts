@@ -64,8 +64,8 @@ const DEFAULTS: Record<TSliderHandleScope, TAppHandle> = {
  * the handles that left for the Store on 2026-12-12) is not a choice, and
  * the window starts from its default.
  */
-const isSliderHandle = (value: string | null): value is TSliderHandle =>
-  value !== null &&
+export const isSliderHandle = (value: unknown): value is TSliderHandle =>
+  typeof value === 'string' &&
   (SLIDER_HANDLES.some((handle) => handle === value) || isPackChoice(value));
 
 const readHandle = (scope: TSliderHandleScope): TSliderHandle => {
@@ -187,6 +187,22 @@ export const setSliderHandleInBothWindows = (next: TSliderHandle) => {
   chosen.player = next;
   writeStored(KEYS.app, next);
   writeStored(KEYS.player, next);
+  publish();
+  notify();
+};
+
+/** Each window's own handle as chosen, drawn or not, for whoever keeps both. */
+export const sliderHandlesChosen = (): Record<
+  TSliderHandleScope,
+  TSliderHandle
+> => ({ ...chosen });
+
+export const restoreSliderHandles = (
+  kept: Record<TSliderHandleScope, TSliderHandle>,
+) => {
+  Object.assign(chosen, kept);
+  writeStored(KEYS.app, kept.app);
+  writeStored(KEYS.player, kept.player);
   publish();
   notify();
 };

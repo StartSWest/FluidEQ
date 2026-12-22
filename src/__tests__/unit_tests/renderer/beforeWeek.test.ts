@@ -167,6 +167,39 @@ it('leaves a window that was in nothing of Plus when the week ended', async () =
   expect(shown.look()).toEqual(chosen);
 });
 
+it('gives the compact player what it had, apart from the app’s', async () => {
+  const shown = await open('default');
+  const slider = await import('renderer/utils/sliderHandle');
+  const theme = await import('renderer/utils/theme');
+  const inPlayer = <T>(read: () => T): T => {
+    slider.applySliderHandleScope('player');
+    theme.applyThemeScope('player');
+    const had = read();
+    slider.applySliderHandleScope('app');
+    theme.applyThemeScope('app');
+    return had;
+  };
+  const player = () =>
+    inPlayer(() => [slider.getSliderHandle(), theme.getThemeShade()]);
+  shown.colour();
+  inPlayer(() => {
+    slider.setSliderHandle('round');
+    theme.setThemeShade(12);
+  });
+  const was = [shown.look(), player()];
+  shown.before.keepBeforeWeek(ME, shown.choices());
+  await shown.plus(true);
+  shown.wear(CATHEDRAL.id);
+  await settled();
+  // Control: a theme is the whole look in both.
+  expect(player()).toEqual(['rect', 20]);
+  shown.before.noteWeekWorn(ME, shown.choices());
+  await shown.plus(false);
+  shown.before.putBackBeforeWeek(ME, shown.choices());
+  await settled();
+  expect([shown.look(), player()]).toEqual(was);
+});
+
 it('is one account’s, and a file that does not read is none', async () => {
   const shown = await open('default');
   shown.before.keepBeforeWeek(ME, shown.choices());

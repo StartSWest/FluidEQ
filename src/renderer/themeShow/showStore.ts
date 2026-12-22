@@ -76,13 +76,20 @@ export const removeFromShow = (id: string) =>
 export const moveInShow = (id: string, target: number) =>
   setShowList({ items: movedInShow(list.items, id, target) });
 
-/** Where the wait stands, kept for the next launch; nothing on screen reads it. */
+/**
+ * Where the wait stands, kept for the next launch; nothing on screen reads
+ * it. Not for a show whose settings are gone: "Reset all settings" forgets
+ * them and loads the window again, and the wait held as it went wrote them
+ * back, so the reset window was dressed by the show after all.
+ */
 export const keepShowWait = (
   next: Partial<Pick<IShowPlay, 'leftMs' | 'dueAt'>>,
 ) => {
   play = { ...play, ...next };
   state = { ...state, ...next };
-  writeStored(SHOW_PLAY_KEY, JSON.stringify(play));
+  if (readStored(SHOW_PLAY_KEY) !== null) {
+    writeStored(SHOW_PLAY_KEY, JSON.stringify(play));
+  }
 };
 
 export const setShowByHand = (id: string | undefined) => {

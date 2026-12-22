@@ -40,8 +40,9 @@ const KEYS: Record<TKnobDesignScope, string> = {
 const DEFAULT_DESIGN: TAppKnob = 'classic';
 
 /** A name the app no longer draws (a knob that left for the Store) is not a choice. */
-const isKnobDesign = (value: string | null): value is TKnobDesign =>
-  value === DEFAULT_DESIGN || (value !== null && isPackChoice(value));
+export const isKnobDesign = (value: unknown): value is TKnobDesign =>
+  typeof value === 'string' &&
+  (value === DEFAULT_DESIGN || isPackChoice(value));
 
 const readDesign = (scope: TKnobDesignScope): TKnobDesign => {
   const stored = readStored(KEYS[scope]);
@@ -100,6 +101,20 @@ export const setKnobDesignInBothWindows = (next: TKnobDesign) => {
   chosen.player = next;
   writeStored(KEYS.app, next);
   writeStored(KEYS.player, next);
+  notify();
+};
+
+/** Each window's own knob as chosen, drawn or not, for whoever keeps both. */
+export const knobDesignsChosen = (): Record<TKnobDesignScope, TKnobDesign> => ({
+  ...chosen,
+});
+
+export const restoreKnobDesigns = (
+  kept: Record<TKnobDesignScope, TKnobDesign>,
+) => {
+  Object.assign(chosen, kept);
+  writeStored(KEYS.app, kept.app);
+  writeStored(KEYS.player, kept.player);
   notify();
 };
 

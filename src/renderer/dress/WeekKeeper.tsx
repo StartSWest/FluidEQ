@@ -109,9 +109,7 @@ export default function WeekKeeper() {
       return;
     }
     if (mayStart && !plusMember) {
-      if (left === undefined) {
-        keepBeforeWeek(id, worn);
-      }
+      keepBeforeWeek(id, left?.worn ?? worn, left);
     } else if (endsAt !== undefined && plusMember) {
       noteWeekWorn(id, left?.worn ?? worn);
     } else if (isOver && !plusMember) {

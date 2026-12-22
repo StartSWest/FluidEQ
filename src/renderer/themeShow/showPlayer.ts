@@ -12,6 +12,7 @@ import {
   type IShowItem,
   type TShowUnit,
 } from '../../common/themeShow';
+import { bothWindowsNow, restoreBothWindows } from '../dress/bothWindows';
 import { wearOutfit } from '../dress/wearOutfit';
 import { bringLook, lookFetch, watchLookFetches } from '../store/lookFetch';
 import {
@@ -38,12 +39,7 @@ import { getGraphLookId } from '../utils/graphStyle';
 import { getKnobDesign } from '../utils/knobDesign';
 import { fadeWindow } from '../utils/sceneTintStore';
 import { getSliderHandle } from '../utils/sliderHandle';
-import {
-  getThemeShade,
-  getThemeShadeSide,
-  setThemeShadeInBothWindows,
-  setThemeShadeSide,
-} from '../utils/theme';
+import { getThemeShadeSide, setThemeShadeSide } from '../utils/theme';
 import { restoreWindowTint, windowTintSnapshot } from '../utils/windowTint';
 import {
   keepShowWait,
@@ -229,7 +225,7 @@ const windowNow = (): IWindowBefore => ({
     slider: getSliderHandle(),
     knob: getKnobDesign(),
   },
-  shade: getThemeShade(),
+  both: bothWindowsNow(),
   tint: windowTintSnapshot(),
 });
 
@@ -237,17 +233,27 @@ const windowNow = (): IWindowBefore => ({
  * The window its owner left, back on: asked for in the panel, and by itself
  * when the show has nothing left to go between (Plus ended, its themes taken
  * out). A theme of theirs that is gone by then leaves the one FluidEQ opens
- * wearing, as losing it any other way does.
+ * wearing, as losing it any other way does; one only out of reach, signed out
+ * or with no answer from the Store, is kept to be asked for again.
  */
 export const putWindowBack = () => {
   const mine = windowBefore();
   if (!mine) {
     return;
   }
-  const { worn, shade, tint } = mine;
+  const { worn, both, tint } = mine;
+  // One of the show's still on its way does not go on over it.
+  arriving = undefined;
   fadeWindow(() => {
+    // Dressed by hand, or given back, while the old window was captured.
+    if (windowBefore() !== mine) {
+      return;
+    }
     if (worn.theme !== undefined && !ownedLookPack(worn.theme)) {
       wearWindowTheme(defaultThemeId(), 'show');
+      if (!isLookStoreSettled()) {
+        return;
+      }
     } else {
       if (worn.theme === undefined) {
         takeOffWindowTheme('show');
@@ -255,7 +261,7 @@ export const putWindowBack = () => {
       wearOutfit(worn, true, 'show');
       setThemeShadeSide(getThemeShadeSide(), {
         alongside: () => {
-          setThemeShadeInBothWindows(shade);
+          restoreBothWindows(both);
           restoreWindowTint(tint);
         },
       });
@@ -275,9 +281,17 @@ const turn = (direction: 1 | -1) => {
   endsAt = undefined;
   const id = nextUp(direction);
   if (id === undefined) {
+    const isOnlyLate = missing.size > 0;
     missing.clear();
     if (themeShow().playing) {
-      endShow();
+      if (isOnlyLate) {
+        // Theirs, and a file that would not come this time: asked for again
+        // over another wait. One moment without a network ended the show.
+        setShowPlay({ leftMs: undefined, dueAt: undefined });
+        start();
+      } else {
+        endShow();
+      }
     }
     return;
   }
@@ -315,7 +329,10 @@ const goOn = () => {
   if (endsAt === undefined) {
     return;
   }
-  const left = endsAt - Date.now();
+  const now = Date.now();
+  // A clock set back meanwhile is a whole wait at most, never the hours it lost.
+  endsAt = Math.min(endsAt, now + showWaitMs(themeShow()));
+  const left = endsAt - now;
   if (left <= 0) {
     turn(1);
     return;
@@ -395,6 +412,13 @@ export const setShowShuffle = (shuffle: boolean) => {
   startAgain();
 };
 
+/**
+ * What the Store has just done to the window: answered once it has finished
+ * (`onStore`). It takes a lost theme off and then puts another on, and a
+ * window given back between the two was written over by the second.
+ */
+let byStore: 'lost' | 'changed' | undefined;
+
 /** A theme put on or taken off by anybody but the show. */
 const onWorn = (by: TThemeBy) => {
   if (by === 'show') {
@@ -402,15 +426,17 @@ const onWorn = (by: TThemeBy) => {
   }
   arriving = undefined;
   awaited = undefined;
-  if (by === 'hand') {
-    // This is the window they want now.
-    forgetWindowBefore();
+  if (by === 'store') {
+    byStore = wornWindowTheme() === undefined ? 'lost' : (byStore ?? 'changed');
+    return;
   }
+  // This is the window they want now.
+  forgetWindowBefore();
   if (!themeShow().playing) {
     setShowByHand(undefined);
     return;
   }
-  if (by === 'hand' && !candidates().includes(themeOnShow())) {
+  if (!candidates().includes(themeOnShow())) {
     // Its owner wanted this one: the show stands aside and says so.
     pauseShow();
     setShowByHand(themeOnShow());
@@ -420,6 +446,17 @@ const onWorn = (by: TThemeBy) => {
 };
 
 const onStore = () => {
+  const done = byStore;
+  byStore = undefined;
+  if (done !== undefined) {
+    if (themeShow().playing) {
+      startWhole();
+    } else if (done === 'lost') {
+      // Paused on a theme that is gone: nothing of the show is left on.
+      putWindowBack();
+    }
+    return;
+  }
   if (awaited && ownedLookPack(awaited.id)) {
     const { direction } = awaited;
     awaited = undefined;

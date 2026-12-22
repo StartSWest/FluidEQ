@@ -54,6 +54,7 @@ jest.mock('renderer/account/accountStore', () => ({
   }),
 }));
 jest.mock('renderer/store/lookStoreState', () => ({
+  ...jest.requireActual('renderer/store/lookStoreState'),
   useLookStore: () => ({
     packs: mock.packs,
     plusMember: mock.plusMember,

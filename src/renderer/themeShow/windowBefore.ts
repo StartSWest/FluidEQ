@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from 'react';
 import { tintOf } from '../dress/beforeWeek';
+import { readBothWindows, type IBothWindows } from '../dress/bothWindows';
 import { choicesOf } from '../dress/weekOutfit';
 import type { IWornChoices } from '../store/wornLooksReport';
 import { readStored, removeStored, writeStored } from '../utils/graphStorage';
@@ -16,7 +17,8 @@ import type { IWindowTintSnapshot } from '../utils/windowTint';
  */
 export interface IWindowBefore {
   worn: IWornChoices;
-  shade: number;
+  /** What each of the two windows had chosen of what a theme sets in both. */
+  both: IBothWindows;
   tint: IWindowTintSnapshot;
 }
 
@@ -34,9 +36,8 @@ const read = (): IWindowBefore | undefined => {
     }
     const worn = 'worn' in kept ? choicesOf(kept.worn) : undefined;
     const tint = 'tint' in kept ? tintOf(kept.tint) : undefined;
-    return worn && tint && 'shade' in kept && typeof kept.shade === 'number'
-      ? { worn, tint, shade: kept.shade }
-      : undefined;
+    const both = 'both' in kept ? readBothWindows(kept.both) : undefined;
+    return worn && tint && both ? { worn, tint, both } : undefined;
   } catch {
     // Not a window: as if none had been kept.
     return undefined;

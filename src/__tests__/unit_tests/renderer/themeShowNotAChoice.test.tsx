@@ -49,7 +49,11 @@ const keep = (worn: string | undefined) =>
             slider: 'round',
             knob: 'classic',
           },
-          shade: 5,
+          both: {
+            shade: { app: 5, player: 5 },
+            slider: { app: 'round', player: 'round' },
+            knob: { app: 'classic', player: 'classic' },
+          },
           tint: {},
         }),
       );

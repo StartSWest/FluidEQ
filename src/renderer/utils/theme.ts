@@ -239,6 +239,18 @@ export const setThemeShadeInBothWindows = (next: number) => {
   wear(shade);
 };
 
+/** Each window's own Brightness as chosen, for whoever keeps both. */
+export const themeShadesChosen = (): Record<TThemeScope, number> => ({
+  ...chosen,
+});
+
+/** Puts each window's own back, held to the side a worn theme keeps to. */
+export const restoreThemeShades = (kept: Record<TThemeScope, number>) => {
+  choose('app', shadeOnSide(kept.app, side));
+  choose('player', shadeOnSide(kept.player, side));
+  wear(chosen[scope]);
+};
+
 export const getThemeShadeSide = (): TShadeSide => side;
 
 /**

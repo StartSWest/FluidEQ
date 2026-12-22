@@ -4,12 +4,7 @@ import { WORN_LOOK_PLACES, type TWornLookPlace } from '../../common/wornLooks';
 import { packIdOf } from '../utils/controlPack';
 import { readStored, removeStored, writeStored } from '../utils/graphStorage';
 import { isStoreLookId, STORE_LOOK_PREFIX } from '../utils/storeGraphLooks';
-import {
-  getThemeShade,
-  getThemeShadeSide,
-  setThemeShadeInBothWindows,
-  setThemeShadeSide,
-} from '../utils/theme';
+import { getThemeShadeSide, setThemeShadeSide } from '../utils/theme';
 import {
   restoreWindowTint,
   windowTintSnapshot,
@@ -17,6 +12,12 @@ import {
 } from '../utils/windowTint';
 import { ownedLookPack } from '../store/lookStoreState';
 import type { IWornChoices } from '../store/wornLooksReport';
+import {
+  bothWindowsNow,
+  readBothWindows,
+  restoreBothWindows,
+  type IBothWindows,
+} from './bothWindows';
 import { isSceneLook, packsOfOutfit, wearOutfit } from './wearOutfit';
 import { choicesOf } from './weekOutfit';
 
@@ -35,7 +36,8 @@ import { choicesOf } from './weekOutfit';
 export interface IBeforeWeek {
   account: string;
   worn: IWornChoices;
-  shade: number;
+  /** What each of the two windows had chosen of what a theme sets in both. */
+  both: IBothWindows;
   tint: IWindowTintSnapshot;
   /** What each place wore last while the week ran. */
   week?: IWornChoices;
@@ -81,9 +83,10 @@ export const readBeforeWeek = (account: string): IBeforeWeek | undefined => {
   }
   const worn = choicesOf(kept.worn);
   const tint = tintOf(kept.tint);
+  const both = readBothWindows(kept.both);
   const week = choicesOf(kept.week);
-  return worn && tint && typeof kept.shade === 'number'
-    ? { account, worn, tint, shade: kept.shade, ...(week ? { week } : {}) }
+  return worn && tint && both
+    ? { account, worn, tint, both, ...(week ? { week } : {}) }
     : undefined;
 };
 
@@ -95,15 +98,22 @@ export const forgetBeforeWeek = () => removeStored(KEY);
 const isTheirs = (worn: IWornChoices) =>
   packsOfOutfit(worn).every((id) => ownedLookPack(id) !== undefined);
 
-/** The window as it stands, for an account that may start its week. */
-export const keepBeforeWeek = (account: string, worn: IWornChoices) => {
+/**
+ * The window as it stands, for an account that may start its week; or the one
+ * its owner left, while the theme show dresses it (`themeShow/windowBefore`).
+ */
+export const keepBeforeWeek = (
+  account: string,
+  worn: IWornChoices,
+  left?: Pick<IBeforeWeek, 'both' | 'tint'>,
+) => {
   // A look only tried on is not what they had.
   if (isTheirs(worn)) {
     write({
       account,
       worn,
-      shade: getThemeShade(),
-      tint: windowTintSnapshot(),
+      both: left?.both ?? bothWindowsNow(),
+      tint: left?.tint ?? windowTintSnapshot(),
     });
   }
 };
@@ -157,14 +167,23 @@ export const putBackBeforeWeek = (account: string, now: IWornChoices) => {
         (worn, place) => ({ ...worn, [place]: kept.worn[place] }),
         { ...now, theme: undefined },
       );
+  const stood = bothWindowsNow();
   // A scene is the graph's own to go back to (`graphStyle.ts`).
   wearOutfit(back, !isSceneLook(back.graph));
-  if (isThemeGone) {
-    setThemeShadeSide(getThemeShadeSide(), {
-      alongside: () => {
-        setThemeShadeInBothWindows(kept.shade);
+  setThemeShadeSide(getThemeShadeSide(), {
+    alongside: () => {
+      restoreBothWindows(
+        isThemeGone
+          ? kept.both
+          : {
+              shade: stood.shade,
+              slider: (places.includes('slider') ? kept.both : stood).slider,
+              knob: (places.includes('knob') ? kept.both : stood).knob,
+            },
+      );
+      if (isThemeGone) {
         restoreWindowTint(kept.tint);
-      },
-    });
-  }
+      }
+    },
+  });
 };

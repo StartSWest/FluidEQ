@@ -97,16 +97,19 @@ describe('what comes next', () => {
     expect(besideInShow([], undefined, 1)).toBeUndefined();
   });
 
-  it('shuffled, is every other theme once before any comes again', () => {
+  // Whole rounds, whatever chance deals: begun on a theme of the show, the
+  // first round holds that one too, and it may come second.
+  it('shuffled, is every theme once in each round', () => {
     const seen: string[] = [];
     let round: string[] = [];
-    let current = 'a';
-    for (let step = 0; step < 2; step += 1) {
+    let current: string | undefined;
+    for (let step = 0; step < 6; step += 1) {
       round = roundOver(round, ids, current, Math.random);
       [current] = round;
       seen.push(current);
     }
-    expect([...seen].sort()).toEqual(['b', 'c']);
+    expect(seen.slice(0, 3).sort()).toEqual(ids);
+    expect(seen.slice(3).sort()).toEqual(ids);
   });
 
   it('never deals the theme worn now first', () => {

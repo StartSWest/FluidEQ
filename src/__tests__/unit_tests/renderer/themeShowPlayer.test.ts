@@ -119,9 +119,15 @@ jest.mock('renderer/utils/graphStyle', () => ({
 }));
 jest.mock('renderer/utils/knobDesign', () => ({
   getKnobDesign: () => 'classic',
+  isKnobDesign: (value: unknown) => typeof value === 'string',
+  knobDesignsChosen: () => ({ app: 'classic', player: 'classic' }),
+  restoreKnobDesigns: jest.fn(),
 }));
 jest.mock('renderer/utils/sliderHandle', () => ({
   getSliderHandle: () => 'round',
+  isSliderHandle: (value: unknown) => typeof value === 'string',
+  sliderHandlesChosen: () => ({ app: 'round', player: 'round' }),
+  restoreSliderHandles: jest.fn(),
 }));
 jest.mock('renderer/utils/sceneTintStore', () => ({
   fadeWindow: (update: () => void) => mockFade.run(update),
@@ -197,6 +203,19 @@ it('changes at the end of each wait and not before', () => {
   expect(mockChanges).toEqual(['show:bb']);
   pass(60_000);
   expect(mockChanges).toEqual(['show:bb', 'show:cc', 'show:aa']);
+});
+
+it('waits one whole wait at most after the clock is set back', () => {
+  playShow();
+  pass(10_000);
+  now -= 3_600_000;
+  // The piece under way ends all the same: it is not the clock's.
+  const piece = waiting;
+  waiting = undefined;
+  piece?.onEnd();
+  expect(showLeft()).toBe(30_000);
+  pass(30_000);
+  expect(mockChanges).toEqual(['show:bb']);
 });
 
 it('does nothing until it is played, and waits for nothing meanwhile', () => {
@@ -378,6 +397,36 @@ describe('the window its owner left', () => {
     pass(30_000);
     mock.worn = 'zz';
     mock.told.forEach((tell) => tell('hand'));
+    expect(windowBefore()).toBeUndefined();
+  });
+
+  it('never goes back on over a theme put on while it was fading in', () => {
+    playShow();
+    pass(30_000);
+    pauseShow();
+    let fade: (() => void) | undefined;
+    mockFade.run = (update) => {
+      fade = update;
+    };
+    putWindowBack();
+    mock.worn = 'zz';
+    mock.told.forEach((tell) => tell('hand'));
+    fade?.();
+    expect(mock.worn).toBe('zz');
+  });
+
+  it('is not dressed again by a step still fading in', () => {
+    stepShow(1);
+    const fades: (() => void)[] = [];
+    mockFade.run = (update) => {
+      fades.push(update);
+    };
+    stepShow(1);
+    putWindowBack();
+    // A fade under way does not wait for another: what is asked in it is done
+    // at once, and the step it was for lands after (`fadeWindow`).
+    fades.reverse().forEach((fade) => fade());
+    expect(mock.worn).toBe('aa');
     expect(windowBefore()).toBeUndefined();
   });
 
