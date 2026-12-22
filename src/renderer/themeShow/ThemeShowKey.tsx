@@ -4,6 +4,7 @@ import { useRef, type RefObject } from 'react';
 import useChatPopover from '../studio/chat/useChatPopover';
 import { useLookStore } from '../store/lookStoreState';
 import { useTranslation } from '../utils/I18nContext';
+import { useTitlebarCameraShed } from '../utils/useTitlebarRoom';
 import AnchoredMenu from '../widgets/AnchoredMenu';
 import { pauseShow, playShow, playableInShow } from './showPlayer';
 import { useThemeShow } from './showStore';
@@ -26,6 +27,8 @@ export default function ThemeShowKey() {
   const { items, playing } = useThemeShow();
   useLookStore();
   const panel = useChatPopover();
+  // The arrow it hangs from is gone with the camera, in a bar made narrower.
+  const isArrowGone = useTitlebarCameraShed();
   const line = useRef<HTMLSpanElement>(null);
   const isReady = playableInShow(items).length > 1;
   if (!isReady) {
@@ -71,7 +74,7 @@ export default function ThemeShowKey() {
       </button>
       <AnchoredMenu
         anchor={panel.anchor}
-        isOpen={panel.isOpen}
+        isOpen={panel.isOpen && !isArrowGone}
         role="dialog"
         className="theme-show-menu"
         ariaLabel={t('themeShow.title')}

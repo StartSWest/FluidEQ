@@ -253,6 +253,14 @@ const movesAnEnd = (record: MutationRecord) => {
   return !element?.closest(MENU);
 };
 
+/** What the bar says of itself as its own parts go, in the order they go. */
+const SHED_ATTRIBUTES = [
+  'data-crowded',
+  'data-shed-name',
+  'data-shed-meter',
+  'data-shed-tools',
+] as const;
+
 /**
  * Watch the bar and keep `data-crowded` true to it. Returns the teardown.
  *
@@ -452,12 +460,7 @@ export const watchTitlebarRoom = (
 
   /** What the bar has let go of as it stands, by name. */
   const gone = () => [
-    ...[
-      'data-crowded',
-      'data-shed-name',
-      'data-shed-meter',
-      'data-shed-tools',
-    ].filter((name) => bar.hasAttribute(name)),
+    ...SHED_ATTRIBUTES.filter((attribute) => bar.hasAttribute(attribute)),
     ...(meterWidth() < PET_METER_FLOOR_PX ? ['meter'] : []),
     ...(places.isAnyShed() ? ['places'] : []),
   ];
@@ -486,6 +489,13 @@ export const watchTitlebarRoom = (
       settle();
       if (gone().some((part) => !before.includes(part))) {
         bar.setAttribute('data-show-tight', '');
+        // Back to what the tight bar had, and not worked out from what the
+        // whole one let go of: that asks for room for the arrow as well, which
+        // the tight bar does not draw, and Help stayed away for it.
+        SHED_ATTRIBUTES.filter((part) => !before.includes(part)).forEach(
+          (part) => bar.removeAttribute(part),
+        );
+        setToolsShed(bar.hasAttribute('data-shed-tools'));
         settle();
       }
     }
@@ -516,10 +526,7 @@ export const watchTitlebarRoom = (
   return () => {
     size.disconnect();
     contents.disconnect();
-    bar.removeAttribute('data-crowded');
-    bar.removeAttribute('data-shed-name');
-    bar.removeAttribute('data-shed-meter');
-    bar.removeAttribute('data-shed-tools');
+    SHED_ATTRIBUTES.forEach((part) => bar.removeAttribute(part));
     bar.removeAttribute('data-show-tight');
     setToolsShed(false);
     setCameraShed(false);

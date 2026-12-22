@@ -91,6 +91,8 @@
 // The panel. Its picture runs to its edges.
 .theme-show-menu {
   @include menu-surface;
+  // Over the menu its row opens it from (1000), and over the title bar.
+  z-index: 1001;
   box-sizing: border-box;
   width: min(376px, calc(100vw - 16px));
   padding: 0;
@@ -361,6 +363,13 @@
   display: flex;
   min-width: 0;
   gap: 8px;
+
+  // What the number leaves of the line. The track never shrinks by itself, and
+  // as wide as the line beside the number it pushed "days" out of the panel.
+  .segmented {
+    flex: 1 1 0;
+    width: auto;
+  }
 }
 
 .theme-show-step {
@@ -617,6 +626,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   @include button-plain;
+  font-size: $text-body;
 }
 
 .theme-show-entry__play {
