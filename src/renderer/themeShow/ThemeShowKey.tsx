@@ -48,7 +48,9 @@ export default function ThemeShowKey() {
         aria-expanded={isReady ? undefined : panel.isOpen}
         onClick={isReady ? play : panel.toggle}
       >
-        <svg viewBox="0 0 20 20" aria-hidden="true">
+        {/* The two windows reach from 2 to 16: the box is moved up by one,
+            so what is drawn is in its middle. */}
+        <svg viewBox="0 -1 20 20" aria-hidden="true">
           <path d="M6 4.2V3.4A1.4 1.4 0 0 1 7.4 2h9.2A1.4 1.4 0 0 1 18 3.4v6.8a1.4 1.4 0 0 1-1.4 1.4h-.8" />
           <rect x="2" y="6" width="12" height="10" rx="1.6" />
           <path

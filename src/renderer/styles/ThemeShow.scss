@@ -18,8 +18,14 @@
   margin-left: 2px;
 }
 
+// Centred in its key, as the camera's and the Help's are: a picture left in
+// the line of text stood on that line, 2px above its neighbours (Ivan,
+// 2026-12-22).
 .theme-show__play,
 .theme-show__more {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-width: 0;
   height: $control-height-xs;
   padding: 0;
@@ -31,12 +37,14 @@
   position: relative;
   width: 32px;
 
+  // Drawn as large as the marks beside it, and as heavy.
   svg {
-    width: 18px;
-    height: 18px;
+    width: 15px;
+    height: 15px;
+    flex: none;
     fill: none;
     stroke: currentColor;
-    stroke-width: 1.4;
+    stroke-width: 1.75;
     stroke-linecap: round;
     stroke-linejoin: round;
   }
