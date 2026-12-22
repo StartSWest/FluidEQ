@@ -27,9 +27,10 @@ import type KaraokeWorkspace from './karaoke/KaraokeWorkspace';
  * opens unless it was left elsewhere, and the pages below are what it no
  * longer waits for.
  *
- * Only the code moves. Every stylesheet stays in the one sheet the window
- * loads at the start, in the order it always had (`styles/cascade.ts`), so a
- * page arriving later cannot change how anything already on screen is drawn.
+ * A page brings its code, and its own styles with it. Every rule keeps the
+ * place it has in the one order the window's styles are written in
+ * (`styles/cascade.ts`), so a page arriving later cannot change how anything
+ * already on screen is drawn.
  */
 export const PresetsPage = lazyPage(
   () => import(/* webpackChunkName: "page-presets" */ './EqPresetsPanel'),

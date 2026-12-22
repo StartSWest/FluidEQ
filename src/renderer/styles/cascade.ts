@@ -20,8 +20,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * it used to lose. Rules of equal weight here settle a lot of those ties
  * (`Rainbow.scss` beating `App.scss` without `!important` is one written down),
  * so a page opened second would have drawn the rest of the window differently
- * from a page opened first. Held here, every sheet is loaded at the start, as
- * it always was, and only the code arrives later.
+ * from a page opened first. Held here, every rule has its place from the
+ * start. A production build reads the ones only a page can use when that page
+ * arrives, each still in this place (`.erb/configs/webpack.pageStyles.ts`).
  *
  * The order is the one the window was built with on 2026-09-25, when the
  * sheets were still reached through the pages: the production `style.css`

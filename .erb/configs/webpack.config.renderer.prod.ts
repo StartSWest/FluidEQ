@@ -13,6 +13,7 @@ import TerserPlugin from 'terser-webpack-plugin';
 import baseConfig from './webpack.config.base';
 import webpackPaths from './webpack.paths';
 import { dspWorkletConfig } from './webpack.dspWorklet';
+import PageStylesPlugin from './webpack.pageStyles';
 import checkNodeEnv from '../scripts/check-node-env';
 import deleteSourceMaps from '../scripts/delete-source-maps';
 import PUBLIC_ENV_DEFAULTS from './public-env';
@@ -212,6 +213,9 @@ const configuration: webpack.Configuration = {
       filename: ({ chunk }) =>
         chunk?.name === 'renderer' ? 'style.css' : '[name].css',
     }),
+
+    // A page's own styles, read when the page is: 'style-00.css' and on.
+    new PageStylesPlugin('renderer', 'style.css'),
 
     new BundleAnalyzerPlugin({
       analyzerMode: process.env.ANALYZE === 'true' ? 'server' : 'disabled',
