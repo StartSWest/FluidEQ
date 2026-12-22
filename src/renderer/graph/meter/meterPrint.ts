@@ -95,6 +95,11 @@ export interface IChipPlace {
   ground?: string;
   /** The name alone, for a case that has a place of its own for it. */
   isBare?: boolean;
+  /**
+   * A name on two lines where one line's place leaves no room above it: how
+   * far lower it stands, and the largest it is printed.
+   */
+  twoLines?: { drop: number; size: number };
 }
 
 /** The name as it is printed: its lines, their size and tracking, the chip's width. */
@@ -167,6 +172,7 @@ export const fitChipName = (
   name: string,
   maxWidth: number,
   measure: TMeasure,
+  largestOfTwo = CHIP_FITS[0][0],
 ): IChipFit => {
   const oneLine = CHIP_FITS.map(([size, spacing]) => ({
     lines: [name],
@@ -179,11 +185,13 @@ export const fitChipName = (
   }
   const words = name.split(/\s+/).filter(Boolean);
   if (words.length > 1) {
-    const twoLines = CHIP_FITS.map(([size, spacing]) => ({
-      ...bestBreak(words, size, spacing, measure),
-      size,
-      spacing,
-    })).find((fit) => fit.width <= maxWidth);
+    const twoLines = CHIP_FITS.filter(([size]) => size <= largestOfTwo)
+      .map(([size, spacing]) => ({
+        ...bestBreak(words, size, spacing, measure),
+        size,
+        spacing,
+      }))
+      .find((fit) => fit.width <= maxWidth);
     if (twoLines) {
       return twoLines;
     }
@@ -226,12 +234,15 @@ export const layoutChip = (
   centreX: number,
   measure: TMeasure,
 ) => {
-  const fit = fitChipName(name, place.maxWidth, measure);
+  const fit = fitChipName(name, place.maxWidth, measure, place.twoLines?.size);
   const height = place.height + (fit.lines.length - 1) * chipLineStep(fit.size);
   return {
     fit,
     x: centreX - fit.width / 2,
-    y: place.bottom - height,
+    y:
+      place.bottom +
+      (fit.lines.length > 1 ? (place.twoLines?.drop ?? 0) : 0) -
+      height,
     width: fit.width,
     height,
   };

@@ -15,6 +15,7 @@ import {
   type IMeterObjectBox,
 } from './meterObjectBox';
 import { drawColumn, drawGlow, type IMeterLane } from './meterObjectColumn';
+import { drawDials, type IMeterDialSheets } from './meterObjectDial';
 import {
   motionAtRest,
   moveObject,
@@ -45,11 +46,14 @@ export interface IMeterObjectFrame extends IMeterObjectBox {
 /** What one frame hands the next: the sheets, and how everything was moving. */
 export interface IMeterObjectState {
   sheets: IMeterObjectSheets | undefined;
+  /** The sheets of a meter with needles (`IMeterDial`), which needs no others. */
+  dials: IMeterDialSheets | undefined;
   motion: IMeterObjectMotion;
 }
 
 export const meterObjectState = (): IMeterObjectState => ({
   sheets: undefined,
+  dials: undefined,
   motion: motionAtRest(),
 });
 
@@ -270,6 +274,9 @@ export const objectChipPlace = (
   height: 11,
   ink: artColourFor(frame.object.name, frame.isLight),
   isBare: true,
+  // The channels' letters stand right over one line: a second one ran
+  // through them ("AMPLIFICADOR / DE VÁLVULAS", 17 looks in some language).
+  twoLines: { drop: 6, size: 7 },
 });
 
 const REST: IMeterArtChannel = { level: 0, peak: 0, warn: 0 };
@@ -284,15 +291,20 @@ export const drawMeterObject = (
   state: IMeterObjectState,
 ): boolean => {
   const { context, object, boxWidth, boxHeight, isOff, now } = frame;
+  const readings = object.channels.map((_, index) =>
+    isOff ? REST : (frame.channels[index] ?? frame.channels[0] ?? REST),
+  );
+  if (object.dial) {
+    // The needles have no motion of their own: they move as the reading does.
+    state.dials = drawDials(context, frame, object.dial, readings, state.dials);
+    return false;
+  }
   const sheets = meterObjectSheets(frame, state.sheets);
   state.sheets = sheets;
   if (!sheets) {
     return false;
   }
   const travel = travelOf(frame);
-  const readings = object.channels.map((_, index) =>
-    isOff ? REST : (frame.channels[index] ?? frame.channels[0] ?? REST),
-  );
   moveObject(
     state.motion,
     readings.map(({ level }) => level * travel.height),

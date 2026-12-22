@@ -68,6 +68,18 @@ const readRuns = (value: unknown): IMeterTickRun[] =>
     return x === undefined || length === undefined ? undefined : { x, length };
   });
 
+const readAlign = (value: unknown) =>
+  oneOf(value, ['left', 'center', 'right'] as const, 'center');
+
+const readTwin = (value: unknown): IMeterObjectScale['twin'] => {
+  if (!isRecord(value)) {
+    return undefined;
+  }
+  const x = numberIn(value.x, 0, METER_OBJECT_WIDTH);
+  const align = readAlign(value.align);
+  return x === undefined || align === undefined ? undefined : { x, align };
+};
+
 export const readScale = (
   value: unknown,
   pictures: TPictures,
@@ -81,11 +93,7 @@ export const readScale = (
     .filter((label): label is IMeterObjectLabel => label !== undefined);
   const size = numberIn(value.size, 5, 16);
   const x = numberIn(value.x, 0, METER_OBJECT_WIDTH);
-  const align = oneOf(
-    value.align,
-    ['left', 'center', 'right'] as const,
-    'center',
-  );
+  const align = readAlign(value.align);
   const ink = readArtColour(value.ink);
   const zero = value.zero === undefined ? ink : readArtColour(value.zero);
   const ticks = value.ticks === undefined ? ink : readArtColour(value.ticks);
@@ -101,6 +109,7 @@ export const readScale = (
     return undefined;
   }
   const relief = readArtColour(value.relief);
+  const twin = readTwin(value.twin);
   const zones = isRecord(value.zones) ? value.zones : {};
   const hot = readArtColour(zones.hot);
   const over = readArtColour(zones.over);
@@ -113,6 +122,7 @@ export const readScale = (
     zero,
     ticks,
     runs: readRuns(value.runs),
+    ...(twin === undefined ? {} : { twin }),
     ...(relief === undefined ? {} : { relief }),
     ...(hot === undefined || over === undefined
       ? {}

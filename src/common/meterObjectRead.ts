@@ -29,6 +29,7 @@ import {
   type IMeterWings,
   type IMeterZonePictures,
 } from './meterObject';
+import readDial from './meterObjectReadDial';
 import { readLetters, readList, readScale } from './meterObjectReadPrint';
 
 /**
@@ -354,6 +355,7 @@ const readMeterObject = (
   const front = readSlab(value.front, pictures);
   const head = readHead(value.head, pictures);
   const letters = readLetters(value.letters, pictures);
+  const dial = readDial(value.dial, pictures, readSlab);
   const motes = readList(value.motes, MAX_MOTES, (one) =>
     readMotes(one, pictures),
   );
@@ -375,6 +377,7 @@ const readMeterObject = (
     ...(front === undefined ? {} : { front }),
     ...(head === undefined ? {} : { head }),
     ...(letters === undefined ? {} : { letters }),
+    ...(dial === undefined ? {} : { dial }),
     ...(mark === undefined || markLeft === undefined || markRight === undefined
       ? {}
       : { pointer: { ...mark, x: [markLeft, markRight] } }),

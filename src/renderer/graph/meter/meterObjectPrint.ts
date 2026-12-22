@@ -136,7 +136,7 @@ const drawTick = (
 };
 
 /** A label and, under it, the relief that sets it into the case. */
-const drawInset = (
+export const drawInset = (
   context: TContext,
   box: IMeterObjectBox,
   label: IMeterObjectLabel,
@@ -160,19 +160,16 @@ export const drawObjectPrint = (context: TContext, box: IMeterObjectBox) => {
   if (travel > MINOR_TRAVEL) {
     MINOR_MARKS.forEach((db) => drawTick(context, box, db, false));
   }
-  labels.forEach((label) =>
-    drawInset(
-      context,
-      box,
-      label,
-      {
-        x: scale.x,
-        y: yAt(box, levelFraction(label.db)),
-        size: scale.size,
-        align: scale.align,
-      },
-      label.db === 0 ? scale.zero : scale.ink,
-      scale.relief,
+  [scale, ...(scale.twin ? [scale.twin] : [])].forEach(({ x, align }) =>
+    labels.forEach((label) =>
+      drawInset(
+        context,
+        box,
+        label,
+        { x, y: yAt(box, levelFraction(label.db)), size: scale.size, align },
+        label.db === 0 ? scale.zero : scale.ink,
+        scale.relief,
+      ),
     ),
   );
   letters?.pictures.forEach((letter, index) =>

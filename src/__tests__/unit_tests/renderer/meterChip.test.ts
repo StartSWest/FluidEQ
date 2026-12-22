@@ -15,6 +15,7 @@ import {
   artPlateRect,
 } from 'renderer/graph/meter/meterArt';
 import { artLetterCentre } from 'renderer/graph/meter/meterArtScale';
+import { objectChipPlace } from 'renderer/graph/meter/meterObject';
 import {
   METER_FOOT_BAND,
   fitChipName,
@@ -185,5 +186,38 @@ describe("the meter's style name", () => {
         height,
       }),
     ).toBe(false);
+  });
+});
+
+/** Where every pack's object stands its letters: their middle, up from the box's foot. */
+const OBJECT_LETTERS = 23;
+/** Half a capital over its size: how far a line of the name reaches from its middle. */
+const HALF_CAPITAL = 0.36;
+/** And how far over the line's middle a capital's own stands. */
+const LIFT = 0.1;
+
+describe("an object meter's name under its channel letters", () => {
+  const object = { name: '#ffffff' } as Parameters<
+    typeof objectChipPlace
+  >[0]['object'];
+
+  it.each(NAMES)('clears them and the foot of the box: %s', (name) => {
+    const boxHeight = 430;
+    const place = objectChipPlace({
+      object,
+      isLight: false,
+      boxWidth: WIDTH,
+      boxHeight,
+    });
+    const chip = layoutChip(name, place, WIDTH / 2, measure);
+    const { lines, size } = chip.fit;
+    // The lines as `drawStyleChip` stands them, evenly about the middle.
+    const spread = ((lines.length - 1) * (size + 1)) / 2;
+    const middle = chip.y + chip.height / 2 + 0.5;
+    const top = middle - spread - size * (HALF_CAPITAL + LIFT);
+    const foot = middle + spread + size * (HALF_CAPITAL - LIFT);
+    // A pixel and more between the two: their relief takes most of one.
+    expect(top - 1).toBeGreaterThan(boxHeight - OBJECT_LETTERS + LETTER / 2);
+    expect(foot).toBeLessThan(boxHeight - 2);
   });
 });

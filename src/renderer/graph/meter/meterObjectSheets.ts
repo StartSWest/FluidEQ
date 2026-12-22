@@ -52,7 +52,9 @@ const ZONES = ['safe', 'hot', 'over'] as const;
 type TZone = (typeof ZONES)[number];
 const ZONE_FROM: Record<TZone, number> = { safe: 0, hot: HOT, over: OVER };
 const ZONE_TO: Record<TZone, number> = { safe: HOT, hot: OVER, over: 1 };
-const canvasOf = (
+
+/** A canvas of the box's size, or another, drawn on in CSS pixels. */
+export const canvasOf = (
   box: IMeterObjectBox,
   width = box.boxWidth,
   height = box.boxHeight,
@@ -70,7 +72,7 @@ const canvasOf = (
  * as many times as fits best, each stretched the little that is left over so
  * the last one meets the foot.
  */
-const drawSlab = (
+export const drawSlab = (
   context: CanvasRenderingContext2D,
   box: IMeterObjectBox,
   slab: IMeterSlab,
@@ -342,17 +344,33 @@ const sheetPictures = ({
   front,
   scale,
   letters,
-}: IMeterObject): string[] => [
-  body.picture,
-  ...(front ? [front.picture] : []),
-  ...(column.rest === undefined ? [] : [column.rest]),
-  ...ZONES.flatMap((zone) => column.pieces[zone]),
-  ...scale.labels.map((label) => label.picture),
-  ...(letters?.pictures.map((letter) => letter.picture) ?? []),
-];
+  dial,
+}: IMeterObject): string[] => {
+  const lettering = letters?.pictures.map((letter) => letter.picture) ?? [];
+  // Needles stand in place of the wells: nothing of those is waited for.
+  if (dial) {
+    return [
+      dial.case.picture,
+      dial.face.picture,
+      dial.needle.picture,
+      ...[dial.lit, dial.glass, dial.shade, dial.peak?.picture].filter(
+        (name) => name !== undefined,
+      ),
+      ...lettering,
+    ];
+  }
+  return [
+    body.picture,
+    ...(front ? [front.picture] : []),
+    ...(column.rest === undefined ? [] : [column.rest]),
+    ...ZONES.flatMap((zone) => column.pieces[zone]),
+    ...scale.labels.map((label) => label.picture),
+    ...lettering,
+  ];
+};
 
 /** All of them decoded, or not yet. */
-const isReady = (box: IMeterObjectBox) =>
+export const isReady = (box: IMeterObjectBox) =>
   // Every one is asked for, not only up to the first that is missing: asking
   // is what starts a picture decoding.
   sheetPictures(box.object)
@@ -375,12 +393,16 @@ export const drawableObject = (
     : undefined;
 };
 
+/** What the sheets were drawn for: another, and they are drawn again. */
+export const sheetKey = (box: IMeterObjectBox) =>
+  `${box.worn.pack} ${box.boxWidth}x${box.boxHeight}@${box.ratio} ${box.isLight ? 'light' : 'dark'}`;
+
 /** The sheets for this box: the ones held while nothing about it changed. */
 export const meterObjectSheets = (
   box: IMeterObjectBox,
   held: IMeterObjectSheets | undefined,
 ): IMeterObjectSheets | undefined => {
-  const key = `${box.worn.pack} ${box.boxWidth}x${box.boxHeight}@${box.ratio} ${box.isLight ? 'light' : 'dark'}`;
+  const key = sheetKey(box);
   // A sheet comes back empty from a loss of the GPU (`canvasLoss.ts`).
   const isEmptied = held
     ? [

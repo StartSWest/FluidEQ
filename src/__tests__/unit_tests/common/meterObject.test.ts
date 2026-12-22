@@ -136,4 +136,57 @@ describe("a pack's object meter", () => {
     const object = objectOf({ ...OBJECT, scale: { ...OBJECT.scale, labels } });
     expect(object?.scale.labels.map(({ db }) => db)).toEqual([0]);
   });
+
+  it('prints its figures on both sides where the pack asks for it', () => {
+    const scale = { ...OBJECT.scale, twin: { x: 84, align: 'left' } };
+    expect(objectOf({ ...OBJECT, scale })?.scale.twin).toEqual({
+      x: 84,
+      align: 'left',
+    });
+    const wild = { ...OBJECT.scale, twin: { x: 900, align: 'left' } };
+    expect(objectOf({ ...OBJECT, scale: wild })?.scale.twin).toBeUndefined();
+  });
+
+  describe('with needles', () => {
+    const DIAL = {
+      case: OBJECT.case,
+      face: { picture: 'chip', width: 94, height: 128 },
+      needle: { picture: 'top', width: 9, height: 78, pivot: 1 },
+      pivot: { x: 47, y: 101 },
+      marks: [
+        { db: -60, turn: -30 },
+        { db: 0, turn: 30 },
+      ],
+      lamp: { x: 78, y: 16 },
+      letter: { x: 16, y: 16, ink: '#201008' },
+    };
+    const dialOf = (dial: unknown) => objectOf({ ...OBJECT, dial })?.dial;
+
+    it('reads them beside the column an app without them draws', () => {
+      const object = objectOf({ ...OBJECT, dial: DIAL });
+      expect(object?.dial?.marks).toHaveLength(2);
+      expect(object?.column.pitch).toBe(6);
+    });
+
+    it.each([
+      ['no face', { face: { ...DIAL.face, picture: 'missing' } }],
+      ['one mark', { marks: DIAL.marks.slice(0, 1) }],
+      ['marks that fall', { marks: [...DIAL.marks].reverse() }],
+      [
+        'a mark that cannot be read',
+        { marks: [...DIAL.marks, { db: 'loud', turn: 40 }] },
+      ],
+      ['a letter with no ink', { letter: { x: 16, y: 16 } }],
+    ])('draws the column with %s', (_, part) => {
+      const object = objectOf({ ...OBJECT, dial: { ...DIAL, ...part } });
+      expect(object).toBeDefined();
+      expect(object?.dial).toBeUndefined();
+    });
+
+    it('leaves out the dressing it cannot read', () => {
+      const dial = dialOf({ ...DIAL, lit: 'missing', glass: 'glint' });
+      expect(dial?.lit).toBeUndefined();
+      expect(dial?.glass).toBe('glint');
+    });
+  });
 });

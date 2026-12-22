@@ -29,6 +29,9 @@ import type { IArtStop, TArtColour } from './instrumentArt';
  *   - `motes`: small things that move while there is sound (bubbles, sparks).
  *   - `peak`, `lamp`, `scale`, `letters`: the held peak, the lit clip lamp,
  *     the dB figures and the channels' letters.
+ *   - `dial`: a needle over a printed face for each channel, in place of the
+ *     wells and all that stands in them (Ivan, 2026-12-22, Herringbone: "kind
+ *     of liked the VU, so make something with a VU but better").
  *
  * Everything that does not move is laid once on a sheet for the box's size
  * and copied each frame (`renderer/graph/meter/meterObjectSheets.ts`), so a
@@ -208,6 +211,8 @@ export interface IMeterObjectScale {
   size: number;
   x: number;
   align: 'left' | 'center' | 'right';
+  /** The same figures again on the wells' other side. */
+  twin?: { x: number; align: 'left' | 'center' | 'right' };
   ink: TArtColour;
   zero: TArtColour;
   /** A second print half a pixel lower, which reads as cut into the case. */
@@ -225,6 +230,51 @@ export interface IMeterObjectLetters {
   foot: number;
   ink: TArtColour;
   relief?: TArtColour;
+}
+
+/** Where the needle stands at a level: degrees from upright, clockwise. */
+export interface IMeterDialMark {
+  db: number;
+  turn: number;
+}
+
+/** A picture that turns about a point of its own, drawn pointing up. */
+export interface IMeterNeedle extends IMeterSprite {
+  /** The share of its height, from the top, at which it turns. */
+  pivot: number;
+}
+
+/**
+ * Two instruments with a needle, one a channel: one over the other, or side
+ * by side where that lets them be larger. The column is still the pack's: an
+ * app without `dial` draws it.
+ */
+export interface IMeterDial {
+  /** What the instruments are set in, in place of the object's own case. */
+  case: IMeterSlab;
+  /** The face with its scale printed on it, and its size at a full-width box. */
+  face: IMeterSprite;
+  /** The lamp behind the face, laid over it as strongly as the reading. */
+  lit?: string;
+  /** The glass and the bezel, over the needle. */
+  glass?: string;
+  /** Where the needle turns, in pixels of the face. */
+  pivot: { x: number; y: number };
+  needle: IMeterNeedle;
+  /** What the needle throws on the face, a little under it. */
+  shade?: string;
+  /**
+   * The needle's place at each printed figure, floor first. A real VU spreads
+   * the last decibels over most of its arc, so the scale is the face's own:
+   * between two marks the needle moves evenly, and at a mark it stands on it.
+   */
+  marks: IMeterDialMark[];
+  /** The held peak's own mark, which turns as the needle does. */
+  peak?: IMeterNeedle;
+  /** Each instrument's clip lamp (the object's `lamp`), on the face. */
+  lamp: { x: number; y: number };
+  /** Its channel's letter, in an ink that reads on the face. */
+  letter: { x: number; y: number; ink: TArtColour };
 }
 
 export interface IMeterObject {
@@ -247,6 +297,7 @@ export interface IMeterObject {
   pointer?: IMeterPointer;
   scale: IMeterObjectScale;
   letters?: IMeterObjectLetters;
+  dial?: IMeterDial;
   /** The look's name at the foot: its ink on the case. */
   name: TArtColour;
 }
