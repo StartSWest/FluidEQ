@@ -14,7 +14,7 @@ import { needsNoCard } from '../../../main/studioChat/chatForeign';
 import { insideFolder } from '../../../main/studioChat/projectPath';
 import { readPictureFile } from '../../../main/studioChat/sheetFiles';
 import { isLocalRendererPath } from '../../../main/rendererPaths';
-import { reachesNetwork } from '../../../main/networkPath';
+import { leavesForNetwork, reachesNetwork } from '../../../main/networkPath';
 import { readProjectAnimation } from '../../../main/memberScenes/projectAnimations';
 import {
   readManifest,
@@ -46,6 +46,7 @@ const real = {
   realpath: fs.promises.realpath,
   lstatSoon: fs.promises.lstat,
   readlinkSoon: fs.promises.readlink,
+  statSoon: fs.promises.stat,
 };
 
 /** Links the disk is made to have: this PC may not let a test create one. */
@@ -289,6 +290,64 @@ describeOnWindows('a project kept on a network drive', () => {
     expect(reachesNetwork(`${share}2\\scene.frag`, own)).toBe(true);
     expect(reachesNetwork(`\\\\${HOST}\\work\\Other\\a.png`, own)).toBe(true);
     expect(reachesNetwork('\\\\other.invalid\\work\\Lake\\a', own)).toBe(true);
+  });
+
+  it.each([
+    ['by the share’s name', share],
+    ['by a drive that is one', 'Z:\\Lake'],
+  ])('its own files are read, %s', async (_name, folder) => {
+    // Stands on this PC's disk for the test; asked where it is, the disk
+    // answers with the share's name, as Windows does for a mapped drive.
+    const toDisk = (target: string) =>
+      [share, folder].reduce(
+        (name, from) =>
+          name.toLowerCase().startsWith(from.toLowerCase())
+            ? `${project}${name.slice(from.length)}`
+            : name,
+        target,
+      );
+    const away = path.join(folder, 'away.frag');
+    const near = path.join(folder, 'near.frag');
+    const leads = new Map([
+      [away, `\\\\other.invalid\\art\\a.frag`],
+      // A link in it, by the share's own name.
+      [near, `${share}\\scene.frag`],
+    ]);
+    const read: string[] = [];
+    jest.mocked(fs.promises.realpath).mockImplementation((async (
+      target: string,
+    ) => {
+      read.push(target);
+      const found = await real.realpath(toDisk(target));
+      return `${share}${found.slice(project.length)}`;
+    }) as typeof fs.promises.realpath);
+    jest
+      .mocked(fs.promises.lstat)
+      .mockImplementation((async (target: string) =>
+        leads.has(target)
+          ? { isSymbolicLink: () => true }
+          : real.lstatSoon(toDisk(target))) as typeof fs.promises.lstat);
+    jest
+      .mocked(fs.promises.readlink)
+      .mockImplementation((async (target: string) =>
+        leads.get(target)) as typeof fs.promises.readlink);
+
+    jest
+      .spyOn(fs.promises, 'stat')
+      .mockImplementation((async (target: string) =>
+        real.statSoon(toDisk(target))) as typeof fs.promises.stat);
+
+    expect(await resolveInside(folder, 'scene.frag', 'source')).toBe(
+      `${share}\\scene.frag`,
+    );
+    expect(await leavesForNetwork(folder, 'near.frag')).toBe(false);
+    expect(await leavesForNetwork(folder, 'pack.json')).toBe(false);
+    read.length = 0;
+    await expect(
+      resolveInside(folder, 'away.frag', 'source'),
+    ).rejects.toThrow();
+    // Only the project itself was looked up, never where the link leads.
+    expect(read.filter((name) => name !== folder)).toEqual([]);
   });
 
   it('is judged whole: the folder on a share, or a drive that is one', () => {
