@@ -280,11 +280,12 @@ $units: planned(units);
 }
 
 // On a small screen the app is drawn smaller and its words are not
-// (`utils/screenText.ts`): five names beside five dials ran over the bolts.
+// (`utils/screenText.ts`): five names beside five dials ran over the bolts,
+// and so did four of Russian's.
 @container dsp-card (max-width: #{$bp-xl}) {
   :root[data-small-screen]
     #{$units}
-    #{$deck}:has(#{$dials} > :nth-child(5))
+    #{$deck}:has(#{$dials} > :nth-child(4))
     #{$dial}:not(:has(.knob--track)) {
     @include stacked-dials;
   }
