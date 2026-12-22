@@ -482,18 +482,22 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 // Full HD: the same arrangement, denser. Which of the two scopes leads is the
 // card's width to decide, in `.dsp-exciter-controls`.
+//
+// The page's own arrangement alone: one a DSP skin brings (`data-plan`) has
+// its own room between its parts, and a rule by the card's id beats any it
+// can write - the modular's cables hung over its modules' names.
 @media (max-height: $bp-full-hd-height) {
   #dsp-exciter {
     --dsp-knob: 64px;
   }
 
-  #dsp-exciter .dsp-exciter-controls,
-  #dsp-exciter .dsp-exciter-band-row,
-  #dsp-exciter .dsp-exciter-global-row {
+  #dsp-exciter:not([data-plan]) .dsp-exciter-controls,
+  #dsp-exciter:not([data-plan]) .dsp-exciter-band-row,
+  #dsp-exciter:not([data-plan]) .dsp-exciter-global-row {
     gap: 8px;
   }
 
-  #dsp-exciter .dsp-band {
+  #dsp-exciter:not([data-plan]) .dsp-band {
     gap: 4px;
     padding: 6px 8px 3px;
   }

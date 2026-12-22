@@ -5,6 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 @use 'color' as *;
+@use 'dspPlanParts' as *;
 @use 'dspStageScope' as *;
 @use 'theme' as *;
 
@@ -64,6 +65,18 @@ $metal-dark: color-mix(in srgb, #{$edge-tint} 20%, #{$black});
   --switch-width: 30px;
   --switch-height: 38px;
 
+  // The device's own is the largest lever on it; a group's is smaller, as on
+  // a front panel, and leaves its line to the group's name.
+  #{$group} {
+    --switch-width: 24px;
+    --switch-height: 30px;
+    --lever: 0.74;
+  }
+
+  #{$group} :is(.dsp-band-head, .dsp-de-esser-head) {
+    gap: 4px 6px;
+  }
+
   .switch-label {
     border: 0;
     background: none;
@@ -73,8 +86,8 @@ $metal-dark: color-mix(in srgb, #{$edge-tint} 20%, #{$black});
       position: absolute;
       top: 50%;
       left: 50%;
-      width: var(--rack-switch-width, 24px);
-      height: var(--rack-switch-height, 24px);
+      width: calc(var(--rack-switch-width, 24px) * var(--lever, 1));
+      height: calc(var(--rack-switch-height, 24px) * var(--lever, 1));
       background: var(
           --rack-switch-off,
           radial-gradient(circle, #{$metal-dark} 0 22%, transparent 24%),

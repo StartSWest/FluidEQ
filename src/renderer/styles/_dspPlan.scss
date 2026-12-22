@@ -70,8 +70,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
   --face: var(--plan-trim-face);
 
   width: max(var(--face), var(--plan-name));
-  // And never narrower than the longest word of its name.
-  min-width: min-content;
 
   // The dial and its reading are as wide as the face, not as the name.
   .knob-readout {
@@ -85,14 +83,21 @@ SPDX-License-Identifier: GPL-3.0-or-later
     aspect-ratio: 1;
     margin-inline: auto;
   }
-
-  .labelled-knob__label {
-    overflow-wrap: break-word;
-  }
 }
 
 #{planned()} #{$dials} #{$lead} {
   --face: var(--plan-lead-face);
+}
+
+// No dial is narrower than the longest word of its name, on any page: broken
+// "anywhere", as the page itself lets it, a word of eleven letters came out
+// in two.
+#{planned()} #{$dial} {
+  min-width: min-content;
+
+  .labelled-knob__label {
+    overflow-wrap: break-word;
+  }
 }
 
 // A page with one group (Bass Punch, Bass Forge, the Normalizer, the Master)
@@ -112,6 +117,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
   > .dsp-eq-global-controls {
     min-width: min(100%, calc(4 * var(--plan-name) + 30px));
+    grid-template-columns: repeat(4, minmax(min-content, var(--dsp-knob)));
   }
 }
 

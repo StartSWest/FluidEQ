@@ -617,7 +617,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     --dsp-knob: 68px;
   }
 
-  #dsp-denoise .dsp-card-body {
+  #dsp-denoise:not([data-plan]) .dsp-card-body {
     gap: 8px;
   }
 

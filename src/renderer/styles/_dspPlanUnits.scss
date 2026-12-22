@@ -257,26 +257,42 @@ $units: planned(units);
 
 // *** Narrower ***********************************************************************
 
-@container dsp-card (max-width: #{$bp-md}) {
-  #{$units} #{$deck} #{$dial}:not(:has(.knob--track)) {
+// A dial with its name under it.
+@mixin stacked-dials {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  .knob-readout {
     display: flex;
     flex-direction: column;
     align-items: center;
+  }
 
-    .knob-readout {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
+  .knob-readout__value {
+    align-self: center;
+  }
 
-    .knob-readout__value {
-      align-self: center;
-    }
+  .labelled-knob__label {
+    align-self: center;
+    text-align: center;
+  }
+}
 
-    .labelled-knob__label {
-      align-self: center;
-      text-align: center;
-    }
+// On a small screen the app is drawn smaller and its words are not
+// (`utils/screenText.ts`): five names beside five dials ran over the bolts.
+@container dsp-card (max-width: #{$bp-xl}) {
+  :root[data-small-screen]
+    #{$units}
+    #{$deck}:has(#{$dials} > :nth-child(5))
+    #{$dial}:not(:has(.knob--track)) {
+    @include stacked-dials;
+  }
+}
+
+@container dsp-card (max-width: #{$bp-md}) {
+  #{$units} #{$deck} #{$dial}:not(:has(.knob--track)) {
+    @include stacked-dials;
   }
 
   #{$units} #{$deck} #{$group} {

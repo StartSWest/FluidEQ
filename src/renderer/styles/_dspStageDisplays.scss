@@ -185,7 +185,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     height: 150px;
   }
 
-  #dsp-exciter .dsp-exciter-controls {
+  #dsp-exciter:not([data-plan]) .dsp-exciter-controls {
     gap: 6px;
   }
 
