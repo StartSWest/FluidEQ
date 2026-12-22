@@ -12,6 +12,7 @@ import { createMemberSceneStore } from '../../../main/memberScenes/store';
 import {
   bringSceneParts,
   scenePartsOf,
+  trimPreviewedParts,
 } from '../../../main/plus/scenePartStore';
 import { createScenePackStore } from '../../../main/scenePackStore';
 import {
@@ -265,20 +266,60 @@ describe('a scene whose heavy parts are in files of their own', () => {
     expect(partFiles()).toEqual([]);
   });
 
-  it('keeps the version before the newest, and none older', async () => {
+  it('keeps the one in the looks whole while newer ones are only looked at', async () => {
     const picture = webp(3840, 2160, 4096);
+    const payload = (version: number) =>
+      memberPayload(packOf(picture, version));
     const bring = (version: number) =>
-      bringSceneParts(
-        serverWith(picture).auth,
-        memberPayload(packOf(picture, version)),
-      );
-    await bring(1);
-    await bring(2);
-    await bring(3);
-    expect(
+      bringSceneParts(serverWith(picture).auth, payload(version));
+    const versions = () =>
       partFiles()
         .map((name) => path.basename(path.dirname(name)))
-        .sort(),
-    ).toEqual(['2', '3']);
+        .sort();
+    const store = createMemberSceneStore({ userDataDir: userData });
+    await bring(1);
+    store.saveImported(envelopeOf(payload(1)));
+    await bring(2);
+    await bring(3);
+    expect(versions()).toEqual(['1', '2', '3']);
+    // As a new window finds it, from the disk alone.
+    const again = createMemberSceneStore({ userDataDir: userData });
+    expect(again.load(AUTHOR, 'lake')?.version).toBe(1);
+
+    // The newest takes its place: only then do the older ones go.
+    again.saveImported(envelopeOf(payload(3)));
+    expect(versions()).toEqual(['3']);
+    expect(again.load(AUTHOR, 'lake')?.version).toBe(3);
+  });
+
+  it('holds what was only looked at to a size, the oldest going first', async () => {
+    const picture = webp(3840, 2160, 4096);
+    const bring = async (id: string, secondsAgo: number) => {
+      await bringSceneParts(
+        serverWith(picture).auth,
+        memberPayload({ ...packOf(picture), id }),
+      );
+      const file = partFiles().find((name) => name.includes(id)) ?? '';
+      const at = Date.now() / 1000 - secondsAgo;
+      fs.utimesSync(path.join(userData, file), at, at);
+    };
+    await bring('installed', 900);
+    await bring('older', 600);
+    await bring('newer', 60);
+    const scenes = () => partFiles().map((name) => name.split(path.sep)[2]);
+    const room = fs.statSync(path.join(userData, partFiles()[0])).size;
+    const trim = (maxBytes: number, isOfficial = false) =>
+      trimPreviewedParts(
+        userData,
+        isOfficial,
+        (author, scene) => author === AUTHOR && scene === 'installed',
+        maxBytes,
+      );
+    // Controls: they fit, or they are the other store's.
+    trim(room * 2);
+    trim(0, true);
+    expect(scenes().sort()).toEqual(['installed', 'newer', 'older']);
+    trim(room);
+    expect(scenes().sort()).toEqual(['installed', 'newer']);
   });
 });

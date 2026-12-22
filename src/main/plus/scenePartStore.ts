@@ -22,8 +22,10 @@ import { fetchSceneMedia, type ISceneMediaAuth } from './sceneMediaApi';
  * Kept the way that file is (`sceneCacheFile.ts`): encrypted with the
  * system's key, since they are most of a scene somebody paid for. One folder
  * per scene and version. A new version's parts arrive before its file
- * replaces the old one, so the version before it stays until the next: a
- * download cut half way leaves the scene that was playing whole.
+ * replaces the old one, so the older ones go only once it has
+ * (`dropOlderParts`): a scene only looked at in the gallery, or a download
+ * cut half way, leaves the one in the looks whole. What was only looked at
+ * and never added is held to a size (`trimPreviewedParts`).
  *
  * A part not here is never a bad scene. It is one whose download has not
  * finished, so nothing that reads a scene may delete it or mark it refused
@@ -156,25 +158,90 @@ export const waitsForSceneParts = (payload: string): boolean => {
   return named.refs.some((ref) => read(ref) === undefined);
 };
 
-/** Drops every version's folder but this one and the newest before it. */
-const dropOlderVersions = ({
-  authorId,
-  sceneId,
-  version,
-}: IScenePartsScene) => {
-  const folder = sceneFolder(authorId, sceneId);
+/** The parts of every version before `version`, which has taken their place. */
+export const dropOlderParts = (
+  userDataDir: string,
+  { authorId, sceneId, version }: IScenePartsScene,
+): void => {
+  const folder = sceneFolder(authorId, sceneId, userDataDir);
   if (!folder || !fs.existsSync(folder)) {
     return;
   }
-  const older = fs
-    .readdirSync(folder)
+  fs.readdirSync(folder)
     .filter((name) => /^[1-9][0-9]*$/.test(name) && Number(name) < version)
-    .sort((a, b) => Number(b) - Number(a));
-  older
-    .slice(1)
     .forEach((name) =>
       fs.rmSync(path.join(folder, name), { recursive: true, force: true }),
     );
+};
+
+/** As much as the scene files of the previews keep (`ownedSceneCache.ts`). */
+export const PREVIEWED_PARTS_BYTES = 256 * 1024 * 1024;
+
+const foldersIn = (directory: string): string[] => {
+  try {
+    return fs
+      .readdirSync(directory, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => entry.name);
+  } catch {
+    return [];
+  }
+};
+
+/** The bytes of one scene's parts, and when the last of them came. */
+const weightOf = (folder: string) =>
+  foldersIn(folder)
+    .flatMap((version) => {
+      const at = path.join(folder, version);
+      return fs
+        .readdirSync(at)
+        .map((name) => fs.lstatSync(path.join(at, name)));
+    })
+    .reduce(
+      (sum, { size, mtimeMs }) => ({
+        bytes: sum.bytes + size,
+        at: Math.max(sum.at, mtimeMs),
+      }),
+      { bytes: 0, at: 0 },
+    );
+
+/**
+ * Holds the parts of scenes looked at and never added to `maxBytes`, the
+ * ones brought longest ago going first. A scene in the looks takes its own
+ * with it when it leaves (`forgetSceneParts`); these had nothing to take
+ * them away and stayed for good. At launch, by the store of FluidEQ's own
+ * scenes and by the one of its members', each for its authors.
+ */
+export const trimPreviewedParts = (
+  userDataDir: string,
+  isOfficial: boolean,
+  isInstalled: (authorId: string, sceneId: string) => boolean,
+  maxBytes = PREVIEWED_PARTS_BYTES,
+): void => {
+  try {
+    const root = path.join(userDataDir, DIRECTORY);
+    const looked = foldersIn(root)
+      .filter((author) => (author === FLUIDEQ_CREATOR_ID) === isOfficial)
+      .flatMap((author) =>
+        foldersIn(path.join(root, author))
+          .filter((scene) => !isInstalled(author, scene))
+          .map((scene) => {
+            const folder = path.join(root, author, scene);
+            return { folder, ...weightOf(folder) };
+          }),
+      )
+      .sort((a, b) => b.at - a.at);
+    let kept = 0;
+    looked.forEach(({ folder, bytes }) => {
+      kept += bytes;
+      if (kept > maxBytes) {
+        fs.rmSync(folder, { recursive: true, force: true });
+      }
+    });
+  } catch (error) {
+    // Room not given back this time; the scenes are as they were.
+    console.error('Trimming the parts of scenes looked at', error);
+  }
 };
 
 /**
@@ -216,14 +283,10 @@ export const bringSceneParts = async (
     return true;
   };
   try {
-    const all = await refs.reduce<Promise<boolean>>(
+    return await refs.reduce<Promise<boolean>>(
       async (sofar, ref) => (await sofar) && bring(ref),
       Promise.resolve(true),
     );
-    if (all) {
-      dropOlderVersions(scene);
-    }
-    return all;
   } catch (error) {
     console.error('Keeping the parts of a scene', error);
     return false;

@@ -20,7 +20,12 @@ import type {
   ISceneWindowColours,
   ISceneWindowColourStops,
 } from '../../common/sceneWindowColours';
-import { forgetSceneParts, scenePartsOf } from '../plus/scenePartStore';
+import {
+  dropOlderParts,
+  forgetSceneParts,
+  scenePartsOf,
+  trimPreviewedParts,
+} from '../plus/scenePartStore';
 import { verifyMemberSceneEnvelope } from '../scenePackVerify';
 import writeFileAtomically from '../atomicWrite';
 import { logSceneFailure } from '../sceneFailures';
@@ -200,6 +205,14 @@ export const createMemberSceneStore = ({
   // A member's own scenes never kept any: their history is the Studio's.
   listDirectory(importedRoot).forEach((authorId) =>
     forgetKeptVersionsIn(path.join(importedRoot, authorId)),
+  );
+
+  trimPreviewedParts(
+    userDataDir,
+    false,
+    (authorId, packId) =>
+      fs.existsSync(ownFile(authorId, packId)) ||
+      fs.existsSync(importedFile(authorId, packId)),
   );
 
   const isBlocked = (authorId: string, packId: string) =>
@@ -482,6 +495,11 @@ export const createMemberSceneStore = ({
         summaries.forget(ownFile(author.id, pack.id));
         fs.rmSync(ownFile(author.id, pack.id), { force: true });
       }
+      dropOlderParts(userDataDir, {
+        authorId: author.id,
+        sceneId: pack.id,
+        version: pack.version,
+      });
       return summarise(author.id, pack, {
         imported: { authorName: author.name },
       });

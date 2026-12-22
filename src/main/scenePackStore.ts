@@ -15,8 +15,10 @@ import type {
 } from '../common/sceneWindowColours';
 import { FLUIDEQ_CREATOR_ID } from '../common/plusGallery';
 import {
+  dropOlderParts,
   forgetSceneParts,
   officialPartsOf,
+  trimPreviewedParts,
   waitsForSceneParts,
 } from './plus/scenePartStore';
 import { verifyScenePackEnvelope } from './scenePackVerify';
@@ -173,6 +175,9 @@ export const createScenePackStore = ({
 
   // The older versions an earlier FluidEQ kept beside each pack.
   forgetKeptVersionsIn(packsDir);
+  trimPreviewedParts(userDataDir, true, (_author, id) =>
+    fs.existsSync(fileOf(id)),
+  );
 
   /**
    * Read, decrypt and verify one cached envelope. Invalid signed content is
@@ -356,6 +361,11 @@ export const createScenePackStore = ({
           `official/${pack.id}`,
           listing.envelope,
         );
+        dropOlderParts(userDataDir, {
+          authorId: FLUIDEQ_CREATOR_ID,
+          sceneId: pack.id,
+          version: pack.version,
+        });
         if (removed[pack.id]) {
           const { [pack.id]: _removed, ...rest } = removed;
           writeAtomically(removedPath, JSON.stringify(rest));
