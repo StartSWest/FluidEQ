@@ -117,12 +117,55 @@ describe('the library scan host', () => {
       found: 2,
       karaokeSkipped: 0,
       wasCancelled: false,
+      unread: [],
     } satisfies IScanWorkerResponse);
     await expect(resultPromise).resolves.toEqual({
       found: 2,
       karaokeSkipped: 0,
       wasCancelled: false,
+      unread: [],
     });
     expect(child.kill).toHaveBeenCalled();
+  });
+
+  it('says it is over last when the store takes no more', async () => {
+    jest.spyOn(fs, 'existsSync').mockReturnValue(true);
+    const printed = jest.spyOn(console, 'error').mockReturnValue(undefined);
+    const { default: scanLibraryRootOffThread } =
+      await import('../../../main/library/scanHost');
+    const progress: boolean[] = [];
+    const result = scanLibraryRootOffThread({
+      rootId: 'music-root',
+      rootPath: 'C:\\Music',
+      userDataDir: 'C:\\FluidEQ',
+      lookupKnown: () => undefined,
+      force: true,
+      onProgress: ({ isDone }) => progress.push(isDone),
+      onTracks: () => {
+        throw new Error('database or disk is full');
+      },
+      onUnchanged: () => undefined,
+      isCancelled: () => false,
+    });
+    const say = childListeners.get('message');
+    say?.({
+      type: 'tracks',
+      tracks: [],
+      confirmed: true,
+    } satisfies IScanWorkerResponse);
+    // Already in the pipe when the walk was ended.
+    say?.({
+      type: 'progress',
+      progress: {
+        rootId: 'music-root',
+        seen: 9,
+        parsed: 1,
+        karaokeSkipped: 0,
+        isDone: false,
+      },
+    } satisfies IScanWorkerResponse);
+    await expect(result).resolves.toMatchObject({ found: 0 });
+    expect(progress).toEqual([true]);
+    expect(printed).toHaveBeenCalled();
   });
 });

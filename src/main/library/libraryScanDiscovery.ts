@@ -176,6 +176,12 @@ export interface IDiscoverState {
   seen: number;
   karaokeSkipped: number;
   cancelled: boolean;
+  /**
+   * Folders that would not list and files that would not answer: a drive
+   * that dropped out part-way, a share, a folder denied. Nothing was learned
+   * about the songs there, so their absence from the walk is not news.
+   */
+  unread: string[];
 }
 
 /** Sha1 of the lowercased absolute path, truncated to 16 hex characters.
@@ -264,8 +270,30 @@ interface IListedDirectory {
  * of `C:\`; the index this feeds has no size ceiling of its own. Every other
  * skip in this module logs what it dropped, so this one does too.
  */
+/**
+ * Whether a link leads to a file that has been deleted, rather than to one
+ * that cannot be reached now: the drive it names is there and the file is
+ * not. Kept as unread, a song deleted behind its link never left the Library.
+ */
+const isDeadLink = async (link: string): Promise<boolean> => {
+  try {
+    const target = path.resolve(
+      path.dirname(link),
+      await fs.promises.readlink(link),
+    );
+    await fs.promises.stat(path.parse(target).root);
+    return await fs.promises.lstat(target).then(
+      () => false,
+      (error: NodeJS.ErrnoException) => error.code === 'ENOENT',
+    );
+  } catch {
+    return false;
+  }
+};
+
 const listDirectory = async (
   dir: string,
+  unread: string[],
 ): Promise<IListedDirectory | undefined> => {
   let entries: fs.Dirent[];
   try {
@@ -275,6 +303,7 @@ const listDirectory = async (
     // must not end a scan of everything else under the root.
     // eslint-disable-next-line no-console -- this project's one sanctioned console sink; see libraryIndex.ts
     console.error(`Could not read library folder ${dir}`, error);
+    unread.push(dir);
     return undefined;
   }
 
@@ -307,6 +336,10 @@ const listDirectory = async (
       if (resolved?.isFile()) {
         fileEntries.push(entry);
       } else {
+        // eslint-disable-next-line no-await-in-loop -- the same
+        if (resolved === undefined && !(await isDeadLink(full))) {
+          unread.push(full);
+        }
         // See the module comment above: never followed, and unlike a root
         // that happens to be a junction, this is a link found partway down a
         // walk -- worth a line, since it would otherwise vanish with no sign
@@ -344,7 +377,7 @@ export const discoverDirectory = async (
     state.cancelled = true;
     return;
   }
-  const listed = await listDirectory(dir);
+  const listed = await listDirectory(dir, state.unread);
   if (!listed) {
     return;
   }

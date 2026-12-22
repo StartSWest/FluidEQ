@@ -146,6 +146,30 @@ describe('when browser playback stands down for the native host', () => {
     await waitFor(() => expect(readDspNativeEngaged()).toBe(false));
   });
 
+  it('gives the sound back when a running host has died for good', async () => {
+    let say: (state: string) => void = () => undefined;
+    const stopWatching = jest.fn();
+    installBridge({
+      ...bridgeWith(() => Promise.resolve({ state: 'ready' })),
+      onDspHostState: (listener: typeof say) => {
+        say = listener;
+        return stopWatching;
+      },
+    } as INativeBackendBridge);
+    const view = renderHook(() => useNativeBackend(DSP_DEFAULTS));
+    await waitFor(() => expect(view.result.current).toBeDefined());
+
+    // One that is only starting again is waited for, not given up on.
+    act(() => say('starting'));
+    expect(readDspNativeState()).toBe('engaged');
+
+    act(() => say('failed'));
+    expect(readDspNativeState()).toBe('failed');
+    expect(view.result.current).toBeUndefined();
+    view.unmount();
+    expect(stopWatching).toHaveBeenCalled();
+  });
+
   /**
    * The positive control for the three checks above.
    *

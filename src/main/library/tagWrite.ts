@@ -214,6 +214,15 @@ export const writeTagsToFile = async (
     return { state: 'failed', reason: 'tags' };
   }
   try {
+    // On the disk before it takes the only original's place: a power cut or a
+    // drive pulled just after would leave a file with the right name and
+    // nothing, or half a song, in it.
+    const copy = await fs.promises.open(temporary, 'r+');
+    try {
+      await copy.sync();
+    } finally {
+      await copy.close();
+    }
     if (wasReadOnly) {
       await fs.promises.chmod(filePath, stats.mode | 0o200); // eslint-disable-line no-bitwise -- the owner-write bit
     }

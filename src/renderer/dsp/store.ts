@@ -233,6 +233,8 @@ export const dspEditAfter = (
 };
 
 let outputKey = '';
+/** Which output the rack here is for, and which opening of it. */
+export const readDspOutputKey = (): string => outputKey;
 let legacySettings: IDspSettings | undefined;
 const outputRacks = new Map<string, IDspSettings>();
 const outputTones = new Map<string, IPresetTone | undefined>();
@@ -597,6 +599,17 @@ const IDLE_TRANSPORT: IDspNativeTransport = {
  * Published from telemetry, which already arrives about forty times a second.
  */
 let nativeTransport: IDspNativeTransport = IDLE_TRANSPORT;
+/** Where the deck was when it was last heard to be empty. */
+let lostAtSeconds: number | undefined;
+
+/**
+ * Where the host was playing before its decks came up empty: a host started
+ * again after a crash, or its device opened again, says so in the same frame
+ * that says it is a new one, and the song was put back where the host had
+ * first taken it, most often at its beginning.
+ */
+export const readDspNativeLostPosition = (): number | undefined =>
+  lostAtSeconds;
 
 export const setDspNativeTransport = (next: IDspNativeTransport): void => {
   const current = nativeTransport;
@@ -607,6 +620,11 @@ export const setDspNativeTransport = (next: IDspNativeTransport): void => {
     current.durationSeconds === next.durationSeconds
   ) {
     return;
+  }
+  if (next.hasSource) {
+    lostAtSeconds = undefined;
+  } else if (current.hasSource) {
+    lostAtSeconds = current.positionSeconds;
   }
   nativeTransport = next;
   emit();

@@ -171,20 +171,29 @@ it('treats a minimised window the same way, and waits for it to be restored', ()
   expect(fake.sent).toEqual([['dsp-host-analysis', { frame: 1 }]]);
 });
 
+it('tells a window out of sight that the host is gone, as it goes', () => {
+  // The player gives the song back to its own elements on this word: held
+  // until the window was opened, it was silence until then.
+  const fake = fakeWindow();
+  const { publish } = createDspHostPublisher(() => fake.window);
+  fake.hide();
+  publish('dsp-host-analysis', { frame: 1 });
+  publish('dsp-host-state', 'failed');
+  expect(fake.sent).toEqual([['dsp-host-state', 'failed']]);
+  fake.show();
+  expect(fake.sent.slice(1)).toEqual([['dsp-host-analysis', { frame: 1 }]]);
+});
+
 it('never sends what it held after something newer on the same channel', () => {
   const fake = fakeWindow();
   const { publish } = createDspHostPublisher(() => fake.window);
   fake.hide();
   publish('dsp-host-analysis', { frame: 1 });
-  publish('dsp-host-state', 'ready');
 
   // Back by a way that raised no event: the next message carries the rest.
   (fake.window as unknown as { isVisible: () => boolean }).isVisible = () =>
     true;
   publish('dsp-host-analysis', { frame: 2 });
 
-  expect(fake.sent).toEqual([
-    ['dsp-host-state', 'ready'],
-    ['dsp-host-analysis', { frame: 2 }],
-  ]);
+  expect(fake.sent).toEqual([['dsp-host-analysis', { frame: 2 }]]);
 });

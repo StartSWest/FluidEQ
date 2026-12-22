@@ -77,6 +77,9 @@ export interface IScanResult {
   found: number;
   karaokeSkipped: number;
   wasCancelled: boolean;
+  /** Folders and files the walk could not read (`IDiscoverState.unread`):
+   * what the store holds under them stays. */
+  unread: readonly string[];
 }
 
 /**
@@ -126,6 +129,7 @@ export const scanLibraryRoot = async (
     seen: 0,
     karaokeSkipped: 0,
     cancelled: false,
+    unread: [],
   };
   await discoverDirectory(options.rootPath, context, discovered);
 
@@ -168,5 +172,6 @@ export const scanLibraryRoot = async (
     found: parseState.found,
     karaokeSkipped: discovered.karaokeSkipped,
     wasCancelled,
+    unread: discovered.unread,
   };
 };

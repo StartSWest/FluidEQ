@@ -26,6 +26,8 @@ import {
   HOST_WIRE_PROTOCOL_VERSION,
   MAGIC_ACK,
   MAGIC_HANDSHAKE,
+  MAGIC_TELEMETRY,
+  TELEMETRY_BYTES,
 } from '../../../main/dspHost/wire';
 import { ANALYSIS_HEADER_BYTES } from '../../../common/dsp/analysisWire';
 
@@ -221,6 +223,66 @@ describe('a request', () => {
     await settle();
     child.emit('close', 1, null);
     await expect(opening).rejects.toThrow('the DSP host exited');
+  });
+});
+
+/** One telemetry frame of a host that has opened its device `times` times. */
+const telemetry = (times: number): Buffer => {
+  const frame = Buffer.alloc(TELEMETRY_BYTES);
+  frame.writeUInt32LE(MAGIC_TELEMETRY, 0);
+  frame.writeUInt32LE(times, 28);
+  return frame;
+};
+
+describe('the device generation the window follows', () => {
+  it('moves on when a host dies, though the next counts from zero again', async () => {
+    const seen: number[] = [];
+    const host = new DspHostSupervisor({
+      executablePath: 'fluideq-dsp-host',
+      roomHeadsDir: 'heads',
+      expectedParameterCount: PARAMETERS,
+      onTelemetry: ({ deviceGeneration }) => seen.push(deviceGeneration),
+    });
+    const starting = host.start();
+    const [first] = hosts;
+    first.stdout.write(handshake());
+    await starting;
+    first.stdout.write(telemetry(0));
+    first.stdout.write(telemetry(1));
+    await settle();
+    first.emit('close', 3, null);
+    await settle();
+    const [, second] = hosts;
+    second.stdout.write(handshake());
+    second.stdout.write(telemetry(0));
+    second.stdout.write(telemetry(1));
+    await settle();
+    expect(seen).toEqual([0, 1, 2, 3]);
+  });
+
+  it('stays where it was over a stop that was asked for', async () => {
+    const seen: number[] = [];
+    const host = new DspHostSupervisor({
+      executablePath: 'fluideq-dsp-host',
+      roomHeadsDir: 'heads',
+      expectedParameterCount: PARAMETERS,
+      onTelemetry: ({ deviceGeneration }) => seen.push(deviceGeneration),
+    });
+    const starting = host.start();
+    hosts[0].stdout.write(handshake());
+    await starting;
+    hosts[0].stdout.write(telemetry(0));
+    await settle();
+    const stopping = host.stop();
+    hosts[0].emit('close', 0, null);
+    await stopping;
+    const again = host.start();
+    hosts[1].stdout.write(handshake());
+    await again;
+    hosts[1].stdout.write(telemetry(0));
+    await settle();
+    // Nothing was lost, so nothing has to be cued again.
+    expect(seen).toEqual([0, 0]);
   });
 });
 

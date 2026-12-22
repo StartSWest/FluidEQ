@@ -461,6 +461,33 @@ export const registerLibraryIpc = (deps: ILibraryIpcDeps): ILibraryIpc => {
   // A video's subtitles, and subtitles the viewer keeps with it, by id.
   registerLibrarySubtitlesIpc({ getMainWindow, trackPath: store.trackPath });
 
+  // A song whose file did not open: whether the folder it is in is still
+  // there. Gone, a drive unplugged most often, it is marked as it would be by
+  // the next scan, and the list stays where it was (`useUnplayableSkip`).
+  ipcMain.handle(
+    'library-track-folder-gone',
+    async (_event, rawTrackId: unknown) => {
+      const rootId =
+        typeof rawTrackId === 'string' && rawTrackId.length <= 512
+          ? store.track(rawTrackId)?.rootId
+          : undefined;
+      const root = rootId === undefined ? undefined : store.root(rootId);
+      if (!root) {
+        return false;
+      }
+      try {
+        if ((await fs.promises.stat(root.path)).isDirectory()) {
+          return false;
+        }
+      } catch {
+        // Not there, which is the answer.
+      }
+      store.setRoot(root.id, { isOffline: true });
+      announce();
+      return true;
+    },
+  );
+
   // A play the window heard (`usePlayCounter`), by id only: an id the
   // library does not know changes nothing and tells nobody.
   ipcMain.handle('library-track-played', (_event, rawTrackId: unknown) => {

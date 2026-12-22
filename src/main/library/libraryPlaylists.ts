@@ -104,7 +104,15 @@ export const saveLibraryPlaylists = (
   fs.mkdirSync(userDataDir, { recursive: true });
   const target = libraryPlaylistsPath(userDataDir);
   const temporary = `${target}.tmp`;
-  fs.writeFileSync(temporary, JSON.stringify(playlists, null, 2), 'utf8');
+  const file = fs.openSync(temporary, 'w');
+  try {
+    fs.writeFileSync(file, JSON.stringify(playlists, null, 2), 'utf8');
+    // On the disk before the rename: playlists come back from nowhere else,
+    // and a power cut between the two leaves a renamed file with nothing in.
+    fs.fsyncSync(file);
+  } finally {
+    fs.closeSync(file);
+  }
   // Atomic on NTFS and on the POSIX filesystems this app ships on.
   fs.renameSync(temporary, target);
 };

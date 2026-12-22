@@ -238,6 +238,13 @@ const importLibrarySubtitles = (
     text,
   ) as Promise<TSubtitleImportResult>;
 
+/**
+ * Whether the folder a song that would not open is in has gone, a drive
+ * unplugged most often. Asked before the list moves on past it.
+ */
+const isLibraryFolderGone = (trackId: string) =>
+  ipcRenderer.invoke('library-track-folder-gone', trackId) as Promise<boolean>;
+
 /** One more play of a song the window heard past half its length. */
 const noteLibraryTrackPlayed = (trackId: string) =>
   ipcRenderer.invoke('library-track-played', trackId) as Promise<boolean>;
@@ -355,6 +362,7 @@ const libraryBridge = {
   onLibraryChanged,
   revealLibraryTrack,
   revealLibraryFolder,
+  isLibraryFolderGone,
   noteLibraryTrackPlayed,
   libraryTrackFacts,
   libraryTrackLyrics,

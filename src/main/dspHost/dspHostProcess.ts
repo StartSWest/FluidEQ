@@ -177,6 +177,12 @@ export abstract class DspHostProcess {
 
   private restartTimes: number[] = [];
 
+  /** What the window was last told, and how far the hosts that died before
+   * this one had counted (`reportTelemetry`). */
+  private deviceGeneration = 0;
+
+  private generationsBefore = 0;
+
   /** What to restore after a restart, so a crash is not also a reset. */
   protected lastSnapshot: readonly number[] | undefined;
 
@@ -555,7 +561,7 @@ export abstract class DspHostProcess {
           onAck: (ack) => this.settle(child, ack),
           onTelemetry: (telemetry) => {
             if (this.child === child) {
-              this.options.onTelemetry?.(telemetry);
+              this.reportTelemetry(telemetry);
             }
           },
           onAnalysis: (analysis) => {
@@ -730,6 +736,23 @@ export abstract class DspHostProcess {
     }
   }
 
+  /**
+   * The device generation the window sees, counted on across a host that died.
+   *
+   * It is what tells the window its decks are empty and the song has to be
+   * cued again (`useNativeMirror`). Every host counts its own from zero, so
+   * the one started after a crash said the number the window already had: the
+   * song stayed on screen as playing, silent, and Play did nothing until
+   * another was chosen.
+   */
+  private reportTelemetry(telemetry: IHostTelemetry): void {
+    this.deviceGeneration = this.generationsBefore + telemetry.deviceGeneration;
+    this.options.onTelemetry?.({
+      ...telemetry,
+      deviceGeneration: this.deviceGeneration,
+    });
+  }
+
   private settle(child: ChildProcessWithoutNullStreams, ack: IHostAck): void {
     const waiting = this.pending.get(ack.requestId);
     if (!waiting || waiting.child !== child) {
@@ -838,6 +861,7 @@ export abstract class DspHostProcess {
       return;
     }
     this.restartTimes.push(now);
+    this.generationsBefore = this.deviceGeneration + 1;
     this.trace('restart-scheduled', child, {
       code,
       attempt: this.restartTimes.length,

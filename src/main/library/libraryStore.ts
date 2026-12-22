@@ -42,6 +42,7 @@ import {
   refreshGroups,
 } from './libraryGroups';
 import { trackCredits } from '../../common/library/artistCredits';
+import { confirmUnread, passToCoveringRoots } from './libraryRootTracks';
 import { CREDIT_INSERT, TRACK_UPSERT } from './libraryStoreSchema';
 import {
   rootFromRow,
@@ -61,7 +62,11 @@ export interface ILibraryStore {
   readonly root: (rootId: string) => ILibraryRoot | undefined;
   readonly addRoots: (roots: readonly ILibraryRoot[]) => void;
   readonly setRoot: (rootId: string, patch: Partial<ILibraryRoot>) => void;
-  /** The root and every track under it. */
+  /**
+   * The root and its tracks, but for those another root still covers, which
+   * pass to that root: "Music" added after "Music\Rock" makes the second one
+   * redundant, and taking it out must not take its songs.
+   */
   readonly removeRoot: (rootId: string) => void;
   readonly track: (trackId: string) => ILibraryTrack | undefined;
   readonly trackByPath: (trackPath: string) => ILibraryTrack | undefined;
@@ -88,9 +93,14 @@ export interface ILibraryStore {
   /**
    * The end of a finished scan: every track of the root it did not confirm
    * is gone from the disk. Not called for a cancelled scan, which keeps what
-   * it never reached.
+   * it never reached. `unread` are the folders and files the scan could not
+   * read: what is there, or under there, is kept too.
    */
-  readonly sweepRoot: (rootId: string, scanMark: number) => void;
+  readonly sweepRoot: (
+    rootId: string,
+    scanMark: number,
+    unread?: readonly string[],
+  ) => void;
   readonly rootTrackCount: (rootId: string) => number;
   /** A loudness measurement, stored only while the file is the one measured. */
   readonly setNormalization: (
@@ -303,6 +313,7 @@ export const createStore = (database: DatabaseSync): ILibraryStore => {
     },
     removeRoot: (rootId) => {
       inTransaction(database, () => {
+        passToCoveringRoots(database, rootId);
         deleteTracks('root_id = ?', rootId);
         statement('DELETE FROM roots WHERE id = ?').run(rootId);
       });
@@ -359,9 +370,10 @@ export const createStore = (database: DatabaseSync): ILibraryStore => {
       ).get() as TStoreRow | undefined;
       return Number(row?.value ?? 0);
     },
-    sweepRoot: (rootId, scanMark) => {
+    sweepRoot: (rootId, scanMark, unread = []) => {
       let swept = 0;
       inTransaction(database, () => {
+        confirmUnread(database, rootId, scanMark, unread);
         swept = deleteTracks(
           'root_id = ? AND scan_mark <> ?',
           rootId,

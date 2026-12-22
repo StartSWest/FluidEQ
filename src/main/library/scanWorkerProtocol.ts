@@ -56,6 +56,7 @@ export type IScanWorkerResponse =
       found: number;
       karaokeSkipped: number;
       wasCancelled: boolean;
+      unread: readonly string[];
     }
   | {
       /**

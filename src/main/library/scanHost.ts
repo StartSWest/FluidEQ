@@ -79,6 +79,7 @@ const UNFINISHED: IScanResult = {
   found: 0,
   karaokeSkipped: 0,
   wasCancelled: true,
+  unread: [],
 };
 
 /**
@@ -211,7 +212,9 @@ const scanLibraryRootOffThread = (
     };
 
     child.on('message', (raw: unknown) => {
-      if (fallbackStarted) {
+      // What was on its way when the walk was ended is nobody's: a progress
+      // read after the last word put the scan strip back on for good.
+      if (settled || fallbackStarted) {
         return;
       }
       forwardCancel();
@@ -251,12 +254,29 @@ const scanLibraryRootOffThread = (
         options.onProgress(message.progress);
         return;
       }
-      if (message.type === 'tracks') {
-        options.onTracks?.(message.tracks, message.confirmed);
-        return;
-      }
-      if (message.type === 'unchanged') {
-        options.onUnchanged?.(message.ids);
+      if (message.type === 'tracks' || message.type === 'unchanged') {
+        try {
+          if (message.type === 'tracks') {
+            options.onTracks?.(message.tracks, message.confirmed);
+          } else {
+            options.onUnchanged?.(message.ids);
+          }
+        } catch (error) {
+          // The store refused the write, a full disk being the usual reason.
+          // Thrown from here it reached nobody and closed FluidEQ; the walk
+          // ends unfinished instead, and what is stored stays.
+          // eslint-disable-next-line no-console -- this project's one sanctioned console sink; see libraryIndex.ts
+          console.error('Could not store what a library scan found', error);
+          stop();
+          options.onProgress({
+            rootId: options.rootId,
+            seen: 0,
+            parsed: 0,
+            karaokeSkipped: 0,
+            isDone: true,
+          });
+          finish(UNFINISHED);
+        }
         return;
       }
       if (message.type === 'done') {
@@ -265,6 +285,7 @@ const scanLibraryRootOffThread = (
           found: message.found,
           karaokeSkipped: message.karaokeSkipped,
           wasCancelled: message.wasCancelled,
+          unread: message.unread,
         });
         return;
       }

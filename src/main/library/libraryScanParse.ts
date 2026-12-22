@@ -317,6 +317,9 @@ export const parseCandidates = async (
       pendingBatch.push(outcome.track);
     } else if (outcome.kind === 'unchanged') {
       pendingUnchanged.push(outcome.id);
+    } else {
+      // Listed a moment ago and silent now: not read, which is not gone.
+      discovered.unread.push(candidate.filePath);
     }
     if (
       pendingBatch.length >= TRACK_PUBLISH_BATCH_SIZE ||

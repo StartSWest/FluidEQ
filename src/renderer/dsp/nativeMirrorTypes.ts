@@ -136,8 +136,10 @@ export interface INativeMirror {
    * the DSP switch going off mid-track, where the elements must pick the music
    * up and carry on — and the listener pressing Stop or Pause, where starting
    * them is the bug this parameter exists to prevent (`mirrorElements.ts`).
+   *
+   * Answers where the host had got to, in seconds, when it could say.
    */
-  release: (resume: boolean) => void;
+  release: (resume: boolean) => number | undefined;
 }
 
 /** What only some players need from the mirror; the Library's by default. */
