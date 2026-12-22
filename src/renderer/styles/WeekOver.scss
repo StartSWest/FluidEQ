@@ -1,0 +1,185 @@
+/* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
+
+@use 'buttonFaces' as *;
+@use 'color' as *;
+@use 'constant' as *;
+@use 'dialog' as dialog;
+@use 'motion' as *;
+@use 'theme' as *;
+
+// The free week has ended, and the question whether to go on (`WeekOver.tsx`):
+// the window they dressed large at the left, the answer at the right.
+.week-over {
+  position: relative;
+  display: grid;
+  width: min(1180px, 94vw);
+  max-height: 92vh;
+  grid-template-columns: minmax(0, 1.5fr) minmax(290px, 1fr);
+  align-items: center;
+  gap: 28px;
+  padding: 24px;
+  overflow: hidden auto;
+  border: 1px solid $border-panel;
+  border-radius: $radius-xl;
+  background: $surface-menu-floor;
+  color: $text-primary;
+  @include slim-scrollbar;
+
+  @media (max-width: $bp-lg) {
+    width: min(620px, 94vw);
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    padding: 16px;
+  }
+}
+
+.week-over__close {
+  position: absolute;
+  z-index: 3;
+  top: 12px;
+  right: 12px;
+
+  // Over the picture here, which can be any colour.
+  @media (max-width: $bp-lg) {
+    border-radius: $radius-s;
+    background: $surface-menu-floor;
+  }
+}
+
+.week-over__side {
+  display: grid;
+  min-width: 0;
+  gap: 14px;
+
+  h2 {
+    margin: 0;
+    // Clear of the close key in the corner.
+    padding-right: 34px;
+    font-size: calc(#{$text-title} * 1.75);
+    font-weight: $weight-bold;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+}
+
+.week-over__lead {
+  margin: 0;
+  color: $text-muted;
+  font-size: $text-lead;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.week-over__ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+
+  .button {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+}
+
+.week-over__showcase {
+  max-height: 520px;
+  overflow: hidden;
+
+  @media (max-width: $bp-lg) {
+    display: none;
+  }
+}
+
+// ------------------------------------------------------------- the two windows
+
+.week-over__windows {
+  position: relative;
+  overflow: hidden;
+  border-radius: $radius-l;
+  background: $surface-block;
+
+  // Stacked over the words, it leaves the two answers on the screen.
+  @media (max-width: $bp-lg) {
+    width: min(100%, 44vh);
+    justify-self: center;
+  }
+
+  img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 0 0;
+  }
+
+  // The line itself, laid over the whole picture: a press anywhere along it
+  // brings it there, a drag carries it, and the arrows move it.
+  input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    cursor: ew-resize;
+    opacity: 0;
+  }
+
+  &:has(input:focus-visible) .week-over__line svg {
+    outline: 3px solid $active;
+    outline-offset: 2px;
+  }
+}
+
+.week-over__windows .week-over__yours {
+  clip-path: inset(0 0 0 var(--line-at, 0%));
+}
+
+.week-over__line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--line-at, 0%);
+  width: 3px;
+  margin-left: -1.5px;
+  background: #fff;
+  pointer-events: none;
+
+  svg {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 46px;
+    height: 46px;
+    padding: 0 9px;
+    border: 3px solid #fff;
+    border-radius: 50%;
+    background: #0b0e1c;
+    fill: none;
+    stroke: #fff;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 2.2;
+    transform: translate(-50%, -50%);
+  }
+}
+
+.week-over__tag {
+  position: absolute;
+  z-index: 1;
+  bottom: 12px;
+  left: 12px;
+  padding: 5px 11px 6px;
+  border-radius: $radius-s;
+  background: #0b0e1c;
+  color: #fff;
+  font-size: $text-lead;
+  font-weight: $weight-semibold;
+  pointer-events: none;
+}
+
+.week-over__tag--yours {
+  right: 12px;
+  left: auto;
+}

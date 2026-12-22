@@ -120,6 +120,7 @@ import { registerMotionPreferenceIpc } from './ipc/motionPreference';
 import { registerFeatureSwitches, turned } from './featureSwitches';
 import registerClipboardTextIpc from './ipc/clipboardText';
 import registerWindowCaptureIpc from './ipc/windowCapture';
+import registerWeekWindowIpc from './ipc/weekWindow';
 import registerRecordPresetsIpc from './recordPresets';
 import findKaraokeSongFile from './karaokeSongFile';
 import { registerGamesIpc } from './ipc/games';
@@ -796,6 +797,14 @@ const clipboardTextIpc = registerClipboardTextIpc(getMainWindow);
 // stored nowhere (`common/windowCapture.ts`).
 const windowCaptureIpc = registerWindowCaptureIpc(getMainWindow);
 
+// The window somebody dressed in their free week, kept on this computer for
+// the question asked when the week ends (`common/weekWindow.ts`).
+const weekWindowIpc = registerWeekWindowIpc({
+  getMainWindow,
+  file: path.join(userDataDir, 'week-window.json'),
+  logger: log,
+});
+
 // A song's or an album's own preset: kept in FluidEQ's folder and beside
 // the music (`common/recordPresets.ts`).
 const recordPresetsIpc = registerRecordPresetsIpc({
@@ -1198,6 +1207,7 @@ app.on('will-quit', () => {
   features.dispose();
   clipboardTextIpc.dispose();
   windowCaptureIpc.dispose();
+  weekWindowIpc.dispose();
   recordPresetsIpc.dispose();
   startWithWindowsIpc.dispose();
 });

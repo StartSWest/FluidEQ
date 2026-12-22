@@ -93,6 +93,7 @@ import { outsideOrnamentsBridge } from './outsideOrnamentsBridge';
 import { sceneInsightsBridge } from './sceneInsightsBridge';
 import { sceneStoreBridge } from './sceneStoreBridge';
 import { lookStoreBridge } from './lookStoreBridge';
+import weekWindowBridge from './weekWindowBridge';
 import { presetLinkBridge } from './presetLinkBridge';
 import { creatorBridge } from './creatorBridge';
 import { plusReviewBridge } from './plusReviewBridge';
@@ -541,6 +542,7 @@ export default {
     ...sceneInsightsBridge,
     ...sceneStoreBridge,
     ...lookStoreBridge,
+    ...weekWindowBridge,
     ...presetLinkBridge,
     ...creatorBridge,
     ...plusReviewBridge,

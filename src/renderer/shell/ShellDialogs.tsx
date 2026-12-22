@@ -58,7 +58,8 @@ import SpeechMemoryNotice from '../components/SpeechMemoryNotice';
 import UpdateNotice from '../components/UpdateNotice';
 import WhatsNewDialog from '../components/WhatsNewDialog';
 import PlusSheetHost from '../plus/PlusSheetHost';
-import PlusTrialEndedNotice from '../plus/PlusTrialEndedNotice';
+import WeekKeeper from '../dress/WeekKeeper';
+import WeekOver from '../dress/WeekOver';
 import SceneReportHost from '../plus/SceneReportHost';
 import PrereqMissingModal from '../PrereqMissingModal';
 import SupportNoteHost from '../support/SupportNoteHost';
@@ -314,9 +315,11 @@ const ShellDialogs = ({
       {/* Desktop backgrounds moved to FluidWallpapers: said once, on
           whichever tab is open, to a listener who had one playing. */}
       <DesktopMovedNotice />
-      {/* The free week has ended, and the one question about it: on
-          whichever tab FluidEQ opens on. */}
-      <PlusTrialEndedNotice />
+      {/* The window dressed in the free week, kept while it runs; and, the
+          week over, the question whether to go on with it, on whichever tab
+          FluidEQ opens on. */}
+      <WeekKeeper />
+      <WeekOver />
       {/* Get Plus, for every key in the window that offers it: those keys
           go once Plus is on, and the sheet stays to say so. */}
       <PlusSheetHost />

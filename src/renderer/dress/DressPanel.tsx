@@ -1,0 +1,252 @@
+/* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
+
+import { useEffect } from 'react';
+import type { ISubscriptionState } from 'common/subscription';
+import Glyph from '../community/Glyph';
+import { requestAccountPanel } from '../account/accountPanel';
+import { useAccount } from '../account/accountStore';
+import PLUS_STILLS from '../plus/plusStills';
+import { usePlusSubscription } from '../plus/plusSubscriptionStore';
+import { usePlusTrial } from '../plus/plusTrialStore';
+import { plusDate } from '../plus/plusWords';
+import SaleFrom from '../plus/saleFrom';
+import { useGetPlusCheckout } from '../plus/useGetPlus';
+import { openLookStore, useLookStore } from '../store/lookStoreState';
+import { useTranslation } from '../utils/I18nContext';
+import DressItem from './DressItem';
+import DressShelves from './DressShelves';
+import PlusPay from './PlusPay';
+import { useDressSubject } from './dressSubject';
+import {
+  closeDress,
+  openDress,
+  useDressView,
+  type TDressView,
+} from './dressView';
+import { useWeekKept } from './weekStore';
+import '../styles/DressPanel.scss';
+
+/** Without an account there is no Store to list: a few scenes, and the way in. */
+function SignedOut() {
+  const { t } = useTranslation();
+  return (
+    <>
+      <p className="dress-lead">{t('dress.signIn.body')}</p>
+      <div className="dress-stills" aria-hidden="true">
+        {PLUS_STILLS.slice(0, 4).map((still) => (
+          <img key={still.id} src={still.src} alt="" draggable={false} />
+        ))}
+      </div>
+      <button
+        type="button"
+        className="button dress-loud"
+        onClick={() => requestAccountPanel('signUp')}
+      >
+        {t('account.signUp')}
+      </button>
+      <button
+        type="button"
+        className="button small subtle"
+        onClick={() => requestAccountPanel()}
+      >
+        {t('account.signIn')}
+      </button>
+    </>
+  );
+}
+
+function Shelves() {
+  const { t } = useTranslation();
+  const trial = usePlusTrial();
+  const isSignedIn = useAccount().status === 'signed-in';
+  const { known, listing } = useLookStore();
+  // Asked again as the shelves open, as the Store's own do.
+  useEffect(() => {
+    openLookStore();
+  }, []);
+  if (!isSignedIn) {
+    return <SignedOut />;
+  }
+  return (
+    <>
+      <p className="dress-lead">
+        {trial?.offerable
+          ? t('dress.lead.week', { count: trial.days })
+          : t('dress.lead')}
+      </p>
+      {listing.length > 0 && <DressShelves themesLast={false} />}
+      {listing.length === 0 && known && (
+        <p className="store-status">{t('lookStore.failed')}</p>
+      )}
+      {listing.length === 0 && !known && (
+        <div className="dress-waiting" aria-hidden="true">
+          <span />
+          <span />
+          <span />
+        </div>
+      )}
+    </>
+  );
+}
+
+/** The week's last two days: the window that goes, and the way to keep it. */
+function Ending({ plus }: { plus: ISubscriptionState }) {
+  const { t, locale } = useTranslation();
+  const kept = useWeekKept();
+  const trial = usePlusTrial();
+  const checkout = useGetPlusCheckout(plus);
+  if (checkout.done || !trial?.active) {
+    return (
+      <p className="dress-lead" role="status">
+        {t('subscription.sheet.done.body')}
+      </p>
+    );
+  }
+  return (
+    <>
+      {kept && (
+        <img
+          className="dress-window"
+          src={kept.picture.picture}
+          width={kept.picture.width}
+          height={kept.picture.height}
+          alt={t('dress.over.yours')}
+          draggable={false}
+        />
+      )}
+      <p className="dress-lead">
+        {t('dress.ending.body', {
+          date: plusDate(trial.active.endsAt, locale),
+        })}
+      </p>
+      <PlusPay plus={plus} checkout={checkout} label={t('dress.ending.keep')} />
+    </>
+  );
+}
+
+/** The panel's body for where it is open. */
+function Body({ view }: { view: TDressView }) {
+  const plus = usePlusSubscription();
+  const subject = useDressSubject('item' in view ? view.item : undefined);
+  const { t } = useTranslation();
+  if (view.step === 'ending') {
+    return plus ? (
+      <SaleFrom place="dress-ending">
+        <Ending plus={plus} />
+      </SaleFrom>
+    ) : null;
+  }
+  if (view.step === 'item' && subject) {
+    return (
+      <SaleFrom place="dress" item={subject.store}>
+        <DressItem key={subject.store} subject={subject} />
+      </SaleFrom>
+    );
+  }
+  if (view.step === 'week') {
+    return (
+      <>
+        <WeekLead name={subject?.name} />
+        <h3 className="dress-heading">{t('dress.more.title')}</h3>
+        <SaleFrom place="dress">
+          <DressShelves themesLast />
+        </SaleFrom>
+      </>
+    );
+  }
+  return (
+    <SaleFrom place="dress">
+      <Shelves />
+    </SaleFrom>
+  );
+}
+
+function WeekLead({ name }: { name: string | undefined }) {
+  const { t, locale } = useTranslation();
+  const trial = usePlusTrial();
+  return (
+    <p className="dress-lead">
+      {name && `${t('dress.wearing', { name })} `}
+      {trial?.active &&
+        t('subscription.trial.startedBody', {
+          date: plusDate(trial.active.endsAt, locale),
+        })}
+    </p>
+  );
+}
+
+const useTitle = (view: TDressView): string => {
+  const { t } = useTranslation();
+  const trial = usePlusTrial();
+  const subject = useDressSubject(view.step === 'item' ? view.item : undefined);
+  switch (view.step) {
+    case 'item':
+      return subject?.name ?? t('dress.title');
+    case 'week':
+      return trial?.active
+        ? t('subscription.trial.startedTitle')
+        : t('dress.title');
+    case 'ending':
+      return trial?.active && trial.active.daysLeft > 1
+        ? t('dress.ending.title', { count: trial.active.daysLeft })
+        : t('dress.ending.today');
+    default:
+      return t('dress.title');
+  }
+};
+
+/** The title and the way out, in the panel's own head beside its fold key. */
+export function DressHead({ view }: { view: TDressView }) {
+  const { t } = useTranslation();
+  const title = useTitle(view);
+  return (
+    <div className="dress-head">
+      {view.step === 'item' && (
+        <button
+          type="button"
+          className="dress-head__key"
+          aria-label={t('dress.others')}
+          title={t('dress.others')}
+          onClick={() => openDress({ step: 'shelf' })}
+        >
+          <Glyph name="chevron-left" />
+        </button>
+      )}
+      <h3 className="dress-head__title" title={title}>
+        {title}
+      </h3>
+      <button
+        type="button"
+        className="dress-head__key"
+        aria-label={t('support.close')}
+        title={t('support.close')}
+        onClick={closeDress}
+      >
+        <Glyph name="close" />
+      </button>
+    </div>
+  );
+}
+
+/**
+ * "Dress your FluidEQ", in the sound panel (`dressView.ts`): over the panel's
+ * own content, which stays mounted and awake under it.
+ */
+export default function DressPanel({ isShown }: { isShown: boolean }) {
+  const { t } = useTranslation();
+  const view = useDressView();
+  if (!view) {
+    return null;
+  }
+  return (
+    <section
+      // Each step opens at its top, not where the last one was scrolled to.
+      key={view.step === 'item' ? JSON.stringify(view.item) : view.step}
+      className="dress-panel"
+      aria-label={t('dress.title')}
+      inert={!isShown}
+    >
+      <Body view={view} />
+    </section>
+  );
+}

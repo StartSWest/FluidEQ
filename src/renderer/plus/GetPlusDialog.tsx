@@ -8,11 +8,7 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { SCENE_PRICE_CREDITS } from 'common/sceneStore';
 import { sceneItem } from 'common/storeSteps';
-import type {
-  ILibraryPlan,
-  ISubscriptionState,
-  TLibraryPlanId,
-} from 'common/subscription';
+import type { ISubscriptionState, TLibraryPlanId } from 'common/subscription';
 import type { IGalleryScene } from 'common/plusGallery';
 import DialogFrame from '../components/DialogFrame';
 import Glyph from '../community/Glyph';
@@ -22,16 +18,11 @@ import { creditsText } from './credits';
 import { openPlusPlace } from './plusNavigation';
 import { requestPlusTab } from './plusTabRequest';
 import PlusShowcase from './PlusShowcase';
+import PlanRows from './PlanRows';
 import PlusConfirming from './PlusConfirming';
 import PlusMark from './PlusMark';
 import { holdPlusSheet, usePlusSubscription } from './plusSubscriptionStore';
-import {
-  planName,
-  planNote,
-  planPriceText,
-  planSaving,
-  plusDate,
-} from './plusWords';
+import { planPriceText, plusDate } from './plusWords';
 import BuySceneDialog from './BuySceneDialog';
 import { addGalleryScene } from './galleryActions';
 import { noteStoreStep } from './saleFrom';
@@ -80,67 +71,6 @@ function PlusOrCredits() {
         </div>
       </div>
     </section>
-  );
-}
-
-interface IPlanRowsProps {
-  plans: readonly ILibraryPlan[];
-  selected: TLibraryPlanId | undefined;
-  onSelect: (plan: TLibraryPlanId) => void;
-  disabled: boolean;
-  labelledBy: string;
-}
-
-/**
- * The plans on sale, side by side as cards (Ivan, 2026-12-16, "B
- * escaparate"): the name and the year's saving, the price large, what it
- * comes to, and a tick on the one chosen. Still a radio group, one press each.
- */
-function PlanRows({
-  plans,
-  selected,
-  onSelect,
-  disabled,
-  labelledBy,
-}: IPlanRowsProps) {
-  const { t, locale } = useTranslation();
-  return (
-    <div className="plus-plans" role="radiogroup" aria-labelledby={labelledBy}>
-      {plans.map((plan) => {
-        const id = `plus-plan-${plan.id}`;
-        const saving = planSaving(t, plans, plan);
-        const chosen = selected === plan.id;
-        return (
-          <label
-            key={plan.id}
-            className={`plus-plan${chosen ? ' is-chosen' : ''}`}
-            htmlFor={id}
-          >
-            <input
-              id={id}
-              className="plus-plan__input"
-              type="radio"
-              name="plus-plan"
-              value={plan.id}
-              checked={chosen}
-              disabled={disabled}
-              onChange={() => onSelect(plan.id)}
-            />
-            <span className="plus-plan__top">
-              <span className="plus-plan__name">{planName(t, plan.id)}</span>
-              {saving && <span className="plus-plan__save">{saving}</span>}
-            </span>
-            <span className="plus-plan__price">
-              {planPriceText(t, plan, locale)}
-            </span>
-            <span className="plus-plan__note">{planNote(t, plan, locale)}</span>
-            <span className="plus-plan__tick" aria-hidden="true">
-              <Glyph name="check" />
-            </span>
-          </label>
-        );
-      })}
-    </div>
   );
 }
 

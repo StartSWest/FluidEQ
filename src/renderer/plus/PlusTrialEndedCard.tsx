@@ -10,7 +10,7 @@ import SaleFrom from './saleFrom';
  * The week with no card has ended, said once over the gallery
  * (`PlusTrialEnded`), as `PlusLapseCard` says a Plus that stopped. Nothing
  * while the account has Plus: subscribing is not an ending. Every other tab
- * is told by `PlusTrialEndedNotice`, which stands down while this is up.
+ * is told by `WeekOver`, which stands down while this is up.
  */
 export default function PlusTrialEndedCard() {
   const plus = usePlusSubscription();

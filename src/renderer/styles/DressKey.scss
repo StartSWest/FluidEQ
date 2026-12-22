@@ -1,0 +1,273 @@
+/* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
+
+@use 'buttonFaces' as *;
+@use 'color' as *;
+@use 'constant' as *;
+@use 'motion' as *;
+@use 'theme' as *;
+
+// "DRESS YOUR FLUIDEQ" (`DressKey.tsx`), in the head of the sound panel.
+//
+// Its edge calls and nothing else does (Ivan, 2026-12-21: "no pongas el color
+// completo solo un border llamativo"): a ring in the window's own rainbow
+// (`Rainbow.scss`), the colours of the theme or the scene it wears, "no ese
+// LGBT", with a light running round it.
+//
+// THE RING IS TURNED, NEVER REPAINTED. Somebody without Plus has it on screen
+// for as long as FluidEQ is open, and an edge painted again on every frame is
+// the main thread's to pay, 240 times a second on a fast display
+// (`rainbow-drift` was, 2026-11-16). So a square of colour turns behind the
+// key's own face and only its rim shows past it: `rotate` and `opacity` alone
+// are animated here, which the compositor does by itself.
+@keyframes dress-turn {
+  to {
+    rotate: 1turn;
+  }
+}
+
+$dress-ring: 2.5px;
+$dress-key-height: 36px;
+
+.dress-key {
+  --dress-face: #{$surface-block};
+  // The light on the ring: the window's own light ink, and on a white window,
+  // where that ink is black, its accent.
+  --dress-light: #{$text-primary};
+
+  position: relative;
+  z-index: 0;
+  display: flex;
+  overflow: hidden;
+  min-width: 0;
+  height: $dress-key-height;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  // Centred on the fold key beside it, which stands 32px tall.
+  margin: calc((#{$sound-pane-fold} - #{$dress-key-height}) / 2) 6px 0 6px;
+  padding: 0 5px 0 11px;
+  border: 0;
+  border-radius: $radius-s;
+  background: none;
+  color: $text-primary;
+  font: inherit;
+  font-size: $text-lead;
+  font-weight: $weight-bold;
+  text-align: start;
+  cursor: pointer;
+
+  &::before,
+  &::after {
+    position: absolute;
+    content: '';
+    pointer-events: none;
+  }
+
+  // The colours, as wide as the key is long whichever way it stands.
+  &::before {
+    z-index: -2;
+    top: 50%;
+    left: 50%;
+    width: 360px;
+    height: 360px;
+    margin: -180px 0 0 -180px;
+    background:
+      conic-gradient(
+        transparent 0.72turn,
+        color-mix(in srgb, var(--dress-light) 85%, transparent) 0.94turn,
+        var(--dress-light) 0.97turn,
+        transparent 1turn
+      ),
+      conic-gradient(var(--rainbow-stops));
+    animation: dress-turn 4s linear infinite;
+  }
+
+  // The key's own face over them, all but the rim.
+  &::after {
+    z-index: -1;
+    inset: $dress-ring;
+    border-radius: calc(#{$radius-s} - #{$dress-ring});
+    // On the floor's own colour: a theme's block can be let through, and the
+    // turning colours must not be.
+    background: $surface-base
+      linear-gradient(var(--dress-face), var(--dress-face));
+  }
+
+  :root[data-window-ink='dark'] & {
+    --dress-light: #{$secondary-default};
+  }
+
+  &:hover {
+    --dress-face: color-mix(
+      in srgb,
+      #{$secondary-default} 16%,
+      #{$surface-block}
+    );
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+.dress-key__hanger {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+}
+
+.dress-key__words {
+  overflow: hidden;
+  min-width: 0;
+  flex: 1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dress-key__looks {
+  display: flex;
+  flex: none;
+  align-items: center;
+
+  > img {
+    width: 22px;
+    height: 22px;
+    margin-left: -5px;
+    border: 2px solid $surface-block;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+}
+
+// The knob in front, a size larger: it goes through four looks, each
+// fading in over the last.
+.dress-key__knob {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  margin-left: -8px;
+  overflow: hidden;
+  border: 1.5px solid $surface-block;
+  border-radius: 50%;
+  box-sizing: content-box;
+
+  img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    animation: dress-knob 12s linear infinite both;
+
+    @for $at from 1 through 4 {
+      &:nth-child(#{$at}) {
+        animation-delay: ($at - 1) * 3s - 1.5s;
+      }
+    }
+  }
+}
+
+@keyframes dress-knob {
+  0% {
+    opacity: 0;
+  }
+
+  4%,
+  25% {
+    opacity: 1;
+  }
+
+  29%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.dress-key__window {
+  width: 44px;
+  height: 27px;
+  flex: none;
+  border-radius: $radius-xs;
+  object-fit: cover;
+}
+
+// Folded, the panel leaves its rail: the key stands upright in it, under the
+// fold key, over the strip the panel's hidden content leaves empty.
+.right-content:not(.is-shown) .dress-key {
+  position: absolute;
+  top: calc(13px + #{$sound-pane-fold} + 10px);
+  left: $sound-pane-fold-inset;
+  width: $sound-pane-fold;
+  height: auto;
+  flex-direction: column;
+  margin: 0;
+  padding: 9px 0 5px;
+
+  .dress-key__words {
+    max-height: 60vh;
+    flex: none;
+    writing-mode: vertical-rl;
+  }
+
+  .dress-key__looks {
+    flex-direction: column;
+
+    > img {
+      width: 20px;
+      height: 20px;
+      margin: -4px 0 0;
+    }
+  }
+
+  .dress-key__knob {
+    width: 22px;
+    height: 22px;
+    margin: -6px 0 0;
+  }
+
+  .dress-key__window {
+    width: 26px;
+    height: 17px;
+  }
+}
+
+// Over a full-screen picture the closed panel draws nothing, nor does this.
+.app-workspace.is-app-full
+  > .right-content:not(.is-open):not(.is-sliding)
+  .dress-key {
+  display: none;
+}
+
+@mixin dress-key-still {
+  &::before,
+  .dress-key__knob img {
+    animation: none;
+  }
+
+  .dress-key__knob img + img {
+    display: none;
+  }
+}
+
+.dress-key {
+  @media (prefers-reduced-motion: reduce) {
+    @include dress-key-still;
+  }
+
+  :root[data-motion='reduced'] & {
+    @include dress-key-still;
+  }
+
+  :root[data-window-hidden] & {
+    &::before,
+    .dress-key__knob img {
+      animation-play-state: paused;
+    }
+  }
+}

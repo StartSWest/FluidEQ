@@ -110,7 +110,8 @@ export const HOUR_MS = 60 * 60 * 1000;
 export const DAY_MS = 24 * HOUR_MS;
 
 /** The reminder shows in the trial's last two days (its days 6 and 7). */
-export const REMINDER_BEFORE_MS = 2 * DAY_MS;
+export const REMINDER_DAYS = 2;
+export const REMINDER_BEFORE_MS = REMINDER_DAYS * DAY_MS;
 /** "Your trial ended" is shown for this long after the end, if not put away. */
 export const ENDED_SHOWN_FOR_MS = 14 * DAY_MS;
 

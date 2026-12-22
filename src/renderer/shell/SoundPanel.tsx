@@ -17,11 +17,21 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-import { Activity, type ComponentProps, type RefObject, useRef } from 'react';
+import {
+  Activity,
+  type ComponentProps,
+  type RefObject,
+  useEffect,
+  useRef,
+} from 'react';
 import type { TAudioEngine } from 'common/audioEngine';
 import { OFFICIAL_SITE_URL } from 'common/branding';
 import DriverPicker from '../components/DriverPicker';
 import EqModeCard from '../components/eqMode/EqModeCard';
+import DressKey from '../dress/DressKey';
+import DressPanel, { DressHead } from '../dress/DressPanel';
+import DressPreview from '../dress/DressPreview';
+import { useDressView } from '../dress/dressView';
 import DeviceProfiles from '../DeviceProfiles';
 import ExtraOutputs from '../ExtraOutputs';
 import MenuIcon from '../icons/MenuIcon';
@@ -74,12 +84,25 @@ const SoundPanel = ({
 }: ISoundPanelProps) => {
   const { t } = useTranslation();
   const scrollRef = useRef<HTMLDivElement>(null);
+  const dress = useDressView();
+  const isDressing = dress !== undefined;
+  // Opened from the rail, or from elsewhere in the window: the panel comes
+  // out with it. Folding the panel afterwards is the listener's own press.
+  const showRef = useRef({ isShown, onToggle });
+  showRef.current = { isShown, onToggle };
+  useEffect(() => {
+    if (isDressing && !showRef.current.isShown) {
+      showRef.current.onToggle();
+    }
+  }, [isDressing]);
   return (
     <div
       className={`right-content${isDrawerOpen ? ' is-open' : ''}${
         isShown ? ' is-shown' : ''
-      }${isSliding ? ' is-sliding' : ''}`}
+      }${isSliding ? ' is-sliding' : ''}${isDressing ? ' is-dressing' : ''}`}
     >
+      {/* The look the panel is open on, over the page beside it. */}
+      {isShown && <DressPreview />}
       <div className="right-content__panel" ref={panelRef}>
         {/* The panel's own button, at its top left, where the rail keeps
             it when the panel is folded (Ivan, 2026-09-27: "remove that
@@ -105,8 +128,17 @@ const SoundPanel = ({
               />
             </svg>
           </button>
+          {/* The rest of this row was empty: the way into Plus's looks, for
+              somebody without Plus alone (`useDressKey`). */}
+          <DressKey />
+          {dress && isShown && <DressHead view={dress} />}
         </div>
-        <div ref={scrollRef} className="right-content__scroll" inert={!isShown}>
+        <DressPanel isShown={isShown} />
+        <div
+          ref={scrollRef}
+          className="right-content__scroll"
+          inert={!isShown || isDressing}
+        >
           {/* The EQ mode menu, pinned beside the graph it changes: first,
               because it is the one card here that belongs to the page beside
               it. Only on the EQ page (`eqModePin.ts`). */}
@@ -150,7 +182,10 @@ const SoundPanel = ({
             <DriverPicker />
           </Activity>
         </div>
-        <footer className="right-content__footer" inert={!isShown}>
+        <footer
+          className="right-content__footer"
+          inert={!isShown || isDressing}
+        >
           <a
             className="right-content__site"
             href={OFFICIAL_SITE_URL}

@@ -76,6 +76,7 @@ import lyricsHandoff from './lyricsHandoff';
 import engineUpdate from './engineUpdate';
 import lighting from './lighting';
 import lookStore from './lookStore';
+import dress from './dress';
 import fluidWallpapers from './fluidWallpapers';
 import bugReport from './bugReport';
 import review from './review';
@@ -158,6 +159,7 @@ const fr: Partial<Dictionary> = {
   ...engineUpdate,
   ...lighting,
   ...lookStore,
+  ...dress,
   ...fluidWallpapers,
   ...bugReport,
   ...review,

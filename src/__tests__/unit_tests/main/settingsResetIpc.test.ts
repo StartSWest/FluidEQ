@@ -302,6 +302,9 @@ const KEPT_FILES = [
   // The looks last reported as worn, per account (`wornLooksSent.ts`): what
   // the server was told, so a launch tells it nothing twice.
   'worn-looks-sent.json',
+  // The window dressed in the free week, as a picture for the question asked
+  // when the week ends (`common/weekWindow.ts`): theirs, not a setting.
+  'week-window.json',
   // The default theme's newest version (`defaultLook.ts`): the app's own
   // base brought up to date, no choice of anybody's.
   'default-look.json',

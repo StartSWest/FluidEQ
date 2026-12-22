@@ -68,10 +68,16 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   computer. A theme you chose, or a window you left bare, stays as it is.
 - **The pet in a full HD window.** She now has her place in the title bar of
   a 1920-pixel window in most languages.
+- **Dress your FluidEQ.** Without Plus, a new button at the top of the sound
+  panel opens Plus's window themes, graph styles, scenes and knobs right
+  there. Pick one to see it large, and start your free week with it already
+  on: 7 days, no card.
 - **The free week, clearly.** "Free for 7 days, no card" is a bold tag right
   by the button, on Plus's offer and on its page in What's New. When the
-  week ends, FluidEQ says so once, on whichever tab you open, and asks what
-  kept you from Plus.
+  week ends, nothing is charged, and FluidEQ asks once, on whichever tab you
+  open, whether you want to keep your window: the one you dressed beside the
+  one you have now. Say yes and it comes back as you left it. The picture of
+  your window stays on your computer.
 - **Getting Plus says so.** Once you have Plus, or your free week starts, the
   window stays to tell you it is on and takes you to the scenes, and in a
   narrow window the plans are shown whole.

@@ -61,6 +61,9 @@ export const SALE_PLACES = [
   /** The free week ended: the card in Scenes, and the notice on opening. */
   'trial-ended',
   'trial-ended-notice',
+  /** "Dress your FluidEQ": its shelf, and the week's last days in it. */
+  'dress',
+  'dress-ending',
   /** Plus ended: the card with the scenes that stopped. */
   'plus-ended',
   'whats-new',

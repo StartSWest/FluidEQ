@@ -74,7 +74,7 @@ export type TNoticeClaim =
   | 'memberNotice'
   /** Desktop backgrounds moved to FluidWallpapers, said once (`DesktopMovedNotice`). */
   | 'desktopMoved'
-  /** The free week has ended, and what kept them from Plus (`PlusTrialEndedNotice`). */
+  /** The free week has ended, and whether to go on with Plus (`WeekOver`). */
   | 'trialEnded'
   /** The starter credits offered to a new member (`StarterWelcome`). */
   | 'starterWelcome'

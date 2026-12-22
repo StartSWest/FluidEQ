@@ -1,0 +1,89 @@
+/* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
+
+import { parseMemberLookId } from 'common/memberScenes';
+import { isPremiumLookId } from 'common/scenePacks';
+import type { IWornChoices } from '../store/wornLooksReport';
+import {
+  isBundledLook,
+  isLookStorePlusMember,
+  ownedLookPack,
+} from '../store/lookStoreState';
+import { wearInstrument } from '../store/wornInstruments';
+import { wearRackSkin, wearWindowTheme } from '../store/wornLooks';
+import { isPackChoice, packIdOf } from '../utils/controlPack';
+import { chooseGraphLook } from '../utils/graphStyle';
+import { KNOB_DESIGNS, setKnobDesignInBothWindows } from '../utils/knobDesign';
+import {
+  setSliderHandleInBothWindows,
+  SLIDER_HANDLES,
+} from '../utils/sliderHandle';
+import { isStoreLookId, STORE_LOOK_PREFIX } from '../utils/storeGraphLooks';
+import { getThemeShadeSide, setThemeShadeSide } from '../utils/theme';
+
+/** A kept choice as the window's own setters take it: a pack's, or one of the app's names. */
+const choiceOf = <T extends string>(names: readonly T[], kept: string) =>
+  isPackChoice(kept) ? kept : names.find((name) => name === kept);
+
+/** A scene of the gallery, FluidEQ's own or a member's. */
+export const isSceneLook = (lookId: string): boolean =>
+  isPremiumLookId(lookId) || parseMemberLookId(lookId) !== undefined;
+
+/** The Store looks an outfit wears, each once. */
+export const packsOfOutfit = (worn: IWornChoices): string[] => [
+  ...new Set(
+    [
+      worn.theme,
+      worn.rack,
+      worn.wave,
+      worn.meter,
+      packIdOf(worn.slider),
+      packIdOf(worn.knob),
+      isStoreLookId(worn.graph)
+        ? worn.graph.slice(STORE_LOOK_PREFIX.length)
+        : undefined,
+    ].filter((id): id is string => id !== undefined),
+  ),
+];
+
+/**
+ * Whether the window wears anything Plus brings: a look that does not come
+ * with the app, or a scene. A window in FluidEQ's own looks is nothing to
+ * miss, and the week's question shows none.
+ */
+export const isDressed = (worn: IWornChoices): boolean =>
+  isLookStorePlusMember() &&
+  (packsOfOutfit(worn).some(
+    (id) => ownedLookPack(id) !== undefined && !isBundledLook(id),
+  ) ||
+    isSceneLook(worn.graph));
+
+/**
+ * Puts an outfit back on, once its looks are on this computer: the theme
+ * first, which sets every part it brings, then each part as it was, in the
+ * same step the theme goes on in (`setThemeShadeSide`), so a knob chosen over
+ * the theme's is the one that stays. A scene that could not come leaves the
+ * graph as the theme draws it.
+ */
+export const wearOutfit = (worn: IWornChoices, isGraphHere: boolean) => {
+  const slider = choiceOf(SLIDER_HANDLES, worn.slider);
+  const knob = choiceOf(KNOB_DESIGNS, worn.knob);
+  if (worn.theme !== undefined) {
+    wearWindowTheme(worn.theme);
+  }
+  setThemeShadeSide(getThemeShadeSide(), {
+    alongside: () => {
+      wearRackSkin(worn.rack);
+      wearInstrument('wave', worn.wave);
+      wearInstrument('meter', worn.meter);
+      if (slider) {
+        setSliderHandleInBothWindows(slider);
+      }
+      if (knob) {
+        setKnobDesignInBothWindows(knob);
+      }
+      if (isGraphHere) {
+        chooseGraphLook(worn.graph);
+      }
+    },
+  });
+};

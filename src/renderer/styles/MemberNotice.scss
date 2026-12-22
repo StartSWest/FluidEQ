@@ -10,7 +10,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // sheet, not from `cascade.ts`: every look's still is held to that list, and a
 // sheet no look draws with would call for all 101 to be drawn again
 // (`ThemeFloats.scss` carries the ornaments' for the same reason).
-@use 'PlusTrialEndedNotice';
 
 // In the notices' stack (`NoticeDock.scss`), which places it and holds it
 // under the titlebar; it waits its turn with the other account notices

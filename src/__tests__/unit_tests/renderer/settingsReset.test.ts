@@ -152,6 +152,9 @@ const KEPT = [
   // The Store's looks already told as new (`NewLookNotice.tsx`), and whether
   // this run told one: a reset is no reason to announce every look again.
   'fluideq.store.looksTold',
+  // What the window wore in the free week (`dress/weekOutfit.ts`), to put it
+  // back on if they go on with Plus: theirs, not a setting.
+  'fluideq.weekOutfit',
   'fluideq.store.lookToldThisRun',
   // When the gallery was last opened, which the look picker counts new
   // scenes from: a reset is not a reason to call the whole gallery new.

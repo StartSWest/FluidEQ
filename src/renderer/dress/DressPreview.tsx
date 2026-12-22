@@ -1,0 +1,72 @@
+/* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
+
+import { useEffect } from 'react';
+import { createPortal } from 'react-dom';
+import { ScenePicture } from '../plus/GalleryParts';
+import useShownPreviews from '../store/lookPictureSide';
+import { LookPicture } from '../store/LookParts';
+import type { ILookListing } from '../../common/lookStore';
+import { useTranslation } from '../utils/I18nContext';
+import { useDressSubject } from './dressSubject';
+import { openDress, useDressView } from './dressView';
+
+function LookShot({ look }: { look: ILookListing }) {
+  const [picture] = useShownPreviews(look);
+  return <LookPicture pack={look.id} preview={picture} />;
+}
+
+/**
+ * The look the panel is open on, large over the page beside it: its own Store
+ * picture, since the look itself reaches this computer only once it is the
+ * account's. A press beside it, or Escape, goes back to the looks.
+ */
+export default function DressPreview() {
+  const { t } = useTranslation();
+  const view = useDressView();
+  const item = view?.step === 'item' ? view.item : undefined;
+  const subject = useDressSubject(item);
+  const isUp = subject !== undefined;
+  useEffect(() => {
+    if (!isUp) {
+      return undefined;
+    }
+    const onKeyDown = (event: KeyboardEvent) => {
+      // A dialog over it answers its own Escape first.
+      if (
+        event.key === 'Escape' &&
+        document.querySelector('[aria-modal="true"]') === null
+      ) {
+        openDress({ step: 'shelf' });
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isUp]);
+  if (!subject) {
+    return null;
+  }
+  // On the body: the panel's own column holds a fixed box to itself, and this
+  // stands over the page beside it.
+  return createPortal(
+    <div className="dress-preview">
+      <button
+        type="button"
+        className="dress-preview__ground"
+        aria-label={t('dress.others')}
+        tabIndex={-1}
+        onClick={() => openDress({ step: 'shelf' })}
+      />
+      <figure
+        className={`dress-preview__figure dress-preview__figure--${subject.look?.kind ?? 'scene'}`}
+      >
+        <figcaption>{t('dress.preview', { name: subject.name })}</figcaption>
+        {subject.look ? (
+          <LookShot look={subject.look} />
+        ) : (
+          <ScenePicture scene={subject.scene} />
+        )}
+      </figure>
+    </div>,
+    document.body,
+  );
+}
