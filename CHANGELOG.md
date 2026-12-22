@@ -37,6 +37,20 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   too and frees its memory. Your next message picks the conversation up
   where it was.
 
+#### Nothing of yours lost
+
+- **A song's tags.** Changing one tag of some WAV and MP3 files could join two
+  artists into one and cut a whole date to its year. Only what you change
+  changes now.
+- **A song's name.** Renaming a song never writes over another song's file.
+- **Your playlists** are left alone when another program is using their file
+  as FluidEQ opens.
+- **A tuning damaged by a power cut** comes back as you last saved it, instead
+  of opening flat.
+- **Karaoke Maker.** A project opened over a song belongs to that song from
+  then on and never replaces another one's work, and opening a project or a
+  lyrics file can be undone.
+
 #### Window and small things
 
 - **Karaoke Maker scrolls smoothly** through a song, and its buttons stay
@@ -91,6 +105,8 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
 - **Getting Plus says so.** Once you have Plus, or your free week starts, the
   window stays to tell you it is on and takes you to the scenes, and in a
   narrow window the plans are shown whole.
+- **Paying during the free week** says that the payment is being confirmed
+  until it is.
 
 #### Studio
 
@@ -100,6 +116,10 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   Studio says it has changes until you publish them, also after you open
   another scene or start FluidEQ again. Put the setting back, and it reads
   Published again.
+- **What you make stays.** Code typed and not saved is still there after
+  another tab, Undo and all; the last save you ask for is always the one
+  that is kept; and a project's files are never left empty, even if the
+  computer turns off as they are saved.
 - **A reviewer's suggestion.** A scene approved with an idea for its next
   version shows it in the Studio and in Your scenes.
 - **The Studio lists FluidEQ's own projects.** FluidWallpapers' stay in its own
