@@ -1,5 +1,6 @@
 import fs from 'fs';
 import path from 'path';
+import { leavesForNetwork } from '../networkPath';
 import type {
   IProjectList,
   IStoredProject,
@@ -51,7 +52,13 @@ export const findAgentProject = (
   const found =
     folder === undefined
       ? list.projects.find((project) => project.id === list.active)
-      : list.projects.find((project) => sameFolder(project.folder, folder));
+      : list.projects.find(
+          (project) =>
+            // The caller's words: a share none of the projects is on is
+            // never asked about (`networkPath.ts`).
+            !leavesForNetwork(project.folder, folder) &&
+            sameFolder(project.folder, folder),
+        );
   if (!found) {
     return {
       ok: false,
