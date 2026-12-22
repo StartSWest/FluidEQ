@@ -351,7 +351,7 @@ $on-plate: ':root:not([data-rack-skin]) #{$on-page}';
 :root[data-theme-plate]
   #{$on-page}
   .dsp-rail-row.is-off
-  > .dsp-rail-tab:not(:disabled)
+  > .dsp-rail-tab:not(.is-out-of-reach)
   .dsp-rail-name {
   opacity: 0.82;
 }
@@ -359,7 +359,7 @@ $on-plate: ':root:not([data-rack-skin]) #{$on-page}';
 :root[data-theme-plate][data-window-ink='dark']
   #{$on-page}
   .dsp-rail-row.is-off
-  > .dsp-rail-tab:not(:disabled)
+  > .dsp-rail-tab:not(.is-out-of-reach)
   .dsp-rail-name {
   opacity: 1;
 }

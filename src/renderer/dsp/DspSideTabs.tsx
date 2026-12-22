@@ -25,7 +25,10 @@ interface IDspSideTabsProps {
   changed: readonly TDspSection[];
   /** A stage's own switch on its row: what the card's power switch does. */
   onToggle: (section: TDspSection) => void;
-  /** Root bypass disables filter pages, but never the playback transition. */
+  /**
+   * Root bypass puts the filters' controls out of reach, never the playback
+   * transition's. Their pages can always be opened.
+   */
   filtersDisabled: boolean;
   /**
    * The Curve and the headset correction, which are the main EQ's and play
@@ -92,11 +95,14 @@ const DspSideTabs = ({
         <button
           type="button"
           data-dsp-section={id}
+          // Quiet while its stage is out of reach, and still a way to it: a
+          // page is looked at with the rack off too (Ivan, 2026-12-22: "I
+          // should be able to click any disabled filter in the disabled full
+          // dsp"). What is on it stays out of reach (`DspPanel`).
           className={`dsp-rail-tab${id === active ? ' is-active' : ''}${
             enabled[id] ? ' is-on' : ''
-          }`}
+          }${disabled ? ' is-out-of-reach' : ''}`}
           aria-current={id === active ? 'true' : undefined}
-          disabled={disabled}
           // The name is hidden by CSS on a narrow window, so the button would
           // be left with nothing an assistive reader could announce.
           title={t(labelKey)}

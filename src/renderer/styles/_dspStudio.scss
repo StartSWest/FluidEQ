@@ -183,7 +183,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // 2026-11-25: "a full band with the toggle inside"). The button inside keeps
 // the chosen ink and glyph and gives its background up to the row; pointed
 // at, the row lifts as one too, so the lift and the band end at the same
-// place. Not a row out of reach, which answers the pointer with nothing.
+// place. A row whose stage is out of reach too: its page still opens.
 :is(.dsp-studio, .gaming-lab, .mic-page) .dsp-rail-row {
   border-radius: 0;
 
@@ -191,7 +191,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
     background: none;
   }
 
-  &:hover:has(> .dsp-rail-tab:not(:disabled)) {
+  &:hover {
     background: $fill-hover;
   }
 
