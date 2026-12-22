@@ -9,6 +9,11 @@ import {
   isUprightEdge,
   type IOrnament,
 } from '../common/lookPackOrnaments';
+import type {
+  IPlayerPiece,
+  TPlayerPieceName,
+  TPlayerPieces,
+} from '../common/lookPackPlayer';
 
 /** The strips that stand along the window, one on each side of it that has something. */
 export const OUTSIDE_SIDES = ['top', 'foot', 'left', 'right'] as const;
@@ -21,6 +26,20 @@ export type TOutsideSide = (typeof OUTSIDE_SIDES)[number];
  */
 export const OUTSIDE_REACH = 64;
 export const OUTSIDE_OVER = 32;
+
+/** Which piece round the compact player stands on which side of it. */
+const PIECE_ON: Partial<Record<TOutsideSide, TPlayerPieceName>> = {
+  top: 'crown',
+  foot: 'plinth',
+};
+
+export const pieceOn = (
+  pieces: TPlayerPieces,
+  side: TOutsideSide,
+): IPlayerPiece | undefined => {
+  const name = PIECE_ON[side];
+  return name && pieces[name];
+};
 
 export interface IBox {
   x: number;
@@ -111,3 +130,41 @@ export const outsideOrnamentsCss = (
         ];
       }),
   ].join('\n');
+
+/**
+ * How far a piece lies over the player's edge, px: at a scale like 125% the
+ * two windows' edges round apart, and the desktop showed through as a hair
+ * between the player and what stands on it.
+ */
+const PIECE_LAP = 1;
+
+/**
+ * The sheet a strip is drawn by while the window is the compact player: one
+ * picture as wide as it, and over a crown the light behind its glass, as
+ * bright as `lightCss` says.
+ */
+export const playerPieceCss = (
+  { picture, light, height, past = 0 }: IPlayerPiece,
+  pictures: Record<string, string>,
+  side: TOutsideSide,
+  zoom: number,
+): string => {
+  const across = OUTSIDE_REACH - past;
+  const edge = side === 'top' ? 'bottom' : 'top';
+  const drawn = (name: string, layer: number, more = '') =>
+    `i:nth-of-type(1) b:nth-of-type(${layer}) { display: block; background: url("${pictures[name]}") 0 0 / 100% 100% no-repeat;${more} }`;
+  return [
+    `html { zoom: ${zoom}; }`,
+    `i:nth-of-type(1) { display: block; left: ${across}px; right: ${across}px; height: ${height}px; ${edge}: ${OUTSIDE_OVER - PIECE_LAP}px; }`,
+    drawn(picture, 1),
+    ...(light === undefined
+      ? []
+      : [
+          drawn(light, 2, ' animation: none; opacity: var(--player-light, 0);'),
+        ]),
+  ].join('\n');
+};
+
+/** How bright a crown's light is, on its own so the pictures are not written again. */
+export const lightCss = (level: number): string =>
+  `:root { --player-light: ${level}; }`;

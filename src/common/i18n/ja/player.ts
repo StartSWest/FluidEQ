@@ -12,6 +12,7 @@ export default {
   'player.menu.openIn': 'フル表示で開く',
   'player.menu.alwaysOnTop': '常に手前に表示',
   'player.menu.showPet': 'ペットを表示',
+  'player.menu.pieces': 'テーマの上飾りと台座',
   'player.menu.fold': '1 行にたたむ',
   'player.unfold': '展開',
   'player.switch.name': 'コンパクトプレーヤー',

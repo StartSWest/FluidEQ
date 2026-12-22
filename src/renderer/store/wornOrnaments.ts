@@ -13,6 +13,7 @@ import {
   type IOrnament,
   type IPetAccessory,
 } from '../../common/lookPackOrnaments';
+import type { TPlayerPieces } from '../../common/lookPackPlayer';
 import { takePackPictures } from './packPictureUrls';
 
 /**
@@ -33,10 +34,13 @@ export interface IPetWear extends IPetAccessory {
   image: HTMLImageElement;
 }
 
-/** What main draws outside the window: the ornaments and their pictures' data. */
+/** What main draws outside the window: each with its own pictures' data. */
 export interface IOutsideWear {
   ornaments: IOrnament[];
   pictures: Record<string, string>;
+  /** Round the compact player, from another pack at Christmas (`seasonLights.ts`). */
+  player: TPlayerPieces;
+  playerPictures: Record<string, string>;
 }
 
 interface IWornOrnaments {
@@ -48,7 +52,7 @@ interface IWornOrnaments {
 }
 
 const NONE: IWornOrnaments = {
-  outside: { ornaments: [], pictures: {} },
+  outside: { ornaments: [], pictures: {}, player: {}, playerPictures: {} },
   window: [],
   graph: [],
   dialog: [],
@@ -76,45 +80,68 @@ const withAddresses = (
     lightUrls: (ornament.lights ?? []).map((name) => urls[name]),
   }));
 
+const picturesOf = (
+  pack: ILookPack | undefined,
+  names: readonly string[],
+): Record<string, string> =>
+  pack
+    ? Object.fromEntries(names.map((name) => [name, pack.pictures[name]]))
+    : {};
+
 const outsideWear = (
-  pack: ILookPack,
+  pack: ILookPack | undefined,
   ornaments: readonly IOrnament[],
+  pieces: ILookPack | undefined,
 ): IOutsideWear => {
   const outside = ornaments.filter(isOutsideOrnament);
-  const names = outside.flatMap(({ picture, lights = [] }) => [
-    picture,
-    ...lights,
-  ]);
+  const player = pieces?.theme?.player ?? {};
   return {
     ornaments: outside,
-    pictures: Object.fromEntries(
-      names.map((name) => [name, pack.pictures[name]]),
+    pictures: picturesOf(
+      pack,
+      outside.flatMap(({ picture, lights = [] }) => [picture, ...lights]),
+    ),
+    player,
+    playerPictures: picturesOf(
+      pieces,
+      Object.values(player).flatMap(({ picture, light }) =>
+        light === undefined ? [picture] : [picture, light],
+      ),
     ),
   };
 };
 
-export default function drawThemeOrnaments(pack: ILookPack | undefined) {
+const nameOf = (pack: ILookPack | undefined) =>
+  pack && `${pack.id}@${pack.version}`;
+
+/**
+ * Hangs what `pack` brings, and stands what `pieces` brings round the
+ * compact player: the worn theme's both, but at Christmas on the default
+ * theme, whose lights are the app's own.
+ */
+export default function drawThemeOrnaments(
+  pack: ILookPack | undefined,
+  pieces?: ILookPack,
+) {
   const { ornaments = [], pet } = pack?.theme ?? {};
-  const next =
-    pack && (ornaments.length > 0 || pet)
-      ? `${pack.id}@${pack.version}`
-      : undefined;
+  const hung = ornaments.length > 0 || pet ? pack : undefined;
+  const next = hung || pieces ? `${nameOf(hung)}+${nameOf(pieces)}` : undefined;
   if (next === drawn) {
     return;
   }
   drawn = next;
   const releaseLast = release;
   release = undefined;
-  if (!pack || next === undefined) {
-    show(NONE);
+  if (!hung) {
+    show({ ...NONE, outside: outsideWear(undefined, [], pieces) });
     releaseLast?.();
     return;
   }
-  const pictures = takePackPictures(pack);
+  const pictures = takePackPictures(hung);
   release = pictures.release;
   const placed = withAddresses(ornaments, pictures.urls);
   show({
-    outside: outsideWear(pack, ornaments),
+    outside: outsideWear(hung, ornaments, pieces),
     window: placed.filter(
       (ornament) =>
         !isDialogOrnament(ornament) &&

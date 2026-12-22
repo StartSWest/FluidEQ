@@ -15,6 +15,13 @@ import SceneDaylightSlider from '../graph/SceneDaylightSlider';
 import WindowBrightnessSlider from '../graph/WindowBrightnessSlider';
 import { useTranslation } from '../utils/I18nContext';
 import useIsSceneLook from '../utils/useIsSceneLook';
+import { ownedLookPack } from '../store/lookStoreState';
+import {
+  playerPiecesOf,
+  setPlayerPieces,
+  usePlayerPiecesWorn,
+} from '../store/playerPieces';
+import { useWornLooks } from '../store/wornLooks';
 import ThemeShowRow from '../themeShow/ThemeShowRow';
 import AnchoredMenu from '../widgets/AnchoredMenu';
 import Switch from '../widgets/Switch';
@@ -105,6 +112,37 @@ const PetPreference = () => {
           isDisabled={false}
           handleToggle={() => setPlayerPetShown(!isShown)}
           ariaLabel={t('player.menu.showPet')}
+        />
+      </span>
+    </div>
+  );
+};
+
+/**
+ * What the worn theme stands on the player and under it, on or off: there only
+ * with a theme that brings something, under the other things the player shows.
+ */
+const PiecesPreference = () => {
+  const { t } = useTranslation();
+  const isWorn = usePlayerPiecesWorn();
+  const { theme } = useWornLooks();
+  const id = useId();
+  if (!playerPiecesOf(ownedLookPack(theme))) {
+    return null;
+  }
+  return (
+    <div className="menu-preference">
+      <MenuPreferenceIcon name="pieces" />
+      <label htmlFor={id} className="menu-preference__label">
+        {t('player.menu.pieces')}
+      </label>
+      <span className="menu-preference__switch">
+        <Switch
+          id={id}
+          isOn={isWorn}
+          isDisabled={false}
+          handleToggle={() => setPlayerPieces(!isWorn)}
+          ariaLabel={t('player.menu.pieces')}
         />
       </span>
     </div>
@@ -207,6 +245,7 @@ export const PlayerMarkMenuItems = ({
         <ThemeShowRow />
         <PinPreference />
         <PetPreference />
+        <PiecesPreference />
       </div>
       <hr className="player-menu__rule" />
       <button

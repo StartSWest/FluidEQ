@@ -268,6 +268,12 @@ export const PLAYER_WIDTH = 480;
  */
 export const PLAYER_FOLD_HEIGHT = 64;
 /**
+ * A player at most this tall is folded, in CSS pixels: a little over the
+ * strip itself, so a window dragged down to the strip by hand folds too, and
+ * not only one folded by the menu.
+ */
+export const PLAYER_FOLD_THRESHOLD = PLAYER_FOLD_HEIGHT + 24;
+/**
  * How tall the player opens the first time, in CSS pixels (Ivan,
  * 2026-09-21): a tall column that suits a 1080-pixel screen, in the middle
  * of the screen (`centreIn`). After that the height is the listener's.

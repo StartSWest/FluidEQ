@@ -48,6 +48,7 @@ const lookStore = {
   'lookStore.part.surfaces': 'Textures de la fenêtre',
   'lookStore.part.frame': 'Cadre de la fenêtre',
   'lookStore.part.hand': 'Ses propres chiffres, titres et icônes',
+  'lookStore.part.player': 'Couronne et socle pour le lecteur compact',
   'lookStore.part.ornaments': 'Décorations de la fenêtre',
   'lookStore.part.pet': 'Un accessoire pour la mascotte',
   'lookStore.part.amp': 'Lecteur compact',

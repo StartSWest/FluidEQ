@@ -12,6 +12,7 @@ export default {
   'player.menu.openIn': '在完整界面中打开',
   'player.menu.alwaysOnTop': '窗口置顶',
   'player.menu.showPet': '显示宠物',
+  'player.menu.pieces': '主题顶饰和底座',
   'player.menu.fold': '折叠为一行',
   'player.unfold': '展开',
   'player.switch.name': '迷你播放器',

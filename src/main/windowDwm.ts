@@ -4,6 +4,7 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
+import { release } from 'os';
 import path from 'path';
 import type { BrowserWindow } from 'electron';
 import log from 'electron-log';
@@ -13,6 +14,12 @@ const DWMWA_TRANSITIONS_FORCEDISABLED = 3;
 
 /** `DWMWINDOWATTRIBUTE`: the window taken off the screen, still composed. */
 const DWMWA_CLOAK = 13;
+
+/**
+ * `DWMWINDOWATTRIBUTE`: how Windows 11 cuts the window's corners. 0 leaves it
+ * to Windows, 1 (`DWMWCP_DONOTROUND`) keeps them square.
+ */
+const DWMWA_WINDOW_CORNER_PREFERENCE = 33;
 
 type TSetWindowAttribute = (
   window: bigint,
@@ -43,8 +50,8 @@ const bindSetWindowAttribute = (): TSetWindowAttribute => {
 };
 
 /**
- * Sets one of the window's DWM switches, a Win32 BOOL. Answers whether it
- * took: everything here is how the window looks, so a failure is logged and
+ * Sets one of the window's DWM switches, a Win32 BOOL or a choice whose two
+ * answers are 0 and 1. Answers whether it took: everything here is how the window looks, so a failure is logged and
  * the caller carries on as if the switch did not exist.
  */
 const setDwmSwitch = (
@@ -113,3 +120,18 @@ export const setWindowCloaked = (
   win: BrowserWindow,
   isCloaked: boolean,
 ): boolean => setDwmSwitch(win, DWMWA_CLOAK, isCloaked);
+
+/** The first Windows whose windows have rounded corners to keep square. */
+const FIRST_ROUNDED_BUILD = 22_000;
+
+/**
+ * The window's corners square, or as Windows cuts them. Square while something
+ * stands on the window as wide as it is (`outsideOrnaments.ts`): under a flat
+ * edge a round corner leaves a notch the desktop shows through.
+ */
+export const setWindowCornersSquare = (
+  win: BrowserWindow,
+  isSquare: boolean,
+): boolean =>
+  Number(release().split('.')[2]) >= FIRST_ROUNDED_BUILD &&
+  setDwmSwitch(win, DWMWA_WINDOW_CORNER_PREFERENCE, isSquare);

@@ -63,6 +63,7 @@ const PART: Record<
   wave: { glyph: 'wave', name: 'lookStore.part.wave' },
   meter: { glyph: 'meter', name: 'lookStore.part.meter' },
   hand: { glyph: 'theme', name: 'lookStore.part.hand' },
+  player: { glyph: 'player', name: 'lookStore.part.player' },
   ornaments: { glyph: 'image', name: 'lookStore.part.ornaments' },
   pet: { glyph: 'heart', name: 'lookStore.part.pet' },
 };

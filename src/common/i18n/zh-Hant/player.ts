@@ -10,6 +10,7 @@ const player = {
   'player.menu.openIn': '在完整介面中開啟',
   'player.menu.alwaysOnTop': '視窗置頂',
   'player.menu.showPet': '顯示吉祥物',
+  'player.menu.pieces': '主題頂飾和底座',
   'player.menu.fold': '收合為單行',
   'player.unfold': '展開',
   'player.switch.name': '輕巧播放器',

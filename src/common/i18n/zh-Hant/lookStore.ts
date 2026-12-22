@@ -42,6 +42,7 @@ const lookStore = {
   'lookStore.part.surfaces': '視窗紋理',
   'lookStore.part.frame': '視窗外框',
   'lookStore.part.hand': '自有的數字、標題和圖示',
+  'lookStore.part.player': '輕巧播放器的頂飾和底座',
   'lookStore.part.ornaments': '視窗裝飾',
   'lookStore.part.pet': '吉祥物配飾',
   'lookStore.part.amp': '輕巧播放器',

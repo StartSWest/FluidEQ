@@ -30,6 +30,7 @@ import {
   type IPetAccessory,
 } from './lookPackOrnaments';
 import { parseThemeHand, type IThemeHand } from './lookPackHand';
+import { parsePlayerPieces, type TPlayerPieces } from './lookPackPlayer';
 import { refuseSilently, type TLookRefuse } from './lookPackRefuse';
 import {
   parseStagePlate,
@@ -323,6 +324,8 @@ export interface IThemeRecipe {
   frame?: IThemeFrame;
   /** Its numbers, its titles and its places' icons (`lookPackHand.ts`). */
   hand?: IThemeHand;
+  /** What stands on the compact player and under it (`lookPackPlayer.ts`). */
+  player?: TPlayerPieces;
   /** Lights, snow, a star: on the window's edges and its dialogs' (`lookPackOrnaments.ts`). */
   ornaments?: IOrnament[];
   /** What the pet wears while the theme is worn. */
@@ -1051,6 +1054,10 @@ const parseTheme = (
   if (hand !== undefined) {
     theme.hand = hand;
   }
+  const player = parsePlayerPieces(value.player, pictures, refuse);
+  if (player !== undefined) {
+    theme.player = player;
+  }
   const season = parseSeason(value.season);
   // A season that cannot be read is not all year: what it dates stays off.
   if (value.season !== undefined && season === undefined) {
@@ -1259,6 +1266,7 @@ export const LOOK_PACK_PARTS = [
   'wave',
   'meter',
   'hand',
+  'player',
   'ornaments',
   'pet',
 ] as const;
@@ -1287,6 +1295,7 @@ export const lookPackParts = (pack: ILookPack): TLookPackPart[] => [
   ...(pack.wave ? (['wave'] as const) : []),
   ...(pack.meter ? (['meter'] as const) : []),
   ...(pack.theme?.hand ? (['hand'] as const) : []),
+  ...(pack.theme?.player ? (['player'] as const) : []),
   ...(pack.theme?.ornaments ? (['ornaments'] as const) : []),
   ...(pack.theme?.pet ? (['pet'] as const) : []),
 ];

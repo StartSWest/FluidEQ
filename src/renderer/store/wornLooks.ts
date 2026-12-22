@@ -65,6 +65,7 @@ import { drawThemeControls } from './controlsPackSheets';
 import drawThemeFrame from './wornFrame';
 import drawThemeOrnaments from './wornOrnaments';
 import { ornamentsFor, watchSeasonLights } from './seasonLights';
+import { piecesFor, watchPlayerPieces } from './playerPieces';
 import { wearOwnColoursNow } from '../utils/ownWindowNow';
 import drawThemeHand, { watchThemeHand } from '../themeHand/wornHand';
 import { takePackPictures } from './packPictureUrls';
@@ -293,7 +294,7 @@ const drawSurfaces = () => {
   const pack = theme === undefined ? undefined : ownedLookPack(theme);
   drawThemeControls(pack);
   drawThemeFrame(pack);
-  drawThemeOrnaments(ornamentsFor(pack));
+  drawThemeOrnaments(ornamentsFor(pack), piecesFor(pack));
   drawThemeHand(pack);
 };
 
@@ -303,7 +304,8 @@ watchLookStore(drawRack);
 drawRack();
 // The lights the default theme wears at Christmas, switched on or off.
 watchSeasonLights(drawSurfaces);
-// The theme's own letter, likewise.
+// What stands round the compact player and the theme's own letter, likewise.
+watchPlayerPieces(drawSurfaces);
 watchThemeHand(drawSurfaces);
 
 /** Wears a rack skin the account has, or the bare cards. */
