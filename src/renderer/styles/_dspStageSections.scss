@@ -164,6 +164,15 @@ $head: '#{$sections} > .dsp-band-head';
   background: var(--stage-head-fill);
 }
 
+// What a name carries beside it, on the head's own fill as the name is: a
+// band's range stood on a modular's black label in the panel's dark ink.
+:root:is([data-rack-head='band'], [data-rack-head='tab'])
+  #{$stage}
+  #{$head}
+  .dsp-dynamics-band__range {
+  color: color-mix(in srgb, var(--stage-head-ink) 80%, transparent);
+}
+
 // A tab: the name on a small plate across the section's top edge, as a
 // label riveted to a frame; no rule under it.
 :root[data-rack-head='tab'] #{$stage} {
