@@ -17,6 +17,10 @@ import { useLookWear } from '../store/lookWear';
 import { chooseGraphLook } from '../utils/graphStyle';
 import { useTranslation } from '../utils/I18nContext';
 import { openDress, type TDressItem } from './dressView';
+import SHIPPED_LOOKS, { type IShippedLook } from './shippedLooks';
+
+/** A look's price before the Store has said its own: never shown. */
+const NO_PRICE = 0;
 
 /** What the panel shows of the one look or scene it is open on. */
 export type TDressSubject = {
@@ -28,8 +32,10 @@ export type TDressSubject = {
   /** As the Store's counts and a sale's origin name it. */
   store: TStoreItem;
 } & (
-  | { look: ILookListing; scene?: undefined }
-  | { scene: IGalleryScene; look?: undefined }
+  | { look: ILookListing; scene?: undefined; shipped?: undefined }
+  | { scene: IGalleryScene; look?: undefined; shipped?: undefined }
+  /** Nobody signed in, or the Store has not answered: the app's own picture. */
+  | { shipped: IShippedLook; look?: undefined; scene?: undefined }
 );
 
 /** The subject, or undefined once the Store or the gallery no longer lists it. */
@@ -44,7 +50,21 @@ export const useDressSubject = (
       ? listing.find((each) => each.id === item.id)
       : undefined;
   const scene = item?.kind === 'scene' ? find(item.lookId) : undefined;
+  const shipped =
+    item?.kind === 'look' && !look
+      ? SHIPPED_LOOKS.find((each) => each.id === item.id)
+      : undefined;
   return useMemo(() => {
+    if (item && shipped) {
+      return {
+        item,
+        shipped,
+        name: lookPackName(shipped.names, locale),
+        what: LOOK_WHAT[shipped.kind],
+        price: NO_PRICE,
+        store: lookItem(shipped.id),
+      };
+    }
     if (item && look && look.kind !== 'newer') {
       return {
         item,
@@ -65,7 +85,7 @@ export const useDressSubject = (
           store: sceneItem(scene),
         }
       : undefined;
-  }, [item, look, scene, locale]);
+  }, [item, look, scene, shipped, locale]);
 };
 
 /** The look goes on the moment it is the account's: its file first, then on. */
@@ -156,7 +176,7 @@ export function PutOnOnceTheirs({
       />
     ) : null;
   }
-  return isEntitled ? (
+  return isEntitled && subject.scene ? (
     <ScenePutOn
       scene={subject.scene}
       name={subject.name}

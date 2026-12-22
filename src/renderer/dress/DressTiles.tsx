@@ -14,6 +14,7 @@ import { useLookWear, useWearOnArrival, wearWhenHere } from '../store/lookWear';
 import { chooseGraphLook, useSelectedLookId } from '../utils/graphStyle';
 import { useTranslation } from '../utils/I18nContext';
 import { openDress } from './dressView';
+import type { IShippedLook } from './shippedLooks';
 
 /** A look or a scene as a picture with its name: one press. */
 function Tile({
@@ -76,6 +77,29 @@ export function LookTile({ look }: { look: ILookListing }) {
       onPress={press}
     >
       <LookPicture pack={look.id} preview={picture} fill />
+    </Tile>
+  );
+}
+
+/** A look as the app ships its picture, for somebody with no account. */
+export function ShippedTile({ look }: { look: IShippedLook }) {
+  const { locale } = useTranslation();
+  return (
+    <Tile
+      name={lookPackName(look.names, locale)}
+      kind={look.kind}
+      isWorn={false}
+      isComing={false}
+      onPress={() =>
+        openDress({ step: 'item', item: { kind: 'look', id: look.id } })
+      }
+    >
+      <img
+        className="dress-tile__shipped"
+        src={look.src}
+        alt=""
+        draggable={false}
+      />
     </Tile>
   );
 }

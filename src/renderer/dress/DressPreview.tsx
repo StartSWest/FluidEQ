@@ -7,12 +7,31 @@ import useShownPreviews from '../store/lookPictureSide';
 import { LookPicture } from '../store/LookParts';
 import type { ILookListing } from '../../common/lookStore';
 import { useTranslation } from '../utils/I18nContext';
-import { useDressSubject } from './dressSubject';
+import { useDressSubject, type TDressSubject } from './dressSubject';
 import { openDress, useDressView } from './dressView';
 
 function LookShot({ look }: { look: ILookListing }) {
   const [picture] = useShownPreviews(look);
   return <LookPicture pack={look.id} preview={picture} />;
+}
+
+/** The subject's picture: the app's own, the Store's or the gallery's. */
+function Shot({ subject }: { subject: TDressSubject }) {
+  if (subject.shipped) {
+    return (
+      <img
+        className="dress-preview__shipped"
+        src={subject.shipped.src}
+        alt=""
+        draggable={false}
+      />
+    );
+  }
+  return subject.look ? (
+    <LookShot look={subject.look} />
+  ) : (
+    <ScenePicture scene={subject.scene} />
+  );
 }
 
 /**
@@ -57,14 +76,10 @@ export default function DressPreview() {
         onClick={() => openDress({ step: 'shelf' })}
       />
       <figure
-        className={`dress-preview__figure dress-preview__figure--${subject.look?.kind ?? 'scene'}`}
+        className={`dress-preview__figure dress-preview__figure--${(subject.look ?? subject.shipped)?.kind ?? 'scene'}`}
       >
         <figcaption>{t('dress.preview', { name: subject.name })}</figcaption>
-        {subject.look ? (
-          <LookShot look={subject.look} />
-        ) : (
-          <ScenePicture scene={subject.scene} />
-        )}
+        <Shot subject={subject} />
       </figure>
     </div>,
     document.body,

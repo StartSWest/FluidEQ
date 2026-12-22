@@ -167,7 +167,7 @@ export default function DressItem({ subject }: { subject: TDressSubject }) {
           className="button dress-loud"
           onClick={() => requestAccountPanel('signUp')}
         >
-          {t('account.signUp')}
+          {t('plus.signedOut.create')}
         </button>
       </section>
     );
@@ -183,7 +183,7 @@ export default function DressItem({ subject }: { subject: TDressSubject }) {
           {t('lookStore.page.fetchFailed')}
         </p>
       )}
-      {isSignedIn && <JustThisOne subject={subject} />}
+      {isSignedIn && !subject.shipped && <JustThisOne subject={subject} />}
       <button
         type="button"
         className="button small subtle dress-back"

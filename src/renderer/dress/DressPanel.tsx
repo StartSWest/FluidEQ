@@ -5,7 +5,6 @@ import type { ISubscriptionState } from 'common/subscription';
 import Glyph from '../community/Glyph';
 import { requestAccountPanel } from '../account/accountPanel';
 import { useAccount } from '../account/accountStore';
-import PLUS_STILLS from '../plus/plusStills';
 import { usePlusSubscription } from '../plus/plusSubscriptionStore';
 import { usePlusTrial } from '../plus/plusTrialStore';
 import { plusDate } from '../plus/plusWords';
@@ -15,6 +14,7 @@ import { openLookStore, useLookStore } from '../store/lookStoreState';
 import { useTranslation } from '../utils/I18nContext';
 import DressItem from './DressItem';
 import DressShelves from './DressShelves';
+import { ShippedTile } from './DressTiles';
 import PlusPay from './PlusPay';
 import { useDressSubject } from './dressSubject';
 import {
@@ -23,34 +23,51 @@ import {
   useDressView,
   type TDressView,
 } from './dressView';
+import SHIPPED_LOOKS, { type IShippedLook } from './shippedLooks';
 import { useWeekKept } from './weekStore';
 import '../styles/FluidWallpapersPointers.scss';
 
-/** Without an account there is no Store to list: a few scenes, and the way in. */
+/**
+ * Without an account there is no Store to ask: the windows that come with the
+ * app, large, so what is missed is seen before a word is read, and the free
+ * account always in reach under them (`shippedLooks.ts`).
+ */
 function SignedOut() {
   const { t } = useTranslation();
+  const isWindow = (look: IShippedLook) => look.kind === 'theme';
   return (
     <>
       <p className="dress-lead">{t('dress.signIn.body')}</p>
-      <div className="dress-stills" aria-hidden="true">
-        {PLUS_STILLS.slice(0, 4).map((still) => (
-          <img key={still.id} src={still.src} alt="" draggable={false} />
-        ))}
+      <div className="dress-shelf dress-shelf--theme">
+        <div className="dress-shelf__tiles">
+          {SHIPPED_LOOKS.filter(isWindow).map((look) => (
+            <ShippedTile key={look.id} look={look} />
+          ))}
+        </div>
       </div>
-      <button
-        type="button"
-        className="button dress-loud"
-        onClick={() => requestAccountPanel('signUp')}
-      >
-        {t('account.signUp')}
-      </button>
-      <button
-        type="button"
-        className="button small subtle"
-        onClick={() => requestAccountPanel()}
-      >
-        {t('account.signIn')}
-      </button>
+      <div className="dress-shelf dress-shelf--shipped">
+        <div className="dress-shelf__tiles">
+          {SHIPPED_LOOKS.filter((look) => !isWindow(look)).map((look) => (
+            <ShippedTile key={look.id} look={look} />
+          ))}
+        </div>
+      </div>
+      <div className="dress-join">
+        <button
+          type="button"
+          className="button dress-loud"
+          onClick={() => requestAccountPanel('signUp')}
+        >
+          {t('plus.signedOut.create')}
+        </button>
+        <button
+          type="button"
+          className="button small subtle"
+          onClick={() => requestAccountPanel()}
+        >
+          {t('account.signIn')}
+        </button>
+      </div>
     </>
   );
 }

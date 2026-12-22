@@ -309,17 +309,31 @@
   }
 }
 
-.dress-stills {
+// A free account, in reach however far the windows are scrolled.
+.dress-join {
+  position: sticky;
+  z-index: 2;
+  bottom: -16px;
   display: grid;
-  gap: 10px;
+  gap: 8px;
+  margin: auto -12px -16px -14px;
+  padding: 12px 12px 16px 14px;
+  border-top: 1px solid $border-subtle;
+  background: $surface-base;
 
-  img {
-    display: block;
+  .button {
     width: 100%;
-    aspect-ratio: 16 / 8;
-    border-radius: $radius-m;
-    object-fit: cover;
+    justify-content: center;
   }
+}
+
+// A graph and a knob side by side: one height for the two.
+.dress-shelf--shipped .dress-tile .dress-tile__picture {
+  aspect-ratio: 16 / 10;
+}
+
+.dress-tile__shipped {
+  object-fit: cover;
 }
 
 // ------------------------------------------------------------------- the offer
@@ -460,7 +474,8 @@
   }
 
   .look-picture,
-  .gallery-picture {
+  .gallery-picture,
+  .dress-preview__shipped {
     width: 100%;
     max-height: calc(100vh - #{$title-bar-height} - 190px);
     overflow: hidden;
@@ -471,6 +486,13 @@
     width: 100%;
     height: 100%;
     object-fit: contain;
+  }
+
+  // Kept to its own shape, however low the window.
+  .dress-preview__shipped {
+    height: auto;
+    object-fit: contain;
+    object-position: 0 0;
   }
 
   .gallery-picture {
