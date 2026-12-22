@@ -93,6 +93,10 @@ $metal: color-mix(in srgb, #{$edge-tint} 64%, #{$black});
 // is laid by the app (`StageNeedles.tsx`), the hair stands at the value and
 // the reading rides at its foot.
 #{$scale} #{$deck} #{$dial}:has(.knob--needle) {
+  // On the glass, and so in what the glass is written on in: the plate's
+  // accent is deep on a silver front, and was lost on its dark dial.
+  --needle-ink: var(--stage-screen-ink);
+
   position: absolute;
   z-index: 2;
   top: var(--needle-top);

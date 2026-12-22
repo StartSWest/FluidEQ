@@ -32,6 +32,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
   // The room a dial's name has whatever its face: names never break inside a
   // word, so a small face still stands in a column a word wide.
   --plan-name: 66px;
+  // How far a fader travels.
+  --track-length: 196px;
 
   align-self: stretch;
 }
@@ -158,7 +160,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // knob's square.
 #{planned()} .knob.knob--track {
   width: 100%;
-  height: var(--track-length, 196px);
+  height: var(--track-length);
   flex: none;
   aspect-ratio: auto;
 }
@@ -171,7 +173,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // (`_dspStageDials.scss`): a fader or a rule there is a track all the same.
 #{planned()} #{$dials} > #{$dial}:first-child {
   .knob--track {
-    height: var(--track-length, 196px);
+    height: var(--track-length);
     aspect-ratio: auto;
   }
 

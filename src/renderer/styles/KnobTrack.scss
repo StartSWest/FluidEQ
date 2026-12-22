@@ -62,7 +62,7 @@ $grip-edge: oklch(from var(--surface-panel) calc(l - 0.1) c h);
 // *** The fader *************************************************************
 
 .knob.knob--fader {
-  height: var(--track-length, 196px);
+  height: var(--track-length);
   min-width: var(--grip-width);
   cursor: ns-resize;
 
