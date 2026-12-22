@@ -37,12 +37,47 @@ const MAKER_PREFIX = 'maker-';
  * names a song by it (`karaokeSongIdForFile`), the Maker keeps its draft under
  * it, and the Library computes the same one from a track, so the three find
  * one another's work on the same file.
+ *
+ * The time is cut to the millisecond, never rounded: a file's own time has a
+ * fraction, and a `File` made from it cuts it. Rounded here, a song sent from
+ * the Library had one key and the same song restored at the next launch
+ * another, half the time.
  */
 export const karaokeSongKey = (
   baseName: string,
   sizeBytes: number,
   lastModifiedMs: number,
-): string => `${baseName}-${sizeBytes}-${Math.round(lastModifiedMs)}`;
+): string => `${baseName}-${sizeBytes}-${Math.floor(lastModifiedMs)}`;
+
+/** `name-size-time`: the name itself may hold dashes, the last two cannot. */
+const SONG_KEY = /^(.*)-(\d+)-(\d+)$/su;
+
+/** The size and the time a song's key carries, for a key that carries them. */
+export const karaokeSongKeyParts = (
+  key: string,
+): { name: string; size: number; lastModified: number } | undefined => {
+  const parts = SONG_KEY.exec(key);
+  return parts
+    ? {
+        name: parts[1],
+        size: Number(parts[2]),
+        lastModified: Number(parts[3]),
+      }
+    : undefined;
+};
+
+/**
+ * The key, and the two a millisecond to either side of it: where a song's
+ * work may stand if an older FluidEQ rounded the time (`karaokeSongKey`).
+ */
+export const karaokeSongKeysNear = (key: string): string[] => {
+  const parts = karaokeSongKeyParts(key);
+  return parts
+    ? [0, 1, -1].map((off) =>
+        karaokeSongKey(parts.name, parts.size, parts.lastModified + off),
+      )
+    : [key];
+};
 
 /** A Karaoke song id or a Maker project id, as the song's key. */
 export const karaokeSongKeyOfId = (id: string): string =>

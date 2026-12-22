@@ -30,7 +30,7 @@ import {
   receivePresetLink,
 } from './presetLinks';
 import { karaokeMakerDraftDir } from './karaokeMakerStorage';
-import { karaokeStemsDir } from './karaokeSeparation';
+import { karaokeStemsDir } from './karaokeStems';
 import profileFolders from './profileFolders';
 import { START_IN_TRAY_ARG } from './startWithWindows';
 import { isBesideCopy } from './besideCopy';

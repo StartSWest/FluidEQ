@@ -277,9 +277,7 @@ export const useMakerAnalysisRun = ({
           },
         );
         const publishBase = baseProject ?? projectRef.current;
-        const repairBaseline = baseProject
-          ? undefined
-          : detectionRepairBaselineRef.current;
+        const repairBaseline = repairBaselineOver(publishBase, baseProject);
         const next = touchKaraokeMakerProject(
           melodyKeepingGivenLyrics(publishBase, (locked) =>
             repairBaseline
@@ -333,9 +331,7 @@ export const useMakerAnalysisRun = ({
         );
         setAnalysisNotes(fallback.notes);
         const publishBase = baseProject ?? projectRef.current;
-        const repairBaseline = baseProject
-          ? undefined
-          : detectionRepairBaselineRef.current;
+        const repairBaseline = repairBaselineOver(publishBase, baseProject);
         const next = touchKaraokeMakerProject(
           melodyKeepingGivenLyrics(
             {
@@ -501,6 +497,19 @@ export const useMakerAnalysisRun = ({
     runBasicPitch().catch(() => undefined);
   };
 
+  /**
+   * What a repair is laid over: the words as they were before it, and the
+   * melody as it is now. The notes from before the run undid every note
+   * moved or deleted since, when its melody failed and was run again.
+   */
+  function repairBaselineOver(
+    publishBase: IKaraokeMakerProject,
+    baseProject: IKaraokeMakerProject | undefined,
+  ): IKaraokeMakerProject | undefined {
+    const before = baseProject ? undefined : detectionRepairBaselineRef.current;
+    return before && { ...before, melody: publishBase.melody };
+  }
+
   const releaseWhisperNow = async () => {
     const released = await releaseKaraokeWhisperModel();
     setNotice(
@@ -540,6 +549,11 @@ export const useMakerAnalysisRun = ({
       ? beforeTranscript
       : undefined;
     const whisperProgressShare = includeMelody ? 0.72 : 1;
+    // Read again when the answers are in: the editor stays open during a run
+    // that can take minutes, and what is typed or moved meanwhile is what the
+    // answers are laid on. They were laid on the song as it stood at the
+    // start, and every edit made since was gone, from Undo as well.
+    //
     // What the lyrics arrived with decides what the speech model is asked.
     // Lines the file timed have their words timed inside them, with the text
     // given and nothing transcribed; only lines with no time at all, or a
@@ -615,52 +629,51 @@ export const useMakerAnalysisRun = ({
       // and said so. On an ordinary song it is imperceptible; on one that
       // repeats a line a hundred times it was the only thing still running.
       setAnalysisMessage(t('karaoke.maker.whisperAligning'));
-      // The lines the file timed, with their words now timed inside them.
-      // From here on this is what the song was given: every later step is
-      // held to it by `karaokeMakerKeepGivenLyrics`.
-      const lineOutcome = needsAlignment
-        ? applyKaraokeMakerLineAlignment(
-            beforeTranscript,
-            lineResults,
-            vocalRests,
-          )
-        : undefined;
-      const givenProject = lineOutcome?.project ?? beforeTranscript;
-      if (lineOutcome) {
-        reportInfo(
-          `[karaoke][whisper] given-lines aligned=${lineOutcome.aligned} spread=${lineOutcome.spread}`,
-        );
-      }
-      let completedProject = givenProject;
-      if (transcript) {
-        const alignmentProject = repairMissingTiming
-          ? protectKaraokeMakerTimedWordsForDetection(givenProject)
-          : karaokeMakerLockGivenTiming(givenProject);
-        completedProject = hasLyrics
-          ? applyWhisperTranscript(
-              alignmentProject,
-              transcript,
-              vocalRests,
-              voiceOnsets,
-            )
-          : applyTranscriptAsLyrics(
-              alignmentProject,
-              transcript,
-              vocalRests,
-              transcript.segments ?? [],
-              voiceOnsets,
-            );
-        if (repairMissingTiming) {
-          completedProject = mergeKaraokeMakerDetectionRepair(
-            beforeTranscript,
-            completedProject,
-          );
+      const placeWords = (base: IKaraokeMakerProject) => {
+        // The lines the file timed, with their words now timed inside them.
+        // From here on this is what the song was given: every later step is
+        // held to it by `karaokeMakerKeepGivenLyrics`.
+        const lines =
+          needsAlignment && karaokeMakerLyricSyncPlan(base).line > 0
+            ? applyKaraokeMakerLineAlignment(base, lineResults, vocalRests)
+            : undefined;
+        const given = lines?.project ?? base;
+        if (!transcript) {
+          return { base, lines, project: given };
         }
-        completedProject = karaokeMakerKeepGivenLyrics(
-          givenProject,
-          completedProject,
-        );
-      }
+        const alignmentProject = repairMissingTiming
+          ? protectKaraokeMakerTimedWordsForDetection(given)
+          : karaokeMakerLockGivenTiming(given);
+        // Words typed or pasted in while the model listened are lyrics to
+        // place, not lyrics for the transcript to replace.
+        const heard =
+          flattenTokens(base).length > 0
+            ? applyWhisperTranscript(
+                alignmentProject,
+                transcript,
+                vocalRests,
+                voiceOnsets,
+              )
+            : applyTranscriptAsLyrics(
+                alignmentProject,
+                transcript,
+                vocalRests,
+                transcript.segments ?? [],
+                voiceOnsets,
+              );
+        return {
+          base,
+          lines,
+          project: karaokeMakerKeepGivenLyrics(
+            given,
+            repairMissingTiming
+              ? mergeKaraokeMakerDetectionRepair(base, heard)
+              : heard,
+          ),
+        };
+      };
+      let placed = placeWords(projectRef.current);
+      let completedProject = placed.project;
       let generatedNoteCount: number | undefined;
       let melodyError: unknown;
       if (includeMelody) {
@@ -671,7 +684,7 @@ export const useMakerAnalysisRun = ({
           `[karaoke][melody] lyric-guided.start file=${analysisFile.name} bytes=${analysisFile.size}`,
         );
         try {
-          const windows = karaokeMakerVocalAnalysisWindows(completedProject);
+          const windows = karaokeMakerVocalAnalysisWindows(placed.project);
           const { notes, provenance, sung } = await analyzeKaraokeWithSwiftF0(
             analysisFile,
             (progress) => setAnalysisProgress(0.72 + progress * 0.28),
@@ -683,6 +696,10 @@ export const useMakerAnalysisRun = ({
               setAnalysisRetry('pitch');
             },
           );
+          if (projectRef.current !== placed.base) {
+            placed = placeWords(projectRef.current);
+            completedProject = placed.project;
+          }
           // The notes were detected from this same take, so a word Whisper
           // left unplaced can be put on the pitch that was actually sung
           // rather than left for the user to drag. Words Whisper did place
@@ -701,10 +718,7 @@ export const useMakerAnalysisRun = ({
           );
           if (repairMissingTiming) {
             completedProject = touchKaraokeMakerProject(
-              mergeKaraokeMakerDetectionRepair(
-                beforeTranscript,
-                completedProject,
-              ),
+              mergeKaraokeMakerDetectionRepair(placed.base, completedProject),
             );
           }
           completedProject = karaokeMakerKeepGivenLyrics(
@@ -722,11 +736,21 @@ export const useMakerAnalysisRun = ({
             throw error;
           }
           melodyError = error;
+          if (projectRef.current !== placed.base) {
+            placed = placeWords(projectRef.current);
+            completedProject = placed.project;
+          }
           reportError('[karaoke][melody] lyric-guided.failed', error);
         }
       }
+      const lineOutcome = placed.lines;
+      if (lineOutcome) {
+        reportInfo(
+          `[karaoke][whisper] given-lines aligned=${lineOutcome.aligned} spread=${lineOutcome.spread}`,
+        );
+      }
       projectRef.current = completedProject;
-      pushHistory(beforeTranscript);
+      pushHistory(placed.base);
       setLyricsDraft(plainLyrics(completedProject));
       setProject(completedProject);
       repairMissingTimingRef.current = false;

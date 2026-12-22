@@ -10,6 +10,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * rules every step of one shares (`tagJobs.ts`).
  */
 
+import fs from 'fs';
 import type {
   ITagJobState,
   ITagTrackMove,
@@ -17,6 +18,13 @@ import type {
 import type { ILibraryStore } from './libraryStore';
 import type { IValidatedEdit } from './tagApply';
 import type { TStoreArtwork } from './tagReindex';
+
+/** A song's file, by the three things its Karaoke work is kept by. */
+export interface ISongFileFacts {
+  path: string;
+  size: number;
+  mtimeMs: number;
+}
 
 export interface ITagJobDeps {
   store: ILibraryStore;
@@ -40,7 +48,25 @@ export interface ITagJobDeps {
   lyricsStoreDir: string;
   /** Songs renamed, or named back by Undo: known by new ids from now. */
   onMoved: (moves: readonly ITagTrackMove[]) => void;
+  /**
+   * A song's file is another size, time or name than it was. Waited for, so
+   * what is kept by those three is already where the window will look for it
+   * when it hears of the change.
+   */
+  onFileChanged?: (
+    before: ISongFileFacts,
+    after: ISongFileFacts,
+  ) => Promise<void>;
 }
+
+const factsOf = async (path: string): Promise<ISongFileFacts | undefined> => {
+  try {
+    const { size, mtimeMs } = await fs.promises.stat(path);
+    return { path, size, mtimeMs };
+  } catch {
+    return undefined;
+  }
+};
 
 /** True when an edit changes anything inside the file, not only its name. */
 export const changesTags = (edit: IValidatedEdit): boolean =>
@@ -53,7 +79,8 @@ export const changesTags = (edit: IValidatedEdit): boolean =>
 /**
  * The player's hold let go around one write, and given back after it —
  * from the file's new name when `movedTo` reads one from what the write
- * answered.
+ * answered. What is kept by the file's name, size and time is told of the
+ * change here too, since every write passes through.
  */
 export const withReleased = async <T>(
   deps: ITagJobDeps,
@@ -64,10 +91,21 @@ export const withReleased = async <T>(
   const putBack = deps.releaseFile
     ? await deps.releaseFile(filePath).catch(() => undefined)
     : undefined;
+  const before = await factsOf(filePath);
   let at: string | undefined;
   try {
     const outcome = await write();
     at = movedTo?.(outcome);
+    const after = await factsOf(at ?? filePath);
+    if (
+      before &&
+      after &&
+      (before.path !== after.path ||
+        before.size !== after.size ||
+        before.mtimeMs !== after.mtimeMs)
+    ) {
+      await deps.onFileChanged?.(before, after);
+    }
     return outcome;
   } finally {
     await putBack?.(at).catch(() => undefined);

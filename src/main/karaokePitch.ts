@@ -9,11 +9,11 @@ import fs from 'fs';
 import path from 'path';
 import log from 'electron-log';
 import ort, { onInferenceInvalidated } from './nativeInference';
-import withRendererOperation from './rendererOperation';
 import { separationFft } from '../common/karaoke/separationDsp';
 import { isSeparationLoaded, separationWeightBytes } from './karaokeSeparation';
 import onWindowMessage from './ipc/windowMessages';
 import { saveDownload } from './modelDownload';
+import createModelTurns from './modelTurns';
 
 /**
  * Vocal pitch detection with isolated native inference: RMVPE first, SwiftF0 always.
@@ -34,8 +34,12 @@ import { saveDownload } from './modelDownload';
  *    439.6 at 0.87, with 220 and 110 confirming.
  */
 
+// The author's own revision, and what the file is to the byte
+// (`karaokeSeparation.ts`).
 const RMVPE_URL =
-  'https://huggingface.co/lj1995/VoiceConversionWebUI/resolve/main/rmvpe.onnx';
+  'https://huggingface.co/lj1995/VoiceConversionWebUI/resolve/e6d0c1a17da07c33557852f9dfa2bd44cc75737d/rmvpe.onnx';
+const RMVPE_SHA256 =
+  '5370e71ac80af8b4b7c793d27efd51fd8bf962de3a7ede0766dac0befa3660fd';
 
 const modelDir = () => path.join(app.getPath('userData'), 'karaoke-models');
 const rmvpePath = () => path.join(modelDir(), 'rmvpe.onnx');
@@ -77,7 +81,7 @@ type TOnnxSession = {
 
 let rmvpeSession: TOnnxSession | undefined;
 let swiftSession: TOnnxSession | undefined;
-let running = false;
+const turns = createModelTurns('Pitch detection is already running');
 onInferenceInvalidated(() => {
   rmvpeSession = undefined;
   swiftSession = undefined;
@@ -213,12 +217,16 @@ const ensureRmvpe = async (
   if (!response.ok || !response.body) {
     throw new Error(`RMVPE download failed (${response.status}).`);
   }
-  await saveDownload({
+  const isKept = await saveDownload({
     body: response.body,
     total: Number(response.headers.get('content-length') ?? 0),
     target,
     onBytes,
+    accept: (sha256) => sha256 === RMVPE_SHA256,
   });
+  if (!isKept) {
+    throw new Error('The pitch model is not the one FluidEQ was made for.');
+  }
   return target;
 };
 
@@ -307,11 +315,7 @@ const runSwift = async (samples: Float32Array, assertCurrent: () => void) => {
 
 export const registerKaraokePitch = () => {
   ipcMain.handle('karaoke-pitch-f0', (event, samples: Float32Array) =>
-    withRendererOperation(event, async (assertCurrent, signal) => {
-      if (running) {
-        throw new Error('Pitch detection is already running');
-      }
-      running = true;
+    turns.run(event, async (assertCurrent, signal) => {
       // The byte counts travel with the fraction rather than being thrown away
       // here. `ensureRmvpe` has always measured them — it needs them to compute
       // the fraction at all — but only the fraction crossed the IPC boundary, so
@@ -345,6 +349,7 @@ export const registerKaraokePitch = () => {
             signal,
           );
         } catch (error) {
+          assertCurrent();
           // The bundled tracker still produces a melody, but the failed optional
           // download must reach the renderer. Swallowing it here made an offline
           // run look completely successful and gave the user nothing to retry.
@@ -352,7 +357,6 @@ export const registerKaraokePitch = () => {
             '[karaoke][pitch] RMVPE download failed, using SwiftF0',
             error,
           );
-          assertCurrent();
           return {
             ...(await runSwift(samples, assertCurrent)),
             rmvpeDownloadFailed: true,
@@ -366,20 +370,21 @@ export const registerKaraokePitch = () => {
             assertCurrent,
           );
         } catch (error) {
+          assertCurrent();
           // A downloaded model can still be unsupported by the available ONNX
           // backend. That is a runtime fallback, not a failed download.
           log.warn('[karaoke][pitch] RMVPE unavailable, using SwiftF0', error);
-          assertCurrent();
           return await runSwift(samples, assertCurrent);
         }
       } catch (error) {
-        log.warn('[karaoke][pitch] pitch detection failed', error);
+        if (!signal.aborted) {
+          log.warn('[karaoke][pitch] pitch detection failed', error);
+        }
         throw error;
-      } finally {
-        running = false;
       }
     }),
   );
+  onWindowMessage('karaoke-pitch-cancel', turns.cancel);
   // What is actually sitting in RAM right now, for the memory panel's
   // release affordance — the renderer cannot see main's sessions otherwise.
   //
@@ -401,7 +406,7 @@ export const registerKaraokePitch = () => {
     },
   }));
   onWindowMessage('karaoke-pitch-release', () => {
-    if (running) {
+    if (turns.isRunning()) {
       return;
     }
     const sessions = [rmvpeSession, swiftSession];

@@ -84,6 +84,12 @@ export const analyzeKaraokeWithSwiftF0 = async (
   // provenance the caller records.
   const unsubscribe = window.electron.ipcRenderer.onKaraokePitchProgress(
     ({ stage, fraction, loadedBytes, totalBytes, file: downloadFile }) => {
+      // A report already on its way when the run was cancelled. Passed on, it
+      // brought the finished run's bar back, and a bar nothing would ever
+      // clear again keeps the editor locked.
+      if (signal?.aborted) {
+        return;
+      }
       onProgress(
         stage === 'download' ? 0.2 + fraction * 0.4 : 0.6 + fraction * 0.3,
       );
@@ -110,19 +116,26 @@ export const analyzeKaraokeWithSwiftF0 = async (
       }
     },
   );
+  const onAbort = () => window.electron.ipcRenderer.cancelKaraokePitch();
+  signal?.addEventListener('abort', onAbort, { once: true });
   let reply;
   try {
     reply = await window.electron.ipcRenderer.detectKaraokePitch(samples);
+  } catch (error) {
+    throw signal?.aborted
+      ? new DOMException('Analysis cancelled.', 'AbortError')
+      : error;
   } finally {
     unsubscribe();
+    signal?.removeEventListener('abort', onAbort);
+  }
+  if (signal?.aborted) {
+    throw new DOMException('Analysis cancelled.', 'AbortError');
   }
   if (reply.rmvpeDownloadFailed) {
     onDownloadError?.();
   }
   const { pitchHz, confidence, hopSeconds, voicedThreshold, model } = reply;
-  if (signal?.aborted) {
-    throw new DOMException('Analysis cancelled.', 'AbortError');
-  }
   onProgress(0.8);
   const notes = karaokeMakerNotesFromPitchContour(
     pitchHz,

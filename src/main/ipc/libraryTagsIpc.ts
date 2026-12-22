@@ -47,6 +47,7 @@ import { LYRICS_STORE_FOLDER } from '../library/libraryLyricsPlaces';
 import { readFolderCover, readFolderFacts } from '../library/tagFolderFacts';
 import type { ITagJobDeps } from '../library/tagJobDeps';
 import type { ITagJobs } from '../library/tagJobs';
+import followKaraokeSong from '../karaokeSongFollow';
 import mainText from '../mainText';
 
 /** Songs one read may ask for; the window reads a folder in pages. */
@@ -182,6 +183,12 @@ export const registerLibraryTagsIpc = ({
         releaseFile,
         lyricsStoreDir: path.join(userDataDir, LYRICS_STORE_FOLDER),
         onMoved: onTracksMoved,
+        onFileChanged: async (before, after) => {
+          const move = await followKaraokeSong(userDataDir, before, after);
+          if (move) {
+            getMainWindow()?.webContents.send('karaoke-song-moved', move);
+          }
+        },
       });
     return jobs;
   };

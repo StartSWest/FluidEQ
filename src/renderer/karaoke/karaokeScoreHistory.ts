@@ -8,6 +8,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // workspace's other remembered choices (`karaokeWorkspacePrefs.ts`): the
 // best one, and the last six for the end-of-song card's bars.
 
+import { storedKaraokeSongId } from './karaokeSongMoves';
+
 const SCORE_HISTORY_KEY = 'fluideq-karaoke-score-history';
 /** The bars on the card: this attempt and the five before it. */
 export const KARAOKE_ATTEMPTS_KEPT = 6;
@@ -80,8 +82,38 @@ const readAll = (): Record<string, unknown> => {
   }
 };
 
-export const readKaraokeSongHistory = (songId: string): IKaraokeSongHistory =>
-  toHistory(readAll()[songId]);
+const storedId = (all: Record<string, unknown>, songId: string): string =>
+  storedKaraokeSongId(songId, (id) => all[id] !== undefined);
+
+export const readKaraokeSongHistory = (songId: string): IKaraokeSongHistory => {
+  const all = readAll();
+  return toHistory(all[storedId(all, songId)]);
+};
+
+const writeAll = (entries: readonly (readonly [string, unknown])[]): void => {
+  try {
+    window.localStorage.setItem(
+      SCORE_HISTORY_KEY,
+      JSON.stringify(Object.fromEntries(entries)),
+    );
+  } catch {
+    // Storage full or unavailable: the card still shows this attempt.
+  }
+};
+
+/** A song's file was written by the tag editor: its attempts follow it. */
+export const moveKaraokeSongHistory = (from: string, to: string): void => {
+  const all = readAll();
+  const kept = storedId(all, from);
+  if (all[kept] !== undefined && all[to] === undefined) {
+    writeAll(
+      Object.entries(all).map(([id, history]) => [
+        id === kept ? to : id,
+        history,
+      ]),
+    );
+  }
+};
 
 const lastSungAt = (history: IKaraokeSongHistory): number =>
   history.attempts[history.attempts.length - 1]?.at ?? 0;
@@ -96,23 +128,17 @@ export const recordKaraokeAttempt = (
   attempt: IKaraokeAttempt,
 ): IKaraokeSongHistory => {
   const all = readAll();
-  const before = toHistory(all[songId]);
+  const id = storedId(all, songId);
+  const before = toHistory(all[id]);
   const next: IKaraokeSongHistory = {
     best:
       before.best && before.best.score >= attempt.score ? before.best : attempt,
     attempts: [...before.attempts, attempt].slice(-KARAOKE_ATTEMPTS_KEPT),
   };
-  const kept = Object.entries({ ...all, [songId]: next })
-    .map(([id, history]) => [id, toHistory(history)] as const)
+  const kept = Object.entries({ ...all, [id]: next })
+    .map(([one, history]) => [one, toHistory(history)] as const)
     .sort(([, left], [, right]) => lastSungAt(right) - lastSungAt(left))
     .slice(0, SONGS_KEPT);
-  try {
-    window.localStorage.setItem(
-      SCORE_HISTORY_KEY,
-      JSON.stringify(Object.fromEntries(kept)),
-    );
-  } catch {
-    // Storage full or unavailable: the card still shows this attempt.
-  }
+  writeAll(kept);
   return next;
 };

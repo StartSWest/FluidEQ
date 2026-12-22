@@ -31,6 +31,7 @@ const scanRoots = jest.fn(async (rootIds: readonly string[]) => {
         seen: 0,
         karaokeSkipped: 0,
         cancelled: false,
+        unread: [],
       };
       // Real folder discovery, without parsing these deliberately empty media
       // fixtures. The scan runner's metadata and cancellation have own tests.

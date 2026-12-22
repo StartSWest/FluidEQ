@@ -5,12 +5,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { app, ipcMain } from 'electron';
-import { randomUUID } from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import log from 'electron-log';
 import ort, { onInferenceInvalidated } from './nativeInference';
-import withRendererOperation from './rendererOperation';
 import {
   SEPARATION_CHUNK_SAMPLES,
   SEPARATION_FRAMES,
@@ -24,9 +22,10 @@ import {
   separationPackedRow,
   separationStft,
 } from '../common/karaoke/separationDsp';
-import { scheduleWriteOperation } from './asyncWriter';
 import onWindowMessage from './ipc/windowMessages';
+import { registerKaraokeStems } from './karaokeStems';
 import { saveDownload } from './modelDownload';
+import createModelTurns from './modelTurns';
 
 /**
  * Vocal separation, with native ONNX calls isolated in a utility process.
@@ -46,17 +45,21 @@ import { saveDownload } from './modelDownload';
  * in and four out, plus progress events.
  */
 
+// The author's own revision, and what each of its files is to the byte: the
+// newest one was asked for before, whatever anybody had put there since.
 const MODEL_BASE =
-  'https://huggingface.co/silverdaw/mel-band-roformer-vocals-onnx/resolve/main';
+  'https://huggingface.co/silverdaw/mel-band-roformer-vocals-onnx/resolve/6baa633eadde3c111041a81a28ed6245f19858ae';
 const MODEL_FILE = 'syhft_core_folded_fp16_webgpu.onnx';
 const WEIGHTS_FILE = `${MODEL_FILE}.data`;
+const MODEL_SHA256: Readonly<Record<string, string>> = {
+  [MODEL_FILE]:
+    'dde2bfe8f85d2c12efa24ce4d45cc13e8709b8a72e277a93f130d496d948e918',
+  [WEIGHTS_FILE]:
+    'b08cfc80905e3560a4dd5d30f641299a47dd96d309ebbe9524d9d6c9d2a0356f',
+};
 
 /** Where the two model files live on disk, downloaded once and kept. */
 const modelDir = () => path.join(app.getPath('userData'), 'karaoke-models');
-
-/** Where separated songs' stems are kept, two WAVs per song. */
-export const karaokeStemsDir = () =>
-  path.join(app.getPath('userData'), 'karaoke-stems');
 
 type TOnnxSession = {
   release?: () => Promise<void> | void;
@@ -67,7 +70,6 @@ type TOnnxSession = {
 
 let session: TOnnxSession | undefined;
 let sessionBackend = '';
-let cancelRequested = false;
 onInferenceInvalidated(() => {
   session = undefined;
   sessionBackend = '';
@@ -91,9 +93,10 @@ export const separationWeightBytes = (): number =>
       return total;
     }
   }, 0);
-// True while a separation is in flight, so a release request cannot pull the
-// session out from under a run. Written by the separate handler only.
-let running = false;
+// One split at a time, and Cancel reaches all of it: the model's download as
+// much as the chunks. A release request asks it too, so it cannot pull the
+// session out from under a run.
+const turns = createModelTurns('Vocal separation is already running');
 
 /**
  * Fetch one model file to disk if it is not already there.
@@ -118,59 +121,20 @@ const ensureFile = async (
   if (!response.ok || !response.body) {
     throw new Error(`Separation model download failed (${response.status}).`);
   }
-  await saveDownload({
+  const isKept = await saveDownload({
     body: response.body,
     total: Number(response.headers.get('content-length') ?? 0),
     target,
     onBytes,
+    accept: (sha256) => sha256 === MODEL_SHA256[name],
   });
+  if (!isKept) {
+    throw new Error(
+      'The separation model is not the one FluidEQ was made for.',
+    );
+  }
   return target;
 };
-
-/**
- * Where one song's two stems live, keyed by the song's stable id made safe for
- * a file name.
- */
-const stemFiles = (key: unknown) => {
-  const dir = karaokeStemsDir();
-  const safe = String(key)
-    .replace(/[^a-z0-9-]/gi, '_')
-    .slice(0, 80);
-  return {
-    dir,
-    vocals: path.join(dir, `${safe}-vocals.wav`),
-    instrumental: path.join(dir, `${safe}-instrumental.wav`),
-  };
-};
-
-/**
- * One stem, written beside its file and renamed over it, so a stem is never
- * half there.
- *
- * In turn with any other save of the same file, and inside the quit's wait
- * (`scheduleWriteOperation`, `flushPendingWrites`): stems used to be written
- * synchronously, which a quit right after a split could not cut short, and an
- * asynchronous write it could. Its temporary is named the way `asyncWriter`
- * names its own, so one left by a run killed mid-write — End task, a crash, a
- * power cut — is swept at the next launch (`sweepAbandonedWrites`) instead of
- * staying behind, tens of megabytes at a time.
- */
-const writeStem = (file: string, bytes: ArrayBuffer): Promise<void> =>
-  scheduleWriteOperation(file, async () => {
-    const temporary = `${file}.${process.pid}-${randomUUID()}.tmp`;
-    try {
-      await fs.promises.writeFile(temporary, Buffer.from(bytes));
-      await fs.promises.rename(temporary, file);
-    } finally {
-      await fs.promises.rm(temporary, { force: true });
-    }
-  });
-
-const isMissingFile = (error: unknown): boolean =>
-  typeof error === 'object' &&
-  error !== null &&
-  'code' in error &&
-  (error as { code: unknown }).code === 'ENOENT';
 
 /**
  * The inference session, created once and kept.
@@ -245,9 +209,6 @@ const separate = async (
 
   for (let index = 0; index < starts.length; index += 1) {
     assertCurrent();
-    if (cancelRequested) {
-      throw new Error('cancelled');
-    }
     const start = starts[index];
     chunkLeft.fill(0);
     chunkRight.fill(0);
@@ -340,13 +301,9 @@ const separate = async (
 
 /** Wire the channels. Called once from main during startup. */
 export const registerKaraokeSeparation = () => {
+  registerKaraokeStems();
   ipcMain.handle('karaoke-separate', (event, request: ISeparateRequest) =>
-    withRendererOperation(event, async (assertCurrent, signal) => {
-      if (running) {
-        throw new Error('Vocal separation is already running');
-      }
-      running = true;
-      cancelRequested = false;
+    turns.run(event, async (assertCurrent, signal) => {
       const report = (stage: string, fraction: number) => {
         assertCurrent();
         if (!event.sender.isDestroyed()) {
@@ -369,73 +326,20 @@ export const registerKaraokeSeparation = () => {
         );
         return result;
       } catch (error) {
-        log.error('[karaoke][separation] failed', error);
+        if (!signal.aborted) {
+          log.error('[karaoke][separation] failed', error);
+        }
         throw error;
-      } finally {
-        running = false;
       }
     }),
   );
-  onWindowMessage('karaoke-separate-cancel', () => {
-    cancelRequested = true;
-  });
+  onWindowMessage('karaoke-separate-cancel', turns.cancel);
   // The model holds GPU memory worth reclaiming once the user has moved on.
   // Releasing is cheap to undo — the files stay on disk and a fresh session
   // loads in seconds — so the renderer may call this freely; a run in flight
   // is the one thing that must never be pulled out from under itself.
-  // The stems a split produces are kept on disk and handed back on the next
-  // launch, so a refresh does not cost forty seconds of GPU work the machine
-  // already did. Keyed by the song's stable id; two WAVs per song — tens of
-  // megabytes each for a long one, which is why they are written and read
-  // without holding main while the disk works.
-  ipcMain.handle(
-    'karaoke-stems-save',
-    async (
-      _event,
-      request: { key: string; vocals: ArrayBuffer; instrumental: ArrayBuffer },
-    ) => {
-      const files = stemFiles(request.key);
-      await fs.promises.mkdir(files.dir, { recursive: true });
-      await Promise.all([
-        writeStem(files.vocals, request.vocals),
-        writeStem(files.instrumental, request.instrumental),
-      ]);
-    },
-  );
-  // Where a song's two stems are on disk, for the Library's native player to
-  // open, and only once both are whole there: a stem is written beside
-  // itself and renamed over (`writeStem`), so a file found is a file done.
-  ipcMain.handle('karaoke-stems-paths', async (_event, key: unknown) => {
-    const files = stemFiles(key);
-    try {
-      await Promise.all([
-        fs.promises.access(files.vocals),
-        fs.promises.access(files.instrumental),
-      ]);
-      return { vocals: files.vocals, instrumental: files.instrumental };
-    } catch {
-      return null;
-    }
-  });
-  ipcMain.handle('karaoke-stems-load', async (_event, key: string) => {
-    const files = stemFiles(key);
-    try {
-      const [vocals, instrumental] = await Promise.all([
-        fs.promises.readFile(files.vocals),
-        fs.promises.readFile(files.instrumental),
-      ]);
-      return { vocals, instrumental };
-    } catch (error) {
-      // A song with either stem missing has not been split here; anything
-      // else is a failure the window is told about.
-      if (isMissingFile(error)) {
-        return null;
-      }
-      throw error;
-    }
-  });
   onWindowMessage('karaoke-separate-release', () => {
-    if (running || !session) {
+    if (turns.isRunning() || !session) {
       return;
     }
     Promise.resolve(session.release?.()).catch(() => undefined);

@@ -106,6 +106,9 @@ const getKaraokeModelStatus = () =>
 const releaseKaraokePitchModel = () =>
   ipcRenderer.send('karaoke-pitch-release', []);
 
+/** Ends a detection, its one-time download included. */
+const cancelKaraokePitch = () => ipcRenderer.send('karaoke-pitch-cancel', []);
+
 const detectKaraokePitch = (samples: Float32Array) =>
   ipcRenderer.invoke('karaoke-pitch-f0', samples) as Promise<{
     pitchHz: Float32Array;
@@ -181,7 +184,24 @@ const onKaraokeSeparationProgress = (
   };
 };
 
+/** A tag write made a song's file another size, time or name: its old key
+ * and its new one, for what the window keeps by them. */
+const onKaraokeSongMoved = (
+  listener: (move: { from: string; to: string }) => void,
+) => {
+  const wrapped = (
+    _event: IpcRendererEvent,
+    move: { from: string; to: string },
+  ) => listener(move);
+  ipcRenderer.on('karaoke-song-moved', wrapped);
+  return () => {
+    ipcRenderer.removeListener('karaoke-song-moved', wrapped);
+  };
+};
+
 const karaokeBridge = {
+  cancelKaraokePitch,
+  onKaraokeSongMoved,
   saveKaraokeSession,
   restoreKaraokeSession,
   readKaraokeSessionFile,

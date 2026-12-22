@@ -23,6 +23,7 @@ import {
   createKaraokeMakerProject,
   touchKaraokeMakerProject,
 } from '../../common/karaoke/makerProject';
+import { karaokeFileBaseName } from '../../common/karaoke/files';
 import { IKaraokeSong } from '../../common/karaoke/types';
 import { Translate } from '../../common/i18n';
 import { extractKaraokeMakerWaveform } from './makerAnalysis';
@@ -276,8 +277,11 @@ const useKaraokeMakerProject = ({
         }
         const sameAudio =
           saved.id === project.id &&
-          saved.audio.name.toLocaleLowerCase() ===
-            audioFile.name.toLocaleLowerCase() &&
+          // As the song's own key has it: a rename of a space or a dash is
+          // the same song to that, and to this it was another, whose fresh
+          // project was then saved over the draft.
+          karaokeFileBaseName(saved.audio.name) ===
+            karaokeFileBaseName(audioFile.name) &&
           (!saved.audio.size ||
             !audioFile.size ||
             saved.audio.size === audioFile.size) &&

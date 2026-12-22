@@ -12,6 +12,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * plays. Nothing kept means the song as recorded.
  */
 import { useCallback, useSyncExternalStore } from 'react';
+import { storedKaraokeSongId } from './karaokeSongMoves';
 
 const STORAGE_KEY = 'fluideq.karaoke.songLanguage.v1';
 
@@ -83,18 +84,25 @@ const subscribe = (listener: () => void) => {
   };
 };
 
+/** The key the song's choice stands under, or its own where it has none. */
+const storedKey = (songKey: string): string =>
+  storedKaraokeSongId(songKey, (id) => choices.some(([key]) => key === id));
+
 /** The language kept for the song, or undefined for the song as recorded. */
-export const songLanguageChoiceOf = (songKey: string): string | undefined =>
-  choices.find(([key]) => key === songKey)?.[1];
+export const songLanguageChoiceOf = (songKey: string): string | undefined => {
+  const stored = storedKey(songKey);
+  return choices.find(([key]) => key === stored)?.[1];
+};
 
 /** Keeps the choice, newest last; undefined goes back to as recorded. */
 export const chooseSongLanguage = (
   songKey: string,
   language: string | undefined,
 ): void => {
-  const kept = choices.filter(([key]) => key !== songKey);
+  const stored = storedKey(songKey);
+  const kept = choices.filter(([key]) => key !== stored);
   if (language !== undefined) {
-    kept.push([songKey, language]);
+    kept.push([stored, language]);
   }
   choices = kept.slice(-KEPT);
   try {
@@ -110,6 +118,15 @@ export const chooseSongLanguage = (
  * longer carries is the caller's to treat as the original: the choice is
  * kept regardless, so a language removed and pasted back comes back chosen.
  */
+/** A song's file was written by the tag editor: its language follows it. */
+export const moveSongLanguage = (from: string, to: string): void => {
+  const language = songLanguageChoiceOf(from);
+  if (language !== undefined && songLanguageChoiceOf(to) === undefined) {
+    chooseSongLanguage(from, undefined);
+    chooseSongLanguage(to, language);
+  }
+};
+
 export const useSongLanguageChoice = (
   songKey: string | undefined,
 ): [string | undefined, (language: string | undefined) => void] => {

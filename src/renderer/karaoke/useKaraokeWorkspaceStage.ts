@@ -284,12 +284,15 @@ const useKaraokeWorkspaceStage = ({
   // as the assets carry stems the condition goes false.
   useEffect(() => {
     if (!song || song.assets.some((asset) => asset.role === 'vocals')) {
-      return;
+      return undefined;
     }
+    // Tens of megabytes off the disk: another song may be on by the time
+    // they are here, and they put this one back over it.
+    let isOnStage = true;
     window.electron.ipcRenderer
       .loadKaraokeStems(song.id)
       .then((stems) => {
-        if (stems) {
+        if (stems && isOnStage) {
           applyStemsToSong(
             song,
             karaokeStemFile(
@@ -309,6 +312,9 @@ const useKaraokeWorkspaceStage = ({
         return null;
       })
       .catch(() => undefined);
+    return () => {
+      isOnStage = false;
+    };
   }, [song, applyStemsToSong]);
 
   // AI is editing machinery, not playback. The hidden lifetime keeps one audio

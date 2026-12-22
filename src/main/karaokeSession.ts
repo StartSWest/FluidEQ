@@ -133,6 +133,8 @@ interface IKaraokeStoredSession {
 }
 
 const tokenPaths = new Map<string, string>();
+/** Songs the tag editor renamed: the window still names them by the old path. */
+const renamedPaths = new Map<string, string>();
 
 const extensionForPath = (localPath: string): string =>
   path.extname(localPath).slice(1).toLowerCase();
@@ -177,10 +179,17 @@ const safeStringArray = (value: unknown): string[] =>
 const resolveReferencePath = (
   reference: IKaraokeSessionFileReference,
 ): string | undefined => {
-  if (reference.token) {
-    return tokenPaths.get(reference.token);
+  let localPath = reference.token
+    ? tokenPaths.get(reference.token)
+    : reference.localPath;
+  for (
+    let next = localPath && renamedPaths.get(localPath);
+    next;
+    next = renamedPaths.get(next)
+  ) {
+    localPath = next;
   }
-  return reference.localPath;
+  return localPath;
 };
 
 /**
@@ -261,10 +270,73 @@ const statStoredFiles = async (
     )
   ).filter((found): found is IKaraokeFileOnDisk => found !== undefined);
 
-const validateStoredFiles = async (
+/**
+ * The candidates on a drive that is not there now. A song deleted leaves the
+ * list; one on a USB stick or a share that is not connected is waited for:
+ * opening Karaoke without it once took its songs off the list for good.
+ */
+const filesOnAbsentDrives = async (
   candidates: readonly IKaraokeFileCandidate[],
-): Promise<IKaraokeStoredFile[]> =>
-  (await statStoredFiles(candidates)).map(({ file }) => file);
+  found: readonly IKaraokeFileOnDisk[],
+): Promise<IKaraokeStoredFile[]> => {
+  const present = new Set(found.map(({ file }) => file.localPath));
+  const missing = candidates.flatMap(({ localPath, relativePath }) =>
+    isKeepablePath(localPath) && !present.has(localPath)
+      ? [
+          {
+            localPath,
+            relativePath: safeRelativePath(
+              relativePath,
+              path.basename(localPath),
+            ),
+          },
+        ]
+      : [],
+  );
+  const driveOf = ({ localPath }: IKaraokeStoredFile) =>
+    path.parse(localPath).root.toLowerCase();
+  const drives = [...new Set(missing.map(driveOf))];
+  const absent = new Set(
+    (
+      await inBatches(drives, (drive) =>
+        fs.promises.stat(drive).then(
+          () => undefined,
+          () => drive,
+        ),
+      )
+    ).filter((drive) => drive !== undefined),
+  );
+  return missing.filter((file) => absent.has(driveOf(file)));
+};
+
+/** What of a saved session a drive not connected holds, by session file. */
+const waitingForDrives = new Map<string, readonly IKaraokeStoredFile[]>();
+
+/** The files to write down: those there, and those on a drive that is not. */
+const filesToStore = async (
+  filePath: string,
+  candidates: readonly IKaraokeFileCandidate[],
+): Promise<IKaraokeStoredFile[]> => {
+  const all: IKaraokeFileCandidate[] = [
+    ...candidates,
+    // The window never saw these, so it cannot name them.
+    ...(waitingForDrives.get(filePath) ?? []),
+  ];
+  const found = await statStoredFiles(all);
+  const files = [
+    ...found.map(({ file }) => file),
+    ...(await filesOnAbsentDrives(all, found)),
+  ];
+  const seen = new Set<string>();
+  return files
+    .filter(({ localPath }) => {
+      const key = localPath.toLowerCase();
+      const isNew = !seen.has(key);
+      seen.add(key);
+      return isNew;
+    })
+    .slice(0, MAX_FILES);
+};
 
 interface IKaraokeStoredOnDisk extends Omit<IKaraokeStoredSession, 'files'> {
   files: IKaraokeFileOnDisk[];
@@ -306,9 +378,14 @@ const readStoredSession = async (
     seen.add(localPath.toLowerCase());
     candidates.push({ localPath, relativePath: file?.relativePath });
   });
+  const files = await statStoredFiles(candidates);
+  waitingForDrives.set(
+    sessionPath(userDataDir),
+    await filesOnAbsentDrives(candidates, files),
+  );
   return {
     version: 1,
-    files: await statStoredFiles(candidates),
+    files,
     playlistOrder: safeStringArray(candidate.playlistOrder),
     selectedPlaylistId:
       typeof candidate.selectedPlaylistId === 'string'
@@ -390,7 +467,7 @@ export const saveKaraokeSession = (
     }
     const stored: IKaraokeStoredSession = {
       version: 1,
-      files: await validateStoredFiles(candidates),
+      files: await filesToStore(filePath, candidates),
       playlistOrder,
       selectedPlaylistId,
       playheadMs,
@@ -418,6 +495,61 @@ export const saveKaraokeSession = (
     // read-back exists for: files the window no longer holds because the app
     // was closed.
   });
+};
+
+/**
+ * A song of the list was renamed by the tag editor: the list keeps it. Read
+ * back by its old path at the next launch, it was a file that is not there.
+ */
+export const followKaraokeSessionFile = async (
+  userDataDir: string,
+  from: string,
+  to: string,
+): Promise<void> => {
+  if (from === to) {
+    return;
+  }
+  // Undo gives a file its old name back.
+  renamedPaths.delete(to);
+  renamedPaths.set(from, to);
+  tokenPaths.forEach((localPath, token) => {
+    if (localPath === from) {
+      tokenPaths.set(token, to);
+    }
+  });
+  const filePath = sessionPath(userDataDir);
+  await sessionWork.get(filePath)?.catch(() => undefined);
+  let stored: IKaraokeStoredSession;
+  try {
+    stored = JSON.parse(
+      await fs.promises.readFile(filePath, 'utf8'),
+    ) as IKaraokeStoredSession;
+  } catch {
+    // No list, or not one: nothing to follow in.
+    return;
+  }
+  if (
+    !Array.isArray(stored?.files) ||
+    !stored.files.some((file) => file?.localPath === from)
+  ) {
+    return;
+  }
+  lastWritten.delete(filePath);
+  await inTurn(filePath, () =>
+    scheduleWrite(
+      filePath,
+      JSON.stringify(
+        {
+          ...stored,
+          files: stored.files.map((file) =>
+            file?.localPath === from ? { ...file, localPath: to } : file,
+          ),
+        },
+        null,
+        2,
+      ),
+    ),
+  );
 };
 
 export const restoreKaraokeSession = async (
@@ -532,6 +664,7 @@ export const clearKaraokeSession = (userDataDir: string): Promise<void> => {
   // after it and bring the cleared playlist back at the next launch.
   return inTurn(filePath, async () => {
     lastWritten.delete(filePath);
+    waitingForDrives.delete(filePath);
     await settlePath(filePath).catch(() => undefined);
     try {
       await fs.promises.rm(filePath, { force: true });

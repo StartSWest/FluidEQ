@@ -4,7 +4,7 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { Dispatch, SetStateAction, useCallback } from 'react';
+import { Dispatch, SetStateAction, useCallback, useEffect } from 'react';
 import type {
   PointerEvent as ReactPointerEvent,
   WheelEvent as ReactWheelEvent,
@@ -177,6 +177,18 @@ export const useMakerCanvasPointer = ({
   whenPlayheadReaches,
   zoomPitch,
 }: IMakerCanvasPointerParams) => {
+  // A detection's answer landed under a drag: the drag is over, and what it
+  // moved is in the answer. Every step of a drag is laid on the song as it
+  // was when it began, so the next one wrote that song back, and the answer
+  // was gone, from Undo as well. Only a detection signs the project.
+  useEffect(() => {
+    const drag = gesture.drag.current;
+    if (drag && drag.base.provenance !== project.provenance) {
+      drag.cancelAudition?.();
+      gesture.drag.current = undefined;
+    }
+  }, [gesture, project.provenance]);
+
   const canvasPoint = (event: ReactPointerEvent<HTMLCanvasElement>) => {
     const rect = event.currentTarget.getBoundingClientRect();
     return {
@@ -813,6 +825,12 @@ export const useMakerCanvasPointer = ({
     noteAudition.stop();
     if (event.currentTarget.hasPointerCapture(event.pointerId)) {
       event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+    // Only a drag is an edit. Every press used to be one: looking at a word
+    // emptied Redo, spent a step of Undo and saved the song's own timing over
+    // the draft that was one Undo away.
+    if (!drag.hasMoved) {
+      return;
     }
     pushHistory(drag.base);
     setProject((current) => touchKaraokeMakerProject(current));

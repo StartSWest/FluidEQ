@@ -22,6 +22,7 @@ import path from 'path';
 import log from 'electron-log';
 import {
   clearKaraokeSession,
+  followKaraokeSessionFile,
   readRestoredKaraokeFile,
   restoreKaraokeSession,
   saveKaraokeSession,
@@ -125,6 +126,76 @@ describe('persisted Karaoke session', () => {
       'lyrics',
     ]);
     expect(restored?.files[1]).toMatchObject({ text: '[00:01.00]Remember me' });
+  });
+
+  it('waits for a song on a drive that is not connected', async () => {
+    // A drive letter this computer does not have.
+    const absent = 'QRSTUVWXYZ'
+      .split('')
+      .map((letter) => `${letter}:\\`)
+      .find((drive) => !fs.existsSync(drive));
+    const away = `${absent}Songs\\On the stick.mp3`;
+    fs.writeFileSync(
+      path.join(directory, 'karaoke-session.json'),
+      JSON.stringify({
+        version: 1,
+        files: [
+          { localPath: away, relativePath: 'On the stick.mp3' },
+          { localPath: audioPath, relativePath: 'Song.mp3' },
+          {
+            localPath: path.join(musicDirectory, 'Deleted.mp3'),
+            relativePath: 'Deleted.mp3',
+          },
+        ],
+        playlistOrder: [],
+        playheadMs: 0,
+      }),
+    );
+    const restored = await restoreKaraokeSession(directory);
+    expect(restored?.files.map(({ name }) => name)).toEqual(['Song.mp3']);
+
+    // The window saves the list it was given.
+    await saveKaraokeSession(directory, {
+      version: 1,
+      files: [{ localPath: audioPath, relativePath: 'Song.mp3' }],
+      playlistOrder: [],
+      playheadMs: 5,
+    });
+    const paths = () =>
+      JSON.parse(
+        fs.readFileSync(path.join(directory, 'karaoke-session.json'), 'utf8'),
+      ).files.map((file: { localPath: string }) => file.localPath);
+    expect(paths()).toEqual([audioPath, away]);
+
+    // Clear list clears those too.
+    await clearKaraokeSession(directory);
+    await saveKaraokeSession(directory, {
+      version: 1,
+      files: [{ localPath: audioPath, relativePath: 'Song.mp3' }],
+      playlistOrder: [],
+      playheadMs: 6,
+    });
+    expect(paths()).toEqual([audioPath]);
+  });
+
+  it('keeps a song the tag editor renamed', async () => {
+    const save = (playheadMs: number) =>
+      saveKaraokeSession(directory, {
+        version: 1,
+        files: [{ localPath: audioPath, relativePath: 'Song.mp3' }],
+        playlistOrder: [],
+        playheadMs,
+      });
+    await save(1);
+    const renamed = path.join(musicDirectory, 'Artist - Song.mp3');
+    fs.renameSync(audioPath, renamed);
+    await followKaraokeSessionFile(directory, audioPath, renamed);
+    const names = async () =>
+      (await restoreKaraokeSession(directory))?.files.map(({ name }) => name);
+    expect(await names()).toEqual(['Artist - Song.mp3']);
+    // And when the window, which still has the old path, saves again.
+    await save(2);
+    expect(await names()).toEqual(['Artist - Song.mp3']);
   });
 
   it('drops missing files and clears the saved session', async () => {

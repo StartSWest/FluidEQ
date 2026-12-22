@@ -8,9 +8,10 @@ import type { IpcMainInvokeEvent } from 'electron';
 const withRendererOperation = async <T>(
   event: IpcMainInvokeEvent,
   work: (assertCurrent: () => void, signal: AbortSignal) => Promise<T>,
+  /** Aborted here when the window goes, and by its owner when it is told to. */
+  controller = new AbortController(),
 ): Promise<T> => {
   const frame = event.senderFrame;
-  const controller = new AbortController();
   const abort = () => controller.abort();
   const navigate = (
     _event: Electron.Event,
@@ -30,7 +31,9 @@ const withRendererOperation = async <T>(
       event.sender.isDestroyed() ||
       event.sender.mainFrame !== frame
     ) {
-      const error = new Error('The requesting window was closed or reloaded');
+      const error = new Error(
+        'The work was cancelled, or its window closed or reloaded',
+      );
       error.name = 'AbortError';
       throw error;
     }
