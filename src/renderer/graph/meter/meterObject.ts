@@ -255,14 +255,17 @@ const drawMarks = (
   }
 };
 
-/** Where the look's name is printed: on the case's own foot, without a pill. */
+/**
+ * Where the look's name is printed: on the case's own foot, without a pill,
+ * and over the seam, the inlay or the painted border that runs along its edge.
+ */
 export const objectChipPlace = (
   frame: Pick<
     IMeterObjectFrame,
     'object' | 'isLight' | 'boxWidth' | 'boxHeight'
   >,
 ): IChipPlace => ({
-  bottom: frame.boxHeight - 3,
+  bottom: frame.boxHeight - 6,
   maxWidth: frame.boxWidth - 6,
   height: 11,
   ink: artColourFor(frame.object.name, frame.isLight),

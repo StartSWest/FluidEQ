@@ -120,15 +120,20 @@ describe('a strip’s bars', () => {
     expect(paint(0, mark)).toHaveLength(0);
   });
 
-  it('go by with the song without a jump as one leaves', () => {
+  it('go by with the song, and none jumps as one leaves', () => {
     const places = (gone: number) =>
       paint(0.5, {}, gone)
         .map(({ x }) => x)
         .filter((x) => x > 5 && x < 25);
-    const before = places(9.9);
+    // Three units of song gone by is every bar three units to the left.
+    const still = places(0.001);
+    expect(still.length).toBeGreaterThan(0);
+    const moved = paint(0.5, {}, 3.001).map(({ x }) => x);
+    still.forEach((x) => {
+      expect(moved.some((next) => Math.abs(next - (x - 3)) < 0.01)).toBe(true);
+    });
     const after = places(10.1);
-    expect(before.length).toBeGreaterThan(0);
-    before.forEach((x) => {
+    places(9.9).forEach((x) => {
       expect(after.some((next) => Math.abs(next - x) < 0.3)).toBe(true);
     });
   });
