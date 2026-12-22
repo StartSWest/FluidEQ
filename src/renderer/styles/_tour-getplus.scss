@@ -83,9 +83,22 @@ $getplus-narrow: 560px;
     grid-column: 3 / span 2;
     grid-row: 1;
 
-    // A wide, low place: the title bar goes and the graph stays.
+    // A wide, low place: what stands on the graph is what is kept of it, and
+    // its words share one line, the name first.
     .tour-getplus__shown > img {
-      object-position: 50% 62%;
+      object-position: 50% 48%;
+    }
+
+    .tour-getplus__caption {
+      flex-direction: row-reverse;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding: calc(var(--tour-unit) * 1.2) 6px 6px calc(var(--tour-unit) * 0.7);
+    }
+
+    .tour-getplus__kind {
+      align-self: flex-end;
+      flex: none;
     }
   }
 

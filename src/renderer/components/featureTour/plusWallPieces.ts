@@ -36,8 +36,8 @@ import chronograph from '../../../../assets/store/knob-chrono.jpg';
  * The scenes are FluidEQ's own as they play today, each drawn by its scene
  * engine on the GPU at full screen under the Studio's test music, at the
  * first kick after its warm-up (Ivan, 2026-12-16: "take pic of real scenes
- * and put there neon horizon and others too"). The themes are the app's real
- * window wearing them, and the pieces the Store's own pictures.
+ * and put there neon horizon and others too"). The themes are the EQ
+ * page of the app's real window wearing them, and the pieces the Store's own pictures.
  */
 export interface IWallScene {
   id: string;
