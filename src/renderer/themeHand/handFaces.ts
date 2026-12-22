@@ -16,9 +16,9 @@ import zenAntiqueLatin from './faces/zen-antique/zen-antique-latin.woff2';
  * stays the word it was (`themeHandCss.ts`).
  *
  * - `caption`: a band's level and frequency, and the peak over the top wave.
- * - `tight`: the same where they stand elbow to elbow, and the side bar's
- *   reading in its narrow column: as wide as the window's own figures there,
- *   so the name beside it stays where it was.
+ * - `tight`: that peak on a narrow bar, and the side bar's reading in its
+ *   narrow column: as wide as the window's own figures there, so what stands
+ *   beside them stays where it was.
  * - `dial`: the reading under a knob, in larger text to begin with.
  * - `title`: a pane's title. `heading`: an empty page's, already large.
  */
@@ -60,13 +60,13 @@ export const HAND_FACE_FILES: Record<THandFace, IHandFace> = {
     figures: brushFigures,
     latin: zenAntiqueLatin,
     cyrillic: zenAntiqueCyrillic,
-    size: { caption: 160, tight: 96, dial: 121, title: 129, heading: 100 },
+    size: { caption: 142, tight: 96, dial: 121, title: 129, heading: 100 },
   },
   jost: {
     figures: jostLatin,
     latin: jostLatin,
     cyrillic: jostCyrillic,
-    size: { caption: 152, tight: 100, dial: 117, title: 125, heading: 100 },
+    size: { caption: 148, tight: 103, dial: 117, title: 125, heading: 100 },
   },
   // Caudex Bold, whose author keeps that name for his own file.
   manuscript: {

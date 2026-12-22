@@ -24,24 +24,20 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // *** Numbers ****************************************************************
 
 :root[data-theme-hand~='numbers']:not([data-amp]) {
-  // Over the type a slider's panel prints its legends in as well
-  // (`ISliderPanel`): one letter to a theme.
   .waveform-visualizer__peak,
   .waveform-visualizer__loudness {
     font-family: var(--hand-caption);
   }
 
-  // Elbow to elbow there is no room for a larger figure than the window's.
-  .band-frequency-caption,
-  .band-gain-caption {
-    font-family: var(--hand-tight);
-  }
-
-  // Where there is, a figure half as large again in the box it always had, 18px
-  // tall and cut at its edge: standing on the small text's line its head was
-  // cut off, so it stands a pixel and a half lower. And it is not made larger
-  // twice: the least size small text may have on a screen at 100% was raised
-  // for the window's own letter, and this one is past it.
+  // Not where the bands stand elbow to elbow: there a column is as wide as its
+  // widest figure, and a pixel more in each of thirty-one moved every fader.
+  //
+  // Over the type a slider's panel prints them in too (`ISliderPanel`), and
+  // larger in the box they always had, 18px tall and cut at its edge: standing
+  // on the small text's line their heads were cut off, so they stand a pixel
+  // and a half lower. And they are not made larger twice: the least size small
+  // text may have on a screen at 100% was raised for the window's own letter,
+  // and this one is past it.
   .bandWrapper:not(.bandWrapper--dense)
     :is(.band-frequency-caption, .band-gain-caption) {
     --type-floor: 0px;
