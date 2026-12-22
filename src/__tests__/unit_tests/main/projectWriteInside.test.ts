@@ -116,11 +116,56 @@ describe('writeInside', () => {
     expect(fs.readFileSync(path.join(folder, 'art.webp'), 'utf8')).toBe('new');
   });
 
-  it('two saves at once leave one of them whole', async () => {
+  it('saves asked at once go one after another, and the last is kept', async () => {
+    let writing = 0;
+    let most = 0;
+    const { open, rename } = fs.promises;
+    jest.spyOn(fs.promises, 'open').mockImplementation((target, ...rest) => {
+      if (String(target).endsWith('.tmp')) {
+        writing += 1;
+        most = Math.max(most, writing);
+      }
+      return open(target, ...rest);
+    });
+    jest.spyOn(fs.promises, 'rename').mockImplementation(async (from, to) => {
+      await rename(from, to);
+      writing -= 1;
+    });
     const texts = ['a', 'b', 'c'].map((each) => each.repeat(50_000));
     await Promise.all(texts.map((text) => save(text)));
-    expect(texts).toContain(read());
+    expect(most).toBe(1);
+    expect(read()).toBe(texts[2]);
     expect(fs.readdirSync(folder)).toEqual(['pack.json']);
+  });
+
+  it('a save that failed does not hold the next one', async () => {
+    jest
+      .spyOn(await handles(), 'writeFile')
+      .mockRejectedValueOnce(refusal('ENOSPC'));
+    const failed = save('never');
+    const next = save();
+    await expect(failed).rejects.toMatchObject({ code: 'ENOSPC' });
+    await next;
+    expect(read()).toBe(NEW);
+    expect(fs.readdirSync(folder)).toEqual(['pack.json']);
+  });
+
+  it('saves of two files do not wait for each other', async () => {
+    let art: Promise<void> | undefined;
+    await onceWritten(() => {
+      art = writeInside(folder, 'art.webp', 'artwork', Buffer.from('new'));
+    });
+    const { rename } = fs.promises;
+    jest
+      .spyOn(fs.promises, 'rename')
+      .mockImplementationOnce(async (from, to) => {
+        // Held back by this one, it would never end.
+        await art;
+        await rename(from, to);
+      });
+    await save();
+    expect(fs.readFileSync(path.join(folder, 'art.webp'), 'utf8')).toBe('new');
+    expect(read()).toBe(NEW);
   });
 
   it('never writes through a second name, there before or made meanwhile', async () => {
