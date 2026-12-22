@@ -84,9 +84,9 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   move smoothly with the music, stand over the frequencies they play, and have
   their own settings under Edit look. The look picker keeps them together,
   under **Illustrated**.
-- **Every window theme brings a graph made for it,** in place of a standard
-  style in its colours.
-- **An output meter made for every theme.** In the side bar, each theme's meter
+- **Every window theme in Plus brings a graph made for it,** in place of a
+  standard style in its colours.
+- **An output meter for every theme in Plus.** In the side bar, each one's meter
   is a thing of its own world, such as a zip on denim, a comb that fills
   with honey or a stack of chips, and its column still stands at the exact
   level.
