@@ -57,7 +57,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
   --stage-name-tracking: var(--rack-name-tracking, normal);
   --stage-name-pad: var(--rack-name-pad, 0px);
   --stage-lamp: var(--rack-lamp, #{$secondary-default});
-  --stage-lamp-off: var(--rack-lamp-off, color-mix(in srgb, #{$text-faint} 22%, transparent));
+  --stage-lamp-off: var(
+    --rack-lamp-off,
+    color-mix(in srgb, #{$text-faint} 22%, transparent)
+  );
 
   // The screen's corners and the light on its glass; its fill and its bezel
   // are the plate's (`_plateTokens.scss`). The base has no glare: light across
@@ -71,7 +74,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
     color-mix(in srgb, var(--rack-panel, #{$surface-well}) 55%, transparent)
   );
   --stage-section-edge: var(--rack-section-edge, 1px);
-  --stage-section-ink: var(--rack-section-ink, color-mix(in srgb, #{$edge-tint} 16%, transparent));
+  --stage-section-ink: var(
+    --rack-section-ink,
+    color-mix(in srgb, #{$edge-tint} 16%, transparent)
+  );
   --stage-section-radius: var(--rack-section-radius, #{$radius-s});
   --stage-section-pad: var(--rack-section-pad, 10px);
   // A head drawn as a band or a tab (`data-rack-head`): its fill and its
@@ -85,8 +91,14 @@ SPDX-License-Identifier: GPL-3.0-or-later
   );
   --stage-head-ink: var(--rack-head-ink, var(--stage-silk));
   // A screen's screws and a dial's collar, where a skin draws them.
-  --stage-screw: var(--rack-screw, color-mix(in srgb, #{$edge-tint} 55%, #{$black}));
-  --stage-collar: var(--rack-collar, color-mix(in srgb, #{$black} 35%, transparent));
+  --stage-screw: var(
+    --rack-screw,
+    color-mix(in srgb, #{$edge-tint} 55%, #{$black})
+  );
+  --stage-collar: var(
+    --rack-collar,
+    color-mix(in srgb, #{$black} 35%, transparent)
+  );
   --stage-bracket: var(--rack-bracket, none);
   --stage-section-text: var(--rack-section-text, start);
   --stage-main-dial: var(--rack-main-dial, 1.32);
@@ -166,7 +178,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
   border-top: 1px solid var(--stage-hair);
 }
 
-#{$stage} .dsp-card-header :is(.dsp-eq-preset-label, .dsp-card-power-label, .dsp-monitor-isolate-label) {
+#{$stage}
+  .dsp-card-header
+  :is(.dsp-eq-preset-label, .dsp-card-power-label, .dsp-monitor-isolate-label) {
   color: var(--stage-silk);
   font-size: $text-micro;
   font-weight: $weight-semibold;
@@ -285,7 +299,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // A notice on a skin's grain (an engine too old for the stage) stands on the
 // window's own panel colour: amber words straight on wood or leather on a
 // light window measured under 4:1.
-:root[data-rack-skin] #{$stage} :is(.dsp-de-esser-engine, .dsp-footsteps-engine) {
+:root[data-rack-skin]
+  #{$stage}
+  :is(.dsp-de-esser-engine, .dsp-footsteps-engine) {
   background:
     linear-gradient(rgba($amber, 0.07), rgba($amber, 0.07)),
     color-mix(in srgb, #{$surface-panel} 86%, transparent);
@@ -336,11 +352,19 @@ $on-plate: ':root:not([data-rack-skin]) #{$on-page}';
 // On a theme's grain a switched-off stage's name keeps enough ink to read:
 // at the window's 0.55 it sank into the wood. On a light plate it takes the
 // full ink.
-:root[data-theme-plate] #{$on-page} .dsp-rail-row.is-off > .dsp-rail-tab:not(:disabled) .dsp-rail-name {
+:root[data-theme-plate]
+  #{$on-page}
+  .dsp-rail-row.is-off
+  > .dsp-rail-tab:not(.is-out-of-reach)
+  .dsp-rail-name {
   opacity: 0.82;
 }
 
-:root[data-theme-plate][data-window-ink='dark'] #{$on-page} .dsp-rail-row.is-off > .dsp-rail-tab:not(:disabled) .dsp-rail-name {
+:root[data-theme-plate][data-window-ink='dark']
+  #{$on-page}
+  .dsp-rail-row.is-off
+  > .dsp-rail-tab:not(.is-out-of-reach)
+  .dsp-rail-name {
   opacity: 1;
 }
 
@@ -378,7 +402,11 @@ $on-plate: ':root:not([data-rack-skin]) #{$on-page}';
 // would be grey lines and a grey screen set into a theme's wood.
 :root:not([data-rack-skin]) #{$on-page} .dsp-stage > .dsp-card {
   @include plate-tokens(plate);
-  --stage-section-fill: color-mix(in srgb, var(--plate-panel, #{$surface-well}) 55%, transparent);
+  --stage-section-fill: color-mix(
+    in srgb,
+    var(--plate-panel, #{$surface-well}) 55%,
+    transparent
+  );
 }
 
 // The chain's bar is the band at the plate's head; a second band right
