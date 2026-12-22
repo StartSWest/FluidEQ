@@ -6,6 +6,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import { useEffect, useRef, useState } from 'react';
 import { IDspSettings, clampDspSettings } from '../../common/dsp/chain';
+import {
+  isMonitoredStage,
+  isMonitoring,
+  withoutMonitors,
+} from '../../common/dsp/monitors';
 import DspStageCards from './DspStageCards';
 import { useDspPageRoomLive } from './useRoomLive';
 import DspChainPresetBar from './DspChainPresetBar';
@@ -79,50 +84,6 @@ interface IDspPanelProps {
    */
   onOpenEngineDialog?: () => void;
 }
-
-/**
- * The sections that own an isolate switch. Each id IS its settings key.
- *
- * One list rather than a branch per stage, because a branch per stage is what
- * shipped broken: the two clearing paths below named denoise, EQ and the
- * Exciter, and neither was extended when Bass Forge and Bass Punch grew
- * isolate switches of their own. Leaving either page with the monitor on left
- * the whole rack playing that stage's contribution and nothing else, with the
- * switch that did it out of sight.
- *
- * `readStored` in `store.ts` already drops all six on load, which is the
- * evidence this list is the one that fell behind rather than the other.
- */
-const ISOLATING_SECTIONS = [
-  'denoise',
-  'deEsser',
-  'eq',
-  'knobEq',
-  'footsteps',
-  'exciter',
-  'bassForge',
-  'bassPunch',
-] as const;
-
-type TIsolatingSection = (typeof ISOLATING_SECTIONS)[number];
-
-const isIsolatingSection = (id: TDspSection): id is TIsolatingSection =>
-  (ISOLATING_SECTIONS as readonly TDspSection[]).includes(id);
-
-const isSoloing = (of: IDspSettings) =>
-  ISOLATING_SECTIONS.some((section) => of[section].isolate);
-
-const withoutIsolate = (from: IDspSettings): IDspSettings => ({
-  ...from,
-  denoise: { ...from.denoise, isolate: false },
-  deEsser: { ...from.deEsser, isolate: false },
-  eq: { ...from.eq, isolate: false },
-  knobEq: { ...from.knobEq, isolate: false },
-  footsteps: { ...from.footsteps, isolate: false },
-  exciter: { ...from.exciter, isolate: false },
-  bassForge: { ...from.bassForge, isolate: false },
-  bassPunch: { ...from.bassPunch, isolate: false },
-});
 
 /**
  * The DSP chain's controls.
@@ -309,10 +270,10 @@ const DspPanel = ({
         onChange: change,
         onCommit: commit,
       } = latest.current;
-      if (!isSoloing(last)) {
+      if (!isMonitoring(last)) {
         return;
       }
-      change(withoutIsolate(last));
+      change(withoutMonitors(last));
       commit();
     },
     [],
@@ -346,8 +307,8 @@ const DspPanel = ({
     if (next === section) {
       return;
     }
-    if (isIsolatingSection(section) && settings[section].isolate) {
-      patch(withoutIsolate(settings), true);
+    if (isMonitoredStage(section) && settings[section].isolate) {
+      patch(withoutMonitors(settings), true);
       onCommit();
     }
     setSection(next);

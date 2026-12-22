@@ -6,6 +6,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import { useEffect, useRef } from 'react';
 import { clampDspSettings, IDspSettings } from '../../common/dsp/chain';
+import { isMonitoring, withoutMonitors } from '../../common/dsp/monitors';
 import DspCurveStage from '../dsp/DspCurveStage';
 import DspStageCards from '../dsp/DspStageCards';
 import { DspPresetScopeProvider } from '../dsp/presetScope';
@@ -23,29 +24,6 @@ import { useListenedOutput } from '../utils/useListenedOutput';
 import type { TGamingStage } from './gamingStages';
 import DspHeadsetStage from '../dsp/DspHeadsetStage';
 import { editedRack } from '../../common/dsp/rackEdited';
-
-/** The stages that can be soloed, and switching every one of them off. */
-const withoutIsolate = (rack: IDspSettings): IDspSettings => ({
-  ...rack,
-  denoise: { ...rack.denoise, isolate: false },
-  deEsser: { ...rack.deEsser, isolate: false },
-  eq: { ...rack.eq, isolate: false },
-  knobEq: { ...rack.knobEq, isolate: false },
-  footsteps: { ...rack.footsteps, isolate: false },
-  exciter: { ...rack.exciter, isolate: false },
-  bassForge: { ...rack.bassForge, isolate: false },
-  bassPunch: { ...rack.bassPunch, isolate: false },
-});
-
-const isSoloing = (rack: IDspSettings): boolean =>
-  rack.denoise.isolate ||
-  rack.deEsser.isolate ||
-  rack.eq.isolate ||
-  rack.knobEq.isolate ||
-  rack.footsteps.isolate ||
-  rack.exciter.isolate ||
-  rack.bassForge.isolate ||
-  rack.bassPunch.isolate;
 
 /**
  * An edit of the rack playing now - the game's own while its sound is on -
@@ -95,8 +73,8 @@ const GamingRackStage = ({ section }: { section: TRackStage }) => {
 
   useEffect(
     () => () => {
-      if (isSoloing(latest.current)) {
-        applyDspSettings(withoutIsolate(latest.current));
+      if (isMonitoring(latest.current)) {
+        applyDspSettings(withoutMonitors(latest.current));
         persistDspSettings();
       }
     },

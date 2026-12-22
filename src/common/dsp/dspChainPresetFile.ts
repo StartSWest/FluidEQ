@@ -10,6 +10,7 @@ import {
   IEqSettings,
   clampDspSettings,
 } from './chain';
+import { withoutMonitors } from './monitors';
 import { clampPresetCurve } from './presetCurveClamp';
 
 export interface IDspChainPresetFile {
@@ -59,7 +60,7 @@ export const portableDspChainSettings = (
   settings: IDspSettings,
 ): IDspSettings =>
   clampDspSettings({
-    ...settings,
+    ...withoutMonitors(settings),
     enabled: true,
     presetId: '',
     crossfade: DSP_DEFAULTS.crossfade,
@@ -69,14 +70,6 @@ export const portableDspChainSettings = (
     // And the Master, the listener's output level and ceiling: applying a
     // saved or shared chain keeps whatever Master is on now.
     master: DSP_DEFAULTS.master,
-    denoise: { ...settings.denoise, isolate: false },
-    deEsser: { ...settings.deEsser, isolate: false },
-    eq: { ...settings.eq, isolate: false },
-    footsteps: { ...settings.footsteps, isolate: false },
-    exciter: { ...settings.exciter, isolate: false },
-    bassForge: { ...settings.bassForge, isolate: false },
-    bassPunch: { ...settings.bassPunch, isolate: false },
-    knobEq: { ...settings.knobEq, isolate: false },
     room: {
       ...settings.room,
       compareOriginal: false,

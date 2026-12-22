@@ -10,6 +10,7 @@ import type {
   IOutputEditor,
 } from '../../common/outputSettings';
 import { readOutputEditor } from '../utils/outputEditor';
+import { withoutMonitors } from '../../common/dsp/monitors';
 import { presetToneOf } from '../../common/dsp/presetTone';
 import { setDspSourcePlayback } from './sourceAnalysis';
 import {
@@ -106,18 +107,7 @@ const readStored = (): IDspSettings => {
     if (!stored) {
       return DSP_DEFAULTS;
     }
-    const settings = clampDspSettings(JSON.parse(stored));
-    return {
-      ...settings,
-      eq: { ...settings.eq, isolate: false },
-      exciter: { ...settings.exciter, isolate: false },
-      bassForge: { ...settings.bassForge, isolate: false },
-      bassPunch: { ...settings.bassPunch, isolate: false },
-      denoise: { ...settings.denoise, isolate: false },
-      deEsser: { ...settings.deEsser, isolate: false },
-      footsteps: { ...settings.footsteps, isolate: false },
-      knobEq: { ...settings.knobEq, isolate: false },
-    };
+    return withoutMonitors(clampDspSettings(JSON.parse(stored)));
   } catch {
     // Unreadable or unparseable storage is the same answer as no storage;
     // clamping already covers a blob written by a different build.
