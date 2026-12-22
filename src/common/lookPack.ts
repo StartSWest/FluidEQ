@@ -1170,7 +1170,7 @@ export const readLookPack = (
     // its own shelf of the Store, both in the one recipe (`controlsPack.ts`).
     // Its own schema, so a newer knob is too new without every other look
     // being: kept, as any look this app is too old for, and never drawn wrong.
-    const controls = readControlsRecipe(value.controls, pictures);
+    const controls = readControlsRecipe(value.controls, pictures, refuse);
     if (!controls.ok) {
       return controls.reason === 'schema'
         ? { ok: false, reason: 'too-new', id }
@@ -1215,7 +1215,7 @@ export const readLookPack = (
     // packs' own recipe (Ivan, 2026-12-12: a theme is the whole look). A
     // recipe this app cannot read, or too new for it, is dropped and the
     // theme still wears its colours: the app's own controls stay.
-    const controls = readControlsRecipe(value.controls, pictures);
+    const controls = readControlsRecipe(value.controls, pictures, refuse);
     if (
       controls.ok &&
       (controls.recipe.knob !== undefined ||

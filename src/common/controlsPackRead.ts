@@ -35,6 +35,8 @@ import {
   parseControlColour,
   parseLayer,
 } from './controlsPackParts';
+import readKnobTurned from './knobTurnedRead';
+import { refuseSilently, type TLookRefuse } from './lookPackRefuse';
 import readSliderPanel from './sliderPanelRead';
 
 // The reader of a knobs-and-sliders pack (`controlsPack.ts` says the format
@@ -209,6 +211,7 @@ const parseMarks = (value: unknown): IKnobMarks | undefined => {
 const parseKnob = (
   value: unknown,
   pictures: Record<string, string>,
+  refuse: TLookRefuse,
 ): IKnobRecipe | undefined => {
   if (!isRecord(value)) {
     return undefined;
@@ -219,6 +222,14 @@ const parseKnob = (
         .map((layer) => parseKnobLayer(layer, pictures))
         .filter((layer): layer is IKnobLayer => layer !== undefined)
     : [];
+  const turned = readKnobTurned(
+    value.turned,
+    Array.isArray(value.layers)
+      ? parseKnobLayer(value.layers[0], pictures)
+      : undefined,
+    pictures,
+    refuse,
+  );
   const ring = parseRing(value.ring, pictures);
   const marks = parseMarks(value.marks);
   // A knob with nothing to turn is not a knob: dropped, and the app's own drawn.
@@ -227,6 +238,7 @@ const parseKnob = (
   }
   return {
     layers,
+    ...(turned === undefined ? {} : { turned }),
     ...(ring === undefined ? {} : { ring }),
     ...(marks === undefined ? {} : { marks }),
   };
@@ -434,6 +446,7 @@ const parseSlider = (
 const readControlsRecipe = (
   value: unknown,
   pictures: Record<string, string>,
+  refuse: TLookRefuse = refuseSilently,
 ): TControlsRead => {
   if (!isRecord(value)) {
     return { ok: false, reason: 'controls' };
@@ -442,7 +455,7 @@ const readControlsRecipe = (
   if (schema === undefined || schema > CONTROLS_SCHEMA) {
     return { ok: false, reason: 'schema' };
   }
-  const knob = parseKnob(value.knob, pictures);
+  const knob = parseKnob(value.knob, pictures, refuse);
   const slider = parseSlider(value.slider, pictures);
   const power = knob ? parsePower(value.power, pictures) : undefined;
   if (knob === undefined && slider === undefined) {

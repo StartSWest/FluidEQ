@@ -43,6 +43,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
   rotate: var(--ctl-turn, 0deg);
 }
 
+// A knob's body turned under a light that stays (`IKnobTurned`): its steps
+// through one flute stand side by side in one picture, and the one for the
+// dial's angle is shown (`--ctl-step`, `PackDial`).
+.ctl-layer[data-turned] {
+  background-position: var(--ctl-step, 0%) 0;
+}
+
 // A shape filled with its light (`shade`): the light is drawn on the
 // layer's own box, turned back as far as the shape turns, so it stays
 // where it is while the shape cuts it. About the same centre as the shape.

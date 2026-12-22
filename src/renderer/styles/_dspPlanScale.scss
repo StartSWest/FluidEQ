@@ -197,8 +197,11 @@ $metal: color-mix(in srgb, #{$edge-tint} 64%, #{$black});
   position: absolute;
   display: block;
   inset: 0;
+  rotate: var(--wheel-turn);
 
+  // The hollow goes round with the wheel; the light in it does not.
   &::before {
+    rotate: calc(var(--wheel-turn) * -1);
     position: absolute;
     top: 13%;
     left: 50%;

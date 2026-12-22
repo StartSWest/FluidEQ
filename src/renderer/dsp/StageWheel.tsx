@@ -4,7 +4,13 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { PointerEvent, useRef, useState, useSyncExternalStore } from 'react';
+import {
+  CSSProperties,
+  PointerEvent,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import { dialSweep } from '../widgets/dialSweep';
 import type { IHeldDials } from './heldDial';
 
@@ -85,7 +91,7 @@ const StageWheel = ({ held }: IStageWheelProps) => {
       <span className="stage-wheel__body">
         <span
           className="stage-wheel__dimple"
-          style={{ rotate: `${turned}deg` }}
+          style={{ '--wheel-turn': `${turned}deg` } as CSSProperties}
         />
       </span>
       {/* Both lines hold their height with nothing held, so the wheel never

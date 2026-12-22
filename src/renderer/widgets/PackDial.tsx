@@ -5,7 +5,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import type { CSSProperties } from 'react';
-import type { IKnobRecipe, IKnobStroke } from '../../common/controlsPack';
+import type {
+  IKnobRecipe,
+  IKnobStroke,
+  IKnobTurned,
+} from '../../common/controlsPack';
 import type { ILookPack } from '../../common/lookPack';
 import ControlLayers from '../store/ControlLayers';
 import type { IKnobDialProps } from './KnobDial';
@@ -108,6 +112,19 @@ const Lamp = ({ stroke, lamps, index, r, colour, isHead }: ILampProps) => {
   );
 };
 
+/**
+ * Where a turned body's picture stands for an angle of the dial: the nearest
+ * of its steps through one flute, as a `background-position`.
+ */
+export const turnedStep = (
+  { frames, period }: IKnobTurned,
+  turn: number,
+): string => {
+  const flute = ((turn % period) + period) % period;
+  const step = Math.round((flute / period) * frames) % frames;
+  return `${round((step / (frames - 1)) * 100)}%`;
+};
+
 interface IPackDialProps extends IKnobDialProps {
   pack: ILookPack;
   knob: IKnobRecipe;
@@ -135,7 +152,7 @@ const PackDial = ({
   showsArc,
   detents,
 }: IPackDialProps) => {
-  const { ring, marks } = knob;
+  const { ring, marks, turned } = knob;
   const dash = `${(TRAVEL * arcLength) / 100} 100`;
   // Negative, because a dash pattern offset backwards begins that far along
   // the path: the value of a bipolar dial starts at its middle.
@@ -144,6 +161,7 @@ const PackDial = ({
   const layersStyle = {
     '--ctl-turn': `${Math.round(turn * 100) / 100}deg`,
     '--ctl-lit': Math.round(progress) / 100,
+    ...(turned && { '--ctl-step': turnedStep(turned, turn) }),
   } as CSSProperties;
   const hasUnder = knob.layers.some((layer) => layer.place === 'under');
   return (
@@ -155,6 +173,7 @@ const PackDial = ({
             part="k"
             layers={knob.layers}
             place="under"
+            isTurned={turned !== undefined}
           />
         </span>
       )}
@@ -233,7 +252,13 @@ const PackDial = ({
         />
       )}
       <span className="knob__layers" style={layersStyle}>
-        <ControlLayers pack={pack} part="k" layers={knob.layers} place="over" />
+        <ControlLayers
+          pack={pack}
+          part="k"
+          layers={knob.layers}
+          place="over"
+          isTurned={turned !== undefined}
+        />
       </span>
     </>
   );

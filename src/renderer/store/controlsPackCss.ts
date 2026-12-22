@@ -500,6 +500,15 @@ export const controlsPackCss = (
     });
   if (recipe.knob) {
     add('k', recipe.knob.layers);
+    const { turned } = recipe.knob;
+    if (turned && pictures[turned.picture] !== undefined) {
+      // After the first layer's own rule and in its box: its steps side by
+      // side, the one for the dial's angle shown (`PackDial`). The mask and
+      // the paint of that layer, if it has them, are the older app's drawing.
+      rules.push(
+        `.${layerClass(id, 'k', 0)}[data-turned] { background-image: ${url(pictures[turned.picture])}; background-size: ${turned.frames * 100}% 100%; -webkit-mask-image: none; mask-image: none; background-color: transparent; }`,
+      );
+    }
     const colours = knobColours(recipe);
     if (colours.length > 0) {
       rules.push(`.knob--pk-${id} { ${colours.join(' ')} }`);

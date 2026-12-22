@@ -17,6 +17,8 @@ interface IControlLayersProps {
   layers: readonly IControlLayer<string>[];
   /** A knob's layers on one side of its ring only; unset, all. */
   place?: IKnobLayer['place'];
+  /** The first layer is a knob's turned body (`IKnobTurned`): its steps are drawn, and it never turns. */
+  isTurned?: boolean;
 }
 
 const isKnobLayer = (layer: IControlLayer<string>): layer is IKnobLayer =>
@@ -30,13 +32,25 @@ const isKnobLayer = (layer: IControlLayer<string>): layer is IKnobLayer =>
  * cap, FluidEQ's switch, and each keeps its own grip, keys and focus. A
  * picture, never a control: nothing here can be held.
  */
-const ControlLayers = ({ pack, part, layers, place }: IControlLayersProps) => {
+const ControlLayers = ({
+  pack,
+  part,
+  layers,
+  place,
+  isTurned = false,
+}: IControlLayersProps) => {
   useControlsPackSheet(pack);
   return (
     <>
-      {layers.map((layer, index) =>
-        place !== undefined &&
-        (!isKnobLayer(layer) || layer.place !== place) ? null : (
+      {layers.map((layer, index) => {
+        const knobLayer = isKnobLayer(layer) ? layer : undefined;
+        if (place !== undefined && knobLayer?.place !== place) {
+          return null;
+        }
+        // The turned body's steps are the turn and the light both.
+        const isBody = isTurned && index === 0;
+        const drawn = isBody ? undefined : knobLayer;
+        return (
           <span
             // A layer is its place in the pack's own list, which never reorders.
             // eslint-disable-next-line react/no-array-index-key -- see above
@@ -45,15 +59,14 @@ const ControlLayers = ({ pack, part, layers, place }: IControlLayersProps) => {
             data-when={layer.when}
             data-window={layer.window}
             data-blend={layer.blend}
-            data-turn={isKnobLayer(layer) ? layer.turn : undefined}
-            data-light={isKnobLayer(layer) ? layer.light : undefined}
-            data-shade={
-              isKnobLayer(layer) && layer.shade !== undefined ? '' : undefined
-            }
+            data-turn={drawn?.turn}
+            data-turned={isBody ? '' : undefined}
+            data-light={knobLayer?.light}
+            data-shade={drawn?.shade === undefined ? undefined : ''}
             aria-hidden="true"
           />
-        ),
-      )}
+        );
+      })}
     </>
   );
 };

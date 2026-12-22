@@ -5,7 +5,7 @@ import type { ILookRefusal } from './lookPackRefuse';
 
 /**
  * What of a pack's pictures, of a theme's words and of its surfaces, of a
- * DSP skin's arrangement and its sides this app
+ * DSP skin's arrangement and its sides and of a knob's turned body this app
  * would not draw as they are written, and why: for the tool that makes packs
  * and the server that takes them in. The app itself never asks. The rest of a
  * pack (its frame, its plates, its instruments) is still dropped without a word,
