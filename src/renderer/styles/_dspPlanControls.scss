@@ -61,6 +61,16 @@ $metal-dark: color-mix(in srgb, #{$edge-tint} 20%, #{$black});
 // Thrown up for on, on its nut. A pack that brings its own two pictures draws
 // them over the app's: the box is the picture's size, so nothing round it
 // moves whichever way it is thrown.
+// The pack's lever stands taller than the switch it is drawn on, and the
+// name's is the first thing under the plate's edge or its glass: thrown up,
+// its tip was cut there. The name's line starts low enough for all of it.
+#{$stage} > .dsp-card[data-plan-switches='lever'] > .dsp-card-header {
+  padding-top: max(
+    10px,
+    calc((var(--rack-switch-height, 38px) - 38px) / 2 + 3px)
+  );
+}
+
 #{switches(lever)} {
   --switch-width: 30px;
   --switch-height: 38px;

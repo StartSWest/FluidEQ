@@ -123,6 +123,17 @@ SPDX-License-Identifier: GPL-3.0-or-later
   }
 }
 
+// The Crossfade's dial and its choice stand together in the middle of their
+// box: the choice took all the room beside the dial, which was left alone at
+// the far end of a plate the card's whole width.
+#{planned()} .dsp-crossfade-controls {
+  gap: 18px 44px;
+
+  > .dsp-crossfade-curve-control {
+    flex: 0 1 auto;
+  }
+}
+
 // The rule a skin draws between two dials belongs to a row on one line.
 #{planned()}
   .dsp-band
