@@ -87,6 +87,22 @@ const renderPanel = (
   return { ...view, onChange, onCommit };
 };
 
+/**
+ * A stage out of reach: its row's switch is dead. The row still opens its page
+ * (Ivan, 2026-12-22: "I should be able to click any disabled filter in the
+ * disabled full dsp").
+ */
+const expectOutOfReach = (name: string) => {
+  expect(
+    screen.getByRole('checkbox', {
+      name: new RegExp(`^Turn ${name} (on|off)$`, 'i'),
+    }),
+  ).toBeDisabled();
+  expect(
+    screen.getByRole('button', { name: new RegExp(`^${name}$`, 'i') }),
+  ).toBeEnabled();
+};
+
 describe('DspPanel and the engine', () => {
   beforeEach(async () => {
     resetAudioEngineStatus();
@@ -187,9 +203,7 @@ describe('DspPanel and the engine', () => {
       expect(screen.getByRole('checkbox', { name: 'DSP' })).toBeDisabled();
       expect(screen.getByRole('checkbox', { name: 'DSP' })).not.toBeChecked();
       expect(container.querySelector('.dsp-stage')).toHaveAttribute('inert');
-      expect(
-        screen.getByRole('button', { name: /^Crossfade$/i }),
-      ).toBeDisabled();
+      expectOutOfReach('Crossfade');
       act(() => claimPlayback('library'));
       expect(screen.getByRole('checkbox', { name: 'DSP' })).toBeChecked();
       expect(screen.getByRole('checkbox', { name: 'DSP' })).toBeEnabled();
@@ -230,9 +244,7 @@ describe('DspPanel and the engine', () => {
       );
       expect(screen.getByRole('checkbox', { name: 'DSP' })).toBeDisabled();
       expect(container.querySelector('.dsp-stage')).toHaveAttribute('inert');
-      expect(
-        screen.getByRole('button', { name: /^Crossfade$/i }),
-      ).toBeDisabled();
+      expectOutOfReach('Crossfade');
       expect(onChange).not.toHaveBeenCalled();
     });
   });
@@ -276,6 +288,19 @@ describe('DspPanel and the engine', () => {
     );
   });
 
+  it('opens a filter’s page with the rack bypassed, its controls out of reach', () => {
+    const { container, onChange } = renderPanel({
+      ...DSP_DEFAULTS,
+      enabled: false,
+    });
+    const denoise = screen.getByRole('button', { name: /^Denoise$/i });
+    expect(denoise).not.toHaveAttribute('aria-current');
+    fireEvent.click(denoise);
+    expect(denoise).toHaveAttribute('aria-current', 'true');
+    expect(container.querySelector('.dsp-stage')).toHaveAttribute('inert');
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
   it('keeps Crossfade available while the filter rack is bypassed', () => {
     const bypassed: IDspSettings = {
       ...DSP_DEFAULTS,
@@ -292,13 +317,13 @@ describe('DspPanel and the engine', () => {
     );
     // The Normalizer stands in its own group above the filters, and is part
     // of the rack the bypass holds off, like every filter below it.
+    const level = within(rail.querySelector('.dsp-rail-level') as HTMLElement);
     expect(
-      within(rail.querySelector('.dsp-rail-level') as HTMLElement).getByRole(
-        'button',
-        { name: /^Normalizer$/i },
-      ),
+      level.getByRole('checkbox', { name: /^Turn Normalizer (on|off)$/i }),
     ).toBeDisabled();
-    expect(filters.getByRole('button', { name: /^Denoise$/i })).toBeDisabled();
+    expect(
+      filters.getByRole('checkbox', { name: /^Turn Denoise (on|off)$/i }),
+    ).toBeDisabled();
     const crossfadeTab = playback.getByRole('button', {
       name: /^Crossfade$/i,
     });
