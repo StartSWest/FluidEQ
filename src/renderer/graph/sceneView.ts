@@ -60,6 +60,39 @@ export const panelSize = (
 });
 
 /**
+ * The size a scene is told, over the size of the frame being drawn: the one
+ * it settles at (`settles` in `sceneLadderContract.ts`), which is the
+ * supersample the ladder climbs to or, on a computer that was judged not to
+ * reach it, the panel's own.
+ */
+export const sceneSizeAhead = (scale: number, settles: number): number =>
+  settles / scale;
+
+/** The pixel's own place given to a hash: the grain that hides banding. */
+const PIXEL_GRAIN = /\w*(?:hash|noise|rand|dither)\w*\s*\(\s*gl_FragCoord\b/gi;
+
+/**
+ * Whether a scene finds its place in the picture from the pixel it is on, and
+ * so needs the buffer's true size to divide it by. Most that read the pixel
+ * only grain their gradients with it (six of eight scenes of FluidEQ's own,
+ * 2026-12-22), which any size suits.
+ */
+export const placesByPixel = (source: string): boolean =>
+  (source.match(/\bgl_FragCoord\b/g)?.length ?? 0) >
+  (source.match(PIXEL_GRAIN)?.length ?? 0);
+
+/**
+ * What a scene is told of `sceneSizeAhead`. Many work out how many things to
+ * draw from `uResolution` - a facade's windows, a graph's columns - so the
+ * climb a second in changed what was on screen: a few large ones first and
+ * then more (Ivan, 2026-12-22, on Neon City: "deben mostrarse todas de una
+ * vez"). Told the size it settles at from its first frame, only its sharpness
+ * changes. `byPixel`: `placesByPixel` of its source.
+ */
+export const sizeAheadFor = (byPixel: boolean, ahead: number | undefined) =>
+  ahead !== undefined && !byPixel ? ahead : 1;
+
+/**
  * The panel's rectangle as a fraction of the canvas's, both measured on the
  * screen (top-left origin, as the page lays them out). A panel the canvas
  * does not frame at all, or a canvas with no size, is the full view.

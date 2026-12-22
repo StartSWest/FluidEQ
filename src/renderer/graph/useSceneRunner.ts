@@ -70,6 +70,7 @@ import {
   parseAccent,
 } from './sceneUniforms';
 import { blurredScale, drawnScale } from './sceneBlurScale';
+import { sceneSizeAhead } from './sceneView';
 import { createSceneSlope } from './sceneSlope';
 import createLiveSpectrumFull from './sceneSpectrumFullLive';
 import { getGraphAnalyserSlope } from '../utils/graphScaleSettings';
@@ -118,6 +119,13 @@ const paceMsOf = (
  * worth evicting.
  */
 const provenScales = new Map<string, number>();
+
+/**
+ * The size each program's frames were judged to stay at (`judged` in
+ * `sceneLadderContract.ts`), by the same key: what the scene is told it is
+ * drawn at the next time it is opened, from its first frame.
+ */
+const judgedScales = new Map<string, number>();
 
 /** `provenScales`'s key: the runner, and what makes two builds one program. */
 const ladderProgramOf = (identity: string, pack: IScenePack): string =>
@@ -490,7 +498,10 @@ export default function useSceneRunner({
             ? undefined
             : provenScales.get(ladderProgramRef.current);
         if (proved !== undefined) {
-          ladderRef.current.resume(proved);
+          ladderRef.current.resume(
+            proved,
+            judgedScales.get(ladderProgramRef.current ?? ''),
+          );
         }
       } else if (
         floor !== ladderFloorRef.current ||
@@ -517,6 +528,10 @@ export default function useSceneRunner({
         : blurredScale(blurPxRef.current, ratio * pixelCap);
       const isBlurred = blurCap < 1;
       scale = drawnScale(scale, blurCap);
+      const sizeAhead =
+        isBlurred || sizeRef.current.captureSize
+          ? 1
+          : sceneSizeAhead(scale, ladderRef.current.settles());
       const drawn = {
         width: Math.max(1, Math.round(output.width * scale)),
         height: Math.max(1, Math.round(output.height * scale)),
@@ -629,6 +644,7 @@ export default function useSceneRunner({
         ...(spectrumFull ? { spectrumFull } : {}),
         spectrumRect: spectrumRectRef.current,
         ...(viewRef.current ? { view: viewRef.current } : {}),
+        ...(sizeAhead !== 1 ? { sizeAhead } : {}),
         waveform: waveformRef.current,
         params: paramsRef.current,
         stereo,
@@ -733,6 +749,12 @@ export default function useSceneRunner({
               key,
               Math.max(provenScales.get(key) ?? 0, ladderScale),
             );
+            const judged = ladderRef.current.judged();
+            if (judged === undefined) {
+              judgedScales.delete(key);
+            } else {
+              judgedScales.set(key, judged);
+            }
           }
           // Its first frame with anything in it: a fade still at zero is black.
           if (drawnGeneration === generationRef.current && frame.fade > 0) {
@@ -962,7 +984,10 @@ export default function useSceneRunner({
         ? undefined
         : provenScales.get(ladderProgramRef.current);
     if (proved !== undefined) {
-      ladderRef.current.resume(proved);
+      ladderRef.current.resume(
+        proved,
+        judgedScales.get(ladderProgramRef.current ?? ''),
+      );
     }
     kick();
     const lostBuild = lostBuildRef.current;
@@ -1216,7 +1241,7 @@ export default function useSceneRunner({
           ladderProgramRef.current = program;
           const proved = provenScales.get(program);
           if (proved !== undefined) {
-            ladderRef.current.resume(proved);
+            ladderRef.current.resume(proved, judgedScales.get(program));
           }
         }
         if (result.world) {

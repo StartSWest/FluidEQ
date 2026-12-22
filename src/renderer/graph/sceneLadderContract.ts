@@ -45,6 +45,24 @@ export type TLadderFrame = 'shown' | 'hidden' | 'resting';
 export interface ICostLadder {
   scale(): number;
   /**
+   * The size a scene is told it is drawn at (`sceneSizeAhead`): the largest
+   * one, or the size its frames were judged to stay at the last time it ran
+   * here. Chosen before its first frame and kept while it is on screen,
+   * whatever size the ladder goes on to find, the climb of a scene nobody
+   * has watched included: a scene works out how many things to draw from it,
+   * and they changed under the eye when it moved. Under the panel's own size
+   * once its frames were too slow for that, the size it has: a coarser scene
+   * is what a slow GPU is given to draw, and lines meant for a larger one
+   * would be thinner than a pixel for good.
+   */
+  settles(): number;
+  /**
+   * The size its frames have been judged to stay at: the next one up is too
+   * much for this computer. `undefined` while that is not known. What the
+   * next ladder made for the same program is told (`resume`).
+   */
+  judged(): number | undefined;
+  /**
    * On the rung below the smallest picture: the caller holds frames to
    * `SCENE_SLOW_PACE_MS`, whatever rate the listener chose.
    */
@@ -82,9 +100,9 @@ export interface ICostLadder {
    * session, rather than from the ladder's own start: a scene built again —
    * for full screen and back, for a look put away and taken out — began its
    * climb from the bottom every time, a second of blur for a scene that had
-   * just run whole.
+   * just run whole. `judged`: the size it was judged to stay at then.
    */
-  resume(scale: number): void;
+  resume(scale: number, judged?: number): void;
   reset(): void;
 }
 

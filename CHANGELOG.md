@@ -78,6 +78,9 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   put on yourself always wins, and **Put mine back** returns the window you
   had before the show. Themes that need Plus wait in the show, marked, and it
   goes on with the rest.
+- **A scene is whole from its first frame.** Scenes that count what they draw,
+  such as Neon City with its windows, showed a few large ones for a second and
+  then all of them.
 - **Themes that dress the window.** A theme can hang lights, snow or a star
   on the window and on its dialogs, and give the pet something to wear. On
   Windows its lights can stand outside the window as well. They stay still

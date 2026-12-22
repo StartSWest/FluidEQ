@@ -140,6 +140,10 @@ const createLadder = ({
   let fastIntervalMs: number | undefined;
   /** The rung the picture was on when a rest in silence began. */
   let restRung: number | undefined;
+  /** Its frames have said the next size up is too much for this computer. */
+  let stays = false;
+  /** The size told to the scene: chosen before its first frame, then kept. */
+  let target = scales[0];
 
   const scaleAt = (at: number) => scales[Math.min(at, slowRung - 1)];
 
@@ -200,6 +204,7 @@ const createLadder = ({
       fastIntervalMs = intervalMs;
     }
     rung = next;
+    stays = true;
     sinceClimb = undefined;
     holdLeft = framesOf(SCENE_HOLD_MS, intervalMs);
     warming = false;
@@ -226,6 +231,7 @@ const createLadder = ({
       // size is climbed to by the rule every scene climbs by.
       warming = warming && next > panelRung(scales);
     }
+    stays = next > rung;
     rung = next;
     autoWindow.clear();
   };
@@ -275,6 +281,8 @@ const createLadder = ({
       const up = autoClimbRung(autoPlace(budgetMs), ceilingRung, withinReach);
       if (up !== undefined) {
         autoMove(up, intervalMs);
+      } else {
+        stays = true;
       }
     }
   };
@@ -305,6 +313,7 @@ const createLadder = ({
       const cost = predicted(rung, next);
       if (cost === undefined || cost > room) {
         cleanStreak = 0;
+        stays = true;
         return;
       }
       while (next - 1 >= ceilingRung && withinReach(next - 1)) {
@@ -316,6 +325,7 @@ const createLadder = ({
       }
     }
     rung = next;
+    stays = !warming;
     cleanStreak = 0;
     sinceClimb = 0;
     if (rung === 0) {
@@ -365,8 +375,15 @@ const createLadder = ({
     restRung = undefined;
   };
 
+  const scale = () => (stalled ? WARMUP_STALL_SCALE : scaleAt(rung));
+
   return {
-    scale: () => (stalled ? WARMUP_STALL_SCALE : scaleAt(rung)),
+    scale,
+    settles: () => {
+      const now = scale();
+      return now >= 1 || (warming && !stalled) ? target : now;
+    },
+    judged: () => (stays ? scaleAt(rung) : undefined),
     slowed: () => stalled || rung === slowRung,
     cheapFinish: finish.cheap,
     refloor: (next, nextKeepsUp = keepsUp) => {
@@ -383,6 +400,8 @@ const createLadder = ({
       const at = scales.findIndex((scale) => Math.abs(scale - current) < 1e-6);
       if (intoAuto && !unwatched) {
         rung = panelRung(scales);
+        stays = false;
+        [target] = scales;
       } else if (wasSlow) {
         // Auto never holds the rate down: its budget is 24 a second, which
         // the slow rate's thirty cannot help.
@@ -394,7 +413,7 @@ const createLadder = ({
       ceilingLeft = 0;
       restRung = undefined;
     },
-    resume: (proved) => {
+    resume: (proved, judged) => {
       // The rung of that size, or the next one down where the rungs have
       // moved since; larger than every rung means the largest.
       const at = scales.findIndex((entry) => entry <= proved + 1e-6);
@@ -405,6 +424,10 @@ const createLadder = ({
       if (keepsUp !== 'display' && !unwatched) {
         rung = Math.min(rung, panelRung(scales));
       }
+      target =
+        judged === undefined
+          ? scales[0]
+          : Math.min(scales[0], Math.max(1, judged));
       cleanStreak = 0;
       autoWindow.clear();
     },
@@ -480,6 +503,7 @@ const createLadder = ({
     },
     reset: () => {
       rung = startRung();
+      stays = false;
       warming = unwatched;
       stalled = false;
       degraded = false;

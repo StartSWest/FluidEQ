@@ -81,6 +81,8 @@ jest.mock('../../../renderer/graph/sceneRules', () => ({
     createLadder: () => ({
       frame: mockLadderFrame,
       scale: () => 1,
+      settles: () => 1,
+      judged: () => undefined,
       slowed: () => false,
       refloor: () => undefined,
       resume: () => undefined,
