@@ -13,6 +13,7 @@ import type { ISubscriptionState } from 'common/subscription';
 import type { ITrialState } from 'common/plusTrial';
 import type { IWeekWindow } from '../../common/weekWindow';
 import { lookPackName } from '../../common/lookPack';
+import type { ILookListing } from '../../common/lookStore';
 import DialogClose from '../components/DialogClose';
 import { creditsText } from '../plus/credits';
 import PlusShowcase from '../plus/PlusShowcase';
@@ -31,7 +32,7 @@ import SaleFrom from '../plus/saleFrom';
 import { useGetPlusCheckout } from '../plus/useGetPlus';
 import BuyLookDialog from '../store/BuyLookDialog';
 import { useLookStore } from '../store/lookStoreState';
-import { buyLook } from '../store/lookWear';
+import { buyLook, useLookWear } from '../store/lookWear';
 import { useTranslation } from '../utils/I18nContext';
 import { useNoticeTurn } from '../utils/noticeTurn';
 import useModalKeys from '../utils/useModalKeys';
@@ -109,36 +110,76 @@ function TwoWindows({
   );
 }
 
+/** The look just bought: put on as soon as its file is here, and said. */
+function JustBought({ look }: { look: ILookListing }) {
+  const { t, locale } = useTranslation();
+  const wear = useLookWear(look);
+  const hasFailed = wear.state === 'downloading' && wear.failure !== undefined;
+  useEffect(() => {
+    if (wear.state === 'ready') {
+      wear.wearHere();
+    } else if (
+      wear.state === 'downloading' &&
+      !wear.fetching &&
+      wear.failure === undefined
+    ) {
+      wear.bring();
+    }
+  }, [wear]);
+  return (
+    <>
+      <p className="week-over__lead" role="status">
+        {lookPackName(look.names, locale)} · {t('lookStore.owned')}
+      </p>
+      {hasFailed && (
+        <p className="gallery-dialog__error" role="alert">
+          {t('lookStore.page.fetchFailed')}
+        </p>
+      )}
+    </>
+  );
+}
+
 /** Keeping only the look they wore most of the window in, with credits. */
 function OnlyTheirLook() {
   const { t, locale } = useTranslation();
   const kept = useWeekKept();
   const { listing } = useLookStore();
-  const [isBuying, setIsBuying] = useState(false);
+  // The look the press was on, held: the listing is asked again while the
+  // purchase is answered, and the first one not theirs is then another.
+  const [buying, setBuying] = useState<ILookListing>();
+  const [bought, setBought] = useState<ILookListing>();
   const worn = kept ? packsOfOutfit(kept.outfit.worn) : [];
   const look = worn
     .map((id) => listing.find((each) => each.id === id))
     .find((each) => each !== undefined && each.onSale && !each.owned);
-  if (!look || look.isDefault) {
-    return null;
+  if (bought) {
+    return <JustBought look={bought} />;
   }
   return (
     <>
-      <button
-        type="button"
-        className="button small subtle coin-action"
-        onClick={() => setIsBuying(true)}
-      >
-        {t('dress.over.only', {
-          name: lookPackName(look.names, locale),
-          credits: creditsText(t, locale, look.price),
-        })}
-      </button>
-      {isBuying && (
+      {look && !look.isDefault && (
+        <button
+          type="button"
+          className="button small subtle coin-action"
+          onClick={() => setBuying(look)}
+        >
+          {t('dress.over.only', {
+            name: lookPackName(look.names, locale),
+            credits: creditsText(t, locale, look.price),
+          })}
+        </button>
+      )}
+      {buying && (
         <BuyLookDialog
-          look={look}
-          onBuy={() => buyLook(look)}
-          onClose={() => setIsBuying(false)}
+          look={buying}
+          onBuy={() => buyLook(buying)}
+          onClose={(isBought) => {
+            setBuying(undefined);
+            if (isBought) {
+              setBought(buying);
+            }
+          }}
         />
       )}
     </>
