@@ -237,6 +237,12 @@ add_executable(fluideq-engine-dialogue-line-test tests/dialogue_line_test.cpp)
 target_link_libraries(fluideq-engine-dialogue-line-test
   PRIVATE fluideq-engine-dsp feq_strict)
 add_test(NAME engine-dialogue-line COMMAND fluideq-engine-dialogue-line-test)
+# Dialogue's AI voices with nothing else asking for the model; skips itself
+# where the model and its runtime are not named.
+add_executable(fluideq-engine-dialogue-voice-test tests/dialogue_voice_test.cpp)
+target_link_libraries(fluideq-engine-dialogue-voice-test
+  PRIVATE fluideq-engine-dsp feq_strict)
+add_test(NAME engine-dialogue-voice COMMAND fluideq-engine-dialogue-voice-test)
 # Each band's Saturation trailer, from lines the TypeScript encoder wrote.
 add_executable(fluideq-engine-band-drive-line-test tests/band_drive_line_test.cpp)
 target_link_libraries(fluideq-engine-band-drive-line-test

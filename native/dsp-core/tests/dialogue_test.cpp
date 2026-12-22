@@ -250,6 +250,148 @@ void surround_keeps_the_centre(double rate) {
   check(std::fabs(voice_in - voice_out) < 0.1, "the voice in the centre is not");
 }
 
+/**
+ * A stereo film on a 5.1 output: Windows puts it in the two fronts and the
+ * centre stays silent. Read as surround it had no voice to find, and the
+ * whole film was turned down against a guess with the blast still 13 dB over
+ * the voice.
+ */
+void stereo_on_a_surround_output(double rate, size_t channels) {
+  const auto frames = static_cast<size_t>(rate * 12.0);
+  Planes in = silence(channels, frames);
+  Blast blast;
+  for (size_t i = 0; i < frames; ++i) {
+    const double t = i / rate;
+    const double v = t < 8.0 ? voice_at(t) : 0.0;
+    in.ch[0][i] = static_cast<float>(v + blast.at(t - 9.0, 0));
+    in.ch[1][i] = static_cast<float>(v + blast.at(t - 9.0, 1));
+  }
+  Planes stereo = silence(2, frames);
+  stereo.ch[0] = in.ch[0];
+  stereo.ch[1] = in.ch[1];
+  feq_dialogue_destroy(run(stereo, rate, on(0.6, 0.8)));
+  Planes out = in;
+  FeqDialogue* d = run(out, rate, on(0.6, 0.8), 2, 3);
+  FeqDialogueReport report{};
+  feq_dialogue_block_report(d, &report);
+  feq_dialogue_destroy(d);
+  const double voice = level_db(in, rate, 4.0, 8.0, {0, 1});
+  const double voice_out = level_db(out, rate, 4.0, 8.0, {0, 1});
+  const double blast_in = level_db(in, rate, 9.0, 10.0, {0, 1});
+  const double blast_out = level_db(out, rate, 9.0, 10.0, {0, 1});
+  const double blast_stereo = level_db(stereo, rate, 9.0, 10.0, {0, 1});
+  const double voice_stereo = level_db(stereo, rate, 4.0, 8.0, {0, 1});
+  std::printf("  %.0f Hz: stereo on %zu channels, voice %.1f -> %.1f dB (stereo output %.1f), "
+              "blast %.1f -> %.1f dB (%.1f)\n",
+              rate, channels, voice, voice_out, voice_stereo, blast_in, blast_out, blast_stereo);
+  check(std::fabs(voice_out - voice_stereo) < 0.5 && std::fabs(blast_out - blast_stereo) < 0.5,
+        "stereo on 5.1: as it sounds on a stereo output");
+  check(blast_in - voice > 13.0, "control: the blast stands 13 dB over the voice");
+  check(blast_out - voice_out < 9.0, "stereo on 5.1: the blast is held as on a stereo output");
+  check(std::fabs(voice_out - voice) < 2.0, "stereo on 5.1: the voice keeps its level");
+  check(report.anchor_db > -60.0, "stereo on 5.1: the voice's level was learnt");
+}
+
+/**
+ * A film mixed for 5.1 with its music in the fronts close under the voice in
+ * the centre: the voice is still heard, and its level learnt.
+ */
+void surround_music_hides_no_voice(double rate) {
+  const auto frames = static_cast<size_t>(rate * 9.0);
+  Planes in = silence(6, frames);
+  Bed bed;
+  double voice_power = 0.0, bed_power = 0.0;
+  for (size_t i = 0; i < frames; ++i) {
+    const double t = i / rate;
+    in.ch[2][i] = static_cast<float>(voice_at(t));
+    in.ch[0][i] = static_cast<float>(bed.at(t, 0));
+    in.ch[1][i] = static_cast<float>(bed.at(t, 1));
+    voice_power += in.ch[2][i] * in.ch[2][i];
+    bed_power += in.ch[0][i] * in.ch[0][i];
+  }
+  // 3 dB under the voice in each front, whatever the bed's own level is.
+  const auto gain = static_cast<float>(std::sqrt(0.5 * voice_power / bed_power));
+  for (size_t i = 0; i < frames; ++i) {
+    in.ch[0][i] *= gain;
+    in.ch[1][i] *= gain;
+  }
+  Planes out = in;
+  FeqDialogue* d = run(out, rate, on(0.6, 0.8), 2, 3);
+  FeqDialogueReport report{};
+  feq_dialogue_block_report(d, &report);
+  feq_dialogue_destroy(d);
+  std::printf("  %.0f Hz: 5.1 music 3 dB under the voice, voice at most %.2f, anchor %.1f dB\n",
+              rate, report.voice, report.anchor_db);
+  check(report.voice > 0.6f, "5.1: a voice over music in the fronts is heard");
+  check(report.anchor_db > -60.0f, "5.1: and its level learnt");
+}
+
+/**
+ * What plays changes on the same open output: a 5.1 film, a stereo one, the
+ * film again. Where the voice is moves with it, with no click - the stage
+ * never steps further than the same change of gain in a stereo film does -
+ * and nothing pumps: a held tone in the fronts goes through both moves as it
+ * was.
+ */
+void the_content_changes_while_playing() {
+  const double rate = 48000.0;
+  const auto frames = static_cast<size_t>(rate * 24.0);
+  Planes in = silence(6, frames);
+  for (size_t i = 0; i < frames; ++i) {
+    const double t = i / rate;
+    const auto held = static_cast<float>(0.02 * std::sin(2.0 * kPi * 330.0 * t));
+    const bool film = t < 8.0 || t >= 18.0;
+    const auto voice = static_cast<float>(voice_at(t));
+    in.ch[0][i] = held + (film ? 0.0f : voice);
+    in.ch[1][i] = -held + (film ? 0.0f : voice);
+    in.ch[2][i] = film ? voice : 0.0f;
+  }
+  // Guard alone, and a mix quiet enough beside its voice to ask nothing of
+  // it: whatever the tone does is the move's doing.
+  Planes out = in;
+  FeqDialogue* d = run(out, rate, on(0.0, 0.3), 2, 3);
+  FeqDialogueReport report{};
+  feq_dialogue_block_report(d, &report);
+  feq_dialogue_destroy(d);
+  double worst = 0.0;
+  for (size_t c = 0; c < 6; ++c) {
+    for (size_t i = 1; i < frames; ++i) {
+      const double came = std::fabs(double{in.ch[c][i]} - in.ch[c][i - 1]);
+      const double left = std::fabs(double{out.ch[c][i]} - out.ch[c][i - 1]);
+      worst = std::max(worst, left - came);
+    }
+  }
+  double moved = 0.0;
+  for (double from = 1.0; from < 23.0; from += 0.5) {
+    moved = std::max(moved, std::fabs(side_db(out, rate, from, from + 0.5) -
+                                      side_db(in, rate, from, from + 0.5)));
+  }
+  std::printf("  the content changes: largest step added %.5f, the held side moves %.2f dB\n",
+              worst, moved);
+  check(worst < 0.002, "5.1 to stereo and back: no click");
+  check(moved < 0.5, "5.1 to stereo and back: what is held does not pump");
+  check(report.anchor_db > -60.0, "and the voice's level is still known");
+
+  // Control: the same film with its blast in is held on both sides of the
+  // move, so what was measured above is a stage at work and not one asleep.
+  Planes loud = in;
+  Blast first, second;
+  for (size_t i = 0; i < frames; ++i) {
+    const double t = i / rate;
+    loud.ch[0][i] += static_cast<float>(first.at(t - 5.0, 0) + second.at(t - 15.0, 0));
+    loud.ch[1][i] += static_cast<float>(first.at(t - 5.0, 1) + second.at(t - 15.0, 1));
+  }
+  Planes held = loud;
+  feq_dialogue_destroy(run(held, rate, on(0.6, 0.8), 2, 3));
+  const double film = level_db(loud, rate, 5.0, 6.0, {0, 1}) -
+                      level_db(held, rate, 5.0, 6.0, {0, 1});
+  const double stereo = level_db(loud, rate, 15.0, 16.0, {0, 1}) -
+                        level_db(held, rate, 15.0, 16.0, {0, 1});
+  std::printf("  the blast is held %.1f dB in the film, %.1f dB in the stereo one\n", film, stereo);
+  check(film > 5.0, "control: the blast in the film is held");
+  check(stereo > 5.0, "and so is the one in the stereo film after it");
+}
+
 /** Isolate plays the voice part alone: the same at each ear, the band's. */
 void isolate_is_the_voice() {
   const double rate = 48000.0;
@@ -375,7 +517,11 @@ int main() {
     a_blast_is_held(rate);
     the_rest_makes_room(rate);
     surround_keeps_the_centre(rate);
+    stereo_on_a_surround_output(rate, 6);
+    if (rate == 48000.0) stereo_on_a_surround_output(rate, 8);
+    surround_music_hides_no_voice(rate);
   }
+  the_content_changes_while_playing();
   isolate_is_the_voice();
   reset_keeps_or_forgets();
   transfer_carries_on();

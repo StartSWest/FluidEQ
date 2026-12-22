@@ -397,7 +397,12 @@ void Graph::wake_workers() noexcept {
   // after rendering the output: an armed atomic exchange and SetEvent, no
   // allocation, file access, inference, lock or wait. Each graph rings only
   // its own workers, including the old rack still heard during a crossover.
-  if (source_report_.voice_ready && rack_) feq_chain_wake_workers(rack_.get());
+  //
+  // Not asked whether the restoration's voice is ready: Dialogue runs a model
+  // of its own, which that says nothing about, and unrung its worker slept
+  // for good while the film came 90 ms late with nothing held. A rack that
+  // runs no model has nothing to ring.
+  if (rack_) feq_chain_wake_workers(rack_.get());
   if (source_ != nullptr && !source_shares_rack_) source_->wake_workers();
 }
 

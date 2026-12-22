@@ -74,6 +74,14 @@ constexpr double kStereoCentreToDb = 12.0;
 constexpr double kSurroundCentreFromDb = -3.0;
 constexpr double kSurroundCentreToDb = 6.0;
 constexpr double kCentreCapDb = 30.0;
+/** A centre this far under the fronts, or this quiet, carries nothing. */
+constexpr double kUnusedUnderDb = 50.0;
+constexpr double kUnusedDb = -90.0;
+/** The fronts must be playing for a silent centre to mean anything. */
+constexpr double kPlayingDb = -70.0;
+/** How long a film's centre may be silent and still be its voice's. */
+constexpr double kUnusedMs = 5000.0;
+constexpr double kPlaceMs = 20.0;
 constexpr double kDepthFromDb = 2.5;
 constexpr double kDepthToDb = 5.0;
 constexpr double kTiltFromDb = 3.0;
@@ -135,6 +143,40 @@ void design_for(Design& design, double rate) {
   design.a_anchor = pole_of(control, kAnchorMs);
   design.a_gain_attack = pole_of(control, kGainAttackMs);
   design.a_gain_release = pole_of(control, kGainReleaseMs);
+  design.a_place = pole_of(control, kPlaceMs);
+  design.unused_decisions =
+      static_cast<uint32_t>(std::lround(kUnusedMs * 0.001 * control));
+}
+
+void follow_place(const Design& design, Place& place, double centre,
+                  double left, double right) {
+  follow(place.centre_power, centre * centre, design);
+  follow(place.fronts_power, std::max(left * left, right * right), design);
+}
+
+void find_place(const Design& design, Place& place, double samples) {
+  const double centre_db = db_of(place.centre_power);
+  const double fronts_db = db_of(place.fronts_power);
+  if (centre_db > kUnusedDb && centre_db > fronts_db - kUnusedUnderDb) {
+    place.unused = false;
+    place.unused_left = design.unused_decisions;
+  } else if (fronts_db > kPlayingDb) {
+    // A film keeps its centre through a scene without words. A stream that
+    // has never used it has nothing to wait for: the count starts at zero.
+    if (place.unused_left > 0) {
+      --place.unused_left;
+    } else {
+      place.unused = true;
+    }
+  }
+  const double want = place.unused ? 0.0 : 1.0;
+  if (std::fabs(want - place.centre) < 1e-4) {
+    // There: exactly, so a film in a centre channel is read as it always was.
+    place.centre = want;
+    place.centre_step = 0.0;
+    return;
+  }
+  place.centre_step = design.a_place * (want - place.centre) / samples;
 }
 
 double k_weight(const Design& design, KHistory& h, double x) {
@@ -178,7 +220,7 @@ void listen_whole(const Design& design, Listener& l, double centre) {
 }
 
 void decide(const Design& design, State& state, double clarity, double guard,
-            bool ai, double samples) {
+            bool ai, double in_centre, double samples) {
   Listener& l = state.listener;
   const double voice_db = db_of(l.centre_power);
   l.fast_db += design.a_fast * (voice_db - l.fast_db);
@@ -197,10 +239,17 @@ void decide(const Design& design, State& state, double clarity, double guard,
       smooth_step(programme_db - kUnderProgrammeFromDb,
                   programme_db - kUnderProgrammeToDb, l.slow_db);
   const double moving = smooth_step(kDepthFromDb, kDepthToDb, l.depth_db);
+  // In a centre channel a voice stands alone, with the music in the fronts
+  // close under it; between two fronts it has to stand well over the side.
+  const double centred =
+      in_centre *
+          smooth_step(kSurroundCentreFromDb, kSurroundCentreToDb, l.centre_db) +
+      (1.0 - in_centre) *
+          smooth_step(kStereoCentreFromDb, kStereoCentreToDb, l.centre_db);
   const double raw =
       ai ? moving * heard * smooth_step(kShareFromDb, kShareToDb, l.share_db)
          : moving * heard * smooth_step(kTiltFromDb, kTiltToDb, l.tilt_db) *
-               smooth_step(kStereoCentreFromDb, kStereoCentreToDb, l.centre_db);
+               centred;
   if (raw >= l.voice) {
     l.voice += design.a_voice_attack * (raw - l.voice);
     l.hold_left = design.hold_decisions;

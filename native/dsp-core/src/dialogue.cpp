@@ -17,6 +17,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
  *   surround:  C' = gv P + gr (C - P),    every other channel gr x
  *   mono:      x' = gv P + gr (x - P)
  *
+ * On an output with a centre speaker both of the first two run, each for its
+ * share: `Place` says how far the voice is the centre channel's, 0 when that
+ * channel is silent and the film is stereo in the fronts, and glides between.
+ *
  * so at gv = gr = 1 each channel is itself, whatever P is: the stage moves
  * the balance between the voice and the rest and adds nothing. P is the
  * mid's voice band in stereo because the mid is where a film's voice is,
@@ -182,17 +186,24 @@ void feq_dialogue_process(FeqDialogue* d, float* const* channels,
   const int centre = d->centre.load(std::memory_order_relaxed);
   const uint32_t n = d->channels;
   const bool surround = centre >= 2;
-  const bool stereo = !surround && n >= 2;
+  const bool paired = n >= 2;
+  Place& place = state.place;
 
   // With the model: the centre through it, and every channel held back by
   // the model's latency, so P and the channels it is taken from line up.
   if (d->ai) {
     float* voice = d->voice_block.data();
+    const double from = place.fed;
+    const double by = (place.centre - from) / static_cast<double>(frames);
     for (uint32_t i = 0; i < frames; ++i) {
-      voice[i] = surround ? channels[centre][i]
-                 : stereo ? 0.5f * (channels[0][i] + channels[1][i])
-                          : channels[0][i];
+      const double w = surround ? from + by * (i + 1) : 0.0;
+      const double mid =
+          paired ? 0.5 * (static_cast<double>(channels[0][i]) + channels[1][i])
+                 : channels[0][i];
+      voice[i] = static_cast<float>(
+          surround ? w * channels[centre][i] + (1.0 - w) * mid : mid);
     }
+    place.fed = place.centre;
     float* const one[1] = {voice};
     feq_denoise_process(d->model, one, frames);
     const uint32_t ring = d->latency + d->max_frames;
@@ -211,38 +222,58 @@ void feq_dialogue_process(FeqDialogue* d, float* const* channels,
   const Design& design = d->design;
   Levels& levels = state.levels;
   for (uint32_t i = 0; i < frames; ++i) {
-    double whole = 0.0;
+    // How far the voice is the centre channel's: always none without one.
+    double w = 0.0;
     if (surround) {
-      whole = channels[centre][i];
-    } else if (stereo) {
-      whole = 0.5 * (static_cast<double>(channels[0][i]) + channels[1][i]);
-    } else {
-      whole = channels[0][i];
+      follow_place(design, place, channels[centre][i], channels[0][i],
+                   channels[1][i]);
+      place.centre += place.centre_step;
+      w = place.centre;
     }
+    const double mid =
+        paired ? 0.5 * (static_cast<double>(channels[0][i]) + channels[1][i])
+               : channels[0][i];
+    const double whole = w == 0.0 ? mid : w * channels[centre][i] + (1.0 - w) * mid;
+    // The voice as the centre channel carries it, and as each front does.
+    double in_centre = 0.0;
+    double in_fronts = 0.0;
     double part = 0.0;
     if (d->ai) {
       part = d->voice_block[i];
       listen(design, state.listener, part, 0.0, 0.0, false);
       listen_whole(design, state.listener, whole);
+      in_centre = w * part;
+      in_fronts = (1.0 - w) * part;
     } else {
-      if (surround) {
+      if (w > 0.0) {
         // The centre channel is the film's dialogue channel: all of it is
         // the voice's, its fundamental and its sibilance included. Split, a
         // blast in the fronts took the voice's own low and top down with it
         // (2.5 dB of the line, `dialogue_test.cpp`).
-        part = whole;
-        listen(design, state.listener, whole, channels[0][i], channels[1][i],
-               true);
-      } else {
-        const double low =
-            split_low(design.split_low_c, state.split.low, whole);
-        part = split_low(design.split_high_c, state.split.high, whole - low);
-        const double side =
-            stereo ? 0.5 * (static_cast<double>(channels[0][i]) - channels[1][i])
-                   : 0.0;
+        in_centre = w * channels[centre][i];
+      }
+      if (w < 1.0) {
+        const double low = split_low(design.split_low_c, state.split.low, mid);
+        in_fronts = (1.0 - w) *
+                    split_low(design.split_high_c, state.split.high, mid - low);
+      }
+      part = in_centre + in_fronts;
+      const double side =
+          paired ? 0.5 * (static_cast<double>(channels[0][i]) - channels[1][i])
+                 : 0.0;
+      if (w == 0.0) {
         listen(design, state.listener, whole, side, 0.0, false);
+      } else {
+        listen(design, state.listener, whole,
+               w * channels[0][i] + (1.0 - w) * side, w * channels[1][i], true);
       }
     }
+    // What of the voice a channel carries.
+    const auto carried = [&](uint32_t c) {
+      return surround && static_cast<int>(c) == centre ? in_centre
+             : c < 2                                   ? in_fronts
+                                                       : 0.0;
+    };
 
     // The levels the guard compares: the voice part where it is heard, and
     // the rest of every channel, K-weighted, as a pair of ears hears them.
@@ -250,22 +281,21 @@ void feq_dialogue_process(FeqDialogue* d, float* const* channels,
     double rest_power = 0.0;
     for (uint32_t c = 0; c < n; ++c) {
       if (static_cast<int>(c) == lfe) continue;
-      const bool carries = surround ? static_cast<int>(c) == centre
-                                    : (stereo ? c < 2 : c == 0);
-      const double r = carries ? channels[c][i] - part : channels[c][i];
+      const double r = channels[c][i] - carried(c);
       const double kr = k_weight(design, levels.rest_k[c], r);
       rest_power += kr * kr;
     }
-    const double ears = stereo || surround ? 0.5 : 1.0;
-    const double voice_power = kv * kv * (surround ? 0.5 : 1.0);
+    const double ears = paired ? 0.5 : 1.0;
+    const double voice_power = kv * kv * (1.0 - 0.5 * w);
     levels.voice += design.a_level * (voice_power - levels.voice);
     levels.rest += design.a_level * (rest_power * ears - levels.rest);
     levels.programme += design.a_programme *
                         (voice_power + rest_power * ears - levels.programme);
 
     if (state.until_decision == 0) {
-      decide(design, state, clarity, guard, d->ai,
-             static_cast<double>(design.decision_samples));
+      const auto samples = static_cast<double>(design.decision_samples);
+      if (surround) find_place(design, place, samples);
+      decide(design, state, clarity, guard, d->ai, w, samples);
       state.until_decision = design.decision_samples;
     }
     --state.until_decision;
@@ -277,11 +307,9 @@ void feq_dialogue_process(FeqDialogue* d, float* const* channels,
     const double gv = g.voice;
     const double gr = isolate ? 0.0 : g.rest;
     for (uint32_t c = 0; c < n; ++c) {
-      const bool carries = surround ? static_cast<int>(c) == centre
-                                    : (stereo ? c < 2 : c == 0);
       const double x = channels[c][i];
-      channels[c][i] = static_cast<float>(
-          carries ? gv * part + gr * (x - part) : gr * x);
+      const double p = carried(c);
+      channels[c][i] = static_cast<float>(gv * p + gr * (x - p));
     }
   }
 }

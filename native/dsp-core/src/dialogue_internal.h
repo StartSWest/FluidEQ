@@ -64,6 +64,8 @@ struct Design {
   double a_anchor = 0.0;
   double a_gain_attack = 0.0;
   double a_gain_release = 0.0;
+  double a_place = 0.0;
+  uint32_t unused_decisions = 0;
 };
 
 /** A K-weighting pair's histories for one signal. */
@@ -119,8 +121,27 @@ struct Split {
   AllPassHistory high;
 };
 
+/**
+ * Which channels the voice is in, on an output with a centre speaker: 1, the
+ * centre channel's; 0, between the two fronts, as in stereo. A stereo film
+ * on a 5.1 output leaves the centre silent, and read as surround it had no
+ * voice to find: everything was held against a guess, some 6 dB down.
+ */
+struct Place {
+  double centre = 1.0;
+  double centre_step = 0.0;
+  double centre_power = 0.0;
+  double fronts_power = 0.0;
+  /** Decisions left before a silent centre is taken as unused. */
+  uint32_t unused_left = 0;
+  bool unused = false;
+  /** What the voice model was last fed, glided to across a block. */
+  double fed = 1.0;
+};
+
 struct State {
   Listener listener;
+  Place place;
   Levels levels;
   Gains gains;
   Split split;
@@ -177,15 +198,23 @@ void design_for(Design& design, double rate);
 void listen(const Design& design, Listener& listener, double centre,
             double other_a, double other_b, bool surround);
 
+/** One sample of the centre and the two fronts, for `find_place`. */
+void follow_place(const Design& design, Place& place, double centre,
+                  double left, double right);
+
+/** Where the voice is over the next decision (`Place`). */
+void find_place(const Design& design, Place& place, double samples);
+
 /** With the model: the centre as it came, which its voice is a share of. */
 void listen_whole(const Design& design, Listener& listener, double centre);
 
 /**
  * Where the gains go over the next decision, from the levels and the
  * listener. `ai`: the voice is the model's, and the centre is not tested.
+ * `in_centre`: how far the voice is the centre channel's (`Place`).
  */
 void decide(const Design& design, State& state, double clarity, double guard,
-            bool ai, double samples);
+            bool ai, double in_centre, double samples);
 
 /** One K-weighted sample through a pair's history. */
 double k_weight(const Design& design, KHistory& history, double x);
