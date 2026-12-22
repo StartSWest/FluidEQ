@@ -50,7 +50,8 @@ $main-dial: ':is(:first-child:not(#{$main-elsewhere} > *), .dsp-exciter-band-row
     var(--stage-trim);
 }
 
-#{$stage} :is(.dsp-eq-strip-dials, .dsp-denoise-module.is-hum > .dsp-band-dials) {
+#{$stage}
+  :is(.dsp-eq-strip-dials, .dsp-denoise-module.is-hum > .dsp-band-dials) {
   grid-template-columns: var(--stage-trim) var(--stage-main) var(--stage-trim);
 }
 
@@ -105,4 +106,60 @@ $main-dial: ':is(:first-child:not(#{$main-elsewhere} > *), .dsp-exciter-band-row
     0 0 0 6px var(--stage-collar),
     0 0 0 7px color-mix(in srgb, black 45%, transparent),
     0 0 0 8px var(--stage-relief);
+}
+
+// THE ROOM TWO COLLARS NEED. A row that kept its dials nearer than their two
+// collars are wide drew one over the next (Ivan, 2026-12-22, the Equaliser's
+// four overall dials in Arcade: "make sure this overlap doesn't happen"):
+// its 2px, a skin's own 8, against the 10 or the 16 of a pair. Every row of
+// dials keeps them apart, and a full one takes the room from all its dials
+// alike, as it does whenever it is short of it.
+$dial-rows: ':is(.dsp-band-dials, .dsp-eq-global-controls, .dsp-eq-strip-dials, .dsp-dimension-group-dials, .dsp-normalizer-dials, .dsp-crossovers, .dsp-knob-eq__dials)';
+
+@each $collar, $room in ('ring': 14px, 'deep': 20px) {
+  :root[data-rack-collar='#{$collar}'] #{$stage} .dsp-card #{$dial-rows} {
+    --dial-room: max(var(--stage-dial-gap), #{$room});
+
+    column-gap: var(--dial-room);
+  }
+
+  // The Room's, which stand beside the switches and pictures they belong to.
+  :root[data-rack-collar='#{$collar}']
+    #{$stage}
+    .dsp-card
+    .dsp-room-row__controls {
+    column-gap: #{$room};
+  }
+
+  // The Knob EQ's stand in thirds of their range at a size of their own: on
+  // a narrow card a third is less than a dial and its collar. The main dial's
+  // place is the widest of the three, and a dial gives way to its place. Its
+  // column is said, or it would be as wide as the dial in it.
+  :root[data-rack-collar='#{$collar}'] #{$stage} .dsp-knob-eq__dials {
+    grid-template-columns: minmax(0, 1.5fr) repeat(2, minmax(0, 1fr));
+  }
+
+  :root[data-rack-collar='#{$collar}'] #{$stage} .dsp-knob-eq__dial {
+    grid-template-columns: minmax(0, 1fr);
+
+    .labelled-knob {
+      max-width: 100%;
+    }
+
+    .knob-readout {
+      width: 100%;
+    }
+
+    .knob {
+      max-width: 100%;
+      height: auto;
+      flex: none;
+      aspect-ratio: 1;
+    }
+  }
+}
+
+// The deep well comes down over the dial's reading, which stood 2px under it.
+:root[data-rack-collar='deep'] #{$stage} .dsp-card .knob-readout {
+  row-gap: 7px;
 }
