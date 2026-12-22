@@ -341,6 +341,13 @@ const DspPhaseMeter = ({ isModule = false }: IDspPhaseMeterProps) => {
       return { width: size.width, height: size.height };
     };
 
+    /** The dial with nothing to show, dimmed: an empty box read as broken. */
+    const drawAtRest = (box: IBox): void => {
+      context.globalAlpha = 0.28;
+      drawDial(box, 0);
+      context.globalAlpha = 1;
+    };
+
     let redraw: () => void;
     let stop: () => void = () => undefined;
     if (view === 'off') {
@@ -355,9 +362,7 @@ const DspPhaseMeter = ({ isModule = false }: IDspPhaseMeterProps) => {
       redraw = () => {
         const box = measure();
         if (box) {
-          context.globalAlpha = 0.28;
-          drawDial(box, 0);
-          context.globalAlpha = 1;
+          drawAtRest(box);
         }
       };
     } else {
@@ -386,9 +391,13 @@ const DspPhaseMeter = ({ isModule = false }: IDspPhaseMeterProps) => {
           if (box) {
             isFirstFrame = false;
           }
-          // Nothing to report on, or nowhere to draw it yet: the observer asks
-          // again when a box arrives, and the engine when it starts publishing.
-          if (!box || !readDspAnalyser('eq')) {
+          // Nowhere to draw it yet: the observer asks again when a box arrives.
+          // Nothing to report on: the dial at rest, until the engine publishes.
+          if (!box) {
+            return;
+          }
+          if (!readDspAnalyser('eq')) {
+            drawAtRest(box);
             return;
           }
           if (view === 'scope') {

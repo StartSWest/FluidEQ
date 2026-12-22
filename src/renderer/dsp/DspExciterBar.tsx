@@ -127,7 +127,7 @@ const DspExciterBar = ({
 
   return (
     <>
-      <div className="dsp-eq-bar dsp-exciter-bar">
+      <div className="dsp-eq-bar">
         <div className="dsp-eq-preset dsp-eq-preset-first">
           <span className="dsp-eq-preset-label">{t('dsp.eqPreset.label')}</span>
           <RichPick
@@ -167,26 +167,36 @@ const DspExciterBar = ({
             </svg>
           </button>
         </div>
-        <div className="dsp-eq-preset">
-          <span className="dsp-eq-preset-label">{t('dsp.eqStereo.label')}</span>
-          <SegmentedControl
-            name={t('dsp.eqStereo.label')}
-            value={exciter.stereo}
-            options={EQ_STEREO_MODES.map((mode) => ({
-              value: mode,
-              label: t(`dsp.eqStereo.${mode}` as TranslationKey),
-            }))}
-            onChange={(next: string) => {
-              onChange({
-                ...exciter,
-                stereo: next as TEqStereo,
-                presetId: '',
-              });
-              onCommit();
-            }}
-          />
-        </div>
-        <div className="dsp-eq-bar-unit">
+        <div className="dsp-eq-transfer">{saved.buttons}</div>
+      </div>
+
+      {/* Its two settings on a line of their own under the preset, as the
+          Equaliser's six: in the bar the second of them and the save key fell
+          to a second row whenever a skin's name plate or the switch's word
+          was long ("Bypassed"). */}
+      <div className="dsp-eq-settings">
+        <div className="dsp-eq-settings-group">
+          <div className="dsp-eq-preset">
+            <span className="dsp-eq-preset-label">
+              {t('dsp.eqStereo.label')}
+            </span>
+            <SegmentedControl
+              name={t('dsp.eqStereo.label')}
+              value={exciter.stereo}
+              options={EQ_STEREO_MODES.map((mode) => ({
+                value: mode,
+                label: t(`dsp.eqStereo.${mode}` as TranslationKey),
+              }))}
+              onChange={(next: string) => {
+                onChange({
+                  ...exciter,
+                  stereo: next as TEqStereo,
+                  presetId: '',
+                });
+                onCommit();
+              }}
+            />
+          </div>
           <div className="dsp-eq-preset">
             <span className="dsp-eq-preset-label">
               {t('dsp.exciter.oversampling')}
@@ -210,7 +220,6 @@ const DspExciterBar = ({
               }}
             />
           </div>
-          <div className="dsp-eq-transfer">{saved.buttons}</div>
         </div>
       </div>
 

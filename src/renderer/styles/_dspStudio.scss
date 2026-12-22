@@ -287,7 +287,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 // The bars' groups (preset | reset | stereo) are parted by their 24px gap
 // alone; the rule painted in it was one more line across every header.
-:is(.dsp-studio, .gaming-lab, .mic-page) :is(.dsp-eq-bar, .dsp-eq-bar-unit) {
+:is(.dsp-studio, .gaming-lab, .mic-page) .dsp-eq-bar {
   column-rule: none;
 }
 

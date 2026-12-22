@@ -45,12 +45,6 @@ $page: planned(page);
       border-left: 0;
     }
 
-    // The margin is narrow: two groups kept as one on the page break here.
-    .dsp-eq-bar-unit {
-      flex-wrap: wrap;
-      justify-content: flex-end;
-    }
-
     &::before {
       display: none;
     }
