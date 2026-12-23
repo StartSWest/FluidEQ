@@ -7,6 +7,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import { useState } from 'react';
 import { IRoomSettings, ROOM_HEADS, TRoomHead } from '../../common/dsp/chain';
 import { TranslationKey } from '../../common/i18n/en';
+import DeviceChoice from '../device/DeviceChoice';
+import { DeviceHand } from '../device/deviceStage';
 import { useTranslation } from '../utils/I18nContext';
 import SegmentedControl from '../widgets/SegmentedControl';
 import DspRoomFitDialog from './DspRoomFitDialog';
@@ -40,6 +42,22 @@ const DspRoomFit = ({ room, onPatch, onCommit }: IDspRoomFitProps) => {
   const { t } = useTranslation();
   const [isFitOpen, setFitOpen] = useState(false);
   const isOn = room.enabled;
+  const heads = {
+    name: t('dsp.room.groupHead'),
+    value: room.head,
+    isDisabled: !isOn,
+    options: ROOM_HEADS.map((head) => ({
+      value: head,
+      label: t(`dsp.room.head.${head}` as TranslationKey),
+    })),
+    onChange: (head: string) => {
+      const chosen = ROOM_HEADS.find((id) => id === head);
+      if (chosen !== undefined) {
+        onPatch({ ...room, head: chosen });
+        onCommit();
+      }
+    },
+  };
 
   return (
     <div className="dsp-room-fit">
@@ -56,20 +74,19 @@ const DspRoomFit = ({ room, onPatch, onCommit }: IDspRoomFitProps) => {
           <span className="dsp-room-row__label">{t('dsp.room.groupHead')}</span>
           <div className="dsp-room-row__controls">
             <SegmentedControl
-              name={t('dsp.room.groupHead')}
-              value={room.head}
-              isDisabled={!isOn}
-              options={ROOM_HEADS.map((head) => ({
-                value: head,
-                label: t(`dsp.room.head.${head}` as TranslationKey),
-              }))}
-              onChange={(head) => {
-                const chosen = ROOM_HEADS.find((id) => id === head);
-                if (chosen !== undefined) {
-                  onPatch({ ...room, head: chosen });
-                  onCommit();
-                }
-              }}
+              name={heads.name}
+              value={heads.value}
+              isDisabled={heads.isDisabled}
+              options={heads.options}
+              onChange={heads.onChange}
+            />
+            <DeviceChoice
+              id="listener.head"
+              name={heads.name}
+              value={heads.value}
+              isDisabled={heads.isDisabled}
+              options={heads.options}
+              onChange={heads.onChange}
             />
           </div>
         </div>
@@ -83,15 +100,17 @@ const DspRoomFit = ({ room, onPatch, onCommit }: IDspRoomFitProps) => {
             {t('dsp.room.fitView.guided')}
           </span>
           <div className="dsp-room-row__controls">
-            <button
-              type="button"
-              className="button small subtle"
-              disabled={!isOn}
-              title={t('dsp.room.fitView.guidedHint')}
-              onClick={() => setFitOpen(true)}
-            >
-              {t('dsp.room.fitView.start')}
-            </button>
+            <DeviceHand id="listener.test">
+              <button
+                type="button"
+                className="button small subtle"
+                disabled={!isOn}
+                title={t('dsp.room.fitView.guidedHint')}
+                onClick={() => setFitOpen(true)}
+              >
+                {t('dsp.room.fitView.start')}
+              </button>
+            </DeviceHand>
           </div>
         </div>
         <p className="dsp-band-hint">{t('dsp.room.fitView.headHint')}</p>

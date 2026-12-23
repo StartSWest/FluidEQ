@@ -6,13 +6,24 @@
  * page's own controls laid over it unseen. A hand's box is written in the
  * drawing's units, and `--hand-unit` is how many pixels one is.
  */
-.dsp-card.is-device {
+.device-card {
   position: relative;
   display: grid;
+  flex: 1 0 auto;
+  align-self: stretch;
   place-items: start center;
-  padding: 0;
-  border: 0;
-  background: none;
+  min-width: 0;
+}
+
+/* The page's name, for whoever has it read: the device has it written. */
+.device-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .device-board {
@@ -88,9 +99,11 @@
   display: none;
 }
 
-.device-hand button,
-.device-hand .switch,
-.device-hand .knob {
+/*
+ * Unseen in every state: a button that cannot be pressed is drawn at a share
+ * of its strength by the app's own rule, and showed itself over the device.
+ */
+.device-hands .device-hand :is(button, .switch, .knob):is(*, :disabled) {
   opacity: 0;
   cursor: pointer;
 }

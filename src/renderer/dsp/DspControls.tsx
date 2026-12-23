@@ -177,10 +177,12 @@ const DeviceCard = ({
   return (
     <section
       id={id}
-      className={`dsp-card is-device${isEnabled ? ' is-active' : ''}`}
+      // Not a `dsp-card`: a theme's own ground, frame and heading are for the
+      // pages FluidEQ draws, and a device brings its own.
+      className={`device-card${isEnabled ? ' is-active' : ''}`}
       aria-labelledby={`${id}-title`}
     >
-      <h3 className="dsp-card-title is-visually-hidden" id={`${id}-title`}>
+      <h3 className="device-title" id={`${id}-title`}>
         {t(titleKey)}
       </h3>
       <DevicePanel

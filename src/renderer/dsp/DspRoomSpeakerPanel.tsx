@@ -12,6 +12,7 @@ import {
 } from '../../common/dsp/chain';
 import { roomSolo, withSolo, withoutSolo } from '../../common/dsp/roomSpeakers';
 import { TranslationKey } from '../../common/i18n/en';
+import { DeviceHand } from '../device/deviceStage';
 import { useTranslation } from '../utils/I18nContext';
 import { Dial } from './DspControls';
 import {
@@ -122,36 +123,52 @@ const DspRoomSpeakerPanel = ({
         <span className="dsp-room-pane__code">{roomSpeakerCode(pick)}</span>
         <span className="dsp-room-pane__name">{name}</span>
         <span className="dsp-import__spacer" />
-        <button
-          type="button"
-          className={`button small${isMuted ? '' : ' subtle'}`}
-          aria-pressed={isMuted}
-          disabled={isDisabled || isWaiting || !hasChannel}
-          onClick={() => {
-            shape({ mutes: withOne(room.mutes, index, !isMuted) });
-            onCommit();
+        <DeviceHand
+          id="speaker.mute"
+          control={{
+            value: isMuted,
+            text: { off: isDisabled || isWaiting || !hasChannel },
           }}
         >
-          {t('dsp.room.speaker.mute')}
-        </button>
-        {!isSub ? (
           <button
             type="button"
-            className={`button small${isSoloed ? '' : ' subtle'}`}
-            aria-pressed={isSoloed}
-            disabled={isDisabled || isWaiting || !canSolo}
-            title={canSolo ? undefined : t('dsp.room.speaker.soloUnfed')}
+            className={`button small${isMuted ? '' : ' subtle'}`}
+            aria-pressed={isMuted}
+            disabled={isDisabled || isWaiting || !hasChannel}
             onClick={() => {
-              shape({
-                mutes: isSoloed
-                  ? withoutSolo(room.mutes)
-                  : withSolo(room.mutes, pick),
-              });
+              shape({ mutes: withOne(room.mutes, index, !isMuted) });
               onCommit();
             }}
           >
-            {t('dsp.room.speaker.solo')}
+            {t('dsp.room.speaker.mute')}
           </button>
+        </DeviceHand>
+        {!isSub ? (
+          <DeviceHand
+            id="speaker.solo"
+            control={{
+              value: isSoloed,
+              text: { off: isDisabled || isWaiting || !canSolo },
+            }}
+          >
+            <button
+              type="button"
+              className={`button small${isSoloed ? '' : ' subtle'}`}
+              aria-pressed={isSoloed}
+              disabled={isDisabled || isWaiting || !canSolo}
+              title={canSolo ? undefined : t('dsp.room.speaker.soloUnfed')}
+              onClick={() => {
+                shape({
+                  mutes: isSoloed
+                    ? withoutSolo(room.mutes)
+                    : withSolo(room.mutes, pick),
+                });
+                onCommit();
+              }}
+            >
+              {t('dsp.room.speaker.solo')}
+            </button>
+          </DeviceHand>
         ) : undefined}
       </div>
       <div className="dsp-band-dials dsp-room-pane__controls">
@@ -164,28 +181,30 @@ const DspRoomSpeakerPanel = ({
                 three stand as three of a kind on one line. */}
             <div className="dsp-room-pane__angle">
               <div className="dsp-room-speaker-panel__angle">
-                <input
-                  id={angleId}
-                  type="number"
-                  min={-180}
-                  max={180}
-                  step={1}
-                  value={room.angles[pick]}
-                  disabled={!canShape || isWaiting}
-                  onChange={(event) => {
-                    const angle = Number(event.target.value);
-                    if (Number.isFinite(angle)) {
-                      shape({
-                        angles: withOne(
-                          room.angles,
-                          pick,
-                          Math.max(-180, Math.min(180, Math.round(angle))),
-                        ),
-                      });
-                    }
-                  }}
-                  onBlur={onCommit}
-                />
+                <DeviceHand id="speaker.angle.field">
+                  <input
+                    id={angleId}
+                    type="number"
+                    min={-180}
+                    max={180}
+                    step={1}
+                    value={room.angles[pick]}
+                    disabled={!canShape || isWaiting}
+                    onChange={(event) => {
+                      const angle = Number(event.target.value);
+                      if (Number.isFinite(angle)) {
+                        shape({
+                          angles: withOne(
+                            room.angles,
+                            pick,
+                            Math.max(-180, Math.min(180, Math.round(angle))),
+                          ),
+                        });
+                      }
+                    }}
+                    onBlur={onCommit}
+                  />
+                </DeviceHand>
                 <span className="dsp-room-speaker-panel__unit">°</span>
               </div>
               <label className="labelled-knob__label" htmlFor={angleId}>

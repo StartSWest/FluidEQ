@@ -34,8 +34,11 @@ export interface IDeviceText {
   [more: string]: unknown;
 }
 
-/** One reading: a figure, or a history or a spectrum, lowest or oldest first. */
-export type TDeviceReading = number | Float32Array;
+/**
+ * One reading: a figure, a history or a spectrum, lowest or oldest first, or
+ * a state by its name (what the Room is fed).
+ */
+export type TDeviceReading = number | string | Float32Array;
 
 /** The page as a piece sees it (`DEVICE.md`, "The app's state"). */
 export interface IDeviceState {

@@ -6,6 +6,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import { DSP_DEFAULTS, IRoomSettings } from '../../common/dsp/chain';
 import { roomOnNewRenderer } from '../../common/dsp/roomPresets';
+import { DeviceHand } from '../device/deviceStage';
 import { useTranslation } from '../utils/I18nContext';
 import { Dial } from './DspControls';
 import { dbOfSpace, spaceOfDb } from './roomView';
@@ -116,17 +117,19 @@ const DspRoomQuick = ({
       ) : (
         <div className="dsp-room-upgrade">
           <p className="dsp-band-hint">{t('dsp.room.classic.hint')}</p>
-          <button
-            type="button"
-            className="button small"
-            disabled={!canShape}
-            onClick={() => {
-              onPatch(roomOnNewRenderer(room));
-              onCommit();
-            }}
-          >
-            {t('dsp.room.classic.upgrade')}
-          </button>
+          <DeviceHand id="room.upgrade">
+            <button
+              type="button"
+              className="button small"
+              disabled={!canShape}
+              onClick={() => {
+                onPatch(roomOnNewRenderer(room));
+                onCommit();
+              }}
+            >
+              {t('dsp.room.classic.upgrade')}
+            </button>
+          </DeviceHand>
         </div>
       )}
     </div>

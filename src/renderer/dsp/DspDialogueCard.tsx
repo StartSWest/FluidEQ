@@ -6,6 +6,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import { IDialogueSettings } from '../../common/dsp/dialogueStage';
 import { engineRunsDialogue } from '../../common/engineHealth';
+import { DeviceHand } from '../device/deviceStage';
 import { requestEngineUpdate } from '../utils/engineUpdateRequest';
 import { useTranslation } from '../utils/I18nContext';
 import { useKnownAudioEngineStatus } from '../utils/useAudioEngineStatus';
@@ -79,18 +80,26 @@ const DspDialogueCard = ({
           >
             {t('dsp.dialogue.isolate')}
           </span>
-          <Switch
-            id="dsp-dialogue-isolate"
-            isOn={dialogue.isolate}
-            isDisabled={!dialogue.enabled}
-            handleToggle={() => {
-              // Listening to the stage is not editing it: the profile keeps
-              // its name.
-              onPatch({ ...dialogue, isolate: !dialogue.isolate });
-              onCommit();
+          <DeviceHand
+            id="stage.isolate"
+            control={{
+              value: dialogue.isolate,
+              text: { off: !dialogue.enabled },
             }}
-            ariaLabel={t('dsp.dialogue.isolate')}
-          />
+          >
+            <Switch
+              id="dsp-dialogue-isolate"
+              isOn={dialogue.isolate}
+              isDisabled={!dialogue.enabled}
+              handleToggle={() => {
+                // Listening to the stage is not editing it: the profile keeps
+                // its name.
+                onPatch({ ...dialogue, isolate: !dialogue.isolate });
+                onCommit();
+              }}
+              ariaLabel={t('dsp.dialogue.isolate')}
+            />
+          </DeviceHand>
         </div>
       }
     >

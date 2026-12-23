@@ -24,9 +24,12 @@ interface IHeldPart {
   dy: number;
 }
 
+const idOf = (part: unknown): unknown => (part as { id?: unknown } | null)?.id;
 const nameOf = (part: unknown): string | undefined => {
-  const id = (part as { id?: unknown } | null)?.id;
-  return typeof id === 'string' ? id : undefined;
+  const id = idOf(part);
+  return typeof id === 'string' || typeof id === 'number'
+    ? String(id)
+    : undefined;
 };
 const offsetOf = (part: unknown, name: 'dx' | 'dy'): number => {
   const value = (part as Record<string, unknown> | null)?.[name];
@@ -71,10 +74,16 @@ const DeviceDrags = ({ desk, plan, client, width }: IDeviceDragsProps) => {
           }
           return;
         }
-        const value = await now.to(id, part.part, px - part.dx, py - part.dy);
+        const isAlone = event.shiftKey || event.ctrlKey || event.metaKey;
+        const value = await now.to(
+          id,
+          desk.drags.get(id)?.takes === 'id' ? idOf(part.part) : part.part,
+          px - part.dx,
+          py - part.dy,
+        );
         // An answer that comes after a later one would pull it back.
         if (mine === lastMove.current && value !== undefined) {
-          desk.drags.get(id)?.onDrag(value, part.part);
+          desk.drags.get(id)?.onDrag(value, part.part, isAlone);
         }
       };
       const down = async (event: PointerEvent<HTMLElement>) => {
@@ -84,6 +93,7 @@ const DeviceDrags = ({ desk, plan, client, width }: IDeviceDragsProps) => {
         const { currentTarget, pointerId } = event;
         currentTarget.setPointerCapture(pointerId);
         const part = await client.current?.at(id, ...at(event));
+        desk.drags.get(id)?.onTake?.(part ?? undefined);
         if (part && currentTarget.hasPointerCapture(pointerId)) {
           held.current = {
             id,

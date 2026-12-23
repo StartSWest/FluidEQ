@@ -454,3 +454,19 @@ SPDX-License-Identifier: GPL-3.0-or-later
 .dsp-room-speaker.is-derived .dsp-room-speaker-box {
   stroke-dasharray: 3 2.5;
 }
+
+/*
+ * The Room on a theme's device: the speakers' one stop for the keyboard lies
+ * over their picture and leaves the mouse to it, and the typed angle is the
+ * device's own figure until it is being typed.
+ */
+.device-hand[data-hand='speakers'] {
+  &,
+  > button {
+    pointer-events: none;
+  }
+}
+
+.device-hand[data-hand='speaker.angle.field'] > input:not(:focus) {
+  opacity: 0;
+}

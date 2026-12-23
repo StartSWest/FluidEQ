@@ -4,7 +4,7 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { IRoomSettings } from '../../common/dsp/chain';
 import {
   IRoomPreset,
@@ -15,9 +15,11 @@ import {
 } from '../../common/dsp/roomPresets';
 import { withSoloWhileFed } from '../../common/dsp/roomSpeakers';
 import { TranslationKey } from '../../common/i18n/en';
+import { DeviceOnly, useIsDevice } from '../device/deviceStage';
 import { useTranslation } from '../utils/I18nContext';
 import { ProcessorCard } from './DspControls';
 import DspRoomBar from './DspRoomBar';
+import DspRoomDevice from './DspRoomDevice';
 import DspRoomFit from './DspRoomFit';
 import DspRoomGraph from './DspRoomGraph';
 import DspRoomQuick from './DspRoomQuick';
@@ -45,6 +47,10 @@ import {
 import { IRoomLive } from './useRoomLive';
 import '../styles/DspRoom.scss';
 import '../styles/LookPicker.scss';
+
+/** The room's own picture, which a theme's device draws its own way. */
+const OwnPicture = ({ children }: { children: ReactNode }) =>
+  useIsDevice() ? undefined : children;
 
 interface IDspRoomCardProps {
   room: IRoomSettings;
@@ -210,22 +216,37 @@ const DspRoomCard = ({
         </p>
       </div>
       <DspRoomSignal room={room} />
+      <DeviceOnly>
+        <DspRoomDevice
+          room={room}
+          state={live.state}
+          feed={feed}
+          picked={picked}
+          onPick={setPicked}
+          onAngle={drag.turn}
+          onDragStart={drag.onDragStart}
+          onShape={shape}
+          onCommit={drag.onCommit}
+        />
+      </DeviceOnly>
 
       <div className="dsp-room-page">
         <div className="dsp-room-picture">
-          <DspRoomGraph
-            room={room}
-            fed={feed.fed}
-            derived={feed.derived}
-            subFed={feed.subFed}
-            isDisabled={!room.enabled}
-            selected={picked}
-            onSelect={setPicked}
-            onAngle={drag.turn}
-            onDragStart={drag.onDragStart}
-            onDragCancel={drag.onDragCancel}
-            onCommit={drag.onCommit}
-          />
+          <OwnPicture>
+            <DspRoomGraph
+              room={room}
+              fed={feed.fed}
+              derived={feed.derived}
+              subFed={feed.subFed}
+              isDisabled={!room.enabled}
+              selected={picked}
+              onSelect={setPicked}
+              onAngle={drag.turn}
+              onDragStart={drag.onDragStart}
+              onDragCancel={drag.onDragCancel}
+              onCommit={drag.onCommit}
+            />
+          </OwnPicture>
           {room.enabled && feed.noteKey !== undefined ? (
             <p className="dsp-room-note" role="status">
               {t(feed.noteKey)}

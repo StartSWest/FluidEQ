@@ -33,7 +33,15 @@ export type TDeviceReader = (
 
 /** A picture worked by hand: what a drag over it changes. */
 export interface IDeviceDrag {
-  onDrag: (value: unknown, part: unknown) => void;
+  /**
+   * What the design's `to` is given of what was taken hold of: its name
+   * alone, as `DEVICE.md` has it, or by default all that `at` said of it.
+   */
+  takes?: 'id';
+  /** The hand went down: on a part, or on none of them. */
+  onTake?: (part: unknown) => void;
+  /** `isAlone` with Shift or Ctrl held: the part without its pair. */
+  onDrag: (value: unknown, part: unknown, isAlone: boolean) => void;
   onEnd: () => void;
 }
 

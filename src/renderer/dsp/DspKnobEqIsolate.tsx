@@ -5,6 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import type { IKnobEqSettings } from '../../common/dsp/knobEqStage';
+import { DeviceHand } from '../device/deviceStage';
 import { useTranslation } from '../utils/I18nContext';
 import Switch from '../widgets/Switch';
 
@@ -41,16 +42,21 @@ const DspKnobEqIsolate = ({
       >
         {t('dsp.eq.isolate')}
       </span>
-      <Switch
-        id="dsp-knob-eq-isolate"
-        isOn={knobEq.isolate}
-        isDisabled={!knobEq.enabled}
-        handleToggle={() => {
-          onPatch({ ...knobEq, isolate: !knobEq.isolate });
-          onCommit();
-        }}
-        ariaLabel={t('dsp.eq.isolate')}
-      />
+      <DeviceHand
+        id="stage.isolate"
+        control={{ value: knobEq.isolate, text: { off: !knobEq.enabled } }}
+      >
+        <Switch
+          id="dsp-knob-eq-isolate"
+          isOn={knobEq.isolate}
+          isDisabled={!knobEq.enabled}
+          handleToggle={() => {
+            onPatch({ ...knobEq, isolate: !knobEq.isolate });
+            onCommit();
+          }}
+          ariaLabel={t('dsp.eq.isolate')}
+        />
+      </DeviceHand>
     </div>
   );
 };

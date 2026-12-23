@@ -220,33 +220,40 @@ const DspRoomBar = ({
         </div>
 
         <div className="dsp-eq-transfer">
-          <button
-            type="button"
-            className="button small subtle"
-            title={t('dsp.room.resetHint')}
-            onClick={() => {
-              setNotice('');
-              onReset();
-            }}
-          >
-            <DspBarIcon name="reset" />
-            {t('dsp.eqPreset.reset')}
-          </button>
-          {/* Only while there is something to go back to: a button that is
-              present but refuses is worse than one that is not there. */}
-          {restoreName !== undefined ? (
+          <DeviceHand id="preset.reset">
             <button
               type="button"
               className="button small subtle"
-              title={t('dsp.room.restoreHint', { name: restoreName })}
+              title={t('dsp.room.resetHint')}
               onClick={() => {
                 setNotice('');
-                onRestore();
+                onReset();
               }}
             >
               <DspBarIcon name="reset" />
-              {t('dsp.room.restore', { name: restoreName })}
+              {t('dsp.eqPreset.reset')}
             </button>
+          </DeviceHand>
+          {/* Only while there is something to go back to: a button that is
+              present but refuses is worse than one that is not there. */}
+          {restoreName !== undefined ? (
+            <DeviceHand
+              id="preset.restore"
+              control={{ text: { text: restoreName } }}
+            >
+              <button
+                type="button"
+                className="button small subtle"
+                title={t('dsp.room.restoreHint', { name: restoreName })}
+                onClick={() => {
+                  setNotice('');
+                  onRestore();
+                }}
+              >
+                <DspBarIcon name="reset" />
+                {t('dsp.room.restore', { name: restoreName })}
+              </button>
+            </DeviceHand>
           ) : undefined}
           <DeviceHand id="preset.save">
             <button
@@ -261,18 +268,23 @@ const DspRoomBar = ({
             </button>
           </DeviceHand>
           {savedHere !== undefined ? (
-            <button
-              type="button"
-              className="button small subtle"
-              title={t('dsp.eqSave.delete')}
-              onClick={() => {
-                onDelete(savedHere);
-                setNotice(t('dsp.eqSave.deleted', { name: savedHere.name }));
-              }}
+            <DeviceHand
+              id="preset.delete"
+              control={{ text: { text: savedHere.name } }}
             >
-              <DspBarIcon name="delete" />
-              {t('dsp.eqSave.delete')}
-            </button>
+              <button
+                type="button"
+                className="button small subtle"
+                title={t('dsp.eqSave.delete')}
+                onClick={() => {
+                  onDelete(savedHere);
+                  setNotice(t('dsp.eqSave.deleted', { name: savedHere.name }));
+                }}
+              >
+                <DspBarIcon name="delete" />
+                {t('dsp.eqSave.delete')}
+              </button>
+            </DeviceHand>
           ) : undefined}
         </div>
       </div>
