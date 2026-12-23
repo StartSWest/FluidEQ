@@ -69,8 +69,9 @@ import { PLACE_SHED_ORDER, watchTitlebarPlaces } from './titlebarPlaces';
  * the capsule always, 46px with the arrow that says it opens a panel. At
  * 1920, where the places are written out in words, that took the wave from
  * French and Italian, the creature from Spanish, and the camera, Help and the
- * compact-player switch from Russian. So the bar is laid out twice: with the key on the camera's place, exactly as wide with its arrow in
- * it (`data-show-tight`: the camera in the actions menu), then whole; and it
+ * compact-player switch from Russian. So the bar is laid out twice: with the
+ * key on the camera's place, exactly as wide with its arrow in it
+ * (`data-show-tight`: the camera in the actions menu), then whole; and it
  * stays whole only where nothing is gone from the bar that the first had.
  */
 

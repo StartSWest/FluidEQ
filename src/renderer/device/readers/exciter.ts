@@ -4,6 +4,7 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
+import { createMeterFall } from '../../dsp/steadyReading';
 import {
   readDspAnalyser,
   readDspExciterBands,
@@ -14,15 +15,22 @@ import type { TDeviceReader } from '../deviceDesk';
 
 /**
  * The Exciter's readings for a device: how hard each band and Organic work,
- * eased as `DspExciterGraph.tsx` eases them, and the spectrum they work on.
+ * and the spectrum they work on. All of it is light, needles and bars, never a
+ * figure, and all of it is steady (Ivan, 2026-12-23: "all needs to be smooth
+ * no super fast or glitchy"): up with the sound, down at an even rate, so that
+ * what lies between two beats sinks and does not shake.
  */
 
-/** The graph's own easing, a frame at a time: quick to arrive, slow to leave. */
-const RISE = 0.3;
-const FALL = 0.1;
-const FRAME_MS = 1000 / 60;
-/** A page that was out of sight comes back to a reading let go. */
-const MOST_FRAMES = 30;
+/** Half a second from full to half: the harmonics' light is drawn in decibels. */
+const WORK_FALL_DB_PER_SECOND = 12;
+/** The level meters' own (`DspNormalizerReadouts.tsx`). */
+const SPECTRUM_FALL_DB_PER_SECOND = 26;
+/** A beat's light swells over a few frames; in a single one it is a flash. */
+const RISE_MS = 50;
+/** A window that was away is not one long step. */
+const LONGEST_FRAME_MS = 100;
+/** A thousandth of full: nothing, for a light. */
+const NO_WORK = 0.001;
 
 /** The hearing range in even steps of pitch, from 20 Hz to 20 kHz. */
 const PLACES = 96;
@@ -46,11 +54,15 @@ const levelOf = (db: number | undefined): number =>
  * it is the loudest of them.
  */
 const createSpectrum = () => {
+  const falls = Array.from({ length: PLACES }, () =>
+    createMeterFall(SPECTRUM_FALL_DB_PER_SECOND),
+  );
   let bins = new Float32Array(0);
-  return (): Float32Array | undefined => {
-    const analyser = readDspAnalyser('exciter');
+  return (now: number, isPlaying: boolean): Float32Array => {
+    // A stopped engine leaves its last spectrum standing: it is let go here.
+    const analyser = isPlaying ? readDspAnalyser('exciter') : undefined;
     if (!analyser) {
-      return undefined;
+      return Float32Array.from(falls, (fall) => fall.step(now, SILENT_DB));
     }
     const count = analyser.frequencyBinCount;
     if (bins.length !== count) {
@@ -58,7 +70,7 @@ const createSpectrum = () => {
     }
     analyser.getFloatFrequencyData(bins);
     const binHz = readDspSampleRate() / 2 / count;
-    return Float32Array.from({ length: PLACES }, (_, place) => {
+    const levelAt = (place: number): number => {
       const first = Math.ceil(hertzAt(place) / binHz);
       const last = Math.min(count - 1, Math.floor(hertzAt(place + 1) / binHz));
       if (last <= first) {
@@ -72,31 +84,49 @@ const createSpectrum = () => {
         loudest = Math.max(loudest, levelOf(bins[bin]));
       }
       return loudest;
-    });
+    };
+    return Float32Array.from(falls, (fall, place) =>
+      fall.step(now, levelAt(place)),
+    );
+  };
+};
+
+/** How hard one group works, 0 to 1, as its light shows it. */
+const createWork = () => {
+  const fall = createMeterFall(WORK_FALL_DB_PER_SECOND);
+  let shown = 0;
+  let before: number | undefined;
+  return (now: number, work: number): number => {
+    const level = between(Number.isFinite(work) ? work : 0, NO_WORK, 1);
+    const held = 10 ** (fall.step(now, 20 * Math.log10(level)) / 20);
+    const elapsed =
+      before === undefined ? 0 : Math.min(LONGEST_FRAME_MS, now - before);
+    before = now;
+    shown =
+      held > shown
+        ? held + (shown - held) * Math.exp(-elapsed / RISE_MS)
+        : held;
+    return shown > NO_WORK ? shown : 0;
   };
 };
 
 const startExciterReader = (): TDeviceReader => {
   const readSpectrum = createSpectrum();
-  const shown = { low: 0, mid: 0, high: 0, organic: 0 };
-  let before = 0;
-  const ease = (group: keyof typeof shown, target: number, frames: number) => {
-    const now = shown[group];
-    const goal = between(Number.isFinite(target) ? target : 0, 0, 1);
-    const left = (1 - (goal > now ? RISE : FALL)) ** frames;
-    shown[group] = goal + (now - goal) * left;
+  const works = {
+    low: createWork(),
+    mid: createWork(),
+    high: createWork(),
+    organic: createWork(),
   };
-  return (now, isPlaying): ReturnType<TDeviceReader> => {
-    const frames =
-      before > 0 ? Math.min(MOST_FRAMES, (now - before) / FRAME_MS) : 1;
-    before = now;
+  return (now, isPlaying) => {
     const [low = 0, mid = 0, high = 0] = isPlaying ? readDspExciterBands() : [];
-    ease('low', low, frames);
-    ease('mid', mid, frames);
-    ease('high', high, frames);
-    ease('organic', isPlaying ? readDspExciterOrganic() : 0, frames);
-    const spectrum = isPlaying ? readSpectrum() : undefined;
-    return spectrum ? { ...shown, spectrum } : { ...shown };
+    return {
+      low: works.low(now, low),
+      mid: works.mid(now, mid),
+      high: works.high(now, high),
+      organic: works.organic(now, isPlaying ? readDspExciterOrganic() : 0),
+      spectrum: readSpectrum(now, isPlaying),
+    };
   };
 };
 

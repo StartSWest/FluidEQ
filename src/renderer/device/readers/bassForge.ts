@@ -5,6 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { ANALYSIS_BASS_FORGE_BANDS } from '../../../common/dsp/analysisWire';
+import { createMeterFall } from '../../dsp/steadyReading';
 import { readDspBassForgeBands } from '../../dsp/store';
 import type { TDeviceReader } from '../deviceDesk';
 
@@ -13,57 +14,85 @@ import type { TDeviceReader } from '../deviceDesk';
  * came in and as they go out, what `DspBassForgeGraph.tsx` draws its two runs
  * from.
  *
- * The engine measures twenty-three times a second, and a device draws at the
- * screen's rate: a flame or a piston that stood still for two frames of three
- * would be seen to step. So a band glides to each new measure, in less time
- * than the next one takes to come.
+ * Steady, as every meter of the page has to be (Ivan, 2026-12-23: "all needs
+ * to be smooth"): a band goes up with the sound and comes down at a meter's
+ * fall. No device writes either as a figure.
  */
 
 const SILENT_DB = -120;
-/** The most of a glide left when the next measure arrives, 43 ms on: a third. */
-const GLIDE_MS = 36;
+/** The Normalizer's bars': a kick is still seen to land and to let go. */
+const FALL_DB_PER_SECOND = 26;
+/**
+ * The engine measures twenty-three times a second and a device draws at the
+ * screen's rate, so a rise is two or three frames long: in one, a flame or a
+ * piston would be seen to jump.
+ */
+const RISE_MS = 36;
+/**
+ * From how much on a band is said to have been made louder, and down to how
+ * little it goes on being said. A device gives such a band another colour, and
+ * one line for both would blink it where the two runs all but touch.
+ */
+const MADE_FROM_DB = 0.8;
+const MADE_UNTIL_DB = 0.35;
 
-const createRun = () => {
-  const shown = new Float32Array(ANALYSIS_BASS_FORGE_BANDS).fill(SILENT_DB);
+/** One band's bar: up in `RISE_MS`, down at the meter's own fall. */
+const createBar = () => {
+  const fall = createMeterFall(FALL_DB_PER_SECOND);
+  let shown: number | undefined;
   return {
-    clear: () => shown.fill(SILENT_DB),
-    // A copy: it crosses to a worker, which must not take the run itself.
-    follow: (measured: readonly number[], share: number): Float32Array => {
-      shown.forEach((was, band) => {
-        const now = measured[band] ?? SILENT_DB;
-        shown[band] = was + (now - was) * share;
-      });
-      return shown.slice();
+    step: (now: number, levelDb: number, rise: number): number => {
+      const held = Math.max(SILENT_DB, fall.step(now, levelDb));
+      // The first measure after silence is taken as it is: sound does not
+      // rise out of the floor.
+      shown =
+        shown === undefined || held <= shown
+          ? held
+          : shown + (held - shown) * rise;
+      return shown;
     },
-    read: () => shown.slice(),
+    reset: () => {
+      fall.reset();
+      shown = undefined;
+    },
   };
 };
 
 const startBassForgeReader = (): TDeviceReader => {
-  const input = createRun();
-  const output = createRun();
+  const bands = Array.from({ length: ANALYSIS_BASS_FORGE_BANDS }, () => ({
+    input: createBar(),
+    output: createBar(),
+    isMade: false,
+  }));
   let before: number | undefined;
   return (now, isPlaying) => {
+    // New ones each time: they cross to a worker, which must not take ours.
+    const input = new Float32Array(bands.length).fill(SILENT_DB);
+    const output = new Float32Array(bands.length).fill(SILENT_DB);
     if (!isPlaying) {
-      input.clear();
-      output.clear();
+      // At once: with the engine stopped the page draws this one frame more,
+      // and a bar caught falling would stand there.
+      bands.forEach((band) => {
+        band.input.reset();
+        band.output.reset();
+        band.isMade = false;
+      });
       before = undefined;
-      return { input: input.read(), output: output.read() };
+      return { input, output };
     }
     const { inputDb, outputDb } = readDspBassForgeBands();
-    // The first measure after silence is taken as it is: sound does not rise
-    // out of the floor.
-    const share =
-      before === undefined
-        ? 1
-        : 1 - Math.exp(-Math.max(0, now - before) / GLIDE_MS);
+    const elapsed = before === undefined ? 0 : Math.max(0, now - before);
     before = now;
-    // One share for both runs: the distance between them is what was made, and
-    // two glides of their own would draw some where there is none.
-    return {
-      input: input.follow(inputDb, share),
-      output: output.follow(outputDb, share),
-    };
+    const rise = 1 - Math.exp(-elapsed / RISE_MS);
+    bands.forEach((band, at) => {
+      const dry = band.input.step(now, inputDb[at] ?? SILENT_DB, rise);
+      const forged = band.output.step(now, outputDb[at] ?? SILENT_DB, rise);
+      const made = forged - dry;
+      band.isMade = made > (band.isMade ? MADE_UNTIL_DB : MADE_FROM_DB);
+      input[at] = dry;
+      output[at] = made > 0 && !band.isMade ? dry : forged;
+    });
+    return { input, output };
   };
 };
 
