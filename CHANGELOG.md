@@ -70,6 +70,8 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
 - **The DSP pages and the left column fit at 125% and 150%.** The Equaliser's
   options stand on one line, its graph is lower, and no meter or dial is cut.
 - **Any filter opens with the whole DSP off**, to look at what it has.
+- **The Curve's graph shows its Strength**, so the line you see is the one you
+  hear.
 
 ### Scenes
 

@@ -4,7 +4,7 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import {
   clampEqBand,
   DSP_DEFAULTS,
@@ -29,6 +29,7 @@ import DspBarIcon from './DspBarIcon';
 import { DspCurveBandFields, DspCurveBandList } from './DspCurveBands';
 import DspCurveGenrePins from './DspCurveGenrePins';
 import DspEqGraph from './DspEqGraph';
+import { curveAtStrength, writtenGain } from './curveAtStrength';
 import { InfoMark } from './GenreNotesParts';
 import { genreNotesFor } from './genreNotesModel';
 import { openGenreNotes } from './genreNotesStore';
@@ -128,6 +129,17 @@ const DspCurveCard = ({
     shown.bands.length === 0 ? -1 : Math.min(picked, shown.bands.length - 1);
   const isOff = power !== undefined && !power.isOn;
 
+  // The graph shows what is heard: the curve at its strength, its dots on it.
+  // Behind it, dashed, the curve it was changed from, or this one as written.
+  const played = strength?.value ?? 1;
+  const drawn = useMemo(() => curveAtStrength(shown, played), [shown, played]);
+  const drawnBehind = useMemo(() => {
+    if (original) {
+      return curveAtStrength(original, played);
+    }
+    return played === 1 ? undefined : shown;
+  }, [original, played, shown]);
+
   const withBands = (bands: IEqBandSettings[]): IEqSettings =>
     clampPresetCurve({ ...shown, enabled: true, bands, sourceBands: [] });
 
@@ -142,6 +154,17 @@ const DspCurveCard = ({
           at === index ? clampEqBand({ ...band, ...patch }, band) : band,
         ),
       ),
+    );
+  };
+
+  /** A dot moved on the graph, which stands at the strength's height. */
+  const patchDrawn = (index: number, patch: Partial<IEqBandSettings>) => {
+    const { gainDb, ...rest } = patch;
+    const written =
+      gainDb === undefined ? undefined : writtenGain(gainDb, played);
+    patchBand(
+      index,
+      written === undefined ? rest : { ...rest, gainDb: written },
     );
   };
 
@@ -258,18 +281,18 @@ const DspCurveCard = ({
       <div className="dsp-curve">
         <div className={`dsp-eq-plot dsp-curve-plot${isOff ? ' is-off' : ''}`}>
           <DspEqGraph
-            eq={shown}
+            eq={drawn}
             sampleRate={sampleRate}
             matched={matched}
             selected={selected}
             onSelect={setPicked}
-            onChange={patchBand}
+            onChange={patchDrawn}
             onCommit={onCommit}
             // The rack's band menu offers ears and dynamics, which a curve
             // has neither of: the strip below is a curve band's whole menu.
             onMenu={(index) => setPicked(index)}
             ink={ink}
-            original={original}
+            original={drawnBehind}
             readSpectrum={hasLiveAudio ? readHeard : undefined}
           />
           {hasLiveAudio && (
@@ -278,7 +301,7 @@ const DspCurveCard = ({
           {curve && !isOff && (
             <DspCurveGenrePins
               presetId={presetId}
-              eq={curve}
+              eq={drawn}
               sampleRate={sampleRate}
               matched={matched}
             />
