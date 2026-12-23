@@ -9,6 +9,7 @@ import type { TranslationKey } from '../../common/i18n/en';
 import { startGraphLoop } from '../dsp/graphLoop';
 import { readDspAnalysisLive } from '../dsp/store';
 import { useTranslation } from '../utils/I18nContext';
+import { pageFit, type IDeviceFit } from './deviceFit';
 import { startDevice, type IDeviceClient } from './deviceClient';
 import type { IDeviceDesk } from './deviceDesk';
 import DeviceDrags from './DeviceDrags';
@@ -17,7 +18,6 @@ import type {
   IDevicePiece,
   IDevicePlan,
   IDeviceState,
-  TDeviceWindow,
 } from './devicePiece';
 import '../styles/DeviceBoard.scss';
 
@@ -25,17 +25,10 @@ interface IDeviceBoardProps {
   desk: IDeviceDesk;
   piece: IDevicePiece;
   isOn: boolean;
+  fit?: IDeviceFit;
   /** The piece could not be played: the page shows FluidEQ's own instead. */
   onFailed: (message: string) => void;
 }
-
-/** From this much room on, the drawing for a large window is used. */
-const LARGE_FROM = 1300;
-/** A device never stands smaller than this share of its small drawing. */
-const LEAST_SCALE = 0.72;
-
-const windowOf = (width: number): TDeviceWindow =>
-  width >= LARGE_FROM ? 'b' : 'a';
 
 /** What scrolls the page the card is on, or the window. */
 const scrollerOf = (element: Element): Element => {
@@ -46,29 +39,27 @@ const scrollerOf = (element: Element): Element => {
   return at ?? document.documentElement;
 };
 
-/** The width the drawing is shown at: as large as the room lets all of it be seen. */
-const shownWidth = (
-  { width, height }: IDevicePlan,
-  room: { width: number; height: number },
-): number => {
-  const share = Math.min(room.width / width, room.height / height);
-  const least = Math.min(LEAST_SCALE, room.width / width);
-  return Math.floor(width * Math.max(least, share));
-};
-
 /**
  * A theme's device where the page's own card would be: the canvas its player
  * paints, and the layer the page's controls are laid in, unseen, over it.
  */
-const DeviceBoard = ({ desk, piece, isOn, onFailed }: IDeviceBoardProps) => {
+const DeviceBoard = ({
+  desk,
+  piece,
+  isOn,
+  fit = pageFit,
+  onFailed,
+}: IDeviceBoardProps) => {
   const { t, locale } = useTranslation();
   const host = useRef<HTMLDivElement>(null);
   const client = useRef<IDeviceClient>(undefined);
   const [needs, setNeeds] = useState<IDeviceNeeds>();
   const [room, setRoom] = useState({ width: 0, height: 0 });
   const [plan, setPlan] = useState<IDevicePlan>();
-  const win = windowOf(room.width);
-  const hasRoom = room.width > 0;
+  const win = fit.win(room);
+  const hasRoom = room.width > 0 && room.height > 0;
+  // The lengths it is drawn to: a change of one is a change of its places.
+  const sizeKey = JSON.stringify(fit.size(room));
   const failed = useRef(onFailed);
   failed.current = onFailed;
 
@@ -107,7 +98,7 @@ const DeviceBoard = ({ desk, piece, isOn, onFailed }: IDeviceBoardProps) => {
     ),
     w: words,
     was: desk.held.id === undefined ? {} : { [desk.held.id]: desk.held.was },
-    size: {},
+    size: fit.size(room),
   });
 
   // The two workers, for as long as this piece is worn.
@@ -131,13 +122,14 @@ const DeviceBoard = ({ desk, piece, isOn, onFailed }: IDeviceBoardProps) => {
   // shows of it without scrolling. Never the card's height, which is the
   // device's own and would chase itself.
   useEffect(() => {
-    const card = host.current?.closest('.dsp-card');
-    if (!card) {
+    const board = host.current?.parentElement;
+    const place = board?.parentElement;
+    if (!place) {
       return undefined;
     }
-    const page = scrollerOf(card);
+    const page = fit.from === 'page' ? scrollerOf(place) : place;
     const look = () => {
-      const { width } = card.getBoundingClientRect();
+      const width = place.clientWidth;
       const height = page.clientHeight;
       setRoom((was) =>
         was.width === width && was.height === height ? was : { width, height },
@@ -145,10 +137,10 @@ const DeviceBoard = ({ desk, piece, isOn, onFailed }: IDeviceBoardProps) => {
     };
     look();
     const observer = new ResizeObserver(look);
-    observer.observe(card);
+    observer.observe(place);
     observer.observe(page);
     return () => observer.disconnect();
-  }, []);
+  }, [fit]);
 
   // Told once for every change, after all of the page's controls have said
   // theirs: a preset writes thirty.
@@ -184,9 +176,9 @@ const DeviceBoard = ({ desk, piece, isOn, onFailed }: IDeviceBoardProps) => {
       cancelAnimationFrame(frame);
       forget();
     };
-  }, [desk, isOn, needs, hasRoom, win, words, piece]);
+  }, [desk, isOn, needs, hasRoom, win, words, piece, sizeKey]);
 
-  const width = plan ? shownWidth(plan, room) : 0;
+  const width = plan && hasRoom ? fit.width(room, plan) : 0;
   useEffect(() => {
     if (!plan || width < 1) {
       return;

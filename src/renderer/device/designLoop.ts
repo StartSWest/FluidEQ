@@ -107,7 +107,8 @@ const run = () => {
     } else if (size.W !== undefined) {
       given = [state.win, size.W];
     } else if (size.H !== undefined) {
-      given = [state.win, size.H];
+      const { graph } = state.v as Record<string, unknown>;
+      given = [state.win, size.H, { graph: graph !== undefined }];
     }
     const plan = design.plan(...given);
     plans.set(key, plan);

@@ -8,9 +8,8 @@ import { ReactNode, useMemo, useState } from 'react';
 import { TranslationKey } from '../../common/i18n/en';
 import type { TStagePlace } from '../../common/stagePlaces';
 import LabelledKnob from '../components/LabelledKnob';
-import DeviceBoard from '../device/DeviceBoard';
-import { createDeviceDesk } from '../device/deviceDesk';
-import { DeviceDeskProvider, DeviceHand } from '../device/deviceStage';
+import DevicePanel from '../device/DevicePanel';
+import { DeviceHand } from '../device/deviceStage';
 import type { IDevicePiece } from '../device/devicePiece';
 import { leaveDevice, useWornDevice } from '../device/wornDevices';
 import { useTranslation } from '../utils/I18nContext';
@@ -175,7 +174,6 @@ const DeviceCard = ({
   piece,
 }: IDeviceCardProps) => {
   const { t } = useTranslation();
-  const desk = useMemo(createDeviceDesk, [piece]);
   return (
     <section
       id={id}
@@ -185,28 +183,24 @@ const DeviceCard = ({
       <h3 className="is-visually-hidden" id={`${id}-title`}>
         {t(titleKey)}
       </h3>
-      <DeviceDeskProvider value={desk}>
-        <DeviceBoard
-          desk={desk}
-          piece={piece}
-          isOn={isEnabled}
-          onFailed={(why) => leaveDevice(pieceOfCard(id) ?? id, why)}
-        />
-        <div className="device-rest">
-          {toolbar}
-          {beforePower}
-          <DeviceHand id="stage.on">
-            <Switch
-              id={`${id}-toggle`}
-              isOn={isEnabled}
-              isDisabled={isPowerDisabled}
-              handleToggle={onToggle}
-              ariaLabel={t(titleKey)}
-            />
-          </DeviceHand>
-          {children}
-        </div>
-      </DeviceDeskProvider>
+      <DevicePanel
+        piece={piece}
+        isOn={isEnabled}
+        onFailed={(why) => leaveDevice('rack', pieceOfCard(id) ?? id, why)}
+      >
+        {toolbar}
+        {beforePower}
+        <DeviceHand id="stage.on">
+          <Switch
+            id={`${id}-toggle`}
+            isOn={isEnabled}
+            isDisabled={isPowerDisabled}
+            handleToggle={onToggle}
+            ariaLabel={t(titleKey)}
+          />
+        </DeviceHand>
+        {children}
+      </DevicePanel>
     </section>
   );
 };
@@ -215,7 +209,7 @@ const DeviceCard = ({
 export const ProcessorCard = (props: IProcessorCardProps) => {
   const { id, descriptionKey, ...rest } = props;
   const isPage = useIsStagePage();
-  const piece = useWornDevice(isPage ? pieceOfCard(id) : undefined);
+  const piece = useWornDevice('rack', isPage ? pieceOfCard(id) : undefined);
   return piece ? (
     // eslint-disable-next-line react/jsx-props-no-spreading -- the same card, drawn by one of two hands
     <DeviceCard {...rest} id={id} piece={piece} />

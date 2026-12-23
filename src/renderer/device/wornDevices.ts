@@ -22,10 +22,25 @@ export interface IDeviceSource {
   read: (piece: string) => Promise<IDevicePiece>;
 }
 
-let source: IDeviceSource | undefined;
-let kept = new Map<string, Promise<IDevicePiece>>();
-/** Pieces that broke this session: their pages stay FluidEQ's own. */
-let broken = new Set<string>();
+/**
+ * Whose devices: the DSP page wears the DSP skin's, the window's frame and the
+ * EQ page's sliders the theme's, and a listener may wear two different ones.
+ */
+export type TDeviceSlot = 'rack' | 'theme';
+
+interface IWorn {
+  source?: IDeviceSource;
+  kept: Map<string, Promise<IDevicePiece>>;
+  /** Pieces that broke while this was worn: their pages stay FluidEQ's own. */
+  broken: Set<string>;
+}
+
+const bare = (source?: IDeviceSource): IWorn => ({
+  source,
+  kept: new Map(),
+  broken: new Set(),
+});
+const worn: Record<TDeviceSlot, IWorn> = { rack: bare(), theme: bare() };
 const listeners = new Set<() => void>();
 const announce = () => listeners.forEach((listener) => listener());
 const subscribe = (listener: () => void) => {
@@ -35,26 +50,31 @@ const subscribe = (listener: () => void) => {
   };
 };
 
-/** The worn theme's devices, or none: the drawer's to call (`wornLooks.ts`). */
-export const setWornDevices = (next: IDeviceSource | undefined) => {
-  if (next?.key === source?.key) {
+/** The devices worn there, or none: the drawer's to call (`wornLooks.ts`). */
+export const setWornDevices = (
+  slot: TDeviceSlot,
+  next: IDeviceSource | undefined,
+) => {
+  if (next?.key === worn[slot].source?.key) {
     return;
   }
-  source = next;
-  kept = new Map();
-  broken = new Set();
+  worn[slot] = bare(next);
   announce();
 };
 
-/** A piece that failed is not tried again until another theme is worn. */
-export const leaveDevice = (piece: string, why: string) => {
+/** A piece that failed is not tried again until something else is worn. */
+export const leaveDevice = (slot: TDeviceSlot, piece: string, why: string) => {
   // eslint-disable-next-line no-console -- the page falls back without a word, so this is the only trace of why
   console.error(`The theme's device for ${piece} was left out: ${why}`);
-  broken.add(piece);
+  worn[slot].broken.add(piece);
   announce();
 };
 
-const pieceOf = (piece: string): Promise<IDevicePiece> | undefined => {
+const pieceOf = (
+  slot: TDeviceSlot,
+  piece: string,
+): Promise<IDevicePiece> | undefined => {
+  const { source, kept, broken } = worn[slot];
   if (!source?.pieces.has(piece) || broken.has(piece)) {
     return undefined;
   }
@@ -68,10 +88,11 @@ const pieceOf = (piece: string): Promise<IDevicePiece> | undefined => {
 
 /** The device for a page: none, on its way, or here. */
 export const useWornDevice = (
+  slot: TDeviceSlot,
   piece: string | undefined,
 ): IDevicePiece | undefined => {
   const read = useSyncExternalStore(subscribe, () =>
-    piece === undefined ? undefined : pieceOf(piece),
+    piece === undefined ? undefined : pieceOf(slot, piece),
   );
   const [here, setHere] = useState<{
     read: Promise<IDevicePiece>;
@@ -89,11 +110,11 @@ export const useWornDevice = (
           setHere({ read, piece: arrived });
         }
       } catch (error) {
-        leaveDevice(piece, String(error));
+        leaveDevice(slot, piece, String(error));
       }
     };
     wait();
     return () => abort.abort();
-  }, [piece, read]);
+  }, [piece, read, slot]);
   return here && here.read === read ? here.piece : undefined;
 };
