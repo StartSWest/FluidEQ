@@ -66,19 +66,25 @@
  * What a control becomes once it is laid on the drawing: a box that takes the
  * hand and shows nothing. Its own drawing is the device's now.
  */
-.device-hand > *,
-.device-hand .knob-readout,
-.device-hand .knob {
+.device-hands .device-hand > *,
+.device-hands .device-hand .knob-readout,
+.device-hands .device-hand .knob {
   position: absolute;
   inset: 0;
-  width: auto;
-  height: auto;
+  place-self: stretch;
+  width: 100%;
+  height: 100%;
   min-width: 0;
   min-height: 0;
   max-width: none;
   max-height: none;
   margin: 0;
   padding: 0;
+}
+
+/* Nobody sees the knob's own drawing: it is not made either. */
+.device-hand .knob > svg {
+  display: none;
 }
 
 .device-hand button,
@@ -141,9 +147,10 @@
  * The reading, which opens as a box to type in: out of sight until it does,
  * then over the control's middle, on a ground of its own.
  */
-.device-hand .knob-readout__value {
+.device-hands .device-hand .knob-readout .knob-readout__value {
   position: absolute;
   inset: auto 0 0;
+  overflow: hidden;
   height: 1px;
   opacity: 0;
 
@@ -151,6 +158,7 @@
     inset: 50% auto auto 50%;
     display: flex;
     align-items: center;
+    overflow: visible;
     width: max-content;
     height: 28px;
     padding: 0 8px;

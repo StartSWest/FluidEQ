@@ -180,7 +180,7 @@ const DeviceCard = ({
       className={`dsp-card is-device${isEnabled ? ' is-active' : ''}`}
       aria-labelledby={`${id}-title`}
     >
-      <h3 className="is-visually-hidden" id={`${id}-title`}>
+      <h3 className="dsp-card-title is-visually-hidden" id={`${id}-title`}>
         {t(titleKey)}
       </h3>
       <DevicePanel
