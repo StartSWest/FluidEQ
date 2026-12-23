@@ -1,6 +1,7 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
 import { watchTitlebarRoom } from 'renderer/utils/useTitlebarRoom';
+import { compileStylesheet, styleRules } from '../../utils/stylesheetRules';
 
 /**
  * The theme show's key on a title bar with no room to spare: it stands on the
@@ -111,6 +112,45 @@ const mount = (width: number) => {
 
 /** The bar with everything but the wave, and not a pixel over. */
 const FULL = NAME + TABS + MENU + HELP + SWITCH + CAMERA + KEYS;
+
+// Ivan, 2026-12-22, a 2K window at 125%: "and the theme show dropdown menu???"
+describe('the arrow of the show’s panel, on the camera’s place', () => {
+  const rules = styleRules(compileStylesheet('ThemeShow.scss'));
+  const width = (selector: string, isTight: boolean) =>
+    rules
+      .filter((rule) =>
+        rule.selectors.some(
+          (each) =>
+            each.endsWith(selector) &&
+            each.includes('[data-show-tight]') === isTight,
+        ),
+      )
+      .map((rule) => rule.declarations.get('width'))
+      .filter((value) => value !== undefined)
+      .map((value) => Number.parseFloat(value ?? ''))
+      .pop() ?? Number.NaN;
+
+  it('shares the key’s own width, so it takes nothing from the bar', () => {
+    const key = width('.theme-show__play', false);
+    expect(key).toBe(32);
+    expect(
+      width('.theme-show__play', true) + width('.theme-show__more', true),
+    ).toBe(key);
+  });
+
+  it('is never taken out of the bar by itself', () => {
+    const gone = styleRules(compileStylesheet('App.scss')).filter(
+      (rule) => rule.declarations.get('display') === 'none',
+    );
+    const hides = (part: string) =>
+      gone.some((rule) => rule.selectors.some((each) => each.includes(part)));
+    // POSITIVE CONTROL: the camera is, where the key stands on its place.
+    expect(hides('[data-show-tight] .titlebar-instrument > .capture-key')).toBe(
+      true,
+    );
+    expect(hides('.theme-show__more')).toBe(false);
+  });
+});
 
 describe('the theme show’s key on the title bar', () => {
   beforeAll(() => {

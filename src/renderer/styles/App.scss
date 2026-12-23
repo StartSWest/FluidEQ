@@ -1061,9 +1061,8 @@ $titlebar-tab-inline: 20px;
 }
 
 // The theme show's key on the camera's place, where the bar has no room for
-// both (`useTitlebarRoom`).
-.window-titlebar[data-show-tight] .titlebar-instrument > .capture-key,
-.window-titlebar[data-show-tight] .theme-show > .theme-show__more {
+// both (`useTitlebarRoom`), its arrow inside it (`ThemeShow.scss`).
+.window-titlebar[data-show-tight] .titlebar-instrument > .capture-key {
   display: none;
 }
 

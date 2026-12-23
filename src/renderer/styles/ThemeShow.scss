@@ -92,6 +92,26 @@
   }
 }
 
+// ON THE CAMERA'S PLACE, THE KEY AND ITS ARROW SHARE THE KEY'S 32PX. The arrow
+// left with the camera there, and with it the only way to the show's panel
+// anybody would look for (Ivan, 2026-12-22, a 2K window at 125%: "and the
+// theme show dropdown menu???"). As wide together as the key alone, they take
+// nothing from the bar, whatever the language.
+.window-titlebar[data-show-tight] .theme-show:has(> .theme-show__more) {
+  .theme-show__play {
+    width: 20px;
+  }
+
+  .theme-show__line {
+    right: 2px;
+    left: 2px;
+  }
+
+  .theme-show__more {
+    width: 12px;
+  }
+}
+
 .theme-show:not(.is-playing) .theme-show__line {
   opacity: 0.5;
 }
