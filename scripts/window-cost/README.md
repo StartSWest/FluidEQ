@@ -37,6 +37,12 @@ seconds of silence, while a graph still draws at the display's rate; "left
 alone" after fifty, past every rest there is. The first was once told as the
 second.
 
+**The first opening of all puts on the theme FluidEQ comes with**, and its
+graph over whatever was there. A visualizer or a style is therefore chosen
+after it and the window opened again (`openPage.ts`), and a window that ends
+with another look on stops the run: "a scene on the graph" was once the
+theme's graph.
+
 `rest.ts` says what an eye could tell of that rest: how evenly the pet and
 the graph are drawn in silence, and how soon the first drawing comes when
 music does.

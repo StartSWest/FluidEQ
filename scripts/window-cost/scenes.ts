@@ -4,8 +4,10 @@ import path from 'path';
 import { openBrowser, stepAside, type IBrowser } from './browser';
 import inTurn from './inTurn';
 import { openLibrary } from './library';
+import { LOOK, openPage } from './openPage';
 import { readMemory, type IProcessMemory } from './readings';
 import { serve } from './server';
+import { FIRST_SCENE } from './states';
 
 /**
  * What trying one visualizer after another leaves in memory. The window goes
@@ -39,7 +41,6 @@ const of = (memory: readonly IProcessMemory[], role: string) =>
   memory.find((each) => each.role === role);
 
 const FRAME = 'new Promise((resolve) => requestAnimationFrame(resolve))';
-const LOOK = "localStorage.getItem('fluideq-graph-style')";
 
 /**
  * The look on the graph, once the scene after `last` has drawn and faded in
@@ -112,7 +113,7 @@ const run = async () => {
   const library = openLibrary();
   const server = await serve(DIST, library, option('looks'));
   const inWindow = async <T>(
-    style: string,
+    graph: string,
     look: (window: IBrowser) => Promise<T>,
   ): Promise<T> => {
     const window = await openBrowser({
@@ -129,21 +130,14 @@ const run = async () => {
             'window.keptWorkers = []; Worker.prototype.terminate = function () { keptWorkers.push(this); };',
         });
       }
-      const loaded = window.next('Page.loadEventFired');
-      await window.page('Page.navigate', {
-        url: server.address({
-          music: true,
-          plus: true,
-          scenes: SCENES,
-          settings: {
-            'fluideq-graph-style': style,
-            // By hand, and nothing prepared ahead.
-            'fluideq-graph-auto-cycle-seconds': '0',
-          },
-        }),
+      await openPage(window, server, {
+        music: true,
+        plus: true,
+        scenes: SCENES,
+        look: graph,
+        // By hand, and nothing prepared ahead.
+        settings: { 'fluideq-graph-auto-cycle-seconds': '0' },
       });
-      await loaded;
-      await rested(window);
       const answer = await look(window);
       const errors = await window.evaluate<string[]>('windowCost.errors');
       if (errors.length > 0) {
@@ -156,38 +150,34 @@ const run = async () => {
     }
   };
   try {
-    const tried = await inWindow(
-      'premium:window-cost-lights',
-      async (window) => {
-        await window.evaluate(shown(0));
-        print('the first scene', await read(window));
-        const seen = new Set<string>();
-        const steps = Array.from({ length: SCENES - 1 }, (_, at) => at + 1);
-        const through = (isBack: boolean, name: string) =>
-          inTurn(steps, async (at) => {
-            const last = await window.evaluate<number>(
-              'windowDrawings.drawers',
-            );
-            await space(window, isBack);
-            seen.add(await window.evaluate<string>(shown(last)));
-            if (at % EVERY === 0 || at === steps.length) {
-              print(`${name}, ${at} of ${steps.length}`, await read(window));
-            }
-          });
-        await through(false, 'on through them');
-        await through(true, 'back over the same');
-        process.stdout.write(`${seen.size} different scenes drawn\n`);
-        // Before the first scene stands a style of the graph's own.
-        await space(window, true);
-        await rested(window);
-        return {
-          look: await window.evaluate<string>(LOOK),
-          memory: await read(window),
-        };
-      },
-    );
+    const tried = await inWindow(FIRST_SCENE, async (window) => {
+      await window.evaluate(shown(0));
+      print('the first scene', await read(window));
+      const seen = new Set<string>();
+      const steps = Array.from({ length: SCENES - 1 }, (_, at) => at + 1);
+      const through = (isBack: boolean, name: string) =>
+        inTurn(steps, async (at) => {
+          const last = await window.evaluate<number>('windowDrawings.drawers');
+          await space(window, isBack);
+          seen.add(await window.evaluate<string>(shown(last)));
+          if (at % EVERY === 0 || at === steps.length) {
+            print(`${name}, ${at} of ${steps.length}`, await read(window));
+          }
+        });
+      await through(false, 'on through them');
+      await through(true, 'back over the same');
+      process.stdout.write(`${seen.size} different scenes drawn\n`);
+      // Before the first scene stands a style of the graph's own.
+      await space(window, true);
+      await rested(window);
+      return {
+        look: await window.evaluate<string>(LOOK),
+        memory: await read(window),
+      };
+    });
     print(`then ${tried.look}`, tried.memory);
     const never = await inWindow(tried.look, async (window) => {
+      print('that style, just opened', await read(window));
       await inTurn(
         Array.from({ length: 2 * (SCENES - 1) }, (_, at) => at),
         async (at) => {

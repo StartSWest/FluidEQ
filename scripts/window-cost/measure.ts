@@ -9,6 +9,7 @@ import { openBrowser, stepAside, type IBrowser } from './browser';
 import BUILT from './built';
 import inTurn from './inTurn';
 import { openLibrary } from './library';
+import { openPage } from './openPage';
 import {
   countersOf,
   readMemory,
@@ -247,19 +248,20 @@ const run = async () => {
       ...SIZE,
     });
     try {
-      const loaded = window.next('Page.loadEventFired');
-      await window.page('Page.navigate', { url: server.address(start) });
-      await loaded;
+      await openPage(window, server, start);
       await window.evaluate('windowCost.startFrames()');
       await window.evaluate('windowCost.stopFrames(30)');
       const counters = await countersOf(window);
-      result.opening.push({
-        readyMs: await window.evaluate<number>('windowCost.readyAt ?? -1'),
-        scriptMs: counters.ScriptDuration * 1000,
-        compileMs: counters.V8CompileDuration * 1000,
-        layoutMs: counters.LayoutDuration * 1000,
-        styleMs: counters.RecalcStyleDuration * 1000,
-      });
+      // Two openings are behind a look that was chosen.
+      if (start.look === undefined) {
+        result.opening.push({
+          readyMs: await window.evaluate<number>('windowCost.readyAt ?? -1'),
+          scriptMs: counters.ScriptDuration * 1000,
+          compileMs: counters.V8CompileDuration * 1000,
+          layoutMs: counters.LayoutDuration * 1000,
+          styleMs: counters.RecalcStyleDuration * 1000,
+        });
+      }
       const value = await read(window);
       const said = await window.evaluate<{
         unanswered: string[];
@@ -378,17 +380,19 @@ const print = (result: IResult) => {
   );
   const of = <T>(rows: readonly T[], pick: (row: T) => number) =>
     said(spreadOf(rows.map(pick)));
-  line('opening, ms', 'painted', 'script', 'compile', 'style', 'layout');
-  line('---', '---', '---', '---', '---', '---');
-  line(
-    `${opening.length} openings`,
-    of(opening, ({ readyMs }) => readyMs),
-    of(opening, ({ scriptMs }) => scriptMs),
-    of(opening, ({ compileMs }) => compileMs),
-    of(opening, ({ styleMs }) => styleMs),
-    of(opening, ({ layoutMs }) => layoutMs),
-  );
-  process.stdout.write('\n');
+  if (opening.length > 0) {
+    line('opening, ms', 'painted', 'script', 'compile', 'style', 'layout');
+    line('---', '---', '---', '---', '---', '---');
+    line(
+      `${opening.length} openings`,
+      of(opening, ({ readyMs }) => readyMs),
+      of(opening, ({ scriptMs }) => scriptMs),
+      of(opening, ({ compileMs }) => compileMs),
+      of(opening, ({ styleMs }) => styleMs),
+      of(opening, ({ layoutMs }) => layoutMs),
+    );
+    process.stdout.write('\n');
+  }
   line(
     'state',
     'window MB',

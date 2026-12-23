@@ -4,6 +4,7 @@ import path from 'path';
 import { openBrowser, stepAside, type IBrowser } from './browser';
 import inTurn from './inTurn';
 import { openLibrary } from './library';
+import { openPage } from './openPage';
 import { serve } from './server';
 import { STATES, type IState } from './states';
 
@@ -144,9 +145,7 @@ const run = async () => {
         height: 800,
       });
       try {
-        const loaded = window.next('Page.loadEventFired');
-        await window.page('Page.navigate', { url: server.address(start) });
-        await loaded;
+        await openPage(window, server, start);
         await settle(window, 30);
         await reach?.(window);
         await settle(window, 30);

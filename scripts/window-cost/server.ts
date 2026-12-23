@@ -98,6 +98,8 @@ export interface IWindowStart {
   picturesByAddress?: boolean;
   /** How many visualizers are lent; one if it is not said. */
   scenes?: number;
+  /** The look chosen for the graph (`openPage.ts`); the theme's if left out. */
+  look?: string;
   /** What the window keeps in its own storage. */
   settings?: Record<string, unknown>;
 }

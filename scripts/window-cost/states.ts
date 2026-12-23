@@ -81,7 +81,8 @@ export interface IState {
   aloneFor?: number;
 }
 
-const WORN_SCENE = { 'fluideq-graph-style': 'premium:window-cost-lights' };
+/** The visualizer lent to whoever has Plus (`harness/scene.ts`). */
+export const FIRST_SCENE = 'premium:window-cost-lights';
 
 /** Out of sight, as a window minimised is: the page is told it is hidden. */
 const minimise = async (window: IBrowser) => {
@@ -145,7 +146,7 @@ export const STATES: readonly IState[] = [
   { name: 'EQ, music', start: { music: true } },
   {
     name: 'EQ, a scene on the graph',
-    start: { music: true, plus: true, settings: WORN_SCENE },
+    start: { music: true, plus: true, look: FIRST_SCENE },
   },
   {
     name: 'Library, 14,000 songs',
