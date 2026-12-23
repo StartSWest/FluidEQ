@@ -231,7 +231,8 @@ $getplus-narrow: 560px;
   gap: 5px;
 
   b {
-    overflow: hidden;
+    min-width: 0;
+    overflow: clip visible;
     font-size: calc(var(--tour-unit) * 1.15);
     font-weight: $weight-bold;
     text-overflow: ellipsis;

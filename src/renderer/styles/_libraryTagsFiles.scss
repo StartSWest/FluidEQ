@@ -117,7 +117,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
   gap: 1px;
 
   small {
-    overflow: hidden;
+    min-width: 0;
+    overflow: clip visible;
     color: $studio-t3;
     font-size: $studio-text-meta;
     text-overflow: ellipsis;
@@ -183,7 +184,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
   del,
   ins {
-    overflow: hidden;
+    overflow: clip visible;
     min-width: 0;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -231,7 +232,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
   del,
   ins {
-    overflow: hidden;
+    min-width: 0;
+    overflow: clip visible;
     text-overflow: ellipsis;
     white-space: nowrap;
   }

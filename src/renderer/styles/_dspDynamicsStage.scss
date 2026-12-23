@@ -162,7 +162,8 @@ $dynamics-high: $neon-yellow;
   align-items: center;
   gap: 6px;
   max-width: 100%;
-  overflow: hidden;
+  min-width: 0;
+  overflow: clip visible;
   font-weight: $weight-semibold;
   text-overflow: ellipsis;
 

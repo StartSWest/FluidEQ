@@ -336,7 +336,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 }
 
 .karaoke-score-card__line-name {
-  overflow: hidden;
+  min-width: 0;
+  overflow: clip visible;
   color: $studio-t2;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -377,7 +378,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 .karaoke-score-card__history-value,
 .karaoke-score-card__history-when {
-  overflow: hidden;
+  min-width: 0;
+  overflow: clip visible;
   max-width: 100%;
   color: $studio-t3;
   font-size: $studio-text-label;

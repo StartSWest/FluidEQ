@@ -224,7 +224,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 .player-queue__title {
   min-width: 0;
-  overflow: hidden;
+  overflow: clip visible;
   font-size: 13.5px;
   font-weight: $weight-medium;
   text-overflow: ellipsis;
@@ -232,7 +232,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 .player-queue__artist {
   min-width: 0;
-  overflow: hidden;
+  overflow: clip visible;
   color: var(--player-text-soft);
   font-size: 12px;
   text-overflow: ellipsis;

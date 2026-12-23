@@ -526,7 +526,8 @@
 }
 
 .worn-looks__name {
-  overflow: hidden;
+  min-width: 0;
+  overflow: clip visible;
   text-overflow: ellipsis;
   white-space: nowrap;
 

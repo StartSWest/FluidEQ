@@ -98,7 +98,7 @@ describe('the Scenes rail’s account card, as laid out', () => {
       community,
       '.community__account-head .community__name',
     ).declarations;
-    expect(name.get('overflow')).toBe('hidden');
+    expect(name.get('overflow')).toBe('clip visible');
     expect(name.get('text-overflow')).toBe('ellipsis');
     expect(name.get('min-width')).toBe('0');
     expect(value(community, '.community__account-head', 'min-width')).toBe('0');
@@ -108,7 +108,7 @@ describe('the Scenes rail’s account card, as laid out', () => {
         '.community__account-line .community__handle',
         'overflow',
       ),
-    ).toBe('hidden');
+    ).toBe('clip visible');
     // Cancelled, the date goes on under rather than being cut.
     expect(
       value(community, '.is-ending .community__plus-words', 'white-space'),

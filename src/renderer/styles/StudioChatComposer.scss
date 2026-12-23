@@ -335,7 +335,7 @@ it under the terms of the GNU General Public License version 3 or later.
 
 .studio-chat__effort-name {
   min-width: 0;
-  overflow: hidden;
+  overflow: clip visible;
   color: $text-muted;
   text-overflow: ellipsis;
   white-space: nowrap;

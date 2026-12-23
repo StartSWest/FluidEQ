@@ -464,12 +464,13 @@ html:root
 
 .graph-gallery-credit__name-text {
   min-width: 0;
-  overflow: hidden;
+  overflow: clip visible;
   text-overflow: ellipsis;
 }
 
 .graph-gallery-credit__byline {
-  overflow: hidden;
+  min-width: 0;
+  overflow: clip visible;
   color: var(--crystal-ink-muted);
   font-size: $text-micro;
   text-overflow: ellipsis;

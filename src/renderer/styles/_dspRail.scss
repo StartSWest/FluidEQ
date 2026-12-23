@@ -234,7 +234,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 .dsp-rail-name {
   flex: 1 1 auto;
   min-width: 0;
-  overflow: hidden;
+  overflow: clip visible;
   text-overflow: ellipsis;
   white-space: nowrap;
 }

@@ -505,7 +505,7 @@ it under the terms of the GNU General Public License version 3 or later.
   .chart-scene-trouble__text {
     min-width: 0;
     flex: 1 1 auto;
-    overflow: hidden;
+    overflow: clip visible;
     text-overflow: ellipsis;
     white-space: nowrap;
   }

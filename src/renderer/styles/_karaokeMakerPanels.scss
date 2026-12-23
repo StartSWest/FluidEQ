@@ -107,7 +107,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
   strong {
     min-width: 0;
-    overflow: hidden;
+    overflow: clip visible;
     color: $text-muted;
     font-size: $text-lead;
     font-weight: $weight-semibold;
@@ -154,7 +154,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   strong,
   em {
     min-width: 0;
-    overflow: hidden;
+    overflow: clip visible;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -219,7 +219,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 }
 
 .karaoke-maker__note-link {
-  overflow: hidden;
+  min-width: 0;
+  overflow: clip visible;
   max-width: 150px;
   color: $text-accent;
   font-size: $text-body;

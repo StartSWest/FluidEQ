@@ -148,7 +148,7 @@ it under the terms of the GNU General Public License version 3 or later.
 // already plays, not something to act on.
 .extra-outputs__profile {
   min-width: 0;
-  overflow: hidden;
+  overflow: clip visible;
   color: $text-muted;
   font-size: $text-small;
   text-overflow: ellipsis;

@@ -129,7 +129,7 @@ $star-size: 22px;
 // window's language) and in their own case.
 .wave-preset-menu__quote {
   min-width: 0;
-  overflow: hidden;
+  overflow: clip visible;
   color: $text-primary;
   font-weight: $weight-bold;
   @include tracking(0.02em);

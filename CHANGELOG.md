@@ -72,6 +72,8 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
 - **Any filter opens with the whole DSP off**, to look at what it has.
 - **The Curve's graph shows its Strength**, so the line you see is the one you
   hear.
+- **No letter is cut at its foot.** Names such as Bass Forge or Bass Punch are
+  drawn whole, and a long one still ends in three dots.
 
 ### Scenes
 

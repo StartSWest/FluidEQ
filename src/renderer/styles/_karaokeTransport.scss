@@ -212,7 +212,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     // Keep the track still when a percentage gains another digit. Longer
     // translated readings, such as Vocal off, can still take their space.
     min-width: 5ch;
-    overflow: hidden;
+    overflow: clip visible;
     color: $text-muted;
     font-size: $text-eyebrow;
     font-variant-numeric: tabular-nums;
@@ -401,7 +401,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     grid-row: 1;
     grid-column: 2;
     align-self: center;
-    overflow: hidden;
+    overflow: clip visible;
     color: $text-muted;
     font-size: $text-micro;
     font-weight: $weight-bold;

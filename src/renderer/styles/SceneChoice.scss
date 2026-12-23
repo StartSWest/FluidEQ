@@ -75,7 +75,7 @@ it under the terms of the GNU General Public License version 3 or later.
   min-width: 0;
   min-height: 26px;
   padding: 3px 6px;
-  overflow: hidden;
+  overflow: clip visible;
   color: $text-muted;
   border: 0;
   border-radius: calc(#{$radius-s} - 2px);
@@ -157,7 +157,7 @@ it under the terms of the GNU General Public License version 3 or later.
 // or chip out of the button.
 .scene-choice__text {
   min-width: 0;
-  overflow: hidden;
+  overflow: clip visible;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -242,7 +242,8 @@ it under the terms of the GNU General Public License version 3 or later.
 }
 
 .scene-choice__name {
-  overflow: hidden;
+  min-width: 0;
+  overflow: clip visible;
   text-overflow: ellipsis;
   white-space: nowrap;
 }

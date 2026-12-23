@@ -417,7 +417,7 @@ $hero-side: 14px;
 
 .player-hero__artist {
   min-width: 0;
-  overflow: hidden;
+  overflow: clip visible;
   color: var(--player-text-muted);
   font-size: 13px;
   text-overflow: ellipsis;
@@ -493,7 +493,7 @@ $hero-side: 14px;
 
   .player-source__name {
     min-width: 0;
-    overflow: hidden;
+    overflow: clip visible;
     text-overflow: ellipsis;
     white-space: nowrap;
   }

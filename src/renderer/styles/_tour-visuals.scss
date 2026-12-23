@@ -241,7 +241,7 @@ it under the terms of the GNU General Public License version 3 or later.
 
   strong {
     min-width: 0;
-    overflow: hidden;
+    overflow: clip visible;
     color: $text-primary;
     font-size: calc(var(--tour-unit) * 0.74);
     font-weight: $weight-semibold;

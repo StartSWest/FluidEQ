@@ -306,7 +306,8 @@ $dress-foot: calc(
 }
 
 .dress-tile__name {
-  overflow: hidden;
+  min-width: 0;
+  overflow: clip visible;
   font-size: $text-body;
   font-weight: $weight-semibold;
   line-height: 1.3;

@@ -349,7 +349,7 @@ $sound-draft-ink: var(--dsp-applied);
   .segmented__option {
     flex: 1 1 0;
     min-width: 0;
-    overflow: hidden;
+    overflow: clip visible;
     text-overflow: ellipsis;
     white-space: nowrap;
   }

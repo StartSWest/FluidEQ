@@ -135,7 +135,7 @@ $dress-key-height: 36px;
 }
 
 .dress-key__words {
-  overflow: hidden;
+  overflow: clip visible;
   min-width: 0;
   flex: 0 1 auto;
   text-overflow: ellipsis;

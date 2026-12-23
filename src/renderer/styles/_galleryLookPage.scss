@@ -346,7 +346,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
   left: 6px;
   max-width: calc(100% - 12px);
   padding: 1px 8px;
-  overflow: hidden;
+  min-width: 0;
+  overflow: clip visible;
   border-radius: $radius-pill;
   color: $white;
   font-size: $text-micro;
