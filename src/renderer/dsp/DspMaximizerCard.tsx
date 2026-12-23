@@ -19,6 +19,7 @@ import { useTranslation } from '../utils/I18nContext';
 import { Dial, ProcessorCard } from './DspControls';
 import DspMaximizerBar from './DspMaximizerBar';
 import DspMaximizerGraph from './DspMaximizerGraph';
+import SettledDial from './SettledDial';
 
 interface IDspMaximizerCardProps {
   maximizer: IMaximizerSettings;
@@ -124,7 +125,7 @@ const DspMaximizerCard = ({
           </div>
           <p className="dsp-band-hint">{t('dsp.maximizer.group.timingHint')}</p>
           <div className="dsp-band-dials">
-            <Dial
+            <SettledDial
               place="maximizer.timing.lookAhead"
               labelKey="dsp.maximizer.lookAhead"
               value={maximizer.lookAheadMs}

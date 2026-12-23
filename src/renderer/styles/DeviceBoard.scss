@@ -151,7 +151,8 @@
 /* Off, itself or with its whole page, it is the same knob with its light out. */
 .device-hands .device-hand[data-kind='turn'] .knob--disabled,
 .device-card:not(.is-active) .device-hand[data-kind='turn'] .knob {
-  filter: saturate(0.4) brightness(0.8);
+  /* Little: a porcelain one gone grey was another knob to the eye. */
+  filter: saturate(0.65) brightness(0.92);
 }
 
 /* Nothing of the page is seen before the device is. */
