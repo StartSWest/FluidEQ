@@ -4,16 +4,12 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { useMemo, type ReactNode } from 'react';
+import { useMemo, useRef, type ReactNode } from 'react';
 import type { IEqBandSettings, IEqSettings } from '../../common/dsp/chain';
 import { useLiveAudioFrameSelector } from '../audio/LiveAudioContext';
 import DevicePanel from '../device/DevicePanel';
 import type { IDevicePiece } from '../device/devicePiece';
-import {
-  useDeviceControl,
-  useDeviceDesk,
-  useDeviceDrag,
-} from '../device/deviceStage';
+import { useDeviceControl, useDeviceDrag } from '../device/deviceStage';
 import { leaveDevice } from '../device/wornDevices';
 import { useTranslation } from '../utils/I18nContext';
 import { CURVE_SHAPES, curveShapeAt } from './curveShapes';
@@ -125,7 +121,8 @@ const DspCurveDevice = ({
   onCommit,
 }: IProps) => {
   const { t } = useTranslation();
-  const desk = useDeviceDesk();
+  /** What the hand went down on, until it is let go. */
+  const taken = useRef<ReturnType<typeof partOf>>(undefined);
   const hasCurve = curve !== undefined;
   // Made anew each time it is asked for, and the pins' words are not.
   const notes = useMemo(
@@ -179,20 +176,22 @@ const DspCurveDevice = ({
 
   useDeviceDrag('curve', {
     takes: 'id',
+    onTake: (part) => {
+      taken.current = partOf((part as { id?: unknown } | null)?.id);
+      if (taken.current?.kind === 'band') {
+        onSelect(taken.current.index);
+      }
+    },
     onDrag: (value, part) => {
       const held = partOf((part as { id?: unknown } | null)?.id);
       if (held?.kind === 'band') {
-        onSelect(held.index);
         onPatch(held.index, placeOf(value));
       }
     },
     onEnd: () => {
-      // A press that moved nothing: a dot is picked by it, and a genre's
-      // number opens its notes.
-      const pressed = partOf(desk?.nearest);
-      if (pressed?.kind === 'band') {
-        onSelect(pressed.index);
-      } else if (pressed && presetId !== undefined) {
+      const pressed = taken.current;
+      taken.current = undefined;
+      if (pressed?.kind === 'pin' && presetId !== undefined) {
         openGenreNotes(presetId);
       }
       onCommit();
