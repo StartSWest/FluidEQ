@@ -32,11 +32,18 @@ const RISE_HALF_MS = 45;
 const WORK_HALF_MS = 90;
 /** Half the way back: a quieter moment, a lift or a hold that lets go. */
 const FALL_HALF_MS = 240;
+/**
+ * Half the way down once the sound has stopped. The board draws for 700 ms
+ * more, and from the loudest there is this reaches the floor within 600.
+ */
+const REST_HALF_MS = 80;
+/** This near the floor a dot that is on its way out has arrived. */
+const AT_REST_DB = 0.5;
 /** A page that was out of sight is not eased through all the time it missed. */
 const LONGEST_FRAME_MS = 100;
 /** Under the floor for this long, a band that went quiet leaves the picture. */
 const QUIET_MS = 1000;
-/** Between two marks of the trail, whatever the screen's rate is. */
+/** Between two marks of the trail. */
 const TRAIL_STEP_MS = 16;
 
 const towards = (
@@ -74,6 +81,14 @@ const createBand = () => {
     saidDb = NaN;
   };
 
+  /** Where it has been, one mark every step whatever the screen's rate is. */
+  const leaveMark = (now: number, mark: IDynamicsMark) => {
+    if (now - trailAt >= TRAIL_STEP_MS) {
+      trail = [...trail, mark].slice(-TRAIL_LENGTH);
+      trailAt = now;
+    }
+  };
+
   const follow = (now: number, elapsedMs: number, band: IDynamicsBandLive) => {
     // A band under the floor has no place of its own. It sinks to the floor
     // and stands there until it has been quiet for a while: near silence the
@@ -90,10 +105,7 @@ const createBand = () => {
       trail = [];
       return;
     }
-    if (now - trailAt >= TRAIL_STEP_MS) {
-      trail = [...trail, shown].slice(-TRAIL_LENGTH);
-      trailAt = now;
-    }
+    leaveMark(now, shown);
     shown = {
       levelDb: towards(
         shown.levelDb,
@@ -105,8 +117,25 @@ const createBand = () => {
     };
   };
 
+  /** The sound has stopped: down to the floor, and then out of the picture. */
+  const settle = (now: number, elapsedMs: number) => {
+    saidDb = NaN;
+    if (!shown || shown.levelDb < PLOT_LOW_DB + AT_REST_DB) {
+      reset();
+      return;
+    }
+    leaveMark(now, shown);
+    shown = {
+      levelDb: towards(shown.levelDb, PLOT_LOW_DB, REST_HALF_MS, elapsedMs),
+      gainDb: towards(shown.gainDb, 0, REST_HALF_MS, elapsedMs),
+    };
+    lowestDb = towards(lowestDb, 0, REST_HALF_MS, elapsedMs);
+    highestDb = towards(highestDb, 0, REST_HALF_MS, elapsedMs);
+  };
+
   return {
     reset,
+    settle,
     step: (
       now: number,
       elapsedMs: number,
@@ -148,9 +177,11 @@ const startDynamicsReader = (bus: IDynamicsBus): TDeviceReader => {
         band?.state === 'untouched' ||
         band?.state === 'lifting' ||
         band?.state === 'holding';
-      // Sound that stops, or a stage switched off, is said at once: neither
-      // follows the music.
-      if (isPlaying && band && isFollowing) {
+      // Sound that stops is said at once in words, and its hands come to rest by
+      // their own fall. A stage switched off has nothing to show.
+      if (!isPlaying) {
+        bands[index].settle(now, elapsedMs);
+      } else if (band && isFollowing) {
         bands[index].step(now, elapsedMs, band, frame?.said[index]);
       } else {
         bands[index].reset();

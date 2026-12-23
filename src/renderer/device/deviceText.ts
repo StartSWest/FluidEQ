@@ -158,10 +158,12 @@ const resized = (
 
 /**
  * Where a line may be broken: after a space or a hyphen, and between any two
- * signs of Chinese or Japanese but before a mark that closes.
+ * signs of Chinese or Japanese but before a mark that closes. Never at a space
+ * that holds two things together: a no-break one (6 dB), and in French the one
+ * before : ; ! ? and » or after «, which left a colon at the head of a line.
  */
 const PIECES =
-  /[\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff][\u3001\u3002\uff01\uff09\uff0c\uff1a\uff1b\uff1f\u300d\u300f\u30fc]*|[^\s\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff-]+-?\s*|\s+|-/gu;
+  /[\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff][\u3001\u3002\uff01\uff09\uff0c\uff1a\uff1b\uff1f\u300d\u300f\u30fc]*|(?:«\s+|[^\s\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff-]|[\u00a0\u202f]|\s+(?=[:;!?»]))+-?\s*|\s+|-/gu;
 
 /** The signs from one place to another, each still in its own letters. */
 const between = (
