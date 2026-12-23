@@ -68,8 +68,13 @@ export interface IDevicePlace {
   h: number;
   /** A slide's way: up, or to the right. */
   axis?: 'x' | 'y';
-  /** How far a slide's grip reaches past its throw. */
+  /**
+   * How far a slide's grip reaches past its throw at each end. The place
+   * itself is the throw: from the grip's middle at one end to the other.
+   */
   pad?: number;
+  /** A slide whose highest value stands at the left, or at the foot. */
+  isFlipped?: boolean;
   /**
    * A slide's scale where it is neither the app's own nor an even one: the
    * values at even steps from its low end to its high one.
@@ -77,8 +82,8 @@ export interface IDevicePlace {
   scale?: readonly number[];
   /** Its scale is even, where the app's dial would turn by proportion. */
   isEven?: boolean;
-  /** Lies on top of the others on purpose. */
-  isOver?: boolean;
+  /** How many others it lies on top of on purpose: a knob on a knob. */
+  over?: number;
 }
 
 /** What a piece says of itself once, for each of its windows. */

@@ -96,19 +96,45 @@
   height: 100%;
 }
 
+/*
+ * A dial is held by its disc, not by the square round it: on a knob that
+ * stands on a larger one, the corners would take the hand from the ring.
+ */
+.device-hand[data-kind='turn'] {
+  pointer-events: none;
+
+  .knob {
+    overflow: hidden;
+    border-radius: 50%;
+    pointer-events: auto;
+  }
+
+  .knob-readout__value.is-typing {
+    pointer-events: auto;
+  }
+}
+
 /* A dial's own name and marks: the device has written them. */
 .device-hand .labelled-knob__label,
 .device-hand .stage-lights {
   display: none;
 }
 
-/* The slot a slide's grip runs in, short of its two ends by half the grip. */
+/*
+ * A slide's throw, which the hand is measured along: its box is longer by
+ * half a grip at each end, so that a grip at an end is held by any part.
+ */
 .device-hand .knob-track,
 .device-hand .knob-track__line {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
+  width: auto;
+  height: auto;
+}
+
+.device-hand .knob-track__line {
+  inset: calc(var(--hand-pad-y) * var(--hand-unit))
+    calc(var(--hand-pad-x) * var(--hand-unit));
 }
 
 /*

@@ -58,8 +58,9 @@ const run = () => {
     r?: number;
     axis?: string;
     pad?: number;
-    over?: string;
+    over?: string | string[];
     law?: string;
+    flip?: boolean;
     options?: unknown;
     when?: unknown;
     only?: Record<string, unknown>;
@@ -129,8 +130,9 @@ const run = () => {
         kind: hand.kind,
         ...(hand.axis === undefined ? {} : { axis: hand.axis }),
         ...(hand.pad === undefined ? {} : { pad: hand.pad }),
-        ...(hand.over === undefined ? {} : { isOver: true }),
+        ...(hand.over === undefined ? {} : { over: [hand.over].flat().length }),
         ...(hand.law === 'linear' ? { isEven: true } : {}),
+        ...(hand.flip === true ? { isFlipped: true } : {}),
         ...(hand.kind === 'slide' && hand.to
           ? {
               scale: Array.from({ length: 65 }, (_, step) =>

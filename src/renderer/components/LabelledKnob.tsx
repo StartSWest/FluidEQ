@@ -152,6 +152,7 @@ const LabelledKnob = ({
           defaultValue={defaultValue}
           isDisabled={isDisabled}
           track={slot.track ?? track}
+          run={slot.run}
           sweep={slot.sweep}
           handleChange={async (next: number) => onChange(next)}
         />

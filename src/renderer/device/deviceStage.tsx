@@ -22,6 +22,7 @@ import type {
   TDeviceReader,
 } from './deviceDesk';
 import type { IDevicePlace } from './devicePiece';
+import type { TTrackRun } from '../widgets/dialGesture';
 import type { IDialSweep } from '../widgets/dialSweep';
 import { evenSweep, sweepOver } from './deviceSweep';
 
@@ -102,14 +103,26 @@ export const useDeviceDrag = (id: string, drag: IDeviceDrag) => {
   );
 };
 
-const styleOf = ({ x, y, w, h, isOver }: IDevicePlace) =>
-  ({
-    '--hand-x': x,
-    '--hand-y': y,
-    '--hand-w': w,
-    '--hand-h': h,
-    ...(isOver ? { zIndex: 1 } : {}),
-  }) as CSSProperties;
+/**
+ * A hand's box. A slide's is its throw with half a grip more at each end, so
+ * that a grip standing at an end is taken hold of anywhere on it; the throw
+ * itself is what the hand is measured along (`DeviceBoard.scss`).
+ */
+const styleOf = ({ kind, axis, x, y, w, h, pad = 0, over }: IDevicePlace) => {
+  const [across, down] =
+    kind === 'slide' && axis === 'x'
+      ? [pad, 0]
+      : [0, kind === 'slide' ? pad : 0];
+  return {
+    '--hand-x': x - across,
+    '--hand-y': y - down,
+    '--hand-w': w + across * 2,
+    '--hand-h': h + down * 2,
+    '--hand-pad-x': across,
+    '--hand-pad-y': down,
+    ...(over ? { zIndex: over } : {}),
+  } as CSSProperties;
+};
 
 /** A control only a device has: FluidEQ's own page does the same another way. */
 export const DeviceOnly = ({ children }: { children: ReactNode }) =>
@@ -165,6 +178,7 @@ export const DeviceHand = ({ id, control, children }: IDeviceHandProps) => {
 /** How the dial laid over a hand is worked: along a slot, on which scale. */
 export interface IDeviceTrack {
   track?: 'fader' | 'rule';
+  run?: TTrackRun;
   sweep?: IDialSweep;
 }
 
@@ -192,6 +206,14 @@ export const useDeviceTrack = (
     if (place.kind !== 'slide') {
       return sweep ? { sweep } : NO_TRACK;
     }
-    return { track: place.axis === 'x' ? 'rule' : 'fader', sweep };
+    const isAcross = place.axis === 'x';
+    const [forth, back]: [TTrackRun, TTrackRun] = isAcross
+      ? ['right', 'left']
+      : ['up', 'down'];
+    return {
+      track: isAcross ? 'rule' : 'fader',
+      run: place.isFlipped ? back : forth,
+      sweep,
+    };
   }, [max, min, place]);
 };

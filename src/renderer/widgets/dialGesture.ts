@@ -80,16 +80,20 @@ export interface IDialGesture {
   handleChange: (newValue: number) => Promise<void> | void;
 }
 
-export type TTrackRun = 'up' | 'right';
+export type TTrackRun = 'up' | 'right' | 'down' | 'left';
 
 /** Where along its track the pointer is, 0 at the low end. */
 const alongTrack = (event: PointerEvent<HTMLDivElement>, run: TTrackRun) => {
   const track =
     event.currentTarget.querySelector('[data-track]') ?? event.currentTarget;
   const box = track.getBoundingClientRect();
-  const length = run === 'up' ? box.height : box.width;
-  const from =
-    run === 'up' ? box.bottom - event.clientY : event.clientX - box.left;
+  const from = {
+    up: box.bottom - event.clientY,
+    down: event.clientY - box.top,
+    right: event.clientX - box.left,
+    left: box.right - event.clientX,
+  }[run];
+  const length = run === 'up' || run === 'down' ? box.height : box.width;
   return { at: length > 0 ? from / length : 0, length };
 };
 

@@ -8,7 +8,7 @@ the Free Software Foundation, either version 3 of the License, or
 (at your option) any later version.
 */
 
-import useDialGesture from './dialGesture';
+import useDialGesture, { type TTrackRun } from './dialGesture';
 import type { IDialSweep } from './dialSweep';
 import KnobView from './KnobView';
 import { TRACK_RUNS, type TTrack } from './KnobTrack';
@@ -66,6 +66,8 @@ interface IKnobProps {
    * drew a scale of its own (`device/deviceStage.tsx`).
    */
   sweep?: IDialSweep;
+  /** The way the track runs from its low end, where not its drawing's own. */
+  run?: TTrackRun;
   handleChange: (newValue: number) => Promise<void>;
 }
 
@@ -88,6 +90,7 @@ const Knob = ({
   onReset,
   track,
   sweep,
+  run,
   handleChange,
 }: IKnobProps) => {
   const view = useDialGesture({
@@ -102,7 +105,7 @@ const Knob = ({
     defaultValue,
     centre,
     onReset,
-    along: track && TRACK_RUNS[track],
+    along: run ?? (track && TRACK_RUNS[track]),
     drawnSweep: sweep,
     handleChange,
   });
