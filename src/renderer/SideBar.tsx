@@ -20,10 +20,14 @@ import { ErrorDescription } from 'common/errors';
 import { MAX_GAIN, PREAMP_MIN_GAIN } from 'common/constants';
 import { useCallback, useRef } from 'react';
 import { setMainPreAmp } from './utils/equalizerApi';
+import SideBarDevice from './components/SideBarDevice';
+import SideBarDial from './components/SideBarDial';
 import SideBarEngine from './components/SideBarEngine';
 import AutoPreAmpEnablerSwitch from './components/AutoPreAmpEnablerSwitch';
 import SideBarPunch from './components/SideBarPunch';
-import Knob from './widgets/Knob';
+import { DeviceHand } from './device/deviceStage';
+import { COMING, useWornDevice } from './device/wornDevices';
+import { FRONT_COLUMN } from './shell/frontSound';
 import './styles/SideBar.scss';
 import './styles/SideBarSmallScreen.scss';
 import { useFluidEqContext } from './utils/FluidEqContext';
@@ -74,7 +78,15 @@ const SideBar = ({
   onGraphVisibilityChange,
 }: SideBarProps) => {
   const eq = useFluidEqContext();
-  const { isAutoPreAmpOn, isLoading, preAmp, setGlobalError, setPreAmp } = eq;
+  const {
+    isAutoPreAmpOn,
+    isEnabled,
+    isGraphViewOn,
+    isLoading,
+    preAmp,
+    setGlobalError,
+    setPreAmp,
+  } = eq;
   const { t } = useTranslation();
   const isFluid = useCurrentEngine() === 'fluid';
   useEnginePreampReader(isFluid && isAutoPreAmpOn, eq);
@@ -82,6 +94,8 @@ const SideBar = ({
   const automaticPreamp = livePreamp?.enabled ? livePreamp.gainDb : 0;
   const displayedPreamp = isFluid && isAutoPreAmpOn ? automaticPreamp : preAmp;
   const isMeterHidden = useGraphMeterHidden();
+  // The worn theme's own column, where it brings one: its meter is part of it.
+  const piece = useWornDevice('theme', FRONT_COLUMN);
 
   const setGain = useCallback(
     async (newValue: number) => {
@@ -126,20 +140,14 @@ const SideBar = ({
     readingRef.current?.classList.toggle('is-idle', peakDb === null);
   }, []);
 
-  return (
-    <div className={`col side-bar${isOpen ? ' is-open' : ''}`}>
-      {isLoading ? (
-        <div className="center full row">
-          <Spinner />
-        </div>
-      ) : (
-        <>
-          <SideBarEngine
-            isEngineOnOutput={isEngineOnOutput}
-            onAskAboutEngine={onAskAboutEngine}
-          />
-          <div className="side-bar__rule" />
-          {/* A dial rather than the fader this was.
+  const controls = (
+    <>
+      <SideBarEngine
+        isEngineOnOutput={isEngineOnOutput}
+        onAskAboutEngine={onAskAboutEngine}
+      />
+      <div className="side-bar__rule" />
+      {/* A dial rather than the fader this was.
               The fader wanted three hundred pixels of a column that is one
               hundred and sixty wide — a track, a ceiling caption, a floor
               caption and a number field — which is most of the side bar spent
@@ -158,69 +166,101 @@ const SideBar = ({
               value is typed: pressed, it turns into a box (`KnobView`) — it
               had a field of its own under it, which showed the same number
               twice (Ivan, 2026-09-26: "make a single number"). */}
-          <section className="side-bar__preamp">
-            <h4
-              className="side-bar__head side-bar__head--centre"
-              title={t('sidebar.preamp')}
-            >
-              {t('sidebar.preamp')}
-            </h4>
-            <Knob
-              name={t('sidebar.preampAria')}
-              min={PREAMP_MIN_GAIN}
-              max={MAX_GAIN}
-              // Unity at the top, which the range cannot say by itself: it
-              // is not the middle of -60 to +20. The arc grows from there.
-              centre={0}
-              value={displayedPreamp}
-              step={0.01}
-              // The word after the number says who set it: AUTO while Auto
-              // normalize owns the dial — and it cannot be typed into then —
-              // the unit while it is yours. It replaces the two-line note
-              // that used to say the same thing under the dial, and the
-              // switch that turns it off is the row directly beneath.
-              unit={isAutoPreAmpOn ? t('sidebar.autoLabel') : 'dB'}
-              // Ctrl-click returns it to unity. Without a default the reset is
-              // not merely absent — the gesture works everywhere else in the
-              // app, so on the one knob that ignored it the feature read as
-              // broken rather than unimplemented.
-              defaultValue={0}
-              isDisabled={isAutoPreAmpOn}
-              handleChange={setGain}
-            />
-            <div className="side-bar__row">
-              <label
-                htmlFor="autoPreAmpEnabler"
-                title={t('sidebar.autoPreamp')}
-              >
-                {t('sidebar.autoPreamp')}
-              </label>
-              <AutoPreAmpEnablerSwitch id="autoPreAmpEnabler" />
-            </div>
-          </section>
-          {/* A group of its own, with the hairline every other group has. It
+      <section className="side-bar__preamp">
+        <h4
+          className="side-bar__head side-bar__head--centre"
+          title={t('sidebar.preamp')}
+        >
+          {t('sidebar.preamp')}
+        </h4>
+        <SideBarDial
+          id="preamp"
+          name={t('sidebar.preampAria')}
+          min={PREAMP_MIN_GAIN}
+          max={MAX_GAIN}
+          // Unity at the top, which the range cannot say by itself: it
+          // is not the middle of -60 to +20. The arc grows from there.
+          centre={0}
+          value={displayedPreamp}
+          step={0.01}
+          // The word after the number says who set it: AUTO while Auto
+          // normalize owns the dial — and it cannot be typed into then —
+          // the unit while it is yours. It replaces the two-line note
+          // that used to say the same thing under the dial, and the
+          // switch that turns it off is the row directly beneath.
+          unit={isAutoPreAmpOn ? t('sidebar.autoLabel') : 'dB'}
+          // Ctrl-click returns it to unity. Without a default the reset is
+          // not merely absent — the gesture works everywhere else in the
+          // app, so on the one knob that ignored it the feature read as
+          // broken rather than unimplemented.
+          defaultValue={0}
+          isDisabled={isAutoPreAmpOn}
+          handleChange={setGain}
+        />
+        <div className="side-bar__row">
+          <label htmlFor="autoPreAmpEnabler" title={t('sidebar.autoPreamp')}>
+            {t('sidebar.autoPreamp')}
+          </label>
+          <DeviceHand id="autoNormalize" control={{ value: isAutoPreAmpOn }}>
+            <AutoPreAmpEnablerSwitch id="autoPreAmpEnabler" />
+          </DeviceHand>
+        </div>
+      </section>
+      {/* A group of its own, with the hairline every other group has. It
               stood under Auto normalize's switch with none, and a switch in
               this strip sits UNDER the name it belongs to: with "Punch"
               straight under it, the switch read as Punch's own (Ivan,
               2026-12-14: "not sure if the toggle is for toggling on punch or
               auto normalize"). */}
+      <div className="side-bar__rule" />
+      <SideBarPunch />
+      {showGraphToggle ? (
+        <>
           <div className="side-bar__rule" />
-          <SideBarPunch />
-          {showGraphToggle ? (
-            <>
-              <div className="side-bar__rule" />
-              <div className="side-bar__row">
-                <label htmlFor="graphViewEnabler">
-                  {t('sidebar.graphView')}
-                </label>
-                <GraphViewSwitch
-                  id="graphViewEnabler"
-                  isOn={isGraphVisible}
-                  onToggle={onGraphVisibilityChange}
-                />
-              </div>
-            </>
-          ) : null}
+          <div className="side-bar__row">
+            <label htmlFor="graphViewEnabler">{t('sidebar.graphView')}</label>
+            <DeviceHand
+              id="graph"
+              control={{ value: isGraphVisible ?? isGraphViewOn }}
+            >
+              <GraphViewSwitch
+                id="graphViewEnabler"
+                isOn={isGraphVisible}
+                onToggle={onGraphVisibilityChange}
+              />
+            </DeviceHand>
+          </div>
+        </>
+      ) : null}
+    </>
+  );
+
+  if (piece === COMING) {
+    return <div className="col side-bar is-device" aria-busy="true" />;
+  }
+
+  if (piece && !isLoading) {
+    return (
+      <div className={`col side-bar is-device${isOpen ? ' is-open' : ''}`}>
+        <SideBarDevice
+          piece={piece}
+          isOn={isEnabled && isEngineOnOutput !== false}
+        >
+          {controls}
+        </SideBarDevice>
+      </div>
+    );
+  }
+
+  return (
+    <div className={`col side-bar${isOpen ? ' is-open' : ''}`}>
+      {isLoading ? (
+        <div className="center full row">
+          <Spinner />
+        </div>
+      ) : (
+        <>
+          {controls}
           {/* Under the visualizer switch, because it answers the question
               that switch raises: the graph says what the sound is shaped
               like, this says how loud it actually is. The heading carries

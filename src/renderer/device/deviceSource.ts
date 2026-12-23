@@ -5,7 +5,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import type { ILookPack } from '../../common/lookPack';
-import { setWornDevices, type TDeviceSlot } from './wornDevices';
+import {
+  expectWornDevices,
+  setWornDevices,
+  type TDeviceSlot,
+} from './wornDevices';
 
 /**
  * Asks main which pages a worn theme has a device for, and hands them to the
@@ -27,25 +31,28 @@ export const wearDevicesOf = async (
   const mine = new AbortController();
   asked[slot] = mine;
   const { id, version } = pack;
+  const key = `${id}@${version}`;
+  expectWornDevices(slot, key);
   const bridge = window.electron?.ipcRenderer;
-  const pieces = (await bridge?.getLookDevices?.(id)) ?? [];
+  let pieces: readonly string[] = [];
+  try {
+    pieces = (await bridge?.getLookDevices?.(id)) ?? [];
+  } catch (error) {
+    // eslint-disable-next-line no-console -- every page falls back to FluidEQ's own without a word, so this is the only trace of why
+    console.error(`What devices ${id} brings could not be read`, error);
+  }
   if (mine.signal.aborted) {
     return;
   }
-  setWornDevices(
-    slot,
-    pieces.length === 0
-      ? undefined
-      : {
-          key: `${id}@${version}`,
-          pieces: new Set(pieces),
-          read: async (piece) => {
-            const read = await bridge.readLookDevice(id, piece);
-            if (!read) {
-              throw new Error(`${id} has no file for ${piece}`);
-            }
-            return read;
-          },
-        },
-  );
+  setWornDevices(slot, {
+    key,
+    pieces: new Set(pieces),
+    read: async (piece) => {
+      const read = await bridge.readLookDevice(id, piece);
+      if (!read) {
+        throw new Error(`${id} has no file for ${piece}`);
+      }
+      return read;
+    },
+  });
 };

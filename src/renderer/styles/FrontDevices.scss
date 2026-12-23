@@ -1,0 +1,82 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'constant' as *;
+@use 'framePanes' as *;
+
+/*
+ * The left column and the title bar's wave where a theme draws them whole
+ * (`SideBarDevice.tsx`, `WaveDevice.tsx`): the boxes their drawings fill. The
+ * drawings and the hands laid on them are `DeviceBoard.scss`'s.
+ */
+
+$framed: ':root[data-theme-plate]';
+$shell: '#{$framed} .app-workspace:not(.is-app-full)';
+
+// *** The left column *******************************************************
+
+// The drawing is the pane, with its own edge and its own corners: the column
+// gives it all of its room, and never scrolls.
+.side-bar.is-device {
+  overflow: hidden;
+  padding: 0;
+}
+
+.side-bar__device {
+  position: absolute;
+  inset: 4px;
+  display: grid;
+  // Lower than the drawing's lowest, it is shown whole and in the middle.
+  place-content: start center;
+}
+
+@media (min-width: ($bp-two-column + 1px)) {
+  // The border a frame gives the column stands its controls inside the pane
+  // (`ThemeFrame.scss`); the drawing is the pane itself and stands where the
+  // pane would.
+  #{$shell} > .side-bar.is-device {
+    padding: 0;
+    border-width: 0;
+
+    > .side-bar__device {
+      inset: $pane-top var(--frame-half) $pane-foot var(--frame-gap);
+    }
+  }
+
+  // Many of them are not a rectangle (a jar, a torn page, a rack with its
+  // ears), and the frame's own left pane with its fittings showed round them.
+  #{$shell}:has(> .side-bar.is-device)::before,
+  #{$shell}:has(> .side-bar.is-device)::after {
+    display: none;
+  }
+}
+
+// *** The title bar's wave **************************************************
+
+// The app's own wave's box (`.titlebar-nav .waveform-visualizer-shell`), with
+// a height of its own: nothing in it has one.
+.wave-device {
+  position: relative;
+  display: grid;
+  overflow: visible;
+  width: min(31vw, 420px);
+  min-width: 0;
+  height: var(--title-bar-meter);
+  flex: 0 1 auto;
+  place-content: center;
+
+  // The bar is what the window is moved by, and the name is a button in it.
+  .device-hand {
+    -webkit-app-region: no-drag;
+  }
+
+  // The list hangs under the bar from wherever the drawing has the name.
+  .wave-preset__anchor {
+    height: calc(
+      var(--title-bar-meter) - var(--hand-y, 0) * var(--hand-unit, 1px)
+    );
+  }
+}

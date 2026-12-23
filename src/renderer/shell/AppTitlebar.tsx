@@ -33,6 +33,9 @@ import { useTranslation } from '../utils/I18nContext';
 import runsOnMac from '../utils/platform';
 import { useTitlebarRoom } from '../utils/useTitlebarRoom';
 import WaveformVisualizer from '../WaveformVisualizer';
+import { COMING, useWornDevice } from '../device/wornDevices';
+import { FRONT_WAVE } from './frontSound';
+import WaveDevice from './WaveDevice';
 import WavePresetPlate from './wavePreset/WavePresetPlate';
 import { TitlebarViewSlot } from './titlebarViewSlot';
 import HeaderWordmark from './wordmark/HeaderWordmark';
@@ -96,6 +99,9 @@ const AppTitlebar = ({
   const titlebarLeftRef = useRef<HTMLDivElement | null>(null);
   const titlebarRightRef = useRef<HTMLDivElement | null>(null);
   useTitlebarRoom(titlebarRef, titlebarLeftRef, titlebarRightRef);
+
+  // The worn theme's own wave, where it brings one.
+  const wavePiece = useWornDevice('theme', FRONT_WAVE);
 
   /**
    * The strip of titlebar the system does not own.
@@ -188,7 +194,13 @@ const AppTitlebar = ({
           its width gives way, to whatever the two ends leave over once the
           creature has gone. See `useTitlebarRoom`. */}
       <div className="titlebar-nav">
-        <WaveformVisualizer overlay={presetPlate} />
+        {wavePiece === undefined && (
+          <WaveformVisualizer overlay={presetPlate} />
+        )}
+        {wavePiece === COMING && <div className="wave-device" />}
+        {wavePiece !== undefined && wavePiece !== COMING && (
+          <WaveDevice piece={wavePiece} />
+        )}
       </div>
       <div className="window-titlebar__right" ref={titlebarRightRef}>
         {/* First, so it stands against the meter with the elastic space

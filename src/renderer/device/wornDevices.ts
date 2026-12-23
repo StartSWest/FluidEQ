@@ -4,7 +4,7 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
 import type { IDevicePiece } from './devicePiece';
 
 /**
@@ -28,14 +28,27 @@ export interface IDeviceSource {
  */
 export type TDeviceSlot = 'rack' | 'theme';
 
+/**
+ * On its way. The page keeps its place and draws nothing of FluidEQ's own: a
+ * card put together to be taken away the next moment was work for nothing,
+ * and was seen (Ivan, 2026-12-23: "it can't load the default first and then
+ * put the other one, load straight away whatever theme it is").
+ */
+export const COMING = 'coming';
+export type TWornDevice = IDevicePiece | typeof COMING | undefined;
+
 interface IWorn {
+  /** The theme and version it is about, from the moment they are asked for. */
+  key?: string;
+  /** None while main has not said yet which pages the theme has. */
   source?: IDeviceSource;
-  kept: Map<string, Promise<IDevicePiece>>;
+  kept: Map<string, IDevicePiece | typeof COMING>;
   /** Pieces that broke while this was worn: their pages stay FluidEQ's own. */
   broken: Set<string>;
 }
 
-const bare = (source?: IDeviceSource): IWorn => ({
+const bare = (key?: string, source?: IDeviceSource): IWorn => ({
+  key,
   source,
   kept: new Map(),
   broken: new Set(),
@@ -50,15 +63,25 @@ const subscribe = (listener: () => void) => {
   };
 };
 
+/** A theme is worn there and main is being asked what it brings. */
+export const expectWornDevices = (slot: TDeviceSlot, key: string) => {
+  if (key === worn[slot].key) {
+    return;
+  }
+  worn[slot] = bare(key);
+  announce();
+};
+
 /** The devices worn there, or none: the drawer's to call (`wornLooks.ts`). */
 export const setWornDevices = (
   slot: TDeviceSlot,
   next: IDeviceSource | undefined,
 ) => {
-  if (next?.key === worn[slot].source?.key) {
+  const { key, source } = worn[slot];
+  if (next?.key === key && (next === undefined || source !== undefined)) {
     return;
   }
-  worn[slot] = bare(next);
+  worn[slot] = bare(next?.key, next);
   announce();
 };
 
@@ -70,51 +93,48 @@ export const leaveDevice = (slot: TDeviceSlot, piece: string, why: string) => {
   announce();
 };
 
-const pieceOf = (
-  slot: TDeviceSlot,
-  piece: string,
-): Promise<IDevicePiece> | undefined => {
-  const { source, kept, broken } = worn[slot];
-  if (!source?.pieces.has(piece) || broken.has(piece)) {
+const deviceOf = (slot: TDeviceSlot, piece: string): TWornDevice => {
+  const { key, source, kept, broken } = worn[slot];
+  if (key === undefined || broken.has(piece)) {
     return undefined;
   }
-  let read = kept.get(piece);
-  if (!read) {
-    read = source.read(piece);
-    kept.set(piece, read);
+  if (!source) {
+    return COMING;
   }
-  return read;
+  return source.pieces.has(piece) ? (kept.get(piece) ?? COMING) : undefined;
+};
+
+const fetchDevice = async (slot: TDeviceSlot, piece: string) => {
+  const asked = worn[slot];
+  const { source, kept, broken } = asked;
+  if (!source?.pieces.has(piece) || kept.has(piece) || broken.has(piece)) {
+    return;
+  }
+  kept.set(piece, COMING);
+  try {
+    kept.set(piece, await source.read(piece));
+    announce();
+  } catch (error) {
+    if (worn[slot] === asked) {
+      leaveDevice(slot, piece, String(error));
+    }
+  }
 };
 
 /** The device for a page: none, on its way, or here. */
 export const useWornDevice = (
   slot: TDeviceSlot,
   piece: string | undefined,
-): IDevicePiece | undefined => {
-  const read = useSyncExternalStore(subscribe, () =>
-    piece === undefined ? undefined : pieceOf(slot, piece),
+): TWornDevice => {
+  const source = useSyncExternalStore(subscribe, () => worn[slot].source);
+  const device = useSyncExternalStore(subscribe, () =>
+    piece === undefined ? undefined : deviceOf(slot, piece),
   );
-  const [here, setHere] = useState<{
-    read: Promise<IDevicePiece>;
-    piece: IDevicePiece;
-  }>();
+  // Asked again when main has said what the theme brings.
   useEffect(() => {
-    if (!read || piece === undefined) {
-      return undefined;
+    if (piece !== undefined) {
+      fetchDevice(slot, piece);
     }
-    const abort = new AbortController();
-    const wait = async () => {
-      try {
-        const arrived = await read;
-        if (!abort.signal.aborted) {
-          setHere({ read, piece: arrived });
-        }
-      } catch (error) {
-        leaveDevice(slot, piece, String(error));
-      }
-    };
-    wait();
-    return () => abort.abort();
-  }, [piece, read, slot]);
-  return here && here.read === read ? here.piece : undefined;
+  }, [piece, slot, source]);
+  return device;
 };

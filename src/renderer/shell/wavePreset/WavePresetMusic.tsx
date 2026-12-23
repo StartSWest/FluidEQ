@@ -13,6 +13,7 @@ import {
 import PresetCardCurve from '../../eq/presetCard/PresetCardCurve';
 import usePresetCurveDesign from '../../eq/presetCard/usePresetCurveDesign';
 import DspBarIcon from '../../dsp/DspBarIcon';
+import { DeviceHand } from '../../device/deviceStage';
 import Chevron from '../../icons/Chevron';
 import VoicingIcon from '../../icons/VoicingIcon';
 import { useTranslation } from '../../utils/I18nContext';
@@ -99,96 +100,106 @@ const WavePresetMusic = () => {
       : [];
 
   return (
-    <div className="wave-preset__holder" ref={menu.holderRef}>
-      <button
-        ref={menu.plateRef}
-        type="button"
-        className={`wave-preset__plate${isNone ? ' is-none' : ''}${
-          isOwn ? ' is-own' : ''
-        }`}
-        aria-haspopup="menu"
-        aria-expanded={menu.isOpen}
-        aria-label={
-          isNone
-            ? t('wavePreset.noneLabel')
-            : t(original ? 'wavePreset.modifiedLabel' : 'wavePreset.label', {
-                name,
-              })
-        }
-        onClick={menu.toggle}
-      >
-        {glyphOf('wave-preset__glyph')}
-        {/* One box on the name's baseline: centred apart, the smaller word
+    <DeviceHand
+      id="preset.menu"
+      control={{
+        value: menu.isOpen,
+        text: {
+          text: original ? `${name} ${t('wavePreset.modified')}` : name,
+        },
+      }}
+    >
+      <div className="wave-preset__holder" ref={menu.holderRef}>
+        <button
+          ref={menu.plateRef}
+          type="button"
+          className={`wave-preset__plate${isNone ? ' is-none' : ''}${
+            isOwn ? ' is-own' : ''
+          }`}
+          aria-haspopup="menu"
+          aria-expanded={menu.isOpen}
+          aria-label={
+            isNone
+              ? t('wavePreset.noneLabel')
+              : t(original ? 'wavePreset.modifiedLabel' : 'wavePreset.label', {
+                  name,
+                })
+          }
+          onClick={menu.toggle}
+        >
+          {glyphOf('wave-preset__glyph')}
+          {/* One box on the name's baseline: centred apart, the smaller word
             sat on a line of its own, higher than the name's. */}
-        <span className="wave-preset__title">
-          <span className="wave-preset__name">{name}</span>
-          {modified}
-        </span>
-        <Chevron className="wave-preset__caret" />
-      </button>
-      <span ref={setAnchor} className="wave-preset__anchor" aria-hidden />
+          <span className="wave-preset__title">
+            <span className="wave-preset__name">{name}</span>
+            {modified}
+          </span>
+          <Chevron className="wave-preset__caret" />
+        </button>
+        <span ref={setAnchor} className="wave-preset__anchor" aria-hidden />
 
-      <WavePresetPanel
-        anchor={anchor}
-        isOpen={menu.isOpen}
-        arrive={menu.arrive}
-        close={menu.close}
-        onKeyDown={presetMenuKeyDown(browse, runsOnMac())}
-        header={
-          <>
-            <div
-              className={`wave-preset-head${original ? ' is-modified' : ''}`}
-            >
-              {glyphOf('wave-preset-head__glyph')}
-              <strong className="wave-preset-head__name">
-                {name}
-                {modified}
-              </strong>
-              {line && <span className="wave-preset-head__line">{line}</span>}
-              {/* At the row's end, where the eye leaves the name: the preset
-                  put back as it was, rack and curve, as a pick puts it on. */}
-              {original && (
-                <button
-                  type="button"
-                  className="button small subtle wave-preset-head__reset"
-                  title={t('wavePreset.resetHint', { name })}
-                  aria-label={t('wavePreset.resetHint', { name })}
-                  disabled={browse.isDisabled}
-                  onClick={() => browse.play(original.id)}
-                >
-                  <DspBarIcon name="revert" />
-                  {t('wavePreset.reset')}
-                </button>
-              )}
-            </div>
-            {shown?.curve && (
-              <div className="wave-preset-head__curve">
-                <PresetCardCurve
-                  curve={shown.curve}
-                  design={curveDesign}
-                  tone={isOwn ? 'own' : 'playing'}
-                />
-              </div>
-            )}
-            {stages.length > 0 && (
+        <WavePresetPanel
+          anchor={anchor}
+          isOpen={menu.isOpen}
+          arrive={menu.arrive}
+          close={menu.close}
+          onKeyDown={presetMenuKeyDown(browse, runsOnMac())}
+          header={
+            <>
               <div
-                className="eq-preset-tab__stages wave-preset-head__stages"
-                role="group"
-                aria-label={t('eq.preset.rack')}
+                className={`wave-preset-head${original ? ' is-modified' : ''}`}
               >
-                <ul>
-                  {stages.map((stage) => (
-                    <li key={stage}>{stage}</li>
-                  ))}
-                </ul>
+                {glyphOf('wave-preset-head__glyph')}
+                <strong className="wave-preset-head__name">
+                  {name}
+                  {modified}
+                </strong>
+                {line && <span className="wave-preset-head__line">{line}</span>}
+                {/* At the row's end, where the eye leaves the name: the preset
+                  put back as it was, rack and curve, as a pick puts it on. */}
+                {original && (
+                  <button
+                    type="button"
+                    className="button small subtle wave-preset-head__reset"
+                    title={t('wavePreset.resetHint', { name })}
+                    aria-label={t('wavePreset.resetHint', { name })}
+                    disabled={browse.isDisabled}
+                    onClick={() => browse.play(original.id)}
+                  >
+                    <DspBarIcon name="revert" />
+                    {t('wavePreset.reset')}
+                  </button>
+                )}
               </div>
-            )}
-          </>
-        }
-      >
-        <WavePresetBrowse browse={browse} />
-      </WavePresetPanel>
-    </div>
+              {shown?.curve && (
+                <div className="wave-preset-head__curve">
+                  <PresetCardCurve
+                    curve={shown.curve}
+                    design={curveDesign}
+                    tone={isOwn ? 'own' : 'playing'}
+                  />
+                </div>
+              )}
+              {stages.length > 0 && (
+                <div
+                  className="eq-preset-tab__stages wave-preset-head__stages"
+                  role="group"
+                  aria-label={t('eq.preset.rack')}
+                >
+                  <ul>
+                    {stages.map((stage) => (
+                      <li key={stage}>{stage}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </>
+          }
+        >
+          <WavePresetBrowse browse={browse} />
+        </WavePresetPanel>
+      </div>
+    </DeviceHand>
   );
 };
 

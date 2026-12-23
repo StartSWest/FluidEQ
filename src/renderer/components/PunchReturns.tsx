@@ -6,6 +6,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import type { TranslationKey } from 'common/i18n';
 import type { IPunch, TPunchReturn } from 'common/punch';
+import { DeviceHand, useDeviceControl } from '../device/deviceStage';
 import { useTranslation } from '../utils/I18nContext';
 
 /**
@@ -55,6 +56,7 @@ const PunchReturns = ({
   className,
 }: IPunchReturnsProps) => {
   const { t } = useTranslation();
+  useDeviceControl('punch.kind', { value: shown.character });
   return (
     <div
       className={className}
@@ -62,26 +64,27 @@ const PunchReturns = ({
       aria-label={t('sidebar.punch.return')}
     >
       {RETURNS.map(({ value, name, hint, path }) => (
-        <button
-          key={value}
-          type="button"
-          role="radio"
-          aria-checked={shown.character === value}
-          aria-label={t(name)}
-          title={t(hint)}
-          disabled={isDisabled || shown.db === 0}
-          className={shown.character === value ? 'is-selected' : undefined}
-          onClick={() => {
-            onWrite({ ...shown, character: value }).catch(() => undefined);
-          }}
-        >
-          <svg viewBox="0 0 24 19" aria-hidden="true">
-            {/* The hit the level comes back from, drawn faint by each surface
+        <DeviceHand key={value} id={`punch.kind=${value}`}>
+          <button
+            type="button"
+            role="radio"
+            aria-checked={shown.character === value}
+            aria-label={t(name)}
+            title={t(hint)}
+            disabled={isDisabled || shown.db === 0}
+            className={shown.character === value ? 'is-selected' : undefined}
+            onClick={() => {
+              onWrite({ ...shown, character: value }).catch(() => undefined);
+            }}
+          >
+            <svg viewBox="0 0 24 19" aria-hidden="true">
+              {/* The hit the level comes back from, drawn faint by each surface
                 so the return is the line that is read. */}
-            <path d="M3 4.5 V15" className="punch-returns__hit" />
-            <path d={path} />
-          </svg>
-        </button>
+              <path d="M3 4.5 V15" className="punch-returns__hit" />
+              <path d={path} />
+            </svg>
+          </button>
+        </DeviceHand>
       ))}
     </div>
   );
