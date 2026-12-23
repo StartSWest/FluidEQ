@@ -4,6 +4,7 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
+import { getEaseFactor } from '../../../common/smoothing';
 import { easeBandLevel, getBandLevelExact } from '../../utils/bandLevel';
 import type { TDeviceReader } from '../deviceDesk';
 
@@ -25,6 +26,13 @@ export interface IMainEqSound {
 /** After a pause the first frame eases from where the light was. */
 const LONGEST_FRAME_MS = 200;
 
+/**
+ * Half the way down in this, once there is no sound: out within the moment a
+ * device goes on being drawn after it (`DeviceBoard.tsx`, 700 ms), never in one
+ * step.
+ */
+const SILENCE_FALL_MS = 100;
+
 const startMainEqReader = (sound: () => IMainEqSound): TDeviceReader => {
   let shown = new Float32Array(0);
   let before: number | undefined;
@@ -36,11 +44,10 @@ const startMainEqReader = (sound: () => IMainEqSound): TDeviceReader => {
       shown = new Float32Array(frequencies.length);
     }
     frequencies.forEach((frequency, index) => {
-      // No spectrum is silence or no capture, and the light goes out at once:
-      // no later frame may come to ease it down.
+      // No spectrum is silence, or no capture.
       shown[index] =
         points.length === 0
-          ? 0
+          ? shown[index] * (1 - getEaseFactor(elapsed, SILENCE_FALL_MS))
           : easeBandLevel(
               shown[index],
               getBandLevelExact(points, frequency),

@@ -118,6 +118,13 @@ export const useDeviceDrag = (id: string, drag: IDeviceDrag) => {
 };
 
 /**
+ * What is turned is the app's own knob up to this wide, in the drawing's
+ * units. Wider, it is the device's own body, a platter, a wheel, the disc a
+ * poster is made of: a knob that big over it hid what is written on it.
+ */
+const WIDEST_KNOB = 160;
+
+/**
  * A hand's box. A slide's is its throw with half a grip more at each end, so
  * that a grip standing at an end is taken hold of anywhere on it; the throw
  * itself is what the hand is measured along (`DeviceBoard.scss`).
@@ -173,6 +180,9 @@ export const DeviceHand = ({ id, control, children }: IDeviceHandProps) => {
       className="device-hand"
       data-hand={id}
       data-kind={place.kind}
+      data-knob={
+        place.kind === 'turn' && place.w <= WIDEST_KNOB ? '' : undefined
+      }
       style={styleOf(place)}
       onPointerEnter={() => desk.near(id)}
       onPointerLeave={() => desk.near(undefined)}

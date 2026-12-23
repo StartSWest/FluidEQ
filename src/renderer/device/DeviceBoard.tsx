@@ -151,9 +151,12 @@ const DeviceBoard = ({
       return undefined;
     }
     const page = fit.from === 'page' ? scrollerOf(place) : place;
+    // The page's own notices stand over the device while they are true, and
+    // the device under them is as much shorter.
+    const notices = place.querySelector<HTMLElement>('.device-notices');
     const look = () => {
       const width = place.clientWidth;
-      const height = roomIn(page);
+      const height = Math.max(0, roomIn(page) - (notices?.offsetHeight ?? 0));
       setRoom((was) =>
         was.width === width && was.height === height ? was : { width, height },
       );
@@ -162,6 +165,9 @@ const DeviceBoard = ({
     const observer = new ResizeObserver(look);
     observer.observe(place);
     observer.observe(page);
+    if (notices) {
+      observer.observe(notices);
+    }
     return () => observer.disconnect();
   }, [fit]);
 
