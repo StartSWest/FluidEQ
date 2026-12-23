@@ -12,11 +12,15 @@ import {
 } from '../../common/dsp/chain';
 import { ICrossfadeShape } from '../../common/dsp/crossfadeShape';
 import { TranslationKey } from '../../common/i18n/en';
+import DevicePicture from '../device/DevicePicture';
+import { DeviceHand } from '../device/deviceStage';
+import startCrossfadeReader from '../device/readers/crossfade';
 import { useTranslation } from '../utils/I18nContext';
 import { Dial, ProcessorCard } from './DspControls';
 import { crossfadeGain, useDspCrossfadeMeter } from './deckCrossfade';
 import DspCrossfadeCurveEditor from './DspCrossfadeCurveEditor';
 import DspCrossfadeCurveLibrary from './DspCrossfadeCurveLibrary';
+import DspCrossfadeDevice from './DspCrossfadeDevice';
 
 interface IDspCrossfadeCardProps {
   crossfade: ICrossfadeSettings;
@@ -144,90 +148,101 @@ const DspCrossfadeCard = ({
           with a role and a value, and a focusable control inside a hidden
           subtree is reachable by tab and invisible to a screen reader.
         */}
-        <section
-          className={`dsp-crossfade-preview${isCustom ? ' is-editable' : ''}${
-            crossfade.enabled ? '' : ' is-off'
-          }`}
-          role="group"
-          aria-label={t('dsp.crossfade.title')}
-        >
-          <span className="dsp-crossfade-preview-label is-outgoing">
-            {t('dsp.crossfade.outgoing')}
-          </span>
-          <svg viewBox="0 0 200 112" preserveAspectRatio="none">
-            <path className="dsp-crossfade-grid" d="M16 56 H184 M100 12 V100" />
-            <path
-              className="dsp-crossfade-sum"
-              d={sumPath(drawnCurve, drawnShape)}
-            />
-            <path
-              className="dsp-crossfade-line is-outgoing"
-              d={curvePath(drawnCurve, false, drawnShape)}
-            />
-            <path
-              className="dsp-crossfade-line is-incoming"
-              d={curvePath(drawnCurve, true, drawnShape)}
-            />
-            {isCustom ? (
-              <DspCrossfadeCurveEditor
-                shape={crossfade.shape}
-                isDisabled={!crossfade.enabled}
-                onPatch={patchShape}
-                onCommit={onCommit}
-                plotX={plotX}
-                plotY={plotY}
-                fromClient={fromClient}
-              />
-            ) : undefined}
-            {meter.active ? (
-              <>
-                <line
-                  className="dsp-crossfade-playhead"
-                  x1={markerX}
-                  y1="12"
-                  x2={markerX}
-                  y2="100"
-                />
-                <circle
-                  className="dsp-crossfade-marker is-outgoing"
-                  cx={markerX}
-                  cy={outgoingMarkerY}
-                  r="4"
-                />
-                <circle
-                  className="dsp-crossfade-marker is-incoming"
-                  cx={markerX}
-                  cy={incomingMarkerY}
-                  r="4"
-                />
-              </>
-            ) : undefined}
-          </svg>
-          <span className="dsp-crossfade-preview-label is-incoming">
-            {t('dsp.crossfade.incoming')}
-          </span>
-          <span className="dsp-crossfade-time">
-            {(crossfade.durationMs / 1_000)
-              .toFixed(2)
-              .replace(/0+$/, '')
-              .replace(/\.$/, '')}{' '}
-            s
-          </span>
-          <div
-            className={`dsp-crossfade-live${meter.active ? ' is-active' : ''}`}
+        <DevicePicture read={startCrossfadeReader}>
+          <section
+            className={`dsp-crossfade-preview${isCustom ? ' is-editable' : ''}${
+              crossfade.enabled ? '' : ' is-off'
+            }`}
+            role="group"
+            aria-label={t('dsp.crossfade.title')}
           >
-            <span className="is-outgoing">
-              {t('dsp.crossfade.outgoing')}{' '}
-              {Math.round(meter.outgoingGain * 100)}%
+            <span className="dsp-crossfade-preview-label is-outgoing">
+              {t('dsp.crossfade.outgoing')}
             </span>
-            <span className="is-incoming">
-              {t('dsp.crossfade.incoming')}{' '}
-              {Math.round(meter.incomingGain * 100)}%
+            <svg viewBox="0 0 200 112" preserveAspectRatio="none">
+              <path
+                className="dsp-crossfade-grid"
+                d="M16 56 H184 M100 12 V100"
+              />
+              <path
+                className="dsp-crossfade-sum"
+                d={sumPath(drawnCurve, drawnShape)}
+              />
+              <path
+                className="dsp-crossfade-line is-outgoing"
+                d={curvePath(drawnCurve, false, drawnShape)}
+              />
+              <path
+                className="dsp-crossfade-line is-incoming"
+                d={curvePath(drawnCurve, true, drawnShape)}
+              />
+              {isCustom ? (
+                <DspCrossfadeCurveEditor
+                  shape={crossfade.shape}
+                  isDisabled={!crossfade.enabled}
+                  onPatch={patchShape}
+                  onCommit={onCommit}
+                  plotX={plotX}
+                  plotY={plotY}
+                  fromClient={fromClient}
+                />
+              ) : undefined}
+              {meter.active ? (
+                <>
+                  <line
+                    className="dsp-crossfade-playhead"
+                    x1={markerX}
+                    y1="12"
+                    x2={markerX}
+                    y2="100"
+                  />
+                  <circle
+                    className="dsp-crossfade-marker is-outgoing"
+                    cx={markerX}
+                    cy={outgoingMarkerY}
+                    r="4"
+                  />
+                  <circle
+                    className="dsp-crossfade-marker is-incoming"
+                    cx={markerX}
+                    cy={incomingMarkerY}
+                    r="4"
+                  />
+                </>
+              ) : undefined}
+            </svg>
+            <span className="dsp-crossfade-preview-label is-incoming">
+              {t('dsp.crossfade.incoming')}
             </span>
-          </div>
-        </section>
+            <span className="dsp-crossfade-time">
+              {(crossfade.durationMs / 1_000)
+                .toFixed(2)
+                .replace(/0+$/, '')
+                .replace(/\.$/, '')}{' '}
+              s
+            </span>
+            <div
+              className={`dsp-crossfade-live${meter.active ? ' is-active' : ''}`}
+            >
+              <span className="is-outgoing">
+                {t('dsp.crossfade.outgoing')}{' '}
+                {Math.round(meter.outgoingGain * 100)}%
+              </span>
+              <span className="is-incoming">
+                {t('dsp.crossfade.incoming')}{' '}
+                {Math.round(meter.incomingGain * 100)}%
+              </span>
+            </div>
+          </section>
+        </DevicePicture>
 
         <section className="dsp-crossfade-controls">
+          <DspCrossfadeDevice
+            crossfade={crossfade}
+            meter={meter}
+            onShape={patchShape}
+            onCommit={onCommit}
+          />
           <Dial
             place="crossfade.fade.duration"
             labelKey="dsp.crossfade.duration"
@@ -251,18 +266,19 @@ const DspCrossfadeCard = ({
               aria-label={t('dsp.crossfade.curve')}
             >
               {CROSSFADE_CURVES.map((curve) => (
-                <button
-                  key={curve}
-                  type="button"
-                  className={`segmented__option${
-                    crossfade.curve === curve ? ' is-selected' : ''
-                  }`}
-                  aria-pressed={crossfade.curve === curve}
-                  disabled={!crossfade.enabled}
-                  onClick={() => selectCurve(curve)}
-                >
-                  {t(CURVE_LABELS[curve])}
-                </button>
+                <DeviceHand key={curve} id={`fade.curve=${curve}`}>
+                  <button
+                    type="button"
+                    className={`segmented__option${
+                      crossfade.curve === curve ? ' is-selected' : ''
+                    }`}
+                    aria-pressed={crossfade.curve === curve}
+                    disabled={!crossfade.enabled}
+                    onClick={() => selectCurve(curve)}
+                  >
+                    {t(CURVE_LABELS[curve])}
+                  </button>
+                </DeviceHand>
               ))}
             </div>
           </div>

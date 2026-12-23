@@ -42,7 +42,15 @@ export const deviceFigure = ({
   }
   const reach = step < 1 ? Math.ceil(-Math.log10(step)) : 0;
   const size = Math.abs(value);
-  const decimals = size >= 1000 ? 0 : Math.min(size < 1 ? 2 : 1, reach);
+  // Two places under ten, so that a dial of twentieths says each of them;
+  // the page's own knob has less room and rounds sooner.
+  let most = 2;
+  if (size >= 1000) {
+    most = 0;
+  } else if (size >= 10) {
+    most = 1;
+  }
+  const decimals = Math.min(most, reach);
   const written = size.toFixed(decimals);
   if (Number(written) === 0) {
     return { text: written, unit };
