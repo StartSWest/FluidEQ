@@ -9,6 +9,7 @@ the Free Software Foundation, either version 3 of the License, or
 */
 
 import useDialGesture from './dialGesture';
+import type { IDialSweep } from './dialSweep';
 import KnobView from './KnobView';
 import { TRACK_RUNS, type TTrack } from './KnobTrack';
 
@@ -60,6 +61,11 @@ interface IKnobProps {
    * in the knob's place (`KnobTrack`), the same control behind it.
    */
   track?: TTrack;
+  /**
+   * How its range lies along what it is turned on, where a theme's device
+   * drew a scale of its own (`device/deviceStage.tsx`).
+   */
+  sweep?: IDialSweep;
   handleChange: (newValue: number) => Promise<void>;
 }
 
@@ -81,6 +87,7 @@ const Knob = ({
   centre,
   onReset,
   track,
+  sweep,
   handleChange,
 }: IKnobProps) => {
   const view = useDialGesture({
@@ -96,6 +103,7 @@ const Knob = ({
     centre,
     onReset,
     along: track && TRACK_RUNS[track],
+    drawnSweep: sweep,
     handleChange,
   });
 

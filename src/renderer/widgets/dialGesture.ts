@@ -12,7 +12,7 @@ import {
   WheelEvent,
 } from 'react';
 import centredSweep from './centredSweep';
-import { dialSweep, isProportionalRange } from './dialSweep';
+import { dialSweep, isProportionalRange, type IDialSweep } from './dialSweep';
 
 /**
  * Vertical travel, in pixels, that sweeps a dial end to end.
@@ -75,6 +75,8 @@ export interface IDialGesture {
    * element that carries `data-track`.
    */
   along?: TTrackRun;
+  /** The scale drawn under it, where that is not the range's own. */
+  drawnSweep?: IDialSweep;
   handleChange: (newValue: number) => Promise<void> | void;
 }
 
@@ -112,6 +114,7 @@ const useDialGesture = ({
   centre,
   onReset,
   along,
+  drawnSweep,
   handleChange,
 }: IDialGesture) => {
   const inputRef = useRef<HTMLInputElement>(null);
@@ -141,7 +144,7 @@ const useDialGesture = ({
   const isProportional = isProportionalRange(min) && centre === undefined;
   const sweep =
     centre === undefined ? undefined : centredSweep(min, centre, max);
-  const { toPosition, toValue } = sweep ?? dialSweep(min, max);
+  const { toPosition, toValue } = drawnSweep ?? sweep ?? dialSweep(min, max);
 
   const position = toPosition(value);
   const clampedProgress = Math.min(100, Math.max(0, position * 100));

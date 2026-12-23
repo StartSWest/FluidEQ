@@ -59,11 +59,13 @@ const run = () => {
     axis?: string;
     pad?: number;
     over?: string;
+    law?: string;
     options?: unknown;
     when?: unknown;
-    only?: unknown;
+    only?: Record<string, unknown>;
     at?: (s: unknown, x: number, y: number) => unknown;
-    to?: (s: unknown, part: unknown, x: number, y: number) => unknown;
+    // On a slide `to` takes a share of its throw, on a picture a place.
+    to?: (...given: unknown[]) => unknown;
   }
   interface IDesign {
     plan: (...given: unknown[]) => {
@@ -117,12 +119,25 @@ const run = () => {
     const plan = planOf(state);
     const s = design.from(appOf(state, { t: 0, playing: false, r: {} }));
     const places: Record<string, object> = {};
+    const values = state.v as Record<string, unknown>;
     Object.entries(plan.hands).forEach(([id, hand]) => {
+      const { only } = hand;
+      if (only && Object.keys(only).some((key) => values[key] !== only[key])) {
+        return;
+      }
       const more = {
         kind: hand.kind,
         ...(hand.axis === undefined ? {} : { axis: hand.axis }),
         ...(hand.pad === undefined ? {} : { pad: hand.pad }),
         ...(hand.over === undefined ? {} : { isOver: true }),
+        ...(hand.law === 'linear' ? { isEven: true } : {}),
+        ...(hand.kind === 'slide' && hand.to
+          ? {
+              scale: Array.from({ length: 65 }, (_, step) =>
+                Number(hand.to?.(step / 64)),
+              ),
+            }
+          : {}),
       };
       if (hand.kind === 'choice') {
         const options = (

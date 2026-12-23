@@ -9,6 +9,7 @@ import {
   useContext,
   useEffect,
   useLayoutEffect,
+  useMemo,
   useSyncExternalStore,
   type CSSProperties,
   type ReactNode,
@@ -21,6 +22,8 @@ import type {
   TDeviceReader,
 } from './deviceDesk';
 import type { IDevicePlace } from './devicePiece';
+import type { IDialSweep } from '../widgets/dialSweep';
+import { evenSweep, sweepOver } from './deviceSweep';
 
 /**
  * How a page's own controls stand on a theme's device: each says its name
@@ -159,15 +162,36 @@ export const DeviceHand = ({ id, control, children }: IDeviceHandProps) => {
   );
 };
 
+/** How the dial laid over a hand is worked: along a slot, on which scale. */
+export interface IDeviceTrack {
+  track?: 'fader' | 'rule';
+  sweep?: IDialSweep;
+}
+
+const NO_TRACK: IDeviceTrack = {};
+
 /** The way a slide of the device runs, for the dial laid over it. */
 export const useDeviceTrack = (
   id: string | undefined,
-): 'fader' | 'rule' | undefined => {
+  min: number,
+  max: number,
+): IDeviceTrack => {
   const desk = useDeviceDesk();
   usePlaces(desk);
   const place = id === undefined ? undefined : desk?.placeOf(id);
-  if (place?.kind !== 'slide') {
-    return undefined;
-  }
-  return place.axis === 'x' ? 'rule' : 'fader';
+  return useMemo(() => {
+    if (!place) {
+      return NO_TRACK;
+    }
+    let sweep: IDialSweep | undefined;
+    if (place.scale) {
+      sweep = sweepOver(place.scale);
+    } else if (place.isEven) {
+      sweep = evenSweep(min, max);
+    }
+    if (place.kind !== 'slide') {
+      return sweep ? { sweep } : NO_TRACK;
+    }
+    return { track: place.axis === 'x' ? 'rule' : 'fader', sweep };
+  }, [max, min, place]);
 };

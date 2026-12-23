@@ -94,7 +94,7 @@ const LabelledKnob = ({
     unit,
     isDisabled,
   });
-  const slot = useDeviceTrack(dial?.id);
+  const slot = useDeviceTrack(dial?.id, min, max);
   const hold = () => {
     if (held && place !== undefined) {
       held.hold({
@@ -151,7 +151,8 @@ const LabelledKnob = ({
           unit={unit}
           defaultValue={defaultValue}
           isDisabled={isDisabled}
-          track={slot ?? track}
+          track={slot.track ?? track}
+          sweep={slot.sweep}
           handleChange={async (next: number) => onChange(next)}
         />
         <span className="labelled-knob__label">{label}</span>
