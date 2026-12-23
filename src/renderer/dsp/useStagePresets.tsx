@@ -14,6 +14,7 @@ import {
 import VoicingIcon from '../icons/VoicingIcon';
 import { useTranslation } from '../utils/I18nContext';
 import { IRichPickEntry } from '../widgets/RichPick';
+import { DeviceHand } from '../device/deviceStage';
 import DspBarIcon from './DspBarIcon';
 import DspPresetSaveDialog from './DspPresetSaveDialog';
 import { DSP_PRESETS_CHANGED } from './favouriteDspPresets';
@@ -129,18 +130,20 @@ const useStagePresets = <S extends TPresetStage>(
       group === SAVED_GROUP ? t('dsp.eqPreset.saved') : undefined,
     buttons: (
       <>
-        <button
-          type="button"
-          className="button small subtle"
-          title={t('dsp.stageSave.hint')}
-          onClick={() => {
-            setNotice('');
-            setIsNaming(true);
-          }}
-        >
-          <DspBarIcon name="save" />
-          {t('dsp.eqSave.save')}
-        </button>
+        <DeviceHand id="preset.save">
+          <button
+            type="button"
+            className="button small subtle"
+            title={t('dsp.stageSave.hint')}
+            onClick={() => {
+              setNotice('');
+              setIsNaming(true);
+            }}
+          >
+            <DspBarIcon name="save" />
+            {t('dsp.eqSave.save')}
+          </button>
+        </DeviceHand>
         {/* Only for a saved one: there is nothing to delete about a factory
             profile, and a button that is present but refuses is worse than
             one that is not there. */}

@@ -1,0 +1,156 @@
+@use 'buttonFaces' as *;
+
+/*
+ * A theme's device in a page's card (`DeviceBoard.tsx`): its picture, and the
+ * page's own controls laid over it unseen. A hand's box is written in the
+ * drawing's units, and `--hand-unit` is how many pixels one is.
+ */
+.dsp-card.is-device {
+  position: relative;
+  display: grid;
+  place-items: start center;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.device-board {
+  position: relative;
+  max-width: 100%;
+}
+
+.device-picture,
+.device-hands {
+  position: absolute;
+  inset: 0;
+}
+
+/* The device arrives whole: every picture in, the first frame painted. */
+.device-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+
+  &.is-shown {
+    opacity: 1;
+  }
+}
+
+.device-hand,
+.device-drag {
+  position: absolute;
+  left: calc(var(--hand-x) * var(--hand-unit));
+  top: calc(var(--hand-y) * var(--hand-unit));
+  width: calc(var(--hand-w) * var(--hand-unit));
+  height: calc(var(--hand-h) * var(--hand-unit));
+}
+
+/* A picture worked by hand lies under the controls that stand on it. */
+.device-drag {
+  z-index: 0;
+  touch-action: none;
+}
+
+.device-hands {
+  z-index: 1;
+  pointer-events: none;
+}
+
+.device-hand {
+  pointer-events: auto;
+}
+
+/*
+ * What a control becomes once it is laid on the drawing: a box that takes the
+ * hand and shows nothing. Its own drawing is the device's now.
+ */
+.device-hand > *,
+.device-hand .knob-readout,
+.device-hand .knob {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto;
+  min-width: 0;
+  min-height: 0;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+}
+
+.device-hand button,
+.device-hand .switch,
+.device-hand .knob {
+  opacity: 0;
+  cursor: pointer;
+}
+
+.device-hand button,
+.device-hand .switch-label {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* A dial's own name and marks: the device has written them. */
+.device-hand .labelled-knob__label,
+.device-hand .stage-lights {
+  display: none;
+}
+
+/* The slot a slide's grip runs in, short of its two ends by half the grip. */
+.device-hand .knob-track,
+.device-hand .knob-track__line {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/*
+ * The reading, which opens as a box to type in: out of sight until it does,
+ * then over the control's middle, on a ground of its own.
+ */
+.device-hand .knob-readout__value {
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  opacity: 0;
+
+  &.is-typing {
+    inset: 50% auto auto 50%;
+    display: flex;
+    align-items: center;
+    width: max-content;
+    height: 28px;
+    padding: 0 8px;
+    border-radius: 6px;
+    background: rgb(var(--ink-invert));
+    color: rgb(var(--ink));
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
+}
+
+/* The hand's place, for whoever works it from the keyboard. */
+.device-hand:has(:focus-visible) {
+  @include focus-outline;
+
+  border-radius: 6px;
+}
+
+/*
+ * What the device has no place for. Kept, because a control's own menu
+ * and dialogs come from here, and they show themselves over the window.
+ */
+.device-rest {
+  position: absolute;
+  overflow: hidden;
+  width: 0;
+  height: 0;
+  visibility: hidden;
+}

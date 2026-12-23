@@ -33,6 +33,8 @@ import { EQ_DEFAULT_PRESET_ID } from '../../common/dsp/eqPresetSetups';
 import { rackTrebleNeedsEngineUpdate } from '../../common/dsp/rackTreble';
 import { TREBLE_DESIGNS, TTrebleDesign } from '../../common/filterDesign';
 import { TranslationKey } from '../../common/i18n/en';
+import { pickedControl } from '../device/deviceDial';
+import { DeviceHand } from '../device/deviceStage';
 import { useTranslation } from '../utils/I18nContext';
 import MenuIcon from '../icons/MenuIcon';
 import Chevron from '../icons/Chevron';
@@ -381,40 +383,53 @@ const DspEqBar = ({ eq, sampleRate, onChange, onCommit }: IDspEqBarProps) => {
             same errand: a long list where every entry needs a glyph, a name
             and a line saying what it does, searched by typing rather than
             scanned. What each side DOES with the chosen id is its own. */}
-          <RichPick
-            entries={entries}
-            groupLabel={(group) => eqPresetGroupLabel(group, t)}
-            activeId={eq.presetId}
-            onPick={applyPreset}
-            placeholder={t('dsp.eqPreset.custom')}
-            placeholderIcon={<VoicingIcon className="rich-pick__glyph" />}
-            triggerAriaLabel={t('dsp.eqPreset.label')}
-            triggerTitle={t('dsp.eqPreset.label')}
-          />
+          <DeviceHand
+            id="preset.menu"
+            control={pickedControl(
+              entries,
+              eq.presetId,
+              t('dsp.eqPreset.custom'),
+            )}
+          >
+            <RichPick
+              entries={entries}
+              groupLabel={(group) => eqPresetGroupLabel(group, t)}
+              activeId={eq.presetId}
+              onPick={applyPreset}
+              placeholder={t('dsp.eqPreset.custom')}
+              placeholderIcon={<VoicingIcon className="rich-pick__glyph" />}
+              triggerAriaLabel={t('dsp.eqPreset.label')}
+              triggerTitle={t('dsp.eqPreset.label')}
+            />
+          </DeviceHand>
           {/* Either side of the field, pointing the way they move through the
             list, so auditioning is one click rather than open-aim-click. */}
-          <button
-            type="button"
-            className="dsp-eq-step"
-            aria-label={t('dsp.eqPreset.previous')}
-            title={t('dsp.eqPreset.previous')}
-            onClick={() => step(-1)}
-          >
-            <svg viewBox="0 0 16 16" aria-hidden="true">
-              <path d="M10 3 5 8l5 5" />
-            </svg>
-          </button>
-          <button
-            type="button"
-            className="dsp-eq-step"
-            aria-label={t('dsp.eqPreset.next')}
-            title={t('dsp.eqPreset.next')}
-            onClick={() => step(1)}
-          >
-            <svg viewBox="0 0 16 16" aria-hidden="true">
-              <path d="m6 3 5 5-5 5" />
-            </svg>
-          </button>
+          <DeviceHand id="preset.prev">
+            <button
+              type="button"
+              className="dsp-eq-step"
+              aria-label={t('dsp.eqPreset.previous')}
+              title={t('dsp.eqPreset.previous')}
+              onClick={() => step(-1)}
+            >
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M10 3 5 8l5 5" />
+              </svg>
+            </button>
+          </DeviceHand>
+          <DeviceHand id="preset.next">
+            <button
+              type="button"
+              className="dsp-eq-step"
+              aria-label={t('dsp.eqPreset.next')}
+              title={t('dsp.eqPreset.next')}
+              onClick={() => step(1)}
+            >
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <path d="m6 3 5 5-5 5" />
+              </svg>
+            </button>
+          </DeviceHand>
         </div>
 
         {/* Everything that acts on the preset itself, in one group beside the
@@ -422,24 +437,28 @@ const DspEqBar = ({ eq, sampleRate, onChange, onCommit }: IDspEqBarProps) => {
           the list — and save, share, import and delete all answer "what about
           this one". */}
         <div className="dsp-eq-transfer">
-          <button
-            type="button"
-            className="button small subtle"
-            title={t('dsp.eqPreset.reset')}
-            onClick={() => applyPreset(EQ_DEFAULT_PRESET_ID, false)}
-          >
-            <DspBarIcon name="reset" />
-            {t('dsp.eqPreset.reset')}
-          </button>
-          <button
-            type="button"
-            className="button small subtle"
-            title={t('dsp.eqSave.hint')}
-            onClick={() => setIsNaming(true)}
-          >
-            <DspBarIcon name="save" />
-            {t('dsp.eqSave.save')}
-          </button>
+          <DeviceHand id="preset.reset">
+            <button
+              type="button"
+              className="button small subtle"
+              title={t('dsp.eqPreset.reset')}
+              onClick={() => applyPreset(EQ_DEFAULT_PRESET_ID, false)}
+            >
+              <DspBarIcon name="reset" />
+              {t('dsp.eqPreset.reset')}
+            </button>
+          </DeviceHand>
+          <DeviceHand id="preset.save">
+            <button
+              type="button"
+              className="button small subtle"
+              title={t('dsp.eqSave.hint')}
+              onClick={() => setIsNaming(true)}
+            >
+              <DspBarIcon name="save" />
+              {t('dsp.eqSave.save')}
+            </button>
+          </DeviceHand>
           <button
             type="button"
             className="button small subtle dsp-eq-share"

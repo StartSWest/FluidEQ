@@ -6,6 +6,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import { useEffect } from 'react';
 import type { TStagePlace } from '../../common/stagePlaces';
+import { DeviceHand, useDeviceTrack } from '../device/deviceStage';
+import { deviceDialOf } from '../device/deviceDial';
 import StageLights from '../dsp/StageLights';
 import { usePlacedDial } from '../dsp/stageLayout';
 import useEngagement from '../utils/useEngagement';
@@ -81,6 +83,18 @@ const LabelledKnob = ({
 }: ILabelledKnobProps) => {
   const engagement = useEngagement(isDisabled ? undefined : onEngage);
   const { role, track, held, order, lights } = usePlacedDial(place);
+  // On a theme's device the dial is laid where the device drew it, and along
+  // the slot it drew there (`DeviceBoard.tsx`).
+  const dial = deviceDialOf(place, {
+    label,
+    value,
+    min,
+    max,
+    step,
+    unit,
+    isDisabled,
+  });
+  const slot = useDeviceTrack(dial?.id);
   const hold = () => {
     if (held && place !== undefined) {
       held.hold({
@@ -106,42 +120,44 @@ const LabelledKnob = ({
     }
   });
   return (
-    // Not interactive itself — a layout box that happens to be where the
+    <DeviceHand id={dial?.id} control={dial?.control}>
+      {/* Not interactive itself — a layout box that happens to be where the
     // events surface — so no role and no tab stop. The knob inside is the
-    // control and already has both.
-    // eslint-disable-next-line jsx-a11y/no-static-element-interactions
-    <div
-      className="labelled-knob"
-      data-place={place}
-      data-role={role}
-      data-group={order?.group}
-      data-trim={order && order.trim >= 0 ? order.trim : undefined}
-      onPointerDown={hold}
-      onPointerUp={onCommit}
-      onKeyUp={onCommit}
-      onPointerEnter={engagement.onPointerEnter}
-      onPointerLeave={engagement.onPointerLeave}
-      onFocus={(event) => {
-        hold();
-        engagement.onFocus?.(event);
-      }}
-      onBlur={engagement.onBlur}
-    >
-      <Knob
-        name={label}
-        value={value}
-        min={min}
-        max={max}
-        step={step}
-        unit={unit}
-        defaultValue={defaultValue}
-        isDisabled={isDisabled}
-        track={track}
-        handleChange={async (next: number) => onChange(next)}
-      />
-      <span className="labelled-knob__label">{label}</span>
-      {lights && <StageLights group={lights} />}
-    </div>
+    // control and already has both. */}
+      {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions */}
+      <div
+        className="labelled-knob"
+        data-place={place}
+        data-role={role}
+        data-group={order?.group}
+        data-trim={order && order.trim >= 0 ? order.trim : undefined}
+        onPointerDown={hold}
+        onPointerUp={onCommit}
+        onKeyUp={onCommit}
+        onPointerEnter={engagement.onPointerEnter}
+        onPointerLeave={engagement.onPointerLeave}
+        onFocus={(event) => {
+          hold();
+          engagement.onFocus?.(event);
+        }}
+        onBlur={engagement.onBlur}
+      >
+        <Knob
+          name={label}
+          value={value}
+          min={min}
+          max={max}
+          step={step}
+          unit={unit}
+          defaultValue={defaultValue}
+          isDisabled={isDisabled}
+          track={slot ?? track}
+          handleChange={async (next: number) => onChange(next)}
+        />
+        <span className="labelled-knob__label">{label}</span>
+        {lights && <StageLights group={lights} />}
+      </div>
+    </DeviceHand>
   );
 };
 

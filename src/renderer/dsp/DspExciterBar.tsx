@@ -16,6 +16,8 @@ import {
   TExciterOversampling,
 } from '../../common/dsp/chain';
 import { TranslationKey } from '../../common/i18n/en';
+import { pickedControl } from '../device/deviceDial';
+import { DeviceHand, DeviceOnly } from '../device/deviceStage';
 import VoicingIcon from '../icons/VoicingIcon';
 import { useTranslation } from '../utils/I18nContext';
 import RichPick, { IRichPickEntry } from '../widgets/RichPick';
@@ -130,44 +132,68 @@ const DspExciterBar = ({
       <div className="dsp-eq-bar">
         <div className="dsp-eq-preset dsp-eq-preset-first">
           <span className="dsp-eq-preset-label">{t('dsp.eqPreset.label')}</span>
-          <RichPick
-            entries={entries}
-            groupLabel={(group) =>
-              saved.savedGroupLabel(group) ??
-              (group ? t(`dsp.eqPresetGroup.${group}` as TranslationKey) : '')
-            }
-            activeId={exciter.presetId}
-            onPick={applyPreset}
-            placeholder={t('dsp.eqPreset.custom')}
-            placeholderIcon={<VoicingIcon className="rich-pick__glyph" />}
-            triggerAriaLabel={t('dsp.eqPreset.label')}
-            triggerTitle={t('dsp.eqPreset.label')}
-          />
+          <DeviceHand
+            id="preset.menu"
+            control={pickedControl(
+              entries,
+              exciter.presetId,
+              t('dsp.eqPreset.custom'),
+            )}
+          >
+            <RichPick
+              entries={entries}
+              groupLabel={(group) =>
+                saved.savedGroupLabel(group) ??
+                (group ? t(`dsp.eqPresetGroup.${group}` as TranslationKey) : '')
+              }
+              activeId={exciter.presetId}
+              onPick={applyPreset}
+              placeholder={t('dsp.eqPreset.custom')}
+              placeholderIcon={<VoicingIcon className="rich-pick__glyph" />}
+              triggerAriaLabel={t('dsp.eqPreset.label')}
+              triggerTitle={t('dsp.eqPreset.label')}
+            />
+          </DeviceHand>
           {/* Same plain directional controls as the EQ preset picker. */}
-          <button
-            type="button"
-            className="dsp-eq-step"
-            aria-label={t('dsp.eqPreset.previous')}
-            title={t('dsp.eqPreset.previous')}
-            onClick={() => step(-1)}
-          >
-            <svg viewBox="0 0 16 16" aria-hidden="true">
-              <path d="M10 3 5 8l5 5" />
-            </svg>
-          </button>
-          <button
-            type="button"
-            className="dsp-eq-step"
-            aria-label={t('dsp.eqPreset.next')}
-            title={t('dsp.eqPreset.next')}
-            onClick={() => step(1)}
-          >
-            <svg viewBox="0 0 16 16" aria-hidden="true">
-              <path d="m6 3 5 5-5 5" />
-            </svg>
-          </button>
+          <DeviceHand id="preset.prev">
+            <button
+              type="button"
+              className="dsp-eq-step"
+              aria-label={t('dsp.eqPreset.previous')}
+              title={t('dsp.eqPreset.previous')}
+              onClick={() => step(-1)}
+            >
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M10 3 5 8l5 5" />
+              </svg>
+            </button>
+          </DeviceHand>
+          <DeviceHand id="preset.next">
+            <button
+              type="button"
+              className="dsp-eq-step"
+              aria-label={t('dsp.eqPreset.next')}
+              title={t('dsp.eqPreset.next')}
+              onClick={() => step(1)}
+            >
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <path d="m6 3 5 5-5 5" />
+              </svg>
+            </button>
+          </DeviceHand>
         </div>
-        <div className="dsp-eq-transfer">{saved.buttons}</div>
+        <div className="dsp-eq-transfer">
+          <DeviceOnly>
+            <DeviceHand id="preset.reset">
+              <button
+                type="button"
+                aria-label={t('dsp.eqPreset.reset')}
+                onClick={() => applyPreset('none')}
+              />
+            </DeviceHand>
+          </DeviceOnly>
+          {saved.buttons}
+        </div>
       </div>
 
       {/* Its two settings on a line of their own under the preset, as the

@@ -1,0 +1,159 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+import { hearWorkerErrors } from '../graph/workerErrorHearing';
+import type { IWorkerUncaught } from '../graph/workerErrors';
+import { designScript } from './designLoop';
+import type {
+  IDeviceFrame,
+  IDeviceNeeds,
+  IDevicePiece,
+  IDevicePlan,
+  IDeviceState,
+  TFromDesign,
+  TFromPlayer,
+  TToDesign,
+  TToPlayer,
+} from './devicePiece';
+
+/**
+ * The page's half of a device: starts its two workers, joins them, and lets
+ * both go together. The design never holds the canvas, and the player never
+ * runs the design's code.
+ */
+
+export interface IDeviceClient {
+  /** What the design wants to be told, once it has started. */
+  needs: Promise<IDeviceNeeds>;
+  size: (width: number, height: number, units: number) => void;
+  state: (state: IDeviceState) => void;
+  frame: (frame: IDeviceFrame) => void;
+  plan: (state: IDeviceState) => Promise<IDevicePlan | undefined>;
+  /** What is under the hand on a picture worked by hand, and what it means. */
+  at: (control: string, x: number, y: number) => Promise<unknown>;
+  to: (
+    control: string,
+    part: unknown,
+    x: number,
+    y: number,
+  ) => Promise<unknown>;
+  dispose: () => void;
+}
+
+interface IDeviceClientOptions {
+  onShown: () => void;
+  /** The design or the player broke: the page goes back to FluidEQ's own. */
+  onFailed: (message: string) => void;
+}
+
+const startPlayer = () =>
+  new Worker(
+    new URL(
+      process.env.NODE_ENV === 'production'
+        ? './device-player.js'
+        : '/device-player.dev.js',
+      window.location.href,
+    ),
+  );
+
+export const startDevice = (
+  host: HTMLElement,
+  { code, pictures }: IDevicePiece,
+  { onShown, onFailed }: IDeviceClientOptions,
+): IDeviceClient => {
+  // A canvas hands its drawing over once and for good, so each start has one
+  // of its own; it leaves with its workers.
+  const canvas = document.createElement('canvas');
+  canvas.className = 'device-canvas';
+  canvas.setAttribute('aria-hidden', 'true');
+  host.append(canvas);
+  const address = URL.createObjectURL(
+    new Blob([designScript(code)], { type: 'text/javascript' }),
+  );
+  const design = new Worker(address);
+  const player = startPlayer();
+  const line = new MessageChannel();
+  const drawn = canvas.transferControlToOffscreen();
+  const asks = new Map<number, (value: unknown) => void>();
+  let lastAsk = 0;
+  let isOver = false;
+  let haveNeeds: (needs: IDeviceNeeds) => void = () => {};
+  const needs = new Promise<IDeviceNeeds>((resolve) => {
+    haveNeeds = resolve;
+  });
+
+  const fail = (message: string) => {
+    if (!isOver) {
+      onFailed(message);
+    }
+  };
+  const tellPlayer = (message: TToPlayer, given: Transferable[] = []) =>
+    player.postMessage(message, given);
+  const tellDesign = (message: TToDesign, given: Transferable[] = []) =>
+    design.postMessage(message, given);
+  const ask = (message: (id: number) => TToDesign): Promise<unknown> => {
+    lastAsk += 1;
+    const id = lastAsk;
+    return new Promise((resolve) => {
+      asks.set(id, resolve);
+      tellDesign(message(id));
+    });
+  };
+
+  design.onmessage = ({ data }: MessageEvent<TFromDesign>) => {
+    if (data.kind === 'needs') {
+      haveNeeds(data.needs);
+    } else if (data.kind === 'answer') {
+      asks.get(data.id)?.(data.value);
+      asks.delete(data.id);
+    } else {
+      fail(data.message);
+    }
+  };
+  design.onerror = (event) => fail(event.message);
+  const hearing = hearWorkerErrors('device player');
+  player.onmessage = ({
+    data,
+  }: MessageEvent<TFromPlayer | IWorkerUncaught>) => {
+    if (data.kind === 'worker-uncaught') {
+      hearing.heard(data.error);
+    } else if (data.kind === 'shown') {
+      canvas.classList.add('is-shown');
+      onShown();
+    } else if (data.kind === 'failed') {
+      fail(data.message);
+    }
+  };
+  player.onerror = (event) => fail(hearing.failed(event));
+
+  tellDesign({ kind: 'player', port: line.port1 }, [line.port1]);
+  tellPlayer({ kind: 'open', canvas: drawn, design: line.port2, pictures }, [
+    drawn,
+    line.port2,
+  ]);
+
+  return {
+    needs,
+    size: (width, height, units) =>
+      tellPlayer({ kind: 'size', width, height, units }),
+    state: (state) => tellPlayer({ kind: 'state', state }),
+    frame: (frame) => tellPlayer({ kind: 'frame', frame }),
+    plan: async (state) =>
+      (await ask((id) => ({ kind: 'plan', id, state }))) as
+        IDevicePlan | undefined,
+    at: (control, x, y) => ask((id) => ({ kind: 'at', id, control, x, y })),
+    to: (control, part, x, y) =>
+      ask((id) => ({ kind: 'to', id, control, part, x, y })),
+    dispose: () => {
+      isOver = true;
+      design.terminate();
+      player.terminate();
+      URL.revokeObjectURL(address);
+      canvas.remove();
+      asks.clear();
+    },
+  };
+};

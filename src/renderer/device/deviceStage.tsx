@@ -1,0 +1,173 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useSyncExternalStore,
+  type CSSProperties,
+  type ReactNode,
+} from 'react';
+import { createPortal } from 'react-dom';
+import type {
+  IDeviceControl,
+  IDeviceDesk,
+  IDeviceDrag,
+  TDeviceReader,
+} from './deviceDesk';
+import type { IDevicePlace } from './devicePiece';
+
+/**
+ * How a page's own controls stand on a theme's device: each says its name
+ * (`mode.target`, `stage.on`), its value and its words, and is laid, unseen,
+ * where the device drew it. On a page with no device all of this is nothing:
+ * a control renders where it always did.
+ */
+
+const DeskContext = createContext<IDeviceDesk | undefined>(undefined);
+
+export const DeviceDeskProvider = DeskContext.Provider;
+
+/** The device this page wears, or none. */
+export const useDeviceDesk = (): IDeviceDesk | undefined =>
+  useContext(DeskContext);
+
+/** Whether the page is a theme's device: its own pictures are then not drawn. */
+export const useIsDevice = (): boolean => useContext(DeskContext) !== undefined;
+
+const nothing = () => () => {};
+const zero = () => 0;
+
+/** Renders again when the device's places change, and says what they are now. */
+const usePlaces = (desk: IDeviceDesk | undefined) =>
+  useSyncExternalStore(desk?.subscribe ?? nothing, desk?.version ?? zero);
+
+/** Tells the device a control's value and words, for as long as it is there. */
+export const useDeviceControl = (
+  id: string | undefined,
+  control: IDeviceControl | undefined,
+) => {
+  const desk = useDeviceDesk();
+  // On every render, as the value it was rendered with: the desk drops what
+  // it has already been told.
+  useLayoutEffect(() => {
+    if (desk && id !== undefined && control) {
+      desk.write(id, control);
+    }
+  });
+  useLayoutEffect(
+    () =>
+      desk && id !== undefined
+        ? () => {
+            desk.erase(id);
+          }
+        : undefined,
+    [desk, id],
+  );
+};
+
+/** Gives the device the page's readings, while the page is a device. */
+export const useDeviceReader = (start: () => TDeviceReader) => {
+  const desk = useDeviceDesk();
+  useEffect(() => {
+    if (!desk) {
+      return undefined;
+    }
+    desk.setReader(start());
+    return () => desk.setReader(undefined);
+    // A reader keeps its own histories, so it is begun once for each device.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- begun once
+  }, [desk]);
+};
+
+/** What a drag on a picture worked by hand changes, while it is a device. */
+export const useDeviceDrag = (id: string, drag: IDeviceDrag) => {
+  const desk = useDeviceDesk();
+  useLayoutEffect(() => {
+    desk?.drags.set(id, drag);
+  });
+  useLayoutEffect(
+    () => () => {
+      desk?.drags.delete(id);
+    },
+    [desk, id],
+  );
+};
+
+const styleOf = ({ x, y, w, h, isOver }: IDevicePlace) =>
+  ({
+    '--hand-x': x,
+    '--hand-y': y,
+    '--hand-w': w,
+    '--hand-h': h,
+    ...(isOver ? { zIndex: 1 } : {}),
+  }) as CSSProperties;
+
+/** A control only a device has: FluidEQ's own page does the same another way. */
+export const DeviceOnly = ({ children }: { children: ReactNode }) =>
+  useIsDevice() ? children : undefined;
+
+interface IDeviceHandProps {
+  /** The device's name for it; one of several is `<control>=<option>`. */
+  id: string | undefined;
+  /** What the device is told of it, where nothing else says it. */
+  control?: IDeviceControl;
+  children: ReactNode;
+}
+
+/**
+ * A control of the page, laid where the device drew it: the control is the
+ * page's own, with its gestures, its keys and its name for a screen reader.
+ * One the device has no place for stays with the rest of the page's parts,
+ * which a device does not show.
+ */
+export const DeviceHand = ({ id, control, children }: IDeviceHandProps) => {
+  const desk = useDeviceDesk();
+  usePlaces(desk);
+  useDeviceControl(id, control);
+  const place = id === undefined ? undefined : desk?.placeOf(id);
+  if (!desk || id === undefined || !place || !desk.layer) {
+    return children;
+  }
+  const name = id.split('=')[0];
+  return createPortal(
+    // Not a control itself: the box its control fills, where the hand is
+    // noticed for the drawing.
+    // eslint-disable-next-line jsx-a11y/no-static-element-interactions
+    <div
+      className="device-hand"
+      data-hand={id}
+      data-kind={place.kind}
+      style={styleOf(place)}
+      onPointerEnter={() => desk.near(id)}
+      onPointerLeave={() => desk.near(undefined)}
+      onFocus={() => desk.near(id)}
+      onBlur={() => desk.near(undefined)}
+      onPointerDown={() => desk.hold(name)}
+      onPointerUp={() => desk.hold(undefined)}
+      onPointerCancel={() => desk.hold(undefined)}
+    >
+      {children}
+    </div>,
+    desk.layer,
+    id,
+  );
+};
+
+/** The way a slide of the device runs, for the dial laid over it. */
+export const useDeviceTrack = (
+  id: string | undefined,
+): 'fader' | 'rule' | undefined => {
+  const desk = useDeviceDesk();
+  usePlaces(desk);
+  const place = id === undefined ? undefined : desk?.placeOf(id);
+  if (place?.kind !== 'slide') {
+    return undefined;
+  }
+  return place.axis === 'x' ? 'rule' : 'fader';
+};

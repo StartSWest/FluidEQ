@@ -65,6 +65,9 @@ export const ArrangedStages = ({ children }: { children: ReactNode }) => (
   </ArrangedStagesContext.Provider>
 );
 
+/** Whether a card is on a page where stages are edited, and not in a figure. */
+export const useIsStagePage = (): boolean => useContext(ArrangedStagesContext);
+
 /**
  * `dsp-de-esser` → `deEsser`, `mic-low-cut` → `micLowCut`: a stage's card
  * is named after its stage, one the Gaming tab has of its own after the same

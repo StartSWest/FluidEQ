@@ -13,6 +13,8 @@ import {
   MAXIMIZER_MIN_RELEASE_MS,
 } from '../../common/dsp/chain';
 import { RANGES } from '../../common/dsp/chainDefaults';
+import DevicePicture from '../device/DevicePicture';
+import startMaximizerReader from '../device/readers/maximizer';
 import { useTranslation } from '../utils/I18nContext';
 import { Dial, ProcessorCard } from './DspControls';
 import DspMaximizerBar from './DspMaximizerBar';
@@ -69,7 +71,9 @@ const DspMaximizerCard = ({
         />
       }
     >
-      <DspMaximizerGraph maximizer={maximizer} />
+      <DevicePicture read={startMaximizerReader}>
+        <DspMaximizerGraph maximizer={maximizer} />
+      </DevicePicture>
 
       <div className="dsp-maximizer-controls">
         <div className="dsp-band">

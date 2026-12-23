@@ -1,0 +1,131 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+import { useRef, type PointerEvent, type RefObject } from 'react';
+import type { IDeviceClient } from './deviceClient';
+import type { IDeviceDesk } from './deviceDesk';
+import type { IDevicePlan } from './devicePiece';
+
+interface IDeviceDragsProps {
+  desk: IDeviceDesk;
+  plan: IDevicePlan | undefined;
+  client: RefObject<IDeviceClient | undefined>;
+  width: number;
+}
+
+interface IHeldPart {
+  id: string;
+  part: unknown;
+  /** From where the hand is to the middle of what it took hold of. */
+  dx: number;
+  dy: number;
+}
+
+const nameOf = (part: unknown): string | undefined => {
+  const id = (part as { id?: unknown } | null)?.id;
+  return typeof id === 'string' ? id : undefined;
+};
+const offsetOf = (part: unknown, name: 'dx' | 'dy'): number => {
+  const value = (part as Record<string, unknown> | null)?.[name];
+  return typeof value === 'number' ? value : 0;
+};
+
+/**
+ * The pictures a hand works directly: a curve's points, a loudspeaker in its
+ * room. The design says what is under the hand and what moving it means; the
+ * page's own control for the same thing is what the keyboard and a screen
+ * reader use, so these carry no name of their own.
+ */
+const DeviceDrags = ({ desk, plan, client, width }: IDeviceDragsProps) => {
+  const held = useRef<IHeldPart>(undefined);
+  const lastMove = useRef(0);
+  if (!plan) {
+    return undefined;
+  }
+  const at = (event: PointerEvent<HTMLElement>): [number, number] => {
+    const box = event.currentTarget.parentElement?.getBoundingClientRect();
+    const share = plan.width / width;
+    return box
+      ? [(event.clientX - box.left) * share, (event.clientY - box.top) * share]
+      : [0, 0];
+  };
+  return Object.entries(plan.places)
+    .filter(([id, { kind }]) => kind === 'drag' && desk.drags.has(id))
+    .map(([id, { x, y, w, h }]) => {
+      const move = async (event: PointerEvent<HTMLElement>) => {
+        const [px, py] = at(event);
+        const now = client.current;
+        lastMove.current += 1;
+        const mine = lastMove.current;
+        if (!now) {
+          return;
+        }
+        const part = held.current;
+        if (!part) {
+          const under = nameOf(await now.at(id, px, py));
+          if (mine === lastMove.current && !held.current) {
+            desk.near(under === undefined ? undefined : `${id}#${under}`);
+          }
+          return;
+        }
+        const value = await now.to(id, part.part, px - part.dx, py - part.dy);
+        // An answer that comes after a later one would pull it back.
+        if (mine === lastMove.current && value !== undefined) {
+          desk.drags.get(id)?.onDrag(value, part.part);
+        }
+      };
+      const down = async (event: PointerEvent<HTMLElement>) => {
+        if (event.button !== 0) {
+          return;
+        }
+        const { currentTarget, pointerId } = event;
+        currentTarget.setPointerCapture(pointerId);
+        const part = await client.current?.at(id, ...at(event));
+        if (part && currentTarget.hasPointerCapture(pointerId)) {
+          held.current = {
+            id,
+            part,
+            dx: offsetOf(part, 'dx'),
+            dy: offsetOf(part, 'dy'),
+          };
+          desk.hold(id);
+        }
+      };
+      const up = () => {
+        if (held.current) {
+          held.current = undefined;
+          desk.hold(undefined);
+          desk.drags.get(id)?.onEnd();
+        }
+      };
+      return (
+        <div
+          key={id}
+          className="device-drag"
+          style={
+            {
+              '--hand-x': x,
+              '--hand-y': y,
+              '--hand-w': w,
+              '--hand-h': h,
+            } as React.CSSProperties
+          }
+          onPointerDown={down}
+          onPointerMove={move}
+          onPointerUp={up}
+          onPointerCancel={up}
+          onPointerLeave={() => {
+            lastMove.current += 1;
+            if (!held.current) {
+              desk.near(undefined);
+            }
+          }}
+        />
+      );
+    });
+};
+
+export default DeviceDrags;
