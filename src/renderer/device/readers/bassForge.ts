@@ -30,11 +30,19 @@ const FALL_DB_PER_SECOND = 26;
 const RISE_MS = 36;
 /**
  * From how much on a band is said to have been made louder, and down to how
- * little it goes on being said. A device gives such a band another colour, and
- * one line for both would blink it where the two runs all but touch.
+ * little it goes on being said, both of the last half second and not of the
+ * frame. A device gives such a band another colour, and one line for both, or
+ * the frame's own word, would blink it where the two runs all but touch.
  */
 const MADE_FROM_DB = 0.8;
 const MADE_UNTIL_DB = 0.35;
+const MADE_OVER_MS = 400;
+/** What was made comes and goes in this, so that saying so moves no bar. */
+const MADE_SHOWN_MS = 90;
+
+/** The share of the way to a value that this many milliseconds go. */
+const shareOf = (elapsed: number, ms: number): number =>
+  1 - Math.exp(-elapsed / ms);
 
 /** One band's bar: up in `RISE_MS`, down at the meter's own fall. */
 const createBar = () => {
@@ -62,7 +70,10 @@ const startBassForgeReader = (): TDeviceReader => {
   const bands = Array.from({ length: ANALYSIS_BASS_FORGE_BANDS }, () => ({
     input: createBar(),
     output: createBar(),
+    /** What was made over the last half second, and how much of it shows. */
+    madeDb: 0,
     isMade: false,
+    shown: 0,
   }));
   let before: number | undefined;
   return (now, isPlaying) => {
@@ -75,7 +86,9 @@ const startBassForgeReader = (): TDeviceReader => {
       bands.forEach((band) => {
         band.input.reset();
         band.output.reset();
+        band.madeDb = 0;
         band.isMade = false;
+        band.shown = 0;
       });
       before = undefined;
       return { input, output };
@@ -83,14 +96,17 @@ const startBassForgeReader = (): TDeviceReader => {
     const { inputDb, outputDb } = readDspBassForgeBands();
     const elapsed = before === undefined ? 0 : Math.max(0, now - before);
     before = now;
-    const rise = 1 - Math.exp(-elapsed / RISE_MS);
+    const rise = shareOf(elapsed, RISE_MS);
     bands.forEach((band, at) => {
       const dry = band.input.step(now, inputDb[at] ?? SILENT_DB, rise);
       const forged = band.output.step(now, outputDb[at] ?? SILENT_DB, rise);
       const made = forged - dry;
-      band.isMade = made > (band.isMade ? MADE_UNTIL_DB : MADE_FROM_DB);
+      band.madeDb += (made - band.madeDb) * shareOf(elapsed, MADE_OVER_MS);
+      band.isMade = band.madeDb > (band.isMade ? MADE_UNTIL_DB : MADE_FROM_DB);
+      band.shown +=
+        ((band.isMade ? 1 : 0) - band.shown) * shareOf(elapsed, MADE_SHOWN_MS);
       input[at] = dry;
-      output[at] = made > 0 && !band.isMade ? dry : forged;
+      output[at] = made > 0 ? dry + made * band.shown : forged;
     });
     return { input, output };
   };

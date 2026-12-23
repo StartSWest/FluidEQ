@@ -6,9 +6,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import { MouseEvent, PointerEvent, useEffect, useRef } from 'react';
 import { useTranslation } from '../utils/I18nContext';
-import halfLifeOfFrameStep from '../utils/frameStep';
 import { type TBandChannel } from '../../common/constants';
-import { getEaseFactor } from '../../common/smoothing';
 import { IEqBandSettings, IEqSettings } from '../../common/dsp/chain';
 import { createCanvasLayer, prepareCanvasLayer } from './canvasLayer';
 import { createEqResponses } from './dspEqResponses';
@@ -38,7 +36,13 @@ import { inWindowInk } from '../utils/windowInkScope';
 import curveInkRgba from './curveInk';
 import { drawEarTag, isHeardOn, rackPlaysEars } from './dspEqEars';
 import { grainDepthAt, isDriven } from './driveGrain';
-import { easeHeard, easeShare, hasDynamicBand, isHeard } from './eqEngagement';
+import {
+  easeHeard,
+  easeLight,
+  easeShare,
+  hasDynamicBand,
+  isHeard,
+} from './eqEngagement';
 import {
   GRAB_RADIUS,
   GRID_DB,
@@ -64,12 +68,6 @@ import {
   yToDb,
   yToDbfs,
 } from './dspEqGraphScale';
-
-/**
- * The level line's brightness, eased as the band's share and its level are
- * (`eqEngagement.ts`).
- */
-const LIT_HALF_LIFE_MS = halfLifeOfFrameStep(0.08);
 
 interface IDspEqGraphProps {
   eq: IEqSettings;
@@ -308,25 +306,12 @@ const DspEqGraph = ({
           elapsedMs,
         );
       }
-      /**
-       * Brightness from the line’s own position, not from the engagement.
-       *
-       * Keyed to how much of the band is being applied, it barely moved:
-       * that figure is smoothed, arrives from another thread, and is zero
-       * whenever the rack is not actually running — so the line stayed dim
-       * while visibly sitting above its threshold, which is the one moment
-       * it is supposed to announce.
-       *
-       * Measured against the dashed line right beside it instead. Over the
-       * threshold it lights, and it goes on lighting for the twelve
-       * decibels the band takes to reach full strength, so the brightness
-       * says how hard rather than merely whether.
-       */
-      const over12 =
-        (drawnLevels[pick] ?? picked.thresholdDb) - picked.thresholdDb;
-      const past = Math.max(0, Math.min(1, over12 / 12));
-      const lit = pickedAudible ? 0.3 + past * 0.68 : 0;
-      drawnLit += (lit - drawnLit) * getEaseFactor(elapsedMs, LIT_HALF_LIFE_MS);
+      drawnLit = easeLight(
+        drawnLit,
+        (drawnLevels[pick] ?? picked.thresholdDb) - picked.thresholdDb,
+        pickedAudible,
+        elapsedMs,
+      );
       // The selected dynamic band's line follows the music every frame.
       return true;
     };

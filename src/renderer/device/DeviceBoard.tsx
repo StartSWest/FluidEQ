@@ -46,6 +46,17 @@ const scrollerOf = (element: Element): Element => {
 };
 
 /**
+ * What of its height is room: a page keeps air at its head and foot, and a
+ * device as high as the whole page went under the edge by that much, with a
+ * scroll bar for it (a 2K window at 150%, the player's bar out).
+ */
+const roomIn = (page: Element): number => {
+  const { paddingTop, paddingBottom } = getComputedStyle(page);
+  const air = Number.parseFloat(paddingTop) + Number.parseFloat(paddingBottom);
+  return Math.max(0, page.clientHeight - (Number.isFinite(air) ? air : 0));
+};
+
+/**
  * A theme's device where the page's own card would be: the canvas its player
  * paints, and the layer the page's controls are laid in, unseen, over it.
  */
@@ -139,7 +150,7 @@ const DeviceBoard = ({
     const page = fit.from === 'page' ? scrollerOf(place) : place;
     const look = () => {
       const width = place.clientWidth;
-      const height = page.clientHeight;
+      const height = roomIn(page);
       setRoom((was) =>
         was.width === width && was.height === height ? was : { width, height },
       );

@@ -21,6 +21,7 @@ import { SPECTRUM_FLOOR_DB } from './dspEqGraphScale';
 const OPEN_HALF_LIFE_MS = halfLifeOfFrameStep(0.05);
 const SETTLE_HALF_LIFE_MS = halfLifeOfFrameStep(0.02);
 const LEVEL_HALF_LIFE_MS = halfLifeOfFrameStep(0.12);
+const LIGHT_HALF_LIFE_MS = halfLifeOfFrameStep(0.08);
 
 /**
  * The share of a band drawn next, 0 to 1. Slow on purpose, and slower than
@@ -51,6 +52,27 @@ export const easeHeard = (
 /** Whether a band hears anything: at the scale's floor it is no reading. */
 export const isHeard = (level: number | undefined): level is number =>
   level !== undefined && level > SPECTRUM_FLOOR_DB + 6;
+
+/**
+ * How bright the line of what a band hears is drawn next, 0 to 1. It fades
+ * where there is nothing to hear and never blinks: a line that comes and goes
+ * is read as a fault. By its own place over the threshold and not by the
+ * share applied: that is zero while the rack stands idle, and the line stayed
+ * dim above its threshold, the one moment it is there to tell. It goes on
+ * brightening for the twelve decibels the band takes to full strength.
+ */
+export const easeLight = (
+  shown: number,
+  overThresholdDb: number,
+  isAudible: boolean,
+  elapsedMs: number,
+): number => {
+  const past = Math.max(0, Math.min(1, overThresholdDb / 12));
+  const target = isAudible ? 0.3 + past * 0.68 : 0;
+  return (
+    shown + (target - shown) * getEaseFactor(elapsedMs, LIGHT_HALF_LIFE_MS)
+  );
+};
 
 /** Whether the curve moves with the music: some band is dynamic and does something. */
 export const hasDynamicBand = (eq: IEqSettings): boolean =>
