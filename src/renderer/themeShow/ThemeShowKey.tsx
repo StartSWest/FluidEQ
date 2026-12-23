@@ -4,7 +4,7 @@ import { useRef, type RefObject } from 'react';
 import useChatPopover from '../studio/chat/useChatPopover';
 import { useLookStore } from '../store/lookStoreState';
 import { useTranslation } from '../utils/I18nContext';
-import { useTitlebarCameraShed } from '../utils/useTitlebarRoom';
+import { useTitlebarToolsShed } from '../utils/useTitlebarRoom';
 import AnchoredMenu from '../widgets/AnchoredMenu';
 import { pauseShow, playShow, playableInShow } from './showPlayer';
 import { useThemeShow } from './showStore';
@@ -21,16 +21,17 @@ import '../styles/FluidWallpapersPointers.scss';
  * that people know it is a feature"). Until the show has two themes to go
  * between there is nothing to play: the key opens the panel, which says what
  * a show is and takes you to choose them, and it has no arrow beside it.
- * Where the bar has no room for all of it, it stands on the camera's place
- * and lends it nothing (`useTitlebarRoom`): the panel is then the menu's.
+ * Where the bar has no room for all of it, it stands on the camera's place,
+ * arrow and all (`useTitlebarRoom`). Only a bar too narrow for Help as well
+ * lets go of it: the panel is then the menu's.
  */
 export default function ThemeShowKey() {
   const { t } = useTranslation();
   const { items, playing } = useThemeShow();
   useLookStore();
   const panel = useChatPopover();
-  // The arrow it hangs from is gone with the camera, in a bar made narrower.
-  const isArrowGone = useTitlebarCameraShed();
+  // The key it hangs from is gone with Help, in a bar made that narrow.
+  const isKeyGone = useTitlebarToolsShed();
   const line = useRef<HTMLSpanElement>(null);
   const isReady = playableInShow(items).length > 1;
   const playName = t(playing ? 'themeShow.pause' : 'themeShow.play');
@@ -82,7 +83,7 @@ export default function ThemeShowKey() {
       )}
       <AnchoredMenu
         anchor={panel.anchor}
-        isOpen={panel.isOpen && !(isReady && isArrowGone)}
+        isOpen={panel.isOpen && !isKeyGone}
         role="dialog"
         className="theme-show-menu"
         ariaLabel={t('themeShow.title')}

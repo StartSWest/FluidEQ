@@ -70,10 +70,9 @@ import { PLACE_SHED_ORDER, watchTitlebarPlaces } from './titlebarPlaces';
  * there is a show to play. At 1920, where the places are written out in words, that took the
  * wave from French and Italian, the creature from Spanish, and the camera,
  * Help and the compact-player switch from Russian. So the bar is laid out
- * twice: with the key on the camera's place, exactly as wide
- * (`data-show-tight`: no arrow, the camera in the actions menu, the panel on
- * its row there), then whole; and it stays whole only where nothing is gone
- * from the bar that the first had.
+ * twice: with the key on the camera's place, exactly as wide with its arrow in
+ * it (`data-show-tight`: the camera in the actions menu), then whole; and it
+ * stays whole only where nothing is gone from the bar that the first had.
  */
 
 /** An end with less room than this beside its content has none to give. */
@@ -496,7 +495,7 @@ export const watchTitlebarRoom = (
         bar.setAttribute('data-show-tight', '');
         // Back to what the tight bar had, and not worked out from what the
         // whole one let go of: that asks for room for the arrow as well, which
-        // the tight bar does not draw, and Help stayed away for it.
+        // the tight bar draws in the key's own place, and Help stayed away.
         SHED_ATTRIBUTES.filter((part) => !before.includes(part)).forEach(
           (part) => bar.removeAttribute(part),
         );
