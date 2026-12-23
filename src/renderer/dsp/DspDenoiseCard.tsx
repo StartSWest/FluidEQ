@@ -304,7 +304,12 @@ const DspDenoiseCard = ({
       <div className="dsp-denoise-modules">
         <div className="dsp-band dsp-denoise-module is-hiss">
           <div className="dsp-band-head">
-            <span className="dsp-band-title">{t('dsp.denoise.hiss')}</span>
+            <span
+              className="dsp-band-title"
+              title={t('dsp.denoise.reductionLimitHint')}
+            >
+              {t('dsp.denoise.hiss')}
+            </span>
             <Switch
               id="dsp-denoise-hiss"
               isOn={denoise.hiss.enabled}
@@ -384,7 +389,9 @@ const DspDenoiseCard = ({
 
         <div className="dsp-band dsp-denoise-module is-hum">
           <div className="dsp-band-head">
-            <span className="dsp-band-title">{t('dsp.denoise.hum')}</span>
+            <span className="dsp-band-title" title={t('dsp.denoise.humHint')}>
+              {t('dsp.denoise.hum')}
+            </span>
             <Switch
               id="dsp-denoise-hum"
               isOn={denoise.hum.enabled}
@@ -480,7 +487,9 @@ const DspDenoiseCard = ({
 
         <div className="dsp-band dsp-denoise-module is-clicks">
           <div className="dsp-band-head">
-            <span className="dsp-band-title">{t('dsp.denoise.click')}</span>
+            <span className="dsp-band-title" title={t('dsp.denoise.clickHint')}>
+              {t('dsp.denoise.click')}
+            </span>
             <Switch
               id="dsp-denoise-click"
               isOn={denoise.click.enabled}
@@ -530,7 +539,9 @@ const DspDenoiseCard = ({
 
         <div className="dsp-band dsp-denoise-module is-voice">
           <div className="dsp-band-head">
-            <span className="dsp-band-title">{t('dsp.denoise.voice')}</span>
+            <span className="dsp-band-title" title={voiceHint}>
+              {t('dsp.denoise.voice')}
+            </span>
             <Switch
               id="dsp-denoise-voice"
               isOn={!isLive && denoise.voice.enabled}

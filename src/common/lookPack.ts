@@ -21,7 +21,8 @@ import {
 } from './instrumentPack';
 import { parseLookColour, type TLookColour } from './lookPackColour';
 import { parseThemeFrame, type IThemeFrame } from './lookPackFrame';
-import { parseRackLayout, type IRackLayout } from './lookPackLayout';
+import type { IRackLayout } from './lookPackLayout';
+import { parseRackLayout } from './lookPackLayoutRead';
 import {
   parseOrnaments,
   parsePetAccessory,

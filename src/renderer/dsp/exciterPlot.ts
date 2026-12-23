@@ -9,17 +9,18 @@ import {
   exciterBandEdgesForIndex,
   organicBandEdges,
 } from '../../common/dsp/chain';
-import { readInk } from '../utils/theme';
+import { readAccent, readInk } from '../utils/theme';
 import {
-  AMBER_CSS,
+  COUNTER_CSS,
   BASE_CURVE_CSS,
   SKY_CSS,
-  amberInk,
+  counterInk,
   baseCurveInk,
   skyInk,
 } from './dspInks';
 import paintExciterLights from './exciterLights';
 import { IEdgeSpan, formatEdge, placeEdgeReadouts } from './exciterReadouts';
+import { scaleChannelsAt, scaleEndInk, scalePaint } from './scaleInk';
 import type { IStageHand } from './stageHand';
 
 /**
@@ -69,7 +70,7 @@ const PAD_B = EXCITER_PLOT_INSET.bottom;
  * with DejaVu Sans while the DOM beside it is drawing Ubuntu.
  */
 const GRAPH_FONT =
-  '10px -apple-system, BlinkMacSystemFont, "Segoe UI", Ubuntu, Cantarell, "Noto Sans", "DejaVu Sans", sans-serif';
+  '11px -apple-system, BlinkMacSystemFont, "Segoe UI", Ubuntu, Cantarell, "Noto Sans", "DejaVu Sans", sans-serif';
 
 /** One row of edge readouts; a readout that would overprint another drops one. */
 const LABEL_ROW = 12;
@@ -92,20 +93,33 @@ const GLOW_PX = 26;
 const EDGE_HANDLE_HEIGHT = 28;
 
 /** The bands' names on a skin's own display. */
-const LIGHTS_FONT = `600 ${GRAPH_FONT.replace('10px', '12px')}`;
+const LIGHTS_FONT = `600 ${GRAPH_FONT.replace('11px', '12px')}`;
 
 /** The band colours, low to high, and the organic stage's own. */
-/** Low and mid in the tokens a scene recolours (`dspInks.ts`); high stays green. */
+/**
+ * Low and mid in the tokens a scene recolours (`dspInks.ts`); high stays
+ * green. On a window whose scale runs between two colours the three are its
+ * start, its middle and its end.
+ */
 const HIGH_INK = '150, 226, 128';
 const bandInk = (index: number) =>
-  [skyInk(), baseCurveInk(), HIGH_INK][index] ?? HIGH_INK;
+  scaleChannelsAt(
+    index / 2,
+    [skyInk(), baseCurveInk(), HIGH_INK][index] ?? HIGH_INK,
+  );
 
 /** The legend's swatches, in the same colours the canvas draws each one in. */
 export const EXCITER_LEGEND = [
-  { key: 'dsp.exciter.band.low', color: SKY_CSS },
-  { key: 'dsp.exciter.band.mid', color: BASE_CURVE_CSS },
-  { key: 'dsp.exciter.band.high', color: `rgb(${HIGH_INK})` },
-  { key: 'dsp.exciter.organic', color: AMBER_CSS },
+  { key: 'dsp.exciter.band.low', color: `var(--dsp-band-low, ${SKY_CSS})` },
+  {
+    key: 'dsp.exciter.band.mid',
+    color: `var(--dsp-band-mid, ${BASE_CURVE_CSS})`,
+  },
+  {
+    key: 'dsp.exciter.band.high',
+    color: `var(--dsp-band-high, rgb(${HIGH_INK}))`,
+  },
+  { key: 'dsp.exciter.organic', color: COUNTER_CSS },
 ] as const;
 
 const clamp = (value: number, minimum: number, maximum: number): number =>
@@ -221,8 +235,20 @@ export const paintExciterPlot = (
     }
     context.lineTo(PAD_L + plotW, floorY);
     context.closePath();
-    context.fillStyle = readInk(0.07);
+    const along = (alpha: number) =>
+      scalePaint(
+        context,
+        PAD_L,
+        PAD_L + plotW,
+        readAccent(alpha, `rgba(0,229,207,${alpha})`),
+        alpha,
+      );
+    context.fillStyle = scaleEndInk() ? along(0.2) : readInk(0.07);
     context.fill();
+    if (scaleEndInk()) {
+      context.strokeStyle = along(0.55);
+      context.stroke();
+    }
   }
 
   /**
@@ -306,7 +332,7 @@ export const paintExciterPlot = (
     const amount = Math.min(1, amounts[3] ?? 0);
     const band = Math.max(3, plotH * 0.16 * amount);
 
-    const organicInk = amberInk();
+    const organicInk = counterInk();
     const gradient = context.createLinearGradient(x0, 0, x1, 0);
     gradient.addColorStop(0, `rgba(${organicInk}, 0)`);
     gradient.addColorStop(0.5, `rgba(${organicInk}, ${0.16 + amount * 0.3})`);

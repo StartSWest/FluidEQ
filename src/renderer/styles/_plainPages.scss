@@ -1,0 +1,351 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.
+*/
+
+@use 'color' as *;
+@use 'constant' as *;
+@use 'dspStageScope' as *;
+@use 'plainScope' as *;
+@use 'theme' as *;
+
+// Every DSP page to the foot of its pane, with no theme on. Most ended half
+// way down: a graph of a fixed 170 to 320px, its controls, and then nothing.
+// The graph takes what is left, so the picture is as large as the window lets
+// it be and the controls always stand on the same line at the foot.
+//
+// In a low window the graph gives its height back before anything scrolls, down
+// to 150px; on a very wide one the page stops at a width its graph can still
+// be read across, and stands in the middle.
+
+$page: '#{$plain} #{$stage}';
+$body: '#{$page} > .dsp-card > .dsp-card-body';
+// Said twice over: the pages that measured their graph's height for a short
+// window say it by the card's id (`_dspEqSizes.scss`).
+$graph: '#{$page}:has(> :is(#dsp-eq, #dsp-exciter, #dsp-de-esser)) .dsp-eq-plot.dsp-eq-plot';
+
+// The same mark as the page's own rule for a stage with no skin
+// (`_dspStageCard.scss`), which is written later and as strong.
+#{$page} > .dsp-card.dsp-card {
+  --stage-section-fill: var(--plain-lift);
+}
+
+#{$body} {
+  flex: 1 1 auto;
+  flex-flow: column nowrap;
+  align-items: stretch;
+  gap: 12px;
+
+  > :is(.dsp-eq-plot, .dsp-denoise-graph, .dsp-dimension-graph) {
+    height: auto;
+    min-height: 150px;
+    flex: 1 0 150px;
+  }
+
+  > .dsp-eq-plot > canvas {
+    height: 0;
+    min-height: 0;
+    flex: 1 1 0;
+  }
+
+  // What stands under the graph has its own height, whatever share of a row
+  // it asked for when the body was a wrapping row.
+  > :is(
+    .dsp-band,
+    .dsp-crossovers,
+    .dsp-normalizer-stats,
+    .dsp-maximizer-controls,
+    .dsp-bass-punch-controls,
+    .dsp-bass-forge-controls
+  ) {
+    flex: 0 0 auto;
+  }
+}
+
+#{$graph}:is(.dsp-exciter-display, .dsp-de-esser-display) {
+  max-height: none;
+}
+
+// One gap between any two panes of any page, and no line where there is one.
+#{$page}
+  :is(
+    .dsp-normalizer-dashboard,
+    .dsp-denoise-modules,
+    .dsp-exciter-controls,
+    .dsp-exciter-band-row,
+    .dsp-exciter-global-row,
+    .dsp-dimension-controls,
+    .dsp-maximizer-controls,
+    .dsp-de-esser-controls,
+    .dsp-dialogue,
+    .dsp-dialogue-parts,
+    .dsp-knob-eq,
+    .dsp-knob-eq__deck,
+    .dsp-dynamics-curves,
+    .dsp-dynamics-bands,
+    .dsp-room-bands,
+    .dsp-crossfade-layout
+  ) {
+  gap: 12px;
+}
+
+#{$page} .dsp-exciter-controls .dsp-band {
+  padding-inline: var(--stage-section-pad);
+}
+
+#{$page} .dsp-exciter-controls > .dsp-exciter-global-row {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+// A pane reads the same way on every page: its name and what it says from the
+// left edge, its controls in the middle.
+#{$page}
+  :is(.dsp-normalizer-control-surface, .dsp-room-bands .dsp-band)
+  > .dsp-band-head {
+  justify-content: space-between;
+  align-self: stretch;
+}
+
+#{$page}
+  :is(
+    .dsp-normalizer-control-surface,
+    .dsp-room-bands .dsp-band,
+    .dsp-room-upgrade
+  )
+  > .dsp-band-hint {
+  align-self: stretch;
+  text-align: start;
+}
+
+// What a page measured stands on a pane of its own, never in a well: a well
+// is for a drawing.
+#{$body} > .dsp-normalizer-stats.dsp-normalizer-stats {
+  border-radius: 12px;
+  background: var(--plain-lift);
+  box-shadow: none;
+}
+
+#{$page} .dsp-normalizer-stats dd {
+  font-family: inherit;
+}
+
+#{$page} .dsp-band-hint {
+  color: var(--text-faint);
+}
+
+// *** Dialogue
+
+#{$page} .dsp-dialogue-scene {
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--plain-well);
+  box-shadow:
+    inset 0 0 0 1px var(--plain-lift),
+    inset 0 -1px 0 var(--plain-shine);
+
+  > .dsp-dialogue-scene__legend {
+    order: -1;
+    padding: 12px 16px 4px;
+  }
+
+  > .dsp-dialogue-scene__plot {
+    border: 0;
+  }
+}
+
+// What was taken off the film round the voices, in the voices' own colour:
+// in red it read as something wrong.
+#{$page} .dsp-dialogue {
+  --dialogue-loud: var(--accent);
+  --dialogue-taken: var(--active);
+  --dialogue-voice: var(--active);
+
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+
+  > .dsp-dialogue-scene {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+
+    > .dsp-dialogue-scene__plot {
+      height: auto;
+      min-height: 130px;
+      flex: 1 0 130px;
+
+      > svg {
+        position: absolute;
+        inset: 0;
+      }
+    }
+  }
+}
+
+// *** Dimension: the field is as tall as the curve beside it.
+
+#{$page} .dsp-dimension-graph {
+  --dsp-goniometer-size: clamp(150px, min(34cqi, 100cqb - 440px), 420px);
+
+  align-content: stretch;
+
+  > .dsp-dimension-field {
+    align-self: center;
+  }
+}
+
+#{$page} .dsp-dimension-curve {
+  grid-template-rows: minmax(0, 1fr) auto;
+
+  > .dsp-dimension-canvas {
+    height: 100%;
+    min-height: 80px;
+  }
+}
+
+// *** Knob EQ: played by ear, so its dials are the picture.
+
+#{$page} .dsp-knob-eq {
+  display: flex;
+  flex-direction: column;
+  border-color: transparent;
+  background: none;
+  padding: 0;
+
+  > .dsp-knob-eq__meters {
+    border: 0;
+  }
+
+  > .dsp-knob-eq__deck {
+    flex: 0 0 auto;
+  }
+
+  .dsp-knob-eq__meter {
+    border-color: transparent;
+    border-radius: 10px;
+  }
+}
+
+// *** Master: its two options side by side under the dials.
+
+#{$body}:has(> .dsp-master-display) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: minmax(min-content, 1fr);
+
+  > :is(.dsp-master-display, .dsp-band-hint, .dsp-crossovers) {
+    grid-column: 1 / -1;
+  }
+
+  > .dsp-crossovers {
+    padding: 14px 18px;
+    border-radius: 12px;
+    background: var(--plain-lift);
+  }
+}
+
+// *** Crossfade: the two songs across the whole page, how they cross below.
+
+#{$page} .dsp-crossfade-layout {
+  flex: 1 1 auto;
+  flex-flow: column nowrap;
+
+  > .dsp-crossfade-preview {
+    min-height: 160px;
+    flex: 1 0 160px;
+  }
+
+  > .dsp-crossfade-controls {
+    flex: 0 0 auto;
+    justify-content: flex-start;
+    gap: 28px;
+  }
+
+  .dsp-crossfade-curve-control {
+    flex: 0 1 auto;
+    align-items: flex-start;
+    justify-items: start;
+  }
+}
+
+#{$page} :is(.dsp-crossfade-preview-label, .dsp-crossfade-time) {
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+#{$page} .dsp-crossfade-hint {
+  text-align: start;
+}
+
+// *** Dynamics: three bands in the window's own colours, low to high, as the
+// signal is drawn everywhere else in it.
+
+#{$page} .dsp-dynamics-curves {
+  .is-band-0 {
+    --dynamics-band: var(--dsp-band-low);
+  }
+
+  .is-band-1 {
+    --dynamics-band: var(--dsp-band-mid);
+  }
+
+  .is-band-2 {
+    --dynamics-band: var(--dsp-band-high);
+  }
+}
+
+// What a dynamics curve is made of, in figures that are typed into: lifted
+// as every other field, where nine boxes were drawn in lines.
+#{$page} .dsp-dynamics-cell:not(:focus-visible, .is-typing) {
+  border-color: transparent;
+  background: var(--plain-lift-more);
+}
+
+#{$page} :is(.dsp-room-front, .dsp-normalizer-meter-channel-name) {
+  font-family: inherit;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+#{$page} .dsp-dimension-guard * {
+  font-family: inherit;
+}
+
+// *** The pages whose picture is not a graph light the part a dial works on.
+
+#{$page}[data-lens='dialogue.guard.guard'] .dsp-dialogue-scene__ceiling {
+  stroke: var(--accent);
+  stroke-dasharray: none;
+  stroke-width: 3;
+}
+
+#{$page}[data-lens='dialogue.voices.clarity'] {
+  .dsp-dialogue-scene__voice {
+    stroke-width: 9;
+  }
+
+  .dsp-dialogue-scene__taken {
+    fill: color-mix(in srgb, var(--dialogue-taken) 42%, transparent);
+  }
+}
+
+#{$page}[data-lens='crossfade.fade.duration'] .dsp-crossfade-line {
+  stroke-width: 4;
+}

@@ -8,6 +8,7 @@ import { memo, useRef } from 'react';
 import { useSoundingGame } from '../../games/useGameSound';
 import WavePresetGame from './WavePresetGame';
 import WavePresetMusic from './WavePresetMusic';
+import type { IWaveOpening } from '../../waveformOpening';
 import useWavePresetRoom from './useWavePresetRoom';
 import '../../styles/WavePreset.scss';
 
@@ -24,19 +25,29 @@ import '../../styles/WavePreset.scss';
  * Memoised: the meter renders when its own state turns (a clip, a pause, a
  * style), and the presets list this reads has nothing to do with any of it.
  */
-const WavePresetPlate = memo(({ isMeterOn }: { isMeterOn: boolean }) => {
-  const overlayRef = useRef<HTMLDivElement>(null);
-  const sounding = useSoundingGame();
-  useWavePresetRoom(
-    overlayRef,
-    sounding ? `game:${sounding.id}` : 'music',
+const WavePresetPlate = memo(
+  ({
     isMeterOn,
-  );
-  return (
-    <div ref={overlayRef} className="wave-preset">
-      {sounding ? <WavePresetGame game={sounding} /> : <WavePresetMusic />}
-    </div>
-  );
-});
+    openFor,
+  }: {
+    isMeterOn: boolean;
+    /** Tells the wave where to part for the plate, or that it is gone. */
+    openFor: (opening: IWaveOpening | undefined) => void;
+  }) => {
+    const overlayRef = useRef<HTMLDivElement>(null);
+    const sounding = useSoundingGame();
+    useWavePresetRoom(
+      overlayRef,
+      sounding ? `game:${sounding.id}` : 'music',
+      isMeterOn,
+      openFor,
+    );
+    return (
+      <div ref={overlayRef} className="wave-preset">
+        {sounding ? <WavePresetGame game={sounding} /> : <WavePresetMusic />}
+      </div>
+    );
+  },
+);
 
 export default WavePresetPlate;

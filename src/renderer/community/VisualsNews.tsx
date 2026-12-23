@@ -9,6 +9,7 @@ it under the terms of the GNU General Public License version 3 or later.
 import { useSyncExternalStore } from 'react';
 import { PRODUCT_VERSION } from 'common/branding';
 import { featureTourKey, isVisualsNewsUnseen } from 'common/featureTour';
+import { FeatureTourPage } from '../components/featureTour/featureTourPage';
 import { requestFeatureTour } from '../components/featureTour/featureTourRequests';
 import { featureTourFor, newInPart } from '../components/featureTour/slides';
 import MenuIcon from '../icons/MenuIcon';
@@ -60,6 +61,16 @@ const useUnseen = () =>
     isVisualsNewsUnseen(PRODUCT_VERSION, NEW_HERE.length > 0, readSeen()),
   );
 
+/**
+ * What's New is read when it is asked for (`featureTourPage.ts`): brought as
+ * a door to it is pressed, so letting go opens it. Not on a pointer passing
+ * over, which would read it for everybody on the way to the row beside it
+ * (`HelpMenu.tsx`). A failure is the opening's to report.
+ */
+const bringNews = () => {
+  FeatureTourPage.preload().catch(() => undefined);
+};
+
 const openNews = () => {
   markSeen();
   requestFeatureTour('visuals');
@@ -79,6 +90,7 @@ export function VisualsNewsEntry() {
       type="button"
       className="community__channel visuals-news__entry"
       title={t('visuals.news.open')}
+      onPointerDown={bringNews}
       onClick={openNews}
     >
       <span className="community__channel-mark">
@@ -136,7 +148,12 @@ export default function VisualsNewsNotice() {
         >
           {t('visuals.news.later')}
         </button>
-        <button type="button" className="button small" onClick={openNews}>
+        <button
+          type="button"
+          className="button small"
+          onPointerDown={bringNews}
+          onClick={openNews}
+        >
           {t('visuals.news.see')}
         </button>
       </div>

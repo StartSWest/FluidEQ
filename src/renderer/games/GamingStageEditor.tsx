@@ -9,6 +9,7 @@ import { clampDspSettings, IDspSettings } from '../../common/dsp/chain';
 import { isMonitoring, withoutMonitors } from '../../common/dsp/monitors';
 import DspCurveStage from '../dsp/DspCurveStage';
 import DspStageCards from '../dsp/DspStageCards';
+import DialLens from '../dsp/lens/DialLens';
 import { DspPresetScopeProvider } from '../dsp/presetScope';
 import { ArrangedStages } from '../dsp/stageLayout';
 import { isRackStage, type TRackStage } from '../dsp/sections';
@@ -94,6 +95,7 @@ const GamingRackStage = ({ section }: { section: TRackStage }) => {
           roomLive={roomLive}
         />
       </DspPresetScopeProvider>
+      <DialLens />
     </div>
   );
 };

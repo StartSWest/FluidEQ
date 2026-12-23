@@ -94,6 +94,11 @@ const PATHS: Record<string, string> = {
   // the single glyph everybody already reads as "in or out", which is what a
   // band being switched off means here.
   power: 'M12 4v7M17.2 7.3a7 7 0 1 1-10.4 0',
+  // The listener and the speakers round them: all of them, and the front two.
+  surround:
+    'M12 9.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6zM4 4h3.4v3.4H4zM16.6 4H20v3.4h-3.4zM4 16.6h3.4V20H4zM16.6 16.6H20V20h-3.4z',
+  frontPair:
+    'M12 11.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6zM4 5h3.4v3.4H4zM16.6 5H20v3.4h-3.4z',
   // Plus in a circle.
   plus: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8.5v7M8.5 12h7',
   // Four rails of different heights: a band layout in miniature.

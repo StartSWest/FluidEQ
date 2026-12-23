@@ -1,0 +1,370 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.
+*/
+
+@use 'color' as *;
+@use 'dspStageScope' as *;
+@use 'plainScope' as *;
+@use 'theme' as *;
+
+// The DSP pages with no theme on (`_plainWindow.scss` says the rest). A page
+// is three depths: the pane it lies on, the graph sunk in it, the controls
+// lifted off it. No part has a frame, and every part shares one left edge and
+// one right edge.
+
+$page: '#{$plain} #{$stage}';
+
+// *** The dial in hand, explained over the graph (`lens/DialLens.tsx`). Out of
+// the page's flow under every theme; shown only where it has drawn.
+
+.dsp-stage {
+  position: relative;
+}
+
+.dsp-dial-lens {
+  position: absolute;
+  z-index: 4;
+  border-radius: 12px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 140ms ease;
+
+  &[data-shown] {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dsp-dial-lens {
+    transition: none;
+  }
+}
+
+#{$page} {
+  --rack-section-edge: 0px;
+  --rack-section-ink: transparent;
+  --rack-section-fill: var(--plain-lift);
+  --rack-section-radius: 12px;
+  --rack-section-pad: 14px;
+  --rack-screen-radius: 12px;
+}
+
+// *** Words: a group's name is quieter than what it holds, and nobody shouts.
+
+#{$page}
+  :is(
+    .dsp-eq-preset-label,
+    .dsp-card-power-label,
+    .dsp-monitor-isolate-label,
+    .dsp-band-title,
+    .dsp-band-spec,
+    .dsp-eq-field-label,
+    .dsp-eq-dynamic-readout,
+    .dsp-eq-phase-title,
+    .dsp-denoise-legend-key,
+    .dsp-dynamics-band__name,
+    .dsp-dynamics-band__range,
+    .dsp-master-loudness em,
+    .dsp-master-status > span,
+    .dsp-dynamics-readout *,
+    .dsp-room-label,
+    .dsp-room-row__label,
+    .dsp-room-tune *,
+    .dsp-room-pane *,
+    .dsp-normalizer-stats dt
+  ) {
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+#{$page}
+  .dsp-card-header
+  :is(.dsp-eq-preset-label, .dsp-card-power-label, .dsp-monitor-isolate-label) {
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: $text-small;
+  font-weight: $weight-regular;
+}
+
+#{$page} :is(.dsp-band-title, .dsp-dynamics-band__name) {
+  color: var(--text-primary);
+  font-size: 0.75rem;
+  font-weight: $weight-semibold;
+}
+
+#{$page} .dsp-eq-field-label,
+#{$page} .dsp-eq-dynamic-readout {
+  color: var(--text-faint);
+  font-size: $text-small;
+}
+
+// *** The graph: a well, lit along its lower lip.
+
+#{$page} #{$screens} {
+  border: 0;
+  border-radius: 12px;
+  background: var(--plain-well);
+  box-shadow:
+    inset 0 0 0 1px var(--plain-lift),
+    inset 0 -1px 0 var(--plain-shine);
+}
+
+// A page says what it does in one line where there is one line's room: held to
+// 620px it took three, beside an empty half.
+#{$page} .dsp-card-description {
+  max-width: 118ch;
+}
+
+// *** The page's head and its options: one line under both, none between.
+
+#{$page} > .dsp-card {
+  border-color: transparent;
+
+  > .dsp-card-header {
+    border-bottom-color: transparent;
+    background: none;
+
+    &::after {
+      display: none;
+    }
+  }
+}
+
+#{$page}
+  .dsp-card-header
+  .dsp-eq-settings
+  .dsp-eq-preset:not(.dsp-eq-preset-first) {
+  align-items: flex-start;
+
+  .dsp-eq-preset-label {
+    padding-left: 3px;
+  }
+}
+
+// *** The Equaliser: the bands are one strip under the graph they number, and
+// the two rows of controls one deck with the same two edges as the graph.
+
+#{$page} .dsp-eq-legend {
+  left: 50px;
+  transform: none;
+  padding-inline: 0;
+}
+
+#{$page} .dsp-eq-legend-item {
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+// The key wears what the drawing wears: from the first colour to the second.
+// The other marks of the key are lines of one colour.
+#{$page} .dsp-eq > .dsp-eq-plot .dsp-eq-legend-item:nth-child(-n + 2) {
+  .dsp-eq-legend-mark {
+    border-image: linear-gradient(90deg, var(--accent), var(--active)) 1;
+  }
+
+  .dsp-eq-legend-mark.is-filled {
+    border: 0;
+    background: linear-gradient(90deg, var(--accent), var(--active));
+  }
+}
+
+#{$page} .dsp-eq-picker {
+  gap: 2px;
+  padding: 3px;
+  border-radius: 9px;
+  background: var(--plain-lift);
+}
+
+#{$page} .dsp-eq-pick {
+  flex: 1 1 28px;
+  border-color: transparent;
+  border-radius: 7px;
+  color: var(--text-faint);
+
+  &:hover {
+    background: var(--plain-lift-more);
+    color: var(--text-primary);
+  }
+
+  &.is-active {
+    background: var(--plain-chosen);
+    box-shadow: inset 0 1px 0 var(--plain-shine);
+    color: var(--text-primary);
+    font-weight: $weight-semibold;
+  }
+}
+
+#{$page} .dsp-eq-bottom {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  border-radius: 12px;
+  background: var(--plain-lift);
+}
+
+#{$page} .dsp-eq-bottom > .dsp-eq-strip {
+  order: -1;
+  border-radius: 0;
+  background: none;
+  padding: 14px 22px 12px;
+}
+
+#{$page} .dsp-eq-bottom > .dsp-eq-global-row {
+  align-items: center;
+  justify-content: space-between;
+  gap: 0;
+  margin: 0 22px;
+  padding: 12px 0 14px;
+  border-top: 1px solid var(--plain-hair);
+
+  // Its name and its three views at the left, the reading at the right: as
+  // a head over the gauge they stood 260px apart with nothing between.
+  > .dsp-eq-phase {
+    display: flex;
+    flex-direction: row;
+    flex: 0 1 340px;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 18px;
+    border: 0;
+    background: none;
+    padding: 0;
+
+    > .dsp-eq-phase-head {
+      flex: 0 0 auto;
+      align-self: center;
+      align-items: flex-start;
+      flex-direction: column;
+      gap: 8px;
+      margin: 0;
+      padding: 0;
+      border: 0;
+    }
+
+    > .dsp-eq-phase-canvas {
+      min-width: 0;
+      flex: 0 1 220px;
+    }
+  }
+}
+
+// A key on a lifted deck is lifted once more; on the page's head it is a
+// glyph alone.
+#{$page} :is(.dsp-eq-strip, .dsp-band, .dsp-curve-strip) .button.small.subtle {
+  background: var(--plain-lift-more);
+}
+
+#{$page} .dropdown > .row {
+  border-color: transparent;
+  border-radius: 8px;
+  background: var(--plain-lift-more);
+}
+
+// A reading beside a graph is set in the window's own letter, as the dials'
+// are: the engine's typewriter figures were the one other letter on the page.
+#{$page} :is(.dsp-master-status b, .dsp-normalizer-stats dd) {
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
+}
+
+// *** What a graph reads now, large and at its right; what its marks mean, at
+// its left. In one place on every page.
+
+#{$page} .dsp-master-status {
+  top: 9px;
+  right: 16px;
+  left: auto;
+  max-width: 58%;
+  justify-content: flex-end;
+  gap: 2px 20px;
+
+  > span {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    padding: 0;
+    background: none;
+    color: var(--text-faint);
+    font-size: $text-small;
+    line-height: 1.25;
+  }
+
+  b {
+    color: var(--text-primary);
+    font-size: 0.95rem;
+    font-weight: $weight-semibold;
+    line-height: 1.3;
+  }
+
+  > .is-warning b {
+    color: $ink-removed;
+  }
+}
+
+#{$page} .dsp-eq-legend {
+  top: 9px;
+  max-width: 40%;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 2px 14px;
+}
+
+#{$page}
+  :is(
+    .dsp-eq,
+    .dsp-exciter-display,
+    .dsp-curve-plot,
+    .dsp-dimension-curve,
+    .dsp-bass-forge-display
+  )
+  .dsp-eq-legend {
+  max-width: calc(100% - 70px);
+}
+
+// The Master's four loudness figures stand where every other page's readings
+// do; they were a row of their own under its graph.
+#{$page} .dsp-master-display {
+  > .dsp-master-loudness {
+    position: absolute;
+    z-index: 1;
+    top: 9px;
+    right: 16px;
+    margin: 0;
+    gap: 2px 22px;
+    pointer-events: none;
+
+    > span {
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 0;
+      padding: 0;
+      color: var(--text-primary);
+      font-size: 0.95rem;
+      font-weight: $weight-semibold;
+      line-height: 1.3;
+    }
+
+    em {
+      font-size: $text-small;
+      line-height: 1.25;
+    }
+  }
+
+  > .dsp-master-status {
+    top: 54px;
+  }
+}

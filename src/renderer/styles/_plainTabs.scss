@@ -1,0 +1,83 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.
+*/
+
+@use 'plainScope' as *;
+@use 'theme' as *;
+
+// The other tabs' headings, in the words' own case like the DSP page's. A tab
+// that kept its capitals read as another program beside it.
+
+#{$plain}
+  :is(
+    .studio-rail__heading,
+    .studio-rail__lead,
+    .dsp-rail-group-label,
+    .mic-head__delay-label,
+    .mic-own__windows,
+    .gaming-kind,
+    .gaming-game__playing,
+    .gaming-profile__curve-name,
+    .gaming-profile__tag,
+    .gaming-mark,
+    .gaming-trying__mark,
+    .gaming-sheet__name,
+    .remote-audio__link-pill,
+    .remote-audio__lane-kicker,
+    .remote-audio__output-label,
+    .remote-audio__group-head,
+    .library-rail__heading,
+    .library-list__header,
+    .library-list__menu-subject,
+    .library-video-section__folder-title,
+    .library-list__folder-heading,
+    .library-hero__sound-label,
+    .library-search__suggestions-title,
+    .library-up-next__title,
+    .library-up-next__section,
+    .library-pane__heading,
+    .library-tags__suggestions-label,
+    .library-tags-names__head,
+    .genre-rack__state,
+    .list-group-heading,
+    .tone-knob__name,
+    .tone-tilt__end,
+    .rich-pick__group,
+    .latency-readout-menu__title
+  ) {
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+#{$plain} :is(.library-tags-album__field > label, .library-tags-sheet th),
+#{$plain} .eq-auto-holds dt {
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+// A list's own headings step back, so that the list is what reads.
+#{$plain}
+  :is(
+    .studio-rail__lead,
+    .library-rail__heading,
+    .remote-audio__output-label,
+    .remote-audio__group-head,
+    .remote-audio__lane-kicker
+  ) {
+  color: var(--text-faint);
+  font-weight: $weight-regular;
+}

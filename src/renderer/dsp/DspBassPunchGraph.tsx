@@ -11,9 +11,12 @@ import LiveFigure from '../components/LiveFigure';
 import { useTranslation } from '../utils/I18nContext';
 import { readDspBassPunchActivity } from './store';
 import { IGraphLoopFrame, startGraphLoop } from './graphLoop';
+import { publishStagePlot } from './lens/stagePlot';
+import { scaleEndInk } from './scaleInk';
+import { createSteadyReading } from './steadyReading';
 import {
-  AMBER_CSS,
-  amberInk,
+  COUNTER_CSS,
+  counterInk,
   BASE_CURVE_CSS,
   baseCurveInk,
   SKY_CSS,
@@ -169,6 +172,13 @@ const DspBassPunchGraph = ({ bassPunch }: IDspBassPunchGraphProps) => {
   const pendingTransient = useRef(0);
   const sampledAt = useRef(0);
   const heldTransient = useRef(0);
+  // What the three figures say: a quarter second's own reading each, the
+  // attack's as the swing that went farthest, the two states' as their mean.
+  const said = useRef({
+    transient: createSteadyReading('farthest'),
+    sustain: createSteadyReading('mean'),
+    duck: createSteadyReading('mean'),
+  });
   /** The running loop's way in, for a render that has to reach the canvas. */
   const redraw = useRef<(() => void) | undefined>(undefined);
   /**
@@ -230,12 +240,29 @@ const DspBassPunchGraph = ({ bassPunch }: IDspBassPunchGraphProps) => {
           ? transientDb
           : heldTransient.current * RELEASE_PER_FRAME;
 
-      writeLiveText(
-        transientRef.current,
-        readout(heldTransient.current, enabled),
-      );
-      writeLiveText(sustainRef.current, readout(sustainDb, enabled));
-      writeLiveText(duckRef.current, readout(duckDb, enabled));
+      const figures = said.current;
+      if (enabled) {
+        const attack = figures.transient.sample(now, heldTransient.current);
+        const sustain = figures.sustain.sample(now, sustainDb);
+        const duck = figures.duck.sample(now, duckDb);
+        if (attack !== undefined) {
+          writeLiveText(transientRef.current, readout(attack, true));
+        }
+        if (sustain !== undefined) {
+          writeLiveText(sustainRef.current, readout(sustain, true));
+        }
+        if (duck !== undefined) {
+          writeLiveText(duckRef.current, readout(duck, true));
+        }
+      } else {
+        // Switched off is said at once: it does not follow the music.
+        figures.transient.reset();
+        figures.sustain.reset();
+        figures.duck.reset();
+        writeLiveText(transientRef.current, readout(0, false));
+        writeLiveText(sustainRef.current, readout(0, false));
+        writeLiveText(duckRef.current, readout(0, false));
+      }
 
       // The box from the observer, never read here: see `useCanvasSize`.
       // Nothing to draw into until it has reported one.
@@ -274,6 +301,15 @@ const DspBassPunchGraph = ({ bassPunch }: IDspBassPunchGraphProps) => {
       /** Ring index to display order, oldest at the left edge. */
       const sampleAt = (index: number): number =>
         (writeAt.current + index) % HISTORY;
+
+      publishStagePlot(canvas, {
+        left: PAD_L,
+        right: width - PAD_R,
+        top: PAD_T,
+        floor: height - PAD_B,
+        y: lowY,
+      });
+      const isPlain = scaleEndInk() !== undefined;
 
       context.font = GRAPH_FONT;
       context.textBaseline = 'middle';
@@ -403,8 +439,8 @@ const DspBassPunchGraph = ({ bassPunch }: IDspBassPunchGraphProps) => {
        * persist between samples.
        */
       const stemWidth = Math.max(2, (plotWidth / (HISTORY - 1)) * 0.45);
-      // The rack's existing inks: amber the event, teal the state, blue the cut.
-      const transientInk = amberInk();
+      // The rack's inks: the counter ink the event, the base curve's the state, the sky's the cut.
+      const transientInk = counterInk();
       runs.forEach(([from, to]) => {
         for (let index = from; index <= to; index += 1) {
           const db = transients.current[sampleAt(index)];
@@ -414,15 +450,29 @@ const DspBassPunchGraph = ({ bassPunch }: IDspBassPunchGraphProps) => {
           if (Math.abs(db) >= SILENT_DB) {
             const top = lowY(db);
             const x = columnX(index) - stemWidth / 2;
-            context.fillStyle = `rgba(${transientInk},0.55)`;
-            context.fillRect(
-              x,
-              Math.min(top, lowCentreY),
-              stemWidth,
-              Math.abs(lowCentreY - top),
-            );
-            context.fillStyle = `rgba(${transientInk},0.95)`;
-            context.fillRect(x, Math.round(top) - 1, stemWidth, 2);
+            if (isPlain) {
+              const reached = Math.abs(lowCentreY - top);
+              context.fillStyle = `rgba(${transientInk},${(0.4 + (0.6 * index) / HISTORY).toFixed(3)})`;
+              context.beginPath();
+              context.roundRect(
+                x,
+                Math.min(top, lowCentreY),
+                stemWidth,
+                reached,
+                Math.min(stemWidth, reached) / 2,
+              );
+              context.fill();
+            } else {
+              context.fillStyle = `rgba(${transientInk},0.55)`;
+              context.fillRect(
+                x,
+                Math.min(top, lowCentreY),
+                stemWidth,
+                Math.abs(lowCentreY - top),
+              );
+              context.fillStyle = `rgba(${transientInk},0.95)`;
+              context.fillRect(x, Math.round(top) - 1, stemWidth, 2);
+            }
           }
         }
       });
@@ -547,7 +597,7 @@ const DspBassPunchGraph = ({ bassPunch }: IDspBassPunchGraphProps) => {
         <li className="dsp-eq-legend-item">
           <span
             className="dsp-eq-legend-mark is-dashed"
-            style={{ color: AMBER_CSS }}
+            style={{ color: COUNTER_CSS }}
           />
           {t('dsp.bassPunch.attack')}
           <span className="dsp-eq-legend-scale">

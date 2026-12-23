@@ -158,8 +158,9 @@ export const ProcessorCard = ({
   // The stage's actions say their words while its first line has the room,
   // as the whole chain's bar does (Ivan, 2026-12-12: "why these are only
   // icons where there is plenty room"); the glyphs stand alone once it
-  // breaks. Asked of the head itself, in each language.
-  const head = useBarWords(locale, stageHeadWraps);
+  // breaks, and then the stage's name gives up its end (`is-tight`) before
+  // the switches go down a line. Asked of the head itself, in each language.
+  const head = useBarWords(locale, stageHeadWraps, 2);
   const layout = useCardLayout(id);
   const stage = stageOfCard(id);
   // The element itself, not a ref to it: what is laid over the card's body is
@@ -204,13 +205,17 @@ export const ProcessorCard = ({
         ref={head.lineRef}
         className={`dsp-card-header${toolbar ? ' has-toolbar' : ''}${
           descriptionKey || toolbar ? '' : ' is-bare'
-        }${head.showWords ? ' has-words' : ''}`}
+        }${head.showWords ? ' has-words' : ''}${head.tight ? ' is-tight' : ''}`}
       >
         {/* Out of the titles block and straight into the header: it is
             visually hidden and exists for `aria-labelledby`, so a wrapper
             around it is a flex item claiming a share of a row it never
             draws in. */}
-        <h3 className="dsp-card-title is-visually-hidden" id={`${id}-title`}>
+        <h3
+          className="dsp-card-title is-visually-hidden"
+          id={`${id}-title`}
+          title={head.tight ? t(titleKey) : undefined}
+        >
           {t(titleKey)}
         </h3>
         {/* The preset is always the leftmost visible control. It chooses the

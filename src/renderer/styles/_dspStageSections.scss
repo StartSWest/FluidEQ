@@ -42,9 +42,15 @@ $head: '#{$sections} > .dsp-band-head';
 
 // The Exciter's Organic keeps its warm tint over the section: the colour
 // says what it is (`_dspTokens.scss`).
+$organic-wash: color-mix(
+  in srgb,
+  var(--dsp-counter, #{$amber}) 6%,
+  transparent
+);
+
 #{$stage} .dsp-band.dsp-band-organic {
   background:
-    linear-gradient(rgb(255 176 89 / 0.06), rgb(255 176 89 / 0.06)),
+    linear-gradient(#{$organic-wash}, #{$organic-wash}),
     var(--stage-section-fill);
 }
 

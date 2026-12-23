@@ -1,0 +1,48 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'dspPlanParts' as *;
+
+// WHAT IS PRINTED ROUND A DIAL: the marks from stop to stop a receiver has
+// in its metal, and an amplifier's 0 to 10 round its main dials (Ivan,
+// 2026-12-22, by the mockup he approved: "cada cosa tiene que ser única").
+// A mask and not a picture, so it is always in the plate's own ink: eleven
+// marks over the dial's 270 degrees, the first at its stop.
+$ticks: url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Cpath d=%27M17.5 82.5L14.6 85.4M6.3 64.2L2.4 65.5M4.6 42.8L0.6 42.2M12.8 23L9.5 20.6M29.1 9L27.3 5.4M50 4L50 0M70.9 9L72.7 5.4M87.2 23L90.5 20.6M95.4 42.8L99.4 42.2M93.7 64.2L97.6 65.5M82.5 82.5L85.4 85.4%27 stroke=%27%23000%27 stroke-width=%271.3%27 fill=%27none%27/%3E%3C/svg%3E');
+$numbers: url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Cpath d=%27M24.2 75.8L21.7 78.3M15.3 61.3L12 62.4M13.9 44.3L10.5 43.7M20.5 28.5L17.6 26.5M33.4 17.5L31.8 14.4M50 13.5L50 10M66.6 17.5L68.2 14.4M79.5 28.5L82.4 26.5M86.1 44.3L89.5 43.7M84.7 61.3L88 62.4M75.8 75.8L78.3 78.3%27 stroke=%27%23000%27 stroke-width=%271%27 fill=%27none%27/%3E%3Cg font-family=%27Georgia%2Cserif%27 font-style=%27italic%27 font-weight=%27700%27 font-size=%277.6%27 text-anchor=%27middle%27%3E%3Ctext x=%2717.8%27 y=%2784.8%27%3E0%3C/text%3E%3Ctext x=%276.6%27 y=%2766.7%27%3E1%3C/text%3E%3Ctext x=%275%27 y=%2745.5%27%3E2%3C/text%3E%3Ctext x=%2713.1%27 y=%2725.8%27%3E3%3C/text%3E%3Ctext x=%2729.3%27 y=%2712.0%27%3E4%3C/text%3E%3Ctext x=%2750%27 y=%277.0%27%3E5%3C/text%3E%3Ctext x=%2770.7%27 y=%2712.0%27%3E6%3C/text%3E%3Ctext x=%2786.9%27 y=%2725.8%27%3E7%3C/text%3E%3Ctext x=%2795%27 y=%2745.5%27%3E8%3C/text%3E%3Ctext x=%2793.4%27 y=%2766.7%27%3E9%3C/text%3E%3Ctext x=%2782.2%27 y=%2784.8%27%3E10%3C/text%3E%3C/g%3E%3C/svg%3E');
+$round: '#{$dial} .knob:not(.knob--track)';
+
+#{planned()}[data-plan-marks] {
+  // Room for them, that no two dials print over each other.
+  --marks-room: 9px;
+
+  #{$dial}:has(.knob:not(.knob--track)) {
+    min-width: calc(var(--face, 60px) + var(--marks-room) * 2);
+  }
+
+  #{$round} {
+    margin-block: var(--marks-room);
+
+    &::before {
+      position: absolute;
+      inset: calc(var(--marks-room) * -1);
+      background: var(--stage-silk);
+      content: '';
+      mask: #{$ticks} 50% / contain no-repeat;
+      opacity: 0.78;
+      pointer-events: none;
+    }
+  }
+}
+
+#{planned()}[data-plan-marks='numbers'] #{$lead} {
+  --marks-room: calc(var(--face) * 0.24);
+
+  .knob:not(.knob--track)::before {
+    mask-image: $numbers;
+    opacity: 1;
+  }
+}

@@ -50,7 +50,12 @@ const DspRoomQuick = ({
       aria-label={t('dsp.room.quick.title')}
     >
       <div className="dsp-band-head">
-        <span className="dsp-band-title">{t('dsp.room.quick.title')}</span>
+        <span
+          className="dsp-band-title"
+          title={t(isNew ? 'dsp.room.quick.hint' : 'dsp.room.classic.hint')}
+        >
+          {t('dsp.room.quick.title')}
+        </span>
       </div>
       <div className="dsp-band-dials">
         {isNew ? (

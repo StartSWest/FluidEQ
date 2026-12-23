@@ -24,6 +24,7 @@ import { getThemeShade, stepThemeShadeWith, subscribeTheme } from './theme';
 import { tellOnceWritten, writeThenTell } from './windowWrites';
 import { setLightWindow } from './windowSide';
 import { migrateStopKey } from './sceneDayColours';
+import { PAIR_INKS, pairInks } from './pairInks';
 import pickedWindow, { type TSurfaceWalk } from './pickedWindow';
 import { CODE_INK_TOKENS, codeInkTokens } from './codeInk';
 import {
@@ -745,6 +746,8 @@ const PAINTED_TOKENS = [
   ...INK_TOKENS,
   // Written on a light window alone, so a dark one takes them off.
   ...CODE_INK_TOKENS,
+  // Written where the window wears two colours that are not one.
+  ...PAIR_INKS,
 ] as const;
 
 /**
@@ -898,9 +901,22 @@ const wornTokens = (
   const worn: Readonly<Record<string, string>> | undefined = picked
     ? picked.tokens
     : tonedPalette(request.sky, request.tone, shade, brightness);
-  return worn && request.on
-    ? withOwnOn(worn, request.on, shade, isLightShade(brightness))
+  if (!worn) {
+    return undefined;
+  }
+  const isLight = isLightShade(brightness);
+  const tokens = request.on
+    ? withOwnOn(worn, request.on, shade, isLight)
     : worn;
+  const base = readThemeBase(shade);
+  return {
+    ...tokens,
+    ...pairInks(
+      tokens['--accent'] ?? base['--accent'],
+      tokens['--active'] ?? base['--active'],
+      isLight,
+    ),
+  };
 };
 
 /**
@@ -1048,6 +1064,12 @@ const paint = () => {
   document.documentElement.toggleAttribute(
     'data-scene-tint',
     shown !== undefined,
+  );
+  // And whether it lends two colours or one (`pairInks`), for the drawings a
+  // stylesheet colours.
+  document.documentElement.toggleAttribute(
+    'data-tint-pair',
+    shown?.['--dsp-counter'] !== undefined,
   );
   painted = {
     sky: wanted,

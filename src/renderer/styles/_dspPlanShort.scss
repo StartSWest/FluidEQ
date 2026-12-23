@@ -1,0 +1,136 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'constant' as *;
+@use 'dspPlanParts' as *;
+@use 'theme' as *;
+
+// A WINDOW WITH LITTLE HEIGHT: a 2K screen at 150 % leaves a stage's page 733
+// (Ivan, 2026-12-22: "arregla el receptor y el amplificador al 150%"). The
+// amplifier and the receiver stand a group's dials one under another, so there
+// the words round them close up and every dial stays in sight.
+$leads: planned(leads);
+$scale: planned(scale);
+$both: ':is(#{$leads}, #{$scale})';
+$short: 860px;
+
+@container stage-pane (max-height: #{$short}) {
+  // What the stage does stands beside its settings, not under them.
+  #{$both} > .dsp-card-header:has(> .dsp-exciter-note) {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    gap: 6px 14px;
+
+    > .dsp-card-title {
+      grid-area: 1 / 1;
+    }
+
+    > .dsp-eq-bar {
+      grid-area: 1 / 2 / auto / 4;
+    }
+
+    > .dsp-card-power {
+      grid-area: 1 / 4;
+    }
+
+    > .dsp-eq-settings {
+      margin: 0;
+      padding: 0;
+      border: 0;
+      grid-area: 2 / 1 / auto / 3;
+    }
+
+    > .dsp-exciter-note {
+      padding: 0;
+      align-self: end;
+      font-size: $text-small;
+      grid-area: 2 / 3 / auto / -1;
+      line-height: 1.3;
+    }
+  }
+
+  #{$both} #{$deck} {
+    gap: 6px 0;
+
+    #{$dials} {
+      gap: 4px 2px;
+    }
+
+    #{$group} {
+      padding-inline: 4px;
+
+      > * {
+        margin-top: 4px;
+      }
+    }
+
+    // The two that work on the whole have a dial or three where a band has
+    // five, and say what they do in the room that leaves them: on a line of
+    // their own the two sentences took a hundred pixels from every group.
+    .dsp-band:is(.dsp-band-align, .dsp-band-organic) {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+
+      > .dsp-band-hint.dsp-band-hint {
+        margin-top: 6px;
+        padding: 0;
+        font-size: $text-micro;
+        line-height: 1.3;
+      }
+    }
+  }
+
+  #{$leads} .dsp-eq-graph.dsp-eq-graph {
+    height: clamp(104px, 16cqb, 340px);
+  }
+
+  // Its large dial has the figures printed round it, half its size again.
+  #{$leads} {
+    --plan-lead-face: 68px;
+  }
+
+  #{$scale} .dsp-eq-graph.dsp-eq-graph {
+    height: clamp(110px, 18cqb, 400px);
+  }
+
+  // Denoise writes what it measures in one line, not two.
+  #{$both} .dsp-normalizer-stats:has(~ .dsp-denoise-modules),
+  #{$both} .dsp-denoise-live {
+    min-height: 0;
+    padding-block: 6px;
+
+    > div {
+      min-height: 0;
+      flex-direction: row;
+      align-items: baseline;
+      gap: 10px;
+      padding-block: 0;
+    }
+  }
+
+  // The wheel is as large as what stands beside it leaves, and only where
+  // there is a row of groups for it to stand beside.
+  #{$scale} .stage-wheel {
+    flex: 0 1 150px;
+
+    .stage-wheel__body {
+      width: 132px;
+    }
+  }
+
+  #{$scale}:has(
+      .dsp-denoise-modules,
+      .dsp-normalizer-dashboard,
+      .dsp-room-page,
+      .dsp-dynamics-curves,
+      .gaming-headset
+    )
+    .stage-wheel {
+    display: none;
+  }
+}

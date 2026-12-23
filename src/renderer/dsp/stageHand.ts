@@ -4,6 +4,7 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
+import { LAYOUT_HANDS, type TLayoutHand } from '../../common/lookPackLayout';
 import { subscribeRoot } from '../utils/theme';
 
 /**
@@ -12,9 +13,11 @@ import { subscribeRoot } from '../utils/theme';
  * lights, not a line on a grid; the same figures, drawn by another hand.
  */
 export interface IStageHand {
-  hand: 'led';
+  hand: TLayoutHand;
   /** Each group's own colour, in the page's order, as canvas channels. */
   groups: readonly string[];
+  /** What the device's glass is written on in, where its skin says. */
+  ink?: string;
 }
 
 /** One light and the room round it, in CSS pixels. */
@@ -59,16 +62,29 @@ export const stageHandOf = (
   const groups = Array.from({ length: MAX_GROUPS }, (_, index) =>
     channelsOf(style.getPropertyValue(`--rack-group-ink-${index}`)),
   ).filter((ink): ink is string => ink !== undefined);
-  const hand: IStageHand | undefined =
-    card.dataset.planHand === 'led' ? { hand: 'led', groups } : undefined;
+  const name = LAYOUT_HANDS.find((one) => one === card.dataset.planHand);
+  const ink = style.getPropertyValue('--stage-screen-ink').trim();
+  const hand = name && {
+    hand: name,
+    groups,
+    ...(/^#[0-9a-f]{6}$/i.test(ink) ? { ink } : {}),
+  };
   held.set(card, { at: version, hand });
   return hand;
+};
+
+/** The same, for the one picture that draws a panel of lights itself. */
+export const ledHandOf = (
+  canvas: HTMLCanvasElement,
+): IStageHand | undefined => {
+  const hand = stageHandOf(canvas);
+  return hand?.hand === 'led' ? hand : undefined;
 };
 
 const patterns = new Map<string, CanvasPattern | null>();
 
 /** The panel's lights in one colour, as a pattern: a fill, not a thousand squares. */
-const lights = (
+export const ledPattern = (
   context: CanvasRenderingContext2D,
   colour: string,
   origin: { x: number; y: number },
@@ -115,7 +131,7 @@ export const paintLights = (
   { left, right, origin, top, level, colour }: ILedField,
 ): void => {
   const rows = Math.floor((origin.y - top) / LED.height);
-  context.fillStyle = lights(context, colour, {
+  context.fillStyle = ledPattern(context, colour, {
     x: origin.x,
     y: origin.y - rows * LED.height,
   });

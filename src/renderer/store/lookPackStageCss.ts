@@ -320,7 +320,36 @@ export const stageLayoutCss = (
       lines.push(`--rack-trim-cap-${index}: url("${pictures[name]}");`);
     }
   });
-  const { ears } = layout;
+  const { ears, wheelFace, aside, window: read } = layout;
+  (['glass', 'case', 'rail', 'handles'] as const).forEach((name) => {
+    const part = layout[name];
+    const url = part && pictures[part.picture];
+    if (part && url) {
+      lines.push(
+        `--rack-${name}: url("${url}");`,
+        `--rack-${name}-width: ${round(part.width)}px;`,
+        `--rack-${name}-height: ${round(part.height)}px;`,
+      );
+    }
+  });
+  if (aside && pictures[aside.picture]) {
+    lines.push(
+      `--rack-aside: url("${pictures[aside.picture]}");`,
+      `--rack-aside-ink: ${aside.ink};`,
+    );
+  }
+  if (read) {
+    lines.push(
+      `--rack-window: ${read.fill};`,
+      `--rack-window-ink: ${read.ink};`,
+    );
+  }
+  if (wheelFace && pictures[wheelFace]) {
+    lines.push(
+      `--rack-wheel-face: url("${pictures[wheelFace]}");`,
+      '--rack-wheel-rim: transparent;',
+    );
+  }
   if (ears && pictures[ears.picture]) {
     lines.push(
       `--rack-ear: url("${pictures[ears.picture]}");`,

@@ -332,6 +332,10 @@ const DspCurveCard = ({
           <div className="dsp-curve-strip">
             {strength && (
               <div className="dsp-eq-strip-dials dsp-curve-strength">
+                {/* A skin that sets the page out in groups names them, and so
+                    does the window with no theme; elsewhere the name is not
+                    drawn (`_dspCurve.scss`). */}
+                <span className="dsp-band-title">{t('dsp.curve.title')}</span>
                 <LabelledKnob
                   place="curve.curve.strength"
                   label={t('dsp.curve.strength')}
@@ -349,6 +353,7 @@ const DspCurveCard = ({
             )}
             <DspCurveBandFields
               band={selected < 0 ? undefined : shown.bands[selected]}
+              name={`${t('dsp.eq.band')} ${Math.max(0, selected) + 1}`}
               isDisabled={false}
               onPatch={(patch) => patchBand(selected, patch)}
               onCommit={onCommit}

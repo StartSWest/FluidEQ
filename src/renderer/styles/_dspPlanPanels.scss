@@ -24,6 +24,8 @@ $screw: radial-gradient(
 );
 
 #{$panels} {
+  --plan-face: clamp(48px, 7cqb, 64px);
+
   > .dsp-card-body {
     position: relative;
     gap: 6px;
@@ -48,7 +50,8 @@ $screw: radial-gradient(
 // What the page says between its parts is printed on a blank panel, as a
 // case closes the room no module takes: loose words stood on the case itself,
 // in the modules' own ink. So do the bands of the Equaliser and of the Curve,
-// the Dimension's guard and the Room's own notice.
+// the Dimension's guard, the Room's own notice and the headphone correction's
+// list.
 #{$panels} > .dsp-card-body > :is(p, .dsp-band-hint),
 #{$panels}
   :is(
@@ -56,7 +59,8 @@ $screw: radial-gradient(
     .dsp-eq-picker,
     .dsp-curve-bands,
     .dsp-dimension-guard,
-    .dsp-room-source
+    .dsp-room-source,
+    .gaming-headset
   ) {
   width: 100%;
   max-width: none;
@@ -192,4 +196,9 @@ $screw: radial-gradient(
 
 #{$panels} #{$deck} {
   @include shared-rows;
+}
+
+// On a window with little height the picture's module gives way to the dials'.
+#{$panels} .dsp-eq-graph.dsp-eq-graph:not(.dsp-curve-plot > *) {
+  height: clamp(120px, 20cqb, 340px);
 }

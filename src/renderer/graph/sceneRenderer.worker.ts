@@ -22,6 +22,7 @@ import { createSceneDrawClock } from './sceneDrawClock';
 import { createScenePost, needsPresent, type IScenePost } from './scenePost';
 import sameSceneProgramInputs from './sceneProgramInputs';
 import { createSceneLossLedger } from './sceneLosses';
+import { createSceneFrosting } from './sceneFrost';
 import { createSceneProbing } from './sceneProbe';
 import type {
   TSceneBuildResult,
@@ -102,6 +103,8 @@ let blamedSource: string | undefined;
 const probing = createSceneProbing((id, luminances) =>
   scope.postMessage({ kind: 'probed', id, luminances }),
 );
+/** The glass the page stands over the picture (`sceneFrost.ts`). */
+const frosting = createSceneFrosting();
 
 // The worker's own animation frames are the only thing that draws. The
 // page's frames are the model: each brings the newest sound and sizes, and
@@ -272,6 +275,7 @@ const freeFrameResources = () => {
   post?.dispose();
   post = undefined;
   probing.dispose();
+  frosting.dispose();
 };
 
 /**
@@ -331,6 +335,7 @@ const attach = (target: OffscreenCanvas) => {
     clock = undefined;
     post = undefined;
     probing.lost();
+    frosting.lost();
     if (blamed && pack) {
       blamedSource = pack.source;
     }
@@ -453,6 +458,8 @@ const render = (request: TDrawRequest, now: number): TSceneWorkerReply => {
       scissor: scissorBox(clip, shown.width, shown.height),
     });
   }
+  probing.drew(gl, shown.width, shown.height);
+  frosting.drew(gl, shown.width, shown.height);
   clock.end();
   if (firstDrawPending) {
     // The new program's first frame: what the driver still does on first
@@ -460,7 +467,6 @@ const render = (request: TDrawRequest, now: number): TSceneWorkerReply => {
     firstDrawPending = false;
     markSceneStep('first-draw', drawStartedAt);
   }
-  probing.drew(gl, shown.width, shown.height);
   shownFrames += 1;
   ledger.drew();
   shownAt = now;
@@ -588,10 +594,15 @@ scope.onmessage = ({ data }) => {
     // allocation and no compile.
     program?.rest?.();
     post?.shed();
+    frosting.shed();
     return;
   }
   if (data.kind === 'probe') {
     probing.ask(data.id, data.rects);
+    return;
+  }
+  if (data.kind === 'frost') {
+    frosting.ask(data.panes);
     return;
   }
   if (data.kind === 'load') {

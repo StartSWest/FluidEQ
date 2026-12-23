@@ -87,10 +87,10 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   height: 64px;
 }
 
-// Amber, matching the normalizer's before-bar: this is the one track here that
-// is a property of the RECORD rather than of the settings.
+// As its line in the graph (`counterInk`): this is the one track here that is
+// a property of the RECORD rather than of the settings.
 .dsp-eq-legend-mark.is-correlation {
-  background: $amber;
+  background: var(--dsp-counter, #{$ink-caution});
 }
 
 // Bass Forge's two runs, on the card above the dials that made the difference

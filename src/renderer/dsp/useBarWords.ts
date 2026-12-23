@@ -49,7 +49,10 @@ const WRAPPED = 1.5;
  * (`screenText.ts`), and the bar stood 20px short with glyphs alone. So a
  * bar may name more than one thing to give up, in order (`steps`): the
  * words, then whatever its sheet drops at `tight` (the chain's bar, its
- * caption). Each step is tried and taken back the way the words are, by the
+ * caption; a stage's head, the end of its name), then at `icons` the words
+ * its switches still say (Ivan, 2026-12-23, that bar on two lines in a narrow
+ * window: "should be responsive and put icons, not wrap ... unless there is
+ * nothing left to do"). Each step is tried and taken back the way the words are, by the
  * width that step last broke at.
  *
  * `wraps` says whether the observed element's line has broken; by default,
@@ -184,7 +187,12 @@ const useBarWords = (
     }
   }, [words, given, settle]);
 
-  return { lineRef, showWords: given === 0, tight: given >= 2 };
+  return {
+    lineRef,
+    showWords: given === 0,
+    tight: given >= 2,
+    icons: given >= 3,
+  };
 };
 
 export default useBarWords;

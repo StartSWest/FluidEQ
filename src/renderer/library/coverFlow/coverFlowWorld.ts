@@ -17,6 +17,7 @@ import { COVER_EDGE, FLOOR_Y } from './coverFlowGeometry';
 import {
   COVER_FRAGMENT,
   COVER_VERTEX,
+  EDGE_FRAGMENT,
   FLOOR_FRAGMENT,
   FLOOR_VERTEX,
   HALO_FRAGMENT,
@@ -27,6 +28,8 @@ import {
 /** The sleeve's corner, as a share of its edge (`.library-cover-art--cover`'s
  * 0.035). */
 const CORNER = 0.035;
+/** After every cover, the nearest of which is drawn at 100. */
+const EDGE_ORDER = 1000;
 
 export interface ICard {
   group: THREE.Group;
@@ -139,6 +142,29 @@ export const createCoverFlowWorld = (host: HTMLElement): ICoverFlowWorld => {
   floorMesh.renderOrder = -300;
   world.add(floorMesh);
 
+  // With no box round the stage, the light behind and under the row would end
+  // in a hard rectangle at the stage's sides and foot, so the picture goes to
+  // nothing there and the row stands on the page itself. Drawn here, as a
+  // multiplier over what the row left, and not as a mask on the page: a mask
+  // had the compositor draw the whole stage again, twice, on every frame of
+  // a turn.
+  const edge = new THREE.ShaderMaterial({
+    vertexShader: HALO_VERTEX,
+    fragmentShader: EDGE_FRAGMENT,
+    transparent: true,
+    blending: THREE.CustomBlending,
+    blendSrc: THREE.ZeroFactor,
+    blendDst: THREE.SrcAlphaFactor,
+    blendSrcAlpha: THREE.ZeroFactor,
+    blendDstAlpha: THREE.SrcAlphaFactor,
+    depthTest: false,
+    depthWrite: false,
+  });
+  const edgeMesh = new THREE.Mesh(quad, edge);
+  edgeMesh.frustumCulled = false;
+  edgeMesh.renderOrder = EDGE_ORDER;
+  world.add(edgeMesh);
+
   const sleeve = emptySleeve();
   const geometry = new THREE.PlaneGeometry(COVER_EDGE, COVER_EDGE);
   const reflectionStrength = { value: 1 };
@@ -201,6 +227,7 @@ export const createCoverFlowWorld = (host: HTMLElement): ICoverFlowWorld => {
       quad.dispose();
       halo.dispose();
       floor.dispose();
+      edge.dispose();
       sleeve.dispose();
     },
   };

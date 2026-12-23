@@ -288,7 +288,9 @@ describe("the Normalizer's live meter", () => {
         appliedGainDb: -6,
       }),
     );
-    const { container } = render(<DspNormalizerLiveMeter />);
+    const { container } = render(
+      <DspNormalizerLiveMeter ceilingDbtp={-1} targetLufs={-14} />,
+    );
     const fills = container.querySelectorAll<HTMLElement>(
       '.dsp-normalizer-meter-fill',
     );

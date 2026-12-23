@@ -10,18 +10,33 @@ import {
   type IDynamicsSettings,
 } from '../../common/dsp/dynamicsStage';
 import { readDspDynamicsReport } from './dynamicsTelemetry';
-import { createDynamicsLive, type IDynamicsBandLive } from './dynamicsLive';
+import {
+  createDynamicsLive,
+  stateOf,
+  type IDynamicsBandLive,
+  type TDynamicsState,
+} from './dynamicsLive';
 import { startGraphLoop } from './graphLoop';
+import { createSteadyReading } from './steadyReading';
 import { readDspAnalysisLive } from './store';
 
 export interface IDynamicsFrame {
   bands: readonly IDynamicsBandLive[];
   /**
-   * Whether the readouts' figures are refreshed on this frame: the dots move
-   * every frame, the numbers four times a second, which is as fast as one
-   * can be read. A change of state is never held back.
+   * Whether the readouts are refreshed on this frame: the dots move every
+   * frame, the numbers and their words four times a second, which is as fast
+   * as one can be read.
    */
   labels: boolean;
+  /**
+   * What the readouts say: each band's gain as the mean of its last half
+   * second and the word that goes with that figure. Said from every frame's
+   * own gain, a band working around its threshold read "Lifting", "Holding"
+   * and back within a blink (Ivan, 2026-12-23: "lifting holding is too fast
+   * and glitching"). Sound that stops, or a stage switched off, is said at
+   * once: neither follows the music.
+   */
+  said: readonly IDynamicsBandLive[];
 }
 
 type TListener = (frame: IDynamicsFrame) => void;
@@ -33,11 +48,70 @@ export interface IDynamicsBus {
   last: () => IDynamicsFrame | undefined;
 }
 
-const LABEL_MS = 250;
+const RESTING_BANDS = createDynamicsLive().read(
+  undefined,
+  false,
+  DYNAMICS_DEFAULTS,
+  0,
+);
 
 const RESTING: IDynamicsFrame = {
-  bands: createDynamicsLive().read(undefined, false, DYNAMICS_DEFAULTS, 0),
+  bands: RESTING_BANDS,
   labels: true,
+  said: RESTING_BANDS,
+};
+
+const FOLLOWS_MUSIC: ReadonlySet<TDynamicsState> = new Set([
+  'untouched',
+  'lifting',
+  'holding',
+]);
+
+/**
+ * The readouts' own reading of the bands: a quarter second's mean, averaged
+ * with the quarter before it, and the word for that figure.
+ */
+export const createDynamicsReadouts = () => {
+  const quarters = RESTING_BANDS.map(() => createSteadyReading('mean'));
+  const before: (number | undefined)[] = RESTING_BANDS.map(() => undefined);
+  let said: readonly IDynamicsBandLive[] = RESTING_BANDS;
+  return {
+    /** What to say at this frame, and whether it differs from the last. */
+    read(bands: readonly IDynamicsBandLive[], now: number) {
+      let isNew = false;
+      const next = bands.map((band, index) => {
+        const last = said[index];
+        if (!FOLLOWS_MUSIC.has(band.state) || !band.now) {
+          quarters[index]?.reset();
+          before[index] = undefined;
+          if (last?.state === band.state && !last.now) {
+            return last;
+          }
+          isNew = true;
+          return { ...band, now: undefined };
+        }
+        const mean = quarters[index]?.sample(now, band.now.gainDb);
+        if (mean === undefined && last && FOLLOWS_MUSIC.has(last.state)) {
+          return last;
+        }
+        const quarter = mean ?? band.now.gainDb;
+        const gainDb = (quarter + (before[index] ?? quarter)) / 2;
+        before[index] = quarter;
+        isNew = true;
+        return {
+          ...band,
+          state: stateOf(gainDb),
+          now: { ...band.now, gainDb },
+        };
+      });
+      said = next;
+      return { said, isNew };
+    },
+    reset() {
+      quarters.forEach((quarter) => quarter.reset());
+      before.fill(undefined);
+    },
+  };
 };
 
 /**
@@ -82,24 +156,29 @@ const useDynamicsLive = (settings: IDynamicsSettings): IDynamicsBus => {
   // The first frame is read as the card renders, so the readouts and the
   // hint are what the music says from the first paint rather than a frame
   // of "no sound" that the loop corrects a frame later.
-  const [{ bus, publish, live }] = useState(() => {
-    const made = { ...createBus(), live: createDynamicsLive() };
+  const [{ bus, publish, live, readouts }] = useState(() => {
+    const made = {
+      ...createBus(),
+      live: createDynamicsLive(),
+      readouts: createDynamicsReadouts(),
+    };
     const isLive = readDspAnalysisLive();
+    const now = performance.now();
+    const bands = made.live.read(
+      isLive ? readDspDynamicsReport() : undefined,
+      isLive,
+      settings,
+      now,
+    );
     made.publish({
-      bands: made.live.read(
-        isLive ? readDspDynamicsReport() : undefined,
-        isLive,
-        settings,
-        performance.now(),
-      ),
+      bands,
       labels: true,
+      said: made.readouts.read(bands, now).said,
     });
     return made;
   });
 
   useEffect(() => {
-    let labelledAt = Number.NEGATIVE_INFINITY;
-    let states = '';
     const loop = startGraphLoop(
       () => {
         const now = performance.now();
@@ -110,22 +189,22 @@ const useDynamicsLive = (settings: IDynamicsSettings): IDynamicsBus => {
           current.current,
           now,
         );
-        const next = bands.map((band) => band.state).join();
-        const labels = next !== states || now - labelledAt >= LABEL_MS;
-        if (labels) {
-          labelledAt = now;
-          states = next;
-        }
-        publish({ bands, labels });
+        const { said, isNew } = readouts.read(bands, now);
+        publish({ bands, labels: isNew, said });
       },
-      { onEngineGone: live.reset },
+      {
+        onEngineGone: () => {
+          live.reset();
+          readouts.reset();
+        },
+      },
     );
     redraw.current = loop.schedule;
     return () => {
       redraw.current = undefined;
       loop.stop();
     };
-  }, [live, publish]);
+  }, [live, publish, readouts]);
 
   // A settings change moves the curve under a dot that may be standing
   // still: one frame redraws it there, playing or not.

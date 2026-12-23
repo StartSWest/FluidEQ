@@ -212,7 +212,10 @@ export const DspNormalizerView = ({
         </section>
       </div>
 
-      <DspNormalizerLiveMeter />
+      <DspNormalizerLiveMeter
+        ceilingDbtp={normalizer.truePeakDbtp}
+        targetLufs={normalizer.targetLufs}
+      />
       <p className="dsp-band-hint dsp-normalizer-honesty">
         {t(isLive ? 'dsp.normalizer.liveGuidance' : 'dsp.normalizer.honesty')}
       </p>

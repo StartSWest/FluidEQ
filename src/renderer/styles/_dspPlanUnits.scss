@@ -19,6 +19,9 @@ $units: planned(units);
   // Between two units the rack shows, as it does between the card's edge and
   // the first of them.
   --unit-gap: 4px;
+  // A unit is as tall as the window has room for, and its dials with it.
+  --unit-height: clamp(86px, 10.5cqb, 150px);
+  --plan-face: clamp(56px, 6.4cqb, 82px);
 
   > .dsp-card-header {
     border-bottom: 0;
@@ -41,7 +44,7 @@ $units: planned(units);
 #{$units} #{$deck} #{$group} {
   position: relative;
   display: grid;
-  min-height: 104px;
+  min-height: var(--unit-height);
   // The rows it may share with other groups on the page are its own here.
   grid-row: auto;
   grid-column: 1 / -1;
@@ -55,6 +58,21 @@ $units: planned(units);
 
 #{$units} #{$deck} #{$group}:not(:has(> .dsp-band-hint)) {
   grid-template-rows: auto;
+}
+
+// The phase's needle is a unit across the rack like the rest, not a small one
+// in the middle of an empty row.
+#{$units} #{$deck} .dsp-eq-phase {
+  width: auto;
+  max-width: none;
+  margin: 0;
+
+  > .dsp-eq-phase-canvas {
+    width: 100%;
+    max-width: 260px;
+    justify-self: start;
+    grid-column: 2;
+  }
 }
 
 #{$units}
@@ -113,6 +131,9 @@ $units: planned(units);
       4,
       minmax(min-content, 1fr)
     );
+  // One line, whatever rows the page itself has for them: the Exciter's main
+  // dial spans two of its page's, and its small ones stood 7px over it.
+  grid-template-rows: none;
   align-items: center;
   justify-content: stretch;
   gap: 8px;
@@ -136,6 +157,17 @@ $units: planned(units);
 // A dial reads across, its name and figure at its right.
 #{$units} #{$deck} #{$dial} {
   grid-column: auto;
+  grid-row: auto;
+}
+
+// The first place of a unit is a main dial's: a small one there stands on the
+// same middle, its name where theirs start.
+#{$units}
+  #{$deck}
+  #{$group}:not(#{$group-aside}, :has(#{$lead}))
+  #{$dials}
+  > #{$trim}:first-child:not(:has(.knob--track)) {
+  grid-template-columns: var(--plan-lead-face) minmax(min-content, 1fr);
 }
 
 #{$units} #{$deck} #{$dial}:not(:has(.knob--track)) {
@@ -161,9 +193,12 @@ $units: planned(units);
     text-align: start;
   }
 
+  // Its figure starts where its name does: the reading is a button, and stood
+  // in from the name by that button's own padding and border.
   .knob-readout__value {
     align-self: start;
     justify-self: start;
+    margin-inline-start: -7px;
     grid-column: 2;
     grid-row: 2;
   }
@@ -193,7 +228,7 @@ $units: planned(units);
 // The Master's dials stand on no group of its page; in the rack they are a
 // unit like the others.
 #{$units} .dsp-crossovers {
-  min-height: 104px;
+  min-height: var(--unit-height);
   align-content: center;
   border-radius: var(--stage-section-radius);
   background: var(--stage-section-fill);
@@ -234,7 +269,7 @@ $units: planned(units);
   --bolt: var(--rack-ear-width) var(--rack-ear-height) no-repeat;
 
   > .dsp-card-header,
-  :is(#{$group}, #{$surface}) {
+  :is(#{$group}, #{$surface}, .dsp-curve-strength, .dsp-curve-fields) {
     position: relative;
     padding-inline: calc(var(--rack-ear-width) + 24px);
   }
@@ -242,7 +277,7 @@ $units: planned(units);
   // The name's unit has a coat of its own colour under its band already
   // (`_dspStageCard.scss`): the bolts lie on the band, over both.
   > .dsp-card-header::after,
-  :is(#{$group}, #{$surface})::before {
+  :is(#{$group}, #{$surface}, .dsp-curve-strength, .dsp-curve-fields)::before {
     position: absolute;
     background:
       var(--rack-ear) left 13px top 11px / var(--bolt),
@@ -270,6 +305,7 @@ $units: planned(units);
   }
 
   .knob-readout__value {
+    margin-inline: 0;
     align-self: center;
   }
 
@@ -327,4 +363,9 @@ $units: planned(units);
   #{$units} #{$deck} #{$group}:not(#{$group-aside}) #{$dials} {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+}
+
+// On a window with little height the display gives way to the units under it.
+#{$units} .dsp-eq-graph.dsp-eq-graph:not(.dsp-curve-plot > *) {
+  height: clamp(120px, 19cqb, 340px);
 }

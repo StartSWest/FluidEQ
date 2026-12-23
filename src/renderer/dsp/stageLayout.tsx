@@ -131,6 +131,9 @@ interface ICardLayoutProps {
   'data-plan-choices'?: string;
   'data-plan-ears'?: string;
   'data-plan-hand'?: string;
+  'data-plan-marks'?: string;
+  'data-plan-letters'?: string;
+  'data-plan-parts'?: string;
   style?: CSSProperties;
 }
 
@@ -145,13 +148,21 @@ export const cardLayoutProps = (
   if (!layout) {
     return {};
   }
-  const { plan, switches, choices, lead, trims, ears, hand } = layout;
+  const { plan, switches, choices, lead, trims, ears, hand, marks } = layout;
+  // What the device is made of besides its plate, by name, for the sheet that
+  // draws each (`_dspPlanMaterials.scss`).
+  const parts = (
+    ['glass', 'case', 'rail', 'handles', 'aside', 'window'] as const
+  ).filter((name) => layout[name] !== undefined);
   return {
     'data-plan': plan,
     'data-plan-switches': switches === 'theme' ? undefined : switches,
     'data-plan-choices': choices === 'theme' ? undefined : choices,
     'data-plan-ears': ears === undefined ? undefined : '',
     'data-plan-hand': hand,
+    'data-plan-marks': marks,
+    'data-plan-letters': layout.letters,
+    'data-plan-parts': parts.length > 0 ? parts.join(' ') : undefined,
     style: {
       ...(lead?.size === undefined ? {} : { '--plan-lead': lead.size }),
       ...(trims?.size === undefined ? {} : { '--plan-trim': trims.size }),

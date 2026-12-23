@@ -1,0 +1,341 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.
+*/
+
+@use 'color' as *;
+@use 'plainScope' as *;
+@use 'theme' as *;
+
+// The window with no theme on (Ivan, 2026-12-23: "use the current UI and just
+// improve it"). The same layout, words and options; what changes is the
+// finish: one light over three depths instead of a line round every box, three
+// strengths of ink instead of one, and controls cut from one shape. A worn
+// theme brings its own finish, so nothing here reaches it.
+//
+// Every colour is mixed from the window's own surfaces and accent: Brightness
+// and a scene's tint move all of it together.
+
+#{$plain} {
+  // Where a line drawn along the frequency scale ends (`scaleInk.ts`).
+  --dsp-line-end: var(--active);
+
+  // One rule on every graph: what is heard is the first colour, and what a
+  // stage takes away or measures against is the second. The two set by the
+  // tint store on the root's own style (`pairInks.ts`) can be answered from
+  // a sheet in no other way.
+  --dsp-base-curve: var(--accent);
+  --dsp-output: var(--accent);
+  --dsp-spectrum: var(--accent);
+  --dsp-field: var(--accent);
+  --dsp-applied: var(--active);
+  --dsp-contrast: var(--active);
+  --dsp-counter: var(--active) !important;
+  --dsp-aside: var(--active) !important;
+
+  // Three bands of it, low to high: the Exciter's and Dynamics'.
+  --dsp-band-low: var(--accent);
+  --dsp-band-mid: color-mix(in srgb, var(--accent), var(--active));
+  --dsp-band-high: var(--active);
+}
+
+#{$plain} body {
+  // Read over the panel: about 9:1 and 6:1 at Brightness 38.
+  --text-muted: color-mix(
+    in srgb,
+    var(--text-primary) 80%,
+    var(--surface-panel)
+  );
+  --text-faint: color-mix(
+    in srgb,
+    var(--text-primary) 62%,
+    var(--surface-panel)
+  );
+  --plain-hair: color-mix(in srgb, var(--edge-tint) 9%, transparent);
+  // Half of the lift is the accent: the edge's own tint alone reads as grey
+  // glass over a teal pane.
+  --plain-tint: color-mix(in srgb, var(--accent) 45%, var(--edge-tint));
+  --plain-lift: color-mix(in srgb, var(--plain-tint) 5%, transparent);
+  --plain-lift-more: color-mix(in srgb, var(--plain-tint) 10%, transparent);
+  --plain-well: color-mix(in srgb, var(--surface-base) 80%, #{$black});
+  --plain-shine: color-mix(in srgb, white 9%, transparent);
+  --plain-chosen: color-mix(in srgb, var(--accent) 24%, transparent);
+  --plain-cap-top: color-mix(
+    in srgb,
+    var(--edge-tint) 27%,
+    var(--surface-panel)
+  );
+  --plain-cap-foot: color-mix(
+    in srgb,
+    var(--edge-tint) 9%,
+    var(--surface-panel)
+  );
+  --plain-cap-rim: color-mix(in srgb, white 24%, transparent);
+  --plain-cap-cut: color-mix(in srgb, #{$black} 42%, transparent);
+}
+
+:root[data-window-ink='dark']:not([data-theme-surfaces], [data-rack-skin])
+  body {
+  --plain-well: color-mix(in srgb, white 70%, var(--surface-panel));
+  --plain-shine: color-mix(in srgb, white 80%, transparent);
+  --plain-cap-top: white;
+  --plain-cap-foot: color-mix(in srgb, var(--edge-tint) 14%, white);
+  --plain-cap-rim: white;
+  --plain-cap-cut: color-mix(in srgb, var(--edge-tint) 30%, transparent);
+}
+
+// *** One of several: a groove, and the choice lying in it.
+
+#{$plain} .segmented {
+  border-color: transparent;
+  border-radius: 8px;
+  background: var(--plain-lift);
+}
+
+#{$plain} .segmented__option {
+  border-radius: 6px;
+  color: var(--text-faint);
+
+  &.is-selected {
+    background: var(--plain-chosen);
+    box-shadow: inset 0 1px 0 var(--plain-shine);
+    color: var(--text-primary);
+    font-weight: $weight-semibold;
+  }
+}
+
+:root[data-window-ink='dark']:not([data-theme-surfaces], [data-rack-skin])
+  .segmented__option.is-selected {
+  background: $secondary-default;
+  box-shadow: none;
+  color: $on-accent;
+}
+
+// *** A switch: a round one, whose light is the part that moves. Seventeen of
+// them stand in the filter list, so the groove stays quiet when on.
+
+#{$plain} .switch {
+  --switch-width: 36px;
+  --switch-height: 20px;
+  --dress-knob-round: 1;
+}
+
+#{$plain} .switch-label {
+  border-color: transparent;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--edge-tint) 17%, transparent);
+
+  .switch-button {
+    top: 2px;
+    left: 2px;
+    border-radius: 50%;
+    background: color-mix(
+      in srgb,
+      var(--text-primary) 70%,
+      var(--surface-panel)
+    );
+  }
+}
+
+#{$plain} .switch-checkbox:checked + .switch-label {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--accent) 46%, var(--surface-panel));
+
+  .switch-button {
+    background: color-mix(in srgb, var(--accent) 26%, white);
+  }
+}
+
+:root[data-window-ink='dark']:not([data-theme-surfaces], [data-rack-skin])
+  .switch-checkbox:checked
+  + .switch-label {
+  background: $secondary-default;
+
+  .switch-button {
+    background: white;
+  }
+}
+
+// *** The dial: the same ring, body and pointer, moulded. The body is one cap
+// lit from above, behind the drawing, in place of two flat discs.
+
+#{$plain} .knob:not(.knob--track) {
+  &::before {
+    position: absolute;
+    inset: 19.5%;
+    border-radius: 50%;
+    background: linear-gradient(
+      180deg,
+      var(--plain-cap-top),
+      var(--plain-cap-foot)
+    );
+    box-shadow:
+      inset 0 1px 0 var(--plain-cap-rim),
+      0 0 0 1px var(--plain-cap-cut);
+    content: '';
+  }
+
+  .knob__dial {
+    position: relative;
+  }
+
+  .knob__well-edge,
+  .knob__skirt,
+  .knob__cap {
+    fill: none;
+    stroke: none;
+  }
+
+  .knob__well {
+    stroke: color-mix(in srgb, var(--edge-tint) 15%, transparent);
+    stroke-width: 3.4;
+  }
+
+  .knob__fill {
+    stroke-width: 3.4;
+  }
+
+  .knob__pointer {
+    x: 47.5px;
+    width: 8.5px;
+    fill: var(--text-primary);
+  }
+
+  &:hover:not(.knob--disabled) .knob__well {
+    stroke: color-mix(in srgb, var(--edge-tint) 28%, transparent);
+  }
+
+  &:active:not(.knob--disabled)::before {
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--accent) 22%, var(--plain-cap-top)),
+      color-mix(in srgb, var(--accent) 14%, var(--plain-cap-foot))
+    );
+  }
+}
+
+#{$plain} .knob-readout__value {
+  color: var(--text-primary);
+  font-size: 0.78rem;
+  font-weight: $weight-semibold;
+}
+
+#{$plain} .knob-readout.is-lit .knob-readout__value:not(.is-typing) {
+  color: var(--text-primary);
+}
+
+#{$plain} .labelled-knob__label {
+  color: var(--text-faint);
+}
+
+// *** Buttons and lists: no line round them at rest, a lift instead.
+
+#{$plain}
+  :is(.button.small.subtle, .rich-pick__trigger, .dsp-eq-pick):not(
+    .is-active,
+    .is-selected
+  ) {
+  border-color: transparent;
+}
+
+// The same face whether what is picked came with the app or was changed: a
+// line round some of the menus and not round the rest told nobody which.
+#{$plain} .rich-pick .rich-pick__trigger.rich-pick__trigger {
+  border-color: transparent;
+  background: var(--plain-lift-more);
+
+  &:hover {
+    background: color-mix(in srgb, var(--plain-tint) 15%, transparent);
+  }
+}
+
+// *** The left column.
+
+#{$plain} .side-bar__rule {
+  background: var(--plain-hair);
+}
+
+#{$plain} .side-bar__power-button {
+  border-color: transparent;
+
+  &::before {
+    inset: -6px;
+    border-width: 2px;
+  }
+
+  &.is-on:not(.is-broken) {
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--accent) 88%, white),
+      var(--accent)
+    );
+  }
+}
+
+#{$plain} .side-bar__power-state {
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+#{$plain} .side-bar__punch-returns {
+  border-color: transparent;
+  border-radius: 8px;
+  background: var(--plain-lift);
+}
+
+// *** The right column: each part on one lifted pane, with no frame.
+
+#{$plain} .sidebar-section {
+  border-color: transparent;
+  border-radius: 12px;
+  background: var(--plain-lift);
+}
+
+#{$plain} .sidebar-section .dropdown > .row {
+  border-color: transparent;
+  border-radius: 9px;
+  background: var(--plain-lift-more);
+}
+
+#{$plain} .titlebar-instrument {
+  border-color: transparent;
+  border-radius: 9px;
+  background: var(--plain-lift);
+}
+
+#{$plain} .eq-mode-choices__label {
+  color: var(--text-faint);
+  font-weight: $weight-regular;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+#{$plain} :is(.eq-mode-choices__row, .eq-mode-card__foot) {
+  border-color: transparent;
+}
+
+#{$plain} .presets-bar__head,
+#{$plain} .presets-bar__head * {
+  color: var(--text-faint);
+  font-weight: $weight-regular;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+#{$plain} .default-badge {
+  letter-spacing: 0;
+  text-transform: none;
+}

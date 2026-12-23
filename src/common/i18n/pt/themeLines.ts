@@ -49,6 +49,27 @@ const themeLines = {
   'themeLine.walnut-workshop':
     'Madeira quente, boas ferramentas, música o dia todo.',
   'themeLine.washi': 'Tinta preta, um fôlego, um traço.',
-};
+  'themeLine.accordion': 'Inspira no verso e solta no refrão.',
+  'themeLine.boombox': 'No ombro, rua abaixo, o verão inteiro.',
+  'themeLine.cathedral-radio':
+    'Deixe esquentar, sintonize e chegue mais perto.',
+  'themeLine.gingerbread-house': 'Açúcar no telhado, grave no forno.',
+  'themeLine.grand-piano': 'Tampa aberta. Os martelos já conhecem essa.',
+  'themeLine.guitar-stack': 'Tudo no dez. Um vai até onze.',
+  'themeLine.jukebox': 'Escolha um número. A próxima é sua.',
+  'themeLine.kintsugi': 'O que quebrou, unido com ouro.',
+  'themeLine.modular-synth': 'Conecte, gire, nunca soa igual.',
+  'themeLine.music-box': 'Dê corda e deixe lembrar.',
+  'themeLine.orrery': 'Planetas em braços de latão, em órbita da música.',
+  'themeLine.pad-controller': 'Dezesseis pads e vontade de fazer barulho.',
+  'themeLine.pipe-organ': 'O chão sente antes de você ouvir.',
+  'themeLine.recording-console': 'Faders para cima. A luz vermelha acendeu.',
+  'themeLine.reel-to-reel': 'Dois rolos, um take, sem desfazer.',
+  'themeLine.silver-receiver': 'Gire o dial grande até a sala ser sua.',
+  'themeLine.snow-globe': 'Sacuda. A música faz o resto.',
+  'themeLine.space-capsule': 'Três, dois, um, decola.',
+  'themeLine.turntable': 'Baixe a agulha e fique um pouco.',
+  'themeLine.valve-amplifier': 'Deixe as válvulas brilharem e aumente.',
+} as const;
 
 export default themeLines;

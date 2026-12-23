@@ -47,6 +47,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 .mini-player:not(.is-backdrop) {
   > .player-stage:not(.has-scene),
+  > .player-fold-veil,
   .player-title,
   .player-foot {
     @include amp-theme-surface(floor, var(--surface-base));
@@ -130,7 +131,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
       var(--frame-header-edge, var(--plate-rule, #{$card-edge}));
   }
 
-  > .player-stage:not(.has-scene) {
+  > .player-stage:not(.has-scene),
+  > .player-fold-veil {
     // The ground under 30% of the window's colour: the surfaces' cap (a
     // veil of 65% at least, 35% of the texture showing) is what left the
     // amp plain.

@@ -48,6 +48,26 @@ const themeLines = {
   'themeLine.walnut-study': 'अच्छी कुर्सी, गर्म रोशनी, साइड A।',
   'themeLine.walnut-workshop': 'गर्म लकड़ी, तेज़ औज़ार, दिन भर संगीत।',
   'themeLine.washi': 'काली स्याही, एक साँस, एक रेखा।',
-};
+  'themeLine.accordion': 'अंतरे में साँस अंदर, कोरस में बाहर।',
+  'themeLine.boombox': 'कंधे पर रखिए, गली में निकलिए, पूरी गर्मी।',
+  'themeLine.cathedral-radio': 'गरम होने दीजिए, स्टेशन पकड़िए, पास आइए।',
+  'themeLine.gingerbread-house': 'छत पर चीनी, तंदूर में बेस।',
+  'themeLine.grand-piano': 'ढक्कन खोलिए। हथौड़ियाँ यह धुन जानती हैं।',
+  'themeLine.guitar-stack': 'सब दस पर। एक ग्यारह तक जाता है।',
+  'themeLine.jukebox': 'नंबर चुनिए। अगला गाना आपका।',
+  'themeLine.kintsugi': 'जो टूटा, वह सोने से जुड़ा।',
+  'themeLine.modular-synth': 'जोड़िए, घुमाइए, दोबारा वैसा कभी नहीं।',
+  'themeLine.music-box': 'चाबी भरिए, और उसे याद करने दीजिए।',
+  'themeLine.orrery': 'पीतल की भुजाओं पर ग्रह, गाने की परिक्रमा में।',
+  'themeLine.pad-controller': 'सोलह पैड, और शोर मचाने की पूरी छूट।',
+  'themeLine.pipe-organ': 'सुनने से पहले फ़र्श महसूस करता है।',
+  'themeLine.recording-console': 'फ़ेडर ऊपर। लाल बत्ती जल चुकी है।',
+  'themeLine.reel-to-reel': 'दो रील, एक टेक, कोई वापसी नहीं।',
+  'themeLine.silver-receiver': 'बड़ा डायल घुमाइए, जब तक कमरा आपका न हो जाए।',
+  'themeLine.snow-globe': 'हिलाइए। बाक़ी गाना सँभाल लेगा।',
+  'themeLine.space-capsule': 'तीन, दो, एक, ड्रॉप।',
+  'themeLine.turntable': 'सुई रखिए और कुछ देर ठहरिए।',
+  'themeLine.valve-amplifier': 'वॉल्व दमकने दीजिए, फिर आवाज़ बढ़ाइए।',
+} as const;
 
 export default themeLines;

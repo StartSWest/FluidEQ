@@ -54,6 +54,29 @@ const themeLines = {
   'themeLine.walnut-workshop':
     'Madera cálida, buenas herramientas y música todo el día.',
   'themeLine.washi': 'Tinta negra, un aliento, un trazo.',
-};
+  'themeLine.accordion':
+    'Toma aire en la estrofa y lo suelta en el estribillo.',
+  'themeLine.boombox': 'Al hombro, calle abajo, todo el verano.',
+  'themeLine.cathedral-radio':
+    'Deja que se caliente, busca la emisora y acércate.',
+  'themeLine.gingerbread-house': 'Azúcar en el tejado y graves en el horno.',
+  'themeLine.grand-piano': 'Tapa arriba. Los macillos ya se la saben.',
+  'themeLine.guitar-stack': 'Todo al diez. Uno llega al once.',
+  'themeLine.jukebox': 'Elige un número. La siguiente es la tuya.',
+  'themeLine.kintsugi': 'Lo que se rompió, unido con oro.',
+  'themeLine.modular-synth': 'Conecta, gira y que nunca suene igual.',
+  'themeLine.music-box': 'Dale cuerda y deja que recuerde.',
+  'themeLine.orrery': 'Planetas en brazos de latón que giran con la canción.',
+  'themeLine.pad-controller': 'Dieciséis pads y ganas de hacer ruido.',
+  'themeLine.pipe-organ': 'El suelo lo siente antes de que lo oigas.',
+  'themeLine.recording-console': 'Faders arriba. La luz roja está encendida.',
+  'themeLine.reel-to-reel': 'Dos bobinas, una toma y sin marcha atrás.',
+  'themeLine.silver-receiver':
+    'Gira el dial grande hasta que la sala sea tuya.',
+  'themeLine.snow-globe': 'Agítala. La canción hace el resto.',
+  'themeLine.space-capsule': 'Tres, dos, uno, despega.',
+  'themeLine.turntable': 'Baja la aguja y quédate un rato.',
+  'themeLine.valve-amplifier': 'Espera a que brillen las válvulas y súbelo.',
+} as const;
 
 export default themeLines;

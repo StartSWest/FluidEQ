@@ -266,6 +266,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
   gap: 6px;
 }
 
+// It borrows the face of the floating menu these chips stand in elsewhere,
+// not its place over the window: at the menu's 1000 it was drawn over the
+// folded side menu whenever that opened across the page.
+.active-layers__menu.gaming-headset__chip {
+  z-index: auto;
+}
+
 // ---- The Save as profile menu ---------------------------------------------
 
 // Spaced as every dropdown on the EQ page is (`quick-layouts__trigger`,

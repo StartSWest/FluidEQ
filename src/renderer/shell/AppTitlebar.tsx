@@ -43,9 +43,10 @@ import {
 } from './WorkspaceTabStrips';
 
 /** The playing preset, over the meter (`WaveformVisualizer`'s overlay). */
-const presetPlate = (isMeterOn: boolean) => (
-  <WavePresetPlate isMeterOn={isMeterOn} />
-);
+const presetPlate: ComponentProps<typeof WaveformVisualizer>['overlay'] = (
+  isMeterOn,
+  openFor,
+) => <WavePresetPlate isMeterOn={isMeterOn} openFor={openFor} />;
 
 export interface IAppTitlebarProps {
   tabs: IWorkspaceTabsProps;

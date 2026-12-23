@@ -45,7 +45,12 @@ const DspRoomFit = ({ room, onPatch, onCommit }: IDspRoomFitProps) => {
     <div className="dsp-room-fit">
       <div className="dsp-band">
         <div className="dsp-band-head">
-          <span className="dsp-band-title">{t('dsp.room.fitView.head')}</span>
+          <span
+            className="dsp-band-title"
+            title={t('dsp.room.fitView.headHint')}
+          >
+            {t('dsp.room.fitView.head')}
+          </span>
         </div>
         <div className="dsp-room-row">
           <span className="dsp-room-row__label">{t('dsp.room.groupHead')}</span>

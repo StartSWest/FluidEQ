@@ -10,7 +10,7 @@ import { GRAPH_FONT, IPlotBox } from './deEsserPlot';
 /**
  * Footsteps' picture: the last eight seconds of a game, with every step the
  * stage brought up standing out of its band in violet, the background it
- * leaves alone as a dashed line, and the rumble it calmed in amber. Pure
+ * leaves alone as a dashed line, and the rumble it calmed in the aside ink. Pure
  * drawing — the card's graph owns the history and the loop.
  */
 

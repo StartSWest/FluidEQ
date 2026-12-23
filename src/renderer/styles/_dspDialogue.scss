@@ -19,8 +19,14 @@ SPDX-License-Identifier: GPL-3.0-or-later
   // kept, the loud moments in amber, what is taken away in the ink of what
   // is removed.
   --dialogue-voice: #{$ink-added};
-  --dialogue-loud: #{$ink-caution};
+  --dialogue-loud: var(--dsp-counter, #{$ink-caution});
   --dialogue-taken: #{$ink-removed};
+
+  // Under a theme of two colours, those two: the voices in the second, as
+  // every stage's own line is, and the loud moments in the first.
+  :root[data-tint-pair] & {
+    --dialogue-voice: var(--dsp-base-curve);
+  }
 
   display: grid;
   width: 100%;

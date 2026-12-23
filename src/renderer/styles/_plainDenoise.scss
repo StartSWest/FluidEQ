@@ -1,0 +1,368 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.
+*/
+
+@use 'color' as *;
+@use 'constant' as *;
+@use 'dspStageScope' as *;
+@use 'plainScope' as *;
+@use 'theme' as *;
+
+// DENOISE with no theme on, by the Normalizer's rule (`_plainNormalizer.scss`):
+// the graph with its four readings as its own foot, and under it its four
+// groups in one row, each its name with its switch at the line's end (Hum's
+// choice beside its name), its dials under the name from the left, and what
+// they do under the dials.
+
+$page: '#{$plain} #{$stage}';
+$body: '#{$page} > #dsp-denoise > .dsp-card-body';
+$floor: '#{$body} > .dsp-normalizer-stats:not(.dsp-denoise-live)';
+$live: '#{$body} > .dsp-denoise-live';
+$modules: '#{$body} > .dsp-denoise-modules';
+
+// The readings are placed by the body, and stand a known gap under the graph.
+#{$body} {
+  position: relative;
+  gap: 12px;
+}
+
+#{$body} > .dsp-denoise-graph > .dsp-denoise-legend {
+  order: -1;
+  padding: 12px 16px 6px;
+}
+
+// *** The readings. A reading is its name and its figure on one line.
+
+#{$body} > .dsp-normalizer-stats {
+  display: grid;
+  min-height: 0;
+  flex: 0 0 auto;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px 0;
+  margin: 0;
+  padding: 9px 16px;
+
+  > div {
+    flex-flow: row wrap;
+    align-items: baseline;
+    justify-content: flex-start;
+    gap: 0 8px;
+    padding: 0;
+  }
+
+  dt {
+    color: var(--text-faint);
+    font-size: $text-small;
+  }
+
+  dd {
+    min-height: 0;
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: $text-body;
+    font-variant-numeric: tabular-nums;
+    font-weight: $weight-semibold;
+    line-height: 1.3;
+  }
+}
+
+// A playing source's four are the graph's foot: the floor it draws first, and
+// what the stage is doing about it. In two places in the page's order (the
+// floor over the groups, the rest under them), so the rest is placed over the
+// floor's own strip, in its last three quarters.
+#{$body} > .dsp-denoise-graph:has(+ .dsp-normalizer-stats) {
+  border-bottom-right-radius: 0;
+  border-bottom-left-radius: 0;
+  box-shadow: inset 0 0 0 1px var(--plain-lift);
+}
+
+#{$floor}.dsp-normalizer-stats {
+  margin-top: -12px;
+  border-top: 1px solid var(--plain-hair);
+  border-radius: 0 0 12px 12px;
+  background: var(--plain-well);
+  box-shadow:
+    inset 0 0 0 1px var(--plain-lift),
+    inset 0 -1px 0 var(--plain-shine);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  anchor-name: --denoise-readings;
+}
+
+#{$body}:has(> .dsp-normalizer-stats:not(.dsp-denoise-live))
+  > .dsp-denoise-live {
+  position: absolute;
+  z-index: 1;
+  inset: anchor(top) anchor(right) anchor(bottom) anchor(left);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  padding-left: calc(25% + 12px);
+  position-anchor: --denoise-readings;
+}
+
+// A Library file's own are a pane's, under its groups.
+#{$live}.dsp-normalizer-stats {
+  border-radius: 12px;
+  background: var(--plain-lift);
+}
+
+// *** A Library file's analysis: its name, how it is measured and the key
+// that measures it again on one line, its three findings under them.
+
+#{$body} > .dsp-denoise-analysis {
+  gap: 10px;
+  border-radius: 12px;
+  background: var(--plain-lift);
+  padding: 14px 16px;
+
+  > .dsp-denoise-analysis-head {
+    min-height: 28px;
+    align-items: center;
+  }
+
+  > .dsp-normalizer-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 0;
+  }
+}
+
+// *** The four groups
+
+#{$modules} {
+  display: grid;
+  flex: 0 0 auto;
+  grid-template-columns:
+    minmax(0, 3.5fr) minmax(0, 2.9fr) minmax(0, 2fr)
+    minmax(0, 2fr);
+  gap: 12px;
+}
+
+#{$modules} > .dsp-band {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  align-items: center;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  gap: 10px;
+  padding: 14px 16px;
+
+  // The name and the switch stand in the group's own columns.
+  > .dsp-band-head {
+    display: contents;
+
+    > .dsp-band-title {
+      min-height: 28px;
+      grid-area: 1 / 1;
+      line-height: 28px;
+      white-space: nowrap;
+    }
+
+    > :not(.dsp-band-title) {
+      grid-area: 1 / 4;
+      justify-self: end;
+    }
+  }
+
+  > .segmented {
+    width: auto;
+    min-width: 0;
+    grid-area: 1 / 2;
+    margin: 0;
+
+    > .segmented__option {
+      min-width: 0;
+      flex: 0 0 auto;
+      padding-inline: 7px;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+  }
+
+  > .dsp-band-dials {
+    width: auto;
+    flex-wrap: nowrap;
+    grid-area: 2 / 1 / auto / -1;
+    justify-content: flex-start;
+    gap: 10px;
+
+    // A name of two words breaks into two lines before the row leaves its
+    // group, and no dial is ever narrower than its name's longest word: names
+    // hung over their neighbours at half a screen.
+    > .labelled-knob.labelled-knob.labelled-knob {
+      min-width: min-content;
+      flex: 0 1 auto;
+    }
+
+    .labelled-knob__label {
+      overflow: visible;
+      line-height: 1.15;
+      white-space: normal;
+    }
+  }
+
+  > .dsp-band-hint {
+    max-width: 46ch;
+    grid-area: 3 / 1 / auto / -1;
+    margin: 0;
+    text-align: start;
+  }
+
+  > .dsp-denoise-model {
+    grid-area: 4 / 1 / auto / -1;
+  }
+}
+
+// *** Less room, step by step.
+
+// Hum's choice goes under its name, in the middle, when the group itself has
+// no line for the name, the choice and the switch: asked of the group's own
+// width, since the same group is a quarter of one page and half of another.
+// 292px is the longest name of the twelve ("Ronflement") with the choice, the
+// switch and their gaps; English's "Hum" asks for 230px.
+#{$modules} > .dsp-band {
+  container: denoise-group / inline-size;
+}
+
+@mixin choice-under($who: '') {
+  #{$who}#{$modules} > .dsp-band.is-hum {
+    > .segmented {
+      grid-area: 2 / 1 / auto / -1;
+      justify-self: center;
+    }
+
+    > .dsp-band-dials {
+      grid-row: 3;
+    }
+
+    > .dsp-band-hint {
+      grid-row: 4;
+    }
+
+    > .dsp-denoise-model {
+      grid-row: 5;
+    }
+  }
+}
+
+@container denoise-group (max-width: 292px) {
+  @include choice-under(':not(:lang(en))');
+}
+
+@container denoise-group (max-width: 230px) {
+  @include choice-under;
+}
+
+// The smaller dial for all ten, once Hiss's four no longer stand in a line at
+// the larger.
+@mixin smaller-dials {
+  #{$modules} {
+    grid-template-columns:
+      minmax(0, 2.54fr) minmax(0, 2.62fr) minmax(0, 1.5fr)
+      minmax(0, 1.5fr);
+
+    .labelled-knob {
+      --plain-knob: var(--plain-knob-small);
+    }
+  }
+}
+
+// Two groups over two: four dials with their names want half the page.
+@mixin two-by-two {
+  #{$modules} {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    .labelled-knob__label {
+      font-size: 11px;
+    }
+  }
+}
+
+// What each group does, said on its name alone (`title`): two rows of notes
+// were what the page ran past a short window's foot by.
+@mixin names-only {
+  #{$modules} > .dsp-band > .dsp-band-hint {
+    display: none;
+  }
+}
+
+// Everything closer, for half a screen.
+@mixin close-set {
+  #{$body} {
+    gap: 8px;
+  }
+
+  #{$body} > .dsp-denoise-graph {
+    min-height: 124px;
+    flex-basis: 124px;
+  }
+
+  #{$floor}.dsp-normalizer-stats {
+    margin-top: -8px;
+  }
+
+  #{$modules} {
+    gap: 9px;
+
+    > .dsp-band {
+      gap: 8px 6px;
+      padding: 10px 12px;
+
+      > .dsp-band-dials {
+        gap: 6px;
+      }
+    }
+  }
+}
+
+@container dsp-card (max-width: 1180px) {
+  @include smaller-dials;
+}
+
+@container dsp-card (max-width: #{$bp-md - 1px}) {
+  @include two-by-two;
+  @include names-only;
+  @include close-set;
+}
+
+// A reading on two lines: its name, and its figure under it.
+@container dsp-card (max-width: #{$bp-sm - 1px}) {
+  #{$body} > .dsp-normalizer-stats > div {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+// A dial's name in the other languages is up to twice as long ("Сглаживание",
+// "Reduktionsgrenze"), and four of them do not stand in a line: two groups
+// over two already, with their notes where the window has the height.
+@container dsp-card (max-width: 1180px) {
+  :not(:lang(en))#{$modules} {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    .labelled-knob__label {
+      font-size: 11px;
+    }
+  }
+}
+
+@container dsp-card (max-width: 1180px) {
+  @container stage-pane (max-height: 759px) {
+    :not(:lang(en))#{$modules} > .dsp-band > .dsp-band-hint {
+      display: none;
+    }
+  }
+}

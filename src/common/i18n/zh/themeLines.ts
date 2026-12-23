@@ -48,6 +48,26 @@ const themeLines = {
   'themeLine.walnut-study': '一把好椅，一盏暖灯，唱片A面。',
   'themeLine.walnut-workshop': '温润的木头，锋利的工具，整日的音乐。',
   'themeLine.washi': '一口气，一笔墨。',
-};
+  'themeLine.accordion': '主歌吸气，副歌呼气。',
+  'themeLine.boombox': '扛在肩上，走过整个夏天的街。',
+  'themeLine.cathedral-radio': '预热、调台，大家围坐过来。',
+  'themeLine.gingerbread-house': '屋顶撒着糖霜，烤箱里是低音。',
+  'themeLine.grand-piano': '掀起琴盖，琴槌熟悉这一首。',
+  'themeLine.guitar-stack': '全开到十，有一个能到十一。',
+  'themeLine.jukebox': '选个号码，下一首就是你的。',
+  'themeLine.kintsugi': '破碎之处，以金相连。',
+  'themeLine.modular-synth': '插线、旋转，绝不重复。',
+  'themeLine.music-box': '上紧发条，让它慢慢回忆。',
+  'themeLine.orrery': '黄铜臂上的行星，绕着歌曲运行。',
+  'themeLine.pad-controller': '十六个打击垫，尽情开大声。',
+  'themeLine.pipe-organ': '你还没听见，地板先感到了。',
+  'themeLine.recording-console': '推起推子，红灯已亮。',
+  'themeLine.reel-to-reel': '两盘磁带，一次录成，没有撤销。',
+  'themeLine.silver-receiver': '转动大旋钮，直到整个房间属于你。',
+  'themeLine.snow-globe': '摇一摇，剩下的交给歌曲。',
+  'themeLine.space-capsule': '三、二、一，起飞。',
+  'themeLine.turntable': '放下唱针，多待一会儿。',
+  'themeLine.valve-amplifier': '等电子管亮起，再把音量推高。',
+} as const;
 
 export default themeLines;

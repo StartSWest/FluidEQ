@@ -340,3 +340,22 @@ SPDX-License-Identifier: GPL-3.0-or-later
   width: 100%;
   contain: inline-size;
 }
+
+// The coat that lets the head's words be read on a skin's grain
+// (`_dspStageCard.scss`) keeps off the card's sides: it lay across the wooden
+// cheeks of a receiver, which on the real thing run from top to foot.
+#{planned()} > .dsp-card-header.dsp-card-header::before {
+  inset-inline: var(--stage-side);
+}
+
+// The Equaliser's band numbers are a row of their own under its picture,
+// however low the picture is: beside it they stood alone in the plate.
+#{planned()} .dsp-eq-picker {
+  flex: 1 0 100%;
+}
+
+// The room kept for what the analysis is doing gives way to its name, which
+// stood on two lines beside an empty reading.
+#{planned()} .dsp-normalizer-analysis > .dsp-band-head > .dsp-band-title {
+  flex: 0 0 auto;
+}

@@ -11,9 +11,12 @@ import { IBassForgeSettings } from '../../common/dsp/chain';
 import { useTranslation } from '../utils/I18nContext';
 import { readDspBassForgeBands } from './store';
 import { IGraphLoopFrame, startGraphLoop } from './graphLoop';
+import { publishStagePlot } from './lens/stagePlot';
+import { strokeLit } from './plainPictures';
+import { scaleEndInk } from './scaleInk';
 import {
-  AMBER_CSS,
-  amberInk,
+  COUNTER_CSS,
+  counterInk,
   BASE_CURVE_CSS,
   baseCurveInk,
   SKY_CSS,
@@ -108,7 +111,7 @@ const GRID_HZ: [number, string][] = [
  * with DejaVu Sans while the DOM beside it is drawing Ubuntu.
  */
 const GRAPH_FONT =
-  '10px -apple-system, BlinkMacSystemFont, "Segoe UI", Ubuntu, Cantarell, "Noto Sans", "DejaVu Sans", sans-serif';
+  '11px -apple-system, BlinkMacSystemFont, "Segoe UI", Ubuntu, Cantarell, "Noto Sans", "DejaVu Sans", sans-serif';
 
 /** Smoothstep, so eight measured points read as a curve and not as a chain. */
 const ease = (t: number): number => t * t * (3 - 2 * t);
@@ -199,6 +202,16 @@ const DspBassForgeGraph = ({ bassForge }: IDspBassForgeGraphProps) => {
 
       const { enabled, splitHz, isolate } = settingsRef.current;
 
+      publishStagePlot(canvas, {
+        left: PAD_L,
+        right: width - PAD_R,
+        top: PAD_T,
+        floor: floorY,
+        x: toX,
+        y: toY,
+      });
+      const isPlain = scaleEndInk() !== undefined;
+
       context.font = GRAPH_FONT;
       context.lineWidth = 1;
 
@@ -282,7 +295,7 @@ const DspBassForgeGraph = ({ bassForge }: IDspBassForgeGraphProps) => {
         const cornerX = toX(splitHz);
         [
           { ink: skyInk(), from: PAD_L, to: cornerX },
-          { ink: amberInk(), from: cornerX, to: width - PAD_R },
+          { ink: counterInk(), from: cornerX, to: width - PAD_R },
         ].forEach(({ ink, from, to }) => {
           if (to - from < 0.5) {
             return;
@@ -292,7 +305,7 @@ const DspBassForgeGraph = ({ bassForge }: IDspBassForgeGraphProps) => {
           context.rect(from, PAD_T, to - from, plotH);
           context.clip();
           madePath();
-          context.fillStyle = `rgba(${ink},0.26)`;
+          context.fillStyle = `rgba(${ink},${isPlain ? 0.42 : 0.26})`;
           context.fill();
           context.restore();
         });
@@ -321,14 +334,26 @@ const DspBassForgeGraph = ({ bassForge }: IDspBassForgeGraphProps) => {
             context.lineTo(columnX(column), toY(dry[column]));
           }
           context.stroke();
+          if (isPlain) {
+            // What came in is a body of sound, not a second line beside the
+            // first.
+            context.lineTo(columnX(columns), floorY);
+            context.lineTo(columnX(0), floorY);
+            context.fillStyle = readInk(0.07);
+            context.fill();
+          }
 
-          context.strokeStyle = `rgba(${baseCurveInk()},0.92)`;
-          context.lineWidth = 1.6;
           context.beginPath();
           for (let column = 0; column <= columns; column += 1) {
             context.lineTo(columnX(column), toY(forged[column]));
           }
-          context.stroke();
+          if (isPlain) {
+            strokeLit(context, baseCurveInk(), 2.25);
+          } else {
+            context.strokeStyle = `rgba(${baseCurveInk()},0.92)`;
+            context.lineWidth = 1.6;
+            context.stroke();
+          }
         }
       }
 
@@ -417,7 +442,7 @@ const DspBassForgeGraph = ({ bassForge }: IDspBassForgeGraphProps) => {
         <li className="dsp-eq-legend-item">
           <span
             className="dsp-eq-legend-mark is-filled"
-            style={{ color: AMBER_CSS }}
+            style={{ color: COUNTER_CSS }}
           />
           {t('dsp.bassForge.graph.aboveSplit')}
         </li>

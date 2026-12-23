@@ -1,0 +1,82 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'constant' as *;
+@use 'dspPlanParts' as *;
+@use 'theme' as *;
+
+// WHAT STANDS ON ONE LINE, on every device that has its name across the top
+// (Ivan, 2026-12-22: "make sure all nice and clean and aligned").
+$across: ':is(#{planned(leads)}, #{planned(panels)}, #{planned(scale)}, #{planned(units)})';
+
+// *** The name's line ****************************************************************
+
+// The name, the preset, its keys and the switches stand on one middle.
+#{$across} > .dsp-card-header {
+  align-items: center;
+
+  > :is(.dsp-card-title, .dsp-eq-bar, .dsp-card-power) {
+    margin-block: 0;
+    align-self: center;
+  }
+}
+
+// *** The settings under the name **************************************************
+
+// In two lines on a card no wider than a 2K screen's at 150 %, and each
+// setting under the one over it: wrapped on their own, the two lines had
+// three edges each and shared none.
+@container dsp-card (max-width: #{$bp-xl}) {
+  #{$across} > .dsp-card-header > .dsp-eq-settings {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    align-items: end;
+    justify-content: center;
+    gap: 6px 20px;
+
+    > .dsp-eq-settings-group {
+      display: contents;
+    }
+
+    .dsp-eq-preset:not(.dsp-eq-preset-first) {
+      align-items: flex-start;
+    }
+  }
+
+  #{planned(units)} > .dsp-card-header {
+    > .dsp-eq-settings {
+      justify-content: start;
+    }
+
+    // A long name takes two lines between the handles, or the preset's own
+    // keys fell under it ("Эквалайзер на ручках").
+    > .dsp-card-title.dsp-card-title {
+      max-width: 212px;
+    }
+  }
+}
+
+// *** A row of dials on its own *****************************************************
+
+// Two lines of name for every one of them: a name that takes both lifted its
+// dial over the others' line.
+#{$across}
+  :is(
+    .dsp-card-body > .dsp-band > .dsp-band-dials,
+    .dsp-crossovers,
+    .dsp-dynamics-timing > .dsp-band-dials,
+    .dsp-normalizer-dials
+  )
+  > #{$dial}:not(:has(.knob--track))
+  > .labelled-knob__label {
+  min-height: 2lh;
+}
+
+// The Master's stand on their feet as the others do: hung by their heads, its
+// small dials were ten pixels off the large one's middle.
+#{$across} .dsp-crossovers {
+  align-items: flex-end;
+}

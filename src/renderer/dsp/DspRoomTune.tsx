@@ -55,7 +55,14 @@ const DspRoomTune = ({
     <div className="dsp-room-tune">
       <div className="dsp-band">
         <div className="dsp-band-head">
-          <span className="dsp-band-title">{t('dsp.room.tune.character')}</span>
+          <span
+            className="dsp-band-title"
+            title={t(
+              isNew ? 'dsp.room.tune.characterHint' : 'dsp.room.classic.hint',
+            )}
+          >
+            {t('dsp.room.tune.character')}
+          </span>
         </div>
         <div className="dsp-band-dials">
           <Dial
@@ -131,7 +138,9 @@ const DspRoomTune = ({
               }}
             />
             <div className="dsp-room-check__text">
-              <span>{t('dsp.room.tune.preserve')}</span>
+              <span title={t('dsp.room.tune.preserveHint')}>
+                {t('dsp.room.tune.preserve')}
+              </span>
               <span className="dsp-band-hint">
                 {t('dsp.room.tune.preserveHint')}
               </span>
@@ -142,7 +151,10 @@ const DspRoomTune = ({
 
       <div className="dsp-band">
         <div className="dsp-band-head">
-          <span className="dsp-band-title">
+          <span
+            className="dsp-band-title"
+            title={t('dsp.room.tune.centreHint')}
+          >
             {t('dsp.room.tune.bassCentre')}
           </span>
         </div>
@@ -230,7 +242,12 @@ const DspRoomTune = ({
 
       <div className="dsp-band">
         <div className="dsp-band-head">
-          <span className="dsp-band-title">{t('dsp.room.tune.stereo')}</span>
+          <span
+            className="dsp-band-title"
+            title={t('dsp.room.tune.stereoHint')}
+          >
+            {t('dsp.room.tune.stereo')}
+          </span>
         </div>
         <div className="dsp-room-row">
           <span className="dsp-room-row__label" title={t('dsp.room.musicHint')}>

@@ -1,5 +1,8 @@
 import { readTextInk, readAccent, readInk } from '../utils/theme';
-import { amberInk, baseCurveInk } from './dspInks';
+import { asideInk, baseCurveInk } from './dspInks';
+import { strokeLit } from './plainPictures';
+import { scaleEndInk } from './scaleInk';
+import type { IStagePlot } from './lens/stagePlot';
 /*
 <FluidEQ: System-wide parametric audio equalizer interface>
 Copyright (C) <2026>  <Ivan Carmenates Garcia>
@@ -62,6 +65,8 @@ export const LOUDNESS_HISTORY = Math.ceil(
 const ABOVE_TARGET_LU = 6;
 const BELOW_TARGET_LU = 24;
 /** Where the grid sits, in LU from the target. */
+/** The least distance between two figures of a scale, in pixels. */
+const FIGURE_HEIGHT = 11;
 const GRID_FROM_TARGET = [6, 0, -6, -12, -18, -24];
 
 /** Full depth of the reduction lane, matching the Maximizer's scale. */
@@ -71,7 +76,7 @@ const GR_FULL_SCALE_DB = 12;
  * The reduction gets its own lane at the top rather than the plot's own space.
  *
  * Hung into the loudness plot it read as a second signal drawn upside down —
- * amber spikes floating in the empty upper half with no baseline to belong to.
+ * spikes floating in the empty upper half with no baseline to belong to.
  * It is not a loudness and does not share the axis; what it shares is the
  * seconds. The lane is space, not a band: it once had a shade of its own and
  * a floor line, and a graph striped into two tones read as two graphs. Its
@@ -116,9 +121,12 @@ export interface IMasterLoudnessPlot {
   integratedLabel: string;
 }
 
-const tealFill = () => readAccent(0.14, 'rgba(0,229,207,0.14)');
-const amber = () => `rgba(${amberInk()},0.85)`;
-const amberFill = () => `rgba(${amberInk()},0.16)`;
+const tealFill = () =>
+  scaleEndInk()
+    ? readAccent(0.38, 'rgba(0,229,207,0.38)')
+    : readAccent(0.14, 'rgba(0,229,207,0.14)');
+const aside = () => `rgba(${asideInk()},0.85)`;
+const asideFill = () => `rgba(${asideInk()},0.16)`;
 const RED = 'rgba(255,88,112,0.92)';
 const INTEGRATED = 'rgba(226,236,255,0.8)';
 
@@ -127,7 +135,7 @@ export const paintMasterLoudness = (
   width: number,
   height: number,
   plot: IMasterLoudnessPlot,
-): void => {
+): IStagePlot => {
   const textInk = readTextInk();
   const plotWidth = Math.max(1, width - PAD_L - PAD_R);
   const laneTop = PAD_T;
@@ -154,6 +162,8 @@ export const paintMasterLoudness = (
 
   context.font = FONT;
   context.textBaseline = 'middle';
+  // A low picture brings the lines nearer than a figure is tall.
+  let written = Infinity;
   GRID_FROM_TARGET.forEach((offset) => {
     const lufs = plot.targetLufs + offset;
     const y = Math.round(lufsY(lufs)) + 0.5;
@@ -162,9 +172,12 @@ export const paintMasterLoudness = (
     context.moveTo(PAD_L, y);
     context.lineTo(width - PAD_R, y);
     context.stroke();
-    context.fillStyle = textInk;
-    context.textAlign = 'right';
-    context.fillText(`${Math.round(lufs)}`, PAD_L - 7, y);
+    if (Math.abs(y - written) >= FIGURE_HEIGHT) {
+      written = y;
+      context.fillStyle = textInk;
+      context.textAlign = 'right';
+      context.fillText(`${Math.round(lufs)}`, PAD_L - 7, y);
+    }
   });
   // The unit is the legend's to say (`LUFS` beside each loudness entry): on
   // the axis it stood on top of the first number and under the lane's label,
@@ -200,7 +213,7 @@ export const paintMasterLoudness = (
     }
     context.lineTo(columnX(0), laneTop);
     context.closePath();
-    context.fillStyle = amberFill();
+    context.fillStyle = asideFill();
     context.fill();
     // The lower edge stroked, so the lane reads as a measured shape rather
     // than a smudge. At the fill's own weight the deepest moments and the
@@ -218,7 +231,7 @@ export const paintMasterLoudness = (
         context.lineTo(columnX(age), y);
       }
     }
-    context.strokeStyle = amber();
+    context.strokeStyle = aside();
     context.lineWidth = 1.2;
     context.stroke();
   }
@@ -255,16 +268,20 @@ export const paintMasterLoudness = (
         context.lineTo(columnX(age), y);
       }
     }
-    context.strokeStyle = `rgba(${baseCurveInk()},0.96)`;
-    context.lineWidth = 2;
-    context.stroke();
+    if (scaleEndInk()) {
+      strokeLit(context, baseCurveInk(), 2.25);
+    } else {
+      context.strokeStyle = `rgba(${baseCurveInk()},0.96)`;
+      context.lineWidth = 2;
+      context.stroke();
+    }
   }
 
   if (plot.targetActive) {
     const targetY = Math.round(lufsY(plot.targetLufs)) + 0.5;
     context.save();
     context.setLineDash([4, 5]);
-    context.strokeStyle = plot.overCeiling ? RED : amber();
+    context.strokeStyle = plot.overCeiling ? RED : aside();
     context.lineWidth = 1.4;
     context.beginPath();
     context.moveTo(PAD_L, targetY);
@@ -273,7 +290,7 @@ export const paintMasterLoudness = (
     context.restore();
     context.textAlign = 'left';
     context.textBaseline = 'bottom';
-    context.fillStyle = plot.overCeiling ? RED : 'rgba(255,196,126,0.9)';
+    context.fillStyle = plot.overCeiling ? RED : aside();
     context.fillText(plot.targetLabel, PAD_L + 8, targetY - 4);
     context.textBaseline = 'middle';
   }
@@ -309,4 +326,11 @@ export const paintMasterLoudness = (
       height - PAD_B / 2,
     );
   }
+  return {
+    left: PAD_L,
+    right: width - PAD_R,
+    top: plotTop,
+    floor: height - PAD_B,
+    y: lufsY,
+  };
 };

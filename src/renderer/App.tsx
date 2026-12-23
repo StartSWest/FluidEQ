@@ -66,6 +66,8 @@ import './styles/ThemeSurfaceInk.scss';
 // After App.scss: these are the accents in their rainbow form, and they have to
 // win against the cyan ones they replace without reaching for `!important`.
 import './styles/Rainbow.scss';
+// Last of all: the finish of the window with no theme on, over the rest.
+import './styles/PlainFinish.scss';
 import SmartEqEngine from './SmartEqEngine';
 import SmartHeadroomEngine from './SmartHeadroomEngine';
 import showGalleryGraph from './plus/showGalleryGraph';

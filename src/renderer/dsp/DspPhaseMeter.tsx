@@ -444,7 +444,12 @@ const DspPhaseMeter = ({ isModule = false }: IDspPhaseMeterProps) => {
         </span>
         <DspPhaseModes view={view} onChange={setDspPhaseView} />
       </div>
-      <canvas ref={canvasRef} className="dsp-eq-phase-canvas" />
+      <canvas
+        ref={canvasRef}
+        className="dsp-eq-phase-canvas"
+        // A needle's face on every device: read as lights it is no needle.
+        data-hand="own"
+      />
     </div>
   );
 };

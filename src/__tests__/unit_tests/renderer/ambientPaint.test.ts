@@ -43,6 +43,7 @@ const paint = (
     width: 1000,
     height: 800,
     fade: 1,
+    isShade: false,
     boxes,
   });
   // The first clear is the whole canvas, before anything is drawn.

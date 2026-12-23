@@ -85,7 +85,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   // it was a pale word on a pale screen, so there it is the caution ink's
   // deep amber (`--ink-caution`, App.scss), which a dark window leaves unset.
   .is-fixed {
-    color: var(--ink-caution, rgb(255, 196, 126));
+    color: var(--dsp-aside, var(--ink-caution, rgb(255, 196, 126)));
   }
 
   .is-warning {
@@ -410,12 +410,11 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   line-height: 1.4;
 }
 
-// Warm rather than the rack's cyan, matching the bar the display gives it. It
-// is not a fourth band and must not read as one: a different effect, its own
+// In the ink the display gives its bar (`counterInk`). It is not a fourth band and must not read as one: a different effect, its own
 // bandpass, its own colour.
 .dsp-band-organic {
   // The one fill a stage keeps, inside the card's edge like every band.
-  background: rgba(255, 176, 89, 0.05);
+  background: color-mix(in srgb, var(--dsp-counter, #{$amber}) 5%, transparent);
 }
 
 // Full width above the bands, because it reports on all of them at once.

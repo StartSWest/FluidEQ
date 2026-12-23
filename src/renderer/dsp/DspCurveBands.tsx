@@ -120,6 +120,8 @@ export const DspCurveBandList = ({
 
 interface IDspCurveBandFieldsProps {
   band: IEqBandSettings | undefined;
+  /** What its group is called, where a page names its groups. */
+  name: string;
   isDisabled: boolean;
   onPatch: (patch: Partial<IEqBandSettings>) => void;
   onCommit: () => void;
@@ -134,6 +136,7 @@ interface IDspCurveBandFieldsProps {
  */
 export const DspCurveBandFields = ({
   band,
+  name,
   isDisabled,
   onPatch,
   onCommit,
@@ -152,6 +155,7 @@ export const DspCurveBandFields = ({
   };
   return (
     <div className="dsp-curve-fields">
+      <span className="dsp-band-title">{name}</span>
       <div className="dsp-eq-shape">
         <span className="dsp-eq-field-label">{t('dsp.eq.shape')}</span>
         <Dropdown
