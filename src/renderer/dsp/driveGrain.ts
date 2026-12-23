@@ -62,6 +62,16 @@ export const driveGrainAt = (eq: IEqSettings, hz: number): number => {
   return Math.min(1, Math.max(0, most));
 };
 
+/**
+ * How far the grain of that drive stands off the curve, 0 to 3.5. Eased in
+ * over the first twentieth of a drive, so where nothing drives the line is
+ * still.
+ */
+export const grainDepthAt = (eq: IEqSettings, hz: number): number => {
+  const amount = driveGrainAt(eq, hz);
+  return amount > 0 ? Math.min(1, amount * 20) + amount * 2.5 : 0;
+};
+
 /** Whether any of the rack's Saturation is turned up at all. */
 export const isDriven = (eq: IEqSettings): boolean =>
   eq.fuzzAmount > 0 ||

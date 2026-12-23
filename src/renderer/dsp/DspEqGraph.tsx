@@ -37,7 +37,8 @@ import { drawnInkOf } from '../store/stageSides';
 import { inWindowInk } from '../utils/windowInkScope';
 import curveInkRgba from './curveInk';
 import { drawEarTag, isHeardOn, rackPlaysEars } from './dspEqEars';
-import { driveGrainAt, isDriven } from './driveGrain';
+import { grainDepthAt, isDriven } from './driveGrain';
+import { easeHeard, easeShare, hasDynamicBand, isHeard } from './eqEngagement';
 import {
   GRAB_RADIUS,
   GRID_DB,
@@ -65,14 +66,9 @@ import {
 } from './dspEqGraphScale';
 
 /**
- * The curve's easing as half-lives: the steps it was tuned at, a frame at a
- * time on a 60 Hz screen — 0.05 and 0.02 for a dynamic band opening and
- * settling, 0.12 for its level line, 0.08 for the line's brightness — held to
- * that speed on a screen of any rate.
+ * The level line's brightness, eased as the band's share and its level are
+ * (`eqEngagement.ts`).
  */
-const ENGAGE_OPEN_HALF_LIFE_MS = halfLifeOfFrameStep(0.05);
-const ENGAGE_SETTLE_HALF_LIFE_MS = halfLifeOfFrameStep(0.02);
-const LEVEL_HALF_LIFE_MS = halfLifeOfFrameStep(0.12);
 const LIT_HALF_LIFE_MS = halfLifeOfFrameStep(0.08);
 
 interface IDspEqGraphProps {
@@ -293,15 +289,7 @@ const DspEqGraph = ({
          * follows without being pulled — timed, so a 240 Hz screen eases at
          * the speed a 60 Hz one does.
          */
-        const next =
-          shown +
-          (target - shown) *
-            getEaseFactor(
-              elapsedMs,
-              target > shown
-                ? ENGAGE_OPEN_HALF_LIFE_MS
-                : ENGAGE_SETTLE_HALF_LIFE_MS,
-            );
+        const next = easeShare(shown, target, elapsedMs);
         drawnAmounts[index] = next;
         moving = moving || Math.abs(target - next) > 0.001;
       });
@@ -312,13 +300,13 @@ const DspEqGraph = ({
         return moving;
       }
       const heard = readDspBandLevels()[pick];
-      pickedAudible =
-        typeof heard === 'number' && heard > SPECTRUM_FLOOR_DB + 6;
+      pickedAudible = isHeard(heard);
       if (pickedAudible) {
-        const settled = drawnLevels[pick] ?? heard;
-        drawnLevels[pick] =
-          settled +
-          (heard - settled) * getEaseFactor(elapsedMs, LEVEL_HALF_LIFE_MS);
+        drawnLevels[pick] = easeHeard(
+          drawnLevels[pick] ?? heard,
+          heard,
+          elapsedMs,
+        );
       }
       /**
        * Brightness from the line’s own position, not from the engagement.
@@ -682,9 +670,7 @@ const DspEqGraph = ({
          * between, which is the honest picture and the only way the feature is
          * visible at all when nothing is playing.
          */
-        const hasDynamic = liveEq.bands.some(
-          (one) => one.enabled && one.dynamic && one.gainDb !== 0,
-        );
+        const hasDynamic = hasDynamicBand(liveEq);
 
         if (plotTotal.length !== steps + 1) {
           plotTotal = new Float64Array(steps + 1);
@@ -972,12 +958,8 @@ const DspEqGraph = ({
           // Enough to read as texture on the line, and no more. A first attempt
           // at twice this was a separate scribble beside the curve rather than a
           // property of it. In the curve's own colours: an orange pass read as a
-          // second, unrelated trace. Where nothing drives, the line is still:
-          // the grain eases in over the first twentieth of a drive.
-          const grain = plotHz.map((hz) => {
-            const amount = driveGrainAt(liveEq, hz);
-            return amount > 0 ? Math.min(1, amount * 20) + amount * 2.5 : 0;
-          });
+          // second, unrelated trace.
+          const grain = plotHz.map((hz) => grainDepthAt(liveEq, hz));
           [
             {
               phase: 0.6,

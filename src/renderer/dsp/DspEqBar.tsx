@@ -34,6 +34,7 @@ import { rackTrebleNeedsEngineUpdate } from '../../common/dsp/rackTreble';
 import { TREBLE_DESIGNS, TTrebleDesign } from '../../common/filterDesign';
 import { TranslationKey } from '../../common/i18n/en';
 import { pickedControl } from '../device/deviceDial';
+import DeviceNotice from '../device/DeviceNotice';
 import { DeviceHand } from '../device/deviceStage';
 import { useTranslation } from '../utils/I18nContext';
 import MenuIcon from '../icons/MenuIcon';
@@ -41,7 +42,6 @@ import Chevron from '../icons/Chevron';
 import VoicingIcon from '../icons/VoicingIcon';
 import AnchoredMenu, { isInsideAnchoredMenu } from '../widgets/AnchoredMenu';
 import RichPick from '../widgets/RichPick';
-import SegmentedControl from '../widgets/SegmentedControl';
 import { eqPresetEntries, eqPresetGroupLabel } from './presetPickEntries';
 import { useDspPresetScope } from './presetScope';
 import DspPresetImportDialog from './DspPresetImportDialog';
@@ -49,6 +49,7 @@ import ImportEarsPick from '../eq/ImportEarsPick';
 import { withImportedEars, type TImportEars } from '../../common/bandEars';
 import DspBarIcon from './DspBarIcon';
 import DspPresetSaveDialog from './DspPresetSaveDialog';
+import StageChoice from './StageChoice';
 import useRackTreble from './useRackTreble';
 import { fromPresetFile, toPresetFile } from '../../common/dsp/presetFile';
 import { exportEqPreset } from '../utils/equalizerApi';
@@ -459,31 +460,35 @@ const DspEqBar = ({ eq, sampleRate, onChange, onCommit }: IDspEqBarProps) => {
               {t('dsp.eqSave.save')}
             </button>
           </DeviceHand>
-          <button
-            type="button"
-            className="button small subtle dsp-eq-share"
-            title={t('dsp.eqShare.hint')}
-            onClick={handleShare}
-            disabled={isSharing}
-          >
-            <DspBarIcon name="share" />
-            {t('dsp.eqShare.share')}
-          </button>
+          <DeviceHand id="preset.share">
+            <button
+              type="button"
+              className="button small subtle dsp-eq-share"
+              title={t('dsp.eqShare.hint')}
+              onClick={handleShare}
+              disabled={isSharing}
+            >
+              <DspBarIcon name="share" />
+              {t('dsp.eqShare.share')}
+            </button>
+          </DeviceHand>
           {/* The other half of the same door as the button above it: one takes
             a rack out as a file and this brings one in, and it reads either a
             shared preset or a published APO curve. */}
-          <button
-            type="button"
-            className="button small subtle"
-            title={t('dsp.eqPreset.import')}
-            onClick={() => {
-              setNotice('');
-              setIsImporting(true);
-            }}
-          >
-            <DspBarIcon name="import" />
-            {t('dsp.eqPreset.import')}
-          </button>
+          <DeviceHand id="preset.import">
+            <button
+              type="button"
+              className="button small subtle"
+              title={t('dsp.eqPreset.import')}
+              onClick={() => {
+                setNotice('');
+                setIsImporting(true);
+              }}
+            >
+              <DspBarIcon name="import" />
+              {t('dsp.eqPreset.import')}
+            </button>
+          </DeviceHand>
           {/* Only for a saved one: there is nothing to delete about a factory
             curve, and a button that is present but refuses is worse than one
             that is not there. */}
@@ -504,49 +509,51 @@ const DspEqBar = ({ eq, sampleRate, onChange, onCommit }: IDspEqBarProps) => {
           picker that names the active layout and puts every alternative in an
           anchored menu. Reusing its classes keeps the same control looking and
           behaving the same in both equalizers. */}
-        <span
-          className={`dsp-eq-rack eq-mode is-subtle quick-layouts${
-            isRackMenuOpen ? ' is-open' : ''
-          }`}
-          ref={rackMenuHolder}
-        >
-          <button
-            type="button"
-            className="button small subtle eq-mode__main quick-layouts__trigger"
-            aria-label={t('dsp.eq.rack')}
-            aria-expanded={isRackMenuOpen}
-            aria-haspopup="menu"
-            onClick={() => setIsRackMenuOpen((wasOpen) => !wasOpen)}
+        <DeviceHand id="bands.count">
+          <span
+            className={`dsp-eq-rack eq-mode is-subtle quick-layouts${
+              isRackMenuOpen ? ' is-open' : ''
+            }`}
+            ref={rackMenuHolder}
           >
-            <MenuIcon name="layout" className="eq-toolbar__icon" />
-            {t('eq.bandCount', { count: eq.bands.length })}
-            <Chevron />
-          </button>
-          <AnchoredMenu
-            anchor={rackMenuHolder.current}
-            isOpen={isRackMenuOpen}
-            className="eq-mode__menu quick-layouts__menu"
-            ariaLabel={t('dsp.eq.rack')}
-          >
-            {rackOptions
-              .filter((size) => Number(size) !== eq.bands.length)
-              .map((size) => (
-                <button
-                  key={`${size}-band`}
-                  type="button"
-                  onClick={() => {
-                    applyRack(size);
-                    setIsRackMenuOpen(false);
-                  }}
-                >
-                  <MenuIcon name="layout" className="eq-toolbar__icon" />
-                  <span className="eq-mode__menu-name">
-                    {t('eq.bandCount', { count: Number(size) })}
-                  </span>
-                </button>
-              ))}
-          </AnchoredMenu>
-        </span>
+            <button
+              type="button"
+              className="button small subtle eq-mode__main quick-layouts__trigger"
+              aria-label={t('dsp.eq.rack')}
+              aria-expanded={isRackMenuOpen}
+              aria-haspopup="menu"
+              onClick={() => setIsRackMenuOpen((wasOpen) => !wasOpen)}
+            >
+              <MenuIcon name="layout" className="eq-toolbar__icon" />
+              {t('eq.bandCount', { count: eq.bands.length })}
+              <Chevron />
+            </button>
+            <AnchoredMenu
+              anchor={rackMenuHolder.current}
+              isOpen={isRackMenuOpen}
+              className="eq-mode__menu quick-layouts__menu"
+              ariaLabel={t('dsp.eq.rack')}
+            >
+              {rackOptions
+                .filter((size) => Number(size) !== eq.bands.length)
+                .map((size) => (
+                  <button
+                    key={`${size}-band`}
+                    type="button"
+                    onClick={() => {
+                      applyRack(size);
+                      setIsRackMenuOpen(false);
+                    }}
+                  >
+                    <MenuIcon name="layout" className="eq-toolbar__icon" />
+                    <span className="eq-mode__menu-name">
+                      {t('eq.bandCount', { count: Number(size) })}
+                    </span>
+                  </button>
+                ))}
+            </AnchoredMenu>
+          </span>
+        </DeviceHand>
       </div>
 
       {/* One centred settings row, separate from the preset actions above. A
@@ -561,48 +568,40 @@ const DspEqBar = ({ eq, sampleRate, onChange, onCommit }: IDspEqBarProps) => {
           {/* The same curve through different machinery. First of the settings row
           because the character decides how every dial below is rendered rather
           than what it is set to. */}
-          <div className="dsp-eq-preset">
-            <span className="dsp-eq-preset-label">
-              {t('dsp.eqModel.label')}
-            </span>
-            <SegmentedControl
-              name={t('dsp.eqModel.label')}
-              value={eq.model}
-              options={EQ_MODELS.map((model) => ({
-                value: model,
-                label: t(`dsp.eqModel.${model}` as TranslationKey),
-              }))}
-              onChange={(next: string) => {
-                onChange(eqEdited(eq, { model: next as TEqModel }));
-                onCommit();
-              }}
-            />
-          </div>
+          <StageChoice
+            id="choice.model"
+            name={t('dsp.eqModel.label')}
+            value={eq.model}
+            options={EQ_MODELS.map((model) => ({
+              value: model,
+              label: t(`dsp.eqModel.${model}` as TranslationKey),
+            }))}
+            onChange={(next: string) => {
+              onChange(eqEdited(eq, { model: next as TEqModel }));
+              onCommit();
+            }}
+          />
 
           {/* Orthogonal to both of the others, which is why it is its own control
           rather than a third engine: it is the same topology given room. */}
-          <div className="dsp-eq-preset">
-            <span className="dsp-eq-preset-label">
-              {t('dsp.eqOversample.label')}
-            </span>
-            <SegmentedControl
-              name={t('dsp.eqOversample.label')}
-              value={String(eq.oversample)}
-              // Nothing to offer linear phase, and saying so is better than leaving
-              // a live control that does nothing: oversampling exists to move a
-              // band away from where the bilinear transform squeezes it, and an FIR
-              // built from an impulse response has no bilinear transform in it.
-              isDisabled={eq.phase === 'linear'}
-              options={OVERSAMPLE_FACTORS.map((factor) => ({
-                value: String(factor),
-                label: factor === 1 ? t('dsp.eqOversample.off') : `${factor}x`,
-              }))}
-              onChange={(next: string) => {
-                onChange(eqEdited(eq, { oversample: Number(next) }));
-                onCommit();
-              }}
-            />
-          </div>
+          <StageChoice
+            id="choice.oversample"
+            name={t('dsp.eqOversample.label')}
+            value={String(eq.oversample)}
+            // Nothing to offer linear phase, and saying so is better than leaving
+            // a live control that does nothing: oversampling exists to move a
+            // band away from where the bilinear transform squeezes it, and an FIR
+            // built from an impulse response has no bilinear transform in it.
+            isDisabled={eq.phase === 'linear'}
+            options={OVERSAMPLE_FACTORS.map((factor) => ({
+              value: String(factor),
+              label: factor === 1 ? t('dsp.eqOversample.off') : `${factor}x`,
+            }))}
+            onChange={(next: string) => {
+              onChange(eqEdited(eq, { oversample: Number(next) }));
+              onCommit();
+            }}
+          />
 
           {/* Beside oversampling, which answers the same squeeze near Nyquist by
           running faster; this answers it with a band designed to meet the
@@ -610,109 +609,97 @@ const DspEqBar = ({ eq, sampleRate, onChange, onCommit }: IDspEqBarProps) => {
           the main EQ's Treble row is, so it leaves the preset's name alone
           and no preset changes it. Live in linear phase too: the kernel is
           built from these bands. */}
-          <div className="dsp-eq-preset">
-            <span className="dsp-eq-preset-label">{t('eq.mode.treble')}</span>
-            <SegmentedControl
-              name={t('eq.mode.treble')}
-              value={eq.treble}
-              isDisabled={trebleNeedsEngine}
-              options={TREBLE_DESIGNS.map((design) => ({
-                value: design,
-                label: t(
-                  design === 'precise' ? 'eq.mode.precise' : 'eq.mode.classic',
-                ),
-                title: t(
-                  (trebleNeedsEngine && 'eq.mode.trebleUpdate') ||
-                    (design === 'precise'
-                      ? 'dsp.eqTreble.preciseHint'
-                      : 'eq.mode.trebleEqClassic'),
-                ),
-              }))}
-              onChange={(next: string) => {
-                onChange({ ...eq, treble: next as TTrebleDesign });
-                onCommit();
-              }}
-            />
-          </div>
+          <StageChoice
+            id="choice.treble"
+            name={t('eq.mode.treble')}
+            value={eq.treble}
+            isDisabled={trebleNeedsEngine}
+            options={TREBLE_DESIGNS.map((design) => ({
+              value: design,
+              label: t(
+                design === 'precise' ? 'eq.mode.precise' : 'eq.mode.classic',
+              ),
+              title: t(
+                (trebleNeedsEngine && 'eq.mode.trebleUpdate') ||
+                  (design === 'precise'
+                    ? 'dsp.eqTreble.preciseHint'
+                    : 'eq.mode.trebleEqClassic'),
+              ),
+            }))}
+            onChange={(next: string) => {
+              onChange({ ...eq, treble: next as TTrebleDesign });
+              onCommit();
+            }}
+          />
         </div>
         <div className="dsp-eq-settings-group">
           {/* Which part of the image the bands act on. Mid and side are the one
           thing a stereo equaliser cannot do at all. */}
-          <div className="dsp-eq-preset">
-            <span className="dsp-eq-preset-label">
-              {t('dsp.eqStereo.label')}
-            </span>
-            <SegmentedControl
-              name={t('dsp.eqStereo.label')}
-              value={eq.stereo}
-              options={EQ_STEREO_MODES.map((mode) => ({
-                value: mode,
-                label: t(`dsp.eqStereo.${mode}` as TranslationKey),
-              }))}
-              onChange={(next: string) => {
-                onChange(eqEdited(eq, { stereo: next as TEqStereo }));
-                onCommit();
-              }}
-            />
-          </div>
+          <StageChoice
+            id="choice.stereo"
+            name={t('dsp.eqStereo.label')}
+            value={eq.stereo}
+            options={EQ_STEREO_MODES.map((mode) => ({
+              value: mode,
+              label: t(`dsp.eqStereo.${mode}` as TranslationKey),
+            }))}
+            onChange={(next: string) => {
+              onChange(eqEdited(eq, { stereo: next as TEqStereo }));
+              onCommit();
+            }}
+          />
 
           {/* A different question from the character: not what shape each band is,
           but how the bands are put against the audio. */}
-          <div className="dsp-eq-preset">
-            <span className="dsp-eq-preset-label">
-              {t('dsp.eqEngine.label')}
-            </span>
-            <SegmentedControl
-              name={t('dsp.eqEngine.label')}
-              value={eq.engine}
-              options={EQ_ENGINES.map((engine) => ({
-                value: engine,
-                label: t(`dsp.eqEngine.${engine}` as TranslationKey),
-              }))}
-              onChange={(next: string) => {
-                onChange(eqEdited(eq, { engine: next as TEqEngine }));
-                onCommit();
-              }}
-            />
-          </div>
+          <StageChoice
+            id="choice.engine"
+            name={t('dsp.eqEngine.label')}
+            value={eq.engine}
+            options={EQ_ENGINES.map((engine) => ({
+              value: engine,
+              label: t(`dsp.eqEngine.${engine}` as TranslationKey),
+            }))}
+            onChange={(next: string) => {
+              onChange(eqEdited(eq, { engine: next as TEqEngine }));
+              onCommit();
+            }}
+          />
 
           {/* Beside the engine, because the two answer the same question at
           different depths: one is how the bands are put against the audio, this
           is whether they are allowed to shift its phase at all. */}
-          <div className="dsp-eq-preset">
-            <span className="dsp-eq-preset-label">
-              {t('dsp.eqPhase.label')}
-            </span>
-            <SegmentedControl
-              name={t('dsp.eqPhase.label')}
-              value={eq.phase}
-              options={EQ_PHASE_MODES.map((phase) => ({
-                value: phase,
-                label: t(`dsp.eqPhase.${phase}` as TranslationKey),
-                // The latency moved into the tooltip when this stopped being a
-                // dropdown: "Lineal (+181 ms)" is twice the width of every other
-                // segment on the row, and a row of segments that are not the same
-                // size stops reading as one control.
-                title:
-                  phase === 'linear'
-                    ? t('dsp.eqPhase.linearLatency', {
-                        ms: linearPhaseLatencyMs(sampleRate),
-                      })
-                    : undefined,
-              }))}
-              onChange={(next: string) => {
-                onChange(eqEdited(eq, { phase: next as TEqPhase }));
-                onCommit();
-              }}
-            />
-          </div>
+          <StageChoice
+            id="choice.phase"
+            name={t('dsp.eqPhase.label')}
+            value={eq.phase}
+            options={EQ_PHASE_MODES.map((phase) => ({
+              value: phase,
+              label: t(`dsp.eqPhase.${phase}` as TranslationKey),
+              // The latency moved into the tooltip when this stopped being a
+              // dropdown: "Lineal (+181 ms)" is twice the width of every other
+              // segment on the row, and a row of segments that are not the same
+              // size stops reading as one control.
+              title:
+                phase === 'linear'
+                  ? t('dsp.eqPhase.linearLatency', {
+                      ms: linearPhaseLatencyMs(sampleRate),
+                    })
+                  : undefined,
+            }))}
+            onChange={(next: string) => {
+              onChange(eqEdited(eq, { phase: next as TEqPhase }));
+              onCommit();
+            }}
+          />
         </div>
       </div>
 
       {notice !== '' && (
-        <p className="dsp-eq-notice" role="status">
-          {notice}
-        </p>
+        <DeviceNotice>
+          <p className="dsp-eq-notice" role="status">
+            {notice}
+          </p>
+        </DeviceNotice>
       )}
 
       {isImporting && (

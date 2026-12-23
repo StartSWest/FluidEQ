@@ -15,6 +15,7 @@ interface IStageChoiceProps {
   name: string;
   value: string;
   options: readonly ISegmentedOption[];
+  isDisabled?: boolean;
   onChange: (next: string) => void;
 }
 
@@ -28,6 +29,7 @@ const StageChoice = ({
   name,
   value,
   options,
+  isDisabled = false,
   onChange,
 }: IStageChoiceProps) => (
   <div className="dsp-eq-preset">
@@ -36,6 +38,7 @@ const StageChoice = ({
       name={name}
       value={value}
       options={options}
+      isDisabled={isDisabled}
       onChange={onChange}
     />
     <DeviceChoice
@@ -43,6 +46,7 @@ const StageChoice = ({
       name={name}
       value={value}
       options={options}
+      isDisabled={isDisabled}
       onChange={onChange}
     />
   </div>

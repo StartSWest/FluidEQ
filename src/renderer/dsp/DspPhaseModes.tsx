@@ -5,6 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { TranslationKey } from '../../common/i18n/en';
+import { DeviceHand, useDeviceControl } from '../device/deviceStage';
 import { useTranslation } from '../utils/I18nContext';
 import { TPhaseView } from './store';
 
@@ -44,26 +45,28 @@ interface IDspPhaseModesProps {
 
 const DspPhaseModes = ({ view, onChange }: IDspPhaseModesProps) => {
   const { t } = useTranslation();
+  useDeviceControl('phase.view', { value: view });
 
   return (
     <div className="dsp-phase-modes" role="radiogroup">
       {VIEWS.map((entry) => (
-        <button
-          key={entry.view}
-          type="button"
-          role="radio"
-          aria-checked={entry.view === view}
-          aria-label={t(entry.key)}
-          title={t(entry.key)}
-          className={`dsp-phase-mode${
-            entry.view === view ? ' is-selected' : ''
-          }`}
-          onClick={() => onChange(entry.view)}
-        >
-          <svg viewBox="0 0 16 16" aria-hidden="true">
-            <path d={entry.path} />
-          </svg>
-        </button>
+        <DeviceHand key={entry.view} id={`phase.view=${entry.view}`}>
+          <button
+            type="button"
+            role="radio"
+            aria-checked={entry.view === view}
+            aria-label={t(entry.key)}
+            title={t(entry.key)}
+            className={`dsp-phase-mode${
+              entry.view === view ? ' is-selected' : ''
+            }`}
+            onClick={() => onChange(entry.view)}
+          >
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path d={entry.path} />
+            </svg>
+          </button>
+        </DeviceHand>
       ))}
     </div>
   );

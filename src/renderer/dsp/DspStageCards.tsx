@@ -5,6 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { IDspSettings } from '../../common/dsp/chain';
+import { DeviceHand } from '../device/deviceStage';
 import { useTranslation } from '../utils/I18nContext';
 import Switch from '../widgets/Switch';
 import DspBassForgeCard from './DspBassForgeCard';
@@ -179,16 +180,21 @@ const DspStageCards = ({
               >
                 {t('dsp.eq.isolate')}
               </span>
-              <Switch
-                id="dsp-eq-isolate"
-                isOn={eq.isolate}
-                isDisabled={!eq.enabled}
-                handleToggle={() => {
-                  onPatch({ eq: { ...eq, isolate: !eq.isolate } });
-                  onCommit();
-                }}
-                ariaLabel={t('dsp.eq.isolate')}
-              />
+              <DeviceHand
+                id="stage.isolate"
+                control={{ value: eq.isolate, text: { off: !eq.enabled } }}
+              >
+                <Switch
+                  id="dsp-eq-isolate"
+                  isOn={eq.isolate}
+                  isDisabled={!eq.enabled}
+                  handleToggle={() => {
+                    onPatch({ eq: { ...eq, isolate: !eq.isolate } });
+                    onCommit();
+                  }}
+                  ariaLabel={t('dsp.eq.isolate')}
+                />
+              </DeviceHand>
             </div>
           }
           toolbar={
