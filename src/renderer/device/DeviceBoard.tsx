@@ -26,6 +26,12 @@ interface IDeviceBoardProps {
   piece: IDevicePiece;
   isOn: boolean;
   fit?: IDeviceFit;
+  /**
+   * Music is passing, for a piece that does not live by the DSP rack's
+   * readings: the wave and the EQ's sliders are lit by the capture, with the
+   * rack off and under Equalizer APO alike.
+   */
+  isSounding?: boolean;
   /** The piece could not be played: the page shows FluidEQ's own instead. */
   onFailed: (message: string) => void;
 }
@@ -48,6 +54,7 @@ const DeviceBoard = ({
   piece,
   isOn,
   fit = pageFit,
+  isSounding = false,
   onFailed,
 }: IDeviceBoardProps) => {
   const { t, locale } = useTranslation();
@@ -60,6 +67,8 @@ const DeviceBoard = ({
   const hasRoom = room.width > 0 && room.height > 0;
   // The lengths it is drawn to: a change of one is a change of its places.
   const sizeKey = JSON.stringify(fit.size(room));
+  const sounding = useRef(isSounding);
+  const wake = useRef<() => void>(undefined);
   const failed = useRef(onFailed);
   failed.current = onFailed;
 
@@ -195,9 +204,12 @@ const DeviceBoard = ({
   useEffect(() => {
     let seconds = 0;
     let before = 0;
-    const loop = startGraphLoop(() => {
+    const loop = startGraphLoop(({ schedule }) => {
       const now = performance.now();
-      const playing = readDspAnalysisLive();
+      const playing = readDspAnalysisLive() || sounding.current;
+      if (sounding.current) {
+        schedule();
+      }
       if (playing && before > 0) {
         seconds += Math.min(0.1, (now - before) / 1000);
       }
@@ -208,8 +220,18 @@ const DeviceBoard = ({
         r: desk.reader?.(now, playing) ?? {},
       });
     });
-    return () => loop.stop();
+    wake.current = loop.schedule;
+    return () => {
+      wake.current = undefined;
+      loop.stop();
+    };
   }, [desk, piece]);
+
+  // Both ways: it starts the frames, and asks for the one that sets it to rest.
+  useEffect(() => {
+    sounding.current = isSounding;
+    wake.current?.();
+  }, [isSounding]);
 
   return (
     <div

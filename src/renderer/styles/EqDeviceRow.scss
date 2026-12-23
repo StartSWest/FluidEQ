@@ -1,0 +1,129 @@
+@use 'buttonFaces' as *;
+
+/*
+ * The EQ page's sliders over a theme's drawing of them (`EqDeviceRow.tsx`).
+ * Every band is the page's own, unseen, as wide as its share of the drawing
+ * and as high as the row: its slider's throw is the drawn one's to the pixel,
+ * so the drawn grip is where the hand takes it. The numbers are the drawing's
+ * units; `--hand-unit` is how many pixels one is (`DeviceBoard.tsx`).
+ */
+
+/* The drawing fills the row, its scale among the rest: no column for one. */
+.main-content.is-device {
+  grid-template-columns: minmax(0, 1fr);
+
+  > .bands-rail {
+    grid-column: 1;
+  }
+
+  /* As high as the rail, whichever way its page lines things up in it. */
+  .bands-rail__viewport {
+    align-self: stretch;
+    overflow-y: hidden;
+  }
+}
+
+/* Switched off, the device puts its own lamps out: not dimmed on top. */
+.main-content.is-device.is-eq-bypassed > .bands-rail {
+  opacity: 1;
+}
+
+/*
+ * The room the drawing is given, which is the rail's and never the drawing's
+ * own: a row of more bands than fit is longer, and the rail scrolls.
+ */
+.eq-device-room {
+  position: relative;
+  width: 100%;
+  height: 100%;
+
+  > .device-board {
+    max-width: none;
+  }
+}
+
+.eq-device-row {
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+}
+
+.eq-device-band {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--band-x) * var(--hand-unit));
+  width: calc(var(--band-w) * var(--hand-unit));
+
+  /* The keyboard's place, on the drawing. */
+  &:has(input:focus-visible) {
+    @include focus-outline(-1px);
+
+    border-radius: 6px;
+  }
+
+  > .bandWrapper {
+    position: absolute;
+    inset: 0;
+    padding: 0;
+    border: 0;
+    opacity: 0;
+  }
+
+  .band,
+  .slider {
+    position: static;
+    display: block;
+  }
+
+  .band-frequency-caption {
+    position: absolute;
+    top: calc(var(--name-y) * var(--hand-unit));
+    left: 0;
+    width: 100%;
+    height: calc(var(--name-h) * var(--hand-unit));
+  }
+
+  /* Drawn, and no hand's. */
+  .band-ear,
+  .band-gain-caption,
+  .range .arrow-up,
+  .range .arrow-down {
+    display: none;
+  }
+
+  .range {
+    position: absolute;
+    top: calc(var(--throw-y) * var(--hand-unit) - 4px);
+    left: 0;
+    width: 100%;
+    gap: 0;
+  }
+
+  .range__rail,
+  input[type='range'] {
+    --range-length: calc(var(--throw-h) * var(--hand-unit));
+    --range-thumb: calc(var(--grip) * var(--hand-unit));
+    --handle-across: calc(var(--grip-across) * var(--hand-unit));
+  }
+}
+
+/* The grip is held as wide as it is drawn, whichever handle the menu chose. */
+.eq-device-row .eq-device-band input[type='range']::-webkit-slider-thumb {
+  height: var(--handle-across);
+  margin-top: calc((8px - var(--handle-across)) / 2);
+  transform: none;
+}
+
+.eq-device-tool {
+  position: absolute;
+  top: calc(var(--tool-y) * var(--hand-unit));
+  left: calc(var(--tool-x) * var(--hand-unit));
+  width: calc(var(--tool-w) * var(--hand-unit));
+  height: calc(var(--tool-h) * var(--hand-unit));
+  padding: 0;
+  border: 0;
+  background: none;
+  opacity: 0;
+  cursor: pointer;
+}

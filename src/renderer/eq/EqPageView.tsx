@@ -17,7 +17,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-import { IFilter, MAX_GAIN, MIN_GAIN, MIN_NUM_FILTERS } from 'common/constants';
+import { IFilter, MAX_GAIN, MIN_GAIN } from 'common/constants';
 import { CSSProperties, type ReactElement } from 'react';
 import { createPortal } from 'react-dom';
 import Spinner from '../icons/Spinner';
@@ -26,7 +26,9 @@ import OutputEditingNotice from '../OutputEditingNotice';
 import BandLevels from '../components/BandLevels';
 import { attachRail } from './bandsRail';
 import OverflowArrow from '../components/OverflowArrow';
-import FrequencyBand from '../components/FrequencyBand';
+import { useWornDevice } from '../device/wornDevices';
+import { EqBandColumn, EqBandRow } from './EqBandRow';
+import EqDeviceRow, { EQ_DEVICE } from './EqDeviceRow';
 import { EQ_SCALE_MARKS, eqScaleLabel, eqScaleMarkClass } from './eqScaleMarks';
 import { type TEqPageBands } from './useEqPageBands';
 import { type TEqPageActions } from './useEqPageActions';
@@ -82,25 +84,13 @@ const EqPageView = ({ bands, actions, tab, row }: TEqPageViewProps) => {
     filters,
     isLoading,
     selectedFilterIds,
-    hoveredFilterId,
     frequencySortedFilters,
     density,
     bandsElement,
-    attachBands,
     canScrollBands,
     isPlaced,
-    selectionBox,
-    handleBandGainChange,
-    handleBandGainPreview,
-    handleBandSelect,
-    handleBandQualityWheel,
-    handleBandHover,
   } = bands;
   const {
-    handleBandsPointerDown,
-    handleBandsPointerMove,
-    finishBandSelection,
-    handleBandFrequencyReset,
     addFilterBeside,
     setFiltersEnabled,
     setFiltersChannel,
@@ -115,6 +105,9 @@ const EqPageView = ({ bands, actions, tab, row }: TEqPageViewProps) => {
   // quiet, and the first press on them switches it back on (`useLayerWake`).
   const eqWake = useLayerWake('eq');
   const isEqOff = eqWake.isOff;
+  // The worn theme's own sliders, where it brings some: the picture is its,
+  // the bands under the hand the page's (`EqDeviceRow`).
+  const piece = useWornDevice('theme', EQ_DEVICE);
   // The bands the menu acts on: the whole selection when the clicked band is
   // in it, otherwise just the clicked band.
   let bandMenuFilters: IFilter[] = [];
@@ -172,7 +165,7 @@ const EqPageView = ({ bands, actions, tab, row }: TEqPageViewProps) => {
           aria-labelledby={eqLayerTabId('bands')}
           className={`main-content main-content--${density}${
             isEqOff ? ' is-eq-bypassed' : ''
-          }${isPlaced ? ' is-placed' : ''}`}
+          }${isPlaced ? ' is-placed' : ''}${piece ? ' is-device' : ''}`}
         >
           {/* The band popover against its slider, while Shift holds it
               (`bandPopover.ts`), first in the panel so the keyboard reaches
@@ -188,7 +181,7 @@ const EqPageView = ({ bands, actions, tab, row }: TEqPageViewProps) => {
             their frequencies overprinted on one another, and nothing anybody
             could aim at. Each band keeps a floor of its own instead and the
             row runs past the edge, which is a thing you can scroll. */}
-          <BandLevels row={bandsElement} />
+          {!piece && <BandLevels row={bandsElement} />}
           {/* With the EQ layer off its bands edit nothing, by pointer, key
             or wheel: each is spent on switching the layer back on
             (`useLayerWake`), where the stylesheet alone left every slider a
@@ -215,65 +208,32 @@ const EqPageView = ({ bands, actions, tab, row }: TEqPageViewProps) => {
               ref={canScrollBands.ref}
               onScroll={canScrollBands.onScroll}
             >
-              <div
-                ref={attachBands}
-                className={`bands bands--${density}${
-                  isPlaced ? ' is-placed' : ''
-                }`}
-                onPointerDown={handleBandsPointerDown}
-                onPointerMove={handleBandsPointerMove}
-                onPointerUp={finishBandSelection}
-                onPointerCancel={finishBandSelection}
-                style={
-                  {
-                    '--band-count': frequencySortedFilters.length,
-                  } as CSSProperties
-                }
-              >
-                {selectionBox && (
-                  <div
-                    className="bands__selection-box"
-                    style={{
-                      left: Math.min(
-                        selectionBox.startX,
-                        selectionBox.currentX,
-                      ),
-                      top: Math.min(selectionBox.startY, selectionBox.currentY),
-                      width: Math.abs(
-                        selectionBox.currentX - selectionBox.startX,
-                      ),
-                      height: Math.abs(
-                        selectionBox.currentY - selectionBox.startY,
-                      ),
-                    }}
-                  />
-                )}
-                {frequencySortedFilters.map((filter, index) => (
-                  <FrequencyBand
-                    key={filter.id}
-                    filter={filter}
-                    colorProgress={
-                      frequencySortedFilters.length > 1
-                        ? index / (frequencySortedFilters.length - 1)
-                        : 0
-                    }
-                    density={density}
-                    flatLayout
-                    isSelected={selectedFilterIds.includes(filter.id)}
-                    ear={filter.channel}
-                    onSelect={handleBandSelect}
-                    onQualityWheel={handleBandQualityWheel}
-                    isHovered={hoveredFilterId === filter.id}
-                    onHover={handleBandHover}
-                    isMinSliderCount={
-                      frequencySortedFilters.length <= MIN_NUM_FILTERS
-                    }
-                    onGainChange={handleBandGainChange}
-                    onGainPreview={handleBandGainPreview}
-                    onResetFrequency={handleBandFrequencyReset}
-                  />
-                ))}
-              </div>
+              {piece ? (
+                <EqDeviceRow
+                  piece={piece}
+                  isOn={!isEqOff}
+                  bands={bands}
+                  actions={actions}
+                />
+              ) : (
+                <EqBandRow
+                  bands={bands}
+                  actions={actions}
+                  className={`bands bands--${density}${
+                    isPlaced ? ' is-placed' : ''
+                  }`}
+                >
+                  {frequencySortedFilters.map((filter, index) => (
+                    <EqBandColumn
+                      key={filter.id}
+                      bands={bands}
+                      actions={actions}
+                      filter={filter}
+                      index={index}
+                    />
+                  ))}
+                </EqBandRow>
+              )}
             </div>
             {!isPlaced && canScrollBands.canScrollForward && (
               <OverflowArrow
@@ -288,21 +248,23 @@ const EqPageView = ({ bands, actions, tab, row }: TEqPageViewProps) => {
             placed against the first band's own travel (`.eq-scale`), and a
             box can only be placed on one laid out before it. The grid still
             puts it in the first column. */}
-          <div className="eq-scale" aria-hidden="true">
-            {EQ_SCALE_MARKS.map((gain) => (
-              <span
-                key={gain}
-                className={`eq-scale__mark${eqScaleMarkClass(gain)}`}
-                style={
-                  {
-                    '--at': (MAX_GAIN - gain) / (MAX_GAIN - MIN_GAIN),
-                  } as CSSProperties
-                }
-              >
-                {eqScaleLabel(gain)}
-              </span>
-            ))}
-          </div>
+          {!piece && (
+            <div className="eq-scale" aria-hidden="true">
+              {EQ_SCALE_MARKS.map((gain) => (
+                <span
+                  key={gain}
+                  className={`eq-scale__mark${eqScaleMarkClass(gain)}`}
+                  style={
+                    {
+                      '--at': (MAX_GAIN - gain) / (MAX_GAIN - MIN_GAIN),
+                    } as CSSProperties
+                  }
+                >
+                  {eqScaleLabel(gain)}
+                </span>
+              ))}
+            </div>
+          )}
         </div>
       )}
       {tab === 'preset' && (

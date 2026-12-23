@@ -14,6 +14,8 @@ import { DeviceDeskProvider } from './deviceStage';
 interface IDevicePanelProps {
   piece: IDevicePiece;
   fit?: IDeviceFit;
+  /** @see DeviceBoard */
+  isSounding?: boolean;
   isOn: boolean;
   onFailed: (why: string) => void;
   /**
@@ -28,6 +30,7 @@ interface IDevicePanelProps {
 const DevicePanel = ({
   piece,
   fit,
+  isSounding,
   isOn,
   onFailed,
   children,
@@ -40,6 +43,7 @@ const DevicePanel = ({
         desk={desk.desk}
         piece={piece}
         fit={fit}
+        isSounding={isSounding}
         isOn={isOn}
         onFailed={onFailed}
       />

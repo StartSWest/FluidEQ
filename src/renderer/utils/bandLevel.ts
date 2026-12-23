@@ -5,6 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { MAX_GAIN, MIN_GAIN } from 'common/constants';
+import { getEaseFactor } from '../../common/smoothing';
 import { GRAPH_ANALYZER_RANGE_DB } from '../graph/liveGraphBand';
 
 /** The dB each unit of the graph's analyser stands for (`writeGraphPoints`). */
@@ -94,3 +95,29 @@ export const getBandLevel = (
   graphPoints: readonly { x: number; y: number }[],
   frequency: number,
 ) => stepBandLevel(getBandLevelExact(graphPoints, frequency));
+
+/**
+ * How fast a band's light follows its music: quick up, so a beat still lands
+ * on its band, and slow down, so the light settles back instead of snapping
+ * off (Ivan, 2026-12-14: "make sure in all cases the meters that showcase
+ * the music inside the sliders to be more soft smooth less blinky so it
+ * doesn't cause eye strain"). A band's slice swings fifteen to twenty dB from
+ * one frame to the next, and written straight, a third to a
+ * half of its light came and went thirty times a second. Half-lives, as a
+ * meter's needle moves: half the way up in 60 ms, half the way down in
+ * 380. Eased in JavaScript, still written in `LEVEL_STEPS`, so the work
+ * stays the stepped writes it was; a CSS fade between them cost the page a
+ * fifth of its main thread (`RangeInput.scss`).
+ */
+const RISE_MS = 60;
+const FALL_MS = 380;
+
+/** A band's light `elapsedMs` later, on its way to `target`. */
+export const easeBandLevel = (
+  shown: number,
+  target: number,
+  elapsedMs: number,
+) =>
+  shown +
+  (target - shown) *
+    getEaseFactor(elapsedMs, target > shown ? RISE_MS : FALL_MS);
