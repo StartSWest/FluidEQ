@@ -230,8 +230,10 @@ it under the terms of the GNU General Public License version 3 or later.
 
   // While a name is typed it has the row: beside "Edit sound" the field was
   // 99px and cut "Untitled profile 1" at both ends. The rename closes on any
-  // click outside it, so nothing hidden here is out of reach.
-  &:has(> .output-profile-rename) > :not(.output-profile-rename) {
+  // click outside it, so nothing hidden here is out of reach. What it hides
+  // is named, and not whatever is not the rename (`.erb/scripts/hasSubjects.ts`).
+  &:has(> .output-profile-rename)
+    > :is(.extra-outputs__separator, .output-edit-button) {
     display: none;
   }
 }

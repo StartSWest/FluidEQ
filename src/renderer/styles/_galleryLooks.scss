@@ -191,7 +191,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
     grid-column: 2;
   }
 
-  > :not(.look-chip, .look-card__key) {
+  // By its name, and not as whatever is neither of the two
+  // (`.erb/scripts/hasSubjects.ts`).
+  > .look-price {
     grid-row: 2;
     grid-column: 1;
     min-width: 0;
