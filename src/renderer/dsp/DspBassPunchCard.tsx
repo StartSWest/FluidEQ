@@ -4,7 +4,11 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
+import { useRef } from 'react';
 import { DSP_DEFAULTS, IBassPunchSettings } from '../../common/dsp/chain';
+import DevicePicture from '../device/DevicePicture';
+import { DeviceHand } from '../device/deviceStage';
+import startBassPunchReader from '../device/readers/bassPunch';
 import { useTranslation } from '../utils/I18nContext';
 import DspBassPunchBar from './DspBassPunchBar';
 import DspBassPunchGraph from './DspBassPunchGraph';
@@ -40,6 +44,9 @@ const DspBassPunchCard = ({
   onToggle,
 }: IDspBassPunchCardProps) => {
   const { t } = useTranslation();
+  // A device's reader is begun once and asks each frame whether the stage runs.
+  const isOn = useRef(bassPunch.enabled);
+  isOn.current = bassPunch.enabled;
 
   /**
    * Any change to the sound makes the result Custom; bypass does not.
@@ -85,20 +92,30 @@ const DspBassPunchCard = ({
           >
             {t('dsp.bassPunch.isolate')}
           </span>
-          <Switch
-            id="dsp-bass-punch-isolate"
-            isOn={bassPunch.isolate}
-            isDisabled={!bassPunch.enabled}
-            handleToggle={() => {
-              onPatch({ ...bassPunch, isolate: !bassPunch.isolate });
-              onCommit();
+          <DeviceHand
+            id="stage.isolate"
+            control={{
+              value: bassPunch.isolate,
+              text: { off: !bassPunch.enabled },
             }}
-            ariaLabel={t('dsp.bassPunch.isolate')}
-          />
+          >
+            <Switch
+              id="dsp-bass-punch-isolate"
+              isOn={bassPunch.isolate}
+              isDisabled={!bassPunch.enabled}
+              handleToggle={() => {
+                onPatch({ ...bassPunch, isolate: !bassPunch.isolate });
+                onCommit();
+              }}
+              ariaLabel={t('dsp.bassPunch.isolate')}
+            />
+          </DeviceHand>
         </div>
       }
     >
-      <DspBassPunchGraph bassPunch={bassPunch} />
+      <DevicePicture read={() => startBassPunchReader(() => isOn.current)}>
+        <DspBassPunchGraph bassPunch={bassPunch} />
+      </DevicePicture>
 
       <div className="dsp-band dsp-bass-punch-controls">
         <div className="dsp-band-dials">

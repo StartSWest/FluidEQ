@@ -7,6 +7,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import { useEffect, useRef } from 'react';
 import { DSP_DEFAULTS, IDimensionSettings } from '../../common/dsp/chain';
 import LiveFigure from '../components/LiveFigure';
+import DevicePicture from '../device/DevicePicture';
+import { useDeviceDrag, useIsDevice } from '../device/deviceStage';
+import startDimensionReader from '../device/readers/dimension';
 import { useTranslation } from '../utils/I18nContext';
 import { Dial, ProcessorCard } from './DspControls';
 import DspDimensionBar from './DspDimensionBar';
@@ -113,6 +116,49 @@ const DimensionGuardMeter = ({ isEnabled }: { isEnabled: boolean }) => {
   );
 };
 
+/** The same reading, which a theme's device draws in its own picture. */
+const DimensionGuard = ({ isEnabled }: { isEnabled: boolean }) =>
+  useIsDevice() ? undefined : <DimensionGuardMeter isEnabled={isEnabled} />;
+
+/** The six settings by the names a device's hands have for them. */
+const PULLED = {
+  'width.low': 'lowWidth',
+  'width.mid': 'midWidth',
+  'width.high': 'highWidth',
+  'split.low': 'lowHz',
+  'split.high': 'highHz',
+  'split.decorrelation': 'decorrelation',
+} as const satisfies Record<string, keyof IDimensionSettings>;
+
+type TPulled = keyof typeof PULLED;
+
+const isPulled = (id: unknown): id is TPulled =>
+  typeof id === 'string' && Object.keys(PULLED).includes(id);
+
+interface IDimensionPullProps {
+  onPatch: (next: Partial<Record<(typeof PULLED)[TPulled], number>>) => void;
+  onCommit: () => void;
+}
+
+/**
+ * The widths and the splits pulled on the picture itself, where a device lets
+ * them be: Chronograph's rows are opened by their blades and made longer by
+ * their ends. The device says which setting is under the hand and its value,
+ * already on the dial's own steps.
+ */
+const DimensionPull = ({ onPatch, onCommit }: IDimensionPullProps) => {
+  useDeviceDrag('field.tail', {
+    onDrag: (value, part) => {
+      const id = (part as { id?: unknown } | null)?.id;
+      if (isPulled(id) && typeof value === 'number') {
+        onPatch({ [PULLED[id]]: value });
+      }
+    },
+    onEnd: onCommit,
+  });
+  return undefined;
+};
+
 /**
  * The Dimension page: the picture first, then the two decisions behind it.
  *
@@ -131,6 +177,10 @@ const DspDimensionCard = ({
 }: IDspDimensionCardProps) => {
   const { t } = useTranslation();
   const sampleRate = useDspSampleRate();
+  // A device's reader is begun once and asked on every frame: it follows the
+  // splits through here.
+  const splits = useRef<IDimensionSettings>(dimension);
+  splits.current = dimension;
 
   /**
    * Any change to the sound makes the result Custom; bypass does not.
@@ -156,7 +206,10 @@ const DspDimensionCard = ({
         />
       }
     >
-      <DspDimensionGraph dimension={dimension} sampleRate={sampleRate} />
+      <DevicePicture read={() => startDimensionReader(() => splits.current)}>
+        <DspDimensionGraph dimension={dimension} sampleRate={sampleRate} />
+      </DevicePicture>
+      <DimensionPull onPatch={patch} onCommit={onCommit} />
 
       <div className="dsp-dimension-controls">
         <div className="dsp-dimension-group">
@@ -261,7 +314,7 @@ const DspDimensionCard = ({
         </div>
       </div>
 
-      <DimensionGuardMeter isEnabled={dimension.enabled} />
+      <DimensionGuard isEnabled={dimension.enabled} />
     </ProcessorCard>
   );
 };
