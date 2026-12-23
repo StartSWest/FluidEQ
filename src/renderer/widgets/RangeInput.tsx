@@ -34,6 +34,7 @@ import '../styles/SliderCaps.scss';
 import { clamp } from '../utils/utils';
 import { getBandColor, type IBandColor } from '../utils/bandColors';
 import { useRainbowStops } from '../utils/rainbowPalette';
+import { DRAG_TRAVEL_PX } from './dialGesture';
 import rangeKeyValue from './rangeKeyValue';
 
 /** How close to 0 a drag has to come, in pixels of the track, to land on it. */
@@ -60,9 +61,11 @@ interface IRangeInputProps {
   ink?: IBandColor;
   /**
    * Taken hold of wherever it is pressed, and moved from there: a press off
-   * the handle never throws the value to the pointer. For the sliders a
-   * theme's device draws (`EqDeviceRow`), whose layout makes the groove as
-   * long as the drawn grip travels.
+   * the handle never throws the value to the pointer, and a slot shorter than
+   * a knob's travel is worked over the knob's, as every slide of a theme's
+   * device is (`dialGesture.ts`). For the sliders a device draws
+   * (`EqDeviceRow`), whose layout makes the groove as long as the drawn grip
+   * travels.
    */
   isRolled?: boolean;
 }
@@ -139,6 +142,13 @@ const RangeInput = ({
     [colorProgress, ink, rainbow],
   );
 
+  /** How far the hand goes for a rolled slider's whole range, in pixels. */
+  const rolledTravel = () =>
+    Math.max(
+      grooveRef.current?.getBoundingClientRect().height ?? 0,
+      DRAG_TRAVEL_PX,
+    );
+
   // A drag lets go of 0 within a few pixels of it, as a fader's centre
   // detent does (Ivan, 2026-09-27: "make slider to snap at 0 db"). Only a
   // drag: an arrow key, the wheel or a typed value can still set 0.3 on
@@ -149,7 +159,9 @@ const RangeInput = ({
     if (!isGestureActive.current || min >= 0 || max <= 0) {
       return candidate;
     }
-    const travel = inputRef.current?.getBoundingClientRect().height ?? 0;
+    const travel = grasp.current
+      ? rolledTravel()
+      : (inputRef.current?.getBoundingClientRect().height ?? 0);
     if (travel <= 0) {
       return candidate;
     }
@@ -204,11 +216,10 @@ const RangeInput = ({
 
   const rollGesture = (event: PointerEvent<HTMLInputElement>) => {
     const held = grasp.current;
-    const travel = grooveRef.current?.getBoundingClientRect().height ?? 0;
-    if (!held || travel <= 0 || event.clientY === held.at) {
+    if (!held || event.clientY === held.at) {
       return;
     }
-    held.value += ((held.at - event.clientY) / travel) * (max - min);
+    held.value += ((held.at - event.clientY) / rolledTravel()) * (max - min);
     held.at = event.clientY;
     moveTo(held.value);
   };

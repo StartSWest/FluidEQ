@@ -110,8 +110,8 @@
 
 /*
  * The groove is the drawn grip's own travel, from its middle at one end to its
- * middle at the other: the hand moves the grip by it, pixel for pixel, from
- * wherever it took hold (`RangeInput`, `isRolled`).
+ * middle at the other: what the hand's travel is measured by, from wherever it
+ * took hold (`RangeInput`, `isRolled`).
  */
 .eq-device-row .eq-device-band .range__groove {
   top: calc(4px + var(--grip) * var(--hand-unit) / 2);

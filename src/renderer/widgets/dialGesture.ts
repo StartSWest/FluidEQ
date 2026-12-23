@@ -23,7 +23,7 @@ import { dialSweep, isProportionalRange, type IDialSweep } from './dialSweep';
  * instead decouples precision from how big the knob is drawn, which is exactly
  * what a real knob does.
  */
-const DRAG_TRAVEL_PX = 280;
+export const DRAG_TRAVEL_PX = 280;
 /**
  * Within this of where the value stands, a press takes hold of a track's
  * grip where it is; further off it brings the grip to the hand, as a press on
