@@ -3,7 +3,7 @@
 import type { IBrowser } from './browser';
 import inTurn from './inTurn';
 import { countersOf } from './readings';
-import { middleOf, press, tab } from './states';
+import { middleOf, press, pressNamed, tab } from './states';
 
 /** What somebody does, and how long the window makes them wait for it. */
 
@@ -22,6 +22,8 @@ export interface IAction {
   name: string;
   /** Where it is done from; the EQ page when absent. */
   on?: string;
+  /** What has to be so first, and is not timed. */
+  ready?: (window: IBrowser) => Promise<void>;
   run: (window: IBrowser) => Promise<void>;
 }
 
@@ -92,7 +94,10 @@ export const ACTIONS: readonly IAction[] = [
   {
     name: 'knob: the DSP page',
     on: 'dsp',
-    run: (window) => drag(window, '.dsp-studio [role="slider"]', 60),
+    // A filter that is off holds its knobs still.
+    ready: (window) =>
+      pressNamed(window, '.dsp-studio button', 'Live leveling'),
+    run: (window) => drag(window, '.dsp-studio .knob:not(.knob--disabled)', 60),
   },
   {
     name: 'preset: another one',
@@ -124,9 +129,10 @@ const goTo = async (window: IBrowser, place: string) => {
 
 export const feel = async (
   window: IBrowser,
-  { on = 'eq', run }: IAction,
+  { on = 'eq', ready, run }: IAction,
 ): Promise<IFelt> => {
   await goTo(window, on);
+  await ready?.(window);
   await window.evaluate('windowCost.arm(), windowCost.startFrames()');
   const before = await countersOf(window);
   await run(window);

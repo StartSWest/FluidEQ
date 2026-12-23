@@ -26,7 +26,7 @@ export const middleOf = async (
     const front = document.elementFromPoint(x, y);
     const over = !front || seen.contains(front) || front.contains(seen)
       ? ''
-      : (front.closest('[role="dialog"], dialog')?.innerText ?? front.className ?? 'something').toString().slice(0, 80);
+      : (front.closest('[role="dialog"], dialog')?.innerText ?? front.getAttribute('class') ?? 'something').slice(0, 80);
     return { x, y, over };
   })()`);
   if (!box) {

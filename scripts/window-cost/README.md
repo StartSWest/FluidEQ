@@ -43,6 +43,11 @@ after it and the window opened again (`openPage.ts`), and a window that ends
 with another look on stops the run: "a scene on the graph" was once the
 theme's graph.
 
+**Over a remote desktop every window is drawn 32 times a second**, and maybe by
+another card: 240 a second on the PC's own screen, measured 2026-12-23. Memory
+and one window against another still hold there; what the window spends at rest
+or with music, and how smooth it is, do not.
+
 `rest.ts` says what an eye could tell of that rest: how evenly the pet and
 the graph are drawn in silence, and how soon the first drawing comes when
 music does.
