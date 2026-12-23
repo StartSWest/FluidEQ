@@ -9,6 +9,7 @@ import {
   isAccountConfigured,
   type IAccountConfig,
 } from '../../common/accountConfig';
+import type { ILookDevice } from '../../common/lookDevice';
 import { LOOK_PACK_ID, type ILookPack } from '../../common/lookPack';
 import type {
   TLookBuyOutcome,
@@ -36,6 +37,8 @@ const CHANNELS = [
   'look-store-fetch',
   'look-store-bundled',
   'look-store-default-id',
+  'look-store-devices',
+  'look-store-device',
 ] as const;
 const WORN_CHANNEL = 'worn-looks-report';
 const SHA12 = /^[0-9a-f]{12}$/;
@@ -136,6 +139,11 @@ export const registerLookStoreIpc = ({
       return looks.preview(packId, sha12).then((url) => url ?? null);
     },
   );
+
+  // No theme's devices reach this computer yet: how they are signed, fetched
+  // and kept is the next step. Until then every page is FluidEQ's own.
+  ipcMain.handle('look-store-devices', (): string[] => []);
+  ipcMain.handle('look-store-device', (): ILookDevice | null => null);
 
   // Said, never asked: wearing a look waits on no answer from here.
   const offWorn = onWindowMessage(WORN_CHANNEL, (_event, value: unknown) => {

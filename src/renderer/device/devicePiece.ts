@@ -4,6 +4,8 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
+import type { ILookDevice } from '../../common/lookDevice';
+
 /**
  * A THEME'S DEVICE FOR ONE PAGE (Ivan, 2026-12-22: "I want each theme to be a
  * different thing, a different device"): what a piece is given, and what it
@@ -101,11 +103,7 @@ export interface IDeviceNeeds {
 }
 
 /** A piece as it arrives: its code, and its pictures by name. */
-export interface IDevicePiece {
-  /** A script that leaves its module in `FluidDevice`. */
-  code: string;
-  pictures: Readonly<Record<string, ArrayBuffer>>;
-}
+export type IDevicePiece = ILookDevice;
 
 /* What crosses between the page, the player and the design. */
 

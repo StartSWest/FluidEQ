@@ -5,6 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { ipcRenderer, type IpcRendererEvent } from 'electron';
+import type { ILookDevice } from '../common/lookDevice';
 import type { ILookPack } from '../common/lookPack';
 import type {
   ILookStore,
@@ -31,6 +32,15 @@ export const lookStoreBridge = {
   /** Brings one look's file to this computer now (`plus/lookStore.ts`). */
   fetchLookPack: (packId: string): Promise<TLookFetchOutcome> =>
     ipcRenderer.invoke('look-store-fetch', packId),
+  /** The pages a theme brings a device of its own for (`renderer/device/`). */
+  getLookDevices: (packId: string): Promise<string[]> =>
+    ipcRenderer.invoke('look-store-devices', packId),
+  /** One of them: its code and its pictures, or null where it has none. */
+  readLookDevice: (
+    packId: string,
+    piece: string,
+  ): Promise<ILookDevice | null> =>
+    ipcRenderer.invoke('look-store-device', packId, piece),
   /**
    * What the window wears in each place, each time it changes; main tells
    * the server when it differs from what was last kept (`plus/wornLookReport.ts`).
