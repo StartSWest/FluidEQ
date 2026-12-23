@@ -102,6 +102,12 @@ $head: '#{$sections} > .dsp-band-head';
   color: var(--stage-head-ink);
 }
 
+// Open on the plate a switch has no rule under it to stand between, and lay
+// against the top of its group.
+:root[data-rack-head='open'] #{$stage} #{$head} {
+  padding-top: 6px;
+}
+
 // The name in the head's middle, its switch or figure at the far end: three
 // columns, the outer two of one width, so the name is in the middle of the
 // section whatever stands beside it.
@@ -185,14 +191,30 @@ $head: '#{$sections} > .dsp-band-head';
     border: 1px solid var(--stage-section-ink);
     border-radius: calc(var(--stage-section-radius) * 0.6);
     background: var(--stage-head-fill);
+    align-self: start;
+    margin-top: calc(var(--tab-room) * -1);
     translate: 0 -50%;
   }
 
-  // The tab stands half over the edge: the head gives back the half it
-  // leaves behind.
+  // The tab stands half over the edge, and the head gives back the half it
+  // leaves behind. What stands beside the tab is inside the section, and
+  // keeps clear of its edge: a switch lay on it (Ivan, 2026-12-22, the
+  // Master's two options: "fix top padding").
   #{$head} {
+    --tab-room: 10px;
+
     min-height: 22px;
     margin-bottom: 0;
+    padding-top: var(--tab-room);
+  }
+
+  #{$sections} > .dsp-band-head + .dsp-band-hint {
+    margin-top: 4px;
+  }
+
+  // The other half stands over what is above it.
+  .dsp-crossovers {
+    padding-bottom: 14px;
   }
 }
 

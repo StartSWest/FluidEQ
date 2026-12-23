@@ -259,11 +259,12 @@ export const stageShapeCss = (recipe: IRackRecipe): string[] => {
   // studio's De-esser on its pale wood: "make sure that some themes material
   // text to be visible"). Two thirds of the base: the material still shows
   // through every group and round them, with no edge, so the groups stay
-  // open.
+  // open. A skin whose material is stronger than that says its own fill, and
+  // this is what stands where it says none.
   if (stage.sections === 'open') {
     lines.push(
       '--rack-section-edge: 0px;',
-      '--rack-section-fill: color-mix(in srgb, var(--rack-base) 66%, transparent);',
+      '--rack-section-ground: color-mix(in srgb, var(--rack-base) 66%, transparent);',
       '--rack-bracket: block;',
       '--rack-section-text: center;',
     );

@@ -73,7 +73,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
   // The sections.
   --stage-section-fill: var(
     --rack-section-fill,
-    color-mix(in srgb, var(--rack-panel, #{$surface-well}) 55%, transparent)
+    var(
+      --rack-section-ground,
+      color-mix(in srgb, var(--rack-panel, #{$surface-well}) 55%, transparent)
+    )
   );
   --stage-section-edge: var(--rack-section-edge, 1px);
   --stage-section-ink: var(
