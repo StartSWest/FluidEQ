@@ -13,6 +13,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import type { IDspSettings } from '../../common/dsp/chain';
 import type { IMicLowCutParts } from '../../common/micSound';
 import DspStageCards from '../dsp/DspStageCards';
+import DialLens from '../dsp/lens/DialLens';
 import type { IRoomLive } from '../dsp/useRoomLive';
 import type { TMicStage } from './MicStageRail';
 import MicCleanerCard from './MicCleanerCard';
@@ -111,6 +112,9 @@ const MicStage = ({
             roomLive={NO_ROOM}
           />
         )}
+      {/* The dial in hand, said on the stage's own picture, as on the DSP
+          page: the Mic's dials were the only ones that said nothing. */}
+      <DialLens />
     </div>
   );
 };

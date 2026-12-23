@@ -117,7 +117,14 @@ const DialLens = () => {
       const drawnGraph = [
         ...stage.querySelectorAll<HTMLCanvasElement>('canvas'),
       ].find((one) => one !== pane && stagePlotOf(one));
-      const graph = drawnGraph ?? stage.querySelector<HTMLElement>(PICTURES);
+      // A stage whose picture is a canvas that says nothing of its scales (the
+      // Mic's) still has that canvas to be explained on.
+      const graph =
+        drawnGraph ??
+        stage.querySelector<HTMLElement>(PICTURES) ??
+        [...stage.querySelectorAll<HTMLCanvasElement>('canvas')].find(
+          (one) => one !== pane && one.clientWidth > 0,
+        );
       const plot =
         stagePlotOf(drawnGraph) ??
         (graph && {
