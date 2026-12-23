@@ -133,11 +133,14 @@
 }
 
 /*
- * Unseen in every state: a button that cannot be pressed is drawn at a share
- * of its strength by the app's own rule, and showed itself over the device.
+ * Unseen in every state, whoever says otherwise: a button that cannot be
+ * pressed is drawn at a share of its strength by the app's own rule, and a
+ * skin makes every resting dial whole again (`_dspStageOff.scss`), with a
+ * selector for the root, the skin and the stage that no rule here outranks.
+ * Both showed over the drawing (Synthwave's Room, 2026-12-23).
  */
-.device-hands .device-hand :is(button, .switch, .knob):is(*, :disabled) {
-  opacity: 0;
+.device-hands .device-hand :is(button, .switch, .knob) {
+  opacity: 0 !important;
   cursor: pointer;
 }
 
