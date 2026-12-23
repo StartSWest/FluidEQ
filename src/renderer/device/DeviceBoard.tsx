@@ -37,6 +37,15 @@ const LEAST_SCALE = 0.72;
 const windowOf = (width: number): TDeviceWindow =>
   width >= LARGE_FROM ? 'b' : 'a';
 
+/** What scrolls the page the card is on, or the window. */
+const scrollerOf = (element: Element): Element => {
+  let at = element.parentElement;
+  while (at && !/auto|scroll/.test(getComputedStyle(at).overflowY)) {
+    at = at.parentElement;
+  }
+  return at ?? document.documentElement;
+};
+
 /** The width the drawing is shown at: as large as the room lets all of it be seen. */
 const shownWidth = (
   { width, height }: IDevicePlan,
@@ -118,19 +127,26 @@ const DeviceBoard = ({ desk, piece, isOn, onFailed }: IDeviceBoardProps) => {
     };
   }, [piece]);
 
-  // The room there is: the card's own width, and what the window shows of it.
+  // The room there is: the card's own width, and as much height as the page
+  // shows of it without scrolling. Never the card's height, which is the
+  // device's own and would chase itself.
   useEffect(() => {
-    const element = host.current?.parentElement;
-    if (!element) {
+    const card = host.current?.closest('.dsp-card');
+    if (!card) {
       return undefined;
     }
-    const observer = new ResizeObserver(([entry]) => {
-      const { width, height } = entry.contentRect;
+    const page = scrollerOf(card);
+    const look = () => {
+      const { width } = card.getBoundingClientRect();
+      const height = page.clientHeight;
       setRoom((was) =>
         was.width === width && was.height === height ? was : { width, height },
       );
-    });
-    observer.observe(element);
+    };
+    look();
+    const observer = new ResizeObserver(look);
+    observer.observe(card);
+    observer.observe(page);
     return () => observer.disconnect();
   }, []);
 

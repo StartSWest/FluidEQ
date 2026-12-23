@@ -153,6 +153,11 @@ const stageHeadWraps = (header: HTMLElement): boolean => {
 const pieceOfCard = (id: string): string | undefined =>
   id.startsWith('dsp-') ? id.slice(4) : undefined;
 
+/** A device writes the stage's sentence itself, where it has a place for it. */
+interface IDeviceCardProps extends Omit<IProcessorCardProps, 'descriptionKey'> {
+  piece: IDevicePiece;
+}
+
 /**
  * The same page as a theme's device (`DeviceBoard.tsx`): its controls are the
  * card's own, each laid where the device drew it; what the device has no
@@ -168,7 +173,7 @@ const DeviceCard = ({
   onToggle,
   children,
   piece,
-}: IProcessorCardProps & { piece: IDevicePiece }) => {
+}: IDeviceCardProps) => {
   const { t } = useTranslation();
   const desk = useMemo(createDeviceDesk, [piece]);
   return (
@@ -208,15 +213,15 @@ const DeviceCard = ({
 
 /** A stage's card: the theme's device where it brings one, or FluidEQ's own. */
 export const ProcessorCard = (props: IProcessorCardProps) => {
-  const { id } = props;
+  const { id, descriptionKey, ...rest } = props;
   const isPage = useIsStagePage();
   const piece = useWornDevice(isPage ? pieceOfCard(id) : undefined);
   return piece ? (
     // eslint-disable-next-line react/jsx-props-no-spreading -- the same card, drawn by one of two hands
-    <DeviceCard {...props} piece={piece} />
+    <DeviceCard {...rest} id={id} piece={piece} />
   ) : (
     // eslint-disable-next-line react/jsx-props-no-spreading -- the same card, drawn by one of two hands
-    <OwnCard {...props} />
+    <OwnCard {...rest} id={id} descriptionKey={descriptionKey} />
   );
 };
 
