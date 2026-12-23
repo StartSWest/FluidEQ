@@ -14,8 +14,9 @@ import type { TDeviceReader } from '../deviceDesk';
  *
  * Not `columns.ts`: these go either way from nothing, and the three are not
  * sampled alike. The attack is the largest swing inside its column, taken by
- * its size; the body and the duck are states, so a column holds where they
- * stood when it closed.
+ * its size; the body and the duck are states, so a column holds their mean
+ * over it (where they stood when it closed is one frame of it, and a trace
+ * of such frames shivers).
  */
 
 const COLUMN_MS = 43;
@@ -49,11 +50,32 @@ const createHistory = (kind: 'state' | 'swing') => {
   };
 };
 
+/** The mean of a state over the column being filled. */
+const createMean = () => {
+  let sum = 0;
+  let count = 0;
+  return {
+    add: (value: number) => {
+      sum += value;
+      count += 1;
+    },
+    /** What it came to, and it begins again. */
+    take: () => {
+      const mean = count > 0 ? sum / count : 0;
+      sum = 0;
+      count = 0;
+      return mean;
+    },
+  };
+};
+
 const startBassPunchReader = (isOn: () => boolean): TDeviceReader => {
   const attacks = createHistory('swing');
   const sustains = createHistory('state');
   const ducks = createHistory('state');
   const live = createHistory('state');
+  const body = createMean();
+  const giving = createMean();
   const figures = {
     attack: createSteadyReading('farthest'),
     sustain: createSteadyReading('mean'),
@@ -67,6 +89,7 @@ const startBassPunchReader = (isOn: () => boolean): TDeviceReader => {
   let before: number | undefined;
   const empty = () => {
     [attacks, sustains, ducks, live].forEach(({ clear }) => clear());
+    [body, giving].forEach(({ take }) => take());
     closed = undefined;
     before = undefined;
     pending = 0;
@@ -95,12 +118,14 @@ const startBassPunchReader = (isOn: () => boolean): TDeviceReader => {
       before = now;
       pending = isRunning ? farther(pending, transientDb) : 0;
       held = farther(held * RELEASE_PER_FRAME ** frames, transientDb);
+      body.add(isRunning ? sustainDb : 0);
+      giving.add(isRunning ? duckDb : 0);
       closed ??= now;
       const passed = Math.floor((now - closed) / COLUMN_MS);
       if (passed > 0) {
         attacks.add(pending, passed);
-        sustains.add(isRunning ? sustainDb : 0, passed);
-        ducks.add(isRunning ? duckDb : 0, passed);
+        sustains.add(body.take(), passed);
+        ducks.add(giving.take(), passed);
         // Bypassed is not a stage that is running and leaves the bass alone.
         live.add(isRunning ? 1 : 0, passed);
         closed += passed * COLUMN_MS;

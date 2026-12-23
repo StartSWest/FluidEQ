@@ -5,6 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import type { IEqSettings } from '../../../common/dsp/chain';
+import { getEaseFactor } from '../../../common/smoothing';
 import { CURVE_TONE_STEPS } from '../../dsp/curveTone';
 import { rackPlaysEars } from '../../dsp/dspEqEars';
 import { createEqResponses } from '../../dsp/dspEqResponses';
@@ -47,6 +48,37 @@ export interface IEqPage {
 
 const none = () => new Float32Array(0);
 
+/**
+ * The music as a device draws it, in half-lives: bars, lamps and flames, each
+ * many times wider than a point of the page's graph, whose own rise of eight
+ * milliseconds made them jump (Ivan, 2026-12-23: "all needs to be smooth no
+ * super fast or gluchy").
+ */
+const MUSIC_RISE_MS = 45;
+const MUSIC_FALL_MS = 180;
+
+const createCalmLine = () => {
+  let shown = none();
+  return {
+    step(target: Float32Array, elapsedMs: number): Float32Array {
+      if (shown.length !== target.length) {
+        shown = target.slice();
+        return target;
+      }
+      const rise = getEaseFactor(elapsedMs, MUSIC_RISE_MS);
+      const fall = getEaseFactor(elapsedMs, MUSIC_FALL_MS);
+      shown = shown.map(
+        (was, point) =>
+          was + (target[point] - was) * (target[point] > was ? rise : fall),
+      );
+      return shown.slice();
+    },
+    reset() {
+      shown = none();
+    },
+  };
+};
+
 /** The goniometer's cloud: how many pairs, and how long each one stays. */
 const CLOUD_PAIRS = 256;
 const PAIR_MS = 400;
@@ -71,7 +103,7 @@ const createCloud = () => {
         owed += (Math.min(elapsedMs, PAIR_MS) * CLOUD_PAIRS) / PAIR_MS;
         // Far apart in what was sent: neighbours are one moment of the sound.
         // Odd, so that a cloud of a power of two is gone through whole.
-        const stride = Math.round(sent * 0.618) | 1;
+        const stride = 2 * Math.round(sent * 0.309) + 1;
         while (owed >= 1) {
           owed -= 1;
           from = (from + stride) % sent;
@@ -106,6 +138,7 @@ const startEqReader = (page: () => IEqPage): TDeviceReader => {
   const written = createSteadyReading('mean');
   let phaseFigure = PHASE_AT_REST;
   const cloud = createCloud();
+  const music = createCalmLine();
   let before = Number.NEGATIVE_INFINITY;
   return (now, isPlaying) => {
     const elapsed = now - before;
@@ -118,6 +151,7 @@ const startEqReader = (page: () => IEqPage): TDeviceReader => {
       phase = PHASE_AT_REST;
       written.reset();
       cloud.reset();
+      music.reset();
       return {
         curve: none(),
         right: none(),
@@ -167,9 +201,12 @@ const startEqReader = (page: () => IEqPage): TDeviceReader => {
       curve: isMoving ? line('left') : none(),
       right: isMoving && rackPlaysEars(eq) ? line('right') : none(),
       spectrum: analyser
-        ? spectrumAtPoints(
-            spectrum.read(analyser, sampleRate),
-            CURVE_TONE_STEPS,
+        ? music.step(
+            spectrumAtPoints(
+              spectrum.read(analyser, sampleRate),
+              CURVE_TONE_STEPS,
+            ),
+            elapsed,
           )
         : none(),
       // Where it last stood while its light goes out.
