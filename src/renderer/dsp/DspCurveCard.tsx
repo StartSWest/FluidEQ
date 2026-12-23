@@ -21,7 +21,7 @@ import LabelledKnob from '../components/LabelledKnob';
 import DevicePicture from '../device/DevicePicture';
 import { DeviceHand, DeviceOnly } from '../device/deviceStage';
 import startCurveReader from '../device/readers/curve';
-import { useWornDevice } from '../device/wornDevices';
+import { COMING, useWornDevice } from '../device/wornDevices';
 import { freeFrequency, newDraftBand } from '../eq/ownPresets/presetEditBands';
 import useMatchedDesign from '../graph/useMatchedDesign';
 import { ColorEnum } from '../styles/color';
@@ -385,6 +385,9 @@ const DspCurveCard = ({
     </div>
   );
 
+  if (piece === COMING) {
+    return <section id={id} className="device-card" aria-busy="true" />;
+  }
   if (piece) {
     return (
       <DspCurveDeviceCard id={id} piece={piece} isOn={!isOff}>

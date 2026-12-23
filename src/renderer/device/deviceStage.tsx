@@ -194,7 +194,11 @@ export interface IDeviceTrack {
   track?: 'fader' | 'rule';
   run?: TTrackRun;
   sweep?: IDialSweep;
-  /** Rolled from wherever it is taken, as a wheel, and never sent to the hand. */
+  /**
+   * Every slide of a device, long or short: a press never throws the value to
+   * where it fell, which was heard as a jump of the sound (Ivan, 2026-12-23:
+   * "this can never happen, in no filter").
+   */
   isRolled?: boolean;
 }
 
@@ -230,7 +234,7 @@ export const useDeviceTrack = (
       track: isAcross ? 'rule' : 'fader',
       run: place.isFlipped ? back : forth,
       sweep,
-      isRolled: place.isRolled,
+      isRolled: true,
     };
   }, [max, min, place]);
 };

@@ -97,6 +97,8 @@ interface IFrequencyBandProps {
    * changes, or the band draws again at every step of a drag (`memo`).
    */
   tools?: ReactNode;
+  /** Its slider is taken hold of wherever it is pressed (`RangeInput`). */
+  isRolled?: boolean;
 }
 
 const FrequencyBand = forwardRef(
@@ -119,6 +121,7 @@ const FrequencyBand = forwardRef(
       onGainReset,
       ink,
       tools,
+      isRolled = false,
     }: IFrequencyBandProps,
     ref: ForwardedRef<HTMLDivElement>,
   ) => {
@@ -438,6 +441,7 @@ const FrequencyBand = forwardRef(
               isReadOnly={isGainDisabled}
               colorProgress={colorProgress}
               ink={ink}
+              isRolled={isRolled}
               showNumberInput={false}
             />
           </div>

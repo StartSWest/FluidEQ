@@ -61,7 +61,6 @@ const run = () => {
     over?: string | string[];
     law?: string;
     flip?: boolean;
-    roll?: boolean;
     look?: object;
     row?: number;
     size?: number;
@@ -141,7 +140,6 @@ const run = () => {
         ...(hand.over === undefined ? {} : { over: [hand.over].flat().length }),
         ...(hand.law === 'linear' ? { isEven: true } : {}),
         ...(hand.flip === true ? { isFlipped: true } : {}),
-        ...(hand.roll === true ? { isRolled: true } : {}),
         ...(hand.kind === 'slide' && hand.to
           ? {
               scale: Array.from({ length: 65 }, (_, step) =>

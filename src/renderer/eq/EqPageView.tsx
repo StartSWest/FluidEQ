@@ -26,7 +26,7 @@ import OutputEditingNotice from '../OutputEditingNotice';
 import BandLevels from '../components/BandLevels';
 import { attachRail } from './bandsRail';
 import OverflowArrow from '../components/OverflowArrow';
-import { useWornDevice } from '../device/wornDevices';
+import { COMING, useWornDevice } from '../device/wornDevices';
 import { EqBandColumn, EqBandRow } from './EqBandRow';
 import EqDeviceRow, { EQ_DEVICE } from './EqDeviceRow';
 import { EQ_SCALE_MARKS, eqScaleLabel, eqScaleMarkClass } from './eqScaleMarks';
@@ -208,14 +208,15 @@ const EqPageView = ({ bands, actions, tab, row }: TEqPageViewProps) => {
               ref={canScrollBands.ref}
               onScroll={canScrollBands.onScroll}
             >
-              {piece ? (
+              {piece !== undefined && piece !== COMING && (
                 <EqDeviceRow
                   piece={piece}
                   isOn={!isEqOff}
                   bands={bands}
                   actions={actions}
                 />
-              ) : (
+              )}
+              {piece === undefined && (
                 <EqBandRow
                   bands={bands}
                   actions={actions}

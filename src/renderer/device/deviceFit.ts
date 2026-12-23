@@ -30,8 +30,6 @@ export interface IDeviceFit {
 
 /** From this much room on, the drawing for a large window is used. */
 const LARGE_FROM = 1300;
-/** A page's device never stands smaller than this share of its drawing. */
-const LEAST_SCALE = 0.72;
 const NO_SIZE = {};
 
 export const pageFit: IDeviceFit = {
@@ -39,9 +37,12 @@ export const pageFit: IDeviceFit = {
   win: ({ width }) => (width >= LARGE_FROM ? 'b' : 'a'),
   size: () => NO_SIZE,
   width: (room, { width, height }) => {
-    const share = Math.min(room.width / width, room.height / height);
-    const least = Math.min(LEAST_SCALE, room.width / width);
-    return Math.floor(width * Math.max(least, share));
+    // Whole in its room, however small the window: a device kept at a least
+    // size was a page that scrolled (Ivan, 2026-12-23: "make sure they fit no
+    // scroll ... on any zoom").
+    return Math.floor(
+      width * Math.min(room.width / width, room.height / height),
+    );
   },
 };
 

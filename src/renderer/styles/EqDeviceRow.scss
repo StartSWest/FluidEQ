@@ -108,6 +108,20 @@
   }
 }
 
+/*
+ * The groove is the drawn grip's own travel, from its middle at one end to its
+ * middle at the other: the hand moves the grip by it, pixel for pixel, from
+ * wherever it took hold (`RangeInput`, `isRolled`).
+ */
+.eq-device-row .eq-device-band .range__groove {
+  top: calc(4px + var(--grip) * var(--hand-unit) / 2);
+  bottom: calc(4px + var(--grip) * var(--hand-unit) / 2);
+}
+
+.eq-device-row .eq-device-band input[type='range'] {
+  touch-action: none;
+}
+
 /* The grip is held as wide as it is drawn, whichever handle the menu chose. */
 .eq-device-row .eq-device-band input[type='range']::-webkit-slider-thumb {
   height: var(--handle-across);

@@ -11,7 +11,7 @@ import LabelledKnob from '../components/LabelledKnob';
 import DevicePanel from '../device/DevicePanel';
 import { DeviceHand } from '../device/deviceStage';
 import type { IDevicePiece } from '../device/devicePiece';
-import { leaveDevice, useWornDevice } from '../device/wornDevices';
+import { COMING, leaveDevice, useWornDevice } from '../device/wornDevices';
 import { useTranslation } from '../utils/I18nContext';
 import Switch from '../widgets/Switch';
 import { createHeldDials } from './heldDial';
@@ -212,6 +212,9 @@ export const ProcessorCard = (props: IProcessorCardProps) => {
   const { id, descriptionKey, ...rest } = props;
   const isPage = useIsStagePage();
   const piece = useWornDevice('rack', isPage ? pieceOfCard(id) : undefined);
+  if (piece === COMING) {
+    return <section id={id} className="device-card" aria-busy="true" />;
+  }
   return piece ? (
     // eslint-disable-next-line react/jsx-props-no-spreading -- the same card, drawn by one of two hands
     <DeviceCard {...rest} id={id} piece={piece} />

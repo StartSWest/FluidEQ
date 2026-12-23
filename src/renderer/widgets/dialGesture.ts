@@ -78,8 +78,10 @@ export interface IDialGesture {
   /** The scale drawn under it, where that is not the range's own. */
   drawnSweep?: IDialSweep;
   /**
-   * What runs along the track is a wheel and not a grip: it is taken hold of
-   * wherever it is pressed and follows the hand from there.
+   * Taken hold of wherever the track is pressed, and followed from there: the
+   * grip is never sent to the hand, and a track shorter than a knob's travel
+   * is worked over the knob's. A wheel, and every slide of a theme's device
+   * (`device/deviceStage.tsx`).
    */
   isRolled?: boolean;
   handleChange: (newValue: number) => Promise<void> | void;
@@ -99,7 +101,7 @@ const alongTrack = (event: PointerEvent<HTMLDivElement>, run: TTrackRun) => {
     left: box.right - event.clientX,
   }[run];
   const length = run === 'up' || run === 'down' ? box.height : box.width;
-  return { at: length > 0 ? from / length : 0, length };
+  return { at: length > 0 ? from / length : 0, length, from };
 };
 
 /**
@@ -363,10 +365,13 @@ const useDialGesture = ({
       return;
     }
     if (along) {
-      const { at, length } = alongTrack(event, along);
+      const { at, length, from } = alongTrack(event, along);
       const isHeld =
         isRolled || Math.abs(at - position) * length <= GRIP_REACH_PX;
-      drag.current = { from: at, position: isHeld ? position : at };
+      drag.current = {
+        from: isRolled ? from : at,
+        position: isHeld ? position : at,
+      };
       if (!isHeld) {
         updateValue(toValue(Math.min(1, Math.max(0, at))));
       }
@@ -403,9 +408,19 @@ const useDialGesture = ({
       return;
     }
     const fine = event.shiftKey ? FINE_DRAG_FACTOR : 1;
-    const turned = along
-      ? alongTrack(event, along).at - gesture.from
-      : ((gesture.from - event.clientY) / DRAG_TRAVEL_PX) * sensitivity;
+    let turned: number;
+    if (along && isRolled) {
+      // Over its own seventy pixels a wheel gave a seventieth of the range a
+      // pixel: no value could be placed, and a small move threw the level
+      // (Ivan, 2026-12-23: "I need to have more mouse travel to tune").
+      const { from, length } = alongTrack(event, along);
+      turned =
+        (from - gesture.from) / Math.max(length, DRAG_TRAVEL_PX / sensitivity);
+    } else if (along) {
+      turned = alongTrack(event, along).at - gesture.from;
+    } else {
+      turned = ((gesture.from - event.clientY) / DRAG_TRAVEL_PX) * sensitivity;
+    }
     const next = gesture.position + turned / fine;
     updateValue(toValue(Math.min(1, Math.max(0, next))));
   };

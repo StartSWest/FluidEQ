@@ -268,6 +268,7 @@ const EqDeviceBand = ({
         filter={filter}
         index={index}
         tools={tools}
+        isRolled
       />
     </div>
   );

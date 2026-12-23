@@ -72,6 +72,8 @@ interface IEqBandColumnProps {
   index: number;
   /** @see IFrequencyBandProps.tools */
   tools?: ReactNode;
+  /** @see IFrequencyBandProps.isRolled */
+  isRolled?: boolean;
 }
 
 /** One band as the page knows it: its settings, its selection, its gestures. */
@@ -81,6 +83,7 @@ export const EqBandColumn = ({
   filter,
   index,
   tools,
+  isRolled,
 }: IEqBandColumnProps) => {
   const {
     frequencySortedFilters,
@@ -111,6 +114,7 @@ export const EqBandColumn = ({
       onGainPreview={handleBandGainPreview}
       onResetFrequency={actions.handleBandFrequencyReset}
       tools={tools}
+      isRolled={isRolled}
     />
   );
 };

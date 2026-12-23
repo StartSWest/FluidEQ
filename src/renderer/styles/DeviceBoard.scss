@@ -127,9 +127,36 @@
   padding: 0;
 }
 
-/* Nobody sees the knob's own drawing: it is not made either. */
-.device-hand .knob > svg {
+/*
+ * ONE THEME, ONE KNOB (Ivan, 2026-12-23: "the same theme has to use the same
+ * knobs everywhere, in all the filters and in the app, never different
+ * ones"). What is turned is the app's own knob of the worn theme, seen, where
+ * the device has a knob; the design draws the scale round it. A slide is the
+ * design's, and what the app would draw of it is not made.
+ */
+.device-hand:not([data-kind='turn'])
+  .knob
+  > :is(svg, .knob__layers, .knob__lamps) {
   display: none;
+}
+
+.device-hands .device-hand[data-kind='turn'] .knob {
+  /* Its ring stands round the hand's box, which is the size of its cap. */
+  inset: -12%;
+  width: 124%;
+  height: 124%;
+  opacity: 1 !important;
+}
+
+/* Off, itself or with its whole page, it is the same knob with its light out. */
+.device-hands .device-hand[data-kind='turn'] .knob--disabled,
+.device-card:not(.is-active) .device-hand[data-kind='turn'] .knob {
+  filter: saturate(0.4) brightness(0.8);
+}
+
+/* Nothing of the page is seen before the device is. */
+.device-picture:not(:has(> .is-shown)) + .device-hands {
+  opacity: 0;
 }
 
 /*
@@ -179,7 +206,6 @@
   pointer-events: none;
 
   .knob {
-    overflow: hidden;
     border-radius: 50%;
     pointer-events: auto;
   }
@@ -221,7 +247,8 @@
   inset: auto 0 0;
   overflow: hidden;
   height: 1px;
-  opacity: 0;
+  /* A skin shows a resting dial's number again, as above. */
+  opacity: 0 !important;
 
   &.is-typing {
     inset: 50% auto auto 50%;
@@ -233,7 +260,7 @@
     padding: 0 8px;
     border-radius: 6px;
     @include field-surface;
-    opacity: 1;
+    opacity: 1 !important;
     transform: translate(-50%, -50%);
   }
 }

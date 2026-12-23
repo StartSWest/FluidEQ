@@ -45,6 +45,9 @@ const scrollerOf = (element: Element): Element => {
   return at ?? document.documentElement;
 };
 
+/** How long a device goes on being drawn once the sound stops. */
+const SETTLE_MS = 700;
+
 /**
  * What of its height is room: a page keeps air at its head and foot, and a
  * device as high as the whole page went under the edge by that much, with a
@@ -215,10 +218,16 @@ const DeviceBoard = ({
   useEffect(() => {
     let seconds = 0;
     let before = 0;
+    let heard = 0;
     const loop = startGraphLoop(({ schedule }) => {
       const now = performance.now();
       const playing = readDspAnalysisLive() || sounding.current;
-      if (sounding.current) {
+      if (playing) {
+        heard = now;
+      }
+      // On for a moment after the sound, so that needles and lamps come to rest
+      // by their own fall and not in one step.
+      if (sounding.current || now - heard < SETTLE_MS) {
         schedule();
       }
       if (playing && before > 0) {
