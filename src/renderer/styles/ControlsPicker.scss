@@ -81,7 +81,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 }
 
 .controls-picker__now {
-  overflow: hidden;
+  min-width: 0;
+  overflow: clip visible;
   color: $secondary-light;
   font-size: $text-small;
   text-align: right;
@@ -238,7 +239,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
   min-width: 0;
   flex: 0 1 auto;
   height: $control-height-xs;
-  overflow: hidden;
+  overflow: clip visible;
   padding: 0 10px;
   border-radius: $radius-xs;
   font-size: $text-small;

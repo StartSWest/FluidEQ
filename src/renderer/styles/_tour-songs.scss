@@ -87,7 +87,8 @@ $round: $song-turn * 4;
   }
 
   span {
-    overflow: hidden;
+    min-width: 0;
+    overflow: clip visible;
     color: $text-muted;
     font-size: calc(#{$u} * 0.76);
     text-overflow: ellipsis;
@@ -268,7 +269,8 @@ $round: $song-turn * 4;
 
   strong,
   span {
-    overflow: hidden;
+    min-width: 0;
+    overflow: clip visible;
     text-overflow: ellipsis;
     white-space: nowrap;
   }

@@ -131,7 +131,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
   span,
   strong {
-    overflow: hidden;
+    min-width: 0;
+    overflow: clip visible;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -276,7 +277,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
   .karaoke-maker__word-inspector-title {
     min-width: 0;
-    overflow: hidden;
+    overflow: clip visible;
     color: $text-muted;
     font-size: 16px;
     line-height: 1.05;
@@ -596,7 +597,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 .karaoke-maker__stem-name {
   min-width: 0;
-  overflow: hidden;
+  overflow: clip visible;
   text-overflow: ellipsis;
   white-space: nowrap;
 }

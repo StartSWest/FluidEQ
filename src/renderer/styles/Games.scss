@@ -144,7 +144,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 }
 
 .gaming-panel__where {
-  overflow: hidden;
+  min-width: 0;
+  overflow: clip visible;
   color: $text-faint;
   font-size: $text-small;
   text-overflow: ellipsis;
@@ -179,7 +180,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
   .rich-pick__label {
     min-width: 0;
-    overflow: hidden;
+    overflow: clip visible;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -388,7 +389,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 }
 
 .gaming-save__back-title {
-  overflow: hidden;
+  min-width: 0;
+  overflow: clip visible;
   font-size: $text-body;
   font-weight: $weight-semibold;
   text-overflow: ellipsis;
@@ -510,7 +512,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 }
 
 .gaming-pick__profile {
-  overflow: hidden;
+  min-width: 0;
+  overflow: clip visible;
   font-size: $text-small;
   font-weight: $weight-semibold;
   text-overflow: ellipsis;
@@ -776,7 +779,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
     right: 14px;
     bottom: 0;
     left: 14px;
-    overflow: hidden;
+    min-width: 0;
+    overflow: clip visible;
     line-height: 14px;
     text-align: end;
     text-overflow: ellipsis;
@@ -859,7 +863,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 }
 
 .gaming-profile__curve-name {
-  overflow: hidden;
+  min-width: 0;
+  overflow: clip visible;
   color: $text-faint;
   font-size: $text-eyebrow;
   font-weight: $weight-semibold;
@@ -903,7 +908,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
   }
 
   dt {
-    overflow: hidden;
+    min-width: 0;
+    overflow: clip visible;
     color: $text-faint;
     font-size: $text-micro;
     text-overflow: ellipsis;
@@ -929,7 +935,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 .gaming-profile__tag {
   max-width: 100%;
-  overflow: hidden;
+  min-width: 0;
+  overflow: clip visible;
   text-overflow: ellipsis;
   white-space: nowrap;
   // A word, as the facts above it are: small spaced capitals in the

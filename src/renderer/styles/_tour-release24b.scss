@@ -257,7 +257,8 @@ $loop: 10s;
 
   small {
     grid-column: 1;
-    overflow: hidden;
+    min-width: 0;
+    overflow: clip visible;
     color: $text-muted;
     font-size: calc(#{$u} * 0.52);
     text-overflow: ellipsis;

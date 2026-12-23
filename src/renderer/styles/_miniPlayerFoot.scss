@@ -67,7 +67,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 .player-foot__words {
   min-width: 0;
-  overflow: hidden;
+  overflow: clip visible;
   text-overflow: ellipsis;
   white-space: nowrap;
 }

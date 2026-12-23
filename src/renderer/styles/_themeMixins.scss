@@ -1033,9 +1033,17 @@ $card-theme-ground: linear-gradient(
 
 // One-line ellipsis. Used often enough that repeating the three properties
 // across files was a reliable source of drift.
+//
+// CUT ACROSS, NEVER AT THE LETTERS' FEET. `overflow: hidden` cuts both ways,
+// and a line lower than its letters lost the foot of every g, p and y: a
+// button's words stand on a line of 1.15 and Segoe UI needs 1.33, so "Bass
+// Forge" read "Bass Forqe" (Ivan, 2026-12-22: "make sure fonts don't get
+// cut"). With `clip` the other way may stay visible; `hidden` allows no
+// such pair. A `clip` box keeps its content's least width in a flex row,
+// which `hidden` gave up by itself, hence the `min-width`.
 @mixin truncate {
   min-width: 0;
-  overflow: hidden;
+  overflow: clip visible;
   text-overflow: ellipsis;
   white-space: nowrap;
 }

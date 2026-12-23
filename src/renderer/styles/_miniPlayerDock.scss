@@ -364,7 +364,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
   .graph-look-name {
     max-width: 112px;
-    overflow: hidden;
+    min-width: 0;
+    overflow: clip visible;
     text-overflow: ellipsis;
   }
 

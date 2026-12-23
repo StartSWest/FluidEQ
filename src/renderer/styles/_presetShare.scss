@@ -147,7 +147,8 @@ $share-tint: color-mix(in srgb, var(--ink-preset) 13%, transparent);
   flex: 1 1 auto;
 
   strong {
-    overflow: hidden;
+    min-width: 0;
+    overflow: clip visible;
     color: $text-primary;
     font-size: $text-body;
     font-weight: $weight-semibold;
@@ -156,7 +157,8 @@ $share-tint: color-mix(in srgb, var(--ink-preset) 13%, transparent);
   }
 
   span {
-    overflow: hidden;
+    min-width: 0;
+    overflow: clip visible;
     color: $text-muted;
     font-size: $text-small;
     text-overflow: ellipsis;

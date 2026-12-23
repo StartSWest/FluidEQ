@@ -189,7 +189,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
   bottom: $spacing-s;
   max-width: calc(100% - #{$spacing-m});
   padding: 3px 10px;
-  overflow: hidden;
+  min-width: 0;
+  overflow: clip visible;
   border-radius: $radius-pill;
   background: color-mix(in srgb, $surface-base 82%, transparent);
   color: $text-primary;

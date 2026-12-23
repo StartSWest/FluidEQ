@@ -46,7 +46,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // and the card under it must not move.
 .sound-agent__who-words {
   min-width: 0;
-  overflow: hidden;
+  overflow: clip visible;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
@@ -254,7 +254,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 .sound-agent-strip__words {
   flex: 1 1 auto;
   min-width: 0;
-  overflow: hidden;
+  overflow: clip visible;
   color: $text-faint;
   white-space: nowrap;
   text-overflow: ellipsis;

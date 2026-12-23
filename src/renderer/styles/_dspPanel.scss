@@ -679,7 +679,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 .dsp-normalizer-status {
   display: block;
-  overflow: hidden;
+  min-width: 0;
+  overflow: clip visible;
   width: 240px;
   min-height: 16px;
   color: $text-faint;
@@ -746,7 +747,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   // The reading stays one line; its name wraps. An ellipsis cut "short-term
   // loudness" to "short-term lo…" in a cell with a second line to spare.
   dd {
-    overflow: hidden;
+    min-width: 0;
+    overflow: clip visible;
     text-overflow: ellipsis;
     white-space: nowrap;
   }

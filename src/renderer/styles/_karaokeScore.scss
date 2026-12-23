@@ -121,7 +121,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
   white-space: nowrap;
 
   b {
-    overflow: hidden;
+    min-width: 0;
+    overflow: clip visible;
     font-weight: $weight-semibold;
     text-overflow: ellipsis;
     @include tone-ink;

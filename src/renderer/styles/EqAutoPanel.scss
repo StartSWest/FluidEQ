@@ -134,7 +134,8 @@ $auto-eq-step: color-mix(in srgb, $edge-tint 8%, transparent);
 }
 
 .eq-auto-now__title {
-  overflow: hidden;
+  min-width: 0;
+  overflow: clip visible;
   color: $text-primary;
   font-size: $text-body;
   font-weight: $weight-semibold;
@@ -143,7 +144,8 @@ $auto-eq-step: color-mix(in srgb, $edge-tint 8%, transparent);
 }
 
 .eq-auto-now__artist {
-  overflow: hidden;
+  min-width: 0;
+  overflow: clip visible;
   color: $text-faint;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -617,7 +619,8 @@ button.eq-auto-now__plays {
 
   strong,
   span {
-    overflow: hidden;
+    min-width: 0;
+    overflow: clip visible;
     text-overflow: ellipsis;
     white-space: nowrap;
   }

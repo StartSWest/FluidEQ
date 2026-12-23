@@ -72,7 +72,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 .gallery-category__name {
   min-width: 0;
-  overflow: hidden;
+  overflow: clip visible;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -154,7 +154,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 .gallery-categories__name {
   flex: 1 1 auto;
   min-width: 0;
-  overflow: hidden;
+  overflow: clip visible;
   text-overflow: ellipsis;
   white-space: nowrap;
 }

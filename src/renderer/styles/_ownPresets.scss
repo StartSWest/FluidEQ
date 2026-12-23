@@ -356,7 +356,7 @@ $own-edge: color-mix(in srgb, var(--ink-preset) 55%, transparent);
     flex: 0 1 auto;
     min-width: 0;
     padding: 6px 12px;
-    overflow: hidden;
+    overflow: clip visible;
     text-overflow: ellipsis;
   }
 }

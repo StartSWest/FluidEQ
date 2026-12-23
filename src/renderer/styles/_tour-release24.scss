@@ -153,7 +153,8 @@ $loop: 10s;
   }
 
   small {
-    overflow: hidden;
+    min-width: 0;
+    overflow: clip visible;
     text-overflow: ellipsis;
   }
 }
@@ -872,7 +873,8 @@ $loop: 10s;
   gap: calc(#{$u} * 0.35);
 
   figcaption {
-    overflow: hidden;
+    min-width: 0;
+    overflow: clip visible;
     color: $text-muted;
     font-size: calc(#{$u} * 0.58);
     font-weight: $weight-semibold;
@@ -969,7 +971,8 @@ $loop: 10s;
   min-width: 0;
 
   strong {
-    overflow: hidden;
+    min-width: 0;
+    overflow: clip visible;
     color: $white;
     font-size: calc(#{$u} * 0.6);
     font-weight: $weight-bold;

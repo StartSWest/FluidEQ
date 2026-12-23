@@ -432,7 +432,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   flex: 0 1 auto;
   min-width: 0;
   max-width: 40%;
-  overflow: hidden;
+  overflow: clip visible;
   text-overflow: ellipsis;
 }
 

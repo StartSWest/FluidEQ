@@ -484,7 +484,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 }
 
 .player-lists__name {
-  overflow: hidden;
+  min-width: 0;
+  overflow: clip visible;
   color: var(--player-text);
   font-size: 13px;
   font-weight: $weight-semibold;

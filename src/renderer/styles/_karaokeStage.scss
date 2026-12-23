@@ -146,7 +146,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
     }
 
     .graph-look-name {
-      overflow: hidden;
+      min-width: 0;
+      overflow: clip visible;
       color: inherit;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -590,7 +591,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
     flex: 1 1 auto;
     min-width: 0;
     margin: 0;
-    overflow: hidden;
+    overflow: clip visible;
     color: $studio-t3;
     font-size: $studio-text-label;
     font-weight: $weight-bold;
@@ -747,7 +748,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
   strong,
   small {
-    overflow: hidden;
+    min-width: 0;
+    overflow: clip visible;
     text-overflow: ellipsis;
     white-space: nowrap;
   }

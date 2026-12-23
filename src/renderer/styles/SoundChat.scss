@@ -339,7 +339,7 @@ $sound-chat-page-min: 560px;
   display: block;
   flex: 1 1 auto;
   min-width: 0;
-  overflow: hidden;
+  overflow: clip visible;
   color: $text-faint;
   font-size: $text-small;
   text-overflow: ellipsis;
@@ -481,7 +481,7 @@ $sound-chat-page-min: 560px;
 
 .sound-chat__draft-name {
   min-width: 0;
-  overflow: hidden;
+  overflow: clip visible;
   color: $text-muted;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -507,7 +507,7 @@ $sound-chat-page-min: 560px;
 
 .sound-chat__progress-words {
   min-width: 0;
-  overflow: hidden;
+  overflow: clip visible;
   color: $text-primary;
   text-overflow: ellipsis;
   white-space: nowrap;

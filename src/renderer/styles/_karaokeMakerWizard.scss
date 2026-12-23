@@ -149,7 +149,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   font-variant-numeric: tabular-nums;
 
   strong {
-    overflow: hidden;
+    min-width: 0;
+    overflow: clip visible;
     color: $text-muted;
     font-size: inherit;
     text-overflow: ellipsis;
@@ -296,7 +297,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 }
 
 .karaoke-maker__download-file {
-  overflow: hidden;
+  min-width: 0;
+  overflow: clip visible;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -363,7 +365,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     }
 
     em {
-      overflow: hidden;
+      min-width: 0;
+      overflow: clip visible;
       font-size: $text-body;
       font-style: normal;
       font-weight: $weight-bold;

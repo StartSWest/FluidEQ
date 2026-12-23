@@ -142,7 +142,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
     min-width: 2.5em;
     max-width: 10em;
     flex: 0 1 auto;
-    overflow: hidden;
+    overflow: clip visible;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
