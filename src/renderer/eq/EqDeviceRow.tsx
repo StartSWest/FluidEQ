@@ -19,6 +19,7 @@ import { IFilter, isBandEnabled, MAX_NUM_FILTERS } from 'common/constants';
 import {
   useLiveAudioCapture,
   useLiveAudioFrameListener,
+  useLiveAudioFrameSelector,
 } from '../audio/LiveAudioContext';
 import { requestBandMenu } from '../components/BandMenu';
 import DevicePanel from '../device/DevicePanel';
@@ -402,11 +403,17 @@ const EqDeviceRow = ({
     () => frequencySortedFilters.map(({ frequency }) => frequency),
     [frequencySortedFilters],
   );
+  // Silence is no points, and so is no capture: the lamps are lit by what the
+  // computer plays, whichever engine has it.
+  const isSounding = useLiveAudioFrameSelector(
+    ({ graphPoints }) => graphPoints.length > 0,
+  );
   return (
     <div className="eq-device-room">
       <DevicePanel
         piece={piece}
         fit={fit}
+        isSounding={isSounding}
         isOn={isOn}
         onFailed={(why) => leaveDevice('theme', EQ_DEVICE, why)}
       >
