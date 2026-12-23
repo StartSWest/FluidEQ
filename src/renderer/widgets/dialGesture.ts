@@ -77,6 +77,11 @@ export interface IDialGesture {
   along?: TTrackRun;
   /** The scale drawn under it, where that is not the range's own. */
   drawnSweep?: IDialSweep;
+  /**
+   * What runs along the track is a wheel and not a grip: it is taken hold of
+   * wherever it is pressed and follows the hand from there.
+   */
+  isRolled?: boolean;
   handleChange: (newValue: number) => Promise<void> | void;
 }
 
@@ -119,6 +124,7 @@ const useDialGesture = ({
   onReset,
   along,
   drawnSweep,
+  isRolled = false,
   handleChange,
 }: IDialGesture) => {
   const inputRef = useRef<HTMLInputElement>(null);
@@ -358,7 +364,8 @@ const useDialGesture = ({
     }
     if (along) {
       const { at, length } = alongTrack(event, along);
-      const isHeld = Math.abs(at - position) * length <= GRIP_REACH_PX;
+      const isHeld =
+        isRolled || Math.abs(at - position) * length <= GRIP_REACH_PX;
       drag.current = { from: at, position: isHeld ? position : at };
       if (!isHeld) {
         updateValue(toValue(Math.min(1, Math.max(0, at))));

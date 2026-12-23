@@ -39,6 +39,7 @@ const DevicePanel = ({
   const desk = useMemo(() => ({ piece, desk: createDeviceDesk() }), [piece]);
   return (
     <DeviceDeskProvider value={desk.desk}>
+      <div ref={desk.desk.setNotices} className="device-notices" />
       <DeviceBoard
         desk={desk.desk}
         piece={piece}

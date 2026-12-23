@@ -6,6 +6,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import { IDialogueSettings } from '../../common/dsp/dialogueStage';
 import { engineRunsDialogue } from '../../common/engineHealth';
+import DeviceNotice from '../device/DeviceNotice';
 import { DeviceHand } from '../device/deviceStage';
 import { requestEngineUpdate } from '../utils/engineUpdateRequest';
 import { useTranslation } from '../utils/I18nContext';
@@ -104,18 +105,20 @@ const DspDialogueCard = ({
       }
     >
       {isHeard ? null : (
-        <div className="dsp-footsteps-engine">
-          <p>{t('dsp.dialogue.engineOld')}</p>
-          {status?.fluidUpdateReady === true ? (
-            <button
-              type="button"
-              className="button small"
-              onClick={requestEngineUpdate}
-            >
-              {t('engineUpdate.action')}
-            </button>
-          ) : null}
-        </div>
+        <DeviceNotice>
+          <div className="dsp-footsteps-engine">
+            <p>{t('dsp.dialogue.engineOld')}</p>
+            {status?.fluidUpdateReady === true ? (
+              <button
+                type="button"
+                className="button small"
+                onClick={requestEngineUpdate}
+              >
+                {t('engineUpdate.action')}
+              </button>
+            ) : null}
+          </div>
+        </DeviceNotice>
       )}
       <DspDialogueControls
         dialogue={dialogue}

@@ -6,7 +6,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import { hearWorkerErrors } from '../graph/workerErrorHearing';
 import type { IWorkerUncaught } from '../graph/workerErrors';
-import { designScript } from './designLoop';
+import designScript from './designLoop';
 import type {
   IDeviceFrame,
   IDeviceNeeds,

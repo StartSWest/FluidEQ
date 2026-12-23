@@ -68,6 +68,8 @@ interface IKnobProps {
   sweep?: IDialSweep;
   /** The way the track runs from its low end, where not its drawing's own. */
   run?: TTrackRun;
+  /** Its track is a wheel's, rolled from wherever it is taken. */
+  isRolled?: boolean;
   handleChange: (newValue: number) => Promise<void>;
 }
 
@@ -91,6 +93,7 @@ const Knob = ({
   track,
   sweep,
   run,
+  isRolled,
   handleChange,
 }: IKnobProps) => {
   const view = useDialGesture({
@@ -107,6 +110,7 @@ const Knob = ({
     onReset,
     along: run ?? (track && TRACK_RUNS[track]),
     drawnSweep: sweep,
+    isRolled,
     handleChange,
   });
 

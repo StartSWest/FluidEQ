@@ -59,6 +59,39 @@
   height: calc(var(--hand-h) * var(--hand-unit));
 }
 
+/*
+ * The page's own notices. One about the engine stays as long as it is true
+ * and stands over the device; what was just done is said at its foot, over the
+ * drawing, so that nothing moves for it.
+ */
+.device-notices {
+  justify-self: stretch;
+
+  &:not(:empty) {
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  > * {
+    pointer-events: auto;
+  }
+
+  > :not(.dsp-eq-notice) {
+    margin-bottom: 10px;
+  }
+
+  > .dsp-eq-notice {
+    position: absolute;
+    inset: auto auto 12px 50%;
+    max-width: calc(100% - 32px);
+    padding: 6px 14px;
+    border-radius: 6px;
+    @include field-surface;
+    pointer-events: none;
+    transform: translateX(-50%);
+  }
+}
+
 /* A picture worked by hand lies under the controls that stand on it. */
 .device-drag {
   z-index: 0;
@@ -114,6 +147,17 @@
   inset: 0;
   width: 100%;
   height: 100%;
+}
+
+/*
+ * A dial whose picture is worked by hand lies over it for the keyboard, for
+ * typing and for whoever has it read, and leaves the mouse to the picture.
+ */
+.device-hand[data-kind='drag'] {
+  &,
+  :is(button, .switch, .knob) {
+    pointer-events: none;
+  }
 }
 
 /*

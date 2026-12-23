@@ -61,6 +61,7 @@ const run = () => {
     over?: string | string[];
     law?: string;
     flip?: boolean;
+    roll?: boolean;
     look?: object;
     row?: number;
     size?: number;
@@ -140,6 +141,7 @@ const run = () => {
         ...(hand.over === undefined ? {} : { over: [hand.over].flat().length }),
         ...(hand.law === 'linear' ? { isEven: true } : {}),
         ...(hand.flip === true ? { isFlipped: true } : {}),
+        ...(hand.roll === true ? { isRolled: true } : {}),
         ...(hand.kind === 'slide' && hand.to
           ? {
               scale: Array.from({ length: 65 }, (_, step) =>
@@ -221,5 +223,7 @@ const run = () => {
 /* eslint-enable no-restricted-globals */
 
 /** The worker's whole script: the ways out shut, the design, the loop. */
-export const designScript = (code: string): string =>
+const designScript = (code: string): string =>
   `(${lock.toString()})();\n${code}\n;(${run.toString()})();\n`;
+
+export default designScript;

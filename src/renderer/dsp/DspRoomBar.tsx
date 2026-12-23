@@ -14,6 +14,7 @@ import {
   roomPresetOf,
 } from '../../common/dsp/roomPresets';
 import { TranslationKey } from '../../common/i18n/en';
+import DeviceNotice from '../device/DeviceNotice';
 import { pickedControl } from '../device/deviceDial';
 import { DeviceHand } from '../device/deviceStage';
 import VoicingIcon from '../icons/VoicingIcon';
@@ -290,9 +291,11 @@ const DspRoomBar = ({
       </div>
 
       {notice !== '' ? (
-        <p className="dsp-eq-notice" role="status">
-          {notice}
-        </p>
+        <DeviceNotice>
+          <p className="dsp-eq-notice" role="status">
+            {notice}
+          </p>
+        </DeviceNotice>
       ) : undefined}
 
       {isNaming ? (

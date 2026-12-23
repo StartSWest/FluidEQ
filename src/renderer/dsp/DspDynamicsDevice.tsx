@@ -160,6 +160,7 @@ const DeviceValue = ({
             track={slot.track}
             run={slot.run}
             sweep={slot.sweep}
+            isRolled={slot.isRolled}
             handleChange={async (next: number) => onValue(next)}
           />
         </div>

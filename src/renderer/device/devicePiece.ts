@@ -80,6 +80,8 @@ export interface IDevicePlace {
   pad?: number;
   /** A slide whose highest value stands at the left, or at the foot. */
   isFlipped?: boolean;
+  /** A slide that is a wheel or a globe: it is rolled from where it is taken. */
+  isRolled?: boolean;
   /**
    * A slide's scale where it is neither the app's own nor an even one: the
    * values at even steps from its low end to its high one.

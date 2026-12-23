@@ -51,6 +51,13 @@ const zero = () => 0;
 const usePlaces = (desk: IDeviceDesk | undefined) =>
   useSyncExternalStore(desk?.subscribe ?? nothing, desk?.version ?? zero);
 
+/** Where a device's page writes what it has to say. */
+export const useDeviceNotices = () => {
+  const desk = useDeviceDesk();
+  usePlaces(desk);
+  return { isDevice: desk !== undefined, place: desk?.notices };
+};
+
 /** Where the device drew one of its controls, if it has it. */
 export const useDevicePlace = (id: string): IDevicePlace | undefined => {
   const desk = useDeviceDesk();
@@ -187,6 +194,8 @@ export interface IDeviceTrack {
   track?: 'fader' | 'rule';
   run?: TTrackRun;
   sweep?: IDialSweep;
+  /** Rolled from wherever it is taken, as a wheel, and never sent to the hand. */
+  isRolled?: boolean;
 }
 
 const NO_TRACK: IDeviceTrack = {};
@@ -221,6 +230,7 @@ export const useDeviceTrack = (
       track: isAcross ? 'rule' : 'fader',
       run: place.isFlipped ? back : forth,
       sweep,
+      isRolled: place.isRolled,
     };
   }, [max, min, place]);
 };

@@ -72,6 +72,7 @@ const DeviceKnob = ({
           track={slot.track}
           run={slot.run}
           sweep={slot.sweep}
+          isRolled={slot.isRolled}
           handleChange={async (next: number) => onChange(next)}
         />
       </div>

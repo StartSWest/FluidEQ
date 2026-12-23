@@ -12,6 +12,7 @@ import {
   isStagePresetId,
 } from '../../common/dsp/stagePresets';
 import VoicingIcon from '../icons/VoicingIcon';
+import DeviceNotice from '../device/DeviceNotice';
 import { useTranslation } from '../utils/I18nContext';
 import { IRichPickEntry } from '../widgets/RichPick';
 import { DeviceHand } from '../device/deviceStage';
@@ -162,9 +163,11 @@ const useStagePresets = <S extends TPresetStage>(
     ),
     notice:
       notice === '' ? null : (
-        <p className="dsp-eq-notice" role="status">
-          {notice}
-        </p>
+        <DeviceNotice>
+          <p className="dsp-eq-notice" role="status">
+            {notice}
+          </p>
+        </DeviceNotice>
       ),
     dialog: isNaming ? (
       <DspPresetSaveDialog

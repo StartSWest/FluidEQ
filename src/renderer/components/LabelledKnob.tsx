@@ -154,6 +154,7 @@ const LabelledKnob = ({
           track={slot.track ?? track}
           run={slot.run}
           sweep={slot.sweep}
+          isRolled={slot.isRolled}
           handleChange={async (next: number) => onChange(next)}
         />
         <span className="labelled-knob__label">{label}</span>

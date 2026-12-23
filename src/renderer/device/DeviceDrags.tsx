@@ -106,9 +106,10 @@ const DeviceDrags = ({ desk, plan, client, width }: IDeviceDragsProps) => {
       };
       const up = () => {
         if (held.current) {
+          const { part } = held.current;
           held.current = undefined;
           desk.hold(undefined);
-          desk.drags.get(id)?.onEnd();
+          desk.drags.get(id)?.onEnd(part);
         }
       };
       return (

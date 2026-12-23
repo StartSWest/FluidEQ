@@ -42,13 +42,17 @@ export interface IDeviceDrag {
   onTake?: (part: unknown) => void;
   /** `isAlone` with Shift or Ctrl held: the part without its pair. */
   onDrag: (value: unknown, part: unknown, isAlone: boolean) => void;
-  onEnd: () => void;
+  /** The hand let go of the part. */
+  onEnd: (part: unknown) => void;
 }
 
 export interface IDeviceDesk {
   /** The box every hand is laid in. */
   layer: HTMLElement | undefined;
   setLayer: (layer: HTMLElement | null) => void;
+  /** Where the page's own notices stand: over the drawing's head. */
+  notices: HTMLElement | undefined;
+  setNotices: (notices: HTMLElement | null) => void;
   plan: IDevicePlan | undefined;
   setPlan: (plan: IDevicePlan) => void;
   placeOf: (id: string) => IDevicePlace | undefined;
@@ -84,6 +88,7 @@ export const createDeviceDesk = (): IDeviceDesk => {
   const said = () => hearers.forEach((hearer) => hearer());
   const desk: IDeviceDesk = {
     layer: undefined,
+    notices: undefined,
     plan: undefined,
     held: {},
     nearest: undefined,
@@ -92,6 +97,10 @@ export const createDeviceDesk = (): IDeviceDesk => {
     drags: new Map(),
     setLayer: (layer) => {
       desk.layer = layer ?? undefined;
+      moved();
+    },
+    setNotices: (notices) => {
+      desk.notices = notices ?? undefined;
       moved();
     },
     setPlan: (plan) => {
