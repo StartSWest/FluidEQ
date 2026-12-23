@@ -54,6 +54,13 @@ $tallest: 880px;
   max-height: 300px;
 }
 
+// Two lines crossing need no more than this: at the full height of a tall
+// window they were a picture 880px high of an X, and the page ends here as
+// the Normalizer's does.
+#{$page} .dsp-crossfade-layout > .dsp-crossfade-preview {
+  max-height: 460px;
+}
+
 // The dials of one row stand on one line by their feet, and a name of two
 // lines goes down from there. By the names' feet, "Reduction limit" lifted its
 // dial over its neighbours'.
