@@ -14,8 +14,8 @@ import { roomSolo, withSolo, withoutSolo } from '../../common/dsp/roomSpeakers';
 import {
   DeviceHand,
   useDeviceControl,
-  useDeviceDesk,
   useDeviceDrag,
+  useDevicePlace,
   useDeviceReader,
 } from '../device/deviceStage';
 import startRoomReader from '../device/readers/room';
@@ -82,7 +82,6 @@ const DspRoomDevice = ({
   onCommit,
 }: IDspRoomDeviceProps) => {
   const { t } = useTranslation();
-  const desk = useDeviceDesk();
   const now = useRef(state);
   now.current = state;
   const moved = useRef(false);
@@ -170,7 +169,7 @@ const DspRoomDevice = ({
   const angleName = t('dsp.room.speaker.angle');
   const distanceName = t('dsp.room.speaker.distance');
   const levelName = t('dsp.room.speaker.level');
-  const hasStrips = desk?.placeOf('speaker.0.level') !== undefined;
+  const hasStrips = useDevicePlace('speaker.0.level') !== undefined;
 
   return (
     <>

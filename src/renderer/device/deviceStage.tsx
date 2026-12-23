@@ -51,6 +51,13 @@ const zero = () => 0;
 const usePlaces = (desk: IDeviceDesk | undefined) =>
   useSyncExternalStore(desk?.subscribe ?? nothing, desk?.version ?? zero);
 
+/** Where the device drew one of its controls, if it has it. */
+export const useDevicePlace = (id: string): IDevicePlace | undefined => {
+  const desk = useDeviceDesk();
+  usePlaces(desk);
+  return desk?.placeOf(id);
+};
+
 /** Tells the device a control's value and words, for as long as it is there. */
 export const useDeviceControl = (
   id: string | undefined,

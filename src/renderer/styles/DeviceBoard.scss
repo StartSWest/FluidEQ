@@ -117,6 +117,14 @@
 }
 
 /*
+ * A press ends where its box does: a button's own mark, stretched to the box
+ * by the rules above, reached over the button beside it and took its presses.
+ */
+.device-hands .device-hand :is(button, a) {
+  overflow: hidden;
+}
+
+/*
  * A dial is held by its disc, not by the square round it: on a knob that
  * stands on a larger one, the corners would take the hand from the ring.
  */
