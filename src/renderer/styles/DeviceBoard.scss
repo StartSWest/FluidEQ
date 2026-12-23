@@ -1,4 +1,5 @@
 @use 'buttonFaces' as *;
+@use 'themeMixins' as *;
 
 /*
  * A theme's device in a page's card (`DeviceBoard.tsx`): its picture, and the
@@ -163,8 +164,7 @@
     height: 28px;
     padding: 0 8px;
     border-radius: 6px;
-    background: rgb(var(--ink-invert));
-    color: rgb(var(--ink));
+    @include field-surface;
     opacity: 1;
     transform: translate(-50%, -50%);
   }
