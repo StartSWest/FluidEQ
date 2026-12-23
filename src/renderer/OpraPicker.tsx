@@ -11,7 +11,6 @@ the Free Software Foundation, either version 3 of the License, or
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ErrorDescription } from 'common/errors';
 import { IOpraCurve, IOpraProduct, OPRA_SOURCE_ID } from 'common/constants';
-import { headphonePageUrl } from 'common/headphonePage';
 import { useFluidEqLayers } from './utils/FluidEqContext';
 import { useTranslation } from './utils/I18nContext';
 import {
@@ -20,6 +19,7 @@ import {
   useOpraSearchHistory,
 } from './utils/opraSearchHistory';
 import HeadphoneCurvePreview from './components/HeadphoneCurvePreview';
+import OpraCurveCredit from './components/OpraCurveCredit';
 import SidebarSection from './components/SidebarSection';
 import { formatPresetName } from './utils/utils';
 import Button from './widgets/Button';
@@ -32,6 +32,8 @@ import {
   getOpraCurves,
   loadOpraPreset,
 } from './utils/equalizerApi';
+import { DeviceHand, DeviceOnly } from './device/deviceStage';
+import DeviceLibrary, { DeviceMark } from './dsp/headset/DeviceLibrary';
 import { isCurveApplied } from './eq/appliedCurve';
 import MyCurveSpark from './eq/MyCurveSpark';
 import {
@@ -250,6 +252,9 @@ const OpraPicker = () => {
     }
   };
 
+  const isApplyOff =
+    isBlockingError || currentProduct === '' || currentCurve === '';
+
   const curveOptions: IOptionEntry[] = useMemo(
     () =>
       (selectedProduct?.curves ?? []).map((curve) => ({
@@ -324,6 +329,19 @@ const OpraPicker = () => {
       eyebrow={t('autoeq.eyebrow')}
       title={t('autoeq.title')}
     >
+      <DeviceOnly>
+        <DeviceLibrary
+          products={products}
+          current={currentProduct}
+          playing={headsetSource === OPRA_SOURCE_ID ? headset : undefined}
+          curve={selectedCurve}
+          text={selectedText}
+          onPick={handleProductChange}
+          onApply={
+            isApplyOff || isApplied || isApplying ? undefined : applyOpra
+          }
+        />
+      </DeviceOnly>
       {/* Controls left, curve right. What is applied is named in the corner
           of the curve it drew, which is where somebody looks to check it. */}
       <div className="autoeq-split">
@@ -352,16 +370,18 @@ const OpraPicker = () => {
             </div>
             <div className="autoeq-field autoeq-field--target">
               <span className="autoeq-field__title">{t('autoeq.target')}</span>
-              <Dropdown
-                name={t('autoeq.targetAria')}
-                menuClassName="auto-eq-menu"
-                options={curveOptions}
-                value={currentCurve}
-                handleChange={(newValue) => setCurrentCurve(newValue)}
-                isDisabled={isBlockingError || curveOptions.length === 0}
-                emptyOptionsPlaceholder={t('autoeq.noResponses')}
-                noSelectionPlaceholder={t('autoeq.pickResponse')}
-              />
+              <DeviceHand id="pick.target">
+                <Dropdown
+                  name={t('autoeq.targetAria')}
+                  menuClassName="auto-eq-menu"
+                  options={curveOptions}
+                  value={currentCurve}
+                  handleChange={(newValue) => setCurrentCurve(newValue)}
+                  isDisabled={isBlockingError || curveOptions.length === 0}
+                  emptyOptionsPlaceholder={t('autoeq.noResponses')}
+                  noSelectionPlaceholder={t('autoeq.pickResponse')}
+                />
+              </DeviceHand>
               <p className="autoeq-field__hint">{t('autoeq.target.hint')}</p>
             </div>
             {/* Apply and keep side by side, on one line while it fits. Save
@@ -369,18 +389,21 @@ const OpraPicker = () => {
                 (Ivan, 2026-10-25): a copy of the curve at full strength,
                 under the library's name; the library is never changed. */}
             <div className="autoeq-actions">
-              <Button
-                className={isApplied ? 'small subtle is-applied' : 'small'}
-                ariaLabel={t('autoeq.applyAria')}
-                isDisabled={
-                  isBlockingError ||
-                  currentProduct === '' ||
-                  currentCurve === ''
-                }
-                handleChange={applyOpra}
+              <DeviceHand
+                id="pick.apply"
+                control={{
+                  text: { text: applyLabel, off: isApplyOff, done: isApplied },
+                }}
               >
-                {applyLabel}
-              </Button>
+                <Button
+                  className={isApplied ? 'small subtle is-applied' : 'small'}
+                  ariaLabel={t('autoeq.applyAria')}
+                  isDisabled={isApplyOff}
+                  handleChange={applyOpra}
+                >
+                  {applyLabel}
+                </Button>
+              </DeviceHand>
               {selectedProduct && selectedCurve && (
                 <SaveToMyCurves
                   isDisabled={isBlockingError}
@@ -399,39 +422,7 @@ const OpraPicker = () => {
             </div>
           </div>
           {selectedCurve && (
-            <p className="opra-curve-credit">
-              {t('opra.createdBy', { author: selectedCurve.author })}
-              {' · '}
-              {t('opra.distributedBy')}
-              {selectedCurve.link && (
-                <>
-                  {' · '}
-                  <a href={selectedCurve.link} target="_blank" rel="noreferrer">
-                    {t('opra.source')}
-                  </a>
-                </>
-              )}
-              {/*
-                The headphone's page on fluideq.com: every correction for it
-                drawn and credited, and each as Equalizer APO text to share.
-                Opened in the browser like every external link here.
-              */}
-              {selectedProduct && (
-                <>
-                  {' · '}
-                  <a
-                    href={headphonePageUrl(
-                      selectedProduct.vendor,
-                      selectedProduct.name,
-                    )}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    {t('opra.onSite')}
-                  </a>
-                </>
-              )}
-            </p>
+            <OpraCurveCredit curve={selectedCurve} product={selectedProduct} />
           )}
         </div>
         <HeadphoneCurvePreview
@@ -467,6 +458,7 @@ const OpraPicker = () => {
       */}
       <div className="opra-credit">
         <img src={opraLogo} alt="OPRA" className="opra-credit__logo" />
+        <DeviceMark href={OPRA_URL} />
         <p>
           {t('opra.about')}{' '}
           <a href={OPRA_URL} target="_blank" rel="noreferrer">

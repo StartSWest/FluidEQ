@@ -21,7 +21,7 @@ import { DeviceHand, DeviceOnly } from '../device/deviceStage';
 import VoicingIcon from '../icons/VoicingIcon';
 import { useTranslation } from '../utils/I18nContext';
 import RichPick, { IRichPickEntry } from '../widgets/RichPick';
-import SegmentedControl from '../widgets/SegmentedControl';
+import StageChoice from './StageChoice';
 import { exciterFigures } from './stageFigures';
 import useStagePresets from './useStagePresets';
 import { scopedGroups, useDspPresetScope } from './presetScope';
@@ -202,50 +202,42 @@ const DspExciterBar = ({
           was long ("Bypassed"). */}
       <div className="dsp-eq-settings">
         <div className="dsp-eq-settings-group">
-          <div className="dsp-eq-preset">
-            <span className="dsp-eq-preset-label">
-              {t('dsp.eqStereo.label')}
-            </span>
-            <SegmentedControl
-              name={t('dsp.eqStereo.label')}
-              value={exciter.stereo}
-              options={EQ_STEREO_MODES.map((mode) => ({
-                value: mode,
-                label: t(`dsp.eqStereo.${mode}` as TranslationKey),
-              }))}
-              onChange={(next: string) => {
-                onChange({
-                  ...exciter,
-                  stereo: next as TEqStereo,
-                  presetId: '',
-                });
-                onCommit();
-              }}
-            />
-          </div>
-          <div className="dsp-eq-preset">
-            <span className="dsp-eq-preset-label">
-              {t('dsp.exciter.oversampling')}
-            </span>
-            {/* The profile's name stays: how the harmonics are made is not
-                which ones a profile asks for. */}
-            <SegmentedControl
-              name={t('dsp.exciter.oversampling')}
-              value={exciter.oversampling}
-              options={OVERSAMPLING_OPTIONS.map((option) => ({
-                value: option.value,
-                label: t(option.label),
-                title: t(option.title),
-              }))}
-              onChange={(next: string) => {
-                onChange({
-                  ...exciter,
-                  oversampling: next as TExciterOversampling,
-                });
-                onCommit();
-              }}
-            />
-          </div>
+          <StageChoice
+            id="stage.stereo"
+            name={t('dsp.eqStereo.label')}
+            value={exciter.stereo}
+            options={EQ_STEREO_MODES.map((mode) => ({
+              value: mode,
+              label: t(`dsp.eqStereo.${mode}` as TranslationKey),
+            }))}
+            onChange={(next) => {
+              onChange({
+                ...exciter,
+                stereo: next as TEqStereo,
+                presetId: '',
+              });
+              onCommit();
+            }}
+          />
+          {/* The profile's name stays: how the harmonics are made is not
+              which ones a profile asks for. */}
+          <StageChoice
+            id="stage.oversampling"
+            name={t('dsp.exciter.oversampling')}
+            value={exciter.oversampling}
+            options={OVERSAMPLING_OPTIONS.map((option) => ({
+              value: option.value,
+              label: t(option.label),
+              title: t(option.title),
+            }))}
+            onChange={(next) => {
+              onChange({
+                ...exciter,
+                oversampling: next as TExciterOversampling,
+              });
+              onCommit();
+            }}
+          />
         </div>
       </div>
 

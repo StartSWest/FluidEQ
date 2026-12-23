@@ -52,6 +52,10 @@ import './RangeInput.scss';
 import './Slider.scss';
 import './FrequencyBand.scss';
 import './MainContent.scss';
+// A theme's device over any page, and its hands over the controls' own sizes.
+import './DeviceBoard.scss';
+// The same row over a theme's drawing of it, over all four of these.
+import './EqDeviceRow.scss';
 // The EQ page's tabs under its graph, over the page's own rules.
 import './EqLayers.scss';
 // The same tabs on the graph's card under every other page.
@@ -240,6 +244,8 @@ import './ImportEarsPick.scss';
 import './AutoEQPanel.scss';
 import './MyCurves.scss';
 import './MyCurveRow.scss';
+// The same lists on a theme's device, over the page's own rows and fields.
+import './HeadsetDevice.scss';
 import './MyCurveAdd.scss';
 import './DeviceProfiles.scss';
 import './OutputEditButton.scss';

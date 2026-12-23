@@ -22,6 +22,8 @@ import { IOpraUpdateStatus } from 'common/constants';
 import { useFluidEqShell } from '../utils/FluidEqContext';
 import { useTranslation } from '../utils/I18nContext';
 import Button from '../widgets/Button';
+import { DeviceHand } from '../device/deviceStage';
+import DeviceSaid from '../dsp/headset/DeviceSaid';
 import { checkOpraUpdate, updateOpraDatabase } from '../utils/equalizerApi';
 import '../styles/AutoEQ.scss';
 
@@ -84,35 +86,41 @@ export default function OpraLibraryStatus() {
     }
   };
 
+  let sentence = t('autoeq.updateUnknown');
+  if (isChecking) {
+    sentence = t('autoeq.checking');
+  } else if (status?.updateAvailable) {
+    sentence = t('autoeq.updateAvailable', {
+      count: status.latest?.productCount.toLocaleString() ?? '',
+    });
+  } else if (status?.latest) {
+    // Up to date only against a manifest that was read: while a rate limit
+    // runs, or before anything is published, there is nothing to compare
+    // with (`opraFeed.ts`).
+    sentence = t('autoeq.upToDate', {
+      count: status.current.productCount.toLocaleString(),
+    });
+  }
+  const updateLabel = isUpdating ? t('autoeq.updating') : t('autoeq.update');
+
   return (
     <div className="autoeq-update">
-      <span>
-        {isChecking && t('autoeq.checking')}
-        {!isChecking &&
-          status?.updateAvailable &&
-          t('autoeq.updateAvailable', {
-            count: status.latest?.productCount.toLocaleString() ?? '',
-          })}
-        {/* Up to date only against a manifest that was read: while a rate
-            limit runs, or before anything is published, there is nothing
-            to compare with (`opraFeed.ts`). */}
-        {!isChecking &&
-          status?.latest &&
-          !status.updateAvailable &&
-          t('autoeq.upToDate', {
-            count: status.current.productCount.toLocaleString(),
-          })}
-        {!isChecking && !status?.latest && t('autoeq.updateUnknown')}
-      </span>
+      <DeviceSaid id="status" control={{ text: { text: sentence } }} />
+      <span>{sentence}</span>
       {status?.updateAvailable && (
-        <Button
-          className="small"
-          ariaLabel={t('autoeq.updateAria')}
-          isDisabled={isUpdating}
-          handleChange={update}
+        <DeviceHand
+          id="library.update"
+          control={{ text: { text: updateLabel } }}
         >
-          {isUpdating ? t('autoeq.updating') : t('autoeq.update')}
-        </Button>
+          <Button
+            className="small"
+            ariaLabel={t('autoeq.updateAria')}
+            isDisabled={isUpdating}
+            handleChange={update}
+          >
+            {updateLabel}
+          </Button>
+        </DeviceHand>
       )}
     </div>
   );

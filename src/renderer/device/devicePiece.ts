@@ -84,6 +84,14 @@ export interface IDevicePlace {
   scale?: readonly number[];
   /** Its scale is even, where the app's dial would turn by proportion. */
   isEven?: boolean;
+  /**
+   * What a control that is seen on the drawing (a field, a list) is written
+   * in: colours and a letter, a list's row and a field's size in the
+   * drawing's units.
+   */
+  look?: object;
+  row?: number;
+  size?: number;
   /** How many others it lies on top of on purpose: a knob on a knob. */
   over?: number;
 }

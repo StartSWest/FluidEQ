@@ -15,6 +15,7 @@ import { useTranslation } from '../utils/I18nContext';
 import { useClickOutside } from '../utils/utils';
 import MenuIcon from '../icons/MenuIcon';
 import AnchoredMenu from '../widgets/AnchoredMenu';
+import { DeviceHand } from '../device/deviceStage';
 import MyCurveSpark from './MyCurveSpark';
 import { IMPORT_EAR_NAMES } from './ImportEarsPick';
 import '../styles/MyCurveRow.scss';
@@ -95,19 +96,29 @@ export default function MyCurveRow({
   // in it is still a press inside the row and its button.
   const moreButtonRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLSpanElement>(null);
+  // On a theme's device its two buttons are laid over the drawing, outside
+  // the row: a press on either is still one inside it, or the second press
+  // that confirms would first be forgotten.
+  const eqButtonRef = useRef<HTMLButtonElement>(null);
   const letGo = useCallback(() => {
     setMenuOpen(false);
     setArmed(undefined);
   }, []);
   const closeMenu = useCallback(() => setMenuOpen(false), []);
-  useClickOutside(rowRef, letGo, menuRef);
-  useClickOutside(moreRef, closeMenu, menuRef);
+  useClickOutside(rowRef, letGo, menuRef, eqButtonRef, moreButtonRef);
+  useClickOutside(moreRef, closeMenu, menuRef, moreButtonRef);
   const escapeLetsGo = (event: KeyboardEvent) => {
     if (event.key === 'Escape' && (isMenuOpen || armed)) {
       event.stopPropagation();
       letGo();
     }
   };
+
+  const applyLabel = isPlaying
+    ? t('myCurves.playing')
+    : t('squigImport.applyCurve');
+  const eqLabel =
+    armed === 'eq' ? t('myCurves.replaceBands') : t('squigImport.apply');
 
   return (
     <li
@@ -124,26 +135,28 @@ export default function MyCurveRow({
     >
       <span className="my-curve__name">
         {isRenaming ? (
-          <input
-            className="my-curve__rename"
-            aria-label={t('myCurves.rename')}
-            value={draft}
-            maxLength={CURVE_NAME_MAX}
-            // The field is what the press opened; it takes the caret.
-            // eslint-disable-next-line jsx-a11y/no-autofocus
-            autoFocus
-            onChange={(event) => setDraft(event.target.value)}
-            onBlur={finishRename}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter') {
-                finishRename();
-              } else if (event.key === 'Escape') {
-                event.stopPropagation();
-                setDraft(curve.name);
-                setRenaming(false);
-              }
-            }}
-          />
+          <DeviceHand id="pick.rename">
+            <input
+              className="my-curve__rename"
+              aria-label={t('myCurves.rename')}
+              value={draft}
+              maxLength={CURVE_NAME_MAX}
+              // The field is what the press opened; it takes the caret.
+              // eslint-disable-next-line jsx-a11y/no-autofocus
+              autoFocus
+              onChange={(event) => setDraft(event.target.value)}
+              onBlur={finishRename}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') {
+                  finishRename();
+                } else if (event.key === 'Escape') {
+                  event.stopPropagation();
+                  setDraft(curve.name);
+                  setRenaming(false);
+                }
+              }}
+            />
+          </DeviceHand>
         ) : (
           <strong title={curve.name}>{curve.name}</strong>
         )}
@@ -162,46 +175,63 @@ export default function MyCurveRow({
       <MyCurveSpark text={curve.text} />
       <span className="my-curve__ears">{t(IMPORT_EAR_NAMES[curve.ears])}</span>
       <span className="my-curve__actions">
-        <button
-          type="button"
-          className={`button small${isHot && !isPlaying ? '' : ' subtle'}`}
-          disabled={isDisabled || isPlaying}
-          onClick={() => onApplyCurve(curve)}
-        >
-          {isPlaying ? t('myCurves.playing') : t('squigImport.applyCurve')}
-        </button>
-        <button
-          type="button"
-          className={`button small subtle${armed === 'eq' ? ' is-armed' : ''}`}
-          disabled={isDisabled}
-          title={t('myCurves.applyEqHint')}
-          onKeyDown={escapeLetsGo}
-          onClick={() => {
-            if (armed === 'eq') {
-              setArmed(undefined);
-              onApplyEq(curve);
-            } else {
-              setArmed('eq');
-            }
+        <DeviceHand
+          id="pick.apply"
+          control={{
+            text: { text: applyLabel, off: isDisabled, done: isPlaying },
           }}
         >
-          {armed === 'eq' ? t('myCurves.replaceBands') : t('squigImport.apply')}
-        </button>
-        <span ref={moreRef} className="my-curve__more">
           <button
-            ref={moreButtonRef}
             type="button"
-            className="my-curve__more-button"
-            aria-label={t('myCurves.more', { name: curve.name })}
-            aria-expanded={isMenuOpen}
+            className={`button small${isHot && !isPlaying ? '' : ' subtle'}`}
+            disabled={isDisabled || isPlaying}
+            onClick={() => onApplyCurve(curve)}
+          >
+            {applyLabel}
+          </button>
+        </DeviceHand>
+        <DeviceHand
+          id="pick.second"
+          control={{
+            text: { text: eqLabel, off: isDisabled, armed: armed === 'eq' },
+          }}
+        >
+          <button
+            ref={eqButtonRef}
+            type="button"
+            className={`button small subtle${armed === 'eq' ? ' is-armed' : ''}`}
+            disabled={isDisabled}
+            title={t('myCurves.applyEqHint')}
             onKeyDown={escapeLetsGo}
             onClick={() => {
-              setMenuOpen(!isMenuOpen);
-              setArmed(undefined);
+              if (armed === 'eq') {
+                setArmed(undefined);
+                onApplyEq(curve);
+              } else {
+                setArmed('eq');
+              }
             }}
           >
-            <MenuIcon name="menu" />
+            {eqLabel}
           </button>
+        </DeviceHand>
+        <span ref={moreRef} className="my-curve__more">
+          <DeviceHand id="pick.more">
+            <button
+              ref={moreButtonRef}
+              type="button"
+              className="my-curve__more-button"
+              aria-label={t('myCurves.more', { name: curve.name })}
+              aria-expanded={isMenuOpen}
+              onKeyDown={escapeLetsGo}
+              onClick={() => {
+                setMenuOpen(!isMenuOpen);
+                setArmed(undefined);
+              }}
+            >
+              <MenuIcon name="menu" />
+            </button>
+          </DeviceHand>
           {/* Over everything, hung from its button: inside the row it was
               cut off by the card the list stands in, a rack stage's on the
               DSP page (Ivan, 2026-12-18: "fix the drop-down menu getting

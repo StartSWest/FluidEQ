@@ -61,6 +61,9 @@ const run = () => {
     over?: string | string[];
     law?: string;
     flip?: boolean;
+    look?: object;
+    row?: number;
+    size?: number;
     options?: unknown;
     when?: unknown;
     only?: Record<string, unknown>;
@@ -131,6 +134,9 @@ const run = () => {
         kind: hand.kind,
         ...(hand.axis === undefined ? {} : { axis: hand.axis }),
         ...(hand.pad === undefined ? {} : { pad: hand.pad }),
+        ...(hand.look === undefined ? {} : { look: { ...hand.look } }),
+        ...(hand.row === undefined ? {} : { row: hand.row }),
+        ...(hand.size === undefined ? {} : { size: hand.size }),
         ...(hand.over === undefined ? {} : { over: [hand.over].flat().length }),
         ...(hand.law === 'linear' ? { isEven: true } : {}),
         ...(hand.flip === true ? { isFlipped: true } : {}),
