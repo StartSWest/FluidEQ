@@ -6,6 +6,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import { deviceFigure } from '../device/deviceDial';
 import { DeviceHand, useDeviceTrack } from '../device/deviceStage';
+import useHeldValue from '../utils/useHeldValue';
 import Knob from '../widgets/Knob';
 
 interface ISideBarDialProps {
@@ -35,7 +36,7 @@ interface ISideBarDialProps {
 const SideBarDial = ({
   id,
   name,
-  value,
+  value: stored,
   min,
   max,
   step,
@@ -46,6 +47,7 @@ const SideBarDial = ({
   isUnheard = false,
   handleChange,
 }: ISideBarDialProps) => {
+  const { value, change } = useHeldValue(stored, handleChange);
   const slot = useDeviceTrack(id, min, max);
   return (
     <DeviceHand
@@ -78,7 +80,7 @@ const SideBarDial = ({
         run={slot.run}
         sweep={slot.sweep}
         isRolled={slot.isRolled}
-        handleChange={handleChange}
+        handleChange={async (next: number) => change(next)}
       />
     </DeviceHand>
   );

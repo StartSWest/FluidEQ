@@ -19,6 +19,7 @@ import {
 } from '../device/deviceStage';
 import startNormalizerReader from '../device/readers/normalizer';
 import { useTranslation } from '../utils/I18nContext';
+import useHeldValue from '../utils/useHeldValue';
 import Knob from '../widgets/Knob';
 import {
   normalizerGainBreakdown,
@@ -91,10 +92,13 @@ const DeviceWheel = ({
   const { min, max, step, unit } =
     NORMALIZER_DIALS[isCeiling ? 'ceiling' : 'target'];
   const slot = useDeviceTrack('mode.wheel', min, max);
+  const field = isCeiling ? 'truePeakDbtp' : 'targetLufs';
+  const { value, change } = useHeldValue(normalizer[field], (next) =>
+    onPatch({ ...normalizer, [field]: next }),
+  );
   if (!desk?.placeOf('mode.wheel')) {
     return undefined;
   }
-  const field = isCeiling ? 'truePeakDbtp' : 'targetLufs';
   return (
     <DeviceHand id="mode.wheel">
       {/* Not a control itself: where the knob's gesture is seen to end, as in
@@ -105,7 +109,7 @@ const DeviceWheel = ({
           name={t(
             isCeiling ? 'dsp.normalizer.ceiling' : 'dsp.normalizer.target',
           )}
-          value={normalizer[field]}
+          value={value}
           min={min}
           max={max}
           step={step}
@@ -113,9 +117,7 @@ const DeviceWheel = ({
           defaultValue={DSP_DEFAULTS.normalizer[field]}
           isDisabled={normalizer.mode === 'off'}
           sweep={slot.sweep}
-          handleChange={async (next: number) =>
-            onPatch({ ...normalizer, [field]: next })
-          }
+          handleChange={async (next: number) => change(next)}
         />
       </div>
     </DeviceHand>

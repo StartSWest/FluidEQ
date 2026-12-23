@@ -5,6 +5,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { useRef, type PointerEvent, type RefObject } from 'react';
+import { flushSync } from 'react-dom';
+import { letFramesBy } from '../utils/useHeldValue';
+import { useLatestCall } from '../utils/utils';
 import type { IDeviceClient } from './deviceClient';
 import type { IDeviceDesk } from './deviceDesk';
 import type { IDevicePlan } from './devicePiece';
@@ -45,6 +48,20 @@ const offsetOf = (part: unknown, name: 'dx' | 'dy'): number => {
 const DeviceDrags = ({ desk, plan, client, width }: IDeviceDragsProps) => {
   const held = useRef<IHeldPart>(undefined);
   const lastMove = useRef(0);
+  /** Where the hand has it now, until its page has been told. */
+  const untold = useRef<() => void>(undefined);
+  // The page is drawn for each place it is told, and the window has as long
+  // again for itself before the next: told at every move, a dot of the Curve
+  // left it nothing.
+  const tellPage = useLatestCall(async () => {
+    const tell = untold.current;
+    untold.current = undefined;
+    if (tell) {
+      const from = performance.now();
+      flushSync(tell);
+      await letFramesBy(performance.now() - from);
+    }
+  });
   if (!plan) {
     return undefined;
   }
@@ -83,7 +100,9 @@ const DeviceDrags = ({ desk, plan, client, width }: IDeviceDragsProps) => {
         );
         // An answer that comes after a later one would pull it back.
         if (mine === lastMove.current && value !== undefined) {
-          desk.drags.get(id)?.onDrag(value, part.part, isAlone);
+          untold.current = () =>
+            desk.drags.get(id)?.onDrag(value, part.part, isAlone);
+          tellPage();
         }
       };
       const down = async (event: PointerEvent<HTMLElement>) => {
@@ -108,6 +127,8 @@ const DeviceDrags = ({ desk, plan, client, width }: IDeviceDragsProps) => {
         if (held.current) {
           const { part } = held.current;
           held.current = undefined;
+          untold.current?.();
+          untold.current = undefined;
           desk.hold(undefined);
           desk.drags.get(id)?.onEnd(part);
         }

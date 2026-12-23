@@ -8,7 +8,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { ErrorDescription } from 'common/errors';
 import { OPRA_SOURCE_ID, type IOpraProduct } from 'common/constants';
 import { getHeadphoneGraphicEq } from 'common/headphone';
-import { DeviceHand, useDeviceTrack } from '../../device/deviceStage';
+import { DeviceHand } from '../../device/deviceStage';
 import type { TActiveLayers } from '../../components/useActiveLayers';
 import { isCurveApplied } from '../../eq/appliedCurve';
 import { responseOfHeadphone } from '../../eq/correctionResponse';
@@ -21,12 +21,9 @@ import {
 } from '../../opraProducts';
 import { useFluidEqLayers } from '../../utils/FluidEqContext';
 import { useTranslation } from '../../utils/I18nContext';
-import Knob from '../../widgets/Knob';
 import DeviceSaid from './DeviceSaid';
+import StrengthHand from './StrengthHand';
 import '../../styles/HeadsetDevice.scss';
-
-const STRENGTH = 'correction.strength';
-const FULL = 100;
 
 /** What plays, in the device's words: whose they are, and which correction. */
 const usePlayingWords = (name: string) => {
@@ -102,8 +99,6 @@ const PlayingHands = ({ active, layer }: IPlayingProps) => {
     useFluidEqLayers();
   const words = usePlayingWords(layer.name);
   const response = useMemo(() => responseOfHeadphone(headphone), [headphone]);
-  const slot = useDeviceTrack(STRENGTH, 0, FULL);
-  const strength = Math.round((layer.strength ?? 0) * FULL);
   const isDisabled = isBlockingError || !isEnabled;
   const removeLabel =
     layer.clearHint ?? t('eq.layers.remove', { layer: layer.label });
@@ -111,39 +106,7 @@ const PlayingHands = ({ active, layer }: IPlayingProps) => {
     <>
       <DeviceSaid id="playing" control={{ text: words }} />
       <DeviceSaid id="curve" control={{ value: response }} />
-      <DeviceHand
-        id={STRENGTH}
-        control={{
-          value: strength,
-          text: {
-            label: t('voicing.strength'),
-            text: `${strength}`,
-            unit: '%',
-            min: 0,
-            max: FULL,
-            off: isDisabled,
-          },
-        }}
-      >
-        <div className="labelled-knob">
-          <Knob
-            name={t('voicing.strength')}
-            value={strength}
-            min={0}
-            max={FULL}
-            step={5}
-            unit="%"
-            defaultValue={FULL}
-            isDisabled={isDisabled}
-            track={slot.track}
-            run={slot.run}
-            sweep={slot.sweep}
-            handleChange={async (next) =>
-              active.setStrength(layer, next / FULL)
-            }
-          />
-        </div>
-      </DeviceHand>
+      <StrengthHand active={active} layer={layer} isDisabled={isDisabled} />
       <DeviceHand id="correction.remove">
         <button
           type="button"

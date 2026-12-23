@@ -5,6 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { useEffect, useRef, useState, type ComponentProps } from 'react';
+import { isHandDown, onHandLetGo } from '../utils/heldHand';
 import { Dial } from './DspControls';
 
 /**
@@ -25,42 +26,35 @@ const SettledDial = ({
   ...dial
 }: ComponentProps<typeof Dial>) => {
   const [draft, setDraft] = useState<number>();
-  const isHeld = useRef(false);
-  const letGo = useRef<() => void>(undefined);
-  letGo.current = () => {
-    isHeld.current = false;
-    if (draft !== undefined) {
-      setDraft(undefined);
-      onChange(draft);
-    }
+  const untold = useRef<number>(undefined);
+  const tell = useRef(onChange);
+  tell.current = onChange;
+  const settle = (next: number) => {
+    untold.current = undefined;
+    setDraft(undefined);
+    tell.current(next);
   };
-  // The window's, and on the way down: the change is in before the dial says
-  // that its turn is over and what it holds is saved.
-  useEffect(() => {
-    const abort = new AbortController();
-    const how = { capture: true, signal: abort.signal };
-    const release = () => letGo.current?.();
-    window.addEventListener(
-      'pointerdown',
-      () => {
-        isHeld.current = true;
-      },
-      how,
-    );
-    window.addEventListener('pointerup', release, how);
-    window.addEventListener('pointercancel', release, how);
-    return () => abort.abort();
-  }, []);
+  // After the dial's own, which hands on here what it held last.
+  useEffect(
+    () =>
+      onHandLetGo(() => {
+        if (untold.current !== undefined) {
+          settle(untold.current);
+        }
+      }),
+    [],
+  );
   return (
     <Dial
       // eslint-disable-next-line react/jsx-props-no-spreading -- a dial's own props, handed on whole
       {...dial}
       value={draft ?? value}
       onChange={(next) => {
-        if (isHeld.current) {
+        if (isHandDown()) {
+          untold.current = next;
           setDraft(next);
         } else {
-          onChange(next);
+          settle(next);
         }
       }}
     />

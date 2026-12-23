@@ -26,6 +26,7 @@ import startDynamicsReader, {
   DYNAMICS_BAND_IDS,
 } from '../device/readers/dynamics';
 import { useTranslation } from '../utils/I18nContext';
+import useHeldValue from '../utils/useHeldValue';
 import Knob from '../widgets/Knob';
 import { DYNAMICS_BAND_META } from './DspDynamicsBand';
 import DspDynamicsCell from './DspDynamicsCell';
@@ -130,7 +131,7 @@ const DeviceValue = ({
   const id = `${bandId}.${spec.id}`;
   const { min, max } = DYNAMICS_RANGES[spec.field];
   const slot = useDeviceTrack(id, min, max);
-  const value = band[spec.field];
+  const { value, change } = useHeldValue(band[spec.field], onValue);
   const label = `${bandName} · ${t(spec.side)} · ${t(spec.name)}`;
   const control: IDeviceControl = {
     value,
@@ -161,7 +162,7 @@ const DeviceValue = ({
             run={slot.run}
             sweep={slot.sweep}
             isRolled={slot.isRolled}
-            handleChange={async (next: number) => onValue(next)}
+            handleChange={async (next: number) => change(next)}
           />
         </div>
       </DeviceHand>

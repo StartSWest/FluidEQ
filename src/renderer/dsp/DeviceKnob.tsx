@@ -6,6 +6,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import { deviceFigure } from '../device/deviceDial';
 import { DeviceHand, useDeviceTrack } from '../device/deviceStage';
+import useHeldValue from '../utils/useHeldValue';
 import Knob from '../widgets/Knob';
 
 interface IDeviceKnobProps {
@@ -31,7 +32,7 @@ interface IDeviceKnobProps {
 const DeviceKnob = ({
   id,
   label,
-  value,
+  value: stored,
   min,
   max,
   step,
@@ -41,6 +42,7 @@ const DeviceKnob = ({
   onChange,
   onCommit,
 }: IDeviceKnobProps) => {
+  const { value, change } = useHeldValue(stored, onChange);
   const slot = useDeviceTrack(id, min, max);
   return (
     <DeviceHand
@@ -73,7 +75,7 @@ const DeviceKnob = ({
           run={slot.run}
           sweep={slot.sweep}
           isRolled={slot.isRolled}
-          handleChange={async (next: number) => onChange(next)}
+          handleChange={async (next: number) => change(next)}
         />
       </div>
     </DeviceHand>

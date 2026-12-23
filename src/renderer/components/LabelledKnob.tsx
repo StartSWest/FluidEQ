@@ -11,6 +11,7 @@ import { deviceDialOf } from '../device/deviceDial';
 import StageLights from '../dsp/StageLights';
 import { usePlacedDial } from '../dsp/stageLayout';
 import useEngagement from '../utils/useEngagement';
+import useHeldValue from '../utils/useHeldValue';
 import Knob from '../widgets/Knob';
 import '../styles/LabelledKnob.scss';
 
@@ -70,17 +71,18 @@ export interface ILabelledKnobProps {
 const LabelledKnob = ({
   place,
   label,
-  value,
+  value: stored,
   min,
   max,
   step,
   unit,
   defaultValue,
   isDisabled = false,
-  onChange,
+  onChange: tell,
   onCommit,
   onEngage,
 }: ILabelledKnobProps) => {
+  const { value, change: onChange } = useHeldValue(stored, tell);
   const engagement = useEngagement(isDisabled ? undefined : onEngage);
   const { role, track, held, order, lights } = usePlacedDial(place);
   // On a theme's device the dial is laid where the device drew it, and along
