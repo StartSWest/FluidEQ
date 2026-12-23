@@ -66,11 +66,10 @@ import { PLACE_SHED_ORDER, watchTitlebarPlaces } from './titlebarPlaces';
  * creature comes back only after both.
  *
  * THE THEME SHOW'S KEY COSTS NOBODY THEIR PLACE (2026-12-22). It stands in
- * the capsule always, 34px, and 48 with the arrow that opens its panel once
- * there is a show to play. At 1920, where the places are written out in words, that took the
- * wave from French and Italian, the creature from Spanish, and the camera,
- * Help and the compact-player switch from Russian. So the bar is laid out
- * twice: with the key on the camera's place, exactly as wide with its arrow in
+ * the capsule always, 46px with the arrow that says it opens a panel. At
+ * 1920, where the places are written out in words, that took the wave from
+ * French and Italian, the creature from Spanish, and the camera, Help and the
+ * compact-player switch from Russian. So the bar is laid out twice: with the key on the camera's place, exactly as wide with its arrow in
  * it (`data-show-tight`: the camera in the actions menu), then whole; and it
  * stays whole only where nothing is gone from the bar that the first had.
  */
@@ -467,8 +466,8 @@ export const watchTitlebarRoom = (
     ...(places.isAnyShed() ? ['places'] : []),
   ];
 
-  // Tried again only when what decides it has changed, the bar's width, the
-  // key's arrow or the words on it: a tab chosen changes neither, and each trial can take the
+  // Tried again only when what decides it has changed, the bar's width or the
+  // words on it: a tab chosen changes neither, and each trial can take the
   // creature out and back, which starts her over.
   let triedWith: string | undefined;
   const words = () =>
@@ -477,9 +476,7 @@ export const watchTitlebarRoom = (
       .join('|');
   const measure = () => {
     const key = right.querySelector('.titlebar-instrument > .theme-show');
-    // Its arrow comes with the second theme, and takes room of its own.
-    const arrow = key?.querySelector('.theme-show__more') ? 'arrow' : '';
-    const tryWith = key ? `${bar.clientWidth}|${arrow}|${words()}` : undefined;
+    const tryWith = key ? `${bar.clientWidth}|${words()}` : undefined;
     if (tryWith === triedWith) {
       settle();
     } else if (tryWith === undefined) {

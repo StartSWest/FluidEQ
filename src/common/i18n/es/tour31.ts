@@ -19,7 +19,8 @@ const tour31 = {
   'tour.v31.show.title': 'Tu ventana cambia sola',
   'tour.v31.show.lead':
     'Elige los temas que te gustan y dale a Play: FluidEQ pasa de uno a otro, y tu propia ventana vuelve cuando quieras.',
-  'tour.v31.show.point1': 'Play y pausa, aquí o en la barra de título.',
+  'tour.v31.show.point1':
+    'Play y pausa: el botón de la barra de título abre este panel.',
   'tour.v31.show.point2':
     'Cada pocos segundos, minutos, horas o días, en tu orden o al azar.',
   'tour.v31.show.point3':
