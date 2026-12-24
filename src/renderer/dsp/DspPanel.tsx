@@ -36,6 +36,7 @@ import { useDspRail, useOpenSectionRequests } from './useDspRail';
 import useRackPower from './useRackPower';
 import { useTranslation } from '../utils/I18nContext';
 import { useOutputEditor } from '../utils/outputEditor';
+import useCurvePhase from '../utils/useCurvePhase';
 import {
   refreshAudioEngineStatus,
   useKnownAudioEngineStatus,
@@ -53,6 +54,7 @@ import {
 import '../styles/Dsp.scss';
 import {
   DSP_RAIL_PINNED_KEY,
+  DSP_RAIL_INITIAL_WIDTH,
   DSP_RAIL_WIDTH_KEY,
   readOpenDspSection,
   writeOpenDspSection,
@@ -159,6 +161,7 @@ const DspPanel = ({
   const listened = useListenedOutput(isSystemWide, 'editor');
   const roomLive = useDspPageRoomLive(listened, settings);
   const delay = useListenedDelay(listened, 'editor');
+  const curvePhase = useCurvePhase().status;
   /**
    * The rate the filters will actually run at, from the engine.
    *
@@ -251,7 +254,7 @@ const DspPanel = ({
     isStageDisabled = !hasLibraryPlayback;
   }
   // The chain's rail: its dragged width and its pin, each remembered.
-  const rail = useRailWidth(DSP_RAIL_WIDTH_KEY);
+  const rail = useRailWidth(DSP_RAIL_WIDTH_KEY, DSP_RAIL_INITIAL_WIDTH);
   const [isRailPinned, setRailPinned] = useRailPinned(DSP_RAIL_PINNED_KEY);
   // The chain's actions say their words while the bar's line has the room;
   // short of room with glyphs alone, its caption goes too (`is-tight`), and
@@ -398,6 +401,11 @@ const DspPanel = ({
           onToggle={rows.onToggle}
           enabled={rows.enabled}
           changed={rows.changed}
+          latency={delay?.latency}
+          linear={{
+            curve: curvePhase?.active === true && curvePhase.eqVariant === 'A',
+            headset: curvePhase?.active === true && curvePhase.variant === 'A',
+          }}
         />
       </StudioRailUnderBar>
       <div className="dsp-panel dsp-studio__main">

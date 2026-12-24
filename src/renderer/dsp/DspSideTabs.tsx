@@ -4,9 +4,12 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
+import type { IEngineLatency } from 'common/engineHealth';
 import { useTranslation } from '../utils/I18nContext';
+import { formatLatencyMs } from '../components/LatencyReadout';
 import DspRailRow from './DspRailRow';
 import DspSectionIcon from './DspSectionIcon';
+import { railDelayFrames, type ILinearLayers } from './railDelays';
 import {
   DSP_HEADSET_SECTIONS,
   DSP_LEVEL_SECTIONS,
@@ -38,6 +41,9 @@ interface IDspSideTabsProps {
   eqLayersDisabled: boolean;
   /** Transitions belong to Library playback, including its browser fallback. */
   playbackDisabled: boolean;
+  /** The delay of the output on the page, stage by stage; none while unknown. */
+  latency?: IEngineLatency;
+  linear: ILinearLayers;
 }
 
 /**
@@ -66,8 +72,19 @@ const DspSideTabs = ({
   filtersDisabled,
   eqLayersDisabled,
   playbackDisabled,
+  latency,
+  linear,
 }: IDspSideTabsProps) => {
   const { t } = useTranslation();
+  /** A dash where nothing is measured: off, or not known. Never a guess. */
+  const delayText = (id: TDspSection): string => {
+    const frames = enabled[id]
+      ? railDelayFrames(id, latency, linear)
+      : undefined;
+    return latency && frames !== undefined
+      ? t('dsp.latency.ms', { ms: formatLatencyMs(frames, latency.rate) })
+      : '—';
+  };
   const renderTab = ({ id, labelKey }: (typeof DSP_SECTIONS)[number]) => {
     // The Curve and the headset correction play with the rack off
     // (`DspPanel`), so they stay in reach while the main EQ plays at all.
@@ -121,6 +138,17 @@ const DspSideTabs = ({
               title={t('dsp.rail.changed')}
             />
           )}
+          {/* What it holds the sound back by, as on the Mic's rail. A
+              crossfade is the player's and delays nothing: its column stays
+              empty, so the switches keep to one line. */}
+          <span
+            className="dsp-rail-delay studio-rail__word"
+            // Not part of the button's name: the page's own delay says every
+            // stage's by its name (`LatencyReadout`).
+            aria-hidden="true"
+          >
+            {id === 'crossfade' ? null : delayText(id)}
+          </span>
           {/* Seen only where the row's switch is not shown, the rack's
               narrowest layouts (`_dspEqSizes.scss`); folding the rail swaps
               nothing (`_dspStudio.scss`). */}

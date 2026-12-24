@@ -217,6 +217,25 @@ SPDX-License-Identifier: GPL-3.0-or-later
   @include truncate;
 }
 
+// What the filter holds the sound back by (`railDelays.ts`), ending where the
+// switches begin: the figure changes with a mode, and neither the names, which
+// begin at the left, nor the switches move for it. Nearer its name than the
+// row's own 9px, so that "Headset correction" stands whole in a rail dragged
+// before there was a figure.
+.dsp-rail-delay {
+  flex: 0 0 auto;
+  margin-left: -4px;
+  color: $text-muted;
+  font-size: $studio-text-label;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+
+  .dsp-rail-tab.is-on & {
+    color: $text-primary;
+  }
+}
+
 // The glyph alone, as the Library's shelves draw theirs: no frame round it.
 :is(.dsp-studio, .gaming-lab, .mic-page) .dsp-section-icon {
   width: 18px;

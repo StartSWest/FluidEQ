@@ -51,6 +51,7 @@ const renderRail = (
       playbackDisabled={false}
       filtersDisabled={reach.filtersDisabled}
       eqLayersDisabled={reach.eqLayersDisabled}
+      linear={{ curve: false, headset: false }}
     />,
   );
 
