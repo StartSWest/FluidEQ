@@ -128,6 +128,7 @@ const dsp = {
     'चालू फ़िल्टर जो कोई देरी नहीं जोड़ता, 0 ms के साथ दिखता है। बंद फ़िल्टर चेन से बाहर रहता है और सूची में नहीं आता।',
   'dsp.latency.stage.guard': 'EQ पीक सुरक्षा',
   'dsp.latency.stage.curves': 'सुधार कर्व',
+  'dsp.latency.stage.linear': 'लीनियर फेज़',
   'dsp.scope.useFluid': 'FluidEQ इंजन इस्तेमाल करें',
   'dsp.unavailable':
     'ऑडियो प्रोसेसिंग शुरू नहीं हो सकी। प्लेबैक पर कोई असर नहीं पड़ता।',

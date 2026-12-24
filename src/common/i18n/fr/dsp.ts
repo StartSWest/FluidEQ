@@ -128,6 +128,7 @@ const dsp = {
     'Un filtre activé qui n’ajoute aucun délai apparaît à 0 ms. Un filtre désactivé sort de la chaîne et n’apparaît pas.',
   'dsp.latency.stage.guard': 'Protection des crêtes de l’égaliseur',
   'dsp.latency.stage.curves': 'Courbes de correction',
+  'dsp.latency.stage.linear': 'Phase linéaire',
   'dsp.scope.useFluid': 'Utiliser le Moteur FluidEQ',
   'dsp.unavailable':
     "Le traitement audio n'a pas pu démarrer. La lecture n'est pas affectée.",

@@ -127,6 +127,7 @@ const dsp = {
     '已开启但不增加延迟的滤镜显示为 0 ms。已关闭的滤镜不在链路中，不会列出。',
   'dsp.latency.stage.guard': '均衡器峰值保护',
   'dsp.latency.stage.curves': '校正曲线',
+  'dsp.latency.stage.linear': '线性相位',
   'dsp.scope.useFluid': '使用 FluidEQ 引擎',
   'dsp.unavailable': '音频处理未能启动，播放不受影响。',
   'dsp.engineDown':

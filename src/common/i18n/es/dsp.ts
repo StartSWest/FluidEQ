@@ -128,6 +128,7 @@ const dsp = {
     'Un filtro encendido que no añade retraso aparece con 0 ms. Un filtro apagado sale de la cadena y no aparece.',
   'dsp.latency.stage.guard': 'Protección de picos del ecualizador',
   'dsp.latency.stage.curves': 'Curvas de corrección',
+  'dsp.latency.stage.linear': 'Fase lineal',
   'dsp.scope.useFluid': 'Usar el Motor FluidEQ',
   'dsp.unavailable':
     'El procesado de audio no pudo iniciarse. La reproducción no se ve afectada.',

@@ -128,6 +128,7 @@ const dsp = {
     'Um filtro ligado que não adiciona atraso aparece com 0 ms. Um filtro desligado sai da cadeia e não aparece.',
   'dsp.latency.stage.guard': 'Proteção de picos do equalizador',
   'dsp.latency.stage.curves': 'Curvas de correção',
+  'dsp.latency.stage.linear': 'Fase linear',
   'dsp.scope.useFluid': 'Usar o Motor FluidEQ',
   'dsp.unavailable':
     'O processamento de áudio não conseguiu iniciar. A reprodução não é afetada.',

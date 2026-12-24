@@ -57,8 +57,8 @@ describe("Dialogue's delay in the list", () => {
     ]);
   });
 
-  // Every sum below is the engine's own, and a click came out as late as it said
-  // (2026-12-23, engines 1.38 and 1.39).
+  // Every sum below is the engine's own count, and a click through the
+  // Library's player came out as late as it said (2026-12-23).
   it.each([
     // Off 48 kHz the converters are in it too: 101 ms, not 90.
     ['Denoise’s hiss at 44.1 kHz', 44100, 6490, 2048],
