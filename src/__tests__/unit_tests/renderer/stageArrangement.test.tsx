@@ -143,6 +143,7 @@ const MIC: [TPlacedStage, React.ReactElement][] = [
     <MicReverbCard
       key="reverb"
       reverb={undefined}
+      latest={unheard}
       onPatch={nothing}
       onCommit={nothing}
     />,

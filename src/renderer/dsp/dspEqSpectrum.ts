@@ -113,7 +113,7 @@ export interface IEqSpectrumReading {
 }
 
 /**
- * The same reading at `steps` + 1 points, from 20 Hz to 20 kHz evenly along a
+ * The same reading at `steps` + 1 points, from 20 Hz to `topHz` evenly along a
  * logarithm: what a theme's device draws it by. Each point takes the loudest
  * of the slices it stands for, about three, so that a lone note does not fall
  * between two; one that has none takes the point's before it.
@@ -121,8 +121,9 @@ export interface IEqSpectrumReading {
 export const spectrumAtPoints = (
   { axis, levels }: IEqSpectrumReading,
   steps: number,
+  topHz: number = MAX_HZ,
 ): Float32Array => {
-  const stretch = (MAX_HZ / MIN_HZ) ** (1 / steps);
+  const stretch = (topHz / MIN_HZ) ** (1 / steps);
   let end = MIN_HZ * Math.sqrt(stretch);
   let slice = 0;
   let before = SPECTRUM_FLOOR_DB;

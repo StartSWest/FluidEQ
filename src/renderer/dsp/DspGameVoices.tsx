@@ -10,6 +10,11 @@ import {
   IFootstepsSettings,
   VOICES_MAX_LIFT_DB,
 } from '../../common/dsp/footsteps';
+import {
+  DeviceHand,
+  useDeviceControl,
+  useIsDevice,
+} from '../device/deviceStage';
 import { useTranslation } from '../utils/I18nContext';
 import Switch from '../widgets/Switch';
 import { Dial } from './DspControls';
@@ -44,6 +49,11 @@ const DspGameVoices = ({
 }: IDspGameVoicesProps) => {
   const { t } = useTranslation();
   const isOff = !footsteps.enabled || !isHeard;
+  // A theme's device has a meter of its own for the voice.
+  const isDevice = useIsDevice();
+  const mostVoiceDb = footsteps.voices * VOICES_MAX_LIFT_DB;
+  useDeviceControl('voices.voices.most', { value: mostVoiceDb });
+  useDeviceControl('voices.duck.most', { value: duckDb(footsteps.voices) });
 
   return (
     <section className="dsp-band dsp-game-part is-dialogue">
@@ -66,9 +76,7 @@ const DspGameVoices = ({
       </div>
       <div className="dsp-game-reach">
         <span className="dsp-footsteps-reach is-voice">
-          {t('dsp.footsteps.upTo', {
-            db: (footsteps.voices * VOICES_MAX_LIFT_DB).toFixed(1),
-          })}
+          {t('dsp.footsteps.upTo', { db: mostVoiceDb.toFixed(1) })}
         </span>
       </div>
       <div className="dsp-game-toggle">
@@ -81,32 +89,39 @@ const DspGameVoices = ({
             </b>
           </span>
         </span>
-        <Switch
-          id="dsp-game-duck"
-          isOn={footsteps.duck}
-          isDisabled={isOff}
-          handleToggle={() => {
-            onEdit({ duck: !footsteps.duck });
-            onCommit();
-          }}
-          ariaLabel={t('dsp.game.duck')}
-        />
+        <DeviceHand
+          id="voices.duck"
+          control={{ value: footsteps.duck, text: { off: isOff } }}
+        >
+          <Switch
+            id="dsp-game-duck"
+            isOn={footsteps.duck}
+            isDisabled={isOff}
+            handleToggle={() => {
+              onEdit({ duck: !footsteps.duck });
+              onCommit();
+            }}
+            ariaLabel={t('dsp.game.duck')}
+          />
+        </DeviceHand>
       </div>
-      <DspGameMeter
-        label={t('dsp.game.voiceMeter')}
-        tone="voice"
-        read={() => {
-          const game = footsteps.enabled ? readDspGameReport() : undefined;
-          if (!game) {
-            return undefined;
-          }
-          const parts = [
-            game.voiceDb >= HEARD_DB ? signed(game.voiceDb) : '',
-            game.duckDb <= -HEARD_DB ? signed(game.duckDb) : '',
-          ].filter((part) => part !== '');
-          return { fill: game.voice, figure: parts.join(' · ') };
-        }}
-      />
+      {isDevice ? null : (
+        <DspGameMeter
+          label={t('dsp.game.voiceMeter')}
+          tone="voice"
+          read={() => {
+            const game = footsteps.enabled ? readDspGameReport() : undefined;
+            if (!game) {
+              return undefined;
+            }
+            const parts = [
+              game.voiceDb >= HEARD_DB ? signed(game.voiceDb) : '',
+              game.duckDb <= -HEARD_DB ? signed(game.duckDb) : '',
+            ].filter((part) => part !== '');
+            return { fill: game.voice, figure: parts.join(' · ') };
+          }}
+        />
+      )}
     </section>
   );
 };

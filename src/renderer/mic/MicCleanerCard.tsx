@@ -29,7 +29,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * second hop would add 10 ms of delay for nothing a listener can hear.
  */
 
+import { useRef } from 'react';
 import type { IDenoiseSettings, IDspSettings } from '../../common/dsp/chain';
+import DevicePicture from '../device/DevicePicture';
+import { DeviceHand } from '../device/deviceStage';
+import startMicCleanerReader from '../device/readers/micCleaner';
 import { Dial, ProcessorCard } from '../dsp/DspControls';
 import useVoiceModel from '../dsp/useVoiceModel';
 import { useTranslation } from '../utils/I18nContext';
@@ -58,6 +62,12 @@ const MicCleanerCard = ({
   const { denoise } = settings;
   const on = denoise.enabled && denoise.voice.enabled;
   const missing = model.state !== 'ready';
+  // Read by a device's own reader, which is begun once.
+  const isCleaning = useRef(false);
+  isCleaning.current = on && live;
+  const downloading = t('dsp.denoise.voiceDownloading', {
+    progress: Math.round(model.fraction * 100),
+  });
   const patchDenoise = (next: Partial<IDenoiseSettings>) =>
     onPatch({ denoise: { ...denoise, presetId: '', ...next } });
 
@@ -95,7 +105,11 @@ const MicCleanerCard = ({
         />
       }
     >
-      <MicNoiseLive on={on} live={live} latest={latest} />
+      <DevicePicture
+        read={() => startMicCleanerReader(latest, () => isCleaning.current)}
+      >
+        <MicNoiseLive on={on} live={live} latest={latest} />
+      </DevicePicture>
       <div className="dsp-band mic-cleaner__band">
         <div className="mic-cleaner__row">
           <Dial
@@ -125,28 +139,39 @@ const MicCleanerCard = ({
               {t('dsp.denoise.voiceModelMissing')}
             </p>
             <div className="dsp-denoise-model">
-              <button
-                type="button"
-                className="button small"
-                disabled={model.state === 'downloading'}
-                onClick={download}
+              <DeviceHand
+                id="voice.model"
+                control={{
+                  text: {
+                    state: model.state,
+                    text:
+                      model.state === 'downloading'
+                        ? downloading
+                        : t('dsp.denoise.voiceDownload'),
+                  },
+                }}
               >
-                {t('dsp.denoise.voiceDownload')}
-              </button>
+                <button
+                  type="button"
+                  className="button small"
+                  disabled={model.state === 'downloading'}
+                  onClick={download}
+                >
+                  {t('dsp.denoise.voiceDownload')}
+                </button>
+              </DeviceHand>
               {model.state === 'downloading' && (
                 <>
-                  <span className="dsp-band-spec">
-                    {t('dsp.denoise.voiceDownloading', {
-                      progress: Math.round(model.fraction * 100),
-                    })}
-                  </span>
-                  <button
-                    type="button"
-                    className="button small subtle"
-                    onClick={cancel}
-                  >
-                    {t('dsp.denoise.voiceCancel')}
-                  </button>
+                  <span className="dsp-band-spec">{downloading}</span>
+                  <DeviceHand id="voice.cancel">
+                    <button
+                      type="button"
+                      className="button small subtle"
+                      onClick={cancel}
+                    >
+                      {t('dsp.denoise.voiceCancel')}
+                    </button>
+                  </DeviceHand>
                 </>
               )}
             </div>

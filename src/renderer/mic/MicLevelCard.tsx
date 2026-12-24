@@ -19,6 +19,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import { useEffect, useRef } from 'react';
 import { IVoiceSettings, VOICE_RANGES } from '../../common/dsp/voiceStage';
 import signedTick from '../graph/signedTick';
+import DevicePicture from '../device/DevicePicture';
+import startMicLevelReader from '../device/readers/micLevel';
 import { Dial, ProcessorCard } from '../dsp/DspControls';
 import { spectrumInk } from '../dsp/dspInks';
 import { startGraphLoop } from '../dsp/graphLoop';
@@ -291,6 +293,8 @@ const MicLevelCard = ({
 }: IMicLevelCardProps) => {
   const { t } = useTranslation();
   const on = voice.enabled && voice.levelEnabled;
+  const isLive = useRef(false);
+  isLive.current = live && on;
   const patch = (next: Partial<IVoiceSettings>) =>
     onPatch({ ...voice, enabled: true, ...next });
   return (
@@ -317,11 +321,15 @@ const MicLevelCard = ({
         />
       }
     >
-      <MicLevelLive
-        targetDb={voice.levelTargetDb}
-        latest={latest}
-        live={live && on}
-      />
+      <DevicePicture
+        read={() => startMicLevelReader(latest, () => isLive.current)}
+      >
+        <MicLevelLive
+          targetDb={voice.levelTargetDb}
+          latest={latest}
+          live={live && on}
+        />
+      </DevicePicture>
       <div className="mic-stage-groups">
         <div className="dsp-band">
           <div className="dsp-band-head">

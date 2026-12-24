@@ -86,6 +86,7 @@ const MicStage = ({
           reverb={settings.reverb}
           onPatch={(next) => onPatch({ reverb: next })}
           onCommit={onCommit}
+          latest={latest}
         />
       )}
       {stage === 'denoise' && (

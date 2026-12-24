@@ -5,7 +5,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import type { IEqSettings } from '../../../common/dsp/chain';
-import { getEaseFactor } from '../../../common/smoothing';
 import { CURVE_TONE_STEPS } from '../../dsp/curveTone';
 import { rackPlaysEars } from '../../dsp/dspEqEars';
 import { createEqResponses } from '../../dsp/dspEqResponses';
@@ -28,6 +27,7 @@ import {
   readDspScatter,
 } from '../../dsp/store';
 import type { TDeviceReader } from '../deviceDesk';
+import createCalmLine from './calmLine';
 
 /**
  * The Equaliser's readings for a device: what `DspEqGraph.tsx` and
@@ -47,37 +47,6 @@ export interface IEqPage {
 }
 
 const none = () => new Float32Array(0);
-
-/**
- * The music as a device draws it, in half-lives: bars, lamps and flames, each
- * many times wider than a point of the page's graph, whose own rise of eight
- * milliseconds made them jump (Ivan, 2026-12-23: "all needs to be smooth no
- * super fast or gluchy").
- */
-const MUSIC_RISE_MS = 45;
-const MUSIC_FALL_MS = 180;
-
-const createCalmLine = () => {
-  let shown = none();
-  return {
-    step(target: Float32Array, elapsedMs: number): Float32Array {
-      if (shown.length !== target.length) {
-        shown = target.slice();
-        return target;
-      }
-      const rise = getEaseFactor(elapsedMs, MUSIC_RISE_MS);
-      const fall = getEaseFactor(elapsedMs, MUSIC_FALL_MS);
-      shown = shown.map(
-        (was, point) =>
-          was + (target[point] - was) * (target[point] > was ? rise : fall),
-      );
-      return shown.slice();
-    },
-    reset() {
-      shown = none();
-    },
-  };
-};
 
 /** The goniometer's cloud: how many pairs, and how long each one stays. */
 const CLOUD_PAIRS = 256;

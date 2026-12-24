@@ -9,18 +9,11 @@ import {
   noiseProfileLevelAt,
   type INoiseProfile,
 } from '../../../common/dsp/noiseProfile';
-import {
-  createMeterFall,
-  createSteadyReading,
-  type ISteadyReading,
-} from '../../dsp/steadyReading';
-import {
-  readDspAnalyser,
-  readDspDenoiseMeter,
-  readDspSampleRate,
-} from '../../dsp/store';
+import { readDspDenoiseMeter, readDspSampleRate } from '../../dsp/store';
 import type { TDeviceReader } from '../deviceDesk';
 import type { TDeviceReading } from '../devicePiece';
+import { createEase, createElapsed, createFigure, createRoll } from './easing';
+import { createPlaces, HZ, PLACES, SILENT_DB } from './spectrumPlaces';
 
 /**
  * The Denoise's readings for a device: what `DspDenoiseGraph.tsx` and
@@ -33,23 +26,9 @@ import type { TDeviceReading } from '../devicePiece';
  * `said.` name or by a count that stands for a quarter of a second.
  */
 
-const MIN_HZ = 20;
-const MAX_HZ = 20_000;
-const PLACES = 36;
-const hzAt = (place: number): number =>
-  MIN_HZ * (MAX_HZ / MIN_HZ) ** (place / PLACES);
-/** The middle of each place, where the floor is read. */
-const HZ = Array.from({ length: PLACES }, (_, at) => hzAt(at + 0.5));
-
 /** The history of what leaves the stage: five seconds, five columns each. */
 const COLUMNS = 24;
 const COLUMN_MS = 200;
-const SILENT_DB = -120;
-/** A place goes up with the sound and comes down at this, both eased. */
-const LEVEL_FALL_DB_PER_SECOND = 40;
-const LEVEL_S = 0.09;
-/** Every picture begins here: a rise out of silence does too. */
-const FAINTEST_DB = -90;
 
 /** The graph's own click lane: eight seconds in a hundred and twenty steps. */
 const BUCKETS = 120;
@@ -57,7 +36,6 @@ const BUCKET_MS = 8000 / BUCKETS;
 
 /** The graph's own: from the profile's density to the spectrum's scale. */
 const HANN_MEAN_SQUARE = 0.375;
-const BINS_UNKNOWN = 1024;
 
 /** What `denoise_hum.cpp` leaves alone, as the graph has it. */
 const HUM_PARTIAL_MIN_DB = 6;
@@ -66,8 +44,6 @@ const HUM_HIGHEST_PARTIAL_HZ = 2000;
 /** How soon the picture follows a change of the reduction, or of the floor. */
 const REDUCTION_S = 0.25;
 const FLOOR_S = 0.35;
-/** A page that was out of sight comes back to a reading let go, not frozen. */
-const LONGEST_FRAME_S = 0.5;
 
 /** The page's side of the readings: the settings, and what the scan found. */
 export interface IDenoiseSource {
@@ -78,83 +54,18 @@ export interface IDenoiseSource {
   profile: INoiseProfile | undefined;
 }
 
-/** A reading eased twice over, so that it has no corner where it turns. */
-const createEase = (seconds: number) => {
-  let first = NaN;
-  let second = NaN;
-  return {
-    step: (target: number, elapsed: number): number => {
-      const share = 1 - Math.exp((-2 * elapsed) / seconds);
-      // The first reading has nothing to come from, and none is no level.
-      first = Number.isFinite(first)
-        ? first + (target - first) * share
-        : target;
-      second = Number.isFinite(second)
-        ? second + (first - second) * share
-        : first;
-      return second;
-    },
-    reset: () => {
-      first = NaN;
-      second = NaN;
-    },
-  };
-};
-
-/** Columns that move along with the time, oldest first, each `rows` long. */
-const createRoll = (
-  columns: number,
-  columnMs: number,
-  rows: number,
-  rest: number,
-) => {
-  const kept = new Float32Array(columns * rows).fill(rest);
-  let began: number | undefined;
-  return {
-    kept,
-    /** Where the newest column begins. */
-    newest: (columns - 1) * rows,
-    /** Closes every column that is over: whether it did, and how far on the new one is. */
-    advance: (now: number): { isNew: boolean; step: number } => {
-      const isFirst = began === undefined;
-      began ??= now;
-      const passed = Math.floor((now - began) / columnMs);
-      if (passed > 0) {
-        const steps = Math.min(passed, columns);
-        kept.copyWithin(0, steps * rows);
-        // A gap (the page out of sight) is silence and not the last reading.
-        kept.fill(rest, (columns - steps) * rows);
-        began += passed * columnMs;
-      }
-      return {
-        isNew: isFirst || passed > 0,
-        step: (now - began) / columnMs,
-      };
-    },
-    clear: () => {
-      kept.fill(rest);
-      began = undefined;
-    },
-  };
-};
-
-/** The loudest bin of what leaves the stage at each place, now and before. */
+/** What leaves the stage at each place, now and before. */
 const createOutput = () => {
   const roll = createRoll(COLUMNS, COLUMN_MS, PLACES, SILENT_DB);
-  const falls = HZ.map(() => createMeterFall(LEVEL_FALL_DB_PER_SECOND));
-  const eases = HZ.map(() => createEase(LEVEL_S));
-  const level = new Float32Array(PLACES).fill(SILENT_DB);
+  const places = createPlaces('denoise');
   const sums = new Float32Array(PLACES);
   let counted = 0;
-  let bins = new Float32Array(0);
   return {
     clear: () => {
       roll.clear();
-      level.fill(SILENT_DB);
-      [...falls, ...eases].forEach((each) => each.reset());
+      places.clear();
     },
-    /** How many bins the spectrum has, on which the floor's scale stands. */
-    count: () => bins.length || BINS_UNKNOWN,
+    count: places.count,
     read: (
       now: number,
       elapsed: number,
@@ -166,49 +77,18 @@ const createOutput = () => {
         counted = 0;
       }
       // A stopped engine leaves its last spectrum standing.
-      const analyser = isHeard ? readDspAnalyser('denoise') : undefined;
-      if (analyser) {
-        const count = analyser.frequencyBinCount;
-        if (bins.length !== count) {
-          bins = new Float32Array(count);
-        }
-        analyser.getFloatFrequencyData(bins);
-        const binHz = readDspSampleRate() / 2 / count;
+      if (isHeard && places.read(now, elapsed)) {
         counted += 1;
-        HZ.forEach((hz, at) => {
-          // In the bass a place is narrower than a bin: then the nearest one.
-          const nearest = Math.round(hz / binHz);
-          const first = Math.min(nearest, Math.ceil(hzAt(at) / binHz));
-          const last = Math.max(nearest, Math.floor(hzAt(at + 1) / binHz));
-          let loudest = FAINTEST_DB;
-          for (let bin = first; bin <= Math.min(last, count - 1); bin += 1) {
-            // Not `Math.max`: a bin that is no number is left out.
-            loudest = bins[bin] > loudest ? bins[bin] : loudest;
-          }
-          level[at] = eases[at].step(falls[at].step(now, loudest), elapsed);
-          sums[at] += level[at];
+        places.level.forEach((db, at) => {
+          sums[at] += db;
           roll.kept[roll.newest + at] = sums[at] / counted;
         });
       }
-      return { level: level.slice(), output: roll.kept.slice(), outputStep };
-    },
-  };
-};
-
-/** A figure that keeps what it said until its next quarter is over. */
-const createFigure = (kind: Parameters<typeof createSteadyReading>[0]) => {
-  const reading: ISteadyReading = createSteadyReading(kind);
-  let said = NaN;
-  return {
-    say: (now: number, value: number): number => {
-      said = Number.isFinite(value)
-        ? (reading.sample(now, value) ?? said)
-        : NaN;
-      return said;
-    },
-    reset: () => {
-      reading.reset();
-      said = NaN;
+      return {
+        level: places.level.slice(),
+        output: roll.kept.slice(),
+        outputStep,
+      };
     },
   };
 };
@@ -324,7 +204,7 @@ const startDenoiseReader = (
   const shown = createEase(REDUCTION_S);
   const floorNow = createCurve();
   const afterNow = createCurve();
-  let before = 0;
+  const elapsedAt = createElapsed();
   return (now, isPlaying) => {
     const source = readSource();
     const { denoise, isEnabled, isLive, profile } = source;
@@ -345,9 +225,7 @@ const startDenoiseReader = (
         afterNow,
       ].forEach((each) => each.reset());
     }
-    const seconds =
-      before > 0 ? Math.min(LONGEST_FRAME_S, (now - before) / 1000) : 0;
-    before = now;
+    const seconds = elapsedAt(now);
     const reductionDb = shown.step(meter.reductionDb, seconds);
     const { floor, after } = readFloor(source, output.count());
     const floorDb =
