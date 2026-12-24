@@ -128,6 +128,7 @@ const dsp = {
     'Ein eingeschalteter Filter ohne eigene Verzögerung steht mit 0 ms in der Liste. Ein ausgeschalteter Filter ist nicht in der Kette und wird nicht aufgeführt.',
   'dsp.latency.stage.guard': 'EQ-Spitzenschutz',
   'dsp.latency.stage.curves': 'Korrekturkurven',
+  'dsp.latency.stage.linear': 'Lineare Phase',
   'dsp.scope.useFluid': 'FluidEQ-Engine verwenden',
   'dsp.unavailable':
     'Die Audioverarbeitung konnte nicht gestartet werden. Die Wiedergabe ist davon nicht betroffen.',

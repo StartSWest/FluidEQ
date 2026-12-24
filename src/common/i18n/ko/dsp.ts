@@ -114,6 +114,7 @@ const dsp = {
     '켜져 있지만 지연을 더하지 않는 필터는 0 ms로 표시됩니다. 꺼진 필터는 체인에서 빠지며 표시되지 않습니다.',
   'dsp.latency.stage.guard': 'EQ 피크 보호',
   'dsp.latency.stage.curves': '교정 곡선',
+  'dsp.latency.stage.linear': '선형 위상',
   'dsp.scope.useFluid': 'FluidEQ 엔진 사용',
   'dsp.unavailable':
     '오디오 처리를 시작할 수 없습니다. 재생에는 영향이 없습니다.',

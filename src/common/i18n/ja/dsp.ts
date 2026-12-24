@@ -128,6 +128,7 @@ const dsp = {
     'オンで遅延を加えないフィルターは 0 ms と表示されます。オフのフィルターはチェーンから外れ、表示されません。',
   'dsp.latency.stage.guard': 'EQ のピーク保護',
   'dsp.latency.stage.curves': '補正カーブ',
+  'dsp.latency.stage.linear': '直線位相',
   'dsp.scope.useFluid': 'FluidEQ エンジンを使う',
   'dsp.unavailable': '音声処理を開始できませんでした。再生には影響しません。',
   'dsp.engineDown':
