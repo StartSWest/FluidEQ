@@ -5,7 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { createPortal } from 'react-dom';
+import { createPortal, flushSync } from 'react-dom';
 import DevicePanel from '../device/DevicePanel';
 import type { IDeviceFit } from '../device/deviceFit';
 import type { IDevicePiece } from '../device/devicePiece';
@@ -135,7 +135,19 @@ const WindowDrawing = () => {
     if (!isWorn) {
       return undefined;
     }
-    const forget = watchWindow(setReading);
+    // Painted with the frame it was read in, as the compact player's
+    // (`PlayerSheet.tsx`): left to React's own time, the panels came one frame
+    // behind the zones they lie under while a list or a pane folded. The first
+    // is this effect's own, which is before the paint.
+    let isUp = false;
+    const forget = watchWindow((next) => {
+      if (isUp) {
+        flushSync(() => setReading(next));
+      } else {
+        setReading(next);
+      }
+    });
+    isUp = true;
     return () => {
       forget();
       setReading(undefined);

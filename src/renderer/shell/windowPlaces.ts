@@ -68,9 +68,12 @@ export interface IWindowPlaces {
   zones: TZonePlaces;
 }
 
-/** A row of a page's list of filters, and whether what it names is on. */
+/** A row of a page's list of filters. */
 export interface IListRow extends IPlace {
+  /** What it names is on. */
   isOn: boolean;
+  /** Its own page is the one open beside the list. */
+  isOpen: boolean;
 }
 
 /** That list from its own corner, whole: however far it is scrolled. */
@@ -203,7 +206,10 @@ const readList = (): IWindowReading['list'] => {
   const inIt = placeIn(element);
   const rows = [...element.querySelectorAll(MARKS.row)].flatMap((row) => {
     const place = inIt(row);
-    return place ? [{ ...place, isOn: !row.classList.contains('is-off') }] : [];
+    const says = (word: string) => row.classList.contains(word);
+    return place
+      ? [{ ...place, isOn: !says('is-off'), isOpen: says('is-active') }]
+      : [];
   });
   if (rows.length === 0) {
     return undefined;

@@ -57,14 +57,16 @@ describe('what the window says of itself', () => {
       document.querySelectorAll(mark).forEach((one) => box(one, place)),
     );
   };
-  const readOnce = () => {
+  const read = () => {
     let said: IWindowReading | undefined;
     const forget = watchWindow((reading) => {
       said = reading;
     });
     forget();
-    return said?.places;
+    return said;
   };
+  const readOnce = () => read()?.places;
+  const readList = () => read()?.list?.places;
 
   beforeAll(() => {
     // jsdom lays nothing out, and has nobody to say that a box changed.
@@ -130,5 +132,28 @@ describe('what the window says of itself', () => {
     );
     expect(readOnce()?.volume).toEqual({ x: 1183, y: 734, w: 102, h: 16 });
     expect(readOnce()?.loud).toBe(0.54);
+  });
+
+  it('says of each filter whether it is on and which one is open', () => {
+    add(
+      `<div class="studio-rail__body">
+        <div class="dsp-rail-row"></div>
+        <div class="dsp-rail-row is-active is-off"></div>
+      </div>`,
+      {
+        '.studio-rail__body': [100, 50, 200, 600],
+        '.dsp-rail-row': [110, 80, 180, 30],
+      },
+    );
+    // A list's rows are read by what they are laid out to, scrolled or not.
+    document
+      .querySelectorAll('.dsp-rail-row')
+      .forEach((row) =>
+        Object.defineProperty(row, 'offsetHeight', { value: 30 }),
+      );
+    expect(readList()?.rows.map(({ isOn, isOpen }) => [isOn, isOpen])).toEqual([
+      [true, false],
+      [false, true],
+    ]);
   });
 });

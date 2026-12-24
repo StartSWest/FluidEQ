@@ -41,13 +41,13 @@ jest.mock('renderer/shell/frontSound', () => ({
   useFrontSound: () => ({ sound: {}, isSounding: false }),
 }));
 
-const seen = (isLight: boolean): IWindowReading => ({
+const seen = (isLight: boolean, x = 1500): IWindowReading => ({
   places: {
     size: { W: 1920, H: 1040 },
     ratio: 1,
     page: 'dsp',
     isLight,
-    spare: { x: 1500, y: 600, w: 330, h: 300 },
+    spare: { x, y: 600, w: 330, h: 300 },
     zones: {},
   },
 });
@@ -63,5 +63,24 @@ describe('the drawing under the cards', () => {
     act(() => mockSay?.(seen(true)));
     expect(mockDesk?.controls.get('isLight')).toEqual({ value: true });
     expect(said).toHaveBeenCalledTimes(1);
+  });
+
+  it('moves in the frame its place was read in, and not in the next', () => {
+    const { container } = render(<WindowDrawing />);
+    act(() => mockSay?.(seen(false)));
+    const left = () =>
+      container.querySelector<HTMLElement>('.window-drawing__output')?.style
+        .left;
+    expect(left()).toBe('1500px');
+
+    // As the app is told of it, from a frame: nothing waits on React here.
+    const world = globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean };
+    world.IS_REACT_ACT_ENVIRONMENT = false;
+    try {
+      mockSay?.(seen(false, 1357));
+      expect(left()).toBe('1357px');
+    } finally {
+      world.IS_REACT_ACT_ENVIRONMENT = true;
+    }
   });
 });
