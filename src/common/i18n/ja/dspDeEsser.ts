@@ -28,7 +28,7 @@ export default {
   'dsp.deEsser.highHz': '上限',
   'dsp.deEsser.rangeDb': '最大',
   'dsp.deEsser.widthOct': '幅',
-  'dsp.deEsser.attackMs': '立ち上がり検出',
+  'dsp.deEsser.attackMs': '立ち上がり\u200b検出',
   'dsp.deEsser.releaseMs': '戻り',
   'dsp.deEsser.keepCymbals': 'シンバルを残す',
 

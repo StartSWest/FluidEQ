@@ -18,6 +18,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 @use 'constant' as *;
 @use 'dspStageScope' as *;
+@use 'theme' as *;
 @use 'plainScope' as *;
 
 // The Equaliser's options and its band's controls with no theme on. Both rows
@@ -178,21 +179,57 @@ $page: '#{$plain} #{$stage}';
   }
 }
 
-// Japanese at half a screen: a dial's name is one word of eight wide letters
-// ("サチュレーション") that takes two lines under each of the nine. The names a
-// size smaller and the graph 20px lower are the two lines the page ran past
-// the window's foot by.
-@container stage-pane (max-height: 640px) {
-  #{$page}:lang(ja) > #dsp-eq {
-    .dsp-eq-bottom .labelled-knob__label {
+// Japanese names a dial with one long word: "サチュレーション", the first of the
+// band's dials and the third of the row under it, beside "スレッショルド". Those
+// three columns are as wide as their word and a step to the next, in both rows,
+// so that no name stands in two pieces or over its neighbour and each dial
+// still stands over its own.
+#{$page}:lang(ja) > #dsp-eq .dsp-eq-bottom {
+  // As wide as it is high: the size of the names.
+  --letter: #{$text-small};
+
+  > .dsp-eq-strip :is(.dsp-eq-band-drive, .dsp-eq-strip-dials),
+  > .dsp-eq-global-row > .dsp-eq-global-controls {
+    > .labelled-knob:is(:first-child, :nth-child(3):not(:last-child)) {
+      min-width: calc(8 * var(--letter) + 6px);
+    }
+  }
+
+  > .dsp-eq-strip > .dsp-eq-dynamic > .labelled-knob,
+  > .dsp-eq-global-row > .dsp-eq-global-controls > .labelled-knob:nth-child(2) {
+    min-width: calc(7 * var(--letter) + 6px);
+  }
+}
+
+// At half a screen the names are a size smaller, and the row closer set, which
+// is the room those three columns take from the band's last keys.
+@mixin small-names {
+  #{$page}:lang(ja) > #dsp-eq .dsp-eq-bottom {
+    --letter: 10px;
+    --strip-gap: 7px;
+
+    .labelled-knob__label {
       padding-inline: 3px;
       font-size: 10px;
       line-height: 1.1;
     }
+  }
+}
 
-    .dsp-eq-plot.dsp-eq-plot {
-      min-height: 100px;
-      flex-basis: 100px;
-    }
+@container dsp-card (max-width: #{$bp-md}) {
+  @include small-names;
+
+  // Its last two names are of three letters and one.
+  #{$page}:lang(ja) > #dsp-eq .dsp-eq-bottom {
+    --place: 54px;
+  }
+}
+
+@container stage-pane (max-height: 640px) {
+  @include small-names;
+
+  #{$page}:lang(ja) > #dsp-eq .dsp-eq-plot.dsp-eq-plot {
+    min-height: 100px;
+    flex-basis: 100px;
   }
 }

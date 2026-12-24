@@ -38,4 +38,19 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   text-align: center;
   // Two-word labels wrap rather than widen the column and push the row apart.
   overflow-wrap: anywhere;
+
+  // A name breaks between its words and never inside one. The three languages
+  // below may break after any letter, so every place that is "as wide as the
+  // longest word of the name" was one letter wide in them, and "드라이브",
+  // "크로스오버" and "サチュレーション" stood in two pieces under their dials.
+  // Korean writes its words apart; Chinese names are short enough to stand
+  // whole; Japanese writes no spaces, and breaks between its phrases.
+  &:lang(ko),
+  &:lang(zh) {
+    word-break: keep-all;
+  }
+
+  &:lang(ja) {
+    word-break: auto-phrase;
+  }
 }
