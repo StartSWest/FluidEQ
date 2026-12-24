@@ -19,8 +19,16 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // The accent even where a theme lays its sliders' set part in its plate's metal
 // (`ThemeLit.scss`): a line has a slot to stand out from, and here steel beside
 // grey bars left nothing to say how far the song had got.
+//
+// THREE INKS, AND THEY ARE ALL A THEME SETS HERE: what is to come, what was
+// heard, and the hand on the position. A theme that draws the bar
+// (`ThemeSheet.scss`) names its own and lays its ruler under the wave's foot;
+// the wave stays the one picture of the song, and its shape, its pointer and
+// its keys the app's.
 .seek-wave {
   --seek-ink: #{$text-primary};
+  --seek-heard-ink: #{$secondary-default};
+  --seek-hand-ink: var(--seek-ink);
 
   position: relative;
   display: grid;
@@ -70,7 +78,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
     height: 100%;
     margin-top: 0;
     border-radius: 1px;
-    background: var(--seek-ink);
+    background: var(--seek-hand-ink);
     box-shadow: none;
     outline: none;
   }
@@ -126,11 +134,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
   clip-path: inset(0 calc(100% - var(--seek-heard)) 0 0);
 
   > .seek-wave__peaks {
-    background: color-mix(in srgb, $secondary-default 45%, transparent);
+    background: color-mix(in srgb, var(--seek-heard-ink) 45%, transparent);
   }
 
   > .seek-wave__body {
-    background: $secondary-default;
+    background: var(--seek-heard-ink);
   }
 }
 
