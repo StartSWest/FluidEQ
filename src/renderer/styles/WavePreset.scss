@@ -190,20 +190,16 @@ img.wave-preset__glyph {
 
 // The trace parts round the plate: faded out in an ellipse about it, clear
 // over the plate itself and coming back at its ends, so the name stands in
-// the drawing instead of a box over it (`useWavePresetRoom` says where; the
-// 60% is its `CLEAR_SHARE`).
+// the drawing instead of a box over it. In the drawing itself
+// (`waveformOpening.ts`), never a mask here: a mask over a canvas is
+// composed again on every frame the music moves it.
+//
+// While the panel is open the wave steps back, so the plate and its panel
+// are what is read.
 .waveform-visualizer-shell[data-wave-plate] .waveform-visualizer__stage {
-  mask-image: radial-gradient(
-    var(--wave-plate-rx, 0px) var(--wave-plate-ry, 0px) at
-      var(--wave-plate-x, 50%) var(--wave-plate-y, 0px),
-    transparent 60%,
-    #000 100%
-  );
   transition: opacity $motion-base $ease-out;
 }
 
-// While the panel is open the wave steps back, so the plate and its panel
-// are what is read.
 .waveform-visualizer-shell:has(.wave-preset__plate[aria-expanded='true'])
   .waveform-visualizer__stage {
   opacity: 0.5;

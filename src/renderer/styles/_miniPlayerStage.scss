@@ -39,20 +39,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
     background: $black;
   }
 
-  // The picture's foot softened under the transport: its keys stand on it
-  // sharp at the top and soft at the bottom, where the picture settles into
-  // the pane under it. The blur comes in along an eased ramp: a straight one
-  // started on a corner, and the picture going soft there read as a line
-  // just over the song's line.
-  &.has-scene::after {
-    position: absolute;
-    inset: auto 0 0;
-    height: 45%;
-    backdrop-filter: blur(16px);
-    content: '';
-    mask-image: linear-gradient(180deg, eased-ramp($black, 0%, 85%, 0, 1));
-  }
-
   // Nothing on the picture is pressed: the way back to a scene's own view
   // belongs to a preview somebody can turn.
   .gallery-preview__reset {
@@ -129,7 +115,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
       background:
         linear-gradient(rgba($black, 0.14), rgba($black, 0.14)),
         var(--player-pane);
-      backdrop-filter: var(--player-frost);
       content: '';
       pointer-events: none;
     }
@@ -191,12 +176,16 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // Not while the picture has the whole screen: there is nothing under it.
 // Over the scene's own canvas, which is positioned and would otherwise paint
 // over a layer that comes before it.
+//
+// ONLY THE GLASS'S COLOUR IS HERE. The scene frosts itself under it, and
+// under the header (`stageFrost.ts`, `sceneFrost.ts`): a `backdrop-filter`
+// over a picture drawn on every frame copied and blurred nearly the whole
+// window on every one of them.
 .mini-player.is-backdrop > .player-stage::before {
   position: absolute;
   z-index: 1;
   inset: var(--player-frost-top, 50%) 0 0;
   background: var(--player-pane);
-  backdrop-filter: var(--player-frost);
   content: '';
 }
 
@@ -217,9 +206,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
     eased-ramp($black, 0%, 45%, 0, 0.38),
     rgba($black, 0.38) 100%
   );
-  backdrop-filter: none;
   content: '';
-  mask-image: none;
 }
 
 // TRANSPARENCY 0: NOTHING OF THE PICTURE UNDER THE KEYS (Ivan, 2026-12-10:
@@ -233,7 +220,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
     background:
       linear-gradient(var(--player-pane), var(--player-pane)),
       var(--player-floor);
-    backdrop-filter: none;
   }
 
   &::after {
@@ -347,7 +333,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
   // Always on top, while it is.
   &[aria-pressed='true'] {
-    background: dress(on-face, color-mix(in srgb, var(--accent) 14%, transparent));
+    background: dress(
+      on-face,
+      color-mix(in srgb, var(--accent) 14%, transparent)
+    );
     box-shadow: dress(on-relief, none);
     color: dress(on-ink, var(--accent));
   }
@@ -366,7 +355,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // Under a worn theme the strip's keys at rest are a step nearer the words:
 // the quiet ink alone measured 2.7 to 3:1 on the light themes' title bands
 // (2026-12-17, every theme's amp measured), under what a glyph needs.
-:scope[data-theme-plate] .player-title__button:not(:hover, [aria-pressed='true']) {
+:scope[data-theme-plate]
+  .player-title__button:not(:hover, [aria-pressed='true']) {
   color: color-mix(in srgb, var(--player-text) 80%, var(--player-text-soft));
 }
 

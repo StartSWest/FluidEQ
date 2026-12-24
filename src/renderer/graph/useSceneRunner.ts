@@ -33,6 +33,7 @@ import { useSceneMotionSpeed } from './sceneMotionSpeed';
 import { useSceneAudio } from '../audio/SceneAudioContext';
 import { createFrameCadence, judgedIntervalMs } from './frameCadence';
 import { NO_POINTS, NO_WAVEFORM } from './liveSpectrumFrames';
+import type { ISceneFrostPane } from './sceneFrost';
 import type { ISceneFrame } from './sceneGl';
 import { SCENE_SLOW_PACE_MS } from './sceneHealth';
 import type { ICostLadder, TKeepsUp, TLadderFrame } from './sceneLadder';
@@ -79,6 +80,8 @@ import { getGraphAnalyserSlope } from '../utils/graphScaleSettings';
 export type { ISceneRunnerOptions, ISceneSource } from './sceneRunnerTypes';
 export type { ISceneTuning } from './sceneTuner';
 
+/** No glass over the picture. */
+const NO_FROST: readonly ISceneFrostPane[] = [];
 /** What a paused window hears. */
 const SILENCE = { points: NO_POINTS, waveform: NO_WAVEFORM };
 const hearSilence = () => SILENCE;
@@ -201,6 +204,7 @@ export default function useSceneRunner({
   onShown,
   interaction,
   probe,
+  frost,
   adopt,
 }: ISceneRunnerOptions): RefObject<HTMLDivElement | null> {
   const { frames, isPaused, readFrame } = useSceneAudio();
@@ -337,6 +341,8 @@ export default function useSceneRunner({
   loadedRef.current = onLoaded;
   const probeRef = useRef(probe);
   probeRef.current = probe;
+  const frostRef = useRef(frost);
+  frostRef.current = frost;
   const waitingCallbackRef = useRef(onWaiting);
   waitingCallbackRef.current = onWaiting;
   const waitingRef = useRef<boolean | undefined>(undefined);
@@ -1070,6 +1076,9 @@ export default function useSceneRunner({
     if (probeRef.current) {
       renderer.probe(probeRef.current.rects, probeRef.current.heard);
     }
+    if (frostRef.current) {
+      renderer.frost(frostRef.current);
+    }
   }, []);
 
   const startRenderer = useCallback(() => {
@@ -1514,6 +1523,14 @@ export default function useSceneRunner({
     standRef.current.reset();
     rendererRef.current?.probe(probe?.rects ?? [], probe?.heard);
   }, [probe]);
+
+  // And the glass over it: before the paint that moves a pane, so the frame
+  // drawn for it is the next one.
+  useLayoutEffect(() => {
+    standRef.current.reset();
+    rendererRef.current?.frost(frost ?? NO_FROST);
+    kick();
+  }, [frost, kick]);
 
   // Redraw the backing buffer when the panel's geometry changes.
   useEffect(() => {

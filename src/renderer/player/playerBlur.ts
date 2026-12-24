@@ -11,7 +11,8 @@ import { readStored, writeStored } from '../utils/graphStorage';
  * How blurred the scene is behind the amp's panes, in pixels: its own, as the
  * full app keeps one for its panels over a scene (`scenePanels.ts`; Ivan,
  * 2026-12-10: "add the blur slider too, like in the full app"). The frost it
- * always had, 24px, is where it starts and as far as it goes.
+ * always had, 24px, is where it starts and as far as it goes. The scene
+ * frosts itself by it, under the panes (`stageFrost.ts`).
  */
 export const PLAYER_BLUR_MAX = 24;
 
@@ -54,11 +55,3 @@ export const usePlayerBlur = () =>
     () => blur,
     () => PLAYER_BLUR_MAX,
   );
-
-/**
- * The whole filter, as the stylesheet lays it on every pane of the amp's
- * glass (`--player-frost`): the keyword `none` at 0, because a blur of 0px is
- * still a filter and still costs its compositing every frame.
- */
-export const playerFrost = (value: number) =>
-  value > 0 ? `blur(${value}px) saturate(1.15)` : 'none';

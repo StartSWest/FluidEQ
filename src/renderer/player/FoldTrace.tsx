@@ -13,8 +13,10 @@ import usePlayerTrace from './playerTrace';
  * A STANDARD LOOK BEHIND THE FOLDED LINE (Ivan, 2026-10-26: "lets fisplay
  * the standa viz also in the one line in the bg very suttle"), as a Plus
  * scene already moves behind it (`PlayerStage`): the graph's look, drawn as
- * the top panel draws it (`usePlayerTrace`), faint, and fading out toward
- * the top where the song's title stands (`_miniPlayerFold.scss`).
+ * the top panel draws it (`usePlayerTrace`), faint, and giving way toward
+ * the top where the song's title stands: under a veil of the amp's own ground
+ * (`_miniPlayerFold.scss`), laid once, and not faded by a mask, which was
+ * composed again on every frame the music moved it.
  *
  * Still one drawing for the whole amp: folded, the top panel that draws the
  * look unfolded (`PlayerHero`) is gone, and with a Plus scene on, this is not
@@ -45,22 +47,25 @@ const FoldTrace = () => {
   }, []);
 
   return (
-    <div className="player-fold-trace" ref={boxRef} aria-hidden="true">
-      {box.width > 0 && box.height > 0 && (
-        <GraphTrace
-          curves={curves}
-          xScale={xScale}
-          yScale={yScale}
-          width={box.width}
-          height={box.height}
-          offsetLeft={0}
-          offsetTop={0}
-          isForeground
-          // The song stands over it: the picture names nothing.
-          hasKey={false}
-        />
-      )}
-    </div>
+    <>
+      <div className="player-fold-trace" ref={boxRef} aria-hidden="true">
+        {box.width > 0 && box.height > 0 && (
+          <GraphTrace
+            curves={curves}
+            xScale={xScale}
+            yScale={yScale}
+            width={box.width}
+            height={box.height}
+            offsetLeft={0}
+            offsetTop={0}
+            isForeground
+            // The song stands over it: the picture names nothing.
+            hasKey={false}
+          />
+        )}
+      </div>
+      <div className="player-fold-veil" aria-hidden="true" />
+    </>
   );
 };
 

@@ -39,7 +39,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
   position: relative;
   border-top: 0;
   background: var(--player-pane);
-  backdrop-filter: var(--player-frost);
 
   &::before {
     position: absolute;

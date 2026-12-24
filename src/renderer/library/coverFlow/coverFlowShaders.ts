@@ -167,6 +167,24 @@ export const HALO_FRAGMENT = /* glsl */ `
   }
 `;
 
+/**
+ * The picture let go toward its two sides and its foot, drawn last over the
+ * whole of it (`coverFlowWorld.ts` blends it as a multiplier). Nothing in
+ * the middle: a pixel kept whole is not drawn again.
+ */
+export const EDGE_FRAGMENT = /* glsl */ `
+  varying vec2 vUv;
+  void main() {
+    float side = clamp(min(vUv.x, 1.0 - vUv.x) / 0.07, 0.0, 1.0);
+    float foot = clamp(vUv.y / 0.18, 0.0, 1.0);
+    float kept = side * foot;
+    if (kept >= 1.0) {
+      discard;
+    }
+    gl_FragColor = vec4(0.0, 0.0, 0.0, kept);
+  }
+`;
+
 /** The floor: a faint gloss under the row, and a pool of the same light. */
 export const FLOOR_VERTEX = /* glsl */ `
   varying vec3 vWorld;

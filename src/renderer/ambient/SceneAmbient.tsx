@@ -337,6 +337,8 @@ export default function SceneAmbient() {
         width,
         height,
         fade,
+        isShade:
+          document.documentElement.getAttribute('data-window-ink') === 'dark',
         boxes: visualizerBoxes(width, height),
       });
       animation = requestAnimationFrame(draw);

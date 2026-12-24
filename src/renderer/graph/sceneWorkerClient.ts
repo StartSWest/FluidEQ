@@ -1,5 +1,6 @@
 import type { IScenePack } from 'common/scenePacks';
 import textDigest from 'common/textDigest';
+import type { ISceneFrostPane } from './sceneFrost';
 import type { ISceneFrame } from './sceneGl';
 import { createTextureOnce } from './engineLooks/textureOnce';
 import type { ISceneCostReading } from './sceneHealth';
@@ -69,6 +70,8 @@ export interface ISceneWorkerClient {
     rects: readonly TSceneProbeRect[],
     heard: ((luminances: readonly number[]) => void) | undefined,
   ): void;
+  /** Frost the picture under each of `panes` from now on (`sceneFrost.ts`). */
+  frost(panes: readonly ISceneFrostPane[]): void;
   /**
    * The canvas moved into `host`, worker, context and program kept: a scene
    * built ahead on a canvas nobody saw (`scenePreload.ts`) taking its place
@@ -536,6 +539,16 @@ export const createSceneWorkerClient = (
       }
       try {
         send({ kind: 'probe', id: probeId, rects });
+      } catch (error) {
+        fail(String(error));
+      }
+    },
+    frost: (panes) => {
+      if (disposed) {
+        return;
+      }
+      try {
+        send({ kind: 'frost', panes });
       } catch (error) {
         fail(String(error));
       }

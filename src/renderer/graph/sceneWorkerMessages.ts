@@ -1,5 +1,6 @@
 import type { IScenePack } from 'common/scenePacks';
 import type { IWorldReport } from 'common/worldNotes';
+import type { ISceneFrostPane } from './sceneFrost';
 import type { ISceneFrame } from './sceneGl';
 import type { ISceneCostReading } from './sceneHealth';
 import type { TSceneProbeRect } from './sceneInk';
@@ -85,7 +86,9 @@ export type TSceneWorkerRequest =
    * frames and answer `probed` with this `id` (`sceneProbe.ts`); none
    * stops reading.
    */
-  | { kind: 'probe'; id: number; rects: readonly TSceneProbeRect[] };
+  | { kind: 'probe'; id: number; rects: readonly TSceneProbeRect[] }
+  /** The frosted glass over the canvas from now on (`sceneFrost.ts`). */
+  | { kind: 'frost'; panes: readonly ISceneFrostPane[] };
 
 export type TSceneBuildResult =
   | {

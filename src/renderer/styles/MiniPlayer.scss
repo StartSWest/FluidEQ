@@ -159,8 +159,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // over a snowfield the queue's glass came out a third darker than the
 // transport's, a grey for the dark ink to sink into. So the shade is the
 // light ink's alone. A white window whose glass is dark wears its dark side
-// (`holdWindowDark`) and has it again.
-:root[data-window-ink='dark'] .mini-player.is-backdrop > .player-stage::after {
+// (`holdWindowDark`) and has it again. Folded to one line there is no such
+// shade: what lies over the picture there is the amp's floor
+// (`_miniPlayerFold.scss`).
+:root[data-window-ink='dark']
+  .mini-player.is-backdrop:not(.is-folded)
+  > .player-stage::after {
   background: none;
 }
 

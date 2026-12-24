@@ -56,38 +56,56 @@ SPDX-License-Identifier: GPL-3.0-or-later
 }
 
 // The picture behind the line, a little quieter than at the top of the amp
-// (Ivan, 2026-11-28: "make sure the wave shows more"; it stood at 55%).
-.mini-player.is-folded .player-stage.has-scene {
-  opacity: 0.8;
-
-  &::after {
-    display: none;
-  }
+// (Ivan, 2026-11-28: "make sure the wave shows more"; it stood at 55%): a
+// fifth of the amp's own floor laid over it. The stage at 80% was the same
+// picture, but a scene and its glass seen through as one are composed apart,
+// again on every frame the scene draws.
+.mini-player.is-folded .player-stage.has-scene::after {
+  z-index: 1;
+  inset: 0;
+  background: color-mix(in srgb, var(--player-floor) 20%, transparent);
 }
 
 // A standard look behind the line (`FoldTrace`). It was the mockups' Whisper,
 // 18% and masked to a quarter at the top (Ivan, 2026-10-26: "in the bg very
 // suttle"), under the line's own floor as well, and read as a faint narrow
-// smear (Ivan, 2026-11-28: "make sure the wave shows more"): now at 85%,
-// with the floor thinner where the song is and the mask keeping only the
-// title's top half quieter, so the song still reads over it.
+// smear (Ivan, 2026-11-28: "make sure the wave shows more"): now at 85%
+// (`$fold-trace-shown`), with the floor thinner where the song is and only
+// the title's top half quieter, so the song still reads over it. All of that
+// is the veil's, below.
 .player-fold-trace {
   position: absolute;
   z-index: -1;
   inset: 0;
   overflow: hidden;
-  opacity: 0.85;
   pointer-events: none;
-  mask-image: linear-gradient(
-    to bottom,
-    color-mix(in srgb, #{$black} 45%, transparent),
-    $black 55%
-  );
 
   canvas {
     position: absolute;
     inset: 0;
   }
+}
+
+// How much of the wave shows, and how much of that is left at its top.
+$fold-trace-shown: 0.85;
+$fold-trace-shown-at-top: $fold-trace-shown * 0.45;
+
+// The amp's own ground laid back over the wave, by what is not to show of it:
+// what an opacity and a mask on the wave showed, to the pixel. The ground is
+// the stage's, whatever the theme makes it (`_miniPlayerTheme.scss`), and it
+// is this still layer that is masked, painted once; on the wave, both were
+// composed again on every frame the music moved it.
+.player-fold-veil {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--surface-base);
+  pointer-events: none;
+  mask-image: linear-gradient(
+    to bottom,
+    rgba($black, 1 - $fold-trace-shown-at-top),
+    rgba($black, 1 - $fold-trace-shown) 55%
+  );
 }
 
 // The mark: the app header's own tile, as on the amp's header, at the play

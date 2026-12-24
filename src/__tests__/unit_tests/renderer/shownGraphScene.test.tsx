@@ -84,6 +84,7 @@ const mockFakeClient = (): IFakeClient => {
       idle,
       holdPicture: jest.fn(),
       probe: jest.fn(),
+      frost: jest.fn(),
       rehost: jest.fn(),
       // The picture it replaces stays up through the whole case.
       whenShown: () => mockNeverShown,

@@ -626,3 +626,14 @@ describe('a box that changes under a picture already shown', () => {
     client?.dispose();
   });
 });
+
+it('tells the worker what glass stands over the picture, until it is let go', () => {
+  const { client } = start();
+  const panes = [{ rect: [0, 0.5, 1, 1] as const, blur: 0.03, saturate: 1.15 }];
+  client?.frost(panes);
+  expect(worker.postMessage).toHaveBeenLastCalledWith({ kind: 'frost', panes });
+  client?.dispose();
+  worker.postMessage.mockClear();
+  client?.frost([]);
+  expect(worker.postMessage).not.toHaveBeenCalled();
+});

@@ -4,13 +4,7 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  type CSSProperties,
-} from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { isMemberLookId } from 'common/memberScenes';
 import {
   memberVersionWouldNotBuild,
@@ -24,7 +18,7 @@ import { useTranslation } from '../utils/I18nContext';
 import FoldStrip from './FoldStrip';
 import FoldTrace from './FoldTrace';
 import PlayerCrownLight from './PlayerCrownLight';
-import { playerFrost, usePlayerBlur } from './playerBlur';
+import { usePlayerBlur } from './playerBlur';
 import PlayerDock from './PlayerDock';
 import PlayerFoot from './PlayerFoot';
 import PlayerHeightGrip from './PlayerHeightGrip';
@@ -158,7 +152,10 @@ const PlayerAmp = ({
     lookId: isBackdrop ? drawn?.lookId : undefined,
     isFolded,
   });
-  const frost = playerFrost(usePlayerBlur());
+  // The panes' frost, drawn by the scene under them; at Transparency 0 they
+  // are solid and there is nothing to frost.
+  const blur = usePlayerBlur();
+  const frostPx = isBackdrop && !isSolid ? blur : 0;
 
   // Focus inside the player, so the keys typed there are the player's: a
   // press on something that takes no focus of its own lands on the player.
@@ -174,7 +171,6 @@ const PlayerAmp = ({
       }${isBackdrop ? ' is-backdrop' : ''}${
         isBackdrop && isSolid ? ' is-solid' : ''
       }${isShelfOpen ? '' : ' is-shelf-folded'}`}
-      style={{ '--player-frost': frost } as CSSProperties}
       data-words-ground={ground?.words === 'dark' ? 'dark' : undefined}
       tabIndex={-1}
       role="region"
@@ -190,6 +186,7 @@ const PlayerAmp = ({
             onTrouble={onTrouble}
             onVersionFailed={onVersionFailed}
             onPicture={onPicture}
+            frostPx={frostPx}
           />
           {/* A standard look behind the line, as a scene is behind it; none
               while a scene is on its way, as the top panel draws none, and
@@ -208,6 +205,7 @@ const PlayerAmp = ({
               onVersionFailed={onVersionFailed}
               panel={topPanel}
               onPicture={onPicture}
+              frostPx={frostPx}
             />
           )}
           <PlayerTitleStrip onFold={fold} onOpenPage={onOpenPage} />

@@ -18,15 +18,21 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import { render } from '@testing-library/react';
 import { useState } from 'react';
+import type { ISceneFrostPane } from 'renderer/graph/sceneFrost';
 import type { ISceneFrame } from 'renderer/graph/sceneGl';
 import PlayerStage from 'renderer/player/PlayerStage';
 
 let shapeFrame: ((frame: ISceneFrame) => ISceneFrame) | undefined;
+let frost: readonly ISceneFrostPane[] | undefined;
 
 jest.mock('renderer/plus/ScenePreview', () => ({
   __esModule: true,
-  default: (props: { shapeFrame?: (frame: ISceneFrame) => ISceneFrame }) => {
+  default: (props: {
+    shapeFrame?: (frame: ISceneFrame) => ISceneFrame;
+    frost?: readonly ISceneFrostPane[];
+  }) => {
     shapeFrame = props.shapeFrame;
+    frost = props.frost;
     return null;
   },
 }));
@@ -48,6 +54,13 @@ const LAYOUT: Record<string, IOffsets> = {
     top: 0,
     width: 480,
     height: 880,
+  },
+  'player-title': {
+    parent: 'mini-player',
+    left: 0,
+    top: 0,
+    width: 480,
+    height: 38,
   },
   'player-top': {
     parent: 'mini-player',
@@ -112,6 +125,7 @@ const realObserver = globalThis.ResizeObserver;
 
 beforeEach(() => {
   shapeFrame = undefined;
+  frost = undefined;
   Object.defineProperties(HTMLElement.prototype, {
     ...Object.fromEntries(
       Object.entries(descriptors).map(([name, d]) => [
@@ -150,11 +164,17 @@ const SCENE = {
  * panel on the page, the scene already loaded as it is on an unfold — with
  * the top panel turned flat by the opening.
  */
-const Amp = () => {
+const Amp = ({ frostPx }: { frostPx?: number }) => {
   const [panel, setPanel] = useState<HTMLDivElement | null>(null);
   return (
     <div className="mini-player">
-      <PlayerStage scene={SCENE} onTrouble={() => undefined} panel={panel} />
+      <PlayerStage
+        scene={SCENE}
+        onTrouble={() => undefined}
+        panel={panel}
+        frostPx={frostPx}
+      />
+      <div className="player-title" />
       <div
         className="player-top"
         ref={(element) => {
@@ -190,5 +210,32 @@ describe("the Compact player's scene in the Backdrop", () => {
     const stage = container.querySelector<HTMLElement>('.player-stage');
     expect(stage?.style.getPropertyValue('--player-panel-foot')).toBe('346px');
     expect(stage?.style.getPropertyValue('--player-frost-top')).toBe('238px');
+  });
+
+  it('frosts itself where the amp’s glass lies, as laid out, by the player’s Blur', () => {
+    const { rerender } = render(<Amp frostPx={22} />);
+    // The header's strip, and everything from the transport's top down.
+    expect(frost?.map(({ rect }) => rect)).toEqual([
+      [0, 0, 1, 38 / 880],
+      [0, 238 / 880, 1, 1],
+    ]);
+    expect(frost?.map(({ blur }) => blur)).toEqual([0.025, 0.025]);
+    // Solid panes, or a Blur at nothing: the picture is left bare.
+    rerender(<Amp frostPx={0} />);
+    expect(frost).toEqual([]);
+  });
+
+  it('frosts the lower half of the line it folds to', () => {
+    render(
+      <div className="mini-player">
+        <PlayerStage
+          scene={SCENE}
+          onTrouble={() => undefined}
+          panel={undefined}
+          frostPx={22}
+        />
+      </div>,
+    );
+    expect(frost?.map(({ rect }) => rect)).toEqual([[0, 0.5, 1, 1]]);
   });
 });
