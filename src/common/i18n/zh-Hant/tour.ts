@@ -203,12 +203,12 @@ const tour = {
     'FluidEQ 現在擁有自己的音訊引擎。它在 Windows 音訊服務內部執行，在您的音效卡效果之後，並將您的 EQ 和整個 DSP 效果器機架 帶到電腦播放的所有內容：遊戲、瀏覽器、串流應用程式 - 不僅僅是庫。',
   'tour.engine.point1':
     '所有系統音訊上的 DSP 效果器機架，FluidEQ 中沒有播放任何內容。',
-  'tour.engine.point2': '即時調平可辨識歌曲，降噪可在播放時進行清理。',
+  'tour.engine.point2': '能認出歌曲的即時音量平衡，以及邊播放邊清理的去噪。',
   'tour.engine.point3':
     '退出 FluidEQ，即使在崩潰後，您的聲音也會立即恢復正常。',
   'tour.engine.how':
     '安裝時選擇 FluidEQ 引擎，或開啟右上角脈衝圖示後面的操作選單，按其頂部的引擎卡，選擇 FluidEQ 引擎並按應用。然後開啟 DSP 並在任何應用程式播放時開啟舞臺。',
-  'tour.engine.open': '開放式DSP',
+  'tour.engine.open': '開啟 DSP',
   'tour.engine.flow.label':
     '電腦播放的所有內容都會經過 FluidEQ 引擎（您的 EQ），然後是 DSP 效果器機架 - 到達您的耳機和喇叭。',
   'tour.engine.flow.games': '遊戲',
@@ -224,15 +224,16 @@ const tour = {
   'tour.room.title': '坐在房間裡',
   'tour.room.subtitle': '二十四個房間，全部免費',
   'tour.room.lead':
-    'The Room 將您的耳機變成一個聆聽室，每個通道都有一個喇叭站在您周圍。十三個新房間加入了十一個經典房間，每個房間都透過測量來區分，而且全部都是免費的。',
+    '聆聽室讓您的耳機變成一間聽音的房間，每個聲道都是一支環繞您的喇叭。十三個新房間加入原有的十一個經典房間，每一個都以測量區分，而且全部免費。',
   'tour.room.point1':
     '立體聲變成您面前的兩個喇叭，或者如果您要求的話，可以充滿整個房間； 5.1 電影五及分；一場7.1遊戲全環。',
   'tour.room.point2':
-    '在特色客房、經典客房或您的客房下選擇一個房間；房間的所有組成部分都在其頁面上。',
-  'tour.room.point3': '聽力測試會挑選五對透過耳朵將聲音放在您面前的頭部。',
+    '在「精選」、「經典房間」或您自己的房間中選一個；組成房間的一切都在同一頁上。',
+  'tour.room.point3':
+    '聆聽測試用五組比較，憑耳朵挑出讓聲音出現在您面前的頭部。',
   'tour.room.how':
-    '開啟 DSP，選擇軌道中的 Room 並將其開啟。選擇一個房間，然後拖曳喇叭或轉動旋鈕；在您的頭下，按開始聽力測試。',
-  'tour.room.open': '開啟房間',
+    '開啟 DSP，在側欄選擇「聆聽室」並開啟它。選一個房間，然後拖曳喇叭或轉動旋鈕；在「頭部模型」中按「開始聆聽測試」。',
+  'tour.room.open': '開啟聆聽室',
   'tour.room.imageAlt':
     '從上方看到的房間：七個喇叭和一個重低音喇叭站在中間的一個頭部周圍，每個喇叭都有通往耳朵的路徑。',
   'tour.plus.kicker': '場景',
@@ -252,7 +253,7 @@ const tour = {
     '「場景」標籤：側面的相簿、工作室和動態照明，以及帶有 Chrome、Bloom、Aurora、Alpine 和 Neon City 的相簿。',
   'tour.scene.alpine': '阿爾卑斯山',
   'tour.scene.aurora': '極光',
-  'tour.scene.bloom': '布魯姆',
+  'tour.scene.bloom': '綻放',
   'tour.scene.chrome': '鍍鉻',
   'tour.scene.neonCity': '霓虹城',
   'tour.visualizers.kicker': '場景',
@@ -334,18 +335,18 @@ const tour = {
   'tour.dsp.title': 'DSP 效果器機架',
   'tour.dsp.subtitle': '十個階段，每個階段都有自己的一頁',
   'tour.dsp.lead':
-    '一系列工作室舞臺：Normalizer、Denoise、Exciter、Bass Forge、等化器、Bass Punch、Dimension、Room、響度最大化器 和 Master，以及庫軌道之間的交叉淡入淡出。在 FluidEQ 引擎下，它可以播放電腦播放的所有內容；在庫中的 Equalizer APO 下。每個階段都有自己的帶有即時檢視的頁面，大多數都有預設，其中五個有一個隔離開關，可以只聽到他們正在做什麼。',
+    '一整架錄音室級的處理：正規化器、去噪、激勵器、Bass Forge、等化器、Bass Punch、立體聲擴展、聆聽室、響度最大化器和母帶處理，還有媒體庫曲目之間的交叉淡入淡出。使用 FluidEQ 引擎時，它作用於電腦播放的所有聲音；使用 Equalizer APO 時，作用於媒體庫播放。每一級都有自己的頁面和即時檢視，大多數附有預設，其中五級有「隔離」開關，只聽它們所做的改變。',
   'tour.dsp.point1':
-    '降噪可以修復播放時的嘶嘶聲、嗡嗡聲和咔噠聲，神經語音清理器可以處理庫曲目。',
+    '去噪會在播放時修復嘶聲、嗡聲和爆音，神經網路人聲清理器則用於媒體庫曲目。',
   'tour.dsp.point2':
     'Bass Forge 在低音下方添加了一個真正的八度音階； Bass Punch 塑造其起音、延音和綻放，混音高達 200%。',
   'tour.dsp.point3':
     '引數等化器有 6 到 31 個頻段，從 15 個頻段開始，具有最小或線性相位、中/側、過取樣和一百多個命名預設。',
   'tour.dsp.point4':
-    '具有 LUFS 響度目標和真正峰值安全性的母帶，從串流媒體到 Vinyl 的交付預設，以及用於比較聲音而不是音量的增益匹配。',
+    '母帶處理具有 LUFS 響度目標與真實峰值保護，提供從串流媒體到黑膠的用途預設，並以增益匹配比較聲音，而不是音量。',
   'tour.dsp.how':
     '開啟 DSP 分頁，在預設下選擇一個鏈，然後按一下側邊標籤中的一個階段並將其開啟。在 Equalizer APO 下，首先播放庫中的曲目。',
-  'tour.dsp.open': '開放式DSP',
+  'tour.dsp.open': '開啟 DSP',
   'tour.output.kicker': '在兩個地方發揮作用',
   'tour.output.title': '第二輸出設定檔',
   'tour.output.subtitle': '耳機和喇叭同時使用，每個都有自己的設定檔',
@@ -531,9 +532,9 @@ const tour = {
     '{speech}、{podcast} 和 {audiobook} 將其開啟。機架上的每個過濾器現在都可以儲存您自己的設定檔。',
   'tour.deesser.how':
     '開啟DSP並在左側清單中選擇{deEsser}，或選擇{podcast}。從設定檔開始，然後提高 {sensitivity} 直到捕獲每個 S。',
-  'tour.deesser.open': '開放式DSP',
+  'tour.deesser.open': '開啟 DSP',
   'tour.deesser.imageAlt':
-    '齒音消除器 的條帶捲動經過：每個聲音的 S 都站在舞臺開始的線上，其切割懸掛在琥珀色的下方，而踩鑔則為灰色，單獨留下；上方是選擇 Spectral 的舞臺，下方是語音、播客和有聲讀物。',
+    '齒音消除器的條帶捲動經過：人聲的每個 S 都高出此級開始作用的線，衰減量以琥珀色懸在下方，踩鈸則為灰色，保持不變；上方是選了「頻譜」的這一級，下方是語音、Podcast 和有聲書。',
   'tour.chat.kicker': '透過提問製造場面',
   'tour.chat.title': '提出修改要求，立即在舞台上查看',
   'tour.chat.subtitle': 'Studio 舞台旁的對話視窗',
@@ -691,7 +692,7 @@ const tour = {
   'tour.v23.profiles':
     '遊戲清單可調整大小或收合，切換通知會顯示音效名稱。可按遊戲、曲線或處理鏈尋找設定，自己儲存的設定也會顯示曲線和遊戲濾波器的音量。',
   'tour.v23.dsp':
-    '標準音樂和曲風預設已重新調校，帶來更凝聚、更有力度的聲音和音量更一致的聆聽體驗，並更新了 83 種曲風的測量。動態在三個頻段提升輕聲；更乾淨的最大化器保留低音，True Peak 則為每首歌使用一個增益。',
+    '標準音樂和曲風預設已重新調校，帶來更凝聚、更有力度的聲音和音量更一致的聆聽體驗，並更新了 83 種曲風的測量。動態在三個頻段提升輕聲；更乾淨的響度最大化器保留低音，真實峰值則為每首歌使用一個增益。',
   'tour.v23.help':
     '本機搜尋會忽略大小寫、重音符號、空格與標點。說明提供2.2導覽和完整版本資訊；關於頁面有章節連結，以及可用時顯示的支持QR碼。',
   'tour.v23.forum':

@@ -84,7 +84,7 @@ const tour27 = {
   'tour.v27.knobEq.point2':
     '질감을 올리고 성격을 고르세요: 진공관, 테이프, 아이언, 트랜지스터, 실크.',
   'tour.v27.knobEq.point3':
-    '격리하다 스위치를 켜면 노브 EQ가 바꾸는 소리만 들립니다. 부스트나 질감이 더한 것과 컷이 덜어낸 것입니다.',
+    '분리 듣기 스위치를 켜면 노브 EQ가 바꾸는 소리만 들립니다. 부스트나 질감이 더한 것과 컷이 덜어낸 것입니다.',
   'tour.v27.knobEq.open': 'DSP 열기',
   'tour.v27.saturation.name': '새추레이션',
   'tour.v27.saturation.subtitle': '모든 밴드에 드라이브',

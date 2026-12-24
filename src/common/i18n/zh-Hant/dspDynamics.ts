@@ -28,7 +28,7 @@ export default {
   'dsp.dynamics.point.holdStart': '壓住的起點',
   'dsp.dynamics.point.holdEnd': '壓住的力度',
   'dsp.dynamics.engineLiveOld':
-    '更新引擎以查看 Dynamics 的即時變化。聲音處理已在運作。',
+    '更新引擎以查看「動態」的即時變化。聲音處理已在運作。',
   'dsp.dynamics.title': '動態',
   'dsp.dynamics.description':
     '提升安靜的聲音、壓住響亮的聲音，分三個頻段工作，讓耳語和爆炸在中間相遇。不增加延遲。',
@@ -53,7 +53,7 @@ export default {
   'dsp.dynamics.downRatio': '比率',
   'dsp.dynamics.timing': '時間與電平',
   'dsp.dynamics.timingHint': '壓住來得多快、提升回得多快，以及結果有多響。',
-  'dsp.dynamics.attack': '起始',
+  'dsp.dynamics.attack': '起音',
   'dsp.dynamics.release': '釋放',
   'dsp.dynamics.makeup': '補償',
   'dsp.dynamics.mix': '混合',

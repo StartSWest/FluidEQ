@@ -33,7 +33,7 @@ export default {
   'dsp.dialogue.aiHint':
     '用語音模型找出人聲，讓音樂和爆炸讓開兩倍，而不會把人聲一起壓下去。會使用更多處理器，聲音約延遲 90 ms。',
   'dsp.dialogue.aiMissing':
-    '需要語音模型，即去噪的「語音」模組所用的 10 MB 下載。它在這台電腦上執行，不會傳送任何內容。',
+    '需要語音模型，即去噪的「人聲」模組所用的 10 MB 下載。它在這台電腦上執行，不會傳送任何內容。',
   'dsp.dialogue.isolate': '僅人聲',
   'dsp.dialogue.isolateHint': '只聽此濾鏡找到的人聲',
   'dsp.dialoguePreset.movie': '電影',
