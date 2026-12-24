@@ -174,6 +174,12 @@ $room: ':is(#{$mic}, #{$game})';
     --plain-knob: var(--plain-knob-small);
   }
 
+  // The Game filter's three notes go as the two pages' above do, in every
+  // language alike: Russian ran 36px past the foot with them.
+  #{$game} > #dsp-footsteps .dsp-game-part > .dsp-band-hint {
+    display: none;
+  }
+
   // A band's curve is a square as wide as its column, and a column here is
   // wider than the room is high: the curve takes what the room has left
   // (its figures, the name and Timing are 440px), never under 150px.
