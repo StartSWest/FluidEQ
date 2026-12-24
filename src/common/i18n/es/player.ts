@@ -12,7 +12,6 @@ export default {
   'player.menu.openIn': 'Abrir en la app completa',
   'player.menu.alwaysOnTop': 'Siempre visible',
   'player.menu.showPet': 'Mostrar la mascota',
-  'player.menu.pieces': 'Remate y base del tema',
   'player.menu.fold': 'Plegar en una línea',
   'player.unfold': 'Desplegar',
   'player.switch.name': 'Reproductor compacto',

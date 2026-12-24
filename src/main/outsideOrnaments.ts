@@ -8,26 +8,16 @@ import { BrowserWindow, session } from 'electron';
 import { existsSync } from 'fs';
 import path from 'path';
 import log from 'electron-log';
-import { PLAYER_FOLD_THRESHOLD } from '../common/constants';
 import { parsePictures } from '../common/lookPack';
 import { parseOrnaments, type IOrnament } from '../common/lookPackOrnaments';
-import {
-  parsePlayerPieces,
-  type TPlayerPieces,
-} from '../common/lookPackPlayer';
-import type { TWindowMode } from '../common/windowMode';
 import { createInsertedSheet, type IInsertedSheet } from './insertedSheet';
 import {
   OUTSIDE_SIDES,
-  lightCss,
   outsideOrnamentsCss,
-  pieceOn,
-  playerPieceCss,
   sideOf,
   stripBounds,
   type TOutsideSide,
 } from './outsideOrnamentsCss';
-import { setWindowCornersSquare } from './windowDwm';
 
 /**
  * LIGHTS OUTSIDE THE WINDOW (Ivan, 2026-12-20: "if I want to put lights or
@@ -42,8 +32,9 @@ import { setWindowCornersSquare } from './windowDwm';
  * full-size surface over the app for the screen to blend every frame.
  *
  * Only while the window stands free: filling the screen it has no outside.
- * The full app wears the theme's ornaments and the compact player its crown
- * and its plinth (`lookPackPlayer.ts`), in the same strips, never both.
+ * The compact player wears none: whatever stood round it was wider than it
+ * (Ivan, 2026-12-24: "I hate this tendency of having crown and footer
+ * overwide").
  */
 
 const PARTITION = 'fluideq-ornaments';
@@ -78,14 +69,12 @@ interface IStrip {
   isWanted: boolean;
   /** The pictures it shows and where. */
   sheet: IInsertedSheet;
-  /** How bright the light in them is, changed many times a second. */
-  light: IInsertedSheet;
 }
 
 /** What the strips have to know of the window they stand round. */
 export interface IOutsideWindow {
-  /** The full app or the compact player: each wears its own. */
-  mode: () => TWindowMode;
+  /** Whether it is the full app, and not the compact player. */
+  isApp: () => boolean;
   /** Whether it is off the screen, in the middle of a switch between the two. */
   isAway: () => boolean;
 }
@@ -93,23 +82,17 @@ export interface IOutsideWindow {
 export interface IOutsideOrnaments {
   /** What the worn theme hangs outside, as the page sent it. */
   wear: (said: unknown) => void;
-  /** How bright the light in the player's crown is, 0 to 1, as the page sent it. */
-  light: (said: unknown) => void;
   /** To where the window is now, for a change that moves nothing. */
   place: () => void;
 }
 
 export const createOutsideOrnaments = (
   getMainWindow: () => BrowserWindow | null,
-  { mode, isAway }: IOutsideWindow,
+  { isApp, isAway }: IOutsideWindow,
 ): IOutsideOrnaments => {
   const strips = new Map<TOutsideSide, IStrip>();
   let ornaments: IOrnament[] = [];
-  let pieces: TPlayerPieces = {};
   let pictures: Record<string, string> = {};
-  let playerPictures: Record<string, string> = {};
-  let lit = 0;
-  let isSquare = false;
   let followed: BrowserWindow | undefined;
 
   const fold = (side: TOutsideSide) => {
@@ -121,6 +104,7 @@ export const createOutsideOrnaments = (
   };
 
   const standsFree = (main: BrowserWindow) =>
+    isApp() &&
     !isAway() &&
     main.isVisible() &&
     !main.isMinimized() &&
@@ -128,8 +112,8 @@ export const createOutsideOrnaments = (
     !main.isFullScreen();
 
   /**
-   * Shown once it is drawn by what it is wanted for: between the app and the
-   * player it held the other one's pictures until its new sheet was in.
+   * Shown once it is drawn by what it is wanted for: between two themes it
+   * held the last one's pictures until its new sheet was in.
    */
   const show = (strip: IStrip) => {
     if (
@@ -141,14 +125,6 @@ export const createOutsideOrnaments = (
       // Never `show`: that takes the focus off the app.
       strip.window.showInactive();
     }
-  };
-
-  /** What the strip along `side` is drawn by with the window as it is. */
-  const cssOn = (side: TOutsideSide, zoom: number): string => {
-    const piece = mode() === 'player' ? pieceOn(pieces, side) : undefined;
-    return piece
-      ? playerPieceCss(piece, playerPictures, side, zoom)
-      : outsideOrnamentsCss(ornaments, pictures, side, zoom);
   };
 
   const unfold = (side: TOutsideSide, main: BrowserWindow): IStrip => {
@@ -181,7 +157,6 @@ export const createOutsideOrnaments = (
       isReady: false,
       isWanted: true,
       sheet: createInsertedSheet(window.webContents, () => show(strip)),
-      light: createInsertedSheet(window.webContents),
     };
     strips.set(side, strip);
     window.once('closed', () => {
@@ -211,30 +186,14 @@ export const createOutsideOrnaments = (
   function place() {
     const main = getMainWindow();
     const live = main && !main.isDestroyed() ? main : undefined;
-    const zoom = live?.webContents.getZoomFactor() ?? 1;
-    const bounds = live?.getBounds();
-    const isPlayer = live !== undefined && mode() === 'player';
-    // Folded to its line there is no body for anything to stand on.
-    const isFolded =
-      isPlayer &&
-      bounds !== undefined &&
-      bounds.height <= PLAYER_FOLD_THRESHOLD * zoom;
-    const wantsSquare = isPlayer && !isFolded && Object.keys(pieces).length > 0;
-    if (live && wantsSquare !== isSquare) {
-      isSquare = wantsSquare;
-      setWindowCornersSquare(live, isSquare);
-    }
     OUTSIDE_SIDES.forEach((side) => {
-      if (!live || !bounds || !(isAnyOn(side) || pieceOn(pieces, side))) {
+      if (!live || !isAnyOn(side)) {
         fold(side);
         return;
       }
-      const isWorn = isPlayer
-        ? !isFolded && pieceOn(pieces, side) !== undefined
-        : isAnyOn(side);
       // Made the first time it can be seen: a window that fills the screen
       // or waits in the tray pays for no page nobody sees.
-      if (!isWorn || !standsFree(live)) {
+      if (!standsFree(live)) {
         const strip = strips.get(side);
         if (strip) {
           strip.isWanted = false;
@@ -244,10 +203,10 @@ export const createOutsideOrnaments = (
       }
       const strip = strips.get(side) ?? unfold(side, live);
       strip.isWanted = true;
-      strip.window.setBounds(stripBounds(side, bounds, zoom));
+      const zoom = live.webContents.getZoomFactor();
+      strip.window.setBounds(stripBounds(side, live.getBounds(), zoom));
       if (strip.isReady) {
-        strip.light.set(lightCss(lit));
-        strip.sheet.set(cssOn(side, zoom));
+        strip.sheet.set(outsideOrnamentsCss(ornaments, pictures, side, zoom));
         show(strip);
       }
     });
@@ -279,20 +238,8 @@ export const createOutsideOrnaments = (
       ornaments = (parseOrnaments(asked.ornaments, pictures) ?? []).filter(
         (ornament) => sideOf(ornament) !== undefined,
       );
-      playerPictures = parsePictures(asked.playerPictures);
-      pieces = parsePlayerPieces(asked.player, playerPictures) ?? {};
       follow();
       place();
-    },
-    light: (said) => {
-      if (typeof said !== 'number' || !Number.isFinite(said)) {
-        return;
-      }
-      lit = Math.round(Math.min(1, Math.max(0, said)) * 100) / 100;
-      const strip = strips.get('top');
-      if (strip?.isReady && strip.isWanted) {
-        strip.light.set(lightCss(lit));
-      }
     },
     place,
   };

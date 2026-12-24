@@ -12,7 +12,6 @@ export default {
   'player.menu.openIn': 'Abrir no app completo',
   'player.menu.alwaysOnTop': 'Sempre visível',
   'player.menu.showPet': 'Mostrar o mascote',
-  'player.menu.pieces': 'Topo e base do tema',
   'player.menu.fold': 'Recolher em uma linha',
   'player.unfold': 'Expandir',
   'player.switch.name': 'Player compacto',

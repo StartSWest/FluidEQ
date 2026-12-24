@@ -12,7 +12,6 @@ export default {
   'player.menu.openIn': 'पूरे ऐप में खोलें',
   'player.menu.alwaysOnTop': 'हमेशा सबसे ऊपर',
   'player.menu.showPet': 'पेट दिखाएँ',
-  'player.menu.pieces': 'थीम का शिखर और आधार',
   'player.menu.fold': 'एक पंक्ति में समेटें',
   'player.unfold': 'फैलाएँ',
   'player.switch.name': 'कॉम्पैक्ट प्लेयर',

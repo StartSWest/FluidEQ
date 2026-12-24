@@ -10,7 +10,6 @@ const player = {
   'player.menu.openIn': '전체 앱에서 열기',
   'player.menu.alwaysOnTop': '항상 위에 표시',
   'player.menu.showPet': '마스코트 표시',
-  'player.menu.pieces': '테마 윗장식과 받침대',
   'player.menu.fold': '한 줄로 접기',
   'player.unfold': '펼치기',
   'player.switch.name': '컴팩트 플레이어',

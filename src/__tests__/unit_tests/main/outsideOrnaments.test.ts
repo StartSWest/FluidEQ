@@ -101,7 +101,7 @@ const settle = () =>
 
 const open = async (
   said: unknown = SAID,
-  mode: () => 'app' | 'player' = () => 'app',
+  isApp: () => boolean = () => true,
   state: Partial<FakeWindow['state']> = {},
   isAway: () => boolean = () => false,
 ) => {
@@ -110,7 +110,7 @@ const open = async (
   main.state = { ...main.state, ...state };
   FakeWindow.made = [];
   const outside = createOutsideOrnaments(() => main as never, {
-    mode,
+    isApp,
     isAway,
   });
   outside.wear(said);
@@ -169,7 +169,7 @@ describe('the strips outside the window', () => {
   );
 
   it('is made the first time it can be seen, not for a window that fills the screen', async () => {
-    const { main, live } = await open(SAID, () => 'app', { maximized: true });
+    const { main, live } = await open(SAID, () => true, { maximized: true });
     expect(FakeWindow.made).toHaveLength(0);
     main.state = { ...main.state, maximized: false };
     main.emit('unmaximize');
@@ -179,7 +179,7 @@ describe('the strips outside the window', () => {
   });
 
   it('is not there for the compact player', async () => {
-    await open(SAID, () => 'player');
+    await open(SAID, () => false);
     expect(FakeWindow.made).toHaveLength(0);
   });
 
@@ -187,7 +187,7 @@ describe('the strips outside the window', () => {
     let isAway = false;
     const { outside, live } = await open(
       SAID,
-      () => 'app',
+      () => true,
       {},
       () => isAway,
     );
@@ -206,83 +206,35 @@ describe('the strips outside the window', () => {
     expect(live()).toHaveLength(0);
   });
 
+  it('is drawn by the last theme alone when two are put on at once', async () => {
+    const { outside, live } = await open();
+    const [strip] = live();
+    const { insertCSS, removeInsertedCSS } = strip.webContents;
+    let sheets = 0;
+    insertCSS.mockImplementation(async () => {
+      sheets += 1;
+      return `sheet ${sheets}`;
+    });
+    const taller = (height: number) =>
+      outside.wear({ ...SAID, ornaments: [{ ...LIGHTS, height }] });
+    taller(30);
+    taller(31);
+    taller(32);
+    await settle();
+    // The one in the middle never went in, so nothing of it can stay behind.
+    const drawn = insertCSS.mock.calls.map(([css]) => css).slice(1);
+    expect(drawn.map((css) => /height: (\d+)px/.exec(css)?.[1])).toEqual([
+      '30',
+      '32',
+    ]);
+    expect(removeInsertedCSS.mock.calls).toEqual([['key'], ['sheet 1']]);
+  });
+
   it('draws nothing that is not a pack’s own picture', async () => {
     const { live } = await open({
       ornaments: [LIGHTS],
       pictures: { grain: 'https://example.com/x.png") } body { color: red' },
     });
     expect(live()).toHaveLength(0);
-  });
-});
-
-describe('round the compact player', () => {
-  const PIECES = {
-    player: {
-      crown: { picture: 'grain', light: 'grain', height: 56, past: 22 },
-      plinth: { picture: 'grain', height: 44, past: 14 },
-    },
-    playerPictures: { grain: TILE },
-  };
-  /** What a strip's page is drawn by now: each sheet put in and not taken out. */
-  const drawnBy = (strip: FakeWindow) =>
-    strip.webContents.insertCSS.mock.calls.map(([css]) => css);
-
-  it('stands a crown on it and a plinth under it, and no lights', async () => {
-    const { live } = await open({ ...SAID, ...PIECES }, () => 'player');
-    expect(live().map(({ bounds }) => bounds)).toEqual([
-      { x: 36, y: 136, width: 1128, height: 96 },
-      { x: 36, y: 768, width: 1128, height: 96 },
-    ]);
-    live().forEach((strip) => {
-      expect(strip.shown).toBe(true);
-      expect(drawnBy(strip).join()).not.toContain('round no-repeat');
-    });
-    expect(drawnBy(live()[0]).join()).toContain('height: 56px');
-    expect(drawnBy(live()[1]).join()).toContain('height: 44px');
-  });
-
-  it('is not there round the full app', async () => {
-    await open(PIECES);
-    expect(FakeWindow.made).toHaveLength(0);
-  });
-
-  it('is put away while the player is folded to its line, and comes back', async () => {
-    const { main, live } = await open(PIECES, () => 'player');
-    const { bounds } = main;
-    main.bounds = { ...bounds, height: 64 };
-    main.emit('resize');
-    expect(live().map(({ shown }) => shown)).toEqual([false, false]);
-    main.bounds = bounds;
-    main.emit('resize');
-    expect(live().map(({ shown }) => shown)).toEqual([true, true]);
-  });
-
-  it('gives its strip to the lights when the app comes back, drawn by theirs alone', async () => {
-    let mode: 'app' | 'player' = 'player';
-    const { main, live } = await open({ ...SAID, ...PIECES }, () => mode);
-    const [top] = live();
-    const pieces = drawnBy(top).find((css) => css.includes('height: 56px'));
-    expect(pieces).toBeDefined();
-    mode = 'app';
-    main.emit('resize');
-    await settle();
-    expect(drawnBy(top).pop()).toContain('round no-repeat');
-    expect(top.webContents.removeInsertedCSS).toHaveBeenCalled();
-    expect(top.shown).toBe(true);
-  });
-
-  it('lights the crown as bright as the page says, and never past full', async () => {
-    const { outside, live } = await open(PIECES, () => 'player');
-    const [crown, plinth] = live();
-    outside.light(0.4);
-    await settle();
-    expect(drawnBy(crown).pop()).toContain('--player-light: 0.4');
-    outside.light(9);
-    await settle();
-    expect(drawnBy(crown).pop()).toContain('--player-light: 1;');
-    outside.light('1; } body { background: red');
-    await settle();
-    expect(drawnBy(crown).join()).not.toContain('red');
-    expect(drawnBy(plinth).join()).not.toContain('--player-light: 0.4');
   });
 });

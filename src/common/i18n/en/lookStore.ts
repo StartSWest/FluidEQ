@@ -50,7 +50,6 @@ const lookStore = {
   'lookStore.part.surfaces': 'Window textures',
   'lookStore.part.frame': 'Window frame',
   'lookStore.part.hand': 'Its own numbers, titles and icons',
-  'lookStore.part.player': 'Crown and base for the compact player',
   'lookStore.part.ornaments': 'Window ornaments',
   'lookStore.part.pet': 'Something for the pet to wear',
   'lookStore.part.amp': 'Compact player',

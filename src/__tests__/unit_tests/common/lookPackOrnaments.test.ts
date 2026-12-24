@@ -148,3 +148,18 @@ it('names both among what the theme brings, and neither for one without', () => 
   expect(bare).not.toContain('ornaments');
   expect(bare).not.toContain('pet');
 });
+
+it('reads a theme that still brings a crown and a base for the compact player without them', () => {
+  const player = {
+    crown: { picture: 'grain', light: 'screw', height: 56, past: 22 },
+    plinth: { picture: 'screw', height: 44, past: 14 },
+  };
+  const bare = packOf(themeFile({}));
+  const older = packOf(themeFile({ player }));
+  expect(older.theme).toEqual(bare.theme);
+  expect(lookPackParts(older)).toEqual(lookPackParts(bare));
+  // A piece the app does know tells the two apart, so the match above says something.
+  expect(packOf(themeFile({ ornaments: [LIGHTS] })).theme).not.toEqual(
+    bare.theme,
+  );
+});

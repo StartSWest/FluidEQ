@@ -45,7 +45,6 @@ const lookStore = {
   'lookStore.part.surfaces': 'Texturas da janela',
   'lookStore.part.frame': 'Moldura da janela',
   'lookStore.part.hand': 'Números, títulos e ícones próprios',
-  'lookStore.part.player': 'Topo e base para o player compacto',
   'lookStore.part.ornaments': 'Enfeites da janela',
   'lookStore.part.pet': 'Algo para o mascote vestir',
   'lookStore.part.amp': 'Player compacto',

@@ -47,7 +47,6 @@ const lookStore = {
   'lookStore.part.surfaces': 'Fenstertexturen',
   'lookStore.part.frame': 'Fensterrahmen',
   'lookStore.part.hand': 'Eigene Zahlen, Titel und Symbole',
-  'lookStore.part.player': 'Aufsatz und Sockel für den kompakten Player',
   'lookStore.part.ornaments': 'Fensterschmuck',
   'lookStore.part.pet': 'Etwas zum Anziehen für das Tier',
   'lookStore.part.amp': 'Kompakter Player',

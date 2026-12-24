@@ -12,11 +12,7 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react';
-import {
-  PLAYER_DEFAULT_HEIGHT,
-  PLAYER_FOLD_HEIGHT,
-  PLAYER_FOLD_THRESHOLD,
-} from 'common/constants';
+import { PLAYER_DEFAULT_HEIGHT, PLAYER_FOLD_HEIGHT } from 'common/constants';
 import { foldSectionsAway, stripStepsAside } from './playerMotion';
 import {
   holdPlayerHeight,
@@ -48,6 +44,14 @@ export const setPlayerWidthNeed = (
 
 const UNFOLDED_KEY = 'fluideq.player.unfoldedHeight';
 const TIME_LEFT_KEY = 'fluideq.player.timeLeft';
+
+/**
+ * A window at most this tall is the folded player.
+ *
+ * A little over the strip itself, so a window dragged down to the strip by
+ * hand folds too, and not only one folded by the menu.
+ */
+const FOLD_THRESHOLD = PLAYER_FOLD_HEIGHT + 24;
 
 const readJson = <T>(key: string): T | undefined => {
   try {
@@ -200,11 +204,10 @@ export const toggleTimeLeft = () => {
 /** Whether the window is folded to one line, followed as it is resized. */
 export const useIsFolded = () => {
   const [isFolded, setIsFolded] = useState(
-    () => window.innerHeight <= PLAYER_FOLD_THRESHOLD,
+    () => window.innerHeight <= FOLD_THRESHOLD,
   );
   useEffect(() => {
-    const onResize = () =>
-      setIsFolded(window.innerHeight <= PLAYER_FOLD_THRESHOLD);
+    const onResize = () => setIsFolded(window.innerHeight <= FOLD_THRESHOLD);
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
   }, []);
@@ -222,7 +225,7 @@ const recallUnfoldedHeight = (): number | undefined => {
   const saved = readJson<number>(UNFOLDED_KEY);
   return typeof saved === 'number' &&
     Number.isFinite(saved) &&
-    saved > PLAYER_FOLD_THRESHOLD
+    saved > FOLD_THRESHOLD
     ? saved
     : undefined;
 };

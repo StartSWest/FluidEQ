@@ -66,7 +66,6 @@ import drawThemeFrame from './wornFrame';
 import drawThemeSheet from './wornSheet';
 import drawThemeOrnaments from './wornOrnaments';
 import { ornamentsFor, watchSeasonLights } from './seasonLights';
-import { piecesFor, watchPlayerPieces } from './playerPieces';
 import { wearOwnColoursNow } from '../utils/ownWindowNow';
 import drawThemeHand, { watchThemeHand } from '../themeHand/wornHand';
 import { takePackPictures } from './packPictureUrls';
@@ -308,7 +307,7 @@ const drawSurfaces = () => {
   drawThemeControls(pack);
   drawThemeFrame(pack);
   drawThemeSheet(pack);
-  drawThemeOrnaments(ornamentsFor(pack), piecesFor(pack));
+  drawThemeOrnaments(ornamentsFor(pack));
   drawThemeHand(pack);
   // Its own left column, wave and sliders, where it draws them whole.
   wearDevicesOf('theme', pack);
@@ -320,8 +319,7 @@ watchLookStore(drawRack);
 drawRack();
 // The lights the default theme wears at Christmas, switched on or off.
 watchSeasonLights(drawSurfaces);
-// What stands round the compact player and the theme's own letter, likewise.
-watchPlayerPieces(drawSurfaces);
+// The theme's own letter, likewise.
 watchThemeHand(drawSurfaces);
 
 /** Wears a rack skin the account has, or the bare cards. */

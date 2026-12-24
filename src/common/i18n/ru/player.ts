@@ -12,7 +12,6 @@ export default {
   'player.menu.openIn': 'Открыть в полном приложении',
   'player.menu.alwaysOnTop': 'Поверх всех окон',
   'player.menu.showPet': 'Показывать питомца',
-  'player.menu.pieces': 'Навершие и основание темы',
   'player.menu.fold': 'Свернуть в одну строку',
   'player.unfold': 'Развернуть',
   'player.switch.name': 'Компактный плеер',

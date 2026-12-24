@@ -12,7 +12,6 @@ export default {
   'player.menu.openIn': "Apri nell'app completa",
   'player.menu.alwaysOnTop': 'Sempre in primo piano',
   'player.menu.showPet': 'Mostra la mascotte',
-  'player.menu.pieces': 'Cimasa e base del tema',
   'player.menu.fold': 'Riduci a una riga',
   'player.unfold': 'Espandi',
   'player.switch.name': 'Lettore compatto',

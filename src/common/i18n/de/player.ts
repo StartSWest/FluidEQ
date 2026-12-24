@@ -12,7 +12,6 @@ export default {
   'player.menu.openIn': 'In der vollständigen App öffnen',
   'player.menu.alwaysOnTop': 'Immer im Vordergrund',
   'player.menu.showPet': 'Tier zeigen',
-  'player.menu.pieces': 'Aufsatz und Sockel des Designs',
   'player.menu.fold': 'Auf eine Zeile einklappen',
   'player.unfold': 'Ausklappen',
   'player.switch.name': 'Kompakter Player',

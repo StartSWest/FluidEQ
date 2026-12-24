@@ -38,7 +38,6 @@ import {
 } from '../macWindowChrome';
 import { setTrayLocale } from '../tray';
 import { OUTSIDE_ORNAMENTS_CHANNEL } from '../../common/lookPackOrnaments';
-import { PLAYER_LIGHT_CHANNEL } from '../../common/lookPackPlayer';
 import { createOutsideOrnaments } from '../outsideOrnaments';
 import { setWindowFloor } from '../windowBackdrop';
 import { setWindowCloaked } from '../windowDwm';
@@ -176,21 +175,16 @@ export const registerWindowIpc = ({
   /** What a worn theme hangs outside the window, which only main can draw. */
   let isCloaked = false;
   const outside = createOutsideOrnaments(getMainWindow, {
-    mode: windowModes.mode,
+    isApp: () => windowModes.mode() === 'app',
     isAway: () => isCloaked,
   });
-  // Only Windows' own windows have been seen to carry them.
-  const mayStandOutside = (event: Electron.IpcMainEvent) =>
-    process.platform === 'win32' &&
-    event.sender === getMainWindow()?.webContents;
   onWindowMessage(OUTSIDE_ORNAMENTS_CHANNEL, (event, arg: unknown) => {
-    if (mayStandOutside(event)) {
+    // Only Windows' own windows have been seen to carry them.
+    if (
+      process.platform === 'win32' &&
+      event.sender === getMainWindow()?.webContents
+    ) {
       outside.wear(Array.isArray(arg) ? arg[0] : undefined);
-    }
-  });
-  onWindowMessage(PLAYER_LIGHT_CHANNEL, (event, arg: unknown) => {
-    if (mayStandOutside(event)) {
-      outside.light(Array.isArray(arg) ? arg[0] : undefined);
     }
   });
 

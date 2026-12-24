@@ -19,7 +19,6 @@ export default {
   'player.menu.openIn': 'Open in the full app',
   'player.menu.alwaysOnTop': 'Always on top',
   'player.menu.showPet': 'Show the pet',
-  'player.menu.pieces': 'Theme’s crown and base',
   'player.menu.fold': 'Fold to one line',
   'player.unfold': 'Unfold',
   'player.switch.name': 'Compact player',

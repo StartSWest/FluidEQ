@@ -27,8 +27,6 @@ const PATHS = {
     'M11 4a1.3 1.3 0 1 1-2.6 0 1.3 1.3 0 0 1 2.6 0',
     'M14.2 6.6a1.3 1.3 0 1 1-2.6 0 1.3 1.3 0 0 1 2.6 0',
   ],
-  // The player between what a theme stands on it and under it.
-  pieces: ['M4.5 5.6h7v4.8h-7z', 'M2.4 3.4h11.2', 'M2.4 12.6h11.2'],
   // A globe.
   language: [
     'M13.5 8a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0',

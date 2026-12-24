@@ -47,7 +47,6 @@ const lookStore = {
   'lookStore.part.surfaces': 'Texture della finestra',
   'lookStore.part.frame': 'Cornice della finestra',
   'lookStore.part.hand': 'Numeri, titoli e icone propri',
-  'lookStore.part.player': 'Cimasa e base per il lettore compatto',
   'lookStore.part.ornaments': 'Decorazioni della finestra',
   'lookStore.part.pet': 'Qualcosa da far indossare alla mascotte',
   'lookStore.part.amp': 'Lettore compatto',

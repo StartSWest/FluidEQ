@@ -17,7 +17,6 @@ import { useSelectedSceneLookId } from '../utils/graphStyle';
 import { useTranslation } from '../utils/I18nContext';
 import FoldStrip from './FoldStrip';
 import FoldTrace from './FoldTrace';
-import PlayerCrownLight from './PlayerCrownLight';
 import { usePlayerBlur } from './playerBlur';
 import PlayerDock from './PlayerDock';
 import PlayerFoot from './PlayerFoot';
@@ -235,8 +234,6 @@ const PlayerAmp = ({
             />
           </div>
           <PlayerFoot />
-          {/* Folded, the player wears no crown to light. */}
-          <PlayerCrownLight />
           <PlayerHeightGrip edge="top" />
           <PlayerHeightGrip edge="bottom" />
           {/* Over the amp rather than in its flow: a message that pushed

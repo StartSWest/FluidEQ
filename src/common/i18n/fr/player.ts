@@ -12,7 +12,6 @@ export default {
   'player.menu.openIn': "Ouvrir dans l'application complète",
   'player.menu.alwaysOnTop': 'Toujours au premier plan',
   'player.menu.showPet': 'Afficher la mascotte',
-  'player.menu.pieces': 'Couronne et socle du thème',
   'player.menu.fold': 'Replier sur une ligne',
   'player.unfold': 'Déplier',
   'player.switch.name': 'Lecteur compact',
