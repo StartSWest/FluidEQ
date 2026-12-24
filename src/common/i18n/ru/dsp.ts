@@ -415,7 +415,6 @@ const dsp = {
   'dsp.eq.bands': 'Полосы',
   'dsp.eq.whole': 'Весь эквалайзер',
   'dsp.eq.shape': 'Тип полосы',
-  'dsp.eq.bandOff': 'Выкл',
   'dsp.eq.addLeft': 'Добавить полосу ниже этой',
   'dsp.eq.addRight': 'Добавить полосу выше этой',
   'dsp.eq.type.peak': 'Колокол',

@@ -425,7 +425,6 @@ const dsp = {
   'dsp.eq.bands': 'Bands',
   'dsp.eq.whole': 'Whole EQ',
   'dsp.eq.shape': 'Band shape',
-  'dsp.eq.bandOff': 'Off',
   'dsp.eq.addLeft': 'Add a band below this one',
   'dsp.eq.addRight': 'Add a band above this one',
   'dsp.eq.type.peak': 'Peak',

@@ -419,7 +419,6 @@ const dsp = {
   'dsp.eq.bands': 'Bandas',
   'dsp.eq.whole': 'Todo el EQ',
   'dsp.eq.shape': 'Tipo de banda',
-  'dsp.eq.bandOff': 'Apagada',
   'dsp.eq.addLeft': 'Añadir una banda por debajo de esta',
   'dsp.eq.addRight': 'Añadir una banda por encima de esta',
   'dsp.eq.type.peak': 'Campana',

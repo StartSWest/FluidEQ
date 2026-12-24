@@ -381,7 +381,6 @@ const dsp = {
   'dsp.eq.bands': '頻段',
   'dsp.eq.whole': '整個等化器',
   'dsp.eq.shape': '帶狀',
-  'dsp.eq.bandOff': '關閉',
   'dsp.eq.addLeft': '在該區域下方新增一個區域',
   'dsp.eq.addRight': '在該頻段上方新增一個頻段',
   'dsp.eq.type.peak': '巔峰',

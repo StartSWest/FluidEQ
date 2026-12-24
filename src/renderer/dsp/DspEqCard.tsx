@@ -23,6 +23,7 @@ import startEqReader from '../device/readers/eq';
 import FILTER_TYPE_NAME_KEYS from '../utils/filterTypeNames';
 import { useTranslation } from '../utils/I18nContext';
 import Dropdown from '../widgets/Dropdown';
+import Switch from '../widgets/Switch';
 import { EAR_LETTER_KEYS, EAR_NAME_KEYS } from '../eq/earNames';
 import { CURVE_SHAPES, curveShapeAt } from './curveShapes';
 import DspBandMenu from './DspBandMenu';
@@ -651,16 +652,21 @@ const DspEqCard = ({ eq, sampleRate, onChange, onCommit }: IDspEqCardProps) => {
           <div className="dsp-eq-strip-actions">
             {insert}
 
-            <DeviceHand id="band.on" control={{ value: band.enabled }}>
-              <button
-                type="button"
-                className={`button small${band.enabled ? '' : ' subtle'}`}
-                aria-pressed={band.enabled}
-                onClick={toggleBand}
-              >
-                {band.enabled ? t('dsp.enabled') : t('dsp.eq.bandOff')}
-              </button>
-            </DeviceHand>
+            {/* The band's own switch, made as Dynamic's beside it: one manner
+                of on and off on a page. As a key that read "On" it was the
+                one key among the page's switches. */}
+            <div className="dsp-eq-dynamic-readout dsp-eq-band-readout">
+              <span>{t('dsp.eq.band')}</span>
+              <DeviceHand id="band.on" control={{ value: band.enabled }}>
+                <Switch
+                  id="dsp-eq-band-on"
+                  isOn={band.enabled}
+                  isDisabled={active < 0}
+                  handleToggle={toggleBand}
+                  ariaLabel={t('dsp.eq.band')}
+                />
+              </DeviceHand>
+            </div>
           </div>
         </div>
       </div>

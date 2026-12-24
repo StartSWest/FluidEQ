@@ -54,6 +54,9 @@ $page: '#{$plain} #{$stage}';
 // the width they share, so each stands over its own.
 #{$page} .dsp-eq-bottom {
   --beside: 418px;
+  // From one thing on the band's row to the next. The row under it takes its
+  // own gap from this one, so its dials stand under the band's at any size.
+  --strip-gap: 10px;
   // Never narrower than "Saturation" and a step to the next name.
   --place: clamp(
     max(60px, var(--plain-knob) + 6px),
@@ -64,7 +67,7 @@ $page: '#{$plain} #{$stage}';
   > .dsp-eq-strip {
     align-items: center;
     justify-content: flex-start;
-    gap: 10px;
+    gap: var(--strip-gap);
     padding-block: 10px 9px;
 
     > :is(.dsp-eq-band-drive, .dsp-eq-dynamic, .dsp-eq-strip-dials) {
@@ -105,15 +108,28 @@ $page: '#{$plain} #{$stage}';
 
   > .dsp-eq-global-row {
     justify-content: flex-start;
-    gap: 4px;
+    // A dial of the band's row gives 6px of its place to the next.
+    gap: calc(var(--strip-gap) - 6px);
     padding-block: 8px 10px;
 
     > .dsp-eq-global-controls {
       display: contents;
     }
 
+    // The second row stands in the first one's columns: its four dials under
+    // the first four, Phase's name and three views in the fifth dial's place,
+    // and the needle under Dynamic and the band's shape. Sent to the row's end
+    // it left a hole between the dials, the name and the needle.
+    // Its two parts are the row's own, so the name's place is measured from
+    // the same width as a dial's.
     > .dsp-eq-phase {
-      margin-left: auto;
+      display: contents;
+
+      > .dsp-eq-phase-head {
+        width: var(--place);
+        align-items: center;
+        margin-right: 6px;
+      }
     }
   }
 
@@ -149,8 +165,10 @@ $page: '#{$plain} #{$stage}';
   // of eight letters ("Включено"), and the two rows stand closer: under their
   // own gap the keys were the 13px the page ran past a half screen by.
   #{$page} .dsp-eq-bottom {
+    --strip-gap: 7px;
+
     > .dsp-eq-strip {
-      gap: 6px 7px;
+      row-gap: 6px;
       padding-block: 7px 6px;
     }
 
