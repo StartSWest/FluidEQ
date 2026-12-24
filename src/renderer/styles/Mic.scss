@@ -66,6 +66,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
   padding-bottom: 16px;
   overflow-x: hidden;
   overflow-y: auto;
+  // Kept there or not, as the DSP page's (`.dsp-studio__main`).
+  scrollbar-gutter: stable;
 }
 
 // *** The header ************************************************************

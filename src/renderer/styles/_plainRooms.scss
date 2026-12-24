@@ -36,6 +36,12 @@ $room: ':is(#{$mic}, #{$game})';
 // rack a page grows to the room and never shrinks under what it holds: in a
 // window too low for it (1366 by 768 for the Mic's Reverb) the room scrolls.
 // Allowed to shrink, the card cut its own dials off, out of anybody's reach.
+// It is the room that scrolls here, so the bar's place is the room's to keep
+// (`.dsp-studio__main` says why one is kept) and not also the page's round it.
+#{$plain} :is(.mic-page__body, .gaming-panel__body > .gaming-editor--rack) {
+  scrollbar-gutter: auto;
+}
+
 #{$room} {
   display: flex;
   min-height: 0;
@@ -43,6 +49,7 @@ $room: ':is(#{$mic}, #{$game})';
   flex-direction: column;
   container: stage-pane / size;
   overflow: hidden auto;
+  scrollbar-gutter: stable;
 
   > .dsp-card {
     display: flex;

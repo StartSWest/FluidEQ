@@ -69,6 +69,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
   padding: 14px 16px 16px;
   overflow-x: hidden;
   overflow-y: auto;
+  // The bar's place is kept, there or not. A page chooses its form and draws
+  // its curves by the width it is given, and the bar took 8px of it: Dynamics
+  // stood wide, ran past the foot, lost those 8px to the bar, went narrow for
+  // want of them, fitted, had them back and stood wide again, on every frame
+  // (Ivan, 2026-12-24: "dynamic in dsp is reloading infinitely").
+  scrollbar-gutter: stable;
 }
 
 // *** The rail's rows: the Library's shelves ********************************
