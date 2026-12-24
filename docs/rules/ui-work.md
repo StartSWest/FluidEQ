@@ -135,6 +135,16 @@ placement or taste. Therefore:
   and neither the build nor the suite said so. Write one `:has()` per page,
   side by side, and read the computed style on every page the selector
   names.
+- **What comes after a `:has()` names what it dresses.** `.box:has(.a) > .price`,
+  never `> :not(.b)` or `> *`. Chromium keeps one list for the whole document
+  of what any `:has()` can dress, and a subject with no class, tag, id or
+  attribute puts "everything" on it: from then on, whatever enters or leaves a
+  box any `:has()` looks into has everything under it dressed again. Two small
+  rules, for a look's price and an output's name being typed, had the way back
+  to the EQ page dress nearly the whole window eight times instead of four, and
+  a DSP dial's drag lay out twice as much (measured 2026-12-23).
+  `pnpm typecheck:styles` refuses such a rule and names it
+  (`.erb/scripts/hasSubjects.ts`).
 - **Cap a size; never replace it.** A rule that set the Equaliser picture's
   `height` to fit its pane also overrode the heights the smaller windows
   give it; `max-height` caps it and leaves those standing. A container unit
