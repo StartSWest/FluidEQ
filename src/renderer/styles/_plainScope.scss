@@ -16,6 +16,8 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-// No theme worn: neither a window theme's surfaces nor a DSP skin. Both are
-// left out, because either can be worn without the other.
-$plain: ':root:not([data-theme-surfaces], [data-rack-skin])';
+// The app's own pages: no DSP skin worn. A window theme that brings no skin
+// (Blued Steel, the default: Ivan, 2026-12-23, "needs to be standard and flat
+// as possible") wears them as they are, in its own colours: every colour here
+// is mixed from the window's surfaces and accent, which the theme sets.
+$plain: ':root:not([data-rack-skin])';

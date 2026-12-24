@@ -87,8 +87,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   --plain-cap-cut: color-mix(in srgb, #{$black} 42%, transparent);
 }
 
-:root[data-window-ink='dark']:not([data-theme-surfaces], [data-rack-skin])
-  body {
+:root[data-window-ink='dark']:not([data-rack-skin]) body {
   --plain-well: color-mix(in srgb, white 70%, var(--surface-panel));
   --plain-shine: color-mix(in srgb, white 80%, transparent);
   --plain-cap-top: white;
@@ -117,7 +116,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   }
 }
 
-:root[data-window-ink='dark']:not([data-theme-surfaces], [data-rack-skin])
+:root[data-window-ink='dark']:not([data-rack-skin])
   .segmented__option.is-selected {
   background: $secondary-default;
   box-shadow: none;
@@ -159,7 +158,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   }
 }
 
-:root[data-window-ink='dark']:not([data-theme-surfaces], [data-rack-skin])
+:root[data-window-ink='dark']:not([data-rack-skin])
   .switch-checkbox:checked
   + .switch-label {
   background: $secondary-default;
