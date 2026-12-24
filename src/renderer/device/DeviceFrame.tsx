@@ -4,9 +4,9 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { useEffect, useState } from 'react';
 import type { ILookFrame } from '../../common/lookFrame';
 import type { IDevicePlan } from './devicePiece';
+import { frameImageAddress } from './frameImage';
 
 type TOutside = Pick<IDevicePlan, 'width' | 'height'>;
 
@@ -32,23 +32,6 @@ const roundBox = (
   ].join('');
 };
 
-/** A picture's address for as long as it is shown. */
-const useAddress = (bytes: ArrayBuffer | undefined): string | undefined => {
-  const [address, setAddress] = useState<string>();
-  useEffect(() => {
-    if (!bytes) {
-      return undefined;
-    }
-    const made = URL.createObjectURL(new Blob([bytes]));
-    setAddress(made);
-    return () => {
-      setAddress(undefined);
-      URL.revokeObjectURL(made);
-    };
-  }, [bytes]);
-  return address;
-};
-
 interface IDeviceFrameProps {
   frame: ILookFrame;
   /** Its picture's own bytes, where it has one. */
@@ -63,7 +46,7 @@ interface IDeviceFrameProps {
  */
 const DeviceFrame = ({ frame, image, plan }: IDeviceFrameProps) => {
   const { depth, radius, rim, line, picture } = frame;
-  const address = useAddress(image);
+  const address = frameImageAddress(image);
   const outside = {
     width: plan.width + depth.left + depth.right,
     height: plan.height + depth.top + depth.bottom,

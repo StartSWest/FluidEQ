@@ -6,6 +6,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import { useEffect, useSyncExternalStore } from 'react';
 import type { IDevicePiece } from './devicePiece';
+import { readyFrameImage } from './frameImage';
 
 /**
  * The devices the worn theme brings, page by page. A piece is fetched when
@@ -43,6 +44,8 @@ interface IWorn {
   /** None while main has not said yet which pages the theme has. */
   source?: IDeviceSource;
   kept: Map<string, IDevicePiece | typeof COMING>;
+  /** The pictures of its edge, one of each. */
+  edges: Set<ArrayBuffer>;
   /** Pieces that broke while this was worn: their pages stay FluidEQ's own. */
   broken: Set<string>;
 }
@@ -51,6 +54,7 @@ const bare = (key?: string, source?: IDeviceSource): IWorn => ({
   key,
   source,
   kept: new Map(),
+  edges: new Set(),
   broken: new Set(),
 });
 const worn: Record<TDeviceSlot, IWorn> = { rack: bare(), theme: bare() };
@@ -106,13 +110,16 @@ const deviceOf = (slot: TDeviceSlot, piece: string): TWornDevice => {
 
 const fetchDevice = async (slot: TDeviceSlot, piece: string) => {
   const asked = worn[slot];
-  const { source, kept, broken } = asked;
+  const { source, kept, edges, broken } = asked;
   if (!source?.pieces.has(piece) || kept.has(piece) || broken.has(piece)) {
     return;
   }
   kept.set(piece, COMING);
   try {
-    kept.set(piece, await source.read(piece));
+    const read = await source.read(piece);
+    const frameImage =
+      read.frameImage && (await readyFrameImage(read.frameImage, edges));
+    kept.set(piece, { ...read, frameImage });
     announce();
   } catch (error) {
     if (worn[slot] === asked) {
