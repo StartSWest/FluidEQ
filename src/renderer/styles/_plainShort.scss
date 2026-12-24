@@ -93,6 +93,21 @@ $rows: ':is(#dsp-de-esser .dsp-de-esser-controls, #dsp-exciter .dsp-exciter-glob
     }
   }
 
+  // The longer languages: 776px of them in Spanish, 701 in the 11px of a dial's
+  // name. In Russian they are 842px even so, and take two lines.
+  #{$page}:not(:lang(en))
+    > .dsp-card#dsp-eq
+    > .dsp-card-header
+    > .dsp-eq-settings {
+    column-gap: 5px;
+    padding-inline: 6px;
+
+    .segmented__option.segmented__option.segmented__option {
+      padding-inline: 2px;
+      font-size: 11px;
+    }
+  }
+
   // Headset correction says what it is twice, in its head and over its list.
   #{$page} .autoeq-panel__intro > :not(.autoeq-update) {
     display: none;
