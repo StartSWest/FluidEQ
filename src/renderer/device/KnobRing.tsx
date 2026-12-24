@@ -13,7 +13,8 @@ import {
 } from '../utils/framePace';
 import type { IDeviceDesk, IDeskFrame } from './deviceDesk';
 import { readDeviceRing, ringShare } from './deviceRing';
-import { RING_ROOM, createRingPainter } from './ringPainter';
+import { heardOf, type IRingLight } from './ringLight';
+import { RING_ROOM, createRingPainter, type IRingMoment } from './ringPainter';
 
 interface IKnobRingProps {
   desk: IDeviceDesk;
@@ -42,7 +43,7 @@ const KnobRing = ({ desk, asked }: IKnobRingProps) => {
       return undefined;
     }
     let paint: ReturnType<typeof createRingPainter> | undefined;
-    let shown = { level: 0, held: 0 };
+    let shown = { level: ring.rest, held: 0 };
     let tickAt: number | undefined;
     let tickMs = 0;
     let drawnAt = -Infinity;
@@ -63,20 +64,32 @@ const KnobRing = ({ desk, asked }: IKnobRingProps) => {
         return;
       }
       const fade = 1 - getEaseFactor(elapsed, FADE_HALF_LIFE_MS);
-      const next = (was: number, name: string | undefined) => {
-        const share =
-          playing && isOn
-            ? ringShare(name === undefined ? undefined : r[name], ring)
-            : was * fade;
-        return share < LEAST ? 0 : share;
+      const next = (
+        was: number,
+        light: IRingLight | undefined,
+        rest: number,
+      ) => {
+        const heard =
+          light && playing && isOn
+            ? heardOf(light, r, (hand) => desk.controls.get(hand)?.value)
+            : NaN;
+        // Nothing said is dark, and it gets there as it does in silence.
+        const share = Number.isFinite(heard)
+          ? was +
+            (ringShare(heard, ring) - was) *
+              (light?.easeMs ? getEaseFactor(elapsed, light.easeMs) : 1)
+          : rest + (was - rest) * fade;
+        return Math.abs(share - rest) < LEAST ? rest : share;
       };
       const was = shown;
       shown = {
-        level: next(was.level, ring.of),
-        held: next(was.held, ring.held),
+        level: next(was.level, ring.of, ring.rest),
+        held: next(was.held, ring.held, 0),
       };
       drawnAt = now;
-      if (was.level + was.held + shown.level + shown.held > 0) {
+      const isLit = ({ level, held }: IRingMoment) =>
+        level !== ring.rest || held > 0;
+      if (isLit(was) || isLit(shown)) {
         draw();
       }
     };
@@ -89,7 +102,7 @@ const KnobRing = ({ desk, asked }: IKnobRingProps) => {
       canvas.height = side;
       paint =
         side > 0
-          ? createRingPainter(paper, ring.look, side / 2 / RING_ROOM)
+          ? createRingPainter(paper, ring.look, side / 2 / RING_ROOM, ring.rest)
           : undefined;
       draw();
     });

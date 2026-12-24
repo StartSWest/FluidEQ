@@ -131,6 +131,8 @@ export const createRingPainter = (
   c: CanvasRenderingContext2D,
   look: IRingLook,
   r: number,
+  /** The share of the way that is dark: the light runs from it, either way. */
+  rest = 0,
 ) => {
   const s = r * look.size;
   const R = r * look.radius;
@@ -176,27 +178,29 @@ export const createRingPainter = (
     look.colours.forEach(({ at, colour }) =>
       way.addColorStop(clamp((gap + at * SWEEP) / TURN), colour),
     );
-    const arc = (share: number, width: number, alpha: number) => {
+    const start = Math.min(rest, level);
+    const end = Math.max(rest, level);
+    const arc = (from: number, to: number, width: number, alpha: number) => {
       c.beginPath();
-      c.arc(0, 0, R, FROM, FROM + share * SWEEP);
+      c.arc(0, 0, R, FROM + from * SWEEP, FROM + to * SWEEP);
       c.lineWidth = width;
       c.globalAlpha = alpha;
       c.stroke();
     };
     c.lineCap = 'round';
     c.strokeStyle = '#000000';
-    arc(1, wide * 1.1, 0.42);
+    arc(0, 1, wide * 1.1, 0.42);
     c.strokeStyle = way;
-    arc(1, wide * 0.8, 0.2);
-    if (level > 0) {
+    arc(0, 1, wide * 0.8, 0.2);
+    if (end > start) {
       c.globalCompositeOperation = 'lighter';
       for (let i = 1; i <= 7; i += 1) {
-        arc(level, wide + 0.05 * r * i, 0.09 * look.glow);
+        arc(start, end, wide + 0.05 * r * i, 0.09 * look.glow);
       }
       c.globalCompositeOperation = 'source-over';
-      arc(level, wide, 1);
+      arc(start, end, wide, 1);
       c.strokeStyle = look.core ?? '#ffffff';
-      arc(level, wide * 0.36, 0.86);
+      arc(start, end, wide * 0.36, 0.86);
     }
     if (held > 0) {
       c.strokeStyle = look.held;
@@ -222,13 +226,20 @@ export const createRingPainter = (
     const last = look.count - 1;
     const grid = 0.046 * s;
     const half = Math.ceil(2 * REACH * s) / 2;
+    const from = Math.round(rest * last);
+    const reachedBy = (at: number, i: number) => {
+      if (at === rest || (at > rest ? i < from : i > from)) {
+        return 0;
+      }
+      return clamp((at > rest ? at * last - i : i - at * last) + 1);
+    };
     for (let i = 0; i < look.count; i += 1) {
       const u = i / last;
       const a = FROM + u * SWEEP;
       const colour = colourAt(look, u, i);
       // The last light is as bright as the level has got into it; a game's
       // are lit or not, and stand on one grid, never at a slant.
-      const reached = level > 0 ? clamp(level * last - i + 1) : 0;
+      const reached = reachedBy(level, i);
       const near = held > 0 ? clamp(1 - Math.abs(held * last - i)) : 0;
       c.save();
       if (isPixel) {

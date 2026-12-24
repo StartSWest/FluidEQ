@@ -4,7 +4,7 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import type { TDeviceReading } from './devicePiece';
+import { readRingLight, type IRingLight } from './ringLight';
 
 /**
  * A RING OF LIGHT ROUND A KNOB (Ivan, 2026-12-24: "me gustan esos dancing en
@@ -50,12 +50,17 @@ export interface IRingLook {
 }
 
 export interface IDeviceRing {
-  /** The reading that lights it, and the one its mark holds. */
-  of: string;
-  held?: string;
-  /** What the reading says at the way's two ends. */
+  /** What lights it, and what its mark holds. */
+  of: IRingLight;
+  held?: IRingLight;
+  /** What the light says at the way's two ends. */
   from: number;
   to: number;
+  /**
+   * The share of the way it lights up from, both ways: 0, the way's start,
+   * unless what it says has a nothing in the middle, as a gain has.
+   */
+  rest: number;
   look: IRingLook;
 }
 
@@ -131,15 +136,24 @@ const readRingLook = (value: unknown): IRingLook | undefined => {
   };
 };
 
+/** How far round the way a value stands, 0 to 1. */
+export const ringShare = (
+  value: number,
+  { from, to }: Pick<IDeviceRing, 'from' | 'to'>,
+): number => Math.min(1, Math.max(0, (value - from) / (to - from)));
+
 /** The ring a theme's hand asks for: none where it says nothing this app draws. */
 export const readDeviceRing = (value: unknown): IDeviceRing | undefined => {
-  if (!isRecord(value) || typeof value.of !== 'string') {
+  if (!isRecord(value)) {
     return undefined;
   }
   const look = readRingLook(value.look);
-  const { from, to, held } = value;
+  const of = readRingLight(value.of);
+  const held = readRingLight(value.held);
+  const { from, to, rest } = value;
   if (
     !look ||
+    !of ||
     typeof from !== 'number' ||
     typeof to !== 'number' ||
     !Number.isFinite(from) ||
@@ -149,27 +163,11 @@ export const readDeviceRing = (value: unknown): IDeviceRing | undefined => {
     return undefined;
   }
   return {
-    of: value.of,
-    ...(typeof held === 'string' ? { held } : {}),
+    of,
+    ...(held ? { held } : {}),
     from,
     to,
+    rest: ringShare(within(rest, -Infinity, Infinity, from), { from, to }),
     look,
   };
-};
-
-/**
- * How far round a reading reaches, 0 to 1: the louder of two channels. A
- * reading that is not there, or that nothing has been heard of yet, is dark.
- */
-export const ringShare = (
-  reading: TDeviceReading | undefined,
-  { from, to }: Pick<IDeviceRing, 'from' | 'to'>,
-): number => {
-  const said =
-    reading instanceof Float32Array
-      ? reading.reduce((most, one) => (one > most ? one : most), -Infinity)
-      : reading;
-  return typeof said === 'number' && Number.isFinite(said)
-    ? Math.min(1, Math.max(0, (said - from) / (to - from)))
-    : 0;
 };
