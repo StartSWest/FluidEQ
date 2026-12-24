@@ -363,6 +363,15 @@ class Graph {
     return crossing_hold_.load(std::memory_order_acquire);
   }
 
+  /**
+   * Any thread: the graph whose rack still plays one stage under this one's,
+   * while that stage alone crosses (`cross_one_stage`), or null. Kept alive
+   * by the watcher as `crossing_from` is.
+   */
+  const Graph* stage_from() const noexcept {
+    return stage_hold_.load(std::memory_order_acquire);
+  }
+
  private:
   /**
    * THE CROSSOVER, for a handover that moves the sound in time.
@@ -396,6 +405,19 @@ class Graph {
 
   /** Whether the crossover can start from `previous`; starts it if so. */
   bool start_crossing(Graph* previous) noexcept;
+  /**
+   * One filter of the rack switched, and nothing else: the rack takes all of
+   * the previous one's state and that stage alone plays both ways, inside
+   * the rack, until it has crossed (`feq_chain_transfer_crossing`). A second
+   * whole graph, which is what `start_crossing` runs, cost twice the work for
+   * as long as the new one took to fill. False, with nothing touched, for any
+   * other edit.
+   */
+  bool cross_one_stage(Graph* previous) noexcept;
+  /** Whether everything after the rack is what `previous` has there. */
+  bool same_after_the_rack(const Graph& previous) const noexcept;
+  Graph* stage_source_ = nullptr;
+  std::atomic<const Graph*> stage_hold_{nullptr};
   /** The rack and the channels it holds back; then everything after it. */
   void run_rack(float* const* planar, uint32_t frames) noexcept;
   void run_tail(float* const* planar, uint32_t frames) noexcept;
@@ -440,6 +462,13 @@ class Graph {
                        bool unheard = false) noexcept;
   /** Audio thread: this graph's level, once it has arrived. */
   void take_arrived_level() noexcept;
+  /**
+   * The level waits with a stage that is still filling, and moves in the
+   * moment the sound does: `level_waits_` from the handover until the block
+   * the new stage is first heard in, where `let_level_move` sets it going.
+   */
+  bool level_waits_ = false;
+  void let_level_move() noexcept;
   bool auto_preamp_ = false;
   std::unique_ptr<OutputGuard> output_guard_;
   std::atomic<float>* output_gain_ = nullptr;

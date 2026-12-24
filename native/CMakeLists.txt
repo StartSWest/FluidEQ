@@ -160,6 +160,7 @@ add_library(fluideq-dsp-core STATIC
   dsp-core/src/chain_stages.cpp
   dsp-core/src/chain_linear.cpp
   dsp-core/src/chain_transfer.cpp
+  dsp-core/src/chain_crossing.cpp
   dsp-core/src/chain_source.cpp
   dsp-core/src/chain_tone.cpp
   dsp-core/src/chain_decode.cpp
@@ -414,6 +415,10 @@ add_test(NAME chain-meters COMMAND fluideq-chain-meters-test)
 add_executable(fluideq-chain-transfer-test dsp-core/tests/chain_transfer_test.cpp)
 target_link_libraries(fluideq-chain-transfer-test PRIVATE fluideq-dsp-core feq_strict)
 add_test(NAME chain-transfer COMMAND fluideq-chain-transfer-test)
+# One filter switched: the rack goes on, and that stage alone plays both ways.
+add_executable(fluideq-chain-crossing-test dsp-core/tests/chain_crossing_test.cpp)
+target_link_libraries(fluideq-chain-crossing-test PRIVATE fluideq-dsp-core feq_strict)
+add_test(NAME chain-crossing COMMAND fluideq-chain-crossing-test)
 add_executable(fluideq-chain-switch-test dsp-core/tests/chain_switch_test.cpp)
 target_link_libraries(fluideq-chain-switch-test PRIVATE fluideq-dsp-core feq_strict)
 add_test(NAME chain-switch COMMAND fluideq-chain-switch-test)

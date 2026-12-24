@@ -68,10 +68,10 @@ void transfer_convolvers(FeqChain& prepared, FeqChain& previous) noexcept {
   }
 }
 
-void transfer_histories(FeqChain& prepared, FeqChain& previous) noexcept {
+/** The Equaliser's own, and the mono maker that runs as its last step. */
+void transfer_eq(FeqChain& prepared, FeqChain& previous) noexcept {
   using std::swap;
   swap(prepared.slots, previous.slots);
-  swap(prepared.paths, previous.paths);
   swap(prepared.band_states, previous.band_states);
   for (size_t index = 0; index < prepared.band_dynamics.size(); ++index) {
     prepared.band_dynamics[index].envelope = previous.band_dynamics[index].envelope;
@@ -82,10 +82,10 @@ void transfer_histories(FeqChain& prepared, FeqChain& previous) noexcept {
   // its own and crosses from the old rack to its own.
   chain_eq_fade_transfer(prepared, previous);
   swap(prepared.mono_maker, previous.mono_maker);
-  // With the Maximizer's ring below: the ring holds audio the curve was
-  // played on, and the inverse that follows it has to pick up where it was.
-  chain_tone_transfer(prepared, previous);
+}
 
+void transfer_maximizer(FeqChain& prepared, FeqChain& previous) noexcept {
+  using std::swap;
   swap(prepared.maximizer, previous.maximizer);
   swap(prepared.maximizer_detectors, previous.maximizer_detectors);
   swap(prepared.maximizer_delay, previous.maximizer_delay);
@@ -95,15 +95,63 @@ void transfer_histories(FeqChain& prepared, FeqChain& previous) noexcept {
   swap(prepared.maximizer_drive_now, previous.maximizer_drive_now);
   feq_linked_limiter_set_look_ahead(&prepared.maximizer,
                                     prepared.maximizer_look_ahead);
+}
+
+/** A surround channel's alignment line: delayed audio, like any other. */
+void transfer_alignment(FeqDelayLine& prepared, std::vector<float>& line,
+                        const FeqDelayLine& previous,
+                        const std::vector<float>& before) noexcept {
+  if (line.size() == before.size()) {
+    std::copy(before.begin(), before.end(), line.begin());
+    prepared.cursor = previous.cursor;
+  }
+}
+
+void transfer_bass_punch(FeqChain& prepared, FeqChain& previous) noexcept {
+  using std::swap;
+  swap(prepared.bass_punch, previous.bass_punch);
+  swap(prepared.bass_punch_low, previous.bass_punch_low);
+  swap(prepared.bass_punch_bloom, previous.bass_punch_bloom);
+  swap(prepared.bass_punch_bloom_pointers, previous.bass_punch_bloom_pointers);
+  for (uint32_t channel = 0; channel < FEQ_CHAIN_MAX_CHANNELS; ++channel) {
+    transfer_alignment(prepared.punch_align[channel],
+                       prepared.punch_align_line[channel],
+                       previous.punch_align[channel],
+                       previous.punch_align_line[channel]);
+  }
+}
+
+/**
+ * Every stage's histories but `apart`'s, which stays with the rack that
+ * plays it: with none apart, a rack whose delays are the other's; with one,
+ * a rack that stage alone is being crossed to (`chain_crossing.cpp`).
+ */
+void transfer_histories(FeqChain& prepared, FeqChain& previous,
+                        ChainStage apart, bool dimension_apart) noexcept {
+  using std::swap;
+  swap(prepared.paths, previous.paths);
+  if (apart != ChainStage::kEq) {
+    transfer_eq(prepared, previous);
+  }
+  // With the Maximizer's ring below: the ring holds audio the curve was
+  // played on, and the inverse that follows it has to pick up where it was.
+  chain_tone_transfer(prepared, previous);
+  if (apart != ChainStage::kMaximizer) {
+    transfer_maximizer(prepared, previous);
+  }
 
   swap(prepared.bass_forge, previous.bass_forge);
   swap(prepared.bass_forge_run, previous.bass_forge_run);
   swap(prepared.bass_forge_low, previous.bass_forge_low);
   swap(prepared.bass_forge_scratch, previous.bass_forge_scratch);
-  swap(prepared.bass_punch, previous.bass_punch);
+  if (apart != ChainStage::kBassPunch) {
+    transfer_bass_punch(prepared, previous);
+  }
   // What the De-esser is hearing, holding and cutting; the prepared chain
   // keeps the layout it was configured with (`feq_deesser_transfer`).
-  feq_deesser_transfer(prepared.deesser, previous.deesser);
+  if (apart != ChainStage::kDeesser) {
+    feq_deesser_transfer(prepared.deesser, previous.deesser);
+  }
   // What Footsteps has learnt of the bed and is lifting now: an edit of any
   // dial in the rack must not start it learning again, or every turn of a
   // knob would hold the lift off for 0.4 s.
@@ -120,39 +168,33 @@ void transfer_histories(FeqChain& prepared, FeqChain& previous) noexcept {
   // the sound before it plays out beside the new one (`knob_eq.h`).
   feq_knob_eq_transfer(prepared.knob_eq, previous.knob_eq);
   // The voice's learnt level and every gain it holds go on through an edit.
-  feq_dialogue_transfer(prepared.dialogue, previous.dialogue);
-  swap(prepared.bass_punch_low, previous.bass_punch_low);
-  swap(prepared.bass_punch_bloom, previous.bass_punch_bloom);
-  swap(prepared.bass_punch_bloom_pointers, previous.bass_punch_bloom_pointers);
+  if (apart != ChainStage::kDialogue) {
+    feq_dialogue_transfer(prepared.dialogue, previous.dialogue);
+  }
 
   // The room's tail and the surround channels' alignment lines: both are
   // delayed audio, and a line that starts empty at a handover is a hole in
   // every channel behind the front pair. The lines are sized once at
   // create to the most either stage can need, so the copy fits; the delay
   // each is set to stays the prepared chain's own.
-  feq_room_transfer(prepared.room, previous.room);
-  for (uint32_t channel = 0; channel < FEQ_CHAIN_MAX_CHANNELS; ++channel) {
-    if (prepared.denoise_align_line[channel].size() ==
-        previous.denoise_align_line[channel].size()) {
-      std::copy(previous.denoise_align_line[channel].begin(),
-                previous.denoise_align_line[channel].end(),
-                prepared.denoise_align_line[channel].begin());
-      prepared.denoise_align[channel].cursor =
-          previous.denoise_align[channel].cursor;
-    }
-    if (prepared.punch_align_line[channel].size() ==
-        previous.punch_align_line[channel].size()) {
-      std::copy(previous.punch_align_line[channel].begin(),
-                previous.punch_align_line[channel].end(),
-                prepared.punch_align_line[channel].begin());
-      prepared.punch_align[channel].cursor =
-          previous.punch_align[channel].cursor;
+  if (apart != ChainStage::kRoom) {
+    feq_room_transfer(prepared.room, previous.room);
+  }
+  if (apart != ChainStage::kRestoration) {
+    for (uint32_t channel = 0; channel < FEQ_CHAIN_MAX_CHANNELS; ++channel) {
+      transfer_alignment(prepared.denoise_align[channel],
+                         prepared.denoise_align_line[channel],
+                         previous.denoise_align[channel],
+                         previous.denoise_align_line[channel]);
     }
   }
 
-  swap(prepared.dimension, previous.dimension);
-  swap(prepared.dimension_allpass, previous.dimension_allpass);
-  swap(prepared.dimension_allpass_pointers, previous.dimension_allpass_pointers);
+  if (!dimension_apart) {
+    swap(prepared.dimension, previous.dimension);
+    swap(prepared.dimension_allpass, previous.dimension_allpass);
+    swap(prepared.dimension_allpass_pointers,
+         previous.dimension_allpass_pointers);
+  }
 
   swap(prepared.post_normalizer, previous.post_normalizer);
   swap(prepared.post_detectors, previous.post_detectors);
@@ -198,11 +240,8 @@ void transfer_histories(FeqChain& prepared, FeqChain& previous) noexcept {
   swap(prepared.host_track_gains, previous.host_track_gains);
 }
 
-}
+}  // namespace
 
-namespace {
-
-/** Whether the prepared chain may take the playing one's histories at all. */
 bool chain_accepts(const FeqChain* prepared, const FeqChain* previous) {
   return !(prepared == nullptr || previous == nullptr || prepared == previous ||
       prepared->sample_rate != previous->sample_rate ||
@@ -222,10 +261,42 @@ bool chain_accepts(const FeqChain* prepared, const FeqChain* previous) {
       (prepared->live_normalizer == nullptr) != (previous->live_normalizer == nullptr) ||
       prepared->kernel_handoff.load(std::memory_order_relaxed) != nullptr ||
       previous->kernel_handoff.load(std::memory_order_relaxed) != nullptr ||
+      // One stage of the playing rack is still its predecessor's to play.
+      prepared->crossing.from != nullptr || previous->crossing.from != nullptr ||
       prepared->defer_convolver_retirement);
 }
 
-}  // namespace
+void chain_carry_over(FeqChain* prepared, FeqChain* previous, ChainStage apart,
+                      bool dimension_apart) {
+  if (apart != ChainStage::kRestoration &&
+      (prepared->settings.denoise.enabled != 0 || previous->settings.denoise.enabled != 0)) {
+    // Incompatible restoration keeps its freshly prepared state. It must not
+    // discard the level learned by the input Normalizer or unrelated delays.
+    feq_denoise_transfer_state(prepared->denoise, previous->denoise);
+  }
+  // Histories belong to this passage. Its NEW gains belong to the new
+  // settings/analysis: blindly swapping their targets loses a completed scan
+  // or makes this output keep the old normalizer dial indefinitely.
+  const double input_target = prepared->input_gain_target_db;
+  const double master_target = prepared->master_loudness_target_db;
+  transfer_histories(*prepared, *previous, apart, dimension_apart);
+  prepared->release_source_gain = previous->release_source_gain;
+  prepared->release_master_gain = previous->release_master_gain;
+  prepared->level_release_left = previous->level_release_left;
+  chain_release_obsolete_gain(prepared,
+      previous->settings.normalizer.mode != 0 || previous->release_source_gain,
+      chain_master_maximizes(previous->settings) || previous->release_master_gain);
+  if (prepared->source_library) {
+    feq_chain_set_track_level_gains(prepared, input_target, master_target, 0);
+  }
+  if (apart != ChainStage::kEq) {
+    transfer_convolvers(*prepared, *previous);
+  } else {
+    // Each rack keeps its own kernel, and neither may free one here.
+    prepared->defer_convolver_retirement = true;
+    previous->defer_convolver_retirement = true;
+  }
+}
 
 extern "C" int feq_chain_carries_restoration(const FeqChain* prepared,
                                              const FeqChain* previous) {
@@ -237,26 +308,6 @@ extern "C" int feq_chain_transfer_state(FeqChain* prepared, FeqChain* previous) 
   if (!chain_accepts(prepared, previous)) {
     return 0;
   }
-  if (prepared->settings.denoise.enabled != 0 || previous->settings.denoise.enabled != 0) {
-    // Incompatible restoration keeps its freshly prepared state. It must not
-    // discard the level learned by the input Normalizer or unrelated delays.
-    feq_denoise_transfer_state(prepared->denoise, previous->denoise);
-  }
-  // Histories belong to this passage. Its NEW gains belong to the new
-  // settings/analysis: blindly swapping their targets loses a completed scan
-  // or makes this output keep the old normalizer dial indefinitely.
-  const double input_target = prepared->input_gain_target_db;
-  const double master_target = prepared->master_loudness_target_db;
-  transfer_histories(*prepared, *previous);
-  prepared->release_source_gain = previous->release_source_gain;
-  prepared->release_master_gain = previous->release_master_gain;
-  prepared->level_release_left = previous->level_release_left;
-  chain_release_obsolete_gain(prepared,
-      previous->settings.normalizer.mode != 0 || previous->release_source_gain,
-      chain_master_maximizes(previous->settings) || previous->release_master_gain);
-  if (prepared->source_library) {
-    feq_chain_set_track_level_gains(prepared, input_target, master_target, 0);
-  }
-  transfer_convolvers(*prepared, *previous);
+  chain_carry_over(prepared, previous, ChainStage::kNone, false);
   return 1;
 }

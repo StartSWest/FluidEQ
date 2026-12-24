@@ -123,6 +123,11 @@ void feq_dialogue_configure(FeqDialogue* d, const FeqDialogueSettings* s) {
   // rack that turns the model on or off is a new rack, crossed to.
 }
 
+void feq_dialogue_set_low_latency(FeqDialogue* d, int low_latency) {
+  if (d == nullptr) return;
+  d->low_latency = low_latency != 0;
+}
+
 void feq_dialogue_set_lfe(FeqDialogue* d, int lfe) {
   if (d == nullptr) return;
   d->lfe.store(lfe >= 0 && static_cast<uint32_t>(lfe) < d->channels ? lfe : -1,
@@ -159,6 +164,8 @@ int feq_dialogue_load_voice_model(FeqDialogue* d, const char* model_path,
     voice.voice.amount = 1.0;
     feq_denoise_configure(d->model, &voice);
   }
+  // Before the model is loaded: its margin is chosen there.
+  feq_denoise_set_low_latency(d->model, d->low_latency ? 1 : 0);
   const int loaded =
       feq_denoise_load_voice_model(d->model, model_path, runtime_path);
   settle_ai(d);
@@ -316,6 +323,18 @@ void feq_dialogue_process(FeqDialogue* d, float* const* channels,
       channels[c][i] = static_cast<float>(gv * p + gr * (x - p));
     }
   }
+}
+
+int feq_dialogue_carries(const FeqDialogue* prepared,
+                         const FeqDialogue* previous) {
+  if (prepared == nullptr || previous == nullptr) return prepared == previous;
+  if (prepared->rate != previous->rate ||
+      prepared->channels != previous->channels || prepared->ai != previous->ai ||
+      prepared->latency != previous->latency) {
+    return 0;
+  }
+  return !prepared->ai ||
+         feq_denoise_can_transfer_state(prepared->model, previous->model) != 0;
 }
 
 void feq_dialogue_transfer(FeqDialogue* prepared, FeqDialogue* previous) {

@@ -18,6 +18,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * two graphs put there while steady, under four low tones; each case beside
  * its control, the same two graphs' steady outputs spliced at the same
  * sample.
+ *
+ * One filter switched and nothing else is not two graphs: the rack goes on and
+ * that stage alone crosses, inside it (`Graph::stage_from`,
+ * `feq_chain_transfer_crossing`). What stays a crossing of the whole graph is
+ * everything that moves more than one stage: the rack itself, Auto normalize,
+ * a preset.
  */
 
 #include <algorithm>
@@ -25,11 +31,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include <cmath>
 #include <cstdio>
 #include <memory>
+#include <string>
 #include <utility>
 #include <vector>
 
 #include "../src/dsp_chain.h"
 #include "../src/graph_reclaim.h"
+#include "../src/level_mailbox.h"
 #include "../src/source_analysis.h"
 #include "dsp_chain_fixture.h"
 #include "graph_test_support.h"
@@ -180,11 +188,11 @@ void a_new_look_ahead_crosses_over() {
     std::vector<float> out;
     run(*running, 0, kBefore, out);
     hand_over(*next, *running);
-    CHECK(next->crossing_from() == running.get());
+    CHECK(next->stage_from() == running.get() && next->crossing_from() == nullptr);
     run(*next, kBefore, kAfter, out);
     // The whole crossing is over well inside 600 ms: the graph before is no
     // longer played, and says so.
-    CHECK(next->crossing_from() == nullptr);
+    CHECK(next->stage_from() == nullptr);
     judged(pair.first < pair.second ? "longer look-ahead" : "shorter look-ahead",
            over_steady(out, kBefore), spliced(from, to));
   }
@@ -364,7 +372,7 @@ void the_rack_switched_off_and_on_crosses_over() {
  * a filter it needs to get removed completely from the chain"). The
  * Maximizer kept its look-ahead while off, so switching it never moved the
  * sound and was handed over; off, it now holds nothing back, and the switch
- * is a crossing like any other change of delay.
+ * is a crossing, of that stage alone.
  */
 void a_stage_switched_off_and_on_crosses_over() {
   std::printf("a stage switched off, and on\n");
@@ -382,9 +390,9 @@ void a_stage_switched_off_and_on_crosses_over() {
     std::vector<float> out;
     run(*running, 0, kBefore, out);
     hand_over(*next, *running);
-    CHECK(next->crossing_from() == running.get());
+    CHECK(next->stage_from() == running.get() && next->crossing_from() == nullptr);
     run(*next, kBefore, kAfter, out);
-    CHECK(next->crossing_from() == nullptr);
+    CHECK(next->stage_from() == nullptr);
     judged(switching_off ? "Maximizer switched off" : "Maximizer switched on",
            over_steady(out, kBefore), spliced(from, to));
   }
@@ -453,8 +461,9 @@ void the_same_total_at_other_stages_still_crosses_over() {
 }
 
 /**
- * The arrows held down: a second switch while the first is still filling
- * (passed over, never heard) and while it crosses (played beneath the next).
+ * The arrows held down: a second switch while the first stage is still
+ * filling, which is crossed to whole with that stage's crossing going on
+ * beneath it, and once the first has crossed, which is one stage's again.
  */
 void a_switch_on_a_switch() {
   std::printf("a switch landing on another one\n");
@@ -472,10 +481,11 @@ void a_switch_on_a_switch() {
     run(*second, kBefore, gap, out);
     hand_over(*third, *second);
     if (gap_ms == 10) {
-      // Still filling, never heard: crossed over from what is heard instead.
-      CHECK(third->crossing_from() == first.get());
+      CHECK(third->crossing_from() == second.get() && third->stage_from() == nullptr);
+      CHECK(second->stage_from() == first.get());
     } else {
-      CHECK(third->crossing_from() == second.get());
+      CHECK(third->stage_from() == second.get() && third->crossing_from() == nullptr);
+      CHECK(second->stage_from() == nullptr);
     }
     run(*third, kBefore + gap, kAfter, out);
     char name[64];
@@ -507,6 +517,200 @@ void an_eq_delay_change_shares_the_rack() {
          spliced(values, values, kEq, staged));
 }
 
+/**
+ * Speakers the rack does not run on are held back by the whole of its delay,
+ * outside it: one filter switched there is still a crossing of everything, or
+ * the rears would jump while the front crossed.
+ */
+void channels_past_the_rack_cross_with_it() {
+  std::printf("a filter switched on a rack that runs on the front pair of six\n");
+  std::vector<double> off = rack(12.0);
+  off[kMaximizerEnabled] = 0.0;
+  off[fluideq_engine_test::kSurroundAllChannels] = 0.0;
+  std::vector<double> on = rack(12.0);
+  on[fluideq_engine_test::kSurroundAllChannels] = 0.0;
+  const auto six = [](const std::vector<double>& values) {
+    return std::make_unique<Graph>(chain_with(values, kEq), kRate, 6, kBlock);
+  };
+  auto running = six(off);
+  auto next = six(on);
+  const uint32_t moved = next->latency_frames() - running->latency_frames();
+  CHECK(moved == 576u);
+  hand_over(*next, *running);
+  CHECK(next->crossing_from() == running.get() && next->stage_from() == nullptr);
+  // A click on the front left and a rear, long after: they leave together.
+  std::vector<std::vector<float>> audio(6, std::vector<float>(kRate, 0.0f));
+  audio[0][24000] = audio[4][24000] = 0.5f;
+  std::vector<float*> planes(6);
+  for (uint32_t at = 0; at < kRate; at += kBlock) {
+    for (size_t channel = 0; channel < 6; ++channel) planes[channel] = audio[channel].data() + at;
+    next->process(planes.data(), kBlock);
+  }
+  const auto peak_at = [&audio](size_t channel) {
+    size_t best = 0;
+    for (size_t at = 0; at < audio[channel].size(); ++at) {
+      if (std::fabs(audio[channel][at]) > std::fabs(audio[channel][best])) best = at;
+    }
+    return best;
+  };
+  std::printf("  front at %zu, rear at %zu\n", peak_at(0), peak_at(4));
+  CHECK(peak_at(0) == peak_at(4) && peak_at(4) == 24000u + next->latency_frames());
+}
+
+/** The rack off, then on, then on at another look-ahead, held down. */
+void a_whole_switch_on_a_whole_switch() {
+  std::printf("a switch of the rack landing on another one\n");
+  std::vector<double> off = rack(5.0);
+  off[kRackEnabled] = 0.0;
+  const std::vector<double> on = rack(5.0);
+  std::vector<double> other = rack(12.0);
+  other[kMaximizerDriveDb] = 3.0;
+  for (const uint32_t gap_ms : {10u, 60u}) {
+    const uint32_t gap = gap_ms * kRate / 1000;
+    auto first = graph(off);
+    auto second = graph(on, kEq, first.get());
+    auto third = graph(other, kEq, second.get());
+    std::vector<float> out;
+    run(*first, 0, kBefore, out);
+    hand_over(*second, *first);
+    CHECK(second->crossing_from() == first.get() && second->stage_from() == nullptr);
+    run(*second, kBefore, gap, out);
+    hand_over(*third, *second);
+    // Still filling, never heard: crossed over from what is heard instead.
+    CHECK(third->crossing_from() == (gap_ms == 10 ? first.get() : second.get()));
+    run(*third, kBefore + gap, kAfter, out);
+    char name[64];
+    std::snprintf(name, sizeof name, "second switch %u ms after the first", gap_ms);
+    judged(name, over_steady(out, kBefore), spliced(off, other));
+  }
+}
+
+/**
+ * An EQ edit while one stage of the rack is crossing: the rack is kept, so the
+ * new graph goes on with the crossing, and keeps alive the rack it is from.
+ */
+void an_eq_edit_during_a_stage_s_crossing_goes_on_with_it() {
+  std::printf("an EQ edit while the rack crosses a stage\n");
+  constexpr const char* kBent = "# FluidEQAutoPreamp: ON\r\nPreamp: 0 dB\r\n"
+                                "Filter: ON PK Fc 300 Hz Gain -3 dB Q 1\r\n";
+  const std::vector<double> from = rack(2.0);
+  const std::vector<double> to = rack(12.0);
+  Graph* const first = graph(from).release();
+  Graph* const second = graph(to, kEq, first).release();
+  Graph* const third = graph(to, kBent, second).release();
+  std::vector<float> out;
+  run(*first, 0, kBefore, out);
+  hand_over(*second, *first);
+  run(*second, kBefore, kRate / 100, out);
+  hand_over(*third, *second);
+  CHECK(third->rack_is_shared_with(*second));
+  CHECK(third->crossing_from() == nullptr && third->stage_from() == first);
+  std::vector<OwnedGraph> owned = {{first, 0}, {second, 10}, {third, 20}};
+  // Every grace period long over: the second is let go, and the first is kept
+  // by the third, which is what plays its stage now.
+  reclaim_graphs(owned, 1000);
+  CHECK(owned.size() == 2 && owned[0].graph == first && owned[1].graph == third);
+  run(*third, kBefore + kRate / 100, kAfter, out);
+  CHECK(third->stage_from() == nullptr);
+  reclaim_graphs(owned, 1000);
+  CHECK(owned.size() == 1 && owned[0].graph == third);
+  judged("an EQ edit 10 ms into it", over_steady(out, kBefore), spliced(from, to, kEq, kBent));
+  delete third;
+}
+
+/**
+ * Auto normalize's level moves when the sound does. The new graph's guard is
+ * the one that has been playing, so a level remembered for the new sound and
+ * taken at the handover would be heard on the old one, for as long as the
+ * stage takes to fill.
+ */
+void the_level_waits_for_the_stage() {
+  std::printf("Auto normalize's level, and a stage still filling\n");
+  std::vector<double> off = rack(12.0);
+  off[kMaximizerEnabled] = 0.0;
+  const std::vector<double> on = rack(12.0);
+  auto running = graph(off);
+  auto next = graph(on, kEq, running.get());
+  std::vector<float> out;
+  run(*running, 0, kBefore, out);
+  const double before = running->auto_preamp_gain_db();
+  fluideq_engine::LevelMailbox mailbox;
+  next->expect_level(&mailbox, 7);
+  next->hint_level(-4.0f);
+  hand_over(*next, *running);
+  CHECK(next->stage_from() == running.get());
+  // 12 ms of look-ahead and the settle, less the block the cross begins in.
+  constexpr uint32_t kUnheard = (576 + 1920) / kBlock * kBlock;
+  run(*next, kBefore, kUnheard, out);
+  const double waiting = next->auto_preamp_gain_db();
+  run(*next, kBefore + kUnheard, kRate / 10, out);
+  const double moved = next->auto_preamp_gain_db();
+  std::printf("  %.2f dB, %.2f while it fills, %.2f once it is heard\n", before, waiting, moved);
+  CHECK(std::abs(waiting - before) < 0.05);
+  CHECK(std::abs(moved - (before - 4.0)) < 0.1);
+}
+
+/**
+ * NOTHING ELSE IN THE EDIT. Every value on the rack's line in turn, changed
+ * along with the Maximizer's switch: one missed by the comparison would be a
+ * filter that changes at once while the one beside it waits its turn.
+ */
+void any_other_value_changed_is_the_whole_rack_s() {
+  std::printf("every other value of the line, changed with a stage's switch\n");
+  std::vector<double> from = rack(5.0);
+  from[kMaximizerEnabled] = 0.0;
+  const std::vector<double> to = rack(5.0);
+  // What the rack is built with: three of the line's values are settled there
+  // whatever they say, so moving them is no change at all.
+  const auto as_built = [](FeqChainSettings settings) {
+    if (settings.eq.oversample != 2 && settings.eq.oversample != 4) settings.eq.oversample = 1;
+    // With no source of its own a rack has no voice model and no scanned floor.
+    settings.denoise.voice.enabled = 0;
+    settings.denoise.profile_source = FEQ_DENOISE_PROFILE_ADAPTIVE;
+    return settings;
+  };
+  const auto prepared = [](const std::vector<double>& values) {
+    std::vector<std::string> warnings;
+    return fluideq_engine::build_rack(values, kRate, 2, kBlock, warnings);
+  };
+  FeqChainSettings asked{};
+  CHECK(fluideq_engine::decode_dsp_chain(to, &asked));
+  {
+    // POSITIVE CONTROL: the switch alone is one stage's.
+    auto playing = prepared(from);
+    auto next = prepared(to);
+    CHECK(playing.chain && next.chain);
+    CHECK(feq_chain_transfer_crossing(next.chain.get(), playing.chain.get()) == 1);
+  }
+  uint32_t tried = 0;
+  uint32_t taken = 0;
+  for (size_t at = 0; at < to.size(); ++at) {
+    // The Maximizer's own five are its switch.
+    if (at >= kMaximizerEnabled && at <= kMaximizerEnabled + 4) continue;
+    for (const double value : {to[at] == 0.0 ? 1.0 : 0.0, to[at] * 0.9, to[at] + 1.0, to[at] - 1.0}) {
+      std::vector<double> other = to;
+      other[at] = value;
+      FeqChainSettings changed{};
+      if (!fluideq_engine::decode_dsp_chain(other, &changed) || changed.enabled == 0 ||
+          as_built(changed) == as_built(asked)) {
+        continue;
+      }
+      auto playing = prepared(from);
+      auto next = prepared(other);
+      if (!playing.chain || !next.chain) continue;
+      ++tried;
+      if (feq_chain_transfer_crossing(next.chain.get(), playing.chain.get()) != 0) {
+        ++taken;
+        std::printf("  value %zu, from %g to %g, went unseen\n", at, to[at], value);
+      }
+      break;
+    }
+  }
+  std::printf("  %u values tried, %u unseen\n", tried, taken);
+  CHECK(tried > 100);
+  CHECK(taken == 0);
+}
+
 /** Nothing moved in time: the state is carried as it always was. */
 void the_same_delay_hands_over_as_before() {
   std::printf("a switch that keeps the delay\n");
@@ -518,7 +722,7 @@ void the_same_delay_hands_over_as_before() {
   std::vector<float> out;
   run(*running, 0, kBefore, out);
   hand_over(*next, *running);
-  CHECK(next->crossing_from() == nullptr);
+  CHECK(next->crossing_from() == nullptr && next->stage_from() == nullptr);
   run(*next, kBefore, kAfter, out);
   judged("drive 0 to 3 dB", over_steady(out, kBefore), spliced(rack(5.0), louder));
 }
@@ -526,12 +730,15 @@ void the_same_delay_hands_over_as_before() {
 /** The watcher frees no graph that one it keeps is still crossing over from. */
 void reclaim_keeps_what_is_crossed_from() {
   std::printf("the watcher keeps a graph still being crossed from\n");
+  std::vector<double> off = rack(2.0);
+  off[kRackEnabled] = 0.0;
   Graph* gone = graph(rack(5.0)).release();
-  Graph* crossed = graph(rack(2.0)).release();
+  Graph* crossed = graph(off).release();
   Graph* crossing = graph(rack(12.0), kEq, crossed).release();
   std::vector<float> out;
   run(*crossed, 0, kBefore, out);
   hand_over(*crossing, *crossed);
+  CHECK(crossing->crossing_from() == crossed);
   std::vector<OwnedGraph> owned = {{gone, 0}, {crossed, 10}, {crossing, 20}};
   // Every grace period long over: only the newest is kept by it.
   reclaim_graphs(owned, 1000);
@@ -557,6 +764,11 @@ int main() {
   auto_normalize_takes_the_guard_out_and_in();
   the_same_total_at_other_stages_still_crosses_over();
   a_switch_on_a_switch();
+  a_whole_switch_on_a_whole_switch();
+  channels_past_the_rack_cross_with_it();
+  an_eq_edit_during_a_stage_s_crossing_goes_on_with_it();
+  the_level_waits_for_the_stage();
+  any_other_value_changed_is_the_whole_rack_s();
   an_eq_delay_change_shares_the_rack();
   the_same_delay_hands_over_as_before();
   reclaim_keeps_what_is_crossed_from();

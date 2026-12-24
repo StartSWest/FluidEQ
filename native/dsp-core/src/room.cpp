@@ -58,6 +58,25 @@ void retire(FeqRoom* room, FeqRoomKernels* set) {
   std::terminate();
 }
 
+/**
+ * Whether the room prepared is the one playing: the same dials, speakers and
+ * head, by the key its filters were made with, and nothing on its way into
+ * either. There is then nothing to fade to. Every edit of the rack prepares a
+ * room, whatever it edited, and each used to be faded in over the 90 ms its
+ * filters take to fill, both sets run throughout: 0.6 ms more of every 10 ms
+ * block, on and on while a dial anywhere in the rack was turned (2026-12-24).
+ */
+bool same_room_playing(const FeqRoom* prepared, const FeqRoom* previous) {
+  const FeqRoomKernels* const now = prepared->live;
+  const FeqRoomKernels* const then = previous->live;
+  return now != nullptr && then != nullptr && prepared->next == nullptr &&
+         previous->next == nullptr && previous->pending == nullptr &&
+         previous->handoff.load(std::memory_order_acquire) == nullptr &&
+         now->comparison_key == then->comparison_key &&
+         now->preserve_position == then->preserve_position &&
+         now->compare_original == then->compare_original;
+}
+
 void publish(FeqRoom* room) {
   if (!room->configured) {
     return;
@@ -762,8 +781,10 @@ void feq_room_transfer(FeqRoom* prepared, FeqRoom* previous) {
   // primed and has neither, retain its newest audio-owned set as that target.
   // Only test handoff for null here; control may publish concurrently, but
   // only audio removes from handoff, so no published pointer is dereferenced.
+  // One that is the room playing is no target: its set goes to the previous
+  // room with the exchange below, and the live one plays on alone.
   if (prepared->handoff.load(std::memory_order_acquire) == nullptr &&
-      prepared->pending == nullptr) {
+      prepared->pending == nullptr && !same_room_playing(prepared, previous)) {
     if (prepared->next != nullptr) {
       prepared->pending = prepared->next;
       prepared->next = nullptr;

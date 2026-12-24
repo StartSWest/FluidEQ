@@ -40,6 +40,10 @@ import {
   groupPlaysMatched,
 } from 'common/filterDesign';
 import {
+  ENGINE_GAME_RACK_EQ_SINCE,
+  gameModePlaysRackMinimum,
+} from 'common/dsp/rackPhase';
+import {
   ENGINE_RACK_TREBLE_SINCE,
   engineTakesRackTreble,
 } from 'common/dsp/rackTreble';
@@ -166,6 +170,29 @@ describe('the engine this tree builds', () => {
     expect(engineTakesRackTreble(binaryVersion('FILEVERSION'))).toBe(true);
     const [major, minor] = ENGINE_RACK_TREBLE_SINCE;
     expect(engineTakesRackTreble(`${major}.${minor - 1}.0.0`)).toBe(false);
+  });
+
+  it('plays the rack EQ in minimum phase in Game mode, which an engine a version older does not', () => {
+    // The DSP EQ page says Linear costs nothing in Game mode only from this
+    // version on; an engine.rc left behind the gate would hide 181 ms.
+    const inEngine = { engine: 'fluid', libraryAudible: false } as const;
+    expect(
+      gameModePlaysRackMinimum({
+        ...inEngine,
+        dllVersion: binaryVersion('FILEVERSION'),
+      }),
+    ).toBe(true);
+    const [major, minor] = ENGINE_GAME_RACK_EQ_SINCE;
+    const dllVersion = `${major}.${minor - 1}.0.0`;
+    expect(gameModePlaysRackMinimum({ ...inEngine, dllVersion })).toBe(false);
+    // The Library player's host is built with the app.
+    expect(
+      gameModePlaysRackMinimum({
+        ...inEngine,
+        libraryAudible: true,
+        dllVersion,
+      }),
+    ).toBe(true);
   });
 
   it('reads each output’s own files, which an engine a version older ignores', () => {

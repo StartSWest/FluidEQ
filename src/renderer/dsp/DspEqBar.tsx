@@ -30,6 +30,7 @@ import {
   isCompleteEqPreset,
 } from '../../common/dsp/eqPresets';
 import { EQ_DEFAULT_PRESET_ID } from '../../common/dsp/eqPresetSetups';
+import { gameModePlaysRackMinimum } from '../../common/dsp/rackPhase';
 import { rackTrebleNeedsEngineUpdate } from '../../common/dsp/rackTreble';
 import { TREBLE_DESIGNS, TTrebleDesign } from '../../common/filterDesign';
 import { TranslationKey } from '../../common/i18n/en';
@@ -50,6 +51,7 @@ import { withImportedEars, type TImportEars } from '../../common/bandEars';
 import DspBarIcon from './DspBarIcon';
 import DspPresetSaveDialog from './DspPresetSaveDialog';
 import StageChoice from './StageChoice';
+import { useDspSettings } from './store';
 import useRackTreble from './useRackTreble';
 import { fromPresetFile, toPresetFile } from '../../common/dsp/presetFile';
 import { exportEqPreset } from '../utils/equalizerApi';
@@ -90,8 +92,15 @@ const DspEqBar = ({ eq, sampleRate, onChange, onCommit }: IDspEqBarProps) => {
   const [isRackMenuOpen, setIsRackMenuOpen] = useState(false);
   const [isSharing, setIsSharing] = useState(false);
   const rackMenuHolder = useRef<HTMLSpanElement>(null);
+  const rackRuns = useRackTreble();
   /** The engine running the rack cannot play the Treble choice. */
-  const trebleNeedsEngine = rackTrebleNeedsEngineUpdate(useRackTreble());
+  const trebleNeedsEngine = rackTrebleNeedsEngineUpdate(rackRuns);
+  /** Linear is kept as the choice, and Minimum is what plays. */
+  const { gameMode } = useDspSettings();
+  const playsMinimum = gameMode && gameModePlaysRackMinimum(rackRuns);
+  const linearTitle = playsMinimum
+    ? t('eq.mode.gameMinimum')
+    : t('dsp.eqPhase.linearLatency', { ms: linearPhaseLatencyMs(sampleRate) });
   /**
    * The saved list, held in state so saving one shows it at once.
    *
@@ -679,12 +688,7 @@ const DspEqBar = ({ eq, sampleRate, onChange, onCommit }: IDspEqBarProps) => {
               // dropdown: "Lineal (+181 ms)" is twice the width of every other
               // segment on the row, and a row of segments that are not the same
               // size stops reading as one control.
-              title:
-                phase === 'linear'
-                  ? t('dsp.eqPhase.linearLatency', {
-                      ms: linearPhaseLatencyMs(sampleRate),
-                    })
-                  : undefined,
+              title: phase === 'linear' ? linearTitle : undefined,
             }))}
             onChange={(next: string) => {
               onChange(eqEdited(eq, { phase: next as TEqPhase }));

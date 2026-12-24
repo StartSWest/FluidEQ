@@ -178,6 +178,8 @@ struct FeqDialogue {
   std::atomic<double> clarity{0.0};
   std::atomic<double> guard{0.0};
   std::atomic<int> want_ai{0};
+  /** Game mode, as it was when the model was loaded. CONTROL thread. */
+  bool low_latency = false;
   std::atomic<int> lfe{-1};
   std::atomic<int> centre{-1};
 

@@ -378,6 +378,7 @@ FeqChain* feq_chain_create(double sample_rate,
   // The rack an edit crosses from, sized the same way and for the same
   // reason: a fade starts on the audio thread and may only copy.
   chain_eq_fade_allocate(chain);
+  chain_crossing_allocate(chain);
   // `assign` value-initialises, and a zeroed biquad history is a reset one.
   const size_t tone_histories =
       static_cast<size_t>(FeqChain::kToneSlots) * FEQ_CHAIN_MAX_CHANNELS;
@@ -506,6 +507,8 @@ void feq_chain_wake_workers(FeqChain* chain) {
   if (chain != nullptr) {
     feq_denoise_wake_workers(chain->denoise);
     feq_dialogue_wake(chain->dialogue);
+    // A model the rack before is still heard through, while it is.
+    feq_chain_wake_workers(chain->crossing.from);
   }
 }
 
@@ -535,6 +538,12 @@ void feq_chain_configure(FeqChain* chain, const FeqChainSettings* settings) {
   const bool source_was_leveling = chain->settings.normalizer.mode != 0;
   const bool master_was_maximizing = chain_master_maximizes(chain->settings);
   chain->settings = *settings;
+  // Game mode plays the Equaliser in minimum phase, whatever was chosen, as
+  // the engine's own EQ after the rack does (`graph.cpp`): its curve is the
+  // same, and the linear one is 181 ms late at 48 kHz.
+  if (chain->settings.low_latency != 0) {
+    chain->settings.eq.phase = FEQ_PHASE_MINIMUM;
+  }
   chain->retiring_source_level = false;
   chain->retiring_master_level = false;
   chain_release_obsolete_gain(chain, source_was_leveling, master_was_maximizing);
@@ -566,6 +575,8 @@ void feq_chain_configure(FeqChain* chain, const FeqChainSettings* settings) {
   feq_reverb_configure(chain->reverb, &chain->settings.reverb);
   feq_knob_eq_configure(chain->knob_eq, &chain->settings.knob_eq);
   feq_dialogue_configure(chain->dialogue, &chain->settings.dialogue);
+  // As the restoration's: before the source loads the model.
+  feq_dialogue_set_low_latency(chain->dialogue, chain->settings.low_latency);
   // A rack that becomes a mic's after its meters were set.
   if (chain->settings.voice.enabled != 0 && chain->meters != nullptr) {
     feq_meters_prepare_voice(chain->meters);
@@ -775,6 +786,7 @@ void reset_histories(FeqChain* chain, FeqChainResetReason reason,
   }
   // Nothing of the previous passage is crossed from.
   chain_eq_fade_stop(chain);
+  chain_crossing_stop(chain);
   if (models) {
     feq_denoise_reset(chain->denoise);
   } else {

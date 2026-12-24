@@ -40,6 +40,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #define FLUIDEQ_COMPANDER_H
 
 #include <stdint.h>
+#include "fluideq/settings_compare.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -64,6 +65,7 @@ typedef struct FeqCompanderBand {
   double down_threshold_db;
   /** 1 to 20: 1 holds nothing. */
   double down_ratio;
+  FEQ_COMPARED(FeqCompanderBand)
 } FeqCompanderBand;
 
 typedef struct FeqCompanderSettings {
@@ -82,6 +84,7 @@ typedef struct FeqCompanderSettings {
    * input exactly.
    */
   double makeup_db;
+  FEQ_COMPARED(FeqCompanderSettings)
 } FeqCompanderSettings;
 
 /** Off, every ratio at one: the input exactly, whatever is switched on. */

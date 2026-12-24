@@ -30,6 +30,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #define FLUIDEQ_VOICE_H
 
 #include <stdint.h>
+#include "fluideq/settings_compare.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -79,6 +80,7 @@ typedef struct FeqVoiceSettings {
   int level_enabled;
   double level_target_db;
   double level_max_lift_db;
+  FEQ_COMPARED(FeqVoiceSettings)
 } FeqVoiceSettings;
 
 /** Everything off; the gate's own values set to a speaking voice's. */

@@ -31,6 +31,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #define FLUIDEQ_DENOISE_H
 
 #include <stdint.h>
+#include "fluideq/settings_compare.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -67,34 +68,39 @@ typedef struct FeqDenoiseSettings {
   /** Emit what is being removed instead of what is kept. */
   int isolate;
   FeqDenoiseProfileSource profile_source;
-  struct {
+  struct FeqDenoiseHiss {
     int enabled;
     double amount;
     /** Reduction limit in dB, negative. Never attenuate a bin further. */
     double floor_db;
     double sensitivity_db;
     double smoothing;
+    FEQ_COMPARED(FeqDenoiseHiss)
   } hiss;
-  struct {
+  struct FeqDenoiseHum {
     int enabled;
     FeqDenoiseHumMode mode;
     /** A ceiling on how many partials are notched, not a count. */
     double harmonics;
     double depth_db;
     double quality;
+    FEQ_COMPARED(FeqDenoiseHum)
   } hum;
-  struct {
+  struct FeqDenoiseClick {
     int enabled;
     double sensitivity;
     /** Structural: sizes the detector's lookahead. */
     double max_repair_samples;
+    FEQ_COMPARED(FeqDenoiseClick)
   } click;
-  struct {
+  struct FeqDenoiseVoice {
     /** Structural: builds the session, its worker and the latency ring. */
     int enabled;
     FeqDenoiseVoiceMode mode;
     double amount;
+    FEQ_COMPARED(FeqDenoiseVoice)
   } voice;
+  FEQ_COMPARED(FeqDenoiseSettings)
 } FeqDenoiseSettings;
 
 /**

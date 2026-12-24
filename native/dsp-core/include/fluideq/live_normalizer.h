@@ -6,6 +6,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #ifndef FLUIDEQ_LIVE_NORMALIZER_H
 #define FLUIDEQ_LIVE_NORMALIZER_H
 #include <stdint.h>
+#include "fluideq/settings_compare.h"
 #include "fluideq/leveling_memory.h"
 #ifdef __cplusplus
 extern "C" {
@@ -20,6 +21,7 @@ typedef struct FeqNormalizerSettings {
   int mode; /* 0 off, 1 true peak, 2 loudness */
   double ceiling_db;
   double target_lufs;
+  FEQ_COMPARED(FeqNormalizerSettings)
 } FeqNormalizerSettings;
 typedef struct FeqLiveNormalizerReading {
   double input_true_peak_db;

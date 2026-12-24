@@ -452,6 +452,12 @@ void every_filter_is_listed_and_delays_by_what_it_reports() {
       {"Exciter", 2, [](FeqChainSettings& s) { s.exciter.enabled = 1; }},
       {"Bass Forge", 3, [](FeqChainSettings& s) { s.bass_forge.enabled = 1; }},
       {"Equaliser", 4, [](FeqChainSettings& s) { s.eq.enabled = 1; }},
+      {"Equaliser, game mode", 4,
+       [](FeqChainSettings& s) {
+         s.eq.enabled = 1;
+         s.eq.phase = FEQ_PHASE_LINEAR;
+         s.low_latency = 1;
+       }},
       {"Knob EQ, valve", 13,
        [](FeqChainSettings& s) {
          s.knob_eq.enabled = 1;
@@ -937,8 +943,57 @@ void the_eq_monitor_matches_colour_at_every_rate() {
 
 }  // namespace
 
+/**
+ * Game mode plays the rack's Equaliser in minimum phase whatever was chosen
+ * (Ivan, 2026-12-24), as the EQ after the rack has always done: linear phase
+ * is 8703 frames of waiting, 181 ms at 48 kHz, for the same curve. The same
+ * curve, sample for sample what choosing Minimum plays.
+ */
+void game_mode_plays_a_linear_equaliser_in_minimum_phase() {
+  std::printf("game mode and an Equaliser in linear phase\n");
+  FeqChainSettings linear = bare();
+  linear.eq.enabled = 1;
+  linear.eq.phase = FEQ_PHASE_LINEAR;
+  linear.eq.band_count = 2;
+  linear.eq.bands[0] = {1, 0, FEQ_FILTER_PK, 300.0, 6.0, 1.0, 0.0, 0, 0.0};
+  linear.eq.bands[1] = {1, 0, FEQ_FILTER_HSC, 6000.0, -4.0, 0.7, 0.0, 0, 0.0};
+  FeqChainSettings minimum = linear;
+  minimum.eq.phase = FEQ_PHASE_MINIMUM;
+  FeqChainSettings game = linear;
+  game.low_latency = 1;
+  Chain waits = make_chain(linear, false);
+  Chain plays = make_chain(game, false);
+  Chain chosen = make_chain(minimum, false);
+  check(waits && plays && chosen, "chains built");
+  if (!waits || !plays || !chosen) {
+    return;
+  }
+  const uint32_t before = feq_chain_latency_frames(waits.get());
+  const uint32_t after = feq_chain_latency_frames(plays.get());
+  std::printf("  %u frames, %u in game mode\n", before, after);
+  check(before > 8000u, "control: linear phase holds the sound back");
+  check(after == 0u, "in game mode it does not");
+  check(measured_lag(waits.get(), 48000, kFrames) == static_cast<long>(before) &&
+            measured_lag(plays.get(), 48000, kFrames) == 0,
+        "and neither does the sound");
+  const std::vector<float> noise = steady_noise(kBlocks * kFrames);
+  std::vector<std::vector<float>> one(2, noise);
+  std::vector<std::vector<float>> other(2, noise);
+  Chain again = make_chain(game, false);
+  run(again.get(), one);
+  run(chosen.get(), other);
+  double apart = 0.0;
+  double changed = 0.0;
+  for (size_t at = 0; at < noise.size(); ++at) {
+    apart = std::max(apart, std::fabs(static_cast<double>(one[0][at]) - other[0][at]));
+    changed = std::max(changed, std::fabs(static_cast<double>(one[0][at]) - noise[at]));
+  }
+  check(apart == 0.0 && changed > 1e-3, "it is the curve that Minimum plays, to the bit");
+}
+
 int main() {
   std::printf("chain latency\n\n");
+  game_mode_plays_a_linear_equaliser_in_minimum_phase();
   the_head_and_the_tail_are_the_whole_convolution();
   reported_latency_is_the_measured_delay();
   mid_or_sides_only_comes_back_in_one_piece();

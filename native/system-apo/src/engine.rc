@@ -161,6 +161,15 @@ SPDX-License-Identifier: GPL-3.0-or-later
  *        helper stops what hangs from the endpoint builder alone, and puts
  *        Equalizer APO back into a slot this engine stands in. The app asks
  *        nothing new of it.
+ *   1.40 plays one filter switched as one filter switched: the rack goes on
+ *        and that stage alone plays both ways until it has crossed, where two
+ *        whole racks used to play for a tenth to a third of a second
+ *        (`chain_crossing.cpp`), and a Room no edit touched is no longer
+ *        faded to itself at every edit. And Game mode reaches the last two
+ *        delays it left: the rack's Equaliser plays in minimum phase whatever
+ *        was chosen (ENGINE_GAME_RACK_EQ_SINCE, which the page's Phase waits
+ *        for), and Dialogue's voice model keeps one block's margin, 60 ms
+ *        where it was 90.
  * ENGINE_STATUS_SINCE stays at 1.1: older status-capable engines still report
  * their health even when the new display connection is unavailable.
  */
@@ -172,8 +181,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #endif
 
 VS_VERSION_INFO VERSIONINFO
-FILEVERSION 1, 39, 0, 0
-PRODUCTVERSION 1, 39, 0, 0
+FILEVERSION 1, 40, 0, 0
+PRODUCTVERSION 1, 40, 0, 0
 FILEFLAGSMASK VS_FFI_FILEFLAGSMASK
 FILEFLAGS 0
 FILEOS VOS_NT_WINDOWS32

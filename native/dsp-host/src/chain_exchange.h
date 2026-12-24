@@ -34,6 +34,13 @@ static_assert(std::atomic<void*>::is_always_lock_free &&
  * A rack still filling when the next edit lands is passed over, never heard,
  * and the one playing is crossed from again, so a held key never plays more
  * than two racks. An edit that lands in the 30 ms of the fade waits for it.
+ *
+ * ONE STAGE. A single filter switched is not two racks: the new one takes all
+ * of the state of the one playing, and only that stage is played by both, from
+ * inside the new one, until it has crossed (`feq_chain_transfer_crossing`).
+ * The rack before is then `behind` the one playing, kept with it for as long
+ * as that lasts. An edit that lands meanwhile is crossed to whole; one that
+ * lands in the stage's own fade waits for it.
  */
 class ChainExchange {
  public:
@@ -83,6 +90,10 @@ class ChainExchange {
     if (crossing_ != nullptr && crossing_elapsed_ >= crossing_prime_) {
       return unchanged;
     }
+    if (crossing_ == nullptr && active_ != nullptr && active_->behind != nullptr &&
+        feq_chain_crossing_unheard_frames(active_->chain) == 0) {
+      return unchanged;
+    }
     Slot* next = pending_.exchange(nullptr, std::memory_order_acq_rel);
     if (next == nullptr) {
       return unchanged;
@@ -96,8 +107,14 @@ class ChainExchange {
         next->source_generation == playing->source_generation;
     active_ = next;
     published_.store(next->chain, std::memory_order_release);
+    if (same_source && crossing_block_ > 0 && unheard == nullptr &&
+        feq_chain_transfer_crossing(next->chain, playing->chain) != 0) {
+      next->behind = playing;
+      return {next->chain, true, false};
+    }
     if (same_source && crossing_block_ > 0 &&
-        (unheard != nullptr || !same_delays(next->chain, playing->chain))) {
+        (unheard != nullptr || playing->behind != nullptr ||
+         !same_delays(next->chain, playing->chain))) {
       crossing_ = playing;
       crossing_elapsed_ = 0;
       crossing_prime_ = static_cast<uint64_t>(feq_chain_latency_frames(next->chain)) +
@@ -125,7 +142,10 @@ class ChainExchange {
     FeqChain* const chain = active_ == nullptr ? nullptr : active_->chain;
     if (crossing_ == nullptr) {
       feq_chain_process(chain, planar, frames);
-      return false;
+      return active_ != nullptr && active_->behind != nullptr &&
+                     feq_chain_crossing(chain) == 0
+                 ? let_go_of_behind()
+                 : false;
     }
     if (frames > crossing_block_) {
       // A block there is no room to play the old rack into: over at once.
@@ -166,10 +186,16 @@ class ChainExchange {
 
   /** Audio: the route stopped running the rack, so nothing is crossed to. */
   bool drop_crossing() noexcept {
-    return crossing_ != nullptr ? end_crossing() : false;
+    if (crossing_ != nullptr) return end_crossing();
+    if (active_ == nullptr || active_->behind == nullptr) return false;
+    feq_chain_end_crossing(active_->chain);
+    return let_go_of_behind();
   }
-  /** Audio: whether a rack is still being crossed from. */
-  bool crossing() const noexcept { return crossing_ != nullptr; }
+  /** Audio: whether a rack is still being crossed from, whole or by a stage. */
+  bool crossing() const noexcept {
+    return crossing_ != nullptr ||
+           (active_ != nullptr && active_->behind != nullptr);
+  }
 
   void reclaim() { destroy(retired_.exchange(nullptr, std::memory_order_acq_rel)); }
   FeqChain* published() const noexcept {
@@ -194,15 +220,22 @@ class ChainExchange {
   }
 
  private:
-  /** `also`: a second rack retired in the same adoption, freed with it. */
+  /**
+   * `also`: a second rack retired in the same adoption, freed with it.
+   * `behind`: the rack one stage of this one is still being crossed from, and
+   * freed with it if it goes first. Never more than one deep: a rack with one
+   * behind is only ever crossed from whole.
+   */
   struct Slot {
     FeqChain* chain;
     uint64_t source_generation;
     Slot* also = nullptr;
+    Slot* behind = nullptr;
   };
   static void destroy(Slot* slot) {
     while (slot != nullptr) {
       Slot* const also = slot->also;
+      destroy(slot->behind);
       feq_chain_destroy(slot->chain);
       delete slot;
       slot = also;
@@ -219,6 +252,13 @@ class ChainExchange {
   bool end_crossing() noexcept {
     crossed_ = crossing_;
     crossing_ = nullptr;
+    release_crossed();
+    return true;
+  }
+  /** The stage has crossed: the rack it came from is control's to free. */
+  bool let_go_of_behind() noexcept {
+    crossed_ = active_->behind;
+    active_->behind = nullptr;
     release_crossed();
     return true;
   }

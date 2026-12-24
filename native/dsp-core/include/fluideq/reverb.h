@@ -24,6 +24,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #define FLUIDEQ_REVERB_H
 
 #include <stdint.h>
+#include "fluideq/settings_compare.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -72,6 +73,7 @@ typedef struct FeqReverbSettings {
   int duck;
   /** How far it comes down, 0 to 24 dB. */
   double duck_db;
+  FEQ_COMPARED(FeqReverbSettings)
 } FeqReverbSettings;
 
 typedef struct FeqReverb FeqReverb;

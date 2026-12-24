@@ -318,11 +318,48 @@ struct ChainEqKernel {
   }
 };
 
+/** The stages whose delay can move on its own (`chain_crossing.cpp`). */
+enum class ChainStage {
+  kNone,
+  kRestoration,
+  kDeesser,
+  kDialogue,
+  kEq,
+  kBassPunch,
+  kRoom,
+  kMaximizer,
+};
+
+/**
+ * The one stage two racks both play, while the sound crosses from the one
+ * that had it to this one. `from` is borrowed: the host keeps that rack until
+ * `feq_chain_crossing` says it is no longer played.
+ */
+struct ChainStageCrossing {
+  FeqChain* from = nullptr;
+  ChainStage stage = ChainStage::kNone;
+  /**
+   * The Room's switch moves Dimension with it, which steps aside for a Room
+   * that keeps its positions: the two are then crossed as one, each rack
+   * playing its own Dimension, or its width would change at once under a Room
+   * nobody hears yet.
+   */
+  bool with_dimension = false;
+  /** Frames since it began; until `prime` only `from`'s stage is heard. */
+  uint64_t elapsed = 0;
+  uint64_t prime = 0;
+  uint32_t fade = 1;
+  /** What reaches the stage, for `from` to play; sized once, at create. */
+  std::vector<float> before[FEQ_CHAIN_MAX_CHANNELS];
+  float* planes[FEQ_CHAIN_MAX_CHANNELS] = {};
+};
+
 struct FeqChain {
   double sample_rate = 48000.0;
   uint32_t channels = 2;
   uint32_t max_frames = 0;
   FeqChainSettings settings{};
+  ChainStageCrossing crossing;
 
   /**
    * Where the panel's displays are read from, or null when nobody is looking.
@@ -860,6 +897,27 @@ void chain_process_maximizer(FeqChain* chain, float* const* channels,
                              uint32_t frames);
 void chain_process_master_output(FeqChain* chain, float* const* channels,
                                  uint32_t frames);
+
+/* --- one stage crossed on its own, from `chain_crossing.cpp` ------------- */
+
+/** Room for the block the rack before plays its stage on. CONTROL thread. */
+void chain_crossing_allocate(FeqChain* chain);
+/** The stage on the block: on this rack, and on the one before while the
+ * sound is crossing from it. AUDIO thread. */
+void chain_play_stage(FeqChain* chain, ChainStage stage, float* const* channels,
+                      uint32_t frames);
+/** The Room, and Dimension right after it. AUDIO thread. */
+void chain_play_room_and_dimension(FeqChain* chain, float* const* channels,
+                                   uint32_t frames);
+/** The rack before is let go of, wherever the crossing had got to. */
+void chain_crossing_stop(FeqChain* chain);
+
+/** Whether the prepared rack may take the playing one's histories at all. */
+bool chain_accepts(const FeqChain* prepared, const FeqChain* previous);
+/** Every stage's histories to the prepared rack, but `apart`'s, and
+ * Dimension's with it where the two are crossed as one. */
+void chain_carry_over(FeqChain* prepared, FeqChain* previous, ChainStage apart,
+                      bool dimension_apart);
 
 /* --- the curve the Maximizer limits through, from `chain_tone.cpp` ------ */
 

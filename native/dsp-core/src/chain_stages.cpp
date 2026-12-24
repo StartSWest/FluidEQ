@@ -379,22 +379,6 @@ void chain_apply_denoise_alignment(FeqChain* chain) {
 
 void chain_process_maximizer(FeqChain* chain, float* const* channels,
                        uint32_t frames) {
-  if (chain->maximizer.delay == nullptr) {
-    return;
-  }
-  /**
-   * The preset's curve, in front of the limiters and taken off again behind
-   * the Master (`FeqChainToneSettings`, `chain_tone_inverse` in
-   * `feq_chain_process`): the Maximizer and the Master's Auto Headroom hear
-   * the programme as the listener will once the layer after the rack has
-   * played, and hold THAT to the ceiling.
-   *
-   * Whether the stage is on or not. The ring, where there is one, has to
-   * hold audio in one domain: a curve switched on and off with the stage
-   * would take the inverse off samples it never put on, for as long as the
-   * ring is. A new curve glides in (`chain_tone.cpp`).
-   */
-  chain_tone_forward(chain, channels, frames);
   const bool on = chain->settings.maximizer.enabled != 0;
   /**
    * Switched off, the reduction in force lets go rather than vanishing.

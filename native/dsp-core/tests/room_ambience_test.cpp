@@ -585,6 +585,57 @@ void disabled_room_does_not_replay_send() {
             "re-enable");
     }
 }
+/**
+ * Any edit of the rack hands over to a new room, most of them set exactly as
+ * the one playing. That one plays on alone: no second set of filters, and not
+ * a sample moved. A room with a dial of its own moved, or another head, is
+ * still faded to.
+ */
+void the_same_room_is_not_faded_to_itself() {
+  Fixture playing, reference, same, moved, other_head;
+  for (auto* each : {&playing, &reference, &same, &moved, &other_head}) {
+    each->s.ambience_mix = 0.5;
+  }
+  moved.s.walls = playing.s.walls * 0.5;
+  for (auto* each : {&playing, &reference, &same, &moved, &other_head}) {
+    each->configure();
+  }
+  run(playing, 8192);
+  run(reference, 8192);
+  std::vector<float> turned(other_head.r->head_left);
+  for (float& tap : turned) tap *= 0.5f;
+  const std::vector<float> right(other_head.r->head_right);
+  feq_room_set_head(other_head.r, turned.data(), right.data(), other_head.r->directions,
+                    other_head.r->taps, 0);
+  for (auto* each : {&same, &moved, &other_head}) run(*each, 128, false);
+
+  const int freed = releases.load(), allocated = allocations.load();
+  audio = true;
+  feq_room_transfer(same.r, playing.r);
+  audio = false;
+  check(releases.load() == freed && allocations.load() == allocated,
+        "a handover to the same room touches no heap");
+  check(distinct_room_owners(same.r, playing.r), "and leaves every set one owner");
+  bool alone = true;
+  double error = 0;
+  for (int turn = 0; turn < 64; ++turn) {
+    auto actual = run(same, 128, turn == 7), expected = run(reference, 128, turn == 7);
+    alone = alone && same.r->next == nullptr && same.r->pending == nullptr;
+    for (size_t i = 0; i < actual.size(); ++i)
+      error = std::max(error, std::fabs(double(actual[i]) - expected[i]));
+  }
+  check(alone, "one set of filters plays on, alone");
+  check(error == 0, "and plays what it would have played, to the bit");
+  // POSITIVE CONTROL: a room that is another one is faded to, from the first
+  // block on, whether a dial or the head made it so.
+  feq_room_transfer(moved.r, same.r);
+  run(moved, 128, false);
+  check(moved.r->next != nullptr, "a room with a dial moved is faded to");
+  run(moved, 48000, false);
+  feq_room_transfer(other_head.r, moved.r);
+  run(other_head, 128, false);
+  check(other_head.r->next != nullptr, "and so is one with another head");
+}
 void saturated_transfer_preserves_audible_state() {
   for (bool fading : {false, true}) {
     Fixture previous, reference, prepared;
@@ -734,6 +785,7 @@ int main() {
   head_and_mode_tail();
   wall_spectrum_and_last_handover();
   disabled_room_does_not_replay_send();
+  the_same_room_is_not_faded_to_itself();
   saturated_transfer_preserves_audible_state();
   legacy_off_on_matches_frozen_renderer();
   callback_cost();

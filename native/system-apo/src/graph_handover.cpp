@@ -157,6 +157,40 @@ bool Graph::start_crossing(Graph* previous) noexcept {
   return true;
 }
 
+bool Graph::same_after_the_rack(const Graph& previous) const noexcept {
+  return parts_.curves == previous.parts_.curves &&
+         parts_.eq_phase == previous.parts_.eq_phase &&
+         parts_.curve_phase == previous.parts_.curve_phase &&
+         parts_.convolution == previous.parts_.convolution &&
+         parts_.guard == previous.parts_.guard &&
+         auto_preamp_ == previous.auto_preamp_ &&
+         preamp_linear_ == previous.preamp_linear_ &&
+         same_stage(plain_, previous.plain_) &&
+         same_stage(linear_phase_, previous.linear_phase_) &&
+         same_stage(eq_phase_, previous.eq_phase_) &&
+         same_stage(curve_phase_, previous.curve_phase_) &&
+         curve_identity() == previous.curve_identity() &&
+         impulse_identity_ == previous.impulse_identity_ &&
+         impulse_.size() == previous.impulse_.size();
+}
+
+bool Graph::cross_one_stage(Graph* previous) noexcept {
+  // One crossing at a time: a graph that is itself crossing, whole or by a
+  // stage, is crossed from whole.
+  if (rack_ == nullptr || previous->rack_ == nullptr || rack_ == previous->rack_ ||
+      previous->source_ != nullptr || previous->stage_source_ != nullptr ||
+      // Channels the rack does not run on are held back by the whole of its
+      // delay, which one stage's crossing inside it cannot move.
+      !bypass_align_.empty() || !previous->bypass_align_.empty() ||
+      !same_after_the_rack(*previous) ||
+      feq_chain_transfer_crossing(rack_.get(), previous->rack_.get()) == 0) {
+    return false;
+  }
+  stage_source_ = previous;
+  stage_hold_.store(previous, std::memory_order_release);
+  return true;
+}
+
 void Graph::keep_arriving(const float* const* planar, uint32_t frames) noexcept {
   // The music as it arrives, for a level judged through another rack
   // (`level_prediction.h`), and its loudest sample: what a chain adds to
@@ -204,10 +238,13 @@ void Graph::hand_level_over(bool sound_changed, bool eq_changed,
     output_guard_->hold(curve_level_db_, settling, sound_changed);
     level_pending_ = output_guard_->holding();
     first_look_pending_ = level_pending_;
+    // Nothing of it is heard until its stage has filled: the level waits too.
+    level_waits_ = level_pending_ && !eq_changed &&
+                   feq_chain_crossing_unheard_frames(rack_.get()) > 0;
     // What is remembered of this chain is where its level starts, in the
     // same moment as its sound; anything else waits where it is for a look
     // at the music (`OutputGuard::hold`).
-    if (level_pending_ && level_hinted_) {
+    if (level_pending_ && level_hinted_ && !level_waits_) {
       output_guard_->estimate(level_hint_db_,
                               unheard ? OutputGuard::Arrival::kUnheard
                                       : OutputGuard::Arrival::kWithTheEdit);
@@ -223,7 +260,31 @@ void Graph::hand_level_over(bool sound_changed, bool eq_changed,
   }
 }
 
+void Graph::let_level_move() noexcept {
+  if (output_guard_ == nullptr || level_mailbox_ == nullptr ||
+      feq_chain_crossing_unheard_frames(rack_.get()) > 0) {
+    return;
+  }
+  level_waits_ = false;
+  // The best of what is known by now, at the pace of an edit: the sound is
+  // changing in this same moment. The level that settles it, if it is here
+  // already, is found on its way there and left to arrive. A first look is
+  // not among them: it only ever lowers, at its own pace (`estimate`).
+  float shift_db = 0.0f;
+  if (level_mailbox_->take(level_generation_, shift_db)) {
+    output_guard_->estimate(shift_db, OutputGuard::Arrival::kWithTheEdit);
+  } else if (level_hinted_) {
+    output_guard_->estimate(level_hint_db_, OutputGuard::Arrival::kWithTheEdit);
+  }
+}
+
 void Graph::take_arrived_level() noexcept {
+  if (level_waits_) {
+    let_level_move();
+    if (level_waits_) {
+      return;
+    }
+  }
   float shift_db = 0.0f;
   if (output_guard_ == nullptr || level_mailbox_ == nullptr) {
     return;
@@ -277,6 +338,13 @@ void Graph::mix_crossing(float* const* planar, uint32_t frames) noexcept {
 }
 
 void Graph::adopt_state(Graph* previous) noexcept {
+  // The rack kept by an edit may still be crossing one of its stages, over
+  // from a rack only the graph before names: this one names it from here on.
+  if (previous != nullptr && rack_ != nullptr && rack_ == previous->rack_ &&
+      previous->stage_source_ != nullptr) {
+    stage_source_ = previous->stage_source_;
+    stage_hold_.store(stage_source_, std::memory_order_release);
+  }
   if (!transfer_state_ || previous == nullptr || sample_rate_ != previous->sample_rate_ ||
       channels_ != previous->channels_ || max_frames_ != previous->max_frames_) {
     return;
@@ -287,12 +355,13 @@ void Graph::adopt_state(Graph* previous) noexcept {
       source_report_.engine_owner != previous->source_report_.engine_owner ||
       source_report_.source != previous->source_report_.source ||
       source_report_.epoch != previous->source_report_.epoch) return;
+  const bool one_stage = cross_one_stage(previous);
   // A restoration that cannot be carried (a cleaner switched on or off, a
   // Library noise profile) crosses over while the new one fills. One that
   // can — the same cleaner on both sides, as on every other switch of a
   // mic's tab — moves across whole in the transfer below, and nothing
   // restarts: there is no second model to run beside the first.
-  if (rack_ != previous->rack_ &&
+  if (!one_stage && rack_ != previous->rack_ &&
       (source_report_.warm_handover || previous->source_report_.warm_handover) &&
       !(rack_ != nullptr && previous->rack_ != nullptr &&
         feq_chain_carries_restoration(rack_.get(), previous->rack_.get()) != 0) &&
@@ -306,7 +375,7 @@ void Graph::adopt_state(Graph* previous) noexcept {
   // look-ahead out and puts another's in can leave the sum where it was
   // (the De-esser's 2 ms for the guard's), and the state carried below is
   // each stage's own line, the length it had in the graph before.
-  if ((latency_frames_ != previous->latency_frames_ ||
+  if (!one_stage && (latency_frames_ != previous->latency_frames_ ||
        !same_delays(parts_, previous->parts_) || previous->source_ != nullptr) &&
       start_crossing(previous)) {
     return;
@@ -356,7 +425,8 @@ void Graph::adopt_state(Graph* previous) noexcept {
     // new one's (2026-12-10: 3 to 5 dB off after a preset switch).
     const bool rack_changed = auto_preamp_ && rack_ != previous->rack_;
     hand_level_over(eq_changed || rack_changed, eq_changed,
-                    std::max(latency_frames_, previous->latency_frames_) + sample_rate_ / 20);
+                    std::max(latency_frames_, previous->latency_frames_) + sample_rate_ / 20 +
+                        feq_chain_crossing_unheard_frames(rack_.get()));
   }
   if (impulse_identity_ != nullptr && impulse_identity_ == previous->impulse_identity_ &&
       impulse_.size() == previous->impulse_.size()) {
@@ -364,7 +434,8 @@ void Graph::adopt_state(Graph* previous) noexcept {
     impulse_.swap(previous->impulse_);
   }
   if (curves_ && previous->curves_) curves_->adopt(*previous->curves_);
-  if (rack_ != nullptr && previous->rack_ != nullptr && rack_ != previous->rack_) {
+  if (!one_stage && rack_ != nullptr && previous->rack_ != nullptr &&
+      rack_ != previous->rack_) {
     feq_chain_transfer_state(rack_.get(), previous->rack_.get());
   }
   // The untouched channels' alignment is audio in flight like any other

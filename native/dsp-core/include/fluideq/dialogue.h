@@ -45,6 +45,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #define FLUIDEQ_DIALOGUE_H
 
 #include <stdint.h>
+#include "fluideq/settings_compare.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -72,6 +73,7 @@ typedef struct FeqDialogueSettings {
   double guard;
   /** Find the voice with the voice model, once it is loaded. */
   int ai;
+  FEQ_COMPARED(FeqDialogueSettings)
 } FeqDialogueSettings;
 
 /** Off, at the Movie profile's dials, without the model. */
@@ -105,6 +107,13 @@ void feq_dialogue_destroy(FeqDialogue* dialogue);
 void feq_dialogue_configure(FeqDialogue* dialogue,
                             const FeqDialogueSettings* settings);
 
+/**
+ * Game mode: the voice model keeps only the margin one block needs
+ * (`feq_denoise_set_low_latency`), 60 ms at 48 kHz where it is 90. CONTROL
+ * thread, before the model is loaded.
+ */
+void feq_dialogue_set_low_latency(FeqDialogue* dialogue, int low_latency);
+
 /** The subwoofer's channel, or -1. CONTROL thread, before publishing. */
 void feq_dialogue_set_lfe(FeqDialogue* dialogue, int lfe_channel);
 /** The centre speaker's channel, or -1 (stereo, mono). CONTROL thread. */
@@ -130,6 +139,12 @@ void feq_dialogue_process(FeqDialogue* dialogue, float* const* channels,
 /** Wake the model's worker after a block gave it work. Not the audio thread. */
 void feq_dialogue_wake(FeqDialogue* dialogue);
 
+/**
+ * Whether `feq_dialogue_transfer` would carry the stage across whole, the
+ * voice model's running state included.
+ */
+int feq_dialogue_carries(const FeqDialogue* prepared,
+                         const FeqDialogue* previous);
 /**
  * A handover: what `previous` heard and held comes to `prepared`, which keeps
  * its own dials. Same rate and channels only, at a quiet block boundary.

@@ -54,6 +54,9 @@ void process(FeqChain* chain) {
  * 5 kHz around the switch against the loudest either rack puts there while
  * steady. Each case beside its control, the same switch handed over with no
  * crossing, which is what the host did.
+ *
+ * One stage alone switched is crossed inside the new rack, which has taken
+ * the rest of the old one's state: it is adopted with nothing fresh in it.
  */
 constexpr double kPi = 3.14159265358979323846;
 constexpr uint32_t kBlock = 64;
@@ -291,6 +294,127 @@ void a_crossing_plays_the_old_rack_then_the_new_one() {
   exchange.reclaim();
 }
 
+void one_stage_switched_crosses_inside_the_rack() {
+  feq_host::ChainExchange exchange;
+  exchange.replace_stopped(rack(true, true));
+  exchange.prepare_crossing(2, kBlock, 48000);
+  FeqChain* old_alone = rack(true, true);
+  FeqChain* new_alone = rack(true, false);
+  std::vector<float> out, old_out, new_out;
+  for (uint32_t at = 0; at < kBefore; at += kBlock) block(exchange, at, out);
+  heap_operations.store(0);
+  exchange.publish(rack(true, false), true);
+  const Played first = block(exchange, kBefore, out);
+  require(first.changed && !first.fresh,
+          "one stage switched: the new rack has the old one's state");
+  require(exchange.crossing(), "and the old one still plays that stage");
+  uint32_t ended = 0;
+  for (uint32_t at = kBefore + kBlock; at < kBefore + kAfter; at += kBlock) {
+    const Played played = block(exchange, at, out);
+    require(!played.changed, "nothing else is adopted meanwhile");
+    if (played.freed && ended == 0) ended = at + kBlock - kBefore;
+  }
+  // Off, the Maximizer holds nothing back: the settle and the fade.
+  const uint32_t prime = static_cast<uint32_t>(
+      std::lround(feq_host::ChainExchange::kSettleSeconds * 48000));
+  const uint32_t fade = static_cast<uint32_t>(
+      std::lround(feq_host::ChainExchange::kFadeSeconds * 48000));
+  require(ended >= prime + fade && ended < prime + fade + kBlock,
+          "the crossing ends with the fade, and says a rack is left to free");
+  alone(old_alone, 0, kBefore + kAfter, old_out);
+  alone(new_alone, 0, kBefore + kAfter, new_out);
+  require(largest_difference(out, 0, old_out, 0, kBefore + prime) < 1e-6,
+          "until it is heard, the old rack is, untouched");
+  require(largest_difference(out, kBefore + 14400, new_out, kBefore + 14400,
+                             kAfter - 14400) < 1e-4,
+          "and then the new one");
+  require(largest_difference(old_out, kBefore + 14400, new_out, kBefore + 14400, 4800) > 1e-2,
+          "which are not the same sound (control)");
+  require(heap_operations.load() == 0, "with nothing allocated or freed on the audio thread");
+  require(over_steady(out) < kAllowedDb, "and no click");
+  exchange.reclaim();
+  feq_chain_destroy(old_alone);
+  feq_chain_destroy(new_alone);
+}
+
+void edits_landing_on_one_stage_s_crossing() {
+  const uint32_t prime = static_cast<uint32_t>(
+      std::lround(feq_host::ChainExchange::kSettleSeconds * 48000));
+  // Still filling: the rack playing is crossed from whole, the stage it is
+  // crossing going on inside it, and both racks before are freed at the end.
+  {
+    feq_host::ChainExchange exchange;
+    exchange.replace_stopped(rack(true, true));
+    exchange.prepare_crossing(2, kBlock, 48000);
+    std::vector<float> out;
+    for (uint32_t at = 0; at < kBefore; at += kBlock) block(exchange, at, out);
+    exchange.publish(rack(true, false), true);
+    for (uint32_t at = kBefore; at < kBefore + 10 * kBlock; at += kBlock) block(exchange, at, out);
+    exchange.publish(rack(true, false, 3.0), true);
+    const Played second = block(exchange, kBefore + 10 * kBlock, out);
+    require(second.changed && second.fresh && exchange.crossing(),
+            "an edit on a stage's crossing is crossed to whole");
+    for (uint32_t at = kBefore + 11 * kBlock; at < kBefore + kAfter; at += kBlock) {
+      block(exchange, at, out);
+      exchange.reclaim();
+    }
+    require(!exchange.crossing(), "and both crossings end");
+    require(over_steady(out) < kAllowedDb, "with no click from either");
+  }
+  // In the stage's fade both are heard: the edit waits for it.
+  {
+    feq_host::ChainExchange exchange;
+    exchange.replace_stopped(rack(true, true));
+    exchange.prepare_crossing(2, kBlock, 48000);
+    std::vector<float> out;
+    for (uint32_t at = 0; at < kBefore; at += kBlock) block(exchange, at, out);
+    exchange.publish(rack(true, false), true);
+    uint32_t at = kBefore;
+    for (; at < kBefore + prime + kBlock; at += kBlock) block(exchange, at, out);
+    require(exchange.crossing(), "the stage's fade is under way (control)");
+    exchange.publish(rack(true, false, 3.0), true);
+    bool adopted = false;
+    uint32_t waited = 0;
+    for (; at < kBefore + kAfter; at += kBlock) {
+      const bool mid_fade = exchange.crossing();
+      const Played played = block(exchange, at, out);
+      exchange.reclaim();
+      if (played.changed) {
+        require(!mid_fade && !played.fresh, "it is handed over once the stage has crossed");
+        adopted = true;
+      } else if (!adopted) {
+        ++waited;
+      }
+    }
+    require(adopted && waited > 0, "the edit waits out the fade, then lands");
+    require(over_steady(out) < kAllowedDb, "and neither clicks");
+  }
+  // On the raw route, and at a new song, the stage's crossing is over.
+  {
+    feq_host::ChainExchange exchange;
+    exchange.replace_stopped(rack(true, true));
+    exchange.prepare_crossing(2, kBlock, 48000);
+    std::vector<float> out;
+    block(exchange, 0, out);
+    exchange.publish(rack(true, false), true);
+    block(exchange, kBlock, out);
+    require(exchange.crossing(), "a stage is crossing (control)");
+    require(exchange.drop_crossing() && !exchange.crossing(),
+            "dropped, the rack behind it is left to free");
+    require(feq_chain_crossing(exchange.published()) == 0, "and is played no more");
+    require(!exchange.drop_crossing(), "and there is nothing to drop twice");
+    exchange.reclaim();
+    exchange.publish(rack(true, true), true);
+    block(exchange, 2 * kBlock, out);
+    require(exchange.crossing(), "another stage is crossing (control)");
+    exchange.publish(rack(false, true), false);
+    const Played boundary = block(exchange, 3 * kBlock, out);
+    require(boundary.changed && boundary.fresh && !exchange.crossing(),
+            "a new song's rack plays alone, whatever was crossing");
+    exchange.reclaim();
+  }
+}
+
 void edits_landing_on_a_crossing() {
   // While the new rack is still filling, never heard: it is passed over, and
   // the rack playing is crossed from again.
@@ -470,6 +594,8 @@ int main() {
   heap_operations.store(0);
   a_switch_that_moves_the_delay_crosses_over();
   a_crossing_plays_the_old_rack_then_the_new_one();
+  one_stage_switched_crosses_inside_the_rack();
+  edits_landing_on_one_stage_s_crossing();
   edits_landing_on_a_crossing();
   require(heap_operations.load() == 0, "no crossing touches the heap on the audio thread");
   std::puts("host chain ownership, source boundary, gain coherence, crossings and real-time heap contracts passed");

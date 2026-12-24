@@ -172,24 +172,41 @@ void switched(const char* name, const FeqChainSettings& from,
 }
 
 /**
- * A switch that takes a stage out of the rack, or puts one in, moves the
- * sound in time: the stage's look-ahead goes with it. It is no handover; the
- * hosts cross over to it, held by `host_chain_exchange_test.cpp` for the
- * Library's host and `graph_crossing_test.cpp` for the engine.
+ * A switch that takes a stage out of the rack, puts one in or moves its
+ * look-ahead moves the sound in time. It is no handover: that one stage is
+ * crossed to, inside the rack (`feq_chain_transfer_crossing`). What the two
+ * hosts do with a switch that moves more than one is theirs to test
+ * (`host_chain_exchange_test.cpp`, `graph_crossing_test.cpp`).
  */
 void crosses(const char* name, const FeqChainSettings& from,
              const FeqChainSettings& to) {
   auto running = prepare(from);
+  std::vector<float> crossed;
+  run(running.get(), 0, kBefore, crossed, false);
   auto next = prepare(to);
   FeqChainLatencyParts before{};
   FeqChainLatencyParts after{};
   feq_chain_latency_parts(running.get(), &before);
   feq_chain_latency_parts(next.get(), &after);
-  std::printf("  %-44s %u to %u frames of delay: crossed to\n", name,
-              feq_chain_latency_frames(running.get()),
-              feq_chain_latency_frames(next.get()));
   check(feq_chain_latency_parts_equal(&before, &after) == 0,
-        "the switch moves a stage's delay, so it is crossed to");
+        "the switch moves a stage's delay");
+  check(feq_chain_transfer_crossing(next.get(), running.get()) == 1,
+        "so that stage is crossed to");
+  run(next.get(), kBefore, kAfter, crossed, false);
+
+  auto first = prepare(from);
+  auto second = prepare(to);
+  std::vector<float> spliced, other;
+  run(first.get(), 0, kBefore, spliced, false);
+  run(second.get(), 0, kBefore + kAfter, other, false);
+  spliced.insert(spliced.end(), other.begin() + kBefore, other.end());
+  const double crossed_db = over_steady(crossed);
+  const double spliced_db = over_steady(spliced);
+  std::printf("  %-44s %+6.1f dB over steady (unsmoothed %+6.1f), %u to %u frames\n",
+              name, crossed_db, spliced_db, feq_chain_latency_frames(running.get()),
+              feq_chain_latency_frames(next.get()));
+  check(spliced_db > kControlDb, "control: spliced unsmoothed, the switch clicks");
+  check(crossed_db < kAllowedDb, "crossed to, it does not");
 }
 
 FeqChainSettings quiet() {
@@ -242,8 +259,43 @@ void the_maximizer_glides_and_lets_go() {
   FeqChainSettings off = holding;
   off.maximizer.enabled = 0;
   crosses("switched off while holding 4 dB", holding, off);
+  crosses("switched on over the ceiling", off, holding);
   // POSITIVE CONTROL for `crosses`: a switch that keeps the stage tells the
   // two racks' delays alike, which `switched` checks on every case above.
+}
+
+/** Every other stage whose delay moves, on a rack with nothing else on. */
+void a_stage_with_a_delay_crosses() {
+  std::printf("a stage with a delay switched on, off and moved\n");
+  const FeqChainSettings off = quiet();
+  const auto both_ways = [](const char* on_name, const char* off_name,
+                            const FeqChainSettings& without, const FeqChainSettings& with) {
+    crosses(on_name, without, with);
+    crosses(off_name, with, without);
+  };
+  FeqChainSettings denoise = off;
+  denoise.denoise.enabled = 1;
+  denoise.denoise.hiss.enabled = 1;
+  both_ways("Denoise on", "Denoise off", off, denoise);
+  FeqChainSettings deesser = off;
+  deesser.deesser.enabled = 1;
+  both_ways("De-esser on", "De-esser off", off, deesser);
+  FeqChainSettings punch = off;
+  punch.bass_punch.enabled = 1;
+  both_ways("Bass Punch on", "Bass Punch off", off, punch);
+  FeqChainSettings near = off;
+  near.maximizer.enabled = 1;
+  near.maximizer.look_ahead_ms = 2.0;
+  FeqChainSettings far = near;
+  far.maximizer.look_ahead_ms = 12.0;
+  both_ways("the look-ahead from 2 to 12 ms", "the look-ahead from 12 to 2 ms", near, far);
+  FeqChainSettings minimum = off;
+  minimum.eq.enabled = 1;
+  minimum.eq.band_count = 1;
+  minimum.eq.bands[0] = {1, 0, FEQ_FILTER_PK, 180.0, 6.0, 1.0, 0.0, 0, 0.0};
+  FeqChainSettings linear = minimum;
+  linear.eq.phase = FEQ_PHASE_LINEAR;
+  both_ways("the Equaliser to Linear", "the Equaliser to Minimum", minimum, linear);
 }
 
 void bass_forge_fades_both_ways() {
@@ -356,6 +408,7 @@ void the_exciter_s_oversampling_crosses() {
 int main() {
   the_mono_maker_crosses();
   the_maximizer_glides_and_lets_go();
+  a_stage_with_a_delay_crosses();
   bass_forge_fades_both_ways();
   dimension_arrives_with_its_network_filled();
   the_exciter_s_stereo_selector_crosses();
