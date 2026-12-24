@@ -137,9 +137,10 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   border-radius: 999px;
   background: color-mix(in srgb, var(--edge-tint) 17%, transparent);
 
+  // Where the light stands is `Switch.scss`'s alone: a `left` here weighed as
+  // much as its rule for "on" and came later, so every switch of the plain
+  // window lit up and its light stayed on the left (Ivan, 2026-12-24).
   .switch-button {
-    top: 2px;
-    left: 2px;
     border-radius: 50%;
     background: color-mix(
       in srgb,
