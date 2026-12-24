@@ -30,21 +30,21 @@ const subscription = {
 
   'subscription.ways.title': 'Plus와 크레딧 중 무엇을?',
   'subscription.ways.credits.each': '한 번에 장면 하나, 각 {credits}',
-  'subscription.ways.credits.keep': 'Plus 없이도 영원히 당신의 것',
+  'subscription.ways.credits.keep': 'Plus 없이도 영원히 내 것',
   'subscription.ways.plus.every': '모든 장면과 Plus의 룩',
   'subscription.ways.plus.while': '회원인 동안',
 
   'subscription.scene.twoWays': '받는 두 가지 방법',
   'subscription.scene.keep.title': '이 장면 소장하기',
   'subscription.scene.keep.body':
-    '모든 업데이트와 함께 영원히 당신의 것. {credits}.',
+    '모든 업데이트와 함께 영원히 내 것. {credits}.',
   'subscription.scene.plus.title': '모든 장면과 Plus의 룩',
   'subscription.scene.plus.body':
     '이 장면과 다른 모든 장면을 회원인 동안. {prices}.',
   'subscription.scene.member.note':
     'Plus가 있는 동안 그래프와 조명에서 재생되고, FluidWallpapers에서는 바탕 화면에서도 재생됩니다.',
   'subscription.scene.member.keep':
-    'Plus가 끝나도 갖고 싶나요? 크레딧으로 소장하면 영원히 당신의 것입니다.',
+    'Plus가 끝나도 갖고 싶나요? 크레딧으로 소장하면 영원히 내 것입니다.',
   'subscription.scene.member.keepButton': '영원히 소장 · {credits}',
 
   'subscription.lapse.title': 'Plus 멤버십이 종료되었습니다',

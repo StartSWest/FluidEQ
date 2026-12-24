@@ -4,7 +4,7 @@ import type { Dictionary } from '../en';
 
 const about = {
   'about.title': '소개',
-  'about.mascot': 'FluidEQ 마스코트인 Fluid',
+  'about.mascot': 'FluidEQ 마스코트 Fluid',
   'about.description':
     '정밀한 EQ, 자동 장치별 프로필, 음악을 위한 공간. 나만의 소리를 편하게 즐길 수 있도록 만들었습니다.',
   'about.author': '제작 및 유지 관리: {author}',

@@ -111,9 +111,9 @@ const autoEq = {
   'autoEq.manage.forgetAllConfirm': '모두 영구히 잊기',
   'autoEq.moved.title': '각 노래의 사운드가 이제 Auto EQ에 있습니다',
   'autoEq.moved.body':
-    '각 노래의 사운드 기억이 EQ 페이지의 Auto EQ로 옮겨졌습니다. 저장된 노래 {count}곡도 함께 옮겨졌습니다.',
+    '‘노래마다 사운드 기억’이 EQ 페이지의 Auto EQ로 옮겨졌습니다. 저장된 노래 {count}곡도 함께 옮겨졌습니다.',
   'autoEq.moved.bodyOne':
-    '각 노래의 사운드 기억이 EQ 페이지의 Auto EQ로 옮겨졌습니다. 저장된 노래도 함께 옮겨졌습니다.',
+    '‘노래마다 사운드 기억’이 EQ 페이지의 Auto EQ로 옮겨졌습니다. 저장된 노래도 함께 옮겨졌습니다.',
   'autoEq.moved.open': 'Auto EQ 열기',
   'autoEq.moved.dismiss': '알았어요',
   'autoEq.eqs.title': '저장한 EQ',

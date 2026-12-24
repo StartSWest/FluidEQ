@@ -51,7 +51,7 @@ const dspDeEsser = {
   'dsp.deEsser.graph.notVoice': '非人聲',
   'dsp.deEsser.graph.threshold': '起作用處',
   'dsp.deEsser.engineOld':
-    '這裡安裝的 FluidEQ 引擎比齒音消除器舊，因此還聽不到這一級。機架的其餘部分照常播放。',
+    '這裡安裝的 FluidEQ 引擎比齒音消除器舊，因此還聽不到這一級。效果架的其餘部分照常播放。',
   'dsp.deEsser.upTo': '高達 {db}',
   'dsp.deEsser.lens.trebleNow': '目前高音',
   'dsp.deEsser.lens.underVoice': '比人聲低 {db}',

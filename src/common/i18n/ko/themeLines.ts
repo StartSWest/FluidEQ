@@ -9,7 +9,7 @@ const themeLines = {
   'themeLine.arcade': '동전을 넣으세요. 베이스부터 시작합니다.',
   'themeLine.bauhaus': '원, 사각형, 삼각형, 그리고 드롭.',
   'themeLine.blued-steel': '푸르게 달군 강철이 음마다 빛납니다.',
-  'themeLine.blueprint': '당신의 소리를 축척대로 그립니다.',
+  'themeLine.blueprint': '내 소리를 축척대로 그립니다.',
   'themeLine.brushed-aluminium': '깨끗한 금속, 가는 선, 군더더기 없음.',
   'themeLine.brushed-copper': '음악이 달아오르면 구리가 빛납니다.',
   'themeLine.carbon-racing': '후렴에서 레드존까지.',

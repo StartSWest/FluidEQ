@@ -2,9 +2,9 @@ const lyricsHandoff = {
   'library.lyrics.karaoke.open': '在卡拉 OK 中開啟',
   'library.lyrics.karaoke.opening': '正在開啟…',
   'library.lyrics.karaoke.hintTimed':
-    '用這份同步歌詞開始製作卡拉 OK，並在製作器中修正時間',
+    '用這份同步歌詞開始製作卡拉 OK，並在製作工具中修正時間',
   'library.lyrics.karaoke.hintPlain':
-    '用這份歌詞開始製作卡拉 OK，並在製作器中為其對時',
+    '用這份歌詞開始製作卡拉 OK，並在製作工具中為其對時',
   'library.lyrics.karaoke.failed': '無法在卡拉 OK 中開啟這首歌。',
   'library.lyrics.remove.button': '移除歌詞',
   'library.lyrics.remove.askFile': '移除 {name}？歌曲旁邊的歌詞檔案將被刪除。',
@@ -36,9 +36,9 @@ const lyricsHandoff = {
   'karaoke.maker.song.replaceTitle': '取代 {name}？',
   'karaoke.maker.song.replaceKeptTitle': '取代 FluidEQ 的副本？',
   'karaoke.maker.song.replaceBody':
-    '這首歌已在 {name} 中有歌詞。它將被製作器中的時間取代。',
+    '這首歌已在 {name} 中有歌詞。它將被製作工具中的時間取代。',
   'karaoke.maker.song.replaceKeptBody':
-    'FluidEQ 已為這首歌保存了歌詞。它將被製作器中的時間取代。',
+    'FluidEQ 已為這首歌保存了歌詞。它將被製作工具中的時間取代。',
   'karaoke.maker.song.replace': '取代',
 } as const;
 

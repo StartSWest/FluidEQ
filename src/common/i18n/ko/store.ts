@@ -14,30 +14,30 @@ const store = {
   'store.credits.title': '크레딧',
   'store.credits.buyTitle': '크레딧 받기',
   'store.credits.lead':
-    '하나의 크레딧은 하나의 장면을 영원히 유지합니다. 한 번만 지불하면 갱신되지 않습니다.',
+    '크레딧 하나로 장면 하나를 영원히 소유합니다. 한 번만 결제하며, 자동 갱신은 없습니다.',
   'store.credits.what':
     '각 크레딧은 갤러리의 장면 하나를 영원히 간직합니다. 그래프와 조명에서, FluidWallpapers에서는 바탕 화면에서도.',
   'store.credits.half':
-    '절반의 크레딧이 기다리고 있습니다. 유료 크레딧으로 얻은 다음 장면이 전체를 만듭니다.',
+    '크레딧 절반이 쌓여 있습니다. 내 장면이 유료 크레딧으로 한 번 더 판매되면 하나가 됩니다.',
   'store.credits.buy': '크레딧 더 받기',
-  'store.credits.getFree': '무료 크레딧 신청',
+  'store.credits.getFree': '무료 크레딧 받기',
   'store.error.offline':
     'FluidEQ에 연결할 수 없습니다. 연결을 확인하고 다시 시도하세요.',
   'store.error.signedOut': '크레딧을 사용하려면 다시 로그인하세요.',
   'store.error.unavailable':
-    '현장 매장은 아직 오픈하지 않았습니다. 나중에 다시 시도하세요.',
+    '장면 스토어는 아직 열리지 않았습니다. 나중에 다시 시도하세요.',
   'store.error.server':
-    '우리 측에 문제가 발생했습니다. 아무것도 지출되지 않았습니다. 잠시 후에 다시 시도해 보세요.',
+    '저희 쪽에서 문제가 생겼습니다. 사용된 크레딧은 없으니 잠시 후 다시 시도하세요.',
   'store.error.unconfirmed':
     '먼저 이메일 주소를 확인하세요. 코드는 받은편지함에 있습니다.',
   'store.error.notOnSale':
-    '그 팩은 지금은 판매되지 않습니다. 다른 것을 선택하세요.',
-  'store.error.noCredits': '크레딧이 부족합니다.',
-  'store.error.alreadyOwned': '이 장면은 이미 당신의 것입니다.',
+    '지금은 판매하지 않는 팩입니다. 다른 팩을 선택하세요.',
+  'store.error.noCredits': '크레딧이 없습니다.',
+  'store.error.alreadyOwned': '이미 가지고 있는 장면입니다.',
   'store.error.gone': '이 장면은 더 이상 갤러리에 없습니다.',
   'store.error.negative':
-    '환불로 인해 잔액이 0 미만이 되었습니다. 팩이 다시 가져옵니다.',
-  'store.error.banned': '이 계정은 장면을 가져올 수 없습니다.',
+    '환불로 잔액이 0보다 낮아졌습니다. 팩을 구매하면 다시 채워집니다.',
+  'store.error.banned': '이 계정은 장면을 받을 수 없습니다.',
   'store.notice.refundedBody':
     '{name} 구매가 환불되어 그로 얻은 수익이 차감되었습니다.',
   'store.notice.refunded': '구매가 환불되었습니다',
@@ -51,36 +51,35 @@ const store = {
   'store.notice.returnedBody': '이 장면에 쓴 크레딧을 돌려드렸습니다.',
   'store.notice.returned': '이 장면은 더 이상 사용할 수 없습니다.',
   'store.pack.each': '크레딧당 {price}',
-  'store.pack.best': '최고의 가격',
-  'store.buy.title': '{name}를 영원히 유지하시겠습니까?',
+  'store.pack.best': '최저가',
+  'store.buy.title': '{name}을(를) 영원히 소유할까요?',
   'store.buy.lead':
     '내 것이 됩니다. 그래프와 조명에서, FluidWallpapers에서는 바탕 화면에서도, 로그인하는 모든 컴퓨터에서.',
   'store.buy.keep':
-    '제작자가 게시하는 모든 업데이트에는 영원히 귀하의 것이 있습니다.',
-  'store.buy.balance': '{credits}가 있습니다. 이후: {after}.',
-  'store.buy.final':
-    '이 작업은 취소할 수 없습니다. 확인하는 순간 크레딧이 사용됩니다.',
-  'store.buy.buying': '그것을 얻는 중…',
+    '영원히 내 것이며, 제작자가 게시하는 업데이트도 모두 받습니다.',
+  'store.buy.balance': '현재 {credits}, 사용 후 {after}.',
+  'store.buy.final': '되돌릴 수 없습니다. 확인하는 즉시 크레딧이 사용됩니다.',
+  'store.buy.buying': '받는 중…',
   'store.buy.use': '{credits} 사용',
-  'store.loading': '크레딧을 읽는 중…',
-  'store.packs.title': '크레딧이 필요해요',
+  'store.loading': '크레딧 확인 중…',
+  'store.packs.title': '크레딧이 필요합니다',
   'store.packs.lead':
-    '각 크레딧은 한 장면을 영원히 유지합니다. 팩을 구매하고 {name}를 클릭 한 번으로 구매하세요.',
+    '크레딧 하나로 장면 하나를 영원히 소유합니다. 팩을 구매하면 클릭 한 번으로 {name}을(를) 받을 수 있습니다.',
   'store.packs.negative':
-    '환불 시 이미 사용한 크레딧이 회수되었으므로 잔액은 {credits}입니다. 팩은 그것을 0 이상으로 되돌립니다.',
+    '이미 사용한 크레딧이 환불로 회수되어 잔액이 {credits}입니다. 팩을 구매하면 0 이상으로 돌아옵니다.',
   'store.packs.choose': '팩을 선택하세요',
   'store.packs.waiting':
-    '브라우저에서 결제를 완료하세요. 결제가 완료되는 즉시 여기에 크레딧이 표시됩니다.',
+    '브라우저에서 결제를 마치세요. 결제가 완료되면 바로 여기에 크레딧이 표시됩니다.',
   'store.packs.fine':
-    'Stripe를 통해 안전하게 결제됩니다. 한 번의 지불; 아무것도 갱신되지 않습니다. 크레딧에는 현금 가치가 없습니다. 결제한다는 것은 FluidEQ의 약관에 동의한다는 것을 의미합니다.',
-  'store.packs.arrived': '{credits}가 추가되었습니다. 감사합니다!',
+    'Stripe를 통해 안전하게 결제됩니다. 한 번만 결제하며 자동 갱신은 없습니다. 크레딧은 현금 가치가 없습니다. 결제하면 FluidEQ 약관에 동의하는 것입니다.',
+  'store.packs.arrived': '{credits}을 추가했습니다. 감사합니다!',
   'store.celebration.line': '+{credits}',
-  'store.packs.again': '결제 페이지를 다시 열어주세요',
-  'store.packs.pay': '{price} 지불',
-  'store.packs.none': '현재 판매중인 팩이 없습니다. 나중에 다시 시도하세요.',
+  'store.packs.again': '결제 페이지 다시 열기',
+  'store.packs.pay': '{price} 결제',
+  'store.packs.none': '지금 판매 중인 팩이 없습니다. 나중에 다시 시도하세요.',
   'store.cancel': '취소',
   'store.starter.title': '시작 선물: {credits}',
-  'store.starter.body': '계정당 한 번, 확인된 이메일 주소에 대해.',
+  'store.starter.body': '확인된 이메일 주소로 계정마다 한 번.',
   'store.starter.claim': '{credits} 받기',
   'store.welcome.title.one': '무료 크레딧 {count}개가 있습니다',
   'store.welcome.title.few': '무료 크레딧 {count}개가 있습니다',
@@ -113,17 +112,18 @@ const store = {
   'store.welcome.gotIt': '확인',
   'store.get': '받기 · {credits}',
   'store.scene.tasted':
-    '그것은 {seconds}-초의 맛이었습니다. 계속해서 시청해 보세요.',
-  'store.scene.locked': '여기에서 귀하의 음악으로 재생되는 것을 확인해보세요.',
-  'store.scene.yours': '영원히 당신의 것',
-  'store.scene.keep': '영원히 보관하세요',
+    '{seconds}초 맛보기였습니다. 받으면 영원히 계속 볼 수 있습니다.',
+  'store.scene.locked': '받으면 여기서 내 음악에 맞춰 재생됩니다.',
+  'store.scene.yours': '영원히 내 것',
+  'store.scene.keep': '영원히 소유하기',
   'store.scene.fine':
-    '당신이 얻는 장면은 당신의 계정에 영원히 당신의 것입니다. 누구도 재판매할 수 없습니다.',
+    '받은 장면은 내 계정에서 영원히 내 것입니다. 누구도 되팔 수 없습니다.',
   'store.official.fine':
-    'FluidEQ 컬렉션의 일부: 일단 구입하면 영원히 사용할 수 있습니다.',
-  'store.like.ownersOnly': '{count}가 좋아합니다. 장면을 좋아하게 만드세요.',
+    'FluidEQ 컬렉션의 장면: 한 번 받으면 영원히 내 것입니다.',
+  'store.like.ownersOnly':
+    '좋아요 {count}개. 장면을 받으면 좋아요를 누를 수 있습니다.',
   'store.error.termsOutdated':
-    '약관이 변경되었습니다. 크레딧을 구매하기 전에 새 버전을 읽으려면 FluidEQ를 업데이트하세요.',
+    '약관이 바뀌었습니다. 크레딧을 구매하려면 먼저 FluidEQ를 업데이트해 새 버전을 읽으세요.',
   'store.download.limit':
     '오늘의 장면 다운로드 한도에 도달했습니다. {time}에 다시 시작됩니다.',
   'store.download.limitTomorrow':

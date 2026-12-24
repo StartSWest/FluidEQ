@@ -65,7 +65,7 @@ export default {
   'dsp.game.hintOwn3d': '자체 3D 사운드',
   'dsp.game.hintRoom': '룸: {room}',
   'dsp.game.noteOwn3d':
-    '{game}은(는) 소리를 직접 당신 주위에 배치하므로 룸은 꺼진 채로 둡니다. 둘 다 있으면 발소리가 두 곳에서 들립니다.',
+    '{game}은(는) 소리를 직접 주위에 배치하므로 룸은 꺼진 채로 둡니다. 둘 다 있으면 발소리가 두 곳에서 들립니다.',
   'dsp.game.noteRoom': '{game}: 헤드폰에서는 룸이 {room}에 둡니다.',
   'dsp.game.engineOld':
     '대화, 환경음, 말발굽에는 최신 FluidEQ Engine이 필요합니다. 발소리는 이미 재생 중이며, 나머지는 엔진을 업데이트하면 시작됩니다.',

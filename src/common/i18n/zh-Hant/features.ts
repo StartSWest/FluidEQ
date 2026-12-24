@@ -39,9 +39,9 @@ export default {
   'features.presetFor.headphone': '只為校正耳機：僅 EQ',
   'features.dspOff.hint': 'DSP 已關閉：{rack}',
   'features.dspOff.notes':
-    'DSP 已關閉，所以此預設的效果架沒有播放。它的曲線仍在主 EQ 中播放。',
+    'DSP 已關閉，所以此預設組的效果架沒有播放。它的曲線仍在主 EQ 中播放。',
   'features.dspOff.turnOn': '開啟 DSP 以獲得完整聲音',
   'features.dspOff.editing':
     'DSP 已關閉：你只在編輯曲線。效果架保持不變，留待 DSP 開啟時使用。',
-  'features.dspOff.browse': '瀏覽預設',
+  'features.dspOff.browse': '瀏覽預設組',
 };

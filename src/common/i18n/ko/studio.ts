@@ -9,7 +9,7 @@ const studio = {
   'studio.stage.updating': '업데이트 중…',
   'studio.stage.demoSong': '데모 곡에 맞춰 재생 중',
   'studio.stage.music': '음악과 함께',
-  'studio.stage.calm': '진정',
+  'studio.stage.calm': '잔잔함',
   'studio.picture.download': '이미지 저장',
   'studio.picture.downloaded': '이미지가 저장되었습니다',
   'studio.picture.downloadFailed': '이미지를 저장할 수 없습니다.',
@@ -17,63 +17,63 @@ const studio = {
   'studio.picture.copying': '복사하는 중…',
   'studio.picture.copied': '복사됨',
   'studio.picture.copyFailed': '복사할 수 없습니다',
-  'studio.picture.separate': '별도의 이미지({count})',
+  'studio.picture.separate': '개별 이미지({count})',
   'studio.picture.separateHint':
-    '이것은 하나의 이미지의 일부입니다. 저장하면 장면이 변경되지 않습니다.',
+    '한 이미지의 여러 부분입니다. 저장해도 장면은 바뀌지 않습니다.',
   'studio.picture.view': '{name} 크게 보기',
   'studio.picture.previous': '이전 이미지',
   'studio.picture.next': '다음 이미지',
-  'studio.picture.position': '{count}의 {index}',
+  'studio.picture.position': '{count}개 중 {index}번째',
   'studio.picture.all': '모든 이미지',
   'studio.picture.close': '닫기',
   'studio.picture.zoomIn': '확대',
   'studio.picture.zoomOut': '축소',
-  'studio.picture.fit': '핏',
+  'studio.picture.fit': '맞춤',
   'studio.project.previous': '이전 프로젝트',
   'studio.project.next': '다음 프로젝트',
   'studio.project.position': '{at} / {total}',
   'studio.project.positionNone': '– / {total}',
   'studio.title': '스튜디오',
-  'studio.description': 'AI로 장면을 만들고 라이브로 시청하세요',
+  'studio.description': 'AI로 장면을 만들고 실시간으로 확인하세요',
   'studio.rail.blurb': '나만의 장면 만들기',
-  'studio.maker.title': 'AI로 만들어 보세요',
+  'studio.maker.title': '내 AI로 만들기',
   'studio.maker.describe': '장면을 설명하세요',
   'studio.maker.placeholder':
-    '그것이 보여주는 것과 비트, 베이스, 트레블에 따라 움직이는 것. 당신의 사진도 생생하게 살아날 수 있습니다.',
-  'studio.maker.examples': '또는 다음 중 하나부터 시작하세요.',
-  'studio.maker.openTitle': 'AI 도우미에서 프로젝트 폴더를 엽니다.',
+    '무엇을 보여 주고, 무엇이 비트나 저음, 고음에 맞춰 움직이는지 적으세요. 내 사진도 살아 움직이게 할 수 있습니다.',
+  'studio.maker.examples': '또는 다음 중 하나로 시작:',
+  'studio.maker.openTitle': 'AI 어시스턴트에서 프로젝트 폴더를 여세요',
   'studio.maker.openBody':
-    '파일 작업을 수행하는 모든 도우미: Claude, Cursor, Codex, Copilot. 대신 채팅을 통해 제공되는 파일을 이 폴더에 저장하세요.',
+    '파일을 다룰 수 있는 AI 어시스턴트라면 무엇이든 됩니다: Claude, Cursor, Codex, Copilot. 채팅형 AI를 쓴다면, 받은 파일을 이 폴더에 저장하세요.',
   'studio.maker.openNoProject':
-    '먼저 프로젝트를 시작하세요. 해당 폴더는 AI가 작동하는 곳입니다.',
+    '먼저 프로젝트를 시작하세요. AI는 그 폴더 안에서 작업합니다.',
   'studio.maker.copyPath': '경로 복사',
   'studio.maker.pathCopied': '경로가 복사되었습니다.',
   'studio.maker.pathCopyFailed':
-    '클립보드를 사용할 수 없습니다. 경로가 선택되었습니다. Ctrl+C를 누릅니다.',
-  'studio.maker.pasteTitle': '이 프롬프트를 붙여넣으세요.',
+    '클립보드를 사용할 수 없습니다. 경로가 선택되어 있으니 Ctrl+C를 누르세요.',
+  'studio.maker.pasteTitle': '이 프롬프트를 거기에 붙여넣으세요',
   'studio.maker.pasteBody':
-    '마지막에 아이디어와 함께 FluidEQ 장면이 어떻게 만들어지는지 AI에게 알려줍니다. 저장한 모든 파일은 바로 무대에서 재생됩니다.',
+    'FluidEQ 장면을 만드는 방법을 AI에게 알려 주는 글이며, 끝에 내 아이디어가 들어갑니다. AI가 파일을 저장할 때마다 바로 무대에서 재생됩니다.',
   'studio.maker.copied': '복사됨',
   'studio.maker.showPrompt': '프롬프트 보기',
   'studio.maker.hidePrompt': '프롬프트 숨기기',
   'studio.action.copyPrompt': 'AI 프롬프트 복사',
   'studio.action.showFolder': '폴더 표시',
-  'studio.action.addToLooks': '내 외모에 추가',
+  'studio.action.addToLooks': '내 스타일에 추가',
   'studio.action.playOnGraph': '그래프에서 재생',
   'studio.action.export': '내보내기…',
   'studio.action.publish': '게시…',
   'studio.action.import': '장면 파일 열기…',
   'studio.project.label': '프로젝트',
-  'studio.project.group': '귀하의 프로젝트',
-  'studio.project.groupOfficial': 'FluidEQ 내부를 들여다 볼 장면',
-  'studio.project.groupMember': '안을 볼 수 있는 멤버 장면',
+  'studio.project.group': '내 프로젝트',
+  'studio.project.groupOfficial': '들여다볼 수 있는 FluidEQ 장면',
+  'studio.project.groupMember': '들여다볼 수 있는 회원 장면',
   'studio.project.groupPinned': '고정됨',
   'studio.project.wallpapers':
-    '이 프로젝트는 FluidWallpapers의 것입니다. FluidWallpapers의 Studio에서 여세요.',
+    '이 프로젝트는 FluidWallpapers의 것입니다. FluidWallpapers의 스튜디오에서 여세요.',
   'studio.project.groupRecent': '최근 작업',
   'studio.pin.add': '맨 위에 고정',
   'studio.pin.remove': '고정 해제',
-  'studio.project.inspect': 'FluidEQ 장면 내부를 살펴보세요…',
+  'studio.project.inspect': 'FluidEQ 장면 들여다보기…',
   'studio.project.none': '프로젝트를 선택하세요',
   'studio.project.empty': '아직 프로젝트가 없습니다.',
   'studio.project.add': '폴더 열기…',
@@ -101,19 +101,19 @@ const studio = {
   'studio.project.aiWaitingElsewhere':
     '다른 장면에서 AI가 허용을 기다리고 있습니다',
   'studio.project.forget': '목록에서 {name} 제거',
-  'studio.project.new': '새로운 프로젝트…',
-  'studio.project.forgetHint': '폴더와 해당 파일은 컴퓨터에 유지됩니다.',
+  'studio.project.new': '새 프로젝트…',
+  'studio.project.forgetHint': '폴더와 파일은 내 컴퓨터에 그대로 남습니다.',
   'studio.project.rename': '{name} 이름 바꾸기…',
   'studio.rename.title': '프로젝트 이름 바꾸기',
   'studio.rename.lead':
-    '장면과 해당 폴더 모두 새 이름을 사용합니다. FluidEQ는 폴더 이름이 바뀌는 동안 해당 파일을 놓은 다음 장면을 다시 엽니다.',
+    '장면과 폴더가 모두 새 이름으로 바뀝니다. 폴더 이름을 바꾸는 동안 FluidEQ가 파일을 잠시 놓았다가 장면을 다시 엽니다.',
   'studio.rename.where': '폴더',
   'studio.rename.save': '이름 바꾸기',
   'studio.rename.saving': '이름을 바꾸는 중…',
   'studio.rename.exists':
-    '그 옆에는 이미 {name}라는 폴더가 있습니다. 다른 이름을 선택하세요.',
+    '같은 위치에 {name} 폴더가 이미 있습니다. 다른 이름을 선택하세요.',
   'studio.rename.failed':
-    '폴더 이름을 바꿀 수 없습니다. 해당 파일을 사용하여 모든 항목을 닫은 후 다시 시도하세요.',
+    '폴더 이름을 바꿀 수 없었습니다. 이 폴더의 파일을 쓰고 있는 프로그램을 모두 닫고 다시 시도하세요.',
   'studio.rename.working':
     '어시스턴트가 아직 이 폴더에서 작업 중입니다. 끝날 때까지 기다리거나 정지를 누른 다음 이름을 바꾸세요.',
   'studio.new.title': '새 프로젝트',
@@ -126,23 +126,23 @@ const studio = {
   'studio.new.blankAbout': '빈 화면에서 바로 시작합니다',
   'studio.new.name': '이름',
   'studio.new.placeholder': '북극광',
-  'studio.new.where': '들어간다',
+  'studio.new.where': '저장 위치',
   'studio.new.change': '변경…',
-  'studio.new.create': '프로젝트 생성',
+  'studio.new.create': '프로젝트 만들기',
   'studio.new.creating': '만드는 중…',
   'studio.new.cancel': '취소',
   'studio.new.exists':
-    '거기에는 이미 {name}라는 폴더가 있습니다. 다른 이름을 선택하세요.',
+    '그 위치에 {name} 폴더가 이미 있습니다. 다른 이름을 선택하세요.',
   'studio.new.invalid':
-    '해당 이름은 폴더 이름이 될 수 없습니다. 문자와 숫자를 사용해 보세요.',
+    '폴더 이름으로 쓸 수 없는 이름입니다. 글자와 숫자를 사용해 보세요.',
   'studio.new.failed':
-    '폴더를 만들 수 없습니다. 변경을 통해 다른 장소를 선택하세요.',
+    '그 위치에 폴더를 만들 수 없었습니다. ‘변경’으로 다른 위치를 선택하세요.',
   'studio.publish.videoUploading': '미리 보기 업로드 중…',
   'studio.publish.videoChanged':
     '녹화 후 장면이 변경되었습니다. 게시 화면을 열어 현재 버전을 녹화하세요.',
   'studio.publish.videoUploadFailed':
     '미리 보기를 첨부할 수 없습니다. 게시 화면을 열고 다시 시도하세요.',
-  'studio.publish.videoTitle': '동영상 미리 보기',
+  'studio.publish.videoTitle': '비디오 미리 보기',
   'studio.publish.videoOnSend':
     '장면을 보낼 때 녹화됩니다. 위에서 고른 시간대에 데모 곡에 맞춰 움직이는 10초를 소리 없이 담습니다.',
   'studio.publish.videoStarting': '녹화를 시작하는 중…',
@@ -177,42 +177,42 @@ const studio = {
   'studio.publish.videoWatermark': 'FluidEQ · 미리보기',
 
   'studio.publish.title': '{name} 게시',
-  'studio.publish.titleUpdate': '갤러리에서 {name}를 업데이트하세요.',
+  'studio.publish.titleUpdate': '갤러리에서 {name} 업데이트',
   'studio.publish.version': '버전 {version}',
   'studio.publish.publishedVersion': '현재 갤러리에 있음: 버전 {version}',
-  'studio.publish.note': '이 버전의 새로운 기능',
+  'studio.publish.note': '이 버전에서 달라진 점',
   'studio.publish.notePlaceholder':
-    '한 줄 청취자는 다음과 같은 내용을 볼 수 있습니다. 넓은 패널에서 피크가 더 이상 잘리지 않습니다.',
+    '사용자에게 보일 한 줄입니다. 예: 넓은 패널에서 피크가 더 이상 잘리지 않습니다',
   'studio.publish.capture': '이 순간 캡처',
   'studio.publish.nightToDay': '밤에서 낮으로',
   'studio.publish.nightToDayHint':
     '미리보기 영상이 10초 동안 밤에서 한낮으로 바뀝니다. 끄면 위의 시간대로 촬영됩니다.',
   'studio.publish.timeOfDay': '시간대',
   'studio.publish.capturing': '캡처 중…',
-  'studio.publish.cover': '표지',
+  'studio.publish.cover': '커버',
   'studio.publish.coverHint':
-    '장면이 가장 멋지게 보이는 순간을 포착하세요. 진드기가 있는 표지는 갤러리에서 보여주는 표지입니다.',
+    '장면이 가장 멋져 보이는 순간을 캡처하세요. 체크 표시가 있는 커버가 갤러리에 표시됩니다.',
   'studio.publish.auto': '자동',
   'studio.publish.shot': '커버 {number}',
-  'studio.publish.missed': '그 순간은 포착할 수 없었다. 다시 시도해 보세요.',
+  'studio.publish.missed': '그 순간을 캡처할 수 없었습니다. 다시 시도하세요.',
   'studio.publish.stageHeavy':
-    '여기서 플레이하기에는 장면이 너무 무거워요. 아래 덮개는 여전히 작동합니다.',
+    '장면이 너무 무거워 여기서 재생할 수 없습니다. 아래 커버는 그대로 사용할 수 있습니다.',
   'studio.publish.stageUnavailable':
-    '지금은 여기서 장면을 재생할 수 없습니다. 아래 덮개는 여전히 작동합니다.',
+    '지금은 여기서 장면을 재생할 수 없습니다. 아래 커버는 그대로 사용할 수 있습니다.',
   'studio.publish.category': '카테고리',
-  'studio.publish.categoryHint': '최대 2개. 카드에 첫 번째가 표시됩니다.',
+  'studio.publish.categoryHint': '최대 두 개. 카드에는 첫 번째가 표시됩니다.',
   'studio.publish.stillNeeded': '아직 필요한 것:',
   'studio.publish.missing.name': '이름과 @핸들(맨 위)',
   'studio.publish.missing.category': '카테고리',
   'studio.publish.missing.size': '더 작은 장면',
-  'studio.publish.missing.grid': '격자 확인 통과',
+  'studio.publish.missing.grid': '그리드 확인 통과',
   'studio.publish.missing.note': '새로운 점 한 줄',
   'studio.publish.missing.noteFirst': '장면 소개 한 줄',
   'studio.publish.missing.under': '{what}({section})',
   'studio.publish.writingButton': '한 줄을 쓰는 중…',
   'studio.publish.recordingButton': '미리보기를 녹화하는 중…',
-  'studio.publish.gridButton': '격자를 확인하는 중…',
-  'studio.publish.needNote': '먼저 이 버전의 새로운 기능을 말해보세요.',
+  'studio.publish.gridButton': '그리드를 확인하는 중…',
+  'studio.publish.needNote': '먼저 이 버전에서 새로워진 점을 적어 주세요',
   'studio.publish.noteFirst': '이 장면에 대해',
   'studio.publish.notePlaceholderFirst':
     '청취자가 보게 될 한 줄, 예: 베이스에 맞춰 빛이 휩쓰는 등대',
@@ -244,26 +244,27 @@ const studio = {
   'studio.publish.noteNeeded': '필요',
   'studio.publish.noteWriteAi': 'AI로 쓰기',
   'studio.publish.point1':
-    '로그인한 사람은 누구나 장면 갤러리에서 볼 수 있으며 몇 초 동안 시청하면 크레딧을 받을 수 있습니다. 그것은 당신을 위해 무료로 재생됩니다.',
+    '로그인한 사람은 누구나 장면 갤러리에서 보고, 몇 초 동안 재생해 보고, 크레딧으로 받을 수 있습니다. 나에게는 무료로 재생됩니다.',
   'studio.publish.point3':
-    '새로운 사람이 얻을 수 없도록 게시를 취소할 수 있습니다. 이미 가지고 있는 사람은 그것을 유지합니다.',
+    '게시를 취소하면 새로 받을 수 없게 됩니다. 이미 가진 사람은 계속 사용합니다.',
   'studio.publish.point3Update':
-    '추가한 회원은 업데이트를 볼 수 있으며, 이를 누를 때까지 이전 버전을 유지합니다.',
+    '이 장면을 추가한 회원에게는 ‘업데이트’가 표시되며, 누르기 전까지는 이전 버전을 유지합니다.',
   'studio.publish.read': '약관 읽기',
   'studio.publish.cancel': '취소',
-  'studio.publish.done': '{name}가 갤러리에 있으며 그래프에서 재생 중입니다.',
+  'studio.publish.done':
+    '{name}이(가) 갤러리에 올라갔고 내 그래프에서 재생 중입니다.',
   'studio.publish.updated':
-    '갤러리에는 {name}의 새 버전이 있으며 그래프도 마찬가지입니다.',
+    '갤러리와 내 그래프에 {name}의 새 버전이 적용되었습니다.',
   'studio.publish.noPicture':
-    '사진을 촬영할 수 없습니다. 장면을 재생한 후 다시 시도하세요.',
+    '이미지를 찍을 수 없었습니다. 장면이 재생되게 둔 뒤 다시 시도하세요.',
   'studio.publish.offline':
-    '게시하려면 연결이 필요합니다. 온라인으로 다시 시도해 보세요.',
+    '게시하려면 인터넷 연결이 필요합니다. 연결한 뒤 다시 시도하세요.',
   'studio.publish.rateLimited':
-    '한 시간 동안 게시하는 데 많은 양이 소요됩니다. 나중에 다시 시도하세요.',
+    '한 시간 동안 너무 많이 게시했습니다. 나중에 다시 시도하세요.',
   'studio.publish.tooManyThisMonth':
-    '한 달이 허락하는 한 많은 장면을 보내주셨습니다. 다음 달에 다시 게시할 수 있습니다.',
+    '이번 달에 보낼 수 있는 장면을 모두 보냈습니다. 다음 달에 다시 게시할 수 있습니다.',
   'studio.publish.tooManyScenes':
-    '갤러리에 {count} 장면이 있거나 검토 대기 중입니다. 회원 한 명이 가질 수 있는 최대 장면입니다. 새 장면을 게시하려면 장면에서 게시를 취소하세요.',
+    '갤러리에 있거나 검토를 기다리는 장면이 {count}개로, 회원 한 명이 가질 수 있는 최대치입니다. 새 장면을 게시하려면 ‘내 장면’에서 하나를 게시 취소하세요.',
   'studio.publish.signedOut': '장면을 게시하려면 로그인하세요.',
   'studio.publish.size': '패키지 크기',
   'studio.publish.sizeOf': '{size} / {limit}',
@@ -272,10 +273,10 @@ const studio = {
   'studio.publish.sizeCode': '코드 및 설정',
   'studio.publish.tooLarge':
     '이 장면은 게시할 수 있는 최대 크기인 {limit}를 넘습니다. 아트워크를 줄이거나(이미지 수를 줄이거나 더 작게) AI에게 가볍게 만들어 달라고 요청하세요.',
-  'studio.publish.grid': '격자와 눈금',
+  'studio.publish.grid': '그리드와 눈금',
   'studio.publish.gridChecking': '확인 중 {done}/{total}',
-  'studio.publish.gridPassed': '격자에 맞음',
-  'studio.publish.gridFailed': '격자에서 벗어남',
+  'studio.publish.gridPassed': '그리드에 맞음',
+  'studio.publish.gridFailed': '그리드에서 벗어남',
   'studio.publish.gridStopped': '중지됨',
   'studio.publish.gridUnchecked': '확인 안 됨',
   'studio.publish.gridCheckingLine':
@@ -293,12 +294,12 @@ const studio = {
   'studio.publish.gridShiftedDown':
     '모든 톤이 제 선보다 {octaves}옥타브 왼쪽, 저음 쪽에 놓입니다.',
   'studio.publish.gridStretchedWide':
-    '톤 사이가 격자 선보다 넓습니다. 장면이 소리를 그래프보다 넓게 펼쳐 그립니다.',
+    '톤 사이가 그리드 선보다 넓습니다. 장면이 소리를 그래프보다 넓게 펼쳐 그립니다.',
   'studio.publish.gridStretchedNarrow':
-    '톤 사이가 격자 선보다 좁습니다. 장면이 소리를 그래프보다 좁게 몰아 그립니다.',
-  'studio.publish.gridUneven': '일부 톤이 제 선에서 벗어나 있습니다.',
+    '톤 사이가 그리드 선보다 좁습니다. 장면이 소리를 그래프보다 좁게 몰아 그립니다.',
+  'studio.publish.gridUneven': '일부 음이 제 선에서 벗어나 있습니다.',
   'studio.publish.gridCheckingHeights': '높이 확인 중 {done}/{total}',
-  'studio.publish.gridCheckingSlope': '경사 적용 확인 중 {done}/{total}',
+  'studio.publish.gridCheckingSlope': '기울기 적용 확인 중 {done}/{total}',
   'studio.publish.gridHeightsFlat':
     '음악이 나와도 아무것도 올라오지 않습니다. 그래프 장면은 각 레벨을 그래프 옆 dB 눈금을 따라 그립니다. 맨 위 선이 0 dB, 바닥이 −40 dB입니다.',
   'studio.publish.gridHeightsLow':
@@ -328,23 +329,23 @@ const studio = {
   'studio.publish.gridAskChat': '채팅에 고쳐 달라고 하기',
   'studio.publish.gridChatWorking': '채팅이 작업 중…',
   'studio.publish.gridRequest':
-    '게시가 멈춰 있어. 이 그래프 장면이 EQ 격자나 dB 눈금에서 벗어나 있어. {problem} ({where}) check_grid를 실행하고, 알려 주는 문제를 고친 다음, 통과할 때까지 check_grid를 다시 실행해 줘.',
+    '게시가 멈춰 있어. 이 그래프 장면이 EQ 그리드나 dB 눈금에서 벗어나 있어. {problem} ({where}) check_grid를 실행하고, 알려 주는 문제를 고친 다음, 통과할 때까지 check_grid를 다시 실행해 줘.',
   'studio.publish.noReceipt':
     '서버가 장면을 받았다고 확인하지 않아 보낸 것으로 처리되지 않았습니다. 잠시 후 다시 시도하세요.',
   'studio.publish.failedSaid': '{sentence} 서버 응답: {said}',
   'studio.publish.failed': '장면을 게시할 수 없습니다. 다시 시도해 보세요.',
   'studio.publish.officialCopy':
-    '이 장면의 대부분은 FluidEQ의 장면 중 하나입니다. 그들로부터 아이디어를 얻고, 게시하기 전에 장면을 자신만의 것으로 만드십시오.',
+    '이 장면은 대부분 FluidEQ의 장면과 같습니다. 아이디어는 얼마든지 가져와도 되지만, 게시하기 전에 나만의 장면으로 만드세요.',
   'studio.publish.outdated':
-    '약관에 최신 버전이 있습니다. 읽고 게시하려면 FluidEQ를 업데이트하세요.',
+    '약관이 새 버전으로 바뀌었습니다. FluidEQ를 업데이트해 읽어 본 뒤 게시하세요.',
   'studio.publish.versionTaken':
-    '이 장면은 얼마 전 또 공개됐습니다. 한 번 더 시도하면 다음 버전으로 출시됩니다.',
+    '이 장면은 방금 다시 게시되었습니다. 한 번 더 시도하면 다음 버전으로 게시됩니다.',
   'studio.publish.packDiffers':
     '아무것도 게시되지 않았습니다. 갤러리가 이 장면을 여기서 재생되는 것과 다르게 읽었습니다. FluidEQ를 업데이트한 뒤 다시 게시해 주세요. 또 발생하면 버그 보고서를 보내 주세요.',
   'studio.publish.takenDown':
-    'FluidEQ가 이 장면을 갤러리에서 내려왔으므로 새 버전을 사용할 수 없습니다. FluidEQ가 복원하는 경우에만 원래대로 돌아올 수 있습니다.',
+    'FluidEQ가 이 장면을 갤러리에서 내렸으므로 새 버전을 올릴 수 없습니다. FluidEQ가 복원하는 경우에만 원래대로 돌아옵니다.',
   'studio.publish.deleted':
-    'FluidEQ가 이 장면을 갤러리에서 완전히 삭제했으므로 다시 게시할 수 없습니다.',
+    'FluidEQ가 이 장면을 갤러리에서 영구 삭제했으므로 다시 게시할 수 없습니다.',
   'studio.publish.blockedAccount':
     '{date}까지 장면을 게시하거나 내보낼 수 없습니다.',
   'studio.publish.identityRequired':
@@ -353,38 +354,38 @@ const studio = {
     '{date}까지 이 장면을 게시하거나 내보낼 수 없습니다.',
   'studio.picture.files': '사진',
   'studio.picture.missing':
-    '장면은 귀하의 사진을 사용하며 폴더에는 아직 사진이 없습니다.',
+    '이 장면은 내 사진을 사용하는데, 폴더에 아직 사진이 없습니다.',
   'studio.picture.hint':
-    '아래 장면의 그림에서 선택하세요. 어떤 사진이라도 작동합니다.',
-  'studio.picture.title': '현장 사진',
+    '아래 ‘장면의 사진’에서 선택하세요. 어떤 사진이든 됩니다.',
+  'studio.picture.title': '장면의 사진',
   'studio.picture.lead':
-    '장면은 이것을 요구합니다. 각각의 사진을 선택하면 FluidEQ가 그 사진에 맞습니다.',
+    '이 장면에 필요한 사진입니다. 각각 아무 사진이나 고르면 FluidEQ가 맞춰 넣습니다.',
   'studio.picture.pick': '사진을 선택하세요…',
   'studio.picture.replace': '변경…',
   'studio.picture.empty': '아직 사진이 없습니다',
   'studio.picture.size': '{width} × {height}',
   'studio.picture.unnamed': '사진 {number}',
   'studio.picture.saving': '사진을 저장하는 중…',
-  'studio.picture.saved': '귀하의 사진이 현장에 있습니다.',
+  'studio.picture.saved': '사진을 장면에 넣었습니다.',
   'studio.picture.noSlot': '이 장면은 사진을 사용하지 않습니다.',
   'studio.picture.askTitle': '채팅에서 요청하세요',
   'studio.picture.askExample':
     '“무대 뒤에 밤하늘 사진을.” 채팅이 사진을 만들어 장면에 넣으면 여기에 나타나고, 내 사진으로 바꿀 수도 있습니다.',
   'studio.picture.badSlot':
-    'pack.json은 FluidEQ가 만들 수 없는 사진을 요청합니다. AI에게 일반 파일 이름과 최대 4096 × 2048 크기를 요청하세요.',
+    'pack.json이 FluidEQ가 만들 수 없는 사진을 요구합니다. AI에게 단순한 파일 이름과 최대 4096 × 2048 크기로 해 달라고 요청하세요.',
   'studio.picture.tooLarge':
-    '해당 파일은 40MB를 초과합니다. 더 작은 사진을 선택하세요.',
+    '파일이 40 MB를 넘습니다. 더 작은 사진을 선택하세요.',
   'studio.picture.unreadable':
-    'FluidEQ가 해당 사진을 읽을 수 없습니다. JPG 또는 PNG를 사용해 보세요.',
+    'FluidEQ가 이 사진을 읽을 수 없었습니다. JPG나 PNG를 사용해 보세요.',
   'studio.picture.failed':
-    '사진을 프로젝트 폴더에 저장할 수 없습니다. 다시 시도해 보세요.',
+    '사진을 프로젝트 폴더에 저장할 수 없었습니다. 다시 시도하세요.',
   'studio.notice.copyFailed':
-    '클립보드를 사용할 수 없습니다. 아래에서 프롬프트가 선택되었습니다. Ctrl+C를 누릅니다.',
+    '클립보드를 사용할 수 없습니다. 아래에 프롬프트가 선택되어 있으니 Ctrl+C를 누르세요.',
   'studio.notice.added':
-    '{name}는 귀하의 외모에 있으며 Made by you 아래에 있습니다.',
+    '{name}이(가) 내 스타일의 ‘내가 만든’에 추가되었습니다.',
   'studio.notice.updated':
-    '{name}가 Made by you 아래의 스타일에서 업데이트됩니다.',
-  'studio.notice.addFailed': '이 버전은 재생 후 추가할 수 있습니다.',
+    '내 스타일의 ‘내가 만든’에 있는 {name}을(를) 업데이트했습니다.',
+  'studio.notice.addFailed': '이 버전은 재생되어야 추가할 수 있습니다.',
   'studio.unfit.lead': '이 장면은 아직 재생되지 않습니다. {reason}',
   'studio.unfit.show': '문제 보기',
   'studio.unfit.noDaylight': '일광 컨트롤이 없습니다.',
@@ -396,86 +397,86 @@ const studio = {
   'studio.unfit.heavy': '이 컴퓨터에는 너무 무겁습니다.',
   'studio.unfit.unavailable': '이 컴퓨터에서는 그릴 수 없습니다.',
   'studio.unfit.file': '고쳐야 할 곳: {file}.',
-  'studio.notice.signedOut': '이 장면을 저장하려면 로그인하세요.',
+  'studio.notice.signedOut': '이 장면을 내 스타일에 저장하려면 로그인하세요.',
   'studio.notice.saveFailed': '이 버전을 저장하지 못했습니다. 다시 시도하세요.',
   'studio.notice.exported':
-    '{file}가 준비되었습니다. 누구에게 보내든 FluidEQ에서 열 수 있습니다.',
-  'studio.share.title': '당신이 만든 장면을 공유하세요',
+    '{file} 파일이 준비되었습니다. 받은 사람은 누구나 FluidEQ에서 열 수 있습니다.',
+  'studio.share.title': '내가 만든 장면 공유하기',
   'studio.share.lead':
-    '당신의 장면은 당신의 것으로 남습니다. 하나를 내보내면 다른 구성원이 해당 항목을 열 수 있으며, 소유한 후에는 해당 항목을 재생할 수 있습니다.',
+    '내 장면은 계속 내 것입니다. 내보내면 다른 회원이 열어 볼 수 있으며, 장면을 소유해야 재생할 수 있습니다.',
   'studio.share.point1':
-    '파일을 제공한 사람은 장면을 소유한 후에만 해당 장면을 재생하고 게시된 후에 크레딧을 제공합니다. 그들은 그것을 팔 수 없습니다.',
+    '파일을 받은 사람은 장면이 게시된 뒤 크레딧으로 소유해야만 재생할 수 있습니다. 다시 팔 수는 없습니다.',
   'studio.share.point3':
-    '주석은 셰이더에서 제거되고 표시 이름은 장면과 함께 사용됩니다.',
+    '셰이더의 주석은 제거되며, 장면에 내 표시 이름이 함께 들어갑니다.',
   'studio.share.read': '약관 읽기',
-  'studio.share.cancel': '지금은 아님',
+  'studio.share.cancel': '나중에',
   'studio.share.agree': '동의하고 내보내기',
   'studio.share.running': '내보내는 중…',
   'studio.export.offline':
-    '내보내려면 연결이 필요합니다. 온라인으로 다시 시도해 보세요.',
+    '내보내려면 인터넷 연결이 필요합니다. 연결한 뒤 다시 시도하세요.',
   'studio.export.rateLimited':
-    '한 시간 동안 많은 양의 수출이 이루어졌습니다. 나중에 다시 시도하세요.',
+    '한 시간 동안 너무 많이 내보냈습니다. 나중에 다시 시도하세요.',
   'studio.export.refused':
-    'FluidEQ는 이 버전을 승인할 수 없습니다. 표시되는 내용을 수정하고 저장하세요.',
+    'FluidEQ가 이 버전을 받을 수 없었습니다. 표시된 문제를 고치고 저장하세요.',
   'studio.export.signedOut': '장면을 내보내려면 로그인하세요.',
   'studio.export.failed': '장면을 내보낼 수 없습니다. 다시 시도해 보세요.',
   'studio.export.officialCopy':
-    '이 장면의 대부분은 FluidEQ의 장면 중 하나입니다. 여기에서 아이디어를 얻고 내보내기 전에 장면을 자신만의 것으로 만드세요.',
-  'studio.inspect.title': 'FluidEQ 장면, 내부 살펴보기',
+    '이 장면은 대부분 FluidEQ의 장면과 같습니다. 아이디어는 얼마든지 가져와도 되지만, 내보내기 전에 나만의 장면으로 만드세요.',
+  'studio.inspect.title': '들여다볼 수 있는 FluidEQ 장면',
   'studio.inspect.body':
-    '어떻게 만들어지는지 확인하고 자신만의 장면에 대한 아이디어를 얻어보세요. 여기에서 원하는 대로 변경해 보세요. 스타일에 추가하거나 게시하거나 내보낼 수 없습니다.',
+    '어떻게 만들었는지 보고 내 장면의 아이디어를 얻으세요. 여기서는 무엇이든 바꿔 볼 수 있지만, 내 스타일에 추가하거나 게시하거나 내보낼 수는 없습니다.',
   'studio.inspect.locked':
-    '내부를 보기 위해 열어본 FluidEQ 장면입니다. 스타일에 추가하거나 게시하거나 내보낼 수 없습니다.',
-  'studio.memberCopy.title': '{maker} 님의 장면, 안을 보기 위한',
-  'studio.memberCopy.titleNoName': '안을 보기 위한 멤버의 장면',
+    '들여다보기 위해 연 FluidEQ 장면입니다. 내 스타일에 추가하거나 게시하거나 내보낼 수 없습니다.',
+  'studio.memberCopy.title': '{maker} 님의 장면, 들여다보기용',
+  'studio.memberCopy.titleNoName': '회원의 장면, 들여다보기용',
   'studio.memberCopy.body':
     '버전 {version}의 내 사본으로, 읽고 변경을 시험해 볼 수 있습니다. 갤러리의 장면은 절대 바뀌지 않으며, 이 사본은 내 룩에 추가하거나 게시하거나 내보낼 수 없습니다.',
   'studio.export.banned': '이 계정은 더 이상 장면을 공유할 수 없습니다.',
   'studio.export.outdated':
-    '약관에 최신 버전이 있습니다. 읽고 내보내려면 FluidEQ를 업데이트하세요.',
-  'studio.import.done': '{author}의 {name}가 당신의 모습에 있습니다.',
-  'studio.import.doneAnonymous': '{name}가 당신의 모습에 있습니다.',
+    '약관이 새 버전으로 바뀌었습니다. FluidEQ를 업데이트해 읽어 본 뒤 내보내세요.',
+  'studio.import.done': '{author} 님의 {name}이(가) 내 스타일에 있습니다.',
+  'studio.import.doneAnonymous': '{name}이(가) 내 스타일에 있습니다.',
   'studio.import.own':
-    '{name}는 당신의 것입니다. 당신의 모습으로 돌아왔습니다.',
+    '{name}은(는) 내가 만든 장면이며, 다시 내 스타일에 들어왔습니다.',
   'studio.import.ownRestored':
-    '{name}는 당신의 것입니다. 다시 예전 모습으로 돌아왔습니다. 여기를 열어 계속 작업하세요.',
+    '{name}은(는) 내가 만든 장면입니다. 내 스타일에 다시 들어왔고, 여기서 열려 있으니 이어서 작업하세요.',
   'studio.import.unreadable': '해당 파일은 FluidEQ 장면이 아닙니다.',
   'studio.import.signedOut': '장면 파일을 열려면 로그인하세요.',
   'studio.new.signedOut': '프로젝트를 시작하려면 로그인하세요.',
   'studio.import.changed':
-    '해당 파일은 내보낸 후 변경되었으므로 FluidEQ는 해당 파일을 재생하지 않습니다.',
+    '내보낸 뒤에 파일이 변경되어 FluidEQ에서 재생하지 않습니다.',
   'studio.import.blocked': '그 장면은 더 이상 사용할 수 없습니다.',
   'studio.idea.line.label': '빛나는 선',
   'studio.idea.line.text':
-    '스튜디오 장비처럼 정밀한 스펙트럼 분석기: 그래프의 실제 주파수 위로 빛나는 선 하나가 지나가고, 모든 주파수가 격자의 자기 선 바로 위, 그래프 옆 dB 눈금의 제 높이에 있으며, 그래프 전체를 끝에서 끝까지 가로지릅니다. 선 아래에는 부드러운 채움이 음악에 맞춰 숨 쉬고, 조금 더 어두운 두 번째 선이 방금 음악이 지나간 자리에 남으며, 모든 것이 윤이 나는 검은 바닥에 비칩니다. 선은 저음의 파랑에서 고음의 금빛으로 따뜻해집니다. 무음일 때는 평평하고 고요하게 쉽니다. 빛, 부드러움, 선 두께 슬라이더.',
+    '스튜디오 장비처럼 정밀한 스펙트럼 분석기: 그래프의 실제 주파수 위로 빛나는 선 하나가 지나가고, 모든 주파수가 그리드의 자기 선 바로 위, 그래프 옆 dB 눈금의 제 높이에 있으며, 그래프 전체를 끝에서 끝까지 가로지릅니다. 선 아래에는 부드러운 채움이 음악에 맞춰 숨 쉬고, 조금 더 어두운 두 번째 선이 방금 음악이 지나간 자리에 남으며, 모든 것이 윤이 나는 검은 바닥에 비칩니다. 선은 저음의 파랑에서 고음의 금빛으로 따뜻해집니다. 무음일 때는 평평하고 고요하게 쉽니다. 빛, 부드러움, 선 두께 슬라이더.',
   'studio.idea.mirror.label': '거울 파형',
   'studio.idea.mirror.text':
-    '스튜디오 편집기 같은 파형: 스펙트럼을 가늘게 빛나는 중심선 위아래로 비친 파형으로 그리고, 모든 주파수가 격자의 자기 선 위에, 위쪽 절반은 dB 눈금의 제 레벨에, 아래쪽 절반은 그 반사로, 그래프 전체를 끝에서 끝까지 그립니다. 저음의 깊은 보라가 고음에서 얼음 같은 파랑으로 바뀌고, 물마루에는 부드러운 빛이 흐릅니다. 무음일 때는 가늘고 고요한 선 하나로 남습니다. 빛, 부드러움, 반사 깊이 슬라이더.',
+    '스튜디오 편집기 같은 파형: 스펙트럼을 가늘게 빛나는 중심선 위아래로 비친 파형으로 그리고, 모든 주파수가 그리드의 자기 선 위에, 위쪽 절반은 dB 눈금의 제 레벨에, 아래쪽 절반은 그 반사로, 그래프 전체를 끝에서 끝까지 그립니다. 저음의 깊은 보라가 고음에서 얼음 같은 파랑으로 바뀌고, 물마루에는 부드러운 빛이 흐릅니다. 무음일 때는 가늘고 고요한 선 하나로 남습니다. 빛, 부드러움, 반사 깊이 슬라이더.',
   'studio.idea.peaks.label': '피크 막대',
   'studio.idea.peaks.text':
-    '3분의 1 옥타브 너비의 막대가 각각 그래프 격자에서 자기 주파수 바로 위에 서서 dB 눈금이 말하는 높이까지 오르고, 위에는 밝은 캡이 잠시 꼭대기에 머물렀다가 천천히 내려옵니다. 줄은 그래프 전체를 끝에서 끝까지 이어지고, 그것을 비추는 어둡고 윤이 나는 바닥 위에 섭니다. 저음의 분홍에서 금빛을 지나 고음의 청록까지. 무음일 때는 막대가 캡을 얹은 짧은 그루터기로 쉽니다. 막대 너비, 피크 홀드, 빛 슬라이더.',
+    '3분의 1 옥타브 너비의 막대가 각각 그래프 그리드에서 자기 주파수 바로 위에 서서 dB 눈금이 말하는 높이까지 오르고, 위에는 밝은 캡이 잠시 꼭대기에 머물렀다가 천천히 내려옵니다. 줄은 그래프 전체를 끝에서 끝까지 이어지고, 그것을 비추는 어둡고 윤이 나는 바닥 위에 섭니다. 저음의 분홍에서 금빛을 지나 고음의 청록까지. 무음일 때는 막대가 캡을 얹은 짧은 그루터기로 쉽니다. 막대 너비, 피크 홀드, 빛 슬라이더.',
   'studio.idea.led.label': 'LED 미터',
   'studio.idea.led.text':
-    '그래프 위의 진짜 LED 레벨 미터: 3분의 1 옥타브마다 작은 불빛 세그먼트 기둥이 하나씩, 각각 격자의 자기 주파수 위에서 dB 눈금상의 음악 레벨까지 켜지고, 아래는 초록, 위는 호박색, 0 dB 근처는 빨강이며, 꺼진 세그먼트도 희미하게 보입니다. 기둥은 그래프 전체를 끝에서 끝까지 늘어서고, 피크 세그먼트가 잠깐 꼭대기에 머물렀다가 떨어집니다. 무음일 때는 꺼진 세그먼트만 보입니다. 세그먼트 크기, 피크 홀드, 밝기 슬라이더.',
+    '그래프 위의 진짜 LED 레벨 미터: 3분의 1 옥타브마다 작은 불빛 세그먼트 기둥이 하나씩, 각각 그리드의 자기 주파수 위에서 dB 눈금상의 음악 레벨까지 켜지고, 아래는 초록, 위는 호박색, 0 dB 근처는 빨강이며, 꺼진 세그먼트도 희미하게 보입니다. 기둥은 그래프 전체를 끝에서 끝까지 늘어서고, 피크 세그먼트가 잠깐 꼭대기에 머물렀다가 떨어집니다. 무음일 때는 꺼진 세그먼트만 보입니다. 세그먼트 크기, 피크 홀드, 밝기 슬라이더.',
   'studio.idea.scope.label': '오실로스코프',
   'studio.idea.scope.text':
-    '스펙트럼의 오실로스코프 궤적: 그래프의 실제 주파수 위로 형광 초록의 가는 빔이 지나가고, 각각 격자의 자기 선 위, dB 눈금의 제 높이에서 그래프 전체를 끝에서 끝까지 가로지르며, 방금 음악이 지나간 자리에 사라져 가는 잔광을 남깁니다. 빔 주위의 부드러운 번짐과 깊은 검은 화면의 희미한 주사선. 무음일 때는 빔이 평평하고 고요하게 쉽니다. 빔 두께, 잔광, 빛 슬라이더.',
+    '스펙트럼의 오실로스코프 궤적: 그래프의 실제 주파수 위로 형광 초록의 가는 빔이 지나가고, 각각 그리드의 자기 선 위, dB 눈금의 제 높이에서 그래프 전체를 끝에서 끝까지 가로지르며, 방금 음악이 지나간 자리에 사라져 가는 잔광을 남깁니다. 빔 주위의 부드러운 번짐과 깊은 검은 화면의 희미한 주사선. 무음일 때는 빔이 평평하고 고요하게 쉽니다. 빔 두께, 잔광, 빛 슬라이더.',
   'studio.idea.fill.label': '부드러운 스펙트럼',
   'studio.idea.fill.text':
-    '부드럽게 채워진 모양의 스펙트럼: 매끈하고 둥근 몸체가 그래프 바닥에서 각 주파수의 dB 눈금 레벨까지, 격자의 자기 선 위로 솟아 그래프 전체를 끝에서 끝까지 덮습니다. 꼭대기는 빛나고, 몸체는 위의 선명한 색에서 바닥 근처의 거의 검은색으로 옅어지며, 색은 음악과 함께 천천히 흐릅니다. 무음일 때는 낮고 고요하게 누워 있습니다. 부드러움, 빛, 색 슬라이더.',
+    '부드럽게 채워진 모양의 스펙트럼: 매끈하고 둥근 몸체가 그래프 바닥에서 각 주파수의 dB 눈금 레벨까지, 그리드의 자기 선 위로 솟아 그래프 전체를 끝에서 끝까지 덮습니다. 꼭대기는 빛나고, 몸체는 위의 선명한 색에서 바닥 근처의 거의 검은색으로 옅어지며, 색은 음악과 함께 천천히 흐릅니다. 무음일 때는 낮고 고요하게 누워 있습니다. 부드러움, 빛, 색 슬라이더.',
   'studio.idea.city.label': '네온 스카이라인',
   'studio.idea.city.text':
-    '비 갠 밤, 네온 도시의 스카이라인. 빌딩들이 내 스펙트럼입니다: 각각 그래프 격자에서 자기 주파수 위에 서서 dB 눈금이 말하는 높이까지 오르고, 스카이라인은 그래프 전체를 끝에서 끝까지 이어집니다. 창문은 중음에 맞춰 깜박이고, 옥상 신호등은 비트에 맞춰 점멸하며, 젖은 거리가 모든 것을 비춥니다. 무음일 때는 빌딩들이 어둡고 낮게 쉽니다. 비, 창문, 네온 빛 슬라이더.',
+    '비 갠 밤, 네온 도시의 스카이라인. 빌딩들이 내 스펙트럼입니다: 각각 그래프 그리드에서 자기 주파수 위에 서서 dB 눈금이 말하는 높이까지 오르고, 스카이라인은 그래프 전체를 끝에서 끝까지 이어집니다. 창문은 중음에 맞춰 깜박이고, 옥상 신호등은 비트에 맞춰 점멸하며, 젖은 거리가 모든 것을 비춥니다. 무음일 때는 빌딩들이 어둡고 낮게 쉽니다. 비, 창문, 네온 빛 슬라이더.',
 
   'studio.change.bass.label': '저음에 더 큰 펀치',
   'studio.change.bass.text':
-    '장면이 저음에 더 반응하게 해 주세요. 킥과 베이스 음이 빛, 광채, 맥동으로 더 세게 때려 저역이 잘 느껴지게, 하지만 무엇도 격자 선이나 dB 눈금의 높이에서 들어 올리지 말고요.',
+    '장면이 저음에 더 반응하게 해 주세요. 킥과 베이스 음이 빛, 광채, 맥동으로 더 세게 때려 저역이 잘 느껴지게, 하지만 무엇도 그리드 선이나 dB 눈금의 높이에서 들어 올리지 말고요.',
   'studio.change.peaks.label': '머무는 피크',
   'studio.change.peaks.text':
-    '머무는 피크를 추가해 주세요. 모든 주파수에서 음악 위에 밝은 표시가 가장 높은 곳에 잠시 머물렀다가 천천히 내려오고, 각각 격자의 자기 선 위, dB 눈금에 맞게요.',
+    '머무는 피크를 추가해 주세요. 모든 주파수에서 음악 위에 밝은 표시가 가장 높은 곳에 잠시 머물렀다가 천천히 내려오고, 각각 그리드의 자기 선 위, dB 눈금에 맞게요.',
   'studio.change.smooth.label': '더 부드러운 선',
   'studio.change.smooth.text':
-    '선과 꼭대기를 더 부드럽게 해 주세요. 스펙트럼을 곡선으로 읽고 옥타브의 일부 폭으로 다듬어 떨리지 않고 흐르게, 어떤 주파수도 격자 선에서 옮기지 말고요.',
+    '선과 꼭대기를 더 부드럽게 해 주세요. 스펙트럼을 곡선으로 읽고 옥타브의 일부 폭으로 다듬어 떨리지 않고 흐르게, 어떤 주파수도 그리드 선에서 옮기지 말고요.',
   'studio.change.glow.label': '큰 소리에 빛',
   'studio.change.glow.text':
     '큰 순간에 빛을 더해 주세요. 음악의 가장 큰 부분이 빛으로 피어났다가 다시 차분해지게, 빛은 꼭대기보다 은은하게 해서 dB 눈금이 여전히 읽을 수 있게, 깜박임은 없이요.',
@@ -490,28 +491,29 @@ const studio = {
     '보기 메뉴의 모든 범위에서 장면이 그래프 양쪽 끝까지 닿게 해 주세요. 가장 넓은 범위에서 그래프는 10 Hz에서 30 kHz까지, 스펙트럼의 20 Hz와 20 kHz 바깥까지 갑니다. 선과 그 몸체와 바닥을 패널 가장자리까지 이어 빈 띠를 절대 남기지 말고, 그다음 check_grid를 통과할 때까지 실행해 주세요.',
   'studio.prompt.label': 'AI 프롬프트',
   'studio.hears.level': '전반적인 음량',
-  'studio.hears.beat': '모든 비트의 맥박',
+  'studio.hears.beat': '모든 비트마다 한 번씩 오는 펄스',
   'studio.hears.bass': '베이스 라인과 킥 드럼',
-  'studio.hears.mid': '보이스와 코드',
-  'studio.hears.treble': '하이햇과 공기',
-  'studio.hears.voice': '노래하는 목소리: 얼마나 개방적이며 음표는',
+  'studio.hears.mid': '목소리와 화음',
+  'studio.hears.treble': '하이햇과 에어',
+  'studio.hears.voice': '노래하는 목소리: 입을 얼마나 벌렸는지와 음높이',
   'studio.hears.spectrum':
     '10 Hz부터 측정된 곳까지의 모든 주파수입니다. 빗금은 아무것도 측정되지 않은 곳입니다.',
-  'studio.hears.accent': '몇 초마다 드물게 일어나는 큰 순간',
-  'studio.hears.balance': '음악이 왼쪽이나 오른쪽으로 기울어지는 곳',
-  'studio.hears.width': '스테레오의 폭은 얼마나 됩니까?',
-  'studio.hears.tempo': '음악의 시계: 마디의 네 박자, 그 박자, BPM의 템포',
+  'studio.hears.accent': '몇 초에 한 번 오는 드문 큰 순간',
+  'studio.hears.balance': '음악이 왼쪽과 오른쪽 중 어디로 쏠리는지',
+  'studio.hears.width': '스테레오가 얼마나 넓은지',
+  'studio.hears.tempo':
+    '음악의 시계: 마디의 네 박자, 지금 몇 번째 박자인지, 그리고 BPM으로 나타낸 템포',
   'studio.hears.sure':
-    '시계가 박자에 얼마나 확실한지; 춤을 추면 떨어지면서 진정된다',
-  'studio.hears.kick': '킥 드럼, 히트할 때마다',
-  'studio.hears.snare': '스네어와 박수, 히트할 때마다',
-  'studio.hears.hats': '히트할 때마다 하이햇과 심벌즈',
+    '시계가 비트를 얼마나 확신하는지. 낮아지면 춤추는 움직임이 차분해집니다',
+  'studio.hears.kick': '킥 드럼, 칠 때마다',
+  'studio.hears.snare': '스네어와 클랩, 칠 때마다',
+  'studio.hears.hats': '하이햇과 심벌, 칠 때마다',
   'studio.hears.momentum':
-    '음악이 회전하는 바퀴: 킥과 시끄러운 부분이 속도를 높이다가 저절로 느려집니다.',
+    '음악이 돌리는 바퀴: 킥과 큰 소리에 빨라지고, 저절로 느려집니다',
   'studio.hears.intensity': '노래의 이 부분이 얼마나 강렬한지',
-  'studio.hears.build': '무언가를 향해 나아가는 노래',
+  'studio.hears.build': '무언가를 향해 고조되는 노래',
   'studio.hears.drop':
-    '낙하 착륙; 숫자는 숫자를 계산하므로 각각 다르게 보일 수 있습니다.',
+    '드롭이 터지는 순간. 숫자로 세므로 매번 다르게 보이게 할 수 있습니다',
   'studio.status.problem':
     '최근 저장본이 재생되지 않습니다. 무대에서는 마지막으로 작동한 저장본을 유지합니다.',
   'studio.status.waiting':
@@ -541,14 +543,14 @@ const studio = {
   'studio.line.inspect': '이 장면의 버전 {version}.',
   'studio.line.seeWhy': '이유 보기',
   'studio.line.seeSuggestion': '제안 보기',
-  'studio.line.inLooks': '내 외모에 있음',
-  'studio.line.looksOlder': '내 외모에 이전 사본이 있습니다',
+  'studio.line.inLooks': '내 스타일에 있음',
+  'studio.line.looksOlder': '내 스타일에 이전 사본이 있음',
   'studio.version.group': '버전',
-  'studio.version.looksCurrent': '당신의 외모에는 바로 이 장면이 있습니다.',
+  'studio.version.looksCurrent': '내 스타일에 바로 이 장면이 있습니다.',
   'studio.version.looksBehind':
-    '귀하의 외모에는 {version} 버전의 이전 저장 버전이 있습니다. 내 외모에 추가하면 최신 정보를 얻을 수 있습니다.',
+    '내 스타일에 버전 {version}의 이전 저장본이 있습니다. ‘내 스타일에 추가’를 누르면 최신 상태가 됩니다.',
   'studio.empty': '아직 표시할 항목이 없습니다.',
-  'studio.stage.label': '{name}, 라이브로 재생 중',
+  'studio.stage.label': '{name}, 실시간 재생 중',
   'studio.stage.ultraBand': '울트라와이드 그래프',
   'studio.stage.ultraRest': '앱 뒤의 나머지 창',
   'studio.stage.ultraWhole': '전체 화면',
@@ -558,33 +560,33 @@ const studio = {
     'Ctrl + 휠로 확대/축소, Space를 누른 채 드래그해 이동',
   'studio.stage.startTitle': '여기서 장면이 재생됩니다.',
   'studio.stage.startBody':
-    '프로젝트를 시작하면 FluidEQ가 이미 움직이는 장면이 포함된 폴더를 만듭니다. 당신의 AI가 거기에서 그것을 변경합니다.',
+    '프로젝트를 시작하면 FluidEQ가 이미 움직이는 장면이 든 폴더를 만듭니다. 거기서부터 AI가 바꿔 나갑니다.',
   'studio.meters.title': '지금 들리는 것',
   'studio.meters.sound': '소리',
   'studio.meters.rhythm': '리듬',
   'studio.meters.song': '노래',
   'studio.meter.level': '레벨',
   'studio.meter.beat': '비트',
-  'studio.meter.bass': '베이스',
-  'studio.meter.mid': '미드',
+  'studio.meter.bass': '저음',
+  'studio.meter.mid': '중음',
   'studio.meter.treble': '고음',
-  'studio.meter.voice': '음성',
+  'studio.meter.voice': '목소리',
   'studio.meter.voiceNotes': 'C C♯ D D♯ E F F♯ G G♯ A A♯ B',
   'studio.meter.accent': '악센트',
-  'studio.meter.balance': '잔액',
+  'studio.meter.balance': '밸런스',
   'studio.meter.width': '폭',
   'studio.meter.tempo': '템포',
-  'studio.meter.sure': '자신감',
+  'studio.meter.sure': '신뢰도',
   'studio.meter.kick': '킥',
   'studio.meter.snare': '스네어',
-  'studio.meter.hats': '모자',
-  'studio.meter.momentum': '스핀',
+  'studio.meter.hats': '하이햇',
+  'studio.meter.momentum': '회전',
   'studio.meter.intensity': '강도',
-  'studio.meter.build': '빌드',
+  'studio.meter.build': '고조',
   'studio.meter.drop': '드롭',
-  'studio.test.title': '장면 체험 중',
+  'studio.test.title': '장면을 시험하는 중',
   'studio.ship.title': '준비가 되면',
-  'studio.work.label': '현장에서 일하세요',
+  'studio.work.label': '장면 작업하기',
   'studio.work.make': 'AI로 만들기',
   'studio.work.pictures': '사진',
   'studio.work.animations': '애니메이션',
@@ -643,7 +645,7 @@ const studio = {
   'studio.animation.ground.ground': '땅',
   'studio.animation.ground.sky': '하늘',
   'studio.animation.ground.water': '물',
-  'studio.animation.slope': '땅의 경사',
+  'studio.animation.slope': '땅의 기울기',
   'studio.animation.slope.flat': '평지',
   'studio.animation.slope.up': '오르막',
   'studio.animation.slope.down': '내리막',
@@ -722,82 +724,83 @@ const studio = {
   'studio.ship.more': '더보기',
   'studio.signals.title': '오디오 미리보기',
   'studio.signals.hint':
-    '청취자들은 항상 장면이 자신의 음악에 반응하는 것을 봅니다. 테스트 신호는 이 미리보기만 구동합니다. 이는 저장되거나 게시되지 않으며 오디오를 변경하지 않습니다.',
-  'studio.signal.live': '당신의 음악',
-  'studio.signal.silence': '침묵',
-  'studio.signal.bass': '베이스',
-  'studio.signal.mid': '미드',
+    '사용자는 언제나 자기 음악에 반응하는 장면을 봅니다. 테스트 신호는 이 미리보기에만 쓰이며, 저장되거나 게시되지 않고 내 오디오도 바꾸지 않습니다.',
+  'studio.signal.live': '내 음악',
+  'studio.signal.silence': '무음',
+  'studio.signal.bass': '저음',
+  'studio.signal.mid': '중음',
   'studio.signal.treble': '고음',
   'studio.signal.beat': '비트',
   'studio.signal.accent': '악센트',
   'studio.signal.showcase': '시뮬레이션된 믹스',
   'studio.signalHint.live':
-    '이 컴퓨터에서 재생되는 내용은 장면에서 그래프로 들을 수 있습니다.',
+    '이 컴퓨터에서 재생 중인 소리입니다. 그래프에서 장면이 듣게 될 그대로입니다.',
   'studio.signalHint.silence':
-    '전혀 없습니다. 느린 표류만으로 좋은 장면이 여기에 있습니다.',
+    '아무 소리도 없습니다. 좋은 장면은 이때 천천히 흐르기만 하며 쉽니다.',
   'studio.signalHint.bass':
-    '재생되는 것은 베이스뿐입니다. 로우엔드로 움직이는 것을 보여줍니다.',
-  'studio.signalHint.mid': '재생되는 것의 중간 부분만: 음색과 코드입니다.',
-  'studio.signalHint.treble': '연주되는 것의 고음만: 하이햇과 에어입니다.',
-  'studio.signalHint.beat': '118BPM으로 모든 비트를 킥합니다.',
+    '재생 중인 소리의 저음만 남깁니다. 저음에 맞춰 무엇이 움직이는지 보여 줍니다.',
+  'studio.signalHint.mid': '재생 중인 소리의 중음만 남깁니다: 목소리와 화음.',
+  'studio.signalHint.treble':
+    '재생 중인 소리의 고음만 남깁니다: 하이햇과 에어.',
+  'studio.signalHint.beat': '118 BPM으로 비트마다 킥이 울립니다.',
   'studio.signalHint.accent':
-    '7.5초마다 한 번씩 큰 순간이 옵니다. 마치 코러스를 치는 것과 같습니다.',
+    '7.5초마다 한 번, 후렴이 터지는 듯한 큰 순간이 옵니다.',
   'studio.signalHint.showcase':
-    '표지를 찍을 때처럼 모든 채널이 한꺼번에 바빠집니다.',
-  'studio.meters.heard': '연주했다',
-  'studio.meters.got': '장면이 얻는 것',
+    '커버를 찍을 때처럼 모든 채널이 한꺼번에 바쁘게 움직입니다.',
+  'studio.meters.heard': '재생된 소리',
+  'studio.meters.got': '장면이 받는 값',
   'studio.settings.title': '장면 설정',
   'studio.settings.controls': '컨트롤',
   'studio.settings.controlsLead':
-    '이 장면이 가져오는 슬라이더는 코드 이름으로 명명됩니다.',
-  'studio.settings.response': '음악에 어떻게 반응하는가',
+    '이 장면에 들어 있는 슬라이더이며, 코드에 적힌 이름 그대로 표시됩니다.',
+  'studio.settings.response': '음악에 반응하는 방식',
   'studio.settings.responseLead':
-    '듣기 전에 듣는 것을 구부리십시오. 100%와 0에서는 음악을 있는 그대로 듣습니다.',
-  'studio.settings.ambient': '창의 요소',
+    '장면이 듣기 전에 소리를 조절합니다. 100%와 0에서는 음악을 있는 그대로 듣습니다.',
+  'studio.settings.ambient': '창 위의 요소',
   'studio.settings.ambientLead':
-    '이 장면은 대기 모드에서 앱 주변에 추가되는 것입니다.',
-  'studio.settings.ambientOff': '이를 보려면 창 모양을 Ambient로 전환하세요.',
+    '앰비언트 모드에서 이 장면이 앱 주위에 더하는 것입니다.',
+  'studio.settings.ambientOff': '이것을 보려면 창 색상을 앰비언트로 바꾸세요.',
   'studio.settings.sensitivity': '감도',
   'studio.settings.sensitivityHint':
-    '얼마나 강하게 반응하는지. 조용한 트랙에는 더 많고, 큰 트랙에 계속 고정되어 있으면 덜합니다.',
+    '얼마나 강하게 반응할지 정합니다. 조용한 곡에는 높이고, 큰 곡에서 계속 최대에 붙어 있으면 낮추세요.',
   'studio.settings.threshold': '임계값',
   'studio.settings.thresholdHint':
-    '그 아래에서는 아무 소리도 들리지 않으므로 조용한 부분을 통해 쉴 수 있습니다.',
+    '이 값보다 작은 소리는 듣지 않으므로, 조용한 부분에서 쉴 수 있습니다.',
   'studio.settings.attack': '어택',
   'studio.settings.attackHint':
-    '그것이 듣는 것에 얼마나 빨리 상승하는지. 짧은 것은 펀치감 있고, 긴 것은 부풀어 오른다.',
+    '들리는 소리에 맞춰 얼마나 빨리 커지는지 정합니다. 짧으면 즉각 반응하고, 길면 서서히 커집니다.',
   'studio.settings.release': '릴리스',
   'studio.settings.releaseHint':
-    '얼마나 천천히 뒤로 물러나는지. Long은 적중할 때마다 빛을 남깁니다.',
+    '얼마나 천천히 가라앉는지 정합니다. 길면 소리가 날 때마다 잔광이 남습니다.',
   'studio.settings.percent': '{percent}%',
   'studio.settings.ms': '{ms}ms',
   'studio.settings.reset': '재설정',
   'studio.settings.undo': '실행 취소',
   'studio.settings.undoHint': '재설정하기 전의 설정으로 되돌립니다.',
   'studio.settings.resetsToScene':
-    '재설정은 이를 장면의 자체 설정으로 되돌립니다.',
+    '재설정하면 장면 자체의 설정으로 돌아갑니다.',
   'studio.settings.resetsToPublished':
-    '재설정하면 게시한 버전인 {version}로 다시 돌아갑니다.',
+    '재설정하면 게시한 버전 {version}의 설정으로 돌아갑니다.',
   'studio.settings.carries':
-    '손을 놓으면 장면에 저장됩니다. 외모와 갤러리에도 저장됩니다.',
+    '손을 떼면 장면에 저장되며, 내 스타일과 갤러리에도 반영됩니다.',
   'studio.settings.saving': '장면에 저장 중…',
-  'studio.settings.saved': '장면에 저장되었습니다.',
-  'studio.settings.savedLook': '장면과 장면에 대한 모습이 저장됩니다.',
+  'studio.settings.saved': '장면에 저장했습니다.',
+  'studio.settings.savedLook': '장면과 내 스타일의 사본에 저장했습니다.',
   'studio.settings.failed': '설정을 저장할 수 없습니다. 다시 시도해 보세요.',
-  'studio.picture.adjust': '프레임…',
-  'studio.framing.title': '프레임 “{name}”',
+  'studio.picture.adjust': '프레임 맞추기…',
+  'studio.framing.title': '“{name}” 프레임 맞추기',
   'studio.framing.hint':
-    '드래그하여 사진을 이동하세요. 스크롤하거나 슬라이더를 사용하여 확대/축소합니다.',
+    '드래그하면 사진이 움직입니다. 스크롤하거나 슬라이더로 확대·축소하세요.',
   'studio.framing.stage':
-    '{name}가 그 자리에 있습니다. 화살표 키는 사진을 이동하고 플러스 및 마이너스 확대/축소를 수행합니다.',
-  'studio.framing.role': '사진 프레임',
-  'studio.framing.fit': '사진이 어떻게 어울리는지',
-  'studio.framing.cover': '공간을 채우다',
+    '제자리에 놓인 {name}. 화살표 키로 사진을 옮기고, +와 −로 확대·축소합니다.',
+  'studio.framing.role': '사진 프레임 맞추기',
+  'studio.framing.fit': '사진 맞춤 방식',
+  'studio.framing.cover': '공간 채우기',
   'studio.framing.contain': '전체 사진',
   'studio.framing.zoom': '줌',
   'studio.framing.percent': '{percent}%',
-  'studio.framing.reset': '장면에서 알 수 있듯이',
-  'studio.framing.another': '또 다른 사진…',
+  'studio.framing.reset': '장면이 제안하는 대로',
+  'studio.framing.another': '다른 사진…',
   'studio.framing.cancel': '취소',
   'studio.framing.use': '이 사진 사용',
   'studio.framing.saving': '저장 중…',
@@ -818,18 +821,18 @@ const studio = {
   'studio.size.chat': '채팅',
   'studio.size.chatHint': 'AI와의 채팅을 장면 옆에',
   'studio.size.exit': '전체 화면 종료',
-  'studio.wave.title': '그래프의 파동',
+  'studio.wave.title': '그래프의 파형',
   'studio.wave.hint':
-    '장면에 저장되고 함께 게시되므로 떠날 때 열립니다. 이를 사용하는 사람은 누구나 그래프 보기에서 이를 변경하고 다시 넣을 수 있습니다. 극단적인 방법을 시도해 보세요. 낮은 파도 또는 중간으로 올라간 파도입니다.',
-  'studio.tint.label': '이 장면의 FluidEQ',
+    '장면에 저장되고 함께 게시되므로, 내가 맞춰 둔 그대로 열립니다. 사용하는 사람은 그래프의 보기에서 바꾸거나 원래대로 되돌릴 수 있습니다. 낮은 파형이나 가운데까지 올린 파형처럼 극단적인 값도 시험해 보세요.',
+  'studio.tint.label': '이 장면을 적용한 FluidEQ',
   'studio.brightness.hint':
-    '전체 앱의 밝기는 창 색상과 동일한 슬라이더입니다. 모든 장면은 밤 0시부터 하루 종일 100시까지 진행됩니다. 게시하기 전에 양쪽에서 시도해 보세요.',
+    '앱 전체의 밝기이며, 창 색상에 있는 것과 같은 슬라이더입니다. 모든 장면은 0에서 밤, 100에서 한낮이 됩니다. 게시하기 전에 양쪽 끝을 모두 시험해 보세요.',
   'studio.tint.hint':
     '여기에서 작업하는 동안에만 적용되며 그래프의 창 색상은 설정한 대로 유지됩니다. 두 가지 모두 창에 이 장면의 색상을 입히고, 두 번째는 장면의 요소를 창 주위에 띄우기까지 해서 모든 청취자가 느끼는 대로 보고 느낄 수 있습니다.',
   'studio.tint.short': '여기에서 작업하는 동안에만 적용됩니다.',
   'studio.grid.label': '그래프 그리드 표시',
   'studio.grid.hint':
-    '장면 위의 주파수 및 레벨 선과 그래프에서 공간을 차지하므로 파도와 장면의 각 부분이 어디에 도달하는지 측정할 수 있습니다.',
+    '장면 위에 주파수 선과 레벨 선을 그래프에서와 같은 여백으로 표시합니다. 파형과 장면의 각 부분이 어디에 오는지 재 볼 수 있습니다.',
   'studio.scale.label': '주파수 범위와 기울기',
   'studio.scale.hint':
     '그래프가 보여 주는 주파수와 장면이 듣는 스펙트럼의 기울기',
@@ -837,51 +840,50 @@ const studio = {
     '그래프의 보기 메뉴와 같은 설정입니다. 그곳도 함께 바뀝니다.',
   'studio.performance.title': '성능',
   'studio.performance.hint':
-    '그래프와 이 스테이지에 하나의 선택: 그래프 메뉴와 같은 항목입니다.',
+    '그래프와 이 무대에 하나의 선택: 그래프 메뉴와 같은 항목입니다.',
   'studio.cost.full': '원활하게 실행',
   'studio.cost.reading': '{ms} ms · {fps} fps · {size}%',
   'studio.cost.readingRate': '{fps}fps · {size}%',
   'studio.cost.scaled': '{percent}% 크기로 그려짐',
-  'studio.cost.heavy': '이 컴퓨터에 사용하기에는 너무 무거움',
+  'studio.cost.heavy': '이 컴퓨터에는 너무 무거움',
   'studio.cost.unavailable': '이 컴퓨터는 지금 장면을 그릴 수 없습니다',
   'studio.file.pack': 'pack.json',
   'studio.file.source': '셰이더',
   'studio.file.artwork': '그림',
-  'studio.file.world': '3D 세계',
+  'studio.file.world': '3D 월드',
   'studio.problem.heading': '이 버전은 아직 재생할 수 없습니다',
-  'studio.problem.line': '{file}, 라인 {line}',
-  'studio.problem.too-large': '셰이더는 256KB를 초과합니다.',
-  'studio.problem.unterminated-comment': '/* 주석은 절대 닫히지 않습니다.',
+  'studio.problem.line': '{file}, {line}번째 줄',
+  'studio.problem.too-large': '셰이더가 256 KB를 넘습니다.',
+  'studio.problem.unterminated-comment': '/* 주석이 닫히지 않았습니다.',
   'studio.problem.preprocessor':
-    '#으로 시작하는 줄은 허용되지 않습니다. #define 대신 const를 사용하세요.',
-  'studio.problem.non-ascii': '주석 외부에는 일반 ASCII 문자만 허용됩니다.',
+    '#으로 시작하는 줄은 쓸 수 없습니다. #define 대신 const를 사용하세요.',
+  'studio.problem.non-ascii': '주석 밖에서는 ASCII 문자만 쓸 수 있습니다.',
   'studio.problem.while':
-    'while 루프는 허용되지 않습니다. 고정 개수의 for 루프를 사용하세요.',
+    'while 루프는 쓸 수 없습니다. 횟수가 정해진 for 루프를 사용하세요.',
   'studio.problem.do':
-    'do 루프는 허용되지 않습니다. 고정 개수의 for 루프를 사용하세요.',
+    'do 루프는 쓸 수 없습니다. 횟수가 정해진 for 루프를 사용하세요.',
   'studio.problem.main':
-    '장면은 main()을 정의하면 안 됩니다. FluidEQ가 씁니다.',
+    '장면에서 main()을 정의하면 안 됩니다. FluidEQ가 작성합니다.',
   'studio.problem.loop-shape':
-    '루프는 하나의 고정 숫자에서 다른 숫자로 계산되어야 합니다.',
-  'studio.problem.loop-bound': '루프는 128회 이상 실행됩니다.',
+    '루프는 정해진 숫자에서 정해진 숫자까지 세어야 합니다.',
+  'studio.problem.loop-bound': '128번 넘게 도는 루프가 있습니다.',
   'studio.problem.loop-assign':
-    '루프는 자체 카운터를 변경하거나 이를 out 또는 inout 매개변수가 있는 함수에 전달합니다. 대신 사본을 전달하세요.',
+    '루프가 자신의 카운터를 바꾸거나, out 또는 inout 매개변수가 있는 함수에 넘깁니다. 대신 사본을 넘기세요.',
   'studio.problem.loop-budget':
-    '루프 내부의 루프와 이들이 호출하는 함수는 픽셀당 너무 많이 실행됩니다. 더 적게 중첩하거나 더 적은 회전을 사용하십시오.',
-  'studio.problem.entry-point': 'vec4 sceneColour(vec2 uv) 기능이 없습니다.',
+    '루프 안의 루프와 그 안에서 호출하는 함수가 픽셀마다 너무 많이 실행됩니다. 중첩을 줄이거나 반복 횟수를 줄이세요.',
+  'studio.problem.entry-point': 'vec4 sceneColour(vec2 uv) 함수가 없습니다.',
   'studio.problem.not-a-pack': 'FluidEQ가 읽을 수 있는 장면이 아닙니다.',
-  'studio.problem.bad-id':
-    'ID는 2~48자의 소문자, 숫자, 대시로 구성되어야 합니다.',
+  'studio.problem.bad-id': 'id는 소문자, 숫자, 하이픈으로 2~48자여야 합니다.',
   'studio.problem.names-missing': '영어 이름이 필요합니다.',
   'studio.problem.name-too-long': '이름이 40자를 초과합니다.',
   'studio.problem.bad-swatch':
-    '견본에는 #00e5cf와 같이 2~4개의 색상이 필요합니다.',
+    'swatch에는 #00e5cf 같은 색상이 2~4개 필요합니다.',
   'studio.problem.bad-artwork':
-    '사진은 pack.json이 제공하는 크기의 WebP가 아닙니다.',
+    '사진이 pack.json에 적힌 크기의 WebP가 아닙니다.',
   'studio.problem.bad-param':
-    'params의 컨트롤에는 a-z, 0-9 및 _의 ID와 영어 이름, 그리고 최대값 아래에 최소값이 필요합니다.',
+    'params의 컨트롤에는 a-z, 0-9, _로 된 id와 영어 이름, 그리고 max보다 작은 min이 필요합니다.',
   'studio.problem.too-many-params':
-    '장면의 매개변수에는 최대 8개의 컨트롤이 있을 수 있습니다.',
+    '장면의 params에는 컨트롤을 최대 8개까지 넣을 수 있습니다.',
   'studio.problem.bad-palette':
     'params의 팔레트에는 a-z, 0-9, _로 된 id, 영어 이름, #ff3030 같은 지점 2~8개가 필요합니다. positions를 쓴다면 지점마다 하나씩 0~1 사이에서 순서대로 적습니다.',
   'studio.problem.too-many-palettes':
@@ -893,9 +895,9 @@ const studio = {
   'studio.problem.bad-show-when':
     'params의 showWhen에는 선택 항목의 id와, 그 컨트롤을 보여 줄 옵션 번호를 적습니다(예: "style": [0, 2]). 선택 항목은 2개까지입니다.',
   'studio.problem.no-daylight':
-    '모든 장면에는 일광 제어(매개변수에 {control})가 필요하며 밤을 0으로, 낮을 100으로 그립니다.',
+    '모든 장면에는 params에 일광 컨트롤 {control}이(가) 있어야 하며, 0에서 밤, 100에서 낮을 그려야 합니다.',
   'studio.problem.bad-ambient':
-    'pack.json의 일부 주변 요소 또는 컨트롤이 생략되었습니다. 모양, 움직임, 색상, 개수 및 각 컨트롤이 움직이는 것을 확인하세요.',
+    'pack.json의 앰비언트 요소나 컨트롤 일부가 제외되었습니다. 모양, 움직임, 색, 개수, 그리고 각 컨트롤이 움직이는 것을 확인하세요.',
   'studio.problem.bad-window-colours':
     'pack.json의 windowColours/windowColourStops에는 surface, accent, glow가 필요하며, 각각 #00e5cf 같은 색이어야 합니다.',
   'studio.windowColours.failed': '색을 저장하지 못했습니다. 다시 시도하세요.',
@@ -909,35 +911,36 @@ const studio = {
   'studio.windowColours.resetHint':
     '이 시간대의 색을 장면을 게시할 때의 색으로 되돌립니다',
   'studio.problem.bad-world':
-    '3D 세계에는 이 버전에서 그릴 수 있는 것이 없습니다. 노드, 재료 및 공식을 확인하십시오.',
+    '이 3D 월드에는 이 버전에서 그릴 수 있는 것이 없습니다. 노드, 머티리얼, 수식을 확인하세요.',
   'studio.problem.bad-model':
-    '3D 모델은 자체 조명, 인스턴스화 또는 압축 없이 모든 버퍼와 이미지를 내부에 전달하는 .glb여야 합니다.',
+    '3D 모델은 모든 버퍼와 이미지를 안에 담은 .glb여야 하며, 조명, 인스턴싱, 자체 압축이 없어야 합니다.',
   'studio.problem.model-too-heavy':
-    '3D 모델에는 총 500,000개 이상의 삼각형 또는 1,600만 개 이상의 픽셀이 포함되어 있습니다.',
+    '3D 모델을 모두 합해 삼각형이 500,000개를 넘거나 이미지가 1,600만 픽셀을 넘습니다.',
   'studio.problem.pack-too-large':
-    '전체 장면은 10MB보다 크며, 이는 장면을 공유할 수 있는 최대 크기입니다. 더 가벼운 모델이나 더 작은 사진을 사용하십시오.',
+    '장면 전체가 10 MB를 넘습니다. 공유할 수 있는 최대 크기입니다. 더 가벼운 모델이나 더 작은 사진을 사용하세요.',
   'studio.problem.bad-json': 'pack.json은 유효한 JSON이 아닙니다.',
-  'studio.problem.missing-file': '장면에 필요한 파일이 누락되었습니다.',
+  'studio.problem.missing-file': '장면에 필요한 파일이 없습니다.',
   'studio.problem.unsafe-path':
-    '파일 이름은 이 폴더에 있는 파일의 일반 이름이어야 합니다.',
-  'studio.problem.file-too-large': '파일이 장면에서 허용하는 것보다 큽니다.',
-  'studio.world.heading': '3D 세계는 그려지지 않고 하늘만 그려졌네요',
-  'studio.world.partial': '3D 세계의 일부가 제외되었습니다.',
+    '파일 이름은 경로 없이 이 폴더에 있는 파일의 이름이어야 합니다.',
+  'studio.problem.file-too-large': '장면에 허용된 크기보다 큰 파일이 있습니다.',
+  'studio.world.heading': '3D 월드는 그려지지 않고 하늘만 그려졌습니다',
+  'studio.world.partial': '3D 월드의 일부가 빠졌습니다',
   'studio.worldNote.engine-missing':
-    'FluidEQ는 여기에서 3D 엔진을 실행할 수 없으므로 하늘이 단독으로 재생됩니다.',
+    '여기서는 FluidEQ의 3D 엔진을 실행할 수 없어 하늘만 재생됩니다.',
   'studio.worldNote.engine-failed':
     '3D 엔진이 오류로 인해 중지되었습니다: {detail}',
   'studio.worldNote.engine-unsupported':
-    '이 컴퓨터의 그래픽은 3D 세계를 장면에 그릴 수 없습니다.',
+    '이 컴퓨터의 그래픽으로는 장면에 3D 월드를 그릴 수 없습니다.',
   'studio.worldNote.material':
-    '머티리얼의 GLSL이 컴파일되지 않았습니다. 그래픽 드라이버는 다음과 같이 말합니다.',
+    '머티리얼의 GLSL이 컴파일되지 않았습니다. 그래픽 드라이버의 메시지:',
   'studio.worldNote.model-refused':
-    '모델 “{model}”는 FluidEQ가 읽을 수 있는 모델이 아니므로 제외되었습니다.',
+    '모델 “{model}”은(는) FluidEQ가 읽을 수 없어 제외했습니다.',
   'studio.worldNote.model-unreadable':
     '모델 “{model}”를 읽을 수 없습니다: {detail}',
-  'studio.compile.heading': '셰이더가 컴파일되지 않았습니다.',
-  'studio.compile.hint': '문제를 수정하고 AI에 오류를 저장하거나 붙여넣으세요.',
-  'studio.compileNote.heading': '이 버전은 Windows에서 느리게 로드됩니다',
+  'studio.compile.heading': '셰이더가 컴파일되지 않았습니다',
+  'studio.compile.hint': '고쳐서 저장하거나, 오류를 AI에 붙여넣으세요.',
+  'studio.compileNote.heading':
+    '이 버전은 Windows에서 불러오는 데 오래 걸립니다',
   'studio.compileNote.repeated-subsystem':
     '“{name}”이(가) {sites}곳의 호출마다 다시 만들어집니다. 필요한 작업을 하나의 루프로 모으고 한 번만 호출하세요.',
   'studio.compileNote.nearest-offers':
@@ -947,10 +950,10 @@ const studio = {
   'studio.compileNote.hint':
     '재생은 됩니다. AI에게 더 빨리 빌드되게 만들어 달라고 요청하세요.',
   'studio.heavy.body':
-    '크기가 8분의 1이 되어도 부드러운 동작을 유지할 수 없어서 FluidEQ는 화면이 정지되기 전에 이를 중지했습니다. 더 적은 수의 루프 단계, 더 적은 수의 텍스처 읽기 또는 더 적은 수의 레이어를 사용해 보십시오.',
+    '크기를 8분의 1로 줄여도 부드럽게 움직이지 않아, 화면이 멈추기 전에 FluidEQ가 중지했습니다. 루프 횟수, 텍스처 읽기, 레이어를 줄여 보세요.',
   'studio.code.title': '코드',
   'studio.code.label': '{file}의 코드',
-  'studio.code.watching': '저장되면 업데이트됩니다.',
+  'studio.code.watching': '저장될 때마다 업데이트됩니다',
   'studio.code.save': '저장',
   'studio.code.saving': '저장 중…',
   'studio.code.undo': '실행 취소',
@@ -972,17 +975,17 @@ const studio = {
   'studio.code.playsDraft': '만들어지는 대로 무대가 초안을 재생합니다',
   'studio.code.notEditable':
     '이 파일은 여기서 바꿀 수 없습니다. 직접 편집기를 쓰거나 AI에게 요청하세요.',
-  'studio.code.failed': '저장할 수 없습니다. 다시 시도해 보세요.',
+  'studio.code.failed': '저장할 수 없었습니다. 다시 시도하세요.',
   'studio.code.changed':
-    '여기에 입력하는 동안 Studio 외부에서 파일이 변경되었습니다.',
-  'studio.code.load': '새 버전을 로드하세요.',
-  'studio.code.keep': '내 수정사항 유지',
+    '여기에 입력하는 동안 스튜디오 밖에서 파일이 변경되었습니다.',
+  'studio.code.load': '새 버전 불러오기',
+  'studio.code.keep': '내 수정 내용 유지',
   'studio.code.missing': '이 프로젝트에는 아직 표시할 장면 파일이 없습니다.',
   'studio.code.showChanges': '변경사항 표시',
   'studio.code.showCode': '코드로 돌아가기',
-  'studio.code.updatedAt': '{time}에서 외부로 변경됨',
-  'studio.code.unchanged': '{count} 변경되지 않은 라인',
-  'studio.code.delta': '{added} 라인 추가됨, {removed} 제거됨',
+  'studio.code.updatedAt': '{time}에 외부에서 변경됨',
+  'studio.code.unchanged': '변경되지 않은 줄 {count}개',
+  'studio.code.delta': '{added}줄 추가, {removed}줄 삭제',
   'studio.code.expandAll': '모두 펼치기',
   'studio.code.collapseAll': '모두 접기',
   'studio.code.lines': '{count}줄',
@@ -1008,50 +1011,50 @@ const studio = {
     '이 파일은 너무 커서 여기에 표시할 수 없습니다({size}).',
   'studio.code.role.scene': '장면',
   'studio.code.role.pack': '세부 정보',
-  'studio.code.role.world': '3D 세계',
+  'studio.code.role.world': '3D 월드',
   'studio.code.role.material': '재질',
   'studio.code.role.animation': '애니메이션',
   'studio.code.role.notes': '메모',
   'studio.publish.pointReview':
-    'FluidEQ는 갤러리에 표시되기 전에 모든 장면을 검토합니다. 승인되면 알려드리겠습니다.',
+    '갤러리에 올라가기 전에 FluidEQ가 모든 장면을 검토합니다. 승인되면 알려 드립니다.',
   'studio.publish.pointReviewUpdate':
-    'FluidEQ는 모든 새 버전도 검토합니다. 장면이 있는 모든 사람은 이 장면이 승인될 때까지 현재 버전을 유지합니다.',
+    '새 버전도 모두 FluidEQ가 검토합니다. 승인될 때까지 이 장면을 가진 사람은 현재 버전을 유지합니다.',
   'studio.publish.pointQuality':
     '장면이 승인되려면 갤러리의 품질 기준을 충족해야 합니다. 승인되지 않아도 내 컴퓨터에서는 계속 재생할 수 있지만, 갤러리에 올라가지 않으며 수익도 생기지 않습니다.',
-  'studio.publish.goReview': '검토를 위해 보내기',
-  'studio.publish.goReviewUpdate': '검토를 위해 업데이트 보내기',
-  'studio.publish.agreeReview': '동의하고 검토를 위해 보냅니다.',
+  'studio.publish.goReview': '검토 요청 보내기',
+  'studio.publish.goReviewUpdate': '업데이트 검토 요청 보내기',
+  'studio.publish.agreeReview': '동의하고 검토 요청 보내기',
   'studio.publish.runningReview': '보내는 중…',
   'studio.publish.submitted':
-    '{name}가 그래프에서 재생 중이며 검토를 위해 전송되었습니다. 승인되면 알려드리겠습니다.',
+    '{name}이(가) 내 그래프에서 재생 중이며 검토를 요청했습니다. 승인되면 알려 드립니다.',
   'studio.publish.submittedUpdate':
-    '{name}의 새 버전이 그래프에서 재생 중이며 검토를 위해 전송되었습니다. 다른 모든 사람은 승인될 때까지 현재 버전을 유지합니다.',
-  'studio.agent.title': 'AI에게 무대를 보여주세요',
+    '{name}의 새 버전이 내 그래프에서 재생 중이며 검토를 요청했습니다. 승인될 때까지 다른 사람은 현재 버전을 유지합니다.',
+  'studio.agent.title': 'AI에게 무대 보여 주기',
   'studio.agent.body':
-    'AI 어시스턴트는 FluidEQ가 그린 장면을 재생하는 그대로 정확하게 보고, 재생할 수 없는 경우 FluidEQ의 자체 이유를 읽어냅니다. 또한 연주하는 노래가 어떻게 움직이는지도 학습하며, 소리 자체나 노래 이름은 학습하지 않습니다. 복사한 프롬프트가 자동으로 연결됩니다. 이 컴퓨터에서만 키와 Studio 프로젝트만 사용할 수 있습니다.',
+    'AI 어시스턴트가 작성 중인 장면을 FluidEQ가 재생하는 그대로 보고, 재생되지 않을 때는 FluidEQ가 알려 주는 이유를 읽습니다. 재생하는 노래가 어떻게 움직이는지도 알게 되지만, 소리 자체나 노래 이름은 알 수 없습니다. 복사한 프롬프트로 저절로 연결됩니다. 이 컴퓨터에서만, 내 키로만, 내 스튜디오 프로젝트에만 접근합니다.',
   'studio.agent.failed':
-    'FluidEQ가 이를 켤 수 없습니다. 전원을 껐다가 다시 켜세요.',
-  'studio.agent.setupTitle': 'AI를 한 번 연결하세요',
-  'studio.agent.byHand': 'AI를 직접 연결하세요',
-  'studio.agent.assistant': '당신의 AI 비서',
+    'FluidEQ가 이 기능을 켤 수 없었습니다. 껐다가 다시 켜세요.',
+  'studio.agent.setupTitle': 'AI를 한 번만 연결하기',
+  'studio.agent.byHand': 'AI 직접 연결하기',
+  'studio.agent.assistant': '내 AI 어시스턴트',
   'studio.agent.claude': 'Claude Code',
-  'studio.agent.codex': '코덱스',
+  'studio.agent.codex': 'Codex',
   'studio.agent.other': '기타',
   'studio.agent.claudeHint':
-    '터미널에서 이것을 실행한 다음 새로운 Claude Code 세션을 시작하세요.',
+    '터미널에서 이 명령을 실행한 뒤 새 Claude Code 세션을 시작하세요.',
   'studio.agent.codexHint':
-    '사용자 폴더의 .codex/config.toml 끝에 이를 추가한 다음 새 Codex 세션을 시작하세요.',
+    '사용자 폴더의 .codex/config.toml 끝에 이 내용을 추가한 뒤 새 Codex 세션을 시작하세요.',
   'studio.agent.otherHint':
-    '대부분의 AI 도구는 MCP 서버 설정에서 이를 사용합니다. 추가한 후 새 세션을 시작하세요.',
+    '대부분의 AI 도구에서는 MCP 서버 설정에 이 내용을 넣습니다. 추가한 뒤 새 세션을 시작하세요.',
   'studio.agent.copy': '설정 복사',
   'studio.agent.copyFailed':
-    '귀하의 컴퓨터는 그것을 복사하지 않습니다. 전체 내용이 표시되며 아래에 선택되어 있습니다. Ctrl+C를 누릅니다.',
+    '컴퓨터에서 복사할 수 없었습니다. 전체 내용이 아래에 표시되고 선택되어 있으니 Ctrl+C를 누르세요.',
   'studio.agent.newKey': '새 키',
   'studio.agent.keyHint':
-    '열쇠를 사용하면 AI만 들어갈 수 있습니다. 새 키는 이전 AI에 부여한 모든 AI를 잠급니다.',
-  'studio.agent.hearing': 'AI 듣기',
-  'studio.agent.hearingIdle': '장면에 원하는 노래를 재생하세요.',
-  'studio.agent.hearingSong': '지금까지 이 노래의 {time}',
+    '이 키가 있는 AI만 접근할 수 있습니다. 새 키를 만들면 이전 키를 준 AI는 모두 접근할 수 없게 됩니다.',
+  'studio.agent.hearing': 'AI를 위해 듣는 중',
+  'studio.agent.hearingIdle': '장면에 쓸 노래를 재생하세요.',
+  'studio.agent.hearingSong': '지금까지 이 노래를 {time} 들었습니다',
 } satisfies Partial<Dictionary>;
 
 export default studio;

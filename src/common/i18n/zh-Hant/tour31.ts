@@ -35,7 +35,7 @@ const tour31 = {
   'tour.v31.also.themes':
     '主題可以在視窗上掛彩燈、雪或星星，還能幫吉祥物換裝。',
   'tour.v31.also.assistant':
-    '關閉「用人工智慧調音」或 Studio 的聊天，它的助理也會隨之關閉並釋放記憶體。',
+    '關閉「用人工智慧調音」或工作室的聊天，它的助理也會隨之關閉並釋放記憶體。',
   'tour.v31.also.pet':
     '現在，在大多數語言下，1920 像素寬的視窗裡也有吉祥物的位置。',
   'tour.v31.also.themeStep': '淺色主題會一次切換背景和文字。',
@@ -47,9 +47,9 @@ const tour31 = {
   'tour.v31.alsoScenes.publish':
     '發布時會告訴你場景已在路上，還是沒有送達以及原因。',
   'tour.v31.alsoScenes.suggestion':
-    '附帶建議通過的場景，會在 Studio 和「你的場景」中顯示該建議。',
+    '附帶建議通過的場景，會在工作室和「您的場景」中顯示該建議。',
   'tour.v31.alsoScenes.song':
-    'Studio 助理只在製作新場景時請你播放歌曲，不會每次修改都問。',
+    '工作室助理只在製作新場景時請你播放歌曲，不會每次修改都問。',
 };
 
 export default tour31;

@@ -40,7 +40,7 @@ export default {
   'mic.state.blocked': 'Windows 不允許 FluidEQ 開啟這支麥克風',
   'mic.state.waiting': '麥克風已開啟 · 正在等待引擎在上面啟動',
   'mic.meter.gateOpen': '人聲通過',
-  'mic.meter.gateClosed': '門限關閉',
+  'mic.meter.gateClosed': '雜訊閘關閉',
   'mic.meter.compressor': '壓縮器',
   'mic.meter.limiter': '限幅器',
   'mic.monitor.label': '收聽最終效果',

@@ -35,7 +35,7 @@ const supportNote: Record<keyof typeof en, string> = {
   'supportNote.story.7.what':
     '自 2026 年 8 月起：自己的音訊引擎和 {languages} 種語言。這一切都出自一個人之手。',
   'supportNote.ways': '支持的方式',
-  'supportNote.github.hint': '每月或一次性，透過你的 GitHub 帳號。',
+  'supportNote.github.hint': '每月或一次性，透過你的 GitHub 帳戶。',
   'supportNote.qr.github': 'GitHub Sponsors 頁面的 QR 碼',
   'supportNote.share': '無法捐助？那就分享它',
   'supportNote.share.hint':

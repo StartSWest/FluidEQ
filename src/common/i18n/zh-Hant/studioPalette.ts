@@ -4,7 +4,7 @@ const studioPalette = {
   'studioPalette.group': '顏色',
   'studioPalette.lead':
     '場景的調色盤，從低音到高音。變更會立刻顯示在舞台上，並儲存到場景中。',
-  'studioPalette.presets': '預設',
+  'studioPalette.presets': '預設組',
   'studioPalette.reverse': '反轉',
   'studioPalette.reverseHint': '把調色盤倒過來：高音的顏色換到低音。',
   'studioPalette.strip': '{name}：{count} 種顏色',

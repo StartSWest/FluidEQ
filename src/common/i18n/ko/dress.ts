@@ -18,7 +18,7 @@ const dress = {
   'dress.offer.plus': 'Plus로 사용',
   'dress.had.title': '이미 Plus를 사용해 보셨습니다',
   'dress.had.body': '무료 일주일은 한 사람당 한 번입니다.',
-  'dress.offer.all': 'Plus의 모든 장면과 룩을 함께 사용합니다.',
+  'dress.offer.all': 'Plus의 모든 장면과 스타일을 함께 사용합니다.',
   'dress.offer.noCard': '카드가 필요 없고 요금도 없습니다.',
   'dress.offer.ask': '{date}에 계속할지 여쭤봅니다.',
   'dress.offer.start': '지금 적용',
@@ -33,7 +33,7 @@ const dress = {
   'dress.ending.keep': '내 창 유지하기',
   'dress.over.title': '이 창을 계속 쓰시겠어요?',
   'dress.over.body':
-    '무료 일주일이 끝났고 요금은 청구되지 않았습니다. Plus를 이용하면 Plus의 모든 장면과 룩과 함께 그대로 돌아옵니다.',
+    '무료 일주일이 끝났고 요금은 청구되지 않았습니다. Plus를 이용하면 Plus의 모든 장면과 스타일과 함께 그대로 돌아옵니다.',
   'dress.over.yes': '네, 내 창을 되찾을게요',
   'dress.over.no': '아니요, 괜찮습니다',
   'dress.over.now': '지금',
@@ -46,7 +46,7 @@ const dress = {
   'dress.done': '완료',
   'dress.signIn.title': '일주일 동안 무료로 사용',
   'dress.signIn.body':
-    '무료 계정을 만들고 카드 없이 Plus의 룩과 장면을 써 보세요.',
+    '무료 계정을 만들고 카드 없이 Plus의 스타일과 장면을 써 보세요.',
 };
 
 export default dress;

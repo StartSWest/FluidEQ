@@ -262,7 +262,7 @@ const dsp = {
     '직접 다음 곡으로 넘길 때와 곡이 자연스럽게 끝날 때 적용됩니다. 재생 위치 이동은 바로 이루어집니다.',
   'dsp.eqPreset.custom': '맞춤',
   'dsp.eqPreset.label': '프리셋',
-  'dsp.eqPreset.saved': '너의 것',
+  'dsp.eqPreset.saved': '내 프리셋',
   'dsp.eqPresetGroup.basic': '기본',
   'dsp.eqPresetGroup.genre': '장르',
   'dsp.eqPresetGroup.voice': '음성',

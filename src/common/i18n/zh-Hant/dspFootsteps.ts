@@ -14,7 +14,7 @@ export default {
   'dsp.footsteps.isolateOn':
     '正在只播放遊戲改變的部分。你應該聽到腳步聲和細小聲音被提起，絕不會是槍聲。',
   'dsp.footsteps.engineOld':
-    '遊戲需要最新的 FluidEQ Engine。機架的其餘部分正在播放；引擎更新後此濾鏡就會開始運作。',
+    '遊戲需要最新的 FluidEQ Engine。效果架的其餘部分正在播放；引擎更新後此濾鏡就會開始運作。',
 
   'dsp.footsteps.lift': '提升',
   'dsp.footsteps.liftHint':

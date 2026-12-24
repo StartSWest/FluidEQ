@@ -4,9 +4,9 @@ import type { Dictionary } from '../en';
 
 const account = {
   'account.validation.passwordRequired': '비밀번호를 입력하세요.',
-  'account.validation.passwordShort': '최소한 {count} 문자를 사용하세요.',
-  'account.validation.passwordLong': '128자 이하를 사용하세요.',
-  'account.validation.nameLong': '80자 이하를 사용하세요.',
+  'account.validation.passwordShort': '{count}자 이상 입력하세요.',
+  'account.validation.passwordLong': '128자 이하로 입력하세요.',
+  'account.validation.nameLong': '80자 이하로 입력하세요.',
   'account.validation.code': '6자리 코드를 입력하세요.',
   'account.menu': '계정',
   'account.eyebrow': 'FluidEQ',
@@ -14,12 +14,12 @@ const account = {
   'account.checking': '계정을 확인하는 중…',
   'account.close': '닫기',
   'account.optional':
-    '로그인은 선택 사항입니다. FluidEQ는 계정 없이 항상 그랬던 것처럼 정확하게 작동합니다. 모든 것이 이 시스템에서 실행되며 아무것도 추적되지 않습니다. 계정은 정말로 필요한 부분에 대해서만 존재합니다.',
+    '로그인은 선택 사항입니다. 계정이 없어도 FluidEQ는 지금까지와 똑같이 작동합니다. 모든 것이 이 컴퓨터에서 실행되고, 아무것도 추적하지 않습니다. 계정은 꼭 필요한 기능에만 쓰입니다.',
   'account.signIn': '로그인',
   'account.signUp': '계정 만들기',
   'account.working': '잠시만…',
   'account.signOut': '로그아웃',
-  'account.signOut.confirm': '이 계정에서 로그아웃하시겠습니까?',
+  'account.signOut.confirm': '이 계정에서 로그아웃할까요?',
   'account.signOut.detail': '언제든지 다시 로그인할 수 있습니다.',
   'account.suspended.failed': '환불을 요청하지 못했습니다. 다시 시도하세요.',
   'account.suspended.until': '{date}까지',
@@ -42,75 +42,75 @@ const account = {
   'account.suspended.title': '계정 정지됨',
   'account.suspended.eyebrow': '계정',
   'account.signOut.detailPlus':
-    '다시 로그인할 때까지 장면은 여기에 잠겨 있습니다.',
-  'account.signOut.kept': '이 컴퓨터의 어떤 항목도 삭제되지 않습니다.',
+    '다시 로그인할 때까지 장면이 여기에서 잠깁니다.',
+  'account.signOut.kept': '이 컴퓨터에서 삭제되는 것은 없습니다.',
   'account.cover.onGraph': '그래프의 {name}',
-  'account.stats.owned': '소유',
+  'account.stats.owned': '보유',
   'account.stats.likes': '좋아요',
-  'account.scenes.title': '당신의 컬렉션',
+  'account.scenes.title': '내 컬렉션',
   'account.scenes.openGallery': '갤러리 열기',
   'account.scenes.empty':
-    '얻은 장면은 그대로 유지되며 여기에서 그래프로 재생됩니다.',
-  'account.scenes.playing': '재생',
+    '받은 장면은 계속 내 것이며, 여기서 바로 그래프에서 재생할 수 있습니다.',
+  'account.scenes.playing': '재생 중',
   'account.scenes.unpublished': '게시 중단됨',
   'account.scenes.unpublishedHint':
     '제작자가 갤러리에서 내렸습니다. 계속 내 것으로 남습니다.',
-  'account.scenes.play': '그래프에서 {name}를 플레이하세요',
+  'account.scenes.play': '그래프에서 {name} 재생',
   'account.published.title': '게시됨',
-  'account.published.live': '갤러리에서',
+  'account.published.live': '갤러리에 있음',
   'account.name.change': '이름 변경',
-  'account.name.changeTitle': '당신이 나타나는 방식을 변경',
+  'account.name.changeTitle': '표시되는 이름 바꾸기',
   'account.name.changeBody':
-    '귀하가 게시한 장면에 대한 귀하의 이름과 이름입니다. 그들은 한 번에 모든 곳에서 변합니다. 귀하의 이메일은 비공개로 유지됩니다.',
+    '게시한 장면에 표시되는 핸들과 이름입니다. 바꾸면 모든 곳에서 한꺼번에 바뀌며, 이메일은 공개되지 않습니다.',
   'account.name.cancel': '취소',
   'account.backToSignIn': '로그인으로 돌아가기',
   'account.field.email': '이메일',
   'account.field.emailHint':
-    '아무에게도 표시되지 않음 - 로그인 및 코드에만 표시됨',
+    '아무에게도 보이지 않습니다. 로그인과 인증 코드에만 사용됩니다',
   'account.field.password': '비밀번호',
   'account.field.passwordHint': '{count}자 이상',
   'account.field.showPassword': '비밀번호 표시',
   'account.field.hidePassword': '비밀번호 숨기기',
-  'account.field.code': '이메일의 코드',
+  'account.field.code': '이메일로 받은 코드',
   'account.code.sent': '{email}로 6자리 코드를 보냈습니다.',
-  'account.code.sendAgain': '코드를 다시 보내세요',
+  'account.code.sendAgain': '코드 다시 보내기',
   'account.code.sentAgain': '다시 보냈습니다',
-  'account.code.otherEmail': '다른 이메일을 사용하세요',
+  'account.code.otherEmail': '다른 이메일 사용',
   'account.code.hint':
-    '아무것도 도착하지 않았나요? 스팸 폴더를 확인하세요. 이미 이 주소로 계정이 있는 경우에는 코드가 전송되지 않습니다. 대신 로그인하세요.',
+    '메일이 오지 않았나요? 스팸 폴더를 확인하세요. 이 주소로 만든 계정이 이미 있으면 코드를 보내지 않으니, 바로 로그인하세요.',
   'account.forgot.link': '비밀번호를 잊으셨나요?',
   'account.forgot.title': '비밀번호 재설정',
-  'account.forgot.lead': '가입한 주소를 입력하면 코드가 입력됩니다.',
+  'account.forgot.lead':
+    '가입할 때 쓴 주소를 입력하면 그 주소로 코드를 보냅니다.',
   'account.forgot.submit': '재설정 코드 보내기',
   'account.reset.title': '새 비밀번호 정하기',
   'account.reset.sent':
-    '{email}로 6자리 코드를 보냈습니다. 여기에 새 비밀번호를 입력하세요.',
+    '{email}(으)로 6자리 코드를 보냈습니다. 여기에 코드와 새 비밀번호를 입력하세요.',
   'account.reset.submit': '새 비밀번호 설정',
   'account.unavailable': '이 시스템에서는 로그인할 수 없습니다',
   'account.unavailableHint':
-    '이 컴퓨터에는 로그인을 보관할 안전한 장소가 없으므로 FluidEQ는 로그인을 저장하지 않습니다. 다른 모든 것은 정상적으로 작동합니다.',
+    '이 컴퓨터에는 로그인 정보를 안전하게 보관할 곳이 없어 FluidEQ가 저장하지 않습니다. 나머지 기능은 모두 정상적으로 작동합니다.',
   'account.error.network':
     '계정 서비스에 연결할 수 없습니다. 연결을 확인하고 다시 시도하세요.',
   'account.error.rejected':
-    '계정 서비스에서 이를 거부했습니다. 잠시 후에 다시 시도해 보세요.',
-  'account.error.expired':
-    '해당 로그인은 더 이상 유효하지 않습니다. 다시 로그인해 주세요.',
+    '계정 서비스에서 요청을 거부했습니다. 잠시 후 다시 시도하세요.',
+  'account.error.expired': '로그인이 만료되었습니다. 다시 로그인하세요.',
   'account.error.signedOutElsewhere':
-    '귀하의 계정이 다른 컴퓨터에 로그인되어 있기 때문에 이 컴퓨터에서 로그아웃되었습니다. 계정은 한 번에 최대 5대의 컴퓨터에 로그인된 상태로 유지됩니다. 여기에서 사용하려면 다시 로그인하세요. 최근에 가장 적게 사용한 컴퓨터가 대신 로그아웃됩니다.',
+    '다른 컴퓨터에서 로그인해 이 컴퓨터에서 로그아웃되었습니다. 계정은 한 번에 최대 5대의 컴퓨터에서 로그인 상태를 유지할 수 있습니다. 여기서 쓰려면 다시 로그인하세요. 그러면 가장 오래 쓰지 않은 컴퓨터가 대신 로그아웃됩니다.',
   'account.error.malformed':
     '계정 서비스에서 FluidEQ가 읽을 수 없는 내용을 보냈습니다.',
   'account.error.wrongCredentials': '이메일이나 비밀번호가 잘못되었습니다.',
   'account.error.unconfirmed':
-    '해당 계정은 아직 확인되지 않았습니다. 완료하려면 이메일에 있는 코드를 입력하세요.',
+    '아직 확인되지 않은 계정입니다. 이메일로 받은 코드를 입력하면 완료됩니다.',
   'account.error.weakPassword':
-    '그 비밀번호는 추측하기 너무 쉽습니다. 이전에 사용했던 것이 아닌 더 긴 것을 사용해 보십시오.',
+    '추측하기 너무 쉬운 비밀번호입니다. 더 길고, 전에 쓴 적 없는 비밀번호를 사용하세요.',
   'account.error.badCode':
-    '코드가 잘못되었거나 만료되었습니다. 새로운 것을 요청하십시오.',
+    '코드가 틀렸거나 만료되었습니다. 새 코드를 요청하세요.',
   'account.error.rateLimited':
-    '짧은 시간에 너무 많은 시도를 했습니다. 잠시 기다렸다가 다시 시도해 보세요.',
-  'account.error.invalidEmail': '이메일 주소가 아닌 것 같습니다.',
+    '짧은 시간에 너무 많이 시도했습니다. 잠시 기다렸다가 다시 시도하세요.',
+  'account.error.invalidEmail': '이메일 주소 형식이 아닙니다.',
   'account.error.alreadyRegistered':
-    '해당 주소를 사용하는 계정이 이미 있습니다. 대신 로그인하세요.',
+    '이 주소로 만든 계정이 이미 있습니다. 로그인하세요.',
   'account.plus.eyebrow': 'FluidEQ',
   'account.google': 'Google로 계속하기',
   'account.google.waitingTitle': '브라우저에서 마무리하세요',
@@ -155,7 +155,7 @@ const account = {
   'account.code.title': '이메일을 확인하세요',
   'account.code.confirmEmail': '이메일 확인',
   'account.error.googleUnfinished':
-    'Google로 로그인이 완료되지 않았습니다. 다시 시도하거나 이메일을 사용하세요.',
+    'Google 로그인이 완료되지 않았습니다. 다시 시도하거나 이메일을 사용하세요.',
   'account.google.doneTitle': '로그인되었습니다',
   'account.google.doneBody': '이 탭을 닫고 FluidEQ로 돌아갈 수 있습니다.',
   'account.google.doneInvite.one':

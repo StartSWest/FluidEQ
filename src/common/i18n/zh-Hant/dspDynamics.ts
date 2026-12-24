@@ -33,7 +33,7 @@ export default {
   'dsp.dynamics.description':
     '提升安靜的聲音、壓住響亮的聲音，分三個頻段工作，讓耳語和爆炸在中間相遇。不增加延遲。',
   'dsp.dynamics.engineOld':
-    '動態需要最新的 FluidEQ Engine。機架的其餘部分正在運作；引擎更新後此濾鏡即開始運作。',
+    '動態需要最新的 FluidEQ Engine。效果架的其餘部分正在運作；引擎更新後此濾鏡即開始運作。',
   'dsp.dynamics.graphLabel': '每個頻段對其電平的作用',
   'dsp.dynamics.band.low': '低頻',
   'dsp.dynamics.band.lowRange': '150 Hz 以下',

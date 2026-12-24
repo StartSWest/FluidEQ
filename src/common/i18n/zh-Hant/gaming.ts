@@ -157,13 +157,13 @@ export default {
   'gaming.toast.restored': '已還原音樂設定檔',
   'gaming.paused.notice': '已暫停：正在播放 {game} 自己的聲音',
   'gaming.paused.tune': '調整 {game}',
-  'gaming.paused.title': '您的音樂機架正在等待',
+  'gaming.paused.title': '您的音樂效果架正在等待',
   'gaming.paused.body':
-    '{game} 執行期間，啟用的是它自己的聲音，這個機架處於暫停。遊戲關閉時，或現在按「卸載」，它會原樣恢復。',
+    '{game} 執行期間，啟用的是它自己的聲音，這個效果架處於暫停。遊戲關閉時，或現在按「卸載」，它會原樣恢復。',
   'gaming.paused.stages': '{preset} · 將會恢復的內容',
   'gaming.paused.none': '其中每個階段都已關閉。',
   'gaming.profileSelect.game': '{game} · 遊戲聲音',
-  'gaming.preset.tuned': '{game}（客製化）',
+  'gaming.preset.tuned': '{game}（自訂）',
   'gaming.preset.openHint':
     '已載入 {game} 自己的聲音。它的預設組在遊戲實驗室中變更。',
   'gaming.now.hint': '正在播放 {game} 自己的聲音。顯示該遊戲。',

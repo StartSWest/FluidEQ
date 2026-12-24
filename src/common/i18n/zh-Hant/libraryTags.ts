@@ -37,7 +37,7 @@ const libraryTags = {
   'library.tags.field.discNo': '光碟',
   'library.tags.field.discTotal': '光碟總數',
   'library.tags.field.year': '年份',
-  'library.tags.field.genre': '類型',
+  'library.tags.field.genre': '曲風',
   'library.tags.field.bpm': 'BPM',
   'library.tags.field.comment': '註解',
   'library.tags.field.grouping': '分組',

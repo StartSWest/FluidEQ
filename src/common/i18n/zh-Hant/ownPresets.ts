@@ -43,5 +43,5 @@ export default {
   'eq.own.draftPlaying': '正在播放',
   'eq.own.draftParked': '已保留，未播放',
   'eq.own.backTo': '回到曲線',
-  'eq.own.draftFirst': '編輯其他預設前，請先儲存或放棄它。',
+  'eq.own.draftFirst': '編輯其他預設組前，請先儲存或放棄它。',
 } as const;

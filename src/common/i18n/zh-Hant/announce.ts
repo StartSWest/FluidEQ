@@ -3,10 +3,10 @@
 import type { Dictionary } from '../en';
 
 const announce = {
-  'announce.news.title': '應用程式動態',
+  'announce.news.title': '應用程式消息',
   'announce.news.description': 'FluidEQ 的公告，隨時可以在這裡檢視。',
-  'announce.news.read': '閱讀動態',
-  'announce.news.offline': '目前離線。正在顯示仍有效的已儲存動態。',
+  'announce.news.read': '閱讀消息',
+  'announce.news.offline': '目前離線。正在顯示仍然有效的已儲存消息。',
   'announce.news.empty': '目前沒有有效公告。',
 
   'announce.eyebrow': '場景新內容 · {count} 個場景',

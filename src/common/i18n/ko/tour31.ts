@@ -42,7 +42,7 @@ const tour31 = {
   'tour.v31.also.themes':
     '테마로 창에 조명, 눈, 별을 달고 마스코트를 꾸밀 수 있습니다.',
   'tour.v31.also.assistant':
-    'AI로 조율하기이나 Studio 채팅을 닫으면 도우미도 닫혀 메모리를 비웁니다.',
+    'AI로 조율하기나 스튜디오 채팅을 닫으면 어시스턴트도 닫혀 메모리를 비웁니다.',
   'tour.v31.also.pet':
     '이제 대부분의 언어에서 1920픽셀 창에도 마스코트 자리가 있습니다.',
   'tour.v31.also.themeStep': '밝은 테마가 배경과 글자를 한 번에 바꿉니다.',
@@ -54,9 +54,9 @@ const tour31 = {
   'tour.v31.alsoScenes.publish':
     '게시하면 장면이 가는 중인지, 도착하지 못했다면 그 이유를 알려 줍니다.',
   'tour.v31.alsoScenes.suggestion':
-    '제안과 함께 승인된 장면은 그 제안을 Studio와 ‘당신의 장면’에 보여 줍니다.',
+    '제안과 함께 승인된 장면은 그 제안을 스튜디오와 ‘내 장면’에 보여 줍니다.',
   'tour.v31.alsoScenes.song':
-    'Studio 도우미는 새 장면에만 노래를 요청하고, 바꿀 때마다 묻지 않습니다.',
+    '스튜디오 도우미는 새 장면에만 노래를 요청하고, 바꿀 때마다 묻지 않습니다.',
 };
 
 export default tour31;

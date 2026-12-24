@@ -201,7 +201,7 @@ const lookStore = {
   'lookStore.yours.kinds': '종류',
   'lookStore.yours.allKinds': '모든 종류',
   'lookStore.scenes.create': '장면 만들기',
-  'lookStore.scenes.createHint': 'Studio에서 나만의 장면 만들기',
+  'lookStore.scenes.createHint': '스튜디오에서 나만의 장면 만들기',
 };
 
 export default lookStore;

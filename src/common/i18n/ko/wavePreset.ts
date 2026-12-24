@@ -42,7 +42,7 @@ export default {
   'wavePreset.undo': '실행 취소',
   'wavePreset.keys.move': '이동',
   'wavePreset.keys.play': '재생',
-  'wavePreset.keys.star': '별표',
+  'wavePreset.keys.star': '즐겨찾기',
   'wavePreset.keys.clear': '지우기',
   'wavePreset.keys.close': '닫기',
   'wavePreset.key.enter': 'Enter',

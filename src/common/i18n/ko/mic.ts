@@ -40,7 +40,7 @@ export default {
   'mic.state.blocked': 'Windows가 FluidEQ의 마이크 열기를 허용하지 않았습니다',
   'mic.state.waiting': '마이크 열림 · 엔진이 시작되기를 기다리는 중',
   'mic.meter.gateOpen': '목소리 통과 중',
-  'mic.meter.gateClosed': '게이트 닫힘',
+  'mic.meter.gateClosed': '노이즈 게이트 닫힘',
   'mic.meter.compressor': '컴프레서',
   'mic.meter.limiter': '리미터',
   'mic.monitor.label': '최종 결과 듣기',
@@ -175,9 +175,9 @@ export default {
   'mic.reverb.predelay': '프리딜레이',
   'mic.reverb.group.colour': '색감',
   'mic.reverb.group.colourHint':
-    '톤은 잔향을 어둡게, 로우컷은 목소리의 탁함을 빼고, 폭은 스테레오 마이크에서 넓힙니다.',
+    '톤은 잔향을 어둡게, 로우 컷은 목소리의 탁함을 빼고, 폭은 스테레오 마이크에서 넓힙니다.',
   'mic.reverb.tone': '톤',
-  'mic.reverb.lowCut': '로우컷',
+  'mic.reverb.lowCut': '로우 컷',
   'mic.reverb.width': '폭',
   'mic.reverb.group.duck': '말하는 동안',
   'mic.reverb.group.duckHint':

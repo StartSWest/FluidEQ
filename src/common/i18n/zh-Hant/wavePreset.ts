@@ -41,7 +41,7 @@ export default {
   'wavePreset.undo': '復原',
   'wavePreset.keys.move': '移動',
   'wavePreset.keys.play': '播放',
-  'wavePreset.keys.star': '星號',
+  'wavePreset.keys.star': '加入收藏',
   'wavePreset.keys.clear': '清除',
   'wavePreset.keys.close': '關閉',
   'wavePreset.key.enter': 'Enter',

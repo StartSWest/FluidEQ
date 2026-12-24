@@ -186,7 +186,7 @@ const lookStore = {
   'lookStore.yours.kinds': '類型',
   'lookStore.yours.allKinds': '全部類型',
   'lookStore.scenes.create': '建立場景',
-  'lookStore.scenes.createHint': '在 Studio 中建立你自己的場景',
+  'lookStore.scenes.createHint': '在工作室中建立你自己的場景',
 };
 
 export default lookStore;
