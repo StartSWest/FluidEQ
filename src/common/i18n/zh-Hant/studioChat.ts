@@ -14,15 +14,15 @@ const studioChat = {
   'studioChat.fold': '收合聊天',
   'studioChat.unfold': '用 AI 製作',
   'studioChat.inspect':
-    '這是開啟供您研究的 FluidEQ 場景。若要和 Claude 一起製作，請建立您自己的專案。',
-  'studioChat.noProject': '建立專案後，Claude 就能在這裡和您一起製作場景。',
+    '這是開啟供你研究的 FluidEQ 場景。若要和 Claude 一起製作，請建立你自己的專案。',
+  'studioChat.noProject': '建立專案後，Claude 就能在這裡和你一起製作場景。',
   'studioChat.checking': '正在這台電腦上尋找 Claude Code…',
   'studioChat.missingTitle': '透過與 AI 聊天來製作場景',
   'studioChat.missingBody':
-    '工作室透過這台電腦上的 Claude Code 聊天，使用您自己的 Claude 方案。目前尚未安裝。',
+    '工作室透過這台電腦上的 Claude Code 聊天，使用你自己的 Claude 方案。目前尚未安裝。',
   'studioChat.signInTitle': '登入 Claude',
   'studioChat.signInBody':
-    'Claude Code 已安裝，但尚未登入。您會在瀏覽器中 Anthropic 自己的頁面登入，FluidEQ 看不到登入內容。',
+    'Claude Code 已安裝，但尚未登入。你會在瀏覽器中 Anthropic 自己的頁面登入，FluidEQ 看不到登入內容。',
   'studioChat.install': '安裝 Claude Code',
   'studioChat.signIn': '登入',
   'studioChat.signingIn': '正在等待登入…',
@@ -33,8 +33,8 @@ const studioChat = {
     '「使用其他 AI」會改為複製一段提示詞，供 ChatGPT、Codex 或其他助理使用。',
   'studioChat.welcomeTitle': '這個場景要做成什麼樣子？',
   'studioChat.welcomeBody':
-    '用一句話描述它。Claude 會撰寫場景、查看畫面、搭配它聆聽您的音樂，並在舞台上播放每個版本。',
-  'studioChat.you': '您',
+    '用一句話描述它。Claude 會撰寫場景、查看畫面、搭配它聆聽你的音樂，並在舞台上播放每個版本。',
+  'studioChat.you': '你',
   'studioChat.claude': 'Claude',
   'studioChat.attachedNote': '附上舞台的圖片',
   'studioChat.seenLarger': '放大顯示這張圖片',
@@ -66,15 +66,15 @@ const studioChat = {
   'studioChat.failed.signedOut':
     'Claude Code 已登出，或登入已過期。請重新登入 Claude 後繼續。',
   'studioChat.failed.limit':
-    '您的 Claude 方案已達使用上限。一段時間後會重設，屆時請再次傳送訊息。',
+    '你的 Claude 方案已達使用上限。一段時間後會重設，屆時請再次傳送訊息。',
   'studioChat.failed.crashed':
     'Claude Code 尚未完成就停止了。請再次傳送訊息以繼續。',
   'studioChat.failed.limitFiveHour':
-    '您的 Claude 方案已達到 5 小時工作階段上限。',
-  'studioChat.failed.limitWeek': '您的 Claude 方案已達到每週上限。',
-  'studioChat.failed.limitOpus': '您的 Claude 方案已達到 Opus 的每週上限。',
+    '你的 Claude 方案已達到 5 小時工作階段上限。',
+  'studioChat.failed.limitWeek': '你的 Claude 方案已達到每週上限。',
+  'studioChat.failed.limitOpus': '你的 Claude 方案已達到 Opus 的每週上限。',
   'studioChat.failed.subscription':
-    'Claude Code 目前無法使用您的 Claude 訂閱。通常是有款項逾期，或您的組織已將其關閉。請在 claude.ai 查看您的方案，然後重試。',
+    'Claude Code 目前無法使用你的 Claude 訂閱。通常是有款項逾期，或你的組織已將其關閉。請在 claude.ai 查看你的方案，然後重試。',
   'studioChat.failed.network': '無法連線到 Claude。請檢查網路連線，然後重試。',
   'studioChat.failed.server':
     'Claude 負載過高，或它那邊出了問題。通常很快就會恢復。',
@@ -84,7 +84,7 @@ const studioChat = {
   'studioChat.failed.model':
     'Claude Code 拒絕了這個模型：你的 Claude 方案或帳戶不包含它。請選擇其他模型，然後再試一次。',
   'studioChat.modelOthers': '其他版本',
-  'studioChat.placeholderFirst': '描述您的場景…',
+  'studioChat.placeholderFirst': '描述你的場景…',
   'studioChat.placeholder': '提出修改要求，例如「讓燈光隨小鼓閃爍」',
   'studioChat.attach': '附上舞台畫面',
   'studioChat.attached': '已附上圖片',
@@ -95,7 +95,7 @@ const studioChat = {
   'studioChat.send': '傳送',
   'studioChat.stop': '停止',
   'studioChat.fine':
-    '以您的 Claude 方案執行您自己的 Claude Code。它可以變更此專案的檔案，並看到、聽到場景。FluidEQ 看不到您的登入資訊。',
+    '以你的 Claude 方案執行你自己的 Claude Code。它可以變更此專案的檔案，並看到、聽到場景。FluidEQ 看不到你的登入資訊。',
   'studioChat.status.working': 'Claude 正在處理場景',
   'studioChat.model': '模型',
   'studioChat.effort': '思考強度',
@@ -126,7 +126,7 @@ const studioChat = {
   'studioChat.modelHintSonnet': '快速又能幹，適合大多數修改',
   'studioChat.modelHintHaiku': '最快，適合小幅調整',
   'studioChat.effortWarning':
-    '思考強度越高，Claude 思考得越久：回覆需要更多時間，也會更快用掉您 Claude 方案的額度。',
+    '思考強度越高，Claude 思考得越久：回覆需要更多時間，也會更快用掉你 Claude 方案的額度。',
   'studioChat.step.picture': '已製作圖片 {file}',
   'studioChat.step.pack': '已將圖片放入場景',
   'studioChat.step.packNow': '正在將圖片放入場景…',
@@ -198,7 +198,7 @@ const studioChat = {
   'studioChat.sketch.width': '筆',
   'studioChat.sketch.thin': '細筆',
   'studioChat.sketch.thick': '粗筆',
-  'studioChat.sketch.canvas': '供您繪製的舞台圖片',
+  'studioChat.sketch.canvas': '供你繪製的舞台圖片',
   'studioChat.sketch.open': '在圖片上繪製',
   'studioChat.sketch.remove': '移除圖片',
   'studioChat.sketch.tool': '工具',
@@ -278,13 +278,13 @@ const studioChat = {
     '停止 Claude 目前的步驟，立即將這些當作一則訊息讀取',
   'studioChat.step.times': '×{count}',
   'studioChat.accounts.higgsfield': 'Higgsfield',
-  'studioChat.accounts.higgsfieldReady': '已透過您的 Claude Code 連線',
+  'studioChat.accounts.higgsfieldReady': '已透過你的 Claude Code 連線',
   'studioChat.accounts.higgsfieldNote':
     '用你自己的 Higgsfield 點數製作圖片、可變為動畫的影片和 3D 模型。',
   'studioChat.accounts.higgsfieldMissing':
-    '尚未設定。FluidEQ 可以把 Higgsfield 自己的工具加入您的 Claude Code，並在瀏覽器中開啟它的登入頁面。Higgsfield 需要付費方案，它製作的一切都會消耗其點數。',
+    '尚未設定。FluidEQ 可以把 Higgsfield 自己的工具加入你的 Claude Code，並在瀏覽器中開啟它的登入頁面。Higgsfield 需要付費方案，它製作的一切都會消耗其點數。',
   'studioChat.accounts.higgsfieldOut':
-    'Higgsfield 已在您的 Claude Code 中，但尚未登入。',
+    'Higgsfield 已在你的 Claude Code 中，但尚未登入。',
   'studioChat.accounts.higgsfieldConnector':
     'Higgsfield 透過 claude.ai 連接到你的 Claude Code，而這個聊天無法使用 claude.ai 的連線。在這裡設定一次並登入，聊天就能使用它。',
   'studioChat.accounts.higgsfieldUnreachable':
@@ -296,7 +296,7 @@ const studioChat = {
   'studioChat.accounts.higgsfieldAbout': '什麼是 Higgsfield？',
   'studioChat.accounts.checkAgain': '再次檢查',
   'studioChat.accounts.higgsfieldChecking':
-    '正在您的 Claude Code 中尋找 Higgsfield…',
+    '正在你的 Claude Code 中尋找 Higgsfield…',
   'studioChat.accounts.checking': '檢查中…',
   'studioChat.add': '加入訊息',
   'studioChat.skills': '技能',
@@ -319,7 +319,7 @@ const studioChat = {
   'studioChat.skill.lighter': '讓它更輕快',
   'studioChat.skill.remove': '移除「{name}」',
   'studioChat.ideas.board': '點子',
-  'studioChat.ideas.hint': '指向一個，看它隨您的音樂動起來。',
+  'studioChat.ideas.hint': '指向一個，看它隨你的音樂動起來。',
   'studioChat.ideas.make': '做這個',
   'studioChat.ideas.more': '再來類似的',
   'studioChat.ideas.mix': '混合兩個',
@@ -337,8 +337,8 @@ const studioChat = {
   'studioChat.step.ideasNow': '正在畫四個點子…',
   'studioChat.step.question': '詢問了方向',
   'studioChat.step.questionNow': '正在詢問方向…',
-  'studioChat.step.scenes': '看了您的其他場景',
-  'studioChat.step.scenesNow': '正在看您的其他場景…',
+  'studioChat.step.scenes': '看了你的其他場景',
+  'studioChat.step.scenesNow': '正在看你的其他場景…',
 } satisfies Partial<Dictionary>;
 
 export default studioChat;

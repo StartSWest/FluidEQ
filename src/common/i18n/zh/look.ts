@@ -133,7 +133,7 @@ const look: Partial<Dictionary> = {
   'look.save': '保存',
   'look.saveHint': '将这些更改保存到此外观',
   'look.saveCopy': '另存为副本',
-  'look.saveCopyHint': '将这些更改保存为您自己的外观',
+  'look.saveCopyHint': '将这些更改保存为你自己的外观',
   'look.copyName': '副本名称',
   'look.restore': '恢复原样',
   'look.restoreHint': '将此样式完全恢复为 FluidEQ 自带的样子',

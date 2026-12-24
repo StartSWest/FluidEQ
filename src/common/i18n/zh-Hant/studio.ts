@@ -33,23 +33,23 @@ const studio = {
   'studio.project.position': '{at} / {total}',
   'studio.project.positionNone': '– / {total}',
   'studio.title': '工作室',
-  'studio.description': '用您的 AI 製作場景，並即時觀看',
-  'studio.rail.blurb': '製作您自己的場景',
-  'studio.maker.title': '用您的 AI 製作',
-  'studio.maker.describe': '描述您的場景',
+  'studio.description': '用你的 AI 製作場景，並即時觀看',
+  'studio.rail.blurb': '製作你自己的場景',
+  'studio.maker.title': '用你的 AI 製作',
+  'studio.maker.describe': '描述你的場景',
   'studio.maker.placeholder':
-    '說明它要呈現什麼，以及什麼會隨節拍、低音或高音而動。您的照片也可以動起來。',
+    '說明它要呈現什麼，以及什麼會隨節拍、低音或高音而動。你的照片也可以動起來。',
   'studio.maker.examples': '或從其中一個開始：',
-  'studio.maker.openTitle': '在您的 AI 助理中開啟專案資料夾',
+  'studio.maker.openTitle': '在你的 AI 助理中開啟專案資料夾',
   'studio.maker.openBody':
-    '任何能處理檔案的助理都可以：Claude、Cursor、Codex、Copilot。如果使用聊天型 AI，請把它給您的檔案存到這個資料夾。',
-  'studio.maker.openNoProject': '請先建立專案：您的 AI 會在它的資料夾裡工作。',
+    '任何能處理檔案的助理都可以：Claude、Cursor、Codex、Copilot。如果使用聊天型 AI，請把它給你的檔案存到這個資料夾。',
+  'studio.maker.openNoProject': '請先建立專案：你的 AI 會在它的資料夾裡工作。',
   'studio.maker.copyPath': '複製路徑',
   'studio.maker.pathCopied': '已複製路徑',
   'studio.maker.pathCopyFailed': '無法使用剪貼簿。路徑已選取，請按 Ctrl+C。',
   'studio.maker.pasteTitle': '把這段提示詞貼進去',
   'studio.maker.pasteBody':
-    '它會告訴您的 AI 如何製作 FluidEQ 場景，最後附上您的想法。AI 每儲存一個檔案，就會立刻在舞台上播放。',
+    '它會告訴你的 AI 如何製作 FluidEQ 場景，最後附上你的想法。AI 每儲存一個檔案，就會立刻在舞台上播放。',
   'studio.maker.copied': '已複製',
   'studio.maker.showPrompt': '查看提示詞',
   'studio.maker.hidePrompt': '隱藏提示詞',
@@ -61,7 +61,7 @@ const studio = {
   'studio.action.publish': '發布…',
   'studio.action.import': '開啟場景檔案…',
   'studio.project.label': '專案',
-  'studio.project.group': '您的專案',
+  'studio.project.group': '你的專案',
   'studio.project.groupOfficial': '可供研究的 FluidEQ 場景',
   'studio.project.groupMember': '可供研究的會員場景',
   'studio.project.groupPinned': '已置頂',
@@ -91,11 +91,11 @@ const studio = {
   'studio.project.aiReplied': 'AI 已回覆',
   'studio.project.aiWorkingElsewhere': 'AI 正在處理另一個場景',
   'studio.project.aiRepliedElsewhere': '另一個場景的 AI 已回覆',
-  'studio.project.aiWaiting': '等待您回應',
-  'studio.project.aiWaitingElsewhere': 'AI 正在另一個場景等待您的允許',
+  'studio.project.aiWaiting': '等待你回應',
+  'studio.project.aiWaitingElsewhere': 'AI 正在另一個場景等待你的允許',
   'studio.project.forget': '從清單中移除 {name}',
   'studio.project.new': '新專案…',
-  'studio.project.forgetHint': '資料夾及其檔案都會留在您的電腦上。',
+  'studio.project.forgetHint': '資料夾及其檔案都會留在你的電腦上。',
   'studio.project.rename': '重新命名 {name}…',
   'studio.rename.title': '重新命名專案',
   'studio.rename.lead':
@@ -182,7 +182,7 @@ const studio = {
   'studio.publish.category': '類別',
   'studio.publish.categoryHint': '最多兩個。卡片上會顯示第一個。',
   'studio.publish.stillNeeded': '還需要：',
-  'studio.publish.missing.name': '您的名字和 @帳號（在最上方）',
+  'studio.publish.missing.name': '你的名字和 @帳號（在最上方）',
   'studio.publish.missing.category': '一個分類',
   'studio.publish.missing.size': '更小的場景',
   'studio.publish.missing.grid': '通過的網格檢查',
@@ -222,23 +222,23 @@ const studio = {
   'studio.publish.noteNeeded': '需要',
   'studio.publish.noteWriteAi': '用 AI 撰寫',
   'studio.publish.point1':
-    '任何登入的人都能在場景畫廊中看到它，試看幾秒鐘，並用點數取得。您可以免費播放。',
+    '任何登入的人都能在場景畫廊中看到它，試看幾秒鐘，並用點數取得。你可以免費播放。',
   'studio.publish.point3':
-    '您可以取消發布，讓其他人無法再取得。已經擁有的人會繼續保留。',
+    '你可以取消發布，讓其他人無法再取得。已經擁有的人會繼續保留。',
   'studio.publish.point3Update':
     '已加入它的會員會看到「更新」，在按下之前會保留舊版本。',
   'studio.publish.read': '閱讀條款',
   'studio.publish.cancel': '取消',
-  'studio.publish.done': '{name} 已進入畫廊，並正在您的圖表上播放。',
-  'studio.publish.updated': '畫廊和您的圖表都已換上 {name} 的新版本。',
+  'studio.publish.done': '{name} 已進入畫廊，並正在你的圖表上播放。',
+  'studio.publish.updated': '畫廊和你的圖表都已換上 {name} 的新版本。',
   'studio.publish.noPicture': '無法擷取圖片。請讓場景播放，然後再試一次。',
   'studio.publish.offline': '發布需要網路連線。請連上網路後再試一次。',
   'studio.publish.rateLimited': '這一小時內發布次數太多了。請稍後再試。',
   'studio.publish.tooManyThisMonth':
-    '您本月可送出的場景數已用完。下個月可以再次發布。',
+    '你本月可送出的場景數已用完。下個月可以再次發布。',
   'studio.publish.tooManyScenes':
-    '您在畫廊中或等待審核的場景有 {count} 個，已達每位會員的上限。若要發布新場景，請在「您的場景」中取消發布一個。',
-  'studio.publish.signedOut': '登入以發布您的場景。',
+    '你在畫廊中或等待審核的場景有 {count} 個，已達每位會員的上限。若要發布新場景，請在「你的場景」中取消發布一個。',
+  'studio.publish.signedOut': '登入以發布你的場景。',
   'studio.publish.size': '套件大小',
   'studio.publish.sizeOf': '{size} / {limit}',
   'studio.publish.sizeArtwork': '圖像素材',
@@ -306,7 +306,7 @@ const studio = {
   'studio.publish.failedSaid': '{sentence} 伺服器回覆：{said}',
   'studio.publish.failed': '無法發布該場景。請再試一次。',
   'studio.publish.officialCopy':
-    '這個場景大部分是 FluidEQ 自己的場景。您可以從中汲取靈感，但發布前請把它變成您自己的作品。',
+    '這個場景大部分是 FluidEQ 自己的場景。你可以從中汲取靈感，但發布前請把它變成你自己的作品。',
   'studio.publish.outdated':
     '條款已有較新的版本。請更新 FluidEQ 以閱讀並發布。',
   'studio.publish.versionTaken':
@@ -317,12 +317,12 @@ const studio = {
     'FluidEQ 已將這個場景從畫廊下架，因此無法接受新版本。只有 FluidEQ 還原它時，才會以原本的樣子回來。',
   'studio.publish.deleted':
     'FluidEQ 已從畫廊中永久刪除這個場景，因此無法再次發布。',
-  'studio.publish.blockedAccount': '在 {date} 之前，您不能發布或匯出場景。',
+  'studio.publish.blockedAccount': '在 {date} 之前，你不能發布或匯出場景。',
   'studio.publish.identityRequired':
-    '請先選擇顯示名稱和使用者名稱：藝廊會以它們展示您的場景。在剛開啟的「帳戶」面板中設定後，再發布一次。',
-  'studio.publish.blockedScene': '在 {date} 之前，您不能發布或匯出這個場景。',
+    '請先選擇顯示名稱和使用者名稱：藝廊會以它們展示你的場景。在剛開啟的「帳戶」面板中設定後，再發布一次。',
+  'studio.publish.blockedScene': '在 {date} 之前，你不能發布或匯出這個場景。',
   'studio.picture.files': '圖片',
-  'studio.picture.missing': '這個場景會用到您的圖片，但資料夾裡還沒有。',
+  'studio.picture.missing': '這個場景會用到你的圖片，但資料夾裡還沒有。',
   'studio.picture.hint': '請在下方「場景中的圖片」中選擇。任何照片都可以。',
   'studio.picture.title': '場景中的圖片',
   'studio.picture.lead':
@@ -333,20 +333,20 @@ const studio = {
   'studio.picture.size': '{width} × {height}',
   'studio.picture.unnamed': '圖 {number}',
   'studio.picture.saving': '正在儲存圖片…',
-  'studio.picture.saved': '您的圖片已放進場景。',
+  'studio.picture.saved': '你的圖片已放進場景。',
   'studio.picture.noSlot': '這個場景沒有使用圖片。',
   'studio.picture.askTitle': '在聊天中請它加上',
   'studio.picture.askExample':
     '「舞台後面放一張夜空照片。」聊天會生成這張圖片並放進場景，它會顯示在這裡，你也可以換成自己的照片。',
   'studio.picture.badSlot':
-    'pack.json 要求的圖片 FluidEQ 無法製作。請要求您的 AI 使用簡單的檔名，且大小不超過 4096 × 2048。',
+    'pack.json 要求的圖片 FluidEQ 無法製作。請要求你的 AI 使用簡單的檔名，且大小不超過 4096 × 2048。',
   'studio.picture.tooLarge': '該檔案超過 40 MB。請選擇較小的圖片。',
   'studio.picture.unreadable': 'FluidEQ 無法讀取該圖片。請試試 JPG 或 PNG。',
   'studio.picture.failed': '無法將圖片儲存到專案資料夾。請再試一次。',
   'studio.notice.copyFailed':
     '無法使用剪貼簿。下方的提示詞已選取，請按 Ctrl+C。',
-  'studio.notice.added': '{name} 已加入您的外觀，位於「由你製作」。',
-  'studio.notice.updated': '{name} 已在您的外觀中更新，位於「由你製作」。',
+  'studio.notice.added': '{name} 已加入你的外觀，位於「由你製作」。',
+  'studio.notice.updated': '{name} 已在你的外觀中更新，位於「由你製作」。',
   'studio.notice.addFailed': '這個版本能播放後才可以加入。',
   'studio.unfit.lead': '這個場景還無法播放。{reason}',
   'studio.unfit.show': '查看問題',
@@ -359,17 +359,17 @@ const studio = {
   'studio.unfit.heavy': '對這台電腦來說太重了。',
   'studio.unfit.unavailable': '這台電腦無法繪製它。',
   'studio.unfit.file': '需要修正：{file}。',
-  'studio.notice.signedOut': '登入後才能將這個場景保存到您的外觀。',
-  'studio.notice.saveFailed': '這個版本未能保存到您的外觀。請再試一次。',
+  'studio.notice.signedOut': '登入後才能將這個場景保存到你的外觀。',
+  'studio.notice.saveFailed': '這個版本未能保存到你的外觀。請再試一次。',
   'studio.notice.exported':
     '{file} 已準備就緒。收到的人都可以在 FluidEQ 中開啟它。',
-  'studio.share.title': '分享您製作的場景',
+  'studio.share.title': '分享你製作的場景',
   'studio.share.lead':
-    '您的場景仍屬於您。匯出後其他會員可以開啟它，擁有後才能播放。',
+    '你的場景仍屬於你。匯出後其他會員可以開啟它，擁有後才能播放。',
   'studio.share.point1':
-    '您把檔案交給任何人，他們都必須在場景發布後用點數擁有它，才能播放，而且不能轉售。',
+    '你把檔案交給任何人，他們都必須在場景發布後用點數擁有它，才能播放，而且不能轉售。',
   'studio.share.point3':
-    '著色器中的註解會被移除，您的顯示名稱會隨場景一起附上。',
+    '著色器中的註解會被移除，你的顯示名稱會隨場景一起附上。',
   'studio.share.read': '閱讀條款',
   'studio.share.cancel': '暫時不要',
   'studio.share.agree': '同意並匯出',
@@ -378,26 +378,26 @@ const studio = {
   'studio.export.rateLimited': '這一小時內匯出次數太多了。請稍後再試。',
   'studio.export.refused':
     'FluidEQ 無法接受這個版本。請修正它指出的問題並儲存。',
-  'studio.export.signedOut': '登入以匯出您的場景。',
+  'studio.export.signedOut': '登入以匯出你的場景。',
   'studio.export.failed': '無法匯出該場景。請再試一次。',
   'studio.export.officialCopy':
-    '這個場景大部分是 FluidEQ 自己的場景。您可以從中汲取靈感，但匯出前請把它變成您自己的作品。',
+    '這個場景大部分是 FluidEQ 自己的場景。你可以從中汲取靈感，但匯出前請把它變成你自己的作品。',
   'studio.inspect.title': 'FluidEQ 場景，可供研究',
   'studio.inspect.body':
-    '看看它是怎麼做的，為您自己的場景找靈感。您可以在這裡隨意嘗試修改，但無法新增到您的外觀、發布或匯出。',
+    '看看它是怎麼做的，為你自己的場景找靈感。你可以在這裡隨意嘗試修改，但無法新增到你的外觀、發布或匯出。',
   'studio.inspect.locked':
-    '這是為了研究內部而開啟的 FluidEQ 場景，無法新增到您的外觀、發布或匯出。',
+    '這是為了研究內部而開啟的 FluidEQ 場景，無法新增到你的外觀、發布或匯出。',
   'studio.memberCopy.title': '{maker} 的場景，可供研究',
   'studio.memberCopy.titleNoName': '會員的場景，可供研究',
   'studio.memberCopy.body':
     '你自己的版本 {version} 副本，可閱讀並嘗試修改。畫廊中的場景永遠不會被改動，此副本不能加入你的外觀、發布或匯出。',
   'studio.export.banned': '該帳戶無法再分享場景。',
   'studio.export.outdated': '條款已有較新的版本。請更新 FluidEQ 以閱讀並匯出。',
-  'studio.import.done': '{author} 的 {name} 已在您的外觀中。',
-  'studio.import.doneAnonymous': '{name} 已在您的外觀中。',
-  'studio.import.own': '{name} 是您的作品，已重新加入您的外觀。',
+  'studio.import.done': '{author} 的 {name} 已在你的外觀中。',
+  'studio.import.doneAnonymous': '{name} 已在你的外觀中。',
+  'studio.import.own': '{name} 是你的作品，已重新加入你的外觀。',
   'studio.import.ownRestored':
-    '{name} 是您的作品。它已重新加入您的外觀，並在這裡開啟，方便您繼續處理。',
+    '{name} 是你的作品。它已重新加入你的外觀，並在這裡開啟，方便你繼續處理。',
   'studio.import.unreadable': '該檔案不是 FluidEQ 場景。',
   'studio.import.signedOut': '登入以開啟場景檔案。',
   'studio.new.signedOut': '登入以建立專案。',
@@ -494,9 +494,9 @@ const studio = {
   'studio.line.inLooks': '已在我的外觀中',
   'studio.line.looksOlder': '我的外觀中是較早的副本',
   'studio.version.group': '版本',
-  'studio.version.looksCurrent': '您的外觀中正是這個場景。',
+  'studio.version.looksCurrent': '你的外觀中正是這個場景。',
   'studio.version.looksBehind':
-    '您的外觀中是版本 {version} 較早的存檔。按「新增到我的外觀」即可更新。',
+    '你的外觀中是版本 {version} 較早的存檔。按「新增到我的外觀」即可更新。',
   'studio.empty': '還沒有可顯示的內容',
   'studio.stage.label': '{name}，即時播放中',
   'studio.stage.ultraBand': '超寬螢幕圖表',
@@ -505,9 +505,9 @@ const studio = {
   'studio.stage.ultraWholeHint': '將應用程式後面的部分也以原亮度顯示',
   'studio.stage.resize': '拖曳以調整預覽大小',
   'studio.stage.zoomHint': 'Ctrl + 滾輪縮放；按住空白鍵拖曳即可移動',
-  'studio.stage.startTitle': '您的場景在這裡播放',
+  'studio.stage.startTitle': '你的場景在這裡播放',
   'studio.stage.startBody':
-    '建立專案後，FluidEQ 會產生它的資料夾，裡面已有一個會動的場景，再由您的 AI 接著修改。',
+    '建立專案後，FluidEQ 會產生它的資料夾，裡面已有一個會動的場景，再由你的 AI 接著修改。',
   'studio.meters.title': '目前聽到的內容',
   'studio.meters.sound': '聲音',
   'studio.meters.rhythm': '節奏',
@@ -658,12 +658,12 @@ const studio = {
   'studio.animationImport.failed.full': '場景中已有 {most} 個動畫，已達上限。',
   'studio.animationImport.failed.write': '無法將 {name} 寫入場景資料夾。',
   'studio.animationImport.failed.closed': '在加入動畫之前，場景已被關閉。',
-  'studio.work.tune': '調音',
+  'studio.work.tune': '調整',
   'studio.ship.more': '更多',
   'studio.signals.title': '試聽音訊',
   'studio.signals.hint':
-    '使用者看到的場景永遠是對他們自己的音樂做出反應。測試訊號只驅動此預覽：不會儲存或發布，也絕不會改變您的音訊。',
-  'studio.signal.live': '您的音樂',
+    '使用者看到的場景永遠是對他們自己的音樂做出反應。測試訊號只驅動此預覽：不會儲存或發布，也絕不會改變你的音訊。',
+  'studio.signal.live': '你的音樂',
   'studio.signal.silence': '無聲',
   'studio.signal.bass': '低音',
   'studio.signal.mid': '中音',
@@ -711,11 +711,11 @@ const studio = {
   'studio.settings.undoHint': '恢復重設之前的設定。',
   'studio.settings.resetsToScene': '「重設」會將這些恢復為場景本身的設定。',
   'studio.settings.resetsToPublished':
-    '「重設」會將這些恢復為您發布的版本 {version}。',
-  'studio.settings.carries': '放開時就會儲存到場景，您的外觀和畫廊也會同步。',
+    '「重設」會將這些恢復為你發布的版本 {version}。',
+  'studio.settings.carries': '放開時就會儲存到場景，你的外觀和畫廊也會同步。',
   'studio.settings.saving': '正在儲存到場景…',
   'studio.settings.saved': '已儲存到場景。',
-  'studio.settings.savedLook': '已儲存到場景，以及您外觀中的副本。',
+  'studio.settings.savedLook': '已儲存到場景，以及你外觀中的副本。',
   'studio.settings.failed': '無法儲存設定。請再試一次。',
   'studio.picture.adjust': '調整取景…',
   'studio.framing.title': '調整「{name}」的取景',
@@ -751,16 +751,16 @@ const studio = {
   'studio.size.exit': '退出全螢幕',
   'studio.wave.title': '圖表上的波形',
   'studio.wave.hint':
-    '儲存在場景中並隨之發布，因此開啟時就是您設定的樣子。使用者仍可在圖表的「檢視」中更改，也能恢復您的設定。請試試極端情況：很低的波形，或抬到中央的波形。',
+    '儲存在場景中並隨之發布，因此開啟時就是你設定的樣子。使用者仍可在圖表的「檢視」中更改，也能恢復你的設定。請試試極端情況：很低的波形，或抬到中央的波形。',
   'studio.tint.label': '套用此場景的 FluidEQ',
   'studio.brightness.hint':
     '整個應用程式的亮度，與「視窗顏色」中的滑桿相同。每個場景在 0 時是黑夜，在 100 時是大白天：發布前請兩端都試試。',
   'studio.tint.hint':
-    '僅在此處、您工作時生效：圖表的視窗顏色保持您設定的顏色。兩者都讓視窗採用這個場景的顏色，第二項還讓場景元素在視窗周圍飄動，讓您像每位聽眾一樣看到並感受它。',
-  'studio.tint.short': '僅在此處、您工作時生效。',
+    '僅在此處、你工作時生效：圖表的視窗顏色保持你設定的顏色。兩者都讓視窗採用這個場景的顏色，第二項還讓場景元素在視窗周圍飄動，讓你像每位聽眾一樣看到並感受它。',
+  'studio.tint.short': '僅在此處、你工作時生效。',
   'studio.grid.label': '顯示圖表網格',
   'studio.grid.hint':
-    '在場景上顯示頻率線和電平線，並保留它們在圖表上所佔的空間，方便您測量波形和場景各部分的位置。',
+    '在場景上顯示頻率線和電平線，並保留它們在圖表上所佔的空間，方便你測量波形和場景各部分的位置。',
   'studio.scale.label': '頻率範圍與斜率',
   'studio.scale.hint': '圖表顯示的頻率範圍，以及場景所聽頻譜的傾斜程度',
   'studio.scale.note': '與圖表「檢視」選單中的選項相同：那裡也會一起改變。',
@@ -850,7 +850,7 @@ const studio = {
     'FluidEQ 無法讀取模型「{model}」，因此已略過。',
   'studio.worldNote.model-unreadable': '無法讀取模型「{model}」：{detail}',
   'studio.compile.heading': '著色器無法編譯',
-  'studio.compile.hint': '請修正並儲存，或把錯誤貼給您的 AI。',
+  'studio.compile.hint': '請修正並儲存，或把錯誤貼給你的 AI。',
   'studio.compileNote.heading': '此版本在 Windows 上載入較慢',
   'studio.compileNote.repeated-subsystem':
     '「{name}」在它的 {sites} 處呼叫中每處都會重新建構一次。把所有需要它的內容放進同一個迴圈，只呼叫它一次。',
@@ -858,7 +858,7 @@ const studio = {
     '「{name}」維護的最近物件清單從 {sites} 處被填入。請在一個迴圈裡收集所有候選，只保留一處插入。',
   'studio.compileNote.loop-invariant':
     '這個迴圈每一輪都在重複相同的工作。請在迴圈之前只計算一次。',
-  'studio.compileNote.hint': '它仍可播放。請讓您的 AI 把它改得更快建構。',
+  'studio.compileNote.hint': '它仍可播放。請讓你的 AI 把它改得更快建構。',
   'studio.heavy.body':
     '即使縮到八分之一大小仍無法保持流暢，因此 FluidEQ 在它讓畫面凍結之前就將它停止。請減少迴圈步數、紋理讀取次數或圖層。',
   'studio.code.title': '程式碼',
@@ -886,7 +886,7 @@ const studio = {
   'studio.code.notEditable':
     '此檔案無法在這裡修改。請使用你自己的編輯器，或請 AI 來改。',
   'studio.code.failed': '無法儲存。請再試一次。',
-  'studio.code.changed': '您在這裡輸入時，檔案在工作室之外被修改了。',
+  'studio.code.changed': '你在這裡輸入時，檔案在工作室之外被修改了。',
   'studio.code.load': '載入新版本',
   'studio.code.keep': '保留我的編輯',
   'studio.code.missing': '該專案還沒有可顯示的場景檔案。',
@@ -901,7 +901,7 @@ const studio = {
   'studio.code.oneLine': '1 行',
   'studio.code.viewOnly': '僅供檢視',
   'studio.code.viewOnlyHint':
-    '依磁碟上的內容顯示。若要修改，請使用您自己的編輯器，或請 AI 來改。',
+    '依磁碟上的內容顯示。若要修改，請使用你自己的編輯器，或請 AI 來改。',
   'studio.notes.description': '描述',
   'studio.notes.descriptionHint':
     '用你自己的話描述場景。你的 AI 會最先讀到它。',
@@ -923,7 +923,7 @@ const studio = {
   'studio.code.role.animation': '動畫',
   'studio.code.role.notes': '備註',
   'studio.publish.pointReview':
-    '每個場景進入畫廊之前，FluidEQ 都會審核。核准後會通知您。',
+    '每個場景進入畫廊之前，FluidEQ 都會審核。核准後會通知你。',
   'studio.publish.pointReviewUpdate':
     '每個新版本 FluidEQ 也會審核。在核准之前，擁有此場景的人會保留目前的版本。',
   'studio.publish.pointQuality':
@@ -933,16 +933,16 @@ const studio = {
   'studio.publish.agreeReview': '同意並送出審核',
   'studio.publish.runningReview': '正在傳送…',
   'studio.publish.submitted':
-    '{name} 正在您的圖表上播放，並已送出審核。核准後會通知您。',
+    '{name} 正在你的圖表上播放，並已送出審核。核准後會通知你。',
   'studio.publish.submittedUpdate':
-    '{name} 的新版本正在您的圖表上播放，並已送出審核。核准之前，其他人會保留目前的版本。',
-  'studio.agent.title': '讓您的 AI 看到舞台',
+    '{name} 的新版本正在你的圖表上播放，並已送出審核。核准之前，其他人會保留目前的版本。',
+  'studio.agent.title': '讓你的 AI 看到舞台',
   'studio.agent.body':
-    '您的 AI 助理可以看到它正在撰寫的場景，畫面與 FluidEQ 播放時完全相同；無法播放時，也能讀到 FluidEQ 說明的原因。它還會知道您播放的歌曲如何起伏，但絕不會得到聲音本身或歌名。您複製的提示詞會自動完成連接。僅限這台電腦、僅憑您的金鑰，而且只能存取您的工作室專案。',
+    '你的 AI 助理可以看到它正在撰寫的場景，畫面與 FluidEQ 播放時完全相同；無法播放時，也能讀到 FluidEQ 說明的原因。它還會知道你播放的歌曲如何起伏，但絕不會得到聲音本身或歌名。你複製的提示詞會自動完成連接。僅限這台電腦、僅憑你的金鑰，而且只能存取你的工作室專案。',
   'studio.agent.failed': 'FluidEQ 無法開啟此功能。請關閉後再重新開啟。',
-  'studio.agent.setupTitle': '只需連接一次您的 AI',
+  'studio.agent.setupTitle': '只需連接一次你的 AI',
   'studio.agent.byHand': '手動連接 AI',
-  'studio.agent.assistant': '您的 AI 助理',
+  'studio.agent.assistant': '你的 AI 助理',
   'studio.agent.claude': 'Claude Code',
   'studio.agent.codex': 'Codex',
   'studio.agent.other': '其他',
@@ -954,12 +954,12 @@ const studio = {
     '大多數 AI 工具可在 MCP 伺服器設定中加入這段內容。加入後請啟動新的工作階段。',
   'studio.agent.copy': '複製設定',
   'studio.agent.copyFailed':
-    '您的電腦無法複製。完整內容已顯示在下方並選取，請按 Ctrl+C。',
+    '你的電腦無法複製。完整內容已顯示在下方並選取，請按 Ctrl+C。',
   'studio.agent.newKey': '新金鑰',
   'studio.agent.keyHint':
     '只有持有這把金鑰的 AI 才能存取。產生新金鑰後，先前給過舊金鑰的 AI 都會被拒於門外。',
-  'studio.agent.hearing': '正在替您的 AI 聆聽',
-  'studio.agent.hearingIdle': '播放您想要場景的歌曲。',
+  'studio.agent.hearing': '正在替你的 AI 聆聽',
+  'studio.agent.hearingIdle': '播放你想要場景的歌曲。',
   'studio.agent.hearingSong': '這首歌目前已聽 {time}',
 } satisfies Partial<Dictionary>;
 

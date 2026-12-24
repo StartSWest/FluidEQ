@@ -132,7 +132,7 @@ const forum = {
     '복사했습니다. GitHub에 붙여 넣으세요. 그곳에서 이미지를 추가할 수 있습니다.',
   'forum.composer.picturesOnGithub':
     '여기에는 이미지를 추가할 수 없습니다. GitHub에 직접 게시를 누르면 글이 복사되고 GitHub에서 스레드가 열립니다. 그곳에 이미지를 붙여 넣으세요.',
-  'forum.composer.imagesHint': '사진과 파일은 GitHub에서 추가할 수 있습니다.',
+  'forum.composer.imagesHint': '이미지와 파일은 GitHub에서 추가할 수 있습니다.',
   'forum.composer.postReply': '답글 게시',
   'forum.composer.posting': '게시 중…',
   'forum.composer.saveEdit': '변경사항 저장',

@@ -116,7 +116,7 @@ const look = {
   'look.save': '儲存',
   'look.saveHint': '將這些變更儲存到此外觀',
   'look.saveCopy': '另存為副本',
-  'look.saveCopyHint': '將這些變更儲存為您自己的外觀',
+  'look.saveCopyHint': '將這些變更儲存為你自己的外觀',
   'look.copyName': '副本名稱',
   'look.restore': '還原原樣',
   'look.restoreHint': '將此樣式完全還原為 FluidEQ 內附的樣子',
@@ -154,7 +154,7 @@ const look = {
   'support.coffee.hint':
     '一次性的小額贊助，不需要帳戶。按一下即可在瀏覽器中開啟，或用手機掃描 QR 碼。',
   'support.pet.title': '支持開發',
-  'support.pet.thanks': '感謝您支持 FluidEQ',
+  'support.pet.thanks': '感謝你支持 FluidEQ',
   'support.qr.coffee': '「請我喝杯咖啡」頁面的 QR 碼',
 } satisfies Partial<Dictionary>;
 

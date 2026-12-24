@@ -48,7 +48,7 @@ const player = {
   'player.queue.save': '另存為播放清單',
   'player.playlists.emptyTitle': '這裡還沒有播放清單',
   'player.playlists.emptyNote':
-    '開啟一次媒體庫，您的播放清單和收藏夾就會出現在這裡。',
+    '開啟一次媒體庫，你的播放清單和收藏夾就會出現在這裡。',
   'player.foot.on': '{engine} 開啟',
   'player.foot.off': '{engine} 關閉',
   'player.eq.pageBack': '上一組頻段',

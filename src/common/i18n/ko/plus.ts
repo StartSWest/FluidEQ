@@ -82,7 +82,7 @@ const plus = {
   'plus.category.abstract': '추상',
   'plus.category.worlds-3d': '3D 월드',
   'plus.category.other': '기타',
-  'plus.card.by': '작성자: {name}',
+  'plus.card.by': '제작자: {name}',
   'plus.card.byYou': '내가 만든',
   'plus.card.anonymous': '회원',
   'plus.card.adds': '{count}회 추가됨',

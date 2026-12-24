@@ -25,7 +25,7 @@ const video = {
     'YouTube에서 동영상 광고를 건너뛰고 광고 슬롯을 숨깁니다.',
   'video.matchColours': 'FluidEQ 색에 맞춤',
   'video.matchColoursHint':
-    '내 화면에서만 이 사이트의 페이지 색을 FluidEQ에 맞춥니다. 비디오, 사진, 광고, 로고는 절대 바꾸지 않습니다.',
+    '내 화면에서만 이 사이트의 페이지 색을 FluidEQ에 맞춥니다. 비디오, 이미지, 광고, 로고는 절대 바꾸지 않습니다.',
   'video.matchColoursUnavailable':
     '이 사이트는 원래 색을 유지합니다. 페이지가 밝은 데다, 아티스트가 자기 페이지를 직접 디자인하기 때문입니다.',
   'video.signOut': '모든 사이트 로그아웃',

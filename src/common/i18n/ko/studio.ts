@@ -352,33 +352,33 @@ const studio = {
     '먼저 표시 이름과 핸들을 정하세요. 갤러리는 그 이름으로 장면을 보여줍니다. 방금 열린 ‘계정’ 패널에서 정한 다음 다시 게시하세요.',
   'studio.publish.blockedScene':
     '{date}까지 이 장면을 게시하거나 내보낼 수 없습니다.',
-  'studio.picture.files': '사진',
+  'studio.picture.files': '이미지',
   'studio.picture.missing':
-    '이 장면은 내 사진을 사용하는데, 폴더에 아직 사진이 없습니다.',
+    '이 장면은 내 이미지를 사용하는데, 폴더에 아직 이미지가 없습니다.',
   'studio.picture.hint':
-    '아래 ‘장면의 사진’에서 선택하세요. 어떤 사진이든 됩니다.',
-  'studio.picture.title': '장면의 사진',
+    '아래 ‘장면의 이미지’에서 선택하세요. 어떤 사진이든 됩니다.',
+  'studio.picture.title': '장면의 이미지',
   'studio.picture.lead':
-    '이 장면에 필요한 사진입니다. 각각 아무 사진이나 고르면 FluidEQ가 맞춰 넣습니다.',
+    '이 장면에 필요한 이미지입니다. 각각 아무 사진이나 고르면 FluidEQ가 맞춰 넣습니다.',
   'studio.picture.pick': '사진을 선택하세요…',
   'studio.picture.replace': '변경…',
   'studio.picture.empty': '아직 사진이 없습니다',
   'studio.picture.size': '{width} × {height}',
-  'studio.picture.unnamed': '사진 {number}',
-  'studio.picture.saving': '사진을 저장하는 중…',
-  'studio.picture.saved': '사진을 장면에 넣었습니다.',
-  'studio.picture.noSlot': '이 장면은 사진을 사용하지 않습니다.',
+  'studio.picture.unnamed': '이미지 {number}',
+  'studio.picture.saving': '이미지를 저장하는 중…',
+  'studio.picture.saved': '이미지를 장면에 넣었습니다.',
+  'studio.picture.noSlot': '이 장면은 이미지를 사용하지 않습니다.',
   'studio.picture.askTitle': '채팅에서 요청하세요',
   'studio.picture.askExample':
-    '“무대 뒤에 밤하늘 사진을.” 채팅이 사진을 만들어 장면에 넣으면 여기에 나타나고, 내 사진으로 바꿀 수도 있습니다.',
+    '“무대 뒤에 밤하늘 사진을.” 채팅이 이미지를 만들어 장면에 넣으면 여기에 나타나고, 내 사진으로 바꿀 수도 있습니다.',
   'studio.picture.badSlot':
-    'pack.json이 FluidEQ가 만들 수 없는 사진을 요구합니다. AI에게 단순한 파일 이름과 최대 4096 × 2048 크기로 해 달라고 요청하세요.',
+    'pack.json이 FluidEQ가 만들 수 없는 이미지를 요구합니다. AI에게 단순한 파일 이름과 최대 4096 × 2048 크기로 해 달라고 요청하세요.',
   'studio.picture.tooLarge':
-    '파일이 40 MB를 넘습니다. 더 작은 사진을 선택하세요.',
+    '파일이 40 MB를 넘습니다. 더 작은 이미지를 선택하세요.',
   'studio.picture.unreadable':
-    'FluidEQ가 이 사진을 읽을 수 없었습니다. JPG나 PNG를 사용해 보세요.',
+    'FluidEQ가 이 이미지를 읽을 수 없었습니다. JPG나 PNG를 사용해 보세요.',
   'studio.picture.failed':
-    '사진을 프로젝트 폴더에 저장할 수 없었습니다. 다시 시도하세요.',
+    '이미지를 프로젝트 폴더에 저장할 수 없었습니다. 다시 시도하세요.',
   'studio.notice.copyFailed':
     '클립보드를 사용할 수 없습니다. 아래에 프롬프트가 선택되어 있으니 Ctrl+C를 누르세요.',
   'studio.notice.added':
@@ -588,18 +588,18 @@ const studio = {
   'studio.ship.title': '준비가 되면',
   'studio.work.label': '장면 작업하기',
   'studio.work.make': 'AI로 만들기',
-  'studio.work.pictures': '사진',
+  'studio.work.pictures': '이미지',
   'studio.work.animations': '애니메이션',
   'studio.animation.title': '장면의 애니메이션',
   'studio.animation.lead':
     '각 애니메이션은 장면에서처럼 재생됩니다. 하나를 열면 프레임을 하나씩 넘겨 보고, 땅 위에서 시험하고, 크게 볼 수 있습니다.',
   'studio.animation.hint':
-    '더 필요하세요? 장면 채팅이 장면의 사진을 움직이거나, 가져온 프레임을 배치합니다.',
+    '더 필요하세요? 장면 채팅이 장면의 이미지를 움직이거나, 가져온 프레임을 배치합니다.',
   'studio.animation.askChat': '장면 채팅에 요청',
   'studio.animation.askDraft': '다음 애니메이션을 만들어 줘: ',
   'studio.animation.emptyTitle': '아직 애니메이션이 없습니다',
   'studio.animation.emptyText':
-    '장면 채팅에 요청하세요. 장면의 사진을 움직이거나, 가져온 프레임을 배치합니다. 스프라이트 시트, GIF, Aseprite 파일은 가져오기로 불러올 수 있습니다.',
+    '장면 채팅에 요청하세요. 장면의 이미지를 움직이거나, 가져온 프레임을 배치합니다. 스프라이트 시트, GIF, Aseprite 파일은 가져오기로 불러올 수 있습니다.',
   'studio.animation.menu': '{name} 더 보기',
   'studio.animation.menuOpen': '열기',
   'studio.animation.menuRename': '이름 바꾸기',
@@ -879,7 +879,7 @@ const studio = {
   'studio.problem.bad-swatch':
     'swatch에는 #00e5cf 같은 색상이 2~4개 필요합니다.',
   'studio.problem.bad-artwork':
-    '사진이 pack.json에 적힌 크기의 WebP가 아닙니다.',
+    '이미지가 pack.json에 적힌 크기의 WebP가 아닙니다.',
   'studio.problem.bad-param':
     'params의 컨트롤에는 a-z, 0-9, _로 된 id와 영어 이름, 그리고 max보다 작은 min이 필요합니다.',
   'studio.problem.too-many-params':
@@ -917,7 +917,7 @@ const studio = {
   'studio.problem.model-too-heavy':
     '3D 모델을 모두 합해 삼각형이 500,000개를 넘거나 이미지가 1,600만 픽셀을 넘습니다.',
   'studio.problem.pack-too-large':
-    '장면 전체가 10 MB를 넘습니다. 공유할 수 있는 최대 크기입니다. 더 가벼운 모델이나 더 작은 사진을 사용하세요.',
+    '장면 전체가 10 MB를 넘습니다. 공유할 수 있는 최대 크기입니다. 더 가벼운 모델이나 더 작은 이미지를 사용하세요.',
   'studio.problem.bad-json': 'pack.json은 유효한 JSON이 아닙니다.',
   'studio.problem.missing-file': '장면에 필요한 파일이 없습니다.',
   'studio.problem.unsafe-path':

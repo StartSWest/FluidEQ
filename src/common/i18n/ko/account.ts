@@ -50,7 +50,7 @@ const account = {
   'account.scenes.title': '내 컬렉션',
   'account.scenes.openGallery': '갤러리 열기',
   'account.scenes.empty':
-    '받은 장면은 계속 내 것이며, 여기서 바로 그래프에서 재생할 수 있습니다.',
+    '받은 장면은 계속 내 것이며, 여기에서 그래프로 바로 재생할 수 있습니다.',
   'account.scenes.playing': '재생 중',
   'account.scenes.unpublished': '게시 중단됨',
   'account.scenes.unpublishedHint':

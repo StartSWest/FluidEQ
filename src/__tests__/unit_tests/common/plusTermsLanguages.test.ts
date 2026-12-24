@@ -514,7 +514,7 @@ describe('terms revision 20: the looks you wear', () => {
     ja: '使ったルック',
     ko: '사용한 룩',
     zh: '你用过的外观',
-    'zh-Hant': '您用過的外觀',
+    'zh-Hant': '你用過的外觀',
     hi: 'आपके इस्तेमाल किए लुक',
   };
 

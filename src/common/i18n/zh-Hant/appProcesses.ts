@@ -22,13 +22,13 @@ const appProcesses: Record<keyof typeof en, string> = {
   'app.processes.place.studio': '工作室舞台',
   'app.processes.name.window': '介面',
   'app.processes.what.window':
-    '您正在看的視窗：曲線、媒體庫、播放器和所有控制項。每個視窗一個處理程序，因此大量重繪不會讓聲音停頓。場景在其中的獨立執行緒上執行，所以再重的場景也不會拖慢控制項。',
+    '你正在看的視窗：曲線、媒體庫、播放器和所有控制項。每個視窗一個處理程序，因此大量重繪不會讓聲音停頓。場景在其中的獨立執行緒上執行，所以再重的場景也不會拖慢控制項。',
   'app.processes.name.core': '應用程式核心',
   'app.processes.what.core':
-    '沒有視窗的部分。它保存您的設定、與音訊裝置和系統等化器溝通、檢查更新，並啟動此清單中的其他所有項目。',
+    '沒有視窗的部分。它保存你的設定、與音訊裝置和系統等化器溝通、檢查更新，並啟動此清單中的其他所有項目。',
   'app.processes.name.engine': '音訊引擎（C++）',
   'app.processes.what.engine':
-    'FluidEQ 自己的引擎。一邊解碼您播放的內容，一邊套用等化器。它是獨立於其他部分的程式，因此 Windows 會把它分開列出。',
+    'FluidEQ 自己的引擎。一邊解碼你播放的內容，一邊套用等化器。它是獨立於其他部分的程式，因此 Windows 會把它分開列出。',
   'app.processes.name.graphics': '圖形',
   'app.processes.what.graphics':
     '用顯示卡繪製畫面上的一切：頻譜、曲線、所有動畫和場景。只要有東西在動就會忙碌；它不執行任何 AI 模型。',
@@ -40,13 +40,13 @@ const appProcesses: Record<keyof typeof en, string> = {
     '播放另一個 FluidEQ 分享給這台電腦的聲音，並啟動音訊擷取，讓這台電腦送出的內容絕不會把那些聲音帶回去。只有在使用其中之一時才會執行。',
   'app.processes.name.volume': '系統音量',
   'app.processes.what.volume':
-    '讓 FluidEQ 的音量滑桿跟隨 Windows 的音量和靜音狀態，並在您移動滑桿時設定它。只有在滑桿顯示於畫面上時才會執行。',
+    '讓 FluidEQ 的音量滑桿跟隨 Windows 的音量和靜音狀態，並在你移動滑桿時設定它。只有在滑桿顯示於畫面上時才會執行。',
   'app.processes.name.games': '遊戲偵測',
   'app.processes.what.games':
-    '告訴 FluidEQ 哪個程式在最前面，讓您一切換到遊戲就啟用它自己的聲音。只有在某個遊戲有自己的聲音，或遊戲實驗室開啟時才會執行。',
+    '告訴 FluidEQ 哪個程式在最前面，讓你一切換到遊戲就啟用它自己的聲音。只有在某個遊戲有自己的聲音，或遊戲實驗室開啟時才會執行。',
   'app.processes.name.gameCard': '遊戲通知',
   'app.processes.what.gameCard':
-    '桌面上的通知：遊戲啟動時告訴您它的聲音已啟用，關閉遊戲時告訴您音樂的聲音已恢復。顯示幾秒後自動關閉。',
+    '桌面上的通知：遊戲啟動時告訴你它的聲音已啟用，關閉遊戲時告訴你音樂的聲音已恢復。顯示幾秒後自動關閉。',
   'app.processes.name.ornaments': '視窗裝飾',
   'app.processes.what.ornaments': '視窗主題掛在視窗外面的彩燈和圖片。',
   'app.processes.name.trayMenu': '系統匣選單',
@@ -63,10 +63,10 @@ const appProcesses: Record<keyof typeof en, string> = {
     '製作卡拉 OK 時，將人聲與音樂分離並追蹤歌手的音高。首次需要時才會啟動，而且獨立執行，因此模型出錯也不會讓應用程式當掉。',
   'app.processes.name.libraryScan': '媒體庫掃描',
   'app.processes.what.libraryScan':
-    '媒體庫掃描時讀取您的音樂資料夾：標籤、長度和封面圖片。開始掃描時啟動，結束時關閉。',
+    '媒體庫掃描時讀取你的音樂資料夾：標籤、長度和封面圖片。開始掃描時啟動，結束時關閉。',
   'app.processes.name.sound': '瀏覽器聲音',
   'app.processes.what.sound':
-    'Chromium 自己的音訊，供「線上媒體」分頁和網頁播放的聲音使用。您的音樂不會經過它。',
+    'Chromium 自己的音訊，供「線上媒體」分頁和網頁播放的聲音使用。你的音樂不會經過它。',
   'app.processes.name.network': '網路',
   'app.processes.what.network':
     '負責檢查更新、封面圖片，以及「線上媒體」分頁載入的所有內容。這裡的其他處理程序都不會連上網路。',
@@ -78,7 +78,7 @@ const appProcesses: Record<keyof typeof en, string> = {
     '在「線上媒體」分頁中開啟的網頁。它在自己的處理程序中執行，與介面分開。',
   'app.processes.name.systemEngine': 'FluidEQ 引擎（Windows 音訊）',
   'app.processes.what.systemEngine':
-    '在 Windows 自己的音訊服務中執行的等化器，會套用到您聽到的所有聲音。Windows 讓音效卡的效果也共用該服務，因此會顯示其記憶體和 CPU，但不計入總數。',
+    '在 Windows 自己的音訊服務中執行的等化器，會套用到你聽到的所有聲音。Windows 讓音效卡的效果也共用該服務，因此會顯示其記憶體和 CPU，但不計入總數。',
   'app.processes.name.meter': '處理程序監測',
   'app.processes.what.meter':
     '以工作管理員的方式測量此清單中的數值，因此加總得起來。只有在此清單開啟時才會執行。',
@@ -107,7 +107,7 @@ const appProcesses: Record<keyof typeof en, string> = {
   'app.processes.started': '也計入此列，由此處理程序啟動：{names}',
   'app.processes.totalLabel': 'FluidEQ 合計',
   'app.processes.totalWhat':
-    '上方所有列，但不含與其他程式共用的 Windows 音訊服務。FluidEQ 只是為您開啟的程式（例如瀏覽器）不屬於 FluidEQ，不會列出。',
+    '上方所有列，但不含與其他程式共用的 Windows 音訊服務。FluidEQ 只是為你開啟的程式（例如瀏覽器）不屬於 FluidEQ，不會列出。',
   'app.processes.ioNote':
     'I/O 計算每一次讀寫：不只是檔案，也包括 FluidEQ 各處理程序之間傳遞工作，例如介面把繪圖交給圖形處理程序。工作管理員「磁碟」欄中僅限磁碟的數值，Windows 只提供給以系統管理員身分執行的程式。',
   'app.processes.sharedTag': '不計入合計',

@@ -7,14 +7,14 @@ const app = {
   'recovery.working':
     '停止播放並使用已儲存的設定重新載入視窗。未儲存的工作可能會遺失。',
   'recovery.stopped':
-    'FluidEQ 無法安全恢復。自動重試已停止。您可以嘗試重新載入或退出。未儲存的工作可能會遺失。',
+    'FluidEQ 無法安全恢復。自動重試已停止。你可以嘗試重新載入或退出。未儲存的工作可能會遺失。',
   'recovery.reload': '重新載入 FluidEQ',
   'recovery.quit': '結束',
   'recovery.copy': '複製詳細資訊',
   'recovery.history': '先前的錯誤',
   'startFailure.title': 'FluidEQ 無法啟動',
   'startFailure.lead':
-    '它在啟動時連續關閉了幾次，所以停止了重試。傳送報告有助於修正：報告包含自您上次報告以來的記錄，並已移除個人資訊。',
+    '它在啟動時連續關閉了幾次，所以停止了重試。傳送報告有助於修正：報告包含自你上次報告以來的記錄，並已移除個人資訊。',
   'startFailure.cause': '發生了什麼問題',
   'startFailure.unknown': '沒有記錄到錯誤。',
   'startFailure.send': '傳送報告',
@@ -23,7 +23,7 @@ const app = {
   'startFailure.logs': '開啟記錄資料夾',
   'startFailure.retry': '重試',
   'startFailure.quit': '結束',
-  'app.tagline': '您的音色。每部裝置。自動套用。',
+  'app.tagline': '你的音色。每部裝置。自動套用。',
   'app.knob.type': '按一下即可輸入數值',
   'app.actions': 'FluidEQ 操作',
   'app.actions.title': '音訊操作',
@@ -63,13 +63,13 @@ const app = {
   'settingsReset.body':
     '圖表與場景、視窗顏色、播放器、媒體庫、各頁面離開時的位置、動畫、隨 Windows 啟動和動態照明，都會恢復為剛安裝 FluidEQ 時的狀態。',
   'settingsReset.kept':
-    '您的 EQ、預設組、曲線和 DSP 保持原樣，您的輸出、音訊引擎、語言和您儲存的所有內容也保持原樣。',
+    '你的 EQ、預設組、曲線和 DSP 保持原樣，你的輸出、音訊引擎、語言和你儲存的所有內容也保持原樣。',
   'settingsReset.action': '重設設定',
   'settingsReset.failed': '無法重設設定。再試一次。',
   'app.menu.reinstallApp': '重新安裝 {product}…',
   'app.menu.fixAudio': '修復音訊問題…',
   'engine.apo.reinstall': '重新安裝 Equalizer APO…',
-  'engine.title': 'FluidEQ 應如何處理您的聲音？',
+  'engine.title': 'FluidEQ 應如何處理你的聲音？',
   'engine.subtitle': '整台電腦使用同一個引擎。切換時 Windows 會要求一次權限。',
   'engine.now': '現在：{engine}',
   'engine.recommended': '建議使用',
@@ -109,7 +109,7 @@ const app = {
   'whatsNew.eyebrow': '版本歷史',
   'whatsNew.title': 'FluidEQ 發行說明',
   'whatsNew.loading': '正在載入發行說明…',
-  'whatsNew.missing': '此版本中找不到發行說明，您也可以在 GitHub 上查看。',
+  'whatsNew.missing': '此版本中找不到發行說明，你也可以在 GitHub 上查看。',
   'whatsNew.ok': '確定',
   'app.menu.whatsNew': '新內容',
   'app.menu.language': '語言',
@@ -130,10 +130,10 @@ const app = {
   'app.notification.updateReady.bodyNoVersion':
     '更新已準備就緒。按一下以重新啟動 FluidEQ。',
   'app.notification.upToDate.title': 'FluidEQ 已是最新版本',
-  'app.notification.upToDate.body': '您已經擁有最新版本。',
+  'app.notification.upToDate.body': '你已經擁有最新版本。',
   'app.notification.updateFound.title': '找到 FluidEQ 更新',
   'app.notification.updateFound.body':
-    '正在下載版本 {version}。準備好安裝時會通知您。',
+    '正在下載版本 {version}。準備好安裝時會通知你。',
   'app.notification.checkFailed.title': '無法檢查更新',
   'app.notification.checkFailed.body':
     '無法連線到更新伺服器。FluidEQ 稍後會再試一次。',
@@ -209,7 +209,7 @@ const app = {
   'update.mandatory.body':
     '此版本修正了一個嚴重的問題，FluidEQ 不應以目前的狀態繼續執行。正在取得更新。',
   'update.mandatory.notOptional':
-    '這不是可選的更新。您可以關閉此通知，先完成手邊的事；在更新 FluidEQ 之前，它會再次出現。',
+    '這不是可選的更新。你可以關閉此通知，先完成手邊的事；在更新 FluidEQ 之前，它會再次出現。',
   'update.mandatory.later': '暫不更新',
   'update.mandatory.waiting': '正在取得更新…',
   'update.mandatory.readyPrompt':
@@ -221,7 +221,7 @@ const app = {
   'update.mandatory.failedInstall':
     '更新已下載，但安裝程式未啟動。可能是 Windows 拒絕執行，或下載的檔案已損壞。',
   'update.mandatory.manual':
-    '您也可以自行安裝：從發布頁面下載最新版本並執行。您的設定和設定檔都會保留。',
+    '你也可以自行安裝：從發布頁面下載最新版本並執行。你的設定和設定檔都會保留。',
   'update.mandatory.releasePage': '開啟下載頁面',
   'notice.restartDone':
     'Windows 音訊已重新啟動。如有應用程式仍然沒有聲音，請重新開啟它。',
@@ -282,11 +282,11 @@ const app = {
   'config.file.missing': '檔案遺失',
   'config.export': '匯出效果鏈',
   'config.import': '匯入效果鏈',
-  'config.import.hint': '匯入的設定會套用到您目前聆聽的輸出裝置。',
+  'config.import.hint': '匯入的設定會套用到你目前聆聽的輸出裝置。',
   'config.import.customSkipped':
     '已略過傳送者的自訂檔案：其中的 Include: 或 Plugin: 行會將程式碼載入 Windows 音訊。',
-  'config.file.yours': '您的檔案',
-  'config.hint.custom': '您的自訂檔案，不會被自動覆寫。',
+  'config.file.yours': '你的檔案',
+  'config.hint.custom': '你的自訂檔案，不會被自動覆寫。',
   'config.hint.generated': '自動產生，下次變更時會重寫。',
   'config.hint.saving': '儲存後會寫入檔案，Equalizer APO 隨即讀取並套用。',
   'config.hint.saving.fluid':
@@ -296,14 +296,14 @@ const app = {
   'config.save': '儲存',
   'disclaimer.heading': '沒有保證，也不承擔任何責任',
   'disclaimer.asIs':
-    'FluidEQ 依現狀提供，不附帶任何形式的保證。沒有人承諾它能運作、適合您的用途，或會持續運作。這是 GNU 通用公共授權條款第 15 條和第 16 條的內容，無論您是免費取得此副本還是付費購買，都同樣適用。',
+    'FluidEQ 依現狀提供，不附帶任何形式的保證。沒有人承諾它能運作、適合你的用途，或會持續運作。這是 GNU 通用公共授權條款第 15 條和第 16 條的內容，無論你是免費取得此副本還是付費購買，都同樣適用。',
   'disclaimer.liability':
-    'FluidEQ 會改變電腦處理音訊的方式，並會安裝和控制 Equalizer APO，這是一個以系統管理員權限執行、位於 Windows 音訊路徑中的獨立程式。在法律允許的最大範圍內，{author} 不對因使用本軟體而造成的任何損害負責，包括對您的聽力、喇叭、耳機或其他設備、資料或其他軟體，或任何其他事物的損害，也包括您無法預見的損失。',
+    'FluidEQ 會改變電腦處理音訊的方式，並會安裝和控制 Equalizer APO，這是一個以系統管理員權限執行、位於 Windows 音訊路徑中的獨立程式。在法律允許的最大範圍內，{author} 不對因使用本軟體而造成的任何損害負責，包括對你的聽力、喇叭、耳機或其他設備、資料或其他軟體，或任何其他事物的損害，也包括你無法預見的損失。',
   'disclaimer.volume':
     '聲音可能很大，而等化會使它比原本更大聲。變更設定之前請先調低音量，之後再調高。',
   'disclaimer.localLaw':
-    '某些國家/地區不允許賣方排除特定的保證或責任。在這種情況下，以當地規定為準，本通知不會剝奪法律賦予您的權利。',
-  'disclaimer.accepting': '使用 FluidEQ 即表示您接受上述內容。',
+    '某些國家/地區不允許賣方排除特定的保證或責任。在這種情況下，以當地規定為準，本通知不會剝奪法律賦予你的權利。',
+  'disclaimer.accepting': '使用 FluidEQ 即表示你接受上述內容。',
   'disclaimer.language':
     '本通知以英文撰寫。若譯文與英文文本不同，以英文文本為準。',
   'disclaimer.accept': '我理解並接受',
@@ -332,7 +332,7 @@ const app = {
   'games.source.battlenet': 'Battle.net',
   'games.source.xbox': 'Xbox',
   'games.source.running': '目前執行中',
-  'games.source.file': '由您選擇',
+  'games.source.file': '由你選擇',
   'games.toast.forGame': '適用於 {game}',
   'games.toast.afterGame': '{game} 之後',
   'error.apoMissing': '未安裝 Equalizer APO。',
@@ -353,7 +353,7 @@ const app = {
     '請使用其他預設組名稱。如果錯誤持續發生，請聯絡開發人員。',
   'error.opra': '內部錯誤：無法讀取耳機預設組庫。',
   'error.convolutionCatalog': '無法連線到卷積目錄。',
-  'error.convolutionCatalog.action': '請檢查您的連線並重試。',
+  'error.convolutionCatalog.action': '請檢查你的連線並重試。',
   'error.import': '無法匯入該檔案。',
   'error.import.action':
     '請檢查該檔案是否為 Equalizer APO EQ 文字檔案、FluidEQ 設定檔或 WAV 脈衝響應。',
@@ -362,13 +362,13 @@ const app = {
   'error.engineMissing': '未安裝 FluidEQ 引擎。',
   'error.engineMissing.action': '請先安裝 FluidEQ 引擎，然後再試一次。',
   'app.apoReinstall.confirm':
-    '重新安裝 Equalizer APO？\n\n安裝程式會開啟，讓您重新選擇要套用等化的音訊裝置。Windows 會要求系統管理員權限，完成後需要重新啟動電腦。\n\n您的 FluidEQ 設定和設定檔不受影響。',
+    '重新安裝 Equalizer APO？\n\n安裝程式會開啟，讓你重新選擇要套用等化的音訊裝置。Windows 會要求系統管理員權限，完成後需要重新啟動電腦。\n\n你的 FluidEQ 設定和設定檔不受影響。',
   'app.apoReinstall.noBundle':
     '這個 FluidEQ 沒有隨附 Equalizer APO 安裝程式。\n\n將改為開啟 Equalizer APO 的下載頁面。從那裡安裝後，FluidEQ 會自動找到它。',
   'app.apoReinstall.notStarted':
     'Equalizer APO 未啟動。\n\n它需要系統管理員權限：請再試一次，並在 Windows 提示中允許。',
   'app.site.open': '在瀏覽器中開啟 fluideq.com',
-  'config.customCommands': '您自訂的 APO 指令',
+  'config.customCommands': '你自訂的 APO 指令',
 } satisfies Partial<Dictionary>;
 
 export default app;

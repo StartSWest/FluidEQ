@@ -16,17 +16,17 @@ const autoEq = {
   'autoEq.chip.changedAlbum': '已手動變更。專輯聲音為 {preset}',
   'autoEq.chip.changedSong': '已手動變更。這首歌的聲音為 {preset}',
   'autoEq.chip.open': '開啟 Auto EQ',
-  'autoEq.tagline': '為您挑選每首歌的聲音',
+  'autoEq.tagline': '為你挑選每首歌的聲音',
   'autoEq.state.measuring': '測量中',
   'autoEq.state.song': '歌曲',
   'autoEq.state.album': '專輯',
-  'autoEq.state.yours': '您的',
+  'autoEq.state.yours': '你的',
   'autoEq.aside':
     '遊戲正在播放自己的聲音，歌曲與專輯聲音暫時等待，遊戲停止後恢復。',
   'autoEq.now.nothing': '沒有播放',
-  'autoEq.now.yours': '您的聲音',
+  'autoEq.now.yours': '你的聲音',
   'autoEq.now.yoursWhy':
-    '這首歌沒有儲存任何聲音：按您離開時的樣子播放您自己的聲音。',
+    '這首歌沒有儲存任何聲音：按你離開時的樣子播放你自己的聲音。',
   'autoEq.now.song': '這首歌的聲音',
   'autoEq.now.songWhy': '每次播放這首歌時都會恢復。',
   'autoEq.now.album': '{album} 的聲音',
@@ -103,9 +103,9 @@ const autoEq = {
   'autoEq.manage.forgetAllConfirm': '永久全部忘記',
   'autoEq.moved.title': '每首歌的聲音現在位於 Auto EQ',
   'autoEq.moved.body':
-    '「記住每首歌的聲音」已移到 EQ 頁面的 Auto EQ。您儲存的 {count} 首歌也一併移過來了。',
+    '「記住每首歌的聲音」已移到 EQ 頁面的 Auto EQ。你儲存的 {count} 首歌也一併移過來了。',
   'autoEq.moved.bodyOne':
-    '「記住每首歌的聲音」已移到 EQ 頁面的 Auto EQ。您儲存的歌曲也一併移過來了。',
+    '「記住每首歌的聲音」已移到 EQ 頁面的 Auto EQ。你儲存的歌曲也一併移過來了。',
   'autoEq.moved.open': '開啟 Auto EQ',
   'autoEq.moved.dismiss': '明白了',
   'autoEq.eqs.title': '已儲存的等化器',
@@ -151,7 +151,7 @@ const autoEq = {
   'autoEq.now.linked': '{name} 的聲音',
   'autoEq.now.linkedSound': '{name} 的聲音：{preset}',
   'autoEq.now.linkedWhy': '隨這首歌從 {name} 而來，只在這首歌播放時生效。',
-  'autoEq.now.linkedOther': '{name} 為這首歌傳來了另一個聲音。正在使用您的。',
+  'autoEq.now.linkedOther': '{name} 為這首歌傳來了另一個聲音。正在使用你的。',
   'autoEq.songs.linked': '正在使用 {name} 的聲音。儲存即可保留。',
 } satisfies Partial<Dictionary>;
 

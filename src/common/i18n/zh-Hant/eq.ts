@@ -29,7 +29,7 @@ const eq = {
   'eq.layouts.duplicate': '該名稱已被使用。請選擇其他名稱。',
   'eq.layouts.update': '更新已存設計',
   'eq.layouts.saveNew': '儲存設計…',
-  'eq.layouts.error': '無法更新您的設計。請再試一次。',
+  'eq.layouts.error': '無法更新你的設計。請再試一次。',
   'eq.sliders': '等化器滑桿',
   'eq.sliders.round': '圓形',
   'eq.sliders.rect': '長方形',
@@ -38,7 +38,7 @@ const eq = {
     '將每個頻段的增益設為 0 dB。保留目前的頻段數、頻率、Q、EQ 模式和前級增益，音色分頁也維持不變：「重設音色」會清除低音、中音、高音和低切、高切。',
   'eq.layouts.deleteNamed': '刪除「{name}」',
   'eq.layouts.deleteWarning':
-    '從已儲存的設計中刪除「{name}」？您目前的 EQ 保持不變。',
+    '從已儲存的設計中刪除「{name}」？你目前的 EQ 保持不變。',
   'eq.layouts.delete': '刪除設計',
   'eq.mode.phase': '相位',
   'eq.mode.minimumPhase': '最小',
@@ -52,11 +52,11 @@ const eq = {
   'eq.mode.precise': '精確',
   'eq.mode.classic': '經典',
   'eq.mode.trebleEqPrecise':
-    '精確：您的頻段、音色、預設組、單體類型和智慧校正完全依照繪製的曲線播放，直到 20 kHz。',
+    '精確：你的頻段、音色、預設組、單體類型和智慧校正完全依照繪製的曲線播放，直到 20 kHz。',
   'eq.mode.trebleEqClassic':
-    '經典：Equalizer APO 的播放方式。高音頻段會比您設定的更窄、更低，越接近 20 kHz 越明顯。',
+    '經典：Equalizer APO 的播放方式。高音頻段會比你設定的更窄、更低，越接近 20 kHz 越明顯。',
   'eq.mode.trebleCurvesPrecise':
-    '精確：您的耳機校正完全依照繪製的曲線播放，直到 20 kHz。',
+    '精確：你的耳機校正完全依照繪製的曲線播放，直到 20 kHz。',
   'eq.mode.trebleCurvesClassic':
     '經典：Equalizer APO 的播放方式，也是 AutoEQ 調整耳機校正所用的方式。高音頻段會比設定的更窄、更低，越接近 20 kHz 越明顯。',
   'eq.mode.trebleUpdate': '更新 FluidEQ 引擎以選擇高音的播放方式。',
@@ -84,7 +84,7 @@ const eq = {
   'eq.mode': '等化器模式',
   'eq.mode.normal': '一般',
   'eq.mode.studio': '錄音室',
-  'eq.mode.yourEq': '您的 EQ',
+  'eq.mode.yourEq': '你的 EQ',
   'eq.mode.curves': '校正',
   'graph.resize': '拖曳以調整圖表大小',
   'graph.foldHint': '放開以隱藏圖表',
@@ -195,7 +195,7 @@ const eq = {
     '正在跟隨時鐘。若要在此設定場景的時間，請在下方選擇「關閉」',
   'graph.sceneTint.daylightStudioHint':
     '工作室開啟時，由亮度設定場景的時間，方便從黑夜到白天試看場景。離開工作室後會恢復此選擇',
-  'graph.sceneTint.brightnessHint': '視窗在您的主題或場景顏色下的明暗程度',
+  'graph.sceneTint.brightnessHint': '視窗在你的主題或場景顏色下的明暗程度',
   'graph.sceneColours.preview': '使用這些顏色的視窗',
   'graph.sceneColours.reset': '使用場景的顏色',
   'graph.sceneColours.pick': '更改{role}',
@@ -282,7 +282,7 @@ const eq = {
   'graph.scene.controlHint': '這個場景自帶的控制項，數值為作者所設定',
   'graph.scene.ownWave': '使用自己的波形',
   'graph.scene.ownWaveHint':
-    '將波形放回場景作者設定的位置。在那之前，每個場景都會保留您自己的高度和位置。',
+    '將波形放回場景作者設定的位置。在那之前，每個場景都會保留你自己的高度和位置。',
   'graph.scene.ownControls': '使用自己的設定',
   'graph.scene.ownControlsHint': '恢復此場景自帶的設定',
   'graph.scene.frameRate': '幀率',
@@ -321,7 +321,7 @@ const eq = {
   'graph.scene.frameRate.thirty': '每秒 30 幀',
   'graph.scene.frameRate.fifteen': '每秒 15 幀',
   'graph.scene.frameRate.displayBattery': '跟隨顯示器 · 使用電池時 60',
-  'graph.scene.locked': '這還不是您的。選擇它即可查看取得方式。',
+  'graph.scene.locked': '這還不是你的。選擇它即可查看取得方式。',
   'graph.style.next': '下一個樣式',
   'graph.style.previous': '上一個樣式',
   'graph.picker.label': '樣式和場景',
@@ -332,7 +332,7 @@ const eq = {
   'graph.picker.all': '全部',
   'graph.picker.yours': '你的',
   'graph.picker.seeMaker': '查看 {name} 的場景',
-  'graph.picker.emptyCategory': '您在這個分類中還沒有場景。',
+  'graph.picker.emptyCategory': '你在這個分類中還沒有場景。',
   'graph.picker.browseCategory': '在畫廊中查看這個分類',
   'graph.picker.everything': '全部',
   'graph.picker.favorites': '收藏夾',
@@ -507,7 +507,7 @@ const eq = {
   'output.off': '關閉',
   'output.apoMissingTitle': '此輸出未啟用 Equalizer APO',
   'output.apoMissingBody':
-    '您必須在 Equalizer APO 的 Device Selector 中啟用 {device} 並重新啟動 Windows，FluidEQ 才能改變它的聲音。',
+    '你必須在 Equalizer APO 的 Device Selector 中啟用 {device} 並重新啟動 Windows，FluidEQ 才能改變它的聲音。',
   'output.apoConfigure': '在 Device Selector 中啟用',
   'output.engineMissingTitle': '此輸出未啟用 FluidEQ',
   'output.engineMissingBody':
@@ -516,10 +516,10 @@ const eq = {
   'output.notNow': '暫時不要',
   'output.noEffectsTitle': '任何 EQ 都無法作用於此輸出',
   'output.noEffectsBody':
-    'Windows 不會在 {device} 上執行任何音訊效果，因此任何等化器都無法改變它，遠端桌面音訊就是這樣的輸出。若要聽到您的 EQ，請透過電腦本身的喇叭或耳機播放。',
+    'Windows 不會在 {device} 上執行任何音訊效果，因此任何等化器都無法改變它，遠端桌面音訊就是這樣的輸出。若要聽到你的 EQ，請透過電腦本身的喇叭或耳機播放。',
   'output.effectsOffTitle': 'Windows 正在略過此輸出的音訊效果',
   'output.effectsOffBody':
-    '{device} 的音訊增強功能已關閉，因此 Windows 完全不會在上面執行任何效果，FluidEQ 引擎設定得再好也一樣。請在 Windows 聲音設定中為此輸出重新開啟音訊增強，您的 EQ 就會恢復。',
+    '{device} 的音訊增強功能已關閉，因此 Windows 完全不會在上面執行任何效果，FluidEQ 引擎設定得再好也一樣。請在 Windows 聲音設定中為此輸出重新開啟音訊增強，你的 EQ 就會恢復。',
   'output.openSoundSettings': '開啟聲音設定',
   'output.gotIt': '明白了',
   'output.roomStereoTitle': '{device} 設定為立體聲',
@@ -567,14 +567,14 @@ const eq = {
   'extraOutput.statusOff': '關閉',
   'extraOutput.volume': '音量',
   'extraOutput.latency':
-    '主輸出不等待第二輸出。這些數字估計的是軟體緩衝，而不是您聽到的延遲。音訊驅動程式、裝置和無線連線可能會進一步增加延遲。',
+    '主輸出不等待第二輸出。這些數字估計的是軟體緩衝，而不是你聽到的延遲。音訊驅動程式、裝置和無線連線可能會進一步增加延遲。',
   'extraOutput.delayUnavailable': '無法取得延遲',
   'extraOutput.delay': '軟體緩衝區：{milliseconds} ms',
   'extraOutput.delayFrom': '來自 {name}：軟體緩衝 {milliseconds} ms',
   'extraOutput.virtual':
-    '已安裝路由驅動程式。將您的應用程式輸出到它，兩個輸出就會保持同步，再於上方為每個輸出指定各自的設定檔。',
+    '已安裝路由驅動程式。將你的應用程式輸出到它，兩個輸出就會保持同步，再於上方為每個輸出指定各自的設定檔。',
   'extraOutput.ambiguous':
-    '兩個輸出的名稱相同，因此 FluidEQ 無法判斷您指的是哪一個。請在 Windows 聲音設定中為其中一個重新命名。',
+    '兩個輸出的名稱相同，因此 FluidEQ 無法判斷你指的是哪一個。請在 Windows 聲音設定中為其中一個重新命名。',
   'extraOutput.unmatched':
     'Windows 列出了此輸出，但 FluidEQ 無法連上它，因此無法將聲音鏡像到這裡。',
   'extraOutput.labelsHidden':
@@ -591,18 +591,18 @@ const eq = {
   'driver.filter.airLift': '只有在聲音感覺太柔和時，才試試稍微提升空氣感。',
   'driver.filter.edited': '編輯於 Equalizer APO',
   'driver.profile.note.headphone':
-    '這是供試聽的細微起點。單體類型無法預測您耳機型號的調音。請檢查耳罩的密合度，並優先使用針對您耳機型號測量的設定檔。',
+    '這是供試聽的細微起點。單體類型無法預測你耳機型號的調音。請檢查耳罩的密合度，並優先使用針對你耳機型號測量的設定檔。',
   'driver.profile.note.iem':
-    '配戴方式和耳塞會改變聲音。這只是溫和的聆聽調整，並非針對所有這類 IEM 的校正。如果有您型號的測量資料，請使用它。',
+    '配戴方式和耳塞會改變聲音。這只是溫和的聆聽調整，並非針對所有這類 IEM 的校正。如果有你型號的測量資料，請使用它。',
   'driver.profile.note.material':
-    '僅憑材質無法找出高音峰值的位置。這種寬廣的口味調整避免憑猜測削減共振。如果您的耳機聽起來已經平衡，請保持關閉。',
+    '僅憑材質無法找出高音峰值的位置。這種寬廣的口味調整避免憑猜測削減共振。如果你的耳機聽起來已經平衡，請保持關閉。',
   'driver.profile.note.size':
-    '單憑口徑無法判斷響應的誤差。這種淺而寬的調整可自由選用，不能取代針對您型號測量的設定檔。',
+    '單憑口徑無法判斷響應的誤差。這種淺而寬的調整可自由選用，不能取代針對你型號測量的設定檔。',
   'driver.profile.note.small':
     '柔和地減少低音上段的擁擠，而不增加極低音。尺寸無法預測調音；請避免強迫小單體發出更多低音。',
   'driver.title': '單體類型',
   'driver.none': '無校正',
-  'driver.none.hint': '僅您的頻段和預設組',
+  'driver.none.hint': '僅你的頻段和預設組',
   'driver.strength': '強度',
   'driver.range': '±{db} dB',
   'app.soundPanel': '聲音面板',
@@ -624,11 +624,11 @@ const eq = {
   'profiles.error.restricted': '設定檔名稱無效，請使用其他名稱。',
   'profiles.error.duplicate': '發現重複名稱，請使用其他名稱。',
   'profiles.edit': '編輯設定檔名稱',
-  'autoeq.page.eyebrow': '搭配您的耳機',
+  'autoeq.page.eyebrow': '搭配你的耳機',
   'autoeq.page.title': '耳機校正',
   'autoeq.page.intro': '尋找耳機校正，或自備曲線。',
   'autoeq.model.hint':
-    '依品牌或型號搜尋。如果您的型號沒有測量資料，同系列的相近型號通常也能達到大部分效果。',
+    '依品牌或型號搜尋。如果你的型號沒有測量資料，同系列的相近型號通常也能達到大部分效果。',
   'autoeq.target.hint':
     '大多數型號都有多份測量，使用不同的測量設備和目標曲線，聽起來也各不相同。值得多試幾種。',
   'autoeq.eyebrow': '從參考曲線開始',
@@ -650,7 +650,7 @@ const eq = {
   'autoeq.pickDevice': '請先選擇裝置！🎧',
   'autoeq.noResponses': '沒有支援的響應 😞',
   'autoeq.pickResponse': '選擇一種響應！🔊',
-  'autoeq.noModel': '沒有測量到的型號與您的搜尋相符。',
+  'autoeq.noModel': '沒有測量到的型號與你的搜尋相符。',
   'autoeq.searchModels': '按品牌或型號搜尋…',
   'opra.about':
     'OPRA 是由社群維護的開放目錄，提供產品資訊和 EQ 校正曲線，適用於各種耳機型號。',
@@ -688,7 +688,7 @@ const eq = {
   'eq.layers.clearBands': '將每個頻段重設為 0 dB',
   'eq.layers.clearTone': '重設音色：所有旋鈕回到 0 dB，關閉低切和高切',
   'eq.layers.clearReference': '移除耳機校正',
-  'eq.layers.clearSmart': '移除測量所得的校正。您的頻段和參考曲線會保留。',
+  'eq.layers.clearSmart': '移除測量所得的校正。你的頻段和參考曲線會保留。',
   'eq.layers.clearCustom': '清除自訂 FX 的濾波器和文字',
   'eq.clear': '清除 EQ',
   'eq.tools.bands': '頻段',
@@ -805,9 +805,9 @@ const eq = {
   'convolution.searchPlaceholder':
     '試試「Kraken」、「HD 650」或測量提供者的名稱',
   'convolution.notice':
-    '可下載的目錄由 AutoEq 提供。Equalizer APO 只會在 Windows 執行您輸出的取樣率（44.1 或 48 kHz）下套用脈衝響應，因此每次下載都會配合該取樣率。',
+    '可下載的目錄由 AutoEq 提供。Equalizer APO 只會在 Windows 執行你輸出的取樣率（44.1 或 48 kHz）下套用脈衝響應，因此每次下載都會配合該取樣率。',
   'convolution.notice.fluid':
-    '可下載的目錄由 AutoEq 提供。每次下載都會配合 Windows 執行您輸出的取樣率，其他取樣率則由 FluidEQ 引擎自行轉換。',
+    '可下載的目錄由 AutoEq 提供。每次下載都會配合 Windows 執行你輸出的取樣率，其他取樣率則由 FluidEQ 引擎自行轉換。',
   'convolution.loading': '正在載入官方目錄…',
   'convolution.empty': '沒有符合的脈衝響應。請試試較短的型號名稱。',
   'convolution.source': '來源',
@@ -817,7 +817,7 @@ const eq = {
   'convolution.none': '未載入卷積。EQ 分頁完全獨立運作。',
   'voicing.groupGenre': '曲風',
   'voicing.none': '無',
-  'voicing.none.hint': '僅您的 EQ 頻段，上面沒有疊加任何內容',
+  'voicing.none.hint': '僅你的 EQ 頻段，上面沒有疊加任何內容',
   'voicing.strength': '強度',
   'waveform.style': '更換電平表樣式',
   'waveform.live': '即時輸出',
@@ -837,7 +837,7 @@ const eq = {
   'graph.handle.popover': 'Shift+點按顯示設定',
   'eq.layers.apoEdit': 'Equalizer APO 編輯',
   'convolution.entryDetail': '{provider} · 最小相位 · {rate} kHz WAV',
-  'eq.refused.bandLimit': '您的頻段數已達 FluidEQ 可套用的上限（{max}）。',
+  'eq.refused.bandLimit': '你的頻段數已達 FluidEQ 可套用的上限（{max}）。',
   'eq.refused.bandLimit.action': '請先刪除一個頻段再新增，或調整現有的頻段。',
   'eq.refused.bandRange': '頻段必須位於 {min} Hz 和 {max} Hz 之間。',
   'eq.refused.bandRange.action': '未新增任何頻段。請選擇該範圍內的頻率。',
@@ -845,20 +845,20 @@ const eq = {
   'eq.refused.preampRange.action': '前級增益維持不變。',
   'eq.refused.externalEq':
     '外部 EQ 含有 FluidEQ 無法安全接管的處理級。它的檔案保持不變。',
-  'myCurves.intro': '您儲存的聲音隨時可用。',
+  'myCurves.intro': '你儲存的聲音隨時可用。',
   'myCurves.importSquiglink': '從 Squiglink 匯入',
   'myCurves.preview': '曲線預覽',
   'myCurves.previewRange': 'EQ 校正 · 20 Hz–20 kHz',
-  'myCurves.previewEmpty': '您的曲線預覽將出現在此處',
+  'myCurves.previewEmpty': '你的曲線預覽將出現在此處',
   'myCurves.filters': '濾波器',
   'myCurves.preamp': '前級增益',
-  'myCurves.correctionHint': '套用為耳機校正。您可編輯的 EQ 維持不變。',
+  'myCurves.correctionHint': '套用為耳機校正。你可編輯的 EQ 維持不變。',
   'myCurves.squiglinkGuide': '來自 Squiglink？',
   'myCurves.squiglinkSteps': '選擇耳機 + 目標 → Export EQ → 貼到下方',
   'myCurves.sourceLabel': '來源',
   'myCurves.editableEq': '改為套用到可編輯的 EQ',
   'myCurves.editableEqHint':
-    '取代您可編輯的頻段。請選擇要更新哪一耳。再按一次即可確認取代。',
+    '取代你可編輯的頻段。請選擇要更新哪一耳。再按一次即可確認取代。',
   'myCurves.saveReplaceEq': '儲存並替換 EQ',
   'myCurves.tab.opra': 'OPRA 資料庫',
   'myCurves.tab.mine': '我的曲線',
@@ -872,7 +872,7 @@ const eq = {
   'myCurves.export': '匯出清單',
   'myCurves.empty.title': '還沒有自己的曲線',
   'myCurves.empty.body':
-    '新增 Squiglink 的匯出內容、.txt 檔案、目前的 EQ 或 OPRA 校正。在您匯出之前，曲線只會留在這台電腦上。',
+    '新增 Squiglink 的匯出內容、.txt 檔案、目前的 EQ 或 OPRA 校正。在你匯出之前，曲線只會留在這台電腦上。',
   'myCurves.noMatch': '沒有名稱含有這些字的曲線。',
   'myCurves.source.squiglink': 'Squiglink',
   'myCurves.source.file': '檔案',
@@ -881,7 +881,7 @@ const eq = {
   'myCurves.added': '{date} 新增',
   'myCurves.playing': '正在播放',
   'myCurves.applyEqHint':
-    '用這條曲線的頻段取代您可編輯的頻段。再按一次即可確認。',
+    '用這條曲線的頻段取代你可編輯的頻段。再按一次即可確認。',
   'myCurves.replaceBands': '更換頻段？',
   'myCurves.more': '{name} 的更多操作',
   'myCurves.rename': '重新命名',
@@ -891,7 +891,7 @@ const eq = {
   'myCurves.delete': '刪除',
   'myCurves.deleteAsk': '刪除「{name}」？',
   'myCurves.deleteBody':
-    '它會從「我的曲線」中永久刪除。您匯出過的清單裡仍會保留。',
+    '它會從「我的曲線」中永久刪除。你匯出過的清單裡仍會保留。',
   'myCurves.cancel': '取消',
   'myCurves.addTitle': '新增曲線',
   'myCurves.addIntro': '儲存此曲線以供以後使用，或立即儲存並套用。',
@@ -909,7 +909,7 @@ const eq = {
   'myCurves.saveApply': '儲存並套用',
   'myCurves.exportTitle': '匯出我的曲線',
   'myCurves.exportIntro':
-    '清單中的曲線：{count}。您的輸出或帳戶資訊都不會寫入檔案。',
+    '清單中的曲線：{count}。你的輸出或帳戶資訊都不會寫入檔案。',
   'myCurves.format': '格式',
   'myCurves.format.list': '一份 FluidEQ 曲線清單 (.fqcurves)',
   'myCurves.format.listHint':
@@ -925,9 +925,9 @@ const eq = {
     '選擇一個 FluidEQ 曲線清單，或一個或多個 ParametricEQ .txt 檔案。',
   'myCurves.importFrom': '來自 {files}',
   'myCurves.chooseFiles': '選擇檔案',
-  'myCurves.importHint': '新增之前，您可以先看到每一條曲線。',
+  'myCurves.importHint': '新增之前，你可以先看到每一條曲線。',
   'myCurves.importNothing': '這些檔案不包含 FluidEQ 可以讀取的曲線。',
-  'myCurves.clash': '您已有一條具有此名稱的曲線',
+  'myCurves.clash': '你已有一條具有此名稱的曲線',
   'myCurves.clashChoice': '如何處理 {name}',
   'myCurves.new': '新曲線',
   'myCurves.choice.keepBoth': '兩者都保留',
@@ -942,7 +942,7 @@ const eq = {
   'myCurves.from.file': '文字檔案',
   'myCurves.from.fileHint': 'Equalizer APO 或 AutoEQ 格式',
   'myCurves.from.eq': '目前的 EQ',
-  'myCurves.from.eqHint': '您設定的頻段，與目前播放的一樣',
+  'myCurves.from.eqHint': '你設定的頻段，與目前播放的一樣',
   'myCurves.from.opra': '來自 OPRA',
   'myCurves.from.opraHint': '使用中校正的副本，可重新命名和編輯',
   'myCurves.from.opraNone': '請先套用 OPRA 資料庫中的校正',
@@ -958,7 +958,7 @@ const eq = {
     '變更它的名稱、左右耳或頻段。如果正在使用，請重新套用才能聽到變化。',
   'myCurves.saveChanges': '儲存變更',
   'myCurves.editBands': '編輯頻段',
-  'myCurves.readFailed': '無法讀取您的曲線',
+  'myCurves.readFailed': '無法讀取你的曲線',
   'myCurves.readFailedBody': '它們仍在這台電腦上，沒有任何變更。請稍後再試。',
   'myCurves.retry': '再試一次',
   'myCurves.importSkippedMore': '不含曲線，已略過：{names} 以及另外 {count} 個',

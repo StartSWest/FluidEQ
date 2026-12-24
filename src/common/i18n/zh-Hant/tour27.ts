@@ -303,7 +303,7 @@ const tour27 = {
   'tour.v27.studio.point2':
     '在舞台的操作列上開啟刻度：頻率範圍和坡度，與圖表的設定相同。',
   'tour.v27.studio.point3':
-    '讓舞台旁的聊天來做，或在下方的「調音」和「程式碼」裡自己動手。',
+    '讓舞台旁的聊天來做，或在下方的「調整」和「程式碼」裡自己動手。',
   'tour.v27.studio.open': '開啟 Plus',
 
   'tour.v27.alsoScenes': '3.0 的其他新功能',
@@ -320,7 +320,7 @@ const tour27 = {
   'tour.v27.alsoScenes.editor':
     '樣式編輯器只顯示樣式用到的設定，頻譜圖也能使用紋理和圖片。',
   'tour.v27.alsoScenes.undo':
-    '在「調音」裡剛按過「重設」時，「復原」能放回原來的內容，包括 AI 做的修改。',
+    '在「調整」裡剛按過「重設」時，「復原」能放回原來的內容，包括 AI 做的修改。',
   'tour.v27.alsoScenes.wallpapers':
     '桌面背景、3D 桌布和帶文字的場景現在都在 FluidWallpapers 這個新應用程式裡：「想把場景放到桌面上？」會在那裡開啟這個場景。',
   'tour.v27.alsoScenes.plus':
@@ -336,7 +336,7 @@ const tour27 = {
   'tour.v27.getPlus.kicker': 'PLUS',
   'tour.v27.getPlus.title': '開通 Plus，收穫精彩',
   'tour.v27.getPlus.lead':
-    'Plus 是場景和外觀的一個訂閱。Plus 越豐富，您身為會員期間得到的就越多。',
+    'Plus 是場景和外觀的一個訂閱。Plus 越豐富，你身為會員期間得到的就越多。',
   'tour.v27.getPlus.scenes': '所有場景',
   'tour.v27.getPlus.scenesLine':
     'FluidEQ 自己的和會員的，每個新場景一上線就有：在圖表上、燈光上和桌面上。',

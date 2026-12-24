@@ -23,9 +23,9 @@ const tour = {
   'tour.player.title': '整個應用程式收進一個直欄',
   'tour.player.subtitle': '同一個播放器，在每種視窗顏色下都一樣',
   'tour.player.lead':
-    '標題列中的一個開關就能將 FluidEQ 收成一個直欄：最上方是場景，上面顯示歌曲，接著是播放控制、您的聲音設定和接下來播放的內容。在每種視窗顏色下都是同一個播放器；選擇「{backdrop}」時，您挑選的場景會在這一切後方播放。',
+    '標題列中的一個開關就能將 FluidEQ 收成一個直欄：最上方是場景，上面顯示歌曲，接著是播放控制、你的聲音設定和接下來播放的內容。在每種視窗顏色下都是同一個播放器；選擇「{backdrop}」時，你挑選的場景會在這一切後方播放。',
   'tour.player.point1':
-    '「{sound}」中有低音、中音和高音旋鈕，或您 EQ 自己的頻段，旁邊是預設組、Auto EQ 和等化器模式。',
+    '「{sound}」中有低音、中音和高音旋鈕，或你 EQ 自己的頻段，旁邊是預設組、Auto EQ 和等化器模式。',
   'tour.player.point2':
     '{upNext}和{playlists}位於底部。收合任一部分即可放大畫面，將音樂拖放到播放器的任何位置就會加入待播清單。',
   'tour.player.point3':
@@ -86,10 +86,10 @@ const tour = {
   'tour.sparks.imageAlt':
     '極光場景中，指標後方拖著發光的火花，按下的地方迸發開來；旁邊是「{windowColours}」，圈出了「{sparks}」開關。',
   'tour.sound.kicker': 'FLUIDEQ 引擎',
-  'tour.sound.title': '聲音與您畫的曲線完全一致',
+  'tour.sound.title': '聲音與你畫的曲線完全一致',
   'tour.sound.subtitle': '高音如實呈現、切換無聲、電平一步到位',
   'tour.sound.lead':
-    '在 FluidEQ 引擎上，您的曲線現在一路到 20 kHz 都與畫出的完全一致，每次變更都以交叉淡化銜接而不會有爆音，「{autoNormalize}」也會一步到達新曲線的電平。高音的建構方式由您選擇：「{precise}」或「{classic}」。',
+    '在 FluidEQ 引擎上，你的曲線現在一路到 20 kHz 都與畫出的完全一致，每次變更都以交叉淡化銜接而不會有爆音，「{autoNormalize}」也會一步到達新曲線的電平。高音的建構方式由你選擇：「{precise}」或「{classic}」。',
   'tour.sound.point1':
     '「{precise}」會照所畫的樣子建構每個頻段；過去在 48 kHz 輸出上，高音到 20 kHz 時會短少 3.8 dB。「{classic}」則採用 Equalizer APO 的方式，也是 AutoEQ 調校校正曲線的方式。',
   'tour.sound.point2':
@@ -97,7 +97,7 @@ const tour = {
   'tour.sound.point3':
     '每次編輯都會立即聽到，接著「{autoNormalize}」會依最近十秒的音樂計算，一步移到對應的電平。',
   'tour.sound.how':
-    '開啟 EQ 並按「{eqMode}」。在「{treble}」下，分別為您的 EQ 和校正選擇「{precise}」或「{classic}」。',
+    '開啟 EQ 並按「{eqMode}」。在「{treble}」下，分別為你的 EQ 和校正選擇「{precise}」或「{classic}」。',
   'tour.sound.open': '開啟 EQ',
   'tour.sound.imageAlt':
     '「{eqMode}」選單在按鈕下方開啟，「{treble}」設為「{precise}」。高音曲線在「{precise}」下與所畫的一致；「{classic}」在 48 kHz 輸出、20 kHz 處則少了 3.8 dB。旁邊顯示切換預設組時 5 kHz 以上的聲音：2.0 之前有 −26 dBFS 的爆音，現在沒有任何高於 −80 dBFS 的訊號。',
@@ -115,7 +115,7 @@ const tour = {
   'tour.graph.point2':
     '即時聲音以 80 dB 的深度繪製，低至 10 Hz，每個點為十二分之一個八度，因此單音會顯示真實的電平。',
   'tour.graph.point3':
-    '您的 EQ 維持 ±20 dB，邊緣留有空間給超出的曲線；頻率以 10、20、50、100 標示，與分析儀的標法相同。',
+    '你的 EQ 維持 ±20 dB，邊緣留有空間給超出的曲線；頻率以 10、20、50、100 標示，與分析儀的標法相同。',
   'tour.graph.how':
     '按一下圖表上的外觀名稱，在「{analysis}」下選擇一種檢視。按兩下圖表可填滿螢幕；Ctrl+G 可顯示或隱藏網格。',
   'tour.graph.open': '開啟 EQ',
@@ -125,7 +125,7 @@ const tour = {
   'tour.games.title': '每款遊戲，專屬音效',
   'tour.games.subtitle': '遊戲切到前景時自動切換',
   'tour.games.lead':
-    '每個遊戲都有一份遊戲設定檔的專屬副本，在遊戲實驗室裡調整。遊戲切到前景時會啟用它的聲音，無論按多少次 Alt+Tab 都保持；關閉遊戲，您的音樂聲音就會恢復。',
+    '每個遊戲都有一份遊戲設定檔的專屬副本，在遊戲實驗室裡調整。遊戲切到前景時會啟用它的聲音，無論按多少次 Alt+Tab 都保持；關閉遊戲，你的音樂聲音就會恢復。',
   'tour.games.point1':
     'Steam、Epic Games、EA、GOG、Ubisoft、Battle.net 和 Xbox 遊戲，或任何已開啟的程式。',
   'tour.games.point2':
@@ -135,7 +135,7 @@ const tour = {
     '在標題列開啟遊戲實驗室，按「新增遊戲」。選擇它的遊戲設定檔，按「立即試聽」，然後調整聲音。',
   'tour.games.open': '開啟遊戲實驗室',
   'tour.games.imageAlt':
-    '顯示 Counter-Strike 2 的遊戲實驗室：先播放您的音樂，然後啟用遊戲專屬的聲音，頂部顯示它的預設組名稱，遊戲模式開啟，「立即試聽」變為「卸載」。',
+    '顯示 Counter-Strike 2 的遊戲實驗室：先播放你的音樂，然後啟用遊戲專屬的聲音，頂部顯示它的預設組名稱，遊戲模式開啟，「立即試聽」變為「卸載」。',
   'tour.presets.kicker': '新預設組',
   'tour.presets.title': '貼合音樂的預設組',
   'tour.presets.subtitle': '完整的效果鏈，響度一致',
@@ -155,7 +155,7 @@ const tour = {
   'tour.tone.title': '低音、中音和高音，就像擴大機一樣',
   'tour.tone.subtitle': '三個旋鈕，一條獨立的曲線',
   'tour.tone.lead':
-    '未選取頻段時，低音、中音和高音會以獨立的曲線塑造聲音，兩端各有低切和高切：這是讓歌曲變溫暖或變明亮最快的方法，而每個頻段都維持您原本的設定。',
+    '未選取頻段時，低音、中音和高音會以獨立的曲線塑造聲音，兩端各有低切和高切：這是讓歌曲變溫暖或變明亮最快的方法，而每個頻段都維持你原本的設定。',
   'tour.tone.point1': '等化器開啟時會顯示所有頻段，沒有選取任何一個。',
   'tour.tone.point2': '新增二十頻段的配置，而且每種配置都採用標準頻率。',
   'tour.tone.point3':
@@ -171,21 +171,21 @@ const tour = {
   'tour.studio.lead':
     '工作室能將想法變成隨音樂而動的場景。所有帳戶皆可免費使用：想製作、匯出和發布多少場景都可以。',
   'tour.studio.point1':
-    '每個場景進入畫廊前都會經過審核，核准後您就能在任何地方免費播放它。',
+    '每個場景進入畫廊前都會經過審核，核准後你就能在任何地方免費播放它。',
   'tour.studio.point2':
     '場景也可以是真正的 3D 世界，隨大鼓踏步，在高潮時躍起。',
   'tour.studio.point3':
-    '複製 AI 提示詞後，您的 AI 助理就能看到您的場景，並聽出歌曲的起伏。',
+    '複製 AI 提示詞後，你的 AI 助理就能看到你的場景，並聽出歌曲的起伏。',
   'tour.studio.how': '開啟「商店」，選擇「場景」，然後按下「建立場景」。',
   'tour.studio.open': '開啟商店',
   'tour.studio.imageAlt':
     '工作室的舞台上正在播放 Alpine：雪峰與極光下的湖泊，下方是用 AI 製作場景的三個步驟，以及兩則說明：所有帳戶皆可免費使用，已發布的場景可供製作者免費播放。',
-  'tour.studio.earned': '已發布：您可免費播放',
+  'tour.studio.earned': '已發布：你可免費播放',
   'tour.help.kicker': '幫助',
   'tour.help.title': '用自己的話查詢指南',
-  'tour.help.subtitle': '容許錯字與詞形變化，用您熟悉的語言搜尋',
+  'tour.help.subtitle': '容許錯字與詞形變化，用你熟悉的語言搜尋',
   'tour.help.lead':
-    '像問朋友一樣，用您熟悉的語言搜尋指南，例如「沒有聲音」、「限制器」或「桌布」。最相關的章節會排在最前面，指南也會帶您找到圖中圈選的控制項。',
+    '像問朋友一樣，用你熟悉的語言搜尋指南，例如「沒有聲音」、「限制器」或「桌布」。最相關的章節會排在最前面，指南也會帶你找到圖中圈選的控制項。',
   'tour.help.point1': '容許拼字錯誤和複數形式，也懂得人們慣用的說法。',
   'tour.help.point2': '圖片上的每個控制項都有編號，就像紙本說明書一樣。',
   'tour.help.point3':
@@ -198,9 +198,9 @@ const tour = {
   'tour.help.query': '沒有聲音',
   'tour.engine.kicker': '我們自己的音訊引擎',
   'tour.engine.title': '認識 FluidEQ 引擎',
-  'tour.engine.subtitle': '為您聽到的一切套用 EQ 和 DSP',
+  'tour.engine.subtitle': '為你聽到的一切套用 EQ 和 DSP',
   'tour.engine.lead':
-    'FluidEQ 現在有了自己的音訊引擎。它在 Windows 音訊服務中執行，位於音效卡的效果之後，將您的 EQ 和整個 DSP 效果架套用到電腦播放的一切：遊戲、瀏覽器、串流應用程式，而不只是媒體庫。',
+    'FluidEQ 現在有了自己的音訊引擎。它在 Windows 音訊服務中執行，位於音效卡的效果之後，將你的 EQ 和整個 DSP 效果架套用到電腦播放的一切：遊戲、瀏覽器、串流應用程式，而不只是媒體庫。',
   'tour.engine.point1':
     'DSP 效果架作用於所有系統音訊，FluidEQ 本身不必播放任何內容。',
   'tour.engine.point2': '能認出歌曲的即時音量平衡，以及邊播放邊清理的去噪。',
@@ -210,13 +210,13 @@ const tour = {
     '安裝時選擇 FluidEQ 引擎，或開啟右上角脈衝圖示的選單，按最上方的引擎卡片，選擇 FluidEQ 引擎並按「套用」。接著開啟 DSP，在任何應用程式播放時開啟一個階段。',
   'tour.engine.open': '開啟 DSP',
   'tour.engine.flow.label':
-    '電腦播放的所有內容，在到達耳機和喇叭之前都會通過 FluidEQ 引擎：先是您的 EQ，再來是 DSP 效果架。',
+    '電腦播放的所有內容，在到達耳機和喇叭之前都會通過 FluidEQ 引擎：先是你的 EQ，再來是 DSP 效果架。',
   'tour.engine.flow.games': '遊戲',
   'tour.engine.flow.browser': '瀏覽器',
   'tour.engine.flow.music': '音樂應用程式',
   'tour.engine.flow.video': '影片',
   'tour.engine.flow.inside': 'Windows 音訊內部',
-  'tour.engine.flow.eq': '您的 EQ',
+  'tour.engine.flow.eq': '你的 EQ',
   'tour.engine.flow.rack': 'DSP 效果架',
   'tour.engine.flow.headphones': '耳機',
   'tour.engine.flow.speakers': '喇叭',
@@ -224,28 +224,28 @@ const tour = {
   'tour.room.title': '坐進聆聽室',
   'tour.room.subtitle': '二十四個房間，全部免費',
   'tour.room.lead':
-    '聆聽室讓您的耳機變成一間聽音的房間，每個聲道都是一支環繞您的喇叭。十三個新房間加入原有的十一個經典房間，每一個都以測量區分，而且全部免費。',
+    '聆聽室讓你的耳機變成一間聽音的房間，每個聲道都是一支環繞你的喇叭。十三個新房間加入原有的十一個經典房間，每一個都以測量區分，而且全部免費。',
   'tour.room.point1':
-    '立體聲會變成您面前的兩支喇叭，也可以依您的要求充滿整個房間；5.1 電影是五支喇叭加重低音；7.1 遊戲則是完整的一圈。',
+    '立體聲會變成你面前的兩支喇叭，也可以依你的要求充滿整個房間；5.1 電影是五支喇叭加重低音；7.1 遊戲則是完整的一圈。',
   'tour.room.point2':
-    '在「精選」、「經典房間」或您自己的房間中選一個；組成房間的一切都在同一頁上。',
+    '在「精選」、「經典房間」或你自己的房間中選一個；組成房間的一切都在同一頁上。',
   'tour.room.point3':
-    '聆聽測試用五組比較，憑耳朵挑出讓聲音出現在您面前的頭部。',
+    '聆聽測試用五組比較，憑耳朵挑出讓聲音出現在你面前的頭部。',
   'tour.room.how':
     '開啟 DSP，在側欄選擇「聆聽室」並開啟它。選一個房間，然後拖曳喇叭或轉動旋鈕；在「頭部模型」中按「開始聆聽測試」。',
   'tour.room.open': '開啟聆聽室',
   'tour.room.imageAlt':
     '從上方看的房間：七支喇叭和一支重低音圍繞中間的頭部，每支都畫出通往耳朵的路徑。',
   'tour.plus.kicker': '場景',
-  'tour.plus.title': '永遠屬於您的場景',
+  'tour.plus.title': '永遠屬於你的場景',
   'tour.plus.subtitle': '場景、工作室、燈光和更多',
   'tour.plus.lead':
-    '一整個分頁的附加功能，支持 FluidEQ 持續成長：由顯示卡繪製的場景、讓您自己創作的工作室、桌面背景和動態照明。每個場景只要一個點數，永遠屬於您；等化器、效果架和播放器則一如既往地免費。',
+    '一整個分頁的附加功能，支持 FluidEQ 持續成長：由顯示卡繪製的場景、讓你自己創作的工作室、桌面背景和動態照明。每個場景只要一個點數，永遠屬於你；等化器、效果架和播放器則一如既往地免費。',
   'tour.plus.point1': '在「商店」登入：確認的帳戶可免費獲得起步點數。',
   'tour.plus.point2':
-    '點數包一次付清，付款前會以淺白的文字說明條款。不會自動續訂，應用程式也絕不會看到您的卡片資料。',
+    '點數包一次付清，付款前會以淺白的文字說明條款。不會自動續訂，應用程式也絕不會看到你的卡片資料。',
   'tour.plus.point3':
-    '每個場景都可以先觀看，取得後則能在您登入的每台電腦上播放。',
+    '每個場景都可以先觀看，取得後則能在你登入的每台電腦上播放。',
   'tour.plus.how':
     '開啟「商店」：「場景」、外觀和「動態照明」位於其左側，「場景」裡的「建立場景」會開啟工作室。',
   'tour.plus.open': '開啟商店',
@@ -260,11 +260,11 @@ const tour = {
   'tour.visualizers.title': '隨音樂而動的場景',
   'tour.visualizers.subtitle': '由顯示卡繪製',
   'tour.visualizers.lead':
-    '場景是活生生的畫面：星空下的群山、極光的帷幕、霓虹城市，由顯示卡繪製在您的 EQ 曲線下方。低音、節拍和高音各自帶動不同的元素，周圍的視窗也能染上它們的色彩。',
+    '場景是活生生的畫面：星空下的群山、極光的帷幕、霓虹城市，由顯示卡繪製在你的 EQ 曲線下方。低音、節拍和高音各自帶動不同的元素，周圍的視窗也能染上它們的色彩。',
   'tour.visualizers.point1':
     '一個選擇器包辦一切：{styles} 種可自訂形狀和顏色的免費樣式，以及依類別整理的場景。',
   'tour.visualizers.point2':
-    '瀏覽畫廊，試用 FluidEQ 的範例十秒鐘，再加入您喜歡的場景。',
+    '瀏覽畫廊，試用 FluidEQ 的範例十秒鐘，再加入你喜歡的場景。',
   'tour.visualizers.point3':
     '自動切換外觀、全螢幕顯示，並在「檢視」中設定場景的起音和釋放時間。',
   'tour.visualizers.how':
@@ -273,24 +273,24 @@ const tour = {
   'tour.visualizers.imageAlt':
     'Alpine：夜晚湖畔群山的場景，在圖表的 EQ 曲線下方播放，下面還有另外四個場景。',
   'tour.lighting.kicker': '動態照明',
-  'tour.lighting.title': '讓您的桌面隨場景發光',
-  'tour.lighting.subtitle': '測試版 · 您的 RGB 裝置會跟隨場景',
+  'tour.lighting.title': '讓你的桌面隨場景發光',
+  'tour.lighting.subtitle': '測試版 · 你的 RGB 裝置會跟隨場景',
   'tour.lighting.lead':
-    '透過 Windows Dynamic Lighting 和 Razer Chroma，您的鍵盤、滑鼠、滑鼠墊、耳機和支架會跟隨圖表上場景的色彩和節奏。',
+    '透過 Windows Dynamic Lighting 和 Razer Chroma，你的鍵盤、滑鼠、滑鼠墊、耳機和支架會跟隨圖表上場景的色彩和節奏。',
   'tour.lighting.point1': '每個場景有四種樣式：場景、彩色波、頻譜和節拍漣漪。',
   'tour.lighting.point2': '每個裝置都能單獨調整，並可選擇音樂停止時的行為。',
   'tour.lighting.point3':
-    '即時預覽會畫出您自己的桌面發光的樣子。此功能仍是測試版：請告訴我們您的裝置表現如何。',
+    '即時預覽會畫出你自己的桌面發光的樣子。此功能仍是測試版：請告訴我們你的裝置表現如何。',
   'tour.lighting.how':
     '開啟「商店」→「動態照明」並將其開啟，然後在圖表上放一個場景。',
   'tour.lighting.open': '開啟商店',
   'tour.lighting.imageAlt':
     '鍵盤、滑鼠和滑鼠墊以 Neon City 的粉紅、紫和青色發光。',
   'tour.share.kicker': '每台電腦，雙向傳送',
-  'tour.share.title': '在您的電腦之間分享音訊',
+  'tour.share.title': '在你的電腦之間分享音訊',
   'tour.share.subtitle': '無論坐在哪一台前面，都能聽到群組中的每台電腦',
   'tour.share.lead':
-    '您的遊戲電腦、筆記型電腦和網路上的其他電腦會組成一個群組：無論坐在哪一台前面，都能聽到其他電腦的聲音，無損、加密，並經過那台電腦自己的 EQ。',
+    '你的遊戲電腦、筆記型電腦和網路上的其他電腦會組成一個群組：無論坐在哪一台前面，都能聽到其他電腦的聲音，無損、加密，並經過那台電腦自己的 EQ。',
   'tour.share.pairLabel': '雙向',
   'tour.share.pairName': '每台電腦都會播放其他電腦的聲音',
   'tour.share.wireLabel': '無損 · 加密 · 區域網路內部傳輸',
@@ -303,7 +303,7 @@ const tour = {
     '在那台電腦上按「新增電腦」，將代碼貼到「另一台電腦的代碼」下，然後按「連結」。之後連結的電腦會加入整個群組。',
   'tour.share.step3Title': '選擇聲音的去向',
   'tour.share.step3':
-    '每台電腦都有「接收」和「傳送」，「分享」則可一次關閉傳給所有電腦的聲音。「您的混音」設定各自的電平。暫停和取消連結在每台電腦的選單中，播放列的按鈕也能控制遠端電腦。',
+    '每台電腦都有「接收」和「傳送」，「分享」則可一次關閉傳給所有電腦的聲音。「你的混音」設定各自的電平。暫停和取消連結在每台電腦的選單中，播放列的按鈕也能控制遠端電腦。',
   'tour.share.fact1Title': '無損',
   'tour.share.fact1':
     '從頭到尾都是 Float32 PCM。沒有媒體編解碼器，也沒有轉檔損失。',
@@ -316,8 +316,8 @@ const tour = {
   'tour.share.tip':
     '請從小聲開始：多台電腦同時播放時，聲音會疊加。第一次連結前請先調低音量。',
   'tour.share.open': '開啟分享音訊',
-  'tour.library.kicker': '您的音樂，您的播放器',
-  'tour.library.title': '為您擁有的音樂打造的媒體庫',
+  'tour.library.kicker': '你的音樂，你的播放器',
+  'tour.library.title': '為你擁有的音樂打造的媒體庫',
   'tour.library.subtitle': '放入資料夾，變成專輯',
   'tour.library.lead':
     '指定一個資料夾，FluidEQ 就會讀取裡面的每首歌曲和影片，包括標籤和封面，整理成可依專輯、演出者、曲風、歌曲或資料夾瀏覽的收藏。由 FluidEQ 自己的播放器播放，因此 EQ 和 DSP 效果架始終生效。',
@@ -371,13 +371,13 @@ const tour = {
   'tour.outputs.lead':
     '從耳機切換到喇叭，每個輸出都會帶回自己的聲音：EQ、預設組、音色、低切與高切、DSP 效果架、聆聽室和音量調平，都會隨每個輸出保存。',
   'tour.outputs.point1':
-    '選擇一個輸出，您為它設定的一切就會立即恢復。耳機和喇叭不再共用同一個預設組或同一條曲線。',
+    '選擇一個輸出，你為它設定的一切就會立即恢復。耳機和喇叭不再共用同一個預設組或同一條曲線。',
   'tour.outputs.point2':
     '第二輸出直接由 FluidEQ 引擎播放，擁有自己的聲音，主輸出也不必等它。按旁邊的「{editSound}」即可更改它的聲音，無須切換主輸出。',
   'tour.outputs.point3':
     '藍牙耳機會在輸出旁顯示電量，第二輸出則會以毫秒顯示播放延遲。',
   'tour.outputs.how':
-    '開啟 EQ，在右側的「{output}」下選擇一個輸出：之後您設定的一切都會隨它保存。若要第二個，請在「{secondOutput}」下開啟它，然後按「{editSound}」。',
+    '開啟 EQ，在右側的「{output}」下選擇一個輸出：之後你設定的一切都會隨它保存。若要第二個，請在「{secondOutput}」下開啟它，然後按「{editSound}」。',
   'tour.outputs.open': '開啟 EQ',
   'tour.outputs.imageAlt':
     '「輸出」卡片中有耳機和喇叭，各有自己的預設組、曲線和 DSP 階段，輪流播放；旁邊的第二輸出以自己的聲音播放，並顯示電量和「編輯音效」。',
@@ -396,13 +396,13 @@ const tour = {
     '開啟 EQ，在圖表上方選擇「{view}」→「{everything}」（或按 {shortcut}），然後移動一個頻段：數值會跟著它走。「{eqMode}」位於右側面板的最上方。',
   'tour.bands.open': '開啟 EQ',
   'tour.bands.imageAlt':
-    'EQ 圖表：每個頻段的頻率、Q 和增益疊放在點的上方，其中一個頻段隨方向鍵移動；曲線下方是等化器模式卡片，內有「您的 EQ」和「校正」。',
+    'EQ 圖表：每個頻段的頻率、Q 和增益疊放在點的上方，其中一個頻段隨方向鍵移動；曲線下方是等化器模式卡片，內有「你的 EQ」和「校正」。',
   'tour.bands.shortcut': 'Ctrl+W',
   'tour.ears.kicker': '一個頻段，兩隻耳朵',
   'tour.ears.title': '左右耳分別調校',
   'tour.ears.subtitle': '頻段選單中的「左+右」',
   'tour.ears.lead':
-    '以滑鼠右鍵按一下頻段並選擇「{split}」：它會在相同頻率變成左右耳各一個頻段，您可以分別移動。左耳的曲線以實線繪製，右耳則為虛線。',
+    '以滑鼠右鍵按一下頻段並選擇「{split}」：它會在相同頻率變成左右耳各一個頻段，你可以分別移動。左耳的曲線以實線繪製，右耳則為虛線。',
   'tour.ears.point1':
     '「{both}」會在頻率和增益的中間點將兩者重新合併。「{reset}」和「{clear}」也會將它們合併。',
   'tour.ears.point2':
@@ -526,11 +526,11 @@ const tour = {
   'tour.deesser.lead':
     '「{deEsser}」只在人聲出現尖銳的 S、T 和 SH 時將其降低，鈸、踩鈸和其餘高音都維持原樣。',
   'tour.deesser.point1':
-    '它會以歌曲本身的電平為基準尋找每個 S，因此安靜和響亮的曲目都一視同仁；您可以看到它抓到的每一個，以及降低了多少。',
+    '它會以歌曲本身的電平為基準尋找每個 S，因此安靜和響亮的曲目都一視同仁；你可以看到它抓到的每一個，以及降低了多少。',
   'tour.deesser.point2':
     '它可以只降低構成 S 的頻率、其上的所有頻率，或整個人聲；「{isolate}」則只播放被移除的部分。',
   'tour.deesser.point3':
-    '「{speech}」、「{podcast}」和「{audiobook}」會將它開啟。現在效果架的每個濾鏡都可以儲存您自己的設定檔。',
+    '「{speech}」、「{podcast}」和「{audiobook}」會將它開啟。現在效果架的每個濾鏡都可以儲存你自己的設定檔。',
   'tour.deesser.how':
     '開啟 DSP，在左側清單中選擇「{deEsser}」，或選擇「{podcast}」。從一個設定檔開始，再提高「{sensitivity}」，直到每個 S 都被抓到。',
   'tour.deesser.open': '開啟 DSP',
@@ -540,13 +540,13 @@ const tour = {
   'tour.chat.title': '提出修改要求，立即在舞台上查看',
   'tour.chat.subtitle': '工作室舞台旁的對話視窗',
   'tour.chat.lead':
-    '{studio}的舞台旁現在有聊天視窗。說出要改變什麼：場景的樣子、隨音樂而動的方式、顏色或光線，您自己的 AI 就會編輯場景，並一路在舞台上播放每個版本。',
+    '{studio}的舞台旁現在有聊天視窗。說出要改變什麼：場景的樣子、隨音樂而動的方式、顏色或光線，你自己的 AI 就會編輯場景，並一路在舞台上播放每個版本。',
   'tour.chat.point1':
     '每次回覆都會保留當時產生的版本，{bringBack} 可以還原較早的版本。每個場景也會保留過去的聊天紀錄。',
   'tour.chat.point2':
-    '「{attach}」會將場景的畫面隨訊息一起傳送，您也可以在上面畫圖來說明想法。它工作期間您傳送的訊息會先排隊，再一起送出。',
+    '「{attach}」會將場景的畫面隨訊息一起傳送，你也可以在上面畫圖來說明想法。它工作期間你傳送的訊息會先排隊，再一起送出。',
   'tour.chat.point3':
-    '它使用安裝在這台電腦上的 Claude Code 和您自己的方案，並顯示剩餘的額度。',
+    '它使用安裝在這台電腦上的 Claude Code 和你自己的方案，並顯示剩餘的額度。',
   'tour.chat.how':
     '開啟「{plus}」，在側欄選擇「{studio}」，挑選或新建一個場景，然後在舞台旁的輸入框中輸入。',
   'tour.chat.open': '開啟商店',
@@ -554,13 +554,13 @@ const tour = {
     '工作室的舞台與聊天視窗：要求讓舞台燈光隨小鼓閃爍，回覆的步驟逐一出現，版本 2 旁有「還原」，播放版本 2 時舞台燈光開始閃爍。',
   'tour.chat.ask': '讓舞台燈光隨小鼓閃爍。',
   'tour.chat.reply': '完成：每次小鼓響起，兩盞聚光燈都會閃白光，再淡回粉紅色。',
-  'tour.myCurves.kicker': '您自己的曲線',
-  'tour.myCurves.title': '在 OPRA 旁邊，專屬於您的曲線清單',
-  'tour.myCurves.subtitle': '保存、命名並重複使用您自己的曲線',
+  'tour.myCurves.kicker': '你自己的曲線',
+  'tour.myCurves.title': '在 OPRA 旁邊，專屬於你的曲線清單',
+  'tour.myCurves.subtitle': '保存、命名並重複使用你自己的曲線',
   'tour.myCurves.lead':
-    '「{eqPresets}」現在於 OPRA 資料庫旁提供「{myCurves}」：將想再次使用的曲線集中保存，為它們命名，並查看曲線圖形。您可以從 Squiglink 匯出內容、.txt 檔案、目前的 EQ 或 OPRA 項目新增曲線。',
+    '「{eqPresets}」現在於 OPRA 資料庫旁提供「{myCurves}」：將想再次使用的曲線集中保存，為它們命名，並查看曲線圖形。你可以從 Squiglink 匯出內容、.txt 檔案、目前的 EQ 或 OPRA 項目新增曲線。',
   'tour.myCurves.point1':
-    '「{applyCurve}」會將曲線當作耳機校正播放，並有自己的強度和開關；「{applyEq}」則改為將它的頻段放入您的 EQ。',
+    '「{applyCurve}」會將曲線當作耳機校正播放，並有自己的強度和開關；「{applyEq}」則改為將它的頻段放入你的 EQ。',
   'tour.myCurves.point2':
     '「{myCurves}」中的「{squiglink}」捷徑會開啟匯入預覽；「{save}」可保留曲線供日後使用。',
   'tour.myCurves.point3':
@@ -571,7 +571,7 @@ const tour = {
   'tour.myCurves.imageAlt':
     '「耳機校正」的「我的曲線」頁面：列出四條耳機曲線，每條皆有名稱、來源、新增日期與曲線圖形。剛從 Squiglink 儲存的曲線出現在最上方，並套用為耳機校正。',
   'tour.songs.kicker': '每首歌，都有自己的聲音',
-  'tour.songs.title': '記得您喜好的歌曲',
+  'tour.songs.title': '記得你喜好的歌曲',
   'tour.songs.subtitle': '調校一次，每次聽都一樣',
   'tour.songs.lead':
     '開啟「{songSound}」後，歌曲結束時所用的預設組、音色和 EQ，會在下次於同一個輸出播放時自動恢復。',
@@ -586,15 +586,15 @@ const tour = {
   'tour.songs.open': '開啟 EQ',
   'tour.songs.imageAlt':
     '依序播放四首歌曲的待播清單：其中三首帶有最後使用的預設組和曲線，一首從未調整過；上方是已記住的歌曲所顯示的通知，附有「復原」和「忘記這首歌」。',
-  'tour.looks.kicker': '您自己的場景',
+  'tour.looks.kicker': '你自己的場景',
   'tour.looks.title': '自訂圖表外觀',
-  'tour.looks.subtitle': '您的形狀、您的顏色、您的動態',
+  'tour.looks.subtitle': '你的形狀、你的顏色、你的動態',
   'tour.looks.lead':
-    'EQ 下方的頻譜可以隨您喜好繪製。從 {forms} 種形狀中挑選一種，從 LED 和霓虹長條到梯田、天際線和玻璃塔，再用它自己的自動配色，或依頻率、電平或熱度上色，設定起音的快慢和峰值停留的時間，並以火花、彗星或漣漪標記峰值。儲存成您自己的外觀，還能以檔案分享。',
+    'EQ 下方的頻譜可以隨你喜好繪製。從 {forms} 種形狀中挑選一種，從 LED 和霓虹長條到梯田、天際線和玻璃塔，再用它自己的自動配色，或依頻率、電平或熱度上色，設定起音的快慢和峰值停留的時間，並以火花、彗星或漣漪標記峰值。儲存成你自己的外觀，還能以檔案分享。',
   'tour.looks.point1':
     '{forms} 種形狀，各有自己的控制項：分段、間距、填充、粗細，以及要填滿還是描邊。',
   'tour.looks.point2':
-    '每種形狀可用自己的自動配色，以您自選的漸層依頻率、電平或熱度上色，或使用單一純色。',
+    '每種形狀可用自己的自動配色，以你自選的漸層依頻率、電平或熱度上色，或使用單一純色。',
   'tour.looks.point3':
     '起音和釋放時間決定動態；發光的峰值、填滿的峰值和十二種峰值標記決定重擊的樣子。',
   'tour.looks.point4':
@@ -604,13 +604,13 @@ const tour = {
   'tour.looks.open': '開啟 EQ',
   'tour.karaoke.kicker': '家裡就是舞台',
   'tour.karaoke.title': '附音高指引的卡拉 OK',
-  'tour.karaoke.subtitle': '您的歌曲、您的歌詞、您的麥克風',
+  'tour.karaoke.subtitle': '你的歌曲、你的歌詞、你的麥克風',
   'tour.karaoke.lead':
-    '放入歌曲，不論有沒有歌詞檔，FluidEQ 都會將它們配對成播放清單，在封面或影片上顯示同步歌詞，聆聽您的麥克風，並對照旋律畫出您的音高。所有內容都留在這台電腦上；麥克風絕不會被錄音或播放出來。',
+    '放入歌曲，不論有沒有歌詞檔，FluidEQ 都會將它們配對成播放清單，在封面或影片上顯示同步歌詞，聆聽你的麥克風，並對照旋律畫出你的音高。所有內容都留在這台電腦上；麥克風絕不會被錄音或播放出來。',
   'tour.karaoke.point1':
     'FluidEQ 在製作工具中分離歌曲的人聲後，就能使用「導唱人聲」滑桿：從只有伴奏一路調到完整原曲，不需要伴奏檔案。',
   'tour.karaoke.point2':
-    '音高軌道：歌曲的音符顯示為方塊，您的聲音則是其上的即時線條，並提示偏高、準確或偏低。',
+    '音高軌道：歌曲的音符顯示為方塊，你的聲音則是其上的即時線條，並提示偏高、準確或偏低。',
   'tour.karaoke.point3':
     '唱完後會有演唱回顧，列出需要練習的段落，並可倒數預備後再唱一次。',
   'tour.karaoke.point4':
@@ -622,7 +622,7 @@ const tour = {
   'tour.maker.title': '卡拉 OK 製作工具',
   'tour.maker.subtitle': '任何歌曲都可以成為卡拉 OK 檔案',
   'tour.maker.lead':
-    '「卡拉 OK」分頁內建完整的製作工作室。它可以包辦所有工作：將人聲與音樂分離、用本機語音模型辨識歌詞及其時間，並偵測旋律音符。您也可以在可縮放的時間軸上，親手點拍、錄製和繪製每個時間點。一切都在這台電腦上執行。',
+    '「卡拉 OK」分頁內建完整的製作工作室。它可以包辦所有工作：將人聲與音樂分離、用本機語音模型辨識歌詞及其時間，並偵測旋律音符。你也可以在可縮放的時間軸上，親手點拍、錄製和繪製每個時間點。一切都在這台電腦上執行。',
   'tour.maker.point1':
     '「自動設定這首歌」：先分離人聲，再辨識歌詞和時間，並可選擇在背景繼續。',
   'tour.maker.point2':
@@ -634,16 +634,16 @@ const tour = {
   'tour.maker.how':
     '在卡拉 OK 中載入歌曲並按「製作」。在精靈中接受「自動設定」，在時間軸上修正歌詞，然後按「在播放器中使用」和「匯出」。',
   'tour.maker.open': '開啟卡拉 OK',
-  'tour.media.kicker': '網路影音，經過您的 EQ',
+  'tour.media.kicker': '網路影音，經過你的 EQ',
   'tour.media.title': '線上媒體',
   'tour.media.subtitle': 'YouTube、YouTube Music、Bandcamp、Twitch 和 Suno',
   'tour.media.lead':
-    '內建串流網站的播放器，您在線上觀看和聆聽的內容會經過您的 EQ，而不是另開瀏覽器。內建五個網站，各有自己的搜尋；通往站外的連結會先攔下，並提供「在瀏覽器中開啟」的選項。',
+    '內建串流網站的播放器，你在線上觀看和聆聽的內容會經過你的 EQ，而不是另開瀏覽器。內建五個網站，各有自己的搜尋；通往站外的連結會先攔下，並提供「在瀏覽器中開啟」的選項。',
   'tour.media.point1': '一個搜尋欄，搜尋目前開啟的網站，並可清除最近的搜尋。',
   'tour.media.point2':
-    '只需登入一次：播放器會保留您的登入狀態，直到您登出為止。',
+    '只需登入一次：播放器會保留你的登入狀態，直到你登出為止。',
   'tour.media.point3':
-    '繼續觀看：播放器會記住最後的頁面和您看到的位置，並帶您回到那裡。',
+    '繼續觀看：播放器會記住最後的頁面和你看到的位置，並帶你回到那裡。',
   'tour.media.point4':
     '下載時會顯示進度，完成後可「在資料夾中顯示」；工具列末端的門形按鈕是登出鍵，按一下即可清除所有 Cookie 和登入資訊。',
   'tour.media.how':
@@ -662,14 +662,14 @@ const tour = {
   'tour.karaokeBackground.lyric': '讓我們的歌聲點亮這個夜晚',
   'tour.tray.kicker': '登入起就安靜運作',
   'tour.tray.title': 'FluidEQ 在系統匣中啟動',
-  'tour.tray.subtitle': '從登入起就有您的聲音，無需視窗',
+  'tour.tray.subtitle': '從登入起就有你的聲音，無需視窗',
   'tour.tray.lead':
-    '開啟「{startup}」後，FluidEQ 會在您登入 Windows 時於通知區域啟動，從第一秒起處理您的聲音，不會彈出任何視窗。',
+    '開啟「{startup}」後，FluidEQ 會在你登入 Windows 時於通知區域啟動，從第一秒起處理你的聲音，不會彈出任何視窗。',
   'tour.tray.point1':
-    '您的 EQ、預設組和每個輸出各自的聲音從第一首歌就開始生效，無需開啟任何東西。',
+    '你的 EQ、預設組和每個輸出各自的聲音從第一首歌就開始生效，無需開啟任何東西。',
   'tour.tray.point2':
     '系統匣圖示可以開啟視窗，視窗的關閉按鈕會把它放回系統匣。',
-  'tour.tray.point3': '您自己開啟 FluidEQ 時，視窗仍會照常開啟。',
+  'tour.tray.point3': '你自己開啟 FluidEQ 時，視窗仍會照常開啟。',
   'tour.tray.how': '在這裡開啟，或在選單（三條橫線）底部開啟：',
   'tour.tray.imageAlt':
     'Windows 工作列通知區域中的 FluidEQ 圖示，上方是一張顯示 FluidEQ 正在處理聲音的卡片。',
@@ -678,11 +678,11 @@ const tour = {
   'tour.languages.title': '現在支援韓文和繁體中文',
   'tour.languages.subtitle': '한국어 和繁體中文加入了另外十種語言',
   'tour.languages.lead':
-    'FluidEQ 支援十二種語言。台灣、香港和澳門會選擇繁體中文，您自己選擇的語言會一直保留。',
+    'FluidEQ 支援十二種語言。台灣、香港和澳門會選擇繁體中文，你自己選擇的語言會一直保留。',
   'tour.languages.point1':
     '整個視窗、說明、新功能介紹和安裝程式都支援這兩種語言。',
   'tour.languages.point2':
-    '清單中的每種語言都用它自己的文字顯示，您總能找到自己的語言。',
+    '清單中的每種語言都用它自己的文字顯示，你總能找到自己的語言。',
   'tour.languages.point3': '中國大陸和新加坡仍使用簡體中文。',
   'tour.languages.how': '在選單（三條橫線）底部選擇：',
   'tour.languages.imageAlt':

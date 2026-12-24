@@ -69,19 +69,19 @@ const lookStore = {
   'lookStore.plus.joinsIn.many': '{count} 天後加入 Plus',
   'lookStore.plus.joinsIn.other': '{count} 天後加入 Plus',
   'lookStore.plus.soonIn.one':
-    '現在取得就永遠屬於您，或者 {count} 天後它會加入 Plus。',
+    '現在取得就永遠屬於你，或者 {count} 天後它會加入 Plus。',
   'lookStore.plus.soonIn.few':
-    '現在取得就永遠屬於您，或者 {count} 天後它會加入 Plus。',
+    '現在取得就永遠屬於你，或者 {count} 天後它會加入 Plus。',
   'lookStore.plus.soonIn.many':
-    '現在取得就永遠屬於您，或者 {count} 天後它會加入 Plus。',
+    '現在取得就永遠屬於你，或者 {count} 天後它會加入 Plus。',
   'lookStore.plus.soonIn.other':
-    '現在取得就永遠屬於您，或者 {count} 天後它會加入 Plus。',
+    '現在取得就永遠屬於你，或者 {count} 天後它會加入 Plus。',
   'lookStore.page.plusNote':
-    '它已在 Plus 中：有 Plus 或它的免費一週，您現在就能用。用點數取得則永遠屬於您。',
+    '它已在 Plus 中：有 Plus 或它的免費一週，你現在就能用。用點數取得則永遠屬於你。',
   'lookStore.band.eyebrow': '視窗主題 · Plus',
   'lookStore.band.title': '所有主題，盡在 Plus',
   'lookStore.band.body':
-    '它們裝扮整個視窗：標題列、播放列、面板、旋鈕、推桿、頂部波形和音量表。有 Plus 您就能全部使用。',
+    '它們裝扮整個視窗：標題列、播放列、面板、旋鈕、推桿、頂部波形和音量表。有 Plus 你就能全部使用。',
   'lookStore.band.credits': '或者用點數永久保留一個',
   'lookStore.plusBand.eyebrow': '{kind} · Plus',
   'lookStore.plusBand.title.knob': '所有旋鈕，盡在 Plus',
@@ -91,7 +91,7 @@ const lookStore = {
   'lookStore.plusBand.title.rack': '所有 DSP 外觀，盡在 Plus',
   'lookStore.plusBand.title.graph': '所有圖表樣式，盡在 Plus',
   'lookStore.plusBand.body':
-    '有 Plus 您就能隨意使用，新品加入 Plus 當天起也能用。',
+    '有 Plus 你就能隨意使用，新品加入 Plus 當天起也能用。',
   'lookStore.plusBand.credits': '或者在卡片上用點數永久保留一個',
   'lookStore.parade.body':
     '最新的場景，以及從視窗主題到音量表每一類外觀的最新作品。',
@@ -106,9 +106,9 @@ const lookStore = {
   'lookStore.arrival.back': '返回商店',
   'lookStore.soon.title': '即將推出',
   'lookStore.soon.on': '{date} 推出',
-  'lookStore.soon.yours': '已屬於您 · {date} 送達',
-  'lookStore.soon.note': '{date} 推出。現在取得，它就屬於您，並在當天送達。',
-  'lookStore.soon.mine': '它已屬於您，{date} 送達。',
+  'lookStore.soon.yours': '已屬於你 · {date} 送達',
+  'lookStore.soon.note': '{date} 推出。現在取得，它就屬於你，並在當天送達。',
+  'lookStore.soon.mine': '它已屬於你，{date} 送達。',
   'lookStore.plus.soon': '現在購買即可永久保留，或在 {date} 加入 Plus。',
   'lookStore.shelfParade.title.theme': '最新視窗主題',
   'lookStore.shelfParade.title.rack': '最新 DSP 外觀',

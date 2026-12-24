@@ -10,7 +10,7 @@ const remoteAudio = {
     '各方向的估計延遲：實測網路往返時間的一半，加上接收電腦的播放緩衝、已回報的輸出延遲及已知的 EQ/DSP 延遲。此處無法測量擷取延遲及未回報的硬體延遲。— 表示已關閉、無法使用或正在等待最新資料。不會增加音訊緩衝。',
   'remoteAudio.group.add': '新增電腦',
   'remoteAudio.group.title': '整個群組',
-  'remoteAudio.group.mix': '您的混音',
+  'remoteAudio.group.mix': '你的混音',
   'remoteAudio.group.thisPC': '這台電腦',
   'remoteAudio.group.receive': '接收',
   'remoteAudio.group.send': '傳送',
@@ -29,7 +29,7 @@ const remoteAudio = {
   'remoteAudio.group.unmute': '取消這台電腦的靜音',
   'remoteAudio.group.output': '輸出',
   'remoteAudio.group.hint':
-    '連結一台電腦即可加入它的群組。每台電腦會把自己的聲音直接送給其他電腦；您可以在「您的混音」中調整要聽到的內容。',
+    '連結一台電腦即可加入它的群組。每台電腦會把自己的聲音直接送給其他電腦；你可以在「你的混音」中調整要聽到的內容。',
   'tabs.share': '分享音訊',
   'remoteAudio.title': '在電腦之間分享音訊',
   'remoteAudio.security': '連線屬性',
@@ -53,9 +53,9 @@ const remoteAudio = {
   'remoteAudio.rule.echoTitle': '雙向傳送，沒有回音',
   'remoteAudio.rule.echo':
     '每台電腦只傳送自己播放的聲音，絕不傳送收到的聲音，因此不會有聲音繞回來。',
-  'remoteAudio.rule.eqTitle': 'EQ 在您聆聽的地方套用',
+  'remoteAudio.rule.eqTitle': 'EQ 在你聆聽的地方套用',
   'remoteAudio.rule.eq':
-    '聲音會原封不動地送出，由您聆聽的那台電腦套用一次 EQ、耳機曲線和 DSP。',
+    '聲音會原封不動地送出，由你聆聽的那台電腦套用一次 EQ、耳機曲線和 DSP。',
   'remoteAudio.rule.steadyTitle': '穩定播放，不隨時間偏移',
   'remoteAudio.rule.steady':
     '約延遲 30 ms，並持續維持這個延遲。兩端時鐘會保持同步，避免斷音或隨時間逐漸偏移。',
@@ -69,8 +69,8 @@ const remoteAudio = {
   'remoteAudio.linked.reconnect': '重新連線',
   'remoteAudio.linked.pause': '暫停',
   'remoteAudio.linked.resume': '繼續',
-  'remoteAudio.lane.inPaused': '已暫停。在您繼續之前，這裡不會播放任何聲音。',
-  'remoteAudio.lane.outPaused': '已暫停。在您繼續之前，不會傳送任何聲音。',
+  'remoteAudio.lane.inPaused': '已暫停。在你繼續之前，這裡不會播放任何聲音。',
+  'remoteAudio.lane.outPaused': '已暫停。在你繼續之前，不會傳送任何聲音。',
   'remoteAudio.lane.volume': '{name} 的聲音音量',
   'remoteAudio.lane.pausedThere': '{name} 已暫停連線。',
   'remoteAudio.linked.noEcho': '沒有回音：{name} 的聲音絕不會送回給它。',
@@ -79,7 +79,7 @@ const remoteAudio = {
   'remoteAudio.lane.from': '來自 {name}',
   'remoteAudio.lane.to': '至 {name}',
   'remoteAudio.lane.playsHere': '在這裡播放',
-  'remoteAudio.lane.yourSound': '您的聲音',
+  'remoteAudio.lane.yourSound': '你的聲音',
   'remoteAudio.lane.playItHere': '在這裡播放',
   'remoteAudio.lane.sendMySound': '傳送我的聲音',
   'remoteAudio.lane.delay': '延遲',
@@ -138,12 +138,12 @@ const remoteAudio = {
   'remoteAudio.sound.outSong': '隨歌曲聲音傳送',
   'remoteAudio.sound.outAlbum': '隨專輯聲音傳送',
   'remoteAudio.sound.playsHere': '在這裡使用',
-  'remoteAudio.sound.ownPlays': '正在使用您的',
+  'remoteAudio.sound.ownPlays': '正在使用你的',
   'remoteAudio.sound.eqOnly': '僅 EQ',
   'remoteAudio.sound.inHint':
-    '它的 Auto EQ 為這首歌使用的聲音。只有當您沒有為這首歌或它的專輯儲存自己的聲音時，才會在這裡使用。',
+    '它的 Auto EQ 為這首歌使用的聲音。只有當你沒有為這首歌或它的專輯儲存自己的聲音時，才會在這裡使用。',
   'remoteAudio.sound.outHint':
-    '您的 Auto EQ 為這首歌使用的聲音會隨歌曲一起傳送，沒有它的電腦也能使用。',
+    '你的 Auto EQ 為這首歌使用的聲音會隨歌曲一起傳送，沒有它的電腦也能使用。',
 } satisfies Partial<Dictionary>;
 
 export default remoteAudio;

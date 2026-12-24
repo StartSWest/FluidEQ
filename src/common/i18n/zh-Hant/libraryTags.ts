@@ -267,7 +267,7 @@ const libraryTags = {
   'library.tags.set.cancelReading': '取消',
   'library.tags.fix.albumComplete': '已完整',
   'library.tags.changes.title': '變更',
-  'library.tags.changes.none': '還沒有變更。您做的變更會在儲存前列在這裡。',
+  'library.tags.changes.none': '還沒有變更。你做的變更會在儲存前列在這裡。',
   'library.tags.changes.album': '整張專輯',
   'library.tags.changes.songs': '逐首歌曲',
   'library.tags.changes.removed': '移除',

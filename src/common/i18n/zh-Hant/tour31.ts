@@ -33,7 +33,7 @@ const tour31 = {
   'tour.v31.also.meters':
     '輸出音量表還會顯示聽起來有多大聲（RMS），分析儀也多了「精細顯示」開關。',
   'tour.v31.also.rooms':
-    '房間能播放真實的房間：四個實錄房間，以及您從 HeSuVi、Impulcifer 或 WAV 檔案開啟的房間。',
+    '房間能播放真實的房間：四個實錄房間，以及你從 HeSuVi、Impulcifer 或 WAV 檔案開啟的房間。',
   'tour.v31.also.themes':
     '主題可以在視窗上掛彩燈、雪或星星，還能幫吉祥物換裝。',
   'tour.v31.also.assistant':
@@ -49,7 +49,7 @@ const tour31 = {
   'tour.v31.alsoScenes.publish':
     '發布時會告訴你場景已在路上，還是沒有送達以及原因。',
   'tour.v31.alsoScenes.suggestion':
-    '附帶建議通過的場景，會在工作室和「您的場景」中顯示該建議。',
+    '附帶建議通過的場景，會在工作室和「你的場景」中顯示該建議。',
   'tour.v31.alsoScenes.song':
     '工作室助理只在製作新場景時請你播放歌曲，不會每次修改都問。',
 };

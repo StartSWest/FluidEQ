@@ -10,14 +10,14 @@ const karaoke = {
   'karaoke.fullscreen.pinBar': '固定播放列',
   'karaoke.fullscreen.unpinBar': '允許播放列隱藏',
   'karaoke.actions': '卡拉 OK 動作',
-  'karaoke.empty.title': '您的舞台已準備就緒',
+  'karaoke.empty.title': '你的舞台已準備就緒',
   'karaoke.empty.body':
     '開啟音訊檔案，視需要搭配歌詞，或一次加入整個資料夾。FluidEQ 會將同名檔案配對，建立播放清單。',
   'karaoke.import.open': '開啟歌曲',
   'karaoke.import.addFiles': '新增檔案',
   'karaoke.import.folder': '新增資料夾',
   'karaoke.import.clear': '清除',
-  'karaoke.import.loading': '正在準備您的歌曲…',
+  'karaoke.import.loading': '正在準備你的歌曲…',
   'karaoke.import.formats':
     '音訊：MP3、WAV、OGG、Opus、FLAC、M4A 或 AAC · 歌詞：LRC、eLRC 或 UltraStar TXT · 也可加入封面與影片',
   'karaoke.import.drop': '將歌曲、歌詞或資料夾拖放到此處',
@@ -92,7 +92,7 @@ const karaoke = {
   'karaoke.mic.settings': '麥克風設定',
   'karaoke.mic.off': '關閉',
   'karaoke.mic.hint':
-    '請選擇輸入。只有在您開啟麥克風時，FluidEQ 才會要求存取麥克風。',
+    '請選擇輸入。只有在你開啟麥克風時，FluidEQ 才會要求存取麥克風。',
   'karaoke.mic.select': '麥克風輸入',
   'karaoke.mic.default': '系統預設',
   'karaoke.mic.unnamed': '麥克風 {number}',
@@ -112,7 +112,7 @@ const karaoke = {
   'karaoke.mic.volumeValue': '麥克風音量：{percent}%',
   'karaoke.pitch.title': '音高軌',
   'karaoke.pitch.resize': '調整音高軌大小',
-  'karaoke.pitch.micOff': '開啟麥克風即可看到您的音高。',
+  'karaoke.pitch.micOff': '開啟麥克風即可看到你的音高。',
   'karaoke.pitch.toneVolume': '旋律提示音量',
   'karaoke.pitch.scrubHint':
     '向左或向右拖曳即可在歌曲中移動；放開後會保持暫停。',
@@ -123,7 +123,7 @@ const karaoke = {
   'karaoke.pitch.canvas': '即時麥克風音高與目標音符軌',
   'karaoke.pitch.loading': '正在開始音高分析…',
   'karaoke.pitch.unavailable': '無法使用音高分析。麥克風電平仍可運作。',
-  'karaoke.pitch.noSignal': '對著麥克風唱歌，即可描繪您的音高。',
+  'karaoke.pitch.noSignal': '對著麥克風唱歌，即可描繪你的音高。',
   'karaoke.chords.aria': '根據伴奏音軌估計的吉他和弦',
   'karaoke.chords.analyzing': '正在尋找和弦… {percent}%',
   'karaoke.chords.none': '找不到穩定的和弦',
@@ -140,7 +140,7 @@ const karaoke = {
   'karaoke.maker.redo': '重做',
   'karaoke.maker.apply': '在播放器中使用',
   'karaoke.maker.applyHint':
-    '在播放器中使用這些編輯。您原本的卡拉 OK 檔案不會改變；「匯出」會建立新檔案。',
+    '在播放器中使用這些編輯。你原本的卡拉 OK 檔案不會改變；「匯出」會建立新檔案。',
   'karaoke.maker.lyrics': '歌詞',
   'karaoke.maker.toolsEdit': '編輯工具',
   'karaoke.maker.lyricsTiming': '歌詞時間',
@@ -170,7 +170,7 @@ const karaoke = {
   'karaoke.maker.captureGuideTitle': '各行時間',
   'karaoke.maker.captureSetupTitle': '準備好記錄歌詞時間了嗎？',
   'karaoke.maker.captureSetupBody':
-    '仔細聆聽歌手演唱。在每行開始時按 Enter，您也可以在每個新單字開始時按 Tab，再於該行結束時按一次 Enter。這樣可以完整保留句尾單字的延音長度。',
+    '仔細聆聽歌手演唱。在每行開始時按 Enter，你也可以在每個新單字開始時按 Tab，再於該行結束時按一次 Enter。這樣可以完整保留句尾單字的延音長度。',
   'karaoke.maker.captureStartRecording': '開始記錄',
   'karaoke.maker.captureMoveGuide': '拖曳可移動此說明，按兩下可重設位置。',
   'karaoke.maker.selectionPanel': '選取工具',
@@ -199,7 +199,7 @@ const karaoke = {
   'karaoke.maker.selectNotesHint':
     '拖曳框選音符。拖曳任一已選音符即可移動整組；按住 Ctrl 並點選歌詞音節，可將選取的音符附加至該音節。',
   'karaoke.maker.paintNotesHint':
-    '在音高網格上拖曳即可繪製音符。繪製工具會保持啟用，方便您連續加入多個音符。',
+    '在音高網格上拖曳即可繪製音符。繪製工具會保持啟用，方便你連續加入多個音符。',
   'karaoke.maker.notesSelected': '個音符已選取',
   'karaoke.maker.copyNotes': '複製選取的音符',
   'karaoke.maker.pasteNotes': '在播放位置貼上音符',
@@ -207,7 +207,7 @@ const karaoke = {
   'karaoke.maker.notesPasted': '已在播放位置貼上 {count} 個音符。',
   'karaoke.maker.detachNotes': '從歌詞分離',
   'karaoke.maker.noteAttachHelp':
-    '按住 Ctrl，將已選音符拖曳至單字或音節上，即可將音符附加至該處。附加後的音符會跟隨歌詞時間，並保持鎖定，直到您將其分離。',
+    '按住 Ctrl，將已選音符拖曳至單字或音節上，即可將音符附加至該處。附加後的音符會跟隨歌詞時間，並保持鎖定，直到你將其分離。',
   'karaoke.maker.noteCopyHelp':
     'Ctrl+C 複製選取內容，Ctrl+V 將其中第一個音符貼到播放位置。',
   'karaoke.maker.attachedTo': '已附加到「{word}」',
@@ -364,9 +364,9 @@ const karaoke = {
   'karaoke.maker.transcriptionEyebrow': '只需下載一次的本機模型',
   'karaoke.maker.transcriptionTitle': '下載語音模型？',
   'karaoke.maker.transcriptionBody':
-    'FluidEQ 會從 Hugging Face 下載採用 MIT 授權的 {model} 模型，並快取在這台電腦上。只需下載一次，有圖形加速時約 570 MB，沒有則約 1.1 GB。您的音訊絕不會離開這台電腦。首次執行需要幾分鐘，並會使用大量記憶體。',
+    'FluidEQ 會從 Hugging Face 下載採用 MIT 授權的 {model} 模型，並快取在這台電腦上。只需下載一次，有圖形加速時約 570 MB，沒有則約 1.1 GB。你的音訊絕不會離開這台電腦。首次執行需要幾分鐘，並會使用大量記憶體。',
   'karaoke.maker.transcriptionReview':
-    '辨識結果只是起點。比對現有文字時，FluidEQ 會保留您原本的歌詞寫法，所有時間都可以再編輯。',
+    '辨識結果只是起點。比對現有文字時，FluidEQ 會保留你原本的歌詞寫法，所有時間都可以再編輯。',
   'karaoke.maker.notNow': '暫時不要',
   'karaoke.maker.downloadPrepare': '下載並準備歌詞',
   'karaoke.maker.downloadingWhisper': '正在下載語音模型',
@@ -449,20 +449,20 @@ const karaoke = {
     'FluidEQ 無法下載準確度較高的旋律模型，已改用內附的離線模型繼續偵測旋律。請檢查網路連線或防火牆，然後再試一次。',
   'karaoke.maker.localAnalysisFailed': '本機分析失敗',
   'karaoke.maker.whisperDownloadError':
-    'FluidEQ 無法從 Hugging Face 下載模型。檢查您的網路連線或防火牆，然後重試。',
+    'FluidEQ 無法從 Hugging Face 下載模型。檢查你的網路連線或防火牆，然後重試。',
   'karaoke.maker.tryAgain': '再試一次',
   'karaoke.maker.dismiss': '關閉錯誤訊息',
   'karaoke.maker.analysisSource': '僅將「{file}」用作本機分析來源。',
   'karaoke.maker.rightsRequired':
-    '公開匯出的檔案之前，請確認您擁有音訊和歌詞的權利。',
+    '公開匯出的檔案之前，請確認你擁有音訊和歌詞的權利。',
   'karaoke.maker.draftRestored': '已還原草稿',
   'karaoke.maker.playerTimingLoaded':
-    '正在使用播放器目前的時間。復原可恢復您儲存的草稿。',
+    '正在使用播放器目前的時間。復原可恢復你儲存的草稿。',
   'karaoke.translation.picker': '歌詞語言',
   'karaoke.translation.original': '錄音中的語言',
   'karaoke.translation.add': '新增語言',
   'karaoke.translation.remove': '移除此語言',
-  'karaoke.translation.target': '您貼上的歌詞的語言',
+  'karaoke.translation.target': '你貼上的歌詞的語言',
   'karaoke.translation.paste':
     '以此語言貼上歌詞，歌曲的一行對應一行。也可以貼上「帶編號複製」給出的帶編號的行。',
   'karaoke.translation.mismatch':

@@ -23,7 +23,7 @@ const video = {
   'video.adBlockHint': '略過 YouTube 上的影片廣告並隱藏廣告版位。',
   'video.matchColours': '配合 FluidEQ 配色',
   'video.matchColoursHint':
-    '只在您的螢幕上，將此網站的頁面顏色配合 FluidEQ。影片、圖片、廣告和標誌絕不會改變。',
+    '只在你的螢幕上，將此網站的頁面顏色配合 FluidEQ。影片、圖片、廣告和標誌絕不會改變。',
   'video.matchColoursUnavailable':
     '此網站保留自己的顏色：它的頁面是淺色的，而且演出者會設計自己的頁面。',
   'video.signOut': '登出所有網站',
@@ -35,7 +35,7 @@ const video = {
   'video.openInBrowser': '在瀏覽器中開啟',
   'video.downloadChoosing': '選擇儲存此檔案的位置',
   'video.downloadSaving': '正在儲存 {file}',
-  'video.downloadComplete': '已儲存到您的電腦',
+  'video.downloadComplete': '已儲存到你的電腦',
   'video.downloadFailed': '無法儲存下載的檔案',
   'video.downloadProgress': '下載進度',
   'video.downloadCopyPath': '複製路徑',

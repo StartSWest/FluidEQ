@@ -169,7 +169,7 @@ const tour27 = {
     '또는 기능마다 켜고 끄세요. 바로, 다시 시작하지 않고 적용됩니다. EQ, 오디오 엔진, Plus는 항상 켜져 있습니다.',
   'tour.v27.features.open': 'EQ 열기',
 
-  'tour.v27.more.name': '그리고 더 많이',
+  'tour.v27.more.name': '그 밖의 여러 가지',
   'tour.v27.more.subtitle': '3.0의 나머지 모두',
   'tour.v27.more.title': '그 밖의 모든 새 기능',
 
@@ -333,7 +333,7 @@ const tour27 = {
   'tour.v27.alsoScenes.undo':
     '튜닝에서 재설정한 직후에는 실행 취소가 AI의 작업까지 포함해 원래대로 돌려놓습니다.',
   'tour.v27.alsoScenes.wallpapers':
-    '바탕 화면 배경, 3D 배경, 글자가 있는 장면은 새 앱 FluidWallpapers로 옮겨 갔습니다. “바탕 화면에 장면을 두고 싶으신가요?”가 그 장면을 거기서 엽니다.',
+    '바탕 화면 배경, 3D 배경, 글자가 있는 장면은 새 앱 FluidWallpapers로 옮겨 갔습니다. “바탕 화면에도 장면을 둘까요?”를 누르면 그 장면이 거기서 열립니다.',
   'tour.v27.alsoScenes.plus':
     'Plus 구독 하나와 크레딧 잔액 하나가 FluidEQ와 FluidWallpapers 모두에서 통합니다.',
   'tour.v27.alsoScenes.lookMenu':

@@ -19,7 +19,7 @@ const creator = {
   'creator.sales.few': '{count}건',
   'creator.sales.many': '{count}건',
   'creator.sales.other': '{count}건',
-  'creator.ready': '지급 준비됨',
+  'creator.ready': '지급 가능',
   'creator.held': '보류 중',
   'creator.paid': '지금까지 지급됨',
   'creator.paidHint':

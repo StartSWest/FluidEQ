@@ -258,9 +258,9 @@ const soundChat = {
   'soundChat.draft.keptSong': '{name} 現在隨這首歌播放',
   'soundChat.draft.keptAlbum': '{name} 現在隨這張專輯播放',
   'soundChat.draft.keptElsewhereAlbum':
-    '現在播放的是另一張專輯，所以您聽到的是自己的聲音。播放這張專輯的歌曲時，就會用這個聲音。',
+    '現在播放的是另一張專輯，所以你聽到的是自己的聲音。播放這張專輯的歌曲時，就會用這個聲音。',
   'soundChat.draft.keptElsewhereSong':
-    '現在播放的是另一首歌，所以您聽到的是自己的聲音。播放這首歌時，就會用這個聲音。',
+    '現在播放的是另一首歌，所以你聽到的是自己的聲音。播放這首歌時，就會用這個聲音。',
   'soundChat.draft.yours':
     '包含你自己的改動。保留會按你聽到的樣子保存；對話的版本可從它的卡片再次播放。',
   'soundChat.start.any':
@@ -293,7 +293,7 @@ const soundChat = {
     '把這個草稿存為預設組，並分給這些歌曲中的每一首：其中任何一首播放時都用它，之後恢復你自己的聲音',
   'soundChat.draft.keptSongs': '{name} 現在隨這些歌曲播放',
   'soundChat.draft.keptElsewhereSongs':
-    '現在沒有播放這些歌曲中的任何一首，所以您聽到的是自己的聲音。其中一首播放時，就會用這個聲音。',
+    '現在沒有播放這些歌曲中的任何一首，所以你聽到的是自己的聲音。其中一首播放時，就會用這個聲音。',
 } as const;
 
 export default soundChat;

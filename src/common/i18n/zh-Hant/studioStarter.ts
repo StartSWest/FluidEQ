@@ -21,12 +21,12 @@ const studioStarter = {
   'studioStarter.step.heardHint': '用任何播放器都可以，舞台會自動回應。',
   'studioStarter.step.dial': '轉動一個旋鈕',
   'studioStarter.step.dialHint':
-    '在「調音」中。旋鈕就是使用者可以在您的場景中調整的部分。',
-  'studioStarter.step.asked': '請您的 AI 做一項修改',
-  'studioStarter.step.askedHint': '選一個點子，或用您自己的話說。',
+    '在「調整」中。旋鈕就是使用者可以在你的場景中調整的部分。',
+  'studioStarter.step.asked': '請你的 AI 做一項修改',
+  'studioStarter.step.askedHint': '選一個點子，或用你自己的話說。',
   'studioStarter.step.publish': '發布',
   'studioStarter.step.publishHint':
-    '完成並在您的圖表上測試過後，其他人就能在畫廊中找到它。',
+    '完成並在你的圖表上測試過後，其他人就能在畫廊中找到它。',
   'studioStarter.ideas': '可以提出的點子',
   'studioStarter.idea.line': '把柱條變成一條發光曲線',
   'studioStarter.idea.peaks': '給柱條加上會停留並緩緩落下的峰帽',

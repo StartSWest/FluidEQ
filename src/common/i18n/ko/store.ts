@@ -115,7 +115,7 @@ const store = {
     '{seconds}초 맛보기였습니다. 받으면 영원히 계속 볼 수 있습니다.',
   'store.scene.locked': '받으면 여기서 내 음악에 맞춰 재생됩니다.',
   'store.scene.yours': '영원히 내 것',
-  'store.scene.keep': '영원히 소유하기',
+  'store.scene.keep': '영원히 소유 가능',
   'store.scene.fine':
     '받은 장면은 내 계정에서 영원히 내 것입니다. 누구도 되팔 수 없습니다.',
   'store.official.fine':

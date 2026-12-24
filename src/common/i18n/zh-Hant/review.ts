@@ -21,18 +21,18 @@ const review = {
   'review.withdrawn': '已撤回 {name}。',
   'review.notice.approved': '{name} 已進入畫廊',
   'review.notice.approvedBody':
-    '已通過審核。您現在可以在任何地方免費播放它，任何人也都能取得。',
+    '已通過審核。你現在可以在任何地方免費播放它，任何人也都能取得。',
   'review.notice.approvedUpdate': '{name} 的版本 {version} 已進入畫廊',
   'review.notice.approvedUpdateBody':
     '已通過審核。擁有此場景的人都會收到新版本。',
   'review.notice.rejected': '{name} 未通過審核',
   'review.notice.rejectedUpdate': '{name} 的版本 {version} 未通過審核',
   'review.notice.keepsLive': '擁有它的人會保留版本 {version}。',
-  'review.notice.blockAccount': '{count} 天內您不能將場景送審。',
-  'review.notice.blockScene': '{count} 天內您不能再次將它送審。',
+  'review.notice.blockAccount': '{count} 天內你不能將場景送審。',
+  'review.notice.blockScene': '{count} 天內你不能再次將它送審。',
   'review.notice.gotIt': '知道了',
   'review.notice.openStudio': '開啟工作室',
-  'review.notice.openMine': '您的場景',
+  'review.notice.openMine': '你的場景',
   'review.next': '修改後重新發布。',
   'review.mark.rejected': '未獲准進入藝廊',
   'review.mark.rejectedOn': '{date} 未獲核准',
@@ -41,7 +41,7 @@ const review = {
   'review.suggestion.label': '審核給出的建議',
   'review.suggestion.approvedOn': '{date} 已獲核准',
   'review.suggestion.aside':
-    '您的場景已照原樣進入藝廊。這只是給下一個版本的一個想法。',
+    '你的場景已照原樣進入藝廊。這只是給下一個版本的一個想法。',
   'review.suggestion.short': '建議',
 } satisfies Partial<Dictionary>;
 

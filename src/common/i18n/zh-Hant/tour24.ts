@@ -95,10 +95,10 @@ const tour24 = {
   'tour.controls.point3':
     '畫廊中的場景頁面會顯示場景目前的版本以及這一版的新內容。',
   'tour.controls.how':
-    '在工作室開啟場景的「調音」分頁。場景的版本在畫廊中它的頁面上。',
+    '在工作室開啟場景的「調整」分頁。場景的版本在畫廊中它的頁面上。',
   'tour.controls.open': '開啟商店',
   'tour.controls.imageAlt':
-    '「調音」分頁：兩個調色盤，以及在晴、雨、雪之間切換的天氣選項，選雪時才出現降雪滑桿；旁邊是場景頁面，顯示大小和版本。',
+    '「調整」分頁：兩個調色盤，以及在晴、雨、雪之間切換的天氣選項，選雪時才出現降雪滑桿；旁邊是場景頁面，顯示大小和版本。',
   'tour.controls.weather': '天氣',
   'tour.controls.clear': '晴',
   'tour.controls.rain': '雨',
@@ -167,11 +167,11 @@ const tour24 = {
   'tour.watch.night': '夜晚：亮度 {value}%',
   'tour.makers.kicker': '工作室 · 圖片',
   'tour.makers.title': '現已整合 Higgsfield',
-  'tour.makers.subtitle': '為您的場景製作圖片和動畫',
-  'tour.makers.lead': '工作室的 AI 透過 Higgsfield 為您的場景製作圖片和動畫。',
+  'tour.makers.subtitle': '為你的場景製作圖片和動畫',
+  'tour.makers.lead': '工作室的 AI 透過 Higgsfield 為你的場景製作圖片和動畫。',
   'tour.makers.point1':
-    '它使用您自己的 Higgsfield 帳戶，只需在聊天的「帳戶」中設定一次。',
-  'tour.makers.point2': '製作任何內容之前，它會告訴您費用，並先徵求您的同意。',
+    '它使用你自己的 Higgsfield 帳戶，只需在聊天的「帳戶」中設定一次。',
+  'tour.makers.point2': '製作任何內容之前，它會告訴你費用，並先徵求你的同意。',
   'tour.makers.point3': '它製作的影片會成為場景中的動畫。',
   'tour.makers.how': '在工作室開啟一個場景的聊天，按「帳戶」。',
   'tour.makers.open': '開啟商店',
@@ -186,7 +186,7 @@ const tour24 = {
   'tour.code.point1':
     '每處修改都會在輸入時依照與 AI 儲存相同的規則檢查。問題會標在所在行之後，修好之前「儲存」無法使用。',
   'tour.code.point2':
-    '通過檢查的修改會在儲存前就在舞台上播放，「復原」「重做」和「捨棄」可以在您的修改之間來回。',
+    '通過檢查的修改會在儲存前就在舞台上播放，「復原」「重做」和「捨棄」可以在你的修改之間來回。',
   'tour.code.point3':
     '它會跟著 AI 儲存的檔案更新，AI 當作一般圖片打包的影格圖表會變成真正的動畫。',
   'tour.code.how': '在工作室開啟一個場景，在舞台下方選擇「程式碼」。',
@@ -199,15 +199,15 @@ const tour24 = {
   'tour.fullscreen.lead':
     '全螢幕時，場景在工作面板和聊天留出的區域繼續播放，面板滑入、隱藏或改變大小時會重新適應。可以像在編輯模式中一樣縮放和平移，按「符合大小」即可復原。',
   'tour.fullscreen.point1':
-    '工作面板裡有所有分頁，調音、程式碼等等。拖曳它的上緣即可調高或調低。',
+    '工作面板裡有所有分頁，調整、程式碼等等。拖曳它的上緣即可調高或調低。',
   'tour.fullscreen.point2':
     '兩者都可以用全螢幕控制項上或各自右上角的按鈕開啟或收起，也可以用 Ctrl+J 切換工作面板、Ctrl+L 切換聊天。',
   'tour.fullscreen.point3':
-    '拖曳聊天的邊緣可以把它調寬或調窄，下次全螢幕會依您離開時的樣子開啟。',
+    '拖曳聊天的邊緣可以把它調寬或調窄，下次全螢幕會依你離開時的樣子開啟。',
   'tour.fullscreen.how': '在工作室中開啟一個場景，在舞台上按「全螢幕」。',
   'tour.fullscreen.open': '開啟商店',
   'tour.fullscreen.imageAlt':
-    '全螢幕：場景在螢幕空出的區域播放，下方開著「調音」分頁的工作面板，右側停靠著場景的聊天。',
+    '全螢幕：場景在螢幕空出的區域播放，下方開著「調整」分頁的工作面板，右側停靠著場景的聊天。',
   'tour.fullscreen.request': '讓極光在 drop 時更亮',
   'tour.v25.also': '2.5 的其他更新',
   'tour.v25.recover':
@@ -228,20 +228,20 @@ const tour24 = {
   'tour.signed.title': '現已簽署，依然免費！',
   'tour.signed.subtitle': '一路走來，以及為所有人簽署的 FluidEQ',
   'tour.signed.today':
-    '如今，它是電腦上所有聲音的等化器，是您的音樂播放器，也是隨音樂律動的場景。',
+    '如今，它是電腦上所有聲音的等化器，是你的音樂播放器，也是隨音樂律動的場景。',
   'tour.signed.liveFor': 'FluidEQ 已經運作',
   'tour.signed.since': '始於 {date}',
   'tour.signed.roadTitle': '一路走來',
   'tour.signed.intro':
-    'FluidEQ 始於 2026年8月2日，兩天後推出了第一個版本 0.4.0。從那以後，它有了在 Windows 內運作、屬於它自己的音訊引擎，處理您聽到的一切聲音的 DSP 效果架，用於您的音樂的媒體庫和播放器，附畫廊的場景，用來製作自己場景的工作室，以及十二種語言。由開發者簽署的版本，是這段路上的一個里程碑。',
+    'FluidEQ 始於 2026年8月2日，兩天後推出了第一個版本 0.4.0。從那以後，它有了在 Windows 內運作、屬於它自己的音訊引擎，處理你聽到的一切聲音的 DSP 效果架，用於你的音樂的媒體庫和播放器，附畫廊的場景，用來製作自己場景的工作室，以及十二種語言。由開發者簽署的版本，是這段路上的一個里程碑。',
   'tour.signed.thanks':
-    '感謝每一位使用 FluidEQ、回報問題、發布場景和在論壇發言的人：是您們每一位讓它變得更好。',
+    '感謝每一位使用 FluidEQ、回報問題、發布場景和在論壇發言的人：是你們每一位讓它變得更好。',
   'tour.signed.signedTitle': '由開發者簽署',
   'tour.signed.signedBody':
     '執行安裝程式時，Windows 會顯示發行者：{publisher}。',
   'tour.signed.updatesTitle': '持續自動更新',
   'tour.signed.updatesBody':
-    '每個新版本都會自動送達，準備好後 FluidEQ 會通知您。您的設定會保留。',
+    '每個新版本都會自動送達，準備好後 FluidEQ 會通知你。你的設定會保留。',
   'tour.signed.freeTitle': '人人免費',
   'tour.signed.freeBody':
     'FluidEQ 本身免費，人人都是同一個應用程式。畫廊裡的場景由它們的製作者販售。',

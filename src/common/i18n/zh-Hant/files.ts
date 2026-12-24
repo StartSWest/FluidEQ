@@ -10,7 +10,7 @@ const files = {
   'files.title.exportChain': '匯出此效果鏈',
   'files.title.importChain': '匯入效果鏈',
   'files.title.exportKaraoke': '匯出卡拉 OK',
-  'files.title.saveDownload': '將下載儲存到您的電腦',
+  'files.title.saveDownload': '將下載儲存到你的電腦',
   'files.save': '儲存',
   'files.type.eqPreset': 'FluidEQ EQ 預設組',
   'files.type.dspChain': 'FluidEQ DSP 鏈',

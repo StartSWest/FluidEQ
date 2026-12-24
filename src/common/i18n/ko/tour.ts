@@ -68,7 +68,7 @@ const tour = {
     '그래프에서 스타일 이름을 클릭하고 {scenes}에서 하나를 선택하세요.',
   'tour.gpu.open': 'EQ 열기',
   'tour.gpu.imageAlt':
-    '밤의 3D 도시 장면과 그래프에서 촬영한 새 스타일 네 가지({halo}, {horizon}, {towers}, {ledwall}). 첫 번째 사진에는 스타일 선택기에 동그라미가 그려져 있습니다.',
+    '밤의 3D 도시 장면과 그래프에서 촬영한 새 스타일 네 가지({halo}, {horizon}, {towers}, {ledwall}). 첫 번째 이미지에는 스타일 선택기에 동그라미가 그려져 있습니다.',
   'tour.gpu.world': '3D 월드',
   'tour.sparks.kicker': '포인터 스파크',
   'tour.sparks.title': '마우스에 응답하는 장면',

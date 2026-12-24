@@ -155,9 +155,9 @@ const lookStore = {
   'lookStore.worn.themeTint': '{name}의 색조로 되돌리기',
   'lookStore.page.back': '뒤로',
   'lookStore.page.photos':
-    '이 룩을 입힌 FluidEQ 자체 창의 사진입니다. 룩은 내 것이 된 뒤에 컴퓨터로 옵니다.',
-  'lookStore.page.photo': '사진 {number}/{count}',
-  'lookStore.page.what.theme': '한 번 누르면 창 전체가 다른 곳이 됩니다.',
+    '이 룩을 입힌 FluidEQ 자체 창의 이미지입니다. 룩은 내 것이 된 뒤에 컴퓨터로 옵니다.',
+  'lookStore.page.photo': '이미지 {number}/{count}',
+  'lookStore.page.what.theme': '한 번 누르면 창 전체가 완전히 달라집니다.',
   'lookStore.page.what.rack': 'DSP의 모든 카드를 꾸밉니다: 테두리와 재질.',
   'lookStore.page.what.knob': '모든 노브를 바꿉니다: EQ, 앰프, 각 효과의 노브.',
   'lookStore.page.what.slider':
@@ -196,7 +196,7 @@ const lookStore = {
   'lookStore.buy.gone': '이 룩은 더 이상 판매하지 않습니다.',
   'lookStore.yours.title': '내 룩',
   'lookStore.yours.lead':
-    '가진 모든 룩과 장면, 로그인하는 모든 컴퓨터에서 준비됨',
+    '가지고 있는 모든 룩과 장면. 로그인하는 모든 컴퓨터에서 쓸 수 있습니다',
   'lookStore.yours.none': '얻은 룩과 장면이 여기에 표시됩니다.',
   'lookStore.yours.kinds': '종류',
   'lookStore.yours.allKinds': '모든 종류',

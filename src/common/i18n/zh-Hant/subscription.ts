@@ -56,9 +56,9 @@ const subscription = {
   'subscription.sheet.eyebrow': '場景和外觀',
   'subscription.sheet.description':
     '「場景」中的所有場景，包括 FluidEQ 自己的和社群的，以及商店中的外觀（視窗主題、DSP 外觀、旋鈕、滑桿、圖表樣式、頂部波形和音量表），每個從其加入 Plus 的那天起。',
-  'subscription.sheet.heading': '只要您有 Plus，所有場景和 Plus 中的外觀都歸您',
+  'subscription.sheet.heading': '只要你有 Plus，所有場景和 Plus 中的外觀都歸你',
   'subscription.sheet.lead':
-    '場景在這裡的圖形和燈光上播放，也在 FluidWallpapers 的桌面上播放；外觀裝扮 FluidEQ 本身。在您登入的每台電腦上都可以。',
+    '場景在這裡的圖形和燈光上播放，也在 FluidWallpapers 的桌面上播放；外觀裝扮 FluidEQ 本身。在你登入的每台電腦上都可以。',
   'subscription.sheet.choose': '付款方式',
   'subscription.sheet.renews':
     'Plus 會一直續訂，直到你取消。隨時可在 Stripe 頁面上取消。',
@@ -72,7 +72,7 @@ const subscription = {
     '繼續即記錄你同意條款。你在 Stripe 頁面上付款；FluidEQ 永遠看不到你的信用卡。',
   'subscription.sheet.notNow': '暫不',
   'subscription.sheet.done.title': 'Plus 已開啟',
-  'subscription.sheet.done.body': '所有場景和 Plus 中的外觀現在都歸您了。',
+  'subscription.sheet.done.body': '所有場景和 Plus 中的外觀現在都歸你了。',
   'subscription.sheet.done.see': '查看場景',
 
   'subscription.error.termsChanged': '條款已更新。請閱讀後再繼續。',
@@ -95,7 +95,7 @@ const subscription = {
   'subscription.banner.body':
     'FluidEQ 和 FluidWallpapers 共用一個訂閱：所有場景，包括新場景，以及各種外觀（視窗主題、DSP 外觀、旋鈕、滑桿、圖表樣式、頂部波形和音量表），每個從其加入 Plus 的那天起。',
   'subscription.banner.credit':
-    '沒有 Plus 也想要某個場景或外觀？用點數取得，它就永遠歸您。',
+    '沒有 Plus 也想要某個場景或外觀？用點數取得，它就永遠歸你。',
   'subscription.banner.or': '或 {price}',
   'subscription.line.renews':
     '所有場景和 Plus 中的外觀都可使用 · {date} 續訂 · 也適用於 FluidWallpapers',
@@ -134,15 +134,15 @@ const subscription = {
   'subscription.trial.noCardDetail': '不需填寫，不會扣款。',
   'subscription.trial.ends': '到期就結束',
   'subscription.trial.endsDetail': '{date} 結束，除非你在那之前選擇 Plus。',
-  'subscription.trial.kept': '您買的會保留',
-  'subscription.trial.keptDetail': '用點數購買的場景和外觀永遠歸您。',
+  'subscription.trial.kept': '你買的會保留',
+  'subscription.trial.keptDetail': '用點數購買的場景和外觀永遠歸你。',
   'subscription.trial.start': '開始免費一週',
   'subscription.trial.starting': '正在開始…',
   'subscription.trial.plans': '改為查看方案',
   'subscription.trial.once': '每個帳戶可免費試用一週。開始即表示你同意',
   'subscription.trial.startedTitle': '你的免費一週已開始',
   'subscription.trial.startedBody':
-    '在 {date} 前，所有場景和 Plus 中的外觀都歸您。不會收取任何費用。',
+    '在 {date} 前，所有場景和 Plus 中的外觀都歸你。不會收取任何費用。',
   'subscription.trial.explore': '瀏覽場景',
   'subscription.trial.daysLeft': '免費試用 · 還剩 {count} 天',
   'subscription.trial.lastDay': '免費試用 · 最後一天',
@@ -156,7 +156,7 @@ const subscription = {
   'subscription.trial.reminderDismiss': '收起',
   'subscription.trial.endedTitle': '你的免費一週已結束',
   'subscription.trial.endedBody':
-    '沒有收取任何費用。用點數購買的場景和外觀仍歸您。',
+    '沒有收取任何費用。用點數購買的場景和外觀仍歸你。',
   'subscription.trial.endedDismiss': '以後再說',
   'subscription.trial.exitTitle': '是什麼讓你沒有選擇 Plus？',
   'subscription.trial.exitHint': '可選，點一下即可。',

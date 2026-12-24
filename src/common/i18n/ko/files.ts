@@ -19,7 +19,7 @@ const files = {
   'files.type.chain': 'FluidEQ 체인',
   'files.type.scene': 'FluidEQ 장면',
   'files.type.programs': '프로그램',
-  'files.type.pictures': '사진',
+  'files.type.pictures': '이미지',
   'files.type.all': '모든 파일',
   'files.type.lyrics': '가사',
   'files.type.subtitles': '자막',

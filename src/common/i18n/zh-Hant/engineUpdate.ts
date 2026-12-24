@@ -10,10 +10,10 @@ const engineUpdate = {
   'engineUpdate.running': '正在更新引擎…',
   'engineUpdate.doneTitle': 'FluidEQ 引擎已是最新版本',
   'engineUpdate.doneBody':
-    'Windows 音訊已使用新引擎重新啟動，您的輸出和 EQ 都保持原樣。如有應用程式仍然沒有聲音，請重新開啟它。',
+    'Windows 音訊已使用新引擎重新啟動，你的輸出和 EQ 都保持原樣。如有應用程式仍然沒有聲音，請重新開啟它。',
   'engineUpdate.declined':
-    'Windows 權限被拒絕，因此仍由原本的引擎播放您的 EQ。',
-  'engineUpdate.failed': '無法更新引擎，因此仍由原本的引擎播放您的 EQ。',
+    'Windows 權限被拒絕，因此仍由原本的引擎播放你的 EQ。',
+  'engineUpdate.failed': '無法更新引擎，因此仍由原本的引擎播放你的 EQ。',
 } satisfies Partial<Dictionary>;
 
 export default engineUpdate;
