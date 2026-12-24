@@ -19,6 +19,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * something has changed, as the window's are.
  */
 
+import watchPlaces from '../shell/watchPlaces';
 import {
   placeOf,
   type IPlace,
@@ -112,75 +113,30 @@ const readPlayer = (root: HTMLElement): IPlayerReading => {
 
 const ANY_MARK = Object.values(MARKS).join(', ');
 
-const isMarked = (node: Node): boolean =>
-  node instanceof Element &&
-  (node.matches(ANY_MARK) || node.querySelector(ANY_MARK) !== null);
-
 /**
  * Says where everything stands, at once and whenever that has changed: the
- * player dragged taller, a list opened, another song, the volume moved. Never
- * on a clock and never for what only plays: at most once a frame, and nothing
- * is read while none of these happens.
+ * player dragged taller, a list opened, another song, the volume moved
+ * (`watchPlaces.ts`).
  */
 export const watchPlayer = (
   root: HTMLElement,
   say: (reading: IPlayerReading) => void,
 ): (() => void) => {
-  let frame = 0;
   let last = '';
-  const seen = new Set<Element>();
-  const look = () => {
-    frame = 0;
-    const now = new Set([root, ...root.querySelectorAll(ANY_MARK)]);
-    seen.forEach((element) => {
-      if (!now.has(element)) {
-        sizes.unobserve(element);
-        seen.delete(element);
+  return watchPlaces(
+    {
+      within: root,
+      marks: ANY_MARK,
+      volume: MARKS.volume,
+      hears: [[document.documentElement, ['data-window-ink', 'lang']]],
+    },
+    () => {
+      const reading = readPlayer(root);
+      const next = JSON.stringify(reading);
+      if (next !== last) {
+        last = next;
+        say(reading);
       }
-    });
-    now.forEach((element) => {
-      if (!seen.has(element)) {
-        sizes.observe(element);
-        // The volume says how far up it is by its style, and so does the
-        // song's line how far it has gone, which is nobody's business here.
-        marks.observe(element, {
-          attributeFilter: element.matches(MARKS.volume)
-            ? ['class', 'style']
-            : ['class', 'max'],
-        });
-        seen.add(element);
-      }
-    });
-    const reading = readPlayer(root);
-    const next = JSON.stringify(reading);
-    if (next !== last) {
-      last = next;
-      say(reading);
-    }
-  };
-  const soon = () => {
-    frame ||= requestAnimationFrame(look);
-  };
-  const sizes = new ResizeObserver(soon);
-  const marks = new MutationObserver(soon);
-  const parts = new MutationObserver((changes) => {
-    if (
-      changes.some(({ addedNodes, removedNodes }) =>
-        [...addedNodes, ...removedNodes].some(isMarked),
-      )
-    ) {
-      soon();
-    }
-  });
-  parts.observe(root, { childList: true, subtree: true });
-  marks.observe(document.documentElement, {
-    attributeFilter: ['data-window-ink', 'lang'],
-  });
-  look();
-  return () => {
-    cancelAnimationFrame(frame);
-    sizes.disconnect();
-    marks.disconnect();
-    parts.disconnect();
-  };
+    },
+  );
 };

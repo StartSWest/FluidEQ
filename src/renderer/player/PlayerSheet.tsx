@@ -11,6 +11,7 @@ import {
   useSyncExternalStore,
   type CSSProperties,
 } from 'react';
+import { flushSync } from 'react-dom';
 import type { TPanelZone } from '../../common/lookPackSheetPanels';
 import { COMING, useWornDevice } from '../device/wornDevices';
 import StillDrawing from '../shell/StillDrawing';
@@ -90,7 +91,18 @@ const PlayerSheet = ({
     if (!isWorn || !player) {
       return undefined;
     }
-    const forget = watchPlayer(player, setReading);
+    // Painted with the frame it was read in: left to React's own time, the
+    // panels came one behind the parts they lie under, 143px off as the list
+    // folded. The first is this effect's own, which is before the paint.
+    let isUp = false;
+    const forget = watchPlayer(player, (next) => {
+      if (isUp) {
+        flushSync(() => setReading(next));
+      } else {
+        setReading(next);
+      }
+    });
+    isUp = true;
     return () => {
       forget();
       setReading(undefined);

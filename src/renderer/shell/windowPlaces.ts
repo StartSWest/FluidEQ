@@ -13,6 +13,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * something has changed: each reading lays the window out.
  */
 
+import watchPlaces from './watchPlaces';
 import {
   freeOf,
   isPlace,
@@ -282,103 +283,33 @@ const readWindow = (): IWindowReading => {
 
 const ANY_MARK = Object.values(MARKS).join(', ');
 
-/** Whether a part of the page is, or holds, one of them. */
-const isMarked = (node: EventTarget | null): boolean =>
-  node instanceof Element &&
-  (node.matches(ANY_MARK) || node.querySelector(ANY_MARK) !== null);
-
-/** What moves a thing when it changes: a key's own light does not. */
-const MOVES =
-  /^(width|height|(min|max)-|grid-template|transform|translate|margin|padding|flex|top|right|bottom|left|inset)/;
-
 /**
- * Says where everything stands, at once and whenever that has changed: a page
- * opened, a row switched, a pane folded, the window sized, another song. Never
- * on a clock, and never for what only plays: at most once a frame, and nothing
- * is read while none of these happens.
+ * Says where everything stands, at once and whenever that has changed
+ * (`watchPlaces.ts`).
  */
 export const watchWindow = (
   say: (reading: IWindowReading) => void,
 ): (() => void) => {
-  let frame = 0;
   let last = '';
   let lastList: HTMLElement | undefined;
-  const seen = new Set<Element>();
-  const look = () => {
-    frame = 0;
-    const now = new Set(every(ANY_MARK));
-    seen.forEach((element) => {
-      if (!now.has(element)) {
-        sizes.unobserve(element);
-        seen.delete(element);
-      }
-    });
-    now.forEach((element) => {
-      if (!seen.has(element)) {
-        sizes.observe(element);
-        // A row says by its class that it was switched, whoever did it: a
-        // hand, a preset, another window.
-        // The volume says how far up it is by its style, and so does the
-        // song's line how far it has gone, which is nobody's business here.
-        marks.observe(element, {
-          attributeFilter: element.matches(MARKS.volume)
-            ? ['class', 'style']
-            : ['class'],
-        });
-        seen.add(element);
-      }
-    });
-    const reading = readWindow();
-    const next = JSON.stringify([reading.places, reading.list?.places]);
-    if (next !== last || reading.list?.element !== lastList) {
-      last = next;
-      lastList = reading.list?.element;
-      say(reading);
-    }
-  };
-  const soon = () => {
-    frame ||= requestAnimationFrame(look);
-  };
-  const sizes = new ResizeObserver(soon);
-  const parts = new MutationObserver((changes) => {
-    if (
-      changes.some(({ addedNodes, removedNodes }) =>
-        [...addedNodes, ...removedNodes].some(isMarked),
-      )
-    ) {
-      soon();
-    }
-  });
-  const marks = new MutationObserver(soon);
-  parts.observe(document.body, { childList: true, subtree: true });
-  marks.observe(document.documentElement, {
-    attributeFilter: ['data-page', 'data-window-ink', 'lang'],
-  });
-  // Another song is another length on the same line.
-  marks.observe(document.body, { attributeFilter: ['max'], subtree: true });
-  const shell = document.getElementById('root');
-  if (shell) {
-    marks.observe(shell, { attributeFilter: ['class'] });
-  }
-  const abort = new AbortController();
-  const heard = { signal: abort.signal, capture: true, passive: true };
-  // A card or a pane that opens says so by the end of its own movement.
-  document.addEventListener(
-    'transitionend',
-    ({ propertyName }) => {
-      if (MOVES.test(propertyName)) {
-        soon();
+  return watchPlaces(
+    {
+      within: document.body,
+      marks: ANY_MARK,
+      volume: MARKS.volume,
+      hears: [
+        [document.documentElement, ['data-page', 'data-window-ink', 'lang']],
+        [document.getElementById('root'), ['class']],
+      ],
+    },
+    () => {
+      const reading = readWindow();
+      const next = JSON.stringify([reading.places, reading.list?.places]);
+      if (next !== last || reading.list?.element !== lastList) {
+        last = next;
+        lastList = reading.list?.element;
+        say(reading);
       }
     },
-    heard,
   );
-  window.addEventListener('resize', soon, heard);
-  look();
-  return () => {
-    cancelAnimationFrame(frame);
-    abort.abort();
-    sizes.disconnect();
-    parts.disconnect();
-    marks.disconnect();
-  };
 };
