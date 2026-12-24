@@ -335,9 +335,17 @@ const DspDenoiseCard = ({
               </DeviceHand>
             </div>
           </div>
-          {isEnabled && isWaitingForScan ? (
-            <p className="dsp-band-hint">{t('dsp.denoise.scanRequired')}</p>
-          ) : null}
+          {/* Kept in its place while it has nothing to say: mounted only while
+              a scan was owed, it pushed the bar and the figures under it down
+              and back at every press of Scanned. */}
+          <p
+            className={`dsp-band-hint${
+              isEnabled && isWaitingForScan ? '' : ' is-unsaid'
+            }`}
+            aria-hidden={!(isEnabled && isWaitingForScan)}
+          >
+            {t('dsp.denoise.scanRequired')}
+          </p>
           <div
             className="dsp-normalizer-progress"
             role="progressbar"

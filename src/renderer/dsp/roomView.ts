@@ -39,8 +39,21 @@ export interface IRoomFeed {
   /** What is coming in and what the room makes of it, beside the tabs. */
   sourceKey: TranslationKey;
   /** A sentence about the speakers left out or worked out, where there is one. */
-  noteKey?: TranslationKey;
+  noteKey?: TRoomFeedNote;
 }
+
+/**
+ * Every sentence the picture's foot can hold. The page lays them all in the
+ * one place, so that place is as high as the longest and the picture above it
+ * keeps its size whatever starts playing.
+ */
+export const ROOM_FEED_NOTES = [
+  'dsp.room.fedFrontStage',
+  'dsp.room.fedExpanded',
+  'dsp.room.fedFiveOne',
+] as const satisfies readonly TranslationKey[];
+
+type TRoomFeedNote = (typeof ROOM_FEED_NOTES)[number];
 
 /**
  * Only the states that leave speakers out, or make them up, say anything;

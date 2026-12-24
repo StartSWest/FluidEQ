@@ -34,7 +34,7 @@ import {
   trackRoomEdit,
 } from './roomProfileMemory';
 import { TRoomPick } from './roomSpeakerNames';
-import { isRoomPlaying, roomFeedOf } from './roomView';
+import { isRoomPlaying, ROOM_FEED_NOTES, roomFeedOf } from './roomView';
 import useRoomDrag from './useRoomDrag';
 import {
   deleteSavedRoom,
@@ -247,11 +247,23 @@ const DspRoomCard = ({
               onCommit={drag.onCommit}
             />
           </OwnPicture>
-          {room.enabled && feed.noteKey !== undefined ? (
-            <p className="dsp-room-note" role="status">
-              {t(feed.noteKey)}
+          {/* Always there, and as high as its longest sentence: mounted only
+              when a stream left speakers out, it made the picture above it
+              grow and shrink as songs and films took turns (Ivan, 2026-12-23,
+              of a line like it: "it shows and hides and screws with the UI
+              shifting it"). */}
+          <div className="dsp-kept-line">
+            {ROOM_FEED_NOTES.map((note) => (
+              <p key={note} className="dsp-room-note" aria-hidden="true">
+                {t(note)}
+              </p>
+            ))}
+            <p className="dsp-room-note is-said" role="status">
+              {room.enabled && feed.noteKey !== undefined
+                ? t(feed.noteKey)
+                : undefined}
             </p>
-          ) : undefined}
+          </div>
         </div>
 
         <div className="dsp-room-bands">

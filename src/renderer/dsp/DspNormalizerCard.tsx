@@ -223,7 +223,7 @@ export const DspNormalizerView = ({
               already at the rails is answered with attenuation, and both dials
               beside it still read as obeyed — so the control that actually won
               is named rather than left to be inferred. */}
-          <div className="dsp-limit-place">
+          <div className="dsp-kept-line">
             {Object.values(LIMIT_LABELS).map((label) => (
               <p
                 key={label}

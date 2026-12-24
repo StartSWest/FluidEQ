@@ -31,7 +31,6 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 $page: '#{$plain} #{$stage}';
 $body: '#{$page} > #dsp-denoise > .dsp-card-body';
 $floor: '#{$body} > .dsp-normalizer-stats:not(.dsp-denoise-live)';
-$live: '#{$body} > .dsp-denoise-live';
 $modules: '#{$body} > .dsp-denoise-modules';
 
 // The readings are placed by the body, and stand a known gap under the graph.
@@ -114,29 +113,142 @@ $modules: '#{$body} > .dsp-denoise-modules';
   position-anchor: --denoise-readings;
 }
 
-// A Library file's own are a pane's, under its groups.
-#{$live}.dsp-normalizer-stats {
-  border-radius: 12px;
-  background: var(--plain-lift);
-}
-
-// *** A Library file's analysis: its name, how it is measured and the key
-// that measures it again on one line, its three findings under them.
-
+// *** A Library file's analysis: one pane for all that is known of the file.
+// Its name, how it is measured and the key that measures it again; its three
+// findings and, under them in the same three places, what the stage is doing
+// about them; what a scan still owes; and the scan's progress as the pane's
+// foot. Laid as a column of five lines with the stage's three in a pane of
+// their own under the groups, the page of a Library file ran 172px past the
+// foot of a 968 by 751 window, where the same page of a playing source fits.
 #{$body} > .dsp-denoise-analysis {
-  gap: 10px;
+  position: relative;
+  display: grid;
+  overflow: clip;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) minmax(0, auto);
+  gap: 6px 20px;
   border-radius: 12px;
   background: var(--plain-lift);
-  padding: 14px 16px;
+  padding: 10px 16px;
 
+  // One line always: the sentence beside the name gives way (it is said whole
+  // in the pane's own line below), the keys never drop under it.
   > .dsp-denoise-analysis-head {
     min-height: 28px;
+    flex-wrap: nowrap;
+    grid-area: 1 / 1 / auto / -1;
     align-items: center;
+    border-bottom: 0;
+    padding-bottom: 0;
+
+    > .dsp-denoise-analysis-label {
+      flex: 1 1 0;
+
+      > .dsp-band-title {
+        flex: 0 0 auto;
+        white-space: nowrap;
+      }
+
+      > .dsp-normalizer-status {
+        width: auto;
+        max-width: 240px;
+        flex: 0 1 auto;
+        text-align: start;
+      }
+    }
+
+    .button {
+      min-height: 28px;
+      padding-block: 0;
+    }
   }
 
+  // Three places of one width, so a figure that arrives moves no neighbour.
   > .dsp-normalizer-stats {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-area: 2 / 1;
+  }
+
+  // The line the stage's three readings are laid on (they are the body's own
+  // child, after the groups).
+  &::after {
+    height: 18px;
+    grid-area: 3 / 1;
+    margin-top: -4px;
+    content: '';
+    anchor-name: --denoise-file-readings;
+  }
+
+  > .dsp-band-hint {
+    max-width: 40ch;
+    grid-area: 2 / 2 / span 2;
+    margin: 0;
+    text-align: end;
+  }
+
+  // The scan's progress is the pane's own foot: a line of its width, no row.
+  > .dsp-normalizer-progress {
+    position: absolute;
+    height: 3px;
+    inset: auto 0 0;
+    border-radius: 0;
+  }
+}
+
+#{$body} > .dsp-denoise-analysis > .dsp-normalizer-stats,
+#{$body}:has(> .dsp-denoise-analysis) > .dsp-denoise-live {
+  display: grid;
+  min-height: 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2px 16px;
+  margin: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  padding: 0;
+
+  > div {
+    display: flex;
+    min-width: 0;
+    flex-flow: row wrap;
+    align-items: baseline;
+    justify-content: flex-start;
+    gap: 0 8px;
     padding: 0;
+  }
+
+  dt {
+    color: var(--text-faint);
+    font-size: $text-small;
+  }
+
+  dd {
+    min-height: 0;
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: $text-body;
+    font-variant-numeric: tabular-nums;
+    font-weight: $weight-semibold;
+    line-height: 1.3;
+  }
+}
+
+#{$body}:has(> .dsp-denoise-analysis) > .dsp-denoise-live {
+  position: absolute;
+  z-index: 1;
+  // Its own width would win over the line's right end.
+  width: auto;
+  inset: anchor(top) anchor(right) anchor(bottom) anchor(left);
+  position-anchor: --denoise-file-readings;
+}
+
+// No line for the readings and the sentence together: the sentence under them.
+@container dsp-card (max-width: #{$bp-md - 1px}) {
+  #{$body} > .dsp-denoise-analysis {
+    > .dsp-band-hint {
+      max-width: none;
+      grid-area: 4 / 1 / auto / -1;
+      text-align: start;
+    }
   }
 }
 
@@ -221,7 +333,28 @@ $modules: '#{$body} > .dsp-denoise-modules';
     text-align: start;
   }
 
+  // The key that fetches the Voice's model stands beside the group's name, as
+  // Hum's choice does. Under the dial it made the lower row of groups 48px
+  // higher than the upper one, and only until the model was there.
   > .dsp-denoise-model {
+    min-width: 0;
+    flex-wrap: nowrap;
+    grid-area: 1 / 2 / auto / span 2;
+    justify-self: start;
+
+    > .button {
+      min-height: 28px;
+      padding-block: 0;
+      white-space: nowrap;
+    }
+  }
+}
+
+// A group too narrow for its name, that key and its switch: the key under
+// the dial again.
+@container denoise-group (max-width: 292px) {
+  #{$modules} > .dsp-band > .dsp-denoise-model {
+    flex-wrap: wrap;
     grid-area: 4 / 1 / auto / -1;
   }
 }
@@ -336,6 +469,26 @@ $modules: '#{$body} > .dsp-denoise-modules';
   @include two-by-two;
   @include names-only;
   @include close-set;
+}
+
+// A short window with a Library file: the pane's lines closer, and what the
+// page is for said by its name alone. The pane says what the file needs; the
+// two lines under the name were what still pushed the last group past the
+// window's foot (30px in Russian).
+@container dsp-card (max-width: 1180px) {
+  @container stage-pane (max-height: 759px) {
+    #{$body} > .dsp-denoise-analysis {
+      gap: 4px 20px;
+      padding: 8px 14px;
+    }
+
+    #{$page}
+      > #dsp-denoise:has(> .dsp-card-body > .dsp-denoise-analysis)
+      > .dsp-card-header
+      > .dsp-card-titles {
+      display: none;
+    }
+  }
 }
 
 // A reading on two lines: its name, and its figure under it.

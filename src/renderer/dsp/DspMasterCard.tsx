@@ -218,7 +218,7 @@ const DspMasterCard = ({
             them. Mounted only when it had something to say, it pushed the
             pane's foot up and down under the hand (Ivan, 2026-12-23: "it
             shows and hides and screws with the UI shifting it"). */}
-        <div className="dsp-limit-place">
+        <div className="dsp-kept-line">
           {MASTER_LIMITS.map((limit) => (
             <p key={limit} className="dsp-normalizer-limit" aria-hidden="true">
               {t(`dsp.master.limit.${limit}`, WIDEST_LIMIT)}
