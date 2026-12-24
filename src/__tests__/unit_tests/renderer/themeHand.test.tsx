@@ -19,6 +19,9 @@ import { packOf, themeFile } from '../../utils/lookPackKit';
 
 const ROOT = path.join(__dirname, '../../../..');
 const FACES = path.join(ROOT, 'src/renderer/themeHand/faces');
+// The draughtsman's letter is Windows' own Bahnschrift, and Jost, which is
+// shipped as itself, where there is none: it has no file here.
+const SHIPPED_FACES = HAND_FACES.filter((face) => face !== 'draughtsman');
 
 const root = () => document.documentElement;
 const sheet = () => document.getElementById('look-pack-theme-hand');
@@ -121,8 +124,8 @@ describe('the faces a theme writes with', () => {
       path.join(ROOT, 'assets/licenses/THIRD-PARTY-NOTICES.txt'),
       'utf8',
     );
-    expect(readdirSync(FACES).sort()).toEqual([...HAND_FACES].sort());
-    HAND_FACES.forEach((face) => {
+    expect(readdirSync(FACES).sort()).toEqual([...SHIPPED_FACES].sort());
+    SHIPPED_FACES.forEach((face) => {
       const licence = readFileSync(path.join(FACES, face, 'OFL.txt'), 'utf8');
       expect(licence).toContain('SIL Open Font License, Version 1.1');
     });
