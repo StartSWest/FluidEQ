@@ -56,11 +56,15 @@ const pending = new Map<number, FrameRequestCallback>();
 let nextHandle = 1;
 
 /** One animation frame: what was asked for before it, and nothing after. */
+let frameAt = 0;
 const runFrame = () => {
+  // A display's own beat: frames as close together as the calls here are
+  // held to the window's pace (`graphLoop.ts`), as no display gives them.
+  frameAt += 1000 / 60;
   const due = [...pending.values()];
   pending.clear();
   act(() => {
-    due.forEach((callback) => callback(performance.now()));
+    due.forEach((callback) => callback(frameAt));
   });
 };
 

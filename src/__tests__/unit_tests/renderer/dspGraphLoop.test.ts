@@ -56,10 +56,10 @@ let realCancel: typeof window.cancelAnimationFrame;
  * Draining a snapshot rather than the live map is what makes a self-sustaining
  * loop advance one step per call instead of spinning until it stops.
  */
-const runFrame = (): void => {
+const runFrame = (at = 0): void => {
   const due = [...pending.values()];
   pending.clear();
-  due.forEach((callback) => callback(0));
+  due.forEach((callback) => callback(at));
 };
 
 beforeEach(() => {
@@ -397,5 +397,58 @@ describe('every graph in the rack is on the shared loop', () => {
     // reach the canvas. `redraw?.()` on every render is the other half, and a
     // graph that loses it goes stale the moment the music does.
     expect(sourceOf(name)).toMatch(/redraw(\.current)?\?\.\(\)/);
+  });
+});
+
+/**
+ * The pace of the window's other drawings (`framePace.ts`): a graph and a
+ * theme's device are painted whole for every frame, and twice as often as an
+ * eye follows on a display of 240.
+ */
+describe('the pace the graphs are drawn at', () => {
+  const aSecondAt = (rate: number) => {
+    setDspAnalyser('master', analyserStub(1));
+    const paint = jest.fn();
+    const loop = startGraphLoop(paint);
+    for (let frame = 0; frame < rate; frame += 1) {
+      runFrame(1000 + (frame * 1000) / rate);
+    }
+    loop.stop();
+    return paint.mock.calls.length;
+  };
+
+  it.each([
+    [32, 32],
+    [60, 60],
+    [144, 144],
+    [240, 120],
+  ])('on a display of %i a second is %i', (rate, drawn) => {
+    expect(aSecondAt(rate)).toBe(drawn);
+  });
+
+  it('puts off a frame that comes too soon, and never drops it', () => {
+    const paint = jest.fn();
+    // Nothing plays: only what is asked for is drawn, as a dial is turned.
+    const loop = startGraphLoop(paint);
+    runFrame(1000);
+    expect(paint).toHaveBeenCalledTimes(1);
+    loop.schedule();
+    runFrame(1004);
+    expect(paint).toHaveBeenCalledTimes(1);
+    runFrame(1008);
+    expect(paint).toHaveBeenCalledTimes(2);
+    // And at rest it asks for nothing more.
+    expect(pending.size).toBe(0);
+    loop.stop();
+  });
+
+  it('draws the first frame after a rest at once', () => {
+    const paint = jest.fn();
+    const loop = startGraphLoop(paint);
+    runFrame(1000);
+    loop.schedule();
+    runFrame(9000);
+    expect(paint).toHaveBeenCalledTimes(2);
+    loop.stop();
   });
 });
