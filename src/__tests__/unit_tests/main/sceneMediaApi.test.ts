@@ -192,6 +192,33 @@ describe('a link from the server', () => {
 });
 
 describe('what the server says instead of a link', () => {
+  it('never asks for a theme page in one call with anything else', async () => {
+    // The server of before the pages refuses the whole call that names one.
+    const bytes = bytesOf(5, 6);
+    const w = world(
+      (items) =>
+        items.some((item) => 'lookPage' in (item as object))
+          ? fakeResponse(422, { error: 'refused', reason: 'items' })
+          : fakeResponse(200, {
+              live: true,
+              items: items.map(() => ready(bytes)),
+            }),
+      () => fakeResponse(200, bytes),
+    );
+    const [picture, page, frame, pack] = await Promise.all([
+      fetchSceneMedia(w.auth, { object: PICTURE }, 100),
+      fetchSceneMedia(w.auth, { lookPage: 'arcade/master' }, 100),
+      fetchSceneMedia(w.auth, { lookPage: 'arcade/frame' }, 100),
+      fetchSceneMedia(w.auth, { lookPack: 'arcade' }, 100),
+    ]);
+    expect(w.asks()).toEqual([
+      [{ object: PICTURE }, { lookPack: 'arcade' }],
+      [{ lookPage: 'arcade/master' }, { lookPage: 'arcade/frame' }],
+    ]);
+    expect([picture.kind, pack.kind]).toEqual(['bytes', 'bytes']);
+    expect([page.kind, frame.kind]).toEqual(['fallback', 'fallback']);
+  });
+
   it('refused: nothing, and the old path is not tried', async () => {
     const w = world((items) =>
       fakeResponse(200, {

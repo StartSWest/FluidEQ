@@ -74,6 +74,13 @@ const MAX_PREVIEWS = 48;
 export interface ILookStoreService {
   /** What is known now, for the account signed in; undefined before the first answer. */
   known(): ILookStore | undefined;
+  /**
+   * One look the account may wear now, read from its kept file alone:
+   * `known` reads every file there is, and a theme's pages ask for each.
+   */
+  pack(packId: string): ILookPack | undefined;
+  /** What a download is asked with, for the account signed in now. */
+  auth(): Promise<IGalleryAuth | undefined>;
   refreshNow(): Promise<TLookStoreOutcome>;
   /**
    * Brings one look's file to this computer now: the look a page was opened
@@ -208,6 +215,29 @@ export const createLookStore = ({
     return current && id && current.userId === id
       ? storeOf(current.listing, current.files)
       : undefined;
+  };
+
+  /** The look last read, by its file's own text: a page asks for it again. */
+  let lastRead: { text: string; pack: ILookPack | undefined } | undefined;
+  const pack = (packId: string): ILookPack | undefined => {
+    const current = stored();
+    const id = accountId();
+    const look = current?.listing.find((one) => one.id === packId);
+    const text = current?.files[packId]?.text;
+    if (
+      !look ||
+      text === undefined ||
+      id === undefined ||
+      current?.userId !== id ||
+      !lookIsTheirs(look, plusMember(), Date.now())
+    ) {
+      return undefined;
+    }
+    if (lastRead?.text !== text) {
+      const read = readLookPack(text);
+      lastRead = { text, pack: read.ok ? read.pack : undefined };
+    }
+    return lastRead.pack;
   };
 
   const authFor = async (userId: string): Promise<IGalleryAuth | undefined> => {
@@ -580,6 +610,11 @@ export const createLookStore = ({
 
   return {
     known,
+    pack,
+    auth: async () => {
+      const userId = accountId();
+      return userId ? authFor(userId) : undefined;
+    },
     refreshNow,
     fetchPack,
     buy,

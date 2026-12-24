@@ -11,6 +11,7 @@ import type {
   TSliderPanelSide,
 } from './controlsPack';
 import readControlsRecipe from './controlsPackRead';
+import { readLookPages, type ILookPages } from './lookPages';
 import { readGraphRecipe, type IGraphRecipe } from './graphPack';
 import {
   readMeterRecipe,
@@ -357,6 +358,8 @@ export interface ILookPack {
   wave?: IWaveRecipe;
   /** The side bar's output meter, the same way. */
   meter?: IMeterRecipe;
+  /** The pages the theme draws whole, by their files' hashes (`lookPages.ts`). */
+  devices?: ILookPages;
 }
 
 export type TLookPackRead =
@@ -1159,6 +1162,10 @@ export const readLookPack = (
   const theme = parseTheme(value.theme, pictures, refuse);
   if (theme !== undefined) {
     pack.theme = theme;
+  }
+  const devices = readLookPages(value.devices);
+  if (devices !== undefined) {
+    pack.devices = devices;
   }
   if (kind === 'rack' && pack.rack === undefined) {
     return { ok: false, reason: 'rack' };

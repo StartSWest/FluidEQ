@@ -49,6 +49,8 @@ import { bundledLookFolders, readBundledLooks } from './plus/bundledLooks';
 import type { ILookPack } from '../common/lookPack';
 import { createLookStore, isLookStoreRecord } from './plus/lookStore';
 import { pictureShelfDir } from './plus/keptPictures';
+import openLookPage from './plus/lookPageFile';
+import { createLookPageDisk, createLookPageStore } from './plus/lookPageStore';
 import { createLookPreviewDiskCache } from './plus/lookPreviewDiskCache';
 import { createDefaultLook, isDefaultLookRecord } from './plus/defaultLook';
 import { createWornLookReporter } from './plus/wornLookReport';
@@ -273,6 +275,14 @@ const registerMemberServices = ({
     getMainWindow,
     config: ACCOUNT_CONFIG,
     looks: lookStore,
+    pages: createLookPageStore({
+      packOf: lookStore.pack,
+      auth: lookStore.auth,
+      media: (auth, item, maxBytes) => fetchSceneMedia(auth, item, maxBytes),
+      disk: createLookPageDisk(path.join(userDataDir, 'look-pages')),
+      open: openLookPage,
+      logger: log,
+    }),
     everybodys: defaultLook,
     onIdentityChange: accountIpc.onIdentityChange,
     // Which looks a signed-in member wears, kept for FluidEQ's maker as a scene

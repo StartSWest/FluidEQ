@@ -18,6 +18,7 @@ import type {
 } from '../../common/lookStore';
 import { readWornLooks } from '../../common/wornLooks';
 import type { IDefaultLook } from '../plus/defaultLook';
+import type { ILookPageStore } from '../plus/lookPageStore';
 import type { ILookStoreService } from '../plus/lookStore';
 import type { IWornLookReporter } from '../plus/wornLookReport';
 import onWindowMessage from './windowMessages';
@@ -47,6 +48,7 @@ export const registerLookStoreIpc = ({
   getMainWindow,
   config,
   looks,
+  pages,
   everybodys,
   onIdentityChange,
   worn,
@@ -54,6 +56,8 @@ export const registerLookStoreIpc = ({
   getMainWindow: () => BrowserWindow | null;
   config: IAccountConfig;
   looks: ILookStoreService;
+  /** The pages a theme draws whole (`plus/lookPageStore.ts`). */
+  pages: ILookPageStore;
   /** The looks that are everybody's: the default theme and the app's own (`plus/defaultLook.ts`). */
   everybodys: Pick<IDefaultLook, 'id' | 'looks'>;
   onIdentityChange: (listener: () => void) => () => void;
@@ -140,10 +144,24 @@ export const registerLookStoreIpc = ({
     },
   );
 
-  // No theme's devices reach this computer yet: how they are signed, fetched
-  // and kept is the next step. Until then every page is FluidEQ's own.
-  ipcMain.handle('look-store-devices', (): string[] => []);
-  ipcMain.handle('look-store-device', (): ILookDevice | null => null);
+  // The pages a theme draws whole, for a look this account may wear. None of
+  // them, and every page is FluidEQ's own.
+  ipcMain.handle(
+    'look-store-devices',
+    (_event, packId: unknown): Promise<string[]> =>
+      typeof packId === 'string' && LOOK_PACK_ID.test(packId)
+        ? pages.list(packId)
+        : Promise.resolve([]),
+  );
+  ipcMain.handle(
+    'look-store-device',
+    (_event, packId: unknown, page: unknown): Promise<ILookDevice | null> =>
+      typeof packId === 'string' &&
+      LOOK_PACK_ID.test(packId) &&
+      typeof page === 'string'
+        ? pages.read(packId, page)
+        : Promise.resolve(null),
+  );
 
   // Said, never asked: wearing a look waits on no answer from here.
   const offWorn = onWindowMessage(WORN_CHANNEL, (_event, value: unknown) => {
