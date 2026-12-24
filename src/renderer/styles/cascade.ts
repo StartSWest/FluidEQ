@@ -289,6 +289,9 @@ import './ToneKnob.scss';
 import './ToneTiltEnds.scss';
 import './WindowModeSwitch.scss';
 import './MiniPlayer.scss';
+// The song's wave behind its line, over the Library bar's slider and the
+// Compact player's, both above.
+import './SeekWave.scss';
 // The curves over the amp's top panel while its sound is tuned.
 import './PlayerTuneCurves.scss';
 import './RemoteAudio.scss';

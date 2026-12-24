@@ -61,6 +61,14 @@ export interface ILibraryProgrammeEdges {
 export interface ILibraryNormalizationAnalysis {
   /** Version 2 remains readable so upgrading cannot discard a Library. */
   version: 2 | 3;
+  /**
+   * Measured on what the player plays of the file: all of its channels, folded
+   * into two (`stereoFold.ts`). Absent on songs measured when only the first
+   * two were heard and read, which is a different measurement for a file with
+   * more, and the same one for every other. Not a version, for the reason
+   * `edges` was not: a new one would measure whole libraries of stereo again.
+   */
+  isAsPlayed?: boolean;
   truePeakDbtp: number;
   integratedLufs: number;
   /** Version 3: maximum complete 3 s / 100 ms-grid foreground loudness.

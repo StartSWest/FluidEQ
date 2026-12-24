@@ -55,7 +55,10 @@ void shutdown() {
 struct MediaFile {
   ComPtr<IMFSourceReader> reader;
   uint32_t file_channels = 0;
-  uint32_t out_channels = 2;
+  /** Where each of them belongs, by the mask that came with the format. */
+  SourceLayout layout;
+  /** The file's channels onto the ones the player asked for. */
+  ChannelMap map;
   uint32_t sample_rate = 0;
   uint64_t total_frames = 0;
   uint64_t position = 0;
@@ -125,7 +128,13 @@ bool read_format(IMFSourceReader* reader, MediaFile& file) {
       bits != 32) {
     return false;
   }
+  // Absent for a source that never said, and then the layout is unknown.
+  UINT32 mask = 0;
+  if (FAILED(actual->GetUINT32(MF_MT_AUDIO_CHANNEL_MASK, &mask))) {
+    mask = 0;
+  }
   file.file_channels = channels;
+  file.layout = layout_from_mask(channels, mask);
   file.sample_rate = rate;
   return channels > 0 && rate > 0;
 }
@@ -197,7 +206,7 @@ void* media_open(void* /*user*/, const char* path, FeqDecoderInfo* info) {
   }
 
   auto* file = new MediaFile();
-  file->out_channels = info->channels > 0 ? info->channels : 2;
+  const uint32_t out_channels = info->channels > 0 ? info->channels : 2;
 
   ComPtr<IMFAttributes> attributes;
   if (SUCCEEDED(MFCreateAttributes(&attributes, 1))) {
@@ -216,9 +225,10 @@ void* media_open(void* /*user*/, const char* path, FeqDecoderInfo* info) {
   }
   file->total_frames = read_duration(file->reader.Get(), file->sample_rate);
 
+  file->map = ChannelMap(file->layout, out_channels);
   info->sample_rate = file->sample_rate;
   // Echoed back unchanged: what `read` produces is what was asked for.
-  info->channels = file->out_channels;
+  info->channels = out_channels;
   info->total_frames = file->total_frames;
   return file;
 }
@@ -254,29 +264,13 @@ uint32_t media_read(void* /*user*/, void* handle, float* const* channels,
     }
     const uint32_t span =
         available < frames - produced ? available : frames - produced;
-    for (uint32_t frame = 0; frame < span; ++frame) {
-      const float* source =
-          file->pending.data() + file->pending_at +
-          static_cast<size_t>(frame) * file->file_channels;
-      /**
-       * The file's channels onto the player's.
-       *
-       * Mono is duplicated into every requested channel rather than left in
-       * the first; above the requested count the extras are dropped rather
-       * than mixed, because a real fold-down needs the channel layout and
-       * inventing a matrix silently would make two surround files behave
-       * differently for no reason a listener could name. The same rule as the
-       * other two decoders, on purpose.
-       */
-      for (uint32_t channel = 0; channel < file->out_channels; ++channel) {
-        const uint32_t from =
-            file->file_channels == 1
-                ? 0
-                : (channel < file->file_channels ? channel
-                                                 : file->file_channels - 1);
-        channels[channel][produced + frame] = source[from];
-      }
-    }
+    const float* pending = file->pending.data() + file->pending_at;
+    const uint32_t wide = file->file_channels;
+    file->map.write(channels, produced, span,
+                    [&](uint32_t frame, uint32_t channel) {
+                      return pending[static_cast<size_t>(frame) * wide +
+                                     channel];
+                    });
     file->pending_at += span * file->file_channels;
     produced += span;
   }
@@ -309,6 +303,10 @@ int media_seek(void* /*user*/, void* handle, uint64_t frame) {
 }
 
 }  // namespace
+
+SourceLayout feq_media_layout(void* handle) {
+  return static_cast<MediaFile*>(handle)->layout;
+}
 
 FeqDecoderOps feq_media_decoder_ops(void) {
   FeqDecoderOps ops{};

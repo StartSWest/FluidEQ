@@ -25,3 +25,6 @@ FeqDecoderOps feq_media_decoder_ops(void) {
   FeqDecoderOps ops{};
   return ops;
 }
+
+/** Never asked: nothing was ever opened. */
+SourceLayout feq_media_layout(void* /*handle*/) { return SourceLayout{}; }

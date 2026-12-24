@@ -1,0 +1,227 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'color' as *;
+@use 'motion' as *;
+@use 'spacing' as *;
+@use 'theme' as *;
+
+// THE SONG'S WAVE BEHIND ITS LINE (`SeekWave`), in the Library's bar and in
+// the Compact player: whole to its RMS and paler to its peaks, as the level
+// meters are; what was heard in the accent, what is to come in the window's
+// grey (Ivan, 2026-12-24, from the page: "hazlo").
+//
+// The bars are shapes cut out of plain faces (`clip-path`), not a picture, so
+// their colours are the sheet's, and a worn theme's accent and ink are theirs.
+// The accent even where a theme lays its sliders' set part in its plate's metal
+// (`ThemeLit.scss`): a line has a slot to stand out from, and here steel beside
+// grey bars left nothing to say how far the song had got.
+.seek-wave {
+  --seek-ink: #{$text-primary};
+
+  position: relative;
+  display: grid;
+  min-width: 0;
+  align-items: center;
+
+  > input {
+    position: relative;
+    z-index: 1;
+    grid-area: 1 / 1;
+  }
+}
+
+// The box is the wave's whether there is one or not, so it arrives in room
+// that was always there. In the Library's bar, as high as the play key beside
+// it lets it be; in the Compact player, out into the gaps over and under the
+// line, whose row keeps the height it has for every other source.
+.now-playing-bar__position > .seek-wave {
+  height: 40px;
+}
+
+.player-dock__seek > .seek-wave {
+  --seek-ink: var(--player-text);
+
+  height: 22px;
+  margin: -3px 0;
+}
+
+// The line's track comes off and its thumb is the playhead, the whole height
+// of the wave: the range input is still what is pressed, dragged and stepped,
+// over all of it.
+.seek-wave.is-drawn > input {
+  height: 100%;
+
+  &::-webkit-slider-runnable-track {
+    height: 100%;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  &::-webkit-slider-thumb,
+  &:hover:not(:disabled)::-webkit-slider-thumb,
+  &:active:not(:disabled)::-webkit-slider-thumb,
+  &:focus-visible::-webkit-slider-thumb {
+    width: 2px;
+    height: 100%;
+    margin-top: 0;
+    border-radius: 1px;
+    background: var(--seek-ink);
+    box-shadow: none;
+    outline: none;
+  }
+}
+
+// The ring the thumb wore, round the whole: a two-pixel one has no room for it.
+.seek-wave.is-drawn:has(> input:focus-visible) {
+  border-radius: $radius-2xs;
+  @include focus-outline(3px);
+}
+
+// Out of the line: a sixth of its height is the line's own six pixels.
+@keyframes seek-wave-open {
+  from {
+    opacity: 0.4;
+    transform: scaleY(0.15);
+  }
+}
+
+.seek-wave__picture {
+  position: absolute;
+  inset: 0;
+  animation: seek-wave-open $motion-base $ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seek-wave__picture {
+    animation: none;
+  }
+}
+
+.seek-wave__lane {
+  position: absolute;
+  inset: 0;
+}
+
+.seek-wave__peaks,
+.seek-wave__body,
+.seek-wave__heard {
+  position: absolute;
+  inset: 0;
+}
+
+.seek-wave__peaks {
+  background: color-mix(in srgb, var(--seek-ink) 24%, transparent);
+}
+
+.seek-wave__body {
+  background: color-mix(in srgb, var(--seek-ink) 48%, transparent);
+}
+
+.seek-wave__heard {
+  clip-path: inset(0 calc(100% - var(--seek-heard)) 0 0);
+
+  > .seek-wave__peaks {
+    background: color-mix(in srgb, $secondary-default 45%, transparent);
+  }
+
+  > .seek-wave__body {
+    background: $secondary-default;
+  }
+}
+
+// *** Under the pointer *******************************************************
+//
+// Over the picture and in nobody's way: the pointer goes through all of it.
+.seek-wave__near {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  pointer-events: none;
+}
+
+.seek-wave__hand,
+.seek-wave__channels::after {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  left: var(--seek-near);
+  width: 1px;
+  background: color-mix(in srgb, var(--seek-ink) 70%, transparent);
+  content: '';
+}
+
+.seek-wave__over {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 6px);
+  left: 0;
+  display: grid;
+  gap: 4px;
+}
+
+// In the narrow bar's options menu the line is the first row, and over it is
+// the menu's own edge, which cuts off what goes past it.
+.now-playing-bar__options .seek-wave__over {
+  top: calc(100% + 4px);
+  bottom: auto;
+
+  // The time stays the one beside the wave.
+  > .seek-wave__time {
+    order: -1;
+  }
+}
+
+.seek-wave__time {
+  position: relative;
+  // On the pointer, and never past the ends of the wave.
+  left: clamp(20px, var(--seek-near), calc(100% - 20px));
+  width: max-content;
+  padding: 1px 7px;
+  @include floating-surface(none);
+  color: $text-primary;
+  font-size: $text-small;
+  font-variant-numeric: tabular-nums;
+  font-weight: $weight-semibold;
+  transform: translateX(-50%);
+}
+
+// A lane a channel, in the wave's own width so that each stands over the same
+// moment of the song. Their names are out to the left of them, over the clock:
+// laid on the lanes they covered the first ten seconds of every one.
+.seek-wave__channels {
+  $names: 38px;
+  $end: 8px;
+
+  position: relative;
+  display: grid;
+  gap: 3px;
+  // The edge is a pixel more.
+  margin: 0 (-$end - 1px) 0 (-$names - 1px);
+  padding: 8px $end 8px $names;
+  @include floating-surface(none);
+
+  &::after {
+    top: 6px;
+    bottom: 6px;
+    left: calc($names + (100% - $names - $end) * var(--seek-share));
+  }
+}
+
+.seek-wave__channel {
+  position: relative;
+  height: 18px;
+
+  > b {
+    position: absolute;
+    right: calc(100% + 7px);
+    color: $text-muted;
+    font-size: $text-micro;
+    font-weight: $weight-semibold;
+    line-height: 18px;
+  }
+}

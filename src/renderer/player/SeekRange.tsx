@@ -20,6 +20,8 @@ interface ISeekRangeProps {
    * `undefined` once the source's position is the one to show again.
    */
   onScrub?: (positionMs: number | undefined) => void;
+  /** The tooltip, in place of what the control does. */
+  title?: string;
   className?: string;
 }
 
@@ -62,6 +64,7 @@ const SeekRange = ({
   durationMs,
   onSeek,
   onScrub,
+  title,
   className = '',
 }: ISeekRangeProps) => {
   const { t } = useTranslation();
@@ -130,7 +133,7 @@ const SeekRange = ({
       value={shownMs}
       disabled={!canSeek}
       aria-label={t('player.seek')}
-      title={canSeek ? t('player.seek') : t('player.seekNone')}
+      title={title ?? (canSeek ? t('player.seek') : t('player.seekNone'))}
       style={{ '--fill': `${fill}%` } as CSSProperties}
       onChange={(event) => scrub(Number(event.target.value))}
       onPointerDown={hold}

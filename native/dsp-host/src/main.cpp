@@ -28,12 +28,14 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * (the pipe), host_telemetry.cpp, host_audio.cpp (the callback and the
  * decks), host_device.cpp (rebuilds and reopens), host_commands.cpp and
  * host_deck_commands.cpp (one function per command). This file starts the
- * threads and runs the control loop.
+ * threads and runs the control loop; and with `--song-wave` it is none of
+ * this, only song_wave.h.
  */
 
 #include "host.h"
-#include "decoders/pcm_decoder.h"
+#include "decoders/any_decoder.h"
 #include "parent_watch.h"
+#include "song_wave.h"
 
 #include <atomic>
 #include <cstdio>
@@ -316,4 +318,10 @@ int run(int argc, char** argv) {
 
 }  // namespace feq_host
 
-int main(int argc, char** argv) { return feq_host::run(argc, argv); }
+int main(int argc, char** argv) {
+  // Another process altogether, that happens to be the same program.
+  if (argc > 1 && std::strcmp(argv[1], "--song-wave") == 0) {
+    return feq_host::run_song_wave(feq_host::parent_pid_from(argc, argv));
+  }
+  return feq_host::run(argc, argv);
+}

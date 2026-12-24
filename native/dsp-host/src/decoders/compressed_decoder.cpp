@@ -26,6 +26,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "vendor/dr_mp3.h"
 #include "vendor/stb_vorbis_decl.h"
 
+#include <cstdlib>
 #include <cstring>
 #include <string>
 #include <vector>
@@ -40,7 +41,10 @@ struct CompressedFile {
   drflac* flac = nullptr;
   stb_vorbis* vorbis = nullptr;
   uint32_t file_channels = 0;
-  uint32_t out_channels = 2;
+  /** Where each of them belongs, which each format says its own way. */
+  SourceLayout layout;
+  /** The file's channels onto the ones the player asked for. */
+  ChannelMap map;
   uint32_t sample_rate = 0;
   uint64_t total_frames = 0;
   /**
@@ -113,9 +117,50 @@ void close_file(CompressedFile* file) {
   delete file;
 }
 
+/** What a FLAC file's own tag says about its channels: 0 for no tag. */
+void read_channel_mask(void* user, drflac_metadata* block) {
+  if (block->type != DRFLAC_METADATA_BLOCK_TYPE_VORBIS_COMMENT) {
+    return;
+  }
+  static constexpr char kTag[] = "WAVEFORMATEXTENSIBLE_CHANNEL_MASK=";
+  constexpr size_t kTagLength = sizeof(kTag) - 1;
+  drflac_vorbis_comment_iterator comments;
+  drflac_init_vorbis_comment_iterator(&comments,
+                                      block->data.vorbis_comment.commentCount,
+                                      block->data.vorbis_comment.pComments);
+  drflac_uint32 length = 0;
+  while (const char* comment = drflac_next_vorbis_comment(&comments, &length)) {
+    if (length > kTagLength && std::memcmp(comment, kTag, kTagLength) == 0) {
+      // "0x3F" as a rule, not terminated: the string ends where the tag does.
+      const std::string value(comment + kTagLength, length - kTagLength);
+      *static_cast<uint32_t*>(user) =
+          static_cast<uint32_t>(std::strtoul(value.c_str(), nullptr, 0));
+    }
+  }
+}
+
+/**
+ * FLAC's order for the count, unless the file names its speakers itself: a
+ * 2.1 file is three channels too, and its third is no centre.
+ *
+ * Only past two channels, because the tag costs a second look at the file's
+ * metadata, pictures included, and says nothing about a stereo one.
+ */
+SourceLayout flac_file_layout(const char* path, uint32_t channels) {
+  if (channels > 2) {
+    uint32_t mask = 0;
+    drflac_close(
+        drflac_open_file_with_metadata(path, read_channel_mask, &mask, nullptr));
+    if (mask != 0) {
+      return layout_from_mask(channels, mask);
+    }
+  }
+  return flac_layout(channels);
+}
+
 void* compressed_open(void* /*user*/, const char* path, FeqDecoderInfo* info) {
   auto* file = new CompressedFile();
-  file->out_channels = info->channels > 0 ? info->channels : 2;
+  const uint32_t out_channels = info->channels > 0 ? info->channels : 2;
   file->codec = sniff(path);
 
   switch (file->codec) {
@@ -127,6 +172,7 @@ void* compressed_open(void* /*user*/, const char* path, FeqDecoderInfo* info) {
       file->file_channels = file->flac->channels;
       file->sample_rate = file->flac->sampleRate;
       file->total_frames = file->flac->totalPCMFrameCount;
+      file->layout = flac_file_layout(path, file->file_channels);
       break;
     }
     case Codec::Vorbis: {
@@ -139,6 +185,7 @@ void* compressed_open(void* /*user*/, const char* path, FeqDecoderInfo* info) {
       file->file_channels = static_cast<uint32_t>(spec.channels);
       file->sample_rate = spec.sample_rate;
       file->total_frames = stb_vorbis_stream_length_in_samples(file->vorbis);
+      file->layout = vorbis_layout(file->file_channels);
       break;
     }
     case Codec::Mp3: {
@@ -152,6 +199,8 @@ void* compressed_open(void* /*user*/, const char* path, FeqDecoderInfo* info) {
       // duration for a stream that carries no length. Done once, at open, so
       // the transport has a number before the first block is asked for.
       file->total_frames = drmp3_get_pcm_frame_count(&file->mp3);
+      // One or two channels is all MPEG-1 and 2 Layer III carry, in one order.
+      file->layout = flac_layout(file->file_channels);
       break;
     }
     case Codec::None:
@@ -165,9 +214,10 @@ void* compressed_open(void* /*user*/, const char* path, FeqDecoderInfo* info) {
     return nullptr;
   }
 
+  file->map = ChannelMap(file->layout, out_channels);
   info->sample_rate = file->sample_rate;
   // Echoed back unchanged: what `read` produces is what was asked for.
-  info->channels = file->out_channels;
+  info->channels = out_channels;
   info->total_frames = file->total_frames;
   return file;
 }
@@ -211,28 +261,10 @@ uint32_t compressed_read(void* /*user*/, void* handle, float* const* channels,
       return 0;
   }
 
-  /**
-   * Interleaved to planar, and the file's channels onto the player's.
-   *
-   * Mono is duplicated into every requested channel rather than left in the
-   * first: a mono track playing only on the left is not a subtle bug. Above
-   * the requested count the extras are dropped rather than mixed, because a
-   * real fold-down needs the channel layout and inventing a matrix silently
-   * would make two surround files behave differently for no reason a listener
-   * could name.
-   */
-  for (uint32_t frame = 0; frame < produced; ++frame) {
-    const float* source =
-        raw + static_cast<size_t>(frame) * file->file_channels;
-    for (uint32_t channel = 0; channel < file->out_channels; ++channel) {
-      const uint32_t from =
-          file->file_channels == 1
-              ? 0
-              : (channel < file->file_channels ? channel
-                                               : file->file_channels - 1);
-      channels[channel][frame] = source[from];
-    }
-  }
+  const uint32_t wide = file->file_channels;
+  file->map.write(channels, 0, produced, [&](uint32_t frame, uint32_t channel) {
+    return raw[static_cast<size_t>(frame) * wide + channel];
+  });
   return produced;
 }
 
@@ -258,6 +290,10 @@ int compressed_seek(void* /*user*/, void* handle, uint64_t frame) {
 }
 
 }  // namespace
+
+SourceLayout feq_compressed_layout(void* handle) {
+  return static_cast<CompressedFile*>(handle)->layout;
+}
 
 FeqDecoderOps feq_compressed_decoder_ops(void) {
   FeqDecoderOps ops{};

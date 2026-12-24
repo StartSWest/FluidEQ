@@ -1,10 +1,13 @@
 /* FluidEQ — GPL-3.0-or-later */
 import type { ILibraryNormalizationAnalysis, ILibraryTrack } from './types';
 
+/** Whether a song needs no measuring, for a file of this many channels. */
 export const hasCurrentNormalization = (
   analysis: ILibraryNormalizationAnalysis | undefined,
+  channels: number | undefined,
 ): boolean =>
   analysis?.version === 3 &&
+  ((channels ?? 2) <= 2 || analysis.isAsPlayed === true) &&
   typeof analysis.maxShortTermLufs === 'number' &&
   Number.isFinite(analysis.maxShortTermLufs);
 

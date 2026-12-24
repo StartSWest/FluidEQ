@@ -23,9 +23,19 @@ const measured: ILibraryNormalizationAnalysis = {
 };
 const signature = { sizeBytes: 12, mtimeMs: 34 };
 
+it('measures a surround song again, once, and no stereo one', () => {
+  // Measured when only its front pair was played.
+  expect(hasCurrentNormalization(measured, 6)).toBe(false);
+  expect(hasCurrentNormalization({ ...measured, isAsPlayed: true }, 6)).toBe(
+    true,
+  );
+  expect(hasCurrentNormalization(measured, undefined)).toBe(true);
+  expect(hasCurrentNormalization(measured, 1)).toBe(true);
+});
+
 it('refreshes only obsolete facts while retaining noise for the same recording', () => {
-  expect(hasCurrentNormalization(old)).toBe(false);
-  expect(hasCurrentNormalization(measured)).toBe(true);
+  expect(hasCurrentNormalization(old, 2)).toBe(false);
+  expect(hasCurrentNormalization(measured, 2)).toBe(true);
   expect(
     mergeNormalizationAnalysis(measured, old, signature, signature),
   ).toEqual({

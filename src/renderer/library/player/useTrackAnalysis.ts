@@ -133,7 +133,7 @@ export const useTrackAnalysis = (deps: ITrackAnalysisDeps): void => {
     if (
       !next ||
       next.kind !== 'audio' ||
-      hasCurrentNormalization(next.normalization) ||
+      hasCurrentNormalization(next.normalization, next.channels) ||
       analysisJobRef.current
     ) {
       return undefined;
@@ -199,7 +199,7 @@ export const useTrackAnalysis = (deps: ITrackAnalysisDeps): void => {
       (outputAnalysis ||
         dspSettings.normalizer.mode !== 'off' ||
         (dspSettings.master.enabled && dspSettings.master.loudnessMaximize)) &&
-      !hasCurrentNormalization(track?.normalization);
+      !hasCurrentNormalization(track?.normalization, track?.channels);
     // A track already measured for loudness can still be missing its edges,
     // either because it was analyzed before they were measured at all or
     // because the crossfade was switched on after it started.

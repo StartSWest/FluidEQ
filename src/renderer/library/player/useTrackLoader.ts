@@ -287,7 +287,10 @@ export const useTrackLoader = (deps: ITrackLoaderDeps): void => {
       swapBufferToBlob(audio, track.id, buffer);
     };
     const cachedAnalysis = track.normalization;
-    const hasCurrentAnalysis = hasCurrentNormalization(cachedAnalysis);
+    const hasCurrentAnalysis = hasCurrentNormalization(
+      cachedAnalysis,
+      track.channels,
+    );
     const shouldAnalyze =
       // Source measurements serve every output. A secondary's normalizer must
       // not depend on the main output having its own normalizer switched on.

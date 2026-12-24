@@ -31,9 +31,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #define FLUIDEQ_MEDIA_DECODER_H
 
 #include "fluideq/player.h"
+#include "source_layout.h"
 
 /** Null `open` for anything the platform cannot decode, and on every platform
  * that has no implementation yet. */
 FeqDecoderOps feq_media_decoder_ops(void);
+
+/** The channels of a file these ops opened, by the platform's channel mask. */
+SourceLayout feq_media_layout(void* handle);
 
 #endif /* FLUIDEQ_MEDIA_DECODER_H */

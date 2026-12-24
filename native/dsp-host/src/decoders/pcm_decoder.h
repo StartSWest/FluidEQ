@@ -13,23 +13,19 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * bought for nothing.
  *
  * The compressed formats are a different question and are deliberately not
- * answered here. See `feq_decoder_ops` for what happens when one arrives.
+ * answered here. See `any_decoder.h` for what happens when one arrives.
  */
 #ifndef FLUIDEQ_PCM_DECODER_H
 #define FLUIDEQ_PCM_DECODER_H
 
 #include "fluideq/player.h"
-
-/**
- * The decoder table the player is given.
- *
- * `open` returns null for anything it cannot read, which the player reports as
- * a failed load rather than as silence.
- */
-FeqDecoderOps feq_decoder_ops(void);
+#include "source_layout.h"
 
 /** WAV and AIFF alone. `feq_decoder_ops` chains this with the compressed one. */
 FeqDecoderOps feq_pcm_decoder_ops(void);
+
+/** The channels of a file these ops opened, by its own channel mask. */
+SourceLayout feq_pcm_layout(void* handle);
 
 /** Non-zero when this build can decode the file at `path` without help. */
 int feq_decoder_handles(const char* path);

@@ -587,6 +587,56 @@ if(WIN32)
   add_subdirectory(system-apo)
 endif()
 
+# The song files, opened: the formats, and a file's channels onto the player's.
+# A library of its own because its tests need it without a device.
+add_library(fluideq-decoders STATIC
+  dsp-host/src/decoders/any_decoder.cpp
+  dsp-host/src/decoders/source_layout.cpp
+  dsp-host/src/decoders/pcm_decoder.cpp
+  dsp-host/src/decoders/compressed_decoder.cpp
+  dsp-host/src/decoders/vendor/vendor.cpp
+)
+target_link_libraries(fluideq-decoders PUBLIC fluideq-dsp-core PRIVATE feq_strict)
+if(WIN32)
+  # The platform decoder: AAC since Windows 7, WMA since Vista, and the MPEG-4
+  # and ASF containers around them. Microsoft licenses those codecs for the
+  # operating system, so this is the one route to m4a and wma that costs
+  # nothing to link and carries no patent question into a binary that is sold.
+  target_sources(fluideq-decoders PRIVATE
+    dsp-host/src/decoders/platform/windows/media_foundation_decoder.cpp)
+  target_link_libraries(fluideq-decoders PUBLIC
+    ole32 mfplat mfreadwrite mfuuid propsys)
+else()
+  target_sources(fluideq-decoders PRIVATE
+    dsp-host/src/decoders/platform/unsupported_media_decoder.cpp)
+endif()
+
+# A whole song as columns, which the host's --song-wave writes and leaves.
+add_library(fluideq-song-wave STATIC
+  dsp-host/src/song_wave.cpp
+  dsp-host/src/parent_watch.cpp
+)
+target_link_libraries(fluideq-song-wave PUBLIC fluideq-decoders PRIVATE feq_strict)
+if(WIN32)
+  target_sources(fluideq-song-wave PRIVATE
+    dsp-host/src/platform/windows/background_work_windows.cpp)
+else()
+  target_sources(fluideq-song-wave PRIVATE
+    dsp-host/src/platform/background_work_posix.cpp)
+  target_link_libraries(fluideq-song-wave PUBLIC Threads::Threads)
+endif()
+
+add_executable(fluideq-source-channels-test
+  dsp-host/tests/source_channels_test.cpp)
+target_link_libraries(fluideq-source-channels-test
+  PRIVATE fluideq-decoders feq_strict)
+add_test(NAME source-channels COMMAND fluideq-source-channels-test)
+
+add_executable(fluideq-song-wave-test dsp-host/tests/song_wave_test.cpp)
+target_link_libraries(fluideq-song-wave-test
+  PRIVATE fluideq-song-wave feq_strict)
+add_test(NAME song-wave COMMAND fluideq-song-wave-test)
+
 add_executable(fluideq-dsp-host
   dsp-host/src/main.cpp
   dsp-host/src/host_audio.cpp
@@ -595,14 +645,10 @@ add_executable(fluideq-dsp-host
   dsp-host/src/host_device.cpp
   dsp-host/src/host_telemetry.cpp
   dsp-host/src/host_wire.cpp
-  dsp-host/src/decoders/pcm_decoder.cpp
-  dsp-host/src/decoders/compressed_decoder.cpp
-  dsp-host/src/decoders/vendor/vendor.cpp
-  dsp-host/src/parent_watch.cpp
   # The room's head file, the same text the engine reads.
   system-apo/src/room_head.cpp
 )
-target_link_libraries(fluideq-dsp-host PRIVATE fluideq-dsp-core feq_strict)
+target_link_libraries(fluideq-dsp-host PRIVATE fluideq-song-wave feq_strict)
 target_include_directories(fluideq-dsp-host PRIVATE system-apo/src)
 
 # Warnings-as-errors, off for the vendored decoders and nowhere else — on
@@ -638,15 +684,6 @@ if(WIN32)
   set_source_files_properties(dsp-host/src/platform/windows/host.rc
     PROPERTIES COMPILE_DEFINITIONS
       "FEQ_HOST_VERSION_STRING=\"${FEQ_CORE_VERSION}\"")
-  # The platform decoder: AAC since Windows 7, WMA since Vista, and the MPEG-4
-  # and ASF containers around them. Microsoft licenses those codecs for the
-  # operating system, so this is the one route to m4a and wma that costs
-  # nothing to link and carries no patent question into a binary that is sold.
-  target_sources(fluideq-dsp-host PRIVATE
-    dsp-host/src/decoders/platform/windows/media_foundation_decoder.cpp)
-  # Both ship with Windows. WASAPI is a user-mode COM API: no driver, no
-  # kernel component, nothing to install and nothing to sign — and the Media
-  # Foundation libraries below are the same kind of thing.
   # What this process costs, which only this process can cheaply see: Electron
   # measures its own children and the host is not one of them.
   target_sources(fluideq-dsp-host PRIVATE
@@ -658,14 +695,12 @@ if(WIN32)
   # `advapi32` is the service control manager, which the device watch asks to
   # be told when Windows Audio is running again.
   target_link_libraries(fluideq-dsp-host PRIVATE
-    ole32 avrt mfplat mfreadwrite mfuuid propsys psapi advapi32)
+    ole32 avrt psapi advapi32)
 
 else()
   target_sources(fluideq-dsp-host PRIVATE
     dsp-host/src/platform/unsupported_backend.cpp
-    dsp-host/src/platform/unsupported_process_stats.cpp
-    dsp-host/src/decoders/platform/unsupported_media_decoder.cpp)
-  find_package(Threads REQUIRED)
+    dsp-host/src/platform/unsupported_process_stats.cpp)
   target_link_libraries(fluideq-dsp-host PRIVATE Threads::Threads)
 endif()
 target_compile_definitions(fluideq-dsp-host PRIVATE

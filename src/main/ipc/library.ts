@@ -43,6 +43,7 @@ import { openLibraryStore } from '../library/libraryStoreOpen';
 import { readTrackFacts } from '../library/libraryTrackFacts';
 import { isLocalRendererPath } from '../rendererPaths';
 import { registerLibraryLyricsIpc } from './libraryLyricsIpc';
+import registerLibrarySongWaveIpc from './librarySongWaveIpc';
 import { registerLibrarySubtitlesIpc } from './librarySubtitlesIpc';
 import { releaseDspHostFile } from './dspHost';
 import { registerLibraryTagsIpc } from './libraryTagsIpc';
@@ -460,6 +461,7 @@ export const registerLibraryIpc = (deps: ILibraryIpcDeps): ILibraryIpc => {
 
   // A video's subtitles, and subtitles the viewer keeps with it, by id.
   registerLibrarySubtitlesIpc({ getMainWindow, trackPath: store.trackPath });
+  registerLibrarySongWaveIpc(store);
 
   // A song whose file did not open: whether the folder it is in is still
   // there. Gone, a drive unplugged most often, it is marked as it would be by

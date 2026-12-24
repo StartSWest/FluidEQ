@@ -17,8 +17,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #define FLUIDEQ_COMPRESSED_DECODER_H
 
 #include "fluideq/player.h"
+#include "source_layout.h"
 
 /** Null `open` for anything none of the three libraries can read. */
 FeqDecoderOps feq_compressed_decoder_ops(void);
+
+/** The channels of a file these ops opened, in its format's own order. */
+SourceLayout feq_compressed_layout(void* handle);
 
 #endif /* FLUIDEQ_COMPRESSED_DECODER_H */

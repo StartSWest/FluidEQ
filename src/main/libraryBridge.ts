@@ -270,6 +270,16 @@ const libraryTrackSignature = (trackId: string) =>
     { sizeBytes: number; mtimeMs: number } | undefined
   >;
 
+/**
+ * The wave of the song the position bar shows (`common/library/songWave.ts`),
+ * read once and kept; of no song, to give up the one being read. Nothing for a
+ * file that has none to draw.
+ */
+const librarySongWave = (trackId: string | undefined) =>
+  ipcRenderer.invoke('library-song-wave', trackId) as Promise<
+    Uint8Array | undefined
+  >;
+
 /** Persists a renderer measurement against the exact indexed file identity. */
 const setLibraryTrackNormalization = (
   trackId: string,
@@ -375,6 +385,7 @@ const libraryBridge = {
   removeLibrarySubtitle,
   libraryTrackBytes,
   libraryTrackSignature,
+  librarySongWave,
   setLibraryTrackNormalization,
   getLibraryPlaylists,
   createLibraryPlaylist,

@@ -36,7 +36,10 @@ import AnchoredMenu from '../../widgets/AnchoredMenu';
 import MenuIcon from '../../icons/MenuIcon';
 import SongEqBadge from '../../components/SongEqBadge';
 import SongSoundChip from '../../components/SongSoundChip';
+import SeekWave, { SeekWaveChannels } from '../../player/SeekWave';
 import LibraryCoverArt from '../LibraryCoverArt';
+import formatDuration from './formatDuration';
+import useSongWave from './useSongWave';
 import '../../styles/NowPlayingBar.scss';
 
 export interface INowPlayingBarProps {
@@ -97,18 +100,8 @@ export interface INowPlayingBarProps {
   surprise?: ReactNode;
 }
 
-/** `m:ss`, and blank rather than `NaN:NaN` for anything that is not a real,
- * non-negative duration — the same rule `LibraryListView`'s own formatter
- * applies to a track's tagged length. */
-export const formatDuration = (ms: number): string => {
-  if (!Number.isFinite(ms) || ms < 0) {
-    return '';
-  }
-  const totalSeconds = Math.floor(ms / 1000);
-  const minutes = Math.floor(totalSeconds / 60);
-  const seconds = totalSeconds % 60;
-  return `${minutes}:${seconds.toString().padStart(2, '0')}`;
-};
+// Kept where every other clock in the app reads it from.
+export { formatDuration };
 
 /**
  * What the file actually is: codec, bitrate, sample rate.
@@ -479,6 +472,11 @@ const NowPlayingBar = ({
   }, [onSeek]);
   const holdScrub = useLetGoAnywhere(commitScrub);
 
+  // The song drawn behind the line, where it has a file to draw it from.
+  const wave = useSongWave(
+    track?.kind === 'audio' && !isUnplayable ? track.id : undefined,
+  );
+
   if (!track) {
     return null;
   }
@@ -507,48 +505,60 @@ const NowPlayingBar = ({
       <time className="now-playing-bar__time">
         {formatDuration(shownPosition)}
       </time>
-      <input
-        type="range"
-        className="now-playing-bar__seek"
-        min={0}
-        max={Math.max(1, durationMs)}
-        step={100}
-        value={shownPosition}
-        style={
-          {
-            '--now-playing-progress': `${progressPercent}%`,
-          } as CSSProperties
+      <SeekWave
+        wave={wave}
+        durationMs={durationMs}
+        positionMs={shownPosition}
+        above={
+          wave !== undefined &&
+          wave.channels.length > 0 && (
+            <SeekWaveChannels wave={wave} durationMs={durationMs} />
+          )
         }
-        aria-label={t('library.position')}
-        // `durationMs` alone leaves this draggable for an unplayable
-        // track: `LibraryPlayerContext` sets it from the tag before it
-        // even checks `isPlayable`, so a file with real metadata but no
-        // demuxer still reports a real length here. Harmless in itself —
-        // `seek()` only ever touches a srcless element — but a live
-        // slider next to a disabled Play button and a "cannot play this
-        // format" message reads as broken.
-        disabled={durationMs <= 0 || isUnplayable}
-        // A drag moves the thumb; only letting go moves the audio.
-        //
-        // `change` on a range input fires on every pointer move, so
-        // seeking from here asked the decoder for a new position dozens
-        // of times a second — and each one abandons what it was decoding
-        // and re-syncs, which is heard as a fragment of the passage
-        // repeating. The five-second buttons never did it because they
-        // ask exactly once; that is the whole difference, and it is the
-        // reason this is a held value rather than a live one.
-        //
-        // Cleared in the same breath as the seek: `seek` reads the
-        // playhead straight back off the element, so by the time this
-        // renders again `positionMs` is already the number the thumb is
-        // showing and there is nothing to jump back from.
-        // Let go anywhere, over the line or off it: a release off it used
-        // to leave the drag held and the line frozen (`useLetGoAnywhere`).
-        onChange={(event) => startScrub(Number(event.target.value))}
-        onPointerDown={holdScrub}
-        onKeyUp={commitScrub}
-        onBlur={commitScrub}
-      />
+      >
+        <input
+          type="range"
+          className="now-playing-bar__seek"
+          min={0}
+          max={Math.max(1, durationMs)}
+          step={100}
+          value={shownPosition}
+          style={
+            {
+              '--now-playing-progress': `${progressPercent}%`,
+            } as CSSProperties
+          }
+          aria-label={t('library.position')}
+          // `durationMs` alone leaves this draggable for an unplayable
+          // track: `LibraryPlayerContext` sets it from the tag before it
+          // even checks `isPlayable`, so a file with real metadata but no
+          // demuxer still reports a real length here. Harmless in itself —
+          // `seek()` only ever touches a srcless element — but a live
+          // slider next to a disabled Play button and a "cannot play this
+          // format" message reads as broken.
+          disabled={durationMs <= 0 || isUnplayable}
+          // A drag moves the thumb; only letting go moves the audio.
+          //
+          // `change` on a range input fires on every pointer move, so
+          // seeking from here asked the decoder for a new position dozens
+          // of times a second — and each one abandons what it was decoding
+          // and re-syncs, which is heard as a fragment of the passage
+          // repeating. The five-second buttons never did it because they
+          // ask exactly once; that is the whole difference, and it is the
+          // reason this is a held value rather than a live one.
+          //
+          // Cleared in the same breath as the seek: `seek` reads the
+          // playhead straight back off the element, so by the time this
+          // renders again `positionMs` is already the number the thumb is
+          // showing and there is nothing to jump back from.
+          // Let go anywhere, over the line or off it: a release off it used
+          // to leave the drag held and the line frozen (`useLetGoAnywhere`).
+          onChange={(event) => startScrub(Number(event.target.value))}
+          onPointerDown={holdScrub}
+          onKeyUp={commitScrub}
+          onBlur={commitScrub}
+        />
+      </SeekWave>
       <time className="now-playing-bar__time">
         -{formatDuration(Math.max(0, durationMs - shownPosition))}
       </time>

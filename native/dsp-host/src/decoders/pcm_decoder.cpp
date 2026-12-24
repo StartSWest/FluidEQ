@@ -6,9 +6,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "pcm_decoder.h"
 
-#include "compressed_decoder.h"
-#include "media_decoder.h"
-
 #include <cmath>
 #include <cstdint>
 #include <cstring>
@@ -54,8 +51,10 @@ struct PcmFile {
   uint32_t bytes_per_sample = 0;
   /** What the file holds. */
   uint32_t channels = 0;
-  /** What the player asked for, which is what `read` must produce. */
-  uint32_t out_channels = 2;
+  /** Where each of them belongs, when the header says. */
+  SourceLayout layout;
+  /** The file's channels onto the ones the player asked for. */
+  ChannelMap map;
   uint32_t sample_rate = 0;
   uint64_t total_frames = 0;
   /** Byte offset of the first sample, and the span of them. */
@@ -135,6 +134,7 @@ bool parse_wav(PcmFile& file) {
   bool have_format = false;
   uint16_t format_tag = 0;
   uint16_t bits = 0;
+  uint32_t speaker_mask = 0;
   for (;;) {
     uint8_t chunk[8];
     if (!read_exact(file.stream, chunk, sizeof(chunk))) {
@@ -161,6 +161,7 @@ bool parse_wav(PcmFile& file) {
        * high-resolution library while accepting the CD rips beside it.
        */
       if (format_tag == 0xFFFE && wanted >= kFormatBytes) {
+        speaker_mask = read_le32(format + 20);
         format_tag = read_le16(format + 24);
       }
       have_format = true;
@@ -203,6 +204,7 @@ bool parse_wav(PcmFile& file) {
   const uint64_t frame_bytes =
       static_cast<uint64_t>(file.bytes_per_sample) * file.channels;
   file.total_frames = frame_bytes > 0 ? file.data_bytes / frame_bytes : 0;
+  file.layout = layout_from_mask(file.channels, speaker_mask);
   return file.total_frames > 0;
 }
 
@@ -294,6 +296,8 @@ bool parse_aiff(PcmFile& file) {
     }
     file.encoding = Encoding::Integer;
   }
+  // AIFF has no field for it, so the channels are all that is known.
+  file.layout = layout_from_mask(file.channels, 0);
   return true;
 }
 
@@ -347,7 +351,7 @@ double decode_sample(const PcmFile& file, const uint8_t* at) {
 
 void* pcm_open(void* /*user*/, const char* path, FeqDecoderInfo* info) {
   auto* file = new PcmFile();
-  file->out_channels = info->channels > 0 ? info->channels : 2;
+  const uint32_t out_channels = info->channels > 0 ? info->channels : 2;
   file->stream.open(path, std::ios::binary);
   if (!file->stream) {
     delete file;
@@ -360,13 +364,14 @@ void* pcm_open(void* /*user*/, const char* path, FeqDecoderInfo* info) {
       return nullptr;
     }
   }
+  file->map = ChannelMap(file->layout, out_channels);
   file->position = 0;
   file->stream.clear();
   file->stream.seekg(static_cast<std::streamoff>(file->data_offset),
                      std::ios::beg);
   info->sample_rate = file->sample_rate;
   // Echoed back unchanged: what `read` produces is what was asked for.
-  info->channels = file->out_channels;
+  info->channels = out_channels;
   info->total_frames = file->total_frames;
   return file;
 }
@@ -395,28 +400,12 @@ uint32_t pcm_read(void* /*user*/, void* handle, float* const* channels,
   const auto got = static_cast<size_t>(file->stream.gcount());
   const auto produced = static_cast<uint32_t>(got / frame_bytes);
 
-  /**
-   * The player asked for its own channel count, which is rarely the file's.
-   *
-   * Mono is duplicated into every requested channel rather than left in the
-   * first: a mono track that played only on the left is not a subtle bug.
-   * Above the requested count the extra channels are dropped rather than
-   * mixed, because a real fold-down needs the channel layout and WAV only
-   * sometimes carries one — inventing a matrix silently would make two
-   * surround files behave differently for no reason a listener could name.
-   */
-  for (uint32_t frame = 0; frame < produced; ++frame) {
-    const uint8_t* at =
-        file->raw.data() + static_cast<size_t>(frame) * frame_bytes;
-    for (uint32_t channel = 0; channel < file->out_channels; ++channel) {
-      const uint32_t source =
-          file->channels == 1 ? 0
-                              : (channel < file->channels ? channel
-                                                          : file->channels - 1);
-      channels[channel][frame] = static_cast<float>(decode_sample(
-          *file, at + static_cast<size_t>(source) * file->bytes_per_sample));
-    }
-  }
+  const uint8_t* raw = file->raw.data();
+  file->map.write(channels, 0, produced, [&](uint32_t frame, uint32_t channel) {
+    return decode_sample(*file, raw + static_cast<size_t>(frame) * frame_bytes +
+                                    static_cast<size_t>(channel) *
+                                        file->bytes_per_sample);
+  });
   file->position += produced;
   return produced;
 }
@@ -441,93 +430,6 @@ int pcm_seek(void* /*user*/, void* handle, uint64_t frame) {
 
 }  // namespace
 
-namespace {
-
-/**
- * Which decoder opened a given file, remembered for as long as it is open.
- *
- * The two decoders have separate handles and separate function tables, and the
- * player holds one `void*` per deck with no room for a tag. Rather than widen
- * its interface for something only this file cares about, the handle is
- * wrapped: one small allocation per open, freed on close.
- */
-struct AnyDecoder {
-  FeqDecoderOps ops;
-  void* handle;
-};
-
-void* any_open(void* /*user*/, const char* path, FeqDecoderInfo* info) {
-  /**
-   * PCM first, compressed second, and the order is not arbitrary.
-   *
-   * The PCM reader recognises its formats by a magic number at a fixed offset
-   * and refuses everything else immediately. The compressed one ends by
-   * offering the file to dr_mp3, which scans for a frame header — and an
-   * unlucky WAV can contain a byte pattern that looks like one. Asking the
-   * strict reader first means that never comes up.
-   */
-  const FeqDecoderOps pcm = feq_pcm_decoder_ops();
-  FeqDecoderInfo asked = *info;
-  void* handle = pcm.open(pcm.user, path, info);
-  if (handle != nullptr) {
-    return new AnyDecoder{pcm, handle};
-  }
-
-  // `open` may have written into `info` before failing, so the request is
-  // restored rather than passed on in whatever state it was left.
-  *info = asked;
-  const FeqDecoderOps compressed = feq_compressed_decoder_ops();
-  handle = compressed.open(compressed.user, path, info);
-  if (handle != nullptr) {
-    return new AnyDecoder{compressed, handle};
-  }
-
-  /**
-   * Last, because it is the only one that can be absent.
-   *
-   * The platform decoder covers what no vendored library could without a
-   * licence or a patent problem — the MPEG-4 family and WMA — but it exists
-   * only where the operating system provides it, and its `open` is null
-   * everywhere else. Asking it after the two that are always compiled in means
-   * a machine without one behaves exactly like a file none of them can read.
-   */
-  *info = asked;
-  const FeqDecoderOps platform = feq_media_decoder_ops();
-  if (platform.open == nullptr) {
-    return nullptr;
-  }
-  handle = platform.open(platform.user, path, info);
-  if (handle != nullptr) {
-    return new AnyDecoder{platform, handle};
-  }
-  return nullptr;
-
-}
-
-void any_close(void* /*user*/, void* handle) {
-  auto* any = static_cast<AnyDecoder*>(handle);
-  if (any == nullptr) {
-    return;
-  }
-  any->ops.close(any->ops.user, any->handle);
-  delete any;
-}
-
-uint32_t any_read(void* /*user*/, void* handle, float* const* channels,
-                  uint32_t frames) {
-  auto* any = static_cast<AnyDecoder*>(handle);
-  return any == nullptr
-             ? 0
-             : any->ops.read(any->ops.user, any->handle, channels, frames);
-}
-
-int any_seek(void* /*user*/, void* handle, uint64_t frame) {
-  auto* any = static_cast<AnyDecoder*>(handle);
-  return any == nullptr ? 0 : any->ops.seek(any->ops.user, any->handle, frame);
-}
-
-}  // namespace
-
 /** WAV and AIFF alone, which is what the compressed reader falls back from. */
 FeqDecoderOps feq_pcm_decoder_ops(void) {
   FeqDecoderOps ops{};
@@ -539,16 +441,9 @@ FeqDecoderOps feq_pcm_decoder_ops(void) {
   return ops;
 }
 
-FeqDecoderOps feq_decoder_ops(void) {
-  FeqDecoderOps ops{};
-  ops.user = nullptr;
-  ops.open = any_open;
-  ops.close = any_close;
-  ops.read = any_read;
-  ops.seek = any_seek;
-  return ops;
+SourceLayout feq_pcm_layout(void* handle) {
+  return static_cast<PcmFile*>(handle)->layout;
 }
-
 
 int feq_decoder_handles(const char* path) {
   if (path == nullptr) {
