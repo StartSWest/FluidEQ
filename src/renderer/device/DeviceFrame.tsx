@@ -4,8 +4,11 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
+import { useEffect, useState } from 'react';
 import type { ILookFrame } from '../../common/lookFrame';
 import type { IDevicePlan } from './devicePiece';
+
+type TOutside = Pick<IDevicePlan, 'width' | 'height'>;
 
 interface IBox {
   inset: number;
@@ -14,7 +17,7 @@ interface IBox {
 
 /** A box with round corners, drawn clockwise from its top left. */
 const roundBox = (
-  { width, height }: Pick<IDevicePlan, 'width' | 'height'>,
+  { width, height }: TOutside,
   { inset, radius }: IBox,
 ): string => {
   const across = width - 2 * inset - 2 * radius;
@@ -29,38 +32,78 @@ const roundBox = (
   ].join('');
 };
 
-/** The theme's edge over a page's drawing (`common/lookFrame.ts`). */
-const DeviceFrame = ({
-  frame,
-  plan,
-}: {
+/** A picture's address for as long as it is shown. */
+const useAddress = (bytes: ArrayBuffer | undefined): string | undefined => {
+  const [address, setAddress] = useState<string>();
+  useEffect(() => {
+    if (!bytes) {
+      return undefined;
+    }
+    const made = URL.createObjectURL(new Blob([bytes]));
+    setAddress(made);
+    return () => {
+      setAddress(undefined);
+      URL.revokeObjectURL(made);
+    };
+  }, [bytes]);
+  return address;
+};
+
+interface IDeviceFrameProps {
   frame: ILookFrame;
+  /** Its picture's own bytes, where it has one. */
+  image?: ArrayBuffer;
   plan: IDevicePlan;
-}) => {
-  const { rim, rimRadius, inset, line, width, radius } = frame;
+}
+
+/**
+ * The theme's edge over a page's drawing (`common/lookFrame.ts`), and round it
+ * by its depth. Laid over and not under: a corner may hang a little way into
+ * the page, and its shadow falls on it.
+ */
+const DeviceFrame = ({ frame, image, plan }: IDeviceFrameProps) => {
+  const { depth, radius, rim, line, picture } = frame;
+  const address = useAddress(image);
+  const outside = {
+    width: plan.width + 2 * depth,
+    height: plan.height + 2 * depth,
+  };
   // A stroke is drawn on both sides of its path: the path is its middle.
-  const middle = {
-    inset: inset + width / 2,
-    radius: Math.max(0, radius - width / 2),
+  const middle = line && {
+    inset: line.inset + line.width / 2,
+    radius: Math.max(0, line.radius - line.width / 2),
   };
   return (
-    <svg
-      className="device-frame"
-      viewBox={`0 0 ${plan.width} ${plan.height}`}
-      aria-hidden="true"
-    >
-      <path
-        d={`${roundBox(plan, { inset: 0, radius: rimRadius })}${roundBox(plan, middle)}`}
-        fill={rim}
-        fillRule="evenodd"
-      />
-      <path
-        d={roundBox(plan, middle)}
-        fill="none"
-        stroke={line}
-        strokeWidth={width}
-      />
-    </svg>
+    <div className="device-frame" aria-hidden="true">
+      {picture && address && (
+        <div
+          className="device-frame__picture"
+          style={{
+            borderImageSource: `url("${address}")`,
+            borderImageSlice: `${(100 * picture.slice) / picture.size}%`,
+            borderImageWidth: `calc(${picture.slice} * var(--hand-unit))`,
+            borderImageRepeat: picture.repeat,
+          }}
+        />
+      )}
+      {line && middle && (
+        <svg viewBox={`0 0 ${outside.width} ${outside.height}`}>
+          {rim && (
+            <path
+              d={`${roundBox(outside, { inset: 0, radius })}${roundBox(outside, middle)}`}
+              fill={rim}
+              fillRule="evenodd"
+            />
+          )}
+          <path
+            d={roundBox(outside, middle)}
+            fill="none"
+            stroke={line.colour}
+            strokeWidth={line.width}
+          />
+        </svg>
+      )}
+    </div>
   );
 };
 

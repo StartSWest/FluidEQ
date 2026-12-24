@@ -214,10 +214,22 @@ const DeviceBoard = ({
     };
   }, [desk, isOn, needs, hasRoom, win, words, piece, sizeKey]);
 
-  const width = plan && hasRoom ? fit.width(room, plan) : 0;
   // A page's edge; the column, the wave and the EQ's sliders stand in the
-  // window's own.
+  // window's own. It stands round the drawing, and both have to fit.
   const frame = fit.from === 'page' ? piece.frame : undefined;
+  const depth = frame?.depth ?? 0;
+  const outside = plan && {
+    ...plan,
+    width: plan.width + 2 * depth,
+    height: plan.height + 2 * depth,
+  };
+  const width =
+    outside && hasRoom
+      ? Math.floor(
+          (fit.width(room, outside) * (outside.width - 2 * depth)) /
+            outside.width,
+        )
+      : 0;
   useEffect(() => {
     if (!plan || width < 1) {
       return;
@@ -278,13 +290,16 @@ const DeviceBoard = ({
               width,
               aspectRatio: `${plan.width} / ${plan.height}`,
               '--hand-unit': `${width / plan.width}px`,
-              '--frame-corner': frame?.rimRadius ?? 0,
+              '--frame-depth': depth,
+              '--frame-corner': frame?.radius ?? 0,
             } as React.CSSProperties)
           : undefined
       }
     >
       <div ref={host} className="device-picture" />
-      {frame && plan && <DeviceFrame frame={frame} plan={plan} />}
+      {frame && plan && (
+        <DeviceFrame frame={frame} image={piece.frameImage} plan={plan} />
+      )}
       <div ref={desk.setLayer} className="device-hands" />
       <DeviceDrags desk={desk} plan={plan} client={client} width={width} />
     </div>

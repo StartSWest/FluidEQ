@@ -53,7 +53,14 @@ export const wearDevicesOf = async (
       if (!read) {
         throw new Error(`${id} has no file for ${piece}`);
       }
-      return { ...read, frame: readLookFrame(read.frame, piece) };
+      const { code, pictures, framePictures } = read;
+      const frame = readLookFrame(read.frame, piece);
+      return {
+        code,
+        pictures,
+        frame,
+        frameImage: frame?.picture && framePictures?.[frame.picture.name],
+      };
     },
   });
 };

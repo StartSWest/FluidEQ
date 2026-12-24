@@ -115,9 +115,11 @@ export interface IDeviceNeeds {
 }
 
 /** A piece as the page plays it: its code, its pictures by name, its edge. */
-export interface IDevicePiece extends Omit<ILookDevice, 'frame'> {
+export interface IDevicePiece extends Pick<ILookDevice, 'code' | 'pictures'> {
   /** The theme's edge for this page; it has none of its own. */
   frame?: ILookFrame;
+  /** The picture that edge is laid from, where it has one. */
+  frameImage?: ArrayBuffer;
 }
 
 /* What crosses between the page, the player and the design. */

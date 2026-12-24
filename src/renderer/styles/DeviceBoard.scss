@@ -33,6 +33,8 @@
 .device-board {
   position: relative;
   max-width: 100%;
+  // The theme's edge stands round the drawing.
+  margin: calc(var(--frame-depth, 0) * var(--hand-unit, 0px));
 }
 
 .device-picture,
@@ -47,19 +49,37 @@
  */
 .device-picture {
   overflow: hidden;
-  border-radius: calc(var(--frame-corner, 0) * var(--hand-unit, 0px));
+  border-radius: calc(
+    max(0, var(--frame-corner, 0) - var(--frame-depth, 0)) *
+      var(--hand-unit, 0px)
+  );
 }
 
 .device-frame {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  inset: calc(var(--frame-depth, 0) * var(--hand-unit, 0px) * -1);
+  clip-path: inset(
+    0 round calc(var(--frame-corner, 0) * var(--hand-unit, 0px))
+  );
   pointer-events: none;
+
+  > svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
 
   .device-picture:not(.is-shown) + & {
     visibility: hidden;
   }
+}
+
+/* Laid in nine by the browser: a line's width is only what lets it draw. */
+.device-frame__picture {
+  position: absolute;
+  inset: 0;
+  border: 1px solid transparent;
 }
 
 /* The device arrives whole: every picture in, the first frame painted. */

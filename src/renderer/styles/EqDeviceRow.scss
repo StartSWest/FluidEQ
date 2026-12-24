@@ -23,6 +23,28 @@
   }
 }
 
+/*
+ * The drawing reaches the panel's own edges (Ivan, 2026-12-24: "I would prefer
+ * the band sliders to fill the entire space"): the air the page keeps round
+ * its bands, at its sides, under its tabs and over its foot, is for sliders
+ * that stand on the page. A theme's stitched seam keeps its room.
+ */
+.workspace-tab-panel.workspace-tab-panel--eq:has(
+    > .workspace-tab-panel__scroll > .main-content.is-device
+  ) {
+  gap: 0;
+  padding: 0;
+
+  > .workspace-tab-panel__scroll:has(> .main-content.is-device) {
+    padding: 0;
+    overflow: hidden;
+  }
+
+  > .workspace-tab-panel__scroll > .main-content.is-device {
+    padding: 0;
+  }
+}
+
 /* Switched off, the device puts its own lamps out: not dimmed on top. */
 .main-content.is-device.is-eq-bypassed > .bands-rail {
   opacity: 1;

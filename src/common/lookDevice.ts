@@ -15,4 +15,6 @@ export interface ILookDevice {
   pictures: Readonly<Record<string, ArrayBuffer>>;
   /** The theme's `frame.json` as it was read (`lookFrame.ts`). */
   frame?: unknown;
+  /** Its pictures, by the names it gives them. */
+  framePictures?: Readonly<Record<string, ArrayBuffer>>;
 }
