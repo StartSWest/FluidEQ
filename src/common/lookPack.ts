@@ -35,6 +35,7 @@ import {
 import { parseThemeHand, type IThemeHand } from './lookPackHand';
 import { parsePlayerPieces, type TPlayerPieces } from './lookPackPlayer';
 import { refuseSilently, type TLookRefuse } from './lookPackRefuse';
+import { parseThemeSheet, type IThemeSheet } from './lookPackSheet';
 import {
   parseStagePlate,
   parseStageShape,
@@ -327,6 +328,8 @@ export interface IThemeRecipe {
    * theme's own choice; one it leaves out is the window's.
    */
   frame?: IThemeFrame;
+  /** One material under the whole window, and its controls' line (`lookPackSheet.ts`). */
+  sheet?: IThemeSheet;
   /** Its numbers, its titles and its places' icons (`lookPackHand.ts`). */
   hand?: IThemeHand;
   /** What stands on the compact player and under it (`lookPackPlayer.ts`). */
@@ -1061,6 +1064,10 @@ const parseTheme = (
   );
   if (frame !== undefined) {
     theme.frame = frame;
+  }
+  const sheet = parseThemeSheet(value.sheet, pictures, refuse);
+  if (sheet !== undefined) {
+    theme.sheet = sheet;
   }
   const hand = parseThemeHand(value.hand, pictures, refuse);
   if (hand !== undefined) {

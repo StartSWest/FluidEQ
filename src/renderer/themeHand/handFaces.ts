@@ -51,6 +51,13 @@ export const HAND_ROLES = [
 export type THandRole = (typeof HAND_ROLES)[number];
 
 export interface IHandFace {
+  /**
+   * A face the computer itself brings, worn where it is there in place of
+   * the files below: the one a theme's pages are already lettered in
+   * (Windows' Bahnschrift, a drawing office's DIN), which may not be shipped.
+   * Everywhere else the files are worn, so nothing is ever left unwritten.
+   */
+  system?: string;
   /** The digits and their signs, every digit as wide as the next. */
   figures: string;
   /** The titles' letters; a script it does not have keeps the window's face. */
@@ -168,5 +175,14 @@ export const HAND_FACE_FILES: Record<THandFace, IHandFace> = {
     figures: pencilFigures,
     latin: patrickHandLatin,
     size: { caption: 158, tight: 115, dial: 126, title: 131, heading: 104 },
+  },
+  // Bahnschrift, and Jost where there is none: two stems of one width, open
+  // counters, and within a hair of each other's measures.
+  draughtsman: {
+    system: 'Bahnschrift',
+    figures: jostLatin,
+    latin: jostLatin,
+    cyrillic: jostCyrillic,
+    size: { caption: 148, tight: 103, dial: 117, title: 106, heading: 100 },
   },
 };

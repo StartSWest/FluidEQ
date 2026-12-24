@@ -1,0 +1,345 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'constant' as *;
+@use 'sheet' as *;
+@use 'theme' as *;
+
+// THE WHOLE WINDOW ON THE THEME'S SHEET (Ivan, 2026-12-24: "the rest of the
+// app is falling behind on theming lets see how can we theme the entire app,
+// header, right pane, bottom pane and all"; he took the fullest of three
+// degrees: "quiero que todo se cambie luzca asi de nice como la 3").
+//
+// A theme that brings a sheet (`lookPackSheet.ts`, written by `wornSheet.ts`)
+// has one material under the title bar, the pages, the side panes and the
+// transport bar, and nothing here says how a control is drawn: that is the
+// theme's frame's, or the hand's the sheet names (`SheetDraughtsman.scss`).
+// What is drawn on the sheet in each zone is the theme's piece
+// (`WindowDrawing.tsx`), on one canvas behind all of this.
+//
+// Three rules hold it together:
+//   - nothing here has a size, a margin or a place: a control is dressed
+//     where it stands, so no theme moves the window;
+//   - no line runs down behind a bar, and none behind words;
+//   - `--sheet-mark` is what is on or where we are, now, and nothing else.
+
+#{$sheet} {
+  // Seen second, and what only measures.
+  --sheet-line-2: #{line(58%)};
+  --sheet-line-3: #{line(28%)};
+  --sheet-wash: #{line(12%)};
+  --sheet-wash-2: #{line(20%)};
+}
+
+// *** Whatever still brings a floor of its own *******************************
+//
+// A panel, a card or a notice this file does not name takes the sheet's
+// colours from the names every surface is made of (`_themeTokens.scss`), so
+// none is left black in the middle of it. `!important` because the window's
+// Tint writes the same names on the root itself. Plain colours: the drawings
+// that read them (`readSurface`) want one and not a sum.
+#{$sheet}[data-theme-sheet] {
+  --surface-base: var(--sheet-ground) !important;
+  --surface-panel: var(--sheet-float) !important;
+  --surface-block: var(--sheet-float) !important;
+  --surface-field: var(--sheet-well) !important;
+  --surface-field-end: var(--sheet-well) !important;
+  --surface-well: var(--sheet-well) !important;
+  --surface-menu: var(--sheet-float) !important;
+  --surface-menu-top: var(--sheet-float) !important;
+  --surface-menu-face: var(--sheet-float) !important;
+  --surface-menu-floor: var(--sheet-float) !important;
+  --track-well: var(--sheet-well) !important;
+
+  // What floats is a sheet of its own.
+  --float-ground: var(--sheet-tile), var(--sheet-float);
+  --float-face: var(--float-ground);
+}
+
+// *** One sheet under everything *******************************************
+#{$over} {
+  // The floor is the sheet, laid under it with what is drawn on it.
+  &:has(> .window-titlebar) {
+    background: none;
+  }
+
+  > .window-drawing {
+    display: block;
+    background:
+      radial-gradient(
+        60% 90% at 46% 40%,
+        rgb(255 255 255 / 4%),
+        transparent 70%
+      ),
+      radial-gradient(40% 60% at 100% 100%, rgb(0 0 0 / 16%), transparent 70%),
+      radial-gradient(40% 60% at 0% 100%, rgb(0 0 0 / 12%), transparent 70%),
+      var(--sheet-tile), var(--sheet-ground);
+  }
+
+  :is(
+    .window-titlebar,
+    .dsp-studio__bar,
+    .center-head,
+    .eq-layer-tabs,
+    .studio-rail__head,
+    .workspace-tab-panel,
+    .workspace-tab-panel__row,
+    .workspace-tab-panel__scroll,
+    .workspace-section-header,
+    .video-browser,
+    .video-browser__bar,
+    .remote-audio__bar,
+    .mic-head,
+    .sound-chat-column,
+    .community__rail,
+    .community__main,
+    .library-page,
+    .right-content__panel
+  ) {
+    background: none;
+  }
+
+  // And the plates a frame lays under a zone, where the theme has one.
+  :is(
+    .app-workspace,
+    .right-content__panel,
+    .center-workspace,
+    .library-main,
+    .gaming-lab__main,
+    .mic-page__main
+  )::before {
+    background: none;
+  }
+
+  .window-titlebar {
+    box-shadow: inset 0 -1px 0 var(--sheet-line-2);
+  }
+
+  // The graph's own ground a shade under the sheet, its rules as they are.
+  .graph-plot {
+    background: color-mix(in srgb, var(--sheet-well) 30%, transparent);
+  }
+
+  :is(.graph-corner-legend__list, .graph-gallery-reel) {
+    background: var(--sheet-float);
+    box-shadow: inset 0 0 0 1px var(--sheet-line-3);
+  }
+
+  // The lines between the zones: the thin one, and one only.
+  .right-content__panel::before {
+    border-color: transparent;
+    box-shadow: inset 1px 0 0 var(--sheet-line-3);
+  }
+
+  :is(.center-workspace, .app-workspace)::after {
+    border-color: transparent;
+  }
+}
+
+#{$bar} {
+  background: none;
+  box-shadow: inset 0 1px 0 var(--sheet-line-2);
+
+  .now-playing-bar__track {
+    background: none;
+  }
+}
+
+// A page that fills the screen has a picture under these two: there they
+// bring the sheet with them. The root twice, as the frame names it there.
+#{$full} {
+  #root#root > .window-titlebar,
+  .now-playing-bar {
+    background: var(--sheet-tile), var(--sheet-ground);
+  }
+}
+
+// *** Where we are, and what is chosen *************************************
+#{$sheet} {
+  .workspace-tabs__pill,
+  .workspace-tab-group::after,
+  .workspace-tab-group__bar,
+  :is(.eq-layer-tabs__tab, .eq-mode-card__group)[aria-selected='true']::after {
+    background: var(--sheet-mark);
+  }
+
+  .workspace-tab.is-active {
+    color: $text-primary;
+  }
+
+  // No hairline between the places: a bar is one piece.
+  .workspace-tab::before {
+    background: none;
+  }
+
+  :is(.library-top__view, .library-pane__tab, .gaming-lab__view).is-active,
+  .autoeq-panel__tab[aria-selected='true'] {
+    box-shadow: inset 0 -2px 0 var(--sheet-mark);
+  }
+}
+
+#{$over} {
+  :is(.default-badge, .preset-attached) {
+    background: none;
+  }
+
+  // On a sheet lighter than the panes it takes the place of, the words that
+  // are shares of the first ink sink with the ground (6:1 and under on
+  // Blueprint): here they are the quiet ink whole.
+  :is(
+    .library-top__view:not(.is-active),
+    .library-pane__tab:not(.is-active),
+    .library-rail__count,
+    .library-up-next__artist,
+    .library-up-next__count,
+    .library-list__sort-label,
+    .library-list__format,
+    .library-artist-link,
+    .library-status__part,
+    .eq-tool-group__caption,
+    .eq-toolbar__word,
+    .dsp-eq-preset-label,
+    .game-mode-switch__word,
+    .now-playing-bar__measure,
+    .sidebar-section__status
+  ) {
+    color: $text-faint;
+  }
+}
+
+// *** The side pane's cards, the Library's table ***************************
+#{$over} {
+  // A title on a line, and no box round what is under it.
+  .sidebar-section {
+    border-color: transparent;
+    background: none;
+  }
+
+  .sidebar-section__header {
+    box-shadow: inset 0 -1px 0 var(--sheet-line-2);
+  }
+
+  .library-list__header {
+    box-shadow: inset 0 -1px 0 var(--sheet-line-2);
+  }
+
+  .library-list__row {
+    background: linear-gradient(var(--sheet-wash), var(--sheet-wash)) 0 100% /
+      100% 1px no-repeat;
+
+    &:hover {
+      background-color: #{line(8%)};
+    }
+
+    &.library-list__row--playing {
+      background: var(--sheet-wash);
+    }
+  }
+
+  .library-list__format {
+    border-color: transparent;
+    background: none;
+    box-shadow: inset 0 0 0 1px var(--sheet-line-3);
+  }
+
+  .actions-menu__engine {
+    border-color: var(--sheet-line-2);
+    background: none;
+    box-shadow: none;
+  }
+}
+
+// *** The transport ********************************************************
+#{$sheet} {
+  // THE SONG'S WAVE (`SeekWave.scss`), in the sheet's line, and in its mark
+  // where the song is now.
+  .now-playing-bar .seek-wave {
+    --seek-ink: var(--sheet-line);
+
+    &.is-drawn > input::-webkit-slider-thumb {
+      background: var(--sheet-mark);
+    }
+  }
+
+  .now-playing-bar .seek-wave__heard {
+    > .seek-wave__peaks {
+      background: var(--sheet-line-2);
+    }
+
+    > .seek-wave__body {
+      background: var(--sheet-line);
+    }
+  }
+}
+
+// *** What the drawing says in the window's place ***************************
+//
+// By the names the piece asked for (`WindowDrawing.tsx`): a theme that draws no
+// microphone keeps the window's own.
+@each $drawn,
+  $own
+    in (
+      'microphone': '.karaoke-workspace__microphone-art',
+      'empty': '.mic-empty__icon'
+    )
+{
+  #{$sheet}[data-window-drawn~='#{$drawn}'] #{$own} {
+    opacity: 0;
+  }
+}
+
+// A ring round Play is drawn under it, whoever drew the key.
+#{$heavy}[data-window-drawn~='play'] .now-playing-bar__play {
+  box-shadow: inset 0 0 0 1px var(--sheet-line-3);
+}
+
+// *** What opens over a page ***********************************************
+//
+// The rail that opens from its glyphs, the side pane and the queue on a narrow
+// window: each has the page behind it, so each brings its own ground.
+@mixin over-the-page {
+  background: var(--sheet-tile), var(--sheet-float);
+}
+
+#{$over} {
+  .studio-rail-slot.is-folded > .studio-rail:is(:hover, :has(:focus-visible)),
+  :has(.studio-rail__pin:hover) > .studio-rail-slot.is-folded > .studio-rail,
+  .right-content.is-open > .right-content__panel,
+  .library-workspace.has-up-next-floating .library-up-next {
+    @include over-the-page;
+  }
+
+  @container studio-page (max-width: #{$bp-lg}) {
+    .studio-rail-slot:not(.is-fixed)
+      > .studio-rail:is(:hover, :has(:focus-visible)) {
+      @include over-the-page;
+    }
+  }
+
+  .library-workspace.has-up-next-floating .library-up-next {
+    box-shadow: inset 0 0 0 1px var(--sheet-line-2);
+  }
+}
+
+// *** A dialog *************************************************************
+#{$sheet} {
+  // One sheet, its two halves parted by the thin line. A rail with a picture
+  // of its own keeps it.
+  :is(
+    .compact-frame__strip,
+    .compact-frame__main,
+    .dialog-frame__rail:not(
+      .dialog-frame__rail--covered,
+      :has(> .dialog-frame__scene)
+    )
+  ) {
+    background: none;
+  }
+
+  :is(.compact-frame__strip, .dialog-frame__rail) {
+    box-shadow: inset -1px 0 0 var(--sheet-line-3);
+  }
+}

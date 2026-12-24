@@ -41,6 +41,8 @@ export const HAND_FACES = [
   'libre-caslon',
   'dm-serif',
   'patrick-hand',
+  // The lettering of a working drawing.
+  'draughtsman',
 ] as const;
 export type THandFace = (typeof HAND_FACES)[number];
 

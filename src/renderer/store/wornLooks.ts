@@ -63,6 +63,7 @@ import {
 } from './lookPackStageCss';
 import { drawThemeControls } from './controlsPackSheets';
 import drawThemeFrame from './wornFrame';
+import drawThemeSheet from './wornSheet';
 import drawThemeOrnaments from './wornOrnaments';
 import { ornamentsFor, watchSeasonLights } from './seasonLights';
 import { piecesFor, watchPlayerPieces } from './playerPieces';
@@ -306,6 +307,7 @@ const drawSurfaces = () => {
   const pack = theme === undefined ? undefined : ownedLookPack(theme);
   drawThemeControls(pack);
   drawThemeFrame(pack);
+  drawThemeSheet(pack);
   drawThemeOrnaments(ornamentsFor(pack), piecesFor(pack));
   drawThemeHand(pack);
   // Its own left column, wave and sliders, where it draws them whole.

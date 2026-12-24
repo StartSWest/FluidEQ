@@ -153,6 +153,7 @@ import useShellDialogs from './shell/useShellDialogs';
 import useShellPageRequests from './shell/useShellPageRequests';
 import AppTitlebar from './shell/AppTitlebar';
 import SoundPanel from './shell/SoundPanel';
+import WindowDrawing from './shell/WindowDrawing';
 import WorkspacePages, { EqGroupPills } from './shell/WorkspacePages';
 import WorkspacePlayers from './shell/WorkspacePlayers';
 import ShellDialogs from './shell/ShellDialogs';
@@ -587,6 +588,8 @@ const AppContent = () => {
 
   return (
     <AudioEngineContext.Provider value={engineStatus?.engine ?? null}>
+      {/* What a worn theme draws behind the whole window; nothing without one. */}
+      <WindowDrawing />
       <AppTitlebar
         tabs={{
           activeTab: activeWorkspaceTab,

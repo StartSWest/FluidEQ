@@ -1,0 +1,28 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+// Where a theme's sheet lies, and the shares of its line: what every file that
+// dresses the window on it begins from (`ThemeSheet.scss`).
+
+// Only while the window's ink has a skin of the sheet's: a dark one alone
+// leaves the light window as it was. And never the compact player, which is a
+// device of the theme's own and has nothing of the window's behind it.
+$sheet: ":root:not([data-window-mode='player']):is([data-sheet-sides~='dark']:not([data-window-ink='dark']), [data-sheet-sides~='light'][data-window-ink='dark'])";
+// The faces the window gives each zone are named by its own root, and by all of
+// the marks of a frame where the theme has one: a sheet lies over every one of
+// them, whether there is a frame or not (six themes have none), so its own
+// mark three times and not the frame's. Not while a page fills the screen: the
+// bar that comes over it needs its face.
+$heavy: '#{$sheet}[data-theme-sheet][data-theme-sheet][data-theme-sheet]';
+$over: '#{$heavy}:not([data-app-full]) #root';
+// The transport bar stands beside the window's root, on the body: the sheet
+// under it is the root's, whose foot it covers.
+$bar: '#{$heavy}:not([data-app-full]) .now-playing-bar:not(.is-floating)';
+$full: '#{$heavy}[data-app-full]';
+
+@function line($share) {
+  @return color-mix(in srgb, var(--sheet-line) #{$share}, transparent);
+}

@@ -1,0 +1,344 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'constant' as *;
+@use 'sheet' as *;
+@use 'theme' as *;
+
+// THE DRAUGHTSMAN'S SET (`lookPackSheet.ts`): the window's controls as somebody
+// at a drawing board marks them, over `ThemeSheet.scss`. None has another size
+// or another place than the window's own.
+$tick: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 24'%3E%3Cpath d='M4.6 12.6 10.2 19 21.8 2.6' fill='none' stroke='%23000' stroke-width='2.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E";
+$hand: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 16'%3E%3Cpath d='M5 1v14' stroke='%23000' stroke-width='1.6'/%3E%3Cpath d='M5 8 .8 1h8.4Z'/%3E%3C/svg%3E";
+$set: "#{$sheet}[data-sheet-set='draughtsman']";
+$set-over: "#{$heavy}[data-sheet-set='draughtsman']:not([data-app-full]) #root";
+
+// Across a corner, from 11 to 19px along each of its sides.
+@function strip($angle) {
+  @return linear-gradient(
+    #{$angle},
+    transparent 7.8px,
+    var(--sheet-corner) 7.8px 13.4px,
+    transparent 13.4px
+  );
+}
+
+// *** Every control, by the names its face already reads (`_dress.scss`) ****
+#{$set} {
+  --dress-radius: 0px;
+  --dress-field-radius: 0px;
+  --dress-check-radius: 0px;
+  --dress-transport-radius: 0px;
+  --dress-play-radius: 0px;
+
+  // The suggested action: the thick line.
+  --dress-lit-ink: #{$text-primary};
+  --dress-lit-edge: var(--sheet-line);
+  --dress-lit-face: var(--sheet-wash-2);
+  --dress-lit-hover-colour: var(--sheet-line-3);
+  --dress-lit-hover-image: none;
+  --dress-lit-face-hover: var(--sheet-line-3);
+  --dress-lit-face-press: var(--sheet-wash);
+  --dress-lit-relief: inset 0 0 0 1px var(--sheet-line);
+
+  // The chosen one of a set, the ordinary button, fields and slots.
+  --dress-on-ink: #{$text-primary};
+  --dress-on-face:
+    linear-gradient(var(--sheet-wash-2), var(--sheet-wash-2)), transparent;
+  --dress-on-hover-image: linear-gradient(
+    var(--sheet-line-3),
+    var(--sheet-line-3)
+  );
+  --dress-on-face-press:
+    linear-gradient(var(--sheet-wash-2), var(--sheet-wash-2)), transparent;
+  --dress-on-relief: inset 0 0 0 1px var(--sheet-line);
+  --dress-line-edge: var(--sheet-line-2);
+  --dress-line-relief: none;
+  --dress-line-face-hover: var(--sheet-wash);
+  --dress-line-face-press: var(--sheet-wash-2);
+  --dress-field-edge: var(--sheet-line-2);
+  --dress-field-face: linear-gradient(var(--sheet-well), var(--sheet-well));
+  --dress-field-relief: none;
+  --dress-track-relief: inset 0 0 0 1px var(--sheet-line-3);
+  --dress-check-face: transparent;
+  --dress-check-relief: inset 0 0 0 1.5px var(--sheet-line);
+  --dress-check-on-face: transparent;
+  --dress-check-on-relief: inset 0 0 0 1.5px var(--sheet-line);
+  --dress-check-tick: var(--sheet-mark);
+
+  // The transport's keys, and what a slider has set.
+  --dress-transport-ink: #{$text-primary};
+  --dress-transport-face-hover: linear-gradient(
+    var(--sheet-wash),
+    var(--sheet-wash)
+  );
+  --dress-transport-face-press: linear-gradient(
+    var(--sheet-wash-2),
+    var(--sheet-wash-2)
+  );
+  --dress-transport-relief: inset 0 0 0 1px var(--sheet-line-2);
+  --dress-transport-relief-hover: inset 0 0 0 1px var(--sheet-line);
+  --dress-transport-relief-press: inset 0 0 0 1px var(--sheet-line);
+  --dress-transport-on-image: none;
+  --dress-transport-on-relief: inset 0 0 0 1px var(--sheet-mark);
+  --dress-range-fill: linear-gradient(var(--sheet-line), var(--sheet-line));
+
+  // What floats has one drawn edge, and tape across its corners.
+  --float-radius: 0px;
+  --float-edge: var(--sheet-line);
+  --float-face:
+    #{strip(135deg)} 0 0 / 19px 19px no-repeat,
+    #{strip(225deg)} 100% 0 / 19px 19px no-repeat,
+    #{strip(45deg)} 0 100% / 19px 19px no-repeat,
+    #{strip(315deg)} 100% 100% / 19px 19px no-repeat, var(--float-ground);
+}
+
+// *** Square corners, and the chosen one in an outline **********************
+#{$set} {
+  .segmented__option.is-selected {
+    box-shadow: inset 0 0 0 1px var(--sheet-line);
+  }
+
+  :is(
+    .dsp-rail-row.is-active,
+    .library-rail .is-active,
+    .video-rail__item.is-active,
+    .gaming-game.is-selected
+  ) {
+    border-radius: 0;
+    background: var(--sheet-wash);
+    box-shadow: inset 0 0 0 1px var(--sheet-line);
+  }
+
+  .dialog-frame__tile {
+    border-radius: 0;
+  }
+}
+
+#{$set-over} {
+  // The song's cover keeps its own corner: nobody cuts that picture.
+  :is(
+    .graph-corner-legend__list,
+    .graph-gallery-reel,
+    .preset-list-item,
+    .sidebar-section__header,
+    .library-list__row,
+    .library-list__format,
+    .library-toolbar__chip,
+    .library-search__field,
+    .library-up-next__surprise,
+    .library-return,
+    .worn-looks__choose,
+    .actions-menu__engine,
+    .library-workspace.has-up-next-floating .library-up-next
+  ) {
+    border-radius: 0;
+  }
+
+  .preset-list-item.selected {
+    border-color: var(--sheet-line);
+    background: var(--sheet-wash);
+  }
+
+  .library-list__row.library-list__row--playing {
+    box-shadow: inset 0 0 0 1px var(--sheet-line);
+  }
+}
+
+// *** The lettering: the pages' own, where no neighbour stands on its width **
+#{$set}[data-theme-hand~='titles'] {
+  .sidebar-section__title {
+    @include tracking(0.07em);
+    text-transform: uppercase;
+  }
+
+  :is(.dsp-rail-group-label, .library-list__sort-label) {
+    font-family: var(--hand-heading);
+    font-weight: $weight-regular;
+  }
+}
+
+// *** The transport's keys, and the song's line *****************************
+#{$set} {
+  .now-playing-bar__play,
+  .now-playing-bar__surprise.now-playing-bar__toggle.library-surprise {
+    background: none;
+    box-shadow: inset 0 0 0 2px var(--sheet-line);
+    color: $text-primary;
+  }
+
+  // On offer, like nothing else on the bar: its glyph in the pencil.
+  .now-playing-bar__surprise.now-playing-bar__toggle.library-surprise {
+    box-shadow: inset 0 0 0 1px var(--sheet-line-2);
+    color: var(--sheet-mark);
+  }
+
+  // Not the song's line where its wave is drawn: that one has no track, and a
+  // playhead as tall as the wave. Two selectors and no `:is()`, which would
+  // give the volume the first one's weight, over the set that draws it.
+  .now-playing-bar__seek:not(.seek-wave.is-drawn > *),
+  .now-playing-bar__volume-slider {
+    &::-webkit-slider-runnable-track {
+      border-radius: 0;
+      background:
+        linear-gradient(var(--sheet-line), var(--sheet-line)) 0 50% /
+          var(--now-playing-progress, 0%) 2px no-repeat,
+        linear-gradient(var(--sheet-line-2), var(--sheet-line-2)) 0 50% / 100%
+          1px no-repeat;
+      box-shadow: none;
+    }
+
+    &::-webkit-slider-thumb {
+      border-radius: 0;
+      background: var(--sheet-mark);
+      box-shadow: none;
+      mask: url($hand) center / 10px 16px no-repeat;
+    }
+  }
+}
+
+// THE SWITCH, as the theme's pages draw it (Ivan, 2026-12-23: "un mismo tema
+// tiene que usar los mismos knobs donde quiera"): a drawn box and its tick, in
+// the switch's own place, so a row neither grows nor moves.
+#{$set} {
+  .switch-label,
+  .switch-checkbox:checked + .switch-label,
+  .switch-checkbox:not(:disabled) + .switch-label:hover {
+    border-color: transparent;
+    background: none;
+    box-shadow: none;
+  }
+
+  .switch-label .switch-button {
+    opacity: 0;
+  }
+
+  .switch-label::before {
+    position: absolute;
+    top: 50%;
+    right: 3px;
+    width: 18px;
+    height: 18px;
+    box-sizing: border-box;
+    border: 1.5px solid var(--sheet-line);
+    margin-top: -9px;
+    content: '';
+  }
+
+  .switch-checkbox:not(:checked) + .switch-label::before {
+    border-color: #{line(70%)};
+  }
+
+  .switch-checkbox:not(:disabled) + .switch-label:hover::before {
+    background: var(--sheet-wash);
+  }
+
+  .switch-checkbox:checked + .switch-label::after {
+    position: absolute;
+    top: 50%;
+    right: 0;
+    width: 25px;
+    height: 19px;
+    margin-top: -13px;
+    background: var(--sheet-mark);
+    content: '';
+    mask: url($tick) 0 0 / 25px 22px no-repeat;
+  }
+
+  // Where the switch stands before its words, the box stands at their side.
+  .extra-outputs__rule .switch-label::before {
+    right: auto;
+    left: 1px;
+  }
+
+  .extra-outputs__rule .switch-checkbox:checked + .switch-label::after {
+    right: auto;
+    left: 0;
+  }
+}
+
+#{$set} {
+  // WHERE WE ARE: the cursor on the scale drawn along the title bar's foot. It
+  // hangs from the window's own line, so it slides with it from one place to
+  // the next.
+  .window-titlebar .workspace-tabs__pill::after {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    width: 12px;
+    height: 9px;
+    // Its point on the bar's foot, which is as far under a place's 40px as
+    // there is over them.
+    margin: calc((var(--title-bar-card) - 40px) / 2 - 9px) 0 0 -6px;
+    background: var(--sheet-mark);
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    content: '';
+  }
+
+  // THE SIDE CARDS, numbered as the parts of a drawing are.
+  .right-content {
+    counter-reset: sheet-card;
+  }
+
+  .right-content .sidebar-section {
+    counter-increment: sheet-card;
+  }
+
+  .right-content .sidebar-section__glyph {
+    position: relative;
+
+    > svg {
+      opacity: 0;
+    }
+
+    &::before {
+      position: absolute;
+      display: grid;
+      box-sizing: border-box;
+      border: 1px solid var(--sheet-line);
+      border-radius: 50%;
+      color: $text-primary;
+      content: counter(sheet-card);
+      font-family: var(--hand-caption, #{$font-ui});
+      font-size: 8.4px;
+      font-weight: $weight-regular;
+      inset: -2px;
+      line-height: 1;
+      place-items: center;
+    }
+  }
+}
+
+// THE VOLUME, with the draughtsman's tick: a wedge ruled as far as it is up.
+#{$set} .now-playing-bar__volume-slider {
+  &::-webkit-slider-runnable-track {
+    height: 14px;
+    background:
+      linear-gradient(
+        to bottom right,
+        transparent calc(50% - 0.6px),
+        var(--sheet-line-2) calc(50% - 0.6px) calc(50% + 0.6px),
+        transparent calc(50% + 0.6px)
+      ),
+      linear-gradient(var(--sheet-line-2), var(--sheet-line-2)) 0 100% / 100%
+        1px no-repeat,
+      linear-gradient(var(--sheet-line-2), var(--sheet-line-2)) 100% 0 / 1px
+        100% no-repeat,
+      linear-gradient(var(--sheet-mark), var(--sheet-mark))
+        var(--now-playing-progress, 0%) 0 / 1.6px 100% no-repeat,
+      repeating-linear-gradient(
+          135deg,
+          var(--sheet-line) 0 1.2px,
+          transparent 1.2px 3.4px
+        )
+        0 0 / var(--now-playing-progress, 0%) 100% no-repeat;
+    clip-path: polygon(0 calc(100% - 1px), 100% 0, 100% 100%, 0 100%);
+  }
+
+  &::-webkit-slider-thumb {
+    opacity: 0;
+  }
+}

@@ -45,20 +45,23 @@ const faceCss = (
   file: string,
   characters: string,
   size: number,
+  system?: string,
 ): string =>
   // Any weight asked for is the one there is, never a bold made up from it.
   // Shown in the window's face until it is read, never as a gap. Its own
   // height counts for less than the window's font has: on a line as tall as
   // its text (`line-height: normal`) the tallest of the two decides.
-  `@font-face { font-family: '${nameOf(role)}'; src: ${url(file)}; font-weight: 1 1000; font-display: swap; size-adjust: ${size}%; ascent-override: 40%; descent-override: 8%; line-gap-override: 0%; unicode-range: ${characters}; }`;
+  `@font-face { font-family: '${nameOf(role)}'; src: ${system === undefined ? '' : `local('${system}'), `}${url(file)}; font-weight: 1 1000; font-display: swap; size-adjust: ${size}%; ascent-override: 40%; descent-override: 8%; line-gap-override: 0%; unicode-range: ${characters}; }`;
 
 const FIGURE_ROLES = ['caption', 'tight', 'dial'] as const;
 const TITLE_ROLES = ['title', 'heading'] as const;
 
 const numbersCss = (face: THandFace): string[] => {
-  const { figures, size } = HAND_FACE_FILES[face];
+  const { figures, size, system } = HAND_FACE_FILES[face];
   return [
-    ...FIGURE_ROLES.map((role) => faceCss(role, figures, FIGURES, size[role])),
+    ...FIGURE_ROLES.map((role) =>
+      faceCss(role, figures, FIGURES, size[role], system),
+    ),
     `:root { ${FIGURE_ROLES.map(variableOf).join(' ')} }`,
   ];
 };
@@ -68,17 +71,17 @@ const numbersCss = (face: THandFace): string[] => {
  * a Japanese title came out half as large again as the words round them.
  */
 const titlesCss = (face: THandFace): string[] => {
-  const { latin, cyrillic, size } = HAND_FACE_FILES[face];
+  const { latin, cyrillic, size, system } = HAND_FACE_FILES[face];
   const languages = [
     ...LATIN_LANGUAGES,
     ...(cyrillic === undefined ? [] : CYRILLIC_LANGUAGES),
   ];
   return [
     ...TITLE_ROLES.flatMap((role) => [
-      faceCss(role, latin, LATIN, size[role]),
+      faceCss(role, latin, LATIN, size[role], system),
       ...(cyrillic === undefined
         ? []
-        : [faceCss(role, cyrillic, CYRILLIC, size[role])]),
+        : [faceCss(role, cyrillic, CYRILLIC, size[role], system)]),
     ]),
     // One by one: Chromium drops a whole rule over `:lang(en, es)`.
     `:root:is(${languages.map((language) => `:lang(${language})`).join(', ')}) { ${TITLE_ROLES.map(variableOf).join(' ')} }`,
