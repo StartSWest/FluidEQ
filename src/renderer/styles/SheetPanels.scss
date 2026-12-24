@@ -1,0 +1,98 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'framePanes' as *;
+@use 'sheet' as *;
+
+// THE ZONES THAT ARE PANELS (Ivan, 2026-12-24: "no quiero que todos los temas
+// quiten los paneles ... algunos temas necesitan mostrar los panels"): a piece
+// of the theme's material behind each (`WindowPanels.tsx`), under the theme's
+// drawing, in what `wornSheet.ts` writes as `--panel-<zone>-*`. The page's
+// three stand in the frame's pane and end in its rim, so a panel's edge never
+// runs beside the frame's.
+
+.window-panel {
+  position: absolute;
+  box-sizing: border-box;
+}
+
+.window-panels__page {
+  position: absolute;
+  overflow: hidden;
+  @include pane-corners;
+}
+
+// The piece stands in from its zone by its gap.
+.window-panel::before {
+  display: block;
+  height: 100%;
+  content: '';
+}
+
+@each $zone in (title, bar, list, centre, side, player) {
+  .window-panel[data-zone='#{$zone}'] {
+    padding: var(--panel-#{$zone}-gap);
+
+    &::before {
+      border-radius: var(--panel-#{$zone}-radius);
+      background: var(--panel-#{$zone}-tile), var(--panel-#{$zone}-ground);
+      box-shadow: var(--panel-#{$zone}-edge);
+    }
+  }
+}
+
+// The side pane's fills its frame's, corners and all.
+.window-panel[data-zone='side'] {
+  overflow: hidden;
+  @include pane-corners;
+}
+
+// And the two bars', where the theme makes panes of them: they end in its rim.
+:root[data-frame-header='pane'] .window-panel[data-zone='title'],
+:root[data-frame-bar='pane'] .window-panel[data-zone='player'] {
+  overflow: hidden;
+  @include pane-corners;
+
+  &::before {
+    box-shadow: none;
+  }
+}
+
+// What is written on each: the panel's words, or the sheet's where it lies on
+// that. A card's are its pane's where it brings none (`wornSheet.ts`).
+$written: (
+  'title': '.window-titlebar',
+  'centre': '.center-workspace',
+  'list': ':is(.studio-rail, .karaoke-playlist, .community__rail)',
+  'bar':
+    ':is(.dsp-studio__bar, .center-head, .studio-rail__head, .library-top, .gaming-lab__head, .mic-head__who, .remote-audio__bar, .video-browser__bar)',
+  'side': '.right-content__panel',
+  'card': '.sidebar-section',
+);
+
+@mixin words-of($zone) {
+  --text-primary: var(--panel-#{$zone}-text, var(--sheet-text));
+  --text-muted: var(--panel-#{$zone}-text-muted, var(--sheet-text-muted));
+  --text-faint: var(--panel-#{$zone}-text-faint, var(--sheet-text-faint));
+}
+
+@each $zone, $at in $written {
+  #{said($zone)} #{$at} {
+    @include words-of($zone);
+  }
+}
+
+#{$bar} {
+  @include words-of(player);
+}
+
+// A card scrolls with its pane, so it wears its panel itself.
+#{panel('card')} .sidebar-section {
+  border-color: transparent;
+  border-radius: var(--panel-card-radius);
+  background: var(--panel-card-tile), var(--panel-card-ground);
+  box-shadow: var(--panel-card-edge);
+}

@@ -6,6 +6,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import type { ILookPack } from '../../common/lookPack';
 import type { ISheetSkin, IThemeSheet } from '../../common/lookPackSheet';
+import {
+  PANEL_ZONES,
+  type ISheetPanel,
+  type TPanelZone,
+} from '../../common/lookPackSheetPanels';
+import type { ISheetTile } from '../../common/lookPackSheetParts';
 import { takePackPictures } from './packPictureUrls';
 
 /**
@@ -17,34 +23,88 @@ import { takePackPictures } from './packPictureUrls';
 
 const SHEET_ID = 'look-pack-theme-sheet';
 
-const skinLines = (
-  { ground, words, tile, line, mark, well, float, corner }: ISheetSkin,
-  pictures: Readonly<Record<string, string>>,
-): string =>
-  [
+type TPictures = Readonly<Record<string, string>>;
+
+const tileLayer = (tile: ISheetTile, pictures: TPictures): string =>
+  `url("${pictures[tile.picture]}") 0 0 / ${tile.width}px ${tile.height}px`;
+
+/**
+ * Where a panel that touches its neighbours ends: on the side they share, once
+ * and not by both. The page and the side pane end in the frame's own rim.
+ */
+const SHARED_EDGE: Record<TPanelZone, string | undefined> = {
+  title: '0 -1px 0',
+  bar: '0 -1px 0',
+  list: '-1px 0 0',
+  centre: undefined,
+  side: undefined,
+  card: '0 0 0 1px',
+  player: '0 1px 0',
+  float: undefined,
+};
+
+const edgeOf = (zone: TPanelZone, { edge, gap }: ISheetPanel): string => {
+  const at = gap ? '0 0 0 1px' : SHARED_EDGE[zone];
+  return edge && at ? `inset ${at} ${edge}` : 'none';
+};
+
+const panelLines = (
+  zone: TPanelZone,
+  panel: ISheetPanel,
+  { words, panels }: ISheetSkin,
+  pictures: TPictures,
+): string[][] => {
+  const written =
+    panel.words ?? (zone === 'card' ? panels?.side?.words : undefined) ?? words;
+  return [
+    ['ground', panel.ground],
+    [
+      'tile',
+      panel.tile
+        ? tileLayer(panel.tile, pictures)
+        : 'linear-gradient(transparent 0 0)',
+    ],
+    ['edge', edgeOf(zone, panel)],
+    ['radius', `${panel.radius ?? 0}px`],
+    ['gap', `${panel.gap ?? 0}px`],
+    ['text', written.text],
+    ['text-muted', written.muted],
+    ['text-faint', written.faint],
+  ].map(([name, value]) => [`panel-${zone}-${name}`, value]);
+};
+
+const skinLines = (skin: ISheetSkin, pictures: TPictures): string => {
+  const { ground, words, tile, line, mark, well, corner, panels = {} } = skin;
+  // What floats is one thing, said as an ink or as a whole panel.
+  const floats = panels.float ?? { ground: skin.float, tile };
+  return [
     ['ground', ground],
     ['text', words.text],
     ['text-muted', words.muted],
     ['text-faint', words.faint],
-    [
-      'tile',
-      tile
-        ? `url("${pictures[tile.picture]}") 0 0 / ${tile.width}px ${tile.height}px`
-        : 'none',
-    ],
+    ['tile', tile ? tileLayer(tile, pictures) : 'none'],
     ['line', line],
     ['mark', mark],
     ['well', well],
-    ['float', float],
+    ['float', floats.ground],
+    ['float-tile', floats.tile ? tileLayer(floats.tile, pictures) : 'none'],
     ['corner', corner ?? 'transparent'],
   ]
-    .map(([name, value]) => `--sheet-${name}: ${value};`)
+    .map(([name, value]) => [`sheet-${name}`, value])
+    .concat(
+      PANEL_ZONES.flatMap((zone) => {
+        const panel = panels[zone];
+        return panel ? panelLines(zone, panel, skin, pictures) : [];
+      }),
+    )
+    .map(([name, value]) => `--${name}: ${value};`)
     .join(' ');
+};
 
 /** The sheet's sides: a window whose ink it has no skin for wears none. */
 export const themeSheetCss = (
   { dark, light }: IThemeSheet,
-  pictures: Readonly<Record<string, string>>,
+  pictures: TPictures,
 ): string =>
   [
     dark &&
@@ -54,6 +114,30 @@ export const themeSheetCss = (
   ]
     .filter(Boolean)
     .join('\n');
+
+/** The zones that are panels, whichever window ink it is worn in. */
+export const panelsOfSheet = ({ dark, light }: IThemeSheet): TPanelZone[] =>
+  PANEL_ZONES.filter((zone) => (dark ?? light)?.panels?.[zone] !== undefined);
+
+const NO_PANELS: readonly TPanelZone[] = [];
+let panelled = NO_PANELS;
+const hearers = new Set<() => void>();
+
+/** The worn sheet's panels, for whoever lays them behind their zones. */
+export const wornPanels = (): readonly TPanelZone[] => panelled;
+export const subscribeToPanels = (heard: () => void) => {
+  hearers.add(heard);
+  return () => {
+    hearers.delete(heard);
+  };
+};
+
+const sayPanels = (zones: readonly TPanelZone[]) => {
+  if (zones.join() !== panelled.join()) {
+    panelled = zones;
+    hearers.forEach((heard) => heard());
+  }
+};
 
 let drawn: string | undefined;
 let release: (() => void) | undefined;
@@ -72,11 +156,14 @@ export default function drawThemeSheet(pack: ILookPack | undefined) {
   delete root.dataset.themeSheet;
   delete root.dataset.sheetSet;
   delete root.dataset.sheetSides;
+  delete root.dataset.sheetClear;
+  delete root.dataset.sheetSaid;
   let sheet = document.getElementById(SHEET_ID);
   if (!pack || !recipe) {
     sheet?.remove();
     release?.();
     release = undefined;
+    sayPanels(NO_PANELS);
     return;
   }
   if (!sheet) {
@@ -96,5 +183,12 @@ export default function drawThemeSheet(pack: ILookPack | undefined) {
   root.dataset.sheetSides = [recipe.dark && 'dark', recipe.light && 'light']
     .filter(Boolean)
     .join(' ');
+  // Which zones lie on it, and with those the ones that are panels: every one
+  // the window takes its own face from.
+  const { clear = [] } = recipe;
+  const panels = panelsOfSheet(recipe);
+  root.dataset.sheetClear = clear.join(' ');
+  root.dataset.sheetSaid = [...clear, ...panels].join(' ');
   root.dataset.themeSheet = pack.id;
+  sayPanels(panels);
 }

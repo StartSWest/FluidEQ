@@ -18,13 +18,29 @@ $sheet: ":root:not([data-window-mode='player']):is([data-sheet-sides~='dark']:no
 // bar that comes over it needs its face.
 $heavy: '#{$sheet}[data-theme-sheet][data-theme-sheet][data-theme-sheet]';
 $over: '#{$heavy}:not([data-app-full]) #root';
-// The same for what is in a page. Not over a scene behind the EQ column: the
-// bars and the bands there wear the glass their words are read on
-// (`scenePanels.ts`), which is made of the sheet's colours already.
-$over-page: '#{$heavy}:not([data-app-full], .is-scene-column) #root';
+// A ZONE THE SHEET SAYS ANYTHING OF (`lookPackSheetPanels.ts`) gives up the
+// face the window or the frame gave it: what is under it is drawn behind it,
+// the sheet itself or a panel. One it says nothing of keeps its own.
+@function said($zone) {
+  @return "#{$heavy}[data-sheet-said~='#{$zone}']:not([data-app-full]) #root";
+}
+// And one with nothing but the sheet under it.
+@function clear($zone) {
+  @return "#{$heavy}[data-sheet-clear~='#{$zone}']:not([data-app-full]) #root";
+}
+// And one that is a panel.
+@function panel($zone) {
+  @return "#{$heavy}[data-sheet-said~='#{$zone}']:not([data-sheet-clear~='#{$zone}'], [data-app-full]) #root";
+}
+// The same for what is in a page, which is said whole or not at all. Not over
+// a scene behind the EQ column: the bars and the bands there wear the glass
+// their words are read on (`scenePanels.ts`), which is made of the sheet's
+// colours already.
+$over-page: "#{$heavy}[data-sheet-said~='centre']:not([data-app-full], .is-scene-column) #root";
 // The transport bar stands beside the window's root, on the body: the sheet
 // under it is the root's, whose foot it covers.
-$bar: '#{$heavy}:not([data-app-full]) .now-playing-bar:not(.is-floating)';
+$bar: "#{$heavy}[data-sheet-said~='player']:not([data-app-full]) .now-playing-bar:not(.is-floating)";
+$bar-clear: "#{$heavy}[data-sheet-clear~='player']:not([data-app-full]) .now-playing-bar:not(.is-floating)";
 $full: '#{$heavy}[data-app-full]';
 
 @function line($share) {

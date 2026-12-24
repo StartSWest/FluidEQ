@@ -4,11 +4,26 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { HEX_COLOUR } from './lookPackColour';
 import { refuseSilently, type TLookRefuse } from './lookPackRefuse';
+import {
+  clearOf,
+  keepPanels,
+  panelsOf,
+  settleZones,
+  type TClearZone,
+  type TSheetPanels,
+} from './lookPackSheetPanels';
+import {
+  isRecord,
+  refuseUnknown,
+  solidOf,
+  tileOf,
+  type ISheetTile,
+} from './lookPackSheetParts';
 import {
   parseSideWords,
   WORD_CONTRAST,
+  WORD_SIDES,
   worstWordOn,
   type IWords,
   type TWordSide,
@@ -21,9 +36,10 @@ import {
  * took the third, "quiero que todo se cambie luzca asi de nice como la 3").
  *
  * One material runs under the title bar, the pages, the side panes and the
- * transport bar, where each had a face of its own, and the controls may be
- * drawn by a hand of the theme's (`set`). What each zone has drawn on it is
- * the theme's own piece (`renderer/shell/WindowDrawing.tsx`), not this recipe.
+ * transport bar, and each of them lies on it or is a panel of its own
+ * (`lookPackSheetPanels.ts`); the controls may be drawn by a hand of the
+ * theme's (`set`). What each zone has drawn on it is the theme's own piece
+ * (`renderer/shell/WindowDrawing.tsx`), not this recipe.
  *
  * A sheet brings its own words, and is refused with any that do not read on it:
  * one lighter than the panes it takes the place of needs its second inks
@@ -44,13 +60,6 @@ import {
 export const SHEET_SETS = ['draughtsman'] as const;
 export type TSheetSet = (typeof SHEET_SETS)[number];
 
-/** A quiet picture of the material, laid again and again over the ground. */
-export interface ISheetTile {
-  picture: string;
-  width: number;
-  height: number;
-}
-
 /** The sheet for one window ink. Every colour is a plain one. */
 export interface ISheetSkin {
   ground: string;
@@ -67,97 +76,22 @@ export interface ISheetSkin {
   float: string;
   /** A strip across each corner of what floats, as tape holds a drawing. */
   corner?: string;
+  /** The zones with a piece of the theme's material behind them. */
+  panels?: TSheetPanels;
 }
 
 export interface IThemeSheet {
   set?: TSheetSet;
+  /** The zones that lie on the sheet itself, with nothing of their own. */
+  clear?: TClearZone[];
   dark?: ISheetSkin;
   light?: ISheetSkin;
 }
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
-
-/** Every part this app does not know is one it would leave out unsaid. */
-const refuseUnknown = (
-  value: Record<string, unknown>,
-  known: readonly string[],
-  at: string,
-  refuse: TLookRefuse,
-) =>
-  Object.keys(value)
-    .filter((name) => !known.includes(name))
-    .forEach((name) => refuse({ at: `${at}.${name}`, wrong: 'not-known' }));
-
-/**
- * Opaque only: what lies under the whole window has nothing under it. One left
- * out is for whoever asked to say.
- */
-const solidOf = (
-  value: unknown,
-  at: string,
-  refuse: TLookRefuse,
-): string | undefined => {
-  if (value === undefined) {
-    return undefined;
-  }
-  if (
-    typeof value === 'string' &&
-    HEX_COLOUR.test(value) &&
-    value.length === 7
-  ) {
-    return value.toLowerCase();
-  }
-  refuse({ at, wrong: 'not-a-colour' });
-  return undefined;
-};
-
-/** The least and the most a tile's side may be, in the window's pixels. */
-const TILE_SIDE = [16, 1024] as const;
-
-const tileOf = (
-  value: unknown,
-  pictures: Record<string, string>,
-  at: string,
-  refuse: TLookRefuse,
-): ISheetTile | undefined => {
-  if (value === undefined) {
-    return undefined;
-  }
-  if (!isRecord(value)) {
-    refuse({ at, wrong: 'not-an-object' });
-    return undefined;
-  }
-  refuseUnknown(value, ['picture', 'width', 'height'], at, refuse);
-  const sideOf = (name: 'width' | 'height'): number | undefined => {
-    const side = value[name];
-    if (
-      typeof side === 'number' &&
-      side >= TILE_SIDE[0] &&
-      side <= TILE_SIDE[1]
-    ) {
-      return side;
-    }
-    refuse({ at: `${at}.${name}`, wrong: 'out-of-range', range: TILE_SIDE });
-    return undefined;
-  };
-  const { picture } = value;
-  const isThere =
-    typeof picture === 'string' &&
-    Object.prototype.hasOwnProperty.call(pictures, picture);
-  if (!isThere) {
-    refuse({ at: `${at}.picture`, wrong: 'no-such-picture' });
-  }
-  const width = sideOf('width');
-  const height = sideOf('height');
-  return !isThere || width === undefined || height === undefined
-    ? undefined
-    : { picture, width, height };
-};
-
 const skinOf = (
   value: unknown,
   side: TWordSide,
+  hasClear: boolean,
   pictures: Record<string, string>,
   at: string,
   refuse: TLookRefuse,
@@ -171,7 +105,17 @@ const skinOf = (
   }
   refuseUnknown(
     value,
-    ['ground', 'words', 'tile', 'line', 'mark', 'well', 'float', 'corner'],
+    [
+      'ground',
+      'words',
+      'tile',
+      'line',
+      'mark',
+      'well',
+      'float',
+      'corner',
+      'panels',
+    ],
     at,
     refuse,
   );
@@ -197,8 +141,9 @@ const skinOf = (
     refuse({ at, wrong: 'incomplete' });
     return undefined;
   }
+  // What shows between panels alone has nothing written on it.
   const [worst] = [
-    { on: 'ground', colour: ground },
+    ...(hasClear ? [{ on: 'ground', colour: ground }] : []),
     { on: 'well', colour: well },
     { on: 'float', colour: float },
   ]
@@ -211,6 +156,14 @@ const skinOf = (
     refuse({ at: `${at}.words`, wrong: 'words-unreadable', ...worst });
     return undefined;
   }
+  const panels = panelsOf(
+    value.panels,
+    side,
+    words,
+    pictures,
+    `${at}.panels`,
+    refuse,
+  );
   return {
     ground,
     words,
@@ -220,6 +173,7 @@ const skinOf = (
     float,
     ...(tile === undefined ? {} : { tile }),
     ...(corner === undefined ? {} : { corner }),
+    ...(Object.keys(panels).length === 0 ? {} : { panels }),
   };
 };
 
@@ -237,20 +191,38 @@ export const parseThemeSheet = (
     refuse({ at: AT, wrong: 'not-an-object' });
     return undefined;
   }
-  refuseUnknown(value, ['set', 'dark', 'light'], AT, refuse);
+  refuseUnknown(value, ['set', 'clear', 'dark', 'light'], AT, refuse);
   const set = SHEET_SETS.find((name) => name === value.set);
   if (value.set !== undefined && set === undefined) {
     refuse({ at: `${AT}.set`, wrong: 'not-known' });
   }
-  const dark = skinOf(value.dark, 'dark', pictures, `${AT}.dark`, refuse);
-  const light = skinOf(value.light, 'light', pictures, `${AT}.light`, refuse);
-  if (dark === undefined && light === undefined) {
+  const asked = clearOf(value.clear, `${AT}.clear`, refuse);
+  const skins = WORD_SIDES.flatMap((side) => {
+    const at = `${AT}.${side}`;
+    const hasClear = asked.length > 0;
+    const skin = skinOf(value[side], side, hasClear, pictures, at, refuse);
+    return skin === undefined ? [] : [{ side, at, skin }];
+  });
+  if (skins.length === 0) {
     refuse({ at: AT, wrong: 'incomplete' });
     return undefined;
   }
+  const { clear, panels } = settleZones(
+    asked,
+    skins.map(({ at, skin }) => ({ at, panels: skin.panels ?? {} })),
+    AT,
+    refuse,
+  );
   return {
     ...(set === undefined ? {} : { set }),
-    ...(dark === undefined ? {} : { dark }),
-    ...(light === undefined ? {} : { light }),
+    ...(clear.length === 0 ? {} : { clear }),
+    ...Object.fromEntries(
+      skins.map(({ side, skin: { panels: own, ...plain } }) => [
+        side,
+        panels.length === 0 || own === undefined
+          ? plain
+          : { ...plain, panels: keepPanels(own, panels) },
+      ]),
+    ),
   };
 };

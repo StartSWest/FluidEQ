@@ -100,6 +100,7 @@ describe('a theme’s sheet', () => {
     [
       'words that cannot be read on it',
       {
+        clear: ['title'],
         dark: DARK,
         light: { ...LIGHT, words: { ...LIGHT.words, faint: '#66748e' } },
       },
@@ -146,5 +147,120 @@ describe('a theme’s sheet', () => {
     expect(
       sheetOf({ dark: { ...plain, tile: { ...tile, picture: 'nowhere' } } }),
     ).toEqual({ dark: plain });
+  });
+});
+
+const PANEL = { ground: '#17233f' };
+const PAGE = { bar: PANEL, list: PANEL, centre: PANEL };
+const withPanels = (panels: unknown, more: object = {}) => ({
+  dark: { ...DARK, panels },
+  ...more,
+});
+
+describe('the zones of a theme’s sheet', () => {
+  it('lie on it or are panels, as they were written', () => {
+    const sheet = withPanels(
+      {
+        ...PAGE,
+        list: {
+          ground: '#17352a',
+          words: { text: '#ffffff', muted: '#f0f0f0', faint: '#e0e0e0' },
+          tile: DARK.tile,
+          edge: '#c8924a',
+          radius: 6,
+          gap: 3,
+        },
+        float: { ground: '#101a30' },
+      },
+      { clear: ['title', 'card', 'column'] },
+    );
+    expect(sheetOf(sheet)).toEqual(sheet);
+    expect(refusalsOf(sheet)).toEqual([]);
+  });
+
+  it('keep what the window gives them where nothing is said', () => {
+    expect(sheetOf({ dark: DARK })).toEqual({ dark: DARK });
+  });
+
+  it('need no words on what shows between panels alone', () => {
+    const wall = { ...DARK, ground: '#c0c0c0' };
+    expect(refusalsOf({ dark: { ...wall, panels: PAGE } })).toEqual([]);
+    expect(
+      refusalsOf({ clear: ['title'], dark: { ...wall, panels: PAGE } }),
+    ).toEqual([
+      'theme.sheet.dark.words words-unreadable',
+      'theme.sheet incomplete',
+    ]);
+  });
+
+  it.each([
+    [
+      'a zone the window has not',
+      withPanels({ ...PAGE, cellar: PANEL }),
+      ['theme.sheet.dark.panels.cellar not-known'],
+    ],
+    [
+      'a zone that cannot be clear',
+      { clear: ['float'], dark: DARK },
+      ['theme.sheet.clear.float not-known'],
+    ],
+    [
+      'a list of clear zones that is not one',
+      { clear: 'title', dark: DARK },
+      ['theme.sheet.clear not-an-object'],
+    ],
+    [
+      'a zone said both ways',
+      withPanels({ title: PANEL }, { clear: ['title'] }),
+      ['theme.sheet.dark.panels.title not-a-choice'],
+    ],
+    [
+      'a page said in part',
+      withPanels({ bar: PANEL, list: PANEL }),
+      ['theme.sheet.centre incomplete'],
+    ],
+    [
+      'a panel one window ink has not got',
+      { dark: { ...DARK, panels: { title: PANEL } }, light: LIGHT },
+      ['theme.sheet.light.panels.title incomplete'],
+    ],
+    [
+      'a panel of no material',
+      withPanels({ title: { edge: '#c8924a' } }),
+      ['theme.sheet.dark.panels.title incomplete'],
+    ],
+    [
+      'a panel its words do not read on',
+      withPanels({ title: { ground: '#9aa7c0' } }),
+      ['theme.sheet.dark.panels.title.words words-unreadable'],
+    ],
+    [
+      'a gap no zone has room for',
+      withPanels({ title: { ...PANEL, gap: 40 } }),
+      ['theme.sheet.dark.panels.title.gap out-of-range'],
+    ],
+    [
+      'words of its own on what floats',
+      withPanels({ float: { ...PANEL, words: DARK.words } }),
+      ['theme.sheet.dark.panels.float.words not-known'],
+    ],
+  ])('says %s', (_name, sheet, said) => {
+    expect(refusalsOf(sheet)).toEqual(said);
+  });
+
+  it('leaves the page to its frame whole where one part of it is missing', () => {
+    expect(
+      sheetOf(withPanels({ title: PANEL, bar: PANEL }, { clear: ['list'] })),
+    ).toEqual({ dark: { ...DARK, panels: { title: PANEL } } });
+  });
+
+  it('writes a card in its pane’s words where it brings none', () => {
+    const cream = { text: '#fff6e6', muted: '#f3dfc2', faint: '#e2c8a4' };
+    const card = { ground: '#5a5f45' };
+    // The sheet's own faint ink reads on that ground, and a cream one does not.
+    expect(refusalsOf(withPanels({ side: PANEL, card }))).toEqual([]);
+    expect(
+      refusalsOf(withPanels({ side: { ...PANEL, words: cream }, card })),
+    ).toEqual(['theme.sheet.dark.panels.card.words words-unreadable']);
   });
 });

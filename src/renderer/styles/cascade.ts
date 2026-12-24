@@ -380,6 +380,7 @@ import './GraphEqDevice.scss';
 // The whole window on a theme's sheet, over every face the sheets above gave
 // the bars and the panes, and the controls in its line: after all of them.
 import './ThemeSheet.scss';
+import './SheetPanels.scss';
 import './SheetDraughtsman.scss';
 import './WindowDrawing.scss';
 // After the window's own sheets: the tooltip layer is installed by

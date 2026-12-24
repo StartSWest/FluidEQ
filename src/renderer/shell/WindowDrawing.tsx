@@ -4,7 +4,7 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import DevicePanel from '../device/DevicePanel';
 import { startDevice, type IDeviceClient } from '../device/deviceClient';
@@ -12,16 +12,18 @@ import type { IDeviceFit } from '../device/deviceFit';
 import type { IDevicePiece } from '../device/devicePiece';
 import startFrontColumnReader from '../device/readers/frontColumn';
 import { COMING, leaveDevice, useWornDevice } from '../device/wornDevices';
+import { subscribeToPanels, wornPanels } from '../store/wornSheet';
 import { useTranslation } from '../utils/I18nContext';
 import { FrontReadings, useFrontSound } from './frontSound';
+import type { IPlace } from './windowGeometry';
 import {
   LIST_DRAWING,
   watchWindow,
   type IListPlaces,
-  type IPlace,
   type IWindowPlaces,
   type IWindowReading,
 } from './windowPlaces';
+import WindowPanels from './WindowPanels';
 import '../styles/WindowDrawing.scss';
 
 /**
@@ -30,6 +32,9 @@ import '../styles/WindowDrawing.scss';
  * todo se cambie luzca así de nice"): drawn by the worn theme's own pieces as
  * its column and its pages are, from where the window's things really stand
  * (`windowPlaces.ts`).
+ *
+ * Under them all, the panels of a theme whose zones are pieces of their own
+ * (`WindowPanels.tsx`).
  *
  * Three of them. One sheet behind the whole window, and a strip inside the
  * list of filters that scrolls with it: both drawn again only when something
@@ -185,7 +190,8 @@ const WindowDrawing = () => {
   const sheet = useWindowPiece(WINDOW_PIECE);
   const chain = useWindowPiece(LIST_PIECE);
   const output = useWindowPiece(OUTPUT_PIECE);
-  const isWorn = Boolean(sheet ?? chain ?? output);
+  const panels = useSyncExternalStore(subscribeToPanels, wornPanels);
+  const isWorn = Boolean(sheet ?? chain ?? output) || panels.length > 0;
   const [reading, setReading] = useState<IWindowReading>();
 
   useEffect(() => {
@@ -209,6 +215,7 @@ const WindowDrawing = () => {
   const { places, list } = reading ?? {};
   return (
     <div className="window-drawing" aria-hidden="true">
+      {places && <WindowPanels zones={panels} places={places} />}
       {sheet && places && (
         <StillDrawing
           piece={sheet}

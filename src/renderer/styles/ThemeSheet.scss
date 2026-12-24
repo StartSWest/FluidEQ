@@ -15,8 +15,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
 //
 // A theme that brings a sheet (`lookPackSheet.ts`, written by `wornSheet.ts`)
 // has one material under the title bar, the pages, the side panes and the
-// transport bar, and nothing here says how a control is drawn: that is the
-// theme's frame's, or the hand's the sheet names (`SheetDraughtsman.scss`).
+// transport bar. Each of them lies on it, is a panel (`SheetPanels.scss`) or,
+// where the theme says nothing of it, stays as its frame has it. Nothing here
+// says how a control is drawn: that is the frame's, or the hand's the sheet
+// names (`SheetDraughtsman.scss`).
 // What is drawn on the sheet in each zone is the theme's piece
 // (`WindowDrawing.tsx`), on one canvas behind all of this.
 //
@@ -59,8 +61,14 @@ SPDX-License-Identifier: GPL-3.0-or-later
   --text-muted: var(--sheet-text-muted) !important;
   --text-faint: var(--sheet-text-faint) !important;
 
+  // The pages' quiet inks are shares of the first one (`_libraryTokens.scss`),
+  // weighed on the window's own floor: on a sheet they take what they take on
+  // a theme's ground (`ThemeFrame.scss`), or stand at 3.4:1.
+  --studio-t2-share: 92%;
+  --studio-t3-share: 76%;
+
   // What floats is a sheet of its own.
-  --float-ground: var(--sheet-tile), var(--sheet-float);
+  --float-ground: var(--sheet-float-tile), var(--sheet-float);
   --float-face: var(--float-ground);
 }
 
@@ -83,34 +91,42 @@ SPDX-License-Identifier: GPL-3.0-or-later
       radial-gradient(40% 60% at 0% 100%, rgb(0 0 0 / 12%), transparent 70%),
       var(--sheet-tile), var(--sheet-ground);
   }
+}
 
-  :is(
-    .window-titlebar,
-    .studio-rail__head,
-    .sound-chat-column,
-    .right-content__panel
-  ) {
-    background: none;
-  }
+// A zone the sheet says anything of has no face of its own, nor the plate a
+// frame lays under it.
+#{said('title')} .window-titlebar,
+#{said('title')} .window-titlebar::before,
+#{said('side')} .right-content__panel,
+#{said('side')} .right-content__panel::before,
+#{clear('column')} .app-workspace::before,
+#{said('centre')} :is(.studio-rail__head, .sound-chat-column) {
+  background: none;
+}
 
-  // The plates a frame lays under a zone, where the theme has one.
-  :is(.app-workspace, .right-content__panel)::before {
-    background: none;
-  }
+// With nothing but the sheet under it, a zone has no rim either: the lines
+// between the zones are the thin one, and one only.
+#{said('title')} .window-titlebar {
+  box-shadow: none;
+}
 
-  .window-titlebar {
-    box-shadow: inset 0 -1px 0 var(--sheet-line-2);
-  }
+#{clear('title')} .window-titlebar {
+  box-shadow: inset 0 -1px 0 var(--sheet-line-2);
 
-  // The lines between the zones: the thin one, and one only.
-  .right-content__panel::before {
+  &::before {
     border-color: transparent;
-    box-shadow: inset 1px 0 0 var(--sheet-line-3);
+    box-shadow: none;
   }
+}
 
-  :is(.center-workspace, .app-workspace)::after {
-    border-color: transparent;
-  }
+#{clear('side')} .right-content__panel::before {
+  border-color: transparent;
+  box-shadow: inset 1px 0 0 var(--sheet-line-3);
+}
+
+#{clear('centre')} .center-workspace::after,
+#{clear('column')} .app-workspace::after {
+  border-color: transparent;
 }
 
 #{$over-page} {
@@ -156,25 +172,39 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 #{$bar} {
   background: none;
-  box-shadow: inset 0 1px 0 var(--sheet-line-2);
+  box-shadow: none;
 
+  &::before,
   .now-playing-bar__track {
     background: none;
   }
 }
 
-// A page that fills the screen has a picture under these two: there they
-// bring the sheet with them. The root twice, as the frame names it there.
-#{$full} {
-  #root#root > .window-titlebar,
-  .now-playing-bar {
-    background: var(--sheet-tile), var(--sheet-ground);
+#{$bar-clear} {
+  box-shadow: inset 0 1px 0 var(--sheet-line-2);
+
+  &::before {
+    border-color: transparent;
+    box-shadow: none;
   }
+}
+
+// A page that fills the screen has a picture under these two: there they
+// bring what is under them. The root twice, as the frame names it there.
+#{$full}[data-sheet-said~='title'] #root#root > .window-titlebar {
+  background:
+    var(--panel-title-tile, var(--sheet-tile)),
+    var(--panel-title-ground, var(--sheet-ground));
+}
+
+#{$full}[data-sheet-said~='player'] .now-playing-bar {
+  background:
+    var(--panel-player-tile, var(--sheet-tile)),
+    var(--panel-player-ground, var(--sheet-ground));
 }
 
 // *** Where we are, and what is chosen *************************************
 #{$sheet} {
-  .workspace-tabs__pill,
   .workspace-tab-group::after,
   .workspace-tab-group__bar,
   :is(.eq-layer-tabs__tab, .eq-mode-card__group)[aria-selected='true']::after {
@@ -197,21 +227,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
 }
 
 #{$over} {
-  :is(.default-badge, .preset-attached) {
-    background: none;
-  }
-
   // On a sheet lighter than the panes it takes the place of, the words that
   // are shares of the first ink sink with the ground (6:1 and under on
   // Blueprint): here they are the quiet ink whole.
   :is(
     .library-top__view:not(.is-active),
-    .library-pane__tab:not(.is-active),
-    .library-rail__count,
-    .library-up-next__artist,
-    .library-up-next__count,
     .library-list__sort-label,
-    .library-list__format,
     .library-artist-link,
     .library-status__part,
     .eq-tool-group__caption,
@@ -226,8 +247,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 }
 
 // *** The side pane's cards, the Library's table ***************************
-#{$over} {
-  // A title on a line, and no box round what is under it.
+// A title on a line, and no box round what is under it.
+#{clear('card')} {
   .sidebar-section {
     border-color: transparent;
     background: none;
@@ -236,7 +257,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
   .sidebar-section__header {
     box-shadow: inset 0 -1px 0 var(--sheet-line-2);
   }
+}
 
+#{$over} {
   .library-list__header {
     box-shadow: inset 0 -1px 0 var(--sheet-line-2);
   }
@@ -294,6 +317,19 @@ SPDX-License-Identifier: GPL-3.0-or-later
   }
 }
 
+// The volume's line and its hand, whose place the drawing is told; the focus
+// ring stays the window's. Only where the bar has nothing of its own between
+// the two, or the drawing is under its face and there would be neither.
+#{$heavy}[data-window-drawn~='volume'][data-sheet-said~='player']
+  .now-playing-bar__volume-slider {
+  &::-webkit-slider-runnable-track,
+  &::-webkit-slider-thumb {
+    border-color: transparent;
+    background: none;
+    box-shadow: none;
+  }
+}
+
 // A ring round Play is drawn under it, whoever drew the key.
 #{$heavy}[data-window-drawn~='play'] .now-playing-bar__play {
   box-shadow: inset 0 0 0 1px var(--sheet-line-3);
@@ -303,22 +339,30 @@ SPDX-License-Identifier: GPL-3.0-or-later
 //
 // The rail that opens from its glyphs, the side pane and the queue on a narrow
 // window: each has the page behind it, so each brings its own ground.
-@mixin over-the-page {
-  background: var(--sheet-tile), var(--sheet-float);
+@mixin over-the-page($zone) {
+  background:
+    var(--panel-#{$zone}-tile, var(--sheet-float-tile)),
+    var(--panel-#{$zone}-ground, var(--sheet-float));
 }
 
-#{$over} {
+#{said('side')} .right-content.is-open > .right-content__panel {
+  @include over-the-page(side);
+}
+
+#{said('centre')} {
   .studio-rail-slot.is-folded > .studio-rail:is(:hover, :has(:focus-visible)),
-  :has(.studio-rail__pin:hover) > .studio-rail-slot.is-folded > .studio-rail,
-  .right-content.is-open > .right-content__panel,
+  :has(.studio-rail__pin:hover) > .studio-rail-slot.is-folded > .studio-rail {
+    @include over-the-page(list);
+  }
+
   .library-workspace.has-up-next-floating .library-up-next {
-    @include over-the-page;
+    @include over-the-page(centre);
   }
 
   @container studio-page (max-width: #{$bp-lg}) {
     .studio-rail-slot:not(.is-fixed)
       > .studio-rail:is(:hover, :has(:focus-visible)) {
-      @include over-the-page;
+      @include over-the-page(list);
     }
   }
 

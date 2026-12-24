@@ -196,6 +196,11 @@ $set-over: "#{$heavy}[data-sheet-set='draughtsman']:not([data-app-full]) #root";
     border-radius: 0;
   }
 
+  // A stamp is an outline and its word.
+  :is(.default-badge, .preset-attached) {
+    background: none;
+  }
+
   .preset-list-item.selected {
     border-color: var(--sheet-line);
     background: var(--sheet-wash);
@@ -319,6 +324,12 @@ $set-over: "#{$heavy}[data-sheet-set='draughtsman']:not([data-app-full]) #root";
 }
 
 #{$set} {
+  // A frame's own keys light the place we are in as their material does; here
+  // it is a line in the pencil.
+  .workspace-tabs__pill {
+    background: var(--sheet-mark);
+  }
+
   // WHERE WE ARE: the cursor on the scale drawn along the title bar's foot. It
   // hangs from the window's own line, so it slides with it from one place to
   // the next.

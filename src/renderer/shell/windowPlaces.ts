@@ -13,12 +13,17 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * something has changed: each reading lays the window out.
  */
 
-export interface IPlace {
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-}
+import {
+  freeOf,
+  isPlace,
+  paneIn,
+  partPage,
+  placeIn,
+  placeOf,
+  round,
+  type IPlace,
+  type TZonePlaces,
+} from './windowGeometry';
 
 export interface IWindowPlaces {
   size: { W: number; H: number };
@@ -41,10 +46,13 @@ export interface IWindowPlaces {
   cover?: IPlace;
   play?: IPlace;
   seek?: IPlace;
-  /** The box the song's wave stands in, over that line. */
+  /** The box the song's wave stands in, over that line, while it has one. */
   wave?: IPlace;
   /** How long the song is, for the line it is measured along. */
   seconds?: number;
+  /** The volume's own line, and how far up it is, nought to one. */
+  volume?: IPlace;
+  loud?: number;
   /** The microphone the Karaoke page has a photograph of. */
   microphone?: IPlace;
   /** What a page with nothing in it yet says, in its middle. */
@@ -53,6 +61,10 @@ export interface IWindowPlaces {
   free?: IPlace;
   /** The response graph, when it is shown over the bands. */
   graph?: IPlace;
+  /** The page's own pane, whole. */
+  pageBox?: IPlace;
+  /** What every zone fills, edge to edge: where its panel is. */
+  zones: TZonePlaces;
 }
 
 /** A row of a page's list of filters, and whether what it names is on. */
@@ -82,6 +94,8 @@ const MARKS = {
   bar: ':is(.dsp-studio__bar, .center-head, .library-main, .mic-page__main, .gaming-lab__main, .remote-audio__bar, .video-browser__bar)',
   row: '.dsp-rail-row',
   centre: '.center-workspace',
+  // What a page has down its side, on every page that has it.
+  list: ':is(.studio-rail-slot, .karaoke-playlist, .community__rail)',
   // Opened over the page it stands on a ground of its own.
   pane: '.right-content.is-shown:not(.is-open) > .right-content__panel',
   card: '.right-content.is-shown .sidebar-section',
@@ -91,6 +105,8 @@ const MARKS = {
   play: '.now-playing-bar__play',
   seek: '.now-playing-bar__seek',
   wave: '.now-playing-bar .seek-wave',
+  // Share Audio has sliders of the same make, and its page comes first.
+  volume: '.now-playing-bar .now-playing-bar__volume-slider',
   microphone: '.karaoke-workspace__microphone-art',
   empty: '.mic-empty',
   // Pages that are a column of parts, one under another.
@@ -99,8 +115,17 @@ const MARKS = {
   graph: '.graph-plot',
 } as const;
 
-/** The pages whose bar is a band across the head of the page, drawn by it. */
+/**
+ * With a wave in it: a video or a song not measured yet has the bare line in
+ * the middle of the same box, and a scale at the box's foot stood 20px off it.
+ */
+const WAVE_DRAWN = '.now-playing-bar .seek-wave.is-drawn';
+
+/** The pages with no bar of their own: a row of keys at the head of each part. */
 const BANDED = '.library-main, .mic-page__main, .gaming-lab__main';
+
+/** The head of the list beside them, which is as tall as that row. */
+const LIST_HEAD = '.studio-rail__head';
 
 /** The boxes a list of filters scrolls in. */
 const LISTS = '.studio-rail__body, .gaming-rail';
@@ -114,28 +139,17 @@ const BESIDE_THE_ROWS = 10;
 /** The room a list's drawing has to end in, under its last row. */
 const UNDER_THE_LAST = 24;
 
-const round = (value: number) => Math.round(value * 2) / 2;
-
-const placeOf = (element: Element | null | undefined): IPlace | undefined => {
-  const box = element?.getBoundingClientRect();
-  return !box || box.width < 1 || box.height < 1
-    ? undefined
-    : {
-        x: round(box.x),
-        y: round(box.y),
-        w: round(box.width),
-        h: round(box.height),
-      };
-};
-
-/** A page's bar, down to its line, however many rows of keys stand on it. */
+/**
+ * A page's bar, down to its line, however many rows of keys stand on it. Off
+ * the head of its list: only a theme with a frame draws the band behind it.
+ */
 const barOf = (bar: Element | null): IPlace | undefined => {
   const place = placeOf(bar);
   if (!bar || !place || !bar.matches(BANDED)) {
     return place;
   }
-  const band = Number.parseFloat(getComputedStyle(bar, '::before').height);
-  return Number.isFinite(band) ? { ...place, h: round(band) } : undefined;
+  const head = placeOf(bar.parentElement?.querySelector(LIST_HEAD));
+  return head && { ...place, h: round(head.y + head.h - place.y) };
 };
 
 /** The seek line is a range in milliseconds (`NowPlayingBar`). */
@@ -143,6 +157,12 @@ const secondsOf = (seek: Element | null): number | undefined => {
   const most = seek instanceof HTMLInputElement ? Number(seek.max) : Number.NaN;
   return most > 0 ? Math.round(most / 1000) : undefined;
 };
+
+/** The volume's is one from nothing to all of it. */
+const loudOf = (slider: Element | null): number | undefined =>
+  slider instanceof HTMLInputElement && Number(slider.max) > 0
+    ? Math.round((100 * Number(slider.value)) / Number(slider.max)) / 100
+    : undefined;
 
 const every = (mark: string) => [...document.querySelectorAll(mark)];
 /**
@@ -168,69 +188,6 @@ const spareOf = (
   return until - under < 1
     ? undefined
     : { x: pane.x, y: round(under), w: pane.w, h: round(until - under) };
-};
-
-/**
- * Where an element is laid out, from the page's corner: where it comes to rest,
- * whatever moves it now. A page's rows and parts rise into place as it opens,
- * and read by what is seen of them they were drawn for 8px too low, with
- * nothing to say so once they had risen.
- */
-const laidOut = (element: HTMLElement): { x: number; y: number } => {
-  let x = 0;
-  let y = 0;
-  let at: Element | null = element;
-  while (at instanceof HTMLElement) {
-    x += at.offsetLeft + (at === element ? 0 : at.clientLeft);
-    y += at.offsetTop + (at === element ? 0 : at.clientTop);
-    at = at.offsetParent;
-  }
-  return { x, y };
-};
-
-/** An element's place in a box, from the corner of what the box holds. */
-const placeIn = (box: HTMLElement) => {
-  const corner = laidOut(box);
-  return (element: Element): IPlace | undefined => {
-    if (!(element instanceof HTMLElement) || element.offsetHeight < 1) {
-      return undefined;
-    }
-    const { x, y } = laidOut(element);
-    return {
-      x: x - corner.x - box.clientLeft,
-      y: y - corner.y - box.clientTop,
-      w: element.offsetWidth,
-      h: element.offsetHeight,
-    };
-  };
-};
-
-const isPlace = (place: IPlace | undefined): place is IPlace =>
-  place !== undefined;
-
-/** Where the parts of a page's column stand furthest apart. */
-const freeOf = (column: Element | null): IPlace | undefined => {
-  const whole = placeOf(column);
-  // One that scrolls has no room of its own: what is drawn would lie under
-  // its words.
-  if (
-    !(column instanceof HTMLElement) ||
-    !whole ||
-    column.scrollHeight > column.clientHeight + 1
-  ) {
-    return undefined;
-  }
-  const parts = [...column.children]
-    .map(placeIn(column))
-    .filter(isPlace)
-    .sort((a, b) => a.y - b.y);
-  return parts.reduce<IPlace | undefined>((most, part, index) => {
-    const under = part.y + part.h;
-    const h = (parts[index + 1]?.y ?? whole.h) - under;
-    return h > (most?.h ?? 0)
-      ? { x: whole.x, y: whole.y + under, w: whole.w, h }
-      : most;
-  }, undefined);
 };
 
 const isLightWindow = () =>
@@ -282,6 +239,9 @@ const readList = (): IWindowReading['list'] => {
 const readWindow = (): IWindowReading => {
   const pane = placeOf(one(MARKS.pane));
   const seek = one(MARKS.seek);
+  const volume = one(MARKS.volume);
+  const bar = barOf(one(MARKS.bar));
+  const pageBox = paneIn(one(MARKS.centre), '::after');
   return {
     places: {
       size: { W: window.innerWidth, H: window.innerHeight },
@@ -290,7 +250,7 @@ const readWindow = (): IWindowReading => {
       isLight: isLightWindow(),
       title: placeOf(one(MARKS.title)),
       mark: placeOf(one(MARKS.mark)),
-      bar: barOf(one(MARKS.bar)),
+      bar,
       centre: placeOf(one(MARKS.centre)),
       pane,
       spare: spareOf(pane, placeOf(one(MARKS.paneFoot))),
@@ -298,12 +258,22 @@ const readWindow = (): IWindowReading => {
       cover: placeOf(one(MARKS.cover)),
       play: placeOf(one(MARKS.play)),
       seek: placeOf(seek),
-      wave: placeOf(one(MARKS.wave)),
+      wave: placeOf(one(WAVE_DRAWN)),
       seconds: secondsOf(seek),
+      volume: placeOf(volume),
+      loud: loudOf(volume),
       microphone: placeOf(one(MARKS.microphone)),
       empty: placeOf(one(MARKS.empty)),
       free: freeOf(one(MARKS.column)),
       graph: placeOf(one(MARKS.graph)),
+      pageBox,
+      zones: {
+        // A theme may make panes of these two as well (`ThemeRails.scss`).
+        title: paneIn(one(MARKS.title), '::before'),
+        ...(pageBox && partPage(pageBox, bar, placeOf(one(MARKS.list)))),
+        side: paneIn(one(MARKS.pane), '::before'),
+        player: paneIn(one(MARKS.foot), '::before'),
+      },
     },
     list: readList(),
   };
@@ -347,7 +317,13 @@ export const watchWindow = (
         sizes.observe(element);
         // A row says by its class that it was switched, whoever did it: a
         // hand, a preset, another window.
-        marks.observe(element, { attributeFilter: ['class'] });
+        // The volume says how far up it is by its style, and so does the
+        // song's line how far it has gone, which is nobody's business here.
+        marks.observe(element, {
+          attributeFilter: element.matches(MARKS.volume)
+            ? ['class', 'style']
+            : ['class'],
+        });
         seen.add(element);
       }
     });
