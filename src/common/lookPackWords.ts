@@ -90,15 +90,15 @@ const isOnSide = (words: IWords, side: TWordSide): boolean =>
   );
 
 /** One side's three inks, all of them or none: a mix of a theme's and the window's reads as a mistake. */
-const parseSide = (
+export const parseSideWords = (
   value: unknown,
   side: TWordSide,
+  at: string,
   refuse: TLookRefuse,
 ): IWords | undefined => {
   if (value === undefined) {
     return undefined;
   }
-  const at = `theme.words.${side}`;
   if (!isRecord(value)) {
     refuse({ at, wrong: 'not-an-object' });
     return undefined;
@@ -137,7 +137,12 @@ export const parseThemeWords = (
   }
   const words: TThemeWords = {};
   WORD_SIDES.forEach((side) => {
-    const read = parseSide(value[side], side, refuse);
+    const read = parseSideWords(
+      value[side],
+      side,
+      `theme.words.${side}`,
+      refuse,
+    );
     if (read !== undefined) {
       words[side] = read;
     }

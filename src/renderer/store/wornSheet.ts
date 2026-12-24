@@ -18,11 +18,14 @@ import { takePackPictures } from './packPictureUrls';
 const SHEET_ID = 'look-pack-theme-sheet';
 
 const skinLines = (
-  { ground, tile, line, mark, well, float, corner }: ISheetSkin,
+  { ground, words, tile, line, mark, well, float, corner }: ISheetSkin,
   pictures: Readonly<Record<string, string>>,
 ): string =>
   [
     ['ground', ground],
+    ['text', words.text],
+    ['text-muted', words.muted],
+    ['text-faint', words.faint],
     [
       'tile',
       tile

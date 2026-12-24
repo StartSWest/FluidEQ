@@ -6,6 +6,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import { HEX_COLOUR } from './lookPackColour';
 import { refuseSilently, type TLookRefuse } from './lookPackRefuse';
+import {
+  parseSideWords,
+  WORD_CONTRAST,
+  worstWordOn,
+  type IWords,
+  type TWordSide,
+} from './lookPackWords';
 
 /**
  * THE WHOLE WINDOW ON THE THEME'S OWN SHEET (Ivan, 2026-12-24, over
@@ -18,9 +25,11 @@ import { refuseSilently, type TLookRefuse } from './lookPackRefuse';
  * drawn by a hand of the theme's (`set`). What each zone has drawn on it is
  * the theme's own piece (`renderer/shell/WindowDrawing.tsx`), not this recipe.
  *
- * The words are `theme.words`: a sheet lighter than the panes it takes the
- * place of needs its second inks raised with it (measured on Blueprint: 10:1
- * fell to 4.6:1 without).
+ * A sheet brings its own words, and is refused with any that do not read on it:
+ * one lighter than the panes it takes the place of needs its second inks
+ * raised with it (measured on Blueprint: 10:1 fell to 4.6:1 without). They are
+ * the sheet's and not `theme.words`, which are written on the theme's other
+ * grounds too, the compact player's among them.
  *
  * An app that predates it drops the field and draws the theme as before.
  */
@@ -45,6 +54,8 @@ export interface ISheetTile {
 /** The sheet for one window ink. Every colour is a plain one. */
 export interface ISheetSkin {
   ground: string;
+  /** The three inks written on it, on its wells and on what floats. */
+  words: IWords;
   tile?: ISheetTile;
   /** What is drawn: edges, rules, ticks. Its weaker lines are shares of it. */
   line: string;
@@ -67,38 +78,86 @@ export interface IThemeSheet {
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
-/** Opaque only: what lies under the whole window has nothing under it. */
-const solid = (value: unknown): string | undefined =>
-  typeof value === 'string' && HEX_COLOUR.test(value) && value.length === 7
-    ? value.toLowerCase()
-    : undefined;
+/** Every part this app does not know is one it would leave out unsaid. */
+const refuseUnknown = (
+  value: Record<string, unknown>,
+  known: readonly string[],
+  at: string,
+  refuse: TLookRefuse,
+) =>
+  Object.keys(value)
+    .filter((name) => !known.includes(name))
+    .forEach((name) => refuse({ at: `${at}.${name}`, wrong: 'not-known' }));
 
-const TILE_LEAST = 16;
-const TILE_MOST = 1024;
+/**
+ * Opaque only: what lies under the whole window has nothing under it. One left
+ * out is for whoever asked to say.
+ */
+const solidOf = (
+  value: unknown,
+  at: string,
+  refuse: TLookRefuse,
+): string | undefined => {
+  if (value === undefined) {
+    return undefined;
+  }
+  if (
+    typeof value === 'string' &&
+    HEX_COLOUR.test(value) &&
+    value.length === 7
+  ) {
+    return value.toLowerCase();
+  }
+  refuse({ at, wrong: 'not-a-colour' });
+  return undefined;
+};
+
+/** The least and the most a tile's side may be, in the window's pixels. */
+const TILE_SIDE = [16, 1024] as const;
 
 const tileOf = (
   value: unknown,
   pictures: Record<string, string>,
+  at: string,
+  refuse: TLookRefuse,
 ): ISheetTile | undefined => {
-  if (
-    !isRecord(value) ||
-    typeof value.picture !== 'string' ||
-    !Object.prototype.hasOwnProperty.call(pictures, value.picture)
-  ) {
+  if (value === undefined) {
     return undefined;
   }
-  const [width, height] = [value.width, value.height].map((side) =>
-    typeof side === 'number' && side >= TILE_LEAST && side <= TILE_MOST
-      ? side
-      : undefined,
-  );
-  return width === undefined || height === undefined
+  if (!isRecord(value)) {
+    refuse({ at, wrong: 'not-an-object' });
+    return undefined;
+  }
+  refuseUnknown(value, ['picture', 'width', 'height'], at, refuse);
+  const sideOf = (name: 'width' | 'height'): number | undefined => {
+    const side = value[name];
+    if (
+      typeof side === 'number' &&
+      side >= TILE_SIDE[0] &&
+      side <= TILE_SIDE[1]
+    ) {
+      return side;
+    }
+    refuse({ at: `${at}.${name}`, wrong: 'out-of-range', range: TILE_SIDE });
+    return undefined;
+  };
+  const { picture } = value;
+  const isThere =
+    typeof picture === 'string' &&
+    Object.prototype.hasOwnProperty.call(pictures, picture);
+  if (!isThere) {
+    refuse({ at: `${at}.picture`, wrong: 'no-such-picture' });
+  }
+  const width = sideOf('width');
+  const height = sideOf('height');
+  return !isThere || width === undefined || height === undefined
     ? undefined
-    : { picture: value.picture, width, height };
+    : { picture, width, height };
 };
 
 const skinOf = (
   value: unknown,
+  side: TWordSide,
   pictures: Record<string, string>,
   at: string,
   refuse: TLookRefuse,
@@ -110,15 +169,26 @@ const skinOf = (
     refuse({ at, wrong: 'not-an-object' });
     return undefined;
   }
-  const ground = solid(value.ground);
-  const line = solid(value.line);
-  const mark = solid(value.mark);
-  const well = solid(value.well);
-  const float = solid(value.float);
-  // All of them or none: a line made for a dark sheet on a light one that
-  // lost its ground would leave every control undrawn.
+  refuseUnknown(
+    value,
+    ['ground', 'words', 'tile', 'line', 'mark', 'well', 'float', 'corner'],
+    at,
+    refuse,
+  );
+  const inkOf = (name: string) => solidOf(value[name], `${at}.${name}`, refuse);
+  const ground = inkOf('ground');
+  const line = inkOf('line');
+  const mark = inkOf('mark');
+  const well = inkOf('well');
+  const float = inkOf('float');
+  const corner = inkOf('corner');
+  const tile = tileOf(value.tile, pictures, `${at}.tile`, refuse);
+  const words = parseSideWords(value.words, side, `${at}.words`, refuse);
+  // All of them or none: a line made for a dark sheet on a light one that lost
+  // its ground would leave every control undrawn.
   if (
     ground === undefined ||
+    words === undefined ||
     line === undefined ||
     mark === undefined ||
     well === undefined ||
@@ -127,13 +197,23 @@ const skinOf = (
     refuse({ at, wrong: 'incomplete' });
     return undefined;
   }
-  const corner = solid(value.corner);
-  const tile = tileOf(value.tile, pictures);
-  if (value.tile !== undefined && tile === undefined) {
-    refuse({ at: `${at}.tile`, wrong: 'no-such-picture' });
+  const [worst] = [
+    { on: 'ground', colour: ground },
+    { on: 'well', colour: well },
+    { on: 'float', colour: float },
+  ]
+    .map(({ on, colour }) => ({
+      on: `${at}.${on}`,
+      ...worstWordOn(colour, { sides: [side], words: { [side]: words } }),
+    }))
+    .sort((a, b) => a.contrast - b.contrast);
+  if (worst.contrast < WORD_CONTRAST) {
+    refuse({ at: `${at}.words`, wrong: 'words-unreadable', ...worst });
+    return undefined;
   }
   return {
     ground,
+    words,
     line,
     mark,
     well,
@@ -143,22 +223,33 @@ const skinOf = (
   };
 };
 
+const AT = 'theme.sheet';
+
 export const parseThemeSheet = (
   value: unknown,
   pictures: Record<string, string>,
   refuse: TLookRefuse = refuseSilently,
 ): IThemeSheet | undefined => {
+  if (value === undefined) {
+    return undefined;
+  }
   if (!isRecord(value)) {
+    refuse({ at: AT, wrong: 'not-an-object' });
     return undefined;
   }
-  const dark = skinOf(value.dark, pictures, 'theme.sheet.dark', refuse);
-  const light = skinOf(value.light, pictures, 'theme.sheet.light', refuse);
+  refuseUnknown(value, ['set', 'dark', 'light'], AT, refuse);
+  const set = SHEET_SETS.find((name) => name === value.set);
+  if (value.set !== undefined && set === undefined) {
+    refuse({ at: `${AT}.set`, wrong: 'not-known' });
+  }
+  const dark = skinOf(value.dark, 'dark', pictures, `${AT}.dark`, refuse);
+  const light = skinOf(value.light, 'light', pictures, `${AT}.light`, refuse);
   if (dark === undefined && light === undefined) {
+    refuse({ at: AT, wrong: 'incomplete' });
     return undefined;
   }
-  const drawn = SHEET_SETS.find((name) => name === value.set);
   return {
-    ...(drawn === undefined ? {} : { set: drawn }),
+    ...(set === undefined ? {} : { set }),
     ...(dark === undefined ? {} : { dark }),
     ...(light === undefined ? {} : { light }),
   };

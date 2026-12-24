@@ -79,7 +79,7 @@ export const LIST_DRAWING = 'window-drawing__list';
 const MARKS = {
   title: '.window-titlebar',
   mark: '.brand-mark',
-  bar: ':is(.dsp-studio__bar, .center-head, .library-top, .mic-head, .gaming-lab__head, .remote-audio__bar, .video-browser__bar)',
+  bar: ':is(.dsp-studio__bar, .center-head, .library-main, .mic-page__main, .gaming-lab__main, .remote-audio__bar, .video-browser__bar)',
   row: '.dsp-rail-row',
   centre: '.center-workspace',
   // Opened over the page it stands on a ground of its own.
@@ -98,6 +98,9 @@ const MARKS = {
   part: ':is(.remote-audio__body, .gaming-sheet, .autoeq-panel) > *',
   graph: '.graph-plot',
 } as const;
+
+/** The pages whose bar is a band across the head of the page, drawn by it. */
+const BANDED = '.library-main, .mic-page__main, .gaming-lab__main';
 
 /** The boxes a list of filters scrolls in. */
 const LISTS = '.studio-rail__body, .gaming-rail';
@@ -123,6 +126,16 @@ const placeOf = (element: Element | null | undefined): IPlace | undefined => {
         w: round(box.width),
         h: round(box.height),
       };
+};
+
+/** A page's bar, down to its line, however many rows of keys stand on it. */
+const barOf = (bar: Element | null): IPlace | undefined => {
+  const place = placeOf(bar);
+  if (!bar || !place || !bar.matches(BANDED)) {
+    return place;
+  }
+  const band = Number.parseFloat(getComputedStyle(bar, '::before').height);
+  return Number.isFinite(band) ? { ...place, h: round(band) } : undefined;
 };
 
 /** The seek line is a range in milliseconds (`NowPlayingBar`). */
@@ -157,23 +170,66 @@ const spareOf = (
     : { x: pane.x, y: round(under), w: pane.w, h: round(until - under) };
 };
 
+/**
+ * Where an element is laid out, from the page's corner: where it comes to rest,
+ * whatever moves it now. A page's rows and parts rise into place as it opens,
+ * and read by what is seen of them they were drawn for 8px too low, with
+ * nothing to say so once they had risen.
+ */
+const laidOut = (element: HTMLElement): { x: number; y: number } => {
+  let x = 0;
+  let y = 0;
+  let at: Element | null = element;
+  while (at instanceof HTMLElement) {
+    x += at.offsetLeft + (at === element ? 0 : at.clientLeft);
+    y += at.offsetTop + (at === element ? 0 : at.clientTop);
+    at = at.offsetParent;
+  }
+  return { x, y };
+};
+
+/** An element's place in a box, from the corner of what the box holds. */
+const placeIn = (box: HTMLElement) => {
+  const corner = laidOut(box);
+  return (element: Element): IPlace | undefined => {
+    if (!(element instanceof HTMLElement) || element.offsetHeight < 1) {
+      return undefined;
+    }
+    const { x, y } = laidOut(element);
+    return {
+      x: x - corner.x - box.clientLeft,
+      y: y - corner.y - box.clientTop,
+      w: element.offsetWidth,
+      h: element.offsetHeight,
+    };
+  };
+};
+
+const isPlace = (place: IPlace | undefined): place is IPlace =>
+  place !== undefined;
+
 /** Where the parts of a page's column stand furthest apart. */
 const freeOf = (column: Element | null): IPlace | undefined => {
   const whole = placeOf(column);
   // One that scrolls has no room of its own: what is drawn would lie under
   // its words.
-  if (!column || !whole || column.scrollHeight > column.clientHeight + 1) {
+  if (
+    !(column instanceof HTMLElement) ||
+    !whole ||
+    column.scrollHeight > column.clientHeight + 1
+  ) {
     return undefined;
   }
-  const end = whole.y + whole.h;
   const parts = [...column.children]
-    .map(placeOf)
-    .filter((part): part is IPlace => part !== undefined)
+    .map(placeIn(column))
+    .filter(isPlace)
     .sort((a, b) => a.y - b.y);
   return parts.reduce<IPlace | undefined>((most, part, index) => {
-    const y = part.y + part.h;
-    const h = (parts[index + 1]?.y ?? end) - y;
-    return h > (most?.h ?? 0) ? { x: whole.x, y, w: whole.w, h } : most;
+    const under = part.y + part.h;
+    const h = (parts[index + 1]?.y ?? whole.h) - under;
+    return h > (most?.h ?? 0)
+      ? { x: whole.x, y: whole.y + under, w: whole.w, h }
+      : most;
   }, undefined);
 };
 
@@ -185,31 +241,26 @@ const readList = (): IWindowReading['list'] => {
   if (!element) {
     return undefined;
   }
-  const box = element.getBoundingClientRect();
-  const fromIts = ({ x, y, w, h }: IPlace): IPlace => ({
-    x: round(x - box.x - element.clientLeft),
-    y: round(y - box.y - element.clientTop + element.scrollTop),
-    w,
-    h,
-  });
+  const inIt = placeIn(element);
   const rows = [...element.querySelectorAll(MARKS.row)].flatMap((row) => {
-    const place = placeOf(row);
-    return place
-      ? [{ ...fromIts(place), isOn: !row.classList.contains('is-off') }]
-      : [];
+    const place = inIt(row);
+    return place ? [{ ...place, isOn: !row.classList.contains('is-off') }] : [];
   });
   if (rows.length === 0) {
     return undefined;
   }
-  // No further than what the list itself holds, nor by more than a little
-  // than its rows: a drawing that counted would keep the list long after they
-  // had gone, and one as tall as its box flashed a scrollbar in a window made
+  // No further than what the list itself holds, nor by more than a little than
+  // its rows: a drawing that counted would keep the list long after they had
+  // gone, and one as tall as its box flashed a scrollbar in a window made
   // smaller.
   const last = rows[rows.length - 1];
-  const ends = [...element.children]
-    .filter((child) => !child.classList.contains(LIST_DRAWING))
-    .map((child) => child.getBoundingClientRect().bottom);
-  const end = Math.max(...ends) - box.y - element.clientTop + element.scrollTop;
+  const end = Math.max(
+    ...[...element.children]
+      .filter((child) => !child.classList.contains(LIST_DRAWING))
+      .map(inIt)
+      .filter(isPlace)
+      .map(({ y, h }) => y + h),
+  );
   return {
     element,
     places: {
@@ -239,7 +290,7 @@ const readWindow = (): IWindowReading => {
       isLight: isLightWindow(),
       title: placeOf(one(MARKS.title)),
       mark: placeOf(one(MARKS.mark)),
-      bar: placeOf(one(MARKS.bar)),
+      bar: barOf(one(MARKS.bar)),
       centre: placeOf(one(MARKS.centre)),
       pane,
       spare: spareOf(pane, placeOf(one(MARKS.paneFoot))),

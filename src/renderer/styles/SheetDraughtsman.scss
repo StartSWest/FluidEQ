@@ -6,6 +6,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 @use 'constant' as *;
 @use 'sheet' as *;
+@use 'libraryTokens' as *;
 @use 'theme' as *;
 
 // THE DRAUGHTSMAN'S SET (`lookPackSheet.ts`): the window's controls as somebody
@@ -102,19 +103,76 @@ $set-over: "#{$heavy}[data-sheet-set='draughtsman']:not([data-app-full]) #root";
     box-shadow: inset 0 0 0 1px var(--sheet-line);
   }
 
+  // A place in a rail, under the pointer or chosen.
+  :is(
+    .dsp-rail-row,
+    .dsp-rail-tab,
+    .library-rail__item,
+    .video-rail__item,
+    .community__channel,
+    .karaoke-playlist__item,
+    .gaming-game
+  ) {
+    border-radius: 0;
+  }
+
   :is(
     .dsp-rail-row.is-active,
     .library-rail .is-active,
     .video-rail__item.is-active,
+    .community__channel.is-active,
+    .karaoke-playlist__item.is-selected,
     .gaming-game.is-selected
   ) {
-    border-radius: 0;
     background: var(--sheet-wash);
     box-shadow: inset 0 0 0 1px var(--sheet-line);
   }
 
-  .dialog-frame__tile {
+  // The outline says it: no bar of the accent down its side as well.
+  .community__channel.is-active::before {
+    background: none;
+  }
+
+  // The bar over the Karaoke stage, whose keys wear no frame's face.
+  :is(
+    .view-bar,
+    .view-bar__icon,
+    .karaoke-stage-bar__segment,
+    .karaoke-playlist__expand,
+    .karaoke-playlist__tool,
+    .dialog-frame__tile
+  ) {
     border-radius: 0;
+  }
+
+  .karaoke-stage-bar__segment[aria-pressed='true'],
+  .karaoke-stage-bar__segment[aria-checked='true'] {
+    background: var(--sheet-wash);
+    box-shadow: inset 0 0 0 1px var(--sheet-line);
+  }
+}
+
+// Folded to its glyphs, a rail cuts its rows short, and the one under a page's
+// bar has no line of its own there to close the chosen one's outline: it is
+// closed where the row is cut.
+@mixin closed-where-cut {
+  .studio-rail-slot.is-under-bar
+    > .studio-rail:not(:hover, :has(:focus-visible))
+    .dsp-rail-row.is-active {
+    background:
+      linear-gradient(var(--sheet-line), var(--sheet-line))
+        calc(#{$studio-rail-folded} - 12px) 0 / 1px 100% no-repeat,
+      var(--sheet-wash);
+  }
+}
+
+#{$set} :has(> .studio-rail-slot.is-folded) {
+  @include closed-where-cut;
+}
+
+@container studio-page (max-width: #{$bp-lg}) {
+  #{$set} {
+    @include closed-where-cut;
   }
 }
 

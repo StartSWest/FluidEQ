@@ -29,8 +29,14 @@
   // gutter above the bottom. A window at its 620px minimum then holds the
   // whole menu, restart note included, which measured 532px — at 96px it
   // scrolled by eight. Anything taller scrolls rather than running its tray
-  // off the bottom.
-  max-height: calc(100vh - 88px);
+  // off the bottom. And it ends where the transport bar begins, which stands
+  // over it: a low window with a song playing hid the menu's last row there.
+  max-height: calc(
+    100vh - max(
+        88px,
+        var(--title-bar-card) + var(--now-playing-bar-height, 0px)
+      )
+  );
   gap: 2px;
   padding: 8px;
 }

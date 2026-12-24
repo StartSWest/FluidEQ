@@ -18,6 +18,10 @@ $sheet: ":root:not([data-window-mode='player']):is([data-sheet-sides~='dark']:no
 // bar that comes over it needs its face.
 $heavy: '#{$sheet}[data-theme-sheet][data-theme-sheet][data-theme-sheet]';
 $over: '#{$heavy}:not([data-app-full]) #root';
+// The same for what is in a page. Not over a scene behind the EQ column: the
+// bars and the bands there wear the glass their words are read on
+// (`scenePanels.ts`), which is made of the sheet's colours already.
+$over-page: '#{$heavy}:not([data-app-full], .is-scene-column) #root';
 // The transport bar stands beside the window's root, on the body: the sheet
 // under it is the root's, whose foot it covers.
 $bar: '#{$heavy}:not([data-app-full]) .now-playing-bar:not(.is-floating)';

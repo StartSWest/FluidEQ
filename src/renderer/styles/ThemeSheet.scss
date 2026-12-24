@@ -54,6 +54,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
   --surface-menu-floor: var(--sheet-float) !important;
   --track-well: var(--sheet-well) !important;
 
+  // And the words written on them, solved on them by whoever made the sheet.
+  --text-primary: var(--sheet-text) !important;
+  --text-muted: var(--sheet-text-muted) !important;
+  --text-faint: var(--sheet-text-faint) !important;
+
   // What floats is a sheet of its own.
   --float-ground: var(--sheet-tile), var(--sheet-float);
   --float-face: var(--float-ground);
@@ -81,51 +86,20 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
   :is(
     .window-titlebar,
-    .dsp-studio__bar,
-    .center-head,
-    .eq-layer-tabs,
     .studio-rail__head,
-    .workspace-tab-panel,
-    .workspace-tab-panel__row,
-    .workspace-tab-panel__scroll,
-    .workspace-section-header,
-    .video-browser,
-    .video-browser__bar,
-    .remote-audio__bar,
-    .mic-head,
     .sound-chat-column,
-    .community__rail,
-    .community__main,
-    .library-page,
     .right-content__panel
   ) {
     background: none;
   }
 
-  // And the plates a frame lays under a zone, where the theme has one.
-  :is(
-    .app-workspace,
-    .right-content__panel,
-    .center-workspace,
-    .library-main,
-    .gaming-lab__main,
-    .mic-page__main
-  )::before {
+  // The plates a frame lays under a zone, where the theme has one.
+  :is(.app-workspace, .right-content__panel)::before {
     background: none;
   }
 
   .window-titlebar {
     box-shadow: inset 0 -1px 0 var(--sheet-line-2);
-  }
-
-  // The graph's own ground a shade under the sheet, its rules as they are.
-  .graph-plot {
-    background: color-mix(in srgb, var(--sheet-well) 30%, transparent);
-  }
-
-  :is(.graph-corner-legend__list, .graph-gallery-reel) {
-    background: var(--sheet-float);
-    box-shadow: inset 0 0 0 1px var(--sheet-line-3);
   }
 
   // The lines between the zones: the thin one, and one only.
@@ -136,6 +110,47 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
   :is(.center-workspace, .app-workspace)::after {
     border-color: transparent;
+  }
+}
+
+#{$over-page} {
+  :is(
+    .dsp-studio__bar,
+    .center-head,
+    .eq-layer-tabs,
+    .workspace-tab-panel,
+    .workspace-tab-panel__row,
+    .workspace-tab-panel__scroll,
+    .workspace-section-header,
+    .video-browser,
+    .video-browser__bar,
+    .remote-audio__bar,
+    .mic-head,
+    .community,
+    .community__rail,
+    .community__main,
+    .library-page
+  ) {
+    background: none;
+  }
+
+  :is(
+    .center-workspace,
+    .library-main,
+    .gaming-lab__main,
+    .mic-page__main
+  )::before {
+    background: none;
+  }
+
+  // The graph's own ground a shade under the sheet, its rules as they are.
+  .graph-plot {
+    background: color-mix(in srgb, var(--sheet-well) 30%, transparent);
+  }
+
+  :is(.graph-corner-legend__list, .graph-gallery-reel) {
+    background: var(--sheet-float);
+    box-shadow: inset 0 0 0 1px var(--sheet-line-3);
   }
 }
 
@@ -254,24 +269,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 // *** The transport ********************************************************
 #{$sheet} {
-  // THE SONG'S WAVE (`SeekWave.scss`), in the sheet's line, and in its mark
-  // where the song is now.
+  // THE SONG'S WAVE is the app's own (`SeekWave.scss`), in the sheet's line, and
+  // in its mark where the song is now.
   .now-playing-bar .seek-wave {
     --seek-ink: var(--sheet-line);
-
-    &.is-drawn > input::-webkit-slider-thumb {
-      background: var(--sheet-mark);
-    }
-  }
-
-  .now-playing-bar .seek-wave__heard {
-    > .seek-wave__peaks {
-      background: var(--sheet-line-2);
-    }
-
-    > .seek-wave__body {
-      background: var(--sheet-line);
-    }
+    --seek-heard-ink: var(--sheet-line);
+    --seek-hand-ink: var(--sheet-mark);
   }
 }
 
