@@ -120,6 +120,15 @@ $page: planned(page);
   flex-flow: column nowrap;
   align-items: stretch;
   gap: 6px;
+
+  // As long as the paragraph: the Exciter gives its main dial a place of its
+  // own among the others, and as a rule it was forty pixels of one.
+  > #{$dial}.labelled-knob {
+    width: 100%;
+    max-width: none;
+    flex: 0 0 auto;
+    align-self: stretch;
+  }
 }
 
 #{$page} #{$deck} #{$dials} > #{$lead},
@@ -129,4 +138,16 @@ $page: planned(page);
 
 #{$page} #{$deck} .dsp-knob-eq__dial {
   width: 100%;
+}
+
+// The figure gives way to the paragraphs on a window with little height.
+#{$page} .dsp-eq-graph.dsp-eq-graph:not(.dsp-curve-plot > *) {
+  height: clamp(150px, 26cqb, 360px);
+}
+
+// One curve at a time is a figure on the page, not the page.
+#{$page} .dsp-dynamics-curves.is-narrow .dsp-dynamics-curve {
+  width: 100%;
+  max-width: clamp(250px, 44cqb, 520px);
+  margin-inline: auto;
 }

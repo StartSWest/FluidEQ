@@ -5,7 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { useEffect, useRef } from 'react';
-import { readInk, readTextInk } from '../utils/theme';
+import { readAccent, readInk, readTextInk } from '../utils/theme';
 import {
   IDenoiseClickSettings,
   IDenoiseHissSettings,
@@ -23,7 +23,9 @@ import {
   readDspSampleRate,
 } from './store';
 import { IGraphLoopFrame, startGraphLoop } from './graphLoop';
-import { amberInk, appliedInk, outputInk } from './dspInks';
+import { publishStagePlot } from './lens/stagePlot';
+import { scaleEndInk, scalePaint } from './scaleInk';
+import { asideInk, appliedInk, outputInk } from './dspInks';
 
 /**
  * The spectrum leaving the stage, with everything acting on it drawn on top.
@@ -246,6 +248,15 @@ const DspDenoiseGraph = ({
       } = stateRef.current;
       const meter = readDspDenoiseMeter();
       const nyquist = readDspSampleRate() / 2;
+      publishStagePlot(canvas, {
+        left: PAD_L,
+        right: PAD_L + plotW,
+        top: PAD_T,
+        floor: floorY,
+        x: toX,
+        y: toY,
+      });
+      const isPlain = scaleEndInk() !== undefined;
 
       /* -------------------------------------------------- the click lane */
       const clicks = clicksRef.current;
@@ -380,9 +391,17 @@ const DspDenoiseGraph = ({
         context.lineTo(PAD_L + plotW, floorY);
         context.closePath();
         const output = outputInk();
-        context.fillStyle = `rgba(${output}, 0.08)`;
+        const along = (alpha: number) =>
+          scalePaint(
+            context,
+            PAD_L,
+            PAD_L + plotW,
+            readAccent(alpha, `rgba(0,229,207,${alpha})`),
+            alpha,
+          );
+        context.fillStyle = isPlain ? along(0.24) : `rgba(${output}, 0.08)`;
         context.fill();
-        context.strokeStyle = `rgba(${output}, 0.22)`;
+        context.strokeStyle = isPlain ? along(0.8) : `rgba(${output}, 0.22)`;
         context.stroke();
       }
 
@@ -428,8 +447,8 @@ const DspDenoiseGraph = ({
             context.lineTo(PAD_L + x, y);
           }
         }
-        // Warm, matching the amber this app already uses for "pay attention".
-        const floorInk = amberInk();
+        // Beside the hiss taken off, which has the first colour (`asideInk`).
+        const floorInk = asideInk();
         context.strokeStyle = `rgba(${floorInk}, 0.85)`;
         context.lineWidth = 1.5;
         context.stroke();

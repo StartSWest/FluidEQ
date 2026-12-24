@@ -44,7 +44,7 @@ const TabFigure = ({ index, bus }: { index: number; bus: IDynamicsBus }) => {
   );
   return (
     <span className="dsp-dynamics-tab__figure">
-      <span ref={figure}>{figureOf(bus.last()?.bands[index])}</span> dB
+      <span ref={figure}>{figureOf(bus.last()?.said[index])}</span> dB
     </span>
   );
 };

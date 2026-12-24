@@ -1,0 +1,493 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.
+*/
+
+@use 'constant' as *;
+@use 'dspStageScope' as *;
+@use 'plainScope' as *;
+
+// THE ROOM with no theme on, as an inspector and not as cards. Seven cards of
+// one to three controls each took the size of the tallest beside them, and
+// most of every one was empty (Ivan, 2026-12-23: "that layout is completely
+// wrong, making cards, a lot of empty space").
+//
+// Three parts: the plan of the room; beside it one pane with a row for the
+// speaker picked and two for the room; under both one strip with the bass, the
+// stereo and the head. Every row is made the same way: its name, and under the
+// name its choice or its key, then its dials, each in a column the rows share.
+// What a row does is said on its name (`title`), and written under it where
+// the page is tall enough for the lines.
+
+$page: '#{$plain} #{$stage}';
+$room: '#{$page} .dsp-room-page';
+$bands: '#{$room} > .dsp-room-bands';
+$tune: '#{$bands} > .dsp-room-tune > .dsp-band';
+$head: '#{$bands} > .dsp-room-fit > .dsp-band';
+
+#{$bands} {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr));
+
+  > .dsp-room-pane {
+    grid-column: 1 / -1;
+  }
+}
+
+#{$room} {
+  gap: 12px;
+}
+
+// "Перевести эту комнату на новый звук" is wider than its place, and so is
+// "Empezar la prueba de escucha" in the head's.
+#{$bands} .dsp-room-upgrade > .button,
+#{$head} .button {
+  min-width: 0;
+  max-width: 100%;
+  height: auto;
+  white-space: normal;
+}
+
+@container dsp-card (min-width: #{$bp-sm}) {
+  // One under the other: as lines that wrap, the status's shared the height
+  // left over with the page's.
+  #{$page} > .dsp-card > .dsp-card-body:has(> .dsp-room-page) {
+    flex-flow: column nowrap;
+  }
+
+  #{$room} {
+    // One size for every dial of the page: the small one until there is room.
+    --plain-knob: var(--plain-knob-small);
+    --room-dial: max(58px, var(--plain-knob) + 10px);
+
+    display: grid;
+    width: 100%;
+    max-height: 860px;
+    flex: 1 1 auto;
+    grid-template-columns: repeat(48, minmax(0, 1fr));
+    grid-template-rows: repeat(3, minmax(auto, 1fr)) auto;
+    align-items: stretch;
+    gap: 0;
+  }
+
+  #{$bands},
+  #{$bands} > :is(.dsp-room-tune, .dsp-room-fit) {
+    display: contents;
+  }
+
+  #{$room} > .dsp-room-picture {
+    position: static;
+    display: flex;
+    max-width: none;
+    flex-direction: column;
+    justify-content: center;
+    grid-area: 1 / 1 / span 3 / span 20;
+    margin-right: 12px;
+    padding: 0;
+
+    > .dsp-room-graph {
+      min-height: 0;
+      flex: 1 1 auto;
+      align-content: center;
+      padding-block: 12px;
+
+      // The plan is a square as wide as its column, or as tall as the picture
+      // has room for over its caption: at the column's width alone, in a wide
+      // window, its caption stood on the strip under it.
+      > svg {
+        width: min(100%, 100cqb - 96px);
+        justify-self: center;
+      }
+    }
+  }
+
+  // The picture takes the height its rows give it, whatever it holds.
+  #{$room} > .dsp-room-picture {
+    container: room-plan / size;
+  }
+
+  // *** A row
+
+  #{$bands} > :is(.dsp-room-pane, .dsp-room-quick),
+  #{$tune},
+  #{$head} {
+    display: grid;
+    align-content: center;
+    align-items: center;
+    grid-template-columns: minmax(0, 1fr) repeat(4, var(--room-dial));
+    grid-template-rows: auto auto;
+    gap: 6px 0;
+    border-radius: 0;
+    padding: 8px 12px;
+    text-align: start;
+  }
+
+  // Everything in it stands on the row's own grid, whatever box it came in.
+  #{$bands}
+    :is(
+      .dsp-room-row,
+      .dsp-room-row__controls,
+      .dsp-room-row__dial,
+      .dsp-room-upgrade
+    ),
+  #{$bands} :is(.dsp-room-quick, .dsp-room-pane, .dsp-band) > .dsp-band-dials {
+    display: contents;
+  }
+
+  #{$bands} :is(.dsp-band-head, .dsp-room-pane__head) {
+    align-self: end;
+    justify-content: flex-start;
+    grid-area: 1 / 1;
+  }
+
+  // A name with nothing under it stands in the middle of its row.
+  #{$bands} :is(.dsp-band-head, .dsp-room-pane__head):has(+ .dsp-band-dials) {
+    align-self: center;
+    grid-row: 1 / span 2;
+  }
+
+  #{$bands}
+    :is(.dsp-room-quick, .dsp-band):has(
+      > :is(.dsp-room-upgrade, .dsp-room-check)
+    )
+    > .dsp-band-head {
+    align-self: end;
+    grid-row: 1;
+  }
+
+  #{$bands} .labelled-knob.labelled-knob,
+  #{$bands} .dsp-room-pane__angle {
+    width: var(--room-dial);
+    max-width: none;
+    grid-row: 1 / span 2;
+    justify-self: center;
+  }
+
+  // The new sound's switch, under its row's name as a choice would be. What it
+  // rests is said under the row with the rest of it.
+  #{$bands} .dsp-room-check {
+    display: flex;
+    flex-wrap: nowrap;
+    align-self: start;
+    justify-content: flex-start;
+    grid-area: 2 / 1;
+    gap: 8px;
+    font-size: 12px;
+  }
+
+  // The names of what a pane is already named after.
+  #{$bands} .dsp-room-row__label {
+    display: none;
+  }
+
+  // Its choice, or its key, under its name.
+  #{$bands} .dsp-room-row__controls > :is(.segmented, .button),
+  #{$bands} .dsp-room-upgrade > .button {
+    align-self: start;
+    grid-area: 2 / 1;
+    justify-self: start;
+  }
+
+  #{$bands} .segmented > .segmented__option {
+    padding-inline: 6px;
+    font-size: 12px;
+  }
+
+  // A drawing of the choice beside it is one more thing to read in a row this
+  // low: the keys say it.
+  #{$bands} .dsp-room-glyph {
+    display: none;
+  }
+
+  #{$bands} .dsp-room-upgrade > .button {
+    padding: 5px 9px;
+    font-size: 12px;
+    text-align: start;
+  }
+
+  #{$bands} .dsp-band-hint {
+    display: none;
+    grid-column: 1 / -1;
+    text-align: start;
+  }
+
+  // *** The pane beside the plan: three rows, a hairline between two
+
+  #{$bands} > .dsp-room-pane {
+    grid-area: 1 / 21 / auto / -1;
+    border-radius: 12px 12px 0 0;
+  }
+
+  #{$bands} > .dsp-room-quick {
+    grid-area: 2 / 21 / auto / -1;
+    border-top: 1px solid var(--plain-hair);
+  }
+
+  #{$tune}:nth-child(1) {
+    grid-area: 3 / 21 / auto / -1;
+    border-top: 1px solid var(--plain-hair);
+    border-radius: 0 0 12px 12px;
+  }
+
+  #{$bands} .dsp-room-pane__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-self: center;
+    grid-row: 1 / span 2;
+    gap: 6px;
+
+    // The name on one line and its two keys on the next.
+    > .dsp-import__spacer {
+      flex: 1 0 100%;
+    }
+
+    > .button.small {
+      min-height: 28px;
+      padding: 4px 9px;
+      font-size: 12px;
+    }
+  }
+
+  #{$bands} .dsp-room-pane__ask {
+    flex-direction: row;
+    gap: 14px;
+    padding: 8px 12px;
+
+    > .dsp-room-pane__ask-art {
+      width: 58px;
+      height: 47px;
+    }
+  }
+
+  // *** The strip under both
+
+  #{$tune}:nth-child(n + 2),
+  #{$head} {
+    margin-top: 12px;
+  }
+
+  #{$tune}:nth-child(2) {
+    grid-area: 4 / 1 / auto / span 21;
+    grid-template-columns: minmax(0, 1fr) repeat(3, var(--room-dial));
+    border-radius: 12px 0 0 12px;
+  }
+
+  #{$tune}:nth-child(3) {
+    grid-area: 4 / 22 / auto / span 15;
+    grid-template-columns: minmax(0, 1fr) var(--room-dial);
+    border-left: 1px solid var(--plain-hair);
+  }
+
+  #{$head} {
+    grid-area: 4 / 37 / auto / -1;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: repeat(3, auto);
+    border-left: 1px solid var(--plain-hair);
+    border-radius: 0 12px 12px 0;
+
+    > .dsp-room-row:last-of-type .button {
+      grid-area: 3 / 1;
+    }
+  }
+
+  // Where the sound is shaped, in the picture's own corner.
+  #{$page} .dsp-room-status {
+    position: relative;
+    z-index: 1;
+    flex: none;
+    height: 0;
+    margin-bottom: -12px;
+
+    > .dsp-room-source {
+      position: absolute;
+      top: 10px;
+      left: 14px;
+      max-width: 36%;
+    }
+  }
+}
+
+// Room to spare in a page of that shape: the plan half the page, the dials at
+// their full size, and what each row does written under it.
+@container dsp-card (min-width: #{$bp-md}) and (max-width: 889px) {
+  @container stage-pane (min-height: 760px) {
+    #{$room} {
+      --plain-knob: var(--plain-knob-large);
+    }
+
+    #{$room} > .dsp-room-picture {
+      grid-column-end: span 24;
+    }
+
+    #{$bands} > :is(.dsp-room-pane, .dsp-room-quick),
+    #{$tune}:nth-child(1) {
+      grid-column-start: 25;
+    }
+
+    #{$bands} > :is(.dsp-room-pane, .dsp-room-quick),
+    #{$tune},
+    #{$head} {
+      padding: 12px 14px;
+    }
+
+    #{$bands} .dsp-band-hint:not(.dsp-room-check *) {
+      display: block;
+    }
+
+    // The other languages' notes are a line longer under the strip ("Три
+    // размера одной измеренной головы…"): their rows give that line back.
+    :not(:lang(en))#{$bands} > :is(.dsp-room-pane, .dsp-room-quick),
+    :not(:lang(en))#{$tune},
+    :not(:lang(en))#{$head} {
+      padding-block: 8px;
+    }
+  }
+}
+
+// *** THE WIDE PAGE: THE PLAN AND SIX PANES, as every page of the rack is a
+// picture and its panes (Ivan, 2026-12-23, of the rows stretched to the
+// window's height with a dial or two at the start of each: "what a joke ...
+// the default theme can't be crazy, it needs to be standard and flat as
+// possible"). The plan is the page's picture; beside it the six groups stand
+// two by two, each a pane as tall as what it holds and made by the rule of
+// every group (`_plainNormalizer.scss`): its name, under it its choice or its
+// key, under that its dials from the pane's own edge, and last what it does.
+// The page ends where its panes do.
+@container dsp-card (min-width: 890px) {
+  #{$room} {
+    --room-dial: calc(var(--plain-knob) + 2px);
+
+    max-height: none;
+    flex: 0 1 auto;
+    align-content: start;
+    // The plan never less than three eighths of the page: the panes take
+    // what four dials ask for and no more than that.
+    grid-template-columns: minmax(38%, 1fr) repeat(2, minmax(264px, 384px));
+    grid-template-rows: none;
+    grid-auto-rows: auto;
+    gap: 12px;
+  }
+
+  #{$room} > .dsp-room-picture {
+    grid-area: 1 / 1 / span 3 / auto;
+    margin: 0;
+  }
+
+  #{$bands} > :is(.dsp-room-pane, .dsp-room-quick),
+  #{$tune}:nth-child(n),
+  #{$head} {
+    align-content: start;
+    grid-area: auto;
+    // A dial's place is as wide as its name, so no name stands over the next
+    // ("Trennfrequenz" beside "Center"), and gives way before its pane does.
+    grid-template-columns: repeat(4, minmax(0, max-content)) minmax(0, 1fr);
+    grid-template-rows: repeat(4, auto);
+    gap: 0 6px;
+    margin: 0;
+    border: 0;
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+
+  #{$head} {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #{$bands} :is(.dsp-band-head, .dsp-room-pane__head).dsp-band-head,
+  #{$bands} .dsp-room-pane__head,
+  #{$bands} :is(.dsp-band-head, .dsp-room-pane__head):has(+ .dsp-band-dials) {
+    min-height: 28px;
+    align-self: center;
+    grid-area: 1 / 1 / auto / -1;
+    margin-bottom: 8px;
+  }
+
+  #{$bands} .dsp-room-row__controls > :is(.segmented, .button),
+  #{$bands} .dsp-room-upgrade > .button,
+  #{$bands} .dsp-room-check {
+    grid-area: 2 / 1 / auto / -1;
+    justify-self: start;
+    margin-bottom: 10px;
+  }
+
+  #{$bands} .labelled-knob.labelled-knob,
+  #{$bands} .dsp-room-pane__angle {
+    grid-row: 3;
+    grid-column: auto;
+  }
+
+  #{$bands} .labelled-knob.labelled-knob {
+    width: auto;
+    min-width: min(var(--room-dial), 100%);
+    justify-self: stretch;
+
+    .labelled-knob__label {
+      overflow-wrap: anywhere;
+    }
+  }
+
+  #{$bands} .dsp-band-hint:not(.dsp-room-check *) {
+    grid-area: 4 / 1 / auto / -1;
+    margin-top: 10px;
+  }
+
+  // A low window: the panes closer set, which is the 19px three rows of them
+  // ran past its foot by in the longest language.
+  @container stage-pane (max-height: 720px) {
+    #{$room} {
+      gap: 9px;
+    }
+
+    #{$bands} > :is(.dsp-room-pane, .dsp-room-quick),
+    #{$tune}:nth-child(n),
+    #{$head} {
+      padding: 9px 14px 10px;
+    }
+
+    #{$bands} :is(.dsp-band-head, .dsp-room-pane__head).dsp-band-head,
+    #{$bands} .dsp-room-pane__head,
+    #{$bands} :is(.dsp-band-head, .dsp-room-pane__head):has(+ .dsp-band-dials) {
+      min-height: 24px;
+      margin-bottom: 5px;
+    }
+
+    #{$bands} .dsp-room-row__controls > :is(.segmented, .button),
+    #{$bands} .dsp-room-upgrade > .button,
+    #{$bands} .dsp-room-check {
+      margin-bottom: 7px;
+    }
+  }
+
+  // The head's own three: its name, its sizes, its key.
+  #{$head} > .dsp-room-row:last-of-type .button {
+    grid-area: 3 / 1 / auto / -1;
+  }
+
+  // The full-size dial where four of them stand in a pane and three rows of
+  // them in the window; the notes where the window is taller still.
+  @container stage-pane (min-height: 760px) {
+    @container dsp-card (min-width: 1040px) {
+      #{$room} {
+        --plain-knob: var(--plain-knob-large);
+      }
+    }
+  }
+
+  @container stage-pane (min-height: 900px) {
+    #{$bands} .dsp-band-hint:not(.dsp-room-check *) {
+      display: block;
+    }
+  }
+}

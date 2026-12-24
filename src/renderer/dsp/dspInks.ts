@@ -13,9 +13,9 @@ import { readSurface, type TSurfaceName } from '../utils/theme';
  * for the canvas to add its alpha to. Each is a token on the root (App.scss):
  * the colour these were always drawn in, and under a scene's tint one of the
  * scene's colours, so a tinted DSP page draws in two of them instead of one.
- * The series that mean something of their own — the noise floor's amber,
- * hum's sky blue, the clicks' green — keep their colours, because the
- * legends name them by colour.
+ * The series that mean something of their own — hum's sky blue, the clicks'
+ * green, the exciter's high band — keep their colours: a page with five
+ * series cannot tell them apart in a theme's two.
  */
 
 const HEX = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i;
@@ -60,20 +60,37 @@ export const fieldInk = () => channelsOf('--dsp-field', '150, 205, 255');
 export const spectrumInk = () => channelsOf('--dsp-spectrum', '0, 229, 207');
 
 /**
- * The amber a legend names in its own colour: the maximizer's ceiling and
- * what it held down, the noise floor, the de-esser's cut, the punch's
- * transient, the forge's high side, the exciter's Organic, the field's
- * correlation mark. It does not follow a scene, but it does follow the
- * window: `$amber` is a light for a dark window and measured 1.8:1 on a
- * white one, where every one of these was a faint line and a fainter word.
- * A light window gives the caution ink its deep amber (`--ink-caution`,
- * App.scss), about 6:1 on white; a dark window leaves it unset, so the
- * amber these were always drawn in stands.
+ * The amber a pair's other side is drawn in where the window has no two
+ * colours to draw it in. It follows the side of the window: `$amber` is a
+ * light for a dark window and measured 1.8:1 on a white one, where every
+ * series in it was a faint line and a fainter word. A light window gives the
+ * caution ink its deep amber (`--ink-caution`, App.scss), about 6:1 on
+ * white; a dark window leaves it unset, so the amber stands.
  */
-export const amberInk = () => channelsOf('--ink-caution', '255, 176, 89');
+const amberInk = () => channelsOf('--ink-caution', '255, 176, 89');
+
+/**
+ * The other side of a pair whose first side is the second colour
+ * (`baseCurveInk`): the de-esser's cut, what the maximizer held down, the
+ * punch's transient, the forge's high side, the exciter's Organic, the
+ * field's correlation mark. The theme's first colour, so a page is drawn in
+ * the theme's two (Ivan, 2026-12-22: "they should be like primary and sec
+ * colors on the theme"); amber on a window of one colour, where the pair
+ * would be one line.
+ */
+export const counterInk = () => channelsOf('--dsp-counter', amberInk());
+
+/**
+ * The same, on a page whose first colour is already a series: the noise floor
+ * beside the hiss taken off, the steps calmed beside the steps lifted, the
+ * master's target over its loudness, the equaliser's threshold over its
+ * curve. The first colour's lighter shade, its deeper one on white.
+ */
+export const asideInk = () => channelsOf('--dsp-aside', amberInk());
 
 /** The same colours for the legends, which the stylesheet can mix. */
-export const AMBER_CSS = 'var(--ink-caution, #ffb059)';
+export const COUNTER_CSS = 'var(--dsp-counter, var(--ink-caution, #ffb059))';
+export const ASIDE_CSS = 'var(--dsp-aside, var(--ink-caution, #ffb059))';
 export const BASE_CURVE_CSS = 'var(--dsp-base-curve)';
 export const SKY_CSS = 'var(--dsp-sky)';
 export const SPECTRUM_CSS = 'var(--dsp-spectrum)';

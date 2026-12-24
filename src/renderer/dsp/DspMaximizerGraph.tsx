@@ -11,7 +11,15 @@ import LiveFigure from '../components/LiveFigure';
 import { useTranslation } from '../utils/I18nContext';
 import { readDspMaximizerReduction, readDspPeak } from './store';
 import { IGraphLoopFrame, startGraphLoop } from './graphLoop';
-import { AMBER_CSS, amberInk, BASE_CURVE_CSS, baseCurveInk } from './dspInks';
+import { publishStagePlot } from './lens/stagePlot';
+import { paintWaveBars } from './plainPictures';
+import { scaleEndInk } from './scaleInk';
+import {
+  COUNTER_CSS,
+  counterInk,
+  BASE_CURVE_CSS,
+  baseCurveInk,
+} from './dspInks';
 import writeLiveText from '../utils/liveText';
 import useCanvasSize from './useCanvasSize';
 import createMaximizerReadout from './maximizerReadout';
@@ -28,7 +36,7 @@ import createMaximizerReadout from './maximizerReadout';
  * The axis that means something here is TIME, and the shape that means
  * something is the envelope: a wave that grows until it meets the ceiling and
  * then goes flat along the top is exactly what maximizing looks like and what
- * it sounds like. The amber band above the ceiling is the part that was held
+ * it sounds like. The band above the ceiling is the part that was held
  * down — drawn from the same reading the meter reports, so the picture cannot
  * disagree with the number beside it.
  *
@@ -85,6 +93,8 @@ const PAD_R = 62;
 const PAD_T = 64;
 const PAD_B = 22;
 
+/** The least distance between two figures of a scale, in pixels. */
+const FIGURE_HEIGHT = 11;
 const GRID_DB = [0, -6, -12, -24];
 const GR_TICKS_DB = [0, 3, 6, 12];
 
@@ -165,8 +175,8 @@ const DspMaximizerGraph = ({ maximizer }: IDspMaximizerGraphProps) => {
     }
     const paint = ({ schedule }: IGraphLoopFrame) => {
       const textInk = readTextInk();
-      // What was held down, and the ceiling it was held under (`amberInk`).
-      const heldInk = amberInk();
+      // What was held down, and the ceiling it was held under (`counterInk`).
+      const heldInk = counterInk();
       const canvas = canvasRef.current;
       const context = canvas?.getContext('2d');
       if (!canvas || !context) {
@@ -266,9 +276,20 @@ const DspMaximizerGraph = ({ maximizer }: IDspMaximizerGraphProps) => {
       const columnX = (index: number): number =>
         PAD_L + (index / (HISTORY - 1)) * plotWidth;
 
+      publishStagePlot(canvas, {
+        left: PAD_L,
+        right: width - PAD_R,
+        top: PAD_T,
+        floor: PAD_T + plotHeight,
+        y: (db) => centreY - reach(db),
+      });
+      const isPlain = scaleEndInk() !== undefined;
+
       context.font = GRAPH_FONT;
       context.textBaseline = 'middle';
 
+      // A low picture brings the lines nearer than a figure is tall.
+      let written = -Infinity;
       GRID_DB.forEach((db) => {
         const offset = reach(db);
         [centreY - offset, centreY + offset].forEach((y, half) => {
@@ -278,7 +299,8 @@ const DspMaximizerGraph = ({ maximizer }: IDspMaximizerGraphProps) => {
           context.moveTo(PAD_L, line);
           context.lineTo(width - PAD_R, line);
           context.stroke();
-          if (half === 0) {
+          if (half === 0 && Math.abs(line - written) >= FIGURE_HEIGHT) {
+            written = line;
             context.fillStyle = textInk;
             context.textAlign = 'right';
             context.fillText(`${db}`, PAD_L - 6, line);
@@ -316,7 +338,26 @@ const DspMaximizerGraph = ({ maximizer }: IDspMaximizerGraphProps) => {
        * to reach it, which is the one honest way to draw the input of a stage
        * whose input is never metered on its own.
        */
-      if (enabled) {
+      if (isPlain) {
+        paintWaveBars(context, {
+          count: HISTORY,
+          columnX,
+          centreY,
+          reachAt: (index) => {
+            const at = (writeAt.current + index) % HISTORY;
+            const played = reach(levels.current[at]);
+            return {
+              played,
+              asked: enabled
+                ? reach(levels.current[at] + depths.current[at])
+                : played,
+            };
+          },
+          ceiling: enabled ? ceilingReach : halfHeight,
+          ink: baseCurveInk(),
+          heldInk,
+        });
+      } else if (enabled) {
         context.beginPath();
         for (let index = 0; index < HISTORY; index += 1) {
           const at = (writeAt.current + index) % HISTORY;
@@ -363,31 +404,33 @@ const DspMaximizerGraph = ({ maximizer }: IDspMaximizerGraphProps) => {
       // out along the top and back along the bottom. In its own colours
       // whether or not the stage runs: a switched-off stage dims the whole
       // picture (`.is-off`), as every DSP graph does.
-      const ink = baseCurveInk();
-      context.beginPath();
-      for (let index = 0; index < HISTORY; index += 1) {
-        const at = (writeAt.current + index) % HISTORY;
-        context.lineTo(columnX(index), centreY - reach(levels.current[at]));
+      if (!isPlain) {
+        const ink = baseCurveInk();
+        context.beginPath();
+        for (let index = 0; index < HISTORY; index += 1) {
+          const at = (writeAt.current + index) % HISTORY;
+          context.lineTo(columnX(index), centreY - reach(levels.current[at]));
+        }
+        for (let index = HISTORY - 1; index >= 0; index -= 1) {
+          const at = (writeAt.current + index) % HISTORY;
+          context.lineTo(columnX(index), centreY + reach(levels.current[at]));
+        }
+        context.closePath();
+        const body = context.createLinearGradient(
+          0,
+          PAD_T,
+          0,
+          PAD_T + plotHeight,
+        );
+        body.addColorStop(0, `rgba(${ink},0.3)`);
+        body.addColorStop(0.5, `rgba(${ink},0.16)`);
+        body.addColorStop(1, `rgba(${ink},0.3)`);
+        context.fillStyle = body;
+        context.fill();
+        context.strokeStyle = `rgba(${ink},0.9)`;
+        context.lineWidth = 1.4;
+        context.stroke();
       }
-      for (let index = HISTORY - 1; index >= 0; index -= 1) {
-        const at = (writeAt.current + index) % HISTORY;
-        context.lineTo(columnX(index), centreY + reach(levels.current[at]));
-      }
-      context.closePath();
-      const body = context.createLinearGradient(
-        0,
-        PAD_T,
-        0,
-        PAD_T + plotHeight,
-      );
-      body.addColorStop(0, `rgba(${ink},0.3)`);
-      body.addColorStop(0.5, `rgba(${ink},0.16)`);
-      body.addColorStop(1, `rgba(${ink},0.3)`);
-      context.fillStyle = body;
-      context.fill();
-      context.strokeStyle = `rgba(${ink},0.9)`;
-      context.lineWidth = 1.4;
-      context.stroke();
 
       // The ceiling last of the plot layers, because it is the line every
       // other layer is drawn to be read against.
@@ -419,7 +462,7 @@ const DspMaximizerGraph = ({ maximizer }: IDspMaximizerGraphProps) => {
        * A depth, not a level: it grows downward from zero because what it
        * measures is how far the limiter is pulling the signal down. Drawn as
        * part of the same canvas so it shares the plot's own vertical space and
-       * cannot drift out of step with the amber band beside it.
+       * cannot drift out of step with the held band beside it.
        */
       const meterX = width - PAD_R + 14;
       const meterWidth = 16;
@@ -576,7 +619,7 @@ const DspMaximizerGraph = ({ maximizer }: IDspMaximizerGraphProps) => {
           <span
             className="dsp-eq-legend-mark is-filled"
             style={{
-              color: `color-mix(in srgb, ${AMBER_CSS} 60%, transparent)`,
+              color: `color-mix(in srgb, ${COUNTER_CSS} 60%, transparent)`,
             }}
           />
           {t('dsp.maximizer.graph.held')}
@@ -584,7 +627,7 @@ const DspMaximizerGraph = ({ maximizer }: IDspMaximizerGraphProps) => {
         <li className="dsp-eq-legend-item">
           <span
             className="dsp-eq-legend-mark is-dashed"
-            style={{ color: AMBER_CSS }}
+            style={{ color: COUNTER_CSS }}
           />
           {t('dsp.maximizer.ceiling')}
           <span className="dsp-eq-legend-scale">dBTP</span>

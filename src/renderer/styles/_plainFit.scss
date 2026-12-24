@@ -1,0 +1,160 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.
+*/
+
+@use 'constant' as *;
+@use 'dspStageScope' as *;
+@use 'plainScope' as *;
+
+// The DSP pages with no theme on, in every size of window (`_plainPages.scss`
+// says what each page is).
+
+$page: '#{$plain} #{$stage}';
+$body: '#{$page} > .dsp-card > .dsp-card-body';
+// Said twice over: the pages that measured their graph's height for a short
+// window say it by the card's id (`_dspEqSizes.scss`).
+$graph: '#{$page}:has(> :is(#dsp-eq, #dsp-exciter, #dsp-de-esser)) .dsp-eq-plot.dsp-eq-plot';
+
+// On a very wide pane the page stands in the middle, and on a very tall one at
+// the top: what grows on it stops growing (Ivan, 2026-12-23: "center the card
+// ... so we dont go crazy in ultra wide", "same for height, top centered").
+// Past his own window, which is 2560x1392 at 100 %: at 1360 by 640 the page
+// stood there as a column with 270px free at either side and 330 under it.
+#{$page} > .dsp-card.dsp-card {
+  max-width: 1640px;
+  margin-inline: auto;
+}
+
+$tallest: 880px;
+
+#{$body} > :is(.dsp-eq-plot, .dsp-denoise-graph, .dsp-dimension-graph),
+#{$graph},
+#{$graph}:is(.dsp-exciter-display, .dsp-de-esser-display),
+#{$page} > .dsp-card > .dsp-curve > .dsp-curve-plot,
+#{$page} .dsp-dialogue > .dsp-dialogue-scene,
+#{$page} .dsp-crossfade-layout > .dsp-crossfade-preview {
+  max-height: $tallest;
+}
+
+#{$page} .dsp-dynamics-curves > .dsp-dynamics-timing {
+  max-height: 300px;
+}
+
+// Two lines crossing need no more than this: at the full height of a tall
+// window they were a picture 880px high of an X, and the page ends here as
+// the Normalizer's does.
+#{$page} .dsp-crossfade-layout > .dsp-crossfade-preview {
+  max-height: 460px;
+}
+
+// The dials of one row stand on one line by their feet, and a name of two
+// lines goes down from there. By the names' feet, "Reduction limit" lifted its
+// dial over its neighbours'.
+#{$page}
+  :is(
+    .dsp-band-dials,
+    .dsp-eq-strip-dials,
+    .dsp-eq-global-controls,
+    .dsp-dimension-group-dials,
+    .dsp-normalizer-dials,
+    .dsp-crossovers
+  ):not(.dsp-room-pane *) {
+  align-items: baseline;
+}
+
+@container dsp-card (max-width: #{$bp-md}) {
+  // Under the legend, but for the De-esser's: its plot begins there, and its
+  // legend is short enough to stand beside them.
+  #{$page} .dsp-master-status:not(.dsp-de-esser-status) {
+    top: 34px;
+    max-width: calc(100% - 32px);
+  }
+
+  #{$page} .dsp-eq-legend {
+    max-width: calc(100% - 70px);
+  }
+}
+
+// Two steps down as the pane gets lower. The Equaliser's own size is said by
+// its id (`_dspEqSizes.scss`), so it is answered by it.
+@container stage-pane (max-height: 720px) {
+  #{$page} > .dsp-card.dsp-card,
+  #{$page} > #dsp-eq.dsp-card {
+    --stage-section-pad: 12px;
+  }
+
+  #{$body} {
+    gap: 9px;
+    padding-block: 10px 12px;
+  }
+}
+
+// A low window: smaller dials and closer panes before the graph gives way.
+@container stage-pane (max-height: 640px) {
+  #{$page} > .dsp-card.dsp-card,
+  #{$page} > #dsp-eq.dsp-card {
+    --stage-section-pad: 11px;
+  }
+
+  #{$body} {
+    gap: 9px;
+  }
+
+  #{$page} > .dsp-card > .dsp-card-header.dsp-card-header {
+    padding-block: 6px 7px;
+  }
+
+  #{$page} .dsp-eq-bottom {
+    > .dsp-eq-strip {
+      padding-block: 9px 7px;
+    }
+
+    > .dsp-eq-global-row {
+      padding-block: 7px 9px;
+    }
+  }
+}
+
+@container stage-pane (max-height: 640px) {
+  #{$graph},
+  #{$graph}:is(.dsp-exciter-display, .dsp-de-esser-display) {
+    min-height: 120px;
+  }
+
+  // A name of two words on one line here, which is a line of height the page
+  // has no more of. Not where a name is one long word with no spaces in it
+  // ("サチュレーション"): that one breaks, or it stands over its neighbour.
+  #{$page}:not(:lang(ja), :lang(zh), :lang(ko)) .labelled-knob__label {
+    white-space: nowrap;
+  }
+
+  #{$page} .dsp-eq-phase > .dsp-eq-phase-canvas {
+    height: 58px;
+  }
+}
+
+// Two over two, the De-esser's panes make its page scroll as it is: its graph
+// keeps the height its three readings need over it.
+#{$graph}.dsp-de-esser-display.dsp-de-esser-display {
+  min-height: clamp(120px, (820px - 100cqi) * 999, 156px);
+}
+
+// The names in the other languages are up to twice as long ("Интенсивность"):
+// a size less under the Exciter's five.
+#{$page}:not(:lang(en)) .dsp-exciter-band-row .dsp-band .labelled-knob__label {
+  font-size: 11px;
+}

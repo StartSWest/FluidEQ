@@ -466,6 +466,13 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   }
 }
 
+// The scale's figures and the ceiling's are a page's to show: none where a skin draws the meter
+// its own way.
+.dsp-normalizer-meter-scale,
+.dsp-normalizer-meter-marks {
+  display: none;
+}
+
 // The meter spans -60 to +6 dBFS, so zero sits at 60 / 66 of its width.
 .dsp-normalizer-meter-zero {
   position: absolute;

@@ -48,6 +48,26 @@ const themeLines = {
   'themeLine.walnut-study': '좋은 의자, 따뜻한 등불, 그리고 A면.',
   'themeLine.walnut-workshop': '따뜻한 나무, 날 선 연장, 온종일 음악.',
   'themeLine.washi': '먹, 한 호흡, 한 획.',
-};
+  'themeLine.accordion': '벌스에서 숨을 들이쉬고 후렴에서 내쉽니다.',
+  'themeLine.boombox': '어깨에 메고 거리로, 여름 내내.',
+  'themeLine.cathedral-radio': '예열하고, 주파수를 맞추고, 모여 앉으세요.',
+  'themeLine.gingerbread-house': '지붕엔 설탕, 오븐엔 베이스.',
+  'themeLine.grand-piano': '뚜껑을 여세요. 해머가 이 곡을 압니다.',
+  'themeLine.guitar-stack': '전부 10으로. 하나는 11까지.',
+  'themeLine.jukebox': '번호를 고르세요. 다음은 당신의 노래입니다.',
+  'themeLine.kintsugi': '깨진 자리를 금으로 잇습니다.',
+  'themeLine.modular-synth': '꽂고, 돌리고, 두 번 같은 소리는 없습니다.',
+  'themeLine.music-box': '태엽을 감으면 기억이 흐릅니다.',
+  'themeLine.orrery': '황동 팔 위의 행성이 노래 주위를 돕니다.',
+  'themeLine.pad-controller': '패드 열여섯 개, 마음껏 두드리세요.',
+  'themeLine.pipe-organ': '귀보다 바닥이 먼저 느낍니다.',
+  'themeLine.recording-console': '페이더를 올리세요. 빨간불이 켜졌습니다.',
+  'themeLine.reel-to-reel': '릴 두 개, 한 번의 테이크, 되돌리기는 없습니다.',
+  'themeLine.silver-receiver': '큰 다이얼을 돌려 방을 채우세요.',
+  'themeLine.snow-globe': '흔드세요. 나머지는 노래가 합니다.',
+  'themeLine.space-capsule': '셋, 둘, 하나, 드롭.',
+  'themeLine.turntable': '바늘을 내리고 잠시 머무르세요.',
+  'themeLine.valve-amplifier': '진공관이 달아오르면 볼륨을 올리세요.',
+} as const;
 
 export default themeLines;

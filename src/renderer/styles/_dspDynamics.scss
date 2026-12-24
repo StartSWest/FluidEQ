@@ -63,7 +63,11 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   }
 
   .is-attack {
-    color: color-mix(in srgb, #{$ink-caution} 92%, transparent);
+    color: color-mix(
+      in srgb,
+      var(--dsp-counter, #{$ink-caution}) 92%,
+      transparent
+    );
   }
 
   .is-sustain {

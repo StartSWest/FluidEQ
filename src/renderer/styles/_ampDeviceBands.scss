@@ -1,0 +1,84 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'buttonFaces' as *;
+
+// THE AMP'S FADERS DRAWN BY THE WORN THEME (`AmpDeviceBands.tsx`; Ivan,
+// 2026-12-24: "make sure to update the amp ui too with same sliders as the
+// main on each theme"): the drawing fills the card to its edges, as it does
+// the EQ page's row, in a box exactly as high as the app's own faders' and
+// the Tone's (`.player-sound .player-bands`), whose inset it takes.
+.player-sound .player-bands.is-device {
+  grid-template-columns: 38px minmax(0, 1fr);
+  gap: 0 2px;
+  height: calc(var(--player-band-min) + 76px);
+  overflow: clip;
+  // The card's own face showed between the preamp and the bands and in the
+  // row's faded end, a strip of another colour than the drawing's.
+  background: none;
+  padding: 0;
+
+  > .player-bands__rule {
+    display: none;
+  }
+
+  // The window's own ink on the window's own glass, whatever the face of the
+  // drawing under it, and narrow enough to leave the band it stands over the
+  // width of a hand.
+  .player-bands__page {
+    width: 20px;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--player-pane) 45%, transparent);
+    color: var(--player-text);
+
+    &:hover {
+      background: color-mix(in srgb, var(--player-pane) 80%, transparent);
+    }
+  }
+}
+
+.amp-device-preamp {
+  min-width: 0;
+
+  // The drawing turns a band's name for its frequency, by a dial, and what
+  // lies round a dial's disc takes no hand (`DeviceBoard.scss`): this word is
+  // a key, pressed anywhere on it.
+  .player-band__auto {
+    pointer-events: auto;
+  }
+}
+
+// As wide as a page: the bands past it run on over its edge.
+.player-bands__faders > .eq-device-room {
+  flex: none;
+}
+
+.amp-device-page {
+  position: absolute;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  scroll-snap-align: start;
+}
+
+// The range under the hand, over the one drawn: seen by its keyboard's ring
+// alone. A finger across it still turns the page.
+.amp-device-fader {
+  appearance: none;
+  opacity: 0;
+  cursor: ns-resize;
+  touch-action: pan-x;
+
+  &:disabled {
+    cursor: not-allowed;
+  }
+}
+
+.device-hand:has(> .amp-device-fader:focus-visible) {
+  @include focus-outline(-1px);
+
+  border-radius: 6px;
+}

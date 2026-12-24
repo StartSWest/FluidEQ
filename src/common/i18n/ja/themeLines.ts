@@ -48,6 +48,26 @@ const themeLines = {
   'themeLine.walnut-study': '良い椅子と暖かいランプ、そしてA面。',
   'themeLine.walnut-workshop': '温かい木と冴えた道具、一日中の音楽。',
   'themeLine.washi': '墨と、ひと息と、一筆。',
-};
+  'themeLine.accordion': 'Aメロで息を吸い、サビで吐く。',
+  'themeLine.boombox': '肩に担いで通りを行く、夏じゅうずっと。',
+  'themeLine.cathedral-radio': '温まるのを待ち、局を合わせ、集まろう。',
+  'themeLine.gingerbread-house': '屋根には砂糖、オーブンには低音。',
+  'themeLine.grand-piano': '大屋根を開けて。ハンマーはこの曲を知っている。',
+  'themeLine.guitar-stack': '全部10に。ひとつだけ11まで。',
+  'themeLine.jukebox': '番号を選んで。次はあなたの曲。',
+  'themeLine.kintsugi': '割れたところを、金で継ぐ。',
+  'themeLine.modular-synth': 'つないで、ひねって、二度と同じ音はない。',
+  'themeLine.music-box': 'ねじを巻けば、思い出がよみがえる。',
+  'themeLine.orrery': '真鍮の腕の惑星が、曲のまわりを巡る。',
+  'themeLine.pad-controller': '16のパッド、鳴らすならここ。',
+  'themeLine.pipe-organ': '耳より先に、床が感じる。',
+  'themeLine.recording-console': 'フェーダーを上げて。赤いランプが点いた。',
+  'themeLine.reel-to-reel': '2つのリール、一発録り、やり直しなし。',
+  'themeLine.silver-receiver': '大きなダイヤルを回せば、部屋はあなたのもの。',
+  'themeLine.snow-globe': 'ひと振りして、あとは曲におまかせ。',
+  'themeLine.space-capsule': 'スリー、ツー、ワン、ドロップ。',
+  'themeLine.turntable': '針を落として、しばらくここに。',
+  'themeLine.valve-amplifier': '真空管が灯ったら、音量を上げて。',
+} as const;
 
 export default themeLines;

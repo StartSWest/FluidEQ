@@ -128,6 +128,7 @@ const dsp = {
     'Um filtro ligado que não adiciona atraso aparece com 0 ms. Um filtro desligado sai da cadeia e não aparece.',
   'dsp.latency.stage.guard': 'Proteção de picos do equalizador',
   'dsp.latency.stage.curves': 'Curvas de correção',
+  'dsp.latency.stage.linear': 'Fase linear',
   'dsp.scope.useFluid': 'Usar o Motor FluidEQ',
   'dsp.unavailable':
     'O processamento de áudio não conseguiu iniciar. A reprodução não é afetada.',
@@ -416,7 +417,6 @@ const dsp = {
   'dsp.eq.bands': 'Bandas',
   'dsp.eq.whole': 'EQ inteiro',
   'dsp.eq.shape': 'Tipo de banda',
-  'dsp.eq.bandOff': 'Desligada',
   'dsp.eq.addLeft': 'Adicionar uma banda abaixo desta',
   'dsp.eq.addRight': 'Adicionar uma banda acima desta',
   'dsp.eq.type.peak': 'Sino',

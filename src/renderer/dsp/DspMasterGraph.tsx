@@ -6,6 +6,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import { useEffect, useRef, useState } from 'react';
 import { IMasterSettings } from '../../common/dsp/chain';
+import { createSteadyReading } from './steadyReading';
 import { useTranslation } from '../utils/I18nContext';
 import {
   IMasterLoudnessPlot,
@@ -15,7 +16,8 @@ import {
 } from './masterLoudnessPlot';
 import { readDspLoudness, readDspPeak, useDspHeadroomMeter } from './store';
 import { IGraphLoopFrame, startGraphLoop } from './graphLoop';
-import { AMBER_CSS, BASE_CURVE_CSS } from './dspInks';
+import { publishStagePlot } from './lens/stagePlot';
+import { ASIDE_CSS, BASE_CURVE_CSS } from './dspInks';
 
 /**
  * How long the status chip keeps reporting an event after the last frame that
@@ -124,6 +126,10 @@ const DspMasterGraph = ({ master, loudnessGainDb }: IDspMasterGraphProps) => {
    * peak is not among them: the status chip above the plot reports it, and a
    * second chip under it said the same number again.
    */
+  const saidRef = useRef({
+    momentary: createSteadyReading('mean'),
+    shortTerm: createSteadyReading('mean'),
+  });
   const [readout, setReadout] = useState({
     momentaryLufs: SILENCE_LUFS,
     shortTermLufs: SILENCE_LUFS,
@@ -276,9 +282,26 @@ const DspMasterGraph = ({ master, loudnessGainDb }: IDspMasterGraphProps) => {
         pendingReductionRef.current = 0;
         headRef.current = (at + 1) % LOUDNESS_HISTORY;
         filledRef.current = Math.min(LOUDNESS_HISTORY, filledRef.current + 1);
+      }
+      // The four figures, four times a second, the two that follow the music
+      // as the mean of their quarter: with every block they were ten figures a
+      // second each.
+      // Silence is a figure too (it reads as a dash): left out as "not a
+      // number", the last loud figure would stand through it.
+      const heard = (lufs: number) =>
+        Number.isFinite(lufs) ? lufs : SILENCE_LUFS;
+      const momentary = saidRef.current.momentary.sample(
+        now,
+        heard(live.momentaryLufs),
+      );
+      const shortTerm = saidRef.current.shortTerm.sample(
+        now,
+        heard(live.shortTermLufs),
+      );
+      if (momentary !== undefined && shortTerm !== undefined) {
         setReadout({
-          momentaryLufs: live.momentaryLufs,
-          shortTermLufs: live.shortTermLufs,
+          momentaryLufs: momentary,
+          shortTermLufs: shortTerm,
           integratedLufs: live.integratedLufs,
           rangeLu: live.rangeLu,
         });
@@ -299,7 +322,10 @@ const DspMasterGraph = ({ master, loudnessGainDb }: IDspMasterGraphProps) => {
           value: displayLufs(live.integratedLufs),
         }),
       };
-      paintMasterLoudness(context, width, height, plot);
+      publishStagePlot(
+        canvas,
+        paintMasterLoudness(context, width, height, plot),
+      );
     };
 
     const loop = startGraphLoop(paint, {
@@ -411,7 +437,7 @@ const DspMasterGraph = ({ master, loudnessGainDb }: IDspMasterGraphProps) => {
         <li className="dsp-eq-legend-item">
           <span
             className="dsp-eq-legend-mark is-dashed"
-            style={{ color: AMBER_CSS }}
+            style={{ color: ASIDE_CSS }}
           />
           {t('dsp.master.graph.target')}
         </li>
@@ -431,7 +457,7 @@ const DspMasterGraph = ({ master, loudnessGainDb }: IDspMasterGraphProps) => {
           <span
             className="dsp-eq-legend-mark is-filled"
             style={{
-              color: `color-mix(in srgb, ${AMBER_CSS} 85%, transparent)`,
+              color: `color-mix(in srgb, ${ASIDE_CSS} 85%, transparent)`,
             }}
           />
           {t('dsp.maximizer.graph.held')}

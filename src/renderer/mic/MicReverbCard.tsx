@@ -25,6 +25,10 @@ import {
 } from '../../common/dsp/reverbStage';
 import type { TranslationKey } from '../../common/i18n';
 import type { TStagePlace } from '../../common/stagePlaces';
+import DeviceChoice from '../device/DeviceChoice';
+import DevicePicture from '../device/DevicePicture';
+import { DeviceHand } from '../device/deviceStage';
+import startMicReverbReader from '../device/readers/micReverb';
 import { Dial, ProcessorCard } from '../dsp/DspControls';
 import { spectrumInk } from '../dsp/dspInks';
 import { drawnInkOf } from '../store/stageSides';
@@ -33,6 +37,7 @@ import { inWindowInk } from '../utils/windowInkScope';
 import { useTranslation } from '../utils/I18nContext';
 import Switch from '../widgets/Switch';
 import MicPresetBar from './MicPresetBar';
+import type { IMicLevel } from './useMicLevels';
 import {
   fitMicCanvas,
   gateInk,
@@ -291,12 +296,24 @@ interface IMicReverbCardProps {
   reverb: IReverbSettings | undefined;
   onPatch: (next: IReverbSettings) => void;
   onCommit: () => void;
+  /** The engine's latest reading on the mic, for a theme's device. */
+  latest: React.MutableRefObject<IMicLevel | undefined>;
 }
 
-const MicReverbCard = ({ reverb, onPatch, onCommit }: IMicReverbCardProps) => {
+const isReverbType = (value: string): value is TReverbType =>
+  REVERB_TYPES.some((type) => type === value);
+
+const MicReverbCard = ({
+  reverb,
+  onPatch,
+  onCommit,
+  latest,
+}: IMicReverbCardProps) => {
   const { t } = useTranslation();
   const current = reverb ?? REVERB_DEFAULTS;
   const on = current.enabled;
+  const decay = useRef(current.decayS);
+  decay.current = current.decayS;
   const patch = (next: Partial<IReverbSettings>) =>
     onPatch({ ...current, ...next });
   // The values a preset sets: everything but the switch.
@@ -359,7 +376,11 @@ const MicReverbCard = ({ reverb, onPatch, onCommit }: IMicReverbCardProps) => {
         />
       }
     >
-      <MicReverbTail reverb={current} on={on} />
+      <DevicePicture
+        read={() => startMicReverbReader(latest, () => decay.current)}
+      >
+        <MicReverbTail reverb={current} on={on} />
+      </DevicePicture>
       <div className="mic-stage-groups">
         <div className="dsp-band">
           <div className="dsp-de-esser-head">
@@ -387,6 +408,23 @@ const MicReverbCard = ({ reverb, onPatch, onCommit }: IMicReverbCardProps) => {
                 </button>
               ))}
             </div>
+            <DeviceChoice
+              id="space.type"
+              name={t('mic.reverb.group.type')}
+              value={current.type}
+              options={REVERB_TYPES.map((type) => ({
+                value: type,
+                label: t(TYPE_KEYS[type]),
+                title: t(TYPE_HINTS[type]),
+              }))}
+              isDisabled={!on}
+              onChange={(type) => {
+                if (isReverbType(type)) {
+                  patch({ type });
+                  onCommit();
+                }
+              }}
+            />
           </div>
           <p className="dsp-band-hint">{t(TYPE_HINTS[current.type])}</p>
         </div>
@@ -453,16 +491,18 @@ const MicReverbCard = ({ reverb, onPatch, onCommit }: IMicReverbCardProps) => {
         <div className="dsp-band">
           <div className="dsp-de-esser-head">
             <span className="dsp-band-title">{t('mic.reverb.group.duck')}</span>
-            <Switch
-              id="mic-reverb-duck"
-              isOn={current.duck}
-              isDisabled={!on}
-              handleToggle={() => {
-                patch({ duck: !current.duck });
-                onCommit();
-              }}
-              ariaLabel={t('mic.reverb.group.duck')}
-            />
+            <DeviceHand id="duck.on" control={{ value: current.duck }}>
+              <Switch
+                id="mic-reverb-duck"
+                isOn={current.duck}
+                isDisabled={!on}
+                handleToggle={() => {
+                  patch({ duck: !current.duck });
+                  onCommit();
+                }}
+                ariaLabel={t('mic.reverb.group.duck')}
+              />
+            </DeviceHand>
           </div>
           <p className="dsp-band-hint">{t('mic.reverb.group.duckHint')}</p>
           <div className="dsp-band-dials">

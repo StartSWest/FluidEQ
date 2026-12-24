@@ -83,6 +83,12 @@ export const dspWorkletConfig = (
       webpackPaths.srcRendererPath,
       'graph/graphLabelInk.worker.ts',
     ),
+    // Paints the device a theme brings for a page, off the page
+    // (`device/devicePlayer.worker.ts`).
+    'device-player': path.join(
+      webpackPaths.srcRendererPath,
+      'device/devicePlayer.worker.ts',
+    ),
     'dsp-worklet': path.join(
       webpackPaths.srcRendererPath,
       'dsp/worklets/dspProcessor.worklet.ts',

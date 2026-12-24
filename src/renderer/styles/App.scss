@@ -4582,7 +4582,7 @@ button.graph-legend {
 // its curve is drawn in `SecondaryColorEnum.DEFAULT`, shaded with the band
 // spectrum on top.
 .graph-legend--eq {
-  --curve-color: #{$secondary-default};
+  --curve-color: var(--graph-eq-ink, #{$secondary-default});
 }
 
 // Amber, azure and near-white, chosen to sit well away from the three pinks the

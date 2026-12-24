@@ -19,13 +19,38 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // on from the one the app wrote. `stageSides.test.ts` holds the list to what
 // it writes.
 $handed-on:
-  'surface-base', 'surface-panel', 'surface-block', 'surface-field',
-  'surface-field-end', 'surface-menu', 'surface-menu-top', 'surface-menu-face',
-  'surface-well', 'track-well', 'border-subtle', 'border-panel', 'border-menu',
-  'accent', 'accent-light', 'accent-dark', 'accent-darker', 'active',
-  'text-primary', 'text-muted', 'text-faint', 'disabled-opacity',
-  'field-edge-share', 'field-edge-hover-share', 'text-dim-share', 'rule-major',
-  'rule-minor', 'edge-tint', 'ink';
+  'surface-base',
+  'surface-panel',
+  'surface-block',
+  'surface-field',
+  'surface-field-end',
+  'surface-menu',
+  'surface-menu-top',
+  'surface-menu-face',
+  'surface-well',
+  'track-well',
+  'border-subtle',
+  'border-panel',
+  'border-menu',
+  'accent',
+  'accent-light',
+  'accent-dark',
+  'accent-darker',
+  'active',
+  'text-primary',
+  'text-muted',
+  'text-faint',
+  'disabled-opacity',
+  'field-edge-share',
+  'field-edge-hover-share',
+  'text-dim-share',
+  'rule-major',
+  'rule-minor',
+  'edge-tint',
+  'ink',
+  // Unset where the window has one colour, and amber then (`pairInks.ts`).
+  'dsp-counter',
+  'dsp-aside';
 
 @mixin side($side) {
   @each $token in $handed-on {

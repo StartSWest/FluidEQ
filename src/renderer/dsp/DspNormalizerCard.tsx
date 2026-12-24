@@ -9,8 +9,13 @@ import {
   IInputNormalizerSettings,
   TNormalizerMode,
 } from '../../common/dsp/chain';
+import { DeviceHand } from '../device/deviceStage';
 import { useTranslation } from '../utils/I18nContext';
 import { Dial, ProcessorCard } from './DspControls';
+import DspNormalizerDevice, {
+  NORMALIZER_DIALS,
+  OwnReadouts,
+} from './DspNormalizerDevice';
 import {
   DspNormalizerLiveMeter,
   DspNormalizerLiveState,
@@ -40,6 +45,12 @@ const MODES: readonly {
   { mode: 'truePeak', label: 'dsp.normalizer.truePeak' },
   { mode: 'loudness', label: 'dsp.normalizer.loudness' },
 ];
+
+/**
+ * The widest figure the limit's sentence is written with, for the room it
+ * keeps.
+ */
+const WIDEST_REQUEST = '+88.8';
 
 /**
  * `as const` and not an annotation: `t` is typed against the literal union of
@@ -98,6 +109,13 @@ export const DspNormalizerView = ({
       isEnabled={enabled}
       onToggle={onToggle}
     >
+      <DspNormalizerDevice
+        isLive={isLive}
+        normalizer={normalizer}
+        analysisState={analysisState}
+        onPatch={onPatch}
+        onCommit={onCommit}
+      />
       <div className="dsp-normalizer-dashboard">
         <section className="dsp-normalizer-control-surface">
           <div className="dsp-band-head">
@@ -109,17 +127,18 @@ export const DspNormalizerView = ({
             aria-label={t('dsp.normalizer.mode')}
           >
             {MODES.map(({ mode, label }) => (
-              <button
-                key={mode}
-                type="button"
-                className={`segmented__option${
-                  normalizer.mode === mode ? ' is-selected' : ''
-                }`}
-                aria-pressed={normalizer.mode === mode}
-                onClick={() => selectMode(mode)}
-              >
-                {t(isLive ? LIVE_MODES[mode] : label)}
-              </button>
+              <DeviceHand key={mode} id={`mode.kind=${mode}`}>
+                <button
+                  type="button"
+                  className={`segmented__option${
+                    normalizer.mode === mode ? ' is-selected' : ''
+                  }`}
+                  aria-pressed={normalizer.mode === mode}
+                  onClick={() => selectMode(mode)}
+                >
+                  {t(isLive ? LIVE_MODES[mode] : label)}
+                </button>
+              </DeviceHand>
             ))}
           </div>
           <p className="dsp-band-hint">{t('dsp.normalizer.independent')}</p>
@@ -129,10 +148,10 @@ export const DspNormalizerView = ({
               labelKey="dsp.normalizer.ceiling"
               value={normalizer.truePeakDbtp}
               defaultValue={DSP_DEFAULTS.normalizer.truePeakDbtp}
-              min={-12}
-              max={-0.1}
-              unit="dBTP"
-              step={0.1}
+              min={NORMALIZER_DIALS.ceiling.min}
+              max={NORMALIZER_DIALS.ceiling.max}
+              unit={NORMALIZER_DIALS.ceiling.unit}
+              step={NORMALIZER_DIALS.ceiling.step}
               isDisabled={!enabled}
               onCommit={onCommit}
               onChange={(truePeakDbtp) =>
@@ -144,10 +163,10 @@ export const DspNormalizerView = ({
               labelKey="dsp.normalizer.target"
               value={normalizer.targetLufs}
               defaultValue={DSP_DEFAULTS.normalizer.targetLufs}
-              min={-24}
-              max={-5}
-              unit="LUFS"
-              step={0.5}
+              min={NORMALIZER_DIALS.target.min}
+              max={NORMALIZER_DIALS.target.max}
+              unit={NORMALIZER_DIALS.target.unit}
+              step={NORMALIZER_DIALS.target.step}
               isDisabled={normalizer.mode !== 'loudness'}
               onCommit={onCommit}
               onChange={(targetLufs) => onPatch({ ...normalizer, targetLufs })}
@@ -196,23 +215,41 @@ export const DspNormalizerView = ({
               <span style={{ width: `${analysisState.fraction * 100}%` }} />
             </div>
           )}
-          <DspNormalizerStats isLive={isLive} analysis={analysis} />
+          <OwnReadouts>
+            <DspNormalizerStats isLive={isLive} analysis={analysis} />
+          </OwnReadouts>
           {/* Under all three numbers, because it is the sentence that
               reconciles them. A loudness target asking for a boost on a track
               already at the rails is answered with attenuation, and both dials
               beside it still read as obeyed — so the control that actually won
               is named rather than left to be inferred. */}
-          {!isLive && analysis && gain.limitedBy !== 'none' ? (
-            <p className="dsp-band-hint dsp-normalizer-limit">
-              {t(LIMIT_LABELS[gain.limitedBy], {
-                requested: signedDb(gain.requestedDb),
-              })}
+          <div className="dsp-kept-line">
+            {Object.values(LIMIT_LABELS).map((label) => (
+              <p
+                key={label}
+                className="dsp-band-hint dsp-normalizer-limit"
+                aria-hidden="true"
+              >
+                {t(label, { requested: WIDEST_REQUEST })}
+              </p>
+            ))}
+            <p className="dsp-band-hint dsp-normalizer-limit is-said">
+              {!isLive && analysis && gain.limitedBy !== 'none'
+                ? t(LIMIT_LABELS[gain.limitedBy], {
+                    requested: signedDb(gain.requestedDb),
+                  })
+                : undefined}
             </p>
-          ) : null}
+          </div>
         </section>
       </div>
 
-      <DspNormalizerLiveMeter />
+      <OwnReadouts>
+        <DspNormalizerLiveMeter
+          ceilingDbtp={normalizer.truePeakDbtp}
+          targetLufs={normalizer.targetLufs}
+        />
+      </OwnReadouts>
       <p className="dsp-band-hint dsp-normalizer-honesty">
         {t(isLive ? 'dsp.normalizer.liveGuidance' : 'dsp.normalizer.honesty')}
       </p>

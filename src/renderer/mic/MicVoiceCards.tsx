@@ -20,7 +20,9 @@ import {
 import { Dial, ProcessorCard } from '../dsp/DspControls';
 import MicPresetBar from './MicPresetBar';
 import { useTranslation } from '../utils/I18nContext';
+import MicGateDevice from './MicGateDevice';
 import MicGateLive from './MicGateLive';
+import MicLowCutDevice from './MicLowCutDevice';
 import MicLowCutLive from './MicLowCutLive';
 import type { IMicLevel } from './useMicLevels';
 
@@ -88,13 +90,22 @@ export const MicLowCutCard = ({
         />
       }
     >
-      <MicLowCutLive
+      <MicLowCutDevice
         voice={voice}
+        shown={shown}
         on={on}
         live={live}
         onCut={(lowCutHz) => patch({ lowCutHz })}
         onCommit={onCommit}
-      />
+      >
+        <MicLowCutLive
+          voice={voice}
+          on={on}
+          live={live}
+          onCut={(lowCutHz) => patch({ lowCutHz })}
+          onCommit={onCommit}
+        />
+      </MicLowCutDevice>
       <div className="mic-stage-groups">
         <div className="dsp-band">
           <div className="dsp-band-head">
@@ -199,15 +210,23 @@ export const MicGateCard = ({
         />
       }
     >
-      <MicGateLive
-        thresholdDb={voice.gateThresholdDb}
-        rangeDb={voice.gateRangeDb}
+      <MicGateDevice
         latest={latest}
         live={live && on}
-        isDisabled={!on}
+        rangeDb={voice.gateRangeDb}
         onThreshold={(gateThresholdDb) => patch({ gateThresholdDb })}
         onCommit={onCommit}
-      />
+      >
+        <MicGateLive
+          thresholdDb={voice.gateThresholdDb}
+          rangeDb={voice.gateRangeDb}
+          latest={latest}
+          live={live && on}
+          isDisabled={!on}
+          onThreshold={(gateThresholdDb) => patch({ gateThresholdDb })}
+          onCommit={onCommit}
+        />
+      </MicGateDevice>
       <div className="mic-stage-groups">
         <div className="dsp-band">
           <div className="dsp-band-head">

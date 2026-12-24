@@ -215,6 +215,11 @@ $curve-draft: var(--ink-preset);
   font-variant-numeric: tabular-nums;
 }
 
+// A glyph and its word, a step apart: they stood against each other.
+:is(.dsp-curve-add, .dsp-curve-remove) {
+  gap: 6px;
+}
+
 .dsp-curve-add .menu-icon,
 .dsp-curve-remove .menu-icon {
   width: 14px;
@@ -234,6 +239,15 @@ $curve-draft: var(--ink-preset);
   min-width: 0;
   padding: 10px 14px;
   @include dsp-knob-card;
+}
+
+// The two groups' names are for a page that names its groups: a skin's
+// arrangement, or the window with no theme (`_plainCurve.scss`).
+.dsp-card:not([data-plan])
+  .dsp-curve-strip
+  > :is(.dsp-curve-strength, .dsp-curve-fields)
+  > .dsp-band-title {
+  display: none;
 }
 
 // Parted from the band's controls by the strip's gap alone: a rule beside it

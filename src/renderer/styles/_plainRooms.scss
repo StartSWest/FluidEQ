@@ -1,0 +1,221 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.
+*/
+
+@use 'plainScope' as *;
+
+// THE RACK'S PAGES IN THE TWO OTHER ROOMS THAT SHOW THEM, with no DSP skin on:
+// the Mic page (its own five filters and the four it shares with the rack) and
+// a game's sound in the Gaming Lab. Both gave a page a column to grow in and a
+// scrollbar: at 1707 by 928 the Mic's Reverb ran 1499px past the foot, its Low
+// cut 665, a game's Game filter 543. A page there is laid as on the rack: it
+// has the room's height and no more, its picture takes what its groups leave
+// and never less than 150px, and its groups stand side by side under it.
+
+$mic: '#{$plain} .mic-page__body > .mic-stage';
+$game: '#{$plain} .gaming-editor--rack > .dsp-stage';
+$room: ':is(#{$mic}, #{$game})';
+
+// The room is the page's `stage-pane`, as the rack's own is: every rule a
+// page has for a short window (`_plainFit.scss`, `_plainEq.scss`,
+// `_plainDenoise.scss`) answers to this room's height too. And as on the
+// rack a page grows to the room and never shrinks under what it holds: in a
+// window too low for it (1366 by 768 for the Mic's Reverb) the room scrolls.
+// Allowed to shrink, the card cut its own dials off, out of anybody's reach.
+#{$room} {
+  display: flex;
+  min-height: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  container: stage-pane / size;
+  overflow: hidden auto;
+
+  > .dsp-card {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+    align-self: stretch;
+
+    > .dsp-card-body {
+      flex: 1 1 auto;
+    }
+  }
+}
+
+// *** The Mic's own filters: the live picture wide on top, the groups in one
+// row under it. A group had the rack's basis of 420px, which in a column is
+// its height: two groups of three dials stood 840px tall.
+#{$mic} > .dsp-card > .dsp-card-body {
+  gap: 12px;
+
+  > .dsp-band.mic-live-picture {
+    min-height: 150px;
+    flex: 1 1 150px;
+
+    > .mic-live-picture__canvas {
+      height: auto;
+      min-height: 0;
+      flex: 1 1 60px;
+    }
+  }
+
+  > .mic-stage-groups {
+    display: grid;
+    flex: 0 0 auto;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+
+    > .dsp-band {
+      min-width: 0;
+      flex: none;
+    }
+  }
+}
+
+// *** The Game filter: its three parts side by side under the picture. One
+// under another they were 829px of a 669px room.
+#{$game} > #dsp-footsteps {
+  > .dsp-card-body {
+    > .dsp-footsteps-display {
+      min-height: 150px;
+      flex: 1 1 150px;
+    }
+
+    > .dsp-game-parts {
+      flex: 0 0 auto;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      align-items: stretch;
+      gap: 12px;
+
+      > .dsp-game-part {
+        min-width: 0;
+      }
+    }
+  }
+
+  // A band's lamp in a third of the page: its name and where it listens on
+  // one line, its light and its figure on the next. Three lines each, the
+  // three lamps of Footsteps were 141px of the part.
+  .dsp-footsteps-lamps {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    row-gap: 7px;
+  }
+
+  .dsp-footsteps-lamp {
+    align-items: center;
+    grid-row: auto;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    gap: 2px 8px;
+  }
+
+  .dsp-footsteps-lamp-name {
+    grid-area: 1 / 1;
+  }
+
+  .dsp-footsteps-lamp-where {
+    grid-area: 1 / 2;
+    justify-self: end;
+  }
+
+  .dsp-footsteps-lamp-track {
+    grid-area: 2 / 1;
+  }
+
+  .dsp-footsteps-lamp-figure {
+    grid-area: 2 / 2;
+    justify-self: end;
+  }
+}
+
+// *** The Master's picture in a card under 800px wide: its legend keeps to the
+// left of the four figures, on two lines. On one line it ran 43px under them.
+@container dsp-card (max-width: 800px) {
+  #{$room} > #dsp-master .dsp-master-display > .dsp-master-legend {
+    max-width: calc(100% - 290px);
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+}
+
+// *** A room under 700px high (both are, at 1707 by 928: 608 and 653). What
+// gives way, in this order: the sentence under a page's name, the notes under
+// a group's dials, a dial's size, and the picture last.
+@container stage-pane (max-height: 700px) {
+  #{$room} > .dsp-card > .dsp-card-header {
+    // A page says what it is for in `dsp-card-titles`, or in a line of its
+    // own named after it (`dsp-exciter-note`, `dsp-maximizer-note`).
+    > :is(.dsp-card-titles, [class$='-note']) {
+      display: none;
+    }
+  }
+
+  #{$room}
+    > :is(#dsp-de-esser, #dsp-exciter)
+    :is(.dsp-de-esser-controls, .dsp-exciter-controls)
+    .dsp-band-hint {
+    display: none;
+  }
+
+  #{$room} > #dsp-exciter .dsp-exciter-controls {
+    --plain-knob: var(--plain-knob-small);
+  }
+
+  // The two fullest pages stand closer: at 1707 by 928 the Exciter was 7px
+  // over the foot of a game's sound and the Equaliser 8.
+  #{$room} > :is(#dsp-exciter, #dsp-eq) {
+    > .dsp-card-header {
+      padding-block: 6px 7px;
+    }
+
+    > .dsp-card-body {
+      padding-block: 7px 8px;
+    }
+  }
+
+  // The Game filter's three notes go as the two pages' above do, in every
+  // language alike: Russian ran 36px past the foot with them.
+  #{$game} > #dsp-footsteps .dsp-game-part > .dsp-band-hint {
+    display: none;
+  }
+
+  // A band's curve is a square as wide as its column, and a column here is
+  // wider than the room is high: the curve takes what the room has left
+  // (its figures, the name and Timing are 440px), never under 150px.
+  #{$room}
+    > #dsp-dynamics
+    .dsp-dynamics-curves:not(.is-narrow)
+    .dsp-dynamics-band__plot {
+    width: min(100%, max(150px, 100cqb - 440px));
+    align-self: center;
+  }
+
+  // The Equaliser's two rows as close as in a short window of the rack.
+  #{$room} > #dsp-eq .dsp-eq-bottom {
+    --strip-gap: 7px;
+
+    > .dsp-eq-strip {
+      row-gap: 6px;
+      padding-block: 7px 6px;
+    }
+
+    > .dsp-eq-global-row {
+      padding-block: 5px 7px;
+    }
+  }
+}

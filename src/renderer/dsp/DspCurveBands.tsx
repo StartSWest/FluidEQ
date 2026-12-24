@@ -11,28 +11,14 @@ import {
   NO_GAIN_FILTER_TYPES,
 } from '../../common/constants';
 import type { IEqBandSettings } from '../../common/dsp/chain';
-import { TranslationKey } from '../../common/i18n/en';
 import LabelledKnob from '../components/LabelledKnob';
+import { DeviceHand, DeviceOnly } from '../device/deviceStage';
 import MenuIcon from '../icons/MenuIcon';
 import FILTER_TYPE_NAME_KEYS from '../utils/filterTypeNames';
 import { useTranslation } from '../utils/I18nContext';
 import Dropdown from '../widgets/Dropdown';
+import { CURVE_SHAPES } from './curveShapes';
 import DspFilterShapeIcon from './DspFilterShapeIcon';
-
-/**
- * The shapes a curve band can take: the ones the Preset layer writes as the
- * main EQ writes them. No dynamic band and no ear: the layer is static and
- * plays on both ears, which is why the rack's band menu is not offered here.
- */
-const CURVE_TYPES: { type: FilterTypeEnum; labelKey: TranslationKey }[] = [
-  FilterTypeEnum.PK,
-  FilterTypeEnum.LSC,
-  FilterTypeEnum.HSC,
-  FilterTypeEnum.NO,
-  FilterTypeEnum.LPQ,
-  FilterTypeEnum.HPQ,
-  FilterTypeEnum.BP,
-].map((type) => ({ type, labelKey: FILTER_TYPE_NAME_KEYS[type] }));
 
 const hasNoGain = (type: string) =>
   NO_GAIN_FILTER_TYPES.includes(type as FilterTypeEnum);
@@ -81,45 +67,58 @@ export const DspCurveBandList = ({
       aria-label={t('dsp.curve.bands')}
     >
       {bands.map((band, index) => (
-        <button
+        <DeviceHand
           // eslint-disable-next-line react/no-array-index-key -- a band is its place in the curve: its dot carries the same number, and two bands may share a frequency.
           key={`curve-band-${index}`}
-          type="button"
-          role="tab"
-          aria-selected={index === selected}
-          className={`dsp-curve-band${index === selected ? ' is-active' : ''}${
-            band.enabled ? '' : ' is-off'
-          }`}
-          disabled={isDisabled}
-          onClick={() => onSelect(index)}
+          id={`band.pick=${index}`}
         >
-          <span className="dsp-curve-band__number" aria-hidden="true">
-            {index + 1}
-          </span>
-          <span className="dsp-curve-band__type">
-            {t(FILTER_TYPE_NAME_KEYS[band.type as FilterTypeEnum])}
-          </span>
-          <b>{curveHz(band.frequency)}</b>
-          {!hasNoGain(band.type) && (
-            <span className="dsp-curve-band__gain">{curveDb(band.gainDb)}</span>
-          )}
-        </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={index === selected}
+            className={`dsp-curve-band${index === selected ? ' is-active' : ''}${
+              band.enabled ? '' : ' is-off'
+            }`}
+            disabled={isDisabled}
+            onClick={() => onSelect(index)}
+          >
+            <span className="dsp-curve-band__number" aria-hidden="true">
+              {index + 1}
+            </span>
+            <span className="dsp-curve-band__type">
+              {t(FILTER_TYPE_NAME_KEYS[band.type as FilterTypeEnum])}
+            </span>
+            <b>{curveHz(band.frequency)}</b>
+            {!hasNoGain(band.type) && (
+              <span className="dsp-curve-band__gain">
+                {curveDb(band.gainDb)}
+              </span>
+            )}
+          </button>
+        </DeviceHand>
       ))}
-      <button
-        type="button"
-        className="button small subtle dsp-curve-add"
-        disabled={isDisabled || !canAdd}
-        onClick={onAdd}
+      <DeviceHand
+        id="band.add"
+        control={{ text: { off: isDisabled || !canAdd } }}
       >
-        <MenuIcon name="plus" />
-        {t('dsp.curve.addBand')}
-      </button>
+        <button
+          type="button"
+          className="button small subtle dsp-curve-add"
+          disabled={isDisabled || !canAdd}
+          onClick={onAdd}
+        >
+          <MenuIcon name="plus" />
+          {t('dsp.curve.addBand')}
+        </button>
+      </DeviceHand>
     </div>
   );
 };
 
 interface IDspCurveBandFieldsProps {
   band: IEqBandSettings | undefined;
+  /** What its group is called, where a page names its groups. */
+  name: string;
   isDisabled: boolean;
   onPatch: (patch: Partial<IEqBandSettings>) => void;
   onCommit: () => void;
@@ -134,6 +133,7 @@ interface IDspCurveBandFieldsProps {
  */
 export const DspCurveBandFields = ({
   band,
+  name,
   isDisabled,
   onPatch,
   onCommit,
@@ -150,15 +150,20 @@ export const DspCurveBandFields = ({
     dynamic: false,
     thresholdDb: -24,
   };
+  const shape = (type: string) => {
+    onPatch({ type });
+    onCommit();
+  };
   return (
     <div className="dsp-curve-fields">
+      <span className="dsp-band-title">{name}</span>
       <div className="dsp-eq-shape">
         <span className="dsp-eq-field-label">{t('dsp.eq.shape')}</span>
         <Dropdown
           name={t('dsp.eq.shape')}
           value={shown.type}
           isDisabled={off}
-          options={CURVE_TYPES.map(({ type, labelKey }) => ({
+          options={CURVE_SHAPES.map(({ type, labelKey }) => ({
             value: type,
             label: t(labelKey),
             display: (
@@ -168,11 +173,27 @@ export const DspCurveBandFields = ({
               </span>
             ),
           }))}
-          handleChange={(type: string) => {
-            onPatch({ type });
-            onCommit();
-          }}
+          handleChange={shape}
         />
+        {/* A device draws the seven side by side, with no list to open. */}
+        <DeviceOnly>
+          {CURVE_SHAPES.map(({ id, type, labelKey }) => (
+            <DeviceHand key={id} id={`band.shape=${id}`}>
+              <button
+                type="button"
+                aria-label={`${t('dsp.eq.shape')}: ${t(labelKey)}`}
+                aria-pressed={!off && type === shown.type}
+                disabled={off}
+                onClick={() => {
+                  // As the list's: the one it has already is not a change.
+                  if (type !== shown.type) {
+                    shape(type);
+                  }
+                }}
+              />
+            </DeviceHand>
+          ))}
+        </DeviceOnly>
       </div>
       <div className="dsp-eq-strip-dials">
         <LabelledKnob
@@ -215,15 +236,17 @@ export const DspCurveBandFields = ({
           onCommit={onCommit}
         />
       </div>
-      <button
-        type="button"
-        className="button small subtle dsp-curve-remove"
-        disabled={off}
-        onClick={onRemove}
-      >
-        <MenuIcon name="trash" />
-        {t('dsp.curve.removeBand')}
-      </button>
+      <DeviceHand id="band.remove" control={{ text: { off } }}>
+        <button
+          type="button"
+          className="button small subtle dsp-curve-remove"
+          disabled={off}
+          onClick={onRemove}
+        >
+          <MenuIcon name="trash" />
+          {t('dsp.curve.removeBand')}
+        </button>
+      </DeviceHand>
     </div>
   );
 };

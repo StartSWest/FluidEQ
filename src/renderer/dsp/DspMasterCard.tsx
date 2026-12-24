@@ -5,12 +5,47 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { DSP_DEFAULTS, IMasterSettings } from '../../common/dsp/chain';
+import DevicePicture from '../device/DevicePicture';
+import { DeviceHand, useDeviceControl } from '../device/deviceStage';
+import startMasterReader from '../device/readers/master';
 import { useTranslation } from '../utils/I18nContext';
 import Switch from '../widgets/Switch';
 import { Dial, ProcessorCard } from './DspControls';
 import DspMasterBar from './DspMasterBar';
 import DspMasterGraph from './DspMasterGraph';
-import { IMasterLoudnessBreakdown } from './inputNormalizer';
+import {
+  type IMasterLoudnessBreakdown,
+  type TMasterLoudnessLimit,
+} from './inputNormalizer';
+
+/** The numbers a device knows these by. */
+const LIMITED_BY = {
+  none: 0,
+  limiting: 1,
+  maxGain: 2,
+  gate: 3,
+  noTrack: 4,
+} as const satisfies Record<TMasterLoudnessLimit, number>;
+
+/**
+ * The makeup and why it is that number, for a device's own sentences. A
+ * control's value and not a reading: a device writes them in the part of its
+ * picture that is drawn again only when something is set, and they change with
+ * a dial or with the track, not with the music.
+ */
+const MasterMakeup = ({ loudness }: { loudness: IMasterLoudnessBreakdown }) => {
+  useDeviceControl('makeup', { value: loudness.appliedDb });
+  useDeviceControl('limitedBy', { value: LIMITED_BY[loudness.limitedBy] });
+  useDeviceControl('requested', { value: loudness.requestedDb });
+  useDeviceControl('room', { value: loudness.peakRoomDb });
+  useDeviceControl('allowed', { value: loudness.limitingDb });
+  return undefined;
+};
+
+/** Every sentence the line under LUFS Maximize can be, for the room it keeps. */
+const MASTER_LIMITS = ['limiting', 'maxGain', 'gate', 'noTrack'] as const;
+/** The widest figures those sentences are written with. */
+const WIDEST_LIMIT = { requested: '-88.8', room: '-88.8', limiting: '88.8' };
 
 interface IDspMasterCardProps {
   master: IMasterSettings;
@@ -62,7 +97,10 @@ const DspMasterCard = ({
         <DspMasterBar master={master} onChange={onPatch} onCommit={onCommit} />
       }
     >
-      <DspMasterGraph master={master} loudnessGainDb={loudnessGainDb} />
+      <DevicePicture read={startMasterReader}>
+        <DspMasterGraph master={master} loudnessGainDb={loudnessGainDb} />
+      </DevicePicture>
+      <MasterMakeup loudness={loudness} />
       <p className="dsp-band-hint">{t('dsp.master.independent')}</p>
       <div className="dsp-crossovers">
         <Dial
@@ -146,19 +184,24 @@ const DspMasterCard = ({
           <span className="dsp-band-title">
             {t('dsp.master.loudnessMaximize')}
           </span>
-          <Switch
-            id="dsp-master-loudness-maximize"
-            isOn={master.loudnessMaximize}
-            isDisabled={!master.enabled}
-            handleToggle={() => {
-              onPatch({
-                ...master,
-                loudnessMaximize: !master.loudnessMaximize,
-              });
-              onCommit();
-            }}
-            ariaLabel={t('dsp.master.loudnessMaximize')}
-          />
+          <DeviceHand
+            id="option.maximize"
+            control={{ value: master.loudnessMaximize }}
+          >
+            <Switch
+              id="dsp-master-loudness-maximize"
+              isOn={master.loudnessMaximize}
+              isDisabled={!master.enabled}
+              handleToggle={() => {
+                onPatch({
+                  ...master,
+                  loudnessMaximize: !master.loudnessMaximize,
+                });
+                onCommit();
+              }}
+              ariaLabel={t('dsp.master.loudnessMaximize')}
+            />
+          </DeviceHand>
         </div>
         <p className="dsp-band-hint">
           {t('dsp.master.loudnessMaximizeHint', {
@@ -167,18 +210,32 @@ const DspMasterCard = ({
         </p>
         {/* Which term produced that number, when it was not the target.
             Without it the dial says -9 LUFS, the hint says +2.5 dB, and there
-            is nothing on the page connecting the two. */}
-        {master.enabled &&
-        master.loudnessMaximize &&
-        loudness.limitedBy !== 'none' ? (
-          <p className="dsp-normalizer-limit">
-            {t(`dsp.master.limit.${loudness.limitedBy}`, {
-              requested: loudness.requestedDb.toFixed(1),
-              room: loudness.peakRoomDb.toFixed(1),
-              limiting: loudness.limitingDb.toFixed(1),
-            })}
+            is nothing on the page connecting the two.
+
+            It comes and goes with the music, several times a song, so its
+            place is kept whether or not there is anything to say: each of its
+            sentences lies there unseen and the one that holds is shown over
+            them. Mounted only when it had something to say, it pushed the
+            pane's foot up and down under the hand (Ivan, 2026-12-23: "it
+            shows and hides and screws with the UI shifting it"). */}
+        <div className="dsp-kept-line">
+          {MASTER_LIMITS.map((limit) => (
+            <p key={limit} className="dsp-normalizer-limit" aria-hidden="true">
+              {t(`dsp.master.limit.${limit}`, WIDEST_LIMIT)}
+            </p>
+          ))}
+          <p className="dsp-normalizer-limit is-said" aria-live="polite">
+            {master.enabled &&
+            master.loudnessMaximize &&
+            loudness.limitedBy !== 'none'
+              ? t(`dsp.master.limit.${loudness.limitedBy}`, {
+                  requested: loudness.requestedDb.toFixed(1),
+                  room: loudness.peakRoomDb.toFixed(1),
+                  limiting: loudness.limitingDb.toFixed(1),
+                })
+              : undefined}
           </p>
-        ) : undefined}
+        </div>
       </div>
 
       {/* Keeping this listening option below LUFS Maximize made one bottom
@@ -190,16 +247,21 @@ const DspMasterCard = ({
           <span className="dsp-band-title">
             {t('dsp.master.matchedBypass')}
           </span>
-          <Switch
-            id="dsp-master-matched-bypass"
-            isOn={master.matchedBypass}
-            isDisabled={!master.enabled || !master.loudnessMaximize}
-            handleToggle={() => {
-              onPatch({ ...master, matchedBypass: !master.matchedBypass });
-              onCommit();
-            }}
-            ariaLabel={t('dsp.master.matchedBypass')}
-          />
+          <DeviceHand
+            id="option.match"
+            control={{ value: master.matchedBypass }}
+          >
+            <Switch
+              id="dsp-master-matched-bypass"
+              isOn={master.matchedBypass}
+              isDisabled={!master.enabled || !master.loudnessMaximize}
+              handleToggle={() => {
+                onPatch({ ...master, matchedBypass: !master.matchedBypass });
+                onCommit();
+              }}
+              ariaLabel={t('dsp.master.matchedBypass')}
+            />
+          </DeviceHand>
         </div>
         <p className="dsp-band-hint">
           {t('dsp.master.matchedBypassHint', {

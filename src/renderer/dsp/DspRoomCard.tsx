@@ -4,7 +4,7 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { IRoomSettings } from '../../common/dsp/chain';
 import {
   IRoomPreset,
@@ -15,9 +15,11 @@ import {
 } from '../../common/dsp/roomPresets';
 import { withSoloWhileFed } from '../../common/dsp/roomSpeakers';
 import { TranslationKey } from '../../common/i18n/en';
+import { DeviceOnly, useIsDevice } from '../device/deviceStage';
 import { useTranslation } from '../utils/I18nContext';
 import { ProcessorCard } from './DspControls';
 import DspRoomBar from './DspRoomBar';
+import DspRoomDevice from './DspRoomDevice';
 import DspRoomFit from './DspRoomFit';
 import DspRoomGraph from './DspRoomGraph';
 import DspRoomQuick from './DspRoomQuick';
@@ -32,7 +34,7 @@ import {
   trackRoomEdit,
 } from './roomProfileMemory';
 import { TRoomPick } from './roomSpeakerNames';
-import { isRoomPlaying, roomFeedOf } from './roomView';
+import { isRoomPlaying, ROOM_FEED_NOTES, roomFeedOf } from './roomView';
 import useRoomDrag from './useRoomDrag';
 import {
   deleteSavedRoom,
@@ -45,6 +47,10 @@ import {
 import { IRoomLive } from './useRoomLive';
 import '../styles/DspRoom.scss';
 import '../styles/LookPicker.scss';
+
+/** The room's own picture, which a theme's device draws its own way. */
+const OwnPicture = ({ children }: { children: ReactNode }) =>
+  useIsDevice() ? undefined : children;
 
 interface IDspRoomCardProps {
   room: IRoomSettings;
@@ -210,27 +216,54 @@ const DspRoomCard = ({
         </p>
       </div>
       <DspRoomSignal room={room} />
+      <DeviceOnly>
+        <DspRoomDevice
+          room={room}
+          state={live.state}
+          feed={feed}
+          picked={picked}
+          onPick={setPicked}
+          onAngle={drag.turn}
+          onDragStart={drag.onDragStart}
+          onShape={shape}
+          onCommit={drag.onCommit}
+        />
+      </DeviceOnly>
 
       <div className="dsp-room-page">
         <div className="dsp-room-picture">
-          <DspRoomGraph
-            room={room}
-            fed={feed.fed}
-            derived={feed.derived}
-            subFed={feed.subFed}
-            isDisabled={!room.enabled}
-            selected={picked}
-            onSelect={setPicked}
-            onAngle={drag.turn}
-            onDragStart={drag.onDragStart}
-            onDragCancel={drag.onDragCancel}
-            onCommit={drag.onCommit}
-          />
-          {room.enabled && feed.noteKey !== undefined ? (
-            <p className="dsp-room-note" role="status">
-              {t(feed.noteKey)}
+          <OwnPicture>
+            <DspRoomGraph
+              room={room}
+              fed={feed.fed}
+              derived={feed.derived}
+              subFed={feed.subFed}
+              isDisabled={!room.enabled}
+              selected={picked}
+              onSelect={setPicked}
+              onAngle={drag.turn}
+              onDragStart={drag.onDragStart}
+              onDragCancel={drag.onDragCancel}
+              onCommit={drag.onCommit}
+            />
+          </OwnPicture>
+          {/* Always there, and as high as its longest sentence: mounted only
+              when a stream left speakers out, it made the picture above it
+              grow and shrink as songs and films took turns (Ivan, 2026-12-23,
+              of a line like it: "it shows and hides and screws with the UI
+              shifting it"). */}
+          <div className="dsp-kept-line">
+            {ROOM_FEED_NOTES.map((note) => (
+              <p key={note} className="dsp-room-note" aria-hidden="true">
+                {t(note)}
+              </p>
+            ))}
+            <p className="dsp-room-note is-said" role="status">
+              {room.enabled && feed.noteKey !== undefined
+                ? t(feed.noteKey)
+                : undefined}
             </p>
-          ) : undefined}
+          </div>
         </div>
 
         <div className="dsp-room-bands">

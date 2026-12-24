@@ -12,12 +12,18 @@ import {
   TDenoiseProfileSource,
 } from '../../common/dsp/chain';
 import { NOISE_HUM_MAX_HARMONICS } from '../../common/dsp/noiseProfile';
+import { DeviceHand } from '../device/deviceStage';
 import Switch from '../widgets/Switch';
 import { useTranslation } from '../utils/I18nContext';
 import { Dial, ProcessorCard } from './DspControls';
 import DspDenoiseBar from './DspDenoiseBar';
+import DspDenoiseDevice, {
+  type IDenoiseModelWords,
+  type IDenoiseNotes,
+} from './DspDenoiseDevice';
 import DspDenoiseGraph from './DspDenoiseGraph';
 import { DspDenoiseLiveFloor, DspDenoiseLiveStats } from './DspDenoiseReadouts';
+import { OwnReadouts } from './DspNormalizerDevice';
 import { useRackGate } from './rackPlacement';
 import {
   IDspInputAnalysisState,
@@ -111,6 +117,12 @@ const DspDenoiseCard = ({
   const isWaitingForScan =
     denoise.profileSource === 'scanned' && !profileReady && !isScanning;
 
+  const canRescan =
+    isEnabled &&
+    denoise.profileSource === 'scanned' &&
+    !isScanning &&
+    Boolean(analysisState.trackId);
+
   const value = (input: number | undefined, unit: string, digits = 1) =>
     input === undefined ? '—' : `${input.toFixed(digits)} ${unit}`;
 
@@ -139,6 +151,47 @@ const DspDenoiseCard = ({
   if (isLive) {
     voiceHint = t('dsp.denoise.voiceLibraryOnly');
   }
+
+  const progress = Math.round(analysisState.fraction * 100);
+  const isModelReady = model.state === 'ready' || voiceModelLoaded;
+  const isAutoHumWaiting =
+    isEnabled &&
+    denoise.hum.enabled &&
+    denoise.hum.mode === 'auto' &&
+    profile !== undefined &&
+    profile.humHz === 0;
+
+  /* What a theme's device is told in sentences: the page's own ones. */
+  let modelWords: IDenoiseModelWords | undefined;
+  if (isModelReady) {
+    modelWords = { text: t('dsp.denoise.voiceReady'), state: 'ready' };
+  } else if (model.state === 'downloading') {
+    modelWords = {
+      text: t('dsp.denoise.voiceDownloading', {
+        progress: Math.round(model.fraction * 100),
+      }),
+      state: 'downloading',
+    };
+  } else {
+    modelWords = { text: t('dsp.denoise.voiceDownload'), state: 'missing' };
+  }
+  let stageNote: string | undefined;
+  if (isLive) {
+    stageNote = t('dsp.denoise.liveHint');
+  } else if (isScanning) {
+    stageNote = t('dsp.denoise.analyzing', { progress });
+  } else if (isEnabled && isWaitingForScan) {
+    stageNote = t(
+      analysisState.trackId
+        ? 'dsp.denoise.scanRequired'
+        : 'dsp.denoise.waiting',
+    );
+  }
+  const notes: IDenoiseNotes = {
+    stage: stageNote,
+    hum: isAutoHumWaiting ? t('dsp.denoise.humAutoWaiting') : undefined,
+    voice: voiceHint,
+  };
 
   return (
     <ProcessorCard
@@ -174,16 +227,24 @@ const DspDenoiseCard = ({
           >
             {t('dsp.denoise.isolate')}
           </span>
-          <Switch
-            id="dsp-denoise-isolate"
-            isOn={denoise.isolate}
-            isDisabled={!isEnabled}
-            handleToggle={() => {
-              onPatch({ ...denoise, isolate: !denoise.isolate });
-              onCommit();
+          <DeviceHand
+            id="stage.isolate"
+            control={{
+              value: denoise.isolate,
+              text: { off: !isEnabled },
             }}
-            ariaLabel={t('dsp.denoise.isolate')}
-          />
+          >
+            <Switch
+              id="dsp-denoise-isolate"
+              isOn={denoise.isolate}
+              isDisabled={!isEnabled}
+              handleToggle={() => {
+                onPatch({ ...denoise, isolate: !denoise.isolate });
+                onCommit();
+              }}
+              ariaLabel={t('dsp.denoise.isolate')}
+            />
+          </DeviceHand>
         </div>
       }
     >
@@ -191,21 +252,31 @@ const DspDenoiseCard = ({
         <p className="dsp-band-hint">{t('dsp.denoise.liveHint')}</p>
       ) : undefined}
 
+      <DspDenoiseDevice
+        source={{ denoise, isEnabled, isLive, profile }}
+        model={isLive ? undefined : modelWords}
+        notes={notes}
+      />
+
       {/* Above the numbers, because it is the reading that makes them mean
           something: a floor and a spectrum in the same units on the same
           axes. "Reducing: -4 dB" is the same number whether the stage is
           taking hiss or taking the vocal. */}
-      <DspDenoiseGraph
-        profile={profile}
-        profileSource={profileSource}
-        hiss={denoise.hiss}
-        hum={denoise.hum}
-        click={denoise.click}
-        isEnabled={isEnabled}
-      />
+      <OwnReadouts>
+        <DspDenoiseGraph
+          profile={profile}
+          profileSource={profileSource}
+          hiss={denoise.hiss}
+          hum={denoise.hum}
+          click={denoise.click}
+          isEnabled={isEnabled}
+        />
+      </OwnReadouts>
 
       {isLive ? (
-        <DspDenoiseLiveFloor isEnabled={isEnabled} />
+        <OwnReadouts>
+          <DspDenoiseLiveFloor isEnabled={isEnabled} />
+        </OwnReadouts>
       ) : (
         <section className="dsp-denoise-analysis" aria-live="polite">
           {/* The source mode describes this analysis, so a separate full-width
@@ -220,9 +291,7 @@ const DspDenoiseCard = ({
                 className={`dsp-normalizer-status is-${analysisState.status}`}
               >
                 {analysisState.status === 'analyzing'
-                  ? t('dsp.denoise.analyzing', {
-                      progress: Math.round(analysisState.fraction * 100),
-                    })
+                  ? t('dsp.denoise.analyzing', { progress })
                   : undefined}
                 {analysisState.status === 'idle' && !profile
                   ? t('dsp.denoise.waiting')
@@ -236,45 +305,54 @@ const DspDenoiseCard = ({
                 aria-label={t('dsp.denoise.profileSource')}
               >
                 {PROFILE_SOURCES.map(({ source, label }) => (
-                  <button
-                    key={source}
-                    type="button"
-                    className={`segmented__option${
-                      denoise.profileSource === source ? ' is-selected' : ''
-                    }`}
-                    aria-pressed={denoise.profileSource === source}
-                    disabled={!isEnabled}
-                    onClick={() => commitPatch({ profileSource: source })}
-                  >
-                    {t(label)}
-                  </button>
+                  <DeviceHand key={source} id={`source.profile=${source}`}>
+                    <button
+                      type="button"
+                      className={`segmented__option${
+                        denoise.profileSource === source ? ' is-selected' : ''
+                      }`}
+                      aria-pressed={denoise.profileSource === source}
+                      disabled={!isEnabled}
+                      onClick={() => commitPatch({ profileSource: source })}
+                    >
+                      {t(label)}
+                    </button>
+                  </DeviceHand>
                 ))}
               </div>
-              <button
-                type="button"
-                className="button small"
-                disabled={
-                  !isEnabled ||
-                  denoise.profileSource !== 'scanned' ||
-                  isScanning ||
-                  !analysisState.trackId
-                }
-                onClick={onRescan}
+              <DeviceHand
+                id="source.rescan"
+                control={{ text: { off: !canRescan } }}
               >
-                {t('dsp.denoise.rescan')}
-              </button>
+                <button
+                  type="button"
+                  className="button small"
+                  disabled={!canRescan}
+                  onClick={onRescan}
+                >
+                  {t('dsp.denoise.rescan')}
+                </button>
+              </DeviceHand>
             </div>
           </div>
-          {isEnabled && isWaitingForScan ? (
-            <p className="dsp-band-hint">{t('dsp.denoise.scanRequired')}</p>
-          ) : null}
+          {/* Kept in its place while it has nothing to say: mounted only while
+              a scan was owed, it pushed the bar and the figures under it down
+              and back at every press of Scanned. */}
+          <p
+            className={`dsp-band-hint${
+              isEnabled && isWaitingForScan ? '' : ' is-unsaid'
+            }`}
+            aria-hidden={!(isEnabled && isWaitingForScan)}
+          >
+            {t('dsp.denoise.scanRequired')}
+          </p>
           <div
             className="dsp-normalizer-progress"
             role="progressbar"
             aria-label={t('dsp.denoise.analysis')}
             aria-valuemin={0}
             aria-valuemax={100}
-            aria-valuenow={Math.round(analysisState.fraction * 100)}
+            aria-valuenow={progress}
           >
             <span style={{ width: `${analysisState.fraction * 100}%` }} />
           </div>
@@ -304,18 +382,25 @@ const DspDenoiseCard = ({
       <div className="dsp-denoise-modules">
         <div className="dsp-band dsp-denoise-module is-hiss">
           <div className="dsp-band-head">
-            <span className="dsp-band-title">{t('dsp.denoise.hiss')}</span>
-            <Switch
-              id="dsp-denoise-hiss"
-              isOn={denoise.hiss.enabled}
-              isDisabled={!isEnabled}
-              handleToggle={() =>
-                commitPatch({
-                  hiss: { ...denoise.hiss, enabled: !denoise.hiss.enabled },
-                })
-              }
-              ariaLabel={t('dsp.denoise.hiss')}
-            />
+            <span
+              className="dsp-band-title"
+              title={t('dsp.denoise.reductionLimitHint')}
+            >
+              {t('dsp.denoise.hiss')}
+            </span>
+            <DeviceHand id="hiss.on" control={{ value: denoise.hiss.enabled }}>
+              <Switch
+                id="dsp-denoise-hiss"
+                isOn={denoise.hiss.enabled}
+                isDisabled={!isEnabled}
+                handleToggle={() =>
+                  commitPatch({
+                    hiss: { ...denoise.hiss, enabled: !denoise.hiss.enabled },
+                  })
+                }
+                ariaLabel={t('dsp.denoise.hiss')}
+              />
+            </DeviceHand>
           </div>
           <div className="dsp-band-dials">
             <Dial
@@ -384,18 +469,22 @@ const DspDenoiseCard = ({
 
         <div className="dsp-band dsp-denoise-module is-hum">
           <div className="dsp-band-head">
-            <span className="dsp-band-title">{t('dsp.denoise.hum')}</span>
-            <Switch
-              id="dsp-denoise-hum"
-              isOn={denoise.hum.enabled}
-              isDisabled={!isEnabled}
-              handleToggle={() =>
-                commitPatch({
-                  hum: { ...denoise.hum, enabled: !denoise.hum.enabled },
-                })
-              }
-              ariaLabel={t('dsp.denoise.hum')}
-            />
+            <span className="dsp-band-title" title={t('dsp.denoise.humHint')}>
+              {t('dsp.denoise.hum')}
+            </span>
+            <DeviceHand id="hum.on" control={{ value: denoise.hum.enabled }}>
+              <Switch
+                id="dsp-denoise-hum"
+                isOn={denoise.hum.enabled}
+                isDisabled={!isEnabled}
+                handleToggle={() =>
+                  commitPatch({
+                    hum: { ...denoise.hum, enabled: !denoise.hum.enabled },
+                  })
+                }
+                ariaLabel={t('dsp.denoise.hum')}
+              />
+            </DeviceHand>
           </div>
           <div
             className="segmented"
@@ -403,18 +492,19 @@ const DspDenoiseCard = ({
             aria-label={t('dsp.denoise.humFrequency')}
           >
             {DENOISE_HUM_MODES.map((mode) => (
-              <button
-                key={mode}
-                type="button"
-                className={`segmented__option${
-                  denoise.hum.mode === mode ? ' is-selected' : ''
-                }`}
-                aria-pressed={denoise.hum.mode === mode}
-                disabled={!isEnabled || !denoise.hum.enabled}
-                onClick={() => commitPatch({ hum: { ...denoise.hum, mode } })}
-              >
-                {t(HUM_MODE_LABELS[mode])}
-              </button>
+              <DeviceHand key={mode} id={`hum.mode=${mode}`}>
+                <button
+                  type="button"
+                  className={`segmented__option${
+                    denoise.hum.mode === mode ? ' is-selected' : ''
+                  }`}
+                  aria-pressed={denoise.hum.mode === mode}
+                  disabled={!isEnabled || !denoise.hum.enabled}
+                  onClick={() => commitPatch({ hum: { ...denoise.hum, mode } })}
+                >
+                  {t(HUM_MODE_LABELS[mode])}
+                </button>
+              </DeviceHand>
             ))}
           </div>
           <div className="dsp-band-dials">
@@ -467,11 +557,7 @@ const DspDenoiseCard = ({
           {/* Auto measures; with nothing measured it places nothing. Said out
               loud, because a comb that has declined to build itself looks
               exactly like one that is working. */}
-          {isEnabled &&
-          denoise.hum.enabled &&
-          denoise.hum.mode === 'auto' &&
-          profile !== undefined &&
-          profile.humHz === 0 ? (
+          {isAutoHumWaiting ? (
             <p className="dsp-band-hint">{t('dsp.denoise.humAutoWaiting')}</p>
           ) : (
             <p className="dsp-band-hint">{t('dsp.denoise.humHint')}</p>
@@ -480,18 +566,28 @@ const DspDenoiseCard = ({
 
         <div className="dsp-band dsp-denoise-module is-clicks">
           <div className="dsp-band-head">
-            <span className="dsp-band-title">{t('dsp.denoise.click')}</span>
-            <Switch
-              id="dsp-denoise-click"
-              isOn={denoise.click.enabled}
-              isDisabled={!isEnabled}
-              handleToggle={() =>
-                commitPatch({
-                  click: { ...denoise.click, enabled: !denoise.click.enabled },
-                })
-              }
-              ariaLabel={t('dsp.denoise.click')}
-            />
+            <span className="dsp-band-title" title={t('dsp.denoise.clickHint')}>
+              {t('dsp.denoise.click')}
+            </span>
+            <DeviceHand
+              id="clicks.on"
+              control={{ value: denoise.click.enabled }}
+            >
+              <Switch
+                id="dsp-denoise-click"
+                isOn={denoise.click.enabled}
+                isDisabled={!isEnabled}
+                handleToggle={() =>
+                  commitPatch({
+                    click: {
+                      ...denoise.click,
+                      enabled: !denoise.click.enabled,
+                    },
+                  })
+                }
+                ariaLabel={t('dsp.denoise.click')}
+              />
+            </DeviceHand>
           </div>
           <div className="dsp-band-dials">
             <Dial
@@ -530,18 +626,32 @@ const DspDenoiseCard = ({
 
         <div className="dsp-band dsp-denoise-module is-voice">
           <div className="dsp-band-head">
-            <span className="dsp-band-title">{t('dsp.denoise.voice')}</span>
-            <Switch
-              id="dsp-denoise-voice"
-              isOn={!isLive && denoise.voice.enabled}
-              isDisabled={isLive || !isEnabled || !voiceModelLoaded}
-              handleToggle={() =>
-                commitPatch({
-                  voice: { ...denoise.voice, enabled: !denoise.voice.enabled },
-                })
-              }
-              ariaLabel={t('dsp.denoise.voice')}
-            />
+            <span className="dsp-band-title" title={voiceHint}>
+              {t('dsp.denoise.voice')}
+            </span>
+            <DeviceHand
+              id="voice.on"
+              control={{
+                value: denoise.voice.enabled,
+                // Not the stage's own switch, which is another matter.
+                text: { off: isLive || !voiceModelLoaded },
+              }}
+            >
+              <Switch
+                id="dsp-denoise-voice"
+                isOn={!isLive && denoise.voice.enabled}
+                isDisabled={isLive || !isEnabled || !voiceModelLoaded}
+                handleToggle={() =>
+                  commitPatch({
+                    voice: {
+                      ...denoise.voice,
+                      enabled: !denoise.voice.enabled,
+                    },
+                  })
+                }
+                ariaLabel={t('dsp.denoise.voice')}
+              />
+            </DeviceHand>
           </div>
           <div className="dsp-band-dials">
             <Dial
@@ -569,16 +679,18 @@ const DspDenoiseCard = ({
               control that turns on and changes nothing is worse than one that
               says why it cannot. */}
           <p className="dsp-band-hint">{voiceHint}</p>
-          {!isLive && model.state !== 'ready' && !voiceModelLoaded ? (
+          {!isLive && !isModelReady ? (
             <div className="dsp-denoise-model">
-              <button
-                type="button"
-                className="button small"
-                disabled={!isEnabled || model.state === 'downloading'}
-                onClick={onDownloadModel}
-              >
-                {t('dsp.denoise.voiceDownload')}
-              </button>
+              <DeviceHand id="voice.model">
+                <button
+                  type="button"
+                  className="button small"
+                  disabled={!isEnabled || model.state === 'downloading'}
+                  onClick={onDownloadModel}
+                >
+                  {t('dsp.denoise.voiceDownload')}
+                </button>
+              </DeviceHand>
               {/* Progress from the first second, not after ten megabytes of
                   a button that looks like it did nothing. */}
               {model.state === 'downloading' ? (
@@ -600,13 +712,15 @@ const DspDenoiseCard = ({
                   </div>
                   {/* At the far end of the row, never where the download
                       button stood: a double press there would cancel. */}
-                  <button
-                    type="button"
-                    className="button small subtle"
-                    onClick={onCancelModel}
-                  >
-                    {t('dsp.denoise.voiceCancel')}
-                  </button>
+                  <DeviceHand id="voice.cancel">
+                    <button
+                      type="button"
+                      className="button small subtle"
+                      onClick={onCancelModel}
+                    >
+                      {t('dsp.denoise.voiceCancel')}
+                    </button>
+                  </DeviceHand>
                 </>
               ) : null}
             </div>
@@ -614,7 +728,9 @@ const DspDenoiseCard = ({
         </div>
       </div>
 
-      <DspDenoiseLiveStats isEnabled={isEnabled} />
+      <OwnReadouts>
+        <DspDenoiseLiveStats isEnabled={isEnabled} />
+      </OwnReadouts>
     </ProcessorCard>
   );
 };

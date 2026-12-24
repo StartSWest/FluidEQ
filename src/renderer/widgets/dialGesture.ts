@@ -12,7 +12,7 @@ import {
   WheelEvent,
 } from 'react';
 import centredSweep from './centredSweep';
-import { dialSweep, isProportionalRange } from './dialSweep';
+import { dialSweep, isProportionalRange, type IDialSweep } from './dialSweep';
 
 /**
  * Vertical travel, in pixels, that sweeps a dial end to end.
@@ -23,7 +23,7 @@ import { dialSweep, isProportionalRange } from './dialSweep';
  * instead decouples precision from how big the knob is drawn, which is exactly
  * what a real knob does.
  */
-const DRAG_TRAVEL_PX = 280;
+export const DRAG_TRAVEL_PX = 280;
 /**
  * Within this of where the value stands, a press takes hold of a track's
  * grip where it is; further off it brings the grip to the hand, as a press on
@@ -31,7 +31,7 @@ const DRAG_TRAVEL_PX = 280;
  */
 const GRIP_REACH_PX = 24;
 /** Shift narrows each pixel for placing an exact value. */
-const FINE_DRAG_FACTOR = 4;
+export const FINE_DRAG_FACTOR = 4;
 /** How many wheel notches a key turns the dial by, and which way. */
 const KEY_NOTCHES: Partial<Record<string, number>> = {
   ArrowUp: 1,
@@ -75,20 +75,33 @@ export interface IDialGesture {
    * element that carries `data-track`.
    */
   along?: TTrackRun;
+  /** The scale drawn under it, where that is not the range's own. */
+  drawnSweep?: IDialSweep;
+  /**
+   * Taken hold of wherever the track is pressed, and followed from there: the
+   * grip is never sent to the hand, and a track shorter than a knob's travel
+   * is worked over the knob's. A wheel, and every slide of a theme's device
+   * (`device/deviceStage.tsx`).
+   */
+  isRolled?: boolean;
   handleChange: (newValue: number) => Promise<void> | void;
 }
 
-export type TTrackRun = 'up' | 'right';
+export type TTrackRun = 'up' | 'right' | 'down' | 'left';
 
 /** Where along its track the pointer is, 0 at the low end. */
 const alongTrack = (event: PointerEvent<HTMLDivElement>, run: TTrackRun) => {
   const track =
     event.currentTarget.querySelector('[data-track]') ?? event.currentTarget;
   const box = track.getBoundingClientRect();
-  const length = run === 'up' ? box.height : box.width;
-  const from =
-    run === 'up' ? box.bottom - event.clientY : event.clientX - box.left;
-  return { at: length > 0 ? from / length : 0, length };
+  const from = {
+    up: box.bottom - event.clientY,
+    down: event.clientY - box.top,
+    right: event.clientX - box.left,
+    left: box.right - event.clientX,
+  }[run];
+  const length = run === 'up' || run === 'down' ? box.height : box.width;
+  return { at: length > 0 ? from / length : 0, length, from };
 };
 
 /**
@@ -112,6 +125,8 @@ const useDialGesture = ({
   centre,
   onReset,
   along,
+  drawnSweep,
+  isRolled = false,
   handleChange,
 }: IDialGesture) => {
   const inputRef = useRef<HTMLInputElement>(null);
@@ -141,7 +156,7 @@ const useDialGesture = ({
   const isProportional = isProportionalRange(min) && centre === undefined;
   const sweep =
     centre === undefined ? undefined : centredSweep(min, centre, max);
-  const { toPosition, toValue } = sweep ?? dialSweep(min, max);
+  const { toPosition, toValue } = drawnSweep ?? sweep ?? dialSweep(min, max);
 
   const position = toPosition(value);
   const clampedProgress = Math.min(100, Math.max(0, position * 100));
@@ -325,6 +340,10 @@ const useDialGesture = ({
   // that has nothing to do with the widget's own size.
   const drag = useRef<{ from: number; position: number } | null>(null);
 
+  // The keyboard's from here on, and without its ring: a focus moved by script
+  // shows it whoever moved it, and it stood round a dial under the mouse.
+  const focusUnseen = () => inputRef.current?.focus({ focusVisible: false });
+
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     if (isDisabled || event.button !== 0) {
       return;
@@ -345,14 +364,18 @@ const useDialGesture = ({
       } else if (defaultValue !== undefined) {
         updateValue(defaultValue);
       }
-      inputRef.current?.focus();
+      focusUnseen();
       event.preventDefault();
       return;
     }
     if (along) {
-      const { at, length } = alongTrack(event, along);
-      const isHeld = Math.abs(at - position) * length <= GRIP_REACH_PX;
-      drag.current = { from: at, position: isHeld ? position : at };
+      const { at, length, from } = alongTrack(event, along);
+      const isHeld =
+        isRolled || Math.abs(at - position) * length <= GRIP_REACH_PX;
+      drag.current = {
+        from: isRolled ? from : at,
+        position: isHeld ? position : at,
+      };
       if (!isHeld) {
         updateValue(toValue(Math.min(1, Math.max(0, at))));
       }
@@ -362,7 +385,7 @@ const useDialGesture = ({
     event.currentTarget.setPointerCapture(event.pointerId);
     // Pointer drives the value, but the range input still owns focus so the
     // arrow keys keep working after a drag.
-    inputRef.current?.focus();
+    focusUnseen();
     event.preventDefault();
   };
 
@@ -389,9 +412,19 @@ const useDialGesture = ({
       return;
     }
     const fine = event.shiftKey ? FINE_DRAG_FACTOR : 1;
-    const turned = along
-      ? alongTrack(event, along).at - gesture.from
-      : ((gesture.from - event.clientY) / DRAG_TRAVEL_PX) * sensitivity;
+    let turned: number;
+    if (along && isRolled) {
+      // Over its own seventy pixels a wheel gave a seventieth of the range a
+      // pixel: no value could be placed, and a small move threw the level
+      // (Ivan, 2026-12-23: "I need to have more mouse travel to tune").
+      const { from, length } = alongTrack(event, along);
+      turned =
+        (from - gesture.from) / Math.max(length, DRAG_TRAVEL_PX / sensitivity);
+    } else if (along) {
+      turned = alongTrack(event, along).at - gesture.from;
+    } else {
+      turned = ((gesture.from - event.clientY) / DRAG_TRAVEL_PX) * sensitivity;
+    }
     const next = gesture.position + turned / fine;
     updateValue(toValue(Math.min(1, Math.max(0, next))));
   };

@@ -1,0 +1,349 @@
+@use 'buttonFaces' as *;
+@use 'themeMixins' as *;
+
+/*
+ * A theme's device in a page's card (`DeviceBoard.tsx`): its picture, and the
+ * page's own controls laid over it unseen. A hand's box is written in the
+ * drawing's units, and `--hand-unit` is how many pixels one is.
+ */
+.device-card {
+  position: relative;
+  display: grid;
+  flex: 1 0 auto;
+  align-self: stretch;
+  // From the top: beside a taller list the card is as high as the list, and
+  // rows left to share that out hung the device in the middle of it (the
+  // Gaming Lab, 2026-12-23: "top space wasted").
+  align-content: start;
+  place-items: start center;
+  min-width: 0;
+}
+
+/* The page's name, for whoever has it read: the device has it written. */
+.device-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.device-board {
+  position: relative;
+  max-width: 100%;
+  // The theme's edge stands round the drawing.
+  margin: calc(var(--frame-top, 0) * var(--hand-unit, 0px))
+    calc(var(--frame-right, 0) * var(--hand-unit, 0px))
+    calc(var(--frame-bottom, 0) * var(--hand-unit, 0px))
+    calc(var(--frame-left, 0) * var(--hand-unit, 0px));
+}
+
+.device-picture,
+.device-hands {
+  position: absolute;
+  inset: 0;
+}
+
+/*
+ * The theme's edge over the drawing (`DeviceFrame.tsx`), whose corners are cut
+ * to it. It comes with the drawing, never before it.
+ */
+.device-picture {
+  overflow: hidden;
+  border-radius: calc(
+    max(0, var(--frame-corner, 0) - var(--frame-top, 0)) * var(--hand-unit, 0px)
+  );
+}
+
+.device-frame {
+  position: absolute;
+  inset: calc(var(--frame-top, 0) * var(--hand-unit, 0px) * -1)
+    calc(var(--frame-right, 0) * var(--hand-unit, 0px) * -1)
+    calc(var(--frame-bottom, 0) * var(--hand-unit, 0px) * -1)
+    calc(var(--frame-left, 0) * var(--hand-unit, 0px) * -1);
+  clip-path: inset(
+    0 round calc(var(--frame-corner, 0) * var(--hand-unit, 0px))
+  );
+  pointer-events: none;
+
+  > svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .device-picture:not(.is-shown) + & {
+    visibility: hidden;
+  }
+}
+
+/* Laid in nine by the browser: a line's width is only what lets it draw. */
+.device-frame__picture {
+  position: absolute;
+  inset: 0;
+  border: 1px solid transparent;
+}
+
+/* The device arrives whole: every picture in, the first frame painted. */
+.device-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+
+  &.is-shown {
+    opacity: 1;
+  }
+}
+
+.device-hand,
+.device-drag {
+  position: absolute;
+  left: calc(var(--hand-x) * var(--hand-unit));
+  top: calc(var(--hand-y) * var(--hand-unit));
+  width: calc(var(--hand-w) * var(--hand-unit));
+  height: calc(var(--hand-h) * var(--hand-unit));
+}
+
+/*
+ * The page's own notices. One about the engine stays as long as it is true
+ * and stands over the device; what was just done is said at its foot, over the
+ * drawing, so that nothing moves for it.
+ */
+.device-notices {
+  justify-self: stretch;
+
+  &:not(:empty) {
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  > * {
+    pointer-events: auto;
+  }
+
+  > :not(.dsp-eq-notice) {
+    margin-bottom: 10px;
+  }
+
+  > .dsp-eq-notice {
+    position: absolute;
+    inset: auto auto 12px 50%;
+    max-width: calc(100% - 32px);
+    padding: 6px 14px;
+    border-radius: 6px;
+    @include field-surface;
+    pointer-events: none;
+    transform: translateX(-50%);
+  }
+}
+
+/* A picture worked by hand lies under the controls that stand on it. */
+.device-drag {
+  z-index: 0;
+  touch-action: none;
+}
+
+.device-hands {
+  z-index: 1;
+  pointer-events: none;
+}
+
+.device-hand {
+  pointer-events: auto;
+}
+
+/*
+ * What a control becomes once it is laid on the drawing: a box that takes the
+ * hand and shows nothing. Its own drawing is the device's now.
+ */
+.device-hands .device-hand > *,
+.device-hands .device-hand .knob-readout,
+.device-hands .device-hand .knob {
+  position: absolute;
+  inset: 0;
+  place-self: stretch;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+}
+
+/*
+ * ONE THEME, ONE KNOB (Ivan, 2026-12-23: "the same theme has to use the same
+ * knobs everywhere, in all the filters and in the app, never different
+ * ones"). What is turned is the app's own knob of the worn theme, seen, where
+ * the device has a knob (`data-knob`, `deviceStage.tsx`); the design draws the
+ * scale round it. A slide and a great wheel are the design's, and what the app
+ * would draw of them is not made.
+ */
+.device-hand:not([data-knob]) .knob > :is(svg, .knob__layers, .knob__lamps) {
+  display: none;
+}
+
+.device-hands .device-hand[data-knob] .knob {
+  /* Its ring stands round the hand's box, which is the size of its cap. */
+  inset: -12%;
+  width: 124%;
+  height: 124%;
+  opacity: 1 !important;
+}
+
+/*
+ * The light round it (`KnobRing.tsx`): 1.6 times the hand's box, which is as
+ * far as its glow goes (`RING_ROOM`), under the knob and out of the hand's way.
+ */
+.device-hands .device-hand > .device-ring {
+  inset: -30%;
+  width: 160%;
+  height: 160%;
+  pointer-events: none;
+}
+
+/* Off, itself or with its whole page, it is the same knob with its light out. */
+.device-hands .device-hand[data-knob] .knob--disabled,
+.device-card:not(.is-active) .device-hand[data-knob] .knob {
+  /* Little: a porcelain one gone grey was another knob to the eye. */
+  filter: saturate(0.65) brightness(0.92);
+}
+
+/* Nothing of the page is seen before the device is. */
+.device-picture:not(:has(> .is-shown)) + .device-hands {
+  opacity: 0;
+}
+
+/*
+ * Unseen in every state, whoever says otherwise: a button that cannot be
+ * pressed is drawn at a share of its strength by the app's own rule, and a
+ * skin makes every resting dial whole again (`_dspStageOff.scss`), with a
+ * selector for the root, the skin and the stage that no rule here outranks.
+ * Both showed over the drawing (Synthwave's Room, 2026-12-23).
+ */
+.device-hands .device-hand :is(button, .switch, .knob) {
+  opacity: 0 !important;
+  cursor: pointer;
+}
+
+.device-hand button,
+.device-hand .switch-label {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/*
+ * A dial whose picture is worked by hand lies over it for the keyboard, for
+ * typing and for whoever has it read, and leaves the mouse to the picture.
+ */
+.device-hand[data-kind='drag'] {
+  &,
+  :is(button, .switch, .knob) {
+    pointer-events: none;
+  }
+}
+
+/*
+ * A press ends where its box does: a button's own mark, stretched to the box
+ * by the rules above, reached over the button beside it and took its presses.
+ */
+.device-hands .device-hand :is(button, a) {
+  overflow: hidden;
+  /* As narrow as its box: one that keeps its words whole in FluidEQ's own bar
+     (the bands' count) stood out of the page beside the drawing. */
+  min-width: 0 !important;
+}
+
+/*
+ * A dial is held by its disc, not by the square round it: on a knob that
+ * stands on a larger one, the corners would take the hand from the ring.
+ */
+.device-hand[data-kind='turn'] {
+  pointer-events: none;
+
+  .knob {
+    border-radius: 50%;
+    pointer-events: auto;
+  }
+
+  .knob-readout__value.is-typing {
+    pointer-events: auto;
+  }
+}
+
+/* A dial's own name and marks: the device has written them. */
+.device-hand .labelled-knob__label,
+.device-hand .stage-lights {
+  display: none;
+}
+
+/*
+ * A slide's throw, which the hand is measured along: its box is longer by
+ * half a grip at each end, so that a grip at an end is held by any part.
+ */
+.device-hand .knob-track,
+.device-hand .knob-track__line {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto;
+}
+
+.device-hand .knob-track__line {
+  inset: calc(var(--hand-pad-y) * var(--hand-unit))
+    calc(var(--hand-pad-x) * var(--hand-unit));
+}
+
+/*
+ * The reading, which opens as a box to type in: out of sight until it does,
+ * then over the control's middle, on a ground of its own.
+ */
+.device-hands .device-hand .knob-readout .knob-readout__value {
+  position: absolute;
+  inset: auto 0 0;
+  overflow: hidden;
+  height: 1px;
+  /* A skin shows a resting dial's number again, as above. */
+  opacity: 0 !important;
+
+  &.is-typing {
+    inset: 50% auto auto 50%;
+    display: flex;
+    align-items: center;
+    overflow: visible;
+    width: max-content;
+    height: 28px;
+    padding: 0 8px;
+    border-radius: 6px;
+    @include field-surface;
+    opacity: 1 !important;
+    transform: translate(-50%, -50%);
+  }
+}
+
+/* The hand's place, for whoever works it from the keyboard. */
+.device-hand:has(:focus-visible) {
+  @include focus-outline;
+
+  border-radius: 6px;
+}
+
+/*
+ * What the device has no place for. Kept, because a control's own menu
+ * and dialogs come from here, and they show themselves over the window.
+ */
+.device-rest {
+  position: absolute;
+  overflow: hidden;
+  width: 0;
+  height: 0;
+  visibility: hidden;
+}

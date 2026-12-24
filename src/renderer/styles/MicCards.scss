@@ -248,6 +248,7 @@ $mic-taken: #e86a34;
   grid-column: 1;
   min-width: 0;
   color: $text-primary;
+  font-size: $text-lead;
   font-weight: $weight-semibold;
   overflow-wrap: anywhere;
 }
@@ -262,7 +263,8 @@ $mic-taken: #e86a34;
 
 .mic-own__state {
   grid-column: 3;
-  color: var(--active);
+  // The plate's own ink: the lit colour was amber on a gold front.
+  color: $text-primary;
   font-size: $studio-text-label;
 
   .mic-own__list.is-off & {
@@ -348,6 +350,7 @@ $mic-taken: #e86a34;
 .mic-around__title {
   min-width: 0;
   color: $text-primary;
+  font-size: $text-lead;
   font-weight: $weight-semibold;
   overflow-wrap: anywhere;
 
@@ -386,5 +389,57 @@ $mic-taken: #e86a34;
   &.is-declined,
   &.is-failed {
     color: $ink-caution;
+  }
+}
+
+// Side by side where the card has room: what the mic brings and how that is
+// changed are read together, and what Windows does round them stands two to a
+// row. One under another they ran 154px past the foot of a 1707 by 928 window,
+// the one page of the Mic's that scrolled there.
+@container dsp-card (min-width: #{$bp-md}) {
+  #mic-own > .dsp-card-body {
+    display: grid;
+    align-items: stretch;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 3fr);
+    gap: 10px;
+  }
+
+  .mic-around {
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr) auto;
+
+    &.dsp-band {
+      display: grid;
+      gap: 4px 20px;
+    }
+
+    > :is(.dsp-band-head, .dsp-band-hint:not(.mic-own__source)) {
+      grid-column: 1 / -1;
+    }
+
+    > .mic-around__list {
+      grid-column: 1 / -1;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 28px;
+    }
+
+    > .mic-own__source {
+      align-self: center;
+      margin: 0;
+    }
+
+    > .mic-around__actions {
+      margin: 0;
+    }
+  }
+
+  .mic-around__note {
+    align-content: start;
+    padding: 6px 0;
+
+    &:nth-child(2) {
+      border-top: 0;
+      padding-top: 2px;
+    }
   }
 }

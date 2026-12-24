@@ -143,6 +143,7 @@ const MIC: [TPlacedStage, React.ReactElement][] = [
     <MicReverbCard
       key="reverb"
       reverb={undefined}
+      latest={unheard}
       onPatch={nothing}
       onCommit={nothing}
     />,
@@ -327,8 +328,8 @@ describe('A page under a skin’s arrangement', () => {
 
   it('leaves the dials of a page worked by its picture as knobs', () => {
     act(() => setWornStageLayout(DESK));
-    const { container } = page('curve');
-    expect(container.querySelector('#dsp-curve')).toHaveAttribute(
+    const { container } = page('room');
+    expect(container.querySelector('#dsp-room')).toHaveAttribute(
       'data-plan',
       'strips',
     );

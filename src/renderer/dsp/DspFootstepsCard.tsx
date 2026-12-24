@@ -9,6 +9,10 @@ import { IFootstepsSettings } from '../../common/dsp/footsteps';
 import { IGameRack } from '../../common/dsp/gameRoom';
 import { engineRunsFootsteps, engineRunsGame } from '../../common/engineHealth';
 import { requestEngineUpdate } from '../utils/engineUpdateRequest';
+import DeviceNotice from '../device/DeviceNotice';
+import DevicePicture from '../device/DevicePicture';
+import { DeviceHand } from '../device/deviceStage';
+import startFootstepsReader from '../device/readers/footsteps';
 import { useTranslation } from '../utils/I18nContext';
 import { useKnownAudioEngineStatus } from '../utils/useAudioEngineStatus';
 import Switch from '../widgets/Switch';
@@ -94,36 +98,50 @@ export const DspFootstepsView = ({
           >
             {t('dsp.footsteps.isolate')}
           </span>
-          <Switch
-            id="dsp-footsteps-isolate"
-            isOn={footsteps.isolate}
-            isDisabled={!footsteps.enabled}
-            handleToggle={() => {
-              patchListener({ isolate: !footsteps.isolate });
-              onCommit();
+          <DeviceHand
+            id="stage.isolate"
+            control={{
+              value: footsteps.isolate,
+              text: { off: !footsteps.enabled },
             }}
-            ariaLabel={t('dsp.footsteps.isolate')}
-          />
+          >
+            <Switch
+              id="dsp-footsteps-isolate"
+              isOn={footsteps.isolate}
+              isDisabled={!footsteps.enabled}
+              handleToggle={() => {
+                patchListener({ isolate: !footsteps.isolate });
+                onCommit();
+              }}
+              ariaLabel={t('dsp.footsteps.isolate')}
+            />
+          </DeviceHand>
         </div>
       }
     >
       {!runsFootsteps ? (
-        <div className="dsp-footsteps-engine">
-          <p>{t('dsp.footsteps.engineOld')}</p>
-          {update}
-        </div>
+        <DeviceNotice>
+          <div className="dsp-footsteps-engine">
+            <p>{t('dsp.footsteps.engineOld')}</p>
+            {update}
+          </div>
+        </DeviceNotice>
       ) : null}
       {runsFootsteps && !runsGame ? (
-        <div className="dsp-footsteps-engine">
-          <p>{t('dsp.game.engineOld')}</p>
-          {update}
-        </div>
+        <DeviceNotice>
+          <div className="dsp-footsteps-engine">
+            <p>{t('dsp.game.engineOld')}</p>
+            {update}
+          </div>
+        </DeviceNotice>
       ) : null}
 
-      <DspFootstepsGraph
-        enabled={footsteps.enabled}
-        isolate={footsteps.isolate}
-      />
+      <DevicePicture read={startFootstepsReader}>
+        <DspFootstepsGraph
+          enabled={footsteps.enabled}
+          isolate={footsteps.isolate}
+        />
+      </DevicePicture>
 
       <div className="dsp-game-parts">
         <DspFootstepsControls

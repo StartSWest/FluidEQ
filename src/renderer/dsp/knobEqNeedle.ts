@@ -42,6 +42,28 @@ export const TYPICAL_CREST_DB = 10;
 export const shareOfVu = (vu: number): number =>
   Math.min(1, Math.max(0, 10 ** (vu / 20) / 10 ** (TOP_VU / 20)));
 
+/**
+ * How fast a needle follows, as a share of what is left to go each
+ * millisecond: about the third of a second a meter's needle takes to arrive
+ * and a little longer to fall back, which is what makes it a needle and not
+ * a bar.
+ */
+const RISE_PER_MS = 0.012;
+const FALL_PER_MS = 0.007;
+/** The most one frame may count for: a window that slept does not leap. */
+const MAX_STEP_MS = 64;
+
+/** Where a needle at `at` stands `elapsedMs` later, on its way to `target`. */
+export const easeNeedle = (
+  at: number,
+  target: number,
+  elapsedMs: number,
+): number => {
+  const rate = target > at ? RISE_PER_MS : FALL_PER_MS;
+  const elapsed = Math.min(MAX_STEP_MS, elapsedMs);
+  return at + (target - at) * Math.min(1, rate * elapsed);
+};
+
 /** Where the needle stands for a channel's level. */
 export const needleShareOf = (level: IOutputLevel | undefined): number => {
   if (level === undefined) {
@@ -50,3 +72,11 @@ export const needleShareOf = (level: IOutputLevel | undefined): number => {
   const average = level.averageDb ?? level.levelDb - TYPICAL_CREST_DB;
   return shareOfVu(average - ZERO_VU_DBFS);
 };
+
+/** Where the two needles stand: a mono output reads the same on both. */
+export const needleSharesOf = (
+  levels: readonly IOutputLevel[],
+): [left: number, right: number] => [
+  needleShareOf(levels[0]),
+  needleShareOf(levels[levels.length > 1 ? 1 : 0]),
+];

@@ -22,16 +22,15 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import { useEffect, useRef } from 'react';
 import type { IVoiceSettings } from '../../common/dsp/voiceStage';
-import { FilterTypeEnum } from '../../common/constants';
 import { VOICE_RANGES } from '../../common/dsp/voiceStage';
 import signedTick from '../graph/signedTick';
-import { cookbookGain } from '../graph/utils';
 import { createEqSpectrum } from '../dsp/dspEqSpectrum';
 import { spectrumInk } from '../dsp/dspInks';
 import { startGraphLoop } from '../dsp/graphLoop';
 import { readDspAnalyser, readDspSampleRate } from '../dsp/store';
 import { readInk, readSurface, readTextInk } from '../utils/theme';
 import { useTranslation } from '../utils/I18nContext';
+import { HUM_LIFT_DB, responseOf, rumbleTopOf, THIRD } from './lowCutResponse';
 import {
   fitMicCanvas,
   haloText,
@@ -67,15 +66,8 @@ const PADS = { left: 0, top: 8, right: 0, bottom: 16 };
 const CURVE_TOP_DB = -6;
 /** How near the dot a press takes hold of it, CSS pixels. */
 const GRAB_PX = 14;
-/** The rumble is reckoned up to twice the corner. */
-const RUMBLE_SPAN = 2;
 /** The high-pass's slope: 12 dB/oct, Butterworth (`voice.h`). */
 const SLOPE_DB = 12;
-/** `FEQ_VOICE_PROXIMITY_HZ`: where "Close to the mic" shelves. */
-const PROXIMITY_HZ = 180;
-/** A third of an octave, and how far hum must stand over it to be named. */
-const THIRD = 2 ** (1 / 3);
-const HUM_LIFT_DB = 8;
 
 interface IPoint {
   px: number;
@@ -109,38 +101,6 @@ interface IMicLowCutLiveProps {
   onCut: (hz: number) => void;
   onCommit: () => void;
 }
-
-/** The two fixed filters' response, dB, at a stream's rate. */
-const responseOf = (voice: IVoiceSettings, on: boolean, rate: number) => {
-  if (!on) {
-    return () => 0;
-  }
-  const cut =
-    voice.lowCutHz > 0
-      ? cookbookGain(
-          {
-            type: FilterTypeEnum.HPQ,
-            frequency: Math.min(voice.lowCutHz, rate * 0.45),
-            gain: 0,
-            quality: Math.SQRT1_2,
-          },
-          rate,
-        )
-      : () => 0;
-  const shelf =
-    voice.proximityDb > 0
-      ? cookbookGain(
-          {
-            type: FilterTypeEnum.LSC,
-            frequency: PROXIMITY_HZ,
-            gain: -voice.proximityDb,
-            quality: Math.SQRT1_2,
-          },
-          rate,
-        )
-      : () => 0;
-  return (hz: number) => cut(hz) + shelf(hz);
-};
 
 const MicLowCutLive = ({
   voice,
@@ -237,9 +197,7 @@ const MicLowCutLive = ({
         }
 
         const analyser = readDspAnalyser('voiceIn');
-        // Up to twice the corner, or twice the shelf's when only it is on.
-        const rumbleTop =
-          RUMBLE_SPAN * (shown.lowCutHz > 0 ? shown.lowCutHz : PROXIMITY_HZ);
+        const rumbleTop = rumbleTopOf(shown);
         let rumbleIn = 0;
         let rumbleKept = 0;
         if (analyser && isLive) {

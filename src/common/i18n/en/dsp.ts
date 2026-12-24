@@ -137,6 +137,7 @@ const dsp = {
     'A filter that is on and adds no delay is listed at 0 ms. A filter that is off is out of the chain and not listed.',
   'dsp.latency.stage.guard': 'EQ peak protection',
   'dsp.latency.stage.curves': 'Correction curves',
+  'dsp.latency.stage.linear': 'Linear phase',
   'dsp.scope.useFluid': 'Use FluidEQ Engine',
   'dsp.unavailable':
     'Audio processing could not start. Playback is unaffected.',
@@ -424,7 +425,6 @@ const dsp = {
   'dsp.eq.bands': 'Bands',
   'dsp.eq.whole': 'Whole EQ',
   'dsp.eq.shape': 'Band shape',
-  'dsp.eq.bandOff': 'Off',
   'dsp.eq.addLeft': 'Add a band below this one',
   'dsp.eq.addRight': 'Add a band above this one',
   'dsp.eq.type.peak': 'Peak',

@@ -15,7 +15,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 $leads: planned(leads);
 
 #{$leads} {
-  --plan-face: 72px;
+  // Round and whole on a window with little height too: the face gives way
+  // before the row under it does.
+  --plan-face: clamp(50px, 7cqb, 72px);
 
   gap: 14px;
   padding-bottom: 18px;
@@ -48,6 +50,20 @@ $leads: planned(leads);
   > .dsp-card-header {
     border-bottom: 0;
     box-shadow: none;
+  }
+
+  // As tall as what they hold: the front stands its parts one under another,
+  // and there the width the page gives a row of keys or an option of the
+  // Master's was its height.
+  // The page says the options' by the card's id (`_dspCards.scss`).
+  .dsp-eq-picker,
+  &#dsp-master .dsp-master-option {
+    flex: none;
+  }
+
+  // On a window with little height the glass gives way to the dials under it.
+  .dsp-eq-graph.dsp-eq-graph:not(.dsp-curve-plot > *) {
+    height: clamp(120px, 20cqb, 340px);
   }
 
   // Straight under the glass: the front is one plate. A page with no glass

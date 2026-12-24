@@ -70,6 +70,7 @@ import { wearOwnColoursNow } from '../utils/ownWindowNow';
 import drawThemeHand, { watchThemeHand } from '../themeHand/wornHand';
 import { takePackPictures } from './packPictureUrls';
 import { setStageSides } from './stageSides';
+import { wearDevicesOf } from '../device/deviceSource';
 import { setWornStageLayout } from './wornStageLayout';
 import {
   defaultThemeId,
@@ -163,6 +164,7 @@ const drawRack = () => {
     delete root.dataset.rackFrame;
     STAGE_SHAPE_ATTRIBUTES.forEach((name) => delete root.dataset[name]);
     setWornStageLayout(undefined);
+    wearDevicesOf('rack', undefined);
     setStageSides();
     return;
   }
@@ -189,6 +191,8 @@ const drawRack = () => {
   });
   // How it stands a stage's parts, in the same step as its colours.
   setWornStageLayout(recipe.layout);
+  // Or draws each page whole, as a device of its own.
+  wearDevicesOf('rack', pack);
   // And the inks its plate and its screens are drawn on in.
   setStageSides(recipe);
   // Its fittings take the card's side margins only when it has a frame.
@@ -304,6 +308,8 @@ const drawSurfaces = () => {
   drawThemeFrame(pack);
   drawThemeOrnaments(ornamentsFor(pack), piecesFor(pack));
   drawThemeHand(pack);
+  // Its own left column, wave and sliders, where it draws them whole.
+  wearDevicesOf('theme', pack);
 };
 
 // The theme's grounds follow the Store with its side of Brightness

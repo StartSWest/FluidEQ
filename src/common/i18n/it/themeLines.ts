@@ -52,6 +52,27 @@ const themeLines = {
   'themeLine.walnut-workshop':
     'Legno caldo, buoni attrezzi, musica tutto il giorno.',
   'themeLine.washi': 'Inchiostro nero, un respiro, un tratto.',
-};
+  'themeLine.accordion': 'Prende fiato nella strofa e lo dà nel ritornello.',
+  'themeLine.boombox': 'In spalla, per strada, tutta l’estate.',
+  'themeLine.cathedral-radio': 'Falla scaldare, cerca la stazione, avvicinati.',
+  'themeLine.gingerbread-house': 'Zucchero sul tetto, bassi nel forno.',
+  'themeLine.grand-piano': 'Coperchio alzato. I martelletti la conoscono.',
+  'themeLine.guitar-stack': 'Tutto a dieci. Uno arriva a undici.',
+  'themeLine.jukebox': 'Scegli un numero. La prossima è la tua.',
+  'themeLine.kintsugi': 'Ciò che si è rotto, unito con l’oro.',
+  'themeLine.modular-synth': 'Collega, gira, mai due volte uguale.',
+  'themeLine.music-box': 'Dagli la carica e lascia che ricordi.',
+  'themeLine.orrery': 'Pianeti su bracci d’ottone, in orbita alla canzone.',
+  'themeLine.pad-controller': 'Sedici pad e voglia di far rumore.',
+  'themeLine.pipe-organ': 'Il pavimento lo sente prima di te.',
+  'themeLine.recording-console': 'Fader su. La luce rossa è accesa.',
+  'themeLine.reel-to-reel': 'Due bobine, una ripresa, niente annulla.',
+  'themeLine.silver-receiver':
+    'Gira la manopola grande finché la stanza è tua.',
+  'themeLine.snow-globe': 'Scuotila. Al resto pensa la canzone.',
+  'themeLine.space-capsule': 'Tre, due, uno, si parte.',
+  'themeLine.turntable': 'Abbassa la puntina e resta un po’.',
+  'themeLine.valve-amplifier': 'Lascia accendere le valvole, poi alza.',
+} as const;
 
 export default themeLines;

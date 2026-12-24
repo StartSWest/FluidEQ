@@ -9,6 +9,7 @@ import { IDeEsserSettings } from '../../common/dsp/deEsser';
 import LiveFigure from '../components/LiveFigure';
 import { useTranslation } from '../utils/I18nContext';
 import writeLiveText from '../utils/liveText';
+import { createSteadyReading } from './steadyReading';
 import { readTextInk } from '../utils/theme';
 import { DE_ESSER_MODE_KEYS } from './stageFigures';
 import { drawLens, ILensLabels, lensShows, TDeEsserTune } from './deEsserLens';
@@ -30,7 +31,12 @@ import {
   IPlotBox,
   ITrebleNow,
 } from './deEsserPlot';
-import { AMBER_CSS, amberInk, baseCurveInk, BASE_CURVE_CSS } from './dspInks';
+import {
+  COUNTER_CSS,
+  counterInk,
+  baseCurveInk,
+  BASE_CURVE_CSS,
+} from './dspInks';
 import { IGraphLoopFrame, startGraphLoop } from './graphLoop';
 import useCanvasSize from './useCanvasSize';
 
@@ -137,6 +143,8 @@ const DspDeEsserGraph = ({ deEsser, tune }: IDspDeEsserGraphProps) => {
     sAlpha: 0,
   });
   const heldCut = useRef(0);
+  // The cut as it is said: the deepest of each quarter second.
+  const saidCut = useRef(createSteadyReading('farthest'));
   const lastFrame = useRef(0);
   const lastS = useRef({ hz: 0, at: 0 });
   const sparedAt = useRef(Number.NEGATIVE_INFINITY);
@@ -271,9 +279,20 @@ const DspDeEsserGraph = ({ deEsser, tune }: IDspDeEsserGraphProps) => {
         sampledAt.current = now;
       }
 
+      // Both figures change together, four times a second: written with every
+      // frame, an S's frequency and its cut were a blur while a voice sang.
       const hasS = lastS.current.hz > 0 && now - lastS.current.at < 1_000;
-      writeLiveText(sRef.current, hasS ? formatHz(lastS.current.hz) : '—');
-      writeLiveText(cutRef.current, report ? formatCut(heldCut.current) : '—');
+      if (report) {
+        const deepest = saidCut.current.sample(now, heldCut.current);
+        if (deepest !== undefined) {
+          writeLiveText(sRef.current, hasS ? formatHz(lastS.current.hz) : '—');
+          writeLiveText(cutRef.current, formatCut(deepest));
+        }
+      } else {
+        saidCut.current.reset();
+        writeLiveText(sRef.current, hasS ? formatHz(lastS.current.hz) : '—');
+        writeLiveText(cutRef.current, '—');
+      }
       sparedRef.current?.classList.toggle(
         'is-hidden',
         isolate || now - sparedAt.current > SPARED_HOLD_MS,
@@ -296,7 +315,7 @@ const DspDeEsserGraph = ({ deEsser, tune }: IDspDeEsserGraphProps) => {
       const inks: IDeEsserInks = {
         voice: baseCurveInk(),
         notVoice: NOT_VOICE_INK,
-        cut: amberInk(),
+        cut: counterInk(),
         text: readTextInk(),
       };
       // The deepest the dial allows, never under 6 dB, so a gentle profile's
@@ -482,7 +501,7 @@ const DspDeEsserGraph = ({ deEsser, tune }: IDspDeEsserGraphProps) => {
         <li className="dsp-eq-legend-item">
           <span
             className="dsp-eq-legend-mark is-filled"
-            style={{ color: AMBER_CSS }}
+            style={{ color: COUNTER_CSS }}
           />
           {t('dsp.deEsser.graph.cut')}
         </li>

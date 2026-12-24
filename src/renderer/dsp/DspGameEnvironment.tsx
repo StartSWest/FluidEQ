@@ -9,6 +9,7 @@ import {
   FOOTSTEPS_DEFAULTS,
   IFootstepsSettings,
 } from '../../common/dsp/footsteps';
+import { useDeviceControl, useIsDevice } from '../device/deviceStage';
 import { useTranslation } from '../utils/I18nContext';
 import { Dial } from './DspControls';
 import DspGameMeter from './DspGameMeter';
@@ -42,6 +43,9 @@ const DspGameEnvironment = ({
   const { t } = useTranslation();
   const isOff = !footsteps.enabled || !isHeard;
   const db = environmentDb(footsteps.environment);
+  // A theme's device has a meter of its own for what is heard.
+  const isDevice = useIsDevice();
+  useDeviceControl('environment.environment.most', { value: db });
   let reach = t('dsp.game.environmentLeft');
   if (db <= -0.05) {
     reach = t('dsp.game.environmentDown', { db: Math.abs(db).toFixed(1) });
@@ -77,23 +81,25 @@ const DspGameEnvironment = ({
           {reach}
         </span>
       </div>
-      <DspGameMeter
-        label={t('dsp.game.ambienceMeter')}
-        tone="ambience"
-        read={() => {
-          const game = footsteps.enabled ? readDspGameReport() : undefined;
-          if (!game) {
-            return undefined;
-          }
-          return {
-            fill: game.ambience,
-            figure:
-              Math.abs(game.environmentDb) >= HEARD_DB
-                ? signed(game.environmentDb)
-                : '',
-          };
-        }}
-      />
+      {isDevice ? null : (
+        <DspGameMeter
+          label={t('dsp.game.ambienceMeter')}
+          tone="ambience"
+          read={() => {
+            const game = footsteps.enabled ? readDspGameReport() : undefined;
+            if (!game) {
+              return undefined;
+            }
+            return {
+              fill: game.ambience,
+              figure:
+                Math.abs(game.environmentDb) >= HEARD_DB
+                  ? signed(game.environmentDb)
+                  : '',
+            };
+          }}
+        />
+      )}
     </section>
   );
 };

@@ -35,12 +35,17 @@ import useController, {
   IChartCurveData,
   IChartGradientStop,
   IChartLiveOffset,
+  IChartPointData,
   IEditableChartPoint,
   ILiveCurveData,
   IMarginLike,
   OUTPUT_CURVE_ID,
 } from './ChartController';
 import LiveOutputCurve from './LiveOutputCurve';
+import { EQ_CURVE_ID } from './chartCurves';
+import { THEMED_CURVES } from './graphEqState';
+import useGraphEqDevice from './useGraphEqDevice';
+import type { TWornDevice } from '../device/wornDevices';
 import { SPECTRUM_END, SPECTRUM_START } from './graphFrequencyRanges';
 import { useGraphFrequencyRange } from '../utils/graphScaleSettings';
 import {
@@ -163,6 +168,16 @@ interface IChartProps {
    * switch): a word over it that puts it back (`LookHiddenChip`).
    */
   onShowLook?: () => void;
+  /**
+   * The worn theme's own line and nodes, which stand where the EQ's line and
+   * the handles' rings do (`useGraphEqDevice`). The main graph's alone: every
+   * other chart is a picture of the curves.
+   */
+  eqDevice?: TWornDevice;
+  /** The colour of a theme's line, or none: the legend names it in the same. */
+  onEqInk?: (ink: string | undefined) => void;
+  /** The one band in hand by itself, which a theme draws beside its line. */
+  ownCurve?: readonly IChartPointData[];
 }
 
 const Chart = ({
@@ -179,6 +194,9 @@ const Chart = ({
   livePicture,
   dustPicture,
   onShowLook,
+  eqDevice,
+  onEqInk,
+  ownCurve,
 }: IChartProps) => {
   const { width, height, margins } = dimensions;
   // This chart's own ids for its clips and its spectrum (`chartIds.ts`).
@@ -364,15 +382,40 @@ const Chart = ({
     ],
   );
   const eqGradientStops: IChartGradientStop[] =
-    data.find((curve) => curve.id === 'EQ Response')?.line.gradientStops || [];
+    data.find((curve) => curve.id === EQ_CURVE_ID)?.line.gradientStops || [];
+
+  // The EQ drawn by the worn theme: its line and the bands' nodes, told in
+  // the pixels the graph itself would draw them in. On its way as well as
+  // here: FluidEQ's own were seen for a moment before the theme's.
+  const isThemed = eqDevice !== undefined;
+  const themed = useGraphEqDevice(
+    eqDevice,
+    data,
+    ownCurve,
+    editablePoints,
+    {
+      xScale: xScaleFreq,
+      yScale: yScaleEq,
+      width,
+      height,
+      left: margins.left,
+      top: margins.top,
+      plotLeft: padding.left,
+      plotWidth,
+      plotHeight,
+    },
+    onEqInk,
+  );
 
   const svgRef = useRef<SVGSVGElement>(null);
+  // The names' own sheet, while a theme's line is drawn under them.
+  const namesRef = useRef<SVGSVGElement>(null);
   // The scale labels take dark ink where what is drawn behind them is bright
   // (`graphLabelInk.ts`).
   useEffect(() => {
-    const svg = svgRef.current;
+    const svg = isThemed ? namesRef.current : svgRef.current;
     return svg ? registerGraphLabels(svg) : undefined;
-  }, []);
+  }, [isThemed]);
   // Which canvas to mount for the live trace. Null is the ordinary look and
   // every way a premium scene can fail; see `useSceneLook`.
   const selectionRef = useRef<
@@ -495,6 +538,134 @@ const Chart = ({
   /** And its word: over the plot's middle, under what stands over its top. */
   const wordLeft = margins.left + padding.left + plotWidth / 2;
   const wordTop = margins.top + clearance;
+
+  /** Both of the drawing's sheets stand on the same corner. */
+  const sheetMargin = `${margins.top}px ${margins.right}px ${margins.bottom}px ${margins.left}px`;
+
+  const drawnCurves = isThemed
+    ? data.filter(({ id }) => !THEMED_CURVES.has(id))
+    : data;
+
+  /**
+   * What is laid over the EQ's own line, on the drawing's one sheet, or on a
+   * second one while the line is a theme's: that is a canvas, and stands
+   * between the two.
+   */
+  const names = (
+    <>
+      {/* The analyser's slope, for a moment after it changes: over the
+        curves, under the pins and the handles (`SlopeLine`). */}
+      <SlopeLine
+        xScale={xScaleFreq}
+        levelScale={liveLevelScale}
+        pivotY={Number(yScaleEq(0))}
+        left={padding.left}
+        right={padding.left + plotWidth}
+      />
+      {/* A genre's pins on its Preset line: over the lines, under the
+        band handles, so a handle standing on a pin can still be dragged.
+        With the grid off too, wherever the line itself is drawn: they
+        went with the grid, and a graph kept gridless showed the preset's
+        line with nothing saying what it was (Ivan, 2026-09-25: "why
+        can't the preset info be seen in the graph"). */}
+      <GenrePins
+        data={data}
+        xScale={xScaleFreq}
+        yScale={yScaleEq}
+        isHidden={isLiveOutputForeground}
+      />
+      <BandLabels
+        points={editablePoints}
+        pins={genrePins?.pins}
+        legend={legendPlace}
+        bandSetReplacement={bandSetReplacement}
+        node={themed.node}
+        xScale={xScaleFreq}
+        yScale={yScaleEq}
+        bounds={{
+          left: padding.left + 2,
+          right: svgWidth - padding.right - 2,
+          top: clearance + 4,
+          bottom: plotHeight - 4,
+        }}
+      />
+      <clipPath id={idOf('chart-clip-path')}>
+        <rect x={padding.left} y={0} width={plotWidth} height={plotHeight} />
+      </clipPath>
+      {/* The halo's clip reaches twelve pixels past the plot on each side —
+        the halo's own half-width — so a curve that runs to the edge tails
+        off into the gutter instead of being cut square at the axis. The
+        line itself keeps the exact clip above. */}
+      <clipPath id={idOf('chart-halo-clip-path')}>
+        <rect
+          x={padding.left - 12}
+          y={0}
+          width={plotWidth + 24}
+          height={plotHeight}
+        />
+      </clipPath>
+      {/* The scales, in the same group as the lines they label. A decibel axis
+        beside a plot with no grid is a ruler with no marks on it. */}
+      <g className="chart-grid">
+        {/* Inside the plot's left edge, reading rightward: the graph
+          reaches the side under it (`GRID_AXIS_PADDING`). */}
+        <Axis
+          type="right"
+          className="chart-axis--inside"
+          scale={yScaleEq}
+          transform={`translate(${padding.left}, 0)`}
+          tickValues={gainTickValues}
+          tickFormat={yTickFormat}
+        />
+        {/* Same transformed pixels as the live wave it describes, and the
+          same depth: a scene draws the shared forty decibels, the graph's
+          own analyser eighty (`liveGraphBand.ts`).
+
+          Absent on the two views whose vertical axis is not a level at all.
+          The spectrogram runs TIME up the plot and says loudness in colour,
+          and the stereo meters are their own instruments — a decibel scale
+          beside either is a ruler measuring the wrong thing, which is
+          exactly how it was read (Ivan, 2026-09-23: "why the espectrograma
+          is bottom up ... matching those?"). Absent too while no wave is
+          drawn — hidden, or a chart of the layers alone (the Gaming Lab's
+          Curve stage) — when there is nothing on the plot it measures. */}
+        {showsLevelAxis ? (
+          <Axis
+            type="left"
+            className="chart-axis--inside"
+            scale={liveLevelScale}
+            transform={`translate(${padding.left + plotWidth}, 0)`}
+            tickValues={liveLevelTickValues}
+            tickFormat={levelFormat}
+            disableAnimation
+          />
+        ) : null}
+        {/* Inside the plot's foot, as the side scales are inside its edges
+          (Ivan, 2026-11-16: "too much spacing there"). */}
+        <Axis
+          type="bottom"
+          className="chart-axis--inside-bottom"
+          scale={xScaleFreq}
+          transform={`translate(0, ${svgHeight - padding.bottom})`}
+          tickValues={frequencyLabelTicks}
+          tickFormat={xTickFormat}
+        />
+      </g>
+      {/* The band handles last, over the scales: a handle dragged to the
+        plot's edge stood under "−40 dB" and its number read through it
+        (Ivan, 2026-11-17: "the graph's nodes have to go above the dB
+        labels"). */}
+      {editablePoints.map((point) => (
+        <EditablePoint
+          key={point.id}
+          point={point}
+          svgRef={svgRef}
+          xScale={xScaleFreq}
+          yScale={yScaleEq}
+        />
+      ))}
+    </>
+  );
 
   return (
     <ChartIdsContext.Provider value={idOf}>
@@ -636,9 +807,7 @@ const Chart = ({
         onPointerMove={handleSelectionMove}
         onPointerUp={finishSelection}
         onPointerCancel={finishSelection}
-        style={{
-          margin: `${margins.top}px ${margins.right}px ${margins.bottom}px ${margins.left}px`,
-        }}
+        style={{ margin: sheetMargin }}
       >
         <defs>
           {/* Across the whole spectrum the stops are placed in
@@ -755,7 +924,7 @@ const Chart = ({
           The orientations — hanging, mirrored, centred — belong to the live
           trace alone and are applied on the canvas, where the geometry they
           reflect is drawn. */}
-        {data.map((e: IChartCurveData) =>
+        {drawnCurves.map((e: IChartCurveData) =>
           e.id === OUTPUT_CURVE_ID && outputOffset ? (
             <LiveOutputCurve
               key={e.id}
@@ -768,117 +937,27 @@ const Chart = ({
             <Curve key={e.id} data={e} xScale={xScaleFreq} yScale={yScaleEq} />
           ),
         )}
-        {/* The analyser's slope, for a moment after it changes: over the
-          curves, under the pins and the handles (`SlopeLine`). */}
-        <SlopeLine
-          xScale={xScaleFreq}
-          levelScale={liveLevelScale}
-          pivotY={Number(yScaleEq(0))}
-          left={padding.left}
-          right={padding.left + plotWidth}
-        />
-        {/* A genre's pins on its Preset line: over the lines, under the
-          band handles, so a handle standing on a pin can still be dragged.
-          With the grid off too, wherever the line itself is drawn: they
-          went with the grid, and a graph kept gridless showed the preset's
-          line with nothing saying what it was (Ivan, 2026-09-25: "why
-          can't the preset info be seen in the graph"). */}
-        <GenrePins
-          data={data}
-          xScale={xScaleFreq}
-          yScale={yScaleEq}
-          isHidden={isLiveOutputForeground}
-        />
-        <BandLabels
-          points={editablePoints}
-          pins={genrePins?.pins}
-          legend={legendPlace}
-          bandSetReplacement={bandSetReplacement}
-          xScale={xScaleFreq}
-          yScale={yScaleEq}
-          bounds={{
-            left: padding.left + 2,
-            right: svgWidth - padding.right - 2,
-            top: clearance + 4,
-            bottom: plotHeight - 4,
-          }}
-        />
-        <clipPath id={idOf('chart-clip-path')}>
-          <rect x={padding.left} y={0} width={plotWidth} height={plotHeight} />
-        </clipPath>
-        {/* The halo's clip reaches twelve pixels past the plot on each side —
-          the halo's own half-width — so a curve that runs to the edge tails
-          off into the gutter instead of being cut square at the axis. The
-          line itself keeps the exact clip above. */}
-        <clipPath id={idOf('chart-halo-clip-path')}>
-          <rect
-            x={padding.left - 12}
-            y={0}
-            width={plotWidth + 24}
-            height={plotHeight}
-          />
-        </clipPath>
-        {/* The scales, in the same group as the lines they label. A decibel axis
-          beside a plot with no grid is a ruler with no marks on it. */}
-        <g className="chart-grid">
-          {/* Inside the plot's left edge, reading rightward: the graph
-            reaches the side under it (`GRID_AXIS_PADDING`). */}
-          <Axis
-            type="right"
-            className="chart-axis--inside"
-            scale={yScaleEq}
-            transform={`translate(${padding.left}, 0)`}
-            tickValues={gainTickValues}
-            tickFormat={yTickFormat}
-          />
-          {/* Same transformed pixels as the live wave it describes, and the
-            same depth: a scene draws the shared forty decibels, the graph's
-            own analyser eighty (`liveGraphBand.ts`).
-
-            Absent on the two views whose vertical axis is not a level at all.
-            The spectrogram runs TIME up the plot and says loudness in colour,
-            and the stereo meters are their own instruments — a decibel scale
-            beside either is a ruler measuring the wrong thing, which is
-            exactly how it was read (Ivan, 2026-09-23: "why the espectrograma
-            is bottom up ... matching those?"). Absent too while no wave is
-            drawn — hidden, or a chart of the layers alone (the Gaming Lab's
-            Curve stage) — when there is nothing on the plot it measures. */}
-          {showsLevelAxis ? (
-            <Axis
-              type="left"
-              className="chart-axis--inside"
-              scale={liveLevelScale}
-              transform={`translate(${padding.left + plotWidth}, 0)`}
-              tickValues={liveLevelTickValues}
-              tickFormat={levelFormat}
-              disableAnimation
-            />
-          ) : null}
-          {/* Inside the plot's foot, as the side scales are inside its edges
-            (Ivan, 2026-11-16: "too much spacing there"). */}
-          <Axis
-            type="bottom"
-            className="chart-axis--inside-bottom"
-            scale={xScaleFreq}
-            transform={`translate(0, ${svgHeight - padding.bottom})`}
-            tickValues={frequencyLabelTicks}
-            tickFormat={xTickFormat}
-          />
-        </g>
-        {/* The band handles last, over the scales: a handle dragged to the
-          plot's edge stood under "−40 dB" and its number read through it
-          (Ivan, 2026-11-17: "the graph's nodes have to go above the dB
-          labels"). */}
-        {editablePoints.map((point) => (
-          <EditablePoint
-            key={point.id}
-            point={point}
-            svgRef={svgRef}
-            xScale={xScaleFreq}
-            yScale={yScaleEq}
-          />
-        ))}
+        {!isThemed && names}
       </svg>
+      {isThemed && (
+        <>
+          <div ref={themed.under} className="graph-eq-device" />
+          <svg
+            ref={namesRef}
+            width={svgWidth}
+            height={svgHeight}
+            overflow="visible"
+            className="graph-eq-names"
+            style={{ margin: sheetMargin, ...themed.reach }}
+          >
+            {names}
+          </svg>
+          <div
+            ref={themed.over}
+            className="graph-eq-device graph-eq-device--nodes"
+          />
+        </>
+      )}
     </ChartIdsContext.Provider>
   );
 };

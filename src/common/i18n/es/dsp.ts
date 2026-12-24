@@ -128,6 +128,7 @@ const dsp = {
     'Un filtro encendido que no añade retraso aparece con 0 ms. Un filtro apagado sale de la cadena y no aparece.',
   'dsp.latency.stage.guard': 'Protección de picos del ecualizador',
   'dsp.latency.stage.curves': 'Curvas de corrección',
+  'dsp.latency.stage.linear': 'Fase lineal',
   'dsp.scope.useFluid': 'Usar el Motor FluidEQ',
   'dsp.unavailable':
     'El procesado de audio no pudo iniciarse. La reproducción no se ve afectada.',
@@ -418,7 +419,6 @@ const dsp = {
   'dsp.eq.bands': 'Bandas',
   'dsp.eq.whole': 'Todo el EQ',
   'dsp.eq.shape': 'Tipo de banda',
-  'dsp.eq.bandOff': 'Apagada',
   'dsp.eq.addLeft': 'Añadir una banda por debajo de esta',
   'dsp.eq.addRight': 'Añadir una banda por encima de esta',
   'dsp.eq.type.peak': 'Campana',

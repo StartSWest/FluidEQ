@@ -18,6 +18,10 @@ import {
 import { CURVE_MAX_INTENSITY } from '../../common/voicing';
 import { useIsLiveAudioProvided } from '../audio/LiveAudioContext';
 import LabelledKnob from '../components/LabelledKnob';
+import DevicePicture from '../device/DevicePicture';
+import { DeviceHand, DeviceOnly } from '../device/deviceStage';
+import startCurveReader from '../device/readers/curve';
+import { COMING, useWornDevice } from '../device/wornDevices';
 import { freeFrequency, newDraftBand } from '../eq/ownPresets/presetEditBands';
 import useMatchedDesign from '../graph/useMatchedDesign';
 import { ColorEnum } from '../styles/color';
@@ -27,6 +31,10 @@ import RichPick from '../widgets/RichPick';
 import Switch from '../widgets/Switch';
 import DspBarIcon from './DspBarIcon';
 import { DspCurveBandFields, DspCurveBandList } from './DspCurveBands';
+import DspCurveDevice, {
+  CURVE_DEVICE,
+  DspCurveDeviceCard,
+} from './DspCurveDevice';
 import DspCurveGenrePins from './DspCurveGenrePins';
 import DspEqGraph from './DspEqGraph';
 import { curveAtStrength, writtenGain } from './curveAtStrength';
@@ -37,6 +45,7 @@ import {
   cardLayoutProps,
   StageLayoutProvider,
   useCardLayout,
+  useIsStagePage,
 } from './stageLayout';
 import type { TranslationKey } from '../../common/i18n/en';
 import useCurveStartFrom, { type ICurveStart } from './useCurveStartFrom';
@@ -48,6 +57,8 @@ export interface IDspCurveCardProps {
   id: string;
   /** The curve as it plays, or undefined while none does. */
   curve: IEqSettings | undefined;
+  /** What that curve is called, for a theme's device that writes it. */
+  name?: string;
   /** What it was before it was changed, drawn faintly behind it. */
   original?: IEqSettings;
   /** Where it came from, said beside the way back to it. */
@@ -79,6 +90,13 @@ export interface IDspCurveCardProps {
  */
 const UNKNOWN_OUTPUT_RATE = 48_000;
 
+/**
+ * The filter's own pages, in the rack and in a game's (Ivan, 2026-12-23: "the
+ * curves don't have the filter either"). The EQ page's edit of a preset is a
+ * part of another page and stays FluidEQ's own.
+ */
+const PAGE_IDS: readonly string[] = ['dsp-curve', 'gaming-curve'];
+
 /** The curve the card draws when none plays: the grid and the spectrum alone. */
 const NO_CURVE: IEqSettings = clampPresetCurve({
   ...DSP_DEFAULTS.eq,
@@ -100,6 +118,7 @@ const NO_CURVE: IEqSettings = clampPresetCurve({
 const DspCurveCard = ({
   id,
   curve,
+  name = '',
   original,
   originName,
   onRevert,
@@ -192,102 +211,116 @@ const DspCurveCard = ({
   const ink = isDraft ? ColorEnum.PRESET_EDIT : undefined;
   const layout = useCardLayout(id);
 
-  return (
-    <section
-      id={id}
-      className={`dsp-card dsp-curve-card${power?.isOn !== false ? ' is-active' : ''}${
-        isDraft ? ' is-draft' : ''
-      }`}
-      aria-labelledby={`${id}-title`}
-      // eslint-disable-next-line react/jsx-props-no-spreading -- what the card says of its arrangement is one group of attributes, named together
-      {...cardLayoutProps(layout)}
-    >
-      <header className="dsp-card-header has-toolbar">
-        <h3 className="dsp-card-title is-visually-hidden" id={`${id}-title`}>
-          {t('dsp.curve.title')}
-        </h3>
-        <div className="dsp-curve-toolbar">
-          <RichPick
-            className="dsp-curve-start"
-            entries={start.entries}
-            groupLabel={start.groupLabel}
-            activeId=""
-            onPick={(entryId) => {
-              const chosen = start.startOf(entryId);
-              if (chosen) {
-                onStart(chosen);
-              }
-            }}
-            placeholder={t('dsp.curve.startFrom')}
-            placeholderIcon={
-              <MenuIcon name="graph" className="rich-pick__glyph" />
-            }
-            triggerAriaLabel={t('dsp.curve.startFrom')}
-            triggerTitle={t('dsp.curve.startFromHint')}
-          />
-          {/* Only where there are notes to open, as on the chain's bar. */}
-          {notesName !== undefined && presetId !== undefined && (
-            <button
-              type="button"
-              className="button small subtle genre-about"
-              aria-label={t('genre.notes.about', { name: notesName })}
-              title={t('genre.notes.about', { name: notesName })}
-              onClick={() => openGenreNotes(presetId)}
-            >
-              <InfoMark />
-              <span className="genre-about__label">
-                {t('genre.notes.aboutShort')}
-              </span>
-            </button>
-          )}
-          {/* Its place is kept while nothing is changed, so the row does not
-              shift along the moment a dot is moved. */}
-          <span
-            className={`dsp-curve-changed${
-              original && originName !== undefined ? '' : ' is-idle'
-            }`}
-            aria-hidden={original ? undefined : true}
-          >
-            <span className="dsp-curve-changed__words">
-              {t('dsp.curve.changedFrom', { name: originName ?? '' })}
-            </span>
-            <button
-              type="button"
-              className="dsp-eq-step dsp-chain-restore"
-              aria-label={t('dsp.curve.putBack', { name: originName ?? '' })}
-              title={t('dsp.curve.putBack', { name: originName ?? '' })}
-              disabled={!original || !onRevert}
-              tabIndex={original ? undefined : -1}
-              onClick={onRevert}
-            >
-              <DspBarIcon name="revert" />
-            </button>
-          </span>
-        </div>
-        <div className="dsp-card-titles">
-          <p className="dsp-card-description">{description}</p>
-        </div>
-        {power && (
-          <div className="dsp-card-power">
-            <span
-              className={`dsp-card-power-label${power.isOn ? ' is-on' : ''}`}
-              aria-hidden="true"
-            >
-              {power.isOn ? t('dsp.enabled') : t('dsp.bypassed')}
-            </span>
-            <Switch
-              id={`${id}-toggle`}
-              isOn={power.isOn}
-              isDisabled={false}
-              handleToggle={power.onToggle}
-              ariaLabel={t('dsp.curve.title')}
-            />
-          </div>
-        )}
-      </header>
+  // The worn theme's device, on the filter's own page alone, and only where
+  // there is a capture: its picture lives by what is heard.
+  const isPage = useIsStagePage() && PAGE_IDS.includes(id);
+  const piece = useWornDevice(
+    'rack',
+    isPage && hasLiveAudio ? CURVE_DEVICE : undefined,
+  );
+  const canRevert =
+    original !== undefined && originName !== undefined && !!onRevert;
 
-      <div className="dsp-curve">
-        <div className={`dsp-eq-plot dsp-curve-plot${isOff ? ' is-off' : ''}`}>
+  const toolbar = (
+    <div className="dsp-curve-toolbar">
+      <DeviceHand id="preset.menu" control={{ text: { text: name } }}>
+        <RichPick
+          className="dsp-curve-start"
+          entries={start.entries}
+          groupLabel={start.groupLabel}
+          activeId=""
+          onPick={(entryId) => {
+            const chosen = start.startOf(entryId);
+            if (chosen) {
+              onStart(chosen);
+            }
+          }}
+          placeholder={t('dsp.curve.startFrom')}
+          placeholderIcon={
+            <MenuIcon name="graph" className="rich-pick__glyph" />
+          }
+          triggerAriaLabel={t('dsp.curve.startFrom')}
+          triggerTitle={t('dsp.curve.startFromHint')}
+        />
+      </DeviceHand>
+      {/* Only where there are notes to open, as on the chain's bar. */}
+      {notesName !== undefined && presetId !== undefined && (
+        <DeviceHand id="genre.about">
+          <button
+            type="button"
+            className="button small subtle genre-about"
+            aria-label={t('genre.notes.about', { name: notesName })}
+            title={t('genre.notes.about', { name: notesName })}
+            onClick={() => openGenreNotes(presetId)}
+          >
+            <InfoMark />
+            <span className="genre-about__label">
+              {t('genre.notes.aboutShort')}
+            </span>
+          </button>
+        </DeviceHand>
+      )}
+      {/* Its place is kept while nothing is changed, so the row does not
+          shift along the moment a dot is moved. */}
+      <span
+        className={`dsp-curve-changed${
+          original && originName !== undefined ? '' : ' is-idle'
+        }`}
+        aria-hidden={original ? undefined : true}
+      >
+        <span className="dsp-curve-changed__words">
+          {t('dsp.curve.changedFrom', { name: originName ?? '' })}
+        </span>
+        <DeviceHand id="preset.reset" control={{ text: { off: !canRevert } }}>
+          <button
+            type="button"
+            className="dsp-eq-step dsp-chain-restore"
+            aria-label={t('dsp.curve.putBack', { name: originName ?? '' })}
+            title={t('dsp.curve.putBack', { name: originName ?? '' })}
+            disabled={!canRevert}
+            tabIndex={original ? undefined : -1}
+            onClick={onRevert}
+          >
+            <DspBarIcon name="revert" />
+          </button>
+        </DeviceHand>
+      </span>
+    </div>
+  );
+
+  // A draft has no switch and no strength of its own, since it is what the
+  // preset will be; a device has both drawn, and shows it on and whole.
+  const powerSwitch = (
+    <DeviceHand id="stage.on">
+      <Switch
+        id={`${id}-toggle`}
+        isOn={!isOff}
+        isDisabled={!power}
+        handleToggle={() => power?.onToggle()}
+        ariaLabel={t('dsp.curve.title')}
+      />
+    </DeviceHand>
+  );
+  const strengthDial = (
+    <LabelledKnob
+      place="curve.curve.strength"
+      label={t('dsp.curve.strength')}
+      value={Math.round(played * 100)}
+      min={0}
+      max={Math.round(CURVE_MAX_INTENSITY * 100)}
+      step={1}
+      unit="%"
+      defaultValue={100}
+      isDisabled={curve === undefined || !strength}
+      onChange={(percent) => strength?.onChange(percent / 100)}
+      onCommit={onCommit}
+    />
+  );
+
+  const body = (
+    <div className="dsp-curve">
+      <div className={`dsp-eq-plot dsp-curve-plot${isOff ? ' is-off' : ''}`}>
+        <DevicePicture read={() => startCurveReader(readHeard)}>
           <DspEqGraph
             eq={drawn}
             sampleRate={sampleRate}
@@ -303,9 +336,6 @@ const DspCurveCard = ({
             original={drawnBehind}
             readSpectrum={hasLiveAudio ? readHeard : undefined}
           />
-          {hasLiveAudio && (
-            <HeardSpectrum into={heard} onArrive={onHeardArrive} />
-          )}
           {curve && !isOff && (
             <DspCurveGenrePins
               presetId={presetId}
@@ -317,46 +347,105 @@ const DspCurveCard = ({
           {curve === undefined && (
             <p className="dsp-curve-empty">{t('dsp.curve.empty')}</p>
           )}
-        </div>
-
-        <DspCurveBandList
-          bands={shown.bands}
-          selected={selected}
-          canAdd={shown.bands.length < PRESET_CURVE_MAX_BANDS}
-          isDisabled={false}
-          onSelect={setPicked}
-          onAdd={addBand}
-        />
-
-        <StageLayoutProvider value={layout && { layout }}>
-          <div className="dsp-curve-strip">
-            {strength && (
-              <div className="dsp-eq-strip-dials dsp-curve-strength">
-                <LabelledKnob
-                  place="curve.curve.strength"
-                  label={t('dsp.curve.strength')}
-                  value={Math.round(strength.value * 100)}
-                  min={0}
-                  max={Math.round(CURVE_MAX_INTENSITY * 100)}
-                  step={1}
-                  unit="%"
-                  defaultValue={100}
-                  isDisabled={curve === undefined}
-                  onChange={(percent) => strength.onChange(percent / 100)}
-                  onCommit={onCommit}
-                />
-              </div>
-            )}
-            <DspCurveBandFields
-              band={selected < 0 ? undefined : shown.bands[selected]}
-              isDisabled={false}
-              onPatch={(patch) => patchBand(selected, patch)}
-              onCommit={onCommit}
-              onRemove={removeBand}
-            />
-          </div>
-        </StageLayoutProvider>
+        </DevicePicture>
+        {hasLiveAudio && (
+          <HeardSpectrum into={heard} onArrive={onHeardArrive} />
+        )}
       </div>
+
+      <DspCurveBandList
+        bands={shown.bands}
+        selected={selected}
+        canAdd={shown.bands.length < PRESET_CURVE_MAX_BANDS}
+        isDisabled={false}
+        onSelect={setPicked}
+        onAdd={addBand}
+      />
+
+      {/* On a device a dial goes the way the device drew it, not a skin's. */}
+      <StageLayoutProvider value={piece || !layout ? undefined : { layout }}>
+        <div className="dsp-curve-strip">
+          {strength ? (
+            <div className="dsp-eq-strip-dials dsp-curve-strength">
+              {/* A skin that sets the page out in groups names them, and so
+                  does the window with no theme; elsewhere the name is not
+                  drawn (`_dspCurve.scss`). */}
+              <span className="dsp-band-title">{t('dsp.curve.title')}</span>
+              {strengthDial}
+            </div>
+          ) : (
+            <DeviceOnly>{strengthDial}</DeviceOnly>
+          )}
+          <DspCurveBandFields
+            band={selected < 0 ? undefined : shown.bands[selected]}
+            name={`${t('dsp.eq.band')} ${Math.max(0, selected) + 1}`}
+            isDisabled={false}
+            onPatch={(patch) => patchBand(selected, patch)}
+            onCommit={onCommit}
+            onRemove={removeBand}
+          />
+        </div>
+      </StageLayoutProvider>
+    </div>
+  );
+
+  if (piece === COMING) {
+    return <section id={id} className="device-card" aria-busy="true" />;
+  }
+  if (piece) {
+    return (
+      <DspCurveDeviceCard id={id} piece={piece} isOn={!isOff}>
+        {toolbar}
+        {powerSwitch}
+        {body}
+        <DspCurveDevice
+          curve={curve}
+          heard={drawn}
+          original={original && drawnBehind}
+          sampleRate={sampleRate}
+          matched={matched}
+          presetId={presetId}
+          selected={selected}
+          description={description}
+          onSelect={setPicked}
+          onPatch={patchBand}
+          onCommit={onCommit}
+        />
+      </DspCurveDeviceCard>
+    );
+  }
+
+  return (
+    <section
+      id={id}
+      className={`dsp-card dsp-curve-card${power?.isOn !== false ? ' is-active' : ''}${
+        isDraft ? ' is-draft' : ''
+      }`}
+      aria-labelledby={`${id}-title`}
+      // eslint-disable-next-line react/jsx-props-no-spreading -- what the card says of its arrangement is one group of attributes, named together
+      {...cardLayoutProps(layout)}
+    >
+      <header className="dsp-card-header has-toolbar">
+        <h3 className="dsp-card-title is-visually-hidden" id={`${id}-title`}>
+          {t('dsp.curve.title')}
+        </h3>
+        {toolbar}
+        <div className="dsp-card-titles">
+          <p className="dsp-card-description">{description}</p>
+        </div>
+        {power && (
+          <div className="dsp-card-power">
+            <span
+              className={`dsp-card-power-label${power.isOn ? ' is-on' : ''}`}
+              aria-hidden="true"
+            >
+              {power.isOn ? t('dsp.enabled') : t('dsp.bypassed')}
+            </span>
+            {powerSwitch}
+          </div>
+        )}
+      </header>
+      {body}
     </section>
   );
 };

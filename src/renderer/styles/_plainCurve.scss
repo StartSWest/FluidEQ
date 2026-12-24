@@ -1,0 +1,220 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.
+*/
+
+@use 'color' as *;
+@use 'constant' as *;
+@use 'dspStageScope' as *;
+@use 'plainScope' as *;
+@use 'theme' as *;
+
+// THE CURVE with no theme on, by the Normalizer's rule (`_plainNormalizer.scss`):
+// the graph, its bands as one even table, and one pane of two named groups,
+// each with its dials under its name from the left.
+
+$page: '#{$plain} #{$stage}';
+$curve: '#{$page} > .dsp-card > .dsp-curve';
+
+#{$curve} {
+  flex: 1 1 auto;
+  gap: 12px;
+
+  > .dsp-curve-plot {
+    min-height: 150px;
+    flex: 1 0 150px;
+
+    > canvas {
+      height: 0;
+      min-height: 0;
+      flex: 1 1 0;
+    }
+  }
+}
+
+// *** The bands: eight to a line, each the same cell, its number, where it
+// stands and what it does. As chips as wide as their words they made three
+// ragged lines; what sort each is, its shape says in the pane under them.
+
+#{$curve} > .dsp-curve-bands {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 6px;
+}
+
+// A narrow page keeps them to two lines, for the graph's sake: a band's number
+// and where it stands; what it does is on the graph and on its Gain.
+@container dsp-card (max-width: 880px) {
+  #{$curve} > .dsp-curve-bands {
+    grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  }
+
+  #{$curve} .dsp-curve-band {
+    gap: 6px;
+    padding-right: 6px;
+
+    > .dsp-curve-band__gain {
+      display: none;
+    }
+  }
+}
+
+#{$curve} .dsp-curve-band {
+  min-width: 0;
+  min-height: 30px;
+  gap: 8px;
+  border-color: transparent;
+  border-radius: 8px;
+  background: var(--plain-lift);
+  padding: 4px 10px 4px 6px;
+
+  > .dsp-curve-band__type {
+    display: none;
+  }
+
+  > b {
+    min-width: 0;
+    flex: 1 1 auto;
+    overflow: hidden;
+    font-variant-numeric: tabular-nums;
+    text-align: start;
+    text-overflow: ellipsis;
+  }
+
+  > .dsp-curve-band__gain {
+    flex: 0 0 auto;
+    color: var(--text-faint);
+  }
+
+  &:hover:not(:disabled) {
+    border-color: transparent;
+    background: var(--plain-lift-more);
+  }
+
+  &.is-active {
+    border-color: transparent;
+    background: var(--plain-chosen);
+    box-shadow: inset 0 1px 0 var(--plain-shine);
+
+    > .dsp-curve-band__gain {
+      color: var(--text-primary);
+    }
+  }
+}
+
+// One more cell of the table, quiet until it is reached for.
+#{$curve} .dsp-curve-add.dsp-curve-add {
+  min-width: 0;
+  min-height: 30px;
+  justify-content: flex-start;
+  border-radius: 8px;
+  background: none;
+  padding: 4px 10px 4px 8px;
+  color: var(--text-faint);
+
+  &:hover:not(:disabled) {
+    background: var(--plain-lift);
+    color: var(--text-primary);
+  }
+}
+
+// *** The pane: the curve's own strength, and the band picked.
+
+#{$curve} > .dsp-curve-strip {
+  flex-wrap: nowrap;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 0;
+  padding: 14px 16px;
+}
+
+#{$curve} .dsp-curve-strip > :is(.dsp-curve-strength, .dsp-curve-fields) {
+  > .dsp-band-title {
+    display: block;
+    min-height: 28px;
+    line-height: 28px;
+    white-space: nowrap;
+  }
+}
+
+#{$curve} .dsp-curve-strength.dsp-curve-strength {
+  display: flex;
+  flex: 0 0 auto;
+  flex-flow: column nowrap;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 12px;
+  margin-right: 20px;
+  border-right: 1px solid var(--plain-hair);
+  padding-right: 20px;
+
+  > .labelled-knob.labelled-knob.labelled-knob {
+    flex: 0 0 auto;
+  }
+}
+
+// The band's name with its shape beside it, as a group's choice stands on its
+// name's line; what ends the band at the line's right, as a group's switch
+// does; its three dials under the name, from the left.
+#{$curve} .dsp-curve-fields {
+  display: grid;
+  min-width: 0;
+  flex: 1 1 0;
+  align-items: center;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 12px 14px;
+
+  > .dsp-band-title {
+    grid-area: 1 / 1;
+  }
+
+  > .dsp-eq-shape {
+    width: clamp(140px, 22cqi, 180px);
+    min-width: 0;
+    grid-area: 1 / 2;
+    margin: 0;
+
+    // The menu says what it is: its own drawing and name.
+    > .dsp-eq-field-label {
+      display: none;
+    }
+
+    .dropdown > .row {
+      min-height: 28px;
+      height: 28px;
+    }
+  }
+
+  > .dsp-curve-remove {
+    min-height: 28px;
+    grid-area: 1 / 3;
+    justify-self: end;
+    padding: 4px 10px;
+  }
+
+  > .dsp-eq-strip-dials {
+    flex: none;
+    flex-wrap: nowrap;
+    grid-area: 2 / 1 / auto / -1;
+    justify-content: flex-start;
+    gap: 14px;
+
+    > .labelled-knob.labelled-knob.labelled-knob {
+      flex: 0 0 auto;
+    }
+  }
+}

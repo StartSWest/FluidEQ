@@ -539,7 +539,11 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   }
 
   &.is-floor::before {
-    background: color-mix(in srgb, #{$ink-caution} 85%, transparent);
+    background: color-mix(
+      in srgb,
+      var(--dsp-aside, #{$ink-caution}) 85%,
+      transparent
+    );
   }
 
   &.is-hiss-action::before {
@@ -794,4 +798,29 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   padding: 0 2px;
   color: $text-muted;
   font-variant-numeric: tabular-nums;
+}
+
+// Where a line that comes and goes stands (the Normalizer's and the Master's
+// limit, the Room's note on what is playing): its sentences one over another,
+// so the place is as high as the longest in this language at this width, and
+// only the one that holds is seen. Such a line changes with the music and with
+// a dial, and a place of its own height moved what stood round it each time.
+.dsp-kept-line {
+  display: grid;
+  width: 100%;
+
+  > * {
+    grid-area: 1 / 1;
+    margin: 0;
+    visibility: hidden;
+
+    &.is-said {
+      visibility: visible;
+    }
+  }
+}
+
+// The same for a line of one sentence only.
+.dsp-band-hint.is-unsaid {
+  visibility: hidden;
 }

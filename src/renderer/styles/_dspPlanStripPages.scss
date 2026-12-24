@@ -1,0 +1,266 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'color' as *;
+@use 'constant' as *;
+@use 'dspPlanParts' as *;
+@use 'theme' as *;
+
+// The pages a mixing desk (`_dspPlanStrips.scss`) sets out in channels though
+// their parts are no deck of groups.
+$strips: planned(strips);
+
+// The meter bridge over the channels, as low as a desk has it: the strips
+// under it are what the hand is on. A definite height, as the page's own is
+// (`_dspEqSizes.scss`), out of the pane it stands in.
+// The Curve's has the page to itself and fills it.
+#{$strips} .dsp-eq-graph.dsp-eq-graph:not(.dsp-curve-plot > *) {
+  height: clamp(170px, 23cqb, 270px);
+
+  // These two write their readings in two lines over the picture.
+  &:is(.dsp-maximizer-canvas, .dsp-bass-punch-canvas) {
+    height: clamp(196px, 26cqb, 290px);
+  }
+}
+
+#{$strips} .dsp-curve-plot > .dsp-eq-graph.dsp-eq-graph {
+  height: 100%;
+}
+
+// The Master's dials and its two options are three channels, the options with
+// their switch and what they do.
+#{$strips} > .dsp-card-body:has(> .dsp-master-option) {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: auto auto minmax(0, 1fr);
+  align-content: stretch;
+  gap: 12px 0;
+
+  > :is(.dsp-master-display, .dsp-band-hint) {
+    grid-column: 1 / -1;
+  }
+
+  > :is(.dsp-crossovers, .dsp-master-option) {
+    display: flex;
+    min-width: 0;
+    flex-flow: column nowrap;
+    align-items: stretch;
+    gap: 10px;
+    padding: 10px 10px 12px;
+    border: 0;
+    border-right: 1px solid var(--stage-rule);
+    border-radius: 0;
+    box-shadow: 1px 0 0 var(--stage-relief);
+  }
+
+  > .dsp-crossovers {
+    border-left: 1px solid var(--stage-rule);
+
+    > #{$trim} {
+      max-width: none;
+      flex: 0 0 auto;
+    }
+  }
+
+  > .dsp-master-option > .dsp-band-head {
+    display: contents;
+
+    > .switch {
+      order: -3;
+      align-self: flex-end;
+    }
+  }
+
+  // An option's name on the plate at its strip's foot, as every channel's.
+  > .dsp-master-option .dsp-band-title {
+    order: 9;
+    margin-top: auto;
+    padding: 5px 6px;
+    border-radius: 2px;
+    background: var(--stage-head-fill);
+    color: var(--stage-head-ink);
+    font-size: $text-body;
+    text-align: center;
+  }
+}
+
+// Its three curves are channels, and the timing they share is the fourth.
+#{$strips} .dsp-dynamics-curves:not(.is-narrow) {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(190px, 0.8fr);
+  gap: 12px 0;
+
+  > .dsp-dynamics-head {
+    grid-column: 1 / -1;
+  }
+
+  > .dsp-dynamics-bands {
+    gap: 0;
+  }
+
+  .dsp-band {
+    border: 0;
+    border-right: 1px solid var(--stage-rule);
+    border-radius: 0;
+    background: none;
+    box-shadow: 1px 0 0 var(--stage-relief);
+  }
+
+  > .dsp-dynamics-timing {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+@container dsp-card (max-width: #{$bp-lg}) {
+  #{$strips} .dsp-dynamics-curves:not(.is-narrow) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+// Denoise writes its floor in one line and what it says of itself under the
+// channels: over them the two took the height the faders are for.
+#{$strips} > .dsp-card-body:has(> .dsp-denoise-modules) {
+  > .dsp-band-hint {
+    order: 2;
+  }
+
+  > .dsp-normalizer-stats {
+    min-height: 0;
+    gap: 6px 22px;
+    padding-block: 7px;
+
+    > div {
+      display: flex;
+      min-height: 0;
+      flex-direction: row;
+      align-items: baseline;
+      gap: 10px;
+    }
+  }
+}
+
+// The Crossfade is one channel beside its picture: the length on a fader as
+// long as the desk, and the shape of the fade on the keys at its foot.
+#{$strips} > .dsp-card-body:has(> .dsp-crossfade-layout) {
+  flex-flow: column nowrap;
+  align-items: stretch;
+
+  > .dsp-crossfade-layout {
+    display: grid;
+    flex: 1 1 auto;
+    grid-template-columns: minmax(0, 1.5fr) minmax(240px, 1fr);
+    align-items: stretch;
+    gap: 0 14px;
+  }
+
+  .dsp-crossfade-preview {
+    height: auto;
+    max-width: none;
+  }
+
+  .dsp-crossfade-controls {
+    display: flex;
+    flex-flow: column nowrap;
+    align-items: center;
+    gap: 14px;
+    padding: 6px 10px 12px;
+    border: 0;
+    border-right: 1px solid var(--stage-rule);
+    border-left: 1px solid var(--stage-rule);
+    border-radius: 0;
+    background: none;
+
+    > #{$dial} {
+      @include whole-height-fader;
+    }
+  }
+}
+
+// The Knob EQ keeps each dial in a box of its own, so its strips are set out
+// by those: the frequency and the focus beside the fader, and the five sounds
+// of its Texture beside theirs.
+#{$strips} .dsp-knob-eq__dial:has(> #{$lead} .knob--fader) {
+  display: flex;
+  min-height: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: center;
+  align-self: stretch;
+  margin: 0;
+  padding: 0;
+
+  > #{$lead} {
+    @include whole-height-fader;
+  }
+}
+
+#{$strips} #{$deck} .dsp-knob-eq__dials:has(.knob--fader) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(64px, 1fr);
+  grid-template-rows: auto auto 1fr;
+  align-items: start;
+  gap: 10px 4px;
+
+  > .dsp-knob-eq__dial:has(> #{$lead}) {
+    height: 100%;
+    grid-area: 1 / 2 / -1 / 3;
+  }
+
+  > .dsp-knob-eq__dial:has(> #{$trim}) {
+    grid-column: 1;
+  }
+
+  #{$trim}:not(:has(.knob--track)) {
+    @include dial-over-words;
+
+    gap: 0;
+    padding: 0;
+    border: 0;
+  }
+}
+
+#{$strips} #{$deck} .dsp-knob-eq__texture:has(.knob--fader) {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: row-reverse;
+  align-items: stretch;
+  justify-content: space-between;
+
+  > .dsp-knob-eq__voices {
+    flex-flow: column nowrap;
+    align-items: flex-start;
+    align-self: flex-start;
+  }
+}
+
+// The Dynamics on a window with little height: its curves and its timing both
+// give some of theirs, so the fader stands in sight under the three.
+@container stage-pane (max-height: 1180px) {
+  #{$strips} .dsp-dynamics-curves:not(.is-narrow) {
+    .dsp-dynamics-curve {
+      width: 100%;
+      max-width: clamp(150px, 23cqb, 320px);
+      margin-inline: auto;
+    }
+
+    // Its name and what it is for on one line, and the height is the fader's.
+    > .dsp-dynamics-timing {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: baseline;
+      gap: 4px 14px;
+
+      > .dsp-band-dials {
+        grid-column: 1 / -1;
+
+        > #{$lead} {
+          min-height: 226px;
+        }
+      }
+    }
+  }
+}

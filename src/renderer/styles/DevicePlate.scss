@@ -191,9 +191,19 @@ $plate-inner-radius: $frame-inner-radius;
   // and 8px of air over and under it, so the line under it fell 8px lower
   // than the EQ page's on the same plate (Ivan: "make sure dsp and main we
   // have same top bar width and height", "and same style in all themes").
+  //
+  // The 4px over and under are inside the 46: with none, the picker stood on
+  // the card's top edge as soon as the switches took a second line (Ivan,
+  // 2026-12-23, a narrow window: "why dsp select is no top gap").
   .dsp-studio .dsp-header-line {
+    box-sizing: border-box;
     min-height: 46px;
-    padding-block: 0;
+    padding-block: 4px;
+    row-gap: 0;
+
+    > .dsp-presets {
+      min-height: $control-height;
+    }
   }
 
   // One line everywhere: a pixel of the theme's rule under both heads, over

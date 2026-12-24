@@ -51,6 +51,27 @@ const themeLines = {
   'themeLine.walnut-workshop':
     'Тёплое дерево, острый инструмент, музыка весь день.',
   'themeLine.washi': 'Чёрная тушь, один вдох, один мазок.',
-};
+  'themeLine.accordion': 'Вдох на куплете, выдох на припеве.',
+  'themeLine.boombox': 'На плече, по улице, всё лето.',
+  'themeLine.cathedral-radio': 'Прогреть, поймать волну и сесть поближе.',
+  'themeLine.gingerbread-house': 'Сахар на крыше, бас в духовке.',
+  'themeLine.grand-piano': 'Крышка поднята. Молоточки знают эту вещь.',
+  'themeLine.guitar-stack': 'Всё на десять. Один — на одиннадцать.',
+  'themeLine.jukebox': 'Выберите номер. Следующая песня ваша.',
+  'themeLine.kintsugi': 'Что разбилось, скреплено золотом.',
+  'themeLine.modular-synth': 'Соедините, поверните — и ни разу одинаково.',
+  'themeLine.music-box': 'Заведите её и дайте вспомнить.',
+  'themeLine.orrery': 'Планеты на латунных рычагах кружат вокруг песни.',
+  'themeLine.pad-controller': 'Шестнадцать пэдов и повод пошуметь.',
+  'themeLine.pipe-organ': 'Пол почувствует раньше, чем вы услышите.',
+  'themeLine.recording-console': 'Фейдеры вверх. Красная лампа горит.',
+  'themeLine.reel-to-reel': 'Две катушки, один дубль, без отмены.',
+  'themeLine.silver-receiver':
+    'Крутите большую ручку, пока комната не станет вашей.',
+  'themeLine.snow-globe': 'Встряхните. Остальное сделает песня.',
+  'themeLine.space-capsule': 'Три, два, один, дроп.',
+  'themeLine.turntable': 'Опустите иглу и побудьте здесь.',
+  'themeLine.valve-amplifier': 'Дайте лампам разгореться и прибавьте.',
+} as const;
 
 export default themeLines;

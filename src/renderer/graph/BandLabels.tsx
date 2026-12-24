@@ -10,6 +10,7 @@ import {
   IBandLabelAnchor,
   ILabelBounds,
   ILaidLabel,
+  PLAIN_NODE,
   TLabelMemory,
 } from './bandLabelLayout';
 import { useGraphBandLabelsHidden } from '../utils/graphViewSettings';
@@ -43,6 +44,8 @@ interface IProps {
    * "resetting the EQ need to reset labels too").
    */
   bandSetReplacement: number;
+  /** What a band's node covers round its place, where a theme draws it. */
+  node?: ILabelBox;
 }
 
 interface IAnchor extends IBandLabelAnchor {
@@ -71,6 +74,7 @@ export default function BandLabels({
   pins = [],
   legend,
   bandSetReplacement,
+  node = PLAIN_NODE,
 }: IProps) {
   const hidden = useGraphBandLabelsHidden();
   // The block naming the curves in the plot's corner (`GraphCornerLegend`),
@@ -142,6 +146,7 @@ export default function BandLabels({
     ),
     `${bounds.left}|${bounds.top}|${bounds.right}|${bounds.bottom}`,
     `replaced|${bandSetReplacement}`,
+    `node|${node.x}|${node.y}|${node.width}|${node.height}`,
   ].join(';');
   if (laidOut.current?.key !== key) {
     const before = laidOut.current;
@@ -159,7 +164,11 @@ export default function BandLabels({
       (before.replacement === bandSetReplacement || before.bands === bands)
         ? before.memory
         : undefined;
-    const boxes = layoutBandLabels(anchors, bounds, { previous, obstacles });
+    const boxes = layoutBandLabels(anchors, bounds, {
+      previous,
+      obstacles,
+      node,
+    });
     const byId = new Map(anchors.map((anchor) => [anchor.id, anchor]));
     laidOut.current = {
       key,
@@ -194,7 +203,7 @@ export default function BandLabels({
           >
             <path
               className="eq-band-label__leader"
-              d={`M${anchor.x},${anchor.y + (above ? -9 : 9)} L${lineX},${above ? box.y + box.height : box.y}`}
+              d={`M${anchor.x},${anchor.y + (above ? node.y - 1 : node.y + node.height + 1)} L${lineX},${above ? box.y + box.height : box.y}`}
             />
             <rect
               x={box.x}

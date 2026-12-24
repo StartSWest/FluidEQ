@@ -7,7 +7,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import { CSSProperties, PointerEvent, ReactNode } from 'react';
 import WornCapLayers from '../store/WornCapLayers';
 import ArrowButton from '../widgets/ArrowButton';
-import centredSweep from '../widgets/centredSweep';
+import faderTravel, {
+  decimalsOf,
+  gainText,
+  type IFaderRange,
+} from './faderTravel';
 
 /**
  * One fader on the player's equalizer, drawn from zero.
@@ -23,7 +27,7 @@ import centredSweep from '../widgets/centredSweep';
  * the same way in CSS (`--player-fader-cap` in `_miniPlayerEq.scss`) and the
  * cap and the fill cannot drift apart at any length.
  */
-interface IPlayerFaderProps {
+interface IPlayerFaderProps extends IFaderRange {
   /** What the fader is called, for assistive tech and the hover. */
   ariaLabel: string;
   /**
@@ -32,11 +36,6 @@ interface IPlayerFaderProps {
    */
   label: ReactNode;
   value: number;
-  min: number;
-  max: number;
-  step: number;
-  /** The value the lit part grows from — flat, for every fader here. */
-  zero: number;
   /** The band's own colour, or the accent for the preamp. */
   colour: string;
   isDisabled: boolean;
@@ -47,18 +46,6 @@ interface IPlayerFaderProps {
   onHold: (isHeld: boolean) => void;
   onChange: (value: number) => void;
 }
-
-/** Decimals a step can land on, so a written value never carries float dust. */
-const decimalsOf = (step: number) =>
-  step < 1 ? Math.ceil(-Math.log10(step)) : 0;
-
-/** A gain as the EQ page prints one: a sign on both sides of flat, one decimal. */
-const gainText = (value: number) => {
-  if (value === 0) {
-    return '0.0';
-  }
-  return `${value > 0 ? '+' : '−'}${Math.abs(value).toFixed(1)}`;
-};
 
 const PlayerFader = ({
   ariaLabel,
@@ -75,26 +62,13 @@ const PlayerFader = ({
   onHold,
   onChange,
 }: IPlayerFaderProps) => {
-  /**
-   * The travel stands `zero` at its middle, as every band's is.
-   *
-   * The preamp runs from -60 dB to +20: on an even travel its flat sat three
-   * quarters up, apart from the flat line every band beside it shares (Ivan,
-   * 2026-09-24: "center 0 on top not to the side"). So the input carries a
-   * position, not the value, through `centredSweep` — which for a band's
-   * ±20 dB is the even travel it always had — and a step of the input is one
-   * of the value's steps where the travel is finest.
-   */
-  const sweep = centredSweep(min, zero, max);
-  const finest = Math.min(zero - min, max - zero);
-  // The value's span the whole travel would have at its finest rate.
-  const travel = finest > 0 ? 2 * finest : max - min;
-  const positionStep = travel > 0 ? step / travel : 1;
+  const { toPosition, toStep, positionStep } = faderTravel({
+    min,
+    max,
+    step,
+    zero,
+  });
   const decimals = decimalsOf(step);
-  const toStep = (position: number) =>
-    Number(
-      (Math.round(sweep.toValue(position) / step) * step).toFixed(decimals),
-    );
 
   // One step up or down from where the band stands, as far as its travel goes.
   const nudge = (delta: number) =>
@@ -105,6 +79,11 @@ const PlayerFader = ({
   // Ctrl+click puts a band back to flat, the gesture the EQ page's own
   // controls answer to.
   const onPointerDown = (event: PointerEvent<HTMLInputElement>) => {
+    // A disabled input still hears a pointer go down, unlike a mouse: Ctrl+click
+    // wrote a preamp that Auto normalize was setting.
+    if (isDisabled) {
+      return;
+    }
     if (event.ctrlKey || event.metaKey) {
       event.preventDefault();
       onChange(zero);
@@ -119,8 +98,8 @@ const PlayerFader = ({
       style={
         {
           '--player-fader-colour': colour,
-          '--player-fader-v': sweep.toPosition(value),
-          '--player-fader-zero': sweep.toPosition(zero),
+          '--player-fader-v': toPosition(value),
+          '--player-fader-zero': toPosition(zero),
         } as CSSProperties
       }
       title={title}
@@ -155,7 +134,7 @@ const PlayerFader = ({
           min={0}
           max={1}
           step={positionStep}
-          value={sweep.toPosition(value)}
+          value={toPosition(value)}
           disabled={isDisabled}
           onChange={(event) => onChange(toStep(Number(event.target.value)))}
           onPointerDown={onPointerDown}

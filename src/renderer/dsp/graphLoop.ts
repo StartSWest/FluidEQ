@@ -28,10 +28,22 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * running then — so every caller pairs this with a `redraw` on each render.
  * That is one ref read per render against a permanent 60fps loop, and it is
  * the reason stopping is safe.
+ *
+ * It draws at the pace of the window's other drawings (`framePace.ts`): every
+ * frame of a display of up to 200 a second, and every other one of a faster. A
+ * graph is painted whole each time, and a theme's device written, read and
+ * painted; three of those on one page at 240 a second were most of what the
+ * window cost.
  */
 import { drawnInkOf } from '../store/stageSides';
+import {
+  displayTickMs,
+  isFrameDue,
+  WINDOW_DRAWING_PACE_MS,
+} from '../utils/framePace';
 import { subscribeRoot } from '../utils/theme';
 import { inWindowInk } from '../utils/windowInkScope';
+import { paintByHand } from './stageHandPass';
 import { readDspAnalysisLive, subscribeDspAnalysers } from './store';
 
 /** Handed to `paint`, so it can ask for a frame the engine would not give. */
@@ -89,6 +101,9 @@ export const startGraphLoop = (
   let frame = 0;
   let stopped = false;
   let wasLive = readDspAnalysisLive();
+  let drawnAt = -Infinity;
+  let tickAt: number | undefined;
+  let tickMs = 1000 / 60;
 
   const schedule = () => {
     if (frame === 0 && !stopped) {
@@ -99,12 +114,25 @@ export const startGraphLoop = (
   const handle: IGraphLoopFrame = { schedule };
 
   const paintNow = () =>
-    inWindowInk(drawnInkOf(options.canvas?.()), () => paint(handle));
+    inWindowInk(drawnInkOf(options.canvas?.()), () =>
+      paintByHand(options.canvas?.(), () => paint(handle)),
+    );
 
-  function run() {
+  function run(now: number) {
     // Cleared before painting, not after, so a `schedule` from inside `paint`
     // is honoured instead of being swallowed as "one is already pending".
     frame = 0;
+    tickMs = displayTickMs(now, tickAt, tickMs);
+    tickAt = now;
+    if (
+      now > drawnAt &&
+      !isFrameDue(now - drawnAt, WINDOW_DRAWING_PACE_MS, tickMs)
+    ) {
+      // Whoever asked for it still gets it, on the display's next.
+      schedule();
+      return;
+    }
+    drawnAt = now;
     paintNow();
     if (readDspAnalysisLive()) {
       schedule();

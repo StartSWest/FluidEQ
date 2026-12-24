@@ -38,6 +38,8 @@ interface ISliderProps {
   colorProgress?: number;
   /** One colour for the whole slider (`RangeInput`). */
   ink?: IBandColor;
+  /** Taken hold of wherever it is pressed (`RangeInput`). */
+  isRolled?: boolean;
   onKeyboardSelect?: (event: KeyboardEvent<HTMLInputElement>) => void;
   setValue: (newValue: number) => Promise<void>;
 }
@@ -55,6 +57,7 @@ const Slider = ({
   isReadOnly = false,
   colorProgress = 0,
   ink,
+  isRolled = false,
   onKeyboardSelect,
   setValue,
 }: ISliderProps) => {
@@ -118,6 +121,7 @@ const Slider = ({
         isReadOnly={isReadOnly}
         colorProgress={colorProgress}
         ink={ink}
+        isRolled={isRolled}
         incrementPrecision={0}
         displayPrecision={2}
       />

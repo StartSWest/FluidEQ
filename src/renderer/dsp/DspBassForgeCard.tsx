@@ -5,6 +5,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { DSP_DEFAULTS, IBassForgeSettings } from '../../common/dsp/chain';
+import DevicePicture from '../device/DevicePicture';
+import { DeviceHand, useDeviceDrag } from '../device/deviceStage';
+import startBassForgeReader from '../device/readers/bassForge';
 import { useTranslation } from '../utils/I18nContext';
 import DspBassForgeBar from './DspBassForgeBar';
 import DspBassForgeGraph from './DspBassForgeGraph';
@@ -18,6 +21,29 @@ interface IDspBassForgeCardProps {
   /** The stage's power switch, the same edit as the rail's (`dspStageSwitch`). */
   onToggle: () => void;
 }
+
+interface ISplitPullProps {
+  isLive: boolean;
+  onPull: (splitHz: number) => void;
+  onEnd: () => void;
+}
+
+/**
+ * Split pulled on the picture itself, where a theme's device draws it on a
+ * path no fader has: a moon's arc, a frog among eight lily pads. The device
+ * answers the hertz of the nearest place, already on the dial's own steps.
+ */
+const SplitPull = ({ isLive, onPull, onEnd }: ISplitPullProps) => {
+  useDeviceDrag('forge.split', {
+    onDrag: (value) => {
+      if (isLive && typeof value === 'number') {
+        onPull(value);
+      }
+    },
+    onEnd,
+  });
+  return undefined;
+};
 
 /**
  * The Bass Forge page: what the stage made, then the six decisions behind it.
@@ -85,20 +111,35 @@ const DspBassForgeCard = ({
           >
             {t('dsp.bassForge.isolate')}
           </span>
-          <Switch
-            id="dsp-bass-forge-isolate"
-            isOn={bassForge.isolate}
-            isDisabled={!bassForge.enabled}
-            handleToggle={() => {
-              onPatch({ ...bassForge, isolate: !bassForge.isolate });
-              onCommit();
+          <DeviceHand
+            id="stage.isolate"
+            control={{
+              value: bassForge.isolate,
+              text: { off: !bassForge.enabled },
             }}
-            ariaLabel={t('dsp.bassForge.isolate')}
-          />
+          >
+            <Switch
+              id="dsp-bass-forge-isolate"
+              isOn={bassForge.isolate}
+              isDisabled={!bassForge.enabled}
+              handleToggle={() => {
+                onPatch({ ...bassForge, isolate: !bassForge.isolate });
+                onCommit();
+              }}
+              ariaLabel={t('dsp.bassForge.isolate')}
+            />
+          </DeviceHand>
         </div>
       }
     >
-      <DspBassForgeGraph bassForge={bassForge} />
+      <DevicePicture read={startBassForgeReader}>
+        <DspBassForgeGraph bassForge={bassForge} />
+      </DevicePicture>
+      <SplitPull
+        isLive={bassForge.enabled}
+        onPull={(splitHz) => patch({ splitHz })}
+        onEnd={onCommit}
+      />
 
       <div className="dsp-band dsp-bass-forge-controls">
         <div className="dsp-band-dials">

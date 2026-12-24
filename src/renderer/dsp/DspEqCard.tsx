@@ -16,11 +16,18 @@ import {
 import { TranslationKey } from '../../common/i18n/en';
 import { rackPlaysMatched } from '../../common/dsp/rackTreble';
 import LabelledKnob from '../components/LabelledKnob';
+import DeviceChoice from '../device/DeviceChoice';
+import DevicePicture from '../device/DevicePicture';
+import { DeviceHand, DeviceOnly } from '../device/deviceStage';
+import startEqReader from '../device/readers/eq';
 import FILTER_TYPE_NAME_KEYS from '../utils/filterTypeNames';
 import { useTranslation } from '../utils/I18nContext';
 import Dropdown from '../widgets/Dropdown';
+import Switch from '../widgets/Switch';
 import { EAR_LETTER_KEYS, EAR_NAME_KEYS } from '../eq/earNames';
+import { CURVE_SHAPES, curveShapeAt } from './curveShapes';
 import DspBandMenu from './DspBandMenu';
+import DspEqDevice from './DspEqDevice';
 import DspEqGraph from './DspEqGraph';
 import { rackPlaysEars } from './dspEqEars';
 import DspEqLegend from './DspEqLegend';
@@ -28,6 +35,7 @@ import DspEqModules from './DspEqModules';
 import DspFilterShapeIcon from './DspFilterShapeIcon';
 import DspPhaseMeter from './DspPhaseMeter';
 import DspDynamicReadout from './DspDynamicReadout';
+import { hasDynamicBand } from './eqEngagement';
 import { useIsArranged } from './stageLayout';
 import useRackTreble from './useRackTreble';
 
@@ -100,6 +108,9 @@ const DspEqCard = ({ eq, sampleRate, onChange, onCommit }: IDspEqCardProps) => {
   }
   const fallback = DSP_DEFAULTS.eq.bands[active] ?? band;
   const isFlat = NO_GAIN.has(band.type);
+  // A device's reader is begun once and asks each frame what the page holds.
+  const page = useRef({ eq, sampleRate, matched, picked: active });
+  page.current = { eq, sampleRate, matched, picked: active };
 
   /**
    * A new band beside the selected one, on the side asked for.
@@ -157,6 +168,11 @@ const DspEqCard = ({ eq, sampleRate, onChange, onCommit }: IDspEqCardProps) => {
   };
 
   const patchBand = (index: number, next: Partial<IEqBandSettings>) => {
+    // With no band in hand the strip still shows the last one: a control
+    // there would write to none, and only take the preset's name off.
+    if (!eq.bands[index]) {
+      return;
+    }
     replaceBand(index, { ...eq.bands[index], ...next });
   };
 
@@ -354,6 +370,11 @@ const DspEqCard = ({ eq, sampleRate, onChange, onCommit }: IDspEqCardProps) => {
     />
   );
 
+  const changeShape = (type: string) => {
+    patchBand(active, { type });
+    onCommit();
+  };
+
   const shape = (
     <div className="dsp-eq-shape">
       <span className="dsp-eq-field-label">{t('dsp.eq.shape')}</span>
@@ -371,9 +392,22 @@ const DspEqCard = ({ eq, sampleRate, onChange, onCommit }: IDspEqCardProps) => {
             </span>
           ),
         }))}
-        handleChange={(next: string) => {
-          patchBand(active, { type: next });
-          onCommit();
+        handleChange={changeShape}
+      />
+      <DeviceChoice
+        id="band.shape"
+        name={t('dsp.eq.shape')}
+        value={CURVE_SHAPES[curveShapeAt(band.type)].id}
+        isDisabled={active < 0 || !band.enabled}
+        options={CURVE_SHAPES.map(({ id, labelKey }) => ({
+          value: id,
+          label: t(labelKey),
+        }))}
+        onChange={(next) => {
+          const chosen = CURVE_SHAPES.find(({ id }) => id === next);
+          if (chosen) {
+            changeShape(chosen.type);
+          }
         }}
       />
     </div>
@@ -381,24 +415,28 @@ const DspEqCard = ({ eq, sampleRate, onChange, onCommit }: IDspEqCardProps) => {
 
   const insert = (
     <div className="dsp-eq-insert">
-      <button
-        type="button"
-        className="button small subtle"
-        disabled={eq.bands.length >= EQ_MAX_BAND_COUNT}
-        title={t('dsp.eq.addLeft')}
-        onClick={() => addBand(active, 'left')}
-      >
-        + ◀
-      </button>
-      <button
-        type="button"
-        className="button small subtle"
-        disabled={eq.bands.length >= EQ_MAX_BAND_COUNT}
-        title={t('dsp.eq.addRight')}
-        onClick={() => addBand(active, 'right')}
-      >
-        ▶ +
-      </button>
+      <DeviceHand id="band.addBelow">
+        <button
+          type="button"
+          className="button small subtle"
+          disabled={eq.bands.length >= EQ_MAX_BAND_COUNT}
+          title={t('dsp.eq.addLeft')}
+          onClick={() => addBand(active, 'left')}
+        >
+          + ◀
+        </button>
+      </DeviceHand>
+      <DeviceHand id="band.addAbove">
+        <button
+          type="button"
+          className="button small subtle"
+          disabled={eq.bands.length >= EQ_MAX_BAND_COUNT}
+          title={t('dsp.eq.addRight')}
+          onClick={() => addBand(active, 'right')}
+        >
+          ▶ +
+        </button>
+      </DeviceHand>
     </div>
   );
 
@@ -417,26 +455,38 @@ const DspEqCard = ({ eq, sampleRate, onChange, onCommit }: IDspEqCardProps) => {
           that are on screen right there, and a row beneath the graph put the
           answer a glance away from the question. It does not take the
           pointer — the plot under it is dragged to move bands. */}
-      <div className={`dsp-eq-plot${eq.enabled ? '' : ' is-off'}`}>
-        <DspEqGraph
+      <DevicePicture read={() => startEqReader(() => page.current)}>
+        <div className={`dsp-eq-plot${eq.enabled ? '' : ' is-off'}`}>
+          <DspEqGraph
+            eq={eq}
+            sampleRate={sampleRate}
+            matched={matched}
+            selected={active}
+            onSelect={setSelected}
+            onChange={patchBand}
+            onCommit={onCommit}
+            onMenu={(index, x, y) => setMenu({ index, x, y })}
+          />
+          <DspEqLegend
+            hasDynamic={hasDynamicBand(eq)}
+            showsThreshold={band.dynamic && band.enabled}
+            showsSubsonic={eq.subsonicHz > 0}
+            isIsolating={eq.enabled && eq.isolate}
+          />
+        </div>
+      </DevicePicture>
+      <DeviceOnly>
+        <DspEqDevice
           eq={eq}
           sampleRate={sampleRate}
           matched={matched}
-          selected={active}
+          active={active}
+          shown={active < 0 ? lastPicked.current : active}
           onSelect={setSelected}
-          onChange={patchBand}
+          onPatch={patchBand}
           onCommit={onCommit}
-          onMenu={(index, x, y) => setMenu({ index, x, y })}
         />
-        <DspEqLegend
-          hasDynamic={eq.bands.some(
-            (one) => one.enabled && one.dynamic && one.gainDb !== 0,
-          )}
-          showsThreshold={band.dynamic && band.enabled}
-          showsSubsonic={eq.subsonicHz > 0}
-          isIsolating={eq.enabled && eq.isolate}
-        />
-      </div>
+      </DeviceOnly>
 
       {/* Numbered by their place in the chain, low to high, so the strip reads
           like the graph above it. Thirty-one will not fit a narrow window, so
@@ -449,34 +499,35 @@ const DspEqCard = ({ eq, sampleRate, onChange, onCommit }: IDspEqCardProps) => {
         aria-label={t('dsp.eq.bands')}
       >
         {eq.bands.map((one, index) => (
-          <button
-            // eslint-disable-next-line react/no-array-index-key -- the rack is positional and never reorders, so the slot IS the identity; keying by frequency instead collides the moment an imported file puts two filters on one centre.
-            key={`pick-${index}`}
-            type="button"
-            role="tab"
-            aria-selected={index === active}
-            aria-label={`${t('dsp.eq.band')} ${index + 1}`}
-            className={`dsp-eq-pick${index === active ? ' is-active' : ''}${
-              one.enabled ? '' : ' is-off'
-            }${one.dynamic ? ' is-dynamic' : ''}`}
-            onClick={() => setSelected(index)}
-            onContextMenu={(event) => {
-              event.preventDefault();
-              setSelected(index);
-              setMenu({ index, x: event.clientX, y: event.clientY });
-            }}
-          >
-            {index + 1}
-            {/* The ear's letter, as its handle on the graph carries it. */}
-            {twoEared && one.ear && (
-              <span
-                className="dsp-eq-pick__ear"
-                title={t(EAR_NAME_KEYS[one.ear])}
-              >
-                {t(EAR_LETTER_KEYS[one.ear])}
-              </span>
-            )}
-          </button>
+          // eslint-disable-next-line react/no-array-index-key -- the rack is positional and never reorders, so the slot IS the identity; keying by frequency instead collides the moment an imported file puts two filters on one centre.
+          <DeviceHand key={`pick-${index}`} id={`band.pick=${index}`}>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={index === active}
+              aria-label={`${t('dsp.eq.band')} ${index + 1}`}
+              className={`dsp-eq-pick${index === active ? ' is-active' : ''}${
+                one.enabled ? '' : ' is-off'
+              }${one.dynamic ? ' is-dynamic' : ''}`}
+              onClick={() => setSelected(index)}
+              onContextMenu={(event) => {
+                event.preventDefault();
+                setSelected(index);
+                setMenu({ index, x: event.clientX, y: event.clientY });
+              }}
+            >
+              {index + 1}
+              {/* The ear's letter, as its handle on the graph carries it. */}
+              {twoEared && one.ear && (
+                <span
+                  className="dsp-eq-pick__ear"
+                  title={t(EAR_NAME_KEYS[one.ear])}
+                >
+                  {t(EAR_LETTER_KEYS[one.ear])}
+                </span>
+              )}
+            </button>
+          </DeviceHand>
         ))}
       </div>
       {menu && (
@@ -601,14 +652,21 @@ const DspEqCard = ({ eq, sampleRate, onChange, onCommit }: IDspEqCardProps) => {
           <div className="dsp-eq-strip-actions">
             {insert}
 
-            <button
-              type="button"
-              className={`button small${band.enabled ? '' : ' subtle'}`}
-              aria-pressed={band.enabled}
-              onClick={toggleBand}
-            >
-              {band.enabled ? t('dsp.enabled') : t('dsp.eq.bandOff')}
-            </button>
+            {/* The band's own switch, made as Dynamic's beside it: one manner
+                of on and off on a page. As a key that read "On" it was the
+                one key among the page's switches. */}
+            <div className="dsp-eq-dynamic-readout dsp-eq-band-readout">
+              <span>{t('dsp.eq.band')}</span>
+              <DeviceHand id="band.on" control={{ value: band.enabled }}>
+                <Switch
+                  id="dsp-eq-band-on"
+                  isOn={band.enabled}
+                  isDisabled={active < 0}
+                  handleToggle={toggleBand}
+                  ariaLabel={t('dsp.eq.band')}
+                />
+              </DeviceHand>
+            </div>
           </div>
         </div>
       </div>

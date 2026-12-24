@@ -15,6 +15,11 @@ import {
 } from '../../common/dsp/footsteps';
 import { TranslationKey } from '../../common/i18n/en';
 import LiveFigure from '../components/LiveFigure';
+import {
+  DeviceHand,
+  useDeviceControl,
+  useIsDevice,
+} from '../device/deviceStage';
 import { useTranslation } from '../utils/I18nContext';
 import Switch from '../widgets/Switch';
 import { Dial } from './DspControls';
@@ -157,6 +162,13 @@ const DspFootstepsControls = ({
 }: IDspFootstepsControlsProps) => {
   const { t } = useTranslation();
   const isOff = !footsteps.enabled;
+  // A theme's device lights the bands on its own meters.
+  const isDevice = useIsDevice();
+  const mostLiftDb = footsteps.lift * FOOTSTEPS_MAX_LIFT_DB;
+  const mostCalmDb = footsteps.calm * FOOTSTEPS_MAX_CALM_DB;
+  // What each dial comes to, in decibels: the line under it.
+  useDeviceControl('steps.lift.most', { value: mostLiftDb });
+  useDeviceControl('steps.calm.most', { value: mostCalmDb });
   const upTo = (db: number) => t('dsp.footsteps.upTo', { db: db.toFixed(1) });
 
   return (
@@ -192,30 +204,36 @@ const DspFootstepsControls = ({
         />
       </div>
       <div className="dsp-game-reach">
-        <span className="dsp-footsteps-reach">
-          {upTo(footsteps.lift * FOOTSTEPS_MAX_LIFT_DB)}
-        </span>
-        <span className="dsp-footsteps-reach is-calm">
-          {upTo(footsteps.calm * FOOTSTEPS_MAX_CALM_DB)}
-        </span>
+        <span className="dsp-footsteps-reach">{upTo(mostLiftDb)}</span>
+        <span className="dsp-footsteps-reach is-calm">{upTo(mostCalmDb)}</span>
       </div>
       <div className="dsp-game-toggle">
         <span className="dsp-game-toggle-words">
           <span className="dsp-game-toggle-name">{t('dsp.game.heavy')}</span>
           <span className="dsp-band-hint">{t('dsp.game.heavyHint')}</span>
         </span>
-        <Switch
-          id="dsp-game-heavy"
-          isOn={footsteps.heavy}
-          isDisabled={isOff}
-          handleToggle={() => {
-            onEdit({ heavy: !footsteps.heavy });
-            onCommit();
-          }}
-          ariaLabel={t('dsp.game.heavy')}
-        />
+        <DeviceHand
+          id="steps.heavy"
+          control={{ value: footsteps.heavy, text: { off: isOff } }}
+        >
+          <Switch
+            id="dsp-game-heavy"
+            isOn={footsteps.heavy}
+            isDisabled={isOff}
+            handleToggle={() => {
+              onEdit({ heavy: !footsteps.heavy });
+              onCommit();
+            }}
+            ariaLabel={t('dsp.game.heavy')}
+          />
+        </DeviceHand>
       </div>
-      <FootstepsBandLamps enabled={footsteps.enabled} heavy={footsteps.heavy} />
+      {isDevice ? null : (
+        <FootstepsBandLamps
+          enabled={footsteps.enabled}
+          heavy={footsteps.heavy}
+        />
+      )}
     </section>
   );
 };

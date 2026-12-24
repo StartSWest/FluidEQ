@@ -4,7 +4,7 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { useId, useMemo } from 'react';
+import { useId, useMemo, type CSSProperties } from 'react';
 import type { IDynamicsBand } from '../../common/dsp/dynamicsStage';
 import { useTranslation } from '../utils/I18nContext';
 import DspDynamicsLiveMarks from './DspDynamicsLiveMarks';
@@ -12,6 +12,7 @@ import DspDynamicsPoints from './DspDynamicsPoints';
 import { bandHolds, bandLifts } from './dynamicsCurve';
 import { dynamicsCurveShape } from './dynamicsCurvePaths';
 import { PLOT_LOW_DB, meterY, type IDynamicsPlot } from './dynamicsPlot';
+import { LED } from './stageHand';
 import type { IDynamicsBus } from './useDynamicsLive';
 
 interface IProps {
@@ -69,6 +70,7 @@ const DspDynamicsCurve = ({
   ];
   const hatch = `dsp-dynamics-hatch-${id}`;
   const clip = `dsp-dynamics-clip-${id}`;
+  const lights = `dsp-dynamics-lights-${id}`;
 
   return (
     <svg
@@ -78,8 +80,20 @@ const DspDynamicsCurve = ({
       viewBox={`0 0 ${plot.width} ${plot.height}`}
       role="group"
       aria-label={`${bandName} · ${t('dsp.dynamics.graphLabel')}`}
+      // For a skin whose desk shows the ground under a curve as lights
+      // (`_dspPlanHand.scss`); nothing else reads it.
+      style={{ '--curve-lights': `url(#${lights})` } as CSSProperties}
     >
       <defs>
+        <pattern
+          id={lights}
+          width={LED.width}
+          height={LED.height}
+          patternUnits="userSpaceOnUse"
+          className="dsp-dynamics-lights"
+        >
+          <rect width={LED.width - LED.gap} height={LED.height - LED.gap} />
+        </pattern>
         <pattern
           id={hatch}
           width="5"

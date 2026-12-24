@@ -37,6 +37,9 @@ $environment-ink: list.nth($lagoon, 1);
 
 // Each chip in its own trace's ink, so the row is the plot's key: the lift in
 // the violet it stands up in, the calm in the amber it hangs in.
+// What the stage calms, in the graph's own ink of it (`asideInk`).
+$calmed: var(--dsp-aside, #{$amber});
+
 .dsp-footsteps-status {
   > span {
     display: inline-flex;
@@ -51,8 +54,8 @@ $environment-ink: list.nth($lagoon, 1);
   }
 
   .is-calm {
-    border-color: rgba($amber, 0.3);
-    color: rgba($amber, 0.92);
+    border-color: color-mix(in srgb, #{$calmed} 30%, transparent);
+    color: color-mix(in srgb, #{$calmed} 92%, transparent);
   }
 
   .is-bed {
@@ -81,7 +84,7 @@ $environment-ink: list.nth($lagoon, 1);
   }
 
   .is-calmed {
-    color: $ink-caution;
+    color: var(--dsp-aside, #{$ink-caution});
     opacity: 0.6;
   }
 
@@ -228,7 +231,7 @@ $environment-ink: list.nth($lagoon, 1);
   text-align: center;
 
   &.is-calm {
-    color: rgba($amber, 0.9);
+    color: color-mix(in srgb, #{$calmed} 90%, transparent);
   }
 
   &.is-voice {
@@ -359,7 +362,10 @@ $environment-ink: list.nth($lagoon, 1);
 // which the plate has as its side has them.
 :root:is([data-window-ink='dark'], [data-rack-plate-side]) {
   .dsp-footsteps-status .is-calm,
-  .dsp-footsteps-reach.is-calm,
+  .dsp-footsteps-reach.is-calm {
+    color: var(--dsp-aside, #{$ink-caution});
+  }
+
   .dsp-footsteps-engine > p {
     color: $ink-caution;
   }
@@ -371,7 +377,7 @@ $environment-ink: list.nth($lagoon, 1);
   }
 
   .dsp-footsteps-legend .is-calmed {
-    color: $ink-caution;
+    color: var(--dsp-aside, #{$ink-caution});
   }
 
   .dsp-game-figure,

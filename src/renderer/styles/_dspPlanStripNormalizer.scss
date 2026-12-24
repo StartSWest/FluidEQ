@@ -1,0 +1,242 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'color' as *;
+@use 'constant' as *;
+@use 'dspPlanParts' as *;
+@use 'theme' as *;
+
+// THE NORMALIZER on a mixing desk (`_dspPlanStrips.scss`). Its parts stood one
+// under another as on the page with no skin, two dials in the middle of a bare
+// plate (Ivan, 2026-12-22: "normalizer sucks, too much waste of space"). Here
+// what it measures before and after is the desk's meter bridge, and under it
+// the mode with its target, the ceiling's fader and the readings are channels
+// that run to the foot.
+$strips: planned(strips);
+$page: '#{$strips} > .dsp-card-body:has(> .dsp-normalizer-dashboard)';
+
+#{$page} {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.75fr) minmax(0, 1.1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  align-content: stretch;
+  align-items: stretch;
+  gap: 12px 0;
+
+  > .dsp-normalizer-dashboard {
+    display: contents;
+  }
+
+  > .dsp-normalizer-honesty {
+    margin: 0;
+    grid-area: 3 / 1 / auto / -1;
+  }
+}
+
+// *** The bridge ******************************************************************
+
+#{$page} > .dsp-normalizer-live {
+  width: auto;
+  min-height: 0;
+  padding: 10px 16px 12px;
+  border: 2px solid #{$black};
+  border-radius: 4px;
+  background: var(--stage-screen, #{$black});
+  box-shadow: none;
+  grid-area: 1 / 1 / auto / -1;
+
+  .dsp-normalizer-meter {
+    gap: 12px;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .dsp-normalizer-meter-pair {
+    grid-template-columns: 60px minmax(120px, 1fr) 84px;
+  }
+
+  // A bar of lights, as the levels beside the faders.
+  .dsp-normalizer-meter-track {
+    height: 14px;
+    border: 0;
+    border-radius: 1px;
+    mask: repeating-linear-gradient(
+      90deg,
+      #{$black} 0 5px,
+      transparent 5px 7px
+    );
+  }
+
+  .dsp-normalizer-meter-fill {
+    border-radius: 0;
+  }
+}
+
+// *** The mode, its target and the ceiling *********************************************
+
+#{$page} .dsp-normalizer-control-surface {
+  display: grid;
+  min-height: 0;
+  grid-template-columns: subgrid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  align-self: stretch;
+  align-items: start;
+  justify-items: stretch;
+  gap: 8px 0;
+  padding: 10px 0 12px;
+  border: 0;
+  border-left: 1px solid var(--stage-rule);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  grid-area: 2 / 1 / auto / 3;
+
+  // One key under another: the three names have a line each in every language.
+  > .segmented {
+    display: flex;
+    min-width: 0;
+    flex-flow: column nowrap;
+    align-items: stretch;
+    gap: 5px;
+    margin: 0 10px;
+    grid-area: 1 / 1;
+
+    > :where(.segmented__option) {
+      min-height: 30px;
+      justify-content: center;
+      text-align: center;
+    }
+  }
+
+  > .dsp-band-hint {
+    margin: 0 10px;
+    grid-area: 2 / 1;
+    text-align: start;
+  }
+
+  > .dsp-band-head {
+    margin: 0 8px;
+    align-self: end;
+    grid-area: 4 / 1 / auto / -1;
+  }
+
+  > .dsp-normalizer-dials {
+    display: contents;
+
+    > #{$lead} {
+      max-width: none;
+      margin: 0;
+      padding: 0;
+      border-left: 1px solid var(--stage-rule);
+      align-self: stretch;
+      grid-area: 1 / 2 / 4 / auto;
+    }
+
+    > #{$trim}:not(:has(.knob--track)) {
+      --plan-trim-face: clamp(60px, 9cqb, 104px);
+
+      @include dial-over-words;
+
+      justify-content: center;
+      gap: 4px;
+      padding: 0;
+      border: 0;
+      box-shadow: none;
+      align-self: center;
+      grid-area: 3 / 1;
+    }
+  }
+}
+
+// *** The readings **************************************************************************
+
+#{$page} .dsp-normalizer-analysis {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  align-self: stretch;
+  gap: 8px;
+  padding: 10px 8px 12px;
+  border: 0;
+  border-right: 1px solid var(--stage-rule);
+  border-left: 1px solid var(--stage-rule);
+  border-radius: 0;
+  background: none;
+  box-shadow: 1px 0 0 var(--stage-relief);
+  grid-area: 2 / 3;
+
+  > .dsp-band-head {
+    order: 9;
+    margin: 0;
+  }
+
+  // Each in a window of its own, its name printed over it.
+  .dsp-normalizer-stats {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    justify-content: space-evenly;
+    gap: 6px;
+
+    > div {
+      gap: 3px;
+      padding: 0;
+    }
+
+    dd {
+      min-height: 30px;
+      padding: 0 10px;
+      border-radius: 3px;
+      background: var(--rack-window, #{$black});
+      color: var(--rack-window-ink, #{$ink});
+      line-height: 30px;
+      text-align: end;
+    }
+  }
+}
+
+// Both names on the plates a desk is labelled on.
+#{$page}
+  :is(.dsp-normalizer-control-surface, .dsp-normalizer-analysis)
+  > .dsp-band-head {
+  display: flex;
+  width: auto;
+  min-height: 0;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 5px 6px;
+  border: 0;
+  border-radius: 2px;
+  background: var(--stage-head-fill);
+
+  &::before,
+  &::after {
+    display: none;
+  }
+
+  .dsp-band-title {
+    min-width: 0;
+    padding: 0;
+    background: none;
+    color: var(--stage-head-ink);
+    font-size: $text-body;
+    line-height: 1.25;
+    text-align: center;
+  }
+
+  .dsp-normalizer-status {
+    min-height: 0;
+    color: var(--stage-head-ink);
+
+    &:empty {
+      display: none;
+    }
+  }
+}

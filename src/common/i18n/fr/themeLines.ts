@@ -53,6 +53,28 @@ const themeLines = {
   'themeLine.walnut-workshop':
     'Du bois chaud, de bons outils, de la musique tout le jour.',
   'themeLine.washi': 'Encre noire, un souffle, un trait.',
-};
+  'themeLine.accordion': 'Il inspire au couplet et souffle au refrain.',
+  'themeLine.boombox': 'Sur l’épaule, dans la rue, tout l’été.',
+  'themeLine.cathedral-radio':
+    'Laissez-la chauffer, cherchez la station, approchez.',
+  'themeLine.gingerbread-house': 'Du sucre sur le toit, des basses au four.',
+  'themeLine.grand-piano': 'Couvercle levé. Les marteaux la connaissent.',
+  'themeLine.guitar-stack': 'Tout à dix. Un seul va jusqu’à onze.',
+  'themeLine.jukebox': 'Choisissez un numéro. La prochaine est à vous.',
+  'themeLine.kintsugi': 'Ce qui s’est brisé, réparé à l’or.',
+  'themeLine.modular-synth': 'Branchez, tournez, jamais deux fois pareil.',
+  'themeLine.music-box': 'Remontez-la et laissez-la se souvenir.',
+  'themeLine.orrery':
+    'Des planètes sur bras de laiton, en orbite de la chanson.',
+  'themeLine.pad-controller': 'Seize pads, et l’envie de faire du bruit.',
+  'themeLine.pipe-organ': 'Le sol le sent avant que vous l’entendiez.',
+  'themeLine.recording-console': 'Faders levés. La lumière rouge est allumée.',
+  'themeLine.reel-to-reel': 'Deux bobines, une prise, pas de retour.',
+  'themeLine.silver-receiver': 'Tournez le grand cadran : la pièce est à vous.',
+  'themeLine.snow-globe': 'Secouez-la. La chanson fait le reste.',
+  'themeLine.space-capsule': 'Trois, deux, un, décollage.',
+  'themeLine.turntable': 'Posez le diamant et restez un peu.',
+  'themeLine.valve-amplifier': 'Laissez rougir les lampes, puis montez le son.',
+} as const;
 
 export default themeLines;

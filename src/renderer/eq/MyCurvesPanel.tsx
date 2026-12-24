@@ -8,6 +8,10 @@ import { useFluidEqContext } from '../utils/FluidEqContext';
 import { useTranslation } from '../utils/I18nContext';
 import { importEqText } from '../utils/equalizerApi';
 import MenuIcon from '../icons/MenuIcon';
+import { DeviceHand, useIsDevice } from '../device/deviceStage';
+import DeviceCurves from '../dsp/headset/DeviceCurves';
+import DeviceSaid from '../dsp/headset/DeviceSaid';
+import SeenField from '../dsp/headset/SeenField';
 import { isCurveApplied } from './appliedCurve';
 import MyCurveRow from './MyCurveRow';
 import MyCurveAddDialog from './MyCurveAddDialog';
@@ -42,6 +46,10 @@ export default function MyCurvesPanel() {
   const [dialog, setDialog] = useState<TDialog>();
   const [editing, setEditing] = useState<IMyCurve>();
   const [isApplying, setApplying] = useState(false);
+  // On a theme's device one curve is in hand, and its presses act on it: the
+  // one pressed, or what plays, or the first there is.
+  const isDevice = useIsDevice();
+  const [pickedId, setPickedId] = useState<string>();
 
   const shown = useMemo(() => {
     const matchesQuery = searchMatcher(query);
@@ -73,6 +81,42 @@ export default function MyCurvesPanel() {
     }
   };
 
+  const isPlaying = (curve: IMyCurve) => isCurveApplied(curve.text, headphone);
+  const rowOf = (curve: IMyCurve) => (
+    <MyCurveRow
+      key={curve.id}
+      curve={curve}
+      isPlaying={isPlaying(curve)}
+      isDisabled={isApplying || isBlockingError}
+      onApplyCurve={(chosen) => {
+        apply(chosen, 'curve').catch(() => undefined);
+      }}
+      onApplyEq={(chosen) => {
+        apply(chosen, 'eq').catch(() => undefined);
+      }}
+      onRename={(chosen, name) => report(renameMyCurve(chosen.id, name))}
+      onDuplicate={(chosen) => report(duplicateMyCurve(chosen.id))}
+      onEdit={setEditing}
+      onDelete={(chosen) => report(removeMyCurve(chosen.id))}
+    />
+  );
+  const picked = isDevice
+    ? (shown.find(({ id }) => id === pickedId) ??
+      shown.find(isPlaying) ??
+      shown[0])
+    : undefined;
+  let deviceNote = t('myCurves.noMatch');
+  let deviceTitle = '';
+  if (isFailed) {
+    deviceNote = t('myCurves.readFailedBody');
+    deviceTitle = t('myCurves.readFailed');
+  } else if (!isLoaded) {
+    deviceNote = '';
+  } else if (curves.length === 0) {
+    deviceNote = t('myCurves.empty.body');
+    deviceTitle = t('myCurves.empty.title');
+  }
+
   return (
     <section className="my-curves" aria-label={t('myCurves.tab.mine')}>
       <header className="my-curves__header">
@@ -89,54 +133,72 @@ export default function MyCurvesPanel() {
             rows of two, in every language. */}
         <div className="my-curves__actions">
           <div className="my-curves__pair">
-            <button
-              type="button"
-              className="button small subtle"
-              disabled={!isLoaded}
-              onClick={() => setDialog('import')}
-            >
-              {/* Into the tray, where Export comes out of it: side by side
+            <DeviceHand id="list.import">
+              <button
+                type="button"
+                className="button small subtle"
+                disabled={!isLoaded}
+                onClick={() => setDialog('import')}
+              >
+                {/* Into the tray, where Export comes out of it: side by side
                   the two read as opposite directions, not as one glyph
                   twice. */}
-              <MenuIcon name="download" />
-              {t('myCurves.import')}
-            </button>
-            <button
-              type="button"
-              className="button small subtle"
-              disabled={curves.length === 0}
-              onClick={() => setDialog('export')}
+                <MenuIcon name="download" />
+                {t('myCurves.import')}
+              </button>
+            </DeviceHand>
+            <DeviceHand
+              id="list.export"
+              control={{ text: { off: curves.length === 0 } }}
             >
-              <MenuIcon name="upload" />
-              {t('myCurves.export')}
-            </button>
+              <button
+                type="button"
+                className="button small subtle"
+                disabled={curves.length === 0}
+                onClick={() => setDialog('export')}
+              >
+                <MenuIcon name="upload" />
+                {t('myCurves.export')}
+              </button>
+            </DeviceHand>
           </div>
           <div className="my-curves__pair">
-            <button
-              type="button"
-              className="button small subtle"
-              disabled={!isLoaded}
-              onClick={() => setDialog('add')}
-            >
-              {/* A curve off a graph, never `import`: that glyph is drawn
+            <DeviceHand id="list.squiglink">
+              <button
+                type="button"
+                className="button small subtle"
+                disabled={!isLoaded}
+                onClick={() => setDialog('add')}
+              >
+                {/* A curve off a graph, never `import`: that glyph is drawn
                   exactly as `upload` is, and beside Export list it said the
                   opposite of what the button does. */}
-              <MenuIcon name="graph" />
-              {t('myCurves.importSquiglink')}
-            </button>
-            <button
-              type="button"
-              className="button small"
-              disabled={!isLoaded}
-              onClick={() => setDialog('add')}
-            >
-              <MenuIcon name="plus" />
-              {t('myCurves.add')}
-            </button>
+                <MenuIcon name="graph" />
+                {t('myCurves.importSquiglink')}
+              </button>
+            </DeviceHand>
+            <DeviceHand id="list.add">
+              <button
+                type="button"
+                className="button small"
+                disabled={!isLoaded}
+                onClick={() => setDialog('add')}
+              >
+                <MenuIcon name="plus" />
+                {t('myCurves.add')}
+              </button>
+            </DeviceHand>
           </div>
         </div>
       </header>
+      <DeviceSaid id="list.sort" control={{ value: sort }} />
       <div className="my-curves__toolbar">
+        <SeenField
+          label={t('myCurves.search')}
+          value={query}
+          onChange={setQuery}
+          own="search.mine"
+        />
         <label className="my-curves__search" htmlFor="my-curves-search">
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <circle cx="11" cy="11" r="6.5" />
@@ -157,19 +219,20 @@ export default function MyCurvesPanel() {
           aria-label={t('myCurves.sort')}
         >
           {(['recent', 'name'] as const).map((entry) => (
-            <button
-              key={entry}
-              type="button"
-              className={`segmented__option${sort === entry ? ' is-selected' : ''}`}
-              aria-pressed={sort === entry}
-              onClick={() => setSort(entry)}
-            >
-              {t(
-                entry === 'recent'
-                  ? 'myCurves.sort.recent'
-                  : 'myCurves.sort.name',
-              )}
-            </button>
+            <DeviceHand key={entry} id={`list.sort=${entry}`}>
+              <button
+                type="button"
+                className={`segmented__option${sort === entry ? ' is-selected' : ''}`}
+                aria-pressed={sort === entry}
+                onClick={() => setSort(entry)}
+              >
+                {t(
+                  entry === 'recent'
+                    ? 'myCurves.sort.recent'
+                    : 'myCurves.sort.name',
+                )}
+              </button>
+            </DeviceHand>
           ))}
         </div>
       </div>
@@ -178,13 +241,19 @@ export default function MyCurvesPanel() {
         <div className="my-curves__empty" role="alert">
           <strong>{t('myCurves.readFailed')}</strong>
           <p>{t('myCurves.readFailedBody')}</p>
-          <button
-            type="button"
-            className="button small subtle my-curves__retry"
-            onClick={() => report(retryMyCurves())}
+          {/* On a device it stands on Apply's key, which no curve needs. */}
+          <DeviceHand
+            id="pick.apply"
+            control={{ text: { text: t('myCurves.retry') } }}
           >
-            {t('myCurves.retry')}
-          </button>
+            <button
+              type="button"
+              className="button small subtle my-curves__retry"
+              onClick={() => report(retryMyCurves())}
+            >
+              {t('myCurves.retry')}
+            </button>
+          </DeviceHand>
         </div>
       )}
       {isLoaded && curves.length === 0 && (
@@ -193,28 +262,26 @@ export default function MyCurvesPanel() {
           <p>{t('myCurves.empty.body')}</p>
         </div>
       )}
-      {isLoaded && curves.length > 0 && (
+      {isDevice && (
+        <DeviceCurves
+          shown={shown}
+          picked={picked}
+          onPick={({ id }) => setPickedId(id)}
+          onApply={(curve) => {
+            if (!isPlaying(curve) && !isApplying && !isBlockingError) {
+              apply(curve, 'curve').catch(() => undefined);
+            }
+          }}
+          isPlaying={isPlaying}
+          note={deviceNote}
+          title={deviceTitle}
+        >
+          {picked && <ul>{rowOf(picked)}</ul>}
+        </DeviceCurves>
+      )}
+      {!isDevice && isLoaded && curves.length > 0 && (
         <ul className="my-curves__list">
-          {shown.map((curve) => (
-            <MyCurveRow
-              key={curve.id}
-              curve={curve}
-              isPlaying={isCurveApplied(curve.text, headphone)}
-              isDisabled={isApplying || isBlockingError}
-              onApplyCurve={(chosen) => {
-                apply(chosen, 'curve').catch(() => undefined);
-              }}
-              onApplyEq={(chosen) => {
-                apply(chosen, 'eq').catch(() => undefined);
-              }}
-              onRename={(chosen, name) =>
-                report(renameMyCurve(chosen.id, name))
-              }
-              onDuplicate={(chosen) => report(duplicateMyCurve(chosen.id))}
-              onEdit={setEditing}
-              onDelete={(chosen) => report(removeMyCurve(chosen.id))}
-            />
-          ))}
+          {shown.map(rowOf)}
           {shown.length === 0 && (
             <li className="my-curves__none">{t('myCurves.noMatch')}</li>
           )}

@@ -22,6 +22,9 @@ $strips: planned(strips);
 // width, and goes over them when they do not: the strip gives way by its own
 // basis, with no width written down for it.
 #{$strips} {
+  // A desk's faders are as long as the room it is in lets them be.
+  --track-length: clamp(170px, 25cqb, 300px);
+
   flex-flow: row-reverse wrap;
   align-items: stretch;
 
@@ -37,20 +40,68 @@ $strips: planned(strips);
     border-left: 1px solid var(--stage-rule);
     box-shadow: -1px 0 0 var(--stage-relief);
 
+    // Isolate and the power are the first two keys under the name, one at each
+    // side, each with its word printed under it.
     > .dsp-card-power {
-      max-width: 100%;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-      margin-inline-start: auto;
+      display: grid;
+      width: 100%;
+      grid-template-columns: 1fr auto;
+      align-items: start;
+      justify-items: center;
+      gap: 4px 10px;
+      margin: 0;
       padding-left: 0;
       border-left: 0;
 
-      // Each switch on a line with its own word: Isolate, then the power.
       > .dsp-card-before-power {
-        display: flex;
-        flex: 1 0 100%;
-        justify-content: flex-end;
+        justify-self: start;
+        grid-row: 1 / span 2;
       }
+
+      .dsp-monitor-isolate {
+        display: flex;
+        flex-direction: column-reverse;
+        align-items: center;
+        gap: 4px;
+      }
+
+      > .switch {
+        grid-column: 2;
+        grid-row: 1;
+      }
+
+      > .dsp-card-power-label {
+        grid-column: 2;
+        grid-row: 2;
+      }
+    }
+
+    // What the stage is set from comes after them, and its words last.
+    > .dsp-eq-bar {
+      order: 1;
+    }
+
+    > :is(
+      .dsp-exciter-note,
+      .dsp-maximizer-note,
+      .dsp-bass-forge-note,
+      .dsp-bass-punch-note,
+      .dsp-de-esser-note,
+      .dsp-footsteps-note,
+      .dsp-dynamics-note,
+      .dsp-dimension-note,
+      .dsp-card-titles
+    ) {
+      order: 3;
+      padding-right: 0;
+    }
+
+    // A set of keys under its own caption, from the strip's left edge.
+    .dsp-eq-preset:not(.dsp-eq-preset-first) {
+      width: 100%;
+      flex-flow: column nowrap;
+      align-items: stretch;
+      gap: 5px;
     }
 
     > .dsp-card-titles {
@@ -65,14 +116,35 @@ $strips: planned(strips);
       flex-wrap: wrap;
     }
 
-    // The preset has the strip's width, so its name is read whole, and its
-    // arrows stand under it with the way back and Save.
+    // The preset has the strip's width, an arrow at each end of its name, and
+    // the way back and Save are keys under it that say what they do.
     .dsp-eq-preset-first {
-      display: contents;
+      display: grid;
+      width: 100%;
+      grid-template-columns: 28px minmax(0, 1fr) 28px;
+      gap: 5px 0;
+
+      > .dsp-eq-preset-label {
+        display: block;
+        grid-column: 1 / -1;
+      }
+
+      > .dsp-eq-step {
+        width: 28px;
+        height: auto;
+        grid-column: 1;
+        grid-row: 2;
+        align-self: stretch;
+      }
+
+      > .dsp-eq-step + .dsp-eq-step {
+        grid-column: 3;
+      }
 
       > .rich-pick {
         min-width: 0;
-        flex: 1 1 100%;
+        grid-column: 2;
+        grid-row: 2;
 
         .rich-pick__trigger {
           width: 100%;
@@ -81,8 +153,73 @@ $strips: planned(strips);
       }
     }
 
-    // A long name takes two lines of its plate rather than run off the strip.
+    .dsp-eq-rack {
+      width: 100%;
+
+      > .button,
+      > button {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+
+    .dsp-eq-transfer {
+      display: grid;
+      width: 100%;
+      grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+      gap: 6px;
+
+      // A key as wide as its place, whatever the bar's own room for its word.
+      > .button.small.button {
+        width: auto;
+        height: 30px;
+        min-width: 0;
+        justify-content: center;
+        padding: 0 6px;
+        font-size: $text-small;
+
+        .dsp-bar-icon {
+          width: 13px;
+          height: 13px;
+          margin-right: 5px;
+        }
+      }
+    }
+
+    // The Equaliser's own settings are keys down the strip, each set under its
+    // caption, as a desk has them: one column in the strip, and as many as
+    // fit once the strip stands over the channels.
+    > .dsp-eq-settings {
+      order: 2;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 196px), 1fr));
+      align-items: start;
+      gap: 10px 14px;
+      margin: 0;
+      padding: 12px 0 0;
+      border-top: 1px solid var(--stage-rule);
+
+      > .dsp-eq-settings-group {
+        display: contents;
+      }
+
+      // As many keys to a row as their words leave, and the rest under them.
+      .segmented {
+        flex-wrap: wrap;
+
+        > * {
+          flex: 1 1 auto;
+          justify-content: center;
+          text-align: center;
+        }
+      }
+    }
+
+    // The name's plate is as wide as the strip, as a desk's scribble strip is,
+    // and a long name takes two lines of it.
     .dsp-card-title.is-visually-hidden {
+      width: 100%;
+      box-sizing: border-box;
       padding-block: 6px;
     }
   }
@@ -92,6 +229,66 @@ $strips: planned(strips);
     align-content: flex-start;
     padding-right: 14px;
   }
+}
+
+// On a window no taller than Full HD's the strips are tighter, so the fader
+// and what it reads stand in sight under the dials.
+@media (max-height: $bp-full-hd-height) {
+  #{$strips} {
+    --plan-face: 52px;
+    --track-length: clamp(120px, 19cqb, 300px);
+  }
+
+  #{$strips} #{$deck} #{$dials} {
+    gap: 3px;
+  }
+}
+
+// On the rack's own page, one stage at a time, it stands to the foot of the
+// pane, whatever notice is over it; the Mic page has its stages one under
+// another.
+.workspace-tab-panel--dsp .dsp-stage:has(> .dsp-card[data-plan='strips']) {
+  flex: 1 0 auto;
+
+  > .dsp-card {
+    flex: 1 0 auto;
+  }
+}
+
+// The channels run to the front of the desk, however few dials they hold: a
+// strip that stopped at its last dial left a bare plate under every one.
+#{$strips}
+  > .dsp-card-body:is(:has(#{$deck}), :has(> .dsp-band > .dsp-band-dials)) {
+  flex-flow: column nowrap;
+  align-items: stretch;
+
+  > :where(div, p, dl, section, svg, canvas) {
+    flex: 0 0 auto;
+  }
+
+  > :is(#{$deck}, .dsp-eq, .dsp-knob-eq, .dsp-dialogue, .dsp-band),
+  > :is(.dsp-eq, .dsp-knob-eq, .dsp-dialogue) > #{$deck} {
+    flex: 1 0 auto;
+  }
+
+  > :is(.dsp-knob-eq, .dsp-dialogue) {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+// A strip with no dials of its own fills its place as the others do.
+#{$strips} #{$deck} .dsp-eq-phase {
+  width: auto;
+  max-width: none;
+  margin: 0;
+}
+
+// The master strip stands in the desk's own plate. The coat the other plans'
+// heads have under their words (`_dspStageCard.scss`) showed as a paler panel
+// down the middle of it.
+#{$strips} > .dsp-card-header.dsp-card-header::before {
+  display: none;
 }
 
 // A page that needs the whole width has its strip across the top.
@@ -104,12 +301,60 @@ $strips: planned(strips);
   border-left: 0;
   box-shadow: 0 1px 0 var(--stage-relief);
 
-  .dsp-eq-preset-first {
+  // The whole strip in one line: the name, the preset, its keys and, at the
+  // far side, the power; what the stage does is the line under it.
+  > :is(.dsp-card-title, .dsp-eq-bar) {
+    order: 0;
+  }
+
+  > .dsp-card-title.dsp-card-title.is-visually-hidden {
+    width: auto;
+  }
+
+  > .dsp-eq-bar {
     display: flex;
+    flex: 1 1 0;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .dsp-eq-preset-first {
+    width: auto;
+    grid-template-columns: auto 28px minmax(150px, 230px) 28px;
+    align-items: center;
+    flex: 0 1 auto;
+
+    > .dsp-eq-preset-label {
+      grid-column: 1;
+      grid-row: 1;
+      padding-right: 10px;
+    }
+
+    > .dsp-eq-step {
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    > .dsp-eq-step + .dsp-eq-step {
+      grid-column: 4;
+    }
 
     > .rich-pick {
-      flex: 0 1 auto;
+      grid-column: 3;
+      grid-row: 1;
     }
+  }
+
+  .dsp-eq-transfer {
+    width: auto;
+    grid-template-columns: repeat(2, minmax(118px, auto));
+  }
+
+  > .dsp-card-power.dsp-card-power {
+    order: 1;
+    width: auto;
+    margin-left: auto;
   }
 }
 
@@ -210,12 +455,6 @@ $strips: planned(strips);
   }
 }
 
-// A page with no strips of its own (one group, or the Dynamics' timing) has
-// its trims at their full size, in one row with their main dial.
-#{$strips} #{$dials}:not(#{$deck} #{$dials}) {
-  --plan-trim-face: var(--plan-face);
-}
-
 #{$strips} #{$deck} .dsp-knob-eq__texture {
   flex-direction: column-reverse;
   justify-content: space-between;
@@ -225,7 +464,7 @@ $strips: planned(strips);
 // reading beside its dial. The name beside the dial had the room for no word
 // longer than "Intensidad", and Russian's and German's ran into the next
 // strip at a full-size text.
-#{$strips} #{$deck} #{$trim}:not(:has(.knob--track)) {
+#{$strips} #{$trim}:not(:has(.knob--track)) {
   display: grid;
   width: 100%;
   grid-template-columns: var(--face) minmax(0, 1fr);
@@ -246,8 +485,10 @@ $strips: planned(strips);
     text-align: start;
   }
 
+  // Its figure starts where its name does, past the button's own padding.
   .knob-readout__value {
     justify-self: start;
+    margin-inline-start: -7px;
     grid-column: 2;
     grid-row: 2;
   }

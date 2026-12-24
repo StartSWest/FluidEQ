@@ -114,6 +114,7 @@ const dsp = {
     '已開啟但不增加延遲的濾鏡顯示為 0 ms。已關閉的濾鏡不在鏈路中，不會列出。',
   'dsp.latency.stage.guard': 'EQ峰值保護',
   'dsp.latency.stage.curves': '校正曲線',
+  'dsp.latency.stage.linear': '線性相位',
   'dsp.scope.useFluid': '使用FluidEQ引擎',
   'dsp.unavailable': '音訊處理無法啟動。播放不受影響。',
   'dsp.engineDown':
@@ -380,7 +381,6 @@ const dsp = {
   'dsp.eq.bands': '頻段',
   'dsp.eq.whole': '整個等化器',
   'dsp.eq.shape': '帶狀',
-  'dsp.eq.bandOff': '關閉',
   'dsp.eq.addLeft': '在該區域下方新增一個區域',
   'dsp.eq.addRight': '在該頻段上方新增一個頻段',
   'dsp.eq.type.peak': '巔峰',

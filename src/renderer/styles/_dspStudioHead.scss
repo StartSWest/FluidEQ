@@ -146,8 +146,48 @@ $dsp-bar-pin-inset: 14px;
 // The bar's second step (`useBarWords`): glyphs alone still broke the line,
 // so the caption that names the picker goes. The picker says the same on its
 // own title, as it does where a narrow page drops this caption (`_dspEq.scss`).
-.dsp-studio__bar.is-tight .dsp-header-line > .dsp-presets .dsp-eq-preset-label {
+// The picker is narrower as well, as it is there: its 40px are what the
+// switches lacked at a 1060px window to stay on the line.
+.dsp-studio__bar.is-tight .dsp-header-line > .dsp-presets {
+  .dsp-eq-preset-label {
+    display: none;
+  }
+
+  .dsp-eq-preset-first .rich-pick__trigger {
+    min-width: 150px;
+  }
+}
+
+// The third and last: the switches' words, for the glyph each has. The bar
+// takes a second line only past this.
+.dsp-switch-glyph {
   display: none;
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: $text-faint;
+
+  &:has(~ .is-on) {
+    color: $text-primary;
+  }
+}
+
+.dsp-studio__bar.is-icons {
+  .dsp-switch-glyph {
+    display: block;
+  }
+
+  :is(.dsp-global-power-state, .game-mode-switch__word) {
+    display: none;
+  }
+
+  .dsp-header-switches {
+    column-gap: 14px;
+  }
+
+  .dsp-eq-preset-first .rich-pick__trigger {
+    min-width: 120px;
+  }
 }
 
 // The pin and the page's name, at their own width, and the chain's preset
@@ -363,6 +403,52 @@ $dsp-bar-pin-inset: 14px;
     flex: 1 0 100%;
     order: 1;
   }
+}
+
+// A name with its end cut ("De-es…"), its whole in the tooltip and on the
+// rail, before the stage's switches go down a line (`is-tight`; Ivan,
+// 2026-12-23: "maybe an ellipsis on the title, to make a bit of room for the
+// toggles"). Never under 84px: past that the line does break.
+:is(.dsp-studio, .mic-page, .gaming-lab)
+  .dsp-card:not([data-plan])
+  > .dsp-card-header.is-tight {
+  column-gap: 8px;
+
+  > .dsp-card-title.is-visually-hidden {
+    // A block, its lamp in the line: a flex box's own text is never cut
+    // with an ellipsis, only sliced through a letter.
+    display: block;
+    min-width: 84px;
+    max-width: max-content;
+    flex: 1 1 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+
+    &::before {
+      display: inline-block;
+      margin-right: 10px;
+      vertical-align: 0.18em;
+    }
+  }
+
+  > .dsp-eq-bar {
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+    column-gap: 8px;
+  }
+
+  .dsp-eq-preset-first .rich-pick__trigger {
+    min-width: 120px;
+  }
+}
+
+// On the middle of the name's line and of the switches', a control tall: its
+// own 32px stood 3px over both.
+:is(.dsp-studio, .mic-page, .gaming-lab)
+  .dsp-card:not([data-plan])
+  > .dsp-card-header
+  > .dsp-eq-bar {
+  min-height: $control-height;
 }
 
 // The stage's preset needs no word of its own beside the stage's name; the

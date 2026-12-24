@@ -26,6 +26,9 @@ $trimmed-flex: ':is(.dsp-dimension-group-dials, .dsp-normalizer-dials, .dsp-cros
 // another: the Exciter's Amount (after its band's place and width), the
 // Equaliser band's Gain (between its frequency and its width), Hum's Depth
 // (after the harmonics it reaches). Each keeps its place in the row.
+// A card no skin arranges: on one a skin does, the places of a group's dials
+// are its plan's (`_dspPlan.scss`).
+$page-card: ':where(.dsp-card:not([data-plan]))';
 $main-elsewhere: ':is(.dsp-exciter-band-row > .dsp-band > .dsp-band-dials, .dsp-eq-strip-dials, .dsp-denoise-module.is-hum > .dsp-band-dials)';
 $main-dial: ':is(:first-child:not(#{$main-elsewhere} > *), .dsp-exciter-band-row > .dsp-band > .dsp-band-dials > :nth-child(4), :is(.dsp-eq-strip-dials, .dsp-denoise-module.is-hum > .dsp-band-dials) > :nth-child(2))';
 
@@ -45,7 +48,7 @@ $main-dial: ':is(:first-child:not(#{$main-elsewhere} > *), .dsp-exciter-band-row
   }
 }
 
-#{$stage} .dsp-exciter-band-row > .dsp-band > .dsp-band-dials {
+#{$stage} #{$page-card} .dsp-exciter-band-row > .dsp-band > .dsp-band-dials {
   grid-template-columns:
     repeat(3, var(--stage-trim)) var(--stage-main)
     var(--stage-trim);
@@ -57,7 +60,7 @@ $main-dial: ':is(:first-child:not(#{$main-elsewhere} > *), .dsp-exciter-band-row
 // tracks this sheet had made whole: at a 2K screen's 150 % the five came out
 // two, one and two, the largest at the foot (seen 2026-12-22).
 @container dsp-card (max-width: #{$bp-lg}) {
-  #{$stage} .dsp-exciter-band-row > .dsp-band > .dsp-band-dials {
+  #{$stage} #{$page-card} .dsp-exciter-band-row > .dsp-band > .dsp-band-dials {
     grid-auto-flow: row;
     grid-template-columns:
       minmax(0, 1.4fr)
@@ -79,7 +82,7 @@ $main-dial: ':is(:first-child:not(#{$main-elsewhere} > *), .dsp-exciter-band-row
   // The two that work on the whole stage say what they do beside their dials
   // and not over them, and their main dial is hardly larger than its trims:
   // under the bands and an engine's notice they were cut by the pane's foot.
-  #{$stage} .dsp-exciter-global-row > .dsp-band {
+  #{$stage} #{$page-card} .dsp-exciter-global-row > .dsp-band {
     --dsp-knob: 54px;
     --stage-main-dial: min(1.15, var(--rack-main-dial, 1.32));
     --stage-trim-dial: calc(1 - (var(--stage-main-dial) - 1) * 0.8);
@@ -158,12 +161,16 @@ $main-dial: ':is(:first-child:not(#{$main-elsewhere} > *), .dsp-exciter-band-row
       overflow-wrap: break-word;
     }
 
-    .knob {
+    // A fader or a pointer on the glass is as wide as its travel, not as a
+    // dial's face, and on a card a skin arranges every dial is held to its
+    // plan's own face (`_dspPlan.scss`): held to this one's width as well, a
+    // main dial came out an oval.
+    .knob:not(.knob--track, [data-plan] *) {
       max-width: calc(var(--dsp-knob) * var(--stage-trim-dial));
       margin-inline: auto;
     }
 
-    &#{$main-dial} .knob {
+    &#{$main-dial} .knob:not(.knob--track, [data-plan] *) {
       max-width: calc(var(--dsp-knob) * var(--stage-main-dial));
     }
   }

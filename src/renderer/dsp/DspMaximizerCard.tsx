@@ -13,10 +13,13 @@ import {
   MAXIMIZER_MIN_RELEASE_MS,
 } from '../../common/dsp/chain';
 import { RANGES } from '../../common/dsp/chainDefaults';
+import DevicePicture from '../device/DevicePicture';
+import startMaximizerReader from '../device/readers/maximizer';
 import { useTranslation } from '../utils/I18nContext';
 import { Dial, ProcessorCard } from './DspControls';
 import DspMaximizerBar from './DspMaximizerBar';
 import DspMaximizerGraph from './DspMaximizerGraph';
+import SettledDial from './SettledDial';
 
 interface IDspMaximizerCardProps {
   maximizer: IMaximizerSettings;
@@ -69,7 +72,9 @@ const DspMaximizerCard = ({
         />
       }
     >
-      <DspMaximizerGraph maximizer={maximizer} />
+      <DevicePicture read={startMaximizerReader}>
+        <DspMaximizerGraph maximizer={maximizer} />
+      </DevicePicture>
 
       <div className="dsp-maximizer-controls">
         <div className="dsp-band">
@@ -120,7 +125,7 @@ const DspMaximizerCard = ({
           </div>
           <p className="dsp-band-hint">{t('dsp.maximizer.group.timingHint')}</p>
           <div className="dsp-band-dials">
-            <Dial
+            <SettledDial
               place="maximizer.timing.lookAhead"
               labelKey="dsp.maximizer.lookAhead"
               value={maximizer.lookAheadMs}

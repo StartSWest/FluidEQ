@@ -387,6 +387,17 @@ $dynamics-high: $neon-yellow;
   }
 }
 
+// On a theme's device the value is a window of its drawing: the whole window
+// is pressed, unseen, and the box it opens is as wide as what is typed.
+.device-hand .dsp-dynamics-cell {
+  contain: none;
+
+  &:not(.is-typing) {
+    inset: 0;
+    height: 100%;
+  }
+}
+
 .dsp-dynamics-timing {
   flex: none;
 }

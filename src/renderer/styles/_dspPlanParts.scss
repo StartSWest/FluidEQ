@@ -39,10 +39,10 @@ $group-aside: ':is(.dsp-band-align, .dsp-band-organic, .dsp-knob-eq__range--text
 $surface: ':is(.dsp-normalizer-control-surface, .dsp-normalizer-analysis, .dsp-normalizer-live, .dsp-crossovers, .dsp-crossfade-controls)';
 
 // A group's dials, and one dial with its name.
-$dials: ':is(.dsp-band-dials, .dsp-dimension-group-dials, .dsp-normalizer-dials, .dsp-crossovers, .dsp-knob-eq__dials)';
+$dials: ':is(.dsp-band-dials, .dsp-eq-strip-dials, .dsp-dimension-group-dials, .dsp-normalizer-dials, .dsp-crossovers, .dsp-knob-eq__dials)';
 // The Crossfade's dial stands straight in its box, beside its choice, and has
 // a dial's size with no row round it.
-$dial-homes: ':is(.dsp-band-dials, .dsp-dimension-group-dials, .dsp-normalizer-dials, .dsp-crossovers, .dsp-knob-eq__dials, .dsp-crossfade-controls)';
+$dial-homes: ':is(.dsp-band-dials, .dsp-eq-strip-dials, .dsp-dimension-group-dials, .dsp-normalizer-dials, .dsp-crossovers, .dsp-knob-eq__dials, .dsp-crossfade-controls)';
 $dial: '.labelled-knob';
 $lead: '.labelled-knob[data-role="lead"]';
 $trim: '.labelled-knob[data-role="trim"]';
@@ -86,6 +86,12 @@ $trim: '.labelled-knob[data-role="trim"]';
       grid-row: 3;
     }
 
+    // The phase's needle is what its group has for a dial.
+    > .dsp-eq-phase-canvas {
+      align-self: start;
+      grid-row: 3;
+    }
+
     > .dsp-game-reach {
       grid-row: 4;
     }
@@ -114,7 +120,58 @@ $trim: '.labelled-knob[data-role="trim"]';
   }
 }
 
-// The pages whose head or whose groups need the card's whole width: the
-// Equaliser's settings, the three curves side by side, which turn into one
-// behind tabs on a narrower card, and the headphone correction's list.
-$wide-page: ':has(> .dsp-card-header > .dsp-eq-settings, .dsp-dynamics-curves, .gaming-headset)';
+// The pages whose groups need the card's whole width: the three curves side
+// by side, which turn into one behind tabs on a narrower card, and the
+// headphone correction's list.
+$wide-page: ':has(.dsp-dynamics-curves, .gaming-headset)';
+
+// A main dial that is a fader runs the whole height it is given: its reading
+// and its name under it, and the rest is its slot.
+@mixin whole-height-fader {
+  display: flex;
+  min-height: 184px;
+  max-height: 620px;
+  flex: 1 1 auto;
+  flex-direction: column;
+
+  .knob-readout {
+    display: flex;
+    min-height: 0;
+    flex: 1 1 auto;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .knob.knob--track {
+    height: auto;
+    min-height: 0;
+    flex: 1 1 auto;
+  }
+}
+
+// A dial with its reading and its name under it, all on one middle.
+@mixin dial-over-words {
+  display: flex;
+  width: 100%;
+  max-width: none;
+  flex-direction: column;
+  align-items: center;
+
+  .knob-readout {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+  }
+
+  .knob-readout__value.knob-readout__value {
+    margin-inline: 0;
+    align-self: center;
+  }
+
+  .labelled-knob__label.labelled-knob__label {
+    width: 100%;
+    align-self: center;
+    text-align: center;
+  }
+}

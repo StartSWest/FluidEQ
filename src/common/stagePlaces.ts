@@ -45,9 +45,9 @@ export interface IStagePlaces {
   groups: readonly IStageGroupPlace[];
   /**
    * The page is a picture worked by hand, with its dials set round it as that
-   * picture needs (a band's by its place on the curve, a loudspeaker's by the
-   * room): an arrangement moves the card's own parts and leaves these where
-   * they are, each still the knob it is.
+   * picture needs (a loudspeaker's by the room): an arrangement moves the
+   * card's own parts and leaves these where they are, each still the knob it
+   * is.
    */
   own?: true;
   /**
@@ -205,9 +205,8 @@ export const STAGE_PLACES = {
     ],
   },
   curve: {
-    own: true,
     groups: [
-      { id: 'curve', dials: [{ id: 'strength' }] },
+      { id: 'curve', dials: [{ id: 'strength', lead: true }] },
       {
         id: 'band',
         dials: [{ id: 'freq' }, { id: 'gain', lead: true }, { id: 'q' }],

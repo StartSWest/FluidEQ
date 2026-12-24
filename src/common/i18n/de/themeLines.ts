@@ -53,6 +53,30 @@ const themeLines = {
   'themeLine.walnut-workshop':
     'Warmes Holz, scharfes Werkzeug, Musik den ganzen Tag.',
   'themeLine.washi': 'Schwarze Tusche, ein Atemzug, ein Strich.',
-};
+  'themeLine.accordion':
+    'Holt in der Strophe Luft und lässt sie im Refrain heraus.',
+  'themeLine.boombox':
+    'Auf der Schulter, die Straße runter, den ganzen Sommer.',
+  'themeLine.cathedral-radio':
+    'Warmlaufen lassen, Sender suchen, näher rücken.',
+  'themeLine.gingerbread-house': 'Zucker auf dem Dach, Bass im Ofen.',
+  'themeLine.grand-piano': 'Deckel auf. Die Hämmer kennen das Stück.',
+  'themeLine.guitar-stack': 'Alles auf zehn. Einer geht bis elf.',
+  'themeLine.jukebox': 'Nummer wählen. Ihr Song ist der nächste.',
+  'themeLine.kintsugi': 'Was zerbrach, ist mit Gold gekittet.',
+  'themeLine.modular-synth': 'Stecken, drehen, nie zweimal gleich.',
+  'themeLine.music-box': 'Aufziehen und sich erinnern lassen.',
+  'themeLine.orrery': 'Planeten auf Messingarmen, im Umlauf um den Song.',
+  'themeLine.pad-controller': 'Sechzehn Pads und Lust auf laut.',
+  'themeLine.pipe-organ': 'Der Boden spürt es, bevor Sie es hören.',
+  'themeLine.recording-console': 'Fader hoch. Das rote Licht ist an.',
+  'themeLine.reel-to-reel': 'Zwei Spulen, ein Take, kein Zurück.',
+  'themeLine.silver-receiver':
+    'Am großen Rad drehen, bis der Raum Ihnen gehört.',
+  'themeLine.snow-globe': 'Schütteln. Den Rest macht der Song.',
+  'themeLine.space-capsule': 'Drei, zwei, eins, Drop.',
+  'themeLine.turntable': 'Nadel aufsetzen und eine Weile bleiben.',
+  'themeLine.valve-amplifier': 'Die Röhren glühen lassen, dann aufdrehen.',
+} as const;
 
 export default themeLines;

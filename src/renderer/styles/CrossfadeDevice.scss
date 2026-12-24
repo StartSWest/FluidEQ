@@ -1,0 +1,14 @@
+/*
+ * The eight points of a crossfade's shape on a theme's device
+ * (`DspCrossfadeDevice.tsx`), for the keyboard. The pointer takes them on the
+ * picture under this box, which would otherwise keep it from them.
+ */
+.device-hand[data-hand='shape.points'] {
+  pointer-events: none;
+
+  [role='slider'] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+  }
+}

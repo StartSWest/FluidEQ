@@ -10,6 +10,8 @@ import {
   dialogueRoomDb,
   IDialogueSettings,
 } from '../../common/dsp/dialogueStage';
+import DevicePicture from '../device/DevicePicture';
+import { DeviceHand, useDeviceDrag } from '../device/deviceStage';
 import { useTranslation } from '../utils/I18nContext';
 import Switch from '../widgets/Switch';
 import type { IDspVoiceModelState } from './DspDenoiseCard';
@@ -27,6 +29,28 @@ interface IDspDialogueControlsProps {
   onDownloadModel: () => void;
   onCancelModel: () => void;
 }
+
+/** The scene is made of the dials alone, on a device as on the page. */
+const startNoReadings = () => () => ({});
+
+interface IGuardPullProps {
+  isOff: boolean;
+  onPull: (guard: number) => void;
+  onEnd: () => void;
+}
+
+/** Guard pulled by the line it draws across a theme's scene. */
+const GuardPull = ({ isOff, onPull, onEnd }: IGuardPullProps) => {
+  useDeviceDrag('scene.bar', {
+    onDrag: (value) => {
+      if (!isOff && typeof value === 'number') {
+        onPull(Math.min(100, Math.max(0, Math.round(value))) / 100);
+      }
+    },
+    onEnd,
+  });
+  return undefined;
+};
 
 /**
  * Dialogue's picture, its two dials and the voice model's switch: the card's
@@ -47,7 +71,14 @@ const DspDialogueControls = ({
 
   return (
     <div className="dsp-dialogue">
-      <DspDialogueScene dialogue={dialogue} />
+      <DevicePicture read={startNoReadings}>
+        <DspDialogueScene dialogue={dialogue} />
+      </DevicePicture>
+      <GuardPull
+        isOff={isOff}
+        onPull={(guard) => onEdit({ guard })}
+        onEnd={onCommit}
+      />
       <div className="dsp-dialogue-parts">
         <section className="dsp-band dsp-dialogue-part">
           <span className="dsp-band-title">
@@ -106,16 +137,28 @@ const DspDialogueControls = ({
         <section className="dsp-band dsp-dialogue-part is-ai">
           <div className="dsp-band-head">
             <span className="dsp-band-title">{t('dsp.dialogue.ai')}</span>
-            <Switch
-              id="dsp-dialogue-ai"
-              isOn={dialogue.ai}
-              isDisabled={isOff || !hasModel}
-              handleToggle={() => {
-                onEdit({ ai: !dialogue.ai });
-                onCommit();
+            <DeviceHand
+              id="ai.on"
+              control={{
+                value: dialogue.ai,
+                text: {
+                  state: model.state,
+                  fraction: model.fraction,
+                  off: isOff || !hasModel,
+                },
               }}
-              ariaLabel={t('dsp.dialogue.ai')}
-            />
+            >
+              <Switch
+                id="dsp-dialogue-ai"
+                isOn={dialogue.ai}
+                isDisabled={isOff || !hasModel}
+                handleToggle={() => {
+                  onEdit({ ai: !dialogue.ai });
+                  onCommit();
+                }}
+                ariaLabel={t('dsp.dialogue.ai')}
+              />
+            </DeviceHand>
           </div>
           <p className="dsp-band-hint">
             {hasModel ? t('dsp.dialogue.aiHint') : t('dsp.dialogue.aiMissing')}
@@ -128,14 +171,18 @@ const DspDialogueControls = ({
             }`}
             aria-hidden={hasModel}
           >
-            <button
-              type="button"
-              className="button small"
-              disabled={hasModel || model.state === 'downloading'}
-              onClick={onDownloadModel}
+            <DeviceHand
+              id={model.state === 'missing' ? 'ai.download' : undefined}
             >
-              {t('dsp.denoise.voiceDownload')}
-            </button>
+              <button
+                type="button"
+                className="button small"
+                disabled={hasModel || model.state === 'downloading'}
+                onClick={onDownloadModel}
+              >
+                {t('dsp.denoise.voiceDownload')}
+              </button>
+            </DeviceHand>
             {model.state === 'downloading' ? (
               <>
                 <span className="dsp-band-spec">
@@ -153,13 +200,15 @@ const DspDialogueControls = ({
                 >
                   <span style={{ width: `${model.fraction * 100}%` }} />
                 </div>
-                <button
-                  type="button"
-                  className="button small subtle"
-                  onClick={onCancelModel}
-                >
-                  {t('dsp.denoise.voiceCancel')}
-                </button>
+                <DeviceHand id="ai.cancel">
+                  <button
+                    type="button"
+                    className="button small subtle"
+                    onClick={onCancelModel}
+                  >
+                    {t('dsp.denoise.voiceCancel')}
+                  </button>
+                </DeviceHand>
               </>
             ) : null}
           </div>

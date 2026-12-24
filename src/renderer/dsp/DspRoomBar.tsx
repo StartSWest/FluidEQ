@@ -14,6 +14,9 @@ import {
   roomPresetOf,
 } from '../../common/dsp/roomPresets';
 import { TranslationKey } from '../../common/i18n/en';
+import DeviceNotice from '../device/DeviceNotice';
+import { pickedControl } from '../device/deviceDial';
+import { DeviceHand } from '../device/deviceStage';
 import VoicingIcon from '../icons/VoicingIcon';
 import { useTranslation } from '../utils/I18nContext';
 import RichPick, { IRichPickEntry } from '../widgets/RichPick';
@@ -170,100 +173,129 @@ const DspRoomBar = ({
       <div className="dsp-eq-bar dsp-room-bar">
         <div className="dsp-eq-preset dsp-eq-preset-first">
           <span className="dsp-eq-preset-label">{t('dsp.eqPreset.label')}</span>
-          <RichPick
-            entries={entries}
-            groupLabel={groupLabel}
-            activeId={savedHere?.id ?? room.presetId}
-            onPick={pick}
-            placeholder={t('dsp.eqPreset.custom')}
-            placeholderIcon={<VoicingIcon className="rich-pick__glyph" />}
-            triggerAriaLabel={t('dsp.room.presets')}
-            triggerTitle={t('dsp.room.presets')}
-          />
-          <button
-            type="button"
-            className="dsp-eq-step"
-            aria-label={t('dsp.eqPreset.previous')}
-            title={t('dsp.eqPreset.previous')}
-            onClick={() => step(-1)}
+          <DeviceHand
+            id="preset.menu"
+            control={pickedControl(
+              entries,
+              savedHere?.id ?? room.presetId,
+              t('dsp.eqPreset.custom'),
+            )}
           >
-            <svg viewBox="0 0 16 16" aria-hidden="true">
-              <path d="M10 3 5 8l5 5" />
-            </svg>
-          </button>
-          <button
-            type="button"
-            className="dsp-eq-step"
-            aria-label={t('dsp.eqPreset.next')}
-            title={t('dsp.eqPreset.next')}
-            onClick={() => step(1)}
-          >
-            <svg viewBox="0 0 16 16" aria-hidden="true">
-              <path d="m6 3 5 5-5 5" />
-            </svg>
-          </button>
+            <RichPick
+              entries={entries}
+              groupLabel={groupLabel}
+              activeId={savedHere?.id ?? room.presetId}
+              onPick={pick}
+              placeholder={t('dsp.eqPreset.custom')}
+              placeholderIcon={<VoicingIcon className="rich-pick__glyph" />}
+              triggerAriaLabel={t('dsp.room.presets')}
+              triggerTitle={t('dsp.room.presets')}
+            />
+          </DeviceHand>
+          <DeviceHand id="preset.prev">
+            <button
+              type="button"
+              className="dsp-eq-step"
+              aria-label={t('dsp.eqPreset.previous')}
+              title={t('dsp.eqPreset.previous')}
+              onClick={() => step(-1)}
+            >
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M10 3 5 8l5 5" />
+              </svg>
+            </button>
+          </DeviceHand>
+          <DeviceHand id="preset.next">
+            <button
+              type="button"
+              className="dsp-eq-step"
+              aria-label={t('dsp.eqPreset.next')}
+              title={t('dsp.eqPreset.next')}
+              onClick={() => step(1)}
+            >
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <path d="m6 3 5 5-5 5" />
+              </svg>
+            </button>
+          </DeviceHand>
         </div>
 
         <div className="dsp-eq-transfer">
-          <button
-            type="button"
-            className="button small subtle"
-            title={t('dsp.room.resetHint')}
-            onClick={() => {
-              setNotice('');
-              onReset();
-            }}
-          >
-            <DspBarIcon name="reset" />
-            {t('dsp.eqPreset.reset')}
-          </button>
-          {/* Only while there is something to go back to: a button that is
-              present but refuses is worse than one that is not there. */}
-          {restoreName !== undefined ? (
+          <DeviceHand id="preset.reset">
             <button
               type="button"
               className="button small subtle"
-              title={t('dsp.room.restoreHint', { name: restoreName })}
+              title={t('dsp.room.resetHint')}
               onClick={() => {
                 setNotice('');
-                onRestore();
+                onReset();
               }}
             >
               <DspBarIcon name="reset" />
-              {t('dsp.room.restore', { name: restoreName })}
+              {t('dsp.eqPreset.reset')}
             </button>
+          </DeviceHand>
+          {/* Only while there is something to go back to: a button that is
+              present but refuses is worse than one that is not there. */}
+          {restoreName !== undefined ? (
+            <DeviceHand
+              id="preset.restore"
+              control={{ text: { text: restoreName } }}
+            >
+              <button
+                type="button"
+                className="button small subtle"
+                title={t('dsp.room.restoreHint', { name: restoreName })}
+                onClick={() => {
+                  setNotice('');
+                  onRestore();
+                }}
+              >
+                <DspBarIcon name="reset" />
+                {t('dsp.room.restore', { name: restoreName })}
+              </button>
+            </DeviceHand>
           ) : undefined}
-          <button
-            type="button"
-            className="button small subtle"
-            title={t('dsp.eqSave.save')}
-            disabled={!room.enabled}
-            onClick={() => setIsNaming(true)}
-          >
-            <DspBarIcon name="save" />
-            {t('dsp.eqSave.save')}
-          </button>
-          {savedHere !== undefined ? (
+          <DeviceHand id="preset.save">
             <button
               type="button"
               className="button small subtle"
-              title={t('dsp.eqSave.delete')}
-              onClick={() => {
-                onDelete(savedHere);
-                setNotice(t('dsp.eqSave.deleted', { name: savedHere.name }));
-              }}
+              title={t('dsp.eqSave.save')}
+              disabled={!room.enabled}
+              onClick={() => setIsNaming(true)}
             >
-              <DspBarIcon name="delete" />
-              {t('dsp.eqSave.delete')}
+              <DspBarIcon name="save" />
+              {t('dsp.eqSave.save')}
             </button>
+          </DeviceHand>
+          {savedHere !== undefined ? (
+            <DeviceHand
+              id="preset.delete"
+              control={{ text: { text: savedHere.name } }}
+            >
+              <button
+                type="button"
+                className="button small subtle"
+                title={t('dsp.eqSave.delete')}
+                onClick={() => {
+                  onDelete(savedHere);
+                  setNotice(t('dsp.eqSave.deleted', { name: savedHere.name }));
+                }}
+              >
+                <DspBarIcon name="delete" />
+                {t('dsp.eqSave.delete')}
+              </button>
+            </DeviceHand>
           ) : undefined}
         </div>
       </div>
 
       {notice !== '' ? (
-        <p className="dsp-eq-notice" role="status">
-          {notice}
-        </p>
+        <DeviceNotice>
+          <p className="dsp-eq-notice" role="status">
+            {notice}
+          </p>
+        </DeviceNotice>
       ) : undefined}
 
       {isNaming ? (

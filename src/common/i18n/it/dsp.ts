@@ -128,6 +128,7 @@ const dsp = {
     'Un filtro attivo che non aggiunge ritardo compare con 0 ms. Un filtro spento esce dalla catena e non compare.',
   'dsp.latency.stage.guard': 'Protezione dei picchi dell’equalizzatore',
   'dsp.latency.stage.curves': 'Curve di correzione',
+  'dsp.latency.stage.linear': 'Fase lineare',
   'dsp.scope.useFluid': 'Usa il Motore FluidEQ',
   'dsp.unavailable':
     "L'elaborazione audio non è riuscita ad avviarsi. La riproduzione non è interessata.",
@@ -416,7 +417,6 @@ const dsp = {
   'dsp.eq.bands': 'Bande',
   'dsp.eq.whole': 'Tutto l’EQ',
   'dsp.eq.shape': 'Tipo di banda',
-  'dsp.eq.bandOff': 'Spenta',
   'dsp.eq.addLeft': 'Aggiungi una banda sotto questa',
   'dsp.eq.addRight': 'Aggiungi una banda sopra questa',
   'dsp.eq.type.peak': 'Campana',

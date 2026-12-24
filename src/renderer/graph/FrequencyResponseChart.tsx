@@ -177,11 +177,16 @@ import { hasCustomFxCurve } from '../../common/customFx';
 import { eqCutsHeard, hasEqCut } from '../../common/eqCuts';
 import { hasTone } from '../../common/tone';
 import { SUPPORTING_CURVE_OPACITY } from './buildChartData';
-import { RIGHT_EAR_CURVE_ID } from './chartCurves';
+import { EQ_CURVE_ID, RIGHT_EAR_CURVE_ID } from './chartCurves';
+import { GRAPH_EQ_DEVICE } from './graphEqState';
+import { useWornDevice } from '../device/wornDevices';
 import '../styles/MultiSelect.scss';
 import '../styles/GraphTheme.scss';
 import '../styles/EqChannels.scss';
 import useLayerWake from '../eq/useLayerWake';
+
+/** A graph with no handles on it, the same list from one render to the next. */
+const NO_POINTS: IEditableChartPoint[] = [];
 
 type PendingPointEdit = Partial<
   Pick<IFilter, 'frequency' | 'gain' | 'quality'>
@@ -668,6 +673,14 @@ const FrequencyResponseChart = ({
   const isDisplayedGridHidden = isGridHidden;
   const canEditEqCurve =
     !isClean && !isSolo && isEngineUsable && !areHandlesHidden;
+  // The worn theme's own line and nodes, wherever the graph has its handles
+  // up: read quietly, solo or hidden, the EQ's line is a thin one of the
+  // graph's or none.
+  const eqDevice = useWornDevice(
+    'theme',
+    canEditEqCurve ? GRAPH_EQ_DEVICE : undefined,
+  );
+  const [eqInk, setEqInk] = useState<string>();
   // The live output is the subject whenever no APO response can be heard. This
   // is the same presentation as Wave only, without overwriting the user's
   // remembered graph mode just because the engine was switched off briefly.
@@ -1053,7 +1066,8 @@ const FrequencyResponseChart = ({
   const rainbow = useRainbowStops();
   // Every layer's curve, built where the Gaming Lab's Curve stage builds its
   // own; `appliedChartData` is the ones in the audible chain.
-  const { chartData, autoPreAmpValue, appliedChartData } = useResponseCurves();
+  const { chartData, autoPreAmpValue, appliedChartData, bandLines } =
+    useResponseCurves();
 
   useEffect(() => {
     // The config writer owns automatic gain staging. Every edit that changes a
@@ -1429,7 +1443,7 @@ const FrequencyResponseChart = ({
   // while the bands do not move (`chartCurveCache.ts`), so a step of Smart
   // correction, which moves only its own line and the output, hands every
   // handle the point it already has and none of them redraws.
-  const eqCurve = chartData.find((curve) => curve.id === 'EQ Response')?.line
+  const eqCurve = chartData.find((curve) => curve.id === EQ_CURVE_ID)?.line
     .points;
   // A band kept to the right ear stands on the right ear's curve; every
   // other band on the left's, which is also the both-ears curve.
@@ -1566,6 +1580,8 @@ const FrequencyResponseChart = ({
           // rewritten every frame. The trace draws itself now and reads the
           // width straight off the look, so there is nothing left to inherit.
           '--graph-overlay-opacity': overlayOpacity,
+          // The EQ's line as a theme draws it, for its name in the legend.
+          '--graph-eq-ink': eqInk,
           '--graph-overlay-scene-visibility':
             overlayOpacity === 0 ? 'hidden' : 'visible',
           // The whole filter, so that no blur is the keyword `none` rather than
@@ -1888,7 +1904,14 @@ const FrequencyResponseChart = ({
             data={displayData}
             outputOffset={isPreampLive ? liveEnginePreamp : undefined}
             dimensions={dimensions}
-            editablePoints={canEditEqCurve ? editablePoints : []}
+            editablePoints={canEditEqCurve ? editablePoints : NO_POINTS}
+            eqDevice={eqDevice}
+            onEqInk={setEqInk}
+            ownCurve={
+              selectedFilterIds.length === 1
+                ? bandLines[selectedFilterIds[0]]
+                : undefined
+            }
             liveCurves={liveCurves}
             isLiveOutputForeground={isLiveOutputForeground}
             isPlotPartOfWindow={isPlotPartOfWindow}

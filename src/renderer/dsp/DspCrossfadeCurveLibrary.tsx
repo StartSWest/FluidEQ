@@ -10,6 +10,7 @@ import {
   defaultCrossfadeShape,
   ICrossfadeShape,
 } from '../../common/dsp/crossfadeShape';
+import { DeviceHand, DeviceOnly } from '../device/deviceStage';
 import { useTranslation } from '../utils/I18nContext';
 import {
   CROSSFADE_CURVE_NAME_MAX,
@@ -18,6 +19,7 @@ import {
   readSavedCrossfadeCurves,
   saveCrossfadeCurve,
 } from './crossfadeCurves';
+import DspCrossfadeCurvePick from './DspCrossfadeCurvePick';
 import DspPresetSaveDialog from './DspPresetSaveDialog';
 
 interface IDspCrossfadeCurveLibraryProps {
@@ -57,36 +59,51 @@ const DspCrossfadeCurveLibrary = ({
    * Dragging a handle leaves every match and lights nothing, which is the
    * truth — what is on the plot is no longer a saved shape.
    */
-  const appliedId = saved.find((curve) =>
+  const applied = saved.find((curve) =>
     crossfadeShapesMatch(curve.shape, shape),
-  )?.id;
+  );
 
   return (
     <div className="dsp-crossfade-library">
       <span className="dsp-band-title">{t('dsp.crossfade.shapeSection')}</span>
+      {/* The pills below, as the one window a device draws for them. */}
+      <DeviceOnly>
+        <DspCrossfadeCurvePick
+          saved={saved}
+          applied={applied}
+          isDisabled={isDisabled}
+          onApply={onApply}
+          onSave={() => setIsNaming(true)}
+          onDelete={(id) => setSaved(deleteCrossfadeCurve(id))}
+        />
+      </DeviceOnly>
       <div className="dsp-crossfade-library__actions">
-        <button
-          type="button"
-          className="button small"
-          disabled={isDisabled}
-          onClick={() => setIsNaming(true)}
-        >
-          {t('dsp.crossfade.saveCurve')}
-        </button>
-        <button
-          type="button"
-          className="button small subtle"
-          disabled={isDisabled}
-          onClick={() => onApply(defaultCrossfadeShape())}
-        >
-          {t('dsp.crossfade.resetCurve')}
-        </button>
+        <DeviceHand id="shape.save">
+          <button
+            type="button"
+            className="button small"
+            disabled={isDisabled}
+            onClick={() => setIsNaming(true)}
+          >
+            {t('dsp.crossfade.saveCurve')}
+          </button>
+        </DeviceHand>
+        <DeviceHand id="shape.reset">
+          <button
+            type="button"
+            className="button small subtle"
+            disabled={isDisabled}
+            onClick={() => onApply(defaultCrossfadeShape())}
+          >
+            {t('dsp.crossfade.resetCurve')}
+          </button>
+        </DeviceHand>
       </div>
 
       {saved.length > 0 && (
         <ul className="dsp-crossfade-library__list">
           {saved.map((curve) => {
-            const isApplied = curve.id === appliedId;
+            const isApplied = curve.id === applied?.id;
             return (
               <li
                 key={curve.id}

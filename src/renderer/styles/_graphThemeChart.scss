@@ -455,8 +455,8 @@ it under the terms of the GNU General Public License version 3 or later.
 // The editable EQ curve uses the same cyan anchor as the waveform and slider
 // palette. Keep its legend in sync with the rendered line.
 .graph-legend--eq::before {
-  background: $secondary-default;
-  box-shadow: 0 0 7px color-mix(in srgb, $secondary-default 72%, transparent);
+  background: var(--curve-color);
+  box-shadow: 0 0 7px color-mix(in srgb, var(--curve-color) 72%, transparent);
 }
 
 // No engine behind the sliders means these editors cannot affect the output —

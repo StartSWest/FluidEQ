@@ -12,6 +12,7 @@ import {
   withoutMonitors,
 } from '../../common/dsp/monitors';
 import DspStageCards from './DspStageCards';
+import DialLens from './lens/DialLens';
 import { ArrangedStages } from './stageLayout';
 import { useDspPageRoomLive } from './useRoomLive';
 import DspChainPresetBar from './DspChainPresetBar';
@@ -157,7 +158,7 @@ const DspPanel = ({
   const allChannels = settings.surround.allChannels || room.enabled;
   const listened = useListenedOutput(isSystemWide, 'editor');
   const roomLive = useDspPageRoomLive(listened, settings);
-  const delay = useListenedDelay(listened);
+  const delay = useListenedDelay(listened, 'editor');
   /**
    * The rate the filters will actually run at, from the engine.
    *
@@ -253,8 +254,9 @@ const DspPanel = ({
   const rail = useRailWidth(DSP_RAIL_WIDTH_KEY);
   const [isRailPinned, setRailPinned] = useRailPinned(DSP_RAIL_PINNED_KEY);
   // The chain's actions say their words while the bar's line has the room;
-  // short of room with glyphs alone, its caption goes too (`is-tight`).
-  const bar = useBarWords(t, undefined, 2);
+  // short of room with glyphs alone, its caption goes too (`is-tight`), and
+  // then its switches' own words (`is-icons`).
+  const bar = useBarWords(t, undefined, 3);
 
   /**
    * Isolate is an audition state owned by the page that exposes its switch.
@@ -341,7 +343,7 @@ const DspPanel = ({
       <header
         className={`dsp-header dsp-studio__bar${
           bar.showWords ? ' has-words' : ''
-        }${bar.tight ? ' is-tight' : ''}`}
+        }${bar.tight ? ' is-tight' : ''}${bar.icons ? ' is-icons' : ''}`}
       >
         <div className="dsp-header-line" ref={bar.lineRef}>
           <div className="dsp-studio__bar-lead">
@@ -455,6 +457,7 @@ const DspPanel = ({
               roomLive={roomLive}
             />
           </ArrangedStages>
+          <DialLens />
         </div>
       </div>
       {/* Tune with AI, in a pane of its own beside the page. */}

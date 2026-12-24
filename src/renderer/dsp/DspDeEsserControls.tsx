@@ -13,8 +13,10 @@ import {
   TDeEsserMode,
 } from '../../common/dsp/deEsser';
 import { TranslationKey } from '../../common/i18n/en';
+import { DeviceHand } from '../device/deviceStage';
 import { useTranslation } from '../utils/I18nContext';
 import { Dial } from './DspControls';
+import { DeEsserPulls } from './DspDeEsserDevice';
 import { DE_ESSER_MODE_KEYS } from './stageFigures';
 import { TDeEsserTune } from './deEsserLens';
 
@@ -104,6 +106,13 @@ const DspDeEsserControls = ({
 
   return (
     <div className="dsp-de-esser-controls">
+      <DeEsserPulls
+        isLive={!isOff}
+        onLow={setLow}
+        onHigh={setHigh}
+        onEdit={onEdit}
+        onEnd={onCommit}
+      />
       <div className="dsp-band">
         <div className="dsp-de-esser-head">
           <span className="dsp-band-title">{t('dsp.deEsser.group.find')}</span>
@@ -166,24 +175,29 @@ const DspDeEsserControls = ({
             aria-label={t('dsp.deEsser.mode.label')}
           >
             {DE_ESSER_MODES.map((mode) => (
-              <button
-                key={mode}
-                type="button"
-                className={`segmented__option${
-                  deEsser.mode === mode ? ' is-selected' : ''
-                }`}
-                aria-pressed={deEsser.mode === mode}
-                disabled={isOff}
-                onClick={() => choose({ mode })}
-                onPointerEnter={() => pointAt({ control: 'mode', mode }, true)}
-                onPointerLeave={() => pointAt({ control: 'mode', mode }, false)}
-                onFocus={(event) =>
-                  focusOn({ control: 'mode', mode }, event.target)
-                }
-                onBlur={() => pointAt({ control: 'mode', mode }, false)}
-              >
-                {t(DE_ESSER_MODE_KEYS[mode])}
-              </button>
+              <DeviceHand key={mode} id={`reduce.mode=${mode}`}>
+                <button
+                  type="button"
+                  className={`segmented__option${
+                    deEsser.mode === mode ? ' is-selected' : ''
+                  }`}
+                  aria-pressed={deEsser.mode === mode}
+                  disabled={isOff}
+                  onClick={() => choose({ mode })}
+                  onPointerEnter={() =>
+                    pointAt({ control: 'mode', mode }, true)
+                  }
+                  onPointerLeave={() =>
+                    pointAt({ control: 'mode', mode }, false)
+                  }
+                  onFocus={(event) =>
+                    focusOn({ control: 'mode', mode }, event.target)
+                  }
+                  onBlur={() => pointAt({ control: 'mode', mode }, false)}
+                >
+                  {t(DE_ESSER_MODE_KEYS[mode])}
+                </button>
+              </DeviceHand>
             ))}
           </div>
         </div>
@@ -271,30 +285,36 @@ const DspDeEsserControls = ({
             aria-label={t('dsp.deEsser.where.label')}
           >
             {[true, false].map((centreOnly) => (
-              <button
+              <DeviceHand
                 key={String(centreOnly)}
-                type="button"
-                className={`segmented__option${
-                  deEsser.centreOnly === centreOnly ? ' is-selected' : ''
-                }`}
-                aria-pressed={deEsser.centreOnly === centreOnly}
-                disabled={isOff}
-                onClick={() => choose({ centreOnly })}
-                onPointerEnter={() =>
-                  pointAt({ control: 'where', centreOnly }, true)
-                }
-                onPointerLeave={() =>
-                  pointAt({ control: 'where', centreOnly }, false)
-                }
-                onFocus={(event) =>
-                  focusOn({ control: 'where', centreOnly }, event.target)
-                }
-                onBlur={() => pointAt({ control: 'where', centreOnly }, false)}
+                id={`where.part=${centreOnly ? 'centre' : 'all'}`}
               >
-                {centreOnly
-                  ? t('dsp.deEsser.where.centre')
-                  : t('dsp.deEsser.where.all')}
-              </button>
+                <button
+                  type="button"
+                  className={`segmented__option${
+                    deEsser.centreOnly === centreOnly ? ' is-selected' : ''
+                  }`}
+                  aria-pressed={deEsser.centreOnly === centreOnly}
+                  disabled={isOff}
+                  onClick={() => choose({ centreOnly })}
+                  onPointerEnter={() =>
+                    pointAt({ control: 'where', centreOnly }, true)
+                  }
+                  onPointerLeave={() =>
+                    pointAt({ control: 'where', centreOnly }, false)
+                  }
+                  onFocus={(event) =>
+                    focusOn({ control: 'where', centreOnly }, event.target)
+                  }
+                  onBlur={() =>
+                    pointAt({ control: 'where', centreOnly }, false)
+                  }
+                >
+                  {centreOnly
+                    ? t('dsp.deEsser.where.centre')
+                    : t('dsp.deEsser.where.all')}
+                </button>
+              </DeviceHand>
             ))}
           </div>
         </div>

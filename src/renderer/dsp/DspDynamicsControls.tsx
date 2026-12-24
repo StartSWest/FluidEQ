@@ -9,8 +9,10 @@ import type {
   IDynamicsBand,
   IDynamicsSettings,
 } from '../../common/dsp/dynamicsStage';
+import { useIsDevice } from '../device/deviceStage';
 import { useTranslation } from '../utils/I18nContext';
 import DspDynamicsBand from './DspDynamicsBand';
+import DspDynamicsDevice from './DspDynamicsDevice';
 import DspDynamicsTabs from './DspDynamicsTabs';
 import DspDynamicsTiming from './DspDynamicsTiming';
 import type { IDynamicsBandLive } from './dynamicsLive';
@@ -56,6 +58,7 @@ export default function DspDynamicsControls({
   bus,
 }: IProps) {
   const { t } = useTranslation();
+  const isDevice = useIsDevice();
   const root = useRef<HTMLDivElement>(null);
   const hints = useRef<HTMLParagraphElement>(null);
   const width = useBoxWidth(root);
@@ -111,6 +114,30 @@ export default function DspDynamicsControls({
     />
   );
 
+  const timing = (
+    <DspDynamicsTiming
+      dynamics={dynamics}
+      isDisabled={isOff}
+      onPatch={patch}
+      onCommit={onCommit}
+    />
+  );
+
+  // A theme's device draws the curves, the key and the hint itself.
+  if (isDevice) {
+    return (
+      <>
+        <DspDynamicsDevice
+          dynamics={dynamics}
+          bus={bus}
+          onBand={patchBand}
+          onCommit={onCommit}
+        />
+        {timing}
+      </>
+    );
+  }
+
   return (
     <div
       ref={root}
@@ -165,12 +192,7 @@ export default function DspDynamicsControls({
         </div>
       )}
 
-      <DspDynamicsTiming
-        dynamics={dynamics}
-        isDisabled={isOff}
-        onPatch={patch}
-        onCommit={onCommit}
-      />
+      {timing}
     </div>
   );
 }

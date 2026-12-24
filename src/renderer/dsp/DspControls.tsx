@@ -8,6 +8,10 @@ import { ReactNode, useMemo, useState } from 'react';
 import { TranslationKey } from '../../common/i18n/en';
 import type { TStagePlace } from '../../common/stagePlaces';
 import LabelledKnob from '../components/LabelledKnob';
+import DevicePanel from '../device/DevicePanel';
+import { DeviceHand } from '../device/deviceStage';
+import type { IDevicePiece } from '../device/devicePiece';
+import { COMING, leaveDevice, useWornDevice } from '../device/wornDevices';
 import { useTranslation } from '../utils/I18nContext';
 import Switch from '../widgets/Switch';
 import { createHeldDials } from './heldDial';
@@ -17,6 +21,7 @@ import {
   stageOfCard,
   StageLayoutProvider,
   useCardLayout,
+  useIsStagePage,
   useNeedles,
 } from './stageLayout';
 import StageNeedles from './StageNeedles';
@@ -143,7 +148,87 @@ const stageHeadWraps = (header: HTMLElement): boolean => {
   );
 };
 
-export const ProcessorCard = ({
+/**
+ * `dsp-de-esser` → `de-esser`: a device is named after the card it draws, and
+ * a game's own card of a stage (`gaming-headset`) wears that stage's. The Mic's
+ * cards keep the page's name in theirs (`mic-gate`): its gate is not the rack's.
+ */
+const pieceOfCard = (id: string): string | undefined =>
+  id.startsWith('mic-') ? id : /^(?:dsp|gaming)-(.+)$/.exec(id)?.[1];
+
+/** A device writes the stage's sentence itself, where it has a place for it. */
+interface IDeviceCardProps extends Omit<IProcessorCardProps, 'descriptionKey'> {
+  piece: IDevicePiece;
+}
+
+/**
+ * The same page as a theme's device (`DeviceBoard.tsx`): its controls are the
+ * card's own, each laid where the device drew it; what the device has no
+ * place for is kept, unseen, so that a control's dialogs still open.
+ */
+const DeviceCard = ({
+  titleKey,
+  toolbar,
+  beforePower,
+  id,
+  isEnabled,
+  isPowerDisabled = false,
+  onToggle,
+  children,
+  piece,
+}: IDeviceCardProps) => {
+  const { t } = useTranslation();
+  return (
+    <section
+      id={id}
+      // Not a `dsp-card`: a theme's own ground, frame and heading are for the
+      // pages FluidEQ draws, and a device brings its own.
+      className={`device-card${isEnabled ? ' is-active' : ''}`}
+      aria-labelledby={`${id}-title`}
+    >
+      <h3 className="device-title" id={`${id}-title`}>
+        {t(titleKey)}
+      </h3>
+      <DevicePanel
+        piece={piece}
+        isOn={isEnabled}
+        onFailed={(why) => leaveDevice('rack', pieceOfCard(id) ?? id, why)}
+      >
+        {toolbar}
+        {beforePower}
+        <DeviceHand id="stage.on">
+          <Switch
+            id={`${id}-toggle`}
+            isOn={isEnabled}
+            isDisabled={isPowerDisabled}
+            handleToggle={onToggle}
+            ariaLabel={t(titleKey)}
+          />
+        </DeviceHand>
+        {children}
+      </DevicePanel>
+    </section>
+  );
+};
+
+/** A stage's card: the theme's device where it brings one, or FluidEQ's own. */
+export const ProcessorCard = (props: IProcessorCardProps) => {
+  const { id, descriptionKey, ...rest } = props;
+  const isPage = useIsStagePage();
+  const piece = useWornDevice('rack', isPage ? pieceOfCard(id) : undefined);
+  if (piece === COMING) {
+    return <section id={id} className="device-card" aria-busy="true" />;
+  }
+  return piece ? (
+    // eslint-disable-next-line react/jsx-props-no-spreading -- the same card, drawn by one of two hands
+    <DeviceCard {...rest} id={id} piece={piece} />
+  ) : (
+    // eslint-disable-next-line react/jsx-props-no-spreading -- the same card, drawn by one of two hands
+    <OwnCard {...rest} id={id} descriptionKey={descriptionKey} />
+  );
+};
+
+const OwnCard = ({
   titleKey,
   descriptionKey,
   toolbar,
@@ -158,8 +243,9 @@ export const ProcessorCard = ({
   // The stage's actions say their words while its first line has the room,
   // as the whole chain's bar does (Ivan, 2026-12-12: "why these are only
   // icons where there is plenty room"); the glyphs stand alone once it
-  // breaks. Asked of the head itself, in each language.
-  const head = useBarWords(locale, stageHeadWraps);
+  // breaks, and then the stage's name gives up its end (`is-tight`) before
+  // the switches go down a line. Asked of the head itself, in each language.
+  const head = useBarWords(locale, stageHeadWraps, 2);
   const layout = useCardLayout(id);
   const stage = stageOfCard(id);
   // The element itself, not a ref to it: what is laid over the card's body is
@@ -204,13 +290,17 @@ export const ProcessorCard = ({
         ref={head.lineRef}
         className={`dsp-card-header${toolbar ? ' has-toolbar' : ''}${
           descriptionKey || toolbar ? '' : ' is-bare'
-        }${head.showWords ? ' has-words' : ''}`}
+        }${head.showWords ? ' has-words' : ''}${head.tight ? ' is-tight' : ''}`}
       >
         {/* Out of the titles block and straight into the header: it is
             visually hidden and exists for `aria-labelledby`, so a wrapper
             around it is a flex item claiming a share of a row it never
             draws in. */}
-        <h3 className="dsp-card-title is-visually-hidden" id={`${id}-title`}>
+        <h3
+          className="dsp-card-title is-visually-hidden"
+          id={`${id}-title`}
+          title={head.tight ? t(titleKey) : undefined}
+        >
           {t(titleKey)}
         </h3>
         {/* The preset is always the leftmost visible control. It chooses the
