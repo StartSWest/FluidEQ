@@ -367,6 +367,13 @@ import './ThemeScrollCorners.scss';
 // (`ThemeFloats.scss`). Only variables, which the surfaces' mixins read, so
 // its place settles no tie.
 import './ThemeFloats.scss';
+// The app's own pages as plain software, where no theme draws them
+// (`_plainScope.scss`): over every sheet of theirs, so after them all.
+import './PlainFinish.scss';
+// What a theme draws whole outside the pages: the left column with the title
+// bar's wave, and the graph's line and nodes, over what the app draws there.
+import './FrontDevices.scss';
+import './GraphEqDevice.scss';
 // After the window's own sheets: the tooltip layer is installed by
 // `index.tsx` once the whole tree is imported, and its bubble floats over
 // every surface. The crash screen stays last of all.
