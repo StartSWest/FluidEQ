@@ -85,3 +85,18 @@ export const bankFit = (bands: number): IDeviceFit => ({
   }),
   width: (_room, plan) => plan.width,
 });
+
+/**
+ * The same sliders as the amp's faders (`AmpDeviceBands.tsx`): so many bands to
+ * a page, the page as wide as the room, and the rest of them past its edge.
+ */
+export const ampFit = (bands: number, page: number): IDeviceFit => ({
+  ...bankFit(bands),
+  win: () => 'a',
+  size: ({ width, height }) => ({
+    W: Math.round(width),
+    H: Math.round(height),
+    bands,
+    page,
+  }),
+});

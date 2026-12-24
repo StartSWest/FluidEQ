@@ -16,21 +16,13 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 import { IFilter, isBandEnabled, MAX_NUM_FILTERS } from 'common/constants';
-import {
-  useLiveAudioCapture,
-  useLiveAudioFrameListener,
-  useLiveAudioFrameSelector,
-} from '../audio/LiveAudioContext';
+import { useLiveAudioFrameSelector } from '../audio/LiveAudioContext';
 import { requestBandMenu } from '../components/BandMenu';
+import BandReadings from '../device/BandReadings';
 import DevicePanel from '../device/DevicePanel';
 import { bankFit } from '../device/deviceFit';
 import type { IDevicePiece, IDevicePlace } from '../device/devicePiece';
-import {
-  useDeviceControl,
-  useDeviceDesk,
-  useDeviceReader,
-} from '../device/deviceStage';
-import startMainEqReader, { type IMainEqSound } from '../device/readers/mainEq';
+import { useDeviceControl, useDeviceDesk } from '../device/deviceStage';
 import { leaveDevice } from '../device/wornDevices';
 import { useTranslation } from '../utils/I18nContext';
 import { EAR_LETTER_KEYS } from './earNames';
@@ -307,24 +299,6 @@ const AddTools = ({
       />
     ) : undefined;
   });
-};
-
-/** What lights the bands: the sound at each one's frequency. */
-const BandReadings = ({ frequencies }: { frequencies: readonly number[] }) => {
-  useLiveAudioCapture();
-  const points = useRef<IMainEqSound['points']>([]);
-  useLiveAudioFrameListener(({ graphPoints }) => {
-    points.current = graphPoints;
-  });
-  const latest = useRef(frequencies);
-  latest.current = frequencies;
-  useDeviceReader(() =>
-    startMainEqReader(() => ({
-      points: points.current,
-      frequencies: latest.current,
-    })),
-  );
-  return undefined;
 };
 
 interface IEqDeviceRowProps {

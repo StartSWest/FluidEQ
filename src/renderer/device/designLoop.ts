@@ -106,9 +106,11 @@ const run = () => {
     }
     let given: unknown[] = [state.win];
     if (size.bands !== undefined) {
-      given = [state.win, size.W, size.H, size.bands];
+      given = [state.win, size.W, size.H, size.bands, size.page];
     } else if (size.W !== undefined) {
-      given = [state.win, size.W];
+      // The front's wave is only as long as it is told; the graph's own line
+      // (`graph-eq`) is drawn to a height as well.
+      given = [state.win, size.W, size.H];
     } else if (size.H !== undefined) {
       const { graph } = state.v as Record<string, unknown>;
       given = [state.win, size.H, { graph: graph !== undefined }];

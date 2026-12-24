@@ -11,7 +11,7 @@ import ToneTiltEnds from '../../eq/ToneTiltEnds';
 import { TONE_CONTROLS } from '../../eq/useTone';
 import LibraryCoverArt from '../../library/LibraryCoverArt';
 import { formatDuration } from '../../library/player/NowPlayingBar';
-import { bandLabel } from '../../player/MiniBands';
+import bandLabel from '../../player/bandLabel';
 import PlayerFader from '../../player/PlayerFader';
 import { PlayerPunchLine } from '../../player/PlayerPunch';
 import PlayerIcon, { type TPlayerIconName } from '../../player/PlayerIcon';

@@ -31,7 +31,7 @@ export const DRAG_TRAVEL_PX = 280;
  */
 const GRIP_REACH_PX = 24;
 /** Shift narrows each pixel for placing an exact value. */
-const FINE_DRAG_FACTOR = 4;
+export const FINE_DRAG_FACTOR = 4;
 /** How many wheel notches a key turns the dial by, and which way. */
 const KEY_NOTCHES: Partial<Record<string, number>> = {
   ArrowUp: 1,

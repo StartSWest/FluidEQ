@@ -4,7 +4,7 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo } from 'react';
 import {
   IFilter,
   MAX_GAIN,
@@ -18,31 +18,24 @@ import { getBandColor } from '../utils/bandColors';
 import { useRainbowStops } from '../utils/rainbowPalette';
 import { useCurrentEngine } from '../utils/audioEngineContext';
 import { useEnginePreamp, useEnginePreampReader } from '../utils/enginePreamp';
-import { setGain, setMainPreAmp } from '../utils/equalizerApi';
-import {
-  FilterActionEnum,
-  useFluidEqContext,
-  useFluidEqShell,
-} from '../utils/FluidEqContext';
+import { setMainPreAmp } from '../utils/equalizerApi';
+import { useFluidEqContext } from '../utils/FluidEqContext';
 import { useTranslation } from '../utils/I18nContext';
-import { sortHelper, useLatestCall } from '../utils/utils';
-import PlayerFader from './PlayerFader';
-import PlayerIcon from './PlayerIcon';
-import useFaderRow from './useFaderRow';
+import { sortHelper } from '../utils/utils';
+import { COMING, useWornDevice } from '../device/wornDevices';
+import { EQ_DEVICE } from '../eq/EqDeviceRow';
 import useAutoPreAmp from '../components/useAutoPreAmp';
 import useLayerWake from '../eq/useLayerWake';
+import { AmpDeviceBands, AmpDevicePreamp } from './AmpDeviceBands';
+import BandsWindow from './BandsWindow';
+import PlayerFader from './PlayerFader';
+import bandLabel from './bandLabel';
+import useBandGain from './useBandGain';
+import useBandPages, { type IBandPages } from './useBandPages';
+import useFaderRow from './useFaderRow';
 
 /** The preamp's key among the faders, for the screen's read-out. */
 export const PREAMP_FOCUS = 'preamp';
-
-/** A band's frequency the way the EQ page labels it: 63, 1k, 2.5k. */
-export const bandLabel = (hz: number) => {
-  if (hz >= 1000) {
-    const k = hz / 1000;
-    return `${Number.isInteger(k) ? k : Number(k.toFixed(1))}k`;
-  }
-  return String(Math.round(hz));
-};
 
 /**
  * Which fader is held, for a screen that reads it out; nothing on release.
@@ -60,33 +53,7 @@ interface IMiniBandProps {
 /** One band: the player's own fader in the band's colour, its frequency. */
 const MiniBand = ({ band, progress, isDisabled, onFocus }: IMiniBandProps) => {
   const rainbow = useRainbowStops();
-  const { dispatchFilter, setGlobalError } = useFluidEqShell();
-  // The screen first, then the engine — the order the EQ page keeps, so the
-  // slider does not jitter while the write is on its way.
-  const write = useCallback(
-    async (gain: number) => {
-      dispatchFilter({
-        type: FilterActionEnum.GAIN,
-        id: band.id,
-        newValue: gain,
-      });
-      await setGain(band.id, gain);
-    },
-    [band.id, dispatchFilter],
-  );
-  // One write in flight and the newest position waiting behind it: the EQ
-  // page's own pace, so a drag here reaches the engine as a drag there does.
-  const throttled = useLatestCall(write);
-  const setValue = useCallback(
-    async (gain: number) => {
-      try {
-        await throttled(gain);
-      } catch (e) {
-        setGlobalError(e as ErrorDescription);
-      }
-    },
-    [setGlobalError, throttled],
-  );
+  const setValue = useBandGain(band.id);
   return (
     <PlayerFader
       ariaLabel={`${bandLabel(band.frequency)} Hz`}
@@ -110,9 +77,47 @@ const MiniBand = ({ band, progress, isDisabled, onFocus }: IMiniBandProps) => {
   );
 };
 
+interface IMiniBandRowProps {
+  bands: readonly IFilter[];
+  isDisabled: boolean;
+  pages: IBandPages;
+  wake: ReturnType<typeof useLayerWake>;
+  onFocus?: TFocus;
+}
+
+/** The bands in the app's own faders, ten to a page. */
+const MiniBandRow = ({
+  bands,
+  isDisabled,
+  pages: { rowRef, readPages },
+  wake,
+  onFocus,
+}: IMiniBandRowProps) => {
+  useFaderRow(rowRef, bands.length, readPages);
+  return (
+    <div
+      className={`player-bands__faders${wake.isOff ? ' is-layer-off' : ''}`}
+      ref={rowRef}
+      onPointerDownCapture={wake.onPointerDownCapture}
+      onWheelCapture={wake.onWheelCapture}
+      onKeyDownCapture={wake.onKeyDownCapture}
+    >
+      {bands.map((band, i) => (
+        <MiniBand
+          key={band.id}
+          band={band}
+          progress={i / Math.max(1, bands.length - 1)}
+          isDisabled={isDisabled}
+          onFocus={onFocus}
+        />
+      ))}
+    </div>
+  );
+};
+
 /**
  * The equalizer's faders: the preamp, then every band with a gain, in the
- * band colours.
+ * band colours, or in the worn theme's own sliders where it brings them.
  *
  * The preamp is the sidebar's own: under Auto normalize it is set for the
  * listener, drawn where it stands and not draggable, with the sidebar's
@@ -148,33 +153,10 @@ const MiniBands = ({ onFocus }: { onFocus?: TFocus }) => {
   // first press on them switches it back on, as on the EQ page
   // (`useLayerWake`). The preamp is not the layer and stays as it is.
   const eqWake = useLayerWake('eq');
-  const fadersRef = useRef<HTMLDivElement>(null);
-  const count = bands.length;
-  // Whether the row runs on past either edge: the arrow on that side is
-  // there to press only then. Read from the row on every scroll and change
-  // of size — never from a guess at how far a smooth scroll has got.
-  const [pages, setPages] = useState({ canBack: false, canOn: false });
-  const readPages = useCallback(() => {
-    const row = fadersRef.current;
-    if (!row) {
-      return;
-    }
-    const canBack = row.scrollLeft > 1;
-    const canOn = row.scrollLeft + row.clientWidth < row.scrollWidth - 1;
-    setPages((shown) =>
-      shown.canBack === canBack && shown.canOn === canOn
-        ? shown
-        : { canBack, canOn },
-    );
-  }, []);
-
-  useFaderRow(fadersRef, count, readPages);
-
-  /** A page of ten bands on, or back, as far as the row goes. */
-  const turnPage = (direction: -1 | 1) => {
-    const row = fadersRef.current;
-    row?.scrollBy({ left: direction * row.clientWidth, behavior: 'smooth' });
-  };
+  const pages = useBandPages();
+  // The worn theme's own sliders, the EQ page's at this size: a picture on its
+  // way keeps the row's place, and nothing is drawn in it.
+  const piece = useWornDevice('theme', EQ_DEVICE);
   const setPreamp = useCallback(
     async (gain: number) => {
       setPreAmp(gain);
@@ -187,101 +169,107 @@ const MiniBands = ({ onFocus }: { onFocus?: TFocus }) => {
     [setGlobalError, setPreAmp],
   );
 
+  const onPreamp = (gain: number) => {
+    setPreamp(gain).catch(() => undefined);
+  };
+  const onPreampHold = (isHeld: boolean) =>
+    onFocus?.(isHeld ? PREAMP_FOCUS : undefined);
+  const autoWord = auto.isOn ? t('player.eq.auto') : t('player.eq.pre');
+  // The word under the preamp is its switch: lit and reading AUTO while the
+  // app is setting it, PRE once the listener has taken it back — and a press
+  // moves between the two, which is how the fader is freed without leaving the
+  // player (Ivan, 2026-09-21).
+  const autoKey = (
+    <button
+      type="button"
+      className={`player-band__auto${auto.isOn ? ' is-on' : ''}`}
+      aria-pressed={auto.isOn}
+      disabled={auto.isDisabled}
+      title={auto.isOn ? t('sidebar.preampAuto') : t('player.eq.autoHint')}
+      onClick={() => {
+        auto.toggle().catch(() => undefined);
+      }}
+    >
+      {autoWord}
+    </button>
+  );
+  const preampTitle = isAutoPreAmpOn
+    ? t('sidebar.preampAuto')
+    : t('sidebar.preamp');
+  const isPreampHeld = isLocked || isAutoPreAmpOn;
+
   return (
-    <div className={`player-bands${isLocked ? ' is-locked' : ''}`}>
+    <div
+      className={`player-bands${isLocked ? ' is-locked' : ''}${
+        piece === undefined ? '' : ' is-device'
+      }`}
+    >
       {/* The preamp stands apart from the bands, before the rule: its own
           grid column, which is what `.player-bands > .player-band` styles. */}
-      <PlayerFader
-        ariaLabel={t('sidebar.preamp')}
-        // The word under the preamp is its switch: lit and reading AUTO
-        // while the app is setting it, PRE once the listener has taken it
-        // back — and a press moves between the two, which is how the fader
-        // is freed without leaving the player (Ivan, 2026-09-21).
-        label={
-          <button
-            type="button"
-            className={`player-band__auto${auto.isOn ? ' is-on' : ''}`}
-            aria-pressed={auto.isOn}
-            disabled={auto.isDisabled}
-            title={
-              auto.isOn ? t('sidebar.preampAuto') : t('player.eq.autoHint')
-            }
-            onClick={() => {
-              auto.toggle().catch(() => undefined);
-            }}
-          >
-            {auto.isOn ? t('player.eq.auto') : t('player.eq.pre')}
-          </button>
-        }
-        title={isAutoPreAmpOn ? t('sidebar.preampAuto') : t('sidebar.preamp')}
-        value={shownPreamp}
-        // The preamp's own floor, not a band's: it cancels the sum of every
-        // layer, and a headphone correction plays as published past ±20 dB.
-        // Held to ±20 here the fader could not even SHOW a level set deeper
-        // in the side panel — it pinned at the bottom, and the first touch
-        // wrote -20 over it. Unity still sits in the middle, level with the
-        // bands' flat line; the -60 side is compressed (`PlayerFader`).
-        min={PREAMP_MIN_GAIN}
-        max={MAX_GAIN}
-        step={0.1}
-        zero={0}
-        colour="var(--player-lamp)"
-        isDisabled={isLocked || isAutoPreAmpOn}
-        onHold={(isHeld) => onFocus?.(isHeld ? PREAMP_FOCUS : undefined)}
-        onChange={(gain) => {
-          setPreamp(gain).catch(() => undefined);
-        }}
-      />
+      {piece === undefined ? (
+        <PlayerFader
+          ariaLabel={t('sidebar.preamp')}
+          label={autoKey}
+          title={preampTitle}
+          value={shownPreamp}
+          // The preamp's own floor, not a band's: it cancels the sum of every
+          // layer, and a headphone correction plays as published past ±20 dB.
+          // Held to ±20 here the fader could not even SHOW a level set deeper
+          // in the side panel — it pinned at the bottom, and the first touch
+          // wrote -20 over it. Unity still sits in the middle, level with the
+          // bands' flat line; the -60 side is compressed (`faderTravel`).
+          min={PREAMP_MIN_GAIN}
+          max={MAX_GAIN}
+          step={0.1}
+          zero={0}
+          colour="var(--player-lamp)"
+          isDisabled={isPreampHeld}
+          onHold={onPreampHold}
+          onChange={onPreamp}
+        />
+      ) : (
+        <div className="amp-device-preamp">
+          {piece !== COMING && (
+            <AmpDevicePreamp
+              piece={piece}
+              value={shownPreamp}
+              word={autoWord}
+              title={preampTitle}
+              isDisabled={isPreampHeld}
+              onHold={onPreampHold}
+              onChange={onPreamp}
+            >
+              {autoKey}
+            </AmpDevicePreamp>
+          )}
+        </div>
+      )}
       <span className="player-bands__rule" aria-hidden="true" />
       {/* No printed scale beside the bands: every fader carries its own
           figure under it now (the refined amp, 2026-09-26), which says more
           than a +20 / 0 / −20 column did and takes the column's width back
           for the bands. */}
-      <div
-        className={`player-bands__window${pages.canBack ? ' can-back' : ''}${
-          pages.canOn ? ' can-on' : ''
-        }`}
-      >
-        <div
-          className={`player-bands__faders${eqWake.isOff ? ' is-layer-off' : ''}`}
-          ref={fadersRef}
-          onPointerDownCapture={eqWake.onPointerDownCapture}
-          onWheelCapture={eqWake.onWheelCapture}
-          onKeyDownCapture={eqWake.onKeyDownCapture}
-        >
-          {bands.map((band, i) => (
-            <MiniBand
-              key={band.id}
-              band={band}
-              progress={i / Math.max(1, bands.length - 1)}
-              isDisabled={isLocked}
-              onFocus={onFocus}
-            />
-          ))}
-        </div>
-        {pages.canBack && (
-          <button
-            type="button"
-            className="player-bands__page is-back"
-            aria-label={t('player.eq.pageBack')}
-            title={t('player.eq.pageBack')}
-            onClick={() => turnPage(-1)}
-          >
-            <PlayerIcon name="chevronLeft" />
-          </button>
+      <BandsWindow pages={pages}>
+        {piece === undefined && (
+          <MiniBandRow
+            bands={bands}
+            isDisabled={isLocked}
+            pages={pages}
+            wake={eqWake}
+            onFocus={onFocus}
+          />
         )}
-        {pages.canOn && (
-          <button
-            type="button"
-            className="player-bands__page is-on"
-            aria-label={t('player.eq.pageOn')}
-            title={t('player.eq.pageOn')}
-            onClick={() => turnPage(1)}
-          >
-            <PlayerIcon name="chevronRight" />
-          </button>
+        {piece !== undefined && piece !== COMING && (
+          <AmpDeviceBands
+            piece={piece}
+            bands={bands}
+            isDisabled={isLocked}
+            pages={pages}
+            wake={eqWake}
+            onFocus={onFocus}
+          />
         )}
-      </div>
+      </BandsWindow>
     </div>
   );
 };
