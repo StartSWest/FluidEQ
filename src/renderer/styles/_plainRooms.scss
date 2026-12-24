@@ -205,6 +205,20 @@ $room: ':is(#{$mic}, #{$game})';
     align-self: center;
   }
 
+  // Its six choices on one line in the longer languages, as in the rack under
+  // the graph (`_plainShort.scss`): Russian's are 842px of the 905 the Mic's
+  // page has, in the 11px of a dial's name, and the second line they took put
+  // the page 54px past its foot.
+  #{$room}:not(:lang(en)) > #dsp-eq > .dsp-card-header > .dsp-eq-settings {
+    column-gap: 6px;
+    padding: 1px 8px 6px;
+
+    .segmented__option.segmented__option.segmented__option {
+      padding-inline: 2px;
+      font-size: 11px;
+    }
+  }
+
   // The Equaliser's two rows as close as in a short window of the rack.
   #{$room} > #dsp-eq .dsp-eq-bottom {
     --strip-gap: 7px;
