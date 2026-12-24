@@ -9,7 +9,16 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * out to whole device pixels, however the boxes lie.
  */
 
+import type { IAmbientElement } from '../../../common/sceneAmbient';
+import type { IAmbientDraw } from '../../../renderer/ambient/ambientField';
 import { paintAmbient } from '../../../renderer/ambient/ambientPaint';
+
+jest.mock('../../../renderer/ambient/ambientSprites', () => ({
+  ambientSprite: () => ({ image: 'flake', extent: 12 }),
+}));
+jest.mock('../../../renderer/ambient/ambientShade', () => ({
+  shadeOf: (image: string) => `shade of ${image}`,
+}));
 
 const recordingContext = () => {
   const cleared: Array<[number, number, number, number]> = [];
@@ -74,4 +83,40 @@ it('wipes out to whole device pixels, so a box a fraction of a pixel wide keeps 
 
 it('wipes nothing more when no visualizer is on screen', () => {
   expect(paint([], 1)).toEqual([]);
+});
+
+it('draws every shape, a scene’s own pictures too, in its shade over a white window', () => {
+  const drawnOver = (isShade: boolean) => {
+    const { context } = recordingContext();
+    const placed = (element: number, poses?: [number, number][]) =>
+      ({
+        element,
+        alpha: 1,
+        x: 5,
+        y: 5,
+        rotation: 0,
+        scaleX: 1,
+        scaleY: 1,
+        particle: { size: 10, colour: 0 },
+        poses,
+      }) as unknown as IAmbientDraw;
+    paintAmbient({
+      context: context as unknown as CanvasRenderingContext2D,
+      elements: [
+        { id: 'snow', shape: 'snow', colours: ['#ffffff'] },
+        { id: 'owl', shape: 'picture', colours: ['#ffffff'] },
+      ] as unknown as IAmbientElement[],
+      placed: [placed(0), placed(1, [[0, 1]])],
+      pictures: new Map([['owl', ['owl']]]) as never,
+      ratio: 1,
+      width: 100,
+      height: 100,
+      fade: 1,
+      isShade,
+      boxes: [],
+    });
+    return context.drawImage.mock.calls.map(([image]) => image);
+  };
+  expect(drawnOver(true)).toEqual(['shade of flake', 'shade of owl']);
+  expect(drawnOver(false)).toEqual(['flake', 'owl']);
 });

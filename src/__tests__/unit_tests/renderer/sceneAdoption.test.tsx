@@ -72,6 +72,7 @@ const fakeClient = (): IFakeClient & { client: unknown } => {
       idle: fake.idle,
       holdPicture: jest.fn(),
       probe: jest.fn(),
+      frost: jest.fn(),
       rehost: fake.rehost,
       whenShown: () => whenShown,
       dispose: fake.dispose,
