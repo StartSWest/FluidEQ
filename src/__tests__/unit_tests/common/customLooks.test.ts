@@ -165,6 +165,7 @@ describe('normalizeTuning', () => {
       textureSize: 192,
       patternSize: 16,
       textureMotion: false,
+      fineDetail: false,
       channels: 'joined',
       // The finish, off: a look saved before it (graphFinish.test.ts).
       ...DEFAULT_GRAPH_FINISH,
@@ -746,6 +747,7 @@ describe('every stored setting is validated', () => {
     'accentBehind',
     'border',
     'textureMotion',
+    'fineDetail',
   ] as (keyof ILookTuning)[])('refuses a non-boolean for %s', (key) => {
     // A form with no lit tips answers false whatever is asked, so the check
     // is that nothing here ever produces a non-boolean.
@@ -854,6 +856,8 @@ describe('every stored setting is validated', () => {
       'border',
       // Whether the texture moves with the music (textureMotion.test.ts).
       'textureMotion',
+      // The Analyzer's finer reading (graph/fineAnalyzer.test.ts).
+      'fineDetail',
       // Neither a number nor a boolean: one of a fixed list of behaviours,
       // checked by the test below rather than by the tables above.
       'accentStyle',
