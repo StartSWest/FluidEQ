@@ -99,15 +99,14 @@ const WavePresetMusic = () => {
       ? dspPresetStages({ ...shown, settings: playing.settings }, t)
       : [];
 
+  // A theme's plate and this one both cut a long name: the whole of it is what
+  // the pointer reads.
+  const said = original ? `${name} ${t('wavePreset.modified')}` : name;
+
   return (
     <DeviceHand
       id="preset.menu"
-      control={{
-        value: menu.isOpen,
-        text: {
-          text: original ? `${name} ${t('wavePreset.modified')}` : name,
-        },
-      }}
+      control={{ value: menu.isOpen, text: { text: said } }}
     >
       <div className="wave-preset__holder" ref={menu.holderRef}>
         <button
@@ -116,6 +115,7 @@ const WavePresetMusic = () => {
           className={`wave-preset__plate${isNone ? ' is-none' : ''}${
             isOwn ? ' is-own' : ''
           }`}
+          title={isNone ? undefined : said}
           aria-haspopup="menu"
           aria-expanded={menu.isOpen}
           aria-label={
