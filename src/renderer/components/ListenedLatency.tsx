@@ -30,7 +30,7 @@ const ListenedLatency = () => {
   const { isEnabled } = useFluidEqShell();
   const isFluid = status?.engine === 'fluid';
   const listened = useListenedOutput(isFluid && isEnabled, 'editor');
-  const delay = useListenedDelay(listened);
+  const delay = useListenedDelay(listened, 'editor');
   return isFluid ? (
     // One capsule, because the switch is what moves the figure beside it —
     // see `EngineStrip.scss` for what the two looked like standing apart.

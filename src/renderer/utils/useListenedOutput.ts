@@ -30,7 +30,7 @@ import {
 } from '../dsp/processingLatency';
 import withDialogueDelay from '../dsp/dialogueDelay';
 import { useRackGate } from '../dsp/rackPlacement';
-import { usePlaybackDspSettings } from '../dsp/store';
+import { useDspSettings, usePlaybackDspSettings } from '../dsp/store';
 import { useOutputEditor } from './outputEditor';
 import { useKnownAudioEngineStatus } from './useAudioEngineStatus';
 
@@ -237,21 +237,26 @@ export const combineListenedDelay = (
   };
 };
 
-export const useListenedDelay = (output: IListenedOutput) => {
+/** `target` as `output` was read with: the rack it is explained by is its own. */
+export const useListenedDelay = (
+  output: IListenedOutput,
+  target: 'playback' | 'editor' = 'playback',
+) => {
   const gate = useRackGate();
   const player = usePlayerProcessingLatency();
-  const settings = usePlaybackDspSettings();
+  const playbackSettings = usePlaybackDspSettings();
+  const editorSettings = useDspSettings();
+  const settings = target === 'editor' ? editorSettings : playbackSettings;
   const status = useKnownAudioEngineStatus();
-  const delay = combineListenedDelay(
-    output,
-    gate.libraryAudible && gate.librarySourceReady !== true,
-    player,
-  );
-  // An engine from before Dialogue does not play it: nothing to list.
-  return delay && engineRunsDialogue(status?.fluid.dllVersion)
+  const isLibraryRack = gate.libraryAudible && gate.librarySourceReady !== true;
+  const delay = combineListenedDelay(output, isLibraryRack, player);
+  // An engine from before Dialogue does not play it: nothing to list. The
+  // Library's player comes with the app, and always does.
+  return delay &&
+    (isLibraryRack || engineRunsDialogue(status?.fluid.dllVersion))
     ? {
         ...delay,
-        latency: withDialogueDelay(delay.latency, settings, delay.gameMode),
+        latency: withDialogueDelay(delay.latency, settings),
       }
     : delay;
 };
