@@ -203,6 +203,11 @@ $graph: '#{$page}:has(> :is(#dsp-eq, #dsp-exciter, #dsp-de-esser)) .dsp-eq-plot.
   --dsp-goniometer-size: clamp(150px, min(34cqi, 100cqb - 440px), 420px);
 
   align-content: stretch;
+  // The row is what the page gives it, never what is in it. A canvas is as
+  // tall as it was last painted, so a row measured from its content could grow
+  // and never shrink: with the response graph opened under it the drawing kept
+  // the 380px it had, and its card cut the field in half.
+  grid-template-rows: minmax(0, 1fr);
 
   > .dsp-dimension-field {
     align-self: center;
@@ -211,10 +216,11 @@ $graph: '#{$page}:has(> :is(#dsp-eq, #dsp-exciter, #dsp-de-esser)) .dsp-eq-plot.
 
 #{$page} .dsp-dimension-curve {
   grid-template-rows: minmax(0, 1fr) auto;
+  min-height: 0;
 
   > .dsp-dimension-canvas {
-    height: 100%;
-    min-height: 80px;
+    height: 0;
+    min-height: 100%;
   }
 }
 

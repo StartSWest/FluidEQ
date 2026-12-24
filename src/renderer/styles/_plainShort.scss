@@ -1,0 +1,469 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.
+*/
+
+@use 'plainScope' as *;
+
+// HALF A WINDOW. With the response graph open under the rack, the page has
+// the top of a split: six tenths of the window until the divider is moved
+// (`paneSizes.ts`), which is 456px of a 1024 by 768 window and 568px of a
+// 2048 by 1114 one. At 456px ten of the seventeen pages ran past it: the
+// De-esser by 149px, Denoise 126, Master 118, the Exciter 114, the Normalizer
+// 113, the Equaliser 95, Dynamics 59, the Room 39, Headset correction 26, the
+// Curve 10. Under 620px (at 628px every page fits as it is) a page keeps its
+// graph, its dials at their size and every control, and gives up what only
+// explains: the sentence under its name, the sentence in a group, and the air
+// between its parts. A group that held a name over a sentence and its dials
+// is one line: the name, then the dials.
+//
+// In English every page then fits 456px. In German three still run past it
+// (the Exciter by 87px, whose five dials a band stand in two rows for their
+// longer names, the Equaliser by 49px, Headset correction by 36px), and under
+// 456px, where the divider can be dragged, a page scrolls as it always did.
+
+// The rack's own room alone: the Mic and a game's sound have no graph under
+// them, and their pages are laid for their room in `_plainRooms.scss`.
+$page: '#{$plain} .dsp-studio .dsp-stage';
+$card: '#{$page} > .dsp-card';
+$body: '#{$card} > .dsp-card-body';
+// As tall as the rule that sets these graphs' least height by the card's id
+// (`_plainFit.scss`, `_plainGroups.scss`), and one class over it.
+$graph: '#{$page}:has(> :is(#dsp-eq, #dsp-exciter, #dsp-de-esser)) .dsp-eq-plot.dsp-eq-plot.dsp-eq-plot';
+$bands: '#{$page} .dsp-room-page > .dsp-room-bands';
+$paned: '#{$bands} :is(.dsp-room-quick, .dsp-room-tune > .dsp-band).dsp-band.dsp-band';
+$rows: ':is(#dsp-de-esser .dsp-de-esser-controls, #dsp-exciter .dsp-exciter-global-row)';
+
+@container stage-pane (max-height: 620px) {
+  #{$card} > .dsp-card-header.dsp-card-header {
+    padding-block: 4px 5px;
+
+    > :is(.dsp-card-titles, [class$='-note']) {
+      display: none;
+    }
+  }
+
+  #{$card} > .dsp-card-body.dsp-card-body {
+    gap: 7px;
+    padding-block: 7px 8px;
+
+    > .dsp-band-hint {
+      display: none;
+    }
+  }
+
+  #{$graph},
+  #{$graph}:is(.dsp-exciter-display, .dsp-de-esser-display):is(
+      .dsp-exciter-display,
+      .dsp-de-esser-display
+    ) {
+    min-height: 92px;
+    flex-basis: 92px;
+  }
+
+  #{$card}
+    > .dsp-card-body.dsp-card-body
+    > :is(.dsp-eq-plot, .dsp-denoise-graph, .dsp-dimension-graph) {
+    min-height: 92px;
+    flex-basis: 92px;
+  }
+
+  // The Equaliser's six choices on one line: 733px of them and five gaps in
+  // the 792px its head has, which the head's own 18px margins did not leave.
+  #{$card}#dsp-eq > .dsp-card-header > .dsp-eq-settings {
+    column-gap: 6px;
+    padding-inline: 10px;
+  }
+
+  #{$page} .dsp-eq-bottom.dsp-eq-bottom {
+    > .dsp-eq-strip {
+      padding-block: 5px 4px;
+    }
+
+    > .dsp-eq-global-row {
+      padding-block: 4px 5px;
+    }
+  }
+
+  // A name, then its dials, on one line (the De-esser's four groups, the
+  // Exciter's pair): 112px a group where the sentence made it 145.
+  #{$page} #{$rows}#{$rows} {
+    gap: 7px;
+
+    > .dsp-band {
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-row: auto;
+      align-items: center;
+      padding-block: 8px;
+
+      > .dsp-band-hint {
+        display: none;
+      }
+
+      > :is(.dsp-de-esser-head, .dsp-band-head) {
+        flex-direction: column;
+        grid-column: 1;
+        grid-row: 1;
+        align-items: flex-start;
+        gap: 6px;
+      }
+
+      > .dsp-band-dials {
+        grid-column: 2;
+        grid-row: 1;
+        order: 0;
+      }
+    }
+  }
+
+  #{$card}#dsp-denoise > .dsp-card-body {
+    > .dsp-denoise-modules {
+      gap: 6px;
+
+      > .dsp-band {
+        padding-block: 7px;
+        row-gap: 5px;
+      }
+    }
+
+    > .dsp-normalizer-stats {
+      padding-block: 6px;
+    }
+  }
+
+  // Denoise sets its graph's least height by its own id (`_plainDenoise.scss`).
+  #{$card}#dsp-denoise
+    > .dsp-card-body.dsp-card-body
+    > .dsp-denoise-graph.dsp-denoise-graph {
+    min-height: 96px;
+    flex-basis: 96px;
+  }
+
+  #{$card}#dsp-exciter .dsp-exciter-controls.dsp-exciter-controls {
+    gap: 4px;
+
+    > .dsp-exciter-global-row {
+      padding-top: 0;
+    }
+  }
+
+  #{$card}#dsp-normalizer .dsp-normalizer-live > .dsp-band-hint {
+    display: none;
+  }
+
+  // A band's curve is as tall as it is wide, so its width is what the page's
+  // height leaves it (as in the Mic and a game's sound, `_plainRooms.scss`).
+  #{$card}#dsp-dynamics .dsp-dynamics-band__plot {
+    width: min(100%, max(150px, 100cqb - 305px));
+    align-self: center;
+  }
+
+  // Its three bands side by side (from 760px of them, `DspDynamicsControls`)
+  // with the timing under them: the timing on one line, its name then its
+  // dials, and a curve as small as the height asks, down to 130px.
+  #{$card}#dsp-dynamics .dsp-dynamics-curves:not(.is-narrow) {
+    gap: 8px;
+
+    > .dsp-dynamics-bands > .dsp-band {
+      gap: 6px;
+      padding-block: 8px;
+    }
+
+    .dsp-dynamics-band__plot {
+      width: min(100%, max(130px, 100cqb - 325px));
+    }
+
+    > .dsp-dynamics-timing {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      padding-block: 6px;
+
+      > .dsp-band-hint {
+        display: none;
+      }
+
+      > .dsp-band-head {
+        grid-area: 1 / 1;
+      }
+
+      > .dsp-band-dials {
+        grid-area: 1 / 2;
+      }
+    }
+  }
+
+  // The Room's four rows of panes ran 26px past the foot: the air inside a
+  // pane and under its name, which is what three rows of them can give.
+  #{$bands} > :is(.dsp-room-pane, .dsp-room-quick).dsp-band.dsp-band,
+  #{$bands} > :is(.dsp-room-tune, .dsp-room-fit) > .dsp-band.dsp-band.dsp-band {
+    padding-block: 5px 6px;
+  }
+
+  #{$bands}
+    :is(.dsp-band-head, .dsp-room-pane__head):is(
+      .dsp-band-head,
+      .dsp-room-pane__head
+    ) {
+    margin-bottom: 2px;
+  }
+
+  #{$card}#dsp-room > .dsp-card-body.dsp-card-body {
+    padding-block: 5px 6px;
+  }
+
+  #{$page} .dsp-room-page .dsp-room-graph-hint {
+    display: none;
+  }
+
+  // On a wide card the Room's panes are three rows of two, each with a
+  // sentence under its dials: 477px of them in 398px.
+  #{$bands} .dsp-band-hint.dsp-band-hint:not(.dsp-room-check *) {
+    display: none;
+  }
+
+  // The Exciter's bands hold the full-size dial from 860px of card, 12px a
+  // band more than the page has: its graph gives them, and takes back what a
+  // narrower card leaves.
+  #{$graph}.dsp-exciter-display.dsp-exciter-display.dsp-exciter-display {
+    min-height: 80px;
+    flex-basis: 80px;
+  }
+
+  #{$card}#dsp-exciter .dsp-exciter-band-row > .dsp-band.dsp-band {
+    row-gap: 4px;
+    padding-block: 6px 4px;
+  }
+
+  @container dsp-card (min-width: 890px) {
+    #{$page} .dsp-room-page.dsp-room-page {
+      row-gap: 6px;
+    }
+
+    // A pane's choice (its keys, its button) beside its dials and not over
+    // them, the keys one over the other: a row of 35px less in each of three
+    // rows, which is the 69px the page ran past its foot. The head's own pane
+    // holds no dial and stays as it is.
+    #{$paned} > :is(.segmented, .button),
+    #{$paned}
+      :is(.dsp-room-row, .dsp-room-row__controls, .dsp-room-upgrade)
+      > :is(.segmented, .button) {
+      grid-area: 3 / -2 / auto / -1;
+      align-self: center;
+      justify-self: end;
+      margin: 0;
+    }
+
+    #{$paned} .segmented {
+      flex-direction: column;
+    }
+
+    // Beside three dials there are 85px, and "Полный диапазон" is 112: on two
+    // lines of its own, never past the pane.
+    #{$paned} .segmented__option {
+      white-space: normal;
+    }
+
+    // Dynamics' three bands with its timing beside them, not under them: the
+    // row under them was 142px of a page that ran 125px past its foot.
+    #{$card}#dsp-dynamics .dsp-dynamics-curves:not(.is-narrow) {
+      display: grid;
+      grid-template-columns: minmax(0, 3fr) minmax(210px, 1fr);
+      grid-template-rows: auto minmax(0, 1fr);
+      gap: 8px 12px;
+
+      > .dsp-dynamics-head {
+        grid-column: 1 / -1;
+      }
+
+      > .dsp-dynamics-bands {
+        grid-column: 1;
+      }
+
+      > .dsp-dynamics-timing {
+        grid-column: 2;
+        grid-template-columns: minmax(0, 1fr);
+        align-content: start;
+        align-items: start;
+
+        > .dsp-band-dials {
+          flex-wrap: wrap;
+          grid-area: 2 / 1;
+          justify-content: center;
+          row-gap: 8px;
+        }
+      }
+    }
+
+    #{$card}#dsp-dynamics
+      .dsp-dynamics-curves:not(.is-narrow)
+      .dsp-dynamics-band__plot {
+      width: min(100%, max(150px, 100cqb - 250px));
+    }
+  }
+}
+
+// UNDER 456px: the pane of a 1707 by 928 window (4K at 225 %, 2K at 150 %) has
+// 426px, and six pages still ran past it: the Exciter by 45px, the Equaliser
+// and the Room by 36, Headset correction 23, the Curve 22, the Normalizer 7.
+// What gives is air and pictures, never a control or its name.
+@container stage-pane (max-height: 455px) {
+  #{$card}#dsp-normalizer
+    .dsp-normalizer-dashboard.dsp-normalizer-dashboard
+    > section {
+    padding-block: 9px;
+  }
+
+  #{$card}#dsp-normalizer
+    > .dsp-card-body.dsp-card-body
+    > .dsp-normalizer-live {
+    padding-block: 7px 8px;
+
+    > .dsp-band-head {
+      min-height: 22px;
+    }
+
+    > .dsp-normalizer-meter {
+      padding-block: 5px 6px;
+    }
+  }
+
+  // The drawing keeps 46px of plot, over its names and its four readings.
+  #{$card}#dsp-denoise > .dsp-card-body.dsp-card-body {
+    gap: 5px;
+
+    > .dsp-denoise-graph.dsp-denoise-graph {
+      min-height: 84px;
+      flex-basis: 84px;
+    }
+
+    > .dsp-normalizer-stats {
+      padding-block: 4px;
+    }
+
+    > .dsp-denoise-modules {
+      gap: 5px;
+
+      > .dsp-band {
+        padding-block: 5px;
+        row-gap: 1px;
+      }
+    }
+  }
+
+  #{$card}#dsp-headset .autoeq-panel.autoeq-panel {
+    gap: 12px;
+
+    > .autoeq-panel__intro p:not(.eyebrow) {
+      display: none;
+    }
+
+    .my-curves__empty {
+      padding-block: 14px;
+    }
+  }
+
+  #{$card}#dsp-curve > .dsp-curve > .dsp-curve-plot.dsp-curve-plot {
+    min-height: 126px;
+    flex-basis: 126px;
+  }
+
+  #{$card}#dsp-eq {
+    > .dsp-card-header > .dsp-eq-settings {
+      padding-bottom: 3px;
+    }
+
+    > .dsp-card-body.dsp-card-body {
+      padding-block: 3px 4px;
+
+      > .dsp-eq {
+        gap: 5px;
+      }
+    }
+
+    .dsp-eq-picker {
+      padding-block: 1px;
+    }
+
+    .dsp-eq-bottom.dsp-eq-bottom {
+      padding-top: 5px;
+    }
+  }
+
+  // The Room: a speaker's name and its two keys on one line, which made the
+  // first of three rows 34px taller than the others whether one was picked or
+  // not, and the drawing, as tall as it is wide, no taller than those rows.
+  #{$bands} .dsp-room-pane__head > .dsp-import__spacer {
+    flex: 1 1 0;
+  }
+
+  #{$card}#dsp-room > .dsp-card-body.dsp-card-body {
+    padding-block: 3px 4px;
+  }
+
+  #{$card}#dsp-room .dsp-room-picture .dsp-room-svg {
+    width: min(100%, 100cqb - 152px);
+    justify-self: center;
+  }
+
+  @container dsp-card (min-width: 890px) {
+    #{$page} .dsp-room-page.dsp-room-page {
+      row-gap: 4px;
+    }
+
+    // Five names in a line, each as wide as its own word: the longest of the
+    // twelve languages ("Частота Охват Интенсивность Количество Текстура")
+    // is 279px of the 291 a band has here. Three over two made the page 97px
+    // taller (`_plainGroups.scss` sets that for a narrower band).
+    #{$card}#dsp-exciter
+      .dsp-exciter-band-row
+      > .dsp-band
+      > .dsp-band-dials.dsp-band-dials {
+      flex-wrap: nowrap;
+      justify-content: space-between;
+
+      > .labelled-knob.labelled-knob.labelled-knob.labelled-knob {
+        width: auto;
+        min-width: min-content;
+        max-width: none;
+        flex: 0 1 auto;
+      }
+    }
+
+    #{$card}#dsp-dynamics
+      .dsp-dynamics-curves:not(.is-narrow)
+      .dsp-dynamics-band__plot {
+      width: min(100%, max(140px, 100cqb - 262px));
+    }
+
+    // The Exciter's two choices on its name's own line, where a wide card has
+    // the room for them; where a language has longer words they go under it.
+    #{$card}#dsp-exciter > .dsp-card-header.dsp-card-header {
+      padding-block: 3px;
+
+      > :is(.dsp-card-title, .dsp-eq-bar) {
+        flex: 0 0 auto;
+      }
+
+      > .dsp-eq-settings {
+        width: auto;
+        flex: 1 1 auto;
+        order: 0;
+        padding: 0;
+      }
+    }
+  }
+}

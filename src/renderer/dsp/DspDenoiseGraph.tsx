@@ -25,6 +25,7 @@ import {
 import { IGraphLoopFrame, startGraphLoop } from './graphLoop';
 import { publishStagePlot } from './lens/stagePlot';
 import { scaleEndInk, scalePaint } from './scaleInk';
+import { figuresWithRoom } from './dspEqGraphScale';
 import { asideInk, appliedInk, outputInk } from './dspInks';
 
 /**
@@ -137,6 +138,9 @@ const GRID_HZ: [number, string][] = [
 ];
 
 const GRID_DB = [-30, -60, -90, -120];
+
+/** The same in the order a low drawing keeps their figures. */
+const GRID_DB_KEPT = [-30, -120, -60, -90];
 
 const HUM_INK = '84, 200, 255';
 /** Green, because this lane reports activity rather than a level. */
@@ -356,13 +360,16 @@ const DspDenoiseGraph = ({
       // that deep gives no sense of whether a floor at the bottom is quiet or
       // merely clipped.
       context.textAlign = 'right';
+      const levels = figuresWithRoom(GRID_DB_KEPT, toY);
       GRID_DB.forEach((db) => {
         const y = Math.round(toY(db)) + 0.5;
         context.beginPath();
         context.moveTo(PAD_L, y);
         context.lineTo(PAD_L + plotW, y);
         context.stroke();
-        context.fillText(`${db}`, PAD_L + plotW - 2, y - 2);
+        if (levels.has(db)) {
+          context.fillText(`${db}`, PAD_L + plotW - 2, y - 2);
+        }
       });
       context.textAlign = 'center';
 

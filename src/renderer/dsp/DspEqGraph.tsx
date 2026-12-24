@@ -47,6 +47,8 @@ import {
   GRAB_RADIUS,
   GRID_DB,
   GRID_DBFS,
+  GRID_DBFS_KEPT,
+  GRID_DB_KEPT,
   GRID_HZ,
   HANDLE_R,
   HEIGHT,
@@ -61,6 +63,7 @@ import {
   SPECTRUM_TOP_DB,
   dbToY,
   dbfsToY,
+  figuresWithRoom,
   hzToX,
   plotH,
   plotW,
@@ -427,6 +430,7 @@ const DspEqGraph = ({
           '12px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
         pen.textBaseline = 'middle';
 
+        const gains = figuresWithRoom(GRID_DB_KEPT, Y);
         GRID_DB.forEach((db) => {
           const y = Math.round(Y(db)) + 0.5;
           pen.strokeStyle = db === 0 ? readInk(0.22) : readInk(0.07);
@@ -435,6 +439,9 @@ const DspEqGraph = ({
           pen.moveTo(PAD_L, y);
           pen.lineTo(boxRef.current.width - PAD_R, y);
           pen.stroke();
+          if (!gains.has(db)) {
+            return;
+          }
           pen.fillStyle = textInk;
           pen.textAlign = 'right';
           pen.fillText(db > 0 ? `+${db}` : `${db}`, PAD_L - 8, y);
@@ -443,10 +450,11 @@ const DspEqGraph = ({
         // The level scale belongs to the spectrum; both axes need readable ink.
         pen.textAlign = 'left';
         pen.fillStyle = textInk;
-        GRID_DBFS.forEach((dbfs) => {
-          const level =
-            (dbfs - SPECTRUM_FLOOR_DB) / (SPECTRUM_TOP_DB - SPECTRUM_FLOOR_DB);
-          const y = Math.round(PAD_T + plotH(H) - level * plotH(H)) + 0.5;
+        const levels = figuresWithRoom(GRID_DBFS_KEPT, (dbfs) =>
+          dbfsToY(dbfs, H),
+        );
+        GRID_DBFS.filter((dbfs) => levels.has(dbfs)).forEach((dbfs) => {
+          const y = Math.round(dbfsToY(dbfs, H)) + 0.5;
           pen.fillText(`${dbfs}`, PAD_L + plotW(W) + 7, y);
         });
 

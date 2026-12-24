@@ -88,6 +88,35 @@ export const SPECTRUM_TOP_DB = 0;
  * and few enough not to compete with the gain grid beside them. */
 export const GRID_DBFS = [0, -24, -48, -72];
 
+/** The same marks in the order a low drawing keeps their figures. */
+export const GRID_DB_KEPT = [0, 12, -12, 6, -6];
+
+export const GRID_DBFS_KEPT = [0, -72, -24, -48];
+
+/** A figure's own height at 12px, and a hair of air. */
+const FIGURE_ROOM_PX = 13;
+
+/**
+ * The figures of an axis that have room, first come first kept.
+ *
+ * With the response graph open under the rack this plot can be 32px high, and
+ * its five gains stood 5px apart, each written over the next. The lines all
+ * stay; a figure nobody could read does not.
+ */
+export const figuresWithRoom = (
+  figures: readonly number[],
+  toY: (figure: number) => number,
+): ReadonlySet<number> =>
+  figures.reduce(
+    (kept, figure) =>
+      [...kept].every(
+        (other) => Math.abs(toY(other) - toY(figure)) >= FIGURE_ROOM_PX,
+      )
+        ? kept.add(figure)
+        : kept,
+    new Set<number>(),
+  );
+
 /**
  * The plot's coordinate maths, at module scope.
  *
