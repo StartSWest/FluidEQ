@@ -196,6 +196,9 @@
  */
 .device-hands .device-hand :is(button, a) {
   overflow: hidden;
+  /* As narrow as its box: one that keeps its words whole in FluidEQ's own bar
+     (the bands' count) stood out of the page beside the drawing. */
+  min-width: 0 !important;
 }
 
 /*
