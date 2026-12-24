@@ -32,23 +32,25 @@ $room: ':is(#{$mic}, #{$game})';
 
 // The room is the page's `stage-pane`, as the rack's own is: every rule a
 // page has for a short window (`_plainFit.scss`, `_plainEq.scss`,
-// `_plainDenoise.scss`) answers to this room's height too.
+// `_plainDenoise.scss`) answers to this room's height too. And as on the
+// rack a page grows to the room and never shrinks under what it holds: in a
+// window too low for it (1366 by 768 for the Mic's Reverb) the room scrolls.
+// Allowed to shrink, the card cut its own dials off, out of anybody's reach.
 #{$room} {
   display: flex;
   min-height: 0;
   flex: 1 1 auto;
   flex-direction: column;
   container: stage-pane / size;
+  overflow: hidden auto;
 
   > .dsp-card {
     display: flex;
-    min-height: 0;
-    flex: 1 1 auto;
+    flex: 1 0 auto;
     flex-direction: column;
     align-self: stretch;
 
     > .dsp-card-body {
-      min-height: 0;
       flex: 1 1 auto;
     }
   }
@@ -172,6 +174,18 @@ $room: ':is(#{$mic}, #{$game})';
 
   #{$room} > #dsp-exciter .dsp-exciter-controls {
     --plain-knob: var(--plain-knob-small);
+  }
+
+  // The two fullest pages stand closer: at 1707 by 928 the Exciter was 7px
+  // over the foot of a game's sound and the Equaliser 8.
+  #{$room} > :is(#dsp-exciter, #dsp-eq) {
+    > .dsp-card-header {
+      padding-block: 6px 7px;
+    }
+
+    > .dsp-card-body {
+      padding-block: 7px 8px;
+    }
   }
 
   // The Game filter's three notes go as the two pages' above do, in every
