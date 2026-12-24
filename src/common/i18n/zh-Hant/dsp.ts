@@ -380,7 +380,6 @@ const dsp = {
   'dsp.eq.title': '等化器',
   'dsp.eq.band': '頻段',
   'dsp.eq.bands': '頻段',
-  'dsp.eq.whole': '整個等化器',
   'dsp.eq.shape': '頻段類型',
   'dsp.eq.addLeft': '在此頻段下方新增頻段',
   'dsp.eq.addRight': '在此頻段上方新增頻段',

@@ -392,7 +392,6 @@ const dsp = {
   'dsp.eq.title': '이퀄라이저',
   'dsp.eq.band': '밴드',
   'dsp.eq.bands': '밴드',
-  'dsp.eq.whole': 'EQ 전체',
   'dsp.eq.shape': '밴드 모양',
   'dsp.eq.addLeft': '이 밴드 아래에 밴드 추가',
   'dsp.eq.addRight': '이 밴드 위에 밴드 추가',

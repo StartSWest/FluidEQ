@@ -23,7 +23,8 @@ import {
 } from '../../utils/stylesheetRules';
 
 // As Sass writes it: the quotes round a plain word are dropped.
-const LIGHT = ':root[data-window-ink=dark]';
+// A pale window, or a plate of a theme's that is on the other side of it.
+const LIGHT = ':root:is([data-window-ink=dark], [data-rack-plate-side])';
 
 describe('the Game filter on a white window', () => {
   const rules = styleRules(compileStylesheet('Dsp.scss'));
@@ -40,9 +41,10 @@ describe('the Game filter on a white window', () => {
   ])('writes the amber of %s in the caution ink', (selector) => {
     // Positive control: the dark window's rule is the amber light.
     expect(value(selector, 'color').join(' ')).toMatch(/255, 176, 89|#ffb059/);
-    expect(value(`${LIGHT} ${selector}`, 'color')).toEqual([
+    // A theme's plate may name an ink of its own for it, and falls back here.
+    expect(value(`${LIGHT} ${selector}`, 'color').join(' ')).toContain(
       'var(--ink-caution, #ffb059)',
-    ]);
+    );
   });
 
   it.each([
@@ -85,8 +87,8 @@ describe('the Game filter on a white window', () => {
     expect(value(`${LIGHT} .dsp-footsteps-legend .is-steps`, 'color')).toEqual([
       'rgba(112, 124, 134, 0.85)',
     ]);
-    expect(value(`${LIGHT} .dsp-footsteps-legend .is-calmed`, 'color')).toEqual(
-      ['var(--ink-caution, #ffb059)'],
-    );
+    expect(
+      value(`${LIGHT} .dsp-footsteps-legend .is-calmed`, 'color').join(' '),
+    ).toContain('var(--ink-caution, #ffb059)');
   });
 });

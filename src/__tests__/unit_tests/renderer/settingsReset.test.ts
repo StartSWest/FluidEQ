@@ -178,6 +178,8 @@ const KEPT = [
 const NOT_STORED = [
   // A style element's id.
   'fluideq-stage-sides',
+  // A file beside the rack's, not a stored name (`outputConfigFiles.ts`).
+  'fluideq-room-recording.txt',
   // Events.
   'fluideq-band-menu',
   'fluideq-clear-autoeq-selection',

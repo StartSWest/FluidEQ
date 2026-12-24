@@ -411,7 +411,6 @@ const dsp = {
   'dsp.eq.title': 'イコライザー',
   'dsp.eq.band': 'バンド',
   'dsp.eq.bands': 'バンド',
-  'dsp.eq.whole': 'EQ全体',
   'dsp.eq.shape': 'バンドの種類',
   'dsp.eq.addLeft': 'このバンドの下に追加',
   'dsp.eq.addRight': 'このバンドの上に追加',

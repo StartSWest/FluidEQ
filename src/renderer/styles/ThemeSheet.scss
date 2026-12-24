@@ -75,7 +75,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // *** One sheet under everything *******************************************
 #{$over} {
   // The floor is the sheet, laid under it with what is drawn on it.
-  &:has(> .window-titlebar) {
+  // `#root` twice for its weight: the window alone wears a sheet, and a
+  // `:has()` here was a question about the whole document.
+  &#root {
     background: none;
   }
 

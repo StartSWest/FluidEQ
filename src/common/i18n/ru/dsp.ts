@@ -413,7 +413,6 @@ const dsp = {
   'dsp.eq.title': 'Эквалайзер',
   'dsp.eq.band': 'Полоса',
   'dsp.eq.bands': 'Полосы',
-  'dsp.eq.whole': 'Весь эквалайзер',
   'dsp.eq.shape': 'Тип полосы',
   'dsp.eq.addLeft': 'Добавить полосу ниже этой',
   'dsp.eq.addRight': 'Добавить полосу выше этой',

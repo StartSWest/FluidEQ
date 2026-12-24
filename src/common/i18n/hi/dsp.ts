@@ -412,7 +412,6 @@ const dsp = {
   'dsp.eq.title': 'इक्वलाइज़र',
   'dsp.eq.band': 'बैंड',
   'dsp.eq.bands': 'बैंड',
-  'dsp.eq.whole': 'पूरा EQ',
   'dsp.eq.shape': 'बैंड का प्रकार',
   'dsp.eq.addLeft': 'इसके नीचे एक बैंड जोड़ें',
   'dsp.eq.addRight': 'इसके ऊपर एक बैंड जोड़ें',

@@ -159,10 +159,8 @@ describe('DSP processor headers', () => {
       within(actions as HTMLElement).getByTitle('Add a band below this one'),
     ).toBeInTheDocument();
     expect(
-      within(actions as HTMLElement).getByRole('button', {
-        name: /^(On|Off)$/,
-      }),
-    ).toHaveAttribute('aria-pressed');
+      within(actions as HTMLElement).getByRole('checkbox', { name: 'Band' }),
+    ).toBeChecked();
     expect(strip.querySelector(':scope > .labelled-knob')).toBeNull();
     expect(strip.querySelector(':scope > .button')).toBeNull();
   });

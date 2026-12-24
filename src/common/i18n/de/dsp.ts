@@ -421,7 +421,6 @@ const dsp = {
   'dsp.eq.title': 'Equalizer',
   'dsp.eq.band': 'Band',
   'dsp.eq.bands': 'Bänder',
-  'dsp.eq.whole': 'Ganzer EQ',
   'dsp.eq.shape': 'Bandform',
   'dsp.eq.addLeft': 'Band unterhalb dieses einfügen',
   'dsp.eq.addRight': 'Band oberhalb dieses einfügen',

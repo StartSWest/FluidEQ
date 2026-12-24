@@ -39,6 +39,12 @@ jest.mock('../../../renderer/utils/audioEngineApi', () => ({
   getAudioEngineStatus: jest.fn(),
 }));
 
+// The Room's list asks main for the listener's own recorded rooms.
+jest.mock('../../../renderer/utils/equalizerApi', () => ({
+  ...jest.requireActual('../../../renderer/utils/equalizerApi'),
+  readOwnRooms: jest.fn(async () => []),
+}));
+
 const APO_STATUS: IAudioEngineStatus = {
   engine: 'apo',
   apo: { installed: true },
