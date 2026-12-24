@@ -16,6 +16,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import { useEffect, useMemo, useState } from 'react';
 import {
+  engineRunsDialogue,
   normaliseEndpointGuid,
   type IEngineHealth,
   type IEngineLatency,
@@ -27,8 +28,11 @@ import {
   IPlayerProcessingLatency,
   usePlayerProcessingLatency,
 } from '../dsp/processingLatency';
+import withDialogueDelay from '../dsp/dialogueDelay';
 import { useRackGate } from '../dsp/rackPlacement';
+import { usePlaybackDspSettings } from '../dsp/store';
 import { useOutputEditor } from './outputEditor';
+import { useKnownAudioEngineStatus } from './useAudioEngineStatus';
 
 const bridge = () => window.electron?.ipcRenderer;
 
@@ -188,13 +192,16 @@ const RACK_STAGES = new Set([
   'leveler',
   'restoration',
   'deEsser',
+  'dialogue',
   'exciter',
   'bassForge',
   'linearEq',
+  'knobEq',
   'footsteps',
   'bassPunch',
   'room',
   'dimension',
+  'dynamics',
   'maximizer',
   'headroom',
   'master',
@@ -233,9 +240,18 @@ export const combineListenedDelay = (
 export const useListenedDelay = (output: IListenedOutput) => {
   const gate = useRackGate();
   const player = usePlayerProcessingLatency();
-  return combineListenedDelay(
+  const settings = usePlaybackDspSettings();
+  const status = useKnownAudioEngineStatus();
+  const delay = combineListenedDelay(
     output,
     gate.libraryAudible && gate.librarySourceReady !== true,
     player,
   );
+  // An engine from before Dialogue does not play it: nothing to list.
+  return delay && engineRunsDialogue(status?.fluid.dllVersion)
+    ? {
+        ...delay,
+        latency: withDialogueDelay(delay.latency, settings, delay.gameMode),
+      }
+    : delay;
 };
