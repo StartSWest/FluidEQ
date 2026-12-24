@@ -176,6 +176,8 @@ const KEPT = [
 
 /** Written out in the source, and never a stored name. */
 const NOT_STORED = [
+  // A style element's id.
+  'fluideq-stage-sides',
   // Events.
   'fluideq-band-menu',
   'fluideq-clear-autoeq-selection',

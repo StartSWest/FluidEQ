@@ -93,6 +93,8 @@ export const SETTING_STEMS: readonly string[] = [
   // the packs stay the account's, on the server and on the computer.
   'fluideq.rackSkin',
   'fluideq.windowTheme',
+  // Whether the worn theme writes the window in its own letter.
+  'fluideq.themeHand',
   // How the theme show plays, not the themes in it, which are its owner's
   // (`themeShow/showStore.ts`): a reset window is not dressed again by it.
   'fluideq.themeShowPlay',
