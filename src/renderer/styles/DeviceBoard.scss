@@ -11,6 +11,10 @@
   display: grid;
   flex: 1 0 auto;
   align-self: stretch;
+  // From the top: beside a taller list the card is as high as the list, and
+  // rows left to share that out hung the device in the middle of it (the
+  // Gaming Lab, 2026-12-23: "top space wasted").
+  align-content: start;
   place-items: start center;
   min-width: 0;
 }

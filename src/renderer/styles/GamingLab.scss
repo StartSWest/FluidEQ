@@ -317,14 +317,57 @@ SPDX-License-Identifier: GPL-3.0-or-later
   gap: 10px;
 }
 
+// The game's head stands still over the two, and each scrolls by itself, as
+// the DSP page's rail and stage do. Scrolling together, a stage of any height
+// scrolled for the list beside it, which is taller than most windows (Ivan,
+// 2026-12-23: "fix the mess also in gaming lab, top space wasted and
+// scroll").
+.gaming-lab__body:has(> .gaming-panel) {
+  padding: 18px 0 0 10px;
+  overflow: hidden;
+}
+
+.gaming-lab__body > .gaming-panel {
+  flex: 1 1 auto;
+  min-height: 0;
+
+  > :not(.gaming-panel__body) {
+    margin-right: 16px;
+  }
+}
+
+.gaming-panel__body > .gaming-editor {
+  @include slim-scrollbar;
+  min-height: 0;
+  padding: 0 16px 16px;
+  overflow: hidden auto;
+}
+
 // The DSP page's rows (`_dspStudio.scss` draws them for both pages), in
 // three named groups. A studio rail's width since each row carries its
 // switch (`DspRailRow`): at 212px the switch left "Game filter" beside its
 // "tuned" word as "Game fil…" (harness, 2026-11-25).
 .gaming-rail {
+  @include slim-scrollbar;
   flex: 0 0 auto;
   gap: 4px;
-  width: $studio-rail-width;
+  // Its bar stands in the gap before the hairline, never over the switches.
+  width: calc(#{$studio-rail-width} + 8px);
+  min-height: 0;
+  margin-right: -8px;
+  overflow: hidden auto;
+  scrollbar-gutter: stable;
+
+  // Its seventeen rows stand whole on a window no taller than Full HD's: at
+  // the DSP rail's height the last ones were under the foot of a 2K screen at
+  // 150%, with the game's head above the list and the player's bar out.
+  @media (max-height: $bp-full-hd-height) {
+    gap: 0;
+
+    .dsp-rail-tab {
+      padding-block: 5px;
+    }
+  }
 }
 
 // One line, as the DSP rail's and the Library's shelf names: a name that
@@ -340,6 +383,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
   padding: 12px 10px 6px;
   @include studio-rail-heading;
   @include truncate;
+
+  @media (max-height: $bp-full-hd-height) {
+    padding-block: 7px 2px;
+  }
 }
 
 .gaming-rail__group {
@@ -375,7 +422,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // its glyph's corner and "tuned" becomes a dot of its colour under it.
 @container gaming-lab (max-width: 760px) {
   .gaming-rail {
-    width: 36px;
+    width: calc(36px + 8px);
     gap: 0;
   }
 

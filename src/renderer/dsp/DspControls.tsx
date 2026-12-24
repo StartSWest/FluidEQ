@@ -148,9 +148,13 @@ const stageHeadWraps = (header: HTMLElement): boolean => {
   );
 };
 
-/** `dsp-de-esser` → `de-esser`: a device is named after the card it draws. */
+/**
+ * `dsp-de-esser` → `de-esser`: a device is named after the card it draws, and
+ * a game's own card of a stage (`gaming-headset`) wears that stage's. The Mic's
+ * cards keep the page's name in theirs (`mic-gate`): its gate is not the rack's.
+ */
 const pieceOfCard = (id: string): string | undefined =>
-  id.startsWith('dsp-') ? id.slice(4) : undefined;
+  id.startsWith('mic-') ? id : /^(?:dsp|gaming)-(.+)$/.exec(id)?.[1];
 
 /** A device writes the stage's sentence itself, where it has a place for it. */
 interface IDeviceCardProps extends Omit<IProcessorCardProps, 'descriptionKey'> {

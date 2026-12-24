@@ -90,8 +90,12 @@ export interface IDspCurveCardProps {
  */
 const UNKNOWN_OUTPUT_RATE = 48_000;
 
-/** The filter's own page; a draft of a preset and a game's copy have others. */
-const PAGE_ID = 'dsp-curve';
+/**
+ * The filter's own pages, in the rack and in a game's (Ivan, 2026-12-23: "the
+ * curves don't have the filter either"). The EQ page's edit of a preset is a
+ * part of another page and stays FluidEQ's own.
+ */
+const PAGE_IDS: readonly string[] = ['dsp-curve', 'gaming-curve'];
 
 /** The curve the card draws when none plays: the grid and the spectrum alone. */
 const NO_CURVE: IEqSettings = clampPresetCurve({
@@ -209,7 +213,7 @@ const DspCurveCard = ({
 
   // The worn theme's device, on the filter's own page alone, and only where
   // there is a capture: its picture lives by what is heard.
-  const isPage = useIsStagePage() && id === PAGE_ID;
+  const isPage = useIsStagePage() && PAGE_IDS.includes(id);
   const piece = useWornDevice(
     'rack',
     isPage && hasLiveAudio ? CURVE_DEVICE : undefined,

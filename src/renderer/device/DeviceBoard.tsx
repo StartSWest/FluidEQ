@@ -9,7 +9,7 @@ import type { TranslationKey } from '../../common/i18n/en';
 import { startGraphLoop } from '../dsp/graphLoop';
 import { readDspAnalysisLive } from '../dsp/store';
 import { useTranslation } from '../utils/I18nContext';
-import { pageFit, type IDeviceFit } from './deviceFit';
+import { pageFit, type IDeviceFit, type IDeviceRoom } from './deviceFit';
 import { startDevice, type IDeviceClient } from './deviceClient';
 import type { IDeviceDesk } from './deviceDesk';
 import DeviceDrags from './DeviceDrags';
@@ -19,6 +19,7 @@ import type {
   IDevicePlan,
   IDeviceState,
 } from './devicePiece';
+import { watchPageRoom } from './pageRoom';
 import '../styles/DeviceBoard.scss';
 
 interface IDeviceBoardProps {
@@ -36,27 +37,27 @@ interface IDeviceBoardProps {
   onFailed: (message: string) => void;
 }
 
-/** What scrolls the page the card is on, or the window. */
-const scrollerOf = (element: Element): Element => {
-  let at = element.parentElement;
-  while (at && !/auto|scroll/.test(getComputedStyle(at).overflowY)) {
-    at = at.parentElement;
-  }
-  return at ?? document.documentElement;
-};
-
 /** How long a device goes on being drawn once the sound stops. */
 const SETTLE_MS = 700;
 
-/**
- * What of its height is room: a page keeps air at its head and foot, and a
- * device as high as the whole page went under the edge by that much, with a
- * scroll bar for it (a 2K window at 150%, the player's bar out).
- */
-const roomIn = (page: Element): number => {
-  const { paddingTop, paddingBottom } = getComputedStyle(page);
-  const air = Number.parseFloat(paddingTop) + Number.parseFloat(paddingBottom);
-  return Math.max(0, page.clientHeight - (Number.isFinite(air) ? air : 0));
+/** The room of a device that fills a box of its own: the box's inside. */
+const watchBoxRoom = (
+  box: HTMLElement,
+  say: (room: IDeviceRoom) => void,
+): (() => void) => {
+  const look = () => {
+    const { paddingTop, paddingBottom } = getComputedStyle(box);
+    const air =
+      Number.parseFloat(paddingTop) + Number.parseFloat(paddingBottom);
+    say({
+      width: box.clientWidth,
+      height: Math.max(0, box.clientHeight - (Number.isFinite(air) ? air : 0)),
+    });
+  };
+  const sizes = new ResizeObserver(look);
+  sizes.observe(box);
+  look();
+  return () => sizes.disconnect();
 };
 
 /**
@@ -150,25 +151,30 @@ const DeviceBoard = ({
     if (!place) {
       return undefined;
     }
-    const page = fit.from === 'page' ? scrollerOf(place) : place;
     // The page's own notices stand over the device while they are true, and
     // the device under them is as much shorter.
     const notices = place.querySelector<HTMLElement>('.device-notices');
+    let whole: IDeviceRoom = { width: 0, height: 0 };
     const look = () => {
-      const width = place.clientWidth;
-      const height = Math.max(0, roomIn(page) - (notices?.offsetHeight ?? 0));
+      const { width } = whole;
+      const height = Math.max(0, whole.height - (notices?.offsetHeight ?? 0));
       setRoom((was) =>
         was.width === width && was.height === height ? was : { width, height },
       );
     };
-    look();
-    const observer = new ResizeObserver(look);
-    observer.observe(place);
-    observer.observe(page);
+    const watchRoom = fit.from === 'page' ? watchPageRoom : watchBoxRoom;
+    const forget = watchRoom(place, (next) => {
+      whole = next;
+      look();
+    });
+    const sizes = new ResizeObserver(look);
     if (notices) {
-      observer.observe(notices);
+      sizes.observe(notices);
     }
-    return () => observer.disconnect();
+    return () => {
+      forget();
+      sizes.disconnect();
+    };
   }, [fit]);
 
   // Told once for every change, after all of the page's controls have said
