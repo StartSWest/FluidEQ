@@ -7,6 +7,7 @@ it under the terms of the GNU General Public License version 3 or later.
 */
 
 import { LEVEL_FLOOR_DB, LEVEL_HOT_DB, levelFraction } from '../outputLevel';
+import { drawVuScale } from './meterVu';
 
 /**
  * What the meter prints round its strips — the scale, the channel letters,
@@ -16,6 +17,8 @@ import { LEVEL_FLOOR_DB, LEVEL_HOT_DB, levelFraction } from '../outputLevel';
 
 /** The dB marks the strips are read against, on either side of the pair. */
 const SCALE_GAP = 5;
+/** The VU's numbers have no ticks beside them: its scale is in the slot. */
+const VU_GAP = 6;
 const SCALE_MARKS: readonly number[] = [0, -6, -12, -20, -30, -40, -60];
 
 /**
@@ -324,9 +327,9 @@ export interface IMeterPrint {
   rectHeight: number;
   /**
    * Absent for a style with no scale, and while the meter is off; `rows` is
-   * a ladder's lamp count, which the marks snap to.
+   * a ladder's lamp count, which the marks snap to. The VU's is its own.
    */
-  scale: { rows: number | undefined } | undefined;
+  scale: { rows: number | undefined } | 'vu' | undefined;
   letters: readonly string[];
   /** Absent while the meter is off. */
   styleName: string | undefined;
@@ -348,7 +351,13 @@ export const drawMeterPrint = (
   context: CanvasRenderingContext2D,
   print: IMeterPrint,
 ) => {
-  if (print.scale) {
+  if (print.scale === 'vu') {
+    const { ink, ceiling, rectY: y, rectHeight: height } = print;
+    const left = print.startX - VU_GAP;
+    const right = print.startX + print.totalWidth + VU_GAP;
+    drawVuScale(context, { x: left, y, height }, 'left', ink, ceiling);
+    drawVuScale(context, { x: right, y, height }, 'right', ink, ceiling);
+  } else if (print.scale) {
     const { rows } = print.scale;
     drawScale(
       context,

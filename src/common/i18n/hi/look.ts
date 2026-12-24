@@ -51,6 +51,9 @@ const look: Partial<Dictionary> = {
   'look.channels': 'चैनल',
   'look.channels.joined': 'एक साथ',
   'look.channels.split': 'बायाँ और दायाँ',
+  'look.fineDetail': 'बारीक विवरण',
+  'look.fineDetailHint':
+    'हर सुर और हर ओवरटोन अलग, सबसे तेज़ वालों की आवृत्ति के साथ।',
   'look.edit': 'रूप संपादित करें',
   'look.close': 'रूप संपादक बंद करें',
   'look.closeHint': 'बिना सहेजे बंद करें (Esc)',

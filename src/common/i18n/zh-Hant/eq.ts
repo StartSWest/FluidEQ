@@ -367,6 +367,7 @@ const eq = {
   'graph.channel.right': 'R',
   'graph.legend.live': '直播',
   'graph.legend.peak': '巔峰',
+  'graph.legend.rms': 'RMS',
   'graph.legend.average': '平均',
   'graph.legend.max': '最大',
   'graph.legend.before': '之前',

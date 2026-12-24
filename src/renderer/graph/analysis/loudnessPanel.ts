@@ -7,6 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import { readInk } from '../../utils/theme';
 import { isLightWindow } from '../../utils/windowSide';
 import {
+  ANALYSIS_RANGE_DB,
   clamp01,
   rampRgba,
   type IAnalysisFrame,
@@ -117,6 +118,8 @@ export const SCALE_TROUBLE_INK = 'rgba(255, 96, 112, 0.3)';
 export const SCALE_BRACKET_INK = whiteAt(SCALE_BRACKET_ALPHA);
 export const BAR_TRACK_INK = { alpha: 0.22, ink: whiteAt(BAR_TRACK_ALPHA) };
 export const BAR_MARK_ALPHA = 0.9;
+/** What a bar keeps of its fill past its RMS. */
+export const BAR_LIGHTER = 0.45;
 export const BAR_TICK_ALPHA = 0.8;
 export const WIDTH_FILL = { ramp: 0.85, alpha: 0.95 } as const;
 
@@ -145,6 +148,10 @@ export interface IPanel {
  * (`LookTileArt`).
  */
 export const PANEL_MIN_WIDTH = 260;
+/** From this wide the bars have the room for both of their numbers. */
+const BOTH_FIGURES_FROM = 440;
+/** Where the second number begins, after the first one's own room. */
+const SECOND_FIGURE = 46;
 export const PANEL_MIN_DEPTH = 120;
 
 /** Nothing is drawn in a box too small to hold a legible instrument. */
@@ -168,7 +175,7 @@ export const layoutPanel = (
   const dialX = plot.left + pad + radius;
   const dialY = band.top + pad + radius;
   const barLeft = dialX + radius + pad * 1.6;
-  const readoutWidth = 52;
+  const readoutWidth = width >= BOTH_FIGURES_FROM ? 118 : 52;
   const barWidth = Math.max(60, plot.right - pad - barLeft - readoutWidth);
   /**
    * The three bars are centred on the dial rather than started at the top of
@@ -436,13 +443,21 @@ export const paintCorrelationWords = (
   context.globalAlpha = 1;
 };
 
+/** What a level bar shows, each as a share of its scale. */
+export interface IBarReading {
+  /** As far as the sound reaches. */
+  level: number;
+  /** As far as it is heard: the bar is solid to here. */
+  rms: number;
+  mark: number;
+}
+
 /** A level bar with its peak mark, ticked with the decibel scale. */
 export const paintBar = (
   frame: IAnalysisFrame,
   panel: IPanel,
   row: number,
-  level: number,
-  mark: number,
+  { level, rms, mark }: IBarReading,
   stops: readonly string[],
 ): void => {
   const { context, band, tuning } = frame;
@@ -458,17 +473,28 @@ export const paintBar = (
   for (let stop = 0; stop <= 8; stop += 1) {
     paint.addColorStop(stop / 8, rampRgba(stops, stop / 8, 1));
   }
-  context.globalAlpha = band.opacity * tuning.fillOpacity;
   context.fillStyle = paint;
-  context.beginPath();
-  context.roundRect(
+  const solid = barWidth * clamp01(rms);
+  const body = new Path2D();
+  body.roundRect(
     barLeft,
     top,
     Math.max(barHeight, barWidth * clamp01(level)),
     barHeight,
     barHeight / 2,
   );
-  context.fill();
+  [
+    { from: barLeft, width: solid, share: 1 },
+    { from: barLeft + solid, width: barWidth - solid, share: BAR_LIGHTER },
+  ].forEach(({ from, width, share }) => {
+    context.save();
+    context.beginPath();
+    context.rect(from, top, width, barHeight);
+    context.clip();
+    context.globalAlpha = band.opacity * tuning.fillOpacity * share;
+    context.fill(body);
+    context.restore();
+  });
 
   if (mark > 0.004) {
     context.globalAlpha = band.opacity * BAR_MARK_ALPHA;
@@ -490,13 +516,17 @@ export const paintBar = (
   context.globalAlpha = 1;
 };
 
-/** A bar's letter, and its number in decibels in the room kept for it. */
+/** A bar's share of its scale, as its number. */
+const figureOf = (share: number): string =>
+  share <= 0 ? '—' : ((share - 1) * ANALYSIS_RANGE_DB).toFixed(1);
+
+/** A bar's letter, and its numbers in decibels in the room kept for them. */
 export const paintBarWords = (
   frame: IAnalysisFrame,
   panel: IPanel,
   row: number,
   label: string,
-  mark: number,
+  { mark, rms }: Pick<IBarReading, 'mark' | 'rms'>,
 ): void => {
   const { context, band } = frame;
   const { barLeft, barWidth, barHeight } = panel;
@@ -512,12 +542,19 @@ export const paintBarWords = (
   context.font = '600 11px system-ui, sans-serif';
   context.textAlign = 'left';
   context.fillStyle = readInk(TEXT_ALPHA);
-  const db = mark <= 0 ? -Infinity : (mark - 1) * 80;
-  context.fillText(
-    Number.isFinite(db) ? `${db.toFixed(1)} dB` : '— dB',
-    barLeft + barWidth + 8,
-    top + barHeight / 2,
-  );
+  const at = barLeft + barWidth + 8;
+  const middle = top + barHeight / 2;
+  if (panel.readoutWidth <= SECOND_FIGURE + 8) {
+    context.fillText(`${figureOf(mark)} dB`, at, middle);
+  } else {
+    context.fillText(figureOf(mark), at, middle);
+    context.fillStyle = readInk(LABEL_ALPHA);
+    context.fillText(
+      `${frame.legend.rms} ${figureOf(rms)}`,
+      at + SECOND_FIGURE,
+      middle,
+    );
+  }
   context.globalAlpha = 1;
 };
 

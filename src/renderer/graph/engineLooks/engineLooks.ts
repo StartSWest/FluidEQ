@@ -232,7 +232,10 @@ export const engineAnalysisStep = (
 // 2026-11-27).
 // 13: Synthwave is back, nicer: a dusk sky, sliding sun cuts, a far range and
 // the sun's reflection (2026-11-29).
-const LOOK_PACK_VERSION = 13;
+// 14: the Analyzer can leave its detail in, its hold a shadow then instead of
+// dashes (`fineBand.ts`), and the stereo panel's bars are solid as far as each
+// channel is heard (2026-12-24).
+const LOOK_PACK_VERSION = 14;
 
 const packs = new Map<GraphStyle, IScenePack>();
 

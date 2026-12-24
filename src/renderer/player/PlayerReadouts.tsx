@@ -9,6 +9,7 @@ import { engineSupportsGameMode } from 'common/engineHealth';
 import { useLiveAudioControl } from '../audio/LiveAudioContext';
 import { formatLatencyMs } from '../components/LatencyReadout';
 import { setGameMode, useDspSettings } from '../dsp/store';
+import { advanceRms, createRmsFollower } from '../graph/outputRms';
 import { useFluidEqShell } from '../utils/FluidEqContext';
 import { useTranslation } from '../utils/I18nContext';
 import writeLiveText from '../utils/liveText';
@@ -28,13 +29,14 @@ const FLOOR_DB = -60;
 const NO_LEVEL = '–';
 
 /**
- * THE THREE READINGS UNDER THE SONG (Ivan, 2026-10-25, the one amp): how loud
- * the sound going out is, how long the engine holds it, and the output's
- * rate — each a figure and its unit in a small chip.
+ * THE THREE READINGS UNDER THE SONG (Ivan, 2026-10-25, the one amp): the
+ * level going out, how long the engine holds it, and the output's rate — each
+ * a figure and its unit in a small chip. The level says two (2026-12-24): how
+ * high it reaches and how loud it is heard.
  *
- * The level is read from the live capture and written straight into its
- * chip four times a second, never through React, and stands at a dash while
- * nothing is going out rather than at minus infinity. The delay and the rate
+ * They are read from the live capture and written straight into their chip
+ * four times a second, never through React, and stand at a dash while nothing
+ * is going out rather than at minus infinity. The delay and the rate
  * are the engine's report of the output being listened to
  * (`useListenedOutput`), so they are there under the FluidEQ Engine only.
  *
@@ -56,18 +58,34 @@ const PlayerReadouts = () => {
   const activeRef = useRef(isActive);
   activeRef.current = isActive;
   const levelRef = useRef<HTMLElement>(null);
+  const rmsRef = useRef<HTMLElement>(null);
+  const heardRef = useRef({ followers: [createRmsFollower()], at: 0 });
 
   const showLevel = useCallback(() => {
     const chip = levelRef.current;
     if (!chip) {
       return false;
     }
-    const peaks = activeRef.current
-      ? (readRef.current()?.channelPeaks ?? [])
-      : [];
+    const live = activeRef.current ? readRef.current() : undefined;
+    const peaks = live?.channelPeaks ?? [];
     const loudest = peaks.reduce((max, peak) => Math.max(max, peak), 0);
     const db = loudest > 0 ? 20 * Math.log10(loudest) : -Infinity;
     writeLiveText(chip, db > FLOOR_DB ? db.toFixed(1) : NO_LEVEL);
+    const heard = heardRef.current;
+    const now = performance.now();
+    const averages = live?.channelAverages ?? [];
+    const rmsDb = averages.reduce((most, amplitude, channel) => {
+      heard.followers[channel] ??= createRmsFollower();
+      return Math.max(
+        most,
+        advanceRms(heard.followers[channel], amplitude, now - heard.at),
+      );
+    }, FLOOR_DB);
+    heard.at = now;
+    writeLiveText(
+      rmsRef.current,
+      rmsDb > FLOOR_DB ? rmsDb.toFixed(1) : NO_LEVEL,
+    );
     return activeRef.current;
   }, []);
   const kick = useSmoothFrames(showLevel, {
@@ -100,7 +118,10 @@ const PlayerReadouts = () => {
   return (
     <span className="player-readouts">
       <span className="player-readouts__chip" title={t('player.readout.level')}>
+        <small>{t('graph.legend.peak')}</small>
         <b ref={levelRef}>{NO_LEVEL}</b>
+        <small>{t('graph.legend.rms')}</small>
+        <b ref={rmsRef}>{NO_LEVEL}</b>
         <small>{t('player.unit.db')}</small>
       </span>
       {ms !== undefined && supportsGame && (

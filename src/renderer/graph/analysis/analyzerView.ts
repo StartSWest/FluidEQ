@@ -121,11 +121,47 @@ export const ANALYZER_FIGURES: Readonly<
   behind: { fill: 0.55, edge: 0.55, thinner: 0.6, hold: 0.32 },
 };
 
+/**
+ * WITH THE DETAIL LEFT IN (`fineBand.ts`) the figure is drawn for hundreds of
+ * hairs instead of a curve: a body nearly solid, a hairline edge, and the
+ * peak hold as a shadow behind it rather than a dashed line over it, which
+ * among so many peaks was one more tangle. Their names say which is which
+ * (`peakNames.ts`), so no pips either. A figure that is only stroked has no
+ * body to cast one, and keeps its dashes.
+ */
+const FINE_FIGURE = { fill: 1.12, edge: 0.79, edgeWidth: 0.5 };
+/** The shadow's share of the look's fill, on a dark window and a light one. */
+export const FINE_SHADOW = { dark: 0.35, light: 1.1 };
+
+/** Whether the peak hold is a shadow behind the figure. */
+export const castsShadow = ({ tuning }: IAnalysisReading): boolean =>
+  tuning.fineDetail && tuning.filled;
+
+/** A figure as the reading in hand draws it. */
+export const figureOf = (
+  reading: IAnalysisReading,
+  kind: keyof typeof ANALYZER_FIGURES,
+): IAnalyzerFigure => {
+  const figure = ANALYZER_FIGURES[kind];
+  return reading.tuning.fineDetail
+    ? {
+        ...figure,
+        fill: figure.fill * FINE_FIGURE.fill,
+        edge: figure.edge * FINE_FIGURE.edge,
+      }
+    : figure;
+};
+
 /** How wide a figure's edge is drawn. */
 export const figureEdgeWidth = (
   reading: IAnalysisReading,
   figure: IAnalyzerFigure,
-): number => Math.max(1, reading.edge.width - figure.thinner);
+): number =>
+  Math.max(
+    1,
+    (reading.edge.width - figure.thinner) *
+      (reading.tuning.fineDetail ? FINE_FIGURE.edgeWidth : 1),
+  );
 
 /** How hard the joined figure's halo burns, 0 for none. */
 export const analyzerHalo = (
@@ -259,17 +295,35 @@ const paintFigure = (
   textured: boolean,
 ): void => {
   const onWhite = isLightWindow();
+  const isShadowed = castsShadow(frame);
+  if (isShadowed) {
+    paintSpectrum(frame, hold, {
+      fillAlpha:
+        frame.tuning.fillOpacity *
+        figure.fill *
+        (onWhite
+          ? LIGHT_WINDOW_FILL_SHARE * FINE_SHADOW.light
+          : FINE_SHADOW.dark),
+      edgeAlpha: 0,
+      textured: false,
+      flat: onWhite,
+    });
+  }
   paintSpectrum(frame, levels, {
-    fillAlpha:
+    fillAlpha: Math.min(
+      1,
       frame.tuning.fillOpacity *
-      figure.fill *
-      (onWhite ? LIGHT_WINDOW_FILL_SHARE : 1),
+        figure.fill *
+        (onWhite ? LIGHT_WINDOW_FILL_SHARE : 1),
+    ),
     edgeAlpha: figure.edge,
     edgeWidth: figureEdgeWidth(frame, figure),
     textured,
     flat: onWhite,
   });
-  paintHold(frame, hold, figure.hold);
+  if (!isShadowed) {
+    paintHold(frame, hold, figure.hold);
+  }
 };
 
 const drawAnalyzerView = (
@@ -287,10 +341,10 @@ const drawAnalyzerView = (
       asMate(frame),
       split[1],
       holds.behind,
-      ANALYZER_FIGURES.behind,
+      figureOf(frame, 'behind'),
       false,
     );
-    paintFigure(frame, split[0], holds.front, ANALYZER_FIGURES.front, true);
+    paintFigure(frame, split[0], holds.front, figureOf(frame, 'front'), true);
     context.globalAlpha = 1;
     return holds.highest > STILL_ENOUGH;
   }
@@ -299,7 +353,7 @@ const drawAnalyzerView = (
   if (halo > 0) {
     paintHalo(frame, spectrumLine(frame, levels), halo);
   }
-  paintFigure(frame, levels, holds.front, ANALYZER_FIGURES.joined, true);
+  paintFigure(frame, levels, holds.front, figureOf(frame, 'joined'), true);
   context.globalAlpha = 1;
   // The hold is still sliding long after the body has settled, so the loop
   // keeps running while any mark is above the floor it would rest on.

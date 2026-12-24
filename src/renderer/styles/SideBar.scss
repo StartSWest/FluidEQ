@@ -365,7 +365,7 @@ $name-reach: 14px;
   }
 }
 
-// The louder channel's held peak, printed beside the heading. Live while
+// The louder channel's held peak, and its RMS beside it. Live while
 // something plays, a dash while nothing is captured. As wide as its widest
 // reading (`LiveFigure`), so a shorter one stands against the column's edge.
 .side-bar__reading {
@@ -373,11 +373,33 @@ $name-reach: 14px;
   font-size: $text-small;
   font-weight: $weight-bold;
   font-variant-numeric: tabular-nums;
-  text-align: end;
+  text-align: center;
+}
 
-  &.is-idle {
+// How high it reaches and how loud it is heard, under the strips.
+.side-bar__figures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+
+  &.is-idle .side-bar__reading {
     color: $text-faint;
   }
+}
+
+.side-bar__figure {
+  display: grid;
+  justify-items: center;
+  min-width: 0;
+}
+
+.side-bar__figure-name {
+  max-width: 100%;
+  overflow: hidden;
+  color: $text-faint;
+  font-size: $text-micro;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 // The strips stand on the pane itself. They stood in a recessed well for a

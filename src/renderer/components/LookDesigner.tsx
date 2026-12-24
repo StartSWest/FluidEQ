@@ -696,6 +696,28 @@ const LookEditor = ({
           </div>
         )}
 
+        {/* Not over a theme's or the Store's own graph: the finer reading is
+            the Analyzer FluidEQ comes with (Ivan, 2026-12-24). */}
+        {settings.fineDetail && !pack && (
+          <div className="look-designer__row look-designer__row--switch">
+            <div className="look-designer__caption">
+              <label htmlFor="look-designer-fine-detail">
+                {t('look.fineDetail')}
+              </label>
+              <Switch
+                id="look-designer-fine-detail"
+                ariaLabel={t('look.fineDetail')}
+                isOn={tuning.fineDetail}
+                isDisabled={false}
+                handleToggle={() => tune({ fineDetail: !tuning.fineDetail })}
+              />
+            </div>
+            <span className="look-designer__hint">
+              {t('look.fineDetailHint')}
+            </span>
+          </div>
+        )}
+
         {/* The glow: the figure's own light, in any mode. It lived under the
             rainbow heading and was disabled outside the mode, which made it a
             dead slider on every ordinary look; the halo is the figure's own

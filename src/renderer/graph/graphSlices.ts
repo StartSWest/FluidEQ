@@ -330,6 +330,20 @@ export const readBandLevels = (
   return levels;
 };
 
+/**
+ * The long window alone, `bins` of it wide round `frequency`, in the decibels a
+ * tone reads at: from the bins `readBandLevels` last converted.
+ */
+export const sliceOfLongWindow = (
+  { low }: IGraphBandLayout,
+  frequency: number,
+  bins: number,
+): number => {
+  const middle = frequency / low.binHz + 0.5;
+  const power = powerBetween(low, middle - bins / 2, middle + bins / 2);
+  return 10 * Math.log10((power + EMPTY_POWER) / BLACKMAN_ENBW_BINS);
+};
+
 /** The same slices read from one transform, for a spectrum that arrives as one. */
 export interface IGraphSliceReader extends IGraphLevels {
   sampleRate: number;

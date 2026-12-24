@@ -15,6 +15,12 @@ import {
   createLevelFollower,
   type ILevelFollower,
 } from '../../graph/outputLevel';
+import {
+  advanceRms,
+  averageAmplitudeOf,
+  createRmsFollower,
+  type IRmsFollower,
+} from '../../graph/outputRms';
 
 /**
  * The computer's output for the two devices that stand beside every page: the
@@ -36,8 +42,12 @@ export interface IFrontLevels {
   peak: Float32Array;
   /** Left and right, 1 while its samples reach the rail. */
   clip: Float32Array;
+  /** Left and right, how loud each is heard, in dB (`outputRms.ts`). */
+  rms: Float32Array;
   /** The louder held peak, one figure a quarter of a second; none is NaN. */
   top: number;
+  /** The louder RMS, at the same pace. */
+  loud: number;
 }
 
 /** After a pause the first frame falls no further than this. */
@@ -67,9 +77,12 @@ const eased = (shown: number, target: number, fall: number) =>
 
 export const createFrontLevels = () => {
   const figure = createSteadyReading('peak');
+  const heardFigure = createSteadyReading('mean');
   let followers: ILevelFollower[] = [];
   let shown: { level: number; peak: number }[] = [];
+  let heard: IRmsFollower[] = [];
   let top = Number.NaN;
+  let loud = Number.NaN;
   return (
     now: number,
     elapsedMs: number,
@@ -79,6 +92,7 @@ export const createFrontLevels = () => {
     const count = outputLevels.length || STEREO;
     if (followers.length !== count) {
       followers = Array.from({ length: count }, createLevelFollower);
+      heard = followers.map(createRmsFollower);
       shown = followers.map(() => ({
         level: LEVEL_FLOOR_DB,
         peak: LEVEL_FLOOR_DB,
@@ -104,12 +118,22 @@ export const createFrontLevels = () => {
       level: eased(level, targets[channel].level, fall),
       peak: eased(peak, targets[channel].peak, peakFall),
     }));
+    const rms = Float32Array.from(heard, (follower, channel) => {
+      const published = outputLevels[channel];
+      const amplitude =
+        (isRead ? fresh?.channelAverages?.[channel] : undefined) ??
+        (published ? averageAmplitudeOf(published) : 0);
+      return advanceRms(follower, amplitude, elapsedMs);
+    });
     const loudest = Math.max(...targets.map(({ peak }) => peak));
     if (outputLevels.length === 0 || loudest <= LEVEL_FLOOR_DB) {
       figure.reset();
+      heardFigure.reset();
       top = Number.NaN;
+      loud = Number.NaN;
     } else {
       top = figure.sample(now, loudest) ?? top;
+      loud = heardFigure.sample(now, Math.max(...rms)) ?? loud;
     }
     return {
       level: Float32Array.from(shown, ({ level }) => level),
@@ -117,7 +141,9 @@ export const createFrontLevels = () => {
       clip: Float32Array.from(followers, (_, channel) =>
         outputLevels[channel]?.isClipping ? 1 : 0,
       ),
+      rms,
       top,
+      loud,
     };
   };
 };

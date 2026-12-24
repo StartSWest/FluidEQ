@@ -24,6 +24,7 @@ import {
 } from './PlayerPictureDeck';
 import {
   PICTURE_LEVEL_DB,
+  PICTURE_RMS_DB,
   PICTURE_LOOK,
   PICTURE_NOW,
   PICTURE_POSITION_MS,
@@ -151,7 +152,10 @@ const PictureHero = ({ picture }: { picture: TPlayerPicture }) => {
           <span className="player-hero__artist">{song.artist}</span>
           <span className="player-readouts">
             <span className="player-readouts__chip">
+              <small>{t('graph.legend.peak')}</small>
               <b>{PICTURE_LEVEL_DB.toFixed(1)}</b>
+              <small>{t('graph.legend.rms')}</small>
+              <b>{PICTURE_RMS_DB.toFixed(1)}</b>
               <small>dB</small>
             </span>
           </span>

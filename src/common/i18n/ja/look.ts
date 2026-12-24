@@ -51,6 +51,9 @@ const look: Partial<Dictionary> = {
   'look.channels': 'チャンネル',
   'look.channels.joined': 'まとめて',
   'look.channels.split': '左と右',
+  'look.fineDetail': '細かい表示',
+  'look.fineDetailHint':
+    '音と倍音を一つずつ表示し、大きいものには周波数を付けます。',
   'look.edit': '表示を編集',
   'look.close': '表示エディターを閉じる',
   'look.closeHint': '保存せずに閉じる（Esc）',

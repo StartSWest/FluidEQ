@@ -33,6 +33,8 @@ const look = {
   'look.channels': '頻道',
   'look.channels.joined': '合併',
   'look.channels.split': '左、右',
+  'look.fineDetail': '精細顯示',
+  'look.fineDetailHint': '每個音和泛音分開顯示，最響的標出頻率。',
   'look.edit': '編輯外觀',
   'look.close': '關閉外觀設計師',
   'look.closeHint': '關閉而不儲存 (Esc)',

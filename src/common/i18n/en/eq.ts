@@ -436,6 +436,7 @@ const eq = {
   'graph.channel.right': 'R',
   'graph.legend.live': 'Live',
   'graph.legend.peak': 'Peak',
+  'graph.legend.rms': 'RMS',
   'graph.legend.average': 'Average',
   'graph.legend.max': 'Max',
   'graph.legend.before': 'Before',

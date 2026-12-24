@@ -417,6 +417,7 @@ const eq: Partial<Dictionary> = {
   'graph.channel.right': 'दाएँ',
   'graph.legend.live': 'लाइव',
   'graph.legend.peak': 'शिखर',
+  'graph.legend.rms': 'RMS',
   'graph.legend.average': 'औसत',
   'graph.legend.max': 'अधिकतम',
   'graph.legend.before': 'पहले',

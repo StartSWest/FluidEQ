@@ -50,6 +50,8 @@ const look: Partial<Dictionary> = {
   'look.channels': '声道',
   'look.channels.joined': '合并',
   'look.channels.split': '左右分开',
+  'look.fineDetail': '精细显示',
+  'look.fineDetailHint': '每个音和泛音单独显示，最响的标出频率。',
   'look.edit': '编辑外观',
   'look.close': '关闭外观编辑器',
   'look.closeHint': '关闭且不保存（Esc）',

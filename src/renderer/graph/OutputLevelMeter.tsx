@@ -96,6 +96,7 @@ import {
 } from './meter/meterPaint';
 import { watchArtImages } from '../store/artImages';
 import { ART_FOOT_BAND, artChipPlace, drawMeterArt } from './meter/meterArt';
+import { createMeterLoudness } from './meter/meterLoudness';
 import {
   drawMeterObject,
   meterObjectState,
@@ -108,6 +109,10 @@ import {
   METER_FOOT_BAND,
   drawMeterPrint,
 } from './meter/meterPrint';
+
+/** The scale beside the strips: the decibels', or the VU's own. */
+const scaleOf = (style: MeterStyle, height: number): IMeterPrint['scale'] =>
+  style === 'needle' ? 'vu' : { rows: ladderRows(style, height) };
 
 type TMeterCycleStyle = MeterStyle | 'off';
 
@@ -172,7 +177,16 @@ const channelNameKey = (index: number, isStereo: boolean): TranslationKey => {
 // as steps going out, and a slow release left the bottom of the ladder lit
 // through gaps the ear plainly hears — the reading lagged the music.
 const LEVEL_RELEASE_MS = 120;
+/** Under this of its scale a VU's needle lies on its pin. */
+const NEEDLE_AT_REST = 0.002;
+const NO_LEVELS: readonly IOutputLevel[] = [];
 const PEAK_RELEASE_MS = 900;
+
+/** What the meter says in figures. */
+export interface IMeterReading {
+  peakDb: number;
+  rmsDb: number;
+}
 
 const CHANNEL_WIDTH = 18;
 
@@ -200,14 +214,15 @@ const CHANNEL_GAP = 8;
 
 interface IOutputLevelMeterProps {
   /**
-   * The louder channel's held peak, in dB below full scale, whenever the
-   * number printed to one decimal would change; `null` while the meter is off
-   * or nothing is being captured. The side bar prints it beside the meter.
+   * The louder channel's held peak and its RMS, in dB below full scale,
+   * whenever a number printed to one decimal would change; `null` while the
+   * meter is off or nothing is being captured. The side bar prints them under
+   * the meter.
    *
    * A callback rather than state: it fires from the draw loop, and a React
    * render per frame for one number is the thing the canvas exists to avoid.
    */
-  onReading?: (peakDb: number | null) => void;
+  onReading?: (reading: IMeterReading | null) => void;
 }
 
 const OutputLevelMeter = ({ onReading }: IOutputLevelMeterProps) => {
@@ -351,6 +366,10 @@ const OutputLevelMeter = ({ onReading }: IOutputLevelMeterProps) => {
    */
   const followersRef = useRef([createLevelFollower(), createLevelFollower()]);
   const railedRef = useRef<boolean[]>([]);
+  // The set the pump published last.
+  const takenLevelsRef = useRef<IOutputLevel[] | undefined>(undefined);
+  const loudnessRef = useRef(createMeterLoudness());
+  const rmsDbRef = useRef(LEVEL_FLOOR_DB);
 
   const takeLevels = useCallback((outputLevels: IOutputLevel[]) => {
     if (isOffRef.current) {
@@ -508,6 +527,24 @@ const OutputLevelMeter = ({ onReading }: IOutputLevelMeterProps) => {
       }
 
       if (!isOff) {
+        // Heard, beside reached: from the same samples, at the same frame.
+        const loudness = loudnessRef.current(
+          fresh?.channelAverages,
+          takenLevelsRef.current ?? NO_LEVELS,
+          deltaMs,
+        );
+        rmsDbRef.current = Math.max(
+          LEVEL_FLOOR_DB,
+          ...loudness.map(({ rmsDb }) => rmsDb),
+        );
+        loudness.forEach(({ rms, vu }, i) => {
+          const eased = easedRef.current[i];
+          if (eased) {
+            eased.rms = rms;
+            eased.vu = vu;
+            moving ||= rms > 0 || vu > NEEDLE_AT_REST;
+          }
+        });
         for (let i = 0; i < easedRef.current.length; i += 1) {
           const target = targetsRef.current[i];
           // A channel with no reading yet is left at whatever it was holding
@@ -726,9 +763,7 @@ const OutputLevelMeter = ({ onReading }: IOutputLevelMeterProps) => {
           channelGap,
           rectY,
           rectHeight,
-          scale: hasScale
-            ? { rows: ladderRows(styleRef.current, rectHeight) }
-            : undefined,
+          scale: hasScale ? scaleOf(styleRef.current, rectHeight) : undefined,
           letters: easedRef.current.map((_, i) =>
             t(channelNameKey(i, isStereo)),
           ),
@@ -764,25 +799,28 @@ const OutputLevelMeter = ({ onReading }: IOutputLevelMeterProps) => {
         context.setTransform(ratio, 0, 0, ratio, 0, 0);
       }
 
-      // What the side bar prints beside the meter: the louder channel's held
-      // peak, and only when the printed number would change. Idle — no
+      // What the side bar prints under the meter: the louder channel's held
+      // peak and RMS, and only when a printed number would change. Idle — no
       // capture at all — is told apart from silence, which is a reading of
       // the floor and prints as nothing on its own.
       const report = onReadingRef.current;
       if (report) {
         let loudest = LEVEL_FLOOR_DB;
         if (!isOff && !isIdleRef.current) {
-          followersRef.current.forEach((follower) => {
-            loudest = Math.max(loudest, follower.peakDb);
+          // Another PC's audio is never read here: its marks are the ones it
+          // sent, and so is its number, which stood at a dash.
+          const held = fresh ? followersRef.current : takenLevelsRef.current;
+          held?.forEach(({ peakDb }) => {
+            loudest = Math.max(loudest, peakDb);
           });
         }
         const printed =
           isOff || isIdleRef.current || loudest <= LEVEL_FLOOR_DB
             ? ''
-            : loudest.toFixed(1);
+            : `${loudest.toFixed(1)} ${rmsDbRef.current.toFixed(1)}`;
         if (printed !== lastReadingRef.current) {
           lastReadingRef.current = printed;
-          report(printed ? Number(printed) : null);
+          report(printed ? { peakDb: loudest, rmsDb: rmsDbRef.current } : null);
         }
       }
 
@@ -841,7 +879,6 @@ const OutputLevelMeter = ({ onReading }: IOutputLevelMeterProps) => {
   // Each new reading becomes the canvas's targets and wakes its loop, with no
   // render between them. Only a new set of levels counts: a frame whose
   // spectrum moved and whose meter rests leaves the targets where they are.
-  const takenLevelsRef = useRef<IOutputLevel[] | undefined>(undefined);
   useLiveAudioFrameListener(({ outputLevels }) => {
     if (outputLevels === takenLevelsRef.current) {
       return;

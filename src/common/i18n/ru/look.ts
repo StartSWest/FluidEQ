@@ -51,6 +51,9 @@ const look: Partial<Dictionary> = {
   'look.channels': 'Каналы',
   'look.channels.joined': 'Вместе',
   'look.channels.split': 'Левый и правый',
+  'look.fineDetail': 'Мелкие детали',
+  'look.fineDetailHint':
+    'Каждая нота и каждый обертон отдельно, самые громкие подписаны.',
   'look.edit': 'Изменить оформление',
   'look.close': 'Закрыть редактор оформления',
   'look.closeHint': 'Закрыть без сохранения (Esc)',

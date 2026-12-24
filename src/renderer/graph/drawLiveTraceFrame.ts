@@ -48,6 +48,7 @@ import { noteLegendFrame } from './analysis/legendPlace';
 import drawDesignedFrame from './liveTraceDesignedFrame';
 import { IDrawLiveTraceFrameInput } from './liveTraceFrameInput';
 import { lookTexturePose } from './textureMotion';
+import { isFineAnalyzer, readFiner } from './fineAnalyzer';
 import { advanceFinish, type IFinishFrame } from './graphFinishState';
 import { prefersReducedMotion } from '../utils/bandReveal';
 
@@ -147,12 +148,17 @@ const drawLiveTraceFrame = (
   // 16 ms old at the median by the time it was drawn. The same length or
   // it is not the same axis, and the eased buffers are sized to `points`.
   const fresh = isLiveRef.current ? readFrameRef.current() : undefined;
-  const data =
+  const read =
     fresh && fresh.graphPoints.length === points.length
       ? fresh.graphPoints
       : points;
   const frameWaveform =
-    fresh && data === fresh.graphPoints ? fresh.waveform : waveformRef.current;
+    fresh && read === fresh.graphPoints ? fresh.waveform : waveformRef.current;
+  const isFine = isFineAnalyzer(lookRef.current);
+  const data = isFine ? readFiner(fresh, read) : read;
+  if (isFine && easedRef.current.length !== data.length) {
+    easedRef.current = data.map((point) => ({ ...point }));
+  }
   const eased = easedRef.current;
   if (data.length < 2 || eased.length !== data.length) {
     return false;

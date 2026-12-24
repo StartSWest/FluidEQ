@@ -52,6 +52,9 @@ const look: Partial<Dictionary> = {
   'look.channels': 'Kanäle',
   'look.channels.joined': 'Zusammen',
   'look.channels.split': 'Links & rechts',
+  'look.fineDetail': 'Feine Details',
+  'look.fineDetailHint':
+    'Jeder Ton und jeder Oberton für sich, die lautesten mit Frequenz.',
   'look.edit': 'Darstellung bearbeiten',
   'look.close': 'Darstellungseditor schließen',
   'look.closeHint': 'Ohne Speichern schließen (Esc)',

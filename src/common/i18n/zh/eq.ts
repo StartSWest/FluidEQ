@@ -393,6 +393,7 @@ const eq: Partial<Dictionary> = {
   'graph.channel.right': '右',
   'graph.legend.live': '实时',
   'graph.legend.peak': '峰值',
+  'graph.legend.rms': 'RMS',
   'graph.legend.average': '平均',
   'graph.legend.max': '最大',
   'graph.legend.before': '处理前',
