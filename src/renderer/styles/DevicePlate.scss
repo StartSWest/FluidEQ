@@ -319,12 +319,12 @@ $plate-inner-radius: $frame-inner-radius;
   // page's foot, the page's own gap and padding (`App.scss`). On the plate
   // the box that holds the bands keeps that air inside itself instead, so
   // its ground starts at the tabs and ends at the foot, and the bands stay
-  // exactly where they were.
+  // exactly where they were. A drawing of them has none: it is the ground.
   > .middle-content > .workspace-tab-panel.workspace-tab-panel--eq {
     gap: 0;
     padding-bottom: 0;
 
-    > .workspace-tab-panel__scroll {
+    > .workspace-tab-panel__scroll:not(:has(> .main-content.is-device)) {
       padding-top: 10px;
       padding-bottom: 12px;
     }

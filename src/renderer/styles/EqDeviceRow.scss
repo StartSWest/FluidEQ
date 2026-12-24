@@ -45,6 +45,22 @@
   }
 }
 
+/*
+ * And from its tabs to its foot, however high the pane is (Ivan, 2026-12-24:
+ * "all themes needs to fill"). The page's own sliders have a longest track and
+ * stand centred in what is left (`_mainContentGrid.scss`); a drawing is a
+ * panel, and with the graph dragged small it stood as a strip in the middle of
+ * it with the window's ground over and under.
+ */
+:is(
+    .workspace-tab-panel--eq .workspace-tab-panel__scroll,
+    .graph-card-panel__scroll
+  )
+  > .main-content.is-device {
+  align-content: stretch;
+  grid-template-rows: minmax(186px, 1fr);
+}
+
 /* Switched off, the device puts its own lamps out: not dimmed on top. */
 .main-content.is-device.is-eq-bypassed > .bands-rail {
   opacity: 1;
