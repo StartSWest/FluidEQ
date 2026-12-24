@@ -38,6 +38,8 @@ const tour31 = {
     'O Criador de karaokê rola com fluidez, e sua barra fica clara em 125% e 150%.',
   'tour.v31.also.dspBar':
     'A barra da página DSP fica em uma linha em qualquer largura.',
+  'tour.v31.also.meters':
+    'O medidor de saída também mostra o quanto o som está alto (RMS), e o Analisador tem a opção Detalhe fino.',
   'tour.v31.also.themes':
     'Um tema pode pendurar luzes, neve ou uma estrela na janela e vestir o mascote.',
   'tour.v31.also.assistant':

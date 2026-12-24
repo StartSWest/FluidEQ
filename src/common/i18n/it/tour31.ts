@@ -38,6 +38,8 @@ const tour31 = {
     'Il Creatore di karaoke scorre fluido e la sua barra resta chiara al 125% e al 150%.',
   'tour.v31.also.dspBar':
     'La barra della pagina DSP resta su una riga a ogni larghezza.',
+  'tour.v31.also.meters':
+    'Il misuratore d’uscita mostra anche quanto suona forte (RMS), e l’Analizzatore ha l’interruttore Dettaglio fine.',
   'tour.v31.also.themes':
     'Un tema può appendere luci, neve o una stella alla finestra e vestire la mascotte.',
   'tour.v31.also.assistant':

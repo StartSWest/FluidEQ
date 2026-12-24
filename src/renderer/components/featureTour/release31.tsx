@@ -69,6 +69,7 @@ export function MoreSoundSlide31() {
         ['sparkle', 'tour.v31.also.youtube'],
         ['playlist', 'tour.v31.also.karaoke'],
         ['layout', 'tour.v31.also.dspBar'],
+        ['eqBars', 'tour.v31.also.meters'],
         ['theme', 'tour.v31.also.themes'],
         ['power', 'tour.v31.also.assistant'],
         ['sparkle', 'tour.v31.also.pet'],

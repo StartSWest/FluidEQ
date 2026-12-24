@@ -72,6 +72,14 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
 - **Any filter opens with the whole DSP off**, to look at what it has.
 - **The Curve's graph shows its Strength**, so the line you see is the one you
   hear.
+- **The output meter shows how loud it sounds, too.** Beside the loudest point,
+  the meter in the side bar, Stereo & loudness and the compact player give the
+  RMS, which is close to what your ears make of it. In the meters where the two
+  are seen at a glance, the bar is solid as far as the RMS and lighter as far
+  as the loudest point. The Needle now reads as a studio's VU meter does.
+- **Fine detail in the Analyzer.** Turn it on under Edit look, and the
+  FluidEQ Analyzer draws every note and every harmonic on its own and writes
+  the frequency of the loudest ones. It is off until you turn it on.
 - **No letter is cut at its foot.** Names such as Bass Forge or Bass Punch are
   drawn whole, and a long one still ends in three dots.
 

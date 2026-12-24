@@ -30,6 +30,8 @@ const tour31 = {
   'tour.v31.also.karaoke':
     '卡拉OK 制作器滚动更流畅，在 125% 和 150% 缩放下工具栏依然清楚。',
   'tour.v31.also.dspBar': '无论窗口多宽，DSP 页面的工具栏都保持在一行。',
+  'tour.v31.also.meters':
+    '输出电平表还会显示听起来有多响（RMS），频谱分析仪也多了“精细显示”开关。',
   'tour.v31.also.themes': '主题可以在窗口上挂彩灯、雪或星星，还能给宠物换装。',
   'tour.v31.also.assistant':
     '关闭“用 AI 调音”或 Studio 的聊天，它的助手也会随之关闭并释放内存。',
