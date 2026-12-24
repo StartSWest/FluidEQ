@@ -59,6 +59,7 @@ const asks: IDesignAsk[] = [];
 const scope = globalThis as unknown as {
   onmessage: (event: { data: TToPlayer }) => void;
   postMessage: (said: TFromPlayer) => void;
+  requestAnimationFrame: (callback: () => void) => number;
   OffscreenCanvas: unknown;
   Blob: unknown;
   createImageBitmap: unknown;
@@ -76,12 +77,25 @@ const paintedOn = () =>
   );
 
 const tell = (data: TToPlayer) => scope.onmessage({ data });
+/** What the worker waits for the screen with. */
+let frames: (() => void)[] = [];
+/** The screen takes the drawing that was made. */
+const screen = () => {
+  const due = frames;
+  frames = [];
+  due.forEach((callback) => callback());
+};
 /** The design answers, and what the player does with it is done. */
-const answer = async (given: IDesignAnswer) => {
+const drawn = async (given: IDesignAnswer) => {
   port.onmessage({ data: given });
   for (let turn = 0; turn < 12; turn += 1) {
     await Promise.resolve();
   }
+};
+/** The same, and the screen has taken it. */
+const answer = async (given: IDesignAnswer) => {
+  await drawn(given);
+  screen();
 };
 const stateIn = (win: 'a' | 'b', v: Record<string, unknown> = {}) =>
   ({
@@ -110,7 +124,9 @@ beforeEach(() => {
   [opened, closed, said, asks].forEach((list) => {
     list.length = 0;
   });
+  frames = [];
   scope.postMessage = (what) => said.push(what);
+  scope.requestAnimationFrame = (callback) => frames.push(callback);
   scope.OffscreenCanvas = jest.fn(fakeCanvas);
   scope.Blob = jest.fn(fakeFile);
   scope.createImageBitmap = async ({ name }: { name: string }) => {
@@ -243,6 +259,30 @@ it('draws nothing until a new picture is open, and one frame at a time meanwhile
   await answer({ live: LIVE });
   expect(mockPaint).toHaveBeenCalled();
   expect(asks.length).toBeGreaterThan(before);
+});
+
+it('begins no drawing before the screen has taken the last, and then only the newest', async () => {
+  await drawn({ still: STILL, live: LIVE });
+  const before = asks.length;
+  // As the music hands them over, faster than they are painted: written here
+  // in no time, they were half a minute of work for the graphics process.
+  music(1);
+  music(2);
+  music(3);
+  expect(asks).toHaveLength(before);
+  screen();
+  expect(asks).toHaveLength(before + 1);
+  expect(asks[before].frame.t).toBe(3);
+});
+
+it('waits for no screen after a drawing that was the same', async () => {
+  await answer({ still: STILL, live: LIVE });
+  turn(2);
+  await drawn({ still: STILL, live: LIVE });
+  expect(frames).toHaveLength(0);
+  const before = asks.length;
+  music(1);
+  expect(asks).toHaveLength(before + 1);
 });
 
 it('says so when a picture cannot be opened, so that the page goes back to FluidEQ’s own', async () => {

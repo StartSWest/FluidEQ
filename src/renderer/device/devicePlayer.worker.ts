@@ -35,12 +35,18 @@ import { relayUncaughtErrors, type IWorkerScope } from '../graph/workerErrors';
  * often than not.
  *
  * One frame at a time: a frame that arrives while one is being drawn takes the
- * place of any that waits, so a slow PC draws fewer and is never behind.
+ * place of any that waits, so a slow PC draws fewer and is never behind. And
+ * drawn is not when it was written here, which costs nothing, but when the
+ * screen has taken it: without that wait the graphics process was handed
+ * drawings faster than it paints them, and four seconds of music left it half
+ * a minute of them, a gigabyte held, and the whole window behind in the line
+ * (2026-12-24).
  */
 
 const scope = globalThis as unknown as {
   onmessage: ((event: MessageEvent<TToPlayer>) => void) | null;
   postMessage(value: TFromPlayer): void;
+  requestAnimationFrame(callback: () => void): number;
 };
 relayUncaughtErrors(globalThis as unknown as IWorkerScope);
 
@@ -63,6 +69,8 @@ let drawing: typeof asked & { of?: IDeviceState } = asked;
 let onGround = { still: '', live: '', win: '', width: 0, height: 0, units: 0 };
 let isDrawing = false;
 let isWaiting = false;
+/** The screen has taken the last drawing: the next is not begun before. */
+let isTaken = true;
 let isShown = false;
 const sheet = createDeviceSheets();
 
@@ -86,8 +94,11 @@ const paintOn = (
 };
 
 const ask = () => {
-  if (isDrawing || !design || !state || !canvas || asked.width < 1) {
-    isWaiting = isDrawing;
+  if (isDrawing || !isTaken) {
+    isWaiting = true;
+    return;
+  }
+  if (!design || !state || !canvas || asked.width < 1) {
     return;
   }
   isDrawing = true;
@@ -95,6 +106,17 @@ const ask = () => {
   drawing = { of: state, ...asked };
   design.postMessage({ state, frame, still: isStillOld });
   isStillOld = false;
+};
+
+/** A drawing was made: the next one waits for the screen's next frame. */
+const waitForScreen = () => {
+  isTaken = false;
+  scope.requestAnimationFrame(() => {
+    isTaken = true;
+    if (isWaiting || isStillOld) {
+      ask();
+    }
+  });
 };
 
 const show = async (answer: IDesignAnswer) => {
@@ -166,6 +188,7 @@ const show = async (answer: IDesignAnswer) => {
   }
   paintOn(top, live, scale, pictures.open, names);
   onGround = { still, live: answer.live, win, width, height, units };
+  waitForScreen();
 };
 
 const answered = async (answer: IDesignAnswer) => {
