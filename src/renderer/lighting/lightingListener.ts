@@ -12,10 +12,7 @@ import { holdEnergy, type ISpectrumEnergy } from 'common/spectrumEnergy';
 import { CAPTURE_PROCESSOR } from '../audio/outputMirror';
 import { keepNewestSamples, readCaptureBlock } from '../audio/captureBlocks';
 import workletUrl from '../remoteAudio/workletUrl';
-import {
-  createAxisCells,
-  readAbsoluteLevels,
-} from '../utils/autoBalanceCapture';
+import { createAxisCells, readAbsoluteLevels } from '../utils/axisCells';
 import { createSoundHearing } from '../graph/liveSound';
 import {
   FFT_SIZE,

@@ -36,7 +36,8 @@ import {
   NO_WAVEFORM,
   captureSystemOutput,
 } from './liveSpectrumFrames';
-import { type ILiveFrame, type ILiveFrameReader } from './liveFrameReader';
+import type { ICapturedFrames } from './listening/capturedFrames';
+import type { ILiveFrame } from './liveFrameReader';
 import {
   createLiveFrameStore,
   type ILiveFrameStore,
@@ -138,7 +139,7 @@ const useLiveOutputSpectrum = () => {
   // path rather than only on the one where the context is closed.
   const splitterNodeRef = useRef<ChannelSplitterNode | undefined>(undefined);
   // What a drawing reads at the moment it draws — see `liveFrameReader.ts`.
-  const frameReaderRef = useRef<ILiveFrameReader | undefined>(undefined);
+  const frameReaderRef = useRef<ICapturedFrames | undefined>(undefined);
   /**
    * A failed start, waiting for something that could make the next one work.
    *
@@ -221,6 +222,7 @@ const useLiveOutputSpectrum = () => {
     sourceNodeRef.current = undefined;
     splitterNodeRef.current?.disconnect();
     splitterNodeRef.current = undefined;
+    frameReaderRef.current?.close();
     frameReaderRef.current = undefined;
     streamRef.current?.getTracks().forEach((track) => track.stop());
     streamRef.current = undefined;

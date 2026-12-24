@@ -1,10 +1,7 @@
 /* FluidEQ — GPL-3.0-or-later */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import {
-  createAxisCells,
-  readAbsoluteLevels,
-} from '../utils/autoBalanceCapture';
+import { createAxisCells, readAbsoluteLevels } from '../utils/axisCells';
 import {
   createFrequencyAxis,
   getPeakLevel,

@@ -5,9 +5,14 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { MAX_GAIN, MIN_GAIN } from 'common/constants';
-import fftInPlace from 'common/dsp/fft';
 import type { IChartPointData } from './graph/ChartController';
 import type { ILiveFrame } from './graph/liveFrameReader';
+import {
+  createFigureSpectrum,
+  FIGURE_BANDS,
+  figureBandHz,
+  figureWindow,
+} from './waveFigureSpectrum';
 import { createSampleCursor, type ISampleSpan } from './waveformSampleCursor';
 
 /**
@@ -16,19 +21,11 @@ import { createSampleCursor, type ISampleSpan } from './waveformSampleCursor';
  * seconds. Levels are measured down from the music's own loudest band, so a
  * quiet volume fills the pane as a loud one does, and every height is a real
  * number of decibels under it.
- *
- * The bands run where music is, 30 Hz to 17 kHz. The older forms' first sixth
- * is under 20 Hz and stood dead with everything playing.
  */
-export const FIGURE_BANDS = 160;
-const LOW_HZ = 30;
-const HIGH_HZ = 17_000;
 /** What the pane's height is worth. */
 const RANGE_DB = 46;
 /** The loudest band stands just under the top. */
 const FULL = 0.96;
-/** Music falls about this much an octave; without it the treble lies flat. */
-const TILT_DB_PER_OCTAVE = 3;
 /** The loudest band is forgotten this slowly, in decibels a second. */
 const REFERENCE_FALL_DB = 3;
 /** Quieter than this there is no music. */
@@ -48,24 +45,11 @@ const CARRIED_WAVES = 11;
 /** Half the width of the trace's smoothing, in pairs of samples. */
 const TRACE_SOFT = 9;
 
-/**
- * The newest samples a spectrum is taken over, in seconds, rounded up to a
- * power of two: 4096 at 48 kHz. The capture hands over 2048, whose 23 Hz bins
- * drew the whole bass as one flat step, so the reading keeps its own.
- */
-const WINDOW_S = 0.06;
-
 /** Slices of the song kept, and how many go by a second. */
 export const SONG_LENGTH = 2048;
 export const SONG_PER_SECOND = 90;
 export const HEAT_LENGTH = 512;
 export const HEAT_PER_SECOND = 45;
-
-const BAND_HZ = Float64Array.from(
-  { length: FIGURE_BANDS },
-  (_, band) => LOW_HZ * (HIGH_HZ / LOW_HZ) ** (band / (FIGURE_BANDS - 1)),
-);
-const HALF_BAND = (HIGH_HZ / LOW_HZ) ** (0.5 / (FIGURE_BANDS - 1));
 
 export interface IFigureReading {
   /** Each band now, 0..1, and where its last peak stands. */
@@ -138,9 +122,7 @@ export const createFigureReader = (): IFigureReader => {
   /** The newest samples of both channels, the last one at the end. */
   let heard = { left: new Float32Array(0), right: new Float32Array(0) };
   let isPrimed = false;
-  let real = new Float64Array(0);
-  let imaginary = new Float64Array(0);
-  let shape = new Float64Array(0);
+  const spectrum = createFigureSpectrum();
   let referenceDb = SILENT_DB;
   let traceTop = 0.01;
   /** The two filters that part the song, and the slice being filled. */
@@ -164,7 +146,7 @@ export const createFigureReader = (): IFigureReader => {
     { from, to, unseen }: ISampleSpan,
     sampleRate: number,
   ) => {
-    const size = 2 ** Math.ceil(Math.log2(sampleRate * WINDOW_S));
+    const size = figureWindow(sampleRate);
     if (heard.left.length !== size) {
       heard = { left: new Float32Array(size), right: new Float32Array(size) };
     }
@@ -183,61 +165,19 @@ export const createFigureReader = (): IFigureReader => {
     });
   };
 
-  /** The bands straight from the newest samples, both channels together. */
-  const readSpectrum = (sampleRate: number, seconds: number) => {
-    const size = heard.left.length;
-    if (real.length !== size) {
-      real = new Float64Array(size);
-      imaginary = new Float64Array(size);
-      shape = Float64Array.from(
-        { length: size },
-        (_, at) =>
-          0.42 -
-          0.5 * Math.cos((2 * Math.PI * at) / size) +
-          0.08 * Math.cos((4 * Math.PI * at) / size),
-      );
-    }
-    // The two channels as one complex signal: one transform for both, and
-    // opposite polarities cannot cancel as they would in a sum.
-    for (let at = 0; at < size; at += 1) {
-      real[at] = heard.left[at] * shape[at];
-      imaginary[at] = heard.right[at] * shape[at];
-    }
-    fftInPlace(real, imaginary, false);
-    const powerAt = (bin: number) => {
-      const other = size - bin;
-      return (
-        (real[bin] ** 2 +
-          imaginary[bin] ** 2 +
-          real[other] ** 2 +
-          imaginary[other] ** 2) /
-        (size * size * 0.25)
-      );
-    };
-    const binHz = sampleRate / size;
-    const lastBin = size / 2 - 1;
-    let loudest = SILENT_DB;
-    for (let band = 0; band < FIGURE_BANDS; band += 1) {
-      const hz = BAND_HZ[band];
-      const from = hz / HALF_BAND / binHz;
-      const to = (hz * HALF_BAND) / binHz;
-      let power = 0;
-      if (to - from < 1) {
-        const bin = Math.min(lastBin - 1, Math.max(1, Math.floor(hz / binHz)));
-        const share = Math.min(1, Math.max(0, hz / binHz - bin));
-        power = powerAt(bin) * (1 - share) + powerAt(bin + 1) * share;
-      } else {
-        const end = Math.min(lastBin, Math.ceil(to));
-        for (let bin = Math.floor(from); bin <= end; bin += 1) {
-          power = Math.max(power, powerAt(bin));
-        }
-      }
-      const db =
-        10 * Math.log10(power + 1e-12) +
-        TILT_DB_PER_OCTAVE * Math.log2(hz / 1000);
-      raw[band] = db;
-      loudest = Math.max(loudest, db);
-    }
+  /**
+   * The bands of the newest samples, from the thread that has read them
+   * already where there is one.
+   */
+  const readSpectrum = (
+    { readFigure }: ILiveFrame,
+    sampleRate: number,
+    seconds: number,
+  ) => {
+    raw.set(
+      readFigure?.() ?? spectrum.read(heard.left, heard.right, sampleRate),
+    );
+    const loudest = raw.reduce((most, db) => Math.max(most, db), SILENT_DB);
     if (loudest <= SILENT_DB) {
       raw.fill(0);
       return;
@@ -255,7 +195,7 @@ export const createFigureReader = (): IFigureReader => {
     }
     let at = 0;
     for (let band = 0; band < FIGURE_BANDS; band += 1) {
-      while (at < points.length - 2 && points[at + 1].x < BAND_HZ[band]) {
+      while (at < points.length - 2 && points[at + 1].x < figureBandHz(band)) {
         at += 1;
       }
       const gain = Math.max(points[at].y, points[at + 1].y);
@@ -461,7 +401,7 @@ export const createFigureReader = (): IFigureReader => {
             sampleRate,
           );
           isPrimed = true;
-          readSpectrum(sampleRate, seconds);
+          readSpectrum(frame, sampleRate, seconds);
           const [left, right = 0] = frame.channelPeaks;
           readTrace(
             right > left * 1.5 ? heard.right : heard.left,

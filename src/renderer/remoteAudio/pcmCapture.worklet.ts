@@ -21,7 +21,19 @@ interface IAttachMessage {
    * between to do that, and the playback side files samples by this name.
    */
   peerId?: string;
+  /**
+   * Whether an input with nothing in it is heard as silence. A source that
+   * stops has no channels at all, and a packet of nothing is no use to the
+   * network; a picture of the sound has to fall to rest.
+   */
+  hearsSilence?: boolean;
 }
+
+/** What Web Audio renders at a time, for an input that has no samples to count. */
+const SILENT_QUANTUM = [
+  new Float32Array(MIN_BLOCK_FRAMES),
+  new Float32Array(MIN_BLOCK_FRAMES),
+];
 
 const isCloseMessage = (value: unknown): boolean =>
   typeof value === 'object' &&
@@ -41,7 +53,9 @@ const isAttachMessage = (value: unknown): value is IAttachMessage => {
       (Number.isInteger(message.blockFrames) &&
         message.blockFrames >= MIN_BLOCK_FRAMES &&
         message.blockFrames <= MAX_BLOCK_FRAMES)) &&
-    (message.peerId === undefined || typeof message.peerId === 'string')
+    (message.peerId === undefined || typeof message.peerId === 'string') &&
+    (message.hearsSilence === undefined ||
+      typeof message.hearsSilence === 'boolean')
   );
 };
 
@@ -78,6 +92,8 @@ class RemoteAudioCaptureProcessor extends AudioWorkletProcessor {
 
   private peerId?: string;
 
+  private hearsSilence = false;
+
   private closed = false;
 
   constructor() {
@@ -103,6 +119,7 @@ class RemoteAudioCaptureProcessor extends AudioWorkletProcessor {
       this.target = event.data.port;
       this.blockFrames = event.data.blockFrames ?? DEFAULT_BLOCK_FRAMES;
       this.peerId = event.data.peerId;
+      this.hearsSilence = event.data.hearsSilence === true;
       // A block sized for the old destination must not be delivered to the
       // new one, so the partial block is dropped and counting starts again.
       this.reset(this.channels);
@@ -120,7 +137,9 @@ class RemoteAudioCaptureProcessor extends AudioWorkletProcessor {
     if (this.closed) {
       return false;
     }
-    const input = inputs[0];
+    const given = inputs[0];
+    const input =
+      this.hearsSilence && !given?.[0]?.length ? SILENT_QUANTUM : given;
     const channels = Math.min(input?.length ?? 0, CAPTURE_CHANNELS);
     const frames = input?.[0]?.length ?? 0;
     if (!input || channels === 0 || frames === 0) {

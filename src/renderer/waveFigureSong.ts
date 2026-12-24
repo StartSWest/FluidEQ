@@ -11,12 +11,12 @@ import {
   clamp01,
 } from './waveFigureKit';
 import {
-  FIGURE_BANDS,
   HEAT_LENGTH,
   HEAT_PER_SECOND,
   SONG_LENGTH,
   SONG_PER_SECOND,
 } from './waveFigureReading';
+import { FIGURE_BANDS } from './waveFigureSpectrum';
 
 /** The title bar figures the song goes by in (`waveFigure.ts`). */
 

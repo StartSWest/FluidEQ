@@ -5,7 +5,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import type { TWaveTouch } from 'common/waveFigure';
-import { FIGURE_BANDS, type IFigureReading } from './waveFigureReading';
+import { type IFigureReading } from './waveFigureReading';
+import { FIGURE_BANDS } from './waveFigureSpectrum';
 
 /** One frame's drawing of a figure: the pane at 0,0, in CSS pixels. */
 export interface IFigureStage {

@@ -78,17 +78,27 @@ export const spreadFiner = (
   return spread;
 };
 
+/** The graph's own span, laid `points` fine. */
+export const createFineAxis = (
+  graphAxis: readonly number[],
+  points: number = FINE_POINTS,
+): number[] => {
+  const first = Math.log2(graphAxis[0]);
+  const octaves = Math.log2(graphAxis[graphAxis.length - 1]) - first;
+  return Array.from(
+    { length: points },
+    (_value, index) => 2 ** (first + (octaves * index) / (points - 1)),
+  );
+};
+
 export const createFineBand = (
   graph: IGraphBandLayout,
   points: number = FINE_POINTS,
 ): IFineBand => {
   const { binHz } = graph.low;
-  const first = Math.log2(graph.axis[0]);
-  const octaves = Math.log2(graph.axis[graph.axis.length - 1]) - first;
-  const axis = Array.from(
-    { length: points },
-    (_value, index) => 2 ** (first + (octaves * index) / (points - 1)),
-  );
+  const octaves =
+    Math.log2(graph.axis[graph.axis.length - 1]) - Math.log2(graph.axis[0]);
+  const axis = createFineAxis(graph.axis, points);
   // The bins of each point's own forty-eighth; none where it is narrower than
   // the floor, and there it is read as the graph reads one: three bins.
   const from = new Int32Array(points);

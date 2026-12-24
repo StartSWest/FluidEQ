@@ -15,6 +15,7 @@ import {
   IGraphLevels,
   readBandLevels,
 } from './graphSlices';
+import type { ISoundAnalyser } from './listening/sampleAnalyser';
 import signedTick from './signedTick';
 import {
   TRACK_REFERENCE_RELEASE_DB,
@@ -109,12 +110,27 @@ export const GRAPH_SILENT_POINTS: readonly IChartPointData[] = Object.freeze(
   ),
 );
 
-export interface ILiveGraphBand extends IGraphBandLayout {
+export interface ILiveGraphBand<
+  TAnalyser extends ISoundAnalyser = AnalyserNode,
+> extends IGraphBandLayout {
   /** The long window, on the same source as the fast analyser. */
-  lowAnalyser: AnalyserNode;
+  lowAnalyser: TAnalyser;
   /** Reused on every read. */
   lowData: Float32Array<ArrayBuffer>;
 }
+
+/** The graph band read from `lowAnalyser` and a fast one `fastFftSize` wide. */
+export const layGraphBand = <TAnalyser extends ISoundAnalyser>(
+  lowAnalyser: TAnalyser,
+  sampleRate: number,
+  fastFftSize: number,
+): ILiveGraphBand<TAnalyser> => ({
+  ...createGraphBandLayout(sampleRate, fastFftSize, lowAnalyser.fftSize, {
+    top: SPECTRUM_END,
+  }),
+  lowAnalyser,
+  lowData: new Float32Array(lowAnalyser.frequencyBinCount),
+});
 
 /**
  * The graph band for one reader, beside its fast analyser `fastFftSize` wide.
@@ -136,16 +152,7 @@ export const createLiveGraphBand = (
   lowAnalyser.maxDecibels = 0;
   lowAnalyser.smoothingTimeConstant = 0;
   source.connect(lowAnalyser);
-  return {
-    ...createGraphBandLayout(
-      context.sampleRate,
-      fastFftSize,
-      lowAnalyser.fftSize,
-      { top: SPECTRUM_END },
-    ),
-    lowAnalyser,
-    lowData: new Float32Array(lowAnalyser.frequencyBinCount),
-  };
+  return layGraphBand(lowAnalyser, context.sampleRate, fastFftSize);
 };
 
 /**
@@ -153,7 +160,7 @@ export const createLiveGraphBand = (
  * the long window, written into `band.levels`.
  */
 export const readGraphLevels = (
-  band: ILiveGraphBand,
+  band: ILiveGraphBand<ISoundAnalyser>,
   fastData: Float32Array,
 ): Float64Array => {
   band.lowAnalyser.getFloatFrequencyData(band.lowData);

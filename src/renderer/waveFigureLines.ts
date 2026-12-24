@@ -17,7 +17,8 @@ import {
   snowdrift,
   valueAt,
 } from './waveFigureKit';
-import { FIGURE_BANDS, TRACE_LENGTH } from './waveFigureReading';
+import { TRACE_LENGTH } from './waveFigureReading';
+import { FIGURE_BANDS } from './waveFigureSpectrum';
 
 /** The title bar figures made of lines (`waveFigure.ts`). */
 

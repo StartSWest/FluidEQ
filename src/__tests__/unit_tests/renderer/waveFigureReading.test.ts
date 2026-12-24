@@ -5,11 +5,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import type { ILiveFrame } from 'renderer/graph/liveFrameReader';
-import {
-  createFigureReader,
-  FIGURE_BANDS,
-  SONG_LENGTH,
-} from 'renderer/waveFigureReading';
+import { createFigureReader, SONG_LENGTH } from 'renderer/waveFigureReading';
+import { FIGURE_BANDS } from 'renderer/waveFigureSpectrum';
 
 const RATE = 48_000;
 const WINDOW = 2048;
