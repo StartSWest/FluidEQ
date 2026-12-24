@@ -340,6 +340,10 @@ const useDialGesture = ({
   // that has nothing to do with the widget's own size.
   const drag = useRef<{ from: number; position: number } | null>(null);
 
+  // The keyboard's from here on, and without its ring: a focus moved by script
+  // shows it whoever moved it, and it stood round a dial under the mouse.
+  const focusUnseen = () => inputRef.current?.focus({ focusVisible: false });
+
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     if (isDisabled || event.button !== 0) {
       return;
@@ -360,7 +364,7 @@ const useDialGesture = ({
       } else if (defaultValue !== undefined) {
         updateValue(defaultValue);
       }
-      inputRef.current?.focus();
+      focusUnseen();
       event.preventDefault();
       return;
     }
@@ -381,7 +385,7 @@ const useDialGesture = ({
     event.currentTarget.setPointerCapture(event.pointerId);
     // Pointer drives the value, but the range input still owns focus so the
     // arrow keys keep working after a drag.
-    inputRef.current?.focus();
+    focusUnseen();
     event.preventDefault();
   };
 

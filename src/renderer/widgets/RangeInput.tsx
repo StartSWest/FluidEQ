@@ -200,15 +200,17 @@ const RangeInput = ({
   const beginGesture = (event: PointerEvent<HTMLInputElement>) => {
     if (isReadOnly) {
       event.preventDefault();
-      inputRef.current?.focus({ preventScroll: true });
+      inputRef.current?.focus({ preventScroll: true, focusVisible: false });
       return;
     }
     isGestureActive.current = true;
     handleDragStart?.();
     if (isRolled && event.button === 0) {
-      // Kept from the input itself, focus and all.
+      // Kept from the input itself, focus and all. Without the keyboard's
+      // ring: Chromium shows it on a focus moved by script, and every drag
+      // drew it round the band.
       event.preventDefault();
-      event.currentTarget.focus({ preventScroll: true });
+      event.currentTarget.focus({ preventScroll: true, focusVisible: false });
       event.currentTarget.setPointerCapture(event.pointerId);
       grasp.current = { at: event.clientY, value: rangeValue };
     }
