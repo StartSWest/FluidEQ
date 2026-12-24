@@ -6,6 +6,51 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import { IFiltersMap, MAX_QUALITY, MIN_QUALITY } from 'common/constants';
 
+/** The keys that turn a slider, by the notches each is worth. */
+const KEY_NOTCHES: Partial<Record<string, number>> = {
+  ArrowUp: 1,
+  ArrowRight: 1,
+  ArrowDown: -1,
+  ArrowLeft: -1,
+  PageUp: 5,
+  PageDown: -5,
+};
+
+/** One notch: 0.05 under Q 1, 0.1 under 10, 1 above. */
+const notchAt = (quality: number): number => {
+  if (quality < 1) {
+    return 0.05;
+  }
+  return quality < 10 ? 0.1 : 1;
+};
+
+/** To the two decimals a Q is kept in, inside its range. */
+export const heldQuality = (
+  quality: number,
+  min: number = MIN_QUALITY,
+  max: number = MAX_QUALITY,
+): number => Math.round(Math.max(min, Math.min(max, quality)) * 100) / 100;
+
+/**
+ * What a key makes of a band's Q on the two grips at its node's sides: a
+ * notch of the wheel, a tenth of one with Shift; none for any other key.
+ */
+export const qualityKeyed = (
+  quality: number,
+  { key, shiftKey }: Pick<KeyboardEvent, 'key' | 'shiftKey'>,
+): number | undefined => {
+  const notches = KEY_NOTCHES[key];
+  if (notches === undefined) {
+    return undefined;
+  }
+  const notch = notchAt(quality);
+  return quality + notches * (shiftKey ? Math.max(0.01, notch / 10) : notch);
+};
+
+/** A notch of the wheel up, 1, or down, -1, for one band by itself. */
+export const qualityWheeled = (quality: number, direction: number): number =>
+  quality + direction * notchAt(quality);
+
 /**
  * WHAT ONE NOTCH OF CTRL+SCROLL DOES TO Q, on a graph handle and on a band's
  * slider alike (Ivan, 2026-11-17: "we can tune Q pressing Control and scroll
@@ -28,26 +73,14 @@ const qualityWheelEdits = (
   if (!filter) {
     return [];
   }
-  let step = 1;
-  if (filter.quality < 1) {
-    step = 0.05;
-  } else if (filter.quality < 10) {
-    step = 0.1;
-  }
+  const step = notchAt(filter.quality);
   const ids = selectedIds.includes(filterId) ? selectedIds : [filterId];
   return ids.flatMap((id) => {
     const band = filters[id];
     if (!band) {
       return [];
     }
-    const quality =
-      Math.round(
-        Math.max(
-          MIN_QUALITY,
-          Math.min(MAX_QUALITY, band.quality + direction * step),
-        ) * 100,
-      ) / 100;
-    return [{ id, quality }];
+    return [{ id, quality: heldQuality(band.quality + direction * step) }];
   });
 };
 

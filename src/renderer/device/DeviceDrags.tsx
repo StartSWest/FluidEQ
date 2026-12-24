@@ -4,10 +4,17 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { useRef, type PointerEvent, type RefObject } from 'react';
+import {
+  useRef,
+  type MouseEvent,
+  type PointerEvent,
+  type ReactElement,
+  type RefObject,
+} from 'react';
 import { flushSync } from 'react-dom';
 import { letFramesBy } from '../utils/useHeldValue';
 import { useLatestCall } from '../utils/utils';
+import useCtrlWheel from '../widgets/useCtrlWheel';
 import type { IDeviceClient } from './deviceClient';
 import type { IDeviceDesk } from './deviceDesk';
 import type { IDevicePlan } from './devicePiece';
@@ -39,6 +46,19 @@ const offsetOf = (part: unknown, name: 'dx' | 'dy'): number => {
   return typeof value === 'number' ? value : 0;
 };
 
+/** Hears Ctrl+scroll over one picture's own sheet (`useCtrlWheel`). */
+const DragSheet = ({
+  onNotch,
+  children,
+}: {
+  onNotch: (direction: 1 | -1) => boolean;
+  children: (element: RefObject<HTMLDivElement | null>) => ReactElement;
+}) => {
+  const element = useRef<HTMLDivElement>(null);
+  useCtrlWheel(element, onNotch);
+  return children(element);
+};
+
 /**
  * The pictures a hand works directly: a curve's points, a loudspeaker in its
  * room. The design says what is under the hand and what moving it means; the
@@ -65,7 +85,7 @@ const DeviceDrags = ({ desk, plan, client, width }: IDeviceDragsProps) => {
   if (!plan) {
     return undefined;
   }
-  const at = (event: PointerEvent<HTMLElement>): [number, number] => {
+  const at = (event: MouseEvent<HTMLElement>): [number, number] => {
     const box = event.currentTarget.parentElement?.getBoundingClientRect();
     const share = plan.width / width;
     return box
@@ -85,8 +105,11 @@ const DeviceDrags = ({ desk, plan, client, width }: IDeviceDragsProps) => {
         }
         const part = held.current;
         if (!part) {
+          const sheet = event.currentTarget;
           const under = nameOf(await now.at(id, px, py));
           if (mine === lastMove.current && !held.current) {
+            // For the pointer's own shape over it (`DeviceBoard.scss`).
+            sheet.dataset.part = under ?? '';
             desk.near(under === undefined ? undefined : `${id}#${under}`);
           }
           return;
@@ -133,29 +156,49 @@ const DeviceDrags = ({ desk, plan, client, width }: IDeviceDragsProps) => {
           desk.drags.get(id)?.onEnd(part);
         }
       };
+      const twice = async (event: MouseEvent<HTMLElement>) => {
+        const part = await client.current?.at(id, ...at(event));
+        if (part) {
+          desk.drags.get(id)?.onDouble?.(part);
+        }
+      };
       return (
-        <div
+        <DragSheet
           key={id}
-          className="device-drag"
-          style={
-            {
-              '--hand-x': x,
-              '--hand-y': y,
-              '--hand-w': w,
-              '--hand-h': h,
-            } as React.CSSProperties
-          }
-          onPointerDown={down}
-          onPointerMove={move}
-          onPointerUp={up}
-          onPointerCancel={up}
-          onPointerLeave={() => {
-            lastMove.current += 1;
-            if (!held.current) {
-              desk.near(undefined);
-            }
+          onNotch={(direction) => {
+            const [sheet, under] = desk.nearest?.split('#') ?? [];
+            return (
+              sheet === id &&
+              (desk.drags.get(id)?.onNotch?.(under, direction) ?? false)
+            );
           }}
-        />
+        >
+          {(element) => (
+            <div
+              ref={element}
+              className="device-drag"
+              style={
+                {
+                  '--hand-x': x,
+                  '--hand-y': y,
+                  '--hand-w': w,
+                  '--hand-h': h,
+                } as React.CSSProperties
+              }
+              onPointerDown={down}
+              onPointerMove={move}
+              onPointerUp={up}
+              onPointerCancel={up}
+              onDoubleClick={twice}
+              onPointerLeave={() => {
+                lastMove.current += 1;
+                if (!held.current) {
+                  desk.near(undefined);
+                }
+              }}
+            />
+          )}
+        </DragSheet>
       );
     });
 };

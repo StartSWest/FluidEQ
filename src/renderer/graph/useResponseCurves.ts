@@ -4,8 +4,10 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { useMemo, useRef, useState } from 'react';
-import type { IFiltersMap } from '../../common/constants';
+import { useCallback, useMemo, useRef, useState } from 'react';
+import type { IFilter, IFiltersMap } from '../../common/constants';
+import { getMainBandQ } from '../../common/eqMode';
+import { bandQFactor } from '../../common/eqShape';
 import { useCurrentEngine } from '../utils/audioEngineContext';
 import { useEnginePreampAudible } from '../utils/enginePreamp';
 import { useFluidEqContext } from '../utils/FluidEqContext';
@@ -20,10 +22,12 @@ import useOutputRate from '../utils/useOutputRate';
 import { buildChartData, IGraphData } from './buildChartData';
 import { createChartCurveCache } from './chartCurveCache';
 import type {
+  IBandWidthEdit,
   IChartCurveData,
   IChartLineDataPointsById,
 } from './ChartController';
 import useMatchedDesign from './useMatchedDesign';
+import { cookbookRateOf } from './utils';
 
 export interface IResponseCurves extends IGraphData {
   /**
@@ -39,6 +43,11 @@ export interface IResponseCurves extends IGraphData {
    * the output curve by it (`liveEnginePreamp`).
    */
   isPreampLive: boolean;
+  /** How wide one of your bands plays beside the Q it is set to, as its line
+   * here is drawn (`drawBandLines`). */
+  playedWidthOf: (
+    filter: IFilter,
+  ) => Pick<IBandWidthEdit, 'factor' | 'sampleRate'>;
 }
 
 /**
@@ -199,12 +208,36 @@ const useResponseCurves = (): IResponseCurves => {
     [chartData, isEngineUsable],
   );
 
+  const mainShape = getMainBandQ({
+    mainBandQ,
+    eqBandQ,
+    curveBandQ,
+    eqMode,
+    curveEqMode,
+    isEqDoubleOn,
+  });
+  const playedWidthOf = useCallback<IResponseCurves['playedWidthOf']>(
+    (filter) => {
+      const factor = bandQFactor(mainShape, filter);
+      return {
+        factor,
+        sampleRate: cookbookRateOf(
+          { type: filter.type, quality: filter.quality * factor },
+          matchedDesign.eq,
+          outputRate,
+        ),
+      };
+    },
+    [mainShape, matchedDesign, outputRate],
+  );
+
   return {
     chartData,
     autoPreAmpValue,
     bandLines,
     appliedChartData,
     isPreampLive,
+    playedWidthOf,
   };
 };
 

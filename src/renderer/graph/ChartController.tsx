@@ -197,6 +197,18 @@ export interface ILiveCurveData {
   opacity: number;
 }
 
+/** How a band's Q is set by hand on the graph itself (`widthGrips.ts`). */
+export interface IBandWidthEdit {
+  /** What Your EQ's Band Q multiplies the band's own Q by as it plays. */
+  factor: number;
+  /** The rate its cookbook filter is built at; none for an analog shape. */
+  sampleRate?: number;
+  /** Shown at once and written as a drag of the node is. */
+  onChange: (quality: number) => void;
+  /** Back to the Q its layout gives it. */
+  onHome: () => void;
+}
+
 export interface IEditableChartPoint {
   id: string;
   name: string;
@@ -222,6 +234,11 @@ export interface IEditableChartPoint {
   ear?: TBandChannel;
   /** Editable main-band values, independent of the summed response at its dot. */
   parameters?: { frequency: number; gain: number; quality: number };
+  /**
+   * Its width, for the two grips a theme may draw at its node's sides
+   * (`BandWidthGrips`); absent on a graph whose bands are not edited so.
+   */
+  width?: IBandWidthEdit;
   /**  is where the press landed, in chart units — see the drag state. */
   onSelect: (mode: SelectionMode, grab: IChartPointData) => void;
   /**

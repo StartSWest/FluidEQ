@@ -44,6 +44,13 @@ export interface IDeviceDrag {
   onDrag: (value: unknown, part: unknown, isAlone: boolean) => void;
   /** The hand let go of the part. */
   onEnd: (part: unknown) => void;
+  /** Two presses on a part: back to where it started. */
+  onDouble?: (part: unknown) => void;
+  /**
+   * Ctrl+scroll over a part, by its name: 1 up, -1 down. Whether it was taken;
+   * one that was not is an ordinary scroll.
+   */
+  onNotch?: (name: string | undefined, direction: 1 | -1) => boolean;
 }
 
 /** One frame of the page: what its drawing was given, and whether it is on. */

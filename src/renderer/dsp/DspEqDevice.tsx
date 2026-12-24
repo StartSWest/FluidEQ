@@ -9,6 +9,7 @@ import { NO_GAIN_FILTER_TYPES } from '../../common/constants';
 import type { IEqBandSettings, IEqSettings } from '../../common/dsp/chain';
 import { useDeviceControl, useDeviceDrag } from '../device/deviceStage';
 import { eqTone } from './eqTone';
+import useDspEqWidth from './useDspEqWidth';
 
 /** The threshold's line on a device's picture, by the name it answers with. */
 const THRESHOLD = 'threshold';
@@ -84,18 +85,31 @@ const DspEqDevice = ({
   useDeviceControl('curve', { value: held });
   useDeviceControl('band.pick', { value: active });
   useDeviceControl('band.last', { value: shown });
+  const width = useDspEqWidth({
+    eq,
+    sampleRate,
+    matched,
+    active,
+    onPatch,
+    onCommit,
+  });
 
   const drag = {
     takes: 'id' as const,
     onTake: (part: unknown) => {
       setHeld(nameOf(part));
+      // A grip of the width is the band in hand's own, and keeps it there.
+      if (width.take(nameOf(part))) {
+        return;
+      }
       // Nothing under the hand lets go of the band, as an empty place of the
       // graph does; the threshold's line belongs to the one in hand.
       if (nameOf(part) !== THRESHOLD) {
         onSelect(bandOf(part));
       }
     },
-    onDrag: (value: unknown, part: unknown) => {
+    onDrag: (value: unknown, part: unknown, isFine: boolean) => {
+      width.pull(figureIn(value, 'hz'), isFine);
       if (nameOf(part) === THRESHOLD) {
         const thresholdDb = figureIn(value, 'thresholdDb');
         if (thresholdDb !== undefined && active >= 0) {
@@ -112,14 +126,17 @@ const DspEqDevice = ({
     },
     onEnd: () => {
       setHeld(undefined);
+      width.letGo();
       onCommit();
     },
+    onDouble: (part: unknown) => width.home(nameOf(part)),
+    onNotch: width.notch,
   };
   useDeviceDrag('curve', drag);
   // Where a theme has them: a console's faders, a pad's own knob.
   useDeviceDrag('curve.fader', drag);
   useDeviceDrag('band.turn', drag);
-  return undefined;
+  return width.keys;
 };
 
 export default DspEqDevice;

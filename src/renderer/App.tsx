@@ -715,7 +715,7 @@ const AppContent = () => {
             const target = event.target as Element;
             if (
               target.closest(
-                'button, input, select, textarea, a, [role="dialog"], [role="menu"], .graph-edit-point',
+                'button, input, select, textarea, a, [role="dialog"], [role="menu"], .graph-edit-point, .graph-width',
               )
             ) {
               return;

@@ -27,6 +27,7 @@ import {
   graphEqState,
   type IGraphEqPlot,
 } from './graphEqState';
+import useWidthInHand, { type IWidthInHand } from './useWidthInHand';
 import '../styles/GraphEqDevice.scss';
 
 interface IGraphEqDevice {
@@ -38,10 +39,14 @@ interface IGraphEqDevice {
   reach: CSSProperties | undefined;
   /** What the band in hand's node covers, from the band's own place. */
   node: ILabelBox | undefined;
+  /** The grips at that node's sides, where the theme draws a width. */
+  width: IWidthInHand | undefined;
 }
 
 const AT_REST = 'node';
 const IN_HAND = 'node.picked';
+/** One grip's own box round its place, for a theme whose node has them. */
+const GRIP = 'node.width';
 
 /**
  * A node's hold never reaches much past half way to the next band's: with
@@ -100,20 +105,28 @@ const useGraphEqDevice = (
   const right = pointsOf(RIGHT_EAR_CURVE_ID);
   const { xScale, yScale, width, height, left, top } = plot;
   const { plotLeft, plotWidth, plotHeight } = plot;
+  const [places, setPlaces] =
+    useState<Readonly<Record<string, IDevicePlace>>>();
+  const bandWidth = useWidthInHand(points, places?.[GRIP], plot);
   const state = useMemo(
     () =>
       isWorn
-        ? graphEqState({ line, right, own }, points, {
-            xScale,
-            yScale,
-            width,
-            height,
-            left,
-            top,
-            plotLeft,
-            plotWidth,
-            plotHeight,
-          })
+        ? graphEqState(
+            { line, right, own },
+            points,
+            {
+              xScale,
+              yScale,
+              width,
+              height,
+              left,
+              top,
+              plotLeft,
+              plotWidth,
+              plotHeight,
+            },
+            bandWidth,
+          )
         : undefined,
     [
       isWorn,
@@ -130,13 +143,12 @@ const useGraphEqDevice = (
       plotLeft,
       plotWidth,
       plotHeight,
+      bandWidth,
     ],
   );
   const under = useRef<HTMLDivElement>(null);
   const over = useRef<HTMLDivElement>(null);
   const client = useRef<IDeviceClient>(undefined);
-  const [places, setPlaces] =
-    useState<Readonly<Record<string, IDevicePlace>>>();
   const now = useRef(state);
   now.current = state;
 
@@ -204,6 +216,7 @@ const useGraphEqDevice = (
       width: picked.w,
       height: picked.h,
     },
+    width: bandWidth,
   };
 };
 

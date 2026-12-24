@@ -66,6 +66,7 @@ import { tuneDustOnGraph, type ITuneDustSource } from '../soundChat/tuneDust';
 import SlopeLine from './SlopeLine';
 import Curve from './Curve';
 import EditablePoint from './EditablePoint';
+import BandWidthGrips from './BandWidthGrips';
 import BandLabels from './BandLabels';
 import type { ILabelBox } from './bandLabelLayout';
 import GenrePins, { useGenrePinSpots } from './GenrePins';
@@ -664,6 +665,11 @@ const Chart = ({
           yScale={yScaleEq}
         />
       ))}
+      {/* Over every handle: with thirty-one bands a grip of the one in hand
+        stands among its neighbours'. */}
+      {themed.width && (
+        <BandWidthGrips key={themed.width.point.id} width={themed.width} />
+      )}
     </>
   );
 

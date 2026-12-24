@@ -10,6 +10,8 @@ import type { IDeviceState } from '../device/devicePiece';
 import { handleXInPlot } from './bandHandlePosition';
 import { EQ_CURVE_ID, RIGHT_EAR_CURVE_ID } from './chartCurves';
 import type { IChartPointData, IEditableChartPoint } from './ChartController';
+import type { IWidthInHand } from './useWidthInHand';
+import type { TWidthGrips } from './widthGrips';
 
 /**
  * What the main graph tells the worn theme of its EQ (Ivan, 2026-12-24: "also
@@ -43,6 +45,12 @@ export interface IGraphEqNode {
   /** The one ear it plays on; none for both. */
   ear?: TBandChannel;
   color: string;
+  /**
+   * The one band in hand's, for a piece that has `node.width` among its
+   * places: where its two grips stand, level with the node, one of them alone
+   * at the plot's ends, and the Q they set.
+   */
+  width?: TWidthGrips & { quality: number; isNear: boolean; isHeld: boolean };
 }
 
 export interface IGraphEqCurves {
@@ -83,13 +91,25 @@ const pixelsOf = (
   return at;
 };
 
+const widthOf = (
+  { grips: { low, high }, quality, touch }: IWidthInHand,
+  left: number,
+): IGraphEqNode['width'] => ({
+  ...(low === undefined ? {} : { low: left + low }),
+  ...(high === undefined ? {} : { high: left + high }),
+  quality,
+  isNear: touch !== undefined,
+  isHeld: touch === 'held',
+});
+
 const nodesOf = (
   points: readonly IEditableChartPoint[],
   { xScale, yScale, left, top }: IGraphEqPlot,
+  inHand: IWidthInHand | undefined,
 ): IGraphEqNode[] =>
   [...points]
     .sort((one, other) => one.data.x - other.data.x)
-    .map(({ data, isEnabled, selected, hovered, ear, color }, index) => ({
+    .map(({ id, data, isEnabled, selected, hovered, ear, color }, index) => ({
       x: left + handleXInPlot(Number(xScale(data.x)) || 0, xScale.range()),
       y: top + (Number(yScale(data.y)) || 0),
       number: index + 1,
@@ -98,6 +118,7 @@ const nodesOf = (
       isNear: hovered,
       ...(ear ? { ear } : {}),
       color,
+      ...(inHand?.point.id === id ? { width: widthOf(inHand, left) } : {}),
     }));
 
 /** The whole of what the piece draws from. Off: the EQ is out of the chain. */
@@ -105,6 +126,7 @@ export const graphEqState = (
   curves: IGraphEqCurves,
   points: readonly IEditableChartPoint[],
   plot: IGraphEqPlot,
+  inHand?: IWidthInHand,
 ): IDeviceState => {
   const { width, height, left, top, plotLeft, plotWidth, plotHeight } = plot;
   return {
@@ -123,7 +145,7 @@ export const graphEqState = (
       'graph.line': pixelsOf(curves.line, plot),
       'graph.right': pixelsOf(curves.right, plot),
       'graph.own': pixelsOf(curves.own, plot),
-      'graph.nodes': nodesOf(points, plot),
+      'graph.nodes': nodesOf(points, plot, inHand),
     },
     x: {},
     w: {},

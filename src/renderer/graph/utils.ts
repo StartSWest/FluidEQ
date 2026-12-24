@@ -272,6 +272,17 @@ export const playsAnalogMatched = ({
 };
 
 /**
+ * The rate the cookbook builds this band at, or none where it plays its analog
+ * shape instead: what a band's drawn width depends on (`widthGrips.ts`).
+ */
+export const cookbookRateOf = (
+  band: Pick<IFilter, 'type' | 'quality'>,
+  matched: boolean,
+  sampleRate: number = SAMPLE_FREQUENCY,
+): number | undefined =>
+  matched && playsAnalogMatched(band) ? undefined : sampleRate;
+
+/**
  * The analog prototype a cookbook band is the bilinear image of, in dB at
  * `f`: what an analog-matched band plays, at any sample rate, to within a
  * few tenths of a decibel of Nyquist.

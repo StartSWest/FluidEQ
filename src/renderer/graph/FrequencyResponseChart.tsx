@@ -165,6 +165,7 @@ import GraphViewMenu from './GraphViewMenu';
 import SceneLookMenu from './SceneLookMenu';
 import StyleLookMenu from './StyleLookMenu';
 import useResponseCurves from './useResponseCurves';
+import useBandWidthEdits from './useBandWidthEdits';
 import shownCurves from './shownCurves';
 import isOwnAnimationEnd from '../utils/ownAnimationEnd';
 import GraphGallery from './GraphGallery';
@@ -1066,8 +1067,25 @@ const FrequencyResponseChart = ({
   const rainbow = useRainbowStops();
   // Every layer's curve, built where the Gaming Lab's Curve stage builds its
   // own; `appliedChartData` is the ones in the audible chain.
-  const { chartData, autoPreAmpValue, appliedChartData, bandLines } =
-    useResponseCurves();
+  const {
+    chartData,
+    autoPreAmpValue,
+    appliedChartData,
+    bandLines,
+    playedWidthOf,
+  } = useResponseCurves();
+  const writeQuality = useCallback(
+    (id: string, quality: number) => {
+      dispatchFilter({
+        type: FilterActionEnum.QUALITY,
+        id,
+        newValue: quality,
+      });
+      queuePointEdit(id, { quality });
+    },
+    [dispatchFilter, queuePointEdit],
+  );
+  const widthEditOf = useBandWidthEdits(playedWidthOf, writeQuality);
 
   useEffect(() => {
     // The config writer owns automatic gain staging. Every edit that changes a
@@ -1494,6 +1512,7 @@ const FrequencyResponseChart = ({
         isEnabled: isBandEnabled(filter),
         isLocked: bypassed.includes('eq'),
         ...(ear ? { ear } : {}),
+        width: widthEditOf(filter),
         onSelect: (mode: SelectionMode, grab: IChartPointData) =>
           handlePointSelect(filter.id, mode, grab),
         onHover: (isHovered: boolean) =>
@@ -1535,6 +1554,7 @@ const FrequencyResponseChart = ({
     selectedFilterIds,
     setHoveredFilterId,
     setSelectedFilterIds,
+    widthEditOf,
   ]);
 
   // A band's handle pressed while Your EQ is switched off switches it on and
@@ -1542,7 +1562,7 @@ const FrequencyResponseChart = ({
   const isEqAsleep = bypassed.includes('eq');
   const isOnHandle = (event: SyntheticEvent) =>
     event.target instanceof Element &&
-    event.target.closest('.graph-edit-point') !== null;
+    event.target.closest('.graph-edit-point, .graph-width') !== null;
   const wakeEqFromHandle = (event: ReactPointerEvent) => {
     if (isOnHandle(event)) {
       event.preventDefault();

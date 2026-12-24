@@ -148,6 +148,11 @@
   touch-action: none;
 }
 
+/* The grips of a band's width go sideways, and nothing else there does. */
+.device-drag[data-part^='width.'] {
+  cursor: ew-resize;
+}
+
 .device-hands {
   z-index: 1;
   pointer-events: none;
@@ -334,6 +339,15 @@
   @include focus-outline;
 
   border-radius: 6px;
+}
+
+/*
+ * But for the width of a band, whose hand is the whole picture: the drawing
+ * lights its two grips, and a ring round the picture named nothing.
+ */
+.device-hand[data-hand='curve.width'],
+.device-width {
+  outline: none;
 }
 
 /*

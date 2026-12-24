@@ -39,6 +39,22 @@ interface ICacheKey {
   steps: number;
 }
 
+/**
+ * The rate the filters are actually BUILT at, not the session's.
+ *
+ * With oversampling on, the worklet designs every band for the doubled or
+ * quadrupled rate. Drawing them at the session rate showed a curve that was
+ * not the one being heard — the difference lives near Nyquist, which is
+ * exactly where oversampling is meant to help, so the graph was hiding the
+ * very thing the control does. Linear phase is designed at the base rate
+ * whatever the oversampling control says, so the curve is drawn there too.
+ */
+export const rackDesignRate = (
+  { phase, oversample }: Pick<IEqSettings, 'phase' | 'oversample'>,
+  sampleRate: number,
+): number =>
+  phase === 'linear' ? sampleRate : sampleRate * Math.max(1, oversample);
+
 const along = (
   coefficients: IBiquadCoefficients,
   hz: Float64Array,
@@ -66,21 +82,7 @@ export const createEqResponses = () => {
     ) {
       return held;
     }
-    /**
-     * The rate the filters are actually BUILT at, not the session's.
-     *
-     * With oversampling on, the worklet designs every band for the doubled
-     * or quadrupled rate. Drawing them at the session rate showed a curve
-     * that was not the one being heard — the difference lives near Nyquist,
-     * which is exactly where oversampling is meant to help, so the graph was
-     * hiding the very thing the control does. Linear phase is designed at
-     * the base rate whatever the oversampling control says, so the curve is
-     * drawn there too.
-     */
-    const designRate =
-      eq.phase === 'linear'
-        ? sampleRate
-        : sampleRate * Math.max(1, eq.oversample);
+    const designRate = rackDesignRate(eq, sampleRate);
     const hz = new Float64Array(steps + 1);
     for (let i = 0; i <= steps; i += 1) {
       hz[i] = MIN_HZ * (MAX_HZ / MIN_HZ) ** (i / steps);

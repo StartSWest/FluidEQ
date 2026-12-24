@@ -100,6 +100,11 @@ export interface IDevicePlace {
   over?: number;
   /** The light round its knob, as the piece's code says it (`deviceRing.ts`). */
   ring?: unknown;
+  /**
+   * The nearest the grips of a band's width come to its node
+   * (`graph/widthGrips.ts`), in the drawing's units.
+   */
+  least?: number;
 }
 
 /** What a piece says of itself once, for each of its windows. */
