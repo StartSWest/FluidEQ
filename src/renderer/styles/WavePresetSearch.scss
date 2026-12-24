@@ -489,3 +489,185 @@ $star-size: 22px;
   font-size: $text-small;
   font-weight: $weight-bold;
 }
+
+// *** In a wide window: what plays on the left, what else there is beside it
+//
+// The panel was a column of 372px with a box of 304 for a list of a hundred
+// (Ivan, 2026-12-24: "make this one nicer too, in general all those that have
+// lot of elements and groups"). Lying down, what plays has a side of its own
+// with its curve drawn large, and the groups stand in two columns of the
+// pickers' rows: a glyph on its tile, the name, its line under it. A game's
+// panel is its two ways out and keeps the column.
+$side-width: 256px;
+
+@media (min-width: $bp-lg) {
+  .rich-pick__menu.wave-preset-menu:has(.wave-preset-menu__browse) {
+    width: 900px;
+
+    .wave-preset-menu__inner {
+      display: grid;
+      grid-template-columns: $side-width minmax(0, 1fr);
+      grid-template-rows: auto minmax(0, 1fr) auto;
+    }
+
+    .wave-preset-menu__head {
+      align-content: start;
+      gap: 14px;
+      grid-area: 1 / 1 / span 2 / auto;
+      padding: 18px 18px 14px;
+      border-bottom: 0;
+      overflow-y: auto;
+    }
+
+    .wave-preset-menu__foot {
+      grid-area: 3 / 1;
+      padding-inline: 18px;
+    }
+
+    .wave-preset-menu__search {
+      grid-area: 1 / 2;
+      margin: 14px 14px 8px;
+    }
+
+    .wave-preset-menu__browse {
+      height: 404px;
+      grid-area: 2 / 2 / span 2 / auto;
+    }
+
+    .wave-preset-menu__search,
+    .wave-preset-menu__browse {
+      position: relative;
+    }
+
+    // The hairline between the two sides, one piece from top to foot.
+    .wave-preset-menu__head {
+      position: relative;
+    }
+
+    .wave-preset-menu__inner::before {
+      width: 1px;
+      grid-area: 1 / 2 / span 3 / auto;
+      background: $menu-rule;
+      content: '';
+    }
+
+    // *** What plays
+
+    .wave-preset-head.is-modified {
+      grid-template-columns: 22px minmax(0, 1fr);
+    }
+
+    .wave-preset-head__reset {
+      grid-row: 3;
+      grid-column: 1 / -1;
+      justify-content: center;
+      margin-top: 10px;
+    }
+
+    .wave-preset-head__curve .preset-card-curve {
+      height: 72px;
+    }
+
+    // *** The groups
+
+    .wave-preset-menu__list,
+    .wave-preset-menu__section,
+    .wave-preset-menu__lead {
+      display: grid;
+      align-content: start;
+      gap: 2px 6px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .wave-preset-menu__list {
+      padding-inline: 14px 6px;
+
+      > :is(
+        .wave-preset-menu__lead,
+        .wave-preset-menu__section,
+        .wave-preset-menu__empty
+      ) {
+        grid-column: 1 / -1;
+      }
+    }
+
+    :is(
+      .wave-preset-menu__group,
+      .wave-preset-menu__tip,
+      .wave-preset-menu__end
+    ) {
+      grid-column: 1 / -1;
+    }
+
+    .wave-preset-menu__group {
+      align-items: center;
+      padding: 10px 4px 5px;
+      color: $text-accent;
+
+      &::after {
+        height: 1px;
+        flex: 1 1 0;
+        margin-left: 6px;
+        background: $menu-rule;
+        content: '';
+      }
+    }
+
+    // *** A row: the pickers' own (`RichPick.scss`)
+
+    .wave-preset-menu__row,
+    .wave-preset-menu__entry > .wave-preset-menu__row {
+      min-height: 42px;
+      align-content: center;
+      gap: 1px 10px;
+      grid-template-columns: 30px minmax(0, 1fr) $star-size;
+      padding: 5px 6px;
+
+      &::before {
+        width: 30px;
+        height: 30px;
+        grid-area: 1 / 1 / span 2 / auto;
+        border-radius: $radius-xs;
+        background: color-mix(in srgb, #{$text-accent} 11%, transparent);
+        content: '';
+      }
+    }
+
+    .wave-preset-menu__glyph {
+      grid-area: 1 / 1 / span 2 / auto;
+      justify-self: center;
+      color: $text-accent;
+
+      &.is-own {
+        color: var(--ink-preset);
+      }
+    }
+
+    .wave-preset-menu__name {
+      grid-area: 1 / 2;
+      font-weight: $weight-bold;
+    }
+
+    .wave-preset-menu__hint {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      overflow: hidden;
+      grid-area: 2 / 2;
+      font-size: $text-small;
+      line-height: 1.33;
+      text-align: start;
+      white-space: normal;
+    }
+
+    // The one that plays is lit from end to end: the check, which stood where
+    // the star is now, said it again.
+    .wave-preset-menu__check {
+      display: none;
+    }
+
+    .wave-preset-menu__star {
+      right: 6px;
+    }
+  }
+}

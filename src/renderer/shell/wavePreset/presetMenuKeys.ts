@@ -5,6 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import type { KeyboardEvent } from 'react';
+import { placeAcross, placeBeside } from '../../widgets/menuLines';
 import type { TPresetBrowse } from './usePresetBrowse';
 
 /**
@@ -32,10 +33,38 @@ const typesText = (event: KeyboardEvent) =>
   !event.metaKey &&
   !event.altKey;
 
+const ARROWS = ['ArrowDown', 'ArrowUp', 'ArrowRight', 'ArrowLeft'];
+
+/**
+ * The row an arrow leads to from the active one, in a list that a wide window
+ * lays in two columns. Up and Down stop at the ends; Left and Right only where
+ * there is a row on that side.
+ */
+const rowTowards = (browse: TPresetBrowse, key: string): number | undefined => {
+  const { rows, activeIndex } = browse;
+  const forward = key === 'ArrowDown' || key === 'ArrowRight';
+  const isAcross = key === 'ArrowDown' || key === 'ArrowUp';
+  if (activeIndex < 0) {
+    return isAcross ? 0 : undefined;
+  }
+  const stops = rows.flatMap((_, place) => {
+    const row = document.getElementById(browse.rowId(place));
+    return row ? [row] : [];
+  });
+  if (stops.length !== rows.length) {
+    const next = activeIndex + (forward ? 1 : -1);
+    return isAcross ? Math.max(0, Math.min(rows.length - 1, next)) : undefined;
+  }
+  return isAcross
+    ? (placeAcross(stops, activeIndex, forward) ?? activeIndex)
+    : placeBeside(stops, activeIndex, forward);
+};
+
 /**
  * The plate's panel keys, answered from anywhere in it (design A's notes):
  * a letter goes into the field, which needs no click; Up and Down walk the
- * rows and stop at the ends; Enter plays the row the keys are on; Ctrl+D
+ * rows and stop at the ends, Left and Right cross the columns while nothing is
+ * typed (then they move the caret); Enter plays the row the keys are on; Ctrl+D
  * stars it; Escape clears what is typed and only then closes — that last
  * press is `useWaveMenu`'s, which steps aside for any key handled here.
  *
@@ -59,14 +88,17 @@ const presetMenuKeyDown =
       }
       return;
     }
-    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-      event.preventDefault();
-      if (rows.length === 0) {
+    const isCaretMove =
+      (event.key === 'ArrowLeft' || event.key === 'ArrowRight') &&
+      event.target === input &&
+      browse.query !== '';
+    if (ARROWS.includes(event.key) && !isCaretMove) {
+      const next =
+        rows.length === 0 ? undefined : rowTowards(browse, event.key);
+      if (next === undefined) {
         return;
       }
-      const step = event.key === 'ArrowDown' ? 1 : -1;
-      const from = activeIndex < 0 && step < 0 ? 0 : activeIndex + step;
-      const next = Math.max(0, Math.min(rows.length - 1, from));
+      event.preventDefault();
       browse.setActiveIndex(next);
       browse.noteKeys();
       if (!fromPanel) {

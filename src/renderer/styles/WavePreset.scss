@@ -161,14 +161,14 @@ img.wave-preset__glyph {
   margin-left: 0;
 }
 
-// Where the panel hangs from: the plate's centre, half a panel wide, down to
-// the meter's foot, so the panel — right-aligned to it by AnchoredMenu —
-// stands centred under the plate and opens below the wave, not over it.
+// Where the panel hangs from: the plate's centre, down to the meter's foot, so
+// the panel, whatever its width, stands centred under the plate and opens
+// below the wave, not over it.
 .wave-preset__anchor {
   position: absolute;
   top: 0;
   left: 50%;
-  width: calc(#{$panel-width} / 2);
+  width: 0;
   height: calc(var(--title-bar-meter, 54px) - 1px);
   pointer-events: none;
 }
