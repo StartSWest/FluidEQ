@@ -145,6 +145,10 @@ RackBuild build_rack(const std::vector<double>& values, uint32_t sample_rate,
     feq_chain_set_room_head(built.chain.get(), room_head->left.data(),
                             room_head->right.data(), room_head->directions,
                             room_head->taps, room_head->needs_doubling ? 1 : 0);
+    if (room_head->recording != nullptr) {
+      feq_chain_set_room_recording(built.chain.get(),
+                                   room_head->recording.get());
+    }
   }
   if (settings.room.enabled != 0) {
     if (feq_chain_room_active(built.chain.get()) != 0) {
@@ -156,14 +160,28 @@ RackBuild build_rack(const std::vector<double>& values, uint32_t sample_rate,
                          : wanted == 6 ? "5.1"
                          : wanted == 8 ? "7.1"
                                        : "on";
-      built.room_note =
-          "room on: " + std::to_string(wanted) + " channels folded to the "
+      const bool recorded =
+          settings.room.renderer_version == FEQ_ROOM_RECORDED;
+      built.room_note = recorded
+          ? "room on: " + std::to_string(wanted) + " channels through "
+            "recorded room " + std::to_string(settings.room.preset) + " (" +
+            std::to_string(feq_room_recording_seconds(
+                room_head->recording.get())) + " s), +" +
+            std::to_string(feq_convolver_latency()) + " frames"
+          : "room on: " + std::to_string(wanted) + " channels folded to the "
           "front pair through the " +
           (head >= 0 && head < 3 ? kHeads[head] : "unknown") + " head (" +
           std::to_string(room_head->directions) + " directions, " +
           std::to_string(room_head->taps) + " taps), preset " +
           std::to_string(settings.room.preset) + ", +" +
           std::to_string(feq_convolver_latency()) + " frames";
+    } else if (settings.room.renderer_version == FEQ_ROOM_RECORDED &&
+               (room_head == nullptr || room_head->recording == nullptr)) {
+      built.room_without_head = true;
+      built.room_state = "no-recording";
+      warnings.push_back(
+          "The room is a recorded one and its recording was not found beside "
+          "the rack; the room is off until the app writes it.");
     } else if (room_head == nullptr) {
       built.room_without_head = true;
       built.room_state = "no-head";

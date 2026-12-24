@@ -105,6 +105,8 @@ add_library(fluideq-dsp-core STATIC
   dsp-core/src/room_ambience.cpp
   dsp-core/src/room_comparison.cpp
   dsp-core/src/room_rate.cpp
+  dsp-core/src/room_recording.cpp
+  dsp-core/src/room_paths.cpp
   dsp-core/src/bass_forge.cpp
   dsp-core/src/bass_forge_meters.cpp
   dsp-core/src/bass_punch.cpp
@@ -495,6 +497,12 @@ add_executable(fluideq-room-converted-test dsp-core/tests/room_converted_test.cp
 target_link_libraries(fluideq-room-converted-test PRIVATE fluideq-dsp-core feq_strict)
 add_test(NAME room-converted COMMAND fluideq-room-converted-test)
 
+# A recorded room: against a convolution done the slow way, at the volume of
+# the sound without it, through its fades, and what it costs at every rate.
+add_executable(fluideq-room-recording-test dsp-core/tests/room_recording_test.cpp)
+target_link_libraries(fluideq-room-recording-test PRIVATE fluideq-dsp-core feq_strict)
+add_test(NAME room-recording COMMAND fluideq-room-recording-test)
+
 add_executable(fluideq-room-contract-test dsp-core/tests/room_contract_test.cpp)
 target_link_libraries(fluideq-room-contract-test PRIVATE fluideq-dsp-core feq_strict)
 add_test(NAME room-contract COMMAND fluideq-room-contract-test)
@@ -656,8 +664,9 @@ add_executable(fluideq-dsp-host
   dsp-host/src/host_device.cpp
   dsp-host/src/host_telemetry.cpp
   dsp-host/src/host_wire.cpp
-  # The room's head file, the same text the engine reads.
+  # The room's head and recording files, the same ones the engine reads.
   system-apo/src/room_head.cpp
+  system-apo/src/room_recording_file.cpp
 )
 target_link_libraries(fluideq-dsp-host PRIVATE fluideq-song-wave feq_strict)
 target_include_directories(fluideq-dsp-host PRIVATE system-apo/src)

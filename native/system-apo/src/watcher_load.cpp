@@ -23,6 +23,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "config_file.h"
 #include "dsp_chain.h"
 #include "room_head.h"
+#include "room_recording_file.h"
 #include "song_level_memory.h"
 #include "watcher.h"
 
@@ -139,6 +140,8 @@ void Watcher::load_chain() {
       room_head_.swap(parsed);
       room_head_text_.swap(head_text);
       room_head_generation_ += 1;
+      // The new head was parsed without the recording the old one carried.
+      room_recording_key_ = 0;
     }
     if (stop_requested()) return;
 
@@ -151,6 +154,38 @@ void Watcher::load_chain() {
         requested.enabled != 0 && requested.room.enabled != 0 &&
         requested.room.head != room_head_->size) {
       return;
+    }
+    // A recorded room is a file of its own, named by the rack and read only
+    // when it names another: a second of seven speakers is megabytes, and a
+    // dial being turned loads this chain again and again.
+    const uint32_t recording_key =
+        requested.enabled != 0 && requested.room.enabled != 0 &&
+                requested.room.renderer_version == FEQ_ROOM_RECORDED
+            ? static_cast<uint32_t>(requested.room.preset) : 0u;
+    if (room_head_ && recording_key != room_recording_key_) {
+      std::shared_ptr<const FeqRoomRecording> recording;
+      if (recording_key != 0) {
+        const auto name =
+            endpoint_config_name(kRoomRecordingFileStem, endpoint_);
+        const std::optional<std::string> bytes = owner && name
+            ? read_config_file(config_dir_ + L"\\" + *name,
+                               kMaxRoomRecordingBytes)
+            : std::nullopt;
+        const auto key = bytes ? room_recording_key(*bytes) : std::nullopt;
+        // The app writes the room and then the rack that names it. Between
+        // the two, what is playing goes on.
+        if (key && *key != recording_key) return;
+        if (bytes) {
+          recording = parse_room_recording(*bytes,
+                                           static_cast<double>(sample_rate_));
+        }
+      }
+      room_recording_key_ = recording != nullptr ? recording_key : 0;
+      if (recording != room_head_->recording) {
+        room_head_->recording = std::move(recording);
+        room_head_generation_ += 1;
+      }
+      if (stop_requested()) return;
     }
 
     // Presence and head content both change the graph independently of the

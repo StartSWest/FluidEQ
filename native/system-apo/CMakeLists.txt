@@ -32,6 +32,7 @@ add_library(fluideq-engine-dsp STATIC
   src/graph_stages.cpp src/eq_phase.cpp src/linear_bands.cpp src/output_guard.cpp
   src/output_guard_level.cpp
   src/leveling_board.cpp src/channel_layout.cpp src/room_head.cpp
+  src/room_recording_file.cpp
   src/input_history.cpp
   src/source_analysis.cpp
   src/split_board.cpp src/split_transport.cpp src/split_file.cpp src/split_reader.cpp src/split_tap.cpp
@@ -351,6 +352,13 @@ add_executable(fluideq-engine-room-head-test
 target_link_libraries(fluideq-engine-room-head-test
   PRIVATE fluideq-dsp-core feq_strict)
 add_test(NAME engine-room-head COMMAND fluideq-engine-room-head-test)
+
+# A recorded room's file: the app's own bytes, and every way one can be broken.
+add_executable(fluideq-engine-room-recording-test
+  tests/room_recording_file_test.cpp src/room_recording_file.cpp)
+target_link_libraries(fluideq-engine-room-recording-test
+  PRIVATE fluideq-dsp-core feq_strict)
+add_test(NAME engine-room-recording COMMAND fluideq-engine-room-recording-test)
 
 # The DLL tests load the built module directly, so they take the path
 # CMake put it at rather than one spelled out here.

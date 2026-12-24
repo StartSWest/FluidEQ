@@ -29,6 +29,9 @@ namespace fluideq_engine {
  * expects an effect to move.
  */
 std::optional<std::string> read_config_file(const std::wstring& path);
+/** The same under a cap of its own, for the one file that is not text. */
+std::optional<std::string> read_config_file(const std::wstring& path,
+                                            long long max_bytes);
 
 }  // namespace fluideq_engine
 

@@ -18,9 +18,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #define FLUIDEQ_ENGINE_ROOM_HEAD_H
 
 #include <cstdint>
+#include <memory>
 #include <optional>
 #include <string>
 #include <vector>
+
+#include "fluideq/room_recording.h"
 
 namespace fluideq_engine {
 
@@ -39,6 +42,13 @@ struct RoomHead {
   /** `directions * taps` floats each, direction-major. */
   std::vector<float> left;
   std::vector<float> right;
+  /**
+   * The recorded room the rack plays in place of this head, and null for
+   * every other room. Carried here because it answers the same question, what
+   * the Room renders through, and so travels wherever the head does: a rack
+   * kept, rebuilt or predicted for its level is always asked about both.
+   */
+  std::shared_ptr<const FeqRoomRecording> recording;
 };
 
 /**

@@ -93,6 +93,17 @@ std::string room_heads_from(int argc, char** argv) {
   return std::string();
 }
 
+/** Every `--room-recordings <dir>`, in the order given. */
+std::vector<std::string> room_recordings_from(int argc, char** argv) {
+  std::vector<std::string> dirs;
+  for (int index = 1; index + 1 < argc; ++index) {
+    if (std::strcmp(argv[index], "--room-recordings") == 0) {
+      dirs.emplace_back(argv[index + 1]);
+    }
+  }
+  return dirs;
+}
+
 /** `--parent-pid <n>`, or zero when nobody said. */
 uint32_t parent_pid_from(int argc, char** argv) {
   for (int index = 1; index + 1 < argc; ++index) {
@@ -168,6 +179,7 @@ int run(int argc, char** argv) {
   const FeqDecoderOps decoder_ops = feq_decoder_ops();
   feq_chain_settings_defaults(&state.chain_settings);
   state.room_heads_dir = room_heads_from(argc, argv);
+  state.room_recording_dirs = room_recordings_from(argc, argv);
   /**
    * Built before any device exists, at the fallback rate.
    *

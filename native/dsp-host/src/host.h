@@ -146,6 +146,13 @@ struct HostState {
   std::string room_heads_dir;
   int room_head_loaded = -1;
   /**
+   * Where recorded rooms are kept (`--room-recordings`, once a folder: the
+   * shipped ones, then the listener's own), and the key of the one the chain
+   * was given, 0 for none.
+   */
+  std::vector<std::string> room_recording_dirs;
+  uint32_t room_recording_loaded = 0;
+  /**
    * The listener's fader, 0 to 1, and where the ramp has reached.
    *
    * `volume` is written by the control thread and read by the audio thread;

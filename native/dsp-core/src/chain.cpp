@@ -6,6 +6,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "chain_internal.h"
 #include "normalizer_gain.h"
+#include "fluideq/room_recording.h"
 
 #include <algorithm>
 #include <cmath>
@@ -677,6 +678,11 @@ void feq_chain_set_room_head(FeqChain* chain, const float* left,
     return;
   }
   feq_room_set_head(chain->room, left, right, directions, taps, doubling);
+}
+
+int feq_chain_set_room_recording(FeqChain* chain,
+                                 const struct FeqRoomRecording* recording) {
+  return chain == nullptr ? 0 : feq_room_set_recording(chain->room, recording);
 }
 
 void feq_chain_set_room_layout(FeqChain* chain, const int* speaker) {

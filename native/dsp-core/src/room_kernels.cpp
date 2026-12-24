@@ -268,7 +268,14 @@ FeqRoomKernels* room_build_kernels(const FeqRoom* room) {
       FEQ_FILTER_HPQ, crossover, 0.0, kButterworthQ, room->sample_rate);
   set->crossover_low = feq_biquad_coefficients(
       FEQ_FILTER_LPQ, crossover, 0.0, kButterworthQ, room->sample_rate);
-  const bool has_head = room->directions > 0 && room->taps > 0;
+  const RoomRecordingData* const recorded =
+      room->settings.renderer_version == FEQ_ROOM_RECORDED
+          ? room->recording.get() : nullptr;
+  // A recorded room brings the ears it was recorded with, and needs no head.
+  const bool has_head =
+      room->settings.renderer_version == FEQ_ROOM_RECORDED
+          ? recorded != nullptr
+          : room->directions > 0 && room->taps > 0;
   // Unknown/partial maps must pass through, not silently discard unmapped
   // audio.
   bool layout_supported = true, any_speaker = false;
@@ -314,7 +321,16 @@ FeqRoomKernels* room_build_kernels(const FeqRoom* room) {
                                             kButterworthQ, room->sample_rate);
   }
   const bool v2 = room->settings.renderer_version == 2;
-  const uint32_t budget = v2 ? room_physical_taps(room->sample_rate) : FEQ_ROOM_KERNEL_TAPS;
+  // Never shorter than game mode needs: a head and something behind it.
+  const uint32_t budget = recorded != nullptr
+      ? std::max(recorded->taps, 2u * feq_convolver_head_taps())
+      : v2 ? room_physical_taps(room->sample_rate) : FEQ_ROOM_KERNEL_TAPS;
+  // The lag the long tail starts at. The convolver answers a partition late
+  // unless game mode is on, and the tail, which could answer on time, starts
+  // that much earlier in the kernel so that both land together.
+  const uint32_t tail_from =
+      kRoomTailStart - (room->low_latency ? 0u : feq_convolver_latency());
+  RoomPaths::Kernels near_taps, far_taps;
   const double space = !v2 ? 1 : (room->settings.early_reflection_db <= -60 ? 0 : db_to_gain(room->settings.early_reflection_db));
   if (v2) set->late = room_ambience_parameters(room->sample_rate,
       room->settings.ambience_mix, room->settings.ambience_decay_s,
@@ -348,8 +364,6 @@ FeqRoomKernels* room_build_kernels(const FeqRoom* room) {
     if (speaker < 0 || speaker >= FEQ_ROOM_SPEAKERS || silent[speaker]) {
       continue;
     }
-    std::fill(left.begin(), left.end(), 0.0f);
-    std::fill(right.begin(), right.end(), 0.0f);
     const double angle = room->settings.angle_deg[speaker];
     double gain = db_to_gain(room->settings.level_db[speaker]);
     if (speaker == 2) {
@@ -357,10 +371,17 @@ FeqRoomKernels* room_build_kernels(const FeqRoom* room) {
     }
     double shift_left = 0;
     double shift_right = 0;
-    ear_shifts(room, angle, &shift_left, &shift_right);
     uint32_t count = 0;
-    arrivals_for(room, angle, speaker_distance(room->settings, speaker),
-                 nearest, arrivals, &count);
+    if (recorded != nullptr) {
+      room_recording_speaker(*recorded, room->settings, speaker, gain,
+                             left.data(), right.data());
+    } else {
+      std::fill(left.begin(), left.end(), 0.0f);
+      std::fill(right.begin(), right.end(), 0.0f);
+      ear_shifts(room, angle, &shift_left, &shift_right);
+      arrivals_for(room, angle, speaker_distance(room->settings, speaker),
+                   nearest, arrivals, &count);
+    }
     for (uint32_t at = 0; at < count; ++at) {
       if (at > 0 && space == 0) continue;
       add_arrival(room, arrivals[at], gain * (at == 0 ? 1 : space), shift_left, shift_right, response,
@@ -373,10 +394,11 @@ FeqRoomKernels* room_build_kernels(const FeqRoom* room) {
             gain * space * arrivals[at].gain / FEQ_ROOM_SPEAKERS};
       }
     }
+    set->stands[channel] = true;
     for (int ear = 0; ear < 2; ++ear) {
       const std::vector<float>& taps = ear == 0 ? left : right;
       uint32_t used = budget;
-      if (v2) while (used > feq_convolver_head_taps() + 1u && taps[used-1] == 0.0f) --used;
+      if (v2 || recorded != nullptr) while (used > feq_convolver_head_taps() + 1u && taps[used-1] == 0.0f) --used;
       // Game mode splits the kernel: its first partition becomes a direct
       // head, and the convolver takes the rest from one partition in — see
       // `feq_convolver_head_run` for why that lands the tail on time.
@@ -385,6 +407,14 @@ FeqRoomKernels* room_build_kernels(const FeqRoom* room) {
         set->head[channel][ear].assign(head, 0.0f);
         feq_convolver_head_prepare(taps.data(), used,
                                    set->head[channel][ear].data());
+      }
+      if (recorded != nullptr) {
+        const uint32_t split = std::min(used, tail_from);
+        near_taps[channel][ear].assign(taps.begin() + head,
+                                       taps.begin() + split);
+        far_taps[channel][ear].assign(taps.begin() + split,
+                                      taps.begin() + used);
+        continue;
       }
       FeqConvolverKernel* kernel = feq_convolver_kernel_create(
           taps.data() + head, used - head);
@@ -398,6 +428,12 @@ FeqRoomKernels* room_build_kernels(const FeqRoom* room) {
       set->kernel[channel][ear] = kernel;
       set->convolver[channel][ear] = convolver;
     }
+  }
+  if (recorded != nullptr) {
+    set->near_paths = RoomPaths::create(near_taps, feq_convolver_latency(),
+                                        false, room->max_frames);
+    set->far_paths = RoomPaths::create(far_taps, kRoomTailPartition, true,
+                                       room->max_frames);
   }
   return set;
 }

@@ -170,6 +170,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
  *        was chosen (ENGINE_GAME_RACK_EQ_SINCE, which the page's Phase waits
  *        for), and Dialogue's voice model keeps one block's margin, 60 ms
  *        where it was 90.
+ *   1.41 plays recorded rooms: `renderer_version` 3 names one by its key in
+ *        the preset's slot, and the engine reads it from a file of its own
+ *        beside the rack (`room_recording_file.h`,
+ *        ENGINE_RECORDED_ROOMS_SINCE). An older engine would play its first
+ *        renderer under that name, so the app sends it the Room off.
  * ENGINE_STATUS_SINCE stays at 1.1: older status-capable engines still report
  * their health even when the new display connection is unavailable.
  */
@@ -181,8 +186,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #endif
 
 VS_VERSION_INFO VERSIONINFO
-FILEVERSION 1, 40, 0, 0
-PRODUCTVERSION 1, 40, 0, 0
+FILEVERSION 1, 41, 0, 0
+PRODUCTVERSION 1, 41, 0, 0
 FILEFLAGSMASK VS_FFI_FILEFLAGSMASK
 FILEFLAGS 0
 FILEOS VOS_NT_WINDOWS32

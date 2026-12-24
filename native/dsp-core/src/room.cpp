@@ -19,6 +19,8 @@ constexpr double kPi = 3.14159265358979323846;
 constexpr double kSubCornerHz = 120.0;
 /** The blend's step per sample: a kernel change fades over 21 ms at 48 kHz. */
 constexpr double kBlendStep = 1.0 / 1024.0;
+/** What a recorded room runs unheard before its fade: see `adopt`. */
+constexpr double kRecordedWarmSeconds = 0.060;
 
 // New renderer state is always cleared at an inactive boundary, including
 // legacy rooms; legacy source/bass histories have a separate version policy.
@@ -169,6 +171,12 @@ void adopt(FeqRoom* room) {
           static_cast<int64_t>(feq_convolver_kernel_warmup(kernel)));
     }
   }
+  // Filling a recorded room whole would hold every press back by its length.
+  // What is missing after this much is the far end of its tail, which then
+  // grows in by itself, as it does in a room where the music just started.
+  if (taken->renderer_version == FEQ_ROOM_RECORDED)
+    room->warmup =
+        static_cast<int64_t>(kRecordedWarmSeconds * room->sample_rate);
 }
 
 }  // namespace
@@ -195,8 +203,8 @@ namespace {
 void render_source(FeqRoom* room, FeqRoomKernels* live, FeqRoomKernels* next,
                    uint32_t slot, const float* input, uint32_t frames,
                    float* const* mix, float* low_sum, const double* ramp) {
-  const bool here = live->convolver[slot][0] != nullptr;
-  const bool arriving = next != nullptr && next->convolver[slot][0] != nullptr;
+  const bool here = live->stands[slot];
+  const bool arriving = next != nullptr && next->stands[slot];
   if (!here && !arriving) {
     return;
   }
@@ -257,20 +265,24 @@ void render_source(FeqRoom* room, FeqRoomKernels* live, FeqRoomKernels* next,
   float* const laid = room->head_input.data();
   std::copy(history, history + reach, laid);
   std::copy(input, input + frames, laid + reach);
-  for (int ear = 0; ear < 2; ++ear) {
+  // A recorded room's paths are played together after every source is in; what
+  // is left here of it is game mode's direct heads.
+  const bool alone = split || live->convolver[slot][0] != nullptr ||
+                     (next != nullptr && next->convolver[slot][0] != nullptr);
+  for (int ear = 0; alone && ear < 2; ++ear) {
     // What the live set makes of this source, and what the next one does:
     // silence from a set the speaker does not stand in. The replacement runs
     // from the moment it is adopted, heard or not, so its partitions are
     // full by the time the fade reaches it.
     float* copy = room->copy.data();
     float* const scratch = room->scratch.data();
-    if (here) {
+    if (live->convolver[slot][ear] != nullptr) {
       std::copy(input, input + frames, copy);
       feq_convolve(live->convolver[slot][ear], copy, frames);
     } else {
       std::fill(copy, copy + frames, 0.0f);
     }
-    if (arriving) {
+    if (next != nullptr && next->convolver[slot][ear] != nullptr) {
       std::copy(input, input + frames, scratch);
       feq_convolve(next->convolver[slot][ear], scratch, frames);
     } else if (ramp != nullptr) {
@@ -324,6 +336,90 @@ void render_source(FeqRoom* room, FeqRoomKernels* live, FeqRoomKernels* next,
   }
   // The newest reach of this source's input, for the next block's heads.
   std::copy(laid + frames, laid + frames + reach, history);
+  for (FeqRoomKernels* set : {live, next}) {
+    if (set == nullptr) continue;
+    if (set->near_paths != nullptr) set->near_paths->feed(slot, input, frames);
+    if (set->far_paths != nullptr) set->far_paths->feed(slot, input, frames);
+  }
+}
+
+/**
+ * A recorded room's paths, once every source of the block is in. Each
+ * set's own runs from the moment it is adopted and crosses over on the same
+ * walk as its kernels.
+ */
+void render_paths(FeqRoom* room, FeqRoomKernels* set, float* const* mix,
+                 uint32_t frames, const double* ramp, bool arriving) {
+  if (set == nullptr) return;
+  float* const ears[2] = {room->copy.data(), room->scratch.data()};
+  for (RoomPaths* paths : {set->near_paths.get(), set->far_paths.get()}) {
+    if (paths == nullptr) continue;
+    paths->render(ears[0], ears[1], frames);
+    if (arriving && ramp == nullptr) continue;
+    for (int ear = 0; ear < 2; ++ear)
+      for (uint32_t at = 0; at < frames; ++at) {
+        const double heard = ramp == nullptr ? 1.0
+                             : arriving      ? ramp[at] : 1.0 - ramp[at];
+        mix[ear][at] += static_cast<float>(ears[ear][at] * heard);
+      }
+  }
+}
+
+}  // namespace
+
+namespace {
+
+/**
+ * CONTROL, on a room no audio thread has taken up: the rate it renders at,
+ * and every buffer that follows from it.
+ *
+ * A recorded room renders at 44.1 or 48 kHz whatever its output runs at. A
+ * second of recording at 192 kHz is four times the partitions, four times as
+ * often, for an octave its microphones never wrote: it took over half of
+ * every block on a small core.
+ */
+void size_room(FeqRoom* room, double sample_rate, uint32_t max_frames,
+               bool recorded) {
+  const uint32_t channels = room->channels;
+  room->sized_for_recording = recorded;
+  // An output faster than its heads renders at the head's rate, between a
+  // converter's two halves (`room_rate.h`): from here on the rate and the
+  // block are the room's own. Nothing changes at a rate that has a head.
+  room_prepare_rate(room, channels, &sample_rate, &max_frames, recorded);
+  room->sample_rate = sample_rate;
+  room->max_frames = max_frames;
+  room->mix_left.assign(max_frames, 0.0f);
+  room->mix_right.assign(max_frames, 0.0f);
+  room->copy.assign(max_frames, 0.0f);
+  room->scratch.assign(max_frames, 0.0f);
+  room->fade.assign(max_frames, 0.0);
+  room->sub.assign(max_frames, 0.0f);
+  room->band.assign(max_frames, 0.0f);
+  room->feeds.assign(static_cast<size_t>(max_frames) * FEQ_ROOM_SPEAKERS, 0.0f);
+  room->ambience_line.assign(
+      static_cast<size_t>(std::lround(kRoomUpmixMaxDelaySeconds * sample_rate)) +
+          max_frames,
+      0.0f);
+  // Sized whether or not game mode is ever used: switching it on is a
+  // settings change, and a settings change may not allocate on the thread
+  // that runs the audio.
+  const size_t reach = feq_convolver_head_taps() - 1u;
+  room->head_history.assign(reach * FEQ_ROOM_MAX_CHANNELS, 0.0f);
+  room->head_input.assign(reach + max_frames, 0.0f);
+  room->head_live.assign(max_frames, 0.0f);
+  room->head_next.assign(max_frames, 0.0f);
+  room->sub_bus.assign(max_frames, 0.0f);
+  room->sub_line_buffer.assign(feq_convolver_latency() + 1u, 0.0f);
+  feq_delay_line_init(&room->sub_line, room->sub_line_buffer.data(),
+                      feq_convolver_latency() + 1u, feq_convolver_latency());
+  room->late.prepare(sample_rate);
+  room->comparison.prepare(max_frames);
+  room->reflection_length = room_physical_taps(sample_rate) + feq_convolver_latency() + max_frames + 1u;
+  room->reflection_history.assign(room->reflection_length * FEQ_ROOM_MAX_CHANNELS, 0.0f);
+  room->reflection_send.assign(max_frames, 0.0);
+  feq_room_reset(room);
+  room->sub_coefficient =
+      1.0 - std::exp(-2.0 * kPi * kSubCornerHz / sample_rate);
 }
 
 }  // namespace
@@ -372,46 +468,9 @@ FeqRoom* feq_room_create(double sample_rate, uint32_t channels,
   if (room == nullptr) {
     return nullptr;
   }
-  // An output faster than its heads renders at the head's rate, between a
-  // converter's two halves (`room_rate.h`): from here on the rate and the
-  // block are the room's own. Nothing changes at a rate that has a head.
-  room_prepare_rate(room, channels, &sample_rate, &max_frames);
-  room->sample_rate = sample_rate;
   room->channels = channels;
-  room->max_frames = max_frames;
   feq_room_settings_defaults(&room->settings);
-  room->mix_left.assign(max_frames, 0.0f);
-  room->mix_right.assign(max_frames, 0.0f);
-  room->copy.assign(max_frames, 0.0f);
-  room->scratch.assign(max_frames, 0.0f);
-  room->fade.assign(max_frames, 0.0);
-  room->sub.assign(max_frames, 0.0f);
-  room->band.assign(max_frames, 0.0f);
-  room->feeds.assign(static_cast<size_t>(max_frames) * FEQ_ROOM_SPEAKERS, 0.0f);
-  room->ambience_line.assign(
-      static_cast<size_t>(std::lround(kRoomUpmixMaxDelaySeconds * sample_rate)) +
-          max_frames,
-      0.0f);
-  // Sized whether or not game mode is ever used: switching it on is a
-  // settings change, and a settings change may not allocate on the thread
-  // that runs the audio.
-  const size_t reach = feq_convolver_head_taps() - 1u;
-  room->head_history.assign(reach * FEQ_ROOM_MAX_CHANNELS, 0.0f);
-  room->head_input.assign(reach + max_frames, 0.0f);
-  room->head_live.assign(max_frames, 0.0f);
-  room->head_next.assign(max_frames, 0.0f);
-  room->sub_bus.assign(max_frames, 0.0f);
-  room->sub_line_buffer.assign(feq_convolver_latency() + 1u, 0.0f);
-  feq_delay_line_init(&room->sub_line, room->sub_line_buffer.data(),
-                      feq_convolver_latency() + 1u, feq_convolver_latency());
-  room->late.prepare(sample_rate);
-  room->comparison.prepare(max_frames);
-  room->reflection_length = room_physical_taps(sample_rate) + feq_convolver_latency() + max_frames + 1u;
-  room->reflection_history.assign(room->reflection_length * FEQ_ROOM_MAX_CHANNELS, 0.0f);
-  room->reflection_send.assign(max_frames, 0.0);
-  feq_room_reset(room);
-  room->sub_coefficient =
-      1.0 - std::exp(-2.0 * kPi * kSubCornerHz / sample_rate);
+  size_room(room, sample_rate, max_frames, false);
   return room;
 }
 
@@ -455,6 +514,18 @@ void feq_room_set_head(FeqRoom* room, const float* left, const float* right,
   publish(room);
 }
 
+int feq_room_set_recording(FeqRoom* room, const FeqRoomRecording* recording) {
+  if (room == nullptr) return 0;
+  if (recording != nullptr && recording->data->rate != room->sample_rate)
+    return 0;
+  std::shared_ptr<const RoomRecordingData> fresh =
+      recording != nullptr ? recording->data : nullptr;
+  if (fresh == room->recording) return 1;
+  room->recording = std::move(fresh);
+  publish(room);
+  return 1;
+}
+
 void feq_room_set_layout(FeqRoom* room, const int* speaker, int lfe_channel) {
   if (room == nullptr) {
     return;
@@ -475,7 +546,8 @@ void feq_room_configure(FeqRoom* room, const FeqRoomSettings* settings) {
     return;
   }
   FeqRoomSettings safe = *settings;
-  if (safe.renderer_version != 1 && safe.renderer_version != 2)
+  if (safe.renderer_version != 1 && safe.renderer_version != 2 &&
+      safe.renderer_version != FEQ_ROOM_RECORDED)
     safe.renderer_version = 1;
   // Native callers can bypass wire validation. Reject nonfinite legacy geometry
   // and gains before trigonometry, integer delay conversion or kernel indexing.
@@ -502,6 +574,14 @@ void feq_room_configure(FeqRoom* room, const FeqRoomSettings* settings) {
   safe.ambience_decay_s = bounded(safe.ambience_decay_s, 0.1, 1.8, 0.5);
   safe.ambience_damping_hz = bounded(safe.ambience_damping_hz, 1000, 12000, 6000);
   room->settings = safe;
+  // Its rate is chosen with its first rack, before any sound has reached it:
+  // both hosts build a chain for every edit. A room already playing keeps the
+  // rate its histories are at, and refuses a recording made for another.
+  const bool recorded = safe.renderer_version == FEQ_ROOM_RECORDED;
+  if (recorded != room->sized_for_recording && room->live == nullptr &&
+      room->next == nullptr && room->pending == nullptr) {
+    size_room(room, room->stream_rate, room->stream_max_frames, recorded);
+  }
   room->configured = true;
   publish(room);
 }
@@ -649,6 +729,8 @@ void room_render(FeqRoom* room, float* const* channels, uint32_t frames) {
                     ramp);
     }
   }
+  render_paths(room, live, mix, frames, ramp, false);
+  render_paths(room, next, mix, frames, ramp, true);
   if (managed) {
     feq_biquad_process(&room->bass_low[0], low_sum, frames,
                        &live->crossover_low);
@@ -844,6 +926,7 @@ void feq_room_reset_route(FeqRoom* room) {
     if (set == nullptr) continue;
     for (auto& channel : set->convolver)
       for (auto* convolver : channel) feq_convolver_reset(convolver);
+    set->forget_paths();
   }
 }
 
@@ -852,6 +935,10 @@ void feq_room_reset(FeqRoom* room) {
     return;
   }
   reset_late_history(room);
+  // The convolvers keep their 21 ms; a recorded room's seconds may not follow
+  // a seek into another part of the song.
+  for (auto* set : {room->live, room->next, room->pending})
+    if (set != nullptr) set->forget_paths();
   // Reset learning and delay, not the selected A/B position: fading from wet
   // again would expose the legacy convolver tail during an Original seek.
   const double comparison_blend=room->comparison.blend;

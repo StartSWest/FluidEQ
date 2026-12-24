@@ -51,6 +51,8 @@ uint64_t room_comparison_key(const FeqRoom* r) {
   add(r->directions);
   add(r->taps);
   add(r->doubling);
+  const uint64_t recording = r->recording ? r->recording->content : 0;
+  add(recording);
   for (float v : r->head_left) add(v);
   for (float v : r->head_right) add(v);
   return hash;

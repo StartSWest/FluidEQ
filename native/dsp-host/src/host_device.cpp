@@ -10,8 +10,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
  */
 #include "host.h"
 #include "room_head.h"
+#include "room_recording_file.h"
 
 #include <cstdio>
+#include <filesystem>
 #include <fstream>
 #include <iterator>
 #include <mutex>
@@ -49,6 +51,45 @@ bool rebuild_engine(HostState& state,
 }
 
 /**
+ * The recorded room the settings name, once a chain and a room. A room that
+ * cannot be read leaves the Room inactive, and says which.
+ */
+void apply_room_recording(HostState& state, FeqChain* chain) {
+  const auto& room = state.chain_settings.room;
+  if (room.enabled == 0 || room.renderer_version != FEQ_ROOM_RECORDED ||
+      static_cast<uint32_t>(room.preset) == state.room_recording_loaded) {
+    return;
+  }
+  const auto key = static_cast<uint32_t>(room.preset);
+  // Said to be loaded even when it is not: a missing file is looked for once
+  // a press, not once a frame of a drag.
+  state.room_recording_loaded = key;
+  for (const std::string& dir : state.room_recording_dirs) {
+    // As the process was given it, in the encoding it was given in, which is
+    // the one this type takes a plain string to be.
+    const std::filesystem::path path =
+        std::filesystem::path(dir) / (std::to_string(key) + ".fqroom");
+    std::error_code failed;
+    const auto size = std::filesystem::file_size(path, failed);
+    if (failed || size > static_cast<uintmax_t>(
+                             fluideq_engine::kMaxRoomRecordingBytes)) {
+      continue;
+    }
+    std::ifstream file(path, std::ios::binary);
+    const std::string bytes((std::istreambuf_iterator<char>(file)),
+                            std::istreambuf_iterator<char>());
+    const auto recording = fluideq_engine::parse_room_recording(
+        bytes, static_cast<double>(state.sample_rate));
+    if (recording != nullptr &&
+        feq_chain_set_room_recording(chain, recording.get()) != 0) {
+      return;
+    }
+  }
+  feq_chain_set_room_recording(chain, nullptr);
+  std::fprintf(stderr, "FluidEQ-DSP: no recorded room %u\n", key);
+}
+
+/**
  * The room's head and layout for the Library player's chain.
  *
  * The player is stereo, so the two channels are the front pair of the ring
@@ -61,6 +102,7 @@ void apply_room_head(HostState& state, FeqChain* chain) {
                                                           -1, -1, -1, -1};
   static const char* const kNames[] = {"small", "medium", "large"};
   feq_chain_set_room_layout(chain, kFrontPair);
+  apply_room_recording(state, chain);
   const int head = state.chain_settings.room.head;
   if (state.room_heads_dir.empty() || state.chain_settings.room.enabled == 0 ||
       head < 0 || head > 2 || head == state.room_head_loaded) {
@@ -109,6 +151,7 @@ FeqChain* prepare_host_chain(HostState& state, bool require_voice) {
   }
   feq_chain_configure(chain, &state.chain_settings);
   state.room_head_loaded = -1;
+  state.room_recording_loaded = 0;
   apply_room_head(state, chain);
   if (!state.voice_model_path.empty() &&
       feq_chain_load_voice_model(chain, state.voice_model_path.c_str(),

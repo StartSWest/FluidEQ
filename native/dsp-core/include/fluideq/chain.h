@@ -722,6 +722,14 @@ void feq_chain_set_room_head(FeqChain* chain, const float* left,
                              uint32_t taps, int doubling);
 
 /**
+ * The recorded room the Room plays while its renderer is `FEQ_ROOM_RECORDED`
+ * — see `feq_room_set_recording`. The chain keeps its own hold on it. CONTROL
+ * thread.
+ */
+int feq_chain_set_room_recording(FeqChain* chain,
+                                 const struct FeqRoomRecording* recording);
+
+/**
  * Which room speaker each channel feeds (`FEQ_CHAIN_MAX_CHANNELS` entries,
  * 0..6 or -1), as the host reads it from the stream's mask. CONTROL thread.
  */
