@@ -530,7 +530,10 @@ $side-width: 256px;
     }
 
     .wave-preset-menu__browse {
-      height: 404px;
+      // Two fifths of the window: at a fixed 404px it showed six rows of a
+      // hundred presets with half a window free under it (Ivan, 2026-12-24:
+      // "bit taller pls").
+      height: clamp(404px, 40vh, 640px);
       grid-area: 2 / 2 / span 2 / auto;
     }
 
