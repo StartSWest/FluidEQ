@@ -457,10 +457,14 @@ select option {
   // middle track is sized by its contents now rather than capped at the
   // meter's 420px: it carries the meter AND the four places beside it, and a
   // cap written for one of them would squeeze both.
-  grid-template-columns: minmax(max-content, 1fr) minmax(120px, auto) minmax(
-      max-content,
-      1fr
-    );
+  //
+  // Equal for as long as both hold less than their half: past that the wider
+  // end pushed the wave to the other side, so both are told the wider one's
+  // width (`--titlebar-end`, `titlebarCentre.ts`).
+  grid-template-columns:
+    minmax(var(--titlebar-end, max-content), 1fr)
+    minmax(120px, auto)
+    minmax(var(--titlebar-end, max-content), 1fr);
   align-items: center;
   gap: 16px;
   // The card itself; the strip above is this plus the gutter it stands off the
@@ -789,6 +793,26 @@ select option {
   }
 }
 
+// The places as glyphs. The surplus a wide window has goes round each of them;
+// it is spent only where the wave, in the middle of the window, already has all
+// it asks for: eight of these paddings stand between it and the right end's
+// buttons, and it pays for both ends.
+@mixin titlebar-glyphs($bar) {
+  #{$bar} .workspace-tabs .workspace-tab {
+    padding: 9px clamp(7px, calc((100vw - 1340px) / 16), 22px) 10px;
+  }
+
+  #{$bar} .workspace-tab__label {
+    display: none;
+  }
+
+  // The glyph is the whole control now, so it takes the room the word gave up.
+  #{$bar} .workspace-tab .menu-icon {
+    width: 21px;
+    height: 21px;
+  }
+}
+
 // Glyphs only, and early — because the spectrum is what pays for the words.
 //
 // The meter is not a fixed 420px, it is what the two ends leave over. Measured
@@ -844,20 +868,12 @@ select option {
   // rules instead of around the icons, so a glyph ends up sitting against one
   // rule with the air on the far side of the other — which is the thing that
   // looks wrong even though every box is the same width.
-  .window-titlebar .workspace-tabs .workspace-tab {
-    padding: 9px clamp(7px, calc((100vw - #{$bp-two-column}) / 14), 22px) 10px;
-  }
-
-  .workspace-tab__label {
-    display: none;
-  }
-
-  // The glyph is the whole control now, so it takes the room the word gave up.
-  .window-titlebar .workspace-tab .menu-icon {
-    width: 21px;
-    height: 21px;
-  }
+  @include titlebar-glyphs('.window-titlebar');
 }
+
+// The same, wherever the words would push the wave out of the middle of the
+// window or narrow it (`titlebarCentre.ts`).
+@include titlebar-glyphs(".window-titlebar[data-centred~='words']");
 
 // The title bar tab's side padding, which its lit bar and its hover bar are
 // inset by (less 2px) so both stand under the glyph and the word.
@@ -978,6 +994,17 @@ $titlebar-tab-inline: 20px;
 // Out of the page: hidden any other way her animations go on running unseen.
 // Her width is a fixed box the hook remembers.
 .window-titlebar[data-crowded] .window-titlebar__right > .support-pet {
+  display: none;
+}
+
+// Out as well where it is her width that would push the wave aside; then the
+// name beside the logo, then the capsule's tools, which the actions menu lists
+// while they are away (`titlebarCentre.ts`).
+.window-titlebar[data-centred~='pet'] .window-titlebar__right > .support-pet,
+.window-titlebar[data-centred~='name'] .header-wordmark,
+.window-titlebar[data-centred~='tools']
+  .titlebar-instrument
+  > :is(.help-menu, .window-mode-switch, .capture-key, .theme-show) {
   display: none;
 }
 

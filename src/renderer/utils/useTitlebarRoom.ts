@@ -5,6 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { RefObject, useLayoutEffect, useSyncExternalStore } from 'react';
+import { createTitlebarCentre } from './titlebarCentre';
 import { PLACE_SHED_ORDER, watchTitlebarPlaces } from './titlebarPlaces';
 
 /**
@@ -475,7 +476,17 @@ export const watchTitlebarRoom = (
     Array.from(bar.querySelectorAll('.workspace-tab'))
       .map((tab) => tab.textContent ?? '')
       .join('|');
+  const centre = createTitlebarCentre(bar);
   const measure = () => {
+    // Every decision below is about ends as wide as what they hold.
+    centre.release();
+    const ends = () => ({
+      left: contentWidth(left),
+      right: contentWidth(right),
+    });
+    if (meterWidth() >= DRAWN_METER_PX) {
+      centre.spendWords(ends);
+    }
     const key = right.querySelector('.titlebar-instrument > .theme-show');
     const tryWith = key ? `${bar.clientWidth}|${words()}` : undefined;
     if (tryWith === triedWith) {
@@ -502,10 +513,11 @@ export const watchTitlebarRoom = (
       }
     }
     triedWith = tryWith;
-    setCameraShed(
-      bar.hasAttribute('data-show-tight') ||
-        bar.hasAttribute('data-shed-tools'),
-    );
+    // Then the wave is stood in the middle, where there is one in the bar.
+    const areToolsLent = meterWidth() >= DRAWN_METER_PX && centre.settle(ends);
+    const areToolsOut = areToolsLent || bar.hasAttribute('data-shed-tools');
+    setToolsShed(areToolsOut);
+    setCameraShed(areToolsOut || bar.hasAttribute('data-show-tight'));
   };
 
   measure();
@@ -530,6 +542,7 @@ export const watchTitlebarRoom = (
     contents.disconnect();
     SHED_ATTRIBUTES.forEach((part) => bar.removeAttribute(part));
     bar.removeAttribute('data-show-tight');
+    centre.release();
     setToolsShed(false);
     setCameraShed(false);
     places.reset();
