@@ -75,7 +75,7 @@ const dsp = {
   'dsp.gameMode.update':
     '게임 모드를 사용하려면 FluidEQ 엔진을 업데이트하세요. 프리셋은 여전히 사운드 설정을 적용합니다.',
   'dsp.gameMode.hint':
-    '게임 모드에서는 피할 수 있는 버퍼링을 제거하고 최소 위상 EQ를 사용합니다. 활성 효과는 여전히 지연을 추가할 수 있습니다. 게임 프리셋을 사용하면 가능합니다. 프리셋을 변경하지 않고도 끌 수 있습니다.',
+    '게임 모드에서는 피할 수 있는 버퍼링을 제거하고 최소 위상 EQ를 사용합니다. 활성 효과는 여전히 지연을 추가할 수 있습니다. 게임 프리셋은 이 모드를 켜며, 프리셋을 바꾸지 않고도 끌 수 있습니다.',
   'dsp.latency.buffer': '바이패스 중 버퍼',
   'dsp.normalizer.liveTitle': '실시간 레벨 제어',
   'dsp.normalizer.livePeak': '피크 보호',
@@ -88,7 +88,7 @@ const dsp = {
   'dsp.denoise.liveHint':
     '외부 오디오는 실시간 적응형 노이즈 플로어를 사용합니다. 재생 소스에서 히스, 클릭 복구 및 50/60Hz 험 감소가 실행됩니다. 자동 험은 지속적인 주전원 고조파를 기다립니다.',
   'dsp.denoise.voiceLibraryOnly':
-    'Neural Voice는 라이브러리 재생에만 사용할 수 있습니다. 히스, 허밍 및 클릭 감소는 외부 오디오에서 작동합니다.',
+    '신경망 음성은 라이브러리 재생에서만 쓸 수 있습니다. 히스, 험, 클릭 감소는 외부 오디오에서도 작동합니다.',
   'dsp.normalizer.liveDescription':
     '외부 오디오가 재생되는 동안 측정하여 익사이터와 EQ 앞에서 두 채널에 하나의 볼륨을 적용하며, 음악을 짓누르지 않습니다. 트루 피크는 곡의 가장 큰 피크가 피크 상한에 닿을 때까지 볼륨만 낮춥니다.',
   'dsp.normalizer.liveAnalysis': '실시간 음원 분석',
@@ -119,7 +119,7 @@ const dsp = {
   'dsp.unavailable':
     '오디오 처리를 시작할 수 없습니다. 재생에는 영향이 없습니다.',
   'dsp.engineDown':
-    '네이티브 오디오 엔진을 시작할 수 없어 모든 DSP 단계가 꺼져 있습니다. 아래에서는 음악이 처리되지 않으며 컨트롤이 비활성화됩니다. 재생 자체에는 영향을 미치지 않습니다. FluidEQ를 다시 시작하면 일반적으로 다시 나타납니다.',
+    '네이티브 오디오 엔진을 시작할 수 없어 모든 DSP 단계가 꺼져 있습니다. 아래의 어떤 단계도 음악을 처리하지 않으며 컨트롤을 쓸 수 없습니다. 재생 자체에는 영향이 없습니다. FluidEQ를 다시 시작하면 보통 해결됩니다.',
   'dsp.presets': '프리셋',
   'dsp.wholeChain': '전체 체인',
   'dsp.chainModified': '{name} (수정됨)',
@@ -150,7 +150,7 @@ const dsp = {
   'dsp.normalizer.analysis': '음원 분석',
   'dsp.normalizer.analyzing': '전체 트랙 분석 중 · {progress}%',
   'dsp.normalizer.unavailable':
-    '이 소스를 분석할 수 없습니다. 원래 수준으로 재생되고 있습니다.',
+    '이 소스를 분석할 수 없습니다. 원래 레벨로 재생되고 있습니다.',
   'dsp.normalizer.waiting': '측정하려면 라이브러리 트랙을 재생하세요.',
   'dsp.normalizer.measuredPeak': '측정된 피크',
   'dsp.normalizer.foregroundLoudness': '강한 구간의 라우드니스',
@@ -166,18 +166,18 @@ const dsp = {
   'dsp.normalizer.before': '처리 전',
   'dsp.normalizer.after': '처리 후',
   'dsp.normalizer.liveMeterHint':
-    '노멀라이저 주변에서 직접 측정된 실제 샘플 피크입니다. 제로 마커는 0dBFS입니다.',
+    '노멀라이저 바로 앞뒤에서 직접 측정한 실제 샘플 피크입니다. 0 표시는 0 dBFS입니다.',
   'dsp.normalizer.honesty':
     '이후 처리 단계의 과부하를 방지합니다. 파일에 이미 포함된 왜곡은 복구할 수 없습니다.',
   'dsp.denoise.title': '노이즈 제거',
   'dsp.denoisePreset.gentle': '부드러운 정리',
   'dsp.denoisePreset.strong': '강력한 정리',
   'dsp.denoise.description':
-    '쉿소리, 메인 윙윙거림, 딸깍거리는 소리, 신경 음성 클리너 등 어떤 것이든 색상을 입히기 전에 소스를 수리합니다. 추측한 것이 아니라 트랙 자체에서 측정한 것입니다.',
+    '다른 효과가 소리에 색을 입히기 전에 음원을 복구합니다: 히스, 전원 험, 클릭 제거와 신경망 음성 정리기. 짐작이 아니라 트랙 자체를 측정합니다.',
   'dsp.denoise.isolate': '분리 듣기',
   'dsp.denoise.isolateHint': '이 단계에서 제거되는 것만 들어보세요.',
   'dsp.denoise.isolateOn':
-    '유지된 신호가 삭제되었습니다. 제거된 신호만 들을 수 있습니다.',
+    '남기는 소리는 뺐습니다. 지금은 제거되는 소리만 들립니다.',
   'dsp.denoise.graphOutput': '출력',
   'dsp.denoise.graphFloor': '노이즈 플로어',
   'dsp.denoise.graphHissAction': '적용된 히스 감소',
@@ -191,17 +191,17 @@ const dsp = {
   'dsp.denoise.scanned': '스캔됨',
   'dsp.denoise.adaptive': '적응형',
   'dsp.denoise.scanRequired':
-    '이 트랙에 대해 저장된 스캔이 없습니다. 스캔한 항목은 다시 스캔할 때까지 투명한 상태로 유지됩니다.',
+    '이 트랙에는 저장된 스캔이 없습니다. 다시 스캔하기 전까지 ‘스캔됨’은 소리를 바꾸지 않습니다.',
   'dsp.denoise.hiss': '히스 노이즈',
   'dsp.denoise.amount': '적용량',
   'dsp.denoise.reductionLimit': '감소 한도',
   'dsp.denoise.reductionLimitHint':
-    '하나의 주파수를 얼마나 멀리까지 낮출 수 있는지입니다. 원래 소음을 조금 남겨두는 것이 나머지 소음을 방지하는 역할을 합니다. 깊이가 깊을수록 깨끗하지는 않습니다.',
+    '한 주파수를 얼마까지 낮출 수 있는지 정합니다. 원래 잡음을 조금 남겨야 나머지가 일렁이지 않습니다. 많이 낮춘다고 더 깨끗해지지는 않습니다.',
   'dsp.denoise.sensitivity': '감도',
   'dsp.denoise.smoothing': '스무딩',
   'dsp.denoise.hum': '험',
   'dsp.denoise.humHint':
-    '스캔에서 실제로 발견한 주 주파수와 고조파를 표시합니다. 지연 시간가 없습니다.',
+    '스캔에서 실제로 찾은 전원 주파수와 그 고조파를 좁게 잘라 냅니다. 지연이 없습니다.',
   'dsp.denoise.humFrequency': '주파수',
   'dsp.denoise.humAuto': '자동',
   'dsp.denoise.humFifty': '50Hz',
@@ -213,13 +213,13 @@ const dsp = {
     '자동은 측정된 주파수를 사용합니다. 이 소스에 대해서는 아직 측정된 것이 없습니다.',
   'dsp.denoise.click': '클릭 노이즈',
   'dsp.denoise.clickHint':
-    '충동적인 손상을 찾아서 연결합니다. 클릭하기에는 너무 긴 부분은 그대로 남겨두므로 타악기가 살아남습니다.',
+    '순간적으로 튀는 잡음을 찾아 메웁니다. 클릭이라고 하기에는 긴 소리는 그대로 두므로 타악기 소리는 살아남습니다.',
   'dsp.denoise.maxRepair': '최장 복구',
   'dsp.denoise.voice': '음성',
   'dsp.denoise.voiceHint':
-    '음성에 대해 훈련된 신경 배경 잡음 제거. 팟캐스트 및 인터뷰에 가장 적합합니다. 악보 구분 기호가 아닙니다.',
+    '말소리에 맞춰 학습한 신경망 배경 소음 제거입니다. 팟캐스트와 인터뷰에 가장 좋으며, 음악을 파트별로 나누는 도구가 아닙니다.',
   'dsp.denoise.voiceModelMissing':
-    '실행하려면 1회 10MB 모델을 다운로드해야 합니다.',
+    '실행하려면 10 MB 모델을 한 번 다운로드해야 합니다.',
   'dsp.denoise.voiceDownload': '모델 다운로드',
   'dsp.denoise.voiceDownloading': '모델 다운로드 중 · {progress}%',
   'dsp.denoise.voiceCancel': '취소',
@@ -254,12 +254,12 @@ const dsp = {
   'dsp.crossfade.curveApplied': '적용됨 - 페이드의 모양입니다.',
   'dsp.crossfade.deleteCurve': '곡선 삭제',
   'dsp.crossfade.saveTitle': '페이드 곡선 저장',
-  'dsp.crossfade.saveHint': '드래그한 도형은 이 이름으로 저장됩니다.',
+  'dsp.crossfade.saveHint': '드래그한 모양을 이 이름으로 저장합니다.',
   'dsp.crossfade.savePlaceholder': '곡선 이름',
   'dsp.crossfade.handleOutgoing': '나가는 곡의 곡선 핸들',
   'dsp.crossfade.handleIncoming': '들어오는 곡의 곡선 핸들',
   'dsp.crossfade.hint':
-    '수동 다음 및 자연스러운 트랙 엔딩에 적용됩니다. 추구는 즉시 유지됩니다.',
+    '직접 다음 곡으로 넘길 때와 곡이 자연스럽게 끝날 때 적용됩니다. 재생 위치 이동은 바로 이루어집니다.',
   'dsp.eqPreset.custom': '맞춤',
   'dsp.eqPreset.label': '프리셋',
   'dsp.eqPreset.saved': '너의 것',
@@ -343,20 +343,20 @@ const dsp = {
   'dsp.eqSave.save': '저장',
   'dsp.eqSave.delete': '삭제',
   'dsp.eqSave.overwrite': '해당 이름을 가진 프리셋이 이미 존재하며 교체됩니다.',
-  'dsp.eqSave.saved': '{name}로 저장되었습니다.',
-  'dsp.eqSave.deleted': '{name}를 삭제했습니다.',
-  'dsp.eqSave.imported': '{name}를 수입했습니다.',
+  'dsp.eqSave.saved': '{name}(으)로 저장했습니다.',
+  'dsp.eqSave.deleted': '{name}을(를) 삭제했습니다.',
+  'dsp.eqSave.imported': '{name}을(를) 가져왔습니다.',
   'dsp.eqShare.share': '공유',
   'dsp.eqShare.hint': '이 랙을 다른 사람이 열 수 있는 파일로 저장합니다.',
   'dsp.eqShare.saved': '프리셋 파일이 저장되었습니다.',
   'dsp.eqShare.failed': '프리셋 파일을 저장할 수 없습니다.',
   'dsp.eq.isolate': '분리 듣기',
-  'dsp.eq.isolateHint': 'EQ가 변경되는 것만 들어보세요.',
+  'dsp.eq.isolateHint': 'EQ가 바꾸는 소리만 듣습니다.',
   'dsp.eq.isolateOn':
-    '건조한 신호는 제거됩니다. EQ가 변경되는 것, 즉 부스트가 추가되는 것과 컷이 사라지는 것만 들을 수 있습니다.',
-  'dsp.eqPreset.imported': '{count} 필터가 로드되었습니다.',
+    '원음을 뺐습니다. 부스트가 더한 소리와 컷이 덜어 낸 소리, 곧 EQ가 바꾼 부분만 들립니다.',
+  'dsp.eqPreset.imported': '필터 {count}개를 불러왔습니다.',
   'dsp.eqPreset.importSkipped':
-    '{count} 필터가 로드되었으며 {skipped}가 건너뛰었습니다.',
+    '필터 {count}개를 불러오고 {skipped}개는 건너뛰었습니다.',
   'dsp.eqPreset.importEmpty': '이 이퀄라이저가 읽을 수 있는 필터가 없습니다.',
   'dsp.eqPreset.importFailed': '해당 파일을 읽을 수 없습니다.',
   'dsp.eq.rack': '밴드',
@@ -388,7 +388,7 @@ const dsp = {
   'dsp.eqImport.apply': '가져오기',
   'dsp.eqImport.cancel': '취소',
   'dsp.eqImport.tooMany':
-    '그것은 {max} 밴드보다 더 많은 것을 만들 것입니다. 먼저 일부 밴드를 삭제하거나 양쪽 귀로 가져옵니다.',
+    '밴드가 {max}개를 넘게 됩니다. 먼저 밴드를 몇 개 삭제하거나 양쪽 귀에 함께 가져오세요.',
   'dsp.eq.title': '이퀄라이저',
   'dsp.eq.band': '밴드',
   'dsp.eq.bands': '밴드',
@@ -443,32 +443,31 @@ const dsp = {
   'dsp.exciter.oversampling.standard': '표준',
   'dsp.exciter.oversampling.high': '높음',
   'dsp.exciter.oversampling.offHint':
-    '출력 자체 속도로 생성된 고조파: 가장 가벼운 부하이며 상단에서 뒤로 접힌 부분에서 약간의 모래가 있습니다.',
+    '출력과 같은 샘플 레이트에서 고조파를 만듭니다. 부하가 가장 적지만, 맨 위 대역에서 접혀 내려온 소리 때문에 약간 거칠어집니다.',
   'dsp.exciter.oversampling.standardHint':
-    'Exciter가 항상 작동했기 때문에 출력 속도의 최대 4배에 달하는 고조파가 생성되었습니다.',
+    '출력 샘플 레이트의 최대 4배에서 고조파를 만듭니다. 익사이터가 늘 작동해 온 방식입니다.',
   'dsp.exciter.oversampling.highHint':
-    '훨씬 더 선명한 필터를 사용하면 동일한 속도이므로 상단이 뒤로 접히는 현상이 없습니다. 프로세서에 대한 작업이 조금 더 늘어납니다.',
+    '샘플 레이트는 같지만 훨씬 가파른 필터를 써서 맨 위 대역에서 접혀 내려오는 소리가 없습니다. 프로세서를 조금 더 씁니다.',
   'dsp.exciter.organic': '오가닉',
   'dsp.exciter.organicHint':
-    '선택한 범위 주위에 부드럽고 고른 조화를 이루는 바디를 추가합니다. 디테일을 잃지 않으면서도 깔끔한 금속 또는 티타늄 드라이버 프레젠테이션을 더욱 따뜻하고 유기적인 느낌으로 만드는 데 이상적입니다.',
+    '고른 범위 주변에 부드러운 짝수 고조파로 바디감을 더합니다. 지나치게 깨끗하거나 금속성인 소리, 티타늄 드라이버의 소리를 디테일을 잃지 않고 더 따뜻하고 자연스럽게 만드는 데 알맞습니다.',
   'dsp.exciter.organicAmount': '바디감',
   'dsp.exciter.organicFocus': '포커스',
   'dsp.exciter.organicRange': '범위',
   'dsp.exciter.align': '타이밍',
   'dsp.exciter.alignHint':
-    '고음이 리드되도록 하고 중음과 저음을 부드럽게 지연시켜 보다 명확한 어택과 보다 둥근 펀치를 제공합니다. 고조파를 추가하지 않습니다.',
+    '고음을 먼저 내보내고 중음과 저음을 살짝 늦춰, 어택은 더 또렷하게 펀치는 더 둥글게 만듭니다. 고조파는 더하지 않습니다.',
   'dsp.exciter.alignAmount': '적용량',
   'dsp.exciter.isolate': '분리 듣기',
-  'dsp.exciter.isolateHint': '이 단계에서 추가되는 하모닉스만 들어보세요.',
-  'dsp.exciter.isolateOn':
-    '건조한 신호가 떨어졌습니다. 이것이 추가하는 것만 듣고 있습니다.',
+  'dsp.exciter.isolateHint': '이 단계에서 추가되는 고조파만 들어보세요.',
+  'dsp.exciter.isolateOn': '원음을 뺐습니다. 이 단계가 더하는 소리만 들립니다.',
   'dsp.bassForge.title': 'Bass Forge',
   'dsp.bassForge.isolate': '분리 듣기',
   'dsp.bassForge.isolateHint': '이 단계에서 추가되는 저음역만 들어보세요.',
   'dsp.bassForge.isolateOn':
-    '프로그램이 삭제되었습니다. Forge가 추가한 내용만 듣고 있습니다.',
+    '원래 소리를 뺐습니다. Bass Forge가 더하는 소리만 들립니다.',
   'dsp.bassForge.description':
-    '하나를 재생할 수 있는 스피커의 경우 베이스 아래에 실제 옥타브를 추가하고 재생할 수 없는 스피커의 경우 해당 옥타브의 고조파를 추가합니다. 작은 스피커는 45Hz에서 아무 것도 방출하지 않지만 고조파를 통해 어쨌든 귀가 피치를 재구성할 수 있습니다. 저음의 크기는 변하지 않습니다.',
+    '낮은 음을 낼 수 있는 스피커에는 베이스보다 한 옥타브 아래의 실제 소리를, 낼 수 없는 스피커에는 그 옥타브의 고조파를 더합니다. 작은 스피커는 45 Hz를 전혀 내지 못하지만, 고조파가 있으면 귀가 그 음높이를 되살려 듣습니다. 저음역의 크기는 바뀌지 않습니다.',
   'dsp.bassForge.splitHz': '분할',
   'dsp.bassForge.driveDb': '드라이브',
   'dsp.bassForge.subAmount': '서브',
@@ -489,7 +488,7 @@ const dsp = {
   'dsp.bassForgePreset.phantom': '팬텀',
   'dsp.bassPunch.title': 'Bass Punch',
   'dsp.bassPunch.isolate': '분리 듣기',
-  'dsp.bassPunch.isolateHint': '이 단계에서는 베이스 변경만 들어보세요.',
+  'dsp.bassPunch.isolateHint': '이 단계가 바꾸는 베이스 소리만 듣습니다.',
   'dsp.bassPunch.isolateOn':
     '베이스에서 바뀐 소리만 재생합니다. 어택, 서스테인, 블룸이 0이면 효과가 가라앉은 뒤 아무 소리도 나지 않습니다.',
   'dsp.bassPunch.description':
@@ -531,7 +530,7 @@ const dsp = {
   'dsp.dimensionPreset.headphones': '헤드폰',
   'dsp.dimension.guard': '모노 가드',
   'dsp.dimension.monoNote':
-    '측면만 터치되므로 모노 청취자는 이 기능을 끄면 정확히 어떤 소리를 들을 수 있는지를 들을 수 있습니다. 믹스가 이미 위상을 벗어나면 가드가 닫힙니다.',
+    '사이드만 바꾸므로 모노로 들으면 이 단계를 껐을 때와 똑같이 들립니다. 믹스의 위상이 이미 어긋나 있으면 모노 가드가 작동합니다.',
   'dsp.dimension.title': '스테레오 확장',
   'dsp.dimension.lowWidth': '저역 폭',
   'dsp.dimension.midWidth': '중역 폭',
@@ -552,7 +551,7 @@ const dsp = {
     '피크 상한 앞에서 적용하는 고정 게인입니다. 드라이브가 음수이면 여유가 늘어납니다.',
   'dsp.maximizer.group.timing': '타이밍',
   'dsp.maximizer.group.timingHint':
-    '리미터가 최고점을 얼마나 일찍 확인하고, 놓아두는 데 걸리는 시간입니다.',
+    '리미터가 피크를 얼마나 미리 감지하고, 놓아주는 데 얼마나 걸리는지입니다.',
   'dsp.maximizer.graph.output': '출력',
   'dsp.maximizer.graph.held': '눌린 양',
   'dsp.maximizer.graph.peakHold': '피크 홀드',
@@ -587,12 +586,12 @@ const dsp = {
   'dsp.master.peakLimiting': '피크 제한',
   'dsp.master.matchedBypass': '게인 매치',
   'dsp.master.matchedBypassHint':
-    '{gain} dB의 메이크업을 출력에서 제거하므로 마스터를 켜고 끄면 볼륨보다는 사운드가 비교됩니다. 제한은 어느 쪽이든 동일합니다. 레벨만 변경됩니다.',
+    '메이크업 게인 {gain} dB를 출력에서 되돌려, 마스터를 켜고 끌 때 음량이 아니라 소리를 비교할 수 있게 합니다. 리미팅은 어느 쪽이든 같고 레벨만 달라집니다.',
   'dsp.surround.title': '서라운드',
   'dsp.surround.onHint':
-    'Windows 설정에 따라 5.1 또는 7.1 출력의 모든 채널에서 랙을 실행하며 모든 항목에 대해 단일 수준 결정을 내립니다.',
+    'Windows 설정에 맞춰 5.1 또는 7.1 출력의 모든 채널에 랙을 적용하며, 레벨은 전체 채널을 하나로 묶어 결정합니다.',
   'dsp.surround.offHint':
-    '전면 쌍만: 서라운드 출력의 다른 채널은 그대로 랙을 통과합니다.',
+    '프론트 페어에만 적용합니다. 서라운드 출력의 다른 채널은 랙을 그대로 통과합니다.',
   'dsp.surround.roomHint':
     '룸은 모든 채널을 머리 주위에 배치하므로 켜져 있는 동안 모든 채널을 사용합니다. 룸을 끄면 선택했던 설정으로 돌아옵니다.',
   'dsp.surround.allChannels': '모든 채널',
@@ -619,7 +618,7 @@ const dsp = {
   'dsp.room.preset.club': '클럽',
   'dsp.room.preset.openAir': '야외',
   'dsp.room.presetHint':
-    '{size} m 방 · {distance} m의 스피커 · 벽 {live}% 라이브',
+    '{size} m 룸 · 스피커 거리 {distance} m · 벽 반사 {live}%',
   'dsp.room.saveTitle': '이 룸 저장',
   'dsp.room.saveHint':
     '지금의 룸 전체를 이 이름으로 저장하며, 이미 저장한 룸들 옆에 놓입니다. 모양, 스피커와 그 레벨·음소거, 베이스와 스테레오 선택, 공간과 앰비언스가 포함됩니다. 헤드와 헤드폰 설정은 저장되지 않고 그대로 남습니다.',
@@ -638,13 +637,13 @@ const dsp = {
   'dsp.room.bass.full': '풀레인지',
   'dsp.room.crossover': '크로스오버',
   'dsp.room.bassHint':
-    '크로스오버 아래의 모든 것은 수신기가 그러는 것처럼 양쪽 귀 모두 스피커를 떠나 서브로 이동합니다. 베이스는 결코 벽에서 튕겨나오지 않으며 스테레오 믹스는 베이스를 중앙에 유지합니다.',
+    '크로스오버 아래의 저음은 AV 리시버처럼 스피커 대신 서브로 보내며, 양쪽 귀에 똑같이 들립니다. 그래서 저음은 벽에 반사되지 않고, 스테레오 믹스의 베이스는 가운데에 남습니다.',
   'dsp.room.groupMusic': '음악',
   'dsp.room.music.front': '프론트 스테이지',
   'dsp.room.music.fill': '룸 전체 채우기',
   'dsp.room.music.amount': '적용량',
   'dsp.room.musicHint':
-    '스테레오 음악은 방 전체를 가득 채울 수 있습니다. 전면 쌍은 그대로 유지되고, 중앙은 양쪽이 공유하는 부분을 취하고, 공유하지 않는 부분은 서라운드 디코더와 마찬가지로 잠시 후에 측면에 도달하고 그 후 후면에 도달합니다. 영화와 게임은 절대 건드리지 않습니다.',
+    '스테레오 음악으로 룸 전체를 채울 수 있습니다. 프론트 페어는 그대로 두고, 센터는 좌우에 공통된 소리를 맡으며, 공통되지 않은 소리는 서라운드 디코더처럼 잠시 뒤 측면에, 이어서 후방에 도달합니다. 영화와 게임은 건드리지 않습니다.',
   'dsp.room.live.music': '스테레오 → 룸 전체',
   'dsp.room.speaker.level': '레벨',
   'dsp.room.speaker.distance': '거리',
@@ -653,7 +652,7 @@ const dsp = {
   'dsp.room.speaker.solo': '솔로',
   'dsp.room.speaker.pick': '설정을 변경할 스피커를 선택하세요.',
   'dsp.room.speaker.soloUnfed':
-    '재생 중인 어떤 것도 이 스피커에 도달하지 않으므로 혼자서는 아무것도 들을 수 없습니다.',
+    '재생 중인 소리 중 이 스피커로 가는 것이 없어 단독으로 들을 소리가 없습니다.',
   'dsp.room.speakerName.FL': '전방 왼쪽',
   'dsp.room.speakerName.FR': '전방 오른쪽',
   'dsp.room.speakerName.C': '센터',
@@ -684,43 +683,43 @@ const dsp = {
   'dsp.room.profile.conductorV2': '지휘자',
   'dsp.room.profile.rearGuardV2': '후방 가드',
   'dsp.room.profilePurpose.referenceV2':
-    '가깝고 대우받는 방. 당신 앞에 기록이 있고 아무것도 추가되지 않았습니다.',
+    '가깝고 흡음 처리된 방. 음반이 그대로 앞에 놓이고, 더해지는 것은 없습니다.',
   'dsp.room.profilePurpose.musicSpaceV2':
-    '앞에는 목소리가 있고 그 뒤에는 약간의 공기가 있는 더 넓은 무대.',
+    '목소리를 앞에 둔 더 넓은 무대, 그리고 그 뒤의 약간의 공기감.',
   'dsp.room.profilePurpose.cinemaV2':
-    '넓은 화면, 생생한 목소리, 그리고 주변의 공간.',
+    '넓은 스크린, 안정된 목소리, 그리고 나를 둘러싼 공간.',
   'dsp.room.profilePurpose.gameWorldV2':
-    '짧은 소리가 짧게 남아 있는 당신 주변의 세상.',
+    '나를 둘러싼 세계. 짧은 소리는 짧게 남깁니다.',
   'dsp.room.profilePurpose.competitiveV2':
-    '방향만 있으면 벽도 없고 꼬리도 없습니다.',
+    '방향감만 남깁니다. 벽도 잔향도 없습니다.',
   'dsp.room.profilePurpose.liveVenueV2':
-    '길고 부드러운 꼬리를 지닌 무대 주변의 홀.',
+    '무대를 감싸는 홀, 길고 부드러운 잔향.',
   'dsp.room.profilePurpose.closeUpV2':
-    '팔 길이만큼 떨어진 죽은 방에서 목소리나 기타 소리. 플레이어 외에는 아무것도 없습니다.',
+    '울림이 없는 방에서 팔 길이만큼 떨어진 목소리나 기타. 연주자 말고는 아무것도 없습니다.',
   'dsp.room.profilePurpose.wideStageV2':
-    '이 쌍은 어깨 너머까지 닿는 기록을 위해 넓게 떨어져 있습니다.',
+    '어깨 너머까지 펼쳐져야 하는 음반을 위해 두 스피커를 넓게 벌려 놓았습니다.',
   'dsp.room.profilePurpose.allAroundV2':
-    '모든 스피커에 스테레오 레코드가 펼쳐집니다. 당신은 그 중앙에 앉아 있습니다.',
+    '스테레오 음반을 모든 스피커에 펼칩니다. 그 한가운데에 앉습니다.',
   'dsp.room.profilePurpose.balconyV2':
-    '넓은 홀의 좁은 무대와는 거리가 멀다. 앞쪽은 밴드가 작고 홀은 사방이 둥글다.',
+    '큰 홀의 좁은 무대에서 멀리 떨어진 자리. 앞의 밴드는 작고, 홀이 사방을 감쌉니다.',
   'dsp.room.profilePurpose.nightCinemaV2':
     '모두 잠든 뒤 영화를 볼 때를 위해 대사는 또렷하게, 서브우퍼와 서라운드는 작게 재생합니다.',
   'dsp.room.profilePurpose.conductorV2':
     '지휘대에 선 듯, 연주자들이 맨 왼쪽부터 맨 오른쪽까지 둘러섭니다.',
   'dsp.room.profilePurpose.rearGuardV2':
-    '뒤에 있는 소리를 듣기 위해: 주변과 후방, 벽도 없고 꼬리도 없습니다.',
+    '뒤에서 나는 소리를 듣기 위한 룸. 서라운드와 후방 스피커를 키우고, 벽도 잔향도 없습니다.',
   'dsp.room.fedExpanded':
-    '스테레오가 재생되고 방 전체에 퍼져 있습니다. 점선 스피커는 별도의 채널이 아닌 전면 쌍에서 작동됩니다.',
+    '스테레오가 재생되며 룸 전체에 퍼집니다. 점선 스피커의 소리는 별도 채널이 아니라 프론트 페어에서 만든 것입니다.',
   'dsp.room.speaker.isMuted': '음소거',
   'dsp.room.speaker.isUnfed': '입력 신호 없음',
   'dsp.room.speaker.isDerived': '스테레오에서 생성됨',
   'dsp.room.speaker.noteDiscrete':
-    '이 스피커에는 재생 중인 자체 채널이 있습니다.',
+    '재생 중인 소리에 이 스피커 전용 채널이 있습니다.',
   'dsp.room.speaker.noteDerived':
     '스테레오 신호에서 생성한 소리입니다. 별도의 원본 채널은 없습니다.',
   'dsp.room.speaker.noteUnfed':
     '현재 재생 중인 소리에는 이 스피커로 가는 신호가 없습니다. 신호가 있는 콘텐츠를 재생할 때를 위해 위치는 조절할 수 있습니다.',
-  'dsp.room.speaker.noteSub': '재생 중인 서브우퍼 채널입니다.',
+  'dsp.room.speaker.noteSub': '재생 중인 소리의 서브우퍼 채널입니다.',
   'dsp.room.speaker.noteSubUnfed':
     '스테레오에는 서브우퍼 채널이 없으므로 이 레벨을 바꿔도 달라지는 소리가 없습니다. 저음을 서브우퍼로 보내는 경우에는 각 스피커의 저역이 이 경로로 재생됩니다.',
   'dsp.room.quick.title': '내 취향대로',
@@ -756,7 +755,7 @@ const dsp = {
     '짧은 소리 두 개를 다섯 번 비교합니다. 매번 머릿속보다 주변에서 들리는 쪽을 고르면 가장 잘 맞는 헤드 모델이 선택됩니다.',
   'dsp.room.fitView.start': '듣기 테스트 시작',
   'dsp.room.signal.updateRequired':
-    '새로운 사운드에는 업데이트된 오디오 엔진이 필요합니다. 이 방은 전송되지 않았습니다. 이 방을 들으려면 엔진을 업데이트하세요.',
+    '새로운 사운드에는 업데이트된 오디오 엔진이 필요합니다. 이 룸은 아직 엔진에 전달되지 않았으니, 들으려면 엔진을 업데이트하세요.',
   'dsp.room.featured': '추천',
   'dsp.room.classicRooms': '클래식 룸',
   'dsp.room.savedNew': '새로운 소리',
@@ -765,11 +764,11 @@ const dsp = {
     '방을 저장할 수 없습니다. 저장소가 거부했습니다. 아무것도 변경되지 않았습니다.',
   'dsp.room.restore': '프로필 복원',
   'dsp.room.restoreHint':
-    '{name}로 돌아갑니다. 머리, 헤드폰, 소스 선택은 그대로 유지됩니다.',
+    '{name}(으)로 돌아갑니다. 헤드, 헤드폰, 소스 선택은 그대로 유지됩니다.',
   'dsp.room.resetHint':
     '이 페이지의 모든 설정을 초기 레퍼런스 룸으로 되돌립니다. 청취자 설정도 초기화되며 전원 스위치 상태만 유지합니다.',
   'dsp.room.saveKeepsBoth':
-    '그 이름이 사용되었습니다. 이 방은 “{name}”로 저장되고 다른 방은 남습니다.',
+    '이미 쓰고 있는 이름입니다. 이 룸은 “{name}”(으)로 저장되고, 기존 룸은 그대로 남습니다.',
   'dsp.roomFit.title': '나에게 맞는 헤드 모델 찾기',
   'dsp.roomFit.hint':
     '두 가지 헤드 모델로 짧은 소리가 앞·오른쪽·뒤·왼쪽으로 이동합니다. 머릿속보다 주변에서 더 자연스럽게 들리는 쪽을 선택하세요.',
@@ -788,13 +787,13 @@ const dsp = {
   'dsp.roomFit.again': '다시 시도',
   'dsp.roomFit.cancel': '취소',
   'dsp.master.limit.limiting':
-    '필요한 {requested} dB — {room} dB의 피크 룸에 허용되는 제한이 더해졌습니다.',
+    '{requested} dB 필요 — 피크 여유 {room} dB와 허용된 리미팅까지만 적용합니다.',
   'dsp.master.limit.maxGain':
-    '{requested} dB 필요 — 이 단계가 최대 보정에 적용됩니다.',
+    '{requested} dB 필요 — 이 단계가 적용하는 최대 보정에 도달했습니다.',
   'dsp.master.limit.gate':
     '너무 조용해서 측정할 수 없습니다. 보정이 적용되지 않습니다.',
   'dsp.master.limit.noTrack':
-    '측정할 트랙이 없습니다. 이 수정 사항은 전체 트랙에서 읽혀지므로 라이브러리가 재생되는 동안 적용됩니다.',
+    '측정할 트랙이 없습니다. 이 보정은 곡 전체를 측정해 정하므로 라이브러리를 재생하는 동안 적용됩니다.',
   'dsp.master.loudness.momentary': 'M',
   'dsp.master.loudness.shortTerm': 'S',
   'dsp.master.loudness.integrated': 'I',

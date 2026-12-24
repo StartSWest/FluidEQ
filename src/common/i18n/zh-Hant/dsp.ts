@@ -96,9 +96,9 @@ const dsp = {
   'dsp.normalizer.outputLoudness': '輸出響度（3秒）',
   'dsp.title': 'DSP',
   'dsp.scopeNotice':
-    'DSP 僅處理從庫中播放的音軌。接收到的共享音訊、卡拉 OK、視訊和其他應用程式不會被處理。',
+    'DSP 僅處理從媒體庫播放的音軌。接收到的分享音訊、卡拉 OK、影片和其他應用程式不會被處理。',
   'dsp.idle':
-    '播放庫中的音軌以使用 DSP。接收到的共享音訊、卡拉 OK、視訊和其他應用程式不會被處理。',
+    '從媒體庫播放音軌即可使用 DSP。接收到的分享音訊、卡拉 OK、影片和其他應用程式不會被處理。',
   'dsp.latency.label': '處理延遲',
   'dsp.latency.gameMode': '遊戲模式',
   'dsp.latency.ms': '{ms} 毫秒',
@@ -109,7 +109,7 @@ const dsp = {
   'dsp.latency.note':
     '音效引擎在目前取樣率下回報的處理緩衝，不包含 Windows、裝置與網路的延遲。',
   'dsp.latency.gameNote':
-    '遊戲模式減少了可避免的緩衝。主動效應可能仍需要延遲。關閉遊戲模式以恢復正常處理。',
+    '遊戲模式會減少可避免的緩衝。啟用中的效果仍可能需要延遲。關閉遊戲模式即可恢復正常處理。',
   'dsp.latency.zeroNote':
     '已開啟但不增加延遲的濾鏡顯示為 0 ms。已關閉的濾鏡不在鏈路中，不會列出。',
   'dsp.latency.stage.guard': 'EQ峰值保護',
@@ -168,10 +168,10 @@ const dsp = {
   'dsp.denoisePreset.gentle': '溫和清理',
   'dsp.denoisePreset.strong': '強力清理',
   'dsp.denoise.description':
-    '在任何影響訊號源之前修復訊號源：嘶嘶聲、電源嗡嗡聲、咔噠聲和神經語音清潔器。從賽道本身測量，不是猜測。',
+    '在任何效果為聲音上色之前先修復音源：嘶聲、電源嗡聲、爆音，以及神經網路人聲清理器。依據曲目本身的測量，而不是猜測。',
   'dsp.denoise.isolate': '隔離',
-  'dsp.denoise.isolateHint': '只聽聽這個階段正在移除的內容。',
-  'dsp.denoise.isolateOn': '保持訊號遺失－您只能聽到被刪除的訊號。',
+  'dsp.denoise.isolateHint': '只聽這一級正在去除的部分。',
+  'dsp.denoise.isolateOn': '保留的訊號已移除，您現在只會聽到被去除的部分。',
   'dsp.denoise.graphOutput': '輸出',
   'dsp.denoise.graphFloor': '雜訊底噪',
   'dsp.denoise.graphHissAction': '已套用的嘶聲抑制',
@@ -185,16 +185,16 @@ const dsp = {
   'dsp.denoise.scanned': '已掃描',
   'dsp.denoise.adaptive': '自適應',
   'dsp.denoise.scanRequired':
-    '沒有儲存該曲目的掃描。掃描的內容將保持透明，直到您重新掃描。',
+    '此曲目沒有已儲存的掃描。在您重新掃描之前，「已掃描」不會改變聲音。',
   'dsp.denoise.hiss': '嘶聲',
   'dsp.denoise.amount': '強度',
   'dsp.denoise.reductionLimit': '衰減上限',
   'dsp.denoise.reductionLimitHint':
-    '任意一個頻率可以被降低多遠。留下一點原始噪音可以防止其餘噪音顫抖——更深並不意味著更乾淨。',
+    '任一頻率最多可以壓低多少。保留一點原本的雜訊，其餘部分才不會發顫；壓得更低並不代表更乾淨。',
   'dsp.denoise.sensitivity': '靈敏度',
   'dsp.denoise.smoothing': '平滑',
   'dsp.denoise.hum': '嗡聲',
-  'dsp.denoise.humHint': '記錄掃描實際發現的電源頻率和諧波。沒有 延遲。',
+  'dsp.denoise.humHint': '以陷波濾除掃描實際找到的電源頻率及其諧波。沒有延遲。',
   'dsp.denoise.humFrequency': '頻率',
   'dsp.denoise.humAuto': '自動',
   'dsp.denoise.humFifty': '50 Hz',
@@ -203,15 +203,15 @@ const dsp = {
   'dsp.denoise.depth': '深度',
   'dsp.denoise.width': '寬度',
   'dsp.denoise.humAutoWaiting':
-    '自動使用測量的頻率。尚未對該來源進行任何測量。',
+    '「自動」會使用測得的頻率。目前尚未對此音源進行任何測量。',
   'dsp.denoise.click': '爆音',
   'dsp.denoise.clickHint':
-    '發現並彌補衝動造成的傷害。任何太長而無法發出咔嗒聲的聲音都會被保留下來，因此打擊樂得以倖存。',
+    '找出並補平突發的爆音。持續太久、不像爆音的聲音會保持原樣，因此打擊樂得以保留。',
   'dsp.denoise.maxRepair': '最長修復',
   'dsp.denoise.voice': '人聲',
   'dsp.denoise.voiceHint':
-    '針對語音進行神經背景噪音消除訓練。最適合播客和採訪；它不是音樂幹分隔符。',
-  'dsp.denoise.voiceModelMissing': '需要一次下載 10 MB 模型才能運作。',
+    '專為語音訓練的神經網路背景雜訊消除。最適合 Podcast 和訪談；它不是音樂分軌工具。',
+  'dsp.denoise.voiceModelMissing': '需要先下載一次 10 MB 的模型才能運作。',
   'dsp.denoise.voiceDownload': '下載模型',
   'dsp.denoise.voiceDownloading': '下載模型·{progress}%',
   'dsp.denoise.voiceCancel': '取消',
@@ -219,7 +219,7 @@ const dsp = {
   'dsp.denoise.analysis': '音源分析',
   'dsp.denoise.rescan': '重新掃描',
   'dsp.denoise.analyzing': '測量本底雜訊·{progress}%',
-  'dsp.denoise.waiting': '播放庫曲目以對其進行測量。',
+  'dsp.denoise.waiting': '請播放媒體庫中的歌曲以進行測量。',
   'dsp.denoise.measuredFloor': '雜訊底噪',
   'dsp.denoise.measuredHum': '偵測到嗡聲',
   'dsp.denoise.measuredClicks': '爆音',
@@ -250,7 +250,8 @@ const dsp = {
   'dsp.crossfade.savePlaceholder': '曲線名稱',
   'dsp.crossfade.handleOutgoing': '淡出曲線控制點',
   'dsp.crossfade.handleIncoming': '淡入曲線控制點',
-  'dsp.crossfade.hint': '適用於手動下一個和自然曲目結尾。尋求保持即時。',
+  'dsp.crossfade.hint':
+    '適用於手動切換到下一首和曲目自然結束時。跳轉播放位置仍會立即生效。',
   'dsp.eqPreset.custom': '客製化',
   'dsp.eqPreset.label': '預設組',
   'dsp.eqPreset.saved': '你的',
@@ -319,14 +320,14 @@ const dsp = {
   'dsp.eqPreset.import': '匯入',
   'dsp.eqPreset.export': '匯出',
   'dsp.chainSave.title': '儲存DSP鏈',
-  'dsp.chainSave.hint': '將每個過濾器及其啟用狀態儲存為一個預設。',
-  'dsp.chainShare.hint': '將完整的過濾器鏈儲存為其他人可以開啟的檔案。',
+  'dsp.chainSave.hint': '將每個濾鏡及其啟用狀態儲存為一個預設。',
+  'dsp.chainShare.hint': '將完整的濾鏡鏈儲存為其他人可以開啟的檔案。',
   'dsp.chainImport.title': '匯入 DSP 鏈',
   'dsp.chainImport.hint': '貼上 FluidEQ DSP 鏈預設，或選擇其 JSON 檔案。',
   'dsp.chainImport.placeholder': '"format": "fluideq-dsp-chain", ...',
   'dsp.chainImport.invalid': '這不是 FluidEQ DSP 鏈預設。',
   'dsp.eqSave.title': '儲存預設',
-  'dsp.eqSave.hint': '按原樣儲存架子。',
+  'dsp.eqSave.hint': '依目前的狀態儲存機架。',
   'dsp.eqSave.placeholder': '名稱',
   'dsp.eqSave.save': '儲存',
   'dsp.eqSave.delete': '刪除',
@@ -339,12 +340,12 @@ const dsp = {
   'dsp.eqShare.saved': '已儲存預設檔。',
   'dsp.eqShare.failed': '無法儲存預設檔。',
   'dsp.eq.isolate': '隔離',
-  'dsp.eq.isolateHint': '只聽 EQ 的變化。',
+  'dsp.eq.isolateHint': '只聽 EQ 改變的部分。',
   'dsp.eq.isolateOn':
-    '幹訊號被移除—您只能聽到 EQ 的變化：增強增加的內容和減弱的內容。',
-  'dsp.eqPreset.imported': '已載入 {count} 過濾器。',
-  'dsp.eqPreset.importSkipped': '已載入 {count} 過濾器，跳過 {skipped}。',
-  'dsp.eqPreset.importEmpty': '此等化器無法讀取任何過濾器。',
+    '原始訊號已移除，您只會聽到 EQ 改變的部分：提升所增加的，以及衰減所去除的。',
+  'dsp.eqPreset.imported': '已載入 {count} 個濾波器。',
+  'dsp.eqPreset.importSkipped': '已載入 {count} 個濾波器，略過 {skipped} 個。',
+  'dsp.eqPreset.importEmpty': '沒有此等化器能讀取的濾波器。',
   'dsp.eqPreset.importFailed': '無法讀取該檔案。',
   'dsp.eq.rack': '頻段',
   'dsp.eqModel.label': '音色',
@@ -375,7 +376,7 @@ const dsp = {
   'dsp.eqImport.apply': '匯入',
   'dsp.eqImport.cancel': '取消',
   'dsp.eqImport.tooMany':
-    '這將產生超過 {max} 頻段。先刪除一些帶子，或匯入雙耳。',
+    '這樣會超過 {max} 個頻段。請先刪除一些頻段，或匯入到雙耳。',
   'dsp.eq.title': '等化器',
   'dsp.eq.band': '頻段',
   'dsp.eq.bands': '頻段',
@@ -430,30 +431,31 @@ const dsp = {
   'dsp.exciter.oversampling.standard': '標準型',
   'dsp.exciter.oversampling.high': '高',
   'dsp.exciter.oversampling.offHint':
-    '以輸出自身速率產生的諧波：最輕的負載，帶有一些從頂部折回的砂礫。',
+    '以輸出本身的取樣率產生諧波：負載最輕，但從最高頻折返下來的部分會帶來些許粗糙感。',
   'dsp.exciter.oversampling.standardHint':
-    '正如勵磁機一直運作的那樣，諧波的頻率高達輸出速率的四倍。',
+    '以最高四倍於輸出的取樣率產生諧波，與激勵器一直以來的運作方式相同。',
   'dsp.exciter.oversampling.highHint':
-    '相同的速率和更銳利的過濾器，因此沒有任何東西從頂部折疊回來。處理器需要做更多的工作。',
+    '取樣率相同，但濾波器陡峭得多，最高頻不會有任何折返。處理器的負擔略高一些。',
   'dsp.exciter.organic': '有機',
   'dsp.exciter.organicHint':
-    '在所選範圍內新增平滑、均勻的和聲體。非常適合使乾淨的金屬或鈦驅動器演示感覺更溫暖和更有機，而不丟失細節。',
+    '在所選範圍周圍加入平滑的偶次諧波厚度。很適合讓過於乾淨、帶金屬感或鈦單體的聲音更溫暖自然，同時不損失細節。',
   'dsp.exciter.organicAmount': '厚度',
   'dsp.exciter.organicFocus': '焦點',
   'dsp.exciter.organicRange': '範圍',
   'dsp.exciter.align': '時序',
   'dsp.exciter.alignHint':
-    '讓高音領先並輕輕延遲中音和低音，以獲得更清晰的攻擊和更圓潤的衝擊力。它不增加諧波。',
+    '讓高音先行，並輕微延遲中音和低音，使起音更清晰、衝擊更圓潤。它不會增加諧波。',
   'dsp.exciter.alignAmount': '強度',
   'dsp.exciter.isolate': '隔離',
-  'dsp.exciter.isolateHint': '僅聽到此階段所新增的諧波。',
-  'dsp.exciter.isolateOn': '幹訊號下降－你只能聽到它增加的訊號。',
+  'dsp.exciter.isolateHint': '只聽這一級正在加入的諧波。',
+  'dsp.exciter.isolateOn': '原始訊號已移除，您只會聽到這一級加入的部分。',
   'dsp.bassForge.title': 'Bass Forge',
   'dsp.bassForge.isolate': '隔離',
-  'dsp.bassForge.isolateHint': '只聽到此階段正在增加的低端聲音。',
-  'dsp.bassForge.isolateOn': '程式被刪除－你只能聽到 Forge 新增的內容。',
+  'dsp.bassForge.isolateHint': '只聽這一級正在加入的低頻。',
+  'dsp.bassForge.isolateOn':
+    '原本的聲音已移除，您只會聽到 Bass Forge 加入的部分。',
   'dsp.bassForge.description':
-    '對於可以播放低音的喇叭，在低音下方新增一個真實的八度音階，對於不能播放低音的喇叭，新增該八度音階的諧波——小型喇叭在 45 Hz 時不會輻射任何東西，但諧波無論如何都可以讓耳朵重建音調。低音端的聲音大小不會改變。',
+    '為能重現低頻的喇叭加入比低音再低一個八度的真實聲音，為無法重現的喇叭加入該八度的諧波——小型喇叭在 45 Hz 發不出任何聲音，但諧波仍能讓耳朵自行還原音高。低頻的響度不會改變。',
   'dsp.bassForge.splitHz': '分頻',
   'dsp.bassForge.driveDb': '驅動量',
   'dsp.bassForge.subAmount': '次低音',
@@ -462,8 +464,7 @@ const dsp = {
   'dsp.bassForge.mix': '混合量',
   'dsp.bassForge.graph.belowSplit': '分頻以下',
   'dsp.bassForge.graph.aboveSplit': '分頻以上',
-  'dsp.bassForge.monoNote':
-    '產生的低音被匯總為單聲道。原來的低端保持其立體聲。',
+  'dsp.bassForge.monoNote': '產生的低音會合併為單聲道。原本的低頻保持立體聲。',
   'dsp.bassForgePreset.subtle': '輕微',
   'dsp.bassForgePreset.deep': '深沉',
   'dsp.bassForgePreset.solid': '紮實',
@@ -474,7 +475,7 @@ const dsp = {
   'dsp.bassForgePreset.phantom': '幻影',
   'dsp.bassPunch.title': 'Bass Punch',
   'dsp.bassPunch.isolate': '隔離',
-  'dsp.bassPunch.isolateHint': '僅聽到此階段的低音變化。',
+  'dsp.bassPunch.isolateHint': '只聽這一級對低音的改變。',
   'dsp.bassPunch.isolateOn':
     '目前只播放低音的變化。起音、延音和綻放都為零時，效果穩定後便沒有聲音。',
   'dsp.bassPunch.description':
@@ -536,7 +537,7 @@ const dsp = {
     '在峰值上限前套用固定增益。負驅動量可保留更多餘裕。',
   'dsp.maximizer.group.timing': '時間',
   'dsp.maximizer.group.timingHint':
-    '限制器多久會看到峰值，以及需要多長時間才能達到峰值。',
+    '限制器多早察覺峰值，以及放開需要多長時間。',
   'dsp.maximizer.graph.output': '輸出',
   'dsp.maximizer.graph.held': '壓低量',
   'dsp.maximizer.graph.peakHold': '峰值保持',
@@ -587,8 +588,8 @@ const dsp = {
   'dsp.room.dragHint':
     '拖曳一個喇叭，它的配對就會隨之移動；按住 Shift 或 Ctrl 可單獨移動它。在鍵盤上，上下選擇喇叭，左右移動它。',
   'dsp.room.fedFrontStage':
-    '正在播放立體聲：僅 FL 和 FR 傳送聲音。其他人等待 5.1 或 7.1 流。',
-  'dsp.room.fedFiveOne': '5.1 正在播放：後一對沒有攜帶任何東西。',
+    '正在播放立體聲：只有 FL 和 FR 有聲音。其他喇叭會等待 5.1 或 7.1 串流。',
+  'dsp.room.fedFiveOne': '正在播放 5.1：後方的一對喇叭沒有聲音。',
   'dsp.room.presets': '房間預設',
   'dsp.room.preset.studio': '錄音室',
   'dsp.room.preset.livingRoom': '客廳',
@@ -601,10 +602,10 @@ const dsp = {
   'dsp.room.preset.jazzClub': '爵士俱樂部',
   'dsp.room.preset.club': '夜店',
   'dsp.room.preset.openAir': '露天',
-  'dsp.room.presetHint': '{size} m 房間·喇叭 {distance} m·牆壁 {live}% 現場',
+  'dsp.room.presetHint': '{size} m 房間 · 喇叭距離 {distance} m · 牆壁 {live}%',
   'dsp.room.saveTitle': '儲存這個房間',
   'dsp.room.saveHint':
-    '整個房間都以這個名稱儲存，除了已經儲存的房間：它的形狀、喇叭、音量和靜音、低音和立體聲選擇、空間和氛圍。您的頭和耳機仍屬於您。',
+    '以此名稱儲存目前的整個房間，與已儲存的房間放在一起：它的形狀、喇叭及其電平與靜音、低音和立體聲選擇、空間與氛圍。您的頭部和耳機設定不受影響。',
   'dsp.room.savePlaceholder': '房間名稱',
   'dsp.room.groupHead': '頭部',
   'dsp.room.size': '尺寸',
@@ -620,13 +621,13 @@ const dsp = {
   'dsp.room.bass.full': '全頻',
   'dsp.room.crossover': '分頻點',
   'dsp.room.bassHint':
-    '分音器下的所有內容都離開喇叭並進入重低音喇叭，雙耳都一樣，就像接收器所做的那樣：低音永遠不會從牆壁反彈，立體聲混音將低音保持在中間。',
+    '分頻點以下的聲音都會離開喇叭，改送往重低音，雙耳聽到的相同，就像環繞擴大機的做法：低音不會從牆面反彈，立體聲混音的低音也保持在中間。',
   'dsp.room.groupMusic': '音樂',
   'dsp.room.music.front': '前方舞台',
   'dsp.room.music.fill': '填滿房間',
   'dsp.room.music.amount': '強度',
   'dsp.room.musicHint':
-    '立體聲音樂可以充滿整個房間：前面的一對保持原樣，中心保留雙方共享的內容，而它們不共享的內容稍後到達兩側，然後到達後面，就像環繞解碼器一樣。電影和遊戲從來沒有接觸過。',
+    '立體聲音樂可以充滿整個房間：前方的一對喇叭保持原樣，中置播放左右兩側共有的聲音，不共有的部分則稍後到達兩側，再到達後方，就像環繞解碼器一樣。電影和遊戲永遠不會被更動。',
   'dsp.room.live.music': '立體聲 → 整個房間',
   'dsp.room.speaker.level': '電平',
   'dsp.room.speaker.distance': '距離',
@@ -635,7 +636,7 @@ const dsp = {
   'dsp.room.speaker.solo': '獨聽',
   'dsp.room.speaker.pick': '選擇一個喇叭以更改其設定',
   'dsp.room.speaker.soloUnfed':
-    '正在播放的任何內容都不會到達此喇叭，因此無法單獨聽到任何內容。',
+    '正在播放的內容沒有任何聲音送到此喇叭，因此沒有可以單獨聆聽的聲音。',
   'dsp.room.speakerName.FL': '左前',
   'dsp.room.speakerName.FR': '右前',
   'dsp.room.speakerName.C': '中置',
@@ -666,41 +667,39 @@ const dsp = {
   'dsp.room.profile.conductorV2': '指揮',
   'dsp.room.profile.rearGuardV2': '後方警戒',
   'dsp.room.profilePurpose.referenceV2':
-    '一個封閉的、經過處理的房間。你面前的記錄，沒有新增任何內容。',
+    '距離很近、經過聲學處理的房間。唱片就在您面前，不添加任何東西。',
   'dsp.room.profilePurpose.musicSpaceV2':
-    '一個更寬的舞臺，聲音在前面，後面有一點空氣。',
+    '更寬廣的舞台，人聲保持在前方，後面帶一點空氣感。',
   'dsp.room.profilePurpose.cinemaV2':
-    '寬大的螢幕、接地氣的聲音以及你周圍的房間。',
-  'dsp.room.profilePurpose.gameWorldV2': '你周圍的世界充滿了短促的聲音。',
-  'dsp.room.profilePurpose.competitiveV2':
-    '沒有方向，沒有別的：沒有牆壁，沒有尾巴。',
-  'dsp.room.profilePurpose.liveVenueV2':
-    '舞臺周圍的大廳，有一條長長的、柔軟的尾巴。',
+    '寬大的銀幕、沉穩的人聲，以及環繞您的空間。',
+  'dsp.room.profilePurpose.gameWorldV2': '環繞您的世界，短促的聲音依然短促。',
+  'dsp.room.profilePurpose.competitiveV2': '只保留方向感：沒有牆壁，沒有殘響。',
+  'dsp.room.profilePurpose.liveVenueV2': '環繞舞台的大廳，帶著悠長柔和的殘響。',
   'dsp.room.profilePurpose.closeUpV2':
-    '一臂之遙的聲音或吉他，在一個死寂的房間裡。播放器，除此之外什麼都沒有。',
+    '在毫無殘響的房間裡，人聲或吉他近在一臂之遙。只有演奏者，別無其他。',
   'dsp.room.profilePurpose.wideStageV2':
-    '兩人的距離很遠，記錄應該超過你的肩膀。',
+    '兩支喇叭拉得很開，適合應該延伸到您肩膀之外的唱片。',
   'dsp.room.profilePurpose.allAroundV2':
-    '立體聲唱片遍佈每個喇叭：您坐在它的中間。',
+    '立體聲唱片散布到每支喇叭：您就坐在它的中央。',
   'dsp.room.profilePurpose.balconyV2':
-    '遠離大廳裡狹窄的舞臺：頻段在前面，大廳在周圍。',
+    '在大廳裡遠離狹窄的舞台：樂團在前方顯得很小，四周都是大廳。',
   'dsp.room.profilePurpose.nightCinemaV2':
     '適合大家入睡後看電影：突出對白，降低重低音與環繞聲道的音量。',
   'dsp.room.profilePurpose.conductorV2':
-    '在頒獎臺上：球員們從最左到最右包圍著你。',
+    '站在指揮台上：樂手們從最左到最右環繞著您。',
   'dsp.room.profilePurpose.rearGuardV2':
-    '為了聽到你身後的聲音：周圍和後部向上，沒有牆壁，沒有尾巴。',
+    '用來聽清您身後的聲音：調高環繞與後方喇叭，沒有牆壁，沒有殘響。',
   'dsp.room.fedExpanded':
-    '立體聲正在播放，遍佈整個房間：虛線喇叭是從前面的一對喇叭發出的，而不是單獨的通道。',
+    '正在播放立體聲，並散布到整個房間：虛線喇叭的聲音是由前方的一對喇叭推算而來，並非獨立聲道。',
   'dsp.room.speaker.isMuted': '靜音',
   'dsp.room.speaker.isUnfed': '沒有輸入訊號',
   'dsp.room.speaker.isDerived': '由立體聲產生',
-  'dsp.room.speaker.noteDiscrete': '該喇叭在播放的內容中有自己的通道。',
+  'dsp.room.speaker.noteDiscrete': '正在播放的內容有此喇叭專屬的聲道。',
   'dsp.room.speaker.noteDerived':
     '由立體聲訊號產生，原始音訊中沒有對應的獨立聲道。',
   'dsp.room.speaker.noteUnfed':
     '目前播放的音訊沒有傳送訊號至這個喇叭。您仍可先調整位置，供有對應聲道的內容使用。',
-  'dsp.room.speaker.noteSub': '正在播放的重低音通道。',
+  'dsp.room.speaker.noteSub': '正在播放內容的重低音聲道。',
   'dsp.room.speaker.noteSubUnfed':
     '立體聲沒有獨立的重低音聲道，因此調整這個電平不會改變聲音。若已將低頻送至重低音喇叭，各喇叭的低頻仍會經由這裡播放。',
   'dsp.room.quick.title': '讓它成為你的',
@@ -709,7 +708,7 @@ const dsp = {
   'dsp.room.quick.hint':
     '「空間」控制牆面反射聲的多寡。「氛圍」是反射之後柔和的殘響，需要先加入一些空間反射聲才能聽見。',
   'dsp.room.classic.hint':
-    '一個經典的房間，玩起來一如既往。空間、氛圍和更平滑的喇叭放置都屬於新聲音。',
+    '經典房間，聲音和以往完全一樣。空間、氛圍和更平滑的喇叭擺位屬於新聲音。',
   'dsp.room.classic.upgrade': '把這個房間換成新聲音',
   'dsp.room.tune.character': '房間特性',
   'dsp.room.tune.decay': '殘響長度',
@@ -730,24 +729,24 @@ const dsp = {
     '僅適用於立體聲。 5.1 或 7.1 流將自己的聲道保留在原來的位置。',
   'dsp.room.fitView.head': '頭部模型',
   'dsp.room.fitView.headHint':
-    '測量一個頭的三種尺寸：不是三個人，也不是對你的耳朵進行掃描。選擇讓聲音出現在您面前而不是在您腦海中的大小。',
+    '同一個實測頭部的三種尺寸：不是三個不同的人，也不是對您耳朵的掃描。請選擇讓聲音出現在您面前、而不是在您腦中的尺寸。',
   'dsp.room.fitView.guided': '透過耳朵找到適合您的聲音',
   'dsp.room.fitView.guidedHint':
-    '五對短音。每次，選擇一個聽起來更適合你的；獲勝的頭就是你的。',
+    '五組簡短的成對聲音。每次選出聽起來更像在您周圍的那一個，勝出的頭部就是適合您的。',
   'dsp.room.fitView.start': '開始聆聽測試',
   'dsp.room.signal.updateRequired':
-    '新的聲音需要更新的音訊引擎。該房間尚未傳送給它：更新引擎以收聽它。',
+    '新聲音需要更新的音訊引擎。此房間尚未送到引擎：請更新引擎後再聆聽。',
   'dsp.room.featured': '精選',
   'dsp.room.classicRooms': '經典房間',
   'dsp.room.savedNew': '新聲音',
   'dsp.room.savedClassic': '經典聲音',
-  'dsp.room.saveFailed': '房間無法儲存：儲存拒絕了。一切都沒有改變。',
+  'dsp.room.saveFailed': '無法儲存房間：儲存空間拒絕寫入。沒有任何變更。',
   'dsp.room.restore': '恢復設定檔',
   'dsp.room.restoreHint': '返回 {name}。您的頭部、耳機和音源選擇將保留。',
   'dsp.room.resetHint':
     '回到最初的「參考」房間，並重設此頁面上的每個選項，包括聆聽者的設定。只有電源開關保持不變。',
   'dsp.room.saveKeepsBoth':
-    '這個名字被佔用了。該房間將儲存為“{name}”，而另一間則保留。',
+    '此名稱已被使用。這個房間將儲存為「{name}」，另一個則保留。',
   'dsp.roomFit.title': '尋找適合您的頭部模型',
   'dsp.roomFit.hint':
     '以兩個頭部模型播放一段短音效，讓聲音依序經過前方、右方、後方與左方。請選擇聽起來更像在身體周圍、而非頭腦內部的那一個。',
@@ -766,11 +765,12 @@ const dsp = {
   'dsp.roomFit.again': '再試一次',
   'dsp.roomFit.cancel': '取消',
   'dsp.master.limit.limiting':
-    '所需的 {requested} dB — {room} dB 峰值空間加上允許的限制。',
-  'dsp.master.limit.maxGain': '需要 {requested} dB — 此階段適用的最大校正。',
-  'dsp.master.limit.gate': '太安靜而無法測量 - 未應用校正。',
+    '需要 {requested} dB — 只套用了 {room} dB 的峰值空間加上允許的限制。',
+  'dsp.master.limit.maxGain':
+    '需要 {requested} dB — 已達此級可套用的最大校正。',
+  'dsp.master.limit.gate': '太安靜，無法測量 — 未套用校正。',
   'dsp.master.limit.noTrack':
-    '沒有要測量的曲目 - 此校正是從整個曲目中讀取的，因此它在庫播放時適用。',
+    '沒有可測量的曲目 — 此校正依據整首曲目得出，因此在播放媒體庫時才會套用。',
   'dsp.master.loudness.momentary': 'M',
   'dsp.master.loudness.shortTerm': 'S',
   'dsp.master.loudness.integrated': 'I',

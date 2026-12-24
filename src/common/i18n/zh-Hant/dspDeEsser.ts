@@ -5,14 +5,14 @@ import type { Dictionary } from '../en';
 const dspDeEsser = {
   'dsp.deEsser.title': '齒音消除器',
   'dsp.deEsser.description':
-    '僅在聲音發聲時調低尖銳的 S、T 和 SH，僅保留鈸和其餘高音。',
+    '只在人聲的尖銳 S、T 和 SH 出現時壓低它們，鈸和其餘高音保持不變。',
   'dsp.deEsser.isolate': '隔離',
-  'dsp.deEsser.isolateHint': '只聽聽 齒音消除器 帶來的好處。',
+  'dsp.deEsser.isolateHint': '只聽齒音消除器去除的部分。',
   'dsp.deEsser.isolateOn':
-    '只播放 齒音消除器 帶走的內容。如果你聽到裡面有鈸聲，那就表示花太多了。',
+    '目前只播放齒音消除器去除的部分。如果在其中聽到鈸聲，表示去除得太多了。',
   'dsp.deEsser.group.find': '尋找',
   'dsp.deEsser.group.findHint':
-    '靈敏度是根據歌曲本身的水平來衡量的，因此安靜的曲目和響亮的曲目都會被同等對待。',
+    '靈敏度是根據歌曲本身的電平來衡量的，因此安靜的曲目和響亮的曲目都會被同等對待。',
   'dsp.deEsser.group.reduce': '減少',
   'dsp.deEsser.group.timing': '時間',
   'dsp.deEsser.group.timingHint':
@@ -32,16 +32,16 @@ const dspDeEsser = {
   'dsp.deEsser.mode.whole': '整個人聲',
   'dsp.deEsser.mode.spectralHint': '僅調低 S 的組成頻率，並在其移動時跟隨它。',
   'dsp.deEsser.mode.trebleHint':
-    '像大多數 齒音消除器 一樣，調低 S 以上的所有內容。更堅定，更暗淡一些。',
+    '和大多數齒音消除器一樣，壓低 S 以上的所有聲音。效果更明確，但會稍微暗淡一些。',
   'dsp.deEsser.mode.wholeHint':
-    '降低每個 S 的整個聲音，包括其下的所有內容，以便它可以泵動。僅適用於單獨錄製的聲音。',
+    '每次出現 S 時都會壓低整個聲音，包括其下的所有內容，因此音量可能忽大忽小。僅適用於單獨錄製的人聲。',
   'dsp.deEsser.where.label': '立體聲像的哪個部分',
   'dsp.deEsser.where.centre': '中心',
   'dsp.deEsser.where.all': '全部',
   'dsp.deEsser.where.centreHint':
-    '人聲位於中間，踩鈸通常位於兩側，因此它在中間聆聽和剪下。',
+    '人聲位於中間，踩鈸通常在兩側，因此只在中間聆聽並衰減。',
   'dsp.deEsser.where.allHint':
-    '聆聽整個立體聲畫面。用於單聲道唱片、演講和現場錄音。',
+    '聆聽整個立體聲像。適用於單聲道唱片、語音和現場錄音。',
   'dsp.deEsser.graph.s': '齒音位於',
   'dsp.deEsser.graph.cut': '衰減',
   'dsp.deEsser.graph.isolate': '僅被去除的部分',
@@ -51,7 +51,7 @@ const dspDeEsser = {
   'dsp.deEsser.graph.notVoice': '非人聲',
   'dsp.deEsser.graph.threshold': '起作用處',
   'dsp.deEsser.engineOld':
-    '這裡安裝的 FluidEQ 引擎比 齒音消除器 舊，所以這個階段還沒聽過。機架的其餘部分像以前一樣播放。',
+    '這裡安裝的 FluidEQ 引擎比齒音消除器舊，因此還聽不到這一級。機架的其餘部分照常播放。',
   'dsp.deEsser.upTo': '高達 {db}',
   'dsp.deEsser.lens.trebleNow': '目前高音',
   'dsp.deEsser.lens.underVoice': '比人聲低 {db}',
