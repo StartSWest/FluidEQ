@@ -171,6 +171,7 @@ export const LATENCY_STAGES = [
   'leveler',
   'restoration',
   'deEsser',
+  'dialogue',
   'exciter',
   'bassForge',
   'linearEq',

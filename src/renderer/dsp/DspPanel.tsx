@@ -155,7 +155,7 @@ const DspPanel = ({
   const allChannels = settings.surround.allChannels || room.enabled;
   const listened = useListenedOutput(isSystemWide, 'editor');
   const roomLive = useDspPageRoomLive(listened, settings);
-  const delay = useListenedDelay(listened);
+  const delay = useListenedDelay(listened, 'editor');
   /**
    * The rate the filters will actually run at, from the engine.
    *

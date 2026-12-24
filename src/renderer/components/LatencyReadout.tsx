@@ -23,6 +23,7 @@ export const STAGE_NAMES: Record<TLatencyStage, TranslationKey> = {
   // Its look-ahead, while it is on: a stage switched off is out of the
   // chain and holds nothing back.
   deEsser: 'dsp.deEsser.title',
+  dialogue: 'dsp.dialogue.title',
   exciter: 'dsp.exciter.title',
   bassForge: 'dsp.bassForge.title',
   linearEq: 'dsp.eq.title',
