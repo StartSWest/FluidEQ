@@ -13,6 +13,7 @@ import { pageFit, type IDeviceFit, type IDeviceRoom } from './deviceFit';
 import { startDevice, type IDeviceClient } from './deviceClient';
 import type { IDeviceDesk } from './deviceDesk';
 import DeviceDrags from './DeviceDrags';
+import DeviceFrame from './DeviceFrame';
 import type {
   IDeviceNeeds,
   IDevicePiece,
@@ -214,6 +215,9 @@ const DeviceBoard = ({
   }, [desk, isOn, needs, hasRoom, win, words, piece, sizeKey]);
 
   const width = plan && hasRoom ? fit.width(room, plan) : 0;
+  // A page's edge; the column, the wave and the EQ's sliders stand in the
+  // window's own.
+  const frame = fit.from === 'page' ? piece.frame : undefined;
   useEffect(() => {
     if (!plan || width < 1) {
       return;
@@ -274,11 +278,13 @@ const DeviceBoard = ({
               width,
               aspectRatio: `${plan.width} / ${plan.height}`,
               '--hand-unit': `${width / plan.width}px`,
+              '--frame-corner': frame?.rimRadius ?? 0,
             } as React.CSSProperties)
           : undefined
       }
     >
       <div ref={host} className="device-picture" />
+      {frame && plan && <DeviceFrame frame={frame} plan={plan} />}
       <div ref={desk.setLayer} className="device-hands" />
       <DeviceDrags desk={desk} plan={plan} client={client} width={width} />
     </div>

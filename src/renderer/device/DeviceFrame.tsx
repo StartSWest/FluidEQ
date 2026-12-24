@@ -1,0 +1,67 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+import type { ILookFrame } from '../../common/lookFrame';
+import type { IDevicePlan } from './devicePiece';
+
+interface IBox {
+  inset: number;
+  radius: number;
+}
+
+/** A box with round corners, drawn clockwise from its top left. */
+const roundBox = (
+  { width, height }: Pick<IDevicePlan, 'width' | 'height'>,
+  { inset, radius }: IBox,
+): string => {
+  const across = width - 2 * inset - 2 * radius;
+  const down = height - 2 * inset - 2 * radius;
+  const turn = `a${radius} ${radius} 0 0 1`;
+  return [
+    `M${inset + radius} ${inset}`,
+    `h${across}${turn} ${radius} ${radius}`,
+    `v${down}${turn} ${-radius} ${radius}`,
+    `h${-across}${turn} ${-radius} ${-radius}`,
+    `v${-down}${turn} ${radius} ${-radius}z`,
+  ].join('');
+};
+
+/** The theme's edge over a page's drawing (`common/lookFrame.ts`). */
+const DeviceFrame = ({
+  frame,
+  plan,
+}: {
+  frame: ILookFrame;
+  plan: IDevicePlan;
+}) => {
+  const { rim, rimRadius, inset, line, width, radius } = frame;
+  // A stroke is drawn on both sides of its path: the path is its middle.
+  const middle = {
+    inset: inset + width / 2,
+    radius: Math.max(0, radius - width / 2),
+  };
+  return (
+    <svg
+      className="device-frame"
+      viewBox={`0 0 ${plan.width} ${plan.height}`}
+      aria-hidden="true"
+    >
+      <path
+        d={`${roundBox(plan, { inset: 0, radius: rimRadius })}${roundBox(plan, middle)}`}
+        fill={rim}
+        fillRule="evenodd"
+      />
+      <path
+        d={roundBox(plan, middle)}
+        fill="none"
+        stroke={line}
+        strokeWidth={width}
+      />
+    </svg>
+  );
+};
+
+export default DeviceFrame;

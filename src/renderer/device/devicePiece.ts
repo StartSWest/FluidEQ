@@ -5,6 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import type { ILookDevice } from '../../common/lookDevice';
+import type { ILookFrame } from '../../common/lookFrame';
 
 /**
  * A THEME'S DEVICE FOR ONE PAGE (Ivan, 2026-12-22: "I want each theme to be a
@@ -113,8 +114,11 @@ export interface IDeviceNeeds {
   readings: readonly string[];
 }
 
-/** A piece as it arrives: its code, and its pictures by name. */
-export type IDevicePiece = ILookDevice;
+/** A piece as the page plays it: its code, its pictures by name, its edge. */
+export interface IDevicePiece extends Omit<ILookDevice, 'frame'> {
+  /** The theme's edge for this page; it has none of its own. */
+  frame?: ILookFrame;
+}
 
 /* What crosses between the page, the player and the design. */
 

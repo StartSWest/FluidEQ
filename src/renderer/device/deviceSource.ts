@@ -4,6 +4,7 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
+import { readLookFrame } from '../../common/lookFrame';
 import type { ILookPack } from '../../common/lookPack';
 import {
   expectWornDevices,
@@ -52,7 +53,7 @@ export const wearDevicesOf = async (
       if (!read) {
         throw new Error(`${id} has no file for ${piece}`);
       }
-      return read;
+      return { ...read, frame: readLookFrame(read.frame, piece) };
     },
   });
 };

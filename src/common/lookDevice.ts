@@ -13,4 +13,6 @@ export interface ILookDevice {
   code: string;
   /** By file name, as the script names them after `parts/`. */
   pictures: Readonly<Record<string, ArrayBuffer>>;
+  /** The theme's `frame.json` as it was read (`lookFrame.ts`). */
+  frame?: unknown;
 }

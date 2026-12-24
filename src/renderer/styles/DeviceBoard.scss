@@ -41,6 +41,27 @@
   inset: 0;
 }
 
+/*
+ * The theme's edge over the drawing (`DeviceFrame.tsx`), whose corners are cut
+ * to it. It comes with the drawing, never before it.
+ */
+.device-picture {
+  overflow: hidden;
+  border-radius: calc(var(--frame-corner, 0) * var(--hand-unit, 0px));
+}
+
+.device-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+
+  .device-picture:not(.is-shown) + & {
+    visibility: hidden;
+  }
+}
+
 /* The device arrives whole: every picture in, the first frame painted. */
 .device-canvas {
   position: absolute;
