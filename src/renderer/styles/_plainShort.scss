@@ -82,10 +82,20 @@ $rows: ':is(#dsp-de-esser .dsp-de-esser-controls, #dsp-exciter .dsp-exciter-glob
   }
 
   // The Equaliser's six choices on one line: 733px of them and five gaps in
-  // the 792px its head has, which the head's own 18px margins did not leave.
-  #{$card}#dsp-eq > .dsp-card-header > .dsp-eq-settings {
+  // the 792px its head has, which the head's own 18px margins did not leave;
+  // in German 767px of them, which a pixel off each side of a key does.
+  #{$card}#dsp-eq > .dsp-card-header > .dsp-eq-settings.dsp-eq-settings {
     column-gap: 6px;
-    padding-inline: 10px;
+    padding-inline: 8px;
+
+    .segmented__option.segmented__option {
+      padding-inline: 3px;
+    }
+  }
+
+  // Headset correction says what it is twice, in its head and over its list.
+  #{$page} .autoeq-panel__intro > :not(.autoeq-update) {
+    display: none;
   }
 
   #{$page} .dsp-eq-bottom.dsp-eq-bottom {
@@ -366,10 +376,6 @@ $rows: ':is(#dsp-de-esser .dsp-de-esser-controls, #dsp-exciter .dsp-exciter-glob
 
   #{$card}#dsp-headset .autoeq-panel.autoeq-panel {
     gap: 12px;
-
-    > .autoeq-panel__intro p:not(.eyebrow) {
-      display: none;
-    }
 
     .my-curves__empty {
       padding-block: 14px;
