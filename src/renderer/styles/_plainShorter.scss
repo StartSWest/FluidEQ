@@ -1,0 +1,236 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.
+*/
+
+@use 'plainScope' as *;
+
+// The rack's own room alone, as in `_plainShort.scss`, whose step under 620px
+// this one stands on: it is read after it and only takes more away.
+$page: '#{$plain} .dsp-studio .dsp-stage';
+$card: '#{$page} > .dsp-card';
+$bands: '#{$page} .dsp-room-page > .dsp-room-bands';
+
+// UNDER 461px: the pane of a 1707 by 928 window (4K at 225 %, 2K at 150 %) has
+// 426px, and six pages still ran past it: the Exciter by 45px, the Equaliser
+// and the Room by 36, Headset correction 23, the Curve 22, the Normalizer 7.
+// What gives is air and pictures, never a control or its name.
+//
+// 461 and not 456: a window 768px high (1024 and 1366 wide) leaves its pane
+// 456px, one more than the step began at, and there the longer languages ran
+// past the foot by what this step takes away: in Russian the Normalizer by
+// 6px, Denoise 15 and the Equaliser 47, in Japanese the Equaliser 18, in
+// German, Spanish, French and Portuguese Denoise 2.
+@container stage-pane (max-height: 460px) {
+  #{$card}#dsp-normalizer
+    .dsp-normalizer-dashboard.dsp-normalizer-dashboard
+    > section {
+    padding-block: 9px;
+  }
+
+  #{$card}#dsp-normalizer
+    > .dsp-card-body.dsp-card-body
+    > .dsp-normalizer-live {
+    padding-block: 7px 8px;
+
+    > .dsp-band-head {
+      min-height: 22px;
+    }
+
+    > .dsp-normalizer-meter {
+      padding-block: 5px 6px;
+    }
+  }
+
+  // The drawing keeps 46px of plot, over its names and its four readings.
+  #{$card}#dsp-denoise > .dsp-card-body.dsp-card-body {
+    gap: 5px;
+
+    > .dsp-denoise-graph.dsp-denoise-graph {
+      min-height: 84px;
+      flex-basis: 84px;
+    }
+
+    > .dsp-normalizer-stats {
+      padding-block: 4px;
+    }
+
+    > .dsp-denoise-modules {
+      gap: 5px;
+
+      // 3px and not 5: in Russian a name of two words ("Максимальная длина")
+      // makes its row of panes 12px taller, and the page ran 6px past the foot.
+      > .dsp-band {
+        padding-block: 3px;
+        row-gap: 1px;
+      }
+    }
+  }
+
+  #{$card}#dsp-headset .autoeq-panel.autoeq-panel {
+    gap: 12px;
+
+    .my-curves__empty {
+      padding-block: 14px;
+    }
+  }
+
+  #{$card}#dsp-curve > .dsp-curve > .dsp-curve-plot.dsp-curve-plot {
+    min-height: 126px;
+    flex-basis: 126px;
+  }
+
+  // The Equaliser's six choices are 867px in Russian, of the 780 a window
+  // 1024px wide has for them, and take two lines: the two lines closer and the
+  // drawing 8px lower are the 8px the page still ran past the foot by.
+  #{$page}:has(> #dsp-eq) .dsp-eq-plot.dsp-eq-plot.dsp-eq-plot.dsp-eq-plot {
+    min-height: 84px;
+    flex-basis: 84px;
+  }
+
+  #{$card}#dsp-eq {
+    > .dsp-card-header > .dsp-eq-settings {
+      padding-bottom: 3px;
+    }
+
+    > .dsp-card-header > .dsp-eq-settings.dsp-eq-settings.dsp-eq-settings {
+      row-gap: 2px;
+    }
+
+    > .dsp-card-body.dsp-card-body {
+      padding-block: 3px 4px;
+
+      > .dsp-eq {
+        gap: 5px;
+      }
+    }
+
+    .dsp-eq-picker {
+      padding-block: 1px;
+    }
+
+    .dsp-eq-bottom.dsp-eq-bottom {
+      padding-top: 5px;
+    }
+  }
+
+  // Dialogue in Japanese: its legend's glyphs stand 3px taller.
+  #{$card}#dsp-dialogue > .dsp-card-body.dsp-card-body {
+    padding-block: 4px 5px;
+  }
+
+  // The Room: a speaker's name and its two keys on one line, which made the
+  // first of three rows 34px taller than the others whether one was picked or
+  // not, and the drawing, as tall as it is wide, no taller than those rows.
+  #{$bands} .dsp-room-pane__head > .dsp-import__spacer {
+    flex: 1 1 0;
+  }
+
+  #{$card}#dsp-room > .dsp-card-body.dsp-card-body {
+    padding-block: 3px 4px;
+  }
+
+  // The head's own pane holds a name, three sizes and a key, one under the
+  // other. Where the sizes take two lines ("Маленькая Средняя", "Большая") or
+  // the key does ("Empezar la prueba de escucha") it was 134px, 30 more than
+  // the two beside it under the plan, and the page ran 15px past the foot in
+  // Russian and 30 in Spanish: the air between its three is what it gives.
+  #{$bands} > .dsp-room-fit > .dsp-band.dsp-band.dsp-band {
+    row-gap: 4px;
+
+    > .dsp-band-head.dsp-band-head.dsp-band-head {
+      min-height: 20px;
+    }
+
+    .button.button.button {
+      min-height: 28px;
+      padding-block: 4px;
+    }
+  }
+
+  // The Room's keys in the size of a dial's name: the head's three sizes
+  // ("Pequeña Mediana Grande") are then one line of the 164px its pane has
+  // under the plan, where two lines of them made the strip 28px taller.
+  #{$bands} .segmented > .segmented__option.segmented__option {
+    padding-inline: 3px;
+    font-size: 11px;
+  }
+
+  #{$card}#dsp-room .dsp-room-picture .dsp-room-svg {
+    width: min(100%, 100cqb - 152px);
+    justify-self: center;
+  }
+
+  @container dsp-card (min-width: 890px) {
+    // The plan is lower here (152px for what stands around it and not 96,
+    // above), and its column as much narrower: 256px of it and not 338 under
+    // a pane of 456px, where a pane was 281px wide and a speaker's two keys
+    // ("Без звука", "Соло") stood under its name for want of 6px.
+    #{$page} .dsp-room-page.dsp-room-page {
+      grid-template-columns:
+        minmax(min(38%, 100cqb - 200px), 1fr)
+        repeat(2, minmax(264px, 384px));
+      row-gap: 4px;
+    }
+
+    #{$card}#dsp-dynamics
+      .dsp-dynamics-curves:not(.is-narrow)
+      .dsp-dynamics-band__plot {
+      width: min(100%, max(140px, 100cqb - 262px));
+    }
+
+    // A name that is one long word (Japanese "サチュレーション", 80px, in the
+    // Equaliser's 70px places; "フォーカス" in the Exciter's pair) broke in two
+    // and made its row 11 to 12px taller: 17px past the foot in the Equaliser,
+    // 6 in the Exciter. A wide card has the room for the whole word.
+    #{$card}#dsp-eq
+      :is(
+        .dsp-eq-bottom,
+        .dsp-eq-strip,
+        .dsp-eq-global-row,
+        .dsp-eq-strip-dials,
+        .dsp-eq-global-controls,
+        .dsp-eq-band-drive
+      ) {
+      --place: 86px;
+    }
+
+    #{$card}
+      :is(.dsp-exciter-global-row, .dsp-dialogue-parts)
+      .labelled-knob
+      .labelled-knob__label.labelled-knob__label.labelled-knob__label {
+      overflow-wrap: normal;
+      white-space: nowrap;
+    }
+
+    // The Exciter's two choices on its name's own line, where a wide card has
+    // the room for them; where a language has longer words they go under it.
+    #{$card}#dsp-exciter > .dsp-card-header.dsp-card-header {
+      padding-block: 3px;
+
+      > :is(.dsp-card-title, .dsp-eq-bar) {
+        flex: 0 0 auto;
+      }
+
+      > .dsp-eq-settings {
+        width: auto;
+        flex: 1 1 auto;
+        order: 0;
+        padding: 0;
+      }
+    }
+  }
+}

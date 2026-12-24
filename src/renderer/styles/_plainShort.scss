@@ -46,6 +46,34 @@ $graph: '#{$page}:has(> :is(#dsp-eq, #dsp-exciter, #dsp-de-esser)) .dsp-eq-plot.
 $bands: '#{$page} .dsp-room-page > .dsp-room-bands';
 $paned: '#{$bands} :is(.dsp-room-quick, .dsp-room-tune > .dsp-band).dsp-band.dsp-band';
 $rows: ':is(#dsp-de-esser .dsp-de-esser-controls, #dsp-exciter .dsp-exciter-global-row)';
+// The pane that holds a switch of its own under its name (the Room's
+// character, "Keep positions").
+$kept: '#{$bands} > .dsp-room-tune > .dsp-band.dsp-band.dsp-band:has(> .dsp-room-check)';
+
+// The Exciter's five dials of a band in one line, each as wide as its own
+// name. The first is never narrower than 50px: "7700 Hz" under it is 64px
+// wide, and under a dial of 44 it stood 2px past the band's edge.
+@mixin five-in-a-line {
+  > .dsp-card#dsp-exciter
+    .dsp-exciter-band-row
+    > .dsp-band
+    > .dsp-band-dials.dsp-band-dials.dsp-band-dials {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    column-gap: 3px;
+
+    > .labelled-knob.labelled-knob.labelled-knob.labelled-knob.labelled-knob {
+      width: auto;
+      min-width: 0;
+      max-width: none;
+      flex: 0 0 auto;
+
+      &:first-child {
+        min-width: 50px;
+      }
+    }
+  }
+}
 
 @container stage-pane (max-height: 620px) {
   #{$card} > .dsp-card-header.dsp-card-header {
@@ -273,9 +301,83 @@ $rows: ':is(#dsp-de-esser .dsp-de-esser-controls, #dsp-exciter .dsp-exciter-glob
     padding-block: 6px 4px;
   }
 
+  // Its five in one line in the other languages too, from the width their
+  // names ask for with 3px between them: 264px in Portuguese ("Freq. Alcance
+  // Intensidade Quantidade Textura"), the longest of ten, and 285px in Russian
+  // ("Частота Охват Интенсивность Количество Текстура"). Under 330px of band
+  // they are three over two (`_plainGroups.scss`), which made the page 88px
+  // taller: what it ran past the foot of a 1366 by 768 window by. In a
+  // narrower band they stay three over two and the page scrolls (a band of a
+  // 1024px window has 231px; in Russian one of a 1366px window, 275): left to
+  // wrap by themselves they stood four over one, and in one line their names
+  // stood on each other.
+  @container exciter-band (min-width: 266px) and (max-width: 330px) {
+    #{$page}:not(:lang(en)):not(:lang(ru)) {
+      @include five-in-a-line;
+    }
+  }
+
+  @container exciter-band (min-width: 287px) and (max-width: 330px) {
+    #{$page}:lang(ru) {
+      @include five-in-a-line;
+    }
+  }
+
   @container dsp-card (min-width: 890px) {
+    // The plan is a square no taller than the page (the pane less the 53px
+    // over the page and the 96 of the plan's own captions), so a column wider
+    // than that is room its two panes can use.
     #{$page} .dsp-room-page.dsp-room-page {
+      grid-template-columns:
+        minmax(min(38%, 100cqb - 149px), 1fr)
+        repeat(2, minmax(264px, 384px));
       row-gap: 6px;
+    }
+
+    // The Room's character: its switch on its name's own line and not on one
+    // under it, which made its row 33px taller than the two others and the
+    // page run 31px past the foot of a 1707 by 928 window in every language
+    // (65 in Russian, with the speaker's keys under its name). The pane is a
+    // line that wraps: where a language has no room for both, the switch goes
+    // under the name as it stood. Its dials are one line under them, each as
+    // wide as its name until the pane is full and then giving way together, so
+    // that a long name takes its two lines (`_plainRoom.scss`: "Longueur de
+    // la traîne") and none stands past the pane, as two did by 8px in French.
+    #{$kept} {
+      display: flex;
+      flex-flow: row wrap;
+      align-content: flex-start;
+      align-items: center;
+      justify-content: flex-start;
+      column-gap: 6px;
+
+      > .dsp-band-head.dsp-band-head {
+        flex: 1 1 auto;
+      }
+
+      > .dsp-room-check {
+        flex: 0 0 auto;
+        order: 1;
+        margin-bottom: 2px;
+        border-top: 0;
+        padding-top: 0;
+      }
+
+      > .dsp-band-dials {
+        display: flex;
+        min-width: 0;
+        flex: 0 0 100%;
+        flex-wrap: nowrap;
+        align-items: flex-start;
+        justify-content: flex-start;
+        order: 2;
+        column-gap: 6px;
+
+        > .labelled-knob.labelled-knob.labelled-knob {
+          min-width: var(--room-dial);
+          flex: 0 1 auto;
+        }
+      }
     }
 
     // A pane's choice (its keys, its button) beside its dials and not over
@@ -337,185 +439,6 @@ $rows: ':is(#dsp-de-esser .dsp-de-esser-controls, #dsp-exciter .dsp-exciter-glob
       .dsp-dynamics-curves:not(.is-narrow)
       .dsp-dynamics-band__plot {
       width: min(100%, max(150px, 100cqb - 250px));
-    }
-  }
-}
-
-// UNDER 456px: the pane of a 1707 by 928 window (4K at 225 %, 2K at 150 %) has
-// 426px, and six pages still ran past it: the Exciter by 45px, the Equaliser
-// and the Room by 36, Headset correction 23, the Curve 22, the Normalizer 7.
-// What gives is air and pictures, never a control or its name.
-@container stage-pane (max-height: 455px) {
-  #{$card}#dsp-normalizer
-    .dsp-normalizer-dashboard.dsp-normalizer-dashboard
-    > section {
-    padding-block: 9px;
-  }
-
-  #{$card}#dsp-normalizer
-    > .dsp-card-body.dsp-card-body
-    > .dsp-normalizer-live {
-    padding-block: 7px 8px;
-
-    > .dsp-band-head {
-      min-height: 22px;
-    }
-
-    > .dsp-normalizer-meter {
-      padding-block: 5px 6px;
-    }
-  }
-
-  // The drawing keeps 46px of plot, over its names and its four readings.
-  #{$card}#dsp-denoise > .dsp-card-body.dsp-card-body {
-    gap: 5px;
-
-    > .dsp-denoise-graph.dsp-denoise-graph {
-      min-height: 84px;
-      flex-basis: 84px;
-    }
-
-    > .dsp-normalizer-stats {
-      padding-block: 4px;
-    }
-
-    > .dsp-denoise-modules {
-      gap: 5px;
-
-      // 3px and not 5: in Russian a name of two words ("Максимальная длина")
-      // makes its row of panes 12px taller, and the page ran 6px past the foot.
-      > .dsp-band {
-        padding-block: 3px;
-        row-gap: 1px;
-      }
-    }
-  }
-
-  #{$card}#dsp-headset .autoeq-panel.autoeq-panel {
-    gap: 12px;
-
-    .my-curves__empty {
-      padding-block: 14px;
-    }
-  }
-
-  #{$card}#dsp-curve > .dsp-curve > .dsp-curve-plot.dsp-curve-plot {
-    min-height: 126px;
-    flex-basis: 126px;
-  }
-
-  #{$card}#dsp-eq {
-    > .dsp-card-header > .dsp-eq-settings {
-      padding-bottom: 3px;
-    }
-
-    > .dsp-card-body.dsp-card-body {
-      padding-block: 3px 4px;
-
-      > .dsp-eq {
-        gap: 5px;
-      }
-    }
-
-    .dsp-eq-picker {
-      padding-block: 1px;
-    }
-
-    .dsp-eq-bottom.dsp-eq-bottom {
-      padding-top: 5px;
-    }
-  }
-
-  // Dialogue in Japanese: its legend's glyphs stand 3px taller.
-  #{$card}#dsp-dialogue > .dsp-card-body.dsp-card-body {
-    padding-block: 4px 5px;
-  }
-
-  // The Room: a speaker's name and its two keys on one line, which made the
-  // first of three rows 34px taller than the others whether one was picked or
-  // not, and the drawing, as tall as it is wide, no taller than those rows.
-  #{$bands} .dsp-room-pane__head > .dsp-import__spacer {
-    flex: 1 1 0;
-  }
-
-  #{$card}#dsp-room > .dsp-card-body.dsp-card-body {
-    padding-block: 3px 4px;
-  }
-
-  #{$card}#dsp-room .dsp-room-picture .dsp-room-svg {
-    width: min(100%, 100cqb - 152px);
-    justify-self: center;
-  }
-
-  @container dsp-card (min-width: 890px) {
-    #{$page} .dsp-room-page.dsp-room-page {
-      row-gap: 4px;
-    }
-
-    // Five names in a line, each as wide as its own word: the longest of the
-    // twelve languages ("Частота Охват Интенсивность Количество Текстура")
-    // is 279px of the 291 a band has here. Three over two made the page 97px
-    // taller (`_plainGroups.scss` sets that for a narrower band).
-    #{$card}#dsp-exciter
-      .dsp-exciter-band-row
-      > .dsp-band
-      > .dsp-band-dials.dsp-band-dials {
-      flex-wrap: nowrap;
-      justify-content: space-between;
-
-      > .labelled-knob.labelled-knob.labelled-knob.labelled-knob {
-        width: auto;
-        min-width: min-content;
-        max-width: none;
-        flex: 0 1 auto;
-      }
-    }
-
-    #{$card}#dsp-dynamics
-      .dsp-dynamics-curves:not(.is-narrow)
-      .dsp-dynamics-band__plot {
-      width: min(100%, max(140px, 100cqb - 262px));
-    }
-
-    // A name that is one long word (Japanese "サチュレーション", 80px, in the
-    // Equaliser's 70px places; "フォーカス" in the Exciter's pair) broke in two
-    // and made its row 11 to 12px taller: 17px past the foot in the Equaliser,
-    // 6 in the Exciter. A wide card has the room for the whole word.
-    #{$card}#dsp-eq
-      :is(
-        .dsp-eq-bottom,
-        .dsp-eq-strip,
-        .dsp-eq-global-row,
-        .dsp-eq-strip-dials,
-        .dsp-eq-global-controls,
-        .dsp-eq-band-drive
-      ) {
-      --place: 86px;
-    }
-
-    #{$card}
-      :is(.dsp-exciter-global-row, .dsp-dialogue-parts)
-      .labelled-knob
-      .labelled-knob__label.labelled-knob__label.labelled-knob__label {
-      overflow-wrap: normal;
-      white-space: nowrap;
-    }
-
-    // The Exciter's two choices on its name's own line, where a wide card has
-    // the room for them; where a language has longer words they go under it.
-    #{$card}#dsp-exciter > .dsp-card-header.dsp-card-header {
-      padding-block: 3px;
-
-      > :is(.dsp-card-title, .dsp-eq-bar) {
-        flex: 0 0 auto;
-      }
-
-      > .dsp-eq-settings {
-        width: auto;
-        flex: 1 1 auto;
-        order: 0;
-        padding: 0;
-      }
     }
   }
 }
