@@ -41,6 +41,8 @@ const tour31 = {
     'The DSP page’s bar stays on one line at every width.',
   'tour.v31.also.meters':
     'The output meter also shows how loud it sounds (RMS), and the Analyzer has a Fine detail switch.',
+  'tour.v31.also.rooms':
+    'The Room plays real rooms: four recorded ones, and any you open from HeSuVi, Impulcifer or WAV files.',
   'tour.v31.also.themes':
     'A theme can hang lights, snow or a star on the window, and dress the pet.',
   'tour.v31.also.assistant':

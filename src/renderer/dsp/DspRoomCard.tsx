@@ -10,6 +10,7 @@ import {
   IRoomPreset,
   resetRoom,
   roomInShape,
+  roomShapeOf,
   roomPresetOf,
   roomPresetSettings,
 } from '../../common/dsp/roomPresets';
@@ -47,6 +48,12 @@ import {
 import { IRoomLive } from './useRoomLive';
 import '../styles/DspRoom.scss';
 import '../styles/LookPicker.scss';
+import { recordedNameOf } from './rooms/ownRoomsStore';
+import { recordedRoomSettings } from './rooms/recordedRoom';
+import DeviceNotice from '../device/DeviceNotice';
+import { requestEngineUpdate } from '../utils/engineUpdateRequest';
+import { useKnownAudioEngineStatus } from '../utils/useAudioEngineStatus';
+import { enginePlaysRecordedRooms } from '../../common/dsp/engineLine';
 
 /** The room's own picture, which a theme's device draws its own way. */
 const OwnPicture = ({ children }: { children: ReactNode }) =>
@@ -60,6 +67,9 @@ interface IDspRoomCardProps {
   /** The stage's power switch, the same edit as the rail's (`dspStageSwitch`). */
   onToggle: () => void;
 }
+
+/** What rests while a recorded room plays, said where the page says things. */
+const RECORDED_NOTE = 'dsp.room.recorded.resting' as const;
 
 /**
  * The Room's page: the rooms in the same picker every other stage has, then
@@ -149,6 +159,16 @@ const DspRoomCard = ({
       ? t(restorePreset.labelKey as TranslationKey)
       : restore?.name;
 
+  // An older engine is sent this Room switched off: it would play another.
+  const engine = useKnownAudioEngineStatus();
+  const isHeard =
+    room.recording === 0 ||
+    engine?.engine !== 'fluid' ||
+    enginePlaysRecordedRooms(engine.fluid?.dllVersion);
+  // Why five controls rest comes before who is fed: it answers the hand.
+  const recordedNote = room.recording === 0 ? undefined : RECORDED_NOTE;
+  const spokenNote = room.enabled ? (recordedNote ?? feed.noteKey) : undefined;
+
   // What the resting pane shows is the front left's, so its note is too.
   const pickedFor = picked ?? 0;
   const pickedIsFed = pickedFor === 'sub' ? feed.subFed : feed.fed[pickedFor];
@@ -190,6 +210,19 @@ const DspRoomCard = ({
             onPatch(roomInShape(room, restore.shape, restore.presetId));
             onCommit();
           }}
+          onRecorded={(key) => {
+            // Its own shape is remembered, so Restore gives it back as it was
+            // recorded after the dials have been at it.
+            const next = recordedRoomSettings(room, key);
+            const own = roomShapeOf(next);
+            rememberRoomSource({
+              presetId: 'custom',
+              name: recordedNameOf(key),
+              shape: own,
+            });
+            onPatch(next);
+            onCommit();
+          }}
           onReset={() => {
             forgetRoomSource();
             onPatch(resetRoom(room));
@@ -204,6 +237,22 @@ const DspRoomCard = ({
         />
       }
     >
+      {isHeard ? undefined : (
+        <DeviceNotice>
+          <div className="dsp-footsteps-engine">
+            <p>{t('dsp.room.recorded.engineOld')}</p>
+            {engine?.fluidUpdateReady === true ? (
+              <button
+                type="button"
+                className="button small"
+                onClick={requestEngineUpdate}
+              >
+                {t('engineUpdate.action')}
+              </button>
+            ) : undefined}
+          </div>
+        </DeviceNotice>
+      )}
       <div className="dsp-room-status">
         <p
           className={`dsp-room-source${
@@ -253,15 +302,13 @@ const DspRoomCard = ({
               of a line like it: "it shows and hides and screws with the UI
               shifting it"). */}
           <div className="dsp-kept-line">
-            {ROOM_FEED_NOTES.map((note) => (
+            {[...ROOM_FEED_NOTES, RECORDED_NOTE].map((note) => (
               <p key={note} className="dsp-room-note" aria-hidden="true">
                 {t(note)}
               </p>
             ))}
             <p className="dsp-room-note is-said" role="status">
-              {room.enabled && feed.noteKey !== undefined
-                ? t(feed.noteKey)
-                : undefined}
+              {spokenNote === undefined ? undefined : t(spokenNote)}
             </p>
           </div>
         </div>

@@ -25,6 +25,21 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   It needs the FluidEQ Engine update in this version, and Help has a page
   for it.
 
+#### The Room
+
+- **Real rooms, recorded.** The Room can now play a room that exists, as two
+  ears heard it there from every speaker. Four come with FluidEQ: the BBC's
+  Listening Room in Salford, the York Audio Lab, and two control rooms of the
+  WDR in Cologne. **Room library**, at the foot of the Room's list, says who
+  recorded each one and how. Space, Ambience and the tail still shape it,
+  while its size, its walls and the places of its speakers are the
+  recording's. It needs the FluidEQ Engine update in this version.
+- **Your own rooms.** **My rooms** opens what you already have: a file from
+  HeSuVi or Impulcifer, WAV files or a folder of them, or an Equalizer APO
+  config. It shows which speaker is which before you keep it. If it was
+  measured in your own ears, say so, and FluidEQ warns you when a headset
+  correction would be applied twice.
+
 #### Tune with AI
 
 - **A song on YouTube.** Tune with AI answers about a song that is playing

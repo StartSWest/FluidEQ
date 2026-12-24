@@ -51,6 +51,8 @@ const DspRoomTune = ({
   const { t } = useTranslation();
   const isOn = room.enabled;
   const isNew = room.rendererVersion === 2;
+  // A recording brings its own walls; its tail is still the dials' to shape.
+  const isRecorded = room.recording !== 0;
   const hasTail = isNew && room.ambienceMix > 0;
   const bass = {
     name: t('dsp.room.groupBass'),
@@ -111,7 +113,7 @@ const DspRoomTune = ({
             step={0.1}
             unit="m"
             defaultValue={DSP_DEFAULTS.room.sizeM}
-            isDisabled={!canShape}
+            isDisabled={!canShape || isRecorded}
             onChange={(sizeM) => onShape({ sizeM })}
             onCommit={onCommit}
           />
@@ -124,7 +126,7 @@ const DspRoomTune = ({
             step={0.01}
             unit=""
             defaultValue={DSP_DEFAULTS.room.walls}
-            isDisabled={!canShape}
+            isDisabled={!canShape || isRecorded}
             onChange={(walls) => onShape({ walls })}
             onCommit={onCommit}
           />

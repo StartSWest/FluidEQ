@@ -45,6 +45,8 @@ import {
   chainWireLength,
   gameModeOnWire,
   roomHeadOnWire,
+  roomRecordingOnWire,
+  withoutRoomRecording,
 } from '../common/dsp/chainWire';
 import {
   ENGINE_READS_ALL,
@@ -54,6 +56,7 @@ import {
 } from '../common/dsp/engineLine';
 import { scheduleWrite, scheduleWriteOperation } from './asyncWriter';
 import { writeRoomHead, writeLegacyRoomHead } from './roomHead';
+import { writeRoomRecording } from './rooms/recordingFiles';
 import { readEngineHealth } from './engineHealth';
 import {
   IOutputDesigns,
@@ -134,7 +137,8 @@ const writeChainFile = async (
   configDirPath: string,
   filename: string,
   values: number[],
-  writeHead: () => Promise<void>,
+  /** False when the recorded room the rack names is not to be had. */
+  writeHead: () => Promise<boolean>,
   endpoint?: string,
   engineReads?: () => Promise<IEngineReads>,
 ): Promise<void> => {
@@ -148,7 +152,7 @@ const writeChainFile = async (
       if (pendingWrites.get(filePath) !== request) {
         return;
       }
-      const [, health, wire] = await Promise.all([
+      const [isRoomThere, health, wire] = await Promise.all([
         writeHead(),
         gameModeOnWire(snapshot)
           ? readEngineHealth(path.dirname(configDirPath))
@@ -172,7 +176,13 @@ const writeChainFile = async (
         ) ?? false;
       await scheduleWrite(
         filePath,
-        formatSystemDspChain(lineForEngine(snapshot, wire), acceptsGameWord),
+        formatSystemDspChain(
+          lineForEngine(
+            isRoomThere ? snapshot : withoutRoomRecording(snapshot),
+            wire,
+          ),
+          acceptsGameWord,
+        ),
       );
     });
   } finally {
@@ -200,18 +210,21 @@ export const writeSystemDspChain = async (
     throw new TypeError('The DSP rack needs a valid output GUID');
   }
   const head = roomHeadOnWire(values);
+  const recording = roomRecordingOnWire(values);
   const snapshot = designs ? outputDesignsOf(designs) : undefined;
   await writeChainFile(
     configDirPath,
     filename,
     values,
     async () => {
-      await Promise.all([
+      const [isRoomThere] = await Promise.all([
+        writeRoomRecording(configDirPath, recording, guid),
         writeRoomHead(configDirPath, head, guid),
         snapshot
           ? writeOutputDesigns(configDirPath, guid, snapshot)
           : Promise.resolve(),
       ]);
+      return isRoomThere;
     },
     guid,
     engineReads,
@@ -233,7 +246,13 @@ export const writeLegacySystemDspChain = async (
     );
   }
   const head = roomHeadOnWire(values);
-  await writeChainFile(configDirPath, FLUID_ENGINE_DSP_FILENAME, values, () =>
-    writeLegacyRoomHead(configDirPath, head),
+  await writeChainFile(
+    configDirPath,
+    FLUID_ENGINE_DSP_FILENAME,
+    values,
+    async () => {
+      await writeLegacyRoomHead(configDirPath, head);
+      return true;
+    },
   );
 };

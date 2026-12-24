@@ -57,6 +57,7 @@ import dspFootsteps from './dspFootsteps';
 import dspDynamics from './dspDynamics';
 import dspKnobEq from './dspKnobEq';
 import dspDialogue from './dspDialogue';
+import dspRecordedRooms from './dspRecordedRooms';
 import dspStageSave from './dspStageSave';
 import ownPresets from './ownPresets';
 import presetShare from './presetShare';
@@ -143,6 +144,7 @@ const en = {
   ...dspDynamics,
   ...dspKnobEq,
   ...dspDialogue,
+  ...dspRecordedRooms,
   ...dspStageSave,
   ...ownPresets,
   ...presetShare,

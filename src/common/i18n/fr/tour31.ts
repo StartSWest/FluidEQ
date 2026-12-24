@@ -40,6 +40,8 @@ const tour31 = {
     'La barre de la page DSP tient sur une ligne à toutes les largeurs.',
   'tour.v31.also.meters':
     'Le vumètre de sortie montre aussi à quel point le son est fort (RMS), et l’Analyseur a un réglage Détail fin.',
+  'tour.v31.also.rooms':
+    'La Salle joue de vraies salles : quatre enregistrées, et celles que vous ouvrez depuis HeSuVi, Impulcifer ou des fichiers WAV.',
   'tour.v31.also.themes':
     'Un thème peut accrocher des lumières, de la neige ou une étoile à la fenêtre, et habiller la mascotte.',
   'tour.v31.also.assistant':

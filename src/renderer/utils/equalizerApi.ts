@@ -18,6 +18,11 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 import type { TImportEars } from 'common/bandEars';
+import type {
+  IOwnRoom,
+  TRoomPickAnswer,
+  TRoomPickKind,
+} from 'common/dsp/roomImport';
 import type { IMyCurve } from 'common/myCurves';
 import type { IUserDspPreset } from 'common/userPresetsFile';
 import ChannelEnum from 'common/channels';
@@ -384,6 +389,44 @@ export const exportCurveFolder = (
   const channel = ChannelEnum.EXPORT_CURVE_FOLDER;
   return sendRequest(channel, [files], simpleResponseHandler<boolean>());
 };
+
+/** The recorded rooms the listener brought (`main/ipc/ownRooms.ts`). */
+export const readOwnRooms = (): Promise<IOwnRoom[]> =>
+  sendRequest(
+    ChannelEnum.GET_OWN_ROOMS,
+    [],
+    simpleResponseHandler<IOwnRoom[]>(),
+  );
+
+/**
+ * Main's own file dialog, and what it understood of the pick. No time limit:
+ * somebody looking for a folder takes as long as they take.
+ */
+export const pickOwnRoom = (kind: TRoomPickKind): Promise<TRoomPickAnswer> =>
+  sendRequest(
+    ChannelEnum.PICK_OWN_ROOM,
+    [kind],
+    simpleResponseHandler<TRoomPickAnswer>(),
+  );
+
+/** Keep the room `token` names; rejects when it is no longer the open one. */
+export const keepOwnRoom = (
+  token: number,
+  name: string,
+  ownEars: boolean,
+): Promise<IOwnRoom> =>
+  sendRequest(
+    ChannelEnum.KEEP_OWN_ROOM,
+    [token, name, ownEars],
+    simpleResponseHandler<IOwnRoom>(),
+  );
+
+export const removeOwnRoom = (key: number): Promise<IOwnRoom[]> =>
+  sendRequest(
+    ChannelEnum.REMOVE_OWN_ROOM,
+    [key],
+    simpleResponseHandler<IOwnRoom[]>(),
+  );
 
 /** My curves as main keeps them (`main/ipc/myCurves.ts`). */
 export const readMyCurves = (): Promise<IMyCurve[]> => {

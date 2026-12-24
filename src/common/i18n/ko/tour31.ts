@@ -39,6 +39,8 @@ const tour31 = {
     'DSP 페이지의 막대가 어떤 너비에서도 한 줄로 유지됩니다.',
   'tour.v31.also.meters':
     '출력 미터가 실제로 들리는 크기(RMS)도 보여 주고, 분석기에는 ‘세밀하게’ 스위치가 있습니다.',
+  'tour.v31.also.rooms':
+    '룸에서 실제 방의 소리를 들을 수 있습니다. 녹음된 방 네 곳과, HeSuVi·Impulcifer·WAV 파일에서 연 방입니다.',
   'tour.v31.also.themes':
     '테마로 창에 조명, 눈, 별을 달고 마스코트를 꾸밀 수 있습니다.',
   'tour.v31.also.assistant':

@@ -4,14 +4,13 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { useEffect, useMemo, useRef, useState } from 'react';
-import type { TranslationKey } from '../../common/i18n/en';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { startGraphLoop } from '../dsp/graphLoop';
 import { readDspAnalysisLive } from '../dsp/store';
 import { useTranslation } from '../utils/I18nContext';
 import { pageFit, type IDeviceFit, type IDeviceRoom } from './deviceFit';
 import { startDevice, type IDeviceClient } from './deviceClient';
-import type { IDeviceDesk } from './deviceDesk';
+import { wordsAsked, type IDeviceDesk } from './deviceDesk';
 import DeviceDrags from './DeviceDrags';
 import DeviceFrame from './DeviceFrame';
 import type {
@@ -92,17 +91,11 @@ const DeviceBoard = ({
   const failed = useRef(onFailed);
   failed.current = onFailed;
 
-  const words = useMemo(
-    () =>
-      Object.fromEntries(
-        Object.entries(needs?.words ?? {}).map(([name, key]) => [
-          name,
-          // A piece names the app's own words; one that is no key (a unit)
-          // is said as it stands.
-          key.includes('.') ? t(key as TranslationKey) : key,
-        ]),
-      ),
-    [needs, t],
+  // The desk has what the page says otherwise just now, so they are put
+  // together each time the device is told.
+  const wordsNow = useCallback(
+    () => wordsAsked(needs?.words ?? {}, desk.instead, t),
+    [needs, desk, t],
   );
 
   const stateNow = useRef<() => IDeviceState>(undefined);
@@ -125,7 +118,7 @@ const DeviceBoard = ({
         text === undefined ? [] : [[id, text]],
       ),
     ),
-    w: words,
+    w: wordsNow(),
     was: desk.held.id === undefined ? {} : { [desk.held.id]: desk.held.was },
     size: fit.size(room),
   });
@@ -216,7 +209,7 @@ const DeviceBoard = ({
       cancelAnimationFrame(frame);
       forget();
     };
-  }, [desk, isOn, needs, hasRoom, win, words, piece, sizeKey]);
+  }, [desk, isOn, needs, hasRoom, win, wordsNow, piece, sizeKey]);
 
   // A page's edge; the column, the wave and the EQ's sliders stand in the
   // window's own. It stands round the drawing, and both have to fit.

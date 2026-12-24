@@ -32,6 +32,8 @@ const tour31 = {
   'tour.v31.also.dspBar': '無論視窗多寬，DSP 頁面的工具列都保持在一行。',
   'tour.v31.also.meters':
     '輸出音量表還會顯示聽起來有多大聲（RMS），分析儀也多了「精細顯示」開關。',
+  'tour.v31.also.rooms':
+    '房間能播放真實的房間：四個實錄房間，以及您從 HeSuVi、Impulcifer 或 WAV 檔案開啟的房間。',
   'tour.v31.also.themes':
     '主題可以在視窗上掛彩燈、雪或星星，還能幫吉祥物換裝。',
   'tour.v31.also.assistant':

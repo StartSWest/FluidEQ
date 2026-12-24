@@ -145,9 +145,13 @@ const DspRoomGraph = ({
     return Math.round((Math.atan2(x, -y) * 180) / Math.PI);
   };
 
-  /** Whether this speaker may be moved: the room on, and sound reaching it. */
+  /**
+   * Whether this speaker may be moved: the room on, sound reaching it, and not
+   * a recorded room, whose speakers stand where they stood.
+   */
+  const isRecorded = room.recording !== 0;
   const movable = (which: TRoomPick): which is number =>
-    typeof which === 'number' && !isDisabled && fed[which];
+    typeof which === 'number' && !isDisabled && !isRecorded && fed[which];
 
   const onPointerDown =
     (which: TRoomPick) => (event: ReactPointerEvent<SVGGElement>) => {
@@ -379,7 +383,7 @@ const DspRoomGraph = ({
               <g
                 key={SPEAKER_NAMES[at]}
                 className={`dsp-room-speaker${
-                  !isDisabled && !asleep ? ' can-drag' : ''
+                  !isDisabled && !isRecorded && !asleep ? ' can-drag' : ''
                 }${asleep ? ' is-asleep' : ''}${worked ? ' is-derived' : ''}${
                   muted ? ' is-muted' : ''
                 }${soloed ? ' is-soloed' : ''}${

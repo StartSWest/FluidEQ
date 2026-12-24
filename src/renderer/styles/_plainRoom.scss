@@ -438,6 +438,17 @@ $head: '#{$bands} > .dsp-room-fit > .dsp-band';
     }
   }
 
+  // Four names stand here, and a low window keeps every name on one line
+  // (`plainFit`): German's "Nachklang-Länge" ran 12px into "Nachklang-Ton".
+  // One that has no room goes on to a second line, its dial still in the row.
+  #{$tune}:nth-child(1) .labelled-knob.labelled-knob {
+    align-self: start;
+
+    .labelled-knob__label.labelled-knob__label {
+      white-space: normal;
+    }
+  }
+
   #{$bands} .dsp-band-hint:not(.dsp-room-check *) {
     grid-area: 4 / 1 / auto / -1;
     margin-top: 10px;

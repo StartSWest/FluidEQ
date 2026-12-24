@@ -51,6 +51,10 @@ import {
   ENGINE_OUTPUT_CONFIG_SINCE,
   engineTakesOutputConfig,
 } from 'common/outputConfigFiles';
+import {
+  ENGINE_RECORDED_ROOMS_SINCE,
+  enginePlaysRecordedRooms,
+} from '../../../common/dsp/engineLine';
 
 const ENGINE_RC = path.join(
   __dirname,
@@ -231,6 +235,14 @@ describe('the engine this tree builds', () => {
     expect(engineRackKeepsEars(binaryVersion('FILEVERSION'))).toBe(true);
     const [major, minor] = ENGINE_RACK_EARS_SINCE;
     expect(engineRackKeepsEars(`${major}.${minor - 1}.0.0`)).toBe(false);
+  });
+
+  it('plays a recorded room, which an engine a version older cannot', () => {
+    // An older engine is sent the Room off: it would take the third renderer
+    // for its first, and play another room under the chosen one's name.
+    expect(enginePlaysRecordedRooms(binaryVersion('FILEVERSION'))).toBe(true);
+    const [major, minor] = ENGINE_RECORDED_ROOMS_SINCE;
+    expect(enginePlaysRecordedRooms(`${major}.${minor - 1}.0.0`)).toBe(false);
   });
 
   it('says the same version in both of its fields', () => {

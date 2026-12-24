@@ -32,6 +32,8 @@ const tour31 = {
   'tour.v31.also.dspBar': '无论窗口多宽，DSP 页面的工具栏都保持在一行。',
   'tour.v31.also.meters':
     '输出电平表还会显示听起来有多响（RMS），频谱分析仪也多了“精细显示”开关。',
+  'tour.v31.also.rooms':
+    '房间能播放真实的房间：四个实录房间，以及你从 HeSuVi、Impulcifer 或 WAV 文件打开的房间。',
   'tour.v31.also.themes': '主题可以在窗口上挂彩灯、雪或星星，还能给宠物换装。',
   'tour.v31.also.assistant':
     '关闭“用 AI 调音”或 Studio 的聊天，它的助手也会随之关闭并释放内存。',

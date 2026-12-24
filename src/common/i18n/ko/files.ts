@@ -78,6 +78,8 @@ const files = {
     '임펄스 응답이 너무 길어서, 안전하게 정규화하기 위한 분석을 할 수 없습니다.',
   'files.title.exportCurves': '내 곡선 내보내기',
   'files.type.curveList': 'FluidEQ 곡선 목록',
+  'files.title.openRoom': '녹음된 룸 열기',
+  'files.type.room': '녹음된 룸',
   'files.title.exportCurveFolder': '곡선을 저장할 폴더를 선택하세요',
 } satisfies Partial<Dictionary>;
 

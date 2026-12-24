@@ -37,6 +37,8 @@ const tour31 = {
   'tour.v31.also.dspBar': 'DSP ページのバーは、どの幅でも 1 行に収まります。',
   'tour.v31.also.meters':
     '出力メーターに聞こえる大きさ (RMS) も表示され、アナライザーには「細かい表示」のスイッチが付きました。',
+  'tour.v31.also.rooms':
+    'ルームで本物の部屋を鳴らせます。録音済みの 4 部屋と、HeSuVi、Impulcifer、WAV ファイルから開いた部屋です。',
   'tour.v31.also.themes':
     'テーマでウィンドウに明かりや雪、星を飾り、ペットを着せ替えできます。',
   'tour.v31.also.assistant':

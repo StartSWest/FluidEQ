@@ -1,0 +1,281 @@
+// Recorded rooms: the Room's dialog of real rooms (`dsp/rooms/`), and the
+// drawing of one that its lists and the Room's menu share.
+@use 'color' as *;
+@use 'constant' as *;
+@use 'dialog' as dialog;
+@use 'theme' as *;
+
+.room-plan {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.room-plan__walls {
+  fill: color-mix(in srgb, $secondary-light 5%, transparent);
+  stroke: color-mix(in srgb, $secondary-light 45%, transparent);
+  stroke-width: 3;
+}
+
+.room-plan__box {
+  fill: color-mix(in srgb, $secondary-light 28%, transparent);
+  stroke: $secondary-light;
+  stroke-width: 3;
+}
+
+.room-plan__head {
+  fill: $text-muted;
+}
+
+// A glyph has room for the boxes and nothing more; the picture draws the
+// rest of each speaker, and its line to the listener.
+.room-plan__path,
+.room-plan__cone,
+.room-plan__dot {
+  display: none;
+}
+
+.recorded-room__plan .room-plan {
+  .room-plan__walls,
+  .room-plan__box {
+    stroke-width: 1;
+  }
+
+  .room-plan__path {
+    display: block;
+    stroke: color-mix(in srgb, $secondary-light 32%, transparent);
+    stroke-width: 0.8;
+  }
+
+  .room-plan__cone {
+    display: block;
+    fill: none;
+    stroke: $secondary-light;
+    stroke-width: 0.8;
+  }
+
+  .room-plan__dot {
+    display: block;
+    fill: $secondary-light;
+  }
+}
+
+.dialog-frame.recorded-rooms {
+  @include dialog.size(940px, 620px);
+  // One height for both lists and an import between them: a dialog that grew
+  // and shrank with its tabs moved the tabs from under the pointer.
+  height: min(dialog.in-type(620px), calc(100vh - #{dialog.$edge} * 2));
+}
+
+.recorded-rooms__rail {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+
+  // The two lists share the rail's width by the length of their names: at the
+  // track's own sides Russian's "Библиотека комнат" ran 7px out of it.
+  .segmented__option {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding-inline: 6px;
+  }
+}
+
+// A room on its own stands in the middle of the height an import fills.
+.recorded-rooms .dialog-frame__body {
+  align-content: safe center;
+}
+
+.recorded-rooms__list {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.recorded-rooms__row {
+  display: grid;
+  align-items: center;
+  gap: 10px;
+  grid-template-columns: 34px minmax(0, 1fr);
+  width: 100%;
+  padding: 7px 8px;
+  color: $text-primary;
+  border: 1px solid transparent;
+  border-radius: $radius-xs;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: $transition-control;
+
+  strong,
+  small {
+    display: block;
+    overflow-wrap: anywhere;
+  }
+
+  strong {
+    font-size: $text-body;
+    font-weight: $weight-bold;
+  }
+
+  small {
+    color: $text-muted;
+    font-size: $text-small;
+  }
+
+  &:hover,
+  &:focus-visible {
+    background: $hover-accent;
+    outline: none;
+  }
+
+  &[aria-pressed='true'] {
+    border-color: $selected-border;
+    background: $selected-accent;
+  }
+}
+
+.recorded-rooms__empty {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  margin: auto;
+  max-width: 380px;
+  text-align: center;
+
+  .room-plan {
+    width: 132px;
+  }
+
+  p {
+    margin: 0;
+    color: $text-muted;
+  }
+}
+
+.recorded-room {
+  display: grid;
+  align-items: start;
+  gap: 20px 26px;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+
+  h3 {
+    margin: 0 0 12px;
+    font-size: $text-title;
+    line-height: 1.2;
+  }
+
+  dl {
+    display: grid;
+    gap: 7px 14px;
+    grid-template-columns: auto minmax(0, 1fr);
+    margin: 0 0 16px;
+    font-size: $text-body;
+  }
+
+  dt {
+    color: $text-muted;
+  }
+
+  dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  a {
+    color: $secondary-light;
+  }
+}
+
+.recorded-room__facts {
+  min-width: 0;
+}
+
+.recorded-room__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.recorded-room__field {
+  display: grid;
+  gap: 6px;
+  color: $text-muted;
+  font-size: $text-small;
+}
+
+.recorded-room__files {
+  margin: 12px 0;
+  padding: 0;
+  font-size: $text-small;
+  list-style: none;
+
+  li {
+    display: grid;
+    gap: 10px;
+    grid-template-columns: 26px minmax(0, 1fr);
+    padding: 5px 0;
+    border-bottom: 1px solid
+      color-mix(in srgb, $secondary-light 12%, transparent);
+  }
+
+  b {
+    color: $text-accent;
+  }
+
+  span {
+    overflow-wrap: anywhere;
+  }
+
+  small {
+    display: block;
+    color: $text-muted;
+  }
+}
+
+.recorded-room__ears {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0 16px;
+  padding: 0;
+  border: 0;
+  font-size: $text-body;
+
+  legend {
+    margin-bottom: 6px;
+    padding: 0;
+    color: $text-muted;
+    font-size: $text-small;
+  }
+
+  label {
+    display: flex;
+    align-items: baseline;
+    gap: 9px;
+  }
+}
+
+.recorded-room__note {
+  color: $text-muted;
+  font-size: $text-small;
+}
+
+.recorded-room__refusal {
+  margin: 0 0 14px;
+  color: $ink-removed;
+}
+
+// The rail goes over the body in a narrow window; there a room's picture
+// stands over what is said of it.
+@media (max-width: 720px) {
+  .recorded-room {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .recorded-room__plan {
+    max-width: 260px;
+  }
+}

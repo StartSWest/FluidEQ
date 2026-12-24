@@ -47,7 +47,10 @@ const MAX_CHANNELS = 8;
 const MAX_FFT_WORK = (MAX_FFT_SIZE / 2) * Math.log2(MAX_FFT_SIZE);
 const MIN_DB = -300;
 
-const parseWavLayout = (buffer: Buffer): IWavLayout => {
+export const parseWavLayout = (
+  buffer: Buffer,
+  maxChannels = MAX_CHANNELS,
+): IWavLayout => {
   if (
     buffer.length < 44 ||
     buffer.toString('ascii', 0, 4) !== 'RIFF' ||
@@ -103,7 +106,7 @@ const parseWavLayout = (buffer: Buffer): IWavLayout => {
     format.audioFormat === 3 && [32, 64].includes(format.bitsPerSample);
   if (
     format.channels < 1 ||
-    format.channels > MAX_CHANNELS ||
+    format.channels > maxChannels ||
     !Number.isInteger(bytesPerSample) ||
     (!supportedPcm && !supportedFloat) ||
     format.blockAlign < format.channels * bytesPerSample
@@ -113,7 +116,7 @@ const parseWavLayout = (buffer: Buffer): IWavLayout => {
   return { ...format, dataOffset, dataSize };
 };
 
-const readSample = (
+export const readSample = (
   buffer: Buffer,
   offset: number,
   audioFormat: number,

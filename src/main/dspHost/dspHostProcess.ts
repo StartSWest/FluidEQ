@@ -22,6 +22,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
  */
 import { ChildProcessWithoutNullStreams, spawn } from 'child_process';
 import { roomHeadsDir } from '../roomHead';
+import {
+  libraryRoomsDir,
+  OWN_ROOMS_FOLDER,
+  roomsUserData,
+} from '../rooms/recordingFiles';
 import { raiseDspHostPriority } from './dspHostPriority';
 import { ANALYSIS_HEADER_BYTES } from '../../common/dsp/analysisWire';
 import {
@@ -504,8 +509,17 @@ export abstract class DspHostProcess {
           String(process.pid),
           '--room-heads',
           this.options.roomHeadsDir ?? roomHeadsDir(),
+          // Recorded rooms, named by the rack: the shipped ones, then the
+          // listener's. Those are named from the folder the host starts in,
+          // because its arguments reach it in the system's code page, and a
+          // user's folder can hold letters that page does not have.
+          '--room-recordings',
+          libraryRoomsDir(),
+          '--room-recordings',
+          OWN_ROOMS_FOLDER,
         ],
         {
+          cwd: roomsUserData(),
           stdio: ['pipe', 'pipe', 'pipe'],
           windowsHide: true,
         },

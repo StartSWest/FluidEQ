@@ -62,7 +62,7 @@ export const useRoomLive = (isFluid: boolean): IRoomLive =>
  * host), so the rest is named as the engine names a stereo stream
  * (`dsp_chain.cpp`): the music upmix makes it `music`, otherwise it is the
  * front stage, and a room switched on that renders nothing had no head to
- * render through.
+ * render through, or no recording where it plays one.
  */
 export const roomLiveOfPlayer = (
   report: Readonly<IHostAnalysisRoom> | undefined,
@@ -75,7 +75,10 @@ export const roomLiveOfPlayer = (
     return { state: 'unknown', channels: undefined };
   }
   if (!report.active) {
-    return { state: 'no-head', channels: 2 };
+    return {
+      state: settings.room.recording === 0 ? 'no-head' : 'no-recording',
+      channels: 2,
+    };
   }
   return {
     state: settings.room.musicUpmix ? 'music' : 'front-stage',

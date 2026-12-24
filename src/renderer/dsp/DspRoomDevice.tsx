@@ -17,6 +17,7 @@ import {
   useDeviceDrag,
   useDevicePlace,
   useDeviceReader,
+  useDeviceSentence,
 } from '../device/deviceStage';
 import startRoomReader from '../device/readers/room';
 import { useTranslation } from '../utils/I18nContext';
@@ -27,7 +28,7 @@ import {
   roomSpeakerNameKey,
   type TRoomPick,
 } from './roomSpeakerNames';
-import type { IRoomFeed } from './roomView';
+import { ROOM_FEED_NOTES, type IRoomFeed } from './roomView';
 import {
   readSystemDspChainResult,
   subscribeSystemDspChainResult,
@@ -54,6 +55,9 @@ const KEY_TURNS: Record<string, number | undefined> = {
   PageDown: -10,
   PageUp: 10,
 };
+
+/** What a device's own line can say of the speakers. */
+const DEVICE_LINES = [...ROOM_FEED_NOTES, 'dsp.room.dragHint'] as const;
 
 const withOne = <T,>(list: readonly T[], at: number, value: T): T[] =>
   list.map((entry, index) => (index === at ? value : entry));
@@ -86,6 +90,8 @@ const DspRoomDevice = ({
   now.current = state;
   const moved = useRef(false);
   const isOff = !room.enabled;
+  /** A recorded room's speakers can be picked, and stand where they stood. */
+  const isFixed = isOff || room.recording !== 0;
   const result = useSyncExternalStore(
     subscribeSystemDspChainResult,
     readSystemDspChainResult,
@@ -103,6 +109,12 @@ const DspRoomDevice = ({
     value: room.enabled && result === 'update-required',
   });
   useDeviceControl('speaker.pick', { value: picked ?? null });
+  // A recorded room's dials rest and its speakers stay: the device's own line
+  // says so, where it would say how to move them or which of them play.
+  useDeviceSentence(
+    DEVICE_LINES,
+    room.recording === 0 ? undefined : 'dsp.room.recorded.resting',
+  );
 
   useDeviceDrag('speakers', {
     takes: 'id',
@@ -115,7 +127,7 @@ const DspRoomDevice = ({
       const which = pickOf(part);
       const angle = (value as { angle?: unknown } | null)?.angle;
       if (
-        isOff ||
+        isFixed ||
         typeof which !== 'number' ||
         !feed.fed[which] ||
         typeof angle !== 'number' ||
@@ -147,7 +159,12 @@ const DspRoomDevice = ({
       return;
     }
     const turn = KEY_TURNS[event.key];
-    if (turn !== undefined && typeof which === 'number' && feed.fed[which]) {
+    if (
+      turn !== undefined &&
+      !isFixed &&
+      typeof which === 'number' &&
+      feed.fed[which]
+    ) {
       event.preventDefault();
       onPick(which);
       onAngle(
@@ -191,7 +208,7 @@ const DspRoomDevice = ({
         max={180}
         step={1}
         unit="°"
-        isDisabled={isOff || typeof picked !== 'number'}
+        isDisabled={isFixed || typeof picked !== 'number'}
         onChange={(angle) => {
           if (typeof picked === 'number') {
             onShape({ angles: withOne(room.angles, picked, angle) });
@@ -225,7 +242,7 @@ const DspRoomDevice = ({
                   max={180}
                   step={1}
                   unit="°"
-                  isDisabled={isOff}
+                  isDisabled={isFixed}
                   onChange={(angle) => {
                     onPick(at);
                     onShape({ angles: withOne(room.angles, at, angle) });
@@ -241,7 +258,7 @@ const DspRoomDevice = ({
                   step={0.1}
                   unit="m"
                   defaultValue={room.distanceM}
-                  isDisabled={isOff}
+                  isDisabled={isFixed}
                   onChange={(distance) => {
                     onPick(at);
                     onShape({

@@ -35,6 +35,7 @@ import log from 'electron-log';
 import path from 'path';
 import fs from 'fs';
 import { fetchSettings, save } from './flush';
+import { setRoomsUserData } from './rooms/recordingFiles';
 import { flushPendingWrites, scheduleWrite } from './asyncWriter';
 import {
   getConfigPath,
@@ -245,6 +246,7 @@ if (process.platform !== 'win32' && !app.isPackaged) {
 
 // Load initial state from local state file
 const userDataDir = app.getPath('userData');
+setRoomsUserData(userDataDir);
 
 // Animated or reduced as chosen in the app, never as Windows' "Animation
 // effects" happens to be set (`motionPreference.ts`): with that off, every

@@ -40,6 +40,8 @@ const tour31 = {
     'La barra della pagina DSP resta su una riga a ogni larghezza.',
   'tour.v31.also.meters':
     'Il misuratore d’uscita mostra anche quanto suona forte (RMS), e l’Analizzatore ha l’interruttore Dettaglio fine.',
+  'tour.v31.also.rooms':
+    'La Stanza riproduce stanze vere: quattro registrate, e quelle che apri da HeSuVi, Impulcifer o file WAV.',
   'tour.v31.also.themes':
     'Un tema può appendere luci, neve o una stella alla finestra e vestire la mascotte.',
   'tour.v31.also.assistant':

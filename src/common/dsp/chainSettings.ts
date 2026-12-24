@@ -568,6 +568,12 @@ export interface IRoomSettings {
   sourceAlreadySpatial: boolean;
   enabled: boolean;
   presetId: TRoomPreset;
+  /**
+   * The recorded room that plays, by its key (`roomRecording.ts`), or 0 for a
+   * room the app makes itself. A recorded one is always on renderer 2 here,
+   * whose dials shape it, and on a renderer of its own on the wire.
+   */
+  recording: number;
   /** The shoebox's side in metres, 2 to 12; the listener sits in the middle. */
   sizeM: number;
   /** 0 hard walls (full reflections) to 1 dead walls (none). */

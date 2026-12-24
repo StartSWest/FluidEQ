@@ -594,6 +594,7 @@ export const DSP_DEFAULTS: IDspSettings = {
   room: {
     enabled: false,
     presetId: 'livingRoom',
+    recording: 0,
     rendererVersion: 1,
     earlyReflectionDb: 0,
     ambienceMix: 0,

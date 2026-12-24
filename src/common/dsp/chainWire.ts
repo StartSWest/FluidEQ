@@ -85,6 +85,7 @@ import {
   dialogueTrailer,
   isDialogueTrailer,
 } from './dialogueWire';
+import { isRoomRecordingKey } from './roomRecording';
 import { roomMuteWire } from './roomSpeakers';
 
 /**
@@ -113,7 +114,12 @@ const ROOM_WIRE_KEYS = [
  * Where the room's head sits in the lead: the eighth of the room's
  * forty-two scalars, which end two before the band count.
  */
-const ROOM_HEAD_SLOT = CHAIN_PARAM_LEAD - 45 + 7;
+const ROOM_SLOT = CHAIN_PARAM_LEAD - 45;
+const ROOM_PRESET_SLOT = ROOM_SLOT + 1;
+const ROOM_HEAD_SLOT = ROOM_SLOT + 7;
+
+/** What `renderer_version` says of a recorded room (`FEQ_ROOM_RECORDED`). */
+const ROOM_RECORDED = 3;
 
 /**
  * Which shipped head a rack on the wire asks for.
@@ -124,6 +130,29 @@ const ROOM_HEAD_SLOT = CHAIN_PARAM_LEAD - 45 + 7;
  */
 export const roomHeadOnWire = (values: readonly number[]): TRoomHead =>
   ROOM_HEADS[values[ROOM_HEAD_SLOT]] ?? 'medium';
+
+/** The recorded room a rack on the wire plays, by its key; 0 for none. */
+export const roomRecordingOnWire = (values: readonly number[]): number => {
+  const preset = values[ROOM_PRESET_SLOT];
+  return isRoomRecordingKey(preset) ? preset : 0;
+};
+
+/**
+ * The line for an engine that plays no recorded rooms: the Room off. It would
+ * take the third renderer for its first and play a room nobody chose under the
+ * name of the one that was.
+ */
+export const withoutRoomRecording = (values: number[]): number[] =>
+  roomRecordingOnWire(values) === 0
+    ? values
+    : values.map((value, slot) => {
+        if (slot === ROOM_SLOT) {
+          return 0;
+        }
+        return slot === ROOM_PRESET_SLOT
+          ? ROOM_PRESETS.indexOf('custom')
+          : value;
+      });
 
 /** Fields per EQ band. Must equal `FEQ_CHAIN_BAND_PARAMS`. */
 export const CHAIN_BAND_PARAMS = 7;
@@ -362,7 +391,9 @@ export const encodeChainSettings = (settings: IDspSettings): number[] => {
     // preset, five dials, the head, the headphone switch, then every
     // speaker's angle and then every speaker's level.
     room.enabled ? 1 : 0,
-    ROOM_PRESETS.indexOf(room.presetId),
+    // A recorded room is named by its key where a built-in one has its number:
+    // no number reaches the first key.
+    room.recording || ROOM_PRESETS.indexOf(room.presetId),
     room.sizeM,
     room.walls,
     room.distanceM,
@@ -457,6 +488,9 @@ export const encodeChainSettings = (settings: IDspSettings): number[] => {
       CHAIN_ROOM_SCHEMA,
       CHAIN_ROOM_FIELDS,
       ...ROOM_WIRE_KEYS.map((key) => {
+        if (key === 'rendererVersion' && room.recording !== 0) {
+          return ROOM_RECORDED;
+        }
         const value = room[key] ?? DSP_DEFAULTS.room[key];
         return typeof value === 'boolean' ? Number(value) : value;
       }),

@@ -40,6 +40,8 @@ const tour31 = {
     'Die Leiste der DSP-Seite bleibt bei jeder Breite einzeilig.',
   'tour.v31.also.meters':
     'Die Ausgangsanzeige zeigt auch, wie laut es klingt (RMS), und der Analyzer hat den Schalter „Feine Details“.',
+  'tour.v31.also.rooms':
+    'Der Raum spielt echte Räume: vier aufgenommene und jeden, den Sie aus HeSuVi, Impulcifer oder WAV-Dateien öffnen.',
   'tour.v31.also.themes':
     'Ein Fensterthema kann Lichter, Schnee oder einen Stern ans Fenster hängen und das Tier einkleiden.',
   'tour.v31.also.assistant':

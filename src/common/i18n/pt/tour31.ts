@@ -40,6 +40,8 @@ const tour31 = {
     'A barra da página DSP fica em uma linha em qualquer largura.',
   'tour.v31.also.meters':
     'O medidor de saída também mostra o quanto o som está alto (RMS), e o Analisador tem a opção Detalhe fino.',
+  'tour.v31.also.rooms':
+    'A Sala toca salas de verdade: quatro gravadas e as que você abrir do HeSuVi, do Impulcifer ou de arquivos WAV.',
   'tour.v31.also.themes':
     'Um tema pode pendurar luzes, neve ou uma estrela na janela e vestir o mascote.',
   'tour.v31.also.assistant':

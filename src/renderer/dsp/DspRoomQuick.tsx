@@ -43,6 +43,8 @@ const DspRoomQuick = ({
   // The tail is fed by the walls: with Space at nothing there is nothing to
   // have a tail, and the dial says so by resting.
   const hasWalls = room.earlyReflectionDb > -60 && room.walls < 1;
+  // How far the speakers stood is in a recording, and nothing turns it.
+  const isRecorded = room.recording !== 0;
 
   return (
     <div
@@ -100,7 +102,7 @@ const DspRoomQuick = ({
           step={0.1}
           unit="m"
           defaultValue={DSP_DEFAULTS.room.distanceM}
-          isDisabled={!canShape}
+          isDisabled={!canShape || isRecorded}
           onChange={(value) =>
             // The ring: every speaker steps with it, its own distance
             // included, so the picture and the engine agree.

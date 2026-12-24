@@ -262,6 +262,8 @@ import './WavePresetSearch.scss';
 import './Convolution.scss';
 import './LabelledKnob.scss';
 import './DspRoom.scss';
+// The Room's recorded rooms: their dialog, and the drawing its menu shares.
+import './RecordedRooms.scss';
 import './LanguagePicker.scss';
 import './ActionsMenu.scss';
 // The menu's Features column, after the menu it sits in.

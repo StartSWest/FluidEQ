@@ -21,6 +21,7 @@ import type {
   IDeviceDrag,
   TDeviceReader,
 } from './deviceDesk';
+import type { TranslationKey } from '../../common/i18n/en';
 import type { IDevicePlace } from './devicePiece';
 import type { TTrackRun } from '../widgets/dialGesture';
 import type { IDialSweep } from '../widgets/dialSweep';
@@ -88,6 +89,21 @@ export const useDeviceControl = (
         : undefined,
     [desk, id],
   );
+};
+
+/**
+ * Has the device write another of the app's sentences where it would write one
+ * of these, while there is another. `keys` is one list for good.
+ */
+export const useDeviceSentence = (
+  keys: readonly TranslationKey[],
+  instead: TranslationKey | undefined,
+) => {
+  const desk = useDeviceDesk();
+  useLayoutEffect(() => {
+    keys.forEach((key) => desk?.say(key, instead));
+    return () => keys.forEach((key) => desk?.say(key, undefined));
+  }, [desk, keys, instead]);
 };
 
 /** Gives the device the page's readings, while the page is a device. */

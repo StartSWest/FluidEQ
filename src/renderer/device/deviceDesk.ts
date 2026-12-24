@@ -4,6 +4,7 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
+import type { TranslationKey } from '../../common/i18n/en';
 import type {
   IDevicePlace,
   IDevicePlan,
@@ -74,6 +75,12 @@ export interface IDeviceDesk {
   write: (id: string, control: IDeviceControl) => void;
   erase: (id: string) => void;
   controls: ReadonlyMap<string, IDeviceControl>;
+  /**
+   * A sentence of the app's the device writes, said in other words while
+   * something is so: by the key the piece asks for it with.
+   */
+  say: (key: string, instead: string | undefined) => void;
+  instead: ReadonlyMap<string, string>;
   hold: (id: string | undefined) => void;
   near: (id: string | undefined) => void;
   held: { id?: string; was?: TDeviceValue };
@@ -91,11 +98,27 @@ export interface IDeviceDesk {
   onSaid: (listener: () => void) => () => void;
 }
 
+/** What a piece asked to be told, in the listener's language. */
+export const wordsAsked = (
+  asked: Readonly<Record<string, string>>,
+  instead: ReadonlyMap<string, string>,
+  t: (key: TranslationKey) => string,
+): Record<string, string> =>
+  Object.fromEntries(
+    Object.entries(asked).map(([name, own]) => {
+      const key = instead.get(own) ?? own;
+      // A piece names the app's own words; one that is no key (a unit) is
+      // said as it stands.
+      return [name, key.includes('.') ? t(key as TranslationKey) : key];
+    }),
+  );
+
 const same = (a: unknown, b: unknown): boolean =>
   Object.is(a, b) || JSON.stringify(a) === JSON.stringify(b);
 
 export const createDeviceDesk = (): IDeviceDesk => {
   const controls = new Map<string, IDeviceControl>();
+  const instead = new Map<string, string>();
   const listeners = new Set<() => void>();
   const hearers = new Set<() => void>();
   const watchers = new Set<(frame: IDeskFrame) => void>();
@@ -113,6 +136,7 @@ export const createDeviceDesk = (): IDeviceDesk => {
     nearest: undefined,
     reader: undefined,
     controls,
+    instead,
     drags: new Map(),
     setLayer: (layer) => {
       desk.layer = layer ?? undefined;
@@ -139,6 +163,17 @@ export const createDeviceDesk = (): IDeviceDesk => {
       if (controls.delete(id)) {
         said();
       }
+    },
+    say: (key, other) => {
+      if (instead.get(key) === other) {
+        return;
+      }
+      if (other === undefined) {
+        instead.delete(key);
+      } else {
+        instead.set(key, other);
+      }
+      said();
     },
     hold: (id) => {
       if (desk.held.id !== id) {

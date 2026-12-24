@@ -70,6 +70,8 @@ const files = {
   'files.wav.tooLong': '該脈衝響應太長，無法進行安全正規化所需的分析。',
   'files.title.exportCurves': '匯出我的曲線',
   'files.type.curveList': 'FluidEQ 曲線清單',
+  'files.title.openRoom': '開啟實錄房間',
+  'files.type.room': '實錄房間',
   'files.title.exportCurveFolder': '選擇存放曲線的資料夾',
 } satisfies Partial<Dictionary>;
 

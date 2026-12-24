@@ -79,6 +79,8 @@ const files = {
   // My curves out through Save As (main/ipc/curveExport.ts).
   'files.title.exportCurves': 'マイカーブを書き出す',
   'files.type.curveList': 'FluidEQカーブリスト',
+  'files.title.openRoom': '録音されたルームを開く',
+  'files.type.room': '録音されたルーム',
   'files.title.exportCurveFolder': 'カーブの保存先フォルダーを選択',
 } as const;
 

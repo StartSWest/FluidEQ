@@ -45,6 +45,7 @@ export type TRoomShape = Pick<
   | 'crossoverHz'
   | 'musicUpmix'
   | 'upmixAmount'
+  | 'recording'
   | 'rendererVersion'
   | 'earlyReflectionDb'
   | 'ambienceMix'
@@ -132,6 +133,7 @@ const shape = (
   crossoverHz: DSP_DEFAULTS.room.crossoverHz,
   musicUpmix: DSP_DEFAULTS.room.musicUpmix,
   upmixAmount: DSP_DEFAULTS.room.upmixAmount,
+  recording: 0,
   rendererVersion: DSP_DEFAULTS.room.rendererVersion,
   earlyReflectionDb: DSP_DEFAULTS.room.earlyReflectionDb,
   ambienceMix: DSP_DEFAULTS.room.ambienceMix,
@@ -644,6 +646,7 @@ export const roomShapeOf = (room: IRoomSettings): TRoomShape => ({
   crossoverHz: room.crossoverHz,
   musicUpmix: room.musicUpmix,
   upmixAmount: room.upmixAmount,
+  recording: room.recording,
   rendererVersion: room.rendererVersion,
   earlyReflectionDb: room.earlyReflectionDb,
   ambienceMix: room.ambienceMix,

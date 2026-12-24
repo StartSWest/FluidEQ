@@ -16,6 +16,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
+import { isRoomRecordingKey } from './roomRecording';
 import clampDeEsserSettings from './deEsserClamp';
 import clampFootstepsSettings from './footstepsClamp';
 import { clampDynamicsSettings } from './dynamicsStage';
@@ -820,7 +821,11 @@ export const clampDspSettings = (value: unknown): IDspSettings => {
     room: {
       enabled: clampBoolean(room.enabled, DSP_DEFAULTS.room.enabled),
       presetId: roomPreset ?? DSP_DEFAULTS.room.presetId,
-      rendererVersion: room.rendererVersion === 2 ? 2 : 1,
+      recording: isRoomRecordingKey(room.recording) ? room.recording : 0,
+      rendererVersion:
+        room.rendererVersion === 2 || isRoomRecordingKey(room.recording)
+          ? 2
+          : 1,
       earlyReflectionDb: clampNumber(
         room.earlyReflectionDb,
         RANGES.roomEarlyReflectionDb,

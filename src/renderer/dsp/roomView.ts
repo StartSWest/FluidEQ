@@ -100,6 +100,13 @@ export const roomFeedOf = (state: TRoomLive): IRoomFeed => {
         subFed: true,
         sourceKey: 'dsp.room.live.on',
       };
+    case 'no-recording':
+      return {
+        fed: ALL,
+        derived: NONE,
+        subFed: true,
+        sourceKey: 'dsp.room.recorded.missing',
+      };
     case 'no-head':
       return {
         fed: ALL,

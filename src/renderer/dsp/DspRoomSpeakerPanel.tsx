@@ -95,6 +95,8 @@ const DspRoomSpeakerPanel = ({
    * picture; this way the page is the shape it will keep.
    */
   const isWaiting = which === undefined;
+  /** In a recorded room a speaker stands where it stood. */
+  const canMove = canShape && room.recording === 0;
   const pick = which ?? 0;
   const isSub = pick === 'sub';
   const index = isSub ? ROOM_SPEAKERS : pick;
@@ -189,7 +191,7 @@ const DspRoomSpeakerPanel = ({
                     max={180}
                     step={1}
                     value={room.angles[pick]}
-                    disabled={!canShape || isWaiting}
+                    disabled={!canMove || isWaiting}
                     onChange={(event) => {
                       const angle = Number(event.target.value);
                       if (Number.isFinite(angle)) {
@@ -220,7 +222,7 @@ const DspRoomSpeakerPanel = ({
               step={0.1}
               unit="m"
               defaultValue={room.distanceM}
-              isDisabled={!canShape || isWaiting}
+              isDisabled={!canMove || isWaiting}
               onChange={(value) =>
                 shape({ distances: withOne(room.distances, pick, value) })
               }

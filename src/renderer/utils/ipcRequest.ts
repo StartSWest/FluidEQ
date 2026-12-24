@@ -45,6 +45,7 @@ import type { ICurveComparisonStatus } from 'common/curveComparison';
 import type { ITrebleDesigns } from 'common/filterDesign';
 import type { IBandDesign } from 'common/bandDesigns';
 import type { IMyCurve } from 'common/myCurves';
+import type { IOwnRoom, TRoomPickAnswer } from 'common/dsp/roomImport';
 import type { IUserDspPreset } from 'common/userPresetsFile';
 import type {
   IGameCopySound,
@@ -255,6 +256,9 @@ export const buildResponseHandler = <
     | IAudioRestartOutcome
     | IEngineSetupResult
     | IMyCurve[]
+    | IOwnRoom
+    | IOwnRoom[]
+    | TRoomPickAnswer
     | IUserDspPreset[]
     | IGameSoundState
     | IGameCopySound
@@ -327,6 +331,9 @@ export const simpleResponseHandler = <
     | IAudioRestartOutcome
     | IEngineSetupResult
     | IMyCurve[]
+    | IOwnRoom
+    | IOwnRoom[]
+    | TRoomPickAnswer
     | IUserDspPreset[]
     | IGameSoundState
     | IGameCopySound

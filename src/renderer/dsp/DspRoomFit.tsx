@@ -41,7 +41,8 @@ interface IDspRoomFitProps {
 const DspRoomFit = ({ room, onPatch, onCommit }: IDspRoomFitProps) => {
   const { t } = useTranslation();
   const [isFitOpen, setFitOpen] = useState(false);
-  const isOn = room.enabled;
+  // A recorded room was heard through the head that recorded it.
+  const isOn = room.enabled && room.recording === 0;
   const heads = {
     name: t('dsp.room.groupHead'),
     value: room.head,

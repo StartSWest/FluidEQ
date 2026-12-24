@@ -29,6 +29,19 @@ import {
   SAVED_ROOM_NAME_MAX,
   uniqueRoomName,
 } from './savedRooms';
+import { LIBRARY_ROOMS } from '../../common/dsp/recordedRooms';
+import MenuIcon from '../icons/MenuIcon';
+import { useOwnRooms } from './rooms/ownRoomsStore';
+import {
+  recordedAngles,
+  recordedEntryId,
+  recordedKeyOf,
+} from './rooms/recordedRoom';
+import RecordedRoomsDialog, {
+  type TRoomsTab,
+} from './rooms/RecordedRoomsDialog';
+import { speakerCount } from './rooms/RoomDetail';
+import RoomPlan from './rooms/RoomPlan';
 
 interface IDspRoomBarProps {
   room: IRoomSettings;
@@ -44,6 +57,8 @@ interface IDspRoomBarProps {
   onReset: () => void;
   onSave: (name: string) => ISaveRoomResult;
   onDelete: (saved: ISavedRoom) => void;
+  /** A recorded room, by its key. */
+  onRecorded: (key: number) => void;
 }
 
 /**
@@ -54,11 +69,18 @@ interface IDspRoomBarProps {
  * second Cinema under "Playback" said nothing about which was which.
  */
 const GROUP_KEYS: Record<string, TranslationKey | undefined> = {
+  recorded: 'dsp.room.recorded.title',
   featured: 'dsp.room.featured',
   classic: 'dsp.room.classicRooms',
   saved: 'dsp.eqPreset.saved',
   gaming: 'dsp.eqPresetGroup.gaming',
 };
+
+/** The two doors at the foot of the menu, each to a side of one dialog. */
+const ROOM_DOORS = [
+  { tab: 'mine', icon: 'folder', labelKey: 'dsp.room.recorded.mine' },
+  { tab: 'library', icon: 'surround', labelKey: 'dsp.room.recorded.library' },
+] as const;
 
 /**
  * On the Gaming tab, the rooms a game is offered and nothing else: the six
@@ -100,6 +122,7 @@ const DspRoomBar = ({
   onReset,
   onSave,
   onDelete,
+  onRecorded,
 }: IDspRoomBarProps) => {
   const { t } = useTranslation();
   const [isNaming, setIsNaming] = useState(false);
@@ -118,7 +141,43 @@ const DspRoomBar = ({
   const builtIn = isGaming
     ? GAMING_ROOMS
     : [...ROOM_FEATURED_LIST, ...ROOM_CLASSIC_LIST];
+  const ownRooms = useOwnRooms();
+  const [openRooms, setOpenRooms] = useState<TRoomsTab | undefined>();
+  /** Real rooms, the app's and the listener's; a game keeps to its own. */
+  const recorded = isGaming
+    ? []
+    : [
+        ...LIBRARY_ROOMS.map(({ key, name, place }) => {
+          const speakers = recordedAngles(key);
+          return {
+            key,
+            name,
+            speakers,
+            hint: `${speakerCount(t, speakers.length)} · ${place}`,
+          };
+        }),
+        ...ownRooms.map(({ key, name, speakers }) => ({
+          key,
+          name,
+          speakers: recordedAngles(key, speakers),
+          hint: `${speakerCount(t, speakers.length)} · ${t('dsp.room.recorded.own')}`,
+        })),
+      ];
+  const activeId =
+    savedHere?.id ??
+    (room.recording === 0 ? room.presetId : recordedEntryId(room.recording));
   const entries: IRichPickEntry[] = [
+    ...recorded.map(({ key, name, hint, speakers }) => ({
+      id: recordedEntryId(key),
+      name,
+      hint,
+      group: 'recorded',
+      icon: (
+        <span className="rich-pick__glyph">
+          <RoomPlan speakers={speakers} />
+        </span>
+      ),
+    })),
     ...builtIn.map((preset) => ({
       id: preset.id,
       name: t(preset.labelKey as TranslationKey),
@@ -145,6 +204,11 @@ const DspRoomBar = ({
 
   const pick = (id: string) => {
     setNotice('');
+    const key = recordedKeyOf(id);
+    if (key !== undefined) {
+      onRecorded(key);
+      return;
+    }
     const preset = roomPresetOf(id);
     if (preset !== undefined) {
       onPreset(preset);
@@ -175,21 +239,36 @@ const DspRoomBar = ({
           <span className="dsp-eq-preset-label">{t('dsp.eqPreset.label')}</span>
           <DeviceHand
             id="preset.menu"
-            control={pickedControl(
-              entries,
-              savedHere?.id ?? room.presetId,
-              t('dsp.eqPreset.custom'),
-            )}
+            control={pickedControl(entries, activeId, t('dsp.eqPreset.custom'))}
           >
             <RichPick
               entries={entries}
               groupLabel={groupLabel}
-              activeId={savedHere?.id ?? room.presetId}
+              activeId={activeId}
               onPick={pick}
               placeholder={t('dsp.eqPreset.custom')}
               placeholderIcon={<VoicingIcon className="rich-pick__glyph" />}
               triggerAriaLabel={t('dsp.room.presets')}
               triggerTitle={t('dsp.room.presets')}
+              renderFooter={
+                isGaming
+                  ? undefined
+                  : (close) =>
+                      ROOM_DOORS.map(({ tab, icon, labelKey }) => (
+                        <button
+                          key={tab}
+                          type="button"
+                          className="rich-pick__action"
+                          onClick={() => {
+                            close();
+                            setOpenRooms(tab);
+                          }}
+                        >
+                          <MenuIcon name={icon} />
+                          {t(labelKey)}
+                        </button>
+                      ))
+              }
             />
           </DeviceHand>
           <DeviceHand id="preset.prev">
@@ -296,6 +375,16 @@ const DspRoomBar = ({
             {notice}
           </p>
         </DeviceNotice>
+      ) : undefined}
+
+      {openRooms !== undefined ? (
+        <RecordedRoomsDialog
+          opensAt={openRooms}
+          playing={room.enabled ? room.recording : 0}
+          onUse={onRecorded}
+          onGone={onReset}
+          onClose={() => setOpenRooms(undefined)}
+        />
       ) : undefined}
 
       {isNaming ? (
