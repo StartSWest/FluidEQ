@@ -95,6 +95,8 @@ const startDeEsserReader = (running: () => TRunning): TDeviceReader => {
   let column: IColumn = { ...NOTHING };
   /** When the newest column closed; none until the first frame of sound. */
   let closed: number | undefined;
+  /** How many have closed: a sound keeps its number while it is drawn. */
+  let count = 0;
   let before: number | undefined;
   let treble = NO_TREBLE;
   let heldCut = 0;
@@ -176,6 +178,7 @@ const startDeEsserReader = (running: () => TRunning): TDeviceReader => {
       if (passed > 0) {
         strip.add(report ? column : NOTHING, passed);
         closed += passed * COLUMN_MS;
+        count += passed;
         column = { ...NOTHING };
       }
     }
@@ -200,6 +203,7 @@ const startDeEsserReader = (running: () => TRunning): TDeviceReader => {
       ...strip.read(),
       // How far the next column has come, so that the past slides by.
       phase: closed === undefined ? 0 : Math.min(1, (now - closed) / COLUMN_MS),
+      column: count,
       hz: Float32Array.from(treble.hz),
       level: Float32Array.from(treble.levelDb),
       start: Float32Array.from(treble.thresholdDb),
