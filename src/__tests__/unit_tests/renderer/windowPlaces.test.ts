@@ -81,15 +81,15 @@ describe('what the window says of itself', () => {
     jest.restoreAllMocks();
   });
 
-  it('measures a page’s bar by the head of its list', () => {
+  it('gives a page with no bar of its own its row, with the list folded', () => {
     add(
       '<div class="library-workspace"><div class="studio-rail"><div class="studio-rail__head"></div></div><div class="library-main"></div></div>',
       {
-        '.studio-rail__head': [136, 65, 236, 48],
-        '.library-main': [372, 65, 954, 610],
+        '.studio-rail__head': [0, 0, 0, 0],
+        '.library-main': [192, 65, 792, 610],
       },
     );
-    expect(readOnce()?.bar).toEqual({ x: 372, y: 65, w: 954, h: 48 });
+    expect(readOnce()?.bar).toEqual({ x: 192, y: 65, w: 792, h: 48 });
   });
 
   it('takes the page in sight, and not one left open behind it', () => {

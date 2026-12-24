@@ -319,8 +319,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 // The volume's line and its hand, whose place the drawing is told; the focus
 // ring stays the window's. Only where the bar has nothing of its own between
-// the two, or the drawing is under its face and there would be neither.
+// the two, or the drawing is under its face and there would be neither; and
+// not Share Audio's sliders, which are of the same make and keep their hand.
 #{$heavy}[data-window-drawn~='volume'][data-sheet-said~='player']
+  .now-playing-bar
   .now-playing-bar__volume-slider {
   &::-webkit-slider-runnable-track,
   &::-webkit-slider-thumb {

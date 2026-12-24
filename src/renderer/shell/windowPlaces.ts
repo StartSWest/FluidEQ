@@ -124,8 +124,13 @@ const WAVE_DRAWN = '.now-playing-bar .seek-wave.is-drawn';
 /** The pages with no bar of their own: a row of keys at the head of each part. */
 const BANDED = '.library-main, .mic-page__main, .gaming-lab__main';
 
-/** The head of the list beside them, which is as tall as that row. */
-const LIST_HEAD = '.studio-rail__head';
+/**
+ * How tall that row is with its line (`_themePageBand.scss`). Not measured off
+ * the band, which only a theme with a frame draws, nor off the head of the list
+ * beside it, which is not there while the list is folded: at 1024 wide three
+ * pages lost their bar.
+ */
+const PAGE_BAND = 48;
 
 /** The boxes a list of filters scrolls in. */
 const LISTS = '.studio-rail__body, .gaming-rail';
@@ -139,17 +144,10 @@ const BESIDE_THE_ROWS = 10;
 /** The room a list's drawing has to end in, under its last row. */
 const UNDER_THE_LAST = 24;
 
-/**
- * A page's bar, down to its line, however many rows of keys stand on it. Off
- * the head of its list: only a theme with a frame draws the band behind it.
- */
+/** A page's bar, down to its line, however many rows of keys stand on it. */
 const barOf = (bar: Element | null): IPlace | undefined => {
   const place = placeOf(bar);
-  if (!bar || !place || !bar.matches(BANDED)) {
-    return place;
-  }
-  const head = placeOf(bar.parentElement?.querySelector(LIST_HEAD));
-  return head && { ...place, h: round(head.y + head.h - place.y) };
+  return place && bar?.matches(BANDED) ? { ...place, h: PAGE_BAND } : place;
 };
 
 /** The seek line is a range in milliseconds (`NowPlayingBar`). */

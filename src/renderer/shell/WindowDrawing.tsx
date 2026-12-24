@@ -48,7 +48,7 @@ const LIST_PIECE = 'window-list';
 const OUTPUT_PIECE = 'window-output';
 
 /** The least room the output's drawing is worth being drawn in, CSS pixels. */
-const OUTPUT_LEAST = { width: 220, height: 200 };
+const OUTPUT_LEAST = { width: 220, height: 150 };
 
 /** A drawing that stands still until what it is told changes. */
 const StillDrawing = ({
