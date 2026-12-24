@@ -197,6 +197,17 @@
   opacity: 1 !important;
 }
 
+/*
+ * The light round it (`KnobRing.tsx`): 1.6 times the hand's box, which is as
+ * far as its glow goes (`RING_ROOM`), under the knob and out of the hand's way.
+ */
+.device-hands .device-hand > .device-ring {
+  inset: -30%;
+  width: 160%;
+  height: 160%;
+  pointer-events: none;
+}
+
 /* Off, itself or with its whole page, it is the same knob with its light out. */
 .device-hands .device-hand[data-knob] .knob--disabled,
 .device-card:not(.is-active) .device-hand[data-knob] .knob {

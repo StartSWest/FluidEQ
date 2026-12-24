@@ -86,6 +86,8 @@ const DeviceBoard = ({
   // The lengths it is drawn to: a change of one is a change of its places.
   const sizeKey = JSON.stringify(fit.size(room));
   const sounding = useRef(isSounding);
+  const isLit = useRef(isOn);
+  isLit.current = isOn;
   const wake = useRef<() => void>(undefined);
   const failed = useRef(onFailed);
   failed.current = onFailed;
@@ -265,11 +267,9 @@ const DeviceBoard = ({
         seconds += Math.min(0.1, (now - before) / 1000);
       }
       before = playing ? now : 0;
-      client.current?.frame({
-        t: seconds,
-        playing,
-        r: desk.reader?.(now, playing) ?? {},
-      });
+      const r = desk.reader?.(now, playing) ?? {};
+      client.current?.frame({ t: seconds, playing, r });
+      desk.tellFrame({ now, playing, isOn: isLit.current, r });
     });
     wake.current = loop.schedule;
     return () => {

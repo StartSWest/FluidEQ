@@ -24,6 +24,7 @@ import type {
 import type { IDevicePlace } from './devicePiece';
 import type { TTrackRun } from '../widgets/dialGesture';
 import type { IDialSweep } from '../widgets/dialSweep';
+import KnobRing from './KnobRing';
 import { evenSweep, sweepOver } from './deviceSweep';
 
 /**
@@ -172,6 +173,7 @@ export const DeviceHand = ({ id, control, children }: IDeviceHandProps) => {
     return children;
   }
   const name = id.split('=')[0];
+  const isKnob = place.kind === 'turn' && place.w <= WIDEST_KNOB;
   return createPortal(
     // Not a control itself: the box its control fills, where the hand is
     // noticed for the drawing.
@@ -180,9 +182,7 @@ export const DeviceHand = ({ id, control, children }: IDeviceHandProps) => {
       className="device-hand"
       data-hand={id}
       data-kind={place.kind}
-      data-knob={
-        place.kind === 'turn' && place.w <= WIDEST_KNOB ? '' : undefined
-      }
+      data-knob={isKnob ? '' : undefined}
       style={styleOf(place)}
       onPointerEnter={() => desk.near(id)}
       onPointerLeave={() => desk.near(undefined)}
@@ -192,6 +192,9 @@ export const DeviceHand = ({ id, control, children }: IDeviceHandProps) => {
       onPointerUp={() => desk.hold(undefined)}
       onPointerCancel={() => desk.hold(undefined)}
     >
+      {isKnob && place.ring !== undefined && (
+        <KnobRing desk={desk} asked={place.ring} />
+      )}
       {children}
     </div>,
     desk.layer,

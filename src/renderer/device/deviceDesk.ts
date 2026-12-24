@@ -46,6 +46,14 @@ export interface IDeviceDrag {
   onEnd: (part: unknown) => void;
 }
 
+/** One frame of the page: what its drawing was given, and whether it is on. */
+export interface IDeskFrame {
+  now: number;
+  playing: boolean;
+  isOn: boolean;
+  r: Readonly<Record<string, TDeviceReading>>;
+}
+
 export interface IDeviceDesk {
   /** The box every hand is laid in. */
   layer: HTMLElement | undefined;
@@ -65,6 +73,9 @@ export interface IDeviceDesk {
   nearest: string | undefined;
   reader: TDeviceReader | undefined;
   setReader: (reader: TDeviceReader | undefined) => void;
+  /** The app's own lights over the drawing move with it, on its frames. */
+  tellFrame: (frame: IDeskFrame) => void;
+  onFrame: (listener: (frame: IDeskFrame) => void) => () => void;
   drags: Map<string, IDeviceDrag>;
   /** The places or the layer changed: whatever is laid by them renders again. */
   subscribe: (listener: () => void) => () => void;
@@ -80,6 +91,7 @@ export const createDeviceDesk = (): IDeviceDesk => {
   const controls = new Map<string, IDeviceControl>();
   const listeners = new Set<() => void>();
   const hearers = new Set<() => void>();
+  const watchers = new Set<(frame: IDeskFrame) => void>();
   let version = 0;
   const moved = () => {
     version += 1;
@@ -136,6 +148,13 @@ export const createDeviceDesk = (): IDeviceDesk => {
     },
     setReader: (reader) => {
       desk.reader = reader;
+    },
+    tellFrame: (frame) => watchers.forEach((watcher) => watcher(frame)),
+    onFrame: (listener) => {
+      watchers.add(listener);
+      return () => {
+        watchers.delete(listener);
+      };
     },
     subscribe: (listener) => {
       listeners.add(listener);
