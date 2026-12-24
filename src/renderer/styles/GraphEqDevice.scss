@@ -1,0 +1,101 @@
+@use 'theme' as *;
+
+/*
+ * The worn theme's own line and nodes on the main graph (`useGraphEqDevice`),
+ * over the whole plot: its line under the graph's names, its nodes over them,
+ * as the graph's own are (Ivan, 2026-11-17: "the graph's nodes have to go above
+ * the dB labels"). The three sheets stand on the chart's own, in the order they
+ * are written in.
+ */
+.graph-eq-device,
+.graph-plot > .graph-eq-names {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+}
+
+.graph-eq-device {
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+
+  > .device-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+
+    &.is-shown {
+      opacity: 1;
+    }
+  }
+}
+
+/*
+ * Every gesture on bare plot is the chart's own sheet's, under this one: what
+ * takes the pointer here is what is worked here.
+ */
+.graph-plot > .graph-eq-names {
+  pointer-events: none;
+
+  .graph-edit-point,
+  .genre-pin {
+    pointer-events: auto;
+  }
+
+  /*
+   * The handle stays where its band is, unseen, and reaches round what the
+   * theme draws there, never less than a finger's width across. Only the
+   * keyboard's focus is drawn of it: a theme's node says which is in hand, not
+   * where the keys are.
+   */
+  .graph-edit-point {
+    --hit-x: min(-13px, calc(var(--node-x, -13) * 1px));
+    --hit-y: min(-13px, calc(var(--node-y, -13) * 1px));
+    --hit-right: max(
+      13px,
+      calc((var(--node-x, -13) + var(--node-w, 26)) * 1px)
+    );
+    --hit-foot: max(13px, calc((var(--node-y, -13) + var(--node-h, 26)) * 1px));
+
+    &--selected {
+      --hit-x: min(-13px, calc(var(--picked-x, -13) * 1px));
+      --hit-y: min(-13px, calc(var(--picked-y, -13) * 1px));
+      --hit-right: max(
+        13px,
+        calc((var(--picked-x, -13) + var(--picked-w, 26)) * 1px)
+      );
+      --hit-foot: max(
+        13px,
+        calc((var(--picked-y, -13) + var(--picked-h, 26)) * 1px)
+      );
+    }
+
+    .graph-edit-point__dot,
+    .graph-edit-point__core {
+      display: none;
+    }
+
+    .graph-edit-point__halo {
+      display: block;
+      x: var(--hit-x);
+      y: var(--hit-y);
+      width: calc(var(--hit-right) - var(--hit-x));
+      height: calc(var(--hit-foot) - var(--hit-y));
+      rx: 4px;
+      fill: transparent;
+      stroke: transparent;
+      transition: none;
+    }
+
+    // Not on the band in hand: a press gives it the focus too, and its own
+    // drawing says enough.
+    &:focus-visible:not(.graph-edit-point--selected) .graph-edit-point__halo {
+      stroke: $text-primary;
+      stroke-width: 1.5;
+      stroke-dasharray: 2 3;
+    }
+  }
+}

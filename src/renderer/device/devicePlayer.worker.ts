@@ -20,7 +20,9 @@ import { relayUncaughtErrors, type IWorkerScope } from '../graph/workerErrors';
  * (`designLoop.ts`), and paints it on the page's own canvas. What only changes
  * when something is set is painted once and kept; the music's part is painted
  * over a copy of it on every frame, on the same canvas, so that a light laid
- * with `screen` lights the metal under it.
+ * with `screen` lights the metal under it. A page that lays something of its
+ * own between the two (the graph's names, over its line and under its nodes)
+ * has them on two canvases instead.
  *
  * One frame at a time: a frame that arrives while one is being drawn takes the
  * place of any that waits, so a slow PC draws fewer and is never behind.
@@ -34,6 +36,8 @@ relayUncaughtErrors(globalThis as unknown as IWorkerScope);
 
 let canvas: OffscreenCanvas | undefined;
 let context: OffscreenCanvasRenderingContext2D | null = null;
+/** The second sheet, where the page keeps `live` apart from `still`. */
+let over: OffscreenCanvasRenderingContext2D | null = null;
 let design: MessagePort | undefined;
 let pictures = new Map<string, ImageBitmap>();
 let state: IDeviceState | undefined;
@@ -108,15 +112,21 @@ const show = (answer: IDesignAnswer) => {
   }
   const { width, height, units } = asked;
   const scale = width / units;
-  if (canvas.width !== width || canvas.height !== height) {
-    canvas.width = width;
-    canvas.height = height;
-  }
+  [canvas, over?.canvas].forEach((one) => {
+    if (one && (one.width !== width || one.height !== height)) {
+      one.width = width;
+      one.height = height;
+    }
+  });
   if (answer.still !== undefined) {
-    if (!ground || ground.width !== width || ground.height !== height) {
+    // Kept to be painted over; with a sheet for `live` nothing ever is.
+    if (
+      !over &&
+      (!ground || ground.width !== width || ground.height !== height)
+    ) {
       ground = new OffscreenCanvas(width, height);
     }
-    const on = ground.getContext('2d');
+    const on = over ? context : ground?.getContext('2d');
     if (!on) {
       return;
     }
@@ -126,6 +136,11 @@ const show = (answer: IDesignAnswer) => {
       on.drawImage(plate, 0, 0, width, height);
     }
     names = paintOn(on, answer.still, scale);
+  }
+  if (over) {
+    over.reset();
+    paintOn(over, answer.live, scale, names);
+    return;
   }
   context.reset();
   if (ground) {
@@ -166,6 +181,7 @@ scope.onmessage = async ({ data }) => {
   if (data.kind === 'open') {
     ({ canvas, design } = data);
     context = canvas.getContext('2d');
+    over = data.over?.getContext('2d') ?? null;
     design.onmessage = (event: MessageEvent<IDesignAnswer>) =>
       answered(event.data);
     // Nothing is drawn until every picture is in: a device seen filling in

@@ -126,7 +126,7 @@ const useResponseCurves = (): IResponseCurves => {
   // for the life of the graph.
   const [curveCache] = useState(createChartCurveCache);
 
-  const { chartData, autoPreAmpValue }: IGraphData = useMemo(
+  const { chartData, autoPreAmpValue, bandLines }: IGraphData = useMemo(
     () =>
       buildChartData({
         bypassed,
@@ -199,7 +199,13 @@ const useResponseCurves = (): IResponseCurves => {
     [chartData, isEngineUsable],
   );
 
-  return { chartData, autoPreAmpValue, appliedChartData, isPreampLive };
+  return {
+    chartData,
+    autoPreAmpValue,
+    bandLines,
+    appliedChartData,
+    isPreampLive,
+  };
 };
 
 export default useResponseCurves;

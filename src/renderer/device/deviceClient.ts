@@ -44,6 +44,11 @@ export interface IDeviceClient {
 }
 
 interface IDeviceClientOptions {
+  /**
+   * Where a second canvas goes, for a drawing the page lays something of its
+   * own into the middle of: `live` is then painted there, alone.
+   */
+  over?: HTMLElement;
   onShown: () => void;
   /** The design or the player broke: the page goes back to FluidEQ's own. */
   onFailed: (message: string) => void;
@@ -59,24 +64,31 @@ const startPlayer = () =>
     ),
   );
 
-export const startDevice = (
-  host: HTMLElement,
-  { code, pictures }: IDevicePiece,
-  { onShown, onFailed }: IDeviceClientOptions,
-): IDeviceClient => {
-  // A canvas hands its drawing over once and for good, so each start has one
-  // of its own; it leaves with its workers.
+// A canvas hands its drawing over once and for good, so each start has one of
+// its own; it leaves with its workers.
+const canvasIn = (host: HTMLElement) => {
   const canvas = document.createElement('canvas');
   canvas.className = 'device-canvas';
   canvas.setAttribute('aria-hidden', 'true');
   host.append(canvas);
+  return canvas;
+};
+
+export const startDevice = (
+  host: HTMLElement,
+  { code, pictures }: IDevicePiece,
+  { over, onShown, onFailed }: IDeviceClientOptions,
+): IDeviceClient => {
+  const canvases = [host, ...(over ? [over] : [])].map(canvasIn);
   const address = URL.createObjectURL(
     new Blob([designScript(code)], { type: 'text/javascript' }),
   );
   const design = new Worker(address);
   const player = startPlayer();
   const line = new MessageChannel();
-  const drawn = canvas.transferControlToOffscreen();
+  const [drawn, drawnOver] = canvases.map((canvas) =>
+    canvas.transferControlToOffscreen(),
+  );
   const asks = new Map<number, (value: unknown) => void>();
   let lastAsk = 0;
   let isOver = false;
@@ -121,7 +133,7 @@ export const startDevice = (
     if (data.kind === 'worker-uncaught') {
       hearing.heard(data.error);
     } else if (data.kind === 'shown') {
-      canvas.classList.add('is-shown');
+      canvases.forEach((canvas) => canvas.classList.add('is-shown'));
       onShown();
     } else if (data.kind === 'failed') {
       fail(data.message);
@@ -130,10 +142,16 @@ export const startDevice = (
   player.onerror = (event) => fail(hearing.failed(event));
 
   tellDesign({ kind: 'player', port: line.port1 }, [line.port1]);
-  tellPlayer({ kind: 'open', canvas: drawn, design: line.port2, pictures }, [
-    drawn,
-    line.port2,
-  ]);
+  tellPlayer(
+    {
+      kind: 'open',
+      canvas: drawn,
+      over: drawnOver,
+      design: line.port2,
+      pictures,
+    },
+    [drawn, ...(drawnOver ? [drawnOver] : []), line.port2],
+  );
 
   return {
     needs,
@@ -152,7 +170,7 @@ export const startDevice = (
       design.terminate();
       player.terminate();
       URL.revokeObjectURL(address);
-      canvas.remove();
+      canvases.forEach((canvas) => canvas.remove());
       asks.clear();
     },
   };

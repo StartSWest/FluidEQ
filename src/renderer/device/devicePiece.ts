@@ -98,6 +98,8 @@ export interface IDevicePlace {
   size?: number;
   /** How many others it lies on top of on purpose: a knob on a knob. */
   over?: number;
+  /** The light round its knob, as the piece's code says it (`deviceRing.ts`). */
+  ring?: unknown;
 }
 
 /** What a piece says of itself once, for each of its windows. */
@@ -128,6 +130,8 @@ export type TToPlayer =
   | {
       kind: 'open';
       canvas: OffscreenCanvas;
+      /** Where `live` is painted, when it is a sheet of its own over the other. */
+      over?: OffscreenCanvas;
       design: MessagePort;
       pictures: Readonly<Record<string, ArrayBuffer>>;
     }

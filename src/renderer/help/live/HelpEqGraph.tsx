@@ -11,7 +11,7 @@ import { DEFAULT_GRAPH_LOOK } from 'common/graphStyles';
 import Chart from '../../graph/Chart';
 import type { IEditableChartPoint } from '../../graph/ChartController';
 import { buildChartData } from '../../graph/buildChartData';
-import { SUPPORTING_CURVE_OPACITY } from '../../graph/chartCurves';
+import { EQ_CURVE_ID, SUPPORTING_CURVE_OPACITY } from '../../graph/chartCurves';
 import liveTraceCurves from '../../graph/liveTraceCurves';
 import { GRID_BOTTOM_MARGIN, plotTopMargin } from '../../graph/plotMargins';
 import { getLineGainAtFrequency } from '../../graph/utils';
@@ -137,8 +137,7 @@ export const HelpEqPlot = ({
     const sorted = Object.values(HELP_EQ_FILTERS).sort(
       (a, b) => a.frequency - b.frequency,
     );
-    const eqCurve = data.find((curve) => curve.id === 'EQ Response')?.line
-      .points;
+    const eqCurve = data.find((curve) => curve.id === EQ_CURVE_ID)?.line.points;
     return sorted.map((filter, index) => {
       const colour = getBandColor(index / (sorted.length - 1), rainbow);
       return {
