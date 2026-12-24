@@ -68,6 +68,17 @@ export const WINDOW_HIDE_FOR_SWITCH_CHANNEL = 'window-hide-for-switch';
 export const WINDOW_REVEAL_CHANNEL = 'window-reveal';
 
 /**
+ * The page's word that somebody can see it, and its first frame is drawn: main
+ * raises the page's process over the work of other programs for as long as it
+ * is seen. Everything that moves is drawn there, and at normal priority a busy
+ * computer stopped it for 240 ms at a time beside a video that played smoothly
+ * (Ivan, 2026-12-24: "the video is smooth but the app is not"): a browser
+ * raises what it draws with, and FluidEQ had left its own behind. Chromium
+ * lowers it again by itself when nobody sees it.
+ */
+export const WINDOW_SEEN_CHANNEL = 'window-seen';
+
+/**
  * The page's word for where a Mac's traffic lights belong:
  * `[left, centreY, stripBottom]` in CSS pixels, measured off the strip that
  * is on screen (`TrafficLightSlot`). Main turns it into the system's points

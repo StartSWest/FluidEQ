@@ -28,6 +28,7 @@ import {
   TRAFFIC_LIGHTS_CHANNEL,
   WINDOW_HIDE_FOR_SWITCH_CHANNEL,
   WINDOW_REVEAL_CHANNEL,
+  WINDOW_SEEN_CHANNEL,
   type IWindowState,
 } from '../../common/windowMode';
 import {
@@ -36,6 +37,7 @@ import {
   trafficLightHeight,
   trafficLightPlacement,
 } from '../macWindowChrome';
+import raiseAboveNormal from '../processPriority';
 import { setTrayLocale } from '../tray';
 import { OUTSIDE_ORNAMENTS_CHANNEL } from '../../common/lookPackOrnaments';
 import { createOutsideOrnaments } from '../outsideOrnaments';
@@ -398,6 +400,12 @@ export const registerWindowIpc = ({
       return;
     }
     reveal();
+  });
+
+  onWindowMessage(WINDOW_SEEN_CHANNEL, (event) => {
+    if (event.sender === getMainWindow()?.webContents) {
+      raiseAboveNormal(event.sender.getOSProcessId(), 'The window');
+    }
   });
 
   /**

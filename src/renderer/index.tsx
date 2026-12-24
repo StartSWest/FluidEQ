@@ -29,6 +29,7 @@ import { loadLocale } from 'common/i18n';
 import App from './App';
 import { preloadLaunchTour } from './components/featureTour/featureTourPage';
 import ErrorBoundary from './ErrorBoundary';
+import watchWindowSeen from './shell/windowSeen';
 import { installGlobalErrorHandlers, reportError } from './utils/logger';
 import installTooltipLayer from './utils/tooltipLayer';
 import forgetReactTimings from './utils/forgetReactTimings';
@@ -93,6 +94,7 @@ const start = () => {
       <App />
     </ErrorBoundary>,
   );
+  watchWindowSeen();
 
   /**
    * Tell main the window is worth showing.
