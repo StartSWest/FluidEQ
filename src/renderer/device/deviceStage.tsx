@@ -220,7 +220,6 @@ export const DeviceHand = ({ id, control, children }: IDeviceHandProps) => {
 
 /** How the dial laid over a hand is worked: along a slot, on which scale. */
 export interface IDeviceTrack {
-  track?: 'fader' | 'rule';
   run?: TTrackRun;
   sweep?: IDialSweep;
   /**
@@ -260,7 +259,6 @@ export const useDeviceTrack = (
       ? ['right', 'left']
       : ['up', 'down'];
     return {
-      track: isAcross ? 'rule' : 'fader',
       run: place.isFlipped ? back : forth,
       sweep,
       isRolled: true,

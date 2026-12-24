@@ -4,7 +4,7 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { ReactNode, useMemo, useState } from 'react';
+import { ReactNode } from 'react';
 import { TranslationKey } from '../../common/i18n/en';
 import type { TStagePlace } from '../../common/stagePlaces';
 import LabelledKnob from '../components/LabelledKnob';
@@ -14,18 +14,7 @@ import type { IDevicePiece } from '../device/devicePiece';
 import { COMING, leaveDevice, useWornDevice } from '../device/wornDevices';
 import { useTranslation } from '../utils/I18nContext';
 import Switch from '../widgets/Switch';
-import { createHeldDials } from './heldDial';
-import StageCables from './StageCables';
-import {
-  cardLayoutProps,
-  stageOfCard,
-  StageLayoutProvider,
-  useCardLayout,
-  useIsStagePage,
-  useNeedles,
-} from './stageLayout';
-import StageNeedles from './StageNeedles';
-import StageWheel from './StageWheel';
+import { useIsStagePage } from './stageLayout';
 import useBarWords from './useBarWords';
 
 /**
@@ -246,34 +235,11 @@ const OwnCard = ({
   // breaks, and then the stage's name gives up its end (`is-tight`) before
   // the switches go down a line. Asked of the head itself, in each language.
   const head = useBarWords(locale, stageHeadWraps, 2);
-  const layout = useCardLayout(id);
-  const stage = stageOfCard(id);
-  // The element itself, not a ref to it: what is laid over the card's body is
-  // laid by its children, whose first layout runs before a ref of their
-  // parent's is filled, and a page opened with cables never hung them. Only
-  // an arranged card is told, so any other renders as often as it did.
-  const [body, setBody] = useState<HTMLDivElement | null>(null);
-  const hasNeedles = useNeedles(
-    body,
-    layout?.frequencies === 'scale' && stage === 'exciter',
-  );
-  const hasWheel = layout?.plan === 'scale' && layout.wheel === true;
-  const held = useMemo(
-    () => (hasWheel ? createHeldDials() : undefined),
-    [hasWheel],
-  );
-  const arrangement = useMemo(
-    () => layout && { layout, hasNeedles, held },
-    [hasNeedles, held, layout],
-  );
-  const cables = layout?.plan === 'panels' && stage ? layout.cables : undefined;
   return (
     <section
       id={id}
       className={`dsp-card${isEnabled ? ' is-active' : ''}`}
       aria-labelledby={`${id}-title`}
-      // eslint-disable-next-line react/jsx-props-no-spreading -- what the card says of its arrangement is one group of attributes, named together
-      {...cardLayoutProps(layout)}
     >
       {/* The preset on the left, the on/off on the RIGHT.
 
@@ -335,16 +301,7 @@ const OwnCard = ({
           />
         </div>
       </header>
-      <StageLayoutProvider value={arrangement}>
-        <div ref={layout && setBody} className="dsp-card-body">
-          {children}
-          {held ? <StageWheel held={held} /> : undefined}
-          {body && cables && stage ? (
-            <StageCables body={body} stage={stage} cables={cables} />
-          ) : undefined}
-          {body && hasNeedles ? <StageNeedles body={body} /> : undefined}
-        </div>
-      </StageLayoutProvider>
+      <div className="dsp-card-body">{children}</div>
     </section>
   );
 };

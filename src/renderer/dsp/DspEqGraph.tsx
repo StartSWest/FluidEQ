@@ -10,7 +10,6 @@ import { type TBandChannel } from '../../common/constants';
 import { IEqBandSettings, IEqSettings } from '../../common/dsp/chain';
 import { createCanvasLayer, prepareCanvasLayer } from './canvasLayer';
 import { createEqResponses } from './dspEqResponses';
-import { crisp, paintByHand } from './stageHandPass';
 import { createEqSpectrum } from './dspEqSpectrum';
 import type { ISpectrumTap } from './HeardSpectrum';
 import {
@@ -1032,17 +1031,13 @@ const DspEqGraph = ({
           const rim = isPick
             ? readInk(1)
             : (mark ?? accent(0.7, 'rgba(0,229,207,0.7)'));
-          const { globalAlpha } = pen;
-          crisp(pen, (to) => {
-            to.globalAlpha = globalAlpha;
-            to.beginPath();
-            to.arc(x, y, HANDLE_R, 0, Math.PI * 2);
-            to.fillStyle = face;
-            to.fill();
-            to.strokeStyle = rim;
-            to.lineWidth = 2;
-            to.stroke();
-          });
+          pen.beginPath();
+          pen.arc(x, y, HANDLE_R, 0, Math.PI * 2);
+          pen.fillStyle = face;
+          pen.fill();
+          pen.strokeStyle = rim;
+          pen.lineWidth = 2;
+          pen.stroke();
           // Which ear, beside the handle, on a band kept to one.
           if (twoEared && one.ear !== undefined) {
             drawEarTag(
@@ -1091,7 +1086,7 @@ const DspEqGraph = ({
 
     function tick() {
       frame = 0;
-      inWindowInk(drawnInkOf(canvas), () => paintByHand(canvas, paint));
+      inWindowInk(drawnInkOf(canvas), paint);
       if (spectrumTap()) {
         schedule();
       }

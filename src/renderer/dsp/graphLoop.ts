@@ -43,7 +43,6 @@ import {
 } from '../utils/framePace';
 import { subscribeRoot } from '../utils/theme';
 import { inWindowInk } from '../utils/windowInkScope';
-import { paintByHand } from './stageHandPass';
 import { readDspAnalysisLive, subscribeDspAnalysers } from './store';
 
 /** Handed to `paint`, so it can ask for a frame the engine would not give. */
@@ -114,9 +113,7 @@ export const startGraphLoop = (
   const handle: IGraphLoopFrame = { schedule };
 
   const paintNow = () =>
-    inWindowInk(drawnInkOf(options.canvas?.()), () =>
-      paintByHand(options.canvas?.(), () => paint(handle)),
-    );
+    inWindowInk(drawnInkOf(options.canvas?.()), () => paint(handle));
 
   function run(now: number) {
     // Cleared before painting, not after, so a `schedule` from inside `paint`

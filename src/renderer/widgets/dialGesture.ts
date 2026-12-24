@@ -69,10 +69,10 @@ export interface IDialGesture {
   /** What Ctrl+click does where going home is not writing `defaultValue`. */
   onReset?: () => void;
   /**
-   * The dial is drawn as a track (a fader, a rule: `KnobTrack`) and its
-   * value is where the grip stands on it: the way the track runs from its
-   * low end. The hand then moves the grip itself, pixel for pixel, over the
-   * element that carries `data-track`.
+   * The dial is a slide of a theme's device and its value is where the grip
+   * stands on it: the way the slide runs from its low end. The hand then
+   * moves the grip itself, pixel for pixel, over the element that carries
+   * `data-track`.
    */
   along?: TTrackRun;
   /** The scale drawn under it, where that is not the range's own. */

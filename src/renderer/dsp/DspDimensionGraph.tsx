@@ -20,7 +20,6 @@ import { IGraphLoopFrame, startGraphLoop } from './graphLoop';
 import { publishStagePlot } from './lens/stagePlot';
 import { paintFieldNames, paintOpening } from './plainPictures';
 import { scaleEndInk } from './scaleInk';
-import { paintByHand } from './stageHandPass';
 import { counterInk, fieldInk } from './dspInks';
 
 /**
@@ -476,8 +475,8 @@ const DspDimensionGraph = ({
       }
 
       paintField(enabled);
-      paintByHand(curveRef.current, () => paintCurve(enabled, guard));
-      paintByHand(historyRef.current, () => paintHistory(enabled));
+      paintCurve(enabled, guard);
+      paintHistory(enabled);
     };
 
     const loop = startGraphLoop(paint, {
@@ -522,9 +521,6 @@ const DspDimensionGraph = ({
     <div className={`dsp-dimension-graph${dimension.enabled ? '' : ' is-off'}`}>
       <canvas
         className="dsp-dimension-field"
-        // The goniometer fades on its own ground: read as lights the whole
-        // field was lit.
-        data-hand="own"
         ref={fieldRef}
         aria-label={t('dsp.dimension.fieldLabel')}
       />

@@ -31,12 +31,10 @@ import DspEqDevice from './DspEqDevice';
 import DspEqGraph from './DspEqGraph';
 import { rackPlaysEars } from './dspEqEars';
 import DspEqLegend from './DspEqLegend';
-import DspEqModules from './DspEqModules';
 import DspFilterShapeIcon from './DspFilterShapeIcon';
 import DspPhaseMeter from './DspPhaseMeter';
 import DspDynamicReadout from './DspDynamicReadout';
 import { hasDynamicBand } from './eqEngagement';
-import { useIsArranged } from './stageLayout';
 import useRackTreble from './useRackTreble';
 
 /** This card's order; the names are the ones the Bands page uses too. */
@@ -193,10 +191,7 @@ const DspEqCard = ({ eq, sampleRate, onChange, onCommit }: IDspEqCardProps) => {
   }
 
   const twoEared = rackPlaysEars(eq);
-  const isArranged = useIsArranged();
 
-  // Every dial, field and button of the page is said once here, then stands in
-  // the page's own rows or, under a skin that arranges it, on its modules.
   // How much of the chosen character to apply. At zero every one of
   // them collapses to the plain cookbook, so this is the off switch
   // as well as the dial.
@@ -550,56 +545,6 @@ const DspEqCard = ({ eq, sampleRate, onChange, onCommit }: IDspEqCardProps) => {
       )}
     </>
   );
-
-  if (isArranged) {
-    return (
-      <>
-        {picture}
-        <DspEqModules
-          bandNumber={(active < 0 ? lastPicked.current : active) + 1}
-          shape={shape}
-          insert={insert}
-          dials={{
-            band: (
-              <>
-                {freqDial}
-                {gainDial}
-                {qualityDial}
-              </>
-            ),
-            dynamics: (
-              <>
-                {thresholdDial}
-                {driveDial}
-              </>
-            ),
-            whole: (
-              <>
-                {characterDial}
-                {subsonicDial}
-                {fuzzDial}
-                {monoBelowDial}
-              </>
-            ),
-          }}
-          bandSwitch={{
-            id: 'dsp-eq-band-on',
-            isOn: band.enabled,
-            isDisabled: active < 0,
-            label: t('dsp.eq.band'),
-            onToggle: toggleBand,
-          }}
-          dynamicSwitch={{
-            id: `dsp-eq-dynamic-${active}`,
-            isOn: band.dynamic,
-            isDisabled: active < 0 || !band.enabled || !eq.enabled,
-            label: t('dsp.eq.dynamic'),
-            onToggle: toggleDynamic,
-          }}
-        />
-      </>
-    );
-  }
 
   return (
     <div className="dsp-eq">

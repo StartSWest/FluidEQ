@@ -22,8 +22,6 @@ import {
 } from './instrumentPack';
 import { parseLookColour, type TLookColour } from './lookPackColour';
 import { parseThemeFrame, type IThemeFrame } from './lookPackFrame';
-import type { IRackLayout } from './lookPackLayout';
-import { parseRackLayout } from './lookPackLayoutRead';
 import {
   parseOrnaments,
   parsePetAccessory,
@@ -179,8 +177,6 @@ export interface IRackRecipe {
   frame?: IFrame;
   /** The stage card's shape (`lookPackStage.ts`). */
   stage?: IStageShape;
-  /** How a stage's parts stand on its card (`lookPackLayout.ts`). */
-  layout?: IRackLayout;
 }
 
 /** How a surface layer mixes with what is under it, from CSS's own list. */
@@ -953,13 +949,11 @@ const parseRack = (
   }
   const frame = parseFrame(value.frame, pictures);
   const stage = parseStageShape(value.stage);
-  const layout = parseRackLayout(value.layout, pictures, refuse);
   return {
     dark,
     light,
     ...(frame === undefined ? {} : { frame }),
     ...(stage === undefined ? {} : { stage }),
-    ...(layout === undefined ? {} : { layout }),
   };
 };
 

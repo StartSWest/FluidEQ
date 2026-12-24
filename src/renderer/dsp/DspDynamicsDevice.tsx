@@ -158,7 +158,6 @@ const DeviceValue = ({
             unit={spec.unit}
             defaultValue={rest}
             isDisabled={isDisabled}
-            track={slot.track}
             run={slot.run}
             sweep={slot.sweep}
             isRolled={slot.isRolled}

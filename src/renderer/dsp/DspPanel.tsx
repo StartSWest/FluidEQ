@@ -31,7 +31,6 @@ import {
 import OutputEditingNotice from '../OutputEditingNotice';
 import { mainEqSilent, rackSuspension, useRackGate } from './rackPlacement';
 import { TDspSection } from './sections';
-import StageLayoutButton from './StageLayoutButton';
 import { useDspRail, useOpenSectionRequests } from './useDspRail';
 import useRackPower from './useRackPower';
 import { useTranslation } from '../utils/I18nContext';
@@ -360,7 +359,6 @@ const DspPanel = ({
                 <TitleRate rate={sampleRate} />
               ) : undefined}
             </h2>
-            <StageLayoutButton />
           </div>
           <DspChainPresetBar
             settings={settings}

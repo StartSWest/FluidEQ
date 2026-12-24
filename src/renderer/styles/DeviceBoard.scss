@@ -284,25 +284,22 @@
   }
 }
 
-/* A dial's own name and marks: the device has written them. */
-.device-hand .labelled-knob__label,
-.device-hand .stage-lights {
+/* A dial's own name: the device has written it. */
+.device-hand .labelled-knob__label {
   display: none;
+}
+
+/* A slide is held by all of its box, its corners too: only a knob is round. */
+.device-hand .knob--track {
+  border-radius: 0;
 }
 
 /*
  * A slide's throw, which the hand is measured along: its box is longer by
  * half a grip at each end, so that a grip at an end is held by any part.
  */
-.device-hand .knob-track,
-.device-hand .knob-track__line {
+.device-hand .knob-track {
   position: absolute;
-  inset: 0;
-  width: auto;
-  height: auto;
-}
-
-.device-hand .knob-track__line {
   inset: calc(var(--hand-pad-y) * var(--hand-unit))
     calc(var(--hand-pad-x) * var(--hand-unit));
 }

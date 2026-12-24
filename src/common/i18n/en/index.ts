@@ -90,7 +90,6 @@ import subscription from './subscription';
 import creator from './creator';
 import termsNotice from './termsNotice';
 import engineHealth from './engineHealth';
-import dspLayout from './dspLayout';
 import dspOff from './dspOff';
 import lyricsHandoff from './lyricsHandoff';
 import engineUpdate from './engineUpdate';
@@ -177,7 +176,6 @@ const en = {
   ...creator,
   ...termsNotice,
   ...engineHealth,
-  ...dspLayout,
   ...dspOff,
   ...lyricsHandoff,
   ...engineUpdate,

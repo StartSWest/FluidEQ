@@ -11,7 +11,6 @@ import type {
   TSkinLayer,
 } from '../../common/lookPack';
 import { lookColourCss } from '../../common/lookPackColour';
-import type { ILayoutDials, IRackLayout } from '../../common/lookPackLayout';
 import type {
   IGraticule,
   TStageDials,
@@ -267,94 +266,6 @@ export const stageShapeCss = (recipe: IRackRecipe): string[] => {
       '--rack-section-ground: color-mix(in srgb, var(--rack-base) 66%, transparent);',
       '--rack-bracket: block;',
       '--rack-section-text: center;',
-    );
-  }
-  return lines;
-};
-
-/**
- * The pictures of a skin's arrangement (`lookPackLayout.ts`), as declarations
- * for the skin's root rule: what the hand holds of a fader or a rule, a
- * switch's two ways, a unit's ears. The arrangement itself is on each card
- * (`dsp/stageLayout.tsx`). A picture the pack has not got writes nothing, and
- * the app's own drawing stands there.
- */
-export const stageLayoutCss = (
-  layout: IRackLayout,
-  pictures: Record<string, string>,
-): string[] => {
-  const grip = (name: string, dials: ILayoutDials | undefined) => {
-    const url = dials?.grip && pictures[dials.grip.picture];
-    return dials?.grip && url
-      ? [
-          `--rack-${name}-grip: url("${url}");`,
-          // The app's own cap has a line across it and an edge; the pack's
-          // picture is the whole of its own.
-          `--rack-${name}-grip-line: none;`,
-          `--rack-${name}-grip-edge: transparent;`,
-          `--rack-${name}-grip-width: ${round(dials.grip.width)}px;`,
-          `--rack-${name}-grip-height: ${round(dials.grip.height)}px;`,
-        ]
-      : [];
-  };
-  const lines = [...grip('lead', layout.lead), ...grip('trim', layout.trims)];
-  const own = layout.switch;
-  if (own && pictures[own.on] && pictures[own.off]) {
-    lines.push(
-      '--rack-switch-bat: none;',
-      '--rack-switch-clip: none;',
-      `--rack-switch-on: url("${pictures[own.on]}");`,
-      `--rack-switch-off: url("${pictures[own.off]}");`,
-      `--rack-switch-width: ${round(own.width)}px;`,
-      `--rack-switch-height: ${round(own.height)}px;`,
-    );
-  }
-  layout.groupInks?.forEach((ink, index) => {
-    lines.push(`--rack-group-ink-${index}: ${ink};`);
-  });
-  layout.trimInks?.forEach((ink, index) => {
-    lines.push(`--rack-trim-ink-${index}: ${ink};`);
-  });
-  layout.trimCaps?.forEach((name, index) => {
-    if (pictures[name]) {
-      lines.push(`--rack-trim-cap-${index}: url("${pictures[name]}");`);
-    }
-  });
-  const { ears, wheelFace, aside, window: read } = layout;
-  (['glass', 'case', 'rail', 'handles'] as const).forEach((name) => {
-    const part = layout[name];
-    const url = part && pictures[part.picture];
-    if (part && url) {
-      lines.push(
-        `--rack-${name}: url("${url}");`,
-        `--rack-${name}-width: ${round(part.width)}px;`,
-        `--rack-${name}-height: ${round(part.height)}px;`,
-      );
-    }
-  });
-  if (aside && pictures[aside.picture]) {
-    lines.push(
-      `--rack-aside: url("${pictures[aside.picture]}");`,
-      `--rack-aside-ink: ${aside.ink};`,
-    );
-  }
-  if (read) {
-    lines.push(
-      `--rack-window: ${read.fill};`,
-      `--rack-window-ink: ${read.ink};`,
-    );
-  }
-  if (wheelFace && pictures[wheelFace]) {
-    lines.push(
-      `--rack-wheel-face: url("${pictures[wheelFace]}");`,
-      '--rack-wheel-rim: transparent;',
-    );
-  }
-  if (ears && pictures[ears.picture]) {
-    lines.push(
-      `--rack-ear: url("${pictures[ears.picture]}");`,
-      `--rack-ear-width: ${round(ears.width)}px;`,
-      `--rack-ear-height: ${round(ears.height)}px;`,
     );
   }
   return lines;

@@ -71,7 +71,6 @@ const DeviceKnob = ({
           unit={unit}
           defaultValue={defaultValue}
           isDisabled={isDisabled}
-          track={slot.track}
           run={slot.run}
           sweep={slot.sweep}
           isRolled={slot.isRolled}

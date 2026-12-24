@@ -78,7 +78,6 @@ const StrengthHand = ({ active, layer, isDisabled }: IStrengthHandProps) => {
           unit="%"
           defaultValue={FULL}
           isDisabled={isDisabled}
-          track={slot.track}
           run={slot.run}
           sweep={slot.sweep}
           isRolled={slot.isRolled}

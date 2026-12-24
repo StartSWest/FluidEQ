@@ -383,12 +383,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 // the overall ones keep theirs. The loop above cannot start: the canvas is a
 // flex item of no height of its own, and its backing store says nothing to
 // the box. Under its floor the pane scrolls.
-// Not under a DSP skin's own arrangement, which sets its page out by its plan
-// (`_dspPlan.scss`).
 .workspace-tab-panel--dsp
-  .dsp-stage:has(
-    > :is(#dsp-eq, #dsp-exciter, #dsp-de-esser):not([data-plan])
-  ) {
+  .dsp-stage:has(> :is(#dsp-eq, #dsp-exciter, #dsp-de-esser)) {
   display: flex;
   flex: 1 0 auto;
   flex-direction: column;
@@ -549,22 +545,18 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 }
 
 // Full HD: the same arrangement, denser.
-//
-// The page's own arrangement alone: one a DSP skin brings (`data-plan`) has
-// its own room between its parts, and a rule by the card's id beats any it
-// can write - the modular's cables hung over its modules' names.
 @media (max-height: $bp-full-hd-height) {
   #dsp-exciter {
     --dsp-knob: 64px;
   }
 
-  #dsp-exciter:not([data-plan]) .dsp-exciter-controls,
-  #dsp-exciter:not([data-plan]) .dsp-exciter-band-row,
-  #dsp-exciter:not([data-plan]) .dsp-exciter-global-row {
+  #dsp-exciter .dsp-exciter-controls,
+  #dsp-exciter .dsp-exciter-band-row,
+  #dsp-exciter .dsp-exciter-global-row {
     gap: 8px;
   }
 
-  #dsp-exciter:not([data-plan]) .dsp-band {
+  #dsp-exciter .dsp-band {
     gap: 4px;
     padding: 6px 8px 3px;
   }

@@ -241,9 +241,9 @@ $curve-draft: var(--ink-preset);
   @include dsp-knob-card;
 }
 
-// The two groups' names are for a page that names its groups: a skin's
-// arrangement, or the window with no theme (`_plainCurve.scss`).
-.dsp-card:not([data-plan])
+// The two groups' names are for the window with no theme, which names its
+// groups (`_plainCurve.scss`).
+.dsp-card
   .dsp-curve-strip
   > :is(.dsp-curve-strength, .dsp-curve-fields)
   > .dsp-band-title {

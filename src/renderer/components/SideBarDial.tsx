@@ -76,7 +76,6 @@ const SideBarDial = ({
         defaultValue={defaultValue}
         centre={centre}
         isDisabled={isDisabled}
-        track={slot.track}
         run={slot.run}
         sweep={slot.sweep}
         isRolled={slot.isRolled}

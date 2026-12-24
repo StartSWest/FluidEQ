@@ -41,12 +41,7 @@ import { curveAtStrength, writtenGain } from './curveAtStrength';
 import { InfoMark } from './GenreNotesParts';
 import { genreNotesFor } from './genreNotesModel';
 import { openGenreNotes } from './genreNotesStore';
-import {
-  cardLayoutProps,
-  StageLayoutProvider,
-  useCardLayout,
-  useIsStagePage,
-} from './stageLayout';
+import { useIsStagePage } from './stageLayout';
 import type { TranslationKey } from '../../common/i18n/en';
 import useCurveStartFrom, { type ICurveStart } from './useCurveStartFrom';
 import HeardSpectrum, { type ISpectrumTap } from './HeardSpectrum';
@@ -209,7 +204,6 @@ const DspCurveCard = ({
   };
 
   const ink = isDraft ? ColorEnum.PRESET_EDIT : undefined;
-  const layout = useCardLayout(id);
 
   // The worn theme's device, on the filter's own page alone, and only where
   // there is a capture: its picture lives by what is heard.
@@ -362,30 +356,26 @@ const DspCurveCard = ({
         onAdd={addBand}
       />
 
-      {/* On a device a dial goes the way the device drew it, not a skin's. */}
-      <StageLayoutProvider value={piece || !layout ? undefined : { layout }}>
-        <div className="dsp-curve-strip">
-          {strength ? (
-            <div className="dsp-eq-strip-dials dsp-curve-strength">
-              {/* A skin that sets the page out in groups names them, and so
-                  does the window with no theme; elsewhere the name is not
-                  drawn (`_dspCurve.scss`). */}
-              <span className="dsp-band-title">{t('dsp.curve.title')}</span>
-              {strengthDial}
-            </div>
-          ) : (
-            <DeviceOnly>{strengthDial}</DeviceOnly>
-          )}
-          <DspCurveBandFields
-            band={selected < 0 ? undefined : shown.bands[selected]}
-            name={`${t('dsp.eq.band')} ${Math.max(0, selected) + 1}`}
-            isDisabled={false}
-            onPatch={(patch) => patchBand(selected, patch)}
-            onCommit={onCommit}
-            onRemove={removeBand}
-          />
-        </div>
-      </StageLayoutProvider>
+      <div className="dsp-curve-strip">
+        {strength ? (
+          <div className="dsp-eq-strip-dials dsp-curve-strength">
+            {/* The window with no theme names its groups; elsewhere the name
+                is not drawn (`_dspCurve.scss`). */}
+            <span className="dsp-band-title">{t('dsp.curve.title')}</span>
+            {strengthDial}
+          </div>
+        ) : (
+          <DeviceOnly>{strengthDial}</DeviceOnly>
+        )}
+        <DspCurveBandFields
+          band={selected < 0 ? undefined : shown.bands[selected]}
+          name={`${t('dsp.eq.band')} ${Math.max(0, selected) + 1}`}
+          isDisabled={false}
+          onPatch={(patch) => patchBand(selected, patch)}
+          onCommit={onCommit}
+          onRemove={removeBand}
+        />
+      </div>
     </div>
   );
 
@@ -422,8 +412,6 @@ const DspCurveCard = ({
         isDraft ? ' is-draft' : ''
       }`}
       aria-labelledby={`${id}-title`}
-      // eslint-disable-next-line react/jsx-props-no-spreading -- what the card says of its arrangement is one group of attributes, named together
-      {...cardLayoutProps(layout)}
     >
       <header className="dsp-card-header has-toolbar">
         <h3 className="dsp-card-title is-visually-hidden" id={`${id}-title`}>

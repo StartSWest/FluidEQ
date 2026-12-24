@@ -209,7 +209,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     height: 150px;
   }
 
-  #dsp-exciter:not([data-plan]) .dsp-exciter-controls {
+  #dsp-exciter .dsp-exciter-controls {
     gap: 6px;
   }
 
@@ -220,7 +220,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   @include low-pictures;
 
   // Its two rows of sections, whole under the page's notice.
-  #dsp-exciter:not([data-plan]) {
+  #dsp-exciter {
     .dsp-exciter-canvas.dsp-exciter-canvas {
       height: 100px;
     }

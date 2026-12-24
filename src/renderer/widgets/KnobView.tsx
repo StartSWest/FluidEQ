@@ -7,7 +7,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import { KeyboardEvent, useLayoutEffect, useRef, useState } from 'react';
 import type { TDialView } from './dialGesture';
 import KnobDrawing, { knobClassOf } from './KnobDrawing';
-import KnobTrack, { trackStyle, type TTrack } from './KnobTrack';
 import parseTypedNumber from './typedNumber';
 import { useTranslation } from '../utils/I18nContext';
 import { useKnobDesign } from '../utils/knobDesign';
@@ -19,8 +18,11 @@ interface IKnobViewProps {
   /** Shown after the reading — `Q` for a width, `dB` for a level. */
   unit: string;
   isDisabled: boolean;
-  /** Drawn as a track and not as a knob (`KnobTrack`). */
-  track?: TTrack;
+  /**
+   * A slide of a theme's device, whose drawing is the device's: here it is
+   * only the stretch the gesture measures (`DeviceBoard.scss`).
+   */
+  isSlide?: boolean;
 }
 
 /** The box a reading is turned into: the text it opened with, and what is in
@@ -61,7 +63,12 @@ interface ITyping {
  * press. Holding the rounded text costs nothing, because a box left as it
  * opened sets nothing — the value it rounds stays as it was.
  */
-const KnobView = ({ view, unit, isDisabled, track }: IKnobViewProps) => {
+const KnobView = ({
+  view,
+  unit,
+  isDisabled,
+  isSlide = false,
+}: IKnobViewProps) => {
   const { t } = useTranslation();
   const design = useKnobDesign();
   const {
@@ -128,17 +135,14 @@ const KnobView = ({ view, unit, isDisabled, track }: IKnobViewProps) => {
   return (
     <div
       className={`knob-readout${isLit ? ' is-lit' : ''}${isDisabled ? ' is-disabled' : ''}`}
-      style={
-        track ? trackStyle(clampedProgress, arcStart, arcLength) : undefined
-      }
     >
       <div
-        className={`knob ${track ? `knob--track knob--${track}` : knobClassOf(design)}${isDisabled ? ' knob--disabled' : ''}`}
+        className={`knob ${isSlide ? 'knob--track' : knobClassOf(design)}${isDisabled ? ' knob--disabled' : ''}`}
         // eslint-disable-next-line react/jsx-props-no-spreading -- the dial gesture is one group of handlers, named together
         {...dialProps}
       >
-        {track ? (
-          <KnobTrack />
+        {isSlide ? (
+          <span className="knob-track" data-track="" aria-hidden="true" />
         ) : (
           <KnobDrawing
             design={design}

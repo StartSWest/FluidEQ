@@ -259,12 +259,7 @@ const drawScope = (context: CanvasRenderingContext2D, box: IBox): void => {
  * twenty-three times a second and a re-render each time would be pointless
  * churn for something that repaints itself.
  */
-interface IDspPhaseMeterProps {
-  /** Named as a group of the page's dials is, for a skin that sets it beside them (`DspEqModules`). */
-  isModule?: boolean;
-}
-
-const DspPhaseMeter = ({ isModule = false }: IDspPhaseMeterProps) => {
+const DspPhaseMeter = () => {
   const { t } = useTranslation();
   const view = useDspPhaseView();
   // A theme's device draws its own (`device/readers/eq.ts`).
@@ -428,21 +423,12 @@ const DspPhaseMeter = ({ isModule = false }: IDspPhaseMeterProps) => {
   }, [view]);
 
   return (
-    <div className={`${isModule ? 'dsp-band ' : ''}dsp-eq-phase`}>
-      <div className={isModule ? 'dsp-band-head' : 'dsp-eq-phase-head'}>
-        <span className={isModule ? 'dsp-band-title' : 'dsp-eq-preset-label'}>
-          {t('dsp.eq.phase')}
-        </span>
+    <div className="dsp-eq-phase">
+      <div className="dsp-eq-phase-head">
+        <span className="dsp-eq-preset-label">{t('dsp.eq.phase')}</span>
         <DspPhaseModes view={view} onChange={setDspPhaseView} />
       </div>
-      {!isDevice && (
-        <canvas
-          ref={canvasRef}
-          className="dsp-eq-phase-canvas"
-          // A needle's face on every device: read as lights it is no needle.
-          data-hand="own"
-        />
-      )}
+      {!isDevice && <canvas ref={canvasRef} className="dsp-eq-phase-canvas" />}
     </div>
   );
 };

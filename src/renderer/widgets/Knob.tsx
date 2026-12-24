@@ -11,7 +11,6 @@ the Free Software Foundation, either version 3 of the License, or
 import useDialGesture, { type TTrackRun } from './dialGesture';
 import type { IDialSweep } from './dialSweep';
 import KnobView from './KnobView';
-import { TRACK_RUNS, type TTrack } from './KnobTrack';
 
 interface IKnobProps {
   name: string;
@@ -57,16 +56,14 @@ interface IKnobProps {
    */
   onReset?: () => void;
   /**
-   * What draws it where a DSP skin's arrangement says so: a fader or a rule
-   * in the knob's place (`KnobTrack`), the same control behind it.
-   */
-  track?: TTrack;
-  /**
    * How its range lies along what it is turned on, where a theme's device
    * drew a scale of its own (`device/deviceStage.tsx`).
    */
   sweep?: IDialSweep;
-  /** The way the track runs from its low end, where not its drawing's own. */
+  /**
+   * A slide of a theme's device, and the way it runs from its low end: the
+   * same control, worked along the slot the device drew.
+   */
   run?: TTrackRun;
   /** Its track is a wheel's, rolled from wherever it is taken. */
   isRolled?: boolean;
@@ -90,7 +87,6 @@ const Knob = ({
   defaultValue,
   centre,
   onReset,
-  track,
   sweep,
   run,
   isRolled,
@@ -108,14 +104,19 @@ const Knob = ({
     defaultValue,
     centre,
     onReset,
-    along: run ?? (track && TRACK_RUNS[track]),
+    along: run,
     drawnSweep: sweep,
     isRolled,
     handleChange,
   });
 
   return (
-    <KnobView view={view} unit={unit} isDisabled={isDisabled} track={track} />
+    <KnobView
+      view={view}
+      unit={unit}
+      isDisabled={isDisabled}
+      isSlide={run !== undefined}
+    />
   );
 };
 

@@ -71,7 +71,6 @@ import drawThemeHand, { watchThemeHand } from '../themeHand/wornHand';
 import { takePackPictures } from './packPictureUrls';
 import { setStageSides } from './stageSides';
 import { wearDevicesOf } from '../device/deviceSource';
-import { setWornStageLayout } from './wornStageLayout';
 import {
   defaultThemeId,
   isBundledLook,
@@ -163,7 +162,6 @@ const drawRack = () => {
     delete root.dataset.rackSkin;
     delete root.dataset.rackFrame;
     STAGE_SHAPE_ATTRIBUTES.forEach((name) => delete root.dataset[name]);
-    setWornStageLayout(undefined);
     wearDevicesOf('rack', undefined);
     setStageSides();
     return;
@@ -189,9 +187,7 @@ const drawRack = () => {
       root.dataset[name] = value;
     }
   });
-  // How it stands a stage's parts, in the same step as its colours.
-  setWornStageLayout(recipe.layout);
-  // Or draws each page whole, as a device of its own.
+  // The pages it draws whole, each as a device of its own.
   wearDevicesOf('rack', pack);
   // And the inks its plate and its screens are drawn on in.
   setStageSides(recipe);

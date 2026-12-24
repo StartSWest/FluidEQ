@@ -24,8 +24,6 @@ import {
 } from './store';
 import { IGraphLoopFrame, startGraphLoop } from './graphLoop';
 import { publishStagePlot } from './lens/stagePlot';
-import { LADDER } from './StageLights';
-import { ledHandOf } from './stageHand';
 import {
   EXCITER_LEGEND,
   EXCITER_PLOT_INSET,
@@ -83,26 +81,6 @@ const bandFromEdges = (
   return { ...band, ...position };
 };
 
-/** The groups whose level the engine reports, in the order it does. */
-const LIT_GROUPS = ['low', 'mid', 'high', 'organic'];
-
-/** The lights beside a skin's faders follow the same eased figures as the picture. */
-const showGroupLevels = (
-  canvas: HTMLCanvasElement,
-  amounts: readonly number[],
-) => {
-  const card = canvas.closest('.dsp-card');
-  LIT_GROUPS.forEach((group, index) => {
-    const lights = card?.querySelector<HTMLElement>(
-      `[data-lights="exciter.${group}"]`,
-    );
-    const level = String(Math.round((amounts[index] ?? 0) * LADDER) / LADDER);
-    if (lights && lights.style.getPropertyValue('--level') !== level) {
-      lights.style.setProperty('--level', level);
-    }
-  });
-};
-
 interface IDspExciterGraphProps {
   settings: IExciterSettings;
   onChange: (next: IExciterSettings) => void;
@@ -123,8 +101,6 @@ const DspExciterGraph = ({
   const drawn = useRef([0, 0, 0, 0]);
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
-  const namesRef = useRef<readonly string[]>([]);
-  namesRef.current = EXCITER_LEGEND.map(({ key }) => t(key));
   const selectedBandRef = useRef<number | undefined>(undefined);
   const hoverRef = useRef<IGraphHit | undefined>(undefined);
   const dragRef = useRef<IGraphDrag | undefined>(undefined);
@@ -415,7 +391,6 @@ const DspExciterGraph = ({
       const activeHit = activeDrag
         ? { bandIndex: activeDrag.bandIndex, part: activeDrag.part }
         : hoverRef.current;
-      showGroupLevels(canvas, drawn.current);
       publishStagePlot(canvas, {
         left: EXCITER_PLOT_INSET.left,
         right: width - EXCITER_PLOT_INSET.right,
@@ -424,8 +399,6 @@ const DspExciterGraph = ({
         x: (hz) => exciterFrequencyToX(hz, width),
       });
       paintExciterPlot(context, width, height, {
-        hand: ledHandOf(canvas),
-        names: namesRef.current,
         settings: current,
         amounts: drawn.current,
         spectrum: readSpectrum(),
@@ -459,9 +432,6 @@ const DspExciterGraph = ({
       }`}
     >
       <canvas
-        // Drawn as lights by its own hand (`exciterLights.ts`): each band's in
-        // the band's colour, which no reading of the finished picture could tell.
-        data-hand="led"
         ref={canvasRef}
         className="dsp-eq-graph dsp-exciter-canvas"
         onPointerDown={handlePointerDown}

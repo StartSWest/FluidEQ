@@ -18,10 +18,8 @@ import {
   baseCurveInk,
   skyInk,
 } from './dspInks';
-import paintExciterLights from './exciterLights';
 import { IEdgeSpan, formatEdge, placeEdgeReadouts } from './exciterReadouts';
 import { scaleChannelsAt, scaleEndInk, scalePaint } from './scaleInk';
-import type { IStageHand } from './stageHand';
 
 /**
  * The Exciter's picture: where each band works and what it is doing, over
@@ -92,9 +90,6 @@ const GLOW_PX = 26;
 
 const EDGE_HANDLE_HEIGHT = 28;
 
-/** The bands' names on a skin's own display. */
-const LIGHTS_FONT = `600 ${GRAPH_FONT.replace('11px', '12px')}`;
-
 /** The band colours, low to high, and the organic stage's own. */
 /**
  * Low and mid in the tokens a scene recolours (`dspInks.ts`); high stays
@@ -157,9 +152,6 @@ export interface IExciterPlotFrame {
   /** The part of it under the pointer or in hand. */
   hotPart: TExciterBandPart | undefined;
   textInk: string;
-  /** The worn skin's own way of drawing it, with what each band is called. */
-  hand?: IStageHand;
-  names?: readonly string[];
 }
 
 /** How far up the plot the spectrum stands at a frequency, 0 to 1. */
@@ -214,19 +206,7 @@ export const paintExciterPlot = (
   });
 
   /* ---------------------------------------------------- the spectrum */
-  if (frame.hand) {
-    paintExciterLights(context, {
-      settings: current,
-      amounts,
-      level: spectrum && ((hz) => spectrumLevel(spectrum, hz)),
-      hand: frame.hand,
-      names: frame.names ?? [],
-      font: LIGHTS_FONT,
-      plot: { left: PAD_L, right: width - PAD_R, top: PAD_T, floor: floorY },
-      toX,
-      toHz: (x) => exciterXToFrequency(x, width),
-    });
-  } else if (spectrum) {
+  if (spectrum) {
     context.beginPath();
     context.moveTo(PAD_L, floorY);
     for (let x = 0; x <= plotW; x += 1) {
@@ -268,7 +248,7 @@ export const paintExciterPlot = (
     // knob position, so switching or bypassing a band is drawn as the same
     // continuous movement the listener hears.
     const amount = Math.min(1, amounts[index] ?? 0);
-    if (frame.hand || !current.enabled || !band.enabled || amount <= 0.002) {
+    if (!current.enabled || !band.enabled || amount <= 0.002) {
       return;
     }
     const { lowHz, highHz } = exciterBandEdgesForIndex(
@@ -296,7 +276,7 @@ export const paintExciterPlot = (
   // drawn solidly — with three spans free to overlap, drawing all six at
   // equal weight was a picket fence nobody could read.
   context.lineWidth = 1;
-  (frame.hand ? [] : current.bands).forEach((band, index) => {
+  current.bands.forEach((band, index) => {
     const isOn = current.enabled && band.enabled;
     const { lowHz, highHz } = exciterBandEdgesForIndex(
       index,
@@ -316,7 +296,7 @@ export const paintExciterPlot = (
   context.setLineDash([]);
 
   /* ---------------------------------------------------- the organic */
-  if (!frame.hand && current.enabled && current.organic.enabled) {
+  if (current.enabled && current.organic.enabled) {
     /**
      * Its span, which widens with Range while remaining band-limited.
      *
@@ -398,7 +378,7 @@ export const paintExciterPlot = (
   // `exciterReadouts.ts`, which keeps them off each other and inside the plot.
   const spans: IEdgeSpan[] = current.enabled
     ? current.bands.flatMap((band, index) => {
-        if (!band.enabled || (frame.hand && index !== focusedBand)) {
+        if (!band.enabled) {
           return [];
         }
         const { lowHz, highHz } = exciterBandEdgesForIndex(
