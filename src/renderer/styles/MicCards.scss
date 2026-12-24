@@ -399,6 +399,9 @@ $mic-taken: #e86a34;
 @container dsp-card (min-width: #{$bp-md}) {
   #mic-own > .dsp-card-body {
     display: grid;
+    // As high as what they say, from the top: in a tall window the rows shared
+    // the whole page out, and the two buttons at the foot stood 143px high.
+    align-content: start;
     align-items: stretch;
     grid-template-columns: minmax(0, 5fr) minmax(0, 3fr);
     gap: 10px;

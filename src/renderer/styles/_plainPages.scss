@@ -62,8 +62,12 @@ $graph: '#{$page}:has(> :is(#dsp-eq, #dsp-exciter, #dsp-de-esser)) .dsp-eq-plot.
   }
 
   // What stands under the graph has its own height, whatever share of a row
-  // it asked for when the body was a wrapping row.
+  // it asked for when the body was a wrapping row. The De-esser's asks for a
+  // whole row (`_dspDeEsser.scss`), which in a column is the whole height: at
+  // 2560 by 1392 its four boxes stood 820px high round 150px of dials, and the
+  // picture over them was a strip.
   > :is(
+    .dsp-de-esser-controls,
     .dsp-band,
     .dsp-crossovers,
     .dsp-normalizer-stats,
