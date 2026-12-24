@@ -1056,10 +1056,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
   gap: 8px;
   height: 30px;
   padding: 0 12px;
-  border: 1px solid color-mix(in srgb, $primary-lighter 30%, transparent);
+  border: 1px solid color-mix(in srgb, $ink-tuned 30%, transparent);
   border-radius: $radius-m;
-  background: color-mix(in srgb, $primary-lighter 9%, transparent);
-  color: $primary-lighter;
+  background: color-mix(in srgb, $ink-tuned 9%, transparent);
+  color: $ink-tuned;
   font-size: $text-small;
   font-weight: $weight-semibold;
 }
@@ -1100,8 +1100,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 }
 
 .gaming-paused__pad {
-  fill: color-mix(in srgb, $primary-lighter 14%, transparent);
-  stroke: $primary-lighter;
+  fill: color-mix(in srgb, $ink-tuned 14%, transparent);
+  stroke: $ink-tuned;
   stroke-width: 2;
 }
 
@@ -1240,7 +1240,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
   align-items: center;
   gap: 8px;
   margin: 0 0 6px;
-  color: $primary-lighter;
+  // The dark window's lilac was all but unseen on a light one, 1.4 to 1.
+  color: $ink-tuned;
   font-size: $text-small;
   font-weight: $weight-semibold;
 }

@@ -757,9 +757,9 @@ $studio-stage-floor: 148px;
 
   // Sent and waiting for review: done on the member's side, not yet out.
   &.is-review {
-    color: $primary-lighter;
-    border-color: color-mix(in srgb, $primary-lighter 35%, transparent);
-    background: color-mix(in srgb, $primary-lighter 8%, transparent);
+    color: $ink-tuned;
+    border-color: color-mix(in srgb, $ink-tuned 35%, transparent);
+    background: color-mix(in srgb, $ink-tuned 8%, transparent);
 
     &::before {
       border: 1.5px solid currentColor;
