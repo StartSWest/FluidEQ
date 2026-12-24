@@ -8,6 +8,11 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { TranslationKey } from '../../common/i18n/en';
 import { startGraphLoop } from '../dsp/graphLoop';
 import { readDspAnalysisLive } from '../dsp/store';
+import {
+  displayTickMs,
+  isFrameDue,
+  WINDOW_DRAWING_PACE_MS,
+} from '../utils/framePace';
 import { useTranslation } from '../utils/I18nContext';
 import { pageFit, type IDeviceFit, type IDeviceRoom } from './deviceFit';
 import { startDevice, type IDeviceClient } from './deviceClient';
@@ -247,13 +252,26 @@ const DeviceBoard = ({
     );
   }, [plan, width, piece]);
 
-  // The music's part: a frame while sound passes, one more when it stops.
+  // The music's part: a frame while sound passes, one more when it stops. At
+  // the pace of the window's other drawings (`framePace.ts`): the whole device
+  // is written, read and painted for each, so a display of 240 a second gets
+  // every other one.
   useEffect(() => {
     let seconds = 0;
     let before = 0;
     let heard = 0;
+    let drawnAt = -Infinity;
+    let tickAt: number | undefined;
+    let tickMs = 1000 / 60;
     const loop = startGraphLoop(({ schedule }) => {
       const now = performance.now();
+      tickMs = displayTickMs(now, tickAt, tickMs);
+      tickAt = now;
+      if (!isFrameDue(now - drawnAt, WINDOW_DRAWING_PACE_MS, tickMs)) {
+        schedule();
+        return;
+      }
+      drawnAt = now;
       const playing = readDspAnalysisLive() || sounding.current;
       if (playing) {
         heard = now;

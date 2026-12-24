@@ -36,6 +36,9 @@ export const times = (m: TMatrix, n: TMatrix): TMatrix => [
   m[1] * n[4] + m[3] * n[5] + m[5],
 ];
 const STILL: TMatrix = [1, 0, 0, 1, 0, 0];
+/** How much larger a unit is once moved. */
+export const scaleOf = ([a, b, c, d]: TMatrix): number =>
+  Math.sqrt(Math.abs(a * d - b * c));
 
 const moveOf = (kind: string, [a = 0, b, c, d, e, f]: number[]): TMatrix => {
   if (kind === 'translate') {

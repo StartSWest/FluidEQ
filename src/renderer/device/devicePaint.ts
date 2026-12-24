@@ -8,12 +8,14 @@ import { namedMarks, type IMarkNode } from './deviceMarkup';
 import {
   numberOr,
   numbersIn,
+  scaleOf,
   shareOr,
   times,
   transformOf,
   type TMatrix,
 } from './deviceNumbers';
 import type { IDeviceBox } from './devicePathBox';
+import { reachOf } from './deviceReach';
 import { boxOf, lineOf, SHAPES, stopColour } from './deviceShapes';
 import {
   lettersOf,
@@ -38,18 +40,23 @@ import {
 
 export type TDevicePictures = ReadonlyMap<string, CanvasImageSource>;
 
-/** A sheet of its own for a group, the size of the canvas it goes back on. */
+/**
+ * A clean sheet for a group that is painted apart: at least so large, and as
+ * large as the group, not as the device (`deviceReach.ts`). `done` once it is
+ * back on what it was taken from: the next group's may be the same one.
+ */
 export type TDeviceSheet = (
   width: number,
   height: number,
 ) => {
   canvas: CanvasImageSource;
   context: TDeviceContext;
+  done?: () => void;
 };
 
 export interface IDevicePaint {
   context: TDeviceContext;
-  /** The canvas, in its own pixels: a sheet is made this size. */
+  /** The canvas, in its own pixels. */
   width: number;
   height: number;
   nodes: readonly IMarkNode[];
@@ -121,10 +128,9 @@ const ruleOf = (
   return written === 'evenodd' ? 'evenodd' : 'nonzero';
 };
 
-/** How much larger a unit is on the canvas than in the drawing. */
-const scaleOf = (context: TDeviceContext): number => {
-  const { a, b, c, d } = context.getTransform();
-  return Math.sqrt(Math.abs(a * d - b * c));
+const matrixOf = (context: TDeviceContext): TMatrix => {
+  const { a, b, c, d, e, f } = context.getTransform();
+  return [a, b, c, d, e, f];
 };
 
 export const paintDevice = ({
@@ -276,14 +282,19 @@ export const paintDevice = ({
     anchor: at['text-anchor'] ?? worn.anchor,
   });
 
-  const blurOf = (context: TDeviceContext, written: string | undefined) => {
-    const node = written ? named(written, 'filter') : null;
-    const spread = numberOr(
-      node?.kids.find((kid) => kid.tag === 'feGaussianBlur')?.at.stdDeviation,
+  /** A named blur's deviation, in the drawing's units. */
+  const spreadOf = (written: string): number =>
+    numberOr(
+      named(written, 'filter')?.kids.find((kid) => kid.tag === 'feGaussianBlur')
+        ?.at.stdDeviation,
       0,
     );
+  const blurOf = (context: TDeviceContext, written: string) => {
+    const spread = spreadOf(written);
     // A canvas blurs in its own pixels, whatever its transform says.
-    return spread > 0 ? `blur(${spread * scaleOf(context)}px)` : 'none';
+    return spread > 0
+      ? `blur(${spread * scaleOf(matrixOf(context))}px)`
+      : 'none';
   };
 
   /**
@@ -442,10 +453,33 @@ export const paintDevice = ({
       (holds || (isShape && worn.fill !== 'none' && worn.stroke !== 'none'));
     let on = context;
     let own: ReturnType<TDeviceSheet> | null = null;
-    if (apart) {
-      own = sheet(width, height);
-      own.context.setTransform(context.getTransform());
+    const reached = apart
+      ? reachOf(
+          // Its own place and blur are the context's already.
+          tag === 'g'
+            ? node.kids
+            : [{ ...node, at: { ...at, transform: '', filter: '' } }],
+          {
+            isStroked: worn.stroke !== 'none',
+            strokeWidth: worn.strokeWidth,
+            miter: worn.miter,
+            size: worn.letters.size,
+            spacing: worn.letters.spacing,
+          },
+          matrixOf(context),
+          context.canvas,
+          spreadOf,
+        )
+      : null;
+    if (reached) {
+      own = sheet(reached.width, reached.height);
+      const [a, b, c, d, e, f] = matrixOf(context);
+      own.context.setTransform(a, b, c, d, e - reached.x, f - reached.y);
       on = own.context;
+    } else if (apart) {
+      // None of it is on the canvas.
+      context.restore();
+      return;
     } else {
       context.globalAlpha *= strength;
       if (mixed) {
@@ -478,7 +512,7 @@ export const paintDevice = ({
     } else {
       paintText(on, node, worn, round);
     }
-    if (own) {
+    if (own && reached) {
       context.setTransform(1, 0, 0, 1, 0, 0);
       context.globalAlpha *= strength;
       if (mixed) {
@@ -487,7 +521,9 @@ export const paintDevice = ({
       if (blur !== 'none') {
         context.filter = blur;
       }
-      context.drawImage(own.canvas, 0, 0);
+      const { x, y, width: wide, height: high } = reached;
+      context.drawImage(own.canvas, 0, 0, wide, high, x, y, wide, high);
+      own.done?.();
     }
     context.restore();
   };

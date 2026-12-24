@@ -4,8 +4,14 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { paintDevice, type TDeviceSheet } from './devicePaint';
+import { paintDevice } from './devicePaint';
 import { readMarkup, type IMarkNode } from './deviceMarkup';
+import {
+  createDevicePictures,
+  picturesNamed,
+  type IDevicePictures,
+} from './devicePictures';
+import createDeviceSheets from './deviceSheets';
 import type {
   IDesignAnswer,
   IDeviceFrame,
@@ -24,6 +30,10 @@ import { relayUncaughtErrors, type IWorkerScope } from '../graph/workerErrors';
  * own between the two (the graph's names, over its line and under its nodes)
  * has them on two canvases instead.
  *
+ * What comes back the same, letter by letter, is not painted again: a value
+ * turned or a pointer passing over the controls changes the first drawing less
+ * often than not.
+ *
  * One frame at a time: a frame that arrives while one is being drawn takes the
  * place of any that waits, so a slow PC draws fewer and is never behind.
  */
@@ -39,7 +49,7 @@ let context: OffscreenCanvasRenderingContext2D | null = null;
 /** The second sheet, where the page keeps `live` apart from `still`. */
 let over: OffscreenCanvasRenderingContext2D | null = null;
 let design: MessagePort | undefined;
-let pictures = new Map<string, ImageBitmap>();
+let pictures: IDevicePictures | undefined;
 let state: IDeviceState | undefined;
 let frame: IDeviceFrame = { t: 0, playing: false, r: {} };
 /** The canvas asked for, and the drawing's own size, which it is scaled from. */
@@ -47,70 +57,82 @@ let asked = { width: 0, height: 0, units: 0 };
 let ground: OffscreenCanvas | undefined;
 let names: Map<string, IMarkNode> | undefined;
 let isStillOld = true;
+/** What the drawing on its way was asked for: the page's state, and a size. */
+let drawing: typeof asked & { of?: IDeviceState } = asked;
+/** What stands on the ground, for which of those, and on the canvas over it. */
+let onGround = { still: '', live: '', win: '', width: 0, height: 0, units: 0 };
 let isDrawing = false;
 let isWaiting = false;
 let isShown = false;
-/** Its pictures are in: nothing is drawn before. */
-let isOpen = false;
-
-/** Sheets for groups, kept from frame to frame: making one is the dear part. */
-const sheets: OffscreenCanvas[] = [];
-let sheetsOut = 0;
-const sheet: TDeviceSheet = (width, height) => {
-  let next = sheets[sheetsOut];
-  if (!next || next.width !== width || next.height !== height) {
-    next = new OffscreenCanvas(width, height);
-    sheets[sheetsOut] = next;
-  }
-  sheetsOut += 1;
-  const its = next.getContext('2d');
-  if (!its) {
-    throw new Error('no canvas for a group');
-  }
-  its.reset();
-  return { canvas: next, context: its };
-};
+const sheet = createDeviceSheets();
 
 const paintOn = (
   target: OffscreenCanvasRenderingContext2D,
-  text: string,
+  nodes: readonly IMarkNode[],
   scale: number,
+  open: IDevicePictures['open'],
   under?: ReadonlyMap<string, IMarkNode>,
 ) => {
-  sheetsOut = 0;
   target.setTransform(scale, 0, 0, scale, 0, 0);
   return paintDevice({
     context: target,
     width: target.canvas.width,
     height: target.canvas.height,
-    nodes: readMarkup(text),
-    pictures,
+    nodes,
+    pictures: open,
     sheet,
     names: under,
   });
 };
 
 const ask = () => {
-  if (isDrawing || !isOpen || !design || !state || !canvas || asked.width < 1) {
+  if (isDrawing || !design || !state || !canvas || asked.width < 1) {
     isWaiting = isDrawing;
     return;
   }
   isDrawing = true;
   isWaiting = false;
+  drawing = { of: state, ...asked };
   design.postMessage({ state, frame, still: isStillOld });
   isStillOld = false;
 };
 
-const plateOf = (still: string, win: string) => {
-  const name = `parts/plate-${win}.webp`;
-  return still.includes(name) ? undefined : pictures.get(name);
-};
-
-const show = (answer: IDesignAnswer) => {
-  if (!canvas || !context || !state) {
+const show = async (answer: IDesignAnswer) => {
+  if (!canvas || !context || !pictures) {
     return;
   }
-  const { width, height, units } = asked;
+  const { of, width, height, units } = drawing;
+  const win = of?.win ?? '';
+  const still = answer.still ?? onGround.still;
+  // Unless it is the drawing that stands there already, at the same size.
+  const isGroundOld =
+    answer.still !== undefined &&
+    !(
+      still === onGround.still &&
+      win === onGround.win &&
+      width === onGround.width &&
+      height === onGround.height &&
+      units === onGround.units
+    );
+  if (!isGroundOld && answer.live === onGround.live) {
+    return;
+  }
+  const live = readMarkup(answer.live);
+  const stillNodes = isGroundOld ? readMarkup(still) : [];
+  const plate = `parts/plate-${win}.webp`;
+  const named = picturesNamed(live, picturesNamed(stillNodes));
+  if (isGroundOld) {
+    named.add(plate);
+    if (win !== onGround.win) {
+      pictures.shed();
+    }
+  }
+  // Nothing is drawn until every picture in it is open: a device seen filling
+  // in part by part reads as broken. What stands there stays until then.
+  const opening = pictures.bring(named);
+  if (opening) {
+    await opening;
+  }
   const scale = width / units;
   [canvas, over?.canvas].forEach((one) => {
     if (one && (one.width !== width || one.height !== height)) {
@@ -118,7 +140,7 @@ const show = (answer: IDesignAnswer) => {
       one.height = height;
     }
   });
-  if (answer.still !== undefined) {
+  if (isGroundOld) {
     // Kept to be painted over; with a sheet for `live` nothing ever is.
     if (
       !over &&
@@ -131,31 +153,35 @@ const show = (answer: IDesignAnswer) => {
       return;
     }
     on.reset();
-    const plate = plateOf(answer.still, state.win);
-    if (plate) {
-      on.drawImage(plate, 0, 0, width, height);
+    const under = still.includes(plate) ? undefined : pictures.open.get(plate);
+    if (under) {
+      on.drawImage(under, 0, 0, width, height);
     }
-    names = paintOn(on, answer.still, scale);
+    names = paintOn(on, stillNodes, scale, pictures.open);
   }
-  if (over) {
-    over.reset();
-    paintOn(over, answer.live, scale, names);
-    return;
+  const top = over ?? context;
+  top.reset();
+  if (!over && ground) {
+    top.drawImage(ground, 0, 0);
   }
-  context.reset();
-  if (ground) {
-    context.drawImage(ground, 0, 0);
-  }
-  paintOn(context, answer.live, scale, names);
+  paintOn(top, live, scale, pictures.open, names);
+  onGround = { still, live: answer.live, win, width, height, units };
 };
 
-const answered = (answer: IDesignAnswer) => {
+const answered = async (answer: IDesignAnswer) => {
+  let { failed } = answer;
+  if (failed === undefined) {
+    try {
+      await show(answer);
+    } catch (error) {
+      failed = error instanceof Error ? error.message : String(error);
+    }
+  }
   isDrawing = false;
-  if (answer.failed !== undefined) {
-    scope.postMessage({ kind: 'failed', message: answer.failed });
+  if (failed !== undefined) {
+    scope.postMessage({ kind: 'failed', message: failed });
     return;
   }
-  show(answer);
   if (!isShown) {
     isShown = true;
     scope.postMessage({ kind: 'shown' });
@@ -165,34 +191,25 @@ const answered = (answer: IDesignAnswer) => {
   }
 };
 
-const picturesOf = async (given: Readonly<Record<string, ArrayBuffer>>) =>
-  new Map(
-    await Promise.all(
-      Object.entries(given).map(
-        async ([name, bytes]): Promise<[string, ImageBitmap]> => [
-          `parts/${name}`,
-          await createImageBitmap(new Blob([bytes])),
-        ],
-      ),
-    ),
-  );
-
-scope.onmessage = async ({ data }) => {
+scope.onmessage = ({ data }) => {
   if (data.kind === 'open') {
     ({ canvas, design } = data);
     context = canvas.getContext('2d');
     over = data.over?.getContext('2d') ?? null;
     design.onmessage = (event: MessageEvent<IDesignAnswer>) =>
       answered(event.data);
-    // Nothing is drawn until every picture is in: a device seen filling in
-    // part by part reads as broken.
-    pictures = await picturesOf(data.pictures);
-    isOpen = true;
+    pictures = createDevicePictures(data.pictures);
     ask();
   } else if (data.kind === 'size') {
     const { width, height, units } = data;
     isStillOld ||= width !== asked.width || height !== asked.height;
     asked = { width, height, units };
+    // A size comes right after the state it goes with, whose drawing may be on
+    // its way already: that one is painted at it. A drawing of a state that is
+    // over keeps the size it was made for.
+    if (drawing.of === state) {
+      drawing = { of: state, ...asked };
+    }
     ask();
   } else if (data.kind === 'state') {
     state = data.state;
