@@ -73,9 +73,13 @@
       );
     }
 
+    // Unseen, and still there: the dot is where the band's popover is placed
+    // from (`useBandPopoverPlace.ts`). Taken out with `display: none` it had
+    // no box, and the popover stood off the graph's left edge, cut by the
+    // column, and jumped with every move (Ivan, 2026-12-24).
     .graph-edit-point__dot,
     .graph-edit-point__core {
-      display: none;
+      visibility: hidden;
     }
 
     .graph-edit-point__halo {
