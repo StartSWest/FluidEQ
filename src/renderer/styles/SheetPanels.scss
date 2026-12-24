@@ -62,7 +62,14 @@ SPDX-License-Identifier: GPL-3.0-or-later
 }
 
 // What is written on each: the panel's words, or the sheet's where it lies on
-// that. A card's are its pane's where it brings none (`wornSheet.ts`).
+// that. A card's are its pane's where it brings none (`wornSheet.ts`). And the
+// accent, which is the window's and not the theme's, taken only as far as it
+// must to read there. Named on the body, which has it as the theme's plate and
+// words left it, because a property cannot be made from itself.
+#{$sheet} body {
+  --sheet-accent: var(--accent-light);
+}
+
 $written: (
   'title': '.window-titlebar',
   'centre': '.center-workspace',
@@ -77,6 +84,15 @@ $written: (
   --text-primary: var(--panel-#{$zone}-text, var(--sheet-text));
   --text-muted: var(--panel-#{$zone}-text-muted, var(--sheet-text-muted));
   --text-faint: var(--panel-#{$zone}-text-faint, var(--sheet-text-faint));
+  --accent-light: oklch(
+    from var(--sheet-accent)
+      clamp(
+        var(--panel-#{$zone}-accent-from, var(--sheet-accent-from)),
+        l,
+        var(--panel-#{$zone}-accent-to, var(--sheet-accent-to))
+      )
+      c h
+  );
 }
 
 @each $zone, $at in $written {

@@ -57,6 +57,39 @@ describe('a worn sheet’s variables', () => {
     expect(valueOf(css, 'panel-side-edge')).toBe('none');
   });
 
+  it('holds the accent to what reads on each panel, and on the sheet', () => {
+    const lightest = (name: string, css: string) =>
+      Number(valueOf(css, `${name}-accent-to`));
+    const darkest = (name: string, css: string) =>
+      Number(valueOf(css, `${name}-accent-from`));
+    const dark = themeSheetCss(
+      sheetOf({ side: { ground: '#2a3f7a' }, centre: { ground: '#101a38' } }),
+      {},
+    );
+    // On a middle blue a darker accent does not read; on a night one it may.
+    expect(darkest('panel-side', dark)).toBeGreaterThan(0.7);
+    expect(darkest('panel-centre', dark)).toBeLessThan(
+      darkest('panel-side', dark),
+    );
+    expect(lightest('panel-side', dark)).toBe(1);
+    expect(darkest('sheet', dark)).toBeGreaterThan(0);
+
+    const light = themeSheetCss(
+      {
+        light: {
+          ...SKIN,
+          ground: '#f4efe4',
+          panels: { side: { ground: '#c2a878' } },
+        },
+      },
+      {},
+    );
+    expect(darkest('panel-side', light)).toBe(0);
+    expect(lightest('panel-side', light)).toBeLessThan(
+      lightest('sheet', light),
+    );
+  });
+
   it('writes a card in its pane’s words, and any other in the sheet’s', () => {
     const css = themeSheetCss(
       sheetOf({

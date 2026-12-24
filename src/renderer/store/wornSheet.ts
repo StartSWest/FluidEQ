@@ -12,6 +12,7 @@ import {
   type TPanelZone,
 } from '../../common/lookPackSheetPanels';
 import type { ISheetTile } from '../../common/lookPackSheetParts';
+import { hexLuminance, type TWordSide } from '../../common/lookPackWords';
 import { takePackPictures } from './packPictureUrls';
 
 /**
@@ -48,11 +49,31 @@ const edgeOf = (zone: TPanelZone, { edge, gap }: ISheetPanel): string => {
   return edge && at ? `inset ${at} ${edge}` : 'none';
 };
 
+/**
+ * How light the accent may be as words on a ground: an OKLCH lightness from
+ * and to. The accent is the window's Tint and no recipe says it, so on a panel
+ * of a middle tone the site's address and a song's rate stood at 2.7:1 however
+ * well the panel's own words read. Past the 4.5:1 words need, because a
+ * colour's lightness is only near the cube root of its luminance.
+ */
+const ACCENT_CONTRAST = 5.5;
+const accentLines = (ground: string, side: TWordSide): string[][] => {
+  const under = hexLuminance(ground) + 0.05;
+  const reads =
+    side === 'dark' ? under * ACCENT_CONTRAST : under / ACCENT_CONTRAST;
+  const edge = Math.cbrt(Math.min(1, Math.max(0, reads - 0.05))).toFixed(3);
+  return [
+    ['accent-from', side === 'dark' ? edge : '0'],
+    ['accent-to', side === 'dark' ? '1' : edge],
+  ];
+};
+
 const panelLines = (
   zone: TPanelZone,
   panel: ISheetPanel,
   { words, panels }: ISheetSkin,
   pictures: TPictures,
+  side: TWordSide,
 ): string[][] => {
   const written =
     panel.words ?? (zone === 'card' ? panels?.side?.words : undefined) ?? words;
@@ -70,10 +91,15 @@ const panelLines = (
     ['text', written.text],
     ['text-muted', written.muted],
     ['text-faint', written.faint],
+    ...accentLines(panel.ground, side),
   ].map(([name, value]) => [`panel-${zone}-${name}`, value]);
 };
 
-const skinLines = (skin: ISheetSkin, pictures: TPictures): string => {
+const skinLines = (
+  skin: ISheetSkin,
+  pictures: TPictures,
+  side: TWordSide,
+): string => {
   const { ground, words, tile, line, mark, well, corner, panels = {} } = skin;
   // What floats is one thing, said as an ink or as a whole panel.
   const floats = panels.float ?? { ground: skin.float, tile };
@@ -89,12 +115,13 @@ const skinLines = (skin: ISheetSkin, pictures: TPictures): string => {
     ['float', floats.ground],
     ['float-tile', floats.tile ? tileLayer(floats.tile, pictures) : 'none'],
     ['corner', corner ?? 'transparent'],
+    ...accentLines(ground, side),
   ]
     .map(([name, value]) => [`sheet-${name}`, value])
     .concat(
       PANEL_ZONES.flatMap((zone) => {
         const panel = panels[zone];
-        return panel ? panelLines(zone, panel, skin, pictures) : [];
+        return panel ? panelLines(zone, panel, skin, pictures, side) : [];
       }),
     )
     .map(([name, value]) => `--${name}: ${value};`)
@@ -108,9 +135,9 @@ export const themeSheetCss = (
 ): string =>
   [
     dark &&
-      `:root[data-theme-sheet]:not([data-window-ink='dark']) { ${skinLines(dark, pictures)} }`,
+      `:root[data-theme-sheet]:not([data-window-ink='dark']) { ${skinLines(dark, pictures, 'dark')} }`,
     light &&
-      `:root[data-theme-sheet][data-window-ink='dark'] { ${skinLines(light, pictures)} }`,
+      `:root[data-theme-sheet][data-window-ink='dark'] { ${skinLines(light, pictures, 'light')} }`,
   ]
     .filter(Boolean)
     .join('\n');
