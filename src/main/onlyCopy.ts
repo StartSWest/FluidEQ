@@ -33,7 +33,7 @@ import { karaokeMakerDraftDir } from './karaokeMakerStorage';
 import { karaokeStemsDir } from './karaokeStems';
 import profileFolders from './profileFolders';
 import { START_IN_TRAY_ARG } from './startWithWindows';
-import { isBesideCopy } from './besideCopy';
+import { leavesEngineAlone } from './besideCopy';
 import {
   claimInstance,
   describeInstanceHolder,
@@ -145,7 +145,7 @@ const claimTheOnlyCopy = ({
     // cross-build lock: it has a data folder of its own, so Electron's lock
     // above still stops two of them, and it can reach neither engine
     // (`besideCopy.ts`), which is the fight this lock exists to prevent.
-    const claim: TInstanceClaim = isBesideCopy()
+    const claim: TInstanceClaim = leavesEngineAlone()
       ? { status: 'claimed', release: () => undefined }
       : await claimInstance(lockPath, {
           // A link this launch carries goes to the copy that stays, which

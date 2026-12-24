@@ -189,7 +189,7 @@ import registerMemberServices from './memberServices';
 import type { ISoundLibrary } from './soundChat/soundChat';
 import { applyLaunchSwitches, isDebug } from './launchSwitches';
 import claimTheOnlyCopy from './onlyCopy';
-import { isBesideCopy } from './besideCopy';
+import { leavesEngineAlone } from './besideCopy';
 import { registerAppLinks } from './appLinks';
 import { registerPresetLinks } from './presetLinks';
 import { chooseLaunchEngine, registerEngineServices } from './engineServices';
@@ -1300,7 +1300,7 @@ const onAppReady = async () => {
   await startEngineAnalysisPipe(getMainWindow);
   // Not from a copy run beside the one in use: that one holds the pipe, and
   // with it gone the engine must not take this copy for it (`besideCopy.ts`).
-  if (!isBesideCopy()) {
+  if (!leavesEngineAlone()) {
     await startEngineOwnerPipe(undefined, undefined, () => {
       // The FluidEQ that had it emptied the engine's folder as it left, the
       // microphones' racks, the second outputs and the song with the rest.

@@ -28,6 +28,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * first copy is playing. Nothing it shows about an engine setting is what is
  * heard. Development only: a packaged build compiles `NODE_ENV` to
  * `production`, and the answer is then false whatever the environment says.
+ *
+ * WITH `FLUIDEQ_BESIDE_ENGINE=1` it is the one FluidEQ open, only with a data
+ * folder of its own: its filters are heard, so the FluidEQ Engine is its own
+ * too. It holds the owner pipe, writes where the engine reads, and installs
+ * the engine it brings. It takes the lock every FluidEQ takes (`onlyCopy.ts`),
+ * so the other one is never open with it. Equalizer APO's folder and the
+ * links stay the other's.
  */
 
 /** The answer for a given environment; apart for the test. */
@@ -38,6 +45,10 @@ export const besideCopyAsked = (
 
 export const isBesideCopy = (): boolean =>
   besideCopyAsked(process.env.NODE_ENV, process.env.FLUIDEQ_BESIDE);
+
+/** Whether the engine is another FluidEQ's, and this copy must not touch it. */
+export const leavesEngineAlone = (): boolean =>
+  isBesideCopy() && process.env.FLUIDEQ_BESIDE_ENGINE !== '1';
 
 /** The first copy's is 9222 (`launchSwitches.ts`). */
 export const BESIDE_DEVTOOLS_PORT = '9223';
