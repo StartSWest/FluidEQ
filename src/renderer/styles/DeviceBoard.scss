@@ -34,7 +34,10 @@
   position: relative;
   max-width: 100%;
   // The theme's edge stands round the drawing.
-  margin: calc(var(--frame-depth, 0) * var(--hand-unit, 0px));
+  margin: calc(var(--frame-top, 0) * var(--hand-unit, 0px))
+    calc(var(--frame-right, 0) * var(--hand-unit, 0px))
+    calc(var(--frame-bottom, 0) * var(--hand-unit, 0px))
+    calc(var(--frame-left, 0) * var(--hand-unit, 0px));
 }
 
 .device-picture,
@@ -50,14 +53,16 @@
 .device-picture {
   overflow: hidden;
   border-radius: calc(
-    max(0, var(--frame-corner, 0) - var(--frame-depth, 0)) *
-      var(--hand-unit, 0px)
+    max(0, var(--frame-corner, 0) - var(--frame-top, 0)) * var(--hand-unit, 0px)
   );
 }
 
 .device-frame {
   position: absolute;
-  inset: calc(var(--frame-depth, 0) * var(--hand-unit, 0px) * -1);
+  inset: calc(var(--frame-top, 0) * var(--hand-unit, 0px) * -1)
+    calc(var(--frame-right, 0) * var(--hand-unit, 0px) * -1)
+    calc(var(--frame-bottom, 0) * var(--hand-unit, 0px) * -1)
+    calc(var(--frame-left, 0) * var(--hand-unit, 0px) * -1);
   clip-path: inset(
     0 round calc(var(--frame-corner, 0) * var(--hand-unit, 0px))
   );

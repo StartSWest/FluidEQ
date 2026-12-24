@@ -38,6 +38,8 @@ interface IDeviceBoardProps {
   onFailed: (message: string) => void;
 }
 
+const NO_DEPTH = { top: 0, right: 0, bottom: 0, left: 0 };
+
 /** How long a device goes on being drawn once the sound stops. */
 const SETTLE_MS = 700;
 
@@ -217,16 +219,17 @@ const DeviceBoard = ({
   // A page's edge; the column, the wave and the EQ's sliders stand in the
   // window's own. It stands round the drawing, and both have to fit.
   const frame = fit.from === 'page' ? piece.frame : undefined;
-  const depth = frame?.depth ?? 0;
+  const depth = frame?.depth ?? NO_DEPTH;
   const outside = plan && {
     ...plan,
-    width: plan.width + 2 * depth,
-    height: plan.height + 2 * depth,
+    width: plan.width + depth.left + depth.right,
+    height: plan.height + depth.top + depth.bottom,
   };
   const width =
     outside && hasRoom
       ? Math.floor(
-          (fit.width(room, outside) * (outside.width - 2 * depth)) /
+          (fit.width(room, outside) *
+            (outside.width - depth.left - depth.right)) /
             outside.width,
         )
       : 0;
@@ -290,7 +293,10 @@ const DeviceBoard = ({
               width,
               aspectRatio: `${plan.width} / ${plan.height}`,
               '--hand-unit': `${width / plan.width}px`,
-              '--frame-depth': depth,
+              '--frame-top': depth.top,
+              '--frame-right': depth.right,
+              '--frame-bottom': depth.bottom,
+              '--frame-left': depth.left,
               '--frame-corner': frame?.radius ?? 0,
             } as React.CSSProperties)
           : undefined

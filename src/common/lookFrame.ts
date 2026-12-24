@@ -22,6 +22,14 @@ export interface ILookFramePicture {
   repeat: 'stretch' | 'round';
 }
 
+/** The page's four sides, in the order CSS names them. */
+export interface ILookFrameSides {
+  top: number;
+  right: number;
+  bottom: number;
+  left: number;
+}
+
 /**
  * The edge a theme's devices stand in: one for the theme, the same round every
  * page, laid by the app so that no page can bring another (Ivan, 2026-12-23:
@@ -30,8 +38,11 @@ export interface ILookFramePicture {
  * Lengths are in the drawing's units.
  */
 export interface ILookFrame {
-  /** What it takes of the page's room at each side; the drawing stands inside. */
-  depth: number;
+  /**
+   * What it takes of the page's room at each side; the drawing stands inside.
+   * A console has an armrest along its foot, a book a spine at its left.
+   */
+  depth: ILookFrameSides;
   /** Its outer corner. */
   radius: number;
   /** What stands outside the line, to the outer side. */
@@ -58,6 +69,19 @@ const lengthOf = (value: unknown, most = LONGEST): number =>
   typeof value === 'number' && Number.isFinite(value)
     ? Math.min(most, Math.max(0, value))
     : 0;
+
+/** One number for all four, or four: top, right, bottom, left. */
+const sidesOf = (value: unknown): ILookFrameSides => {
+  const [top, right, bottom, left] = Array.isArray(value)
+    ? value.map((side) => lengthOf(side))
+    : Array.from({ length: 4 }, () => lengthOf(value));
+  return {
+    top: top ?? 0,
+    right: right ?? 0,
+    bottom: bottom ?? 0,
+    left: left ?? 0,
+  };
+};
 
 const pictureOf = (
   value: Record<string, unknown>,
@@ -106,13 +130,13 @@ export const readLookFrame = (
   };
   const radius = lengthOf(value.rim_radius);
   if (value.shape === 'line' && line) {
-    return { depth: 0, radius, rim: colourOf(value.rim), line };
+    return { depth: sidesOf(0), radius, rim: colourOf(value.rim), line };
   }
   const picture =
     value.shape === 'picture' ? pictureOf(value, onSecond) : undefined;
   return (
     picture && {
-      depth: lengthOf(value.depth),
+      depth: sidesOf(value.depth),
       radius,
       picture,
       ...(line ? { line } : {}),

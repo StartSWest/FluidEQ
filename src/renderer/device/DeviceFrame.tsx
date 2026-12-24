@@ -65,8 +65,8 @@ const DeviceFrame = ({ frame, image, plan }: IDeviceFrameProps) => {
   const { depth, radius, rim, line, picture } = frame;
   const address = useAddress(image);
   const outside = {
-    width: plan.width + 2 * depth,
-    height: plan.height + 2 * depth,
+    width: plan.width + depth.left + depth.right,
+    height: plan.height + depth.top + depth.bottom,
   };
   // A stroke is drawn on both sides of its path: the path is its middle.
   const middle = line && {
