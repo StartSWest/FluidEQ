@@ -123,7 +123,7 @@ const help: Record<keyof typeof en, string> = {
     'Mostra o nasconde il grafico di risposta nella pagina aperta. Sotto ogni pagina tranne EQ, le schede in cima al grafico aprono Il tuo EQ, Preset e Tono al suo posto.',
   'help.window.meterName': 'Misuratore di livello',
   'help.window.meter':
-    'Il livello di uscita, sinistro e destro, in decibel reali, con il picco del canale più forte sopra. Premilo per lo stile successivo; con Ctrl torni al precedente.',
+    'Il livello di uscita, sinistro e destro, in decibel reali, con due cifre sotto: il picco e l’RMS, cioè quanto forte lo si sente. La barra è piena fino all’RMS e più chiara fino al picco. Premilo per lo stile successivo; con Ctrl torni al precedente.',
   'help.player.title': 'Il Lettore compatto',
   'help.player.intro':
     'Un interruttore trasforma la finestra di FluidEQ nel Lettore compatto, una sola colonna stretta: in alto una scena o uno stile con il brano sopra e i comandi di riproduzione sotto; poi Suono, il tuo equalizzatore; poi In coda e le tue playlist. Ciò che è in riproduzione continua a suonare, e lo stesso interruttore riporta l’app completa sulla pagina che avevi lasciato.',

@@ -125,7 +125,7 @@ const help = {
     'Shows or hides the response graph on this page. Under any page but EQ, the tabs along the graph’s top open Your EQ, Preset and Tone in its place.',
   'help.window.meterName': 'Level meter',
   'help.window.meter':
-    'The output level, left and right, in real decibels, with the louder channel’s peak above it. Press it for its next style; Ctrl+press goes back one.',
+    'The output level, left and right, in real decibels, with two numbers under it: the peak, and the RMS, which is how loud it is heard. The bar is solid up to the RMS and lighter up to the peak. Press it for its next style; Ctrl+press goes back one.',
   'help.player.title': 'The Compact player',
   'help.player.intro':
     'One switch turns FluidEQ’s window into the Compact player, a single narrow column: a scene or style at the top with the song over it and the play controls under it, then Sound, your equaliser, then Up next and your playlists. Whatever is playing keeps playing, and the same switch brings the full app back on the page you left.',

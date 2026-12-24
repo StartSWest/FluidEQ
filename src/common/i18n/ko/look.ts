@@ -34,6 +34,9 @@ const look = {
   'look.channels': '채널',
   'look.channels.joined': '합치기',
   'look.channels.split': '왼쪽 & 오른쪽',
+  'look.fineDetail': '세밀하게',
+  'look.fineDetailHint':
+    '음과 배음을 하나씩 보여 주고, 가장 큰 것에는 주파수를 적습니다.',
   'look.edit': '스타일 수정',
   'look.close': '스타일 디자이너 닫기',
   'look.closeHint': '저장하지 않고 닫기(Esc)',

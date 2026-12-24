@@ -201,12 +201,13 @@ export const LEGEND_KEYS = [
   'after',
   'phase',
   'width',
+  'rms',
 ] as const;
 
 export type TLegendKey = (typeof LEGEND_KEYS)[number];
 
 /**
- * The eight words, looked up once.
+ * The nine words, looked up once.
  *
  * Written out rather than folded from the list, so the record is typed
  * without an assertion: `Object.fromEntries` hands back a plain string map
@@ -224,4 +225,5 @@ export const legendWords = (
   after: say('after'),
   phase: say('phase'),
   width: say('width'),
+  rms: say('rms'),
 });

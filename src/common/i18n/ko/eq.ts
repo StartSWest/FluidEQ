@@ -386,6 +386,7 @@ const eq = {
   'graph.channel.right': 'R',
   'graph.legend.live': '라이브',
   'graph.legend.peak': '피크',
+  'graph.legend.rms': 'RMS',
   'graph.legend.average': '평균',
   'graph.legend.max': '맥스',
   'graph.legend.before': '이전',

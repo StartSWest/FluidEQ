@@ -18,7 +18,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 import { ErrorDescription } from 'common/errors';
 import { MAX_GAIN, PREAMP_MIN_GAIN } from 'common/constants';
-import { useCallback, useRef } from 'react';
+import { useCallback } from 'react';
 import { setMainPreAmp } from './utils/equalizerApi';
 import SideBarDevice from './components/SideBarDevice';
 import SideBarDial from './components/SideBarDial';
@@ -35,9 +35,8 @@ import { useTranslation } from './utils/I18nContext';
 import { useCurrentEngine } from './utils/audioEngineContext';
 import { useEnginePreamp, useEnginePreampReader } from './utils/enginePreamp';
 import { toggleGraphMeter, useGraphMeterHidden } from './utils/graphStyle';
-import writeLiveText, { writePacedLiveText } from './utils/liveText';
 import GraphViewSwitch from './components/GraphViewSwitch';
-import LiveFigure from './components/LiveFigure';
+import MeterSection from './components/MeterSection';
 import OutputLevelMeter from './graph/OutputLevelMeter';
 import Spinner from './icons/Spinner';
 
@@ -62,12 +61,6 @@ interface SideBarProps {
   onAskAboutEngine: () => void;
   onGraphVisibilityChange?: (next: boolean) => void | Promise<void>;
 }
-
-/** What the meter's readout prints while nothing is captured. */
-const NO_READING = '–';
-
-/** The readout at its widest: the meter's floor is -60 dB. */
-const READING_WIDEST = ['-00.0 dB', NO_READING];
 
 const SideBar = ({
   showGraphToggle,
@@ -123,22 +116,6 @@ const SideBar = ({
     },
     [setGlobalError, setPreAmp],
   );
-
-  // The meter's peak, written straight into the readout. The meter reports
-  // from its draw loop, and a state update there would re-render this whole
-  // column at the frame rate for one number.
-  const readingRef = useRef<HTMLSpanElement>(null);
-  const readingTextRef = useRef<HTMLSpanElement>(null);
-  const handleReading = useCallback((peakDb: number | null) => {
-    // The music's number at a readout's pace; no reading at once, with the
-    // look that goes with it (`writePacedLiveText` has why).
-    if (peakDb === null) {
-      writeLiveText(readingTextRef.current, NO_READING);
-    } else {
-      writePacedLiveText(readingTextRef.current, `${peakDb.toFixed(1)} dB`);
-    }
-    readingRef.current?.classList.toggle('is-idle', peakDb === null);
-  }, []);
 
   const controls = (
     <>
@@ -289,22 +266,9 @@ const SideBar = ({
           {!isMeterHidden && (
             <>
               <div className="side-bar__rule" />
-              <section className="side-bar__meter">
-                <h4 className="side-bar__head">
-                  <span>{t('sidebar.output')}</span>
-                  <LiveFigure
-                    className="side-bar__reading is-idle"
-                    widest={READING_WIDEST}
-                    textRef={readingTextRef}
-                    figureRef={readingRef}
-                  >
-                    {NO_READING}
-                  </LiveFigure>
-                </h4>
-                <div className="side-bar__well">
-                  <OutputLevelMeter onReading={handleReading} />
-                </div>
-              </section>
+              <MeterSection>
+                {(onReading) => <OutputLevelMeter onReading={onReading} />}
+              </MeterSection>
             </>
           )}
         </>

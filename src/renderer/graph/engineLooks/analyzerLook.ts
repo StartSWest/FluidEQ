@@ -6,14 +6,16 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import { STILL_ENOUGH, type IAnalysisReading } from '../analysis/analysisFrame';
 import {
-  ANALYZER_FIGURES,
+  FINE_SHADOW,
   HOLD_LINE_ALPHA,
   LIGHT_WINDOW_FILL_SHARE,
   PIP_ALPHA,
   PIP_RADIUS,
   advanceAnalyzer,
   analyzerHalo,
+  castsShadow,
   figureEdgeWidth,
+  figureOf,
   isPip,
   type IAnalyzerFigure,
 } from '../analysis/analyzerView';
@@ -39,6 +41,9 @@ import { setLookVector, sizeLookData } from './lookInput';
  *   uLook[10] the front figure: its fill's share, edge alpha, edge width,
  *             hold alpha (`ANALYZER_FIGURES`)
  *   uLook[11] the behind figure's
+ *   uLook[12] 1 where the hold is a shadow behind the figure (`castsShadow`)
+ *             and there are no dashes and no pips;
+ *             then how hot the front figure's hold is, and the behind one's
  *   texel (i, copy * 2)      x, the front curve's row, its hold's, 1 at a pip
  *   texel (i, copy * 2 + 1)  the same for the curve behind it
  *   texel (i, copy * 2 + 4), (i, copy * 2 + 5)  in .x, how far along each of
@@ -84,7 +89,8 @@ float analyzerHoldDash(vec2 p, int row, int seg) {
   return lookStroke(length(vec2(off, best)), ${HOLD_LINE_WIDTH.toFixed(3)});
 }
 
-vec4 analyzerFigure(vec4 picture, vec2 p, vec4 band, int row, int seg, bool mate, float energy, float halo, vec4 figure) {
+vec4 analyzerFigure(vec4 picture, vec2 p, vec4 band, int row, int seg, bool mate, float energy, float halo, vec4 figure, float held) {
+  bool shadowed = uLook[12].x > 0.5;
   float haloWidth = halo > 0.0 ? anEdgeWidth() + 10.0 * halo : 0.0;
   float reach = max(max(figure.z, haloWidth), ${HOLD_LINE_WIDTH.toFixed(3)}) * 0.5 + lookPixel();
   vec3 d = anDistances(p, row, seg, reach);
@@ -98,6 +104,15 @@ vec4 analyzerFigure(vec4 picture, vec2 p, vec4 band, int row, int seg, bool mate
   // A light window wears dark ink (\`windowSide.ts\`): its body is a flat wash
   // at a share of the fill and its hold is dashed (LIGHT_WINDOW_FILL_SHARE).
   bool onWhite = dot(uWindowInk, vec3(0.2126, 0.7152, 0.0722)) < 0.5;
+  float body = min(1.0, anFillOpacity() * figure.x);
+  if (shadowed) {
+    float shadow = anBodyCover(p, band, at.y, d.y);
+    if (onWhite) {
+      picture = lookOver(picture, anFillPaint(p, band, mate, held, anFillOpacity() * figure.x * ${(LIGHT_WINDOW_FILL_SHARE * FINE_SHADOW.light).toFixed(4)}) * shadow);
+    } else {
+      picture = anBody(picture, p, band, mate, held, anFillOpacity() * figure.x * ${FINE_SHADOW.dark.toFixed(3)}, shadow);
+    }
+  }
   if (lookFilled()) {
     float cover = anBodyCover(p, band, at.x, d.x);
     if (onWhite) {
@@ -109,13 +124,16 @@ vec4 analyzerFigure(vec4 picture, vec2 p, vec4 band, int row, int seg, bool mate
         picture = mate ? picture : lookTextured(picture, p, cover, alpha);
       }
     } else if (mate) {
-      picture = anBody(picture, p, band, mate, energy, anFillOpacity() * figure.x, cover);
+      picture = anBody(picture, p, band, mate, energy, body, cover);
     } else {
-      picture = anTexturedBody(picture, p, band, mate, energy, anFillOpacity() * figure.x, cover);
+      picture = anTexturedBody(picture, p, band, mate, energy, body, cover);
     }
   }
   if (figure.y > 0.0) {
     picture = lookOver(picture, lookPaint(anEdgeInk(p, band, mate, energy), figure.y * lookStroke(d.x, figure.z)));
+  }
+  if (shadowed) {
+    return picture;
   }
   // The hold's dashed line, and a pip wherever the reading still touches
   // it, in the window's strongest ink as the 2D view draws them
@@ -145,9 +163,9 @@ vec4 sceneColour(vec2 uv) {
       continue;
     }
     if (split) {
-      picture = analyzerFigure(picture, p, band, copy * 2 + 1, seg, true, uLook[7].y, 0.0, uLook[11]);
+      picture = analyzerFigure(picture, p, band, copy * 2 + 1, seg, true, uLook[7].y, 0.0, uLook[11], uLook[12].z);
     }
-    picture = analyzerFigure(picture, p, band, copy * 2, seg, false, uLook[7].x, uLook[7].z, uLook[10]);
+    picture = analyzerFigure(picture, p, band, copy * 2, seg, false, uLook[7].x, uLook[7].z, uLook[10], uLook[12].y);
   }
   return picture;
 }
@@ -180,6 +198,7 @@ const analyzerLook: IEngineAnalysisLook = {
     // The curves drawn: the joined reading, or the left in front of the right.
     const pair = split && holds.behind ? split : undefined;
     const front = pair ? pair[0] : levels;
+    const isShadowed = castsShadow(first);
     const data = sizeLookData(input, levels.length, 8);
     if (lengths.length !== levels.length) {
       lengths = new Float64Array(levels.length);
@@ -191,6 +210,9 @@ const analyzerLook: IEngineAnalysisLook = {
       reading: IAnalysisReading,
       hold: Float64Array,
     ) => {
+      if (isShadowed) {
+        return;
+      }
       holdLengths(reading, hold, lengths);
       for (let index = 0; index < lengths.length; index += 1) {
         data[((row + 4) * levels.length + index) * 4] = lengths[index];
@@ -226,13 +248,16 @@ const analyzerLook: IEngineAnalysisLook = {
       pair ? 0 : analyzerHalo(first, levels),
       pair ? 1 : 0,
     );
-    setFigure(
+    setFigure(input, 10, first, figureOf(first, pair ? 'front' : 'joined'));
+    setFigure(input, 11, first, figureOf(first, 'behind'));
+    setLookVector(
       input,
-      10,
-      first,
-      pair ? ANALYZER_FIGURES.front : ANALYZER_FIGURES.joined,
+      12,
+      isShadowed ? 1 : 0,
+      isShadowed ? spectrumEnergy(holds.front) : 0,
+      isShadowed && holds.behind ? spectrumEnergy(holds.behind) : 0,
+      0,
     );
-    setFigure(input, 11, first, ANALYZER_FIGURES.behind);
     return holds.highest > STILL_ENOUGH;
   },
 };

@@ -7,6 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import type { ILookTuning } from 'common/customLooks';
 import type { TLegendKey } from 'common/graphAnalysis';
 import type { ResolvedGraphPalette } from 'common/graphStyles';
+import { createRmsFollower, type IRmsFollower } from '../outputRms';
 import { rampAt } from '../lookColours';
 import type { ITexturePose } from '../textureMotion';
 import easeFactor from './easeFactor';
@@ -317,6 +318,12 @@ export interface IAnalysisState {
   /** The stereo view's needles, all eased rather than jumping. */
   correlation: number;
   meters: Float64Array;
+  /** How loud each channel is heard: its follower, and its place on the bar. */
+  heard: readonly [IRmsFollower, IRmsFollower];
+  meterRms: Float64Array;
+  /** The peaks the finer Analyzer names, by their points, and since when. */
+  named: number[];
+  namedMs: number;
   meterPeaks: Float64Array;
   meterPeakMs: Float64Array;
   loudness: number;
@@ -357,6 +364,10 @@ export const createAnalysisState = (): IAnalysisState => ({
   sliceAgeMs: 0,
   correlation: 0,
   meters: new Float64Array(2),
+  heard: [createRmsFollower(), createRmsFollower()],
+  meterRms: new Float64Array(2),
+  named: [],
+  namedMs: Number.POSITIVE_INFINITY,
   meterPeaks: new Float64Array(2),
   meterPeakMs: new Float64Array(2),
   loudness: 0,
@@ -413,6 +424,12 @@ export const resetAnalysisState = (
   state.sliceAgeMs = 0;
   state.correlation = 0;
   state.meters.fill(0);
+  state.meterRms.fill(0);
+  state.named = [];
+  state.namedMs = Number.POSITIVE_INFINITY;
+  state.heard.forEach((follower) => {
+    follower.power = 0;
+  });
   state.meterPeaks.fill(0);
   state.meterPeakMs.fill(0);
   state.loudness = 0;

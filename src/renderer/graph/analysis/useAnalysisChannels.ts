@@ -12,6 +12,7 @@ import {
   readGraphLevels,
   type ILiveGraphBand,
 } from '../liveGraphBand';
+import { createFineBand, type IFineBand } from '../fineBand';
 import { disconnectReader } from '../liveFrameReader';
 
 /**
@@ -52,6 +53,8 @@ interface IPair {
   fast: AnalyserNode[];
   /** When this pair was last transformed, on the display's clock. */
   readAt: number;
+  /** The two read finer (`fineBand.ts`), made when they are asked for. */
+  fine?: { band: IFineBand; levels: Float64Array }[];
 }
 
 /**
@@ -212,17 +215,33 @@ const buildReader = (
 /** One pair's levels, transformed again only when they can have changed. */
 const readPair = (
   pair: IPair | undefined,
+  isFine = false,
 ): readonly [Float64Array, Float64Array] | undefined => {
   if (!pair || pair.bands.length < 2) {
     return undefined;
   }
   const now = performance.now();
-  if (now - pair.readAt >= READ_EVERY_MS) {
+  const isDue = now - pair.readAt >= READ_EVERY_MS;
+  if (isDue) {
     pair.readAt = now;
     for (let side = 0; side < 2; side += 1) {
       pair.fast[side].getFloatFrequencyData(pair.data[side]);
       readGraphLevels(pair.bands[side], pair.data[side]);
     }
+  }
+  if (isFine) {
+    const readAll = isDue || !pair.fine;
+    pair.fine ??= pair.bands.map((band) => ({
+      band: createFineBand(band),
+      levels: band.levels,
+    }));
+    if (readAll) {
+      pair.fine.forEach((side, index) => {
+        const { levels, lowData } = pair.bands[index];
+        side.levels = side.band.read(levels, lowData);
+      });
+    }
+    return [pair.fine[0].levels, pair.fine[1].levels];
   }
   // The band keeps its own levels between reads, so a frame that skipped the
   // transform draws the last one rather than nothing.
@@ -230,8 +249,11 @@ const readPair = (
 };
 
 export interface IAnalysisChannels {
-  /** Each channel's levels in dBFS per point, or nothing measured yet. */
-  read: () => readonly [Float64Array, Float64Array] | undefined;
+  /**
+   * Each channel's levels in dBFS per point, or nothing measured yet; on the
+   * finer Analyzer's axis where it asks for them so.
+   */
+  read: (isFine?: boolean) => readonly [Float64Array, Float64Array] | undefined;
   /** The shared sound and the difference, on the same scale. */
   readMidSide: () => readonly [Float64Array, Float64Array] | undefined;
   /** One block of samples per channel. */
@@ -269,7 +291,7 @@ const useAnalysisChannels = (needs: IAnalysisNeeds): IAnalysisChannels => {
   }, [wanted, tap]);
 
   const readRef = useRef<IAnalysisChannels>({
-    read: () => readPair(readerRef.current?.split),
+    read: (isFine) => readPair(readerRef.current?.split, isFine),
     readMidSide: () => readPair(readerRef.current?.midside),
     scope: () => {
       const reader = readerRef.current;

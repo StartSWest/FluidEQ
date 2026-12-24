@@ -1,11 +1,9 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
-import { useCallback, useRef } from 'react';
 import { MAX_GAIN, PREAMP_MIN_GAIN } from 'common/constants';
-import LiveFigure from '../../components/LiveFigure';
+import MeterSection from '../../components/MeterSection';
 import PowerGlyph from '../../icons/PowerGlyph';
 import { useTranslation } from '../../utils/I18nContext';
-import writeLiveText from '../../utils/liveText';
 import Knob from '../../widgets/Knob';
 import Switch from '../../widgets/Switch';
 import HelpMeter from './HelpMeter';
@@ -28,46 +26,6 @@ import '../../styles/SideBar.scss';
 
 const nothing = () => undefined;
 const nowhere = async () => undefined;
-
-const NO_READING = '–';
-const READING_WIDEST = ['-00.0 dB', NO_READING];
-
-/**
- * The meter and the number over it, written as `SideBar` writes it: straight
- * into the readout from the meter's report, never a render of the column.
- */
-const MeterSection = () => {
-  const { t } = useTranslation();
-  const readingRef = useRef<HTMLSpanElement>(null);
-  const readingTextRef = useRef<HTMLSpanElement>(null);
-  const handleReading = useCallback((peakDb: number | null) => {
-    writeLiveText(
-      readingTextRef.current,
-      peakDb === null ? NO_READING : `${peakDb.toFixed(1)} dB`,
-    );
-    readingRef.current?.classList.toggle('is-idle', peakDb === null);
-  }, []);
-  return (
-    <section className="side-bar__meter">
-      <h4 className="side-bar__head">
-        <span>{t('sidebar.output')}</span>
-        <LiveFigure
-          className="side-bar__reading is-idle"
-          widest={READING_WIDEST}
-          textRef={readingTextRef}
-          figureRef={readingRef}
-        >
-          {NO_READING}
-        </LiveFigure>
-      </h4>
-      <div className="side-bar__well">
-        <HelpMusic>
-          <HelpMeter onReading={handleReading} />
-        </HelpMusic>
-      </div>
-    </section>
-  );
-};
 
 /** The rail's column, and the room a window of about 900px leaves it. */
 const COLUMN = { width: 132, height: 700 };
@@ -127,7 +85,13 @@ export const RailColumn = ({ height }: { height: number }) => {
           />
         </div>
         <div className="side-bar__rule" />
-        <MeterSection />
+        <MeterSection>
+          {(onReading) => (
+            <HelpMusic>
+              <HelpMeter onReading={onReading} />
+            </HelpMusic>
+          )}
+        </MeterSection>
       </div>
     </div>
   );

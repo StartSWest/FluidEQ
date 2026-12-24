@@ -56,6 +56,8 @@ export interface ILookSettings {
   /** For a form with no such choice: whether it prints the texture. */
   texture: boolean;
   channels: boolean;
+  /** The finer reading, which the Analyzer alone has (`fineDetail`). */
+  fineDetail: boolean;
   litPeaks: boolean;
   /**
    * The body's cut and light (`graphFinish.ts`): a form the page paints,
@@ -69,11 +71,13 @@ export interface ILookSettings {
 
 export const lookSettingsOf = (style: GraphStyle): ILookSettings => {
   const litPeaks = !isAnalysisStyle(style);
+  const fineDetail = style === 'analyzer';
   const figure = FIGURES[style];
   if (figure) {
     return {
       drawnAs: false,
       ...figure,
+      fineDetail,
       litPeaks,
       finishBody: false,
       finishMusic: false,
@@ -89,6 +93,7 @@ export const lookSettingsOf = (style: GraphStyle): ILookSettings => {
       weight: true,
       texture: false,
       channels: true,
+      fineDetail,
       litPeaks,
       finishBody: false,
       finishMusic,
@@ -100,6 +105,7 @@ export const lookSettingsOf = (style: GraphStyle): ILookSettings => {
     weight: true,
     texture: true,
     channels: true,
+    fineDetail,
     litPeaks,
     finishBody: finishMusic,
     finishMusic,

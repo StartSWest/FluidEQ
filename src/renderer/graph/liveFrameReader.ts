@@ -27,13 +27,14 @@ import {
   readGraphLevels,
   writeGraphPoints,
 } from './liveGraphBand';
+import { createFineBand, type IFineBand } from './fineBand';
 import {
   type ILiveSound,
   connectSoundAnalysers,
   createLiveSound,
 } from './liveSound';
 import { animationFrameStamp, sharesFrameRead } from './frameStamp';
-import { readPeakAmplitude } from './outputLevel';
+import { readAverageAmplitude, readPeakAmplitude } from './outputLevel';
 import { readStereoImage } from './stereoImage';
 
 /**
@@ -66,6 +67,11 @@ export interface ILiveFrame {
    * stays the 20 Hz to 20 kHz everything else is tuned to.
    */
   graphPoints: IChartPointData[];
+  /**
+   * This frame's graph read finer (`fineBand.ts`), from the transforms it was
+   * read from: worked out when it is asked for, and once however many ask.
+   */
+  readFine?: () => readonly IChartPointData[];
   waveform: number[];
   /**
    * When this block was read, on the capture's audio clock. How long the
@@ -80,6 +86,8 @@ export interface ILiveFrame {
    * taken from 33 ms earlier.
    */
   channelPeaks: number[];
+  /** Their root mean square, over the same samples. */
+  channelAverages?: number[];
   /**
    * Each real channel's newest samples, the window `channelPeaks` was read
    * from, ending at `audioMs`. Overwritten by the next read: the recorder
@@ -189,12 +197,14 @@ export const createLiveFrameReader = ({
   const channelSamples = channelAnalysers.map(
     (channel) => new Float32Array(channel.fftSize),
   );
+  const channelAverages = channelAnalysers.map(() => 0);
   const frame: ILiveFrame = {
     points: NO_POINTS,
     graphPoints: NO_POINTS,
     waveform: buffers.waveform[0],
     audioMs: 0,
     channelPeaks: channelAnalysers.map(() => 0),
+    channelAverages,
     channelSamples,
     sampleRate: analyser.context.sampleRate,
     ...(channelAnalysers.length >= 2 ? { stereo: [0, 0] } : {}),
@@ -202,6 +212,27 @@ export const createLiveFrameReader = ({
   };
   let readAt: number | undefined;
   let readStamp: number | undefined;
+  let fine: { band: IFineBand; points: IChartPointData[] } | undefined;
+  let fineAt: number | undefined;
+  frame.readFine = () => {
+    if (frame.graphPoints.length === 0 || graph.reference === undefined) {
+      return NO_POINTS;
+    }
+    if (!fine) {
+      const band = createFineBand(graph);
+      fine = { band, points: band.axis.map((x) => ({ x, y: 0 })) };
+    }
+    if (fineAt !== readAt) {
+      fineAt = readAt;
+      writeGraphPoints(
+        fine.points,
+        fine.band.axis,
+        fine.band.read(graph.levels, graph.lowData),
+        graph.reference,
+      );
+    }
+    return fine.points;
+  };
 
   return {
     read: () => {
@@ -227,6 +258,7 @@ export const createLiveFrameReader = ({
       channelAnalysers.forEach((channel, index) => {
         channel.getFloatTimeDomainData(channelSamples[index]);
         frame.channelPeaks[index] = readPeakAmplitude(channelSamples[index]);
+        channelAverages[index] = readAverageAmplitude(channelSamples[index]);
       });
       if (frame.stereo) {
         readStereoImage(channelSamples[0], channelSamples[1], frame.stereo);

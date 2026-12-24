@@ -15,7 +15,7 @@ import {
   drawFluid,
   drawMercury,
 } from './meterColumns';
-import { drawNeedle, drawPulse } from './meterGauges';
+import drawPulse from './meterGauges';
 import { drawLeds, drawSegments, drawStack } from './meterLadders';
 import {
   type IChannelLevel,
@@ -31,8 +31,11 @@ import {
   ownLampStops,
   travellingStops,
 } from './meterPaint';
+import { drawLighter, tellsHeard } from './meterLoudness';
 import { edgeInk, type IStrip, SLOT_ALPHA, UNLIT_ALPHA } from './meterStrip';
+import { drawVu } from './meterVu';
 import { luminance, toLinear } from '../../utils/oklab';
+import { readSurface } from '../../utils/theme';
 
 const DRAW: Record<MeterStyle, (strip: IStrip) => void> = {
   bar: drawBar,
@@ -40,7 +43,7 @@ const DRAW: Record<MeterStyle, (strip: IStrip) => void> = {
   leds: drawLeds,
   fluid: drawFluid,
   mercury: drawMercury,
-  needle: drawNeedle,
+  needle: drawVu,
   pulse: drawPulse,
   stack: drawStack,
   flow: drawFlow,
@@ -178,12 +181,20 @@ export interface IMeterOwn {
 export const drawChannel = (
   pen: IMeterPen,
   rect: IChannelRect,
-  channel: IChannelLevel,
+  reading: IChannelLevel,
   style: MeterStyle,
   isRainbow: boolean,
   unlit: string,
   own?: IMeterOwn,
 ) => {
+  const rms = tellsHeard(style) ? reading.rms : undefined;
+  // Between two hits the peak falls faster than the RMS, and the reading is
+  // never drawn under how loud it is heard.
+  const channel = {
+    ...reading,
+    rms,
+    level: Math.max(reading.level, rms ?? 0),
+  };
   const inner = innerOf(pen, rect);
   const rainbow = isRainbow && own === undefined;
   const stops = litStops(
@@ -206,7 +217,7 @@ export const drawChannel = (
     pen.context.shadowColor = pen.inks.safe;
     pen.context.shadowBlur = own.glow / pen.hair;
   }
-  DRAW[style]({
+  const strip: IStrip = {
     pen,
     rect,
     inner,
@@ -216,8 +227,16 @@ export const drawChannel = (
     body: levelRamp(pen, inner, stops),
     bodyStops: stops,
     lamps: levelRamp(pen, inner, litStops(pen.inks, lampSource)),
-  });
+  };
+  DRAW[style](strip);
   pen.context.restore();
+  if (style !== 'needle') {
+    drawLighter(
+      strip,
+      style,
+      own?.inks.well ?? readSurface('--meter-well', '#2e4f63'),
+    );
+  }
 };
 
 /**

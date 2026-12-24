@@ -18,6 +18,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 import { type RefObject } from 'react';
 import { type AxisScale, type NumberValue } from 'd3';
+import { type TLegendKey } from 'common/graphAnalysis';
 import { type ILiveFrame } from './liveFrameReader';
 import { type IChartPointData, type ILiveCurveData } from './ChartController';
 import { type GraphLookTransition } from './graphLookTransition';
@@ -77,19 +78,7 @@ export interface IDrawLiveTraceFrameInput {
   liveProjectedRef: RefObject<[number, number][]>;
   playingRef: RefObject<boolean>;
   channelLabelsRef: RefObject<readonly [string, string]>;
-  legendRef: RefObject<
-    Record<
-      | 'average'
-      | 'phase'
-      | 'width'
-      | 'live'
-      | 'peak'
-      | 'max'
-      | 'before'
-      | 'after',
-      string
-    >
-  >;
+  legendRef: RefObject<Record<TLegendKey, string>>;
   hasKeyRef: RefObject<boolean>;
   channels: IAnalysisChannels;
   eqResponseRef: RefObject<IChartPointData[] | undefined>;

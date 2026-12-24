@@ -122,7 +122,7 @@ const help: Record<keyof typeof en, string> = {
     'Blendet den Frequenzgang auf der geöffneten Seite ein oder aus. Unter jeder Seite außer EQ öffnen die Reiter am oberen Rand der Grafik Ihr EQ, Preset und Klang an ihrer Stelle.',
   'help.window.meterName': 'Pegelanzeige',
   'help.window.meter':
-    'Der Ausgangspegel, links und rechts, in echten Dezibel, darüber die Spitze des lauteren Kanals. Drücken Sie darauf für den nächsten Stil; mit Strg geht es einen zurück.',
+    'Der Ausgangspegel, links und rechts, in echten Dezibel, darunter zwei Zahlen: die Spitze und der RMS, so laut wie man es hört; der helle Teil des Balkens reicht vom einen zum anderen. Drücken Sie darauf für den nächsten Stil; mit Strg geht es einen zurück.',
   'help.player.title': 'Kompakter Player',
   'help.player.intro':
     'Mit einem Schalter wechselt das Fenster von FluidEQ in die Ansicht Kompakter Player: eine schmale Spalte, oben eine Szene oder ein Stil mit dem Song darauf und der Wiedergabesteuerung darunter, dann Sound, Ihr Equalizer, dann „Als Nächstes“ und Ihre Playlists. Was gerade läuft, läuft weiter, und derselbe Schalter bringt die vollständige App auf der Seite zurück, die Sie verlassen haben.',

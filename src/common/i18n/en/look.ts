@@ -49,6 +49,9 @@ const look = {
   'look.channels': 'Channels',
   'look.channels.joined': 'Joined',
   'look.channels.split': 'Left & right',
+  'look.fineDetail': 'Fine detail',
+  'look.fineDetailHint':
+    'Every note and overtone on its own, with the loudest ones named.',
   'look.edit': 'Edit look',
   'look.close': 'Close the look designer',
   'look.closeHint': 'Close without saving (Esc)',

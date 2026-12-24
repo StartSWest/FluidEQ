@@ -37,6 +37,10 @@ export interface IChannelLevel {
   peak: number;
   zone: TZone;
   peakZone: TZone;
+  /** How loud it is heard, on the same range: the reading is solid to here. */
+  rms?: number;
+  /** Where a VU's needle stands on its own scale (`meterVu.ts`). */
+  vu?: number;
 }
 
 /** A channel's strip within the canvas, in CSS pixels. */

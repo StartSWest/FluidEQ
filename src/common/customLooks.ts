@@ -211,6 +211,13 @@ export interface ILookTuning extends IGraphFinish {
   textureMotion: boolean;
   /** One figure for both channels, or one for each. */
   channels: TGraphChannels;
+  /**
+   * The Analyzer alone: every line of the sound on its own, the loudest ones
+   * named (`graph/fineBand.ts`). Off unless asked for, and off on every look
+   * saved before it; an older FluidEQ ignores the field and draws the
+   * Analyzer it knows.
+   */
+  fineDetail: boolean;
   // No slope: it was here until 2026-11-16 and is now the graph's own, in
   // its View menu beside the frequency range (`graphScaleSettings.ts`). A
   // look saved with one is read without it (`normalizeTuning`).
@@ -458,6 +465,7 @@ export const getDefaultTuning = (style: GraphStyle): ILookTuning => {
     // Still unless asked for: a texture is a background to the reading.
     textureMotion: false,
     channels: 'joined',
+    fineDetail: false,
     // Off, every one, so a look made before them draws as it did.
     ...DEFAULT_GRAPH_FINISH,
   };
@@ -575,6 +583,7 @@ export const normalizeTuning = (
     channels: isGraphChannels(source.channels)
       ? source.channels
       : defaults.channels,
+    fineDetail: readBoolean(source.fineDetail, defaults.fineDetail),
     ...readGraphFinish(source),
   };
 };

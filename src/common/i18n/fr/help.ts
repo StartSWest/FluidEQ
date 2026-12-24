@@ -123,7 +123,7 @@ const help: Record<keyof typeof en, string> = {
     'Affiche ou masque la courbe de réponse sur la page ouverte. Sous toute page autre qu’EQ, les onglets en haut du graphique ouvrent Votre égaliseur, Préréglage et Tonalité à sa place.',
   'help.window.meterName': 'Indicateur de niveau',
   'help.window.meter':
-    'Le niveau de sortie, gauche et droite, en vrais décibels, avec la crête du canal le plus fort au-dessus. Appuyez dessus pour passer au style suivant ; avec Ctrl, vous revenez au précédent.',
+    'Le niveau de sortie, gauche et droite, en vrais décibels, avec deux chiffres en dessous : la crête et le RMS, c’est-à-dire la force à laquelle on l’entend. La barre est pleine jusqu’au RMS et plus claire jusqu’à la crête. Appuyez dessus pour passer au style suivant ; avec Ctrl, vous revenez au précédent.',
   'help.player.title': 'Le Lecteur compact',
   'help.player.intro':
     'Un seul interrupteur transforme la fenêtre de FluidEQ en Lecteur compact, une seule colonne étroite : en haut, une scène ou un style avec le morceau par-dessus et les commandes de lecture en dessous ; puis Son, votre égaliseur ; puis À suivre et vos playlists. Ce qui est en lecture continue de jouer, et le même interrupteur ramène l’application complète sur la page que vous aviez quittée.',

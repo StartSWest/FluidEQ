@@ -51,6 +51,9 @@ const look: Partial<Dictionary> = {
   'look.channels': 'Canales',
   'look.channels.joined': 'Unidos',
   'look.channels.split': 'Izquierdo y derecho',
+  'look.fineDetail': 'Detalle fino',
+  'look.fineDetailHint':
+    'Cada nota y cada armónico por separado, con los más fuertes nombrados.',
   'look.edit': 'Editar estilo',
   'look.close': 'Cerrar el diseñador de estilos',
   'look.closeHint': 'Cerrar sin guardar (Esc)',

@@ -424,6 +424,7 @@ const eq: Partial<Dictionary> = {
   'graph.channel.right': 'D',
   'graph.legend.live': 'Dal vivo',
   'graph.legend.peak': 'Picco',
+  'graph.legend.rms': 'RMS',
   'graph.legend.average': 'Media',
   'graph.legend.max': 'Max',
   'graph.legend.before': 'Prima',

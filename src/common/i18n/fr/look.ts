@@ -51,6 +51,9 @@ const look: Partial<Dictionary> = {
   'look.channels': 'Canaux',
   'look.channels.joined': 'Joints',
   'look.channels.split': 'Gauche & droite',
+  'look.fineDetail': 'Détail fin',
+  'look.fineDetailHint':
+    'Chaque note et chaque harmonique à part, les plus fortes avec leur fréquence.',
   'look.edit': 'Modifier le style',
   'look.close': 'Fermer l’éditeur de style',
   'look.closeHint': 'Fermer sans enregistrer (Échap)',
