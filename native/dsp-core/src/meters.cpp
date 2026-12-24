@@ -12,6 +12,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include <vector>
 
 #include "fluideq/bass_forge.h"
+#include "fluideq/convolver.h"
 #include "meters_deesser.h"
 #include "meters_eq_live.h"
 #include "meters_footsteps.h"
@@ -307,6 +308,10 @@ FeqMeters* feq_meters_create(uint32_t channels) {
     return nullptr;
   }
   meters->channels = channels == 0 ? 1 : channels;
+  // Not for the EQ's detail window, which is read at most forty times a
+  // second and off the audio thread: its longest stages would keep half a
+  // megabyte in every process that draws a graph.
+  feq_fft_prepare(FEQ_METER_WINDOW);
   meters->window = meter_blackman(FEQ_METER_WINDOW);
   meters->real.assign(FEQ_METER_WINDOW, 0.0);
   meters->imaginary.assign(FEQ_METER_WINDOW, 0.0);

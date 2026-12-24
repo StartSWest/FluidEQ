@@ -354,6 +354,17 @@ target_link_libraries(fluideq-bass-isolate-test
   PRIVATE fluideq-dsp-core feq_strict)
 add_test(NAME bass-isolate COMMAND fluideq-bass-isolate-test)
 
+# The transform and the convolver against the plain ones they were, bit by bit:
+# faster is the only thing they may be.
+add_executable(fluideq-fft-test dsp-core/tests/fft_test.cpp)
+target_link_libraries(fluideq-fft-test PRIVATE fluideq-dsp-core feq_strict)
+add_test(NAME fft COMMAND fluideq-fft-test)
+add_executable(fluideq-convolver-exact-test
+  dsp-core/tests/convolver_exact_test.cpp)
+target_link_libraries(fluideq-convolver-exact-test
+  PRIVATE fluideq-dsp-core feq_strict)
+add_test(NAME convolver-exact COMMAND fluideq-convolver-exact-test)
+
 add_executable(fluideq-denoise-test dsp-core/tests/denoise_test.cpp)
 target_link_libraries(fluideq-denoise-test PRIVATE fluideq-dsp-core feq_strict)
 add_test(NAME denoise COMMAND fluideq-denoise-test)
