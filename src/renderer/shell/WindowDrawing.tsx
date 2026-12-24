@@ -10,6 +10,7 @@ import DevicePanel from '../device/DevicePanel';
 import { startDevice, type IDeviceClient } from '../device/deviceClient';
 import type { IDeviceFit } from '../device/deviceFit';
 import type { IDevicePiece } from '../device/devicePiece';
+import { useDeviceControl } from '../device/deviceStage';
 import startFrontColumnReader from '../device/readers/frontColumn';
 import { COMING, leaveDevice, useWornDevice } from '../device/wornDevices';
 import { subscribeToPanels, wornPanels } from '../store/wornSheet';
@@ -134,13 +135,25 @@ const outputFit: IDeviceFit = {
   width: ({ width }) => width,
 };
 
+/**
+ * Which side of Brightness the window is on, by the name the still drawings
+ * have it by. Said as a control says its value and not with the sound's
+ * readings: those stop with the music, and Brightness may be turned then.
+ */
+const OutputSide = ({ isLight }: { isLight: boolean }) => {
+  useDeviceControl('isLight', { value: isLight });
+  return undefined;
+};
+
 /** Where the sound comes out, in the room under the right pane's cards. */
 const OutputDrawing = ({
   piece,
   place,
+  isLight,
 }: {
   piece: IDevicePiece;
   place: IPlace;
+  isLight: boolean;
 }) => {
   const { sound, isSounding } = useFrontSound();
   return (
@@ -161,6 +174,7 @@ const OutputDrawing = ({
         onFailed={(why) => leaveDevice('theme', OUTPUT_PIECE, why)}
       >
         <FrontReadings start={() => startFrontColumnReader(sound)} />
+        <OutputSide isLight={isLight} />
       </DevicePanel>
     </div>
   );
@@ -226,7 +240,11 @@ const WindowDrawing = () => {
         />
       )}
       {output && places && isRoomy(places.spare) && (
-        <OutputDrawing piece={output} place={places.spare} />
+        <OutputDrawing
+          piece={output}
+          place={places.spare}
+          isLight={places.isLight}
+        />
       )}
       {chain &&
         places &&

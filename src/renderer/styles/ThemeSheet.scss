@@ -178,6 +178,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
   .now-playing-bar__track {
     background: none;
   }
+
+  // The screen some frames sink the song into goes whole, its ring with its
+  // fill (`ThemeRails.scss`): the ring alone was an empty box.
+  .now-playing-bar__track {
+    box-shadow: none;
+  }
 }
 
 #{$bar-clear} {
