@@ -382,8 +382,10 @@ $rows: ':is(#dsp-de-esser .dsp-de-esser-controls, #dsp-exciter .dsp-exciter-glob
     > .dsp-denoise-modules {
       gap: 5px;
 
+      // 3px and not 5: in Russian a name of two words ("Максимальная длина")
+      // makes its row of panes 12px taller, and the page ran 6px past the foot.
       > .dsp-band {
-        padding-block: 5px;
+        padding-block: 3px;
         row-gap: 1px;
       }
     }
@@ -422,6 +424,11 @@ $rows: ':is(#dsp-de-esser .dsp-de-esser-controls, #dsp-exciter .dsp-exciter-glob
     .dsp-eq-bottom.dsp-eq-bottom {
       padding-top: 5px;
     }
+  }
+
+  // Dialogue in Japanese: its legend's glyphs stand 3px taller.
+  #{$card}#dsp-dialogue > .dsp-card-body.dsp-card-body {
+    padding-block: 4px 5px;
   }
 
   // The Room: a speaker's name and its two keys on one line, which made the
@@ -468,6 +475,30 @@ $rows: ':is(#dsp-de-esser .dsp-de-esser-controls, #dsp-exciter .dsp-exciter-glob
       .dsp-dynamics-curves:not(.is-narrow)
       .dsp-dynamics-band__plot {
       width: min(100%, max(140px, 100cqb - 262px));
+    }
+
+    // A name that is one long word (Japanese "サチュレーション", 80px, in the
+    // Equaliser's 70px places; "フォーカス" in the Exciter's pair) broke in two
+    // and made its row 11 to 12px taller: 17px past the foot in the Equaliser,
+    // 6 in the Exciter. A wide card has the room for the whole word.
+    #{$card}#dsp-eq
+      :is(
+        .dsp-eq-bottom,
+        .dsp-eq-strip,
+        .dsp-eq-global-row,
+        .dsp-eq-strip-dials,
+        .dsp-eq-global-controls,
+        .dsp-eq-band-drive
+      ) {
+      --place: 86px;
+    }
+
+    #{$card}
+      :is(.dsp-exciter-global-row, .dsp-dialogue-parts)
+      .labelled-knob
+      .labelled-knob__label.labelled-knob__label.labelled-knob__label {
+      overflow-wrap: normal;
+      white-space: nowrap;
     }
 
     // The Exciter's two choices on its name's own line, where a wide card has
