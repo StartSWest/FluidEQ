@@ -1,0 +1,246 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'sheet' as *;
+@use 'theme' as *;
+
+// THE PLAYER ON ITS WINDOW'S SHEET (Ivan, 2026-12-24: "la idea es que las apps
+// amp luzcan bien y matcheen con el main", and "sí, haz el ampli así en los 67
+// temas"). The worn theme's material, its panels and its drawing lie behind the
+// player (`PlayerSheet.tsx`), and here each part the theme says anything of
+// gives up the face `_miniPlayerTheme.scss` gave it, as the window's zones do
+// (`ThemeSheet.scss`). A part it says nothing of keeps its own: the title and
+// the transport of a theme whose rails are already its own.
+//
+// Nothing here has another size or another place than the player's own.
+//
+// Not in the Backdrop, which is the player's with any scene on
+// (`useIsBackdrop`): its panes are glass over that picture. And `:scope`,
+// never `:root`: see the file above.
+$ink: ':scope#{$sided}[data-theme-sheet]';
+$player: '.mini-player:not(.is-backdrop)';
+
+@function said($zone) {
+  @return "#{$ink}[data-sheet-said~='#{$zone}'] #{$player}";
+}
+
+@function clear($zone) {
+  @return "#{$ink}[data-sheet-clear~='#{$zone}'] #{$player}";
+}
+
+// Which part of the player stands for each zone of the window.
+$parts: (
+  'title': '.player-title',
+  'player': '.player-dock',
+  'bar': '.player-eq__keys',
+  'centre': '.player-sound__drawer',
+  'list': '.player-shelf',
+);
+
+// ============================================================ the layer ====
+.player-sheet {
+  position: absolute;
+  // Under the picture, which lies at -1 over the player's own floor.
+  z-index: -2;
+  display: none;
+  overflow: hidden;
+  inset: 0;
+  pointer-events: none;
+}
+
+#{$ink} #{$player} > .player-sheet {
+  display: block;
+  background: var(--sheet-tile), var(--sheet-ground);
+}
+
+.player-sheet__panel {
+  position: absolute;
+  box-sizing: border-box;
+
+  &::before {
+    display: block;
+    height: 100%;
+    content: '';
+  }
+}
+
+@each $zone in ('title', 'player', 'bar', 'centre', 'list') {
+  .player-sheet__panel[data-zone='#{$zone}'] {
+    padding: var(--panel-#{$zone}-gap);
+
+    &::before {
+      border-radius: var(--panel-#{$zone}-radius);
+      background: var(--panel-#{$zone}-tile), var(--panel-#{$zone}-ground);
+      box-shadow: var(--panel-#{$zone}-edge);
+    }
+  }
+}
+
+// The list stands under the page here and not at its side: its edge is not
+// shared with anybody. The foot and the folded line are whole pieces.
+.player-sheet__panel[data-zone='list']::before,
+.player-sheet__panel[data-at='end']::before,
+.player-sheet__panel[data-at='strip']::before {
+  box-shadow: none;
+}
+
+#{clear('title')} .player-sheet__panel[data-at='end'] {
+  display: none;
+}
+
+// ================================================= what gives up its face ====
+@mixin words-of($zone) {
+  --text-primary: var(--panel-#{$zone}-text, var(--sheet-text));
+  --text-muted: var(--panel-#{$zone}-text-muted, var(--sheet-text-muted));
+  --text-faint: var(--panel-#{$zone}-text-faint, var(--sheet-text-faint));
+  // The player's own names for them, read again here: set once at its root,
+  // they were made for no ground in particular.
+  --player-text: #{$text-primary};
+  --player-text-muted: #{$text-muted};
+  --player-text-soft: #{$text-faint};
+  --player-text-dim: #{$text-faint};
+}
+
+@mixin faceless {
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+}
+
+@each $zone, $part in $parts {
+  #{said($zone)} #{$part} {
+    @include words-of($zone);
+    @include faceless;
+  }
+}
+
+// The accent's words a little nearer to the ink on a light sheet: its ceiling
+// was measured on the frame's own plate, and the song that plays stood 4.3:1
+// on the silver receiver's darker metal.
+#{$ink}[data-window-ink='dark'][data-sheet-said~='list']
+  #{$player}
+  .player-shelf {
+  --player-ink-bright: color-mix(
+    in oklab,
+    var(--accent-light) 85%,
+    var(--panel-list-text, var(--sheet-text))
+  );
+}
+
+// The sound is two of the window's zones, its head and its body, on one box.
+#{said('centre')} .player-sound {
+  @include faceless;
+}
+
+// The foot is of the head's make, or of the transport's (`PlayerSheet.tsx`).
+@each $zone in ('player', 'title') {
+  #{said($zone)} .player-foot {
+    @include words-of($zone);
+    @include faceless;
+  }
+}
+
+// And the engine's word there, nearer still to the ink than the list's: a
+// light theme's rail is its darkest material, and on Valve amplifier's wood
+// the accent stood 3.2:1.
+@each $zone in ('player', 'title') {
+  #{$ink}[data-window-ink='dark'][data-sheet-said~='#{$zone}']
+    #{$player}
+    .player-foot {
+    --player-ink: color-mix(
+      in oklab,
+      oklch(from var(--accent) min(l, var(--ink-ceiling, 1)) c h) 60%,
+      var(--panel-#{$zone}-text, var(--sheet-text))
+    );
+    --player-ink-bright: var(--player-ink);
+  }
+}
+
+// The floor under the picture is the sheet, and the graph's ground a shade
+// under it, as on the window's own EQ page.
+#{said('centre')} > .player-stage,
+#{said('centre')} .player-top > .player-stage {
+  background: none;
+}
+
+#{said('centre')} .player-hero {
+  background: color-mix(in srgb, var(--sheet-well) 30%, transparent);
+}
+
+// ================================================================ on it ====
+#{$ink} #{$player} {
+  --player-pane: var(--panel-centre-ground, var(--sheet-ground));
+  --player-rule: #{line(28%)};
+}
+
+// Where two parts lie on the one sheet, the thin line is between them, once.
+#{clear('list')} .player-shelf,
+#{clear('player')} .player-dock {
+  box-shadow: inset 0 1px 0 var(--sheet-line-3);
+}
+
+#{clear('title')} .player-title {
+  box-shadow: inset 0 -1px 0 var(--sheet-line-2);
+}
+
+// Up from the drawing's scale, which stands under the wave and over the keys.
+#{said('player')} .player-dock__seek {
+  position: relative;
+  top: -2px;
+}
+
+// THE SONG'S WAVE in the sheet's line, and in its mark where the song is now.
+#{said('player')} .player-dock .seek-wave {
+  --seek-ink: var(--sheet-line);
+  --seek-heard-ink: var(--sheet-line);
+  --seek-hand-ink: var(--sheet-mark);
+}
+
+// The bezel round the sliders and Punch's line is a machined one, near black:
+// on a light sheet it stood round pale paper like a stroke of a pen nobody
+// drew. There it is the sheet's own thin line.
+#{$ink}[data-window-ink='dark'][data-slider-cap][data-sheet-said~='centre']
+  #{$player}
+  .player-sound
+  :is(.player-bands, .player-punch) {
+  box-shadow: inset 0 0 0 1px var(--sheet-line-3);
+}
+
+// ============================================ what the drawing has drawn ====
+//
+// By the names the piece asked for, and only once it is drawn. The focus ring
+// stays the player's.
+#{said('player')}[data-drawn~='volume'] .player-dock .player-range--volume {
+  &::-webkit-slider-runnable-track,
+  &::-webkit-slider-thumb {
+    border-color: transparent;
+    background: none;
+    box-shadow: none;
+  }
+}
+
+#{said('player')}[data-drawn~='play'] .player-dock .player-dock__play {
+  box-shadow: inset 0 0 0 1px var(--sheet-line-3);
+}
+
+// ============================================================ folded ====
+//
+// One line on the transport's own material: the picture still moves behind it,
+// held down by the same ground.
+#{said('player')}.is-folded {
+  .player-fold {
+    @include words-of(player);
+  }
+
+  > .player-fold-veil,
+  .player-fold::before {
+    background: color-mix(
+      in srgb,
+      var(--panel-player-ground, var(--sheet-ground)) 55%,
+      transparent
+    );
+  }
+}

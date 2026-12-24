@@ -28,7 +28,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 //   - no line runs down behind a bar, and none behind words;
 //   - `--sheet-mark` is what is on or where we are, now, and nothing else.
 
-#{$sheet} {
+#{$sheet-anywhere} {
   // Seen second, and what only measures.
   --sheet-line-2: #{line(58%)};
   --sheet-line-3: #{line(28%)};
@@ -43,7 +43,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // none is left black in the middle of it. `!important` because the window's
 // Tint writes the same names on the root itself. Plain colours: the drawings
 // that read them (`readSurface`) want one and not a sum.
-#{$sheet}[data-theme-sheet] {
+#{$sheet-anywhere}[data-theme-sheet] {
   --surface-base: var(--sheet-ground) !important;
   --surface-panel: var(--sheet-float) !important;
   --surface-block: var(--sheet-float) !important;
@@ -210,7 +210,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 }
 
 // *** Where we are, and what is chosen *************************************
-#{$sheet} {
+#{$sheet-anywhere} {
   .workspace-tab-group::after,
   .workspace-tab-group__bar,
   :is(.eq-layer-tabs__tab, .eq-mode-card__group)[aria-selected='true']::after {

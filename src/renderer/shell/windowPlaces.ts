@@ -84,6 +84,9 @@ export interface IWindowReading {
   list?: { element: HTMLElement; places: IListPlaces };
 }
 
+/** The drawing told all of this, by the name a theme brings it under. */
+export const WINDOW_PIECE = 'window';
+
 /** Where the list's drawing is put; its own last child (`WindowDrawing.tsx`). */
 export const LIST_DRAWING = 'window-drawing__list';
 
@@ -151,13 +154,13 @@ const barOf = (bar: Element | null): IPlace | undefined => {
 };
 
 /** The seek line is a range in milliseconds (`NowPlayingBar`). */
-const secondsOf = (seek: Element | null): number | undefined => {
+export const secondsOf = (seek: Element | null): number | undefined => {
   const most = seek instanceof HTMLInputElement ? Number(seek.max) : Number.NaN;
   return most > 0 ? Math.round(most / 1000) : undefined;
 };
 
 /** The volume's is one from nothing to all of it. */
-const loudOf = (slider: Element | null): number | undefined =>
+export const loudOf = (slider: Element | null): number | undefined =>
   slider instanceof HTMLInputElement && Number(slider.max) > 0
     ? Math.round((100 * Number(slider.value)) / Number(slider.max)) / 100
     : undefined;

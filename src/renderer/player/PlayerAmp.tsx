@@ -23,6 +23,7 @@ import PlayerFoot from './PlayerFoot';
 import PlayerHeightGrip from './PlayerHeightGrip';
 import PlayerHero from './PlayerHero';
 import PlayerQueue from './PlayerQueue';
+import PlayerSheet from './PlayerSheet';
 import PlayerSound from './PlayerSound';
 import PlayerStage from './PlayerStage';
 import PlayerTitleStrip, { type TPlayerPage } from './PlayerTitleStrip';
@@ -129,6 +130,8 @@ const PlayerAmp = ({
   }, [lookId]);
   usePlayerHeightFloor(rootRef, isFolded, sound.face);
   const drop = useMusicDrop();
+  // What the worn theme's drawing has drawn in the place of the player's own.
+  const [taken, setTaken] = useState<readonly string[]>([]);
   // THE BACKDROP: the window colours that put the visualizer behind the
   // whole window. The scene is still framed in the top part, as in every
   // mode, and the rest of the window is more of the same scene, header and
@@ -171,6 +174,7 @@ const PlayerAmp = ({
         isBackdrop && isSolid ? ' is-solid' : ''
       }${isShelfOpen ? '' : ' is-shelf-folded'}`}
       data-words-ground={ground?.words === 'dark' ? 'dark' : undefined}
+      data-drawn={taken.length > 0 ? taken.join(' ') : undefined}
       tabIndex={-1}
       role="region"
       aria-label={t('player.aria')}
@@ -178,6 +182,8 @@ const PlayerAmp = ({
       onDragLeave={drop.onDragLeave}
       onDrop={drop.onDrop}
     >
+      {/* Behind everything: the theme's own window, made small. */}
+      {!isBackdrop && <PlayerSheet isFolded={isFolded} onDrawn={setTaken} />}
       {isFolded ? (
         <>
           <PlayerStage

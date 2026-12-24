@@ -4,24 +4,22 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import DevicePanel from '../device/DevicePanel';
-import { startDevice, type IDeviceClient } from '../device/deviceClient';
 import type { IDeviceFit } from '../device/deviceFit';
 import type { IDevicePiece } from '../device/devicePiece';
 import { useDeviceControl } from '../device/deviceStage';
 import startFrontColumnReader from '../device/readers/frontColumn';
 import { COMING, leaveDevice, useWornDevice } from '../device/wornDevices';
 import { subscribeToPanels, wornPanels } from '../store/wornSheet';
-import { useTranslation } from '../utils/I18nContext';
 import { FrontReadings, useFrontSound } from './frontSound';
+import StillDrawing from './StillDrawing';
 import type { IPlace } from './windowGeometry';
 import {
   LIST_DRAWING,
+  WINDOW_PIECE,
   watchWindow,
-  type IListPlaces,
-  type IWindowPlaces,
   type IWindowReading,
 } from './windowPlaces';
 import WindowPanels from './WindowPanels';
@@ -44,86 +42,11 @@ import '../styles/WindowDrawing.scss';
  * the right pane has left over, and is not there when it has none.
  */
 
-const WINDOW_PIECE = 'window';
 const LIST_PIECE = 'window-list';
 const OUTPUT_PIECE = 'window-output';
 
 /** The least room the output's drawing is worth being drawn in, CSS pixels. */
 const OUTPUT_LEAST = { width: 220, height: 150 };
-
-/** A drawing that stands still until what it is told changes. */
-const StillDrawing = ({
-  piece,
-  name,
-  places,
-  ratio,
-  onShown,
-}: {
-  piece: IDevicePiece;
-  name: string;
-  places: IWindowPlaces | IListPlaces;
-  ratio: number;
-  /** Told what the piece asked for by name. */
-  onShown?: (readings: readonly string[]) => void;
-}) => {
-  const { locale } = useTranslation();
-  const host = useRef<HTMLDivElement>(null);
-  const [client, setClient] = useState<IDeviceClient>();
-  const shown = useRef(onShown);
-  shown.current = onShown;
-
-  useEffect(() => {
-    if (!host.current) {
-      return undefined;
-    }
-    const abort = new AbortController();
-    let readings: readonly string[] = [];
-    const started = startDevice(host.current, piece, {
-      onShown: () => shown.current?.(readings),
-      onFailed: (why) => leaveDevice('theme', name, why),
-    });
-    const begin = async () => {
-      // Never answered by a drawing that broke: the window stays without one.
-      readings = (await started.needs).readings;
-      if (!abort.signal.aborted) {
-        setClient(started);
-      }
-    };
-    begin();
-    return () => {
-      abort.abort();
-      setClient(undefined);
-      started.dispose();
-    };
-  }, [piece, name]);
-
-  useEffect(() => {
-    const { size, ...values } = places;
-    client?.state({
-      win: 'a',
-      lang: locale,
-      on: true,
-      v: values,
-      x: {},
-      w: {},
-      was: {},
-      size,
-    });
-    client?.size(
-      Math.round(size.W * ratio),
-      Math.round(size.H * ratio),
-      size.W,
-    );
-  }, [client, locale, places, ratio]);
-
-  return (
-    <div
-      ref={host}
-      className="window-drawing__still"
-      style={{ width: places.size.W, height: places.size.H }}
-    />
-  );
-};
 
 const outputFit: IDeviceFit = {
   from: 'box',

@@ -588,8 +588,9 @@ const AppContent = () => {
 
   return (
     <AudioEngineContext.Provider value={engineStatus?.engine ?? null}>
-      {/* What a worn theme draws behind the whole window; nothing without one. */}
-      <WindowDrawing />
+      {/* What a worn theme draws behind the whole window; nothing without one,
+          and nothing behind the compact player, which draws its own. */}
+      {!isAmp && <WindowDrawing />}
       <AppTitlebar
         tabs={{
           activeTab: activeWorkspaceTab,

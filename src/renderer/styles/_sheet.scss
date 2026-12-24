@@ -8,9 +8,16 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // dresses the window on it begins from (`ThemeSheet.scss`).
 
 // Only while the window's ink has a skin of the sheet's: a dark one alone
-// leaves the light window as it was. And never the compact player, which is a
-// device of the theme's own and has nothing of the window's behind it.
-$sheet: ":root:not([data-window-mode='player']):is([data-sheet-sides~='dark']:not([data-window-ink='dark']), [data-sheet-sides~='light'][data-window-ink='dark'])";
+// leaves the light window as it was. And not the compact player, whose zones
+// are its own.
+$sided: ":is([data-sheet-sides~='dark']:not([data-window-ink='dark']), [data-sheet-sides~='light'][data-window-ink='dark'])";
+$sheet: ":root:not([data-window-mode='player'])#{$sided}";
+// THE SHEET'S COLOURS AND THE HAND'S FACES, which the compact player wears as
+// the window does (Ivan, 2026-12-24: "que matcheen con el main"): names that
+// a control reads wherever it stands, and never a zone. What of the player
+// lies on the sheet is said in its own file (`_miniPlayerSheet.scss`). As
+// heavy as `$sheet`, so that in the window nothing else wins by it.
+$sheet-anywhere: ':root[data-theme-sheet]#{$sided}';
 // The faces the window gives each zone are named by its own root, and by all of
 // the marks of a frame where the theme has one: a sheet lies over every one of
 // them, whether there is a frame or not (six themes have none), so its own

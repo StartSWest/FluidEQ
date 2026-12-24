@@ -14,7 +14,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // or another place than the window's own.
 $tick: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 24'%3E%3Cpath d='M4.6 12.6 10.2 19 21.8 2.6' fill='none' stroke='%23000' stroke-width='2.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E";
 $hand: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 16'%3E%3Cpath d='M5 1v14' stroke='%23000' stroke-width='1.6'/%3E%3Cpath d='M5 8 .8 1h8.4Z'/%3E%3C/svg%3E";
-$set: "#{$sheet}[data-sheet-set='draughtsman']";
+$set: "#{$sheet-anywhere}[data-sheet-set='draughtsman']";
 $set-over: "#{$heavy}[data-sheet-set='draughtsman']:not([data-app-full]) #root";
 
 // Across a corner, from 11 to 19px along each of its sides.
@@ -227,6 +227,8 @@ $set-over: "#{$heavy}[data-sheet-set='draughtsman']:not([data-app-full]) #root";
 // *** The transport's keys, and the song's line *****************************
 #{$set} {
   .now-playing-bar__play,
+  .mini-player:not(.is-backdrop) .player-dock .player-dock__play,
+  .mini-player:not(.is-backdrop) .player-dock .player-dock__surprise,
   .now-playing-bar__surprise.now-playing-bar__toggle.library-surprise {
     background: none;
     box-shadow: inset 0 0 0 2px var(--sheet-line);
@@ -234,6 +236,7 @@ $set-over: "#{$heavy}[data-sheet-set='draughtsman']:not([data-app-full]) #root";
   }
 
   // On offer, like nothing else on the bar: its glyph in the pencil.
+  .mini-player:not(.is-backdrop) .player-dock .player-dock__surprise,
   .now-playing-bar__surprise.now-playing-bar__toggle.library-surprise {
     box-shadow: inset 0 0 0 1px var(--sheet-line-2);
     color: var(--sheet-mark);
@@ -381,8 +384,17 @@ $set-over: "#{$heavy}[data-sheet-set='draughtsman']:not([data-app-full]) #root";
   }
 }
 
+// The player's says how far up it is by a name of its own.
+#{$set} .player-range--volume {
+  --now-playing-progress: var(--fill, 0%);
+}
+
 // THE VOLUME, with the draughtsman's tick: a wedge ruled as far as it is up.
-#{$set} .now-playing-bar__volume-slider {
+#{$set}
+  :is(
+    .now-playing-bar__volume-slider,
+    .mini-player:not(.is-backdrop) .player-range--volume
+  ) {
   &::-webkit-slider-runnable-track {
     height: 14px;
     background:
