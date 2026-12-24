@@ -42,6 +42,11 @@ const MasterMakeup = ({ loudness }: { loudness: IMasterLoudnessBreakdown }) => {
   return undefined;
 };
 
+/** Every sentence the line under LUFS Maximize can be, for the room it keeps. */
+const MASTER_LIMITS = ['limiting', 'maxGain', 'gate', 'noTrack'] as const;
+/** The widest figures those sentences are written with. */
+const WIDEST_LIMIT = { requested: '-88.8', room: '-88.8', limiting: '88.8' };
+
 interface IDspMasterCardProps {
   master: IMasterSettings;
   /**
@@ -205,18 +210,32 @@ const DspMasterCard = ({
         </p>
         {/* Which term produced that number, when it was not the target.
             Without it the dial says -9 LUFS, the hint says +2.5 dB, and there
-            is nothing on the page connecting the two. */}
-        {master.enabled &&
-        master.loudnessMaximize &&
-        loudness.limitedBy !== 'none' ? (
-          <p className="dsp-normalizer-limit">
-            {t(`dsp.master.limit.${loudness.limitedBy}`, {
-              requested: loudness.requestedDb.toFixed(1),
-              room: loudness.peakRoomDb.toFixed(1),
-              limiting: loudness.limitingDb.toFixed(1),
-            })}
+            is nothing on the page connecting the two.
+
+            It comes and goes with the music, several times a song, so its
+            place is kept whether or not there is anything to say: each of its
+            sentences lies there unseen and the one that holds is shown over
+            them. Mounted only when it had something to say, it pushed the
+            pane's foot up and down under the hand (Ivan, 2026-12-23: "it
+            shows and hides and screws with the UI shifting it"). */}
+        <div className="dsp-limit-place">
+          {MASTER_LIMITS.map((limit) => (
+            <p key={limit} className="dsp-normalizer-limit" aria-hidden="true">
+              {t(`dsp.master.limit.${limit}`, WIDEST_LIMIT)}
+            </p>
+          ))}
+          <p className="dsp-normalizer-limit is-said" aria-live="polite">
+            {master.enabled &&
+            master.loudnessMaximize &&
+            loudness.limitedBy !== 'none'
+              ? t(`dsp.master.limit.${loudness.limitedBy}`, {
+                  requested: loudness.requestedDb.toFixed(1),
+                  room: loudness.peakRoomDb.toFixed(1),
+                  limiting: loudness.limitingDb.toFixed(1),
+                })
+              : undefined}
           </p>
-        ) : undefined}
+        </div>
       </div>
 
       {/* Keeping this listening option below LUFS Maximize made one bottom

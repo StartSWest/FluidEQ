@@ -799,3 +799,23 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   color: $text-muted;
   font-variant-numeric: tabular-nums;
 }
+
+// Where such a line stands, on the Normalizer and on the Master: its sentences
+// one over another, so the place is as high as the longest in this language
+// at this width, and only the one that holds is seen. The line comes and goes
+// with the music and with a dial, and a place of its own height moved the
+// pane's foot each time.
+.dsp-limit-place {
+  display: grid;
+  width: 100%;
+
+  > .dsp-normalizer-limit {
+    grid-area: 1 / 1;
+    margin: 0;
+    visibility: hidden;
+
+    &.is-said {
+      visibility: visible;
+    }
+  }
+}

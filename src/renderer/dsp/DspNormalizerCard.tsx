@@ -47,6 +47,12 @@ const MODES: readonly {
 ];
 
 /**
+ * The widest figure the limit's sentence is written with, for the room it
+ * keeps.
+ */
+const WIDEST_REQUEST = '+88.8';
+
+/**
  * `as const` and not an annotation: `t` is typed against the literal union of
  * every shipped key, so widening these to `string` loses the one check that
  * catches a key that was never added to the locale files.
@@ -217,13 +223,24 @@ export const DspNormalizerView = ({
               already at the rails is answered with attenuation, and both dials
               beside it still read as obeyed — so the control that actually won
               is named rather than left to be inferred. */}
-          {!isLive && analysis && gain.limitedBy !== 'none' ? (
-            <p className="dsp-band-hint dsp-normalizer-limit">
-              {t(LIMIT_LABELS[gain.limitedBy], {
-                requested: signedDb(gain.requestedDb),
-              })}
+          <div className="dsp-limit-place">
+            {Object.values(LIMIT_LABELS).map((label) => (
+              <p
+                key={label}
+                className="dsp-band-hint dsp-normalizer-limit"
+                aria-hidden="true"
+              >
+                {t(label, { requested: WIDEST_REQUEST })}
+              </p>
+            ))}
+            <p className="dsp-band-hint dsp-normalizer-limit is-said">
+              {!isLive && analysis && gain.limitedBy !== 'none'
+                ? t(LIMIT_LABELS[gain.limitedBy], {
+                    requested: signedDb(gain.requestedDb),
+                  })
+                : undefined}
             </p>
-          ) : null}
+          </div>
         </section>
       </div>
 
