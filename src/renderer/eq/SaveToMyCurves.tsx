@@ -53,9 +53,12 @@ export default function SaveToMyCurves({
     const said = t('myCurves.inList', { name: kept.name });
     return (
       <>
+        {/* The sentence is longer than a device's key in every language. */}
         <DeviceSaid
           id="pick.second"
-          control={{ text: { text: said, off: true } }}
+          control={{
+            text: { text: `✓ ${t('myCurves.tab.mine')}`, off: true },
+          }}
         />
         <span className="my-curve-kept" role="status" title={said}>
           <MenuIcon name="check" />

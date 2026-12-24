@@ -198,6 +198,11 @@ const RangeInput = ({
   };
 
   const beginGesture = (event: PointerEvent<HTMLInputElement>) => {
+    // A disabled input still hears a pointer go down, unlike a mouse, and a
+    // rolled one is moved from here.
+    if (isDisabled) {
+      return;
+    }
     if (isReadOnly) {
       event.preventDefault();
       inputRef.current?.focus({ preventScroll: true, focusVisible: false });

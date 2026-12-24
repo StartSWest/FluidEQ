@@ -20,6 +20,8 @@ interface IDeviceCurvesProps {
   isPlaying: (curve: IMyCurve) => boolean;
   /** Said where the list has nothing in it. */
   note: string;
+  /** The same in a few words, where the curve in hand would stand. */
+  title: string;
   /** The row of the curve in hand: its presses and its menu. */
   children: ReactNode;
 }
@@ -35,6 +37,7 @@ const DeviceCurves = ({
   onApply,
   isPlaying,
   note,
+  title,
   children,
 }: IDeviceCurvesProps) => {
   const { t, locale } = useTranslation();
@@ -48,15 +51,19 @@ const DeviceCurves = ({
   const response = useMemo(() => responseOfText(picked?.text), [picked?.text]);
   return (
     <>
-      <DeviceSaid
-        id="pick"
-        control={
-          picked && {
+      {/* One or the other, never one with nothing to say: what a device was
+          told stays on it until the component that said it goes. */}
+      {picked ? (
+        <DeviceSaid
+          id="pick"
+          control={{
             value: response,
             text: { text: picked.name, sub: metaOf(picked) },
-          }
-        }
-      />
+          }}
+        />
+      ) : (
+        <DeviceSaid id="pick.none" control={{ text: { text: title } }} />
+      )}
       <SeenList
         label={t('myCurves.tab.mine')}
         count={shown.length}

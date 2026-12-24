@@ -106,12 +106,15 @@ export default function MyCurvesPanel() {
       shown[0])
     : undefined;
   let deviceNote = t('myCurves.noMatch');
+  let deviceTitle = '';
   if (isFailed) {
     deviceNote = t('myCurves.readFailedBody');
+    deviceTitle = t('myCurves.readFailed');
   } else if (!isLoaded) {
     deviceNote = '';
   } else if (curves.length === 0) {
     deviceNote = t('myCurves.empty.body');
+    deviceTitle = t('myCurves.empty.title');
   }
 
   return (
@@ -238,13 +241,19 @@ export default function MyCurvesPanel() {
         <div className="my-curves__empty" role="alert">
           <strong>{t('myCurves.readFailed')}</strong>
           <p>{t('myCurves.readFailedBody')}</p>
-          <button
-            type="button"
-            className="button small subtle my-curves__retry"
-            onClick={() => report(retryMyCurves())}
+          {/* On a device it stands on Apply's key, which no curve needs. */}
+          <DeviceHand
+            id="pick.apply"
+            control={{ text: { text: t('myCurves.retry') } }}
           >
-            {t('myCurves.retry')}
-          </button>
+            <button
+              type="button"
+              className="button small subtle my-curves__retry"
+              onClick={() => report(retryMyCurves())}
+            >
+              {t('myCurves.retry')}
+            </button>
+          </DeviceHand>
         </div>
       )}
       {isLoaded && curves.length === 0 && (
@@ -265,6 +274,7 @@ export default function MyCurvesPanel() {
           }}
           isPlaying={isPlaying}
           note={deviceNote}
+          title={deviceTitle}
         >
           {picked && <ul>{rowOf(picked)}</ul>}
         </DeviceCurves>
