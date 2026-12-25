@@ -12,7 +12,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * hear itself and feed back — and, muted-when-tapped, silences the originals
  * for as long as somebody is reading the tap. A private aggregate device puts
  * that tap in as input and the real output as output, so one I/O cycle reads
- * the sound, runs the graph, and plays the result.
+ * the sound, runs the graph, and plays the result. An output that has inputs
+ * of its own, as an audio interface does, brings them along, ahead of the
+ * tap: `tap_input.h` tells the two apart.
  *
  * Both objects belong to this process: if it exits, however it exits, macOS
  * removes them and the sound goes straight to the speakers again. That is the
@@ -109,6 +111,8 @@ class SystemTap {
   std::function<void()> first_sound_;
   std::atomic<bool> carried_{false};
   AudioObjectID tap_ = kAudioObjectUnknown;
+  /** The tap's share of the device's input channels (`tap_input.h`). */
+  uint32_t tap_channels_ = 0;
   AudioObjectID aggregate_ = kAudioObjectUnknown;
   AudioDeviceIOProcID proc_ = nullptr;
   bool playing_ = false;
