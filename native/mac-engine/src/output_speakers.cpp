@@ -136,6 +136,18 @@ bool read(AudioObjectID object, AudioObjectPropertySelector selector,
 
 OutputSpeakers output_speakers(AudioObjectID device) {
   const std::vector<AudioChannelLabel> labels = labels_of(device);
+  // Counted from 1, over the whole output; the first two where it will not say.
+  UInt32 pair[2] = {1, 2};
+  AudioObjectPropertyAddress where =
+      address(kAudioDevicePropertyPreferredChannelsForStereo,
+              kAudioObjectPropertyScopeOutput);
+  UInt32 size = sizeof(pair);
+  if (AudioObjectGetPropertyData(device, &where, 0, nullptr, &size, pair) !=
+      noErr) {
+    pair[0] = 1;
+    pair[1] = 2;
+  }
+  OutputSpeakers stereo;
   for (const AudioObjectID stream :
        streams_of(device, kAudioObjectPropertyScopeOutput)) {
     AudioStreamBasicDescription format{};
@@ -146,8 +158,9 @@ OutputSpeakers output_speakers(AudioObjectID device) {
         first == 0) {
       continue;
     }
+    const UInt32 width = format.mChannelsPerFrame;
     std::vector<AudioChannelLabel> own;
-    for (UInt32 at = 0; at < format.mChannelsPerFrame; ++at) {
+    for (UInt32 at = 0; at < width; ++at) {
       const size_t channel = static_cast<size_t>(first) - 1 + at;
       own.push_back(channel < labels.size() ? labels[channel]
                                             : kAudioChannelLabel_Unknown);
@@ -156,8 +169,15 @@ OutputSpeakers output_speakers(AudioObjectID device) {
     if (layout.surround()) {
       return {layout, stream, first - 1};
     }
+    if (!stereo.layout.own_stream() && pair[0] >= first && pair[1] >= first) {
+      const SpeakerLayout two =
+          stereo_layout(width, pair[0] - first, pair[1] - first);
+      if (two.own_stream()) {
+        stereo = {two, stream, first - 1};
+      }
+    }
   }
-  return {};
+  return stereo;
 }
 
 std::vector<long> tap_stream_numbers(AudioObjectID device,

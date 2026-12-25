@@ -131,10 +131,10 @@ bool SystemTap::open(AudioObjectID output, const SpeakerLayout& layout,
     // two. A tap of the output's stream has to have that stream's channels,
     // or it is a tap of another one (`tap_stream_numbers`).
     tap_channels_ = format_of_tap(tap_).mChannelsPerFrame;
-    if (tap_channels_ == 0 && !layout.surround()) {
+    if (tap_channels_ == 0 && !layout.own_stream()) {
       tap_channels_ = kStereoChannels;
     }
-    if (layout.surround() && tap_channels_ != layout.width) {
+    if (layout.own_stream() && tap_channels_ != layout.width) {
       error = "the tap has " + std::to_string(tap_channels_) +
               " channels where the output has " + std::to_string(layout.width);
       close();
@@ -154,7 +154,7 @@ bool SystemTap::open(AudioObjectID output, const SpeakerLayout& layout,
       // started while some app plays, which a stereo mix of everything then
       // hears. A tap of this output alone may not — the app may be playing to
       // another — and the start would hold this thread until one did.
-      @(kAudioAggregateDeviceTapAutoStartKey) : @(!layout.surround()),
+      @(kAudioAggregateDeviceTapAutoStartKey) : @(!layout.own_stream()),
       @(kAudioAggregateDeviceSubDeviceListKey) :
           @[ @{@(kAudioSubDeviceUIDKey) : output_id} ],
       @(kAudioAggregateDeviceTapListKey) : @[ @{
@@ -194,13 +194,13 @@ bool SystemTap::start(AudioObjectID output, const OutputSpeakers& speakers,
                       std::string& error) {
   stop();
   bool opened = false;
-  if (speakers.layout.surround()) {
+  if (speakers.layout.own_stream()) {
     std::string why = "its stream has no number";
     for (const long stream : tap_stream_numbers(output, speakers.stream)) {
       opened = open(output, speakers.layout, stream, why);
       if (opened) {
         first_channel_ = speakers.first_channel;
-        note_ = "each speaker has a channel of its own, from stream " +
+        note_ = "each speaker has its own, from stream " +
                 std::to_string(stream);
         break;
       }
@@ -302,7 +302,7 @@ void SystemTap::render(const AudioBufferList* input,
 
   // The music alone: an interface's own inputs arrive ahead of it.
   const TapInput tap = find_tap(input, tap_channels_);
-  if (layout_.surround()) {
+  if (layout_.own_stream()) {
     read_speakers(input, tap, layout_, frames, planar_.data());
   } else {
     read_tap(input, tap, frames, planar_[0], planar_[1], 1);

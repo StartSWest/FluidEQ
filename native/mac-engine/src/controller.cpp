@@ -43,8 +43,8 @@ AudioObjectPropertyAddress global_address(AudioObjectPropertySelector what) {
 
 /**
  * What changes under a running tap on the output it plays to: its clock, the
- * channels its streams have, and which speakers they are. The last two are
- * Audio MIDI Setup's Format and Configure Speakers.
+ * channels its streams have, which speakers they are and which two are stereo.
+ * All but the first are Audio MIDI Setup's Format and Configure Speakers.
  */
 constexpr AudioObjectPropertyAddress kFollowed[] = {
     {kAudioDevicePropertyNominalSampleRate, kAudioObjectPropertyScopeGlobal,
@@ -52,6 +52,8 @@ constexpr AudioObjectPropertyAddress kFollowed[] = {
     {kAudioDevicePropertyStreamConfiguration, kAudioObjectPropertyScopeOutput,
      kAudioObjectPropertyElementMain},
     {kAudioDevicePropertyPreferredChannelLayout,
+     kAudioObjectPropertyScopeOutput, kAudioObjectPropertyElementMain},
+    {kAudioDevicePropertyPreferredChannelsForStereo,
      kAudioObjectPropertyScopeOutput, kAudioObjectPropertyElementMain},
 };
 

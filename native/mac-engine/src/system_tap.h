@@ -17,12 +17,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * tap: `tap_input.h` tells the two apart.
  *
  * There are two taps, and which one is the output's doing. A stereo mix of
- * everything, wherever it was going, is what two channels need: every output
- * of two, and every Bluetooth one, where a tap of the output's own stream
- * crackles (measured on AirPods by another app). An output macOS has set up
- * with more speakers than two (`output_speakers.h`) is tapped at the stream
- * that has them, whose format the tap then has: a film's centre and surrounds
- * arrive each in its own channel. That tap hears what is sent to this output
+ * everything, wherever it was going, is what an output of two channels takes,
+ * Bluetooth above all, where a tap of the output's own stream crackles
+ * (measured on AirPods by another app). An output with more channels is tapped
+ * at the stream its speakers are in (`output_speakers.h`), whose format the
+ * tap then has: a film's centre and surrounds arrive each in its own channel,
+ * and a song at the level it was played. That tap hears what is sent to this output
  * alone, so an app playing to another by its own choice stays there, as on
  * Windows. Where it cannot be had, the stereo mix is taken as before.
  *
@@ -105,7 +105,7 @@ class SystemTap {
   double sample_rate() const noexcept;
   /** The channels the engine is given, which its graphs are built for. */
   const SpeakerLayout& layout() const noexcept { return layout_; }
-  /** For the log, on an output with more speakers than two: how it is had. */
+  /** For the log, on an output with more channels than two: how it is had. */
   const std::string& note() const noexcept { return note_; }
   /**
    * The channels of each stream the engine's device takes in, in order: the

@@ -181,6 +181,25 @@ SpeakerLayout speaker_layout(const std::vector<AudioChannelLabel>& labels) {
   return layout;
 }
 
+SpeakerLayout stereo_layout(uint32_t width, uint32_t left, uint32_t right) {
+  if (width <= kStereoChannels || width > kMostChannels || left >= width ||
+      right >= width || left == right) {
+    return {};
+  }
+  SpeakerLayout layout;
+  layout.width = width;
+  layout.passing = width - kStereoChannels;
+  layout.stream_channel[0] = static_cast<uint8_t>(left);
+  layout.stream_channel[1] = static_cast<uint8_t>(right);
+  uint32_t next = kStereoChannels;
+  for (uint32_t channel = 0; channel < width; ++channel) {
+    if (channel != left && channel != right) {
+      layout.stream_channel[next++] = static_cast<uint8_t>(channel);
+    }
+  }
+  return layout;
+}
+
 std::string layout_word(const SpeakerLayout& layout) {
   return !layout.surround()         ? "stereo"
          : layout.mask == kFiveOne  ? "5.1"

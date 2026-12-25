@@ -48,7 +48,7 @@ constexpr uint32_t kMostChannels = 64;
 struct SpeakerLayout {
   /** The engine's channels: the speakers, or the two of the stereo mix. */
   uint32_t channels = kStereoChannels;
-  /** Which speakers, a bit each. 0 is the stereo mix, whatever the output. */
+  /** Which speakers, a bit each. 0 is a plain left and right. */
   unsigned long mask = 0;
   /** The channels that are nobody's and pass by the engine. */
   uint32_t passing = 0;
@@ -67,8 +67,13 @@ struct SpeakerLayout {
   };
   std::array<Fold, kMostChannels> folds{};
 
-  /** Taken apart, speaker by speaker, rather than mixed to stereo. */
+  /** More speakers than the front pair. */
   bool surround() const noexcept { return mask != 0; }
+  /**
+   * The output's own stream, channel by channel, and not everything the Mac
+   * plays mixed to stereo: a surround output, or the pair of a wider one.
+   */
+  bool own_stream() const noexcept { return width > kStereoChannels; }
   bool operator==(const SpeakerLayout&) const = default;
 };
 
@@ -85,7 +90,14 @@ struct SpeakerLayout {
  */
 SpeakerLayout speaker_layout(const std::vector<AudioChannelLabel>& labels);
 
-/** `5.1`, `7.1` or `surround` (stereo for the stereo mix), for the log. */
+/**
+ * The layout of a stream of `width` channels that is played on two of them,
+ * `left` and `right`, counted from its first. The engine has the pair; the
+ * others are nobody's and pass by it.
+ */
+SpeakerLayout stereo_layout(uint32_t width, uint32_t left, uint32_t right);
+
+/** `5.1`, `7.1`, `surround`, or `stereo` for any two, for the log. */
 std::string layout_word(const SpeakerLayout& layout);
 
 }  // namespace fluideq_mac

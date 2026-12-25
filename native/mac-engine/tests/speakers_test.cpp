@@ -32,6 +32,7 @@ using fluideq_mac::play;
 using fluideq_mac::read_speakers;
 using fluideq_mac::speaker_layout;
 using fluideq_mac::SpeakerLayout;
+using fluideq_mac::stereo_layout;
 using fluideq_mac::SurroundSound;
 using fluideq_mac_test::Cycle;
 using fluideq_mac_test::kFrames;
@@ -334,6 +335,19 @@ void each_channel_plays_where_it_came_from() {
   CHECK(plays(played({{2}}, {}, 0), {0, 1}));
   CHECK(plays(played({{1}, {1}}, {}, 0), {0, 1}));
   CHECK(plays(played({{8}}, {}, 0), {0, 1, -1, -1, -1, -1, -1, -1}));
+
+  std::printf("two speakers of a wider output are the two chosen there\n");
+  CHECK(!stereo_layout(2, 0, 1).own_stream());
+  CHECK(!stereo_layout(8, 0, 8).own_stream() &&
+        !stereo_layout(8, 3, 3).own_stream());
+  const SpeakerLayout chosen = stereo_layout(8, 2, 3);
+  CHECK(chosen.own_stream() && !chosen.surround());
+  CHECK(chosen.channels == 2 && chosen.mask == 0 && chosen.passing == 6);
+  CHECK(chosen.stream_channel[0] == 2 && chosen.stream_channel[1] == 3);
+  // Every channel back where it was, the engine's two among them.
+  CHECK(plays(played({{8}}, chosen, 0), {0, 1, 2, 3, 4, 5, 6, 7}));
+  CHECK(each_is_its_own(read({{14}, {8}}, chosen), chosen, 14));
+
   const Cycle mono = played({{1}}, {}, 0);
   CHECK(mono.at(0, 3) ==
         0.5f * (2000.0f + sample(0, 3) + sample(1, 3)));
