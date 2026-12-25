@@ -201,6 +201,8 @@ const OBJECT_LETTERS = 23;
 const HALF_CAPITAL = 0.36;
 /** And how far over the line's middle a capital's own stands. */
 const LIFT = 0.1;
+/** The lowest frame of a well, up from the box's foot: Walnut workshop's. */
+const WELL_FRAME = 29.9;
 /** The widest border along a case's foot: Gingerbread house's candy, 6.6 px. */
 const CASE_BORDER = 7;
 
@@ -250,10 +252,11 @@ describe("an object meter's name under its channel letters", () => {
       const middle = chip.y + chip.height / 2 + 0.5;
       const top = middle - spread - size * (HALF_CAPITAL + LIFT);
       const foot = middle + spread + size * (HALF_CAPITAL - LIFT);
-      // A pixel and more between the two: their relief takes most of one.
-      expect(top - 1).toBeGreaterThan(
-        boxHeight - OBJECT_LETTERS - liftFor(name) + LETTER / 2,
-      );
+      // Under the well's frame, and a pixel over the name: their relief takes
+      // most of one.
+      const letters = OBJECT_LETTERS + liftFor(name);
+      expect(letters + LETTER / 2).toBeLessThan(WELL_FRAME);
+      expect(top - (boxHeight - letters + LETTER / 2)).toBeGreaterThan(0.99);
       expect(foot).toBeLessThan(boxHeight - CASE_BORDER);
     },
   );
@@ -263,10 +266,10 @@ describe("an object meter's name under its channel letters", () => {
     expect(liftFor(undefined)).toBe(0);
     const context = measuringContext();
     const state = meterObjectState();
-    expect(liftFor('GINGERBREAD HOUSE METER', context, state)).toBe(3);
+    expect(liftFor('GINGERBREAD HOUSE METER', context, state)).toBe(2);
     const measured = context.measureText.mock.calls.length;
     expect(measured).toBeGreaterThan(0);
-    expect(liftFor('GINGERBREAD HOUSE METER', context, state)).toBe(3);
+    expect(liftFor('GINGERBREAD HOUSE METER', context, state)).toBe(2);
     expect(context.measureText).toHaveBeenCalledTimes(measured);
     // Another language, another name: measured again.
     expect(liftFor('PLANO', context, state)).toBe(0);
@@ -278,7 +281,7 @@ describe("an object meter's name under its channel letters", () => {
       worn: { pack: 'meter-x@1' },
       ratio: 1,
     } as unknown as IMeterObjectBox;
-    expect(sheetKey({ ...sheets, letterLift: 3 })).not.toBe(sheetKey(sheets));
+    expect(sheetKey({ ...sheets, letterLift: 2 })).not.toBe(sheetKey(sheets));
     expect(sheetKey({ ...sheets, letterLift: 0 })).toBe(sheetKey(sheets));
   });
 });

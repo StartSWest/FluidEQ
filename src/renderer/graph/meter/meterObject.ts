@@ -283,11 +283,14 @@ export const objectChipPlace = (
   // letters alone, it was written over the border: "HOUSE METER" across
   // Gingerbread house's candy (2026-12-24). In Italian 47 of the 60 themes'
   // names take two lines.
-  twoLines: { drop: 1.5, size: 6.5 },
+  twoLines: { drop: 2, size: 6.5 },
 });
 
-/** How much higher the channels' letters stand over a name on two lines. */
-const TWO_LINE_LIFT = 3;
+/**
+ * How much higher the channels' letters stand over a name on two lines: at 3
+ * they touched the walnut round Walnut workshop's wells.
+ */
+const TWO_LINE_LIFT = 2;
 
 /**
  * How much higher the channels' letters stand for this name in this box. It
