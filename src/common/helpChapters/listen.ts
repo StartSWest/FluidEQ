@@ -604,7 +604,9 @@ const LISTEN_CHAPTERS = [
       },
       {
         live: 'maker-bar',
-        width: 1000,
+        // Wide enough for the tools to stand in a row: at 1024 and under the
+        // Maker folds three of the ten this names into one button.
+        width: 1060,
         height: 120,
         frame: '.karaoke-maker__header',
         still: 'help/maker-bar.png',
