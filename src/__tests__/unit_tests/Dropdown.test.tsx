@@ -145,6 +145,45 @@ describe('Dropdown', () => {
     expect(lastItem).toHaveFocus();
   });
 
+  // Focus brings a row into view, so a row that took it on being pointed at
+  // moved the list under a pointer that was only passing.
+  it('leaves the focus where it was when a row is pointed at', async () => {
+    const { user } = setup(
+      <Dropdown
+        name={name}
+        value={FilterTypeEnum.LSC}
+        options={FILTER_OPTIONS}
+        isDisabled={false}
+        handleChange={handleChange}
+      />,
+    );
+    await user.click(screen.getByLabelText(name));
+    const chosen = itemNamed(nameOf(FilterTypeEnum.LSC));
+    expect(chosen).toHaveFocus();
+
+    await user.hover(itemNamed(nameOf(FilterTypeEnum.HSC)));
+    expect(chosen).toHaveFocus();
+  });
+
+  it('keeps the caret in the search while the rows are pointed at', async () => {
+    const { user } = setup(
+      <Dropdown
+        name={name}
+        value={FilterTypeEnum.LSC}
+        options={FILTER_OPTIONS}
+        isDisabled={false}
+        isFilterable
+        handleChange={handleChange}
+      />,
+    );
+    await user.click(screen.getByLabelText(name));
+    const search = screen.getByRole('textbox');
+    expect(search).toHaveFocus();
+
+    await user.hover(itemNamed(nameOf(FilterTypeEnum.HSC)));
+    expect(search).toHaveFocus();
+  });
+
   it('should allow using tab to leave the dropdown menu', async () => {
     const { user } = setup(
       <div>

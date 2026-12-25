@@ -152,11 +152,25 @@ const List = ({
     [handleChange],
   );
 
-  const onMouseEnter = useCallback(
-    (index: number) => () => {
-      // Give focus on mouseenter if focus wasn't already within the element
-      if (!inputRefs[index].current?.contains(document.activeElement)) {
-        inputRefs[index].current?.focus();
+  // POINTING AT A ROW ONLY LIGHTS IT (`:hover`, List.scss). It used to take the
+  // focus as well, and focusing a row brings it into view: crossing one that
+  // the list's edge cut in half moved the whole list, which put another row
+  // under a pointer that had not moved, and left the crossed one lit after the
+  // pointer had gone (Ivan, 2026-12-25, the Driver type menu: "when I over on
+  // it it jump"). In a menu with a search it also took the caret out of the
+  // field, and the next key typed went nowhere.
+
+  /** Up and down: the next row, moving the list by no more than it needs. */
+  const step = useCallback(
+    (index: number) => {
+      const row = inputRefs[index]?.current;
+      if (!row) {
+        return;
+      }
+      row.focus({ preventScroll: true });
+      // jsdom has no layout, so no `scrollIntoView` either.
+      if (typeof row.scrollIntoView === 'function') {
+        row.scrollIntoView({ block: 'nearest' });
       }
     },
     [inputRefs],
@@ -171,15 +185,17 @@ const List = ({
         if (!entry.isUnavailable) {
           handleChange(entry.value);
         }
-      } else if (e.code === 'ArrowDown') {
-        const next = Math.min(index + 1, options.length - 1);
-        inputRefs[next].current?.focus();
-      } else if (e.code === 'ArrowUp') {
-        const prev = Math.max(index - 1, 0);
-        inputRefs[prev].current?.focus();
+      } else if (e.code === 'ArrowDown' || e.code === 'ArrowUp') {
+        // The arrows would scroll the list by themselves as well.
+        e.preventDefault();
+        step(
+          e.code === 'ArrowDown'
+            ? Math.min(index + 1, options.length - 1)
+            : Math.max(index - 1, 0),
+        );
       }
     },
-    [inputRefs, isDisabled, handleChange, options.length],
+    [isDisabled, handleChange, options.length, step],
   );
 
   return (
@@ -216,7 +232,6 @@ const List = ({
                 aria-disabled={entry.isUnavailable || undefined}
                 onClick={onClick(entry)}
                 onKeyDown={handleItemKeyPress(entry, index)}
-                onMouseEnter={onMouseEnter(index)}
                 tabIndex={0}
               >
                 {renderOptionDisplay(entry)}

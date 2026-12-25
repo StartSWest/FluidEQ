@@ -121,6 +121,8 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
 - **Long lists open in two or three columns,** with their groups across them.
   The presets of the Room and of the DSP page fit the window, and the arrow
   keys follow what you see.
+- **A list stays still under the pointer.** Pointing at a choice half hidden at its
+  edge, in Driver type and every menu like it, no longer moves the whole list.
 - **Korean and Traditional Chinese, read again from end to end,** by the names
   sound people use in each.
 - **Karaoke Maker scrolls smoothly** through a song, and its buttons stay
