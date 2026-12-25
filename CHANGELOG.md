@@ -108,6 +108,8 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
 - **A second meter, under your outputs.** With no theme and in Blued Steel, half a
   circle shows where the sound stands between left and right, and how loud it is
   there. A theme that has an instrument of its own there keeps it.
+- **Drawn as designed.** A few things the app drew otherwise than designed since 2.0 are
+  drawn as they should be, the bar over the EQ and the DSP among them.
 - **The sound panel opens on your outputs.** EQ mode waits in its own menu on the
   EQ page. The pin there keeps it beside the graph, as before.
 - **Set a band's width on the graph.** Two handles beside the point in hand make
