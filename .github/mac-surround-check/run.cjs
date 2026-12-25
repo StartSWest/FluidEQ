@@ -56,19 +56,17 @@ const tell = () => news.dispatchEvent(new Event('news'));
 /** Until it holds, looked at whenever the engine says or writes something. */
 const until = (what, holds, limit = 20000) =>
   new Promise((resolve) => {
-    const signal = AbortSignal.timeout(limit);
-    const look = () => {
-      if (holds()) {
-        news.removeEventListener('news', look);
-        check(what, true);
-        resolve(true);
-      }
-    };
-    signal.addEventListener('abort', () => {
+    const began = Date.now();
+    let settled = false;
+    const settle = (ok) => {
+      if (settled) return;
+      settled = true;
       news.removeEventListener('news', look);
-      if (!holds()) check(`${what} (never; ${brief()})`, false);
-      resolve(false);
-    });
+      check(ok ? `${what} (${Date.now() - began} ms)` : `${what} (never; ${brief()})`, ok);
+      resolve(ok);
+    };
+    const look = () => holds() && settle(true);
+    AbortSignal.timeout(limit).addEventListener('abort', () => settle(holds()));
     news.addEventListener('news', look);
     look();
   });
@@ -77,13 +75,21 @@ const heard = () => {
   const levels = text.trim().split(/\s+/).map(Number);
   return { text, levels };
 };
+/** The engine says it is playing, and nothing since that it rests. */
+const engaged = () => log.lastIndexOf('processing every app') > Math.max(log.lastIndexOf('nothing is playing'), log.lastIndexOf('the output changed'), log.lastIndexOf('nothing to process'));
+let engineRuns = false;
 const tones = async (channels, during) => {
-  const child = spawn(probe, ['play', DEVICE, channels.join(',')], { stdio: ['ignore', 'pipe', 'inherit'] });
-  await new Promise((resolve) => child.stdout.once('data', resolve));
+  const child = spawn(probe, ['play', DEVICE, channels.join(',')], { stdio: ['pipe', 'pipe', 'inherit'] });
+  const said = () => new Promise((resolve) => child.stdout.once('data', resolve));
+  await said();
+  if (engineRuns) await until('at rest while an app is only open', () => !engaged());
+  child.stdin.write('\n');
+  await said();
   try {
+    if (engineRuns) await until('an app that was open starts to play, and the engine takes it', engaged);
     return await during();
   } finally {
-    child.kill('SIGKILL');
+    child.stdin.end();
     await new Promise((resolve) => child.once('exit', resolve));
   }
 };
@@ -102,12 +108,13 @@ const near = (one, wanted, by = 1) => Math.abs(one - wanted) <= by;
     tell();
   });
   fs.watch(root, tell);
+  await until('the engine is up', () => /work to do/.test(log));
+  engineRuns = true;
 
   /** One tone at a time: 6 dB down on its own channel, nothing on the rest. */
   const each = async (channels, title) => {
     for (const channel of channels) {
       await tones([channel], async () => {
-        await until(`${title}: playing through the engine`, () => status().carried === true);
         heard();
         const { text, levels } = heard();
         console.log(`${title}, tone on ${channel + 1}: ${text}   ${brief()}`);
@@ -160,12 +167,45 @@ const near = (one, wanted, by = 1) => Math.abs(one - wanted) <= by;
   say('set up as stereo while the engine runs', ask(probe, 'speakers', DEVICE, '1,2', '16'));
   fs.unlinkSync(path.join(config, `fluideq-dsp-${guid.toLowerCase()}.txt`));
   put('config.txt', 'Device: all\nFilter: ON PK Fc 1000 Hz Gain -6 dB Q 1\n');
-  await tones([0, 1], async () => {
-    await until('two channels again', () => status().channels === 2 && status().carried === true);
-    heard();
-    console.log(`the stereo mix, tone on 1 and 2: ${heard().text}   ${brief()}`);
-  });
+  const pair = async (left, right) =>
+    tones([left, right], async () => {
+      await until('two channels again', () => status().channels === 2 && status().carried === true);
+      heard();
+      const { text, levels } = heard();
+      console.log(`stereo on sixteen, tone on ${left + 1} and ${right + 1}: ${text}   ${brief()}`);
+      check('a song at its own level, 6 dB down by the EQ alone',
+        near(levels[left], -6) && near(levels[right], -6) &&
+          levels.every((one, at) => at === left || at === right || one < -60));
+    });
+  await pair(0, 1);
+  say('stereo on 3 and 4', ask(probe, 'pair', DEVICE, '3', '4'));
+  await pair(2, 3);
+  ask(probe, 'pair', DEVICE, '1', '2');
 
+  say('an output of two channels, as Macs have');
+  const narrow = outputs.find((one) => one.name === 'Null Audio Device');
+  if (narrow) {
+    const twoGuid = crypto.createHash('sha256').update(narrow.uid).digest('hex').toUpperCase();
+    ask(engine, '--set-default-output', narrow.uid);
+    await until('the engine follows the default output', () => log.lastIndexOf('Null Audio Device') > log.lastIndexOf('BlackHole 16ch'));
+    const child = spawn(probe, ['play', 'Null Audio Device', '0,1'], { stdio: ['pipe', 'pipe', 'inherit'] });
+    await new Promise((resolve) => child.stdout.once('data', resolve));
+    child.stdin.write('\n');
+    const file = fs.readdirSync(root).find((one) => one.startsWith(`status-{${twoGuid.slice(0, 8)}`));
+    await until('its stereo mix carries the song', () => {
+      try {
+        const now = JSON.parse(fs.readFileSync(path.join(root, file), 'utf8'));
+        return now.carried === true && now.channels === 2;
+      } catch {
+        return false;
+      }
+    });
+    child.stdin.end();
+    await new Promise((resolve) => child.once('exit', resolve));
+    ask(engine, '--set-default-output', uid);
+  }
+
+  engineRuns = false;
   running.stdin.end();
   await new Promise((resolve) => running.once('exit', resolve));
   const after = await tones([0, 1], async () => heard());

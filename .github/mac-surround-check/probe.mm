@@ -158,6 +158,12 @@ int main(int argc, char** argv) {
     if (what == "list") { list(); return 0; }
     const AudioObjectID device = named(argv[2]);
     if (what == "taps") { taps(device); return 0; }
+    if (what == "pair") {
+      UInt32 two[2] = {UInt32(std::atoi(argv[3])), UInt32(std::atoi(argv[4]))};
+      auto where = at(kAudioDevicePropertyPreferredChannelsForStereo, kAudioObjectPropertyScopeOutput);
+      std::printf("set the pair: %d\n", int(AudioObjectSetPropertyData(device, &where, 0, nullptr, sizeof(two), two)));
+      return 0;
+    }
     if (what == "speakers") { set_labels(device, numbers(argv[3]), UInt32(std::atoi(argv[4]))); return 0; }
     AudioDeviceIOProcID proc = nullptr;
     if (what == "play") {
@@ -165,9 +171,13 @@ int main(int argc, char** argv) {
       Float64 rate = 48000; UInt32 size = sizeof(rate);
       AudioObjectGetPropertyData(device, &where, 0, nullptr, &size, &rate);
       static Tone tone; tone.on = numbers(argv[3]); tone.step = 6.283185307179586 * 1000.0 / rate;
-      std::printf("play: proc %d", int(AudioDeviceCreateIOProcID(device, play, &tone, &proc)));
-      std::printf(", start %d\n", int(AudioDeviceStart(device, proc)));
-      dispatch_main();
+      std::printf("play: proc %d\n", int(AudioDeviceCreateIOProcID(device, play, &tone, &proc)));
+      // An app that was open already: each line starts it, or stops it.
+      for (bool on = false; std::getchar() != EOF;) {
+        on = !on;
+        std::printf("%s %d\n", on ? "start" : "stop", int(on ? AudioDeviceStart(device, proc) : AudioDeviceStop(device, proc)));
+      }
+      return 0;
     }
     if (what == "record") {
       static Heard heard; heard.energy.assign(size_t(std::atoi(argv[3])), 0.0); heard.done = dispatch_semaphore_create(0);

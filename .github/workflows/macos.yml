@@ -61,7 +61,7 @@ jobs:
       - name: Every native test but the one that waits for a person
         run: |
           set -euo pipefail
-          sed -i '' '/add_test(NAME mac-share-audio/,/)/d; /set_tests_properties(mac-share-audio/,/)/d' native/mac-remote-audio/CMakeLists.txt
+          sed -i '' '/add_test(NAME mac-share-audio/,/)$/d; /set_tests_properties(mac-share-audio/d' native/mac-remote-audio/CMakeLists.txt
           ! grep -n 'mac-share-audio' native/mac-remote-audio/CMakeLists.txt
           pnpm exec ts-node .erb/scripts/build-native-dsp.ts --test
       - name: The measured racks, on this Mac's build
