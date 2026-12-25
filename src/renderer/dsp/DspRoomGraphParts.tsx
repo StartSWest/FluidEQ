@@ -18,7 +18,7 @@ import { spaceOfDb } from './roomView';
 
 /**
  * What the Room's picture is drawn from and nobody presses: the floor and
- * its walls, the two measurements, the listener, and the bodies of a speaker
+ * its walls, its two measurements, the listener, and the bodies of a speaker
  * and of the sub. `DspRoomGraph` owns everything that is pressed, dragged or
  * walked with the keys, and wraps these in the elements that are.
  */
@@ -85,10 +85,9 @@ const MeasureLine = ({
 
 /**
  * The room: walls drawn to its size, fading as they absorb, the floor lit a
- * little while they are hard, the ring the speakers stand on, and the room's
- * side and the speakers' distance in metres, so the dials and the picture
- * agree. Flat, like every plot in the app: no radial floor, no blurred shine
- * (Ivan, 2026-09-26: "make room box also flat and nice").
+ * little while they are hard, and the ring the speakers stand on. Flat, like
+ * every plot in the app: no radial floor, no blurred shine (Ivan, 2026-09-26:
+ * "make room box also flat and nice").
  */
 export const RoomBackdrop = ({
   room,
@@ -97,9 +96,7 @@ export const RoomBackdrop = ({
 }: IRoomBackdropProps) => {
   const { wallHalf } = scale;
   const wallLeft = CENTRE - wallHalf;
-  const wallRight = CENTRE + wallHalf;
   const wallTop = CENTRE - wallHalf;
-  const sizeLineY = CENTRE + wallHalf + 14;
   // The corners follow the room, and stay small: a room drawn small — one
   // whose speakers stand well outside it — must keep corners to read as a
   // room, and a large one is not a rounded card.
@@ -113,12 +110,6 @@ export const RoomBackdrop = ({
   // for that before anything else.
   const reflection =
     (1 - room.walls) * 0.12 * (spaceOfDb(room.earlyReflectionDb) / 100);
-  const distanceAngle = emptiestAngle(room.angles);
-  const distanceFigure = metres(room.distanceM);
-  const distanceAt = ring / 2 + 10;
-  const distanceMid = polar(distanceAngle, distanceAt);
-  const sizeFigure = metres(room.sizeM);
-  const sizeGap = figureBreak(sizeFigure, 90);
 
   return (
     <>
@@ -156,6 +147,33 @@ export const RoomBackdrop = ({
         {frontLabel}
       </text>
       <circle className="dsp-room-ring" cx={CENTRE} cy={CENTRE} r={ring} />
+    </>
+  );
+};
+
+/**
+ * The room's side and the speakers' distance in metres, so the dials and the
+ * picture agree. Not for a recorded room: nobody wrote down how far its walls
+ * were, and the dials' figures beside it would be read as the real room's.
+ */
+export const RoomMeasures = ({
+  room,
+  scale,
+}: Pick<IRoomBackdropProps, 'room' | 'scale'>) => {
+  const { wallHalf } = scale;
+  const wallLeft = CENTRE - wallHalf;
+  const wallRight = CENTRE + wallHalf;
+  const sizeLineY = CENTRE + wallHalf + 14;
+  const ring = radiusOf(scale, room.distanceM);
+  const distanceAngle = emptiestAngle(room.angles);
+  const distanceFigure = metres(room.distanceM);
+  const distanceAt = ring / 2 + 10;
+  const distanceMid = polar(distanceAngle, distanceAt);
+  const sizeFigure = metres(room.sizeM);
+  const sizeGap = figureBreak(sizeFigure, 90);
+
+  return (
+    <>
       {/* The speakers' distance, measured in the widest gap between them. */}
       <g className="dsp-room-measure">
         <MeasureLine

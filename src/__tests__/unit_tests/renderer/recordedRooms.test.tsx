@@ -174,6 +174,39 @@ describe('a recorded room in the picker', () => {
     ).toBe(true);
   });
 
+  /** What the plan says of the room, and of its centre speaker. */
+  const plan = () => {
+    const drawn = screen.getByRole('group', {
+      name: en['dsp.room.graphLabel'],
+    });
+    const centre = within(drawn).getByRole('button', {
+      name: new RegExp(`^${en['dsp.room.speakerName.C']}`),
+    });
+    return {
+      figures: drawn.textContent?.match(/[\d.]+ m/g) ?? [],
+      spoken: centre.getAttribute('aria-label'),
+      hint: screen.getByText(en['dsp.room.dragHint']),
+    };
+  };
+
+  it('draws how large a room of the app\u2019s is, and how to move a speaker', () => {
+    renderPage();
+    const { figures, spoken, hint } = plan();
+    expect(figures).toHaveLength(2);
+    expect(spoken).toMatch(/[\d.]+ m/);
+    expect(hint).toBeVisible();
+  });
+
+  it('claims no size for a recorded one, and offers no speaker to drag', () => {
+    renderPage({ recording: bbc.key, rendererVersion: 2 });
+    const { figures, spoken, hint } = plan();
+    // Nobody measured the real room, so no figure may be read as its size.
+    expect(figures).toHaveLength(0);
+    expect(spoken).not.toMatch(/[\d.]+ m/);
+    // Still in its place, found and not shown: gone, it made the plan grow.
+    expect(hint).not.toBeVisible();
+  });
+
   it('says when the engine is too old to play it', () => {
     const [major, minor] = ENGINE_RECORDED_ROOMS_SINCE;
     dllVersion = `${major}.${minor - 1}.0.0`;

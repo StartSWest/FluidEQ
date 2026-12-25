@@ -175,6 +175,12 @@ $head: '#{$bands} > .dsp-room-fit > .dsp-band';
     justify-self: center;
   }
 
+  // Four names stand in this row, and one that needs a second line lifted
+  // its own dial 6px over the others (six of the twelve languages).
+  #{$tune}:nth-child(1) .labelled-knob.labelled-knob {
+    align-self: start;
+  }
+
   // The new sound's switch, under its row's name as a choice would be. What it
   // rests is said under the row with the rest of it.
   #{$bands} .dsp-room-check {
@@ -441,12 +447,10 @@ $head: '#{$bands} > .dsp-room-fit > .dsp-band';
   // Four names stand here, and a low window keeps every name on one line
   // (`plainFit`): German's "Nachklang-Länge" ran 12px into "Nachklang-Ton".
   // One that has no room goes on to a second line, its dial still in the row.
-  #{$tune}:nth-child(1) .labelled-knob.labelled-knob {
-    align-self: start;
-
+  #{$tune}:nth-child(1)
+    .labelled-knob.labelled-knob
     .labelled-knob__label.labelled-knob__label {
-      white-space: normal;
-    }
+    white-space: normal;
   }
 
   #{$bands} .dsp-band-hint:not(.dsp-room-check *) {

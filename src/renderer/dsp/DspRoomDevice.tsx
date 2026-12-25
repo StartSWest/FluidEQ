@@ -177,8 +177,10 @@ const DspRoomDevice = ({
   };
   const spoken = [
     t(roomSpeakerNameKey(which)),
-    ...(typeof which === 'number'
-      ? [`${room.angles[which]}°`, metres(room.distances[which])]
+    ...(typeof which === 'number' ? [`${room.angles[which]}°`] : []),
+    // Nobody wrote down how far a recorded room's speakers stood.
+    ...(typeof which === 'number' && room.recording === 0
+      ? [metres(room.distances[which])]
       : []),
   ].join(', ');
 

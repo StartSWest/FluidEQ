@@ -745,7 +745,7 @@ const dsp = {
   'dsp.room.profilePurpose.conductorV2':
     'Auf dem Podium: die Musiker umgeben Sie von ganz links bis ganz rechts.',
   'dsp.room.profilePurpose.rearGuardV2':
-    'Um zu hören, was hinter Ihnen ist: Surrounds und Rücklautsprecher angehoben, keine Wände, kein Nachhall.',
+    'Um zu hören, was hinter Ihnen ist: Surrounds und Rückkanäle lauter, keine Wände, kein Nachhall.',
   'dsp.room.fedExpanded':
     'Stereo läuft, im Raum verteilt: Die gestrichelten Lautsprecher sind aus dem vorderen Paar errechnet, keine eigenen Kanäle.',
   'dsp.room.speaker.isMuted': 'stumm',
