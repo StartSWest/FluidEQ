@@ -34,8 +34,21 @@ beforeAll(() => {
   });
 });
 
-/** Every answer already on its way has landed: they are promises only. */
-const settled = () => act(async () => undefined);
+const frame = () =>
+  new Promise<void>((resolve) => {
+    requestAnimationFrame(() => resolve());
+  });
+
+/**
+ * Every answer already on its way has landed. A theme is drawn out of sight
+ * before it goes on (`lookRehearsal.ts`), which begins with the page's next
+ * frame and is let go by the one after it.
+ */
+const settled = () =>
+  act(async () => {
+    await frame();
+    await frame();
+  });
 
 interface IAccount {
   plus: boolean;
@@ -184,6 +197,7 @@ describe('Plus ends', () => {
     shown.colour();
     shown.put(CATHEDRAL.id, JADE.id);
     shown.player.playShow();
+    await settled();
     shown.player.pauseShow();
     await shown.account({ plus: false });
     expect(shown.look()).toEqual(OWN);
@@ -195,6 +209,7 @@ describe('Plus ends', () => {
     shown.colour();
     shown.put(CATHEDRAL.id, JADE.id);
     shown.player.playShow();
+    await settled();
     shown.player.pauseShow();
     await shown.account({ plus: false });
     expect(shown.look()).toMatchObject({ theme: CATHEDRAL.id });
@@ -208,6 +223,7 @@ it('a bought theme asked back while signed out is there to ask for again', async
   shown.colour();
   shown.put(JADE.id, STEEL.id);
   shown.player.playShow();
+  await settled();
   expect(shown.look()).toMatchObject({ theme: JADE.id });
   await shown.account({ signedIn: false });
   shown.player.pauseShow();
@@ -216,6 +232,7 @@ it('a bought theme asked back while signed out is there to ask for again', async
   expect(shown.look()).toMatchObject({ theme: STEEL.id });
   await shown.account({ signedIn: true });
   shown.player.putWindowBack();
+  await settled();
   expect(shown.look()).toEqual({ ...OWN, theme: WALNUT.id });
 });
 
@@ -223,6 +240,7 @@ it('a reset of the settings is not undone as the window goes', async () => {
   shown = await open();
   shown.put(CATHEDRAL.id, JADE.id);
   shown.player.playShow();
+  await settled();
   shown.reset.resetSettings(window.localStorage);
   window.dispatchEvent(new Event('pagehide'));
   shown.stop();
@@ -244,10 +262,12 @@ it('gives the compact player its own Brightness and slider back', async () => {
   shown.put(CATHEDRAL.id, JADE.id);
   // Started in the compact player, asked back in the app.
   player.playShow();
+  await settled();
   theme.applyThemeScope('app');
   slider.applySliderHandleScope('app');
   player.pauseShow();
   player.putWindowBack();
+  await settled();
   expect([theme.getThemeShade(), slider.getSliderHandle()]).toEqual([
     62,
     'round',
@@ -282,8 +302,10 @@ it('leaves the graph’s wave hidden, as the listener had it', async () => {
   expect(wave.getGraphWaveHidden()).toBe(true);
   shown.put(CATHEDRAL.id, JADE.id);
   player.playShow();
+  await settled();
   player.pauseShow();
   player.putWindowBack();
+  await settled();
   expect(wave.getGraphWaveHidden()).toBe(true);
 });
 
@@ -294,6 +316,7 @@ it('is the window they left that the free week gives back, not the show’s', as
   shown.colour();
   shown.put(CATHEDRAL.id, JADE.id);
   shown.player.playShow();
+  await settled();
   const left = shown.before.windowBefore();
   if (!left) {
     throw new Error('the show kept no window');

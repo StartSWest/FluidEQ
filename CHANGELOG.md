@@ -128,6 +128,10 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   seconds.
 - **The theme show's panel is sized by its edges,** as the scene picker is, and
   opens again as you left it.
+- **One theme sweeps in over another.** In the theme show a slanted line crosses
+  the window and leaves the next theme behind it, whole: its graph, its sliders
+  and its column are drawn before you see them. It sweeps the other way when you
+  go back to a theme before.
 - **The graph's View menu says its keys** beside each choice, such as Ctrl+W for
   the wave and Ctrl+G for the grid. A look's colouring and the automatic change
   of scenes are there too, as well as where they were. The level meter has no

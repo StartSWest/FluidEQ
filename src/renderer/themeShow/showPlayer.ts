@@ -1,5 +1,6 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
+import type { ILookPack } from '../../common/lookPack';
 import { lookIsTheirs } from '../../common/lookStore';
 import {
   NO_THEME,
@@ -17,6 +18,11 @@ import { wearOutfit } from '../dress/wearOutfit';
 import { bringDrawings, isDrawnWhole } from '../store/lookDrawings';
 import { bringLook, lookFetch, watchLookFetches } from '../store/lookFetch';
 import {
+  endRehearsal,
+  isRehearsed,
+  rehearseLook,
+} from '../store/lookRehearsal';
+import {
   defaultThemeId,
   isBundledLook,
   isLookStorePlusMember,
@@ -26,7 +32,6 @@ import {
   ownedLookPack,
   watchLookStore,
 } from '../store/lookStoreState';
-import { takePackPictures } from '../store/packPictureUrls';
 import {
   takeOffWindowTheme,
   watchWornTheme,
@@ -38,7 +43,11 @@ import {
 import { wornInstrumentId } from '../store/wornInstruments';
 import { getGraphLookId } from '../utils/graphStyle';
 import { getKnobDesign } from '../utils/knobDesign';
-import { THEME_SHOW_TRANSITION, fadeWindow } from '../utils/sceneTintStore';
+import {
+  THEME_SHOW_BACK_TRANSITION,
+  THEME_SHOW_TRANSITION,
+  fadeWindow,
+} from '../utils/sceneTintStore';
 import { wearOwnColoursNow } from '../utils/ownWindowNow';
 import { getSliderHandle } from '../utils/sliderHandle';
 import { getThemeShadeSide, setThemeShadeSide } from '../utils/theme';
@@ -78,6 +87,12 @@ import {
 const LINE_STEPS = 60;
 /** No piece is shorter: ten seconds in sixty is as fine as the line can show. */
 const SHORTEST_PIECE_MS = 160;
+/**
+ * The next theme is drawn out of sight from here on (`lookRehearsal.ts`): the
+ * shortest wait there is, so a show that changes once a day does not keep two
+ * themes drawn all day. The change waits for the drawing, never for this.
+ */
+const REHEARSED_FROM_MS = 10_000;
 
 let waiter: TShowWaiter = waitByAnimation;
 let wait: IShowWait | undefined;
@@ -168,33 +183,24 @@ export const nextOnShow = (): string | undefined => {
     : besideInShow(ids, current, 1);
 };
 
-/** The next theme's pictures, decoded while the wait runs and held until it goes on. */
-let prepared: { id: string; release: () => void } | undefined;
-const prepare = (id: string | undefined) => {
-  if (prepared?.id === id) {
-    return;
-  }
-  prepared?.release();
-  prepared = undefined;
-  if (id === undefined || id === NO_THEME) {
-    return;
-  }
+/** The theme the wait under way ends in; all it is made of is brought meanwhile. */
+let upNext: string | undefined;
+const prepare = (id: string) => {
+  upNext = id;
   const pack = ownedLookPack(id);
-  if (!pack) {
-    bringLook(id);
-    return;
-  }
-  if (!isDrawnWhole(pack)) {
+  if (pack && !isDrawnWhole(pack)) {
     bringDrawings(pack);
+  } else if (!pack && id !== NO_THEME) {
+    bringLook(id);
   }
-  const { urls, release } = takePackPictures(pack);
-  prepared = { id, release };
-  Object.values(urls).forEach((url) => {
-    const picture = new Image();
-    picture.src = url;
-    // One that cannot be decoded is drawn, or not, when the theme is worn.
-    picture.decode?.().catch(() => undefined);
-  });
+};
+
+/** Shortly before its turn it is drawn whole, out of sight. */
+const rehearseNext = () => {
+  const pack = upNext === undefined ? undefined : ownedLookPack(upNext);
+  if (pack && isDrawnWhole(pack)) {
+    rehearseLook(pack);
+  }
 };
 
 const dropWait = () => {
@@ -215,11 +221,16 @@ const hold = () => {
   }
 };
 
-export const pauseShow = () => {
+const standStill = () => {
   const leftMs = showLeft();
   hold();
   setShowPlay({ playing: false, leftMs, dueAt: undefined });
   tellProgress();
+};
+
+export const pauseShow = () => {
+  standStill();
+  endRehearsal();
 };
 
 /** Everything the window wears and its colours, as they stand. */
@@ -249,9 +260,19 @@ export const putWindowBack = () => {
   if (!mine) {
     return;
   }
-  const { worn, both, tint } = mine;
   // One of the show's still on its way does not go on over it.
   arriving = undefined;
+  awaited = undefined;
+  const pack = mine.worn.theme && ownedLookPack(mine.worn.theme);
+  if (pack && isDrawnWhole(pack) && !isRehearsed(pack)) {
+    rehearseLook(pack).then(() => giveBack(mine));
+  } else {
+    giveBack(mine);
+  }
+};
+
+const giveBack = (mine: IWindowBefore) => {
+  const { worn, both, tint } = mine;
   fadeWindow(() => {
     // Dressed by hand, or given back, while the old window was captured.
     if (windowBefore() !== mine) {
@@ -276,13 +297,22 @@ export const putWindowBack = () => {
       });
     }
     forgetWindowBefore();
-  }, THEME_SHOW_TRANSITION);
+  }, THEME_SHOW_BACK_TRANSITION);
 };
 
 /** Nothing left to go between: the show stands, and the window is its owner's again. */
 const endShow = () => {
   pauseShow();
   putWindowBack();
+};
+
+/** All it draws with is here, and all of it in sight is drawn. */
+const getReady = async (pack: ILookPack): Promise<boolean> => {
+  if (!isDrawnWhole(pack) && !(await bringDrawings(pack))) {
+    return false;
+  }
+  await rehearseLook(pack);
+  return true;
 };
 
 /** Puts this theme on, once its file is here. */
@@ -294,17 +324,17 @@ const putOn = (id: string, direction?: 1 | -1) => {
     bringLook(id);
     return;
   }
-  if (pack && !isDrawnWhole(pack)) {
-    // Its file is here, and not yet all it draws with.
+  if (pack && !(isDrawnWhole(pack) && isRehearsed(pack))) {
+    // Its file is here, and not yet all it draws with, or not drawn: the
+    // window stays as it is, and goes on moving, until it is.
     awaited = { id, direction };
     tellProgress();
-    bringDrawings(pack).then((isHere) => {
+    getReady(pack).then((isReady) => {
       if (awaited?.id !== id) {
         return undefined;
       }
-      if (isHere) {
-        awaited = undefined;
-        putOn(id, direction);
+      if (isReady) {
+        dress(id, direction);
       } else {
         passOver();
       }
@@ -312,6 +342,22 @@ const putOn = (id: string, direction?: 1 | -1) => {
     });
     return;
   }
+  dress(id, direction);
+};
+
+/** Whether the window goes back to a theme: a step back, or one above in the list. */
+const isGoingBack = (id: string, direction: 1 | -1 | undefined): boolean => {
+  const placeOf = (one: string) =>
+    themeShow().items.findIndex((item) => item.id === one);
+  return direction === undefined
+    ? placeOf(id) < placeOf(themeOnShow())
+    : direction === -1;
+};
+
+const dress = (id: string, direction: 1 | -1 | undefined) => {
+  const slide = isGoingBack(id, direction)
+    ? THEME_SHOW_BACK_TRANSITION
+    : THEME_SHOW_TRANSITION;
   awaited = undefined;
   arriving = id;
   setShowPlay({ leftMs: undefined, dueAt: undefined });
@@ -331,7 +377,7 @@ const putOn = (id: string, direction?: 1 | -1) => {
     arriving = undefined;
     missing.clear();
     start();
-  }, THEME_SHOW_TRANSITION);
+  }, slide);
 };
 
 const turn = (direction: 1 | -1) => {
@@ -375,7 +421,14 @@ const goOn = () => {
     SHORTEST_PIECE_MS,
     showWaitMs(themeShow()) / LINE_STEPS,
   );
-  wait = waiter(Math.min(left, piece), goOn);
+  const untilRehearsal = left - REHEARSED_FROM_MS;
+  if (untilRehearsal <= 0) {
+    rehearseNext();
+  }
+  wait = waiter(
+    Math.min(left, piece, untilRehearsal > 0 ? untilRehearsal : left),
+    goOn,
+  );
 };
 
 /** The wait from where it stands: at play, after a change, back on screen. */
@@ -483,11 +536,13 @@ const onWorn = (by: TThemeBy) => {
     setShowByHand(undefined);
     return;
   }
-  // Its owner wanted this one, in the show or not: the show stands aside for
-  // it (Ivan, 2026-12-22: a theme chosen in the Store was taken off again at
+  // Its owner wanted this one, in the show or not, and the show stands aside
+  // for it (Ivan, 2026-12-22: a theme chosen in the Store was taken off again at
   // the next change). Played again, it goes on from it with a whole wait, and
-  // one that is not in the show is offered a place in it.
-  pauseShow();
+  // one that is not in the show is offered a place in it. What is drawn ahead
+  // may be the very look they chose, still on its way on: it is let go once
+  // that look is (`wearWindowTheme`).
+  standStill();
   setShowPlay({ leftMs: undefined });
   setShowByHand(
     candidates().includes(themeOnShow()) ? undefined : themeOnShow(),
@@ -559,6 +614,7 @@ const onList = () => {
 const onSeen = () => {
   if (document.hidden) {
     hold();
+    endRehearsal();
   } else {
     start();
   }
@@ -581,7 +637,8 @@ export const startThemeShow = (
   start();
   return () => {
     hold();
-    prepare(undefined);
+    endRehearsal();
+    upNext = undefined;
     arriving = undefined;
     awaited = undefined;
     stops.forEach((stop) => stop());

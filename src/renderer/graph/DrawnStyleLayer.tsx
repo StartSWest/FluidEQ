@@ -15,6 +15,7 @@ import {
   useListenerResponse,
 } from '../utils/sceneResponseStore';
 import useSceneChoices from '../utils/useSceneChoices';
+import { takeDrawnStyle } from './drawnStyleAhead';
 import { clearLookRefusal, refuseLook } from './lookRefusal';
 import type { ISceneSource } from './sceneRunnerTypes';
 import useSceneRunner from './useSceneRunner';
@@ -114,6 +115,7 @@ export default function DrawnStyleLayer({
     tuning,
     standsInSilence: true,
     onLoaded,
+    adopt: takeDrawnStyle,
   });
   return (
     <div

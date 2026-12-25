@@ -35,6 +35,7 @@ import type {
   IDeviceState,
 } from './devicePiece';
 import { watchPageRoom } from './pageRoom';
+import { useUnderstudy } from './understudy';
 import '../styles/DeviceBoard.scss';
 
 interface IDeviceBoardProps {
@@ -54,6 +55,48 @@ interface IDeviceBoardProps {
 
 const NO_DEPTH = { top: 0, right: 0, bottom: 0, left: 0 };
 const NO_ROOM: IDeviceRoom = { width: 0, height: 0 };
+
+/**
+ * How wide a drawing is shown in a room. A page's edge stands round it, and
+ * both have to fit; the column, the wave and the EQ's sliders stand in the
+ * window's own.
+ */
+const widthIn = (
+  room: IDeviceRoom,
+  fit: IDeviceFit,
+  drawn: IDevicePlan,
+  frame: IDevicePiece['frame'],
+): number => {
+  if (!(room.width > 0 && room.height > 0)) {
+    return 0;
+  }
+  const depth = (fit.from === 'page' && frame?.depth) || NO_DEPTH;
+  const outside = {
+    ...drawn,
+    width: drawn.width + depth.left + depth.right,
+    height: drawn.height + depth.top + depth.bottom,
+  };
+  return Math.floor(
+    (fit.width(room, outside) * (outside.width - depth.left - depth.right)) /
+      outside.width,
+  );
+};
+
+/** The canvas for a drawing shown that wide; none under a pixel. */
+const canvasFor = (
+  across: number,
+  drawn: IDevicePlan,
+): IDeviceStand['size'] | undefined => {
+  if (across < 1) {
+    return undefined;
+  }
+  const ratio = Math.max(1, window.devicePixelRatio || 1);
+  return [
+    Math.round(across * ratio),
+    Math.round(((across * drawn.height) / drawn.width) * ratio),
+    drawn.width,
+  ];
+};
 
 /** How long a device goes on being drawn once the sound stops. */
 const SETTLE_MS = 700;
@@ -181,21 +224,53 @@ const DeviceBoard = ({
     size: fit.size(room),
   });
 
+  const understudies = useUnderstudy(piece, () => ({
+    state: (asks) => {
+      const now = stateNow.current?.();
+      return now && room.width > 0 && room.height > 0
+        ? {
+            ...now,
+            hand: undefined,
+            near: undefined,
+            was: {},
+            w: wordsAsked(asks.words, desk.instead, t),
+          }
+        : undefined;
+    },
+    size: (drawn, next) =>
+      canvasFor(widthIn(room, fit, drawn, next.frame), drawn),
+  }));
+  // Another look's piece in the same place: with its own words and places from
+  // its first frame, where it was drawn ahead.
+  const [shownPiece, setShownPiece] = useState(piece);
+  if (shownPiece !== piece) {
+    setShownPiece(piece);
+    const ready = understudies.standOf(piece);
+    if (ready) {
+      setNeeds(ready.needs);
+      setPlan(ready.plan);
+    }
+  }
+
   // The two workers, for as long as this piece is worn.
   useEffect(() => {
     if (!host.current) {
       return undefined;
     }
-    const stood = lastStand(piece, page);
+    const stood = understudies.standOf(piece) ?? lastStand(piece, page);
     if (stood) {
       desk.setPlan(stood.plan);
     }
     paintedAt.current = stood?.size;
     told.current = undefined;
-    const started = takeDevice(host.current, piece, page, {
+    const options = {
       onShown: () => host.current?.classList.add('is-shown'),
-      onFailed: (message) => failed.current(message),
-    });
+      onFailed: (message: string) => failed.current(message),
+    };
+    const ready = understudies.take(piece);
+    ready?.client.moveTo(host.current, options);
+    const started =
+      ready?.client ?? takeDevice(host.current, piece, page, options);
     client.current = started;
     // One that has stood before asks for what it asked then.
     started.needs.then(
@@ -206,7 +281,7 @@ const DeviceBoard = ({
       client.current = undefined;
       started.dispose();
     };
-  }, [desk, page, piece]);
+  }, [desk, page, piece, understudies]);
 
   // The room there is: the card's own width, and as much height as the page
   // shows of it without scrolling. Never the card's height, which is the
@@ -256,25 +331,9 @@ const DeviceBoard = ({
     };
   }, [fit]);
 
-  // A page's edge; the column, the wave and the EQ's sliders stand in the
-  // window's own. It stands round the drawing, and both have to fit.
   const frame = fit.from === 'page' ? piece.frame : undefined;
   const depth = frame?.depth ?? NO_DEPTH;
-  const widthOf = (drawn: IDevicePlan): number => {
-    if (!hasRoom) {
-      return 0;
-    }
-    const outside = {
-      ...drawn,
-      width: drawn.width + depth.left + depth.right,
-      height: drawn.height + depth.top + depth.bottom,
-    };
-    return Math.floor(
-      (fit.width(room, outside) * (outside.width - depth.left - depth.right)) /
-        outside.width,
-    );
-  };
-  const width = plan ? widthOf(plan) : 0;
+  const width = plan ? widthIn(room, fit, plan, frame) : 0;
 
   // A page's device is as large as its room says; a row of sliders is laid out
   // by its design, which answers a moment later (`laidFor`).
@@ -288,16 +347,10 @@ const DeviceBoard = ({
   /** Paints it as large as its page has room for, if that has changed. */
   const showAt = useRef<(drawn: IDevicePlan) => void>(undefined);
   showAt.current = (drawn) => {
-    const across = widthOf(drawn);
-    if (across < 1) {
+    const size = canvasFor(widthIn(room, fit, drawn, frame), drawn);
+    if (!size) {
       return;
     }
-    const ratio = Math.max(1, window.devicePixelRatio || 1);
-    const size = [
-      Math.round(across * ratio),
-      Math.round(((across * drawn.height) / drawn.width) * ratio),
-      drawn.width,
-    ] as const;
     if (paintedAt.current?.join() !== size.join()) {
       paintedAt.current = size;
       client.current?.size(...size);
@@ -331,6 +384,7 @@ const DeviceBoard = ({
       const asked = roomNow.current;
       told.current = state;
       now.state(state);
+      understudies.tell();
       const next = await now.plan(state);
       if (next && !abort.signal.aborted) {
         laidFor.current = asked;
@@ -355,7 +409,7 @@ const DeviceBoard = ({
       cancelAnimationFrame(frame);
       forget();
     };
-  }, [desk, isOn, needs, hasRoom, win, wordsNow, piece, sizeKey]);
+  }, [desk, isOn, needs, hasRoom, win, wordsNow, piece, sizeKey, understudies]);
 
   useEffect(() => {
     if (plan) {

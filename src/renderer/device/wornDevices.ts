@@ -82,6 +82,15 @@ const worn: Record<TDeviceSlot, IWorn> = {
   column: bare(),
   meter: bare(),
 };
+/**
+ * What a look that is about to go on has for each place, read while the one
+ * before it is still worn (`store/lookRehearsal.ts`).
+ */
+const ahead: Partial<Record<TDeviceSlot, IWorn>> = {};
+/** The pages open now, and how many ask: with or without a device today. */
+const asking = new Map<TDeviceSlot, Map<string, number>>();
+/** Where a piece is worn: a drawing on the page is known by its piece alone. */
+const homes = new WeakMap<IDevicePiece, { slot: TDeviceSlot; piece: string }>();
 const listeners = new Set<() => void>();
 const announce = () => listeners.forEach((listener) => listener());
 const subscribe = (listener: () => void) => {
@@ -128,13 +137,16 @@ export const setWornDevices = (
   announce();
 };
 
-/** A piece that failed is not tried again until something else is worn. */
-export const leaveDevice = (slot: TDeviceSlot, piece: string, why: string) => {
+const breakPiece = (record: IWorn, piece: string, why: string) => {
   // eslint-disable-next-line no-console -- the page falls back without a word, so this is the only trace of why
   console.error(`The worn device for ${piece} was left out: ${why}`);
-  worn[slot].broken.add(piece);
+  record.broken.add(piece);
   announce();
 };
+
+/** A piece that failed is not tried again until something else is worn. */
+export const leaveDevice = (slot: TDeviceSlot, piece: string, why: string) =>
+  breakPiece(worn[slot], piece, why);
 
 const deviceOf = (slot: TDeviceSlot, piece: string): TWornDevice => {
   const { key, source, isAway, kept, broken } = worn[slot];
@@ -149,10 +161,10 @@ const deviceOf = (slot: TDeviceSlot, piece: string): TWornDevice => {
 
 const readDevice = async (
   slot: TDeviceSlot,
+  asked: IWorn,
   piece: string,
   source: IDeviceSource,
 ) => {
-  const asked = worn[slot];
   const { kept, edges } = asked;
   kept.set(piece, COMING);
   try {
@@ -162,17 +174,23 @@ const readDevice = async (
     if (!kept.has(piece)) {
       return;
     }
-    kept.set(piece, { ...read, frameImage });
+    const whole = { ...read, frameImage };
+    homes.set(whole, { slot, piece });
+    kept.set(piece, whole);
     announce();
   } catch (error) {
-    if (worn[slot] === asked) {
-      leaveDevice(slot, piece, String(error));
+    if (worn[slot] === asked || ahead[slot] === asked) {
+      breakPiece(asked, piece, String(error));
     }
   }
 };
 
-const fetchDevice = (slot: TDeviceSlot, piece: string): Promise<void> => {
-  const { source, kept, broken, reading } = worn[slot];
+const fetchDevice = (
+  slot: TDeviceSlot,
+  piece: string,
+  record = worn[slot],
+): Promise<void> => {
+  const { source, kept, broken, reading } = record;
   const known = reading.get(piece);
   if (known) {
     // Passed by and come back to while its files were on their way.
@@ -182,12 +200,58 @@ const fetchDevice = (slot: TDeviceSlot, piece: string): Promise<void> => {
   if (!source?.pieces.has(piece) || kept.has(piece) || broken.has(piece)) {
     return Promise.resolve();
   }
-  const read = readDevice(slot, piece, source).finally(() =>
+  const read = readDevice(slot, record, piece, source).finally(() =>
     reading.delete(piece),
   );
   reading.set(piece, read);
   return read;
 };
+
+/** Where a piece is worn, for a drawing that has only the piece. */
+export const homeOfDevice = (piece: IDevicePiece) => homes.get(piece);
+
+/**
+ * Reads what a look to come has for the pages open now. Worn later by the
+ * same key (`wearDevicesAhead`), they are there from its first frame.
+ */
+export const readDevicesAhead = async (
+  slot: TDeviceSlot,
+  source: IDeviceSource,
+): Promise<void> => {
+  const record = bare(source.key, source);
+  ahead[slot] = record;
+  await Promise.all(
+    [...(asking.get(slot)?.keys() ?? [])].map((piece) =>
+      fetchDevice(slot, piece, record),
+    ),
+  );
+};
+
+/** The piece a look to come has for a place, once it is read. */
+export const deviceAhead = (
+  slot: TDeviceSlot,
+  piece: string,
+): IDevicePiece | undefined => {
+  const read = ahead[slot]?.kept.get(piece);
+  return read === COMING ? undefined : read;
+};
+
+/** Wears what was read ahead of a look, whole and at once; whether any was. */
+export const wearDevicesAhead = (slot: TDeviceSlot, key: string): boolean => {
+  const record = ahead[slot];
+  if (record?.key !== key) {
+    return false;
+  }
+  if (worn[slot] !== record) {
+    worn[slot] = record;
+    announce();
+  }
+  return true;
+};
+
+/** What was read for a look that is on by now, or is not coming, is let go. */
+export const dropDevicesAhead = () =>
+  DEVICE_SLOTS.forEach((slot) => delete ahead[slot]);
 
 /** The piece, fetched if it is not here yet; none if the theme has none. */
 export const bringDevice = async (
@@ -226,6 +290,22 @@ export const useWornDevice = (
   const device = useSyncExternalStore(subscribe, () =>
     piece === undefined ? undefined : deviceOf(slot, piece),
   );
+  useEffect(() => {
+    if (piece === undefined) {
+      return undefined;
+    }
+    const pages = asking.get(slot) ?? new Map<string, number>();
+    asking.set(slot, pages);
+    pages.set(piece, (pages.get(piece) ?? 0) + 1);
+    return () => {
+      const left = (pages.get(piece) ?? 1) - 1;
+      if (left > 0) {
+        pages.set(piece, left);
+      } else {
+        pages.delete(piece);
+      }
+    };
+  }, [piece, slot]);
   // Asked again when main has said what the theme brings.
   useEffect(() => {
     if (piece !== undefined) {

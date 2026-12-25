@@ -62,6 +62,19 @@ const open = async (toldId: string | null = null) => {
 };
 
 describe('the default theme in the window', () => {
+  it('is the edition the app brings while the Store still has an older one', async () => {
+    const { state, push } = await open();
+    await state.learnBundledLooks();
+    push(storeOf(theme('blued-steel', 6), true));
+    expect(state.ownedLookPack('blued-steel')?.version).toBe(7);
+    // Given to the account and not as the default, the same.
+    push(storeOf(theme('blued-steel', 5), false));
+    expect(state.ownedLookPack('blued-steel')?.version).toBe(7);
+    // And the Store's as soon as it is the newer one.
+    push(storeOf(theme('blued-steel', 8), true));
+    expect(state.ownedLookPack('blued-steel')?.version).toBe(8);
+  });
+
   it('is the app’s own until an account brings one, and then that one for good', async () => {
     const { state, push } = await open();
     expect(state.defaultThemeId()).toBe('blued-steel');

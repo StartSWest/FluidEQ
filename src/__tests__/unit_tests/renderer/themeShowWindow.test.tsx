@@ -29,16 +29,15 @@ const open = () => {
 describe('the theme show’s panel', () => {
   afterEach(() => localStorage.clear());
 
-  it('opens at the size it always had, with a grip on each edge but the key’s', () => {
+  it('opens at the size it always had, with a grip on each edge that moves', () => {
     const panel = open();
     expect(panel).toHaveStyle({ width: '376px' });
-    expect(
-      ['left', 'right', 'bottom', 'top'].map(
-        (edge) =>
-          screen.queryByRole('separator', { name: `Window ${edge} edge` }) !==
-          null,
-      ),
-    ).toEqual([true, true, true, false]);
+    // The edge beside the key has none to be seen (`_menuGrips.scss`).
+    ['left', 'right', 'bottom'].forEach((edge) =>
+      expect(
+        screen.getByRole('separator', { name: `Window ${edge} edge` }),
+      ).toBeInTheDocument(),
+    );
   });
 
   it('opens again as large as its reader left it', () => {

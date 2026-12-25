@@ -68,6 +68,7 @@ import drawThemeOrnaments from './wornOrnaments';
 import { ornamentsFor, watchSeasonLights } from './seasonLights';
 import { wearOwnColoursNow } from '../utils/ownWindowNow';
 import drawThemeHand, { watchThemeHand } from '../themeHand/wornHand';
+import { endRehearsal } from './lookRehearsal';
 import { takePackPictures } from './packPictureUrls';
 import { setStageSides } from './stageSides';
 import { wearDevicesOf } from '../device/deviceSource';
@@ -450,6 +451,7 @@ export const wearWindowTheme = (id: string, by: TThemeBy = 'hand') => {
       drawSurfaces();
       wearRackSkin(pack.rack ? id : undefined);
       wearOwnColoursNow();
+      endRehearsal();
     },
     isStep: by === 'hand',
   });
@@ -574,6 +576,7 @@ export const takeOffWindowTheme = (by: TThemeBy = 'hand') => {
   takeOffInstrumentWhereWorn('wave', id);
   takeOffInstrumentWhereWorn('meter', id);
   wearOwnColoursNow();
+  endRehearsal();
   announceTheme(by);
 };
 

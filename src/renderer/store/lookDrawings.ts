@@ -6,6 +6,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import { useSyncExternalStore } from 'react';
 import type { ILookPack } from '../../common/lookPack';
+import { endRehearsal, rehearseLook } from './lookRehearsal';
 
 /**
  * A LOOK GOES ON WHOLE OR NOT YET (Ivan, 2026-12-25: "necesitamos hacer que
@@ -94,8 +95,9 @@ const heedSteps = () =>
 let isHeeding = false;
 
 /**
- * Puts a look on by `putOn` once all of it is here. Another look pressed
- * meanwhile takes its place, and this one is not put on.
+ * Puts a look on by `putOn` once all of it is here and drawn
+ * (`lookRehearsal.ts`). Another look pressed meanwhile takes its place, and
+ * this one is not put on.
  */
 export const dressWhole = async (
   pack: ILookPack | undefined,
@@ -104,7 +106,7 @@ export const dressWhole = async (
   if (pack) {
     keptBack.delete(keyOf(pack));
   }
-  if (!pack || isDrawnWhole(pack)) {
+  if (!pack?.devices) {
     say(undefined);
     putOn();
     return;
@@ -117,15 +119,24 @@ export const dressWhole = async (
   if (dressing?.id !== id || dressing.hasFailed) {
     say({ id, part: 0, hasFailed: false });
   }
-  const isHere = await bringDrawings(pack);
-  if (dressing?.id !== id || dressing.hasFailed) {
+  const isGivenUp = () => dressing?.id !== id || dressing.hasFailed;
+  const isHere = isDrawnWhole(pack) || (await bringDrawings(pack));
+  if (isGivenUp()) {
     return;
   }
-  if (isHere) {
-    say(undefined);
-    putOn();
-  } else {
+  if (!isHere) {
     say({ id, part: 0, hasFailed: true });
+    return;
+  }
+  say({ id, part: 1, hasFailed: false });
+  await rehearseLook(pack);
+  if (isGivenUp()) {
+    return;
+  }
+  say(undefined);
+  putOn();
+  if (!pack.theme) {
+    endRehearsal();
   }
 };
 

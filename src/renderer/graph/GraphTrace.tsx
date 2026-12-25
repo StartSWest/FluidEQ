@@ -14,6 +14,7 @@ import {
   type TLookPicture,
 } from '../utils/drawnStyles';
 import { useDrawnStyleLook } from '../utils/graphStyle';
+import { useDrawsGraphStyle } from './drawnStyleAhead';
 import DrawnStyleLayer, { type TDrawingTurn } from './DrawnStyleLayer';
 import LiveTraceCanvas, { type ILiveTraceCanvasProps } from './LiveTraceCanvas';
 // The spectrum's own ends, 20 Hz and 20 kHz: the EQ's (`common/constants`)
@@ -44,6 +45,7 @@ export default function GraphTrace({
   const shown = picture ?? chosen;
   const style = shown && isDrawnPicture(shown) ? shown : undefined;
   const isRefused = useIsDrawnStyleRefused(style?.lookId);
+  useDrawsGraphStyle(picture === undefined && curves.length > 0);
   const curve = curves[curves.length - 1];
   // Where the spectrum's own ends and the shared forty decibels stand in this
   // box, as a scene is told (`sceneSpectrumRectFor`). A drawing is always

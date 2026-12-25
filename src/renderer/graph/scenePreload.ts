@@ -5,7 +5,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { useEffect, useSyncExternalStore } from 'react';
-import type { IScenePack } from 'common/scenePacks';
 import {
   drawableSceneOf,
   getGraphLookId,
@@ -18,6 +17,7 @@ import {
   subscribeGraphAutoCycle,
 } from '../utils/graphAutoCycle';
 import { readLookRefusal, subscribeLookRefusal } from './lookRefusal';
+import { buildSceneAhead, type ISceneAhead } from './sceneAhead';
 import {
   loadDrawableScene,
   sceneIdentityOf,
@@ -25,15 +25,7 @@ import {
   sceneVersionOf,
 } from './sceneIdentity';
 import { sceneRulesFor } from './sceneRules';
-import type {
-  IPreparedScene,
-  ISceneRendererHandlers,
-} from './sceneRunnerTypes';
-import {
-  createSceneWorkerClient,
-  type ISceneWorkerClient,
-} from './sceneWorkerClient';
-import type { TSceneBuildResult } from './sceneWorkerMessages';
+import type { IPreparedScene } from './sceneRunnerTypes';
 
 /**
  * The next Plus scene, built before Auto puts it on (Ivan, 2026-11-24: "On
@@ -85,15 +77,8 @@ interface IPreparation {
   lookId: string;
   identity: string;
   version: string;
-  /** Let go: anything still arriving for it is dropped. */
-  cancelled: boolean;
-  client?: ISceneWorkerClient;
-  ready?: {
-    pack: IScenePack;
-    result: Extract<TSceneBuildResult, { kind: 'ready' }>;
-  };
-  /** The runner's, once one has taken it. */
-  handlers?: ISceneRendererHandlers;
+  isReady: boolean;
+  scene: ISceneAhead;
 }
 
 let preparation: IPreparation | undefined;
@@ -119,9 +104,7 @@ const letGo = (target: IPreparation | undefined) => {
     return;
   }
   preparation = undefined;
-  target.cancelled = true;
-  // A load still linking is retired, not ended (`sceneWorkerClient.ts`).
-  target.client?.dispose();
+  target.scene.letGo();
   tell();
 };
 
@@ -144,54 +127,23 @@ const prepare = (lookId: string) => {
     lookId,
     identity: sceneIdentityOf(scene),
     version,
-    cancelled: false,
+    isReady: false,
+    scene: buildSceneAhead(
+      () => loadDrawableScene(scene),
+      rules.unwatched,
+      () => failedAhead(target),
+    ),
   };
   preparation = target;
-  loadDrawableScene(scene)
-    .then((pack) => {
-      if (target.cancelled) {
-        return undefined;
-      }
-      if (!pack) {
-        failedAhead(target);
-        return undefined;
-      }
-      // A canvas in no page: nothing of it can be seen until the runner
-      // moves it into its own host.
-      const client = createSceneWorkerClient(
-        document.createElement('div'),
-        (reason, log) => {
-          if (target.handlers) {
-            target.handlers.failed(reason, log);
-          } else {
-            failedAhead(target);
-          }
-        },
-        () => target.handlers?.recovered(),
-      );
-      if (!client) {
-        failedAhead(target);
-        return undefined;
-      }
-      target.client = client;
-      return client.load(pack, rules.unwatched).then((result) => {
-        if (target.cancelled) {
-          return undefined;
-        }
-        if (result.kind !== 'ready') {
-          failedAhead(target);
-          return undefined;
-        }
-        target.ready = { pack, result };
-        tell();
-        return undefined;
-      });
-    })
-    .catch(() => {
-      if (!target.cancelled) {
-        failedAhead(target);
-      }
-    });
+  target.scene.settled.then((how) => {
+    if (how === 'failed') {
+      failedAhead(target);
+    } else if (how === 'ready') {
+      target.isReady = true;
+      tell();
+    }
+    return undefined;
+  });
 };
 
 /** Weighs what should be prepared now, after the change that asked it. */
@@ -293,22 +245,15 @@ export const takePreparedScene = (
   if (!target || target.identity !== identity) {
     return undefined;
   }
-  const { client, ready } = target;
-  if (!client || !ready || target.version !== version) {
+  const taken = target.version === version ? target.scene.take() : undefined;
+  if (!taken) {
     letGo(target);
     return undefined;
   }
   preparation = undefined;
   adoptedIdentity = identity;
   tell();
-  return {
-    client,
-    pack: ready.pack,
-    result: ready.result,
-    bind: (handlers) => {
-      target.handlers = handlers;
-    },
-  };
+  return taken;
 };
 
 /** The scene taken has drawn, or was put away first: the ring is its own again. */
@@ -320,7 +265,7 @@ export const settlePreparedScene = (identity: string) => {
 };
 
 const preparedIdentity = (): string | undefined =>
-  adoptedIdentity ?? (preparation?.ready ? preparation.identity : undefined);
+  adoptedIdentity ?? (preparation?.isReady ? preparation.identity : undefined);
 
 const subscribe = (listener: () => void) => {
   listeners.add(listener);
@@ -341,7 +286,7 @@ export const preparedSceneForTests = () =>
   preparation
     ? {
         lookId: preparation.lookId,
-        ready: preparation.ready !== undefined,
+        ready: preparation.isReady,
       }
     : undefined;
 

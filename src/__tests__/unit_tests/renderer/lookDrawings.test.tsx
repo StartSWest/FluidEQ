@@ -11,6 +11,13 @@ import type { ILookDrawingsStep, TLookDrawings } from 'common/lookDevice';
 import type { ILookPack } from 'common/lookPack';
 import { dressWhole, useDressing } from 'renderer/store/lookDrawings';
 
+/** How long its drawing out of sight takes: nothing, unless a test holds it. */
+let mockDrawn: Promise<void> = Promise.resolve();
+jest.mock('renderer/store/lookRehearsal', () => ({
+  rehearseLook: () => mockDrawn,
+  endRehearsal: jest.fn(),
+}));
+
 const pack = (id: string, version = 1): ILookPack =>
   ({ id, version, devices: { schema: 1, pages: {} } }) as unknown as ILookPack;
 const plain = (id: string): ILookPack => ({ id, version: 1 }) as ILookPack;
@@ -69,6 +76,23 @@ describe('putting a look on', () => {
     await answer('accordion', 'whole');
     expect(putOn).toHaveBeenCalledTimes(1);
     expect(result.current).toBeUndefined();
+  });
+
+  it('waits until it is drawn, with its key full meanwhile', async () => {
+    const putOn = jest.fn();
+    let finish: () => void = () => undefined;
+    mockDrawn = new Promise((resolve) => {
+      finish = resolve;
+    });
+    const { result } = renderHook(() => useDressing('harmonica'));
+    await press(pack('harmonica'), putOn);
+    await answer('harmonica', 'whole');
+    expect(putOn).not.toHaveBeenCalled();
+    expect(result.current?.part).toBe(1);
+    await act(async () => finish());
+    expect(putOn).toHaveBeenCalledTimes(1);
+    expect(result.current).toBeUndefined();
+    mockDrawn = Promise.resolve();
   });
 
   it('is at once for one that is here whole, or that draws nothing', async () => {

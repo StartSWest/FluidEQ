@@ -4,9 +4,10 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { startDevice, type IDeviceClient } from '../device/deviceClient';
-import type { IDevicePiece } from '../device/devicePiece';
+import type { IDevicePiece, IDeviceState } from '../device/devicePiece';
+import { useUnderstudy } from '../device/understudy';
 import { leaveDevice } from '../device/wornDevices';
 import { useTranslation } from '../utils/I18nContext';
 import type { IListPlaces, IWindowPlaces } from './windowPlaces';
@@ -35,17 +36,46 @@ const StillDrawing = ({
   const [client, setClient] = useState<IDeviceClient>();
   const shown = useRef(onShown);
   shown.current = onShown;
+  // One and the same until what it is told changes.
+  const { state, size } = useMemo(() => {
+    const { size: units, ...values } = places;
+    const told: IDeviceState = {
+      win: 'a',
+      lang: locale,
+      on: true,
+      v: values,
+      x: {},
+      w: {},
+      was: {},
+      size: units,
+    };
+    return {
+      state: told,
+      size: [
+        Math.round(units.W * ratio),
+        Math.round(units.H * ratio),
+        units.W,
+      ] as const,
+    };
+  }, [locale, places, ratio]);
+  const understudies = useUnderstudy(piece, () => ({
+    state: () => state,
+    size: () => size,
+  }));
 
   useEffect(() => {
     if (!host.current) {
       return undefined;
     }
     const abort = new AbortController();
-    let readings: readonly string[] = [];
-    const started = startDevice(host.current, piece, {
+    const ready = understudies.take(piece);
+    let readings: readonly string[] = ready?.drawn()?.needs.readings ?? [];
+    const options = {
       onShown: () => shown.current?.(readings),
-      onFailed: (why) => leaveDevice('theme', name, why),
-    });
+      onFailed: (why: string) => leaveDevice('theme', name, why),
+    };
+    ready?.client.moveTo(host.current, options);
+    const started = ready?.client ?? startDevice(host.current, piece, options);
     const begin = async () => {
       // Never answered by a drawing that broke: the window stays without one.
       readings = (await started.needs).readings;
@@ -59,26 +89,13 @@ const StillDrawing = ({
       setClient(undefined);
       started.dispose();
     };
-  }, [piece, name]);
+  }, [piece, name, understudies]);
 
   useEffect(() => {
-    const { size, ...values } = places;
-    client?.state({
-      win: 'a',
-      lang: locale,
-      on: true,
-      v: values,
-      x: {},
-      w: {},
-      was: {},
-      size,
-    });
-    client?.size(
-      Math.round(size.W * ratio),
-      Math.round(size.H * ratio),
-      size.W,
-    );
-  }, [client, locale, places, ratio]);
+    client?.state(state);
+    client?.size(...size);
+    understudies.tell();
+  }, [client, state, size, understudies]);
 
   return (
     <div

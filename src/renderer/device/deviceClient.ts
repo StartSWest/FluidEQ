@@ -176,7 +176,11 @@ export const startDevice = (
       ask((id) => ({ kind: 'to', id, control, part, x, y })),
     moveTo: (next, taking) => {
       told = taking;
-      canvases.forEach((canvas) => next.append(canvas));
+      const [under, top] = canvases;
+      next.append(under);
+      if (top) {
+        (taking.over ?? next).append(top);
+      }
       if (failure !== undefined) {
         taking.onFailed(failure);
       } else if (isShown) {

@@ -49,14 +49,24 @@ const listeners = new Set<() => void>();
  * The looks that come with the app (`main/plus/bundledLooks.ts`): every
  * account's and nobody's, drawn signed out, without Plus and offline. They
  * are among `packs` whatever the Store answers; one the Store also gives
- * this account is drawn in the Store's version.
+ * this account is drawn in the newer of the two (`newest`).
  */
 let bundled: readonly ILookPack[] = [];
 /** Which of them is the default theme, when it is not the one the app came with. */
 let baseDefault: string | undefined;
 
+/**
+ * An update of FluidEQ may bring a newer edition of its default theme than the
+ * Store has been given. The Store's stood over it whichever was newer, so
+ * everybody with an account went on in the old one (Ivan, 2026-12-25: "y el
+ * tema default dude?").
+ */
+const newest = (pack: ILookPack): ILookPack =>
+  bundled.find(({ id, version }) => id === pack.id && version > pack.version) ??
+  pack;
+
 const withBundled = (packs: ILookPack[]): ILookPack[] => [
-  ...packs,
+  ...packs.map(newest),
   ...bundled.filter(({ id }) => !packs.some((pack) => pack.id === id)),
 ];
 
@@ -121,7 +131,10 @@ const adopt = (store: ILookStore) => {
   );
   if (standing) {
     baseDefault = standing.id;
-    bundled = [standing, ...bundled.filter(({ id }) => id !== standing.id)];
+    bundled = [
+      newest(standing),
+      ...bundled.filter(({ id }) => id !== standing.id),
+    ];
   }
   set({
     known: true,

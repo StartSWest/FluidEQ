@@ -53,7 +53,10 @@ const mock: IMockWindow = {
 };
 const mockChanges: string[] = [];
 const mockBring = jest.fn();
-const mockFade = { run: (update: () => void) => update() };
+const mockFade = {
+  run: (update: () => void) => update(),
+  slides: [] as (string | undefined)[],
+};
 
 jest.mock('renderer/store/wornLooks', () => ({
   wornWindowTheme: () => mock.worn,
@@ -112,8 +115,25 @@ jest.mock('renderer/store/lookFetch', () => ({
     return () => mock.fetches.delete(listener);
   },
 }));
-jest.mock('renderer/store/packPictureUrls', () => ({
-  takePackPictures: () => ({ urls: {}, release: () => undefined }),
+// How a theme is drawn before it goes on is its own test's; here, what the show
+// does with it: drawn already, unless a test says otherwise.
+const mockRehearsal = {
+  drawn: (_id: string): boolean => true,
+  asked: [] as string[],
+  finish: undefined as (() => void) | undefined,
+  ends: 0,
+};
+jest.mock('renderer/store/lookRehearsal', () => ({
+  isRehearsed: ({ id }: { id: string }) => mockRehearsal.drawn(id),
+  rehearseLook: ({ id }: { id: string }) => {
+    mockRehearsal.asked.push(id);
+    return new Promise<void>((resolve) => {
+      mockRehearsal.finish = resolve;
+    });
+  },
+  endRehearsal: () => {
+    mockRehearsal.ends += 1;
+  },
 }));
 jest.mock('renderer/utils/graphStyle', () => ({
   getGraphLookId: () => 'bars',
@@ -131,7 +151,12 @@ jest.mock('renderer/utils/sliderHandle', () => ({
   restoreSliderHandles: jest.fn(),
 }));
 jest.mock('renderer/utils/sceneTintStore', () => ({
-  fadeWindow: (update: () => void) => mockFade.run(update),
+  THEME_SHOW_TRANSITION: 'on',
+  THEME_SHOW_BACK_TRANSITION: 'back',
+  fadeWindow: (update: () => void, slide?: string) => {
+    mockFade.slides.push(slide);
+    mockFade.run(update);
+  },
 }));
 
 let now = 1_800_000_000_000;
@@ -185,6 +210,12 @@ beforeEach(() => {
   mockChanges.length = 0;
   mockBring.mockClear();
   mockFade.run = (update) => update();
+  mockFade.slides = [];
+  Object.assign(mockRehearsal, {
+    drawn: () => true,
+    asked: [],
+    finish: undefined,
+  });
   waiting = undefined;
   readWindowBeforeAgain();
   look(false);
@@ -204,6 +235,68 @@ it('changes at the end of each wait and not before', () => {
   expect(mockChanges).toEqual(['show:bb']);
   pass(60_000);
   expect(mockChanges).toEqual(['show:bb', 'show:cc', 'show:aa']);
+});
+
+it('has the next theme drawn ten seconds before its turn, and not sooner', () => {
+  playShow();
+  pass(19_900);
+  expect(mockRehearsal.asked).toEqual([]);
+  pass(200);
+  expect(mockRehearsal.asked).toContain('bb');
+  expect(mockChanges).toEqual([]);
+});
+
+it('keeps the theme on until the next one is drawn', async () => {
+  mockRehearsal.drawn = () => false;
+  playShow();
+  pass(30_100);
+  await Promise.resolve();
+  expect(mockChanges).toEqual([]);
+  mockRehearsal.finish?.();
+  await new Promise(process.nextTick);
+  expect(mockChanges).toEqual(['show:bb']);
+});
+
+it('keeps what is drawn ahead when a theme is put on by hand, until that theme is on', () => {
+  playShow();
+  mockRehearsal.ends = 0;
+  mock.worn = 'cc';
+  mock.told.forEach((tell) => tell('hand'));
+  expect(themeShow().playing).toBe(false);
+  expect(mockRehearsal.ends).toBe(0);
+  // The control: paused by its key, nothing of the next theme is kept.
+  playShow();
+  mockRehearsal.ends = 0;
+  pauseShow();
+  expect(mockRehearsal.ends).toBe(1);
+});
+
+it('slides on to a theme that comes after, and back to one that comes before', () => {
+  playShow();
+  stepShow(1);
+  stepShow(-1);
+  expect(mockChanges).toEqual(['show:bb', 'show:aa']);
+  expect(mockFade.slides).toEqual(['on', 'back']);
+  // Pressed in the list: by where each stands in it.
+  jumpInShow('cc');
+  jumpInShow('bb');
+  expect(mockFade.slides).toEqual(['on', 'back', 'on', 'back']);
+  // The window its owner left is behind all of them.
+  pauseShow();
+  putWindowBack();
+  expect(mockFade.slides.slice(4)).toEqual(['back']);
+});
+
+it('gives the window back once its own look is drawn', async () => {
+  playShow();
+  pass(30_100);
+  pauseShow();
+  mockRehearsal.drawn = () => false;
+  putWindowBack();
+  expect(mockChanges).toEqual(['show:bb']);
+  mockRehearsal.finish?.();
+  await new Promise(process.nextTick);
+  expect(mockChanges).toEqual(['show:bb', 'back:aa']);
 });
 
 it('waits one whole wait at most after the clock is set back', () => {

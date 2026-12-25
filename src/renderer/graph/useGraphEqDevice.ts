@@ -13,6 +13,7 @@ import {
   type RefObject,
 } from 'react';
 import { startDevice, type IDeviceClient } from '../device/deviceClient';
+import { useUnderstudy } from '../device/understudy';
 import type { IDevicePlace } from '../device/devicePiece';
 import { COMING, leaveDevice, type TWornDevice } from '../device/wornDevices';
 import { useLightWindow } from '../utils/windowSide';
@@ -65,6 +66,16 @@ const inkOf = (place: IDevicePlace | undefined): string | undefined =>
   place?.look && 'line' in place.look && typeof place.look.line === 'string'
     ? place.look.line
     : undefined;
+
+/** The canvas for a plot that large, in the screen's own pixels. */
+const canvasOf = (width: number, height: number) => {
+  const ratio = Math.max(1, window.devicePixelRatio || 1);
+  return [
+    Math.round(width * ratio),
+    Math.round(height * ratio),
+    width,
+  ] as const;
+};
 
 const reachOf = (
   rest: IDevicePlace,
@@ -168,18 +179,30 @@ const useGraphEqDevice = (
   const client = useRef<IDeviceClient>(undefined);
   const now = useRef(state);
   now.current = state;
+  const understudies = useUnderstudy(
+    piece === COMING ? undefined : piece,
+    () => ({
+      state: () => state,
+      size: () => canvasOf(width, height),
+      isDouble: true,
+    }),
+  );
 
   useLayoutEffect(() => {
     if (!piece || piece === COMING || !under.current || !over.current) {
       return undefined;
     }
     let isHere = true;
-    const started = startDevice(under.current, piece, {
+    const options = {
       over: over.current,
       onShown: () => {},
-      onFailed: (why) => leaveDevice('sliders', GRAPH_EQ_DEVICE, why),
-    });
+      onFailed: (why: string) => leaveDevice('sliders', GRAPH_EQ_DEVICE, why),
+    };
+    const ready = understudies.take(piece);
+    ready?.client.moveTo(under.current, options);
+    const started = ready?.client ?? startDevice(under.current, piece, options);
     client.current = started;
+    setPlaces(ready?.drawn()?.plan.places);
     const ask = async () => {
       if (now.current) {
         const plan = await started.plan(now.current);
@@ -195,23 +218,19 @@ const useGraphEqDevice = (
       setPlaces(undefined);
       started.dispose();
     };
-  }, [piece]);
+  }, [piece, understudies]);
 
   // What it draws before the canvas it draws on: a size told first was drawn
   // once with the places of the old one.
   useLayoutEffect(() => {
     if (state) {
       client.current?.state(state);
+      understudies.tell();
     }
-  }, [piece, state]);
+  }, [piece, state, understudies]);
 
   useLayoutEffect(() => {
-    const ratio = Math.max(1, window.devicePixelRatio || 1);
-    client.current?.size(
-      Math.round(width * ratio),
-      Math.round(height * ratio),
-      width,
-    );
+    client.current?.size(...canvasOf(width, height));
   }, [piece, width, height]);
 
   // The legend names the line in the colour it is drawn in.

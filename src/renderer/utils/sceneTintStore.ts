@@ -660,8 +660,14 @@ const wantedListeners = new Set<() => void>();
 const tellWanted = () => wantedListeners.forEach((listener) => listener());
 
 const SCENE_TINT_TRANSITION = 'scene-tint';
-/** One theme after another: the window crosses over with depth (`ThemeShow.scss`). */
+/**
+ * One theme after another: the new window slides in over the old one, from the
+ * right, or from the left for the theme before (`ThemeShow.scss`).
+ */
 export const THEME_SHOW_TRANSITION = 'theme-show';
+export const THEME_SHOW_BACK_TRANSITION = 'theme-show-back';
+type TWindowSlide =
+  typeof THEME_SHOW_TRANSITION | typeof THEME_SHOW_BACK_TRANSITION;
 
 const sameColour = (left: ISceneColour | null, right: ISceneColour | null) =>
   left === right ||
@@ -1167,14 +1173,20 @@ const fadeToWanted = () => {
  */
 export const fadeWindow = (
   update: () => void,
-  how: typeof THEME_SHOW_TRANSITION | undefined = undefined,
+  slide: TWindowSlide | undefined = undefined,
 ) => {
   if (fading || !canFade()) {
     update();
     return;
   }
+  const { dataset } = document.documentElement;
   const transition = document.startViewTransition({
     update: () => {
+      if (slide) {
+        // The window that comes under a name of its own: the slide moves it
+        // apart from the one that leaves.
+        dataset.themeComes = '';
+      }
       // The colours with it, before anybody is told and reads them.
       writeThenTell(() => {
         update();
@@ -1186,12 +1198,13 @@ export const fadeWindow = (
         paint();
       }
     },
-    types: [how ?? SCENE_TINT_TRANSITION],
+    types: slide ? [THEME_SHOW_TRANSITION, slide] : [SCENE_TINT_TRANSITION],
   });
   fading = transition;
   transition.ready.catch(() => undefined);
   const fadeOnward = () => {
     fading = undefined;
+    delete dataset.themeComes;
     fadeToWanted();
   };
   transition.finished.then(fadeOnward, fadeOnward);
