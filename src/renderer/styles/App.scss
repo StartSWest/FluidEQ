@@ -1209,8 +1209,10 @@ $titlebar-tab-inline: 20px;
   // its own edge, lift and rims inside a housing that already has all three
   // is a card drawn inside a card.
   > .actions-menu > .workspace-header__tools-trigger {
+    gap: 4px;
     width: 46px;
     height: $control-height-xs;
+    padding: 0;
     border-radius: $radius-xs;
     // The plain tier inside the housing (`_buttonFaces.scss`).
     @include button-plain;
@@ -1251,6 +1253,7 @@ $titlebar-tab-inline: 20px;
   }
 
   > .help-menu > .help-menu__trigger {
+    gap: 1px;
     width: 32px;
     // The word's own floor (`HelpGuide.scss`), which a glyph does not need.
     min-width: 0;
@@ -1394,6 +1397,25 @@ $titlebar-tab-inline: 20px;
   &[aria-expanded='true'] {
     @include button-face-lit;
   }
+}
+
+// The arrow of a key that opens something (`icons/KeyArrow.tsx`), smaller than
+// the mark it follows and inside the width the key had without it, so the bar
+// gives nothing up for it (`useTitlebarRoom`). Four classes: in the capsule a
+// key sizes its mark with three and an `svg`.
+.key-arrow,
+.window-titlebar
+  .titlebar-instrument
+  .workspace-header__tools-trigger
+  .key-arrow {
+  width: 9px;
+  height: 9px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.4;
 }
 
 // Comes out from under the button that opened it, so it reads as belonging

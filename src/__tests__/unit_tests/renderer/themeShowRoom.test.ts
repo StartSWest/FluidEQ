@@ -134,7 +134,7 @@ describe('the show’s key and its arrow, on the camera’s place', () => {
     expect(hides('[data-show-tight] .titlebar-instrument > .capture-key')).toBe(
       true,
     );
-    expect(hides('.theme-show__arrow')).toBe(false);
+    expect(hides('.key-arrow')).toBe(false);
   });
 });
 

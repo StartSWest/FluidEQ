@@ -2,6 +2,7 @@
 
 import { useRef, type RefObject } from 'react';
 import useChatPopover from '../studio/chat/useChatPopover';
+import KeyArrow from '../icons/KeyArrow';
 import { useLookStore } from '../store/lookStoreState';
 import { useTranslation } from '../utils/I18nContext';
 import { useTitlebarToolsShed } from '../utils/useTitlebarRoom';
@@ -56,13 +57,7 @@ export default function ThemeShowKey() {
           </svg>
           {hasShow && <ShowLine line={line} />}
         </span>
-        <svg
-          className="theme-show__arrow"
-          viewBox="0 0 10 10"
-          aria-hidden="true"
-        >
-          <path d="M2.5 4l2.5 2.5L7.5 4" />
-        </svg>
+        <KeyArrow />
       </button>
       <AnchoredMenu
         anchor={panel.anchor}

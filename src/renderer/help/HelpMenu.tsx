@@ -3,6 +3,7 @@
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from '../utils/I18nContext';
 import useExitAnimation from '../utils/useExitAnimation';
+import KeyArrow from '../icons/KeyArrow';
 import MenuIcon from '../icons/MenuIcon';
 import ForumNewsBadge, {
   forumNewsText,
@@ -169,6 +170,7 @@ export default function HelpMenu({
             menu icon inside the pill"). Its name is on the label and the
             tooltip, as every other glyph in this strip's is. */}
         <MenuIcon name="guide" />
+        <KeyArrow />
         <ForumNewsBadge count={shown} placement="corner" />
       </button>
       {exit.present && (

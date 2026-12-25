@@ -17,6 +17,7 @@ import {
 import { LATEST_RELEASE_URL, PRODUCT_NAME } from 'common/branding';
 import type { TranslationKey } from 'common/i18n/en';
 import { isInsideAnchoredMenu } from '../widgets/AnchoredMenu';
+import KeyArrow from '../icons/KeyArrow';
 import Chevron from '../icons/Chevron';
 import MenuIcon, { type MenuIconName } from '../icons/MenuIcon';
 import { useTranslation } from '../utils/I18nContext';
@@ -344,6 +345,7 @@ const ActionsMenu = ({
         <span
           className={`status-dot${engineState === 'failing' ? ' error' : ''}`}
         />
+        <KeyArrow />
         {isToolsShed && help && (
           <ForumNewsBadge count={forumNews} placement="corner" />
         )}
