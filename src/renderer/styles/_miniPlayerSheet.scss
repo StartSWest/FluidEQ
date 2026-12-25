@@ -56,6 +56,25 @@ $parts: (
   background: var(--sheet-tile), var(--sheet-ground);
 }
 
+// What goes with the body where it scrolls: as deep, and laid in it, so that
+// the browser moves the two as one.
+.player-sheet__scrolled {
+  position: absolute;
+  z-index: -2;
+  display: none;
+  overflow: hidden;
+  inset: 0 0 auto;
+  pointer-events: none;
+}
+
+#{$ink} #{$player} .player-body {
+  position: relative;
+
+  > .player-sheet__scrolled {
+    display: block;
+  }
+}
+
 .player-sheet__panel {
   position: absolute;
   box-sizing: border-box;

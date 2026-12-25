@@ -6,17 +6,18 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import {
   useEffect,
+  useMemo,
   useRef,
   useState,
   useSyncExternalStore,
   type CSSProperties,
 } from 'react';
-import { flushSync } from 'react-dom';
+import { createPortal, flushSync } from 'react-dom';
 import type { TPanelZone } from '../../common/lookPackSheetPanels';
 import { COMING, useWornDevice } from '../device/wornDevices';
 import StillDrawing from '../shell/StillDrawing';
 import type { IPlace } from '../shell/windowGeometry';
-import { WINDOW_PIECE } from '../shell/windowPlaces';
+import { WINDOW_PIECE, type IWindowPlaces } from '../shell/windowPlaces';
 import { subscribeToPanels, wornPanels } from '../store/wornSheet';
 import { watchPlayer, type IPlayerReading } from './playerPlaces';
 
@@ -29,19 +30,18 @@ import { watchPlayer, type IPlayerReading } from './playerPlaces';
  * stands on it or under it, and no wave is drawn at its head: it has the graph.
  *
  * All of it lies behind the player and is drawn again only when something
- * moves. `_miniPlayerSheet.scss` says what gives up its own face to it, and
+ * moves. On a screen too low for all that is open the player's body scrolls,
+ * and what lies under it is laid in the body then, to go with it: read as it
+ * scrolled, it came behind the keys it is drawn for.
+ * `_miniPlayerSheet.scss` says what gives up its own face to it, and
  * where it is not seen: with no sheet for the window's ink, and in the
  * Backdrop, whose panes are glass over the listener's picture.
  */
 
 type TPlayerZone = 'title' | 'player' | 'bar' | 'centre' | 'list';
-const ZONES: readonly TPlayerZone[] = [
-  'title',
-  'player',
-  'bar',
-  'centre',
-  'list',
-];
+/** What the player's body holds, and scrolls on a low screen. */
+const IN_BODY: readonly TPlayerZone[] = ['player', 'bar', 'centre', 'list'];
+const ZONES: readonly TPlayerZone[] = ['title', ...IN_BODY];
 
 const placeStyle = ({ x, y, w, h }: IPlace): CSSProperties => ({
   left: x,
@@ -67,6 +67,24 @@ const Panel = ({
     style={placeStyle(place)}
   />
 );
+
+/** The title alone, which stays where it is while the rest scrolls. */
+const titleOf = ({
+  size,
+  ratio,
+  page,
+  isLight,
+  title,
+  mark,
+}: IWindowPlaces): IWindowPlaces => ({
+  size: { W: size.W, H: title ? title.y + title.h : 0 },
+  ratio,
+  page,
+  isLight,
+  title,
+  mark,
+  zones: title ? { title } : {},
+});
 
 const PlayerSheet = ({
   isFolded,
@@ -109,39 +127,78 @@ const PlayerSheet = ({
     };
   }, [isWorn]);
 
-  // Its own line and hand come back with the drawing gone, folded or taken off.
-  useEffect(() => () => onDrawn([]), [piece, isFolded, onDrawn]);
+  const { places, scroll, end, strip } = reading ?? {};
+  const body = scroll?.element;
+  // One and the same while nothing moves: a new one is drawn again.
+  const head = useMemo(
+    () => (places && body ? titleOf(places) : undefined),
+    [places, body],
+  );
 
-  const { places, end, strip } = reading ?? {};
+  // Its own line and hand come back with the drawing gone: folded, taken off,
+  // or on its way from behind the player into its body or back.
+  useEffect(() => () => onDrawn([]), [piece, isFolded, body, onDrawn]);
+
   // The foot closes the player with what its head is made of, or with the
   // transport's where the head keeps its frame's own rail; with the head on
   // the sheet the foot is too, and this one is not seen.
   const endOf = panels.includes('title') ? 'title' : 'player';
+  const lay = (zones: readonly TPlayerZone[], under = 0) =>
+    zones.flatMap((zone) => {
+      const place = places?.zones[zone];
+      return place && panels.includes(zone)
+        ? [
+            <Panel
+              key={zone}
+              zone={zone}
+              place={{ ...place, y: place.y - under }}
+            />,
+          ]
+        : [];
+    });
+  const drawing = piece && places && !isFolded && (
+    <StillDrawing
+      piece={piece}
+      name={WINDOW_PIECE}
+      places={places}
+      ratio={places.ratio}
+      onShown={onDrawn}
+    />
+  );
   return (
     <div ref={layer} className="player-sheet" aria-hidden="true">
-      {places &&
-        !isFolded &&
-        ZONES.flatMap((zone) => {
-          const place = places.zones[zone];
-          return place && panels.includes(zone)
-            ? [<Panel key={zone} zone={zone} place={place} />]
-            : [];
-        })}
+      {!isFolded && lay(scroll ? ['title'] : ZONES)}
       {end && !isFolded && panels.includes(endOf) && (
         <Panel zone={endOf} place={end} at="end" />
       )}
       {strip && isFolded && panels.includes('player') && (
         <Panel zone="player" place={strip} at="strip" />
       )}
-      {piece && places && !isFolded && (
+      {!scroll && drawing}
+      {piece && head && !isFolded && (
         <StillDrawing
           piece={piece}
           name={WINDOW_PIECE}
-          places={places}
-          ratio={places.ratio}
-          onShown={onDrawn}
+          places={head}
+          ratio={head.ratio}
         />
       )}
+      {scroll &&
+        !isFolded &&
+        createPortal(
+          <div
+            className="player-sheet__scrolled"
+            aria-hidden="true"
+            style={{ height: scroll.height }}
+          >
+            {lay(IN_BODY, scroll.top)}
+            {/* It has the title's too, over the body's head: cut off there. */}
+            <div style={{ transform: `translateY(${-scroll.top}px)` }}>
+              {drawing}
+            </div>
+          </div>,
+          scroll.element,
+        )}
     </div>
   );
 };

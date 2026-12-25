@@ -150,4 +150,32 @@ describe('behind the player', () => {
     unmount();
     expect(onDrawn).toHaveBeenCalledWith([]);
   });
+
+  it('lays what lies under the body in the body while that scrolls, and keeps the title', () => {
+    mockPanels = ['title', 'bar', 'list'];
+    const { container } = show();
+    const body = document.createElement('div');
+    act(() =>
+      mockSay?.({ ...OPEN, scroll: { element: body, top: 38, height: 832 } }),
+    );
+    expect(panels(container)).toEqual([
+      'title at title 0px',
+      'title at end 870px',
+    ]);
+    expect(panels(body)).toEqual(['bar at bar 309px', 'list at list 648px']);
+    expect(
+      body.querySelector<HTMLElement>('.player-sheet__scrolled')?.style.height,
+    ).toBe('832px');
+    // Two drawings: the one that goes with the body, and the title's alone,
+    // which has nothing of the player's own to stand in for.
+    const told = mockDrawing.mock.calls.map(([{ places, onShown }]) => [
+      Object.keys(places.zones).join(' '),
+      onShown !== undefined,
+    ]);
+    expect(told).toContainEqual(['title', false]);
+    expect(told).toContainEqual(['title player bar centre list', true]);
+    act(() => mockSay?.(OPEN));
+    expect(body.childElementCount).toBe(0);
+    expect(panels(container)).toContain('bar at bar 347px');
+  });
 });

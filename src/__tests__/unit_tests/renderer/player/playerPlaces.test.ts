@@ -158,3 +158,69 @@ describe('when it says so again', () => {
     expect(said).toHaveLength(1);
   });
 });
+
+/**
+ * A laptop of 768 lines with the sound and the queue both open: the body
+ * scrolls, and on 2026-12-24 the panels and the volume's drawing stayed where
+ * they were while the keys went up under them.
+ */
+describe('on a screen too low for all that is open', () => {
+  const GONE = 60;
+  let body: HTMLElement;
+
+  beforeEach(() => {
+    forget();
+    body = document.createElement('div');
+    body.className = 'player-body';
+    root
+      .querySelectorAll(
+        '.player-hero, .player-dock, .player-eq__keys, .player-sound__drawer, .player-shelf',
+      )
+      .forEach((part) => body.append(part));
+    root.querySelector('.player-title')?.after(body);
+    box(body, [0, 38, 472, 604]);
+    // Everything in it stands as much higher as it is scrolled.
+    Object.entries(PLACES).forEach(([mark, [x, y, w, h]]) =>
+      body
+        .querySelectorAll(mark)
+        .forEach((one) => box(one, [x, y - GONE, w, h])),
+    );
+    body.scrollTop = GONE;
+    said.length = 0;
+    forget = watchPlayer(root, (reading) => said.push(reading));
+  });
+
+  it('says what scrolls, and everything in it as it stands unscrolled', () => {
+    const { places, scroll, end } = last();
+    expect(scroll).toEqual({ element: body, top: 38, height: 870 - 38 });
+    expect(places.zones.title?.y).toBe(0);
+    expect(places.zones.bar?.y).toBe(347);
+    expect(places.zones.list?.y).toBe(686);
+    expect(places.volume?.y).toBe(313);
+    expect(places.wave?.y).toBe(225);
+    expect(places.size.H).toBe(870);
+    expect(end?.y).toBe(870);
+  });
+
+  it('says nothing as it is scrolled on', async () => {
+    Object.entries(PLACES).forEach(([mark, [x, y, w, h]]) =>
+      body.querySelectorAll(mark).forEach((one) => box(one, [x, y - 20, w, h])),
+    );
+    body.scrollTop = 20;
+    resized();
+    await heard();
+    expect(said).toHaveLength(1);
+  });
+
+  it('has nothing to scroll once all of it fits', async () => {
+    Object.entries(PLACES).forEach(([mark, place]) =>
+      body.querySelectorAll(mark).forEach((one) => box(one, place)),
+    );
+    body.scrollTop = 0;
+    box(body, [0, 38, 480, 832]);
+    resized();
+    await heard();
+    expect(last().scroll).toBeUndefined();
+    expect(last().places.zones.list?.y).toBe(686);
+  });
+});

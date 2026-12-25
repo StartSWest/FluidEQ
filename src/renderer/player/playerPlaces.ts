@@ -30,8 +30,20 @@ import { loudOf, secondsOf, type IWindowPlaces } from '../shell/windowPlaces';
 /** What the drawing is told is open, where the window names its page. */
 export const PLAYER_PAGE = 'player';
 
+/** What the player scrolls, on a screen too low for all that is open. */
+export interface IPlayerScroll {
+  element: HTMLElement;
+  /** Where it begins, from the player's head. */
+  top: number;
+  /** All it holds, in sight or not. */
+  height: number;
+}
+
 export interface IPlayerReading {
+  /** As they stand before anything is scrolled, however far it is. */
   places: IWindowPlaces;
+  /** Only while there is something to scroll. */
+  scroll?: IPlayerScroll;
   /** The foot, which the window has no zone for. */
   end?: IPlace;
   /** The one line it folds to, whole. */
@@ -42,6 +54,7 @@ export interface IPlayerReading {
 const MARKS = {
   title: '.player-title',
   mark: '.player-title__mark',
+  body: '.player-body',
   hero: '.player-hero',
   dock: '.player-dock',
   bar: '.player-eq__keys',
@@ -70,15 +83,39 @@ const raised = (dock: IPlace | undefined): IPlace | undefined =>
     h: dock.h + UNDER_THE_COVER,
   };
 
+/**
+ * The body scrolls when it holds more than it shows: a laptop of 768 lines
+ * with the sound and the queue both open. Its last part says how much that is,
+ * and never its own scrollHeight, which counts the layer laid in it.
+ */
+const scrollOf = (root: HTMLElement): IPlayerScroll | undefined => {
+  const element = root.querySelector<HTMLElement>(MARKS.body);
+  const [body, last] = [
+    placeOf(element),
+    placeOf(root.querySelector(MARKS.list)),
+  ];
+  if (!element || !body || !last) {
+    return undefined;
+  }
+  const height = last.y + last.h + element.scrollTop - body.y;
+  return height > body.h + 1 ? { element, top: body.y, height } : undefined;
+};
+
 const readPlayer = (root: HTMLElement): IPlayerReading => {
+  const scroll = scrollOf(root);
+  const gone = scroll?.element.scrollTop ?? 0;
   const find = (mark: string) => root.querySelector(mark);
-  const place = (mark: string) => placeOf(find(mark));
-  const [title, dock, seek] = [
-    place(MARKS.title),
+  const fixed = (mark: string) => placeOf(find(mark));
+  const place = (mark: string) => {
+    const at = fixed(mark);
+    return at && { ...at, y: at.y + gone };
+  };
+  const [title, dock, seek, volume] = [
+    fixed(MARKS.title),
     place(MARKS.dock),
     find(MARKS.seek),
+    find(MARKS.volume),
   ];
-  const volume = find(MARKS.volume);
   const zones: Partial<Record<TPlacedZone, IPlace | undefined>> = {
     title,
     player: raised(dock),
@@ -88,26 +125,30 @@ const readPlayer = (root: HTMLElement): IPlayerReading => {
   };
   return {
     places: {
-      size: { W: root.clientWidth, H: root.clientHeight },
+      size: {
+        W: root.clientWidth,
+        H: scroll ? scroll.top + scroll.height : root.clientHeight,
+      },
       ratio: Math.max(1, window.devicePixelRatio || 1),
       page: PLAYER_PAGE,
       isLight: document.documentElement.dataset.windowInk === 'dark',
       title,
-      mark: place(MARKS.mark),
+      mark: fixed(MARKS.mark),
       foot: dock,
       cover: place(MARKS.cover),
       play: place(MARKS.play),
-      seek: placeOf(seek),
+      seek: place(MARKS.seek),
       wave: place(`${MARKS.wave}.is-drawn`),
       seconds: secondsOf(seek),
-      volume: placeOf(volume),
+      volume: place(MARKS.volume),
       loud: loudOf(volume),
       zones: Object.fromEntries(
         Object.entries(zones).filter(([, at]) => at !== undefined),
       ),
     },
-    end: place(MARKS.end),
-    strip: place(MARKS.strip),
+    scroll,
+    end: fixed(MARKS.end),
+    strip: fixed(MARKS.strip),
   };
 };
 
@@ -132,7 +173,8 @@ export const watchPlayer = (
     },
     () => {
       const reading = readPlayer(root);
-      const next = JSON.stringify(reading);
+      const { scroll, ...rest } = reading;
+      const next = JSON.stringify([rest, scroll?.top, scroll?.height]);
       if (next !== last) {
         last = next;
         say(reading);
