@@ -85,14 +85,17 @@ export interface IEngineOutputHealth {
   carried?: boolean;
   /**
    * How many channels the stream Windows locked has, from an engine that
-   * has the room (1.8 and up). Absent from older engines.
+   * has the room (1.8 and up). Absent from older engines. On a Mac, how many
+   * the engine takes from the output: all of them on one set up as 5.1 or
+   * 7.1, or the two of its stereo mix.
    */
   channels?: number;
   /**
    * What the room does with them — `off`, `no-head`, `front-stage`, `music`
    * (a stereo stream upmixed to the whole ring), `5.1`,
    * `7.1`, `on` — in the engine's words; the card's chip translates. Absent
-   * from older engines.
+   * from older engines. On a Mac it goes by what is heard as well: a song on
+   * a 5.1 output is `front-stage` or `music` there.
    */
   room?: TRoomState;
   /**

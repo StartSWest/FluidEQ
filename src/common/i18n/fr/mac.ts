@@ -77,7 +77,7 @@ const mac: Record<keyof typeof en, string> = {
   'help.queue.actions.mac':
     'Lire, Aléatoire, Ajouter à la file, Afficher dans le Finder, et le menu de l’album : Favoris, playlists, Modifier les tags et plus.',
   'help.room.tip.mac':
-    'Les jeux et les films n’envoient leurs canaux surround qu’à une sortie que macOS croit dotée d’autant d’enceintes : quand le pilote l’accepte, le panneau de sortie propose de passer en 7.1 d’une pression.',
+    'Sur un Mac, les films et les jeux n’envoient leurs canaux surround qu’à une sortie réglée avec autant d’enceintes : ouvrez Configuration audio et MIDI, choisissez la sortie et cliquez sur Configurer des haut-parleurs. Les casques, les AirPods et les haut-parleurs du Mac sont en stéréo, que la Salle place devant vous ou répartit autour de vous.',
   'help.share.mix.mac':
     'Le volume de ce Mac, et un niveau pour chaque ordinateur que vous entendez.',
   'help.share.steps.mac':

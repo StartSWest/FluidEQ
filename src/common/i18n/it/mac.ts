@@ -77,7 +77,7 @@ const mac: Record<keyof typeof en, string> = {
   'help.queue.actions.mac':
     'Riproduci, Casuale, Aggiungi alla coda, Mostra nel Finder e il menu dell’album: Preferiti, playlist, Modifica tag e altro.',
   'help.room.tip.mac':
-    "Giochi e film inviano i loro canali surround solo a un'uscita che macOS crede abbia altrettanti altoparlanti: quando il driver lo accetta, il pannello di uscita offre un tocco per passare a 7.1.",
+    'Su un Mac, film e giochi inviano i canali surround solo a un’uscita configurata con altrettanti diffusori: apri Configurazione MIDI Audio, scegli l’uscita e premi Configura altoparlanti. Cuffie, AirPods e altoparlanti del Mac sono stereo, che la Stanza mette davanti a te o distribuisce intorno a te.',
   'help.share.mix.mac':
     'Il volume di questo Mac e un livello per ogni computer che senti.',
   'help.share.steps.mac':

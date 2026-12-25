@@ -10,27 +10,12 @@
 #include "engine.h"
 #include "posix_path.h"
 #include "dsp_chain_fixture.h"
+#include "test_configuration.h"
 
 using fluideq_engine_test::report;
+using fluideq_mac_test::Configuration;
 
 namespace {
-
-struct Configuration {
-  std::filesystem::path root;
-  Configuration() {
-    std::string pattern =
-        (std::filesystem::temp_directory_path() / "fluideq-mac-test-XXXXXX").string();
-    const char* made = ::mkdtemp(pattern.data());
-    if (made == nullptr) throw std::runtime_error("could not create test config");
-    root = made;
-  }
-  ~Configuration() { std::filesystem::remove_all(root); }
-  void write(const std::string& name, const std::string& text) const {
-    std::ofstream file(root / name);
-    file << text;
-    if (!file) throw std::runtime_error("could not write test config");
-  }
-};
 
 constexpr const char* kIdA = "aaaaaaaa-1111-2222-3333-444455556666";
 constexpr const char* kIdB = "bbbbbbbb-1111-2222-3333-444455556666";

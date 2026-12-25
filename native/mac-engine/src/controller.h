@@ -8,8 +8,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * What the engine does about the output it finds and the configuration it
  * reads, decided in one place on one thread.
  *
- * Every wake — a file written, the default output changed, its clock changed,
- * an app starting or stopping to play, sound first coming through — asks the
+ * Every wake — a file written, the default output changed, its clock or its
+ * speakers changed, an app starting or stopping to play, sound first coming
+ * through, stereo turning into surround — asks the
  * same question from the top: which output is playing, what does the
  * configuration say for it, and does that need the sound to come through
  * here. Only an EQ or a rack with work to do is tapped, and the tap only runs
@@ -28,6 +29,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include <string>
 #include <vector>
 
+#include "output_speakers.h"
+#include "speaker_layout.h"
 #include "status_report.h"
 
 namespace fluideq_engine {
@@ -92,6 +95,12 @@ class Controller {
   std::vector<AudioObjectID> listened_processes_;
   /** The output's clock when the tap started: a change restarts the tap. */
   uint32_t tap_device_rate_ = 0;
+  /**
+   * How the output was set up when the tap started, whatever the tap then
+   * had of it: another setting restarts the tap, and a tap that had to take
+   * it as stereo is not tried again until there is one.
+   */
+  OutputSpeakers tap_speakers_;
   /** The clock the running tap actually delivers, which graphs are built at. */
   uint32_t graph_rate_ = 0;
   /**
@@ -100,8 +109,9 @@ class Controller {
    * Empty while there is none.
    */
   std::string endpoint_;
-  /** Its clock, for the status. */
+  /** Its clock and its channels as the engine has them, for the status. */
   uint32_t rate_ = 0;
+  SpeakerLayout layout_;
   bool reload_failed_ = false;
   /** The last status written, without its time, so a repeat is not written. */
   std::string written_;

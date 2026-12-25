@@ -51,6 +51,9 @@ std::string endpoint_guid(const std::string& uid);
 /** The device's clock, in Hz; 0 when it would not say. */
 double nominal_sample_rate(AudioObjectID device) noexcept;
 
+/** How many channels each of its input streams has, in the device's order. */
+std::vector<uint32_t> input_stream_channels(AudioObjectID device);
+
 /** The largest I/O buffer the device will use, in frames; 0 when unknown. */
 uint32_t max_buffer_frames(AudioObjectID device) noexcept;
 

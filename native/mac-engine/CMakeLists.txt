@@ -124,6 +124,7 @@ add_library(fluideq-mac-graph STATIC
   src/engine.cpp
   src/config_file.cpp
   src/mac_analysis_link.cpp
+  src/speaker_layout.cpp
   src/status_report.cpp
   src/voice_model.cpp
   # The status text both engines print, so the app reads them alike. The
@@ -142,9 +143,11 @@ target_link_libraries(fluideq-mac-graph PUBLIC
 
 add_executable(fluideq-mac-engine
   src/main.cpp src/audio_permission.cpp src/controller.cpp
-  src/dir_watch.cpp src/output_devices.cpp src/system_tap.mm)
+  src/dir_watch.cpp src/output_devices.cpp src/output_speakers.cpp
+  src/system_tap.mm)
 target_link_libraries(fluideq-mac-engine PRIVATE
   fluideq-mac-graph feq_strict
+  "-framework AudioToolbox"
   "-framework CoreAudio"
   "-framework CoreFoundation"
   "-framework Foundation")
@@ -177,6 +180,27 @@ add_executable(fluideq-mac-tap-input-test tests/tap_input_test.cpp)
 target_include_directories(fluideq-mac-tap-input-test PRIVATE src)
 target_link_libraries(fluideq-mac-tap-input-test PRIVATE feq_strict)
 add_test(NAME mac-engine-tap-input COMMAND fluideq-mac-tap-input-test)
+
+# An output's speakers: which channel is which, however macOS orders them,
+# each read from its place and played back into it, and stereo told from
+# surround by what is heard.
+add_executable(fluideq-mac-speakers-test
+  tests/speakers_test.cpp src/speaker_layout.cpp
+  ../system-apo/src/channel_layout.cpp)
+target_include_directories(fluideq-mac-speakers-test PRIVATE
+  src ../system-apo/src ../system-apo/include)
+target_link_libraries(fluideq-mac-speakers-test PRIVATE feq_strict)
+add_test(NAME mac-engine-speakers COMMAND fluideq-mac-speakers-test)
+
+# And the whole engine on them: a film's channels each in their own place of
+# the Room, and a film starting after a song without a hole between them.
+add_executable(fluideq-mac-engine-surround-test
+  tests/engine_surround_test.cpp)
+target_include_directories(fluideq-mac-engine-surround-test PRIVATE
+  ../system-apo/tests)
+target_link_libraries(fluideq-mac-engine-surround-test PRIVATE
+  fluideq-mac-graph feq_strict)
+add_test(NAME mac-engine-surround COMMAND fluideq-mac-engine-surround-test)
 
 # That this engine asks the effect's level code for an edit's level at all:
 # the one thing neither the effect's tests nor the compiler can say.

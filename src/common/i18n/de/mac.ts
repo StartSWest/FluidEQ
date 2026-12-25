@@ -77,7 +77,7 @@ const mac: Record<keyof typeof en, string> = {
   'help.queue.actions.mac':
     'Wiedergeben, Zufallswiedergabe, Zur Warteschlange, Im Finder zeigen und das Menü des Albums: Favoriten, Playlists, Tags bearbeiten und mehr.',
   'help.room.tip.mac':
-    'Spiele und Filme schicken ihre Surround-Kanäle nur an einen Ausgang, der laut macOS so viele Lautsprecher hat: wenn der Treiber es annimmt, bietet das Ausgabefeld einen Druck auf 7.1 an.',
+    'Auf einem Mac schicken Filme und Spiele ihre Surround-Kanäle nur an einen Ausgang, der mit so vielen Lautsprechern eingerichtet ist: Öffnen Sie Audio-MIDI-Setup, wählen Sie den Ausgang und drücken Sie Lautsprecher konfigurieren. Kopfhörer, AirPods und die Lautsprecher des Mac sind Stereo; das spielt der Raum vor Ihnen oder verteilt es um Sie herum.',
   'help.share.mix.mac':
     'Die Lautstärke dieses Macs und ein Pegel für jeden Computer, den Sie hören.',
   'help.share.steps.mac':

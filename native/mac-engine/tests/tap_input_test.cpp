@@ -7,9 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 /**
  * Which channels of a cycle are the music, on every shape of output.
  *
- * No device is opened: the input is laid out here as Core Audio hands it
- * over, with every channel holding a value of its own, so a channel read from
- * the wrong place is named by what comes out rather than merely wrong.
+ * The cycles are laid out here (`cycle_buffers.h`): no device is opened.
  */
 
 #include "tap_input.h"
@@ -18,79 +16,23 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include <cstdio>
 #include <vector>
 
+#include "cycle_buffers.h"
+
 using fluideq_mac::find_tap;
 using fluideq_mac::read_tap;
 using fluideq_mac::TapInput;
+using fluideq_mac_test::Cycle;
+using fluideq_mac_test::kFrames;
+using fluideq_mac_test::kStale;
+using fluideq_mac_test::sample;
+using fluideq_mac_test::Stream;
 
 namespace {
-
-int g_failures = 0;
-
-void check_impl(bool ok, const char* expr, const char* file, int line) {
-  if (!ok) {
-    std::printf("  FAIL %s:%d: %s\n", file, line, expr);
-    ++g_failures;
-  }
-}
-
-#define CHECK(...) check_impl((__VA_ARGS__), #__VA_ARGS__, __FILE__, __LINE__)
-
-constexpr uint32_t kFrames = 8;
-/** Left in the scratch by the cycle before; none of it may be heard. */
-constexpr float kStale = 99.0f;
-
-/** Exact in a float, and no two channels or frames share one. */
-float sample(uint32_t channel, uint32_t frame) {
-  return static_cast<float>((channel + 1) * 100 + frame);
-}
-
-struct Stream {
-  uint32_t channels;
-  bool used = true;
-  uint32_t frames = kFrames;
-};
-
-/** One cycle's input: the streams in order, their channels numbered across. */
-class Input {
- public:
-  explicit Input(const std::vector<Stream>& streams)
-      : samples_(streams.size()),
-        storage_(sizeof(AudioBufferList) +
-                 streams.size() * sizeof(AudioBuffer)) {
-    AudioBufferList* const list = get();
-    list->mNumberBuffers = static_cast<UInt32>(streams.size());
-    uint32_t base = 0;
-    for (size_t index = 0; index < streams.size(); ++index) {
-      const Stream& stream = streams[index];
-      std::vector<float>& data = samples_[index];
-      data.resize(static_cast<size_t>(stream.channels) * stream.frames);
-      for (uint32_t frame = 0; frame < stream.frames; ++frame) {
-        for (uint32_t channel = 0; channel < stream.channels; ++channel) {
-          data[frame * stream.channels + channel] =
-              sample(base + channel, frame);
-        }
-      }
-      AudioBuffer& buffer = list->mBuffers[index];
-      buffer.mNumberChannels = stream.channels;
-      buffer.mDataByteSize = static_cast<UInt32>(data.size() * sizeof(float));
-      buffer.mData = stream.used ? data.data() : nullptr;
-      base += stream.channels;
-    }
-  }
-
-  AudioBufferList* get() {
-    return reinterpret_cast<AudioBufferList*>(storage_.data());
-  }
-
- private:
-  std::vector<std::vector<float>> samples_;
-  std::vector<std::max_align_t> storage_;
-};
 
 /** Both sides hold these channels of the input, to the last frame. */
 bool hears(const std::vector<Stream>& streams, uint32_t tap_channels,
            uint32_t left_channel, uint32_t right_channel) {
-  Input input(streams);
+  Cycle input(streams);
   const TapInput tap = find_tap(input.get(), tap_channels);
   std::vector<float> left(kFrames, kStale);
   std::vector<float> right(kFrames, kStale);
@@ -171,7 +113,7 @@ int main() {
   {
     std::vector<float> left(kFrames, kStale);
     std::vector<float> right(kFrames, kStale);
-    Input empty(std::vector<Stream>{});
+    Cycle empty(std::vector<Stream>{});
     const TapInput none = find_tap(empty.get(), 2);
     CHECK(none.channels == 0 && none.frames == 0);
     read_tap(empty.get(), none, kFrames, left.data(), right.data(), 1);
@@ -181,7 +123,7 @@ int main() {
     // The tap's own stream without data, with a live microphone beside it.
     std::vector<float> left(kFrames, kStale);
     std::vector<float> right(kFrames, kStale);
-    Input input({{14}, {2, false}});
+    Cycle input({{14}, {2, false}});
     read_tap(input.get(), find_tap(input.get(), 2), kFrames, left.data(),
              right.data(), 1);
     CHECK(silent(left) && silent(right));
@@ -190,7 +132,7 @@ int main() {
     // Fewer frames than the cycle asks for: the rest is silence.
     std::vector<float> left(kFrames, kStale);
     std::vector<float> right(kFrames, kStale);
-    Input input({{14}, {2, true, 3}});
+    Cycle input({{14}, {2, true, 3}});
     const TapInput tap = find_tap(input.get(), 2);
     CHECK(tap.frames == 3);
     read_tap(input.get(), tap, kFrames, left.data(), right.data(), 1);
@@ -198,6 +140,5 @@ int main() {
     CHECK(silent(left, 3) && silent(right, 3));
   }
 
-  std::printf("\n%s\n", g_failures == 0 ? "PASS" : "FAILED");
-  return g_failures == 0 ? 0 : 1;
+  return fluideq_mac_test::report();
 }

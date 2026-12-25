@@ -165,3 +165,24 @@ Part of the project rules (`CLAUDE.md`, at the root). Read it before touching th
   said yes, and steps aside for the engine notice. Ivan's outputs all say no
   (a USB headset dongle and a Realtek jack), so the notice was tested and
   not seen; it reuses the engine notice's layout.
+
+- **On a Mac the Room's channels are the output's own stream, and surround is
+  told from stereo by the sound.** Core Audio's stereo tap mixes everything
+  down, so an output Audio MIDI Setup has as 5.1 or 7.1 is tapped at its
+  stream instead (`native/mac-engine/src/output_speakers.cpp`), its channels
+  put in the order of Windows' mask by the labels macOS gives them
+  (`speaker_layout.cpp`) and the shared engine left as it is. It is handed the
+  speakers and nothing else: `room_build_kernels` stands aside for a stream
+  with a channel it has no speaker for, and 5.1 on an HDMI output comes in
+  eight. The others play as they came, or are folded into their neighbours
+  when they are heights or a back centre. Such an output also hands over every
+  channel whatever plays: a song arrives as six channels, four of them silent,
+  which would never be spread round the room and would read as 5.1 on the
+  page. So the I/O thread listens (`surround_sound.h`) and, for
+  stereo, the engine turns off the rack's every-channel switch on its way to
+  the graph (`keep_to_the_front`), the one the Room holds on. A chain value
+  added after the Room's moves that switch's index: the engine reads its own
+  change back and leaves the rack alone if it missed, and
+  `mac-engine-surround` fails. The two racks have the same delay and different
+  widths, so they cross over (`Graph::adopt_state`); `graph_crossing_test.cpp`
+  holds it on every platform.

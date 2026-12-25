@@ -70,7 +70,7 @@ class Watcher {
 
   uint32_t sample_rate_ = 0;
   uint32_t channels_ = 0;
-  /** 0: the tap is a plain stereo mixdown. */
+  /** 0 for a stereo mix (`speaker_layout.h`). */
   unsigned long channel_mask_ = 0;
   std::shared_ptr<Leveling> leveling_;
   /**

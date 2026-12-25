@@ -9,6 +9,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include <CommonCrypto/CommonDigest.h>
 #include <unistd.h>
 
+#include <cstddef>
 #include <vector>
 
 namespace fluideq_mac {
@@ -182,6 +183,30 @@ double nominal_sample_rate(AudioObjectID device) noexcept {
     return 0.0;
   }
   return rate;
+}
+
+std::vector<uint32_t> input_stream_channels(AudioObjectID device) {
+  AudioObjectPropertyAddress where =
+      address(kAudioDevicePropertyStreamConfiguration,
+              kAudioObjectPropertyScopeInput);
+  UInt32 size = 0;
+  std::vector<uint32_t> channels;
+  if (AudioObjectGetPropertyDataSize(device, &where, 0, nullptr, &size) !=
+          noErr ||
+      size < sizeof(UInt32)) {
+    return channels;
+  }
+  std::vector<std::max_align_t> bytes(size / sizeof(std::max_align_t) + 1);
+  auto* const list = reinterpret_cast<AudioBufferList*>(bytes.data());
+  if (AudioObjectGetPropertyData(device, &where, 0, nullptr, &size, list) !=
+      noErr) {
+    return channels;
+  }
+  const AudioBuffer* const streams = list->mBuffers;
+  for (UInt32 at = 0; at < list->mNumberBuffers; ++at) {
+    channels.push_back(streams[at].mNumberChannels);
+  }
+  return channels;
 }
 
 uint32_t max_buffer_frames(AudioObjectID device) noexcept {

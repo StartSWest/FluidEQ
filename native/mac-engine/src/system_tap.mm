@@ -16,6 +16,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "output_devices.h"
 #include "tap_input.h"
+#include "tap_output.h"
 
 #import <CoreAudio/AudioHardwareTapping.h>
 #import <CoreAudio/CATapDescription.h>
@@ -33,19 +34,12 @@ namespace {
 constexpr uint32_t kMinCapacity = 512;
 constexpr uint32_t kMaxCapacity = 16384;
 
-/** -90 dBFS, the Windows effect's line between sound and an idle stream. */
-constexpr float kSilenceFloor = 3.2e-5f;
-
 std::string status_text(OSStatus status) {
   return std::to_string(static_cast<long>(status));
 }
 
-/**
- * How many channels the tap adds to the engine's device, which is what finds
- * them there (`tap_input.h`). The tap made below is a stereo mixdown, so a
- * tap that would not say is one of two.
- */
-uint32_t channels_of_tap(AudioObjectID tap) noexcept {
+/** What the tap hands over; no channels when it would not say. */
+AudioStreamBasicDescription format_of_tap(AudioObjectID tap) noexcept {
   AudioObjectPropertyAddress where{};
   where.mSelector = kAudioTapPropertyFormat;
   where.mScope = kAudioObjectPropertyScopeGlobal;
@@ -53,17 +47,42 @@ uint32_t channels_of_tap(AudioObjectID tap) noexcept {
   AudioStreamBasicDescription format{};
   UInt32 size = sizeof(format);
   if (AudioObjectGetPropertyData(tap, &where, 0, nullptr, &size, &format) !=
-          noErr ||
-      format.mChannelsPerFrame == 0) {
-    return kEngineChannels;
+      noErr) {
+    return AudioStreamBasicDescription{};
   }
-  return format.mChannelsPerFrame;
+  return format;
+}
+
+/** In place of a stream's number: everything played, mixed to stereo. */
+constexpr long kStereoMix = -1;
+
+/**
+ * A tap of every process but this one: of what they send one stream of the
+ * output, by the tap's own number for it, or `kStereoMix`.
+ */
+CATapDescription* describe_tap(AudioObjectID self, NSString* output_id,
+                               long stream) {
+  CATapDescription* description =
+      stream == kStereoMix
+          ? [[CATapDescription alloc]
+                initStereoGlobalTapButExcludeProcesses:@[ @(self) ]]
+          : [[CATapDescription alloc] initExcludingProcesses:@[ @(self) ]
+                                                andDeviceUID:output_id
+                                                  withStream:stream];
+  description.name = @"FluidEQ Engine";
+  description.UUID = [NSUUID UUID];
+  // Private: the tap is this process's alone, invisible to every other app.
+  description.privateTap = YES;
+  // Silenced only while read. If this process stops reading — it quit, it
+  // crashed, it was told to stop — the originals are heard again at once.
+  description.muteBehavior = CATapMutedWhenTapped;
+  return description;
 }
 
 }  // namespace
 
-SystemTap::SystemTap(Engine& engine, std::function<void()> first_sound)
-    : engine_(engine), first_sound_(std::move(first_sound)) {}
+SystemTap::SystemTap(Engine& engine, std::function<void()> news)
+    : engine_(engine), news_(std::move(news)) {}
 
 SystemTap::~SystemTap() { stop(); }
 
@@ -72,8 +91,16 @@ double SystemTap::sample_rate() const noexcept {
                                            : nominal_sample_rate(aggregate_);
 }
 
-bool SystemTap::start(AudioObjectID output, std::string& error) {
-  stop();
+std::string SystemTap::inputs() const {
+  std::string out;
+  for (const uint32_t channels : input_stream_channels(aggregate_)) {
+    out += (out.empty() ? "" : ", ") + std::to_string(channels);
+  }
+  return out.empty() ? "unsaid" : out;
+}
+
+bool SystemTap::open(AudioObjectID output, const SpeakerLayout& layout,
+                     long stream, std::string& error) {
   @autoreleasepool {
     // Left out of the tap, or the engine's own output would be tapped, played
     // again, tapped again: a feedback loop at full volume. Refused outright
@@ -84,17 +111,14 @@ bool SystemTap::start(AudioObjectID output, std::string& error) {
               "could not be left out of its own tap";
       return false;
     }
+    const std::string output_uid = device_uid(output);
+    if (output_uid.empty()) {
+      error = "the output device has no identifier";
+      return false;
+    }
+    NSString* output_id = [NSString stringWithUTF8String:output_uid.c_str()];
 
-    CATapDescription* description = [[CATapDescription alloc]
-        initStereoGlobalTapButExcludeProcesses:@[ @(self) ]];
-    description.name = @"FluidEQ Engine";
-    description.UUID = [NSUUID UUID];
-    // Private: the tap is this process's alone, invisible to every other app.
-    description.privateTap = YES;
-    // Silenced only while read. If this process stops reading — it quit, it
-    // crashed, it was told to stop — the originals are heard again at once.
-    description.muteBehavior = CATapMutedWhenTapped;
-
+    CATapDescription* description = describe_tap(self, output_id, stream);
     OSStatus status = AudioHardwareCreateProcessTap(description, &tap_);
     if (status != noErr || tap_ == kAudioObjectUnknown) {
       tap_ = kAudioObjectUnknown;
@@ -102,16 +126,21 @@ bool SystemTap::start(AudioObjectID output, std::string& error) {
               status_text(status) + ")";
       return false;
     }
-    tap_channels_ = channels_of_tap(tap_);
-
-    const std::string output_uid = device_uid(output);
-    if (output_uid.empty()) {
-      AudioHardwareDestroyProcessTap(tap_);
-      tap_ = kAudioObjectUnknown;
-      error = "the output device has no identifier";
+    // How many channels the tap adds to the engine's device is what finds
+    // them there (`tap_input.h`). A stereo mix that would not say is one of
+    // two. A tap of the output's stream has to have that stream's channels,
+    // or it is a tap of another one (`tap_stream_numbers`).
+    tap_channels_ = format_of_tap(tap_).mChannelsPerFrame;
+    if (tap_channels_ == 0 && !layout.surround()) {
+      tap_channels_ = kStereoChannels;
+    }
+    if (layout.surround() && tap_channels_ != layout.width) {
+      error = "the tap has " + std::to_string(tap_channels_) +
+              " channels where the output has " + std::to_string(layout.width);
+      close();
       return false;
     }
-    NSString* output_id = [NSString stringWithUTF8String:output_uid.c_str()];
+
     NSString* aggregate_id = [NSString
         stringWithFormat:@"com.gigabytz.fluideq.engine.%@",
                          [[NSUUID UUID] UUIDString]];
@@ -121,7 +150,11 @@ bool SystemTap::start(AudioObjectID output, std::string& error) {
       @(kAudioAggregateDeviceMainSubDeviceKey) : output_id,
       @(kAudioAggregateDeviceIsPrivateKey) : @YES,
       @(kAudioAggregateDeviceIsStackedKey) : @NO,
-      @(kAudioAggregateDeviceTapAutoStartKey) : @YES,
+      // Starting the device waits for the tap's first sound. It is only
+      // started while some app plays, which a stereo mix of everything then
+      // hears. A tap of this output alone may not — the app may be playing to
+      // another — and the start would hold this thread until one did.
+      @(kAudioAggregateDeviceTapAutoStartKey) : @(!layout.surround()),
       @(kAudioAggregateDeviceSubDeviceListKey) :
           @[ @{@(kAudioSubDeviceUIDKey) : output_id} ],
       @(kAudioAggregateDeviceTapListKey) : @[ @{
@@ -135,20 +168,63 @@ bool SystemTap::start(AudioObjectID output, std::string& error) {
         (__bridge CFDictionaryRef)composition, &aggregate_);
     if (status != noErr || aggregate_ == kAudioObjectUnknown) {
       aggregate_ = kAudioObjectUnknown;
-      AudioHardwareDestroyProcessTap(tap_);
-      tap_ = kAudioObjectUnknown;
       error = "the engine's audio device could not be created (status " +
               status_text(status) + ")";
+      close();
       return false;
     }
+  }
+  layout_ = layout;
+  return true;
+}
+
+void SystemTap::close() noexcept {
+  // The device before the tap it is built on.
+  if (aggregate_ != kAudioObjectUnknown) {
+    AudioHardwareDestroyAggregateDevice(aggregate_);
+    aggregate_ = kAudioObjectUnknown;
+  }
+  if (tap_ != kAudioObjectUnknown) {
+    AudioHardwareDestroyProcessTap(tap_);
+    tap_ = kAudioObjectUnknown;
+  }
+}
+
+bool SystemTap::start(AudioObjectID output, const OutputSpeakers& speakers,
+                      std::string& error) {
+  stop();
+  bool opened = false;
+  if (speakers.layout.surround()) {
+    std::string why = "its stream has no number";
+    for (const long stream : tap_stream_numbers(output, speakers.stream)) {
+      opened = open(output, speakers.layout, stream, why);
+      if (opened) {
+        first_channel_ = speakers.first_channel;
+        note_ = "each speaker has a channel of its own, from stream " +
+                std::to_string(stream);
+        break;
+      }
+    }
+    if (!opened) {
+      note_ = "taken as a stereo mix, because " + why;
+    }
+  }
+  if (!opened && !open(output, SpeakerLayout{}, kStereoMix, error)) {
+    return false;
   }
 
   const uint32_t range = max_buffer_frames(aggregate_);
   capacity_ = std::clamp(range == 0 ? 4096u : range, kMinCapacity,
                          kMaxCapacity);
-  left_.assign(capacity_, 0.0f);
-  right_.assign(capacity_, 0.0f);
+  scratch_.assign(static_cast<size_t>(capacity_) * layout_.width, 0.0f);
+  for (uint32_t row = 0; row < layout_.width; ++row) {
+    planar_[row] = scratch_.data() + static_cast<size_t>(row) * capacity_;
+  }
   carried_.store(false, std::memory_order_relaxed);
+  const double clock = sample_rate();
+  surround_.start(static_cast<uint32_t>(
+                      clock > 0.0 ? clock : nominal_sample_rate(output)),
+                  layout_.channels);
 
   const OSStatus status =
       AudioDeviceCreateIOProcID(aggregate_, &SystemTap::io_proc, this, &proc_);
@@ -187,22 +263,17 @@ void SystemTap::pause() noexcept {
 }
 
 void SystemTap::stop() noexcept {
-  if (aggregate_ != kAudioObjectUnknown) {
-    if (proc_ != nullptr) {
-      // Both return only once the I/O thread is out of the callback, which is
-      // what lets the caller free the graphs the callback was running.
-      pause();
-      AudioDeviceDestroyIOProcID(aggregate_, proc_);
-      proc_ = nullptr;
-    }
-    // The device before the tap it is built on.
-    AudioHardwareDestroyAggregateDevice(aggregate_);
-    aggregate_ = kAudioObjectUnknown;
+  if (aggregate_ != kAudioObjectUnknown && proc_ != nullptr) {
+    // Both return only once the I/O thread is out of the callback, which is
+    // what lets the caller free the graphs the callback was running.
+    pause();
+    AudioDeviceDestroyIOProcID(aggregate_, proc_);
+    proc_ = nullptr;
   }
-  if (tap_ != kAudioObjectUnknown) {
-    AudioHardwareDestroyProcessTap(tap_);
-    tap_ = kAudioObjectUnknown;
-  }
+  close();
+  layout_ = SpeakerLayout{};
+  first_channel_ = 0;
+  note_.clear();
   output_ = kAudioObjectUnknown;
 }
 
@@ -227,75 +298,34 @@ void SystemTap::render(const AudioBufferList* input,
   }
   // The cycle's length, from the first output stream. The HAL's I/O buffers
   // are 32-bit float in every stream, interleaved within a stream.
-  const AudioBuffer& first = output->mBuffers[0];
-  const uint32_t first_channels =
-      first.mNumberChannels == 0 ? 1 : first.mNumberChannels;
-  uint32_t frames = first.mDataByteSize /
-                    static_cast<uint32_t>(first_channels * sizeof(float));
-  frames = std::min(frames, capacity_);
+  const uint32_t frames = std::min(frames_in(output->mBuffers[0]), capacity_);
 
-  float* planar[kEngineChannels] = {left_.data(), right_.data()};
   // The music alone: an interface's own inputs arrive ahead of it.
-  read_tap(input, find_tap(input, tap_channels_), frames, left_.data(),
-           right_.data(), 1);
+  const TapInput tap = find_tap(input, tap_channels_);
+  if (layout_.surround()) {
+    read_speakers(input, tap, layout_, frames, planar_.data());
+  } else {
+    read_tap(input, tap, frames, planar_[0], planar_[1], 1);
+  }
 
+  bool news = surround_.hear(planar_.data(), frames);
   // Once per start, and the scan stops at the first sample that settles it,
   // so the cost falls away as soon as music starts.
   if (!carried_.load(std::memory_order_relaxed)) {
-    for (uint32_t frame = 0; frame < frames; ++frame) {
-      const float left = left_[frame];
-      const float right = right_[frame];
-      if (left > kSilenceFloor || left < -kSilenceFloor ||
-          right > kSilenceFloor || right < -kSilenceFloor) {
+    for (uint32_t row = 0; row < layout_.width; ++row) {
+      if (has_sound(planar_[row], frames)) {
         carried_.store(true, std::memory_order_relaxed);
-        if (first_sound_) {
-          first_sound_();
-        }
+        news = true;
         break;
       }
     }
   }
-
-  engine_.process(planar, frames);
-
-  uint32_t outputs = 0;
-  for (UInt32 index = 0; index < output->mNumberBuffers; ++index) {
-    outputs += output->mBuffers[index].mNumberChannels == 0
-                   ? 1
-                   : output->mBuffers[index].mNumberChannels;
+  if (news && news_) {
+    news_();
   }
 
-  // Every output sample is written, so no stream plays whatever the buffer
-  // held before: the result on the first two channels, silence on the rest,
-  // and both sides folded together on a mono output.
-  uint32_t base = 0;
-  for (UInt32 index = 0; index < output->mNumberBuffers; ++index) {
-    AudioBuffer& buffer = output->mBuffers[index];
-    const uint32_t channels =
-        buffer.mNumberChannels == 0 ? 1 : buffer.mNumberChannels;
-    auto* samples = static_cast<float*>(buffer.mData);
-    if (samples == nullptr) {
-      base += channels;
-      continue;
-    }
-    const uint32_t length = buffer.mDataByteSize /
-                            static_cast<uint32_t>(channels * sizeof(float));
-    for (uint32_t frame = 0; frame < length; ++frame) {
-      for (uint32_t channel = 0; channel < channels; ++channel) {
-        const uint32_t global = base + channel;
-        float value = 0.0f;
-        if (frame < frames) {
-          if (outputs == 1) {
-            value = 0.5f * (left_[frame] + right_[frame]);
-          } else if (global < kEngineChannels) {
-            value = planar[global][frame];
-          }
-        }
-        samples[frame * channels + channel] = value;
-      }
-    }
-    base += channels;
-  }
+  engine_.process(planar_.data(), frames);
+  play(output, planar_.data(), frames, layout_, first_channel_);
 }
 
 }  // namespace fluideq_mac

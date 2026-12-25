@@ -132,12 +132,12 @@ int measure(double frequency, const std::string& directory,
           ? provider(root + L"\\" + *head_name) : std::nullopt) {
     head = fluideq_engine::parse_room_head(*text, kRate);
   }
-  fluideq_engine::Graph graph(chain, kRate, fluideq_mac::kEngineChannels,
+  fluideq_engine::Graph graph(chain, kRate, fluideq_mac::kStereoChannels,
                               kBlock, nullptr, 0, head ? &*head : nullptr);
 
   std::vector<float> left(kBlock);
   std::vector<float> right(kBlock);
-  float* planar[fluideq_mac::kEngineChannels] = {left.data(), right.data()};
+  float* planar[fluideq_mac::kStereoChannels] = {left.data(), right.data()};
   const double step = 6.283185307179586 * frequency / kRate;
   double phase = 0.0;
   double input_energy = 0.0;
@@ -270,8 +270,9 @@ int main(int argc, char** argv) {
         fluideq_mac::DirWatch* watch = watching.load();
         return watch != nullptr && watch->change_pending();
       });
-  // Sound first coming through is worth a status, and the I/O thread may do
-  // nothing about it but wake the thread that writes one.
+  // Sound first coming through is worth a status, and stereo turning into
+  // surround or back another graph as well. The I/O thread may do nothing
+  // about either but wake the thread that does.
   fluideq_mac::SystemTap tap(engine, wake);
   fluideq_mac::Controller controller(
       engine, tap, fluideq_mac::StatusFiles(parent_of(config)),

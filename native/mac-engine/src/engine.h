@@ -51,17 +51,24 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "mac_level_watcher.h"
 #include "room_head.h"
 #include "source_analysis.h"
+#include "speaker_layout.h"
 #include "voice_model.h"
 
 namespace fluideq_mac {
-
-/** The tap is a stereo mixdown, so the graph is always two channels wide. */
-constexpr uint32_t kEngineChannels = 2;
 
 struct EngineFormat {
   uint32_t sample_rate = 0;
   /** The largest block one `Graph::process` call takes; bigger ones are cut. */
   uint32_t max_frames = 0;
+  /** The channels the graph runs on, and the speakers they are. */
+  SpeakerLayout layout{};
+  /**
+   * On an output taken apart into its speakers, that what plays reaches more
+   * than the front pair (`surround_sound.h`). Stereo there is stereo to the
+   * Room too, which spreads it if asked, instead of 5.1 with four silent
+   * speakers.
+   */
+  bool surround_playing = false;
 };
 
 /** What one reload found, for the log and for whether to tap at all. */
@@ -131,7 +138,9 @@ class Engine {
   void release_all() noexcept;
 
   /**
-   * Audio thread. In place over `kEngineChannels` planar buffers. `frames`
+   * Audio thread. In place over the planar buffers of the last format's
+   * layout, which only changes with the audio thread stopped and the graphs
+   * let go (`release_all`). `frames`
    * may be larger than the graph's block; it is processed in pieces.
    * No allocation, lock, system call or throw.
    */
@@ -164,8 +173,8 @@ class Engine {
  private:
   bool follow_programme() noexcept;
   fluideq_engine::SourceAnalysis read_source();
-  /** A fresh window of music for a level to be judged on, at this rate. */
-  void open_level(uint32_t sample_rate);
+  /** A fresh window of music for a level to be judged on, in this format. */
+  void open_level(const EngineFormat& format);
   void publish(std::unique_ptr<fluideq_engine::Graph> graph);
   void reclaim() noexcept;
 
@@ -198,6 +207,10 @@ class Engine {
   std::wstring leveling_endpoint_;
   /** The published graphs' block size, read by the audio thread to cut. */
   std::atomic<uint32_t> chunk_frames_{0};
+  /** And how many channels they run on. */
+  std::atomic<uint32_t> channels_{0};
+  /** The layout the window of music below was opened for. */
+  SpeakerLayout level_layout_;
   /**
    * Each graph's level, as the effect decides it. Outlives every graph: a
    * graph reads its level from this object's mailbox on the audio thread,

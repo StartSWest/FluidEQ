@@ -30,28 +30,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "engine.h"
 #include "graph_test_support.h"
 #include "posix_path.h"
+#include "test_configuration.h"
 
 using fluideq_engine_test::report;
+using fluideq_mac_test::Configuration;
 
 namespace {
-
-struct Configuration {
-  std::filesystem::path root;
-  Configuration() {
-    std::string pattern =
-        (std::filesystem::temp_directory_path() / "fluideq-mac-level-XXXXXX")
-            .string();
-    const char* made = ::mkdtemp(pattern.data());
-    if (made == nullptr) throw std::runtime_error("could not create test config");
-    root = made;
-  }
-  ~Configuration() { std::filesystem::remove_all(root); }
-  void write(const std::string& name, const std::string& text) const {
-    std::ofstream file(root / name);
-    file << text;
-    if (!file) throw std::runtime_error("could not write test config");
-  }
-};
 
 const fluideq_engine::Endpoint kOutput{
     L"{AAAAAAAA-1111-2222-3333-444455556666}", L"A"};

@@ -7,14 +7,24 @@ SPDX-License-Identifier: GPL-3.0-or-later
 /**
  * Every other process's sound, through the engine, to the output.
  *
- * A Core Audio process tap (macOS 14.2 and later) takes a stereo mixdown of
- * what every process plays — every process but this one, or the engine would
- * hear itself and feed back — and, muted-when-tapped, silences the originals
- * for as long as somebody is reading the tap. A private aggregate device puts
+ * A Core Audio process tap (macOS 14.2 and later) takes what every process
+ * plays — every process but this one, or the engine would hear itself and
+ * feed back — and, muted-when-tapped, silences the originals for as long as
+ * somebody is reading the tap. A private aggregate device puts
  * that tap in as input and the real output as output, so one I/O cycle reads
  * the sound, runs the graph, and plays the result. An output that has inputs
  * of its own, as an audio interface does, brings them along, ahead of the
  * tap: `tap_input.h` tells the two apart.
+ *
+ * There are two taps, and which one is the output's doing. A stereo mix of
+ * everything, wherever it was going, is what two channels need: every output
+ * of two, and every Bluetooth one, where a tap of the output's own stream
+ * crackles (measured on AirPods by another app). An output macOS has set up
+ * with more speakers than two (`output_speakers.h`) is tapped at the stream
+ * that has them, whose format the tap then has: a film's centre and surrounds
+ * arrive each in its own channel. That tap hears what is sent to this output
+ * alone, so an app playing to another by its own choice stays there, as on
+ * Windows. Where it cannot be had, the stereo mix is taken as before.
  *
  * Both objects belong to this process: if it exits, however it exits, macOS
  * removes them and the sound goes straight to the speakers again. That is the
@@ -37,11 +47,16 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 #include <CoreAudio/CoreAudio.h>
 
+#include <array>
 #include <atomic>
 #include <cstdint>
 #include <functional>
 #include <string>
 #include <vector>
+
+#include "output_speakers.h"
+#include "speaker_layout.h"
+#include "surround_sound.h"
 
 namespace fluideq_mac {
 
@@ -50,19 +65,22 @@ class Engine;
 class SystemTap {
  public:
   /**
-   * `first_sound` runs on the I/O thread, once per `start`, when sound — not
-   * merely a block — first comes through the tap. It may only wake somebody.
+   * `news` runs on the I/O thread: once per `start`, when sound — not merely
+   * a block — first comes through the tap, and whenever what plays turns from
+   * stereo to surround or back. It may only wake somebody.
    */
-  SystemTap(Engine& engine, std::function<void()> first_sound);
+  SystemTap(Engine& engine, std::function<void()> news);
   ~SystemTap();
   SystemTap(const SystemTap&) = delete;
   SystemTap& operator=(const SystemTap&) = delete;
 
   /**
    * Control thread. The tap and the engine's device for `output`, made and
-   * ready, with no audio running yet: `resume` starts it.
+   * ready, with no audio running yet: `resume` starts it. `speakers` is how
+   * the output is set up; `layout` says afterwards what was had of it.
    */
-  bool start(AudioObjectID output, std::string& error);
+  bool start(AudioObjectID output, const OutputSpeakers& speakers,
+             std::string& error);
 
   /**
    * Control thread. Everything else's sound, processed, to the output — or
@@ -85,6 +103,17 @@ class SystemTap {
   AudioObjectID output() const noexcept { return output_; }
   /** The aggregate device's clock, in Hz, once started. */
   double sample_rate() const noexcept;
+  /** The channels the engine is given, which its graphs are built for. */
+  const SpeakerLayout& layout() const noexcept { return layout_; }
+  /** For the log, on an output with more speakers than two: how it is had. */
+  const std::string& note() const noexcept { return note_; }
+  /**
+   * The channels of each stream the engine's device takes in, in order: the
+   * output's own inputs, then the tap. For the log.
+   */
+  std::string inputs() const;
+  /** What plays now reaches a speaker past the front pair. Any thread. */
+  bool surround_playing() const noexcept { return surround_.playing(); }
 
   /**
    * Sound has come through the tap since it started: a sample above -90 dBFS
@@ -104,11 +133,17 @@ class SystemTap {
                           AudioBufferList* output,
                           const AudioTimeStamp* output_time, void* context);
 
+  /** The tap and the device it is read through, for one way of tapping. */
+  bool open(AudioObjectID output, const SpeakerLayout& layout, long stream,
+            std::string& error);
+  /** Both gone, whichever of them there was. */
+  void close() noexcept;
+
   /** The I/O thread. No allocation, lock, system call or throw. */
   void render(const AudioBufferList* input, AudioBufferList* output) noexcept;
 
   Engine& engine_;
-  std::function<void()> first_sound_;
+  std::function<void()> news_;
   std::atomic<bool> carried_{false};
   AudioObjectID tap_ = kAudioObjectUnknown;
   /** The tap's share of the device's input channels (`tap_input.h`). */
@@ -117,9 +152,17 @@ class SystemTap {
   AudioDeviceIOProcID proc_ = nullptr;
   bool playing_ = false;
   AudioObjectID output_ = kAudioObjectUnknown;
-  /** Planar scratch, sized at start to the largest buffer the device uses. */
-  std::vector<float> left_;
-  std::vector<float> right_;
+  SpeakerLayout layout_;
+  std::string note_;
+  /** Where in the output the tapped stream begins (`tap_output.h`). */
+  uint32_t first_channel_ = 0;
+  SurroundSound surround_;
+  /**
+   * A row a channel (`SpeakerLayout`), the engine's first, sized at start to
+   * the largest buffer the device uses.
+   */
+  std::vector<float> scratch_;
+  std::array<float*, kMostChannels> planar_{};
   uint32_t capacity_ = 0;
 };
 

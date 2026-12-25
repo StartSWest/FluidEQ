@@ -82,7 +82,7 @@ const mac = {
   'help.queue.actions.mac':
     'Play, Shuffle, Add to up next, Show in Finder, and the record’s menu: Favourites, playlists, Edit tags and more.',
   'help.room.tip.mac':
-    'Games and films only send their surround channels to an output macOS believes has that many speakers: when the driver takes it, the output panel offers one press to 7.1.',
+    'On a Mac, films and games send their surround channels only to an output set up with that many speakers: open Audio MIDI Setup, choose the output and press Configure Speakers. Headphones, AirPods and the Mac’s own speakers are stereo, which the Room plays in front of you or spreads around you.',
   'help.share.mix.mac':
     'This Mac’s volume, and a level for each computer you hear.',
   'help.share.steps.mac':

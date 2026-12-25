@@ -61,9 +61,9 @@ const RoomOutputNotice = ({
   const [phase, setPhase] = useState<TPhase>('idle');
   const [dismissedId, setDismissedId] = useState('');
   const deviceId = device?.id;
-  // Never where the engine is part of the app (macOS): its tap hands it a
-  // stereo mix whatever the output is set to, so 7.1 there would give the Room
-  // nothing, and an output's format is Windows' to set from here.
+  // Never where the engine is part of the app (macOS): what an output has is
+  // set in Audio MIDI Setup there, speaker by speaker, which is no press of
+  // ours. Set up as 5.1 or 7.1, the engine takes its channels as they are.
   const isStereoRoom =
     !isFluidEngineBuiltIn(windowCapabilities()) &&
     engine === 'fluid' &&

@@ -41,6 +41,20 @@ AudioObjectPropertyAddress global_address(AudioObjectPropertySelector what) {
   return out;
 }
 
+/**
+ * What changes under a running tap on the output it plays to: its clock, the
+ * channels its streams have, and which speakers they are. The last two are
+ * Audio MIDI Setup's Format and Configure Speakers.
+ */
+constexpr AudioObjectPropertyAddress kFollowed[] = {
+    {kAudioDevicePropertyNominalSampleRate, kAudioObjectPropertyScopeGlobal,
+     kAudioObjectPropertyElementMain},
+    {kAudioDevicePropertyStreamConfiguration, kAudioObjectPropertyScopeOutput,
+     kAudioObjectPropertyElementMain},
+    {kAudioDevicePropertyPreferredChannelLayout,
+     kAudioObjectPropertyScopeOutput, kAudioObjectPropertyElementMain},
+};
+
 /** One line to the app's log, which reads this process's stderr. */
 void say(const std::string& line) {
   std::fprintf(stderr, "FluidEQ-Engine: %s\n", line.c_str());
@@ -118,17 +132,17 @@ void Controller::listen_to(AudioObjectID device) noexcept {
   if (device == listened_device_) {
     return;
   }
-  AudioObjectPropertyAddress rate =
-      global_address(kAudioDevicePropertyNominalSampleRate);
-  if (listened_device_ != kAudioObjectUnknown) {
-    AudioObjectRemovePropertyListener(listened_device_, &rate,
-                                      &Controller::property_changed, this);
+  for (const AudioObjectPropertyAddress& followed : kFollowed) {
+    if (listened_device_ != kAudioObjectUnknown) {
+      AudioObjectRemovePropertyListener(listened_device_, &followed,
+                                        &Controller::property_changed, this);
+    }
+    if (device != kAudioObjectUnknown) {
+      AudioObjectAddPropertyListener(device, &followed,
+                                     &Controller::property_changed, this);
+    }
   }
   listened_device_ = device;
-  if (device != kAudioObjectUnknown) {
-    AudioObjectAddPropertyListener(device, &rate,
-                                   &Controller::property_changed, this);
-  }
 }
 
 bool Controller::others_playing() {
@@ -182,6 +196,7 @@ void Controller::stop_tap(const std::string& why) noexcept {
   }
   engine_.release_all();
   tap_device_rate_ = 0;
+  tap_speakers_ = OutputSpeakers{};
   graph_rate_ = 0;
   say(why);
 }
@@ -208,8 +223,10 @@ void Controller::follow() {
     let_go("the output would not say its sample rate");
     return;
   }
+  const OutputSpeakers speakers = output_speakers(device);
   if (tap_.running() &&
-      (tap_.output() != device || tap_device_rate_ != device_rate)) {
+      (tap_.output() != device || tap_device_rate_ != device_rate ||
+       !(tap_speakers_ == speakers))) {
     stop_tap("the output changed; following it");
   }
 
@@ -224,10 +241,13 @@ void Controller::follow() {
                                           fluideq_engine::wide_path(name)};
   const uint32_t rate = tap_.running() ? graph_rate_ : device_rate;
   rate_ = rate;
+  layout_ = tap_.running() ? tap_.layout() : speakers.layout;
 
   ReloadResult result;
   try {
-    result = engine_.reload(endpoint, EngineFormat{rate, kBlockFrames});
+    result = engine_.reload(
+        endpoint, EngineFormat{rate, kBlockFrames, layout_,
+                               tap_.running() && tap_.surround_playing()});
     reload_failed_ = false;
   } catch (const std::exception& error) {
     say(std::string("the configuration could not be applied: ") +
@@ -277,7 +297,7 @@ void Controller::follow() {
   }
   if (!tap_.running()) {
     std::string error;
-    if (!tap_.start(device, error)) {
+    if (!tap_.start(device, speakers, error)) {
       // Freed so the next wake builds again and tries again: nothing here
       // waits on a clock to retry, and the next change to the EQ is a wake.
       engine_.release_all();
@@ -286,18 +306,33 @@ void Controller::follow() {
       return;
     }
     tap_device_rate_ = device_rate;
+    tap_speakers_ = speakers;
     graph_rate_ = device_rate;
+    if (!tap_.note().empty()) {
+      say(name + " is set up as " + layout_word(speakers.layout) + " in " +
+          std::to_string(speakers.layout.width) + " channels: " + tap_.note());
+    }
+    say("the engine's device takes in streams of " + tap_.inputs() +
+        " channels, the last of them the tap");
     const uint32_t running_rate = rounded_rate(tap_.sample_rate());
-    if (running_rate != 0 && running_rate != device_rate) {
+    if ((running_rate != 0 && running_rate != device_rate) ||
+        !(tap_.layout() == layout_)) {
       // The engine's device runs on another clock than its output reported,
-      // and the graph is rebuilt for the clock actually in use — before any
-      // audio runs, since the device is made paused.
-      graph_rate_ = running_rate;
-      rate_ = running_rate;
+      // or its speakers could not be had, and the graph is rebuilt for what
+      // is actually in use — before any audio runs, since the device is made
+      // paused. One built for more channels than there will be is let go
+      // first: nothing may run it then.
+      graph_rate_ = running_rate != 0 ? running_rate : device_rate;
+      rate_ = graph_rate_;
+      if (!(tap_.layout() == layout_)) {
+        engine_.release_all();
+        layout_ = tap_.layout();
+      }
       try {
-        engine_.reload(endpoint, EngineFormat{running_rate, kBlockFrames});
+        engine_.reload(endpoint,
+                       EngineFormat{graph_rate_, kBlockFrames, layout_});
       } catch (...) {
-        say("the configuration could not be rebuilt for the device's clock");
+        say("the configuration could not be rebuilt for the engine's device");
       }
     }
     // While no audio thread reads the meters: which output the frames are
@@ -351,7 +386,7 @@ void Controller::report(bool locked, const std::string& reason) noexcept {
     if (reload_failed_) {
       status.problems.push_back("reload-failed");
     }
-    status.channels = kEngineChannels;
+    status.channels = layout_.channels;
     status.room = facts.room;
     status.rate = rate_;
     if (status.processing) {

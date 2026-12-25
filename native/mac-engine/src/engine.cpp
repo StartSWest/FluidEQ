@@ -22,6 +22,40 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 namespace fluideq_mac {
 
+namespace {
+
+/** The rack's "every channel" switch on the wire: the last value but two. */
+constexpr size_t kEveryChannel = FEQ_CHAIN_PARAM_LEAD - 3;
+
+/**
+ * Stereo on an output with more speakers: the rack runs on the front pair,
+ * so its Room takes two channels for what they are — a front stage, or
+ * spread round the room if that is asked — and the silent speakers pass by
+ * it. The Room holds that switch on by itself, which is right for 5.1 and
+ * leaves stereo with nothing to spread, so only a rack with the Room on is
+ * touched: any other sounds the same either way. True when it was.
+ */
+bool keep_to_the_front(fluideq_engine::Chain& chain) {
+  FeqChainSettings asked{};
+  if (chain.dsp_values.size() <= kEveryChannel ||
+      !fluideq_engine::decode_dsp_chain(chain.dsp_values, &asked) ||
+      asked.room.enabled == 0 || asked.surround_all_channels == 0) {
+    return false;
+  }
+  const double before = chain.dsp_values[kEveryChannel];
+  chain.dsp_values[kEveryChannel] = 0.0;
+  // Read back rather than trusted: a value added to the wire moves this one,
+  // and another switched off in its place would be heard and never explained.
+  if (!fluideq_engine::decode_dsp_chain(chain.dsp_values, &asked) ||
+      asked.surround_all_channels != 0) {
+    chain.dsp_values[kEveryChannel] = before;
+    return false;
+  }
+  return true;
+}
+
+}  // namespace
+
 Engine::Engine(std::wstring config_dir, fluideq_engine::AnalysisLink* analysis,
                std::string voice_runtime)
     : config_dir_(std::move(config_dir)),
@@ -49,12 +83,14 @@ void Engine::settle_level() noexcept {
   }
 }
 
-void Engine::open_level(uint32_t sample_rate) {
+void Engine::open_level(const EngineFormat& format) {
   level_.owed_level_.reset();
   level_.others_from_ = UINT64_MAX;
   level_.looks_missed_ = 0;
-  level_.sample_rate_ = sample_rate;
-  level_.channels_ = kEngineChannels;
+  level_.sample_rate_ = format.sample_rate;
+  level_.channels_ = format.layout.channels;
+  level_.channel_mask_ = format.layout.mask;
+  level_layout_ = format.layout;
   // Says so itself, and leaves every edit's level found the old way, if the
   // window cannot be had.
   level_.open_level_prediction();
@@ -121,10 +157,11 @@ ReloadResult Engine::reload(const fluideq_engine::Endpoint& endpoint,
     leveling_endpoint_ = endpoint.guid;
     level_.leveling_ = leveling_;
   }
-  // The music a level is judged on is one output's, at one rate: another of
-  // either starts a fresh window, as a new lock does on Windows.
-  if (another_output || level_.sample_rate_ != format.sample_rate) {
-    open_level(format.sample_rate);
+  // The music a level is judged on is one output's, in one format: another
+  // of either starts a fresh window, as a new lock does on Windows.
+  if (another_output || level_.sample_rate_ != format.sample_rate ||
+      !(level_layout_ == format.layout)) {
+    open_level(format);
   }
   // Before the comparison and outside the signature: a new song is a change
   // worth reading on every wake, and never one worth a new chain.
@@ -156,8 +193,10 @@ ReloadResult Engine::reload(const fluideq_engine::Endpoint& endpoint,
         seen.push_back('\0');
         return text;
       };
-  const fluideq_engine::Chain chain =
+  fluideq_engine::Chain chain =
       fluideq_engine::resolve_chain(config_dir_, endpoint, provider);
+  const bool front_only = format.layout.surround() &&
+                          !format.surround_playing && keep_to_the_front(chain);
   // The room's head, beside the rack file, read through the same provider so
   // a new head is a change like any other file. No file is no head, which the
   // rack reports as a room it cannot build. Main writes a head per output:
@@ -202,6 +241,10 @@ ReloadResult Engine::reload(const fluideq_engine::Endpoint& endpoint,
   next += '|';
   next += std::to_string(format.max_frames);
   next += '|';
+  next += std::to_string(format.layout.channels);
+  next += '|';
+  next += std::to_string(format.layout.mask);
+  next += front_only ? "|front|" : "|";
   next += source.identity;
 
   if (have_signature_ && next == signature_) {
@@ -213,9 +256,9 @@ ReloadResult Engine::reload(const fluideq_engine::Endpoint& endpoint,
     return result;
   }
 
-  // No channel mask: the tap is a stereo mixdown, which is what a plain
-  // two-channel format means to the rack — the front pair, and no subwoofer
-  // feed for the exciter to leave alone.
+  // A stereo mix has no channel mask, which is what a plain two-channel
+  // format means to the rack: the front pair, and no subwoofer feed for the
+  // exciter to leave alone. An output's own speakers name theirs.
   //
   // The graph published last hands its rack on where nothing the rack is
   // built from has changed, so an EQ drag over a Room preset neither rebuilds
@@ -223,8 +266,8 @@ ReloadResult Engine::reload(const fluideq_engine::Endpoint& endpoint,
   const fluideq_engine::Graph* const rack_from =
       rack_source_head_ == head_generation_ ? rack_source_ : nullptr;
   auto graph = std::make_unique<fluideq_engine::Graph>(
-      chain, format.sample_rate, kEngineChannels, format.max_frames,
-      leveling_ ? leveling_->memory() : nullptr, 0,
+      chain, format.sample_rate, format.layout.channels, format.max_frames,
+      leveling_ ? leveling_->memory() : nullptr, format.layout.mask,
       head_ ? &*head_ : nullptr, false, rack_from, &source);
   const bool rack_kept =
       rack_from != nullptr && graph->rack_is_shared_with(*rack_from);
@@ -236,7 +279,7 @@ ReloadResult Engine::reload(const fluideq_engine::Endpoint& endpoint,
         before.source != after.source || before.epoch != after.epoch) {
       // Another source gets a fresh window; the graphs still playing keep
       // the old one alive until they are retired.
-      open_level(format.sample_rate);
+      open_level(format);
     }
   }
   graph->request_state_transfer();
@@ -306,6 +349,7 @@ ReloadResult Engine::reload(const fluideq_engine::Endpoint& endpoint,
   // The music as it reaches the EQ and as it arrives, kept for the level of
   // the edit after this one; a graph keeps its window alive until retired.
   graph->own_history(level_.history_, level_.raw_history_);
+  channels_.store(format.layout.channels, std::memory_order_relaxed);
   chunk_frames_.store(format.max_frames, std::memory_order_relaxed);
   publish(std::move(graph));
   level_.owe_level(chain, level_owed);
@@ -363,6 +407,7 @@ void Engine::release_all() noexcept {
   matched_ = false;
   facts_ = GraphFacts{};
   chunk_frames_.store(0, std::memory_order_relaxed);
+  channels_.store(0, std::memory_order_relaxed);
   // No graph is left to send a level to, and the next one starts as a new
   // lock does on Windows: a fresh window at the next `reload`. What the
   // output remembers of its chains and songs is kept (`leveling_board.h`).
@@ -380,10 +425,11 @@ void Engine::process(float* const* planar, uint32_t frames) noexcept {
     graph->report_meter_activity(chunk > 0 && !graph->is_passthrough());
   }
   if (graph != nullptr && chunk > 0 && !graph->is_passthrough()) {
-    float* pieces[kEngineChannels];
+    const uint32_t channels = channels_.load(std::memory_order_relaxed);
+    float* pieces[FEQ_CHAIN_MAX_CHANNELS];
     for (uint32_t done = 0; done < frames;) {
       const uint32_t now = std::min(chunk, frames - done);
-      for (uint32_t channel = 0; channel < kEngineChannels; ++channel) {
+      for (uint32_t channel = 0; channel < channels; ++channel) {
         pieces[channel] = planar[channel] + done;
       }
       graph->process(pieces, now);

@@ -77,7 +77,7 @@ const mac: Record<keyof typeof en, string> = {
   'help.queue.actions.mac':
     'Reproduzir, Aleatório, Adicionar à fila, Mostrar no Finder e o menu do álbum: Favoritos, playlists, Editar tags e mais.',
   'help.room.tip.mac':
-    'Jogos e filmes só enviam os canais surround para uma saída que o macOS acredita ter esse número de alto-falantes: quando o driver aceita, o painel de saída oferece um toque para 7.1.',
+    'Em um Mac, filmes e jogos só enviam os canais surround para uma saída configurada com esse número de alto-falantes: abra Configuração de Áudio e MIDI, escolha a saída e clique em Configurar Alto-falantes. Fones, AirPods e os alto-falantes do Mac são estéreo, que a Sala toca à sua frente ou espalha ao seu redor.',
   'help.share.mix.mac':
     'O volume deste Mac e um nível para cada computador que você ouve.',
   'help.share.steps.mac':
