@@ -135,18 +135,6 @@ export default function ThemeShowPanel() {
           </button>
         </div>
       )}
-      {left !== undefined && !show.playing && (
-        <div className="theme-show-note">
-          <p>{t('themeShow.back.note')}</p>
-          <button
-            type="button"
-            className="button small subtle"
-            onClick={putWindowBack}
-          >
-            {t('themeShow.back')}
-          </button>
-        </div>
-      )}
       {isReady && (
         <ThemeShowSettings
           every={show.every}
@@ -188,6 +176,21 @@ export default function ThemeShowPanel() {
               {t('themeShow.add')}
             </button>
           )}
+        </div>
+      )}
+      {/* Last, under everything: it comes with the first theme pressed in the
+          list, and above the list it pushed the rows down from under the
+          pointer that had just pressed one. */}
+      {left !== undefined && !show.playing && (
+        <div className="theme-show-note is-last">
+          <p>{t('themeShow.back.note')}</p>
+          <button
+            type="button"
+            className="button small subtle"
+            onClick={putWindowBack}
+          >
+            {t('themeShow.back')}
+          </button>
         </div>
       )}
     </div>

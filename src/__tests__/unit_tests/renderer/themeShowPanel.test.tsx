@@ -15,6 +15,7 @@ import ThemeShowAdd from 'renderer/themeShow/ThemeShowAdd';
 import ThemeShowKey from 'renderer/themeShow/ThemeShowKey';
 import ThemeShowPanel from 'renderer/themeShow/ThemeShowPanel';
 import { showLeftText, showTimeText } from 'renderer/themeShow/themeShowWords';
+import * as before from 'renderer/themeShow/windowBefore';
 import { I18nProvider } from 'renderer/utils/I18nContext';
 
 /** What the show looks like to its owner: its key, its panel, its button. */
@@ -166,6 +167,26 @@ describe('the panel', () => {
       screen.getByRole('button', { name: /^The synthwave/ }),
     ).toBeDisabled();
     jump.mockRestore();
+  });
+
+  it('offers the window back under the list, never over it', async () => {
+    // Over it, the offer pushed the rows down as the first one was pressed,
+    // and left another theme under the pointer.
+    const kept = jest
+      .spyOn(before, 'useWindowBefore')
+      .mockReturnValue({} as before.IWindowBefore);
+    await show(<ThemeShowPanel />);
+    ['cathedral', 'jade'].forEach(add);
+    const back = screen.getByRole('button', { name: 'Put mine back' });
+    const placeFrom = (element: Element) =>
+      element.compareDocumentPosition(back);
+    expect(placeFrom(screen.getByRole('list'))).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    expect(placeFrom(screen.getByRole('button', { name: 'Add themes' }))).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    kept.mockRestore();
   });
 
   it('keeps a theme that needs Plus, marked, and offers Plus', async () => {
