@@ -8,23 +8,40 @@ const probe = require('./probe.cjs');
 // A larger but still quiet probe provides headroom over unrelated video/music
 // in the explicit volume sweep. The original no-feedback check is unchanged.
 const probeAmplitude = volumePath ? 0.01 : 0.002;
-const permission = spawnSync(enginePath, ['--audio-permission'], {
-  encoding: 'utf8',
-});
-assert.equal(permission.status, 0, permission.stderr);
+const ask = (executable, question) => {
+  const answer = spawnSync(executable, [question], { encoding: 'utf8' });
+  assert.equal(answer.status, 0, answer.stderr);
+  return answer.stdout.trim();
+};
+const skip = (reason) => {
+  console.log(`SKIP: ${reason}`);
+  process.exit(77);
+};
 // A headless runner cannot answer a first-use permission prompt. The app's
 // permission flow is verified interactively; this regression requires a grant.
-if (permission.stdout.trim() !== 'granted') {
-  console.log(
-    'SKIP: System Audio Recording permission is not granted to this test launcher',
+if (ask(enginePath, '--audio-permission') !== 'granted') {
+  skip(
+    'System Audio Recording permission is not granted to this test launcher',
   );
-  process.exit(77);
 }
-const outputs = spawnSync(enginePath, ['--list-outputs'], { encoding: 'utf8' });
-assert.equal(outputs.status, 0, outputs.stderr);
-if (!JSON.parse(outputs.stdout).some((device) => device.isDefault)) {
-  console.log('SKIP: no default Core Audio output');
-  process.exit(77);
+// The engine's word counts the screen's list as well, and with that one alone
+// macOS still asked. GitHub's Mac allows its agent the screen and not the
+// sound: the question stood on a screen with nobody at it, Core Audio held the
+// helper's capture behind it, gave up after 90 seconds and never sent a frame,
+// and this test waited for the first one until the run was cancelled (nine runs
+// of nine, 2026-10 to 2026-12). Where somebody can answer, it still runs.
+const sound = ask(sourcePath, '--sound-permission');
+if (sound === 'denied') {
+  skip('macOS was told not to let this test launcher record the sound');
+}
+if (sound !== 'granted' && process.env.CI) {
+  skip(
+    'macOS would ask whether this test launcher may record the sound, and nobody can answer on a CI machine',
+  );
+}
+const outputs = JSON.parse(ask(enginePath, '--list-outputs'));
+if (!outputs.some((device) => device.isDefault)) {
+  skip('no default Core Audio output');
 }
 
 const children = [];

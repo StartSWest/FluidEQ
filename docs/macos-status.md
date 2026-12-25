@@ -1069,10 +1069,6 @@ Issue 111: no sound through FluidEQ on a Universal Audio Apollo Twin, on
   two-input interface and what the report describes; Apple's header states
   the order of the sub-devices only. Print the engine's device's input
   streams once on such an output and write here what they were.
-- Why `mac-share-audio` never ends on GitHub's Mac. It does not skip itself
-  there, and the run is cancelled before it says where it waits: in its first
-  questions to the engine, or for sound that never comes. Until it ends, the
-  app's own tests after it never run.
 - The engine's device still opens the interface's inputs, though nothing
   reads them: see whether macOS shows the microphone's dot while it plays,
   and if so switch those streams off for the callback
@@ -1083,3 +1079,35 @@ Issue 111: no sound through FluidEQ on a Universal Audio Apollo Twin, on
 - A Mac's bug report carries no outputs and no engine statuses
   (`gatherEngineReport` answers only on Windows), so this one's cause had to
   be read out of the status file by the person who reported it.
+
+## GitHub's Mac check never ended — 2026-12-25
+
+- **Why.** `mac-share-audio` waited on macOS's own question, "Would Like Access
+  To Record Your System Audio", which stood on GitHub's Mac with nobody to
+  answer it. That image allows its agent the microphone and the screen, not
+  the sound. The engine's `--audio-permission` says `granted` for the screen
+  alone, so the test did not skip itself. Watched on macOS 15.8.3 (run
+  51807569381): Core Audio's service held the helper inside
+  `AudioDeviceCreateIOProcID` while it asked, gave up after 90 seconds,
+  answered that the capture had started, and never sent a frame. The test waits
+  for the first one.
+- **The permission is given to GitHub's Mac before the tests**, by the workflow,
+  in the list of a machine that is thrown away after the job. It has to come
+  first: with a question already up, Core Audio keeps later captures waiting
+  behind it even once the permission is there.
+- **The test asks about the sound alone** (`fluideq-mac-share-source
+  --sound-permission`, `sound_permission()`) and skips itself with its reason
+  where macOS was told no, or would ask on a CI machine. On a Mac with somebody
+  at it, it runs as it did.
+- **Two jobs.** The native tests take 38 minutes there and the app's own about
+  an hour on GitHub's Windows machine: more than the 90 minutes of one job.
+  `engine` and `app` run side by side. A job GitHub had no Mac for ends with no
+  step run; `gh run rerun --failed` asks again and keeps the other.
+
+### Open
+
+- Whether FluidEQ itself reads that permission wrong. With the screen allowed
+  and the sound refused, `audio_permission()` still says `granted`: the window's
+  notice stays away, and the engine opens its tap and silences the Mac for a
+  sound macOS may never give it. Seen here only with the sound not asked yet;
+  the refusal has to be tried on a Mac.
