@@ -7,13 +7,13 @@ import webpack from 'webpack';
 import HtmlWebpackPlugin from 'html-webpack-plugin';
 import MiniCssExtractPlugin from 'mini-css-extract-plugin';
 import { BundleAnalyzerPlugin } from 'webpack-bundle-analyzer';
-import CssMinimizerPlugin from 'css-minimizer-webpack-plugin';
 import { merge } from 'webpack-merge';
 import TerserPlugin from 'terser-webpack-plugin';
 import baseConfig from './webpack.config.base';
 import webpackPaths from './webpack.paths';
 import { dspWorkletConfig } from './webpack.dspWorklet';
 import PageStylesPlugin from './webpack.pageStyles';
+import styleMinimizer from './webpack.styleMinimizer';
 import checkNodeEnv from '../scripts/check-node-env';
 import deleteSourceMaps from '../scripts/delete-source-maps';
 import PUBLIC_ENV_DEFAULTS from './public-env';
@@ -28,18 +28,6 @@ const devtoolsConfig =
         devtool: 'source-map',
       }
     : {};
-
-/** Runs in a minifier's own thread, so it uses nothing from around it. */
-const inLatinLetters = async (
-  input: Record<string, string | Buffer>,
-): Promise<{ code: string }> => ({
-  code: Object.values(input)
-    .join('')
-    .replace(
-      /[^\u{0}-\u{ff}]/gu,
-      (letter) => `\\${letter.codePointAt(0)?.toString(16)} `,
-    ),
-});
 
 const WIDE_SCRIPT_LOCALES = /^locale-(?:hi|ja|ko|ru|zh|zh-Hant)\.js$/;
 
@@ -185,15 +173,8 @@ const configuration: webpack.Configuration = {
       // Except the languages whose own letters are the ones past Latin-1:
       // escaped, six letters stand for each, and two bytes would become six.
       new TerserPlugin({ parallel: true, include: WIDE_SCRIPT_LOCALES }),
-      // The styles the same way: a star and a dot had 2.5 million letters kept
-      // as 5 MB. Written as an escape, which a rule reads as the letter.
-      // One kind of options for each of the two: left out, the plugin's types
-      // take the pair for a single minifier.
-      new CssMinimizerPlugin<
-        [Record<string, unknown>, Record<string, unknown>]
-      >({
-        minify: [CssMinimizerPlugin.cssnanoMinify, inLatinLetters],
-      }),
+      // The styles the same way.
+      styleMinimizer(),
     ],
   },
 
