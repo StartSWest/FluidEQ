@@ -27,7 +27,8 @@ import {
   graphEqState,
   type IGraphEqPlot,
 } from './graphEqState';
-import useWidthInHand, { type IWidthInHand } from './useWidthInHand';
+import useWidthInHand, { type IWidthPlaces } from './useWidthInHand';
+import type { IWidthHold } from './widthHold';
 import '../styles/GraphEqDevice.scss';
 
 interface IGraphEqDevice {
@@ -39,14 +40,16 @@ interface IGraphEqDevice {
   reach: CSSProperties | undefined;
   /** What the band in hand's node covers, from the band's own place. */
   node: ILabelBox | undefined;
-  /** The grips at that node's sides, where the theme draws a width. */
-  width: IWidthInHand | undefined;
+  /** The grips at that node's sides, the theme's or FluidEQ's own. */
+  width: IWidthHold | undefined;
 }
 
 const AT_REST = 'node';
 const IN_HAND = 'node.picked';
 /** One grip's own box round its place, for a theme whose node has them. */
 const GRIP = 'node.width';
+/** The graph's own nodes, with FluidEQ's own grips at their sides. */
+const OWN_PLACES: IWidthPlaces = {};
 
 /**
  * A node's hold never reaches much past half way to the next band's: with
@@ -107,7 +110,17 @@ const useGraphEqDevice = (
   const { plotLeft, plotWidth, plotHeight } = plot;
   const [places, setPlaces] =
     useState<Readonly<Record<string, IDevicePlace>>>();
-  const bandWidth = useWidthInHand(points, places?.[GRIP], plot);
+  // A theme that draws the nodes has the grips where it draws them too, and
+  // none where it does not (Ivan, 2026-12-24: "that was only for some theme,
+  // not all of them"). The window with no theme and Blued Steel, whose nodes
+  // are the graph's own, have FluidEQ's.
+  const grip = places?.[GRIP];
+  const themePlaces = useMemo(() => grip && { grip }, [grip]);
+  const bandWidth = useWidthInHand(
+    points,
+    isWorn ? themePlaces : OWN_PLACES,
+    plot,
+  );
   const state = useMemo(
     () =>
       isWorn

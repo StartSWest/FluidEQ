@@ -15,7 +15,9 @@ import { DeviceDeskProvider } from 'renderer/device/deviceStage';
 import DspEqDevice from 'renderer/dsp/DspEqDevice';
 import BandWidthGrips from 'renderer/graph/BandWidthGrips';
 import type { IEditableChartPoint } from 'renderer/graph/ChartController';
-import useWidthInHand from 'renderer/graph/useWidthInHand';
+import useWidthInHand, {
+  type IWidthPlaces,
+} from 'renderer/graph/useWidthInHand';
 
 /** What Blueprint says of its grips. */
 const GRIP: IDevicePlace = {
@@ -58,12 +60,12 @@ const PLOT = {
 };
 
 const mainGraph = ({
-  place = GRIP,
+  places = { grip: GRIP },
   factor = 1,
   neighbour,
   ...over
 }: Partial<IEditableChartPoint> & {
-  place?: IDevicePlace | null;
+  places?: IWidthPlaces | null;
   factor?: number;
   /** Another band, at this many hertz and on the same level. */
   neighbour?: number;
@@ -114,7 +116,7 @@ const mainGraph = ({
       onCommit: jest.fn(),
     };
     const points = neighbour === undefined ? [point] : [point, beside];
-    const width = useWidthInHand(points, place ?? undefined, PLOT);
+    const width = useWidthInHand(points, places ?? undefined, PLOT);
     return (
       <svg>
         <g
@@ -204,6 +206,8 @@ describe('the two grips of a band on the main graph', () => {
     const slider = screen.getByRole('slider', { name: 'Quality (Q)' });
     expect(slider).toHaveAttribute('tabindex', '0');
     expect(slider).toHaveAttribute('aria-valuenow', '1.41');
+    // A theme may draw no figure: there the tooltip names it.
+    expect(slider).toHaveAttribute('data-tooltip', 'Quality (Q)');
     expect(fireEvent.keyDown(slider, { key: 'ArrowRight' })).toBe(false);
     fireEvent.keyDown(slider, { key: 'ArrowDown', shiftKey: true });
     expect(asked).toEqual([1.51, 1.5]);
@@ -294,9 +298,20 @@ describe('the two grips of a band on the main graph', () => {
     });
   });
 
-  it('are not there for a theme that draws none', () => {
-    mainGraph({ place: null });
-    expect(screen.queryByRole('slider')).toBeNull();
+  it('are drawn by the graph itself where no theme draws them', () => {
+    const { container, placeOf } = mainGraph({ places: {} });
+    expect(container.querySelector('.graph-width__mark')).toHaveTextContent(
+      'Q 1.41',
+    );
+    expect(placeOf('high')).toBeGreaterThan(0);
+  });
+
+  it('are left to a theme that draws them, and wait to know whether it does', () => {
+    expect(
+      mainGraph().container.querySelector('.graph-width__mark'),
+    ).toBeNull();
+    const waiting = mainGraph({ places: null });
+    expect(waiting.container.querySelector('.graph-width')).toBeNull();
   });
 });
 

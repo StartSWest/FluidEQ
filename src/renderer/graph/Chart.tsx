@@ -116,6 +116,9 @@ const orientedForScene = (
     ? { ...curve, isFlipped: false, isHalfHeight: false, isFromCentre: false }
     : curve;
 
+/** What is taken hold of on the plot: a press on it is never the plot's. */
+const BAND_HANDLES = '.graph-edit-point, .graph-width';
+
 interface IChartProps {
   data: IChartCurveData[];
   dimensions: ChartDimensions;
@@ -446,7 +449,7 @@ const Chart = ({
       return;
     }
     const target = event.target as Element;
-    if (target.closest?.('.graph-edit-point')) {
+    if (target.closest?.(BAND_HANDLES)) {
       return;
     }
     const point = getSvgPoint(event);
@@ -668,7 +671,7 @@ const Chart = ({
       {/* Over every handle: with thirty-one bands a grip of the one in hand
         stands among its neighbours'. */}
       {themed.width && (
-        <BandWidthGrips key={themed.width.point.id} width={themed.width} />
+        <BandWidthGrips key={themed.width.id} width={themed.width} />
       )}
     </>
   );
@@ -784,7 +787,7 @@ const Chart = ({
         onDoubleClick={(event) => {
           if (
             !onPlotDoubleClick ||
-            (event.target as Element).closest?.('.graph-edit-point')
+            (event.target as Element).closest?.(BAND_HANDLES)
           ) {
             return;
           }
@@ -803,7 +806,7 @@ const Chart = ({
           // screen, and toggling on it as well flashed the frame on the way.
           if (
             event.detail > 1 ||
-            (event.target as Element).closest?.('.graph-edit-point')
+            (event.target as Element).closest?.(BAND_HANDLES)
           ) {
             return;
           }

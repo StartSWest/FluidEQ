@@ -41,37 +41,9 @@
   pointer-events: none;
 
   .graph-edit-point,
-  .graph-width,
+  .graph-width:not(.graph-width--off),
   .genre-pin {
     pointer-events: auto;
-  }
-
-  /*
-   * The grips at the sides of the band in hand (`BandWidthGrips.tsx`), drawn
-   * by the theme; of the app's own only the keyboard's focus is seen, as on a
-   * node. Switched off, a band's are its drawing alone: the press goes on to
-   * what is under them.
-   */
-  .graph-width {
-    outline: none;
-
-    &--off {
-      pointer-events: none;
-    }
-  }
-
-  .graph-width__grip {
-    rx: 4px;
-    fill: transparent;
-    stroke: transparent;
-    cursor: ew-resize;
-    touch-action: none;
-  }
-
-  .graph-width:focus-visible .graph-width__grip {
-    stroke: $text-primary;
-    stroke-width: 1.5;
-    stroke-dasharray: 2 3;
   }
 
   /*

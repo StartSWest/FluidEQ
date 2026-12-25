@@ -29,6 +29,7 @@ import { CURVE_SHAPES, curveShapeAt } from './curveShapes';
 import DspBandMenu from './DspBandMenu';
 import DspEqDevice from './DspEqDevice';
 import DspEqGraph from './DspEqGraph';
+import DspEqWidth from './DspEqWidth';
 import { rackPlaysEars } from './dspEqEars';
 import DspEqLegend from './DspEqLegend';
 import DspFilterShapeIcon from './DspFilterShapeIcon';
@@ -459,6 +460,16 @@ const DspEqCard = ({ eq, sampleRate, onChange, onCommit }: IDspEqCardProps) => {
             selected={active}
             onSelect={setSelected}
             onChange={patchBand}
+            onCommit={onCommit}
+            onMenu={(index, x, y) => setMenu({ index, x, y })}
+          />
+          <DspEqWidth
+            eq={eq}
+            sampleRate={sampleRate}
+            matched={matched}
+            active={active}
+            onSelect={setSelected}
+            onPatch={patchBand}
             onCommit={onCommit}
             onMenu={(index, x, y) => setMenu({ index, x, y })}
           />

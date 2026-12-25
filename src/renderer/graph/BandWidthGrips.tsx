@@ -4,16 +4,15 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { useRef, type PointerEvent } from 'react';
-import { selectionModeFromEvent } from 'common/bandSelection';
-import { MAX_QUALITY, MIN_QUALITY } from 'common/constants';
-import { requestBandMenu } from '../components/BandMenu';
+import { useRef, type CSSProperties, type PointerEvent } from 'react';
 import { useTranslation } from '../utils/I18nContext';
 import { FINE_DRAG_FACTOR } from '../widgets/dialGesture';
 import useCtrlWheel from '../widgets/useCtrlWheel';
+import BandWidthMark from './BandWidthMark';
 import { heldQuality, qualityKeyed } from './qualityWheel';
-import type { IOtherNode, IWidthInHand } from './useWidthInHand';
 import { takeWidthGrip, type TWidthSide } from './widthGrips';
+import type { IOtherNode, IWidthHold } from './widthHold';
+import '../styles/BandWidthGrips.scss';
 
 /** How far a grip is taken hold of round itself. */
 const HOLD = 12;
@@ -30,10 +29,10 @@ interface IHeldGrip {
 }
 
 /**
- * The two grips at the sides of the band in hand, unseen over the ones a theme
- * draws there: one control, the band's Q, that either grip pulls. A drag is
- * written as a drag of the node is, the curve at once and the engine after it
- * (`queuePointEdit`), and ends in one commit.
+ * The two grips at the sides of the band in hand: one control, the band's Q,
+ * that either grip pulls. Drawn here (`BandWidthMark`), or unseen over the ones
+ * a theme draws. A drag is written as a drag of the node is, the curve at once
+ * and the engine after it, and ends in one commit.
  *
  * A LAYOUT'S OWN Q ENDS EACH BAND'S WIDTH ON ITS NEIGHBOURS
  * (`qualityForMainRack`), so on a flat EQ the grips stand upon the two nodes
@@ -42,29 +41,32 @@ interface IHeldGrip {
  * press that goes nowhere picks the neighbour. Without it the next band could
  * not be taken until this one was let go.
  */
-const BandWidthGrips = ({ width }: { width: IWidthInHand }) => {
+const BandWidthGrips = ({ width }: { width: IWidthHold }) => {
   const { t } = useTranslation();
   const group = useRef<SVGGElement>(null);
   const drag = useRef<IHeldGrip>(undefined);
-  const { point, edit, quality, played, axis, grips, x, y, others } = width;
-  const { isResting, onTouch } = width;
+  const { quality, factor, min, max, played, axis, grips, x, y } = width;
+  const { others, isResting, isDrawn, onTouch, nodeUnder } = width;
   // A held key or a quick hand asks again before the band is drawn with what
   // it was last given.
   const latest = useRef(quality);
   latest.current = quality;
   const change = (asked: number) => {
-    const next = heldQuality(asked);
+    const next = heldQuality(asked, min, max);
     if (next !== latest.current) {
       latest.current = next;
-      edit.onChange(next);
+      width.onChange(next);
     }
   };
+  // Told only to a theme, which draws by it; FluidEQ's own drawing is lit by
+  // its stylesheet, with no render of the graph for a pointer passing.
+  const say = isDrawn ? () => {} : onTouch;
 
   useCtrlWheel(group, (direction) => {
     if (isResting) {
       return false;
     }
-    point.onQualityWheel(direction);
+    width.onNotch(direction);
     return true;
   });
 
@@ -89,7 +91,7 @@ const BandWidthGrips = ({ width }: { width: IWidthInHand }) => {
       upon: node && { node, x: event.clientX, y: event.clientY },
     };
     if (!node) {
-      onTouch('held');
+      say('held');
     }
   };
 
@@ -99,27 +101,23 @@ const BandWidthGrips = ({ width }: { width: IWidthInHand }) => {
     { node, x: clientX, y: clientY }: NonNullable<IHeldGrip['upon']>,
   ) => {
     drag.current = undefined;
-    onTouch(undefined);
+    say(undefined);
     const { pointerId, pointerType, ctrlKey, metaKey, shiftKey } = event;
-    event.currentTarget.ownerSVGElement
-      ?.querySelector(
-        `.graph-edit-point[data-filter-id="${CSS.escape(node.point.id)}"]`,
-      )
-      ?.dispatchEvent(
-        new window.PointerEvent('pointerdown', {
-          bubbles: true,
-          cancelable: true,
-          button: 0,
-          buttons: 1,
-          clientX,
-          clientY,
-          pointerId,
-          pointerType,
-          ctrlKey,
-          metaKey,
-          shiftKey,
-        }),
-      );
+    nodeUnder(node.id, event.currentTarget)?.dispatchEvent(
+      new window.PointerEvent('pointerdown', {
+        bubbles: true,
+        cancelable: true,
+        button: 0,
+        buttons: 1,
+        clientX,
+        clientY,
+        pointerId,
+        pointerType,
+        ctrlKey,
+        metaKey,
+        shiftKey,
+      }),
+    );
   };
 
   const pull = (event: PointerEvent<SVGRectElement>) => {
@@ -138,13 +136,12 @@ const BandWidthGrips = ({ width }: { width: IWidthInHand }) => {
         return;
       }
       held.upon = undefined;
-      onTouch('held');
+      say('held');
     }
     const moved = event.clientX - held.x;
     held.x = event.clientX;
     change(
-      held.turn(event.shiftKey ? moved / FINE_DRAG_FACTOR : moved) /
-        edit.factor,
+      held.turn(event.shiftKey ? moved / FINE_DRAG_FACTOR : moved) / factor,
     );
   };
 
@@ -158,14 +155,12 @@ const BandWidthGrips = ({ width }: { width: IWidthInHand }) => {
       event.currentTarget.releasePointerCapture(event.pointerId);
     }
     if (held.upon) {
-      const { point: neighbour } = held.upon.node;
-      onTouch(undefined);
-      neighbour.onSelect(selectionModeFromEvent(event), neighbour.data);
-      neighbour.onCommit();
+      say(undefined);
+      held.upon.node.onPick(event);
       return;
     }
-    onTouch('near');
-    point.onCommit();
+    say('near');
+    width.onCommit();
   };
 
   const gripAt = (side: TWidthSide) => {
@@ -174,7 +169,7 @@ const BandWidthGrips = ({ width }: { width: IWidthInHand }) => {
       return undefined;
     }
     // Toward a node beside it only half the way there: the rest is the node's.
-    const reach = (way: 1 | -1) =>
+    const reachTo = (way: 1 | -1) =>
       Math.min(
         HOLD,
         ...[x, ...beside.map((node) => node.x)]
@@ -182,7 +177,7 @@ const BandWidthGrips = ({ width }: { width: IWidthInHand }) => {
           .filter((apart) => apart >= ONE_PLACE)
           .map((apart) => apart / 2),
       );
-    const left = reach(-1);
+    const left = reachTo(-1);
     return (
       <rect
         key={side}
@@ -190,7 +185,7 @@ const BandWidthGrips = ({ width }: { width: IWidthInHand }) => {
         data-side={side}
         x={at - left}
         y={y - HOLD}
-        width={left + reach(1)}
+        width={left + reachTo(1)}
         height={HOLD * 2}
         onPointerDown={(event) => take(event, side)}
         onPointerMove={pull}
@@ -203,40 +198,42 @@ const BandWidthGrips = ({ width }: { width: IWidthInHand }) => {
   return (
     <g
       ref={group}
-      className={`graph-width${point.isEnabled ? '' : ' graph-width--off'}`}
+      className={`graph-width${width.isOff ? ' graph-width--off' : ''}`}
+      style={{ '--point-color': width.color } as CSSProperties}
       role="slider"
       tabIndex={isResting ? -1 : 0}
       aria-disabled={isResting || undefined}
       aria-label={t('eq.quality')}
       aria-orientation="horizontal"
-      aria-valuemin={MIN_QUALITY}
-      aria-valuemax={MAX_QUALITY}
+      aria-valuemin={min}
+      aria-valuemax={max}
       aria-valuenow={quality}
       aria-valuetext={`Q ${quality}`}
-      // The figure is written by the drawing, beside the grip.
-      data-tooltip={t('eq.quality')}
+      // FluidEQ's own drawing writes "Q" and its figure beside the grip: a
+      // second label would only lie on the curve. A theme may draw no figure.
+      data-tooltip={isDrawn ? undefined : t('eq.quality')}
       onPointerEnter={() => {
         if (!isResting && !drag.current) {
-          onTouch('near');
+          say('near');
         }
       }}
       onPointerLeave={() => {
         if (!drag.current) {
-          onTouch(undefined);
+          say(undefined);
         }
       }}
-      onFocus={() => onTouch(drag.current ? 'held' : 'near')}
-      onBlur={() => onTouch(undefined)}
+      onFocus={() => say(drag.current ? 'held' : 'near')}
+      onBlur={() => say(undefined)}
       onDoubleClick={(event) => {
         event.stopPropagation();
         if (!isResting) {
-          edit.onHome();
+          width.onHome();
         }
       }}
       onContextMenu={(event) => {
         event.preventDefault();
         event.stopPropagation();
-        requestBandMenu(point.id, event.clientX, event.clientY);
+        width.onMenu(event.clientX, event.clientY);
       }}
       onKeyDown={(event) => {
         if (isResting || event.ctrlKey || event.altKey || event.metaKey) {
@@ -250,7 +247,13 @@ const BandWidthGrips = ({ width }: { width: IWidthInHand }) => {
         event.stopPropagation();
         change(next);
       }}
+      onKeyUp={(event) => {
+        if (!isResting && qualityKeyed(quality, event) !== undefined) {
+          width.onCommit();
+        }
+      }}
     >
+      {isDrawn && <BandWidthMark width={width} />}
       {gripAt('low')}
       {gripAt('high')}
     </g>

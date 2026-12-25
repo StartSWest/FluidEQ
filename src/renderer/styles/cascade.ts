@@ -377,6 +377,7 @@ import './PlainFinish.scss';
 // What a theme draws whole outside the pages: the left column with the title
 // bar's wave, and the graph's line and nodes, over what the app draws there.
 import './FrontDevices.scss';
+import './BandWidthGrips.scss';
 import './GraphEqDevice.scss';
 // The whole window on a theme's sheet, over every face the sheets above gave
 // the bars and the panes, and the controls in its line: after all of them.

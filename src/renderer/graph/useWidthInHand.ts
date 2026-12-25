@@ -5,63 +5,50 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { useMemo, useState } from 'react';
+import { selectionModeFromEvent } from '../../common/bandSelection';
+import { MAX_QUALITY, MIN_QUALITY } from '../../common/constants';
+import { requestBandMenu } from '../components/BandMenu';
 import type { IDevicePlace } from '../device/devicePiece';
 import { handleXInPlot } from './bandHandlePosition';
-import type { IBandWidthEdit, IEditableChartPoint } from './ChartController';
+import type { IEditableChartPoint } from './ChartController';
 import type { IGraphEqPlot } from './graphEqState';
-import {
-  NEAREST_GRIP,
-  widthGrips,
-  type IPlayedBand,
-  type IWidthAxis,
-  type TWidthGrips,
-} from './widthGrips';
+import { NEAREST_GRIP, widthGrips } from './widthGrips';
+import type { IWidthHold, TWidthTouch } from './widthHold';
 
-/** What the hand is doing with the grips, for the theme to draw them so. */
-export type TWidthTouch = 'near' | 'held' | undefined;
-
-/** Another band's node, which a grip may stand beside or upon. */
-export interface IOtherNode {
-  point: IEditableChartPoint;
-  x: number;
-  y: number;
+/** Who draws the grips: a theme, in a box of its own, or FluidEQ with none. */
+export interface IWidthPlaces {
+  grip?: IDevicePlace;
 }
 
-/** The one band in hand's width, where the graph lays the hands on it. */
-export interface IWidthInHand {
-  point: IEditableChartPoint;
-  edit: IBandWidthEdit;
-  /** The Q it is set to, which is not always the one it plays at. */
-  quality: number;
-  played: IPlayedBand;
-  axis: IWidthAxis;
-  grips: TWidthGrips;
-  /** Where its node is, from the scales' own corner. */
-  x: number;
-  y: number;
-  others: readonly IOtherNode[];
-  /** Switched off, or the whole EQ is: drawn at rest and not to be worked. */
-  isResting: boolean;
-  touch: TWidthTouch;
-  onTouch: (touch: TWidthTouch) => void;
-}
+/** FluidEQ's own node in hand (`.graph-edit-point--selected`, its halo). */
+const OWN_NODE = 13;
+/** From a node to the nearest FluidEQ's own grip comes: a hand between. */
+const APART = 8;
+/** Half of FluidEQ's own grip, and a pixel to the plot's edge. */
+const OWN_GRIP = 3;
+
+const nodeUnder = (id: string, grip: Element) =>
+  grip
+    .closest('svg')
+    ?.querySelector(`.graph-edit-point[data-filter-id="${CSS.escape(id)}"]`);
 
 /**
- * The grips at the sides of the one band in hand, for a theme whose node has
- * them (`node.width` among its places). None with several bands in hand, which
- * have as many widths, and none on a graph whose bands are not edited so.
+ * The grips at the sides of the one band in hand on the main graph, a theme's
+ * or FluidEQ's own (`places`). None with several bands in hand, which have as
+ * many widths, none on a graph whose bands are not edited so, and none where
+ * `places` is undefined: a theme's nodes have none, or have not said yet.
  */
 const useWidthInHand = (
   points: readonly IEditableChartPoint[],
-  place: IDevicePlace | undefined,
+  places: IWidthPlaces | undefined,
   { xScale, yScale, plotLeft, plotWidth }: IGraphEqPlot,
-): IWidthInHand | undefined => {
+): IWidthHold | undefined => {
   const [touch, onTouch] = useState<TWidthTouch>();
   const still = useMemo(() => {
-    const picked = place ? points.filter(({ selected }) => selected) : [];
+    const picked = places ? points.filter(({ selected }) => selected) : [];
     const [point] = picked;
     if (
-      !place ||
+      !places ||
       picked.length !== 1 ||
       !point.width ||
       !point.parameters ||
@@ -71,42 +58,63 @@ const useWidthInHand = (
     }
     const { width: edit, parameters } = point;
     const { frequency, quality } = parameters;
+    const { grip } = places;
     const [low, high] = xScale.domain().map(Number);
     const [from, to] = xScale.range();
-    const half = place.w / 2;
+    const half = grip ? grip.w / 2 : OWN_GRIP;
     const axis = {
       hz: low,
       x: from,
       octave: (to - from) / Math.log2(high / low),
       left: plotLeft + half,
       right: plotLeft + plotWidth - half,
-      least: place.least ?? NEAREST_GRIP,
+      least: grip ? (grip.least ?? NEAREST_GRIP) : OWN_NODE + APART,
     };
     const played = {
       frequency,
       quality: quality * edit.factor,
       sampleRate: edit.sampleRate,
     };
-    const nodeOf = (one: IEditableChartPoint): IOtherNode => ({
-      point: one,
-      x: handleXInPlot(Number(xScale(one.data.x)) || 0, xScale.range()),
-      y: Number(yScale(one.data.y)) || 0,
+    const placeOf = ({ data }: IEditableChartPoint) => ({
+      x: handleXInPlot(Number(xScale(data.x)) || 0, xScale.range()),
+      y: Number(yScale(data.y)) || 0,
     });
-    const { x, y } = nodeOf(point);
+    const { x, y } = placeOf(point);
     return {
-      point,
-      edit,
+      id: point.id,
+      color: point.color,
       quality,
+      factor: edit.factor,
+      min: MIN_QUALITY,
+      max: MAX_QUALITY,
       played,
       axis,
       grips: widthGrips(played, axis, x),
       x,
       y,
-      others: points.filter((one) => one !== point).map(nodeOf),
+      reach: OWN_NODE,
+      others: points
+        .filter((one) => one !== point)
+        .map((one) => ({
+          id: one.id,
+          ...placeOf(one),
+          onPick: (event: Parameters<typeof selectionModeFromEvent>[0]) => {
+            one.onSelect(selectionModeFromEvent(event), one.data);
+            one.onCommit();
+          },
+        })),
       isResting: !point.isEnabled || point.isLocked,
+      isOff: !point.isEnabled,
+      isDrawn: grip === undefined,
       onTouch,
+      onChange: edit.onChange,
+      onHome: edit.onHome,
+      onNotch: point.onQualityWheel,
+      onCommit: point.onCommit,
+      onMenu: (atX: number, atY: number) => requestBandMenu(point.id, atX, atY),
+      nodeUnder,
     };
-  }, [points, place, xScale, yScale, plotLeft, plotWidth]);
+  }, [points, places, xScale, yScale, plotLeft, plotWidth]);
   return useMemo(() => still && { ...still, touch }, [still, touch]);
 };
 

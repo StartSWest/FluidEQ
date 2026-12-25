@@ -10,8 +10,8 @@ import type { IDeviceState } from '../device/devicePiece';
 import { handleXInPlot } from './bandHandlePosition';
 import { EQ_CURVE_ID, RIGHT_EAR_CURVE_ID } from './chartCurves';
 import type { IChartPointData, IEditableChartPoint } from './ChartController';
-import type { IWidthInHand } from './useWidthInHand';
 import type { TWidthGrips } from './widthGrips';
+import type { IWidthHold } from './widthHold';
 
 /**
  * What the main graph tells the worn theme of its EQ (Ivan, 2026-12-24: "also
@@ -92,7 +92,7 @@ const pixelsOf = (
 };
 
 const widthOf = (
-  { grips: { low, high }, quality, touch }: IWidthInHand,
+  { grips: { low, high }, quality, touch }: IWidthHold,
   left: number,
 ): IGraphEqNode['width'] => ({
   ...(low === undefined ? {} : { low: left + low }),
@@ -105,7 +105,7 @@ const widthOf = (
 const nodesOf = (
   points: readonly IEditableChartPoint[],
   { xScale, yScale, left, top }: IGraphEqPlot,
-  inHand: IWidthInHand | undefined,
+  inHand: IWidthHold | undefined,
 ): IGraphEqNode[] =>
   [...points]
     .sort((one, other) => one.data.x - other.data.x)
@@ -118,7 +118,7 @@ const nodesOf = (
       isNear: hovered,
       ...(ear ? { ear } : {}),
       color,
-      ...(inHand?.point.id === id ? { width: widthOf(inHand, left) } : {}),
+      ...(inHand?.id === id ? { width: widthOf(inHand, left) } : {}),
     }));
 
 /** The whole of what the piece draws from. Off: the EQ is out of the chain. */
@@ -126,7 +126,7 @@ export const graphEqState = (
   curves: IGraphEqCurves,
   points: readonly IEditableChartPoint[],
   plot: IGraphEqPlot,
-  inHand?: IWidthInHand,
+  inHand?: IWidthHold,
 ): IDeviceState => {
   const { width, height, left, top, plotLeft, plotWidth, plotHeight } = plot;
   return {

@@ -5,13 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { useRef, type ReactNode } from 'react';
-import type { FilterTypeEnum } from '../../common/constants';
-import {
-  DSP_DEFAULTS,
-  type IEqBandSettings,
-  type IEqSettings,
-} from '../../common/dsp/chain';
-import modelledQuality from '../../common/dsp/eqModel';
+import type { IEqBandSettings, IEqSettings } from '../../common/dsp/chain';
 import {
   DeviceHand,
   useDeviceControl,
@@ -22,7 +16,6 @@ import {
   qualityKeyed,
   qualityWheeled,
 } from '../graph/qualityWheel';
-import { cookbookRateOf } from '../graph/utils';
 import {
   hertzOnAxis,
   NEAREST_GRIP,
@@ -34,15 +27,16 @@ import {
 } from '../graph/widthGrips';
 import { useTranslation } from '../utils/I18nContext';
 import { FINE_DRAG_FACTOR } from '../widgets/dialGesture';
-import { rackDesignRate } from './dspEqResponses';
 import { MAX_HZ, MIN_HZ } from './dspEqGraphScale';
+import {
+  RACK_NARROWEST,
+  RACK_WIDEST,
+  rackBandWidth,
+  rackHomeQuality,
+} from './rackBandWidth';
 
 /** The device's place for it: its picture's frequency axis, end to end. */
 const WIDTH = 'curve.width';
-
-/** The Width dial's own range. */
-const NARROWEST = 18;
-const WIDEST = 0.1;
 
 const SIDES: Partial<Record<string, TWidthSide>> = {
   'width.low': 'low',
@@ -100,30 +94,8 @@ const useDspEqWidth = ({
     right: place.x + place.w,
     least: place.least ?? NEAREST_GRIP,
   };
-  // What the EQ's character makes of a Q that is set, by the law it plays: a
-  // multiple of it, held at the character's own ends.
-  const type = band?.type as FilterTypeEnum;
-  const playedQuality = (set: number) =>
-    modelledQuality(
-      { type, gainDb: band?.gainDb ?? 0, quality: set },
-      eq.model,
-      eq.modelAmount,
-    );
-  const factor = playedQuality(1);
-  const quality = (band?.quality ?? 1) * factor;
-  const played = band && {
-    frequency: band.frequency,
-    quality,
-    sampleRate: cookbookRateOf(
-      { type, quality },
-      matched,
-      rackDesignRate(eq, sampleRate),
-    ),
-  };
-  const grips =
-    axis && played
-      ? widthGrips({ ...played, quality: playedQuality(band.quality) }, axis)
-      : undefined;
+  const wide = band && rackBandWidth(eq, band, sampleRate, matched);
+  const grips = axis && wide ? widthGrips(wide.shown, axis) : undefined;
   const hertzOf = (side: TWidthSide): number => {
     const at = grips?.[side];
     return axis === undefined || at === undefined ? 0 : hertzOnAxis(axis, at);
@@ -137,7 +109,7 @@ const useDspEqWidth = ({
   const latest = useRef(1);
   latest.current = band?.quality ?? 1;
   const change = (asked: number) => {
-    const next = heldQuality(asked, WIDEST, NARROWEST);
+    const next = heldQuality(asked, RACK_WIDEST, RACK_NARROWEST);
     if (!isResting && next !== latest.current) {
       latest.current = next;
       onPatch(active, { quality: next });
@@ -153,20 +125,21 @@ const useDspEqWidth = ({
       if (side === undefined) {
         return false;
       }
-      if (axis && played && x !== undefined && !isResting) {
-        held.current = { x, turn: takeWidthGrip(played, axis, side) };
+      if (axis && wide && x !== undefined && !isResting) {
+        held.current = { x, turn: takeWidthGrip(wide.played, axis, side) };
       }
       return true;
     },
     pull: (hz, isFine) => {
-      if (!held.current || !axis || hz === undefined) {
+      if (!held.current || !axis || !wide || hz === undefined) {
         return;
       }
       const x = placeOnAxis(axis, hz);
       const moved = x - held.current.x;
       held.current.x = x;
       change(
-        held.current.turn(isFine ? moved / FINE_DRAG_FACTOR : moved) / factor,
+        held.current.turn(isFine ? moved / FINE_DRAG_FACTOR : moved) /
+          wide.factor,
       );
     },
     letGo: () => {
@@ -174,7 +147,7 @@ const useDspEqWidth = ({
     },
     home: (name) => {
       if (isGrip(name) && band) {
-        change(DSP_DEFAULTS.eq.bands[active]?.quality ?? band.quality);
+        change(rackHomeQuality(active, band));
         onCommit();
       }
     },
@@ -196,8 +169,8 @@ const useDspEqWidth = ({
           aria-disabled={isResting || undefined}
           aria-label={t('eq.quality')}
           aria-orientation="horizontal"
-          aria-valuemin={WIDEST}
-          aria-valuemax={NARROWEST}
+          aria-valuemin={RACK_WIDEST}
+          aria-valuemax={RACK_NARROWEST}
           aria-valuenow={band.quality}
           aria-valuetext={`Q ${band.quality}`}
           onKeyDown={(event) => {
