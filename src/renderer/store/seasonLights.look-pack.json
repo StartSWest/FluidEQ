@@ -3,7 +3,7 @@
   "schema": 1,
   "id": "season-lights",
   "kind": "theme",
-  "version": 1,
+  "version": 2,
   "names": {
     "en": "Christmas decorations"
   },
@@ -16,15 +16,6 @@
   "theme": {
     "shade": 75,
     "ornaments": [
-      {
-        "place": "outside-top",
-        "picture": "strand",
-        "lights": ["lit-a", "lit-b"],
-        "width": 288,
-        "height": 56,
-        "past": 20,
-        "overlap": 3
-      },
       {
         "place": "graph-top",
         "picture": "strand",

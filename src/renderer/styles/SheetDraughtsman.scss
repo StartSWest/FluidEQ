@@ -4,6 +4,7 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
+@use 'color' as *;
 @use 'constant' as *;
 @use 'sheet' as *;
 @use 'libraryTokens' as *;
@@ -44,6 +45,14 @@ $set-over: "#{$heavy}[data-sheet-set='draughtsman']:not([data-app-full]) #root";
   --dress-lit-face-hover: var(--sheet-line-3);
   --dress-lit-face-press: var(--sheet-wash);
   --dress-lit-relief: inset 0 0 0 1px var(--sheet-line);
+
+  // What cannot be taken back: the same thick line and its wash, in red.
+  --dress-danger-ink: #{$text-primary};
+  --dress-danger-edge: #{$red};
+  --dress-danger-face: color-mix(in srgb, #{$red-solid} 34%, transparent);
+  --dress-danger-face-hover: color-mix(in srgb, #{$red-solid} 54%, transparent);
+  --dress-danger-face-press: color-mix(in srgb, #{$red-solid} 24%, transparent);
+  --dress-danger-relief: inset 0 0 0 1px #{$red};
 
   // The chosen one of a set, the ordinary button, fields and slots.
   --dress-on-ink: #{$text-primary};

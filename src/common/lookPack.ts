@@ -323,6 +323,14 @@ export interface IThemeRecipe {
    * theme's own choice; one it leaves out is the window's.
    */
   frame?: IThemeFrame;
+  /**
+   * What the window's panes are cut from, of a theme that brings no DSP skin:
+   * a skin's own recipe, of which only its plate is used. The plate was always
+   * the skin's, so the default theme lost the brushed steel and the screws of
+   * its three panes with the skin it gave up to keep the DSP flat (Ivan,
+   * 2026-12-25: "que le pasó al tema default porque no se ven las texturas").
+   */
+  plate?: IRackRecipe;
   /** One material under the whole window, and its controls' line (`lookPackSheet.ts`). */
   sheet?: IThemeSheet;
   /** Its numbers, its titles and its places' icons (`lookPackHand.ts`). */
@@ -938,12 +946,16 @@ const parseRack = (
   value: unknown,
   pictures: Record<string, string>,
   refuse: TLookRefuse,
+  at = 'rack',
 ): IRackRecipe | undefined => {
   if (!isRecord(value)) {
     return undefined;
   }
-  const dark = parsePlate(value.dark, pictures, { at: 'rack.dark', refuse });
-  const light = parsePlate(value.light, pictures, { at: 'rack.light', refuse });
+  const dark = parsePlate(value.dark, pictures, { at: `${at}.dark`, refuse });
+  const light = parsePlate(value.light, pictures, {
+    at: `${at}.light`,
+    refuse,
+  });
   if (dark === undefined || light === undefined) {
     return undefined;
   }
@@ -1055,6 +1067,10 @@ const parseTheme = (
   );
   if (frame !== undefined) {
     theme.frame = frame;
+  }
+  const plate = parseRack(value.plate, pictures, refuse, 'theme.plate');
+  if (plate !== undefined) {
+    theme.plate = plate;
   }
   const sheet = parseThemeSheet(value.sheet, pictures, refuse);
   if (sheet !== undefined) {

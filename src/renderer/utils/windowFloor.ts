@@ -6,9 +6,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import { useEffect } from 'react';
 import { subscribeTheme } from './theme';
+import { WINDOW_INK_ATTRIBUTE } from './themeInk';
 
 /**
- * Tells the native window what colour the shell's floor is.
+ * TELLS THE NATIVE WINDOW WHAT COLOUR THE SHELL'S FLOOR IS.
  *
  * Two moments show the window's own background with no page in front of it:
  * the frames before the first paint at launch, and the strip Windows opens as
@@ -22,8 +23,15 @@ import { subscribeTheme } from './theme';
  * can drift — and because it is read after the cascade it is already resolved
  * to `rgb(...)`, whatever a theme wrote it as. A scene tint that repaints the
  * shell is carried for free.
+ *
+ * Under a theme's sheet `#root` has no ground of its own: the sheet lies
+ * behind it (`ThemeSheet.scss`) and its colour is what `--surface-base` says
+ * there. A clear ground reads `rgba(0, 0, 0, 0)`, and that was sent as black:
+ * every window of a theme opened a black strip down its side as it was sized
+ * (Ivan, 2026-12-25: "don't leave those black holes").
  */
-const RGB = /^rgba?\((\d+),\s*(\d+),\s*(\d+)/;
+const SOLID = /^rgb\((\d+),\s*(\d+),\s*(\d+)\)$/;
+const HEX = /^#[0-9a-f]{6}$/i;
 
 const hex = (value: number) => value.toString(16).padStart(2, '0');
 
@@ -33,9 +41,11 @@ export const readWindowFloor = (): string | undefined => {
   if (!root) {
     return undefined;
   }
-  const match = RGB.exec(getComputedStyle(root).backgroundColor);
+  const style = getComputedStyle(root);
+  const match = SOLID.exec(style.backgroundColor);
   if (!match) {
-    return undefined;
+    const under = style.getPropertyValue('--surface-base').trim();
+    return HEX.test(under) ? under : undefined;
   }
   return `#${hex(Number(match[1]))}${hex(Number(match[2]))}${hex(
     Number(match[3]),
@@ -43,8 +53,8 @@ export const readWindowFloor = (): string | undefined => {
 };
 
 /**
- * Publishes it on mount and whenever the theme's slider moves, at most once a
- * frame.
+ * Publishes it on mount, whenever the theme's slider moves and whenever a
+ * theme's sheet is laid or taken away, at most once a frame.
  *
  * Subscribed to the theme's store directly rather than through a hook: the
  * hook re-rendered the component it lived in, which is the app's own root,
@@ -74,15 +84,21 @@ const useWindowFloor = () => {
   useEffect(() => {
     publishFloor();
     let frame = 0;
-    const unsubscribe = subscribeTheme(() => {
+    const publishSoon = () => {
       if (frame === 0) {
         frame = window.requestAnimationFrame(() => {
           frame = 0;
           publishFloor();
         });
       }
+    };
+    const unsubscribe = subscribeTheme(publishSoon);
+    const sheets = new MutationObserver(publishSoon);
+    sheets.observe(document.documentElement, {
+      attributeFilter: ['data-theme-sheet', WINDOW_INK_ATTRIBUTE],
     });
     return () => {
+      sheets.disconnect();
       unsubscribe();
       window.cancelAnimationFrame(frame);
     };

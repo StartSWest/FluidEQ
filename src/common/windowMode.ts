@@ -106,6 +106,13 @@ export interface IWindowState {
    * started before it was said.
    */
   isSystemFullScreen?: boolean;
+  /**
+   * A hand is on the app window's edge, sizing it: the page shows what it has
+   * laid out scaled to the window until it is let go (`windowSizing.ts`).
+   * Said on Windows alone, and never of the player, whose size is its own
+   * rows'. Absent from a main started before it was said.
+   */
+  isBeingSized?: boolean;
   mode: TWindowMode;
   /** The player's Always on top, whichever mode the window is in. */
   isPinned: boolean;

@@ -99,6 +99,8 @@ export const SETTING_STEMS: readonly string[] = [
   'fluideq.themeShowPlay',
   // The window as it was before the show dressed it (`windowBefore.ts`).
   'fluideq.themeShowBefore',
+  // How large its panel was made (`themeShow/ThemeShowWindow.tsx`).
+  'fluideq.themeShow.window',
   // The side of Brightness the worn theme keeps the window on (`theme.ts`):
   // with the theme taken off, the whole slider is the window's again.
   'fluideq.themeShadeSide',

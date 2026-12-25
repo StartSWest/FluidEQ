@@ -102,6 +102,7 @@ import GraphCard from './graph/GraphCard';
 import { showOnGraphCard } from './graph/graphCardTab';
 import eqReachesSound from './utils/eqReachesSound';
 import useWindowFloor from './utils/windowFloor';
+import useWindowSizing from './shell/windowSizing';
 import { type TEngineState } from './components/ActionsMenu';
 import type { IHelpHandlers } from './help/helpMenuActions';
 import MiniPlayer from './player/MiniPlayer';
@@ -569,6 +570,8 @@ const AppContent = () => {
   // What the window shows before the page has painted and inside the strip a
   // resize opens — the app's own floor rather than a pane of bare glass.
   useWindowFloor();
+  // And while a hand sizes the window, the page scaled to it at every step.
+  useWindowSizing();
 
   // No engine chosen yet. Its own name because it is answered by a dialog
   // rather than by the red banner every other blocking failure raises.

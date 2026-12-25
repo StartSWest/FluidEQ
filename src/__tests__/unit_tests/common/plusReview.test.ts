@@ -42,6 +42,17 @@ describe('what a maker sent for review', () => {
     });
   });
 
+  it('says which are for the desktop, FluidWallpapers’ own', () => {
+    expect(parseSubmissionRow(submission({ kind: 'wallpaper' }))).toMatchObject(
+      { wallpaper: true },
+    );
+    ['fluideq', null, undefined].forEach((kind) => {
+      expect(parseSubmissionRow(submission({ kind }))).not.toHaveProperty(
+        'wallpaper',
+      );
+    });
+  });
+
   // Server 0165: one of FluidEQ's own, waiting, listed to its publishers.
   // Its files are filed under the reserved creator and it is withdrawn by
   // its look, so a row that lost the flag was read and withdrawn as the

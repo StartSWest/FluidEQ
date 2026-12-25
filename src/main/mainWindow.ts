@@ -663,6 +663,19 @@ export const createMainWindowFactory = ({
     created.once('closed', stopReadyMessages);
     created.on('maximize', sendWindowState);
     created.on('unmaximize', sendWindowState);
+    // When a drag of the window's edge begins and when it has ended, once
+    // each: Windows says the first at every step of it. After `followWindow`,
+    // which is who knows.
+    let wasBeingSized = false;
+    const saySizing = () => {
+      const isBeingSized = windowModes.isBeingSized();
+      if (isBeingSized !== wasBeingSized) {
+        wasBeingSized = isBeingSized;
+        sendWindowState();
+      }
+    };
+    created.on('will-resize', saySizing);
+    created.on('resized', saySizing);
     // The material comes off in full screen and goes back on the way out (see
     // `windowBackdrop.ts`), and the page squares its own edge off and rounds
     // it again with it.

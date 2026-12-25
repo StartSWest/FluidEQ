@@ -4,10 +4,9 @@ import MenuIcon from '../icons/MenuIcon';
 import useChatPopover from '../studio/chat/useChatPopover';
 import { useLookStore } from '../store/lookStoreState';
 import { useTranslation } from '../utils/I18nContext';
-import AnchoredMenu from '../widgets/AnchoredMenu';
 import { pauseShow, playShow, playableInShow } from './showPlayer';
 import { useThemeShow } from './showStore';
-import ThemeShowPanel from './ThemeShowPanel';
+import ThemeShowWindow from './ThemeShowWindow';
 import { showTimeText } from './themeShowWords';
 import '../styles/FluidWallpapersPointers.scss';
 
@@ -57,16 +56,7 @@ export default function ThemeShowRow() {
           </button>
         )}
       </span>
-      <AnchoredMenu
-        anchor={panel.anchor}
-        isOpen={panel.isOpen}
-        role="dialog"
-        className="theme-show-menu"
-        ariaLabel={t('themeShow.title')}
-        align="right"
-      >
-        <ThemeShowPanel />
-      </AnchoredMenu>
+      <ThemeShowWindow anchor={panel.anchor} isOpen={panel.isOpen} />
     </div>
   );
 }

@@ -6,10 +6,9 @@ import KeyArrow from '../icons/KeyArrow';
 import { useLookStore } from '../store/lookStoreState';
 import { useTranslation } from '../utils/I18nContext';
 import { useTitlebarToolsShed } from '../utils/useTitlebarRoom';
-import AnchoredMenu from '../widgets/AnchoredMenu';
 import { playableInShow } from './showPlayer';
 import { useThemeShow } from './showStore';
-import ThemeShowPanel from './ThemeShowPanel';
+import ThemeShowWindow from './ThemeShowWindow';
 import { useShowLine } from './useShowClock';
 import '../styles/FluidWallpapersPointers.scss';
 
@@ -59,16 +58,10 @@ export default function ThemeShowKey() {
         </span>
         <KeyArrow />
       </button>
-      <AnchoredMenu
+      <ThemeShowWindow
         anchor={panel.anchor}
         isOpen={panel.isOpen && !isKeyGone}
-        role="dialog"
-        className="theme-show-menu"
-        ariaLabel={t('themeShow.title')}
-        align="right"
-      >
-        <ThemeShowPanel />
-      </AnchoredMenu>
+      />
     </span>
   );
 }

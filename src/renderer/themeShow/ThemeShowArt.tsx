@@ -25,7 +25,7 @@ export default function ThemeShowArt({ id }: { id: string }) {
     return <StorePicture look={look} />;
   }
   const pack = packs.find((each) => each.id === id);
-  const base = pack?.rack?.dark.base;
+  const base = (pack?.theme?.plate ?? pack?.rack)?.dark.base;
   const style = {
     ...(base === undefined ? {} : { '--show-art-base': lookColourCss(base) }),
     ...(pack?.theme?.tint ? { '--show-art-tint': pack.theme.tint } : {}),

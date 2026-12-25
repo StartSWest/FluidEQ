@@ -45,7 +45,6 @@ describe('the lights the default theme wears at Christmas', () => {
   it('is a string over the window, on the graph and on the dialogs, and the hat', () => {
     const lights = ornamentsFor(BLUED_STEEL, CHRISTMAS);
     expect(lights?.theme?.ornaments?.map(({ place }) => place)).toEqual([
-      'outside-top',
       'graph-top',
       'dialog-top',
     ]);

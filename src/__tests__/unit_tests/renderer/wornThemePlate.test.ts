@@ -104,7 +104,17 @@ const PLAIN: ILookPack = {
   theme: { shade: 57 },
 };
 
-const PACKS = [WALNUT, CARBON, PLAIN];
+/** A theme whose window is cut from a plate and whose DSP is the app's own. */
+const STEEL: ILookPack = {
+  id: 'steel-plate',
+  kind: 'theme',
+  version: 12,
+  names: { en: 'Steel plate' },
+  pictures: {},
+  theme: { shade: 7, plate: rack('#11141c') },
+};
+
+const PACKS = [WALNUT, CARBON, PLAIN, STEEL];
 
 const root = () => document.documentElement.dataset;
 const plateSheet = () =>
@@ -154,6 +164,14 @@ describe("the window theme's plate and the stage's own skin", () => {
     expect(plateSheet()).toBeNull();
     // The skin chosen by hand is that choice, and stays a device.
     expect(root().rackSkin).toBe('carbon-console');
+  });
+
+  it('draws a plate of the theme’s own and leaves the DSP the app’s', () => {
+    wearRackSkin(undefined);
+    wearWindowTheme('steel-plate');
+    expect(root().themePlate).toBe('steel-plate');
+    expect(plateSheet()).toContain('--plate-base: #11141c;');
+    expect(root().rackSkin).toBeUndefined();
   });
 
   it('draws no plate for a theme of colours alone, nor for a DSP skin', () => {

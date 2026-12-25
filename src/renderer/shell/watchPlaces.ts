@@ -4,7 +4,9 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
+import { onLayoutsLetGo } from '../utils/layoutHold';
 import { PAGE_ATTRIBUTE } from '../utils/usePageMark';
+import { isWindowStretched } from './windowSizing';
 
 /**
  * WHEN THE THINGS A THEME DRAWS BEHIND HAVE MOVED: the window's
@@ -75,8 +77,13 @@ const watchPlaces = (
     });
     look();
   };
+  // Not while the window is only stretched to its size: nothing has moved in
+  // the page, and where things stand on the screen is not where they stand in
+  // it. Looked at once it is laid out (`windowSizing.ts`).
   const soon = () => {
-    frame ||= requestAnimationFrame(lookAgain);
+    if (!isWindowStretched()) {
+      frame ||= requestAnimationFrame(lookAgain);
+    }
   };
   const sizes = new ResizeObserver(soon);
   const parts = new MutationObserver((changes) => {
@@ -117,8 +124,10 @@ const watchPlaces = (
     heard,
   );
   window.addEventListener('resize', soon, heard);
+  const forgetHold = onLayoutsLetGo(soon);
   lookAgain();
   return () => {
+    forgetHold();
     cancelAnimationFrame(frame);
     abort.abort();
     sizes.disconnect();

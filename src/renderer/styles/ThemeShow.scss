@@ -145,27 +145,40 @@
   }
 }
 
-// The panel. Its picture runs to its edges.
+// The panel, a window its reader sizes (`ThemeShowWindow.tsx`). Its picture
+// runs to its edges.
 .theme-show-menu {
   @include menu-surface;
   // Over the menu its row opens it from (1000), and over the title bar.
   z-index: 1001;
+  display: flex;
   box-sizing: border-box;
-  width: min(376px, calc(100vw - 16px));
+  flex-direction: column;
   padding: 0;
-  overflow-x: hidden;
 }
 
+// What does not fit is given up by the list, which scrolls, and then by the
+// picture. The menu lets its grips past its edge, so its corners are cut here.
 .theme-show-panel {
-  color: $text-primary;
   display: flex;
+  min-height: 0;
+  flex: 0 1 auto;
   flex-direction: column;
+  overflow: hidden;
+  border-radius: calc(#{$card-radius} - 1px);
+  color: $text-primary;
+
+  > * {
+    flex: none;
+  }
 }
 
 // Words over a picture of any theme, light or dark: their own ground under
 // them and white on it, whatever the window's ink is.
 .theme-show-stage {
   position: relative;
+  min-height: 130px;
+  flex: 0 0.1 auto;
   overflow: hidden;
   aspect-ratio: 16 / 10;
   background: $black;
@@ -477,8 +490,8 @@
 }
 
 .theme-show-list {
-  max-height: 244px;
-  flex: none;
+  min-height: 98px;
+  flex: 0 1 auto;
   padding: 4px 6px;
   margin: 0;
   overflow: hidden auto;

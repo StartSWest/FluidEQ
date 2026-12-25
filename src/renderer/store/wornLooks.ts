@@ -261,15 +261,15 @@ let releasePlate: (() => void) | undefined;
 
 /**
  * The worn theme's plate on the document while the account has the theme and
- * the theme has a rack recipe to make it of; the window's own colours the
- * moment it does not.
+ * the theme has a recipe to make it of, a plate's own or its DSP skin's; the
+ * window's own colours the moment it does not.
  */
 const drawPlate = () => {
   if (typeof document === 'undefined') {
     return;
   }
   const pack = theme === undefined ? undefined : ownedLookPack(theme);
-  const recipe = pack?.rack;
+  const recipe = pack?.theme?.plate ?? pack?.rack;
   const next = pack && recipe ? `${pack.id}@${pack.version}` : undefined;
   if (next === drawnPlate) {
     return;

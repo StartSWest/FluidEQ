@@ -322,6 +322,7 @@ export const createWindowPlacement = ({
       isMaximized: isLive ? window.isMaximized() : false,
       isFullScreen: isLive ? window.isFullScreen() : false,
       isSystemFullScreen: isLive ? windowModes.isSystemFullScreen() : false,
+      isBeingSized: isLive ? windowModes.isBeingSized() : false,
       mode: modes.mode,
       isPinned: modes.isPinned,
       zoom: isLive ? window.webContents.getZoomFactor() : 1,

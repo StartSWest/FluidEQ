@@ -110,6 +110,12 @@ export interface ISceneSubmission {
    * before 0165, which never listed FluidEQ's own here.
    */
   official?: true;
+  /**
+   * Made for the desktop, which is FluidWallpapers' (the server's `kind`):
+   * what became of it is that app's news. Absent for FluidEQ's own kind, and
+   * from a server that does not say.
+   */
+  wallpaper?: true;
 }
 
 export const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -203,5 +209,6 @@ export const parseSubmissionRow = (
       ? { sha256: value.payload_sha256 }
       : {}),
     ...(value.official === true ? { official: true as const } : {}),
+    ...(value.kind === 'wallpaper' ? { wallpaper: true as const } : {}),
   };
 };

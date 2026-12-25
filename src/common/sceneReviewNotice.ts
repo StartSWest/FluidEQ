@@ -20,6 +20,11 @@ import type { TLocalizedName } from './scenePacks';
  *
  * Told once. A notice put away marks what it was about as seen; only
  * something new brings it back.
+ *
+ * AND ONLY OF FLUIDEQ'S SCENES (Ivan, 2026-12-25: "don't show FluidWallpapers
+ * notifications in FluidEQ, because those scenes are for FluidWallpapers"). One
+ * account sends scenes from both apps and the server lists them together;
+ * FluidWallpapers tells its maker of a desktop's in its own window.
  */
 
 export type TSceneReviewNotice =
@@ -89,6 +94,7 @@ export const sceneReviewNotice = ({
   const oldest = now - ANSWER_NEWS_DAYS * 24 * 60 * 60 * 1000;
   const answered = (mine ?? []).filter(
     (entry) =>
+      !entry.wallpaper &&
       entry.state !== 'pending' &&
       entry.decidedAt !== undefined &&
       Date.parse(entry.decidedAt) >= oldest &&

@@ -562,6 +562,14 @@ export const createWindowModes = (
     isSystemFullScreen: () => fullScreen.isSystem(),
 
     /**
+     * Whether the listener is dragging the app window's edge. Of Windows
+     * only: a Mac draws the window and its page in step by itself, and Linux
+     * never says when a drag has ended.
+     */
+    isBeingSized: () =>
+      process.platform === 'win32' && isDragging && memory.mode === 'app',
+
+    /**
      * The window, back in the middle of the screen it is nearest.
      *
      * The way out of a window nobody can reach: a player dragged almost

@@ -146,6 +146,25 @@ SPDX-License-Identifier: GPL-3.0-or-later
   --dress-lit-face-press: #{$lit-press}, #{$own-on};
   --dress-lit-relief: #{$lit-relief};
 
+  // THE ANSWER THAT CANNOT BE TAKEN BACK: the same key, cut in the window's
+  // one red (Ivan, 2026-12-25, Clear EQ's question under a theme, its red a
+  // flat block beside the theme's own keys: "fix those delete buttons to
+  // match the theme buttons"). Never in the theme's "on", which would read
+  // as the suggested action.
+  $danger-face: $red-solid;
+  $danger-relief: foot(tint($black, 34%), 3px);
+  @if not $line {
+    $danger-face: (
+      linear-gradient(tint(white, 22%), tint(white, 0%) 55%, tint($black, 18%)),
+      $red-solid
+    );
+    $danger-relief: ($raised, ring(tint($black, 42%)));
+  }
+  --dress-danger-face: #{$danger-face};
+  --dress-danger-face-hover: #{$lit-hover}, #{$red-solid};
+  --dress-danger-face-press: #{$lit-press}, #{$red-solid};
+  --dress-danger-relief: #{$danger-relief};
+
   // THE CHOSEN ONE OF A SET, or a button that is a switch, on: a key of the
   // plate with the accent's line under its word; a capsule of the accent; a
   // word on the accent's line. Its pointer shows on its edge, not its face.

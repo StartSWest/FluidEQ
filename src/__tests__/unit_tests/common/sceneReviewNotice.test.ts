@@ -41,6 +41,27 @@ describe('a maker told what became of their scene', () => {
     });
   });
 
+  it('says nothing of a desktop’s, which is FluidWallpapers’ news, and still tells of its own', () => {
+    const desktop = answer({
+      sceneId: 'aurora-desk',
+      wallpaper: true,
+      decidedAt: at(1),
+    });
+    expect(
+      sceneReviewNotice({ mine: [desktop], seen: none, now: NOW }),
+    ).toBeUndefined();
+    expect(
+      sceneReviewNotice({
+        mine: [
+          { ...desktop, state: 'rejected', reason: 'quality' },
+          answer({ decidedAt: at(6) }),
+        ],
+        seen: none,
+        now: NOW,
+      }),
+    ).toMatchObject({ kind: 'approved', sceneId: 'lake' });
+  });
+
   it('says an approved version above the first one is an update', () => {
     expect(
       sceneReviewNotice({

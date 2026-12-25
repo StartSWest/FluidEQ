@@ -243,11 +243,12 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   when Windows is set to show less motion.
 - **Blued Steel, drawn anew.** The theme FluidEQ opens with has a graph and an
   output meter of its own, for everybody, and its graph asks less of the
-  computer's graphics than the one before.
+  computer's graphics than the one before. Its sliders are steel faders with a
+  lit line, in slots cut into dark blued steel.
 - **Christmas on Blued Steel.** From 1 December to 6 January, the theme
-  FluidEQ opens with hangs lights over the window, on the EQ's graph and on
-  every dialog, and the pet wears a hat. **Seasonal decorations** in the main
-  menu, under Tint, takes it all off.
+  FluidEQ opens with hangs lights on the EQ's graph and on every dialog, and
+  the pet wears a hat. **Seasonal decorations** in the main menu, under Tint,
+  takes it all off.
 - **The theme FluidEQ opens with stays fresh.** With an account, FluidEQ brings
   the newest version of its default theme by itself and keeps it on this
   computer. A theme you chose, or a window you left bare, stays as it is.
