@@ -4,17 +4,19 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { ReactNode } from 'react';
+import { ReactNode, useMemo } from 'react';
 import { TranslationKey } from '../../common/i18n/en';
 import type { TStagePlace } from '../../common/stagePlaces';
 import LabelledKnob from '../components/LabelledKnob';
 import DevicePanel from '../device/DevicePanel';
-import { DeviceHand } from '../device/deviceStage';
+import { DeviceHand, useDeviceSentence } from '../device/deviceStage';
 import type { IDevicePiece } from '../device/devicePiece';
 import { COMING, leaveDevice, useWornDevice } from '../device/wornDevices';
 import { useTranslation } from '../utils/I18nContext';
 import Switch from '../widgets/Switch';
+import { useDspPresetScope } from './presetScope';
 import { useIsStagePage } from './stageLayout';
+import stageTitle from './stageTitle';
 import useBarWords from './useBarWords';
 
 /**
@@ -164,7 +166,22 @@ const pieceOfCard = (id: string): string | undefined =>
 /** A device writes the stage's sentence itself, where it has a place for it. */
 interface IDeviceCardProps extends Omit<IProcessorCardProps, 'descriptionKey'> {
   piece: IDevicePiece;
+  /** The stage's own name, which is the one a device asks the app for. */
+  ownTitleKey: TranslationKey;
 }
+
+/** The name on a device's head, where the page goes by another than the stage's. */
+const DeviceTitle = ({
+  own,
+  title,
+}: {
+  own: TranslationKey;
+  title: TranslationKey;
+}) => {
+  const keys = useMemo(() => [own], [own]);
+  useDeviceSentence(keys, title === own ? undefined : title);
+  return null;
+};
 
 /**
  * The same page as a theme's device (`DeviceBoard.tsx`): its controls are the
@@ -173,6 +190,7 @@ interface IDeviceCardProps extends Omit<IProcessorCardProps, 'descriptionKey'> {
  */
 const DeviceCard = ({
   titleKey,
+  ownTitleKey,
   toolbar,
   beforePower,
   id,
@@ -199,6 +217,7 @@ const DeviceCard = ({
         isOn={isEnabled}
         onFailed={(why) => leaveDevice('rack', pieceOfCard(id) ?? id, why)}
       >
+        <DeviceTitle own={ownTitleKey} title={titleKey} />
         {toolbar}
         {beforePower}
         <DeviceHand id="stage.on">
@@ -218,7 +237,9 @@ const DeviceCard = ({
 
 /** A stage's card: the theme's device where it brings one, or FluidEQ's own. */
 export const ProcessorCard = (props: IProcessorCardProps) => {
-  const { id, descriptionKey, ...rest } = props;
+  const { id, descriptionKey, titleKey: ownTitleKey, ...rest } = props;
+  const titleKey = stageTitle(ownTitleKey, useDspPresetScope());
+  const card = { ...rest, id, titleKey };
   const isPage = useIsStagePage();
   const piece = useWornDevice('rack', isPage ? pieceOfCard(id) : undefined);
   if (piece === COMING) {
@@ -226,10 +247,10 @@ export const ProcessorCard = (props: IProcessorCardProps) => {
   }
   return piece ? (
     // eslint-disable-next-line react/jsx-props-no-spreading -- the same card, drawn by one of two hands
-    <DeviceCard {...rest} id={id} piece={piece} />
+    <DeviceCard {...card} ownTitleKey={ownTitleKey} piece={piece} />
   ) : (
     // eslint-disable-next-line react/jsx-props-no-spreading -- the same card, drawn by one of two hands
-    <OwnCard {...rest} id={id} descriptionKey={descriptionKey} />
+    <OwnCard {...card} descriptionKey={descriptionKey} />
   );
 };
 
