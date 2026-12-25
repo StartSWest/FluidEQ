@@ -41,7 +41,7 @@ struct Capture::State {
   }
   ~State() {
     stop();
-    const auto running = address(kAudioProcessPropertyIsRunningOutput);
+    const auto running = address(kAudioProcessPropertyIsRunning);
     for (const auto process : watched_engines)
       AudioObjectRemovePropertyListener(process, &running, changed, this);
     for (const auto selector : selectors) {
@@ -74,7 +74,9 @@ struct Capture::State {
     }
     std::sort(result.begin(), result.end());
     result.erase(std::unique(result.begin(), result.end()), result.end());
-    const auto running = address(kAudioProcessPropertyIsRunningOutput);
+    // macOS sends no notice of the output's own (`IsRunningOutput`), which is
+    // what is then read: `kStarted` in the engine's controller.cpp.
+    const auto running = address(kAudioProcessPropertyIsRunning);
     for (const auto process : watched_engines)
       if (std::find(engines.begin(), engines.end(), process) == engines.end())
         AudioObjectRemovePropertyListener(process, &running, changed, this);

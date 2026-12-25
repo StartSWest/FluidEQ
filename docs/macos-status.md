@@ -1139,6 +1139,16 @@ Read in the 14.5 and 26.5 SDKs' `CATapDescription.h` and `AudioHardware*.h`.
   crosses over now. Windows has the same gap on the DSP page's Front pair / All
   channels switch, and `main` wants the same line.
 
+### An app that starts to play is heard from its start
+
+Found by the trial below on 2026-12-25 and older than this work. The engine
+rests while nothing plays and waits for macOS to say that an app started. It
+listened for `kAudioProcessPropertyIsRunningOutput`, which macOS never sends:
+the tone played on untouched for 20 seconds, four times out of four, until
+another program opened. It listens for `kAudioProcessPropertyIsRunning` too,
+which is sent, and asks the first when it comes. Share Audio and the live
+meters watched the engine the same way (`capture.mm`).
+
 ### Limits
 
 - An app that plays to another output by its own choice stays there,

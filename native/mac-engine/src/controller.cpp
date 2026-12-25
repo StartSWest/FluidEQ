@@ -55,6 +55,23 @@ constexpr AudioObjectPropertyAddress kFollowed[] = {
      kAudioObjectPropertyScopeOutput, kAudioObjectPropertyElementMain},
 };
 
+/**
+ * What an app's sound starting or stopping is heard by. The engine's question
+ * is whether it is playing (`is_running_output`), but macOS sends no notice of
+ * that property's own changes: on a Mac with 15.8 an app that started was seen
+ * only when something else happened, four times out of four. It does send one
+ * for the app running audio of any kind, and the other two are for an app that
+ * is already recording when it starts to play.
+ */
+constexpr AudioObjectPropertyAddress kStarted[] = {
+    {kAudioProcessPropertyIsRunning, kAudioObjectPropertyScopeGlobal,
+     kAudioObjectPropertyElementMain},
+    {kAudioProcessPropertyIsRunningOutput, kAudioObjectPropertyScopeGlobal,
+     kAudioObjectPropertyElementMain},
+    {kAudioProcessPropertyDevices, kAudioObjectPropertyScopeOutput,
+     kAudioObjectPropertyElementMain},
+};
+
 /** One line to the app's log, which reads this process's stderr. */
 void say(const std::string& line) {
   std::fprintf(stderr, "FluidEQ-Engine: %s\n", line.c_str());
@@ -107,11 +124,8 @@ Controller::~Controller() {
                                       &Controller::property_changed, this);
     listening_processes_ = false;
   }
-  AudioObjectPropertyAddress running =
-      global_address(kAudioProcessPropertyIsRunningOutput);
   for (const AudioObjectID process : listened_processes_) {
-    AudioObjectRemovePropertyListener(process, &running,
-                                      &Controller::property_changed, this);
+    listen_to_app(process, false);
   }
   listened_processes_.clear();
 }
@@ -145,20 +159,28 @@ void Controller::listen_to(AudioObjectID device) noexcept {
   listened_device_ = device;
 }
 
+void Controller::listen_to_app(AudioObjectID process, bool on) noexcept {
+  for (const AudioObjectPropertyAddress& started : kStarted) {
+    if (on) {
+      AudioObjectAddPropertyListener(process, &started,
+                                     &Controller::property_changed, this);
+    } else {
+      AudioObjectRemovePropertyListener(process, &started,
+                                        &Controller::property_changed, this);
+    }
+  }
+}
+
 bool Controller::others_playing() {
   const AudioObjectID self = own_process_object();
   const std::vector<AudioObjectID> processes = process_objects();
-  AudioObjectPropertyAddress running =
-      global_address(kAudioProcessPropertyIsRunningOutput);
   // Listened to from the moment each appears and let go when it is gone, so
   // an app starting to play wakes the engine rather than the engine looking.
   for (const AudioObjectID process : processes) {
     if (process != self &&
         std::find(listened_processes_.begin(), listened_processes_.end(),
-                  process) == listened_processes_.end() &&
-        AudioObjectAddPropertyListener(process, &running,
-                                       &Controller::property_changed,
-                                       this) == noErr) {
+                  process) == listened_processes_.end()) {
+      listen_to_app(process, true);
       listened_processes_.push_back(process);
     }
   }
@@ -169,9 +191,7 @@ bool Controller::others_playing() {
                            std::find(processes.begin(), processes.end(),
                                      process) == processes.end();
                        if (gone) {
-                         AudioObjectRemovePropertyListener(
-                             process, &running, &Controller::property_changed,
-                             this);
+                         listen_to_app(process, false);
                        }
                        return gone;
                      }),

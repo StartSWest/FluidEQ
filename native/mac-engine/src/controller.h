@@ -70,6 +70,7 @@ class Controller {
   /** The output, the configuration, the tap and the status: one pass. */
   void follow();
   void listen_to(AudioObjectID device) noexcept;
+  void listen_to_app(AudioObjectID process, bool on) noexcept;
   /**
    * Whether any app but this engine is playing, listening from here on to
    * every app Core Audio knows for the moment that changes.
