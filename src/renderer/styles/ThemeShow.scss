@@ -37,7 +37,7 @@ $slide-reach: 14vh;
   min-width: 0;
   height: $control-height-xs;
   padding: 0;
-  border-radius: $radius-xs;
+  border-radius: var(--capsule-key-radius, #{$radius-xs});
   @include button-plain;
 
   // Drawn as large as the marks beside it, and as heavy.
@@ -127,11 +127,30 @@ $slide-reach: 14vh;
 }
 
 :root:active-view-transition-type(theme-show) {
-  // From the right; the theme before comes from the left.
-  --slide-from: 1;
-
+  // From the right; the theme before comes from the left. Said on the picture
+  // and not on the root, whose every value the whole window inherits: there it
+  // was restyled whole as the change began, and again as it ended.
   &::view-transition {
+    --slide-from: 1;
+
     pointer-events: none;
+  }
+
+  // The parts that go on moving in the window that leaves
+  // (`crossing/liveParts.ts`): the canvas itself where it stood, and over it
+  // what the old window had painted over it.
+  &::view-transition-group(*.theme-leaves) {
+    animation: none;
+  }
+
+  &::view-transition-old(*.theme-leaves),
+  &::view-transition-new(*.theme-leaves) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+
+  &::view-transition-old(*.is-part):not(:only-child) {
+    display: none;
   }
 
   &::view-transition-old(root) {
@@ -160,8 +179,23 @@ $slide-reach: 14vh;
   }
 }
 
-:root:active-view-transition-type(theme-show-back) {
+:root:active-view-transition-type(theme-show-back)::view-transition {
   --slide-from: -1;
+}
+
+// Where the leaving parts are laid: seen only as pieces of that picture.
+.leaving-parts {
+  display: none;
+
+  :root:active-view-transition & {
+    display: block;
+  }
+}
+
+.leaving-part {
+  position: fixed;
+  overflow: hidden;
+  pointer-events: none;
 }
 
 @keyframes theme-show-edge {

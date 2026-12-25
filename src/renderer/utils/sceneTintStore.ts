@@ -21,6 +21,11 @@ import {
 } from './sceneTint';
 import { DARK_KNEE, darkenSurfaces } from './sceneTintDark';
 import { getThemeShade, stepThemeShadeWith, subscribeTheme } from './theme';
+import {
+  beginCrossing,
+  endCrossing,
+  openCrossing,
+} from '../crossing/liveParts';
 import { tellOnceWritten, writeThenTell } from './windowWrites';
 import { setLightWindow } from './windowSide';
 import { migrateStopKey } from './sceneDayColours';
@@ -1180,9 +1185,13 @@ export const fadeWindow = (
     return;
   }
   const { dataset } = document.documentElement;
+  if (slide) {
+    beginCrossing();
+  }
   const transition = document.startViewTransition({
     update: () => {
       if (slide) {
+        openCrossing();
         // The window that comes under a name of its own: the slide moves it
         // apart from the one that leaves.
         dataset.themeComes = '';
@@ -1205,6 +1214,7 @@ export const fadeWindow = (
   const fadeOnward = () => {
     fading = undefined;
     delete dataset.themeComes;
+    endCrossing();
     fadeToWanted();
   };
   transition.finished.then(fadeOnward, fadeOnward);

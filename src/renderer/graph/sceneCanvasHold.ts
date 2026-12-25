@@ -96,9 +96,10 @@ export interface ISceneCanvasHold {
   boxChanged(box: ISceneBox | undefined): void;
   /**
    * The canvas went into another host (`rehost`): a box nothing has measured
-   * yet, so no picture on it is known to fit it.
+   * yet, so no picture on it is known to fit it. `isSeen`: there from now
+   * on, for its first picture to be on with no fade.
    */
-  moved(): void;
+  moved(isSeen?: boolean): void;
   /** Held from outside: no frame settles the picture until let go. */
   pin(held: boolean): void;
   /** A frame is sent to the worker now: the box turn it is drawn for. */
@@ -163,6 +164,7 @@ export const createSceneCanvasHold = (
   firstShown: () => void,
 ): ISceneCanvasHold => {
   let settled = true;
+  let fades = arrival === 'fade';
   let turn = 0;
   let hasShown = false;
   let pinned = false;
@@ -190,8 +192,9 @@ export const createSceneCanvasHold = (
     canvas.style.objectPosition = '';
     if (!hasShown) {
       hasShown = true;
-      canvas.style.transition =
-        arrival === 'fade' ? `opacity ${SETTLE_FADE_MS}ms ease-out` : 'none';
+      canvas.style.transition = fades
+        ? `opacity ${SETTLE_FADE_MS}ms ease-out`
+        : 'none';
       canvas.style.opacity = '1';
       firstShown();
     }
@@ -203,10 +206,17 @@ export const createSceneCanvasHold = (
       box = measured ?? box;
       hold();
     },
-    moved: () => {
+    moved: (isSeen = false) => {
       box = undefined;
       span = undefined;
       hold();
+      if (isSeen && !hasShown) {
+        // Empty until it is drawn on, which is not a frame of white: the
+        // ground under it shows.
+        canvas.style.transition = 'none';
+        canvas.style.opacity = '1';
+        fades = false;
+      }
     },
     pin: (held) => {
       if (held === pinned) {

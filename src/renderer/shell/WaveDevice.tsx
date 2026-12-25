@@ -7,7 +7,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import DevicePanel from '../device/DevicePanel';
 import { waveFit } from '../device/deviceFit';
 import type { IDevicePiece } from '../device/devicePiece';
-import startFrontWaveReader from '../device/readers/frontWave';
 import { leaveDevice } from '../device/wornDevices';
 import { FRONT_WAVE, FrontReadings, useFrontSound } from './frontSound';
 import WavePresetPlate from './wavePreset/WavePresetPlate';
@@ -29,11 +28,12 @@ const WaveDevice = ({ piece }: { piece: IDevicePiece }) => {
       <DevicePanel
         piece={piece}
         fit={waveFit}
+        ear="front-wave"
         isSounding={isSounding}
         isOn
         onFailed={(why) => leaveDevice('wave', FRONT_WAVE, why)}
       >
-        <FrontReadings start={() => startFrontWaveReader(sound)} />
+        <FrontReadings ear="front-wave" sound={sound} />
         <WavePresetPlate isMeterOn openFor={nothingParts} />
       </DevicePanel>
     </div>

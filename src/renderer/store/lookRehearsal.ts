@@ -5,6 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import type { ILookPack } from '../../common/lookPack';
+import { hearAlone, hearWithPage } from '../crossing/liveParts';
 import { deviceKeyOf, deviceSourceOf } from '../device/deviceSource';
 import { dismissUnderstudies, rehearseDrawings } from '../device/understudy';
 import {
@@ -65,6 +66,7 @@ const slotsOf = ({
 ];
 
 const clear = () => {
+  hearWithPage('rehearsal');
   dismissUnderstudies();
   dropDrawnStyleAhead();
   dropDevicesAhead();
@@ -163,6 +165,9 @@ export const rehearseLook = (pack: ILookPack): Promise<void> => {
     mine.isDone = !stop.signal.aborted;
   };
   now = mine;
+  // The parts on the page listen from now on, to go on by their own ears when
+  // the look holds the page as it goes on (`crossing/liveParts.ts`).
+  hearAlone('rehearsal');
   mine.done = draw();
   return mine.done;
 };

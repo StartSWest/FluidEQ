@@ -1206,6 +1206,11 @@ $titlebar-tab-inline: 20px;
   border-radius: dress(radius, $radius-xs);
   -webkit-app-region: no-drag;
 
+  // Each key as round as the capsule leaves it, whatever dresses the capsule:
+  // the face a key has under the pointer was square, and came out through the
+  // rounded end of a theme's (Ivan, 2026-12-25).
+  --capsule-key-radius: #{dress(option-radius, $radius-xs)};
+
   // The chip gives up its raised box and becomes the capsule's left half:
   // its own edge, lift and rims inside a housing that already has all three
   // is a card drawn inside a card.
@@ -1214,7 +1219,7 @@ $titlebar-tab-inline: 20px;
     width: 46px;
     height: $control-height-xs;
     padding: 0;
-    border-radius: $radius-xs;
+    border-radius: var(--capsule-key-radius);
     // The plain tier inside the housing (`_buttonFaces.scss`).
     @include button-plain;
 
@@ -1244,7 +1249,7 @@ $titlebar-tab-inline: 20px;
     height: $control-height-xs;
     margin-left: 2px;
     padding: 0;
-    border-radius: $radius-xs;
+    border-radius: var(--capsule-key-radius);
     @include button-plain;
 
     svg {
@@ -1260,7 +1265,7 @@ $titlebar-tab-inline: 20px;
     min-width: 0;
     height: $control-height-xs;
     padding: 0;
-    border-radius: $radius-xs;
+    border-radius: var(--capsule-key-radius);
     @include button-plain;
 
     svg {

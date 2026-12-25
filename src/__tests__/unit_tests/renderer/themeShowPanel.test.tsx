@@ -13,6 +13,7 @@ import {
 } from 'renderer/themeShow/showStore';
 import ThemeShowAdd from 'renderer/themeShow/ThemeShowAdd';
 import ThemeShowKey from 'renderer/themeShow/ThemeShowKey';
+import ThemeShowList from 'renderer/themeShow/ThemeShowList';
 import ThemeShowPanel from 'renderer/themeShow/ThemeShowPanel';
 import { showLeftText, showTimeText } from 'renderer/themeShow/themeShowWords';
 import * as before from 'renderer/themeShow/windowBefore';
@@ -248,4 +249,38 @@ it('writes times in the language’s own words', () => {
   expect(showLeftText('en', 754_000)).toBe('12:34');
   expect(showLeftText('en', 2.5 * 3_600_000)).toBe('3 hours');
   expect(showLeftText('en', 1.2 * 86_400_000)).toBe('2 days');
+});
+
+it('opens the list on the theme that is on, until a hand is on it', async () => {
+  const ROW = 50;
+  const SEEN = 200;
+  const tall = (name: string, get: (this: HTMLElement) => number) =>
+    Object.defineProperty(HTMLElement.prototype, name, {
+      configurable: true,
+      get,
+    });
+  const kept = ['offsetTop', 'offsetHeight', 'clientHeight'].map(
+    (name) =>
+      [
+        name,
+        Object.getOwnPropertyDescriptor(HTMLElement.prototype, name),
+      ] as const,
+  );
+  tall('offsetTop', function top(this: HTMLElement) {
+    return [...(this.parentElement?.children ?? [])].indexOf(this) * ROW;
+  });
+  tall('offsetHeight', () => ROW);
+  tall('clientHeight', () => SEEN);
+  const names = Array.from({ length: 20 }, (_, at) => `theme-${at}`);
+  names.forEach(add);
+  await show(<ThemeShowList current="theme-12" />);
+  const list = screen.getByRole('list');
+  expect(list.scrollTop).toBe(12 * ROW - (SEEN - ROW) / 2);
+  kept.forEach(([name, was]) => {
+    if (was) {
+      Object.defineProperty(HTMLElement.prototype, name, was);
+    } else {
+      Reflect.deleteProperty(HTMLElement.prototype, name);
+    }
+  });
 });

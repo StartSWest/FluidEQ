@@ -10,6 +10,7 @@ import { createSceneCanvasHold, type ISceneBox } from './sceneCanvasHold';
 import { reportError } from '../utils/logger';
 import type {
   ISceneDrawSize,
+  ISceneEar,
   ISceneFinish,
   ISceneShownFrames,
   TSceneBuildResult,
@@ -75,9 +76,15 @@ export interface ISceneWorkerClient {
   /**
    * The canvas moved into `host`, worker, context and program kept: a scene
    * built ahead on a canvas nobody saw (`scenePreload.ts`) taking its place
-   * on the page. Unseen until its first frame, as a new canvas is.
+   * on the page. Unseen until its first frame, as a new canvas is, unless it
+   * comes with a window that is itself not seen yet (`liveCrossing.ts`).
    */
-  rehost(host: HTMLElement): void;
+  rehost(host: HTMLElement, isSeen?: boolean): void;
+  /** Its picture as it stands to another box of the same size, still drawn. */
+  moveTo(host: HTMLElement): void;
+  /** The sound to its worker, which goes on by it while the page is held. */
+  hear(port: MessagePort, by: ISceneEar): void;
+  deafen(): void;
   /**
    * Settles once the first picture is fully on: its fade-in finished, or at
    * once where it arrives without one. Settles too if the worker goes first,
@@ -553,7 +560,27 @@ export const createSceneWorkerClient = (
         fail(String(error));
       }
     },
-    rehost: (next) => {
+    moveTo: (next) => {
+      watchBox.disconnect();
+      canvasHost = next;
+      next.appendChild(canvas);
+    },
+    hear: (port, by) => {
+      if (disposed || lost) {
+        port.close();
+        return;
+      }
+      worker.postMessage(
+        { kind: 'hear', port, by } satisfies TSceneWorkerRequest,
+        [port],
+      );
+    },
+    deafen: () => {
+      if (!disposed) {
+        send({ kind: 'deafen' });
+      }
+    },
+    rehost: (next, isSeen = false) => {
       if (disposed || next === canvasHost) {
         return;
       }
@@ -563,7 +590,7 @@ export const createSceneWorkerClient = (
       watchBox.observe(next);
       // A new box: off the screen until a frame drawn for it, which for a
       // canvas that has shown nothing yet is its first, faded in.
-      holding.moved();
+      holding.moved(isSeen);
     },
     whenShown: () => fullyShown,
     dispose: () => {

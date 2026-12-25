@@ -129,6 +129,9 @@ export interface IDevicePiece extends Pick<ILookDevice, 'code' | 'pictures'> {
   frameImage?: ArrayBuffer;
 }
 
+/** The readers a device's own thread can read the sound by (`deviceEars.ts`). */
+export type TDeviceEar = 'front-wave' | 'front-column';
+
 /* What crosses between the page, the player and the design. */
 
 export type TToPlayer =
@@ -148,7 +151,14 @@ export type TToPlayer =
       units: number;
     }
   | { kind: 'state'; state: IDeviceState }
-  | { kind: 'frame'; frame: IDeviceFrame };
+  | { kind: 'frame'; frame: IDeviceFrame }
+  /**
+   * Hear the sound by `port` from now on (`listening/soundLine.ts`), read as
+   * `ear` reads it, for while the page is held.
+   */
+  | { kind: 'hear'; port: MessagePort; ear: TDeviceEar }
+  /** The page is back: its frames alone again. */
+  | { kind: 'deafen' };
 
 export type TFromPlayer =
   { kind: 'shown' } | { kind: 'failed'; message: string };

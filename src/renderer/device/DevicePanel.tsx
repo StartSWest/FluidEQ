@@ -8,12 +8,14 @@ import { useMemo, type ReactNode } from 'react';
 import DeviceBoard from './DeviceBoard';
 import { createDeviceDesk } from './deviceDesk';
 import type { IDeviceFit } from './deviceFit';
-import type { IDevicePiece } from './devicePiece';
+import type { IDevicePiece, TDeviceEar } from './devicePiece';
 import { DeviceDeskProvider } from './deviceStage';
 
 interface IDevicePanelProps {
   piece: IDevicePiece;
   fit?: IDeviceFit;
+  /** @see DeviceBoard */
+  ear?: TDeviceEar;
   /** @see DeviceBoard */
   isSounding?: boolean;
   isOn: boolean;
@@ -30,6 +32,7 @@ interface IDevicePanelProps {
 const DevicePanel = ({
   piece,
   fit,
+  ear,
   isSounding,
   isOn,
   onFailed,
@@ -44,6 +47,7 @@ const DevicePanel = ({
         desk={desk.desk}
         piece={piece}
         fit={fit}
+        ear={ear}
         isSounding={isSounding}
         isOn={isOn}
         onFailed={onFailed}

@@ -10,7 +10,6 @@ import DevicePanel from '../device/DevicePanel';
 import type { IDeviceFit } from '../device/deviceFit';
 import type { IDevicePiece } from '../device/devicePiece';
 import { useDeviceControl } from '../device/deviceStage';
-import startFrontColumnReader from '../device/readers/frontColumn';
 import { COMING, leaveDevice, useWornDevice } from '../device/wornDevices';
 import { subscribeToPanels, wornPanels } from '../store/wornSheet';
 import { FrontReadings, useFrontSound } from './frontSound';
@@ -92,11 +91,12 @@ const OutputDrawing = ({
       <DevicePanel
         piece={piece}
         fit={outputFit}
+        ear="front-column"
         isSounding={isSounding}
         isOn
         onFailed={(why) => leaveDevice('theme', OUTPUT_PIECE, why)}
       >
-        <FrontReadings start={() => startFrontColumnReader(sound)} />
+        <FrontReadings ear="front-column" sound={sound} />
         <OutputSide isLight={isLight} />
       </DevicePanel>
     </div>

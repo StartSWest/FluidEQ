@@ -8,6 +8,7 @@ import { hearWorkerErrors } from '../graph/workerErrorHearing';
 import type { IWorkerUncaught } from '../graph/workerErrors';
 import designScript from './designLoop';
 import type {
+  TDeviceEar,
   IDeviceFrame,
   IDeviceNeeds,
   IDevicePiece,
@@ -42,6 +43,9 @@ export interface IDeviceClient {
   ) => Promise<unknown>;
   /** Its canvases to a page that has opened, which hears of it from there on. */
   moveTo: (host: HTMLElement, options: IDeviceClientOptions) => void;
+  /** The sound to its player, which goes on by it while the page is held. */
+  hear: (port: MessagePort, ear: TDeviceEar) => void;
+  deafen: () => void;
   dispose: () => void;
 }
 
@@ -187,6 +191,8 @@ export const startDevice = (
         taking.onShown();
       }
     },
+    hear: (port, ear) => tellPlayer({ kind: 'hear', port, ear }, [port]),
+    deafen: () => tellPlayer({ kind: 'deafen' }),
     dispose: () => {
       isOver = true;
       design.terminate();

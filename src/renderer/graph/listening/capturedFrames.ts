@@ -7,7 +7,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import { createEnergyState, readEnergy } from 'common/spectrumEnergy';
 import { CAPTURE_PROCESSOR } from '../../audio/outputMirror';
 import { reportError } from '../../utils/logger';
-import type { IChartPointData } from '../ChartController';
 import {
   connectLiveFrameReader,
   disconnectReader,
@@ -19,16 +18,16 @@ import {
   createLiveSound,
   type ILiveSound,
 } from '../liveSound';
-import { NO_POINTS, WAVEFORM_POINT_COUNT } from '../liveSpectrumFrames';
 import { hearWorkerErrors } from '../workerErrorHearing';
+import { createListenedFrames } from './listenedFrames';
 import {
   LISTENED_PARTS,
-  type IListenedAxes,
   type IListenedFrame,
   type TFromListener,
   type TListenedParts,
   type TToListener,
 } from './listeningMessages';
+import { openSoundLine } from './soundLine';
 
 /**
  * The live sound for the page's drawings, read in a worker
@@ -64,24 +63,6 @@ const startWorker = () =>
       window.location.href,
     ),
   );
-
-const pointsOn = (axis: readonly number[]): IChartPointData[] =>
-  axis.map((x) => ({ x, y: 0 }));
-
-/** `heights` on `points`, whose objects are reused; none in silence. */
-const raised = (
-  points: IChartPointData[],
-  heights: Float32Array | undefined,
-): IChartPointData[] => {
-  if (!heights) {
-    return NO_POINTS;
-  }
-  heights.forEach((height, index) => {
-    // eslint-disable-next-line no-param-reassign -- the frame's own points, overwritten by the next one as a reader's always were
-    points[index].y = height;
-  });
-  return points;
-};
 
 /** The capture's samples from the audio thread to `blocks`, and their end. */
 const tapInto = (
@@ -135,13 +116,10 @@ const listenInWorker = (
   const tell = (message: TToListener, given: Transferable[] = []) =>
     worker.postMessage(message, given);
 
-  let axes: IListenedAxes | undefined;
+  let onAxes: ReturnType<typeof createListenedFrames> | undefined;
   let latest: IListenedFrame | undefined;
   let shown: IListenedFrame | undefined;
   let frame: ILiveFrame | undefined;
-  let points: IChartPointData[] = [];
-  let graphPoints: IChartPointData[] = [];
-  let finePoints: IChartPointData[] = [];
   /** What has been used since the last asking, and what that one asked. */
   let wants: TListenedParts = { music: false, fine: false, figure: false };
   let asked: { at: number; parts: TListenedParts } | undefined;
@@ -184,33 +162,7 @@ const listenInWorker = (
   const show = (next: IListenedFrame) => {
     shown = next;
     music = next.music ?? music;
-    frame ??= {
-      points: NO_POINTS,
-      graphPoints: NO_POINTS,
-      waveform: new Array<number>(WAVEFORM_POINT_COUNT).fill(0),
-      audioMs: 0,
-      channelPeaks: [],
-      sampleRate: context.sampleRate,
-      sound,
-      readFine: () => {
-        wants.fine = true;
-        return raised(finePoints, shown?.finePoints);
-      },
-      readFigure: () => {
-        wants.figure = true;
-        return shown?.figure;
-      },
-    };
-    frame.audioMs = next.audioMs;
-    frame.points = raised(points, next.points);
-    frame.graphPoints = raised(graphPoints, next.graphPoints);
-    for (let index = 0; index < next.waveform.length; index += 1) {
-      frame.waveform[index] = next.waveform[index];
-    }
-    frame.channelPeaks = next.channelPeaks;
-    frame.channelAverages = next.channelAverages;
-    frame.channelSamples = next.channelSamples;
-    frame.stereo = next.stereo;
+    frame = onAxes?.(next);
     // A louder moment raises the page's scale as well, at once.
     if (next.reference !== undefined) {
       trackReference.current = Math.max(
@@ -224,10 +176,14 @@ const listenInWorker = (
     if (data.kind === 'worker-uncaught') {
       hearing.heard(data.error);
     } else if (data.kind === 'axes') {
-      axes = data.axes;
-      points = pointsOn(axes.points);
-      graphPoints = pointsOn(axes.graphPoints);
-      finePoints = pointsOn(axes.finePoints);
+      onAxes = createListenedFrames({
+        axes: data.axes,
+        sampleRate: context.sampleRate,
+        sound,
+        onUsed: (part) => {
+          wants[part] = true;
+        },
+      });
     } else {
       latest = data.frame;
     }
@@ -242,7 +198,15 @@ const listenInWorker = (
     [line.port2],
   );
   const untap = tapInto(context, source, line.port1);
+  let lastJoined = 0;
+  const closeLine = openSoundLine((port) => {
+    lastJoined += 1;
+    const id = lastJoined;
+    tell({ kind: 'join', id, port }, [port]);
+    return () => tell({ kind: 'leave', id });
+  });
   const close = () => {
+    closeLine();
     worker.terminate();
     untap();
     if (hopsInput) {
@@ -256,7 +220,7 @@ const listenInWorker = (
   return {
     read: () => {
       ask();
-      if (axes && latest && latest !== shown) {
+      if (onAxes && latest && latest !== shown) {
         show(latest);
       }
       return frame;

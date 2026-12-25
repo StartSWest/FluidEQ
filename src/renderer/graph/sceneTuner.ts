@@ -2,21 +2,9 @@ import { SCENE_DAYLIGHT_PARAM } from 'common/sceneDaylight';
 import type { IScenePack } from 'common/scenePacks';
 import type { IScenePaletteValue } from 'common/scenePalette';
 import { SCENE_WORLD_PARAM } from 'common/sceneWorldFront';
-import {
-  NEUTRAL_RESPONSE,
-  createResponseState,
-  isNeutralResponse,
-  respond,
-  respondTexels,
-  type ISceneResponse,
-} from 'common/sceneResponse';
-import { SPECTRUM_TEXELS } from 'common/sceneUniformContract';
-import {
-  SPECTRUM_FULL_TEXELS,
-  createSpectrumFullTexels,
-} from 'common/sceneSpectrumFull';
+import { NEUTRAL_RESPONSE, type ISceneResponse } from 'common/sceneResponse';
+import { createSceneAnswer } from './sceneAnswer';
 import type { ISceneFrame } from './sceneGl';
-import { createSpectrumTexels, createWaveformTexels } from './sceneUniforms';
 
 /**
  * A scene as a member set it up, over what its pack says: values for its own
@@ -59,47 +47,22 @@ export interface ISceneTuner {
   reset(): void;
 }
 
+/** The pack's response with the listener's own over it, key by key. */
+export const responseOf = (
+  own: ISceneResponse | undefined,
+  chosen: Readonly<Partial<ISceneResponse>> | undefined,
+): ISceneResponse => ({ ...(own ?? NEUTRAL_RESPONSE), ...chosen });
+
 /**
  * One scene's tuning, frame by frame, for the runner. The response comes
  * after the test signal, so a member can see what the threshold does to a
  * bass line without hunting for one; it writes into buffers of its own, so a
- * test signal's buffers are never bent in place; and the merged control
- * values are made again only when the pack's or the member's change.
+ * test signal's buffers are never bent in place (`sceneAnswer.ts`); and the
+ * merged control values are made again only when the pack's or the member's
+ * change.
  */
 export const createSceneTuner = (): ISceneTuner => {
-  let state = createResponseState(SPECTRUM_TEXELS);
-  // Contract 11: the whole spectrum, bent as the spectrum is, followed from
-  // where it had got to.
-  let fullState = new Float32Array(SPECTRUM_FULL_TEXELS);
-  const answered = {
-    spectrum: createSpectrumTexels(),
-    waveform: createWaveformTexels(),
-  };
-  const answeredFull = createSpectrumFullTexels();
-  /**
-   * `shaped`'s whole spectrum through `response`, where its producer
-   * measured one; absent, the program lays the spectrum the response has
-   * already bent on the full axis (`sceneSpectrumFullFrame.ts`).
-   */
-  const respondFull = (
-    shaped: ISceneFrame,
-    response: ISceneResponse,
-    deltaMs: number,
-  ) => {
-    if (!shaped.spectrumFull) {
-      return {};
-    }
-    respondTexels(
-      shaped.spectrumFull.texels,
-      response,
-      fullState,
-      deltaMs,
-      answeredFull,
-    );
-    return {
-      spectrumFull: { texels: answeredFull, data: shaped.spectrumFull.data },
-    };
-  };
+  const answer = createSceneAnswer();
   let merged: {
     base: Record<string, number> | undefined;
     overrides: Readonly<Record<string, number>> | undefined;
@@ -199,8 +162,7 @@ export const createSceneTuner = (): ISceneTuner => {
     response: ISceneResponse;
   } = { own: undefined, chosen: undefined, response: NEUTRAL_RESPONSE };
 
-  /** Made again only when the pack's response or the chosen one changes. */
-  const responseOf = (
+  const responseNow = (
     pack: IScenePack | null,
     chosen: Readonly<Partial<ISceneResponse>> | undefined,
   ) => {
@@ -209,7 +171,7 @@ export const createSceneTuner = (): ISceneTuner => {
       heardThrough = {
         own,
         chosen,
-        response: { ...(own ?? NEUTRAL_RESPONSE), ...chosen },
+        response: responseOf(own, chosen),
       };
     }
     return heardThrough.response;
@@ -217,14 +179,11 @@ export const createSceneTuner = (): ISceneTuner => {
 
   return {
     apply: (shaped, deltaMs, pack, base, tuning, daylight) => {
-      const response = responseOf(pack, tuning?.response);
-      const heard = isNeutralResponse(response)
-        ? shaped
-        : {
-            ...shaped,
-            ...respond(shaped, response, state, deltaMs, answered),
-            ...respondFull(shaped, response, deltaMs),
-          };
+      const heard = answer.apply(
+        shaped,
+        responseNow(pack, tuning?.response),
+        deltaMs,
+      );
       const params = paramsOf(pack, base, tuning?.params);
       const palettes = palettesOf(pack, tuning?.palettes);
       const colours = coloursOf(pack, tuning?.colours);
@@ -253,9 +212,6 @@ export const createSceneTuner = (): ISceneTuner => {
         ...(colours ? { colours } : {}),
       };
     },
-    reset: () => {
-      state = createResponseState(SPECTRUM_TEXELS);
-      fullState = new Float32Array(SPECTRUM_FULL_TEXELS);
-    },
+    reset: () => answer.reset(),
   };
 };

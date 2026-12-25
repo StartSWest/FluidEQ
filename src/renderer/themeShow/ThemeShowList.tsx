@@ -1,6 +1,6 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { useLookStore } from '../store/lookStoreState';
 import { canShow, jumpInShow } from './showPlayer';
 import { moveInShow, removeFromShow, useThemeShow } from './showStore';
@@ -10,6 +10,19 @@ import { useShowName } from './themeShowWords';
 
 /** What a dragged row carries, so nothing else dropped here moves one. */
 const DRAG_TYPE = 'application/x-fluideq-show-theme';
+
+/**
+ * The theme that is on, in the middle of what the list shows. By where the
+ * rows are laid and not by where they are seen: the panel grows as it opens.
+ */
+const showCurrent = (list: HTMLElement) => {
+  const row = list.querySelector<HTMLElement>('[aria-current]');
+  if (row) {
+    const above = row.offsetTop - list.offsetTop;
+    // eslint-disable-next-line no-param-reassign -- where a list is scrolled to is written on it
+    list.scrollTop = above - (list.clientHeight - row.offsetHeight) / 2;
+  }
+};
 
 /**
  * The themes in the show, in their order: pressed to go to one, dragged by
@@ -22,8 +35,32 @@ export default function ThemeShowList({ current }: { current: string }) {
   // Read for its changes: what may be worn follows the account.
   useLookStore();
   const [over, setOver] = useState<string>();
+  const list = useRef<HTMLOListElement>(null);
+  // Opened on the theme that is on, and not on the first of sixty (Ivan,
+  // 2026-12-25). The panel takes the height it was left at a moment after its
+  // rows are in it; from the first press or turn of the wheel on, the list is
+  // where the hand puts it.
+  useLayoutEffect(() => {
+    const box = list.current;
+    if (!box) {
+      return undefined;
+    }
+    const taken = new AbortController();
+    const sizes = new ResizeObserver(() => showCurrent(box));
+    const { signal } = taken;
+    const leave = () => {
+      sizes.disconnect();
+      taken.abort();
+    };
+    box.addEventListener('wheel', leave, { signal, passive: true });
+    box.addEventListener('pointerdown', leave, { signal });
+    box.addEventListener('keydown', leave, { signal });
+    showCurrent(box);
+    sizes.observe(box);
+    return leave;
+  }, []);
   return (
-    <ol className="theme-show-list">
+    <ol className="theme-show-list" ref={list}>
       {items.map((item, at) => (
         <ThemeShowRowView
           key={item.id}

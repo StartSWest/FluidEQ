@@ -27,7 +27,13 @@ export type TToListener =
    * second (`capturedFrames.ts`): what nobody has asked for lately is not
    * worked out.
    */
-  | { kind: 'ask'; parts: TListenedParts };
+  | { kind: 'ask'; parts: TListenedParts }
+  /**
+   * A drawing's own thread hears every moment told from here on, by `port`,
+   * without the page in between (`soundLine.ts`).
+   */
+  | { kind: 'join'; id: number; port: MessagePort }
+  | { kind: 'leave'; id: number };
 
 /** The frequency of each point of a frame, said once: only heights travel. */
 export interface IListenedAxes {
@@ -54,6 +60,11 @@ export interface IListenedFrame {
   /** The title bar's figures' bands (`waveFigureSpectrum.ts`). */
   figure: Float32Array | undefined;
 }
+
+/** What a drawing that has joined is told, on the port of its own. */
+export type TToJoined =
+  | { kind: 'axes'; axes: IListenedAxes; sampleRate: number }
+  | { kind: 'frame'; frame: IListenedFrame };
 
 export type TFromListener =
   | { kind: 'axes'; axes: IListenedAxes }

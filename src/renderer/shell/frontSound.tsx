@@ -12,13 +12,14 @@ import {
   useLiveAudioFrameSelector,
 } from '../audio/LiveAudioContext';
 import { LEVEL_FLOOR_DB } from '../graph/outputLevel';
-import type { TDeviceReader } from '../device/deviceDesk';
+import { startReader } from '../device/deviceEars';
+import type { TDeviceEar } from '../device/devicePiece';
 import { useDeviceReader } from '../device/deviceStage';
 import type { IFrontSound } from '../device/readers/frontLevels';
 
 /** The left column and the title bar's wave, by the names a theme's go by. */
-export const FRONT_COLUMN = 'front-column';
-export const FRONT_WAVE = 'front-wave';
+export const FRONT_COLUMN = 'front-column' satisfies TDeviceEar;
+export const FRONT_WAVE = 'front-wave' satisfies TDeviceEar;
 
 /**
  * The output for a part of the window's frame drawn by a theme, and whether
@@ -47,8 +48,20 @@ export const useFrontSound = (): {
   return { sound, isSounding: isHeard && !isPaused };
 };
 
-/** The part's readings, handed to its device: it stands inside its panel. */
-export const FrontReadings = ({ start }: { start: () => TDeviceReader }) => {
-  useDeviceReader(start);
+/**
+ * The part's readings, handed to its device: it stands inside its panel. One
+ * reader for every device the part is worn with: what it has heard is the
+ * music's, and begun again with each theme the wave's last four seconds were
+ * empty at every change of the show.
+ */
+export const FrontReadings = ({
+  ear,
+  sound,
+}: {
+  ear: TDeviceEar;
+  sound: IFrontSound;
+}) => {
+  const reader = useMemo(() => startReader(ear, sound), [ear, sound]);
+  useDeviceReader(() => reader);
   return undefined;
 };

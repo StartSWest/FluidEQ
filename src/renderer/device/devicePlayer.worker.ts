@@ -12,13 +12,16 @@ import {
   type IDevicePictures,
 } from './devicePictures';
 import createDeviceSheets from './deviceSheets';
+import { startEar } from './deviceEars';
 import type {
+  TDeviceEar,
   IDesignAnswer,
   IDeviceFrame,
   IDeviceState,
   TFromPlayer,
   TToPlayer,
 } from './devicePiece';
+import { hearSound, type IOwnHearing } from '../graph/listening/ownHearing';
 import { relayUncaughtErrors, type IWorkerScope } from '../graph/workerErrors';
 
 /**
@@ -214,6 +217,40 @@ const answered = async (answer: IDesignAnswer) => {
   }
 };
 
+/** The sound heard here, while the page may be held (`soundLine.ts`). */
+let hearing: IOwnHearing | undefined;
+/** The page has told it a frame: one drawn ahead of its look is told none. */
+let isTold = false;
+/**
+ * Seconds its own time has run past the page's, which stood still while it
+ * was held: kept, or what turns with it would turn back.
+ */
+let aheadS = 0;
+/** The last drawing was of its own hearing: the page's clock is behind it. */
+let isAhead = false;
+
+const hear = (port: MessagePort, ear: TDeviceEar) => {
+  hearing?.stop();
+  const read = startEar(ear);
+  let before: number | undefined;
+  const own = hearSound(port, (heard, now) => {
+    const elapsedMs = before === undefined ? 0 : now - before;
+    before = now;
+    // Read from the first moment, so its falls and its history stand where
+    // the page's do by the time it is drawn from.
+    const r = read(heard, now, own.heardMs(), frame.r);
+    if (isTold && own.isOwn()) {
+      // Its time stands still in silence, as the page's does.
+      const playing = heard.points.length > 0;
+      const stepS = playing ? Math.min(0.1, elapsedMs / 1000) : 0;
+      frame = { t: frame.t + stepS, playing, r };
+      isAhead = true;
+      ask();
+    }
+  });
+  hearing = own;
+};
+
 scope.onmessage = ({ data }) => {
   if (data.kind === 'open') {
     ({ canvas, design } = data);
@@ -238,8 +275,22 @@ scope.onmessage = ({ data }) => {
     state = data.state;
     isStillOld = true;
     ask();
+  } else if (data.kind === 'hear') {
+    hear(data.port, data.ear);
+  } else if (data.kind === 'deafen') {
+    hearing?.stop();
+    hearing = undefined;
   } else {
-    frame = data.frame;
-    ask();
+    isTold = true;
+    if (isAhead) {
+      aheadS = frame.t - data.frame.t;
+    }
+    // What it hears itself is newer than what the page has read of it.
+    if (!hearing?.isOwn()) {
+      isAhead = false;
+      frame = { ...data.frame, t: data.frame.t + aheadS };
+      ask();
+    }
+    hearing?.pageTold();
   }
 };

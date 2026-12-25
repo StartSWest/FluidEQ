@@ -336,3 +336,88 @@ describe('a drawing the page lays something of its own into the middle of', () =
     expect(paintedOn()).toEqual(['under', 'over']);
   });
 });
+
+describe('while the page is held', () => {
+  let now = 0;
+  const line = { onmessage: null, close: jest.fn() } as unknown as MessagePort;
+  const say = (data: unknown) =>
+    line.onmessage?.({ data } as MessageEvent<unknown>);
+  const loud = (peak: number) => ({
+    kind: 'frame',
+    frame: {
+      audioMs: now,
+      reference: undefined,
+      points: Float32Array.of(-10, -10),
+      graphPoints: Float32Array.of(-10),
+      finePoints: undefined,
+      waveform: new Float32Array(4),
+      channelPeaks: [peak, peak],
+      channelAverages: [peak / 2, peak / 2],
+      channelSamples: [],
+      stereo: undefined,
+      music: undefined,
+      figure: undefined,
+    },
+  });
+  const hears = () => {
+    tell({ kind: 'hear', port: line, ear: 'front-column' });
+    say({
+      kind: 'axes',
+      axes: { points: [100, 200], graphPoints: [100], finePoints: [] },
+      sampleRate: 48_000,
+    });
+  };
+  /** What the design was last asked to draw. */
+  const last = () => asks[asks.length - 1].frame;
+  /** A moment is heard, asked for, drawn and taken by the screen. */
+  const step = async (ms: number, peak: number) => {
+    now += ms;
+    say(loud(peak));
+    await answer({ live: `<circle r="${now}"/>` });
+  };
+  beforeEach(() => {
+    now = 0;
+    jest.spyOn(performance, 'now').mockImplementation(() => now);
+  });
+  afterEach(() => jest.restoreAllMocks());
+
+  it('goes on by its own ears, and in time that never turns back', async () => {
+    size(400);
+    turn(1);
+    await answer({ still: STILL, live: LIVE });
+    hears();
+    music(5);
+    await answer({ live: LIVE });
+    // The page tells it: what it hears is only listened to.
+    now = 10;
+    say(loud(0.5));
+    const told = asks.length;
+    // The page falls silent.
+    now = 100;
+    await step(16, 0.5);
+    await step(16, 0.5);
+    expect(asks.length).toBeGreaterThan(told);
+    expect(last().playing).toBe(true);
+    expect(last().t).toBeGreaterThan(5);
+    const level = last().r.level as Float32Array;
+    expect(level[0]).toBeCloseTo(20 * Math.log10(0.5), 1);
+    const reached = last().t;
+    // And is back, with a clock that stood still meanwhile.
+    tell({ kind: 'deafen' });
+    music(5.02);
+    await answer({ live: LIVE });
+    music(5.04);
+    expect(last().t).toBeGreaterThanOrEqual(reached);
+  });
+
+  it('draws nothing by itself before its place has told it anything', async () => {
+    size(400);
+    turn(1);
+    await answer({ still: STILL, live: LIVE });
+    hears();
+    const told = asks.length;
+    await step(16, 0.5);
+    await step(16, 0.5);
+    expect(asks).toHaveLength(told);
+  });
+});

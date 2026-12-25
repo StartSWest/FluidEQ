@@ -9,7 +9,6 @@ import DevicePanel from '../device/DevicePanel';
 import type { IDevicePiece, IDevicePlan } from '../device/devicePiece';
 import { useDeviceControl, useDevicePlan } from '../device/deviceStage';
 import { meterFit, meterPlaceOf } from '../device/meterWindow';
-import startFrontColumnReader from '../device/readers/frontColumn';
 import { leaveDevice } from '../device/wornDevices';
 import {
   FRONT_COLUMN,
@@ -93,11 +92,12 @@ export default function MeterDevice({ piece }: { piece: IDevicePiece }) {
       <DevicePanel
         piece={piece}
         fit={fit}
+        ear="front-column"
         isSounding={isSounding}
         isOn
         onFailed={(why) => leaveDevice('meter', FRONT_COLUMN, why)}
       >
-        <FrontReadings start={() => startFrontColumnReader(sound)} />
+        <FrontReadings ear="front-column" sound={sound} />
         <HearPlan onPlan={hear} />
         <RestingHand id="power" />
         <RestingHand id="preamp" />

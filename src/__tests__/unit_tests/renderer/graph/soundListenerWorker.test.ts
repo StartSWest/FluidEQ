@@ -179,3 +179,44 @@ it('measures the music and the fine points while they are asked for', () => {
   expect(last.kind === 'frame' && last.frame.finePoints).toBeUndefined();
   expect(last.kind === 'frame' && last.frame.figure).toBeUndefined();
 });
+
+describe('a drawing that hears it for itself', () => {
+  const join = (id: number) => {
+    const heard: { kind: string }[] = [];
+    const port = {
+      postMessage: (message: { kind: string }) => heard.push(message),
+      close: jest.fn(),
+    };
+    scope.onmessage({
+      data: { kind: 'join', id, port: port as unknown as MessagePort },
+    });
+    return { heard, port };
+  };
+
+  it('is told the axes as it joins, and every moment with nobody else asking', () => {
+    const sound = start();
+    const { heard } = join(1);
+    expect(heard.map(({ kind }) => kind)).toEqual(['axes']);
+    // Past the second a page that has gone silent is waited for.
+    Array.from({ length: 200 }).forEach(() => {
+      sound.arrive(1);
+      settle();
+    });
+    expect(heard.filter(({ kind }) => kind === 'frame').length).toBeGreaterThan(
+      190,
+    );
+  });
+
+  it('is told no more once it leaves', () => {
+    const sound = start();
+    const { heard, port } = join(7);
+    sound.arrive(1);
+    settle();
+    scope.onmessage({ data: { kind: 'leave', id: 7 } });
+    const before = heard.length;
+    sound.arrive(3);
+    settle();
+    expect(heard).toHaveLength(before);
+    expect(port.close).toHaveBeenCalledTimes(1);
+  });
+});

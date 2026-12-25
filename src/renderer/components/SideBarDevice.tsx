@@ -8,7 +8,6 @@ import type { ReactNode } from 'react';
 import DevicePanel from '../device/DevicePanel';
 import { columnFit, type IDeviceFit } from '../device/deviceFit';
 import type { IDevicePiece } from '../device/devicePiece';
-import startFrontColumnReader from '../device/readers/frontColumn';
 import { leaveDevice } from '../device/wornDevices';
 import {
   FRONT_COLUMN,
@@ -20,11 +19,20 @@ import '../styles/FrontDevices.scss';
 /**
  * As wide as the column, and never taller than it: a window lower than the
  * drawing's lowest shows all of it a little smaller, and nothing scrolls.
+ *
+ * Its height is asked for in whole units, so a drawing made for this very room
+ * may be half a unit taller than it. That is no lower window: taken for one,
+ * the column lost a pixel of its width and with it seven or eight of its
+ * height, at every other height of the window, and its foot stood above those
+ * of the panes beside it (Ivan, 2026-12-25: "all needs to be aligned top and
+ * bottom").
  */
-const SIDE_BAR_FIT: IDeviceFit = {
+export const SIDE_BAR_FIT: IDeviceFit = {
   ...columnFit,
-  width: ({ width, height }, plan) =>
-    Math.min(width, (height * plan.width) / plan.height),
+  width: ({ width, height }, plan) => {
+    const whole = (height * plan.width) / plan.height;
+    return whole > width - 1 ? width : whole;
+  },
 };
 
 interface ISideBarDeviceProps {
@@ -47,11 +55,12 @@ const SideBarDevice = ({ piece, isOn, children }: ISideBarDeviceProps) => {
       <DevicePanel
         piece={piece}
         fit={SIDE_BAR_FIT}
+        ear="front-column"
         isSounding={isSounding}
         isOn={isOn}
         onFailed={(why) => leaveDevice('column', FRONT_COLUMN, why)}
       >
-        <FrontReadings start={() => startFrontColumnReader(sound)} />
+        <FrontReadings ear="front-column" sound={sound} />
         {children}
       </DevicePanel>
     </div>

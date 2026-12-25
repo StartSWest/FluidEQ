@@ -11,6 +11,7 @@ import {
   useRef,
   useState,
 } from 'react';
+import { stagePart } from '../crossing/liveParts';
 import { startGraphLoop } from '../dsp/graphLoop';
 import { readDspAnalysisLive } from '../dsp/store';
 import { isWindowStretched } from '../shell/windowSizing';
@@ -24,15 +25,17 @@ import {
   useDevicePage,
   type IDeviceStand,
 } from './aheadDevices';
-import type { IDeviceClient } from './deviceClient';
+import type { IDeviceClient, IDeviceClientOptions } from './deviceClient';
 import { wordsAsked, type IDeviceDesk } from './deviceDesk';
 import DeviceDrags from './DeviceDrags';
 import DeviceFrame from './DeviceFrame';
 import type {
+  IDeviceFrame,
   IDeviceNeeds,
   IDevicePiece,
   IDevicePlan,
   IDeviceState,
+  TDeviceEar,
 } from './devicePiece';
 import { watchPageRoom } from './pageRoom';
 import { useUnderstudy } from './understudy';
@@ -43,6 +46,11 @@ interface IDeviceBoardProps {
   piece: IDevicePiece;
   isOn: boolean;
   fit?: IDeviceFit;
+  /**
+   * What its own thread reads the sound by while the page is held, for a part
+   * that goes on through a change of theme (`crossing/liveParts.ts`).
+   */
+  ear?: TDeviceEar;
   /**
    * Music is passing, for a piece that does not live by the DSP rack's
    * readings: the wave and the EQ's sliders are lit by the capture, with the
@@ -98,6 +106,12 @@ const canvasFor = (
   ];
 };
 
+/** One going on over the old window has nobody left to tell. */
+const GOING_ON: IDeviceClientOptions = {
+  onShown: () => {},
+  onFailed: () => {},
+};
+
 /** How long a device goes on being drawn once the sound stops. */
 const SETTLE_MS = 700;
 
@@ -138,6 +152,7 @@ const DeviceBoard = ({
   piece,
   isOn,
   fit = pageFit,
+  ear,
   isSounding = false,
   onFailed,
 }: IDeviceBoardProps) => {
@@ -168,6 +183,7 @@ const DeviceBoard = ({
   /** What the device has been told, for the next time its page is opened. */
   const told = useRef<IDeviceState>(undefined);
   const paintedAt = useRef<IDeviceStand['size']>(undefined);
+  const frameNow = useRef<IDeviceFrame>(undefined);
   const failed = useRef(onFailed);
   failed.current = onFailed;
   const roomNow = useRef(room);
@@ -272,6 +288,18 @@ const DeviceBoard = ({
     const started =
       ready?.client ?? takeDevice(host.current, piece, page, options);
     client.current = started;
+    // From where the place's last one stood, which is where the music is.
+    if (frameNow.current) {
+      started.frame(frameNow.current);
+    }
+    const box = host.current;
+    const staged =
+      ear &&
+      stagePart({
+        host: () => box,
+        hear: (port) => started.hear(port, ear),
+        deafen: started.deafen,
+      });
     // One that has stood before asks for what it asked then.
     started.needs.then(
       (asks) => setNeeds((was) => (was && stood ? was : asks)),
@@ -279,9 +307,16 @@ const DeviceBoard = ({
     );
     return () => {
       client.current = undefined;
-      started.dispose();
+      if (staged) {
+        staged.retire(
+          (next) => started.moveTo(next, GOING_ON),
+          started.dispose,
+        );
+      } else {
+        started.dispose();
+      }
     };
-  }, [desk, page, piece, understudies]);
+  }, [desk, ear, page, piece, understudies]);
 
   // The room there is: the card's own width, and as much height as the page
   // shows of it without scrolling. Never the card's height, which is the
@@ -438,7 +473,8 @@ const DeviceBoard = ({
       }
       before = playing ? now : 0;
       const r = desk.reader?.(now, playing) ?? {};
-      client.current?.frame({ t: seconds, playing, r });
+      frameNow.current = { t: seconds, playing, r };
+      client.current?.frame(frameNow.current);
       desk.tellFrame({ now, playing, isOn: isLit.current, r });
     });
     wake.current = loop.schedule;
