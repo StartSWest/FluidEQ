@@ -93,6 +93,34 @@ $room: ':is(#{$mic}, #{$game})';
   }
 }
 
+// *** The Equaliser: its curve takes what the room leaves, as on the rack
+// (`_dspEqSizes.scss`, `_plainPages.scss`). Left with the height it has in a
+// page that scrolls, a share of the window's, it was 599px in a 918px room at
+// 1920 by 1152, which put the dials 159px past the foot; and in a lower window
+// it stood in its frame with an empty strip under it.
+#{$room} > #dsp-eq .dsp-eq > .dsp-eq-plot {
+  min-height: 150px;
+  flex: 1 0 150px;
+
+  > .dsp-eq-graph {
+    height: 0;
+    min-height: 0;
+    flex: 1 1 0;
+  }
+}
+
+// *** Dynamics: a band's curve is a square as wide as its column, so in a wide
+// room of a Full HD window it ran 31px past the foot, 94 with the player under
+// the page. What stands round it there is 504px and a line more in the longer
+// languages: it takes the rest, never under 150px.
+#{$room}
+  > #dsp-dynamics
+  .dsp-dynamics-curves:not(.is-narrow)
+  .dsp-dynamics-band__plot {
+  width: min(100%, max(150px, 100cqb - 520px));
+  align-self: center;
+}
+
 // *** The Game filter: its three parts side by side under the picture. One
 // under another they were 829px of a 669px room.
 #{$game} > #dsp-footsteps {
@@ -108,8 +136,12 @@ $room: ':is(#{$mic}, #{$game})';
       align-items: stretch;
       gap: 12px;
 
+      // Footsteps too, in a card of any width: on the rack it takes the whole
+      // row of one under 1280px (`_dspFootsteps.scss`), and here, over the
+      // other two, that put the page 218px past the foot at 1920 by 1032.
       > .dsp-game-part {
         min-width: 0;
+        grid-column: auto;
       }
     }
   }
@@ -203,13 +235,12 @@ $room: ':is(#{$mic}, #{$game})';
 
   // A band's curve is a square as wide as its column, and a column here is
   // wider than the room is high: the curve takes what the room has left
-  // (its figures, the name and Timing are 440px), never under 150px.
+  // (its figures, the name and Timing are 448px), never under 150px.
   #{$room}
     > #dsp-dynamics
     .dsp-dynamics-curves:not(.is-narrow)
     .dsp-dynamics-band__plot {
-    width: min(100%, max(150px, 100cqb - 440px));
-    align-self: center;
+    width: min(100%, max(150px, 100cqb - 448px));
   }
 
   // Its six choices on one line in the longer languages, as in the rack under
