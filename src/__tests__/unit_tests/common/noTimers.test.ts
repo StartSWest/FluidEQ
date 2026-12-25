@@ -84,6 +84,14 @@ const offences = (files: readonly string[], pattern: RegExp): string[] =>
       ),
   );
 
+/**
+ * Where the timers are named to be TAKEN AWAY: a theme's drawing runs in a
+ * worker that loses both before a line of it runs (`designLoop.ts`, `lock`).
+ * A line that is the name in quotes and nothing else, in that file alone.
+ */
+const TAKEN_AWAY =
+  /^renderer[\\/]device[\\/]designLoop\.ts:\d+: '(?:setTimeout|setInterval)',$/;
+
 describe('waiting is spelled with events', () => {
   const sources = SOURCE_DIRS.flatMap((dir) =>
     filesUnder(dir, ['.ts', '.tsx']),
@@ -98,7 +106,10 @@ describe('waiting is spelled with events', () => {
   });
 
   it('calls no setTimeout and no setInterval, by any name', () => {
-    expect(offences(sources, TIMER)).toEqual([]);
+    const named = offences(sources, TIMER);
+    expect(named.filter((line) => !TAKEN_AWAY.test(line))).toEqual([]);
+    // Both are still taken from the drawings.
+    expect(named.filter((line) => TAKEN_AWAY.test(line))).toHaveLength(2);
   });
 
   it('puts no deadline on a child process or a request', () => {
