@@ -12,17 +12,17 @@ import { requestSoundPane } from './soundPane';
  * Whether the EQ mode menu is pinned beside the graph: the first card of the
  * sound panel instead of a menu laid over the curves it changes (Ivan,
  * 2026-10-06: "when that eq mode windows is open I cannot see the curves";
- * of four mockups he chose this one). Pinned from the start: offered behind a
- * pin in the menu, it was never found, and the menu went on covering the
- * curves ("I can see the modal there"). Remembered once somebody puts it back
- * in the menu.
+ * of four mockups he chose this one). In its menu at first: as the first card
+ * it pushed the outputs, and what a theme draws at the panel's foot, out of
+ * sight on the page everybody opens on (Ivan, 2026-12-24: "make eq mode
+ * default unpinned"). Remembered once somebody pins it.
  *
  * The card stands only while the EQ page's own EQ mode button is on screen.
  * That button is what brings the card back into view, and the curves the
  * card changes are drawn on that page. The amp's decks keep the menu: no
  * panel stands beside them.
  */
-const PINNED_AT_FIRST = true;
+const PINNED_AT_FIRST = false;
 const pinnedSetting = createFlagSetting(
   'fluideq.eqModePinned',
   PINNED_AT_FIRST,
@@ -116,9 +116,9 @@ export const takeEqModeTriggerFocus = (): boolean => {
   return owed;
 };
 
-/** For tests: pinned as at first, with nothing owed. */
-export const resetEqModePinForTesting = () => {
-  pinnedSetting.set(PINNED_AT_FIRST);
+/** For tests: as at first, or pinned, with nothing owed. */
+export const resetEqModePinForTesting = (isPinned = PINNED_AT_FIRST) => {
+  pinnedSetting.set(isPinned);
   isRevealOwed = false;
   isTriggerFocusOwed = false;
 };

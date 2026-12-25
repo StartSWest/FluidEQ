@@ -89,7 +89,7 @@ let stopListening: () => void;
 beforeEach(() => {
   jest.clearAllMocks();
   window.localStorage.clear();
-  resetEqModePinForTesting();
+  resetEqModePinForTesting(true);
   takeEqModeReveal();
   paneRequests = 0;
   stopListening = subscribeSoundPaneRequests(() => {
@@ -97,6 +97,15 @@ beforeEach(() => {
   });
 });
 afterEach(() => stopListening());
+
+it('waits in its menu until somebody pins it (Ivan, 2026-12-24)', () => {
+  resetEqModePinForTesting();
+  render(<Panel isPaneShown />);
+  expect(card()).toBeNull();
+  expect(
+    screen.queryByRole('button', { name: 'Show EQ mode beside the graph' }),
+  ).toBeNull();
+});
 
 it('stands beside the graph, not in a menu, until somebody puts it back', () => {
   render(<Panel isPaneShown />);
