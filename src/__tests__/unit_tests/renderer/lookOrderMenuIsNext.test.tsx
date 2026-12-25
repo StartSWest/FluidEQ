@@ -53,6 +53,7 @@ import {
   adoptScenePackListingForTesting,
   resetScenePackStore,
 } from 'renderer/utils/scenePacks';
+import { noteLocalePicked } from 'renderer/utils/windowLocale';
 
 const DAY = 86_400_000;
 
@@ -279,6 +280,7 @@ const scenesOf = (menu: readonly ITile[]) =>
 
 beforeEach(() => {
   window.localStorage.clear();
+  noteLocalePicked('en');
   resetLookSortsForTesting();
   resetScenePackStore();
   resetMemberSceneStore();
@@ -319,6 +321,9 @@ describe('Next walks the looks in the order the picker shows them', () => {
   it('in the window’s language, by its alphabet', async () => {
     window.localStorage.setItem('fluideq.locale', 'es');
     await loadLocale('es');
+    // A window keeps the language it started in until one is picked, and this
+    // one started in English for the case before.
+    noteLocalePicked('es');
     render(
       <I18nProvider>
         <Picker />

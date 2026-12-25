@@ -4,7 +4,7 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { useSyncExternalStore } from 'react';
+import { createContext, useContext, useSyncExternalStore } from 'react';
 import type { IOwnRoom } from '../../../common/dsp/roomImport';
 import { libraryRoomOf } from '../../../common/dsp/recordedRooms';
 import { readOwnRooms } from '../../utils/equalizerApi';
@@ -51,22 +51,38 @@ const subscribe = (listener: () => void): (() => void) => {
   };
 };
 
-export const useOwnRooms = (): readonly IOwnRoom[] =>
-  useSyncExternalStore(subscribe, () => rooms);
+/**
+ * The rooms of a drawing of the Room, handed to it: Help shows the page as it
+ * is, and never asks for the reader's own.
+ */
+export const GivenRooms = createContext<readonly IOwnRoom[] | undefined>(
+  undefined,
+);
+
+const asksNobody = () => () => undefined;
+
+export const useOwnRooms = (): readonly IOwnRoom[] => {
+  const given = useContext(GivenRooms);
+  const own = useSyncExternalStore(given ? asksNobody : subscribe, () => rooms);
+  return given ?? own;
+};
 
 /**
  * Whether `key` names a room this computer does not have: its file was thrown
  * away by hand, or the rack came from somebody else's.
  */
-export const useIsRoomGone = (key: number): boolean =>
-  useSyncExternalStore(
-    subscribe,
+export const useIsRoomGone = (key: number): boolean => {
+  const given = useContext(GivenRooms);
+  return useSyncExternalStore(
+    given ? asksNobody : subscribe,
     () =>
+      given === undefined &&
       isRead &&
       key !== 0 &&
       libraryRoomOf(key) === undefined &&
       rooms.every((room) => room.key !== key),
   );
+};
 
 /** What a recorded room is called, whoever brought it. */
 export const recordedNameOf = (key: number): string =>

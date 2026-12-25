@@ -88,7 +88,7 @@ $curve: '#{$page} > .dsp-card > .dsp-curve';
   > b {
     min-width: 0;
     flex: 1 1 auto;
-    overflow: hidden;
+    overflow: clip visible;
     font-variant-numeric: tabular-nums;
     text-align: start;
     text-overflow: ellipsis;

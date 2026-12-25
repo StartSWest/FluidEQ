@@ -3,9 +3,11 @@
 import { DSP_DEFAULTS } from 'common/dsp/chain';
 import { roomPresetSettings } from 'common/dsp/roomPresets';
 import { NOISE_PROFILE_BANDS } from 'common/dsp/noiseProfile';
+import type { IOwnRoom } from 'common/dsp/roomImport';
 import DspDenoiseCard from '../../dsp/DspDenoiseCard';
 import DspRoomCard from '../../dsp/DspRoomCard';
 import type { IDspInputAnalysisState } from '../../dsp/meterStore';
+import { GivenRooms } from '../../dsp/rooms/ownRoomsStore';
 import type { IRoomLive } from '../../dsp/useRoomLive';
 import '../../styles/Dsp.scss';
 
@@ -96,20 +98,23 @@ const ROOM = {
   enabled: true,
 };
 const SEVEN_ONE: IRoomLive = { state: '7.1', channels: 8 };
+const NO_ROOMS: readonly IOwnRoom[] = [];
 
 /** The Room chapter's card. */
 export function RoomDrawing() {
   return (
-    <div className="dsp-panel">
-      <div className="dsp-stage">
-        <DspRoomCard
-          room={ROOM}
-          live={SEVEN_ONE}
-          onPatch={nothing}
-          onCommit={nothing}
-          onToggle={nothing}
-        />
+    <GivenRooms.Provider value={NO_ROOMS}>
+      <div className="dsp-panel">
+        <div className="dsp-stage">
+          <DspRoomCard
+            room={ROOM}
+            live={SEVEN_ONE}
+            onPatch={nothing}
+            onCommit={nothing}
+            onToggle={nothing}
+          />
+        </div>
       </div>
-    </div>
+    </GivenRooms.Provider>
   );
 }

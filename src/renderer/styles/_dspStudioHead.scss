@@ -438,7 +438,7 @@ $dsp-bar-pin-inset: 14px;
     min-width: 84px;
     max-width: max-content;
     flex: 1 1 0;
-    overflow: hidden;
+    overflow: clip visible;
     text-overflow: ellipsis;
 
     &::before {

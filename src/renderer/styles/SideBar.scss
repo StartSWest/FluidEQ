@@ -395,11 +395,9 @@ $name-reach: 14px;
 
 .side-bar__figure-name {
   max-width: 100%;
-  overflow: hidden;
   color: $text-faint;
   font-size: $text-micro;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  @include truncate;
 }
 
 // The strips stand on the pane itself. They stood in a recessed well for a
