@@ -102,6 +102,9 @@ const DspRoomDevice = ({
   useDeviceControl('room.levels', { value: room.levels });
   useDeviceControl('room.mutes', { value: room.mutes });
   useDeviceControl('room.renderer', { value: room.rendererVersion });
+  // A drawing writes no length of a recorded room: the dials' figures would
+  // be read as the real room's, which nobody wrote down.
+  useDeviceControl('room.recorded', { value: room.recording !== 0 });
   // The still part of the picture shows who is fed: said as a value too, it
   // is drawn again when the stream changes.
   useDeviceControl('room.state', { value: state });

@@ -7,10 +7,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
 /**
  * A theme's device writes the Room's line itself, by the app's own key. With a
  * recorded room playing that line has to say what rests: it stood in a notice
- * over the device's dials instead, and covered their names (2026-12-24).
+ * over the device's dials instead, and covered their names (2026-12-24). And
+ * no length: the devices wrote the resting dials' metres as the room's own.
  */
 
-import { act, render } from '@testing-library/react';
+import '@testing-library/jest-dom';
+import { act, render, screen } from '@testing-library/react';
 import { DSP_DEFAULTS, IRoomSettings } from '../../../common/dsp/chain';
 import { LIBRARY_ROOMS } from '../../../common/dsp/recordedRooms';
 import en from '../../../common/i18n/en';
@@ -83,5 +85,20 @@ describe('the line a theme\u2019s device writes in the Room', () => {
     rerender(page(desk, recorded));
     act(() => unmount());
     expect(desk.instead.size).toBe(0);
+  });
+
+  it('is told a recorded room from the app\u2019s own, and names no length of it', () => {
+    const desk = createDeviceDesk();
+    const speaker = () =>
+      screen.getByRole('button', {
+        hidden: true,
+        name: new RegExp(`^${en['dsp.room.speakerName.FL']}, `),
+      });
+    const { rerender } = render(page(desk, own));
+    expect(desk.controls.get('room.recorded')?.value).toBe(false);
+    expect(speaker()).toHaveAccessibleName(/°, \d\.\d m$/);
+    rerender(page(desk, recorded));
+    expect(desk.controls.get('room.recorded')?.value).toBe(true);
+    expect(speaker()).toHaveAccessibleName(/°$/);
   });
 });
