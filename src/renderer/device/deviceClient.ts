@@ -40,10 +40,12 @@ export interface IDeviceClient {
     x: number,
     y: number,
   ) => Promise<unknown>;
+  /** Its canvases to a page that has opened, which hears of it from there on. */
+  moveTo: (host: HTMLElement, options: IDeviceClientOptions) => void;
   dispose: () => void;
 }
 
-interface IDeviceClientOptions {
+export interface IDeviceClientOptions {
   /**
    * Where a second canvas goes, for a drawing the page lays something of its
    * own into the middle of: `live` is then painted there, alone.
@@ -77,8 +79,9 @@ const canvasIn = (host: HTMLElement) => {
 export const startDevice = (
   host: HTMLElement,
   { code, pictures }: IDevicePiece,
-  { over, onShown, onFailed }: IDeviceClientOptions,
+  options: IDeviceClientOptions,
 ): IDeviceClient => {
+  const { over } = options;
   const canvases = [host, ...(over ? [over] : [])].map(canvasIn);
   const address = URL.createObjectURL(
     new Blob([designScript(code)], { type: 'text/javascript' }),
@@ -92,6 +95,10 @@ export const startDevice = (
   const asks = new Map<number, (value: unknown) => void>();
   let lastAsk = 0;
   let isOver = false;
+  let told = options;
+  /** What has been said of it, for who takes it over. */
+  let isShown = false;
+  let failure: string | undefined;
   let haveNeeds: (needs: IDeviceNeeds) => void = () => {};
   const needs = new Promise<IDeviceNeeds>((resolve) => {
     haveNeeds = resolve;
@@ -99,7 +106,8 @@ export const startDevice = (
 
   const fail = (message: string) => {
     if (!isOver) {
-      onFailed(message);
+      failure = message;
+      told.onFailed(message);
     }
   };
   const tellPlayer = (message: TToPlayer, given: Transferable[] = []) =>
@@ -134,7 +142,8 @@ export const startDevice = (
       hearing.heard(data.error);
     } else if (data.kind === 'shown') {
       canvases.forEach((canvas) => canvas.classList.add('is-shown'));
-      onShown();
+      isShown = true;
+      told.onShown();
     } else if (data.kind === 'failed') {
       fail(data.message);
     }
@@ -165,6 +174,15 @@ export const startDevice = (
     at: (control, x, y) => ask((id) => ({ kind: 'at', id, control, x, y })),
     to: (control, part, x, y) =>
       ask((id) => ({ kind: 'to', id, control, part, x, y })),
+    moveTo: (next, taking) => {
+      told = taking;
+      canvases.forEach((canvas) => next.append(canvas));
+      if (failure !== undefined) {
+        taking.onFailed(failure);
+      } else if (isShown) {
+        taking.onShown();
+      }
+    },
     dispose: () => {
       isOver = true;
       design.terminate();

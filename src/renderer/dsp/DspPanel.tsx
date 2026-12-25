@@ -5,6 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { useEffect, useRef, useState } from 'react';
+import { DevicePageProvider } from '../device/aheadDevices';
 import { IDspSettings, clampDspSettings } from '../../common/dsp/chain';
 import {
   isMonitoredStage,
@@ -454,14 +455,16 @@ const DspPanel = ({
           aria-disabled={isStageDisabled}
         >
           <ArrangedStages>
-            <DspStageCards
-              section={section}
-              settings={settings}
-              onPatch={patch}
-              onCommit={onCommit}
-              isSystemWide={isSystemWide}
-              roomLive={roomLive}
-            />
+            <DevicePageProvider value="dsp">
+              <DspStageCards
+                section={section}
+                settings={settings}
+                onPatch={patch}
+                onCommit={onCommit}
+                isSystemWide={isSystemWide}
+                roomLive={roomLive}
+              />
+            </DevicePageProvider>
           </ArrangedStages>
           <DialLens />
         </div>

@@ -50,6 +50,9 @@ interface IWorn {
   edges: Set<ArrayBuffer>;
   /** Pieces that broke while this was worn: their pages stay FluidEQ's own. */
   broken: Set<string>;
+  /** Pieces being read, and those a page has asked for. */
+  reading: Map<string, Promise<void>>;
+  opened: Set<string>;
 }
 
 const bare = (key?: string, source?: IDeviceSource): IWorn => ({
@@ -58,6 +61,8 @@ const bare = (key?: string, source?: IDeviceSource): IWorn => ({
   kept: new Map(),
   edges: new Set(),
   broken: new Set(),
+  reading: new Map(),
+  opened: new Set(),
 });
 const worn: Record<TDeviceSlot, IWorn> = {
   rack: bare(),
@@ -116,17 +121,21 @@ const deviceOf = (slot: TDeviceSlot, piece: string): TWornDevice => {
   return source.pieces.has(piece) ? (kept.get(piece) ?? COMING) : undefined;
 };
 
-const fetchDevice = async (slot: TDeviceSlot, piece: string) => {
+const readDevice = async (
+  slot: TDeviceSlot,
+  piece: string,
+  source: IDeviceSource,
+) => {
   const asked = worn[slot];
-  const { source, kept, edges, broken } = asked;
-  if (!source?.pieces.has(piece) || kept.has(piece) || broken.has(piece)) {
-    return;
-  }
+  const { kept, edges } = asked;
   kept.set(piece, COMING);
   try {
     const read = await source.read(piece);
     const frameImage =
       read.frameImage && (await readyFrameImage(read.frameImage, edges));
+    if (!kept.has(piece)) {
+      return;
+    }
     kept.set(piece, { ...read, frameImage });
     announce();
   } catch (error) {
@@ -134,6 +143,52 @@ const fetchDevice = async (slot: TDeviceSlot, piece: string) => {
       leaveDevice(slot, piece, String(error));
     }
   }
+};
+
+const fetchDevice = (slot: TDeviceSlot, piece: string): Promise<void> => {
+  const { source, kept, broken, reading } = worn[slot];
+  const known = reading.get(piece);
+  if (known) {
+    // Passed by and come back to while its files were on their way.
+    kept.set(piece, COMING);
+    return known;
+  }
+  if (!source?.pieces.has(piece) || kept.has(piece) || broken.has(piece)) {
+    return Promise.resolve();
+  }
+  const read = readDevice(slot, piece, source).finally(() =>
+    reading.delete(piece),
+  );
+  reading.set(piece, read);
+  return read;
+};
+
+/** The piece, fetched if it is not here yet; none if the theme has none. */
+export const bringDevice = async (
+  slot: TDeviceSlot,
+  piece: string,
+): Promise<IDevicePiece | undefined> => {
+  await fetchDevice(slot, piece);
+  const device = deviceOf(slot, piece);
+  return device === COMING ? undefined : device;
+};
+
+const approached: Partial<Record<TDeviceSlot, string>> = {};
+
+/**
+ * The pointer is on the way to its page. The files are fetched, which is most
+ * of what a first opening waits for; those of a page passed by are let go as
+ * the pointer reaches another, or a hand moved down the list would leave every
+ * filter's in memory.
+ */
+export const approachDevice = (slot: TDeviceSlot, piece: string) => {
+  const { kept, opened } = worn[slot];
+  const last = approached[slot];
+  if (last !== undefined && last !== piece && !opened.has(last)) {
+    kept.delete(last);
+  }
+  approached[slot] = piece;
+  fetchDevice(slot, piece);
 };
 
 /** The device for a page: none, on its way, or here. */
@@ -148,6 +203,7 @@ export const useWornDevice = (
   // Asked again when main has said what the theme brings.
   useEffect(() => {
     if (piece !== undefined) {
+      worn[slot].opened.add(piece);
       fetchDevice(slot, piece);
     }
   }, [piece, slot, source]);

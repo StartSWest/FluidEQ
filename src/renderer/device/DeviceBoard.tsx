@@ -9,7 +9,14 @@ import { startGraphLoop } from '../dsp/graphLoop';
 import { readDspAnalysisLive } from '../dsp/store';
 import { useTranslation } from '../utils/I18nContext';
 import { pageFit, type IDeviceFit, type IDeviceRoom } from './deviceFit';
-import { startDevice, type IDeviceClient } from './deviceClient';
+import {
+  lastStand,
+  rememberStand,
+  takeDevice,
+  useDevicePage,
+  type IDeviceStand,
+} from './aheadDevices';
+import type { IDeviceClient } from './deviceClient';
 import { wordsAsked, type IDeviceDesk } from './deviceDesk';
 import DeviceDrags from './DeviceDrags';
 import DeviceFrame from './DeviceFrame';
@@ -38,6 +45,7 @@ interface IDeviceBoardProps {
 }
 
 const NO_DEPTH = { top: 0, right: 0, bottom: 0, left: 0 };
+const NO_ROOM: IDeviceRoom = { width: 0, height: 0 };
 
 /** How long a device goes on being drawn once the sound stops. */
 const SETTLE_MS = 700;
@@ -77,9 +85,18 @@ const DeviceBoard = ({
   const { t, locale } = useTranslation();
   const host = useRef<HTMLDivElement>(null);
   const client = useRef<IDeviceClient>(undefined);
-  const [needs, setNeeds] = useState<IDeviceNeeds>();
-  const [room, setRoom] = useState({ width: 0, height: 0 });
-  const [plan, setPlan] = useState<IDevicePlan>();
+  const page = useDevicePage();
+  const [needs, setNeeds] = useState<IDeviceNeeds | undefined>(
+    () => lastStand(piece, page)?.needs,
+  );
+  // As it last stood, from the first frame of its page: a device begun ahead
+  // is drawn already, and has its place to be seen in.
+  const [room, setRoom] = useState<IDeviceRoom>(
+    () => lastStand(piece, page)?.room ?? NO_ROOM,
+  );
+  const [plan, setPlan] = useState<IDevicePlan | undefined>(
+    () => lastStand(piece, page)?.plan,
+  );
   const win = fit.win(room);
   const hasRoom = room.width > 0 && room.height > 0;
   // The lengths it is drawn to: a change of one is a change of its places.
@@ -88,6 +105,9 @@ const DeviceBoard = ({
   const isLit = useRef(isOn);
   isLit.current = isOn;
   const wake = useRef<() => void>(undefined);
+  /** What the device has been told, for the next time its page is opened. */
+  const told = useRef<IDeviceState>(undefined);
+  const paintedAt = useRef<IDeviceStand['size']>(undefined);
   const failed = useRef(onFailed);
   failed.current = onFailed;
 
@@ -128,17 +148,27 @@ const DeviceBoard = ({
     if (!host.current) {
       return undefined;
     }
-    const started = startDevice(host.current, piece, {
+    const stood = lastStand(piece, page);
+    if (stood) {
+      desk.setPlan(stood.plan);
+    }
+    paintedAt.current = stood?.size;
+    told.current = undefined;
+    const started = takeDevice(host.current, piece, page, {
       onShown: () => host.current?.classList.add('is-shown'),
       onFailed: (message) => failed.current(message),
     });
     client.current = started;
-    started.needs.then(setNeeds, () => {});
+    // One that has stood before asks for what it asked then.
+    started.needs.then(
+      (asks) => setNeeds((was) => (was && stood ? was : asks)),
+      () => {},
+    );
     return () => {
       client.current = undefined;
       started.dispose();
     };
-  }, [piece]);
+  }, [desk, page, piece]);
 
   // The room there is: the card's own width, and as much height as the page
   // shows of it without scrolling. Never the card's height, which is the
@@ -175,6 +205,54 @@ const DeviceBoard = ({
     };
   }, [fit]);
 
+  // A page's edge; the column, the wave and the EQ's sliders stand in the
+  // window's own. It stands round the drawing, and both have to fit.
+  const frame = fit.from === 'page' ? piece.frame : undefined;
+  const depth = frame?.depth ?? NO_DEPTH;
+  const widthOf = (drawn: IDevicePlan): number => {
+    if (!hasRoom) {
+      return 0;
+    }
+    const outside = {
+      ...drawn,
+      width: drawn.width + depth.left + depth.right,
+      height: drawn.height + depth.top + depth.bottom,
+    };
+    return Math.floor(
+      (fit.width(room, outside) * (outside.width - depth.left - depth.right)) /
+        outside.width,
+    );
+  };
+  const width = plan ? widthOf(plan) : 0;
+
+  /** Paints it as large as its page has room for, if that has changed. */
+  const showAt = useRef<(drawn: IDevicePlan) => void>(undefined);
+  showAt.current = (drawn) => {
+    const across = widthOf(drawn);
+    if (across < 1) {
+      return;
+    }
+    const ratio = Math.max(1, window.devicePixelRatio || 1);
+    const size = [
+      Math.round(across * ratio),
+      Math.round(((across * drawn.height) / drawn.width) * ratio),
+      drawn.width,
+    ] as const;
+    if (paintedAt.current?.join() !== size.join()) {
+      paintedAt.current = size;
+      client.current?.size(...size);
+    }
+    if (page && needs && told.current) {
+      rememberStand(piece, page, {
+        room,
+        needs,
+        plan: drawn,
+        state: told.current,
+        size,
+      });
+    }
+  };
+
   // Told once for every change, after all of the page's controls have said
   // theirs: a preset writes thirty.
   useEffect(() => {
@@ -190,9 +268,13 @@ const DeviceBoard = ({
       if (!state || !now) {
         return;
       }
+      told.current = state;
       now.state(state);
       const next = await now.plan(state);
       if (next && !abort.signal.aborted) {
+        // Its size with its places, and not once the page has been put
+        // together again: a new device waits for nothing else.
+        showAt.current?.(next);
         desk.setPlan(next);
         setPlan((was) =>
           was?.width === next.width && was.height === next.height ? was : next,
@@ -202,7 +284,8 @@ const DeviceBoard = ({
     const soon = () => {
       frame ||= requestAnimationFrame(tell);
     };
-    soon();
+    // The controls said theirs as the page was put together, before this.
+    tell();
     const forget = desk.onSaid(soon);
     return () => {
       abort.abort();
@@ -211,33 +294,10 @@ const DeviceBoard = ({
     };
   }, [desk, isOn, needs, hasRoom, win, wordsNow, piece, sizeKey]);
 
-  // A page's edge; the column, the wave and the EQ's sliders stand in the
-  // window's own. It stands round the drawing, and both have to fit.
-  const frame = fit.from === 'page' ? piece.frame : undefined;
-  const depth = frame?.depth ?? NO_DEPTH;
-  const outside = plan && {
-    ...plan,
-    width: plan.width + depth.left + depth.right,
-    height: plan.height + depth.top + depth.bottom,
-  };
-  const width =
-    outside && hasRoom
-      ? Math.floor(
-          (fit.width(room, outside) *
-            (outside.width - depth.left - depth.right)) /
-            outside.width,
-        )
-      : 0;
   useEffect(() => {
-    if (!plan || width < 1) {
-      return;
+    if (plan) {
+      showAt.current?.(plan);
     }
-    const ratio = Math.max(1, window.devicePixelRatio || 1);
-    client.current?.size(
-      Math.round(width * ratio),
-      Math.round(((width * plan.height) / plan.width) * ratio),
-      plan.width,
-    );
   }, [plan, width, piece]);
 
   // The music's part: a frame while sound passes, one more when it stops.

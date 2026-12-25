@@ -5,6 +5,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import type { IEngineLatency } from 'common/engineHealth';
+import { pieceOfStage, pressForDevice } from '../device/aheadDevices';
+import { approachDevice } from '../device/wornDevices';
 import { useTranslation } from '../utils/I18nContext';
 import { formatLatencyMs } from '../components/LatencyReadout';
 import DspRailRow from './DspRailRow';
@@ -123,6 +125,12 @@ const DspSideTabs = ({
           // The name is hidden by CSS on a narrow window, so the button would
           // be left with nothing an assistive reader could announce.
           title={t(labelKey)}
+          onPointerEnter={() => approachDevice('rack', pieceOfStage(id))}
+          onPointerDown={() => {
+            if (id !== active) {
+              pressForDevice('dsp', pieceOfStage(id));
+            }
+          }}
           onClick={() => onSelect(id)}
         >
           <DspSectionIcon section={id} />

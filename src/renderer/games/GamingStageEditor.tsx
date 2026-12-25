@@ -5,6 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { useEffect, useRef } from 'react';
+import { DevicePageProvider } from '../device/aheadDevices';
 import { clampDspSettings, IDspSettings } from '../../common/dsp/chain';
 import { isMonitoring, withoutMonitors } from '../../common/dsp/monitors';
 import DspCurveStage from '../dsp/DspCurveStage';
@@ -152,7 +153,9 @@ const GamingStage = ({ stage, gameName }: IGamingStageEditorProps) => {
 
 const GamingStageEditor = ({ stage, gameName }: IGamingStageEditorProps) => (
   <ArrangedStages>
-    <GamingStage stage={stage} gameName={gameName} />
+    <DevicePageProvider value="games">
+      <GamingStage stage={stage} gameName={gameName} />
+    </DevicePageProvider>
   </ArrangedStages>
 );
 

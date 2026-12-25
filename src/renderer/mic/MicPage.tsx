@@ -17,6 +17,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import { useEffect, useRef, useState } from 'react';
+import { DevicePageProvider } from '../device/aheadDevices';
 import {
   isMicProfileId,
   micProfileGroup,
@@ -471,31 +472,33 @@ const MicPage = () => {
 
           {/* The borrowed DSP cards offer the Mic tab's own presets. */}
           <ArrangedStages>
-            {stage === 'own' && (
-              <div className="mic-stage dsp-stage">
-                <MicOwnEffectsCard
-                  mic={mic}
-                  press={own.press}
-                  onSwitch={own.switchTo}
-                  around={around}
-                />
-              </div>
-            )}
-            {stage !== 'own' && (
-              <DspPresetScopeProvider scope="mic">
-                <MicStage
-                  stage={stage}
-                  settings={settings}
-                  isSystemWide={isFluid}
-                  lowCutKept={sound.entry.lowCutKept}
-                  onPatch={sound.patch}
-                  onCommit={sound.commit}
-                  onSwitchLowCut={sound.switchLowCut}
-                  latest={levels.latest}
-                  live={live}
-                />
-              </DspPresetScopeProvider>
-            )}
+            <DevicePageProvider value="mic">
+              {stage === 'own' && (
+                <div className="mic-stage dsp-stage">
+                  <MicOwnEffectsCard
+                    mic={mic}
+                    press={own.press}
+                    onSwitch={own.switchTo}
+                    around={around}
+                  />
+                </div>
+              )}
+              {stage !== 'own' && (
+                <DspPresetScopeProvider scope="mic">
+                  <MicStage
+                    stage={stage}
+                    settings={settings}
+                    isSystemWide={isFluid}
+                    lowCutKept={sound.entry.lowCutKept}
+                    onPatch={sound.patch}
+                    onCommit={sound.commit}
+                    onSwitchLowCut={sound.switchLowCut}
+                    latest={levels.latest}
+                    live={live}
+                  />
+                </DspPresetScopeProvider>
+              )}
+            </DevicePageProvider>
           </ArrangedStages>
         </div>
       </div>
