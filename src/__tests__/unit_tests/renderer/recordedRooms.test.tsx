@@ -37,7 +37,8 @@ jest.mock('../../../renderer/utils/equalizerApi', () => ({
   },
 }));
 
-let dllVersion = '1.41.0.0';
+const NEW_ENOUGH = '1.42.0.0';
+let dllVersion = NEW_ENOUGH;
 jest.mock('../../../renderer/utils/useAudioEngineStatus', () => ({
   useKnownAudioEngineStatus: () => ({ engine: 'fluid', fluid: { dllVersion } }),
 }));
@@ -100,7 +101,7 @@ const press = async (inside: HTMLElement, name: string) =>
 beforeEach(() => {
   kept = [];
   answer = { kind: 'cancelled' };
-  dllVersion = '1.41.0.0';
+  dllVersion = NEW_ENOUGH;
   headset = undefined;
   keep.mockReset();
   window.localStorage.clear();

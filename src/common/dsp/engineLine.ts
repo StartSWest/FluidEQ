@@ -30,7 +30,7 @@ import {
 } from './chainWire';
 
 /** The first engine that plays a recorded room (`room_recording_file.h`). */
-export const ENGINE_RECORDED_ROOMS_SINCE: readonly [number, number] = [1, 41];
+export const ENGINE_RECORDED_ROOMS_SINCE: readonly [number, number] = [1, 42];
 
 export const enginePlaysRecordedRooms = (
   dllVersion: string | undefined,
@@ -59,7 +59,7 @@ export interface IEngineReads {
   bandDrive: boolean;
   /** Dialogue (1.38). */
   dialogue: boolean;
-  /** A recorded room (1.41). */
+  /** A recorded room (1.42). */
   recordedRooms: boolean;
 }
 

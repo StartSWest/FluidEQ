@@ -137,23 +137,6 @@ export const roomRecordingOnWire = (values: readonly number[]): number => {
   return isRoomRecordingKey(preset) ? preset : 0;
 };
 
-/**
- * The line for an engine that plays no recorded rooms: the Room off. It would
- * take the third renderer for its first and play a room nobody chose under the
- * name of the one that was.
- */
-export const withoutRoomRecording = (values: number[]): number[] =>
-  roomRecordingOnWire(values) === 0
-    ? values
-    : values.map((value, slot) => {
-        if (slot === ROOM_SLOT) {
-          return 0;
-        }
-        return slot === ROOM_PRESET_SLOT
-          ? ROOM_PRESETS.indexOf('custom')
-          : value;
-      });
-
 /** Fields per EQ band. Must equal `FEQ_CHAIN_BAND_PARAMS`. */
 export const CHAIN_BAND_PARAMS = 7;
 
@@ -612,6 +595,30 @@ const isToneTrailer = (value: readonly number[], at: number): boolean => {
   return true;
 };
 
+/** Where in the Room's trailer its renderer stands: after tag, schema and count. */
+const RENDERER_IN_TRAILER = 3;
+
+/**
+ * The line for an engine that plays no recorded rooms: the Room off, under a
+ * renderer every engine with this trailer reads. The renderer was left as it
+ * was at first, and an engine refuses a line whole over one value it does not
+ * know: the rack and the EQ went with the room (2026-12-24).
+ */
+export const withoutRoomRecording = (values: number[]): number[] => {
+  if (roomRecordingOnWire(values) === 0) {
+    return values;
+  }
+  // The Room's trailer is right after the game word.
+  const trailer = chainWireLength(values[CHAIN_PARAM_LEAD - 1]) + 1;
+  const line = [...values];
+  line[ROOM_SLOT] = 0;
+  line[ROOM_PRESET_SLOT] = ROOM_PRESETS.indexOf('custom');
+  if (line[trailer] === CHAIN_ROOM_TAG) {
+    line[trailer + RENDERER_IN_TRAILER] = 2;
+  }
+  return line;
+};
+
 /** The Room's trailer, when there is one, is right after the game word. */
 const isRoomTrailer = (value: readonly number[], at: number): boolean => {
   if (value.length < at + CHAIN_ROOM_TRAILER) {
@@ -634,7 +641,7 @@ const isRoomTrailer = (value: readonly number[], at: number): boolean => {
     tag === CHAIN_ROOM_TAG &&
     schema === CHAIN_ROOM_SCHEMA &&
     fields === CHAIN_ROOM_FIELDS &&
-    (renderer === 1 || renderer === 2) &&
+    (renderer === 1 || renderer === 2 || renderer === ROOM_RECORDED) &&
     early >= -60 &&
     early <= 0 &&
     mix >= 0 &&

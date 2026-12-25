@@ -803,6 +803,14 @@ void room_protection_is_reflected_in_the_control_stage_plan() {
   CHECK(contains(protected_room, "room"));
   CHECK(!contains(protected_room, "dimension"));
   CHECK(protected_room.low_latency());
+  // A recorded room whose file is not there yet: the Room waits for it, and
+  // the rest of the rack plays. The line itself used to be refused.
+  auto recorded = values;
+  recorded[recorded.size() - 8] = 3;
+  Graph waiting(chain_with(recorded), kRate, 2, 128, nullptr, 0, &head);
+  const auto& said = waiting.problems();
+  CHECK(std::find(said.begin(), said.end(), "dsp-rack") == said.end());
+  CHECK(waiting.low_latency());
   values.back() = 1;
   Graph bypassed(chain_with(values), kRate, 2, 128, nullptr, 0, &head);
   CHECK(!contains(bypassed, "room"));

@@ -5,6 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 #include "fluideq/chain.h"
+#include "fluideq/room_recording.h"
 #include "dsp_test_support.h"
 #include "room_contract_fixture.h"
 #include <iterator>
@@ -32,6 +33,18 @@ int main() {
   check(settings.low_latency == 1 && settings.normalizer.mode == 2 &&
         settings.normalizer.ceiling_db == -2 && settings.normalizer.target_lufs == -18,
         "Room, loudness and game mode coexist");
+  // A recorded room: its renderer, and its key where a built-in room has its
+  // number. Engine 1.41 played one and still refused the line that names it,
+  // so an output that chose one lost its whole rack (2026-12-24).
+  constexpr size_t kRendererAt = 7;
+  auto recorded = wire;
+  recorded[base + kRendererAt] = FEQ_ROOM_RECORDED;
+  check(decode(recorded, &settings) &&
+            settings.room.renderer_version == FEQ_ROOM_RECORDED &&
+            settings.room.ambience_decay_s == 1.2,
+        "a line that names a recorded room decodes");
+  recorded[base + kRendererAt] = FEQ_ROOM_RECORDED + 1;
+  check(!decode(recorded, &settings), "a renderer nobody has is refused");
   auto legacy_footsteps = wire;
   legacy_footsteps.insert(legacy_footsteps.end(),
       {FEQ_CHAIN_FOOTSTEPS_TAG, FEQ_CHAIN_FOOTSTEPS_SCHEMA,

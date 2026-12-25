@@ -26,6 +26,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 #include "fluideq/chain.h"
+#include "fluideq/room_recording.h"
 #include <cmath>
 
 namespace {
@@ -336,7 +337,8 @@ int feq_chain_settings_decode(const double* values,
   if (extended_room) {
     const double* room = values + legacy_count + 4;
     if (room[1] != FEQ_CHAIN_ROOM_SCHEMA || room[2] != FEQ_CHAIN_ROOM_FIELDS ||
-        (room[3] != 1 && room[3] != 2) || room[4] < -60 || room[4] > 0 ||
+        (room[3] != 1 && room[3] != 2 && room[3] != FEQ_ROOM_RECORDED) ||
+        room[4] < -60 || room[4] > 0 ||
         room[5] < 0 || room[5] > 1 || room[6] < 0.1 || room[6] > 1.8 ||
         room[7] < 1000 || room[7] > 12000) {
       return 0;
