@@ -133,7 +133,7 @@ The header takes you between FluidEQ’s pages and shows the sound as it plays. 
 2. **Preamp** — Lowers the level before the EQ so boosts have room. While Auto normalize holds it, it reads AUTO; with it off, turn the dial or press its number to type a level. Ctrl+click returns it to 0 dB.
 3. **Auto normalize** — Keeps the preamp just low enough that nothing you boost can clip.
 4. **Response graph** — Shows or hides the response graph on this page. Under any page but EQ, the tabs along the graph’s top open Your EQ, Preset and Tone in its place.
-5. **Level meter** — The output level, left and right, in real decibels, with the louder channel’s peak above it. Press it for its next style; Ctrl+press goes back one.
+5. **Level meter** — The output level, left and right, in real decibels, with two numbers under it: the peak, and the RMS, which is how loud it is heard. The bar is solid up to the RMS and lighter up to the peak. Press it for its next style; Ctrl+press goes back one.
 
 ### Features, in the ≡ menu
 
@@ -173,7 +173,7 @@ One switch turns FluidEQ’s window into the Compact player, a single narrow col
 4. **Source** — Where the song is coming from: the Library, Online Media, Karaoke, another computer or another program on this PC. Pressing it opens that page in the full app.
 5. **Output level** — The level of the sound leaving FluidEQ, in decibels.
 6. **Add to Favourites** — Adds a song from the Library to your Favourites, or takes it out.
-7. **Position in the song** — Where the song is. Drag to jump.
+7. **Position in the song** — Where the song is, over its own wave when the Library plays it. Drag to jump.
 8. **Play controls** — Previous, back five seconds, play or pause, forward five seconds, next and stop.
 9. **System volume** — Your computer’s volume, the same as in Windows: it sets the level of everything the computer plays.
 10. **Shuffle and repeat** — Shuffles Up Next, and repeats nothing, everything or this song.
@@ -224,7 +224,7 @@ One switch turns FluidEQ’s window into the Compact player, a single narrow col
 1. **Unfold** — Unfolds the player. The arrow at the other end does too.
 2. **Play** — Play or pause.
 3. **Time played or time left** — Time played. Click it for the time left.
-4. **Position in the song** — Where the song is. Drag to jump.
+4. **Position in the song** — Where the song is, over its own wave when the Library plays it. Drag to jump.
 
 ### Try it
 
@@ -357,7 +357,7 @@ Your EQ is the bands you shape yourself. Frequency chooses where a band acts, Ga
 ### Try it
 
 1. Open EQ → Bands. Your EQ holds your bands; Preset puts a ready-made sound under them, and New preset makes one of your own; Tone has Low cut, High cut, Bass, Mid, Treble and Tilt, drawn as a line of their own.
-2. Drag a band’s slider, or its point on the graph, to boost or cut; the curve follows as you move. Click a band’s frequency, or its point, to select it. Ctrl+scroll over a band changes its Q.
+2. Drag a band’s slider, or its point on the graph, to boost or cut; the curve follows as you move. Click a band’s frequency, or its point, to select it. Ctrl+scroll over a band changes its Q. Two handles beside the point in hand set how wide its band is, its Q, and a double-click puts it back: they are there with no theme, in Blued Steel and in the themes that draw them.
 3. Hold Shift with a band selected to bring up its popover beside it: its filter, the Frequency, Gain and Q dials, Active and the bin. Shift+Tab and Shift+← → step to the band before or after; Esc or × puts it away.
 4. Everything works from the keyboard too: Tab to a slider, a dial or a point on the graph, and the arrow keys step it; Page Up and Page Down take bigger steps.
 5. Right-click a band to reset it, switch it off, delete it (it asks for a second press), add a band beside it, or choose Left + right: one band for each ear at the same frequency, the left ear’s curve drawn solid and the right’s dashed. Both ears joins the two again.
@@ -542,7 +542,7 @@ Every output keeps its own sound: the EQ, the preset, the Tone, the cuts, the DS
 4. **Update** — Saves your changes into the profile you are on. Restore, beside it, brings the profile back as you last saved it.
 5. **This output’s own effects** — What the output’s maker and Windows run on it beside the FluidEQ Engine, each by its name. The switch takes them all off or puts them back exactly, with Windows’ permission each way.
 6. **Windows spatial sound** — Windows’ spatial sound on this output, by its name. It plays beside FluidEQ, and only Windows’ Sound page turns it off.
-7. **One player at a time** — Starting something in FluidEQ pauses what plays elsewhere on the PC, and the other way round.
+7. **One player at a time** — Starting something in FluidEQ pauses what plays elsewhere on the PC, and the other way round. It starts switched off.
 8. **Second output** — Your other outputs. Switch one on to play there too, with its own sound, level and delay in milliseconds. Edit sound changes its sound on the EQ page without switching the main output.
 9. **Driver type** — A gentle starting point for what you listen on — headphones, earphones, a driver size or material. Leave it at No compensation if the sound is already right.
 
@@ -555,7 +555,7 @@ Every output keeps its own sound: the EQ, the preset, the Tone, the cuts, the DS
 5. Under the FluidEQ Engine, This output’s own effects lists what the headset’s or sound card’s maker runs on it beside FluidEQ. Switch it off to hear FluidEQ alone and on again to put everything back exactly; Windows asks for permission each way. What plays inside the device or its maker’s app is past any switch in Windows: turn it off in that app. Windows’ spatial sound, when it is on, is named under it, and only Windows’ Sound page turns it off.
 6. A second output’s profile is renamed with the pencil beside it, where it is picked.
 
-> **Good to know:** Under the FluidEQ Engine a second output plays straight from the engine, and the main output never waits for it. Auto EQ starts switched off. On the EQ page the panel starts with the EQ mode card; fold it to reach your outputs sooner.
+> **Good to know:** Under the FluidEQ Engine a second output plays straight from the engine, and the main output never waits for it. Auto EQ starts switched off. On the EQ page, the pin in the EQ mode menu keeps its card at the top of this panel, beside the graph.
 
 <a id="songs"></a>
 
@@ -642,7 +642,7 @@ The DSP rack is a chain of studio stages. Under the FluidEQ Engine it processes 
 ### Try it
 
 1. Open DSP and pick a chain under Whole chain, at the top: it sets every stage at once. About opens a genre chain’s notes, with listening examples on YouTube.
-2. Press a stage in the rail to open it, and switch it on with its own switch; switched off, it is out of the chain and adds no delay, and switching crosses over without a jump. Its preset picker sets that stage alone, and Save beside it keeps just that stage.
+2. Press a stage in the rail to open it, and switch it on with its own switch; switched off, it is out of the chain and adds no delay, and switching crosses over without a jump. Its preset picker sets that stage alone, and Save beside it keeps just that stage. Its row says how much delay it adds, if any.
 3. The Normalizer stands apart from the chains: picking a chain never changes it.
 4. Compare with a stage off at a similar volume. Isolate, where a stage has it, plays only what that stage changes. Ctrl-click a dial to put it back.
 5. Save keeps the whole rack as a chain of your own; Export and Import carry it to another computer, and Reset puts the chain back as it was.
@@ -905,10 +905,11 @@ The Room turns headphones into a listening room. Every channel of the sound beco
 ### Try it
 
 1. Open DSP, choose Room in the rail and switch it on. Stereo becomes two speakers in front of you; a 5.1 film five and the sub; a 7.1 game the whole ring. The line under the presets says which.
-2. Pick a room under Room preset — the featured rooms first, then the classic ones and your own — or turn Space, Ambience and Distance yourself and drag a speaker around the ring. Speakers the playing stream cannot reach are drawn asleep.
-3. Press a speaker: the pane beside the picture becomes its own, with its angle, its distance, its level, and Mute or Solo.
-4. Under Your head, press Start the listening test and answer five short listening pairs: the room takes the head that puts sounds in front of you. Small, Medium and Large can be chosen by hand too.
-5. Save a room you like under a name; a saved room comes back with a press and never changes your head.
+2. Pick a room under Room preset — the recorded rooms first, then the featured ones, the classic ones and your own — or turn Space, Ambience and Distance yourself and drag a speaker around the ring. Speakers the playing stream cannot reach are drawn asleep.
+3. A recorded room is a real one, measured with a microphone in each ear: its size, its walls and the places of its speakers are the recording’s, and Space, Ambience, Tail length and Tail tone still shape it. At the foot of the list, Room library says where each one is and who recorded it, and My rooms opens yours: WAV files, a folder of them, a HeSuVi or Impulcifer file, or an Equalizer APO config.
+4. Press a speaker: the pane beside the picture becomes its own, with its angle, its distance, its level, and Mute or Solo.
+5. Under Your head, press Start the listening test and answer five short listening pairs: the room takes the head that puts sounds in front of you. Small, Medium and Large can be chosen by hand too.
+6. Save a room you like under a name; a saved room comes back with a press and never changes your head.
 
 > **Good to know:** Games and films only send their surround channels to an output Windows believes has that many speakers: when the driver takes it, the output panel offers one press to 7.1.
 
@@ -1021,7 +1022,7 @@ The response graph draws your EQ curves over the live sound. Its options rest ou
 
 ## Styles and scenes
 
-Standard styles are free drawings of the live sound that you can colour and design yourself: Spectrum wave for a clean trace, LED bars and Neon bars for punch, Skyline, Glass towers and Echo for whole scenes. Scenes are living pictures drawn on the graphics card, such as Alpine, Aurora, Bloom and Neon City, where the bass, the beat and the treble each move something different.
+Standard styles are free drawings of the live sound that you can colour and design yourself: Spectrum wave for a clean trace, LED bars and Neon bars for punch, Skyline, Glass towers and Echo for whole scenes. Scenes are living pictures drawn on the graphics card, such as Alpine, Aurora, Bloom and Neon City, where the bass, the beat and the treble each move something different. The graph styles that come with Plus and with its window themes have a drawing of their own, made of a real thing, such as poker chips, stained glass or a cord of lights; they are under Illustrated.
 
 ![Styles and scenes](help/look-picker.png)
 
@@ -1070,7 +1071,8 @@ An account is optional: everything that was free runs on this computer without o
 4. For more credits, open your account from that card and choose a pack. It is paid once on Stripe, in your browser.
 5. Never had Plus? Try Plus free, on the same page, gives you a whole week of it with no card. It simply ends.
 6. Window themes, DSP skins, graph styles, knobs, sliders, top waves and meters are looks for FluidEQ itself, each kind on a shelf of its own; Featured opens on a parade of the newest. Wear one you have from its card, its page or Yours; Buy keeps one for good with credits, and one still on its way, under Coming soon, can be bought before its day and arrives on it. A look never changes the sound.
-7. A window theme dresses the whole window, its keys, switches, sliders, menus and dialogs included, and puts on the graph style, knobs, sliders, top wave and meter it brings. The ≡ menu’s Look column lists what you wear: press a part to choose another, or its × to take it off.
+7. A window theme dresses the whole window, its keys, switches, sliders, menus and dialogs included, and puts on the graph style, knobs, sliders, top wave and meter it brings. The ≡ menu’s Look column lists what you wear: press a part to choose another, or its × to take it off. The filters of the DSP page, the Mic page and the Gaming Lab become devices of the theme, worked as always, and the Compact player wears it too.
+8. The theme show changes your window by itself. Press Show on the cards of the themes you like, then Play in the title bar, in the ≡ menu’s Look column or in the compact player’s menu. Its panel sets how often it changes and in what order; press a theme in its list to go straight to it. A theme you put on yourself always wins, and Put mine back returns the window you had before. If that leaves the title bar full, Share a picture of FluidEQ is in the ≡ menu.
 
 > **Good to know:** The app never sees your card. Packs of credits are paid once; Plus renews until you cancel it, and once cancelled every scene still plays until the date shown. When Plus ends, the scenes and looks it gave stop and leave this computer, and what you kept with credits stays yours. An account stays signed in on up to five computers.
 
@@ -1248,7 +1250,7 @@ The Library gathers the music and videos on your drives in one page: the shelves
 7. Drag the edge of a column’s heading to widen that column alone; the list scrolls sideways once it is wider than the page, and a double-click on an edge brings back the table that fits. Right-click a playlist, in the rail or among the playlists, to play it, add it to Up next, rename it or delete it.
 8. The song playing takes new tags at once: it pauses for a moment and plays on. An album artist you type fills in the songs with no artist, and the cover’s menu gives any cover the album shows to every song.
 
-> **Good to know:** Hover FluidEQ’s button on the Windows taskbar for Previous, Play and Next, even while it is minimized. Drop music on the Library to play it. The Library needs the files where it found them: plug a drive back in, or add a moved folder again. A song whose file will not open is passed over, and the bar says which.
+> **Good to know:** Hover FluidEQ’s button on the Windows taskbar for Previous, Play and Next, even while it is minimized. Drop music on the Library to play it. The Library needs the files where it found them: plug a drive back in, or add a moved folder again. A song whose file will not open is passed over, and the bar says which. A song in 5.1 or 7.1 plays with all its channels, folded into the two you listen on.
 
 <a id="queue"></a>
 
@@ -1293,13 +1295,14 @@ A record opens under its cover without stopping what plays. Beside it, the right
 ### Try it
 
 1. Open a record and press Play, or press a song to start there. A second press on a song starts it again from the top.
-2. Right-click a song for Add to up next, Add to Favourites or Add to playlist; pick several with Ctrl or Shift.
-3. In Up next, press a song to play it now, drag it to change the order, or point at it and press × to take it out.
-4. Turn on Keep playing to go on with more of the same genre when the list runs out. Surprise me, at Up next’s foot and on the playing bar, starts a random song from your Library and carries on in its style.
-5. Lyrics shows the song’s words from its tags, or from a .lrc or .txt file of the same name beside it. Timed lines follow the song word by word.
-6. No lyrics, or the wrong ones? Find other lyrics searches the song online in your browser. Import the file you download, paste the words, or drop the file on the tab; FluidEQ keeps them with the song.
-7. Right-click a song in Up next to play it, star it, show it in Explorer or take it out.
-8. A song’s or an album’s menu also chooses its sound: a preset, your saved EQ, Smart EQ or Tune with AI.
+2. The line that shows where the song is stands over the song’s own wave: solid is how loud it is heard, pale how far its peaks reach. Point at it to read the time there, and press to jump.
+3. Right-click a song for Add to up next, Add to Favourites or Add to playlist; pick several with Ctrl or Shift.
+4. In Up next, press a song to play it now, drag it to change the order, or point at it and press × to take it out.
+5. Turn on Keep playing to go on with more of the same genre when the list runs out. Surprise me, at Up next’s foot and on the playing bar, starts a random song from your Library and carries on in its style.
+6. Lyrics shows the song’s words from its tags, or from a .lrc or .txt file of the same name beside it. Timed lines follow the song word by word.
+7. No lyrics, or the wrong ones? Find other lyrics searches the song online in your browser. Import the file you download, paste the words, or drop the file on the tab; FluidEQ keeps them with the song.
+8. Right-click a song in Up next to play it, star it, show it in Explorer or take it out.
+9. A song’s or an album’s menu also chooses its sound: a preset, your saved EQ, Smart EQ or Tune with AI.
 
 > **Good to know:** Open in Karaoke turns a song’s lyrics into a karaoke in the Karaoke Maker, where their timing can be fixed. On Windows, drop music files or folders on the Compact player to add them to the Library and queue them. A song with lyrics in other languages offers them in the Lyrics tab too, as one choice kept for the song.
 

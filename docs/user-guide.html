@@ -646,7 +646,7 @@
               ><img
                 src="help/header-left.png"
                 width="1992"
-                height="282"
+                height="214"
                 alt="The header, up to the signal"
                 loading="lazy"
             /></a>
@@ -721,8 +721,8 @@
               aria-label="Enlarge screenshot: The header, after the signal"
               ><img
                 src="help/header-right.png"
-                width="1860"
-                height="350"
+                width="1738"
+                height="274"
                 alt="The header, after the signal"
                 loading="lazy"
             /></a>
@@ -831,7 +831,7 @@
               ><img
                 src="help/rail-left.png"
                 width="504"
-                height="2020"
+                height="1944"
                 alt="The left rail"
                 loading="lazy"
             /></a>
@@ -889,9 +889,11 @@
               ><span
                 ><span class="name"><strong>Level meter</strong></span
                 ><span class="text"
-                  >The output level, left and right, in real decibels, with the
-                  louder channel’s peak above it. Press it for its next style;
-                  Ctrl+press goes back one.</span
+                  >The output level, left and right, in real decibels, with two
+                  numbers under it: the peak, and the RMS, which is how loud it
+                  is heard. The bar is solid up to the RMS and lighter up to the
+                  peak. Press it for its next style; Ctrl+press goes back
+                  one.</span
                 ></span
               >
             </li>
@@ -1115,7 +1117,8 @@
               ><span
                 ><span class="name"><strong>Position in the song</strong></span
                 ><span class="text"
-                  >Where the song is. Drag to jump.</span
+                  >Where the song is, over its own wave when the Library plays
+                  it. Drag to jump.</span
                 ></span
               >
             </li>
@@ -1385,7 +1388,7 @@
               ><img
                 src="help/player-menu.png"
                 width="1056"
-                height="1320"
+                height="1420"
                 alt="The player’s menu"
                 loading="lazy"
             /></a>
@@ -1487,7 +1490,8 @@
               ><span
                 ><span class="name"><strong>Position in the song</strong></span
                 ><span class="text"
-                  >Where the song is. Drag to jump.</span
+                  >Where the song is, over its own wave when the Library plays
+                  it. Drag to jump.</span
                 ></span
               >
             </li>
@@ -1621,7 +1625,7 @@
               ><img
                 src="help/engine-dialog.png"
                 width="1730"
-                height="2104"
+                height="2358"
                 alt="The FluidEQ Engine"
                 loading="lazy"
             /></a>
@@ -2242,7 +2246,10 @@
             <li>
               Drag a band’s slider, or its point on the graph, to boost or cut;
               the curve follows as you move. Click a band’s frequency, or its
-              point, to select it. Ctrl+scroll over a band changes its Q.
+              point, to select it. Ctrl+scroll over a band changes its Q. Two
+              handles beside the point in hand set how wide its band is, its Q,
+              and a double-click puts it back: they are there with no theme, in
+              Blued Steel and in the themes that draw them.
             </li>
             <li>
               Hold Shift with a band selected to bring up its popover beside it:
@@ -2612,7 +2619,7 @@
               ><img
                 src="help/gaming-parts.png"
                 width="1992"
-                height="1670"
+                height="1764"
                 alt="Gaming Lab"
                 loading="lazy"
             /></a>
@@ -2729,7 +2736,7 @@
               ><img
                 src="help/dsp-gamefilter.png"
                 width="1992"
-                height="2022"
+                height="1872"
                 alt="The Game filter: steps, surroundings and voices"
                 loading="lazy"
             /></a>
@@ -3205,7 +3212,7 @@
                 ><span class="name"><strong>One player at a time</strong></span
                 ><span class="text"
                   >Starting something in FluidEQ pauses what plays elsewhere on
-                  the PC, and the other way round.</span
+                  the PC, and the other way round. It starts switched off.</span
                 ></span
               >
             </li>
@@ -3276,8 +3283,8 @@
             <p>
               Under the FluidEQ Engine a second output plays straight from the
               engine, and the main output never waits for it. Auto EQ starts
-              switched off. On the EQ page the panel starts with the EQ mode
-              card; fold it to reach your outputs sooner.
+              switched off. On the EQ page, the pin in the EQ mode menu keeps
+              its card at the top of this panel, beside the graph.
             </p>
           </aside>
         </section>
@@ -3563,7 +3570,7 @@
               ><img
                 src="help/dsp-overview.png"
                 width="1992"
-                height="1350"
+                height="1298"
                 alt="Explore the DSP rack"
                 loading="lazy"
             /></a>
@@ -3794,7 +3801,7 @@
               own switch; switched off, it is out of the chain and adds no
               delay, and switching crosses over without a jump. Its preset
               picker sets that stage alone, and Save beside it keeps just that
-              stage.
+              stage. Its row says how much delay it adds, if any.
             </li>
             <li>
               The Normalizer stands apart from the chains: picking a chain never
@@ -4274,7 +4281,7 @@
               ><img
                 src="help/dsp-normalizer.png"
                 width="1646"
-                height="1866"
+                height="1938"
                 alt="Normalizer and live level control"
                 loading="lazy"
             /></a>
@@ -4389,7 +4396,7 @@
               ><img
                 src="help/dsp-denoise.png"
                 width="1992"
-                height="1402"
+                height="1440"
                 alt="Denoise &amp; source analysis"
                 loading="lazy"
             /></a>
@@ -4535,7 +4542,7 @@
               ><img
                 src="help/dsp-deesser.png"
                 width="1992"
-                height="620"
+                height="664"
                 alt="De-esser: soften sharp voices"
                 loading="lazy"
             /></a>
@@ -5020,7 +5027,7 @@
               ><img
                 src="help/dsp-room.png"
                 width="1992"
-                height="1494"
+                height="1472"
                 alt="The Room: surround on headphones"
                 loading="lazy"
             /></a>
@@ -5133,10 +5140,19 @@
               game the whole ring. The line under the presets says which.
             </li>
             <li>
-              Pick a room under Room preset — the featured rooms first, then the
-              classic ones and your own — or turn Space, Ambience and Distance
-              yourself and drag a speaker around the ring. Speakers the playing
-              stream cannot reach are drawn asleep.
+              Pick a room under Room preset — the recorded rooms first, then the
+              featured ones, the classic ones and your own — or turn Space,
+              Ambience and Distance yourself and drag a speaker around the ring.
+              Speakers the playing stream cannot reach are drawn asleep.
+            </li>
+            <li>
+              A recorded room is a real one, measured with a microphone in each
+              ear: its size, its walls and the places of its speakers are the
+              recording’s, and Space, Ambience, Tail length and Tail tone still
+              shape it. At the foot of the list, Room library says where each
+              one is and who recorded it, and My rooms opens yours: WAV files, a
+              folder of them, a HeSuVi or Impulcifer file, or an Equalizer APO
+              config.
             </li>
             <li>
               Press a speaker: the pane beside the picture becomes its own, with
@@ -5178,7 +5194,7 @@
               ><img
                 src="help/dsp-crossfade.png"
                 width="1992"
-                height="644"
+                height="642"
                 alt="Crossfade and custom fade curves"
                 loading="lazy"
             /></a>
@@ -5263,7 +5279,7 @@
               ><img
                 src="help/mic-page.png"
                 width="1992"
-                height="2074"
+                height="1256"
                 alt="Your microphone’s sound"
                 loading="lazy"
             /></a>
@@ -5597,7 +5613,7 @@
               ><img
                 src="help/graph-view-menu.png"
                 width="1090"
-                height="1550"
+                height="1514"
                 alt="The View menu"
                 loading="lazy"
             /></a>
@@ -5749,7 +5765,10 @@
             bars and Neon bars for punch, Skyline, Glass towers and Echo for
             whole scenes. Scenes are living pictures drawn on the graphics card,
             such as Alpine, Aurora, Bloom and Neon City, where the bass, the
-            beat and the treble each move something different.
+            beat and the treble each move something different. The graph styles
+            that come with Plus and with its window themes have a drawing of
+            their own, made of a real thing, such as poker chips, stained glass
+            or a cord of lights; they are under Illustrated.
           </p>
           <figure>
             <a
@@ -6024,7 +6043,18 @@
               sliders, menus and dialogs included, and puts on the graph style,
               knobs, sliders, top wave and meter it brings. The ≡ menu’s Look
               column lists what you wear: press a part to choose another, or its
-              × to take it off.
+              × to take it off. The filters of the DSP page, the Mic page and
+              the Gaming Lab become devices of the theme, worked as always, and
+              the Compact player wears it too.
+            </li>
+            <li>
+              The theme show changes your window by itself. Press Show on the
+              cards of the themes you like, then Play in the title bar, in the ≡
+              menu’s Look column or in the compact player’s menu. Its panel sets
+              how often it changes and in what order; press a theme in its list
+              to go straight to it. A theme you put on yourself always wins, and
+              Put mine back returns the window you had before. If that leaves
+              the title bar full, Share a picture of FluidEQ is in the ≡ menu.
             </li>
           </ol>
           <aside class="tip">
@@ -6412,7 +6442,7 @@
               ><img
                 src="help/lighting-page.png"
                 width="1992"
-                height="964"
+                height="888"
                 alt="Dynamic lighting (beta)"
                 loading="lazy"
             /></a>
@@ -6956,7 +6986,9 @@
               and Next, even while it is minimized. Drop music on the Library to
               play it. The Library needs the files where it found them: plug a
               drive back in, or add a moved folder again. A song whose file will
-              not open is passed over, and the bar says which.
+              not open is passed over, and the bar says which. A song in 5.1 or
+              7.1 plays with all its channels, folded into the two you listen
+              on.
             </p>
           </aside>
         </section>
@@ -7219,6 +7251,11 @@
             <li>
               Open a record and press Play, or press a song to start there. A
               second press on a song starts it again from the top.
+            </li>
+            <li>
+              The line that shows where the song is stands over the song’s own
+              wave: solid is how loud it is heard, pale how far its peaks reach.
+              Point at it to read the time there, and press to jump.
             </li>
             <li>
               Right-click a song for Add to up next, Add to Favourites or Add to
@@ -7844,7 +7881,7 @@
               ><img
                 src="help/maker-bar.png"
                 width="1992"
-                height="350"
+                height="340"
                 alt="The tools along the top of the Maker"
                 loading="lazy"
             /></a>
