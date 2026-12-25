@@ -49,6 +49,7 @@ const OPEN: IPlayerReading = {
     ratio: 1.5,
     page: 'player',
     isLight: false,
+    title: at(0, 38),
     zones: {
       title: at(0, 38),
       player: at(210, 137),
