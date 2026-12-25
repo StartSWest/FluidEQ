@@ -148,6 +148,42 @@ $tallest: 880px;
     white-space: nowrap;
   }
 
+  // But for the Room's character, four names in a row beside its switch,
+  // under the plan's side on a card under 890px (the wide page lays that row
+  // its own way, `_plainRoom.scss`). On one line in places of 58px, French
+  // "Longueur de la traîne" and "Couleur de la traîne", 100 and 91px, stood
+  // across each other and 5px past the pane, and two Russian names end to
+  // end. A place is as wide as its name while the row has the room, and a
+  // name with none takes its second line, the dial still in the row. The
+  // three rows beside the plan are then each as tall as what it holds: all as
+  // tall as the tallest, one such name put the page 15px past the foot of a
+  // 1024 by 768 window.
+  @container dsp-card (min-width: #{$bp-sm}) and (max-width: 889px) {
+    #{$page} .dsp-room-page.dsp-room-page {
+      grid-template-rows: repeat(3, auto) auto;
+    }
+
+    #{$page}
+      .dsp-room-page
+      > .dsp-room-bands
+      > .dsp-room-tune
+      > .dsp-band:nth-child(1) {
+      grid-template-columns:
+        minmax(max-content, 1fr)
+        repeat(4, minmax(var(--room-dial), max-content));
+
+      .labelled-knob.labelled-knob {
+        min-width: 0;
+        align-self: start;
+      }
+
+      .labelled-knob__label.labelled-knob__label {
+        overflow-wrap: normal;
+        white-space: normal;
+      }
+    }
+  }
+
   #{$page} .dsp-eq-phase > .dsp-eq-phase-canvas {
     height: 58px;
   }
