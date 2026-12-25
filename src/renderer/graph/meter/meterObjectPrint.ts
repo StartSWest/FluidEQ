@@ -179,7 +179,7 @@ export const drawObjectPrint = (context: TContext, box: IMeterObjectBox) => {
       letter,
       {
         x: channels[index] ?? 0,
-        y: box.boxHeight - letters.foot,
+        y: box.boxHeight - letters.foot - (box.letterLift ?? 0),
         size: letters.size,
         align: 'center',
       },

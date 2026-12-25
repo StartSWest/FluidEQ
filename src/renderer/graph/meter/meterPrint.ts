@@ -251,6 +251,41 @@ export const layoutChip = (
   };
 };
 
+const setChipType = (
+  context: CanvasRenderingContext2D,
+  size: number,
+  spacing: number,
+) => {
+  context.font = `700 ${size}px system-ui, sans-serif`;
+  if ('letterSpacing' in context) {
+    context.letterSpacing = `${spacing}px`;
+  }
+};
+
+const measureIn =
+  (context: CanvasRenderingContext2D): TMeasure =>
+  (text, size, spacing) => {
+    setChipType(context, size, spacing);
+    return context.measureText(text).width;
+  };
+
+/** On how many lines the chip prints a name in its place. */
+export const chipLines = (
+  context: CanvasRenderingContext2D,
+  name: string,
+  place: IChipPlace,
+): number => {
+  context.save();
+  const { lines } = fitChipName(
+    name,
+    place.maxWidth,
+    measureIn(context),
+    place.twoLines?.size,
+  );
+  context.restore();
+  return lines.length;
+};
+
 /**
  * The style's name as a small chip under the strips: a pill with the name
  * in it, in the same quiet ink as the scale. It was bare 11px capitals, the
@@ -263,17 +298,8 @@ const drawStyleChip = (
   place: IChipPlace,
 ) => {
   context.save();
-  const setType = (size: number, spacing: number) => {
-    context.font = `700 ${size}px system-ui, sans-serif`;
-    if ('letterSpacing' in context) {
-      context.letterSpacing = `${spacing}px`;
-    }
-  };
-  const chip = layoutChip(name, place, centreX, (text, size, spacing) => {
-    setType(size, spacing);
-    return context.measureText(text).width;
-  });
-  setType(chip.fit.size, chip.fit.spacing);
+  const chip = layoutChip(name, place, centreX, measureIn(context));
+  setChipType(context, chip.fit.size, chip.fit.spacing);
   context.textAlign = 'center';
   context.textBaseline = 'middle';
   context.beginPath();

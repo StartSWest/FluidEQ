@@ -7,7 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import { artColourFor } from '../../../common/instrumentArt';
 import type { IMeterHead, IMeterMotes } from '../../../common/meterObject';
 import { HOT, OVER, type IMeterArtChannel } from './meterArtKit';
-import type { IChipPlace } from './meterPrint';
+import { chipLines, type IChipPlace } from './meterPrint';
 import {
   pictureOf,
   travelOf,
@@ -49,12 +49,15 @@ export interface IMeterObjectState {
   /** The sheets of a meter with needles (`IMeterDial`), which needs no others. */
   dials: IMeterDialSheets | undefined;
   motion: IMeterObjectMotion;
+  /** The letters' lift, and the name and width it was measured for. */
+  lift: { key: string; value: number } | undefined;
 }
 
 export const meterObjectState = (): IMeterObjectState => ({
   sheets: undefined,
   dials: undefined,
   motion: motionAtRest(),
+  lift: undefined,
 });
 
 /** Under this the reading is at rest: nothing rises, nothing sparks. */
@@ -274,10 +277,40 @@ export const objectChipPlace = (
   height: 11,
   ink: artColourFor(frame.object.name, frame.isLight),
   isBare: true,
-  // The channels' letters stand right over one line: a second one ran
-  // through them ("AMPLIFICADOR / DE VÁLVULAS", 17 looks in some language).
-  twoLines: { drop: 6, size: 7 },
+  // A second line has its room from both sides: a little lower, never as far
+  // as the border along the case's foot, and the channels' letters a little
+  // higher (`objectLetterLift`). Dropped the whole of it, to clear the
+  // letters alone, it was written over the border: "HOUSE METER" across
+  // Gingerbread house's candy (2026-12-24). In Italian 47 of the 60 themes'
+  // names take two lines.
+  twoLines: { drop: 1.5, size: 6.5 },
 });
+
+/** How much higher the channels' letters stand over a name on two lines. */
+const TWO_LINE_LIFT = 3;
+
+/**
+ * How much higher the channels' letters stand for this name in this box. It
+ * is measured once for each: the meter asks on every frame.
+ */
+export const objectLetterLift = (
+  frame: Pick<
+    IMeterObjectFrame,
+    'context' | 'object' | 'isLight' | 'boxWidth' | 'boxHeight'
+  >,
+  name: string | undefined,
+  state: IMeterObjectState,
+): number => {
+  if (name === undefined) {
+    return 0;
+  }
+  const key = `${frame.boxWidth} ${name}`;
+  if (state.lift?.key !== key) {
+    const lines = chipLines(frame.context, name, objectChipPlace(frame));
+    state.lift = { key, value: lines > 1 ? TWO_LINE_LIFT : 0 };
+  }
+  return state.lift.value;
+};
 
 const REST: IMeterArtChannel = { level: 0, peak: 0, warn: 0 };
 

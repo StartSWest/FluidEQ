@@ -15,7 +15,13 @@ import {
   artPlateRect,
 } from 'renderer/graph/meter/meterArt';
 import { artLetterCentre } from 'renderer/graph/meter/meterArtScale';
-import { objectChipPlace } from 'renderer/graph/meter/meterObject';
+import {
+  meterObjectState,
+  objectChipPlace,
+  objectLetterLift,
+} from 'renderer/graph/meter/meterObject';
+import type { IMeterObjectBox } from 'renderer/graph/meter/meterObjectBox';
+import { sheetKey } from 'renderer/graph/meter/meterObjectSheets';
 import {
   METER_FOOT_BAND,
   fitChipName,
@@ -195,29 +201,84 @@ const OBJECT_LETTERS = 23;
 const HALF_CAPITAL = 0.36;
 /** And how far over the line's middle a capital's own stands. */
 const LIFT = 0.1;
+/** The widest border along a case's foot: Gingerbread house's candy, 6.6 px. */
+const CASE_BORDER = 7;
+
+/** A canvas that measures as `measure` does, by the type set on it. */
+const measuringContext = () => {
+  const type = { font: '', letterSpacing: '0px' };
+  const measureText = jest.fn((text: string) => ({
+    width: measure(
+      text,
+      Number(/([\d.]+)px/.exec(type.font)?.[1]),
+      parseFloat(type.letterSpacing),
+    ),
+  }));
+  return Object.assign(type, {
+    save: jest.fn(),
+    restore: jest.fn(),
+    measureText,
+  });
+};
 
 describe("an object meter's name under its channel letters", () => {
   const object = { name: '#ffffff' } as Parameters<
     typeof objectChipPlace
   >[0]['object'];
 
-  it.each(NAMES)('clears them and the foot of the box: %s', (name) => {
-    const boxHeight = 430;
-    const place = objectChipPlace({
-      object,
-      isLight: false,
-      boxWidth: WIDTH,
-      boxHeight,
-    });
-    const chip = layoutChip(name, place, WIDTH / 2, measure);
-    const { lines, size } = chip.fit;
-    // The lines as `drawStyleChip` stands them, evenly about the middle.
-    const spread = ((lines.length - 1) * (size + 1)) / 2;
-    const middle = chip.y + chip.height / 2 + 0.5;
-    const top = middle - spread - size * (HALF_CAPITAL + LIFT);
-    const foot = middle + spread + size * (HALF_CAPITAL - LIFT);
-    // A pixel and more between the two: their relief takes most of one.
-    expect(top - 1).toBeGreaterThan(boxHeight - OBJECT_LETTERS + LETTER / 2);
-    expect(foot).toBeLessThan(boxHeight - 2);
+  const boxHeight = 430;
+  const box = { object, isLight: false, boxWidth: WIDTH, boxHeight };
+  const liftFor = (
+    name: string | undefined,
+    context = measuringContext(),
+    state = meterObjectState(),
+  ) =>
+    objectLetterLift(
+      { ...box, context: context as unknown as CanvasRenderingContext2D },
+      name,
+      state,
+    );
+
+  it.each(NAMES)(
+    "clears them and the border of the case's foot: %s",
+    (name) => {
+      const place = objectChipPlace(box);
+      const chip = layoutChip(name, place, WIDTH / 2, measure);
+      const { lines, size } = chip.fit;
+      // The lines as `drawStyleChip` stands them, evenly about the middle.
+      const spread = ((lines.length - 1) * (size + 1)) / 2;
+      const middle = chip.y + chip.height / 2 + 0.5;
+      const top = middle - spread - size * (HALF_CAPITAL + LIFT);
+      const foot = middle + spread + size * (HALF_CAPITAL - LIFT);
+      // A pixel and more between the two: their relief takes most of one.
+      expect(top - 1).toBeGreaterThan(
+        boxHeight - OBJECT_LETTERS - liftFor(name) + LETTER / 2,
+      );
+      expect(foot).toBeLessThan(boxHeight - CASE_BORDER);
+    },
+  );
+
+  it('raises the letters over two lines alone, and measures a name once', () => {
+    expect(liftFor('PLANO')).toBe(0);
+    expect(liftFor(undefined)).toBe(0);
+    const context = measuringContext();
+    const state = meterObjectState();
+    expect(liftFor('GINGERBREAD HOUSE METER', context, state)).toBe(3);
+    const measured = context.measureText.mock.calls.length;
+    expect(measured).toBeGreaterThan(0);
+    expect(liftFor('GINGERBREAD HOUSE METER', context, state)).toBe(3);
+    expect(context.measureText).toHaveBeenCalledTimes(measured);
+    // Another language, another name: measured again.
+    expect(liftFor('PLANO', context, state)).toBe(0);
+  });
+
+  it('draws its sheets again when the letters rise', () => {
+    const sheets = {
+      ...box,
+      worn: { pack: 'meter-x@1' },
+      ratio: 1,
+    } as unknown as IMeterObjectBox;
+    expect(sheetKey({ ...sheets, letterLift: 3 })).not.toBe(sheetKey(sheets));
+    expect(sheetKey({ ...sheets, letterLift: 0 })).toBe(sheetKey(sheets));
   });
 });

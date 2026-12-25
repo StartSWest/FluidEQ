@@ -101,6 +101,7 @@ import {
   drawMeterObject,
   meterObjectState,
   objectChipPlace,
+  objectLetterLift,
 } from './meter/meterObject';
 import { drawableObject } from './meter/meterObjectSheets';
 import { artColourFor } from '../../common/instrumentArt';
@@ -633,16 +634,19 @@ const OutputLevelMeter = ({ onReading }: IOutputLevelMeterProps) => {
         });
       let print: IMeterPrint;
       if (worn && object) {
-        const isLight = isLightWindow();
-        const frame = {
+        const place = {
           context,
-          worn,
           object,
-          isLight,
-          isOff,
+          isLight: isLightWindow(),
           boxWidth,
           boxHeight,
+        };
+        const frame = {
+          ...place,
+          worn,
+          isOff,
           ratio,
+          letterLift: objectLetterLift(place, chipName, objectStateRef.current),
           channels: readChannels(),
           now: performance.now(),
         };

@@ -18,6 +18,11 @@ export interface IMeterObjectBox {
   boxHeight: number;
   /** Device pixels to a CSS pixel. */
   ratio: number;
+  /**
+   * How much higher than the pack puts them the channels' letters stand, to
+   * make room for a name on two lines (`objectLetterLift`); unset, not at all.
+   */
+  letterLift?: number;
 }
 
 /** Fewer pieces than this and the warnings at -12 and -3 dB share one. */

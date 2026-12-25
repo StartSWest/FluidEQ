@@ -395,7 +395,7 @@ export const drawableObject = (
 
 /** What the sheets were drawn for: another, and they are drawn again. */
 export const sheetKey = (box: IMeterObjectBox) =>
-  `${box.worn.pack} ${box.boxWidth}x${box.boxHeight}@${box.ratio} ${box.isLight ? 'light' : 'dark'}`;
+  `${box.worn.pack} ${box.boxWidth}x${box.boxHeight}@${box.ratio} ${box.isLight ? 'light' : 'dark'} ${box.letterLift ?? 0}`;
 
 /** The sheets for this box: the ones held while nothing about it changed. */
 export const meterObjectSheets = (
