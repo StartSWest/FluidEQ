@@ -1051,20 +1051,28 @@ Issue 111: no sound through FluidEQ on a Universal Audio Apollo Twin, on
   installed. It says macOS, and nothing of Equalizer APO.
 - The macOS workflow had stopped at the type check since 2026-12-20, out of
   Node's 2 GB, so no native test had run on GitHub since. It is given 5.
+- Built on GitHub's Mac on 2026-12-25 (macOS 15, arm64), `system_tap.mm` and
+  `capture.mm` with it: 130 of the 131 native tests passed,
+  `mac-engine-tap-input` among them. The last, `mac-share-audio`, never ended
+  and took the run to its 90 minutes, as it had in the eight runs of October
+  and November that reached it.
 - `macos-ds` has the same two files to the byte and needs the same change.
 
 ### Open
 
-- Written on Windows: the test above ran there, and `system_tap.mm` and
-  `capture.mm` have NOT been compiled. Build, run the native tests, then play
-  through an output that has inputs of its own (an interface, a USB headset
-  or sound card with a microphone): sound with the EQ on, the status saying
-  it carried sound, the meters following the music, and Share Audio sending
-  it. The build before this one is the control: it is silent there.
+- Nobody has heard it yet. Play through an output that has inputs of its own
+  (an interface, a USB headset or sound card with a microphone): sound with
+  the EQ on, the status saying it carried sound, the meters following the
+  music, and Share Audio sending it. The build before this one is the
+  control: it is silent there.
 - That Core Audio puts the tap last is what other apps measured on a
   two-input interface and what the report describes; Apple's header states
   the order of the sub-devices only. Print the engine's device's input
   streams once on such an output and write here what they were.
+- Why `mac-share-audio` never ends on GitHub's Mac. It does not skip itself
+  there, and the run is cancelled before it says where it waits: in its first
+  questions to the engine, or for sound that never comes. Until it ends, the
+  app's own tests after it never run.
 - The engine's device still opens the interface's inputs, though nothing
   reads them: see whether macOS shows the microphone's dot while it plays,
   and if so switch those streams off for the callback
