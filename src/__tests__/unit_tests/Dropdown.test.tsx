@@ -145,6 +145,35 @@ describe('Dropdown', () => {
     expect(lastItem).toHaveFocus();
   });
 
+  // jsdom gives the focus to what a browser refuses it to, so the refusal is
+  // looked for: nothing hidden may be asked to take it.
+  it.each([false, true])(
+    'asks for the focus only once it can be taken (search: %s)',
+    async (isFilterable) => {
+      const { user } = setup(
+        <Dropdown
+          name={name}
+          value={FilterTypeEnum.LSC}
+          options={FILTER_OPTIONS}
+          isDisabled={false}
+          isFilterable={isFilterable}
+          handleChange={handleChange}
+        />,
+      );
+      const asked: string[] = [];
+      const focus = jest
+        .spyOn(HTMLElement.prototype, 'focus')
+        .mockImplementation(function focusOf(this: HTMLElement) {
+          if (this.closest('.dropdown-menu-layer')) {
+            asked.push(window.getComputedStyle(this).visibility);
+          }
+        });
+      await user.click(screen.getByLabelText(name));
+      focus.mockRestore();
+      expect(asked).toEqual(['visible']);
+    },
+  );
+
   // Focus brings a row into view, so a row that took it on being pointed at
   // moved the list under a pointer that was only passing.
   it('leaves the focus where it was when a row is pointed at', async () => {
