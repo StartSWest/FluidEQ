@@ -18,9 +18,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 import path from 'path';
-import { BrowserWindow, app, desktopCapturer, screen } from 'electron';
+import { BrowserWindow, app, screen } from 'electron';
 import log from 'electron-log';
-import { PRODUCT_NAME } from '../common/branding';
 import { RENDERER_READY_EVENT } from '../common/constants';
 import { isPageStages, launchLine } from '../common/launchStages';
 import {
@@ -38,6 +37,7 @@ import type { IRect, TWindowMode } from '../common/windowMode';
 import type { TWindowModes } from './windowMode';
 import type { TWindowZoom } from './windowZoom';
 import listenForZoomChoice from './windowZoomChoice';
+import pickCapturePicture from './captureSource';
 import { resolveHtmlPath } from './util';
 import openExternalIfSafe from './safeExternal';
 import contentSecurityPolicy from './contentSecurityPolicy';
@@ -503,41 +503,12 @@ export const createMainWindowFactory = ({
         return;
       }
 
-      // Chromium still requires a video source for getDisplayMedia even when
-      // the renderer only consumes the audio track. Use the FluidEQ window as
-      // that source instead of a monitor: monitor capture is what triggers
-      // WGC's CreateForMonitor/E_ACCESSDENIED failures on some Windows setups.
-      // The loopback audio stream remains system-wide and is independent of
-      // the video source.
-      const provideLoopbackSource = async () => {
-        try {
-          const sources = await desktopCapturer.getSources({
-            types: ['window'],
-            thumbnailSize: { width: 0, height: 0 },
-            fetchWindowIcons: false,
-          });
-          const windowSourceId = created?.getMediaSourceId();
-          const source =
-            sources.find((candidate) => candidate.id === windowSourceId) ||
-            sources.find((candidate) =>
-              // The window title, which is the product name. Derived from it
-              // rather than spelled out, so a rename does not silently lose
-              // the fallback and start capturing an arbitrary window.
-              candidate.name.toLowerCase().includes(PRODUCT_NAME.toLowerCase()),
-            ) ||
-            sources[0];
-
-          if (source) {
-            callback({ video: source, audio: 'loopback' });
-          } else {
-            // A frame source is a valid final fallback if Windows does not
-            // expose any capturable windows (for example while minimized).
-            callback({ video: request.frame || undefined, audio: 'loopback' });
-          }
-        } catch {
-          callback({ video: request.frame || undefined, audio: 'loopback' });
-        }
-      };
+      const page = request.frame;
+      const provideLoopbackSource = async () =>
+        callback({
+          video: await pickCapturePicture(created, page),
+          audio: 'loopback',
+        });
       provideLoopbackSource();
     });
 

@@ -86,6 +86,25 @@ it('reads it again when the output changes and when the window is back', async (
   expect(await screen.findByText('192 kHz')).toBeInTheDocument();
 });
 
+it('leaves the rate on screen while the window that is back asks again', async () => {
+  jest.mocked(getAudioDevices).mockResolvedValue(outputs(48_000));
+  render(<OutputRate />);
+  expect(await screen.findByText('48 kHz')).toBeInTheDocument();
+
+  // Listing the outputs takes most of a second: not answered yet.
+  jest.mocked(getAudioDevices).mockReturnValue(new Promise(() => {}));
+  await act(async () => {
+    window.dispatchEvent(new Event('focus'));
+  });
+  expect(screen.getByText('48 kHz')).toBeInTheDocument();
+
+  // CONTROL: another output's rate is not left standing.
+  await act(async () => {
+    window.dispatchEvent(new Event('fluideq-output-changed'));
+  });
+  expect(screen.queryByText('48 kHz')).not.toBeInTheDocument();
+});
+
 it('shows nothing for an output Windows would not describe', async () => {
   jest.mocked(getAudioDevices).mockResolvedValue(outputs(undefined));
   const { container } = render(<OutputRate />);

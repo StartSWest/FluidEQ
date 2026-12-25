@@ -510,7 +510,15 @@ export const importDeviceChain = (): Promise<IChainImport> => {
  * The list as the window last read it — see `readKnownAudioDevices`.
  */
 let knownDevices: IAudioDevice[] | undefined;
+/** The same list, kept when the other is dropped (`lastReadAudioDevices`). */
+let lastDevices: IAudioDevice[] | undefined;
 let isWatchingForChanges = false;
+
+const keepDevices = (devices: IAudioDevice[]) => {
+  knownDevices = devices;
+  lastDevices = devices;
+  return devices;
+};
 
 /**
  * Coalesced: every panel that names an output re-reads this list on the same
@@ -522,11 +530,19 @@ const requestAudioDevices = coalesceRequests((): Promise<IAudioDevice[]> => {
 });
 
 /** Ask main for the list now — for the output panel's own refresh. */
-export const getAudioDevices = async (): Promise<IAudioDevice[]> => {
-  const devices = await requestAudioDevices();
-  knownDevices = devices;
-  return devices;
-};
+export const getAudioDevices = async (): Promise<IAudioDevice[]> =>
+  keepDevices(await requestAudioDevices());
+
+/**
+ * The outputs as they were last read or pushed, though something may have
+ * moved since: for whoever has something to draw at once and asks as well
+ * (`readKnownAudioDevices`). Each asking is a PowerShell run in main, 0.6 to
+ * 0.8 seconds of it, and the window drops its list whenever it is come back
+ * to. Main goes on pushing what changes while the window is hidden, so on the
+ * way back this is nearly always the list the asking brings.
+ */
+export const lastReadAudioDevices = (): readonly IAudioDevice[] | undefined =>
+  lastDevices;
 
 const settleAudioDevices = simpleResponseHandler<IAudioDevice[]>();
 
@@ -561,10 +577,7 @@ export const subscribeAudioDevices = (
       }
       const reading = new Promise<IAudioDevice[]>((resolve, reject) => {
         settleAudioDevices(payload, resolve, reject);
-      }).then((devices) => {
-        knownDevices = devices;
-        return devices;
-      });
+      }).then(keepDevices);
       listener(reading);
     },
   );

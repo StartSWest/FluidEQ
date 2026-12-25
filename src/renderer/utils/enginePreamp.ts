@@ -1,6 +1,7 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import { IEnginePreamp } from '../../common/enginePreamp';
-import { readKnownAudioDevices } from './equalizerApi';
+import type { IAudioDevice } from '../../common/constants';
+import { lastReadAudioDevices, readKnownAudioDevices } from './equalizerApi';
 import { readOutputEditor } from './outputEditor';
 import { reportError } from './logger';
 import { displayTickMs, isFrameDue, WINDOW_DRAWING_PACE_MS } from './framePace';
@@ -190,28 +191,52 @@ const startReader = (read: TReadEnginePreamp): IReader => {
       animation = requestAnimationFrame(paint);
     }
   };
-  const start = async () => {
+  const letGo = () => {
     isResting = false;
     generation += 1;
-    const current = generation;
+    endpoint = undefined;
     cancelAnimationFrame(animation);
     publish();
-    if (disposed || document.hidden) {
+  };
+  const follow = (devices: readonly IAudioDevice[] | undefined) => {
+    const heard = devices?.find((device) => device.isDefault)?.guid;
+    const output = readOutputEditor().editor?.device.guid ?? heard;
+    isHeardOutput = output === heard;
+    if (output === endpoint) {
       return;
     }
+    if (endpoint) {
+      letGo();
+    }
+    endpoint = output;
+    if (endpoint) {
+      animation = requestAnimationFrame(paint);
+    }
+  };
+  const confirm = async () => {
+    const current = generation;
     try {
       const devices = await readKnownAudioDevices();
-      if (disposed || current !== generation) {
-        return;
-      }
-      const heard = devices.find((device) => device.isDefault)?.guid;
-      endpoint = readOutputEditor().editor?.device.guid ?? heard;
-      isHeardOutput = endpoint === heard;
-      if (endpoint) {
-        animation = requestAnimationFrame(paint);
+      if (!disposed && current === generation) {
+        follow(devices);
       }
     } catch (error) {
       reportError('finding final output preamp', error);
+    }
+  };
+  const start = () => {
+    letGo();
+    if (!disposed && !document.hidden) {
+      confirm();
+    }
+  };
+  // A window come back to goes on with the output it was reading, and has it
+  // confirmed meanwhile: listing the outputs takes most of a second.
+  const showOrHide = () => {
+    letGo();
+    if (!disposed && !document.hidden) {
+      follow(lastReadAudioDevices());
+      confirm();
     }
   };
   start();
@@ -221,7 +246,7 @@ const startReader = (read: TReadEnginePreamp): IReader => {
   );
   window.addEventListener('fluideq-output-changed', start);
   window.addEventListener('fluideq-editor-changed', start);
-  document.addEventListener('visibilitychange', start);
+  document.addEventListener('visibilitychange', showOrHide);
   return {
     wake,
     stop: () => {
@@ -234,7 +259,7 @@ const startReader = (read: TReadEnginePreamp): IReader => {
       publish();
       window.removeEventListener('fluideq-output-changed', start);
       window.removeEventListener('fluideq-editor-changed', start);
-      document.removeEventListener('visibilitychange', start);
+      document.removeEventListener('visibilitychange', showOrHide);
     },
   };
 };

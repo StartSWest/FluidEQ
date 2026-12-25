@@ -13,6 +13,7 @@ import {
 } from 'react';
 import { startGraphLoop } from '../dsp/graphLoop';
 import { readDspAnalysisLive } from '../dsp/store';
+import { isWindowStretched } from '../shell/windowSizing';
 import { useTranslation } from '../utils/I18nContext';
 import { areLayoutsHeld, onLayoutsLetGo } from '../utils/layoutHold';
 import { pageFit, type IDeviceFit, type IDeviceRoom } from './deviceFit';
@@ -63,6 +64,10 @@ const watchBoxRoom = (
   say: (room: IDeviceRoom) => void,
 ): (() => void) => {
   const look = () => {
+    // Read once the window is laid out at its size (`windowSizing.ts`).
+    if (isWindowStretched()) {
+      return;
+    }
     const { paddingTop, paddingBottom } = getComputedStyle(box);
     const air =
       Number.parseFloat(paddingTop) + Number.parseFloat(paddingBottom);
@@ -73,8 +78,12 @@ const watchBoxRoom = (
   };
   const sizes = new ResizeObserver(look);
   sizes.observe(box);
+  const forgetHold = onLayoutsLetGo(look);
   look();
-  return () => sizes.disconnect();
+  return () => {
+    forgetHold();
+    sizes.disconnect();
+  };
 };
 
 /**

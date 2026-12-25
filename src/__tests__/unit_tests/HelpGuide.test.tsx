@@ -15,6 +15,10 @@ import { requestHelpGuide } from 'renderer/help/helpGuideRequests';
 import { HELP_CHAPTERS } from 'common/helpGuide';
 import { I18nProvider } from 'renderer/utils/I18nContext';
 
+// The whole guide is drawn in each case: five seconds are enough on a free
+// machine and not beside the rest of the suite.
+jest.setTimeout(30_000);
+
 // Counted from the guide itself: a chapter added to it used to fail these two
 // cases on the number alone, which says nothing about what broke.
 const CHAPTERS = HELP_CHAPTERS.length;

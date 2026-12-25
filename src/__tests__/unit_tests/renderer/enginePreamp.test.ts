@@ -3,7 +3,10 @@ import {
   useEnginePreamp,
   useEnginePreampReader,
 } from '../../../renderer/utils/enginePreamp';
-import { getAudioDevices } from '../../../renderer/utils/equalizerApi';
+import {
+  getAudioDevices,
+  lastReadAudioDevices,
+} from '../../../renderer/utils/equalizerApi';
 import { IEnginePreamp } from '../../../common/enginePreamp';
 import { outputHearing } from '../../../renderer/audio/outputSignal';
 
@@ -13,6 +16,7 @@ jest.mock('../../../renderer/utils/equalizerApi', () => {
     getAudioDevices,
     // Open-time readers take the kept list; here it is the same answer.
     readKnownAudioDevices: () => getAudioDevices(),
+    lastReadAudioDevices: jest.fn(),
   };
 });
 jest.mock('../../../renderer/utils/logger', () => ({ reportError: jest.fn() }));
@@ -20,6 +24,17 @@ const mockEditor = jest.fn();
 jest.mock('../../../renderer/utils/outputEditor', () => ({
   readOutputEditor: () => mockEditor(),
 }));
+
+/** The window minimised or shown again, as the page is told. */
+const setHidden = async (hidden: boolean) => {
+  Object.defineProperty(document, 'hidden', {
+    configurable: true,
+    get: () => hidden,
+  });
+  await act(async () => {
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+};
 
 describe('final output preamp display', () => {
   const read = jest.fn();
@@ -209,6 +224,36 @@ describe('final output preamp display', () => {
       expect(await twoSeconds()).toBe(true);
       view.unmount();
     });
+  });
+
+  it('goes on at once when the window is come back to, and moves if the outputs did', async () => {
+    const view = renderHook(() => useReadout(true));
+    await act(async () => {});
+    await tick();
+    await setHidden(true);
+    expect(view.result.current).toBeUndefined();
+    expect(paint).toBeUndefined();
+
+    jest.mocked(lastReadAudioDevices).mockReturnValue(devices('current'));
+    // Listing the outputs is a PowerShell run: not answered yet.
+    let answer: ((list: ReturnType<typeof devices>) => void) | undefined;
+    jest.mocked(getAudioDevices).mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          answer = resolve;
+        }),
+    );
+    await setHidden(false);
+    await tick();
+    expect(read).toHaveBeenLastCalledWith('current');
+    expect(view.result.current?.gainDb).toBe(-3.46);
+
+    await act(async () => answer?.(devices('new')));
+    await tick();
+    expect(read).toHaveBeenLastCalledWith('new');
+    view.unmount();
+    Reflect.deleteProperty(document, 'hidden');
+    jest.mocked(lastReadAudioDevices).mockReset();
   });
 
   it('does not let an old output request overwrite the new output', async () => {

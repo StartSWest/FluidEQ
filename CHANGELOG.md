@@ -121,6 +121,13 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
 - **Drag and fold without a hitch.** Move the divider between the graph and the
   page, or fold the sound panel, and what is drawn goes along with your hand; it
   is drawn sharp once, where you let go.
+- **The window keeps up with your hand** as you drag its edge to size it, with
+  no dark strip beside it under a theme.
+- **Back at once from the taskbar.** The graph, the wave and the meters move
+  again as soon as the window is on screen, where they stood still for over two
+  seconds.
+- **The theme show's panel is sized by its edges,** as the scene picker is, and
+  opens again as you left it.
 - **The graph's View menu says its keys** beside each choice, such as Ctrl+W for
   the wave and Ctrl+G for the grid. A look's colouring and the automatic change
   of scenes are there too, as well as where they were. The level meter has no

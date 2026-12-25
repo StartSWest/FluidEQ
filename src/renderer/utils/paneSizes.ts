@@ -53,7 +53,9 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 import { useSyncExternalStore } from 'react';
+import { isWindowStretched } from '../shell/windowSizing';
 import { getBandsPaneNeed, subscribeBandsPaneNeed } from './bandsPaneNeed';
+import { onLayoutsLetGo } from './layoutHold';
 
 /**
  * Below this a pane has stopped being a pane.
@@ -663,10 +665,16 @@ export const useEditorHeight = (tab = 'default') =>
  * which is how a window briefly made small permanently lost the split it had.
  */
 if (typeof window !== 'undefined') {
-  window.addEventListener('resize', () => {
-    refreshEditorHeightCache();
-    editorListeners.forEach((listener) => listener());
-  });
+  const refit = () => {
+    // Nothing has changed in a page that is only stretched to its window: it
+    // is measured when it is laid out (`windowSizing.ts`).
+    if (!isWindowStretched()) {
+      refreshEditorHeightCache();
+      editorListeners.forEach((listener) => listener());
+    }
+  };
+  window.addEventListener('resize', refit);
+  onLayoutsLetGo(refit);
 }
 
 // A pane under the graph that nobody has sized follows what the bands say
