@@ -134,6 +134,37 @@ describe('what the window says of itself', () => {
     expect(readOnce()?.loud).toBe(0.54);
   });
 
+  it('says where a page stands as it opens, and not in the next frame', async () => {
+    const waiting = jest.spyOn(window, 'requestAnimationFrame');
+    const bar = { '.dsp-studio__bar': [135, 65, 1190, 47] };
+    add('<div class="dsp-studio__bar"></div>', bar);
+    document.documentElement.dataset.page = 'dsp';
+    const said: IWindowReading[] = [];
+    const forget = watchWindow((reading) => said.push(reading));
+    await Promise.resolve();
+    said.length = 0;
+    waiting.mockClear();
+
+    add('<div class="library-main"></div>', {
+      '.library-main': [240, 65, 1085, 600],
+    });
+    document.documentElement.dataset.page = 'library';
+    // Its attribute has been heard: no frame has gone by.
+    await Promise.resolve();
+    expect(said).toHaveLength(1);
+    expect(said[0].places.page).toBe('library');
+    expect(said[0].places.bar).toEqual({ x: 240, y: 65, w: 1085, h: 48 });
+
+    // What else may have moved is for the frame, as it was.
+    document.documentElement.dataset.windowInk = 'dark';
+    await Promise.resolve();
+    expect(said).toHaveLength(1);
+    expect(waiting).toHaveBeenCalled();
+    forget();
+    delete document.documentElement.dataset.page;
+    delete document.documentElement.dataset.windowInk;
+  });
+
   it('says of each filter whether it is on and which one is open', () => {
     add(
       `<div class="studio-rail__body">

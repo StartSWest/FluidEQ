@@ -267,7 +267,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
   }
 
   .player-queue__note:not(.is-nothing),
-  .player-queue__empty:has(.player-queue__note.is-nothing) strong {
+  .player-queue__empty .player-queue__empty-title.is-nothing {
     display: none;
   }
 

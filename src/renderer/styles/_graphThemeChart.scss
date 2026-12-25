@@ -33,9 +33,14 @@ it under the terms of the GNU General Public License version 3 or later.
   font-family: $font-ui;
 }
 
+// Where a page moves the figures it says so on their axis (`App.scss`,
+// `DevicePlate.scss`). Said to every `text` under a column asked what it
+// holds, each part that came or went in the window had every figure and
+// every word of the graph styled again.
 .chart-axis--inside text {
   fill: $text-muted;
   transform: translateY(calc(-0.32em - 3px));
+  translate: var(--figures-aside, none);
 }
 
 // The figures, the frequency names and the slope's label are plain text on a
@@ -144,7 +149,7 @@ it under the terms of the GNU General Public License version 3 or later.
 // 2026-11-17: "add 2 more px to the bottom graph padding so the numbers show
 // less in the bottom edge").
 .chart-axis--inside .tick.is-floor text {
-  transform: translateY(calc(-0.32em - 5px));
+  transform: var(--floor-figures, translateY(calc(-0.32em - 5px)));
 }
 
 // The frequency names inside the plot's foot, in the side scales' face and
@@ -159,7 +164,7 @@ it under the terms of the GNU General Public License version 3 or later.
 // (`graphPaper.ts`, `GRID_AXIS_PADDING`).
 .chart-axis--inside-bottom text {
   fill: $text-muted;
-  transform: translateY(calc(-0.71em - 14px));
+  transform: var(--foot-names, translateY(calc(-0.71em - 14px)));
 }
 
 // Smart EQ coverage, drawn only while a measurement is running. Each frequency

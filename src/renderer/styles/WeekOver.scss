@@ -126,7 +126,7 @@
     opacity: 0;
   }
 
-  &:has(input:focus-visible) .week-over__line svg {
+  &:has(input:focus-visible) .week-over__arrows {
     outline: 3px solid $active;
     outline-offset: 2px;
   }

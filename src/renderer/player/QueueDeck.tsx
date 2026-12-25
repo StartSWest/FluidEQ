@@ -476,7 +476,13 @@ const QueueDeck = ({
         </ol>
       ) : (
         <div className="player-queue__empty">
-          <strong>{t('player.queue.emptyTitle')}</strong>
+          <strong
+            className={`player-queue__empty-title${
+              isNothingToPlay ? ' is-nothing' : ''
+            }`}
+          >
+            {t('player.queue.emptyTitle')}
+          </strong>
           <span
             className={`player-queue__note${
               isNothingToPlay ? ' is-nothing' : ''

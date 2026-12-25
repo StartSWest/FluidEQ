@@ -475,14 +475,14 @@ SPDX-License-Identifier: GPL-3.0-or-later
     align-items: center;
     gap: $spacing-s;
 
-    > p {
+    > .look-picker__empty-words {
       margin: 0;
     }
+  }
 
-    > .button {
-      gap: 6px;
-      max-width: 100%;
-    }
+  > p ~ .button {
+    gap: 6px;
+    max-width: 100%;
   }
 }
 

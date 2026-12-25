@@ -227,7 +227,9 @@ const LookPickerBody = ({
     const fresh = !searching && activePlace === 'fresh';
     return (
       <div className="look-picker__empty">
-        <p>{fresh ? t('graph.picker.nothingNew') : t('common.noMatches')}</p>
+        <p className="look-picker__empty-words">
+          {fresh ? t('graph.picker.nothingNew') : t('common.noMatches')}
+        </p>
         {searching && (
           <button
             type="button"

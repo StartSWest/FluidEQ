@@ -194,8 +194,9 @@ $modules: '#{$body} > .dsp-denoise-modules';
   }
 }
 
+// Beside a file's analysis, which stands before them on the page.
 #{$body} > .dsp-denoise-analysis > .dsp-normalizer-stats,
-#{$body}:has(> .dsp-denoise-analysis) > .dsp-denoise-live {
+#{$body} > .dsp-denoise-analysis ~ .dsp-denoise-live {
   display: grid;
   min-height: 0;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -232,7 +233,7 @@ $modules: '#{$body} > .dsp-denoise-modules';
   }
 }
 
-#{$body}:has(> .dsp-denoise-analysis) > .dsp-denoise-live {
+#{$body} > .dsp-denoise-analysis ~ .dsp-denoise-live {
   position: absolute;
   z-index: 1;
   // Its own width would win over the line's right end.

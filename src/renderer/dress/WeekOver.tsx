@@ -93,7 +93,7 @@ function TwoWindows({
         {t('dress.over.yours')}
       </span>
       <span className="week-over__line" aria-hidden="true">
-        <svg viewBox="0 0 26 14">
+        <svg className="week-over__arrows" viewBox="0 0 26 14">
           <path d="M7.5 1 1.5 7l6 6M18.5 1l6 6-6 6" />
         </svg>
       </span>

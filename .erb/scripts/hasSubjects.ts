@@ -14,7 +14,15 @@
  * passes over the whole window to eight, and a DSP knob's drag to twice its
  * layout (measured 2026-12-23).
  *
- * So the subject says what it dresses: `> .price`, or `> :is(.a, .b)`.
+ * A BARE TAG IS NEARLY AS WIDE. `svg`, `div` and `text` name something, and
+ * half the window answers to them: a focus ring round the arrows of a dialog
+ * nobody had open (`.windows:has(input:focus-visible) .line svg`) and the three
+ * readings of one filter's page (`… > .live > div`) had every icon, every
+ * switch and every figure of the graph styled again at each part that came or
+ * went, five times over in one change of page (2026-12-24).
+ *
+ * So the subject says what it dresses by a name of its own: `> .price`, or
+ * `> :is(.a, .b)`. The page has one `body`, which may be said by its tag.
  */
 
 /** Cuts `text` where `isCut` stands outside every bracket. */
@@ -69,13 +77,13 @@ const functionsIn = (compound: string) => {
   return { bare, functions: found };
 };
 
-/** Whether a compound says a class, a tag, an id or an attribute it needs. */
+/** Whether a compound says a class, an id or an attribute it needs. */
 const names = (compound: string): boolean => {
   const { bare, functions } = functionsIn(compound);
   const written = bare.replace(/::?[\w-]+/g, '');
   return (
     /[.#[]/.test(written) ||
-    /^[a-z]/i.test(written) ||
+    /^(body|html)\b/.test(written) ||
     functions.some(
       ({ name, inside }) =>
         (name === 'is' || name === 'where') &&

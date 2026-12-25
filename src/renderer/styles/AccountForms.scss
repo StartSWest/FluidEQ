@@ -100,7 +100,8 @@ it under the terms of the GNU General Public License version 3 or later.
     border-radius: $radius-s;
   }
 
-  &:has(.account-input__reveal) input {
+  // A password's, with the key that shows it at its end.
+  &.is-secret input {
     padding-right: 42px;
   }
 }

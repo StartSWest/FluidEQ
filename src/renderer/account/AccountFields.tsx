@@ -104,7 +104,7 @@ export function PasswordField({
         </label>
         {aside}
       </span>
-      <span className="account-input">
+      <span className="account-input is-secret">
         <Glyph name="lock" className="account-input__mark" />
         <input
           ref={inputRef}

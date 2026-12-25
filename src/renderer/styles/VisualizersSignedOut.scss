@@ -321,16 +321,14 @@ it under the terms of the GNU General Public License version 3 or later.
 
   // A public scene: the whole picture is the way in, and hovered or focused
   // it lifts a little while its clip comes in over it (`PublicSceneWall`).
-  &:has(.signed-out__scene-open) img {
+  .signed-out__scene-open img {
     transition:
       transform $motion-slow $ease-out,
       filter $motion-slow $ease-out;
   }
 
-  &:not(.is-lead):has(
-      .signed-out__scene-open:hover,
-      .signed-out__scene-open:focus-visible
-    )
+  &:not(.is-lead)
+    .signed-out__scene-open:is(:hover, :focus-visible)
     img {
     transform: scale(1.04);
     filter: brightness(1.08);

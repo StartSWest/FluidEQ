@@ -3170,12 +3170,12 @@ $graph-card-pages: list.join(
   // The frequency names and the corner figures on the plot's foot, 4px over
   // the faint rule the row starts on: 2px over their place elsewhere
   // (`_graphThemeChart.scss`).
-  > .graph-wrapper .chart-axis--inside-bottom text {
-    transform: translateY(calc(-0.71em - 16px));
+  > .graph-wrapper .chart-axis--inside-bottom {
+    --foot-names: translateY(calc(-0.71em - 16px));
   }
 
-  > .graph-wrapper .chart-axis--inside .tick.is-floor text {
-    transform: translateY(calc(-0.32em - 7px));
+  > .graph-wrapper .chart-axis--inside {
+    --floor-figures: translateY(calc(-0.32em - 7px));
   }
 
   > .middle-content > .workspace-tab-panel--eq {

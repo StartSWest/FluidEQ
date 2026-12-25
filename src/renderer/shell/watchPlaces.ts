@@ -4,6 +4,8 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
+import { PAGE_ATTRIBUTE } from '../utils/usePageMark';
+
 /**
  * WHEN THE THINGS A THEME DRAWS BEHIND HAVE MOVED: the window's
  * (`windowPlaces.ts`) and the compact player's (`player/playerPlaces.ts`).
@@ -32,6 +34,12 @@ const MOVES =
  * row switched, a pane folded, the window sized, another song. Never on a
  * clock, and never for what only plays: at most once a frame, and not at all
  * while none of these happens. Whether anything did move is the look's to say.
+ *
+ * ANOTHER PAGE IS LOOKED AT THERE AND THEN, and not in the next frame. That
+ * frame is the longest there is, the whole of a page laid out and painted, and
+ * the drawing under it was asked for only once it had begun: the last page's
+ * lay under the new one for some 100 ms (Ivan's own window, 2026-12-24). Asked
+ * for as the page is put together, it is drawn on its own threads meanwhile.
  */
 const watchPlaces = (
   { within, marks, volume, hears }: IWatched,
@@ -80,7 +88,14 @@ const watchPlaces = (
       soon();
     }
   });
-  const said = new MutationObserver(soon);
+  const said = new MutationObserver((changes) => {
+    if (changes.some(({ attributeName }) => attributeName === PAGE_ATTRIBUTE)) {
+      cancelAnimationFrame(frame);
+      lookAgain();
+    } else {
+      soon();
+    }
+  });
   parts.observe(within, { childList: true, subtree: true });
   // Another song is another length on the same line.
   said.observe(within, { attributeFilter: ['max'], subtree: true });
