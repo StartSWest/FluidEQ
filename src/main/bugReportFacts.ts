@@ -49,6 +49,7 @@ import { TAudioEngine, IFluidEngineStatus } from '../common/audioEngine';
 import { IEngineHealth, NO_ENGINE_HEALTH } from '../common/engineHealth';
 import { IAudioDevice } from '../common/constants';
 import { describeAudioEngine } from '../common/engineReport';
+import { capabilitiesFor } from '../common/platformCapabilities';
 import { discoverAudioDevices } from './audioDevices';
 import { readEngineHealth } from './engineHealth';
 import { readFluidEngineStatus } from './engineStatus';
@@ -162,12 +163,17 @@ const gatherBugReportFacts = async (
   const gatheredAt = new Date().toISOString();
   const since = await readBugReportMark(userDataDir);
 
-  let apoInstalled = false;
-  try {
-    apoInstalled = await isEqualizerAPOInstalled();
-  } catch {
-    // Unknown reads as not installed, which is the more useful direction to
-    // guess in: it is the first thing anybody reading the report will check.
+  // Asked only where there is one to install: away from Windows the question
+  // answers yes, so that nothing in the app waits for an install.
+  let apoInstalled: boolean | null = null;
+  if (capabilitiesFor(process.platform).apoConfig) {
+    try {
+      apoInstalled = await isEqualizerAPOInstalled();
+    } catch {
+      // Unknown reads as not installed, which is the more useful direction to
+      // guess in: it is the first thing anybody reading the report will check.
+      apoInstalled = false;
+    }
   }
 
   let fluidEngineInstalled = false;

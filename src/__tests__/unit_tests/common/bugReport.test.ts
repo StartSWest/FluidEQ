@@ -213,6 +213,32 @@ describe('composing the report', () => {
     expect(buildBugReport(facts)).toContain('NOT installed');
   });
 
+  it('names the system and its Equalizer APO on Windows', () => {
+    const report = buildBugReport({
+      ...facts,
+      platform: 'Windows_NT 10.0.26200',
+    });
+    expect(report).toContain('| Windows | Windows_NT 10.0.26200 x64 |');
+    expect(report).toContain('| Equalizer APO | NOT installed |');
+  });
+
+  it('calls a Mac a Mac, with no word of an engine it cannot have', () => {
+    // Issue 111 came in as "Windows: Darwin 24.6.0", Equalizer APO installed.
+    const report = buildBugReport({
+      ...facts,
+      platform: 'Darwin 24.6.0',
+      arch: 'arm64',
+      audioEngine: 'fluid',
+      isEqualizerApoInstalled: null,
+      fluidEngineInstalled: true,
+      installLog: '',
+    });
+    expect(report).toContain('| macOS | Darwin 24.6.0 arm64 |');
+    expect(report).not.toContain('Windows');
+    expect(report).not.toContain('Equalizer APO');
+    expect(report).toContain('| FluidEQ Engine | installed |');
+  });
+
   it('says so rather than looking empty when nothing was written', () => {
     expect(buildBugReport({ ...facts, description: '' })).toContain(
       'no description given',

@@ -230,7 +230,8 @@ export interface IGatheredFacts {
   electron: string;
   /** Which engine is processing the audio, or `null` if none was chosen. */
   audioEngine: TAudioEngine | null;
-  isEqualizerApoInstalled: boolean;
+  /** `null` where there is no Equalizer APO to install, as on a Mac. */
+  isEqualizerApoInstalled: boolean | null;
   fluidEngineInstalled: boolean;
   /** Already tailed and redacted, in main, before crossing the bridge. */
   appLog: string;
@@ -277,6 +278,20 @@ export interface IBugReportFacts extends IGatheredFacts {
   /** The user's own words. */
   description: string;
 }
+
+/**
+ * The system by the name people call it, from the kernel's own
+ * (`os.type()`). A Mac's report used to say "Windows: Darwin 24.6.0" and that
+ * Equalizer APO was installed, and was read as a Windows machine with two
+ * engines on it (issue 111).
+ */
+const SYSTEM_NAMES: Readonly<Record<string, string>> = {
+  Darwin: 'macOS',
+  Linux: 'Linux',
+};
+
+const systemName = (platform: string): string =>
+  SYSTEM_NAMES[platform.split(' ')[0]] ?? 'Windows';
 
 /**
  * The report itself, as markdown, because it is going into a GitHub issue.
@@ -337,10 +352,14 @@ export const buildBugReport = (facts: IBugReportFacts): string => {
     `| | |`,
     `| --- | --- |`,
     `| ${PRODUCT_NAME} | ${appVersion} |`,
-    `| Windows | ${platform} ${arch} |`,
+    `| ${systemName(platform)} | ${platform} ${arch} |`,
     `| Electron | ${electron} |`,
     `| Audio engine | ${engineName} |`,
-    `| Equalizer APO | ${isEqualizerApoInstalled ? 'installed' : 'NOT installed'} |`,
+    ...(isEqualizerApoInstalled === null
+      ? []
+      : [
+          `| Equalizer APO | ${isEqualizerApoInstalled ? 'installed' : 'NOT installed'} |`,
+        ]),
     `| ${PRODUCT_NAME} Engine | ${fluidEngineInstalled ? 'installed' : 'NOT installed'} |`,
   ];
 
