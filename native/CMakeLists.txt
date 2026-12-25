@@ -649,7 +649,8 @@ add_executable(fluideq-source-channels-test
   dsp-host/tests/source_channels_test.cpp)
 target_link_libraries(fluideq-source-channels-test
   PRIVATE fluideq-decoders feq_strict)
-add_test(NAME source-channels COMMAND fluideq-source-channels-test)
+add_test(NAME source-channels COMMAND fluideq-source-channels-test
+  "${CMAKE_CURRENT_SOURCE_DIR}/dsp-host/tests/fixtures/five-one.ogg")
 
 add_executable(fluideq-song-wave-test dsp-host/tests/song_wave_test.cpp)
 target_link_libraries(fluideq-song-wave-test

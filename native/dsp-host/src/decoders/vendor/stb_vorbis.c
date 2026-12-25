@@ -2108,7 +2108,11 @@ static void decode_residue(vorb *f, float *residue_buffers[], int ch, int n, int
    int rtype = f->residue_types[rn];
    int c = r->classbook;
    int classwords = f->codebooks[c].dimensions;
-   unsigned int actual_size = rtype == 2 ? n*2 : n;
+   // FluidEQ: n*2 for any number of channels, as it came. Type 2 interleaves
+   // every channel of its group (Vorbis I, 8.6.2), and a 5.1 file has five in
+   // one: cut at two channels' worth, the rest of the packet was read from the
+   // wrong bit on, and the song came out as noise at full scale.
+   unsigned int actual_size = rtype == 2 ? n*(ch > 2 ? ch : 2) : n;
    unsigned int limit_r_begin = (r->begin < actual_size ? r->begin : actual_size);
    unsigned int limit_r_end   = (r->end   < actual_size ? r->end   : actual_size);
    int n_read = limit_r_end - limit_r_begin;

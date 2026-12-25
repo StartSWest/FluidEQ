@@ -110,13 +110,17 @@ double level_of(const std::vector<float>& samples, Tone tone) {
 /** What each speaker is expected at on one side, as a share of its level. */
 using Shares = std::vector<std::pair<Tone, double>>;
 
+/** 16-bit files are within a step of it; the smallest share is far over. */
+constexpr double kExact = 5e-4;
+/** What a codec that throws sound away may be off by. */
+constexpr double kLossy = 5e-3;
+
 void expect(const std::vector<float>& side, const Shares& shares,
-            const std::string& what) {
+            const std::string& what, double off_by = kExact) {
   bool ok = side.size() == kFrames;
   for (const auto& [tone, share] : shares) {
     const double level = level_of(side, tone);
-    // 16-bit files are within a step of it; the smallest share is far over.
-    if (std::fabs(level - share * kLevel) > 5e-4) {
+    if (std::fabs(level - share * kLevel) > off_by) {
       std::printf("       %.0f Hz: %.5f, wanted %.5f\n", kHertz[tone], level,
                   share * kLevel);
       ok = false;
@@ -126,15 +130,18 @@ void expect(const std::vector<float>& side, const Shares& shares,
 }
 
 /** A 5.1 file folded: every speaker on its side, the voice on both. */
-void expect_five_one(const Channels& heard, const std::string& what) {
+void expect_five_one(const Channels& heard, const std::string& what,
+                     double off_by = kExact) {
   const double scale = 1.0 / (1.0 + 2.0 * kPart);
   const double part = kPart * scale;
   expect(heard[0],
          {{L, scale}, {R, 0}, {C, part}, {LFE, 0}, {BL, part}, {BR, 0}},
-         what + ": the left has the front left, the centre and its surround");
+         what + ": the left has the front left, the centre and its surround",
+         off_by);
   expect(heard[1],
          {{L, 0}, {R, scale}, {C, part}, {LFE, 0}, {BL, 0}, {BR, part}},
-         what + ": the right has the front right, the centre and its surround");
+         what + ": the right has the front right, the centre and its surround",
+         off_by);
 }
 
 /** The first two channels as they come, and nothing else. */
@@ -171,7 +178,12 @@ float loudest(const Channels& heard) {
 
 }  // namespace
 
-int main() {
+/** `five-one.ogg`: half a second of the same six tones, by libvorbis. */
+int main(int argc, char** argv) {
+  if (argc < 2) {
+    std::printf("usage: source_channels_test <five-one.ogg>\n");
+    return 2;
+  }
 #ifdef _WIN32
   if (FAILED(CoInitializeEx(nullptr, COINIT_MULTITHREADED))) {
     return 1;
@@ -195,6 +207,16 @@ int main() {
   expect_five_one(
       read(ops, folder.write("named.flac", song_files::flac(five_one))),
       "5.1 FLAC");
+  {
+    Channels heard = read(ops, argv[1]);
+    const float most = loudest(heard);
+    // The file is as long as its last packet, and the check asks for a length.
+    for (auto& side : heard) {
+      side.resize(kFrames);
+    }
+    expect_five_one(heard, "5.1 Vorbis", kLossy);
+    check(most < 0.5f, "5.1 Vorbis: nothing louder than what is in it");
+  }
   {
     const Channels heard = read(
         ops, folder.write("seven.wav",
