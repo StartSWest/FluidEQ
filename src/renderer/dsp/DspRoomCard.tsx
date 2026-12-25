@@ -50,6 +50,7 @@ import '../styles/DspRoom.scss';
 import '../styles/LookPicker.scss';
 import { recordedNameOf } from './rooms/ownRoomsStore';
 import { recordedRoomSettings } from './rooms/recordedRoom';
+import useMissingRoom from './rooms/useMissingRoom';
 import DeviceNotice from '../device/DeviceNotice';
 import { requestEngineUpdate } from '../utils/engineUpdateRequest';
 import { useKnownAudioEngineStatus } from '../utils/useAudioEngineStatus';
@@ -90,12 +91,13 @@ const RECORDED_NOTE = 'dsp.room.recorded.resting' as const;
  */
 const DspRoomCard = ({
   room,
-  live,
+  live: reported,
   onPatch,
   onCommit,
   onToggle,
 }: IDspRoomCardProps) => {
   const { t } = useTranslation();
+  const live = useMissingRoom(reported, room);
   // The Room is sound, and sound is not Plus. Plus is the visualizers and
   // what the server does for them; everything on this page runs on the
   // listener's own machine, where a lock is a line anybody may delete and

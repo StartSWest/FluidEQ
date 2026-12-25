@@ -25,6 +25,7 @@ import {
 import { DeviceDeskProvider } from '../../../renderer/device/deviceStage';
 import DspRoomDevice from '../../../renderer/dsp/DspRoomDevice';
 import { ROOM_FEED_NOTES, roomFeedOf } from '../../../renderer/dsp/roomView';
+import type { TRoomLive } from '../../../renderer/dsp/useRoomLive';
 
 const ASKED = {
   drag: 'dsp.room.dragHint',
@@ -34,12 +35,16 @@ const ASKED = {
 };
 const say = (key: TranslationKey) => en[key];
 
-const page = (desk: IDeviceDesk, room: IRoomSettings) => (
+const page = (
+  desk: IDeviceDesk,
+  room: IRoomSettings,
+  state: TRoomLive = 'music',
+) => (
   <DeviceDeskProvider value={desk}>
     <DspRoomDevice
       room={room}
-      state="music"
-      feed={roomFeedOf('music')}
+      state={state}
+      feed={roomFeedOf(state)}
       picked={undefined}
       onPick={jest.fn()}
       onAngle={jest.fn()}
@@ -100,5 +105,22 @@ describe('the line a theme\u2019s device writes in the Room', () => {
     rerender(page(desk, recorded));
     expect(desk.controls.get('room.recorded')?.value).toBe(true);
     expect(speaker()).toHaveAccessibleName(/°$/);
+  });
+
+  it('says a recording is missing where it knows of a head alone', () => {
+    const desk = createDeviceDesk();
+    const told = () => desk.controls.get('room.state')?.value;
+    const { rerender } = render(page(desk, recorded, 'no-recording'));
+    // A state a device does not know it says as an engine that is not there.
+    expect(told()).toBe('no-head');
+    expect(
+      wordsAsked({ live: 'dsp.room.live.noHead' }, desk.instead, say),
+    ).toEqual({ live: en['dsp.room.recorded.missing'] });
+
+    rerender(page(desk, own, 'no-head'));
+    expect(told()).toBe('no-head');
+    expect(
+      wordsAsked({ live: 'dsp.room.live.noHead' }, desk.instead, say),
+    ).toEqual({ live: en['dsp.room.live.noHead'] });
   });
 });

@@ -5,7 +5,14 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import '@testing-library/jest-dom';
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from '@testing-library/react';
 import { useState } from 'react';
 import { DSP_DEFAULTS, IRoomSettings } from '../../../common/dsp/chain';
 import { ENGINE_RECORDED_ROOMS_SINCE } from '../../../common/dsp/engineLine';
@@ -13,6 +20,7 @@ import { LIBRARY_ROOMS } from '../../../common/dsp/recordedRooms';
 import type { IOwnRoom, TRoomPickAnswer } from '../../../common/dsp/roomImport';
 import en from '../../../common/i18n/en';
 import DspRoomCard from '../../../renderer/dsp/DspRoomCard';
+import type { TRoomLive } from '../../../renderer/dsp/useRoomLive';
 import { forgetRoomSource } from '../../../renderer/dsp/roomProfileMemory';
 import { setOwnRooms } from '../../../renderer/dsp/rooms/ownRoomsStore';
 
@@ -54,15 +62,17 @@ const [bbc] = LIBRARY_ROOMS;
 const Page = ({
   start,
   seen,
+  state = '7.1',
 }: {
   start: IRoomSettings;
   seen: (room: IRoomSettings) => void;
+  state?: TRoomLive;
 }) => {
   const [room, setRoom] = useState(start);
   return (
     <DspRoomCard
       room={room}
-      live={{ state: '7.1', channels: 8 }}
+      live={{ state, channels: 8 }}
       onPatch={(next) => {
         seen(next);
         setRoom(next);
@@ -222,6 +232,44 @@ describe('a recorded room in the picker', () => {
     expect(
       screen.queryByText(en['dsp.room.recorded.engineOld']),
     ).not.toBeInTheDocument();
+  });
+});
+
+describe('a room whose recording is gone', () => {
+  const showUnplayed = async (room: Partial<IRoomSettings>) => {
+    // Main has written the rack with the Room off, and the engine says so.
+    await act(async () => {
+      render(
+        <Page
+          start={{ ...DSP_DEFAULTS.room, enabled: true, ...room }}
+          seen={() => undefined}
+          state="off"
+        />,
+      );
+    });
+  };
+  const missing = () => screen.queryByText(en['dsp.room.recorded.missing']);
+  const off = () => screen.queryByText(en['dsp.room.live.off']);
+
+  it('is said to be missing, not off, once its file was thrown away', async () => {
+    // Read while the file was there, thrown away since.
+    act(() => setOwnRooms([DEN]));
+    await showUnplayed({ recording: DEN.key, rendererVersion: 2 });
+    expect(missing()).toBeInTheDocument();
+    expect(off()).not.toBeInTheDocument();
+  });
+
+  it('is only off while the room is there, or is one of the app\u2019s', async () => {
+    kept = [DEN];
+    await showUnplayed({ recording: DEN.key, rendererVersion: 2 });
+    expect(off()).toBeInTheDocument();
+    expect(missing()).not.toBeInTheDocument();
+    cleanup();
+    await showUnplayed({ recording: bbc.key, rendererVersion: 2 });
+    expect(off()).toBeInTheDocument();
+    cleanup();
+    await showUnplayed({});
+    expect(off()).toBeInTheDocument();
   });
 });
 

@@ -56,6 +56,13 @@ const KEY_TURNS: Record<string, number | undefined> = {
   PageUp: 10,
 };
 
+/**
+ * The devices were drawn before there were recorded rooms, and say a state
+ * they do not know as an engine that is not there. A room without its
+ * recording is drawn as one without its head, in its own words.
+ */
+const NO_HEAD_LINE = ['dsp.room.live.noHead'] as const;
+
 /** What a device's own line can say of the speakers. */
 const DEVICE_LINES = [...ROOM_FEED_NOTES, 'dsp.room.dragHint'] as const;
 
@@ -76,7 +83,7 @@ const pickOf = (part: unknown): TRoomPick | undefined => {
  */
 const DspRoomDevice = ({
   room,
-  state,
+  state: live,
   feed,
   picked,
   onPick,
@@ -86,6 +93,8 @@ const DspRoomDevice = ({
   onCommit,
 }: IDspRoomDeviceProps) => {
   const { t } = useTranslation();
+  const isMissing = live === 'no-recording';
+  const state = isMissing ? 'no-head' : live;
   const now = useRef(state);
   now.current = state;
   const moved = useRef(false);
@@ -117,6 +126,10 @@ const DspRoomDevice = ({
   useDeviceSentence(
     DEVICE_LINES,
     room.recording === 0 ? undefined : 'dsp.room.recorded.resting',
+  );
+  useDeviceSentence(
+    NO_HEAD_LINE,
+    isMissing ? 'dsp.room.recorded.missing' : undefined,
   );
 
   useDeviceDrag('speakers', {
