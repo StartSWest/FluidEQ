@@ -1154,6 +1154,29 @@ another program opened. It listens for `kAudioProcessPropertyIsRunning` too,
 which is sent, and asks the first when it comes. Share Audio and the live
 meters watched the engine the same way (`capture.mm`).
 
+### Tried on a real output — 2026-12-25
+
+GitHub's Mac (macOS 15.8.3, arm64), with BlackHole 16ch as its default output: a
+driver that hands back as inputs what it is given to play, so every channel can
+be read. A 1 kHz tone at -20 dBFS was played on one channel at a time and the
+EQ set 6 dB down there. Run 51825662823, before the two corrections it led to.
+
+- The engine built, and a tap of the output's own stream had its sixteen
+  channels, Float32, from stream 0. The engine's device took in streams of 16
+  and 16 channels: the output's inputs, then the tap, as issue 111's correction
+  counts on.
+- With the Room off, each tone came out on its own channel at -6.0 dB and the
+  other fifteen were silent, on the driver's own sixteen labels and on 5.1. A
+  tone on a channel that is nobody's came out as it went in.
+- Set up as 5.1 while the engine ran, the output was followed by itself.
+- With the Room on and the medium head: a tone on the centre was -5.8 dB at both
+  ears; on the left surround 0.7 and -8.9 dB; on the right the same, the other
+  way round. The status said `5.1` for them and `front-stage` for a tone on the
+  front pair.
+- Set up as stereo it took the stereo mix, and the tone came out at -24.0 dB: 18
+  below what the EQ asked. That is Core Audio's mix on sixteen channels, and why
+  such an output is no longer taken that way.
+
 ### Limits
 
 - An app that plays to another output by its own choice stays there,
@@ -1182,15 +1205,14 @@ meters watched the engine the same way (`capture.mm`).
 
 ### Open
 
-- **Not built on a Mac when this was written, and not heard.** The engine's own
-  code ran on Windows with six channels, and the Core Audio parts were checked
-  against Apple's headers. The list at the end of this page is the test.
-- **Which number the tap knows the output's stream by.** Apple's header says
-  "the index of the stream on the device" and not whether the output's inputs
-  count; other apps disagree. The number that counts them is tried first, then
-  the other, each held to the tap's own format (`tap_stream_numbers`). The
-  app's log says which it was: write it here, for an output with inputs and for
-  one without.
+- **Nobody has listened to it.** What a machine can hear is in "Tried on a real
+  output"; the list at the end of this page is for ears.
+- **The stream's number on an output that lists its inputs first.** Apple's
+  header does not say whether the tap counts the inputs. Both outputs tried
+  here list their output stream first, and there the two ways are the same
+  number. A tap of a number that is not an output's comes back with no tap, so
+  the engine then tries the other (`tap_stream_numbers`). The app's log says
+  which it was.
 - **The DSP receipts' record for this branch** (`platform-processing.json`) has
   to be made again on a Mac, since a shared source changed: three app tests
   (`dspMusicReferenceAudit`, `dspFactoryRackAudit`, `dspPopDeEsser`) fail until
@@ -1206,6 +1228,12 @@ meters watched the engine the same way (`capture.mm`).
 > stereo. Headphones, AirPods and the Mac's own speakers are stereo outputs, so
 > films reach them already mixed to two channels, and the Room works from
 > those.
+>
+> **An app is equalised from its first sound.** An app that was already open
+> could play without the EQ until something else changed.
+>
+> **Audio interfaces play at their level.** On an output with many channels
+> FluidEQ was quieter than it should be: 18 dB on one of sixteen.
 
 ## What to listen for on the Mac, in order
 
@@ -1219,17 +1247,21 @@ output. Write what you find under each step here.
    have changed: a song, a preset switched while it plays, FluidEQ off and on.
    With the Room on its line says stereo in front, or the whole room with the
    expansion on. Status: `"channels": 2`, `"carried": true`.
-2. **Bluetooth, if there is one.** The same, and no crackle.
-3. **An output with inputs of its own (issue 111)**: an interface, or a USB
-   headset with a microphone. The song is heard, equalised, and never a
-   microphone. The log says what the engine's device takes in, "streams of
-   14, 2 channels, the last of them the tap": the last is 2.
-4. **An output set up as 5.1 (issue 110)**: a television or a receiver over
+2. **An app that was already open starts to play**, a browser or a game, after a
+   minute of silence: the EQ is there from its first sound.
+3. **Bluetooth, if there is one.** The same as 1, and no crackle.
+4. **An output with inputs of its own (issue 111)**: an interface, or a USB
+   headset with a microphone. The song is heard, equalised, never a microphone,
+   and as loud with FluidEQ on as off. The log says what the engine's device
+   takes in: "streams of 14, 2 channels, the last of them the tap". With more
+   than two outputs it also says "is set up as stereo in N channels", and the
+   last stream has those N.
+5. **An output set up as 5.1 (issue 110)**: a television or a receiver over
    HDMI, set to 5.1 Surround in Audio MIDI Setup's Configure Speakers.
    Without one, BlackHole 16ch set up the same way shows the numbers, though it
    is not heard by itself. The log says "is set up as 5.1 in 8 channels: each
-   speaker has a channel of its own, from stream N". If it says "taken as a
-   stereo mix", the reason follows.
+   speaker has its own, from stream N". If it says "taken as a stereo mix", the
+   reason follows.
    - A 5.1 film with the Room off: the voices come from the centre speaker, the
      surrounds from behind, and an EQ change is heard on all of them. The
      Fraunhofer channel-ID clip of issue 110 names each speaker.
@@ -1238,12 +1270,12 @@ output. Write what you find under each step here.
      `"channels": 6`.
    - If the film is heard and the EQ does nothing, look at `carried`: false
      means the wrong stream was tapped (Open, above).
-5. **A song on that same output**, then the film again. After ten seconds of the
+6. **A song on that same output**, then the film again. After ten seconds of the
    song the Room's line goes from 5.1 to stereo in front, or the whole room
    with the expansion on; the film is 5.1 again at its first sound. No gap and
    no click either way, and the song as loud as with FluidEQ off.
-6. **Changes while it plays.** Set the output to Stereo in Audio MIDI Setup and
+7. **Changes while it plays.** Set the output to Stereo in Audio MIDI Setup and
    back to 5.1; then choose a stereo output and come back. Sound returns by
    itself each time, and the Room's line follows.
-7. **The volume keys on the 5.1 output**, if they work there at all: one step is
+8. **The volume keys on the 5.1 output**, if they work there at all: one step is
    one step, as with FluidEQ off.
