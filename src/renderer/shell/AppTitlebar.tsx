@@ -100,8 +100,8 @@ const AppTitlebar = ({
   const titlebarRightRef = useRef<HTMLDivElement | null>(null);
   useTitlebarRoom(titlebarRef, titlebarLeftRef, titlebarRightRef);
 
-  // The worn theme's own wave, where it brings one.
-  const wavePiece = useWornDevice('theme', FRONT_WAVE);
+  // The worn wave's own drawing, where it brings one.
+  const wavePiece = useWornDevice('wave', FRONT_WAVE);
 
   /**
    * The strip of titlebar the system does not own.

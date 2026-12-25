@@ -136,7 +136,8 @@ export const takeOffKnobDesignWhereWorn = (choice: TKnobDesign) => {
   notify();
 };
 
-const subscribe = (listener: () => void) => {
+/** Told each time it changes, or stops or starts being the account's. */
+export const watchKnobDesign = (listener: () => void) => {
   listeners.add(listener);
   return () => {
     listeners.delete(listener);
@@ -158,10 +159,10 @@ export const getKnobDesign = (): TKnobDesign => wornOf(chosen[scope]);
  * keeps as worn (`wornLooksReport.ts`), so turning into the amp, which
  * keeps its own, is not a knob put on.
  */
-const getAppKnobDesign = (): TKnobDesign => wornOf(chosen.app);
+export const getAppKnobDesign = (): TKnobDesign => wornOf(chosen.app);
 
 export const useAppKnobDesign = () =>
-  useSyncExternalStore(subscribe, getAppKnobDesign, () => DEFAULT_DESIGN);
+  useSyncExternalStore(watchKnobDesign, getAppKnobDesign, () => DEFAULT_DESIGN);
 
 /**
  * Read by every dial (`KnobView`), which is how the choice reaches them: a
@@ -170,4 +171,4 @@ export const useAppKnobDesign = () =>
  * picks another look, which is rarely.
  */
 export const useKnobDesign = () =>
-  useSyncExternalStore(subscribe, getKnobDesign, () => DEFAULT_DESIGN);
+  useSyncExternalStore(watchKnobDesign, getKnobDesign, () => DEFAULT_DESIGN);

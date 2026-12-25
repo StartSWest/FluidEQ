@@ -305,7 +305,8 @@ const drawSurfaces = () => {
   drawThemeSheet(pack);
   drawThemeOrnaments(ornamentsFor(pack));
   drawThemeHand(pack);
-  // Its own left column, wave and sliders, where it draws them whole.
+  // What it draws of the window itself; its sliders, wave and left column go
+  // with the controls it put on (`wornDrawings.ts`).
   wearDevicesOf('theme', pack);
 };
 

@@ -31,7 +31,7 @@ import { type TEqPageBands } from './useEqPageBands';
 import { type TEqPageActions } from './useEqPageActions';
 import '../styles/EqDeviceRow.scss';
 
-/** The EQ page's sliders, by the name a theme's devices go by. */
+/** The EQ page's sliders, by the name a look's devices go by. */
 export const EQ_DEVICE = 'main-eq';
 
 /** Room left between two columns, where a drag over several bands begins. */
@@ -390,7 +390,7 @@ const EqDeviceRow = ({
         fit={fit}
         isSounding={isSounding}
         isOn={isOn}
-        onFailed={(why) => leaveDevice('theme', EQ_DEVICE, why)}
+        onFailed={(why) => leaveDevice('sliders', EQ_DEVICE, why)}
       >
         <BandReadings frequencies={frequencies} />
         <PlacedRow bands={bands} actions={actions} />

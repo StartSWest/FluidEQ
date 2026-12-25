@@ -117,7 +117,7 @@ const MiniBandRow = ({
 
 /**
  * The equalizer's faders: the preamp, then every band with a gain, in the
- * band colours, or in the worn theme's own sliders where it brings them.
+ * band colours, or in the worn sliders' own drawing where they bring one.
  *
  * The preamp is the sidebar's own: under Auto normalize it is set for the
  * listener, drawn where it stands and not draggable, with the sidebar's
@@ -154,9 +154,9 @@ const MiniBands = ({ onFocus }: { onFocus?: TFocus }) => {
   // (`useLayerWake`). The preamp is not the layer and stays as it is.
   const eqWake = useLayerWake('eq');
   const pages = useBandPages();
-  // The worn theme's own sliders, the EQ page's at this size: a picture on its
+  // The worn sliders' drawing, the EQ page's at this size: a picture on its
   // way keeps the row's place, and nothing is drawn in it.
-  const piece = useWornDevice('theme', EQ_DEVICE);
+  const piece = useWornDevice('sliders', EQ_DEVICE);
   const setPreamp = useCallback(
     async (gain: number) => {
       setPreAmp(gain);

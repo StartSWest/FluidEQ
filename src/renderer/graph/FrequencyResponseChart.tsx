@@ -674,11 +674,12 @@ const FrequencyResponseChart = ({
   const isDisplayedGridHidden = isGridHidden;
   const canEditEqCurve =
     !isClean && !isSolo && isEngineUsable && !areHandlesHidden;
-  // The worn theme's own line and nodes, wherever the graph has its handles
+  // The worn sliders' own line and nodes, wherever the graph has its handles
   // up: read quietly, solo or hidden, the EQ's line is a thin one of the
-  // graph's or none.
+  // graph's or none. A node is the band's slider in another place, and has
+  // always taken its shape (`data-slider-handle`).
   const eqDevice = useWornDevice(
-    'theme',
+    'sliders',
     canEditEqCurve ? GRAPH_EQ_DEVICE : undefined,
   );
   const [eqInk, setEqInk] = useState<string>();

@@ -42,6 +42,8 @@ import SceneDownloadsPausedNotice from './plus/SceneDownloadsPausedNotice';
 import RackFollowsEngine from './dsp/RackFollowsEngine';
 // The Store's rack skin worn from the first frame, for an account that has it.
 import './store/wornLooks';
+// And the drawings its sliders, its wave and its left column come with.
+import './store/wornDrawings';
 // The theme FluidEQ opens wearing, put on once (`defaultTheme.ts`).
 import './store/defaultTheme';
 import SoundChatResponder from './soundChat/SoundChatResponder';

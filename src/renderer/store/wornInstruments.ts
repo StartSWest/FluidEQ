@@ -137,7 +137,8 @@ export const takeOffInstrumentWhereWorn = (
   }
 };
 
-const subscribe = (listener: () => void) => {
+/** Told each time either changes, or stops or starts being the account's. */
+export const watchWornInstruments = (listener: () => void) => {
   listeners.add(listener);
   return () => {
     listeners.delete(listener);
@@ -154,7 +155,7 @@ const read = () => {
 
 /** The wave and meter worn now, by pack id (drawn or not). */
 export const useWornInstruments = () =>
-  useSyncExternalStore(subscribe, read, read);
+  useSyncExternalStore(watchWornInstruments, read, read);
 
 let recipes = { wave: waveRecipe, meter: meterRecipe };
 const recipesSnapshot = () => {
@@ -166,4 +167,4 @@ const recipesSnapshot = () => {
 
 /** Re-renders when what the drawers wear changes, worn or owned. */
 export const useWornInstrumentRecipes = () =>
-  useSyncExternalStore(subscribe, recipesSnapshot, recipesSnapshot);
+  useSyncExternalStore(watchWornInstruments, recipesSnapshot, recipesSnapshot);

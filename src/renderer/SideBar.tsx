@@ -87,8 +87,9 @@ const SideBar = ({
   const automaticPreamp = livePreamp?.enabled ? livePreamp.gainDb : 0;
   const displayedPreamp = isFluid && isAutoPreAmpOn ? automaticPreamp : preAmp;
   const isMeterHidden = useGraphMeterHidden();
-  // The worn theme's own column, where it brings one: its meter is part of it.
-  const piece = useWornDevice('theme', FRONT_COLUMN);
+  // A theme's own column, whole: its knob, its key and its meter are part of
+  // it, so it is worn only while they are (`store/wornDrawings.ts`).
+  const piece = useWornDevice('column', FRONT_COLUMN);
 
   const setGain = useCallback(
     async (newValue: number) => {

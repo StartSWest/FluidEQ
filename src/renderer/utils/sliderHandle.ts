@@ -227,7 +227,8 @@ export const takeOffSliderHandleWhereWorn = (choice: TSliderHandle) => {
   notify();
 };
 
-const subscribe = (listener: () => void) => {
+/** Told each time it changes, or stops or starts being the account's. */
+export const watchSliderHandle = (listener: () => void) => {
   listeners.add(listener);
   return () => {
     listeners.delete(listener);
@@ -238,7 +239,11 @@ const subscribe = (listener: () => void) => {
 export const getSliderHandle = () => wornOf(chosen[scope], scope);
 
 export const useSliderHandle = () =>
-  useSyncExternalStore(subscribe, getSliderHandle, () => DEFAULT_HANDLE);
+  useSyncExternalStore(
+    watchSliderHandle,
+    getSliderHandle,
+    () => DEFAULT_HANDLE,
+  );
 
 /**
  * The full app's handle whichever mode the window is in: the one the server
@@ -248,4 +253,8 @@ export const useSliderHandle = () =>
 const getAppSliderHandle = () => wornOf(chosen.app, 'app');
 
 export const useAppSliderHandle = () =>
-  useSyncExternalStore(subscribe, getAppSliderHandle, () => DEFAULT_HANDLE);
+  useSyncExternalStore(
+    watchSliderHandle,
+    getAppSliderHandle,
+    () => DEFAULT_HANDLE,
+  );

@@ -105,9 +105,9 @@ const EqPageView = ({ bands, actions, tab, row }: TEqPageViewProps) => {
   // quiet, and the first press on them switches it back on (`useLayerWake`).
   const eqWake = useLayerWake('eq');
   const isEqOff = eqWake.isOff;
-  // The worn theme's own sliders, where it brings some: the picture is its,
+  // The worn sliders' own drawing, where they bring one: the picture is its,
   // the bands under the hand the page's (`EqDeviceRow`).
-  const piece = useWornDevice('theme', EQ_DEVICE);
+  const piece = useWornDevice('sliders', EQ_DEVICE);
   // The bands the menu acts on: the whole selection when the clicked band is
   // in it, otherwise just the clicked band.
   let bandMenuFilters: IFilter[] = [];

@@ -17,7 +17,7 @@ import '../styles/FrontDevices.scss';
 const nothingParts = () => {};
 
 /**
- * The title bar's wave drawn by the worn theme, with the playing preset in it.
+ * The title bar's wave drawn by the look it came with, the playing preset in it.
  * The preset's plate is the page's own, so its list opens and closes as it
  * does over the app's wave. Never off with the equaliser: it draws what the
  * computer plays.
@@ -31,7 +31,7 @@ const WaveDevice = ({ piece }: { piece: IDevicePiece }) => {
         fit={waveFit}
         isSounding={isSounding}
         isOn
-        onFailed={(why) => leaveDevice('theme', FRONT_WAVE, why)}
+        onFailed={(why) => leaveDevice('wave', FRONT_WAVE, why)}
       >
         <FrontReadings start={() => startFrontWaveReader(sound)} />
         <WavePresetPlate isMeterOn openFor={nothingParts} />

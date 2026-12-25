@@ -43,7 +43,7 @@ const BAND: IFaderRange = { min: MIN_GAIN, max: MAX_GAIN, step: 0.1, zero: 0 };
 /** @see MiniBands */
 const PREAMP: IFaderRange = { ...BAND, min: PREAMP_MIN_GAIN };
 
-const onFailed = (why: string) => leaveDevice('theme', EQ_DEVICE, why);
+const onFailed = (why: string) => leaveDevice('sliders', EQ_DEVICE, why);
 const nothing = () => () => {};
 const zero = () => 0;
 

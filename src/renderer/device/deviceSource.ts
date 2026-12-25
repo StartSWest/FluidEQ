@@ -13,26 +13,35 @@ import {
 } from './wornDevices';
 
 /**
- * Asks main which pages a worn theme has a device for, and hands them to the
+ * Asks main which pages a worn look has a device for, and hands them to the
  * pages (`wornDevices.ts`). The files are main's: a device is code, and the
  * window plays only what main has checked.
  */
 
-const asked: Partial<Record<TDeviceSlot, AbortController>> = {};
+/** What each place wears, and how to stop listening for its list. */
+const asked: Partial<
+  Record<TDeviceSlot, { key: string; list: AbortController }>
+> = {};
 
 export const wearDevicesOf = async (
   slot: TDeviceSlot,
   pack: ILookPack | undefined,
 ) => {
-  asked[slot]?.abort();
-  if (!pack) {
+  const key = pack && `${pack.id}@${pack.version}`;
+  // A theme goes on control by control, and the places are told at each: the
+  // look they already wear is asked for once.
+  if (asked[slot]?.key === key) {
+    return;
+  }
+  asked[slot]?.list.abort();
+  if (!pack || !key) {
+    delete asked[slot];
     setWornDevices(slot, undefined);
     return;
   }
   const mine = new AbortController();
-  asked[slot] = mine;
-  const { id, version } = pack;
-  const key = `${id}@${version}`;
+  asked[slot] = { key, list: mine };
+  const { id } = pack;
   expectWornDevices(slot, key);
   const bridge = window.electron?.ipcRenderer;
   let pieces: readonly string[] = [];

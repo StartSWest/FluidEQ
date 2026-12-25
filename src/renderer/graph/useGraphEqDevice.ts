@@ -160,7 +160,7 @@ const useGraphEqDevice = (
     const started = startDevice(under.current, piece, {
       over: over.current,
       onShown: () => {},
-      onFailed: (why) => leaveDevice('theme', GRAPH_EQ_DEVICE, why),
+      onFailed: (why) => leaveDevice('sliders', GRAPH_EQ_DEVICE, why),
     });
     client.current = started;
     const ask = async () => {

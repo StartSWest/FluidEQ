@@ -49,7 +49,7 @@ const SideBarDevice = ({ piece, isOn, children }: ISideBarDeviceProps) => {
         fit={SIDE_BAR_FIT}
         isSounding={isSounding}
         isOn={isOn}
-        onFailed={(why) => leaveDevice('theme', FRONT_COLUMN, why)}
+        onFailed={(why) => leaveDevice('column', FRONT_COLUMN, why)}
       >
         <FrontReadings start={() => startFrontColumnReader(sound)} />
         {children}

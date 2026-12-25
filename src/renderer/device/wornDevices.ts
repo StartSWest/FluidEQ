@@ -9,8 +9,8 @@ import type { IDevicePiece } from './devicePiece';
 import { readyFrameImage } from './frameImage';
 
 /**
- * The devices the worn theme brings, page by page. A piece is fetched when
- * its page is first opened and kept while the theme is worn: a theme's
+ * The devices the worn looks bring, page by page. A piece is fetched when
+ * its page is first opened and kept while its look is worn: a theme's
  * nineteen weigh several megabytes together, and most of them are never
  * looked at in one sitting.
  */
@@ -24,10 +24,12 @@ export interface IDeviceSource {
 }
 
 /**
- * Whose devices: the DSP page wears the DSP skin's, the window's frame and the
- * EQ page's sliders the theme's, and a listener may wear two different ones.
+ * Whose devices: the DSP page wears the DSP skin's, the window the theme's,
+ * and the sliders, the title bar's wave and the left column those of the looks
+ * their controls were chosen from (`store/wornDrawings.ts`). A listener may
+ * wear a different one in each.
  */
-export type TDeviceSlot = 'rack' | 'theme';
+export type TDeviceSlot = 'rack' | 'theme' | 'sliders' | 'wave' | 'column';
 
 /**
  * On its way. The page keeps its place and draws nothing of FluidEQ's own: a
@@ -57,7 +59,13 @@ const bare = (key?: string, source?: IDeviceSource): IWorn => ({
   edges: new Set(),
   broken: new Set(),
 });
-const worn: Record<TDeviceSlot, IWorn> = { rack: bare(), theme: bare() };
+const worn: Record<TDeviceSlot, IWorn> = {
+  rack: bare(),
+  theme: bare(),
+  sliders: bare(),
+  wave: bare(),
+  column: bare(),
+};
 const listeners = new Set<() => void>();
 const announce = () => listeners.forEach((listener) => listener());
 const subscribe = (listener: () => void) => {
@@ -67,7 +75,7 @@ const subscribe = (listener: () => void) => {
   };
 };
 
-/** A theme is worn there and main is being asked what it brings. */
+/** A look is worn there and main is being asked what it brings. */
 export const expectWornDevices = (slot: TDeviceSlot, key: string) => {
   if (key === worn[slot].key) {
     return;
@@ -76,7 +84,7 @@ export const expectWornDevices = (slot: TDeviceSlot, key: string) => {
   announce();
 };
 
-/** The devices worn there, or none: the drawer's to call (`wornLooks.ts`). */
+/** The devices worn there, or none: the drawer's to call (`deviceSource.ts`). */
 export const setWornDevices = (
   slot: TDeviceSlot,
   next: IDeviceSource | undefined,
@@ -92,7 +100,7 @@ export const setWornDevices = (
 /** A piece that failed is not tried again until something else is worn. */
 export const leaveDevice = (slot: TDeviceSlot, piece: string, why: string) => {
   // eslint-disable-next-line no-console -- the page falls back without a word, so this is the only trace of why
-  console.error(`The theme's device for ${piece} was left out: ${why}`);
+  console.error(`The worn device for ${piece} was left out: ${why}`);
   worn[slot].broken.add(piece);
   announce();
 };
