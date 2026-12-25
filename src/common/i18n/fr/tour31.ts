@@ -1,5 +1,30 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 const tour31 = {
+  'tour.v31.themes.name': 'Des thèmes sur toute la fenêtre',
+  'tour.v31.themes.subtitle': 'Chacun est un lieu à lui',
+  'tour.v31.themes.kicker': 'PLUS · THÈMES DE FENÊTRE',
+  'tour.v31.themes.title': 'Votre fenêtre devient un lieu',
+  'tour.v31.themes.lead':
+    'Chaque thème de fenêtre de Plus va maintenant d’un bord à l’autre, et chacun a son idée : le bureau d’un cabinet, un manuscrit peint, l’intérieur d’une capsule.',
+  'tour.v31.themes.point1':
+    'Toute la fenêtre : ses listes, ses menus et ses pages vides.',
+  'tour.v31.themes.point2':
+    'Chaque filtre est un appareil du thème, avec des boutons que vous tournez comme toujours.',
+  'tour.v31.themes.point3': 'Le Lecteur compact porte aussi le thème.',
+  'tour.v31.themes.open': 'Voir les thèmes',
+  'tour.v31.rooms.name': 'De vraies salles',
+  'tour.v31.rooms.subtitle': 'Enregistrées, pour votre casque',
+  'tour.v31.rooms.kicker': 'DSP · LA SALLE',
+  'tour.v31.rooms.title': 'Asseyez-vous dans une salle qui existe',
+  'tour.v31.rooms.lead':
+    'La Salle peut jouer une vraie salle, telle que deux oreilles l’y ont entendue depuis chaque enceinte. Elle est faite pour le casque et demande la mise à jour du moteur FluidEQ de cette version.',
+  'tour.v31.rooms.point1':
+    'Bibliothèque de salles : quatre salles viennent avec FluidEQ, chacune avec le nom de qui l’a enregistrée.',
+  'tour.v31.rooms.point2':
+    'Où étaient ses enceintes, combien de temps elle résonne et avec quoi elle a été enregistrée.',
+  'tour.v31.rooms.point3':
+    'Mes salles : ouvrez les vôtres depuis HeSuVi, Impulcifer, Equalizer APO ou des fichiers WAV.',
+  'tour.v31.rooms.open': 'Ouvrir DSP',
   'tour.v31.dialogue.name': 'Dialogues',
   'tour.v31.dialogue.subtitle': 'Les voix au-dessus des explosions',
   'tour.v31.dialogue.kicker': 'DSP · DIALOGUES',
@@ -30,28 +55,26 @@ const tour31 = {
   'tour.v31.also': 'Aussi dans la 3.1',
   'tour.v31.also.graphs':
     'Dans Plus, chaque style de graphique a son propre dessin, et chaque thème son graphique, son vumètre et son onde du haut.',
-  'tour.v31.also.themesWhole':
-    'Tous les thèmes ont été revus : barres de titre entières, boutons nets et textes lisibles.',
+  'tour.v31.also.smooth':
+    'Les graphiques bougent avec plus de fluidité quand votre ordinateur est occupé.',
+  'tour.v31.also.delay':
+    'Chaque filtre de la page DSP dit le délai qu’il ajoute, et le Mode jeu en retire davantage.',
+  'tour.v31.also.wave':
+    'Dans la Bibliothèque, la barre de position dessine le morceau, et les morceaux en 5.1 gardent leurs voix.',
+  'tour.v31.also.onePlayer':
+    '« Un seul lecteur » est désormais éteint au départ : les autres programmes continuent de jouer tant que vous ne l’allumez pas.',
+  'tour.v31.also.lists':
+    'Les longues listes de préréglages s’ouvrent sur deux ou trois colonnes.',
   'tour.v31.also.youtube':
     'Régler avec l’IA fonctionne aussi avec un morceau lu sur YouTube.',
   'tour.v31.also.karaoke':
     'Le Créateur de karaoké défile avec fluidité et sa barre reste lisible à 125 % et 150 %.',
-  'tour.v31.also.dspBar':
-    'La barre de la page DSP tient sur une ligne à toutes les largeurs.',
   'tour.v31.also.meters':
     'Le vumètre de sortie montre aussi à quel point le son est fort (RMS), et l’Analyseur a un réglage Détail fin.',
-  'tour.v31.also.rooms':
-    'La Salle joue de vraies salles : quatre enregistrées, et celles que vous ouvrez depuis HeSuVi, Impulcifer ou des fichiers WAV.',
   'tour.v31.also.themes':
     'Un thème peut accrocher des lumières, de la neige ou une étoile à la fenêtre, et habiller la mascotte.',
   'tour.v31.also.assistant':
     'Fermez Régler avec l’IA ou un chat du Studio : son assistant se ferme aussi et libère sa mémoire.',
-  'tour.v31.also.pet':
-    'La mascotte a maintenant sa place dans une fenêtre de 1920 pixels, dans la plupart des langues.',
-  'tour.v31.also.themeStep':
-    'Un thème clair change ses fonds et ses textes en une seule fois.',
-  'tour.v31.also.before':
-    'La barre de votre son précédent n’apparaît que sur son propre album.',
   'tour.v31.also.seasonLights':
     'À Noël, le thème Acier bleui accroche des lumières au graphique et aux boîtes de dialogue, et la mascotte porte un bonnet. Cela s’éteint dans le menu principal.',
   'tour.v31.alsoScenes.dress':

@@ -2,6 +2,31 @@
 
 /** What's New in 3.1: Dialogue's page, and the rest in a line each. */
 const tour31 = {
+  'tour.v31.themes.name': 'Whole-window themes',
+  'tour.v31.themes.subtitle': 'Each one a place of its own',
+  'tour.v31.themes.kicker': 'PLUS · WINDOW THEMES',
+  'tour.v31.themes.title': 'Your window becomes a place',
+  'tour.v31.themes.lead':
+    'Every window theme in Plus now goes from edge to edge, and each has an idea of its own: a desk in a study, a painted manuscript, the inside of a capsule.',
+  'tour.v31.themes.point1':
+    'The whole window: its lists, its menus and its empty pages.',
+  'tour.v31.themes.point2':
+    'Every filter is a device of the theme, with dials you turn as always.',
+  'tour.v31.themes.point3': 'The Compact player wears the theme too.',
+  'tour.v31.themes.open': 'See the themes',
+  'tour.v31.rooms.name': 'Real rooms',
+  'tour.v31.rooms.subtitle': 'Recorded, for your headphones',
+  'tour.v31.rooms.kicker': 'DSP · THE ROOM',
+  'tour.v31.rooms.title': 'Sit in a room that exists',
+  'tour.v31.rooms.lead':
+    'The Room can play a real room, as two ears heard it there from every speaker. It is for headphones, and needs the FluidEQ Engine update in this version.',
+  'tour.v31.rooms.point1':
+    'Room library: four rooms come with FluidEQ, each with who recorded it.',
+  'tour.v31.rooms.point2':
+    'Where its speakers stood, how long it rings and what it was recorded with.',
+  'tour.v31.rooms.point3':
+    'My rooms: open your own from HeSuVi, Impulcifer, Equalizer APO or WAV files.',
+  'tour.v31.rooms.open': 'Open DSP',
   'tour.v31.dialogue.name': 'Dialogue',
   'tour.v31.dialogue.subtitle': 'Voices over the explosions',
   'tour.v31.dialogue.kicker': 'DSP · DIALOGUE',
@@ -31,28 +56,25 @@ const tour31 = {
   'tour.v31.also': 'Also in 3.1',
   'tour.v31.also.graphs':
     'In Plus, every graph style has a drawing of its own, and every window theme its own graph, meter and top wave.',
-  'tour.v31.also.themesWhole':
-    'Every window theme was gone over: whole title bars, clear buttons and words that read.',
+  'tour.v31.also.smooth':
+    'The graphs move more smoothly while your computer is busy.',
+  'tour.v31.also.delay':
+    'Each filter on the DSP page says the delay it adds, and Game mode takes more of it away.',
+  'tour.v31.also.wave':
+    'In the Library the position bar draws the song, and songs in 5.1 keep their voices.',
+  'tour.v31.also.onePlayer':
+    'One player at a time now starts switched off: other programs keep playing until you switch it on.',
+  'tour.v31.also.lists': 'Long lists of presets open in two or three columns.',
   'tour.v31.also.youtube':
     'Tune with AI works from a song playing on YouTube too.',
   'tour.v31.also.karaoke':
     'Karaoke Maker scrolls smoothly, and its bar stays clear at 125% and 150% zoom.',
-  'tour.v31.also.dspBar':
-    'The DSP page’s bar stays on one line at every width.',
   'tour.v31.also.meters':
     'The output meter also shows how loud it sounds (RMS), and the Analyzer has a Fine detail switch.',
-  'tour.v31.also.rooms':
-    'The Room plays real rooms: four recorded ones, and any you open from HeSuVi, Impulcifer or WAV files.',
   'tour.v31.also.themes':
     'A theme can hang lights, snow or a star on the window, and dress the pet.',
   'tour.v31.also.assistant':
     'Close Tune with AI or a Studio chat and its assistant closes too, freeing its memory.',
-  'tour.v31.also.pet':
-    'The pet now has her place in a 1920-pixel window, in most languages.',
-  'tour.v31.also.themeStep':
-    'A light theme changes its grounds and its words in one step.',
-  'tour.v31.also.before':
-    'The bar with your sound from before shows only on its own album.',
   'tour.v31.also.seasonLights':
     'At Christmas, Blued Steel hangs lights on the graph and the dialogs, and the pet wears a hat. Switch it off in the main menu.',
   'tour.v31.alsoScenes.dress':

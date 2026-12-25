@@ -1,5 +1,30 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 const tour31 = {
+  'tour.v31.themes.name': 'Themen für das ganze Fenster',
+  'tour.v31.themes.subtitle': 'Jedes ein eigener Ort',
+  'tour.v31.themes.kicker': 'PLUS · FENSTERTHEMEN',
+  'tour.v31.themes.title': 'Ihr Fenster wird zu einem Ort',
+  'tour.v31.themes.lead':
+    'Jedes Fensterthema in Plus reicht jetzt von Rand zu Rand, und jedes hat eine eigene Idee: der Schreibtisch eines Arbeitszimmers, eine gemalte Handschrift, das Innere einer Kapsel.',
+  'tour.v31.themes.point1':
+    'Das ganze Fenster: seine Listen, seine Menüs und seine leeren Seiten.',
+  'tour.v31.themes.point2':
+    'Jeder Filter ist ein Gerät des Themas, mit Drehreglern, die Sie wie immer bedienen.',
+  'tour.v31.themes.point3': 'Auch der Kompakte Player trägt das Thema.',
+  'tour.v31.themes.open': 'Themen ansehen',
+  'tour.v31.rooms.name': 'Echte Räume',
+  'tour.v31.rooms.subtitle': 'Aufgenommen, für Ihre Kopfhörer',
+  'tour.v31.rooms.kicker': 'DSP · DER RAUM',
+  'tour.v31.rooms.title': 'Sitzen Sie in einem Raum, den es gibt',
+  'tour.v31.rooms.lead':
+    'Der Raum kann einen echten Raum wiedergeben, so wie zwei Ohren ihn dort aus jedem Lautsprecher gehört haben. Er ist für Kopfhörer und braucht das FluidEQ-Engine-Update dieser Version.',
+  'tour.v31.rooms.point1':
+    'Raumbibliothek: Vier Räume sind in FluidEQ enthalten, jeder mit Angabe, wer ihn aufgenommen hat.',
+  'tour.v31.rooms.point2':
+    'Wo seine Lautsprecher standen, wie lange er nachklingt und womit er aufgenommen wurde.',
+  'tour.v31.rooms.point3':
+    'Meine Räume: Öffnen Sie eigene aus HeSuVi, Impulcifer, Equalizer APO oder WAV-Dateien.',
+  'tour.v31.rooms.open': 'DSP öffnen',
   'tour.v31.dialogue.name': 'Dialog',
   'tour.v31.dialogue.subtitle': 'Stimmen über den Explosionen',
   'tour.v31.dialogue.kicker': 'DSP · DIALOG',
@@ -30,28 +55,26 @@ const tour31 = {
   'tour.v31.also': 'Außerdem in 3.1',
   'tour.v31.also.graphs':
     'In Plus hat jeder Diagrammstil eine eigene Zeichnung und jedes Fensterthema sein eigenes Diagramm, seine eigene Pegelanzeige und seine eigene obere Welle.',
-  'tour.v31.also.themesWhole':
-    'Alle Fensterthemen wurden überarbeitet: vollständige Titelleisten, klare Schaltflächen und gut lesbare Texte.',
+  'tour.v31.also.smooth':
+    'Die Diagramme bewegen sich flüssiger, wenn Ihr Computer beschäftigt ist.',
+  'tour.v31.also.delay':
+    'Jeder Filter auf der DSP-Seite sagt, welche Verzögerung er hinzufügt, und der Spielmodus nimmt mehr davon weg.',
+  'tour.v31.also.wave':
+    'In der Bibliothek zeichnet die Positionsleiste den Song, und Songs in 5.1 behalten ihre Stimmen.',
+  'tour.v31.also.onePlayer':
+    '„Nur ein Player“ ist jetzt anfangs ausgeschaltet: Andere Programme spielen weiter, bis Sie es einschalten.',
+  'tour.v31.also.lists':
+    'Lange Preset-Listen öffnen sich in zwei oder drei Spalten.',
   'tour.v31.also.youtube':
     'Mit KI abstimmen arbeitet auch mit einem Song, der auf YouTube läuft.',
   'tour.v31.also.karaoke':
     'Der Karaoke-Editor scrollt flüssig, und seine Leiste bleibt bei 125 % und 150 % übersichtlich.',
-  'tour.v31.also.dspBar':
-    'Die Leiste der DSP-Seite bleibt bei jeder Breite einzeilig.',
   'tour.v31.also.meters':
     'Die Ausgangsanzeige zeigt auch, wie laut es klingt (RMS), und der Analyzer hat den Schalter „Feine Details“.',
-  'tour.v31.also.rooms':
-    'Der Raum spielt echte Räume: vier aufgenommene und jeden, den Sie aus HeSuVi, Impulcifer oder WAV-Dateien öffnen.',
   'tour.v31.also.themes':
     'Ein Fensterthema kann Lichter, Schnee oder einen Stern ans Fenster hängen und das Tier einkleiden.',
   'tour.v31.also.assistant':
     'Schließen Sie Mit KI abstimmen oder einen Studio-Chat, schließt sich auch der Assistent und gibt Speicher frei.',
-  'tour.v31.also.pet':
-    'Das Tier hat jetzt seinen Platz in einem 1920 Pixel breiten Fenster, in den meisten Sprachen.',
-  'tour.v31.also.themeStep':
-    'Ein helles Fensterthema wechselt Flächen und Schrift in einem Schritt.',
-  'tour.v31.also.before':
-    'Die Leiste mit Ihrem vorherigen Klang erscheint nur bei ihrem eigenen Album.',
   'tour.v31.also.seasonLights':
     'Zu Weihnachten hängt das Fensterthema „Gebläuter Stahl“ Lichter an das Diagramm und die Dialoge, und das Tier trägt eine Mütze. Ausschalten lässt es sich im Hauptmenü.',
   'tour.v31.alsoScenes.dress':

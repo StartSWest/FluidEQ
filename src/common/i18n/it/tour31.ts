@@ -1,5 +1,30 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 const tour31 = {
+  'tour.v31.themes.name': 'Temi a tutta finestra',
+  'tour.v31.themes.subtitle': 'Ognuno è un luogo a sé',
+  'tour.v31.themes.kicker': 'PLUS · TEMI DELLA FINESTRA',
+  'tour.v31.themes.title': 'La tua finestra diventa un luogo',
+  'tour.v31.themes.lead':
+    'Ogni tema della finestra di Plus ora va da bordo a bordo, e ognuno ha un’idea sua: la scrivania di uno studio, un manoscritto miniato, l’interno di una capsula.',
+  'tour.v31.themes.point1':
+    'Tutta la finestra: i suoi elenchi, i suoi menu e le sue pagine vuote.',
+  'tour.v31.themes.point2':
+    'Ogni filtro è un apparecchio del tema, con manopole che giri come sempre.',
+  'tour.v31.themes.point3': 'Anche il Lettore compatto porta il tema.',
+  'tour.v31.themes.open': 'Vedi i temi',
+  'tour.v31.rooms.name': 'Stanze vere',
+  'tour.v31.rooms.subtitle': 'Registrate, per le tue cuffie',
+  'tour.v31.rooms.kicker': 'DSP · LA STANZA',
+  'tour.v31.rooms.title': 'Siediti in una stanza che esiste',
+  'tour.v31.rooms.lead':
+    'La Stanza può riprodurre una stanza vera, come due orecchie l’hanno sentita lì da ogni altoparlante. È per le cuffie e richiede l’aggiornamento del motore FluidEQ di questa versione.',
+  'tour.v31.rooms.point1':
+    'Libreria di stanze: quattro stanze arrivano con FluidEQ, ognuna con chi l’ha registrata.',
+  'tour.v31.rooms.point2':
+    'Dove stavano i suoi altoparlanti, quanto risuona e con che cosa è stata registrata.',
+  'tour.v31.rooms.point3':
+    'Le mie stanze: apri le tue da HeSuVi, Impulcifer, Equalizer APO o file WAV.',
+  'tour.v31.rooms.open': 'Apri DSP',
   'tour.v31.dialogue.name': 'Dialoghi',
   'tour.v31.dialogue.subtitle': 'Le voci sopra le esplosioni',
   'tour.v31.dialogue.kicker': 'DSP · DIALOGHI',
@@ -30,28 +55,26 @@ const tour31 = {
   'tour.v31.also': 'Anche nella 3.1',
   'tour.v31.also.graphs':
     'In Plus ogni stile del grafico ha un disegno tutto suo, e ogni tema il proprio grafico, il proprio misuratore e la propria onda in alto.',
-  'tour.v31.also.themesWhole':
-    'Tutti i temi sono stati rivisti: barre del titolo intere, pulsanti chiari e testi leggibili.',
+  'tour.v31.also.smooth':
+    'I grafici si muovono con più fluidità quando il computer è occupato.',
+  'tour.v31.also.delay':
+    'Ogni filtro della pagina DSP dice il ritardo che aggiunge, e la Modalità gioco ne toglie di più.',
+  'tour.v31.also.wave':
+    'Nella Libreria la barra di posizione disegna il brano, e i brani in 5.1 conservano le voci.',
+  'tour.v31.also.onePlayer':
+    '«Un solo lettore» ora parte spento: gli altri programmi continuano a suonare finché non lo accendi.',
+  'tour.v31.also.lists':
+    'Gli elenchi lunghi di preset si aprono su due o tre colonne.',
   'tour.v31.also.youtube':
     'Regola con l’IA funziona anche con un brano in riproduzione su YouTube.',
   'tour.v31.also.karaoke':
     'Il Creatore di karaoke scorre fluido e la sua barra resta chiara al 125% e al 150%.',
-  'tour.v31.also.dspBar':
-    'La barra della pagina DSP resta su una riga a ogni larghezza.',
   'tour.v31.also.meters':
     'Il misuratore d’uscita mostra anche quanto suona forte (RMS), e l’Analizzatore ha l’interruttore Dettaglio fine.',
-  'tour.v31.also.rooms':
-    'La Stanza riproduce stanze vere: quattro registrate, e quelle che apri da HeSuVi, Impulcifer o file WAV.',
   'tour.v31.also.themes':
     'Un tema può appendere luci, neve o una stella alla finestra e vestire la mascotte.',
   'tour.v31.also.assistant':
     'Chiudi Regola con l’IA o una chat dello Studio e si chiude anche il suo assistente, liberando memoria.',
-  'tour.v31.also.pet':
-    'La mascotte ha ora il suo posto in una finestra da 1920 pixel, nella maggior parte delle lingue.',
-  'tour.v31.also.themeStep':
-    'Un tema chiaro cambia sfondi e testi in un solo passo.',
-  'tour.v31.also.before':
-    'La barra con il tuo suono di prima appare solo sul suo album.',
   'tour.v31.also.seasonLights':
     'A Natale il tema Acciaio azzurrato appende luci al grafico e alle finestre di dialogo, e la mascotte porta il berretto. Si spegne nel menu principale.',
   'tour.v31.alsoScenes.dress':

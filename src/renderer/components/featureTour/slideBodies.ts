@@ -111,7 +111,9 @@ import {
   DialogueSlide,
   MoreScenesSlide31,
   MoreSoundSlide31,
+  RoomsSlide,
   ThemeShowSlide,
+  WholeWindowSlide,
 } from './release31';
 import GetPlusSlide from './GetPlusSlide';
 import { GET_PLUS_SLIDE, PLUS_TAB_SLIDE } from './getPlusOffer';
@@ -200,7 +202,9 @@ const SLIDE_BODIES: Readonly<
   'ideas-27': IdeasSlide,
   'studio-27': StudioSlide27,
   'more-scenes-27': MoreScenesSlide,
+  'themes-31': WholeWindowSlide,
   'dialogue-31': DialogueSlide,
+  'rooms-31': RoomsSlide,
   'theme-show-31': ThemeShowSlide,
   'more-31': MoreSoundSlide31,
   'more-scenes-31': MoreScenesSlide31,

@@ -139,7 +139,7 @@ const BUILDERS: Record<string, readonly TBuilt[]> = {
       '*.*',
     ],
     [
-      'tour.v31.{dialogue,show}.{kicker,title,lead,open,point1,point2,point3}',
+      'tour.v31.{themes,dialogue,rooms,show}.{kicker,title,lead,open,point1,point2,point3}',
       '*.*',
     ],
   ],

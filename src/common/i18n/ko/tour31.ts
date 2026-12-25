@@ -1,5 +1,29 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 const tour31 = {
+  'tour.v31.themes.name': '창 전체를 채우는 테마',
+  'tour.v31.themes.subtitle': '저마다 하나의 장소',
+  'tour.v31.themes.kicker': 'PLUS · 창 테마',
+  'tour.v31.themes.title': '창이 하나의 장소가 됩니다',
+  'tour.v31.themes.lead':
+    'Plus의 모든 창 테마가 이제 창 끝에서 끝까지 이어지고, 테마마다 고유한 발상이 있습니다. 서재의 책상, 그림을 그려 넣은 필사본, 캡슐의 내부.',
+  'tour.v31.themes.point1': '목록, 메뉴, 빈 페이지까지 창 전체를 꾸밉니다.',
+  'tour.v31.themes.point2':
+    '모든 필터가 테마의 기기가 되고, 다이얼은 늘 하던 대로 돌립니다.',
+  'tour.v31.themes.point3': '컴팩트 플레이어도 테마를 입습니다.',
+  'tour.v31.themes.open': '테마 보기',
+  'tour.v31.rooms.name': '실제 방',
+  'tour.v31.rooms.subtitle': '녹음된 방을 헤드폰으로',
+  'tour.v31.rooms.kicker': 'DSP · 룸',
+  'tour.v31.rooms.title': '실제로 있는 방에 앉아 보세요',
+  'tour.v31.rooms.lead':
+    '룸에서 실제 방의 소리를 들을 수 있습니다. 그 방에서 두 귀가 스피커 하나하나를 들은 그대로입니다. 헤드폰용이며, 이 버전의 FluidEQ 엔진 업데이트가 필요합니다.',
+  'tour.v31.rooms.point1':
+    '룸 라이브러리: FluidEQ에 방 네 곳이 들어 있고, 저마다 누가 녹음했는지 알려 줍니다.',
+  'tour.v31.rooms.point2':
+    '스피커가 어디 있었는지, 울림이 얼마나 긴지, 무엇으로 녹음했는지 보여 줍니다.',
+  'tour.v31.rooms.point3':
+    '내 룸: HeSuVi, Impulcifer, Equalizer APO, WAV 파일에서 내 방을 여세요.',
+  'tour.v31.rooms.open': 'DSP 열기',
   'tour.v31.dialogue.name': '대사',
   'tour.v31.dialogue.subtitle': '폭발음 위로 들리는 목소리',
   'tour.v31.dialogue.kicker': 'DSP · 대사',
@@ -29,26 +53,24 @@ const tour31 = {
   'tour.v31.also': '3.1의 다른 새 기능',
   'tour.v31.also.graphs':
     'Plus에서는 모든 그래프 스타일에 고유한 그림이 있고, 모든 테마에 고유한 그래프, 미터, 상단 파형이 있습니다.',
-  'tour.v31.also.themesWhole':
-    '모든 테마를 다시 점검했습니다. 제목 표시줄이 끝까지 이어지고, 버튼과 글자가 또렷합니다.',
+  'tour.v31.also.smooth': '컴퓨터가 바쁠 때도 그래프가 더 부드럽게 움직입니다.',
+  'tour.v31.also.delay':
+    'DSP 페이지의 필터마다 더하는 지연이 표시되고, 게임 모드는 그 지연을 더 많이 없앱니다.',
+  'tour.v31.also.wave':
+    '라이브러리에서는 재생 위치 막대에 곡의 파형이 그려지고, 5.1 곡에서도 목소리가 사라지지 않습니다.',
+  'tour.v31.also.onePlayer':
+    '‘한 번에 한 플레이어만 재생’이 이제 처음에는 꺼져 있습니다. 켜기 전까지 다른 프로그램의 재생은 멈추지 않습니다.',
+  'tour.v31.also.lists': '긴 프리셋 목록이 두 단이나 세 단으로 열립니다.',
   'tour.v31.also.youtube':
     'AI로 조율하기은 YouTube에서 재생 중인 노래에도 쓸 수 있습니다.',
   'tour.v31.also.karaoke':
     '노래방 제작 도구가 부드럽게 스크롤되고, 125%와 150%에서도 막대가 또렷합니다.',
-  'tour.v31.also.dspBar':
-    'DSP 페이지의 막대가 어떤 너비에서도 한 줄로 유지됩니다.',
   'tour.v31.also.meters':
     '출력 미터가 실제로 들리는 크기(RMS)도 보여 주고, 분석기에는 ‘세밀하게’ 스위치가 있습니다.',
-  'tour.v31.also.rooms':
-    '룸에서 실제 방의 소리를 들을 수 있습니다. 녹음된 방 네 곳과, HeSuVi·Impulcifer·WAV 파일에서 연 방입니다.',
   'tour.v31.also.themes':
     '테마로 창에 조명, 눈, 별을 달고 마스코트를 꾸밀 수 있습니다.',
   'tour.v31.also.assistant':
     'AI로 조율하기나 스튜디오 채팅을 닫으면 어시스턴트도 닫혀 메모리를 비웁니다.',
-  'tour.v31.also.pet':
-    '이제 대부분의 언어에서 1920픽셀 창에도 마스코트 자리가 있습니다.',
-  'tour.v31.also.themeStep': '밝은 테마가 배경과 글자를 한 번에 바꿉니다.',
-  'tour.v31.also.before': '이전 사운드 막대는 해당 앨범에서만 나타납니다.',
   'tour.v31.also.seasonLights':
     '크리스마스에는 ‘블루 스틸’ 테마가 그래프와 대화 상자에 조명을 달고, 마스코트가 모자를 씁니다. 메인 메뉴에서 끌 수 있습니다.',
   'tour.v31.alsoScenes.dress':

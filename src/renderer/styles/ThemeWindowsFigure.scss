@@ -1,0 +1,46 @@
+// What a window theme is, in three pictures (`help/live/themeWindowsFigure`):
+// the window, a filter's device laid on its corner, and the compact player.
+@use 'color' as *;
+@use 'constant' as *;
+@use 'theme' as *;
+
+.theme-windows-figure {
+  display: grid;
+  align-items: center;
+  gap: 28px;
+  // The window and the player at one height: 16 by 10 beside 8 by 15.
+  grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+
+  img {
+    display: block;
+    width: 100%;
+    border-radius: $radius-m;
+  }
+}
+
+.theme-windows-figure__window {
+  aspect-ratio: 16 / 10;
+  grid-area: 1 / 1;
+  object-fit: cover;
+}
+
+// Its edge is the ground's, so that it reads as a picture on a picture.
+.theme-windows-figure__device {
+  align-self: end;
+  border: 5px solid $surface-base;
+  aspect-ratio: 16 / 10;
+  grid-area: 1 / 1;
+  justify-self: end;
+  object-fit: cover;
+
+  .theme-windows-figure & {
+    width: 48%;
+    margin: 0 -14px -10px 0;
+  }
+}
+
+.theme-windows-figure__player {
+  aspect-ratio: 8 / 15;
+  grid-area: 1 / 2;
+  object-fit: cover;
+}

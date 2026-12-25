@@ -1,5 +1,30 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 const tour31 = {
+  'tour.v31.themes.name': 'ウィンドウ全体のテーマ',
+  'tour.v31.themes.subtitle': 'どれもがひとつの場所',
+  'tour.v31.themes.kicker': 'PLUS · ウィンドウテーマ',
+  'tour.v31.themes.title': 'ウィンドウがひとつの場所になる',
+  'tour.v31.themes.lead':
+    'Plus のウィンドウテーマが、すべて端から端まで広がりました。どれにも独自の発想があります。書斎の机、彩色された写本、カプセルの中。',
+  'tour.v31.themes.point1':
+    'ウィンドウ全体に。リストも、メニューも、空のページも。',
+  'tour.v31.themes.point2':
+    'どのフィルターもテーマの機器になります。ダイヤルの回し方はいつもと同じです。',
+  'tour.v31.themes.point3': 'コンパクトプレーヤーもテーマをまといます。',
+  'tour.v31.themes.open': 'テーマを見る',
+  'tour.v31.rooms.name': '本物の部屋',
+  'tour.v31.rooms.subtitle': '録音した部屋を、ヘッドホンで',
+  'tour.v31.rooms.kicker': 'DSP · ルーム',
+  'tour.v31.rooms.title': '実在する部屋に座って聴く',
+  'tour.v31.rooms.lead':
+    'ルームで本物の部屋を鳴らせます。その場にいた 2 つの耳に、各スピーカーがどう聞こえたかをそのまま再現します。ヘッドホン用で、このバージョンの FluidEQ エンジンの更新が必要です。',
+  'tour.v31.rooms.point1':
+    'ルームライブラリ：4 つの部屋が FluidEQ に付属し、誰が録音したかもわかります。',
+  'tour.v31.rooms.point2':
+    'スピーカーの置き場所、響きの長さ、録音に使ったものがわかります。',
+  'tour.v31.rooms.point3':
+    'マイルーム：HeSuVi、Impulcifer、Equalizer APO、WAV ファイルから自分の部屋を開けます。',
+  'tour.v31.rooms.open': 'DSP を開く',
   'tour.v31.dialogue.name': 'ダイアログ',
   'tour.v31.dialogue.subtitle': '声を爆発音より上に',
   'tour.v31.dialogue.kicker': 'DSP · ダイアログ',
@@ -29,25 +54,24 @@ const tour31 = {
   'tour.v31.also': '3.1 のその他の新機能',
   'tour.v31.also.graphs':
     'Plus では、グラフスタイルはすべて専用の絵になり、どのテーマにも専用のグラフ、メーター、上部の波形が付きます。',
-  'tour.v31.also.themesWhole':
-    'すべてのテーマを見直しました。タイトルバーは端まで届き、ボタンも文字も見やすくなりました。',
+  'tour.v31.also.smooth':
+    'パソコンが忙しいときも、グラフがよりなめらかに動きます。',
+  'tour.v31.also.delay':
+    'DSP ページの各フィルターに、加わる遅延が表示されます。ゲームモードで減らせる遅延も増えました。',
+  'tour.v31.also.wave':
+    'ライブラリでは、再生位置のバーに曲の波形が描かれます。5.1 の曲でも声が消えません。',
+  'tour.v31.also.onePlayer':
+    '「再生はひとつだけ」は、最初はオフになりました。オンにするまで、ほかのプログラムの再生は止まりません。',
+  'tour.v31.also.lists': '長いプリセット一覧が 2 列か 3 列で開きます。',
   'tour.v31.also.youtube': 'AI で調整は、YouTube で再生中の曲にも使えます。',
   'tour.v31.also.karaoke':
     'カラオケメーカーのスクロールがなめらかになり、125% と 150% でもバーが見やすいままです。',
-  'tour.v31.also.dspBar': 'DSP ページのバーは、どの幅でも 1 行に収まります。',
   'tour.v31.also.meters':
     '出力メーターに聞こえる大きさ (RMS) も表示され、アナライザーには「細かい表示」のスイッチが付きました。',
-  'tour.v31.also.rooms':
-    'ルームで本物の部屋を鳴らせます。録音済みの 4 部屋と、HeSuVi、Impulcifer、WAV ファイルから開いた部屋です。',
   'tour.v31.also.themes':
     'テーマでウィンドウに明かりや雪、星を飾り、ペットを着せ替えできます。',
   'tour.v31.also.assistant':
     '「AI で調整」や Studio のチャットを閉じると、アシスタントも閉じてメモリを解放します。',
-  'tour.v31.also.pet':
-    '幅 1920 ピクセルのウィンドウでも、ほとんどの言語でペットが表示されます。',
-  'tour.v31.also.themeStep': '明るいテーマは、背景と文字を一度に切り替えます。',
-  'tour.v31.also.before':
-    '以前のサウンドに戻すバーは、そのアルバムでだけ表示されます。',
   'tour.v31.also.seasonLights':
     'クリスマスには、テーマ「ブルースチール」がグラフとダイアログにライトを飾り、ペットは帽子をかぶります。メインメニューでオフにできます。',
   'tour.v31.alsoScenes.dress':

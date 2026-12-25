@@ -40,6 +40,30 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   measured in your own ears, say so, and FluidEQ warns you when a headset
   correction would be applied twice.
 
+#### The DSP page
+
+- **Each filter says its delay.** A filter that holds the sound back says by
+  how much, in the page's list of filters, so you see at once which one it is
+  when a film's lips or a game run ahead.
+- **Game mode takes two delays more away.** The rack's Equaliser on Linear held
+  a game's sound back by 181 ms and now adds nothing, and Dialogue's AI voices
+  hold it a third less.
+- **Less work for your computer.** With every filter on, the engine takes nearly
+  a fifth less of the processor's time, and switching one filter on or off
+  while music plays costs up to 45% less than it did. What you hear is the same.
+  Both need the FluidEQ Engine update in this version.
+
+#### The Library
+
+- **The position bar draws the song.** Behind the line you drag stands the
+  song's own wave, with what you have heard in the accent, so you see where the
+  chorus is before you go there. The compact player has it too.
+- **A song in 5.1 keeps its voices.** On headphones or two speakers, a file with
+  more than two channels played its first two alone, and the singer, who is in
+  the centre, went missing. Every channel is folded in now.
+- **A drive that does not answer loses nothing.** Its songs stay in the Library
+  as they were, instead of leaving it.
+
 #### Tune with AI
 
 - **A song on YouTube.** Tune with AI answers about a song that is playing
@@ -62,12 +86,39 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   as FluidEQ opens.
 - **A tuning damaged by a power cut** comes back as you last saved it, instead
   of opening flat.
+- **A preset you import** under a name you already have gets a number, and never
+  takes the place of yours.
+- **What you get from others,** such as a project or a chain of filters, is
+  checked more strictly before FluidEQ opens it.
+- **An update waits for the music,** whatever program plays it, and for work a
+  restart would throw away, such as a song being separated or an assistant's
+  reply.
 - **Karaoke Maker.** A project opened over a song belongs to that song from
   then on and never replaces another one's work, and opening a project or a
   lyrics file can be undone.
 
 #### Window and small things
 
+- **Smoother graphs on a busy computer.** The sound is read apart from the
+  window, which now only draws it, and Windows gives what you see in FluidEQ its
+  turn before other programs' work.
+- **One player at a time starts switched off.** Music or a video of another
+  program no longer stops when you play something in FluidEQ, unless you ask for
+  it on the EQ page. If you had switched it on, it stays on.
+- **A second meter, under your outputs.** With no theme and in Blued Steel, half a
+  circle shows where the sound stands between left and right, and how loud it is
+  there. A theme that has an instrument of its own there keeps it.
+- **The sound panel opens on your outputs.** EQ mode waits in its own menu on the
+  EQ page. The pin there keeps it beside the graph, as before.
+- **Set a band's width on the graph.** Two handles beside the point in hand make
+  its band wider or narrower, on the EQ's graph and on the DSP Equaliser's. They
+  are there with no theme, in Blued Steel, and in Blueprint, Space capsule and
+  Silver receiver, which draw their own. A double-click puts its Q back.
+- **Long lists open in two or three columns,** with their groups across them.
+  The presets of the Room and of the DSP page fit the window, and the arrow
+  keys follow what you see.
+- **Korean and Traditional Chinese, read again from end to end,** by the names
+  sound people use in each.
 - **Karaoke Maker scrolls smoothly** through a song, and its buttons stay
   clear at 125% and 150% display scale.
 - **The DSP page's bar stays on one line** at every width, and is never
@@ -84,6 +135,7 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   tiny. The size you choose in the menu goes on top of that.
 - **The DSP pages and the left column fit at 125% and 150%.** The Equaliser's
   options stand on one line, its graph is lower, and no meter or dial is cut.
+  With the graph open under them, they fit their half of the window.
 - **Any filter opens with the whole DSP off**, to look at what it has.
 - **The Curve's graph shows its Strength**, so the line you see is the one you
   hear.
@@ -102,6 +154,26 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
 
 #### Plus and looks
 
+- **A theme is the whole window now.** Every window theme in Plus is one place
+  from edge to edge: a desk in a study, a page of a painted manuscript, the
+  inside of a capsule. The lists, the menus, the player and the empty pages are
+  made of it, each theme with an idea of its own, and a rack or a console keeps
+  its panels.
+- **Every filter is a device of the theme's.** The filters of the DSP page, the
+  Mic page and the Gaming Lab are drawn as a machine of that theme, with its
+  dials, its needles and its lights, and they show the sound as it passes. You
+  work them as before, with the mouse or the keyboard.
+- **The EQ in the theme's hands.** The EQ's sliders, the column at the left, the
+  graph's line and the nodes of its bands are the theme's as well.
+- **Pieces of one theme on another.** Wear a theme and choose the sliders, the top
+  wave, the knob or the meter of another: each is drawn as in its own theme.
+- **The compact player wears the theme,** with the same material, the same
+  panels and the same sliders as the window it came from.
+- **Somebody else sings in each theme.** The Karaoke page and the Mic page
+  without a microphone have a singer or a microphone made for that theme: three
+  monks in Vellum, a wolf in Hoarfrost, one mended with gold in Kintsugi.
+- **A theme writes in its own letter:** its titles, its figures and the icons of
+  its places.
 - **The theme show.** Your window changes theme by itself. Choose the themes
   you like with **Show** on their cards in Plus, press Play, and FluidEQ goes
   from one to the next every few seconds, minutes, hours or days, in your
