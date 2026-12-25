@@ -3,6 +3,7 @@
 #include "capture_queue.h"
 #include "audio_permission.h"
 #include "output_devices.h"
+#include "tap_input.h"
 #include "monitor_source.h"
 #include "fluideq/doorbell.h"
 #include <algorithm>
@@ -139,6 +140,7 @@ struct Capture::State {
       error = "The Share Audio tap is not Float32 PCM";
       stop(); return false;
     }
+    tap_channels = format.mChannelsPerFrame;
     NSDictionary* composition = @{
       @(kAudioAggregateDeviceNameKey): @"FluidEQ Share Audio",
       @(kAudioAggregateDeviceUIDKey): [[NSUUID UUID] UUIDString],
@@ -253,22 +255,13 @@ struct Capture::State {
       if (buffer.mData) std::fill_n(static_cast<float*>(buffer.mData), buffer.mDataByteSize / sizeof(float), 0.0f);
     }
     if (!input || input->mNumberBuffers == 0 || !queue) return;
-    const auto& first = input->mBuffers[0];
-    const uint32_t available = first.mDataByteSize / (std::max(1u, first.mNumberChannels) * sizeof(float));
-    const auto frames = std::min(kCapacity, available);
-    std::fill_n(scratch.data(), frames * 2, 0.0f);
-    uint32_t base = 0;
-    for (UInt32 b = 0; b < input->mNumberBuffers; ++b) {
-      const auto& buffer = input->mBuffers[b];
-      const auto channels = std::max(1u, buffer.mNumberChannels);
-      const auto count = std::min<uint32_t>(frames, buffer.mDataByteSize / (channels * sizeof(float)));
-      const auto* samples = static_cast<const float*>(buffer.mData);
-      if (samples) for (uint32_t c = 0; c < channels && base + c < 2; ++c)
-        for (uint32_t f = 0; f < count; ++f) scratch[f * 2 + base + c] = samples[f * channels + c];
-      base += channels;
-    }
-    if (base == 1) for (uint32_t f = 0; f < frames; ++f) scratch[f * 2 + 1] = scratch[f * 2];
-    queue->push(scratch.data(), frames, false, available > kCapacity);
+    // The output's own inputs arrive ahead of the tap. Read from the front, an
+    // audio interface's microphones went out to the other computers and moved
+    // the meters, in place of the music.
+    const auto found = fluideq_mac::find_tap(input, tap_channels);
+    const auto frames = std::min(kCapacity, found.frames);
+    fluideq_mac::read_tap(input, found, frames, scratch.data(), scratch.data() + 1, 2);
+    queue->push(scratch.data(), frames, false, found.frames > kCapacity);
     bell.arm();
   }
   static OSStatus io(AudioObjectID, const AudioTimeStamp*, const AudioBufferList* input,
@@ -291,6 +284,7 @@ struct Capture::State {
   AudioDeviceIOProcID proc = nullptr;
   CATapDescription* description = nil;
   uint32_t rate = 0;
+  uint32_t tap_channels = 0;
   double output_rate = 0;
   bool started = false, listening_rate = false;
   std::atomic<bool> live{false};

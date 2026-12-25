@@ -170,6 +170,14 @@ target_link_libraries(fluideq-mac-engine-config-test PRIVATE
   fluideq-mac-graph feq_strict)
 add_test(NAME mac-engine-config COMMAND fluideq-mac-engine-config-test)
 
+# Which of a cycle's channels are the music, when the output is an audio
+# interface whose own inputs arrive ahead of it. Share Audio reads its tap by
+# the same header (`../mac-remote-audio/capture.mm`).
+add_executable(fluideq-mac-tap-input-test tests/tap_input_test.cpp)
+target_include_directories(fluideq-mac-tap-input-test PRIVATE src)
+target_link_libraries(fluideq-mac-tap-input-test PRIVATE feq_strict)
+add_test(NAME mac-engine-tap-input COMMAND fluideq-mac-tap-input-test)
+
 # That this engine asks the effect's level code for an edit's level at all:
 # the one thing neither the effect's tests nor the compiler can say.
 add_executable(fluideq-mac-engine-level-test tests/engine_level_test.cpp)

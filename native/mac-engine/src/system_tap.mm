@@ -15,6 +15,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include <algorithm>
 
 #include "output_devices.h"
+#include "tap_input.h"
 
 #import <CoreAudio/AudioHardwareTapping.h>
 #import <CoreAudio/CATapDescription.h>
@@ -37,6 +38,26 @@ constexpr float kSilenceFloor = 3.2e-5f;
 
 std::string status_text(OSStatus status) {
   return std::to_string(static_cast<long>(status));
+}
+
+/**
+ * How many channels the tap adds to the engine's device, which is what finds
+ * them there (`tap_input.h`). The tap made below is a stereo mixdown, so a
+ * tap that would not say is one of two.
+ */
+uint32_t channels_of_tap(AudioObjectID tap) noexcept {
+  AudioObjectPropertyAddress where{};
+  where.mSelector = kAudioTapPropertyFormat;
+  where.mScope = kAudioObjectPropertyScopeGlobal;
+  where.mElement = kAudioObjectPropertyElementMain;
+  AudioStreamBasicDescription format{};
+  UInt32 size = sizeof(format);
+  if (AudioObjectGetPropertyData(tap, &where, 0, nullptr, &size, &format) !=
+          noErr ||
+      format.mChannelsPerFrame == 0) {
+    return kEngineChannels;
+  }
+  return format.mChannelsPerFrame;
 }
 
 }  // namespace
@@ -81,6 +102,7 @@ bool SystemTap::start(AudioObjectID output, std::string& error) {
               status_text(status) + ")";
       return false;
     }
+    tap_channels_ = channels_of_tap(tap_);
 
     const std::string output_uid = device_uid(output);
     if (output_uid.empty()) {
@@ -213,38 +235,9 @@ void SystemTap::render(const AudioBufferList* input,
   frames = std::min(frames, capacity_);
 
   float* planar[kEngineChannels] = {left_.data(), right_.data()};
-  std::fill_n(left_.data(), frames, 0.0f);
-  std::fill_n(right_.data(), frames, 0.0f);
-
-  // The tap, whatever streams it arrived in, into left and right.
-  uint32_t tapped = 0;
-  if (input != nullptr) {
-    for (UInt32 index = 0; index < input->mNumberBuffers; ++index) {
-      const AudioBuffer& buffer = input->mBuffers[index];
-      const uint32_t channels =
-          buffer.mNumberChannels == 0 ? 1 : buffer.mNumberChannels;
-      const auto* samples = static_cast<const float*>(buffer.mData);
-      if (samples != nullptr) {
-        const uint32_t available = std::min(
-            frames, buffer.mDataByteSize /
-                        static_cast<uint32_t>(channels * sizeof(float)));
-        for (uint32_t channel = 0; channel < channels; ++channel) {
-          const uint32_t target = tapped + channel;
-          if (target >= kEngineChannels) {
-            break;
-          }
-          for (uint32_t frame = 0; frame < available; ++frame) {
-            planar[target][frame] = samples[frame * channels + channel];
-          }
-        }
-      }
-      tapped += channels;
-    }
-  }
-  if (tapped == 1) {
-    // A mono tap feeds both sides rather than leaving the right one silent.
-    std::copy_n(left_.data(), frames, right_.data());
-  }
+  // The music alone: an interface's own inputs arrive ahead of it.
+  read_tap(input, find_tap(input, tap_channels_), frames, left_.data(),
+           right_.data(), 1);
 
   // Once per start, and the scan stops at the first sample that settles it,
   // so the cost falls away as soon as music starts.

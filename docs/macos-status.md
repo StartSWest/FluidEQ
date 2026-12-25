@@ -1026,3 +1026,52 @@ deployed from here: the live site runs work that is not on GitHub
 (Cloudflare refuses a version without it), and three of the site's checks
 fail on macOS by a rounding, with or without the change. Deploy it where
 the site is deployed from: `git pull`, then `pnpm run deploy`.
+
+## An interface's own inputs were played for the music — 2026-12-24
+
+Issue 111: no sound through FluidEQ on a Universal Audio Apollo Twin, on
+3.0.0, with Bluetooth outputs fine on the same Mac.
+
+- The engine's device is the real output and the tap together, and its input
+  is every input either has: the output's own first, the tap's after them.
+  Speakers and AirPods have none. An audio interface is one device with its
+  inputs and outputs together (fourteen inputs on that Apollo), and the
+  engine took the first two channels: the interface's inputs were equalised
+  and played, the music stayed silenced by the tap, and the status said it
+  was processing and had never carried sound. A live microphone there would
+  have come out of the speakers.
+- Share Audio and the live meters read their tap the same way
+  (`mac-remote-audio/capture.mm`), so an interface's inputs went out in place
+  of the music.
+- Both now find the tap from the end of the cycle's channels, by the number
+  the tap says it has (`mac-engine/src/tap_input.h`). `mac-engine-tap-input`
+  lays out speakers, the Apollo, interfaces with a stream an input and a
+  headset; with the old rule put back it fails on every one that has inputs.
+- A Mac's bug report called the system Windows and said Equalizer APO was
+  installed. It says macOS, and nothing of Equalizer APO.
+- The macOS workflow had stopped at the type check since 2026-12-20, out of
+  Node's 2 GB, so no native test had run on GitHub since. It is given 5.
+- `macos-ds` has the same two files to the byte and needs the same change.
+
+### Open
+
+- Written on Windows: the test above ran there, and `system_tap.mm` and
+  `capture.mm` have NOT been compiled. Build, run the native tests, then play
+  through an output that has inputs of its own (an interface, a USB headset
+  or sound card with a microphone): sound with the EQ on, the status saying
+  it carried sound, the meters following the music, and Share Audio sending
+  it. The build before this one is the control: it is silent there.
+- That Core Audio puts the tap last is what other apps measured on a
+  two-input interface and what the report describes; Apple's header states
+  the order of the sub-devices only. Print the engine's device's input
+  streams once on such an output and write here what they were.
+- The engine's device still opens the interface's inputs, though nothing
+  reads them: see whether macOS shows the microphone's dot while it plays,
+  and if so switch those streams off for the callback
+  (`kAudioDevicePropertyIOProcStreamUsage`).
+- The result goes to the output's first two channels, whichever pair was
+  chosen for stereo in Audio MIDI Setup
+  (`kAudioDevicePropertyPreferredChannelsForStereo`).
+- A Mac's bug report carries no outputs and no engine statuses
+  (`gatherEngineReport` answers only on Windows), so this one's cause had to
+  be read out of the status file by the person who reported it.
