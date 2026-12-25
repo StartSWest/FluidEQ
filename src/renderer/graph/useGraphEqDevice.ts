@@ -15,6 +15,7 @@ import {
 import { startDevice, type IDeviceClient } from '../device/deviceClient';
 import type { IDevicePlace } from '../device/devicePiece';
 import { COMING, leaveDevice, type TWornDevice } from '../device/wornDevices';
+import { useLightWindow } from '../utils/windowSide';
 import type { ILabelBox } from './bandLabelLayout';
 import { EQ_CURVE_ID, RIGHT_EAR_CURVE_ID } from './chartCurves';
 import type {
@@ -108,6 +109,7 @@ const useGraphEqDevice = (
   const right = pointsOf(RIGHT_EAR_CURVE_ID);
   const { xScale, yScale, width, height, left, top } = plot;
   const { plotLeft, plotWidth, plotHeight } = plot;
+  const isLight = useLightWindow();
   const [places, setPlaces] =
     useState<Readonly<Record<string, IDevicePlace>>>();
   // A theme that draws the nodes has the grips where it draws them too, and
@@ -138,6 +140,7 @@ const useGraphEqDevice = (
               plotWidth,
               plotHeight,
             },
+            isLight,
             bandWidth,
           )
         : undefined,
@@ -156,6 +159,7 @@ const useGraphEqDevice = (
       plotLeft,
       plotWidth,
       plotHeight,
+      isLight,
       bandWidth,
     ],
   );

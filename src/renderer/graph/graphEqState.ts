@@ -121,11 +121,17 @@ const nodesOf = (
       ...(inHand?.id === id ? { width: widthOf(inHand, left) } : {}),
     }));
 
-/** The whole of what the piece draws from. Off: the EQ is out of the chain. */
+/**
+ * The whole of what the piece draws from. Off: the EQ is out of the chain.
+ * `isLight` is the window's side: every other drawing of a theme brings its own
+ * ground, and this one lies on the window's, where dark tapes stood as grey
+ * bars over the curves of a white graph (2026-12-24).
+ */
 export const graphEqState = (
   curves: IGraphEqCurves,
   points: readonly IEditableChartPoint[],
   plot: IGraphEqPlot,
+  isLight: boolean,
   inHand?: IWidthHold,
 ): IDeviceState => {
   const { width, height, left, top, plotLeft, plotWidth, plotHeight } = plot;
@@ -142,6 +148,7 @@ export const graphEqState = (
         top + plotHeight,
       ],
       'graph.zero': top + Number(plot.yScale(0)),
+      'graph.isLight': isLight,
       'graph.line': pixelsOf(curves.line, plot),
       'graph.right': pixelsOf(curves.right, plot),
       'graph.own': pixelsOf(curves.own, plot),
