@@ -81,6 +81,11 @@ $written: (
 );
 
 @mixin words-of($zone) {
+  // The floor here is the panel. What is written on a piece of the accent (a
+  // NEW, a badge) is written in the floor's colour, and the accent below is
+  // solved on the panel's: with the sheet's instead, a middle tone, the two
+  // stood at 2.8:1.
+  --surface-base: var(--panel-#{$zone}-ground, var(--sheet-ground));
   --text-primary: var(--panel-#{$zone}-text, var(--sheet-text));
   --text-muted: var(--panel-#{$zone}-text-muted, var(--sheet-text-muted));
   --text-faint: var(--panel-#{$zone}-text-faint, var(--sheet-text-faint));
