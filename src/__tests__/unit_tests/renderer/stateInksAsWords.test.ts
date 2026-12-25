@@ -66,19 +66,27 @@ describe('words in a state colour', () => {
 // The same lights worn with an alpha, which the source scan above does not
 // read: each has a light window's rule of its own.
 describe('words in a state light worn with an alpha, on a white window', () => {
-  const LIGHT = ':root[data-window-ink=dark]';
-  const colourOf = (sheet: string, selector: string) =>
+  // The white window alone, or with the pale plates of the themes.
+  const WHITE =
+    /^:root(?:\[data-window-ink=dark\]|:is\([^)]*\[data-window-ink=dark\][^)]*\)) /;
+  const colourOf = (sheet: string, takes: (selector: string) => boolean) =>
     styleRules(compileStylesheet(sheet))
-      .filter((rule) => rule.selectors.includes(selector))
+      .filter((rule) => rule.selectors.some(takes))
       .map((rule) => rule.declarations.get('color'))
-      .filter(Boolean);
+      .filter(Boolean)
+      .join(' ');
 
   it.each([
     ['Dsp.scss', '.dsp-de-esser-status .is-cut', 'var(--ink-caution'],
     ['ErrorBoundary.scss', '.crash-screen__detail', 'var(--ink-removed'],
   ])('%s %s takes a readable ink', (sheet, selector, ink) => {
     // Positive control: the dark window's rule is the light with an alpha.
-    expect(colourOf(sheet, selector).join(' ')).toMatch(/rgba\(/);
-    expect(colourOf(sheet, `${LIGHT} ${selector}`).join(' ')).toContain(ink);
+    expect(colourOf(sheet, (each) => each === selector)).toMatch(/rgba\(/);
+    expect(
+      colourOf(
+        sheet,
+        (each) => WHITE.test(each) && each.replace(WHITE, '') === selector,
+      ),
+    ).toContain(ink);
   });
 });
