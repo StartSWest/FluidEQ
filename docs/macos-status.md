@@ -1095,17 +1095,31 @@ Issue 111: no sound through FluidEQ on a Universal Audio Apollo Twin, on
   in the list of a machine that is thrown away after the job. It has to come
   first: with a question already up, Core Audio keeps later captures waiting
   behind it even once the permission is there.
-- **The test asks about the sound alone** (`fluideq-mac-share-source
-  --sound-permission`, `sound_permission()`) and skips itself with its reason
+- **The test asks about the sound alone** (`sound_permission()`, printed by
+  `fluideq-mac-share-source --sound-permission`) and skips itself with its reason
   where macOS was told no, or would ask on a CI machine. On a Mac with somebody
   at it, it runs as it did.
-- **Two jobs.** The native tests take 38 minutes there and the app's own about
-  an hour on GitHub's Windows machine: more than the 90 minutes of one job.
-  `engine` and `app` run side by side. A job GitHub had no Mac for ends with no
-  step run; `gh run rerun --failed` asks again and keeps the other.
+- **Two jobs.** The native tests take 38 minutes there and the app's own 73:
+  more than the 90 minutes of one job. `engine` and `app` run side by side. A
+  job GitHub had no Mac for ends with no step run; `gh run rerun --failed` asks
+  again and keeps the other.
+- **The app's own tests ran to their end on a Mac for the first time** (same
+  run, the source of 5ad0560d8): 20,882 of 20,898 passed, 13 skipped, 3 failed,
+  in 73 minutes; the job took 83 of its 90. No test found anything wrong with
+  the app. The three (`eqPresetTab`, `studioSheetTools`, `StartupPicker`) went
+  over Jest's 5 seconds because the whole of Jest stood still while they ran.
+  It did so 122 times, 3 to 12 seconds each, 15 minutes in all, in suites that
+  have nothing in common, and never on GitHub's Windows machine with the same
+  source. The suites between them ran as fast as there or faster.
 
 ### Open
 
+- The whole check with the permission there from the start: not run yet, so
+  that `mac-share-audio` passes there is not seen.
+- What stops Jest. It fits Node clearing a heap that no longer fits in that
+  Mac's memory (the pauses grow as the run goes on), and nothing in that log
+  proves it. The `app` job now prints the heap after each suite and the pages
+  swapped. Until it is mended, a few tests fail there by chance at every run.
 - Whether FluidEQ itself reads that permission wrong. With the screen allowed
   and the sound refused, `audio_permission()` still says `granted`: the window's
   notice stays away, and the engine opens its tap and silences the Mac for a

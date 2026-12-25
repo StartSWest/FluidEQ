@@ -10,8 +10,8 @@ permissions:
   contents: read
 
 # Two Macs, not one after the other: the native tests take 38 minutes here and
-# the app's own about an hour (both measured in December 2026), which is over
-# the 90 a job has. In one job the second half waited on the first, and no run
+# the app's own 73 (both measured in December 2026), which is over the 90 a job
+# has. In one job the second half waited on the first, and no run
 # ever reached it. A Mac GitHub had none of is asked for again by itself
 # (`gh run rerun --failed`), and the half that finished is kept.
 jobs:
@@ -96,5 +96,17 @@ jobs:
           pnpm typecheck:encoding
       - name: Build native engine and production bundles
         run: pnpm build
+      # In the first run that ended (51807569381) the whole of Jest stood still 122
+      # times, 3 to 12 seconds each, and three tests that were running then went
+      # over their 5 seconds. GitHub's Windows machine has none of it. The heap
+      # after each suite and the pages this Mac swapped, before and after, say
+      # whether that is Node clearing a heap that no longer fits in memory.
       - name: Test app logic
-        run: pnpm test:jest --runInBand
+        run: |
+          set -euo pipefail
+          sysctl hw.memsize
+          vm_stat | grep -E 'Swap(in|out)s'
+          pnpm test:jest --runInBand --logHeapUsage
+      - name: What the tests made this Mac swap
+        if: always()
+        run: vm_stat | grep -E 'Swap(in|out)s'
