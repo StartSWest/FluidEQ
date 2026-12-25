@@ -69,6 +69,15 @@ $section-rule: color-mix(in srgb, $secondary-light 10%, transparent);
 // and Chinese (`tracking` in _theme.scss).
 @include untracked-languages;
 
+// Korean writes its words apart, and a line breaks between them: left to the
+// browser it broke after any letter, "영|구히" and "장면 하|나를" in the middle of
+// every paragraph. A run with no space in it that is wider than its box (a
+// file name, a Japanese title) still breaks where it must.
+html:lang(ko) {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
 html {
   width: 100%;
   height: 100%;

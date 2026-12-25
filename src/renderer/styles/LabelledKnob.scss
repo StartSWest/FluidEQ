@@ -43,9 +43,9 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   // below may break after any letter, so every place that is "as wide as the
   // longest word of the name" was one letter wide in them, and "드라이브",
   // "크로스오버" and "サチュレーション" stood in two pieces under their dials.
-  // Korean writes its words apart; Chinese names are short enough to stand
-  // whole; Japanese writes no spaces, and breaks between its phrases.
-  &:lang(ko),
+  // Korean writes its words apart, and the whole window breaks between them
+  // (`App.scss`); Chinese names are short enough to stand whole; Japanese
+  // writes no spaces, and breaks between its phrases.
   &:lang(zh) {
     word-break: keep-all;
   }

@@ -56,7 +56,7 @@ $dsp-bar-pin-inset: 14px;
 
 // *** A stage's actions: the Library bar's squares **************************
 
-.dsp-studio__main .dsp-eq-transfer {
+:is(.dsp-studio__main, .mic-page, .gaming-lab) .dsp-eq-transfer {
   flex-wrap: nowrap;
   gap: 2px;
 
@@ -88,7 +88,10 @@ $dsp-bar-pin-inset: 14px;
 
 // With the room for them, the squares say their words, as the chain's bar
 // over them does (`useBarWords`, asked by `ProcessorCard`).
-.dsp-studio__main .dsp-card-header.has-words .dsp-eq-transfer > .button.small {
+:is(.dsp-studio__main, .mic-page, .gaming-lab)
+  .dsp-card-header.has-words
+  .dsp-eq-transfer
+  > .button.small {
   width: auto;
   gap: 6px;
   padding: 0 9px;
@@ -378,16 +381,56 @@ $dsp-bar-pin-inset: 14px;
   }
 }
 
-// A name with its end cut ("De-es…"), its whole in the tooltip and on the
-// rail, before the stage's switches go down a line (`is-tight`; Ivan,
-// 2026-12-23: "maybe an ellipsis on the title, to make a bit of room for the
-// toggles"). Never under 84px: past that the line does break. The card is said
-// twice to outweigh the room a stage's own head keeps (`_dspStageCard.scss`).
+// In a card this narrow the name is one size down, on every stage alike: at a
+// 1280px window the Gaming Lab's card is 593px, and at the full size ten of
+// the twelve languages cut names there, down to "Pega…" for "Pegada de graves"
+// and "ノイ…" for "ノイズ除去". A skin's plate comes down to it as well.
+@container dsp-card (max-width: #{$bp-sm}) {
+  :is(.dsp-studio, .mic-page, .gaming-lab) .dsp-card > .dsp-card-header {
+    --stage-name-size: min(var(--rack-name-size, 1.375rem), 1.125rem);
+  }
+}
+
+// A row with no room to spare says nothing twice: a lit switch needs no "On"
+// beside it, nor a preset field its glyph. That is worth 70px to the name.
+// A skin's plate closes up its lettering, spaced by as much as three tenths of
+// a letter, and its sides: left wide, Arcade's still cut four Japanese names.
+// The card is said twice to outweigh the room a stage's own head keeps
+// (`_dspStageCard.scss`).
 :is(.dsp-studio, .mic-page, .gaming-lab)
   .dsp-card.dsp-card
   > .dsp-card-header.is-tight {
+  --stage-name-tracking: normal;
+  --stage-name-pad: min(var(--rack-name-pad, 0px), 6px);
+
   column-gap: 8px;
 
+  > .dsp-card-title.is-visually-hidden {
+    gap: 7px;
+  }
+
+  > .dsp-eq-bar {
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+    column-gap: 8px;
+  }
+
+  .dsp-eq-preset-first .rich-pick__trigger {
+    min-width: 96px;
+  }
+
+  :is(.dsp-card-power-label, .dsp-eq-preset-first .rich-pick__glyph) {
+    display: none;
+  }
+}
+
+// Then a name with its end cut ("De-es…"), its whole in the tooltip and on the
+// rail, before the stage's switches go down a line (`is-cut`; Ivan,
+// 2026-12-23: "maybe an ellipsis on the title, to make a bit of room for the
+// toggles"). Never under 84px: past that the line does break.
+:is(.dsp-studio, .mic-page, .gaming-lab)
+  .dsp-card.dsp-card
+  > .dsp-card-header.is-cut {
   > .dsp-card-title.is-visually-hidden {
     // A block, its lamp in the line: a flex box's own text is never cut
     // with an ellipsis, only sliced through a letter.
@@ -400,19 +443,25 @@ $dsp-bar-pin-inset: 14px;
 
     &::before {
       display: inline-block;
-      margin-right: 10px;
+      margin-right: 7px;
       vertical-align: 0.18em;
     }
   }
+}
 
+// A row that holds neither (the Equaliser's, with its band count, in the
+// Gaming Lab at a 1280px window): two lines on purpose, the whole name and
+// the switches on the first, the preset and its actions under them. Left to
+// break by itself it cut the name and dropped the switches as well.
+:is(.dsp-studio, .mic-page, .gaming-lab) .dsp-card > .dsp-card-header.is-split {
   > .dsp-eq-bar {
-    flex: 0 0 auto;
-    flex-wrap: nowrap;
-    column-gap: 8px;
+    flex: 1 0 100%;
+    order: 1;
   }
 
-  .dsp-eq-preset-first .rich-pick__trigger {
-    min-width: 120px;
+  // What follows the first line keeps its place under both.
+  > :not(.dsp-card-title, .dsp-card-power, .dsp-eq-bar) {
+    order: 2;
   }
 }
 

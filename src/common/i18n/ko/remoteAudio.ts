@@ -59,7 +59,7 @@ const remoteAudio = {
     '소리는 손대지 않고 그대로 나갑니다. 듣는 컴퓨터가 EQ, 헤드폰 곡선, DSP를 한 번만 적용합니다.',
   'remoteAudio.rule.steadyTitle': '시간이 지나도 흐트러지지 않는 재생',
   'remoteAudio.rule.steady':
-    '약 30 ms 늦게 재생되고 그 간격이 유지됩니다. 두 시계를 맞춰 두므로 소리가 끊기거나 서서히 어긋나지 않습니다.',
+    '약 30 ms 늦게 재생되고 그 간격이 유지됩니다. 두 시계를 맞추므로 소리가 끊기거나 어긋나지 않습니다.',
   'remoteAudio.linked.cardLabel': '{name}에 연결',
   'remoteAudio.linked.bothWays': '양방향',
   'remoteAudio.linked.incomingOnly': '수신만',

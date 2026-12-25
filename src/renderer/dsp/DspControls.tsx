@@ -112,6 +112,22 @@ interface IProcessorCardProps {
 }
 
 /**
+ * What a stage's head wears at each step of giving way (`useBarWords`): the
+ * actions with their words; their glyphs alone; without what the row says
+ * twice (the word beside a switch that shows its own state, the preset
+ * field's glyph); with the end of its name cut. A row that breaks even then
+ * has gained nothing by the cut, so it stands in two lines on purpose, the
+ * whole name and the switches over the preset and its actions.
+ */
+const HEAD_STEPS = [
+  'has-words',
+  '',
+  'is-tight',
+  'is-tight is-cut',
+  'is-split',
+] as const;
+
+/**
  * Whether a stage's head has broken its first line: the name, the stage's
  * bar and its switches no longer share one row, or the bar has wrapped inside
  * itself. The head also holds lines that always stand on their own (the
@@ -232,9 +248,11 @@ const OwnCard = ({
   // The stage's actions say their words while its first line has the room,
   // as the whole chain's bar does (Ivan, 2026-12-12: "why these are only
   // icons where there is plenty room"); the glyphs stand alone once it
-  // breaks, and then the stage's name gives up its end (`is-tight`) before
-  // the switches go down a line. Asked of the head itself, in each language.
-  const head = useBarWords(locale, stageHeadWraps, 2);
+  // breaks. Then the head gives up, in order (`HEAD_STEPS`), what the row says
+  // twice, the end of the stage's name, and at last the one line itself.
+  // Asked of the head itself, in each language.
+  const head = useBarWords(locale, stageHeadWraps, HEAD_STEPS.length - 1);
+  const worn = HEAD_STEPS[head.given];
   return (
     <section
       id={id}
@@ -256,7 +274,7 @@ const OwnCard = ({
         ref={head.lineRef}
         className={`dsp-card-header${toolbar ? ' has-toolbar' : ''}${
           descriptionKey || toolbar ? '' : ' is-bare'
-        }${head.showWords ? ' has-words' : ''}${head.tight ? ' is-tight' : ''}`}
+        }${worn && ` ${worn}`}`}
       >
         {/* Out of the titles block and straight into the header: it is
             visually hidden and exists for `aria-labelledby`, so a wrapper
@@ -265,7 +283,7 @@ const OwnCard = ({
         <h3
           className="dsp-card-title is-visually-hidden"
           id={`${id}-title`}
-          title={head.tight ? t(titleKey) : undefined}
+          title={worn === 'is-tight is-cut' ? t(titleKey) : undefined}
         >
           {t(titleKey)}
         </h3>
