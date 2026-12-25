@@ -72,11 +72,11 @@ export function RoomsSlide({ actions }: { actions: ISlideActions }) {
         <TourLiveFigure
           Drawing={RoomLibraryDrawing}
           width={940}
-          height={620}
+          height={460}
           marks={[
             { target: '.recorded-rooms__list > li:nth-child(2)' },
-            { target: '.recorded-room__facts dl' },
-            { target: '.segmented__option:first-child', side: 'top' },
+            { target: '.recorded-room__facts dl', side: 'right' },
+            { target: '.segmented__option:first-child' },
           ]}
         />
       }

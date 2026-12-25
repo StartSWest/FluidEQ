@@ -67,6 +67,12 @@
   height: min(dialog.in-type(620px), calc(100vh - #{dialog.$edge} * 2));
 }
 
+// Drawn in What's New it has nothing to import and no tabs to hold still: as
+// tall as its rooms, or the lower half of the picture was empty.
+.tour-live__drawing .dialog-frame.recorded-rooms {
+  height: auto;
+}
+
 .recorded-rooms__rail {
   display: grid;
   gap: 12px;

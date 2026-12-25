@@ -45,6 +45,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
   }
 }
 
+// A dialog drawn as a picture, in Help and What's New, has nothing hung on it:
+// the string of lights stood over the slide's own button.
+:is(.help-live, .tour-live__drawing, .tour-walk__drawing) .theme-ornament {
+  display: none;
+}
+
 // *** Along an edge *********************************************************
 
 // From end to end, in whole tiles: each is drawn a little wider or narrower
