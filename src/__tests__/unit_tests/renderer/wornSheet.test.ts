@@ -90,6 +90,19 @@ describe('a worn sheet’s variables', () => {
     );
   });
 
+  it('makes the square of a song with no cover out of what it lies on', () => {
+    const css = themeSheetCss(
+      sheetOf({ side: { ground: '#f4efe4' }, centre: { ground: '#101a38' } }),
+      {},
+    );
+    const from = (name: string) => Number(valueOf(css, `${name}-cover-from`));
+    // A pale panel's is a little under it, a night one's a little over it.
+    expect(from('panel-side')).toBeGreaterThan(0.75);
+    expect(from('panel-side')).toBeLessThan(0.95);
+    expect(from('panel-centre')).toBeLessThan(0.45);
+    expect(from('sheet')).toBeGreaterThan(0);
+  });
+
   it('writes a card in its pane’s words, and any other in the sheet’s', () => {
     const css = themeSheetCss(
       sheetOf({

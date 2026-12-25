@@ -121,6 +121,7 @@ $parts: (
   --player-text-muted: #{$text-muted};
   --player-text-soft: #{$text-faint};
   --player-text-dim: #{$text-faint};
+  @include covers-of($zone);
 }
 
 @mixin faceless {
@@ -129,10 +130,20 @@ $parts: (
   box-shadow: none;
 }
 
+// The song over the stage, and on the transport of the three themes that keep
+// their own, wears the square of the list under it.
+#{$ink} #{$player} .library-cover-art__tile {
+  @include cover-square-own;
+}
+
 @each $zone, $part in $parts {
   #{said($zone)} #{$part} {
     @include words-of($zone);
     @include faceless;
+
+    .library-cover-art__tile {
+      @include cover-square;
+    }
   }
 }
 

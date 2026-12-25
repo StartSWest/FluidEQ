@@ -156,4 +156,20 @@ describe('what the window says of itself', () => {
       [false, true],
     ]);
   });
+
+  it('says where a page with no music and one with no game have their picture', () => {
+    add(
+      `<div class="library-empty__art gallery-empty__art"></div>
+      <div class="library-empty__art records"></div>
+      <svg class="games-empty__art"></svg>`,
+      {
+        '.gallery-empty__art': [10, 10, 168, 128],
+        '.records': [600, 200, 168, 128],
+        '.games-empty__art': [620, 220, 168, 101],
+      },
+    );
+    // Not the empty page of Plus, which wears the Library's clothes.
+    expect(readOnce()?.records).toEqual({ x: 600, y: 200, w: 168, h: 128 });
+    expect(readOnce()?.pad).toEqual({ x: 620, y: 220, w: 168, h: 101 });
+  });
 });

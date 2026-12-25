@@ -58,6 +58,10 @@ export interface IWindowPlaces {
   microphone?: IPlace;
   /** What a page with nothing in it yet says, in its middle. */
   empty?: IPlace;
+  /** The sleeves and the record of a Library with no music. */
+  records?: IPlace;
+  /** The pad of a Gaming Lab with no game. */
+  pad?: IPlace;
   /** The tallest room a page leaves between its own parts. */
   free?: IPlace;
   /** The response graph, when it is shown over the bands. */
@@ -116,6 +120,9 @@ const MARKS = {
   volume: '.now-playing-bar .now-playing-bar__volume-slider',
   microphone: '.karaoke-workspace__microphone-art',
   empty: '.mic-empty',
+  // Plus has an empty page in the same clothes, whose picture is its own.
+  records: '.library-empty__art:not(.gallery-empty__art)',
+  pad: '.games-empty__art',
   // Pages that are a column of parts, one under another.
   column: ':is(.remote-audio__body, .gaming-sheet, .autoeq-panel)',
   part: ':is(.remote-audio__body, .gaming-sheet, .autoeq-panel) > *',
@@ -272,6 +279,8 @@ const readWindow = (): IWindowReading => {
       loud: loudOf(volume),
       microphone: placeOf(one(MARKS.microphone)),
       empty: placeOf(one(MARKS.empty)),
+      records: placeOf(one(MARKS.records)),
+      pad: placeOf(one(MARKS.pad)),
       free: freeOf(one(MARKS.column)),
       graph: placeOf(one(MARKS.graph)),
       pageBox,

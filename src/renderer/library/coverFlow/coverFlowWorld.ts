@@ -13,6 +13,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import * as THREE from 'three';
 import cssColourChannels from '../../utils/cssColour';
 import type { ICoverFlowArtColours } from './coverFlowArt';
+import type { ICoverFlowSquare } from './coverFlowTile';
 import { COVER_EDGE, FLOOR_Y } from './coverFlowGeometry';
 import {
   COVER_FRAGMENT,
@@ -44,6 +45,16 @@ const themeColour = (
   fallback: string,
 ): string =>
   getComputedStyle(host).getPropertyValue(property).trim() || fallback;
+
+/** A theme's panel under the stage says what its squares are made of; no other window does. */
+const squareOn = (host: HTMLElement): ICoverFlowSquare | undefined => {
+  const [from, to, a, b] = ['from', 'to', 'a', 'b'].map((part) =>
+    Number.parseFloat(themeColour(host, `--cover-${part}`, '')),
+  );
+  return [from, to, a, b].every(Number.isFinite)
+    ? { face: { from, to, a, b }, ink: getComputedStyle(host).color }
+    : undefined;
+};
 
 const toColour = (css: string, fallback: string): THREE.Color => {
   const channels = cssColourChannels(css);
@@ -101,6 +112,7 @@ export const createCoverFlowWorld = (host: HTMLElement): ICoverFlowWorld => {
   const artColours: ICoverFlowArtColours = {
     folderTop: themeColour(host, '--cover-flow-folder-top', '#2b3a44'),
     folderBottom: themeColour(host, '--cover-flow-folder-bottom', '#141c22'),
+    square: squareOn(host),
   };
 
   const world = new THREE.Scene();

@@ -312,12 +312,14 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // *** What the drawing says in the window's place ***************************
 //
 // By the names the piece asked for (`WindowDrawing.tsx`): a theme that draws no
-// microphone keeps the window's own.
+// microphone, no records or no pad keeps the window's own.
 @each $drawn,
   $own
     in (
       'microphone': '.karaoke-workspace__microphone-art',
-      'empty': '.mic-empty__icon'
+      'empty': '.mic-empty__icon',
+      'records': '.library-empty__art:not(.gallery-empty__art)',
+      'pad': '.games-empty__art'
     )
 {
   #{$sheet}[data-window-drawn~='#{$drawn}'] #{$own} {

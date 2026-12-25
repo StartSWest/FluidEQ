@@ -13,6 +13,7 @@ import {
 } from '../../common/lookPackSheetPanels';
 import type { ISheetTile } from '../../common/lookPackSheetParts';
 import { hexLuminance, type TWordSide } from '../../common/lookPackWords';
+import { coverFaceOn } from '../utils/coverTile';
 import { takePackPictures } from './packPictureUrls';
 
 /**
@@ -68,6 +69,13 @@ const accentLines = (ground: string, side: TWordSide): string[][] => {
   ];
 };
 
+/** The square of a song with no cover, on a ground (`coverTile.ts`). */
+const coverLines = (ground: string, ink: string): string[][] =>
+  Object.entries(coverFaceOn(ground, ink)).map(([name, value]) => [
+    `cover-${name}`,
+    value.toFixed(4),
+  ]);
+
 const panelLines = (
   zone: TPanelZone,
   panel: ISheetPanel,
@@ -92,6 +100,7 @@ const panelLines = (
     ['text-muted', written.muted],
     ['text-faint', written.faint],
     ...accentLines(panel.ground, side),
+    ...coverLines(panel.ground, written.text),
   ].map(([name, value]) => [`panel-${zone}-${name}`, value]);
 };
 
@@ -116,6 +125,7 @@ const skinLines = (
     ['float-tile', floats.tile ? tileLayer(floats.tile, pictures) : 'none'],
     ['corner', corner ?? 'transparent'],
     ...accentLines(ground, side),
+    ...coverLines(ground, words.text),
   ]
     .map(([name, value]) => [`sheet-${name}`, value])
     .concat(

@@ -13,9 +13,20 @@ import {
   libraryTileHue,
   libraryTileInitials,
 } from '../../../common/library/artwork';
+import { coverStops, type ICoverFace } from '../../utils/coverTile';
 import readableContext from './coverFlowCanvas';
 
-const drawTile = (label: string, edge: number): HTMLCanvasElement => {
+/** On a theme's panel: what its squares are made of, and its ink on them. */
+export interface ICoverFlowSquare {
+  face: ICoverFace;
+  ink: string;
+}
+
+const drawTile = (
+  label: string,
+  edge: number,
+  square?: ICoverFlowSquare,
+): HTMLCanvasElement => {
   const canvas = document.createElement('canvas');
   canvas.width = edge;
   canvas.height = edge;
@@ -35,11 +46,14 @@ const drawTile = (label: string, edge: number): HTMLCanvasElement => {
     half + dx,
     half + dy,
   );
-  gradient.addColorStop(0, `hsl(${hue}deg 58% 34%)`);
-  gradient.addColorStop(1, `hsl(${hue}deg 66% 20%)`);
+  const [from, to] = square
+    ? coverStops(square.face, label)
+    : [`hsl(${hue}deg 58% 34%)`, `hsl(${hue}deg 66% 20%)`];
+  gradient.addColorStop(0, from);
+  gradient.addColorStop(1, to);
   context.fillStyle = gradient;
   context.fillRect(0, 0, edge, edge);
-  context.fillStyle = 'rgba(255, 255, 255, 0.92)';
+  context.fillStyle = square?.ink ?? 'rgba(255, 255, 255, 0.92)';
   context.font = `700 ${edge * 0.3}px -apple-system, "Segoe UI", Ubuntu, Cantarell, "Noto Sans", "DejaVu Sans", sans-serif`;
   context.textAlign = 'center';
   context.textBaseline = 'middle';

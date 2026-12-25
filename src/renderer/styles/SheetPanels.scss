@@ -93,6 +93,7 @@ $written: (
       )
       c h
   );
+  @include covers-of($zone);
 }
 
 @each $zone, $at in $written {
@@ -103,6 +104,16 @@ $written: (
 
 #{$bar} {
   @include words-of(player);
+}
+
+:is(#{said('centre')} .center-workspace, #{$bar}) .library-cover-art__tile {
+  @include cover-square;
+}
+
+// Three themes keep their own bar: the song on it wears the square of the
+// list it was picked from.
+#{$bar-own} .library-cover-art__tile {
+  @include cover-square-own;
 }
 
 // A card scrolls with its pane, so it wears its panel itself.

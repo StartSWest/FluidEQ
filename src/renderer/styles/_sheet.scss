@@ -48,8 +48,44 @@ $over-page: "#{$heavy}[data-sheet-said~='centre']:not([data-app-full], .is-scene
 // under it is the root's, whose foot it covers.
 $bar: "#{$heavy}[data-sheet-said~='player']:not([data-app-full]) .now-playing-bar:not(.is-floating)";
 $bar-clear: "#{$heavy}[data-sheet-clear~='player']:not([data-app-full]) .now-playing-bar:not(.is-floating)";
+// And the bar of a theme that says nothing of it, whose face is its own.
+$bar-own: "#{$heavy}:not([data-sheet-said~='player'], [data-app-full]) .now-playing-bar:not(.is-floating)";
 $full: '#{$heavy}[data-app-full]';
 
 @function line($share) {
   @return color-mix(in srgb, var(--sheet-line) #{$share}, transparent);
+}
+
+// The square of a song with no cover, on a panel: a piece of the panel, leaned
+// by the song's name (`coverTile.ts`, which solves the four).
+@mixin covers-of($zone) {
+  @each $part in (from, to, a, b) {
+    --cover-#{$part}: var(
+      --panel-#{$zone}-cover-#{$part},
+      var(--sheet-cover-#{$part})
+    );
+  }
+}
+
+@function cover-end($at) {
+  @return oklab(
+    var(--cover-#{$at}) calc(var(--cover-a) + var(--tile-a))
+      calc(var(--cover-b) + var(--tile-b))
+  );
+}
+
+@mixin cover-square {
+  background: linear-gradient(155deg, #{cover-end(from)}, #{cover-end(to)});
+  color: var(--text-primary);
+}
+
+// Where the theme says nothing of what is under it: a piece of the sheet, with
+// the sheet's own ink, which reads on it whatever lies around.
+@mixin cover-square-own {
+  @each $part in (from, to, a, b) {
+    --cover-#{$part}: var(--sheet-cover-#{$part});
+  }
+
+  @include cover-square;
+  color: var(--sheet-text);
 }
