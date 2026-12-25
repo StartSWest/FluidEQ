@@ -78,8 +78,14 @@ $tallest: 880px;
 
 @container dsp-card (max-width: #{$bp-md}) {
   // Under the legend, but for the De-esser's: its plot begins there, and its
-  // legend is short enough to stand beside them.
-  #{$page} .dsp-master-status:not(.dsp-de-esser-status) {
+  // legend is short enough to stand beside them. Nor the Master's own: its
+  // line stands under its four loudness figures (`_plainStage.scss`), and at
+  // 34px "true peak" was written across them on every card this narrow.
+  #{$page}
+    .dsp-master-status:not(
+      .dsp-de-esser-status,
+      .dsp-master-display > .dsp-master-status
+    ) {
     top: 34px;
     max-width: calc(100% - 32px);
   }

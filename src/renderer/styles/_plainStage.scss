@@ -367,4 +367,11 @@ $page: '#{$plain} #{$stage}';
   > .dsp-master-status {
     top: 54px;
   }
+
+  // Its key ends where its four figures begin (214px of them and the 16 at
+  // their right, 50 at its own left): in Japanese it ran 80px under them on a
+  // card of 800px, and now takes a second line.
+  > .dsp-eq-legend.dsp-eq-legend {
+    max-width: calc(100% - 292px);
+  }
 }

@@ -50,31 +50,6 @@ $rows: ':is(#dsp-de-esser .dsp-de-esser-controls, #dsp-exciter .dsp-exciter-glob
 // character, "Keep positions").
 $kept: '#{$bands} > .dsp-room-tune > .dsp-band.dsp-band.dsp-band:has(> .dsp-room-check)';
 
-// The Exciter's five dials of a band in one line, each as wide as its own
-// name. The first is never narrower than 50px: "7700 Hz" under it is 64px
-// wide, and under a dial of 44 it stood 2px past the band's edge.
-@mixin five-in-a-line {
-  > .dsp-card#dsp-exciter
-    .dsp-exciter-band-row
-    > .dsp-band
-    > .dsp-band-dials.dsp-band-dials.dsp-band-dials {
-    flex-wrap: nowrap;
-    justify-content: space-between;
-    column-gap: 3px;
-
-    > .labelled-knob.labelled-knob.labelled-knob.labelled-knob.labelled-knob {
-      width: auto;
-      min-width: 0;
-      max-width: none;
-      flex: 0 0 auto;
-
-      &:first-child {
-        min-width: 50px;
-      }
-    }
-  }
-}
-
 @container stage-pane (max-height: 620px) {
   #{$card} > .dsp-card-header.dsp-card-header {
     padding-block: 4px 5px;
@@ -134,6 +109,22 @@ $kept: '#{$bands} > .dsp-room-tune > .dsp-band.dsp-band.dsp-band:has(> .dsp-room
       padding-inline: 2px;
       font-size: 11px;
     }
+  }
+
+  // In Russian, where they take two lines, the two stand closer and the
+  // drawing 12px lower: the 15px the page ran past the foot of a 1280 by 800
+  // window by (the lower step does as much for one 768px high).
+  #{$page}:lang(ru):has(> #dsp-eq)
+    .dsp-eq-plot.dsp-eq-plot.dsp-eq-plot.dsp-eq-plot {
+    min-height: 80px;
+    flex-basis: 80px;
+  }
+
+  #{$page}:lang(ru)
+    > .dsp-card#dsp-eq
+    > .dsp-card-header
+    > .dsp-eq-settings.dsp-eq-settings.dsp-eq-settings {
+    row-gap: 2px;
   }
 
   // Headset correction says what it is twice, in its head and over its list.
@@ -301,26 +292,20 @@ $kept: '#{$bands} > .dsp-room-tune > .dsp-band.dsp-band.dsp-band:has(> .dsp-room
     padding-block: 6px 4px;
   }
 
-  // Its five in one line in the other languages too, from the width their
-  // names ask for with 3px between them: 264px in Portuguese ("Freq. Alcance
-  // Intensidade Quantidade Textura"), the longest of ten, and 285px in Russian
-  // ("Частота Охват Интенсивность Количество Текстура"). Under 330px of band
-  // they are three over two (`_plainGroups.scss`), which made the page 88px
-  // taller: what it ran past the foot of a 1366 by 768 window by. In a
-  // narrower band they stay three over two and the page scrolls (a band of a
-  // 1024px window has 231px; in Russian one of a 1366px window, 275): left to
-  // wrap by themselves they stood four over one, and in one line their names
-  // stood on each other.
-  @container exciter-band (min-width: 266px) and (max-width: 330px) {
-    #{$page}:not(:lang(en)):not(:lang(ru)) {
-      @include five-in-a-line;
-    }
+  // The Master's five dials have 756px between them and stood in places of
+  // 104: "ピーク リミッティング" took two lines there and the page ran 10px past
+  // the foot of a 1024 by 768 window.
+  #{$card}#dsp-master .dsp-crossovers > .labelled-knob.labelled-knob {
+    max-width: 128px;
   }
 
-  @container exciter-band (min-width: 287px) and (max-width: 330px) {
-    #{$page}:lang(ru) {
-      @include five-in-a-line;
-    }
+  // Dynamics says how a point is dragged beside its key, on the key's own
+  // line. Where a language has no room for both (Russian, by 26px at 1280 by
+  // 800) the sentence went under the key and the page ran 11px past the foot:
+  // its head is one line high, and a sentence with no room on it is not shown.
+  #{$card}#dsp-dynamics .dsp-dynamics-head.dsp-dynamics-head {
+    max-height: 15px;
+    overflow: hidden;
   }
 
   @container dsp-card (min-width: 890px) {
