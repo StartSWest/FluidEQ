@@ -389,6 +389,16 @@ target_link_libraries(fluideq-engine-dll-split-test
 add_test(NAME engine-dll-split
   COMMAND fluideq-engine-dll-split-test $<TARGET_FILE:fluideq-engine>)
 
+# A recorded room, from the app's own line and the shipped files to the sound.
+add_executable(fluideq-engine-dll-room-recording-test
+  tests/dll_room_recording_test.cpp)
+target_link_libraries(fluideq-engine-dll-room-recording-test
+  PRIVATE feq_strict ole32 propsys audiomediatypecrt)
+add_test(NAME engine-dll-room-recording
+  COMMAND fluideq-engine-dll-room-recording-test $<TARGET_FILE:fluideq-engine>
+  ${CMAKE_CURRENT_SOURCE_DIR}/../../assets/room/heads/medium.txt
+  ${CMAKE_CURRENT_SOURCE_DIR}/../../assets/room/recorded/361899759.fqroom)
+
 # Auto normalize's level carried from one lock of an output to the next.
 add_executable(fluideq-engine-dll-level-test tests/dll_level_test.cpp)
 target_link_libraries(fluideq-engine-dll-level-test

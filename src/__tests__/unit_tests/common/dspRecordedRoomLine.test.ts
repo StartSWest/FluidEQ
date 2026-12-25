@@ -15,6 +15,7 @@ import {
   roomRecordingOnWire,
 } from '../../../common/dsp/chainWire';
 import { DSP_DEFAULTS } from '../../../common/dsp/chainDefaults';
+import { recordedRoomSettings } from '../../../renderer/dsp/rooms/recordedRoom';
 import { CHAIN_DIALOGUE_TAG } from '../../../common/dsp/dialogueWire';
 import {
   ENGINE_RECORDED_ROOMS_SINCE,
@@ -69,6 +70,26 @@ describe('a recorded room on the rack\u2019s line', () => {
     expect(rendererOf(line)).toBe(
       Number(/#define FEQ_ROOM_RECORDED (\d+)/.exec(header)?.[1]),
     );
+  });
+
+  it('is the line the engine\u2019s own test plays a room from', () => {
+    const header = readFileSync(
+      join(
+        __dirname,
+        '../../../../native/system-apo/tests/recorded_room_line_fixture.h',
+      ),
+      'utf8',
+    );
+    const frozen = [...header.matchAll(/^ {4}"([^"]*)"/gm)]
+      .map((match) => match[1])
+      .join('');
+    expect(
+      encodeChainSettings({
+        ...DSP_DEFAULTS,
+        enabled: true,
+        room: recordedRoomSettings(DSP_DEFAULTS.room, KEY),
+      }),
+    ).toEqual(frozen.trim().split(/\s+/).map(Number));
   });
 
   it('is a line main takes, where a renderer nobody has is not', () => {
