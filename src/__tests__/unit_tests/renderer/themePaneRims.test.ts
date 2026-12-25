@@ -249,12 +249,15 @@ describe("the rack page's head on a theme's plate", () => {
       sel.endsWith('> .graph-wrapper > .graph-plot'),
     );
     expect(first(screen, 'border')).toBe('solid var(--stage-rule)');
-    // As tall as the EQ page's head: its row's air given up.
+    // As tall as the EQ page's head, its 4px of air inside that height: with
+    // none the picker stood on the card's top edge once the row broke (Ivan,
+    // 2026-12-23: "why dsp select is no top gap").
     const line = where(plate, (sel) =>
       sel.endsWith(' .dsp-studio .dsp-header-line'),
     );
     expect(first(line, 'min-height')).toBe('46px');
-    expect(first(line, 'padding-block')).toBe('0');
+    expect(first(line, 'padding-block')).toBe('4px');
+    expect(first(line, 'box-sizing')).toBe('border-box');
     // The stage list draws no rule down its side, and the card takes the
     // panes' corner.
     const rail = where(plate, (sel) => sel.endsWith(' .studio-rail'));

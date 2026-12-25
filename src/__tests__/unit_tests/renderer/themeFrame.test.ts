@@ -466,9 +466,11 @@ describe('the plate under the frame', () => {
     expect(page).toHaveLength(1);
     expect(page[0].declarations.get('gap')).toBe('0');
     expect(page[0].declarations.get('padding-bottom')).toBe('0');
-    const box = onPlate(SECTION).filter((rule) =>
-      rule.declarations.has('padding-top'),
-    );
+    // Sliders a theme draws are the ground themselves, to the tabs and to the
+    // foot (Ivan, 2026-12-24: "all themes needs to fill"): no air round them.
+    const box = onPlate(
+      `${SECTION}:not(:has(> .main-content.is-device))`,
+    ).filter((rule) => rule.declarations.has('padding-top'));
     expect(box).toHaveLength(1);
     // What `App.scss` gives the page: 10px between its row and its box, 12px at its foot.
     expect(box[0].declarations.get('padding-top')).toBe('10px');
@@ -493,18 +495,16 @@ describe('the plate under the frame', () => {
     ).toEqual([room]);
     // Its level scales' figures move in by what a fitting takes beyond the
     // seam, each toward the screen from its own side.
-    expect(
-      onPlate(' .chart-axis--inside[text-anchor=start] text').map((rule) =>
-        rule.declarations.get('translate'),
-      ),
-    ).toEqual(['var(--scale-inset) 0']);
-    expect(
-      onPlate(' .chart-axis--inside[text-anchor=end] text').map((rule) =>
-        rule.declarations.get('translate'),
-      ),
-    ).toEqual(['calc(-1 * var(--scale-inset)) 0']);
+    const aside = (axis: string) =>
+      onPlate(` .chart-axis--inside${axis}`)
+        .map((rule) => rule.declarations.get('--figures-aside'))
+        .filter(Boolean);
+    expect(aside('[text-anchor=start]')).toEqual(['var(--scale-inset) 0']);
+    expect(aside('[text-anchor=end]')).toEqual([
+      'calc(-1 * var(--scale-inset)) 0',
+    ]);
     // Control: the frequency names along the foot stay where they are.
-    expect(onPlate(' .chart-axis--inside-bottom text')).toEqual([]);
+    expect(aside('-bottom')).toEqual([]);
     expect(
       onPlate('> .center-head').some(
         (rule) =>
