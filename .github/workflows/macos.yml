@@ -15,6 +15,9 @@ jobs:
     timeout-minutes: 90
     env:
       CTEST_PARALLEL_LEVEL: '3'
+      # The type check needs 3.4 GB (measured 2026-12-24) and Node stops at 2 on
+      # this runner: every run ended there, before the native build and tests.
+      NODE_OPTIONS: --max-old-space-size=5120
     defaults:
       run:
         shell: bash
