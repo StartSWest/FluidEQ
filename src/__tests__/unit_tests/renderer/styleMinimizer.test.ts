@@ -33,6 +33,12 @@ const READINGS =
   '.stage > .body > .analysis > .stats, .stage > .body > .analysis ~ .live { padding: 0 }';
 
 describe('the styles as a build writes them', () => {
+  // The first call reads the whole of cssnano, 22 s of a case's 30 on a busy
+  // computer: on a time of its own, and no case pays for it.
+  beforeAll(async () => {
+    await built('.a{top:0}');
+  }, 180000);
+
   it('keeps every selector whole, whatever a list begins with', async () => {
     expect(await built(READINGS)).toBe(
       '.stage>.body>.analysis>.stats,.stage>.body>.analysis~.live{padding:0}',
