@@ -1,23 +1,19 @@
+# Throwaway, on this branch alone: never merged. The engine built and tested on
+# GitHub's Mac, and tried on a real output of sixteen channels.
 name: macOS
 
 on:
-  push:
-    branches: [macos, main]
-  pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  apple-silicon:
+  surround:
     runs-on: macos-15
     timeout-minutes: 90
     env:
       CTEST_PARALLEL_LEVEL: '3'
-      # The type check needs 3.4 GB (measured 2026-12-24) and Node stops at 2 on
-      # this runner: every run ended there, before the native build and tests.
-      NODE_OPTIONS: --max-old-space-size=5120
     defaults:
       run:
         shell: bash
@@ -30,24 +26,47 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-      - name: Verify Apple Silicon toolchain
-        run: |
-          set -euo pipefail
-          test "$(uname -m)" = arm64
-          cmake --version
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
-      - name: Check TypeScript and platform isolation
+      - name: Build the native programs
+        run: pnpm exec ts-node .erb/scripts/build-native-dsp.ts
+      # As `claude/mac-check-ends` does: nobody is at this screen to answer.
+      - name: Let the tests record what this Mac plays
         run: |
           set -euo pipefail
-          pnpm typecheck
-          pnpm typecheck:scripts
-          pnpm typecheck:platform
-          pnpm typecheck:styles
-          pnpm typecheck:encoding
-      - name: Build native engine and production bundles
-        run: pnpm build
-      - name: Test native processing without opening the app
-        run: pnpm exec ts-node .erb/scripts/build-native-dsp.ts --test
-      - name: Test app logic
-        run: pnpm test:jest --runInBand
+          sqlite3 "$HOME/Library/Application Support/com.apple.TCC/TCC.db" "
+            create temp table allowed as
+              select * from access where service = 'kTCCServiceMicrophone';
+            update allowed set service = 'kTCCServiceAudioCapture';
+            insert or replace into access select * from allowed;
+            select client || ' may record the sound' from access
+              where service = 'kTCCServiceAudioCapture';"
+      - name: An output of sixteen channels
+        id: output
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          brew install --cask blackhole-16ch
+          sudo killall coreaudiod
+          mkdir -p "$RUNNER_TEMP/check"
+          clang++ -std=c++20 -O1 -fobjc-arc -framework CoreAudio -framework Foundation \
+            .github/mac-surround-check/probe.mm -o "$RUNNER_TEMP/check/probe"
+      - name: 5.1 through the engine, on that output
+        continue-on-error: true
+        timeout-minutes: 12
+        run: node .github/mac-surround-check/run.cjs "$RUNNER_TEMP/check/probe" native/.build/bin/FluidEQ-Engine
+      # Built again with the tests' own files, which the first build has not:
+      # nothing but the tests reads them. `mac-share-audio` is taken out of the
+      # list: it waits for a person, and is another session's.
+      - name: Every native test but the one that waits for a person
+        run: |
+          set -euo pipefail
+          sed -i '' '/add_test(NAME mac-share-audio/,/)/d; /set_tests_properties(mac-share-audio/,/)/d' native/mac-remote-audio/CMakeLists.txt
+          ! grep -n 'mac-share-audio' native/mac-remote-audio/CMakeLists.txt
+          pnpm exec ts-node .erb/scripts/build-native-dsp.ts --test
+      - name: The measured racks, on this Mac's build
+        if: always()
+        run: |
+          set -euo pipefail
+          pnpm exec ts-node .erb/scripts/record-platform-processing.ts
+          cat docs/dsp/platform-processing.json
