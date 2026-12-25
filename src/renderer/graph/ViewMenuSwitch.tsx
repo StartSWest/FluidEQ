@@ -6,6 +6,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import { type ReactNode, useId } from 'react';
 import Switch from '../widgets/Switch';
+import ViewMenuKeys from './ViewMenuKeys';
 
 /**
  * A drawing the View menu turns on or off, as a named row with the app's
@@ -17,12 +18,15 @@ import Switch from '../widgets/Switch';
 const ViewMenuSwitch = ({
   icon,
   name,
+  keys,
   isOn,
   isDisabled = false,
   onToggle,
 }: {
   icon: ReactNode;
   name: string;
+  /** The keys that do it from the keyboard, beside its name. */
+  keys?: readonly string[];
   isOn: boolean;
   isDisabled?: boolean;
   onToggle: () => void;
@@ -33,7 +37,10 @@ const ViewMenuSwitch = ({
       <svg className="graph-view-menu__icon" viewBox="0 0 16 16" aria-hidden>
         {icon}
       </svg>
-      <label htmlFor={id}>{name}</label>
+      <label htmlFor={id}>
+        {name}
+        <ViewMenuKeys keys={keys} />
+      </label>
       <span className="graph-view-menu__switch">
         <Switch
           id={id}

@@ -12,6 +12,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import heightProperty from '../../../renderer/utils/heightProperty';
+import { holdLayouts } from '../../../renderer/utils/layoutHold';
 
 type Report = (entries: Array<{ contentRect: { height: number } }>) => void;
 
@@ -49,6 +50,23 @@ describe('an element’s height as a property on it', () => {
       { contentRect: { height: 340.2 } },
     ]);
     expect(measured(rail)).toBe('340px');
+  });
+
+  it('is kept back while it is resized where it is asked to be, and written once at the end', () => {
+    const drawn = document.createElement('div');
+    const plain = document.createElement('div');
+    heightProperty('--rail-height', () => true)(drawn);
+    const tellDrawn = report;
+    heightProperty('--rail-height')(plain);
+    const tellPlain = report;
+    const letGo = holdLayouts();
+    tellDrawn?.([{ contentRect: { height: 300 } }]);
+    tellPlain?.([{ contentRect: { height: 300 } }]);
+    expect(measured(drawn)).toBe('');
+    // The control: one that keeps nothing back follows every step.
+    expect(measured(plain)).toBe('300px');
+    letGo();
+    expect(measured(drawn)).toBe('300px');
   });
 
   it('stops watching when the element goes', () => {

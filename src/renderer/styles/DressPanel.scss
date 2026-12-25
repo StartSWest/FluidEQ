@@ -604,6 +604,23 @@ $dress-foot: calc(
   width: min(100%, 560px);
 }
 
+// A DSP skin's photos (`SkinReel`), each whole at its own shape: the figure is
+// as wide as the height left over it, its bar and its caption allows, and the
+// photo fills its frame. Kept inside a box of another shape, the photo beside
+// it on the sheet showed at the edge.
+.dress-preview__figure--photos {
+  width: min(100%, 1100px, calc((100vh - #{$title-bar-height} - 210px) * 1.29));
+
+  .look-picture {
+    max-height: none;
+    border-radius: 0;
+  }
+
+  .look-picture img {
+    object-fit: cover;
+  }
+}
+
 @keyframes dress-rise {
   from {
     opacity: 0;

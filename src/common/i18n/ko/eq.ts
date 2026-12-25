@@ -109,7 +109,6 @@ const eq = {
   'graph.switch.legend': '범례',
   'graph.switch.wave': '파형',
   'graph.switch.grid': '그리드',
-  'graph.switch.meter': '레벨 미터',
   'graph.frequencyRange': '주파수 범위',
   'graph.frequencyRange.extendedHint':
     '확장, 10Hz~20kHz: 가청 범위보다 한 옥타브 아래까지, 로우 컷과 럼블이 보입니다',
@@ -127,7 +126,6 @@ const eq = {
   'graph.analyserSlopeLookHint':
     '기울일 수 있는 스펙트럼은 분석 스타일과 장면만 그립니다',
   'graph.item.grid': '그리드',
-  'graph.item.meter': '레벨 미터',
   'graph.waveHeight': '파형 높이',
   'graph.waveHeightHint':
     '파형을 그리는 높이입니다. 낮은 잔물결부터 그래프 전체 높이까지',

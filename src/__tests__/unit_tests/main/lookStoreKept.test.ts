@@ -106,7 +106,11 @@ const ask = async (
       media: askServer,
       fetchImpl: askServer,
     }),
-    pages: { list: async () => [], read: async () => null },
+    pages: {
+      list: async () => [],
+      whole: async () => 'none',
+      read: async () => null,
+    },
     everybodys: { id: () => undefined, looks: async () => [] },
     onIdentityChange: () => () => undefined,
     worn: {

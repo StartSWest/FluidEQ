@@ -1,0 +1,145 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'color' as *;
+@use 'constant' as *;
+@use 'motion' as *;
+@use 'spacing' as *;
+@use 'theme' as *;
+
+// A DSP SKIN'S FILTERS, PHOTO BY PHOTO (`store/SkinReel.tsx`): the photo, a
+// line along its foot that fills until the next one comes, and under it the
+// filter's name with the two arrows. The box is the photo's own shape from
+// the first frame, so nothing moves as they change.
+
+.skin-reel {
+  display: grid;
+  gap: $spacing-s;
+  min-width: 0;
+  pointer-events: auto;
+}
+
+.skin-reel__frame {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid $card-edge;
+  border-radius: $radius-l;
+}
+
+@keyframes skin-reel-in {
+  from {
+    opacity: 0;
+  }
+}
+
+// The photo in front dissolves over the one before it, from the moment its
+// sheet is here; no waiting ground of its own over a photo already shown.
+.look-picture.skin-reel__photo {
+  background: none;
+
+  img {
+    animation: skin-reel-in 420ms ease both;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+
+    :root[data-motion='reduced'] & {
+      animation: none;
+    }
+  }
+
+  .look-picture__wait {
+    display: none;
+  }
+}
+
+.skin-reel__track {
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: color-mix(in srgb, #{$black} 45%, transparent);
+}
+
+@keyframes skin-reel-wait {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.skin-reel__wait {
+  position: absolute;
+  inset: 0;
+  background: $active;
+  transform-origin: left center;
+  animation: skin-reel-wait 3.2s linear both;
+
+  .skin-reel--card & {
+    animation-duration: 1.3s;
+  }
+
+  .skin-reel.is-held &,
+  :root[data-window-hidden] & {
+    animation-play-state: paused;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    display: none;
+  }
+
+  :root[data-motion='reduced'] & {
+    display: none;
+  }
+}
+
+.skin-reel__bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.skin-reel__name {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  color: $text-primary;
+  font-size: $text-title;
+  font-weight: $weight-bold;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.skin-reel__count {
+  color: $text-muted;
+  font-size: $text-small;
+  font-variant-numeric: tabular-nums;
+}
+
+// In a skin's card: the photos over the card's own picture, the filter named
+// at the corner.
+.skin-reel--card {
+  position: absolute;
+  inset: 0;
+  display: block;
+  pointer-events: none;
+}
+
+.skin-reel__tag {
+  position: absolute;
+  bottom: 9px;
+  left: 6px;
+  max-width: calc(100% - 12px);
+  padding: 1px 8px;
+  overflow: hidden;
+  border-radius: $radius-pill;
+  color: $white;
+  font-size: $text-micro;
+  font-weight: $weight-semibold;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: color-mix(in srgb, #{$black} 66%, transparent);
+}

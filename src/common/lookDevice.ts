@@ -5,6 +5,19 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 /**
+ * What came of bringing all the pages a look draws: every one is here, the
+ * server hands none out, or some could not come.
+ */
+export type TLookDrawings = 'whole' | 'none' | 'part';
+
+/** How many of a look's files are on this computer. */
+export interface ILookDrawingsStep {
+  id: string;
+  done: number;
+  all: number;
+}
+
+/**
  * A page of a theme as a device of its own (`renderer/device/`), as it is
  * read from this computer: a script, and the pictures it draws with.
  */

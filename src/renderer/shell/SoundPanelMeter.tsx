@@ -6,7 +6,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import { useWornDevice } from '../device/wornDevices';
 import StereoFieldMeter from '../graph/meter/StereoFieldMeter';
-import { useGraphMeterHidden } from '../utils/graphStyle';
 import { OUTPUT_PIECE } from './windowPlaces';
 
 /**
@@ -20,8 +19,7 @@ import { OUTPUT_PIECE } from './windowPlaces';
  */
 const SoundPanelMeter = ({ isPaneShown }: { isPaneShown: boolean }) => {
   const own = useWornDevice('theme', OUTPUT_PIECE);
-  const isHidden = useGraphMeterHidden();
-  if (own !== undefined || isHidden) {
+  if (own !== undefined) {
     return null;
   }
   return (

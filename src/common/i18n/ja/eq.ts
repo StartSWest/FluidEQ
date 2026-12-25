@@ -128,7 +128,6 @@ const eq: Partial<Dictionary> = {
   'graph.switch.legend': '凡例',
   'graph.switch.wave': '波形',
   'graph.switch.grid': 'グリッド',
-  'graph.switch.meter': 'レベルメーター',
   'graph.frequencyRange': '周波数範囲',
   'graph.frequencyRange.extendedHint':
     '拡張、10 Hz〜20 kHz：可聴域より1オクターブ下まで。ローカットと低域ノイズが見えます',
@@ -146,7 +145,6 @@ const eq: Partial<Dictionary> = {
   'graph.analyserSlopeLookHint':
     '傾けられるスペクトルを描くのは解析の表示とシーンだけです',
   'graph.item.grid': 'グリッド',
-  'graph.item.meter': 'レベルメーター',
   'graph.waveHeight': '波形の高さ',
   'graph.waveHeightHint':
     '波形をほぼ平らな状態からグラフ全体の高さまで調整します',

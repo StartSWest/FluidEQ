@@ -641,7 +641,6 @@ const help: Record<keyof typeof en, string> = {
     'Quanto spettro copre il grafico: 10 Hz–20 kHz all’inizio, 20 Hz–20 kHz, 10 Hz–30 kHz, o 20 Hz–16 kHz, dove le registrazioni hanno suono. Senza griglia copre 20 Hz–16 kHz.',
   'help.graph.slope':
     'Inclina l’analizzatore, e lo spettro che sente ogni scena, fino a 6 dB per ottava, così la musica, che cala verso gli alti, appare più piatta. Spento di base; gli stili standard che non disegnano l’analizzatore lo ignorano.',
-  'help.graph.meter': 'Il misuratore di uscita nella colonna di sinistra.',
   'help.graph.drawing':
     'Frequenza dei fotogrammi e Qualità, separate per gli stili standard e le scene.',
   'help.graph.sampleScene': 'Aurora',

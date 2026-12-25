@@ -22,7 +22,7 @@ import type {
   TDeviceReader,
 } from './deviceDesk';
 import type { TranslationKey } from '../../common/i18n/en';
-import type { IDevicePlace } from './devicePiece';
+import type { IDevicePlace, IDevicePlan } from './devicePiece';
 import type { TTrackRun } from '../widgets/dialGesture';
 import type { IDialSweep } from '../widgets/dialSweep';
 import KnobRing from './KnobRing';
@@ -65,6 +65,13 @@ export const useDevicePlace = (id: string): IDevicePlace | undefined => {
   const desk = useDeviceDesk();
   usePlaces(desk);
   return desk?.placeOf(id);
+};
+
+/** What the device says of itself at the size it is drawn to. */
+export const useDevicePlan = (): IDevicePlan | undefined => {
+  const desk = useDeviceDesk();
+  usePlaces(desk);
+  return desk?.plan;
 };
 
 /** Tells the device a control's value and words, for as long as it is there. */

@@ -34,8 +34,8 @@ import { useFluidEqContext } from './utils/FluidEqContext';
 import { useTranslation } from './utils/I18nContext';
 import { useCurrentEngine } from './utils/audioEngineContext';
 import { useEnginePreamp, useEnginePreampReader } from './utils/enginePreamp';
-import { toggleGraphMeter, useGraphMeterHidden } from './utils/graphStyle';
 import GraphViewSwitch from './components/GraphViewSwitch';
+import MeterDevice from './components/MeterDevice';
 import MeterSection from './components/MeterSection';
 import OutputLevelMeter from './graph/OutputLevelMeter';
 import Spinner from './icons/Spinner';
@@ -86,10 +86,11 @@ const SideBar = ({
   const livePreamp = useEnginePreamp();
   const automaticPreamp = livePreamp?.enabled ? livePreamp.gainDb : 0;
   const displayedPreamp = isFluid && isAutoPreAmpOn ? automaticPreamp : preAmp;
-  const isMeterHidden = useGraphMeterHidden();
   // A theme's own column, whole: its knob, its key and its meter are part of
   // it, so it is worn only while they are (`store/wornDrawings.ts`).
   const piece = useWornDevice('column', FRONT_COLUMN);
+  // The meter alone, as the look it was chosen from draws it in its column.
+  const meter = useWornDevice('meter', FRONT_COLUMN);
 
   const setGain = useCallback(
     async (newValue: number) => {
@@ -243,34 +244,21 @@ const SideBar = ({
               that switch raises: the graph says what the sound is shaped
               like, this says how loud it actually is. The heading carries
               the louder channel's held peak; the well holds the same
-              component as the plot's gutter meter. Gone entirely while the
-              meter is switched off in the graph's own menu: an empty well
-              with a heading over it is a broken instrument, not a hidden
-              one. */}
-          {/* Hidden from the graph's View menu, and brought back from here
-              as well: with the graph switched off that menu is not on screen
-              at all, and a hidden meter had no way back from the place it
-              had stood (Ivan, 2026-09-26: "where are my meters"). One quiet
-              button rather than the empty well. */}
-          {isMeterHidden && (
-            <>
-              <div className="side-bar__rule" />
-              <button
-                type="button"
-                className="button small subtle side-bar__meter-show"
-                onClick={toggleGraphMeter}
-              >
-                {t('graph.show', { item: t('graph.item.meter') })}
-              </button>
-            </>
-          )}
-          {!isMeterHidden && (
-            <>
-              <div className="side-bar__rule" />
-              <MeterSection>
-                {(onReading) => <OutputLevelMeter onReading={onReading} />}
-              </MeterSection>
-            </>
+              component as the plot's gutter meter. Always there: it had a
+              switch in the graph's View menu until 2026-12-25 (Ivan: "we
+              don't need a toggle any more"). */}
+          <div className="side-bar__rule" />
+          {meter ? (
+            // With its own figures in it, so without FluidEQ's heading.
+            <section className="side-bar__meter">
+              <div className="side-bar__well" aria-busy={meter === COMING}>
+                {meter !== COMING && <MeterDevice piece={meter} />}
+              </div>
+            </section>
+          ) : (
+            <MeterSection>
+              {(onReading) => <OutputLevelMeter onReading={onReading} />}
+            </MeterSection>
           )}
         </>
       )}

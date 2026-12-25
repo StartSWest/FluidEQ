@@ -192,6 +192,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
   margin: 0;
   padding: 0;
   list-style: none;
+
+  // The parts of one row as tall as each other, linked or not.
+  > li {
+    display: grid;
+  }
 }
 
 .look-brings__part {
@@ -215,6 +220,66 @@ SPDX-License-Identifier: GPL-3.0-or-later
     height: 20px;
     color: $secondary-default;
   }
+}
+
+// How much of a look has come, beside the words that say it is coming: its
+// place is as wide as the last of them.
+.look-page__part {
+  display: inline-block;
+  min-width: 5ch;
+  margin-inline-start: 6px;
+  color: $text-primary;
+  font-variant-numeric: tabular-nums;
+}
+
+// A part sold by itself too, or the theme a piece comes from: its picture and
+// the way to its page.
+.look-brings__part--link {
+  width: 100%;
+  padding: 6px 10px 6px 6px;
+  border: 1px solid transparent;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color $motion-fast ease;
+
+  &:hover {
+    border-color: color-mix(in srgb, $secondary-default 55%, transparent);
+  }
+
+  &:focus-visible {
+    @include focus-outline(-2px);
+  }
+
+  .look-brings__go {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: $text-muted;
+    stroke-linecap: round;
+    stroke-width: 1.8;
+  }
+}
+
+.look-brings__thumb {
+  position: relative;
+  flex: none;
+  width: 52px;
+  height: 34px;
+  overflow: hidden;
+  border-radius: $radius-s;
+}
+
+// A knob, a meter and a graph's lines stand whole; a wave is a long strip.
+.look-brings__thumb--knob img,
+.look-brings__thumb--meter img,
+.look-brings__thumb--wave img {
+  object-fit: contain;
+}
+
+.look-brings__name {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 // The price and what to do about it, right under what it is.

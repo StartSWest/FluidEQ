@@ -26,6 +26,17 @@ export interface IDeviceFit {
   size: (room: IDeviceRoom) => Readonly<Record<string, number>>;
   /** How wide the drawing is shown, in CSS pixels. */
   width: (room: IDeviceRoom, plan: IDevicePlan) => number;
+  /**
+   * What the drawing made for one room is scaled by to stand in another while
+   * the room is being resized (`layoutHold.ts`), across and down. None for a
+   * piece that is drawn again at every step: the ones on the window's own
+   * frame, which no divider moves.
+   */
+  stretch?: (
+    room: IDeviceRoom,
+    drawnFor: IDeviceRoom,
+    plan: IDevicePlan,
+  ) => readonly [number, number];
 }
 
 /** From this much room on, the drawing for a large window is used. */
@@ -43,6 +54,11 @@ export const pageFit: IDeviceFit = {
     return Math.floor(
       width * Math.min(room.width / width, room.height / height),
     );
+  },
+  // Its own proportions, as it is shown.
+  stretch: (room, drawnFor, plan) => {
+    const by = pageFit.width(room, plan) / pageFit.width(drawnFor, plan);
+    return [by, by];
   },
 };
 
@@ -84,6 +100,12 @@ export const bankFit = (bands: number): IDeviceFit => ({
     bands,
   }),
   width: (_room, plan) => plan.width,
+  // A row longer than its room is scrolled: it grows with the room and is
+  // never squeezed into it.
+  stretch: (room, drawnFor) => [
+    room.width / drawnFor.width,
+    room.height / drawnFor.height,
+  ],
 });
 
 /**

@@ -12,16 +12,18 @@ import {
   type TLookBuyFailure,
   type TLookFetchFailure,
 } from '../../common/lookStore';
+import type { TSkinPage } from '../../common/skinPhotos';
 import { useTranslation } from '../utils/I18nContext';
 import { chooseGraphLook } from '../utils/graphStyle';
 import { useDrawnStyles } from '../utils/drawnStyles';
 import { storeLookId, useStoreGraphLooks } from '../utils/storeGraphLooks';
+import { dressWhole, useDressing } from './lookDrawings';
 import { bringLook, useLookFetch } from './lookFetch';
 import { refreshLookStore, useLookStore } from './lookStoreState';
 import { useLookWorn, useWornControls } from './lookWorn';
 import { takeOffPiece } from './takeOffPiece';
 import { wearInstrument } from './wornInstruments';
-import { announceWorn } from './wornArrival';
+import { announceWorn, isSeenFromStore } from './wornArrival';
 import { wearRackSkin, wearWindowTheme, wornWindowTheme } from './wornLooks';
 
 /**
@@ -42,6 +44,11 @@ export type TLookWear =
       fetching: boolean;
       failure?: TLookFetchFailure;
       bring: () => void;
+      /**
+       * It was pressed, its file is here, and what it draws with is coming: it
+       * goes on by itself once all of it is (`lookDrawings.ts`). From 0 to 1.
+       */
+      dressing?: number;
     }
   /**
    * Worn now. A theme or a graph style is changed for another, never taken
@@ -50,8 +57,11 @@ export type TLookWear =
   | { state: 'worn'; takeOff?: () => void }
   | {
       state: 'ready';
-      /** Puts it on, then opens the page it is seen on (the look's page). */
-      wear: () => void;
+      /**
+       * Puts it on, then opens the page it is seen on (the look's page): a
+       * DSP skin's, the filter whose photo was looked at.
+       */
+      wear: (photo?: TSkinPage) => void;
       /**
        * Puts it on and stays: a card on a shelf (Ivan, 2026-12-16: "wear it
        * button should wear it right there instead of opening the details"),
@@ -59,6 +69,8 @@ export type TLookWear =
        */
       wearHere: () => void;
     };
+
+type TReadyWear = Extract<TLookWear, { state: 'ready' }>;
 
 export const useLookWear = (look: ILookListing): TLookWear => {
   const { locale } = useTranslation();
@@ -70,6 +82,7 @@ export const useLookWear = (look: ILookListing): TLookWear => {
   const graphId = storeLookId(look.id);
   const here = packs.some((pack) => pack.id === look.id);
   const fetch = useLookFetch(look.id);
+  const dressing = useDressing(look.id);
   // A graph style on a form this app does not draw is a newer FluidEQ's too.
   const graphTooNew =
     look.kind === 'graph' &&
@@ -118,34 +131,73 @@ export const useLookWear = (look: ILookListing): TLookWear => {
       wearRackSkin(look.id);
     }
   };
+  // The window stays as it is until all of the look is on this computer.
+  const dress = (then?: () => void) => {
+    dressWhole(
+      packs.find((pack) => pack.id === look.id),
+      () => {
+        putOn();
+        then?.();
+      },
+    );
+  };
+  if (dressing) {
+    return {
+      state: 'downloading',
+      fetching: !dressing.hasFailed,
+      ...(dressing.hasFailed ? { failure: 'failed' } : {}),
+      bring: () => dress(),
+      dressing: dressing.part,
+    };
+  }
   return {
     state: 'ready',
-    wear: () => {
-      putOn();
+    wear: (photo) =>
       // Then the page where it is seen, with the way back (`wornArrival.ts`).
-      announceWorn(look, lookPackName(look.names, locale));
-    },
-    wearHere: putOn,
+      dress(() => announceWorn(look, lookPackName(look.names, locale), photo)),
+    wearHere: () => dress(),
   };
 };
 
 /**
- * A card's Wear pressed before its file was here: the file is asked for, and
- * the look is put on where it stands the moment it arrives, so one press
- * does it. One at a time.
+ * A shelf card's Wear: a look the Store shows once it is on stays there, any
+ * other opens the page it is seen on, as its own page's Wear does
+ * (`isSeenFromStore`).
  */
-let wearOnArrival: string | undefined;
+export const wearFromCard = (
+  look: ILookListing,
+  ready: TReadyWear,
+  photo?: TSkinPage,
+) => {
+  if (isSeenFromStore(look.kind)) {
+    ready.wearHere();
+  } else {
+    ready.wear(photo);
+  }
+};
 
-export const wearWhenHere = (id: string) => {
-  wearOnArrival = id;
+/**
+ * A card's Wear pressed before its file was here: the file is asked for, and
+ * the look is put on the moment it arrives, where it stands unless the card
+ * says otherwise, so one press does it. One at a time.
+ */
+let wearOnArrival:
+  { id: string; putOn: (ready: TReadyWear) => void } | undefined;
+
+export const wearWhenHere = (
+  id: string,
+  putOn: (ready: TReadyWear) => void = (ready) => ready.wearHere(),
+) => {
+  wearOnArrival = { id, putOn };
 };
 
 export const useWearOnArrival = (look: ILookListing, wear: TLookWear) => {
   const ready = wear.state === 'ready' ? wear : undefined;
   useEffect(() => {
-    if (ready && wearOnArrival === look.id) {
+    if (ready && wearOnArrival?.id === look.id) {
+      const { putOn } = wearOnArrival;
       wearOnArrival = undefined;
-      ready.wearHere();
+      putOn(ready);
     }
   }, [look.id, ready]);
 };

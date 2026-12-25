@@ -634,7 +634,6 @@ const help: Record<keyof typeof en, string> = {
     'Quanto do espectro o gráfico abrange: 10 Hz–20 kHz de início, 20 Hz–20 kHz, 10 Hz–30 kHz, ou 20 Hz–16 kHz, onde as gravações têm som. Sem a grade, abrange 20 Hz–16 kHz.',
   'help.graph.slope':
     'Inclina o analisador, e o espectro que cada cena ouve, em até 6 dB por oitava, para que a música, que cai rumo aos agudos, pareça mais plana. Desligado por padrão; os estilos padrão que não desenham o analisador o ignoram.',
-  'help.graph.meter': 'O medidor de saída no painel da esquerda.',
   'help.graph.drawing':
     'Taxa de quadros e Qualidade, guardadas separadamente para os estilos padrão e as cenas.',
   'help.graph.sampleScene': 'Aurora',

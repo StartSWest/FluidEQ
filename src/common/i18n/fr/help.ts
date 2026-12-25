@@ -644,7 +644,6 @@ const help: Record<keyof typeof en, string> = {
     'La part du spectre que couvre le graphique : 10 Hz–20 kHz au départ, 20 Hz–20 kHz, 10 Hz–30 kHz, ou 20 Hz–16 kHz, là où les enregistrements ont du son. Sans grille, il couvre 20 Hz–16 kHz.',
   'help.graph.slope':
     'Incline l’analyseur, et le spectre qu’entend chaque scène, jusqu’à 6 dB par octave, pour que la musique, qui baisse vers les aigus, paraisse plus plate. Désactivé par défaut ; les styles standard qui ne dessinent pas l’analyseur l’ignorent.',
-  'help.graph.meter': 'L’indicateur de sortie dans la colonne de gauche.',
   'help.graph.drawing':
     'Cadence et Qualité, gardées à part pour les styles standard et les scènes.',
   'help.graph.sampleScene': 'Aurore',

@@ -124,7 +124,6 @@ const eq = {
   'graph.switch.legend': 'Legend',
   'graph.switch.wave': 'Wave',
   'graph.switch.grid': 'Grid',
-  'graph.switch.meter': 'Level meter',
   'graph.frequencyRange': 'Frequency range',
   'graph.frequencyRange.extendedHint':
     'Extended, 10 Hz to 20 kHz: an octave below hearing, where the low cut and rumble show',
@@ -144,7 +143,6 @@ const eq = {
   'graph.analyserSlopeLookHint':
     'Only the Analysis looks and the scenes draw a spectrum this can tip',
   'graph.item.grid': 'grid',
-  'graph.item.meter': 'level meter',
   'graph.waveHeight': 'Wave height',
   'graph.waveHeightHint':
     'How tall the wave is drawn, from a low ripple to the full plot height',

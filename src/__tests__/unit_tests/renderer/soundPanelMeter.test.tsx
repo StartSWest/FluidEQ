@@ -11,14 +11,10 @@ import SoundPanelMeter from 'renderer/shell/SoundPanelMeter';
 import { compileStylesheet, styleRules } from '../../utils/stylesheetRules';
 
 let mockPiece: unknown;
-let mockIsHidden = false;
 
 jest.mock('renderer/device/wornDevices', () => ({
   useWornDevice: (slot: string, piece: string) =>
     slot === 'theme' && piece === 'window-output' ? mockPiece : undefined,
-}));
-jest.mock('renderer/utils/graphStyle', () => ({
-  useGraphMeterHidden: () => mockIsHidden,
 }));
 jest.mock('renderer/graph/meter/StereoFieldMeter', () => ({
   __esModule: true,
@@ -33,7 +29,6 @@ const meters = (isPaneShown = true) =>
 describe('the meter under the sound panel’s cards', () => {
   beforeEach(() => {
     mockPiece = undefined;
-    mockIsHidden = false;
   });
 
   it('is there with no drawing of a theme’s, and only then', () => {
@@ -44,10 +39,8 @@ describe('the meter under the sound panel’s cards', () => {
     expect(meters()).toBe(0);
   });
 
-  it('does nothing while the panel is folded, nor with the meters hidden', () => {
+  it('does nothing while the panel is folded', () => {
     expect(meters(false)).toBe(0);
-    mockIsHidden = true;
-    expect(meters()).toBe(0);
   });
 
   it('takes the room the cards leave, and never makes them scroll', () => {

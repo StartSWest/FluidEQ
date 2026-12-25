@@ -21,6 +21,7 @@ import {
   GRAPH_FREQUENCY_SPANS,
   type TGraphFrequencyRange,
 } from './graphFrequencyRanges';
+import ViewMenuKeys from './ViewMenuKeys';
 
 /** What each range is for, said on the option itself. */
 const RANGE_HINT: Record<TGraphFrequencyRange, TranslationKey> = {
@@ -44,6 +45,10 @@ const spanLabel = (range: TGraphFrequencyRange) => {
 interface IChoiceRowProps {
   icon: ReactNode;
   name: string;
+  /** The keys that step it from the keyboard, beside its name. */
+  keys?: readonly string[];
+  /** The choice made, in words, where the choices are pictures. */
+  value?: string;
   /** Why the row does nothing now, on the row, while it does nothing. */
   disabledReason?: string;
   children: ReactNode;
@@ -53,6 +58,8 @@ interface IChoiceRowProps {
 export const ChoiceRow = ({
   icon,
   name,
+  keys,
+  value,
   disabledReason,
   children,
 }: IChoiceRowProps) => (
@@ -65,7 +72,13 @@ export const ChoiceRow = ({
     <svg className="graph-view-menu__icon" viewBox="0 0 16 16" aria-hidden>
       {icon}
     </svg>
-    <span>{name}</span>
+    <span>
+      {name}
+      {value !== undefined && (
+        <span className="graph-view-menu__chosen">{value}</span>
+      )}
+      <ViewMenuKeys keys={keys} />
+    </span>
     <span
       className="segmented graph-view-menu__choice"
       role="radiogroup"

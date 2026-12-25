@@ -648,7 +648,6 @@ const help: Record<keyof typeof en, string> = {
     'Wie viel vom Spektrum der Graph zeigt: anfangs 10 Hz–20 kHz, 20 Hz–20 kHz, 10 Hz–30 kHz oder 20 Hz–16 kHz, wo Aufnahmen Klang haben. Ohne Raster zeigt er 20 Hz–16 kHz.',
   'help.graph.slope':
     'Neigt den Analyzer und das Spektrum, das jede Szene hört, um bis zu 6 dB pro Oktave, damit Musik, die zu den Höhen hin abfällt, flacher wirkt. Standardmäßig aus; Standardstile, die den Analyzer nicht zeichnen, ignorieren sie.',
-  'help.graph.meter': 'Die Ausgangsanzeige in der linken Leiste.',
   'help.graph.drawing':
     'Bildrate und Qualität, getrennt für Standardstile und Szenen.',
   'help.graph.sampleScene': 'Aurora',

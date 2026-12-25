@@ -54,7 +54,6 @@ export const SETTING_STEMS: readonly string[] = [
   // The curves' names in the graph's corner, per view.
   'fluideq.graphLegendHidden',
   'fluideq.graphMenuFold',
-  'fluideq.graphMeterHidden',
   'fluideq.graphOverlayBlur',
   'fluideq.graphOverlayOpacity',
   'fluideq.graphQuietEq',

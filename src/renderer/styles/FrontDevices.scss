@@ -6,6 +6,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 @use 'constant' as *;
 @use 'framePanes' as *;
+@use 'theme' as *;
 
 /*
  * The left column and the title bar's wave where a theme draws them whole
@@ -31,6 +32,33 @@ $shell: '#{$framed} .app-workspace:not(.is-app-full)';
   display: grid;
   // Lower than the drawing's lowest, it is shown whole and in the middle.
   place-content: start center;
+}
+
+// *** The meter alone, in FluidEQ's own column *******************************
+
+// The theme's column seen through a window as large as its meter
+// (`MeterDevice.tsx`): the drawing stands so that the meter is in the middle
+// of the well, and all round the meter is cut away.
+.side-bar__meter-device {
+  position: absolute;
+  inset: 0;
+
+  .device-board {
+    position: absolute;
+    top: calc(
+      50% - (var(--meter-y, 0) + var(--meter-h, 0) / 2) * var(--hand-unit, 0px)
+    );
+    left: calc(
+      50% - (var(--meter-x, 0) + var(--meter-w, 0) / 2) * var(--hand-unit, 0px)
+    );
+    max-width: none;
+    clip-path: inset(
+      calc(var(--meter-y, 0) * var(--hand-unit, 0px))
+        calc(var(--meter-right, 0) * var(--hand-unit, 0px))
+        calc(var(--meter-foot, 0) * var(--hand-unit, 0px))
+        calc(var(--meter-x, 0) * var(--hand-unit, 0px)) round $radius-s
+    );
+  }
 }
 
 @media (min-width: ($bp-two-column + 1px)) {

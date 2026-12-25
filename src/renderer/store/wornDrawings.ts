@@ -46,10 +46,21 @@ const columnPack = (): ILookPack | undefined => {
     : undefined;
 };
 
+/**
+ * A meter bought alone, or left by a theme one of whose other pieces was
+ * changed: the look's own drawing of its column, seen through the meter's
+ * place (`device/meterWindow.ts`).
+ */
+const meterPack = () => {
+  const pack = ownedLookPack(wornInstrumentId('meter'));
+  return columnPack() ? undefined : pack?.meter && pack;
+};
+
 const settle = () => {
   wearDevicesOf('sliders', slidersPack());
   wearDevicesOf('wave', wavePack());
   wearDevicesOf('column', columnPack());
+  wearDevicesOf('meter', meterPack());
 };
 
 watchSliderHandle(settle);

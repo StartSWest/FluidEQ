@@ -130,7 +130,6 @@ const eq: Partial<Dictionary> = {
   'graph.switch.legend': 'Legende',
   'graph.switch.wave': 'Welle',
   'graph.switch.grid': 'Raster',
-  'graph.switch.meter': 'Pegelanzeige',
   'graph.frequencyRange': 'Frequenzbereich',
   'graph.frequencyRange.extendedHint':
     'Erweitert, 10 Hz bis 20 kHz: eine Oktave unter der Hörgrenze, wo Tiefenfilter und Rumpeln sichtbar sind',
@@ -150,7 +149,6 @@ const eq: Partial<Dictionary> = {
   'graph.analyserSlopeLookHint':
     'Nur die Analyse-Darstellungen und die Szenen zeichnen ein Spektrum, das sich neigen lässt',
   'graph.item.grid': 'Raster',
-  'graph.item.meter': 'Pegelanzeige',
   'graph.waveHeight': 'Wellenhöhe',
   'graph.waveHeightHint':
     'Die Welle von einer flachen Bewegung bis zur vollen Diagrammhöhe zeichnen',

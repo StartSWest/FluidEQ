@@ -590,7 +590,6 @@ const help: Record<keyof typeof en, string> = {
     '图表涵盖的频谱范围：起初为 10 Hz–20 kHz，另有 20 Hz–20 kHz、10 Hz–30 kHz，或录音中有声音的 20 Hz–16 kHz。关闭网格时为 20 Hz–16 kHz。',
   'help.graph.slope':
     '把分析仪以及每个场景听到的频谱倾斜最多每倍频程 6 dB，让向高频衰减的音乐看起来更平。默认关闭；不绘制分析仪的标准样式会忽略它。',
-  'help.graph.meter': '左侧栏里的输出电平表。',
   'help.graph.drawing': '帧率和画质，标准样式与场景分开保存。',
   'help.graph.sampleScene': '极光',
   'help.graph.sampleScenePrevious': '绽放',

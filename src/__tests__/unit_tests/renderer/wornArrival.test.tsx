@@ -9,7 +9,13 @@
  */
 
 import '@testing-library/jest-dom';
-import { act, cleanup, render, screen } from '@testing-library/react';
+import {
+  act,
+  cleanup,
+  render,
+  renderHook,
+  screen,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {
   announceWorn,
@@ -18,6 +24,12 @@ import {
   wearPageOf,
 } from 'renderer/store/wornArrival';
 import WornArrivalNotice from 'renderer/store/WornArrivalNotice';
+import { setEqLayerTab, useEqLayerTab } from 'renderer/eq/eqLayerTab';
+import {
+  setGraphCardTab,
+  useGraphCardStanding,
+  useGraphCardTab,
+} from 'renderer/graph/graphCardTab';
 
 const mockRequestLook = jest.fn();
 const mockPlace = jest.fn();
@@ -51,12 +63,12 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('the page a worn look is seen on', () => {
-  it('a theme, a graph style and sliders the EQ; a DSP skin and knobs the DSP; a wave and a meter none', () => {
+  it('a theme, a graph style and sliders the EQ; a DSP skin the DSP; knobs, a wave and a meter none', () => {
     expect(wearPageOf('theme')).toBe('eq');
     expect(wearPageOf('graph')).toBe('eq');
     expect(wearPageOf('slider')).toBe('eq');
     expect(wearPageOf('rack')).toBe('dsp');
-    expect(wearPageOf('knob')).toBe('dsp');
+    expect(wearPageOf('knob')).toBeUndefined();
     expect(wearPageOf('wave')).toBeUndefined();
     expect(wearPageOf('meter')).toBeUndefined();
   });
@@ -69,6 +81,44 @@ describe('the page a worn look is seen on', () => {
     act(() => announceWorn({ id: 'cathedral', kind: 'theme' }, 'Cathedral'));
     stop();
     expect(asked).toEqual(['dsp', 'eq']);
+  });
+
+  it('sliders open the EQ page on the tab they are on; a theme leaves the tab as it was', () => {
+    const { result } = renderHook(() => useEqLayerTab());
+    act(() => setEqLayerTab('tone'));
+    act(() => announceWorn({ id: 'cathedral', kind: 'theme' }, 'Cathedral'));
+    expect(result.current).toBe('tone');
+    act(() => announceWorn({ id: 'slider-arcade', kind: 'slider' }, 'Arcade'));
+    expect(result.current).toBe('bands');
+  });
+});
+
+describe("with the graph's card open under the Store", () => {
+  /** The card as it stands under the Store, and the tab it is on. */
+  const openCard = () =>
+    renderHook(() => {
+      useGraphCardStanding('community');
+      return useGraphCardTab('community');
+    });
+
+  it('sliders and a graph style are shown on it, and no page is opened', () => {
+    const asked: string[] = [];
+    const stop = subscribeWearPageRequests((page) => asked.push(page));
+    act(() => setGraphCardTab('community', 'tone'));
+    const { result, unmount } = openCard();
+    act(() => announceWorn({ id: 'slider-arcade', kind: 'slider' }, 'Arcade'));
+    expect(result.current).toBe('bands');
+    act(() => announceWorn({ id: 'neon-graph', kind: 'graph' }, 'Neon'));
+    expect(result.current).toBe('graph');
+    expect(asked).toEqual([]);
+    // A DSP skin is not on that card.
+    act(() => announceWorn({ id: 'walnut-valves', kind: 'rack' }, 'Walnut'));
+    expect(asked).toEqual(['dsp']);
+    // With the card gone, the EQ page is where they are.
+    unmount();
+    act(() => announceWorn({ id: 'slider-arcade', kind: 'slider' }, 'Arcade'));
+    expect(asked).toEqual(['dsp', 'eq']);
+    stop();
   });
 });
 

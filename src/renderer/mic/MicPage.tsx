@@ -44,6 +44,7 @@ import {
   MIC_RAIL_PINNED_KEY,
   MIC_RAIL_WIDTH_KEY,
 } from './micRail';
+import { useMicOpenStage } from './micOpenStage';
 import MicStage from './MicStage';
 import MicStageRail, { micStageOn, TMicStage } from './MicStageRail';
 import MicDelayReadout from './MicDelayReadout';
@@ -104,7 +105,7 @@ const MicPage = () => {
   const isWindowShown = useWindowShown();
   const own = useMicOwnEffects(sound.mic);
   const { mic, microphones, entry } = sound;
-  const [stage, setStage] = useState<TMicStage>('lowCut');
+  const [stage, setStage] = useMicOpenStage();
   const [setup, setSetup] = useState<TSetup>('idle');
   const railWidth = useRailWidth(MIC_RAIL_WIDTH_KEY, MIC_RAIL_INITIAL_WIDTH);
   const [isRailPinned, setRailPinned] = useRailPinned(MIC_RAIL_PINNED_KEY);

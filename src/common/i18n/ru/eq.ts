@@ -126,7 +126,6 @@ const eq: Partial<Dictionary> = {
   'graph.switch.legend': 'Легенда',
   'graph.switch.wave': 'Волна',
   'graph.switch.grid': 'Сетка',
-  'graph.switch.meter': 'Индикатор уровня',
   'graph.frequencyRange': 'Диапазон частот',
   'graph.frequencyRange.extendedHint':
     'Расширенный, от 10 Гц до 20 кГц: на октаву ниже слышимого, где видны срез низов и гул',
@@ -146,7 +145,6 @@ const eq: Partial<Dictionary> = {
   'graph.analyserSlopeLookHint':
     'Наклонить можно только спектр, который рисуют оформления «Анализ» и сцены',
   'graph.item.grid': 'сетку',
-  'graph.item.meter': 'индикатор уровня',
   'graph.waveHeight': 'Высота волны',
   'graph.waveHeightHint':
     'Настройте волну от почти плоской до полной высоты графика',

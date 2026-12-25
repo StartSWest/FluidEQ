@@ -1,0 +1,111 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+// THE SOUND PANEL AND THE PAGE, MOVED AS TWO PICTURES (`slideSoundPane`): their
+// edges meet all the way, over the window's own ground, which stays the window
+// itself. Only `transform` and `opacity`, which the graphics card moves alone.
+// How far each goes is measured as it goes and written on the root; its ease is
+// the panel's own (`App.scss`).
+@mixin sound-pane-slide($ease) {
+  :root:active-view-transition-type(sound-pane) {
+    // Nothing of the window but these two is a picture.
+    view-transition-name: none;
+
+    .app-workspace > .center-workspace {
+      view-transition-name: sound-pane-page;
+    }
+
+    .app-workspace > .right-content > .right-content__panel {
+      view-transition-name: sound-pane-panel;
+    }
+
+    // The overlay the pictures stand in would take every press meanwhile.
+    &::view-transition {
+      pointer-events: none;
+    }
+
+    // Where each stands at the end; the pictures in them are what is moved.
+    &::view-transition-group(sound-pane-page),
+    &::view-transition-group(sound-pane-panel) {
+      animation: none;
+    }
+
+    &::view-transition-old(sound-pane-page),
+    &::view-transition-new(sound-pane-page),
+    &::view-transition-old(sound-pane-panel),
+    &::view-transition-new(sound-pane-panel) {
+      width: 100%;
+      height: 100%;
+      animation: none;
+      mix-blend-mode: normal;
+    }
+
+    // The page as it is drawn for its new width, from its first moment.
+    &::view-transition-old(sound-pane-page) {
+      display: none;
+    }
+
+    &::view-transition-new(sound-pane-page) {
+      transform-origin: 0 0;
+      animation: sound-pane-page-gives $ease both;
+    }
+  }
+
+  :root:active-view-transition-type(sound-pane-unfold) {
+    &::view-transition-old(sound-pane-panel) {
+      display: none;
+    }
+
+    &::view-transition-new(sound-pane-panel) {
+      animation: sound-pane-comes $ease both;
+    }
+  }
+
+  // Leaving, the panel as it was goes out; the rail it leaves comes in under
+  // the end of it.
+  :root:active-view-transition-type(sound-pane-fold) {
+    &::view-transition-old(sound-pane-panel) {
+      animation: sound-pane-goes $ease both;
+    }
+
+    &::view-transition-new(sound-pane-panel) {
+      animation: sound-pane-rail-shows $ease both;
+    }
+  }
+
+  @keyframes sound-pane-page-gives {
+    from {
+      transform: scaleX(var(--sound-pane-page-was, 1));
+    }
+  }
+
+  @keyframes sound-pane-comes {
+    from {
+      transform: translateX(var(--sound-pane-travel, 0));
+    }
+  }
+
+  @keyframes sound-pane-goes {
+    from {
+      transform: translateX(calc(-1 * var(--sound-pane-travel, 0px)));
+    }
+
+    60% {
+      opacity: 1;
+    }
+
+    to {
+      opacity: 0;
+    }
+  }
+
+  @keyframes sound-pane-rail-shows {
+    from,
+    60% {
+      opacity: 0;
+    }
+  }
+}

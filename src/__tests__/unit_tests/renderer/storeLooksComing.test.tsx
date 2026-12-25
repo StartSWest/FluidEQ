@@ -138,6 +138,7 @@ describe('a coming look in the Store', () => {
       <LookPage
         look={look('coming', { opensAt: NOW + 5 * DAY })}
         onBack={jest.fn()}
+        onOpen={jest.fn()}
       />,
     );
     const keys = document.querySelectorAll('.look-page__keys button');
@@ -151,6 +152,7 @@ describe('a coming look in the Store', () => {
       <LookPage
         look={look('coming', { owned: true, opensAt: NOW + 5 * DAY })}
         onBack={jest.fn()}
+        onOpen={jest.fn()}
       />,
     );
     expect(document.querySelectorAll('.look-page__keys button')).toHaveLength(

@@ -5,7 +5,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { ipcRenderer, type IpcRendererEvent } from 'electron';
-import type { ILookDevice } from '../common/lookDevice';
+import type {
+  ILookDevice,
+  ILookDrawingsStep,
+  TLookDrawings,
+} from '../common/lookDevice';
 import type { ILookPack } from '../common/lookPack';
 import type {
   ILookStore,
@@ -14,6 +18,17 @@ import type {
   TLookStoreOutcome,
 } from '../common/lookStore';
 import type { TWornLooks } from '../common/wornLooks';
+
+/** Told each time main says it, until let go. */
+const heard =
+  <T>(channel: string) =>
+  (listener: (value: T) => void): (() => void) => {
+    const handler = (_event: IpcRendererEvent, value: T) => listener(value);
+    ipcRenderer.on(channel, handler);
+    return () => {
+      ipcRenderer.removeListener(channel, handler);
+    };
+  };
 
 // The Store's looks (premium 0156): what is listed and owned, a buy, a picture.
 export const lookStoreBridge = {
@@ -38,6 +53,12 @@ export const lookStoreBridge = {
   /** The pages a theme brings a device of its own for (`renderer/device/`). */
   getLookDevices: (packId: string): Promise<string[]> =>
     ipcRenderer.invoke('look-store-devices', packId),
+  /** All a look draws with, brought here before it is put on (`lookDrawings.ts`). */
+  bringLookDevices: (packId: string): Promise<TLookDrawings> =>
+    ipcRenderer.invoke('look-store-whole', packId),
+  onLookDevicesStep: heard<ILookDrawingsStep>('look-store-step'),
+  /** A look being worn has to fetch what it draws with: by its id. */
+  onLookDevicesAway: heard<string>('look-store-away'),
   /** One of them: its code and its pictures, or null where it has none. */
   readLookDevice: (
     packId: string,
@@ -50,14 +71,5 @@ export const lookStoreBridge = {
    */
   reportWornLooks: (worn: TWornLooks): void =>
     ipcRenderer.send('worn-looks-report', worn),
-  onLookStoreChanged: (
-    listener: (store: ILookStore | null) => void,
-  ): (() => void) => {
-    const handler = (_event: IpcRendererEvent, store: ILookStore | null) =>
-      listener(store);
-    ipcRenderer.on('look-store-changed', handler);
-    return () => {
-      ipcRenderer.removeListener('look-store-changed', handler);
-    };
-  },
+  onLookStoreChanged: heard<ILookStore | null>('look-store-changed'),
 };

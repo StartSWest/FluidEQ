@@ -637,7 +637,6 @@ const help = {
     'How much of the spectrum the graph spans: 10 Hz–20 kHz to start with, 20 Hz–20 kHz, 10 Hz–30 kHz, or 20 Hz–16 kHz where records have sound. With the grid off it spans 20 Hz–16 kHz.',
   'help.graph.slope':
     'Tilts the analyzer, and the spectrum every scene hears, by up to 6 dB per octave, so music, which falls towards the treble, reads flatter. Off by default; standard styles that do not draw the analyzer ignore it.',
-  'help.graph.meter': 'The output meter in the left rail.',
   'help.graph.drawing':
     'Frame rate and Quality, kept apart for standard styles and scenes.',
   'help.graph.sampleScene': 'Aurora',

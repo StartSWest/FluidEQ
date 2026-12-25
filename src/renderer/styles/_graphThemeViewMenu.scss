@@ -438,6 +438,12 @@ it under the terms of the GNU General Public License version 3 or later.
 .graph-view-menu__choice.segmented {
   flex: none;
 
+  // Pictures for choices (the colourings) in the words' own ink.
+  svg {
+    display: block;
+    fill: currentcolor;
+  }
+
   .segmented__option {
     padding: 3px 8px;
     font-size: $text-small;
@@ -635,6 +641,29 @@ it under the terms of the GNU General Public License version 3 or later.
 
 .graph-view-menu kbd {
   @include keycap;
+}
+
+// The choice made, in words, beside the name of a row whose choices are
+// pictures: the name of a colouring is its meaning, and five would not fit.
+.graph-view-menu__chosen {
+  color: $text-faint;
+}
+
+// A row's keys after its name, in the name's own column: two of them stay
+// together, and under the name where a language leaves them no room.
+.graph-view-menu__keys {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.graph-view-menu__slider--switch
+  > :is(label, span):has(
+    > :is(.graph-view-menu__keys, .graph-view-menu__chosen)
+  ) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px $spacing-s;
 }
 
 // The graph with no paper: no decibel scale, no frequency marks, no lines

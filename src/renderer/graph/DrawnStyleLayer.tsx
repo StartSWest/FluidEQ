@@ -4,7 +4,7 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { useCallback, useMemo } from 'react';
+import { useCallback, useMemo, type CSSProperties } from 'react';
 import type { IScenePack } from 'common/scenePacks';
 import { refuseDrawnStyle, type IDrawnStyle } from '../utils/drawnStyles';
 import { reportSceneColourControls } from '../utils/sceneAppColours';
@@ -19,6 +19,18 @@ import { clearLookRefusal, refuseLook } from './lookRefusal';
 import type { ISceneSource } from './sceneRunnerTypes';
 import useSceneRunner from './useSceneRunner';
 
+/** Turned over a line of its box, or seen again past its foot or its top. */
+export type TDrawingTurn = { overAt: number } | { reflect: 'above' | 'below' };
+
+const turnStyle = (turn: TDrawingTurn | undefined): CSSProperties => {
+  if (turn === undefined) {
+    return {};
+  }
+  return 'overAt' in turn
+    ? { transform: 'scaleY(-1)', transformOrigin: `50% ${turn.overAt}px` }
+    : { WebkitBoxReflect: `${turn.reflect} 0` };
+};
+
 interface IDrawnStyleLayerProps {
   style: IDrawnStyle;
   /** Where in this box the spectrum stands: left, right, floor, ceiling. */
@@ -27,6 +39,8 @@ interface IDrawnStyleLayerProps {
   top: number;
   width: number;
   height: number;
+  /** The way the wave runs, where it does not stand on the plot's foot. */
+  turn?: TDrawingTurn;
 }
 
 /**
@@ -45,6 +59,7 @@ export default function DrawnStyleLayer({
   top,
   width,
   height,
+  turn,
 }: IDrawnStyleLayerProps) {
   const { lookId, name, pack } = style;
   const performance = useScenePerformance('standard');
@@ -104,7 +119,7 @@ export default function DrawnStyleLayer({
     <div
       ref={hostRef}
       className="chart-live-canvas"
-      style={{ left, top, width, height }}
+      style={{ left, top, width, height, ...turnStyle(turn) }}
       aria-hidden
     />
   );

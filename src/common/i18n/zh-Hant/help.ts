@@ -583,7 +583,6 @@ const help = {
     '圖表涵蓋的頻譜範圍：起初為 10 Hz–20 kHz，另有 20 Hz–20 kHz、10 Hz–30 kHz，或錄音中有聲音的 20 Hz–16 kHz。關閉網格時為 20 Hz–16 kHz。',
   'help.graph.slope':
     '把分析儀以及每個場景聽到的頻譜傾斜最多每八度 6 dB，讓向高頻衰減的音樂看起來更平。預設關閉；不繪製分析儀的標準樣式會忽略它。',
-  'help.graph.meter': '左側欄中的輸出電平表。',
   'help.graph.drawing': '影格率和畫質，與標準樣式和場景分開保存。',
   'help.graph.sampleScene': '極光',
   'help.graph.sampleScenePrevious': '綻放',

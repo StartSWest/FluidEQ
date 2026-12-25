@@ -5,7 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { createHash } from 'crypto';
-import type { ILookDevice } from '../../common/lookDevice';
+import type { ILookDevice, TLookDrawings } from '../../common/lookDevice';
 import type { ILookPack } from '../../common/lookPack';
 import {
   MAX_LOOK_PAGE_BYTES,
@@ -27,6 +27,7 @@ import type { TSceneMediaItem, TSceneMediaOutcome } from './sceneMediaApi';
  * the theme has pages at all; the rest follow together behind it. So no page
  * is seen in FluidEQ's own look and then in the theme's, and a theme is two
  * asks of the server (`sceneMediaApi.ts` sends what is asked at once as one).
+ * One put on by hand waits for all of them (`whole`, Ivan, 2026-12-25).
  *
  * A REFUSAL IS THE SWITCH: the server keeps every theme's pages back with one
  * (look_pages_live), and the window is then told there are none, so every page
@@ -53,8 +54,20 @@ export const createLookPageDisk = (dir: string): IDiskCache =>
   });
 
 export interface ILookPageStore {
-  /** The pages this look draws and may draw now; none where the server keeps them back. */
-  list(packId: string): Promise<string[]>;
+  /**
+   * The pages this look draws and may draw now; none where the server keeps
+   * them back. `onAway` once, when one has to be fetched for it.
+   */
+  list(packId: string, onAway?: () => void): Promise<string[]>;
+  /**
+   * All of them brought to this computer, the frame with them, so that the
+   * look goes on whole. `onStep` with those that are here from the start, and
+   * as each of the others comes.
+   */
+  whole(
+    packId: string,
+    onStep: (done: number, all: number) => void,
+  ): Promise<TLookDrawings>;
   /** One of them, or null where it cannot be had: the page is FluidEQ's own. */
   read(packId: string, page: string): Promise<ILookDevice | null>;
 }
@@ -95,11 +108,13 @@ export const createLookPageStore = ({
     packId: string,
     name: string,
     file: ILookPageFile,
+    onAway?: () => void,
   ): Promise<TGot> => {
     const kept = await disk.read(file.sha256);
     if (kept && isWhole(kept, file)) {
       return kept;
     }
+    onAway?.();
     const account = await auth();
     if (!account) {
       return 'missing';
@@ -129,12 +144,13 @@ export const createLookPageStore = ({
     packId: string,
     name: string,
     file: ILookPageFile,
+    onAway?: () => void,
   ): Promise<TGot> => {
     const asked = coming.get(file.sha256);
     if (asked) {
       return asked;
     }
-    const got = bring(packId, name, file)
+    const got = bring(packId, name, file, onAway)
       .catch((): TGot => 'missing')
       .finally(() => {
         coming.delete(file.sha256);
@@ -144,7 +160,7 @@ export const createLookPageStore = ({
   };
 
   return {
-    list: async (packId) => {
+    list: async (packId, onAway) => {
       const named = packOf(packId)?.devices;
       if (!named) {
         return [];
@@ -153,14 +169,21 @@ export const createLookPageStore = ({
       const isFirst = (name: string) =>
         WITH_THE_THEME.some((page) => page === name);
       const first = all.filter(([name]) => isFirst(name));
+      let isSaid = false;
+      const away = () => {
+        if (!isSaid) {
+          isSaid = true;
+          onAway?.();
+        }
+      };
       const got = await Promise.all([
         ...first.map(async ([name, file]) => ({
           name,
-          got: await get(packId, name, file),
+          got: await get(packId, name, file, away),
         })),
         ...(named.frame
           ? [
-              get(packId, FRAME, named.frame).then((frame) => ({
+              get(packId, FRAME, named.frame, away).then((frame) => ({
                 name: FRAME,
                 got: frame,
               })),
@@ -184,6 +207,41 @@ export const createLookPageStore = ({
         get(packId, name, file);
       });
       return all.map(([name]) => name).filter((name) => !lost.has(name));
+    },
+    whole: async (packId, onStep) => {
+      const named = packOf(packId)?.devices;
+      if (!named) {
+        return 'whole';
+      }
+      const files = [
+        ...Object.entries(named.pages),
+        ...(named.frame ? [[FRAME, named.frame] as const] : []),
+      ];
+      const kept = await Promise.all(
+        files.map(async ([, file]) => {
+          const bytes = await disk.read(file.sha256);
+          return bytes !== undefined && isWhole(bytes, file);
+        }),
+      );
+      let done = kept.filter(Boolean).length;
+      onStep(done, files.length);
+      // All together, which the server is asked as one (`sceneMediaApi.ts`).
+      const got = await Promise.all(
+        files
+          .filter((_file, at) => !kept[at])
+          .map(async ([name, file]) => {
+            const one = await get(packId, name, file);
+            if (one instanceof Uint8Array) {
+              done += 1;
+              onStep(done, files.length);
+            }
+            return one;
+          }),
+      );
+      if (got.includes('refused')) {
+        return 'none';
+      }
+      return got.includes('missing') ? 'part' : 'whole';
     },
     read: async (packId, page) => {
       const named = packOf(packId)?.devices;

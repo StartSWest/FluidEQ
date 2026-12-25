@@ -86,13 +86,8 @@ interface IGraphViewMenuProps {
   onToggleCurve: (curve: TGraphCurve) => void;
   isGridHidden: boolean;
   onToggleGrid: () => void;
-  isMeterHidden: boolean;
-  onToggleMeter: () => void;
-  /**
-   * Whether the level meter is on screen to be switched: never in full
-   * screen, which hides the side bar it stands in.
-   */
-  isMeterOffered?: boolean;
+  /** How the look is coloured and how long each stays (`GraphLookChoices`). */
+  lookChoices?: ReactNode;
   waveHeight: number;
   onChangeWaveHeight: (next: number) => void;
   wavePosition: number;
@@ -170,9 +165,7 @@ const GraphViewMenu = ({
   onToggleCurve,
   isGridHidden,
   onToggleGrid,
-  isMeterHidden,
-  onToggleMeter,
-  isMeterOffered = true,
+  lookChoices,
   waveHeight,
   onChangeWaveHeight,
   wavePosition,
@@ -378,6 +371,9 @@ const GraphViewMenu = ({
                 <path d="M1.5 8c1.6 0 1.6-4 3.2-4s1.6 8 3.2 8 1.6-8 3.2-8 1.6 4 3.2 4" />
               }
               name={t('graph.switch.wave')}
+              // Forwards and back through the wave alone, the wave with the
+              // curves and the curves alone (`cycleGraphContents`).
+              keys={['Ctrl+W', 'Ctrl+S']}
               isOn={!isWaveHidden}
               isDisabled={!isResponseAvailable}
               onToggle={onToggleWave}
@@ -392,6 +388,7 @@ const GraphViewMenu = ({
                 <path d="M2.5 2.5h11v11h-11zM2.5 6.2h11M2.5 9.8h11M6.2 2.5v11M9.8 2.5v11" />
               }
               name={t('graph.switch.grid')}
+              keys={['Ctrl+G']}
               isOn={!isGridHidden}
               onToggle={onToggleGrid}
             />
@@ -401,25 +398,6 @@ const GraphViewMenu = ({
               isGridHidden={isGridHidden}
               hasScene={Boolean(sceneLookId)}
             />
-
-            {/* The meter is not on the plot, and it is here anyway.
-              This menu is where every "show me less" switch already lives, and
-              a second menu elsewhere for one more toggle is worse than one
-              slightly broad menu. It is remembered across every view mode
-              rather than per mode: the sidebar is the same in all three, so a
-              control that came back on a mode change would only ever be
-              surprising. */}
-            {/* Not in full screen, where the meter is not shown (Ivan,
-                2026-11-18: "the level meter is not an option in full screen
-                on any view, because we don't show the meter there"). */}
-            {isMeterOffered && (
-              <ViewMenuSwitch
-                icon={<path d="M6 13.5V2.5h4v11zM6 8.5h4" />}
-                name={t('graph.switch.meter')}
-                isOn={!isMeterHidden}
-                onToggle={onToggleMeter}
-              />
-            )}
 
             {/* Continuous controls replace the three-stop Ctrl+B size mode. The
               old control mixed plot margins with wave amplitude, which made
@@ -566,6 +544,7 @@ const GraphViewMenu = ({
               <ChoiceRow
                 icon={<path d="M2 8h12M5 5l-3 3 3 3M11 5l3 3-3 3" />}
                 name={t('graph.orientation.title')}
+                keys={['Ctrl+I']}
               >
                 {ORIENTATION_ORDER.map((choice) => {
                   const isChosen = waveOrientation === choice;
@@ -620,6 +599,8 @@ const GraphViewMenu = ({
               <span>{t('graph.style.previous')}</span>
               <kbd>Ctrl+Space</kbd>
             </button>
+
+            {lookChoices}
 
             {/* How the camera is moved: one choice for every scene, shown
               while the one on the graph can be turned. */}

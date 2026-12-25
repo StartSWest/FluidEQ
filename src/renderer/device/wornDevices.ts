@@ -29,7 +29,15 @@ export interface IDeviceSource {
  * their controls were chosen from (`store/wornDrawings.ts`). A listener may
  * wear a different one in each.
  */
-export type TDeviceSlot = 'rack' | 'theme' | 'sliders' | 'wave' | 'column';
+export const DEVICE_SLOTS = [
+  'rack',
+  'theme',
+  'sliders',
+  'wave',
+  'column',
+  'meter',
+] as const;
+export type TDeviceSlot = (typeof DEVICE_SLOTS)[number];
 
 /**
  * On its way. The page keeps its place and draws nothing of FluidEQ's own: a
@@ -45,6 +53,8 @@ interface IWorn {
   key?: string;
   /** None while main has not said yet which pages the theme has. */
   source?: IDeviceSource;
+  /** Its files are being fetched: FluidEQ's own stand there meanwhile. */
+  isAway?: boolean;
   kept: Map<string, IDevicePiece | typeof COMING>;
   /** The pictures of its edge, one of each. */
   edges: Set<ArrayBuffer>;
@@ -70,6 +80,7 @@ const worn: Record<TDeviceSlot, IWorn> = {
   sliders: bare(),
   wave: bare(),
   column: bare(),
+  meter: bare(),
 };
 const listeners = new Set<() => void>();
 const announce = () => listeners.forEach((listener) => listener());
@@ -87,6 +98,21 @@ export const expectWornDevices = (slot: TDeviceSlot, key: string) => {
   }
   worn[slot] = bare(key);
   announce();
+};
+
+/**
+ * What a look worn there draws with is not on this computer, which happens as
+ * the app opens after its files were let go: a look is otherwise put on whole
+ * (`store/lookDrawings.ts`). FluidEQ's own page stands there until they come:
+ * left empty, the window had no power key and no sliders for as long as the
+ * server took (Ivan, 2026-12-25).
+ */
+export const standInForDevices = (slot: TDeviceSlot, id: string) => {
+  const now = worn[slot];
+  if (now.key?.startsWith(`${id}@`) && !now.source && !now.isAway) {
+    worn[slot] = { ...now, isAway: true };
+    announce();
+  }
 };
 
 /** The devices worn there, or none: the drawer's to call (`deviceSource.ts`). */
@@ -111,12 +137,12 @@ export const leaveDevice = (slot: TDeviceSlot, piece: string, why: string) => {
 };
 
 const deviceOf = (slot: TDeviceSlot, piece: string): TWornDevice => {
-  const { key, source, kept, broken } = worn[slot];
+  const { key, source, isAway, kept, broken } = worn[slot];
   if (key === undefined || broken.has(piece)) {
     return undefined;
   }
   if (!source) {
-    return COMING;
+    return isAway ? undefined : COMING;
   }
   return source.pieces.has(piece) ? (kept.get(piece) ?? COMING) : undefined;
 };

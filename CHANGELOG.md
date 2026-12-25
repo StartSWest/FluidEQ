@@ -118,6 +118,13 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   its band wider or narrower, on the EQ's graph and on the DSP Equaliser's. They
   are there with no theme, in Blued Steel, and in Blueprint, Space capsule and
   Silver receiver, which draw their own. A double-click puts its Q back.
+- **Drag and fold without a hitch.** Move the divider between the graph and the
+  page, or fold the sound panel, and what is drawn goes along with your hand; it
+  is drawn sharp once, where you let go.
+- **The graph's View menu says its keys** beside each choice, such as Ctrl+W for
+  the wave and Ctrl+G for the grid. A look's colouring and the automatic change
+  of scenes are there too, as well as where they were. The level meter has no
+  switch any more: it is always there.
 - **Long lists open in two or three columns,** with their groups across them.
   The presets of the Room and of the DSP page fit the window, and the arrow
   keys follow what you see.
@@ -174,6 +181,15 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   graph's line and the nodes of its bands are the theme's as well.
 - **Pieces of one theme on another.** Wear a theme and choose the sliders, the top
   wave, the knob or the meter of another: each is drawn as in its own theme.
+- **A look goes on whole.** What a theme or a piece draws with is brought to your
+  computer first, with how much is left on its button, and then it goes on in
+  one step. Until then you keep what you were wearing.
+- **Every filter of a DSP skin, before you choose it.** Its page in Plus shows a
+  photo of each filter, one after another. Put it on from a photo, and FluidEQ
+  opens on that filter.
+- **Put it on and see it.** Sliders, a graph style and a DSP skin open the page
+  they are on, with the way back to Plus. With the graph open under Plus, sliders
+  and styles are shown right there.
 - **The compact player wears the theme,** with the same material, the same
   panels and the same sliders as the window it came from.
 - **Somebody else sings in each theme.** The Karaoke page and the Mic page
@@ -195,9 +211,9 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
 - **Graph styles with a drawing of their own.** Every graph style in Plus is
   drawn anew, out of a real thing: poker chips that drop and stack, a cord of
   Christmas lights, leaded glass, a slab of walnut with a river of resin. They
-  move smoothly with the music, stand over the frequencies they play, and have
-  their own settings under Edit look. The look picker keeps them together,
-  under **Illustrated**.
+  move smoothly with the music, stand over the frequencies they play, run up,
+  down or both ways as Wave direction says, and have their own settings under
+  Edit look. The look picker keeps them together, under **Illustrated**.
 - **Every window theme in Plus brings a graph made for it,** in place of a
   standard style in its colours.
 - **An output meter for every theme in Plus.** In the side bar, each one's meter

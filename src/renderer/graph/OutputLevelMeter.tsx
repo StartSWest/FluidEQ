@@ -64,7 +64,6 @@ import {
   useLiveAudioFrames,
   useLiveAudioFrameSelector,
 } from '../audio/LiveAudioContext';
-import { toggleGraphMeter, useGraphMeterHidden } from '../utils/graphStyle';
 import { useIsRootEuphoric } from '../utils/euphoriaMode';
 import { isLightWindow, useLightWindow } from '../utils/windowSide';
 import useSmoothFrames from '../utils/useSmoothFrames';
@@ -118,8 +117,6 @@ const scaleOf = (style: MeterStyle, height: number): IMeterPrint['scale'] =>
 type TMeterCycleStyle = MeterStyle | 'off';
 
 const METER_CYCLE: readonly TMeterCycleStyle[] = [...METER_STYLES, 'off'];
-
-const LEGACY_METER_OFF_MIGRATION_KEY = 'fluideq.meterOffStateMigrated';
 
 const isMeterCycleStyle = (value: string | null): value is TMeterCycleStyle =>
   value === 'off' || METER_STYLES.includes(value as MeterStyle);
@@ -244,7 +241,6 @@ const OutputLevelMeter = ({ onReading }: IOutputLevelMeterProps) => {
   const readFrameRef = useRef(readFrame);
   readFrameRef.current = readFrame;
   const { t } = useTranslation();
-  const isHidden = useGraphMeterHidden();
   // The colourful look, from the root as every painter reads it.
   const isEuphoric = useIsRootEuphoric();
   const isEuphoricRef = useRef(isEuphoric);
@@ -255,20 +251,9 @@ const OutputLevelMeter = ({ onReading }: IOutputLevelMeterProps) => {
   // The first-run default is `fluid`, the same look the titlebar wave
   // opens on, so the two visualisers agree about what the app looks like
   // before anybody has chosen anything.
-  const migratedLegacyOffRef = useRef(false);
   const [darkStyle, setDarkStyle] = useState<TMeterCycleStyle>(() => {
     try {
       const stored = window.localStorage.getItem(METER_STYLE_KEY);
-      if (
-        isHidden &&
-        stored === METER_STYLES[0] &&
-        window.localStorage.getItem(LEGACY_METER_OFF_MIGRATION_KEY) !== 'true'
-      ) {
-        window.localStorage.setItem(LEGACY_METER_OFF_MIGRATION_KEY, 'true');
-        window.localStorage.setItem(METER_STYLE_KEY, 'off');
-        migratedLegacyOffRef.current = true;
-        return 'off';
-      }
       return isMeterCycleStyle(stored) ? stored : 'fluid';
     } catch {
       return 'fluid';
@@ -298,18 +283,10 @@ const OutputLevelMeter = ({ onReading }: IOutputLevelMeterProps) => {
   const isOffRef = useRef(isOff);
   isOffRef.current = isOff;
 
-  // Hidden is still the View-menu preference. Off is a visible cycle state:
-  // it releases the analyser claim but leaves this button available to restore
-  // the next visualiser style with another click.
-  useLiveAudioCapture(!isHidden && !isOff);
-
-  useEffect(() => {
-    if (!migratedLegacyOffRef.current || !isHidden) {
-      return;
-    }
-    migratedLegacyOffRef.current = false;
-    toggleGraphMeter();
-  }, [isHidden]);
+  // Nothing hides the meter: the View menu's switch for it is gone (Ivan,
+  // 2026-12-25). Off is one of the styles a click walks: it lets go of the
+  // analyser and leaves this button to bring the next style back.
+  useLiveAudioCapture(!isOff);
 
   // The style's name is painted at the foot of the canvas on every frame
   // and never goes away, so cycling needs no timer and no announcement
@@ -917,10 +894,6 @@ const OutputLevelMeter = ({ onReading }: IOutputLevelMeterProps) => {
     scaleInk,
     wornMeter,
   ]);
-
-  if (isHidden) {
-    return null;
-  }
 
   const styleName = wornMeter
     ? lookPackName(wornMeter.names, getWindowLocale())

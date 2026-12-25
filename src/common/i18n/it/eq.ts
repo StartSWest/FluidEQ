@@ -126,7 +126,6 @@ const eq: Partial<Dictionary> = {
   'graph.switch.legend': 'Legenda',
   'graph.switch.wave': 'Onda',
   'graph.switch.grid': 'Griglia',
-  'graph.switch.meter': 'Indicatore di livello',
   'graph.frequencyRange': 'Gamma di frequenze',
   'graph.frequencyRange.extendedHint':
     "Estesa, da 10 Hz a 20 kHz: un'ottava sotto l'udibile, dove si vedono il taglio dei bassi e il rombo",
@@ -146,7 +145,6 @@ const eq: Partial<Dictionary> = {
   'graph.analyserSlopeLookHint':
     'Solo gli aspetti Analisi e le scene disegnano uno spettro che si può inclinare',
   'graph.item.grid': 'la griglia',
-  'graph.item.meter': 'il misuratore di livello',
   'graph.waveHeight': 'Altezza dell’onda',
   'graph.waveHeightHint':
     'Disegna l’onda da quasi piatta fino all’intera altezza del grafico',

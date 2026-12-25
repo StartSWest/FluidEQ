@@ -1003,8 +1003,7 @@ The response graph draws your EQ curves over the live sound. Its options rest ou
 4. **Wave** — The live wave of what you hear, drawn in the look you chose.
 5. **Frequency range** — How much of the spectrum the graph spans: 10 Hz–20 kHz to start with, 20 Hz–20 kHz, 10 Hz–30 kHz, or 20 Hz–16 kHz where records have sound. With the grid off it spans 20 Hz–16 kHz.
 6. **Analyzer slope** — Tilts the analyzer, and the spectrum every scene hears, by up to 6 dB per octave, so music, which falls towards the treble, reads flatter. Off by default; standard styles that do not draw the analyzer ignore it.
-7. **Level meter** — The output meter in the left rail.
-8. **How it is drawn** — Frame rate and Quality, kept apart for standard styles and scenes.
+7. **How it is drawn** — Frame rate and Quality, kept apart for standard styles and scenes.
 
 ### Try it
 

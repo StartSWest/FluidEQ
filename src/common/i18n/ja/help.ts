@@ -628,7 +628,6 @@ const help: Record<keyof typeof en, string> = {
     'グラフが表示するスペクトルの範囲：最初は 10 Hz–20 kHz、ほかに 20 Hz–20 kHz、10 Hz–30 kHz、録音に音がある 20 Hz–16 kHz。グリッドがオフのときは 20 Hz–16 kHz です。',
   'help.graph.slope':
     'アナライザーと、各シーンが聞くスペクトルを最大 6 dB/オクターブ傾け、高域に向かって下がる音楽を平らに見せます。初期設定はオフです。アナライザーを描かない標準スタイルには影響しません。',
-  'help.graph.meter': '左側の出力メーター。',
   'help.graph.drawing':
     'フレームレートと画質。標準のスタイルとシーンで別々に保たれます。',
   'help.graph.sampleScene': 'オーロラ',

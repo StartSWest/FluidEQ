@@ -12,6 +12,8 @@ import { resolveBuiltInLook } from 'common/customLooks';
 import { getGraphLook } from 'common/graphStyles';
 import type { IScenePack } from 'common/scenePacks';
 import GraphTrace from 'renderer/graph/GraphTrace';
+import liveTraceCurves from 'renderer/graph/liveTraceCurves';
+import type { TWaveOrientation } from 'renderer/utils/graphWaveOrientation';
 import {
   allowDrawnStyle,
   refuseDrawnStyle,
@@ -26,13 +28,28 @@ const styleOf = (id: string): IDrawnStyle => ({
 const chips = styleOf('chips');
 const notes = styleOf('notes');
 let mockChosen: IDrawnStyle | undefined;
+let mockLaid: {
+  spectrumRect: readonly number[];
+  top: number;
+  height: number;
+  turn?: unknown;
+};
 
 jest.mock('renderer/utils/graphStyle', () => ({
   useDrawnStyleLook: () => mockChosen,
 }));
 jest.mock('renderer/graph/DrawnStyleLayer', () => ({
   __esModule: true,
-  default: ({ style }: { style: IDrawnStyle }) => <p>drawn {style.name}</p>,
+  default: (props: {
+    style: IDrawnStyle;
+    spectrumRect: readonly number[];
+    top: number;
+    height: number;
+    turn?: unknown;
+  }) => {
+    mockLaid = props;
+    return <p>drawn {props.style.name}</p>;
+  },
 }));
 jest.mock('renderer/graph/LiveTraceCanvas', () => ({
   __esModule: true,
@@ -81,6 +98,59 @@ describe('the graph’s look', () => {
     mockChosen = chips;
     refuseDrawnStyle(chips.lookId);
     expect(show()).toBe('form analyzer');
+  });
+});
+
+describe('a drawing, whichever way the wave runs', () => {
+  /** Where it is drawn in a plot 200 tall, 20 dB at the top and -20 at the foot. */
+  const laid = (orientation: TWaveOrientation, position = 0) => {
+    const { unmount } = render(
+      <GraphTrace
+        curves={liveTraceCurves({
+          orientation,
+          height: 1,
+          position,
+          opacity: 1,
+        })}
+        xScale={((x: number) => x) as never}
+        yScale={((gain: number) => 100 - gain * 5) as never}
+        width={400}
+        height={200}
+        offsetLeft={0}
+        offsetTop={30}
+        isForeground={false}
+        picture={notes}
+      />,
+    );
+    unmount();
+    const { top, height, turn, spectrumRect } = mockLaid;
+    return { top, height, turn, floor: spectrumRect[2], peak: spectrumRect[3] };
+  };
+
+  it('stands on the foot of the plot, or hangs from its top as a picture turned over', () => {
+    const up = { top: 30, height: 200, floor: 0, peak: 1 };
+    expect(laid('up')).toEqual({ ...up, turn: undefined });
+    expect(laid('down')).toEqual({ ...up, turn: { overAt: 100 } });
+  });
+
+  it('is drawn in one half and reflected in the other: from both edges, or out of the centre', () => {
+    const whole = { height: 100, floor: 0, peak: 1 };
+    expect(laid('mirrored')).toEqual({
+      ...whole,
+      top: 130,
+      turn: { reflect: 'above' },
+    });
+    expect(laid('centred')).toEqual({
+      ...whole,
+      top: 30,
+      turn: { reflect: 'below' },
+    });
+  });
+
+  it('keeps the place the wave was given: halfway in from both edges', () => {
+    const { floor, peak } = laid('mirrored', 0.5);
+    expect(floor).toBeCloseTo(0.5);
+    expect(peak).toBeCloseTo(1.5);
   });
 });
 

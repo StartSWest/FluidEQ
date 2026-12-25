@@ -64,7 +64,10 @@ export function LookTile({ look }: { look: ILookListing }) {
     } else if (wear.state === 'ready') {
       wear.wearHere();
     } else if (wear.state === 'downloading') {
-      wearWhenHere(look.id);
+      // One being dressed goes on by itself once it is whole.
+      if (wear.dressing === undefined) {
+        wearWhenHere(look.id);
+      }
       wear.bring();
     }
   };

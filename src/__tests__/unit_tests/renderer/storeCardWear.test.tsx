@@ -116,26 +116,37 @@ afterEach(() => {
   cleanup();
 });
 
-const KINDS: [TLookListingKind, () => void][] = [
-  ['theme', () => expect(mockWear.theme).toHaveBeenCalledWith('look')],
-  ['rack', () => expect(mockWear.rack).toHaveBeenCalledWith('look')],
-  ['knob', () => expect(mockWear.controls).toHaveBeenCalledWith('look')],
-  ['slider', () => expect(mockWear.controls).toHaveBeenCalledWith('look')],
-  ['graph', () => expect(mockWear.graph).toHaveBeenCalledWith('store:look')],
+/** Each kind, the page its Wear opens, and what is worn after it. */
+const KINDS: [TLookListingKind, string[], () => void][] = [
+  ['theme', [], () => expect(mockWear.theme).toHaveBeenCalledWith('look')],
+  ['rack', ['dsp'], () => expect(mockWear.rack).toHaveBeenCalledWith('look')],
+  ['knob', [], () => expect(mockWear.controls).toHaveBeenCalledWith('look')],
+  [
+    'slider',
+    ['eq'],
+    () => expect(mockWear.controls).toHaveBeenCalledWith('look'),
+  ],
+  [
+    'graph',
+    ['eq'],
+    () => expect(mockWear.graph).toHaveBeenCalledWith('store:look'),
+  ],
   [
     'wave',
+    [],
     () => expect(mockWear.instrument).toHaveBeenCalledWith('wave', 'look'),
   ],
   [
     'meter',
+    [],
     () => expect(mockWear.instrument).toHaveBeenCalledWith('meter', 'look'),
   ],
 ];
 
 describe('Wear it on a card', () => {
   it.each(KINDS)(
-    'puts a %s on right there, and opens no page',
-    async (kind, worn) => {
+    'puts a %s on, never opens its details, and goes only where the Store cannot show it',
+    async (kind, opened, worn) => {
       mockState.ids = ['look'];
       const onOpen = jest.fn();
       const { rerender } = render(
@@ -145,7 +156,7 @@ describe('Wear it on a card', () => {
         screen.getByRole('button', { name: 'lookStore.card.wear:look' }),
       );
       worn();
-      expect(pages).toEqual([]);
+      expect(pages).toEqual(opened);
       expect(onOpen).not.toHaveBeenCalled();
       // The card, still on its shelf, reads Worn now.
       mockState.worn.add('look');
@@ -242,7 +253,7 @@ describe('Wear on the look’s own page (the control)', () => {
   function PageWear({ item }: { item: ILookListing }) {
     const wear = useLookWear(item);
     return wear.state === 'ready' ? (
-      <button type="button" onClick={wear.wear}>
+      <button type="button" onClick={() => wear.wear()}>
         page wear
       </button>
     ) : null;

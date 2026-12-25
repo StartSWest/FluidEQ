@@ -126,7 +126,6 @@ const eq: Partial<Dictionary> = {
   'graph.switch.legend': 'लेजेंड',
   'graph.switch.wave': 'तरंग',
   'graph.switch.grid': 'ग्रिड',
-  'graph.switch.meter': 'लेवल मीटर',
   'graph.frequencyRange': 'फ़्रीक्वेंसी रेंज',
   'graph.frequencyRange.extendedHint':
     'विस्तृत, 10 Hz से 20 kHz: सुनाई देने से एक ऑक्टेव नीचे, जहाँ लो कट और गड़गड़ाहट दिखती है',
@@ -145,7 +144,6 @@ const eq: Partial<Dictionary> = {
   'graph.analyserSlopeLookHint':
     'केवल विश्लेषण वाले रूप और सीन ही ऐसा स्पेक्ट्रम बनाते हैं जिसे झुकाया जा सके',
   'graph.item.grid': 'ग्रिड',
-  'graph.item.meter': 'स्तर मीटर',
   'graph.waveHeight': 'तरंग की ऊँचाई',
   'graph.waveHeightHint': 'तरंग को लगभग सपाट से ग्राफ़ की पूरी ऊँचाई तक खींचें',
   'graph.wavePosition': 'तरंग की स्थिति',

@@ -129,7 +129,6 @@ const eq: Partial<Dictionary> = {
   'graph.switch.legend': 'Légende',
   'graph.switch.wave': 'Onde',
   'graph.switch.grid': 'Grille',
-  'graph.switch.meter': 'Indicateur de niveau',
   'graph.frequencyRange': 'Plage de fréquences',
   'graph.frequencyRange.extendedHint':
     'Étendue, de 10 Hz à 20 kHz : une octave sous l’audible, où se voient le coupe-bas et le grondement',
@@ -149,7 +148,6 @@ const eq: Partial<Dictionary> = {
   'graph.analyserSlopeLookHint':
     'Seuls les styles Analyse et les scènes dessinent un spectre que l’on peut incliner',
   'graph.item.grid': 'la grille',
-  'graph.item.meter': 'l’indicateur de niveau',
   'graph.waveHeight': 'Hauteur de l’onde',
   'graph.waveHeightHint':
     'Règle l’onde d’un faible frémissement à toute la hauteur du graphique',

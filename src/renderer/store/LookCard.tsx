@@ -4,7 +4,7 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { lookPackName } from '../../common/lookPack';
 import {
   lookInPlus,
@@ -13,12 +13,14 @@ import {
   type ILookListing,
   type TLookListingKind,
 } from '../../common/lookStore';
+import type { TSkinPage } from '../../common/skinPhotos';
 import { lookItem } from '../../common/storeSteps';
 import Glyph, { type TCommunityGlyph } from '../community/Glyph';
 import { creditsText } from '../plus/credits';
 import GetPlusButton from '../plus/GetPlusButton';
 import SaleFrom, { noteStoreStep } from '../plus/saleFrom';
 import { useTranslation } from '../utils/I18nContext';
+import { useTileAttention } from '../utils/onePlaying';
 import BuyLookDialog from './BuyLookDialog';
 import LookCardFace from './LookCardFace';
 import { kindKeyOf, LookTerms } from './LookParts';
@@ -27,6 +29,7 @@ import {
   buyLook,
   useLookWear,
   useWearOnArrival,
+  wearFromCard,
   wearWhenHere,
 } from './lookWear';
 import { useLookWorn } from './lookWorn';
@@ -70,15 +73,29 @@ export default function LookCard({
   const wear = useLookWear(look);
   useWearOnArrival(look, wear);
   const [buying, setBuying] = useState(false);
+  // A skin's photos go by while its card is pointed at (`RackFace`), and
+  // wait at the key: it opens the filter in the photo.
+  const { attention, handlers } = useTileAttention();
+  const [atKeys, setAtKeys] = useState(false);
+  const photo = useRef<TSkinPage | undefined>(undefined);
+  const onPhoto = useCallback((page: TSkinPage | undefined) => {
+    photo.current = page;
+  }, []);
+  // With no photo going by, the one the card shows is its first.
+  const photoNow = () => photo.current ?? look.previews[0]?.photo?.page;
   // Wear on a look whose file is not here yet asks for it and puts it on as
   // it arrives; disabled only while it is on its way.
   const onWear = (() => {
     if (wear.state === 'ready') {
-      return wear.wearHere;
+      return () => wearFromCard(look, wear, photoNow());
     }
     if (wear.state === 'downloading' && !wear.fetching) {
       return () => {
-        wearWhenHere(look.id);
+        // One being dressed goes on by itself once it is whole.
+        if (wear.dressing === undefined) {
+          const page = photoNow();
+          wearWhenHere(look.id, (ready) => wearFromCard(look, ready, page));
+        }
         wear.bring();
       };
     }
@@ -87,6 +104,10 @@ export default function LookCard({
   return (
     <article
       className={`gallery-card look-card look-card--${look.kind}${worn ? ' look-card--worn' : ''}`}
+      onPointerEnter={handlers.onPointerEnter}
+      onPointerLeave={handlers.onPointerLeave}
+      onFocus={handlers.onFocus}
+      onBlur={handlers.onBlur}
     >
       <button
         type="button"
@@ -94,7 +115,12 @@ export default function LookCard({
         aria-label={t('lookStore.open', { name })}
         onClick={() => onOpen(look.id)}
       >
-        <LookCardFace look={look} />
+        <LookCardFace
+          look={look}
+          attention={attention}
+          held={atKeys}
+          onPhoto={onPhoto}
+        />
         {lookIsNew(look, Date.now()) && (
           <span className="gallery-card__new">{t('lookStore.new')}</span>
         )}
@@ -114,7 +140,11 @@ export default function LookCard({
             {name}
           </button>
         </div>
-        <div className="gallery-card__foot look-card__foot">
+        <div
+          className="gallery-card__foot look-card__foot"
+          onPointerEnter={() => setAtKeys(true)}
+          onPointerLeave={() => setAtKeys(false)}
+        >
           {worn ? (
             <span className="look-chip look-chip--worn">
               <Glyph name="check" />
@@ -133,7 +163,13 @@ export default function LookCard({
               disabled={onWear === undefined}
               onClick={onWear}
             >
-              {t('lookStore.page.wear')}
+              {wear.state === 'downloading' &&
+              wear.fetching &&
+              wear.dressing !== undefined
+                ? new Intl.NumberFormat(locale, { style: 'percent' }).format(
+                    wear.dressing,
+                  )
+                : t('lookStore.page.wear')}
             </button>
           )}
           {/* In Plus and not theirs: Plus is the way to wear it today, so

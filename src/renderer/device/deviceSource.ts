@@ -7,8 +7,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import { readLookFrame } from '../../common/lookFrame';
 import type { ILookPack } from '../../common/lookPack';
 import {
+  DEVICE_SLOTS,
   expectWornDevices,
   setWornDevices,
+  standInForDevices,
   type TDeviceSlot,
 } from './wornDevices';
 
@@ -17,6 +19,18 @@ import {
  * pages (`wornDevices.ts`). The files are main's: a device is code, and the
  * window plays only what main has checked.
  */
+
+let isHeeding = false;
+/** Main says when a look being worn has to be fetched first. */
+const heedAway = () => {
+  const { onLookDevicesAway } = window.electron?.ipcRenderer ?? {};
+  if (!isHeeding && onLookDevicesAway) {
+    isHeeding = true;
+    onLookDevicesAway((id) =>
+      DEVICE_SLOTS.forEach((slot) => standInForDevices(slot, id)),
+    );
+  }
+};
 
 /** What each place wears, and how to stop listening for its list. */
 const asked: Partial<
@@ -33,7 +47,8 @@ export const wearDevicesOf = async (
   if (asked[slot]?.key === key) {
     return;
   }
-  asked[slot]?.list.abort();
+  const before = asked[slot];
+  before?.list.abort();
   if (!pack || !key) {
     delete asked[slot];
     setWornDevices(slot, undefined);
@@ -42,8 +57,18 @@ export const wearDevicesOf = async (
   const mine = new AbortController();
   asked[slot] = { key, list: mine };
   const { id } = pack;
-  expectWornDevices(slot, key);
   const bridge = window.electron?.ipcRenderer;
+  heedAway();
+  if (before?.key.startsWith(`${id}@`)) {
+    // A new version of the look worn here: the last one's drawings stay until
+    // all of this one's have come.
+    await bridge?.bringLookDevices?.(id).catch(() => 'part');
+    if (mine.signal.aborted) {
+      return;
+    }
+  } else {
+    expectWornDevices(slot, key);
+  }
   let pieces: readonly string[] = [];
   try {
     pieces = (await bridge?.getLookDevices?.(id)) ?? [];

@@ -5,8 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { useEffect, useState } from 'react';
-import type { TranslationKey } from 'common/i18n/en';
-import { lookPackName, type TLookPackPart } from '../../common/lookPack';
+import { lookPackName } from '../../common/lookPack';
 import {
   lookInPlus,
   lookIsComing,
@@ -14,18 +13,20 @@ import {
   lookIsTheirs,
   type ILookListing,
 } from '../../common/lookStore';
+import type { TSkinPage } from '../../common/skinPhotos';
 import { lookItem } from '../../common/storeSteps';
-import Glyph, { type TCommunityGlyph } from '../community/Glyph';
+import Glyph from '../community/Glyph';
 import { creditsText } from '../plus/credits';
 import { useTranslation } from '../utils/I18nContext';
 import BuyLookDialog from './BuyLookDialog';
+import LookBrings, { LookThemes } from './LookBrings';
 import GetPlusButton from '../plus/GetPlusButton';
 import { noteStoreStep } from '../plus/saleFrom';
 import {
-  LOOK_WHAT,
   LookPicture,
   LookTerms,
   kindKeyOf,
+  lookWhat,
   plusDateText,
   plusSoonText,
 } from './LookParts';
@@ -36,6 +37,7 @@ import LookSides, {
   groundClass,
   useWindowSide,
 } from './LookSides';
+import SkinReel, { hasSkinPhotos, useReelHold } from './SkinReel';
 import { bringLook } from './lookFetch';
 import { useLookStore } from './lookStoreState';
 import {
@@ -45,47 +47,6 @@ import {
   type TLookWear,
   wearWhenTheirs,
 } from './lookWear';
-
-/** Each part a look brings: its mark and its name. */
-const PART: Record<
-  TLookPackPart,
-  { glyph: TCommunityGlyph; name: TranslationKey }
-> = {
-  colours: { glyph: 'theme', name: 'lookStore.part.colours' },
-  surfaces: { glyph: 'image', name: 'lookStore.part.surfaces' },
-  frame: { glyph: 'theme', name: 'lookStore.part.frame' },
-  amp: { glyph: 'player', name: 'lookStore.part.amp' },
-  rack: { glyph: 'rack', name: 'lookStore.part.rack' },
-  knob: { glyph: 'knob', name: 'lookStore.part.knob' },
-  slider: { glyph: 'slider', name: 'lookStore.part.slider' },
-  pane: { glyph: 'image', name: 'lookStore.part.pane' },
-  graph: { glyph: 'graph-style', name: 'lookStore.part.graph' },
-  wave: { glyph: 'wave', name: 'lookStore.part.wave' },
-  meter: { glyph: 'meter', name: 'lookStore.part.meter' },
-  hand: { glyph: 'theme', name: 'lookStore.part.hand' },
-  ornaments: { glyph: 'image', name: 'lookStore.part.ornaments' },
-  pet: { glyph: 'heart', name: 'lookStore.part.pet' },
-};
-
-/** What a look of each kind changes in the window, said under its name. */
-
-/** What comes in a look of several parts, such as a window theme. */
-function LookBrings({ parts }: { parts: TLookPackPart[] }) {
-  const { t } = useTranslation();
-  return (
-    <div className="look-brings">
-      <span className="look-brings__title">{t('lookStore.brings')}</span>
-      <ul className="look-brings__parts">
-        {parts.map((part) => (
-          <li key={part} className="look-brings__part">
-            <Glyph name={PART[part].glyph} />
-            {t(PART[part].name)}
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
 
 /**
  * A look of the account's whose file is not here yet. The page asks for it
@@ -99,10 +60,16 @@ function LookArriving({
   id: string;
   wear: Extract<TLookWear, { state: 'downloading' }>;
 }) {
-  const { t } = useTranslation();
-  const { bring, failure } = wear;
-  // Once as the page opens on it; after a failure, only Try again asks.
-  useEffect(() => bringLook(id), [id]);
+  const { t, locale } = useTranslation();
+  const { bring, dressing, failure } = wear;
+  const isDressing = dressing !== undefined;
+  // Once as the page opens on it; after a failure, only Try again asks. What
+  // it draws with is on its way already: the press asked for it.
+  useEffect(() => {
+    if (!isDressing) {
+      bringLook(id);
+    }
+  }, [id, isDressing]);
   if (failure) {
     return (
       <div className="look-page__keys">
@@ -123,12 +90,24 @@ function LookArriving({
     <p className="look-page__note" role="status">
       <span className="store-status__spinner" aria-hidden="true" />
       {t('lookStore.page.downloading')}
+      {isDressing && (
+        <span className="look-page__part">
+          {new Intl.NumberFormat(locale, { style: 'percent' }).format(dressing)}
+        </span>
+      )}
     </p>
   );
 }
 
 /** What the account can do with a look it has: wear it, or take it off. */
-function WearKeys({ look }: { look: ILookListing }) {
+function WearKeys({
+  look,
+  photo,
+}: {
+  look: ILookListing;
+  /** The filter in the photo beside it: where a DSP skin put on is shown. */
+  photo?: TSkinPage;
+}) {
   const { t } = useTranslation();
   const wear = useLookWear(look);
   if (wear.state === 'newer') {
@@ -162,7 +141,11 @@ function WearKeys({ look }: { look: ILookListing }) {
   }
   return (
     <div className="look-page__keys">
-      <button type="button" className="button small" onClick={wear.wear}>
+      <button
+        type="button"
+        className="button small"
+        onClick={() => wear.wear(photo)}
+      >
         {t('lookStore.page.wear')}
       </button>
     </div>
@@ -201,7 +184,15 @@ function BuyKey({
  * In Plus but not theirs: Plus first (its free week while on offer), Buy
  * second. Neither: Buy, and when it joins Plus, as days left once near.
  */
-function LookKeys({ look, onBuy }: { look: ILookListing; onBuy: () => void }) {
+function LookKeys({
+  look,
+  photo,
+  onBuy,
+}: {
+  look: ILookListing;
+  photo?: TSkinPage;
+  onBuy: () => void;
+}) {
   const { t, locale } = useTranslation();
   const { plusMember } = useLookStore();
   const now = Date.now();
@@ -224,7 +215,7 @@ function LookKeys({ look, onBuy }: { look: ILookListing; onBuy: () => void }) {
   if (look.owned) {
     return (
       <>
-        <WearKeys look={look} />
+        <WearKeys look={look} photo={photo} />
         {!look.onSale && (
           <p className="look-page__note">{t('lookStore.page.offSale')}</p>
         )}
@@ -234,7 +225,7 @@ function LookKeys({ look, onBuy }: { look: ILookListing; onBuy: () => void }) {
   if (lookIsTheirs(look, plusMember, now)) {
     return (
       <>
-        <WearKeys look={look} />
+        <WearKeys look={look} photo={photo} />
         <p className="look-page__note">
           {t(
             plusMember && lookInPlus(look, now)
@@ -312,9 +303,12 @@ function LookKeys({ look, onBuy }: { look: ILookListing; onBuy: () => void }) {
 export default function LookPage({
   look,
   onBack,
+  onOpen,
 }: {
   look: ILookListing;
   onBack: () => void;
+  /** Another look's page, in this one's place. */
+  onOpen: (id: string) => void;
 }) {
   const { t, locale } = useTranslation();
   const [picked, setPicked] = useState<number>();
@@ -329,6 +323,9 @@ export default function LookPage({
     Math.max(0, previews.length - 1),
   );
   const picture = previews[shown];
+  // A skin's photos turn by themselves, and wait while any is pointed at.
+  const isReel = hasSkinPhotos(look);
+  const hold = useReelHold();
   useWearOnceTheirs(look);
   // For the Store's anonymous daily counts: a look this account can still get.
   const { plusMember } = useLookStore();
@@ -359,11 +356,20 @@ export default function LookPage({
       >
         <div className="look-page__pictures">
           <div className={`look-page__stage look-page__stage--${look.kind}`}>
-            <LookPicture
-              pack={look.id}
-              preview={picture}
-              className={`look-page__picture${groundClass(picture, side)}`}
-            />
+            {isReel ? (
+              <SkinReel
+                look={look}
+                shown={shown}
+                onShow={setPicked}
+                hold={hold}
+              />
+            ) : (
+              <LookPicture
+                pack={look.id}
+                preview={picture}
+                className={`look-page__picture${groundClass(picture, side)}`}
+              />
+            )}
           </div>
         </div>
         <aside className="look-page__side">
@@ -378,11 +384,18 @@ export default function LookPage({
             <p className="look-page__what">
               {t(
                 (look.kind === 'theme' ? THEME_LINE[look.id] : undefined) ??
-                  LOOK_WHAT[look.kind],
+                  lookWhat(look.kind, previews),
               )}
             </p>
           )}
-          <div className="look-page__deal">
+          {/* The photos wait while the keys are pointed at too: a skin put
+              on opens on the filter in the photo, never on the one that came
+              while the key was being reached. */}
+          <div
+            className="look-page__deal"
+            onPointerEnter={hold.handlers.onPointerEnter}
+            onPointerLeave={hold.handlers.onPointerLeave}
+          >
             <div className="look-page__price">
               <LookTerms look={look} />
             </div>
@@ -392,6 +405,7 @@ export default function LookPage({
             <div className="look-page__actions">
               <LookKeys
                 look={look}
+                photo={picture?.photo?.page}
                 onBuy={() => {
                   noteStoreStep('buy', lookItem(look.id));
                   setBuying(true);
@@ -406,9 +420,15 @@ export default function LookPage({
               one part only said again what the kind above already says
               (Ivan, 2026-12-14: "fix the repeated knob ... just remove that
               ui for the knobs and sliders"). */}
-          {look.parts.length > 1 && <LookBrings parts={look.parts} />}
+          {look.parts.length > 1 && <LookBrings look={look} onOpen={onOpen} />}
+          <LookThemes look={look} onOpen={onOpen} />
           {previews.length > 1 && (
-            <LookSides look={look} shown={shown} onShow={setPicked} />
+            <LookSides
+              look={look}
+              shown={shown}
+              onShow={setPicked}
+              hold={isReel ? hold : undefined}
+            />
           )}
           {/* Somebody who has it needs no telling when it comes. */}
           {mayGet && (

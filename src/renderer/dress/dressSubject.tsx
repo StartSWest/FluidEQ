@@ -11,7 +11,7 @@ import { lookIsTheirs, type ILookListing } from '../../common/lookStore';
 import { addGalleryScene } from '../plus/galleryActions';
 import { useGalleryFinder } from '../plus/galleryStore';
 import { usePlusEntitled } from '../plus/GalleryParts';
-import { LOOK_WHAT } from '../store/LookParts';
+import { LOOK_WHAT, lookWhat } from '../store/LookParts';
 import { useLookStore } from '../store/lookStoreState';
 import { useLookWear } from '../store/lookWear';
 import { chooseGraphLook } from '../utils/graphStyle';
@@ -70,7 +70,7 @@ export const useDressSubject = (
         item,
         look,
         name: lookPackName(look.names, locale),
-        what: LOOK_WHAT[look.kind],
+        what: lookWhat(look.kind, look.previews),
         price: look.price,
         store: lookItem(look.id),
       };

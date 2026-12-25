@@ -159,6 +159,8 @@ const lookStore = {
     '이 룩을 입힌 FluidEQ 자체 창의 이미지입니다. 룩은 내 것이 된 뒤에 컴퓨터로 옵니다.',
   'lookStore.page.photo': '이미지 {number}/{count}',
   'lookStore.page.what.theme': '한 번 누르면 창 전체가 완전히 달라집니다.',
+  'lookStore.page.what.rackWhole':
+    '모든 필터를 저마다 하나의 장비로 그립니다: DSP, 마이크, 게임의 필터.',
   'lookStore.page.what.rack': 'DSP의 모든 카드를 꾸밉니다: 테두리와 재질.',
   'lookStore.page.what.knob': '모든 노브를 바꿉니다: EQ, 앰프, 각 효과의 노브.',
   'lookStore.page.what.slider':

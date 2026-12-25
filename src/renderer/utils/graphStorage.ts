@@ -92,7 +92,6 @@ export const VIEW_KEYS = {
   clean: 'fluideq.graphClean',
   grid: 'fluideq.graphGridHidden',
   coverage: 'fluideq.graphCoverageHidden',
-  meter: 'fluideq.graphMeterHidden',
   titlebarWave: 'fluideq.titlebarWaveHidden',
   waveHeight: 'fluideq.graphWaveHeight',
   wavePosition: 'fluideq.graphWavePosition',

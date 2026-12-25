@@ -104,7 +104,13 @@ describe('where a look is first shown, and on what ground', () => {
 
 describe("a look's page", () => {
   it('says what the look changes under its name', () => {
-    render(<LookPage look={look('knob', [DARK])} onBack={jest.fn()} />);
+    render(
+      <LookPage
+        look={look('knob', [DARK])}
+        onBack={jest.fn()}
+        onOpen={jest.fn()}
+      />,
+    );
     expect(document.querySelector('.look-page__what')).toHaveTextContent(
       en['lookStore.page.what.knob'],
     );
@@ -113,13 +119,17 @@ describe("a look's page", () => {
   it("says a theme's own line, and what every theme is for one without", () => {
     const theme = look('theme', [preview('cccccccccccc')]);
     const page = render(
-      <LookPage look={{ ...theme, id: 'tatami-room' }} onBack={jest.fn()} />,
+      <LookPage
+        look={{ ...theme, id: 'tatami-room' }}
+        onBack={jest.fn()}
+        onOpen={jest.fn()}
+      />,
     );
     expect(document.querySelector('.look-page__what')).toHaveTextContent(
       en['themeLine.tatami-room'],
     );
     page.unmount();
-    render(<LookPage look={theme} onBack={jest.fn()} />);
+    render(<LookPage look={theme} onBack={jest.fn()} onOpen={jest.fn()} />);
     expect(document.querySelector('.look-page__what')).toHaveTextContent(
       en['lookStore.page.what.theme'],
     );
@@ -139,6 +149,7 @@ describe("a look's page", () => {
       <LookPage
         look={{ ...look('theme', [DARK]), owned: true }}
         onBack={jest.fn()}
+        onOpen={jest.fn()}
       />,
     );
     const row = document.querySelector<HTMLElement>('.look-page__actions');
@@ -151,7 +162,11 @@ describe("a look's page", () => {
 
   it("names a control's pictures as the window's sides, this window's shown", () => {
     render(
-      <LookPage look={look('slider', [DARK, LIGHT])} onBack={jest.fn()} />,
+      <LookPage
+        look={look('slider', [DARK, LIGHT])}
+        onBack={jest.fn()}
+        onOpen={jest.fn()}
+      />,
     );
     expect(
       screen.getByRole('group', { name: en['lookStore.page.sides'] }),
@@ -175,7 +190,13 @@ describe("a look's page", () => {
 
   it('opens on the light side on a light window, the dark one on its ground', () => {
     act(() => setLightWindow(true));
-    render(<LookPage look={look('knob', [DARK, LIGHT])} onBack={jest.fn()} />);
+    render(
+      <LookPage
+        look={look('knob', [DARK, LIGHT])}
+        onBack={jest.fn()}
+        onOpen={jest.fn()}
+      />,
+    );
     expect(tiles()).toEqual([
       en['lookStore.page.side.dark'],
       `${en['lookStore.page.side.light']} (shown)`,
@@ -189,7 +210,11 @@ describe("a look's page", () => {
   it("numbers a theme's pictures, and shows no row for one picture", () => {
     const pictures = [preview('cccccccccccc'), preview('dddddddddddd')];
     const page = render(
-      <LookPage look={look('theme', pictures)} onBack={jest.fn()} />,
+      <LookPage
+        look={look('theme', pictures)}
+        onBack={jest.fn()}
+        onOpen={jest.fn()}
+      />,
     );
     expect(
       screen.getByRole('group', { name: en['lookStore.page.pictures'] }),
@@ -197,7 +222,13 @@ describe("a look's page", () => {
     expect(tiles()).toEqual(['Picture 1 of 2 (shown)', 'Picture 2 of 2']);
     page.unmount();
 
-    render(<LookPage look={look('theme', [pictures[0]])} onBack={jest.fn()} />);
+    render(
+      <LookPage
+        look={look('theme', [pictures[0]])}
+        onBack={jest.fn()}
+        onOpen={jest.fn()}
+      />,
+    );
     expect(document.querySelector('.look-sides')).toBeNull();
     expect(stage()).not.toBeNull();
   });

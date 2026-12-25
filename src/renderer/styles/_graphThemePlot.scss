@@ -34,7 +34,8 @@ it under the terms of the GNU General Public License version 3 or later.
 // weight, the glow and the euphoria colours are all decided in the frame loop
 // now; a canvas has no cascade, so the rules that used to live in a stylesheet
 // live in `liveTracePaint` instead.
-.graph-plot > svg {
+.graph-plot > svg,
+.graph-plot__sheet > svg {
   position: relative;
   z-index: 1;
 }

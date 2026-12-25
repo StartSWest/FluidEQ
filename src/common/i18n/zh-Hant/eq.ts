@@ -105,7 +105,6 @@ const eq = {
   'graph.switch.legend': '圖例',
   'graph.switch.wave': '波形',
   'graph.switch.grid': '網格',
-  'graph.switch.meter': '電平表',
   'graph.frequencyRange': '頻率範圍',
   'graph.frequencyRange.extendedHint':
     '延伸，10 Hz 至 20 kHz：比可聽範圍低一個八度，可看到低切與隆隆聲',
@@ -122,7 +121,6 @@ const eq = {
   'graph.legend.slope': '斜率 {value} dB/oct',
   'graph.analyserSlopeLookHint': '只有分析外觀和場景會繪製可傾斜的頻譜',
   'graph.item.grid': '網格',
-  'graph.item.meter': '電平表',
   'graph.waveHeight': '波形高度',
   'graph.waveHeightHint': '波形繪製的高度，從低矮的漣漪到整個圖表的高度',
   'graph.wavePosition': '波形位置',

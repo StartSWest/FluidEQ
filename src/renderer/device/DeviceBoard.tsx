@@ -4,10 +4,17 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 import { startGraphLoop } from '../dsp/graphLoop';
 import { readDspAnalysisLive } from '../dsp/store';
 import { useTranslation } from '../utils/I18nContext';
+import { areLayoutsHeld, onLayoutsLetGo } from '../utils/layoutHold';
 import { pageFit, type IDeviceFit, type IDeviceRoom } from './deviceFit';
 import {
   lastStand,
@@ -84,6 +91,7 @@ const DeviceBoard = ({
 }: IDeviceBoardProps) => {
   const { t, locale } = useTranslation();
   const host = useRef<HTMLDivElement>(null);
+  const board = useRef<HTMLDivElement>(null);
   const client = useRef<IDeviceClient>(undefined);
   const page = useDevicePage();
   const [needs, setNeeds] = useState<IDeviceNeeds | undefined>(
@@ -110,6 +118,27 @@ const DeviceBoard = ({
   const paintedAt = useRef<IDeviceStand['size']>(undefined);
   const failed = useRef(onFailed);
   failed.current = onFailed;
+  const roomNow = useRef(room);
+  roomNow.current = room;
+  /** The room what is shown was laid out for; behind `room` until it is. */
+  const laidFor = useRef(room);
+  /** Shows what is laid out over the room there is, scaled where it differs. */
+  const showOver = useRef<(now: IDeviceRoom) => void>(undefined);
+  showOver.current = (now) => {
+    const was = laidFor.current;
+    if (!board.current || !fit.stretch || !plan || !(now.width > 0)) {
+      return;
+    }
+    const [across, down] =
+      was.width > 0 && was.height > 0 && now.height > 0
+        ? fit.stretch(now, was, plan)
+        : [1, 1];
+    const isStill = across === 1 && down === 1;
+    board.current.style.transform = isStill ? '' : `scale(${across}, ${down})`;
+    board.current.style.transformOrigin =
+      isStill || fit.from === 'page' ? '50% 0' : '0 0';
+    board.current.style.willChange = isStill ? '' : 'transform';
+  };
 
   // The desk has what the page says otherwise just now, so they are put
   // together each time the device is told.
@@ -174,8 +203,7 @@ const DeviceBoard = ({
   // shows of it without scrolling. Never the card's height, which is the
   // device's own and would chase itself.
   useEffect(() => {
-    const board = host.current?.parentElement;
-    const place = board?.parentElement;
+    const place = board.current?.parentElement;
     if (!place) {
       return undefined;
     }
@@ -186,10 +214,23 @@ const DeviceBoard = ({
     const look = () => {
       const { width } = whole;
       const height = Math.max(0, whole.height - (notices?.offsetHeight ?? 0));
-      setRoom((was) =>
-        was.width === width && was.height === height ? was : { width, height },
-      );
+      // While its room is being resized what is drawn is only scaled to it:
+      // laid out again at every step, fifteen sliders took 110 ms of each
+      // (`layoutHold.ts`).
+      if (fit.stretch) {
+        // Over the new room at once, for the frames until it is laid out; and
+        // resized and back, nothing is left scaled.
+        showOver.current?.({ width, height });
+        if (areLayoutsHeld()) {
+          return;
+        }
+      }
+      const was = roomNow.current;
+      if (was.width !== width || was.height !== height) {
+        setRoom({ width, height });
+      }
     };
+    const forgetHold = onLayoutsLetGo(look);
     const watchRoom = fit.from === 'page' ? watchPageRoom : watchBoxRoom;
     const forget = watchRoom(place, (next) => {
       whole = next;
@@ -200,6 +241,7 @@ const DeviceBoard = ({
       sizes.observe(notices);
     }
     return () => {
+      forgetHold();
       forget();
       sizes.disconnect();
     };
@@ -224,6 +266,15 @@ const DeviceBoard = ({
     );
   };
   const width = plan ? widthOf(plan) : 0;
+
+  // A page's device is as large as its room says; a row of sliders is laid out
+  // by its design, which answers a moment later (`laidFor`).
+  useLayoutEffect(() => {
+    if (fit.from === 'page') {
+      laidFor.current = room;
+    }
+    showOver.current?.(room);
+  }, [fit, room, plan, width]);
 
   /** Paints it as large as its page has room for, if that has changed. */
   const showAt = useRef<(drawn: IDevicePlan) => void>(undefined);
@@ -268,10 +319,13 @@ const DeviceBoard = ({
       if (!state || !now) {
         return;
       }
+      const asked = roomNow.current;
       told.current = state;
       now.state(state);
       const next = await now.plan(state);
       if (next && !abort.signal.aborted) {
+        laidFor.current = asked;
+        showOver.current?.(roomNow.current);
         // Its size with its places, and not once the page has been put
         // together again: a new device waits for nothing else.
         showAt.current?.(next);
@@ -339,6 +393,7 @@ const DeviceBoard = ({
 
   return (
     <div
+      ref={board}
       className="device-board"
       style={
         plan

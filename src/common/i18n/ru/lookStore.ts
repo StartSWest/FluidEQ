@@ -164,6 +164,8 @@ const lookStore = {
     'Снимки собственного окна FluidEQ с этим стилем. Стиль приходит на ваш компьютер, когда становится вашим.',
   'lookStore.page.photo': 'Снимок {number} из {count}',
   'lookStore.page.what.theme': 'Одно нажатие — и всё окно уже в другом месте.',
+  'lookStore.page.what.rackWhole':
+    'Рисует каждый фильтр отдельным прибором: фильтры DSP, микрофона и ваших игр.',
   'lookStore.page.what.rack':
     'Оформляет каждую карточку DSP: её рамку и материал.',
   'lookStore.page.what.knob':

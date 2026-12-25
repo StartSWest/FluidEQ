@@ -31,7 +31,7 @@ import usePerformanceContext from './utils/performanceContext';
 import KaraokeSceneAppearanceControls from './karaoke/KaraokeSceneAppearanceControls';
 import useMediaQuery from './utils/useMediaQuery';
 import {
-  setSoundPaneFolded,
+  slideSoundPane,
   subscribeSoundPaneRequests,
   useSoundPaneFolded,
   useSoundPaneSlide,
@@ -99,6 +99,7 @@ import { shortWindowPaneKey, belowGraphPaneKey } from './utils/paneSizes';
 import useWorkspaceAxis from './utils/workspaceAxis';
 import FrequencyResponseChart from './graph/FrequencyResponseChart';
 import GraphCard from './graph/GraphCard';
+import { showOnGraphCard } from './graph/graphCardTab';
 import eqReachesSound from './utils/eqReachesSound';
 import useWindowFloor from './utils/windowFloor';
 import { type TEngineState } from './components/ActionsMenu';
@@ -299,18 +300,22 @@ const AppContent = () => {
 
   const karaokeBackground = useKaraokeBackgroundChoice();
 
-  // The announcement of new scenes plays its first one on the EQ page's
-  // graph (`SceneAnnouncementDialog`), as the gallery's own button does.
-  useEffect(
+  // Where something just put on the graph is seen: the graph's card, where it
+  // is open under this page (Ivan, 2026-12-25: "if graph is open it shows,
+  // otherwise it jumps to main"), and the EQ page's graph where it is not.
+  const showGraph = useCallback(
     () =>
-      subscribeGraphShowRequests(() =>
-        showGalleryGraph(() => {
+      showGalleryGraph(() => {
+        if (!showOnGraphCard('graph')) {
           showGraphOn('eq');
           selectTopWorkspaceTab('eq');
-        }),
-      ),
+        }
+      }),
     [showGraphOn, selectTopWorkspaceTab],
   );
+  // The announcement of new scenes plays its first one there
+  // (`SceneAnnouncementDialog`), as the gallery's own button does.
+  useEffect(() => subscribeGraphShowRequests(showGraph), [showGraph]);
 
   usePlusTabOpensApp(isAmp, openPageFromPlayer);
 
@@ -484,7 +489,7 @@ const AppContent = () => {
     if (isSoundPaneOverPage) {
       setRightPaneOpen(true);
     } else {
-      setSoundPaneFolded(false);
+      slideSoundPane(false);
     }
   });
   useEffect(() => subscribeSoundPaneRequests(() => showSoundPane()), []);
@@ -775,12 +780,7 @@ const AppContent = () => {
               onEqPillApproach={preloadEqPillOnApproach}
               onOpenEngineDialog={engine.handleOpenEngineDialog}
               onSignIn={() => dialogs.setAccountDialogPage('home')}
-              onShowGalleryGraph={() =>
-                showGalleryGraph(() => {
-                  showGraphOn('eq');
-                  selectTopWorkspaceTab('eq');
-                })
-              }
+              onShowGalleryGraph={showGraph}
             />
             <WorkspacePlayers
               activeTab={activeWorkspaceTab}
@@ -875,7 +875,6 @@ const AppContent = () => {
                       mounts.showsKaraokeGraphBackdrop ||
                       mounts.showsLibraryGraphBackdrop
                     }
-                    isAppFullScreen={isAnyFullScreen}
                     backdropControls={
                       activeWorkspaceTab === 'karaoke' &&
                       karaokeBackground === 'graph' ? (
@@ -917,7 +916,7 @@ const AppContent = () => {
           onToggle={() =>
             isSoundPaneOverPage
               ? setRightPaneOpen((open) => !open)
-              : setSoundPaneFolded(!isSoundPaneFolded)
+              : slideSoundPane(!isSoundPaneFolded)
           }
           behindAmp={behindAmp}
           engine={engineStatus?.engine ?? null}

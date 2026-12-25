@@ -165,6 +165,8 @@ const lookStore = {
   'lookStore.page.photo': 'Imagem {number} de {count}',
   'lookStore.page.what.theme':
     'Um clique, e a janela inteira está em outro lugar.',
+  'lookStore.page.what.rackWhole':
+    'Desenha cada filtro como um aparelho próprio: os do DSP, os do microfone e os dos seus jogos.',
   'lookStore.page.what.rack':
     'Veste cada cartão do DSP: sua moldura e seu material.',
   'lookStore.page.what.knob':

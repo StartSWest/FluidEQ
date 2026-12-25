@@ -4,6 +4,8 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
+import { areLayoutsHeld, onLayoutsLetGo } from './layoutHold';
+
 /**
  * A callback ref that keeps an element's own height on it as a custom
  * property, in whole pixels, for its descendants to size themselves from.
@@ -18,24 +20,37 @@ SPDX-License-Identifier: GPL-3.0-or-later
  *
  * The element needs `contain: size` (or a height from its grid row) so the
  * height it reports is not one its own descendants gave it.
+ *
+ * `keepsBack` says it is not to be written while it is being resized
+ * (`layoutHold.ts`): written, every descendant is styled again.
  */
 const heightProperty =
-  (property: `--${string}`) =>
+  (
+    property: `--${string}`,
+    keepsBack: (element: HTMLElement) => boolean = () => false,
+  ) =>
   (element: HTMLElement | null): (() => void) | undefined => {
     if (!element || typeof ResizeObserver === 'undefined') {
       return undefined;
     }
+    let height: number | undefined;
+    const write = () => {
+      if (height !== undefined) {
+        element.style.setProperty(property, `${Math.round(height)}px`);
+      }
+    };
     const observer = new ResizeObserver((entries) => {
-      const latest = entries[entries.length - 1];
-      if (latest) {
-        element.style.setProperty(
-          property,
-          `${Math.round(latest.contentRect.height)}px`,
-        );
+      height = entries[entries.length - 1]?.contentRect.height ?? height;
+      if (!areLayoutsHeld() || !keepsBack(element)) {
+        write();
       }
     });
     observer.observe(element);
-    return () => observer.disconnect();
+    const forget = onLayoutsLetGo(write);
+    return () => {
+      forget();
+      observer.disconnect();
+    };
   };
 
 export default heightProperty;

@@ -93,13 +93,11 @@ import {
   setGraphPalette,
   setGraphView,
   toggleGraphFullScreen,
-  toggleGraphMeter,
   toggleGraphGrid,
   cycleGraphContents,
   setGraphContents,
   useGraphContents,
   useGraphFullScreen,
-  useGraphMeterHidden,
   useGraphGridHidden,
   useGraphWaveHidden,
   useHiddenCurves,
@@ -145,6 +143,12 @@ import {
   setGraphSceneBlur,
   useOverlayOpacity,
 } from '../utils/graphOverlay';
+import {
+  areLayoutsHeld,
+  releaseSheet,
+  stretchSheet,
+  useOnLayoutsLetGo,
+} from '../utils/layoutHold';
 import useMomentaryHold from '../utils/useMomentaryHold';
 import {
   clearListenerWave,
@@ -169,6 +173,7 @@ import useBandWidthEdits from './useBandWidthEdits';
 import shownCurves from './shownCurves';
 import isOwnAnimationEnd from '../utils/ownAnimationEnd';
 import GraphGallery from './GraphGallery';
+import GraphLookChoices, { PALETTE_LABEL_KEYS } from './GraphLookChoices';
 import EditLookKeyFace from './EditLookKeyFace';
 import liveTraceCurves from './liveTraceCurves';
 import { useWindowMode } from '../player/windowModeStore';
@@ -201,20 +206,6 @@ type PendingPointEdit = Partial<
  * graph. At full strength five curves of similar weight read as a tangle with
  * no obvious answer in it.
  */
-
-/**
- * What each palette is called, for the toggle that cycles them.
- *
- * The designer's own names, so the same three things are called the same
- * three words in both places somebody meets them.
- */
-const PALETTE_LABEL_KEYS: Record<GraphPalette, TranslationKey> = {
-  signal: 'look.palette.flat',
-  rainbow: 'look.palette.frequency',
-  level: 'look.palette.level',
-  heat: 'look.palette.heat',
-  auto: 'look.palette.auto',
-};
 
 /**
  * The keyframes that hold the look's name up, in GraphTheme.scss.
@@ -407,8 +398,6 @@ interface IFrequencyResponseChartProps {
   /** The Karaoke stage remains behind the graph, including Plus looks. */
   hasPlaybackBackdrop?: boolean;
   backdropControls?: ReactNode;
-  /** The app in full screen, any page's: the side bar and its meter hidden. */
-  isAppFullScreen?: boolean;
   /**
    * The card's tab row under a page (`GraphCard`), across the card's top:
    * the plot and everything over it stand under it.
@@ -430,7 +419,6 @@ const FrequencyResponseChart = ({
   isVisible,
   hasPlaybackBackdrop = false,
   backdropControls,
-  isAppFullScreen = false,
   head,
 }: IFrequencyResponseChartProps) => {
   const { t } = useTranslation();
@@ -515,7 +503,6 @@ const FrequencyResponseChart = ({
   // either, and the 2D looks stay on their plot.
   const isCardInColumn = graphView === 'normal';
   const isPlotPartOfWindow = isCardInColumn && windowMode !== 'player';
-  const isMeterHidden = useGraphMeterHidden();
   const isWaveHidden = useGraphWaveHidden();
   const hiddenCurves = useHiddenCurves();
   // Which of the five arrangements the switches add up to, so the View menu's
@@ -1123,16 +1110,44 @@ const FrequencyResponseChart = ({
   const [width, setWidth] = useState<number>(0);
   const [height, setHeight] = useState<number>(0);
 
-  const updateDimensions = useCallback(() => {
-    const newWidth = ref.current?.clientWidth;
-    if (newWidth && newWidth > 0) {
-      setWidth(newWidth);
+  // What the chart is drawn on, and the size it is drawn for: stretched to
+  // the box while that is being resized (`layoutHold.ts`).
+  const sheetRef = useRef<HTMLDivElement>(null);
+  const drawnRef = useRef({ width, height });
+  useLayoutEffect(() => {
+    drawnRef.current = { width, height };
+    if (sheetRef.current) {
+      releaseSheet(sheetRef.current);
     }
-    const newHeight = ref.current?.clientHeight;
-    if (newHeight && newHeight > 0) {
-      setHeight(newHeight);
+  }, [width, height]);
+
+  const updateDimensions = useCallback(() => {
+    const box = {
+      width: ref.current?.clientWidth ?? 0,
+      height: ref.current?.clientHeight ?? 0,
+    };
+    const sheet = sheetRef.current;
+    const drawn = drawnRef.current;
+    if (sheet && drawn.width > 0 && drawn.height > 0) {
+      if (areLayoutsHeld()) {
+        stretchSheet(sheet, drawn, box);
+        return;
+      }
+      if (drawn.width === box.width && drawn.height === box.height) {
+        releaseSheet(sheet);
+      } else {
+        // For the frame until it is drawn again.
+        stretchSheet(sheet, drawn, box);
+      }
+    }
+    if (box.width > 0) {
+      setWidth(box.width);
+    }
+    if (box.height > 0) {
+      setHeight(box.height);
     }
   }, []);
+  useOnLayoutsLetGo(updateDimensions);
 
   /**
    * Watch the box itself, not the things thought to change it.
@@ -1800,9 +1815,19 @@ const FrequencyResponseChart = ({
                   }}
                   isGridHidden={isDisplayedGridHidden}
                   onToggleGrid={toggleGraphGrid}
-                  isMeterHidden={isMeterHidden}
-                  onToggleMeter={toggleGraphMeter}
-                  isMeterOffered={!isAppFullScreen}
+                  lookChoices={
+                    <GraphLookChoices
+                      palette={graphPalette}
+                      isColouringOffered={
+                        !hasOwnSettings && isPaletteSelectable
+                      }
+                      colouringReason={
+                        isColouringAvailable
+                          ? undefined
+                          : t('look.palette.needsSecond')
+                      }
+                    />
+                  }
                   waveHeight={waveHeight}
                   onChangeWaveHeight={setWaveHeight}
                   wavePosition={wavePosition}
@@ -1913,53 +1938,55 @@ const FrequencyResponseChart = ({
         className={`graph-plot${width > 0 && height > 0 ? ' is-measured' : ''}`}
         ref={ref}
       >
-        {windowMode !== 'player' && <GraphOrnaments />}
-        {/* Mounted in Clean too, with nothing to draw: the grid is the
+        <div className="graph-plot__sheet" ref={sheetRef}>
+          {windowMode !== 'player' && <GraphOrnaments />}
+          {/* Mounted in Clean too, with nothing to draw: the grid is the
             chart's, and Clean keeps the grid. */}
-        {isLoading ? (
-          <div className="center full row">
-            <Spinner />
-          </div>
-        ) : (
-          <Chart
-            data={displayData}
-            outputOffset={isPreampLive ? liveEnginePreamp : undefined}
-            dimensions={dimensions}
-            editablePoints={canEditEqCurve ? editablePoints : NO_POINTS}
-            eqDevice={eqDevice}
-            onEqInk={setEqInk}
-            ownCurve={
-              selectedFilterIds.length === 1
-                ? bandLines[selectedFilterIds[0]]
-                : undefined
-            }
-            liveCurves={liveCurves}
-            isLiveOutputForeground={isLiveOutputForeground}
-            isPlotPartOfWindow={isPlotPartOfWindow}
-            // The look switched off by the wave's own switch, said on the
-            // plot with the way back (`LookHiddenChip`). Clean leaves that
-            // switch on (`setGraphContents`): it takes every drawing off on
-            // purpose, and the plot says nothing over it.
-            onShowLook={
-              isEngineUsable && isWaveHidden ? showGraphWave : undefined
-            }
-            topClearance={optionsFoot}
-            // This plot fills the screen on a double-click (see `Chart`).
-            onPlotDoubleClick={() =>
-              setGraphView(viewAfterPlotDoubleClick(getGraphView()))
-            }
-            onMarqueeSelect={
-              canEditEqCurve
-                ? (ids, additive) =>
-                    setSelectedFilterIds(
-                      additive
-                        ? [...new Set([...selectedFilterIds, ...ids])]
-                        : ids,
-                    )
-                : undefined
-            }
-          />
-        )}
+          {isLoading ? (
+            <div className="center full row">
+              <Spinner />
+            </div>
+          ) : (
+            <Chart
+              data={displayData}
+              outputOffset={isPreampLive ? liveEnginePreamp : undefined}
+              dimensions={dimensions}
+              editablePoints={canEditEqCurve ? editablePoints : NO_POINTS}
+              eqDevice={eqDevice}
+              onEqInk={setEqInk}
+              ownCurve={
+                selectedFilterIds.length === 1
+                  ? bandLines[selectedFilterIds[0]]
+                  : undefined
+              }
+              liveCurves={liveCurves}
+              isLiveOutputForeground={isLiveOutputForeground}
+              isPlotPartOfWindow={isPlotPartOfWindow}
+              // The look switched off by the wave's own switch, said on the
+              // plot with the way back (`LookHiddenChip`). Clean leaves that
+              // switch on (`setGraphContents`): it takes every drawing off on
+              // purpose, and the plot says nothing over it.
+              onShowLook={
+                isEngineUsable && isWaveHidden ? showGraphWave : undefined
+              }
+              topClearance={optionsFoot}
+              // This plot fills the screen on a double-click (see `Chart`).
+              onPlotDoubleClick={() =>
+                setGraphView(viewAfterPlotDoubleClick(getGraphView()))
+              }
+              onMarqueeSelect={
+                canEditEqCurve
+                  ? (ids, additive) =>
+                      setSelectedFilterIds(
+                        additive
+                          ? [...new Set([...selectedFilterIds, ...ids])]
+                          : ids,
+                      )
+                  : undefined
+              }
+            />
+          )}
+        </div>
       </div>
     </div>
   ) : null;

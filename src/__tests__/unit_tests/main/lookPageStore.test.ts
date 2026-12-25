@@ -122,6 +122,45 @@ describe('createLookPageStore', () => {
     );
   });
 
+  it('brings all of them before a look is put on, and says how many are here', async () => {
+    const { store, kept, asked } = storeWith(whole);
+    const steps: string[] = [];
+    const step = (done: number, all: number) => steps.push(`${done}/${all}`);
+    await expect(store.whole('synthwave', step)).resolves.toBe('whole');
+    expect(kept.size).toBe(PAGES.length + 1);
+    expect(steps[0]).toBe('0/7');
+    expect(steps[steps.length - 1]).toBe('7/7');
+    // A second time they are read from here, and nobody is asked.
+    asked.length = 0;
+    steps.length = 0;
+    await expect(store.whole('synthwave', step)).resolves.toBe('whole');
+    expect(steps).toEqual(['7/7']);
+    expect(asked).toEqual([]);
+  });
+
+  it('says when some could not come, and when the server keeps them back', async () => {
+    const nothing = () => undefined;
+    const some = storeWith((page) =>
+      page === 'curve' ? { kind: 'fallback' } : whole(page),
+    );
+    await expect(some.store.whole('synthwave', nothing)).resolves.toBe('part');
+    const none = storeWith(() => ({ kind: 'refused' }));
+    await expect(none.store.whole('synthwave', nothing)).resolves.toBe('none');
+    const plain = storeWith(whole, { named: false });
+    await expect(plain.store.whole('synthwave', nothing)).resolves.toBe(
+      'whole',
+    );
+  });
+
+  it('says once that a look being worn has to be fetched, and nothing of one that is here', async () => {
+    const { store } = storeWith(whole);
+    const onAway = jest.fn();
+    await store.list('synthwave', onAway);
+    expect(onAway).toHaveBeenCalledTimes(1);
+    await store.list('synthwave', onAway);
+    expect(onAway).toHaveBeenCalledTimes(1);
+  });
+
   it('hands out a page with the frame that goes round it', async () => {
     const { store } = storeWith(whole);
     await expect(store.read('synthwave', 'master')).resolves.toEqual({

@@ -17,6 +17,7 @@ import {
   type TLookListingKind,
 } from '../../common/lookStore';
 import type { TLookPackKind } from '../../common/lookPack';
+import { skinPhotoBox } from '../../common/skinPhotos';
 import Glyph from '../community/Glyph';
 import { creditsText } from '../plus/credits';
 import PlusMark from '../plus/PlusMark';
@@ -35,6 +36,18 @@ export const LOOK_WHAT: Record<TLookPackKind, TranslationKey> = {
   wave: 'lookStore.page.what.wave',
   meter: 'lookStore.page.what.meter',
 };
+
+/**
+ * What this look changes. A DSP skin with a photo of every filter draws each
+ * one whole; the skins before them gave the cards a frame and a material.
+ */
+export const lookWhat = (
+  kind: TLookPackKind,
+  previews: readonly ILookPreviewRef[],
+): TranslationKey =>
+  previews.some(({ photo }) => photo !== undefined)
+    ? 'lookStore.page.what.rackWhole'
+    : LOOK_WHAT[kind];
 
 /** What each kind of look is called on its card and its page. */
 export const LOOK_KIND_KEY: Record<TLookListingKind, TranslationKey> = {
@@ -79,7 +92,14 @@ export function LookPicture({
       style={style}
     >
       {url ? (
-        <img src={url} alt="" draggable={false} />
+        <img
+          src={url}
+          alt=""
+          draggable={false}
+          style={
+            preview?.photo && { objectViewBox: skinPhotoBox(preview.photo) }
+          }
+        />
       ) : (
         <span className="look-picture__wait" aria-hidden="true" />
       )}

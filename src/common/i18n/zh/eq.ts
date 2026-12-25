@@ -122,7 +122,6 @@ const eq: Partial<Dictionary> = {
   'graph.switch.legend': '图例',
   'graph.switch.wave': '波形',
   'graph.switch.grid': '网格',
-  'graph.switch.meter': '电平表',
   'graph.frequencyRange': '频率范围',
   'graph.frequencyRange.extendedHint':
     '扩展，10 Hz 至 20 kHz：比可听范围低一个倍频程，可看到低切和隆隆声',
@@ -139,7 +138,6 @@ const eq: Partial<Dictionary> = {
   'graph.legend.slope': '斜率 {value} dB/倍频程',
   'graph.analyserSlopeLookHint': '只有分析外观和场景会绘制可倾斜的频谱',
   'graph.item.grid': '网格',
-  'graph.item.meter': '电平表',
   'graph.waveHeight': '波形高度',
   'graph.waveHeightHint': '将波形从几乎平坦调整到占满图表高度',
   'graph.wavePosition': '波形位置',

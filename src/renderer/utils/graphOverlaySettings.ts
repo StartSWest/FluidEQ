@@ -155,30 +155,6 @@ export const useGraphCoverageHidden = () =>
   );
 
 /**
- * Whether the output level meter is drawn at all.
- *
- * It lives in the sidebar rather than on the plot, so hiding it is not a
- * statement about the graph — but the graph's View menu is where every other
- * "show me less" switch already is, and a second menu somewhere else for one
- * more toggle is worse than a slightly broad one here.
- *
- * NOT per view mode, unlike the grid and the coverage wash. Those are about how
- * busy the drawing should be in a given mode, and the answer genuinely differs
- * over a video. The sidebar is the same sidebar in every mode, so a meter that
- * appeared and vanished as the view changed would only ever be surprising.
- */
-const meterSetting = createFlagSetting(VIEW_KEYS.meter, false);
-
-export const toggleGraphMeter = () => {
-  meterSetting.set(!meterSetting.get());
-};
-
-export const getGraphMeterHidden = () => meterSetting.get();
-
-export const useGraphMeterHidden = () =>
-  useSyncExternalStore(meterSetting.subscribe, meterSetting.get, () => false);
-
-/**
  * Whether the titlebar's waveform was hidden, as stored before it always
  * showed (Ivan, 2026-11-16: "take out hide the top wave, that one always
  * shows"). Read once, by the waveform's own migration of the first version's

@@ -160,6 +160,8 @@ const lookStore = {
     'このルックを付けた FluidEQ 自身のウィンドウの画像です。ルックはあなたのものになってからコンピューターに届きます。',
   'lookStore.page.photo': '画像 {number} / {count}',
   'lookStore.page.what.theme': 'ワンクリックで、ウィンドウは別の場所へ。',
+  'lookStore.page.what.rackWhole':
+    'すべてのフィルターを一台ずつの機器として描きます：DSP、マイク、ゲームのフィルター。',
   'lookStore.page.what.rack': 'DSP のすべてのカードを装います：枠と素材。',
   'lookStore.page.what.knob':
     'すべてのノブを変えます：EQ、アンプ、各エフェクトのノブ。',

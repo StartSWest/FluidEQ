@@ -103,8 +103,12 @@ const PAGES: Record<string, string[]> = {
   walnut: THEMES_PAGES,
   'cork-sliders': ['main-eq', 'graph-eq'],
   'cork-wave': ['front-wave'],
+  'cork-meter': ['front-column'],
 };
 const getLookDevices = jest.fn(async (id: string) => PAGES[id] ?? []);
+
+/** Main’s word that a look being worn has to be fetched first. */
+let sayAway: (id: string) => void = () => undefined;
 
 /** Whose drawing it is; every one says so in its code. */
 const whose = (worn: TWornDevice) =>
@@ -147,6 +151,10 @@ beforeAll(() => {
     value: {
       ipcRenderer: {
         getLookDevices,
+        onLookDevicesAway: (listener: typeof sayAway) => {
+          sayAway = listener;
+          return () => undefined;
+        },
         readLookDevice: async (id: string) => ({ code: id, pictures: {} }),
       },
     },
@@ -225,6 +233,44 @@ describe('whose drawing a place wears', () => {
     expect(places.current).toEqual(own);
     act(() => wearInstrument('meter', 'blueprint'));
     await waitFor(() => expect(places.current).toEqual(ALL_BLUEPRINT));
+  });
+
+  it('is, for the meter by itself, that of the look the meter was chosen from', async () => {
+    const { result } = renderHook(() =>
+      whose(useWornDevice('meter', 'front-column')),
+    );
+    expect(result.current).toBeUndefined();
+    // Bought alone, over no theme.
+    act(() => wearInstrument('meter', 'cork-meter'));
+    await waitFor(() => expect(result.current).toBe('cork-meter'));
+    // A theme's stands in the theme's own whole column, and not twice.
+    await wearBlueprint();
+    expect(result.current).toBeUndefined();
+    // Another knob, and the column is FluidEQ's: the meter is still the theme's.
+    act(() => setKnobDesign(packChoice('cork-knob')));
+    await waitFor(() => expect(result.current).toBe('blueprint'));
+    act(() => wearInstrument('meter', undefined));
+    expect(result.current).toBeUndefined();
+  });
+
+  it('is FluidEQ’s own while the look’s files are being fetched, and never an empty place', async () => {
+    let comes: (pages: string[]) => void = () => undefined;
+    getLookDevices.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          comes = resolve;
+        }),
+    );
+    const { result } = renderHook(() =>
+      whose(useWornDevice('wave', 'front-wave')),
+    );
+    act(() => wearInstrument('wave', 'cork-wave'));
+    // The control: on its way from this computer, the place is kept for it.
+    expect(result.current).toBe(COMING);
+    act(() => sayAway('cork-wave'));
+    expect(result.current).toBeUndefined();
+    await act(async () => comes(['front-wave']));
+    await waitFor(() => expect(result.current).toBe('cork-wave'));
   });
 
   it('is that of a piece worn alone, with no theme', async () => {

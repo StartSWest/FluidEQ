@@ -12,6 +12,7 @@ import {
   ownedScenes,
   type IOwnedScene,
 } from '../plus/ownedScenes';
+import { requestGraphShow } from '../plus/graphShowRequest';
 import { useSceneStore } from '../plus/sceneStore';
 import useChatPopover from '../studio/chat/useChatPopover';
 import { chooseGraphLook, useSelectedLookId } from '../utils/graphStyle';
@@ -186,7 +187,11 @@ export function YoursKindFilter({
 function YoursSceneCard({ scene }: { scene: IOwnedScene }) {
   const { t } = useTranslation();
   const playing = useSelectedLookId() === scene.lookId;
-  const play = () => chooseGraphLook(scene.lookId);
+  // On the graph, and the graph on screen, as from the scene's own page.
+  const play = () => {
+    chooseGraphLook(scene.lookId);
+    requestGraphShow();
+  };
   return (
     <article
       className={`gallery-card look-card look-card--scene${playing ? ' look-card--worn' : ''}`}

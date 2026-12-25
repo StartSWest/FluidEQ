@@ -34,7 +34,12 @@ export const BANDS_SCROLLER =
 
 /** The rail's height on the rail, which the sliders' length is worked out
  * from (`MainContent.scss`). */
-const measureRail = heightProperty('--bands-rail-height');
+const measureRail = heightProperty(
+  '--bands-rail-height',
+  // Under a theme's own drawing of them the sliders are not seen, and their
+  // length can wait for the end of a drag: 29 ms of each step of one.
+  (rail) => rail.querySelector('.device-board') !== null,
+);
 
 /** That, and what the pane round it needs for a full track, which is where
  * the pane under the graph opens until the divider is moved. */

@@ -8,7 +8,7 @@
  * are written in.
  */
 .graph-eq-device,
-.graph-plot > .graph-eq-names {
+:is(.graph-plot, .graph-plot__sheet) > .graph-eq-names {
   position: absolute;
   z-index: 1;
   top: 0;
@@ -37,7 +37,7 @@
  * Every gesture on bare plot is the chart's own sheet's, under this one: what
  * takes the pointer here is what is worked here.
  */
-.graph-plot > .graph-eq-names {
+:is(.graph-plot, .graph-plot__sheet) > .graph-eq-names {
   pointer-events: none;
 
   .graph-edit-point,

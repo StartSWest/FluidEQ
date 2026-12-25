@@ -127,7 +127,6 @@ const eq: Partial<Dictionary> = {
   'graph.switch.legend': 'Legenda',
   'graph.switch.wave': 'Onda',
   'graph.switch.grid': 'Grade',
-  'graph.switch.meter': 'Medidor de nível',
   'graph.frequencyRange': 'Faixa de frequências',
   'graph.frequencyRange.extendedHint':
     'Estendida, de 10 Hz a 20 kHz: uma oitava abaixo do audível, onde aparecem o corte de graves e o ronco',
@@ -147,7 +146,6 @@ const eq: Partial<Dictionary> = {
   'graph.analyserSlopeLookHint':
     'Só os visuais de Análise e as cenas desenham um espectro que dá para inclinar',
   'graph.item.grid': 'a grade',
-  'graph.item.meter': 'o medidor de nível',
   'graph.waveHeight': 'Altura da onda',
   'graph.waveHeightHint':
     'Ajuste a onda de quase plana até toda a altura do gráfico',

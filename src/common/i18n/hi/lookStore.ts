@@ -161,6 +161,8 @@ const lookStore = {
     'FluidEQ की अपनी विंडो की तस्वीरें, यह लुक पहने हुए। लुक आपका होते ही आपके कंप्यूटर पर आ जाता है।',
   'lookStore.page.photo': 'तस्वीर {number} / {count}',
   'lookStore.page.what.theme': 'एक क्लिक, और पूरी विंडो कहीं और।',
+  'lookStore.page.what.rackWhole':
+    'हर फ़िल्टर को अपने अलग उपकरण के रूप में दिखाता है: DSP के, माइक के और आपके गेम के।',
   'lookStore.page.what.rack':
     'DSP के हर कार्ड को सजाता है: उसका फ़्रेम और उसकी सामग्री।',
   'lookStore.page.what.knob': 'हर नॉब बदलता है: EQ, ऐम्प और हर इफ़ेक्ट के।',

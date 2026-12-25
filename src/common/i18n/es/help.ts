@@ -644,7 +644,6 @@ const help: Record<keyof typeof en, string> = {
     'Cuánto espectro abarca el gráfico: 10 Hz–20 kHz de entrada, 20 Hz–20 kHz, 10 Hz–30 kHz, o 20 Hz–16 kHz, donde las grabaciones tienen sonido. Sin cuadrícula abarca 20 Hz–16 kHz.',
   'help.graph.slope':
     'Inclina el analizador, y el espectro que oye cada escena, hasta 6 dB por octava, para que la música, que cae hacia los agudos, se vea más plana. Desactivado por defecto; los estilos estándar que no dibujan el analizador lo ignoran.',
-  'help.graph.meter': 'El medidor de salida del panel izquierdo.',
   'help.graph.drawing':
     'Fotogramas y Calidad, por separado para los estilos estándar y las escenas.',
   'help.graph.sampleScene': 'Aurora',

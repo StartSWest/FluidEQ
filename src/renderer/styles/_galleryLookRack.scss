@@ -23,8 +23,8 @@ $rack-deep: color-mix(in srgb, $black 90%, $white);
   .look-face__rail {
     border-inline: 1px solid color-mix(in srgb, $black 76%, $white);
     background:
-      radial-gradient(circle, $black 0 28%, transparent 31%) center / 100%
-        14px repeat-y,
+      radial-gradient(circle, $black 0 28%, transparent 31%) center / 100% 14px
+        repeat-y,
       $rack-steel;
   }
 
@@ -68,6 +68,11 @@ $rack-deep: color-mix(in srgb, $black 90%, $white);
     grid-template-columns: 7% 1fr 7%;
     aspect-ratio: 1.9;
     border-block: 2px solid $rack-deep;
+  }
+
+  // A filter's photo stands whole between the ears, at its own shape.
+  .look-face__unit--photo {
+    aspect-ratio: 1.5;
   }
 
   .look-face__ear {

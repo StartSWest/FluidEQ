@@ -14,7 +14,7 @@ import {
   type TLookPicture,
 } from '../utils/drawnStyles';
 import { useDrawnStyleLook } from '../utils/graphStyle';
-import DrawnStyleLayer from './DrawnStyleLayer';
+import DrawnStyleLayer, { type TDrawingTurn } from './DrawnStyleLayer';
 import LiveTraceCanvas, { type ILiveTraceCanvasProps } from './LiveTraceCanvas';
 // The spectrum's own ends, 20 Hz and 20 kHz: the EQ's (`common/constants`)
 // start at 1 Hz, and drew every column under another frequency's line.
@@ -46,33 +46,50 @@ export default function GraphTrace({
   const isRefused = useIsDrawnStyleRefused(style?.lookId);
   const curve = curves[curves.length - 1];
   // Where the spectrum's own ends and the shared forty decibels stand in this
-  // box, as a scene is told (`sceneSpectrumRectFor`). A drawing stands up:
-  // the wave's height and position move it, never its orientation.
-  const spectrumRect = useMemo(() => {
+  // box, as a scene is told (`sceneSpectrumRectFor`). A drawing is always
+  // drawn standing up, so whatever is written or lit in it is drawn once and
+  // right: hanging, it is the picture turned over the plot's middle, and with
+  // both sides it is drawn in one half of the plot and reflected in the other
+  // (Ivan, 2026-12-25: "direction of wave needs to work for illustrations
+  // too"). The same places the trace canvas gives its two copies
+  // (`getWaveTransform`).
+  const { spectrumRect, box, turn } = useMemo(() => {
     const floor = Number(yScale(MIN_GAIN));
     const ceiling = Number(yScale(MAX_GAIN));
+    const middle = (floor + ceiling) / 2;
+    const isHalf = curve?.isHalfHeight === true;
+    const isFromCentre = isHalf && curve?.isFromCentre === true;
     const wave = curve
       ? getWaveTransform(
-          {
-            ...curve,
-            isFlipped: false,
-            isHalfHeight: false,
-            isFromCentre: false,
-          },
+          // Of a wave out of the centre, the copy above it is the one told as
+          // turned (`getWaveTransform`).
+          { ...curve, isFlipped: isFromCentre, isHalfHeight: isHalf },
           floor,
           ceiling,
         )
       : { translateY: 0, scaleY: 1 };
+    const top = isHalf && !isFromCentre ? middle : 0;
+    const tall = (isFromCentre ? middle : height) - top;
     const up = (y: number) =>
-      1 - (wave.translateY + wave.scaleY * y) / Math.max(1, height);
+      1 - (wave.translateY + wave.scaleY * y - top) / Math.max(1, tall);
     const along = (frequency: number) =>
       Number(xScale(frequency)) / Math.max(1, width);
-    return [
-      along(MIN_FREQUENCY),
-      along(MAX_FREQUENCY),
-      up(floor),
-      up(ceiling),
-    ] as const;
+    let turned: TDrawingTurn | undefined;
+    if (isHalf) {
+      turned = { reflect: isFromCentre ? 'below' : 'above' };
+    } else if (curve?.isFlipped) {
+      turned = { overAt: middle };
+    }
+    return {
+      spectrumRect: [
+        along(MIN_FREQUENCY),
+        along(MAX_FREQUENCY),
+        up(floor),
+        up(ceiling),
+      ] as const,
+      box: { top, height: tall },
+      turn: turned,
+    };
   }, [curve, xScale, yScale, width, height]);
   if (!style) {
     const form = picture && !isDrawnPicture(picture) ? picture : undefined;
@@ -93,9 +110,10 @@ export default function GraphTrace({
       style={style}
       spectrumRect={spectrumRect}
       left={offsetLeft}
-      top={offsetTop}
+      top={offsetTop + box.top}
       width={width}
-      height={height}
+      height={box.height}
+      turn={turn}
     />
   );
 }

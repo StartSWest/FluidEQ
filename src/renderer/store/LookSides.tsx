@@ -13,6 +13,8 @@ import type {
 import { useTranslation } from '../utils/I18nContext';
 import { useLightWindow } from '../utils/windowSide';
 import { LookPicture } from './LookParts';
+import SKIN_PAGE_NAME from './skinPageNames';
+import type { TReelHold } from './SkinReel';
 
 const SIDE_KEY: Record<TPreviewSide, TranslationKey> = {
   dark: 'lookStore.page.side.dark',
@@ -58,16 +60,19 @@ export const groundClass = (
  * 2026-12-14, the look page's option A: "the picture and a card of the same
  * height"). A knob's, a slider's or a graph style's are the window's two
  * sides, each named; a theme's or a DSP skin's are pictures of the window
- * wearing it.
+ * wearing it, or every filter's photo with the filter's name.
  */
 export default function LookSides({
   look,
   shown,
   onShow,
+  hold,
 }: {
   look: ILookListing;
   shown: number;
   onShow: (index: number) => void;
+  /** What holds a reel of these pictures while they are looked at. */
+  hold?: TReelHold;
 }) {
   const { t } = useTranslation();
   const side = useWindowSide();
@@ -75,19 +80,28 @@ export default function LookSides({
   const sided = previews.some((preview) => preview.side !== undefined);
   const title = t(sided ? 'lookStore.page.sides' : 'lookStore.page.pictures');
   return (
-    <div className="look-sides">
+    <div
+      className="look-sides"
+      onPointerEnter={hold?.handlers.onPointerEnter}
+      onPointerLeave={hold?.handlers.onPointerLeave}
+      onFocus={hold?.handlers.onFocus}
+      onBlur={hold?.handlers.onBlur}
+    >
       <span className="look-sides__title">{title}</span>
       <div className="look-sides__row" role="group" aria-label={title}>
         {previews.map((preview, index) => {
-          const name = preview.side
-            ? t(SIDE_KEY[preview.side])
+          const named =
+            (preview.photo && SKIN_PAGE_NAME[preview.photo.page]) ??
+            (preview.side && SIDE_KEY[preview.side]);
+          const name = named
+            ? t(named)
             : t('lookStore.page.photo', {
                 number: String(index + 1),
                 count: String(previews.length),
               });
           return (
             <button
-              key={preview.sha12}
+              key={`${preview.sha12}-${preview.photo?.page ?? ''}`}
               type="button"
               className={`look-sides__tile${index === shown ? ' is-on' : ''}${groundClass(preview, side)}`}
               aria-pressed={index === shown}
@@ -95,7 +109,7 @@ export default function LookSides({
               onClick={() => onShow(index)}
             >
               <LookPicture pack={look.id} preview={preview} fill />
-              {preview.side && (
+              {named && (
                 <span className="look-sides__label" aria-hidden="true">
                   {name}
                 </span>

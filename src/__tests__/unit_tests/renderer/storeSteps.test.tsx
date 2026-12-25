@@ -98,7 +98,9 @@ afterEach(() => {
 
 describe('the steps counted on a look', () => {
   it('counts its page opened once, and Buy when pressed', async () => {
-    await show(<LookPage look={look()} onBack={jest.fn()} />);
+    await show(
+      <LookPage look={look()} onBack={jest.fn()} onOpen={jest.fn()} />,
+    );
     expect(bridge.noteStoreStep.mock.calls).toEqual([
       [{ step: 'opened', item: 'look:walnut' }],
     ]);
@@ -110,7 +112,13 @@ describe('the steps counted on a look', () => {
   });
 
   it('counts nothing for a look the account has', async () => {
-    await show(<LookPage look={look({ owned: true })} onBack={jest.fn()} />);
+    await show(
+      <LookPage
+        look={look({ owned: true })}
+        onBack={jest.fn()}
+        onOpen={jest.fn()}
+      />,
+    );
     expect(bridge.noteStoreStep).not.toHaveBeenCalled();
   });
 

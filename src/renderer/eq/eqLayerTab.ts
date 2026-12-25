@@ -5,7 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { useSyncExternalStore } from 'react';
-import { readStored, writeStored } from '../utils/graphStyle';
+import { readStored, writeStored } from '../utils/graphStorage';
 
 /**
  * The EQ page's three tabs under its graph (Ivan, 2026-11-16, "One pane,

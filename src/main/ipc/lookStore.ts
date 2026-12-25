@@ -9,7 +9,11 @@ import {
   isAccountConfigured,
   type IAccountConfig,
 } from '../../common/accountConfig';
-import type { ILookDevice } from '../../common/lookDevice';
+import type {
+  ILookDevice,
+  ILookDrawingsStep,
+  TLookDrawings,
+} from '../../common/lookDevice';
 import { LOOK_PACK_ID, type ILookPack } from '../../common/lookPack';
 import type {
   TLookBuyOutcome,
@@ -41,6 +45,7 @@ const CHANNELS = [
   'look-store-default-id',
   'look-store-devices',
   'look-store-device',
+  'look-store-whole',
 ] as const;
 const WORN_CHANNEL = 'worn-looks-report';
 const SHA12 = /^[0-9a-f]{12}$/;
@@ -170,10 +175,21 @@ export const registerLookStoreIpc = ({
   // them, and every page is FluidEQ's own.
   ipcMain.handle(
     'look-store-devices',
-    (_event, packId: unknown): Promise<string[]> =>
+    (event, packId: unknown): Promise<string[]> =>
       typeof packId === 'string' && LOOK_PACK_ID.test(packId)
-        ? pages.list(packId)
+        ? pages.list(packId, () => event.sender.send('look-store-away', packId))
         : Promise.resolve([]),
+  );
+  // All of them, before the look is put on; how many are here, as they come.
+  ipcMain.handle(
+    'look-store-whole',
+    (event, packId: unknown): Promise<TLookDrawings> =>
+      typeof packId === 'string' && LOOK_PACK_ID.test(packId)
+        ? pages.whole(packId, (done, all) => {
+            const step: ILookDrawingsStep = { id: packId, done, all };
+            event.sender.send('look-store-step', step);
+          })
+        : Promise.resolve('none'),
   );
   ipcMain.handle(
     'look-store-device',

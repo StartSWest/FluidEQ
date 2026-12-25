@@ -171,6 +171,8 @@ const lookStore = {
     'Des images de la fenêtre de FluidEQ qui le porte. Le look arrive sur votre ordinateur une fois qu’il est à vous.',
   'lookStore.page.photo': 'Image {number} sur {count}',
   'lookStore.page.what.theme': 'Un clic, et toute la fenêtre est ailleurs.',
+  'lookStore.page.what.rackWhole':
+    'Dessine chaque filtre comme un appareil à part : ceux du DSP, du micro et de vos jeux.',
   'lookStore.page.what.rack':
     'Habille chaque carte du DSP : son cadre et sa matière.',
   'lookStore.page.what.knob':

@@ -274,6 +274,7 @@ export default function StoreLooks({ place }: { place: TStoreLookPlace }) {
             key={opened.id}
             look={opened}
             onBack={() => setOpen(undefined)}
+            onOpen={setOpen}
           />
         </SaleFrom>
         {more.length > 0 && (

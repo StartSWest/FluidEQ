@@ -13,6 +13,7 @@ import {
   type ILookPack,
   type TLookPackKind,
 } from './lookPack';
+import { skinPhotos, type ISkinPhoto } from './skinPhotos';
 
 /**
  * The Store's looks as the server lists them (premium 0156, `look_packs()`):
@@ -34,6 +35,8 @@ export interface ILookPreviewRef {
    * cards as in the theme the person has); absent on a picture for both.
    */
   side?: TPreviewSide;
+  /** One filter's photo on a sheet of a DSP skin's (`skinPhotos.ts`). */
+  photo?: ISkinPhoto;
 }
 
 /** A kind this app draws, or `newer`: one of the account's looks of a kind added after it. */
@@ -297,7 +300,7 @@ export const parseLookListing = (value: unknown): ILookListing[] => {
         version,
         price,
         names,
-        previews,
+        previews: kind === 'rack' ? skinPhotos(previews) : previews,
         parts: partsOf(item.parts),
         owned: item.owned === true,
         onSale: item.onSale === true,

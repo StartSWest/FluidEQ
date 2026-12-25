@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import { ScenePicture } from '../plus/GalleryParts';
 import useShownPreviews from '../store/lookPictureSide';
 import { LookPicture } from '../store/LookParts';
+import { hasSkinPhotos, SkinReelAlone } from '../store/SkinReel';
 import type { ILookListing } from '../../common/lookStore';
 import { useTranslation } from '../utils/I18nContext';
 import { useDressSubject, type TDressSubject } from './dressSubject';
@@ -12,7 +13,11 @@ import { openDress, useDressView } from './dressView';
 
 function LookShot({ look }: { look: ILookListing }) {
   const [picture] = useShownPreviews(look);
-  return <LookPicture pack={look.id} preview={picture} />;
+  return hasSkinPhotos(look) ? (
+    <SkinReelAlone key={look.id} look={look} />
+  ) : (
+    <LookPicture pack={look.id} preview={picture} />
+  );
 }
 
 /** The subject's picture: the app's own, the Store's or the gallery's. */
@@ -76,7 +81,7 @@ export default function DressPreview() {
         onClick={() => openDress({ step: 'shelf' })}
       />
       <figure
-        className={`dress-preview__figure dress-preview__figure--${(subject.look ?? subject.shipped)?.kind ?? 'scene'}`}
+        className={`dress-preview__figure dress-preview__figure--${(subject.look ?? subject.shipped)?.kind ?? 'scene'}${subject.look && hasSkinPhotos(subject.look) ? ' dress-preview__figure--photos' : ''}`}
       >
         <figcaption>{t('dress.preview', { name: subject.name })}</figcaption>
         <Shot subject={subject} />

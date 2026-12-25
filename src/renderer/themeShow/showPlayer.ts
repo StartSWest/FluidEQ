@@ -14,6 +14,7 @@ import {
 } from '../../common/themeShow';
 import { bothWindowsNow, restoreBothWindows } from '../dress/bothWindows';
 import { wearOutfit } from '../dress/wearOutfit';
+import { bringDrawings, isDrawnWhole } from '../store/lookDrawings';
 import { bringLook, lookFetch, watchLookFetches } from '../store/lookFetch';
 import {
   defaultThemeId,
@@ -183,6 +184,9 @@ const prepare = (id: string | undefined) => {
     bringLook(id);
     return;
   }
+  if (!isDrawnWhole(pack)) {
+    bringDrawings(pack);
+  }
   const { urls, release } = takePackPictures(pack);
   prepared = { id, release };
   Object.values(urls).forEach((url) => {
@@ -283,10 +287,29 @@ const endShow = () => {
 
 /** Puts this theme on, once its file is here. */
 const putOn = (id: string, direction?: 1 | -1) => {
-  if (id !== NO_THEME && ownedLookPack(id) === undefined) {
+  const pack = id === NO_THEME ? undefined : ownedLookPack(id);
+  if (id !== NO_THEME && pack === undefined) {
     awaited = { id, direction };
     tellProgress();
     bringLook(id);
+    return;
+  }
+  if (pack && !isDrawnWhole(pack)) {
+    // Its file is here, and not yet all it draws with.
+    awaited = { id, direction };
+    tellProgress();
+    bringDrawings(pack).then((isHere) => {
+      if (awaited?.id !== id) {
+        return undefined;
+      }
+      if (isHere) {
+        awaited = undefined;
+        putOn(id, direction);
+      } else {
+        passOver();
+      }
+      return undefined;
+    });
     return;
   }
   awaited = undefined;
@@ -496,17 +519,25 @@ const onStore = () => {
   }
 };
 
+/** The theme the show waits for could not come. */
+function passOver() {
+  if (!awaited) {
+    return;
+  }
+  const { id, direction } = awaited;
+  awaited = undefined;
+  missing.add(id);
+  if (direction === undefined) {
+    // Nobody asked for another in its place: the window stays as it is.
+    start();
+  } else {
+    turn(direction);
+  }
+}
+
 const onFetch = () => {
   if (awaited && lookFetch(awaited.id)?.state === 'failed') {
-    const { id, direction } = awaited;
-    awaited = undefined;
-    missing.add(id);
-    if (direction === undefined) {
-      // Nobody asked for another in its place: the window stays as it is.
-      start();
-    } else {
-      turn(direction);
-    }
+    passOver();
   }
 };
 
