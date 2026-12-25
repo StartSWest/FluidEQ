@@ -34,6 +34,11 @@ import {
 import type { ITransportSource } from 'renderer/audio/transportSource';
 import useRemoteNowPlayingBroadcast from 'renderer/remoteAudio/useRemoteNowPlayingBroadcast';
 import useRemoteNowPlayingSource from 'renderer/remoteAudio/useRemoteNowPlayingSource';
+import { setSinglePlayer } from 'renderer/utils/singlePlayer';
+
+// The rule itself, which starts switched off (Ivan, 2026-12-24).
+beforeEach(() => setSinglePlayer(true));
+afterEach(() => setSinglePlayer(false));
 
 const source = (
   owner: ITransportSource['owner'],
@@ -254,6 +259,21 @@ describe('a computer told of a press', () => {
     // Never back to the one that just pressed play: its own pause would
     // arrive as the answer to its press.
     expect(pausedPeers()).toEqual(['b']);
+  });
+
+  it('stops nothing anywhere with one player at a time switched off', () => {
+    act(() => setSinglePlayer(false));
+    const stopLibrary = jest.fn();
+    const { result } = renderListener([
+      computer('a', true),
+      computer('b', true),
+    ]);
+    act(() => {
+      registerPlayer('library', stopLibrary);
+    });
+    act(() => result.current('a'));
+    expect(stopLibrary).not.toHaveBeenCalled();
+    expect(pausedPeers()).toEqual([]);
   });
 
   it('does nothing for a sender that merely appears to be playing', () => {
