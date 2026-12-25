@@ -306,8 +306,15 @@ void Graph::adopt_state(Graph* previous) noexcept {
   // look-ahead out and puts another's in can leave the sum where it was
   // (the De-esser's 2 ms for the guard's), and the state carried below is
   // each stage's own line, the length it had in the graph before.
+  //
+  // Nor can a rack of another width take it (`feq_chain_transfer_state`):
+  // on every channel after the front pair alone, or back, it started from
+  // nothing, and all it holds back was a hole in the sound.
+  const bool another_width = rack_ != nullptr && previous->rack_ != nullptr &&
+                             rack_channels_ != previous->rack_channels_;
   if ((latency_frames_ != previous->latency_frames_ ||
-       !same_delays(parts_, previous->parts_) || previous->source_ != nullptr) &&
+       !same_delays(parts_, previous->parts_) || previous->source_ != nullptr ||
+       another_width) &&
       start_crossing(previous)) {
     return;
   }

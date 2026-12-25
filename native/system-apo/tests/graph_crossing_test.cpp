@@ -47,6 +47,7 @@ using fluideq_engine_test::kNormalizerModeFromEnd;
 using fluideq_engine_test::kPi;
 using fluideq_engine_test::kRackEnabled;
 using fluideq_engine_test::kRate;
+using fluideq_engine_test::kSurroundAllChannels;
 using fluideq_engine_test::reference_values;
 using fluideq_engine_test::report;
 
@@ -523,6 +524,61 @@ void the_same_delay_hands_over_as_before() {
   judged("drive 0 to 3 dB", over_steady(out, kBefore), spliced(rack(5.0), louder));
 }
 
+/**
+ * The rack on every channel of a 5.1 stream, after the front pair alone, and
+ * back: the delay is the same, and neither rack can take the other's state.
+ */
+void a_rack_of_another_width_crosses_over() {
+  std::printf("the rack on every channel, and on the front pair\n");
+  for (const double every : {1.0, 0.0}) {
+    std::vector<double> from = rack(5.0);
+    std::vector<double> to = rack(5.0);
+    from[kSurroundAllChannels] = 1.0 - every;
+    to[kSurroundAllChannels] = every;
+    const auto six = [](const std::vector<double>& values) {
+      return std::make_unique<Graph>(chain_with(values, kEq), kRate, 6, kBlock,
+                                     nullptr, 0x3Ful);
+    };
+    auto running = six(from);
+    auto next = six(to);
+    CHECK(running->latency_frames() == next->latency_frames());
+    // The front pair is the same through either rack, so the switch should
+    // not be there to find: one graph playing on is what it is held to.
+    auto alone = six(from);
+    std::vector<float> out, unbroken;
+    const auto play = [](Graph& through, uint32_t at, std::vector<float>& into) {
+      std::vector<std::vector<float>> all(6, std::vector<float>(kBlock, 0.0f));
+      signal(at, all[0], all[1]);
+      float* planes[6];
+      for (size_t channel = 0; channel < 6; ++channel) {
+        planes[channel] = all[channel].data();
+      }
+      through.process(planes, kBlock);
+      into.insert(into.end(), all[0].begin(), all[0].end());
+    };
+    for (uint32_t at = 0; at < kBefore + kAfter; at += kBlock) {
+      if (at == kBefore) {
+        hand_over(*next, *running);
+        CHECK(next->crossing_from() == running.get());
+      }
+      play(at < kBefore ? *running : *next, at, out);
+      play(*alone, at, unbroken);
+    }
+    CHECK(next->crossing_from() == nullptr);
+    double apart = 0.0;
+    double loudest = 0.0;
+    for (size_t at = kBefore; at < out.size(); ++at) {
+      apart = std::max(apart, std::abs(double(out[at]) - unbroken[at]));
+      loudest = std::max(loudest, std::abs(double(unbroken[at])));
+    }
+    std::printf("  %-46s %.6f apart, of %.3f playing\n",
+                every != 0.0 ? "to every channel" : "to the front pair", apart,
+                loudest);
+    CHECK(loudest > 0.1);
+    CHECK(apart < loudest / 1000);
+  }
+}
+
 /** The watcher frees no graph that one it keeps is still crossing over from. */
 void reclaim_keeps_what_is_crossed_from() {
   std::printf("the watcher keeps a graph still being crossed from\n");
@@ -559,6 +615,7 @@ int main() {
   a_switch_on_a_switch();
   an_eq_delay_change_shares_the_rack();
   the_same_delay_hands_over_as_before();
+  a_rack_of_another_width_crosses_over();
   reclaim_keeps_what_is_crossed_from();
   return report();
 }
