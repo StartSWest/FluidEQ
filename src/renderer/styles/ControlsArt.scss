@@ -7,11 +7,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
 @use 'color' as *;
 @use 'theme' as *;
 @use 'rangeFace' as face;
-@use 'rangeScale' as scale;
 
-// THE CONTROLS PICKER'S PICTURES (`SliderArt`, `KnobArt`): a slider and a
-// dial drawn by the app's own drawings, at the size the place gives them:
-// the picker's tiles and sample, and the menu's row (`ControlsPicker.scss`).
+// THE PICTURES OF A SLIDER AND OF A DIAL (`SliderArt`, `KnobArt`), drawn by
+// the app's own drawings at the size the place gives them: the rows of what
+// the window wears, in its menu (`WornLooksSection`, `ActionsMenu.scss`).
 
 // *** A slider, as a picture **************************************************
 //
@@ -71,34 +70,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
   position: absolute;
   left: 50%;
   border-radius: $radius-pill;
-}
-
-// The scale and the mark at 0 dB, the EQ page's own drawing
-// (`_rangeScale.scss`) in the rail's own style, where a picture has the
-// room to be a whole band: the sample. A tile and the menu's row show the
-// handle on its rail and no more.
-.slider-art__ticks,
-.slider-art__zero {
-  position: absolute;
-  left: 50%;
-  display: none;
-  translate: -50% 0;
-}
-
-.slider-art__ticks {
-  // The track's length, by which the finest marks are switched.
-  --range-length: var(--art-length, 84px);
-
-  top: calc(var(--art-thumb) / 2);
-  bottom: calc(var(--art-thumb) / 2);
-
-  @include scale.ticks;
-}
-
-.slider-art__zero {
-  top: calc(50% - var(--rail-zero-h, 2px) / 2);
-
-  @include scale.zero;
 }
 
 // The EQ page's rail and its fill, twice the rail's width (`RangeInput.scss`).

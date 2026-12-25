@@ -136,7 +136,6 @@ describe('the suggested action on a light window', () => {
       'Library.scss',
       '.library-pane__drawer-head > .library-up-next__chip.is-active',
     ],
-    ['ControlsPicker.scss', '.controls-tile.is-on'],
     ['ForumPost.scss', '.forum-post__vote.is-on'],
     ['Gallery.scss', '.gallery-like.is-on'],
     [

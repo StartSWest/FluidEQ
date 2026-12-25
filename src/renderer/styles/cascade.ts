@@ -339,7 +339,7 @@ import './FluidWallpapersPointers.scss';
 // the switches they draw on, so last.
 import './SliderCaps.scss';
 import './ControlsPack.scss';
-import './ControlsPicker.scss';
+import './ControlsArt.scss';
 // What a worn window theme gives the shell, after every sheet of the shell
 // and the plate, whose ties both have to win: its side columns' own
 // surfaces, then the frame that makes the columns three panes between the

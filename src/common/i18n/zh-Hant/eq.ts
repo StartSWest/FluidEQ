@@ -30,9 +30,6 @@ const eq = {
   'eq.layouts.update': '更新已存設計',
   'eq.layouts.saveNew': '儲存設計…',
   'eq.layouts.error': '無法更新你的設計。請再試一次。',
-  'eq.sliders': '等化器滑桿',
-  'eq.sliders.round': '圓形',
-  'eq.sliders.rect': '長方形',
   'eq.layouts.clearTitle': '清空 EQ？',
   'eq.layouts.clearWarning':
     '將每個頻段的增益設為 0 dB。保留目前的頻段數、頻率、Q、EQ 模式和前級增益，音色分頁也維持不變：「重設音色」會清除低音、中音、高音和低切、高切。',

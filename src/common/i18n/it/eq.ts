@@ -49,9 +49,6 @@ const eq: Partial<Dictionary> = {
   'eq.layouts.update': 'Aggiorna salvata',
   'eq.layouts.saveNew': 'Salva disposizione…',
   'eq.layouts.error': 'Impossibile aggiornare le disposizioni. Riprova.',
-  'eq.sliders': 'Cursori dell’EQ',
-  'eq.sliders.round': 'Tondi',
-  'eq.sliders.rect': 'Rettangolari',
   'eq.layouts.clearTitle': 'Svuotare l’EQ?',
   'eq.layouts.clearWarning':
     'Imposta il guadagno di ogni banda a 0 dB. Mantieni numero di bande, frequenze, Q, modalità EQ e preamplificazione attuali, e la scheda Tono così com’è: Azzera il tono riporta a zero Bassi, Medi, Alti e i tagli.',

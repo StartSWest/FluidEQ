@@ -347,6 +347,8 @@
   // recessed tray put a darker box round the look's column and again under
   // Animations and Language.
   border-radius: $radius-s;
+
+  @include view-swap;
 }
 
 // Each picker is one row of the tray's grid rather than a box inside it.

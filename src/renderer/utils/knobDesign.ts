@@ -16,8 +16,8 @@ import { readStored, writeStored } from './graphStorage';
  * need them on store", "the basic ones stay, they have been like that
  * always"), drawn from its pack (`controlPack.ts`, `PackDial`). A look, not
  * a setting of the sound: kept in the window's own storage and chosen in
- * the titlebar menu's Controls (`ControlsPicker`), beside the sliders'
- * handle (`sliderHandle.ts`).
+ * Plus, or with a window theme, as the sliders' handle is
+ * (`sliderHandle.ts`).
  */
 export type TAppKnob = 'classic';
 export type TKnobDesign = TAppKnob | TPackChoice;

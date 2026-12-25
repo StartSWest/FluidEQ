@@ -46,9 +46,6 @@ const eq = {
   'eq.layouts.update': 'Update saved',
   'eq.layouts.saveNew': 'Save design…',
   'eq.layouts.error': 'Could not update your designs. Please try again.',
-  'eq.sliders': 'EQ sliders',
-  'eq.sliders.round': 'Round',
-  'eq.sliders.rect': 'Rectangle',
   'eq.layouts.clearTitle': 'Empty EQ?',
   'eq.layouts.clearWarning':
     'Set every band gain to 0 dB. Keep the current band count, frequencies, Q, EQ mode and preamp, and the Tone tab as it is: Reset Tone clears Bass, Mid, Treble and the cuts.',

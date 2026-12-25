@@ -8,7 +8,7 @@ import type { CSSProperties } from 'react';
 import ControlLayers from '../../store/ControlLayers';
 import { ownedSlider, packIdOf } from '../../utils/controlPack';
 import type { TSliderHandle } from '../../utils/sliderHandle';
-import '../../styles/ControlsPicker.scss';
+import '../../styles/ControlsArt.scss';
 
 interface ISliderArtProps {
   handle: TSliderHandle;
@@ -19,17 +19,16 @@ interface ISliderArtProps {
 }
 
 /**
- * A slider as the picker shows one (`ControlsPicker`): its rail, and where
- * there is room for them (the sample) its scale and its mark at 0 dB, the
- * fill from its middle to the handle, and the handle at the size it has on
- * the EQ page, the listener's own size included. A picture, not a control:
- * nothing here can be held.
+ * A slider as the window's menu shows the one worn (`WornLooksSection`): its
+ * rail, the fill from its middle to the handle, and the handle at the size it
+ * has on the EQ page, the listener's own size included. A picture, not a
+ * control: nothing here can be held.
  *
  * A Store handle is its pack's layers in its cap, on its pack's rail
  * (`ControlLayers`, `controlsPackCss.ts`), as the EQ page draws it. The
  * round handle and the fader cap are drawn by the slider's own handle
  * there, a quarter turn from the screen, which only a slider has, so here
- * they are drawn again upright (`_controlsArt.scss`), as the amp draws them
+ * they are drawn again upright (`ControlsArt.scss`), as the amp draws them
  * for its faders.
  */
 const SliderArt = ({ handle, at, colour }: ISliderArtProps) => {
@@ -49,8 +48,6 @@ const SliderArt = ({ handle, at, colour }: ISliderArtProps) => {
       style={{ '--art-at': at, '--cap-c': colour } as CSSProperties}
       aria-hidden="true"
     >
-      <span className="slider-art__ticks" />
-      <span className="slider-art__zero" />
       <span className="slider-art__groove" />
       <span className="slider-art__fill" />
       <span

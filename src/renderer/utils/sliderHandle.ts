@@ -23,7 +23,7 @@ import { readStored, writeStored } from './graphStorage';
  * knobs we need them on store", "the basic ones stay, they have been like
  * that always"), drawn from its pack (`controlPack.ts`). A look, not a
  * setting of the sound, so it is kept in the window's own storage and
- * chosen in the titlebar menu's Controls (`ControlsPicker`).
+ * chosen in Plus, or with a window theme that brings one.
  */
 export type TAppHandle = 'round' | 'rect';
 export type TSliderHandle = TAppHandle | TPackChoice;

@@ -49,9 +49,6 @@ const eq: Partial<Dictionary> = {
   'eq.layouts.update': 'सहेजा हुआ अपडेट करें',
   'eq.layouts.saveNew': 'डिज़ाइन सहेजें…',
   'eq.layouts.error': 'आपके डिज़ाइन अपडेट नहीं हो सके। फिर कोशिश करें।',
-  'eq.sliders': 'EQ स्लाइडर',
-  'eq.sliders.round': 'गोल',
-  'eq.sliders.rect': 'आयताकार',
   'eq.layouts.clearTitle': 'EQ खाली करें?',
   'eq.layouts.clearWarning':
     'हर बैंड का गेन 0 dB करें। मौजूदा बैंड संख्या, फ़्रीक्वेंसी, Q, EQ मोड और प्रीएम्प, और टोन टैब जैसे हैं वैसे ही रहेंगे: टोन रीसेट करें बास, मिड, ट्रेबल और कट को साफ़ करता है।',

@@ -66,8 +66,8 @@ $range-rail-width: 4px;
   // so the same cap was outlined in light on a dark theme and in dark on a
   // light one.
   //
-  // Said in `_rangeFace.scss`, which the picker's picture of this cap reads
-  // too (`ControlsPicker.scss`).
+  // Said in `_rangeFace.scss`, which the menu's picture of this cap reads
+  // too (`ControlsArt.scss`).
   @include face.face;
 
   display: flex;

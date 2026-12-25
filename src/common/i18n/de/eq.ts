@@ -51,9 +51,6 @@ const eq: Partial<Dictionary> = {
   'eq.layouts.saveNew': 'Design speichern…',
   'eq.layouts.error':
     'Ihre Designs konnten nicht aktualisiert werden. Versuchen Sie es erneut.',
-  'eq.sliders': 'EQ-Schieberegler',
-  'eq.sliders.round': 'Rund',
-  'eq.sliders.rect': 'Rechteckig',
   'eq.layouts.clearTitle': 'EQ leeren?',
   'eq.layouts.clearWarning':
     'Jede Bandverstärkung auf 0 dB setzen. Aktuelle Bandanzahl, Frequenzen, Q, EQ-Modus und Vorverstärkung bleiben erhalten, ebenso der Klang-Tab: „Klang zurücksetzen“ setzt Bass, Mitten, Höhen und die Sperren zurück.',

@@ -49,9 +49,6 @@ const eq: Partial<Dictionary> = {
   'eq.layouts.saveNew': 'Salvar design…',
   'eq.layouts.error':
     'Não foi possível atualizar seus designs. Tente novamente.',
-  'eq.sliders': 'Deslizantes do EQ',
-  'eq.sliders.round': 'Redondos',
-  'eq.sliders.rect': 'Retangulares',
   'eq.layouts.clearTitle': 'Limpar EQ?',
   'eq.layouts.clearWarning':
     'Definir o ganho de cada banda em 0 dB. Manter a quantidade de bandas, frequências, Q, modo EQ e pré-amplificação atuais, e a aba Tom como está: Redefinir tom zera Graves, Médios, Agudos e os cortes.',

@@ -85,11 +85,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 // A layer for a state is not there until its host says that state.
 .ctl-layer:is(
-    [data-when='hover'],
-    [data-when='held'],
-    [data-when='on'],
-    [data-when='off']
-  ) {
+  [data-when='hover'],
+  [data-when='held'],
+  [data-when='on'],
+  [data-when='off']
+) {
   display: none;
 }
 
@@ -129,8 +129,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // A state's layers stand in for the resting ones only where the pack drew
 // that state: with no drawing for under the hand, the resting one stays;
 // with none for held, the one for under the hand does.
-.knob:hover:not(.knob--disabled):has(.ctl-layer[data-when='hover'])
-  .ctl-layer {
+.knob:hover:not(.knob--disabled):has(.ctl-layer[data-when='hover']) .ctl-layer {
   &[data-when='hover'] {
     display: block;
   }
@@ -140,8 +139,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
   }
 }
 
-.knob:active:not(.knob--disabled):has(.ctl-layer[data-when='held'])
-  .ctl-layer {
+.knob:active:not(.knob--disabled):has(.ctl-layer[data-when='held']) .ctl-layer {
   &[data-when='held'] {
     display: block;
   }
@@ -154,13 +152,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 // *** The handle **************************************************************
 // Reached for anywhere on its slider's column, and held, as the app's own
-// handles answer (`RangeInput.scss`), on the EQ page, on the amp's faders,
-// and on the picker's tile reached for; each state only where the pack drew
-// it, as the knob's.
+// handles answer (`RangeInput.scss`), on the EQ page and on the amp's faders;
+// each state only where the pack drew it, as the knob's.
 :is(
-    .range:hover input[type='range']:not(:disabled, [aria-readonly='true']) + .range__cap,
-    .player-band__input:hover:not(:disabled) + .player-band__cap,
-    .controls-tile:hover .slider-art__cap
+    .range:hover
+      input[type='range']:not(:disabled, [aria-readonly='true'])
+      + .range__cap,
+    .player-band__input:hover:not(:disabled) + .player-band__cap
   ):has(.ctl-layer[data-when='hover'])
   .ctl-layer {
   &[data-when='hover'] {
@@ -173,7 +171,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 }
 
 :is(
-    .range input[type='range']:active:not(:disabled, [aria-readonly='true']) + .range__cap,
+    .range
+      input[type='range']:active:not(:disabled, [aria-readonly='true'])
+      + .range__cap,
     .player-band__input:active:not(:disabled) + .player-band__cap
   ):has(.ctl-layer[data-when='held'])
   .ctl-layer {
@@ -214,8 +214,7 @@ $key: '.power-key:is(.power-key, #power-key-outranks-the-switch)';
   &::after {
     position: absolute;
     box-sizing: border-box;
-    border: var(--ctl-ring-w, 2px) solid
-      var(--ctl-ring-off, #{$border-subtle});
+    border: var(--ctl-ring-w, 2px) solid var(--ctl-ring-off, #{$border-subtle});
     border-radius: 50%;
     // A ring and nothing else: the amp's own switch paints its lit disc on
     // this element (`_miniPlayerSound.scss`), which stood over the pack's.
@@ -260,13 +259,11 @@ $key: '.power-key:is(.power-key, #power-key-outranks-the-switch)';
   pointer-events: none;
 }
 
-// On: the on layers, the ring and the sign lit. The picker's picture is
-// always on.
+// On: the on layers, the ring and the sign lit.
 :is(
-    .side-bar__power-button#{$key}.is-on:not(.is-broken),
-    .player-sound__power#{$key}[aria-pressed='true'],
-    .power-art#{$key}
-  ) {
+  .side-bar__power-button#{$key}.is-on:not(.is-broken),
+  .player-sound__power#{$key}[aria-pressed='true']
+) {
   color: var(--ctl-glyph-on, var(--accent));
 
   &::after {

@@ -49,9 +49,6 @@ const eq: Partial<Dictionary> = {
   'eq.layouts.saveNew': 'Enregistrer…',
   'eq.layouts.error':
     'Impossible de mettre à jour vos dispositions. Réessayez.',
-  'eq.sliders': 'Curseurs de l’EQ',
-  'eq.sliders.round': 'Ronds',
-  'eq.sliders.rect': 'Rectangulaires',
   'eq.layouts.clearTitle': 'Vider l’EQ ?',
   'eq.layouts.clearWarning':
     'Mettre le gain de chaque bande à 0 dB. Conserver le nombre de bandes, les fréquences, Q, le mode EQ et le préampli actuels, ainsi que l’onglet Tonalité tel quel : Réinitialiser la tonalité remet à zéro Graves, Médiums, Aigus et les coupures.',

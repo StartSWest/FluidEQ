@@ -47,9 +47,6 @@ const eq: Partial<Dictionary> = {
   'eq.layouts.update': '更新已保存布局',
   'eq.layouts.saveNew': '保存布局…',
   'eq.layouts.error': '无法更新布局，请重试。',
-  'eq.sliders': 'EQ 滑块',
-  'eq.sliders.round': '圆形',
-  'eq.sliders.rect': '矩形',
   'eq.layouts.clearTitle': '清空 EQ？',
   'eq.layouts.clearWarning':
     '将每个频段的增益设为 0 dB。保留当前的频段数、频率、Q 值、EQ 模式和前级增益，音色标签页也保持不变：「重置音色」会清除低音、中音、高音和切除。',

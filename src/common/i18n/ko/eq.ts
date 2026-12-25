@@ -32,9 +32,6 @@ const eq = {
   'eq.layouts.update': '저장한 디자인 업데이트',
   'eq.layouts.saveNew': '디자인 저장…',
   'eq.layouts.error': '디자인을 업데이트할 수 없습니다. 다시 시도해 주세요.',
-  'eq.sliders': 'EQ 슬라이더',
-  'eq.sliders.round': '원형',
-  'eq.sliders.rect': '직사각형',
   'eq.layouts.clearTitle': 'EQ를 비울까요?',
   'eq.layouts.clearWarning':
     '모든 밴드의 게인을 0 dB로 되돌립니다. 현재 밴드 수, 주파수, Q, EQ 모드, 프리앰프와 톤 탭은 그대로 둡니다. 저음·중음·고음과 컷은 톤 초기화로 지웁니다.',
