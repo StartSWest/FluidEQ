@@ -95,6 +95,9 @@ export interface IWindowReading {
 /** The drawing told all of this, by the name a theme brings it under. */
 export const WINDOW_PIECE = 'window';
 
+/** And the one that moves, in the room under the sound panel's cards. */
+export const OUTPUT_PIECE = 'window-output';
+
 /** Where the list's drawing is put; its own last child (`WindowDrawing.tsx`). */
 export const LIST_DRAWING = 'window-drawing__list';
 

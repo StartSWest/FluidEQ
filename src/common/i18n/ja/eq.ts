@@ -555,6 +555,7 @@ const eq: Partial<Dictionary> = {
   'graph.meter.left': 'L',
   'graph.meter.right': 'R',
   'graph.meter.mono': 'M',
+  'graph.field.aria': '音が左右のどこにあり、どのくらいの大きさか',
   'output.title': '出力',
   'output.playing': '{profile} を再生中',
   'output.device': '出力デバイス',

@@ -526,6 +526,7 @@ const eq: Partial<Dictionary> = {
   'graph.meter.left': '左',
   'graph.meter.right': '右',
   'graph.meter.mono': '单',
+  'graph.field.aria': '声音位于左右之间的哪个位置，以及有多响',
   'output.title': '输出',
   'output.playing': '正在使用 {profile}',
   'output.device': '输出设备',

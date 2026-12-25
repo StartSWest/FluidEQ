@@ -559,6 +559,8 @@ const eq: Partial<Dictionary> = {
   'graph.meter.left': 'Л',
   'graph.meter.right': 'П',
   'graph.meter.mono': 'М',
+  'graph.field.aria':
+    'Где находится звук между левым и правым каналом и насколько он громкий',
   'output.title': 'Выход',
   'output.playing': 'Играет {profile}',
   'output.device': 'Устройство вывода',

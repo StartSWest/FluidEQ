@@ -1,0 +1,138 @@
+/* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
+
+@use 'constant' as *;
+@use 'theme' as *;
+
+// The meter at the foot of the sound panel (`StereoFieldMeter.tsx`): half a
+// circle from left to right on the pane itself, flat, in the window's hairlines
+// and its accent. No box round it, as the column's strips have none.
+
+// The room the cards leave, whatever it is. It takes back the gap the column
+// puts before it (`.right-content__scroll`), or a panel whose cards just fit
+// would scroll by that much for a meter it has no room for.
+.right-content__scroll > .sound-panel-meter {
+  min-height: 0;
+  flex: 1 1 0;
+  margin-top: -8px;
+  container: sound-panel-meter / size;
+}
+
+.stereo-field {
+  // What the row under the face takes, and what it keeps from the last card.
+  --field-under: 28px;
+  --field-over: 12px;
+  --field-most: 104px;
+  --field-radius: min(
+    50cqi - 28px,
+    100cqb - var(--field-under) - var(--field-over),
+    var(--field-most)
+  );
+  display: none;
+  height: 100%;
+  align-content: end;
+  justify-content: center;
+  grid-template-columns: calc(2 * var(--field-radius));
+}
+
+.stereo-field__dial {
+  position: relative;
+  height: var(--field-radius);
+}
+
+.stereo-field__face {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  inset: 0;
+
+  path {
+    vector-effect: non-scaling-stroke;
+  }
+}
+
+.stereo-field__ground {
+  fill: color-mix(in srgb, $edge-tint 4%, transparent);
+}
+
+.stereo-field__ring {
+  stroke: color-mix(in srgb, $edge-tint 13%, transparent);
+}
+
+.stereo-field__rim {
+  stroke: color-mix(in srgb, $edge-tint 30%, transparent);
+}
+
+.stereo-field__canvas {
+  // `MARGIN` in the drawing: the mark on the rim stands half outside it.
+  position: absolute;
+  width: calc(100% + 8px);
+  height: calc(100% + 8px);
+  inset: -4px;
+}
+
+.stereo-field__scale {
+  position: relative;
+  display: none;
+  height: 1.2em;
+  margin-top: 5px;
+  color: $text-faint;
+  font-size: $text-eyebrow;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+
+  > span {
+    position: absolute;
+    transform: translateX(-50%);
+  }
+}
+
+.stereo-field__channels {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+  font-size: $text-small;
+  line-height: 1.3;
+}
+
+.stereo-field__channel {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+
+  &:last-child {
+    flex-direction: row-reverse;
+  }
+}
+
+.stereo-field__name {
+  color: $text-faint;
+}
+
+.stereo-field__figure {
+  color: $text-primary;
+  font-variant-numeric: tabular-nums;
+  font-weight: $weight-semibold;
+}
+
+// Under this the face is a badge nobody reads, and the cards have the room.
+@container sound-panel-meter (min-height: 96px) and (min-width: 200px) {
+  .stereo-field {
+    display: grid;
+  }
+}
+
+// Its scale comes with the room for it: from here on the face is as large as
+// it was a pixel ago, and grows on.
+@container sound-panel-meter (min-height: 178px) and (min-width: 200px) {
+  .stereo-field {
+    --field-under: 48px;
+    --field-over: 26px;
+    --field-most: 150px;
+  }
+
+  .stereo-field__scale {
+    display: block;
+  }
+}

@@ -18,6 +18,7 @@ import StillDrawing from './StillDrawing';
 import type { IPlace } from './windowGeometry';
 import {
   LIST_DRAWING,
+  OUTPUT_PIECE,
   WINDOW_PIECE,
   watchWindow,
   type IWindowReading,
@@ -43,7 +44,6 @@ import '../styles/WindowDrawing.scss';
  */
 
 const LIST_PIECE = 'window-list';
-const OUTPUT_PIECE = 'window-output';
 
 /** The least room the output's drawing is worth being drawn in, CSS pixels. */
 const OUTPUT_LEAST = { width: 220, height: 150 };

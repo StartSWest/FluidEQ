@@ -500,6 +500,7 @@ const eq = {
   'graph.meter.left': 'L',
   'graph.meter.right': 'R',
   'graph.meter.mono': 'M',
+  'graph.field.aria': '聲音位於左右之間的哪個位置，以及有多響',
   'output.title': '輸出',
   'output.playing': '正在播放 {profile}',
   'output.device': '輸出裝置',

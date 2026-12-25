@@ -573,6 +573,7 @@ const eq = {
   'graph.meter.left': 'L',
   'graph.meter.right': 'R',
   'graph.meter.mono': 'M',
+  'graph.field.aria': 'Where the sound is between left and right, and how loud',
   'output.title': 'Output',
   'output.playing': 'Playing {profile}',
   'output.device': 'Output device',

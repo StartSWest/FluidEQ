@@ -385,6 +385,8 @@ import './ThemeSheet.scss';
 import './SheetPanels.scss';
 import './SheetDraughtsman.scss';
 import './WindowDrawing.scss';
+// The meter in the room under the sound panel's cards, where no theme draws.
+import './StereoFieldMeter.scss';
 // After the window's own sheets: the tooltip layer is installed by
 // `index.tsx` once the whole tree is imported, and its bubble floats over
 // every surface. The crash screen stays last of all.

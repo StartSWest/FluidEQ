@@ -46,6 +46,7 @@ import {
   savePreset,
 } from '../utils/equalizerApi';
 import { useTranslation } from '../utils/I18nContext';
+import SoundPanelMeter from './SoundPanelMeter';
 
 type TDeviceProfilesProps = ComponentProps<typeof DeviceProfiles>;
 
@@ -180,6 +181,10 @@ const SoundPanel = ({
               what is this sound coming out of. */}
           <Activity mode={behindAmp}>
             <DriverPicker />
+          </Activity>
+          {/* Last, in the room they leave. */}
+          <Activity mode={behindAmp}>
+            <SoundPanelMeter isPaneShown={isShown} />
           </Activity>
         </div>
         <footer

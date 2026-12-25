@@ -31,6 +31,7 @@ jest.mock('renderer/device/wornDevices', () => ({
 }));
 jest.mock('renderer/shell/windowPlaces', () => ({
   LIST_DRAWING: 'window-drawing__list',
+  OUTPUT_PIECE: 'window-output',
   watchWindow: (say: (reading: IWindowReading) => void) => {
     mockSay = say;
     return () => {};

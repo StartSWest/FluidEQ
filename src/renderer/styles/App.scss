@@ -4291,16 +4291,20 @@ $sound-pane-key-top: 13px;
 // 8px in from the window's edge, the scrollbar's own 8px. On one edge only
 // the cards stood twice as far from the window as from the page.
 .right-content__scroll {
-  display: grid;
+  display: flex;
   min-height: 0;
-  align-content: start;
+  flex-direction: column;
   gap: 8px;
   padding: 6px 0 8px;
-  grid-auto-rows: max-content;
   overflow-x: hidden;
   overflow-y: auto;
   scrollbar-gutter: stable both-edges;
   overscroll-behavior: contain;
+
+  // As tall as they are: it is the column that scrolls.
+  > * {
+    flex: none;
+  }
 }
 
 .right-content__footer {
@@ -5022,15 +5026,6 @@ button.graph-legend {
   // why the reservation carries its own there and not here.
   #root.has-now-playing {
     padding-bottom: var(--now-playing-bar-height, 86px);
-  }
-
-  // One column, not two. The pair was written for the panel's old fate at
-  // this width — a full-width band under the workspace, where two columns
-  // were the difference between a strip and a wall. It is a 340px drawer
-  // now, and two columns inside it truncated every label it has: "Automatic
-  // ...", "Second out...", "No compe...".
-  .right-content__scroll {
-    grid-template-columns: minmax(0, 1fr);
   }
 
   // The shell stays the size of the window here, exactly as it is at every

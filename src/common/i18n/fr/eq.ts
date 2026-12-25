@@ -570,6 +570,8 @@ const eq: Partial<Dictionary> = {
   'graph.meter.left': 'G',
   'graph.meter.right': 'D',
   'graph.meter.mono': 'M',
+  'graph.field.aria':
+    'Où se situe le son entre la gauche et la droite, et à quel niveau',
   'output.title': 'Sortie',
   'output.playing': 'Lecture : {profile}',
   'output.device': 'Périphérique de sortie',

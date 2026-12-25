@@ -522,6 +522,7 @@ const eq = {
   'graph.meter.left': 'L',
   'graph.meter.right': 'R',
   'graph.meter.mono': 'M',
+  'graph.field.aria': '소리가 왼쪽과 오른쪽 사이 어디에 있고 얼마나 큰지',
   'output.title': '출력',
   'output.playing': '{profile} 재생 중',
   'output.device': '출력 장치',
