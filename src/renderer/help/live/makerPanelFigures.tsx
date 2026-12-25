@@ -1,5 +1,6 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
+import type { CSSProperties } from 'react';
 import { type TranslationKey } from 'common/i18n';
 import {
   type IKaraokeMakerToken,
@@ -86,6 +87,9 @@ const FOCUS = karaokeMakerLyricFocus(
   HELP_PLAYHEAD_MS,
 );
 
+/** The Maker round its own dialog, for its buttons' face, with no box of its own. */
+const IN_THE_MAKER: CSSProperties = { display: 'contents' };
+
 /** The lyrics dialog, open on the help song with one word picked. */
 export const MakerLyricsDrawing = () => {
   const { t } = useTranslation();
@@ -101,109 +105,111 @@ export const MakerLyricsDrawing = () => {
   const original =
     HELP_MAKER_PROJECT.lyrics.language ?? KARAOKE_ORIGINAL_LANGUAGE;
   return (
-    <DialogFrame
-      className="karaoke-maker__lyrics-modal"
-      icon={<MenuIcon name="song" />}
-      eyebrow={t('karaoke.maker.lyricsEyebrow')}
-      title={t('karaoke.maker.lyricsTitle')}
-      titleId="help-maker-lyrics-title"
-      description={t('karaoke.maker.lyricsReferenceHint')}
-      closeLabel={t('support.close')}
-      onClose={nothing}
-      footer={
-        <div className="dialog-frame__actions">
-          <button type="button" className="button small subtle">
-            {t('karaoke.maker.acceptLyrics')}
-          </button>
-          <button type="button" className="button small subtle">
-            {t('karaoke.maker.acceptAndRecordLines')}
-          </button>
-          <button type="button" className="button small">
-            {t('karaoke.maker.detectTimingMelody')}
-          </button>
-        </div>
-      }
-    >
-      <div className="karaoke-maker__lyrics-editor-body">
-        <section className="karaoke-maker__lyrics-source">
-          <div className="karaoke-maker__lyrics-section-head">
-            <strong>{t('karaoke.maker.referenceLyrics')}</strong>
-            <div className="karaoke-maker__lyrics-source-actions">
-              <span>
-                {t('karaoke.maker.lyricsWordCount', { count: WORD_COUNT })}
-              </span>
-              <button type="button">
-                <KaraokeMakerToolIcon name="project" />
-                <span>{t('karaoke.maker.loadLyricsFile')}</span>
-              </button>
-              <button type="button">
-                <MenuIcon name="copyText" />
-                <span>{t('edit.paste.button')}</span>
-              </button>
+    <div className="karaoke-maker" style={IN_THE_MAKER}>
+      <DialogFrame
+        className="karaoke-maker__lyrics-modal"
+        icon={<MenuIcon name="song" />}
+        eyebrow={t('karaoke.maker.lyricsEyebrow')}
+        title={t('karaoke.maker.lyricsTitle')}
+        titleId="help-maker-lyrics-title"
+        description={t('karaoke.maker.lyricsReferenceHint')}
+        closeLabel={t('support.close')}
+        onClose={nothing}
+        footer={
+          <div className="dialog-frame__actions">
+            <button type="button" className="button small subtle">
+              {t('karaoke.maker.acceptLyrics')}
+            </button>
+            <button type="button" className="button small subtle">
+              {t('karaoke.maker.acceptAndRecordLines')}
+            </button>
+            <button type="button" className="button small">
+              {t('karaoke.maker.detectTimingMelody')}
+            </button>
+          </div>
+        }
+      >
+        <div className="karaoke-maker__lyrics-editor-body">
+          <section className="karaoke-maker__lyrics-source">
+            <div className="karaoke-maker__lyrics-section-head">
+              <strong>{t('karaoke.maker.referenceLyrics')}</strong>
+              <div className="karaoke-maker__lyrics-source-actions">
+                <span>
+                  {t('karaoke.maker.lyricsWordCount', { count: WORD_COUNT })}
+                </span>
+                <button type="button">
+                  <KaraokeMakerToolIcon name="project" />
+                  <span>{t('karaoke.maker.loadLyricsFile')}</span>
+                </button>
+                <button type="button">
+                  <MenuIcon name="copyText" />
+                  <span>{t('edit.paste.button')}</span>
+                </button>
+              </div>
             </div>
-          </div>
-          <div className="karaoke-maker__lyrics-target">
-            <span>{t('karaoke.translation.target')}</span>
-            <Dropdown
-              name={t('karaoke.translation.target')}
-              options={[
-                {
-                  value: original,
-                  label: t('karaoke.translation.original'),
-                  display: t('karaoke.translation.original'),
-                },
-              ]}
-              value={original}
-              isDisabled={false}
-              placement="down"
-              handleChange={nothing}
+            <div className="karaoke-maker__lyrics-target">
+              <span>{t('karaoke.translation.target')}</span>
+              <Dropdown
+                name={t('karaoke.translation.target')}
+                options={[
+                  {
+                    value: original,
+                    label: t('karaoke.translation.original'),
+                    display: t('karaoke.translation.original'),
+                  },
+                ]}
+                value={original}
+                isDisabled={false}
+                placement="down"
+                handleChange={nothing}
+              />
+            </div>
+            <KaraokeMakerLyricsSourceEditor
+              value={DRAFT}
+              disabled={false}
+              project={HELP_MAKER_PROJECT}
+              readsLineNumbers={false}
+              onChange={nothing}
+              placeholder={t('karaoke.maker.lyricsPlaceholder')}
             />
-          </div>
-          <KaraokeMakerLyricsSourceEditor
-            value={DRAFT}
-            disabled={false}
-            project={HELP_MAKER_PROJECT}
-            readsLineNumbers={false}
-            onChange={nothing}
-            placeholder={t('karaoke.maker.lyricsPlaceholder')}
+          </section>
+          <KaraokeMakerLyricsWordList
+            activeLyricFocus={FOCUS}
+            draggedWordId={undefined}
+            dropLineId={undefined}
+            lyricsDraftChanged={false}
+            moveLyricsEditorWord={nothing}
+            previewProject={HELP_MAKER_PROJECT}
+            previewTokens={TOKENS}
+            selectLyricsEditorToken={nothing}
+            selection={SELECTION}
+            setDraggedWordId={nothing}
+            setDropLineId={nothing}
+            timingEditingLocked={false}
+            renderLyricsModalWordInspector={() => (
+              <KaraokeMakerWordInspector
+                selectedToken={selectedToken}
+                tokens={TOKENS}
+                playhead={PLAYHEAD}
+                isProcessing={false}
+                controlId={CONTROL_ID}
+                onMoveSelection={nothing}
+                onAudition={nothing}
+                onStartLineEntry={nothing}
+                onTimingChange={nothing}
+                renderTimingSliders={(idPrefix) => (
+                  <KaraokeMakerTimingSliders
+                    idPrefix={idPrefix}
+                    selectedTokenTimingControls={selectedTokenTimingControls}
+                    updateSelectedTokenTiming={nothing}
+                  />
+                )}
+              />
+            )}
           />
-        </section>
-        <KaraokeMakerLyricsWordList
-          activeLyricFocus={FOCUS}
-          draggedWordId={undefined}
-          dropLineId={undefined}
-          lyricsDraftChanged={false}
-          moveLyricsEditorWord={nothing}
-          previewProject={HELP_MAKER_PROJECT}
-          previewTokens={TOKENS}
-          selectLyricsEditorToken={nothing}
-          selection={SELECTION}
-          setDraggedWordId={nothing}
-          setDropLineId={nothing}
-          timingEditingLocked={false}
-          renderLyricsModalWordInspector={() => (
-            <KaraokeMakerWordInspector
-              selectedToken={selectedToken}
-              tokens={TOKENS}
-              playhead={PLAYHEAD}
-              isProcessing={false}
-              controlId={CONTROL_ID}
-              onMoveSelection={nothing}
-              onAudition={nothing}
-              onStartLineEntry={nothing}
-              onTimingChange={nothing}
-              renderTimingSliders={(idPrefix) => (
-                <KaraokeMakerTimingSliders
-                  idPrefix={idPrefix}
-                  selectedTokenTimingControls={selectedTokenTimingControls}
-                  updateSelectedTokenTiming={nothing}
-                />
-              )}
-            />
-          )}
-        />
-      </div>
-    </DialogFrame>
+        </div>
+      </DialogFrame>
+    </div>
   );
 };
 
