@@ -1,4 +1,5 @@
 /** @jest-environment node */
+import { join } from 'path';
 import { dockBitmap, showDockIcon } from 'main/dockIcon';
 
 const mockSetIcon = jest.fn();
@@ -53,7 +54,7 @@ describe('the Dock icon', () => {
     Object.defineProperty(process, 'resourcesPath', { value: '/res' });
     showDockIcon({ kind: 'stock' });
     expect(mockSetIcon).toHaveBeenLastCalledWith({
-      path: '/res/assets/mac/app-icon.png',
+      path: join('/res', 'assets', 'mac', 'app-icon.png'),
     });
   });
 });
