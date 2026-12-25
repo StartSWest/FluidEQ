@@ -37,7 +37,7 @@ import {
 import { wornInstrumentId } from '../store/wornInstruments';
 import { getGraphLookId } from '../utils/graphStyle';
 import { getKnobDesign } from '../utils/knobDesign';
-import { fadeWindow } from '../utils/sceneTintStore';
+import { THEME_SHOW_TRANSITION, fadeWindow } from '../utils/sceneTintStore';
 import { wearOwnColoursNow } from '../utils/ownWindowNow';
 import { getSliderHandle } from '../utils/sliderHandle';
 import { getThemeShadeSide, setThemeShadeSide } from '../utils/theme';
@@ -84,8 +84,11 @@ let wait: IShowWait | undefined;
 let endsAt: number | undefined;
 /** The theme on its way onto the window, until the cross-fade puts it on. */
 let arriving: string | undefined;
-/** The theme whose file the show is waiting for, and which way it was going. */
-let awaited: { id: string; direction: 1 | -1 } | undefined;
+/**
+ * The theme whose file the show is waiting for, and which way it was going;
+ * no way for one its owner pressed in the list.
+ */
+let awaited: { id: string; direction?: 1 | -1 } | undefined;
 /** Themes whose file could not come, passed over until one is put on. */
 const missing = new Set<string>();
 
@@ -269,7 +272,7 @@ export const putWindowBack = () => {
       });
     }
     forgetWindowBefore();
-  });
+  }, THEME_SHOW_TRANSITION);
 };
 
 /** Nothing left to go between: the show stands, and the window is its owner's again. */
@@ -278,25 +281,8 @@ const endShow = () => {
   putWindowBack();
 };
 
-const turn = (direction: 1 | -1) => {
-  dropWait();
-  endsAt = undefined;
-  const id = nextUp(direction);
-  if (id === undefined) {
-    const isOnlyLate = missing.size > 0;
-    missing.clear();
-    if (themeShow().playing) {
-      if (isOnlyLate) {
-        // Theirs, and a file that would not come this time: asked for again
-        // over another wait. One moment without a network ended the show.
-        setShowPlay({ leftMs: undefined, dueAt: undefined });
-        start();
-      } else {
-        endShow();
-      }
-    }
-    return;
-  }
+/** Puts this theme on, once its file is here. */
+const putOn = (id: string, direction?: 1 | -1) => {
   if (id !== NO_THEME && ownedLookPack(id) === undefined) {
     awaited = { id, direction };
     tellProgress();
@@ -322,7 +308,29 @@ const turn = (direction: 1 | -1) => {
     arriving = undefined;
     missing.clear();
     start();
-  });
+  }, THEME_SHOW_TRANSITION);
+};
+
+const turn = (direction: 1 | -1) => {
+  dropWait();
+  endsAt = undefined;
+  const id = nextUp(direction);
+  if (id === undefined) {
+    const isOnlyLate = missing.size > 0;
+    missing.clear();
+    if (themeShow().playing) {
+      if (isOnlyLate) {
+        // Theirs, and a file that would not come this time: asked for again
+        // over another wait. One moment without a network ended the show.
+        setShowPlay({ leftMs: undefined, dueAt: undefined });
+        start();
+      } else {
+        endShow();
+      }
+    }
+    return;
+  }
+  putOn(id, direction);
 };
 
 /** One piece of the wait has ended: the stamp says whether it was the last. */
@@ -404,6 +412,20 @@ export const stepShow = (direction: 1 | -1) => {
   }
 };
 
+/**
+ * The theme its owner pressed in the list, now: the show goes on from it with
+ * a whole wait, and a paused one stays paused, as a step does.
+ */
+export const jumpInShow = (id: string) => {
+  if (id === themeOnShow() || !canShow(id)) {
+    return;
+  }
+  dropWait();
+  endsAt = undefined;
+  missing.delete(id);
+  putOn(id);
+};
+
 export const setShowEvery = (every: number, unit: TShowUnit) => {
   setShowPlay({ every: everyWithin(every, unit), unit });
   startWhole();
@@ -462,9 +484,13 @@ const onStore = () => {
     return;
   }
   if (awaited && ownedLookPack(awaited.id)) {
-    const { direction } = awaited;
+    const { id, direction } = awaited;
     awaited = undefined;
-    turn(direction);
+    if (direction === undefined) {
+      putOn(id);
+    } else {
+      turn(direction);
+    }
   } else if (themeShow().playing && !awaited && !arriving) {
     startAgain();
   }
@@ -475,7 +501,12 @@ const onFetch = () => {
     const { id, direction } = awaited;
     awaited = undefined;
     missing.add(id);
-    turn(direction);
+    if (direction === undefined) {
+      // Nobody asked for another in its place: the window stays as it is.
+      start();
+    } else {
+      turn(direction);
+    }
   }
 };
 

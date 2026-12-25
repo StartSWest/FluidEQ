@@ -660,6 +660,8 @@ const wantedListeners = new Set<() => void>();
 const tellWanted = () => wantedListeners.forEach((listener) => listener());
 
 const SCENE_TINT_TRANSITION = 'scene-tint';
+/** One theme after another: the window crosses over with depth (`ThemeShow.scss`). */
+export const THEME_SHOW_TRANSITION = 'theme-show';
 
 const sameColour = (left: ISceneColour | null, right: ISceneColour | null) =>
   left === right ||
@@ -1163,7 +1165,10 @@ const fadeToWanted = () => {
  * the grounds change together. At once while another fade runs (this one
  * would cut it short) or where the window cannot fade (`canFade`).
  */
-export const fadeWindow = (update: () => void) => {
+export const fadeWindow = (
+  update: () => void,
+  how: typeof THEME_SHOW_TRANSITION | undefined = undefined,
+) => {
   if (fading || !canFade()) {
     update();
     return;
@@ -1181,7 +1186,7 @@ export const fadeWindow = (update: () => void) => {
         paint();
       }
     },
-    types: [SCENE_TINT_TRANSITION],
+    types: [how ?? SCENE_TINT_TRANSITION],
   });
   fading = transition;
   transition.ready.catch(() => undefined);
@@ -1192,7 +1197,7 @@ export const fadeWindow = (update: () => void) => {
   transition.finished.then(fadeOnward, fadeOnward);
 };
 
-stepThemeShadeWith(fadeWindow);
+stepThemeShadeWith((update) => fadeWindow(update));
 
 /**
  * Put the window in `sky`'s colour, or back in the theme's own for undefined.

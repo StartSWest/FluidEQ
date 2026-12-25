@@ -5,7 +5,7 @@ import { compileStylesheet, styleRules } from '../../utils/stylesheetRules';
 
 /**
  * The theme show's key on a title bar with no room to spare: it stands on the
- * camera's place, without its arrow, and nothing else goes for it. jsdom lays
+ * camera's place, as wide as the camera was, and nothing else goes for it. jsdom lays
  * nothing out, so every box is answered from these widths, as in
  * `titlebarPlaces.test.tsx`.
  */
@@ -15,8 +15,8 @@ const MENU = 32;
 const HELP = 34;
 const SWITCH = 60;
 const CAMERA = 34;
-const KEY = 34;
-const ARROW = 14;
+const KEY = 46;
+const KEY_TIGHT = 34;
 const KEYS = 102;
 const WAVE_FLOOR = 200;
 
@@ -58,11 +58,8 @@ const mount = (width: number) => {
   const key = () => instrument.querySelector<HTMLElement>('.theme-show');
 
   const tools = () => (has('data-shed-tools') ? 0 : 1);
-  const arrow = () =>
-    key()?.querySelector('.theme-show__more') && !has('data-show-tight')
-      ? ARROW
-      : 0;
-  const showWidth = () => (key() ? tools() * (KEY + arrow()) : 0);
+  const showWidth = () =>
+    key() ? tools() * (has('data-show-tight') ? KEY_TIGHT : KEY) : 0;
   const cameraWidth = () => (has('data-show-tight') ? 0 : tools() * CAMERA);
   const instrumentWidth = () =>
     MENU + tools() * (HELP + SWITCH) + cameraWidth() + showWidth();
@@ -88,19 +85,10 @@ const mount = (width: number) => {
     bar,
     left,
     right,
-    addArrow: async () => {
-      make('theme-show__more', key() as HTMLElement);
-      await new Promise<void>((resolve) => {
-        queueMicrotask(resolve);
-      });
-    },
-    addKey: async (hasArrow = true) => {
+    addKey: async () => {
       const show = document.createElement('span');
       show.className = 'theme-show';
       stub(show, () => ({ width: showWidth() }));
-      if (hasArrow) {
-        make('theme-show__more', show);
-      }
       instrument.append(show);
       // The watch hears of it as a change to the bar's end.
       await new Promise<void>((resolve) => {
@@ -114,7 +102,7 @@ const mount = (width: number) => {
 const FULL = NAME + TABS + MENU + HELP + SWITCH + CAMERA + KEYS;
 
 // Ivan, 2026-12-22, a 2K window at 125%: "and the theme show dropdown menu???"
-describe('the arrow of the show’s panel, on the camera’s place', () => {
+describe('the show’s key and its arrow, on the camera’s place', () => {
   const rules = styleRules(compileStylesheet('ThemeShow.scss'));
   const width = (selector: string, isTight: boolean) =>
     rules
@@ -130,12 +118,10 @@ describe('the arrow of the show’s panel, on the camera’s place', () => {
       .map((value) => Number.parseFloat(value ?? ''))
       .pop() ?? Number.NaN;
 
-  it('shares the key’s own width, so it takes nothing from the bar', () => {
-    const key = width('.theme-show__play', false);
-    expect(key).toBe(32);
-    expect(
-      width('.theme-show__play', true) + width('.theme-show__more', true),
-    ).toBe(key);
+  it('are as wide as the camera was, so they take nothing from the bar', () => {
+    expect(width('.theme-show__key', true)).toBe(32);
+    // POSITIVE CONTROL: beside the camera the key is wider.
+    expect(width('.theme-show__key', false)).toBe(44);
   });
 
   it('is never taken out of the bar by itself', () => {
@@ -148,7 +134,7 @@ describe('the arrow of the show’s panel, on the camera’s place', () => {
     expect(hides('[data-show-tight] .titlebar-instrument > .capture-key')).toBe(
       true,
     );
-    expect(hides('.theme-show__more')).toBe(false);
+    expect(hides('.theme-show__arrow')).toBe(false);
   });
 });
 
@@ -179,18 +165,6 @@ describe('the theme show’s key on the title bar', () => {
     const stop = watchTitlebarRoom(bar, left, right);
     await addKey();
     expect(bar.hasAttribute('data-show-tight')).toBe(false);
-    stop();
-  });
-
-  it('is measured again when its arrow comes with the second theme', async () => {
-    // Room for the key beside the camera, and not for its arrow too.
-    const { bar, left, right, addKey, addArrow } = mount(FULL + KEY + 4);
-    const stop = watchTitlebarRoom(bar, left, right);
-    await addKey(false);
-    expect(bar.hasAttribute('data-show-tight')).toBe(false);
-    await addArrow();
-    expect(bar.hasAttribute('data-show-tight')).toBe(true);
-    expect(bar.hasAttribute('data-shed-tools')).toBe(false);
     stop();
   });
 });

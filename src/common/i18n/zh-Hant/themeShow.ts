@@ -6,6 +6,7 @@ const themeShow = {
   'themeShow.pause': '暫停主題輪播',
   'themeShow.previous': '上一個主題',
   'themeShow.next': '下一個主題',
+  'themeShow.goTo': '切換到{name}',
   'themeShow.upNext': '接下來：{name}',
   'themeShow.now': '使用中',
   'themeShow.byHand': '這是你選的',

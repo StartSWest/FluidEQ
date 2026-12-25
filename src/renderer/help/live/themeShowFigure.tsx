@@ -68,6 +68,7 @@ export default function ThemeShowDrawing() {
               waits={false}
               onMove={nothing}
               onRemove={nothing}
+              onGo={nothing}
             />
           ))}
         </ol>

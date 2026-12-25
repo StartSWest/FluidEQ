@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useLookStore } from '../store/lookStoreState';
-import { canShow } from './showPlayer';
+import { canShow, jumpInShow } from './showPlayer';
 import { moveInShow, removeFromShow, useThemeShow } from './showStore';
 import ThemeShowArt from './ThemeShowArt';
 import ThemeShowRowView from './ThemeShowRowView';
@@ -12,8 +12,8 @@ import { useShowName } from './themeShowWords';
 const DRAG_TYPE = 'application/x-fluideq-show-theme';
 
 /**
- * The themes in the show, in their order: dragged by the row, or moved with
- * the arrow keys on its handle. One the account cannot wear now stays where
+ * The themes in the show, in their order: pressed to go to one, dragged by
+ * the row, or moved with the arrow keys on its handle. One the account cannot wear now stays where
  * it is, marked, and the show passes over it.
  */
 export default function ThemeShowList({ current }: { current: string }) {
@@ -34,6 +34,7 @@ export default function ThemeShowList({ current }: { current: string }) {
           isOver={over === item.id}
           onMove={(step) => moveInShow(item.id, at + step)}
           onRemove={() => removeFromShow(item.id)}
+          onGo={() => jumpInShow(item.id)}
           drag={{
             draggable: true,
             onDragStart: (event) => {

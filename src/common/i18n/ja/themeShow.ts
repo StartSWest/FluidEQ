@@ -8,6 +8,7 @@ const themeShow: Partial<Dictionary> = {
   'themeShow.pause': 'テーマショーを一時停止',
   'themeShow.previous': '前のテーマ',
   'themeShow.next': '次のテーマ',
+  'themeShow.goTo': '{name}に切り替える',
   'themeShow.upNext': '次: {name}',
   'themeShow.now': '使用中',
   'themeShow.byHand': '自分で選んだテーマ',

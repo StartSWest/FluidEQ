@@ -14,6 +14,8 @@ interface IThemeShowRowViewProps {
   /** One place up or down, from the arrow keys on its handle. */
   onMove: (step: 1 | -1) => void;
   onRemove: () => void;
+  /** Pressed: this theme now. None where it cannot be worn. */
+  onGo?: () => void;
   /** What makes the row one that can be dragged (`ThemeShowList`). */
   drag?: LiHTMLAttributes<HTMLLIElement>;
 }
@@ -27,6 +29,7 @@ export default function ThemeShowRowView({
   isOver = false,
   onMove,
   onRemove,
+  onGo,
   drag,
 }: IThemeShowRowViewProps) {
   const { t } = useTranslation();
@@ -61,16 +64,26 @@ export default function ThemeShowRowView({
           <path d="M2 2h0M6 2h0M2 7h0M6 7h0M2 12h0M6 12h0" />
         </svg>
       </button>
-      <span className="theme-show-row__picture">
-        {picture}
-        {waits && <MenuIcon name="lock" />}
-      </span>
-      <span className="theme-show-row__words">
-        <b>{name}</b>
-        {(waits || isNow) && (
-          <small>{waits ? t('themeShow.withPlus') : t('themeShow.now')}</small>
-        )}
-      </span>
+      <button
+        type="button"
+        className="theme-show-row__go"
+        title={waits || isNow ? undefined : t('themeShow.goTo', { name })}
+        disabled={waits}
+        onClick={onGo}
+      >
+        <span className="theme-show-row__picture">
+          {picture}
+          {waits && <MenuIcon name="lock" />}
+        </span>
+        <span className="theme-show-row__words">
+          <b>{name}</b>
+          {(waits || isNow) && (
+            <small>
+              {waits ? t('themeShow.withPlus') : t('themeShow.now')}
+            </small>
+          )}
+        </span>
+      </button>
       <button
         type="button"
         className="theme-show-row__off"

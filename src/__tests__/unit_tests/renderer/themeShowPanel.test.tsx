@@ -4,7 +4,7 @@ import '@testing-library/jest-dom';
 import { act, cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ILookListing } from 'common/lookStore';
-import { pauseShow } from 'renderer/themeShow/showPlayer';
+import * as player from 'renderer/themeShow/showPlayer';
 import {
   addToShow,
   readShowAgain,
@@ -72,14 +72,16 @@ beforeEach(() => {
   mock.listing = ['cathedral', 'synthwave', 'jade'].map((id) => look(id));
 });
 afterEach(() => {
-  act(() => pauseShow());
+  act(() => player.pauseShow());
   cleanup();
 });
 
 describe('the key in the title bar', () => {
   // Ivan, 2026-12-22: "the show button has to be out always, so that people
   // know it is a feature".
-  it('is always there: it opens the panel until two themes can play', async () => {
+  // And 2026-12-23: "on click, instead of play and pause, it needs to open the
+  // dropdown".
+  it('is always there, one button that opens the panel', async () => {
     await show(<ThemeShowKey />);
     await userEvent.click(screen.getByRole('button', { name: 'Theme show' }));
     expect(
@@ -91,25 +93,28 @@ describe('the key in the title bar', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Theme show' }));
     expect(screen.queryByRole('dialog')).toBeNull();
     add('cathedral');
-    expect(screen.getAllByRole('button')).toHaveLength(1);
     add('synthwave');
+    expect(screen.getAllByRole('button')).toEqual([
+      screen.getByRole('button', { name: 'Theme show' }),
+    ]);
+    await userEvent.click(screen.getByRole('button', { name: 'Theme show' }));
     expect(
       screen.getByRole('button', { name: 'Play the theme show' }),
     ).toBeInTheDocument();
-    expect(
-      screen.getByRole('button', { name: 'Theme show' }),
-    ).toBeInTheDocument();
   });
 
-  it('does not count a theme the account cannot wear', async () => {
-    mock.listing = [look('cathedral'), look('synthwave', false)];
+  it('has the wait’s line once two themes can play, and not with one the account cannot wear', async () => {
+    const line = () =>
+      screen
+        .getByRole('button', { name: 'Theme show' })
+        .querySelector('.theme-show__line');
+    mock.listing = [look('cathedral'), look('synthwave', false), look('jade')];
     await show(<ThemeShowKey />);
     add('cathedral');
     add('synthwave');
-    expect(screen.queryByRole('button', { name: /^Play/ })).toBeNull();
-    expect(
-      screen.getByRole('button', { name: 'Theme show' }),
-    ).toBeInTheDocument();
+    expect(line()).toBeNull();
+    add('jade');
+    expect(line()).toBeInTheDocument();
   });
 
   it('opens the panel', async () => {
@@ -148,6 +153,19 @@ describe('the panel', () => {
       }),
     );
     expect(rows()).toEqual(['The jade', 'The synthwave']);
+  });
+
+  it('goes to a theme that is pressed, and to none that waits for Plus', async () => {
+    const jump = jest.spyOn(player, 'jumpInShow').mockImplementation(jest.fn());
+    mock.listing = [look('cathedral'), look('jade'), look('synthwave', false)];
+    await show(<ThemeShowPanel />);
+    ['cathedral', 'jade', 'synthwave'].forEach(add);
+    await userEvent.click(screen.getByRole('button', { name: 'The jade' }));
+    expect(jump.mock.calls).toEqual([['jade']]);
+    expect(
+      screen.getByRole('button', { name: /^The synthwave/ }),
+    ).toBeDisabled();
+    jump.mockRestore();
   });
 
   it('keeps a theme that needs Plus, marked, and offers Plus', async () => {

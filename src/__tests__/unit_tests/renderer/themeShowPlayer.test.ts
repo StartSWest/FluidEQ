@@ -1,6 +1,7 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
 import {
+  jumpInShow,
   pauseShow,
   playShow,
   putWindowBack,
@@ -351,6 +352,64 @@ it('steps by hand without starting a paused show', () => {
   stepShow(-1);
   expect(mockChanges).toEqual(['show:bb', 'show:cc', 'show:bb']);
   expect(themeShow().playing).toBe(false);
+});
+
+// Ivan, 2026-12-25: "I should be able to click one in the show and jump into
+// that one".
+describe('a theme pressed in the list', () => {
+  it('is put on at once, and a paused show stays paused', () => {
+    jumpInShow('cc');
+    expect(mockChanges).toEqual(['show:cc']);
+    expect(themeShow().playing).toBe(false);
+    pass(10_000_000);
+    expect(mockChanges).toEqual(['show:cc']);
+  });
+
+  it('is where a playing show goes on from, with a whole wait', () => {
+    playShow();
+    pass(29_000);
+    jumpInShow('cc');
+    expect(mockChanges).toEqual(['show:cc']);
+    pass(29_000);
+    expect(mockChanges).toEqual(['show:cc']);
+    pass(1_100);
+    expect(mockChanges).toEqual(['show:cc', 'show:aa']);
+  });
+
+  it('is nothing to do when it is the one on, or cannot be worn', () => {
+    mock.theirs = ['aa', 'bb'];
+    jumpInShow('aa');
+    jumpInShow('cc');
+    expect(mockChanges).toEqual([]);
+  });
+
+  it('comes on when its file does, whatever the order says is next', () => {
+    mock.here = ['aa', 'bb'];
+    playShow();
+    jumpInShow('cc');
+    expect(mockBring).toHaveBeenCalledWith('cc');
+    expect(mockChanges).toEqual([]);
+    mock.here = ['aa', 'bb', 'cc'];
+    mock.store.forEach((tell) => tell());
+    expect(mockChanges).toEqual(['show:cc']);
+  });
+
+  it('leaves the window as it is when its file cannot come', () => {
+    mock.here = ['aa', 'bb'];
+    playShow();
+    jumpInShow('cc');
+    mock.failed = ['cc'];
+    mock.fetches.forEach((tell) => tell());
+    // No other theme in its place; the show goes on from the one it was on.
+    expect(mockChanges).toEqual([]);
+    pass(30_100);
+    expect(mockChanges).toEqual(['show:bb']);
+  });
+
+  it('keeps the window its owner had, to be put back', () => {
+    jumpInShow('bb');
+    expect(windowBefore()?.worn.theme).toBe('aa');
+  });
 });
 
 it('includes the window without a theme', () => {

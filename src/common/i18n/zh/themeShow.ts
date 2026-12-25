@@ -8,6 +8,7 @@ const themeShow: Partial<Dictionary> = {
   'themeShow.pause': '暂停主题轮播',
   'themeShow.previous': '上一个主题',
   'themeShow.next': '下一个主题',
+  'themeShow.goTo': '切换到{name}',
   'themeShow.upNext': '接下来：{name}',
   'themeShow.now': '正在使用',
   'themeShow.byHand': '这是你选的',

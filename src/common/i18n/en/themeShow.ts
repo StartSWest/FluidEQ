@@ -12,6 +12,7 @@ const themeShow = {
   'themeShow.pause': 'Pause the theme show',
   'themeShow.previous': 'Previous theme',
   'themeShow.next': 'Next theme',
+  'themeShow.goTo': 'Go to {name}',
   'themeShow.upNext': 'Next: {name}',
   'themeShow.now': 'On now',
   'themeShow.byHand': 'You put this one on',

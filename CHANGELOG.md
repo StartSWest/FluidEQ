@@ -48,6 +48,8 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
 - **Game mode takes two delays more away.** The rack's Equaliser on Linear held
   a game's sound back by 181 ms and now adds nothing, and Dialogue's AI voices
   hold it a third less.
+- **No click when you switch.** Dynamics on and off, from one of its profiles to
+  another, and the DSP's own button now cross over smoothly while the music plays.
 - **Less work for your computer.** With every filter on, the engine takes nearly
   a fifth less of the processor's time, and switching one filter on or off
   while music plays costs up to 45% less than it did. What you hear is the same.
@@ -183,7 +185,7 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   and it is also in the main menu and in the compact player's. A theme you
   put on yourself pauses it, and **Put mine back** returns the window you had
   before the show. Themes that need Plus wait in the show, marked, and it
-  goes on with the rest.
+  goes on with the rest. Press a theme in the list to go straight to it.
 - **Every theme's page, made again.** A larger picture, a line of its own for
   each theme, what it brings laid out in full, and the keys together, right
   under its name.

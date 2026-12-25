@@ -6,6 +6,7 @@ const themeShow = {
   'themeShow.pause': '테마 쇼 일시정지',
   'themeShow.previous': '이전 테마',
   'themeShow.next': '다음 테마',
+  'themeShow.goTo': '{name} 테마로 바꾸기',
   'themeShow.upNext': '다음: {name}',
   'themeShow.now': '지금 사용 중',
   'themeShow.byHand': '직접 고른 테마',
