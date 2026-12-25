@@ -179,7 +179,7 @@ const tour: Partial<Dictionary> = {
     'Abra o Laboratório gamer na barra de título e clique em Adicionar um jogo. Escolha seu Perfil gamer, clique em Experimentar agora e ajuste o som.',
   'tour.games.open': 'Abrir o Laboratório gamer',
   'tour.games.imageAlt':
-    'O Laboratório gamer com Counter-Strike 2, primeiro com a sua música tocando e depois com o som próprio do jogo: o preset dele nomeado no topo, o Modo jogo ligado e Descarregar no lugar de Experimentar agora.',
+    'O Laboratório gamer com Counter-Strike 2, primeiro com a sua música tocando e depois com o som próprio do jogo: o preset dele nomeado no topo, o Modo jogo ligado e Retirar no lugar de Experimentar agora.',
   'tour.presets.kicker': 'NOVOS PRESETS',
   'tour.presets.title': 'Presets que soam como a música',
   'tour.presets.subtitle': 'Cadeias inteiras, todas no mesmo volume',

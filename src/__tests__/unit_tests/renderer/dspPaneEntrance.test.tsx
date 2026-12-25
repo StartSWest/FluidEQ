@@ -61,6 +61,8 @@ jest.mock('../../../renderer/utils/audioEngineApi', () => ({
 jest.mock('../../../renderer/utils/equalizerApi', () => ({
   ...jest.requireActual('../../../renderer/utils/equalizerApi'),
   readKnownAudioDevices: jest.fn(() => Promise.resolve([])),
+  // The Room's list asks for the listener's own recorded rooms.
+  readOwnRooms: jest.fn(async () => []),
 }));
 jest.mock('../../../renderer/utils/trebleDesignApi', () => ({
   getTrebleDesigns: async () => ({ eq: 'precise', curves: 'precise' }),

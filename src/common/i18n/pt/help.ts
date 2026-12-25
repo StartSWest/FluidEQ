@@ -366,7 +366,7 @@ const help: Record<keyof typeof en, string> = {
   'help.games.save':
     'Salva a cópia como perfil novo ou atualiza um dos seus; edita um dos seus, ou uma cópia de um pronto, sob a barra violeta; renomeia, compartilha, volta a cópia para o perfil ou exclui. Um perfil pronto nunca muda.',
   'help.games.try':
-    'Liga agora o som do jogo, para você ouvir o que ajusta. Enquanto ele está ligado, aqui fica Descarregar, que traz seu som de música de volta.',
+    'Liga agora o som do jogo, para você ouvir o que ajusta. Enquanto ele está ligado, aqui fica Retirar, que traz seu som de música de volta.',
   'help.games.statusName': 'O que foi ajustado',
   'help.games.status':
     'Quais partes desta cópia são diferentes do perfil dela.',

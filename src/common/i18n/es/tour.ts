@@ -179,7 +179,7 @@ const tour: Partial<Dictionary> = {
     'Abre el Laboratorio gaming en la barra de título y pulsa Añadir un juego. Elige su «Perfil gaming», pulsa «Probar ahora» y ajusta su sonido.',
   'tour.games.open': 'Abrir el Laboratorio gaming',
   'tour.games.imageAlt':
-    'El Laboratorio gaming con Counter-Strike 2, primero con tu música sonando y luego con el sonido propio del juego: su preset nombrado arriba, el Modo juego activado y Descargar en lugar de Probar ahora.',
+    'El Laboratorio gaming con Counter-Strike 2, primero con tu música sonando y luego con el sonido propio del juego: su preset nombrado arriba, el Modo juego activado y Quitar en lugar de Probar ahora.',
   'tour.presets.kicker': 'NUEVOS PRESETS',
   'tour.presets.title': 'Presets que suenan a su música',
   'tour.presets.subtitle': 'Cadenas completas, a la misma sonoridad',
