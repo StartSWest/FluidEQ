@@ -18,6 +18,8 @@ constexpr double kDetectorMs = 10.0;
 /** Over this many dB above the floor the lift reaches its full amount. */
 constexpr double kLiftFadeDb = 6.0;
 constexpr double kSilencePower = 1e-15;
+/** How long a change of any setting takes, the switch among them. */
+constexpr double kGlideSeconds = 0.02;
 
 double one_pole(double sample_rate, double hz) {
   return std::exp(-2.0 * kPi * hz / sample_rate);
@@ -31,19 +33,61 @@ double clamp(double value, double low, double high) {
   return std::isfinite(value) ? std::min(std::max(value, low), high) : low;
 }
 
+double between(double from, double to, double part) {
+  return from + part * (to - from);
+}
+
+/** What the audio loop plays by: the settings, or a point on the way there. */
+struct Played {
+  FeqCompanderBand bands[FEQ_COMPANDER_BANDS]{};
+  double attack_c = 0.0;
+  double release_c = 0.0;
+  /** At 0 the stage is out: its input as it came, and nothing runs. */
+  double mix = 0.0;
+  double makeup_db = 0.0;
+  bool operator==(const Played&) const = default;
+};
+
+Played part_way(const Played& from, const Played& to, double part) {
+  Played now;
+  for (int b = 0; b < FEQ_COMPANDER_BANDS; ++b) {
+    const FeqCompanderBand& x = from.bands[b];
+    const FeqCompanderBand& y = to.bands[b];
+    now.bands[b].up_threshold_db =
+        between(x.up_threshold_db, y.up_threshold_db, part);
+    now.bands[b].up_ratio = between(x.up_ratio, y.up_ratio, part);
+    now.bands[b].up_max_db = between(x.up_max_db, y.up_max_db, part);
+    now.bands[b].down_threshold_db =
+        between(x.down_threshold_db, y.down_threshold_db, part);
+    now.bands[b].down_ratio = between(x.down_ratio, y.down_ratio, part);
+  }
+  now.attack_c = between(from.attack_c, to.attack_c, part);
+  now.release_c = between(from.release_c, to.release_c, part);
+  now.mix = between(from.mix, to.mix, part);
+  now.makeup_db = between(from.makeup_db, to.makeup_db, part);
+  return now;
+}
+
 }  // namespace
 
 struct FeqCompander {
   double sample_rate = 48000.0;
   uint32_t channels = 0;
   int lfe = -1;
-  FeqCompanderSettings settings{};
-  bool active = false;
   double low_c = 0.0;
   double high_c = 0.0;
   double detector_c = 0.0;
-  double attack_c = 0.0;
-  double release_c = 0.0;
+  /**
+   * What is set, what is played this sample, and what was played when the
+   * setting moved. The three are one but for the glide after a change.
+   */
+  Played target{};
+  Played now{};
+  Played from{};
+  uint32_t glide_frames = 1;
+  uint32_t glide_left = 0;
+  /** Sound has been through it, or through the stage it took over from. */
+  bool heard = false;
   /** Per channel: the 150 Hz low-pass and the 4 kHz low-pass of the rest. */
   double low_state[FEQ_COMPANDER_MAX_CHANNELS] = {};
   double high_state[FEQ_COMPANDER_MAX_CHANNELS] = {};
@@ -104,6 +148,61 @@ bool band_does_something(const FeqCompanderBand& band) {
          band.down_ratio > 1.0;
 }
 
+bool playing(const FeqCompander& state) {
+  return state.glide_left > 0 || state.now.mix > 0.0;
+}
+
+void forget_the_sound(FeqCompander& state) {
+  std::fill(std::begin(state.low_state), std::end(state.low_state), 0.0);
+  std::fill(std::begin(state.high_state), std::end(state.high_state), 0.0);
+  std::fill(std::begin(state.power), std::end(state.power), 0.0);
+  std::fill(std::begin(state.gain_db), std::end(state.gain_db), 0.0);
+}
+
+/** On the setting itself, to the bit: a steady stage plays by nothing else. */
+void arrive(FeqCompander& state) {
+  state.now = state.target;
+  state.glide_left = 0;
+  // Out of the rack it hears nothing, and what it held belongs to a sound
+  // that will be gone when it comes back: kept, a gain returned whole in the
+  // sample it was switched on again (-26 dBFS above 5 kHz).
+  if (!playing(state)) {
+    forget_the_sound(state);
+  }
+}
+
+void set_off_for(FeqCompander& state, const Played& wanted) {
+  const bool leaving = !(wanted.mix > 0.0);
+  // An edit elsewhere in the rack asks for what is already on its way.
+  if (leaving ? !(state.target.mix > 0.0) : wanted == state.target) {
+    return;
+  }
+  if (leaving) {
+    state.target = state.now;
+    state.target.mix = 0.0;
+  } else {
+    if (!playing(state)) {
+      state.now = wanted;
+      state.now.mix = 0.0;
+    }
+    state.target = wanted;
+  }
+  state.from = state.now;
+  state.glide_left = state.glide_frames;
+}
+
+void glide(FeqCompander& state) {
+  --state.glide_left;
+  if (state.glide_left == 0) {
+    arrive(state);
+    return;
+  }
+  const double done = 1.0 - static_cast<double>(state.glide_left) /
+                                static_cast<double>(state.glide_frames);
+  state.now =
+      part_way(state.from, state.target, 0.5 - 0.5 * std::cos(kPi * done));
+}
+
 }  // namespace
 
 FeqCompander* feq_compander_create(double sample_rate, uint32_t channels) {
@@ -116,9 +215,9 @@ FeqCompander* feq_compander_create(double sample_rate, uint32_t channels) {
   state->low_c = one_pole(state->sample_rate, FEQ_COMPANDER_LOW_SPLIT_HZ);
   state->high_c = one_pole(state->sample_rate, FEQ_COMPANDER_HIGH_SPLIT_HZ);
   state->detector_c = time_coefficient(state->sample_rate, kDetectorMs);
-  feq_compander_settings_defaults(&state->settings);
-  feq_compander_configure(state, &state->settings);
-  feq_compander_reset(state);
+  state->glide_frames = static_cast<uint32_t>(
+      std::max(1L, std::lround(kGlideSeconds * state->sample_rate)));
+  start_report(state->report);
   return state;
 }
 
@@ -141,15 +240,27 @@ void feq_compander_configure(FeqCompander* state,
   next.release_ms = clamp(next.release_ms, 20.0, 1000.0);
   next.mix = clamp(next.mix, 0.0, 1.0);
   next.makeup_db = clamp(next.makeup_db, -12.0, 12.0);
-  state->settings = next;
-  state->attack_c = time_coefficient(state->sample_rate, next.attack_ms);
-  state->release_c = time_coefficient(state->sample_rate, next.release_ms);
+  Played wanted;
+  std::copy(std::begin(next.bands), std::end(next.bands),
+            std::begin(wanted.bands));
+  wanted.attack_c = time_coefficient(state->sample_rate, next.attack_ms);
+  wanted.release_c = time_coefficient(state->sample_rate, next.release_ms);
+  wanted.makeup_db = next.makeup_db;
   bool any = false;
   for (const FeqCompanderBand& band : next.bands) {
     any = any || band_does_something(band);
   }
-  state->active =
-      next.enabled != 0 && next.mix > 0.0 && (any || next.makeup_db != 0.0);
+  if (next.enabled != 0 && (any || next.makeup_db != 0.0)) {
+    wanted.mix = next.mix;
+  }
+  if (state->heard) {
+    set_off_for(*state, wanted);
+    return;
+  }
+  // Nothing has played through it: there is no sound to glide from, and the
+  // first sample of a stream is played by the settings as they are.
+  state->target = wanted;
+  arrive(*state);
 }
 
 void feq_compander_set_lfe(FeqCompander* state, int channel) {
@@ -162,19 +273,26 @@ void feq_compander_reset(FeqCompander* state) {
   if (state == nullptr) {
     return;
   }
-  std::fill(std::begin(state->low_state), std::end(state->low_state), 0.0);
-  std::fill(std::begin(state->high_state), std::end(state->high_state), 0.0);
-  std::fill(std::begin(state->power), std::end(state->power), 0.0);
-  std::fill(std::begin(state->gain_db), std::end(state->gain_db), 0.0);
+  forget_the_sound(*state);
+  arrive(*state);
+  state->heard = false;
   start_report(state->report);
 }
 
 void feq_compander_transfer(FeqCompander* into, const FeqCompander* from) {
-  if (into == nullptr || from == nullptr ||
+  if (into == nullptr || from == nullptr || !from->heard ||
       into->sample_rate != from->sample_rate ||
       into->channels != from->channels) {
     return;
   }
+  // It goes on from what is being played, a glide under way included, and
+  // from there to its own settings.
+  const Played wanted = into->target;
+  into->target = from->target;
+  into->now = from->now;
+  into->from = from->from;
+  into->glide_left = from->glide_left;
+  into->heard = true;
   std::copy(std::begin(from->low_state), std::end(from->low_state),
             std::begin(into->low_state));
   std::copy(std::begin(from->high_state), std::end(from->high_state),
@@ -183,21 +301,28 @@ void feq_compander_transfer(FeqCompander* into, const FeqCompander* from) {
             std::begin(into->power));
   std::copy(std::begin(from->gain_db), std::end(from->gain_db),
             std::begin(into->gain_db));
-}
-
-int feq_compander_active(const FeqCompander* state) {
-  return state != nullptr && state->active ? 1 : 0;
+  set_off_for(*into, wanted);
 }
 
 void feq_compander_process(FeqCompander* state, float* const* channels,
                            uint32_t frames) {
-  if (state == nullptr || channels == nullptr || !state->active) {
+  if (state == nullptr || channels == nullptr) {
     return;
   }
-  const FeqCompanderSettings& s = state->settings;
+  state->heard = true;
+  if (!playing(*state)) {
+    return;
+  }
+  const Played& s = state->now;
   const uint32_t count = state->channels;
   double split[FEQ_COMPANDER_MAX_CHANNELS][FEQ_COMPANDER_BANDS];
   for (uint32_t frame = 0; frame < frames; ++frame) {
+    if (state->glide_left > 0) {
+      glide(*state);
+      if (!playing(*state)) {
+        return;
+      }
+    }
     double loudest[FEQ_COMPANDER_BANDS] = {0.0, 0.0, 0.0};
     for (uint32_t c = 0; c < count; ++c) {
       const double x = channels[c][frame];
@@ -224,7 +349,7 @@ void feq_compander_process(FeqCompander* state, float* const* channels,
           10.0 * std::log10(std::max(state->power[b], kSilencePower)) + 3.0103;
       const double target = target_gain_db(s.bands[b], level_db);
       const double coefficient =
-          target < state->gain_db[b] ? state->attack_c : state->release_c;
+          target < state->gain_db[b] ? s.attack_c : s.release_c;
       state->gain_db[b] =
           target + coefficient * (state->gain_db[b] - target);
       gain[b] = std::pow(10.0, (state->gain_db[b] + s.makeup_db) / 20.0);
@@ -252,18 +377,22 @@ void feq_compander_block_report(FeqCompander* state,
   if (state == nullptr || report == nullptr) {
     return;
   }
+  // Switched off it reads off at once, though it is heard leaving for 20 ms.
+  const bool on = state->target.mix > 0.0;
+  if (!on) {
+    start_report(state->report);
+  }
   *report = state->report;
-  report->active = state->active ? 1u : 0u;
+  report->active = on ? 1u : 0u;
   for (int band = 0; band < FEQ_COMPANDER_BANDS; ++band) {
     // Read the gain already applied by the audio loop. No second detector,
     // no settings-derived target: the display follows attack and release too.
     const double wet = std::pow(
-        10.0, (state->gain_db[band] + state->settings.makeup_db) / 20.0);
-    report->gain_db[band] = state->active
-        ? static_cast<float>(20.0 * std::log10(
-              1.0 - state->settings.mix + state->settings.mix * wet))
-        : 0.0f;
-    if (!state->active) report->level_db[band] = -120.0f;
+        10.0, (state->gain_db[band] + state->now.makeup_db) / 20.0);
+    report->gain_db[band] =
+        on ? static_cast<float>(20.0 * std::log10(
+                 1.0 - state->now.mix + state->now.mix * wet))
+           : 0.0f;
   }
   start_report(state->report);
 }

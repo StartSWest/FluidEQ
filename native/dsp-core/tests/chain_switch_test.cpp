@@ -14,7 +14,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * dropped its reduction the block it was switched off, Bass Forge's addition
  * and its level normaliser let go in one sample, and Dimension's all-pass
  * network came on empty and landed its delayed taps as steps well after its
- * fade. Measured 2026-09-25 under four low tones, as the loudest millisecond
+ * fade. Dynamics glided nothing at all until engine 1.43: its gains let go in
+ * one sample when it went off, and its make-up arrived in one. Measured 2026-09-25 under four low tones, as the loudest millisecond
  * above 5 kHz around the switch against the loudest either rack puts there
  * while steady: -42, -47, -57, -55 and -57 dBFS, where the steady racks sit
  * near -85.
@@ -172,6 +173,39 @@ void switched(const char* name, const FeqChainSettings& from,
 }
 
 /**
+ * On for a quarter of a second, off, and on again a second in: what a stage
+ * kept from the first time must not be heard in the second.
+ */
+void switched_again(const char* name, const FeqChainSettings& on,
+                    const FeqChainSettings& off) {
+  constexpr uint32_t kFirst = 12000;
+  auto rack = prepare(on);
+  std::vector<float> out;
+  run(rack.get(), 0, kFirst, out, false);
+  auto idle = prepare(off);
+  check(feq_chain_transfer_state(idle.get(), rack.get()) == 1,
+        "the rack without it accepts the handover");
+  run(idle.get(), kFirst, kBefore - kFirst, out, false);
+  auto again = prepare(on);
+  check(feq_chain_transfer_state(again.get(), idle.get()) == 1,
+        "and so does the rack with it again");
+  run(again.get(), kBefore, kAfter, out, false);
+
+  auto first = prepare(off);
+  auto second = prepare(on);
+  std::vector<float> spliced, other;
+  run(first.get(), 0, kBefore, spliced, false);
+  run(second.get(), 0, kBefore + kAfter, other, false);
+  spliced.insert(spliced.end(), other.begin() + kBefore, other.end());
+  const double again_db = over_steady(out);
+  const double spliced_db = over_steady(spliced);
+  std::printf("  %-44s %+6.1f dB over steady (unsmoothed %+6.1f)\n", name,
+              again_db, spliced_db);
+  check(spliced_db > kControlDb, "control: spliced unsmoothed, the switch clicks");
+  check(again_db < kAllowedDb, "switched on again, it does not");
+}
+
+/**
  * A switch that takes a stage out of the rack, puts one in or moves its
  * look-ahead moves the sound in time. It is no handover: that one stage is
  * crossed to, inside the rack (`feq_chain_transfer_crossing`). What the two
@@ -326,6 +360,46 @@ void dimension_arrives_with_its_network_filled() {
   on.dimension.decorrelation = 0.5;
   switched("switched on, decorrelating", off, on);
   switched("switched off", on, off);
+  switched_again("switched on again", on, off);
+}
+
+/** Three bands holding these tones and lifting what is quiet, made up. */
+FeqChainSettings dynamics(double down_threshold_db, double down_ratio,
+                          double attack_ms, double makeup_db) {
+  FeqChainSettings settings = quiet();
+  settings.compander.enabled = 1;
+  for (FeqCompanderBand& band : settings.compander.bands) {
+    band.up_threshold_db = -45.0;
+    band.up_ratio = 2.0;
+    band.up_max_db = 8.0;
+    band.down_threshold_db = down_threshold_db;
+    band.down_ratio = down_ratio;
+  }
+  settings.compander.attack_ms = attack_ms;
+  settings.compander.release_ms = 200.0;
+  settings.compander.makeup_db = makeup_db;
+  return settings;
+}
+
+/** It adds no delay, so its switch is handed over and has to glide itself. */
+void dynamics_glides() {
+  std::printf("Dynamics switched on, off, to another profile and by its dials\n");
+  const FeqChainSettings on = dynamics(-30.0, 3.0, 10.0, 4.0);
+  FeqChainSettings off = on;
+  off.compander.enabled = 0;
+  switched("switched on", off, on);
+  switched("switched off while holding", on, off);
+  switched_again("switched on again", on, off);
+  // The fastest attack the dial has: the new profile's own gain would arrive
+  // in a millisecond if its bands were taken at once.
+  switched("to a faster, harder profile", on, dynamics(-40.0, 8.0, 1.0, 1.0));
+  switched("and back", dynamics(-40.0, 8.0, 1.0, 1.0), on);
+  FeqChainSettings half = on;
+  half.compander.mix = 0.4;
+  switched("mix 1 to 0.4", on, half);
+  FeqChainSettings louder = on;
+  louder.compander.makeup_db = 9.0;
+  switched("make-up 4 to 9 dB", on, louder);
 }
 
 /**
@@ -411,6 +485,7 @@ int main() {
   a_stage_with_a_delay_crosses();
   bass_forge_fades_both_ways();
   dimension_arrives_with_its_network_filled();
+  dynamics_glides();
   the_exciter_s_stereo_selector_crosses();
   the_exciter_s_oversampling_crosses();
   return feq_test::finish();

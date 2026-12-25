@@ -388,7 +388,8 @@ class Graph {
    * crosses to it over `kCrossingFadeSeconds`. Two versions of the music a
    * few milliseconds apart then overlap for 30 ms — heard as nothing much —
    * where they used to meet in one sample. A handover that keeps the delay
-   * carries state across as it always did.
+   * carries state across as it always did, but for the rack switched on or
+   * off, which has none to carry and crosses whatever its delay.
    *
    * `source_` is the audio thread's; `crossing_hold_` is what the watcher
    * reads, cleared with release only after the last block that touched it.

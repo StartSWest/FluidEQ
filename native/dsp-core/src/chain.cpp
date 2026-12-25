@@ -513,6 +513,10 @@ void feq_chain_wake_workers(FeqChain* chain) {
   }
 }
 
+int feq_chain_is_on(const FeqChain* chain) {
+  return chain != nullptr && chain->settings.enabled != 0 ? 1 : 0;
+}
+
 int feq_chain_is_voice(const FeqChain* chain) {
   return chain != nullptr && chain->settings.enabled != 0 &&
                  chain->settings.voice.enabled != 0

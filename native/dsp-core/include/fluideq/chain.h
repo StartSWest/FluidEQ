@@ -876,6 +876,13 @@ void feq_chain_latency_parts(const FeqChain* chain, FeqChainLatencyParts* out);
 int feq_chain_latency_parts_equal(const FeqChainLatencyParts* one,
                                   const FeqChainLatencyParts* other);
 
+/**
+ * The rack's own power. Off it hands its input on untouched and holds nothing
+ * back, so between a rack that is on and one that is off there is no state to
+ * carry, whatever their delays: a host crosses that switch too.
+ */
+int feq_chain_is_on(const FeqChain* chain);
+
 /** Active processors, including those with no fixed buffering. Bit order is
  * leveler, restoration, exciter, bass forge, EQ, bass punch, room, dimension,
  * maximizer, headroom, master, de-esser, footsteps — the last two appended, so

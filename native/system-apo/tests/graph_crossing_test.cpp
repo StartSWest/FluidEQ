@@ -46,6 +46,8 @@ using fluideq_engine::Graph;
 using fluideq_engine::OwnedGraph;
 using fluideq_engine::reclaim_graphs;
 using fluideq_engine_test::chain_with;
+using fluideq_engine_test::kBandCount;
+using fluideq_engine_test::kEqEnabled;
 using fluideq_engine_test::kExciterEnabled;
 using fluideq_engine_test::kMaximizerCeilingDb;
 using fluideq_engine_test::kMaximizerDriveDb;
@@ -363,6 +365,39 @@ void the_rack_switched_off_and_on_crosses_over() {
     hand_over(*next, *running);
     run(*next, kBefore, kAfter, out);
     judged(switching_off ? "rack switched off" : "rack switched on",
+           over_steady(out, kBefore), spliced(from, to));
+  }
+}
+
+/**
+ * The same with nothing in the rack that adds a delay: neither side moves the
+ * sound in time, and there is no rack to hand a state to or to take one from,
+ * so until engine 1.43 the one sound met the other in a single sample.
+ */
+void the_rack_s_power_crosses_with_no_delay_in_it() {
+  std::printf("the rack's power, with no delay in it\n");
+  std::vector<double> on = rack(5.0);
+  on[kMaximizerEnabled] = 0.0;
+  on[on.size() - kNormalizerModeFromEnd] = 0.0;  // its peak guard looks ahead
+  on[kEqEnabled] = 1.0;
+  // The Equaliser alone, its band nearest the loudest tone up by 6 dB.
+  on[kBandCount + 1 + 2] = 55.0;
+  on[kBandCount + 1 + 3] = 6.0;
+  std::vector<double> off = on;
+  off[kRackEnabled] = 0.0;
+  for (const bool switching_off : {true, false}) {
+    const std::vector<double>& from = switching_off ? on : off;
+    const std::vector<double>& to = switching_off ? off : on;
+    auto running = graph(from);
+    auto next = graph(to, kEq, running.get());
+    CHECK(running->latency_frames() == next->latency_frames());
+    std::vector<float> out;
+    run(*running, 0, kBefore, out);
+    hand_over(*next, *running);
+    CHECK(next->crossing_from() == running.get());
+    run(*next, kBefore, kAfter, out);
+    CHECK(next->crossing_from() == nullptr);
+    judged(switching_off ? "switched off" : "switched on",
            over_steady(out, kBefore), spliced(from, to));
   }
 }
@@ -760,6 +795,7 @@ int main() {
   a_fixed_gaming_crossing_keeps_the_old_ceiling_until_it_finishes();
   retiring_gain_does_not_click_on_a_continuous_source();
   the_rack_switched_off_and_on_crosses_over();
+  the_rack_s_power_crosses_with_no_delay_in_it();
   a_stage_switched_off_and_on_crosses_over();
   auto_normalize_takes_the_guard_out_and_in();
   the_same_total_at_other_stages_still_crosses_over();

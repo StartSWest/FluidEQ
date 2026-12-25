@@ -369,14 +369,16 @@ void Graph::adopt_state(Graph* previous) noexcept {
   // A graph that moves the sound in time crosses over instead of taking the
   // state: see `graph.h`. So does one replacing a graph still crossing over,
   // whatever its delay: what is heard there is not that graph's alone, and
-  // taking its state would jump from what is heard to what it holds.
+  // taking its state would jump from what is heard to what it holds. And so
+  // does the rack's own power, off having no rack to hand a state to.
   //
   // Stage by stage, not by the total: a switch that takes one stage's
   // look-ahead out and puts another's in can leave the sum where it was
   // (the De-esser's 2 ms for the guard's), and the state carried below is
   // each stage's own line, the length it had in the graph before.
   if (!one_stage && (latency_frames_ != previous->latency_frames_ ||
-       !same_delays(parts_, previous->parts_) || previous->source_ != nullptr) &&
+       !same_delays(parts_, previous->parts_) || previous->source_ != nullptr ||
+       (rack_ == nullptr) != (previous->rack_ == nullptr)) &&
       start_crossing(previous)) {
     return;
   }

@@ -35,6 +35,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * rises with `release_ms`, both in dB, so a blast after a quiet stretch
  * drops a lift at the attack's speed and a lift comes back at the release's.
  * No look-ahead and no delay: the stage fits game mode as it is.
+ *
+ * With no delay to move, its switch is no crossing: the rack is handed over
+ * and whatever steps in here is heard as a click. So everything set glides,
+ * 20 ms on a raised cosine, the switch among it: another profile, the mix and
+ * the make-up too. Off, it leaves with the gains it holds and forgets them;
+ * on again it starts as it did the first time. A stage nothing has played
+ * through takes its settings at once, so a stream starts as it always has.
  */
 #ifndef FLUIDEQ_COMPANDER_H
 #define FLUIDEQ_COMPANDER_H
@@ -112,15 +119,16 @@ void feq_compander_configure(FeqCompander* state,
 /** Which channel is the LFE, or -1 for none. */
 void feq_compander_set_lfe(FeqCompander* state, int channel);
 void feq_compander_reset(FeqCompander* state);
-/** Carries the split filters, levels and gains across a rebuilt chain. */
+/**
+ * Carries the split filters, levels and gains across a rebuilt chain, and
+ * glides from what `from` was playing to what `into` is set to.
+ */
 void feq_compander_transfer(FeqCompander* into, const FeqCompander* from);
 void feq_compander_process(FeqCompander* state, float* const* channels,
                            uint32_t frames);
 /** Takes the block's readings and starts the next block's. */
 void feq_compander_block_report(FeqCompander* state,
                                 FeqCompanderReport* report);
-/** Whether the stage is changing anything at all, for the chain's skip. */
-int feq_compander_active(const FeqCompander* state);
 
 #ifdef __cplusplus
 }

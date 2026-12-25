@@ -18,10 +18,17 @@ SPDX-License-Identifier: GPL-3.0-or-later
  *   control is a right channel alone, which the same settings lift.
  * - The LFE passes untouched while the fronts are lifted.
  * - A band left at one leaves its sound alone while another band works.
+ * - Switched while it plays it glides, 20 ms and no more, and what it glides
+ *   to is what a stage that never moved plays, to the float. A stage nothing
+ *   has played through takes its settings from the first sample.
  */
 
+#include <algorithm>
 #include <cmath>
+#include <cstddef>
 #include <cstdio>
+#include <memory>
+#include <utility>
 #include <vector>
 
 #include "dsp_test_support.h"
@@ -224,6 +231,192 @@ void makeup_is_exact(double rate) {
         "at a mix of zero, make-up and all, the input is left exactly");
 }
 
+/** A stage on its own, played in blocks that are nobody's glide. */
+class Stage {
+ public:
+  Stage(double rate, const FeqCompanderSettings& settings)
+      : rate_(rate), stage_(feq_compander_create(rate, 2), &feq_compander_destroy) {
+    feq_compander_configure(stage_.get(), &settings);
+  }
+  /** As a host switches: a stage of its own, handed what the last one held. */
+  void hand_to(const FeqCompanderSettings& settings) {
+    Stage next(rate_, settings);
+    feq_compander_transfer(next.stage_.get(), stage_.get());
+    stage_ = std::move(next.stage_);
+  }
+  void play(const std::vector<float>& input, size_t from, size_t frames,
+            std::vector<float>& out) {
+    for (size_t done = 0; done < frames; done += kPlayed) {
+      const size_t count = std::min(kPlayed, frames - done);
+      std::vector<float> left(input.begin() + static_cast<std::ptrdiff_t>(from + done),
+                              input.begin() + static_cast<std::ptrdiff_t>(from + done + count));
+      std::vector<float> right = left;
+      float* planes[2] = {left.data(), right.data()};
+      feq_compander_process(stage_.get(), planes, static_cast<uint32_t>(count));
+      out.insert(out.end(), left.begin(), left.end());
+    }
+  }
+
+ private:
+  static constexpr size_t kPlayed = 112;
+  double rate_;
+  std::unique_ptr<FeqCompander, decltype(&feq_compander_destroy)> stage_;
+};
+
+size_t frames_in(double rate, double seconds) {
+  return static_cast<size_t>(std::lround(rate * seconds));
+}
+
+/** Where two renders first differ, or their length. */
+size_t first_difference(const std::vector<float>& a, const std::vector<float>& b,
+                        size_t from) {
+  size_t at = from;
+  while (at < a.size() && a[at] == b[at]) ++at;
+  return at;
+}
+
+/**
+ * A constant, so what comes out over what went in is the gain itself, and a
+ * make-up alone, so that gain is exactly known on both sides of the switch.
+ */
+void glides_when_switched(double rate) {
+  FeqCompanderSettings off = neutral();
+  FeqCompanderSettings on = neutral();
+  on.makeup_db = 6.0;
+  FeqCompanderSettings half = on;
+  half.mix = 0.5;
+  FeqCompanderSettings lower = on;
+  lower.makeup_db = -4.0;
+  const double loud = std::pow(10.0, 6.0 / 20.0);
+  const double low = std::pow(10.0, -4.0 / 20.0);
+  struct Case {
+    const char* name;
+    FeqCompanderSettings from, to;
+    double before, after;
+  };
+  const Case cases[] = {{"on", off, on, 1.0, loud},
+                        {"off", on, off, loud, 1.0},
+                        {"another make-up", on, lower, loud, low},
+                        {"half the mix", on, half, loud, 0.5 + 0.5 * loud}};
+  const size_t before = frames_in(rate, 0.1);
+  const size_t glide = frames_in(rate, 0.02);
+  const std::vector<float> input(frames_in(rate, 0.2), 0.25f);
+  for (const Case& one : cases) {
+    Stage stage(rate, one.from);
+    std::vector<float> out;
+    stage.play(input, 0, before, out);
+    stage.hand_to(one.to);
+    stage.play(input, before, input.size() - before, out);
+    Stage settled(rate, one.to);
+    std::vector<float> steady;
+    settled.play(input, 0, input.size(), steady);
+    double jump = 0.0;
+    for (size_t at = before; at < out.size(); ++at) {
+      jump = std::max(jump, std::fabs(static_cast<double>(out[at]) - out[at - 1]) / 0.25);
+    }
+    const double whole = std::fabs(one.after - one.before);
+    const double middle = static_cast<double>(out[before + glide / 2]) / 0.25;
+    std::printf("  %.1f kHz: %s, the largest step is %.5f of %.3f; half way it plays %.3f\n",
+                rate / 1000.0, one.name, jump, whole, middle);
+    check(whole > 0.2, "control: the two sides of the switch are not alike");
+    // A raised cosine's steepest sample is pi/2 of its even share, and a
+    // make-up moves in dB, which is steeper still at its loud end.
+    check(jump < 2.0 * whole / static_cast<double>(glide),
+          "switched while it plays, no sample takes more than its share");
+    check(middle > std::min(one.before, one.after) + 0.3 * whole &&
+              middle < std::max(one.before, one.after) - 0.3 * whole,
+          "half way through the glide it is about half way there");
+    check(first_difference(out, steady, before + glide) == out.size(),
+          "after 20 ms it plays what a stage that never moved plays");
+  }
+}
+
+void starts_as_it_is(double rate) {
+  FeqCompanderSettings on = neutral();
+  on.makeup_db = 6.0;
+  const std::vector<float> input(frames_in(rate, 0.05), 0.25f);
+  const auto loud = static_cast<float>(0.25 * std::pow(10.0, 6.0 / 20.0));
+  Stage stage(rate, on);
+  std::vector<float> out;
+  stage.play(input, 0, input.size(), out);
+  check(std::fabs(out[0] - loud) < 1e-6f,
+        "a stage nothing has played through takes its settings at once");
+}
+
+/** Loud, then quiet, then loud, so the gains are moving all along. */
+std::vector<float> programme(double rate) {
+  std::vector<float> input = tone(rate, 300.0, -10.0, 1.2);
+  for (size_t at = 0; at < input.size(); ++at) {
+    const double t = static_cast<double>(at) / rate;
+    if (t > 0.35 && t < 0.8) input[at] *= 0.02f;
+  }
+  return input;
+}
+
+FeqCompanderSettings working() {
+  FeqCompanderSettings s = lifting();
+  for (FeqCompanderBand& band : s.bands) {
+    band.down_threshold_db = -30.0;
+    band.down_ratio = 4.0;
+  }
+  s.makeup_db = 2.0;
+  return s;
+}
+
+/** Every edit of the rack builds it anew: Dynamics must not hear of one. */
+void an_edit_elsewhere_is_not_heard(double rate) {
+  const std::vector<float> input = programme(rate);
+  FeqCompanderSettings off = working();
+  off.enabled = 0;
+  Stage undisturbed(rate, off);
+  Stage edited(rate, off);
+  std::vector<float> one, other;
+  const size_t on_at = frames_in(rate, 0.1);
+  undisturbed.play(input, 0, on_at, one);
+  edited.play(input, 0, on_at, other);
+  undisturbed.hand_to(working());
+  edited.hand_to(working());
+  undisturbed.play(input, on_at, input.size() - on_at, one);
+  // The first edits land inside the glide, 5 ms apart, the rest after it.
+  size_t at = on_at;
+  while (at < input.size()) {
+    const size_t next = std::min(input.size(), at + frames_in(rate, at < on_at + frames_in(rate, 0.03) ? 0.005 : 0.09));
+    edited.play(input, at, next - at, other);
+    edited.hand_to(working());
+    at = next;
+  }
+  check(first_difference(one, other, 0) == one.size(),
+        "an edit elsewhere leaves Dynamics as it was, mid-glide too, to the float");
+  check(first_difference(one, input, on_at) < on_at + frames_in(rate, 0.01),
+        "control: it was working");
+}
+
+/** What it held when it went off is of a sound that is gone. */
+void on_again_is_on_for_the_first_time(double rate) {
+  const std::vector<float> input = programme(rate);
+  FeqCompanderSettings off = working();
+  off.enabled = 0;
+  const size_t off_at = frames_in(rate, 0.3);
+  const size_t on_at = frames_in(rate, 0.5);
+  Stage again(rate, working());
+  Stage first(rate, off);
+  std::vector<float> one, other;
+  again.play(input, 0, off_at, one);
+  again.hand_to(off);
+  again.play(input, off_at, on_at - off_at, one);
+  again.hand_to(working());
+  again.play(input, on_at, input.size() - on_at, one);
+  first.play(input, 0, on_at, other);
+  first.hand_to(working());
+  first.play(input, on_at, input.size() - on_at, other);
+  check(first_difference(one, other, 0) < off_at,
+        "control: it was on before, and the other was not");
+  check(first_difference(one, input, off_at + frames_in(rate, 0.02)) >= on_at,
+        "off, after 20 ms, it is the input exactly");
+  check(first_difference(one, other, on_at) == one.size(),
+        "on again it starts as if it had never been on, to the float");
+}
+
 void bands_stay_apart(double rate) {
   // Only the low band holds a 60 Hz boom; a 2 kHz tone over it is left.
   FeqCompanderSettings s = neutral();
@@ -259,6 +452,10 @@ int main() {
     leaves_the_lfe(rate);
     makeup_is_exact(rate);
     bands_stay_apart(rate);
+    starts_as_it_is(rate);
+    glides_when_switched(rate);
+    an_edit_elsewhere_is_not_heard(rate);
+    on_again_is_on_for_the_first_time(rate);
   }
   return feq_test::finish();
 }

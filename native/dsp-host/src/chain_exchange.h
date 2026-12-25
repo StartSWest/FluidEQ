@@ -29,7 +29,8 @@ static_assert(std::atomic<void*>::is_always_lock_free &&
  * versions of the music a few milliseconds apart overlap for 30 ms, where
  * they would have met in one sample. It is the engine's own crossing
  * (`Graph::start_crossing`), with its two times. An edit that keeps every
- * stage's delay carries the state across as it always did.
+ * stage's delay carries the state across as it always did. The rack's own
+ * power is crossed whatever the delay: off, there is no state to carry.
  *
  * A rack still filling when the next edit lands is passed over, never heard,
  * and the one playing is crossed from again, so a held key never plays more
@@ -114,7 +115,7 @@ class ChainExchange {
     }
     if (same_source && crossing_block_ > 0 &&
         (unheard != nullptr || playing->behind != nullptr ||
-         !same_delays(next->chain, playing->chain))) {
+         !carries_state(next->chain, playing->chain))) {
       crossing_ = playing;
       crossing_elapsed_ = 0;
       crossing_prime_ = static_cast<uint64_t>(feq_chain_latency_frames(next->chain)) +
@@ -241,7 +242,8 @@ class ChainExchange {
       slot = also;
     }
   }
-  static bool same_delays(const FeqChain* one, const FeqChain* other) noexcept {
+  static bool carries_state(const FeqChain* one, const FeqChain* other) noexcept {
+    if (feq_chain_is_on(one) != feq_chain_is_on(other)) return false;
     FeqChainLatencyParts first{};
     FeqChainLatencyParts second{};
     feq_chain_latency_parts(one, &first);

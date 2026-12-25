@@ -65,10 +65,20 @@ constexpr uint32_t kAfter = 28800;   // 600 ms of what follows
 constexpr double kAllowedDb = 6.0;
 constexpr double kControlDb = 20.0;
 
-/** Every stage off but the ones asked for, each of which brings a delay. */
-FeqChain* rack(bool punch, bool maximizer, double eq_gain_db = 0.0) {
+/** A rack as the host prepares one: played through once in silence. */
+FeqChain* prepared(const FeqChainSettings& settings) {
   FeqChain* chain = feq_chain_create(48000, 2, kBlock);
   require(chain != nullptr, "chain allocation");
+  feq_chain_configure(chain, &settings);
+  float left[kBlock]{};
+  float right[kBlock]{};
+  float* planes[] = {left, right};
+  feq_chain_process(chain, planes, kBlock);
+  feq_chain_reset(chain, FEQ_CHAIN_RESET_STREAM_START);
+  return chain;
+}
+
+FeqChainSettings everything_off() {
   FeqChainSettings settings{};
   feq_chain_settings_defaults(&settings);
   settings.enabled = 1;
@@ -78,6 +88,15 @@ FeqChain* rack(bool punch, bool maximizer, double eq_gain_db = 0.0) {
   settings.dimension.enabled = 0;
   settings.bass_forge.enabled = 0;
   settings.deesser.enabled = 0;
+  settings.eq.enabled = 0;
+  settings.bass_punch.enabled = 0;
+  settings.maximizer.enabled = 0;
+  return settings;
+}
+
+/** Every stage off but the ones asked for, each of which brings a delay. */
+FeqChain* rack(bool punch, bool maximizer, double eq_gain_db = 0.0) {
+  FeqChainSettings settings = everything_off();
   settings.eq.enabled = eq_gain_db != 0.0 ? 1 : 0;
   settings.eq.band_count = 1;
   settings.eq.bands[0] = {1, 0, FEQ_FILTER_PK, 300, eq_gain_db, 0.7, 0, 0};
@@ -86,13 +105,20 @@ FeqChain* rack(bool punch, bool maximizer, double eq_gain_db = 0.0) {
   settings.maximizer.drive_db = 0.0;
   settings.maximizer.ceiling_db = 0.0;
   settings.maximizer.look_ahead_ms = 5.0;
-  feq_chain_configure(chain, &settings);
-  float left[kBlock]{};
-  float right[kBlock]{};
-  float* planes[] = {left, right};
-  feq_chain_process(chain, planes, kBlock);
-  feq_chain_reset(chain, FEQ_CHAIN_RESET_STREAM_START);
-  return chain;
+  return prepared(settings);
+}
+
+/** Dynamics alone, holding the tones below and made up; it adds no delay. */
+FeqChain* dynamics_rack(bool on, bool power = true) {
+  FeqChainSettings settings = everything_off();
+  settings.enabled = power ? 1 : 0;
+  settings.compander.enabled = on ? 1 : 0;
+  settings.compander.makeup_db = 3.0;
+  for (FeqCompanderBand& band : settings.compander.bands) {
+    band.down_threshold_db = -30.0;
+    band.down_ratio = 3.0;
+  }
+  return prepared(settings);
 }
 
 /** Four low tones, the sides a little apart; nothing above 1.2 kHz. */
@@ -229,6 +255,71 @@ void a_switch_that_moves_the_delay_crosses_over() {
     require(handed > kControlDb,
             "control: handed over with no crossing, a switch that moves the delay clicks");
     require(crossed < kAllowedDb, "crossed over, it does not");
+  }
+}
+
+/** With no delay to move there is no crossing: Dynamics glides by itself. */
+void a_switch_of_dynamics_is_handed_over() {
+  for (const bool on : {true, false}) {
+    feq_host::ChainExchange exchange;
+    exchange.replace_stopped(dynamics_rack(!on));
+    exchange.prepare_crossing(2, kBlock, 48000);
+    std::vector<float> out, spliced, after;
+    for (uint32_t at = 0; at < kBefore; at += kBlock) block(exchange, at, out);
+    exchange.publish(dynamics_rack(on), true);
+    const Played first = block(exchange, kBefore, out);
+    require(first.changed && !first.fresh && !exchange.crossing(),
+            "Dynamics switched is handed over, with nothing to cross");
+    for (uint32_t at = kBefore + kBlock; at < kBefore + kAfter; at += kBlock) {
+      block(exchange, at, out);
+      exchange.reclaim();
+    }
+    FeqChain* one = dynamics_rack(!on);
+    FeqChain* other = dynamics_rack(on);
+    alone(one, 0, kBefore, spliced);
+    alone(other, 0, kBefore + kAfter, after);
+    spliced.insert(spliced.end(), after.begin() + kBefore, after.end());
+    feq_chain_destroy(one);
+    feq_chain_destroy(other);
+    const double handed = over_steady(out);
+    const double cut = over_steady(spliced);
+    std::printf("  %-44s %+6.1f dB over steady (unsmoothed %+6.1f)\n",
+                on ? "Dynamics switched on" : "Dynamics switched off", handed, cut);
+    require(cut > kControlDb, "control: the two racks cut together click");
+    require(handed < kAllowedDb, "handed over, they do not");
+  }
+}
+
+/** The rack's own power, with nothing in the rack that moves the sound. */
+void the_rack_s_power_crosses_with_no_delay_in_it() {
+  for (const bool on : {true, false}) {
+    feq_host::ChainExchange exchange;
+    exchange.replace_stopped(dynamics_rack(true, !on));
+    exchange.prepare_crossing(2, kBlock, 48000);
+    std::vector<float> out, spliced, after;
+    for (uint32_t at = 0; at < kBefore; at += kBlock) block(exchange, at, out);
+    exchange.publish(dynamics_rack(true, on), true);
+    const Played first = block(exchange, kBefore, out);
+    const bool crossing = exchange.crossing();
+    for (uint32_t at = kBefore + kBlock; at < kBefore + kAfter; at += kBlock) {
+      block(exchange, at, out);
+      exchange.reclaim();
+    }
+    FeqChain* one = dynamics_rack(true, !on);
+    FeqChain* other = dynamics_rack(true, on);
+    alone(one, 0, kBefore, spliced);
+    alone(other, 0, kBefore + kAfter, after);
+    spliced.insert(spliced.end(), after.begin() + kBefore, after.end());
+    feq_chain_destroy(one);
+    feq_chain_destroy(other);
+    const double switched_db = over_steady(out);
+    const double cut = over_steady(spliced);
+    std::printf("  %-44s %+6.1f dB over steady (unsmoothed %+6.1f)\n",
+                on ? "the rack switched on" : "the rack switched off", switched_db, cut);
+    require(cut > kControlDb, "control: the rack cut in and out clicks");
+    require(switched_db < kAllowedDb, "switched by its power, it does not");
+    require(first.changed && first.fresh && crossing && !exchange.crossing(),
+            "it is crossed to, and the crossing ends");
   }
 }
 
@@ -593,6 +684,8 @@ int main() {
           "an old publication cannot boost a fixed rack's first input");
   heap_operations.store(0);
   a_switch_that_moves_the_delay_crosses_over();
+  a_switch_of_dynamics_is_handed_over();
+  the_rack_s_power_crosses_with_no_delay_in_it();
   a_crossing_plays_the_old_rack_then_the_new_one();
   one_stage_switched_crosses_inside_the_rack();
   edits_landing_on_one_stage_s_crossing();

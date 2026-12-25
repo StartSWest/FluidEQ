@@ -278,6 +278,13 @@ void feq_dimension_reset(FeqDimension* state) {
   for (double& integrator : state->centre_high_pass) {
     integrator = 0.0;
   }
+  // The lines are empty again, so how much of them is played starts from none
+  // with them: left where it was, a stage switched on for the second time
+  // played them filling (-55 dBFS above 5 kHz). The widths go with it.
+  state->low_width = -1.0;
+  state->mid_width = -1.0;
+  state->high_width = -1.0;
+  state->decorrelation = -1.0;
   state->correlation = 1.0;
   state->guard = 1.0;
   state->stage_mix = 0.0;
