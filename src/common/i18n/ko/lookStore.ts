@@ -149,6 +149,7 @@ const lookStore = {
   'lookStore.worn.own': 'FluidEQ 기본',
   'lookStore.worn.choose': '고르기',
   'lookStore.worn.takeOff': '{name} 벗기기',
+  'lookStore.worn.themePart': '{name}의 것으로 되돌리기',
   'lookStore.worn.themeBrightness': '{name}의 밝기로 되돌리기',
   'lookStore.worn.themeKeepsDark': '{name} 테마는 창을 어둡게 유지합니다',
   'lookStore.worn.themeKeepsLight': '{name} 테마는 창을 밝게 유지합니다',

@@ -692,7 +692,7 @@ export const chooseGraphLook = (id: string) => {
 };
 
 /**
- * A graph style from the Store taken off by hand (`WornLooksSection`): the
+ * A graph style from the Store taken off by hand (`takeOffPiece.ts`): the
  * graph goes back to the look played before it that is not one, as it does
  * when such a pack is gone, and to the first launch's look when there is
  * none.

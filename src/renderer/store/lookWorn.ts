@@ -11,12 +11,14 @@ import { setSliderHandle, useSliderHandle } from '../utils/sliderHandle';
 import { useSelectedLookId } from '../utils/graphStyle';
 import { storeLookId } from '../utils/storeGraphLooks';
 import { useLookStore } from './lookStoreState';
-import { useWornLooks } from './wornLooks';
+import { takeOffPiece } from './takeOffPiece';
+import { useWornLooks, wornWindowTheme } from './wornLooks';
 import { useWornInstruments } from './wornInstruments';
 
 /**
  * Wearing a knob's or a slider's pack: its knob and its handle, whichever it
- * brings, in place of the app's own; taken off, the app's own come back.
+ * brings, in place of what was worn; taken off, the worn theme's own come
+ * back, or the app's.
  */
 export const useWornControls = (id: string) => {
   const { packs } = useLookStore();
@@ -39,10 +41,10 @@ export const useWornControls = (id: string) => {
     },
     takeOff: () => {
       if (design === choice) {
-        setKnobDesign('classic');
+        takeOffPiece('knob', wornWindowTheme());
       }
       if (handle === choice) {
-        setSliderHandle('rect');
+        takeOffPiece('slider', wornWindowTheme());
       }
     },
   };

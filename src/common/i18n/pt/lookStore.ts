@@ -154,6 +154,7 @@ const lookStore = {
   'lookStore.worn.own': 'O do FluidEQ',
   'lookStore.worn.choose': 'Escolher',
   'lookStore.worn.takeOff': 'Tirar {name}',
+  'lookStore.worn.themePart': 'Voltar ao de {name}',
   'lookStore.worn.themeBrightness': 'Voltar ao brilho de {name}',
   'lookStore.worn.themeKeepsDark': '{name} mantém a janela escura',
   'lookStore.worn.themeKeepsLight': '{name} mantém a janela clara',

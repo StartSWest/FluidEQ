@@ -19,9 +19,10 @@ import { storeLookId, useStoreGraphLooks } from '../utils/storeGraphLooks';
 import { bringLook, useLookFetch } from './lookFetch';
 import { refreshLookStore, useLookStore } from './lookStoreState';
 import { useLookWorn, useWornControls } from './lookWorn';
+import { takeOffPiece } from './takeOffPiece';
 import { wearInstrument } from './wornInstruments';
 import { announceWorn } from './wornArrival';
-import { wearRackSkin, wearWindowTheme } from './wornLooks';
+import { wearRackSkin, wearWindowTheme, wornWindowTheme } from './wornLooks';
 
 /**
  * What the account can do with a look it has, wherever it is offered: a
@@ -96,12 +97,10 @@ export const useLookWear = (look: ILookListing): TLookWear => {
     return {
       state: 'worn',
       takeOff: () => {
-        if (instrument) {
-          wearInstrument(instrument, undefined);
-        } else if (isControls) {
+        if (isControls) {
           controls.takeOff();
         } else {
-          wearRackSkin(undefined);
+          takeOffPiece(instrument ?? 'rack', wornWindowTheme());
         }
       },
     };

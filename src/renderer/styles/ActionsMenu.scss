@@ -571,6 +571,20 @@
     background: color-mix(in srgb, $edge-tint 10%, transparent);
   }
 
+  // The way back to the theme's own, in the accent it has beside Brightness.
+  &.is-way-back {
+    color: $secondary-default;
+
+    svg {
+      stroke-linejoin: round;
+    }
+
+    &:hover,
+    &:focus-visible {
+      color: $secondary-light;
+    }
+  }
+
   // Nothing to take off: the place stays, so the names line up, unseen.
   &.is-empty {
     visibility: hidden;

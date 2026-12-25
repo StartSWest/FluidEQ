@@ -151,6 +151,7 @@ const lookStore = {
   'lookStore.worn.own': 'FluidEQ का अपना',
   'lookStore.worn.choose': 'चुनें',
   'lookStore.worn.takeOff': '{name} हटाएँ',
+  'lookStore.worn.themePart': '{name} वाले पर लौटें',
   'lookStore.worn.themeBrightness': '{name} की चमक पर लौटें',
   'lookStore.worn.themeKeepsDark': '{name} विंडो को गहरा रखता है',
   'lookStore.worn.themeKeepsLight': '{name} विंडो को हल्का रखता है',

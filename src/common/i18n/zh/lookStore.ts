@@ -141,6 +141,7 @@ const lookStore = {
   'lookStore.worn.own': 'FluidEQ 原本的',
   'lookStore.worn.choose': '选择',
   'lookStore.worn.takeOff': '卸下{name}',
+  'lookStore.worn.themePart': '恢复为{name}原本的',
   'lookStore.worn.themeBrightness': '恢复为{name}的亮度',
   'lookStore.worn.themeKeepsDark': '{name}让窗口保持深色',
   'lookStore.worn.themeKeepsLight': '{name}让窗口保持浅色',

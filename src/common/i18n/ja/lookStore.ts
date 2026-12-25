@@ -150,6 +150,7 @@ const lookStore = {
   'lookStore.worn.own': 'FluidEQ 標準',
   'lookStore.worn.choose': '選ぶ',
   'lookStore.worn.takeOff': '{name} を外す',
+  'lookStore.worn.themePart': '{name} のものに戻す',
   'lookStore.worn.themeBrightness': '{name} の明るさに戻す',
   'lookStore.worn.themeKeepsDark': '{name} はウィンドウを暗いままにします',
   'lookStore.worn.themeKeepsLight': '{name} はウィンドウを明るいままにします',

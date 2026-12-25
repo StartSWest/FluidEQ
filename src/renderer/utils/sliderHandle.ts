@@ -170,7 +170,7 @@ export const setSliderHandle = (next: TSliderHandle) => {
   notify();
 };
 
-/** Back to the app's own handle for this mode, from a pack's (`WornLooksSection`). */
+/** Back to the app's own handle for this mode, from a pack's (`takeOffPiece.ts`). */
 export const takeOffSliderHandle = () => setSliderHandle(DEFAULTS[scope]);
 
 /**

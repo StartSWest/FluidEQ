@@ -43,6 +43,7 @@ jest.mock('renderer/utils/I18nContext', () => ({
 // One list for good: the drawn styles are read again when it is another.
 const mockNoPacks: never[] = [];
 jest.mock('renderer/store/lookStoreState', () => ({
+  ownedLookPack: () => undefined,
   ownedLookPacks: () => mockNoPacks,
   watchLookStore: () => () => undefined,
   defaultThemeId: () => 'blued-steel',

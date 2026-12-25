@@ -14,17 +14,18 @@ import { LookPicture } from '../store/LookParts';
 import useShownPreviews from '../store/lookPictureSide';
 import { ownedLookPack, useLookStore } from '../store/lookStoreState';
 import { shelfOfKind } from '../store/StoreLooks';
-import { useWornInstruments, wearInstrument } from '../store/wornInstruments';
 import {
-  takeOffWindowTheme,
-  useWornLooks,
-  wearRackSkin,
-} from '../store/wornLooks';
+  takeOffPiece,
+  themeBringing,
+  type TWornPart,
+} from '../store/takeOffPiece';
+import { useWornInstruments } from '../store/wornInstruments';
+import { takeOffWindowTheme, useWornLooks } from '../store/wornLooks';
 import { packIdOf } from '../utils/controlPack';
-import { takeOffStoreGraphLook, useSelectedLookId } from '../utils/graphStyle';
+import { useSelectedLookId } from '../utils/graphStyle';
 import { useTranslation } from '../utils/I18nContext';
-import { takeOffKnobDesign, useKnobDesign } from '../utils/knobDesign';
-import { takeOffSliderHandle, useSliderHandle } from '../utils/sliderHandle';
+import { useKnobDesign } from '../utils/knobDesign';
+import { useSliderHandle } from '../utils/sliderHandle';
 import { STORE_LOOK_PREFIX, isStoreLookId } from '../utils/storeGraphLooks';
 import ThemeShowRow from '../themeShow/ThemeShowRow';
 import KnobArt from './controls/KnobArt';
@@ -38,7 +39,8 @@ interface IWornRow {
   /** The Store pack worn for it, by id; none when the app's own is worn. */
   packId: string | undefined;
   place: TPlusPlace;
-  takeOff: () => void;
+  /** The piece of the window it is; the theme itself is none. */
+  part?: TWornPart;
 }
 
 /** A Store look's own picture, on the side the window is (dark or light). */
@@ -107,10 +109,12 @@ function WornThumb({
  * under their row (`SliderMenuChoices`), the three set apart by a
  * hairline above and below as the sliders' own section (Ivan, 2026-12-14:
  * "add divider top and bottom so is more clear to user all those options
- * are for sliders"). Its cross takes it off: back to
- * FluidEQ's own, the window theme with everything it put on that is still
- * on, its Brightness and Tint included (`takeOffWindowTheme`). Nothing to
- * take off, no cross.
+ * are for sliders"). The theme's cross takes off everything it put on that
+ * is still on, its Brightness and Tint included (`takeOffWindowTheme`). A
+ * piece's takes that piece off: back to the worn theme's own, and from that to
+ * FluidEQ's (`takeOffPiece`). Where FluidEQ's own is worn there is nothing to
+ * take off, and the way back to the theme's stands in the cross's place, with
+ * the arrow it has beside Brightness and Tint (`ThemeColourReset`).
  */
 const WornLooksSection = ({
   onChoose,
@@ -140,7 +144,6 @@ const WornLooksSection = ({
       label: 'lookStore.kind.theme',
       packId: theme,
       place: 'theme',
-      takeOff: takeOffWindowTheme,
     },
     {
       key: 'rack',
@@ -148,7 +151,7 @@ const WornLooksSection = ({
       label: 'lookStore.part.rack',
       packId: rack,
       place: 'rack',
-      takeOff: () => wearRackSkin(undefined),
+      part: 'rack',
     },
     {
       key: 'graph',
@@ -158,7 +161,7 @@ const WornLooksSection = ({
         ? lookId.slice(STORE_LOOK_PREFIX.length)
         : undefined,
       place: 'graphs',
-      takeOff: takeOffStoreGraphLook,
+      part: 'graph',
     },
     // The top wave and the output meter, worn from their own shelves or
     // brought by a theme (Ivan, 2026-12-14).
@@ -168,7 +171,7 @@ const WornLooksSection = ({
       label: 'lookStore.part.wave',
       packId: instruments.wave,
       place: 'waves',
-      takeOff: () => wearInstrument('wave', undefined),
+      part: 'wave',
     },
     {
       key: 'meter',
@@ -176,7 +179,7 @@ const WornLooksSection = ({
       label: 'lookStore.part.meter',
       packId: instruments.meter,
       place: 'meters',
-      takeOff: () => wearInstrument('meter', undefined),
+      part: 'meter',
     },
     {
       key: 'sliders',
@@ -184,7 +187,7 @@ const WornLooksSection = ({
       label: 'lookStore.place.sliders',
       packId: packIdOf(handle),
       place: 'sliders',
-      takeOff: takeOffSliderHandle,
+      part: 'slider',
     },
     {
       key: 'knobs',
@@ -192,7 +195,7 @@ const WornLooksSection = ({
       label: 'lookStore.place.knobs',
       packId: packIdOf(design),
       place: 'knobs',
-      takeOff: takeOffKnobDesign,
+      part: 'knob',
     },
   ];
 
@@ -203,6 +206,21 @@ const WornLooksSection = ({
         const label = t(row.label);
         const pack =
           row.packId === undefined ? undefined : ownedLookPack(row.packId);
+        const { part } = row;
+        const takeOff = part
+          ? () => takeOffPiece(part, theme)
+          : () => takeOffWindowTheme();
+        const themes = !pack && part ? themeBringing(part, theme) : undefined;
+        let keyLabel: string | undefined;
+        if (pack) {
+          keyLabel = t('lookStore.worn.takeOff', {
+            name: lookPackName(pack.names, locale),
+          });
+        } else if (themes) {
+          keyLabel = t('lookStore.worn.themePart', {
+            name: lookPackName(themes.names, locale),
+          });
+        }
         return (
           <Fragment key={row.key}>
             {row.key === 'sliders' && (
@@ -238,21 +256,21 @@ const WornLooksSection = ({
                 {/* The cross keeps its place when there is nothing to take
                     off, so the names line up row under row; an empty place,
                     not a disabled key, or the menu's arrows would stop on it. */}
-                {pack ? (
+                {keyLabel !== undefined ? (
                   <button
                     type="button"
                     role="menuitem"
-                    className="worn-looks__off"
-                    aria-label={t('lookStore.worn.takeOff', {
-                      name: lookPackName(pack.names, locale),
-                    })}
-                    title={t('lookStore.worn.takeOff', {
-                      name: lookPackName(pack.names, locale),
-                    })}
-                    onClick={row.takeOff}
+                    className={`worn-looks__off${pack ? '' : ' is-way-back'}`}
+                    aria-label={keyLabel}
+                    title={keyLabel}
+                    onClick={takeOff}
                   >
                     <svg viewBox="0 0 16 16" aria-hidden="true">
-                      <path d="M4.5 4.5l7 7M11.5 4.5l-7 7" />
+                      {pack ? (
+                        <path d="M4.5 4.5l7 7M11.5 4.5l-7 7" />
+                      ) : (
+                        <path d="M3.6 8.6a4.5 4.5 0 1 0 1.5-4M3.4 2.4v2.9h2.9" />
+                      )}
                     </svg>
                   </button>
                 ) : (
