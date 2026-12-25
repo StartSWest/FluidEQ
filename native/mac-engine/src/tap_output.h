@@ -9,8 +9,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
  *
  * Every sample of the output is written, so no stream plays whatever its
  * buffer held before. A stereo mix goes to the output's first two channels,
- * folded into one where that is all there is. Speakers taken apart go back
- * each to its own channel (`speaker_layout.h`), which is what an amplifier
+ * folded into one where that is all there is. What came from the output's own
+ * stream goes back each to its own channel (`speaker_layout.h`), which is what an amplifier
  * plays with the Room off; with it on the engine has put the two ears in the
  * front pair and left the others at nothing. A channel that is nobody's is
  * played as it came, and one folded into its neighbours is silent: they have
@@ -69,7 +69,7 @@ inline void play(AudioBufferList* output, float* const* planar,
                   buffer.mDataByteSize / sizeof(float), 0.0f);
     }
   }
-  if (layout.surround()) {
+  if (layout.own_stream()) {
     for (uint32_t row = 0; row < layout.channels + layout.passing; ++row) {
       play_channel(output, planar[row], frames,
                    first_channel + layout.stream_channel[row]);

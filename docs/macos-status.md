@@ -1082,9 +1082,9 @@ Issue 111: no sound through FluidEQ on a Universal Audio Apollo Twin, on
   reads them: see whether macOS shows the microphone's dot while it plays,
   and if so switch those streams off for the callback
   (`kAudioDevicePropertyIOProcStreamUsage`).
-- The result goes to the output's first two channels, whichever pair was
-  chosen for stereo in Audio MIDI Setup
-  (`kAudioDevicePropertyPreferredChannelsForStereo`).
+- The result went to the output's first two channels, whichever pair was
+  chosen for stereo in Audio MIDI Setup. It goes to the pair chosen since the
+  work below (`kAudioDevicePropertyPreferredChannelsForStereo`).
 - A Mac's bug report carries no outputs and no engine statuses
   (`gatherEngineReport` answers only on Windows), so this one's cause had to
   be read out of the status file by the person who reported it.
@@ -1113,10 +1113,10 @@ Read in the 14.5 and 26.5 SDKs' `CATapDescription.h` and `AudioHardware*.h`.
 
 ### How it is built
 
-- **Two channels stay as they were.** Built-in speakers, headphones, AirPods
-  and any output not set up as surround take the stereo mix, as before. For
-  Bluetooth that is needed: a tap of its own stream crackles there (another
-  app's measurement on AirPods).
+- **An output of two channels stays as it was.** Built-in speakers,
+  headphones and AirPods take the stereo mix, as before. For Bluetooth that is
+  needed: a tap of its own stream crackles there (another app's measurement on
+  AirPods).
 - **A surround output is tapped at its own stream** (`output_speakers.cpp`,
   `system_tap.mm`). `speaker_layout.cpp` puts the channels in the order of
   Windows' mask, which is all the shared engine asks for: the Room, the
@@ -1128,6 +1128,11 @@ Read in the 14.5 and 26.5 SDKs' `CATapDescription.h` and `AudioHardware*.h`.
   sound: surround from the first sample any speaker past the front pair is
   given, stereo again after ten seconds of music on the front pair alone. The
   Room then makes a front stage of it or spreads it, and the page says so.
+- **A wider output set up as stereo is taken at its own stream too**, the pair
+  chosen in Audio MIDI Setup. Core Audio's stereo mix is quieter the more
+  channels an output has: 18 dB down on sixteen, measured below. A song through
+  an audio interface with eight outputs would have been some 12 dB too quiet
+  with FluidEQ on. Its other outputs play as they came.
 - **Set up differently while it plays**, the output is followed as it is when
   its rate changes: the tap is made again. A cycle caught in between is
   silence, never an interface's inputs.
@@ -1186,11 +1191,6 @@ meters watched the engine the same way (`capture.mm`).
   the other, each held to the tap's own format (`tap_stream_numbers`). The
   app's log says which it was: write it here, for an output with inputs and for
   one without.
-- **The level on an output of many channels.** The stereo mix is quieter there
-  (another app measured 12 dB on eight). A surround output no longer uses it.
-  An interface with more than two outputs that is NOT set up as surround still
-  does: if it is quiet with FluidEQ on, that is why, and the output's own stream
-  is the way out of it there too.
 - **The DSP receipts' record for this branch** (`platform-processing.json`) has
   to be made again on a Mac, since a shared source changed: three app tests
   (`dspMusicReferenceAudit`, `dspFactoryRackAudit`, `dspPopDeEsser`) fail until

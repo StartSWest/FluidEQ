@@ -7,11 +7,19 @@ SPDX-License-Identifier: GPL-3.0-or-later
 /**
  * Where an output's speakers are, as macOS is set up.
  *
+ * Read for two reasons. A film's channels are only there to be had from the
+ * output's own stream. And Core Audio's stereo mix of an output with many
+ * channels is quieter the more it has: 18 dB on one of sixteen (measured on a
+ * Mac, 2026-12-25), so a song through an audio interface came out at an eighth
+ * of its level. A stream wider than two is therefore taken as it is, whether
+ * two of its channels are speakers or eight.
+ *
  * What an app may send an output is what Audio MIDI Setup says it has: a film
  * in 5.1 reaches an output configured as 5.1 in its own channels, and one
  * configured as stereo already mixed to two. So this reads that setting
  * (`kAudioDevicePropertyPreferredChannelLayout`) beside the output's streams,
- * and finds the stream that carries the speakers.
+ * and finds the stream that carries the speakers, or the pair chosen for
+ * stereo there (`kAudioDevicePropertyPreferredChannelsForStereo`).
  */
 #ifndef FLUIDEQ_MAC_ENGINE_OUTPUT_SPEAKERS_H
 #define FLUIDEQ_MAC_ENGINE_OUTPUT_SPEAKERS_H
@@ -26,7 +34,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 namespace fluideq_mac {
 
 struct OutputSpeakers {
-  /** Stereo unless one stream has them all; the rest is only read if not. */
+  /** The stereo mix unless one stream has them all; then the rest is read. */
   SpeakerLayout layout;
   /** The stream they are in, and the output's channel it begins at. */
   AudioObjectID stream = kAudioObjectUnknown;
