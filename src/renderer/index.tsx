@@ -30,6 +30,7 @@ import App from './App';
 import { preloadLaunchTour } from './components/featureTour/featureTourPage';
 import ErrorBoundary from './ErrorBoundary';
 import watchWindowSeen from './shell/windowSeen';
+import looksAtHand from './store/looksAtHand';
 import { installGlobalErrorHandlers, reportError } from './utils/logger';
 import installTooltipLayer from './utils/tooltipLayer';
 import forgetReactTimings from './utils/forgetReactTimings';
@@ -131,6 +132,11 @@ Promise.all([
   }),
   preloadLaunchPages().catch((error: unknown) => {
     reportError('Loading the page the window opens on', error);
+  }),
+  // What it wears, from this computer: opened before that, the window was
+  // drawn in FluidEQ's own look and then again in its theme.
+  looksAtHand().catch((error: unknown) => {
+    reportError('Reading the looks the window wears', error);
   }),
   // What's New, on the launch after an update that opens on it.
   preloadLaunchTour().catch((error: unknown) => {

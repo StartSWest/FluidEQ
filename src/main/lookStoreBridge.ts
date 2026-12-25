@@ -23,6 +23,9 @@ export const lookStoreBridge = {
     ipcRenderer.invoke('look-store-buy', packId, price),
   lookStorePreview: (packId: string, sha12: string): Promise<string | null> =>
     ipcRenderer.invoke('look-store-preview', packId, sha12),
+  /** Those of these looks this account may wear and this computer has the file of. */
+  getKeptLooks: (packIds: string[]): Promise<ILookPack[]> =>
+    ipcRenderer.invoke('look-store-kept', packIds),
   /** The looks that come with the app, everybody's (`plus/bundledLooks.ts`). */
   getBundledLooks: (): Promise<ILookPack[]> =>
     ipcRenderer.invoke('look-store-bundled'),

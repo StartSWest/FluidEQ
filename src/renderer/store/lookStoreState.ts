@@ -84,12 +84,18 @@ const askBundled = async () => {
   set(state);
 };
 
+let bundledAsked: Promise<void> | undefined;
+/** Asks main for everybody's looks, once a window: settled when they are known. */
+export const learnBundledLooks = (): Promise<void> => {
+  bundledAsked ??= askBundled();
+  return bundledAsked;
+};
+
 let isDefaultAsked = false;
 /** Whether main has said which look the default theme is (`learnDefaultTheme`). */
 export const isDefaultThemeKnown = (): boolean => isDefaultAsked;
 
-/** Asks main which of everybody's looks is the default theme (`defaultTheme.ts`). */
-export const learnDefaultTheme = async (): Promise<void> => {
+const askDefaultTheme = async () => {
   try {
     // The account's answer may have come first, and is the newer of the two.
     baseDefault ??= (await bridge()?.getDefaultLookId?.()) ?? undefined;
@@ -98,6 +104,13 @@ export const learnDefaultTheme = async (): Promise<void> => {
   }
   isDefaultAsked = true;
   set(state);
+};
+
+let defaultAsked: Promise<void> | undefined;
+/** Asks main which of everybody's looks is the default theme (`defaultTheme.ts`), once a window. */
+export const learnDefaultTheme = (): Promise<void> => {
+  defaultAsked ??= askDefaultTheme();
+  return defaultAsked;
 };
 
 const adopt = (store: ILookStore) => {
@@ -200,7 +213,7 @@ const start = () => {
   }
   started = true;
   bridge()?.onLookStoreChanged?.(adoptPushed);
-  askBundled().catch(() => undefined);
+  learnBundledLooks().catch(() => undefined);
   askOnce();
 };
 
@@ -259,6 +272,28 @@ export const useLookStore = (): ILookStoreState =>
  */
 export const isLookStoreSettled = (): boolean =>
   state.known && state.failure === undefined;
+
+/**
+ * THE LOOKS THE WINDOW WAS LEFT WEARING, from the files on this computer
+ * (`looksAtHand.ts`). They came with the Store's answer, which waits for the
+ * server: the window opened in FluidEQ's own look and changed into its theme
+ * when the answer came, and with no connection it never did (Ivan, 2026-12-23:
+ * "it can't load the default first and then put the other one, load straight
+ * away whatever theme it is").
+ *
+ * `known` stays false: what the Store lists is still to come, so its shelves
+ * go on loading, and no look is taken for gone by not being among these.
+ */
+export const bringKeptLooks = async (
+  packIds: readonly string[],
+): Promise<void> => {
+  const askedFor = account;
+  const kept = (await bridge()?.getKeptLooks?.([...packIds])) ?? [];
+  // The server's own answer may be here already, or another account.
+  if (askedFor === account && !isLookStoreSettled()) {
+    set({ ...state, packs: kept });
+  }
+};
 
 /** A look as the Store's listing last had it, or none listed. */
 export const listedLook = (id: string): ILookListing | undefined =>

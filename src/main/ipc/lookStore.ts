@@ -36,6 +36,7 @@ const CHANNELS = [
   'look-store-buy',
   'look-store-preview',
   'look-store-fetch',
+  'look-store-kept',
   'look-store-bundled',
   'look-store-default-id',
   'look-store-devices',
@@ -43,6 +44,11 @@ const CHANNELS = [
 ] as const;
 const WORN_CHANNEL = 'worn-looks-report';
 const SHA12 = /^[0-9a-f]{12}$/;
+/**
+ * More than a window can wear: a theme, a DSP skin, a graph's look, a wave, a
+ * meter, and a knob and a slider in each of its two windows.
+ */
+const MAX_KEPT_ASKED = 16;
 
 export const registerLookStoreIpc = ({
   getMainWindow,
@@ -86,6 +92,22 @@ export const registerLookStoreIpc = ({
     isAccountConfigured(config)
       ? looks.refreshNow()
       : Promise.resolve(unavailable),
+  );
+
+  // What a window was left wearing, asked before it draws anything: from the
+  // files kept here alone, so it waits on no server and needs none.
+  ipcMain.handle(
+    'look-store-kept',
+    (_event, packIds: unknown): Promise<ILookPack[]> =>
+      Promise.resolve(
+        (Array.isArray(packIds) ? packIds.slice(0, MAX_KEPT_ASKED) : [])
+          .filter(
+            (id: unknown): id is string =>
+              typeof id === 'string' && LOOK_PACK_ID.test(id),
+          )
+          .map((id) => looks.pack(id))
+          .filter((pack): pack is ILookPack => pack !== undefined),
+      ),
   );
 
   // Asked once by each window; needs no account and no connection.
