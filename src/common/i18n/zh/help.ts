@@ -628,7 +628,7 @@ const help: Record<keyof typeof en, string> = {
   'help.plus.visualizers': 'FluidEQ 和会员创作的场景，随你的音乐律动。',
   'help.plus.lighting': '你的 RGB 设备跟随场景变化。',
   'help.plus.looks':
-    'FluidEQ 本身的外观，可用点数获取，或从各自加入 Plus 的那天起通过 Plus 使用。',
+    'FluidEQ 本身的外观，可用点数获取，或从各自加入 Plus 的那天起通过 Plus 使用。心形按钮为外观点赞，“精选”从最受喜欢的外观开始。',
   'help.plus.fold': '把侧栏收起，只显示图片；鼠标悬停时会重新展开。',
   'help.plus.offerCaption': '图库顶部的 Plus',
   'help.plus.offer':

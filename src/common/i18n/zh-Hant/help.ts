@@ -620,7 +620,7 @@ const help = {
   'help.plus.visualizers': 'FluidEQ 和會員製作的場景，隨時可搭配你的音樂。',
   'help.plus.lighting': '你的 RGB 裝置會跟隨場景。',
   'help.plus.looks':
-    'FluidEQ 本身的外觀，可用點數取得，或從各自加入 Plus 的那天起透過 Plus 使用。',
+    'FluidEQ 本身的外觀，可用點數取得，或從各自加入 Plus 的那天起透過 Plus 使用。心形按鈕為外觀按讚，「精選」從最受喜愛的外觀開始。',
   'help.plus.fold': '將側欄收合到只剩圖片；滑鼠移上去時會再次展開。',
   'help.plus.offerCaption': '畫廊頂端的 Plus',
   'help.plus.offer':

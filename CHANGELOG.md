@@ -227,6 +227,10 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
 - **Every filter of a DSP skin, before you choose it.** Its page in Plus shows a
   photo of each filter, one after another. Put it on from a photo, and FluidEQ
   opens on that filter.
+- **Like a theme or a piece.** The heart on its card and on its page likes it, as
+  on a scene. Featured starts with what people liked most in the last 30 days,
+  with what just arrived right under it, and every shelf sorts by **Most liked**
+  or **Newest**.
 - **Put it on and see it.** Sliders, a graph style and a DSP skin open the page
   they are on, with the way back to Plus. With the graph open under Plus, sliders
   and styles are shown right there.
