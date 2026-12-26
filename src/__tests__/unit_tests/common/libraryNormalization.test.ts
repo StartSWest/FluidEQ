@@ -1,6 +1,7 @@
 /* FluidEQ — GPL-3.0-or-later */
 import {
   hasCurrentNormalization,
+  isNormalizationAsPlayed,
   mergeNormalizationAnalysis,
 } from '../../../common/library/normalization';
 import { silentNoiseProfile } from '../../../common/dsp/noiseProfile';
@@ -23,19 +24,21 @@ const measured: ILibraryNormalizationAnalysis = {
 };
 const signature = { sizeBytes: 12, mtimeMs: 34 };
 
-it('measures a surround song again, once, and no stereo one', () => {
-  // Measured when only its front pair was played.
-  expect(hasCurrentNormalization(measured, 6)).toBe(false);
-  expect(hasCurrentNormalization({ ...measured, isAsPlayed: true }, 6)).toBe(
+it('keeps no levels of a surround song from when it was played lower', () => {
+  // Measured when it was played 7.7 dB lower, or only its front pair was.
+  expect(isNormalizationAsPlayed(measured, 6)).toBe(false);
+  expect(isNormalizationAsPlayed({ ...measured, foldTrimDb: 0 }, 6)).toBe(true);
+  expect(isNormalizationAsPlayed({ ...measured, foldTrimDb: -2 }, 8)).toBe(
     true,
   );
-  expect(hasCurrentNormalization(measured, undefined)).toBe(true);
-  expect(hasCurrentNormalization(measured, 1)).toBe(true);
+  expect(isNormalizationAsPlayed(measured, undefined)).toBe(true);
+  expect(isNormalizationAsPlayed(measured, 1)).toBe(true);
+  expect(isNormalizationAsPlayed(measured, 2)).toBe(true);
 });
 
 it('refreshes only obsolete facts while retaining noise for the same recording', () => {
-  expect(hasCurrentNormalization(old, 2)).toBe(false);
-  expect(hasCurrentNormalization(measured, 2)).toBe(true);
+  expect(hasCurrentNormalization(old)).toBe(false);
+  expect(hasCurrentNormalization(measured)).toBe(true);
   expect(
     mergeNormalizationAnalysis(measured, old, signature, signature),
   ).toEqual({
@@ -56,6 +59,22 @@ it('refreshes only obsolete facts while retaining noise for the same recording',
   expect(
     mergeNormalizationAnalysis(undefined, old, signature, signature),
   ).toBeUndefined();
+});
+
+it('drops a noise floor scanned when the song was played at another level', () => {
+  const now = { ...measured, foldTrimDb: 0 };
+  expect(
+    mergeNormalizationAnalysis(now, old, signature, signature)?.noise,
+  ).toBeUndefined();
+  // The control: the same file, played as it was when it was scanned.
+  expect(
+    mergeNormalizationAnalysis(
+      now,
+      { ...old, foldTrimDb: 0 },
+      signature,
+      signature,
+    )?.noise,
+  ).toBe(old.noise);
 });
 
 it('targets foreground with one constant gain and keeps the shared bounds visible', () => {

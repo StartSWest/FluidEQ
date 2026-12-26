@@ -17,7 +17,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 const MAGIC = 0x57514546;
 /** Raised with the layout below or with what a column means, and every wave
  * kept from before is read again. */
-const VERSION = 1;
+const VERSION = 2;
 const HEADER_BYTES = 64;
 /** What is heard, and at most a lane for each of eight channels. */
 const MOST_LANES = 9;

@@ -63,6 +63,9 @@ export interface IDspHostOptions {
   roomHeadsDir?: string;
   /** How many parameters this build of the renderer knows about. */
   expectedParameterCount: number;
+  /** How far under its own level a song's file is known to be played, asked of
+   * each file put on a deck (`encodeDeckFilePayload`). */
+  foldTrimDb?: (path: string) => number | undefined;
   onTelemetry?: (telemetry: IHostTelemetry) => void;
   /** Only ever set while a renderer has the DSP panel open. */
   onAnalysis?: (analysis: IHostAnalysis) => void;

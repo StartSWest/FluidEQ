@@ -7,15 +7,19 @@ SPDX-License-Identifier: GPL-3.0-or-later
 /**
  * A song with more than two channels, as the player plays it.
  *
- * The player's host folds such a file into two (ITU-R BS.775, scaled so that it
- * cannot clip: native/dsp-host/src/decoders/source_layout.h), and a song is
- * levelled by what was measured of it. Measured on its front pair alone, a 5.1
- * song was judged some 7 dB louder than it plays, and turned down for it.
+ * The player's host folds such a file into two (ITU-R BS.775:
+ * native/dsp-host/src/decoders/source_layout.h) and plays the fold at its own
+ * level, or under it by what its peaks go over full scale (`fold_level.h`).
+ * This is the same fold and the same rule, held to the same figures on each
+ * side (`stereoFold.test.ts`, `fold_level_test.cpp`).
+ *
+ * The host measures such songs itself (`measureTrack.ts`). What is left here
+ * is what the window reads of them: a noise scan, and a file whose tags did not
+ * say how many channels it has.
  *
  * The decoder here says how many channels there are and not which, so the
  * layout is the usual one for the count, in the order it delivers them. The
- * host reads the file's own header, and the few files that mean something else
- * by the same count are measured a little off, never louder than they are.
+ * host reads the file's own header.
  */
 const PART = Math.SQRT1_2;
 
@@ -55,6 +59,14 @@ const LAYOUTS: Readonly<Record<number, readonly [TSide, TSide]>> = {
   ],
 };
 
+/**
+ * What a fold is played at for its true peak, in dB: nothing up to full scale,
+ * the peak's excess over it, and at most the excess of `most`, the greatest
+ * sum the fold can make. `fold_trim_db` in the host.
+ */
+export const foldTrimDb = (truePeakDbtp: number, most: number): number =>
+  Math.max(-20 * Math.log10(most), Math.min(0, -truePeakDbtp));
+
 export interface IPlayedStretch {
   channels: readonly Float32Array[];
   from: number;
@@ -73,6 +85,8 @@ const createPlayedReader = (
   most: number,
 ): {
   channelCount: number;
+  /** What the fold reaches with every channel at full scale in step. */
+  most: number;
   read: (from: number, to: number) => IPlayedStretch;
 } => {
   const layout = LAYOUTS[source.numberOfChannels];
@@ -87,15 +101,16 @@ const createPlayedReader = (
   if (!layout) {
     return {
       channelCount: channels.length,
+      most: 1,
       read: (from, to) => ({ channels, from, to }),
     };
   }
-  const scale =
-    1 /
-    Math.max(...layout.map((side) => side.reduce((sum, part) => sum + part)));
   const folded = [new Float32Array(most), new Float32Array(most)];
   return {
     channelCount: 2,
+    most: Math.max(
+      ...layout.map((side) => side.reduce((sum, part) => sum + part)),
+    ),
     read: (from, to) => {
       folded.forEach((side, index) => {
         side.fill(0, 0, to - from);
@@ -105,7 +120,7 @@ const createPlayedReader = (
           }
           const samples = channels[channel];
           for (let frame = from; frame < to; frame += 1) {
-            side[frame - from] += samples[frame] * part * scale;
+            side[frame - from] += samples[frame] * part;
           }
         });
       });

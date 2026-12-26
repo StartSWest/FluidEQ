@@ -17,6 +17,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "chain_route.h"
 #include "chain_exchange.h"
 #include "processing_latency.h"
+#include "decoders/any_decoder.h"
 #include "fluideq/chain.h"
 #include "fluideq/doorbell.h"
 #include "fluideq/dsp.h"
@@ -200,6 +201,8 @@ struct HostState {
    * bug in it. The deck bookkeeping below is under it too.
    */
   std::mutex decoder_mutex;
+  /** What the decoder table reads as it opens a file (`open_on_deck`). */
+  FeqFileToOpen file_to_open;
   /** What a deck holds as far as loading goes: the file, and where it was cued. */
   struct DeckNote {
     std::string path;
@@ -221,6 +224,7 @@ struct HostState {
    */
   std::string spare_path;
   double spare_seconds = 0.0;
+  double spare_fold_trim_db = 0.0;
   bool spare_wanted = false;
   /**
    * A deck a handoff has loaded, waiting for the fade or cut that makes it
@@ -308,6 +312,8 @@ void ring_what_the_block_armed(void* context);
 void wake_telemetry(void* context);
 void pump_decks(HostState& state);
 void ready_spare(HostState& state);
+bool open_on_deck(HostState& state, uint32_t deck, const std::string& path,
+                  double fold_trim_db);
 void took_the_path(HostState& state, uint32_t deck);
 
 /* host_device.cpp: the engine, chain and player, built around a device. */

@@ -54,6 +54,7 @@ import {
   setDspTrackLevelGains,
 } from '../../dsp/useDspEngine';
 import { useRackGate } from '../../dsp/rackPlacement';
+import measureTrack from './measureTrack';
 
 export interface ITrackAnalysisDeps {
   track: ILibraryTrack | undefined;
@@ -133,7 +134,7 @@ export const useTrackAnalysis = (deps: ITrackAnalysisDeps): void => {
     if (
       !next ||
       next.kind !== 'audio' ||
-      hasCurrentNormalization(next.normalization, next.channels) ||
+      hasCurrentNormalization(next.normalization) ||
       analysisJobRef.current
     ) {
       return undefined;
@@ -146,10 +147,10 @@ export const useTrackAnalysis = (deps: ITrackAnalysisDeps): void => {
         window.electron.ipcRenderer.libraryTrackBytes(next.id),
         window.electron.ipcRenderer.libraryTrackSignature(next.id),
       ]);
-      if (!buffer || cancelled) {
+      if (cancelled) {
         return;
       }
-      const measured = await analyzeInputTrack(buffer, {
+      const measured = await measureTrack(next, buffer, {
         sampleRateHint: next.sampleRate,
         signal: controller.signal,
         // Yields to the playing track: if its loader starts a job mid-decode,
@@ -199,7 +200,7 @@ export const useTrackAnalysis = (deps: ITrackAnalysisDeps): void => {
       (outputAnalysis ||
         dspSettings.normalizer.mode !== 'off' ||
         (dspSettings.master.enabled && dspSettings.master.loudnessMaximize)) &&
-      !hasCurrentNormalization(track?.normalization, track?.channels);
+      !hasCurrentNormalization(track?.normalization);
     // A track already measured for loudness can still be missing its edges,
     // either because it was analyzed before they were measured at all or
     // because the crossfade was switched on after it started.
@@ -231,10 +232,10 @@ export const useTrackAnalysis = (deps: ITrackAnalysisDeps): void => {
         window.electron.ipcRenderer.libraryTrackBytes(track.id),
         window.electron.ipcRenderer.libraryTrackSignature(track.id),
       ]);
-      if (!buffer || cancelled) {
+      if (cancelled) {
         return;
       }
-      const measured = await analyzeInputTrack(buffer, {
+      const measured = await measureTrack(track, buffer, {
         sampleRateHint: track.sampleRate,
         signal: analysisJob.controller.signal,
         isCancelled: () => cancelled || analysisJobRef.current !== analysisJob,

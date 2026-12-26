@@ -16,13 +16,20 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "fluideq/player.h"
 #include "source_layout.h"
 
+/** What is already known of the next file opened, by whoever has it opened. */
+struct FeqFileToOpen {
+  /** How far under its own level its fold is played (`fold_level.h`), in dB. */
+  double fold_trim_db = 0.0;
+};
+
 /**
  * The decoder table the player is given.
  *
  * `open` returns null for anything it cannot read, which the player reports as
- * a failed load rather than as silence.
+ * a failed load rather than as silence. It asks `next`, where there is one,
+ * each time it opens a file; it is read on the thread that opens.
  */
-FeqDecoderOps feq_decoder_ops(void);
+FeqDecoderOps feq_decoder_ops(const FeqFileToOpen* next = nullptr);
 
 /** The channels of a file `feq_decoder_ops` opened, as the file has them. */
 SourceLayout feq_decoder_layout(void* handle);

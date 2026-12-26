@@ -292,6 +292,27 @@ describe('the library store', () => {
     ).toBeUndefined();
   });
 
+  it('hands back no level of a 5.1 song from when it was played lower', () => {
+    const { store } = open(temp());
+    const levels = {
+      version: 3 as const,
+      integratedLufs: -26,
+      truePeakDbtp: -10,
+      maxShortTermLufs: -23,
+    };
+    const signature = { sizeBytes: 1, mtimeMs: 1 };
+    const wide = { ...track(), channels: 6 };
+    const stereo = { ...track(), channels: 2 };
+    store.upsertTracks([wide, stereo], 0);
+    store.setNormalization(wide.id, levels, signature);
+    store.setNormalization(stereo.id, levels, signature);
+    expect(store.track(wide.id)?.normalization).toBeUndefined();
+    expect(store.track(stereo.id)?.normalization).toEqual(levels);
+    const measured = { ...levels, foldTrimDb: 0 };
+    store.setNormalization(wide.id, measured, signature);
+    expect(store.track(wide.id)?.normalization).toEqual(measured);
+  });
+
   it('lets the scan read what it knows while main is still writing', () => {
     const dir = temp();
     const { store } = open(dir);

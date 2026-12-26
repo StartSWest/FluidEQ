@@ -129,17 +129,16 @@ void expect(const std::vector<float>& side, const Shares& shares,
   check(ok, what);
 }
 
-/** A 5.1 file folded: every speaker on its side, the voice on both. */
+/** A 5.1 file folded: every speaker on its side, the voice on both, and the
+ * front pair as loud as it is in the file. */
 void expect_five_one(const Channels& heard, const std::string& what,
                      double off_by = kExact) {
-  const double scale = 1.0 / (1.0 + 2.0 * kPart);
-  const double part = kPart * scale;
   expect(heard[0],
-         {{L, scale}, {R, 0}, {C, part}, {LFE, 0}, {BL, part}, {BR, 0}},
+         {{L, 1}, {R, 0}, {C, kPart}, {LFE, 0}, {BL, kPart}, {BR, 0}},
          what + ": the left has the front left, the centre and its surround",
          off_by);
   expect(heard[1],
-         {{L, 0}, {R, scale}, {C, part}, {LFE, 0}, {BL, 0}, {BR, part}},
+         {{L, 0}, {R, 1}, {C, kPart}, {LFE, 0}, {BL, 0}, {BR, kPart}},
          what + ": the right has the front right, the centre and its surround",
          off_by);
 }
@@ -215,27 +214,24 @@ int main(int argc, char** argv) {
       side.resize(kFrames);
     }
     expect_five_one(heard, "5.1 Vorbis", kLossy);
-    check(most < 0.5f, "5.1 Vorbis: nothing louder than what is in it");
+    check(most < kLevel * (1.0 + 2.0 * kPart) * 1.05,
+          "5.1 Vorbis: nothing louder than what is in it");
   }
   {
     const Channels heard = read(
         ops, folder.write("seven.wav",
                           song_files::wav(tones({L, R, C, LFE, BL, BR, SL, SR}),
                                           0x63F)));
-    const double scale = 1.0 / (1.0 + 3.0 * kPart);
-    const double part = kPart * scale;
     expect(heard[0],
-           {{L, scale}, {R, 0}, {C, part}, {BL, part}, {SL, part}, {SR, 0}},
+           {{L, 1}, {R, 0}, {C, kPart}, {BL, kPart}, {SL, kPart}, {SR, 0}},
            "7.1 WAV: the left has both of its surrounds");
     expect(heard[1],
-           {{R, scale}, {L, 0}, {C, part}, {BR, part}, {SR, part}, {SL, 0}},
+           {{R, 1}, {L, 0}, {C, kPart}, {BR, kPart}, {SR, kPart}, {SL, 0}},
            "7.1 WAV: the right has both of its surrounds");
   }
   {
     const Channels heard = read(ops, named, 1);
-    const double side = 0.5 / (1.0 + 2.0 * kPart);
-    expect(heard[0],
-           {{L, side}, {R, side}, {C, 2 * kPart * side}, {BL, kPart * side}},
+    expect(heard[0], {{L, 0.5}, {R, 0.5}, {C, kPart}, {BL, kPart * 0.5}},
            "5.1 WAV on one speaker: both sides together");
   }
 
@@ -247,8 +243,7 @@ int main(int argc, char** argv) {
          "2.1 FLAC by its tag: no bass effects in the left");
   const Channels untagged =
       read(ops, folder.write("untagged.flac", song_files::flac(two_one)));
-  expect(untagged[0],
-         {{L, 1 / (1 + kPart)}, {R, 0}, {LFE, kPart / (1 + kPart)}},
+  expect(untagged[0], {{L, 1}, {R, 0}, {LFE, kPart}},
          "the same FLAC with no tag: the third channel is the centre");
 
   std::printf("files that do not name them (the control)\n");
@@ -274,7 +269,7 @@ int main(int argc, char** argv) {
     std::snprintf(what, sizeof(what),
                   "%u channels at full scale in step reach %.6f",
                   static_cast<unsigned>(count), most);
-    check(most <= 1.0f && most > 0.999f, what);
+    check(most <= 1.0f && most > 0.99f, what);
   }
 
   std::printf("one and two channels, sample for sample\n");

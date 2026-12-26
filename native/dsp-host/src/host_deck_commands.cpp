@@ -13,10 +13,32 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 #include <cmath>
 #include <cstdio>
+#include <cstring>
 #include <mutex>
 #include <string>
 
 namespace feq_host {
+
+namespace {
+
+/**
+ * The fold's trim off the end of a LOAD_DECK's path, where there is one
+ * (`FEQ_CMD_LOAD_DECK` in wire.h). Out of the range a fold can need, or not a
+ * number, it is held by the level itself (`FoldLevel`) or read as none.
+ */
+double take_fold_trim(std::string& path) {
+  const size_t end = path.find('\0');
+  double trim_db = 0.0;
+  if (end != std::string::npos) {
+    if (path.size() - end - 1 == sizeof(trim_db)) {
+      std::memcpy(&trim_db, path.data() + end + 1, sizeof(trim_db));
+    }
+    path.resize(end);
+  }
+  return std::isfinite(trim_db) ? trim_db : 0.0;
+}
+
+}  // namespace
 
 /** LOAD_DECK: a file onto a deck, the handoff deck, or the next free one. */
 bool load_deck(HostState& state, const FeqWireCommandFrame& frame) {
@@ -28,6 +50,7 @@ bool load_deck(HostState& state, const FeqWireCommandFrame& frame) {
       !read_exact(path.data(), path.size())) {
     return false;
   }
+  const double fold_trim_db = take_fold_trim(path);
   const auto asked = static_cast<uint32_t>(frame.parameter_index);
   const double cue = frame.value > 0.0 ? frame.value : 0.0;
   uint32_t deck = asked;
@@ -40,6 +63,7 @@ bool load_deck(HostState& state, const FeqWireCommandFrame& frame) {
       // which may be now or at the end of the fade that is running.
       state.spare_path = path;
       state.spare_seconds = cue;
+      state.spare_fold_trim_db = fold_trim_db;
       state.spare_wanted = true;
       ready_spare(state);
       loaded = true;
@@ -57,7 +81,7 @@ bool load_deck(HostState& state, const FeqWireCommandFrame& frame) {
         // forgets it on every load (`forgetLayerOn` in the renderer).
         feq_player_load_layer(state.player, deck, nullptr);
       } else {
-        loaded = feq_player_load(state.player, deck, path.c_str()) != 0;
+        loaded = open_on_deck(state, deck, path, fold_trim_db);
         // Cued in the same command, before the deck can be heard: a
         // seek sent after it would land on a deck already fading in,
         // and empty its read-ahead as it did.
@@ -78,7 +102,7 @@ bool load_deck(HostState& state, const FeqWireCommandFrame& frame) {
       // and a reset would empty the delay lines under the one going.
     } else if (state.player != nullptr && asked < FEQ_PLAYER_DECKS) {
       heard = feq_player_deck_audible(state.player, deck) != 0;
-      loaded = feq_player_load(state.player, deck, path.c_str()) != 0;
+      loaded = open_on_deck(state, deck, path, fold_trim_db);
       HostState::DeckNote& note = state.deck_notes[deck];
       note.path = loaded ? path : std::string();
       note.cue_seconds = 0.0;

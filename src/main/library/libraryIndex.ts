@@ -57,6 +57,10 @@ const isProgrammeEdges = (value: unknown): boolean =>
   Number.isFinite(value.endMs) &&
   value.endMs >= value.leadInMs;
 
+/** A cut, and never deeper than eight channels in step can ask: 13.3 dB. */
+const isFoldTrim = (value: unknown): value is number =>
+  typeof value === 'number' && value <= 0 && value >= -14;
+
 const isNormalizationAnalysis = (
   value: unknown,
 ): value is ILibraryNormalizationAnalysis =>
@@ -68,6 +72,7 @@ const isNormalizationAnalysis = (
       value.maxShortTermLufs >= -120 &&
       value.maxShortTermLufs <= 24)) &&
   (value.edges === undefined || isProgrammeEdges(value.edges)) &&
+  (value.foldTrimDb === undefined || isFoldTrim(value.foldTrimDb)) &&
   typeof value.truePeakDbtp === 'number' &&
   Number.isFinite(value.truePeakDbtp) &&
   value.truePeakDbtp >= -120 &&

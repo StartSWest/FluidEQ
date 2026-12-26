@@ -191,6 +191,19 @@ void pump_decks(HostState& state) {
 }
 
 /**
+ * A file onto a deck, played `fold_trim_db` under its own level where it is
+ * folded (`fold_level.h`). `decoder_mutex` held: the decoder opens it here,
+ * and a layer opened next knows nothing of its file.
+ */
+bool open_on_deck(HostState& state, uint32_t deck, const std::string& path,
+                  double fold_trim_db) {
+  state.file_to_open.fold_trim_db = fold_trim_db;
+  const bool loaded = feq_player_load(state.player, deck, path.c_str()) != 0;
+  state.file_to_open = FeqFileToOpen{};
+  return loaded;
+}
+
+/**
  * The next track onto the free deck, once there is one. `decoder_mutex` held.
  *
  * Never while a fade runs — both decks are heard then — and never onto a deck
@@ -210,8 +223,8 @@ void ready_spare(HostState& state) {
       std::fabs(note.cue_seconds - state.spare_seconds) < 1e-3) {
     return;
   }
-  const bool loaded =
-      feq_player_load(state.player, deck, state.spare_path.c_str()) != 0;
+  const bool loaded = open_on_deck(state, deck, state.spare_path,
+                                   state.spare_fold_trim_db);
   if (loaded && state.spare_seconds > 0.0) {
     feq_player_seek(state.player, deck, state.spare_seconds);
   }

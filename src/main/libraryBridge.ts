@@ -280,6 +280,19 @@ const librarySongWave = (trackId: string | undefined) =>
     Uint8Array | undefined
   >;
 
+/**
+ * How loud a song is as the player plays it, measured outside the window: the
+ * songs the player folds and those too big to hand over (`measureTrack.ts`).
+ * Asking for another gives up the one being measured; `stopLibraryTrackLevel`
+ * gives up this one.
+ */
+const libraryTrackLevel = (trackId: string) =>
+  ipcRenderer.invoke('library-track-level', trackId) as Promise<
+    ILibraryNormalizationAnalysis | undefined
+  >;
+const stopLibraryTrackLevel = (trackId: string) =>
+  ipcRenderer.send('library-track-level-stop', [trackId]);
+
 /** Persists a renderer measurement against the exact indexed file identity. */
 const setLibraryTrackNormalization = (
   trackId: string,
@@ -386,6 +399,8 @@ const libraryBridge = {
   libraryTrackBytes,
   libraryTrackSignature,
   librarySongWave,
+  libraryTrackLevel,
+  stopLibraryTrackLevel,
   setLibraryTrackNormalization,
   getLibraryPlaylists,
   createLibraryPlaylist,

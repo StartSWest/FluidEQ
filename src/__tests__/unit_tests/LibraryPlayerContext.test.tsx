@@ -159,6 +159,8 @@ beforeEach(() => {
       ...store.bridge,
       libraryTrackBytes: () => Promise.resolve(undefined),
       libraryTrackSignature: () => Promise.resolve(undefined),
+      libraryTrackLevel: () => Promise.resolve(undefined),
+      stopLibraryTrackLevel: () => undefined,
       setLibraryTrackNormalization: () => Promise.resolve(false),
       ...createSourceAnalysisBridge(),
     },
@@ -279,6 +281,52 @@ describe('upgrading cached normalization', () => {
         analysis: legacyAnalysis,
       });
       expect(latestPlayer?.track?.id).toBe(audioTrack.id);
+    },
+  );
+
+  it.each([
+    [8, '7.1'],
+    [2, 'stereo'],
+  ])(
+    'levels a song of %i channels (%s) too big for the window to be given',
+    async (channels) => {
+      const analysis = {
+        version: 3 as const,
+        foldTrimDb: 0,
+        truePeakDbtp: -2,
+        integratedLufs: -18,
+        maxShortTermLufs: -15,
+        edges: { leadInMs: 0, endMs: 180_000 },
+      };
+      const keep = jest.fn().mockResolvedValue(true);
+      Object.assign(window.electron.ipcRenderer, {
+        // Over main's limit, as the song this was found on.
+        libraryTrackBytes: () => Promise.resolve(undefined),
+        libraryTrackLevel: (id: string) =>
+          Promise.resolve(id === audioTrack.id ? analysis : undefined),
+        setLibraryTrackNormalization: keep,
+      });
+      applyDspSettings({
+        ...DSP_DEFAULTS,
+        enabled: true,
+        normalizer: { ...DSP_DEFAULTS.normalizer, mode: 'loudness' },
+      });
+      await renderHarness();
+      act(() => store.setTracks([{ ...audioTrack, channels }]));
+      await playTracks([audioTrack.id], audioTrack.id);
+      await act(async () => {
+        await store.settle();
+      });
+      expect(readDspInputAnalysis()).toMatchObject({
+        trackId: audioTrack.id,
+        status: 'ready',
+        analysis,
+      });
+      expect(keep).toHaveBeenCalledWith(
+        audioTrack.id,
+        expect.objectContaining(analysis),
+        expect.anything(),
+      );
     },
   );
 

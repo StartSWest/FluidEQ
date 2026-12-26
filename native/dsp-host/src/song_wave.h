@@ -8,15 +8,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * A whole song as a couple of thousand columns, for the Library's position bar.
  *
  * `FluidEQ-DSP --song-wave` is this and nothing else: a process that reads one
- * file from end to end, writes a few kilobytes and leaves. It opens no output,
- * builds no chain and speaks none of the host's protocol, so the song that is
- * playing keeps its own host to itself, stopping the reading is ending the
- * process, and whatever a decoder does with a broken file happens where
- * nothing is playing.
- *
- * The file's path comes in on stdin as UTF-8, up to its end. A `main` on
- * Windows is given its arguments in the machine's code page, which has no way
- * to spell half of a music folder.
+ * file from end to end, writes a few kilobytes and leaves (`whole_song.h`).
  *
  * Nothing is written for a file that cannot be read, and the exit code says so.
  */
@@ -117,7 +109,8 @@ struct SongWaveHeader {
 };
 
 constexpr uint32_t kSongWaveMagic = 0x57514546u; /* FEQW */
-constexpr uint32_t kSongWaveVersion = 1;
+/** 2: a folded song's first lane at the level it is played (`fold_level.h`). */
+constexpr uint32_t kSongWaveVersion = 2;
 
 /** Header and columns, or nothing for a file that cannot be read. */
 std::vector<uint8_t> read_song_wave(const char* path);

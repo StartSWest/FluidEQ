@@ -21,7 +21,8 @@ import {
 } from './loudnessAnalysis';
 import { createNoiseProfileAnalyzer } from './noiseAnalysis';
 import { createProgrammeEdgeAnalyzer } from './programmeEdges';
-import createPlayedReader from './stereoFold';
+import createPlayedReader, { foldTrimDb } from './stereoFold';
+import type { INoiseProfile } from '../../common/dsp/noiseProfile';
 
 /**
  * Version 3 adds the foreground reference used by Live. Persisted v2 numbers
@@ -66,6 +67,13 @@ export interface IAnalyzeInputOptions {
  * oversamples less.
  */
 const CHUNK_FRAMES = 4096;
+
+/** A floor as it is heard of a song played this many dB under its own level. */
+const noiseUnder = (noise: INoiseProfile, trimDb: number): INoiseProfile => ({
+  ...noise,
+  bandsDb: noise.bandsDb.map((band) => band + trimDb),
+  floorDbfs: noise.floorDbfs + trimDb,
+});
 
 /**
  * Decode and measure one complete file before its constant gain is chosen.
@@ -180,15 +188,27 @@ export const analyzeInputTrack = async (
   }
 
   const measurement = analyzer.finish();
+  const noise = noiseAnalyzer?.finish();
   options.onProgress({ fraction: 1 });
+  if (source.numberOfChannels <= 2) {
+    return {
+      version: ANALYSIS_VERSION,
+      ...measurement,
+      edges: edgeAnalyzer.finish(),
+      noise,
+    };
+  }
+  // Measured at the fold's own level, and told as the player plays it.
+  const trimDb = foldTrimDb(measurement.truePeakDbtp, played.most);
+  const asPlayed = (level: number) => Math.max(SILENCE_DB, level + trimDb);
   return {
     version: ANALYSIS_VERSION,
-    isAsPlayed: true,
-    truePeakDbtp: measurement.truePeakDbtp,
-    integratedLufs: measurement.integratedLufs,
-    maxShortTermLufs: measurement.maxShortTermLufs,
+    foldTrimDb: trimDb,
+    truePeakDbtp: asPlayed(measurement.truePeakDbtp),
+    integratedLufs: asPlayed(measurement.integratedLufs),
+    maxShortTermLufs: asPlayed(measurement.maxShortTermLufs),
     edges: edgeAnalyzer.finish(),
-    noise: noiseAnalyzer?.finish(),
+    noise: noise && noiseUnder(noise, trimDb),
   };
 };
 

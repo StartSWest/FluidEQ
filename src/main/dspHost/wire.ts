@@ -400,6 +400,23 @@ export const encodeCrossfadeTablePayload = (
   return encodeSnapshotPayload(values);
 };
 
+/**
+ * `loadDeck`'s payload: the path as UTF-8, and for a song played under its own
+ * level (`foldTrimDb` in the Library's analysis) a NUL and that many dB as a
+ * double. Its byte length is the command's `parameterId`: a path with an accent
+ * in it is longer in UTF-8 than in JavaScript, and the host reads bytes. A host
+ * that predates the trim reads the payload whole and its path ends at the NUL.
+ */
+export const encodeDeckFilePayload = (path: string, foldTrimDb = 0): Buffer => {
+  const name = Buffer.from(path, 'utf8');
+  if (!(foldTrimDb < 0)) {
+    return name;
+  }
+  const trim = Buffer.alloc(1 + Float64Array.BYTES_PER_ELEMENT);
+  trim.writeDoubleLE(foldTrimDb, 1);
+  return Buffer.concat([name, trim]);
+};
+
 /** Two doubles: the input gain and the master loudness gain, both in dB. */
 export const encodeTrackGainsPayload = (
   inputGainDb: number,

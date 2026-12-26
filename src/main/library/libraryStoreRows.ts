@@ -18,6 +18,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import type { SQLInputValue, SQLOutputValue } from 'node:sqlite';
+import { isNormalizationAsPlayed } from '../../common/library/normalization';
 import {
   genreKey,
   genreNames,
@@ -161,12 +162,14 @@ const bool = (value: SQLOutputValue): boolean | undefined =>
 
 const normalizationOf = (
   value: SQLOutputValue,
+  channels: number | undefined,
 ): ILibraryNormalizationAnalysis | undefined => {
   if (typeof value !== 'string') {
     return undefined;
   }
   try {
-    return JSON.parse(value) as ILibraryNormalizationAnalysis;
+    const analysis = JSON.parse(value) as ILibraryNormalizationAnalysis;
+    return isNormalizationAsPlayed(analysis, channels) ? analysis : undefined;
   } catch {
     return undefined;
   }
@@ -207,7 +210,7 @@ export const trackFromRow = (row: TStoreRow): ILibraryTrack => {
     artId: text(row.art_id),
     artworkChecked: bool(row.artwork_checked),
     hasMetadataError: bool(row.has_metadata_error),
-    normalization: normalizationOf(row.normalization),
+    normalization: normalizationOf(row.normalization, num(row.channels)),
     isPending: bool(row.is_pending),
     // Absent until the first play, like every other optional here.
     playCount: Number(row.play_count) > 0 ? Number(row.play_count) : undefined,

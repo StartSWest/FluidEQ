@@ -39,7 +39,7 @@ SourceLayout ordered(std::initializer_list<uint32_t> speakers) {
   return layout;
 }
 
-/** What one speaker gives the left and the right, before the scale. */
+/** What one speaker gives the left and the right. */
 struct Share {
   double left;
   double right;
@@ -153,14 +153,8 @@ ChannelMap::ChannelMap(const SourceLayout& layout, uint32_t out_channels)
     left += share.left;
     right += share.right;
   }
-  const double most = std::max(left, right);
-  if (!(most > 0.0)) {
-    return;
-  }
-  for (auto& side : gains_) {
-    for (double& gain : side) {
-      gain /= most;
-    }
-  }
-  folds_ = true;
+  // At least 1: a layout with no front pair cannot reach full scale, and its
+  // song is played at its own level like any other, never raised.
+  most_ = std::max({1.0, left, right});
+  folds_ = left > 0.0 || right > 0.0;
 }

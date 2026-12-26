@@ -610,6 +610,7 @@ endif()
 # A library of its own because its tests need it without a device.
 add_library(fluideq-decoders STATIC
   dsp-host/src/decoders/any_decoder.cpp
+  dsp-host/src/decoders/fold_level.cpp
   dsp-host/src/decoders/source_layout.cpp
   dsp-host/src/decoders/pcm_decoder.cpp
   dsp-host/src/decoders/compressed_decoder.cpp
@@ -630,19 +631,22 @@ else()
     dsp-host/src/decoders/platform/unsupported_media_decoder.cpp)
 endif()
 
-# A whole song as columns, which the host's --song-wave writes and leaves.
-add_library(fluideq-song-wave STATIC
+# A whole song read by a process of its own: as columns (the host's
+# --song-wave), or measured (its --song-level).
+add_library(fluideq-whole-song STATIC
+  dsp-host/src/whole_song.cpp
   dsp-host/src/song_wave.cpp
+  dsp-host/src/song_level.cpp
   dsp-host/src/parent_watch.cpp
 )
-target_link_libraries(fluideq-song-wave PUBLIC fluideq-decoders PRIVATE feq_strict)
+target_link_libraries(fluideq-whole-song PUBLIC fluideq-decoders PRIVATE feq_strict)
 if(WIN32)
-  target_sources(fluideq-song-wave PRIVATE
+  target_sources(fluideq-whole-song PRIVATE
     dsp-host/src/platform/windows/background_work_windows.cpp)
 else()
-  target_sources(fluideq-song-wave PRIVATE
+  target_sources(fluideq-whole-song PRIVATE
     dsp-host/src/platform/background_work_posix.cpp)
-  target_link_libraries(fluideq-song-wave PUBLIC Threads::Threads)
+  target_link_libraries(fluideq-whole-song PUBLIC Threads::Threads)
 endif()
 
 add_executable(fluideq-source-channels-test
@@ -652,10 +656,20 @@ target_link_libraries(fluideq-source-channels-test
 add_test(NAME source-channels COMMAND fluideq-source-channels-test
   "${CMAKE_CURRENT_SOURCE_DIR}/dsp-host/tests/fixtures/five-one.ogg")
 
+add_executable(fluideq-fold-level-test dsp-host/tests/fold_level_test.cpp)
+target_link_libraries(fluideq-fold-level-test
+  PRIVATE fluideq-decoders feq_strict)
+add_test(NAME fold-level COMMAND fluideq-fold-level-test)
+
 add_executable(fluideq-song-wave-test dsp-host/tests/song_wave_test.cpp)
 target_link_libraries(fluideq-song-wave-test
-  PRIVATE fluideq-song-wave feq_strict)
+  PRIVATE fluideq-whole-song feq_strict)
 add_test(NAME song-wave COMMAND fluideq-song-wave-test)
+
+add_executable(fluideq-song-level-test dsp-host/tests/song_level_test.cpp)
+target_link_libraries(fluideq-song-level-test
+  PRIVATE fluideq-whole-song feq_strict)
+add_test(NAME song-level COMMAND fluideq-song-level-test)
 
 add_executable(fluideq-dsp-host
   dsp-host/src/main.cpp
@@ -669,7 +683,7 @@ add_executable(fluideq-dsp-host
   system-apo/src/room_head.cpp
   system-apo/src/room_recording_file.cpp
 )
-target_link_libraries(fluideq-dsp-host PRIVATE fluideq-song-wave feq_strict)
+target_link_libraries(fluideq-dsp-host PRIVATE fluideq-whole-song feq_strict)
 target_include_directories(fluideq-dsp-host PRIVATE system-apo/src)
 
 # Warnings-as-errors, off for the vendored decoders and nowhere else — on

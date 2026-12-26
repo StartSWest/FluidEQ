@@ -124,8 +124,9 @@ int main() {
     check(ok, "each lane its own channel's, with its speaker");
     // L 0.1, C 0.3 and Ls 0.5 on the left; R 0.2, C and Rs 0.6 on the right.
     const double part = std::sqrt(0.5);
-    const double right = (0.2 + part * 0.3 + part * 0.6) / (1 + 2 * part);
-    check(ok && about(wave.peak(0, 4), right), "the first is the fold");
+    const double right = 0.2 + part * 0.3 + part * 0.6;
+    check(ok && about(wave.peak(0, 4), right),
+          "the first is the fold, at the level it is played");
     const Wave plain =
         read(folder.write("plain.wav", song_files::wav(song, 0)));
     check(plain.is_whole() && plain.header.lanes == 1,

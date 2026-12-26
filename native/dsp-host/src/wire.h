@@ -148,6 +148,15 @@ enum FeqWireCommand {
    * position to cue it at, in seconds, and the ack's `sanitized_value` is the
    * deck it chose, or -1 when there is none to name yet.
    */
+  /**
+   * A file onto the deck `parameter_index`, cued at `value` seconds.
+   * `parameter_id` bytes of payload: its path as UTF-8, and for a song known to
+   * need it a NUL and one double, the dB its fold is played under its own
+   * level (`fold_level.h`; `foldTrimDb` in the Library's analysis).
+   *
+   * After a NUL, so that a host built before it opens the same file: it reads
+   * the whole payload and its path ends there.
+   */
   FEQ_CMD_LOAD_DECK = 10,
   FEQ_CMD_UNLOAD_DECK = 11,
   /** `parameter_id` non-zero to play. */

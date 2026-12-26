@@ -49,7 +49,7 @@ describe('a song’s wave', () => {
     expect(isSongWave(new Uint8Array(10))).toBe(false);
     expect(isSongWave(new Uint8Array(200))).toBe(false);
     expect(
-      parseSongWave(waveBytes({ lanes: [[[1, 1]]], version: 2 })),
+      parseSongWave(waveBytes({ lanes: [[[1, 1]]], version: 1 })),
     ).toBeUndefined();
   });
 

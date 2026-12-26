@@ -12,6 +12,7 @@ import {
   THostDeckPurpose,
   encodeChainPayload,
   encodeCrossfadeTablePayload,
+  encodeDeckFilePayload,
   encodeNoiseProfilePayload,
   encodeSnapshotPayload,
   encodeTrackGainsPayload,
@@ -201,8 +202,7 @@ export class DspHostSupervisor extends DspHostProcess {
       ? Buffer.from(this.lastVoiceModel.join('\n'), 'utf8')
       : undefined;
     const ack = await this.send(HOST_COMMANDS.loadVoiceModel, {
-      // Byte length, not character count: a path with an accent in it is
-      // longer in UTF-8 than in JavaScript, and the host reads bytes.
+      // Byte length, not character count, as for a deck's own path.
       parameterId: payload ? payload.byteLength : 0,
       payload,
     });
@@ -210,11 +210,10 @@ export class DspHostSupervisor extends DspHostProcess {
   }
 
   async loadDeck(deck: number, path: string): Promise<boolean> {
-    const payload = Buffer.from(path, 'utf8');
+    const trimDb = this.options.foldTrimDb?.(path);
+    const payload = encodeDeckFilePayload(path, trimDb);
     const ack = await this.send(HOST_COMMANDS.loadDeck, {
       parameterIndex: deck,
-      // Byte length, not character count: a path with an accent in it is
-      // longer in UTF-8 than in JavaScript, and the host reads bytes.
       parameterId: payload.byteLength,
       payload,
     });
@@ -236,7 +235,8 @@ export class DspHostSupervisor extends DspHostProcess {
     path: string,
     startSeconds: number,
   ): Promise<number | undefined> {
-    const payload = Buffer.from(path, 'utf8');
+    const trimDb = this.options.foldTrimDb?.(path);
+    const payload = encodeDeckFilePayload(path, trimDb);
     const ack = await this.send(HOST_COMMANDS.loadDeck, {
       parameterIndex: HOST_DECKS[purpose],
       parameterId: payload.byteLength,

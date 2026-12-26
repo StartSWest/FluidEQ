@@ -92,6 +92,16 @@ export const releaseDspHostFile = async (
     : async () => undefined;
 };
 
+/**
+ * What the Library knows of a file about to be played: `foldTrimDb` of its
+ * analysis. Told once, by the Library, which already reaches this module for
+ * its tag writes; a file it does not hold is played with nothing known of it.
+ */
+let foldTrimOf: (file: string) => number | undefined = () => undefined;
+export const tellDspHostOfSongs = (read: typeof foldTrimOf): void => {
+  foldTrimOf = read;
+};
+
 let rawSharing = false;
 let rawLibrary = false;
 
@@ -166,6 +176,7 @@ export const registerDspHostIpc = ({
     supervisor = new DspHostSupervisor({
       executablePath,
       expectedParameterCount: NATIVE_DSP_PARAMETERS.length,
+      foldTrimDb: (file) => foldTrimOf(file),
       onTelemetry: (telemetry) =>
         publishTelemetry(deckRelease.windowTelemetry(telemetry)),
       /**

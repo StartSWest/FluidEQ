@@ -83,11 +83,10 @@ SourceLayout vorbis_layout(uint32_t channels);
  * A known wider layout is folded by ITU-R BS.775: the front pair whole, the
  * centre and each surround at -3 dB on its side, a single back centre split
  * between both, and no LFE, which carries effects a pair of speakers was never
- * meant to play. The sum is then scaled by the most it could add up to, so six
- * channels at full scale together reach full scale and no further. That costs
- * level: a 5.1 file plays 7.7 dB under its own front pair, 7.1 9.9 dB. The
- * alternative is a song that clips in its loudest passage, and the Library's
- * Normalizer, which measures the same fold, evens it out for whoever has it on.
+ * meant to play. That is the song's own level, and its sum may go over full
+ * scale, up to `most`: how it is played without doing so is `FoldLevel`'s
+ * (`fold_level.h`), which every file the player opens is read through. The
+ * Library's analysis folds the same way (`stereoFold.ts`).
  *
  * The Room in the Library's player stands on the same two channels, as its
  * front pair (`apply_room_head`): it is given the fold, so the centre is heard
@@ -100,6 +99,9 @@ class ChannelMap {
   ChannelMap(const SourceLayout& layout, uint32_t out_channels);
 
   bool folds() const { return folds_; }
+
+  /** What the fold reaches with every channel at full scale in step. */
+  double most() const { return most_; }
 
   /**
    * `frames` frames into `out`, from `offset` on. `sample(frame, channel)` is
@@ -143,6 +145,7 @@ class ChannelMap {
   uint32_t source_channels_ = 0;
   uint32_t out_channels_ = 0;
   bool folds_ = false;
+  double most_ = 1.0;
   std::array<std::array<double, kMaxLayoutChannels>, 2> gains_{};
 };
 
