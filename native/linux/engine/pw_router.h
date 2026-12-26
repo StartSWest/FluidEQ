@@ -147,6 +147,8 @@ class PipeWireRouter final : public SoundRouter {
   void retarget(const Sink& sink);
   bool open_capture(const ChannelLayout& layout);
   bool open_origin(const ChannelLayout& layout);
+  /** Once the output's engine stands: the reader opened again, passive. */
+  void rest_origin();
   void close_origin() noexcept;
   static void on_origin_process(void* data);
   void source_volume_changed();
@@ -220,6 +222,8 @@ class PipeWireRouter final : public SoundRouter {
   Tap send_;
   Stream share_;
   Stream origin_;
+  // Whether the reader is passive (`open_origin` says when, and why).
+  bool origin_rests_ = false;
   std::unique_ptr<ShareRing> origin_ring_;
   pw_stream* rt_origin_ = nullptr;
   ShareRing* rt_origin_ring_ = nullptr;

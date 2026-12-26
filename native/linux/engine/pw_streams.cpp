@@ -140,6 +140,8 @@ void PipeWireRouter::retarget(const Sink& sink) {
   layout_ = layout;
   if (carry_volume) write_target_volume();
   if (relayout) {
+    // A new layout is a new rate to settle, by a reader that is listened to.
+    origin_rests_ = false;
     close_origin();
     close_tap(monitor_);
     close_tap(send_);
@@ -358,6 +360,7 @@ void PipeWireRouter::ensure_engine() {
     swap_engine(nullptr);
   }
   report_latency();
+  rest_origin();
 }
 
 void PipeWireRouter::on_latency_event(void* data, uint64_t count) {
