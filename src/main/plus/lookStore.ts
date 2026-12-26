@@ -12,13 +12,13 @@ import { readLookPack, type ILookPack } from '../../common/lookPack';
 import {
   lookBuyFailureOf,
   lookIsTheirs,
-  lookPreviewItem,
   parseLookListing,
   type ILookListing,
   type ILookStore,
   type TLookBuyOutcome,
   type TLookFetchFailure,
   type TLookFetchOutcome,
+  type TLookStoreFailure,
   type TLookStoreOutcome,
 } from '../../common/lookStore';
 import {
@@ -27,9 +27,11 @@ import {
 } from '../../common/scenePacks';
 import type { IEncryptedJsonStore } from '../encryptedJsonStore';
 import type { IDefaultLook } from './defaultLook';
+import { createKeptLooks, type ILookStoreRecord } from './keptLooks';
+import type { ILookFiles } from './lookFiles';
 import type { IGalleryAuth } from './galleryAccess';
 import { rpc } from './galleryApi';
-import { keptPictureAddress } from './keptPictures';
+import createLookPreviews from './lookPreviews';
 import type { TSceneMediaItem, TSceneMediaOutcome } from './sceneMediaApi';
 
 /**
@@ -42,46 +44,20 @@ import type { TSceneMediaItem, TSceneMediaOutcome } from './sceneMediaApi';
  * sources").
  */
 
-/** What is kept on the computer: one account's listing and its packs' files, as signed. */
-export interface ILookStoreRecord {
-  userId: string;
-  listing: ILookListing[];
-  /** The signed payload of each pack the account has, by id. */
-  files: Record<string, { version: number; text: string }>;
-}
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
-
-export const isLookStoreRecord = (value: unknown): value is ILookStoreRecord =>
-  isRecord(value) &&
-  typeof value.userId === 'string' &&
-  Array.isArray(value.listing) &&
-  isRecord(value.files) &&
-  Object.values(value.files).every(
-    (file) =>
-      isRecord(file) &&
-      typeof file.version === 'number' &&
-      typeof file.text === 'string',
-  );
-
-/** A pack's file and a picture are each a few hundred kilobytes at most. */
+/** A pack's file is a few hundred kilobytes at most. */
 const MAX_FILE_BYTES = 1_100_000;
-const MAX_PREVIEW_BYTES = 700_000;
-/** Pictures no file could be kept for, held in memory, newest last. */
-const MAX_PREVIEWS = 48;
-
 export interface ILookStoreService {
-  /** What is known now, for the account signed in; undefined before the first answer. */
-  known(): ILookStore | undefined;
   /**
-   * One look the account may wear now, read from its kept file alone:
-   * `known` reads every file there is, and a theme's pages ask for each.
+   * What is known now, for the account signed in, without any pack; undefined
+   * before the first answer. It reads no file.
    */
-  pack(packId: string): ILookPack | undefined;
+  known(): ILookStore | undefined;
+  /** One look the account may wear now, read from its kept file. */
+  pack(packId: string): Promise<ILookPack | undefined>;
   /** What a download is asked with, for the account signed in now. */
   auth(): Promise<IGalleryAuth | undefined>;
-  refreshNow(): Promise<TLookStoreOutcome>;
+  /** Asks the server, and answers with the packs that are not among `have` (`lookKey`). */
+  refreshNow(have?: readonly string[]): Promise<TLookStoreOutcome>;
   /**
    * Brings one look's file to this computer now: the look a page was opened
    * on, or Wear pressed on. Shared while it is on its way.
@@ -93,7 +69,8 @@ export interface ILookStoreService {
    * where none could be kept, as a data URL; undefined while it cannot be had.
    */
   preview(packId: string, sha12: string): Promise<string | undefined>;
-  subscribe(listener: () => void): () => void;
+  /** Told of every change, with the pack of the look that came, when one did. */
+  subscribe(listener: (came?: ILookPack) => void): () => void;
 }
 
 export interface ILookStoreDeps {
@@ -102,6 +79,7 @@ export interface ILookStoreDeps {
   /** Whether the account has Plus, which opens the looks that have joined it. */
   entitlement: Pick<IEntitlement, 'status' | 'subscribe'>;
   store: IEncryptedJsonStore<ILookStoreRecord>;
+  files: ILookFiles;
   verify: (envelope: IScenePackEnvelope) => string | undefined;
   media: (
     auth: IGalleryAuth,
@@ -125,6 +103,9 @@ export interface ILookStoreDeps {
   logger?: { warn(message: string): void };
 }
 
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
 const refusalWord = async (response: Response): Promise<unknown> => {
   try {
     const body: unknown = await response.json();
@@ -139,6 +120,7 @@ export const createLookStore = ({
   session,
   entitlement,
   store,
+  files,
   verify,
   media,
   onSpent,
@@ -147,98 +129,23 @@ export const createLookStore = ({
   fetchImpl = fetch,
   logger,
 }: ILookStoreDeps): ILookStoreService => {
-  let record: ILookStoreRecord | undefined;
-  let loaded = false;
   let inFlight:
-    { userId: string; answer: Promise<TLookStoreOutcome> } | undefined;
-  const listeners = new Set<() => void>();
-  const previews = new Map<string, string>();
+    | { userId: string; answer: Promise<TLookStoreFailure | undefined> }
+    | undefined;
 
   const accountId = () => session.state().identity?.id;
   const plusMember = () =>
     accountId() !== undefined && entitlement.status().state !== 'none';
+  const looks = createKeptLooks({
+    accountId,
+    plusMember,
+    store,
+    files,
+    defaultLook,
+    logger,
+  });
   /** Plus as it was when the server was last asked: a change asks again. */
   let askedAsMember = false;
-
-  const stored = () => {
-    if (!loaded && store.available()) {
-      record = store.read();
-      loaded = true;
-    }
-    return record;
-  };
-
-  /** A kept file, read again: a pack this app can no longer draw is simply left out. */
-  const packsOf = (files: ILookStoreRecord['files']): ILookPack[] =>
-    Object.values(files).flatMap(({ text }) => {
-      const read = readLookPack(text);
-      return read.ok ? [read.pack] : [];
-    });
-
-  /** The kept files a newer FluidEQ draws: this one names them and wears the plain look. */
-  const newerOf = (files: ILookStoreRecord['files']): string[] =>
-    Object.entries(files).flatMap(([id, { text }]) => {
-      const read = readLookPack(text);
-      return !read.ok && read.reason === 'too-new' ? [id] : [];
-    });
-
-  /**
-   * What the window is told. Only the files of looks the account may wear now
-   * are read: one Plus gave is kept on disk until the server is asked again,
-   * but goes the moment Plus ends, connected or not.
-   */
-  const storeOf = (
-    listing: ILookStore['listing'],
-    files: ILookStoreRecord['files'],
-  ): ILookStore => {
-    const member = plusMember();
-    const now = Date.now();
-    const theirs = new Set(
-      listing
-        .filter((look) => lookIsTheirs(look, member, now))
-        .map(({ id }) => id),
-    );
-    const wearable = Object.fromEntries(
-      Object.entries(files).filter(([id]) => theirs.has(id)),
-    );
-    return {
-      listing,
-      packs: packsOf(wearable),
-      newer: newerOf(wearable),
-      plusMember: member,
-    };
-  };
-
-  const known = (): ILookStore | undefined => {
-    const current = stored();
-    const id = accountId();
-    return current && id && current.userId === id
-      ? storeOf(current.listing, current.files)
-      : undefined;
-  };
-
-  /** The look last read, by its file's own text: a page asks for it again. */
-  let lastRead: { text: string; pack: ILookPack | undefined } | undefined;
-  const pack = (packId: string): ILookPack | undefined => {
-    const current = stored();
-    const id = accountId();
-    const look = current?.listing.find((one) => one.id === packId);
-    const text = current?.files[packId]?.text;
-    if (
-      !look ||
-      text === undefined ||
-      id === undefined ||
-      current?.userId !== id ||
-      !lookIsTheirs(look, plusMember(), Date.now())
-    ) {
-      return undefined;
-    }
-    if (lastRead?.text !== text) {
-      const read = readLookPack(text);
-      lastRead = { text, pack: read.ok ? read.pack : undefined };
-    }
-    return lastRead.pack;
-  };
 
   const authFor = async (userId: string): Promise<IGalleryAuth | undefined> => {
     try {
@@ -255,7 +162,9 @@ export const createLookStore = ({
   const download = async (
     auth: IGalleryAuth,
     packId: string,
-  ): Promise<{ text: string } | { reason: TLookFetchFailure }> => {
+  ): Promise<
+    { text: string; pack?: ILookPack } | { reason: TLookFetchFailure }
+  > => {
     const failed = { reason: 'failed' as const };
     let envelope: unknown;
     try {
@@ -287,7 +196,7 @@ export const createLookStore = ({
     // draws it without fetching it again; it must still say it is this one.
     const read = readLookPack(text);
     if (read.ok) {
-      return read.pack.id === packId ? { text } : failed;
+      return read.pack.id === packId ? { text, pack: read.pack } : failed;
     }
     return read.reason === 'too-new' && 'id' in read && read.id === packId
       ? { text }
@@ -300,43 +209,34 @@ export const createLookStore = ({
     );
   };
 
-  const adopt = (next: ILookStoreRecord) => {
-    const before = record ? JSON.stringify(record) : undefined;
-    record = next;
-    loaded = true;
-    if (before !== JSON.stringify(next)) {
-      if (store.available()) {
-        store.write(next);
-      }
-      listeners.forEach((listener) => listener());
-    }
-  };
-
-  const ask = async (userId: string): Promise<TLookStoreOutcome> => {
+  /** Asks the server for the listing: what went wrong, or nothing. */
+  const ask = async (
+    userId: string,
+  ): Promise<TLookStoreFailure | undefined> => {
     const auth = await authFor(userId);
     if (!auth) {
-      return { ok: false, reason: 'signed-out' };
+      return 'signed-out';
     }
     let response: Response;
     try {
       response = await rpc(auth, 'look_packs', {});
     } catch {
-      return { ok: false, reason: 'offline' };
+      return 'offline';
     }
     if (response.status === 401) {
-      return { ok: false, reason: 'signed-out' };
+      return 'signed-out';
     }
     // A server from before 0156 has no such function: there are no looks to show.
     if (response.status === 404) {
-      return { ok: false, reason: 'unavailable' };
+      return 'unavailable';
     }
     if (!response.ok) {
-      return { ok: false, reason: 'server' };
+      return 'server';
     }
     const listing = parseLookListing(await response.json());
     askedAsMember = plusMember();
     if (accountId() !== userId) {
-      return { ok: false, reason: 'signed-out' };
+      return 'signed-out';
     }
     // The listing is answered at once, with the files already here. It used
     // to wait for every file the account has, one after another: an account
@@ -348,37 +248,17 @@ export const createLookStore = ({
     const theirs = listing.filter((look) =>
       lookIsTheirs(look, askedAsMember, Date.now()),
     );
-    const kept = stored()?.userId === userId ? (stored()?.files ?? {}) : {};
-    const files = Object.fromEntries(
-      theirs.flatMap(({ id }) => (kept[id] ? [[id, kept[id]] as const] : [])),
-    );
-    adopt({ userId, listing, files });
-    renewKept(userId, auth, theirs).catch(() => undefined);
-    return { ok: true, store: storeOf(listing, files) };
-  };
-
-  /** Puts one file in the record kept for this account, if it is still theirs. */
-  const keepFile = (
-    userId: string,
-    packId: string,
-    version: number,
-    text: string,
-  ) => {
-    const latest = stored();
-    if (!latest || latest.userId !== userId || accountId() !== userId) {
-      return false;
-    }
-    // Kept before the window is told, which may ask for it at once.
-    if (
-      latest.listing.some(({ id, isDefault }) => isDefault && id === packId)
-    ) {
-      defaultLook?.keep({ id: packId, version, text });
-    }
-    adopt({
-      ...latest,
-      files: { ...latest.files, [packId]: { version, text } },
+    const before = looks.record();
+    const kept = before?.userId === userId ? before.files : {};
+    looks.adopt({
+      userId,
+      listing,
+      files: Object.fromEntries(
+        theirs.flatMap(({ id }) => (kept[id] ? [[id, kept[id]] as const] : [])),
+      ),
     });
-    return true;
+    renewKept(userId, auth, theirs).catch(() => undefined);
+    return undefined;
   };
 
   /**
@@ -398,7 +278,7 @@ export const createLookStore = ({
     auth: IGalleryAuth,
     theirs: readonly ILookListing[],
   ) => {
-    const kept = stored()?.files ?? {};
+    const kept = looks.record()?.files ?? {};
     const standing = theirs.find(({ isDefault }) => isDefault);
     const isBaseOld =
       standing !== undefined &&
@@ -406,7 +286,14 @@ export const createLookStore = ({
       !(await defaultLook.has(standing.id, standing.version));
     const here = standing && kept[standing.id];
     if (isBaseOld && here?.version === standing.version) {
-      defaultLook.keep({ id: standing.id, ...here });
+      const text = await files.read(standing.id, standing.version);
+      if (text !== undefined) {
+        defaultLook.keep({
+          id: standing.id,
+          version: standing.version,
+          text,
+        });
+      }
     }
     const stale = [
       ...(isBaseOld && here?.version !== standing.version ? [standing] : []),
@@ -428,7 +315,7 @@ export const createLookStore = ({
         told(look.id, got.reason);
         return got.reason !== 'paused';
       }
-      return keepFile(userId, look.id, look.version, got.text);
+      return looks.keep(userId, look.id, look.version, got);
     }, Promise.resolve(true));
   };
 
@@ -444,10 +331,10 @@ export const createLookStore = ({
       if (!userId) {
         return { ok: false, reason: 'signed-out' };
       }
-      let current = stored();
+      let current = looks.record();
       if (current?.userId !== userId) {
         await refreshNow();
-        current = stored();
+        current = looks.record();
       }
       const look = current?.listing.find(({ id }) => id === packId);
       if (!current || !look || !lookIsTheirs(look, plusMember(), Date.now())) {
@@ -467,7 +354,7 @@ export const createLookStore = ({
         told(packId, got.reason);
         return { ok: false, reason: got.reason };
       }
-      return keepFile(userId, packId, look.version, got.text)
+      return (await looks.keep(userId, packId, look.version, got))
         ? { ok: true }
         : { ok: false, reason: 'signed-out' };
     })().finally(() => {
@@ -477,10 +364,12 @@ export const createLookStore = ({
     return request;
   };
 
-  const refreshNow = (): Promise<TLookStoreOutcome> => {
+  const refreshNow = async (
+    have: readonly string[] = [],
+  ): Promise<TLookStoreOutcome> => {
     const userId = accountId();
     if (!userId) {
-      return Promise.resolve({ ok: false, reason: 'signed-out' });
+      return { ok: false, reason: 'signed-out' };
     }
     // Shared only while the same account asks: one signing in took up the
     // question of the one before, and was told it was signed out.
@@ -492,7 +381,14 @@ export const createLookStore = ({
       });
       inFlight = { userId, answer };
     }
-    return inFlight.answer;
+    const reason = await inFlight.answer;
+    if (reason) {
+      return { ok: false, reason };
+    }
+    const now = await looks.storeFor(have);
+    return now && accountId() === userId
+      ? { ok: true, store: now }
+      : { ok: false, reason: 'signed-out' };
   };
 
   const buy = async (
@@ -544,73 +440,29 @@ export const createLookStore = ({
     if (plusMember() === askedAsMember) {
       return;
     }
-    const current = stored();
+    const current = looks.record();
     if (current && !plusMember()) {
       const owned = new Set(
         current.listing
           .filter(({ owned, isDefault }) => owned || isDefault)
           .map(({ id }) => id),
       );
-      adopt({
+      looks.adopt({
         ...current,
         files: Object.fromEntries(
           Object.entries(current.files).filter(([id]) => owned.has(id)),
         ),
       });
     }
-    listeners.forEach((listener) => listener());
+    looks.announce();
     if (accountId() !== undefined) {
       refreshNow().catch(() => undefined);
     }
   });
 
-  const preview = async (
-    packId: string,
-    sha12: string,
-  ): Promise<string | undefined> => {
-    const key = lookPreviewItem(packId, sha12);
-    const cached = previews.get(key);
-    if (cached !== undefined) {
-      return cached;
-    }
-    // From disk first: a picture seen in an earlier session is not asked of
-    // the server again (Ivan, 2026-12-13: "are we caching the elements like
-    // in scenes to free the server each time user navigates to the page?").
-    if (await previewDisk?.read(key).catch(() => undefined)) {
-      return keptPictureAddress('looks', key);
-    }
-    const userId = accountId();
-    const auth = userId ? await authFor(userId) : undefined;
-    if (!auth) {
-      return undefined;
-    }
-    const outcome = await media(auth, { lookPreview: key }, MAX_PREVIEW_BYTES);
-    if (outcome.kind !== 'bytes') {
-      return undefined;
-    }
-    const { bytes } = outcome;
-    const isKept = await previewDisk?.write(key, bytes).then(
-      () => true,
-      () => false,
-    );
-    // The file itself is checked as it is read: only a picture is pointed at.
-    if (isKept && (await previewDisk?.read(key).catch(() => undefined))) {
-      return keptPictureAddress('looks', key);
-    }
-    const url = `data:image/webp;base64,${Buffer.from(bytes).toString('base64')}`;
-    previews.set(key, url);
-    if (previews.size > MAX_PREVIEWS) {
-      const oldest = previews.keys().next().value;
-      if (oldest !== undefined) {
-        previews.delete(oldest);
-      }
-    }
-    return url;
-  };
-
   return {
-    known,
-    pack,
+    known: looks.known,
+    pack: looks.pack,
     auth: async () => {
       const userId = accountId();
       return userId ? authFor(userId) : undefined;
@@ -618,12 +470,14 @@ export const createLookStore = ({
     refreshNow,
     fetchPack,
     buy,
-    preview,
-    subscribe: (listener) => {
-      listeners.add(listener);
-      return () => {
-        listeners.delete(listener);
-      };
-    },
+    preview: createLookPreviews({
+      auth: async () => {
+        const userId = accountId();
+        return userId ? authFor(userId) : undefined;
+      },
+      media,
+      disk: previewDisk,
+    }),
+    subscribe: looks.subscribe,
   };
 };

@@ -17,7 +17,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-import { app, BrowserWindow } from 'electron';
+import { app, BrowserWindow, safeStorage } from 'electron';
 import log from 'electron-log';
 import fs from 'fs';
 import path from 'path';
@@ -47,7 +47,9 @@ import { createStoreStepCount } from './plus/storeStepCount';
 import { registerLookStoreIpc } from './ipc/lookStore';
 import { bundledLookFolders, readBundledLooks } from './plus/bundledLooks';
 import type { ILookPack } from '../common/lookPack';
-import { createLookStore, isLookStoreRecord } from './plus/lookStore';
+import { createLookFiles } from './plus/lookFiles';
+import { isLookStoreRecord } from './plus/keptLooks';
+import { createLookStore } from './plus/lookStore';
 import { pictureShelfDir } from './plus/keptPictures';
 import openLookPage from './plus/lookPageFile';
 import { createLookPageDisk, createLookPageStore } from './plus/lookPageStore';
@@ -61,7 +63,10 @@ import forgetListening from './usage/forgetListening';
 import { VERSION_PINS_FILE } from './keptVersions';
 import { registerScenePacksIpc } from './ipc/scenePacks';
 import { registerStudioInspectIpc } from './ipc/studioInspect';
-import { createEncryptedJsonStore } from './encryptedJsonStore';
+import {
+  createEncryptedJsonStore,
+  secureEncryptionAvailable,
+} from './encryptedJsonStore';
 import { createGalleryAccess } from './plus/galleryAccess';
 import { createGalleryCatalogServices } from './plus/galleryCatalogServices';
 import { registerSceneRecoveryIpc } from './ipc/sceneRecovery';
@@ -258,6 +263,15 @@ const registerMemberServices = ({
       userDataDir,
       'look-store.json',
       isLookStoreRecord,
+    ),
+    files: createLookFiles(
+      path.join(userDataDir, 'look-files'),
+      {
+        available: secureEncryptionAvailable,
+        encrypt: (text) => safeStorage.encryptString(text),
+        decrypt: (bytes) => safeStorage.decryptString(bytes),
+      },
+      log,
     ),
     verify: verifyScenePackEnvelope,
     media: (auth, item, maxBytes) => fetchSceneMedia(auth, item, maxBytes),

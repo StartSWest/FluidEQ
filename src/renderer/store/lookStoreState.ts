@@ -6,10 +6,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import { useSyncExternalStore } from 'react';
 import type { ILookPack } from '../../common/lookPack';
-import type {
-  ILookListing,
-  ILookStore,
-  TLookStoreFailure,
+import {
+  lookKey,
+  type ILookListing,
+  type ILookStore,
+  type TLookStoreFailure,
 } from '../../common/lookStore';
 import { DEFAULT_THEME } from './defaultThemeKeys';
 
@@ -70,6 +71,27 @@ const withBundled = (packs: ILookPack[]): ILookPack[] => [
   ...bundled.filter(({ id }) => !packs.some((pack) => pack.id === id)),
 ];
 
+/**
+ * The account's packs as main sent them, by look and version. Each crosses
+ * once: main is told which are here, and sends the others (`ILookStore.here`).
+ */
+let held = new Map<string, ILookPack>();
+
+const holding = ({ packs, here }: ILookStore): ILookPack[] => {
+  const came = new Map(packs.map((pack) => [lookKey(pack), pack]));
+  if (!here) {
+    held = came;
+    return packs;
+  }
+  held = new Map(
+    here.flatMap((key) => {
+      const pack = came.get(key) ?? held.get(key);
+      return pack ? [[key, pack] as const] : [];
+    }),
+  );
+  return [...held.values()];
+};
+
 const set = (next: ILookStoreState) => {
   state = { ...next, packs: withBundled(next.packs) };
   listeners.forEach((listener) => listener());
@@ -124,9 +146,10 @@ export const learnDefaultTheme = (): Promise<void> => {
 };
 
 const adopt = (store: ILookStore) => {
+  const packs = holding(store);
   // The default theme the account brought is everybody's from here on, as
   // main keeps it (`defaultLook.ts`): signing out does not take it off.
-  const standing = store.packs.find((pack) =>
+  const standing = packs.find((pack) =>
     store.listing.some(({ id, isDefault }) => isDefault && id === pack.id),
   );
   if (standing) {
@@ -139,7 +162,7 @@ const adopt = (store: ILookStore) => {
   set({
     known: true,
     listing: store.listing,
-    packs: store.packs,
+    packs,
     newer: store.newer,
     plusMember: store.plusMember,
   });
@@ -163,7 +186,7 @@ export const refreshLookStore = async (): Promise<void> => {
     });
     return;
   }
-  const outcome = await api.getLookStore();
+  const outcome = await api.getLookStore([...held.keys()]);
   if (askedFor !== account) {
     // Asked for the account before this one, and refused when it left: shown,
     // it was the new account's shelves failing to load.
@@ -211,11 +234,20 @@ const askOnce = (): Promise<void> => {
  */
 const adoptPushed = (store: ILookStore | null) => {
   if (store) {
-    adopt(store);
+    // Main says a change before it has read the files it is about: until the
+    // window has every one, a look it wears would be taken for lost. The
+    // answer it is waiting for brings them.
+    store.packs.forEach((pack) => held.set(lookKey(pack), pack));
+    if (store.here?.every((key) => held.has(key)) ?? true) {
+      adopt(store);
+    } else {
+      askOnce();
+    }
     return;
   }
   account += 1;
   asking = undefined;
+  held = new Map();
   set(EMPTY);
   askOnce();
 };
@@ -304,6 +336,7 @@ export const bringKeptLooks = async (
   const kept = (await bridge()?.getKeptLooks?.([...packIds])) ?? [];
   // The server's own answer may be here already, or another account.
   if (askedFor === account && !isLookStoreSettled()) {
+    held = new Map(kept.map((pack) => [lookKey(pack), pack]));
     set({ ...state, packs: kept });
   }
 };

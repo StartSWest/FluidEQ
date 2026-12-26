@@ -16,6 +16,7 @@ import { parseLibraryMediaUrl } from '../../../common/library/mediaUrl';
 import type { IDiskCache } from '../../../main/plus/boundedDiskCache';
 import { createLookPreviewDiskCache } from '../../../main/plus/lookPreviewDiskCache';
 import { createLookStore } from '../../../main/plus/lookStore';
+import lookFilesInMemory from '../../utils/lookFilesInMemory';
 
 const ME = '00000000-0000-4000-8000-000000000001';
 // A WebP's first twelve bytes and a body: what a Store picture is.
@@ -50,6 +51,7 @@ const store = (previewDisk: IDiskCache | undefined, asked: string[]) =>
       read: () => undefined,
       write: () => undefined,
     },
+    files: lookFilesInMemory(),
     verify: () => undefined,
     media: async (_auth, item) => {
       asked.push('lookPreview' in item ? item.lookPreview : '?');

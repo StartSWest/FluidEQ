@@ -54,6 +54,13 @@ const SHA12 = /^[0-9a-f]{12}$/;
  * meter, and a knob and a slider in each of its two windows.
  */
 const MAX_KEPT_ASKED = 16;
+/** More than the Store will ever list; each is a look at a version (`lookKey`). */
+const MAX_HAVE = 4096;
+
+const textsOf = (value: unknown, most: number): string[] =>
+  (Array.isArray(value) ? value.slice(0, most) : []).filter(
+    (one: unknown): one is string => typeof one === 'string',
+  );
 
 export const registerLookStoreIpc = ({
   getMainWindow,
@@ -77,10 +84,12 @@ export const registerLookStoreIpc = ({
 }) => {
   const unavailable = { ok: false as const, reason: 'unavailable' as const };
 
-  const send = () => {
+  // With the look that came and no other: the window has the rest.
+  const send = (came?: ILookPack) => {
+    const known = looks.known();
     getMainWindow()?.webContents.send(
       'look-store-changed',
-      looks.known() ?? null,
+      known ? { ...known, packs: came ? [came] : [] } : null,
     );
   };
   const offChanges = looks.subscribe(send);
@@ -93,26 +102,26 @@ export const registerLookStoreIpc = ({
     }
   });
 
-  ipcMain.handle('look-store-get', (): Promise<TLookStoreOutcome> =>
-    isAccountConfigured(config)
-      ? looks.refreshNow()
-      : Promise.resolve(unavailable),
+  ipcMain.handle(
+    'look-store-get',
+    (_event, have: unknown): Promise<TLookStoreOutcome> =>
+      isAccountConfigured(config)
+        ? looks.refreshNow(textsOf(have, MAX_HAVE))
+        : Promise.resolve(unavailable),
   );
 
   // What a window was left wearing, asked before it draws anything: from the
   // files kept here alone, so it waits on no server and needs none.
   ipcMain.handle(
     'look-store-kept',
-    (_event, packIds: unknown): Promise<ILookPack[]> =>
-      Promise.resolve(
-        (Array.isArray(packIds) ? packIds.slice(0, MAX_KEPT_ASKED) : [])
-          .filter(
-            (id: unknown): id is string =>
-              typeof id === 'string' && LOOK_PACK_ID.test(id),
-          )
-          .map((id) => looks.pack(id))
-          .filter((pack): pack is ILookPack => pack !== undefined),
-      ),
+    async (_event, packIds: unknown): Promise<ILookPack[]> => {
+      const packs = await Promise.all(
+        textsOf(packIds, MAX_KEPT_ASKED)
+          .filter((id) => LOOK_PACK_ID.test(id))
+          .map((id) => looks.pack(id)),
+      );
+      return packs.filter((pack): pack is ILookPack => pack !== undefined);
+    },
   );
 
   // Asked once by each window; needs no account and no connection.

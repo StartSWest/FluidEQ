@@ -12,10 +12,9 @@
  * the signature and the subscription are stand-ins.
  */
 
-import {
-  createLookStore,
-  type ILookStoreRecord,
-} from '../../../main/plus/lookStore';
+import type { ILookStoreRecord } from '../../../main/plus/keptLooks';
+import { createLookStore } from '../../../main/plus/lookStore';
+import lookFilesInMemory from '../../utils/lookFilesInMemory';
 import type { IDefaultLook } from '../../../main/plus/defaultLook';
 import type { IEncryptedJsonStore } from '../../../main/encryptedJsonStore';
 import type {
@@ -130,6 +129,7 @@ const membership = (state: TEntitlementState) => {
 
 const makeStore = ({
   store = memoryStore(),
+  files = lookFilesInMemory(),
   looks = NEWER,
   plus = membership('none'),
   online = { up: true },
@@ -150,6 +150,7 @@ const makeStore = ({
     },
     entitlement: plus,
     store,
+    files,
     defaultLook,
     verify: (envelope) =>
       FILES[Buffer.from(envelope.payload, 'base64').toString('utf8')],
@@ -178,8 +179,13 @@ const makeStore = ({
     }) as typeof fetch,
   });
 
-const worn = (ids: { id: string }[] | undefined) =>
-  (ids ?? []).map(({ id }) => id).sort();
+/** The looks the window is told are here, and that each of them can be read. */
+const worn = async (looks: ReturnType<typeof makeStore>) => {
+  const ids = (looks.known()?.here ?? []).map((key) => key.split('@')[0]);
+  const packs = await Promise.all(ids.map((id) => looks.pack(id)));
+  expect(packs.map((pack) => pack?.id)).toEqual(ids);
+  return ids.sort();
+};
 
 /** Brings each look's file, as a page opened or Wear pressed does. */
 const bringAll = async (
@@ -199,7 +205,7 @@ describe("main's Store answers at once, and brings a file when it is wanted", ()
     expect(asked).toEqual([]);
     expect(await looks.fetchPack('plain-theme')).toEqual({ ok: true });
     expect(asked).toEqual(['plain-theme']);
-    expect(worn(looks.known()?.packs)).toEqual(['plain-theme']);
+    expect(await worn(looks)).toEqual(['plain-theme']);
     // Asked again with the file here: nothing fetched twice.
     expect(await looks.fetchPack('plain-theme')).toEqual({ ok: true });
     expect(asked).toEqual(['plain-theme']);
@@ -216,7 +222,7 @@ describe("main's Store answers at once, and brings a file when it is wanted", ()
     expect(warned).toEqual([
       'Look pack plain-theme did not come to this computer: paused',
     ]);
-    expect(looks.known()?.packs).toEqual([]);
+    expect(await worn(looks)).toEqual([]);
   });
 
   it('renews, after answering, a file kept here that the server has a newer version of', async () => {
@@ -316,7 +322,7 @@ describe("main's Store with a look newer than this app", () => {
     expect(brought.map((each) => each.ok)).toEqual([true, true, true, false]);
     const known = looks.known();
     // The positive control: the look this app draws comes as a pack.
-    expect(known?.packs.map(({ id }) => id)).toEqual(['plain-theme']);
+    expect(await worn(looks)).toEqual(['plain-theme']);
     expect([...(known?.newer ?? [])].sort()).toEqual([
       'future-kind',
       'future-theme',
@@ -335,18 +341,19 @@ describe("main's Store with a look newer than this app", () => {
 
   it('says the same from what it kept, with no connection', async () => {
     const store = memoryStore();
-    const first = makeStore({ store });
+    const files = lookFilesInMemory();
+    const first = makeStore({ store, files });
     await first.refreshNow();
     await bringAll(
       first,
       NEWER.map(({ id }) => id),
     );
-    const later = makeStore({ store });
+    const later = makeStore({ store, files });
     expect(later.known()?.newer.sort()).toEqual([
       'future-kind',
       'future-theme',
     ]);
-    expect(later.known()?.packs.map(({ id }) => id)).toEqual(['plain-theme']);
+    expect(await worn(later)).toEqual(['plain-theme']);
   });
 });
 
@@ -370,7 +377,7 @@ describe("main's Store with looks in Plus", () => {
       { ok: true },
       { ok: false, reason: 'not-theirs' },
     ]);
-    expect(worn(looks.known()?.packs)).toEqual(['plain-theme', 'plus-theme']);
+    expect(await worn(looks)).toEqual(['plain-theme', 'plus-theme']);
     expect(asked.sort()).toEqual(['plain-theme', 'plus-theme']);
   });
 
@@ -384,7 +391,7 @@ describe("main's Store with looks in Plus", () => {
       reason: 'not-theirs',
     });
     await looks.fetchPack('plain-theme');
-    expect(worn(looks.known()?.packs)).toEqual(['plain-theme']);
+    expect(await worn(looks)).toEqual(['plain-theme']);
     expect(asked).toEqual(['plain-theme']);
   });
 
@@ -392,7 +399,8 @@ describe("main's Store with looks in Plus", () => {
     const plus = membership('active');
     const online = { up: true };
     const store = memoryStore();
-    const looks = makeStore({ store, looks: PLUS, plus, online });
+    const files = lookFilesInMemory();
+    const looks = makeStore({ store, files, looks: PLUS, plus, online });
     await looks.refreshNow();
     await bringAll(looks, ['plain-theme', 'plus-theme']);
     const told = jest.fn();
@@ -400,10 +408,11 @@ describe("main's Store with looks in Plus", () => {
     online.up = false;
     plus.set('none');
     expect(told).toHaveBeenCalled();
-    expect(worn(looks.known()?.packs)).toEqual(['plain-theme']);
+    expect(await worn(looks)).toEqual(['plain-theme']);
     expect(looks.known()?.plusMember).toBe(false);
     // And its file is gone from the computer, as the terms say.
     expect(Object.keys(store.value?.files ?? {})).toEqual(['plain-theme']);
+    expect([...files.kept.keys()]).toEqual(['plain-theme']);
   });
 
   it('Plus starting opens the looks it brings, fetched when wanted', async () => {
@@ -412,7 +421,7 @@ describe("main's Store with looks in Plus", () => {
     const looks = makeStore({ looks: PLUS, plus, asked });
     await looks.refreshNow();
     await looks.fetchPack('plain-theme');
-    expect(worn(looks.known()?.packs)).toEqual(['plain-theme']);
+    expect(await worn(looks)).toEqual(['plain-theme']);
     const asksAgain = new Promise<void>((resolve) => {
       looks.subscribe(() => {
         if (looks.known()?.plusMember) {
@@ -423,7 +432,7 @@ describe("main's Store with looks in Plus", () => {
     plus.set('active');
     await asksAgain;
     expect(await looks.fetchPack('plus-theme')).toEqual({ ok: true });
-    expect(worn(looks.known()?.packs)).toEqual(['plain-theme', 'plus-theme']);
+    expect(await worn(looks)).toEqual(['plain-theme', 'plus-theme']);
     expect(asked).toContain('plus-theme');
   });
 });
@@ -465,7 +474,7 @@ describe('the default theme, for an account that never bought it', () => {
     await brought;
     expect(asked).toEqual(['plain-theme']);
     expect(kept).toEqual(['plain-theme@1']);
-    expect(worn(looks.known()?.packs)).toEqual(['plain-theme']);
+    expect(await worn(looks)).toEqual(['plain-theme']);
     // The control: the other one is still nobody's.
     expect(await looks.fetchPack('sold-theme')).toEqual({
       ok: false,

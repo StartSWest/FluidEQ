@@ -74,7 +74,7 @@ export interface ILookPageStore {
 
 export interface ILookPageStoreDeps {
   /** The look as its signed file says it, if this account may wear it. */
-  packOf: (packId: string) => ILookPack | undefined;
+  packOf: (packId: string) => Promise<ILookPack | undefined>;
   auth: () => Promise<IGalleryAuth | undefined>;
   media: (
     auth: IGalleryAuth,
@@ -161,7 +161,7 @@ export const createLookPageStore = ({
 
   return {
     list: async (packId, onAway) => {
-      const named = packOf(packId)?.devices;
+      const named = (await packOf(packId))?.devices;
       if (!named) {
         return [];
       }
@@ -209,7 +209,7 @@ export const createLookPageStore = ({
       return all.map(([name]) => name).filter((name) => !lost.has(name));
     },
     whole: async (packId, onStep) => {
-      const named = packOf(packId)?.devices;
+      const named = (await packOf(packId))?.devices;
       if (!named) {
         return 'whole';
       }
@@ -244,7 +244,7 @@ export const createLookPageStore = ({
       return got.includes('missing') ? 'part' : 'whole';
     },
     read: async (packId, page) => {
-      const named = packOf(packId)?.devices;
+      const named = (await packOf(packId))?.devices;
       const file = named && lookPageFile(named, page);
       if (!named || !file) {
         return null;

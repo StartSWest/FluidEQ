@@ -11,10 +11,9 @@
 import { ipcMain } from 'electron';
 import type { ILookPack } from '../../../common/lookPack';
 import { registerLookStoreIpc } from '../../../main/ipc/lookStore';
-import {
-  createLookStore,
-  type ILookStoreRecord,
-} from '../../../main/plus/lookStore';
+import type { ILookStoreRecord } from '../../../main/plus/keptLooks';
+import { createLookStore } from '../../../main/plus/lookStore';
+import lookFilesInMemory from '../../utils/lookFilesInMemory';
 
 jest.mock('electron', () => ({
   ipcMain: {
@@ -102,6 +101,7 @@ const ask = async (
         read: () => RECORD,
         write: () => undefined,
       },
+      files: lookFilesInMemory(),
       verify: () => undefined,
       media: askServer,
       fetchImpl: askServer,

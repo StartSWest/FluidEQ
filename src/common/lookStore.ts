@@ -77,10 +77,23 @@ export interface ILookListing {
   opensAt?: number;
 }
 
+/** A look at one version of it, as main and the window name what each has. */
+export const lookKey = ({
+  id,
+  version,
+}: Pick<ILookPack, 'id' | 'version'>): string => `${id}@${version}`;
+
 /** What the window is told: the listing, and the packs it has, ready to draw. */
 export interface ILookStore {
   listing: ILookListing[];
+  /**
+   * The packs, or with `here` only those the window did not say it had: all of
+   * them together are tens of megabytes, and they used to cross again whole
+   * for every look that came.
+   */
   packs: ILookPack[];
+  /** Every look of theirs whose file is on this computer (`lookKey`). */
+  here?: string[];
   /**
    * The account's looks whose signed file this app is too old to draw
    * (`readLookPack`'s `too-new`): kept, shown in Yours as needing a newer

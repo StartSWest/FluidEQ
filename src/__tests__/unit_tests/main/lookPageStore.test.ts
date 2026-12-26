@@ -79,7 +79,7 @@ const storeWith = (
     devices: named ? readLookPages(list) : undefined,
   } as unknown as ILookPack;
   const store = createLookPageStore({
-    packOf: (id) => (id === 'synthwave' ? pack : undefined),
+    packOf: async (id) => (id === 'synthwave' ? pack : undefined),
     auth: async () =>
       signedIn
         ? ({ accessToken: 'token' } as unknown as Awaited<
