@@ -577,8 +577,9 @@ const RELEASE_27: TSlideEntry[] = [
 
 /**
  * 3.1: Plus still opens the tour, one page of it for each person (Ivan,
- * 2026-12-16: "number 1 is plus"), then the themes that are the whole window,
- * Dialogue, the rooms that exist, the theme show and the rest;
+ * 2026-12-16: "number 1 is plus"), then the themes that are the whole window
+ * and the show that goes through them, Dialogue, the rooms that exist and the
+ * rest;
  * the Studio's few lines are in the Scenes tab's own.
  */
 const RELEASE_31: TSlideEntry[] = [
@@ -591,6 +592,11 @@ const RELEASE_31: TSlideEntry[] = [
     subtitleKey: 'tour.v31.themes.subtitle',
   },
   {
+    id: 'theme-show-31',
+    titleKey: 'tour.v31.show.name',
+    subtitleKey: 'tour.v31.show.subtitle',
+  },
+  {
     id: 'dialogue-31',
     titleKey: 'tour.v31.dialogue.name',
     subtitleKey: 'tour.v31.dialogue.subtitle',
@@ -599,11 +605,6 @@ const RELEASE_31: TSlideEntry[] = [
     id: 'rooms-31',
     titleKey: 'tour.v31.rooms.name',
     subtitleKey: 'tour.v31.rooms.subtitle',
-  },
-  {
-    id: 'theme-show-31',
-    titleKey: 'tour.v31.show.name',
-    subtitleKey: 'tour.v31.show.subtitle',
   },
   {
     id: 'more-31',

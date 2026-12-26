@@ -43,9 +43,9 @@ const tour31 = {
   'tour.v31.show.kicker': 'FENSTERTHEMEN · SHOW',
   'tour.v31.show.title': 'Ihr Fenster wechselt von selbst',
   'tour.v31.show.lead':
-    'Wählen Sie Ihre Lieblingsthemen und drücken Sie Play: FluidEQ geht von einem zum nächsten, und Ihr eigenes Fenster kommt zurück, wann immer Sie möchten.',
+    'Wählen Sie Ihre Lieblingsthemen und drücken Sie Play: Ein Thema zieht über das andere, während die Musik weiterläuft, und Ihr eigenes Fenster kommt zurück, wann immer Sie möchten.',
   'tour.v31.show.point1':
-    'Play und Pause: Die Schaltfläche in der Titelleiste öffnet diesen Bereich.',
+    'Probieren Sie es hier aus: Play, die Pfeile oder ein beliebiges Thema. In Ihrem Fenster ist die Schaltfläche in der Titelleiste.',
   'tour.v31.show.point2':
     'Alle paar Sekunden, Minuten, Stunden oder Tage, in Ihrer Reihenfolge oder zufällig.',
   'tour.v31.show.point3':

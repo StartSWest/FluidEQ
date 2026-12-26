@@ -649,11 +649,16 @@ it under the terms of the GNU General Public License version 3 or later.
   color: $text-faint;
 }
 
-// A row's keys after its name, in the name's own column: two of them stay
-// together, and under the name where a language leaves them no room.
+// A row's keys at the end of its name's column, against the switch or the
+// choices they press (Ivan, 2026-12-25: "put it to the right next to toggle"):
+// after the name they started at a different place on every row. Two of them
+// stay together, and stand under the name, at the same end, where a language
+// leaves them no room beside it.
 .graph-view-menu__keys {
   display: inline-flex;
-  gap: 4px;
+  flex: none;
+  gap: $spacing-s;
+  margin-inline-start: auto;
 }
 
 .graph-view-menu__slider--switch

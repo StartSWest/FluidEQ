@@ -12,6 +12,7 @@ import {
   useState,
 } from 'react';
 import { stagePart } from '../crossing/liveParts';
+import { standsWhen } from '../crossing/standing';
 import { startGraphLoop } from '../dsp/graphLoop';
 import { readDspAnalysisLive } from '../dsp/store';
 import { isWindowStretched } from '../shell/windowSizing';
@@ -188,6 +189,8 @@ const DeviceBoard = ({
   failed.current = onFailed;
   const roomNow = useRef(room);
   roomNow.current = room;
+  /** The room its place has now; ahead of `room`, which the page follows with. */
+  const roomSaid = useRef(room);
   /** The room what is shown was laid out for; behind `room` until it is. */
   const laidFor = useRef(room);
   /** Shows what is laid out over the room there is, scaled where it differs. */
@@ -344,6 +347,7 @@ const DeviceBoard = ({
           return;
         }
       }
+      roomSaid.current = { width, height };
       const was = roomNow.current;
       if (was.width !== width || was.height !== height) {
         setRoom({ width, height });
@@ -400,6 +404,26 @@ const DeviceBoard = ({
       });
     }
   };
+
+  /** Laid out for the room it has, and painted as large as that shows it. */
+  const isStanding = useRef<() => boolean>(undefined);
+  isStanding.current = () => {
+    const now = client.current;
+    const size =
+      plan && canvasFor(widthIn(roomSaid.current, fit, plan, frame), plan);
+    // Nothing drawn, or nowhere to be seen: nothing to wait for.
+    if (!now || !size) {
+      return true;
+    }
+    const [across, down] = now.painted() ?? [];
+    return (
+      across === size[0] &&
+      down === size[1] &&
+      JSON.stringify(fit.size(laidFor.current)) ===
+        JSON.stringify(fit.size(roomSaid.current))
+    );
+  };
+  useEffect(() => standsWhen(() => isStanding.current?.() ?? true), []);
 
   // Told once for every change, after all of the page's controls have said
   // theirs: a preset writes thirty.

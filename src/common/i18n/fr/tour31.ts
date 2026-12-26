@@ -43,9 +43,9 @@ const tour31 = {
   'tour.v31.show.kicker': 'THÈMES DE FENÊTRE · DÉFILÉ',
   'tour.v31.show.title': 'Votre fenêtre change toute seule',
   'tour.v31.show.lead':
-    'Choisissez les thèmes que vous aimez et appuyez sur Lecture : FluidEQ passe de l’un à l’autre, et votre propre fenêtre revient quand vous le voulez.',
+    'Choisissez les thèmes que vous aimez et appuyez sur Lecture : un thème balaie l’autre pendant que la musique continue, et votre propre fenêtre revient quand vous le voulez.',
   'tour.v31.show.point1':
-    'Lecture et pause : le bouton de la barre de titre ouvre ce panneau.',
+    'Essayez ici : Lecture, les flèches ou n’importe quel thème. Dans votre fenêtre, son bouton est dans la barre de titre.',
   'tour.v31.show.point2':
     'Toutes les quelques secondes, minutes, heures ou jours, dans votre ordre ou au hasard.',
   'tour.v31.show.point3':

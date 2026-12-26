@@ -6,12 +6,66 @@
 @use 'spacing' as *;
 @use 'theme' as *;
 
+// THE FLASH, as the picture is taken: the whole window lit in the time a
+// camera's takes, and let go. Over everything, dialogs included, and in the way
+// of nothing. Its end is what brings the picture.
+.capture-flash {
+  position: fixed;
+  z-index: 4200;
+  background: radial-gradient(
+    circle at 50% 42%,
+    $white 40%,
+    color-mix(in srgb, #{$white} 78%, transparent)
+  );
+  pointer-events: none;
+  animation: capture-flash 420ms linear both;
+  inset: 0;
+}
+
+@keyframes capture-flash {
+  from {
+    opacity: 0;
+  }
+
+  // Lit in two frames of a slow screen, and gone fast and then slowly.
+  8% {
+    opacity: 0.96;
+  }
+
+  16% {
+    opacity: 0.96;
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+// A glow in the place of a flash, for somebody who asked for less motion.
+@media (prefers-reduced-motion: reduce) {
+  .capture-flash {
+    animation-name: capture-glow;
+  }
+}
+
+@keyframes capture-glow {
+  from,
+  to {
+    opacity: 0;
+  }
+
+  40% {
+    opacity: 0.3;
+  }
+}
+
 // Wider than the small frame's 460px (Ivan, 2026-12-11: "make this modal
-// bigger"): the picture is the whole window, and at 460 it was a thumbnail
-// nobody could check before posting. Against the frame's own class as well,
+// bigger", and 2026-12-25 again, "modal bit bigger pls"): the picture is the
+// whole window, and at 460 it was a thumbnail nobody could check before posting. Against the frame's own class as well,
 // so this wins over the frame's sheet whichever the cascade reads last.
 .compact-frame.capture-share {
-  width: min(dialog.in-type(880px), 100%);
+  width: min(dialog.in-type(1200px), 100%);
 }
 
 // The picture as it will be posted, whole and at its own shape: never
@@ -25,7 +79,7 @@
   max-width: 100%;
   height: auto;
   margin-inline: auto;
-  max-height: min(62vh, calc(100vh - 260px));
+  max-height: min(74vh, calc(100vh - 260px));
   object-fit: contain;
   border: 1px solid $edge-rest;
   border-radius: $radius-xs;

@@ -8,6 +8,7 @@
  */
 
 import '@testing-library/jest-dom';
+import { standsWhen } from 'renderer/crossing/standing';
 import {
   THEME_SHOW_BACK_TRANSITION,
   THEME_SHOW_TRANSITION,
@@ -38,9 +39,12 @@ beforeEach(() => {
     configurable: true,
     value: () => ({ matches: false }),
   });
+  // None of a slide's own here: this page draws nothing.
+  Object.assign(document, { getAnimations: () => [] });
 });
 afterEach(() => {
   Reflect.deleteProperty(document, 'startViewTransition');
+  Reflect.deleteProperty(document, 'getAnimations');
   Reflect.deleteProperty(window, 'matchMedia');
 });
 
@@ -69,6 +73,61 @@ it('says when it goes back, and is the same slide', async () => {
   expect(types).toEqual([THEME_SHOW_TRANSITION, THEME_SHOW_BACK_TRANSITION]);
   capture();
   await over();
+});
+
+describe('the slide itself', () => {
+  const half = (pseudoElement: string) => ({
+    effect: Object.assign(Object.create(KeyframeEffect.prototype), {
+      pseudoElement,
+    }),
+    startTime: null as number | null,
+    pause: jest.fn(),
+  });
+  const frames = async (count: number) => {
+    for (let at = 0; at < count; at += 1) {
+      // eslint-disable-next-line no-await-in-loop -- one frame after another is what is counted
+      await new Promise((resolve) => {
+        requestAnimationFrame(resolve);
+      });
+    }
+  };
+
+  beforeEach(() => {
+    class FakeEffect {}
+    Object.assign(window, { KeyframeEffect: FakeEffect });
+    Object.defineProperty(document, 'timeline', {
+      configurable: true,
+      value: { currentTime: 1_234 },
+    });
+  });
+  afterEach(() => {
+    Reflect.deleteProperty(window, 'KeyframeEffect');
+    Reflect.deleteProperty(document, 'timeline');
+  });
+
+  it('waits until the window that comes stands, and sets off as one', async () => {
+    let isThere = false;
+    const forget = standsWhen(() => isThere);
+    const edge = half('::view-transition-group(theme-comes)');
+    const held = half('::view-transition-image-pair(theme-comes)');
+    const other = half('::view-transition-old(root)');
+    Object.assign(document, { getAnimations: () => [edge, held, other] });
+
+    fadeWindow(jest.fn(), THEME_SHOW_TRANSITION);
+    capture();
+    await frames(6);
+    expect(edge.pause).toHaveBeenCalledTimes(1);
+    expect(held.pause).toHaveBeenCalledTimes(1);
+    expect(other.pause).not.toHaveBeenCalled();
+    expect([edge.startTime, held.startTime]).toEqual([null, null]);
+
+    isThere = true;
+    await frames(5);
+    expect([edge.startTime, held.startTime]).toEqual([1_234, 1_234]);
+    expect(other.startTime).toBeNull();
+    await over();
+    forget();
+  });
 });
 
 // The control: a change of the window's colours is a fade, and names nothing.

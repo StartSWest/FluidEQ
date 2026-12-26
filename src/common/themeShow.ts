@@ -227,11 +227,11 @@ export const besideInShow = (
 };
 
 /** `items` with the one called `id` moved to where `target` stands. */
-export const movedInShow = (
-  items: readonly IShowItem[],
+export const movedInShow = <TItem extends Pick<IShowItem, 'id'>>(
+  items: readonly TItem[],
   id: string,
   target: number,
-): readonly IShowItem[] => {
+): readonly TItem[] => {
   const from = items.findIndex((item) => item.id === id);
   const to = Math.min(items.length - 1, Math.max(0, target));
   if (from < 0 || from === to) {

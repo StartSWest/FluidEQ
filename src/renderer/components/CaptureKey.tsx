@@ -8,6 +8,7 @@ import MenuIcon from '../icons/MenuIcon';
 import { useTranslation } from '../utils/I18nContext';
 import { reportError } from '../utils/logger';
 import runsOnMac from '../utils/platform';
+import { playShutter } from '../utils/shutterSound';
 import useModalKeys from '../utils/useModalKeys';
 import CompactFrame from './CompactFrame';
 import '../styles/Button.scss';
@@ -141,12 +142,15 @@ const CaptureShareDialog = ({
  * pastes it. GitHub takes a picture from the person's own browser and from
  * nowhere else, which is why it is pasted and not sent.
  *
- * The picture is taken before the dialog is drawn, so the dialog is never
- * in it, and shown before anything is posted: it is public once it is.
+ * The picture is taken before the flash and the dialog are drawn, so neither
+ * is ever in it, and shown before anything is posted: it is public once it is.
+ * As with a camera, the shutter is heard and the flash seen as it is taken
+ * (Ivan, 2026-12-25), and the picture comes after.
  */
 const CaptureKey = () => {
   const { t } = useTranslation();
   const [isTaking, setIsTaking] = useState(false);
+  const [isFlashing, setIsFlashing] = useState(false);
   const [taken, setTaken] = useState<IWindowCapture | 'failed'>();
   const bridge = window.electron?.ipcRenderer;
 
@@ -162,6 +166,14 @@ const CaptureKey = () => {
     setIsTaking(true);
     bridge
       .takeWindowCapture()
+      .then((isTaken) => {
+        if (!isTaken) {
+          return false;
+        }
+        playShutter();
+        setIsFlashing(true);
+        return bridge.previewWindowCapture();
+      })
       .then((capture) => {
         setTaken(capture === false ? 'failed' : capture);
         return undefined;
@@ -193,7 +205,16 @@ const CaptureKey = () => {
       >
         <MenuIcon name="camera" />
       </button>
-      {taken !== undefined && (
+      {isFlashing &&
+        createPortal(
+          <div
+            className="capture-flash"
+            aria-hidden="true"
+            onAnimationEnd={() => setIsFlashing(false)}
+          />,
+          document.body,
+        )}
+      {taken !== undefined && !isFlashing && (
         <CaptureShareDialog taken={taken} onClose={close} />
       )}
     </>

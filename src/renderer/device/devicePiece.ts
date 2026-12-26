@@ -161,7 +161,10 @@ export type TToPlayer =
   | { kind: 'deafen' };
 
 export type TFromPlayer =
-  { kind: 'shown' } | { kind: 'failed'; message: string };
+  | { kind: 'shown' }
+  /** Painted at a size it was not painted at before. */
+  | { kind: 'stands'; width: number; height: number }
+  | { kind: 'failed'; message: string };
 
 /** The player asks the design for a drawing. */
 export interface IDesignAsk {
