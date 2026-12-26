@@ -7,6 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import { useEffect } from 'react';
 import PlayerIcon from '../player/PlayerIcon';
 import { useTranslation } from '../utils/I18nContext';
+import shortcutLetter from '../utils/shortcutLetter';
 import StudioScaleMenu from './StudioScaleMenu';
 import { setStudioGridShown, useStudioGridShown } from './studioPaper';
 import type { TStagePreview } from './studioStageScreen';
@@ -82,7 +83,7 @@ export default function StudioStageControls({
         event.altKey ||
         event.shiftKey ||
         event.repeat ||
-        event.key.toLowerCase() !== 'g'
+        shortcutLetter(event) !== 'g'
       ) {
         return;
       }

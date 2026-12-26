@@ -1,0 +1,185 @@
+/* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
+
+@use 'color' as *;
+@use 'theme' as *;
+
+// The keyboard and the mouse the list of keys draws, and the keys it writes
+// beside each row (`KeysList.scss`, which places them and narrows them).
+.keys-board {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 7rem;
+  gap: 18px;
+}
+
+@mixin deck-well {
+  border: 1px solid color-mix(in srgb, $edge-tint 12%, transparent);
+  border-radius: $radius-l;
+  background: $surface-well;
+}
+
+// Sixty-six quarters of a letter's key across (`boardLayout.ts`). A short
+// window takes the room out of the keys' height before the list's.
+.keys-board__keys {
+  display: grid;
+  grid-auto-rows: clamp(1.3rem, 4vh, 2.05rem);
+  grid-template-columns: repeat(66, minmax(0, 1fr));
+  gap: 4px 0;
+  padding: 10px 8px;
+  @include deck-well;
+}
+
+.keys-key.button.small,
+.keys-cap.button.small {
+  min-height: 0;
+  border-radius: theme-corner(5px);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+// A key is the app's own quiet button, so under a worn theme it is a key of
+// the theme's material. The plain window takes the edge off its small quiet
+// buttons, and a key without one on a dark well is a letter: these say
+// theirs, and the lip a key stands on. From the dialog down to its body,
+// since the rule that takes the edge off (`_plainWindow.scss`) comes later in
+// the cascade, and won the tie one class short of this.
+.dialog-frame.keys-list .keys-list__body {
+  .keys-key.button.small.subtle,
+  .keys-cap.button.small.subtle {
+    border-color: var(
+      --dress-line-edge,
+      color-mix(in srgb, $edge-tint 30%, transparent)
+    );
+    box-shadow: var(
+      --dress-line-relief,
+      inset 0 -2px 0 color-mix(in srgb, $edge-tint 16%, transparent)
+    );
+  }
+
+  // Works with another key held: its edge is lit and it is not. Its ink
+  // stays the button's: the theme picked it for this very material.
+  .keys-key.button.small.subtle.is-joined {
+    border-color: color-mix(in srgb, $secondary-default 80%, transparent);
+  }
+}
+
+.keys-key.button.small {
+  display: flex;
+  min-width: 0;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  margin: 0 2px;
+  padding: 0 2px;
+  overflow: hidden;
+  font-size: $text-body;
+  cursor: default;
+  // Lit and put out at once, as a key goes down. Fading, a key going from
+  // its lit ink to its quiet one was the same colour as its face on the way.
+  transition: none;
+
+  &.is-word {
+    font-size: $text-micro;
+    font-weight: $weight-medium;
+  }
+
+  &.is-idle {
+    opacity: 0.44;
+  }
+
+  &.is-lit,
+  &.is-joined {
+    cursor: pointer;
+  }
+
+  &.is-hot {
+    outline: 2px solid $secondary-light;
+  }
+}
+
+.keys-mouse {
+  display: grid;
+  place-items: center;
+  @include deck-well;
+}
+
+.keys-mouse__body {
+  position: relative;
+  width: 86%;
+  max-width: 6rem;
+
+  svg {
+    display: block;
+    width: 100%;
+    max-height: 11rem;
+  }
+}
+
+.keys-mouse__shell,
+.keys-mouse__part {
+  fill: $surface-control;
+  stroke: color-mix(in srgb, $edge-tint 26%, transparent);
+  stroke-width: 1.4;
+}
+
+.keys-mouse__part {
+  &.is-joined {
+    stroke: $secondary-default;
+    stroke-width: 2;
+  }
+
+  &.is-lit,
+  &.is-hot {
+    fill: color-mix(in srgb, $secondary-default 45%, transparent);
+    stroke: $secondary-light;
+    stroke-width: 2;
+  }
+
+  &.keys-mouse__drag {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+// What is pressed, over the drawing: the left button, the wheel, the body.
+.keys-mouse__press {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+
+  &.is-click {
+    inset: 4% 50% 58% 6%;
+  }
+
+  &.is-wheel {
+    inset: 14% 40% 64% 41%;
+  }
+
+  &.is-drag {
+    inset: 46% 12% 10%;
+  }
+}
+
+.keys-cap.button.small {
+  display: inline-flex;
+  height: 1.55rem;
+  min-width: 1.65rem;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin: 0;
+  padding: 0 0.42rem;
+  font-family: inherit;
+  font-size: $text-small;
+  pointer-events: none;
+}
+
+.keys-cap__mouse {
+  width: 11px;
+  height: 14px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.5;
+}

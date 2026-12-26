@@ -42,6 +42,7 @@ import ForumNewsMenuItems from '../forum/ForumNewsMenuItems';
 import { useForumNewsHidden } from '../forum/forumNewsPref';
 import { requestHelpGuide } from '../help/helpGuideRequests';
 import helpMenuActions, { type IHelpHandlers } from '../help/helpMenuActions';
+import { requestKeysList } from '../keys/keysListKeys';
 import PlayerIcon from '../player/PlayerIcon';
 import { setWindowMode } from '../player/windowModeStore';
 import LanguagePicker from './LanguagePicker';
@@ -488,7 +489,7 @@ const ActionsMenu = ({
               {isToolsShed && help && (
                 <>
                   <hr className="actions-menu__rule" />
-                  {helpMenuActions(t, help, requestHelpGuide)
+                  {helpMenuActions(t, help, requestHelpGuide, requestKeysList)
                     .filter(
                       (action) =>
                         action.id !== 'fixAudio' && action.id !== 'support',

@@ -643,6 +643,7 @@ const AppContent = () => {
         }}
         help={helpHandlers}
         isForumOpen={activeWorkspaceTab === 'forum'}
+        showsGraph={showsGraph}
         isWindowFilled={fullScreen.isWindowFilled}
         isAppFullScreen={isAppFullScreen}
         onLeaveFullScreen={fullScreen.leaveFullScreen}

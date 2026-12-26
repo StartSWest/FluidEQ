@@ -5,6 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import type { KeyboardEvent } from 'react';
+import shortcutLetter from '../../utils/shortcutLetter';
 import { placeAcross, placeBeside } from '../../widgets/menuLines';
 import type { TPresetBrowse } from './usePresetBrowse';
 
@@ -16,11 +17,11 @@ import type { TPresetBrowse } from './usePresetBrowse';
 export const isStarKey = (
   event: Pick<
     KeyboardEvent,
-    'key' | 'ctrlKey' | 'metaKey' | 'altKey' | 'shiftKey'
+    'key' | 'code' | 'ctrlKey' | 'metaKey' | 'altKey' | 'shiftKey'
   >,
   onMac: boolean,
 ): boolean =>
-  event.key.toLowerCase() === 'd' &&
+  shortcutLetter(event) === 'd' &&
   (onMac ? event.metaKey && !event.ctrlKey : event.ctrlKey && !event.metaKey) &&
   !event.altKey &&
   !event.shiftKey;

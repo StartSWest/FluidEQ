@@ -29,6 +29,7 @@ import {
 } from '../../../common/library/tagFields';
 import Spinner from '../../icons/Spinner';
 import { useTranslation } from '../../utils/I18nContext';
+import shortcutLetter from '../../utils/shortcutLetter';
 import { useLibraryTracks } from '../useLibraryTracks';
 import LibraryTagSongForm from './LibraryTagSongForm';
 import { useTagEditor } from './TagEditorContext';
@@ -112,7 +113,7 @@ const LibraryTagSongPanel = () => {
       walkTo(index + (event.key === 'ArrowUp' ? -1 : 1));
     } else if (
       (event.ctrlKey || event.metaKey) &&
-      event.key.toLowerCase() === 's'
+      shortcutLetter(event) === 's'
     ) {
       event.preventDefault();
       save();

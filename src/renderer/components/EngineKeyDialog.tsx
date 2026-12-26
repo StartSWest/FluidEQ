@@ -16,6 +16,7 @@ import {
 } from '../../common/engineKey';
 import MenuIcon from '../icons/MenuIcon';
 import { useTranslation } from '../utils/I18nContext';
+import engineKeyBridge from '../utils/engineKeyBridge';
 import { reportError } from '../utils/logger';
 import runsOnMac from '../utils/platform';
 import useModalKeys from '../utils/useModalKeys';
@@ -23,14 +24,6 @@ import CompactFrame from './CompactFrame';
 import '../styles/Button.scss';
 import '../styles/RestartAudioDialog.scss';
 import '../styles/EngineKeyDialog.scss';
-
-interface IEngineKeyBridge {
-  readEngineKey?: () => Promise<unknown>;
-  setEngineKey?: (accelerator: string) => Promise<unknown>;
-}
-
-const bridgeOf = () =>
-  window.electron?.ipcRenderer as IEngineKeyBridge | undefined;
 
 const isAnswer = (value: unknown): value is TEngineKeyAnswer =>
   typeof value === 'object' &&
@@ -65,7 +58,7 @@ const EngineKeyDialog = ({ onClose }: { onClose: () => void }) => {
     engineKeyNames(accelerator, isMac).join(' + ');
 
   useEffect(() => {
-    bridgeOf()
+    engineKeyBridge()
       ?.readEngineKey?.()
       .then((held) => {
         if (typeof held === 'string') {
@@ -94,7 +87,7 @@ const EngineKeyDialog = ({ onClose }: { onClose: () => void }) => {
   };
 
   const apply = async (accelerator: string) => {
-    const bridge = bridgeOf();
+    const bridge = engineKeyBridge();
     if (busy || !bridge?.setEngineKey) {
       return;
     }

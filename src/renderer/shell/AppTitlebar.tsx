@@ -66,6 +66,8 @@ export interface IAppTitlebarProps {
   help: IHelpHandlers;
   /** Whether the forum is the page on screen, for Help's entry to it. */
   isForumOpen: boolean;
+  /** Whether the open page draws the graph, whose keys it then answers. */
+  showsGraph: boolean;
   /** Maximised or full screen: as large as the window goes. */
   isWindowFilled: boolean;
   isAppFullScreen: boolean;
@@ -85,6 +87,7 @@ const AppTitlebar = ({
   actions,
   help,
   isForumOpen,
+  showsGraph,
   isWindowFilled,
   isAppFullScreen,
   onLeaveFullScreen,
@@ -281,6 +284,8 @@ const AppTitlebar = ({
             onSupport={help.onSupport}
             onAbout={help.onAbout}
             forumOpen={isForumOpen}
+            tab={tabs.activeTab}
+            showsGraph={showsGraph}
           />
           {/* The graph's full-screen keys, after Help, while the graph has
               the screen (`titlebarViewSlot`). */}

@@ -7,6 +7,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
 import StudioPictureCopyButton from '../../../renderer/studio/StudioPictureCopyButton';
 import useStudioPictureMenu from '../../../renderer/studio/useStudioPictureMenu';
+import { pressesOf } from '../../utils/letterPresses';
 
 const mockCopy = jest.fn<Promise<void>, [unknown]>();
 jest.mock('../../../renderer/studio/pictureClipboard', () => ({
@@ -112,6 +113,22 @@ describe('the viewer’s Copy', () => {
     expect(pressed).toBe(false);
     expect(mockCopy).toHaveBeenCalledWith(SOURCE);
     await act(async () => undefined);
+  });
+
+  it('copies with the C of every keyboard, and with no other key of it', async () => {
+    render(<StudioPictureCopyButton source={SOURCE} />);
+    await pressesOf('c').reduce(async (done, { layout, key, code, isIt }) => {
+      await done;
+      mockCopy.mockClear();
+      // The copy before has ended: one at a time.
+      await act(async () => {
+        fireEvent.keyDown(document, { key, code, ctrlKey: true });
+      });
+      expect([layout, mockCopy.mock.calls.length]).toEqual([
+        layout,
+        isIt ? 1 : 0,
+      ]);
+    }, Promise.resolve());
   });
 });
 

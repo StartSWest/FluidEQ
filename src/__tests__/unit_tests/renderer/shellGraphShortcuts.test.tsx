@@ -21,6 +21,7 @@ import {
   WORKSPACE_TABS,
   type TWorkspaceTab,
 } from '../../../renderer/workspaceTabs';
+import { pressesOf } from '../../utils/letterPresses';
 
 jest.mock('../../../renderer/utils/graphStyle', () => ({
   getGraphView: () => 'normal',
@@ -106,9 +107,10 @@ it.each(['karaoke', 'library', 'community'] as const)(
   },
 );
 
-const shortcut = (key: string, target: EventTarget = window) => {
+const shortcut = (key: string, target: EventTarget = window, code = '') => {
   const event = new KeyboardEvent('keydown', {
     key,
+    code,
     ctrlKey: true,
     bubbles: true,
     cancelable: true,
@@ -186,4 +188,24 @@ it('does not steal the compact player shortcuts from the page behind it', async 
   } finally {
     amp.remove();
   }
+});
+
+it('hears its letters on a keyboard of another alphabet, and once on a Latin one', async () => {
+  const { rerender } = render(<Shell page="karaoke" showsGraph={false} />);
+  await act(async () => Promise.resolve());
+  ['s', 'f', 'w'].forEach((letter) =>
+    pressesOf(letter).forEach(({ key, code, isIt, layout }) => {
+      expect([
+        layout,
+        letter,
+        shortcut(key, window, code).defaultPrevented,
+      ]).toEqual([layout, letter, isIt]);
+    }),
+  );
+  rerender(<Shell page="karaoke" showsGraph />);
+  const presses = pressesOf('f');
+  presses.forEach(({ key, code }) => shortcut(key, window, code));
+  expect(toggleGraphFullScreen).toHaveBeenCalledTimes(
+    presses.filter(({ isIt }) => isIt).length,
+  );
 });

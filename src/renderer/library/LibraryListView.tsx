@@ -35,6 +35,7 @@ import type {
   TLibrarySortDirection,
 } from '../../common/library/types';
 import { useTranslation } from '../utils/I18nContext';
+import shortcutLetter from '../utils/shortcutLetter';
 import { isInsideAnchoredMenu } from '../widgets/AnchoredMenu';
 import MenuIcon from '../icons/MenuIcon';
 import LibraryListGroupRow, {
@@ -554,7 +555,7 @@ const LibraryListView = ({
       }
       // Ctrl+I, as Get Info was, and Ctrl+Shift+I to fix: the lit rows when
       // this one is among them, otherwise this one.
-      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'i') {
+      if ((event.ctrlKey || event.metaKey) && shortcutLetter(event) === 'i') {
         const subject =
           selectedIds.has(track.id) && selectedIds.size > 1
             ? Array.from(selectedIds)

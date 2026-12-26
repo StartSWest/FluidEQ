@@ -190,6 +190,7 @@ import '../styles/MultiSelect.scss';
 import '../styles/GraphTheme.scss';
 import '../styles/EqChannels.scss';
 import useLayerWake from '../eq/useLayerWake';
+import shortcutLetter from '../utils/shortcutLetter';
 
 /** A graph with no handles on it, the same list from one render to the next. */
 const NO_POINTS: IEditableChartPoint[] = [];
@@ -1273,7 +1274,7 @@ const FrequencyResponseChart = ({
       // The modified trio. Alt held is somebody reaching for a menu, and a
       // repeat is a key being leant on — neither should toggle a mode twice.
       if ((event.ctrlKey || event.metaKey) && !event.altKey && !event.repeat) {
-        const key = event.key.toLowerCase();
+        const key = shortcutLetter(event);
         // Ctrl+A takes every band, so the whole tuning can be moved, retyped or
         // deleted in one gesture — the marquee already does this for a region
         // and there was no way to ask for all of it.

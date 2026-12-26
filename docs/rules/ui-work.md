@@ -154,6 +154,14 @@ placement or taste. Therefore:
   order the sheets load in, next to the sheets whose rules it answers: one
   reached only through a page arrives last and wins every tie it should
   lose, and `stylesheetCascade.test.ts` fails for a sheet not listed.
+- **A shortcut is said in one table, `renderer/keys/keyTable.ts`.** A new key,
+  a changed one or one taken away changes its row there in the same commit, in
+  every language, and whatever names a key beside a control reads it from that
+  table. The keys were answered in almost sixty files and most said nowhere
+  on screen, so writing the list meant reading them all, and one of the keys it
+  was asked to hold (Delete on a band) turned out to do nothing.
+  `keyTable.test.ts` fails for a letter answered and not listed, for one
+  listed and not answered, and for a file that starts reading Ctrl.
 - **A dialog says its size through `dialog.size`, never in pixels of its
   own.** The mixin keeps the size in rem (`in-type`, `_dialog.scss`); the
   small frame and the notices ask the same function. On a screen the app is

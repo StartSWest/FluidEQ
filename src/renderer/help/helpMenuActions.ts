@@ -23,6 +23,7 @@ export interface IHelpAction {
   /** Fixing audio is the actions menu's own row too, so it knows to skip it. */
   id:
     | 'guide'
+    | 'keys'
     | 'whatsNew'
     | 'releaseNotes'
     | 'appNews'
@@ -59,8 +60,11 @@ const helpMenuActions = (
     onAbout,
   }: IHelpHandlers,
   onGuide: () => void,
+  onKeys: () => void,
 ): IHelpAction[] => [
   { id: 'guide', label: t('help.title'), run: onGuide, icon: 'guide' },
+  // Under the guide, for whoever does not know the key that opens it.
+  { id: 'keys', label: t('keys.title'), run: onKeys, icon: 'keyboard' },
   { id: 'whatsNew', label: t('app.menu.whatsNew'), run: onTour, icon: 'gift' },
   // Under What's New, which shows a version's highlights: these are every
   // change of every version (Ivan, 2026-11-04: "a link to release notes in

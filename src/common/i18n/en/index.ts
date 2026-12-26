@@ -73,6 +73,7 @@ import tour27 from './tour27';
 import tour31 from './tour31';
 import help from './help';
 import helpDetails from './helpDetails';
+import keys from './keys';
 import about from './about';
 import account from './account';
 import forum from './forum';
@@ -159,6 +160,7 @@ const en = {
   ...tour31,
   ...help,
   ...helpDetails,
+  ...keys,
   ...about,
   ...account,
   ...forum,

@@ -4,7 +4,7 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { isMemberLookId } from 'common/memberScenes';
 import { useLastShown } from '../audio/lastShown';
 import { useLiveAudioCapture } from '../audio/LiveAudioContext';
@@ -36,6 +36,7 @@ import PlayerReadouts from './PlayerReadouts';
 import PlayerSource from './PlayerSource';
 import type { TPlayerPage } from './PlayerMarkMenu';
 import usePlayerGrid from './playerGrid';
+import useGridKey from './useGridKey';
 import { useLibraryDeck } from './libraryDeck';
 import usePlayerTrace from './playerTrace';
 import { usePlaylistDeck } from './playlistDeck';
@@ -134,23 +135,7 @@ const PlayerHero = ({
   const grid = usePlayerGrid(look.style, drawn);
   const { paper } = grid;
 
-  // Ctrl+G turns the grid on and off, as on the graph.
-  const toggleGrid = useEffectEvent(grid.toggle);
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (
-        (event.ctrlKey || event.metaKey) &&
-        !event.altKey &&
-        !event.repeat &&
-        event.key.toLowerCase() === 'g'
-      ) {
-        event.preventDefault();
-        toggleGrid();
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, []);
+  useGridKey(grid.toggle);
 
   const isDrawn = drawn !== 'none';
   useEffect(() => {

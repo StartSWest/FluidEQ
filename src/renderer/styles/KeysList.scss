@@ -1,0 +1,391 @@
+/* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
+
+@use 'color' as *;
+@use 'constant' as *;
+@use 'dialog' as dialog;
+@use 'theme' as *;
+@use 'keysBoard';
+
+// The list of every key (`renderer/keys`): a native `<dialog>` in the dialog
+// frame's parts, as the guide is. The rail holds the search and the places;
+// beside it stands the keyboard, over the list, which alone scrolls.
+.dialog-frame.keys-list {
+  position: fixed;
+  inset: 0;
+  width: min(74rem, calc(100vw - #{dialog.$edge} * 2));
+  max-width: none;
+  height: min(48rem, calc(100vh - #{dialog.$edge} * 2));
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  color: $text-primary;
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
+  -webkit-app-region: no-drag;
+
+  &::backdrop {
+    background: dialog.$scrim;
+  }
+
+  // `:not([open])` outranks the frame's own `display: grid`, which would show
+  // the element before `showModal` runs.
+  &:not([open]) {
+    display: none;
+  }
+}
+
+.dialog-frame__rail.keys-list__rail {
+  gap: 14px;
+  overflow: hidden;
+}
+
+.keys-list__search {
+  position: relative;
+  min-width: 0;
+  flex: 0 0 auto;
+
+  > svg {
+    position: absolute;
+    top: 50%;
+    left: 10px;
+    width: 14px;
+    height: 14px;
+    margin-top: -7px;
+    fill: none;
+    stroke: $text-faint;
+    stroke-linecap: round;
+    stroke-width: 1.6;
+    pointer-events: none;
+  }
+
+  > input {
+    width: 100%;
+    min-width: 0;
+    height: $control-height-sm;
+    padding: 0 8px 0 32px;
+    font-size: $text-lead;
+  }
+}
+
+.keys-list__places {
+  display: grid;
+  min-height: 0;
+  align-content: start;
+  gap: 2px;
+  margin-right: -10px;
+  padding-right: 6px;
+  overflow-y: auto;
+  @include slim-scrollbar;
+
+  > p {
+    margin: 8px 0 4px 10px;
+    color: $text-faint;
+    font-size: $text-small;
+
+    &:first-child {
+      margin-top: 0;
+    }
+  }
+}
+
+.keys-list__place {
+  display: flex;
+  min-height: $control-height-xs;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 10px;
+  border-radius: $radius-s;
+  font-size: $text-lead;
+  text-align: start;
+  cursor: pointer;
+  @include button-plain;
+
+  > span {
+    color: $text-faint;
+    font-size: $text-small;
+  }
+
+  &.is-chosen {
+    @include button-face-plain-on;
+  }
+}
+
+// The column said, not left to its content: the line under the keyboard is as
+// wide as its two sentences, and in Russian it widened the whole body past
+// the dialog's edge.
+.dialog-frame__body.keys-list__body {
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+// The top clears the close button in the corner.
+.keys-list__deck {
+  padding: 46px 26px 12px;
+  border-bottom: dialog.$seam;
+}
+
+// Two lines of one height always, whatever it says: the list under it never
+// moves.
+@mixin two-lines {
+  display: -webkit-box;
+  min-width: 0;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-height: 1.25;
+  overflow: hidden;
+}
+
+.keys-readout {
+  display: flex;
+  height: 2.6rem;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+  padding: 0 4px;
+  color: $text-muted;
+  font-size: $text-lead;
+
+  strong {
+    color: $text-primary;
+    font-weight: $weight-semibold;
+    @include two-lines;
+  }
+}
+
+.keys-readout__hint {
+  max-width: 50%;
+  margin-left: auto;
+  color: $text-faint;
+  font-size: $text-body;
+  text-align: end;
+  @include two-lines;
+}
+
+.keys-list__rows {
+  min-height: 0;
+  padding: 4px 26px 22px;
+  overflow-y: auto;
+  @include slim-scrollbar;
+}
+
+.keys-place {
+  padding-top: 16px;
+}
+
+.keys-place__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  margin: 0 0 4px;
+  color: $text-primary;
+  font-size: $text-title;
+  font-weight: $weight-bold;
+  line-height: 1.3;
+
+  small {
+    color: $text-accent;
+    font-size: $text-body;
+    font-weight: $weight-semibold;
+  }
+}
+
+.keys-place__rows {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  column-gap: 28px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.keys-row {
+  display: flex;
+  min-height: 36px;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 6px;
+  border-bottom: dialog.$seam;
+  color: $text-muted;
+  font-size: $text-lead;
+  line-height: 1.3;
+
+  &.is-told {
+    color: $text-primary;
+    background: color-mix(in srgb, $secondary-default 13%, transparent);
+  }
+
+  // Another key's, while Ctrl, Shift or Alt is held.
+  &.is-away {
+    opacity: 0.4;
+  }
+}
+
+.keys-row__say {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.keys-row__pick.button.small {
+  height: 1.55rem;
+  min-height: 0;
+  flex: 0 0 auto;
+  padding: 0 10px;
+
+  &.is-waiting {
+    visibility: hidden;
+  }
+}
+
+.keys-combos {
+  display: flex;
+  max-width: 62%;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px 8px;
+}
+
+.keys-combos__or {
+  color: $text-faint;
+  font-size: $text-small;
+}
+
+.keys-combo {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.keys-list__none {
+  padding: 40px 0;
+  color: $text-muted;
+  font-size: $text-lead;
+  text-align: center;
+}
+
+// With the rail still beside it, the keyboard takes what the mouse can give.
+@media (max-width: $bp-xl) {
+  .keys-board {
+    grid-template-columns: minmax(0, 1fr) 4.6rem;
+    gap: 10px;
+  }
+
+  .keys-key.button.small {
+    margin: 0 1.5px;
+    padding: 0;
+
+    // On a small screen the words are larger and the keys are not.
+    &.is-word {
+      font-size: min(#{$text-micro}, 1vw);
+    }
+  }
+}
+
+// The rail gives its column up sooner than the frame's own does (`$bp-md`):
+// a keyboard needs the width more than a list of places does. It becomes the
+// head, the search beside the title and the places in a row under them.
+@media (max-width: $bp-lg) {
+  .dialog-frame.keys-list {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas:
+      'rail'
+      'body';
+  }
+
+  .dialog-frame__rail.keys-list__rail {
+    display: grid;
+    max-height: none;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 10px 16px;
+    padding: 14px 52px 10px 16px;
+    border-right: 0;
+    border-bottom: dialog.$seam;
+
+    .dialog-frame__identity {
+      flex-direction: row;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .dialog-frame__tile {
+      width: 34px;
+      height: 34px;
+
+      > svg {
+        width: 18px;
+        height: 18px;
+      }
+    }
+
+    .dialog-frame__eyebrow {
+      display: none;
+    }
+  }
+
+  .keys-list__places {
+    display: flex;
+    grid-column: 1 / -1;
+    flex-wrap: wrap;
+    margin: 0 -36px 0 0;
+    padding: 0;
+
+    > p {
+      display: none;
+    }
+  }
+
+  .keys-list__place {
+    min-height: $control-height-2xs;
+    padding: 3px 9px;
+    font-size: $text-body;
+
+    > span {
+      display: none;
+    }
+  }
+
+  .keys-list__deck {
+    padding: 12px 16px 6px;
+  }
+
+  .keys-board__keys {
+    grid-auto-rows: clamp(1.3rem, 3.6vh, 1.8rem);
+    padding: 8px 5px;
+  }
+
+  .keys-key.button.small {
+    font-size: $text-small;
+
+    &.is-word {
+      font-size: $text-eyebrow;
+    }
+  }
+
+  .keys-readout__hint {
+    display: none;
+  }
+
+  .keys-list__rows {
+    padding: 0 16px 16px;
+  }
+
+  .keys-place__rows {
+    column-gap: 18px;
+  }
+}
+
+// A window this narrow is one drawn at twice its size: the keys would be too
+// small to read, and the list says the same.
+@media (max-width: $bp-sm) {
+  .keys-list__deck {
+    display: none;
+  }
+}

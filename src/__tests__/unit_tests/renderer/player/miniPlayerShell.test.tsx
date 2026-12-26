@@ -15,18 +15,22 @@ import '@testing-library/jest-dom';
 import { fireEvent, render, renderHook, screen } from '@testing-library/react';
 import { act, useLayoutEffect } from 'react';
 import MiniPlayer from 'renderer/player/MiniPlayer';
+import useGridKey from 'renderer/player/useGridKey';
 import {
   setSceneTintMode,
   useWindowTintMode,
 } from 'renderer/utils/sceneTintStore';
+import { pressesOf } from '../../../utils/letterPresses';
 
 /** What the amp found on the document's root when it first measured itself. */
 const mockMeasured: (string | undefined)[] = [];
+const mockGrid = jest.fn();
 
 const MockAmp = () => {
   useLayoutEffect(() => {
     mockMeasured.push(document.documentElement.dataset.amp);
   }, []);
+  useGridKey(mockGrid);
   return <button type="button">inside the amp</button>;
 };
 
@@ -37,6 +41,7 @@ jest.mock('renderer/player/PlayerAmp', () => ({
 
 afterEach(() => {
   mockMeasured.length = 0;
+  mockGrid.mockClear();
 });
 
 describe('the player window', () => {
@@ -82,5 +87,31 @@ describe('the player window', () => {
     expect(heard).toEqual(['Escape', 'Tab']);
     unmount();
     window.removeEventListener('keydown', listen);
+  });
+
+  // Its host stops every other key on the way up, and the grid's listener
+  // was up there: Ctrl+G worked until any of the player's controls had been
+  // pressed, and from then on did nothing.
+  it('turns its grid with Ctrl+G, with the keyboard on one of its controls too', () => {
+    render(<MiniPlayer onOpenPage={() => undefined} hasContributed={false} />);
+    fireEvent.keyDown(document.body, { key: 'g', ctrlKey: true });
+    expect(mockGrid).toHaveBeenCalledTimes(1);
+    fireEvent.keyDown(screen.getByRole('button', { name: 'inside the amp' }), {
+      key: 'g',
+      ctrlKey: true,
+    });
+    expect(mockGrid).toHaveBeenCalledTimes(2);
+  });
+
+  it('turns it on a keyboard of another alphabet, and once on a Latin one', () => {
+    render(<MiniPlayer onOpenPage={() => undefined} hasContributed={false} />);
+    pressesOf('g').forEach(({ layout, key, code, isIt }) => {
+      mockGrid.mockClear();
+      fireEvent.keyDown(document.body, { key, code, ctrlKey: true });
+      expect([layout, mockGrid.mock.calls.length]).toEqual([
+        layout,
+        isIt ? 1 : 0,
+      ]);
+    });
   });
 });

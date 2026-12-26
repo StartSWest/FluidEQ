@@ -17,6 +17,7 @@ import {
   searchPresets,
   searchablePresets,
 } from 'renderer/shell/wavePreset/presetSearch';
+import { pressesOf } from '../../utils/letterPresses';
 
 /* What the titlebar plate's search reaches and how it files what it finds. */
 
@@ -90,6 +91,7 @@ it('leaves the Room copies out under Equalizer APO, which plays no room', () => 
 it('stars on Ctrl+D, and on Cmd+D on a Mac', () => {
   const key = {
     key: 'd',
+    code: 'KeyD',
     ctrlKey: false,
     metaKey: false,
     altKey: false,
@@ -103,4 +105,11 @@ it('stars on Ctrl+D, and on Cmd+D on a Mac', () => {
     isStarKey({ ...key, key: 'D', ctrlKey: true, shiftKey: true }, false),
   ).toBe(false);
   expect(isStarKey(key, false)).toBe(false);
+  // On every keyboard, once.
+  pressesOf('d').forEach(({ layout, isIt, ...typed }) => {
+    expect([
+      layout,
+      isStarKey({ ...key, ...typed, ctrlKey: true }, false),
+    ]).toEqual([layout, isIt]);
+  });
 });

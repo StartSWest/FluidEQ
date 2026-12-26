@@ -121,6 +121,8 @@ const renderHelp = () =>
       onSupport={jest.fn()}
       onAbout={jest.fn()}
       forumOpen={false}
+      tab="eq"
+      showsGraph
     />,
   );
 

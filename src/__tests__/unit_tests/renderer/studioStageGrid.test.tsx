@@ -27,6 +27,7 @@ import {
   studioSpectrumRect,
 } from '../../../renderer/studio/studioWave';
 import { COMPACT_PLAYER_COVERED_SHARE } from '../../../common/stageShapes';
+import { pressesOf } from '../../utils/letterPresses';
 
 jest.mock('../../../renderer/audio/LiveAudioContext', () => ({
   useLiveAudioCapture: jest.fn(),
@@ -199,4 +200,27 @@ it('remembers the grid button on the stage', () => {
   // POSITIVE CONTROL: full screen beside it is asked for by its own press.
   fireEvent.click(screen.getByRole('button', { name: 'studio.size.full' }));
   expect(onFullscreen).toHaveBeenCalledTimes(1);
+});
+
+it('turns the grid with Ctrl+G on every keyboard, by one key of it', () => {
+  window.localStorage.removeItem('fluideq.studioGrid');
+  render(
+    <StudioStageControls
+      isFullscreen={false}
+      onFullscreen={jest.fn()}
+      preview="stage"
+      onPreview={jest.fn()}
+      hasPlayerParts={false}
+      onPlayerParts={jest.fn()}
+    />,
+  );
+  const isShown = () =>
+    screen
+      .getByRole('button', { name: 'studio.grid.label' })
+      .getAttribute('aria-pressed') === 'true';
+  pressesOf('g').forEach(({ layout, key, code, isIt }) => {
+    const before = isShown();
+    fireEvent.keyDown(document.body, { key, code, ctrlKey: true });
+    expect([layout, isShown() !== before]).toEqual([layout, isIt]);
+  });
 });

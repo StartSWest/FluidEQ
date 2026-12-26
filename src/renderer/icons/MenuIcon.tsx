@@ -61,6 +61,9 @@ const PATHS: Record<string, string> = {
     'M17.44 4.44L15.29 6.59l2.12 2.12 2.15-2.15A4.5 4.5 0 0 1 13.66 12.61L7.13 19.13A1.6 1.6 0 0 1 4.87 16.87L11.4 10.35A4.5 4.5 0 0 1 17.44 4.44z',
   // A chip with its pins: what the computer is spending on the app.
   chip: 'M8 7h8a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zM10 4v3M14 4v3M10 17v3M14 17v3M4 10h3M4 14h3M17 10h3M17 14h3',
+  // A keyboard, its keys as dots over the space bar: the list of keys.
+  keyboard:
+    'M4.9 6h14.2a2.4 2.4 0 0 1 2.4 2.4v7.2a2.4 2.4 0 0 1-2.4 2.4H4.9a2.4 2.4 0 0 1-2.4-2.4V8.4A2.4 2.4 0 0 1 4.9 6zM6 9.6h.01M9 9.6h.01M12 9.6h.01M15 9.6h.01M18 9.6h.01M6 12h.01M9 12h.01M12 12h.01M15 12h.01M18 12h.01M8.5 14.8h7',
   // An open book: the user guide. The Help menu drew the circled i on five of
   // its six rows, which left nothing to recognise any of them by.
   guide:

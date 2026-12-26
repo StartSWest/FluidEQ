@@ -31,6 +31,7 @@ import useFullscreenPanes, {
   PANE_MOST,
   readKeptPanes,
 } from '../../../renderer/studio/useFullscreenPanes';
+import { pressesOf } from '../../utils/letterPresses';
 
 jest.mock('../../../renderer/utils/I18nContext', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
@@ -85,6 +86,21 @@ describe('the panes in full screen', () => {
     press('k');
     press('j', { shiftKey: true });
     expect(result.current).toMatchObject({ pane: false, chat: false });
+  });
+
+  it.each([
+    ['j', 'pane'],
+    ['l', 'chat'],
+  ] as const)('hear Ctrl+%s on every keyboard, once', (letter, which) => {
+    const { result } = renderHook(() => useFullscreenPanes(true));
+    pressesOf(letter).forEach(({ layout, key, code, isIt }) => {
+      const before = result.current[which];
+      press(key, { code });
+      expect([layout, result.current[which] !== before]).toEqual([
+        layout,
+        isIt,
+      ]);
+    });
   });
 
   // Ivan, 2026-11-25: "the side pane opens and makes things glitch". The

@@ -109,6 +109,8 @@ const showMenu = (forumOpen = false) => {
         onForum={onForum}
         onSupport={onSupport}
         forumOpen={forumOpen}
+        tab="eq"
+        showsGraph
       />
     </I18nProvider>,
   );

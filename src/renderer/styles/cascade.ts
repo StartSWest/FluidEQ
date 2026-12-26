@@ -285,6 +285,8 @@ import './WhatsNew.scss';
 import './AppNews.scss';
 import './FeatureTour.scss';
 import './HelpGuide.scss';
+// The list of keys, opened from the same menu in the same kind of dialog.
+import './KeysList.scss';
 import './PlayerIcon.scss';
 import './ToneKnob.scss';
 // Tilt's two directions beside its dial, on the EQ page and in the amp.

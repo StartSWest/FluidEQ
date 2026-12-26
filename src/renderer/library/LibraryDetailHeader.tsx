@@ -16,6 +16,7 @@ import { MAX_PLAYLIST_NAME_LENGTH } from '../../common/library/playlists';
 import { useTranslation } from '../utils/I18nContext';
 import MenuIcon from '../icons/MenuIcon';
 import libraryFilterHistory from '../utils/libraryFilterHistory';
+import shortcutLetter from '../utils/shortcutLetter';
 import { isInsideAnchoredMenu } from '../widgets/AnchoredMenu';
 import TextInput from '../widgets/TextInput';
 import CompactFrame from '../components/CompactFrame';
@@ -154,7 +155,7 @@ const LibraryDetailHeader = ({
       if (
         event.defaultPrevented ||
         !(event.ctrlKey || event.metaKey) ||
-        event.key.toLowerCase() !== 'i' ||
+        shortcutLetter(event) !== 'i' ||
         tagEditor.view !== undefined ||
         target?.closest('input, textarea, [contenteditable="true"]')
       ) {

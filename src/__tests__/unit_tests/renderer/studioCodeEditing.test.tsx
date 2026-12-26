@@ -36,6 +36,7 @@ import {
   undo,
 } from '../../../renderer/studio/codeHistory';
 import { resetStudioStore } from '../../../renderer/studio/studioStore';
+import { pressesOf } from '../../utils/letterPresses';
 
 jest.mock('../../../renderer/utils/I18nContext', () => ({
   useTranslation: () => ({
@@ -217,6 +218,27 @@ describe('a draft that fails its check', () => {
   });
 });
 
+describe('Ctrl+S', () => {
+  it('saves the draft on every keyboard, by one key of it', async () => {
+    await show();
+    await type(AFTER);
+    // Refused, so that the draft stays and each press has it to save.
+    writeStudioCode.mockResolvedValue('failed');
+    await pressesOf('s').reduce(async (done, { layout, key, code, isIt }) => {
+      await done;
+      writeStudioCode.mockClear();
+      await act(async () => {
+        fireEvent.keyDown(editor(), { key, code, ctrlKey: true });
+      });
+      expect([layout, writeStudioCode.mock.calls.length]).toEqual([
+        layout,
+        isIt ? 1 : 0,
+      ]);
+    }, Promise.resolve());
+    expect(editor()).toHaveValue(AFTER);
+  });
+});
+
 describe('Undo, Redo and Discard', () => {
   it('step back and forward through the draft, from the buttons and the keys', async () => {
     await show();
@@ -229,6 +251,36 @@ describe('Undo, Redo and Discard', () => {
     expect(editor()).toHaveValue(BEFORE);
     fireEvent.keyDown(editor(), { key: 'y', ctrlKey: true });
     expect(editor()).toHaveValue(AFTER);
+    await act(async () => {});
+  });
+
+  // Z and Y change places on a German keyboard, and Z and W on a French one.
+  it('hear their keys on every keyboard, each once', async () => {
+    await show();
+    await type(AFTER);
+    const press = ({ key, code }: { key: string; code: string }) =>
+      fireEvent.keyDown(editor(), { key, code, ctrlKey: true });
+    pressesOf('z').forEach((typed) => {
+      press(typed);
+      // What stands in Z's place may be the Y of Redo: nothing to redo.
+      expect([typed.layout, (editor() as HTMLTextAreaElement).value]).toEqual([
+        typed.layout,
+        typed.isIt ? BEFORE : AFTER,
+      ]);
+      fireEvent.keyDown(editor(), { key: 'y', ctrlKey: true });
+    });
+    expect(editor()).toHaveValue(AFTER);
+    fireEvent.keyDown(editor(), { key: 'z', ctrlKey: true });
+    pressesOf('y').forEach((typed) => {
+      press(typed);
+      expect([typed.layout, (editor() as HTMLTextAreaElement).value]).toEqual([
+        typed.layout,
+        typed.isIt ? AFTER : BEFORE,
+      ]);
+      if (typed.isIt) {
+        fireEvent.keyDown(editor(), { key: 'z', ctrlKey: true });
+      }
+    });
     await act(async () => {});
   });
 
