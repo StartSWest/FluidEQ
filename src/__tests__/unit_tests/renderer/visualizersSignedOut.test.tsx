@@ -85,14 +85,14 @@ it('names each picture on the wall by its kind, and lists every kind', async () 
       ],
     ),
   ).toEqual([
-    [en['lookStore.kind.theme'], en['plus.welcome.look.jadeTemple']],
+    [en['lookStore.kind.theme'], en['plus.welcome.look.cardTable']],
     [en['lookStore.kind.scene'], en['plus.welcome.scene.neonHorizon']],
-    [en['lookStore.kind.rack'], en['plus.welcome.look.walnutValves']],
-    [en['lookStore.part.knob'], en['plus.welcome.look.chronograph']],
-    [en['lookStore.part.slider'], en['plus.welcome.look.jadeHandle']],
-    [en['lookStore.part.graph'], en['plus.welcome.look.sakura']],
-    [en['lookStore.part.wave'], en['plus.welcome.look.aurora']],
-    [en['lookStore.part.meter'], en['plus.welcome.look.studioLed']],
+    [en['lookStore.kind.rack'], en['plus.welcome.look.lapisGold']],
+    [en['lookStore.part.knob'], en['plus.welcome.look.jukebox']],
+    [en['lookStore.part.slider'], en['plus.welcome.look.arcade']],
+    [en['lookStore.part.graph'], en['plus.welcome.look.kintsugi']],
+    [en['lookStore.part.wave'], en['plus.welcome.look.springGarden']],
+    [en['lookStore.part.meter'], en['plus.welcome.look.cathedral']],
   ]);
   const kinds = screen.getByText(en['plus.signedOut.storeKinds'])
     .nextElementSibling as HTMLElement;
