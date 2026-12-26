@@ -2,21 +2,8 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
 import { PLUS_TERMS_VERSION } from '../../../common/plusTerms';
-import {
-  createTrialService,
-  type ITrialService,
-} from '../../../main/account/trialService';
-import {
-  createTrialRecords,
-  type ITrialRecordFile,
-} from '../../../main/account/trialRecord';
-import type { IEncryptedJsonStore } from '../../../main/encryptedJsonStore';
-import {
-  ACCOUNT_ID,
-  CONFIG,
-  NOW,
-  memoryLogger,
-} from '../../utils/plusSubscriptionKit';
+import { ACCOUNT_ID, NOW } from '../../utils/plusSubscriptionKit';
+import { readOffer, trialServiceOver } from '../../utils/trialServiceKit';
 
 // "What kept you from Plus?" (Ivan, 2026-12-16: "this is not working fix it
 // and say thanks and hide this line"): a tap is answered here at once, so the
@@ -53,6 +40,10 @@ const world = (answers: number[] = []) => {
     if (name === 'library_trial_offer') {
       return new Response(JSON.stringify(OFFER), { status: 200 });
     }
+    if (name === 'plus_news_mail') {
+      // A server from before the reminders after the week.
+      return new Response('{}', { status: 404 });
+    }
     const status = queue.shift() ?? 204;
     if (status === 0) {
       throw new TypeError('fetch failed');
@@ -61,73 +52,6 @@ const world = (answers: number[] = []) => {
   }) as typeof fetch;
   return { sent, fetchImpl };
 };
-
-const memoryStore = (): IEncryptedJsonStore<ITrialRecordFile> => {
-  let file: ITrialRecordFile | undefined;
-  return {
-    available: () => true,
-    clear: () => {
-      file = undefined;
-    },
-    read: () => file,
-    write: (value) => {
-      file = value;
-    },
-  };
-};
-
-const service = (fetchImpl: typeof fetch, version = () => '2.7.0') => {
-  const { logger } = memoryLogger();
-  let identity: () => void = () => undefined;
-  const records = createTrialRecords({ store: memoryStore(), logger });
-  const trial: ITrialService = createTrialService({
-    configured: () => true,
-    accountId: () => ACCOUNT_ID,
-    onIdentityChange: (listener) => {
-      identity = listener;
-      return () => undefined;
-    },
-    subscription: {
-      subscribed: () => false,
-      status: () => undefined,
-      expectChange: () => undefined,
-      onChange: () => () => undefined,
-    },
-    ownership: { refreshNow: async () => ({ ok: false, reason: 'offline' }) },
-    auth: async () => ({ config: CONFIG, accessToken: 'access', fetchImpl }),
-    records,
-    version,
-    now: () => NOW,
-    logger,
-  });
-  /**
-   * A sign-in again: the window is told at once, then again once the trial
-   * has been read, and a held answer is sent inside that read.
-   */
-  const signIn = () =>
-    new Promise<void>((resolve) => {
-      let told = 0;
-      const off = trial.onChange(() => {
-        told += 1;
-        if (told === 2) {
-          off();
-          resolve();
-        }
-      });
-      identity();
-    });
-  return { trial, records, signIn };
-};
-
-/** The offer read once: the window's first look at the trial. */
-const readOffer = (trial: ITrialService) =>
-  new Promise<void>((resolve) => {
-    const off = trial.onChange(() => {
-      off();
-      resolve();
-    });
-    trial.state();
-  });
 
 const reports = (sent: ISent[]) =>
   sent
@@ -154,7 +78,7 @@ describe('where the week was started from', () => {
         { status: 200 },
       );
     }) as typeof fetch;
-    const { trial } = service(fetchImpl);
+    const { trial } = trialServiceOver(fetchImpl);
     await trial.start('en', PLUS_TERMS_VERSION, from);
     await trial.start('en', PLUS_TERMS_VERSION);
     expect(bodies).toHaveLength(2);
@@ -166,7 +90,7 @@ describe('where the week was started from', () => {
 describe('the answer to "what kept you from Plus?"', () => {
   it('is answered here at once and goes with this app and version', async () => {
     const { sent, fetchImpl } = world();
-    const { trial, records } = service(fetchImpl);
+    const { trial, records } = trialServiceOver(fetchImpl);
     await readOffer(trial);
     expect(trial.state().ended).toEqual({ endsAt: ENDS_AT, answered: false });
 
@@ -180,7 +104,7 @@ describe('the answer to "what kept you from Plus?"', () => {
 
   it('is never asked twice: a second tap sends nothing', async () => {
     const { sent, fetchImpl } = world();
-    const { trial } = service(fetchImpl);
+    const { trial } = trialServiceOver(fetchImpl);
     await readOffer(trial);
     await trial.reportExit('price');
     expect(await trial.reportExit('other')).toBe(true);
@@ -189,7 +113,7 @@ describe('the answer to "what kept you from Plus?"', () => {
 
   it('a refusal for good is not sent again; the window stays thanked', async () => {
     const { sent, fetchImpl } = world([400]);
-    const { trial, records, signIn } = service(fetchImpl);
+    const { trial, records, signIn } = trialServiceOver(fetchImpl);
     await readOffer(trial);
     await trial.reportExit('price');
     expect(records.memory(ACCOUNT_ID).exitPending).toBeUndefined();
@@ -200,7 +124,7 @@ describe('the answer to "what kept you from Plus?"', () => {
 
   it('an answer that did not arrive goes again on the next read of the trial', async () => {
     const { sent, fetchImpl } = world([0, 503]);
-    const { trial, records, signIn } = service(fetchImpl);
+    const { trial, records, signIn } = trialServiceOver(fetchImpl);
     await readOffer(trial);
     await trial.reportExit('no-time');
     expect(records.memory(ACCOUNT_ID).exitPending).toBe('no-time');
@@ -218,7 +142,7 @@ describe('the answer to "what kept you from Plus?"', () => {
 
   it('a lapsed sign-in (401) keeps the answer for the next read', async () => {
     const { sent, fetchImpl } = world([401]);
-    const { trial, records, signIn } = service(fetchImpl);
+    const { trial, records, signIn } = trialServiceOver(fetchImpl);
     await readOffer(trial);
     await trial.reportExit('payment');
     expect(records.memory(ACCOUNT_ID).exitPending).toBe('payment');
@@ -229,7 +153,7 @@ describe('the answer to "what kept you from Plus?"', () => {
 
   it('a server before 0167 (no app or version) is asked again without them', async () => {
     const { sent, fetchImpl } = world([404, 204]);
-    const { trial, records } = service(fetchImpl);
+    const { trial, records } = trialServiceOver(fetchImpl);
     await readOffer(trial);
     await trial.reportExit('price');
     expect(reports(sent)).toEqual([
@@ -241,7 +165,9 @@ describe('the answer to "what kept you from Plus?"', () => {
 
   it('a version the server would refuse is not sent; the answer still is', async () => {
     const { sent, fetchImpl } = world();
-    const { trial } = service(fetchImpl, () => '2.7.0 (dev build)');
+    const { trial } = trialServiceOver(fetchImpl, {
+      version: () => '2.7.0 (dev build)',
+    });
     await readOffer(trial);
     await trial.reportExit('other');
     expect(reports(sent)[0]).toEqual({
@@ -254,7 +180,7 @@ describe('the answer to "what kept you from Plus?"', () => {
 
   it('nothing is answered for a word that is not a reason, or with no trial ended', async () => {
     const { sent, fetchImpl } = world();
-    const { trial } = service(fetchImpl);
+    const { trial } = trialServiceOver(fetchImpl);
     expect(await trial.reportExit('price')).toBe(false);
     await readOffer(trial);
     expect(await trial.reportExit('bored')).toBe(false);

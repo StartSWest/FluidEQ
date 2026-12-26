@@ -9,8 +9,13 @@ import {
 } from 'common/plusTrial';
 import Glyph from '../community/Glyph';
 import { useTranslation } from '../utils/I18nContext';
+import { NewsMailBox } from './NewsMailCheck';
 import PlusMark from './PlusMark';
-import { startPlusTrial } from './plusTrialStore';
+import {
+  setPlusNewsMail,
+  startPlusTrial,
+  usePlusTrial,
+} from './plusTrialStore';
 import { plusDate } from './plusWords';
 import { useSaleFrom } from './saleFrom';
 import WeekDial from './WeekDial';
@@ -40,6 +45,15 @@ const endIfStartedNow = (days: number, now: number): string =>
   new Date(now + days * DAY_MS).toISOString();
 
 /**
+ * The box ticked beside the start, kept once the week is theirs: a start that
+ * failed leaves no yes behind. One that does not arrive is no loss either:
+ * they are simply not written to, and the account panel asks the same.
+ */
+const keepMailYes = (locale: string) => {
+  setPlusNewsMail(true, locale, 'week-start').catch(() => false);
+};
+
+/**
  * Starting the week from the sheet: the press, the wait, and either the
  * start or the reason it did not, in the sheet's own words.
  */
@@ -49,6 +63,7 @@ export const useStartTrial = () => {
   const [starting, setStarting] = useState(false);
   const [failure, setFailure] = useState<TranslationKey>();
   const [startedNow, setStartedNow] = useState(false);
+  const [wantsMail, setWantsMail] = useState(false);
   const start = () => {
     setStarting(true);
     setFailure(undefined);
@@ -58,6 +73,9 @@ export const useStartTrial = () => {
         setStarting(false);
         if (result === 'started') {
           setStartedNow(true);
+          if (wantsMail) {
+            keepMailYes(locale);
+          }
         } else {
           setFailure(START_FAILURE[result]);
         }
@@ -65,7 +83,7 @@ export const useStartTrial = () => {
       })
       .catch(() => undefined);
   };
-  return { starting, failure, startedNow, start };
+  return { starting, failure, startedNow, start, wantsMail, setWantsMail };
 };
 
 /**
@@ -77,6 +95,8 @@ export function PlusTrialOffer({
   days,
   starting,
   failure,
+  wantsMail,
+  onWantsMail,
   onStart,
   onPlans,
   onReadTerms,
@@ -84,6 +104,9 @@ export function PlusTrialOffer({
   days: number;
   starting: boolean;
   failure: TranslationKey | undefined;
+  /** "Email me what is new in Plus", asked beside the start. */
+  wantsMail: boolean;
+  onWantsMail: (wants: boolean) => void;
   onStart: () => void;
   onPlans: () => void;
   onReadTerms: () => void;
@@ -91,6 +114,7 @@ export function PlusTrialOffer({
   const { t, locale } = useTranslation();
   // Read once as the offer opens: its date does not move under the reader.
   const [now] = useState(() => Date.now());
+  const mail = usePlusTrial()?.mail;
   const ends = plusDate(endIfStartedNow(days, now), locale);
   return (
     <div className="plus-trial">
@@ -131,6 +155,18 @@ export function PlusTrialOffer({
           </span>
         </li>
       </ul>
+      {mail && !mail.on && (
+        <div className="plus-trial__mail">
+          <NewsMailBox
+            checked={wantsMail}
+            disabled={starting}
+            onChange={onWantsMail}
+          >
+            {t('plusNews.mailPlus')}
+          </NewsMailBox>
+          <p className="gallery-fine">{t('plusNews.mailHint')}</p>
+        </div>
+      )}
       {failure && (
         <p className="gallery-dialog__error" role="alert">
           {t(failure)}

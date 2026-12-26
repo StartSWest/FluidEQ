@@ -29,7 +29,16 @@
  * - **A gentle reminder** (`trialView().reminder`) once, in the last two days.
  * - **A respectful end** (`trialView().ended`): once, with Plus and the
  *   one-tap "what kept you from Plus?".
+ * - **After it, only news** (`trialView().news`, `plusNews.ts`): one card in
+ *   the corner when looks joined Plus since they last had word of it, a
+ *   fortnight apart at the least, and none ever again once they say so.
  */
+
+import {
+  plusNewsSince,
+  type INewsMail,
+  type IPlusNewsMemory,
+} from './plusNews';
 
 /** What `library_trial_offer` says of the account. */
 export type TTrialOfferState =
@@ -125,7 +134,7 @@ export const trialDaysLeft = (endsAt: string, now: number): number => {
 };
 
 /** What this computer remembers of the account's trial (`trialRecord.ts`). */
-export interface ITrialMemory {
+export interface ITrialMemory extends IPlusNewsMemory {
   /** The trial (its end, ISO) whose reminder was put away. */
   reminderDismissed?: string;
   /** The trial (its end, ISO) whose "ended" was put away. */
@@ -180,6 +189,13 @@ export interface ITrialState {
    * should say that your trial ended").
    */
   spent?: TTrialSpent;
+  /**
+   * A reminder of Plus may be shown, of what joined it after `since` (ISO):
+   * the window has the looks, and shows one only when some did.
+   */
+  news?: { since: string };
+  /** The reminders' switch and the account's word on their emails. */
+  mail?: INewsMail;
 }
 
 export interface ITrialFacts {
@@ -192,6 +208,8 @@ export interface ITrialFacts {
   /** The account's Plus is the trial. */
   memberIsTrial: boolean;
   memory: ITrialMemory;
+  /** The server's word on the reminders, once it has said it. */
+  mail?: INewsMail;
   now: number;
 }
 
@@ -216,6 +234,7 @@ export const trialView = (facts: ITrialFacts): ITrialState => {
     signedIn: facts.signedIn,
     offerable: trialOfferable(facts),
     days,
+    ...(facts.signedIn && facts.mail ? { mail: facts.mail } : {}),
   };
   if (facts.signedIn && offer?.state === 'ineligible' && !facts.member) {
     return { ...base, spent: 'had' };
@@ -246,13 +265,18 @@ export const trialView = (facts: ITrialFacts): ITrialState => {
     return base;
   }
   // The notice is said once: not when put away, nor long past.
-  return memory.endedDismissed !== endsAt && now - end < ENDED_SHOWN_FOR_MS
-    ? {
-        ...base,
-        spent: 'ended',
-        ended: { endsAt, answered: memory.exitAnswered === endsAt },
-      }
-    : { ...base, spent: 'ended' };
+  if (memory.endedDismissed !== endsAt && now - end < ENDED_SHOWN_FOR_MS) {
+    return {
+      ...base,
+      spent: 'ended',
+      ended: { endsAt, answered: memory.exitAnswered === endsAt },
+    };
+  }
+  // Only while the server says the reminders are on: one switch for them all.
+  const since = facts.mail?.enabled
+    ? plusNewsSince(endsAt, memory, now)
+    : undefined;
+  return { ...base, spent: 'ended', ...(since ? { news: { since } } : {}) };
 };
 
 /**
@@ -291,11 +315,16 @@ export type TTrialStartResult =
   | 'signed-out'
   | 'failed';
 
-/** What the window may put away: the reminder, or the end. */
-export type TTrialDismissal = 'reminder' | 'ended';
+/**
+ * What the window may put away: the reminder of the week's last days, its
+ * end, a card of what is new in Plus (once it has been on screen), or every
+ * such card for good.
+ */
+const TRIAL_DISMISSALS = ['reminder', 'ended', 'news', 'news-off'] as const;
+export type TTrialDismissal = (typeof TRIAL_DISMISSALS)[number];
 
 export const isTrialDismissal = (value: unknown): value is TTrialDismissal =>
-  value === 'reminder' || value === 'ended';
+  (TRIAL_DISMISSALS as readonly unknown[]).includes(value);
 
 /** The trial's channels between main and the main window (`main/ipc/plusTrial.ts`). */
 export const PLUS_TRIAL_CHANNELS = {
@@ -303,5 +332,6 @@ export const PLUS_TRIAL_CHANNELS = {
   start: 'plus-trial-start',
   dismiss: 'plus-trial-dismiss',
   reportExit: 'plus-trial-report-exit',
+  newsMail: 'plus-trial-news-mail',
   changed: 'plus-trial-changed',
 } as const;

@@ -21,7 +21,9 @@ import { useTranslation } from '../utils/I18nContext';
 import { useNoticeTurn } from '../utils/noticeTurn';
 import { LookPicture, plusSoonText } from './LookParts';
 import useShownPreviews from './lookPictureSide';
+import { markToldThisRun, readTold, toldThisRun, writeTold } from './looksTold';
 import { requestLookPage, useLookStore } from './lookStoreState';
+import PlusNewsNotice, { usePlusNews } from './PlusNewsNotice';
 import { shelfOfKind } from './StoreLooks';
 import '../styles/NewLookNotice.scss';
 
@@ -42,53 +44,6 @@ import '../styles/NewLookNotice.scss';
 
 /** How many of several new looks the notice shows a picture of. */
 const SHOWN_PICTURES = 3;
-
-/** The looks already told, in this window's own storage: losing it only tells them again. */
-const TOLD_KEY = 'fluideq.store.looksTold';
-
-const readTold = (): string[] => {
-  try {
-    const stored: unknown = JSON.parse(
-      window.localStorage.getItem(TOLD_KEY) ?? '[]',
-    );
-    return Array.isArray(stored)
-      ? stored.filter((id): id is string => typeof id === 'string')
-      : [];
-  } catch {
-    return [];
-  }
-};
-
-const writeTold = (told: string[]) => {
-  try {
-    window.localStorage.setItem(TOLD_KEY, JSON.stringify(told));
-  } catch {
-    // Storage refused: it is told again next run, which is all that is lost.
-  }
-};
-
-/**
- * One a run: the next new look waits for the next start. The window's
- * session storage lives exactly as long as the window, so a reload keeps it
- * and a new start begins empty.
- */
-const RUN_KEY = 'fluideq.store.lookToldThisRun';
-
-const toldThisRun = (): boolean => {
-  try {
-    return window.sessionStorage.getItem(RUN_KEY) === '1';
-  } catch {
-    return false;
-  }
-};
-
-const markToldThisRun = () => {
-  try {
-    window.sessionStorage.setItem(RUN_KEY, '1');
-  } catch {
-    // Storage refused: the next new look may speak this run too.
-  }
-};
 
 /** What the notice says under the look's name. */
 function Line({ look }: { look: ILookListing }) {
@@ -119,7 +74,7 @@ function NoticePicture({ look }: { look: ILookListing }) {
   );
 }
 
-export default function NewLookNotice() {
+function NewLooks() {
   const { t, locale } = useTranslation();
   const { known, listing } = useLookStore();
   const [told, setTold] = useState(readTold);
@@ -215,5 +170,18 @@ export default function NewLookNotice() {
         )}
       </CompactFrame>
     </DockedNotice>
+  );
+}
+
+/**
+ * The corner's one word about looks: that some are new in the Store, or, to
+ * somebody whose free week ended, that some joined Plus since. Never both.
+ */
+export default function NewLookNotice() {
+  const news = usePlusNews();
+  return news ? (
+    <PlusNewsNotice looks={news.looks} seen={news.seen} close={news.close} />
+  ) : (
+    <NewLooks />
   );
 }

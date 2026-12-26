@@ -279,6 +279,21 @@ it under the terms of the GNU General Public License version 3 or later.
 // The account that owns every scene, in Plus's place: what is true of it,
 // in the panel's own quiet ink - a step of light, no ticket and no Plus
 // colour, the crown in the accent as the one note of it.
+// Emails of what is new in Plus: one quiet line under the Plus card.
+.account-news-mail {
+  display: grid;
+  gap: 4px;
+  padding: 0 4px;
+  font-size: $text-body;
+}
+
+.account-news-mail__hint {
+  margin: 0;
+  padding-left: 23px;
+  color: $text-muted;
+  font-size: $text-small;
+}
+
 .account-every-scene {
   display: grid;
   grid-template-columns: 40px minmax(0, 1fr) auto;

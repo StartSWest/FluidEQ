@@ -215,6 +215,11 @@ const BUILDERS: Record<string, readonly TBuilt[]> = {
     ['lookStore.plus.joinsIn.{one,few,many,other}', 'lookStore.plus.joinsIn.*'],
     ['lookStore.plus.soonIn.{one,few,many,other}', 'lookStore.plus.soonIn.*'],
   ],
+  // What joined Plus, counted in the language's own plural forms.
+  'src/renderer/store/PlusNewsNotice.tsx': [
+    ['plusNews.{themes,looks}.{one,few,many,other}', 'plusNews.*.*'],
+    ['plusNews.since.{one,few,many,other}', 'plusNews.since.*'],
+  ],
   'src/renderer/plus/GalleryParts.tsx': ['plus.category.*'],
   // The sign-in rail's counts, in each language's own plural forms.
   'src/renderer/account/AccountWelcome.tsx': [

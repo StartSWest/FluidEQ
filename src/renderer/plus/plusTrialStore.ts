@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from 'react';
 import { PLUS_TERMS_VERSION } from 'common/plusTerms';
+import type { TNewsMailPlace } from 'common/plusNews';
 import type { ISaleFrom } from 'common/storeSteps';
 import type {
   ITrialState,
@@ -80,7 +81,7 @@ export const startPlusTrial = (
   bridge()?.startPlusTrial?.(locale, PLUS_TERMS_VERSION, from) ??
   Promise.resolve('failed');
 
-/** Puts away the reminder, or the end. */
+/** Puts away the reminder, the end, or the news of Plus. */
 export const dismissPlusTrial = (what: TTrialDismissal): Promise<void> =>
   bridge()?.dismissPlusTrial?.(what) ?? Promise.resolve();
 
@@ -89,6 +90,14 @@ export const reportPlusTrialExit = (
   reason: TTrialExitReason,
 ): Promise<boolean> =>
   bridge()?.reportPlusTrialExit?.(reason) ?? Promise.resolve(false);
+
+/** Emails of what is new in Plus, yes or no: whether the server kept it. */
+export const setPlusNewsMail = (
+  on: boolean,
+  locale: string,
+  place: TNewsMailPlace,
+): Promise<boolean> =>
+  bridge()?.setPlusNewsMail?.(on, locale, place) ?? Promise.resolve(false);
 
 /**
  * How many of the Scenes page's "Your free week has ended" cards are up, so

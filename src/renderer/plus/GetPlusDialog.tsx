@@ -279,6 +279,8 @@ function GetPlusBody({
           days={trial.days}
           starting={startTrial.starting}
           failure={startTrial.failure}
+          wantsMail={startTrial.wantsMail}
+          onWantsMail={startTrial.setWantsMail}
           onStart={startTrial.start}
           onPlans={() => setPlansAsked(true)}
           onReadTerms={onReadTerms}

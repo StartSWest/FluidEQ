@@ -111,6 +111,17 @@ it under the terms of the GNU General Public License version 3 or later.
   min-width: 0;
 }
 
+// The box for the emails and what they are, under the week's promises.
+.plus-trial__mail {
+  display: grid;
+  gap: 4px;
+
+  .gallery-fine {
+    margin: 0;
+    padding-left: 23px;
+  }
+}
+
 .plus-trial__title {
   margin: 0;
   color: $text-primary;

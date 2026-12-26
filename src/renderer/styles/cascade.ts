@@ -317,6 +317,9 @@ import './EngineUpdateNotice.scss';
 // A new look's notice (its pictures, several looks in one), before the stack
 // that places it.
 import './NewLookNotice.scss';
+// What joined Plus, in the same corner, and the box for its emails.
+import './PlusNewsNotice.scss';
+import './NewsMailCheck.scss';
 // The stack every notice above is drawn in, after the sheets of the notices
 // it places.
 import './NoticeDock.scss';

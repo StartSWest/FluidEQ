@@ -11,6 +11,7 @@ import AccountScenes from './AccountScenes';
 import AccountStats from './AccountStats';
 import CreatorPayoutsCard from './CreatorPayoutsCard';
 import AccountPlusCard from './AccountPlusCard';
+import AccountNewsMail from './AccountNewsMail';
 import CreditsCard from './CreditsCard';
 import ProfileNameForm from './ProfileNameForm';
 import SignOutConfirm from './SignOutConfirm';
@@ -178,6 +179,7 @@ export function ProfileBody({
           credits under it, the extra that keeps a scene for good (Ivan,
           2026-11-28: "need to see get plus from the account too"). */}
       <AccountPlusCard />
+      <AccountNewsMail />
       <CreditsCard />
       {store && (
         <AccountScenes

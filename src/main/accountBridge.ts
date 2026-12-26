@@ -33,6 +33,7 @@ import {
   type TTrialExitReason,
   type TTrialStartResult,
 } from '../common/plusTrial';
+import type { TNewsMailPlace } from '../common/plusNews';
 import type { ISaleFrom } from '../common/storeSteps';
 import type { IAccountState } from './account/session';
 import type { IEntitlementStatus } from './account/entitlement';
@@ -202,6 +203,10 @@ const dismissPlusTrial = (what: TTrialDismissal) =>
 const reportPlusTrialExit = (reason: TTrialExitReason) =>
   ipcRenderer.invoke(TRIAL.reportExit, reason) as Promise<boolean>;
 
+/** Emails of what is new in Plus, yes or no: whether the server kept it. */
+const setPlusNewsMail = (on: boolean, locale: string, place: TNewsMailPlace) =>
+  ipcRenderer.invoke(TRIAL.newsMail, on, locale, place) as Promise<boolean>;
+
 const onPlusTrialChanged = (listener: (state: ITrialState) => void) => {
   const wrapped = (_event: IpcRendererEvent, state: ITrialState) =>
     listener(state);
@@ -238,6 +243,7 @@ const accountBridge = {
   startPlusTrial,
   dismissPlusTrial,
   reportPlusTrialExit,
+  setPlusNewsMail,
   onPlusTrialChanged,
 };
 

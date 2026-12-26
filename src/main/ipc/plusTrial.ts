@@ -71,6 +71,14 @@ const registerPlusTrialIpc = ({
     return trial.reportExit(argument(reason));
   });
 
+  ipcMain.handle(
+    C.newsMail,
+    (event, on: unknown, locale: unknown, place: unknown) => {
+      fromMainWindow(event);
+      return trial.setNewsMail(on === true, argument(locale), argument(place));
+    },
+  );
+
   const offChange = trial.onChange(() => {
     const window = getMainWindow();
     if (window && !window.isDestroyed()) {
@@ -81,8 +89,8 @@ const registerPlusTrialIpc = ({
   return {
     dispose: () => {
       offChange();
-      [C.state, C.start, C.dismiss, C.reportExit].forEach((channel) =>
-        ipcMain.removeHandler(channel),
+      [C.state, C.start, C.dismiss, C.reportExit, C.newsMail].forEach(
+        (channel) => ipcMain.removeHandler(channel),
       );
     },
   };
