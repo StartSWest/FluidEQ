@@ -22,6 +22,7 @@ import {
   parseEngineStatus,
   readEngineHealth,
 } from 'main/engineHealth';
+import folderIsWatched from '../../utils/folderIsWatched';
 
 const ENGINE_TEXT =
   '{"version":1,"endpoint":"{947B0242-A1CF-4483-A44E-B72DA462C901}",' +
@@ -509,6 +510,7 @@ describe('createEngineHealthMonitor', () => {
       () => true,
     );
     await monitor.read();
+    const stopLooking = await folderIsWatched(root);
 
     // The engine's own way of writing: aside, then renamed over.
     const aside = path.join(root, 'status-{AAAA}.json.7.tmp');
@@ -520,6 +522,7 @@ describe('createEngineHealthMonitor', () => {
       expect.objectContaining({ endpoint: '{AAAA}', problems: ['unwatched'] }),
     );
     monitor.close();
+    stopLooking();
   });
 
   it('starts watching a root that appears after the first read', async () => {
@@ -541,9 +544,11 @@ describe('createEngineHealthMonitor', () => {
 
     fs.mkdirSync(late);
     await monitor.read(); // The window asks again; now there is a root.
+    const stopLooking = await folderIsWatched(late);
     fs.writeFileSync(path.join(late, 'status-{AAAA}.json'), status({}));
 
     await changed;
     monitor.close();
+    stopLooking();
   });
 });
