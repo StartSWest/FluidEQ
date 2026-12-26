@@ -115,7 +115,11 @@ describe("a look's card", () => {
     store.packs = [{ id: 'walnut' }];
     worn.rack = 'walnut';
     show(look('walnut', true));
-    expect(screen.getByText('Worn now')).toBeInTheDocument();
+    const said = screen.getByText('Worn now');
+    // At the foot's end, where the key stands on the others, and never up on
+    // the line of the price (Ivan, 2026-12-26).
+    expect(said.closest('.look-card__foot')).not.toBeNull();
+    expect(said).toHaveClass('look-card__key');
     expect(screen.queryByRole('button', { name: 'Wear walnut' })).toBeNull();
   });
 

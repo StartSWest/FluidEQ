@@ -142,14 +142,7 @@ export default function LookCard({
           </button>
         </div>
         <div className="look-card__terms">
-          {worn ? (
-            <span className="look-chip look-chip--worn">
-              <Glyph name="check" />
-              {t('lookStore.page.worn')}
-            </span>
-          ) : (
-            <LookTerms look={look} />
-          )}
+          <LookTerms look={look} />
         </div>
         {/* As a scene's card has it, to the pixel: the heart at the foot's
             start and the key at its end, on one line (Ivan, 2026-12-25:
@@ -160,6 +153,15 @@ export default function LookCard({
           onPointerLeave={() => setAtKeys(false)}
         >
           <LookHeart look={look} name={name} />
+          {/* Where the key to put it on stands on the others: on the line of
+              the price it left that place empty and stood under the name by
+              itself (Ivan, 2026-12-26: "fix this mess"). */}
+          {worn && (
+            <span className="look-chip look-chip--worn look-card__key">
+              <Glyph name="check" />
+              {t('lookStore.page.worn')}
+            </span>
+          )}
           {!worn && theirs && wear.state !== 'newer' && (
             // Disabled while its file is on its way: the key keeps its place.
             <button
