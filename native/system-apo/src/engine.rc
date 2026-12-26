@@ -184,6 +184,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
  *        rack's own power is crossed whatever the rack holds back, for the
  *        same reason, and Dimension switched on again no longer plays its
  *        network filling. The app asks nothing new of it.
+ *   1.44 measures each channel of an output with more than two
+ *        (`channel_meter.h`) and answers with them on its display connection.
+ *        ENGINE_CHANNEL_LEVELS_SINCE stays at 1.44: an older engine is never
+ *        asked, and its output keeps the meter of two.
  * ENGINE_STATUS_SINCE stays at 1.1: older status-capable engines still report
  * their health even when the new display connection is unavailable.
  */
@@ -195,8 +199,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #endif
 
 VS_VERSION_INFO VERSIONINFO
-FILEVERSION 1, 43, 0, 0
-PRODUCTVERSION 1, 43, 0, 0
+FILEVERSION 1, 44, 0, 0
+PRODUCTVERSION 1, 44, 0, 0
 FILEFLAGSMASK VS_FFI_FILEFLAGSMASK
 FILEFLAGS 0
 FILEOS VOS_NT_WINDOWS32

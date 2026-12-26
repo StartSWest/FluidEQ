@@ -381,6 +381,15 @@ export class DspHostSupervisor extends DspHostProcess {
     }
   }
 
+  /** Whether a meter shows a 5.1 or 7.1 song's channels. False from an older host. */
+  async setChannelLevels(enabled: boolean): Promise<boolean> {
+    this.channelsWanted = enabled;
+    const ack = await this.send(HOST_COMMANDS.setChannelLevels, {
+      parameterId: enabled ? 1 : 0,
+    });
+    return ack.status === HOST_STATUS.applied;
+  }
+
   /**
    * The listener volume, 0 to 1.
    *
@@ -491,6 +500,9 @@ export class DspHostSupervisor extends DspHostProcess {
     // panel is closed and opened again.
     if (this.analysisWanted) {
       await this.setAnalysis(true);
+    }
+    if (this.channelsWanted) {
+      await this.setChannelLevels(true);
     }
     if (this.deviceWanted) {
       await this.openDevice();

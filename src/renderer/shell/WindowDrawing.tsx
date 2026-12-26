@@ -4,12 +4,21 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import { createPortal, flushSync } from 'react-dom';
+import type { IShownChannels } from '../audio/channelReader';
+import useShownChannels from '../audio/shownChannels';
 import DevicePanel from '../device/DevicePanel';
 import type { IDeviceFit } from '../device/deviceFit';
 import type { IDevicePiece } from '../device/devicePiece';
 import { useDeviceControl } from '../device/deviceStage';
+import type { IFrontSound } from '../device/readers/frontLevels';
 import { COMING, leaveDevice, useWornDevice } from '../device/wornDevices';
 import { subscribeToPanels, wornPanels } from '../store/wornSheet';
 import { FrontReadings, useFrontSound } from './frontSound';
@@ -67,6 +76,18 @@ const OutputSide = ({ isLight }: { isLight: boolean }) => {
   return undefined;
 };
 
+/**
+ * The channels there are to show in place of left and right, by name, and what
+ * has them: `song` or `output`. Nothing for stereo, and a drawing that knows
+ * nothing of them goes on with left and right. Mounted anew for each source:
+ * what was said is taken back only as it goes.
+ */
+const OutputChannels = ({ shown }: { shown: IShownChannels | undefined }) => {
+  useDeviceControl('channels', shown && { value: shown.names.join(' ') });
+  useDeviceControl('channelsOf', shown && { value: shown.source });
+  return undefined;
+};
+
 /** Where the sound comes out, in the room under the right pane's cards. */
 const OutputDrawing = ({
   piece,
@@ -78,6 +99,13 @@ const OutputDrawing = ({
   isLight: boolean;
 }) => {
   const { sound, isSounding } = useFrontSound();
+  const shown = useShownChannels();
+  const shownNow = useRef(shown);
+  shownNow.current = shown;
+  const withChannels = useMemo<IFrontSound>(
+    () => ({ ...sound, channels: () => shownNow.current }),
+    [sound],
+  );
   return (
     <div
       className="window-drawing__output"
@@ -92,12 +120,14 @@ const OutputDrawing = ({
         piece={piece}
         fit={outputFit}
         ear="front-column"
+        joinChannels={shown?.join}
         isSounding={isSounding}
         isOn
         onFailed={(why) => leaveDevice('theme', OUTPUT_PIECE, why)}
       >
-        <FrontReadings ear="front-column" sound={sound} />
+        <FrontReadings ear="front-column" sound={withChannels} />
         <OutputSide isLight={isLight} />
+        <OutputChannels key={shown ? shown.source : 'none'} shown={shown} />
       </DevicePanel>
     </div>
   );

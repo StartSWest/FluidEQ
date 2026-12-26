@@ -291,7 +291,7 @@ add_library(fluideq-engine SHARED
   src/watcher_source.cpp
   src/level_prediction.cpp src/level_quick_look.cpp src/owner_link.cpp src/config_file.cpp
   src/status_file.cpp src/status_json.cpp src/block_timing.cpp
-  src/analysis_link.cpp src/analysis_snapshot.cpp
+  src/analysis_link.cpp src/analysis_snapshot.cpp src/channel_meter.cpp
   src/chain_signature.cpp src/paths.cpp src/log.cpp src/dll.cpp
   # Exports by name, and a version resource so the module list can say whose
   # this is.
@@ -343,6 +343,16 @@ target_link_libraries(fluideq-engine-channel-layout-test
   PRIVATE fluideq-engine-config feq_strict)
 add_test(NAME engine-channel-layout
   COMMAND fluideq-engine-channel-layout-test)
+
+# Each channel of a 5.1 or 7.1 output, between the audio thread that writes them
+# and the display connection that reads: the levels themselves, and that no
+# reading is ever of two moments at once.
+add_executable(fluideq-engine-channel-meter-test
+  tests/channel_meter_test.cpp src/channel_meter.cpp)
+target_link_libraries(fluideq-engine-channel-meter-test
+  PRIVATE feq_strict Threads::Threads)
+add_test(NAME engine-channel-meter
+  COMMAND fluideq-engine-channel-meter-test)
 
 # The head file the app writes for the room: a missing block or a short one
 # must read as "no head", never as a head of zeros.
@@ -396,6 +406,16 @@ target_link_libraries(fluideq-engine-dll-room-recording-test
   PRIVATE feq_strict ole32 propsys audiomediatypecrt)
 add_test(NAME engine-dll-room-recording
   COMMAND fluideq-engine-dll-room-recording-test $<TARGET_FILE:fluideq-engine>
+  ${CMAKE_CURRENT_SOURCE_DIR}/../../assets/room/heads/medium.txt
+  ${CMAKE_CURRENT_SOURCE_DIR}/../../assets/room/recorded/361899759.fqroom)
+
+# Each channel of an 8-channel output, as FluidEQ is told them.
+add_executable(fluideq-engine-dll-channel-meter-test
+  tests/dll_channel_meter_test.cpp)
+target_link_libraries(fluideq-engine-dll-channel-meter-test
+  PRIVATE feq_strict ole32 propsys audiomediatypecrt)
+add_test(NAME engine-dll-channel-meter
+  COMMAND fluideq-engine-dll-channel-meter-test $<TARGET_FILE:fluideq-engine>
   ${CMAKE_CURRENT_SOURCE_DIR}/../../assets/room/heads/medium.txt
   ${CMAKE_CURRENT_SOURCE_DIR}/../../assets/room/recorded/361899759.fqroom)
 

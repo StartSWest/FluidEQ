@@ -46,6 +46,7 @@ const fakeClient = () => ({
   at: jest.fn(),
   to: jest.fn(),
   moveTo: jest.fn(),
+  channels: jest.fn(),
   dispose: jest.fn(),
 });
 let started: ReturnType<typeof fakeClient>[] = [];

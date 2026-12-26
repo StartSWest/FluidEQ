@@ -7,6 +7,7 @@
  */
 
 import { act, render } from '@testing-library/react';
+import type { IPageChannels } from 'renderer/audio/shownChannels';
 import type { IDeviceDesk } from 'renderer/device/deviceDesk';
 import type { IDevicePiece } from 'renderer/device/devicePiece';
 import WindowDrawing from 'renderer/shell/WindowDrawing';
@@ -15,13 +16,26 @@ import type { IWindowReading } from 'renderer/shell/windowPlaces';
 const PIECE: IDevicePiece = { code: '', pictures: {} };
 let mockDesk: IDeviceDesk | undefined;
 let mockSay: ((reading: IWindowReading) => void) | undefined;
+let mockShown: IPageChannels | undefined;
+let mockJoin: IPageChannels['join'] | undefined;
 
 jest.mock('renderer/device/DeviceBoard', () => ({
   __esModule: true,
-  default: ({ desk }: { desk: IDeviceDesk }) => {
+  default: ({
+    desk,
+    joinChannels,
+  }: {
+    desk: IDeviceDesk;
+    joinChannels?: IPageChannels['join'];
+  }) => {
     mockDesk = desk;
+    mockJoin = joinChannels;
     return undefined;
   },
+}));
+jest.mock('renderer/audio/shownChannels', () => ({
+  __esModule: true,
+  default: () => mockShown,
 }));
 jest.mock('renderer/device/wornDevices', () => ({
   COMING: 'coming',
@@ -64,6 +78,36 @@ describe('the drawing under the cards', () => {
     act(() => mockSay?.(seen(true)));
     expect(mockDesk?.controls.get('isLight')).toEqual({ value: true });
     expect(said).toHaveBeenCalledTimes(1);
+  });
+
+  it('is told the channels there are to show, and of none for stereo', () => {
+    const { rerender } = render(<WindowDrawing />);
+    act(() => mockSay?.(seen(false)));
+    const told = () => [
+      mockDesk?.controls.get('channels')?.value,
+      mockDesk?.controls.get('channelsOf')?.value,
+    ];
+    expect(mockDesk?.controls.has('channels')).toBe(false);
+    expect(mockJoin).toBeUndefined();
+
+    const join = jest.fn();
+    mockShown = {
+      source: 'output',
+      names: ['FL', 'C', 'FR', 'LFE', 'SL', 'SR'],
+      read: () => undefined,
+      leave: () => undefined,
+      join,
+    };
+    rerender(<WindowDrawing />);
+    act(() => mockSay?.(seen(false, 1400)));
+    expect(told()).toEqual(['FL C FR LFE SL SR', 'output']);
+    // And how its own thread hears them while the page is held.
+    expect(mockJoin).toBe(join);
+
+    mockShown = undefined;
+    act(() => mockSay?.(seen(false, 1500)));
+    expect(mockDesk?.controls.has('channels')).toBe(false);
+    expect(mockDesk?.controls.has('channelsOf')).toBe(false);
   });
 
   it('moves in the frame its place was read in, and not in the next', () => {

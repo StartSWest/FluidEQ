@@ -560,6 +560,9 @@ const eq: Partial<Dictionary> = {
   'graph.meter.mono': 'M',
   'graph.field.aria':
     'Onde está o som entre a esquerda e a direita, e com que nível',
+  'graph.channels.aria': 'Com que nível toca cada alto-falante, ao seu redor',
+  'graph.channels.song': 'Música',
+  'graph.channels.output': 'Saída',
   'output.title': 'Saída',
   'output.playing': 'Tocando {profile}',
   'output.device': 'Dispositivo de saída',

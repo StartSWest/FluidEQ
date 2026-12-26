@@ -5,6 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { useMemo, type ReactNode } from 'react';
+import type { IChannelsJoined } from '../audio/channelLine';
 import DeviceBoard from './DeviceBoard';
 import { createDeviceDesk } from './deviceDesk';
 import type { IDeviceFit } from './deviceFit';
@@ -16,6 +17,8 @@ interface IDevicePanelProps {
   fit?: IDeviceFit;
   /** @see DeviceBoard */
   ear?: TDeviceEar;
+  /** @see DeviceBoard */
+  joinChannels?: () => IChannelsJoined;
   /** @see DeviceBoard */
   isSounding?: boolean;
   isOn: boolean;
@@ -33,6 +36,7 @@ const DevicePanel = ({
   piece,
   fit,
   ear,
+  joinChannels,
   isSounding,
   isOn,
   onFailed,
@@ -48,6 +52,7 @@ const DevicePanel = ({
         piece={piece}
         fit={fit}
         ear={ear}
+        joinChannels={joinChannels}
         isSounding={isSounding}
         isOn={isOn}
         onFailed={onFailed}

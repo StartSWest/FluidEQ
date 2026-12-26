@@ -6,6 +6,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import type { ILookDevice } from '../../common/lookDevice';
 import type { ILookFrame } from '../../common/lookFrame';
+import type { IChannelsJoined } from '../audio/channelLine';
 
 /**
  * A THEME'S DEVICE FOR ONE PAGE (Ivan, 2026-12-22: "I want each theme to be a
@@ -157,6 +158,8 @@ export type TToPlayer =
    * `ear` reads it, for while the page is held.
    */
   | { kind: 'hear'; port: MessagePort; ear: TDeviceEar }
+  /** Meanwhile, those shown in place of left and right (`audio/channelLine.ts`). */
+  | { kind: 'channels'; channels: IChannelsJoined | undefined }
   /** The page is back: its frames alone again. */
   | { kind: 'deafen' };
 

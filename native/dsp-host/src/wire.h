@@ -68,6 +68,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * which is the one stale pairing `pnpm dev` produces. Moving the number would
  * refuse that host and silence the Library to protect a frame that was never
  * at risk.
+ *
+ * Nor for the channels' frame (`FEQ_MAGIC_CHANNELS`), a new kind: it is only
+ * ever sent to an app that has asked for it, with a command of its own and no
+ * payload. An app from before never asks, and a host from before answers
+ * UNSUPPORTED and reads nothing more, as `FEQ_CMD_SET_DECK_GAIN` is probed.
  */
 #define FEQ_WIRE_PROTOCOL_VERSION 11
 
@@ -95,6 +100,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #define FEQ_MAGIC_TELEMETRY 0x54514546u /* FEQT */
 #define FEQ_MAGIC_ANALYSIS 0x4E514546u  /* FEQN */
 #define FEQ_MAGIC_STATS 0x53514546u     /* FEQS */
+#define FEQ_MAGIC_CHANNELS 0x4C514546u  /* FEQL */
 
 enum FeqWireCommand {
   FEQ_CMD_HELLO = 1,
@@ -258,7 +264,12 @@ enum FeqWireCommand {
    */
   FEQ_CMD_LOAD_LAYER = 25,
   /** The layer's gain, as SET_DECK_GAIN's. No payload. */
-  FEQ_CMD_SET_LAYER_GAIN = 26
+  FEQ_CMD_SET_LAYER_GAIN = 26,
+  /**
+   * Whether a meter is showing the channels of a song with more than two:
+   * `parameter_id` non-zero to send them (`FeqWireChannelsFrame`). No payload.
+   */
+  FEQ_CMD_SET_CHANNEL_LEVELS = 27
 };
 
 /** Bands, then floor, fundamental and partial count, then the partials. */
@@ -431,6 +442,29 @@ typedef struct FeqWireStatsFrame {
  * block of audio for the EQ tap, about 23 times a second for the rest — and
  * is two orders of magnitude larger.
  */
+/** The most channels a frame below names. */
+#define FEQ_WIRE_CHANNELS 8u
+
+/**
+ * Each channel of the song being heard, as its file has them, over the stretch
+ * heard since the frame before: about forty a second while it plays.
+ *
+ * Sent once with every level at 0 when it stops, and once with no channels at
+ * all when what is heard has only the two that every other reading is of.
+ */
+typedef struct FeqWireChannelsFrame {
+  uint32_t magic;
+  uint32_t channels;
+  /** 0 when it has stopped: what sounds then is something else. */
+  uint32_t playing;
+  uint32_t reserved;
+  /** WAVE's bit for each channel's speaker, in the file's order. */
+  uint32_t speakers[FEQ_WIRE_CHANNELS];
+  /** 1 is full scale; a float file may go over. */
+  float peak[FEQ_WIRE_CHANNELS];
+  float rms[FEQ_WIRE_CHANNELS];
+} FeqWireChannelsFrame;
+
 typedef struct FeqWireAnalysisFrame {
   uint32_t magic;
   uint32_t sequence;
@@ -755,6 +789,12 @@ static_assert(sizeof(FeqWireCommandFrame) == 32, "command frame size");
 static_assert(sizeof(FeqWireAckFrame) == 32, "ack frame size");
 static_assert(sizeof(FeqWireTelemetryFrame) == 192, "telemetry frame size");
 static_assert(sizeof(FeqWireStatsFrame) == 24, "stats frame size");
+static_assert(sizeof(FeqWireChannelsFrame) == 112, "channels frame size");
+static_assert(offsetof(FeqWireChannelsFrame, playing) == 8 &&
+                  offsetof(FeqWireChannelsFrame, speakers) == 16 &&
+                  offsetof(FeqWireChannelsFrame, peak) == 48 &&
+                  offsetof(FeqWireChannelsFrame, rms) == 80,
+              "channels frame offsets");
 /*
  * 120, then 136 when Master loudness landed, then Denoise's six words took it
  * to 160 and its forty floor bands to 320. The two bass stages add sixteen

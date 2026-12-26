@@ -50,6 +50,7 @@ import {
   TLatencyStage,
   normaliseEndpointGuid,
 } from '../../common/engineHealth';
+import { nameChannels, type ISongChannels } from '../../common/channelLevels';
 import { CROSSFADE_TABLE_POINTS } from '../../common/dsp/crossfadeShape';
 import {
   NOISE_PROFILE_BANDS,
@@ -68,6 +69,7 @@ export const COMMAND_BYTES = 32;
 export const ACK_BYTES = 32;
 export const TELEMETRY_BYTES = 192;
 export const STATS_BYTES = 24;
+export const CHANNELS_BYTES = 112;
 
 export const MAGIC_HANDSHAKE = 0x48514546;
 export const MAGIC_COMMAND = 0x43514546;
@@ -75,6 +77,7 @@ export const MAGIC_ACK = 0x41514546;
 export const MAGIC_TELEMETRY = 0x54514546;
 export const MAGIC_ANALYSIS = 0x4e514546;
 export const MAGIC_STATS = 0x53514546;
+export const MAGIC_CHANNELS = 0x4c514546;
 
 // The agreement about what these bytes mean lives in src/common, because the
 // renderer needs it too and may not import from src/main. Re-exported so the
@@ -164,6 +167,13 @@ export const HOST_COMMANDS = {
   setDeckGain: 24,
   loadLayer: 25,
   setLayerGain: 26,
+  /**
+   * Whether the channels of a song with more than two are being shown:
+   * `parameterId` non-zero to be sent them (`decodeChannels`). No payload, so
+   * a host from before it answers UNSUPPORTED and stays in step, and one that
+   * is never asked sends no frame an older app would not know.
+   */
+  setChannelLevels: 27,
 } as const;
 
 /** `parameterId` for `setDiagnosticSignal`; `value` carries the frequency. */
@@ -477,6 +487,39 @@ export const decodeStats = (frame: Buffer): IHostStats | undefined => {
   };
 };
 
+/** The most channels a frame names, `FEQ_WIRE_CHANNELS`. */
+const WIRE_CHANNELS = 8;
+
+/** Each channel of the song on the deck being heard; undefined for a frame
+ * whose words are not levels. */
+export const decodeChannels = (frame: Buffer): ISongChannels | undefined => {
+  if (frame.length < CHANNELS_BYTES) {
+    return undefined;
+  }
+  const view = new DataView(frame.buffer, frame.byteOffset, frame.byteLength);
+  const channels = view.getUint32(4, true);
+  if (view.getUint32(0, true) !== MAGIC_CHANNELS || channels > WIRE_CHANNELS) {
+    return undefined;
+  }
+  const at = (run: number, channel: number) =>
+    16 + (run * WIRE_CHANNELS + channel) * 4;
+  const speakers: number[] = [];
+  const levels: { peak: number; rms: number }[] = [];
+  for (let channel = 0; channel < channels; channel += 1) {
+    const peak = view.getFloat32(at(1, channel), true);
+    const rms = view.getFloat32(at(2, channel), true);
+    if (!(peak >= 0) || !(rms >= 0)) {
+      return undefined;
+    }
+    speakers.push(view.getUint32(at(0, channel), true));
+    levels.push({ peak, rms });
+  }
+  return {
+    levels: nameChannels(speakers, levels),
+    isPlaying: view.getUint32(8, true) !== 0,
+  };
+};
+
 const processingLatencyOf = (view: DataView): IEngineLatency | undefined => {
   const rate = view.getUint32(80, true);
   const frames = view.getUint32(112, true);
@@ -730,6 +773,8 @@ export const frameLengthFor = (magic: number): number => {
       return TELEMETRY_BYTES;
     case MAGIC_STATS:
       return STATS_BYTES;
+    case MAGIC_CHANNELS:
+      return CHANNELS_BYTES;
     case MAGIC_ANALYSIS:
       // The header only. Its own fields say what follows, so the reader asks
       // `analysisFrameLength` once it holds this much.

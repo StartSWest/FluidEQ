@@ -21,6 +21,11 @@ import type {
   TFromPlayer,
   TToPlayer,
 } from './devicePiece';
+import {
+  hearChannels,
+  type IChannelLine,
+  type IChannelsJoined,
+} from '../audio/channelLine';
 import { hearSound, type IOwnHearing } from '../graph/listening/ownHearing';
 import { relayUncaughtErrors, type IWorkerScope } from '../graph/workerErrors';
 
@@ -233,9 +238,16 @@ let aheadS = 0;
 /** The last drawing was of its own hearing: the page's clock is behind it. */
 let isAhead = false;
 
+/** Each channel's level meanwhile, for a meter that shows them. */
+let line: IChannelLine | undefined;
+const hearLine = (channels: IChannelsJoined | undefined) => {
+  line?.stop();
+  line = channels && hearChannels(channels);
+};
+
 const hear = (port: MessagePort, ear: TDeviceEar) => {
   hearing?.stop();
-  const read = startEar(ear);
+  const read = startEar(ear, () => line?.shown());
   let before: number | undefined;
   const own = hearSound(port, (heard, now) => {
     const elapsedMs = before === undefined ? 0 : now - before;
@@ -281,9 +293,12 @@ scope.onmessage = ({ data }) => {
     ask();
   } else if (data.kind === 'hear') {
     hear(data.port, data.ear);
+  } else if (data.kind === 'channels') {
+    hearLine(data.channels);
   } else if (data.kind === 'deafen') {
     hearing?.stop();
     hearing = undefined;
+    hearLine(undefined);
   } else {
     isTold = true;
     if (isAhead) {

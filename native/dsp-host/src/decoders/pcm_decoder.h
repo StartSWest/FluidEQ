@@ -27,6 +27,9 @@ FeqDecoderOps feq_pcm_decoder_ops(void);
 /** The channels of a file these ops opened, by its own channel mask. */
 SourceLayout feq_pcm_layout(void* handle);
 
+/** Has `levels` keep each channel of it, for as long as it is open. */
+void feq_pcm_watch_channels(void* handle, ChannelLevels* levels);
+
 /** Non-zero when this build can decode the file at `path` without help. */
 int feq_decoder_handles(const char* path);
 

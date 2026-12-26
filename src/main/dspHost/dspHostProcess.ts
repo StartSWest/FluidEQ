@@ -28,6 +28,7 @@ import {
   roomsUserData,
 } from '../rooms/recordingFiles';
 import { raiseDspHostPriority } from './dspHostPriority';
+import type { ISongChannels } from '../../common/channelLevels';
 import { ANALYSIS_HEADER_BYTES } from '../../common/dsp/analysisWire';
 import {
   DSP_DIAGNOSTIC_CODES,
@@ -69,6 +70,8 @@ export interface IDspHostOptions {
   onTelemetry?: (telemetry: IHostTelemetry) => void;
   /** Only ever set while a renderer has the DSP panel open. */
   onAnalysis?: (analysis: IHostAnalysis) => void;
+  /** Only ever called while a meter shows them. */
+  onChannels?: (channels: ISongChannels) => void;
   onDiagnostic?: (event: IDspDiagnosticEvent) => void;
   onStateChange?: (state: TDspHostState) => void;
   /** Structured process-boundary evidence written by Electron main. */
@@ -212,6 +215,8 @@ export abstract class DspHostProcess {
 
   /** Restored after an unexpected restart, just like the chain and device. */
   protected analysisWanted = false;
+
+  protected channelsWanted = false;
 
   /** Set once a fatal condition is reported, so it is reported only once. */
   private reportedFailure = false;
@@ -598,6 +603,11 @@ export abstract class DspHostProcess {
           onStats: (stats) => {
             if (this.child === child) {
               this.stats = stats;
+            }
+          },
+          onChannels: (channels) => {
+            if (this.child === child) {
+              this.options.onChannels?.(channels);
             }
           },
           onDesynchronised: (magic) => {

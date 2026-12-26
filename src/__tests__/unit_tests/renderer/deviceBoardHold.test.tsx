@@ -39,6 +39,7 @@ let answers: (() => void)[] = [];
 let isAnswering = true;
 const client = {
   needs: Promise.resolve(NEEDS),
+  channels: jest.fn(),
   size: jest.fn(),
   state: jest.fn(),
   frame: jest.fn(),

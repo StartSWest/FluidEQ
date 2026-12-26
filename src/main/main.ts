@@ -58,7 +58,9 @@ import { resetEngineAtSessionEnd, resetEngineForQuit } from './engineQuitReset';
 import { startEngineOwnerPipe } from './engineOwnerPipe';
 import startEngineAnalysisPipe, {
   measureEngineProcesses,
+  outputChannels,
 } from './engineAnalysisPipe';
+import startChannelLines from './channelLine';
 import { createProcessMeter } from './processMeter';
 import { chatRelayHostPid } from './studioChat/chatRelayClient';
 import ChannelEnum from '../common/channels';
@@ -1300,6 +1302,7 @@ const onAppReady = async () => {
   // which is how a FluidEQ ended from Task Manager stops shaping the audio.
   // See `engineOwnerPipe.ts`. Never rejects.
   await startEngineAnalysisPipe(getMainWindow);
+  startChannelLines(getMainWindow, outputChannels);
   // Not from a copy run beside the one in use: that one holds the pipe, and
   // with it gone the engine must not take this copy for it (`besideCopy.ts`).
   if (!leavesEngineAlone()) {

@@ -26,13 +26,16 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "fluideq/player.h"
 #include "wire.h"
 
+#include <array>
 #include <atomic>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <mutex>
+#include <memory>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace feq_host {
@@ -92,6 +95,33 @@ class SignalSource {
   std::atomic<double> frequency_{440.0};
   uint32_t sample_rate_ = kFallbackSampleRate;
   double phase_ = 0.0;
+};
+
+/**
+ * The channels of the song on each deck, for a song with more than two
+ * (`channel_levels.h`). Changed as a deck's file is, on the control thread or
+ * the decoder's, and read by the telemetry thread.
+ */
+class DeckChannels {
+ public:
+  void put(uint32_t deck, std::shared_ptr<ChannelLevels> levels) {
+    const std::lock_guard<std::mutex> held(mutex_);
+    if (deck < of_.size()) {
+      of_[deck] = std::move(levels);
+    }
+  }
+  std::shared_ptr<ChannelLevels> of(uint32_t deck) {
+    const std::lock_guard<std::mutex> held(mutex_);
+    return deck < of_.size() ? of_[deck] : nullptr;
+  }
+  void clear() {
+    const std::lock_guard<std::mutex> held(mutex_);
+    of_.fill(nullptr);
+  }
+
+ private:
+  std::mutex mutex_;
+  std::array<std::shared_ptr<ChannelLevels>, FEQ_PLAYER_DECKS> of_;
 };
 
 struct HostState {
@@ -212,6 +242,9 @@ struct HostState {
     bool fresh = false;
   };
   DeckNote deck_notes[FEQ_PLAYER_DECKS];
+  DeckChannels deck_channels;
+  /** A meter is showing them (`FEQ_CMD_SET_CHANNEL_LEVELS`). */
+  std::atomic<bool> channels_wanted{false};
   /**
    * The track the queue moves to next, which the renderer names at any time
    * and this side readies on the free deck the moment there is one.
@@ -304,6 +337,7 @@ void send_ack(uint32_t request_id,
 /* host_telemetry.cpp: what the telemetry thread sends. */
 void drain_analysis(HostState& state);
 uint32_t drain_telemetry(HostState& state, const IAudioOutputBackend& backend);
+void drain_channels(HostState& state, const IAudioOutputBackend& backend);
 void publish_process_stats();
 
 /* host_audio.cpp: the audio thread's block, and the decks it plays. */

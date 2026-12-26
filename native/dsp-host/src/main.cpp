@@ -217,6 +217,7 @@ int run(int argc, char** argv) {
       reopen_if_device_changed(state, *backend, decoder_ops);
       reports_since_stats += drain_telemetry(state, *backend);
       drain_analysis(state);
+      drain_channels(state, *backend);
       if (reports_since_stats >= kStatsIntervalReports ||
           state.stats_wanted.exchange(false, std::memory_order_acq_rel)) {
         reports_since_stats = 0;

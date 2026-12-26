@@ -295,6 +295,10 @@ SourceLayout feq_compressed_layout(void* handle) {
   return static_cast<CompressedFile*>(handle)->layout;
 }
 
+void feq_compressed_watch_channels(void* handle, ChannelLevels* levels) {
+  static_cast<CompressedFile*>(handle)->map.watch(levels);
+}
+
 FeqDecoderOps feq_compressed_decoder_ops(void) {
   FeqDecoderOps ops{};
   ops.user = nullptr;

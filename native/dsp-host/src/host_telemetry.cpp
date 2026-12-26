@@ -11,8 +11,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "host.h"
 #include "process_stats.h"
 
+#include <algorithm>
 #include <array>
 #include <cstring>
+#include <memory>
 #include <mutex>
 #include <string>
 #include <vector>
@@ -295,6 +297,80 @@ uint32_t drain_telemetry(HostState& state, const IAudioOutputBackend& backend) {
     write_frame(&frame, sizeof(frame));
   }
   return drained;
+}
+
+namespace {
+
+/** What the app was last told of the channels, so it is told a change once. */
+enum class ChannelsTold { Nothing, None, AtRest, Playing };
+
+/**
+ * How far into its file the deck is HEARD: where the audio thread has read to,
+ * less what the rack and the device still hold of it.
+ */
+double heard_seconds(const HostState& state, const IAudioOutputBackend& backend,
+                     uint32_t deck) {
+  uint32_t held = 0;
+  std::array<uint32_t, 10> processing{};
+  if (backend.is_running()) {
+    held = backend.stats().buffer_frames;
+    if (state.processing_latency.read(processing)) {
+      held += processing[0];
+    }
+  }
+  return feq_player_position_seconds(state.player, deck) -
+         static_cast<double>(held) / std::max(1u, state.sample_rate);
+}
+
+void send_channels(const ChannelReading& reading, bool playing) {
+  FeqWireChannelsFrame frame{};
+  frame.magic = FEQ_MAGIC_CHANNELS;
+  frame.channels = reading.channels;
+  frame.playing = playing ? 1u : 0u;
+  static_assert(FEQ_WIRE_CHANNELS == kMostMeteredChannels);
+  std::copy(reading.speakers.begin(), reading.speakers.end(), frame.speakers);
+  std::copy(reading.peak.begin(), reading.peak.end(), frame.peak);
+  std::copy(reading.rms.begin(), reading.rms.end(), frame.rms);
+  write_frame(&frame, sizeof(frame));
+}
+
+}  // namespace
+
+/** Each channel of the song being heard, to an app that has asked. */
+void drain_channels(HostState& state, const IAudioOutputBackend& backend) {
+  // The telemetry thread's alone, as this whole file is.
+  static ChannelsTold told = ChannelsTold::Nothing;
+  if (!state.channels_wanted.load(std::memory_order_acquire)) {
+    told = ChannelsTold::Nothing;
+    return;
+  }
+  const std::lock_guard<std::mutex> held(state.device_mutex);
+  if (state.player == nullptr) {
+    return;
+  }
+  const uint32_t deck = feq_player_reported_deck(state.player);
+  const std::shared_ptr<ChannelLevels> levels = state.deck_channels.of(deck);
+  ChannelReading reading;
+  if (levels == nullptr) {
+    if (told != ChannelsTold::None) {
+      told = ChannelsTold::None;
+      send_channels(reading, false);
+    }
+    return;
+  }
+  if (feq_player_is_playing(state.player) == 0) {
+    if (told != ChannelsTold::AtRest) {
+      told = ChannelsTold::AtRest;
+      reading.channels = levels->channels();
+      reading.speakers = levels->speakers();
+      send_channels(reading, false);
+    }
+    return;
+  }
+  if (levels->read(heard_seconds(state, backend, deck), &reading)) {
+    told = ChannelsTold::Playing;
+    send_channels(reading, true);
+  }
 }
 
 /**

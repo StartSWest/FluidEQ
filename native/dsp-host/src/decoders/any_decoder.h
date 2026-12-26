@@ -13,6 +13,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #ifndef FLUIDEQ_ANY_DECODER_H
 #define FLUIDEQ_ANY_DECODER_H
 
+#include <memory>
+
 #include "fluideq/player.h"
 #include "source_layout.h"
 
@@ -20,6 +22,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
 struct FeqFileToOpen {
   /** How far under its own level its fold is played (`fold_level.h`), in dB. */
   double fold_trim_db = 0.0;
+  /**
+   * Where to hand the levels of its channels (`channel_levels.h`), for a file
+   * that is folded. Any other hands nothing: it has the two that are heard.
+   */
+  std::shared_ptr<ChannelLevels>* channels = nullptr;
 };
 
 /**

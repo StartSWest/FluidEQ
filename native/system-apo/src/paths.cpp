@@ -101,6 +101,14 @@ std::wstring owner_pipe_name() {
                                : override_name;
 }
 
+std::wstring analysis_pipe_name() {
+  const std::wstring override_name =
+      environment(L"FLUIDEQ_ENGINE_ANALYSIS_PIPE");
+  return override_name.empty()
+             ? std::wstring(L"\\\\.\\pipe\\FluidEQ-Engine-Analysis")
+             : override_name;
+}
+
 std::wstring parent_of(const std::wstring& path) {
   const size_t cut = path.find_last_of(L"\\/");
   if (cut == std::wstring::npos) {

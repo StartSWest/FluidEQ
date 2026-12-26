@@ -14,6 +14,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * frame boundary is not recoverable by skipping bytes until something looks
  * plausible; it is a fault, and it is reported as one.
  */
+import type { ISongChannels } from '../../common/channelLevels';
 import {
   IHostAck,
   IHostAnalysis,
@@ -22,12 +23,14 @@ import {
   IHostTelemetry,
   MAGIC_ACK,
   MAGIC_ANALYSIS,
+  MAGIC_CHANNELS,
   MAGIC_HANDSHAKE,
   MAGIC_STATS,
   MAGIC_TELEMETRY,
   analysisFrameLength,
   decodeAck,
   decodeAnalysis,
+  decodeChannels,
   decodeHandshake,
   decodeStats,
   decodeTelemetry,
@@ -46,6 +49,8 @@ export interface IFrameHandlers {
    * care what the engine costs.
    */
   onStats?: (stats: IHostStats) => void;
+  /** Optional: only while a meter shows them (`setChannelLevels`). */
+  onChannels?: (channels: ISongChannels) => void;
   /** The stream no longer begins on a frame. Fatal; the reader stops. */
   onDesynchronised: (magic: number) => void;
 }
@@ -156,6 +161,13 @@ export class FrameReader {
       const stats = decodeStats(frame);
       if (stats) {
         this.handlers.onStats?.(stats);
+      }
+      return;
+    }
+    if (magic === MAGIC_CHANNELS) {
+      const channels = decodeChannels(frame);
+      if (channels) {
+        this.handlers.onChannels?.(channels);
       }
     }
   }

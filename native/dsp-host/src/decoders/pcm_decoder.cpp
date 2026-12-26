@@ -445,6 +445,10 @@ SourceLayout feq_pcm_layout(void* handle) {
   return static_cast<PcmFile*>(handle)->layout;
 }
 
+void feq_pcm_watch_channels(void* handle, ChannelLevels* levels) {
+  static_cast<PcmFile*>(handle)->map.watch(levels);
+}
+
 int feq_decoder_handles(const char* path) {
   if (path == nullptr) {
     return 0;

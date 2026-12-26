@@ -54,6 +54,15 @@ std::wstring log_path();
 std::wstring owner_pipe_name();
 
 /**
+ * `\\.\pipe\FluidEQ-Engine-Analysis`: the display connection FluidEQ serves
+ * (`src/main/engineAnalysisPipe.ts` names the same one). See
+ * `analysis_link.h`.
+ *
+ * TEST ONLY: `FLUIDEQ_ENGINE_ANALYSIS_PIPE`, for the reason above.
+ */
+std::wstring analysis_pipe_name();
+
+/**
  * The deepest existing directory at or above `path`, or empty if none is.
  *
  * The watcher needs somewhere real to wait when the configuration directory

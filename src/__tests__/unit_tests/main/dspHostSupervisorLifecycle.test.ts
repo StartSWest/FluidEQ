@@ -82,10 +82,13 @@ const handshake = (): Buffer => {
   return frame;
 };
 
-const ack = (requestId: number): Buffer => {
+const ack = (
+  requestId: number,
+  status: number = HOST_STATUS.applied,
+): Buffer => {
   const frame = Buffer.alloc(ACK_BYTES);
   frame.writeUInt32LE(MAGIC_ACK, 0);
-  frame.writeUInt16LE(HOST_STATUS.applied, 6);
+  frame.writeUInt16LE(status, 6);
   frame.writeUInt32LE(requestId, 8);
   return frame;
 };
@@ -283,6 +286,62 @@ describe('the device generation the window follows', () => {
     await settle();
     // Nothing was lost, so nothing has to be cued again.
     expect(seen).toEqual([0, 0]);
+  });
+});
+
+describe("the channels of a song's meter", () => {
+  /** Answers every command written to the host, until it writes no more. */
+  const answerAll = async (child: IFakeHost): Promise<number[]> => {
+    const kinds: number[] = [];
+    for (;;) {
+      // eslint-disable-next-line no-await-in-loop -- each command waits for the answer before it
+      await settle();
+      const commands = commandsTo(child);
+      if (commands.length === 0) {
+        return kinds;
+      }
+      commands.forEach(({ kind, id }) => {
+        kinds.push(kind);
+        child.stdout.write(ack(id));
+      });
+    }
+  };
+
+  it('are asked for again of the host that comes back after a crash', async () => {
+    const { host, child } = await started();
+    const asking = host.setChannelLevels(true);
+    expect(await answerAll(child)).toEqual([HOST_COMMANDS.setChannelLevels]);
+    await expect(asking).resolves.toBe(true);
+    child.emit('close', 3, null);
+    await settle();
+    hosts[1].stdout.write(handshake());
+    expect(await answerAll(hosts[1])).toContain(HOST_COMMANDS.setChannelLevels);
+  });
+
+  it('are not, once nobody shows them', async () => {
+    const { host, child } = await started();
+    const asking = host.setChannelLevels(true);
+    await answerAll(child);
+    await asking;
+    const letting = host.setChannelLevels(false);
+    await answerAll(child);
+    await letting;
+    child.emit('close', 3, null);
+    await settle();
+    hosts[1].stdout.write(handshake());
+    expect(await answerAll(hosts[1])).not.toContain(
+      HOST_COMMANDS.setChannelLevels,
+    );
+  });
+
+  it('are gone without where the host is one from before them', async () => {
+    const { host, child } = await started();
+    const asking = host.setChannelLevels(true);
+    await settle();
+    const [{ id }] = commandsTo(child);
+    child.stdout.write(ack(id, HOST_STATUS.unsupported));
+    await expect(asking).resolves.toBe(false);
+    expect(host.getState()).toBe('ready');
   });
 });
 

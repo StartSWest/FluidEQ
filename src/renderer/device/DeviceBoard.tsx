@@ -11,6 +11,7 @@ import {
   useRef,
   useState,
 } from 'react';
+import type { IChannelsJoined } from '../audio/channelLine';
 import { stagePart } from '../crossing/liveParts';
 import { standsWhen } from '../crossing/standing';
 import { startGraphLoop } from '../dsp/graphLoop';
@@ -52,6 +53,8 @@ interface IDeviceBoardProps {
    * that goes on through a change of theme (`crossing/liveParts.ts`).
    */
   ear?: TDeviceEar;
+  /** The channels it shows then, for one that shows any in place of left and right. */
+  joinChannels?: () => IChannelsJoined;
   /**
    * Music is passing, for a piece that does not live by the DSP rack's
    * readings: the wave and the EQ's sliders are lit by the capture, with the
@@ -154,6 +157,7 @@ const DeviceBoard = ({
   isOn,
   fit = pageFit,
   ear,
+  joinChannels,
   isSounding = false,
   onFailed,
 }: IDeviceBoardProps) => {
@@ -320,6 +324,11 @@ const DeviceBoard = ({
       }
     };
   }, [desk, ear, page, piece, understudies]);
+
+  // Said to each of its clients: after the one above, which begins them.
+  useEffect(() => {
+    client.current?.channels(joinChannels);
+  }, [desk, ear, joinChannels, page, piece, understudies]);
 
   // The room there is: the card's own width, and as much height as the page
   // shows of it without scrolling. Never the card's height, which is the

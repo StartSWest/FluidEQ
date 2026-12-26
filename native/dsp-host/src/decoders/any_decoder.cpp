@@ -29,17 +29,25 @@ struct AnyDecoder {
   SourceLayout layout;
   /** Only for a file the decoder folds; every other is read straight. */
   std::unique_ptr<FoldLevel> level;
+  /** Each of its channels, where whoever opened it asked for them. */
+  std::shared_ptr<ChannelLevels> channels;
 };
 
 AnyDecoder* opened(const FeqDecoderOps& ops, void* handle,
                    const SourceLayout& layout, const FeqDecoderInfo& info,
-                   const void* user) {
-  auto* any = new AnyDecoder{ops, handle, layout, nullptr};
+                   void (*watch)(void*, ChannelLevels*), const void* user) {
+  auto* any = new AnyDecoder{ops, handle, layout, nullptr, nullptr};
   const ChannelMap map(layout, info.channels);
   if (map.folds()) {
     const auto* next = static_cast<const FeqFileToOpen*>(user);
     any->level = std::make_unique<FoldLevel>(
         info, map.most(), next == nullptr ? 0.0 : next->fold_trim_db);
+    if (next != nullptr && next->channels != nullptr) {
+      any->channels = std::make_shared<ChannelLevels>(
+          layout.channels, layout.speakers, info.sample_rate);
+      watch(handle, any->channels.get());
+      *next->channels = any->channels;
+    }
   }
   return any;
 }
@@ -58,7 +66,8 @@ void* any_open(void* user, const char* path, FeqDecoderInfo* info) {
   FeqDecoderInfo asked = *info;
   void* handle = pcm.open(pcm.user, path, info);
   if (handle != nullptr) {
-    return opened(pcm, handle, feq_pcm_layout(handle), *info, user);
+    return opened(pcm, handle, feq_pcm_layout(handle), *info,
+                  feq_pcm_watch_channels, user);
   }
 
   // `open` may have written into `info` before failing, so the request is
@@ -68,7 +77,7 @@ void* any_open(void* user, const char* path, FeqDecoderInfo* info) {
   handle = compressed.open(compressed.user, path, info);
   if (handle != nullptr) {
     return opened(compressed, handle, feq_compressed_layout(handle), *info,
-                  user);
+                  feq_compressed_watch_channels, user);
   }
 
   /**
@@ -87,7 +96,8 @@ void* any_open(void* user, const char* path, FeqDecoderInfo* info) {
   }
   handle = platform.open(platform.user, path, info);
   if (handle != nullptr) {
-    return opened(platform, handle, feq_media_layout(handle), *info, user);
+    return opened(platform, handle, feq_media_layout(handle), *info,
+                  feq_media_watch_channels, user);
   }
   return nullptr;
 }
@@ -120,6 +130,9 @@ int any_seek(void* /*user*/, void* handle, uint64_t frame) {
   }
   if (any->level != nullptr) {
     any->level->moved();
+  }
+  if (any->channels != nullptr) {
+    any->channels->moved(frame);
   }
   return 1;
 }

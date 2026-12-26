@@ -610,6 +610,7 @@ endif()
 # A library of its own because its tests need it without a device.
 add_library(fluideq-decoders STATIC
   dsp-host/src/decoders/any_decoder.cpp
+  dsp-host/src/decoders/channel_levels.cpp
   dsp-host/src/decoders/fold_level.cpp
   dsp-host/src/decoders/source_layout.cpp
   dsp-host/src/decoders/pcm_decoder.cpp
@@ -660,6 +661,12 @@ add_executable(fluideq-fold-level-test dsp-host/tests/fold_level_test.cpp)
 target_link_libraries(fluideq-fold-level-test
   PRIVATE fluideq-decoders feq_strict)
 add_test(NAME fold-level COMMAND fluideq-fold-level-test)
+
+add_executable(fluideq-channel-levels-test
+  dsp-host/tests/channel_levels_test.cpp)
+target_link_libraries(fluideq-channel-levels-test
+  PRIVATE fluideq-decoders feq_strict)
+add_test(NAME channel-levels COMMAND fluideq-channel-levels-test)
 
 add_executable(fluideq-song-wave-test dsp-host/tests/song_wave_test.cpp)
 target_link_libraries(fluideq-song-wave-test

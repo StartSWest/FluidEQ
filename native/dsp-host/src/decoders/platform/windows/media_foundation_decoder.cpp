@@ -308,6 +308,10 @@ SourceLayout feq_media_layout(void* handle) {
   return static_cast<MediaFile*>(handle)->layout;
 }
 
+void feq_media_watch_channels(void* handle, ChannelLevels* levels) {
+  static_cast<MediaFile*>(handle)->map.watch(levels);
+}
+
 FeqDecoderOps feq_media_decoder_ops(void) {
   FeqDecoderOps ops{};
   ops.user = nullptr;

@@ -311,6 +311,11 @@ class Graph {
 
   /** `EngineStatus::room`'s words for this graph's rack. */
   const std::string& room_state() const noexcept;
+  /** The Room is heard, so what leaves here is two ears and no speakers. */
+  bool room_plays() const noexcept {
+    return room_state_ != "off" && room_state_ != "no-head" &&
+           room_state_ != "no-recording";
+  }
 
   /**
    * What each stage adds to `latency_frames()`, which is their sum — for the

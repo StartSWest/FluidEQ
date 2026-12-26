@@ -31,6 +31,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include <array>
 #include <cstdint>
 
+#include "channel_levels.h"
+
 /** The widest layout that is folded: 7.1, the widest FLAC and Vorbis name. */
 constexpr uint32_t kMaxLayoutChannels = 8;
 
@@ -103,6 +105,9 @@ class ChannelMap {
   /** What the fold reaches with every channel at full scale in step. */
   double most() const { return most_; }
 
+  /** Whose readings of each channel the fold keeps, if anybody's. */
+  void watch(ChannelLevels* levels) { levels_ = levels; }
+
   /**
    * `frames` frames into `out`, from `offset` on. `sample(frame, channel)` is
    * the file's own sample, in whatever width the decoder has it.
@@ -123,6 +128,9 @@ class ChannelMap {
         }
       }
       return;
+    }
+    if (levels_ != nullptr) {
+      levels_->add(frames, sample);
     }
     for (uint32_t frame = 0; frame < frames; ++frame) {
       double left = 0.0;
@@ -146,6 +154,7 @@ class ChannelMap {
   uint32_t out_channels_ = 0;
   bool folds_ = false;
   double most_ = 1.0;
+  ChannelLevels* levels_ = nullptr;
   std::array<std::array<double, kMaxLayoutChannels>, 2> gains_{};
 };
 

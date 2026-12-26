@@ -229,6 +229,7 @@ bool rebuild_chain_and_player(HostState& state, const FeqDecoderOps& ops) {
     for (auto& note : state.deck_notes) {
       note = HostState::DeckNote{};
     }
+    state.deck_channels.clear();
     state.spare_wanted = false;
     state.reserved_deck = FEQ_PLAYER_DECKS;
     feq_player_destroy(old_player);

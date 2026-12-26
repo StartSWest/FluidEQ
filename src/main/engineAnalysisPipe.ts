@@ -12,6 +12,13 @@ import {
   IEngineAnalysis,
 } from '../common/dsp/engineAnalysis';
 import decodeEngineAnalysis from './dspHost/engineAnalysis';
+import {
+  answerChannelReads,
+  createEngineChannelReads,
+  type IChannelSource,
+  type IOutputChannels,
+} from './engineChannelReads';
+import { readChannelsAnswer } from './engineChannels';
 import { ANALYSIS_MAX_FRAME_BYTES } from '../common/dsp/analysisWire';
 import {
   ENGINE_PREAMP_CHANNEL,
@@ -34,10 +41,15 @@ export interface IEngineProcessStats {
   cpuSeconds: number;
 }
 
-/** A frame (1) or the preamp (2); the stats request (3) has its own slot. */
-type TCommand = 1 | 2;
+/**
+ * A frame (1), the preamp (2) or each channel's level (4); the stats request (3)
+ * has its own slot.
+ */
+type TCommand = 1 | 2 | 4;
+/** Nobody looks at the channels any more. The engine answers nothing to it. */
+const CHANNELS_LET_GO = 5;
 
-interface ISource {
+interface ISource extends IChannelSource {
   socket: net.Socket;
   endpoint?: string;
   rate: number;
@@ -57,7 +69,13 @@ interface ISource {
   statsQueued?: boolean;
   /** Everyone waiting for this connection's next stats answer. */
   statsWaiters: ((stats: IEngineProcessStats | undefined) => void)[];
-  queued?: TCommand;
+  channelsPending?: boolean;
+  /**
+   * Asked for while another request was on the wire, each once and in the
+   * order they were asked: three things ask, and with one place for them all
+   * the last to ask kept the other two waiting for good.
+   */
+  queued: Set<TCommand>;
 }
 
 /** Every engine connection: the DSP page reads them, and `measureEngineProcesses`. */
@@ -68,6 +86,7 @@ const send = (source: ISource, command: TCommand | 3) => {
   source.pending = true;
   source.preampPending = command === 2;
   source.statsPending = command === 3;
+  source.channelsPending = command === 4;
   if (command === 1) {
     source.enabled = true;
   }
@@ -76,13 +95,40 @@ const send = (source: ISource, command: TCommand | 3) => {
 
 const requestFrame = (source: ISource, command: TCommand) => {
   if (source.pending) {
-    const inFlight = source.preampPending ? 2 : 1;
-    if (source.statsPending || inFlight !== command) {
-      source.queued = command;
+    let inFlight: TCommand | 3 = 1;
+    if (source.preampPending) {
+      inFlight = 2;
+    } else if (source.statsPending) {
+      inFlight = 3;
+    } else if (source.channelsPending) {
+      inFlight = 4;
+    }
+    if (inFlight !== command) {
+      source.queued.add(command);
     }
     return;
   }
   send(source, command);
+};
+
+const channelReads = createEngineChannelReads(sources, {
+  ask: (source) => requestFrame(source, 4),
+  letGo: (source) => {
+    source.queued.delete(4);
+    source.socket.write(Buffer.from([CHANNELS_LET_GO]));
+  },
+});
+
+/** Each channel of an output, for the window and for a line of its own. */
+export const outputChannels: IOutputChannels = {
+  leave: channelReads.leave,
+  take: (asker, endpoint) => {
+    if (GUID.test(endpoint)) {
+      return channelReads.take(asker, normaliseEndpointGuid(endpoint));
+    }
+    channelReads.leave(asker);
+    return null;
+  },
 };
 
 /**
@@ -194,6 +240,7 @@ const startEngineAnalysisPipe = (
     });
     return result;
   });
+  answerChannelReads(getWindow, outputChannels);
   let wanted: string | undefined;
   let owner: WebContents | undefined;
   const disable = () => {
@@ -205,9 +252,7 @@ const startEngineAnalysisPipe = (
       source.enabled = false;
       source.active = false;
       source.latest = undefined;
-      if (source.queued === 1) {
-        source.queued = undefined;
-      }
+      source.queued.delete(1);
     });
   };
   ipcMain.handle(ENGINE_ANALYSIS_CHANNEL, (event, endpoint: unknown) => {
@@ -263,6 +308,8 @@ const startEngineAnalysisPipe = (
       enabled: false,
       active: false,
       statsWaiters: [],
+      queued: new Set(),
+      channels: new Map(),
     };
     sources.add(source);
     let buffered = Buffer.alloc(0);
@@ -291,6 +338,7 @@ const startEngineAnalysisPipe = (
         const capabilities = buffered[39];
         source.supportsPreamp = capabilities % 2 === 1;
         source.supportsStats = Math.floor(capabilities / 2) % 2 === 1;
+        source.supportsChannels = Math.floor(capabilities / 4) % 2 === 1;
         source.rate = rate;
         buffered = buffered.subarray(44);
       }
@@ -358,6 +406,21 @@ const startEngineAnalysisPipe = (
           source.pending = false;
           buffered = buffered.subarray(STATS_SIZE + 4);
           answerStats(source, { pid, workingSetBytes, cpuSeconds });
+        } else if (source.channelsPending) {
+          const answer = readChannelsAnswer(buffered);
+          if (answer === 'broken') {
+            socket.destroy();
+            return;
+          }
+          if (answer === 'partial') {
+            return;
+          }
+          if (answer.levels) {
+            channelReads.heard(source, answer.levels);
+          }
+          source.channelsPending = false;
+          source.pending = false;
+          buffered = buffered.subarray(size + 4);
         } else if (size === 0xffffffff && source.pending) {
           source.pending = false;
           source.active = false;
@@ -391,10 +454,12 @@ const startEngineAnalysisPipe = (
         if (!source.pending && source.statsQueued) {
           source.statsQueued = false;
           send(source, 3);
-        } else if (!source.pending && source.queued) {
-          const command = source.queued;
-          source.queued = undefined;
-          requestFrame(source, command);
+        } else if (!source.pending) {
+          const [command] = source.queued;
+          if (command !== undefined) {
+            source.queued.delete(command);
+            requestFrame(source, command);
+          }
         }
       }
     });

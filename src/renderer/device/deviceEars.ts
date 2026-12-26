@@ -69,13 +69,20 @@ const SILENT: ILiveAudioFrame = {
   })),
 };
 
-export const startEar = (ear: TDeviceEar) => {
+/** Said by the page alone until the channels' own line has (`channelLine.ts`). */
+const TOLD_UNTIL_HEARD = ['channels', 'channelPeaks'];
+
+export const startEar = (
+  ear: TDeviceEar,
+  channels?: IFrontSound['channels'],
+) => {
   let heard: ILiveFrame | undefined;
   let published = SILENT;
   const publish = createPublished();
   const read = startReader(ear, {
     frame: () => heard,
     published: () => published,
+    channels,
   });
   return (
     frame: ILiveFrame,
@@ -87,11 +94,15 @@ export const startEar = (ear: TDeviceEar) => {
   ): IDeviceFrame['r'] => {
     heard = frame;
     published = publish(frame, now);
-    return Object.fromEntries(
-      Object.entries(read(now, true)).map(([name, reading]) => [
+    return Object.fromEntries([
+      ...TOLD_UNTIL_HEARD.filter((name) => name in told).map((name) => [
+        name,
+        told[name],
+      ]),
+      ...Object.entries(read(now, true)).map(([name, reading]) => [
         name,
         heardMs < (REMEMBERS_MS[name] ?? 0) ? (told[name] ?? reading) : reading,
       ]),
-    );
+    ]);
   };
 };

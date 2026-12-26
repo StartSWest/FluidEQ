@@ -446,6 +446,16 @@ export const ENGINE_DIALOGUE_SINCE: readonly [number, number] = [1, 38];
 export const engineRunsDialogue = (dllVersion: string | undefined): boolean =>
   engineAtLeast(dllVersion, ENGINE_DIALOGUE_SINCE);
 
+/**
+ * Each channel of an output with more than two, measured by the engine and read
+ * by the meter under the outputs. An older one is not asked, and its 5.1 or 7.1
+ * output keeps the meter of left and right.
+ */
+export const ENGINE_CHANNEL_LEVELS_SINCE: readonly [number, number] = [1, 44];
+export const engineMeasuresChannels = (
+  dllVersion: string | undefined,
+): boolean => engineAtLeast(dllVersion, ENGINE_CHANNEL_LEVELS_SINCE);
+
 /** Versioned Room commands and truthful comparison telemetry. */
 export const ENGINE_ROOM_SINCE: readonly [number, number] = [1, 11];
 export const engineSupportsRoomUpgrade = (

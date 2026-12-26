@@ -136,3 +136,103 @@
     display: block;
   }
 }
+
+// 5.1 and 7.1: the half circle closed round the listener, in all the room the
+// slot has over the same row of figures. Nothing under it or over it moves: the
+// slot is the page's, and the row stands at its foot either way.
+.stereo-field.is-surround {
+  // What its names take over it and under it, and what the row under them and
+  // the last card do.
+  --ring-names: 17px;
+  --ring-rest: 26px;
+}
+
+@container sound-panel-meter (min-height: 178px) and (min-width: 200px) {
+  .stereo-field.is-surround {
+    --ring-names: 22px;
+    --ring-rest: 36px;
+  }
+}
+
+// Its name would lie on the shape in a ring this flat; its disc stays.
+@container sound-panel-meter (max-height: 119px) {
+  .surround-field__low {
+    display: none;
+  }
+}
+
+.surround-field {
+  position: relative;
+  height: min(
+    100cqb - var(--ring-rest) - 2 * var(--ring-names),
+    2 * var(--field-radius)
+  );
+  margin-block: var(--ring-names);
+}
+
+.surround-field__circle {
+  position: absolute;
+  border: 1px solid color-mix(in srgb, $edge-tint 13%, transparent);
+  border-radius: 50%;
+
+  &.is-rim {
+    border-color: color-mix(in srgb, $edge-tint 30%, transparent);
+    background: color-mix(in srgb, $edge-tint 4%, transparent);
+    inset: 0;
+  }
+
+  &.is-three {
+    inset: 12.5%;
+  }
+
+  &.is-two {
+    inset: 25%;
+  }
+
+  &.is-one {
+    inset: 37.5%;
+  }
+}
+
+// On the rim where it stands, its name outside it.
+.surround-field__speaker {
+  position: absolute;
+  top: calc(50% + var(--y) * (50% + 11px));
+  left: calc(50% + var(--x) * (50% + 16px));
+  color: $text-primary;
+  font-size: $text-eyebrow;
+  font-weight: $weight-semibold;
+  line-height: 1;
+  transform: translate(-50%, -50%);
+}
+
+.surround-field__low {
+  position: absolute;
+  top: 81%;
+  left: 50%;
+  color: $text-faint;
+  font-size: $text-eyebrow;
+  line-height: 1;
+  transform: translate(-50%, -50%);
+}
+
+// One line, and only what fits it whole: the word goes under the edge before it
+// would crowd the figures at its sides.
+.surround-field__source {
+  display: flex;
+  overflow: hidden;
+  min-width: 0;
+  height: 1.3em;
+  flex: 1 1 0;
+  flex-wrap: wrap;
+  justify-content: center;
+  padding-inline: 6px;
+  color: $text-faint;
+  gap: 0 4px;
+  white-space: nowrap;
+
+  > b {
+    color: $text-primary;
+    font-weight: $weight-semibold;
+  }
+}

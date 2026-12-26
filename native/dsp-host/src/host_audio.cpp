@@ -197,9 +197,13 @@ void pump_decks(HostState& state) {
  */
 bool open_on_deck(HostState& state, uint32_t deck, const std::string& path,
                   double fold_trim_db) {
+  std::shared_ptr<ChannelLevels> channels;
   state.file_to_open.fold_trim_db = fold_trim_db;
+  state.file_to_open.channels = &channels;
   const bool loaded = feq_player_load(state.player, deck, path.c_str()) != 0;
   state.file_to_open = FeqFileToOpen{};
+  // None for a file that would not open, whose deck is empty now.
+  state.deck_channels.put(deck, loaded ? std::move(channels) : nullptr);
   return loaded;
 }
 

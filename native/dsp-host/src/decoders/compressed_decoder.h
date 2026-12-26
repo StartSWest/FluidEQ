@@ -25,4 +25,7 @@ FeqDecoderOps feq_compressed_decoder_ops(void);
 /** The channels of a file these ops opened, in its format's own order. */
 SourceLayout feq_compressed_layout(void* handle);
 
+/** Has `levels` keep each channel of it, for as long as it is open. */
+void feq_compressed_watch_channels(void* handle, ChannelLevels* levels);
+
 #endif /* FLUIDEQ_COMPRESSED_DECODER_H */

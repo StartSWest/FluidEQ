@@ -128,6 +128,12 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
 - **A second meter, under your outputs.** With no theme and in Blued Steel, half a
   circle shows where the sound stands between left and right, and how loud it is
   there. A theme that has an instrument of its own there keeps it.
+- **Every speaker of 5.1 and 7.1.** Play a 5.1 or 7.1 song from the Library, on
+  headphones too, and the meter under your outputs shows each of its channels.
+  With a 5.1 or 7.1 output it shows them for whatever plays. With no theme and in
+  Blued Steel the half circle closes around you, and a window theme in Plus shows
+  them with its own things. In stereo nothing changes. An output's channels need
+  the FluidEQ Engine update in this version.
 - **Drawn as designed.** A few things the app drew otherwise than designed since 2.0 are
   drawn as they should be, the bar over the EQ and the DSP among them.
 - **The sound panel opens on your outputs.** EQ mode waits in its own menu on the

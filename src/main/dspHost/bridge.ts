@@ -20,6 +20,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import { ipcRenderer, IpcRendererEvent } from 'electron';
 import type { IDspDiagnosticEvent } from '../../common/dsp/diagnostics';
 import type { IDspHostStatus } from '../ipc/dspHost';
+import {
+  ENGINE_CHANNELS_CHANNEL,
+  type IChannelLevel,
+  type ISongChannels,
+} from '../../common/channelLevels';
 import type { IHostAnalysis, IHostTelemetry } from './wire';
 import { ENGINE_ANALYSIS_CHANNEL } from '../../common/dsp/engineAnalysis';
 import type { IEngineAnalysis } from '../../common/dsp/engineAnalysis';
@@ -154,6 +159,7 @@ type TDspTransportVerb =
   // one-word instruction to the same host with the same validation in front of
   // it, and a channel of its own would be ceremony around a boolean.
   | 'analysis'
+  | 'channels'
   | 'volume'
   | 'deck-gain'
   | 'layer-gain';
@@ -282,6 +288,23 @@ const onDspHostAnalysis = (listener: (frame: IHostAnalysis) => void) => {
 };
 
 /**
+ * Ask the host for each channel of a 5.1 or 7.1 song, or to stop. False where
+ * the host is one from before it, or there is none.
+ */
+const setDspHostChannels = (enabled: boolean): Promise<boolean> =>
+  transport('channels', 0, enabled ? 1 : 0);
+
+/** Them, some forty times a second; none at all for a stereo song. */
+const onDspHostChannels = (listener: (channels: ISongChannels) => void) => {
+  const wrapped = (_event: IpcRendererEvent, channels: ISongChannels) =>
+    listener(channels);
+  ipcRenderer.on('dsp-host-channels', wrapped);
+  return () => {
+    ipcRenderer.removeListener('dsp-host-channels', wrapped);
+  };
+};
+
+/**
  * Every process this app is running, labelled by what it does.
  *
  * Lives beside the DSP host's bridge because the host is one of the rows: it
@@ -340,6 +363,16 @@ const onEngineKeyPressed = (listener: () => void): (() => void) => {
 };
 
 export const dspHostBridge = {
+  /**
+   * Each channel of an output with more than two, measured by the engine since
+   * the last time it was asked: nothing where nothing new was heard, and null
+   * for an output of two or an engine that does not measure them. Null as the
+   * output says nobody is looking any more.
+   */
+  readEngineChannels: (
+    endpoint: string | null,
+  ): Promise<IChannelLevel[] | null | undefined> =>
+    ipcRenderer.invoke(ENGINE_CHANNELS_CHANNEL, endpoint),
   readEnginePreamp: (
     endpoint: string,
   ): Promise<import('../../common/enginePreamp').IEnginePreamp | undefined> =>
@@ -404,6 +437,8 @@ export const dspHostBridge = {
   setDspHostLayerGain,
   setDspHostAnalysis,
   onDspHostAnalysis,
+  setDspHostChannels,
+  onDspHostChannels,
   onDspHostTelemetry,
   onDspHostState,
   onDspHostDiagnostic,

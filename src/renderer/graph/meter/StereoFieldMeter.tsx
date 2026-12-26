@@ -4,13 +4,15 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { type RefObject, useCallback, useEffect, useRef } from 'react';
+import { type RefObject, useCallback, useEffect, useMemo, useRef } from 'react';
 import {
   useLiveAudioCapture,
   useLiveAudioControl,
   useLiveAudioFrameListener,
   useLiveAudioFrames,
 } from '../../audio/LiveAudioContext';
+import { createChannelReader } from '../../audio/channelReader';
+import useShownChannels from '../../audio/shownChannels';
 import LiveFigure from '../../components/LiveFigure';
 import { createSteadyReading } from '../../dsp/steadyReading';
 import { useWornLooks } from '../../store/wornLooks';
@@ -35,6 +37,9 @@ import {
   readFieldPower,
 } from './stereoField';
 import { paintStereoField } from './stereoFieldPaint';
+import { SurroundRing, SurroundSource } from './SurroundRing';
+import { createSurroundField } from './surroundField';
+import { paintSurroundField } from './surroundFieldPaint';
 import '../../styles/StereoFieldMeter.scss';
 
 /** The canvas's room round the face, as `StereoFieldMeter.scss` lays it. */
@@ -144,9 +149,24 @@ const averageOf = (
  * Drawn as the column's meter is: from the capture at this very frame, at the
  * window's own pace, and not at all once the sound and its held line are gone.
  * What stands still is laid out by the page and takes its colours there.
+ *
+ * While 5.1 or 7.1 sounds, or the output is one, the half circle closes round
+ * the listener and shows each speaker (`shownChannels.ts`); left and right stay
+ * under it where they were, still what the output plays.
  */
 const StereoFieldMeter = () => {
   const { t } = useTranslation();
+  const shown = useShownChannels();
+  const surround = useMemo(
+    () =>
+      shown && {
+        reader: createChannelReader(shown),
+        field: createSurroundField(shown.names),
+      },
+    [shown],
+  );
+  const surroundRef = useRef(surround);
+  surroundRef.current = surround;
   useLiveAudioCapture();
   const frames = useLiveAudioFrames();
   const { readFrame } = useLiveAudioControl();
@@ -166,20 +186,25 @@ const StereoFieldMeter = () => {
   const leftRef = useRef<HTMLSpanElement>(null);
   const rightRef = useRef<HTMLSpanElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const radiusRef = useRef(0);
+  const boxRef = useRef({ width: 0, height: 0 });
 
   const drawFrame = useCallback(
     (elapsedMs: number): boolean => {
       const canvas = canvasRef.current;
       const context = canvas?.getContext('2d');
-      const radius = radiusRef.current;
+      const box = boxRef.current;
+      const radius = box.width / 2 - MARGIN;
       if (!canvas || !context || radius <= 0) {
         return false;
       }
       const fresh = readFrameRef.current();
       const { outputLevels } = frames.read();
       const samples = fresh?.channelSamples;
-      if (samples?.length) {
+      const round = surroundRef.current;
+      let isMoving = false;
+      if (round) {
+        isMoving = round.field.advance(round.reader.read(elapsedMs), elapsedMs);
+      } else if (samples?.length) {
         // The same block again, on a display faster than the sound's own.
         if (fresh?.audioMs !== readAtRef.current) {
           readAtRef.current = fresh?.audioMs;
@@ -193,7 +218,9 @@ const StereoFieldMeter = () => {
         readAtRef.current = undefined;
         levelFieldPower(outputLevels, powerRef.current);
       }
-      const isMoving = fieldRef.current.advance(powerRef.current, elapsedMs);
+      if (!round) {
+        isMoving = fieldRef.current.advance(powerRef.current, elapsedMs);
+      }
 
       const now = performance.now();
       let isHeard = false;
@@ -210,22 +237,35 @@ const StereoFieldMeter = () => {
       });
 
       const ratio = window.devicePixelRatio || 1;
-      const width = Math.round((radius + MARGIN) * 2 * ratio);
-      const height = Math.round((radius + MARGIN * 2) * ratio);
+      const width = Math.round(box.width * ratio);
+      const height = Math.round(
+        (round ? box.height : radius + MARGIN * 2) * ratio,
+      );
       if (canvas.width !== width || canvas.height !== height) {
         canvas.width = width;
         canvas.height = height;
       }
-      paintStereoField(
-        context,
-        fieldRef.current,
-        { radius, margin: MARGIN, ratio },
-        {
-          stops: bodyStops(isRainbowRef.current),
-          isAcross: isRainbowRef.current,
-          mark: readSurface('--accent-light', '#c8fff8'),
-        },
-      );
+      const inks = {
+        stops: bodyStops(isRainbowRef.current),
+        isAcross: isRainbowRef.current,
+        mark: readSurface('--accent-light', '#c8fff8'),
+      };
+      if (round) {
+        paintSurroundField(
+          context,
+          round.field,
+          { ...box, margin: MARGIN, ratio },
+          inks,
+        );
+        round.reader.drawn(isMoving, isHeard, elapsedMs);
+      } else {
+        paintStereoField(
+          context,
+          fieldRef.current,
+          { radius, margin: MARGIN, ratio },
+          inks,
+        );
+      }
       return isMoving || isHeard;
     },
     [frames],
@@ -246,7 +286,7 @@ const StereoFieldMeter = () => {
     const observer = new ResizeObserver((entries) => {
       const box = entries[entries.length - 1]?.contentRect;
       if (box) {
-        radiusRef.current = box.width / 2 - MARGIN;
+        boxRef.current = { width: box.width, height: box.height };
         kickFrames();
       }
     });
@@ -260,33 +300,37 @@ const StereoFieldMeter = () => {
   const rainbow = useRainbowStops();
   useEffect(() => {
     kickFrames();
-  }, [accent, isRainbow, kickFrames, light, rainbow]);
+  }, [accent, isRainbow, kickFrames, light, rainbow, surround]);
 
+  const label = t(shown ? 'graph.channels.aria' : 'graph.field.aria');
   return (
     <div
-      className="stereo-field"
+      className={`stereo-field${shown ? ' is-surround' : ''}`}
       role="img"
-      aria-label={t('graph.field.aria')}
-      title={t('graph.field.aria')}
+      aria-label={label}
+      title={label}
     >
-      <div className="stereo-field__dial">
-        <Face />
+      <div className={shown ? 'surround-field' : 'stereo-field__dial'}>
+        {shown ? <SurroundRing names={shown.names} /> : <Face />}
         <canvas
           ref={canvasRef}
           className="stereo-field__canvas"
           aria-hidden="true"
         />
       </div>
-      <div className="stereo-field__scale" aria-hidden="true">
-        {RINGS.map(({ share, says }) => (
-          <span key={says} style={{ left: `${50 + share * 50}%` }}>
-            {says}
-          </span>
-        ))}
-        <span style={{ left: '100%' }}>0</span>
-      </div>
+      {!shown && (
+        <div className="stereo-field__scale" aria-hidden="true">
+          {RINGS.map(({ share, says }) => (
+            <span key={says} style={{ left: `${50 + share * 50}%` }}>
+              {says}
+            </span>
+          ))}
+          <span style={{ left: '100%' }}>0</span>
+        </div>
+      )}
       <div className="stereo-field__channels">
         <Channel name={t('graph.meter.left')} textRef={leftRef} />
+        {shown && <SurroundSource shown={shown} />}
         <Channel name={t('graph.meter.right')} textRef={rightRef} />
       </div>
     </div>

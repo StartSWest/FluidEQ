@@ -4,6 +4,7 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
+import type { IChannelsJoined } from '../audio/channelLine';
 import { hearWorkerErrors } from '../graph/workerErrorHearing';
 import type { IWorkerUncaught } from '../graph/workerErrors';
 import designScript from './designLoop';
@@ -48,6 +49,8 @@ export interface IDeviceClient {
   /** The sound to its player, which goes on by it while the page is held. */
   hear: (port: MessagePort, ear: TDeviceEar) => void;
   deafen: () => void;
+  /** What opens the line of the channels it shows, for whenever it hears alone. */
+  channels: (join: (() => IChannelsJoined) | undefined) => void;
   dispose: () => void;
 }
 
@@ -130,6 +133,14 @@ export const startDevice = (
     });
   };
 
+  /** The sound reaches it without the page, and its channels then do too. */
+  let isAlone = false;
+  let join: (() => IChannelsJoined) | undefined;
+  const tellChannels = () => {
+    const channels = join?.();
+    tellPlayer({ kind: 'channels', channels }, channels ? [channels.port] : []);
+  };
+
   design.onmessage = ({ data }: MessageEvent<TFromDesign>) => {
     if (data.kind === 'needs') {
       haveNeeds(data.needs);
@@ -197,8 +208,27 @@ export const startDevice = (
       }
     },
     painted: () => painted,
-    hear: (port, ear) => tellPlayer({ kind: 'hear', port, ear }, [port]),
-    deafen: () => tellPlayer({ kind: 'deafen' }),
+    hear: (port, ear) => {
+      isAlone = true;
+      tellPlayer({ kind: 'hear', port, ear }, [port]);
+      if (join) {
+        tellChannels();
+      }
+    },
+    deafen: () => {
+      isAlone = false;
+      tellPlayer({ kind: 'deafen' });
+    },
+    // They are another song's from one moment to the next, and it may hear
+    // alone for as long as the next look takes to be drawn.
+    channels: (next) => {
+      if (next !== join) {
+        join = next;
+        if (isAlone) {
+          tellChannels();
+        }
+      }
+    },
     dispose: () => {
       isOver = true;
       design.terminate();

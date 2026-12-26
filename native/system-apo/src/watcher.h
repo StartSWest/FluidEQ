@@ -171,6 +171,14 @@ class Watcher {
           std::atomic<SplitTap*>* split = nullptr, bool default_mode = true);
   ~Watcher();
 
+  /**
+   * Where the audio thread leaves each channel's level, once the first graph
+   * is loaded; null for a stream of two. Goes with the watcher.
+   */
+  ChannelMeter* channel_meter() const noexcept {
+    return analysis_ ? analysis_->channel_meter() : nullptr;
+  }
+
   Watcher(const Watcher&) = delete;
   Watcher& operator=(const Watcher&) = delete;
 

@@ -249,6 +249,8 @@ class Apo final : public IAudioProcessingObject,
   // The watcher owns it until audio has stopped; callbacks only load it.
   std::atomic<SplitTap*> split_{nullptr};
   std::unique_ptr<Watcher> watcher_;
+  /** The watcher's, for a stream with more than two channels. */
+  ChannelMeter* channel_meter_ = nullptr;
 };
 
 }  // namespace fluideq_engine

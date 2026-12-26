@@ -427,6 +427,49 @@ describe('while the page is held', () => {
     expect(last().t).toBeGreaterThanOrEqual(reached);
   });
 
+  it('shows each channel it showed, as main tells it and not the page', async () => {
+    size(400);
+    turn(1);
+    await answer({ still: STILL, live: LIVE });
+    hears();
+    const channels = {
+      onmessage: null,
+      close: jest.fn(),
+    } as unknown as MessagePort;
+    const names = ['FL', 'C', 'FR'];
+    tell({
+      kind: 'channels',
+      channels: { port: channels, source: 'song', names },
+    });
+    tell({
+      kind: 'frame',
+      frame: {
+        t: 5,
+        playing: true,
+        r: { channels: Float32Array.of(-9, -9, -9) },
+      },
+    });
+    await answer({ live: LIVE });
+    now = 100;
+    await step(16, 0.5);
+    await step(16, 0.5);
+    const shown = () => [...(last().r.channels as Float32Array)];
+    expect(shown()).toEqual([-9, -9, -9]);
+    channels.onmessage?.({
+      data: names.map((name) => ({
+        name,
+        peak: name === 'C' ? 0.5 : 0,
+        rms: 0,
+      })),
+    } as MessageEvent<unknown>);
+    await step(16, 0.5);
+    await step(16, 0.5);
+    expect(shown()[1]).toBeCloseTo(20 * Math.log10(0.5), 3);
+    expect(shown()[0]).toBeLessThan(-50);
+    tell({ kind: 'deafen' });
+    expect(channels.close).toHaveBeenCalled();
+  });
+
   it('draws nothing by itself before its place has told it anything', async () => {
     size(400);
     turn(1);

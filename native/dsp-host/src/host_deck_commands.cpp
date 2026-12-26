@@ -139,6 +139,7 @@ void unload_deck(HostState& state, const FeqWireCommandFrame& frame) {
   const auto deck = static_cast<uint32_t>(frame.parameter_index);
   if (state.player != nullptr && deck < FEQ_PLAYER_DECKS) {
     feq_player_unload(state.player, deck);
+    state.deck_channels.put(deck, nullptr);
     state.deck_notes[deck] = HostState::DeckNote{};
     if (state.reserved_deck == deck) {
       state.reserved_deck = FEQ_PLAYER_DECKS;

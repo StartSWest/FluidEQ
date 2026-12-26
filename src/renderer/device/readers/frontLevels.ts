@@ -5,6 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { getEaseFactor } from '../../../common/smoothing';
+import type { IShownChannels } from '../../audio/channelReader';
 import type { ILiveAudioFrame } from '../../audio/liveFrameStore';
 import { createSteadyReading } from '../../dsp/steadyReading';
 import type { ILiveFrame } from '../../graph/liveFrameReader';
@@ -34,6 +35,11 @@ export interface IFrontSound {
   frame: () => ILiveFrame | undefined;
   /** What it published last. */
   published: () => ILiveAudioFrame;
+  /**
+   * The channels to show in place of left and right, while there are any: for
+   * the drawing of where the sound comes out, and for nobody else.
+   */
+  channels?: () => IShownChannels | undefined;
 }
 
 export interface IFrontLevels {
@@ -53,8 +59,8 @@ export interface IFrontLevels {
 /** After a pause the first frame falls no further than this. */
 const LONGEST_FRAME_MS = 100;
 /** Over the meter's steady fall, the drawn one: `OutputLevelMeter` has why. */
-const LEVEL_RELEASE_MS = 120;
-const PEAK_RELEASE_MS = 900;
+export const LEVEL_RELEASE_MS = 120;
+export const PEAK_RELEASE_MS = 900;
 /** A meter that has heard nothing yet is drawn with two channels. */
 const STEREO = 2;
 
@@ -72,7 +78,7 @@ export const createFrameClock = () => {
 };
 
 /** Up with the sound at once, and down eased. */
-const eased = (shown: number, target: number, fall: number) =>
+export const eased = (shown: number, target: number, fall: number) =>
   target > shown ? target : shown + (target - shown) * fall;
 
 export const createFrontLevels = () => {
