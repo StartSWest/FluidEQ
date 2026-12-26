@@ -209,11 +209,12 @@ async function run() {
     assert.equal(await line(), 'ready');
     source.stdin.write('start\n');
     assert.match(await line(), /^playing /);
-    // The capture is opened with Core Audio's auto start: it waits for the first
-    // sound of another process, and sends nothing until one plays. This test
-    // measured silence first, so on a Mac with no music on it waited for ever
-    // (GitHub's, in every run from 2026-10 to 2026-12). The control's own tone
-    // opens it, and stops before the silence is measured.
+    // The capture is opened with Core Audio's auto start, which by Apple's header
+    // waits for the first sound of another process. This test measured silence
+    // first, and on GitHub's Mac, where nothing plays, it never ended (every run
+    // from 2026-10 to 2026-12, the last with the permission there). So the
+    // control's own tone comes before the capture, and stops before the silence
+    // is measured.
     await request(8, Buffer.from('lan'));
     await level(0.15);
     source.stdin.write('stop\n');

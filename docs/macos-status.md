@@ -1082,22 +1082,25 @@ Issue 111: no sound through FluidEQ on a Universal Audio Apollo Twin, on
 
 ## GitHub's Mac check never ended — 2026-12-25
 
-- **Why.** `mac-share-audio` measured silence first, and Share Audio's capture
-  sends nothing until another program plays: it is opened with
+- **Seen.** `mac-share-audio` started and never ended, in every run that reached
+  it. On macOS 15.8.3 (run 51807569381) macOS asked whether the test may record
+  the Mac's sound, with nobody there to answer: GitHub's image allows its agent
+  the microphone and the screen, not the sound, and the engine's
+  `--audio-permission` says `granted` for the screen alone. Core Audio held the
+  helper inside `AudioDeviceCreateIOProcID` for 90 seconds, then answered that
+  the capture had started, and no frame came in the 148 seconds left. Nothing
+  was playing. In run 51867807385 the permission was there from the start and
+  the test waited all the same, until the job's 90 minutes were over; the other
+  130 native tests passed. So the question was a wait in front of another.
+- **Read, not seen.** That other wait is taken from Apple's words, and no Mac
+  has shown it yet. The capture is opened with
   `kAudioAggregateDeviceTapAutoStartKey`, whose start "will wait until a tapped
-  process begins receiving its first audio" (Apple's `AudioHardware.h`). With
-  music on, as on a Mac somebody uses, the test went on; GitHub's is silent. It
-  now plays its own quiet tone before it asks for the capture, and stops it
-  before it measures the silence.
-- **A question stood in front of that.** GitHub's image allows its agent the
-  microphone and the screen, not the sound, and the engine's
-  `--audio-permission` says `granted` for the screen alone, so macOS asked with
-  nobody there to answer. Watched on macOS 15.8.3 (run 51807569381): Core Audio
-  held the helper inside `AudioDeviceCreateIOProcID` for 90 seconds, then
-  answered that the capture had started, and no frame came. That was first
-  taken for the whole cause. In run 51867807385 the permission was there from
-  the start and the test waited all the same; the other 130 native tests
-  passed.
+  process begins receiving its first audio" (`AudioHardware.h`), and the test
+  measured silence first. It passed on this project's own Mac on 2026-10-23 and
+  24; whether anything was playing there was not written down. The test now
+  plays its own quiet tone before it asks for the capture, and stops it before
+  it measures the silence. Against a stand-in that sends nothing until another
+  program plays, the old test waits for ever and this one passes.
 - **The permission is given to GitHub's Mac before the tests**, by the workflow,
   in the list of a machine that is thrown away after the job. It has to come
   first: with a question already up, Core Audio keeps later captures waiting
@@ -1126,9 +1129,11 @@ Issue 111: no sound through FluidEQ on a Universal Audio Apollo Twin, on
 
 ### Open
 
-- The mended `mac-share-audio` on GitHub's Mac: not run yet. It needs the
-  capture to go on through the silence after the tone; whether macOS does that
-  is not seen.
+- Whether the mended `mac-share-audio` ends on GitHub's Mac. It also needs the
+  capture to go on through the silence after the tone; if macOS stops sending
+  again there, the test still waits. A Mac with somebody at it can show the
+  cause by itself: the test as it was before 86bbc62a8, once with nothing
+  playing at all and once with music on.
 - Whether FluidEQ itself reads that permission wrong. With the screen allowed
   and the sound refused, `audio_permission()` still says `granted`: the window's
   notice stays away, and the engine opens its tap and silences the Mac for a
