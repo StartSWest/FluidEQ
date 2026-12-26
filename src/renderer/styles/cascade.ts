@@ -285,8 +285,6 @@ import './WhatsNew.scss';
 import './AppNews.scss';
 import './FeatureTour.scss';
 import './HelpGuide.scss';
-// The list of keys, opened from the same menu in the same kind of dialog.
-import './KeysList.scss';
 import './PlayerIcon.scss';
 import './ToneKnob.scss';
 // Tilt's two directions beside its dial, on the EQ page and in the amp.
@@ -317,9 +315,6 @@ import './EngineUpdateNotice.scss';
 // A new look's notice (its pictures, several looks in one), before the stack
 // that places it.
 import './NewLookNotice.scss';
-// What joined Plus, in the same corner, and the box for its emails.
-import './PlusNewsNotice.scss';
-import './NewsMailCheck.scss';
 // The stack every notice above is drawn in, after the sheets of the notices
 // it places.
 import './NoticeDock.scss';

@@ -34,7 +34,6 @@ import {
 } from './shownKeys';
 import useEngineKey from './useEngineKey';
 import useKeysList from './useKeysList';
-import '../styles/KeysList.scss';
 
 interface IKeysListProps {
   /** The page the list is opened over: its keys come first. */

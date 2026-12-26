@@ -7,6 +7,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
 @use 'constant' as *;
 @use 'motion' as *;
 @use 'spacing' as *;
+// What joined Plus, in the same corner, and the box for its emails: before
+// the stack that places them, and with it rather than in `cascade.ts`, as
+// `FluidWallpapersPointers.scss` says.
+@use 'PlusNewsNotice';
+@use 'NewsMailCheck';
 
 // The one place a notice that arrives on its own is drawn (`NoticeDock.tsx`):
 // the window's bottom right corner, standing on the bottom bar, the newest

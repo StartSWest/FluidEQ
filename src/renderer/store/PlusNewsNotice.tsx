@@ -18,7 +18,6 @@ import { markToldThisRun, readTold, writeTold } from './looksTold';
 import { useLookStore } from './lookStoreState';
 import PlusNewsPicture from './PlusNewsPicture';
 import { shelfOfKind } from './StoreLooks';
-import '../styles/PlusNewsNotice.scss';
 
 /**
  * The looks that joined Plus since the person last had word of it, while the

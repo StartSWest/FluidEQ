@@ -4,7 +4,6 @@ import { useId, useState, type ReactNode } from 'react';
 import type { TNewsMailPlace } from 'common/plusNews';
 import { useTranslation } from '../utils/I18nContext';
 import { setPlusNewsMail, usePlusTrial } from './plusTrialStore';
-import '../styles/NewsMailCheck.scss';
 
 /**
  * The box itself. NEVER TICKED FOR ANYBODY: an account agreed that its

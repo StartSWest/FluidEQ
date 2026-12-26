@@ -187,6 +187,19 @@ it('leaves every still as it is when the window changes code no still is drawn f
   ).toEqual({});
 });
 
+it('is not held to how the account’s looks are asked for', () => {
+  // The stills' page has nobody to ask and is told there are none: a like on
+  // the Store's cards called for every look to be drawn again.
+  const shelves = 'src/renderer/store/lookStoreState.ts';
+  expect(reader.units(shelves)?.units.map(({ key }) => key)).toContain(
+    'refreshLookStore',
+  );
+  expect(everyPiece(kept).filter(({ ref }) => ref.file === shelves)).toEqual(
+    [],
+  );
+  expect(staleWith(editedPiece(shelves, 'refreshLookStore'))).toEqual({});
+});
+
 it('leaves out a callback that never ran, inside code that did', () => {
   // The graph's look store wakes when a custom look is deleted: that
   // callback never runs on the stills' page, the line handing it over does.
