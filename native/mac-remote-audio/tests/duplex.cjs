@@ -25,11 +25,10 @@ if (ask(enginePath, '--audio-permission') !== 'granted') {
   );
 }
 // The engine's word counts the screen's list as well, and with that one alone
-// macOS still asked. GitHub's Mac allows its agent the screen and not the
-// sound: the question stood on a screen with nobody at it, Core Audio held the
-// helper's capture behind it, gave up after 90 seconds and never sent a frame,
-// and this test waited for the first one until the run was cancelled (nine runs
-// of nine, 2026-10 to 2026-12). Where somebody can answer, it still runs.
+// macOS still asks. GitHub's Mac allows its agent the screen and not the sound:
+// the question stood on a screen with nobody at it, and Core Audio held the
+// helper's capture behind it for 90 seconds. Where somebody can answer, this
+// test still runs.
 const sound = ask(sourcePath, '--sound-permission');
 if (sound === 'denied') {
   skip('macOS was told not to let this test launcher record the sound');
@@ -184,22 +183,6 @@ async function run() {
         measure = { seconds, resolve, reject };
       });
     await readyPromise;
-    await request(8, Buffer.from('lan'));
-    await level(0.15);
-    const baseline = await level(3);
-    await request(1);
-    for (let n = 0; n < 8; ++n) pushTone(240);
-    feed = true;
-    await level(0.2);
-    const receivedLeak = await level(3);
-    assert.ok(
-      meterPeak > 0.001,
-      `Positive playback control never rendered: ${meterPeak}`,
-    );
-    feed = false;
-    await request(7);
-    await level(0.15);
-
     const source = start(
       sourcePath,
       volumePath ? [String(probeAmplitude)] : [],
@@ -224,6 +207,32 @@ async function run() {
         }),
       ]);
     assert.equal(await line(), 'ready');
+    source.stdin.write('start\n');
+    assert.match(await line(), /^playing /);
+    // The capture is opened with Core Audio's auto start: it waits for the first
+    // sound of another process, and sends nothing until one plays. This test
+    // measured silence first, so on a Mac with no music on it waited for ever
+    // (GitHub's, in every run from 2026-10 to 2026-12). The control's own tone
+    // opens it, and stops before the silence is measured.
+    await request(8, Buffer.from('lan'));
+    await level(0.15);
+    source.stdin.write('stop\n');
+    assert.equal(await line(), 'stopped');
+    await level(0.2);
+    const baseline = await level(3);
+    await request(1);
+    for (let n = 0; n < 8; ++n) pushTone(240);
+    feed = true;
+    await level(0.2);
+    const receivedLeak = await level(3);
+    assert.ok(
+      meterPeak > 0.001,
+      `Positive playback control never rendered: ${meterPeak}`,
+    );
+    feed = false;
+    await request(7);
+    await level(0.15);
+
     source.stdin.write('start\n');
     assert.match(await line(), /^playing /);
     await level(0.2);
