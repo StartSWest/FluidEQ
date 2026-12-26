@@ -7,6 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import fs from 'fs';
 import path from 'path';
 import writeFileAtomically from '../atomicWrite';
+import removeWithoutFollowing from '../removeWithoutFollowing';
 
 /**
  * What the animations' own chats left in the Studio chat's folder, taken
@@ -15,31 +16,12 @@ import writeFileAtomically from '../atomicWrite';
  * transcript, drafts and files in a folder named by its key, the project's
  * id with `#animator:<name>` after it, encoded as a file name.
  *
- * Removed without ever following a link: a link or junction inside is
- * unlinked as a link, so nothing it points at is touched - a recursive
- * delete that followed links once emptied this project's own checkout.
+ * Removed without ever following a link (`removeWithoutFollowing.ts`).
  * Folders of the scene's own chats never carry the mark and stay.
  */
 
 /** The animator mark as it appears in a folder name. */
 const MARK = encodeURIComponent('#animator:');
-
-const removeWithoutFollowing = (target: string) => {
-  const stats = fs.lstatSync(target);
-  if (stats.isSymbolicLink() || !stats.isDirectory()) {
-    try {
-      fs.unlinkSync(target);
-    } catch {
-      // A directory link Windows will only remove as a directory.
-      fs.rmdirSync(target);
-    }
-    return;
-  }
-  fs.readdirSync(target).forEach((name) =>
-    removeWithoutFollowing(path.join(target, name)),
-  );
-  fs.rmdirSync(target);
-};
 
 /**
  * Claude Code's conversations the animators had. Claude Code keeps them

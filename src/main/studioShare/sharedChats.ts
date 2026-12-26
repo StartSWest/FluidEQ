@@ -2,6 +2,7 @@ import { createHash, randomUUID } from 'crypto';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
+import removeWithoutFollowing from '../removeWithoutFollowing';
 
 /**
  * The Studio's chats, kept in one place that FluidWallpapers and FluidEQ
@@ -463,22 +464,8 @@ const move = (from: string, to: string) => {
       throw error;
     }
     fs.cpSync(from, to, { recursive: true, errorOnExist: true, force: false });
-    fs.rmSync(from, { recursive: true, force: true });
+    removeWithoutFollowing(from);
   }
-};
-
-/** Removed without following a link: a link itself goes, never what it names. */
-const removeHere = (target: string) => {
-  const stats = statOf(target);
-  if (!stats) {
-    return;
-  }
-  if (stats.isSymbolicLink() || !stats.isDirectory()) {
-    fs.rmSync(target, { force: true });
-    return;
-  }
-  fs.readdirSync(target).forEach((name) => removeHere(path.join(target, name)));
-  fs.rmdirSync(target);
 };
 
 /** The plain folders inside `dir`, by name. */
@@ -616,7 +603,7 @@ const mergeFolder = (from: string, to: string) => {
     if (statOf(target)) {
       // The same reply's version, or the same past chat, under its own id:
       // one copy of it is enough.
-      removeHere(source);
+      removeWithoutFollowing(source);
     } else {
       move(source, target);
     }
@@ -881,7 +868,7 @@ export const moveSharedChat = (
         folder: toFolder,
       }),
     );
-    removeHere(path.join(from, CHAT_MARK_FILE));
+    removeWithoutFollowing(path.join(from, CHAT_MARK_FILE));
     releaseChatLock(from, app, deps);
     if (isPlainFolder(from) && fs.readdirSync(from).length === 0) {
       fs.rmdirSync(from);

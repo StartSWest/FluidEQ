@@ -221,6 +221,43 @@ describe('bringing an old chat in', () => {
     expect(fs.existsSync(path.join(to(), 'brief.txt'))).toBe(false);
   });
 
+  it('moves them whole from another drive, a read-only folder too', () => {
+    write(path.join(from(), 'chat.json'), chat(['m1', 'r1']));
+    write(path.join(from(), 'versions', 'r1', 'pack.json'), '{}');
+    // Another drive: nothing can be renamed onto it. And the Node inside
+    // Electron, which refuses a read-only folder (`removeWithoutFollowing.ts`).
+    const refuse = (code: string) => () => {
+      throw Object.assign(new Error(code), { code });
+    };
+    const renamed = fs.renameSync;
+    const spies = [
+      jest
+        .spyOn(fs, 'renameSync')
+        .mockImplementation((source, target) =>
+          String(source).startsWith(from())
+            ? refuse('EXDEV')()
+            : renamed(source, target),
+        ),
+      jest.spyOn(fs, 'rmSync').mockImplementation((target) => {
+        if (fs.statSync(target, { throwIfNoEntry: false })?.isDirectory()) {
+          refuse('EPERM')();
+        }
+        fs.unlinkSync(target);
+      }),
+    ];
+    try {
+      expect(bringChatInto(from(), to(), 'fluideq', deps)).toBe('moved');
+    } finally {
+      spies.forEach((spy) => spy.mockRestore());
+    }
+    expect(idsIn(path.join(to(), 'chat.json'))).toEqual(['m1', 'r1']);
+    expect(fs.existsSync(path.join(to(), 'versions', 'r1', 'pack.json'))).toBe(
+      true,
+    );
+    expect(fs.existsSync(path.join(from(), 'versions'))).toBe(false);
+    expect(fs.existsSync(path.join(from(), 'chat.json'))).toBe(false);
+  });
+
   it('has nothing to bring from a folder with no chat', () => {
     write(path.join(from(), 'brief.txt'), 'the brief');
     expect(bringChatInto(from(), to(), 'fluidwallpapers', deps)).toBe(

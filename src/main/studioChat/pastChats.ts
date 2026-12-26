@@ -13,6 +13,7 @@ import {
   type IStudioChatPast,
 } from '../../common/studioChat';
 import writeFileAtomically from '../atomicWrite';
+import removeWithoutFollowing from '../removeWithoutFollowing';
 import type { TAgentProject } from '../studioAgent/agentProject';
 import type { TTranscripts } from './chatTranscript';
 import { listClaudeHistory, loadClaudeHistory, titleOf } from './claudeHistory';
@@ -145,10 +146,7 @@ export const createPastChats = ({
     kept(projectId)
       .slice(MAX_PAST_CHATS)
       .forEach(({ id }) =>
-        fs.rmSync(path.join(pastDir(projectId), id), {
-          recursive: true,
-          force: true,
-        }),
+        removeWithoutFollowing(path.join(pastDir(projectId), id)),
       );
   };
 
@@ -254,7 +252,7 @@ export const createPastChats = ({
           path.join(dir, VERSIONS_DIR),
           transcripts.versionsOf(projectId),
         );
-        fs.rmSync(dir, { recursive: true, force: true });
+        removeWithoutFollowing(dir);
       }
     } catch (error) {
       logger?.warn(`A past Studio chat could not be opened: ${String(error)}`);
@@ -265,10 +263,7 @@ export const createPastChats = ({
   const remove = async (id: unknown): Promise<IStudioChatPast[]> => {
     const project = agentProject();
     if (project.ok && typeof id === 'string' && PAST_ID.test(id)) {
-      fs.rmSync(path.join(pastDir(project.id), id), {
-        recursive: true,
-        force: true,
-      });
+      removeWithoutFollowing(path.join(pastDir(project.id), id));
     }
     return list();
   };

@@ -7,6 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import { createHash } from 'crypto';
 import fs from 'fs';
 import path from 'path';
+import removeWithoutFollowing from '../removeWithoutFollowing';
 
 /**
  * FluidEQ's own agent skills for making scenes (Ivan, 2026-11-09: "do this
@@ -220,6 +221,6 @@ export const removePlacedSkills = (
 export const removeOldChatPlugin = (root: string): void => {
   const copy = path.join(root, 'skills-plugin');
   if (isPlainDirectory(copy) && plainFilesUnder(copy) !== undefined) {
-    fs.rmSync(copy, { recursive: true });
+    removeWithoutFollowing(copy);
   }
 };
