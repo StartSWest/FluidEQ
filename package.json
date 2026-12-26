@@ -220,7 +220,13 @@
       "onlyLoadAppFromAsar": true
     },
     "asarUnpack": ["**/*.{node,dll,dylib}", "**/*.so*"],
-    "files": ["dist", "node_modules", "package.json"],
+    "files": [
+      "dist",
+      "node_modules",
+      "package.json",
+      "!node_modules/onnxruntime-node/bin/napi-v*/!(${platform})/**",
+      "!node_modules/onnxruntime-node/bin/napi-v*/*/!(${arch})/**"
+    ],
     "beforePack": ".erb/scripts/nsis-archive-filter.cjs",
     "afterSign": ".erb/scripts/after-sign.cjs",
     "mac": {
