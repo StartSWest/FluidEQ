@@ -143,7 +143,7 @@ export interface IAppProcess {
   detail?: string;
   /**
    * Memory in megabytes: the private working set where the meter can read it
-   * (`applyReadings`), the working set otherwise. Undefined when nothing has
+   * (`rowsFromReadings`), the working set otherwise. Undefined when nothing has
    * measured it — which is a dash in the window, never a zero, because a zero
    * reads as a process that costs nothing rather than one nobody has asked.
    */
@@ -438,5 +438,9 @@ const ROLE_ORDER: readonly TProcessRole[] = [
 export const byRole = (a: IAppProcess, b: IAppProcess): number =>
   ROLE_ORDER.indexOf(a.role) - ROLE_ORDER.indexOf(b.role);
 
-export const megabytes = (bytes: number): number =>
-  Math.round(bytes / (1024 * 1024));
+/**
+ * Not rounded: the list writes one decimal and adds the rows up as they are.
+ * Rounded here, a helper of half a megabyte was one or none, and the total
+ * was off by every row's rounding together.
+ */
+export const megabytes = (bytes: number): number => bytes / (1024 * 1024);

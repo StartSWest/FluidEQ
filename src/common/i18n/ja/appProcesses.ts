@@ -93,15 +93,15 @@ const appProcesses: Record<keyof typeof en, string> = {
   'app.processes.gpuMemory': 'GPU メモリ',
   'app.processes.io': 'I/O',
   'app.processes.memoryHelp':
-    '各プロセスが単独で使う RAM。共有部分は一度だけ数えます。タスク マネージャーの「メモリ」列と同じです。',
+    '各プロセスが単独で使う RAM。タスク マネージャーの「メモリ」列と同じです。複数のプロセスが共有するメモリは、どちらの値にも含まれません。',
   'app.processes.cpuHelp':
-    '直近 2 秒間に PC のすべてのプロセッサのうち使った割合。タスク マネージャーと同じ数え方です。',
+    '直近 2 秒間に PC のすべてのプロセッサのうち使った割合。タスク マネージャーの「詳細」タブと同じ数え方です。',
   'app.processes.gpuHelp':
-    '直近 2 秒間で最も忙しいグラフィックス エンジンの使用率。タスク マネージャーの GPU 列と同じです。下はそのエンジンの種類。',
+    '直近 2 秒間で最も忙しいグラフィックス エンジンの使用率。タスク マネージャーの GPU 列と同じです。下はそのエンジンの種類。FluidEQ は隠れている間や最小化中は何も描かないため、タスク マネージャーを上に重ねるとその列は 0% になります。',
   'app.processes.gpuMemoryHelp':
     'グラフィックス カード自身のメモリ。下はカードが PC の RAM から借りている分。',
   'app.processes.ioHelp':
-    '直近 2 秒間の 1 秒あたりの読み書きすべて。ファイルに加え、FluidEQ のプロセス同士の受け渡しも含みます。',
+    '1 秒ごとのすべての読み書き。ファイルだけでなく、画面が描画をグラフィックスに渡すような FluidEQ のプロセス同士の受け渡しも含み、その分は両方で 1 回ずつ数えます。タスク マネージャーの「ディスク」列にあるディスクだけの値は、Windows が管理者として実行されたプログラムにしか渡しません。',
   'app.processes.megabytes': '{value} MB',
   'app.processes.megabytesPerSecond': '{value} MB/s',
   'app.processes.gpuShared': '共有 +{value} MB',
@@ -110,8 +110,9 @@ const appProcesses: Record<keyof typeof en, string> = {
   'app.processes.totalLabel': 'FluidEQ の合計',
   'app.processes.totalWhat':
     '上の行すべて。ただし他のプログラムと共有する Windows のオーディオ サービスは除きます。ブラウザーなど、FluidEQ が開くだけのプログラムは FluidEQ ではないため表示されません。',
-  'app.processes.ioNote':
-    'I/O はすべての読み書きを数えます。ファイルだけでなく、画面が描画をグラフィックスに渡すような FluidEQ のプロセス同士の受け渡しも含みます。タスク マネージャーの「ディスク」列にあるディスクだけの値は、Windows が管理者として実行されたプログラムにしか渡しません。',
+  'app.processes.counted': 'それぞれの値が数えるもの',
+  'app.processes.ended': '終了',
+  'app.processes.noScene': '再生中のシーンはありません。',
   'app.processes.sharedTag': '合計に含めない',
   'app.processes.name.crashReporter': 'クラッシュ レポーター',
   'app.processes.what.crashReporter':

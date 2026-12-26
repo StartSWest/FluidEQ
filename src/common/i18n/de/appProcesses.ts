@@ -93,15 +93,15 @@ const appProcesses: Record<keyof typeof en, string> = {
   'app.processes.gpuMemory': 'GPU-Speicher',
   'app.processes.io': 'E/A',
   'app.processes.memoryHelp':
-    'Was jeder Prozess allein im RAM belegt, Geteiltes nur einmal gezählt: die Spalte „Arbeitsspeicher“ im Task-Manager.',
+    'Was jeder Prozess allein im RAM belegt, wie in der Spalte „Arbeitsspeicher“ des Task-Managers. Speicher, den sich mehrere Prozesse teilen, steckt in keinem der Werte, weder dort noch hier.',
   'app.processes.cpuHelp':
-    'Anteil an allen Prozessoren des PCs in den letzten zwei Sekunden, gezählt wie im Task-Manager.',
+    'Anteil an allen Prozessoren des PCs in den letzten zwei Sekunden, gezählt wie auf der Registerkarte „Details“ im Task-Manager.',
   'app.processes.gpuHelp':
-    'Anteil der am stärksten ausgelasteten Grafik-Engine in den letzten zwei Sekunden, wie die GPU-Spalte im Task-Manager. Darunter, welche Engine.',
+    'Anteil der am stärksten ausgelasteten Grafik-Engine in den letzten zwei Sekunden, wie die GPU-Spalte im Task-Manager. Darunter, welche Engine. FluidEQ zeichnet nichts, solange es verdeckt oder minimiert ist; liegt der Task-Manager darüber, fällt diese Spalte dort auf 0 %.',
   'app.processes.gpuMemoryHelp':
     'Speicher auf der Grafikkarte selbst. Darunter, was die Karte vom Arbeitsspeicher des PCs nutzt.',
   'app.processes.ioHelp':
-    'Alles, was pro Sekunde gelesen und geschrieben wird, über die letzten zwei Sekunden: Dateien und FluidEQs eigene Prozesse, die einander Arbeit übergeben.',
+    'Alles, was pro Sekunde gelesen und geschrieben wird: Dateien, aber auch FluidEQs Prozesse, die einander Arbeit übergeben, etwa die Oberfläche ihre Zeichnung an die Grafik; das zählt bei beiden je einmal. Nur die Festplatte, wie in der Spalte „Datenträger“ des Task-Managers, ist ein Wert, den Windows nur Programmen gibt, die als Administrator laufen.',
   'app.processes.megabytes': '{value} MB',
   'app.processes.megabytesPerSecond': '{value} MB/s',
   'app.processes.gpuShared': '+{value} MB geteilt',
@@ -110,8 +110,9 @@ const appProcesses: Record<keyof typeof en, string> = {
   'app.processes.totalLabel': 'FluidEQ insgesamt',
   'app.processes.totalWhat':
     'Alle Zeilen oben außer dem Windows-Audiodienst, den andere Programme mitnutzen. Ein Programm, das FluidEQ nur für Sie öffnet, etwa Ihr Browser, gehört nicht zu FluidEQ und wird nicht aufgeführt.',
-  'app.processes.ioNote':
-    'E/A zählt jedes Lesen und Schreiben: Dateien, aber auch FluidEQs Prozesse, die einander Arbeit übergeben, etwa die Oberfläche, die ihre Zeichnung an die Grafik reicht. Den reinen Datenträgerwert aus der Spalte „Datenträger“ im Task-Manager gibt Windows nur Programmen, die als Administrator laufen.',
+  'app.processes.counted': 'Was jeder Wert zählt',
+  'app.processes.ended': 'beendet',
+  'app.processes.noScene': 'Es läuft keine Szene.',
   'app.processes.sharedTag': 'nicht in der Summe',
   'app.processes.name.crashReporter': 'Absturzberichte',
   'app.processes.what.crashReporter':

@@ -93,15 +93,15 @@ const appProcesses: Record<keyof typeof en, string> = {
   'app.processes.gpuMemory': 'Memoria de GPU',
   'app.processes.io': 'E/S',
   'app.processes.memoryHelp':
-    'Lo que cada proceso ocupa en RAM por sí solo, sin contar dos veces lo compartido: la columna Memoria del Administrador de tareas.',
+    'Lo que cada proceso ocupa en RAM por sí solo, como en la columna Memoria del Administrador de tareas. La memoria que comparten varios procesos no está en ninguna de las cifras, ni allí ni aquí.',
   'app.processes.cpuHelp':
-    'Parte de todos los procesadores del PC en los últimos dos segundos, contada como en el Administrador de tareas.',
+    'Parte de todos los procesadores del PC en los últimos dos segundos, contada como en la pestaña Detalles del Administrador de tareas.',
   'app.processes.gpuHelp':
-    'Parte del motor gráfico más ocupado en los últimos dos segundos, como la columna GPU del Administrador de tareas. Debajo, qué motor.',
+    'Parte del motor gráfico más ocupado en los últimos dos segundos, como la columna GPU del Administrador de tareas. Debajo, qué motor. FluidEQ no dibuja nada mientras está tapado o minimizado, así que con el Administrador de tareas encima esa columna baja a 0 %.',
   'app.processes.gpuMemoryHelp':
     'Memoria de la propia tarjeta gráfica. Debajo, la que la tarjeta toma de la RAM del PC.',
   'app.processes.ioHelp':
-    'Todo lo que se lee y escribe por segundo en los últimos dos segundos: archivos, y los procesos de FluidEQ pasándose trabajo entre sí.',
+    'Todo lo que se lee y se escribe cada segundo: archivos, y también los procesos de FluidEQ pasándose trabajo, como la interfaz entregando su dibujo a Gráficos, que cuenta una vez en cada uno. La cifra solo de disco, la de la columna Disco del Administrador de tareas, Windows solo se la da a programas ejecutados como administrador.',
   'app.processes.megabytes': '{value} MB',
   'app.processes.megabytesPerSecond': '{value} MB/s',
   'app.processes.gpuShared': '+{value} MB compartida',
@@ -110,8 +110,9 @@ const appProcesses: Record<keyof typeof en, string> = {
   'app.processes.totalLabel': 'FluidEQ en total',
   'app.processes.totalWhat':
     'Todas las filas de arriba salvo el servicio de audio de Windows, que comparten otros programas. Un programa que FluidEQ solo abre por ti, como tu navegador, no es FluidEQ y no aparece.',
-  'app.processes.ioNote':
-    'E/S cuenta cada lectura y escritura: archivos, y también los procesos de FluidEQ pasándose trabajo, como la interfaz entregando su dibujo a Gráficos. La cifra solo de disco de la columna Disco del Administrador de tareas Windows solo se la da a programas ejecutados como administrador.',
+  'app.processes.counted': 'Qué cuenta cada cifra',
+  'app.processes.ended': 'terminado',
+  'app.processes.noScene': 'No hay ninguna escena en marcha.',
   'app.processes.sharedTag': 'fuera del total',
   'app.processes.name.crashReporter': 'Informe de fallos',
   'app.processes.what.crashReporter':

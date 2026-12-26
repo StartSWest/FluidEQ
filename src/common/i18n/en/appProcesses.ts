@@ -96,15 +96,15 @@ const appProcesses = {
   'app.processes.gpuMemory': 'GPU memory',
   'app.processes.io': 'I/O',
   'app.processes.memoryHelp':
-    'What each process alone holds in RAM, shared pages counted once: Task Manager’s Memory column.',
+    'What each process alone holds in RAM, as in Task Manager’s Memory column. Memory that several processes share is in none of the figures, there or here.',
   'app.processes.cpuHelp':
-    'Share of all the PC’s processors over the last two seconds, as Task Manager counts it.',
+    'Share of all the PC’s processors over the last two seconds, as Task Manager’s Details tab counts it.',
   'app.processes.gpuHelp':
-    'Share of the busiest graphics engine over the last two seconds, as Task Manager’s GPU column counts it. Under it, which engine.',
+    'Share of the busiest graphics engine over the last two seconds, as Task Manager’s GPU column counts it. Under it, which engine. FluidEQ draws nothing while it is covered or minimized, so with Task Manager over it that column falls to 0%.',
   'app.processes.gpuMemoryHelp':
     'Memory on the graphics card itself. Under it, what the card uses of the PC’s own RAM.',
   'app.processes.ioHelp':
-    'Everything read and written each second over the last two seconds: files, and FluidEQ’s own processes passing work to each other.',
+    'Everything read and written each second: files, and also FluidEQ’s processes passing work to each other, like the interface handing its drawing to Graphics, which counts once in each. The disk alone, as in Task Manager’s Disk column, is a figure Windows gives only to programs run as administrator.',
   'app.processes.megabytes': '{value} MB',
   'app.processes.megabytesPerSecond': '{value} MB/s',
   'app.processes.gpuShared': '+{value} MB shared',
@@ -113,8 +113,9 @@ const appProcesses = {
   'app.processes.totalLabel': 'FluidEQ in total',
   'app.processes.totalWhat':
     'Every row above except Windows’ audio service, which other programs share. A program FluidEQ only opens for you, like your browser, is not FluidEQ and is not listed.',
-  'app.processes.ioNote':
-    'I/O counts every read and write: files, and also FluidEQ’s processes passing work to each other, like the interface handing its drawing to Graphics. The disk-only figure in Task Manager’s Disk column is one Windows gives only to programs run as administrator.',
+  'app.processes.counted': 'What each figure counts',
+  'app.processes.ended': 'ended',
+  'app.processes.noScene': 'No scene is playing.',
   'app.processes.sharedTag': 'not in the total',
   'app.processes.name.crashReporter': 'Crash reporter',
   'app.processes.what.crashReporter':

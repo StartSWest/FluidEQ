@@ -21,11 +21,16 @@ it under the terms of the GNU General Public License version 3 or later.
  * Four columns of numbers sat in 960px; seven (PID, memory, CPU, GPU, GPU
  * memory, reads and writes) left the name column a third of the body and the
  * sentences four lines deep. The name column takes the extra width; the
- * number columns are sized by their content and do not move. A window too
- * narrow for that lays the rows out as cards instead (below).
+ * number columns hold the room of the widest figure each can show
+ * (`.processes__room`) and do not move. A window too narrow for that lays the
+ * rows out as cards instead (below).
+ *
+ * As tall as it may be from its first frame, not as tall as its rows: it
+ * opened 358px tall with no answer yet and was 952 a moment later.
  */
 .dialog-frame.processes {
-  @include dialog.size(1160px, 1000px);
+  @include dialog.size(1280px, 1000px);
+  height: 100%;
 }
 
 /*
@@ -50,7 +55,29 @@ it under the terms of the GNU General Public License version 3 or later.
   container: processes / inline-size;
 }
 
-// The notes on the left of the foot, one per line.
+// What the columns count, under the rail's own words.
+.processes__counted {
+  dl {
+    display: grid;
+    margin: 10px 0 0;
+    gap: 10px;
+  }
+
+  dt {
+    color: $text-muted;
+    font-size: $text-small;
+    font-weight: $weight-semibold;
+  }
+
+  dd {
+    margin: 2px 0 0;
+    color: $text-faint;
+    font-size: $text-small;
+    line-height: 1.45;
+  }
+}
+
+// The notes on the left of the foot, one per line and always both.
 .processes__notes {
   display: grid;
   gap: 2px;
@@ -62,6 +89,14 @@ it under the terms of the GNU General Public License version 3 or later.
   line-height: 1.4;
 }
 
+// One line however long the scene's name: a second one moved the table.
+.processes__scenes {
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 // Opaque, so the rows scrolling under the heads and the total do not show
 // through.
 $head-ground: color-mix(in oklab, $surface-base 82%, $surface-panel);
@@ -69,6 +104,7 @@ $rule: 1px solid color-mix(in srgb, $edge-tint 9%, transparent);
 
 .processes__table {
   width: 100%;
+  height: 100%;
   border-collapse: separate;
   border-spacing: 0;
   font-size: $text-body;
@@ -82,23 +118,42 @@ $rule: 1px solid color-mix(in srgb, $edge-tint 9%, transparent);
     top: 0;
   }
 
+  // Every cell lays its ground a pixel under the next one's: a column seldom
+  // ends on a whole pixel, and two grounds that only meet in the middle of
+  // one drew a line down the head and the total.
+  th,
+  tfoot td {
+    background: $head-ground;
+
+    &:not(:last-child) {
+      box-shadow: 1px 0 0 $head-ground;
+    }
+  }
+
+  // A pixel past the edge: the body's height is seldom a whole number of
+  // pixels, and in what was left under it the words going by showed.
   tfoot {
     position: sticky;
     z-index: 2;
-    bottom: 0;
+    bottom: -1px;
   }
 
   th {
     padding: 9px 12px;
     border-bottom: $rule;
     color: $text-faint;
-    background: $head-ground;
     font-size: $text-small;
     font-weight: $weight-bold;
     @include tracking(0.08em);
     text-align: left;
     text-transform: uppercase;
     white-space: nowrap;
+  }
+
+  // Over the end its figures line up at, now that the column is wider than
+  // its own name.
+  th.processes__number {
+    text-align: right;
   }
 
   // A head that explains itself on hover says so, quietly.
@@ -117,7 +172,11 @@ $rule: 1px solid color-mix(in srgb, $edge-tint 9%, transparent);
     vertical-align: top;
   }
 
-  tbody tr:last-child td {
+  // What the rows leave of the height, so that none of them is stretched and
+  // the total stands at the foot with one row or with twenty.
+  .processes__rest td {
+    height: 100%;
+    padding: 0;
     border-bottom: none;
   }
 
@@ -125,7 +184,6 @@ $rule: 1px solid color-mix(in srgb, $edge-tint 9%, transparent);
   tfoot td {
     border-top: 1px solid color-mix(in srgb, $edge-tint 18%, transparent);
     border-bottom: none;
-    background: $head-ground;
   }
 
   tfoot .processes__name {
@@ -184,49 +242,72 @@ $rule: 1px solid color-mix(in srgb, $edge-tint 9%, transparent);
 }
 
 /*
- * How loaded the figure is, as a short bar along the foot of its cell, right
- * aligned under the number: its column's full level is the cell's width
+ * How loaded the figure is, as a short bar right under the number, from its
+ * right end: its column's full level is the column's width
  * (`ProcessesTable`). Task Manager tints the whole cell for this; a tint on
  * every busy cell drew the columns as stripes down the table, and the bar
- * says the same with a line. An image layer, so it sits over the marked
- * row's own tint rather than replacing it.
+ * says the same with a line. Along the foot of the cell, where it was, it lay
+ * four lines of explanation away from its figure.
  */
-.processes__table td.processes__number {
-  background-image: linear-gradient(
-    90deg,
-    color-mix(in srgb, $secondary-default 45%, transparent),
-    $secondary-default
-  );
-  background-repeat: no-repeat;
-  background-position: right 12px bottom 5px;
-  background-size: calc(var(--processes-load, 0) * (100% - 24px)) 2px;
-}
-
 .processes__figure {
   display: block;
-  color: $text-muted;
+  padding-bottom: 4px;
+  color: $text-primary;
+  background: linear-gradient(
+      90deg,
+      color-mix(in srgb, $secondary-default 45%, transparent),
+      $secondary-default
+    )
+    right bottom / calc(var(--processes-load, 0) * 100%) 2px no-repeat;
+
+  // An id, a zero and a dash cost nothing: the figures that do stand out.
+  &.is-nothing {
+    color: $text-faint;
+  }
 }
 
-// The engine under a GPU figure, the shared memory under the card's own.
+/*
+ * The engine under a GPU figure, the shared memory under the card's own, the
+ * processes counted with this one under its id. The line is there with
+ * nothing in it, and its words never widen the column: the head has made room
+ * for the longest of the usual ones, and a longer one ends in an ellipsis
+ * with the whole of it on hover.
+ */
 .processes__under {
   display: block;
-  margin-top: 3px;
+  width: 0;
+  min-width: 100%;
+  min-height: 1lh;
+  margin-top: 2px;
+  overflow: hidden;
   color: $text-faint;
   font-size: $text-small;
+  text-overflow: ellipsis;
+
+  &[aria-label] {
+    cursor: help;
+  }
 }
 
-.processes__pid {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: $text-faint;
-}
+/*
+ * The widest figure of the column and the widest line under it, written in
+ * its head and never seen, in the very letter the figures wear. A table
+ * measures its columns by everything in them, so with these there no figure
+ * is ever the widest, and nothing beside it moves when one gains a digit.
+ */
+.processes__room {
+  display: block;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  font-size: $text-body;
+  font-weight: $weight-regular;
+  letter-spacing: normal;
+  text-transform: none;
 
-// How many more processes the row counts: a console host, a chat's tools.
-// Their names are on hover.
-.processes__started {
-  @include badge-quiet;
-  cursor: help;
+  .processes__under {
+    width: auto;
+  }
 }
 
 // The one row somebody is usually looking for. Marked rather than moved: the
@@ -239,8 +320,14 @@ $rule: 1px solid color-mix(in srgb, $edge-tint 9%, transparent);
   background-color: color-mix(in srgb, $secondary-default 5.5%, transparent);
 }
 
-.processes tr.is-this-window .processes__figure {
-  color: $text-primary;
+// A process that has ended while the list was open: its place is kept, and
+// its words step back.
+.processes tr.has-ended {
+  .processes__name,
+  .processes__what,
+  .processes__figure {
+    color: $text-dim;
+  }
 }
 
 // A process FluidEQ runs in but does not own: shown, quietly, and left out of
@@ -260,7 +347,8 @@ $rule: 1px solid color-mix(in srgb, $edge-tint 9%, transparent);
 /*
  * A table narrower than its seven columns can hold: each row a card, the
  * name and its sentence across the top and the figures in a row of small
- * labelled cells under them, which wrap. The heads go — each figure carries
+ * labelled cells under them, as wide as what each can show, wrapping only
+ * where six do not fit. The heads go — each figure carries
  * its own label — and the total stays held at the foot.
  */
 @container processes (max-width: #{$bp-md}) {
@@ -283,17 +371,17 @@ $rule: 1px solid color-mix(in srgb, $edge-tint 9%, transparent);
 
     tr {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(6.4rem, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(7.6rem, 1fr));
       border-bottom: $rule;
     }
 
-    tbody tr:last-child {
+    td {
       border-bottom: none;
     }
 
-    td,
-    tbody tr:last-child td {
-      border-bottom: none;
+    // Blocks have no height to share out: the rows simply follow each other.
+    .processes__rest {
+      display: none;
     }
 
     td.processes__who {
@@ -303,9 +391,12 @@ $rule: 1px solid color-mix(in srgb, $edge-tint 9%, transparent);
 
     td.processes__number {
       width: auto;
-      padding: 6px 12px 10px;
-      background-position: left 12px bottom 5px;
+      padding: 6px 12px 8px;
       text-align: left;
+    }
+
+    .processes__figure {
+      background-position: left bottom;
     }
 
     td.processes__number::before {
@@ -341,6 +432,8 @@ $rule: 1px solid color-mix(in srgb, $edge-tint 9%, transparent);
 
     tfoot td {
       border-top: none;
+      background: none;
+      box-shadow: none;
     }
 
     tfoot .processes__what {
@@ -350,5 +443,12 @@ $rule: 1px solid color-mix(in srgb, $edge-tint 9%, transparent);
 
   .processes__what {
     max-width: none;
+  }
+}
+
+// The narrowest the app's own window goes: all six side by side.
+@container processes (min-width: #{$bp-sm}) and (max-width: #{$bp-md}) {
+  .processes__table tr {
+    grid-template-columns: 5.4fr 7fr 7fr 6.4fr 9.6fr 7fr;
   }
 }

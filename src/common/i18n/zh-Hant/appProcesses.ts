@@ -92,15 +92,15 @@ const appProcesses: Record<keyof typeof en, string> = {
   'app.processes.gpuMemory': 'GPU 記憶體',
   'app.processes.io': 'I/O',
   'app.processes.memoryHelp':
-    '每個處理程序單獨占用的記憶體，共用部分只算一次：即工作管理員的「記憶體」欄。',
+    '每個處理程序單獨占用的記憶體，與工作管理員的「記憶體」欄相同。多個處理程序共用的記憶體不計入任何一個數值，兩邊都是如此。',
   'app.processes.cpuHelp':
-    '最近兩秒內占全部處理器的比例，算法與工作管理員相同。',
+    '最近兩秒內占全部處理器的比例，算法與工作管理員的「詳細資料」索引標籤相同。',
   'app.processes.gpuHelp':
-    '最近兩秒內最忙碌的圖形引擎使用率，與工作管理員的 GPU 欄相同。下方是哪個引擎。',
+    '最近兩秒內最忙碌的圖形引擎使用率，與工作管理員的 GPU 欄相同。下方是哪個引擎。FluidEQ 被遮住或最小化時不繪製任何內容，所以工作管理員蓋在上面時，該欄會降到 0%。',
   'app.processes.gpuMemoryHelp':
     '顯示卡本身的記憶體。下方是顯示卡借用的電腦記憶體。',
   'app.processes.ioHelp':
-    '最近兩秒內每秒讀寫的全部資料：檔案，以及 FluidEQ 各處理程序之間互相傳遞的工作。',
+    '每秒的全部讀寫：不只是檔案，也包括 FluidEQ 各處理程序之間傳遞工作，例如介面把繪圖交給圖形處理程序，這會在雙方各算一次。工作管理員「磁碟」欄中僅限磁碟的數值，Windows 只提供給以系統管理員身分執行的程式。',
   'app.processes.megabytes': '{value} MB',
   'app.processes.megabytesPerSecond': '{value} MB/s',
   'app.processes.gpuShared': '共用 +{value} MB',
@@ -108,8 +108,9 @@ const appProcesses: Record<keyof typeof en, string> = {
   'app.processes.totalLabel': 'FluidEQ 合計',
   'app.processes.totalWhat':
     '上方所有列，但不含與其他程式共用的 Windows 音訊服務。FluidEQ 只是為你開啟的程式（例如瀏覽器）不屬於 FluidEQ，不會列出。',
-  'app.processes.ioNote':
-    'I/O 計算每一次讀寫：不只是檔案，也包括 FluidEQ 各處理程序之間傳遞工作，例如介面把繪圖交給圖形處理程序。工作管理員「磁碟」欄中僅限磁碟的數值，Windows 只提供給以系統管理員身分執行的程式。',
+  'app.processes.counted': '每個數值統計什麼',
+  'app.processes.ended': '已結束',
+  'app.processes.noScene': '沒有正在播放的場景。',
   'app.processes.sharedTag': '不計入合計',
   'app.processes.name.crashReporter': '當機回報',
   'app.processes.what.crashReporter':

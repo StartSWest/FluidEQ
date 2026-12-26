@@ -94,15 +94,15 @@ const appProcesses: Record<keyof typeof en, string> = {
   'app.processes.gpuMemory': 'Memoria GPU',
   'app.processes.io': 'I/O',
   'app.processes.memoryHelp':
-    'Quanto ogni processo occupa da solo nella RAM, contando una volta sola ciò che è condiviso: la colonna Memoria di Gestione attività.',
+    'Quanto ogni processo occupa da solo nella RAM, come nella colonna Memoria di Gestione attività. La memoria che più processi condividono non è in nessuno dei valori, né lì né qui.',
   'app.processes.cpuHelp':
-    'Quota di tutti i processori del PC negli ultimi due secondi, contata come in Gestione attività.',
+    'Quota di tutti i processori del PC negli ultimi due secondi, contata come nella scheda Dettagli di Gestione attività.',
   'app.processes.gpuHelp':
-    'Quota del motore grafico più impegnato negli ultimi due secondi, come la colonna GPU di Gestione attività. Sotto, quale motore.',
+    'Quota del motore grafico più impegnato negli ultimi due secondi, come la colonna GPU di Gestione attività. Sotto, quale motore. FluidEQ non disegna nulla mentre è coperto o ridotto a icona, quindi con Gestione attività sopra quella colonna scende a 0%.',
   'app.processes.gpuMemoryHelp':
     'La memoria della scheda grafica stessa. Sotto, quella che la scheda prende dalla RAM del PC.',
   'app.processes.ioHelp':
-    'Tutto ciò che viene letto e scritto al secondo negli ultimi due secondi: file, e i processi di FluidEQ che si passano lavoro tra loro.',
+    'Tutto ciò che viene letto e scritto ogni secondo: file, ma anche i processi di FluidEQ che si passano lavoro, come l’interfaccia che consegna il suo disegno alla Grafica, contato una volta in ciascuno. Il dato del solo disco, quello della colonna Disco di Gestione attività, Windows lo dà solo ai programmi eseguiti come amministratore.',
   'app.processes.megabytes': '{value} MB',
   'app.processes.megabytesPerSecond': '{value} MB/s',
   'app.processes.gpuShared': '+{value} MB condivisa',
@@ -111,8 +111,9 @@ const appProcesses: Record<keyof typeof en, string> = {
   'app.processes.totalLabel': 'FluidEQ in totale',
   'app.processes.totalWhat':
     'Tutte le righe sopra tranne il servizio audio di Windows, condiviso con altri programmi. Un programma che FluidEQ apre solo per te, come il browser, non è FluidEQ e non compare.',
-  'app.processes.ioNote':
-    'I/O conta ogni lettura e scrittura: file, ma anche i processi di FluidEQ che si passano lavoro, come l’interfaccia che consegna il suo disegno alla Grafica. Il dato del solo disco, quello della colonna Disco di Gestione attività, Windows lo dà solo ai programmi eseguiti come amministratore.',
+  'app.processes.counted': 'Che cosa conta ogni valore',
+  'app.processes.ended': 'terminato',
+  'app.processes.noScene': 'Nessuna scena in corso.',
   'app.processes.sharedTag': 'escluso dal totale',
   'app.processes.name.crashReporter': 'Segnalazione arresti',
   'app.processes.what.crashReporter':

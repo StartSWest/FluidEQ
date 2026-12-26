@@ -89,7 +89,7 @@ const BUILDERS: Record<string, readonly TBuilt[]> = {
       'look.texture.*',
     ],
   ],
-  'src/renderer/components/ProcessesDialog.tsx': ['app.processes.place.*'],
+  'src/renderer/components/ProcessesScenes.tsx': ['app.processes.place.*'],
   // The starter credits' titles, in the language's own plural forms.
   'src/renderer/components/StarterWelcome.tsx': [
     [

@@ -92,15 +92,15 @@ const appProcesses: Record<keyof typeof en, string> = {
   'app.processes.gpuMemory': 'GPU 메모리',
   'app.processes.io': 'I/O',
   'app.processes.memoryHelp':
-    '각 프로세스가 혼자 차지하는 RAM으로, 공유 부분은 한 번만 셉니다. 작업 관리자의 메모리 열과 같습니다.',
+    '각 프로세스가 혼자 차지하는 RAM으로, 작업 관리자의 메모리 열과 같습니다. 여러 프로세스가 함께 쓰는 메모리는 그곳이나 여기의 어느 수치에도 들어 있지 않습니다.',
   'app.processes.cpuHelp':
-    '최근 2초 동안 PC의 모든 프로세서 중 사용한 비율로, 작업 관리자와 같은 방식으로 셉니다.',
+    '최근 2초 동안 PC의 모든 프로세서 중 사용한 비율로, 작업 관리자의 세부 정보 탭과 같은 방식으로 셉니다.',
   'app.processes.gpuHelp':
-    '최근 2초 동안 가장 바쁜 그래픽 엔진의 사용률로, 작업 관리자의 GPU 열과 같습니다. 아래는 어떤 엔진인지입니다.',
+    '최근 2초 동안 가장 바쁜 그래픽 엔진의 사용률로, 작업 관리자의 GPU 열과 같습니다. 아래는 어떤 엔진인지입니다. FluidEQ는 가려져 있거나 최소화되어 있으면 아무것도 그리지 않으므로, 작업 관리자로 덮으면 그 열은 0%로 내려갑니다.',
   'app.processes.gpuMemoryHelp':
     '그래픽 카드 자체의 메모리입니다. 아래는 카드가 PC의 RAM에서 빌려 쓰는 양입니다.',
   'app.processes.ioHelp':
-    '최근 2초 동안 초당 읽고 쓴 모든 것: 파일, 그리고 FluidEQ 프로세스끼리 주고받는 작업도 포함합니다.',
+    '매초 읽고 쓰는 모든 것입니다. 파일뿐 아니라 인터페이스가 그림을 그래픽에 넘기는 것처럼 FluidEQ 프로세스끼리 주고받는 작업도 포함하며, 이는 양쪽에서 한 번씩 셉니다. 작업 관리자 디스크 열의 디스크만의 수치는 Windows가 관리자 권한으로 실행된 프로그램에만 제공합니다.',
   'app.processes.megabytes': '{value}MB',
   'app.processes.megabytesPerSecond': '{value}MB/s',
   'app.processes.gpuShared': '+{value}MB 공유',
@@ -108,8 +108,9 @@ const appProcesses: Record<keyof typeof en, string> = {
   'app.processes.totalLabel': 'FluidEQ 합계',
   'app.processes.totalWhat':
     '위의 모든 행. 단, 다른 프로그램과 함께 쓰는 Windows 오디오 서비스는 제외합니다. 브라우저처럼 FluidEQ가 열어 주기만 하는 프로그램은 FluidEQ가 아니므로 표시되지 않습니다.',
-  'app.processes.ioNote':
-    'I/O는 모든 읽기와 쓰기를 셉니다. 파일뿐 아니라 인터페이스가 그림을 그래픽에 넘기는 것처럼 FluidEQ 프로세스끼리 주고받는 작업도 포함합니다. 작업 관리자 디스크 열의 디스크만의 수치는 Windows가 관리자 권한으로 실행된 프로그램에만 제공합니다.',
+  'app.processes.counted': '각 수치가 세는 것',
+  'app.processes.ended': '종료됨',
+  'app.processes.noScene': '재생 중인 장면이 없습니다.',
   'app.processes.sharedTag': '합계 제외',
   'app.processes.name.crashReporter': '충돌 보고',
   'app.processes.what.crashReporter':
