@@ -62,7 +62,12 @@ const shutdownDevSession = () => {
 };
 
 const configuration: webpack.Configuration = {
-  devtool: 'inline-source-map',
+  // In files of their own beside each script, which DevTools fetches when it is
+  // opened, never inside the script. Chromium keeps a script as it came and
+  // again as text, two bytes a letter once one letter is outside Latin-1: the
+  // window's was 192 MB, 114 of them its map, and the map alone was 340 MB of
+  // the 2.2 GB the interface stood at in Processes (2026-12-25).
+  devtool: 'source-map',
 
   mode: 'development',
 
@@ -124,7 +129,7 @@ const configuration: webpack.Configuration = {
             loader: 'css-loader',
             options: {
               modules: true,
-              sourceMap: true,
+              sourceMap: false,
               importLoaders: 1,
             },
           },
@@ -134,7 +139,15 @@ const configuration: webpack.Configuration = {
       },
       {
         test: /\.s?css$/,
-        use: ['style-loader', 'css-loader', 'sass-loader'],
+        // No maps for the sheets, which can only travel inside them: each
+        // carried the whole of the shared partials it reads, 0.2 MB in every
+        // one of 261 sheets. That was 52 of the 79 MB of the window's script,
+        // and 59 of the 66 MB of text in its <style> elements.
+        use: [
+          'style-loader',
+          { loader: 'css-loader', options: { sourceMap: false } },
+          { loader: 'sass-loader', options: { sourceMap: false } },
+        ],
         exclude: /\.module\.s?(c|a)ss$/,
       },
       // Fonts
