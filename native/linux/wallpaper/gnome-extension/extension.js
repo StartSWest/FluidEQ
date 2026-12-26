@@ -7,6 +7,7 @@ import { Extension } from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import { BUS_NAME, INTERFACE, OBJECT_PATH } from './protocol.js';
 import DesktopColours from './colours.js';
+import isAppSeen from './seen.js';
 
 const belongsTo = (sender, pid) => {
   const [helperPid] = Gio.DBus.session
@@ -36,11 +37,21 @@ const matches = (window, entry) =>
   window.title === 'FluidEQ Desktop' &&
   Number.parseInt(window.get_description().split(' ')[0], 16) === entry.xid;
 
+/** The windows that are seen, and that cover: an app's own, never a panel's. */
+const SEEN_WINDOW_TYPES = new Set([
+  Meta.WindowType.NORMAL,
+  Meta.WindowType.DIALOG,
+  Meta.WindowType.MODAL_DIALOG,
+  Meta.WindowType.UTILITY,
+]);
+
 export default class FluidEQDesktop extends Extension {
   enable() {
     this.entries = new Map();
     this.colourClients = new Map();
     this.keyboardClients = new Map();
+    this.seenClients = new Map();
+    this.arranging = false;
     this.colours = new DesktopColours(Main.panel, Main.uiGroup);
     this.signals = [];
     this.exported = Gio.DBusExportedObject.wrapJSObject(INTERFACE, this);
@@ -64,12 +75,32 @@ export default class FluidEQDesktop extends Extension {
         }
       }
     });
-    listen(global.display, 'restacked', () => this.policy());
-    listen(global.display, 'in-fullscreen-changed', () => this.policy());
-    listen(global.workspace_manager, 'active-workspace-changed', () =>
-      this.policy(),
-    );
-    listen(Main.sessionMode, 'updated', () => this.policy());
+    const look = () => {
+      this.policy();
+      this.seenPolicy();
+    };
+    listen(global.display, 'restacked', look);
+    listen(global.display, 'in-fullscreen-changed', look);
+    listen(global.workspace_manager, 'active-workspace-changed', look);
+    listen(Main.sessionMode, 'updated', look);
+    // What `restacked` does not say: a window over FluidEQ made smaller or
+    // put away where it stands, and the overview, which shows every window.
+    for (const signal of ['size-changed', 'minimize', 'unminimize']) {
+      listen(global.window_manager, signal, () => this.seenPolicy());
+    }
+    for (const signal of ['showing', 'hidden']) {
+      listen(Main.overview, signal, () => this.seenPolicy());
+    }
+    // A window being moved or sized by hand uncovers what is under it as it
+    // goes, and nothing is said until it is let go: seen for as long.
+    listen(global.display, 'grab-op-begin', () => {
+      this.arranging = true;
+      this.seenPolicy();
+    });
+    listen(global.display, 'grab-op-end', () => {
+      this.arranging = false;
+      this.seenPolicy();
+    });
     // Main replaces surfaces when a display changes. Remove the old clones
     // first, including any whose owning process has not heard the event yet.
     listen(Main.layoutManager, 'monitors-changed', () => {
@@ -313,6 +344,78 @@ export default class FluidEQDesktop extends Extension {
     }
   }
 
+  /**
+   * Tells a helper of FluidEQ's whether anybody can see its windows, now and
+   * at every change (`seen.js` says why): `seen` or `unseen`, as a `Report`
+   * to that helper alone.
+   */
+  WatchSeenAsync([pid], invocation) {
+    const sender = invocation.get_sender();
+    try {
+      if (!belongsTo(sender, pid)) {
+        throw new Error('Invalid window owner.');
+      }
+      if (!this.seenClients.has(sender)) {
+        this.seenClients.set(sender, {
+          pid,
+          seen: null,
+          watch: Gio.bus_watch_name_on_connection(
+            Gio.DBus.session,
+            sender,
+            Gio.BusNameWatcherFlags.NONE,
+            null,
+            () => this.removeSeen(sender),
+          ),
+        });
+      }
+      invocation.return_value(null);
+      this.seenPolicy();
+    } catch (error) {
+      invocation.return_dbus_error(`${BUS_NAME}.InvalidWindow`, String(error));
+    }
+  }
+
+  seenPolicy() {
+    if (!this.seenClients || this.seenClients.size === 0) {
+      return;
+    }
+    const workspace = global.workspace_manager.get_active_workspace();
+    const stacked = global.display.sort_windows_by_stacking(
+      global.display.list_all_windows(),
+    );
+    const windows = stacked
+      .filter((window) => SEEN_WINDOW_TYPES.has(window.get_window_type()))
+      .map((window) => ({
+        pid: window.get_pid(),
+        isShown:
+          !window.minimized &&
+          window.showing_on_its_workspace() &&
+          window.located_on_workspace(workspace),
+        rect: window.get_frame_rect(),
+      }));
+    for (const [sender, client] of this.seenClients) {
+      const seen = isAppSeen({
+        pid: client.pid,
+        windows,
+        isLocked: Main.sessionMode.isLocked,
+        isArranging: this.arranging || Main.overview.visible,
+      });
+      if (seen !== client.seen) {
+        client.seen = seen;
+        this.report(sender, seen ? 'seen' : 'unseen');
+      }
+    }
+  }
+
+  removeSeen(sender) {
+    const client = this.seenClients.get(sender);
+    if (!client) {
+      return;
+    }
+    this.seenClients.delete(sender);
+    Gio.bus_unwatch_name(client.watch);
+  }
+
   removeKeyboard(sender) {
     const watch = this.keyboardClients.get(sender);
     if (watch === undefined) {
@@ -402,6 +505,14 @@ export default class FluidEQDesktop extends Extension {
     for (const sender of [...this.keyboardClients.keys()]) {
       this.removeKeyboard(sender);
     }
+    // Nobody is left to say it is seen again: a window told it was covered
+    // would stand still for good.
+    for (const [sender, client] of this.seenClients) {
+      if (client.seen === false) {
+        this.report(sender, 'seen');
+      }
+      this.removeSeen(sender);
+    }
     for (const [object, signal] of this.signals) {
       object.disconnect(signal);
     }
@@ -412,6 +523,7 @@ export default class FluidEQDesktop extends Extension {
     Gio.bus_unown_name(this.bus);
     this.exported.unexport();
     this.entries = null;
+    this.seenClients = null;
     this.signals = null;
     this.exported = null;
   }

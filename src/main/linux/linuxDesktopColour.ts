@@ -5,6 +5,7 @@ import path from 'path';
 import { app } from 'electron';
 import log from 'electron-log';
 import barColourFor from './linuxBarColour';
+import { desktopHelperGone, desktopHelperSaid } from './linuxWindowCovered';
 
 let helper: ChildProcessWithoutNullStreams | undefined;
 let lastColour: string | undefined;
@@ -41,7 +42,10 @@ const setLinuxDesktopColour = (colour: unknown) => {
       stdio: ['pipe', 'pipe', 'pipe'],
     });
     helper = child;
-    child.stdout.resume();
+    // The same helper says whether anybody can see the window.
+    child.stdout.on('data', (chunk: Buffer) =>
+      desktopHelperSaid(chunk.toString('utf8')),
+    );
     child.stderr.on('data', (chunk: Buffer) =>
       log.warn(`Desktop colours: ${chunk.toString('utf8').slice(0, 2048)}`),
     );
@@ -57,6 +61,7 @@ const setLinuxDesktopColour = (colour: unknown) => {
         helper = undefined;
         lastColour = undefined;
         failed = !quitting;
+        desktopHelperGone();
       }
     });
     if (!followsQuit) {

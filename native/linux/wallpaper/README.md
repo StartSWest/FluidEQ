@@ -4,9 +4,10 @@
 > desktop backgrounds left for FluidWallpapers), so the source host
 > (`host.js`) and the `FluidEQ-Wallpaper` input helper are gone. What is
 > still used from this folder is the panel colour (`colours.js` and the
-> extension's `SetColour`) and, from 3.0, the on-screen keyboard
-> (`keyboard.js` and `SetKeyboard`, below). The extension's desktop-source
-> methods have no caller left; the sections on them below are history.
+> extension's `SetColour`), from 3.0 the on-screen keyboard (`keyboard.js`
+> and `SetKeyboard`, below) and, from 3.1, whether anybody can see the window
+> (`WatchSeen`, below). The extension's desktop-source methods have no caller
+> left; the sections on them below are history.
 
 This Linux-only companion places the existing FluidEQ wallpaper renderer behind
 GNOME's desktop icons. It introduces no scenes, alternate renderer, account gate,
@@ -53,6 +54,34 @@ bus (stdin EOF, the app closing or crashing) closes the keyboard. An extension
 from before `SetKeyboard` answers UnknownMethod; the helper exits and main
 stops asking until the next start. It types as Shell's keyboard does for any
 X11 client: plain key events to the focused window.
+
+## A window nobody can see
+
+Windows tells Chromium when a window is under another one, and its page is
+then hidden: everything FluidEQ draws stops on `document.hidden`. An XWayland
+client is told nothing of the kind, so FluidEQ's page went on drawing its
+graph, wave and meters for nobody while a browser was maximized over it, on
+another workspace or behind the lock: three quarters of a processor core at
+rest on a laptop (page, graphics and Shell composing its frames together),
+and nothing once it was told.
+
+`colours.js`, the helper that already carries the window's colour, also calls
+`WatchSeen(pid)`. The extension answers only a child of that PID, and from then
+on sends that helper `Report('seen')` or `Report('unseen')`, at once and at
+every change (`gnome-extension/seen.js` is the rule, apart from Shell so it is
+tested without one): unseen behind the lock, minimized, on another workspace,
+or under a single window of another app that holds the whole of it; seen in
+the overview and while any window is moved or sized by hand. It errs towards
+seen. The helper writes each word on a line of stdout; main tells every page
+that asked (`src/main/linux/linuxWindowCovered.ts`), and the page answers as a
+hidden one for as long (`src/renderer/shell/windowCovered.ts`), holding the
+stylesheets' animations too, since the browser itself still believes it is
+seen. A pointer or a key in the window uncovers it whatever was said.
+
+The extension going away (switched off, Shell restarting) says `seen` first,
+and so does the helper when the bus name leaves, so no window is left standing
+still. An extension from before `WatchSeen` answers UnknownMethod: one line in
+FluidEQ's log, the colours go on, and the window is seen as it always was.
 
 ## Desktop source (history)
 

@@ -2,26 +2,61 @@
 /* FluidEQ — GPL-3.0-or-later */
 
 const mockReport = jest.fn();
+const mockHelperPid = 900;
+let mockHelperParent = 123;
 const mockMonitor = { x: 0, y: 0, width: 1536, height: 960 };
 const mockSession = {
   isLocked: false,
   connect: jest.fn(),
   disconnect: jest.fn(),
 };
+const mockOverviewListeners = new Map<string, () => void>();
+const mockOverview = {
+  visible: false,
+  connect: jest.fn((signal: string, callback: () => void) => {
+    mockOverviewListeners.set(signal, callback);
+    return mockOverviewListeners.size;
+  }),
+  disconnect: jest.fn(),
+};
 
 jest.mock('gi://Clutter', () => ({}), { virtual: true });
-jest.mock('gi://Meta', () => ({ TabList: { NORMAL_ALL: 0 } }), {
-  virtual: true,
-});
+jest.mock(
+  'gi://Meta',
+  () => ({
+    TabList: { NORMAL_ALL: 0 },
+    WindowType: { NORMAL: 0, DIALOG: 3, MODAL_DIALOG: 4, UTILITY: 7, DOCK: 2 },
+  }),
+  { virtual: true },
+);
 jest.mock(
   'gi://GLib',
-  () => ({ Variant: jest.fn((_type: string, value: unknown) => value) }),
+  () => ({
+    Variant: jest.fn((_type: string, value: unknown) => value),
+    VariantType: jest.fn(),
+  }),
   { virtual: true },
 );
 jest.mock(
   'gi://Gio',
   () => ({
-    DBus: { session: {} },
+    DBus: {
+      session: {
+        // Who a helper is: the process on the other end of its bus name.
+        call_sync: () => ({ deep_unpack: () => [mockHelperPid] }),
+      },
+    },
+    File: {
+      new_for_path: () => ({
+        load_contents: () => [
+          true,
+          new TextEncoder().encode(`Name:\tgjs\nPPid:\t${mockHelperParent}\n`),
+        ],
+      }),
+    },
+    BusNameWatcherFlags: { NONE: 0 },
+    DBusCallFlags: { NONE: 0 },
+    bus_watch_name_on_connection: jest.fn(() => 7),
     DBusExportedObject: {
       wrapJSObject: () => ({
         export: jest.fn(),
@@ -50,6 +85,7 @@ jest.mock(
       disconnect: jest.fn(),
     },
     sessionMode: mockSession,
+    overview: mockOverview,
   }),
   { virtual: true },
 );
@@ -83,15 +119,21 @@ class Signals {
 
 const mockDisplay = Object.assign(new Signals(), {
   get_tab_list: () => mockWindows,
+  // Lowest first, as Shell stacks them.
+  list_all_windows: () => mockStack,
+  sort_windows_by_stacking: (windows: unknown[]) => windows,
 });
 const mockWorkspace = Object.assign(new Signals(), {
   get_active_workspace: () => ({}),
 });
 let mockWindows: ReturnType<typeof coveringWindow>[] = [];
+let mockStack: ReturnType<typeof coveringWindow>[] = [];
 const coveringWindow = (pid = 456, x = 0) => ({
   minimized: false,
   workspaceVisible: true,
   get_pid: () => pid,
+  get_window_type: () => 0,
+  located_on_workspace: () => true,
   get_frame_rect: () => ({ ...mockMonitor, x }),
   showing_on_its_workspace() {
     return this.workspaceVisible;
@@ -136,7 +178,10 @@ const expectReport = (report: string, sender = ':wallpaper') =>
 beforeEach(() => {
   jest.clearAllMocks();
   mockSession.isLocked = false;
+  mockOverview.visible = false;
+  mockHelperParent = 123;
   mockWindows = [];
+  mockStack = [];
   desktop = new Desktop();
   desktop.enable();
   if (!desktop.entries) {
@@ -199,4 +244,97 @@ it('distinguishes FluidEQ covering the screen from another app covering it', () 
   mockDisplay.emit('restacked');
   expectReport('paused');
   expect(mockReport).toHaveBeenCalledTimes(2);
+});
+
+describe('whether anybody can see FluidEQ', () => {
+  const invocation = (sender = ':seen') => ({
+    get_sender: () => sender,
+    return_value: jest.fn(),
+    return_dbus_error: jest.fn(),
+  });
+  const windowManager = () =>
+    (globalThis as unknown as { window_manager: Signals }).window_manager;
+
+  it('is told to its helper at once, and at every change', () => {
+    const own = coveringWindow(123);
+    mockStack = [own];
+    const asked = invocation();
+    desktop.WatchSeenAsync([123], asked);
+    expect(asked.return_value).toHaveBeenCalledWith(null);
+    expectReport('seen', ':seen');
+
+    // A browser maximized over it.
+    const browser = coveringWindow(456);
+    mockStack = [own, browser];
+    mockDisplay.emit('restacked');
+    expectReport('unseen', ':seen');
+
+    // The overview shows every window.
+    mockOverview.visible = true;
+    mockOverviewListeners.get('showing')?.();
+    expectReport('seen', ':seen');
+    mockOverview.visible = false;
+    mockOverviewListeners.get('hidden')?.();
+    expectReport('unseen', ':seen');
+
+    // The browser made smaller where it stands: nothing is restacked.
+    browser.get_frame_rect = () => ({ ...mockMonitor, x: 400 });
+    windowManager().emit('size-changed');
+    expectReport('seen', ':seen');
+    browser.get_frame_rect = () => ({ ...mockMonitor, x: 0 });
+    windowManager().emit('size-changed');
+    expectReport('unseen', ':seen');
+
+    // Moved by hand, it uncovers FluidEQ as it goes.
+    mockDisplay.emit('grab-op-begin');
+    expectReport('seen', ':seen');
+    mockDisplay.emit('grab-op-end');
+    expectReport('unseen', ':seen');
+
+    browser.minimized = true;
+    windowManager().emit('minimize');
+    expectReport('seen', ':seen');
+
+    mockSession.isLocked = true;
+    mockSession.connect.mock.calls
+      .filter(([signal]) => signal === 'updated')
+      .forEach(([, callback]) => (callback as () => void)());
+    expectReport('unseen', ':seen');
+  });
+
+  it('says nothing twice', () => {
+    mockStack = [coveringWindow(123)];
+    desktop.WatchSeenAsync([123], invocation());
+    mockReport.mockClear();
+    mockDisplay.emit('restacked');
+    mockDisplay.emit('in-fullscreen-changed');
+    windowManager().emit('unminimize');
+    expect(mockReport).not.toHaveBeenCalled();
+  });
+
+  it('answers only a helper FluidEQ itself started', () => {
+    mockHelperParent = 999;
+    const asked = invocation();
+    desktop.WatchSeenAsync([123], asked);
+    expect(asked.return_dbus_error).toHaveBeenCalled();
+    expect(asked.return_value).not.toHaveBeenCalled();
+    mockStack = [coveringWindow(123)];
+    mockDisplay.emit('restacked');
+    expect(mockReport).not.toHaveBeenCalled();
+  });
+
+  it('leaves a covered window seen when it is switched off', () => {
+    mockStack = [coveringWindow(123), coveringWindow(456)];
+    desktop.WatchSeenAsync([123], invocation());
+    expectReport('unseen', ':seen');
+    desktop.disable();
+    expect(mockReport).toHaveBeenCalledWith(
+      ':seen',
+      expect.any(String),
+      expect.any(String),
+      'Report',
+      ['seen'],
+    );
+    desktop.enable();
+  });
 });

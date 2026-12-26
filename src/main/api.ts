@@ -199,6 +199,23 @@ const setWindowFloor = (colour: string) =>
 const setTouchKeyboard = (shown: boolean) =>
   ipcRenderer.invoke('window-touch-keyboard', shown) as Promise<void>;
 
+/**
+ * Linux: asks to be told whenever the desktop covers this window or shows it
+ * again, and answers what stands now (`main/linux/linuxWindowCovered.ts`).
+ */
+const watchWindowCovered = (listener: (isCovered: boolean) => void) => {
+  const wrapped = (_event: IpcRendererEvent, isCovered: boolean) =>
+    listener(isCovered);
+  ipcRenderer.on('window-covered-changed', wrapped);
+  ipcRenderer
+    .invoke('window-covered-watch')
+    .then((isCovered) => listener(isCovered === true))
+    .catch(() => undefined);
+  return () => {
+    ipcRenderer.removeListener('window-covered-changed', wrapped);
+  };
+};
+
 /** Animated or reduced, as chosen in the tools menu; applies from the next start. */
 const motionPreference = () =>
   ipcRenderer.invoke(
@@ -495,6 +512,7 @@ export default {
     setAppLocale,
     setWindowFloor,
     setTouchKeyboard,
+    watchWindowCovered,
     motionPreference,
     setMotionPreference,
     featuresOff,

@@ -30,6 +30,7 @@ import LINUX_TEXT from 'common/i18n/linux';
 import App from './App';
 import { preloadLaunchTour } from './components/featureTour/featureTourPage';
 import ErrorBoundary from './ErrorBoundary';
+import watchWindowCovered from './shell/windowCovered';
 import watchWindowSeen from './shell/windowSeen';
 import looksAtHand from './store/looksAtHand';
 import { installGlobalErrorHandlers, reportError } from './utils/logger';
@@ -106,6 +107,8 @@ const start = () => {
       <App />
     </ErrorBoundary>,
   );
+  // Before it: what the page answers for `hidden` is what it goes by.
+  watchWindowCovered();
   watchWindowSeen();
 
   /**

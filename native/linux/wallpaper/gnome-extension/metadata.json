@@ -1,8 +1,8 @@
 {
   "uuid": "desktop@fluideq.app",
   "name": "FluidEQ Desktop",
-  "description": "Matches the top panel and dock to FluidEQ's window colour and brings up the on-screen keyboard for its text fields. FluidEQ must be running.",
+  "description": "Matches the top panel and dock to FluidEQ's window colour, brings up the on-screen keyboard for its text fields and lets its window rest while nobody can see it. FluidEQ must be running.",
   "shell-version": ["50"],
-  "version": 3,
+  "version": 4,
   "session-modes": ["user", "unlock-dialog"]
 }

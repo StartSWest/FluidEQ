@@ -47,6 +47,10 @@ import type { TWindowModes } from '../windowMode';
 import { releaseLinuxWindowSize } from '../linux/linuxWindowSize';
 import setLinuxDesktopColour from '../linux/linuxDesktopColour';
 import setLinuxTouchKeyboard from '../linux/linuxTouchKeyboard';
+import {
+  watchLinuxWindowCovered,
+  WINDOW_COVERED_WATCH,
+} from '../linux/linuxWindowCovered';
 import onWindowMessage from './windowMessages';
 
 export interface IWindowIpcDeps {
@@ -157,6 +161,11 @@ export const registerWindowIpc = ({
   ipcMain.handle('window-touch-keyboard', (_event, shown: unknown) => {
     setLinuxTouchKeyboard(shown);
   });
+
+  /** Linux: whether the desktop has this page's window covered, from now on. */
+  ipcMain.handle(WINDOW_COVERED_WATCH, (event) =>
+    watchLinuxWindowCovered(event.sender),
+  );
 
   ipcMain.handle(
     'window-is-maximized',
