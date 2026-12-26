@@ -104,13 +104,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 .skin-reel__name {
   flex: 1 1 0;
-  min-width: 0;
-  overflow: hidden;
   color: $text-primary;
   font-size: $text-title;
   font-weight: $weight-bold;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  @include truncate;
 }
 
 .skin-reel__count {
@@ -134,12 +131,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
   left: 6px;
   max-width: calc(100% - 12px);
   padding: 1px 8px;
-  overflow: hidden;
   border-radius: $radius-pill;
   color: $white;
   font-size: $text-micro;
   font-weight: $weight-semibold;
-  text-overflow: ellipsis;
-  white-space: nowrap;
   background: color-mix(in srgb, #{$black} 66%, transparent);
+  @include truncate;
 }

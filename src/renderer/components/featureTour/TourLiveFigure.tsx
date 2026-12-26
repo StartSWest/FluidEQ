@@ -44,6 +44,11 @@ interface ITourLiveFigureProps {
    * inside the drawing by a selector. Each gets its number beside the part.
    */
   marks?: readonly ITourMark[];
+  /**
+   * What a drawing to be tried is called. Without one it is a picture: it
+   * cannot be pressed and is not read out.
+   */
+  tryName?: string;
 }
 
 /**
@@ -73,8 +78,9 @@ const sameMarks = (one: readonly (IMark | undefined)[], other: typeof one) =>
  * drawn in it, so nothing on the slide moves while it fills (Ivan,
  * 2026-11-24: "nothing moves when data arrives").
  *
- * NOTHING IN IT CAN BE PRESSED OR READ OUT: `inert` and `aria-hidden`, the
- * slide's words say what it shows. And it is drawn only while some of it is
+ * NOTHING IN IT CAN BE PRESSED OR READ OUT, but in one named to be tried:
+ * `inert` and `aria-hidden`, the slide's words say what it shows. And it is
+ * drawn only while some of it is
  * in sight of the slide's scroller: scrolled away, the drawing is unmounted
  * and every loop inside it stops with it, the frame keeping its place.
  */
@@ -83,6 +89,7 @@ export default function TourLiveFigure({
   width,
   height,
   marks = [],
+  tryName,
 }: ITourLiveFigureProps) {
   const roomRef = useRef<HTMLDivElement>(null);
   const drawingRef = useRef<HTMLDivElement>(null);
@@ -271,8 +278,10 @@ export default function TourLiveFigure({
     <div ref={roomRef} className="tour-live">
       <div
         className="tour-live__frame"
-        inert
-        aria-hidden="true"
+        inert={tryName === undefined}
+        aria-hidden={tryName === undefined ? true : undefined}
+        role={tryName === undefined ? undefined : 'group'}
+        aria-label={tryName}
         style={{
           width: shown ? width * zoom : undefined,
           height: shown ? drawnHeight * zoom : undefined,

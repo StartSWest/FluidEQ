@@ -26,6 +26,7 @@ import {
   endCrossing,
   openCrossing,
 } from '../crossing/liveParts';
+import { onceItStands } from '../crossing/standing';
 import { tellOnceWritten, writeThenTell } from './windowWrites';
 import { setLightWindow } from './windowSide';
 import { migrateStopKey } from './sceneDayColours';
@@ -1167,6 +1168,34 @@ const fadeToWanted = () => {
   transition.finished.then(fadeOnward, fadeOnward);
 };
 
+/** What the window that comes is captured as (`ThemeShow.scss`). */
+const COMES = 'theme-comes';
+
+/**
+ * The slide stands at its first frame, which is the window before, until the
+ * one that comes stands where it is going to stay. Its two halves undo each
+ * other at every moment, so they set off by one clock.
+ */
+const slideOnceItStands = (transition: ViewTransition) => {
+  const slide = document
+    .getAnimations()
+    .filter(
+      ({ effect }) =>
+        effect instanceof KeyframeEffect &&
+        effect.pseudoElement?.includes(COMES),
+    );
+  slide.forEach((each) => each.pause());
+  onceItStands(
+    () => {
+      const from = document.timeline.currentTime;
+      slide.forEach((each) => {
+        each.startTime = from;
+      });
+    },
+    () => fading !== transition,
+  );
+};
+
 /**
  * A change of the window's own Brightness that nobody's hand is on, cross-
  * faded as the window's colours are: a worn theme keeping the window on its
@@ -1210,7 +1239,10 @@ export const fadeWindow = (
     types: slide ? [THEME_SHOW_TRANSITION, slide] : [SCENE_TINT_TRANSITION],
   });
   fading = transition;
-  transition.ready.catch(() => undefined);
+  transition.ready.then(
+    () => (slide ? slideOnceItStands(transition) : undefined),
+    () => undefined,
+  );
   const fadeOnward = () => {
     fading = undefined;
     delete dataset.themeComes;

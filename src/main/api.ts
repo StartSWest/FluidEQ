@@ -63,6 +63,7 @@ import {
 import {
   WINDOW_CAPTURE_COPY,
   WINDOW_CAPTURE_DROP,
+  WINDOW_CAPTURE_PREVIEW,
   WINDOW_CAPTURE_TAKE,
   type IWindowCapture,
 } from '../common/windowCapture';
@@ -449,7 +450,10 @@ const removeRecordPreset = (id: string) =>
 
 /** The window's own picture for the forum; see `common/windowCapture.ts`. */
 const takeWindowCapture = () =>
-  ipcRenderer.invoke(WINDOW_CAPTURE_TAKE) as Promise<IWindowCapture | false>;
+  ipcRenderer.invoke(WINDOW_CAPTURE_TAKE) as Promise<boolean>;
+/** The picture just taken, to be shown; on the clipboard from here on. */
+const previewWindowCapture = () =>
+  ipcRenderer.invoke(WINDOW_CAPTURE_PREVIEW) as Promise<IWindowCapture | false>;
 
 const copyWindowCapture = () =>
   ipcRenderer.invoke(WINDOW_CAPTURE_COPY) as Promise<boolean>;
@@ -521,6 +525,7 @@ export default {
     removeRecordPreset,
     takeRecordPresetsBeside,
     takeWindowCapture,
+    previewWindowCapture,
     copyWindowCapture,
     dropWindowCapture,
     // Every feature's calls in a module of its own, spread rather than nested

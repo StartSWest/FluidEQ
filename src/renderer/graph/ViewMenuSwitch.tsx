@@ -25,7 +25,7 @@ const ViewMenuSwitch = ({
 }: {
   icon: ReactNode;
   name: string;
-  /** The keys that do it from the keyboard, beside its name. */
+  /** The keys that do it from the keyboard, beside the switch. */
   keys?: readonly string[];
   isOn: boolean;
   isDisabled?: boolean;

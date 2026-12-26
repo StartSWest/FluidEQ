@@ -45,7 +45,7 @@ const spanLabel = (range: TGraphFrequencyRange) => {
 interface IChoiceRowProps {
   icon: ReactNode;
   name: string;
-  /** The keys that step it from the keyboard, beside its name. */
+  /** The keys that step it from the keyboard, beside the choices. */
   keys?: readonly string[];
   /** The choice made, in words, where the choices are pictures. */
   value?: string;

@@ -43,6 +43,8 @@ export interface IDeviceClient {
   ) => Promise<unknown>;
   /** Its canvases to a page that has opened, which hears of it from there on. */
   moveTo: (host: HTMLElement, options: IDeviceClientOptions) => void;
+  /** The size it is painted at: what was last asked for, once that is drawn. */
+  painted: () => readonly [width: number, height: number] | undefined;
   /** The sound to its player, which goes on by it while the page is held. */
   hear: (port: MessagePort, ear: TDeviceEar) => void;
   deafen: () => void;
@@ -102,6 +104,7 @@ export const startDevice = (
   let told = options;
   /** What has been said of it, for who takes it over. */
   let isShown = false;
+  let painted: readonly [number, number] | undefined;
   let failure: string | undefined;
   let haveNeeds: (needs: IDeviceNeeds) => void = () => {};
   const needs = new Promise<IDeviceNeeds>((resolve) => {
@@ -148,6 +151,8 @@ export const startDevice = (
       canvases.forEach((canvas) => canvas.classList.add('is-shown'));
       isShown = true;
       told.onShown();
+    } else if (data.kind === 'stands') {
+      painted = [data.width, data.height];
     } else if (data.kind === 'failed') {
       fail(data.message);
     }
@@ -191,6 +196,7 @@ export const startDevice = (
         taking.onShown();
       }
     },
+    painted: () => painted,
     hear: (port, ear) => tellPlayer({ kind: 'hear', port, ear }, [port]),
     deafen: () => tellPlayer({ kind: 'deafen' }),
     dispose: () => {

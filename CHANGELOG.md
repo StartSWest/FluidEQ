@@ -10,6 +10,24 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
 
 ### FluidEQ
 
+#### The big news
+
+- **Your window becomes a place.** More than sixty window themes in Plus go from
+  edge to edge now: a table of cards, an ink painting, an arcade, a garden of
+  moss. The graph, the sliders, the meters, every filter, the menus and the
+  compact player are made of the same thing, and they all move with your music.
+- **And the places take turns.** The new theme show goes through the themes you
+  choose. One sweeps in over another along a slanted line, with the graph and the
+  meters still moving on both sides of it. Try it in What's New, on eight themes,
+  before you choose yours.
+- **Sit in a room that exists.** On headphones, the Room can play a real one,
+  recorded: the BBC's Listening Room, the York Audio Lab, two control rooms of
+  the WDR, or a room of your own.
+- **Hear every word of the film.** Dialogue keeps the voices above the
+  explosions and the music.
+- **Lighter than before.** With every filter on, the engine takes nearly a fifth
+  less of the processor's time.
+
 #### Films and series
 
 - **Dialogue: the voices over the explosions.** A new stage on the DSP page,
@@ -134,6 +152,9 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   go back to a theme before, and on both sides of the line the graph, the wave
   and the meters go on moving with the music.
 - **The theme show's list opens on the theme that is on.**
+- **A picture of FluidEQ, taken as a camera takes it.** The camera in the title
+  bar flashes and clicks as it takes the window's picture, and shows it to you
+  larger before you share it.
 - **The graph's View menu says its keys** beside each choice, such as Ctrl+W for
   the wave and Ctrl+G for the grid. A look's colouring and the automatic change
   of scenes are there too, as well as where they were. The level meter has no

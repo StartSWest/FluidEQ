@@ -190,7 +190,11 @@ const show = async (answer: IDesignAnswer) => {
     top.drawImage(ground, 0, 0);
   }
   paintOn(top, live, scale, pictures.open, names);
+  const isResized = width !== onGround.width || height !== onGround.height;
   onGround = { still, live: answer.live, win, width, height, units };
+  if (isResized) {
+    scope.postMessage({ kind: 'stands', width, height });
+  }
   waitForScreen();
 };
 

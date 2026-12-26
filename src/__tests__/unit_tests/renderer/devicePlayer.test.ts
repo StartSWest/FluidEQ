@@ -161,8 +161,25 @@ it('paints the ground and the music’s part over it, and says it is shown', asy
   expect(asks[0].still).toBe(true);
   await answer({ still: STILL, live: LIVE });
   expect(mockPaint).toHaveBeenCalledTimes(2);
-  expect(said).toEqual([{ kind: 'shown' }]);
+  expect(said[said.length - 1]).toEqual({ kind: 'shown' });
   expect(canvas.width).toBe(800);
+});
+
+it('says what size it is painted at, once for each size', async () => {
+  const sizes = () => said.filter(({ kind }) => kind === 'stands');
+  await answer({ still: STILL, live: LIVE });
+  // Before it is shown: whoever hears that knows how large it stands.
+  expect(said.map(({ kind }) => kind)).toEqual(['stands', 'shown']);
+  expect(sizes()).toEqual([
+    { kind: 'stands', width: 800, height: canvas.height },
+  ]);
+  turn(2);
+  await answer({ still: `${STILL}<circle r="9"/>`, live: LIVE });
+  expect(sizes()).toHaveLength(1);
+  size(600);
+  await answer({ still: STILL, live: LIVE });
+  expect(sizes()).toHaveLength(2);
+  expect(sizes()[1]).toMatchObject({ width: 600 });
 });
 
 it('paints nothing for a value that changes nothing in the drawing', async () => {
@@ -296,7 +313,7 @@ it('passes over a picture the piece brought no file for', async () => {
     still: `${STILL}<image href="parts/none.webp"/>`,
     live: LIVE,
   });
-  expect(said).toEqual([{ kind: 'shown' }]);
+  expect(said[said.length - 1]).toEqual({ kind: 'shown' });
 });
 
 describe('a drawing the page lays something of its own into the middle of', () => {

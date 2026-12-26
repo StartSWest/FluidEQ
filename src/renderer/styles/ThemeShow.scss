@@ -5,10 +5,8 @@
 @use 'constant' as *;
 @use 'motion' as *;
 @use 'theme' as *;
+@use 'themeSweep' as *;
 
-// The slide from one theme to the next. It gathers, crosses and comes to rest.
-$slide: 760ms cubic-bezier(0.5, 0, 0.15, 1) both;
-$slide-slant: 15deg;
 // What that slant reaches at half the window's height, and a little over.
 $slide-reach: 14vh;
 
@@ -198,30 +196,7 @@ $slide-reach: 14vh;
   pointer-events: none;
 }
 
-@keyframes theme-show-edge {
-  from {
-    transform: translateX(calc((100vw + #{$slide-reach}) * var(--slide-from)))
-      skewX(-$slide-slant);
-  }
-
-  to {
-    transform: translateX(calc(#{$slide-reach} * var(--slide-from) * -1))
-      skewX(-$slide-slant);
-  }
-}
-
-// The same undone, in the other order: at every moment the two are nothing.
-@keyframes theme-show-comes {
-  from {
-    transform: skewX($slide-slant)
-      translateX(calc((100vw + #{$slide-reach}) * var(--slide-from) * -1));
-  }
-
-  to {
-    transform: skewX($slide-slant)
-      translateX(calc(#{$slide-reach} * var(--slide-from)));
-  }
-}
+@include slide-frames(theme-show, 100vw, $slide-reach);
 
 // The panel, a window its reader sizes (`ThemeShowWindow.tsx`). Its picture
 // runs to its edges.
@@ -826,86 +801,5 @@ $slide-reach: 14vh;
   svg {
     width: 16px;
     height: 16px;
-  }
-}
-
-// The show drawn for What's New and Help (`help/live/themeShowFigure.tsx`): a
-// window going through its themes, and the panel that does it.
-.theme-show-figure {
-  display: grid;
-  align-items: center;
-  gap: 28px;
-  grid-template-columns: minmax(0, 1fr) 376px;
-}
-
-.theme-show-figure__windows {
-  position: relative;
-  overflow: hidden;
-  border-radius: $radius-m;
-  aspect-ratio: 16 / 10;
-}
-
-.theme-show-figure__window {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-
-  &:not(:first-child) {
-    opacity: 0;
-  }
-}
-
-.theme-show-figure__panel {
-  overflow: hidden;
-  border: 1px solid $card-edge;
-  border-radius: $radius-m;
-  background: $surface-base;
-
-  .theme-show-list {
-    max-height: none;
-  }
-
-  .theme-show-stage > img,
-  .theme-show-row__picture > img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-}
-
-// Each window held for a quarter of the round and faded into the next. The
-// first stays under them all, so a fade is never to nothing.
-@keyframes theme-show-figure {
-  0%,
-  22% {
-    opacity: 0;
-  }
-
-  26%,
-  47% {
-    opacity: 1;
-  }
-
-  51%,
-  100% {
-    opacity: 0;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .theme-show-figure__window:not(:first-child) {
-    animation: theme-show-figure 16s linear infinite;
-  }
-
-  .theme-show-figure__window:nth-child(3) {
-    animation-delay: 4s;
-  }
-
-  .theme-show-figure__window:nth-child(4) {
-    animation-delay: 8s;
   }
 }

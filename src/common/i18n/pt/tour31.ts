@@ -43,9 +43,9 @@ const tour31 = {
   'tour.v31.show.kicker': 'TEMAS DE JANELA · SHOW',
   'tour.v31.show.title': 'Sua janela muda sozinha',
   'tour.v31.show.lead':
-    'Escolha os temas de que gosta e aperte Play: o FluidEQ passa de um para o outro, e a sua própria janela volta quando você quiser.',
+    'Escolha os temas de que gosta e aperte Play: um tema passa por cima do outro enquanto a música continua, e a sua própria janela volta quando você quiser.',
   'tour.v31.show.point1':
-    'Play e pausa: o botão na barra de título abre este painel.',
+    'Experimente aqui: Play, as setas ou qualquer tema. Na sua janela, o botão fica na barra de título.',
   'tour.v31.show.point2':
     'A cada poucos segundos, minutos, horas ou dias, na sua ordem ou aleatória.',
   'tour.v31.show.point3':

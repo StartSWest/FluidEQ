@@ -5,16 +5,17 @@ import RoomLibraryDrawing from '../../help/live/roomLibraryFigure';
 import ThemeShowDrawing from '../../help/live/themeShowFigure';
 import ThemeWindowsDrawing from '../../help/live/themeWindowsFigure';
 import { openPlusPlace } from '../../plus/plusNavigation';
+import { useTranslation } from '../../utils/I18nContext';
 import LitSlide from './LitSlide';
 import MoreSlide from './MoreSlide';
 import TourLiveFigure from './TourLiveFigure';
 import type { ISlideActions } from './slides';
 
 /**
- * 3.1 in What's New: the themes that are the whole window, in pictures;
- * Dialogue, drawn by the stage's real bar and controls on its Movie profile;
- * the rooms that exist, by their own library; and the theme show, by its own
- * panel. Then the rest in a line each, the Studio's in the Scenes tab's own.
+ * 3.1 in What's New: the themes that are the whole window, in pictures; the
+ * theme show, to be tried on eight of them; Dialogue, drawn by the stage's
+ * real bar and controls on its Movie profile; and the rooms that exist, by
+ * their own library. Then the rest in a line each, the Studio's in the Scenes tab's own.
  */
 export function WholeWindowSlide({ actions }: { actions: ISlideActions }) {
   return (
@@ -84,8 +85,9 @@ export function RoomsSlide({ actions }: { actions: ISlideActions }) {
   );
 }
 
-/** The theme show, drawn by its own panel beside a window that changes theme. */
+/** The theme show, to be tried: its own panel, and a window that changes theme. */
 export function ThemeShowSlide({ actions }: { actions: ISlideActions }) {
+  const { t } = useTranslation();
   return (
     <LitSlide
       prefix="tour.v31.show"
@@ -97,7 +99,8 @@ export function ThemeShowSlide({ actions }: { actions: ISlideActions }) {
         <TourLiveFigure
           Drawing={ThemeShowDrawing}
           width={1100}
-          height={520}
+          height={418}
+          tryName={t('tour.v31.show.name')}
           marks={[
             { target: '.theme-show-stage__keys .is-main', side: 'top' },
             { target: '.theme-show-every', side: 'right' },

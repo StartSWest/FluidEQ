@@ -18,6 +18,7 @@ import type {
   IDevicePiece,
   IDeviceState,
 } from '../../../renderer/device/devicePiece';
+import { onceItStands } from '../../../renderer/crossing/standing';
 import { holdLayouts } from '../../../renderer/utils/layoutHold';
 
 /**
@@ -59,6 +60,7 @@ const client = {
   at: jest.fn(),
   to: jest.fn(),
   moveTo: jest.fn(),
+  painted: jest.fn<readonly [number, number] | undefined, []>(),
   dispose: jest.fn(),
 };
 
@@ -178,6 +180,56 @@ describe('a row of sliders while its room is resized', () => {
     await resizeTo(1_000, 500);
     expect(askedFor()).toEqual([400, 500]);
     expect(board.style.transform).toBe('');
+  });
+});
+
+/**
+ * A theme's row of sliders is a few pixels higher or lower than the last one's
+ * (372 under one, 400 under another): drawn ahead for the old room, it was
+ * stretched and painted again in sight, in the middle of the show's sweep.
+ */
+describe('a row of sliders as its window is about to be seen', () => {
+  /** Whether three frames are enough for the window to go. */
+  const stands = async () => {
+    let gone = false;
+    let isOver = false;
+    onceItStands(
+      () => {
+        gone = true;
+      },
+      () => isOver,
+    );
+    await act(async () => {
+      for (let count = 0; count < 5; count += 1) {
+        // eslint-disable-next-line no-await-in-loop -- one frame after another is what is counted
+        await new Promise((resolve) => {
+          requestAnimationFrame(resolve);
+        });
+      }
+    });
+    isOver = true;
+    return gone;
+  };
+
+  it('stands once it is painted as large as it is shown', async () => {
+    client.painted.mockReturnValue(undefined);
+    await open(bankFit(15));
+    expect(await stands()).toBe(false);
+    client.painted.mockReturnValue([1_000, 400]);
+    expect(await stands()).toBe(true);
+  });
+
+  it('does not stand in another room until it is laid out and painted for it', async () => {
+    client.painted.mockReturnValue([1_000, 400]);
+    await open(bankFit(15));
+    isAnswering = false;
+    await resizeTo(1_000, 372);
+    // Its design has not answered: what stands there is the old one, scaled.
+    expect(await stands()).toBe(false);
+    await act(async () => answers.forEach((answer) => answer()));
+    expect(await stands()).toBe(false);
+    client.painted.mockReturnValue([1_000, 372]);
+    expect(await stands()).toBe(true);
   });
 });
 
