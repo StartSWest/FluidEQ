@@ -76,7 +76,7 @@ const tour31 = {
   'tour.v31.also.assistant':
     'Fermez Régler avec l’IA ou un chat du Studio : son assistant se ferme aussi et libère sa mémoire.',
   'tour.v31.also.seasonLights':
-    'À Noël, le thème Acier bleui accroche des lumières au graphique et aux boîtes de dialogue, et la mascotte porte un bonnet. Cela s’éteint dans le menu principal.',
+    'À Noël, le thème Acier bleui accroche des lumières au graphique, et la mascotte porte un bonnet. Cela s’éteint dans le menu principal.',
   'tour.v31.alsoScenes.dress':
     'Sans Plus, « Habillez votre FluidEQ », en haut du panneau du son, montre en grand les thèmes, graphiques, scènes et boutons rotatifs, et votre semaine gratuite commence avec celui que vous choisissez.',
   'tour.v31.alsoScenes.publish':

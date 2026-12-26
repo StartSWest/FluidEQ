@@ -16,10 +16,12 @@ import lightsFile from './seasonLights.look-pack.json';
  * tema que te pedí fue que pusieras como que una lucecita al tema default";
  * then "no le pusiste gorro al pet ni los leds a la ventana de what new y
  * todas las modals", and the lights inside "debajo en el gráfico", not along
- * the title bar). A string of lights from the top of the EQ's graph, one on
- * every dialog, and the pet's hat. No snow and no star: this is the everyday
- * window at Christmas, not the Christmas theme. And nothing outside the window
- * (2026-12-25: "those christmas crap outside sucks").
+ * the title bar). A string of lights from the top of the EQ's graph, and the
+ * pet's hat. No snow and no star: this is the everyday window at Christmas, not
+ * the Christmas theme. Nothing outside the window (2026-12-25: "those christmas
+ * crap outside sucks"), and no longer one on every dialog: seen on a question
+ * that is read and answered, it was in the way (the same day: "los lights feos
+ * esos", off "todas las ventanas").
  *
  * It is a pack of the app's own, drawn as any theme's ornaments are
  * (`wornOrnaments.ts`), still for somebody who asked for less motion. Its

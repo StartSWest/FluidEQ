@@ -64,7 +64,7 @@ const tour31 = {
   'tour.v31.also.assistant':
     '关闭“用 AI 调音”或 Studio 的聊天，它的助手也会随之关闭并释放内存。',
   'tour.v31.also.seasonLights':
-    '圣诞期间，主题“烤蓝钢”会在图表和对话框上挂彩灯，宠物也会戴上帽子，可在主菜单中关闭。',
+    '圣诞期间，主题“烤蓝钢”会在图表上挂彩灯，宠物也会戴上帽子，可在主菜单中关闭。',
   'tour.v31.alsoScenes.dress':
     '没有 Plus 时，声音面板顶部的“装扮你的 FluidEQ”会放大展示 Plus 的主题、图表、场景和旋钮，免费的一周就从你选的那个开始。',
   'tour.v31.alsoScenes.publish':

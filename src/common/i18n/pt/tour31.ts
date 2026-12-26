@@ -76,7 +76,7 @@ const tour31 = {
   'tour.v31.also.assistant':
     'Feche o Ajustar com IA ou um chat do Estúdio e o assistente também fecha, liberando memória.',
   'tour.v31.also.seasonLights':
-    'No Natal, o tema Aço azulado pendura luzes no gráfico e nas caixas de diálogo, e o mascote usa gorro. Dá para desligar no menu principal.',
+    'No Natal, o tema Aço azulado pendura luzes no gráfico, e o mascote usa gorro. Dá para desligar no menu principal.',
   'tour.v31.alsoScenes.dress':
     'Sem o Plus, “Vista o seu FluidEQ”, no alto do painel de som, mostra em tamanho grande os temas, gráficos, cenas e botões giratórios, e sua semana grátis começa com o que você escolher.',
   'tour.v31.alsoScenes.publish':

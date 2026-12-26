@@ -22,15 +22,6 @@
         "lights": ["lit-a", "lit-b"],
         "width": 206,
         "height": 40
-      },
-      {
-        "place": "dialog-top",
-        "picture": "strand",
-        "lights": ["lit-a", "lit-b"],
-        "width": 236,
-        "height": 46,
-        "past": 24,
-        "overlap": 4
       }
     ],
     "pet": {

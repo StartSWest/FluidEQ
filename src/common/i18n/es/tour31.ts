@@ -76,7 +76,7 @@ const tour31 = {
   'tour.v31.also.assistant':
     'Al cerrar Afinar con IA o un chat del Estudio se cierra también su asistente y libera memoria.',
   'tour.v31.also.seasonLights':
-    'En Navidad, el tema Acero pavonado cuelga luces en la gráfica y en los diálogos, y la mascota lleva gorro. Se quita en el menú principal.',
+    'En Navidad, el tema Acero pavonado cuelga luces en la gráfica, y la mascota lleva gorro. Se quita en el menú principal.',
   'tour.v31.alsoScenes.dress':
     'Sin Plus, «Viste tu FluidEQ», en lo alto del panel de sonido, te enseña en grande los temas, gráficas, escenas y perillas, y tu semana gratis empieza con lo que elijas.',
   'tour.v31.alsoScenes.publish':

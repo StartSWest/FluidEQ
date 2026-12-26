@@ -122,7 +122,12 @@ export default function drawThemeOrnaments(pack: ILookPack | undefined) {
         !isGraphOrnament(ornament),
     ),
     graph: placed.filter(isGraphOrnament),
-    dialog: placed.filter(isDialogOrnament),
+    // No lights over what is read and answered (Ivan, 2026-12-25: off every
+    // window, "los lights feos esos"); snow and a garland stay where they are.
+    dialog: placed.filter(
+      (ornament) =>
+        isDialogOrnament(ornament) && ornament.lightUrls.length === 0,
+    ),
     pet: undefined,
   });
   releaseLast?.();

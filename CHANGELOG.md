@@ -272,7 +272,8 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   such as Neon City with its windows, showed a few large ones for a second and
   then all of them.
 - **Themes that dress the window.** A theme can hang lights, snow or a star
-  on the window and on its dialogs, and give the pet something to wear. On
+  on the window, snow or a garland on its dialogs, and give the pet something to
+  wear. On
   Windows its lights can stand outside the window as well. They stay still
   when Windows is set to show less motion.
 - **Blued Steel, drawn anew.** The theme FluidEQ opens with has a graph and an
@@ -280,8 +281,7 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   computer's graphics than the one before. Its sliders are steel faders with a
   lit line, in slots cut into dark blued steel.
 - **Christmas on Blued Steel.** From 1 December to 6 January, the theme
-  FluidEQ opens with hangs lights on the EQ's graph and on every dialog, and
-  the pet wears a hat. **Seasonal decorations** in the main menu, under Tint,
+  FluidEQ opens with hangs lights on the EQ's graph, and the pet wears a hat. **Seasonal decorations** in the main menu, under Tint,
   takes it all off.
 - **The theme FluidEQ opens with stays fresh.** With an account, FluidEQ brings
   the newest version of its default theme by itself and keeps it on this

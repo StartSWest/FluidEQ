@@ -48,14 +48,31 @@ afterEach(() => {
 it('hangs nothing on a dialog with no theme, and the theme’s with one', () => {
   const { container } = dialogs();
   expect(ornamentsOn(container)).toHaveLength(0);
-  wear(at('dialog-top', { lights: ['screw'] }), at('window-top'));
+  wear(at('dialog-top'), at('window-top'));
   const drawn = ornamentsOn(container);
   // One on each dialog, and the window's own on neither.
   expect(drawn.map((each) => each.dataset.place)).toEqual([
     'dialog-top',
     'dialog-top',
   ]);
-  expect(drawn[0].querySelectorAll('.theme-ornament__light')).toHaveLength(1);
+});
+
+// Ivan, 2026-12-25: off every window, "los lights feos esos".
+it('hangs no lights on a dialog, whichever theme brings them, and still on the graph', () => {
+  const { container } = dialogs();
+  const graph = render(<GraphOrnaments />);
+  wear(
+    at('dialog-top', { lights: ['screw'] }),
+    at('dialog-foot'),
+    at('graph-top', { lights: ['screw'] }),
+  );
+  expect(ornamentsOn(container).map((each) => each.dataset.place)).toEqual([
+    'dialog-foot',
+    'dialog-foot',
+  ]);
+  expect(
+    graph.container.querySelectorAll('.theme-ornament__light'),
+  ).toHaveLength(1);
 });
 
 it('stands beside the dialog, never in it, and says nothing to a reader', () => {

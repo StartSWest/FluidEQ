@@ -76,7 +76,7 @@ const tour31 = {
   'tour.v31.also.assistant':
     'Schließen Sie Mit KI abstimmen oder einen Studio-Chat, schließt sich auch der Assistent und gibt Speicher frei.',
   'tour.v31.also.seasonLights':
-    'Zu Weihnachten hängt das Fensterthema „Gebläuter Stahl“ Lichter an das Diagramm und die Dialoge, und das Tier trägt eine Mütze. Ausschalten lässt es sich im Hauptmenü.',
+    'Zu Weihnachten hängt das Fensterthema „Gebläuter Stahl“ Lichter an das Diagramm, und das Tier trägt eine Mütze. Ausschalten lässt es sich im Hauptmenü.',
   'tour.v31.alsoScenes.dress':
     'Ohne Plus zeigt „Kleiden Sie Ihr FluidEQ“ oben im Sound-Panel die Themen, Graphen, Szenen und Drehregler groß, und Ihre Gratiswoche beginnt mit dem, was Sie wählen.',
   'tour.v31.alsoScenes.publish':
