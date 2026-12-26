@@ -30,7 +30,10 @@ export interface IKeptLook {
   version: number;
   /** A newer FluidEQ draws it: asked again when the app starts. */
   isNewer?: true;
-  /** Its file, in a record from before the files had files of their own. */
+  /**
+   * The file itself, while it is not on disk: in a record from before each had
+   * its own, and for one that could not be written, tried again at each start.
+   */
   text?: string;
 }
 
@@ -113,20 +116,35 @@ export const createKeptLooks = ({
   const listeners = new Set<(came?: ILookPack) => void>();
 
   /**
-   * Gives the files of a record from before each had its own one each, and
-   * writes the record without them once all have theirs: cut off half way, it
-   * begins again from the record. A look asked for meanwhile waits its turn
-   * behind its own file being written (`lookFiles.ts`).
+   * Gives each file the record still carries one of its own, and lets go of
+   * those that are on disk. Cut off half way, or refused by Windows, the
+   * record has the others yet, and it begins again from them. A look asked
+   * for meanwhile waits its turn behind its own file (`lookFiles.ts`).
    */
-  const giveFiles = async (old: ILookStoreRecord) => {
-    await Promise.all(
-      Object.entries(old.files).map(([id, { version, text }]) =>
-        text === undefined ? undefined : files.write(id, version, text),
+  const giveFiles = async (carried: [string, IKeptLook][]) => {
+    const given = await Promise.all(
+      carried.map(async ([id, { version, text = '' }]) =>
+        (await files.write(id, version, text)) ? id : undefined,
       ),
     );
-    if (record) {
-      store.write(record);
+    const onDisk = new Set(given);
+    const wasCarried = new Map(carried);
+    if (!record || carried.every(([id]) => !onDisk.has(id))) {
+      return;
     }
+    record = {
+      ...record,
+      files: Object.fromEntries(
+        Object.entries(record.files).map(([id, kept]) => {
+          // Unless another version came while this one was being written.
+          const isGiven =
+            onDisk.has(id) && wasCarried.get(id)?.version === kept.version;
+          const { text: _onDisk, ...rest } = kept;
+          return [id, isGiven ? rest : kept];
+        }),
+      ),
+    };
+    store.write(record);
   };
 
   /** Deletes the files of the looks a record no longer says are here. */
@@ -138,22 +156,13 @@ export const createKeptLooks = ({
 
   const stored = () => {
     if (!loaded && store.available()) {
-      const read = store.read();
+      record = store.read();
       loaded = true;
-      record = read && {
-        ...read,
-        files: Object.fromEntries(
-          Object.entries(read.files).map(([id, { version, isNewer }]) => [
-            id,
-            { version, ...(isNewer ? { isNewer } : {}) },
-          ]),
-        ),
-      };
-      if (
-        read &&
-        Object.values(read.files).some(({ text }) => text !== undefined)
-      ) {
-        giveFiles(read).catch((error: unknown) => {
+      const carried = Object.entries(record?.files ?? {}).filter(
+        ([, { text }]) => text !== undefined,
+      );
+      if (carried.length > 0) {
+        giveFiles(carried).catch((error: unknown) => {
           logger?.warn(`The looks' files could not be given: ${String(error)}`);
         });
       }
@@ -226,13 +235,15 @@ export const createKeptLooks = ({
   /** What a file here turned out to be, said in the record. */
   const mark = (packId: string, version: number, next?: IKeptLook) => {
     const current = stored();
-    if (current?.files[packId]?.version !== version) {
+    const kept = current?.files[packId];
+    if (!current || kept?.version !== version) {
       return;
     }
     const { [packId]: _was, ...others } = current.files;
+    const carried = kept.text === undefined ? {} : { text: kept.text };
     adopt({
       ...current,
-      files: next ? { ...others, [packId]: next } : others,
+      files: next ? { ...others, [packId]: { ...next, ...carried } } : others,
     });
   };
 
@@ -343,7 +354,7 @@ export const createKeptLooks = ({
     if (look.isDefault) {
       defaultLook?.keep({ id: packId, version, text });
     }
-    await files.write(packId, version, text);
+    const isOnDisk = await files.write(packId, version, text);
     const latest = stored();
     if (!latest || !lookOfTheirs()) {
       // Another account, or Plus ended, while it was being written.
@@ -355,7 +366,11 @@ export const createKeptLooks = ({
         ...latest,
         files: {
           ...latest.files,
-          [packId]: { version, ...(came ? {} : { isNewer: true }) },
+          [packId]: {
+            version,
+            ...(came ? {} : { isNewer: true }),
+            ...(isOnDisk ? {} : { text }),
+          },
         },
       },
       came && atVersion(came, version),

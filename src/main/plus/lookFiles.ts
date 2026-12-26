@@ -7,6 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import fs from 'fs';
 import path from 'path';
 import { LOOK_PACK_ID } from '../../common/lookPack';
+import { replaceBytesOverReaders } from '../atomicWrite';
 
 /**
  * THE SIGNED FILES OF THE LOOKS AN ACCOUNT HAS HERE, each in a file of its
@@ -23,10 +24,11 @@ export interface ILookFiles {
   /** The signed payload kept for this look at this version, if it is here. */
   read(id: string, version: number): Promise<string | undefined>;
   /**
-   * Keeps it. Never fails: what cannot be written (no safe storage, a full
-   * disk) is held in memory, as long as FluidEQ is open.
+   * Keeps it, and says whether it is on disk. Never fails: what cannot be
+   * written (no safe storage, a full disk) is held in memory, as long as
+   * FluidEQ is open, and is its caller's to keep for longer.
    */
-  write(id: string, version: number, text: string): Promise<void>;
+  write(id: string, version: number, text: string): Promise<boolean>;
   /** Deletes every look's file but these: Plus that ended, another account. */
   keepOnly(ids: ReadonlySet<string>): Promise<void>;
 }
@@ -96,22 +98,13 @@ export const createLookFiles = (
   };
 
   const writeKept = async (kept: IKeptFile) => {
-    const file = fileOf(kept.id);
-    // Written beside it and renamed over it, so a crash half way leaves the
-    // one before whole.
-    const temporary = `${file}.tmp`;
     await fs.promises.mkdir(dir, { recursive: true });
-    try {
-      await fs.promises.writeFile(
-        temporary,
-        cipher.encrypt(JSON.stringify(kept)),
-        { mode: 0o600 },
-      );
-      await fs.promises.rename(temporary, file);
-    } catch (error) {
-      await fs.promises.rm(temporary, { force: true });
-      throw error;
-    }
+    // Over whoever has it open, too: a virus scanner takes each new file.
+    await replaceBytesOverReaders(
+      fileOf(kept.id),
+      cipher.encrypt(JSON.stringify(kept)),
+      async () => undefined,
+    );
   };
 
   return {
@@ -128,7 +121,7 @@ export const createLookFiles = (
           try {
             await writeKept(kept);
             held.delete(id);
-            return;
+            return true;
           } catch (error) {
             logger?.warn(
               `Look pack ${id} could not be kept on this computer: ${String(error)}`,
@@ -136,6 +129,7 @@ export const createLookFiles = (
           }
         }
         held.set(id, kept);
+        return false;
       }),
     keepOnly: async (ids) => {
       [...held.keys()]

@@ -156,6 +156,65 @@ describe('the looks kept', () => {
     expect(next.box.writes).toBe(0);
   });
 
+  /** Windows refuses these looks' files: something else stands in their place. */
+  const refuse = (...ids: string[]) =>
+    ids.forEach((id) =>
+      fs.mkdirSync(path.join(dir, `${id}.look`, 'in the way'), {
+        recursive: true,
+      }),
+    );
+
+  it('stay in the record while their file is refused, and are tried again', async () => {
+    refuse('harbour');
+    const { box, looks } = keptWith(OLD);
+    // Readable all the same, for as long as this FluidEQ is open.
+    expect(idsOf((await looks.storeFor([]))?.packs)).toEqual([
+      'harbour',
+      'meadow',
+    ]);
+    expect(box.value?.files).toEqual({
+      harbour: OLD.files.harbour,
+      meadow: { version: 1 },
+    });
+    // The next start, with nothing in the way.
+    fs.rmSync(path.join(dir, 'harbour.look'), { recursive: true });
+    const next = keptWith(box.value);
+    expect((await next.looks.pack('harbour'))?.id).toBe('harbour');
+    expect(next.box.value?.files).toEqual({
+      harbour: { version: 1 },
+      meadow: { version: 1 },
+    });
+  });
+
+  it('are all in the record until the first of them is on disk', async () => {
+    const { box, looks } = keptWith(OLD);
+    looks.known();
+    // The server answers while they are being written.
+    looks.adopt({ ...OLD, listing: [...OLD.listing, listed('late')] });
+    expect(box.value?.files).toEqual(OLD.files);
+    // The control: once they are, it carries none.
+    await looks.storeFor([]);
+    await looks.pack('harbour');
+    expect(box.value?.files).toEqual({
+      harbour: { version: 1 },
+      meadow: { version: 1 },
+    });
+  });
+
+  it('keep in the record one that came and was refused', async () => {
+    refuse('meadow');
+    const { box, looks } = keptWith({
+      ...OLD,
+      files: { harbour: { version: 1 } },
+    });
+    const text = packText('meadow');
+    expect(
+      await looks.keep(ME, 'meadow', 1, { text, pack: JSON.parse(text) }),
+    ).toBe(true);
+    expect(box.value?.files.meadow).toEqual({ version: 1, text });
+    expect((await looks.pack('meadow'))?.id).toBe('meadow');
+  });
+
   it('are read only where the window does not have them', async () => {
     const { box } = keptWith(OLD);
     const first = keptWith(box.value);

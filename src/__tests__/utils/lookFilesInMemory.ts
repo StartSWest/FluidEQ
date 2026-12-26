@@ -13,6 +13,7 @@ const lookFilesInMemory = (
   },
   write: async (id, version, text) => {
     kept.set(id, { version, text });
+    return true;
   },
   keepOnly: async (ids) => {
     [...kept.keys()]
