@@ -116,6 +116,7 @@ beforeEach(() => {
       frame: jest.fn(),
       at: jest.fn(),
       to: jest.fn(),
+      channels: jest.fn(),
       ...client,
     } as unknown as ReturnType<typeof startDevice>;
   });

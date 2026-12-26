@@ -88,7 +88,8 @@ it under the terms of the GNU General Public License version 3 or later.
 
 // One line however long the scene's name: a second one moved the table.
 .processes__scenes {
-  overflow: hidden;
+  min-width: 0;
+  overflow: clip visible;
   font-variant-numeric: tabular-nums;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -372,7 +373,7 @@ $rule: 1px solid color-mix(in srgb, $edge-tint 9%, transparent);
   min-width: 100%;
   min-height: 1lh;
   margin-top: 2px;
-  overflow: hidden;
+  overflow: clip visible;
   color: $text-faint;
   font-size: $text-small;
   text-overflow: ellipsis;
