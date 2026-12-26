@@ -60,7 +60,7 @@ const tour31 = {
   'tour.v31.also.delay':
     'Jeder Filter auf der DSP-Seite sagt, welche Verzögerung er hinzufügt, und der Spielmodus nimmt mehr davon weg.',
   'tour.v31.also.wave':
-    'In der Bibliothek zeichnet die Positionsleiste den Song, und Songs in 5.1 behalten ihre Stimmen und klingen so laut wie in Stereo.',
+    'In der Bibliothek zeichnet die Positionsleiste den Song, und Songs in 5.1 behalten ihre Stimmen.',
   'tour.v31.also.onePlayer':
     '„Nur ein Player“ ist jetzt anfangs ausgeschaltet: Andere Programme spielen weiter, bis Sie es einschalten.',
   'tour.v31.also.lists':
@@ -70,7 +70,7 @@ const tour31 = {
   'tour.v31.also.karaoke':
     'Der Karaoke-Editor scrollt flüssig, und seine Leiste bleibt bei 125 % und 150 % übersichtlich.',
   'tour.v31.also.meters':
-    'Die Ausgangsanzeige zeigt auch, wie laut es klingt (RMS), die unter Ihren Ausgängen jeden Kanal von 5.1 und 7.1, und der Analyzer hat den Schalter „Feine Details“.',
+    'Die Ausgangsanzeige zeigt auch, wie laut es klingt (RMS), und der Analyzer hat den Schalter „Feine Details“.',
   'tour.v31.also.themes':
     'Ein Fensterthema kann Lichter, Schnee oder einen Stern ans Fenster hängen und das Tier einkleiden.',
   'tour.v31.also.assistant':

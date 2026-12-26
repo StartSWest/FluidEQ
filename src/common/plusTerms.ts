@@ -310,12 +310,16 @@
  * From this revision every signed-in account is told, not only members.
  */
 /*
- * Revision 21, for the release after 3.1 (Ivan, 2026-12-25: likes on themes
- * and pieces; premium 0216): a like on a look of the Store is kept with the
+ * Revision 21, for 3.1 (Ivan, 2026-12-25: likes on themes and pieces, "todo
+ * va en la 3.1"; premium 0220, once 0216): a like on a look of the Store is kept with the
  * account until it is taken back, and everybody signed in sees how many a look
  * has: a row among what the app sends. Likes were already among what goes with
- * a deleted account. A raise, because 3.1 carries 20 to the public. No floor
- * moves: a like asks nobody to agree again.
+ * a deleted account. A raise, because accounts have 20 on record from the
+ * builds before the release. No floor moves: a like asks nobody to agree again.
+ *
+ * What is kept on the computer names the looks and the Store's pictures of
+ * them as well, up to 1 GB: half for the looks and what they draw with
+ * (`lookPageStore.ts`), half for the pictures (`lookPreviewDiskCache.ts`).
  */
 /** Internal acceptance revision used by checkout, publishing and saved agreements.
  * Do not reset it: pre-release revisions may already be recorded by the server.
@@ -334,7 +338,7 @@ export const PLUS_TERMS_EDITION = 12;
 export const PLUS_TERMS_FIRST_PUBLIC_REVISION = 7;
 
 /** The day this version took effect, as a calendar date. */
-export const PLUS_TERMS_EFFECTIVE = '2026-12-22';
+export const PLUS_TERMS_EFFECTIVE = '2026-12-26';
 
 /**
  * Days Plus keeps working without the server confirming the subscription: a

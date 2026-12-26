@@ -60,7 +60,7 @@ const tour31 = {
   'tour.v31.also.delay':
     'Cada filtro da página DSP diz o atraso que acrescenta, e o Modo jogo tira mais dele.',
   'tour.v31.also.wave':
-    'Na Biblioteca, a barra de posição desenha a música, e as músicas em 5.1 mantêm as vozes e tocam no mesmo volume que em estéreo.',
+    'Na Biblioteca, a barra de posição desenha a música, e as músicas em 5.1 mantêm as vozes.',
   'tour.v31.also.onePlayer':
     '“Um reprodutor de cada vez” agora vem desligado: os outros programas continuam tocando até você ligar.',
   'tour.v31.also.lists':
@@ -70,7 +70,7 @@ const tour31 = {
   'tour.v31.also.karaoke':
     'O Criador de karaokê rola com fluidez, e sua barra fica clara em 125% e 150%.',
   'tour.v31.also.meters':
-    'O medidor de saída também mostra o quanto o som está alto (RMS), o que fica abaixo das suas saídas mostra cada canal de 5.1 e 7.1, e o Analisador tem a opção Detalhe fino.',
+    'O medidor de saída também mostra o quanto o som está alto (RMS), e o Analisador tem a opção Detalhe fino.',
   'tour.v31.also.themes':
     'Um tema pode pendurar luzes, neve ou uma estrela na janela e vestir o mascote.',
   'tour.v31.also.assistant':

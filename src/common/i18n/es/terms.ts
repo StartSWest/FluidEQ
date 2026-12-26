@@ -226,7 +226,7 @@ const terms = {
   'terms.keep.p11':
     'Descargas: el recuento diario de los archivos de escenas y bytes que descargó tu cuenta, y la anotación de un día en que usó la mitad de su límite o más, se guardan 90 días y se borran con tu cuenta.',
   'terms.keep.p6':
-    'En tu ordenador: las escenas de FluidEQ y las escenas que añadiste, cifradas; tus créditos, las escenas que tienes y el estado de tu Plus, cifrados; las escenas descargadas con Plus, cifradas, hasta que termine; las imágenes de la galería, hasta 128 MB; y la lista de escenas bloqueadas. Se quedan ahí hasta que los quites o desinstales FluidEQ.',
+    'En tu ordenador: las escenas de FluidEQ y las escenas que añadiste, cifradas; tus créditos, las escenas que tienes y el estado de tu Plus, cifrados; las escenas descargadas con Plus, cifradas, hasta que termine; las imágenes de la galería, hasta 128 MB; los looks que tienes y lo que necesitan para dibujarse, y las imágenes de los looks de la Tienda, hasta 1 GB; y la lista de escenas bloqueadas. Se quedan ahí hasta que los quites o desinstales FluidEQ.',
 
   'terms.looks.title': 'Las escenas propias de FluidEQ',
   'terms.looks.p1':

@@ -61,7 +61,7 @@ const tour31 = {
   'tour.v31.also.delay':
     'Each filter on the DSP page says the delay it adds, and Game mode takes more of it away.',
   'tour.v31.also.wave':
-    'In the Library the position bar draws the song, and songs in 5.1 keep their voices and play as loud as in stereo.',
+    'In the Library the position bar draws the song, and songs in 5.1 keep their voices.',
   'tour.v31.also.onePlayer':
     'One player at a time now starts switched off: other programs keep playing until you switch it on.',
   'tour.v31.also.lists':
@@ -71,7 +71,7 @@ const tour31 = {
   'tour.v31.also.karaoke':
     'Karaoke Maker scrolls smoothly, and its bar stays clear at 125% and 150% zoom.',
   'tour.v31.also.meters':
-    'The output meter also shows how loud it sounds (RMS), the one under your outputs shows every channel of 5.1 and 7.1, and the Analyzer has a Fine detail switch.',
+    'The output meter also shows how loud it sounds (RMS), and the Analyzer has a Fine detail switch.',
   'tour.v31.also.themes':
     'A theme can hang lights, snow or a star on the window, and dress the pet.',
   'tour.v31.also.assistant':

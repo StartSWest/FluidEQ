@@ -265,7 +265,7 @@ const terms = {
   'terms.keep.p11':
     'Downloads: each day’s count of the scene files and bytes your account downloaded, and the note on a day it used half its allowance or more, are kept 90 days and deleted with your account.',
   'terms.keep.p6':
-    'On your computer: FluidEQ’s scenes and the scenes you added, encrypted; your credits, the scenes you own and how your Plus stands, encrypted; the scenes downloaded with Plus, encrypted, until it ends; gallery pictures, up to 128 MB; and the list of blocked scenes. They stay until you remove them or uninstall FluidEQ.',
+    'On your computer: FluidEQ’s scenes and the scenes you added, encrypted; your credits, the scenes you own and how your Plus stands, encrypted; the scenes downloaded with Plus, encrypted, until it ends; gallery pictures, up to 128 MB; the looks you have and what they draw with, and the Store’s pictures of looks, up to 1 GB; and the list of blocked scenes. They stay until you remove them or uninstall FluidEQ.',
 
   'terms.looks.title': 'FluidEQ’s own scenes',
   'terms.looks.p1':

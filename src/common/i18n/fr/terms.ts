@@ -230,7 +230,7 @@ const terms = {
   'terms.keep.p11':
     'Téléchargements : le décompte quotidien des fichiers de scènes et des octets téléchargés par votre compte, et la note d’un jour où il a utilisé la moitié de sa limite ou plus, sont gardés 90 jours et supprimés avec votre compte.',
   'terms.keep.p6':
-    'Sur votre ordinateur : les scènes de FluidEQ et les scènes que vous avez ajoutées, chiffrées ; vos crédits, les scènes que vous possédez et l’état de votre Plus, chiffrés ; les scènes téléchargées avec Plus, chiffrées, jusqu’à ce qu’il prenne fin ; les images de la galerie, jusqu’à 128 Mo ; et la liste des scènes bloquées. Tout cela reste jusqu’à ce que vous le supprimiez ou désinstalliez FluidEQ.',
+    'Sur votre ordinateur : les scènes de FluidEQ et les scènes que vous avez ajoutées, chiffrées ; vos crédits, les scènes que vous possédez et l’état de votre Plus, chiffrés ; les scènes téléchargées avec Plus, chiffrées, jusqu’à ce qu’il prenne fin ; les images de la galerie, jusqu’à 128 Mo ; les looks que vous avez et ce qu’il leur faut pour se dessiner, et les images des looks de la Boutique, jusqu’à 1 Go ; et la liste des scènes bloquées. Tout cela reste jusqu’à ce que vous le supprimiez ou désinstalliez FluidEQ.',
 
   'terms.looks.title': 'Les scènes de FluidEQ',
   'terms.looks.p1':

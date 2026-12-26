@@ -226,7 +226,7 @@ const terms = {
   'terms.keep.p11':
     'Download: il conteggio giornaliero dei file di scene e dei byte scaricati dal tuo account, e l’annotazione di un giorno in cui ha usato metà del suo limite o più, sono conservati 90 giorni ed eliminati con il tuo account.',
   'terms.keep.p6':
-    'Sul tuo computer: le scene di FluidEQ e le scene che hai aggiunto, cifrate; i tuoi crediti, le scene che possiedi e lo stato del tuo Plus, cifrati; le scene scaricate con Plus, cifrate, finché non termina; le immagini della galleria, fino a 128 MB; e l’elenco delle scene bloccate. Restano finché non li rimuovi o non disinstalli FluidEQ.',
+    'Sul tuo computer: le scene di FluidEQ e le scene che hai aggiunto, cifrate; i tuoi crediti, le scene che possiedi e lo stato del tuo Plus, cifrati; le scene scaricate con Plus, cifrate, finché non termina; le immagini della galleria, fino a 128 MB; i look che hai e ciò che serve loro per disegnarsi, e le immagini dei look del Negozio, fino a 1 GB; e l’elenco delle scene bloccate. Restano finché non li rimuovi o non disinstalli FluidEQ.',
 
   'terms.looks.title': 'Le scene di FluidEQ',
   'terms.looks.p1':

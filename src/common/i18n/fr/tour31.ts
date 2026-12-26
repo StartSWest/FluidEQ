@@ -60,17 +60,17 @@ const tour31 = {
   'tour.v31.also.delay':
     'Chaque filtre de la page DSP dit le délai qu’il ajoute, et le Mode jeu en retire davantage.',
   'tour.v31.also.wave':
-    'Dans la Bibliothèque, la barre de position dessine le morceau, et les morceaux en 5.1 gardent leurs voix et jouent aussi fort qu’en stéréo.',
+    'Dans la Bibliothèque, la barre de position dessine le morceau, et les morceaux en 5.1 gardent leurs voix.',
   'tour.v31.also.onePlayer':
     '« Un seul lecteur » est désormais éteint au départ : les autres programmes continuent de jouer tant que vous ne l’allumez pas.',
   'tour.v31.also.lists':
-    'Les longues listes de préréglages s’ouvrent sur deux ou trois colonnes, et Ctrl+K montre toutes les touches auxquelles FluidEQ répond.',
+    'Les longues listes de préréglages s’ouvrent sur deux ou trois colonnes, et Ctrl+K montre toutes les touches de FluidEQ.',
   'tour.v31.also.youtube':
     'Régler avec l’IA fonctionne aussi avec un morceau lu sur YouTube.',
   'tour.v31.also.karaoke':
     'Le Créateur de karaoké défile avec fluidité et sa barre reste lisible à 125 % et 150 %.',
   'tour.v31.also.meters':
-    'Le vumètre de sortie montre aussi à quel point le son est fort (RMS), celui sous vos sorties montre chaque canal en 5.1 et 7.1, et l’Analyseur a un réglage Détail fin.',
+    'Le vumètre de sortie montre aussi à quel point le son est fort (RMS), et l’Analyseur a un réglage Détail fin.',
   'tour.v31.also.themes':
     'Un thème peut accrocher des lumières, de la neige ou une étoile à la fenêtre, et habiller la mascotte.',
   'tour.v31.also.assistant':

@@ -227,7 +227,7 @@ const terms = {
   'terms.keep.p11':
     'Downloads: Die tägliche Zählung der Szenendateien und Bytes, die Ihr Konto heruntergeladen hat, und der Vermerk zu einem Tag, an dem es die Hälfte seines Kontingents oder mehr nutzte, werden 90 Tage aufbewahrt und mit Ihrem Konto gelöscht.',
   'terms.keep.p6':
-    'Auf Ihrem Computer: FluidEQs Szenen und die Szenen, die Sie hinzugefügt haben, verschlüsselt; Ihre Credits, die Szenen, die Ihnen gehören, und der Stand Ihres Plus, verschlüsselt; die mit Plus heruntergeladenen Szenen, verschlüsselt, bis es endet; Galeriebilder, bis zu 128 MB; und die Liste der gesperrten Szenen. Sie bleiben, bis Sie sie entfernen oder FluidEQ deinstallieren.',
+    'Auf Ihrem Computer: FluidEQs Szenen und die Szenen, die Sie hinzugefügt haben, verschlüsselt; Ihre Credits, die Szenen, die Ihnen gehören, und der Stand Ihres Plus, verschlüsselt; die mit Plus heruntergeladenen Szenen, verschlüsselt, bis es endet; Galeriebilder, bis zu 128 MB; die Looks, die Sie haben, mit allem, woraus sie gezeichnet werden, und die Bilder der Looks im Shop, bis zu 1 GB; und die Liste der gesperrten Szenen. Sie bleiben, bis Sie sie entfernen oder FluidEQ deinstallieren.',
 
   'terms.looks.title': 'FluidEQs eigene Szenen',
   'terms.looks.p1':
