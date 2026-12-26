@@ -678,7 +678,7 @@ const help = {
     'Scenes by FluidEQ and members, ready for your music.',
   'help.plus.lighting': 'Your RGB devices follow the scene.',
   'help.plus.looks':
-    'Looks for FluidEQ itself, got with credits, or with Plus from the day each joins it. The heart likes one, and Featured starts with the ones people like most.',
+    'Looks for FluidEQ itself, got with credits, or with Plus from the day each joins it.',
   'help.plus.fold': 'Folds the rail to its pictures; it opens again on hover.',
   'help.plus.offerCaption': 'Plus, at the head of the gallery',
   'help.plus.offer':

@@ -681,7 +681,7 @@ const help: Record<keyof typeof en, string> = {
     'Scene di FluidEQ e dei membri, pronte per la tua musica.',
   'help.plus.lighting': 'I tuoi dispositivi RGB seguono la scena.',
   'help.plus.looks':
-    'Look per FluidEQ stesso, con i crediti, o con Plus dal giorno in cui ognuno vi entra. Il cuore mette un mi piace, e In evidenza comincia da quelli che piacciono di più.',
+    'Look per FluidEQ stesso, con i crediti, o con Plus dal giorno in cui ognuno vi entra.',
   'help.plus.fold':
     'Riduce la barra laterale alle sole immagini; si riapre passandoci sopra con il mouse.',
   'help.plus.offerCaption': 'Plus, in cima alla galleria',

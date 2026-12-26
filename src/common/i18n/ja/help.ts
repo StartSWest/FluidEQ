@@ -667,7 +667,7 @@ const help: Record<keyof typeof en, string> = {
   'help.plus.visualizers': 'FluidEQ とメンバーによるシーンを、あなたの音楽で。',
   'help.plus.lighting': 'RGB デバイスがシーンに合わせて光ります。',
   'help.plus.looks':
-    'FluidEQ 自体のルック。クレジットで手に入れるか、Plus に入った日から Plus で使えます。ハートで「いいね」でき、「おすすめ」は人気のルックから始まります。',
+    'FluidEQ 自体のルック。クレジットで手に入れるか、Plus に入った日から Plus で使えます。',
   'help.plus.fold':
     'サイドバーをアイコンだけに折りたたみます。ポインターを合わせると再び開きます。',
   'help.plus.offerCaption': 'ギャラリーの上部にある Plus',

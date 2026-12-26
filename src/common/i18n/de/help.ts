@@ -689,7 +689,7 @@ const help: Record<keyof typeof en, string> = {
     'Szenen von FluidEQ und Mitgliedern, bereit für Ihre Musik.',
   'help.plus.lighting': 'Ihre RGB-Geräte folgen der Szene.',
   'help.plus.looks':
-    'Looks für FluidEQ selbst, mit Credits, oder mit Plus ab dem Tag, an dem jeder hineinkommt. Das Herz zeigt, dass Ihnen einer gefällt, und „Empfohlen“ beginnt mit denen, die am besten gefallen.',
+    'Looks für FluidEQ selbst, mit Credits, oder mit Plus ab dem Tag, an dem jeder hineinkommt.',
   'help.plus.fold':
     'Klappt die Leiste auf ihre Bilder zusammen; beim Überfahren mit der Maus öffnet sie sich wieder.',
   'help.plus.offerCaption': 'Plus, oben in der Galerie',

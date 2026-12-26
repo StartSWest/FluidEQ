@@ -643,7 +643,7 @@ const help = {
     'FluidEQ와 회원들이 만든 장면을 내 음악에 바로 쓸 수 있습니다.',
   'help.plus.lighting': 'RGB 장치가 장면을 따릅니다.',
   'help.plus.looks':
-    'FluidEQ 자체의 룩으로, 크레딧으로 받거나 Plus에 들어온 날부터 Plus로 사용합니다. 하트로 좋아요를 누르며, 추천은 가장 사랑받는 룩부터 보여 줍니다.',
+    'FluidEQ 자체의 룩으로, 크레딧으로 받거나 Plus에 들어온 날부터 Plus로 사용합니다.',
   'help.plus.fold':
     '레일을 그림만 남기고 접습니다. 마우스를 올리면 다시 펼쳐집니다.',
   'help.plus.offerCaption': '갤러리 맨 위의 Plus',
