@@ -53,6 +53,8 @@ const termsNotice = {
     'FluidEQ’s service now keeps, with your account, which looks you wear, when and how many times you put them on, and where in the app you started each purchase or free trial; only FluidEQ’s maker sees it. The Store also counts, as anonymous daily totals, how many times each look and scene is opened, previewed or taken to Buy or Get Plus. What you play, what you search for and how long you use FluidEQ are never kept.',
   'termsNotice.change.21':
     'Looks in the Store can be liked now. Your like is kept with your account until you take it back; everybody signed in sees how many likes a look has, never who gave them.',
+  'termsNotice.change.23':
+    'You can now ask for emails about what is new in Plus: up to three after your free week, only if you tick the box, and each has a link that stops them. One Plus member earns a maker at most 5 credits in any 30 days, and the free week is once per person.',
 } as const;
 
 export default termsNotice;

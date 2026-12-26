@@ -43,6 +43,8 @@ const termsNotice = {
     'O serviço do FluidEQ agora guarda com sua conta quais looks você usa, quando e quantas vezes os coloca, e em que lugar do app você começou cada compra ou teste gratuito; só o criador do FluidEQ vê isso. A Loja também conta, como totais diários anônimos, quantas vezes cada look e cada cena é aberto, visto em prévia ou levado a Comprar ou Assinar o Plus. O que você ouve, o que pesquisa e por quanto tempo usa o FluidEQ nunca são guardados.',
   'termsNotice.change.21':
     'Agora dá para curtir os looks da Loja. Sua curtida fica armazenada com sua conta até você retirá-la; quem entrou na conta vê quantas curtidas um look tem, nunca quem as deu.',
+  'termsNotice.change.23':
+    'Agora você pode pedir e-mails sobre as novidades do Plus: no máximo três depois da sua semana grátis, só se marcar a caixa, e cada um traz um link para parar de recebê-los. Um mesmo membro do Plus rende a um criador no máximo 5 créditos em 30 dias, e a semana grátis é uma por pessoa.',
 } as const;
 
 export default termsNotice;

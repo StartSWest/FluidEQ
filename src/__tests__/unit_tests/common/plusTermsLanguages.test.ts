@@ -252,7 +252,8 @@ describe('terms revision 17: FluidEQ keeps no desktop backgrounds', () => {
 describe('terms revision 16: a free trial of Plus, once, seven days, no card', () => {
   it('say in every language that the trial is once, seven days, with no card, and ends by itself', () => {
     expect(enTerms['terms.subscription.p2']).toContain(
-      'may be offered one free trial of Plus, once: seven days, with no card.',
+      // Revision 23 says whose once it is: a person's, not an account's.
+      'may be offered one free trial of Plus, once, whatever account or spelling of their email address they use: seven days, with no card.',
     );
     expect(enTerms['terms.subscription.p2']).toContain(
       'it simply ends, unless you get Plus.',
@@ -600,10 +601,6 @@ describe('terms revision 20: the looks you wear', () => {
 describe('terms revision 21: likes on looks', () => {
   const CODES = Object.keys(TERMS) as TCode[];
 
-  it('is the revision this build carries', () => {
-    expect(PLUS_TERMS_VERSION).toBe(21);
-  });
-
   it('says what is sent, when and who sees it, in every language in its own words', () => {
     const KEYS = ['what', 'when', 'who'].map(
       (part) => `terms.sent.lookLike.${part}`,
@@ -626,6 +623,68 @@ describe('terms revision 21: likes on looks', () => {
   it('says what changed, in every language', () => {
     expect(
       CODES.filter((code) => !NOTICE[code]['termsNotice.change.21']),
+    ).toEqual([]);
+  });
+});
+
+/**
+ * Revision 23 (Ivan, 2026-12-25; premium 0215): the emails about Plus that
+ * somebody asks for after their free week, and the two limits of the payments
+ * review (2026-12-22; premium 0209 and 0210). 22 is FluidWallpapers' own.
+ */
+describe('terms revision 23: the emails about Plus, and two limits', () => {
+  const CODES = Object.keys(TERMS) as TCode[];
+
+  it('is the revision this build carries', () => {
+    expect(PLUS_TERMS_VERSION).toBe(23);
+  });
+
+  it('says they exist, what is kept and who sees it, in every language in its own words', () => {
+    const KEYS = [
+      'terms.account.plusNews',
+      ...['what', 'when', 'who'].map((part) => `terms.sent.plusNews.${part}`),
+    ];
+    const wrong = CODES.flatMap((code) =>
+      KEYS.filter(
+        (key) =>
+          !TERMS[code][key] ||
+          (code !== 'en' && TERMS[code][key] === TERMS.en[key]),
+      ).map((key) => `${code} ${key}`),
+    );
+    expect(wrong).toEqual([]);
+    expect(enTerms['terms.account.plusNews']).toMatch(
+      /up to three.*without that tick.*a link that stops them/,
+    );
+    // The promise beside it no longer says that nothing at all is.
+    expect(enTerms['terms.protect.p4']).toMatch(
+      /used for advertising, beyond the emails about Plus you ask for/,
+    );
+  });
+
+  it('says what one member earns a maker at most, wherever a maker reads what they earn', () => {
+    const silent = CODES.flatMap((code) =>
+      ['terms.scenes.p4', 'terms.scenes.p4Payouts']
+        .filter(
+          (key) =>
+            !/(?<!\d)5(?!\d).*30|30.*(?<!\d)5(?!\d)/.test(TERMS[code][key]),
+        )
+        .map((key) => `${code} ${key}`),
+    );
+    expect(silent).toEqual([]);
+    expect(enTerms['terms.scenes.p4']).toMatch(
+      /at most 5 credits this way in any 30 days/,
+    );
+  });
+
+  it('offers the free week once for a person, whatever account they use', () => {
+    expect(enTerms['terms.subscription.p2']).toMatch(
+      /Somebody who has never had Plus .* once, whatever account or spelling/,
+    );
+  });
+
+  it('says what changed, in every language', () => {
+    expect(
+      CODES.filter((code) => !NOTICE[code]['termsNotice.change.23']),
     ).toEqual([]);
   });
 });

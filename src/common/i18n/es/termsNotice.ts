@@ -43,6 +43,8 @@ const termsNotice = {
     'El servicio de FluidEQ ahora guarda con tu cuenta qué looks llevas, cuándo y cuántas veces te los pones, y en qué lugar de la app empezaste cada compra o prueba gratuita; solo lo ve el creador de FluidEQ. La Tienda también cuenta, como totales diarios anónimos, cuántas veces se abre cada look y cada escena, se ve en vista previa o se lleva a Comprar o a Hazte Plus. Nunca se guarda qué escuchas, qué buscas ni cuánto tiempo usas FluidEQ.',
   'termsNotice.change.21':
     'Ahora se puede dar me gusta a los looks de la Tienda. Tu me gusta se guarda con tu cuenta hasta que lo retires; quien ha iniciado sesión ve cuántos me gusta tiene un look, nunca quién los dio.',
+  'termsNotice.change.23':
+    'Ahora puedes pedir correos sobre lo nuevo en Plus: tres como mucho después de tu semana gratis, solo si marcas la casilla, y cada uno lleva un enlace para dejar de recibirlos. Un mismo miembro de Plus hace ganar a un creador 5 créditos como mucho en 30 días, y la semana gratis es una por persona.',
 } as const;
 
 export default termsNotice;

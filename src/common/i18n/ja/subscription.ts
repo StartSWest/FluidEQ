@@ -155,7 +155,7 @@ const subscription: Partial<Dictionary> = {
   'subscription.trial.starting': '開始しています…',
   'subscription.trial.plans': 'プランを見る',
   'subscription.trial.once':
-    '無料の 1 週間はアカウントごとに 1 回です。始めると、次に同意したことになります:',
+    '無料の 1 週間はお一人様 1 回です。始めると、次に同意したことになります:',
   'subscription.trial.startedTitle': '無料の 1 週間が始まりました',
   'subscription.trial.startedBody':
     '{date} まで、すべてのシーンと Plus のルックが使えます。料金はかかりません。',

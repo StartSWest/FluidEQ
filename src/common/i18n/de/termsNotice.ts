@@ -43,6 +43,8 @@ const termsNotice = {
     'Der Dienst von FluidEQ speichert jetzt mit Ihrem Konto, welche Looks Sie tragen, wann und wie oft Sie sie anlegen und an welcher Stelle der App Sie jeden Kauf oder kostenlosen Test begonnen haben; nur der Macher von FluidEQ sieht es. Der Shop zählt außerdem, als anonyme Tagessummen, wie oft jeder Look und jede Szene geöffnet, in der Vorschau angesehen oder zu „Kaufen“ oder „Plus holen“ geführt wird. Was Sie hören, wonach Sie suchen und wie lange Sie FluidEQ nutzen, wird nie gespeichert.',
   'termsNotice.change.21':
     'Looks im Shop können jetzt mit „Gefällt mir“ markiert werden. Ihr „Gefällt mir“ wird bei Ihrem Konto gespeichert, bis Sie es zurücknehmen; alle Angemeldeten sehen, wie viele ein Look hat, nie, von wem.',
+  'termsNotice.change.23':
+    'Sie können jetzt E-Mails über Neues in Plus anfordern: höchstens drei nach Ihrer Gratiswoche, nur wenn Sie das Kästchen ankreuzen, und jede enthält einen Link zum Abbestellen. Ein einzelnes Plus-Mitglied bringt einem Ersteller in jeweils 30 Tagen höchstens 5 Credits ein, und die Gratiswoche gibt es einmal pro Person.',
 } as const;
 
 export default termsNotice;

@@ -139,7 +139,7 @@ const subscription = {
   'subscription.trial.start': '開始免費一週',
   'subscription.trial.starting': '正在開始…',
   'subscription.trial.plans': '改為查看方案',
-  'subscription.trial.once': '每個帳戶可免費試用一週。開始即表示你同意',
+  'subscription.trial.once': '每人可免費試用一週。開始即表示你同意',
   'subscription.trial.startedTitle': '你的免費一週已開始',
   'subscription.trial.startedBody':
     '在 {date} 前，所有場景和 Plus 中的外觀都歸你。不會收取任何費用。',

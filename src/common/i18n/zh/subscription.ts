@@ -139,7 +139,7 @@ const subscription: Partial<Dictionary> = {
   'subscription.trial.start': '开始免费一周',
   'subscription.trial.starting': '正在开始…',
   'subscription.trial.plans': '改为查看方案',
-  'subscription.trial.once': '每个账户可免费试用一周。开始即表示你同意',
+  'subscription.trial.once': '每人可免费试用一周。开始即表示你同意',
   'subscription.trial.startedTitle': '你的免费一周已开始',
   'subscription.trial.startedBody':
     '在 {date} 前，所有场景和 Plus 中的外观都归你。不会收取任何费用。',

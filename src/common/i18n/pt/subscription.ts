@@ -151,7 +151,7 @@ const subscription: Partial<Dictionary> = {
   'subscription.trial.starting': 'Começando…',
   'subscription.trial.plans': 'Ver os planos',
   'subscription.trial.once':
-    'Uma semana grátis por conta. Ao começá-la, você aceita os',
+    'Uma semana grátis por pessoa. Ao começá-la, você aceita os',
   'subscription.trial.startedTitle': 'Sua semana grátis começou',
   'subscription.trial.startedBody':
     'Todas as cenas e os looks do Plus são seus até {date}. Nada será cobrado.',

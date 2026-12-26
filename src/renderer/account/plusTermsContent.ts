@@ -235,6 +235,14 @@ const sentRows = (payoutsOpen: boolean): readonly ITermsSentRow[] => [
     who: 'terms.sent.sceneLike.who',
   },
   {
+    // The free week's emails, asked for by a box (premium 0215).
+    id: 'plus-news',
+    glyph: 'mail',
+    what: 'terms.sent.plusNews.what',
+    when: 'terms.sent.plusNews.when',
+    who: 'terms.sent.plusNews.who',
+  },
+  {
     id: 'announcements',
     glyph: 'mail',
     what: 'terms.sent.announcements.what',
@@ -388,6 +396,7 @@ const sections = (payoutsOpen: boolean): readonly ITermsSection[] => [
     lines: [
       'terms.account.p1',
       'terms.account.p2',
+      'terms.account.plusNews',
       'terms.account.p3',
       'terms.account.p4',
     ],

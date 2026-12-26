@@ -150,7 +150,7 @@ const subscription = {
   'subscription.trial.starting': '시작하는 중…',
   'subscription.trial.plans': '요금제 보기',
   'subscription.trial.once':
-    '무료 일주일은 계정당 한 번입니다. 시작하면 다음에 동의하게 됩니다:',
+    '무료 일주일은 한 사람당 한 번입니다. 시작하면 다음에 동의하게 됩니다:',
   'subscription.trial.startedTitle': '무료 일주일이 시작되었습니다',
   'subscription.trial.startedBody':
     '{date}까지 모든 장면과 Plus의 룩을 사용할 수 있습니다. 요금은 청구되지 않습니다.',

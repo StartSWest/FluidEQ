@@ -158,7 +158,7 @@ const subscription = {
   'subscription.trial.starting': 'Starting…',
   'subscription.trial.plans': 'See the plans instead',
   'subscription.trial.once':
-    'One free week per account. Starting it, you agree to the',
+    'One free week per person. Starting it, you agree to the',
   'subscription.trial.startedTitle': 'Your free week has started',
   'subscription.trial.startedBody':
     'Every scene and the looks in Plus are yours until {date}. Nothing will be charged.',

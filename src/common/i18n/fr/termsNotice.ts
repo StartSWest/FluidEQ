@@ -43,6 +43,8 @@ const termsNotice = {
     'Le service de FluidEQ conserve désormais avec votre compte les looks que vous portez, quand et combien de fois vous les mettez, et l’endroit de l’application où vous avez commencé chaque achat ou essai gratuit ; seul le créateur de FluidEQ le voit. La Boutique compte aussi, sous forme de totaux quotidiens anonymes, combien de fois chaque look et chaque scène est ouvert, vu en aperçu ou mené à Acheter ou à Passer à Plus. Ce que vous écoutez, ce que vous cherchez et combien de temps vous utilisez FluidEQ ne sont jamais conservés.',
   'termsNotice.change.21':
     'Vous pouvez maintenant aimer les looks de la Boutique. Votre J’aime est conservé avec votre compte jusqu’à ce que vous le retiriez ; toute personne connectée voit combien de J’aime a un look, jamais qui les a donnés.',
+  'termsNotice.change.23':
+    'Vous pouvez maintenant demander des e-mails sur les nouveautés de Plus : trois au plus après votre semaine gratuite, seulement si vous cochez la case, et chacun a un lien pour ne plus en recevoir. Un même membre Plus rapporte à un créateur au plus 5 crédits sur 30 jours, et la semaine gratuite est d’une par personne.',
 } as const;
 
 export default termsNotice;

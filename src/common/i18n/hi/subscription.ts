@@ -150,7 +150,7 @@ const subscription: Partial<Dictionary> = {
   'subscription.trial.starting': 'शुरू हो रहा है…',
   'subscription.trial.plans': 'इसके बजाय प्लान देखें',
   'subscription.trial.once':
-    'हर खाते के लिए एक मुफ़्त हफ़्ता। शुरू करके आप इनसे सहमत होते हैं:',
+    'हर व्यक्ति के लिए एक मुफ़्त हफ़्ता। शुरू करके आप इनसे सहमत होते हैं:',
   'subscription.trial.startedTitle': 'आपका मुफ़्त हफ़्ता शुरू हो गया',
   'subscription.trial.startedBody':
     '{date} तक हर सीन और Plus के लुक आपके हैं। कुछ भी नहीं लिया जाएगा।',

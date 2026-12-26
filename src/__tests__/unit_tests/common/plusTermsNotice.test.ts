@@ -107,11 +107,27 @@ describe('the versions a notice names', () => {
 describe('what each version changed', () => {
   // Raising PLUS_TERMS_VERSION without saying what changed would put a notice
   // on screen with nothing in it.
-  it('has a sentence for every version from the second to the current one', () => {
-    for (let version = 2; version <= PLUS_TERMS_VERSION; version += 1) {
-      const key = PLUS_TERMS_CHANGES[version];
-      expect(key).toBe(`termsNotice.change.${version}`);
-      expect(en[key].trim()).not.toBe('');
-    }
+  it('has a sentence for every version from the second to the current one, but the other app’s', () => {
+    // 22 is FluidWallpapers' own: the two apps share one numbering.
+    const versions = Array.from(
+      { length: PLUS_TERMS_VERSION - 1 },
+      (_, index) => index + 2,
+    );
+    expect(
+      versions.filter((version) => PLUS_TERMS_CHANGES[version] === undefined),
+    ).toEqual([22]);
+    versions
+      .filter((version) => version !== 22)
+      .forEach((version) => {
+        const key = PLUS_TERMS_CHANGES[version];
+        expect(key).toBe(`termsNotice.change.${version}`);
+        expect(en[key].trim()).not.toBe('');
+      });
+  });
+
+  it('names no version that has no sentence, whichever app was agreed in last', () => {
+    expect(changedSince(20, 23)).toEqual([23, 21]);
+    expect(changedSince(21, 23)).toEqual([23]);
+    expect(changedSince(22, 23)).toEqual([23]);
   });
 });
