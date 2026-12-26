@@ -17,6 +17,7 @@ import watchTraceSentinels, {
   TRACE_START_FILE,
   TRACE_STOP_FILE,
 } from '../../../main/traceSentinels';
+import folderIsWatched from '../../utils/folderIsWatched';
 
 const folder = () => fs.mkdtempSync(path.join(os.tmpdir(), 'fluideq-trace-'));
 
@@ -57,8 +58,10 @@ it('notices a file dropped later, on the folder saying so', async () => {
   });
   // Nothing to take yet: the null beside the drop below.
   expect(fs.readdirSync(logs)).toEqual([]);
+  const stopLooking = await folderIsWatched(logs);
   fs.writeFileSync(path.join(logs, TRACE_STOP_FILE), '');
   await stopped;
+  stopLooking();
   expect(fs.existsSync(path.join(logs, TRACE_STOP_FILE))).toBe(false);
 });
 

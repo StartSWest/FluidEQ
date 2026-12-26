@@ -16,6 +16,7 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import untilSignedIn from '../../../main/studioChat/signInWindow';
+import folderIsWatched from '../../utils/folderIsWatched';
 
 const FILE = '.credentials.json';
 
@@ -57,13 +58,17 @@ const signIn = (
 
 it('is over the moment the sign-in file names someone new', async () => {
   const run = signIn(undefined, ['ready:member@example.com']);
+  const stopLooking = await folderIsWatched(folder);
+  expect(run.who).not.toHaveBeenCalled();
   fs.writeFileSync(path.join(folder, FILE), '{}');
   await run.done;
   expect(run.who).toHaveBeenCalled();
+  stopLooking();
 });
 
 it('another session renewing the same sign-in does not end it; the window does', async () => {
   const run = signIn('ready:member@example.com', ['ready:member@example.com']);
+  const stopLooking = await folderIsWatched(folder);
   const asked = run.nextAsk();
   fs.writeFileSync(path.join(folder, FILE), '{}');
   await asked;
@@ -78,6 +83,7 @@ it('another session renewing the same sign-in does not end it; the window does',
   run.child.emit('close');
   await run.done;
   expect(run.isEnded()).toBe(true);
+  stopLooking();
 });
 
 it('another file in the folder is not asked about', async () => {
@@ -92,12 +98,14 @@ it('another file in the folder is not asked about', async () => {
       }
     });
   });
+  const stopLooking = await folderIsWatched(folder);
   fs.writeFileSync(path.join(folder, 'history.jsonl'), 'x');
   await heard;
   await Promise.resolve();
   expect(run.who).not.toHaveBeenCalled();
   run.child.emit('close');
   await run.done;
+  stopLooking();
 });
 
 it('a folder that is not there leaves the window as the signal', async () => {
