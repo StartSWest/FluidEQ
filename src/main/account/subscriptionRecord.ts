@@ -32,6 +32,9 @@ import type {
  *   nothing else: a scene got with a credit, or its own, is never on this
  *   list, and one got since is kept.
  * - `lapse`: the offer made when it last ended, until it is put away.
+ * - `checkoutAt`: when a Plus checkout was last opened from here, until it
+ *   is paid, cancelled or taken over by the account having Plus: a return
+ *   from Stripe is believed only after one (`checkoutConfirming.ts`).
  * - `watch`: how its ending is watched (`subscriptionAccount.ts`): the end
  *   of the last period seen paid for, and when the server first said it
  *   ended after that, so a second answer a day later can confirm it.
@@ -60,6 +63,9 @@ export interface ISubscriptionRecords extends ISubscriptionWatchStore {
   dropDownloads(accountId: string, lookIds: readonly string[]): void;
   lapse(accountId: string): ILapseOffer | undefined;
   setLapse(accountId: string, offer: ILapseOffer | undefined): void;
+  /** When a Plus checkout was opened for it, if one still may come back. */
+  checkoutAt(accountId: string): number | undefined;
+  setCheckoutAt(accountId: string, at: number | undefined): void;
   /** Hear about every change (an offer made or put away). Returns unsubscribe. */
   onChange(listener: () => void): () => void;
 }
@@ -68,6 +74,7 @@ interface IAccountRecord {
   claimed: string[];
   downloads: string[];
   lapse?: ILapseOffer;
+  checkoutAt?: number;
   watch?: ISubscriptionWatch;
 }
 
@@ -157,11 +164,13 @@ const readAccounts = (value: unknown): Map<string, IAccountRecord> => {
       return;
     }
     const lapse = readLapse(raw.lapse);
+    const checkoutAt = finiteTime(raw.checkoutAt);
     const watch = readWatch(raw.watch);
     accounts.set(id, {
       claimed: lookIds(raw.claimed),
       downloads: lookIds(raw.downloads),
       ...(lapse ? { lapse } : {}),
+      ...(checkoutAt !== undefined ? { checkoutAt } : {}),
       ...(watch ? { watch } : {}),
     });
   });
@@ -281,6 +290,21 @@ export const createSubscriptionRecords = ({
         delete record.lapse;
       } else {
         return;
+      }
+      save();
+    },
+
+    checkoutAt: (accountId) => existing(accountId)?.checkoutAt,
+
+    setCheckoutAt: (accountId, at) => {
+      if (existing(accountId)?.checkoutAt === at) {
+        return;
+      }
+      const record = recordOf(accountId);
+      if (at === undefined) {
+        delete record.checkoutAt;
+      } else {
+        record.checkoutAt = at;
       }
       save();
     },

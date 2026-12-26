@@ -5,6 +5,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import type { TPlusReturn } from '../../common/subscription';
+import type { ISubscriptionRecords } from './subscriptionRecord';
+
+/** How long Stripe keeps a checkout open: 24 hours, its own default. */
+const CHECKOUT_LASTS_MS = 24 * 60 * 60_000;
 
 /**
  * A Plus checkout Stripe took the money for, while the server has not said
@@ -20,11 +24,17 @@ import type { TPlusReturn } from '../../common/subscription';
  * It ends on the account's own state, never a clock: Plus read on (the
  * server's push, or any read of the row), a `cancelled` or `managed` return
  * (as the window always ended its wait), the account signed out or changed.
- * It is not kept on disk: a return link anybody could open must not stop an
- * account buying past a restart. A checkout abandoned without paying never
- * starts it: only the paid return does.
+ * The wait is not kept on disk: a return link anybody could open must not
+ * stop an account buying past a restart. And such a link starts none by
+ * itself: a web page can open `fluideq://plus/subscribed` as well as Stripe's
+ * can. It counts only while a checkout this account opened from here may
+ * still come back, which is remembered across a restart and for as long as
+ * Stripe keeps a checkout open. Any other only asks the server again.
+ * A checkout abandoned without paying never starts it either.
  */
 export interface ICheckoutConfirming {
+  /** Stripe's checkout was opened for this account. */
+  opened(accountId: string): void;
   /** This account paid, and the server has not said it has Plus yet. */
   is(accountId: string): boolean;
   /** A return from Stripe; whether what `is` answers changed. */
@@ -39,6 +49,9 @@ export interface ICheckoutConfirmingDeps {
   subscribed: () => boolean;
   /** Listen for the server's word: its push, and every event's read. */
   expectChange: () => void;
+  /** Where an opened checkout is remembered (`subscriptionRecord.ts`). */
+  records: Pick<ISubscriptionRecords, 'checkoutAt' | 'setCheckoutAt'>;
+  now?: () => number;
   logger?: { info(message: string): void };
 }
 
@@ -46,17 +59,35 @@ export const createCheckoutConfirming = ({
   accountId,
   subscribed,
   expectChange,
+  records,
+  now = Date.now,
   logger,
 }: ICheckoutConfirmingDeps): ICheckoutConfirming => {
   let paidBy: string | undefined;
 
+  const mayComeBack = (id: string): boolean => {
+    const at = records.checkoutAt(id);
+    // A clock set back since would make it last for as long as it was set
+    // back; one from the future is no checkout of ours.
+    return at !== undefined && at <= now() && now() - at < CHECKOUT_LASTS_MS;
+  };
+
   return {
+    opened: (id) => records.setCheckoutAt(id, now()),
+
     is: (id) => paidBy === id && !subscribed(),
 
     returned: (returned) => {
       const id = accountId();
       if (returned === 'subscribed') {
         if (!id || subscribed() || paidBy === id) {
+          return false;
+        }
+        if (!mayComeBack(id)) {
+          logger?.info(
+            'A return from a paid Plus checkout that was not opened here: the server is asked, and nothing waits on it',
+          );
+          expectChange();
           return false;
         }
         paidBy = id;
@@ -68,10 +99,15 @@ export const createCheckoutConfirming = ({
         expectChange();
         return true;
       }
-      if (paidBy === undefined) {
+      const waited = paidBy !== undefined;
+      // Before the record, whose change is heard at once.
+      paidBy = undefined;
+      if (id) {
+        records.setCheckoutAt(id, undefined);
+      }
+      if (!waited) {
         return false;
       }
-      paidBy = undefined;
       logger?.info(`A Plus checkout is no longer being confirmed: ${returned}`);
       return true;
     },
@@ -86,6 +122,10 @@ export const createCheckoutConfirming = ({
             : 'The account changed while a Plus checkout was being confirmed',
         );
         paidBy = undefined;
+      }
+      const id = accountId();
+      if (id && subscribed()) {
+        records.setCheckoutAt(id, undefined);
       }
     },
   };

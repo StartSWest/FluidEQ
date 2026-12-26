@@ -109,6 +109,15 @@ const setup = async ({
 const getPlus = (service: TService) =>
   service.subscribe('monthly', 'en', PLUS_TERMS_VERSION);
 
+/** Back from a checkout opened here, in this run or before a restart. */
+const backPaid = ({
+  app,
+  service,
+}: Pick<Awaited<ReturnType<typeof setup>>, 'app' | 'service'>) => {
+  app.records.setCheckoutAt(ACCOUNT_ID, Date.now());
+  service.returned('subscribed');
+};
+
 describe('a checkout paid and not yet confirmed', () => {
   it('refuses a second checkout while one is pending, without asking the server', async () => {
     const { service, backend, openExternal, changed } = await setup();
@@ -144,7 +153,7 @@ describe('a checkout paid and not yet confirmed', () => {
           }
         }),
     });
-    made.service.returned('subscribed');
+    backPaid(made);
     await made.confirmed();
     expect(seen.length).toBeGreaterThan(0);
     expect(seen).toEqual(seen.map(() => undefined));
@@ -185,13 +194,43 @@ describe('a checkout paid and not yet confirmed', () => {
   it('listens for the server’s word even when no checkout opened in this run', async () => {
     const { service, app } = await setup();
     expect(app.pushes[0].watching).toBe(false);
-    service.returned('subscribed');
+    backPaid({ service, app });
     expect(app.pushes[0].watching).toBe(true);
+  });
+
+  it('starts no wait on a link that follows no checkout from here, and asks the server all the same', async () => {
+    const { service, app } = await setup();
+    // Any web page can open the address Stripe's page returns by.
+    service.returned('subscribed');
+    expect(service.state().confirming).toBeUndefined();
+    expect(app.pushes[0].watching).toBe(true);
+    await expect(getPlus(service)).resolves.toBe('opened');
+    // The control: now that one was opened, the same link does.
+    service.returned('subscribed');
+    expect(service.state().confirming).toBe(true);
+  });
+
+  it('forgets a checkout Stripe no longer keeps open, and one cancelled or confirmed', async () => {
+    const old = await setup();
+    old.app.records.setCheckoutAt(ACCOUNT_ID, Date.now() - DAY);
+    old.service.returned('subscribed');
+    expect(old.service.state().confirming).toBeUndefined();
+
+    const cancelled = await setup();
+    await expect(getPlus(cancelled.service)).resolves.toBe('opened');
+    expect(cancelled.app.records.checkoutAt(ACCOUNT_ID)).toBeDefined();
+    cancelled.service.returned('cancelled');
+    expect(cancelled.app.records.checkoutAt(ACCOUNT_ID)).toBeUndefined();
+
+    const confirmed = await setup();
+    await expect(getPlus(confirmed.service)).resolves.toBe('opened');
+    await confirmed.confirmed();
+    expect(confirmed.app.records.checkoutAt(ACCOUNT_ID)).toBeUndefined();
   });
 
   it('ends the moment the server says the account has Plus, and stays ended when Plus later ends', async () => {
     const { service, app, backend, changed, lines, confirmed } = await setup();
-    service.returned('subscribed');
+    backPaid({ service, app });
     expect(service.state().confirming).toBe(true);
     changed.mockClear();
     await confirmed();
@@ -211,18 +250,19 @@ describe('a checkout paid and not yet confirmed', () => {
   });
 
   it('ends on a cancelled checkout, as the window always took it, and a checkout opens again', async () => {
-    const { service, changed } = await setup();
-    service.returned('subscribed');
+    const { service, app, changed } = await setup();
+    backPaid({ service, app });
     changed.mockClear();
     service.returned('cancelled');
     expect(service.state().confirming).toBeUndefined();
-    expect(changed).toHaveBeenCalledTimes(1);
+    expect(changed).toHaveBeenCalled();
     await expect(getPlus(service)).resolves.toBe('opened');
   });
 
   it('ends with the account: signed out and in again, it can buy', async () => {
-    const { service, signOut, signIn } = await setup();
-    service.returned('subscribed');
+    const { service, app, signOut, signIn } = await setup();
+    backPaid({ service, app });
+    expect(service.state().confirming).toBe(true);
     signOut();
     expect(service.state().confirming).toBeUndefined();
     await signIn();
@@ -233,12 +273,13 @@ describe('a checkout paid and not yet confirmed', () => {
   it('is not started signed out, nor for an account that has Plus already', async () => {
     const signedOut = await setup();
     signedOut.signOut();
-    signedOut.service.returned('subscribed');
+    backPaid(signedOut);
     await signedOut.signIn();
     expect(signedOut.service.state().confirming).toBeUndefined();
 
     const member = await setup();
     await member.confirmed();
+    member.app.records.setCheckoutAt(ACCOUNT_ID, Date.now());
     member.changed.mockClear();
     member.service.returned('subscribed');
     expect(member.service.state().confirming).toBeUndefined();
@@ -246,9 +287,9 @@ describe('a checkout paid and not yet confirmed', () => {
   });
 
   it('stops a checkout whose reads were on their way when the paid return landed', async () => {
-    const { service, backend, openExternal } = await setup();
+    const { service, app, backend, openExternal } = await setup();
     const asked = getPlus(service);
-    service.returned('subscribed');
+    backPaid({ service, app });
     await expect(asked).resolves.toBe('confirming');
     expect(backend.count(CHECKOUT)).toBe(0);
     expect(openExternal).not.toHaveBeenCalled();

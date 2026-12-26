@@ -37,6 +37,7 @@ import type { IMemberSceneStore } from './memberScenes/store';
 import { createAccountPush } from './plus/accountPush';
 import { creditsTopic } from './plus/creditsPush';
 import type { IGalleryAccess } from './plus/galleryAccess';
+import { dropOwnedScenes, ownedSceneDir } from './plus/ownedSceneCache';
 import type { ISceneOwnership } from './plus/sceneOwnership';
 import type { IScenePackStore } from './scenePackStore';
 
@@ -204,6 +205,11 @@ export const registerPlusSubscription = ({
     ownership,
     subscription: account,
     remove,
+    dropPreviews: () => {
+      dropOwnedScenes(ownedSceneDir(userDataDir)).catch((error) =>
+        logger.warn(`Previews kept could not be deleted: ${String(error)}`),
+      );
+    },
     records,
     logger,
   });

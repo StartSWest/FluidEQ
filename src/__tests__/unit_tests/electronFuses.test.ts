@@ -31,7 +31,16 @@ describe('the packaged build’s fuses', () => {
 
   it('loads the app only from its archive, which it is packed into', () => {
     expect(build.electronFuses?.onlyLoadAppFromAsar).toBe(true);
+    // And only while the archive is the one the program was packed with.
+    expect(build.electronFuses?.enableEmbeddedAsarIntegrityValidation).toBe(
+      true,
+    );
     // The control: without an archive that fuse would stop the app loading.
     expect(build.asar).toBe(true);
+  });
+
+  it('keeps the cookies of what is played in the window encrypted', () => {
+    // One way: a copy that wrote them encrypted cannot go back to plain.
+    expect(build.electronFuses?.enableCookieEncryption).toBe(true);
   });
 });

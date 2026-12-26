@@ -51,6 +51,7 @@ import { createLookFiles } from './plus/lookFiles';
 import { isLookStoreRecord } from './plus/keptLooks';
 import { createLookStore } from './plus/lookStore';
 import { pictureShelfDir } from './plus/keptPictures';
+import { ownedSceneDir } from './plus/ownedSceneCache';
 import openLookPage from './plus/lookPageFile';
 import { createLookPageDisk, createLookPageStore } from './plus/lookPageStore';
 import { createLookPreviewDiskCache } from './plus/lookPreviewDiskCache';
@@ -524,7 +525,7 @@ const registerMemberServices = ({
     marks: galleryCatalog.marks,
     ownedOutright: galleryCatalog.ownedOutright,
     // An owner's previewed scene files, kept by version (`ownedSceneCache.ts`).
-    ownedSceneDir: path.join(userDataDir, 'gallery-owned-scenes'),
+    ownedSceneDir: ownedSceneDir(userDataDir),
   });
   galleryCatalog.bindPlayed((lookId) => {
     plusGalleryIpc.updateOnPlay(lookId).catch(() => undefined);

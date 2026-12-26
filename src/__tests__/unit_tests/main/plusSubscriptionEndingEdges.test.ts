@@ -134,6 +134,7 @@ it('the lapse never acts for a suspended account, even on a confirmed end', asyn
     endConfirmed: () => true,
     onChange: () => () => undefined,
   };
+  const dropPreviews = jest.fn();
   const suspension = {
     deletesAt: '2026-12-05T00:00:00Z',
     windowFrom: '2026-11-05T00:00:00Z',
@@ -154,10 +155,12 @@ it('the lapse never acts for a suspended account, even on a confirmed end', asyn
     },
     subscription: ending,
     remove,
+    dropPreviews,
     records,
   });
   await lapse.check();
   expect(remove).not.toHaveBeenCalled();
+  expect(dropPreviews).not.toHaveBeenCalled();
   expect(records.downloads(ACCOUNT_ID)).toEqual([GLOW]);
 
   // The control: the same end for an account that is not suspended.
@@ -168,8 +171,11 @@ it('the lapse never acts for a suspended account, even on a confirmed end', asyn
     },
     subscription: ending,
     remove,
+    dropPreviews,
     records,
   });
   await control.check();
   expect(remove).toHaveBeenCalledWith([GLOW]);
+  // The files its previews kept go with them.
+  expect(dropPreviews).toHaveBeenCalledTimes(1);
 });

@@ -17,10 +17,10 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 import type { NsisUpdater } from 'electron-updater';
+import { verifyAuthenticodePublisher } from '../../../main/authenticode';
 import {
   IReleaseAutoUpdateOptions,
   setUpReleaseAutoUpdates,
-  verifyAuthenticodePublisher,
 } from '../../../main/signedAutoUpdates';
 import * as updateFeed from '../../../main/updateFeedSignature';
 import {
