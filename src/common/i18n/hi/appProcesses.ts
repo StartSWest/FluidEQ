@@ -110,6 +110,8 @@ const appProcesses: Record<keyof typeof en, string> = {
   'app.processes.totalLabel': 'FluidEQ कुल',
   'app.processes.totalWhat':
     'ऊपर की सभी पंक्तियाँ, Windows की ऑडियो सेवा को छोड़कर, जिसे दूसरे प्रोग्राम भी साझा करते हैं। FluidEQ जो प्रोग्राम सिर्फ़ आपके लिए खोलता है, जैसे आपका ब्राउज़र, वह FluidEQ का हिस्सा नहीं है और यहाँ नहीं दिखता।',
+  'app.processes.resize':
+    '{column} की चौड़ाई बदलने के लिए खींचें। उसकी अपनी चौड़ाई पर लौटाने के लिए डबल-क्लिक करें।',
   'app.processes.counted': 'हर आँकड़ा क्या गिनता है',
   'app.processes.ended': 'समाप्त',
   'app.processes.noScene': 'कोई सीन नहीं चल रहा।',

@@ -108,6 +108,8 @@ const appProcesses: Record<keyof typeof en, string> = {
   'app.processes.totalLabel': 'FluidEQ 합계',
   'app.processes.totalWhat':
     '위의 모든 행. 단, 다른 프로그램과 함께 쓰는 Windows 오디오 서비스는 제외합니다. 브라우저처럼 FluidEQ가 열어 주기만 하는 프로그램은 FluidEQ가 아니므로 표시되지 않습니다.',
+  'app.processes.resize':
+    '드래그하여 {column} 너비를 조절합니다. 두 번 클릭하면 원래 너비로 돌아갑니다.',
   'app.processes.counted': '각 수치가 세는 것',
   'app.processes.ended': '종료됨',
   'app.processes.noScene': '재생 중인 장면이 없습니다.',

@@ -190,6 +190,8 @@ export const SETTING_STEMS: readonly string[] = [
   // The details table's columns, and which tab the right pane stands on.
   'fluideq.library.columns',
   'fluideq.library.columnWidths',
+  // The Processes list's columns, as the hand sized them.
+  'fluideq.processes.columnWidths',
   'fluideq.library.paneTab',
   // The shelf rail's dragged width, and whether it is pinned open or folded
   // to its glyphs.

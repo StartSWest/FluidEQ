@@ -108,6 +108,8 @@ const appProcesses: Record<keyof typeof en, string> = {
   'app.processes.totalLabel': 'FluidEQ 合計',
   'app.processes.totalWhat':
     '上方所有列，但不含與其他程式共用的 Windows 音訊服務。FluidEQ 只是為你開啟的程式（例如瀏覽器）不屬於 FluidEQ，不會列出。',
+  'app.processes.resize':
+    '拖曳以調整「{column}」的寬度。按兩下可恢復原本的寬度。',
   'app.processes.counted': '每個數值統計什麼',
   'app.processes.ended': '已結束',
   'app.processes.noScene': '沒有正在播放的場景。',

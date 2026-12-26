@@ -4,12 +4,14 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import type { CSSProperties, ReactNode } from 'react';
+import { useState, type CSSProperties, type ReactNode } from 'react';
 import type { TranslationKey } from 'common/i18n/en';
 import type { IAppProcess, TProcessRole } from '../../main/ipc/processes';
 import { useTranslation } from '../utils/I18nContext';
 import type { IProcessPlace } from '../utils/processPlaces';
 import type { IProcessTotal } from '../utils/processReadings';
+import ProcessesHead from './ProcessesHead';
+import useProcessFigures from './useProcessFigures';
 
 /** Exhaustive by type: a new role does not compile until it has a name. */
 const NAME_KEYS: Record<TProcessRole, TranslationKey> = {
@@ -87,43 +89,6 @@ const FULL_GPU_PERCENT = 50;
 const FULL_MEMORY_MB = 2048;
 const FULL_IO_MB_PER_SECOND = 50;
 
-/**
- * The widest figure each column makes room for, whatever it shows: a process
- * of a hundred thousand megabytes, a whole processor, ten thousand megabytes
- * a second. Written in the head by the same formatters as the figures, so the
- * room is right in every language, unit and letter a theme may bring, and no
- * column is ever measured again as its figures change.
- */
-const WIDEST = {
-  pid: '888888',
-  memoryMb: 88_888.8,
-  percent: 188.8,
-  gpuMemoryMb: 88_888,
-  ioMbPerSecond: 8_888.8,
-  /** Task Manager's own names; a longer one ends in an ellipsis. */
-  engine: 'Video Decode',
-};
-
-interface IHeadProps {
-  label: string;
-  help?: string;
-  widest: string;
-  widestUnder?: string;
-}
-
-/** A column's head, which also holds the column's width open. */
-function Head({ label, help, widest, widestUnder }: IHeadProps) {
-  return (
-    <th scope="col" className="processes__number" title={help}>
-      {label}
-      <span className="processes__room" aria-hidden="true">
-        <span className="processes__figure">{widest}</span>
-        <span className="processes__under">{widestUnder}</span>
-      </span>
-    </th>
-  );
-}
-
 interface IUnderProps {
   /** Empty while there is nothing to say, its room kept. */
   children: string;
@@ -145,7 +110,6 @@ function Under({ children, said }: IUnderProps) {
 }
 
 interface IFigureProps {
-  label: string;
   /** Undefined while nothing has measured it. */
   amount: number | undefined;
   /** The amount in the window's language, with its unit. */
@@ -159,18 +123,15 @@ interface IFigureProps {
 /**
  * One figure cell. A dash for a figure nobody has measured yet, never a zero
  * — a zero reads as a process that costs nothing, and is written quieter than
- * the figures that cost something. The label rides along for the narrow
- * arrangement, where the column heads are gone and each figure says what it
- * is.
+ * the figures that cost something.
  */
-function Figure({ label, amount, write, full, under }: IFigureProps) {
+function Figure({ amount, write, full, under }: IFigureProps) {
   const load =
     amount === undefined || full === undefined ? 0 : heat(amount, full);
   const isNothing = amount === undefined || write(amount) === write(0);
   return (
     <td
       className="processes__number"
-      data-label={label}
       style={{ '--processes-load': load } as CSSProperties}
     >
       <span className={`processes__figure${isNothing ? ' is-nothing' : ''}`}>
@@ -193,43 +154,11 @@ export default function ProcessesTable({
   places,
   total,
 }: IProcessesTableProps) {
-  const { t, locale } = useTranslation();
-
-  // The window's own language for every figure: "3,8 %" in German and
-  // French, "3.8%" in English. Always the same number of decimals in a
-  // column: with none on a whole number, "3%" and "3.1%" put the figure in
-  // two places from one second to the next.
-  const tenths = new Intl.NumberFormat(locale, {
-    minimumFractionDigits: 1,
-    maximumFractionDigits: 1,
-  });
-  const whole = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
-  const percent = new Intl.NumberFormat(locale, {
-    style: 'percent',
-    minimumFractionDigits: 1,
-    maximumFractionDigits: 1,
-  });
-
-  const megabytes = (value: number) =>
-    t('app.processes.megabytes', { value: tenths.format(value) });
-  const cardMegabytes = (value: number) =>
-    t('app.processes.megabytes', { value: whole.format(value) });
-  const share = (value: number) => percent.format(value / 100);
-  const rate = (value: number) =>
-    t('app.processes.megabytesPerSecond', { value: tenths.format(value) });
-  const sharedUnder = (value: number | undefined) =>
-    value === undefined || value < 1
-      ? ''
-      : t('app.processes.gpuShared', { value: whole.format(value) });
-
-  const labels = {
-    pid: t('app.processes.pid'),
-    memory: t('app.processes.memory'),
-    cpu: t('app.processes.cpu'),
-    gpu: t('app.processes.gpu'),
-    gpuMemory: t('app.processes.gpuMemory'),
-    io: t('app.processes.io'),
-  };
+  const { t } = useTranslation();
+  const figures = useProcessFigures();
+  const { megabytes, cardMegabytes, share, rate, shared } = figures;
+  // Scrolled sideways, the names stand over figures going by under them.
+  const [isAside, setIsAside] = useState(false);
 
   /**
    * The app's name for a process, and the sentence that makes it make sense.
@@ -299,93 +228,56 @@ export default function ProcessesTable({
           </span>
           <span className="processes__what">{t(WHAT_KEYS[row.role])}</span>
         </td>
-        <td className="processes__number" data-label={labels.pid}>
+        <td className="processes__number">
           <span className="processes__figure is-nothing">
             {hasEnded ? '—' : row.pid}
           </span>
           {underPid(place)}
         </td>
         <Figure
-          label={labels.memory}
           amount={read.memoryMb}
           write={megabytes}
           full={fullAt(FULL_MEMORY_MB)}
         />
         <Figure
-          label={labels.cpu}
           amount={read.cpuPercent}
           write={share}
           full={fullAt(FULL_CPU_PERCENT)}
         />
         <Figure
-          label={labels.gpu}
           amount={read.gpuPercent}
           write={share}
           full={fullAt(FULL_GPU_PERCENT)}
           under={read.gpuEngine ?? ''}
         />
         <Figure
-          label={labels.gpuMemory}
           amount={read.gpuMemoryMb}
           write={cardMegabytes}
-          under={sharedUnder(read.gpuSharedMb)}
+          under={shared(read.gpuSharedMb)}
         />
         <Figure
-          label={labels.io}
           amount={read.ioMbPerSecond}
           write={rate}
           full={fullAt(FULL_IO_MB_PER_SECOND)}
         />
+        <td className="processes__spare" aria-hidden="true" />
       </tr>
     );
   };
 
   return (
-    <div className="processes__scroll">
+    <div
+      className={`processes__scroll${isAside ? ' is-aside' : ''}`}
+      onScroll={({ currentTarget }) => setIsAside(currentTarget.scrollLeft > 0)}
+    >
       <table className="processes__table">
-        <thead>
-          <tr>
-            <th scope="col">{t('app.processes.process')}</th>
-            <Head
-              label={labels.pid}
-              widest={WIDEST.pid}
-              widestUnder={t('app.processes.ended')}
-            />
-            <Head
-              label={labels.memory}
-              help={t('app.processes.memoryHelp')}
-              widest={megabytes(WIDEST.memoryMb)}
-            />
-            <Head
-              label={labels.cpu}
-              help={t('app.processes.cpuHelp')}
-              widest={share(WIDEST.percent)}
-            />
-            <Head
-              label={labels.gpu}
-              help={t('app.processes.gpuHelp')}
-              widest={share(WIDEST.percent)}
-              widestUnder={WIDEST.engine}
-            />
-            <Head
-              label={labels.gpuMemory}
-              help={t('app.processes.gpuMemoryHelp')}
-              widest={cardMegabytes(WIDEST.gpuMemoryMb)}
-              widestUnder={sharedUnder(WIDEST.gpuMemoryMb)}
-            />
-            <Head
-              label={labels.io}
-              help={t('app.processes.ioHelp')}
-              widest={rate(WIDEST.ioMbPerSecond)}
-            />
-          </tr>
-        </thead>
+        <ProcessesHead figures={figures} />
         <tbody>
           {places.map(drawPlace)}
           {/* Takes whatever height the rows leave, before the first answer
               all of it, so the total stands at the foot from the start. */}
           <tr className="processes__rest">
-            <td colSpan={7} aria-hidden="true" />
+            <td colSpan={8} aria-hidden="true" />
           </tr>
         </tbody>
         {/* The total under the columns it adds up, held at the foot of the
@@ -401,34 +293,21 @@ export default function ProcessesTable({
                 {t('app.processes.totalWhat')}
               </span>
             </td>
-            <td className="processes__number processes__blank" aria-hidden />
+            <td className="processes__number" aria-hidden />
+            <Figure amount={total.memoryMb} write={megabytes} />
+            <Figure amount={total.cpuPercent} write={share} />
             <Figure
-              label={labels.memory}
-              amount={total.memoryMb}
-              write={megabytes}
-            />
-            <Figure
-              label={labels.cpu}
-              amount={total.cpuPercent}
-              write={share}
-            />
-            <Figure
-              label={labels.gpu}
               amount={total.gpuPercent}
               write={share}
               under={total.gpuEngine ?? ''}
             />
             <Figure
-              label={labels.gpuMemory}
               amount={total.gpuMemoryMb}
               write={cardMegabytes}
-              under={sharedUnder(total.gpuSharedMb)}
+              under={shared(total.gpuSharedMb)}
             />
-            <Figure
-              label={labels.io}
-              amount={total.ioMbPerSecond}
-              write={rate}
-            />
+            <Figure amount={total.ioMbPerSecond} write={rate} />
+            <td className="processes__spare" aria-hidden="true" />
           </tr>
         </tfoot>
       </table>

@@ -12,6 +12,8 @@ const KEYBOARD_STEP = 24;
 
 interface IColumnResizerProps {
   ariaLabel: string;
+  /** Said on hover too, where nothing else shows that the line can be moved. */
+  hint?: string;
   /** Where the divider sits in its range, 0–100, for assistive technology. */
   valuePercent: number;
   /**
@@ -36,6 +38,7 @@ interface IColumnResizerProps {
  */
 const ColumnResizer = ({
   ariaLabel,
+  hint,
   valuePercent,
   onDrag,
   onStart,
@@ -91,6 +94,7 @@ const ColumnResizer = ({
       className={`column-resizer${isDragging ? ' is-dragging' : ''}`}
       role="separator"
       aria-label={ariaLabel}
+      title={hint}
       aria-orientation="vertical"
       aria-valuenow={valuePercent}
       aria-valuemin={0}

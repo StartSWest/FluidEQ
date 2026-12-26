@@ -110,6 +110,8 @@ const appProcesses: Record<keyof typeof en, string> = {
   'app.processes.totalLabel': 'FluidEQ всего',
   'app.processes.totalWhat':
     'Все строки выше, кроме службы звука Windows, которой пользуются и другие программы. Программа, которую FluidEQ лишь открывает для вас, например браузер, — не FluidEQ и здесь не показана.',
+  'app.processes.resize':
+    'Перетащите, чтобы изменить ширину столбца «{column}». Двойной щелчок возвращает её.',
   'app.processes.counted': 'Что считает каждая цифра',
   'app.processes.ended': 'завершён',
   'app.processes.noScene': 'Сейчас не играет ни одна сцена.',

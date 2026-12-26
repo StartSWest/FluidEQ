@@ -113,6 +113,8 @@ const appProcesses = {
   'app.processes.totalLabel': 'FluidEQ in total',
   'app.processes.totalWhat':
     'Every row above except Windows’ audio service, which other programs share. A program FluidEQ only opens for you, like your browser, is not FluidEQ and is not listed.',
+  'app.processes.resize':
+    'Drag to resize {column}. Double-click to put it back to its own width.',
   'app.processes.counted': 'What each figure counts',
   'app.processes.ended': 'ended',
   'app.processes.noScene': 'No scene is playing.',

@@ -110,6 +110,8 @@ const appProcesses: Record<keyof typeof en, string> = {
   'app.processes.totalLabel': 'FluidEQ en total',
   'app.processes.totalWhat':
     'Todas las filas de arriba salvo el servicio de audio de Windows, que comparten otros programas. Un programa que FluidEQ solo abre por ti, como tu navegador, no es FluidEQ y no aparece.',
+  'app.processes.resize':
+    'Arrastra para cambiar el ancho de {column}. Doble clic para devolverle el suyo.',
   'app.processes.counted': 'Qué cuenta cada cifra',
   'app.processes.ended': 'terminado',
   'app.processes.noScene': 'No hay ninguna escena en marcha.',

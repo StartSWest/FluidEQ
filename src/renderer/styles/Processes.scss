@@ -22,8 +22,9 @@ it under the terms of the GNU General Public License version 3 or later.
  * memory, reads and writes) left the name column a third of the body and the
  * sentences four lines deep. The name column takes the extra width; the
  * number columns hold the room of the widest figure each can show
- * (`.processes__room`) and do not move. A window too narrow for that lays the
- * rows out as cards instead (below).
+ * (`.processes__room`) and do not move. In a window too narrow for that, and
+ * once the hand has made them wider than it, the table scrolls sideways inside
+ * its box, the names held in place.
  *
  * As tall as it may be from its first frame, not as tall as its rows: it
  * opened 358px tall with no answer yet and was 952 a moment later.
@@ -49,10 +50,6 @@ it under the terms of the GNU General Public License version 3 or later.
   @include slim-scrollbar;
   min-height: 0;
   overflow: auto;
-  // The cards' breakpoint is the table's own width, not the window's: the
-  // rail takes a fixed share of the dialog, so the window's width says little
-  // about how much the rows have.
-  container: processes / inline-size;
 }
 
 // What the columns count, under the rail's own words.
@@ -122,6 +119,7 @@ $rule: 1px solid color-mix(in srgb, $edge-tint 9%, transparent);
   // ends on a whole pixel, and two grounds that only meet in the middle of
   // one drew a line down the head and the total.
   th,
+  thead td,
   tfoot td {
     background: $head-ground;
 
@@ -136,6 +134,10 @@ $rule: 1px solid color-mix(in srgb, $edge-tint 9%, transparent);
     position: sticky;
     z-index: 2;
     bottom: -1px;
+  }
+
+  thead td {
+    border-bottom: $rule;
   }
 
   th {
@@ -157,7 +159,7 @@ $rule: 1px solid color-mix(in srgb, $edge-tint 9%, transparent);
   }
 
   // A head that explains itself on hover says so, quietly.
-  th[title] {
+  th[title] .processes__own {
     cursor: help;
     text-decoration: underline dotted
       color-mix(in srgb, $text-faint 55%, transparent);
@@ -170,6 +172,44 @@ $rule: 1px solid color-mix(in srgb, $edge-tint 9%, transparent);
     // Top, not middle: the numbers belong beside the name they describe, and
     // centring them against a two-line cell floats them into the explanation.
     vertical-align: top;
+  }
+
+  // Each head holds its column's line (`ProcessesHead`).
+  th {
+    position: relative;
+    user-select: none;
+  }
+
+  /*
+   * The names, held at the left while the figures go by under them. On the
+   * dialog's own floor until then; from the first step sideways on one of
+   * their own, the same to the eye, with a line where they end.
+   */
+  .processes__who {
+    position: sticky;
+    z-index: 1;
+    left: 0;
+    // `LEAST_NAME_WIDTH`, which a drag stops at.
+    min-width: 220px;
+  }
+
+  // Over the lines of the columns that go under it.
+  th.processes__who {
+    z-index: 2;
+  }
+
+  /*
+   * What the columns leave of the width once the name has a width of its own.
+   * Without it the browser hands it out among them, and no line stands where
+   * the hand put it. Until then the name takes it all.
+   */
+  .processes__spare {
+    padding: 0;
+  }
+
+  // Said in the head alone: one cell of a column with a width gives it to all.
+  thead tr:not(.is-sized) .processes__spare {
+    width: 0;
   }
 
   // What the rows leave of the height, so that none of them is stretched and
@@ -192,6 +232,58 @@ $rule: 1px solid color-mix(in srgb, $edge-tint 9%, transparent);
   }
 }
 
+// Laid over the cell, not a border of it, which would move the figures by its
+// width at the first step.
+.processes__scroll.is-aside .processes__who::after {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 1px;
+  background: color-mix(in srgb, $edge-tint 18%, transparent);
+  content: '';
+}
+
+// The dialog's face as `solid-panel-face` lays it, a theme's fittings left out,
+// and over it what the row of this window is tinted with.
+.processes__scroll.is-aside tbody .processes__who {
+  background:
+    linear-gradient(var(--processes-tint, transparent) 0 0),
+    var(
+      --float-ground,
+      linear-gradient(#{$surface-section}, #{$surface-section}),
+      #{$surface-base}
+    );
+}
+
+// The line between two heads, dragged to size the column before it: a short
+// bar that grows and lights under the pointer, across the two of them.
+.processes__table .column-resizer {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  right: -6px;
+  bottom: 0;
+
+  span {
+    height: 14px;
+  }
+
+  &:hover span,
+  &:focus-visible span,
+  &.is-dragging span {
+    height: 22px;
+  }
+}
+
+// The last one, inside its own column: outside it is outside the table, which
+// would scroll sideways for half a line.
+.processes__table th[data-column='io'] .column-resizer {
+  right: 0;
+  width: 8px;
+  justify-content: flex-end;
+}
+
 .processes__name {
   display: flex;
   flex-wrap: wrap;
@@ -199,6 +291,7 @@ $rule: 1px solid color-mix(in srgb, $edge-tint 9%, transparent);
   gap: 4px 8px;
   color: $text-primary;
   font-weight: $weight-medium;
+  overflow-wrap: anywhere;
 }
 
 /*
@@ -295,6 +388,11 @@ $rule: 1px solid color-mix(in srgb, $edge-tint 9%, transparent);
  * measures its columns by everything in them, so with these there no figure
  * is ever the widest, and nothing beside it moves when one gains a digit.
  */
+.processes__own {
+  display: inline-block;
+  vertical-align: top;
+}
+
 .processes__room {
   display: block;
   height: 0;
@@ -316,8 +414,12 @@ $rule: 1px solid color-mix(in srgb, $edge-tint 9%, transparent);
   box-shadow: inset 2px 0 0 $secondary-default;
 }
 
-.processes tr.is-this-window td {
-  background-color: color-mix(in srgb, $secondary-default 5.5%, transparent);
+.processes tr.is-this-window {
+  --processes-tint: color-mix(in srgb, #{$secondary-default} 5.5%, transparent);
+
+  td {
+    background: linear-gradient(var(--processes-tint) 0 0);
+  }
 }
 
 // A process that has ended while the list was open: its place is kept, and
@@ -342,113 +444,4 @@ $rule: 1px solid color-mix(in srgb, $edge-tint 9%, transparent);
 
 .processes__tag--quiet {
   @include badge-quiet;
-}
-
-/*
- * A table narrower than its seven columns can hold: each row a card, the
- * name and its sentence across the top and the figures in a row of small
- * labelled cells under them, as wide as what each can show, wrapping only
- * where six do not fit. The heads go — each figure carries
- * its own label — and the total stays held at the foot.
- */
-@container processes (max-width: #{$bp-md}) {
-  .processes__table {
-    display: block;
-
-    tbody,
-    tfoot {
-      display: block;
-    }
-
-    thead {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-      white-space: nowrap;
-    }
-
-    tr {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(7.6rem, 1fr));
-      border-bottom: $rule;
-    }
-
-    td {
-      border-bottom: none;
-    }
-
-    // Blocks have no height to share out: the rows simply follow each other.
-    .processes__rest {
-      display: none;
-    }
-
-    td.processes__who {
-      grid-column: 1 / -1;
-      padding-bottom: 6px;
-    }
-
-    td.processes__number {
-      width: auto;
-      padding: 6px 12px 8px;
-      text-align: left;
-    }
-
-    .processes__figure {
-      background-position: left bottom;
-    }
-
-    td.processes__number::before {
-      display: block;
-      margin-bottom: 2px;
-      color: $text-faint;
-      content: attr(data-label);
-      font-size: $text-eyebrow;
-      font-weight: $weight-bold;
-      @include tracking(0.08em);
-      text-transform: uppercase;
-    }
-
-    // A total has no id of its own; its place is kept, so its figures stand
-    // under the rows' own.
-    td.processes__blank {
-      visibility: hidden;
-    }
-
-    // The whole foot is held, not each cell of it: a held row would only
-    // be held inside the foot, which sits at the end of the table.
-    tfoot {
-      position: sticky;
-      z-index: 2;
-      bottom: 0;
-      border-top: 1px solid color-mix(in srgb, $edge-tint 18%, transparent);
-      background: $head-ground;
-    }
-
-    tfoot tr {
-      border-bottom: none;
-    }
-
-    tfoot td {
-      border-top: none;
-      background: none;
-      box-shadow: none;
-    }
-
-    tfoot .processes__what {
-      display: none;
-    }
-  }
-
-  .processes__what {
-    max-width: none;
-  }
-}
-
-// The narrowest the app's own window goes: all six side by side.
-@container processes (min-width: #{$bp-sm}) and (max-width: #{$bp-md}) {
-  .processes__table tr {
-    grid-template-columns: 5.4fr 7fr 7fr 6.4fr 9.6fr 7fr;
-  }
 }

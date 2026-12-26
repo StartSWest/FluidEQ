@@ -110,6 +110,8 @@ const appProcesses: Record<keyof typeof en, string> = {
   'app.processes.totalLabel': 'FluidEQ insgesamt',
   'app.processes.totalWhat':
     'Alle Zeilen oben außer dem Windows-Audiodienst, den andere Programme mitnutzen. Ein Programm, das FluidEQ nur für Sie öffnet, etwa Ihr Browser, gehört nicht zu FluidEQ und wird nicht aufgeführt.',
+  'app.processes.resize':
+    'Ziehen, um die Breite von {column} zu ändern. Doppelklick stellt sie wieder her.',
   'app.processes.counted': 'Was jeder Wert zählt',
   'app.processes.ended': 'beendet',
   'app.processes.noScene': 'Es läuft keine Szene.',
