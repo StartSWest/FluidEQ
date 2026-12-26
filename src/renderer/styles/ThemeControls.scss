@@ -160,6 +160,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
     );
     $danger-relief: ($raised, ring(tint($black, 42%)));
   }
+  --dress-danger-ink: #{$white};
+  --dress-danger-edge: transparent;
   --dress-danger-face: #{$danger-face};
   --dress-danger-face-hover: #{$lit-hover}, #{$red-solid};
   --dress-danger-face-press: #{$lit-press}, #{$red-solid};

@@ -20,6 +20,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 $auto-eq-rule: 1px solid color-mix(in srgb, $edge-tint 8%, transparent);
 // The panel's inset, which its foot spans back out over to reach the edges.
 $auto-eq-pad: $spacing-s + $spacing-xs;
+// Wide enough for the playing song's chip on one line: its preset, whose
+// sound it is and the way to it (`.eq-auto-now__plays`).
+$auto-eq-width: min(520px, 100vw - 16px);
 // A step of light: the window's edge ink over the panel, so it lifts on a dark
 // window and settles on a white one. The parts are told apart by these and by
 // space, never by a box or a shadow (Ivan chose design A on 2026-11-24: "is
@@ -47,15 +50,16 @@ $auto-eq-step: color-mix(in srgb, $edge-tint 8%, transparent);
 .eq-auto-panel {
   @include menu-surface;
   z-index: 1000;
-  // Wide enough for the playing song's chip on one line: its preset, whose
-  // sound it is and the way to it (`.eq-auto-now__plays`).
-  width: 520px;
-  max-width: calc(100vw - 16px);
+  width: $auto-eq-width;
   box-sizing: border-box;
+  // Its foot runs on under the scrollbar, and is nothing to scroll to.
+  overflow-x: hidden;
 }
 
 .eq-auto-panel__content {
   display: grid;
+  // Never as wide as its foot, which goes past it at both sides.
+  grid-template-columns: minmax(0, 1fr);
   gap: $spacing-s + $spacing-xs;
   padding: $auto-eq-pad;
   color: $text-muted;
@@ -510,7 +514,9 @@ button.eq-auto-now__plays {
 // panel is capped to the room above its button (1100 by 800 on the white
 // window's taller rows), Manage and the key beside it fell below the fold and the
 // panel read as cut off. Sunk into the menu's floor rather than ruled off, as
-// the parts above it are parted by space.
+// the parts above it are parted by space. Under a theme that floor is the
+// theme's own with its lower corners: the window's plain one stood over both,
+// and the menu had its fittings at the top alone (Ivan, 2026-12-25).
 .eq-auto-panel__foot {
   position: sticky;
   bottom: 0;
@@ -518,9 +524,15 @@ button.eq-auto-now__plays {
   align-items: center;
   flex-wrap: wrap;
   gap: $spacing-s;
-  margin: $spacing-xs (-$auto-eq-pad) (-$auto-eq-pad);
+  // The panel's whole inside, under the scrollbar too: as wide as what the
+  // scrollbar leaves, its lower right corner stood eight pixels short of the
+  // panel's own and both were seen, and Manage moved when the bar came.
+  width: calc(#{$auto-eq-width} - 2px);
+  box-sizing: border-box;
+  justify-self: start;
+  margin: $spacing-xs 0 (-$auto-eq-pad) (-$auto-eq-pad);
   padding: $spacing-s + $spacing-xs $auto-eq-pad;
-  background: $surface-menu-floor;
+  background: var(--float-foot, #{$surface-menu-floor});
   color: $text-faint;
 
   > span {

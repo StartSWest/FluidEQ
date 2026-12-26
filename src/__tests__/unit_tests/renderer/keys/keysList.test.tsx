@@ -20,6 +20,10 @@ import { pressesOf } from '../../../utils/letterPresses';
  * does NOT happen: a key pressed to ask what it does must not do it.
  */
 
+// The first case draws the whole list, every shortcut there is with its keys:
+// past Jest's five seconds beside a machine's other work.
+jest.setTimeout(30_000);
+
 // jsdom has no native dialog and no scrolling.
 const shims = {
   showModal(this: HTMLDialogElement) {

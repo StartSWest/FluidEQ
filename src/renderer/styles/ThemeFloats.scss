@@ -25,6 +25,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 //   --float-ground  the plate's ground under a calm veil of itself
 //   --float-face    the same with the theme's fittings in its corners, where
 //                   it has them: for a menu or a dialog, not a tip
+//   --float-foot    the face's foot, for a row held on the panel's bottom
+//                   edge while the rest scrolls under it: the same ground
+//                   and the lower two fittings, which that row stands over
 //
 // Each is set only under a worn frame, and each names the frame's own
 // token: a theme that leaves one out (no corner, no rim, no plate) leaves
@@ -42,11 +45,20 @@ SPDX-License-Identifier: GPL-3.0-or-later
     linear-gradient(color-mix(in srgb, var(--plate-base) 60%, transparent) 0 0),
     var(--plate-skin, linear-gradient(transparent 0 0)), var(--plate-base);
   --float-face: var(--float-ground);
+  --float-foot: var(--float-ground);
 }
 
 // The theme's fittings in the four corners, as on its panes
 // (`pane-fittings`, `_framePanes.scss`), over the face.
 :root[data-theme-frame][data-frame-fitting] {
+  --float-foot:
+    var(--frame-fitting) left var(--frame-fitting-inset) bottom
+      var(--frame-fitting-inset) / var(--frame-fitting-size)
+      var(--frame-fitting-size) no-repeat,
+    var(--frame-fitting) right var(--frame-fitting-inset) bottom
+      var(--frame-fitting-inset) / var(--frame-fitting-size)
+      var(--frame-fitting-size) no-repeat,
+    var(--float-ground);
   --float-face:
     var(--frame-fitting) left var(--frame-fitting-inset) top
       var(--frame-fitting-inset) / var(--frame-fitting-size)

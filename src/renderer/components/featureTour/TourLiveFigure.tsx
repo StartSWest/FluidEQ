@@ -58,6 +58,42 @@ interface ITourLiveFigureProps {
  */
 const MOST = 1.2;
 
+/** How large a drawing is drawn, and how tall it stands then, in its own pixels. */
+export interface ITourFit {
+  readonly zoom: number;
+  readonly height: number;
+}
+
+/**
+ * The largest a drawing can be drawn whole in its room.
+ *
+ * ONE WAY ONLY, FROM LARGE TO SMALL. A drawing's height is not one number:
+ * CSS zoom lays it out again at the drawn size, so a line of words wraps at
+ * one zoom and not at the next, and a height of 502.5 reads as 502 or 503.
+ * Chosen from the height and the height read from it in turn, the zoom went
+ * back and forth between two of them for good: React threw "Maximum update
+ * depth exceeded" and the window came down with What's New, once in German
+ * at 880 x 620 (2026-12-16) and again at 2560 x 1392 on the slide of the
+ * themes, three pictures and not one word (2026-12-25). Here each turn is
+ * smaller than the last and is taken only for a height taller than every one
+ * before it, so it ends on every drawing there is.
+ */
+export const fitDrawing = (
+  room: { readonly width: number; readonly height: number },
+  width: number,
+  heightAt: (zoom: number) => number,
+): ITourFit => {
+  let zoom = Math.min(MOST, room.width / width);
+  let height = heightAt(zoom);
+  let tallest = 0;
+  while (height > tallest && height * zoom > room.height) {
+    tallest = height;
+    zoom = room.height / tallest;
+    height = heightAt(zoom);
+  }
+  return { zoom, height };
+};
+
 const sameMarks = (one: readonly (IMark | undefined)[], other: typeof one) =>
   one.length === other.length &&
   one.every((mark, index) => {
@@ -93,74 +129,72 @@ export default function TourLiveFigure({
 }: ITourLiveFigureProps) {
   const roomRef = useRef<HTMLDivElement>(null);
   const drawingRef = useRef<HTMLDivElement>(null);
-  const [zoom, setZoom] = useState(0);
-  const [drawnHeight, setDrawnHeight] = useState(height);
+  const [{ zoom, height: drawnHeight }, setFit] = useState<ITourFit>({
+    zoom: 0,
+    height,
+  });
   // In sight until the observer says otherwise: the slide was just put on
   // stage, and starting hidden drew one empty frame before the panel.
   const [isInSight, setInSight] = useState(true);
   const [placed, setPlaced] = useState<readonly (IMark | undefined)[]>([]);
 
+  // Before the first paint, whenever the room changes, and whenever what is
+  // drawn changes size by itself.
+  const drawnAt = useRef(height);
   useLayoutEffect(() => {
     const room = roomRef.current;
-    if (!room) {
+    const drawing = drawingRef.current;
+    if (!room || !drawing) {
       return undefined;
     }
+    // Its layout height, which is in its own pixels already and which no
+    // motion scales. Read from its painted box it was taken mid pop-in: the
+    // Features menu grows from 88% as it mounts, so 560 pixels read as 493,
+    // nothing resized afterwards to read it again, and the frame stood 67
+    // short with the menu running out of it and the slide scrolling
+    // (2026-12-16). Out of sight it is unmounted, and stands as it stood.
+    const heightAt = (at: number) => {
+      drawing.style.zoom = String(at);
+      drawnAt.current = drawing.offsetHeight || drawnAt.current;
+      return drawnAt.current;
+    };
     const fit = () => {
       const box = room.getBoundingClientRect();
       if (box.width <= 0 || box.height <= 0) {
         return;
       }
-      setZoom(Math.min(MOST, box.width / width, box.height / drawnHeight));
+      const next = fitDrawing(box, width, heightAt);
+      setFit((before) =>
+        before.zoom === next.zoom && before.height === next.height
+          ? before
+          : next,
+      );
     };
     fit();
     if (typeof ResizeObserver === 'undefined') {
       return undefined;
     }
-    const observer = new ResizeObserver(fit);
-    observer.observe(room);
-    return () => observer.disconnect();
-  }, [width, drawnHeight]);
-
-  // The drawing's own height, before the first paint and whenever its
-  // contents change size: read in the drawing's own pixels, whatever zoom
-  // it is drawn at.
-  useLayoutEffect(() => {
-    const drawing = drawingRef.current;
-    if (!drawing) {
-      return undefined;
-    }
-    const measure = () => {
-      const scale = zoom || 1;
-      // Its layout height, which is in its own pixels already and which no
-      // motion scales. Read from its painted box it was taken mid pop-in:
-      // the Features menu grows from 88% as it mounts, so 560 pixels read as
-      // 493, nothing resized afterwards to read it again, and the frame
-      // stood 67 short with the menu running out of it and the slide
-      // scrolling (2026-12-16).
-      const next = drawing.offsetHeight;
-      // The same within one DRAWN pixel, as Help's figures judge it
-      // (`sameWithin` in HelpLiveSurface): CSS zoom lays the drawing out at
-      // its drawn size and snaps its boxes to those pixels, so read back in
-      // its own units the height wobbles by up to a drawn pixel as the zoom
-      // moves. Judged within one of its own pixels, a figure whose zoom
-      // comes from the slide's height chased it for good: the Window colours
-      // slide under its list of the rest, at 880 x 620 in German, threw
-      // "Maximum update depth exceeded" and took the window down with it.
-      const within = Math.max(1, 1 / scale);
-      if (next > 0) {
-        setDrawnHeight((before) =>
-          Math.abs(before - next) < within ? before : Math.ceil(next),
-        );
+    // The drawing's own change is answered in the next frame: sized again
+    // inside the observer's own turn, it would be the observer's loop.
+    let frame = 0;
+    const observer = new ResizeObserver((entries) => {
+      if (entries.some((entry) => entry.target === room)) {
+        fit();
+        return;
       }
-    };
-    measure();
-    if (typeof ResizeObserver === 'undefined') {
-      return undefined;
-    }
-    const observer = new ResizeObserver(measure);
+      const now = drawing.offsetHeight;
+      if (now > 0 && now !== drawnAt.current) {
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(fit);
+      }
+    });
+    observer.observe(room);
     observer.observe(drawing);
-    return () => observer.disconnect();
-  }, [zoom, isInSight]);
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+    };
+  }, [width, isInSight]);
 
   useEffect(() => {
     const room = roomRef.current;

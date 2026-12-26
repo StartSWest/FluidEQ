@@ -16,7 +16,7 @@ import ThemeShowSettings from '../../themeShow/ThemeShowSettings';
 import ThemeShowStageView from '../../themeShow/ThemeShowStageView';
 import { useTranslation } from '../../utils/I18nContext';
 import '../../styles/FluidWallpapersPointers.scss';
-import '../../styles/ThemeShowDemo.scss';
+import '../../styles/ThemeWindowsFigure.scss';
 import SHOW_DEMO_THEMES from './showDemoThemes';
 
 interface ITurn {

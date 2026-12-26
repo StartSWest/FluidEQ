@@ -10,7 +10,8 @@
 // Where a language or a name leaves no room for both, the button goes under
 // the words, at their own edge.
 //
-// Comes with the notice and not from `cascade.ts`, as `MemberNotice.scss` says.
+// Comes with `FluidWallpapersPointers.scss` and not from `cascade.ts`, as that
+// sheet says: over the dialog frame it is drawn in.
 .compact-frame.worn-arrival-notice {
   .compact-frame__strip {
     align-items: center;

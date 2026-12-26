@@ -134,6 +134,10 @@ jest.mock('../../renderer/community/CommunityPanel', () => ({
   },
 }));
 
+// The whole window is drawn, and one case opens its menu and its languages:
+// five seconds are enough on a free machine and not beside the whole suite.
+jest.setTimeout(30_000);
+
 describe('App', () => {
   // The pages the tests open, fetched once before any test runs: they used to
   // be compiled with App at import, outside every test's time limit, and the

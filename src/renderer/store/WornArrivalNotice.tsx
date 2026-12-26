@@ -15,7 +15,6 @@ import type { TWorkspaceTab } from '../workspaceTabs';
 import { requestLookPage } from './lookStoreState';
 import { shelfOfKind } from './StoreLooks';
 import { clearWornArrival, useWornArrival } from './wornArrival';
-import '../styles/WornArrivalNotice.scss';
 
 /**
  * The way back to the Store after Wear took the window to the page where the

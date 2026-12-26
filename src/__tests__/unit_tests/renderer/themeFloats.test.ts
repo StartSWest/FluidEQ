@@ -71,6 +71,47 @@ describe('the frame a theme gives what floats', () => {
   });
 });
 
+// Blueprint's Auto EQ menu had its tape at the top alone: the row held on its
+// bottom edge stood over both lower corners in the window's plain floor
+// (Ivan, 2026-12-25).
+describe('a row held on a floating panel’s bottom edge', () => {
+  /** Each layer's place, its corner kept: what a face draws at its foot. */
+  const lower = (face: string) =>
+    face.match(/(?:left|right) \S+ bottom|(?:0|100%) 100%/g) ?? [];
+
+  it('stands in Auto EQ’s menu on the panel’s own foot', () => {
+    const [foot] = valueOf(
+      rulesOf('EqAutoPanel.scss'),
+      '.eq-auto-panel__foot',
+      'background',
+    );
+    expect(foot).toMatch(/^var\(--float-foot, /);
+  });
+
+  it.each(['ThemeFloats.scss', 'ThemeSheet.scss', 'SheetDraughtsman.scss'])(
+    'has the lower corners of every face %s gives, and its ground',
+    (sheet) => {
+      const faces = rulesOf(sheet).filter((rule) =>
+        rule.declarations.has('--float-face'),
+      );
+      expect(faces.length).toBeGreaterThan(0);
+      faces.forEach((rule) => {
+        const face = rule.declarations.get('--float-face') ?? '';
+        const foot = rule.declarations.get('--float-foot') ?? '';
+        expect(foot.trim().endsWith('var(--float-ground)')).toBe(true);
+        expect(lower(foot)).toEqual(lower(face));
+      });
+    },
+  );
+
+  it('finds the corners where a theme draws them', () => {
+    const drawn = rulesOf('SheetDraughtsman.scss').map((rule) =>
+      lower(rule.declarations.get('--float-foot') ?? ''),
+    );
+    expect(drawn.some((corners) => corners.length === 2)).toBe(true);
+  });
+});
+
 describe('the surfaces that float, reading it', () => {
   it('the main menu: its corner, edge, face and inner line, each falling back to its own', () => {
     const app = rulesOf('App.scss');

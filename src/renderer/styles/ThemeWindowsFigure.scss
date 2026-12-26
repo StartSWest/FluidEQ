@@ -3,6 +3,9 @@
 @use 'color' as *;
 @use 'constant' as *;
 @use 'theme' as *;
+// The show to be tried beside them, which no look draws with either
+// (`FluidWallpapersPointers.scss` says why it is not in `cascade.ts`).
+@use 'ThemeShowDemo';
 
 .theme-windows-figure {
   display: grid;

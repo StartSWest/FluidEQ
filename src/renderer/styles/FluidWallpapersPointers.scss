@@ -7,8 +7,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 @use 'color' as *;
 @use 'theme' as *;
 @use 'motion' as *;
-// "Dress your FluidEQ" and the question at the end of the free week come with
-// this sheet, over the sound panel and the dialog frame they are drawn in, and
+// "Dress your FluidEQ", the question at the end of the free week and the card
+// of a piece just worn come with this sheet, over the sound panel and the dialog frame they are drawn in, and
 // not from `cascade.ts`: every look's still is held to that list, and a sheet
 // no look draws with would call for all 101 to be drawn again
 // (`MemberNotice.scss` and `ThemeFloats.scss` carried others so).
@@ -16,6 +16,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 @use 'DressPanel';
 @use 'WeekOver';
 @use 'ThemeShow';
+@use 'WornArrivalNotice';
 
 // The pointers to FluidWallpapers (`FluidWallpapersPointers.tsx`). Each one
 // carries FluidWallpapers' own icon, whose sunset is the only warm colour in

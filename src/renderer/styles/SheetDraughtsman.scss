@@ -104,6 +104,9 @@ $set-over: "#{$heavy}[data-sheet-set='draughtsman']:not([data-app-full]) #root";
     #{strip(225deg)} 100% 0 / 19px 19px no-repeat,
     #{strip(45deg)} 0 100% / 19px 19px no-repeat,
     #{strip(315deg)} 100% 100% / 19px 19px no-repeat, var(--float-ground);
+  --float-foot:
+    #{strip(45deg)} 0 100% / 19px 19px no-repeat,
+    #{strip(315deg)} 100% 100% / 19px 19px no-repeat, var(--float-ground);
 }
 
 // *** Square corners, and the chosen one in an outline **********************

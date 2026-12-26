@@ -70,6 +70,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
   // What floats is a sheet of its own.
   --float-ground: var(--sheet-float-tile), var(--sheet-float);
   --float-face: var(--float-ground);
+  --float-foot: var(--float-ground);
 }
 
 // *** One sheet under everything *******************************************
