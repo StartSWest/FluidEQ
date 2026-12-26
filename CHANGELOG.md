@@ -279,7 +279,8 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
 - **Blued Steel, drawn anew.** The theme FluidEQ opens with has a graph and an
   output meter of its own, for everybody, and its graph asks less of the
   computer's graphics than the one before. Its sliders are steel faders with a
-  lit line, in slots cut into dark blued steel.
+  lit line, in slots cut into dark blued steel, and its knobs are the same steel
+  turned round, a lit line on each and its value lit around it.
 - **Christmas on Blued Steel.** From 1 December to 6 January, the theme
   FluidEQ opens with hangs lights on the EQ's graph, and the pet wears a hat. **Seasonal decorations** in the main menu, under Tint,
   takes it all off.
