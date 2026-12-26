@@ -808,9 +808,21 @@ const OutputLevelMeter = ({ onReading }: IOutputLevelMeterProps) => {
       // Some styles move by the clock as well as by the reading, so the loop
       // stays awake for them (`meterStyleMoves`); every other style reports
       // honestly and lets it stop through a quiet passage.
+      //
+      // Awake while they have something to move, which is a reading: what
+      // moves is the lit part, and in silence nothing is lit. Asked of the
+      // style alone, the meter FluidEQ comes with (Fluid) drew the same empty
+      // wells sixty times a second for as long as the window was open, and
+      // with it the whole window was composed again at every frame: 717
+      // canvas calls a second in a silent window, on a laptop (measured
+      // 2026-12-26). The next reading wakes the loop (`kickFrames`).
+      const isLit = easedRef.current.some(
+        ({ level, peak, rms }) => level > 0 || peak > 0 || (rms ?? 0) > 0,
+      );
       return (
         !isOff &&
-        (moving || meterStyleMoves(styleRef.current, isEuphoricRef.current))
+        (moving ||
+          (isLit && meterStyleMoves(styleRef.current, isEuphoricRef.current)))
       );
     },
     [t],

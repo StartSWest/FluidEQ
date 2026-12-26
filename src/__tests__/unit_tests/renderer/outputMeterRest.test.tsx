@@ -111,7 +111,7 @@ beforeEach(() => {
   jest.useFakeTimers();
   cleared.mockClear();
   // A style drawn from the reading alone: the fluid column and its kin keep
-  // their loop turning for their own motion, whatever the level does.
+  // their loop turning for their own motion for as long as anything is lit.
   window.localStorage.setItem(METER_STYLE_KEY, 'bar');
   jest
     .spyOn(HTMLCanvasElement.prototype, 'getContext')
@@ -148,6 +148,31 @@ describe('the output meter after a quiet passage stops dead', () => {
 
     // The peak has fallen and its mark eased onto the floor well before
     // this: nothing left to move, so nothing drawn.
+    act(() => {
+      jest.advanceTimersByTime(8_000);
+    });
+    expect(framesDrawnIn(1_000)).toBe(0);
+  });
+
+  it('rests in silence in the style FluidEQ comes with too, which moves by the clock', () => {
+    // Fluid's surface moves between readings, so its loop stays awake for it.
+    // With nothing lit there is no surface: left awake, the meter drew the
+    // same empty wells sixty times a second for as long as the window was
+    // open, and the whole window was composed again with each.
+    window.localStorage.setItem(METER_STYLE_KEY, 'fluid');
+    const quiet = 10 ** (-58 / 20);
+    mockCapture.channelPeaks = [quiet, quiet];
+    render(<OutputLevelMeter />);
+    expect(framesDrawnIn(300)).toBeGreaterThan(0);
+
+    // CONTROL: still awake for its own motion while a reading stands, long
+    // after a style drawn from the reading alone has nothing left to ease.
+    act(() => {
+      jest.advanceTimersByTime(8_000);
+    });
+    expect(framesDrawnIn(1_000)).toBeGreaterThan(0);
+
+    mockCapture.channelPeaks = [0, 0];
     act(() => {
       jest.advanceTimersByTime(8_000);
     });
