@@ -49,9 +49,6 @@ const eq: Partial<Dictionary> = {
   'eq.layouts.saveNew': 'Enregistrer…',
   'eq.layouts.error':
     'Impossible de mettre à jour vos dispositions. Réessayez.',
-  'eq.sliders': 'Curseurs de l’EQ',
-  'eq.sliders.round': 'Ronds',
-  'eq.sliders.rect': 'Rectangulaires',
   'eq.layouts.clearTitle': 'Vider l’EQ ?',
   'eq.layouts.clearWarning':
     'Mettre le gain de chaque bande à 0 dB. Conserver le nombre de bandes, les fréquences, Q, le mode EQ et le préampli actuels, ainsi que l’onglet Tonalité tel quel : Réinitialiser la tonalité remet à zéro Graves, Médiums, Aigus et les coupures.',
@@ -132,7 +129,6 @@ const eq: Partial<Dictionary> = {
   'graph.switch.legend': 'Légende',
   'graph.switch.wave': 'Onde',
   'graph.switch.grid': 'Grille',
-  'graph.switch.meter': 'Indicateur de niveau',
   'graph.frequencyRange': 'Plage de fréquences',
   'graph.frequencyRange.extendedHint':
     'Étendue, de 10 Hz à 20 kHz : une octave sous l’audible, où se voient le coupe-bas et le grondement',
@@ -152,7 +148,6 @@ const eq: Partial<Dictionary> = {
   'graph.analyserSlopeLookHint':
     'Seuls les styles Analyse et les scènes dessinent un spectre que l’on peut incliner',
   'graph.item.grid': 'la grille',
-  'graph.item.meter': 'l’indicateur de niveau',
   'graph.waveHeight': 'Hauteur de l’onde',
   'graph.waveHeightHint':
     'Règle l’onde d’un faible frémissement à toute la hauteur du graphique',
@@ -203,6 +198,12 @@ const eq: Partial<Dictionary> = {
   'graph.backdropVeilHint':
     'Quelle part de la scène transparaît à travers les panneaux',
   'graph.sceneTint.brightness': 'Luminosité',
+  'graph.sceneTint.hand': 'Écriture du thème',
+  'graph.sceneTint.handHint':
+    'Les chiffres, les titres et les icônes que ce thème dessine à sa façon. Désactivé, ceux de FluidEQ restent.',
+  'graph.sceneTint.seasonLights': 'Décorations de saison',
+  'graph.sceneTint.seasonLightsHint':
+    'Ce que ce thème accroche à la fenêtre pour la saison',
   'graph.sceneTint.appIcon': 'Teinter l’icône',
   'graph.sceneTint.appIconHint':
     'Le bouton de la barre des tâches et l’icône de la zone de notification aux couleurs de la fenêtre. Désactivé, l’icône de FluidEQ reste.',
@@ -302,6 +303,9 @@ const eq: Partial<Dictionary> = {
     '{name} est trop lourde pour la carte graphique de cet ordinateur, même à sa plus petite taille.',
   'graph.look.refused.unavailable':
     'La carte graphique de cet ordinateur ne peut pas faire tourner les scènes, donc {name} ne peut pas s’afficher ici. Les styles standard fonctionnent toujours : choisissez-en un dans le menu des styles.',
+  'graph.look.refused.noGraphics':
+    'La carte graphique de cet ordinateur ne peut pas dessiner {name}.',
+  'graph.look.refused.standIn': 'L’{look} s’affiche à la place.',
   'graph.look.refused.driver':
     'Le pilote graphique s’est arrêté pendant le dessin de {name}.',
   'graph.look.thisScene': 'cette scène',
@@ -423,6 +427,7 @@ const eq: Partial<Dictionary> = {
   'graph.channel.right': 'D',
   'graph.legend.live': 'Direct',
   'graph.legend.peak': 'Crête',
+  'graph.legend.rms': 'RMS',
   'graph.legend.average': 'Moyenne',
   'graph.legend.max': 'Max',
   'graph.legend.before': 'Avant',
@@ -436,6 +441,7 @@ const eq: Partial<Dictionary> = {
   'graph.family.points': 'Points',
   'graph.family.scenes': 'Scènes',
   'graph.family.animated': 'Animés',
+  'graph.family.illustrated': 'Illustrés',
   'graph.seeThrough': 'Transparence',
   'graph.seeThroughHint': 'Part de la page visible à travers le graphique',
   'graph.scenePanelsHint':
@@ -559,6 +565,11 @@ const eq: Partial<Dictionary> = {
   'graph.meter.left': 'G',
   'graph.meter.right': 'D',
   'graph.meter.mono': 'M',
+  'graph.field.aria':
+    'Où se situe le son entre la gauche et la droite, et à quel niveau',
+  'graph.channels.aria': 'Le niveau de chaque enceinte, autour de vous',
+  'graph.channels.song': 'Morceau',
+  'graph.channels.output': 'Sortie',
   'output.title': 'Sortie',
   'output.playing': 'Lecture : {profile}',
   'output.device': 'Périphérique de sortie',

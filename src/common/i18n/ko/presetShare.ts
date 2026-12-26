@@ -68,7 +68,7 @@ export default {
   'presetShare.card.sharedBy': '{author} 님이 공유',
   'presetShare.card.sharedByMember': 'FluidEQ 회원이 공유',
   'presetShare.card.add': '내 프리셋에 추가',
-  'presetShare.card.added': "'너의 것'에 있음 · 재생 중",
+  'presetShare.card.added': '내 프리셋에 있음 · 재생 중',
   'presetShare.card.try': '들어 보기',
   'presetShare.card.stopTrying': '그만 듣기',
   'presetShare.card.tryingNote':

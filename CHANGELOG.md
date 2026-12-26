@@ -6,6 +6,360 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
 
 ---
 
+## 3.1.0
+
+### FluidEQ
+
+#### The big news
+
+- **Your window becomes a place.** More than sixty window themes in Plus go from
+  edge to edge now: a table of cards, an ink painting, an arcade, a garden of
+  moss. The graph, the sliders, the meters, every filter, the menus and the
+  compact player are made of the same thing, and they all move with your music.
+- **And the places take turns.** The new theme show goes through the themes you
+  choose. One sweeps in over another along a slanted line, with the graph and the
+  meters still moving on both sides of it. Try it in What's New, on eight themes,
+  before you choose yours.
+- **Sit in a room that exists.** On headphones, the Room can play a real one,
+  recorded: the BBC's Listening Room, the York Audio Lab, two control rooms of
+  the WDR, or a room of your own.
+- **Hear every word of the film.** Dialogue keeps the voices above the
+  explosions and the music.
+- **Lighter than before.** With every filter on, the engine takes nearly a fifth
+  less of the processor's time.
+
+#### Films and series
+
+- **Dialogue: the voices over the explosions.** A new stage on the DSP page,
+  after the De-esser, keeps a film's voices above its explosions, music and
+  effects, in dubbed films most of all. It measures the loud moments against
+  the voices themselves, so you never ride the volume. Pick a profile (Movie,
+  Dubbed film, Night or Series), or turn its two dials: Clarity, how far
+  everything else steps back while someone speaks, and Guard, how far above
+  the voices a loud moment may go. Voices only lets you hear what it takes
+  for voices. AI voices uses the voice model Denoise downloads for a cleaner
+  separation, with more work for the processor, and stays off until you turn
+  it on. The Movie and Movie · Room presets turn Dialogue on by themselves.
+  It needs the FluidEQ Engine update in this version, and Help has a page
+  for it.
+
+#### The Room
+
+- **Real rooms, recorded.** The Room can now play a room that exists, as two
+  ears heard it there from every speaker. Four come with FluidEQ: the BBC's
+  Listening Room in Salford, the York Audio Lab, and two control rooms of the
+  WDR in Cologne. **Room library**, at the foot of the Room's list, says who
+  recorded each one and how. Space, Ambience and the tail still shape it,
+  while its size, its walls and the places of its speakers are the
+  recording's. It needs the FluidEQ Engine update in this version.
+- **Your own rooms.** **My rooms** opens what you already have: a file from
+  HeSuVi or Impulcifer, WAV files or a folder of them, or an Equalizer APO
+  config. It shows which speaker is which before you keep it. If it was
+  measured in your own ears, say so, and FluidEQ warns you when a headset
+  correction would be applied twice.
+
+#### The DSP page
+
+- **Each filter says its delay.** A filter that holds the sound back says by
+  how much, in the page's list of filters, so you see at once which one it is
+  when a film's lips or a game run ahead.
+- **Game mode takes two delays more away.** The rack's Equaliser on Linear held
+  a game's sound back by 181 ms and now adds nothing, and Dialogue's AI voices
+  hold it a third less.
+- **No click when you switch.** Dynamics on and off, from one of its profiles to
+  another, and the DSP's own button now cross over smoothly while the music plays.
+- **Less work for your computer.** With every filter on, the engine takes nearly
+  a fifth less of the processor's time, and switching one filter on or off
+  while music plays costs up to 45% less than it did. What you hear is the same.
+  Both need the FluidEQ Engine update in this version.
+
+#### The Library
+
+- **The position bar draws the song.** Behind the line you drag stands the
+  song's own wave, with what you have heard in the accent, so you see where the
+  chorus is before you go there. The compact player has it too.
+- **A song in 5.1 keeps its voices.** On headphones or two speakers, a file with
+  more than two channels played its first two alone, and the singer, who is in
+  the centre, went missing. Every channel is folded in now, and it plays as loud
+  as the same music in stereo, where it was some 8 to 10 dB under it.
+- **A drive that does not answer loses nothing.** Its songs stay in the Library
+  as they were, instead of leaving it.
+
+#### Tune with AI
+
+- **A song on YouTube.** Tune with AI answers about a song that is playing
+  from YouTube, and a reply cut off by a restart is sent again by itself.
+- **Your sound from before, only where it belongs.** The bar that offers it
+  shows only on the album it was made for, and a draft that is already
+  playing says so on its card instead of offering to put itself on.
+- **The assistant leaves when you do.** Once the pane, or a scene's chat in
+  the Studio, is closed with nothing going on in it, its assistant closes
+  too and frees its memory. Your next message picks the conversation up
+  where it was.
+
+#### Nothing of yours lost
+
+- **A song's tags.** Changing one tag of some WAV and MP3 files could join two
+  artists into one and cut a whole date to its year. Only what you change
+  changes now.
+- **A song's name.** Renaming a song never writes over another song's file.
+- **Your playlists** are left alone when another program is using their file
+  as FluidEQ opens.
+- **A tuning damaged by a power cut** comes back as you last saved it, instead
+  of opening flat.
+- **A preset you import** under a name you already have gets a number, and never
+  takes the place of yours.
+- **What you get from others,** such as a project or a chain of filters, is
+  checked more strictly before FluidEQ opens it.
+- **An update waits for the music,** whatever program plays it, and for work a
+  restart would throw away, such as a song being separated or an assistant's
+  reply.
+- **Karaoke Maker.** A project opened over a song belongs to that song from
+  then on and never replaces another one's work, and opening a project or a
+  lyrics file can be undone.
+
+#### Window and small things
+
+- **Smoother graphs on a busy computer.** The sound is read apart from the
+  window, which now only draws it, and Windows gives what you see in FluidEQ its
+  turn before other programs' work.
+- **One player at a time starts switched off.** Music or a video of another
+  program no longer stops when you play something in FluidEQ, unless you ask for
+  it on the EQ page. If you had switched it on, it stays on.
+- **A second meter, under your outputs.** With no theme and in Blued Steel, half a
+  circle shows where the sound stands between left and right, and how loud it is
+  there. A theme that has an instrument of its own there keeps it.
+- **Every speaker of 5.1 and 7.1.** Play a 5.1 or 7.1 song from the Library, on
+  headphones too, and the meter under your outputs shows each of its channels.
+  With a 5.1 or 7.1 output it shows them for whatever plays. With no theme and in
+  Blued Steel the half circle closes around you, and a window theme in Plus shows
+  them with its own things. In stereo nothing changes. An output's channels need
+  the FluidEQ Engine update in this version.
+- **Drawn as designed.** A few things the app drew otherwise than designed since 2.0 are
+  drawn as they should be, the bar over the EQ and the DSP among them.
+- **The sound panel opens on your outputs.** EQ mode waits in its own menu on the
+  EQ page. The pin there keeps it beside the graph, as before.
+- **Set a band's width on the graph.** Two handles beside the point in hand make
+  its band wider or narrower, on the EQ's graph and on the DSP Equaliser's. They
+  are there with no theme, in Blued Steel, and in Blueprint, Space capsule and
+  Silver receiver, which draw their own. A double-click puts its Q back.
+- **Drag and fold without a hitch.** Move the divider between the graph and the
+  page, or fold the sound panel, and what is drawn goes along with your hand; it
+  is drawn sharp once, where you let go.
+- **The window keeps up with your hand** as you drag its edge to size it, with
+  no dark strip beside it under a theme.
+- **Back at once from the taskbar.** The graph, the wave and the meters move
+  again as soon as the window is on screen, where they stood still for over two
+  seconds.
+- **The theme show's panel is sized by its edges,** as the scene picker is, and
+  opens again as you left it.
+- **One theme sweeps in over another.** In the theme show a slanted line crosses
+  the window and leaves the next theme behind it, whole: its graph, its sliders
+  and its column are drawn before you see them. It sweeps the other way when you
+  go back to a theme before, and on both sides of the line the graph, the wave
+  and the meters go on moving with the music.
+- **The theme show's list opens on the theme that is on.**
+- **A picture of FluidEQ, taken as a camera takes it.** The camera in the title
+  bar flashes and clicks as it takes the window's picture, and shows it to you
+  larger before you share it.
+- **Every key, in one place.** Ctrl+K, or **Keys** in the Help menu, opens a list
+  of every key FluidEQ answers, over a keyboard drawn with the ones that work
+  where you are. Search it by what a key does, or press one to be told without
+  doing it. The keys that are letters answer on a Russian, Greek or Hindi keyboard
+  too.
+- **Processes stands still.** The list no longer moves as its figures change, each
+  one says exactly what that part takes, and its columns can be made wider or
+  narrower by hand.
+- **The graph's View menu says its keys** beside each choice, such as Ctrl+W for
+  the wave and Ctrl+G for the grid. A look's colouring and the automatic change
+  of scenes are there too, as well as where they were. The level meter has no
+  switch any more: it is always there.
+- **Long lists open in two or three columns,** with their groups across them.
+  The presets of the Room and of the DSP page fit the window, and the arrow
+  keys follow what you see.
+- **A list stays still under the pointer.** Pointing at a choice half hidden at its
+  edge, in Driver type and every menu like it, no longer moves the whole list. The
+  arrow keys work as soon as it opens, and so does typing where it has a search.
+- **Korean and Traditional Chinese, read again from end to end,** by the names
+  sound people use in each.
+- **Karaoke Maker scrolls smoothly** through a song, and its buttons stay
+  clear at 125% and 150% display scale.
+- **The DSP page's bar stays on one line** at every width, and is never
+  drawn on two first. The page no longer goes blank in a window 1600 pixels
+  wide.
+- **Themes switch in one step, and sooner.** A light theme changes its grounds
+  and its words together, the window stops for less time while a theme goes on,
+  and the side bar's controls scroll under the pane's head.
+- **Dialogs are as large as their words** in every language.
+- **Help's EQ pictures fill the graph** from its left edge, as the window
+  does.
+- **FluidEQ speaks one German**, formal everywhere it speaks to you.
+- **On a 4K screen FluidEQ is as large as on a 2K one**, so nothing in it is
+  tiny. The size you choose in the menu goes on top of that.
+- **The DSP pages and the left column fit at 125% and 150%.** The Equaliser's
+  options stand on one line, its graph is lower, and no meter or dial is cut.
+  With the graph open under them, they fit their half of the window.
+- **Any filter opens with the whole DSP off**, to look at what it has.
+- **The Curve's graph shows its Strength**, so the line you see is the one you
+  hear.
+- **The output meter shows how loud it sounds, too.** Beside the loudest point,
+  the meter in the side bar, Stereo & loudness and the compact player give the
+  RMS, which is close to what your ears make of it. In the meters where the two
+  are seen at a glance, the bar is solid as far as the RMS and lighter as far
+  as the loudest point. The Needle now reads as a studio's VU meter does.
+- **Fine detail in the Analyzer.** Turn it on under Edit look, and the
+  FluidEQ Analyzer draws every note and every harmonic on its own and writes
+  the frequency of the loudest ones. It is off until you turn it on.
+- **No letter is cut at its foot.** Names such as Bass Forge or Bass Punch are
+  drawn whole, and a long one still ends in three dots.
+
+### Scenes
+
+#### Plus and looks
+
+- **A theme is the whole window now.** Every window theme in Plus is one place
+  from edge to edge: a desk in a study, a page of a painted manuscript, the
+  inside of a capsule. The lists, the menus, the player and the empty pages are
+  made of it, each theme with an idea of its own, and a rack or a console keeps
+  its panels.
+- **Every filter is a device of the theme's.** The filters of the DSP page, the
+  Mic page and the Gaming Lab are drawn as a machine of that theme, with its
+  dials, its needles and its lights, and they show the sound as it passes. You
+  work them as before, with the mouse or the keyboard.
+- **The EQ in the theme's hands.** The EQ's sliders, the column at the left, the
+  graph's line and the nodes of its bands are the theme's as well.
+- **Pieces of one theme on another.** Wear a theme and choose the sliders, the top
+  wave, the knob or the meter of another: each is drawn as in its own theme.
+- **A look goes on whole.** What a theme or a piece draws with is brought to your
+  computer first, with how much is left on its button, and then it goes on in
+  one step. Until then you keep what you were wearing.
+- **Plus opens at once.** The pictures of the looks and the looks you have are kept
+  on your computer, and only what changed is brought again.
+- **Like a theme or a piece.** The heart on its card and on its page likes it, as
+  on a scene. Featured starts with what people liked most in the last 30 days,
+  with what just arrived right under it, and every shelf sorts by **Most liked**
+  or **Newest**.
+- **Every filter of a DSP skin, before you choose it.** Its page in Plus shows a
+  photo of each filter, one after another. Put it on from a photo, and FluidEQ
+  opens on that filter.
+- **Put it on and see it.** Sliders, a graph style and a DSP skin open the page
+  they are on, with the way back to Plus. With the graph open under Plus, sliders
+  and styles are shown right there.
+- **The compact player wears the theme,** with the same material, the same
+  panels and the same sliders as the window it came from.
+- **Somebody else sings in each theme.** The Karaoke page and the Mic page
+  without a microphone have a singer or a microphone made for that theme: three
+  monks in Vellum, a wolf in Hoarfrost, one mended with gold in Kintsugi.
+- **A theme writes in its own letter:** its titles, its figures and the icons of
+  its places.
+- **The theme show.** Your window changes theme by itself. Choose the themes
+  you like with **Show** on their cards in Plus, press Play, and FluidEQ goes
+  from one to the next every few seconds, minutes, hours or days, in your
+  order or shuffled. Its button stands in the title bar beside the camera,
+  and it is also in the main menu and in the compact player's. A theme you
+  put on yourself pauses it, and **Put mine back** returns the window you had
+  before the show. Themes that need Plus wait in the show, marked, and it
+  goes on with the rest. Press a theme in the list to go straight to it.
+- **Every theme's page, made again.** A larger picture, a line of its own for
+  each theme, what it brings laid out in full, and the keys together, right
+  under its name.
+- **Graph styles with a drawing of their own.** Every graph style in Plus is
+  drawn anew, out of a real thing: poker chips that drop and stack, a cord of
+  Christmas lights, leaded glass, a slab of walnut with a river of resin. They
+  move smoothly with the music, stand over the frequencies they play, run up,
+  down or both ways as Wave direction says, and have their own settings under
+  Edit look. The look picker keeps them together, under **Illustrated**.
+- **Every window theme in Plus brings a graph made for it,** in place of a
+  standard style in its colours.
+- **An output meter for every theme in Plus.** In the side bar, each one's meter
+  is a thing of its own world, such as a zip on denim, a comb that fills
+  with honey or a stack of chips, and its column still stands at the exact
+  level.
+- **A top wave for every theme in Plus.** The wave in the title bar is one of
+  audio's own instruments in the theme's colours: a spectrum under snow, a neon
+  oscilloscope, amber LEDs, the song going by as a DJ deck shows it, a heat map.
+  It uses the whole height of the bar, and follows the music as closely when
+  the volume is low.
+- **The graph is never empty.** Where a computer's graphics cannot draw a graph
+  style, the Analyzer stands in its place and the graph says which style it was
+  and why, with Try again.
+- **Window themes, gone over one by one.** Title bars reach the end of the
+  window with its three buttons inside, the button to press never looks switched
+  off, panes and menus are the colour of what the theme is made of, and small
+  words and counts can be read on all of them.
+- **The compact player shows its whole graph.** Under a graph style, the shade
+  behind the song's name covers the name alone.
+- **A scene is whole from its first frame.** Scenes that count what they draw,
+  such as Neon City with its windows, showed a few large ones for a second and
+  then all of them.
+- **Themes that dress the window.** A theme can hang lights, snow or a star
+  on the window, snow or a garland on its dialogs, and give the pet something to
+  wear. On Windows its lights can stand outside the window as well. They stay
+  still when Windows is set to show less motion.
+- **Blued Steel, drawn anew.** The theme FluidEQ opens with has a graph and an
+  output meter of its own, for everybody, and its graph asks less of the
+  computer's graphics than the one before. Its sliders are steel faders with a
+  lit line, in slots cut into dark blued steel, and its knobs are the same steel
+  turned round, a lit line on each and its value lit around it.
+- **Christmas on Blued Steel.** From 1 December to 6 January, the theme
+  FluidEQ opens with hangs lights on the EQ's graph, and the pet wears a hat.
+  **Seasonal decorations** in the main menu, under Tint, takes it all off.
+- **The theme FluidEQ opens with stays fresh.** With an account, FluidEQ brings
+  the newest version of its default theme by itself and keeps it on this
+  computer. A theme you chose, or a window you left bare, stays as it is.
+- **The pet in a full HD window.** She now has her place in the title bar of
+  a 1920-pixel window in most languages.
+- **Dress your FluidEQ.** Without Plus, a new button at the top of the sound
+  panel opens Plus's looks right there: whole themes first, then graphs,
+  scenes and knobs. Pick one to see it large, and start your free week with
+  it already on: 7 days, no card. When the week ends, FluidEQ asks if you
+  want to keep your window, with the one you dressed beside the one you have
+  now. With no account yet, it shows you dressed windows and takes you to a
+  free one.
+- **The free week, clearly.** "Free for 7 days, no card" is a bold tag right
+  by the button, on Plus's offer and on its page in What's New.
+- **A wider Plus page** for somebody without an account, on a large window and
+  on a Full HD one.
+- **Getting Plus says so.** Once you have Plus, or your free week starts, the
+  window stays to tell you it is on and takes you to the scenes, and in a
+  narrow window the plans are shown whole.
+- **Paying during the free week** says that the payment is being confirmed
+  until it is.
+
+#### Studio
+
+- **Publish says what happened:** that your scene is on its way to the
+  gallery, or that it did not arrive, and why.
+- **Changed stays Changed.** Move a setting of a scene you published and the
+  Studio says it has changes until you publish them, also after you open
+  another scene or start FluidEQ again. Put the setting back, and it reads
+  Published again.
+- **What you make stays.** Code typed and not saved is still there after
+  another tab, Undo and all; the last save you ask for is always the one
+  that is kept; and a project's files are never left empty, even if the
+  computer turns off as they are saved.
+- **A reviewer's suggestion.** A scene approved with an idea for its next
+  version shows it in the Studio and in Your scenes.
+- **The Studio lists FluidEQ's own projects.** FluidWallpapers' stay in its own
+  Studio, with their files and chats as they were, and each project here
+  wears FluidEQ's logo.
+- **Fewer questions.** The assistant asks you to play a song for a new
+  scene, not before every small change.
+
+#### Terms
+
+- **Terms, revision 21.** The themes and pieces you like are kept with your
+  account until you take the like back. Whoever is signed in sees how many likes
+  a look has, and never whose.
+- **Terms, revision 20.** With an account, the looks you wear are kept with
+  it, and so is where in the app you started a purchase or a free week. Plus
+  counts how often each look and scene is opened, previewed or taken to Buy
+  or Get Plus, as daily totals that say nothing about who. What you play,
+  what you search for and how long you use FluidEQ are never kept. The terms
+  say so in every language, and FluidEQ shows you once what changed.
+
+---
+
 ## 3.0.0
 
 ### FluidEQ

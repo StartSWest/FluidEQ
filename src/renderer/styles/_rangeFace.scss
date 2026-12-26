@@ -5,8 +5,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 // The fader cap's colours, for the slider that wears it (`RangeInput.scss`,
-// where they are explained and measured) and for the picker's picture of it
-// (`ControlsPicker.scss`), so the picture cannot drift from the cap.
+// where they are explained and measured) and for the menu's picture of it
+// (`ControlsArt.scss`), so the picture cannot drift from the cap.
 @mixin face {
   --range-face-top: oklch(from var(--surface-panel) calc(l + 0.2) c h);
   --range-face-foot: oklch(from var(--surface-panel) calc(l + 0.12) c h);

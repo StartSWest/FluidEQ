@@ -16,6 +16,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import { useEffect, useMemo, useState } from 'react';
 import {
+  engineRunsDialogue,
   normaliseEndpointGuid,
   type IEngineHealth,
   type IEngineLatency,
@@ -27,8 +28,11 @@ import {
   IPlayerProcessingLatency,
   usePlayerProcessingLatency,
 } from '../dsp/processingLatency';
+import withDialogueDelay from '../dsp/dialogueDelay';
 import { useRackGate } from '../dsp/rackPlacement';
+import { useDspSettings, usePlaybackDspSettings } from '../dsp/store';
 import { useOutputEditor } from './outputEditor';
+import { useKnownAudioEngineStatus } from './useAudioEngineStatus';
 
 const bridge = () => window.electron?.ipcRenderer;
 
@@ -188,13 +192,16 @@ const RACK_STAGES = new Set([
   'leveler',
   'restoration',
   'deEsser',
+  'dialogue',
   'exciter',
   'bassForge',
   'linearEq',
+  'knobEq',
   'footsteps',
   'bassPunch',
   'room',
   'dimension',
+  'dynamics',
   'maximizer',
   'headroom',
   'master',
@@ -230,12 +237,26 @@ export const combineListenedDelay = (
   };
 };
 
-export const useListenedDelay = (output: IListenedOutput) => {
+/** `target` as `output` was read with: the rack it is explained by is its own. */
+export const useListenedDelay = (
+  output: IListenedOutput,
+  target: 'playback' | 'editor' = 'playback',
+) => {
   const gate = useRackGate();
   const player = usePlayerProcessingLatency();
-  return combineListenedDelay(
-    output,
-    gate.libraryAudible && gate.librarySourceReady !== true,
-    player,
-  );
+  const playbackSettings = usePlaybackDspSettings();
+  const editorSettings = useDspSettings();
+  const settings = target === 'editor' ? editorSettings : playbackSettings;
+  const status = useKnownAudioEngineStatus();
+  const isLibraryRack = gate.libraryAudible && gate.librarySourceReady !== true;
+  const delay = combineListenedDelay(output, isLibraryRack, player);
+  // An engine from before Dialogue does not play it: nothing to list. The
+  // Library's player comes with the app, and always does.
+  return delay &&
+    (isLibraryRack || engineRunsDialogue(status?.fluid.dllVersion))
+    ? {
+        ...delay,
+        latency: withDialogueDelay(delay.latency, settings),
+      }
+    : delay;
 };

@@ -18,6 +18,11 @@ interface IKnobViewProps {
   /** Shown after the reading — `Q` for a width, `dB` for a level. */
   unit: string;
   isDisabled: boolean;
+  /**
+   * A slide of a theme's device, whose drawing is the device's: here it is
+   * only the stretch the gesture measures (`DeviceBoard.scss`).
+   */
+  isSlide?: boolean;
 }
 
 /** The box a reading is turned into: the text it opened with, and what is in
@@ -58,7 +63,12 @@ interface ITyping {
  * press. Holding the rounded text costs nothing, because a box left as it
  * opened sets nothing — the value it rounds stays as it was.
  */
-const KnobView = ({ view, unit, isDisabled }: IKnobViewProps) => {
+const KnobView = ({
+  view,
+  unit,
+  isDisabled,
+  isSlide = false,
+}: IKnobViewProps) => {
   const { t } = useTranslation();
   const design = useKnobDesign();
   const {
@@ -127,18 +137,22 @@ const KnobView = ({ view, unit, isDisabled }: IKnobViewProps) => {
       className={`knob-readout${isLit ? ' is-lit' : ''}${isDisabled ? ' is-disabled' : ''}`}
     >
       <div
-        className={`knob ${knobClassOf(design)}${isDisabled ? ' knob--disabled' : ''}`}
+        className={`knob ${isSlide ? 'knob--track' : knobClassOf(design)}${isDisabled ? ' knob--disabled' : ''}`}
         // eslint-disable-next-line react/jsx-props-no-spreading -- the dial gesture is one group of handlers, named together
         {...dialProps}
       >
-        <KnobDrawing
-          design={design}
-          progress={clampedProgress}
-          arcStart={arcStart}
-          arcLength={arcLength}
-          showsArc={showsArc}
-          detents={detents}
-        />
+        {isSlide ? (
+          <span className="knob-track" data-track="" aria-hidden="true" />
+        ) : (
+          <KnobDrawing
+            design={design}
+            progress={clampedProgress}
+            arcStart={arcStart}
+            arcLength={arcLength}
+            showsArc={showsArc}
+            detents={detents}
+          />
+        )}
         <input
           ref={inputRef}
           className="knob__input"

@@ -49,9 +49,6 @@ const eq: Partial<Dictionary> = {
   'eq.layouts.update': 'सहेजा हुआ अपडेट करें',
   'eq.layouts.saveNew': 'डिज़ाइन सहेजें…',
   'eq.layouts.error': 'आपके डिज़ाइन अपडेट नहीं हो सके। फिर कोशिश करें।',
-  'eq.sliders': 'EQ स्लाइडर',
-  'eq.sliders.round': 'गोल',
-  'eq.sliders.rect': 'आयताकार',
   'eq.layouts.clearTitle': 'EQ खाली करें?',
   'eq.layouts.clearWarning':
     'हर बैंड का गेन 0 dB करें। मौजूदा बैंड संख्या, फ़्रीक्वेंसी, Q, EQ मोड और प्रीएम्प, और टोन टैब जैसे हैं वैसे ही रहेंगे: टोन रीसेट करें बास, मिड, ट्रेबल और कट को साफ़ करता है।',
@@ -129,7 +126,6 @@ const eq: Partial<Dictionary> = {
   'graph.switch.legend': 'लेजेंड',
   'graph.switch.wave': 'तरंग',
   'graph.switch.grid': 'ग्रिड',
-  'graph.switch.meter': 'लेवल मीटर',
   'graph.frequencyRange': 'फ़्रीक्वेंसी रेंज',
   'graph.frequencyRange.extendedHint':
     'विस्तृत, 10 Hz से 20 kHz: सुनाई देने से एक ऑक्टेव नीचे, जहाँ लो कट और गड़गड़ाहट दिखती है',
@@ -148,7 +144,6 @@ const eq: Partial<Dictionary> = {
   'graph.analyserSlopeLookHint':
     'केवल विश्लेषण वाले रूप और सीन ही ऐसा स्पेक्ट्रम बनाते हैं जिसे झुकाया जा सके',
   'graph.item.grid': 'ग्रिड',
-  'graph.item.meter': 'स्तर मीटर',
   'graph.waveHeight': 'तरंग की ऊँचाई',
   'graph.waveHeightHint': 'तरंग को लगभग सपाट से ग्राफ़ की पूरी ऊँचाई तक खींचें',
   'graph.wavePosition': 'तरंग की स्थिति',
@@ -196,6 +191,12 @@ const eq: Partial<Dictionary> = {
   'graph.backdropVeil': 'पारदर्शिता',
   'graph.backdropVeilHint': 'पैनलों के पार सीन कितना दिखे',
   'graph.sceneTint.brightness': 'चमक',
+  'graph.sceneTint.hand': 'थीम की लिखावट',
+  'graph.sceneTint.handHint':
+    'वे अंक, शीर्षक और आइकन जिन्हें यह थीम अपने ढंग से बनाती है। बंद होने पर FluidEQ के अपने रहते हैं।',
+  'graph.sceneTint.seasonLights': 'मौसमी सजावट',
+  'graph.sceneTint.seasonLightsHint':
+    'यह थीम मौसम के हिसाब से विंडो पर जो टाँगती है',
   'graph.sceneTint.appIcon': 'ऐप आइकन रंगें',
   'graph.sceneTint.appIconHint':
     'टास्कबार बटन और ट्रे आइकन विंडो के रंगों में। बंद होने पर FluidEQ का अपना आइकन रहता है।',
@@ -293,6 +294,9 @@ const eq: Partial<Dictionary> = {
     '{name} सबसे छोटे आकार में भी इस कंप्यूटर के ग्राफ़िक्स के लिए बहुत भारी है।',
   'graph.look.refused.unavailable':
     'इस कंप्यूटर के ग्राफ़िक्स सीन नहीं चला सकते, इसलिए {name} यहाँ नहीं चल सकता। मानक लुक अब भी काम करते हैं: लुक मेनू से एक चुनें।',
+  'graph.look.refused.noGraphics':
+    'इस कंप्यूटर के ग्राफ़िक्स {name} नहीं बना सकते।',
+  'graph.look.refused.standIn': 'इसकी जगह {look} दिखाया जा रहा है।',
   'graph.look.refused.driver': '{name} बनाते समय ग्राफ़िक्स ड्राइवर रुक गया।',
   'graph.look.thisScene': 'यह सीन',
   'graph.look.refused.gone':
@@ -408,6 +412,7 @@ const eq: Partial<Dictionary> = {
   'graph.channel.right': 'दाएँ',
   'graph.legend.live': 'लाइव',
   'graph.legend.peak': 'शिखर',
+  'graph.legend.rms': 'RMS',
   'graph.legend.average': 'औसत',
   'graph.legend.max': 'अधिकतम',
   'graph.legend.before': 'पहले',
@@ -421,6 +426,7 @@ const eq: Partial<Dictionary> = {
   'graph.family.points': 'बिंदु',
   'graph.family.scenes': 'सीन',
   'graph.family.animated': 'एनिमेटेड',
+  'graph.family.illustrated': 'सचित्र',
   'graph.seeThrough': 'पारदर्शिता',
   'graph.seeThroughHint': 'ग्राफ़ के आर-पार पृष्ठ कितना दिखाई दे',
   'graph.scenePanelsHint': 'पृष्ठ के पैनलों के आर-पार सीन कितना दिखाई दे',
@@ -541,6 +547,10 @@ const eq: Partial<Dictionary> = {
   'graph.meter.left': 'L',
   'graph.meter.right': 'R',
   'graph.meter.mono': 'M',
+  'graph.field.aria': 'आवाज़ बाएँ और दाएँ के बीच कहाँ है और कितनी तेज़ है',
+  'graph.channels.aria': 'आपके चारों ओर हर स्पीकर कितना तेज़ है',
+  'graph.channels.song': 'गाना',
+  'graph.channels.output': 'आउटपुट',
   'output.title': 'आउटपुट',
   'output.playing': '{profile} चल रही है',
   'output.device': 'आउटपुट डिवाइस',

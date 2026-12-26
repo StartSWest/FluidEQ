@@ -13,10 +13,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import * as THREE from 'three';
 import cssColourChannels from '../../utils/cssColour';
 import type { ICoverFlowArtColours } from './coverFlowArt';
+import type { ICoverFlowSquare } from './coverFlowTile';
 import { COVER_EDGE, FLOOR_Y } from './coverFlowGeometry';
 import {
   COVER_FRAGMENT,
   COVER_VERTEX,
+  EDGE_FRAGMENT,
   FLOOR_FRAGMENT,
   FLOOR_VERTEX,
   HALO_FRAGMENT,
@@ -27,6 +29,8 @@ import {
 /** The sleeve's corner, as a share of its edge (`.library-cover-art--cover`'s
  * 0.035). */
 const CORNER = 0.035;
+/** After every cover, the nearest of which is drawn at 100. */
+const EDGE_ORDER = 1000;
 
 export interface ICard {
   group: THREE.Group;
@@ -41,6 +45,16 @@ const themeColour = (
   fallback: string,
 ): string =>
   getComputedStyle(host).getPropertyValue(property).trim() || fallback;
+
+/** A theme's panel under the stage says what its squares are made of; no other window does. */
+const squareOn = (host: HTMLElement): ICoverFlowSquare | undefined => {
+  const [from, to, a, b] = ['from', 'to', 'a', 'b'].map((part) =>
+    Number.parseFloat(themeColour(host, `--cover-${part}`, '')),
+  );
+  return [from, to, a, b].every(Number.isFinite)
+    ? { face: { from, to, a, b }, ink: getComputedStyle(host).color }
+    : undefined;
+};
 
 const toColour = (css: string, fallback: string): THREE.Color => {
   const channels = cssColourChannels(css);
@@ -98,6 +112,7 @@ export const createCoverFlowWorld = (host: HTMLElement): ICoverFlowWorld => {
   const artColours: ICoverFlowArtColours = {
     folderTop: themeColour(host, '--cover-flow-folder-top', '#2b3a44'),
     folderBottom: themeColour(host, '--cover-flow-folder-bottom', '#141c22'),
+    square: squareOn(host),
   };
 
   const world = new THREE.Scene();
@@ -138,6 +153,29 @@ export const createCoverFlowWorld = (host: HTMLElement): ICoverFlowWorld => {
   floorMesh.position.y = FLOOR_Y - 0.001;
   floorMesh.renderOrder = -300;
   world.add(floorMesh);
+
+  // With no box round the stage, the light behind and under the row would end
+  // in a hard rectangle at the stage's sides and foot, so the picture goes to
+  // nothing there and the row stands on the page itself. Drawn here, as a
+  // multiplier over what the row left, and not as a mask on the page: a mask
+  // had the compositor draw the whole stage again, twice, on every frame of
+  // a turn.
+  const edge = new THREE.ShaderMaterial({
+    vertexShader: HALO_VERTEX,
+    fragmentShader: EDGE_FRAGMENT,
+    transparent: true,
+    blending: THREE.CustomBlending,
+    blendSrc: THREE.ZeroFactor,
+    blendDst: THREE.SrcAlphaFactor,
+    blendSrcAlpha: THREE.ZeroFactor,
+    blendDstAlpha: THREE.SrcAlphaFactor,
+    depthTest: false,
+    depthWrite: false,
+  });
+  const edgeMesh = new THREE.Mesh(quad, edge);
+  edgeMesh.frustumCulled = false;
+  edgeMesh.renderOrder = EDGE_ORDER;
+  world.add(edgeMesh);
 
   const sleeve = emptySleeve();
   const geometry = new THREE.PlaneGeometry(COVER_EDGE, COVER_EDGE);
@@ -201,6 +239,7 @@ export const createCoverFlowWorld = (host: HTMLElement): ICoverFlowWorld => {
       quad.dispose();
       halo.dispose();
       floor.dispose();
+      edge.dispose();
       sleeve.dispose();
     },
   };

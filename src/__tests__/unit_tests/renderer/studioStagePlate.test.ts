@@ -101,7 +101,7 @@ describe('the plate’s one row', () => {
   it('cuts the words of what the scene hears short with an ellipsis, never at the letter', () => {
     const label = bodyOf(stage, '.studio-stage-demo__label');
     expect(label).toContain('min-width: 0');
-    expect(label).toContain('overflow: hidden');
+    expect(label).toContain('overflow: clip visible');
     expect(label).toContain('text-overflow: ellipsis');
     expect(label).toContain('max-width: 20em');
     // The clip a little past the last letter, taken back from the layout.

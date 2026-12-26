@@ -1,0 +1,91 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+// Where a theme's sheet lies, and the shares of its line: what every file that
+// dresses the window on it begins from (`ThemeSheet.scss`).
+
+// Only while the window's ink has a skin of the sheet's: a dark one alone
+// leaves the light window as it was. And not the compact player, whose zones
+// are its own.
+$sided: ":is([data-sheet-sides~='dark']:not([data-window-ink='dark']), [data-sheet-sides~='light'][data-window-ink='dark'])";
+$sheet: ":root:not([data-window-mode='player'])#{$sided}";
+// THE SHEET'S COLOURS AND THE HAND'S FACES, which the compact player wears as
+// the window does (Ivan, 2026-12-24: "que matcheen con el main"): names that
+// a control reads wherever it stands, and never a zone. What of the player
+// lies on the sheet is said in its own file (`_miniPlayerSheet.scss`). As
+// heavy as `$sheet`, so that in the window nothing else wins by it.
+$sheet-anywhere: ':root[data-theme-sheet]#{$sided}';
+// The faces the window gives each zone are named by its own root, and by all of
+// the marks of a frame where the theme has one: a sheet lies over every one of
+// them, whether there is a frame or not (six themes have none), so its own
+// mark three times and not the frame's. Not while a page fills the screen: the
+// bar that comes over it needs its face.
+$heavy: '#{$sheet}[data-theme-sheet][data-theme-sheet][data-theme-sheet]';
+$over: '#{$heavy}:not([data-app-full]) #root';
+// A ZONE THE SHEET SAYS ANYTHING OF (`lookPackSheetPanels.ts`) gives up the
+// face the window or the frame gave it: what is under it is drawn behind it,
+// the sheet itself or a panel. One it says nothing of keeps its own.
+@function said($zone) {
+  @return "#{$heavy}[data-sheet-said~='#{$zone}']:not([data-app-full]) #root";
+}
+// And one with nothing but the sheet under it.
+@function clear($zone) {
+  @return "#{$heavy}[data-sheet-clear~='#{$zone}']:not([data-app-full]) #root";
+}
+// And one that is a panel.
+@function panel($zone) {
+  @return "#{$heavy}[data-sheet-said~='#{$zone}']:not([data-sheet-clear~='#{$zone}'], [data-app-full]) #root";
+}
+// The same for what is in a page, which is said whole or not at all. Not over
+// a scene behind the EQ column: the bars and the bands there wear the glass
+// their words are read on (`scenePanels.ts`), which is made of the sheet's
+// colours already.
+$over-page: "#{$heavy}[data-sheet-said~='centre']:not([data-app-full], .is-scene-column) #root";
+// The transport bar stands beside the window's root, on the body: the sheet
+// under it is the root's, whose foot it covers.
+$bar: "#{$heavy}[data-sheet-said~='player']:not([data-app-full]) .now-playing-bar:not(.is-floating)";
+$bar-clear: "#{$heavy}[data-sheet-clear~='player']:not([data-app-full]) .now-playing-bar:not(.is-floating)";
+// And the bar of a theme that says nothing of it, whose face is its own.
+$bar-own: "#{$heavy}:not([data-sheet-said~='player'], [data-app-full]) .now-playing-bar:not(.is-floating)";
+$full: '#{$heavy}[data-app-full]';
+
+@function line($share) {
+  @return color-mix(in srgb, var(--sheet-line) #{$share}, transparent);
+}
+
+// The square of a song with no cover, on a panel: a piece of the panel, leaned
+// by the song's name (`coverTile.ts`, which solves the four).
+@mixin covers-of($zone) {
+  @each $part in (from, to, a, b) {
+    --cover-#{$part}: var(
+      --panel-#{$zone}-cover-#{$part},
+      var(--sheet-cover-#{$part})
+    );
+  }
+}
+
+@function cover-end($at) {
+  @return oklab(
+    var(--cover-#{$at}) calc(var(--cover-a) + var(--tile-a))
+      calc(var(--cover-b) + var(--tile-b))
+  );
+}
+
+@mixin cover-square {
+  background: linear-gradient(155deg, #{cover-end(from)}, #{cover-end(to)});
+  color: var(--text-primary);
+}
+
+// Where the theme says nothing of what is under it: a piece of the sheet, with
+// the sheet's own ink, which reads on it whatever lies around.
+@mixin cover-square-own {
+  @each $part in (from, to, a, b) {
+    --cover-#{$part}: var(--sheet-cover-#{$part});
+  }
+
+  @include cover-square;
+  color: var(--sheet-text);
+}

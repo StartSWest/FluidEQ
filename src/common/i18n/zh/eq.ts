@@ -47,9 +47,6 @@ const eq: Partial<Dictionary> = {
   'eq.layouts.update': '更新已保存布局',
   'eq.layouts.saveNew': '保存布局…',
   'eq.layouts.error': '无法更新布局，请重试。',
-  'eq.sliders': 'EQ 滑块',
-  'eq.sliders.round': '圆形',
-  'eq.sliders.rect': '矩形',
   'eq.layouts.clearTitle': '清空 EQ？',
   'eq.layouts.clearWarning':
     '将每个频段的增益设为 0 dB。保留当前的频段数、频率、Q 值、EQ 模式和前级增益，音色标签页也保持不变：「重置音色」会清除低音、中音、高音和切除。',
@@ -125,7 +122,6 @@ const eq: Partial<Dictionary> = {
   'graph.switch.legend': '图例',
   'graph.switch.wave': '波形',
   'graph.switch.grid': '网格',
-  'graph.switch.meter': '电平表',
   'graph.frequencyRange': '频率范围',
   'graph.frequencyRange.extendedHint':
     '扩展，10 Hz 至 20 kHz：比可听范围低一个倍频程，可看到低切和隆隆声',
@@ -142,7 +138,6 @@ const eq: Partial<Dictionary> = {
   'graph.legend.slope': '斜率 {value} dB/倍频程',
   'graph.analyserSlopeLookHint': '只有分析外观和场景会绘制可倾斜的频谱',
   'graph.item.grid': '网格',
-  'graph.item.meter': '电平表',
   'graph.waveHeight': '波形高度',
   'graph.waveHeightHint': '将波形从几乎平坦调整到占满图表高度',
   'graph.wavePosition': '波形位置',
@@ -185,6 +180,11 @@ const eq: Partial<Dictionary> = {
   'graph.backdropVeil': '透明度',
   'graph.backdropVeilHint': '透过面板能看到多少场景',
   'graph.sceneTint.brightness': '亮度',
+  'graph.sceneTint.hand': '主题字体',
+  'graph.sceneTint.handHint':
+    '此主题以自己的方式绘制的数字、标题和图标。关闭时保留 FluidEQ 原来的样式。',
+  'graph.sceneTint.seasonLights': '季节装饰',
+  'graph.sceneTint.seasonLightsHint': '此主题为应景而挂在窗口上的装饰',
   'graph.sceneTint.appIcon': '为应用图标着色',
   'graph.sceneTint.appIconHint':
     '任务栏按钮和通知区域图标使用窗口的颜色。关闭时保留 FluidEQ 原来的图标。',
@@ -276,6 +276,8 @@ const eq: Partial<Dictionary> = {
     '即使在最小尺寸下，{name} 对这台电脑的显卡来说也太重了。',
   'graph.look.refused.unavailable':
     '这台电脑的显卡无法运行场景，所以 {name} 无法在这里播放。标准外观仍然可以使用：请从外观菜单中选择一个。',
+  'graph.look.refused.noGraphics': '这台电脑的显卡无法绘制 {name}。',
+  'graph.look.refused.standIn': '已改为显示{look}。',
   'graph.look.refused.driver': '绘制 {name} 时显卡驱动停止了。',
   'graph.look.thisScene': '此场景',
   'graph.look.refused.gone':
@@ -386,6 +388,7 @@ const eq: Partial<Dictionary> = {
   'graph.channel.right': '右',
   'graph.legend.live': '实时',
   'graph.legend.peak': '峰值',
+  'graph.legend.rms': 'RMS',
   'graph.legend.average': '平均',
   'graph.legend.max': '最大',
   'graph.legend.before': '处理前',
@@ -399,6 +402,7 @@ const eq: Partial<Dictionary> = {
   'graph.family.points': '点',
   'graph.family.scenes': '场景',
   'graph.family.animated': '动画',
+  'graph.family.illustrated': '插画',
   'graph.seeThrough': '透明度',
   'graph.seeThroughHint': '页面透过图表显示的程度',
   'graph.scenePanelsHint': '场景透过页面面板显示的程度',
@@ -517,6 +521,10 @@ const eq: Partial<Dictionary> = {
   'graph.meter.left': '左',
   'graph.meter.right': '右',
   'graph.meter.mono': '单',
+  'graph.field.aria': '声音位于左右之间的哪个位置，以及有多响',
+  'graph.channels.aria': '你周围每个扬声器有多响',
+  'graph.channels.song': '歌曲',
+  'graph.channels.output': '输出',
   'output.title': '输出',
   'output.playing': '正在使用 {profile}',
   'output.device': '输出设备',

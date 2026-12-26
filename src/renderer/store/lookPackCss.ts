@@ -11,14 +11,19 @@ import {
   type IFitting,
   type IPlate,
   type IRackRecipe,
-  type IRadialLayer,
   type ISurface,
   type IThemeRecipe,
   type TSkinLayer,
-  type TSurfaceLayer,
 } from '../../common/lookPack';
 import { HEX_COLOUR, lookColourCss } from '../../common/lookPackColour';
-import { luminance, parseCssColour, toGamma, toLinear } from '../utils/oklab';
+import type { TStageSide } from '../../common/lookPackStage';
+import {
+  luminance,
+  parseCssColour,
+  rgbToLab,
+  toGamma,
+  toLinear,
+} from '../utils/oklab';
 import {
   PLATE_VARS,
   STAGE_VARS,
@@ -34,6 +39,16 @@ import {
   lightnessAt,
   strengthAfter,
 } from './themeSurfaceGive';
+import { rgbOf } from '../utils/themeInk';
+import { DARK_END_SHADE } from '../utils/themeShade';
+import { drawnLayers, px, radialCss, url } from './surfaceLayerCss';
+import {
+  fillsWindow,
+  groundLayers,
+  sectionsCss,
+  throughCss,
+} from './themeGroundCss';
+import themeWordsCss from './themeWordsCss';
 
 /**
  * A rack skin's CSS, written by the app from a pack's checked recipe
@@ -48,11 +63,6 @@ import {
  * plate never turns the window's ink round, so a material of its own colour
  * comes as two plates.
  */
-
-const px = (value: number) => `${Math.round(value * 100) / 100}px`;
-
-/** A picture is quoted as the app writes it: its own address for data the parser let through. */
-const url = (data: string) => `url("${data}")`;
 
 const layerCss = (
   layer: TSkinLayer,
@@ -80,14 +90,6 @@ const layerCss = (
     over: 'transparent',
   });
   return `linear-gradient(${wash}, ${wash})`;
-};
-
-const stopsCss = (stops: [Parameters<typeof lookColourCss>[0], number][]) =>
-  stops.map(([colour, at]) => `${lookColourCss(colour)} ${at}%`).join(', ');
-
-const radialCss = ({ radial }: IRadialLayer): string => {
-  const [x, y] = radial.at;
-  return `radial-gradient(circle at ${x}% ${y}%, ${stopsCss(radial.stops)})`;
 };
 
 const plateCss = (
@@ -151,7 +153,15 @@ const lightGroundOf = (base: IPlate['base']): number | undefined => {
   return 'from' in base && base.max < 1 ? base.max ** 3 : undefined;
 };
 
-const inkCeilingCss = (plate: IPlate, prefix: IPlateVars['prefix']): string => {
+const inkCeilingCss = (
+  plate: IPlate,
+  prefix: IPlateVars['prefix'],
+  window: TStageSide,
+): string => {
+  // Whose plate is light, in whichever window (`stageSides.ts`).
+  if ((plate.stage?.side ?? window) !== 'light') {
+    return '';
+  }
   const ground = lightGroundOf(plate.base);
   if (ground === undefined) {
     return '';
@@ -185,6 +195,12 @@ const inkCeilingCss = (plate: IPlate, prefix: IPlateVars['prefix']): string => {
  * not read for it, so it holds whatever they are; on a pale texture the
  * accent's words are a little deeper than they had to be, and read.
  *
+ * A surface that says which colour in it is the hardest (`hardest`,
+ * `lookPackWords.ts`) is taken at its word in place of black, in the window
+ * its theme is made for: a pale oak standing whole is no black, and the
+ * ceiling of black at full strength is black words. In the other window the
+ * hardest colour is another one, which nobody measured.
+ *
  * The light ground is the panes' at the Brightness's light end, measured in
  * the window: rgb 236, a luminance of 0.84. At 0.9 the ceiling came out a
  * step too light and the list of stages still stood 3.7:1.
@@ -192,8 +208,13 @@ const inkCeilingCss = (plate: IPlate, prefix: IPlateVars['prefix']): string => {
 const LIGHT_WINDOW_GROUND = 0.84;
 const SURFACE_INK_CONTRAST = 4.5;
 
-const surfaceInkCeiling = (strength: number): number => {
-  const ground = toLinear(toGamma(LIGHT_WINDOW_GROUND) * (1 - strength));
+const BLACK = '#000000';
+
+const surfaceInkCeiling = (strength: number, hardest = BLACK): number => {
+  const light = toGamma(LIGHT_WINDOW_GROUND) * (1 - strength);
+  const ground = luminance(
+    rgbOf(hardest).map((channel) => toLinear(light + channel * strength)),
+  );
   const ink = (ground + 0.05) / SURFACE_INK_CONTRAST - 0.05;
   return Math.min(LIGHT_WINDOW_INK_CEILING, Math.cbrt(Math.max(0, ink)));
 };
@@ -241,24 +262,6 @@ const fittingCss = (
   return `${url(data)} ${x} ${y} / ${px(fitting.width)} ${height} no-repeat`;
 };
 
-export const surfaceLayerCss = (
-  layer: TSurfaceLayer,
-  pictures: Record<string, string>,
-): string | undefined => {
-  if ('picture' in layer) {
-    const data = pictures[layer.picture];
-    if (data === undefined) {
-      return undefined;
-    }
-    const [x, y] = layer.at ?? [0, 0];
-    return `${url(data)} ${x}% ${y}% / ${px(layer.width)} ${px(layer.height)} ${layer.repeat ?? 'repeat'}`;
-  }
-  if ('gradient' in layer) {
-    return `linear-gradient(${layer.gradient.angle}deg, ${stopsCss(layer.gradient.stops)})`;
-  }
-  return radialCss(layer);
-};
-
 const fixedVeil = (strength: number) =>
   `${Math.round((1 - strength) * 1000) / 10}%`;
 
@@ -280,10 +283,7 @@ export const surfaceLines = <TName extends string>(
     if (!surface) {
       return [];
     }
-    const drawn = surface.layers.flatMap((layer) => {
-      const css = surfaceLayerCss(layer, pictures);
-      return css === undefined ? [] : [{ css, blend: layer.blend ?? 'normal' }];
-    });
+    const drawn = drawnLayers(surface, pictures);
     if (drawn.length === 0) {
       return [];
     }
@@ -293,6 +293,21 @@ export const surfaceLines = <TName extends string>(
       `--${prefix}-${name}-blend: ${drawn.map(({ blend }) => blend).join(', ')};`,
     ];
   });
+
+/** The most colour a pane takes: past it the pane is a poster. */
+const MAX_PAPER_CHROMA = 0.034;
+
+/** A theme's paper (`IThemeRecipe.paper`) as the hue and the colour `ThemeSurfaceInk.scss` gives the window's surfaces. */
+const paperCss = (paper: string | undefined): string => {
+  const parsed = paper === undefined ? undefined : parseCssColour(paper);
+  if (!parsed) {
+    return '';
+  }
+  const { a, b } = rgbToLab(parsed.rgb);
+  const chroma = Math.min(Math.hypot(a, b), MAX_PAPER_CHROMA);
+  const hue = ((Math.atan2(b, a) * 180) / Math.PI + 360) % 360;
+  return ` --theme-paper-chroma: ${Math.round(chroma * 10000) / 10000}; --theme-paper-hue: ${Math.round(hue * 10) / 10};`;
+};
 
 /**
  * A window theme's surfaces, as the variables the window's own surfaces
@@ -306,7 +321,7 @@ export const surfaceLines = <TName extends string>(
  */
 export const windowSurfacesCss = (
   theme: Pick<IThemeRecipe, 'surfaces' | 'amp' | 'sides'> &
-    Partial<Pick<IThemeRecipe, 'shade'>>,
+    Partial<Pick<IThemeRecipe, 'shade' | 'paper' | 'words' | 'tint'>>,
   pictures: Record<string, string>,
 ): string => {
   const own = theme.shade === undefined ? undefined : lightnessAt(theme.shade);
@@ -345,27 +360,49 @@ export const windowSurfacesCss = (
     ...sides,
     ...(sides.length > 0 ? edges : []),
   ];
-  if (lines.length === 0) {
-    return '';
+  const ground = theme.surfaces?.ground;
+  if (fillsWindow(ground)) {
+    lines.push(
+      `--theme-ground-layers: ${groundLayers(ground, pictures)
+        .map(({ css }) => css)
+        .join(', ')};`,
+    );
   }
-  // The strongest of the surfaces the window's words stand on, where it is
-  // drawn at all (a surface whose pictures are missing writes nothing).
-  const strongest = Math.max(
-    0,
-    ...(window.length > 0
-      ? SURFACE_NAMES.map((name) => theme.surfaces?.[name]?.strength ?? 0)
-      : []),
-    ...(sides.length > 0
-      ? SIDE_NAMES.map((name) => theme.sides?.[name]?.strength ?? 0)
-      : []),
-  );
+  const through = throughCss(theme, pictures, veilOf);
+  const sections = sectionsCss(theme.surfaces?.cards);
+  const paper = paperCss(theme.paper);
+  const words = themeWordsCss(theme);
+  if (lines.length === 0 && !through) {
+    // Words alone still go back to the window's as its Brightness is moved.
+    const alone = `${own !== undefined && words.length > 0 ? ` ${giveCss(own)}` : ''}${paper}`;
+    return [
+      ...(alone ? [`:root[data-theme-surfaces] {${alone} }`] : []),
+      ...words,
+    ].join('\n');
+  }
+  // The surfaces the window's words stand on, where they are drawn at all (one
+  // whose pictures are missing writes nothing).
+  const under = [
+    ...(window.length > 0 ? Object.values(theme.surfaces ?? {}) : []),
+    ...(sides.length > 0 ? Object.values(theme.sides ?? {}) : []),
+  ];
+  const isMadeLight = theme.shade !== undefined && theme.shade > DARK_END_SHADE;
   // On a light window a theme made for a dark one keeps only what is left
   // of its strength where it has given least.
-  const lightStrength =
-    own === undefined
-      ? strongest
-      : strengthAfter(strongest, leastLightGive(own));
-  const ceiling = Math.round(surfaceInkCeiling(lightStrength) * 1000) / 1000;
+  const ceiling =
+    Math.round(
+      Math.min(
+        LIGHT_WINDOW_INK_CEILING,
+        ...under.map(({ strength, hardest }) =>
+          surfaceInkCeiling(
+            own === undefined
+              ? strength
+              : strengthAfter(strength, leastLightGive(own)),
+            isMadeLight ? hardest : undefined,
+          ),
+        ),
+      ) * 1000,
+    ) / 1000;
   const cards = theme.surfaces?.cards;
   const give =
     own === undefined
@@ -377,12 +414,15 @@ export const windowSurfacesCss = (
             : []),
         ];
   return [
-    `:root[data-theme-surfaces] { ${[...give, ...lines].join(' ')} }`,
+    `:root[data-theme-surfaces] { ${[...give, ...lines].join(' ')}${paper} }`,
     ...(ceiling < LIGHT_WINDOW_INK_CEILING
       ? [
           `:root[data-theme-surfaces][data-window-ink='dark'] { --theme-ink-ceiling: ${ceiling}; }`,
         ]
       : []),
+    ...(through ? [through] : []),
+    ...(sections ? [sections] : []),
+    ...words,
   ].join('\n');
 };
 
@@ -392,8 +432,8 @@ export const rackSkinCss = (
   pictures: Record<string, string>,
 ): string => {
   const rules = [
-    `:root[data-rack-skin] { ${plateCss(recipe.dark, pictures, STAGE_VARS)} }`,
-    `:root[data-rack-skin][data-window-ink='dark'] { ${plateCss(recipe.light, pictures, STAGE_VARS, recipe.dark)}${inkCeilingCss(recipe.light, 'rack')} }`,
+    `:root[data-rack-skin] { ${plateCss(recipe.dark, pictures, STAGE_VARS)}${inkCeilingCss(recipe.dark, 'rack', 'dark')} }`,
+    `:root[data-rack-skin][data-window-ink='dark'] { ${plateCss(recipe.light, pictures, STAGE_VARS, recipe.dark)}${inkCeilingCss(recipe.light, 'rack', 'light')} }`,
   ];
   const shape = stageShapeCss(recipe);
   if (shape.length > 0) {
@@ -434,7 +474,7 @@ export const themePlateCss = (
 ): string => {
   const rules = [
     `:root[data-theme-plate] { ${plateCss(recipe.dark, pictures, PLATE_VARS)}${seamRoomCss(recipe.dark)} }`,
-    `:root[data-theme-plate][data-window-ink='dark'] { ${plateCss(recipe.light, pictures, PLATE_VARS, recipe.dark)}${inkCeilingCss(recipe.light, 'plate')}${seamRoomCss(recipe.light, recipe.dark)} }`,
+    `:root[data-theme-plate][data-window-ink='dark'] { ${plateCss(recipe.light, pictures, PLATE_VARS, recipe.dark)}${inkCeilingCss(recipe.light, 'plate', 'light')}${seamRoomCss(recipe.light, recipe.dark)} }`,
   ];
   const shape: string[] = [];
   const bezel = recipe.stage?.bezelWidth;

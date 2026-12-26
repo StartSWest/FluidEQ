@@ -131,6 +131,7 @@ export const drawEqLines = ({
   }
 
   return {
+    bands: hasEq && !nativeEqGraphic ? bandLines : {},
     applied,
     curve: getCombinedLineData(0, isTwoEared ? earLines('left') : eqLines),
     rightEar: isTwoEared

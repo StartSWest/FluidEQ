@@ -1,5 +1,6 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
+import SLIDE_BODIES from 'renderer/components/featureTour/slideBodies';
 import { featureTourFor } from 'renderer/components/featureTour/slides';
 
 const idsOf = (version: string, release?: string) =>
@@ -252,5 +253,37 @@ describe("What's new, slide by slide", () => {
     );
     // 1.7's own tour is unchanged: the Room is still in it, as new.
     expect(idsOf('1.7.4', '1.7')).toContain('room');
+  });
+});
+
+describe("What's new's drawings", () => {
+  // The list names a slide and its drawing is found by that name, apart from
+  // the list so the window does not load every drawing at launch. A slide
+  // with none would take the panel down on the press that reaches it.
+  const versions = [
+    '1.6.0',
+    '1.7.0',
+    '2.0.0',
+    '2.1.0',
+    '2.2.0',
+    '2.3.0',
+    '2.4.0',
+    '2.5.0',
+    '2.6.0',
+    '3.0.0',
+    '3.1.0',
+    '9.9.0',
+  ];
+  const listed = new Set(
+    versions.flatMap((version) => featureTourFor(version).map(({ id }) => id)),
+  );
+
+  it('has one for every slide of every release, and none left over', () => {
+    expect([...listed].filter((id) => !SLIDE_BODIES[id])).toEqual([]);
+    expect(Object.keys(SLIDE_BODIES).filter((id) => !listed.has(id))).toEqual(
+      [],
+    );
+    // The control: the releases' slides are really being read.
+    expect(listed.size).toBeGreaterThan(60);
   });
 });

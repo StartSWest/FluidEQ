@@ -82,6 +82,8 @@ const CONTAINERS = new Set([
   'gallery-card__title',
   'gallery-card__foot',
   'gallery-row__text',
+  // The name's line, where an approved scene's suggestion sits (2026-12-20).
+  'review-row__name-line',
 ]);
 
 /**
@@ -92,7 +94,7 @@ const CONTAINERS = new Set([
 const partsOf = (element: Element): unknown[] =>
   [...element.children].flatMap((child) => {
     const part = [...child.classList].find((name) =>
-      /^gallery-(card|row)__/.test(name),
+      /^(gallery-(card|row)|review-row)__/.test(name),
     );
     if (!part) {
       return [];

@@ -34,6 +34,7 @@ export const normalizationChanged = (
   Math.abs(previous.truePeakDbtp - next.truePeakDbtp) >= 0.01 ||
   Math.abs(previous.integratedLufs - next.integratedLufs) >= 0.01 ||
   previous.maxShortTermLufs !== next.maxShortTermLufs ||
+  previous.foldTrimDb !== next.foldTrimDb ||
   previous.edges?.leadInMs !== next.edges?.leadInMs ||
   previous.edges?.endMs !== next.edges?.endMs;
 

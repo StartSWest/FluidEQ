@@ -50,9 +50,6 @@ const eq: Partial<Dictionary> = {
   'eq.layouts.saveNew': 'レイアウトを保存…',
   'eq.layouts.error':
     'レイアウトを更新できませんでした。もう一度お試しください。',
-  'eq.sliders': 'EQ スライダー',
-  'eq.sliders.round': '丸型',
-  'eq.sliders.rect': '角型',
   'eq.layouts.clearTitle': 'EQをクリアしますか？',
   'eq.layouts.clearWarning':
     '各バンドのゲインを0 dBにします。現在のバンド数、周波数、Q、EQモード、プリアンプ、そしてトーンタブはそのままです。低音・中音・高音とカットは「トーンをリセット」で戻せます。',
@@ -131,7 +128,6 @@ const eq: Partial<Dictionary> = {
   'graph.switch.legend': '凡例',
   'graph.switch.wave': '波形',
   'graph.switch.grid': 'グリッド',
-  'graph.switch.meter': 'レベルメーター',
   'graph.frequencyRange': '周波数範囲',
   'graph.frequencyRange.extendedHint':
     '拡張、10 Hz〜20 kHz：可聴域より1オクターブ下まで。ローカットと低域ノイズが見えます',
@@ -149,7 +145,6 @@ const eq: Partial<Dictionary> = {
   'graph.analyserSlopeLookHint':
     '傾けられるスペクトルを描くのは解析の表示とシーンだけです',
   'graph.item.grid': 'グリッド',
-  'graph.item.meter': 'レベルメーター',
   'graph.waveHeight': '波形の高さ',
   'graph.waveHeightHint':
     '波形をほぼ平らな状態からグラフ全体の高さまで調整します',
@@ -197,6 +192,12 @@ const eq: Partial<Dictionary> = {
   'graph.backdropVeil': '透明度',
   'graph.backdropVeilHint': 'パネル越しにシーンがどれだけ見えるか',
   'graph.sceneTint.brightness': '明るさ',
+  'graph.sceneTint.hand': 'テーマの文字',
+  'graph.sceneTint.handHint':
+    'このテーマが独自に描く数字、見出し、アイコン。オフにすると FluidEQ 本来のものになります。',
+  'graph.sceneTint.seasonLights': '季節の飾り',
+  'graph.sceneTint.seasonLightsHint':
+    'このテーマが季節に合わせてウィンドウに飾るもの',
   'graph.sceneTint.appIcon': 'アプリアイコンを着色',
   'graph.sceneTint.appIconHint':
     'タスクバーのボタンと通知領域のアイコンをウィンドウの色にします。オフにすると FluidEQ 本来のアイコンのままです。',
@@ -294,6 +295,9 @@ const eq: Partial<Dictionary> = {
     '{name} は、最小サイズでもこのコンピューターのグラフィックスには重すぎます。',
   'graph.look.refused.unavailable':
     'このコンピューターのグラフィックスではシーンを実行できないため、{name} はここで再生できません。標準のルックは引き続き使えます：ルックメニューから選んでください。',
+  'graph.look.refused.noGraphics':
+    'このコンピューターのグラフィックスでは {name} を描画できません。',
+  'graph.look.refused.standIn': '代わりに{look}を表示しています。',
   'graph.look.refused.driver':
     '{name} の描画中にグラフィックスドライバーが停止しました。',
   'graph.look.thisScene': 'このシーン',
@@ -413,6 +417,7 @@ const eq: Partial<Dictionary> = {
   'graph.channel.right': 'R',
   'graph.legend.live': 'ライブ',
   'graph.legend.peak': 'ピーク',
+  'graph.legend.rms': 'RMS',
   'graph.legend.average': '平均',
   'graph.legend.max': '最大',
   'graph.legend.before': 'ビフォー',
@@ -426,6 +431,7 @@ const eq: Partial<Dictionary> = {
   'graph.family.points': 'ドット',
   'graph.family.scenes': 'シーン',
   'graph.family.animated': 'アニメーション',
+  'graph.family.illustrated': 'イラスト',
   'graph.seeThrough': '透明度',
   'graph.seeThroughHint': 'グラフ越しにページが見える度合い',
   'graph.scenePanelsHint': 'ページのパネル越しにシーンが見える度合い',
@@ -544,6 +550,10 @@ const eq: Partial<Dictionary> = {
   'graph.meter.left': 'L',
   'graph.meter.right': 'R',
   'graph.meter.mono': 'M',
+  'graph.field.aria': '音が左右のどこにあり、どのくらいの大きさか',
+  'graph.channels.aria': 'まわりの各スピーカーの大きさ',
+  'graph.channels.song': '曲',
+  'graph.channels.output': '出力',
   'output.title': '出力',
   'output.playing': '{profile} を再生中',
   'output.device': '出力デバイス',

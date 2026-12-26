@@ -39,6 +39,10 @@ const termsNotice = {
     'La Boutique vend des looks pour FluidEQ, comme des habillages DSP et des thèmes de fenêtre, contre des crédits. Un look ne change jamais ce que vous entendez, et tout ce que FluidEQ avait avant reste gratuit. Chaque look peut aussi rejoindre Plus à une date indiquée dessus, et les looks d’un thème de fenêtre le rejoignent avec lui. Un look peut être obtenu avant son jour de sortie et arrive ce jour-là ; s’il est retiré avant, les crédits sont rendus.',
   'termsNotice.change.19':
     'Régler avec l’IA figure parmi ce qui quitte votre ordinateur : l’assistant IA auquel vous vous connectez reçoit des nombres sur votre musique et les noms de ce que vous lui demandez de régler, jamais le son.',
+  'termsNotice.change.20':
+    'Le service de FluidEQ conserve désormais avec votre compte les looks que vous portez, quand et combien de fois vous les mettez, et l’endroit de l’application où vous avez commencé chaque achat ou essai gratuit ; seul le créateur de FluidEQ le voit. La Boutique compte aussi, sous forme de totaux quotidiens anonymes, combien de fois chaque look et chaque scène est ouvert, vu en aperçu ou mené à Acheter ou à Passer à Plus. Ce que vous écoutez, ce que vous cherchez et combien de temps vous utilisez FluidEQ ne sont jamais conservés.',
+  'termsNotice.change.21':
+    'Vous pouvez maintenant aimer les looks de la Boutique. Votre J’aime est conservé avec votre compte jusqu’à ce que vous le retiriez ; toute personne connectée voit combien de J’aime a un look, jamais qui les a donnés.',
 } as const;
 
 export default termsNotice;

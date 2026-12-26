@@ -135,6 +135,16 @@ placement or taste. Therefore:
   and neither the build nor the suite said so. Write one `:has()` per page,
   side by side, and read the computed style on every page the selector
   names.
+- **What comes after a `:has()` names what it dresses.** `.box:has(.a) > .price`,
+  never `> :not(.b)` or `> *`. Chromium keeps one list for the whole document
+  of what any `:has()` can dress, and a subject with no class, tag, id or
+  attribute puts "everything" on it: from then on, whatever enters or leaves a
+  box any `:has()` looks into has everything under it dressed again. Two small
+  rules, for a look's price and an output's name being typed, had the way back
+  to the EQ page dress nearly the whole window eight times instead of four, and
+  a DSP dial's drag lay out twice as much (measured 2026-12-23).
+  `pnpm typecheck:styles` refuses such a rule and names it
+  (`.erb/scripts/hasSubjects.ts`).
 - **Cap a size; never replace it.** A rule that set the Equaliser picture's
   `height` to fit its pane also overrode the heights the smaller windows
   give it; `max-height` caps it and leaves those standing. A container unit
@@ -144,3 +154,31 @@ placement or taste. Therefore:
   order the sheets load in, next to the sheets whose rules it answers: one
   reached only through a page arrives last and wins every tie it should
   lose, and `stylesheetCascade.test.ts` fails for a sheet not listed.
+- **A shortcut is said in one table, `renderer/keys/keyTable.ts`.** A new key,
+  a changed one or one taken away changes its row there in the same commit, in
+  every language, and whatever names a key beside a control reads it from that
+  table. The keys were answered in almost sixty files and most said nowhere
+  on screen, so writing the list meant reading them all, and one of the keys it
+  was asked to hold (Delete on a band) turned out to do nothing.
+  `keyTable.test.ts` fails for a letter answered and not listed, for one
+  listed and not answered, and for a file that starts reading Ctrl.
+- **A dialog says its size through `dialog.size`, never in pixels of its
+  own.** The mixin keeps the size in rem (`in-type`, `_dialog.scss`); the
+  small frame and the notices ask the same function. On a screen the app is
+  drawn smaller for, words keep their size and a box sized in pixels does
+  not: the frame's rail is in rem, so the whole of the loss came out of the
+  body, and Buy a look's packs stood cut off at the right with a scrollbar
+  under them, Reset all settings on nine lines (Ivan, 2026-12-20: "make sure
+  all those type of modals are also wider"). A screen with room is drawn
+  exactly as before, so check a dialog at both: a 2K screen, and a
+  1440-wide one.
+- **A window that shows over fullscreen apps is a panel on a Mac**
+  (`type: 'panel'`, and `skipTransformProcessType` on the call that puts it
+  over them). Asked of an ordinary window, macOS grants it by making the
+  whole app one that has no Dock icon, and it stays that way: after the
+  first game's card FluidEQ was in the menu bar alone and Tint app icon had
+  no icon to tint (`gameToast.ts`; measured with `lsappinfo`, Foreground to
+  UIElement). A panel also takes the keys without bringing the app forward,
+  which is what a menu opened from the menu bar needs (`trayMenu.ts`): an
+  ordinary window shown and focused changes Space to wherever the app's
+  window is.

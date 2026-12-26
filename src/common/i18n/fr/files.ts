@@ -85,6 +85,8 @@ const files = {
   // My curves out through Save As (main/ipc/curveExport.ts).
   'files.title.exportCurves': 'Exporter Mes courbes',
   'files.type.curveList': 'Liste de courbes FluidEQ',
+  'files.title.openRoom': 'Ouvrir une salle enregistrée',
+  'files.type.room': 'Salles enregistrées',
   'files.title.exportCurveFolder': 'Choisissez un dossier pour les courbes',
 } as const;
 

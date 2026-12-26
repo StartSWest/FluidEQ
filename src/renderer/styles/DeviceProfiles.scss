@@ -152,7 +152,7 @@ it under the terms of the GNU General Public License version 3 or later.
 .output-profile-select__name {
   display: block;
   min-width: 0;
-  overflow: hidden;
+  overflow: clip visible;
   text-overflow: ellipsis;
   white-space: nowrap;
 }

@@ -75,6 +75,10 @@ const clips = (overflow: string) => overflow !== 'visible' && overflow !== '';
  * An ancestor is read once per measurement however many controls stand in it:
  * a figure's dozen controls share nearly all of theirs, and each was asked for
  * its style and its box again for every one of them.
+ *
+ * One drawn as `display: contents` has no box and clips nothing, whatever its
+ * `overflow` says: its rectangle is empty, and cut to it every control in the
+ * Maker's lyrics dialog was lost with its circle.
  */
 const shownIn = (drawing: HTMLElement) => {
   const known = new Map<Element, IRect>();
@@ -88,9 +92,11 @@ const shownIn = (drawing: HTMLElement) => {
     }
     const outer = clipOf(holder.parentElement);
     const style = getComputedStyle(holder);
-    const clip = [style.overflow, style.overflowX, style.overflowY].some(clips)
-      ? cutTo(holder.getBoundingClientRect(), outer)
-      : outer;
+    const clip =
+      style.display !== 'contents' &&
+      [style.overflow, style.overflowX, style.overflowY].some(clips)
+        ? cutTo(holder.getBoundingClientRect(), outer)
+        : outer;
     known.set(holder, clip);
     return clip;
   };

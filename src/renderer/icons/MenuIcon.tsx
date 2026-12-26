@@ -61,6 +61,9 @@ const PATHS: Record<string, string> = {
     'M17.44 4.44L15.29 6.59l2.12 2.12 2.15-2.15A4.5 4.5 0 0 1 13.66 12.61L7.13 19.13A1.6 1.6 0 0 1 4.87 16.87L11.4 10.35A4.5 4.5 0 0 1 17.44 4.44z',
   // A chip with its pins: what the computer is spending on the app.
   chip: 'M8 7h8a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zM10 4v3M14 4v3M10 17v3M14 17v3M4 10h3M4 14h3M17 10h3M17 14h3',
+  // A keyboard, its keys as dots over the space bar: the list of keys.
+  keyboard:
+    'M4.9 6h14.2a2.4 2.4 0 0 1 2.4 2.4v7.2a2.4 2.4 0 0 1-2.4 2.4H4.9a2.4 2.4 0 0 1-2.4-2.4V8.4A2.4 2.4 0 0 1 4.9 6zM6 9.6h.01M9 9.6h.01M12 9.6h.01M15 9.6h.01M18 9.6h.01M6 12h.01M9 12h.01M12 12h.01M15 12h.01M18 12h.01M8.5 14.8h7',
   // An open book: the user guide. The Help menu drew the circled i on five of
   // its six rows, which left nothing to recognise any of them by.
   guide:
@@ -69,9 +72,6 @@ const PATHS: Record<string, string> = {
   notes: 'M6 3.5h8l4 4V20H6V3.5zM14 3.5v4h4M9 11.5h6M9 15h6M9 8h2.5',
   // A wrapped present: what is new in this version.
   gift: 'M4.5 9.5h15V13h-15zM6 13h12v7H6zM12 9.5V20M12 9.5C11 7 7.5 6 7.5 8c0 1.5 3 1.5 4.5 1.5zM12 9.5c1-2.5 4.5-3.5 4.5-1.5 0 1.5-3 1.5-4.5 1.5z',
-  // The Store, where Scenes stood: a shopping bag.
-  store:
-    'M4.5 8h15l-1.1 11a2 2 0 0 1-2 1.8H7.6a2 2 0 0 1-2-1.8zM8.8 8V6.6a3.2 3.2 0 0 1 6.4 0V8',
   // A flag on its pole: raise a problem with us.
   flag: 'M6 20.5V4M6 4.5h10.5l-2.2 3.75L16.5 12H6',
   // Speaker with one wave: an impulse response is still just sound.
@@ -94,6 +94,11 @@ const PATHS: Record<string, string> = {
   // the single glyph everybody already reads as "in or out", which is what a
   // band being switched off means here.
   power: 'M12 4v7M17.2 7.3a7 7 0 1 1-10.4 0',
+  // The listener and the speakers round them: all of them, and the front two.
+  surround:
+    'M12 9.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6zM4 4h3.4v3.4H4zM16.6 4H20v3.4h-3.4zM4 16.6h3.4V20H4zM16.6 16.6H20V20h-3.4z',
+  frontPair:
+    'M12 11.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6zM4 5h3.4v3.4H4zM16.6 5H20v3.4h-3.4z',
   // Plus in a circle.
   plus: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8.5v7M8.5 12h7',
   // Four rails of different heights: a band layout in miniature.
@@ -253,6 +258,8 @@ const PATHS: Record<string, string> = {
   alert: 'M12 4.5l8.5 15h-17L12 4.5zM12 10v4.5M12 17h0',
   // A frame with a hill and a sun: a picture.
   image: 'M4 5h16v14H4zM4 16l4.5-4.5 3.5 3.5 2.5-2.5L20 17.5M15.5 8.5h0',
+  // A lit bulb: an idea offered, never a problem to fix.
+  idea: 'M9.5 17.5h5M10.5 20.5h3M12 3.5a5.75 5.75 0 0 0-3.4 10.4c.6.45.9 1.05.9 1.75v.35h5v-.35c0-.7.3-1.3.9-1.75A5.75 5.75 0 0 0 12 3.5z',
   // A tick: done, agreed.
   check: 'M5 12.5l4.5 4.5L19 7.5',
   // A padlock: held until something is done.

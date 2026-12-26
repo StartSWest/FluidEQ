@@ -5,7 +5,7 @@ import {
   type ILiveFrame,
 } from '../graph/liveFrameReader';
 import { FFT_SIZE, createFrequencyAxis } from '../graph/liveSpectrumFrames';
-import { createAxisCells } from '../utils/autoBalanceCapture';
+import { createAxisCells } from '../utils/axisCells';
 
 /** The Publish dialog's Demo: a short instrumental loop that ships with the
  * app (`studioDemoMusic.ts` in main says what it is and how its join was

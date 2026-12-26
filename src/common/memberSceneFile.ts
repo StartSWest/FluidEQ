@@ -1,5 +1,10 @@
 import { readMemberScene, sanitizeDisplayText } from './memberScenes';
 import { MAX_PACK_BYTES, type IScenePack } from './scenePacks';
+import {
+  hasSceneParts,
+  inlineSceneParts,
+  type TScenePartsOf,
+} from './sceneParts';
 
 /**
  * A member's scene as it travels between members: a signed envelope, the
@@ -37,14 +42,24 @@ export interface IMemberScenePayload {
   author: IMemberSceneAuthor;
   exportedAt: string;
   pack: IScenePack;
+  /**
+   * Its heavy parts came from their own files (`sceneParts.ts`): it is kept
+   * as signed, since written out whole it can pass what a scene may be.
+   */
+  inParts?: true;
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
-/** Never throws: the bytes were signed, which is not the same as vetted. */
+/**
+ * Never throws: the bytes were signed, which is not the same as vetted.
+ * `partsOf` reads the parts a pack names by reference (`sceneParts.ts`);
+ * without it, or with one of them missing, such a pack is not opened.
+ */
 export const parseMemberScenePayload = (
   json: string,
+  partsOf?: TScenePartsOf,
 ): IMemberScenePayload | null => {
   if (json.length > MAX_MEMBER_SCENE_FILE_BYTES) {
     return null;
@@ -77,17 +92,26 @@ export const parseMemberScenePayload = (
   ) {
     return null;
   }
-  const pack = readMemberScene(raw.pack);
+  const authorId = author.id.toLowerCase();
+  const inParts = hasSceneParts(raw.pack);
+  const packRaw = hasSceneParts(raw.pack)
+    ? partsOf &&
+      inlineSceneParts(raw.pack, (sceneId, version) =>
+        partsOf({ authorId, sceneId, version }),
+      )
+    : raw.pack;
+  const pack = packRaw ? readMemberScene(packRaw) : undefined;
   if (!pack) {
     return null;
   }
   return {
     author: {
-      id: author.id.toLowerCase(),
+      id: authorId,
       name: name ? name.slice(0, MAX_AUTHOR_NAME) : null,
     },
     exportedAt: raw.exportedAt,
     pack,
+    ...(inParts ? { inParts } : {}),
   };
 };
 

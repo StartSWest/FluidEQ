@@ -35,6 +35,7 @@ export interface ICheckoutConfirming {
 
 export interface ICheckoutConfirmingDeps {
   accountId: () => string | undefined;
+  /** The account has Plus of its own: not the free week, which a checkout replaces. */
   subscribed: () => boolean;
   /** Listen for the server's word: its push, and every event's read. */
   expectChange: () => void;

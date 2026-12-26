@@ -10,7 +10,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * what the row holds on every render, and given back — the WebGL context
  * with it — when the view goes, when the window is hidden, and when the
  * graphics card takes the context away. A hidden window builds it again
- * when it is shown; a lost context, when the browser offers it back.
+ * when it is shown; a lost context, when the browser offers it back; and a
+ * theme put on or taken off, since its colours are painted into the covers.
  *
  * Until the scene has drawn the centre cover's own picture (`isDrawn`), the
  * stage shows the still one under the canvas, so the view is never blank
@@ -26,6 +27,7 @@ import {
   useState,
 } from 'react';
 import type { ICoverFlowScene, ICoverFlowSource } from './coverFlowScene';
+import useSheetSide from './useSheetSide';
 
 export interface ICoverFlowSceneInput {
   hostRef: RefObject<HTMLDivElement | null>;
@@ -64,6 +66,7 @@ const useCoverFlowScene = ({
   const [isShown, setIsShown] = useState(isWindowShown);
   /** Bumped when a lost context comes back, to build the scene again. */
   const [generation, setGeneration] = useState(0);
+  const sheetSide = useSheetSide();
   const latest = useRef({
     source,
     centre,
@@ -134,7 +137,7 @@ const useCoverFlowScene = ({
       built?.dispose();
       setIsDrawn(false);
     };
-  }, [hostRef, isShown, generation]);
+  }, [hostRef, isShown, generation, sheetSide]);
 
   useEffect(() => {
     if (lentRef.current !== 'all') {

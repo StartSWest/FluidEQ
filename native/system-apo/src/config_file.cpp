@@ -20,6 +20,11 @@ constexpr long long kMaxConfigBytes = 4LL * 1024 * 1024;
 }  // namespace
 
 std::optional<std::string> read_config_file(const std::wstring& path) {
+  return read_config_file(path, kMaxConfigBytes);
+}
+
+std::optional<std::string> read_config_file(const std::wstring& path,
+                                            long long max_bytes) {
   const HANDLE file = CreateFileW(
       path.c_str(), GENERIC_READ,
       FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr,
@@ -28,7 +33,7 @@ std::optional<std::string> read_config_file(const std::wstring& path) {
     return std::nullopt;
   }
   LARGE_INTEGER size = {};
-  if (GetFileSizeEx(file, &size) == 0 || size.QuadPart > kMaxConfigBytes) {
+  if (GetFileSizeEx(file, &size) == 0 || size.QuadPart > max_bytes) {
     CloseHandle(file);
     return std::nullopt;
   }

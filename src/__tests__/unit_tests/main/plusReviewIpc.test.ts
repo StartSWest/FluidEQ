@@ -270,6 +270,51 @@ describe('a decision heard the moment it is made', () => {
     expect(push.watch).not.toHaveBeenCalled();
   });
 
+  // The server's approval with a suggestion (`approval_notes`), from the
+  // list the server sends to the standing and the corner notice the window
+  // draws; one the app cannot read is no suggestion, never a failed read.
+  const tellApproval = async (approvalNotes: unknown) => {
+    mine = [
+      {
+        ...row('approved'),
+        ...(approvalNotes === undefined
+          ? {}
+          : { approval_notes: approvalNotes }),
+      },
+    ];
+    await registration.refreshIfDue('launch');
+    return notice();
+  };
+
+  it('tells an approval with its suggestion, and keeps it beside the scene', async () => {
+    const suggestion = { en: 'A brighter flash at the drop.' };
+    const state = await tellApproval(suggestion);
+    expect(state.notice).toMatchObject({
+      kind: 'approved',
+      sceneId: 'lake',
+      suggestion,
+    });
+    expect(state.standings).toEqual({
+      lake: expect.objectContaining({
+        kind: 'approved',
+        version: 3,
+        suggestion,
+      }),
+    });
+  });
+
+  it.each([
+    ['no suggestion', null],
+    ['a server before it', undefined],
+    ['a suggestion it cannot read', { en: 'x'.repeat(1001) }],
+    ['a suggestion that is not notes', 'A brighter flash.'],
+  ])('tells an approval with %s, and no suggestion', async (_label, notes) => {
+    const state = await tellApproval(notes);
+    expect(state.notice).toMatchObject({ kind: 'approved', sceneId: 'lake' });
+    expect(state.notice).not.toHaveProperty('suggestion');
+    expect(state.standings).toEqual({});
+  });
+
   it('says where each scene stands, the newest sent deciding', async () => {
     mine = [row('rejected', 3)];
     await registration.refreshIfDue('launch');

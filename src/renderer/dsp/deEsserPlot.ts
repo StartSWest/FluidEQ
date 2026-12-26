@@ -94,7 +94,7 @@ const line = (
  * starts, below, and the cut it got, hanging above it.
  *
  * Teal is a sound taken for a voice and grey one that was not; the cut is
- * amber, the rack's colour for something being taken away. A hi-hat passes
+ * the counter ink, the rack's for something being taken away. A hi-hat passes
  * as a grey column with nothing hanging over it, which is the whole claim the
  * stage makes. Under Isolate only the cut is drawn, rising from the floor:
  * that is all the listener hears.

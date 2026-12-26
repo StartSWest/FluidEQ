@@ -1,0 +1,434 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.
+*/
+
+@use 'color' as *;
+@use 'constant' as *;
+@use 'dspStageScope' as *;
+@use 'motion' as *;
+@use 'plainScope' as *;
+@use 'theme' as *;
+
+// THE NORMALIZER with no theme on, and the page the others are set by (Ivan,
+// 2026-12-23: "filter by filter, start with the normalizer ... consistent, no
+// bad paddings or bad alignments"):
+//
+//   a pane's name at its top left, and what it chooses on the name's line at
+//   the right, or under the name in the middle where the line has no room;
+//   its dials under the name from the left edge, and what they do beside them;
+//   one inset for every pane, 14px by 16;
+//   what is measured, in a well of its own, never a well inside a pane.
+
+$page: '#{$plain} #{$stage}';
+$body: '#{$page} > #dsp-normalizer > .dsp-card-body';
+$mode: '#{$body} > .dsp-normalizer-dashboard > .dsp-normalizer-control-surface';
+$readings: '#{$body} > .dsp-normalizer-dashboard > .dsp-normalizer-analysis';
+$live: '#{$body} > .dsp-normalizer-live';
+
+#{$body} > .dsp-normalizer-dashboard {
+  display: grid;
+  flex: 0 0 auto;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 12px;
+}
+
+#{$mode},
+#{$readings} {
+  min-height: 0;
+  gap: 12px 18px;
+  padding: 14px 16px;
+}
+
+#{$body} .dsp-band-head {
+  min-height: 28px;
+  margin: 0;
+  padding: 0;
+}
+
+// *** The mode and its two dials
+
+// A wrapping row, never a measured width: the choice stands on its name's line
+// while both fit there and goes under it, in the middle, when they do not. A
+// language's three names are up to twice English's, and a width measured for
+// one of them let Russian's run over the pane beside it (Ivan, 2026-12-23).
+#{$mode} {
+  display: flex;
+  flex-flow: row wrap;
+  align-content: flex-start;
+  align-items: center;
+
+  // The name takes what its line has left, so the choice ends at the pane's
+  // edge; alone on a line, the choice's own margins centre it.
+  > .dsp-band-head {
+    flex: 1 0 auto;
+    order: 1;
+  }
+
+  > .segmented {
+    width: auto;
+    min-width: 0;
+    max-width: 100%;
+    flex: 0 1 auto;
+    order: 1;
+    margin: 0 auto;
+
+    // A name of several words breaks into two lines before any name is cut:
+    // an option gives way down to its longest word and no further.
+    > .segmented__option {
+      overflow: visible;
+      min-width: auto;
+      flex: 0 1 auto;
+      padding-inline: 11px;
+      line-height: 1.15;
+      text-align: center;
+      white-space: normal;
+    }
+  }
+
+  // The dials begin a line of their own whatever room the first has.
+  &::before {
+    height: 0;
+    flex: 0 0 100%;
+    order: 2;
+    margin-top: -12px;
+    content: '';
+  }
+
+  > .dsp-normalizer-dials {
+    width: auto;
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    order: 3;
+    gap: 14px;
+
+    > .labelled-knob.labelled-knob.labelled-knob {
+      flex: 0 0 auto;
+    }
+  }
+
+  // On the dials' own middle line, where the eye already is.
+  > .dsp-band-hint.dsp-band-hint {
+    max-width: 44ch;
+    flex: 1 1 18ch;
+    align-self: center;
+    order: 4;
+    margin: 0;
+    text-align: start;
+  }
+}
+
+// *** What the source measures: four figures, two over two
+
+#{$readings} {
+  display: flex;
+  flex-direction: column;
+
+  > .dsp-band-head {
+    justify-content: space-between;
+  }
+
+  .dsp-normalizer-status {
+    width: auto;
+    max-width: 60%;
+    color: var(--text-faint);
+  }
+}
+
+#{$readings} > .dsp-normalizer-stats {
+  display: grid;
+  min-height: 0;
+  flex: 1 1 auto;
+  align-content: space-evenly;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 18px;
+
+  > div {
+    gap: 2px;
+    padding: 0;
+  }
+
+  dt {
+    color: var(--text-faint);
+    font-size: $text-small;
+  }
+
+  dd {
+    min-height: 0;
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: clamp(1.15rem, 0.7rem + 1.1cqi, 1.5rem);
+    font-variant-numeric: tabular-nums;
+    font-weight: $weight-semibold;
+    line-height: 1.25;
+  }
+}
+
+// *** Before and after: the page's graph, so it is the well itself. Its name
+// and the gain at work are its head, as a graph's key and readings are.
+
+#{$live} {
+  display: flex;
+  min-height: 0;
+  // Four bars are as much as they are: in a taller well they stood alone in
+  // the dark, and the page ends here on a screen with height to spare.
+  max-height: 480px;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 0;
+  border-radius: 12px;
+  background: var(--plain-well);
+  box-shadow:
+    inset 0 0 0 1px var(--plain-lift),
+    inset 0 -1px 0 var(--plain-shine);
+  padding: 12px 16px;
+
+  > .dsp-band-head {
+    justify-content: space-between;
+  }
+
+  > .dsp-band-head > .dsp-band-spec {
+    color: var(--text-primary);
+    font-size: $text-body;
+    font-variant-numeric: tabular-nums;
+    font-weight: $weight-semibold;
+  }
+
+  > .dsp-band-hint {
+    margin: 0;
+    text-align: start;
+  }
+}
+
+#{$live} > .dsp-normalizer-meter {
+  // As thick as the page has height for: four bars are the whole picture.
+  --bar: clamp(10px, (100cqb - 470px) / 9, 44px);
+  --name: 44px;
+  --figure: 84px;
+
+  --gap: clamp(10px, (100cqb - 480px) / 8, 36px);
+
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--gap);
+  // A setting's figure stands over the first bar, in the head's own room.
+  overflow: visible;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  padding: 8px 0 10px;
+}
+
+#{$live} .dsp-normalizer-meter-channel {
+  grid-template-columns: 18px minmax(0, 1fr);
+  gap: clamp(4px, var(--bar) / 2.4, 9px) 10px;
+}
+
+#{$live} .dsp-normalizer-meter-channel-name {
+  color: var(--text-primary);
+  font-size: $text-body;
+  font-weight: $weight-semibold;
+  text-align: start;
+}
+
+#{$live} .dsp-normalizer-meter-pair {
+  grid-template-columns: var(--name) minmax(0, 1fr) var(--figure);
+  gap: 10px;
+}
+
+#{$live} .dsp-normalizer-meter-name {
+  color: var(--text-faint);
+  font-size: $text-small;
+}
+
+#{$live} .dsp-normalizer-meter-value {
+  min-width: 0;
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: $text-body;
+  font-variant-numeric: tabular-nums;
+  font-weight: $weight-semibold;
+}
+
+// A bar in its groove, cut at every 12 dB as the scale under it is marked.
+#{$live} .dsp-normalizer-meter-track {
+  height: var(--bar);
+  border: 0;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--edge-tint) 9%, transparent);
+
+  &::after {
+    --cut: linear-gradient(var(--plain-well), var(--plain-well));
+
+    position: absolute;
+    inset: 0;
+    background:
+      var(--cut) 18.18% 0 / 1px 100% no-repeat,
+      var(--cut) 36.36% 0 / 1px 100% no-repeat,
+      var(--cut) 54.55% 0 / 1px 100% no-repeat,
+      var(--cut) 72.73% 0 / 1px 100% no-repeat;
+    content: '';
+    opacity: 0.7;
+  }
+}
+
+// The loop places the bar every frame (`createMeterFall`): eased again here,
+// it lagged behind its own figure.
+#{$live} .dsp-normalizer-meter-fill {
+  border-radius: 0;
+  transition: none;
+
+  &.is-before {
+    background: color-mix(in srgb, var(--active) 78%, transparent);
+  }
+
+  &.is-after {
+    background: var(--accent);
+  }
+
+  &.is-over {
+    background: $red;
+  }
+}
+
+#{$live} .dsp-normalizer-meter-zero {
+  z-index: 1;
+  width: 2px;
+  background: var(--text-primary);
+  opacity: 0.55;
+}
+
+// The scale: under the bars' own stretch of the row.
+#{$live} .dsp-normalizer-meter-scale {
+  position: relative;
+  display: block;
+  height: 14px;
+  margin: -4px calc(var(--figure) + 10px) 0 calc(var(--name) + 38px);
+  color: var(--text-faint);
+  font-size: $text-micro;
+  font-variant-numeric: tabular-nums;
+
+  > span {
+    position: absolute;
+    top: 0;
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+}
+
+// *** What the page cannot promise, under everything, in one quiet block.
+
+#{$body} > .dsp-normalizer-honesty {
+  min-height: 0;
+  max-width: none;
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 0 2px;
+  text-align: start;
+}
+
+// *** The two settings, on the bars they act on: the ceiling a fine line at
+// rest, the loudness aimed for shown with its dial, and each lit with its
+// figure over it while that dial is in hand, moving as it turns (Ivan,
+// 2026-12-23: "normalizer can show the ceiling in the graph while I tune",
+// "really move the bar or something inside the graph").
+
+@mixin mark($ink) {
+  position: absolute;
+  z-index: 2;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: $ink;
+  content: '';
+  pointer-events: none;
+  transition: opacity $motion-fast $ease-out;
+}
+
+// On the row, not in the groove: the groove clips its bar to its round ends.
+#{$live} .dsp-normalizer-meter-pair {
+  --along: calc(100% - var(--name) - var(--figure) - 20px);
+
+  position: relative;
+
+  &::before {
+    @include mark(var(--active));
+
+    left: calc(var(--name) + 10px + var(--along) * var(--normalizer-ceiling));
+    opacity: 0.6;
+  }
+
+  &::after {
+    @include mark(var(--accent));
+
+    left: calc(var(--name) + 10px + var(--along) * var(--normalizer-target));
+    opacity: 0;
+  }
+}
+
+// A line of no height over the first bar: a figure stands in the room the
+// bars already have over them, and the page is no taller for it.
+#{$live} .dsp-normalizer-meter-marks {
+  position: relative;
+  display: block;
+  height: 0;
+  margin: 0 calc(var(--figure) + 10px) calc(var(--gap) * -1)
+    calc(var(--name) + 38px);
+
+  > span {
+    position: absolute;
+    bottom: 5px;
+    transform: translateX(-50%);
+    border-radius: 4px;
+    padding: 2px 7px;
+    font-size: $text-small;
+    font-variant-numeric: tabular-nums;
+    font-weight: $weight-semibold;
+    line-height: 1.2;
+    opacity: 0;
+    transition: opacity $motion-fast $ease-out;
+    white-space: nowrap;
+  }
+
+  > .is-ceiling {
+    left: calc(var(--normalizer-ceiling) * 100%);
+    background: var(--active);
+    color: var(--on-active);
+  }
+
+  > .is-target {
+    left: calc(var(--normalizer-target) * 100%);
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+}
+
+// Written from the page down to the meter, as the rules they answer are.
+@each $dial, $pseudo in (ceiling: before, target: after) {
+  #{$page}[data-lens='normalizer.mode.#{$dial}']
+    > #dsp-normalizer
+    .dsp-normalizer-live {
+    .dsp-normalizer-meter-pair::#{$pseudo},
+    .dsp-normalizer-meter-marks > .is-#{$dial} {
+      opacity: 1;
+    }
+  }
+}

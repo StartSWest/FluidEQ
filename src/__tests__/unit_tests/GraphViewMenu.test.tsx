@@ -1,6 +1,7 @@
 import '@testing-library/jest-dom';
 import type { ComponentProps } from 'react';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import GraphLookChoices from 'renderer/graph/GraphLookChoices';
 import GraphViewMenu from 'renderer/graph/GraphViewMenu';
 import KaraokeSceneAppearanceControls from 'renderer/karaoke/KaraokeSceneAppearanceControls';
 import {
@@ -33,8 +34,6 @@ const renderMenuForSizing = (
       onToggleCurve={jest.fn()}
       isGridHidden={false}
       onToggleGrid={jest.fn()}
-      isMeterHidden={false}
-      onToggleMeter={jest.fn()}
       waveHeight={1}
       onChangeWaveHeight={jest.fn()}
       wavePosition={0}
@@ -50,6 +49,50 @@ const renderMenuForSizing = (
       {...overrides}
     />,
   );
+
+describe('what the View menu says of the keyboard, and what it has no switch for', () => {
+  const keysOf = (name: string) =>
+    [
+      ...(screen
+        .getByText(name)
+        .closest('.graph-view-menu__slider')
+        ?.querySelectorAll('kbd') ?? []),
+    ].map((key) => key.textContent);
+
+  it('has each row’s keys beside its name, and the direction’s only where there is one', () => {
+    const { unmount } = renderMenuForSizing();
+    fireEvent.click(screen.getByRole('button', { name: 'View' }));
+    expect(keysOf('Wave')).toEqual(['Ctrl+W', 'Ctrl+S']);
+    expect(keysOf('Grid')).toEqual(['Ctrl+G']);
+    expect(keysOf('Wave direction')).toEqual(['Ctrl+I']);
+    // Read by its name alone.
+    expect(screen.getByRole('checkbox', { name: 'Grid' })).toBeTruthy();
+    unmount();
+    renderMenuForSizing({ sceneLookId: 'premium:aurora' });
+    fireEvent.click(screen.getByRole('button', { name: 'View' }));
+    expect(screen.queryByText('Wave direction')).toBeNull();
+  });
+
+  it('has the colourings and the automatic change, and no switch for the level meter', () => {
+    renderMenuForSizing({
+      lookChoices: <GraphLookChoices palette="level" isColouringOffered />,
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'View' }));
+    const colouring = screen.getByRole('radiogroup', { name: 'Colouring' });
+    expect(
+      within(colouring).getByRole('radio', { name: 'Level' }),
+    ).toHaveAttribute('aria-checked', 'true');
+    const auto = screen.getByRole('radiogroup', {
+      name: 'Automatic scene switching',
+    });
+    fireEvent.click(within(auto).getByRole('radio', { name: '30s' }));
+    expect(within(auto).getByRole('radio', { name: '30s' })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    );
+    expect(screen.queryByText('Level meter')).toBeNull();
+  });
+});
 
 describe('GraphViewMenu curve toggles', () => {
   it('offers independent Karaoke appearance controls in normal View without editing the graph', () => {
@@ -154,8 +197,6 @@ describe('GraphViewMenu curve toggles', () => {
         onToggleCurve={onToggleCurve}
         isGridHidden={false}
         onToggleGrid={jest.fn()}
-        isMeterHidden={false}
-        onToggleMeter={jest.fn()}
         waveHeight={1}
         onChangeWaveHeight={jest.fn()}
         wavePosition={0}
@@ -208,7 +249,7 @@ describe('GraphViewMenu curve toggles', () => {
   // The wave's direction is four named choices, one of them chosen (Ivan,
   // 2026-12-17: "the mirror one is confusing ... a radio group"); it was one
   // row stepping through them and naming the next.
-  it('names the wave\'s four directions and picks one by name', () => {
+  it("names the wave's four directions and picks one by name", () => {
     act(() => setWaveOrientation('up'));
     const Probe = () => <output>{useWaveOrientation()}</output>;
     renderMenuForSizing();
@@ -237,7 +278,7 @@ describe('GraphViewMenu curve toggles', () => {
 
   // View and Edit look unroll from the same side of the graph's bar: one
   // taking it shuts the other.
-  it('shuts when Edit look takes the bar\'s side', () => {
+  it("shuts when Edit look takes the bar's side", () => {
     renderMenuForSizing();
     const trigger = screen.getByRole('button', { name: 'View' });
     fireEvent.click(trigger);

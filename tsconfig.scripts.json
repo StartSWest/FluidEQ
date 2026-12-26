@@ -16,9 +16,13 @@
     ".erb/configs/**/*.ts",
     "scripts/**/*.ts"
   ],
-  // The help captures' and the look stills' harnesses are the window's own
+  // The help captures', the look stills' and the window cost's harnesses are the window's own
   // code, built for a browser with the app's loaders: their stylesheet imports
   // and their DOM library are the renderer's, and tsconfig.json checks them
   // with the renderer.
-  "exclude": ["scripts/help-captures/harness", "scripts/look-stills/harness"]
+  "exclude": [
+    "scripts/help-captures/harness",
+    "scripts/look-stills/harness",
+    "scripts/window-cost/harness"
+  ]
 }

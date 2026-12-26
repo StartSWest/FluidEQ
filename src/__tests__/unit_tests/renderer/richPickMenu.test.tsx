@@ -578,3 +578,79 @@ describe('a pick with a preview beside its list', () => {
     ).toBeNull();
   });
 });
+
+describe('a long list, in columns', () => {
+  const rows = (count: number): IRichPickEntry[] =>
+    Array.from({ length: count }, (_, index) => ({
+      id: `row-${index}`,
+      name: `Row ${index}`,
+      hint: 'What it does',
+      group: 'all',
+      icon: <span />,
+    }));
+  const menuOf = async (entries: readonly IRichPickEntry[]) => {
+    render(
+      <RichPick
+        entries={entries}
+        groupLabel={() => 'All'}
+        activeId=""
+        onPick={jest.fn()}
+        placeholder="Pick"
+        placeholderIcon={<span />}
+        triggerAriaLabel="Long"
+        triggerTitle="Long"
+      />,
+    );
+    await open('Long');
+    return screen.getByRole('menu');
+  };
+
+  it.each([
+    [10, undefined],
+    [11, 'is-2'],
+    [30, 'is-2'],
+    [31, 'is-3'],
+  ])('lays %i rows in %s', async (count, columns) => {
+    const menu = await menuOf(rows(count));
+    expect(menu.classList.contains('has-columns')).toBe(columns !== undefined);
+    expect(['is-2', 'is-3'].find((one) => menu.classList.contains(one))).toBe(
+      columns,
+    );
+  });
+
+  it('keeps its columns whatever a search leaves of it', async () => {
+    const menu = await menuOf(rows(31));
+    await userEvent.keyboard('Row 30');
+    expect(screen.getAllByRole('menuitemradio')).toHaveLength(1);
+    expect(menu).toHaveClass('has-columns', 'is-3');
+  });
+});
+
+describe('the arrows of a list scrolled to its chosen row', () => {
+  it('leave the search for the first row, not for the first one in sight', async () => {
+    renderProjects();
+    await open('Project');
+    // The first row is scrolled away over the search, as in a long list opened
+    // on a row far down it.
+    const place = (stop: Element, top: number) => {
+      const box: DOMRect = {
+        x: 0,
+        y: top,
+        left: 0,
+        top,
+        width: 260,
+        height: 40,
+        right: 260,
+        bottom: top + 40,
+        toJSON: () => undefined,
+      };
+      jest.spyOn(stop, 'getBoundingClientRect').mockReturnValue(box);
+    };
+    place(search(), 100);
+    screen
+      .getAllByRole('menuitemradio')
+      .forEach((row, index) => place(row, 40 + index * 60));
+    expect(await walk('ArrowDown', 3)).toEqual(['Alpine', 'Bridge', 'City']);
+    expect(await walk('ArrowUp', 3)).toEqual(['Bridge', 'Alpine', 'search']);
+  });
+});

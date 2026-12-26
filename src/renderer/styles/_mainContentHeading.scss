@@ -115,10 +115,12 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 // when the engine stops reaching the output, and the dot needs something to
 // sit beside.
 .eq-engine-line--broken .eq-engine-label {
+  // The quiet ink itself, not that ink dimmed again: at 0.58 of it the name
+  // stood 2.3 to 2.9:1 under every theme (Ivan, 2026-12-22: "search for poor
+  // contrast and not readable text").
   color: $text-muted;
   background-image: none;
   animation: none;
-  opacity: 0.58;
 }
 
 /*
@@ -152,7 +154,6 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   // arrives with the answer.
   color: $text-muted;
   background-image: none;
-  opacity: 0.62;
   // Only the crest: there is no gradient left to drift. `linear`, because
   // ease-in-out parks it at each end and reads as a wobble, not a scan.
   animation: eq-engine-crest 1.6s linear infinite;

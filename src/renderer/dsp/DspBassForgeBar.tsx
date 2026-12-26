@@ -8,6 +8,8 @@ import { IBassForgeSettings } from '../../common/dsp/chain';
 import { BASS_FORGE_PRESET_GROUPS } from '../../common/dsp/bassForgePresets';
 import { BASS_FORGE_CATALOGUE } from '../../common/dsp/stageCatalogues';
 import { TranslationKey } from '../../common/i18n/en';
+import { pickedControl } from '../device/deviceDial';
+import { DeviceHand } from '../device/deviceStage';
 import VoicingIcon from '../icons/VoicingIcon';
 import { useTranslation } from '../utils/I18nContext';
 import RichPick, { IRichPickEntry } from '../widgets/RichPick';
@@ -92,60 +94,75 @@ const DspBassForgeBar = ({
       <div className="dsp-eq-bar dsp-bass-forge-bar">
         <div className="dsp-eq-preset dsp-eq-preset-first">
           <span className="dsp-eq-preset-label">{t('dsp.eqPreset.label')}</span>
-          <RichPick
-            entries={entries}
-            groupLabel={(group) =>
-              saved.savedGroupLabel(group) ??
-              (group ? t(`dsp.eqPresetGroup.${group}` as TranslationKey) : '')
-            }
-            activeId={bassForge.presetId}
-            onPick={applyPreset}
-            placeholder={t('dsp.eqPreset.custom')}
-            placeholderIcon={<VoicingIcon className="rich-pick__glyph" />}
-            triggerAriaLabel={t('dsp.eqPreset.label')}
-            triggerTitle={t('dsp.eqPreset.label')}
-          />
+          <DeviceHand
+            id="preset.menu"
+            control={pickedControl(
+              entries,
+              bassForge.presetId,
+              t('dsp.eqPreset.custom'),
+            )}
+          >
+            <RichPick
+              entries={entries}
+              groupLabel={(group) =>
+                saved.savedGroupLabel(group) ??
+                (group ? t(`dsp.eqPresetGroup.${group}` as TranslationKey) : '')
+              }
+              activeId={bassForge.presetId}
+              onPick={applyPreset}
+              placeholder={t('dsp.eqPreset.custom')}
+              placeholderIcon={<VoicingIcon className="rich-pick__glyph" />}
+              triggerAriaLabel={t('dsp.eqPreset.label')}
+              triggerTitle={t('dsp.eqPreset.label')}
+            />
+          </DeviceHand>
           {/* The same plain directional controls the other four pickers have,
             and for the same reason: auditioning profiles is the one thing
             anybody does here repeatedly, and a menu makes that open-aim-click
             every time. */}
-          <button
-            type="button"
-            className="dsp-eq-step"
-            aria-label={t('dsp.eqPreset.previous')}
-            title={t('dsp.eqPreset.previous')}
-            onClick={() => step(-1)}
-          >
-            <svg viewBox="0 0 16 16" aria-hidden="true">
-              <path d="M10 3 5 8l5 5" />
-            </svg>
-          </button>
-          <button
-            type="button"
-            className="dsp-eq-step"
-            aria-label={t('dsp.eqPreset.next')}
-            title={t('dsp.eqPreset.next')}
-            onClick={() => step(1)}
-          >
-            <svg viewBox="0 0 16 16" aria-hidden="true">
-              <path d="m6 3 5 5-5 5" />
-            </svg>
-          </button>
+          <DeviceHand id="preset.prev">
+            <button
+              type="button"
+              className="dsp-eq-step"
+              aria-label={t('dsp.eqPreset.previous')}
+              title={t('dsp.eqPreset.previous')}
+              onClick={() => step(-1)}
+            >
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M10 3 5 8l5 5" />
+              </svg>
+            </button>
+          </DeviceHand>
+          <DeviceHand id="preset.next">
+            <button
+              type="button"
+              className="dsp-eq-step"
+              aria-label={t('dsp.eqPreset.next')}
+              title={t('dsp.eqPreset.next')}
+              onClick={() => step(1)}
+            >
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <path d="m6 3 5 5-5 5" />
+              </svg>
+            </button>
+          </DeviceHand>
         </div>
 
         {/* Reset goes to `default`, which is this catalogue's own baseline: the
           shipping DSP defaults are every amount at zero, so resetting to them
           would leave a stage that is switched on and doing nothing. */}
         <div className="dsp-eq-transfer">
-          <button
-            type="button"
-            className="button small subtle"
-            title={t('dsp.eqPreset.reset')}
-            onClick={() => applyPreset('default', false)}
-          >
-            <DspBarIcon name="reset" />
-            {t('dsp.eqPreset.reset')}
-          </button>
+          <DeviceHand id="preset.reset">
+            <button
+              type="button"
+              className="button small subtle"
+              title={t('dsp.eqPreset.reset')}
+              onClick={() => applyPreset('default', false)}
+            >
+              <DspBarIcon name="reset" />
+              {t('dsp.eqPreset.reset')}
+            </button>
+          </DeviceHand>
           {saved.buttons}
         </div>
       </div>

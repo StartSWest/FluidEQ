@@ -10,7 +10,6 @@ import {
   type IPlusTermsNotice,
   type IPlusTermsNoticeFacts,
 } from '../../common/plusTermsNotice';
-import type { IEntitlement } from '../account/entitlement';
 import type { IAccountSession } from '../account/session';
 import { fetchAgreedTermsVersion } from '../account/termsAcceptances';
 import {
@@ -19,20 +18,20 @@ import {
 } from '../account/termsNoticeSeen';
 
 /**
- * The notice that tells a member the Plus terms changed, over IPC.
+ * The notice that tells a signed-in account the terms changed, over IPC.
  *
- * This side gathers the facts — who is signed in, whether Plus is on for
- * them, what the server has on record as their agreement, which notice they
- * have already been shown — and `common/plusTermsNotice.ts` turns them into a
+ * This side gathers the facts — who is signed in, what the server has on
+ * record as their agreement, which notice they have already been shown —
+ * and `common/plusTermsNotice.ts` turns them into a
  * notice or nothing. The renderer draws what it is sent and says when it was
  * put away; it decides nothing.
  *
  * The server is asked at events, like everything else about the account:
- * launch, the membership changing, somebody coming back to the machine. And
+ * launch, another account signing in, somebody coming back to the machine. And
  * only while the answer is missing — once known for an account it holds for
  * the session, and an agreement made meanwhile, at the Studio's export or
- * publish, is reported here directly instead of being asked for again. So a
- * member who is up to date costs one read per launch, and one who has been
+ * publish, is reported here directly instead of being asked for again. So an
+ * account that is up to date costs one read per launch, and one that has been
  * told costs none.
  */
 
@@ -41,7 +40,8 @@ export interface IPlusTermsNoticeIpcDeps {
   userDataDir: string;
   config: IAccountConfig;
   session: IAccountSession;
-  entitlement: IEntitlement;
+  /** Another account, or none, is the one signed in. Returns unsubscribe. */
+  onIdentityChange: (listener: () => void) => () => void;
   logger?: { info(message: string): void; warn(message: string): void };
   fetchImpl?: typeof fetch;
 }
@@ -69,7 +69,7 @@ export const registerPlusTermsNoticeIpc = ({
   userDataDir,
   config,
   session,
-  entitlement,
+  onIdentityChange,
   logger,
   fetchImpl = fetch,
 }: IPlusTermsNoticeIpcDeps): IPlusTermsNoticeRegistration => {
@@ -92,7 +92,6 @@ export const registerPlusTermsNoticeIpc = ({
     return {
       termsOffered: isAccountConfigured(config),
       accountId: id,
-      member: entitlement.status().state !== 'none',
       agreed: id === undefined ? undefined : agreedBy(id),
       seen:
         id === undefined
@@ -147,7 +146,7 @@ export const registerPlusTermsNoticeIpc = ({
     }
     known = { accountId: id, agreed: Math.max(agreed, agreedBy(id) ?? 0) };
     // Said once per account and session, because the answer is the whole
-    // reason a member does or does not see the notice, and nothing on screen
+    // reason somebody does or does not see the notice, and nothing on screen
     // says which it was.
     logger?.info(
       `Plus terms: version ${agreed} is the newest on record for this account (asked after ${reason}; this build carries ${PLUS_TERMS_VERSION}).`,
@@ -185,10 +184,8 @@ export const registerPlusTermsNoticeIpc = ({
     return state();
   });
 
-  // Signing in, signing out and a membership starting or ending all reach
-  // here as a change of membership.
-  const unsubscribe = entitlement.subscribe(() => {
-    checkIfDue('membership changed').catch(() => undefined);
+  const unsubscribe = onIdentityChange(() => {
+    checkIfDue('account changed').catch(() => undefined);
   });
   // `ready` rather than now, for the reason `ipc/account.ts` gives: before it
   // the stored session cannot be read, and nobody would seem signed in.

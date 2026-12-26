@@ -10,6 +10,7 @@ import { act, renderHook } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import {
   SceneAudioProvider,
+  unchangingFrames,
   type ISceneAudio,
 } from 'renderer/audio/SceneAudioContext';
 import useQuietDemoAudio from 'renderer/audio/useQuietDemoAudio';
@@ -78,8 +79,10 @@ jest.mock('renderer/studio/publishDemoAudio', () => ({
 }));
 
 const music = (points: number): ISceneAudio => ({
-  points: Array.from({ length: points }, (_, i) => ({ x: 20 + i, y: 0 })),
-  waveform: [],
+  frames: unchangingFrames({
+    points: Array.from({ length: points }, (_, i) => ({ x: 20 + i, y: 0 })),
+    waveform: [],
+  }),
   isPaused: false,
   readFrame: () => undefined,
 });
@@ -113,7 +116,9 @@ it('moves to the demo song, silently, while nothing plays', () => {
   expect(mockDemos[0].options).toEqual({ audible: false });
   expect(hook.result.current.demo).toBe(true);
   // The demo's own arrays, never empty, so a resting scene is woken.
-  expect(hook.result.current.audio.points).toBe(mockDemos[0].points);
+  expect(hook.result.current.audio.frames.read().points).toBe(
+    mockDemos[0].points,
+  );
   expect(hook.result.current.audio.isPaused).toBe(false);
   hook.result.current.audio.readFrame();
   expect(mockDemos[0].readFrame).toHaveBeenCalled();
@@ -165,7 +170,9 @@ it('moves to the demo while a player says it plays but nothing was heard', () =>
   const { hook, hear } = render(music(0));
   expect(mockDemos).toHaveLength(1);
   expect(hook.result.current.demo).toBe(true);
-  expect(hook.result.current.audio.points).toBe(mockDemos[0].points);
+  expect(hook.result.current.audio.frames.read().points).toBe(
+    mockDemos[0].points,
+  );
 
   // The control: music heard under the same player takes the scene at once.
   mockMeter.peakDb = -12;

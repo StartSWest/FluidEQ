@@ -276,6 +276,9 @@ const KEPT_FILES = [
   'user-presets.json',
   // A song's or an album's own preset, the copy in FluidEQ's own folder.
   'record-presets.json',
+  // The rooms the listener brought to the Room (`rooms/ownRooms.ts`): theirs,
+  // like a preset of their own. Which room plays is the sound's.
+  'rooms.json',
   // The account, what it owns, and what it has agreed to or been told.
   'account.json',
   'entitlement.json',
@@ -311,6 +314,15 @@ const KEPT_FILES = [
   // Public copy and what was already read, not a preference to reset.
   'app-news.json',
   'scene-review-notice.json',
+  // The looks last reported as worn, per account (`wornLooksSent.ts`): what
+  // the server was told, so a launch tells it nothing twice.
+  'worn-looks-sent.json',
+  // The window dressed in the free week, as a picture for the question asked
+  // when the week ends (`common/weekWindow.ts`): theirs, not a setting.
+  'week-window.json',
+  // The default theme's newest version (`defaultLook.ts`): the app's own
+  // base brought up to date, no choice of anybody's.
+  'default-look.json',
   'forum-github.json',
   // The app's own bookkeeping, and the corrections it downloaded.
   'bug-report-mark.json',
@@ -319,6 +331,9 @@ const KEPT_FILES = [
   // The day the engine was last counted (`engineCount.ts`): reset away, the
   // same computer would be counted twice that day, and the totals are daily.
   'engine-count.json',
+  // The Store's counts not yet sent, and the day the last ones went
+  // (`storeStepCount.ts`): reset away, a day could be sent twice.
+  'store-steps.json',
   'listening-ledger.json',
   'usage-ledger.json',
   'scene-plays.json',
@@ -384,6 +399,9 @@ const NOT_SETTING_FILES = [
   // The window theme that comes with the app, read from its own resources
   // (`plus/bundledLooks.ts`): part of the install, never the member's.
   'blued-steel.look-pack.json',
+  // How a theme's drawing is framed, inside that drawing's own files
+  // (`plus/lookPageFile.ts`): part of the theme, never the member's.
+  'frame.json',
   // What the member's own AI did in its last sitting, shown again in Tune
   // with AI's pane after a restart (`soundChat/soundChat.ts`): the record of
   // a conversation, like a chat's own file, never a choice of the app's.

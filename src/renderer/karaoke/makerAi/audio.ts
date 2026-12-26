@@ -4,7 +4,7 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { IKaraokeMakerLicenseRecord } from '../../../common/karaoke/makerProject';
+import type { IKaraokeMakerLicenseRecord } from '../../../common/karaoke/makerProject';
 import createSilentAudioContext from '../../audio/silentAudioContext';
 
 export const WHISPER_SAMPLE_RATE = 16_000;

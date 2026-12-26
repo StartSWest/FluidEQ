@@ -89,6 +89,18 @@ const bridgeOf = ():
 /** A window with no preload (the harness) has no host to wait for. */
 export const hasNativeHostBridge = (): boolean => bridgeOf() !== undefined;
 
+/** Follows the host process's own state, where the preload offers it. */
+const watchHostState = (listener: (state: string) => void): (() => void) => {
+  const bridge = bridgeOf() as unknown as
+    | {
+        onDspHostState?: (listener: (state: string) => void) => () => void;
+      }
+    | undefined;
+  return typeof bridge?.onDspHostState === 'function'
+    ? bridge.onDspHostState(listener)
+    : () => undefined;
+};
+
 /**
  * Returns the controller while the native backend is the selected one.
  *
@@ -240,8 +252,22 @@ export const useNativeBackend = (
         setDspNativeState('failed');
       });
 
+    /**
+     * A host that kept dying until main stopped starting it again. Said as a
+     * start that failed is: the mirror goes, and the song carries on from the
+     * media element, where it was left playing to a process that is not there.
+     */
+    const stopWatching = watchHostState((state) => {
+      if (state === 'failed' && controllerRef.current === controller) {
+        controllerRef.current = undefined;
+        endQuiet();
+        setDspNativeState('failed');
+      }
+    });
+
     return () => {
       isCurrent = false;
+      stopWatching();
       controller
         .finishPlayback?.(controller.transport.pause())
         .catch(() => undefined);
@@ -450,6 +476,25 @@ export const useNativeMirror = (
    * that would have to be kept in step with .
    */
   const deviceGeneration = useDspNativeDeviceGeneration();
+  /**
+   * Where the mirror before this one left a song, until the element says so
+   * itself: it is told as that mirror goes, and answers a moment after the
+   * next one has cued the song where the element stood, minutes back.
+   */
+  const leftAtRef = useRef<
+    { mediaPath?: string; staleMs: number; positionMs: number } | undefined
+  >(undefined);
+  const whereItIs = (now: INativeMirrorState): INativeMirrorState => {
+    const left = leftAtRef.current;
+    if (!left) {
+      return now;
+    }
+    if (now.mediaPath !== left.mediaPath || now.positionMs !== left.staleMs) {
+      leftAtRef.current = undefined;
+      return now;
+    }
+    return { ...now, positionMs: left.positionMs };
+  };
 
   useEffect(() => {
     if (!controller) {
@@ -474,7 +519,7 @@ export const useNativeMirror = (
     mirrorRef.current = mirror;
     // Immediately, not on the next tick: the switch can be flipped mid-track
     // and the host should pick up where the element already is.
-    mirror.sync(stateRef.current);
+    mirror.sync(whereItIs(stateRef.current));
     return () => {
       mirrorRef.current = undefined;
       /**
@@ -491,12 +536,20 @@ export const useNativeMirror = (
        * keyed on whether library audio is playing — and must leave them alone.
        * Only the player knows which, so it is asked.
        */
-      mirror.release(stateRef.current.isPlaying);
+      const leftAt = mirror.release(stateRef.current.isPlaying);
+      leftAtRef.current =
+        leftAt === undefined
+          ? undefined
+          : {
+              mediaPath: stateRef.current.mediaPath,
+              staleMs: stateRef.current.positionMs,
+              positionMs: leftAt * 1_000,
+            };
     };
   }, [controller, elements, deviceGeneration]);
 
   useEffect(() => {
-    mirrorRef.current?.sync(state);
+    mirrorRef.current?.sync(whereItIs(state));
   }, [state.mediaPath, state.isPlaying, state.positionMs, state]);
 
   /**

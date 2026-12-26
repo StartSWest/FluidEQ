@@ -11,7 +11,7 @@ const tour27 = {
   'tour.v27.autoNormalize.point2':
     '選擇每次擊打後如何回來：緊實，立刻回來；呼吸，隨節拍回來。',
   'tour.v27.autoNormalize.point3':
-    '音量動一次就穩住：預設落在自己的音量上，編輯時音量隨之移動，一首歌只調低一次。',
+    '音量動一次就穩住：預設組落在自己的音量上，編輯時音量隨之移動，一首歌只調低一次。',
   'tour.v27.autoNormalize.open': '開啟等化器',
 
   'tour.v27.tune.name': '用人工智慧調音',
@@ -19,7 +19,7 @@ const tour27 = {
   'tour.v27.tune.kicker': 'DSP · 用人工智慧調音',
   'tour.v27.tune.title': '說出想要的聲音，聽一個為它做的設定檔',
   'tour.v27.tune.lead':
-    '說出一首歌、一張專輯、一位藝人，或想要怎樣的聲音。助理會為它設好曲線和濾波器，免費，用你自己的 Claude Code，或你已經在用的 AI，例如 Codex 或 Copilot。',
+    '說出一首歌、一張專輯、一位演出者，或想要怎樣的聲音。助理會為它設好曲線和濾波器，免費，用你自己的 Claude Code，或你已經在用的 AI，例如 Codex 或 Copilot。',
   'tour.v27.tune.point1':
     '在 DSP 頁面上按「用人工智慧調音」，聊天會在頁面旁邊開啟。',
   'tour.v27.tune.point2':
@@ -100,7 +100,7 @@ const tour27 = {
   'tour.v27.gaming.name': '分享遊戲設定檔',
   'tour.v27.gaming.subtitle': '精選、社群和「分享」選單',
   'tour.v27.gaming.kicker': '遊戲實驗室 · 分享',
-  'tour.v27.gaming.title': '像預設一樣分享遊戲設定檔',
+  'tour.v27.gaming.title': '像預設組一樣分享遊戲設定檔',
   'tour.v27.gaming.lead':
     '遊戲實驗室匯集 FluidEQ 精選的設定檔和成員分享的設定檔，你的則可以用連結、論壇貼文或檔案分享出去。',
   'tour.v27.gaming.point1':
@@ -184,7 +184,7 @@ const tour27 = {
   'tour.v27.also.tray':
     '在時鐘旁的 FluidEQ 圖示上按右鍵，會開啟它自己的選單，用它的配色：開關、自動正規化、正在播放的內容和 Plus。',
   'tour.v27.also.curve':
-    '統一的「曲線」濾鏡：預設或遊戲的音色在 DSP 頁面和遊戲實驗室裡都有自己的卡片，隨時可以重新塑形。',
+    '統一的「曲線」濾鏡：預設組或遊戲的音色在 DSP 頁面和遊戲實驗室裡都有自己的卡片，隨時可以重新塑形。',
   'tour.v27.also.denoise':
     '去噪會去掉每個設定檔承諾去掉的嘶聲，喀噠聲修復也不再自己製造喀噠聲。',
   'tour.v27.also.normalizer':
@@ -202,7 +202,7 @@ const tour27 = {
   'tour.v27.also.zoom':
     '主選單「外觀」一欄裡的「縮放」可把視窗設為 75%、100%、125% 或 150%，Ctrl 加 +、− 或 0 也一樣。',
   'tour.v27.also.punchPlayer':
-    '衝擊力也在精簡播放器裡，單獨一行，位於推桿和音色旋鈕下方。',
+    '衝擊力也在輕巧播放器裡，單獨一行，位於推桿和音色旋鈕下方。',
   'tour.v27.also.shapingLamp':
     '你的 EQ、音色、耳機校正和卷積上的小燈，會顯示各自何時在改變你的聲音。',
   'tour.v27.also.karaokeBar': '卡拉 OK 的選項浮在舞台頂部，和圖表的一樣。',
@@ -219,7 +219,7 @@ const tour27 = {
     '按標題列上的 Plus：「精選」以一列各類新品的展示開場，每一類都有自己的貨架。',
   'tour.v27.store.point2':
     '在卡片上直接換上你已有的外觀，或購買你還沒有的：用點數取得的永遠屬於你，每個外觀在各自的日期加入 Plus 訂閱。',
-  'tour.v27.store.point3': '相簿右上角的「建立場景」會開啟工作室。',
+  'tour.v27.store.point3': '畫廊右上角的「建立場景」會開啟工作室。',
   'tour.v27.store.open': '開啟 Plus',
   'tour.v27.themes.name': '視窗主題',
   'tour.v27.themes.subtitle': '裝扮整個視窗',
@@ -303,7 +303,7 @@ const tour27 = {
   'tour.v27.studio.point2':
     '在舞台的操作列上開啟刻度：頻率範圍和坡度，與圖表的設定相同。',
   'tour.v27.studio.point3':
-    '讓舞台旁的聊天來做，或在下方的「調音」和「程式碼」裡自己動手。',
+    '讓舞台旁的聊天來做，或在下方的「調整」和「程式碼」裡自己動手。',
   'tour.v27.studio.open': '開啟 Plus',
 
   'tour.v27.alsoScenes': '3.0 的其他新功能',
@@ -314,13 +314,13 @@ const tour27 = {
   'tour.v27.alsoScenes.projects':
     '最近編輯的專案排在工作室清單最前，各帶圖片；新專案也可以從空白開始。',
   'tour.v27.alsoScenes.slope':
-    '場景能聽到圖表繪製的完整頻譜，從最低的低音直到輸出的上限，還有它的坡度：「檢視」選單中的「分析器坡度」會傾斜每個場景聽到的頻譜。',
+    '場景能聽到圖表繪製的完整頻譜，從最低的低音直到輸出的上限，還有它的斜率：「檢視」選單中的「分析儀斜率」會傾斜每個場景聽到的頻譜。',
   'tour.v27.alsoScenes.edges':
     '圖表場景會延伸到 20 Hz 和 20 kHz 之外的圖表邊緣，開啟坡度時也保持在線上；空白的工作室聊天會推薦音訊視覺化作為起點。',
   'tour.v27.alsoScenes.editor':
     '樣式編輯器只顯示樣式用到的設定，頻譜圖也能使用紋理和圖片。',
   'tour.v27.alsoScenes.undo':
-    '在「調音」裡剛按過「重設」時，「復原」能放回原來的內容，包括 AI 做的修改。',
+    '在「調整」裡剛按過「重設」時，「復原」能放回原來的內容，包括 AI 做的修改。',
   'tour.v27.alsoScenes.wallpapers':
     '桌面背景、3D 桌布和帶文字的場景現在都在 FluidWallpapers 這個新應用程式裡：「想把場景放到桌面上？」會在那裡開啟這個場景。',
   'tour.v27.alsoScenes.plus':
@@ -336,7 +336,7 @@ const tour27 = {
   'tour.v27.getPlus.kicker': 'PLUS',
   'tour.v27.getPlus.title': '開通 Plus，收穫精彩',
   'tour.v27.getPlus.lead':
-    'Plus 是場景和外觀的一個訂閱。Plus 越豐富，您身為會員期間得到的就越多。',
+    'Plus 是場景和外觀的一個訂閱。Plus 越豐富，你身為會員期間得到的就越多。',
   'tour.v27.getPlus.scenes': '所有場景',
   'tour.v27.getPlus.scenesLine':
     'FluidEQ 自己的和會員的，每個新場景一上線就有：在圖表上、燈光上和桌面上。',
@@ -347,8 +347,8 @@ const tour27 = {
   'tour.v27.getPlus.appsLine':
     '同一個 Plus 可在 FluidEQ 和 FluidWallpapers 中使用，在你登入的每台電腦上都可以。',
   'tour.v27.getPlus.joins': '到日期即加入 Plus',
-  'tour.v27.getPlus.note':
-    '第一次用 Plus？免費試用 {days} 天，無需信用卡。點數可以永久保留一個場景或外觀。',
+  'tour.v27.getPlus.trial': '第一次用 Plus？免費試用 {days} 天，無需信用卡。',
+  'tour.v27.getPlus.credits': '點數可以永久保留一個場景或外觀。',
 } as const;
 
 export default tour27;

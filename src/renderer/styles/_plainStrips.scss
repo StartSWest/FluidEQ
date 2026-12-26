@@ -1,0 +1,146 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.
+*/
+
+@use 'constant' as *;
+@use 'dspStageScope' as *;
+@use 'plainScope' as *;
+@use 'theme' as *;
+
+// THE PAGES WHOSE DIALS ARE ONE STRIP, with no theme on: Bass Forge, Bass
+// Punch and the Knob EQ. By the rule of every group (`_plainNormalizer.scss`):
+// dials from the left, what they do beside them, and no pane taller than what
+// it holds.
+
+$page: '#{$plain} #{$stage}';
+$body: '#{$page} > .dsp-card > .dsp-card-body';
+$strip: '#{$body} > :is(.dsp-bass-forge-controls, .dsp-bass-punch-controls)';
+
+// *** Bass Forge and Bass Punch: a strip with no name. Its dials start at the
+// pane's own edge; centred, they were the one row of the rack that began
+// somewhere else.
+
+#{$strip} {
+  padding: 14px 16px;
+
+  > .dsp-band-dials {
+    justify-content: flex-start;
+    column-gap: 10px;
+
+    > .labelled-knob.labelled-knob.labelled-knob {
+      max-width: calc(var(--plain-knob) + 28px);
+    }
+  }
+}
+
+// On a wide page the strip's right half was empty and what the dials do stood
+// under it, on lines of the graph's height. There, the notes stand in that
+// half: the pane keeps it clear, and they are placed over it (they come after
+// the pane in the page, so they are anchored to it).
+@container dsp-card (min-width: #{$bp-lg}) {
+  #{$body}:has(> :is(.dsp-bass-forge-controls, .dsp-bass-punch-controls)) {
+    position: relative;
+  }
+
+  #{$strip} {
+    padding-right: 46%;
+    anchor-name: --dial-strip;
+  }
+
+  #{$strip} ~ .dsp-dimension-note {
+    position: absolute;
+    right: calc(anchor(right) + 16px);
+    width: calc(44cqi - 40px);
+    margin: 0;
+    position-anchor: --dial-strip;
+    text-align: start;
+  }
+
+  // One note stands at the strip's middle; of two, one ends there and the
+  // other begins.
+  #{$strip} + .dsp-dimension-note:not(:has(+ .dsp-dimension-note)) {
+    top: anchor(top);
+    bottom: anchor(bottom);
+    display: flex;
+    align-items: center;
+  }
+
+  #{$strip} + .dsp-dimension-note:has(+ .dsp-dimension-note) {
+    bottom: calc(anchor(center) + 4px);
+  }
+
+  #{$strip} + .dsp-dimension-note + .dsp-dimension-note {
+    top: calc(anchor(center) + 4px);
+  }
+}
+
+// *** The Knob EQ: its needles in a well as tall as they are. In a tall window
+// the well took all that was left, and the two meters stood in the middle of a
+// dark field three times their height.
+
+#{$page} .dsp-knob-eq {
+  flex: 0 1 auto;
+  gap: 12px;
+
+  > .dsp-knob-eq__meters {
+    flex: 0 0 auto;
+    align-items: center;
+    border-radius: 12px;
+    background: var(--plain-lift);
+    padding: 12px;
+
+    > .dsp-knob-eq__meter {
+      width: min(46%, 440px, max(150px, (100cqb - 466px) * 1.7));
+    }
+  }
+
+  // Texture: its dial under its name from the left, its five voices beside.
+  .dsp-knob-eq__texture {
+    justify-content: start;
+  }
+}
+
+// Three ranges across: Texture stood on a row of its own under them, one dial
+// in the middle of the page's width. It stands beside the needles instead, in
+// the row they already take, and the page is that row shorter.
+@container dsp-card (min-width: #{$bp-sm + 1px}) and (max-width: #{$bp-lg}) {
+  #{$page} .dsp-knob-eq {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+
+    > .dsp-knob-eq__meters {
+      grid-area: 1 / 1 / auto / span 2;
+
+      > .dsp-knob-eq__meter {
+        width: min(47%, max(120px, (100cqb - 420px) * 1.1));
+      }
+    }
+
+    > .dsp-knob-eq__deck {
+      display: contents;
+
+      > .dsp-knob-eq__range {
+        grid-row: 2;
+      }
+
+      > .dsp-knob-eq__range--texture {
+        grid-area: 1 / 3;
+      }
+    }
+  }
+}

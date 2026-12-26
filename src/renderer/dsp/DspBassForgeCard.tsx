@@ -5,6 +5,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { DSP_DEFAULTS, IBassForgeSettings } from '../../common/dsp/chain';
+import DevicePicture from '../device/DevicePicture';
+import { DeviceHand, useDeviceDrag } from '../device/deviceStage';
+import startBassForgeReader from '../device/readers/bassForge';
 import { useTranslation } from '../utils/I18nContext';
 import DspBassForgeBar from './DspBassForgeBar';
 import DspBassForgeGraph from './DspBassForgeGraph';
@@ -18,6 +21,29 @@ interface IDspBassForgeCardProps {
   /** The stage's power switch, the same edit as the rail's (`dspStageSwitch`). */
   onToggle: () => void;
 }
+
+interface ISplitPullProps {
+  isLive: boolean;
+  onPull: (splitHz: number) => void;
+  onEnd: () => void;
+}
+
+/**
+ * Split pulled on the picture itself, where a theme's device draws it on a
+ * path no fader has: a moon's arc, a frog among eight lily pads. The device
+ * answers the hertz of the nearest place, already on the dial's own steps.
+ */
+const SplitPull = ({ isLive, onPull, onEnd }: ISplitPullProps) => {
+  useDeviceDrag('forge.split', {
+    onDrag: (value) => {
+      if (isLive && typeof value === 'number') {
+        onPull(value);
+      }
+    },
+    onEnd,
+  });
+  return undefined;
+};
 
 /**
  * The Bass Forge page: what the stage made, then the six decisions behind it.
@@ -85,20 +111,35 @@ const DspBassForgeCard = ({
           >
             {t('dsp.bassForge.isolate')}
           </span>
-          <Switch
-            id="dsp-bass-forge-isolate"
-            isOn={bassForge.isolate}
-            isDisabled={!bassForge.enabled}
-            handleToggle={() => {
-              onPatch({ ...bassForge, isolate: !bassForge.isolate });
-              onCommit();
+          <DeviceHand
+            id="stage.isolate"
+            control={{
+              value: bassForge.isolate,
+              text: { off: !bassForge.enabled },
             }}
-            ariaLabel={t('dsp.bassForge.isolate')}
-          />
+          >
+            <Switch
+              id="dsp-bass-forge-isolate"
+              isOn={bassForge.isolate}
+              isDisabled={!bassForge.enabled}
+              handleToggle={() => {
+                onPatch({ ...bassForge, isolate: !bassForge.isolate });
+                onCommit();
+              }}
+              ariaLabel={t('dsp.bassForge.isolate')}
+            />
+          </DeviceHand>
         </div>
       }
     >
-      <DspBassForgeGraph bassForge={bassForge} />
+      <DevicePicture read={startBassForgeReader}>
+        <DspBassForgeGraph bassForge={bassForge} />
+      </DevicePicture>
+      <SplitPull
+        isLive={bassForge.enabled}
+        onPull={(splitHz) => patch({ splitHz })}
+        onEnd={onCommit}
+      />
 
       <div className="dsp-band dsp-bass-forge-controls">
         <div className="dsp-band-dials">
@@ -106,6 +147,7 @@ const DspBassForgeCard = ({
               this one defines: nothing above it reaches either generator.
               Bounds mirror `RANGES.bassSplitHz`, which is what clamps them. */}
           <Dial
+            place="bassForge.forge.split"
             labelKey="dsp.bassForge.splitHz"
             value={bassForge.splitHz}
             defaultValue={DSP_DEFAULTS.bassForge.splitHz}
@@ -123,6 +165,7 @@ const DspBassForgeCard = ({
               of this dial at half the effect the generator can make wherever
               Mix sat below full. `RANGES.bassForgeAmount` carries the rest. */}
           <Dial
+            place="bassForge.forge.sub"
             labelKey="dsp.bassForge.subAmount"
             value={bassForge.subAmount}
             defaultValue={DSP_DEFAULTS.bassForge.subAmount}
@@ -139,6 +182,7 @@ const DspBassForgeCard = ({
               octave, which let the ear reconstruct a pitch a laptop speaker
               radiates nothing at. */}
           <Dial
+            place="bassForge.forge.presence"
             labelKey="dsp.bassForge.presenceAmount"
             value={bassForge.presenceAmount}
             defaultValue={DSP_DEFAULTS.bassForge.presenceAmount}
@@ -155,6 +199,7 @@ const DspBassForgeCard = ({
               The full span, unlike the Exciter's 0.7 ceiling: see
               `RANGES.bassForgeTexture` for why that ceiling does not apply. */}
           <Dial
+            place="bassForge.forge.texture"
             labelKey="dsp.bassForge.texture"
             value={bassForge.texture}
             defaultValue={DSP_DEFAULTS.bassForge.texture}
@@ -170,6 +215,7 @@ const DspBassForgeCard = ({
               and a gain has nothing to bite on. It pushes what they made into
               an asymmetric saturator, which is the whole of "hot" here. */}
           <Dial
+            place="bassForge.forge.drive"
             labelKey="dsp.bassForge.driveDb"
             value={bassForge.driveDb}
             defaultValue={DSP_DEFAULTS.bassForge.driveDb}
@@ -184,6 +230,7 @@ const DspBassForgeCard = ({
           {/* Last, because it scales everything to its left: how much of what
               the two generators made is allowed back into the signal. */}
           <Dial
+            place="bassForge.forge.mix"
             labelKey="dsp.bassForge.mix"
             value={bassForge.mix}
             defaultValue={DSP_DEFAULTS.bassForge.mix}

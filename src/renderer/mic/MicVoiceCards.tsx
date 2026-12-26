@@ -20,7 +20,9 @@ import {
 import { Dial, ProcessorCard } from '../dsp/DspControls';
 import MicPresetBar from './MicPresetBar';
 import { useTranslation } from '../utils/I18nContext';
+import MicGateDevice from './MicGateDevice';
 import MicGateLive from './MicGateLive';
+import MicLowCutDevice from './MicLowCutDevice';
 import MicLowCutLive from './MicLowCutLive';
 import type { IMicLevel } from './useMicLevels';
 
@@ -88,63 +90,79 @@ export const MicLowCutCard = ({
         />
       }
     >
-      <MicLowCutLive
+      <MicLowCutDevice
         voice={voice}
+        shown={shown}
         on={on}
         live={live}
         onCut={(lowCutHz) => patch({ lowCutHz })}
         onCommit={onCommit}
-      />
-      <div className="dsp-band">
-        <div className="dsp-band-head">
-          <span className="dsp-band-title">{t('mic.lowCut.group.below')}</span>
+      >
+        <MicLowCutLive
+          voice={voice}
+          on={on}
+          live={live}
+          onCut={(lowCutHz) => patch({ lowCutHz })}
+          onCommit={onCommit}
+        />
+      </MicLowCutDevice>
+      <div className="mic-stage-groups">
+        <div className="dsp-band">
+          <div className="dsp-band-head">
+            <span className="dsp-band-title">
+              {t('mic.lowCut.group.below')}
+            </span>
+          </div>
+          <p className="dsp-band-hint">{t('mic.lowCut.group.belowHint')}</p>
+          <div className="dsp-band-dials">
+            <Dial
+              place="micLowCut.below.cut"
+              labelKey="mic.lowCut.cut"
+              value={shown.lowCutHz > 0 ? shown.lowCutHz : LOW_CUT_WHEN_ON}
+              defaultValue={LOW_CUT_WHEN_ON}
+              min={VOICE_RANGES.lowCutHz.min}
+              max={VOICE_RANGES.lowCutHz.max}
+              unit="Hz"
+              step={1}
+              isDisabled={!on}
+              onChange={(lowCutHz) => patch({ lowCutHz })}
+              onCommit={onCommit}
+            />
+            <Dial
+              place="micLowCut.below.proximity"
+              labelKey="mic.lowCut.proximity"
+              value={shown.proximityDb}
+              defaultValue={VOICE_DEFAULTS.proximityDb}
+              min={VOICE_RANGES.proximityDb.min}
+              max={VOICE_RANGES.proximityDb.max}
+              unit="dB"
+              step={0.5}
+              isDisabled={!on}
+              onChange={(proximityDb) => patch({ proximityDb })}
+              onCommit={onCommit}
+            />
+          </div>
         </div>
-        <p className="dsp-band-hint">{t('mic.lowCut.group.belowHint')}</p>
-        <div className="dsp-band-dials">
-          <Dial
-            labelKey="mic.lowCut.cut"
-            value={shown.lowCutHz > 0 ? shown.lowCutHz : LOW_CUT_WHEN_ON}
-            defaultValue={LOW_CUT_WHEN_ON}
-            min={VOICE_RANGES.lowCutHz.min}
-            max={VOICE_RANGES.lowCutHz.max}
-            unit="Hz"
-            step={1}
-            isDisabled={!on}
-            onChange={(lowCutHz) => patch({ lowCutHz })}
-            onCommit={onCommit}
-          />
-          <Dial
-            labelKey="mic.lowCut.proximity"
-            value={shown.proximityDb}
-            defaultValue={VOICE_DEFAULTS.proximityDb}
-            min={VOICE_RANGES.proximityDb.min}
-            max={VOICE_RANGES.proximityDb.max}
-            unit="dB"
-            step={0.5}
-            isDisabled={!on}
-            onChange={(proximityDb) => patch({ proximityDb })}
-            onCommit={onCommit}
-          />
-        </div>
-      </div>
-      <div className="dsp-band">
-        <div className="dsp-band-head">
-          <span className="dsp-band-title">{t('mic.lowCut.group.pops')}</span>
-        </div>
-        <p className="dsp-band-hint">{t('mic.lowCut.group.popsHint')}</p>
-        <div className="dsp-band-dials">
-          <Dial
-            labelKey="mic.lowCut.plosive"
-            value={Math.round(shown.deplosive * 100)}
-            defaultValue={0}
-            min={0}
-            max={100}
-            unit="%"
-            step={1}
-            isDisabled={!on}
-            onChange={(percent) => patch({ deplosive: percent / 100 })}
-            onCommit={onCommit}
-          />
+        <div className="dsp-band">
+          <div className="dsp-band-head">
+            <span className="dsp-band-title">{t('mic.lowCut.group.pops')}</span>
+          </div>
+          <p className="dsp-band-hint">{t('mic.lowCut.group.popsHint')}</p>
+          <div className="dsp-band-dials">
+            <Dial
+              place="micLowCut.pops.plosive"
+              labelKey="mic.lowCut.plosive"
+              value={Math.round(shown.deplosive * 100)}
+              defaultValue={0}
+              min={0}
+              max={100}
+              unit="%"
+              step={1}
+              isDisabled={!on}
+              onChange={(percent) => patch({ deplosive: percent / 100 })}
+              onCommit={onCommit}
+            />
+          </div>
         </div>
       </div>
     </ProcessorCard>
@@ -192,89 +210,104 @@ export const MicGateCard = ({
         />
       }
     >
-      <MicGateLive
-        thresholdDb={voice.gateThresholdDb}
-        rangeDb={voice.gateRangeDb}
+      <MicGateDevice
         latest={latest}
         live={live && on}
-        isDisabled={!on}
+        rangeDb={voice.gateRangeDb}
         onThreshold={(gateThresholdDb) => patch({ gateThresholdDb })}
         onCommit={onCommit}
-      />
-      <div className="dsp-band">
-        <div className="dsp-band-head">
-          <span className="dsp-band-title">{t('mic.gate.group.level')}</span>
+      >
+        <MicGateLive
+          thresholdDb={voice.gateThresholdDb}
+          rangeDb={voice.gateRangeDb}
+          latest={latest}
+          live={live && on}
+          isDisabled={!on}
+          onThreshold={(gateThresholdDb) => patch({ gateThresholdDb })}
+          onCommit={onCommit}
+        />
+      </MicGateDevice>
+      <div className="mic-stage-groups">
+        <div className="dsp-band">
+          <div className="dsp-band-head">
+            <span className="dsp-band-title">{t('mic.gate.group.level')}</span>
+          </div>
+          <p className="dsp-band-hint">{t('mic.gate.group.levelHint')}</p>
+          <div className="dsp-band-dials">
+            <Dial
+              place="micGate.level.threshold"
+              labelKey="mic.gate.threshold"
+              value={voice.gateThresholdDb}
+              defaultValue={VOICE_DEFAULTS.gateThresholdDb}
+              min={r.gateThresholdDb.min}
+              max={r.gateThresholdDb.max}
+              unit="dB"
+              step={1}
+              isDisabled={!on}
+              onChange={(gateThresholdDb) => patch({ gateThresholdDb })}
+              onCommit={onCommit}
+            />
+            <Dial
+              place="micGate.level.range"
+              labelKey="mic.gate.range"
+              value={voice.gateRangeDb}
+              defaultValue={VOICE_DEFAULTS.gateRangeDb}
+              min={r.gateRangeDb.min}
+              max={r.gateRangeDb.max}
+              unit="dB"
+              step={1}
+              isDisabled={!on}
+              onChange={(gateRangeDb) => patch({ gateRangeDb })}
+              onCommit={onCommit}
+            />
+          </div>
         </div>
-        <p className="dsp-band-hint">{t('mic.gate.group.levelHint')}</p>
-        <div className="dsp-band-dials">
-          <Dial
-            labelKey="mic.gate.threshold"
-            value={voice.gateThresholdDb}
-            defaultValue={VOICE_DEFAULTS.gateThresholdDb}
-            min={r.gateThresholdDb.min}
-            max={r.gateThresholdDb.max}
-            unit="dB"
-            step={1}
-            isDisabled={!on}
-            onChange={(gateThresholdDb) => patch({ gateThresholdDb })}
-            onCommit={onCommit}
-          />
-          <Dial
-            labelKey="mic.gate.range"
-            value={voice.gateRangeDb}
-            defaultValue={VOICE_DEFAULTS.gateRangeDb}
-            min={r.gateRangeDb.min}
-            max={r.gateRangeDb.max}
-            unit="dB"
-            step={1}
-            isDisabled={!on}
-            onChange={(gateRangeDb) => patch({ gateRangeDb })}
-            onCommit={onCommit}
-          />
-        </div>
-      </div>
-      <div className="dsp-band">
-        <div className="dsp-band-head">
-          <span className="dsp-band-title">{t('mic.gate.group.time')}</span>
-        </div>
-        <p className="dsp-band-hint">{t('mic.gate.group.timeHint')}</p>
-        <div className="dsp-band-dials">
-          <Dial
-            labelKey="mic.gate.attack"
-            value={voice.gateAttackMs}
-            defaultValue={VOICE_DEFAULTS.gateAttackMs}
-            min={r.gateAttackMs.min}
-            max={r.gateAttackMs.max}
-            unit="ms"
-            step={0.1}
-            isDisabled={!on}
-            onChange={(gateAttackMs) => patch({ gateAttackMs })}
-            onCommit={onCommit}
-          />
-          <Dial
-            labelKey="mic.gate.hold"
-            value={voice.gateHoldMs}
-            defaultValue={VOICE_DEFAULTS.gateHoldMs}
-            min={r.gateHoldMs.min}
-            max={r.gateHoldMs.max}
-            unit="ms"
-            step={10}
-            isDisabled={!on}
-            onChange={(gateHoldMs) => patch({ gateHoldMs })}
-            onCommit={onCommit}
-          />
-          <Dial
-            labelKey="mic.gate.release"
-            value={voice.gateReleaseMs}
-            defaultValue={VOICE_DEFAULTS.gateReleaseMs}
-            min={r.gateReleaseMs.min}
-            max={r.gateReleaseMs.max}
-            unit="ms"
-            step={5}
-            isDisabled={!on}
-            onChange={(gateReleaseMs) => patch({ gateReleaseMs })}
-            onCommit={onCommit}
-          />
+        <div className="dsp-band">
+          <div className="dsp-band-head">
+            <span className="dsp-band-title">{t('mic.gate.group.time')}</span>
+          </div>
+          <p className="dsp-band-hint">{t('mic.gate.group.timeHint')}</p>
+          <div className="dsp-band-dials">
+            <Dial
+              place="micGate.time.attack"
+              labelKey="mic.gate.attack"
+              value={voice.gateAttackMs}
+              defaultValue={VOICE_DEFAULTS.gateAttackMs}
+              min={r.gateAttackMs.min}
+              max={r.gateAttackMs.max}
+              unit="ms"
+              step={0.1}
+              isDisabled={!on}
+              onChange={(gateAttackMs) => patch({ gateAttackMs })}
+              onCommit={onCommit}
+            />
+            <Dial
+              place="micGate.time.hold"
+              labelKey="mic.gate.hold"
+              value={voice.gateHoldMs}
+              defaultValue={VOICE_DEFAULTS.gateHoldMs}
+              min={r.gateHoldMs.min}
+              max={r.gateHoldMs.max}
+              unit="ms"
+              step={10}
+              isDisabled={!on}
+              onChange={(gateHoldMs) => patch({ gateHoldMs })}
+              onCommit={onCommit}
+            />
+            <Dial
+              place="micGate.time.release"
+              labelKey="mic.gate.release"
+              value={voice.gateReleaseMs}
+              defaultValue={VOICE_DEFAULTS.gateReleaseMs}
+              min={r.gateReleaseMs.min}
+              max={r.gateReleaseMs.max}
+              unit="ms"
+              step={5}
+              isDisabled={!on}
+              onChange={(gateReleaseMs) => patch({ gateReleaseMs })}
+              onCommit={onCommit}
+            />
+          </div>
         </div>
       </div>
     </ProcessorCard>

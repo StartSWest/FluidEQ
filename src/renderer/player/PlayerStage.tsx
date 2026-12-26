@@ -12,6 +12,7 @@ import { FULL_VIEW, sceneViewOf, type TSceneView } from '../graph/sceneView';
 import ScenePreview, { type TPreviewTrouble } from '../plus/ScenePreview';
 import { useHoldGraphAutoCycle } from '../utils/graphAutoCycle';
 import type { IAmpPicture } from './ampGround';
+import { stageFrostPanes, type IStageGlass } from './stageFrost';
 import type { IGraphScenePack } from './useGraphScenePack';
 import { layoutBoxIn, type ILayoutBox } from '../utils/layoutBox';
 
@@ -39,6 +40,8 @@ interface IPlayerStageProps {
    * song's words, as it plays (`ampGround.ts`). Absent, nothing is read.
    */
   onPicture?: (picture: IAmpPicture) => void;
+  /** The blur of the amp's glass over it, in CSS pixels; none at 0. */
+  frostPx?: number;
 }
 
 /** The whole picture: the folded line's, and the stage's until measured. */
@@ -86,6 +89,11 @@ const groundPlaces = (
   ];
 };
 
+const sameGlass = (a: IStageGlass | undefined, b: IStageGlass) =>
+  a?.height === b.height &&
+  a.headerFoot === b.headerFoot &&
+  a.frostTop === b.frostTop;
+
 const samePlaces = (
   a: readonly TSceneProbeRect[],
   b: readonly TSceneProbeRect[],
@@ -116,12 +124,15 @@ const PlayerStage = ({
   onVersionFailed,
   panel,
   onPicture,
+  frostPx = 0,
 }: IPlayerStageProps) => {
   const layerRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<TSceneView>(FULL_VIEW);
   // Where the picture is read for the amp's grounds: the whole of it until
   // the stage and its panel are measured, and behind the folded line.
   const [places, setPlaces] = useState(WHOLE_PICTURE);
+  // Where the amp's glass lies on it (`stageFrost.ts`).
+  const [glass, setGlass] = useState<IStageGlass>();
   // How much of the panel the transport stands over, from its foot: the
   // scene's band stands on it (`bandAboveControls`).
   const [coveredShare, setCoveredShare] = useState(0);
@@ -170,10 +181,28 @@ const PlayerStage = ({
 
   useLayoutEffect(() => {
     const layer = layerRef.current;
-    if (!layer || !panel || typeof ResizeObserver === 'undefined') {
+    if (!layer || typeof ResizeObserver === 'undefined') {
       viewRef.current = FULL_VIEW;
       setPlaces(WHOLE_PICTURE);
       return undefined;
+    }
+    const layGlass = (next: IStageGlass) =>
+      setGlass((before) => (sameGlass(before, next) ? before : next));
+    if (!panel) {
+      viewRef.current = FULL_VIEW;
+      setPlaces(WHOLE_PICTURE);
+      // Folded to one line, whose glass is its lower half
+      // (`_miniPlayerStage.scss`, with no transport to start from).
+      const measureLine = () =>
+        layGlass({
+          height: layer.offsetHeight,
+          headerFoot: 0,
+          frostTop: layer.offsetHeight / 2,
+        });
+      measureLine();
+      const line = new ResizeObserver(measureLine);
+      line.observe(layer);
+      return () => line.disconnect();
     }
     const measure = () => {
       // Laid out, never drawn: the column's opening turns the panel and the
@@ -209,6 +238,12 @@ const PlayerStage = ({
         '--player-frost-top',
         `${Math.round(frostTop - layerBox.top)}px`,
       );
+      const header = root?.querySelector(':scope > .player-title');
+      layGlass({
+        height: layerBox.height,
+        headerFoot: header instanceof HTMLElement ? header.offsetHeight : 0,
+        frostTop: Math.round(frostTop - layerBox.top),
+      });
       const words = panel.querySelector('.player-hero__now');
       const next = groundPlaces(
         layerBox,
@@ -245,6 +280,11 @@ const PlayerStage = ({
     [places, onPicture],
   );
 
+  const frost = useMemo(
+    () => (glass ? stageFrostPanes(glass, frostPx) : undefined),
+    [glass, frostPx],
+  );
+
   const shapeFrame = useCallback(
     (frame: ISceneFrame): ISceneFrame =>
       viewRef.current === FULL_VIEW
@@ -275,6 +315,7 @@ const PlayerStage = ({
           onDrawn={onDrawn}
           shapeFrame={panel !== undefined ? shapeFrame : undefined}
           probe={probe}
+          frost={frost}
         />
       )}
     </div>

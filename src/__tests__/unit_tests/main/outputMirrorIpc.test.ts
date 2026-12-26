@@ -86,6 +86,7 @@ beforeEach(() => {
     {
       start: (...args) => mockStart(...args),
       reroute: () => Promise.resolve(),
+      republish: () => Promise.resolve(),
       retargetMain: mockRetarget,
       onHealth: () => undefined,
     },

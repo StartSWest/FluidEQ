@@ -40,7 +40,7 @@ import {
 import { peekScheduled, scheduleWrite } from './asyncWriter';
 import type { TWindowModes } from './windowMode';
 import { linuxWindowSizeOf } from './linux/linuxWindowSize';
-import type { TWindowZoom } from './windowZoom';
+import { ZOOM_RULE, type TWindowZoom } from './windowZoom';
 
 const WINDOW_STATE_FILENAME = 'window-state.json';
 
@@ -65,6 +65,8 @@ interface IWindowState {
   isPinned?: boolean;
   /** The listener's own zoom, in levels, over what the screen calls for. */
   zoom?: number;
+  /** Which rule wrote it down (`ZOOM_RULE`). */
+  zoomRule?: number;
 }
 
 /**
@@ -182,6 +184,7 @@ export const createWindowPlacement = ({
       };
       if (isCoordinate(parsed.zoom)) {
         state.zoom = parsed.zoom;
+        state.zoomRule = parsed.zoomRule;
       }
       // The amp's place and height. A file from when there were two amps
       // kept one of each, and the one the window was last is the one it
@@ -282,6 +285,7 @@ export const createWindowPlacement = ({
           : {}),
         isPinned: modes.isPinned,
         zoom: windowZoom.own(),
+        zoomRule: ZOOM_RULE,
       };
       scheduleWrite(windowStatePath(), JSON.stringify(state, null, 2)).catch(
         (error: unknown) =>
@@ -329,6 +333,7 @@ export const createWindowPlacement = ({
       isMaximized: isLive ? window.isMaximized() : false,
       isFullScreen: isLive ? window.isFullScreen() : false,
       isSystemFullScreen: isLive ? windowModes.isSystemFullScreen() : false,
+      isBeingSized: isLive ? windowModes.isBeingSized() : false,
       mode: modes.mode,
       isPinned: modes.isPinned,
       zoom: isLive ? window.webContents.getZoomFactor() : 1,

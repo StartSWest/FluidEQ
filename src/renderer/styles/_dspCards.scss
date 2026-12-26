@@ -85,7 +85,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   // it was a pale word on a pale screen, so there it is the caution ink's
   // deep amber (`--ink-caution`, App.scss), which a dark window leaves unset.
   .is-fixed {
-    color: var(--ink-caution, rgb(255, 196, 126));
+    color: var(--dsp-aside, var(--ink-caution, rgb(255, 196, 126)));
   }
 
   .is-warning {
@@ -410,12 +410,11 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   line-height: 1.4;
 }
 
-// Warm rather than the rack's cyan, matching the bar the display gives it. It
-// is not a fourth band and must not read as one: a different effect, its own
+// In the ink the display gives its bar (`counterInk`). It is not a fourth band and must not read as one: a different effect, its own
 // bandpass, its own colour.
 .dsp-band-organic {
   // The one fill a stage keeps, inside the card's edge like every band.
-  background: rgba(255, 176, 89, 0.05);
+  background: color-mix(in srgb, var(--dsp-counter, #{$amber}) 5%, transparent);
 }
 
 // Full width above the bands, because it reports on all of them at once.
@@ -491,22 +490,15 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   }
 }
 
-// Exciter has two scopes under its display: Align and Organic affect the whole
-// processor, while the three generator cards affect one band each. On a line
-// of their own the global pair leads; split, the bands lead and the pair sits
-// under them.
-//
-// `wrap-reverse` is that switch with no width written down. The pair is first
-// in the flex order, so it opens the line while everything fits, and its line
-// is the one sent to the bottom once the row splits. The band row's basis is
-// three bands at full dial size, so the split comes exactly when one line
-// would start narrowing their dials. It used to be decided by the window's
-// HEIGHT, which on a tall window left three bands 290px wide holding five
-// 78px dials each, drawn over one another.
+// The Exciter's two scopes, one under the other at every width: its three
+// bands, and under them the pair that works on the whole of it. On a card wide
+// enough for one line the pair used to open it, before the bands, and hung
+// lower than they did by the room it keeps under a row (Ivan, 2026-12-22, on a
+// 2K window). Such a card is a tall one too, and has the second line to give.
 .dsp-exciter-controls {
   display: flex;
   flex: 1 1 100%;
-  flex-wrap: wrap-reverse;
+  flex-direction: column;
   align-items: stretch;
   gap: 10px;
   width: 100%;
@@ -521,17 +513,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   gap: 10px;
 }
 
-// Always three abreast. Five dials, their 2px gaps, the band's padding and
-// border make one band `5 × knob + 30px`.
-.dsp-exciter-band-row {
-  flex: 3 1 calc(3 * (5 * var(--dsp-knob) + 30px) + 20px);
-}
-
-.dsp-exciter-global-row {
-  flex: 1 1 420px;
-  order: -1;
-}
-
+// Always three abreast.
 .dsp-exciter-band-row > .dsp-band {
   flex: 1 1 0;
 }

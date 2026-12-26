@@ -10,6 +10,7 @@ import path from 'path';
 import { app } from 'electron';
 import log from 'electron-log';
 import { saveDownload } from './modelDownload';
+import { beginWork } from './workUnderway';
 
 /**
  * The Voice module's model, downloaded once when the user asks for it.
@@ -265,10 +266,13 @@ export const downloadDenoiseModel = (
   if (!inFlight) {
     const controller = new AbortController();
     const listeners = new Set<TModelProgress>();
+    // An update waits for it (`workUnderway.ts`).
+    const endWork = beginWork();
     const done = fetchModel(controller.signal, (progress) =>
       listeners.forEach((listener) => listener(progress)),
     ).finally(() => {
       inFlight = undefined;
+      endWork();
     });
     inFlight = { done, controller, listeners };
   }

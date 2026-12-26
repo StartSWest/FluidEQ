@@ -16,6 +16,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
+import type { CSSProperties } from 'react';
 import {
   libraryTileHue,
   libraryTileInitials,
@@ -24,6 +25,7 @@ import {
   libraryMediaUrl,
   librarySizedArtUrl,
 } from '../../common/library/mediaUrl';
+import { coverLean } from '../utils/coverTile';
 
 export type TLibraryCoverArtSize = 'row' | 'tile' | 'cover';
 
@@ -53,10 +55,18 @@ interface ILibraryCoverArtProps {
  * `95% 62%` (`_theme.scss`): those stops are a glow layered over dark art,
  * this hue IS the background, and the initials drawn on it need to read as
  * white text rather than fight the colour for attention.
+ *
+ * Only what the name says of it: the stylesheet makes the square
+ * (`_libraryList.scss`), and on a theme's panel makes it of the panel
+ * (`coverTile.ts`).
  */
-const libraryTileBackground = (label: string): string => {
-  const hue = libraryTileHue(label);
-  return `linear-gradient(155deg, hsl(${hue}deg 58% 34%), hsl(${hue}deg 66% 20%))`;
+const libraryTileStyle = (label: string): CSSProperties => {
+  const lean = coverLean(label);
+  return {
+    '--tile-hue': `${libraryTileHue(label)}deg`,
+    '--tile-a': lean.a.toFixed(4),
+    '--tile-b': lean.b.toFixed(4),
+  } as CSSProperties;
 };
 
 /** The picture a cached cover is drawn from at each size (see below). */
@@ -118,7 +128,7 @@ const LibraryCoverArt = ({
       ) : (
         <span
           className="library-cover-art__tile"
-          style={{ background: libraryTileBackground(label) }}
+          style={libraryTileStyle(label)}
           aria-hidden="true"
         >
           {libraryTileInitials(label)}

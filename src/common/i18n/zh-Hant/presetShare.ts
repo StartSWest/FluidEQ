@@ -13,7 +13,7 @@ export default {
   'presetShare.linkCopied': '已複製分享連結',
   'presetShare.linkMaking': '正在產生連結…',
   'presetShare.linkFailed.signedOut': '登入後才能產生連結',
-  'presetShare.linkFailed.suspended': '此帳號目前無法分享',
+  'presetShare.linkFailed.suspended': '此帳戶目前無法分享',
   'presetShare.linkFailed.rateLimited': '這一小時的連結太多了',
   'presetShare.linkFailed.tooMany': '已達連結數量上限',
   'presetShare.linkFailed.takenDown': '這個連結已被移除',

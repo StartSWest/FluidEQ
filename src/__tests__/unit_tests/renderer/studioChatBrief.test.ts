@@ -36,6 +36,9 @@ describe("the Studio chat's brief", () => {
   it('names the look and hear tools as the chat’s own, and asks for no switch', () => {
     expect(brief).toContain('FluidEQ gave it to you in this chat');
     expect(brief).toContain('HEAR THE SONG BEFORE YOU DESIGN FOR IT');
+    // A song is asked for when there is a scene to design for it, not
+    // before every colour changed.
+    expect(brief).toMatch(/For any other\s+change[^:]*never ask for a song/);
     expect(brief).not.toContain('If you do not have the tool');
     expect(brief).not.toContain('Let your AI see the stage');
     expect(brief).not.toContain('CONNECT TO FLUIDEQ FIRST');

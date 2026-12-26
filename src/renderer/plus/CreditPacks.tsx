@@ -17,6 +17,7 @@ import { useTranslation } from '../utils/I18nContext';
 import CoinMedal from './CoinMedal';
 import { creditsText } from './credits';
 import packCoins from './packCoins';
+import { useSaleFrom } from './saleFrom';
 import { checkoutCreditPack, onCheckoutReturned } from './sceneStore';
 
 /** The pack the store suggests: twelve credits, or the middle of what is sold. */
@@ -59,6 +60,7 @@ export const storeFailureKey = (
  */
 export const usePackCheckout = (balance: number) => {
   const { locale } = useTranslation();
+  const from = useSaleFrom();
   const [opening, setOpening] = useState(false);
   const [paidFrom, setPaidFrom] = useState<number>();
   const [failure, setFailure] = useState<TranslationKey>();
@@ -84,7 +86,7 @@ export const usePackCheckout = (balance: number) => {
     }
     setOpening(true);
     setFailure(undefined);
-    checkoutCreditPack(packId, locale)
+    checkoutCreditPack(packId, locale, from)
       .then((outcome) => {
         setOpening(false);
         if (outcome.ok) {

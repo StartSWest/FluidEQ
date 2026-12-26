@@ -20,6 +20,7 @@
 import { compile } from 'sass';
 import { readdirSync, readFileSync } from 'fs';
 import path from 'path';
+import { unnamedSubjects } from './hasSubjects';
 
 const STYLES_DIR = path.join(
   __dirname,
@@ -31,6 +32,8 @@ const STYLES_DIR = path.join(
 );
 
 const failures: string[] = [];
+/** Rules that dress "everything" after a `:has()` (`hasSubjects.ts`). */
+const hasOffenders: string[] = [];
 
 /**
  * Every stylesheet under the styles folder, subfolders included, by its path
@@ -47,12 +50,19 @@ readdirSync(STYLES_DIR)
   .filter((name) => name.endsWith('.scss') && !name.startsWith('_'))
   .forEach((name) => {
     try {
-      compile(path.join(STYLES_DIR, name), {
+      const { css } = compile(path.join(STYLES_DIR, name), {
         loadPaths: [STYLES_DIR],
         // Third-party deprecations are not this check's business; it is looking
         // for stylesheets that do not build.
         quietDeps: true,
       });
+      css
+        .replace(/\/\*[\s\S]*?\*\//g, '')
+        .match(/[^{};]+(?=\{)/g)
+        ?.map((head) => head.trim())
+        .filter((head) => !head.startsWith('@'))
+        .flatMap(unnamedSubjects)
+        .forEach((selector) => hasOffenders.push(`${name}  ${selector}`));
     } catch (error) {
       failures.push(`${name}\n${(error as Error).message}`);
     }
@@ -61,6 +71,13 @@ readdirSync(STYLES_DIR)
 if (failures.length > 0) {
   console.error(
     `\n${failures.length} stylesheet(s) failed to compile:\n\n${failures.join('\n\n')}\n`,
+  );
+  process.exit(1);
+}
+
+if (hasOffenders.length > 0) {
+  console.error(
+    `\n${hasOffenders.length} selector(s) go on from a :has() to everything — name what they dress, or the browser dresses the whole window again at every change (.erb/scripts/hasSubjects.ts):\n\n${hasOffenders.join('\n')}\n`,
   );
   process.exit(1);
 }
@@ -130,5 +147,5 @@ if (trackingOffenders.length > 0) {
 }
 
 console.log(
-  `All stylesheets compile, every font-weight uses the scale, and every letter-spacing goes through tracking().`,
+  `All stylesheets compile, every :has() names what it dresses, every font-weight uses the scale, and every letter-spacing goes through tracking().`,
 );

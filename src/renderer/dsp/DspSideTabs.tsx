@@ -4,9 +4,14 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
+import type { IEngineLatency } from 'common/engineHealth';
+import { pieceOfStage, pressForDevice } from '../device/aheadDevices';
+import { approachDevice } from '../device/wornDevices';
 import { useTranslation } from '../utils/I18nContext';
+import { formatLatencyMs } from '../components/LatencyReadout';
 import DspRailRow from './DspRailRow';
 import DspSectionIcon from './DspSectionIcon';
+import { railDelayFrames, type ILinearLayers } from './railDelays';
 import {
   DSP_HEADSET_SECTIONS,
   DSP_LEVEL_SECTIONS,
@@ -25,7 +30,10 @@ interface IDspSideTabsProps {
   changed: readonly TDspSection[];
   /** A stage's own switch on its row: what the card's power switch does. */
   onToggle: (section: TDspSection) => void;
-  /** Root bypass disables filter pages, but never the playback transition. */
+  /**
+   * Root bypass puts the filters' controls out of reach, never the playback
+   * transition's. Their pages can always be opened.
+   */
   filtersDisabled: boolean;
   /**
    * The Curve and the headset correction, which are the main EQ's and play
@@ -35,6 +43,9 @@ interface IDspSideTabsProps {
   eqLayersDisabled: boolean;
   /** Transitions belong to Library playback, including its browser fallback. */
   playbackDisabled: boolean;
+  /** The delay of the output on the page, stage by stage; none while unknown. */
+  latency?: IEngineLatency;
+  linear: ILinearLayers;
 }
 
 /**
@@ -63,8 +74,19 @@ const DspSideTabs = ({
   filtersDisabled,
   eqLayersDisabled,
   playbackDisabled,
+  latency,
+  linear,
 }: IDspSideTabsProps) => {
   const { t } = useTranslation();
+  /** A dash where nothing is measured: off, or not known. Never a guess. */
+  const delayText = (id: TDspSection): string => {
+    const frames = enabled[id]
+      ? railDelayFrames(id, latency, linear)
+      : undefined;
+    return latency && frames !== undefined
+      ? t('dsp.latency.ms', { ms: formatLatencyMs(frames, latency.rate) })
+      : '—';
+  };
   const renderTab = ({ id, labelKey }: (typeof DSP_SECTIONS)[number]) => {
     // The Curve and the headset correction play with the rack off
     // (`DspPanel`), so they stay in reach while the main EQ plays at all.
@@ -92,14 +114,23 @@ const DspSideTabs = ({
         <button
           type="button"
           data-dsp-section={id}
+          // Quiet while its stage is out of reach, and still a way to it: a
+          // page is looked at with the rack off too (Ivan, 2026-12-22: "I
+          // should be able to click any disabled filter in the disabled full
+          // dsp"). What is on it stays out of reach (`DspPanel`).
           className={`dsp-rail-tab${id === active ? ' is-active' : ''}${
             enabled[id] ? ' is-on' : ''
-          }`}
+          }${disabled ? ' is-out-of-reach' : ''}`}
           aria-current={id === active ? 'true' : undefined}
-          disabled={disabled}
           // The name is hidden by CSS on a narrow window, so the button would
           // be left with nothing an assistive reader could announce.
           title={t(labelKey)}
+          onPointerEnter={() => approachDevice('rack', pieceOfStage(id))}
+          onPointerDown={() => {
+            if (id !== active) {
+              pressForDevice('dsp', pieceOfStage(id));
+            }
+          }}
           onClick={() => onSelect(id)}
         >
           <DspSectionIcon section={id} />
@@ -115,6 +146,17 @@ const DspSideTabs = ({
               title={t('dsp.rail.changed')}
             />
           )}
+          {/* What it holds the sound back by, as on the Mic's rail. A
+              crossfade is the player's and delays nothing: its column stays
+              empty, so the switches keep to one line. */}
+          <span
+            className="dsp-rail-delay studio-rail__word"
+            // Not part of the button's name: the page's own delay says every
+            // stage's by its name (`LatencyReadout`).
+            aria-hidden="true"
+          >
+            {id === 'crossfade' ? null : delayText(id)}
+          </span>
           {/* Seen only where the row's switch is not shown, the rack's
               narrowest layouts (`_dspEqSizes.scss`); folding the rail swaps
               nothing (`_dspStudio.scss`). */}

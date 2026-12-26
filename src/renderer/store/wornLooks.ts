@@ -9,7 +9,7 @@ import { SIDE_NAMES, type ILookPack } from '../../common/lookPack';
 import { lookIsTheirs } from '../../common/lookStore';
 import { readStored, removeStored, writeStored } from '../utils/graphStorage';
 import {
-  DEFAULT_THEME,
+  DEFAULT_THEME_ID_KEY,
   DEFAULT_THEME_KEY,
   DEFAULT_THEME_REMOVED,
 } from './defaultThemeKeys';
@@ -28,8 +28,10 @@ import {
   chooseGraphLook,
   getGraphLookId,
   setGraphLook,
+  showGraphLook,
   takeOffStoreGraphLook,
 } from '../utils/graphStyle';
+import { drawnStyleOf } from '../utils/drawnStyles';
 import { storeGraphLookOf, storeLookId } from '../utils/storeGraphLooks';
 import { getWindowLocale } from '../utils/windowLocale';
 import {
@@ -59,9 +61,19 @@ import {
   STAGE_SHAPE_ATTRIBUTES,
   stageShapeAttributes,
 } from './lookPackStageCss';
+import { drawThemeControls } from './controlsPackSheets';
 import drawThemeFrame from './wornFrame';
+import drawThemeSheet from './wornSheet';
+import drawThemeOrnaments from './wornOrnaments';
+import { ornamentsFor, watchSeasonLights } from './seasonLights';
+import { wearOwnColoursNow } from '../utils/ownWindowNow';
+import drawThemeHand, { watchThemeHand } from '../themeHand/wornHand';
+import { endRehearsal } from './lookRehearsal';
 import { takePackPictures } from './packPictureUrls';
+import { setStageSides } from './stageSides';
+import { wearDevicesOf } from '../device/deviceSource';
 import {
+  defaultThemeId,
   isBundledLook,
   isLookStorePlusMember,
   isLookStoreSettled,
@@ -110,6 +122,27 @@ const listeners = new Set<() => void>();
 
 const announce = () => listeners.forEach((listener) => listener());
 
+/**
+ * Who changed the window's theme: its owner, the theme show
+ * (`themeShow/showPlayer.ts`), or the Store (the default theme put on, a
+ * theme the account no longer has taken off). The show stands aside for the
+ * first and goes on after the third.
+ */
+export type TThemeBy = 'hand' | 'show' | 'store';
+const themeListeners = new Set<(by: TThemeBy) => void>();
+const announceTheme = (by: TThemeBy) =>
+  themeListeners.forEach((listener) => listener(by));
+
+/** Told each time a theme is put on or taken off, and by whom. */
+export const watchWornTheme = (
+  listener: (by: TThemeBy) => void,
+): (() => void) => {
+  themeListeners.add(listener);
+  return () => {
+    themeListeners.delete(listener);
+  };
+};
+
 /** The worn skin's sheet on the document, or none: what the root says is what is drawn. */
 const drawRack = () => {
   if (typeof document === 'undefined') {
@@ -130,6 +163,8 @@ const drawRack = () => {
     delete root.dataset.rackSkin;
     delete root.dataset.rackFrame;
     STAGE_SHAPE_ATTRIBUTES.forEach((name) => delete root.dataset[name]);
+    wearDevicesOf('rack', undefined);
+    setStageSides();
     return;
   }
   if (!sheet) {
@@ -153,6 +188,10 @@ const drawRack = () => {
       root.dataset[name] = value;
     }
   });
+  // The pages it draws whole, each as a device of its own.
+  wearDevicesOf('rack', pack);
+  // And the inks its plate and its screens are drawn on in.
+  setStageSides(recipe);
   // Its fittings take the card's side margins only when it has a frame.
   if (recipe.frame) {
     root.dataset.rackFrame = '';
@@ -176,7 +215,11 @@ const drawThemeSurfaces = () => {
   const pack = theme === undefined ? undefined : ownedLookPack(theme);
   // The window's surfaces and the compact player's, one sheet for both.
   const surfaces =
-    pack?.theme?.surfaces || pack?.theme?.amp || pack?.theme?.sides
+    pack?.theme?.surfaces ||
+    pack?.theme?.amp ||
+    pack?.theme?.sides ||
+    pack?.theme?.paper ||
+    pack?.theme?.words
       ? pack.theme
       : undefined;
   const next = pack && surfaces ? `${pack.id}@${pack.version}` : undefined;
@@ -219,15 +262,15 @@ let releasePlate: (() => void) | undefined;
 
 /**
  * The worn theme's plate on the document while the account has the theme and
- * the theme has a rack recipe to make it of; the window's own colours the
- * moment it does not.
+ * the theme has a recipe to make it of, a plate's own or its DSP skin's; the
+ * window's own colours the moment it does not.
  */
 const drawPlate = () => {
   if (typeof document === 'undefined') {
     return;
   }
   const pack = theme === undefined ? undefined : ownedLookPack(theme);
-  const recipe = pack?.rack;
+  const recipe = pack?.theme?.plate ?? pack?.rack;
   const next = pack && recipe ? `${pack.id}@${pack.version}` : undefined;
   if (next === drawnPlate) {
     return;
@@ -257,13 +300,25 @@ const drawPlate = () => {
 const drawSurfaces = () => {
   drawThemeSurfaces();
   drawPlate();
-  drawThemeFrame(theme === undefined ? undefined : ownedLookPack(theme));
+  const pack = theme === undefined ? undefined : ownedLookPack(theme);
+  drawThemeControls(pack);
+  drawThemeFrame(pack);
+  drawThemeSheet(pack);
+  drawThemeOrnaments(ornamentsFor(pack));
+  drawThemeHand(pack);
+  // What it draws of the window itself; its sliders, wave and left column go
+  // with the controls it put on (`wornDrawings.ts`).
+  wearDevicesOf('theme', pack);
 };
 
+// The theme's grounds follow the Store with its side of Brightness
+// (`keepShadeSide`), never ahead of it.
 watchLookStore(drawRack);
-watchLookStore(drawSurfaces);
 drawRack();
-drawSurfaces();
+// The lights the default theme wears at Christmas, switched on or off.
+watchSeasonLights(drawSurfaces);
+// The theme's own letter, likewise.
+watchThemeHand(drawSurfaces);
 
 /** Wears a rack skin the account has, or the bare cards. */
 export const wearRackSkin = (id: string | undefined) => {
@@ -281,9 +336,9 @@ export const wearRackSkin = (id: string | undefined) => {
 };
 
 /**
- * `putGraphOn` is how its graph look goes on: chosen with the theme it is
- * seen, wave and all (`chooseGraphLook`); arriving with a pack's update, it
- * changes the look and leaves the wave as the listener set it.
+ * `putGraphOn` is how its graph look goes on (`graphOnBy`); arriving with a
+ * pack's update, it changes the look and leaves the wave as the listener set
+ * it.
  */
 const applyTheme = (
   pack: ILookPack,
@@ -331,7 +386,11 @@ const applyTheme = (
   // theme's id, and when the theme is ever gone (Plus ended, a pack taken
   // back) the graph goes back to the look played before it (`graphStyle.ts`).
   // One this app does not draw leaves the graph as it is.
-  if (parts.includes('graph') && storeGraphLookOf(pack, getWindowLocale())) {
+  if (
+    parts.includes('graph') &&
+    (storeGraphLookOf(pack, getWindowLocale()) ||
+      drawnStyleOf(pack, getWindowLocale()))
+  ) {
     putGraphOn(storeLookId(pack.id));
   }
   // Its wave and meter, worn as their packs are, by the theme's id: when the
@@ -352,24 +411,52 @@ const noteBought = (id: string) => {
   }
 };
 
-/** Wears a window theme the account has: its colours and controls now, its rack skin with them. */
-export const wearWindowTheme = (id: string) => {
+/**
+ * How a theme's graph look goes on. Chosen with the theme, it is seen, wave
+ * and all, and is the member's choice from then on; put on by the app it is
+ * seen too, and nobody's; the show changes the look alone.
+ */
+const graphOnBy = (by: TThemeBy) => {
+  if (by === 'show') {
+    return setGraphLook;
+  }
+  return by === 'hand' ? chooseGraphLook : showGraphLook;
+};
+
+/**
+ * Wears a window theme the account has: its colours and controls now, its
+ * rack skin with them. The show changes the graph's look and leaves its wave
+ * as the listener set it, as every look the app puts on by itself does.
+ */
+export const wearWindowTheme = (id: string, by: TThemeBy = 'hand') => {
   const pack = ownedLookPack(id);
   if (!pack?.theme) {
     return;
   }
   const parts = partsToPutOn(pack);
-  // Its side of Brightness before its Brightness, which stands on it: kept
-  // to the side of the theme worn before, it would be cut short.
-  setThemeShadeSide(shadeSideOf(pack.theme));
-  applyTheme(pack, parts, chooseGraphLook);
   theme = id;
   writeStored(THEME_KEY, id);
   writePutOn(parts);
   noteBought(id);
-  drawSurfaces();
-  wearRackSkin(pack.rack ? id : undefined);
+  // Its side of Brightness before its Brightness, which stands on it: kept
+  // to the side of the theme worn before, it would be cut short. The theme
+  // goes on in that same step, grounds and words together
+  // (`setThemeShadeSide`); a theme worn since is the one that stays on.
+  setThemeShadeSide(shadeSideOf(pack.theme), {
+    alongside: () => {
+      if (theme !== id) {
+        return;
+      }
+      applyTheme(pack, parts, graphOnBy(by));
+      drawSurfaces();
+      wearRackSkin(pack.rack ? id : undefined);
+      wearOwnColoursNow();
+      endRehearsal();
+    },
+    isStep: by === 'hand',
+  });
   announce();
+  announceTheme(by);
 };
 
 /**
@@ -412,17 +499,21 @@ catchUpTheme();
  * the Store raises it with a side it did not keep before, the window glides
  * to the nearest end of it. Until the pack is read the side kept at the last
  * launch stands (`theme.ts` stores it), so nothing changes on the way in.
+ * The theme's grounds are drawn here too, in the step to its side: drawn
+ * ahead of it they stood under the other side's words for a whole fade.
  */
 const keepShadeSide = () => {
   // No theme, no side: one kept with a theme that is gone by other means
   // (the settings reset) never outlives it.
   if (theme === undefined) {
-    setThemeShadeSide('both');
+    setThemeShadeSide('both', { alongside: drawSurfaces });
     return;
   }
   const pack = ownedLookPack(theme);
   if (pack?.theme) {
-    setThemeShadeSide(shadeSideOf(pack.theme));
+    setThemeShadeSide(shadeSideOf(pack.theme), { alongside: drawSurfaces });
+  } else {
+    drawSurfaces();
   }
 };
 
@@ -453,15 +544,16 @@ export const forgetWindowTheme = () => {
  * as the theme set them (Ivan: "so it can be reset and set by themes").
  * In both windows, as it was worn in both (`applyTheme`).
  */
-export const takeOffWindowTheme = () => {
+export const takeOffWindowTheme = (by: TThemeBy = 'hand') => {
   const id = theme;
   if (id === undefined) {
     return;
   }
   // The default theme comes with the app and never lapses, so only the
   // member's own × takes it off: said, so a lapsed Plus theme does not put
-  // it back on (`letGoOfLostTheme`).
-  if (id === DEFAULT_THEME) {
+  // it back on (`letGoOfLostTheme`). The show only passes through the window
+  // without a theme.
+  if (by === 'hand' && id === defaultThemeId()) {
     writeStored(DEFAULT_THEME_KEY, DEFAULT_THEME_REMOVED);
   }
   // Its second colour goes with it while it is still the one it brought; one
@@ -483,6 +575,9 @@ export const takeOffWindowTheme = () => {
   }
   takeOffInstrumentWhereWorn('wave', id);
   takeOffInstrumentWhereWorn('meter', id);
+  wearOwnColoursNow();
+  endRehearsal();
+  announceTheme(by);
 };
 
 /**
@@ -514,17 +609,27 @@ const letGoOfLostTheme = () => {
   } else if (readStored(THEME_BOUGHT_KEY) === 'yes') {
     return;
   }
-  takeOffWindowTheme();
+  // The default until now, with the new one here: `defaultTheme.ts` changes
+  // the one for the other, and keeps what the member chose over it.
+  if (
+    theme === readStored(DEFAULT_THEME_ID_KEY) &&
+    theme !== defaultThemeId() &&
+    ownedLookPack(defaultThemeId()) !== undefined &&
+    readStored(DEFAULT_THEME_KEY) !== DEFAULT_THEME_REMOVED
+  ) {
+    return;
+  }
+  takeOffWindowTheme('store');
   // Back to the theme that comes with the app, which is everybody's, not to
   // the window's bare look: a Plus theme let go of left a member who had
   // dressed the window with nothing on it (Ivan, 2026-12-18: "what happens
   // if the user's Plus ends", then "Blued Steel"). Not when the member took
   // Blued Steel off themselves: that choice stands.
   if (
-    isBundledLook(DEFAULT_THEME) &&
+    ownedLookPack(defaultThemeId()) !== undefined &&
     readStored(DEFAULT_THEME_KEY) !== DEFAULT_THEME_REMOVED
   ) {
-    wearWindowTheme(DEFAULT_THEME);
+    wearWindowTheme(defaultThemeId(), 'store');
   }
 };
 
@@ -547,6 +652,9 @@ const read = () => {
 
 /** The window theme worn now, by pack id, outside React. */
 export const wornWindowTheme = (): string | undefined => theme;
+
+/** The rack skin worn now, by pack id, outside React. */
+export const wornRackSkin = (): string | undefined => rack;
 
 /** The rack skin and the window theme worn now, by pack id. */
 export const useWornLooks = () => useSyncExternalStore(subscribe, read, read);

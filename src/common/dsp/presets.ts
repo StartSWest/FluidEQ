@@ -20,6 +20,7 @@ import { dynamicsPresetSettings } from './dynamicsPresets';
 import { EQ_PRESETS, eqSettingsForPreset } from './eqPresets';
 import { exciterPresetSettings } from './exciterPresets';
 import { footstepsPresetSettings } from './footstepsPresets';
+import { dialoguePresetSettings } from './dialoguePresets';
 import { IGenreRack, TGenreStage, inGenreChain } from './genreRack';
 import { GENRE_RACKS, genreChainId, genreLabelKey } from './genres';
 import { maximizerPresetSettings } from './maximizerPresets';
@@ -170,6 +171,9 @@ const materialize = (recipe: IDspPresetRecipe): IDspSettings =>
       : DSP_DEFAULTS.deEsser,
     // A Room copy is chosen by somebody on headphones: the Game filter may
     // then switch the Room on for a game with no 3D sound of its own.
+    dialogue: recipe.dialogue
+      ? dialoguePresetSettings(recipe.dialogue, true)
+      : DSP_DEFAULTS.dialogue,
     footsteps: recipe.footsteps
       ? footstepsPresetSettings(recipe.footsteps, true, {
           useRoom: recipe.room !== undefined,

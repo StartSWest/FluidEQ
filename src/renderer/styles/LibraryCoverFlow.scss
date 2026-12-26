@@ -273,16 +273,10 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   // Under the arrows and the caption; above the still cover it replaces.
   z-index: 1;
   pointer-events: none;
-  // With no box round the stage, the light the scene lays behind and under
-  // the row would end in a hard rectangle at the stage's sides and foot — the
-  // box again, drawn by the light instead of a border. The picture fades out
-  // at those three edges so the row stands on the main surface itself; the
-  // arrows and the caption are the stage's own children above this layer, so
-  // they keep their full strength.
-  mask-image:
-    linear-gradient(to right, transparent, #000 7%, #000 93%, transparent),
-    linear-gradient(to bottom, #000 82%, transparent);
-  mask-composite: intersect;
+  // The picture fades out at its sides and its foot by itself
+  // (`EDGE_FRAGMENT`, `coverFlowShaders.ts`), so the row stands on the main
+  // surface with no box round it. Never a mask here: the canvas is drawn on
+  // every frame of a turn, and a mask is composed again with it.
   // Out while the row is empty (`.is-empty`), back when covers arrive.
   transition: opacity 200ms $ease-out;
 }

@@ -69,6 +69,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
   padding: 14px 16px 16px;
   overflow-x: hidden;
   overflow-y: auto;
+  // The bar's place is kept, there or not. A page chooses its form and draws
+  // its curves by the width it is given, and the bar took 8px of it: Dynamics
+  // stood wide, ran past the foot, lost those 8px to the bar, went narrow for
+  // want of them, fitted, had them back and stood wide again, on every frame
+  // (Ivan, 2026-12-24: "dynamic in dsp is reloading infinitely").
+  scrollbar-gutter: stable;
 }
 
 // *** The rail's rows: the Library's shelves ********************************
@@ -109,6 +115,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
   // One line, cut at its end (Ivan, 2026-12-17: "none of those can wrap onto two lines; they have to
   // be responsive, show the ellipsis and keep the icons").
   @include truncate;
+
+  // Six headings' air, on a window no taller than Full HD's: with it the last
+  // row stood half under the foot of the rail on a 2K screen at 150 %.
+  @media (max-height: $bp-full-hd-height) {
+    padding-block: 8px 3px;
+  }
 }
 
 // FOLDED, the glyphs pack from the top as the Library's folded shelves do:
@@ -183,7 +195,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // 2026-11-25: "a full band with the toggle inside"). The button inside keeps
 // the chosen ink and glyph and gives its background up to the row; pointed
 // at, the row lifts as one too, so the lift and the band end at the same
-// place. Not a row out of reach, which answers the pointer with nothing.
+// place. A row whose stage is out of reach too: its page still opens.
 :is(.dsp-studio, .gaming-lab, .mic-page) .dsp-rail-row {
   border-radius: 0;
 
@@ -191,7 +203,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
     background: none;
   }
 
-  &:hover:has(> .dsp-rail-tab:not(:disabled)) {
+  &:hover {
     background: $fill-hover;
   }
 
@@ -209,6 +221,25 @@ SPDX-License-Identifier: GPL-3.0-or-later
 .dsp-studio .dsp-rail-name {
   line-height: inherit;
   @include truncate;
+}
+
+// What the filter holds the sound back by (`railDelays.ts`), ending where the
+// switches begin: the figure changes with a mode, and neither the names, which
+// begin at the left, nor the switches move for it. Nearer its name than the
+// row's own 9px, so that "Headset correction" stands whole in a rail dragged
+// before there was a figure.
+.dsp-rail-delay {
+  flex: 0 0 auto;
+  margin-left: -4px;
+  color: $text-muted;
+  font-size: $studio-text-label;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+
+  .dsp-rail-tab.is-on & {
+    color: $text-primary;
+  }
 }
 
 // The glyph alone, as the Library's shelves draw theirs: no frame round it.
@@ -281,7 +312,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 // The bars' groups (preset | reset | stereo) are parted by their 24px gap
 // alone; the rule painted in it was one more line across every header.
-:is(.dsp-studio, .gaming-lab, .mic-page) :is(.dsp-eq-bar, .dsp-eq-bar-unit) {
+:is(.dsp-studio, .gaming-lab, .mic-page) .dsp-eq-bar {
   column-rule: none;
 }
 

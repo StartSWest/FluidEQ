@@ -12,9 +12,19 @@ import {
   ROOM_PRESET_SHAPES,
   roomPresetSettings,
 } from '../../../common/dsp/roomPresets';
+import { LIBRARY_ROOMS } from '../../../common/dsp/recordedRooms';
 import en from '../../../common/i18n/en';
 import DspRoomCard from '../../../renderer/dsp/DspRoomCard';
 import type { IRoomLive } from '../../../renderer/dsp/useRoomLive';
+
+// The listener's own rooms are main's to say, and the engine's version too.
+jest.mock('../../../renderer/utils/equalizerApi', () => ({
+  ...jest.requireActual('../../../renderer/utils/equalizerApi'),
+  readOwnRooms: () => Promise.resolve([]),
+}));
+jest.mock('../../../renderer/utils/useAudioEngineStatus', () => ({
+  useKnownAudioEngineStatus: () => undefined,
+}));
 
 let entitled = true;
 jest.mock('../../../renderer/plus/GalleryParts', () => ({
@@ -72,7 +82,7 @@ describe('the Room card', () => {
       screen.getByRole('button', { name: en['dsp.room.presets'] }),
     );
     expect(screen.getAllByRole('menuitemradio')).toHaveLength(
-      ROOM_PRESET_LIST.length,
+      LIBRARY_ROOMS.length + ROOM_PRESET_LIST.length,
     );
     // Two rooms are called Cinema, the featured one and the classic one; the
     // classic one is the room that says its size.

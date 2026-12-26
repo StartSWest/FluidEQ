@@ -20,6 +20,7 @@ import { planPriceText, plusDate } from './plusWords';
 import { useManagePlus } from './useGetPlus';
 import { PlusTrialLine } from './PlusTrial';
 import { usePlusTrial } from './plusTrialStore';
+import SaleFrom from './saleFrom';
 
 /**
  * Whether a member's Plus was cancelled to end at its period's end: it still
@@ -113,8 +114,7 @@ export function PlusOffer({
         </p>
       </div>
       {/* While a paid checkout is being confirmed, the button says so in
-          its place and the prices step aside; the button stays mounted, so
-          a sheet opened from it is not closed by the return it waits on. */}
+          its place and the prices step aside. */}
       <div className="plus-offer__buy">
         {first && !confirming && (
           <span className="plus-offer__price">
@@ -204,10 +204,18 @@ export default function PlusGalleryHead() {
     return null;
   }
   if (plus.subscribed && trial?.active) {
-    return <PlusTrialLine active={trial.active} days={trial.days} />;
+    return (
+      <SaleFrom place="trial-running">
+        <PlusTrialLine active={trial.active} days={trial.days} />
+      </SaleFrom>
+    );
   }
   if (plus.subscribed) {
     return <PlusMemberLine plus={plus} />;
   }
-  return plusOnSale(plus) && !plus.lapse ? <PlusOffer plus={plus} /> : null;
+  return plusOnSale(plus) && !plus.lapse ? (
+    <SaleFrom place="scenes-front">
+      <PlusOffer plus={plus} />
+    </SaleFrom>
+  ) : null;
 }

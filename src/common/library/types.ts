@@ -61,6 +61,21 @@ export interface ILibraryProgrammeEdges {
 export interface ILibraryNormalizationAnalysis {
   /** Version 2 remains readable so upgrading cannot discard a Library. */
   version: 2 | 3;
+  /**
+   * Only for a file with more than two channels, which the player folds into
+   * two: how far under the fold's own level it is played, in dB, so that its
+   * peaks do not go over full scale. 0 for most songs, and for one of two
+   * channels that the player's program measured. The levels here are
+   * after it, as the song is played, and the player's host is told it with the
+   * file (`encodeDeckFilePayload`).
+   *
+   * Absent on such a file, it was measured when the fold was played as if
+   * every channel peaked together, 7.7 to 9.9 dB lower, or when its first two
+   * channels were all that was played: other measurements. Not a version, for
+   * the reason `edges` was not: a new one would measure whole libraries of
+   * stereo again.
+   */
+  foldTrimDb?: number;
   truePeakDbtp: number;
   integratedLufs: number;
   /** Version 3: maximum complete 3 s / 100 ms-grid foreground loudness.

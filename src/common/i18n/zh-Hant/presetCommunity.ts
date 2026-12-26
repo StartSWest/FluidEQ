@@ -25,7 +25,7 @@ export default {
   'presetCommunity.report': '在 GitHub 上檢舉',
   'presetCommunity.more': '更多',
 
-  'presetCommunity.loading': '正在從論壇取得預設…',
+  'presetCommunity.loading': '正在從論壇取得預設組…',
   'presetCommunity.offline': 'FluidEQ 無法連上論壇。請檢查連線後再試一次。',
   'presetCommunity.retry': '再試一次',
   'presetCommunity.empty':
@@ -60,7 +60,7 @@ export default {
   'presetCommunity.unlisted': '已從社群撤下',
   'presetCommunity.updated': '已在社群中更新',
   'presetCommunity.compose':
-    '論壇已開啟你的貼文：在那裡登入 GitHub 並按下「貼文主題」。',
+    '論壇已開啟你的貼文：在那裡登入 GitHub 並按下「發布主題」。',
   'presetCommunity.notYours': '它來自其他成員的貼文，分享權屬於對方。',
   'presetCommunity.signedOut': '請先在論壇中登入 GitHub。',
   'presetCommunity.rateLimited': 'GitHub 要求稍等一下。請稍後再試。',

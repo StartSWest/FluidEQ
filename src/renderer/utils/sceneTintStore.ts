@@ -21,8 +21,16 @@ import {
 } from './sceneTint';
 import { DARK_KNEE, darkenSurfaces } from './sceneTintDark';
 import { getThemeShade, stepThemeShadeWith, subscribeTheme } from './theme';
+import {
+  beginCrossing,
+  endCrossing,
+  openCrossing,
+} from '../crossing/liveParts';
+import { onceItStands } from '../crossing/standing';
+import { tellOnceWritten, writeThenTell } from './windowWrites';
 import { setLightWindow } from './windowSide';
 import { migrateStopKey } from './sceneDayColours';
+import { PAIR_INKS, pairInks } from './pairInks';
 import pickedWindow, { type TSurfaceWalk } from './pickedWindow';
 import { CODE_INK_TOKENS, codeInkTokens } from './codeInk';
 import {
@@ -37,6 +45,7 @@ import { darkInkSet, inkForSurface } from './windowLight';
 import { WINDOW_LABELS } from './windowTokens';
 import {
   DARK_END_SHADE,
+  THEME_SHADE_MAX,
   darkStepOf,
   isLightShade,
   shadeOfDarkStep,
@@ -654,8 +663,17 @@ let painted: {
 };
 
 const wantedListeners = new Set<() => void>();
+const tellWanted = () => wantedListeners.forEach((listener) => listener());
 
 const SCENE_TINT_TRANSITION = 'scene-tint';
+/**
+ * One theme after another: the new window slides in over the old one, from the
+ * right, or from the left for the theme before (`ThemeShow.scss`).
+ */
+export const THEME_SHOW_TRANSITION = 'theme-show';
+export const THEME_SHOW_BACK_TRANSITION = 'theme-show-back';
+type TWindowSlide =
+  typeof THEME_SHOW_TRANSITION | typeof THEME_SHOW_BACK_TRANSITION;
 
 const sameColour = (left: ISceneColour | null, right: ISceneColour | null) =>
   left === right ||
@@ -742,6 +760,8 @@ const PAINTED_TOKENS = [
   ...INK_TOKENS,
   // Written on a light window alone, so a dark one takes them off.
   ...CODE_INK_TOKENS,
+  // Written where the window wears two colours that are not one.
+  ...PAIR_INKS,
 ] as const;
 
 /**
@@ -895,9 +915,22 @@ const wornTokens = (
   const worn: Readonly<Record<string, string>> | undefined = picked
     ? picked.tokens
     : tonedPalette(request.sky, request.tone, shade, brightness);
-  return worn && request.on
-    ? withOwnOn(worn, request.on, shade, isLightShade(brightness))
+  if (!worn) {
+    return undefined;
+  }
+  const isLight = isLightShade(brightness);
+  const tokens = request.on
+    ? withOwnOn(worn, request.on, shade, isLight)
     : worn;
+  const base = readThemeBase(shade);
+  return {
+    ...tokens,
+    ...pairInks(
+      tokens['--accent'] ?? base['--accent'],
+      tokens['--active'] ?? base['--active'],
+      isLight,
+    ),
+  };
 };
 
 /**
@@ -922,6 +955,35 @@ export const windowTokensFor = (
     }
   });
   return tokens;
+};
+
+/**
+ * Every token the root would wear on one side of the Brightness, in the
+ * colours it is lent now: as it stands on the window's own side, and as the
+ * dark window nearest a light one, or the white window of a dark one, on the
+ * other. For a DSP skin's plate and screens, which are the side their
+ * material is (`store/stageSides.ts`).
+ */
+export const windowTokensOn = (
+  side: 'light' | 'dark',
+): Readonly<Record<string, string>> => {
+  const own = wornBrightnessOf(getThemeShade());
+  const across = side === 'light' ? THEME_SHADE_MAX : DARK_END_SHADE;
+  const brightness = isLightShade(own) === (side === 'light') ? own : across;
+  return {
+    ...baseOf(brightness),
+    ...themeInkTokens(brightness),
+    ...wornTokens(
+      {
+        sky: wanted,
+        tone: wantedTone,
+        picked: wantedPicked,
+        walk: wantedWalk,
+        on: wantedOn,
+      },
+      brightness,
+    ),
+  };
 };
 
 /**
@@ -1017,6 +1079,12 @@ const paint = () => {
     'data-scene-tint',
     shown !== undefined,
   );
+  // And whether it lends two colours or one (`pairInks`), for the drawings a
+  // stylesheet colours.
+  document.documentElement.toggleAttribute(
+    'data-tint-pair',
+    shown?.['--dsp-counter'] !== undefined,
+  );
   painted = {
     sky: wanted,
     picked: wantedPicked,
@@ -1100,38 +1168,91 @@ const fadeToWanted = () => {
   transition.finished.then(fadeOnward, fadeOnward);
 };
 
+/** What the window that comes is captured as (`ThemeShow.scss`). */
+const COMES = 'theme-comes';
+
+/**
+ * The slide stands at its first frame, which is the window before, until the
+ * one that comes stands where it is going to stay. Its two halves undo each
+ * other at every moment, so they set off by one clock.
+ */
+const slideOnceItStands = (transition: ViewTransition) => {
+  const slide = document
+    .getAnimations()
+    .filter(
+      ({ effect }) =>
+        effect instanceof KeyframeEffect &&
+        effect.pseudoElement?.includes(COMES),
+    );
+  slide.forEach((each) => each.pause());
+  onceItStands(
+    () => {
+      const from = document.timeline.currentTime;
+      slide.forEach((each) => {
+        each.startTime = from;
+      });
+    },
+    () => fading !== transition,
+  );
+};
+
 /**
  * A change of the window's own Brightness that nobody's hand is on, cross-
  * faded as the window's colours are: a worn theme keeping the window on its
- * side of the slider (`setThemeShadeSide`, `theme.ts`). `update` and the
+ * side of the slider (`setThemeShadeSide`, `theme.ts`), or the theme show
+ * putting its next theme on (`themeShow/showPlayer.ts`). `update` and the
  * paint that follows it are the one step the fade shows, so the words and
  * the grounds change together. At once while another fade runs (this one
  * would cut it short) or where the window cannot fade (`canFade`).
  */
-const fadeWindow = (update: () => void) => {
+export const fadeWindow = (
+  update: () => void,
+  slide: TWindowSlide | undefined = undefined,
+) => {
   if (fading || !canFade()) {
     update();
     return;
   }
+  const { dataset } = document.documentElement;
+  if (slide) {
+    beginCrossing();
+  }
   const transition = document.startViewTransition({
     update: () => {
-      update();
+      if (slide) {
+        openCrossing();
+        // The window that comes under a name of its own: the slide moves it
+        // apart from the one that leaves.
+        dataset.themeComes = '';
+      }
+      // The colours with it, before anybody is told and reads them.
+      writeThenTell(() => {
+        update();
+        if (needsPaint()) {
+          paint();
+        }
+      });
       if (needsPaint()) {
         paint();
       }
     },
-    types: [SCENE_TINT_TRANSITION],
+    types: slide ? [THEME_SHOW_TRANSITION, slide] : [SCENE_TINT_TRANSITION],
   });
   fading = transition;
-  transition.ready.catch(() => undefined);
+  transition.ready.then(
+    () => (slide ? slideOnceItStands(transition) : undefined),
+    () => undefined,
+  );
   const fadeOnward = () => {
     fading = undefined;
+    delete dataset.themeComes;
+    endCrossing();
     fadeToWanted();
   };
   transition.finished.then(fadeOnward, fadeOnward);
 };
 
-stepThemeShadeWith(fadeWindow);
+stepThemeShadeWith((update) => fadeWindow(update));
 
 /**
  * Put the window in `sky`'s colour, or back in the theme's own for undefined.
@@ -1156,7 +1277,7 @@ const showSky = (
     wantedTone = tone;
     wantedPicked = picked;
     wantedWalk = walk;
-    wantedListeners.forEach((listener) => listener());
+    tellOnceWritten(tellWanted);
   }
   // Only the paint reads it: nothing that listens for the sky shows "on".
   if (!sameOn(on, wantedOn)) {
@@ -1244,7 +1365,12 @@ export const showWindowColours = (
  * A Brightness move lands at once, in the same task as the theme's own rule:
  * the slider moves under the pointer, and a cross-fade on every step would be
  * the window lagging behind it. Mid-fade it waits for the fade, which
- * repaints to whatever is wanted when it ends.
+ * repaints to whatever is wanted when it ends - but never across the line
+ * where the words change side. The theme's rule has crossed it already, and
+ * waiting left the other side's words on the new grounds for the rest of the
+ * fade, for good on a capture whose clock stood still (Washi, 2026-12-19: a
+ * light theme put on while a fade ran, its rails' names near-white on paper
+ * white). Across it, the paint lands at once, the fade or not.
  *
  * Not deferred to the next frame. Deferred, the theme's rule changed in the
  * input event and the tint's overrides in a frame callback queued behind
@@ -1255,7 +1381,9 @@ export const showWindowColours = (
  * restyle nothing until something reads.
  */
 const repaintShade = () => {
-  if (!fading && needsPaint()) {
+  const crossed =
+    isLightShade(painted.brightness) !== isLightShade(getThemeShade());
+  if ((!fading || crossed) && needsPaint()) {
     paint();
   }
 };

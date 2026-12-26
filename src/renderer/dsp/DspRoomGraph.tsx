@@ -15,6 +15,7 @@ import { useTranslation } from '../utils/I18nContext';
 import {
   RoomBackdrop,
   RoomListener,
+  RoomMeasures,
   RoomSpeakerBody,
   RoomSubBody,
 } from './DspRoomGraphParts';
@@ -145,9 +146,13 @@ const DspRoomGraph = ({
     return Math.round((Math.atan2(x, -y) * 180) / Math.PI);
   };
 
-  /** Whether this speaker may be moved: the room on, and sound reaching it. */
+  /**
+   * Whether this speaker may be moved: the room on, sound reaching it, and not
+   * a recorded room, whose speakers stand where they stood.
+   */
+  const isRecorded = room.recording !== 0;
   const movable = (which: TRoomPick): which is number =>
-    typeof which === 'number' && !isDisabled && fed[which];
+    typeof which === 'number' && !isDisabled && !isRecorded && fed[which];
 
   const onPointerDown =
     (which: TRoomPick) => (event: ReactPointerEvent<SVGGElement>) => {
@@ -260,7 +265,8 @@ const DspRoomGraph = ({
     return [
       t(roomSpeakerNameKey(which)),
       isSub ? undefined : `${room.angles[which]}°`,
-      isSub ? undefined : metres(room.distances[which]),
+      // Nobody wrote down how far a recorded room's speakers stood.
+      isSub || isRecorded ? undefined : metres(room.distances[which]),
       room.mutes[isSub ? ROOM_SPEAKERS : which]
         ? t('dsp.room.speaker.isMuted')
         : undefined,
@@ -346,6 +352,7 @@ const DspRoomGraph = ({
           scale={scale}
           frontLabel={t('dsp.room.front')}
         />
+        {isRecorded ? undefined : <RoomMeasures room={room} scale={scale} />}
         {/* Each speaker's direct path to the head, brighter the louder it is. */}
         {speakers.map(({ at, point, level, asleep }) => (
           <line
@@ -379,7 +386,7 @@ const DspRoomGraph = ({
               <g
                 key={SPEAKER_NAMES[at]}
                 className={`dsp-room-speaker${
-                  !isDisabled && !asleep ? ' can-drag' : ''
+                  !isDisabled && !isRecorded && !asleep ? ' can-drag' : ''
                 }${asleep ? ' is-asleep' : ''}${worked ? ' is-derived' : ''}${
                   muted ? ' is-muted' : ''
                 }${soloed ? ' is-soloed' : ''}${
@@ -443,7 +450,14 @@ const DspRoomGraph = ({
         </g>
         <RoomListener glyph={scale.glyph} />
       </svg>
-      <p className="dsp-room-graph-hint">{t('dsp.room.dragHint')}</p>
+      {/* Kept in its place and not shown while a recorded room plays: nothing
+          in it can be dragged, and taken away it made the plan grow. */}
+      <p
+        className="dsp-room-graph-hint"
+        style={isRecorded ? { visibility: 'hidden' } : undefined}
+      >
+        {t('dsp.room.dragHint')}
+      </p>
     </div>
   );
 };

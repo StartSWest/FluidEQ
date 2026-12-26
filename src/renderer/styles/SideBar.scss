@@ -231,7 +231,8 @@ $name-reach: 14px;
   display: block;
   justify-self: stretch;
   margin-inline: -$name-reach;
-  overflow: hidden;
+  min-width: 0;
+  overflow: clip visible;
   text-align: center;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -278,7 +279,7 @@ $name-reach: 14px;
     justify-self: stretch;
     min-width: 0;
     margin-inline: -$name-reach;
-    overflow: hidden;
+    overflow: clip visible;
     text-overflow: ellipsis;
     color: $text-primary;
     font-size: $text-body;
@@ -329,17 +330,6 @@ $name-reach: 14px;
 
 // *** Meter *****************************************************************
 
-// The way back to a meter hidden from the graph's View menu (`SideBar`):
-// the strip's width, its words wrapped and centred, where "Mostrar el
-// medidor de nivel" is three words too long for one line.
-.side-bar__meter-show {
-  width: 100%;
-  min-width: 0;
-  white-space: normal;
-  text-align: center;
-  text-wrap: balance;
-}
-
 // Takes the rest of the column: a meter is the one control here that is
 // genuinely better tall — more resolution per decibel — and everything above
 // it is a fixed size. The floor keeps its heading, its well and a legible
@@ -364,7 +354,7 @@ $name-reach: 14px;
   }
 }
 
-// The louder channel's held peak, printed beside the heading. Live while
+// The louder channel's held peak, and its RMS beside it. Live while
 // something plays, a dash while nothing is captured. As wide as its widest
 // reading (`LiveFigure`), so a shorter one stands against the column's edge.
 .side-bar__reading {
@@ -372,11 +362,31 @@ $name-reach: 14px;
   font-size: $text-small;
   font-weight: $weight-bold;
   font-variant-numeric: tabular-nums;
-  text-align: end;
+  text-align: center;
+}
 
-  &.is-idle {
+// How high it reaches and how loud it is heard, under the strips.
+.side-bar__figures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+
+  &.is-idle .side-bar__reading {
     color: $text-faint;
   }
+}
+
+.side-bar__figure {
+  display: grid;
+  justify-items: center;
+  min-width: 0;
+}
+
+.side-bar__figure-name {
+  max-width: 100%;
+  color: $text-faint;
+  font-size: $text-micro;
+  @include truncate;
 }
 
 // The strips stand on the pane itself. They stood in a recessed well for a

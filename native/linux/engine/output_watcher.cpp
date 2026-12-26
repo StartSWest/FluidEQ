@@ -139,7 +139,7 @@ void OutputWatcher::load_initial() {
   }
   try {
     analysis_ = std::make_unique<fluideq_engine::AnalysisLink>(
-        endpoint_.guid, sample_rate_, channels_);
+        endpoint_.guid, sample_rate_, channels_, channel_mask_);
   } catch (...) {
     log_.write("DSP displays unavailable; audio processing continues");
   }

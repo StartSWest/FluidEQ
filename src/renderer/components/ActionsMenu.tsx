@@ -17,12 +17,17 @@ import {
 import { LATEST_RELEASE_URL, PRODUCT_NAME } from 'common/branding';
 import type { TranslationKey } from 'common/i18n/en';
 import { isInsideAnchoredMenu } from '../widgets/AnchoredMenu';
+import KeyArrow from '../icons/KeyArrow';
 import Chevron from '../icons/Chevron';
 import MenuIcon, { type MenuIconName } from '../icons/MenuIcon';
 import { useTranslation } from '../utils/I18nContext';
 import useExitAnimation from '../utils/useExitAnimation';
 import type { TTitlebarPlace } from '../utils/titlebarPlaces';
-import { useTitlebarToolsShed } from '../utils/useTitlebarRoom';
+import {
+  useTitlebarCameraShed,
+  useTitlebarToolsShed,
+} from '../utils/useTitlebarRoom';
+import { askForCapture } from './CaptureKey';
 import { openPlusPlace } from '../plus/plusNavigation';
 import { requestLookPage } from '../store/lookStoreState';
 import { requestPlusTab } from '../plus/plusTabRequest';
@@ -37,6 +42,7 @@ import ForumNewsMenuItems from '../forum/ForumNewsMenuItems';
 import { useForumNewsHidden } from '../forum/forumNewsPref';
 import { requestHelpGuide } from '../help/helpGuideRequests';
 import helpMenuActions, { type IHelpHandlers } from '../help/helpMenuActions';
+import { requestKeysList } from '../keys/keysListKeys';
 import PlayerIcon from '../player/PlayerIcon';
 import { setWindowMode } from '../player/windowModeStore';
 import LanguagePicker from './LanguagePicker';
@@ -167,6 +173,7 @@ const ActionsMenu = ({
 }: IActionsMenuProps) => {
   const { t, locale } = useTranslation();
   const isToolsShed = useTitlebarToolsShed();
+  const isCameraShed = useTitlebarCameraShed();
   // Help's count of what is new in the Forum comes here with Help's entries
   // while Help's own button is away.
   const forumNewsAll = useForumNewsCount();
@@ -339,6 +346,7 @@ const ActionsMenu = ({
         <span
           className={`status-dot${engineState === 'failing' ? ' error' : ''}`}
         />
+        <KeyArrow />
         {isToolsShed && help && (
           <ForumNewsBadge count={forumNews} placement="corner" />
         )}
@@ -470,10 +478,18 @@ const ActionsMenu = ({
               entries, less fixing audio and supporting the work, which this
               menu has rows of its own for, and the switch to the compact
               player, in its own drawing. */}
+              {isCameraShed && (
+                <>
+                  <hr className="actions-menu__rule" />
+                  <Item icon="camera" onSelect={run(askForCapture)}>
+                    {t('forum.capture.key')}
+                  </Item>
+                </>
+              )}
               {isToolsShed && help && (
                 <>
                   <hr className="actions-menu__rule" />
-                  {helpMenuActions(t, help, requestHelpGuide)
+                  {helpMenuActions(t, help, requestHelpGuide, requestKeysList)
                     .filter(
                       (action) =>
                         action.id !== 'fixAudio' && action.id !== 'support',

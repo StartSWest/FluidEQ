@@ -4,20 +4,23 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { IRoomSettings } from '../../common/dsp/chain';
 import {
   IRoomPreset,
   resetRoom,
   roomInShape,
+  roomShapeOf,
   roomPresetOf,
   roomPresetSettings,
 } from '../../common/dsp/roomPresets';
 import { withSoloWhileFed } from '../../common/dsp/roomSpeakers';
 import { TranslationKey } from '../../common/i18n/en';
+import { DeviceOnly, useIsDevice } from '../device/deviceStage';
 import { useTranslation } from '../utils/I18nContext';
 import { ProcessorCard } from './DspControls';
 import DspRoomBar from './DspRoomBar';
+import DspRoomDevice from './DspRoomDevice';
 import DspRoomFit from './DspRoomFit';
 import DspRoomGraph from './DspRoomGraph';
 import DspRoomQuick from './DspRoomQuick';
@@ -32,7 +35,7 @@ import {
   trackRoomEdit,
 } from './roomProfileMemory';
 import { TRoomPick } from './roomSpeakerNames';
-import { isRoomPlaying, roomFeedOf } from './roomView';
+import { isRoomPlaying, ROOM_FEED_NOTES, roomFeedOf } from './roomView';
 import useRoomDrag from './useRoomDrag';
 import {
   deleteSavedRoom,
@@ -45,6 +48,17 @@ import {
 import { IRoomLive } from './useRoomLive';
 import '../styles/DspRoom.scss';
 import '../styles/LookPicker.scss';
+import { recordedNameOf } from './rooms/ownRoomsStore';
+import { recordedRoomSettings } from './rooms/recordedRoom';
+import useMissingRoom from './rooms/useMissingRoom';
+import DeviceNotice from '../device/DeviceNotice';
+import { requestEngineUpdate } from '../utils/engineUpdateRequest';
+import { useKnownAudioEngineStatus } from '../utils/useAudioEngineStatus';
+import { enginePlaysRecordedRooms } from '../../common/dsp/engineLine';
+
+/** The room's own picture, which a theme's device draws its own way. */
+const OwnPicture = ({ children }: { children: ReactNode }) =>
+  useIsDevice() ? undefined : children;
 
 interface IDspRoomCardProps {
   room: IRoomSettings;
@@ -54,6 +68,9 @@ interface IDspRoomCardProps {
   /** The stage's power switch, the same edit as the rail's (`dspStageSwitch`). */
   onToggle: () => void;
 }
+
+/** What rests while a recorded room plays, said where the page says things. */
+const RECORDED_NOTE = 'dsp.room.recorded.resting' as const;
 
 /**
  * The Room's page: the rooms in the same picker every other stage has, then
@@ -74,12 +91,13 @@ interface IDspRoomCardProps {
  */
 const DspRoomCard = ({
   room,
-  live,
+  live: reported,
   onPatch,
   onCommit,
   onToggle,
 }: IDspRoomCardProps) => {
   const { t } = useTranslation();
+  const live = useMissingRoom(reported, room);
   // The Room is sound, and sound is not Plus. Plus is the visualizers and
   // what the server does for them; everything on this page runs on the
   // listener's own machine, where a lock is a line anybody may delete and
@@ -143,6 +161,16 @@ const DspRoomCard = ({
       ? t(restorePreset.labelKey as TranslationKey)
       : restore?.name;
 
+  // An older engine is sent this Room switched off: it would play another.
+  const engine = useKnownAudioEngineStatus();
+  const isHeard =
+    room.recording === 0 ||
+    engine?.engine !== 'fluid' ||
+    enginePlaysRecordedRooms(engine.fluid?.dllVersion);
+  // Why five controls rest comes before who is fed: it answers the hand.
+  const recordedNote = room.recording === 0 ? undefined : RECORDED_NOTE;
+  const spokenNote = room.enabled ? (recordedNote ?? feed.noteKey) : undefined;
+
   // What the resting pane shows is the front left's, so its note is too.
   const pickedFor = picked ?? 0;
   const pickedIsFed = pickedFor === 'sub' ? feed.subFed : feed.fed[pickedFor];
@@ -184,6 +212,19 @@ const DspRoomCard = ({
             onPatch(roomInShape(room, restore.shape, restore.presetId));
             onCommit();
           }}
+          onRecorded={(key) => {
+            // Its own shape is remembered, so Restore gives it back as it was
+            // recorded after the dials have been at it.
+            const next = recordedRoomSettings(room, key);
+            const own = roomShapeOf(next);
+            rememberRoomSource({
+              presetId: 'custom',
+              name: recordedNameOf(key),
+              shape: own,
+            });
+            onPatch(next);
+            onCommit();
+          }}
           onReset={() => {
             forgetRoomSource();
             onPatch(resetRoom(room));
@@ -198,6 +239,22 @@ const DspRoomCard = ({
         />
       }
     >
+      {isHeard ? undefined : (
+        <DeviceNotice>
+          <div className="dsp-footsteps-engine">
+            <p>{t('dsp.room.recorded.engineOld')}</p>
+            {engine?.fluidUpdateReady === true ? (
+              <button
+                type="button"
+                className="button small"
+                onClick={requestEngineUpdate}
+              >
+                {t('engineUpdate.action')}
+              </button>
+            ) : undefined}
+          </div>
+        </DeviceNotice>
+      )}
       <div className="dsp-room-status">
         <p
           className={`dsp-room-source${
@@ -210,27 +267,52 @@ const DspRoomCard = ({
         </p>
       </div>
       <DspRoomSignal room={room} />
+      <DeviceOnly>
+        <DspRoomDevice
+          room={room}
+          state={live.state}
+          feed={feed}
+          picked={picked}
+          onPick={setPicked}
+          onAngle={drag.turn}
+          onDragStart={drag.onDragStart}
+          onShape={shape}
+          onCommit={drag.onCommit}
+        />
+      </DeviceOnly>
 
       <div className="dsp-room-page">
         <div className="dsp-room-picture">
-          <DspRoomGraph
-            room={room}
-            fed={feed.fed}
-            derived={feed.derived}
-            subFed={feed.subFed}
-            isDisabled={!room.enabled}
-            selected={picked}
-            onSelect={setPicked}
-            onAngle={drag.turn}
-            onDragStart={drag.onDragStart}
-            onDragCancel={drag.onDragCancel}
-            onCommit={drag.onCommit}
-          />
-          {room.enabled && feed.noteKey !== undefined ? (
-            <p className="dsp-room-note" role="status">
-              {t(feed.noteKey)}
+          <OwnPicture>
+            <DspRoomGraph
+              room={room}
+              fed={feed.fed}
+              derived={feed.derived}
+              subFed={feed.subFed}
+              isDisabled={!room.enabled}
+              selected={picked}
+              onSelect={setPicked}
+              onAngle={drag.turn}
+              onDragStart={drag.onDragStart}
+              onDragCancel={drag.onDragCancel}
+              onCommit={drag.onCommit}
+            />
+          </OwnPicture>
+          {/* Always there, and as high as its longest sentence: mounted only
+              when a stream left speakers out, it made the picture above it
+              grow and shrink as songs and films took turns (Ivan, 2026-12-23,
+              of a line like it: "it shows and hides and screws with the UI
+              shifting it"). */}
+          <div className="dsp-kept-line">
+            {[...ROOM_FEED_NOTES, RECORDED_NOTE].map((note) => (
+              <p key={note} className="dsp-room-note" aria-hidden="true">
+                {t(note)}
+              </p>
+            ))}
+            <p className="dsp-room-note is-said" role="status">
+              {spokenNote === undefined ? undefined : t(spokenNote)}
             </p>
-          ) : undefined}
+          </div>
         </div>
 
         <div className="dsp-room-bands">

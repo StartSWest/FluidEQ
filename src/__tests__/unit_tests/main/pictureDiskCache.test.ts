@@ -45,6 +45,34 @@ describe('pictures kept on disk', () => {
     expect(await cache.read('a@1:2026-09-11')).toBeUndefined();
   });
 
+  it('counts its files once, and again only when they may be too many', async () => {
+    const listed = jest.spyOn(fs.promises, 'readdir');
+    // What a session before kept is counted with the rest.
+    await createPictureDiskCache({ dir, maxBytes: 1_000 }).write(
+      'before',
+      webpBytes(100),
+    );
+    listed.mockClear();
+    const cache = createPictureDiskCache({ dir, maxBytes: 1_000 });
+    await Array.from({ length: 9 }).reduce<Promise<void>>(
+      (last, _, at) =>
+        last.then(() => cache.write(`picture-${at}`, webpBytes(100))),
+      Promise.resolve(),
+    );
+    expect(listed).toHaveBeenCalledTimes(1);
+    expect(fs.readdirSync(dir)).toHaveLength(10);
+
+    fs.utimesSync(
+      path.join(dir, fs.readdirSync(dir)[0]),
+      age(3_600),
+      age(3_600),
+    );
+    await cache.write('one too many', webpBytes(100));
+    expect(listed).toHaveBeenCalledTimes(2);
+    expect(fs.readdirSync(dir)).toHaveLength(10);
+    listed.mockRestore();
+  });
+
   it('lets the least recently looked-at pictures go once it is over its bytes, and a look keeps one', async () => {
     const cache = createPictureDiskCache({ dir, maxBytes: 250 });
     await cache.write('first', webpBytes(100));

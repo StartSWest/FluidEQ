@@ -61,6 +61,15 @@ import {
 } from './syncLog';
 
 const execFileAsync = promisify(execFile);
+
+/**
+ * Windows' own tar, named by where it is and never by its bare name, which is
+ * looked for in the current folder first (`powershell.ts`).
+ */
+const tarPath = (): string =>
+  process.platform === 'win32'
+    ? path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'tar.exe')
+    : 'tar';
 const MANIFEST_NAME = 'opra-version.json';
 const ARCHIVE_NAME = 'opra-database.zip';
 const FEED_STATE_NAME = 'opra-feed.json';
@@ -310,12 +319,7 @@ export const updateOpraDatabase = async (): Promise<IOpraUpdateStatus> => {
     }
     fs.writeFileSync(archivePath, archiveBytes);
 
-    await execFileAsync(process.platform === 'win32' ? 'tar.exe' : 'tar', [
-      '-xf',
-      archivePath,
-      '-C',
-      extractedDir,
-    ]);
+    await execFileAsync(tarPath(), ['-xf', archivePath, '-C', extractedDir]);
     const nextDatabase = path.join(extractedDir, 'opra');
     validateDatabase(nextDatabase, latest);
 

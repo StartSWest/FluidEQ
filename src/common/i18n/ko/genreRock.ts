@@ -3,19 +3,19 @@
 import type { Dictionary } from '../en';
 
 const genreRock = {
-  'genre.rock.hook': '킥과 스네어는 그대로, 패닝된 기타',
+  'genre.rock.hook': '킥과 스네어는 온전하게, 기타는 원래 패닝대로',
   'genre.rock.story':
-    '백비트의 기타 밴드, 110~140BPM, 기타는 왼쪽과 오른쪽으로 두 배로 커지고 목소리는 중앙에 있습니다. 디스토션은 이미 기타의 하모닉스를 만들고 있으므로 재생 시 레코드에 필요한 것은 온전한 킥과 스네어, 상쇄할 수 없는 저음입니다.',
-  'genre.rock.pin.80': '킥 앤 베이스 기타',
-  'genre.rock.pin.80.why': '백비트의 무게.',
-  'genre.rock.pin.315': '기타가 진흙으로 변하는 곳',
-  'genre.rock.pin.315.why': '일그러진 기타의 벽이 여기에 쌓여서 무너진다.',
-  'genre.rock.pin.3150': '기타의 물린',
-  'genre.rock.pin.3150.why': '조금 앞으로 공격과 가장자리를 선택하십시오.',
-  'genre.rock.pin.12500': '혼자 남겨진 심벌즈',
-  'genre.rock.pin.12500.why': '왜곡이 이미 상단을 채우고 있습니다.',
+    '백비트 위의 기타 밴드, 110~140 BPM. 기타는 좌우 끝에 겹쳐 녹음되고 목소리는 가운데에 있습니다. 디스토션이 이미 기타의 배음을 만들므로, 재생할 때 필요한 것은 온전한 킥과 스네어, 그리고 서로 상쇄되지 않는 저음입니다.',
+  'genre.rock.pin.80': '킥과 베이스 기타',
+  'genre.rock.pin.80.why': '백비트의 무게감입니다.',
+  'genre.rock.pin.315': '기타가 탁해지는 곳',
+  'genre.rock.pin.315.why': '디스토션 기타의 벽이 여기에 쌓이므로 낮춥니다.',
+  'genre.rock.pin.3150': '기타의 날카로운 맛',
+  'genre.rock.pin.3150.why': '피크 어택과 윤곽을 조금 앞으로 냅니다.',
+  'genre.rock.pin.12500': '심벌즈는 그대로',
+  'genre.rock.pin.12500.why': '디스토션이 이미 고음을 채우고 있습니다.',
   'genre.rock.stage.bassPunch':
-    '킥은 자체 히트를 유지하고 베이스 기타 아래에서 꼬리가 짧아집니다.',
+    '킥의 타격은 그대로 두고, 베이스 기타 아래로 이어지는 여운을 줄입니다.',
   'genre.rock.stage.dimension':
     '주파수 대역에 걸쳐 이 장르의 스테레오 폭 균형을 유지합니다. 중앙 보컬에 비상관 처리를 더하지 않습니다.',
   'genre.rock.stage.deEsser':
@@ -23,21 +23,21 @@ const genreRock = {
   'genre.rock.stage.maximizer':
     '정규화된 입력을 이 장르에서 측정한 감상 음량으로 올리고 피크를 −1 dBTP로 제한합니다. 녹음의 강약을 보존하도록 제한을 절제하며 Master와 Dynamics는 꺼 둡니다.',
   'genre.rock.off':
-    'Exciter와 Bass Forge가 제공되고 중단됩니다. 디스토션 기타는 자체 하모닉을 만들고 베이스 기타는 실제 바닥을 갖습니다.',
-  'genre.popRock.hook': '목소리가 앞선 록밴드',
+    '익사이터와 Bass Forge는 준비해 두되 꺼 놓습니다. 디스토션 기타는 스스로 배음을 만들고, 베이스 기타에는 진짜 저음이 있습니다.',
+  'genre.popRock.hook': '목소리를 앞세운 록 밴드',
   'genre.popRock.story':
-    '비틀즈 이후 라디오를 위해 작곡된 Rock: 피아노 아래 라이브 키트와 베이스 기타, 가수와 후크가 전면에 있는 어쿠스틱 및 깔끔한 일렉트릭 기타. Fleetwood Mac은 이를 앨범 형식으로 만들었습니다. Coldplay, The Killers, Maroon 5 및 Imagine Dragons가 이를 경기장으로 만들었습니다. 오늘날의 CD는 4~7의 다이내믹 레인지로 팝 CD만큼 완성되었으며 이미 밝습니다.',
-  'genre.popRock.pin.32': '808이 아닌 베이스 기타',
-  'genre.popRock.pin.32.why': '실제 악기 아래에는 서브를 발명하지 않았습니다.',
+    '비틀스 이후 라디오를 위해 만든 록입니다. 피아노, 어쿠스틱 기타, 클린 일렉트릭 기타 아래에 라이브 드럼과 베이스 기타가 있고, 보컬과 훅이 맨 앞에 나옵니다. Fleetwood Mac은 이것을 앨범의 음악으로, Coldplay, The Killers, Maroon 5, Imagine Dragons는 아레나의 음악으로 만들었습니다. 요즘 CD는 팝만큼 매끈하게 다듬어져 다이내믹 레인지가 4~7이고, 이미 밝습니다.',
+  'genre.popRock.pin.32': '808이 아니라 베이스 기타',
+  'genre.popRock.pin.32.why': '실제 악기 아래에 없는 서브를 만들지 않습니다.',
   'genre.popRock.pin.80': '킥과 베이스 기타',
-  'genre.popRock.pin.80.why': '밴드가 서있는 메모.',
+  'genre.popRock.pin.80.why': '밴드를 떠받치는 음입니다.',
   'genre.popRock.pin.315': 'Rock보다 가벼운 정리',
   'genre.popRock.pin.315.why':
-    '피아노와 깨끗한 기타는 왜곡의 벽처럼 진흙으로 변하지 않습니다.',
+    '피아노와 클린 기타는 디스토션의 벽처럼 탁해지지 않습니다.',
   'genre.popRock.pin.3150': '목소리와 훅',
-  'genre.popRock.pin.3150.why': '노래가 사는 곳, 앞으로 가져 왔습니다.',
+  'genre.popRock.pin.3150.why': '노래의 중심을 앞으로 냅니다.',
   'genre.popRock.stage.bassPunch':
-    '킥의 타격을 유지하고 움직이는 베이스 라인 아래에서 꼬리를 짧게 만듭니다.',
+    '킥의 타격은 그대로 두고, 움직이는 베이스 라인 아래의 여운을 줄입니다.',
   'genre.popRock.stage.dimension':
     '주파수 대역에 걸쳐 이 장르의 스테레오 폭 균형을 유지합니다. 중앙 보컬에 비상관 처리를 더하지 않습니다.',
   'genre.popRock.stage.deEsser':
@@ -45,19 +45,19 @@ const genreRock = {
   'genre.popRock.stage.maximizer':
     '정규화된 입력을 이 장르에서 측정한 감상 음량으로 올리고 피크를 −1 dBTP로 제한합니다. 녹음의 강약을 보존하도록 제한을 절제하며 Master와 Dynamics는 꺼 둡니다.',
   'genre.popRock.off':
-    '이미 밝은 목소리에는 자극이 없고 실제 베이스 기타에는 Bass Forge가 없습니다.',
-  'genre.classicRock.hook': '클릭 한 번 없이 숨 쉴 공간이 있는 플레이',
+    '이미 밝은 목소리에는 익사이터를 쓰지 않고, 실제 베이스 기타 아래에는 Bass Forge를 쓰지 않습니다.',
+  'genre.classicRock.hook': '클릭 없이 연주한, 숨 쉴 여유가 있는 소리',
   'genre.classicRock.story':
-    '방 안의 밴드, 110~140BPM, 클릭 없음, 테이프로 절단. 60년대 믹스는 세게 패닝했고 70년대 믹스는 좀 더 자연스럽게 패닝했고, 원본 CD는 -18에서 -13 LUFS에 머물렀고 대부분의 리마스터에서는 11에서 14의 다이내믹 레인지를 잃었습니다.',
-  'genre.classicRock.pin.32': '테이프에는 서브가 없었어',
+    '한 방에 모인 밴드가 110~140 BPM으로 클릭 없이 연주해 테이프에 녹음했습니다. 60년대 믹스는 좌우로 극단적으로, 70년대는 더 자연스럽게 패닝했습니다. 원래 CD는 −18 ~ −13 LUFS에 다이내믹 레인지가 11~14였지만, 리마스터 대부분이 이를 없앴습니다.',
+  'genre.classicRock.pin.32': '테이프에 없던 서브는 넣지 않음',
   'genre.classicRock.pin.32.why':
-    '왼쪽 아래: 이 기록은 그곳에서 만들어진 적이 없습니다.',
+    '낮은 채로 둡니다. 이 음반들은 원래 그 대역을 쓰지 않았습니다.',
   'genre.classicRock.pin.125': '테이프처럼 따뜻한 베이스',
-  'genre.classicRock.pin.125.why': '원본의 둥근 저음입니다.',
-  'genre.classicRock.pin.3150': '부드러운 상단',
-  'genre.classicRock.pin.3150.why': '원본의 소리처럼 편해졌습니다.',
+  'genre.classicRock.pin.125.why': '오리지널 음반의 둥근 저음입니다.',
+  'genre.classicRock.pin.3150': '부드러운 고음',
+  'genre.classicRock.pin.3150.why': '원래 음반의 소리처럼 누그러뜨립니다.',
   'genre.classicRock.stage.exciter':
-    '약간의 중저음의 따뜻함, 테이프 사운드, 상단에는 아무것도 없습니다.',
+    '중저음에 약간의 따뜻함, 곧 테이프 소리만 더하고 고음에는 아무것도 더하지 않습니다.',
   'genre.classicRock.stage.dimension':
     '주파수 대역에 걸쳐 이 장르의 스테레오 폭 균형을 유지합니다. 중앙 보컬에 비상관 처리를 더하지 않습니다.',
   'genre.classicRock.stage.deEsser':
@@ -65,22 +65,21 @@ const genreRock = {
   'genre.classicRock.stage.maximizer':
     '정규화된 입력을 이 장르에서 측정한 감상 음량으로 올리고 피크를 −1 dBTP로 제한합니다. 녹음의 강약을 보존하도록 제한을 절제하며 Master와 Dynamics는 꺼 둡니다.느린 릴리스로 개별 비트를 따라가는 것을 피합니다.',
   'genre.classicRock.off':
-    'Bass Punch 또는 Bass Forge 없음: 녹음된 대로 넉넉한 킥과 테이프처럼 따뜻한 베이스가 유지됩니다.',
-  'genre.alternativeRock.hook': '같은 노래 속에서 시끄럽고 조용하게',
+    'Bass Punch와 Bass Forge는 쓰지 않습니다. 공간감 있는 킥과 테이프처럼 따뜻한 베이스를 녹음 그대로 둡니다.',
+  'genre.alternativeRock.hook': '한 곡 안의 큰 소리와 작은 소리',
   'genre.alternativeRock.story':
-    '절과 코러스의 대비는 90~150BPM의 형태로, 하드 패닝된 기타의 오버드라이브 베이스와 퍼즈가 있습니다. 90년대 후반 마스터는 다이내믹 레인지가 4로 지금까지 출시된 것 중 가장 잘린 것 중 하나입니다.',
-  'genre.alternativeRock.pin.125': '오버드라이브된 베이스 무게',
-  'genre.alternativeRock.pin.125.why': '퍼즈 아래의 몸.',
-  'genre.alternativeRock.pin.500': '퍼즈 머드 아웃',
-  'genre.alternativeRock.pin.500.why':
-    '기타가 서로 떨어져 있도록 지워졌습니다.',
-  'genre.alternativeRock.pin.3150': '기타의 엣지',
-  'genre.alternativeRock.pin.3150.why': '퍼즈가 잘리는 곳.',
-  'genre.alternativeRock.pin.8000': '상단에 그늘이 있음',
+    '90~150 BPM에서 벌스와 코러스의 대비가 곧 형식입니다. 오버드라이브 베이스, 그리고 좌우 끝으로 패닝된 퍼즈 기타가 특징입니다. 90년대 후반 마스터는 역사상 클리핑이 가장 심한 축에 들며, 다이내믹 레인지가 4입니다.',
+  'genre.alternativeRock.pin.125': '오버드라이브 베이스의 무게',
+  'genre.alternativeRock.pin.125.why': '퍼즈 아래를 받치는 몸체입니다.',
+  'genre.alternativeRock.pin.500': '퍼즈의 탁함 제거',
+  'genre.alternativeRock.pin.500.why': '기타들이 서로 뭉치지 않도록 비웁니다.',
+  'genre.alternativeRock.pin.3150': '기타의 윤곽',
+  'genre.alternativeRock.pin.3150.why': '퍼즈가 뚫고 나오는 대역입니다.',
+  'genre.alternativeRock.pin.8000': '고음을 살짝 줄임',
   'genre.alternativeRock.pin.8000.why':
-    '클리핑된 90년대 마스터의 거친 느낌을 완화합니다.',
+    '클리핑된 90년대 마스터의 거친 느낌을 누그러뜨립니다.',
   'genre.alternativeRock.stage.bassPunch':
-    '킥의 타격이 유지되고 꼬리가 짧아졌습니다.',
+    '킥의 타격은 그대로, 여운은 짧게 합니다.',
   'genre.alternativeRock.stage.dimension':
     '주파수 대역에 걸쳐 이 장르의 스테레오 폭 균형을 유지합니다. 중앙 보컬에 비상관 처리를 더하지 않습니다.',
   'genre.alternativeRock.stage.deEsser':
@@ -88,16 +87,17 @@ const genreRock = {
   'genre.alternativeRock.stage.maximizer':
     '정규화된 입력을 이 장르에서 측정한 감상 음량으로 올리고 피크를 −1 dBTP로 제한합니다. 녹음의 강약을 보존하도록 제한을 절제하며 Master와 Dynamics는 꺼 둡니다.',
   'genre.alternativeRock.off':
-    'Exciter 및 Bass Forge 없음: 퍼즈가 자체 고조파를 생성합니다.',
-  'genre.indieRock.hook': '따뜻하고 어두운 방 안의 라이브 키트',
+    '익사이터와 Bass Forge는 쓰지 않습니다. 퍼즈가 스스로 배음을 만듭니다.',
+  'genre.indieRock.hook': '방 안의 라이브 드럼, 따뜻하고 어둡게',
   'genre.indieRock.story':
-    '방에서 100~140BPM으로 라이브로 녹음된 밴드는 종종 테이프를 통해 따뜻하고 고의적으로 어둡게 녹음되었습니다. 방은 기록이다.',
-  'genre.indieRock.pin.50': '베이스 과대 광고 없음',
-  'genre.indieRock.pin.50.why': '보류: 룸 키트는 자체 무게를 지닙니다.',
+    '방에서 100~140 BPM으로 라이브 녹음한 밴드이며, 테이프를 거치는 경우가 많고, 따뜻하고 일부러 어둡습니다. 방의 울림이 곧 음반입니다.',
+  'genre.indieRock.pin.50': '저음을 부풀리지 않음',
+  'genre.indieRock.pin.50.why':
+    '눌러 둡니다. 방의 드럼은 이미 충분히 묵직합니다.',
   'genre.indieRock.pin.1250': '방 안의 기타와 목소리',
-  'genre.indieRock.pin.1250.why': '밴드가 밴드처럼 들리는 곳.',
-  'genre.indieRock.pin.8000': '녹음된 대로 따뜻하고 어두움',
-  'genre.indieRock.pin.8000.why': '윗부분은 부드러운 상태로 유지됩니다.',
+  'genre.indieRock.pin.1250.why': '밴드가 밴드답게 들리는 대역입니다.',
+  'genre.indieRock.pin.8000': '녹음된 그대로 따뜻하고 어둡게',
+  'genre.indieRock.pin.8000.why': '고음은 부드럽게 둡니다.',
   'genre.indieRock.stage.dimension':
     '주파수 대역에 걸쳐 이 장르의 스테레오 폭 균형을 유지합니다. 중앙 보컬에 비상관 처리를 더하지 않습니다.',
   'genre.indieRock.stage.deEsser':
@@ -105,16 +105,16 @@ const genreRock = {
   'genre.indieRock.stage.maximizer':
     '정규화된 입력을 이 장르에서 측정한 감상 음량으로 올리고 피크를 −1 dBTP로 제한합니다. 녹음의 강약을 보존하도록 제한을 절제하며 Master와 Dynamics는 꺼 둡니다.',
   'genre.indieRock.off':
-    'Exciter 없음, Bass Punch 또는 Bass Forge: 드럼 모양을 형성하거나 방을 색칠하는 것은 없습니다.',
-  'genre.progressiveRock.hook': '거의 침묵 속에서 만들어진 긴 조각들',
+    '익사이터, Bass Punch, Bass Forge는 쓰지 않습니다. 드럼을 다듬거나 방의 울림에 색을 입히지 않습니다.',
+  'genre.progressiveRock.hook': '거의 정적에서 쌓아 올리는 긴 곡',
   'genre.progressiveRock.story':
-    '이상한 미터와 변화하는 템포, 멜로디 베이스와 Moog 로우가 디테일하게 패닝되고 전대역으로 녹음되었습니다. 레코드의 범위는 10~14입니다.',
-  'genre.progressiveRock.pin.125': '무그 앤 베이스 저음',
-  'genre.progressiveRock.pin.125.why': '긴 빌드의 기초.',
-  'genre.progressiveRock.pin.800': '세부 사항을 볼 수 있는 중앙 공간',
-  'genre.progressiveRock.pin.800.why': '레이어가 떨어져 있도록 완화됩니다.',
-  'genre.progressiveRock.pin.12500': '풀레인지 하이파이 탑',
-  'genre.progressiveRock.pin.12500.why': '이 기록을 만든 공기.',
+    '변박과 변하는 템포, 선율적인 베이스와 Moog의 저음, 세밀한 패닝과 전 대역 녹음이 특징입니다. 음반의 다이내믹 레인지는 10~14입니다.',
+  'genre.progressiveRock.pin.125': 'Moog와 베이스의 저음',
+  'genre.progressiveRock.pin.125.why': '길게 쌓아 올리는 전개의 토대입니다.',
+  'genre.progressiveRock.pin.800': '디테일을 위한 중음의 여유',
+  'genre.progressiveRock.pin.800.why': '레이어가 뭉치지 않도록 조금 줄입니다.',
+  'genre.progressiveRock.pin.12500': '전 대역 하이파이의 고음',
+  'genre.progressiveRock.pin.12500.why': '이 음반들이 담고 있는 공기감입니다.',
   'genre.progressiveRock.stage.dimension':
     '주파수 대역에 걸쳐 이 장르의 스테레오 폭 균형을 유지합니다. 중앙 보컬에 비상관 처리를 더하지 않습니다.',
   'genre.progressiveRock.stage.deEsser':
@@ -122,21 +122,20 @@ const genreRock = {
   'genre.progressiveRock.stage.maximizer':
     '정규화된 입력을 이 장르에서 측정한 감상 음량으로 올리고 피크를 −1 dBTP로 제한합니다. 녹음의 강약을 보존하도록 제한을 절제하며 Master와 Dynamics는 꺼 둡니다.느린 릴리스로 개별 비트를 따라가는 것을 피합니다.',
   'genre.progressiveRock.off':
-    '여진 장치 없음, Bass Punch 또는 Bass Forge: 빠른 레벨은 조용한 통행을 보장하지 않습니다.',
-  'genre.hardRock.hook': '라이브 룸에서 큰 킥',
+    '익사이터, Bass Punch, Bass Forge는 쓰지 않습니다. 조용한 부분을 빠르게 끌어올리는 처리가 없습니다.',
+  'genre.hardRock.hook': '울림이 살아 있는 방의 큰 킥',
   'genre.hardRock.story':
-    '90~145BPM의 부기 및 셔플, 넓은 공간에서의 강한 킥과 백비트, 기타의 밸브 크런치가 좌우로 패닝됩니다. 클래식 레코드의 다이내믹 레인지는 13입니다. 현대의 소리는 훨씬 더 큽니다.',
+    '90~145 BPM의 부기와 셔플. 공간감 있는 강한 킥과 백비트, 좌우로 패닝된 기타의 진공관 크런치가 특징입니다. 고전 음반의 다이내믹 레인지는 13이었고, 요즘 음반은 훨씬 큽니다.',
   'genre.hardRock.pin.80': '큰 킥',
-  'genre.hardRock.pin.80.why': '그 무게는 유지되었습니다.',
-  'genre.hardRock.pin.315': '중저음 강화',
-  'genre.hardRock.pin.315.why': '장르가 혼합되어 있기 때문입니다.',
-  'genre.hardRock.pin.3150': '밸브 크런치',
-  'genre.hardRock.pin.3150.why': '기타가 치는 곳.',
-  'genre.hardRock.pin.12500': 'Fizz 완화',
-  'genre.hardRock.pin.12500.why':
-    '오버드라이브 상단은 들어 올려지지 않았습니다.',
+  'genre.hardRock.pin.80.why': '그 무게감을 유지합니다.',
+  'genre.hardRock.pin.315': '중저음을 조임',
+  'genre.hardRock.pin.315.why': '이 장르가 믹싱되는 방식대로입니다.',
+  'genre.hardRock.pin.3150': '진공관 크런치',
+  'genre.hardRock.pin.3150.why': '기타가 날카롭게 파고드는 대역입니다.',
+  'genre.hardRock.pin.12500': '지글거림 완화',
+  'genre.hardRock.pin.12500.why': '오버드라이브의 고음은 올리지 않습니다.',
   'genre.hardRock.stage.bassPunch':
-    '킥의 타격은 유지되었고 꼬리는 조금 짧아졌습니다.',
+    '킥의 타격은 그대로, 여운은 조금 짧게 합니다.',
   'genre.hardRock.stage.dimension':
     '주파수 대역에 걸쳐 이 장르의 스테레오 폭 균형을 유지합니다. 중앙 보컬에 비상관 처리를 더하지 않습니다.',
   'genre.hardRock.stage.deEsser':
@@ -144,23 +143,23 @@ const genreRock = {
   'genre.hardRock.stage.maximizer':
     '정규화된 입력을 이 장르에서 측정한 감상 음량으로 올리고 피크를 −1 dBTP로 제한합니다. 녹음의 강약을 보존하도록 제한을 절제하며 Master와 Dynamics는 꺼 둡니다.',
   'genre.hardRock.off':
-    '익사이터 또는 Bass Forge 없음: 밸브 크런치가 고조파로 충분합니다.',
-  'genre.metal.hook': '모든 더블킥은 저절로 이루어집니다.',
+    '익사이터와 Bass Forge는 쓰지 않습니다. 진공관 크런치만으로 배음이 충분합니다.',
+  'genre.metal.hook': '더블 킥의 한 타 한 타를 또렷하게',
   'genre.metal.story':
-    'Double-kick은 원하는 모든 히트 곡을 자체적으로 최대 220BPM까지 실행하고, 다운 튜닝된 기타는 로우 엔드를 전달합니다. 가장 시끄러운 장르로 중앙값은 -8.4 LUFS입니다. 히트 읽기를 수행하는 클릭은 4~8kHz에서 작동하며 그 무게는 60~110Hz입니다.',
-  'genre.metal.pin.32': '75Hz 미만에서는 부스트가 없습니다.',
+    '최대 220 BPM의 더블 킥을 한 타씩 또렷이 들려주어야 하고, 다운 튜닝한 기타가 저음을 맡습니다. 가장 큰 소리의 장르로, 중앙값이 −8.4 LUFS입니다. 타격을 또렷하게 하는 딸깍 소리는 4~8 kHz에, 무게감은 60~110 Hz에 있습니다.',
+  'genre.metal.pin.32': '75 Hz 아래는 올리지 않음',
   'genre.metal.pin.32.why':
-    '기타는 바닥을 소유합니다. 더 많은 것이 킥을 더럽힐 것입니다.',
-  'genre.metal.pin.80': '킥의 무게, 왼쪽 레벨',
+    '저음은 기타의 몫입니다. 더 올리면 킥이 뭉개집니다.',
+  'genre.metal.pin.80': '킥의 무게감은 그대로',
   'genre.metal.pin.80.why':
-    '그것을 들어 올릴 수 있는 밴드는 75Hz 미만의 모든 것을 들어 올릴 것입니다.',
-  'genre.metal.pin.315': '튜닝된 기타의 진흙',
+    '이 대역을 올리는 밴드는 75 Hz 아래까지 모두 함께 올립니다.',
+  'genre.metal.pin.315': '다운 튜닝 기타의 탁함 제거',
   'genre.metal.pin.315.why':
     '저중역을 절제해 줄여 기타의 두께를 비우지 않고 밀도 높은 리프를 선명하게 유지합니다.',
-  'genre.metal.pin.3150': '히트를 읽게 만드는 클릭',
-  'genre.metal.pin.3150.why': '더블킥 실행이 별도의 안타처럼 들리는 이유',
+  'genre.metal.pin.3150': '타격을 또렷하게 하는 딸깍 소리',
+  'genre.metal.pin.3150.why': '더블 킥이 한 타씩 나뉘어 들리는 이유입니다.',
   'genre.metal.stage.bassPunch':
-    '더 강한 공격보다는 짧은 꼬리로 달리기가 분리됩니다.',
+    '어택을 세게 하는 대신 여운을 줄여, 연타가 뭉치지 않게 합니다.',
   'genre.metal.stage.dimension':
     '주파수 대역에 걸쳐 이 장르의 스테레오 폭 균형을 유지합니다. 중앙 보컬에 비상관 처리를 더하지 않습니다.',
   'genre.metal.stage.deEsser':
@@ -168,35 +167,37 @@ const genreRock = {
   'genre.metal.stage.maximizer':
     '정규화된 입력을 이 장르에서 측정한 감상 음량으로 올리고 피크를 −1 dBTP로 제한합니다. 녹음의 강약을 보존하도록 제한을 절제하며 Master와 Dynamics는 꺼 둡니다.',
   'genre.metal.off':
-    'Exciter가 제공되고 중단됩니다. 더 많은 고조파가 거품에 도달합니다. 다운 튜닝된 기타에는 Bass Forge가 없습니다.',
-  'genre.punk.hook': '건조하고 중간 정도이며 빠름',
+    '익사이터는 준비해 두되 꺼 놓습니다. 배음을 더하면 지글거리는 대역에 쌓입니다. 다운 튜닝 기타 아래에는 Bass Forge를 쓰지 않습니다.',
+  'genre.punk.hook': '건조하고, 중음이 두껍고, 빠르게',
   'genre.punk.story':
-    '원시 버즈소 기타 아래 150~200BPM(Ramones는 약 170BPM)의 근음 베이스와 묵직한 드라이 드럼. 70년대 원본의 다이나믹 레인지는 12~13이었습니다.',
-  'genre.punk.pin.32': '하위 없음',
-  'genre.punk.pin.32.why': '펑크는 그곳에서 만들어진 적이 없습니다.',
-  'genre.punk.pin.1250': '버즈소 미드',
-  'genre.punk.pin.1250.why': '기타가 사는 곳.',
-  'genre.punk.pin.5000': '공기가 없고 건조함',
+    '날것 그대로의 버즈소 기타 아래에서 루트음 베이스와 묵직하고 건조한 드럼이 150~200 BPM으로 달립니다(Ramones는 약 170). 70년대 원본의 다이내믹 레인지는 12~13이었습니다.',
+  'genre.punk.pin.32': '서브 없음',
+  'genre.punk.pin.32.why': '펑크는 원래 그 대역을 쓰지 않습니다.',
+  'genre.punk.pin.1250': '버즈소 기타의 중음',
+  'genre.punk.pin.1250.why': '기타의 중심이 있는 대역입니다.',
+  'genre.punk.pin.5000': '공기감 없이 건조하게',
   'genre.punk.pin.5000.why':
-    'Take down: 밴드가 연주한 것보다 더 밝은 것은 없습니다.',
-  'genre.punk.stage.bassPunch': '킥만 조여졌습니다.',
+    '낮춥니다. 밴드가 연주한 것보다 밝게 하지 않습니다.',
+  'genre.punk.stage.bassPunch': '킥만 조입니다.',
   'genre.punk.stage.dimension':
     '주파수 대역에 걸쳐 이 장르의 스테레오 폭 균형을 유지합니다. 중앙 보컬에 비상관 처리를 더하지 않습니다.',
   'genre.punk.stage.deEsser':
     '중앙 보컬의 날카로운 S와 SH 소리를 5~10 kHz에서 최대 1.5 dB의 좁은 스펙트럼 감쇠로 제어하고, 심벌을 보호하며 저음은 그대로 유지합니다.',
   'genre.punk.stage.maximizer':
     '정규화된 입력을 이 장르에서 측정한 감상 음량으로 올리고 피크를 −1 dBTP로 제한합니다. 녹음의 강약을 보존하도록 제한을 절제하며 Master와 Dynamics는 꺼 둡니다.',
-  'genre.punk.off': 'Exciter 및 Bass Forge 없음: 원시 사운드입니다.',
-  'genre.popPunk.hook': '타이트하고 딸깍거리는 킥과 윤기 나는 기타',
+  'genre.punk.off':
+    '익사이터와 Bass Forge는 쓰지 않습니다. 거친 날것이 곧 이 소리입니다.',
+  'genre.popPunk.hook': '단단하고 딸깍이는 킥과 윤기 나는 기타',
   'genre.popPunk.story':
-    '150~185BPM의 빠른 속도, 왼쪽과 오른쪽으로 뚜렷하게 선택된 베이스와 기타가 밝고 공격적입니다. 마스터는 -7 ~ -5 LUFS에서 4 ~ 6의 동적 범위로 압축됩니다.',
-  'genre.popPunk.pin.125': '엄선된 베이스 펀치',
-  'genre.popPunk.pin.125.why': '전원 코드 아래에 있는 메모입니다.',
-  'genre.popPunk.pin.500': '중저음 강화',
-  'genre.popPunk.pin.500.why': '기타의 벽을 깨끗하게 유지합니다.',
-  'genre.popPunk.pin.3150': '약간의 가장자리만',
-  'genre.popPunk.pin.3150.why': '이 마스터들은 이미 똑똑하고 무너졌습니다.',
-  'genre.popPunk.stage.bassPunch': '더 단단한 킥, 결코 더 깊은 킥이 아닙니다.',
+    '150~185 BPM으로 빠르며, 피크로 치는 베이스와 좌우 끝의 기타가 밝고 공격적입니다. 마스터는 −7 ~ −5 LUFS에서 다이내믹 레인지 4~6으로 짓눌려 있습니다.',
+  'genre.popPunk.pin.125': '피크 베이스의 펀치',
+  'genre.popPunk.pin.125.why': '파워 코드 아래의 음입니다.',
+  'genre.popPunk.pin.500': '중저음을 조임',
+  'genre.popPunk.pin.500.why': '기타의 벽을 맑게 유지합니다.',
+  'genre.popPunk.pin.3150': '윤곽은 조금만',
+  'genre.popPunk.pin.3150.why': '이미 밝고 짓눌린 마스터입니다.',
+  'genre.popPunk.stage.bassPunch':
+    '킥을 더 단단하게 하되, 더 깊게 하지는 않습니다.',
   'genre.popPunk.stage.dimension':
     '주파수 대역에 걸쳐 이 장르의 스테레오 폭 균형을 유지합니다. 중앙 보컬에 비상관 처리를 더하지 않습니다.',
   'genre.popPunk.stage.deEsser':
@@ -204,16 +205,17 @@ const genreRock = {
   'genre.popPunk.stage.maximizer':
     '정규화된 입력을 이 장르에서 측정한 감상 음량으로 올리고 피크를 −1 dBTP로 제한합니다. 녹음의 강약을 보존하도록 제한을 절제하며 Master와 Dynamics는 꺼 둡니다.',
   'genre.popPunk.off':
-    '이렇게 밝고 시끄러운 마스터에는 Exciter나 Bass Forge가 없습니다.',
-  'genre.grunge.hook': '슬러시하고 부드러우며 시끄럽고 일부러 어둡습니다.',
+    '이렇게 밝고 큰 마스터에는 익사이터와 Bass Forge를 쓰지 않습니다.',
+  'genre.grunge.hook': '질척하고, 조용하다가 커지고, 일부러 어둡게',
   'genre.grunge.story':
-    '다운 튜닝되고 디스토션된 기타와 75~140BPM의 크고 넉넉한 킥, 부드러운 구절과 시끄러운 코러스. 두꺼운 중앙과 롤오프된 상단이 사운드입니다. 원본의 다이나믹 레인지는 12, 리마스터의 다이나믹 레인지는 7이었습니다.',
-  'genre.grunge.pin.125': '슬러지',
-  'genre.grunge.pin.125.why': '무게를 낮추어 유지했습니다.',
-  'genre.grunge.pin.2000': '소프트 엣지 기타',
-  'genre.grunge.pin.2000.why': '완화되어 왜곡이 긁히지 않고 두껍게 유지됩니다.',
-  'genre.grunge.pin.12500': '롤오프된 탑',
-  'genre.grunge.pin.12500.why': '더 자세히 설명하면 어두운 것이 기록입니다.',
+    '75~140 BPM의 다운 튜닝 디스토션 기타와 공간감 있는 큰 킥, 조용한 벌스에서 시끄러운 코러스로 이어집니다. 두꺼운 중음과 깎인 고음이 특징이며, 다이내믹 레인지는 원본이 12, 리마스터가 7이었습니다.',
+  'genre.grunge.pin.125': '질척한 저음',
+  'genre.grunge.pin.125.why': '다운 튜닝의 무게를 유지합니다.',
+  'genre.grunge.pin.2000': '윤곽이 부드러운 기타',
+  'genre.grunge.pin.2000.why':
+    '디스토션이 거칠지 않고 두껍게 들리도록 누그러뜨립니다.',
+  'genre.grunge.pin.12500': '깎인 고음',
+  'genre.grunge.pin.12500.why': '더 낮춥니다. 어두움이 곧 이 음반입니다.',
   'genre.grunge.stage.dimension':
     '주파수 대역에 걸쳐 이 장르의 스테레오 폭 균형을 유지합니다. 중앙 보컬에 비상관 처리를 더하지 않습니다.',
   'genre.grunge.stage.deEsser':
@@ -221,7 +223,7 @@ const genreRock = {
   'genre.grunge.stage.maximizer':
     '정규화된 입력을 이 장르에서 측정한 감상 음량으로 올리고 피크를 −1 dBTP로 제한합니다. 녹음의 강약을 보존하도록 제한을 절제하며 Master와 Dynamics는 꺼 둡니다.느린 릴리스로 개별 비트를 따라가는 것을 피합니다.',
   'genre.grunge.off':
-    '자극기 없음, Bass Punch 또는 Bass Forge: 아무것도 밝게 하지 않습니다.',
+    '익사이터, Bass Punch, Bass Forge는 쓰지 않습니다. 아무것도 밝게 만들지 않습니다.',
 } satisfies Partial<Dictionary>;
 
 export default genreRock;

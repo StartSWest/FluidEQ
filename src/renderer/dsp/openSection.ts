@@ -22,6 +22,13 @@ export const DSP_OPEN_SECTION_KEY = 'fluideq.dsp.openSection';
  */
 export const DSP_RAIL_WIDTH_KEY = 'fluideq.dsp.railWidth';
 
+/**
+ * A row says what its filter holds the sound back by beside its name
+ * (`railDelays.ts`), 29px of it: this much wider than the shared default,
+ * until it is dragged, so no name gives way for its figure.
+ */
+export const DSP_RAIL_INITIAL_WIDTH = 264;
+
 export const DSP_RAIL_PINNED_KEY = 'fluideq.dsp.railPinned';
 
 /**

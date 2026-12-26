@@ -23,6 +23,7 @@ import type {
   IChatProcess,
   IChatProcessEvents,
 } from './chatProcess';
+import type { IChatMessage } from './chatMessage';
 import { withStopClues, type IStopClues } from './chatStop';
 import { readUsageLine, type TChatUsage } from './chatUsage';
 import type { INoteMark } from './noteDue';
@@ -97,13 +98,16 @@ export const chatTools = (platform: NodeJS.Platform = process.platform) =>
     ? 'Read,Edit,Write,Glob,Grep,Bash,PowerShell,Skill,ToolSearch'
     : 'Read,Edit,Write,Glob,Grep,Bash,Skill,ToolSearch';
 
-/** Allowed without a card: the project's files, and FluidEQ's own tools. */
+/**
+ * Allowed without a card: the project's files, and FluidEQ's own tools. Glob
+ * and Grep are not here, since a rule for them cannot name a folder and a
+ * bare one opened every file on the disk to a search: FluidEQ answers for
+ * those inside the project itself (`chatPermission.ts`).
+ */
 const ALLOWED = [
   'Read(./**)',
   'Edit(./**)',
   'Write(./**)',
-  'Glob',
-  'Grep',
   `mcp__${DOOR_SERVER}__look_at_scene`,
   `mcp__${DOOR_SERVER}__watch_scene`,
   `mcp__${DOOR_SERVER}__watch_the_song`,
@@ -125,6 +129,13 @@ export const briefKey = (brief: string) =>
   createHash('sha256').update(brief).digest('hex');
 
 /** A project's running Claude Code, as the chat keeps it. */
+/** What a reply was asked with, as it was written to Claude Code. */
+export interface IChatAsked {
+  messages: readonly Pick<IChatMessage, 'words' | 'picture'>[];
+  /** FluidEQ asked for the update note, not the member. */
+  forNote?: boolean;
+}
+
 export interface IChatSession {
   process: IChatProcess;
   folder: string;
@@ -165,6 +176,13 @@ export interface IChatSession {
    * in now (`chatSessions.ts`).
    */
   retiring?: boolean;
+  /**
+   * The reply it was to write when it found no conversation to carry on
+   * (`chatStream.ts`, `gone`): written by the Claude Code after it.
+   */
+  conversationGone?: string;
+  /** What that reply was asked with, to ask the one after it the same. */
+  asked?: IChatAsked;
 }
 
 export interface IClaudeLaunch {
@@ -204,6 +222,13 @@ export interface IClaudeLaunch {
 }
 
 /**
+ * The brief's file in the chat's own folder: what a Claude Code was started
+ * with, read again to send a message again after a restart cut its reply
+ * (`chatSessions.ts`).
+ */
+export const BRIEF_FILE = 'brief.txt';
+
+/**
  * How the member's Claude Code is started on a project: the brief in a file
  * beside the chat, the door in another that only this account reads, and
  * the project's folder as its world.
@@ -221,7 +246,7 @@ export const claudeCodeCommand = ({
   careful = false,
   closed,
 }: IClaudeLaunch): IChatCommand => {
-  const briefFile = path.join(own, 'brief.txt');
+  const briefFile = path.join(own, BRIEF_FILE);
   writeFileAtomically(briefFile, brief, 0o600);
   const args = [
     '-p',

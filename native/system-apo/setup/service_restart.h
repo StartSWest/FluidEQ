@@ -40,8 +40,9 @@ class ServiceControl {
 };
 
 /**
- * Restarts `audio` and `builder`, stopping `audio`'s running dependents first
- * and starting them again afterwards.
+ * Restarts `audio` and `builder`, which `audio` depends on, stopping
+ * everything else running over the builder first and starting it again
+ * afterwards.
  *
  * Everything that was stopped is started again, in reverse order, whether or
  * not every stop worked: a restart that fails half way must leave the machine

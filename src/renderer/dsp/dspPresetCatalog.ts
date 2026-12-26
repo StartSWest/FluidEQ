@@ -167,6 +167,28 @@ export const dspPresetRowHint = (
   return hook ? t(hook) : dspPresetHint(entry, t);
 };
 
+/**
+ * A saved chain's rack as it plays over the listener's rack `current`: their
+ * own stages kept (`withListenerStages`: crossfade, Normalizer, Master,
+ * surround, the EQ's Treble) and its Room joined with theirs (`chainRoom`).
+ * What puts one on and what asks whether one is on both read it here, or a
+ * chain playing would never look like itself.
+ */
+export const savedChainOver = (
+  settings: IDspSettings,
+  presetId: string,
+  current: IDspSettings,
+): IDspSettings =>
+  clampDspSettings({
+    // Kept out of a saved chain like the crossfade (`presets.ts`).
+    ...withListenerStages(settings, current),
+    enabled: true,
+    presetId,
+    gameMode: settings.gameMode,
+    // Its oversampling as it was saved: the listener chose it.
+    room: chainRoom(current.room, settings.room),
+  });
+
 /** Both pickers resolve the same saved chain, preserving listener preferences. */
 export const resolveDspPreset = (
   id: string,
@@ -186,15 +208,7 @@ export const resolveDspPreset = (
   // it is lent (`linkedPresets.ts`).
   const saved = findUserDspPreset(id) ?? findLinkedPreset(id);
   return saved
-    ? clampDspSettings({
-        // Kept out of a saved chain like the crossfade (`presets.ts`).
-        ...withListenerStages(saved.settings, current),
-        enabled: true,
-        presetId: saved.id,
-        gameMode: saved.settings.gameMode,
-        // Its oversampling as it was saved: the listener chose it.
-        room: chainRoom(current.room, saved.settings.room),
-      })
+    ? savedChainOver(saved.settings, saved.id, current)
     : dspPresetSettings(id, current);
 };
 

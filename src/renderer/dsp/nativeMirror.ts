@@ -84,7 +84,7 @@ import {
   INativeMirrorOptions,
   INativeMirrorState,
 } from './nativeMirrorTypes';
-import { readDspNativeTransport } from './store';
+import { readDspNativeLostPosition, readDspNativeTransport } from './store';
 
 type TTransition = NonNullable<INativeMirrorState['transition']>;
 type TUpcoming = NonNullable<INativeMirrorState['upcoming']>;
@@ -652,7 +652,11 @@ const createNativeMirror = (
         hostOwnsTransport &&
         loadedPath !== undefined &&
         loadedPath === wanted?.mediaPath
-          ? readHostPosition()
+          ? (readHostPosition() ??
+            // The Library's own: another player reads its place elsewhere.
+            (options.readHostPosition
+              ? undefined
+              : readDspNativeLostPosition()))
           : undefined;
       released = true;
       seekWanted?.settle(false);
@@ -674,6 +678,7 @@ const createNativeMirror = (
       controller.transport.unload(1).catch(() => undefined);
       activeDeck = 0;
       spareTold = undefined;
+      return handBackAt;
     },
   };
 };

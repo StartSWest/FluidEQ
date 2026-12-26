@@ -200,6 +200,7 @@ export default function HelpStudioBench({
             standing={undefined}
             look={state.look}
             stage={undefined}
+            onTryAgain={nothing}
           />
           <div className="studio-bench__ship">
             <StudioShipCard

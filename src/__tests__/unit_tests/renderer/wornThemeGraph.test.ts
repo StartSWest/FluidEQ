@@ -9,7 +9,11 @@
  */
 
 import type { ILookPack } from 'common/lookPack';
-import { chooseGraphLook, setGraphLook } from 'renderer/utils/graphStyle';
+import {
+  chooseGraphLook,
+  setGraphLook,
+  showGraphLook,
+} from 'renderer/utils/graphStyle';
 import { takeOffKnobDesignWhereWorn } from 'renderer/utils/knobDesign';
 import {
   setSliderHandleInBothWindows,
@@ -27,9 +31,11 @@ jest.mock('renderer/utils/graphStyle', () => ({
   chooseGraphLook: jest.fn(),
   getGraphLookId: jest.fn(),
   setGraphLook: jest.fn(),
+  showGraphLook: jest.fn(),
   takeOffStoreGraphLook: jest.fn(),
 }));
 jest.mock('renderer/store/lookStoreState', () => ({
+  defaultThemeId: () => 'blued-steel',
   ownedLookPack: jest.fn(),
   ownedLookPacks: jest.fn(() => []),
   useLookStore: jest.fn(() => ({ packs: [] })),
@@ -40,10 +46,16 @@ jest.mock('renderer/store/lookStoreState', () => ({
   isLookStorePlusMember: jest.fn(() => false),
   listedLook: jest.fn(),
 }));
+// The inks of a DSP skin's plate and glass read the whole theme; not asked
+// about here.
+jest.mock('renderer/store/stageSides', () => ({ setStageSides: jest.fn() }));
 jest.mock('renderer/utils/theme', () => ({
   DEFAULT_SHADE: 40,
   setThemeShadeInBothWindows: jest.fn(),
-  setThemeShadeSide: jest.fn(),
+  // A window that never moves: what goes with the side goes on at once.
+  setThemeShadeSide: jest.fn(
+    (_side: unknown, step?: { alongside?: () => void }) => step?.alongside?.(),
+  ),
 }));
 jest.mock('renderer/utils/windowTint', () => ({
   setWindowTint: jest.fn(),
@@ -96,6 +108,16 @@ describe('a window theme worn with the graph look it brings', () => {
   it('puts its graph look on, under the theme’s Store id', () => {
     wear(theme(AFTERGLOW));
     expect(chooseGraphLook).toHaveBeenCalledWith('store-look:walnut-study');
+  });
+
+  // The default theme at a first launch: seen as well, and nobody's choice
+  // (`chosenGraphLook.ts`).
+  it('puts it on as the app’s own when the app put the theme on', () => {
+    const pack = theme(AFTERGLOW);
+    jest.mocked(ownedLookPack).mockReturnValue(pack);
+    wearWindowTheme(pack.id, 'store');
+    expect(showGraphLook).toHaveBeenCalledWith('store-look:walnut-study');
+    expect(chooseGraphLook).not.toHaveBeenCalled();
   });
 
   it('leaves the graph as it is when the form is one this app does not draw', () => {

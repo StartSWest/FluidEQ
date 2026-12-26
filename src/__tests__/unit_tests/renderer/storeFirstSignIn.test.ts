@@ -34,7 +34,9 @@ let changed: () => void;
  * an identity after none is a sign-in, counted as `publish` counts it.
  */
 const become = (next: IAccountState) => {
-  if (!state.identity && next.identity) signIns += 1;
+  if (!state.identity && next.identity) {
+    signIns += 1;
+  }
   state = next;
   act(() => changed());
 };

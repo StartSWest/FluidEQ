@@ -22,6 +22,7 @@ import {
   loadAudioClock,
   startAudioClock,
 } from '../audio/audioClock';
+import { outputHearing } from '../audio/outputSignal';
 import createSilentAudioContext from '../audio/silentAudioContext';
 import { subscribeAudioDevices } from '../utils/equalizerApi';
 import { useTranslation } from '../utils/I18nContext';
@@ -36,7 +37,8 @@ import {
   NO_WAVEFORM,
   captureSystemOutput,
 } from './liveSpectrumFrames';
-import { type ILiveFrame, type ILiveFrameReader } from './liveFrameReader';
+import type { ICapturedFrames } from './listening/capturedFrames';
+import type { ILiveFrame } from './liveFrameReader';
 import {
   createLiveFrameStore,
   type ILiveFrameStore,
@@ -138,7 +140,7 @@ const useLiveOutputSpectrum = () => {
   // path rather than only on the one where the context is closed.
   const splitterNodeRef = useRef<ChannelSplitterNode | undefined>(undefined);
   // What a drawing reads at the moment it draws — see `liveFrameReader.ts`.
-  const frameReaderRef = useRef<ILiveFrameReader | undefined>(undefined);
+  const frameReaderRef = useRef<ICapturedFrames | undefined>(undefined);
   /**
    * A failed start, waiting for something that could make the next one work.
    *
@@ -221,6 +223,7 @@ const useLiveOutputSpectrum = () => {
     sourceNodeRef.current = undefined;
     splitterNodeRef.current?.disconnect();
     splitterNodeRef.current = undefined;
+    frameReaderRef.current?.close();
     frameReaderRef.current = undefined;
     streamRef.current?.getTracks().forEach((track) => track.stop());
     streamRef.current = undefined;
@@ -233,6 +236,7 @@ const useLiveOutputSpectrum = () => {
     isPausedRef.current = false;
     setIsPaused(false);
     isClippingRef.current = false;
+    outputHearing.set(undefined);
     pointsRef.current = NO_POINTS;
     // The meter emptied rather than left at the floor. A meter pinned at
     // silence says "nothing is playing"; there being no capture at all is a

@@ -30,14 +30,10 @@ const lockWithLog = () => {
 /** Whether a promise has settled, read after everything queued has run. */
 const settledNow = async <T>(promise: Promise<T>) => {
   let done = false;
-  promise.then(
-    () => {
-      done = true;
-    },
-    () => {
-      done = true;
-    },
-  );
+  const settle = () => {
+    done = true;
+  };
+  promise.then(settle, settle);
   await Promise.resolve();
   await Promise.resolve();
   return done;

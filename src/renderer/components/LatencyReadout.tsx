@@ -23,6 +23,7 @@ export const STAGE_NAMES: Record<TLatencyStage, TranslationKey> = {
   // Its look-ahead, while it is on: a stage switched off is out of the
   // chain and holds nothing back.
   deEsser: 'dsp.deEsser.title',
+  dialogue: 'dsp.dialogue.title',
   exciter: 'dsp.exciter.title',
   bassForge: 'dsp.bassForge.title',
   linearEq: 'dsp.eq.title',
@@ -67,6 +68,22 @@ export const formatLatencyMs = (frames: number, rate: number): string => {
   const tenths = Math.round(ms * 10) / 10;
   return tenths >= 10 ? String(Math.round(ms)) : tenths.toFixed(1);
 };
+
+/**
+ * The one FIR every layer in linear phase is built into, where the engine has
+ * put its delay under a group with no bands of its own playing: a headset's
+ * correction or a preset's curve in Linear, with Your EQ off. Those layers are
+ * on, so it is never the buffer of something bypassed, which is what it was
+ * called: 352 ms of an equalizer that was off.
+ */
+const isSharedLinear = ({
+  stage,
+  frames,
+  active,
+}: IEngineLatency['parts'][number]): boolean =>
+  frames > 0 &&
+  active === false &&
+  (stage === 'eqPhase' || stage === 'curvePhase');
 
 interface ILatencyReadoutProps {
   latency: IEngineLatency;
@@ -150,8 +167,14 @@ const LatencyReadout = ({ latency, gameMode }: ILatencyReadoutProps) => {
             {latency.parts.map((part) => (
               <li key={part.stage} className="latency-readout-menu__part">
                 <span className="latency-readout-menu__stage">
-                  {t(STAGE_NAMES[part.stage])}
-                  {part.active === false && part.frames > 0 ? (
+                  {t(
+                    isSharedLinear(part)
+                      ? 'dsp.latency.stage.linear'
+                      : STAGE_NAMES[part.stage],
+                  )}
+                  {part.active === false &&
+                  part.frames > 0 &&
+                  !isSharedLinear(part) ? (
                     <small className="latency-readout-menu__buffer">
                       {t('dsp.latency.buffer')}
                     </small>

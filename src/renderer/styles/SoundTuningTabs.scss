@@ -110,7 +110,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 .sound-tab__name {
   min-width: 0;
-  overflow: hidden;
+  overflow: clip visible;
   text-overflow: ellipsis;
   white-space: nowrap;
 }

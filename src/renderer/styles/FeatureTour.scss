@@ -91,8 +91,10 @@ it under the terms of the GNU General Public License version 3 or later.
 }
 
 // The stage is the tour's own scroller, laid out to fit the panel at its
-// size; the frame's body only holds it.
-.dialog-frame.feature-tour .dialog-frame__body {
+// size; the frame's body only holds it. Its own body alone: the slides draw
+// dialogs of the app, and reached by this one lost their margins (the rooms'
+// library, 2026-12-25).
+.dialog-frame.feature-tour > .dialog-frame__body {
   grid-template-rows: minmax(0, 1fr);
   padding: 0;
   overflow: hidden;

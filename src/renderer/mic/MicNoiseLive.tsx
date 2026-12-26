@@ -115,162 +115,165 @@ const MicNoiseLive = ({ on, live, latest }: IMicNoiseLiveProps) => {
     const beforeSpectrum = createEqSpectrum();
     const afterSpectrum = createEqSpectrum();
 
-    const loop = startGraphLoop(({ schedule }) => {
-      const plot = fitMicCanvas(element, context, PADS);
-      if (!plot) {
-        schedule();
-        return;
-      }
-      const { on: isOn, live: isLive } = settings.current;
-      const rate = readDspSampleRate();
-      const high = Math.min(HIGH_HZ, rate / 2);
-      const x = (hz: number) => xOfHz(plot, hz, LOW_HZ, high);
-      const y = (db: number) => yOfDb(plot, db, TOP_DB, FLOOR_DB);
-      const textInk = readTextInk();
-      context.font = MIC_PLOT_FONT;
-
-      context.strokeStyle = readInk(0.06);
-      context.lineWidth = 1;
-      context.fillStyle = textInk;
-      context.textAlign = 'center';
-      GRID_HZ.forEach(([hz, label]) => {
-        if (hz >= high) {
+    const loop = startGraphLoop(
+      ({ schedule }) => {
+        const plot = fitMicCanvas(element, context, PADS);
+        if (!plot) {
+          schedule();
           return;
         }
-        const at = Math.round(x(hz)) + 0.5;
-        context.beginPath();
-        context.moveTo(at, plot.top);
-        context.lineTo(at, plot.bottom);
-        context.stroke();
-        context.fillText(label, at, plot.height - 3);
-      });
-      context.textAlign = 'right';
-      GRID_DB.forEach((db) => {
-        const at = Math.round(y(db)) + 0.5;
-        context.beginPath();
-        context.moveTo(plot.left, at);
-        context.lineTo(plot.right, at);
-        context.stroke();
-        context.fillText(`${signedTick(db)}`, plot.right - 3, at - 3);
-      });
+        const { on: isOn, live: isLive } = settings.current;
+        const rate = readDspSampleRate();
+        const high = Math.min(HIGH_HZ, rate / 2);
+        const x = (hz: number) => xOfHz(plot, hz, LOW_HZ, high);
+        const y = (db: number) => yOfDb(plot, db, TOP_DB, FLOOR_DB);
+        const textInk = readTextInk();
+        context.font = MIC_PLOT_FONT;
 
-      const beforeTap = readDspAnalyser('cleanerIn');
-      const afterTap = readDspAnalyser('denoise');
-      const room = isLive && isOn ? latest.current?.room : undefined;
-      if (beforeTap && afterTap && isLive && isOn) {
-        const before = beforeSpectrum.read(beforeTap, rate);
-        const after = afterSpectrum.read(afterTap, rate);
-
-        const drawn = traceArea(
-          context,
-          plot,
-          before.axis,
-          before.levels,
-          high,
-        );
-        if (drawn.started) {
-          // Grey whatever the colours, as the card's hint says: the DSP
-          // pages' output ink takes a scene's colour under its tint.
-          context.strokeStyle = readInk(0.4);
-          context.lineWidth = 1;
-          context.stroke();
-          context.lineTo(drawn.lastX, plot.bottom);
-          context.lineTo(drawn.firstX, plot.bottom);
-          context.closePath();
-          context.fillStyle = readInk(0.08);
-          context.fill();
-        }
-        const voiceInk = spectrumInk();
-        const cleaned = traceArea(
-          context,
-          plot,
-          after.axis,
-          after.levels,
-          high,
-        );
-        if (cleaned.started) {
-          context.strokeStyle = `rgba(${voiceInk}, 0.95)`;
-          context.lineWidth = 1.4;
-          context.stroke();
-          context.lineTo(cleaned.lastX, plot.bottom);
-          context.lineTo(cleaned.firstX, plot.bottom);
-          context.closePath();
-          context.fillStyle = `rgba(${voiceInk}, 0.28)`;
-          context.fill();
-        }
-      }
-
-      if (room) {
-        const applied = TAKEN_INK;
-        const beforeY = Math.round(y(room.beforeDb)) + 0.5;
-        const afterY = Math.round(y(room.afterDb)) + 0.5;
-        context.setLineDash([4, 4]);
+        context.strokeStyle = readInk(0.06);
         context.lineWidth = 1;
-        context.strokeStyle = readInk(0.55);
-        context.beginPath();
-        context.moveTo(plot.left, beforeY);
-        context.lineTo(plot.right, beforeY);
-        context.stroke();
-        context.strokeStyle = `rgba(${spectrumInk()}, 0.9)`;
-        context.beginPath();
-        context.moveTo(plot.left, afterY);
-        context.lineTo(plot.right, afterY);
-        context.stroke();
-        context.setLineDash([]);
-        context.textAlign = 'left';
-        context.fillStyle = readInk(0.75);
-        haloText(
-          context,
-          `${words.current.before} · ${signedTick(Math.round(room.beforeDb))} dB`,
-          plot.left + 6,
-          beforeY - 5,
-        );
-        context.fillStyle = `rgba(${spectrumInk()}, 1)`;
-        haloText(
-          context,
-          `${words.current.after} · ${signedTick(Math.round(room.afterDb))} dB`,
-          plot.left + 6,
-          afterY + 13,
-        );
-        // What was taken, between the two, in the colour every "taken" is.
-        const gap = afterY - beforeY;
-        if (gap > 14) {
-          const arrowX = plot.right - ARROW_FROM_RIGHT;
-          context.strokeStyle = `rgba(${applied}, 1)`;
-          context.fillStyle = `rgba(${applied}, 1)`;
-          context.lineWidth = 1.6;
+        context.fillStyle = textInk;
+        context.textAlign = 'center';
+        GRID_HZ.forEach(([hz, label]) => {
+          if (hz >= high) {
+            return;
+          }
+          const at = Math.round(x(hz)) + 0.5;
           context.beginPath();
-          context.moveTo(arrowX, beforeY + 2);
-          context.lineTo(arrowX, afterY - 7);
+          context.moveTo(at, plot.top);
+          context.lineTo(at, plot.bottom);
           context.stroke();
+          context.fillText(label, at, plot.height - 3);
+        });
+        context.textAlign = 'right';
+        GRID_DB.forEach((db) => {
+          const at = Math.round(y(db)) + 0.5;
           context.beginPath();
-          context.moveTo(arrowX - 4.5, afterY - 8);
-          context.lineTo(arrowX + 4.5, afterY - 8);
-          context.lineTo(arrowX, afterY - 1);
-          context.closePath();
-          context.fill();
-          context.font = `600 ${MIC_PLOT_FONT}`;
+          context.moveTo(plot.left, at);
+          context.lineTo(plot.right, at);
+          context.stroke();
+          context.fillText(`${signedTick(db)}`, plot.right - 3, at - 3);
+        });
+
+        const beforeTap = readDspAnalyser('cleanerIn');
+        const afterTap = readDspAnalyser('denoise');
+        const room = isLive && isOn ? latest.current?.room : undefined;
+        if (beforeTap && afterTap && isLive && isOn) {
+          const before = beforeSpectrum.read(beforeTap, rate);
+          const after = afterSpectrum.read(afterTap, rate);
+
+          const drawn = traceArea(
+            context,
+            plot,
+            before.axis,
+            before.levels,
+            high,
+          );
+          if (drawn.started) {
+            // Grey whatever the colours, as the card's hint says: the DSP
+            // pages' output ink takes a scene's colour under its tint.
+            context.strokeStyle = readInk(0.4);
+            context.lineWidth = 1;
+            context.stroke();
+            context.lineTo(drawn.lastX, plot.bottom);
+            context.lineTo(drawn.firstX, plot.bottom);
+            context.closePath();
+            context.fillStyle = readInk(0.08);
+            context.fill();
+          }
+          const voiceInk = spectrumInk();
+          const cleaned = traceArea(
+            context,
+            plot,
+            after.axis,
+            after.levels,
+            high,
+          );
+          if (cleaned.started) {
+            context.strokeStyle = `rgba(${voiceInk}, 0.95)`;
+            context.lineWidth = 1.4;
+            context.stroke();
+            context.lineTo(cleaned.lastX, plot.bottom);
+            context.lineTo(cleaned.firstX, plot.bottom);
+            context.closePath();
+            context.fillStyle = `rgba(${voiceInk}, 0.28)`;
+            context.fill();
+          }
+        }
+
+        if (room) {
+          const applied = TAKEN_INK;
+          const beforeY = Math.round(y(room.beforeDb)) + 0.5;
+          const afterY = Math.round(y(room.afterDb)) + 0.5;
+          context.setLineDash([4, 4]);
+          context.lineWidth = 1;
+          context.strokeStyle = readInk(0.55);
+          context.beginPath();
+          context.moveTo(plot.left, beforeY);
+          context.lineTo(plot.right, beforeY);
+          context.stroke();
+          context.strokeStyle = `rgba(${spectrumInk()}, 0.9)`;
+          context.beginPath();
+          context.moveTo(plot.left, afterY);
+          context.lineTo(plot.right, afterY);
+          context.stroke();
+          context.setLineDash([]);
+          context.textAlign = 'left';
+          context.fillStyle = readInk(0.75);
           haloText(
             context,
-            `${signedTick(Math.round(room.afterDb - room.beforeDb))} dB`,
-            arrowX + 8,
-            (beforeY + afterY) / 2 + 4,
+            `${words.current.before} · ${signedTick(Math.round(room.beforeDb))} dB`,
+            plot.left + 6,
+            beforeY - 5,
           );
-          context.font = MIC_PLOT_FONT;
+          context.fillStyle = `rgba(${spectrumInk()}, 1)`;
+          haloText(
+            context,
+            `${words.current.after} · ${signedTick(Math.round(room.afterDb))} dB`,
+            plot.left + 6,
+            afterY + 13,
+          );
+          // What was taken, between the two, in the colour every "taken" is.
+          const gap = afterY - beforeY;
+          if (gap > 14) {
+            const arrowX = plot.right - ARROW_FROM_RIGHT;
+            context.strokeStyle = `rgba(${applied}, 1)`;
+            context.fillStyle = `rgba(${applied}, 1)`;
+            context.lineWidth = 1.6;
+            context.beginPath();
+            context.moveTo(arrowX, beforeY + 2);
+            context.lineTo(arrowX, afterY - 7);
+            context.stroke();
+            context.beginPath();
+            context.moveTo(arrowX - 4.5, afterY - 8);
+            context.lineTo(arrowX + 4.5, afterY - 8);
+            context.lineTo(arrowX, afterY - 1);
+            context.closePath();
+            context.fill();
+            context.font = `600 ${MIC_PLOT_FONT}`;
+            haloText(
+              context,
+              `${signedTick(Math.round(room.afterDb - room.beforeDb))} dB`,
+              arrowX + 8,
+              (beforeY + afterY) / 2 + 4,
+            );
+            context.font = MIC_PLOT_FONT;
+          }
         }
-      }
 
-      if (taken.current) {
-        taken.current.textContent = room
-          ? `${signedTick(Math.round(room.afterDb - room.beforeDb))} dB`
-          : '—';
-      }
-      if (over.current) {
-        over.current.textContent = room
-          ? `${Math.max(0, Math.round(room.voiceDb - room.afterDb))} dB`
-          : '—';
-      }
-    });
+        if (taken.current) {
+          taken.current.textContent = room
+            ? `${signedTick(Math.round(room.afterDb - room.beforeDb))} dB`
+            : '—';
+        }
+        if (over.current) {
+          over.current.textContent = room
+            ? `${Math.max(0, Math.round(room.voiceDb - room.afterDb))} dB`
+            : '—';
+        }
+      },
+      { canvas: () => element },
+    );
     redraw.current = loop.schedule;
     return () => {
       redraw.current = undefined;

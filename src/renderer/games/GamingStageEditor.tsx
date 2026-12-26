@@ -5,10 +5,14 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { useEffect, useRef } from 'react';
+import { DevicePageProvider } from '../device/aheadDevices';
 import { clampDspSettings, IDspSettings } from '../../common/dsp/chain';
+import { isMonitoring, withoutMonitors } from '../../common/dsp/monitors';
 import DspCurveStage from '../dsp/DspCurveStage';
 import DspStageCards from '../dsp/DspStageCards';
+import DialLens from '../dsp/lens/DialLens';
 import { DspPresetScopeProvider } from '../dsp/presetScope';
+import { ArrangedStages } from '../dsp/stageLayout';
 import { isRackStage, type TRackStage } from '../dsp/sections';
 import {
   applyDspSettings,
@@ -23,29 +27,6 @@ import { useListenedOutput } from '../utils/useListenedOutput';
 import type { TGamingStage } from './gamingStages';
 import DspHeadsetStage from '../dsp/DspHeadsetStage';
 import { editedRack } from '../../common/dsp/rackEdited';
-
-/** The stages that can be soloed, and switching every one of them off. */
-const withoutIsolate = (rack: IDspSettings): IDspSettings => ({
-  ...rack,
-  denoise: { ...rack.denoise, isolate: false },
-  deEsser: { ...rack.deEsser, isolate: false },
-  eq: { ...rack.eq, isolate: false },
-  knobEq: { ...rack.knobEq, isolate: false },
-  footsteps: { ...rack.footsteps, isolate: false },
-  exciter: { ...rack.exciter, isolate: false },
-  bassForge: { ...rack.bassForge, isolate: false },
-  bassPunch: { ...rack.bassPunch, isolate: false },
-});
-
-const isSoloing = (rack: IDspSettings): boolean =>
-  rack.denoise.isolate ||
-  rack.deEsser.isolate ||
-  rack.eq.isolate ||
-  rack.knobEq.isolate ||
-  rack.footsteps.isolate ||
-  rack.exciter.isolate ||
-  rack.bassForge.isolate ||
-  rack.bassPunch.isolate;
 
 /**
  * An edit of the rack playing now - the game's own while its sound is on -
@@ -95,8 +76,8 @@ const GamingRackStage = ({ section }: { section: TRackStage }) => {
 
   useEffect(
     () => () => {
-      if (isSoloing(latest.current)) {
-        applyDspSettings(withoutIsolate(latest.current));
+      if (isMonitoring(latest.current)) {
+        applyDspSettings(withoutMonitors(latest.current));
         persistDspSettings();
       }
     },
@@ -115,6 +96,7 @@ const GamingRackStage = ({ section }: { section: TRackStage }) => {
           roomLive={roomLive}
         />
       </DspPresetScopeProvider>
+      <DialLens />
     </div>
   );
 };
@@ -137,7 +119,7 @@ interface IGamingStageEditorProps {
  * (Ivan, 2026-12-02, "One Curve filter"): a game has one curve, edited here,
  * and My curves are one of the places it can start from.
  */
-const GamingStageEditor = ({ stage, gameName }: IGamingStageEditorProps) => {
+const GamingStage = ({ stage, gameName }: IGamingStageEditorProps) => {
   // A stage's card, in the stage's frame the Curve's stands in too.
   if (stage === 'headset') {
     return (
@@ -168,5 +150,13 @@ const GamingStageEditor = ({ stage, gameName }: IGamingStageEditorProps) => {
     </div>
   );
 };
+
+const GamingStageEditor = ({ stage, gameName }: IGamingStageEditorProps) => (
+  <ArrangedStages>
+    <DevicePageProvider value="games">
+      <GamingStage stage={stage} gameName={gameName} />
+    </DevicePageProvider>
+  </ArrangedStages>
+);
 
 export default GamingStageEditor;

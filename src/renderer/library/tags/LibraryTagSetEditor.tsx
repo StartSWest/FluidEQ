@@ -21,6 +21,7 @@ import { isPlaceholderName } from '../../../common/library/tagFix';
 import type { TTagFieldKey } from '../../../common/library/tagFields';
 import MenuIcon from '../../icons/MenuIcon';
 import { useTranslation } from '../../utils/I18nContext';
+import shortcutLetter from '../../utils/shortcutLetter';
 import { useLibraryTracks } from '../useLibraryTracks';
 import {
   LibraryTagAlbumField,
@@ -238,10 +239,7 @@ const LibraryTagSetEditor = () => {
       className="library-tags-set"
       aria-label={view.title}
       onKeyDown={(event: KeyboardEvent<HTMLElement>) => {
-        if (
-          (event.ctrlKey || event.metaKey) &&
-          event.key.toLowerCase() === 's'
-        ) {
+        if ((event.ctrlKey || event.metaKey) && shortcutLetter(event) === 's') {
           event.preventDefault();
           save();
         }

@@ -93,13 +93,11 @@ import {
   setGraphPalette,
   setGraphView,
   toggleGraphFullScreen,
-  toggleGraphMeter,
   toggleGraphGrid,
   cycleGraphContents,
   setGraphContents,
   useGraphContents,
   useGraphFullScreen,
-  useGraphMeterHidden,
   useGraphGridHidden,
   useGraphWaveHidden,
   useHiddenCurves,
@@ -117,6 +115,7 @@ import {
   useGraphLook,
   useGraphPalette,
   useIsPaletteSelectable,
+  useDrawnStyleLook,
   useSceneLook,
   useSelectedSceneLookId,
   useSelectedLookId,
@@ -132,6 +131,7 @@ import { FullScreenKey, FullScreenPins } from '../widgets/FullScreenToggles';
 import ViewBar from '../widgets/ViewBar';
 import { setChromeHeld } from '../utils/idleChrome';
 import useIsGraphChromeIdle from './graphChromeIdle';
+import GraphOrnaments from '../ornaments/GraphOrnaments';
 import GraphCornerLegend, { ICurveChip } from './GraphCornerLegend';
 import viewAfterPlotDoubleClick from './plotDoubleClick';
 import {
@@ -143,6 +143,12 @@ import {
   setGraphSceneBlur,
   useOverlayOpacity,
 } from '../utils/graphOverlay';
+import {
+  areLayoutsHeld,
+  releaseSheet,
+  stretchSheet,
+  useOnLayoutsLetGo,
+} from '../utils/layoutHold';
 import useMomentaryHold from '../utils/useMomentaryHold';
 import {
   clearListenerWave,
@@ -163,9 +169,11 @@ import GraphViewMenu from './GraphViewMenu';
 import SceneLookMenu from './SceneLookMenu';
 import StyleLookMenu from './StyleLookMenu';
 import useResponseCurves from './useResponseCurves';
+import useBandWidthEdits from './useBandWidthEdits';
 import shownCurves from './shownCurves';
 import isOwnAnimationEnd from '../utils/ownAnimationEnd';
 import GraphGallery from './GraphGallery';
+import GraphLookChoices, { PALETTE_LABEL_KEYS } from './GraphLookChoices';
 import EditLookKeyFace from './EditLookKeyFace';
 import liveTraceCurves from './liveTraceCurves';
 import { useWindowMode } from '../player/windowModeStore';
@@ -175,11 +183,17 @@ import { hasCustomFxCurve } from '../../common/customFx';
 import { eqCutsHeard, hasEqCut } from '../../common/eqCuts';
 import { hasTone } from '../../common/tone';
 import { SUPPORTING_CURVE_OPACITY } from './buildChartData';
-import { RIGHT_EAR_CURVE_ID } from './chartCurves';
+import { EQ_CURVE_ID, RIGHT_EAR_CURVE_ID } from './chartCurves';
+import { GRAPH_EQ_DEVICE } from './graphEqState';
+import { useWornDevice } from '../device/wornDevices';
 import '../styles/MultiSelect.scss';
 import '../styles/GraphTheme.scss';
 import '../styles/EqChannels.scss';
 import useLayerWake from '../eq/useLayerWake';
+import shortcutLetter from '../utils/shortcutLetter';
+
+/** A graph with no handles on it, the same list from one render to the next. */
+const NO_POINTS: IEditableChartPoint[] = [];
 
 type PendingPointEdit = Partial<
   Pick<IFilter, 'frequency' | 'gain' | 'quality'>
@@ -193,20 +207,6 @@ type PendingPointEdit = Partial<
  * graph. At full strength five curves of similar weight read as a tangle with
  * no obvious answer in it.
  */
-
-/**
- * What each palette is called, for the toggle that cycles them.
- *
- * The designer's own names, so the same three things are called the same
- * three words in both places somebody meets them.
- */
-const PALETTE_LABEL_KEYS: Record<GraphPalette, TranslationKey> = {
-  signal: 'look.palette.flat',
-  rainbow: 'look.palette.frequency',
-  level: 'look.palette.level',
-  heat: 'look.palette.heat',
-  auto: 'look.palette.auto',
-};
 
 /**
  * The keyframes that hold the look's name up, in GraphTheme.scss.
@@ -399,8 +399,6 @@ interface IFrequencyResponseChartProps {
   /** The Karaoke stage remains behind the graph, including Plus looks. */
   hasPlaybackBackdrop?: boolean;
   backdropControls?: ReactNode;
-  /** The app in full screen, any page's: the side bar and its meter hidden. */
-  isAppFullScreen?: boolean;
   /**
    * The card's tab row under a page (`GraphCard`), across the card's top:
    * the plot and everything over it stand under it.
@@ -422,7 +420,6 @@ const FrequencyResponseChart = ({
   isVisible,
   hasPlaybackBackdrop = false,
   backdropControls,
-  isAppFullScreen = false,
   head,
 }: IFrequencyResponseChartProps) => {
   const { t } = useTranslation();
@@ -433,6 +430,10 @@ const FrequencyResponseChart = ({
   // A Plus look or a member's scene: either has no tuning for the designer.
   const isPremiumSceneSelected =
     isPremiumLookId(selectedLookId) || isMemberLookId(selectedLookId);
+  // A graph style with its own drawing has settings of its own too, and
+  // nothing for the designer (`drawnStyles.ts`).
+  const drawnStyle = useDrawnStyleLook();
+  const hasOwnSettings = isPremiumSceneSelected || drawnStyle !== undefined;
   // The Plus visualizer actually on the plot, for the View menu's attack and
   // release: null while it falls back or the designer's draft is showing.
   const drawnScene = useSceneLook();
@@ -454,7 +455,11 @@ const FrequencyResponseChart = ({
     setIsDesignerWanted(true);
   }, []);
   const lookBarEditor = useLookBarEditorOwner();
-  if (isDesignerOpen && lookBarEditor !== undefined && lookBarEditor !== 'style') {
+  if (
+    isDesignerOpen &&
+    lookBarEditor !== undefined &&
+    lookBarEditor !== 'style'
+  ) {
     setIsDesignerWanted(false);
   }
 
@@ -499,7 +504,6 @@ const FrequencyResponseChart = ({
   // either, and the 2D looks stay on their plot.
   const isCardInColumn = graphView === 'normal';
   const isPlotPartOfWindow = isCardInColumn && windowMode !== 'player';
-  const isMeterHidden = useGraphMeterHidden();
   const isWaveHidden = useGraphWaveHidden();
   const hiddenCurves = useHiddenCurves();
   // Which of the five arrangements the switches add up to, so the View menu's
@@ -658,6 +662,15 @@ const FrequencyResponseChart = ({
   const isDisplayedGridHidden = isGridHidden;
   const canEditEqCurve =
     !isClean && !isSolo && isEngineUsable && !areHandlesHidden;
+  // The worn sliders' own line and nodes, wherever the graph has its handles
+  // up: read quietly, solo or hidden, the EQ's line is a thin one of the
+  // graph's or none. A node is the band's slider in another place, and has
+  // always taken its shape (`data-slider-handle`).
+  const eqDevice = useWornDevice(
+    'sliders',
+    canEditEqCurve ? GRAPH_EQ_DEVICE : undefined,
+  );
+  const [eqInk, setEqInk] = useState<string>();
   // The live output is the subject whenever no APO response can be heard. This
   // is the same presentation as Wave only, without overwriting the user's
   // remembered graph mode just because the engine was switched off briefly.
@@ -1043,7 +1056,25 @@ const FrequencyResponseChart = ({
   const rainbow = useRainbowStops();
   // Every layer's curve, built where the Gaming Lab's Curve stage builds its
   // own; `appliedChartData` is the ones in the audible chain.
-  const { chartData, autoPreAmpValue, appliedChartData } = useResponseCurves();
+  const {
+    chartData,
+    autoPreAmpValue,
+    appliedChartData,
+    bandLines,
+    playedWidthOf,
+  } = useResponseCurves();
+  const writeQuality = useCallback(
+    (id: string, quality: number) => {
+      dispatchFilter({
+        type: FilterActionEnum.QUALITY,
+        id,
+        newValue: quality,
+      });
+      queuePointEdit(id, { quality });
+    },
+    [dispatchFilter, queuePointEdit],
+  );
+  const widthEditOf = useBandWidthEdits(playedWidthOf, writeQuality);
 
   useEffect(() => {
     // The config writer owns automatic gain staging. Every edit that changes a
@@ -1080,16 +1111,44 @@ const FrequencyResponseChart = ({
   const [width, setWidth] = useState<number>(0);
   const [height, setHeight] = useState<number>(0);
 
-  const updateDimensions = useCallback(() => {
-    const newWidth = ref.current?.clientWidth;
-    if (newWidth && newWidth > 0) {
-      setWidth(newWidth);
+  // What the chart is drawn on, and the size it is drawn for: stretched to
+  // the box while that is being resized (`layoutHold.ts`).
+  const sheetRef = useRef<HTMLDivElement>(null);
+  const drawnRef = useRef({ width, height });
+  useLayoutEffect(() => {
+    drawnRef.current = { width, height };
+    if (sheetRef.current) {
+      releaseSheet(sheetRef.current);
     }
-    const newHeight = ref.current?.clientHeight;
-    if (newHeight && newHeight > 0) {
-      setHeight(newHeight);
+  }, [width, height]);
+
+  const updateDimensions = useCallback(() => {
+    const box = {
+      width: ref.current?.clientWidth ?? 0,
+      height: ref.current?.clientHeight ?? 0,
+    };
+    const sheet = sheetRef.current;
+    const drawn = drawnRef.current;
+    if (sheet && drawn.width > 0 && drawn.height > 0) {
+      if (areLayoutsHeld()) {
+        stretchSheet(sheet, drawn, box);
+        return;
+      }
+      if (drawn.width === box.width && drawn.height === box.height) {
+        releaseSheet(sheet);
+      } else {
+        // For the frame until it is drawn again.
+        stretchSheet(sheet, drawn, box);
+      }
+    }
+    if (box.width > 0) {
+      setWidth(box.width);
+    }
+    if (box.height > 0) {
+      setHeight(box.height);
     }
   }, []);
+  useOnLayoutsLetGo(updateDimensions);
 
   /**
    * Watch the box itself, not the things thought to change it.
@@ -1215,7 +1274,7 @@ const FrequencyResponseChart = ({
       // The modified trio. Alt held is somebody reaching for a menu, and a
       // repeat is a key being leant on — neither should toggle a mode twice.
       if ((event.ctrlKey || event.metaKey) && !event.altKey && !event.repeat) {
-        const key = event.key.toLowerCase();
+        const key = shortcutLetter(event);
         // Ctrl+A takes every band, so the whole tuning can be moved, retyped or
         // deleted in one gesture — the marquee already does this for a region
         // and there was no way to ask for all of it.
@@ -1419,7 +1478,7 @@ const FrequencyResponseChart = ({
   // while the bands do not move (`chartCurveCache.ts`), so a step of Smart
   // correction, which moves only its own line and the output, hands every
   // handle the point it already has and none of them redraws.
-  const eqCurve = chartData.find((curve) => curve.id === 'EQ Response')?.line
+  const eqCurve = chartData.find((curve) => curve.id === EQ_CURVE_ID)?.line
     .points;
   // A band kept to the right ear stands on the right ear's curve; every
   // other band on the left's, which is also the both-ears curve.
@@ -1470,6 +1529,7 @@ const FrequencyResponseChart = ({
         isEnabled: isBandEnabled(filter),
         isLocked: bypassed.includes('eq'),
         ...(ear ? { ear } : {}),
+        width: widthEditOf(filter),
         onSelect: (mode: SelectionMode, grab: IChartPointData) =>
           handlePointSelect(filter.id, mode, grab),
         onHover: (isHovered: boolean) =>
@@ -1511,6 +1571,7 @@ const FrequencyResponseChart = ({
     selectedFilterIds,
     setHoveredFilterId,
     setSelectedFilterIds,
+    widthEditOf,
   ]);
 
   // A band's handle pressed while Your EQ is switched off switches it on and
@@ -1518,7 +1579,7 @@ const FrequencyResponseChart = ({
   const isEqAsleep = bypassed.includes('eq');
   const isOnHandle = (event: SyntheticEvent) =>
     event.target instanceof Element &&
-    event.target.closest('.graph-edit-point') !== null;
+    event.target.closest('.graph-edit-point, .graph-width') !== null;
   const wakeEqFromHandle = (event: ReactPointerEvent) => {
     if (isOnHandle(event)) {
       event.preventDefault();
@@ -1539,7 +1600,7 @@ const FrequencyResponseChart = ({
     <div
       onPointerDownCapture={isEqAsleep ? wakeEqFromHandle : undefined}
       onWheelCapture={isEqAsleep ? wakeEqFromWheel : undefined}
-      className={`graph-wrapper${
+      className={`graph-wrapper${drawnStyle ? ' has-drawn-style' : ''}${
         bypassed.includes('eq') ? ' is-eq-bypassed' : ''
       }${areHandlesHidden || isLiveOutputForeground ? ' is-handles-hidden' : ''}${
         isGridHidden ? ' is-gridless' : ''
@@ -1556,6 +1617,8 @@ const FrequencyResponseChart = ({
           // rewritten every frame. The trace draws itself now and reads the
           // width straight off the look, so there is nothing left to inherit.
           '--graph-overlay-opacity': overlayOpacity,
+          // The EQ's line as a theme draws it, for its name in the legend.
+          '--graph-eq-ink': eqInk,
           '--graph-overlay-scene-visibility':
             overlayOpacity === 0 ? 'hidden' : 'visible',
           // The whole filter, so that no blur is the keyword `none` rather than
@@ -1617,7 +1680,7 @@ const FrequencyResponseChart = ({
                   brings its own colours and has none to cycle; what it lends
                   the window is chosen in the actions menu (Ivan,
                   2026-11-16). */}
-              {!isPremiumSceneSelected && (
+              {!hasOwnSettings && (
                 <button
                   type="button"
                   className="graph-look-step graph-look-step--toggle"
@@ -1655,7 +1718,7 @@ const FrequencyResponseChart = ({
               )}
               {/* The look on the graph, changed: a style FluidEQ ships or
                   one the member made, saved where it is or as a copy. */}
-              {!isPremiumSceneSelected && (
+              {!hasOwnSettings && (
                 <button
                   type="button"
                   className={`graph-solo${isDesignerOpen ? ' is-on' : ''}`}
@@ -1683,7 +1746,7 @@ const FrequencyResponseChart = ({
                   <EditLookKeyFace label={t('graph.design.edit')} />
                 </button>
               )}
-              {!isPremiumSceneSelected && (
+              {!hasOwnSettings && (
                 <StyleLookMenu
                   isOpen={isDesignerOpen}
                   onClose={closeDesigner}
@@ -1692,10 +1755,12 @@ const FrequencyResponseChart = ({
               {/* And a scene's own settings in the same place, from the
                   moment it is chosen: waiting for it to be on the plot, the
                   button arrived late and widened the bar. */}
-              {isPremiumSceneSelected && (
+              {hasOwnSettings && (
                 <SceneLookMenu
                   lookId={selectedLookId}
-                  isDisabled={isDisplayedWaveHidden || !drawnScene}
+                  isDisabled={
+                    isDisplayedWaveHidden || !(drawnScene || drawnStyle)
+                  }
                   isHidden={isDisplayedWaveHidden}
                 />
               )}
@@ -1726,63 +1791,73 @@ const FrequencyResponseChart = ({
                   over the plot's top corner. The window's restore button still leaves full
                   screen too, and Escape, and a double-click on the plot. */}
               <span className="graph-gallery-credit__view">
-          <GraphViewMenu
-            view={graphView}
-            onChangeView={setGraphView}
-            onCycleLook={cycleGraphLook}
-            isWaveHidden={isDisplayedWaveHidden}
-            onToggleWave={toggleGraphWave}
-            isResponseAvailable={isEngineUsable}
-            curveToggles={curveChips}
-            hiddenCurves={
-              isSolo ? curveChips.map(({ curve }) => curve) : hiddenCurves
-            }
-            // In solo every curve is off; turning one on leaves solo with
-            // that curve drawn, rather than switching a curve nobody sees.
-            onToggleCurve={(curve) => {
-              if (isSolo) {
-                setGraphContents('everything');
-                if (hiddenCurves.includes(curve)) {
-                  toggleGraphCurve(curve);
-                }
-                return;
-              }
-              toggleGraphCurve(curve);
-            }}
-            isGridHidden={isDisplayedGridHidden}
-            onToggleGrid={toggleGraphGrid}
-            isMeterHidden={isMeterHidden}
-            onToggleMeter={toggleGraphMeter}
-            isMeterOffered={!isAppFullScreen}
-            waveHeight={waveHeight}
-            onChangeWaveHeight={setWaveHeight}
-            wavePosition={wavePosition}
-            onChangeWavePosition={setWavePosition}
-            onRestoreWave={
-              listenerWave && sceneLookId
-                ? () => clearListenerWave(sceneLookId, graphView)
-                : undefined
-            }
-            waveOrientation={waveOrientation}
-            overlayOpacity={overlayOpacity}
-            onChangeOverlayOpacity={setOverlayOpacity}
-            overlayBlur={overlayBlur}
-            onChangeOverlayBlur={setOverlayBlur}
-            minOverlayOpacity={MIN_OVERLAY_OPACITY}
-            maxOverlayBlur={MAX_OVERLAY_BLUR}
-            sceneLookId={drawnScene?.lookId}
-            hasPlaybackBackdrop={hasPlaybackBackdrop}
-            backdropControls={backdropControls}
-          />
-          {/* Into full screen from here; the way out is in the header
+                <GraphViewMenu
+                  view={graphView}
+                  onChangeView={setGraphView}
+                  onCycleLook={cycleGraphLook}
+                  isWaveHidden={isDisplayedWaveHidden}
+                  onToggleWave={toggleGraphWave}
+                  isResponseAvailable={isEngineUsable}
+                  curveToggles={curveChips}
+                  hiddenCurves={
+                    isSolo ? curveChips.map(({ curve }) => curve) : hiddenCurves
+                  }
+                  // In solo every curve is off; turning one on leaves solo with
+                  // that curve drawn, rather than switching a curve nobody sees.
+                  onToggleCurve={(curve) => {
+                    if (isSolo) {
+                      setGraphContents('everything');
+                      if (hiddenCurves.includes(curve)) {
+                        toggleGraphCurve(curve);
+                      }
+                      return;
+                    }
+                    toggleGraphCurve(curve);
+                  }}
+                  isGridHidden={isDisplayedGridHidden}
+                  onToggleGrid={toggleGraphGrid}
+                  lookChoices={
+                    <GraphLookChoices
+                      palette={graphPalette}
+                      isColouringOffered={
+                        !hasOwnSettings && isPaletteSelectable
+                      }
+                      colouringReason={
+                        isColouringAvailable
+                          ? undefined
+                          : t('look.palette.needsSecond')
+                      }
+                    />
+                  }
+                  waveHeight={waveHeight}
+                  onChangeWaveHeight={setWaveHeight}
+                  wavePosition={wavePosition}
+                  onChangeWavePosition={setWavePosition}
+                  onRestoreWave={
+                    listenerWave && sceneLookId
+                      ? () => clearListenerWave(sceneLookId, graphView)
+                      : undefined
+                  }
+                  waveOrientation={waveOrientation}
+                  overlayOpacity={overlayOpacity}
+                  onChangeOverlayOpacity={setOverlayOpacity}
+                  overlayBlur={overlayBlur}
+                  onChangeOverlayBlur={setOverlayBlur}
+                  minOverlayOpacity={MIN_OVERLAY_OPACITY}
+                  maxOverlayBlur={MAX_OVERLAY_BLUR}
+                  sceneLookId={drawnScene?.lookId}
+                  hasPlaybackBackdrop={hasPlaybackBackdrop}
+                  backdropControls={backdropControls}
+                />
+                {/* Into full screen from here; the way out is in the header
               (Ivan, 2026-12-17: "entering full screen should be on the
               analyzer bar", "the exit full screen icon on the top bar"). */}
-          {graphView !== 'fullscreen' && (
-            <FullScreenKey
-              isFullScreen={false}
-              onToggleFullScreen={toggleGraphFullScreen}
-            />
-          )}
+                {graphView !== 'fullscreen' && (
+                  <FullScreenKey
+                    isFullScreen={false}
+                    onToggleFullScreen={toggleGraphFullScreen}
+                  />
+                )}
               </span>
               {/* How to edit on the plot, behind a mark (Ivan, 2026-11-16).
                   Only while there is something to drag: solo and a hidden EQ
@@ -1811,7 +1886,10 @@ const FrequencyResponseChart = ({
                 hasTopBar={hasTopBar}
                 onToggleTopBar={toggleGraphFullScreenTopBar}
               />
-              <FullScreenKey isFullScreen onToggleFullScreen={toggleGraphFullScreen} />
+              <FullScreenKey
+                isFullScreen
+                onToggleFullScreen={toggleGraphFullScreen}
+              />
             </span>
           </InTitlebarView>
         )}
@@ -1861,45 +1939,55 @@ const FrequencyResponseChart = ({
         className={`graph-plot${width > 0 && height > 0 ? ' is-measured' : ''}`}
         ref={ref}
       >
-        {/* Mounted in Clean too, with nothing to draw: the grid is the
+        <div className="graph-plot__sheet" ref={sheetRef}>
+          {windowMode !== 'player' && <GraphOrnaments />}
+          {/* Mounted in Clean too, with nothing to draw: the grid is the
             chart's, and Clean keeps the grid. */}
-        {isLoading ? (
-          <div className="center full row">
-            <Spinner />
-          </div>
-        ) : (
-          <Chart
-            data={displayData}
-            outputOffset={isPreampLive ? liveEnginePreamp : undefined}
-            dimensions={dimensions}
-            editablePoints={canEditEqCurve ? editablePoints : []}
-            liveCurves={liveCurves}
-            isLiveOutputForeground={isLiveOutputForeground}
-            isPlotPartOfWindow={isPlotPartOfWindow}
-            // The look switched off by the wave's own switch, said on the
-            // plot with the way back (`LookHiddenChip`). Clean leaves that
-            // switch on (`setGraphContents`): it takes every drawing off on
-            // purpose, and the plot says nothing over it.
-            onShowLook={
-              isEngineUsable && isWaveHidden ? showGraphWave : undefined
-            }
-            topClearance={optionsFoot}
-            // This plot fills the screen on a double-click (see `Chart`).
-            onPlotDoubleClick={() =>
-              setGraphView(viewAfterPlotDoubleClick(getGraphView()))
-            }
-            onMarqueeSelect={
-              canEditEqCurve
-                ? (ids, additive) =>
-                    setSelectedFilterIds(
-                      additive
-                        ? [...new Set([...selectedFilterIds, ...ids])]
-                        : ids,
-                    )
-                : undefined
-            }
-          />
-        )}
+          {isLoading ? (
+            <div className="center full row">
+              <Spinner />
+            </div>
+          ) : (
+            <Chart
+              data={displayData}
+              outputOffset={isPreampLive ? liveEnginePreamp : undefined}
+              dimensions={dimensions}
+              editablePoints={canEditEqCurve ? editablePoints : NO_POINTS}
+              eqDevice={eqDevice}
+              onEqInk={setEqInk}
+              ownCurve={
+                selectedFilterIds.length === 1
+                  ? bandLines[selectedFilterIds[0]]
+                  : undefined
+              }
+              liveCurves={liveCurves}
+              isLiveOutputForeground={isLiveOutputForeground}
+              isPlotPartOfWindow={isPlotPartOfWindow}
+              // The look switched off by the wave's own switch, said on the
+              // plot with the way back (`LookHiddenChip`). Clean leaves that
+              // switch on (`setGraphContents`): it takes every drawing off on
+              // purpose, and the plot says nothing over it.
+              onShowLook={
+                isEngineUsable && isWaveHidden ? showGraphWave : undefined
+              }
+              topClearance={optionsFoot}
+              // This plot fills the screen on a double-click (see `Chart`).
+              onPlotDoubleClick={() =>
+                setGraphView(viewAfterPlotDoubleClick(getGraphView()))
+              }
+              onMarqueeSelect={
+                canEditEqCurve
+                  ? (ids, additive) =>
+                      setSelectedFilterIds(
+                        additive
+                          ? [...new Set([...selectedFilterIds, ...ids])]
+                          : ids,
+                      )
+                  : undefined
+              }
+            />
+          )}
+        </div>
       </div>
     </div>
   ) : null;

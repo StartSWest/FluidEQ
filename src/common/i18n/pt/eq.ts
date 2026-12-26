@@ -49,9 +49,6 @@ const eq: Partial<Dictionary> = {
   'eq.layouts.saveNew': 'Salvar design…',
   'eq.layouts.error':
     'Não foi possível atualizar seus designs. Tente novamente.',
-  'eq.sliders': 'Deslizantes do EQ',
-  'eq.sliders.round': 'Redondos',
-  'eq.sliders.rect': 'Retangulares',
   'eq.layouts.clearTitle': 'Limpar EQ?',
   'eq.layouts.clearWarning':
     'Definir o ganho de cada banda em 0 dB. Manter a quantidade de bandas, frequências, Q, modo EQ e pré-amplificação atuais, e a aba Tom como está: Redefinir tom zera Graves, Médios, Agudos e os cortes.',
@@ -130,7 +127,6 @@ const eq: Partial<Dictionary> = {
   'graph.switch.legend': 'Legenda',
   'graph.switch.wave': 'Onda',
   'graph.switch.grid': 'Grade',
-  'graph.switch.meter': 'Medidor de nível',
   'graph.frequencyRange': 'Faixa de frequências',
   'graph.frequencyRange.extendedHint':
     'Estendida, de 10 Hz a 20 kHz: uma oitava abaixo do audível, onde aparecem o corte de graves e o ronco',
@@ -150,7 +146,6 @@ const eq: Partial<Dictionary> = {
   'graph.analyserSlopeLookHint':
     'Só os visuais de Análise e as cenas desenham um espectro que dá para inclinar',
   'graph.item.grid': 'a grade',
-  'graph.item.meter': 'o medidor de nível',
   'graph.waveHeight': 'Altura da onda',
   'graph.waveHeightHint':
     'Ajuste a onda de quase plana até toda a altura do gráfico',
@@ -200,6 +195,12 @@ const eq: Partial<Dictionary> = {
   'graph.backdropVeil': 'Transparência',
   'graph.backdropVeilHint': 'Quanto da cena aparece através dos painéis',
   'graph.sceneTint.brightness': 'Brilho',
+  'graph.sceneTint.hand': 'Letra do tema',
+  'graph.sceneTint.handHint':
+    'Os números, os títulos e os ícones que este tema desenha do seu jeito. Desligado, ficam os do FluidEQ.',
+  'graph.sceneTint.seasonLights': 'Enfeites da época',
+  'graph.sceneTint.seasonLightsHint':
+    'O que este tema pendura na janela conforme a época do ano',
   'graph.sceneTint.appIcon': 'Colorir o ícone',
   'graph.sceneTint.appIconHint':
     'O botão da barra de tarefas e o ícone da bandeja nas cores da janela. Desligado, fica o ícone do FluidEQ.',
@@ -299,6 +300,9 @@ const eq: Partial<Dictionary> = {
     '{name} está pesada demais para a placa de vídeo deste computador, mesmo no menor tamanho.',
   'graph.look.refused.unavailable':
     'A placa de vídeo deste computador não consegue rodar cenas, então {name} não pode aparecer aqui. Os visuais padrão continuam funcionando: escolha um no menu de visuais.',
+  'graph.look.refused.noGraphics':
+    'A placa de vídeo deste computador não consegue desenhar {name}.',
+  'graph.look.refused.standIn': 'Mostrando o {look} no lugar.',
   'graph.look.refused.driver':
     'O driver de vídeo parou enquanto desenhava {name}.',
   'graph.look.thisScene': 'esta cena',
@@ -418,6 +422,7 @@ const eq: Partial<Dictionary> = {
   'graph.channel.right': 'D',
   'graph.legend.live': 'Ao vivo',
   'graph.legend.peak': 'Pico',
+  'graph.legend.rms': 'RMS',
   'graph.legend.average': 'Média',
   'graph.legend.max': 'Máx',
   'graph.legend.before': 'Antes',
@@ -431,6 +436,7 @@ const eq: Partial<Dictionary> = {
   'graph.family.points': 'Pontos',
   'graph.family.scenes': 'Cenas',
   'graph.family.animated': 'Animados',
+  'graph.family.illustrated': 'Ilustrados',
   'graph.seeThrough': 'Transparência',
   'graph.seeThroughHint': 'Quanto da página aparece através do gráfico',
   'graph.scenePanelsHint':
@@ -552,6 +558,11 @@ const eq: Partial<Dictionary> = {
   'graph.meter.left': 'E',
   'graph.meter.right': 'D',
   'graph.meter.mono': 'M',
+  'graph.field.aria':
+    'Onde está o som entre a esquerda e a direita, e com que nível',
+  'graph.channels.aria': 'Com que nível toca cada alto-falante, ao seu redor',
+  'graph.channels.song': 'Música',
+  'graph.channels.output': 'Saída',
   'output.title': 'Saída',
   'output.playing': 'Tocando {profile}',
   'output.device': 'Dispositivo de saída',

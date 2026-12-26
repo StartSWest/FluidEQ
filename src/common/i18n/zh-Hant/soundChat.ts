@@ -11,10 +11,10 @@ const soundChat = {
   'soundChat.key.waiting': '等待你的回答',
   'soundChat.key.ready': '有內容可以試聽',
   'soundChat.key.hint':
-    '說出一首歌、一位藝人或一種曲風：會測量你的音樂並為它建立聲音設定檔',
+    '說出一首歌、一位演出者或一種曲風：會測量你的音樂並為它建立聲音設定檔',
   'soundChat.empty.title': '說出你想要的聲音。Claude 會測量並建立你的設定檔。',
   'soundChat.empty.body':
-    '一首歌、一位藝人、一種曲風，或只是幾個詞：「金屬，但別那麼刺耳」。',
+    '一首歌、一位演出者、一種曲風，或只是幾個詞：「金屬，但別那麼刺耳」。',
   'soundChat.placeholderFirst': '說出一個參考…',
   'soundChat.placeholder': '提出修改，或說出另一個參考',
   'soundChat.missingTitle': '與你的人工智慧聊天來調校聲音',
@@ -28,6 +28,11 @@ const soundChat = {
   'soundChat.draft.bringBackHint': '恢復到聊天之前的聲音',
   'soundChat.draft.hearBefore': '之前',
   'soundChat.draft.hearDraft': '草稿',
+  'soundChat.draft.hearAgain': '試聽',
+  'soundChat.draft.onNow': '正在播放',
+  'soundChat.draft.unsaved': '草稿尚未儲存',
+  'soundChat.draft.unsavedNote':
+    '現在播放的是另一種聲音。再聽一次草稿，或保留它。',
   'soundChat.draft.compare': '比較',
   'soundChat.draft.kept': '已儲存為 {name}',
   'soundChat.draft.keptWhere': '在你的預設組中',
@@ -62,8 +67,8 @@ const soundChat = {
   'soundChat.row.none': '—',
   'soundChat.row.band': '頻段 {index}',
   'soundChat.row.type.peak': '峰值',
-  'soundChat.row.type.low_shelf': '低架',
-  'soundChat.row.type.high_shelf': '高架',
+  'soundChat.row.type.low_shelf': '低頻擱架',
+  'soundChat.row.type.high_shelf': '高頻擱架',
   'soundChat.step.read_sound': '讀取了正在播放的聲音',
   'soundChat.step.read_soundNow': '正在讀取播放的聲音',
   'soundChat.step.list_presets': '查看了預設組',
@@ -92,7 +97,7 @@ const soundChat = {
   'soundChat.step.other': '調整了聲音',
   'soundChat.step.otherNow': '正在調整聲音',
   'soundChat.ask.web':
-    '用於在網路上查閱唱片或藝人的資料。查到的內容會標為未測量。',
+    '用於在網路上查閱唱片或演出者的資料。查到的內容會標為未測量。',
   'soundChat.curve.draft':
     '{name}，來自「用人工智慧調音」的草稿。聊天之前的曲線畫在它後面。',
   'soundChat.pin.add': '釘選',
@@ -110,14 +115,14 @@ const soundChat = {
   'soundChat.pin.presetHint': 'FluidEQ 的或你自己的',
   'soundChat.pin.genre': '一種曲風',
   'soundChat.pin.genreHint': 'FluidEQ 有筆記的，或你說出的任何曲風',
-  'soundChat.pin.artist': '一位藝人',
+  'soundChat.pin.artist': '一位演出者',
   'soundChat.pin.artistHint': '任何名字：先查你的媒體庫，再查網路',
   'soundChat.pin.sound': '一種聲音',
   'soundChat.pin.soundHint': '你為想要的聲音取的名字',
   'soundChat.pin.searchLibrary': '搜尋你的媒體庫…',
   'soundChat.pin.searchPreset': '搜尋預設組…',
   'soundChat.pin.searchGenre': '說出一種曲風…',
-  'soundChat.pin.searchArtist': '說出一位藝人…',
+  'soundChat.pin.searchArtist': '說出一位演出者…',
   'soundChat.pin.searchSound': '為聲音取個名字…',
   'soundChat.mode.new': '新增預設組',
   'soundChat.pin.output': '目前的輸出聲音',
@@ -239,9 +244,9 @@ const soundChat = {
   // The first message, sent by itself when Tune with AI is pressed on a
   // record in the Library.
   'soundChat.start.album':
-    '為這張專輯調一個預設。先測量它，考慮它的風格，放上一個草稿讓我聽，並告訴我你改了什麼。',
+    '為這張專輯調一個預設組。先測量它，考慮它的風格，放上一個草稿讓我聽，並告訴我你改了什麼。',
   'soundChat.start.song':
-    '為這首歌調一個預設。先測量它，考慮它的風格，放上一個草稿讓我聽，並告訴我你改了什麼。',
+    '為這首歌調一個預設組。先測量它，考慮它的風格，放上一個草稿讓我聽，並告訴我你改了什麼。',
   // Keep, for the song or the album the conversation tunes.
   'soundChat.draft.keepSong': '為這首歌保留',
   'soundChat.draft.keepAlbum': '為這張專輯保留',
@@ -249,13 +254,13 @@ const soundChat = {
     '把這個草稿存為這首歌自己的聲音：這首歌播放時就用它，之後恢復你自己的聲音',
   'soundChat.draft.keepAlbumHint':
     '把這個草稿存為這張專輯自己的聲音：專輯裡每首歌都用它，之後恢復你自己的聲音',
-  'soundChat.draft.asPreset': '存為預設',
+  'soundChat.draft.asPreset': '存為預設組',
   'soundChat.draft.keptSong': '{name} 現在隨這首歌播放',
   'soundChat.draft.keptAlbum': '{name} 現在隨這張專輯播放',
   'soundChat.draft.keptElsewhereAlbum':
-    '現在播放的是另一張專輯，所以您聽到的是自己的聲音。播放這張專輯的歌曲時，就會用這個聲音。',
+    '現在播放的是另一張專輯，所以你聽到的是自己的聲音。播放這張專輯的歌曲時，就會用這個聲音。',
   'soundChat.draft.keptElsewhereSong':
-    '現在播放的是另一首歌，所以您聽到的是自己的聲音。播放這首歌時，就會用這個聲音。',
+    '現在播放的是另一首歌，所以你聽到的是自己的聲音。播放這首歌時，就會用這個聲音。',
   'soundChat.draft.yours':
     '包含你自己的改動。保留會按你聽到的樣子保存；對話的版本可從它的卡片再次播放。',
   'soundChat.start.any':
@@ -282,13 +287,13 @@ const soundChat = {
   'soundChat.output.whatSong': '歌曲「{name}」',
   'soundChat.output.whatOther': '「{name}」',
   'soundChat.start.songs':
-    '為這些歌曲調一個預設。把它們當作一個整體來測量，考慮它們的風格，放上一個草稿讓我聽，並告訴我你改了什麼。',
+    '為這些歌曲調一個預設組。把它們當作一個整體來測量，考慮它們的風格，放上一個草稿讓我聽，並告訴我你改了什麼。',
   'soundChat.draft.keepSongs': '為這些歌曲保留',
   'soundChat.draft.keepSongsHint':
-    '把這個草稿存為預設，並分給這些歌曲中的每一首：其中任何一首播放時都用它，之後恢復你自己的聲音',
+    '把這個草稿存為預設組，並分給這些歌曲中的每一首：其中任何一首播放時都用它，之後恢復你自己的聲音',
   'soundChat.draft.keptSongs': '{name} 現在隨這些歌曲播放',
   'soundChat.draft.keptElsewhereSongs':
-    '現在沒有播放這些歌曲中的任何一首，所以您聽到的是自己的聲音。其中一首播放時，就會用這個聲音。',
+    '現在沒有播放這些歌曲中的任何一首，所以你聽到的是自己的聲音。其中一首播放時，就會用這個聲音。',
 } as const;
 
 export default soundChat;

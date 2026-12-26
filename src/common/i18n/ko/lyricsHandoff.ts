@@ -2,9 +2,9 @@ const lyricsHandoff = {
   'library.lyrics.karaoke.open': '노래방에서 열기',
   'library.lyrics.karaoke.opening': '여는 중…',
   'library.lyrics.karaoke.hintTimed':
-    '이 싱크 가사로 노래방을 시작하고 메이커에서 타이밍을 고칩니다',
+    '이 싱크 가사로 노래방을 시작하고 제작 도구에서 타이밍을 고칩니다',
   'library.lyrics.karaoke.hintPlain':
-    '이 가사로 노래방을 시작하고 메이커에서 타이밍을 맞춥니다',
+    '이 가사로 노래방을 시작하고 제작 도구에서 타이밍을 맞춥니다',
   'library.lyrics.karaoke.failed': '이 노래를 노래방에서 열지 못했습니다.',
   'library.lyrics.remove.button': '가사 삭제',
   'library.lyrics.remove.askFile':
@@ -42,9 +42,9 @@ const lyricsHandoff = {
   'karaoke.maker.song.replaceTitle': '{name} 파일을 바꿀까요?',
   'karaoke.maker.song.replaceKeptTitle': 'FluidEQ 사본을 바꿀까요?',
   'karaoke.maker.song.replaceBody':
-    '이 노래는 이미 {name}에 가사가 있습니다. 메이커의 타이밍으로 바뀝니다.',
+    '이 노래는 이미 {name}에 가사가 있습니다. 제작 도구의 타이밍으로 바뀝니다.',
   'karaoke.maker.song.replaceKeptBody':
-    'FluidEQ가 이 노래의 가사를 이미 보관하고 있습니다. 메이커의 타이밍으로 바뀝니다.',
+    'FluidEQ가 이 노래의 가사를 이미 보관하고 있습니다. 제작 도구의 타이밍으로 바뀝니다.',
   'karaoke.maker.song.replace': '바꾸기',
 } as const;
 

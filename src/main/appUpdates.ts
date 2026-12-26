@@ -27,6 +27,7 @@ import { translate } from '../common/i18n';
 import { appVersion } from './appVersion';
 import { isDspHostPlaying } from './ipc/dspHost';
 import { isRemoteAudioActive } from './ipc/remoteAudio';
+import { isWorkUnderway } from './workUnderway';
 import {
   createNativeUpdatePrompt,
   INativeUpdatePrompt,
@@ -51,6 +52,8 @@ import {
 
 export interface IAppUpdatesDeps {
   getMainWindow: () => BrowserWindow | null;
+  /** Whether anything else on this computer is being heard (`soundNow.ts`). */
+  isSoundPlaying: () => boolean;
   /** Where the "I restarted myself" note lives; see unattendedUpdate.ts. */
   unattendedRestartMarkerPath: string;
 }
@@ -75,6 +78,7 @@ export interface IAppUpdates {
  */
 const createAppUpdates = ({
   getMainWindow,
+  isSoundPlaying,
   unattendedRestartMarkerPath,
 }: IAppUpdatesDeps): IAppUpdates => {
   /**
@@ -185,7 +189,9 @@ const createAppUpdates = ({
           activeAutoUpdater?.isReadyToInstall() &&
           activeAutoUpdater.installsUnattended,
         ),
-      isPlayingAudio: () => isDspHostPlaying() || isRemoteAudioActive(),
+      isPlayingAudio: () =>
+        isDspHostPlaying() || isRemoteAudioActive() || isSoundPlaying(),
+      isWorking: isWorkUnderway,
       isWindowOnScreen: () => isWindowOnScreen(getMainWindow()),
       rememberRestart: () =>
         rememberUnattendedRestart(unattendedRestartMarkerPath, appVersion()),

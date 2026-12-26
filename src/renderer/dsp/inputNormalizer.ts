@@ -21,6 +21,8 @@ import {
 } from './loudnessAnalysis';
 import { createNoiseProfileAnalyzer } from './noiseAnalysis';
 import { createProgrammeEdgeAnalyzer } from './programmeEdges';
+import createPlayedReader, { foldTrimDb } from './stereoFold';
+import type { INoiseProfile } from '../../common/dsp/noiseProfile';
 
 /**
  * Version 3 adds the foreground reference used by Live. Persisted v2 numbers
@@ -65,6 +67,13 @@ export interface IAnalyzeInputOptions {
  * oversamples less.
  */
 const CHUNK_FRAMES = 4096;
+
+/** A floor as it is heard of a song played this many dB under its own level. */
+const noiseUnder = (noise: INoiseProfile, trimDb: number): INoiseProfile => ({
+  ...noise,
+  bandsDb: noise.bandsDb.map((band) => band + trimDb),
+  floorDbfs: noise.floorDbfs + trimDb,
+});
 
 /**
  * Decode and measure one complete file before its constant gain is chosen.
@@ -117,13 +126,11 @@ export const analyzeInputTrack = async (
   }
 
   const source = decoded;
-  const channelCount = Math.min(2, source.numberOfChannels);
-  if (channelCount === 0 || source.length === 0) {
+  if (source.numberOfChannels === 0 || source.length === 0) {
     return undefined;
   }
-  const channels = Array.from({ length: channelCount }, (_unused, channel) =>
-    source.getChannelData(channel),
-  );
+  const played = createPlayedReader(source, CHUNK_FRAMES);
+  const { channelCount } = played;
   const analyzer = createLoudnessAnalyzer(source.sampleRate, channelCount);
   // The decode is the expensive half and it has already happened. Running the
   // edge detector over the same samples in the same loop is what keeps the
@@ -156,9 +163,10 @@ export const analyzeInputTrack = async (
   try {
     for (let from = 0; from < source.length; from += CHUNK_FRAMES) {
       const to = Math.min(source.length, from + CHUNK_FRAMES);
-      analyzer.feed(channels, from, to);
-      edgeAnalyzer.feed(channels, from, to);
-      noiseAnalyzer?.feed(channels, from, to);
+      const stretch = played.read(from, to);
+      analyzer.feed(stretch.channels, stretch.from, stretch.to);
+      edgeAnalyzer.feed(stretch.channels, stretch.from, stretch.to);
+      noiseAnalyzer?.feed(stretch.channels, stretch.from, stretch.to);
       fraction = to / source.length;
       if (progressFrame === 0) {
         progressFrame = requestAnimationFrame(reportProgress);
@@ -180,14 +188,27 @@ export const analyzeInputTrack = async (
   }
 
   const measurement = analyzer.finish();
+  const noise = noiseAnalyzer?.finish();
   options.onProgress({ fraction: 1 });
+  if (source.numberOfChannels <= 2) {
+    return {
+      version: ANALYSIS_VERSION,
+      ...measurement,
+      edges: edgeAnalyzer.finish(),
+      noise,
+    };
+  }
+  // Measured at the fold's own level, and told as the player plays it.
+  const trimDb = foldTrimDb(measurement.truePeakDbtp, played.most);
+  const asPlayed = (level: number) => Math.max(SILENCE_DB, level + trimDb);
   return {
     version: ANALYSIS_VERSION,
-    truePeakDbtp: measurement.truePeakDbtp,
-    integratedLufs: measurement.integratedLufs,
-    maxShortTermLufs: measurement.maxShortTermLufs,
+    foldTrimDb: trimDb,
+    truePeakDbtp: asPlayed(measurement.truePeakDbtp),
+    integratedLufs: asPlayed(measurement.integratedLufs),
+    maxShortTermLufs: asPlayed(measurement.maxShortTermLufs),
     edges: edgeAnalyzer.finish(),
-    noise: noiseAnalyzer?.finish(),
+    noise: noise && noiseUnder(noise, trimDb),
   };
 };
 

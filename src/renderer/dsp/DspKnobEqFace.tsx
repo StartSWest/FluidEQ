@@ -16,9 +16,16 @@ import {
   TKnobEqVoice,
 } from '../../common/dsp/knobEqStage';
 import type { TranslationKey } from '../../common/i18n/en';
+import type { TStagePlace } from '../../common/stagePlaces';
 import LabelledKnob from '../components/LabelledKnob';
+import {
+  DeviceHand,
+  useDeviceControl,
+  useIsDevice,
+} from '../device/deviceStage';
 import { useTranslation } from '../utils/I18nContext';
 import DspKnobEqNeedles from './DspKnobEqNeedles';
+import DspKnobEqReadings from './DspKnobEqReadings';
 
 const RANGE_NAMES: Readonly<Record<TKnobEqRange, TranslationKey>> = {
   bass: 'eq.tone.bass',
@@ -52,6 +59,7 @@ const SPANS: Readonly<Record<TKnobEqRange, string>> = {
 interface IKnobEqDialProps {
   label: string;
   value: number;
+  place: TStagePlace;
   min: number;
   max: number;
   step: number;
@@ -89,7 +97,12 @@ interface IDspKnobEqFaceProps {
  */
 const DspKnobEqFace = ({ knobEq, onPatch, onCommit }: IDspKnobEqFaceProps) => {
   const { t } = useTranslation();
+  const isDevice = useIsDevice();
   const isOff = !knobEq.enabled;
+  useDeviceControl('texture.voice', {
+    value: knobEq.voice,
+    text: { off: isOff },
+  });
   const edit = (part: Partial<IKnobEqSettings>) =>
     onPatch({ ...knobEq, ...part, presetId: '' });
   const turn = (range: TKnobEqRange, part: Partial<IKnobEqBand>) =>
@@ -97,7 +110,11 @@ const DspKnobEqFace = ({ knobEq, onPatch, onCommit }: IDspKnobEqFaceProps) => {
 
   return (
     <div className={`dsp-knob-eq${isOff ? ' is-off' : ''}`}>
-      <DspKnobEqNeedles isOn={knobEq.enabled} glow={knobEq.texture} />
+      {isDevice ? (
+        <DspKnobEqReadings isOn={knobEq.enabled} />
+      ) : (
+        <DspKnobEqNeedles isOn={knobEq.enabled} glow={knobEq.texture} />
+      )}
       <div className="dsp-knob-eq__deck">
         {KNOB_EQ_RANGES.map((range) => {
           const sweep = KNOB_EQ_SWEEPS[range];
@@ -112,6 +129,7 @@ const DspKnobEqFace = ({ knobEq, onPatch, onCommit }: IDspKnobEqFaceProps) => {
               </header>
               <div className="dsp-knob-eq__dials">
                 <KnobEqDial
+                  place={`knobEq.${range}.gain`}
                   label={t('dsp.eq.gain')}
                   value={knobEq[range].gainDb}
                   min={KNOB_EQ_LIMITS.gainDb.min}
@@ -124,6 +142,7 @@ const DspKnobEqFace = ({ knobEq, onPatch, onCommit }: IDspKnobEqFaceProps) => {
                   onCommit={onCommit}
                 />
                 <KnobEqDial
+                  place={`knobEq.${range}.freq`}
                   label={t('dsp.exciter.bandFreq')}
                   value={knobEq[range].frequencyHz / per}
                   min={sweep.min / per}
@@ -138,6 +157,7 @@ const DspKnobEqFace = ({ knobEq, onPatch, onCommit }: IDspKnobEqFaceProps) => {
                   onCommit={onCommit}
                 />
                 <KnobEqDial
+                  place={`knobEq.${range}.focus`}
                   label={t('dsp.knobEq.focus')}
                   value={Math.round(knobEq[range].focus * 100)}
                   min={0}
@@ -160,6 +180,7 @@ const DspKnobEqFace = ({ knobEq, onPatch, onCommit }: IDspKnobEqFaceProps) => {
           <div className="dsp-knob-eq__texture">
             <div className="dsp-knob-eq__dial">
               <LabelledKnob
+                place="knobEq.texture.texture"
                 label={t('dsp.exciter.texture')}
                 value={Math.round(knobEq.texture * 100)}
                 min={0}
@@ -180,33 +201,34 @@ const DspKnobEqFace = ({ knobEq, onPatch, onCommit }: IDspKnobEqFaceProps) => {
               aria-label={t('dsp.knobEq.voices')}
             >
               {KNOB_EQ_VOICES.map((voice) => (
-                <button
-                  key={voice}
-                  type="button"
-                  role="radio"
-                  aria-checked={voice === knobEq.voice}
-                  className={`dsp-knob-eq__voice${voice === knobEq.voice ? ' is-on' : ''}`}
-                  title={t(VOICE_HINTS[voice])}
-                  disabled={isOff}
-                  onClick={() => {
-                    if (voice !== knobEq.voice) {
-                      edit({ voice });
-                      onCommit();
-                    }
-                  }}
-                >
-                  <span
-                    className="dsp-knob-eq__lamp"
-                    style={{
-                      opacity:
-                        voice === knobEq.voice
-                          ? 0.35 + 0.65 * knobEq.texture
-                          : undefined,
+                <DeviceHand key={voice} id={`texture.voice=${voice}`}>
+                  <button
+                    type="button"
+                    role="radio"
+                    aria-checked={voice === knobEq.voice}
+                    className={`dsp-knob-eq__voice${voice === knobEq.voice ? ' is-on' : ''}`}
+                    title={t(VOICE_HINTS[voice])}
+                    disabled={isOff}
+                    onClick={() => {
+                      if (voice !== knobEq.voice) {
+                        edit({ voice });
+                        onCommit();
+                      }
                     }}
-                    aria-hidden="true"
-                  />
-                  {t(VOICE_NAMES[voice])}
-                </button>
+                  >
+                    <span
+                      className="dsp-knob-eq__lamp"
+                      style={{
+                        opacity:
+                          voice === knobEq.voice
+                            ? 0.35 + 0.65 * knobEq.texture
+                            : undefined,
+                      }}
+                      aria-hidden="true"
+                    />
+                    {t(VOICE_NAMES[voice])}
+                  </button>
+                </DeviceHand>
               ))}
             </div>
           </div>

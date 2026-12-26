@@ -46,6 +46,9 @@ const lookStore = {
   'lookStore.part.colours': 'Fensterfarben',
   'lookStore.part.surfaces': 'Fenstertexturen',
   'lookStore.part.frame': 'Fensterrahmen',
+  'lookStore.part.hand': 'Eigene Zahlen, Titel und Symbole',
+  'lookStore.part.ornaments': 'Fensterschmuck',
+  'lookStore.part.pet': 'Etwas zum Anziehen für das Tier',
   'lookStore.part.amp': 'Kompakter Player',
   'lookStore.part.rack': 'DSP-Skin',
   'lookStore.part.knob': 'Drehregler',
@@ -62,6 +65,9 @@ const lookStore = {
   'lookStore.rack.lead':
     'Rahmen und Material jeder Reglerkarte auf der DSP-Seite',
   'lookStore.theme.lead': 'Farben, DSP-Skin und Regler, zusammen getragen',
+  'lookStore.default.chip': 'Standarddesign',
+  'lookStore.default.while':
+    'Das Design, mit dem FluidEQ startet: Mit einem Konto können Sie es tragen, solange es das ist. Kaufen Sie es, um es für immer zu behalten.',
   'lookStore.owned': 'Für immer Ihres',
   'lookStore.plus.included': 'In Plus enthalten',
   'lookStore.plus.yours': 'In Ihrem Plus',
@@ -151,6 +157,7 @@ const lookStore = {
   'lookStore.worn.own': 'FluidEQs eigenes',
   'lookStore.worn.choose': 'Auswählen',
   'lookStore.worn.takeOff': '{name} ablegen',
+  'lookStore.worn.themePart': 'Zurück zu {name}',
   'lookStore.worn.themeBrightness': 'Zurück zur Helligkeit von {name}',
   'lookStore.worn.themeKeepsDark': '{name} hält das Fenster dunkel',
   'lookStore.worn.themeKeepsLight': '{name} hält das Fenster hell',
@@ -159,8 +166,9 @@ const lookStore = {
   'lookStore.page.photos':
     'Bilder von FluidEQs eigenem Fenster mit diesem Look. Der Look kommt auf Ihren Computer, sobald er Ihnen gehört.',
   'lookStore.page.photo': 'Bild {number} von {count}',
-  'lookStore.page.what.theme':
-    'Das ganze Fenster auf einmal: seine Farben, seine Oberflächen und alles, was es mitbringt.',
+  'lookStore.page.what.theme': 'Ein Klick, und das ganze Fenster ist woanders.',
+  'lookStore.page.what.rackWhole':
+    'Zeichnet jeden Filter als eigenes Gerät: die des DSP, des Mikrofons und Ihrer Spiele.',
   'lookStore.page.what.rack':
     'Kleidet jede Karte des DSP ein: ihren Rahmen und ihr Material.',
   'lookStore.page.what.knob':
@@ -206,6 +214,16 @@ const lookStore = {
     'Looks und Szenen, die Sie erhalten, erscheinen hier.',
   'lookStore.yours.kinds': 'Arten',
   'lookStore.yours.allKinds': 'Alle Arten',
+  'lookStore.sort.liked': 'Beliebteste',
+  'lookStore.sort.new': 'Neueste',
+  'lookStore.liked.lead': 'Was am besten gefällt und was gerade neu ist',
+  'lookStore.liked.eyebrow': 'Am beliebtesten',
+  'lookStore.liked.title': 'Was am besten gefällt',
+  'lookStore.liked.body':
+    'Die beliebtesten der letzten 30 Tage, je einer pro Art.',
+  'lookStore.arrivals.title': 'Gerade eingetroffen',
+  'lookStore.like.offline':
+    'Ihr „Gefällt mir“ wurde nicht gespeichert. Prüfen Sie die Verbindung und versuchen Sie es erneut.',
   'lookStore.scenes.create': 'Szene erstellen',
   'lookStore.scenes.createHint': 'Eine eigene Szene im Studio erstellen',
 };

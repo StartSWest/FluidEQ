@@ -280,6 +280,74 @@ describe('Auto under 24 frames a second', () => {
   });
 });
 
+/**
+ * A scene is told the size it settles at from its first frame, for the ones
+ * that count what they draw by it (`sceneSizeAhead`, Neon City's windows).
+ * What it is told is kept while it is on screen: whatever the ladder learns is
+ * for the next time it is opened.
+ */
+describe('the size a scene is told it is drawn at', () => {
+  /** Every size it was told while it ran, one entry for each change. */
+  const told = (ladder: ICostLadder, passages: readonly IPassage[]) => {
+    const play = createPlayer(ladder);
+    const sizes = [ladder.settles()];
+    passages.forEach((passage) =>
+      Array.from({ length: Math.ceil(passage.seconds * 10) }).forEach(() => {
+        play({ ...passage, seconds: 0.1 });
+        if (ladder.settles() !== sizes[sizes.length - 1]) {
+          sizes.push(ladder.settles());
+        }
+      }),
+    );
+    return sizes;
+  };
+
+  it('is the supersampled one from the first frame, with room for it', () => {
+    const ladder = auto(2);
+    expect(ladder.scale()).toBe(1);
+    expect(told(ladder, [{ native: 4, seconds: 10 }])).toEqual([2]);
+    expect(ladder.scale()).toBe(2);
+    expect(ladder.judged()).toBeUndefined();
+  });
+
+  it('does not change on screen where the next size proves too much', () => {
+    const ladder = auto(2);
+    expect(told(ladder, [{ native: 9, seconds: 10 }])).toEqual([2]);
+    expect(ladder.scale()).toBe(1);
+    expect(ladder.judged()).toBe(1);
+  });
+
+  it('is the panel’s own from the first frame the next time, there', () => {
+    const again = auto(2);
+    again.resume(1, 1);
+    expect(told(again, [{ native: 9, seconds: 10 }])).toEqual([1]);
+    // And with room after all, sharper and not another picture.
+    expect(told(again, [{ native: 2, seconds: 30 }])).toEqual([1]);
+    expect(again.scale()).toBe(2);
+    expect(again.judged()).toBeUndefined();
+  });
+
+  it('is not taken from a size it only had time to start at', () => {
+    const again = auto(2);
+    again.resume(1);
+    expect(told(again, [{ native: 4, seconds: 10 }])).toEqual([2]);
+  });
+
+  it('is what it has under the panel’s size, for a scene far too heavy', () => {
+    const ladder = auto(2);
+    createPlayer(ladder)({ native: 90, seconds: 10 });
+    expect(ladder.scale()).toBeLessThan(1);
+    expect(ladder.settles()).toBe(ladder.scale());
+  });
+
+  it('holds through the climb of a scene nobody has watched', () => {
+    const ladder = createWarmupLadder(2, SCENE_AUTO_FLOOR, SCENE_AUTO_MIN_FPS);
+    expect(ladder.scale()).toBeLessThan(1);
+    expect(told(ladder, [{ native: 4, seconds: 15 }])).toEqual([2]);
+    expect(ladder.scale()).toBe(2);
+  });
+});
+
 describe('Auto under a frame-rate cap', () => {
   it('does not read thirty a second as slow', () => {
     const ladder = auto();

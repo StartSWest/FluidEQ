@@ -1,21 +1,21 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
-import { useId, useRef, useState } from 'react';
+import { useId, useState } from 'react';
 import { dynamicsPresetSettings } from '../../../../common/dsp/dynamicsPresets';
 import { ProcessorCard } from '../../../dsp/DspControls';
 import DspDynamicsControls from '../../../dsp/DspDynamicsControls';
 import dynamicsGainDb, { mixedGainDb } from '../../../dsp/dynamicsCurve';
 import { createDynamicsLive } from '../../../dsp/dynamicsLive';
-import type {
-  IDynamicsBus,
-  IDynamicsFrame,
+import {
+  createDynamicsReadouts,
+  type IDynamicsBus,
+  type IDynamicsFrame,
 } from '../../../dsp/useDynamicsLive';
 import useTourFrames from '../useTourFrames';
 import { bandLevelsAt } from './madeUpMusic';
 
 const SETTINGS = dynamicsPresetSettings('movie', true);
 const nothing = () => undefined;
-const LABEL_SECONDS = 0.25;
 
 /**
  * The Dynamics card exactly as the DSP page draws it, on a factory profile,
@@ -27,7 +27,7 @@ const LABEL_SECONDS = 0.25;
  */
 export default function DynamicsLive() {
   const id = useId();
-  const [{ bus, publish, live }] = useState(() => {
+  const [{ bus, publish, live, readouts }] = useState(() => {
     const listeners = new Set<(frame: IDynamicsFrame) => void>();
     let latest: IDynamicsFrame | undefined;
     const made: IDynamicsBus = {
@@ -42,6 +42,7 @@ export default function DynamicsLive() {
     return {
       bus: made,
       live: createDynamicsLive(),
+      readouts: createDynamicsReadouts(),
       publish: (frame: IDynamicsFrame) => {
         latest = frame;
         listeners.forEach((listener) => listener(frame));
@@ -49,9 +50,8 @@ export default function DynamicsLive() {
     };
   });
 
-  // The figures four times a second, as the page refreshes them: the dots
-  // move every frame, the numbers only as fast as they can be read.
-  const labelledAt = useRef(Number.NEGATIVE_INFINITY);
+  // The figures as the page itself says them: the dots move every frame, the
+  // numbers and their words only as fast as they can be read.
   useTourFrames((seconds) => {
     const levelDb = bandLevelsAt(seconds);
     const heard = (band: 0 | 1 | 2) =>
@@ -60,20 +60,14 @@ export default function DynamicsLive() {
         SETTINGS.makeupDb,
         SETTINGS.mix,
       );
-    const labels =
-      seconds - labelledAt.current >= LABEL_SECONDS || seconds === 0;
-    if (labels) {
-      labelledAt.current = seconds;
-    }
-    publish({
-      bands: live.read(
-        { active: true, levelDb, gainDb: [heard(0), heard(1), heard(2)] },
-        true,
-        SETTINGS,
-        seconds * 1000,
-      ),
-      labels,
-    });
+    const bands = live.read(
+      { active: true, levelDb, gainDb: [heard(0), heard(1), heard(2)] },
+      true,
+      SETTINGS,
+      seconds * 1000,
+    );
+    const { said, isNew } = readouts.read(bands, seconds * 1000);
+    publish({ bands, labels: isNew, said });
   });
 
   return (

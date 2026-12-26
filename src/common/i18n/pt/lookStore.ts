@@ -44,6 +44,9 @@ const lookStore = {
   'lookStore.part.colours': 'Cores da janela',
   'lookStore.part.surfaces': 'Texturas da janela',
   'lookStore.part.frame': 'Moldura da janela',
+  'lookStore.part.hand': 'Números, títulos e ícones próprios',
+  'lookStore.part.ornaments': 'Enfeites da janela',
+  'lookStore.part.pet': 'Algo para o mascote vestir',
   'lookStore.part.amp': 'Player compacto',
   'lookStore.part.rack': 'Skin do DSP',
   'lookStore.part.knob': 'Botão giratório',
@@ -59,6 +62,9 @@ const lookStore = {
   'lookStore.rack.lead':
     'A moldura e o material de cada cartão de botões da página DSP',
   'lookStore.theme.lead': 'Cores, skin do DSP e controles, usados juntos',
+  'lookStore.default.chip': 'Tema padrão',
+  'lookStore.default.while':
+    'O tema com que o FluidEQ abre: quem tem conta pode usá-lo enquanto ele for o padrão. Compre para ficar com ele para sempre.',
   'lookStore.owned': 'Seu para sempre',
   'lookStore.plus.included': 'Incluído no Plus',
   'lookStore.plus.yours': 'No seu Plus',
@@ -148,6 +154,7 @@ const lookStore = {
   'lookStore.worn.own': 'O do FluidEQ',
   'lookStore.worn.choose': 'Escolher',
   'lookStore.worn.takeOff': 'Tirar {name}',
+  'lookStore.worn.themePart': 'Voltar ao de {name}',
   'lookStore.worn.themeBrightness': 'Voltar ao brilho de {name}',
   'lookStore.worn.themeKeepsDark': '{name} mantém a janela escura',
   'lookStore.worn.themeKeepsLight': '{name} mantém a janela clara',
@@ -157,7 +164,9 @@ const lookStore = {
     'Imagens da própria janela do FluidEQ usando este look. O look chega ao seu computador quando for seu.',
   'lookStore.page.photo': 'Imagem {number} de {count}',
   'lookStore.page.what.theme':
-    'A janela inteira de uma vez: suas cores, suas superfícies e tudo o que ele traz.',
+    'Um clique, e a janela inteira está em outro lugar.',
+  'lookStore.page.what.rackWhole':
+    'Desenha cada filtro como um aparelho próprio: os do DSP, os do microfone e os dos seus jogos.',
   'lookStore.page.what.rack':
     'Veste cada cartão do DSP: sua moldura e seu material.',
   'lookStore.page.what.knob':
@@ -201,6 +210,16 @@ const lookStore = {
   'lookStore.yours.none': 'Os looks e cenas que você conseguir aparecem aqui.',
   'lookStore.yours.kinds': 'Tipos',
   'lookStore.yours.allKinds': 'Todos os tipos',
+  'lookStore.sort.liked': 'Mais curtidos',
+  'lookStore.sort.new': 'Mais novos',
+  'lookStore.liked.lead': 'O que mais agrada e o que acabou de chegar',
+  'lookStore.liked.eyebrow': 'Mais curtidos',
+  'lookStore.liked.title': 'O que mais agrada',
+  'lookStore.liked.body':
+    'Os mais curtidos dos últimos 30 dias, um de cada tipo.',
+  'lookStore.arrivals.title': 'Acabou de chegar',
+  'lookStore.like.offline':
+    'Sua curtida não foi salva. Verifique a conexão e tente de novo.',
   'lookStore.scenes.create': 'Criar cena',
   'lookStore.scenes.createHint': 'Crie uma cena sua no Studio',
 };

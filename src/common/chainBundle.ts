@@ -16,7 +16,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-import { IPresetV2 } from './constants';
+import { FilterTypeEnum, IPresetV2 } from './constants';
 import { validatePresetV2 } from './validator';
 import { PRODUCT_NAME } from './branding';
 
@@ -147,6 +147,38 @@ export const isSafeImportedCustomBlock = (custom: string): boolean =>
  */
 export const CHAIN_BUNDLE_EXTENSION = 'fluideq';
 
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null;
+
+const BAND_TYPES: ReadonlySet<unknown> = new Set(Object.values(FilterTypeEnum));
+
+const hasKnownBands = (filters: unknown): boolean =>
+  !isRecord(filters) ||
+  Object.values(filters).every(
+    (band) => isRecord(band) && BAND_TYPES.has(band.type),
+  );
+
+/** The corrections a preset carries beside its own bands. */
+const CORRECTIONS = ['headphone', 'smartEq', 'driver', 'voicing'] as const;
+
+/**
+ * Whether every band of every correction is of a type FluidEQ has. The
+ * preset's schema asks it of the bands somebody tuned; the corrections beside
+ * them are not in it.
+ */
+const hasKnownCorrections = (preset: object): boolean =>
+  CORRECTIONS.every((name) => {
+    const layer: unknown = Reflect.get(preset, name);
+    if (!isRecord(layer)) {
+      return true;
+    }
+    const { filters, apoOverride } = layer;
+    return (
+      hasKnownBands(filters) &&
+      (!isRecord(apoOverride) || hasKnownBands(apoOverride.filters))
+    );
+  });
+
 /**
  * Read a bundle from whatever was in the file.
  *
@@ -170,6 +202,9 @@ export const parseChainBundle = (input: unknown): IChainBundle | undefined => {
     return undefined;
   }
   const preset = candidate.preset as IPresetV2;
+  if (!hasKnownCorrections(preset)) {
+    return undefined;
+  }
   return {
     version: 1,
     exportedFrom:

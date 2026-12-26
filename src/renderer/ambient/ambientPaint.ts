@@ -7,6 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import type { IAmbientElement } from 'common/sceneAmbient';
 import type { IAmbientDraw } from './ambientField';
 import type { TAmbientPictures } from './ambientPictures';
+import { shadeOf } from './ambientShade';
 import { ambientSprite } from './ambientSprites';
 import type { IVisualizerBox } from './visualizerSurfaces';
 
@@ -25,6 +26,8 @@ export interface IAmbientPaint {
   height: number;
   /** 0..1: the whole layer easing in or out. */
   fade: number;
+  /** Over a white window every shape is its own shade (`ambientShade.ts`). */
+  isShade: boolean;
   /**
    * Every visualizer's box on screen, in CSS pixels, left clear of every shape
    * (`visualizerSurfaces.ts`).
@@ -46,6 +49,7 @@ export const paintAmbient = ({
   width,
   height,
   fade,
+  isShade,
   boxes,
 }: IAmbientPaint) => {
   context.setTransform(ratio, 0, 0, ratio, 0, 0);
@@ -77,7 +81,13 @@ export const paintAmbient = ({
           return;
         }
         context.globalAlpha = alpha * share;
-        context.drawImage(pose, -across / 2, -down / 2, across, down);
+        context.drawImage(
+          isShade ? shadeOf(pose) : pose,
+          -across / 2,
+          -down / 2,
+          across,
+          down,
+        );
       });
       return;
     }
@@ -93,7 +103,7 @@ export const paintAmbient = ({
     }
     context.globalAlpha = alpha;
     context.drawImage(
-      sprite.image,
+      isShade ? shadeOf(sprite.image) : sprite.image,
       -sprite.extent / 2,
       -sprite.extent / 2,
       sprite.extent,

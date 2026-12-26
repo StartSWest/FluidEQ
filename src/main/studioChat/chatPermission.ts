@@ -82,9 +82,16 @@ export const answerPermission = (
    * Claude Code settings. Not in a chat that reads none of them (the sound
    * chat): there the chat's own memory of it is all there is.
    */
-  keepsRules = true,
+  keepsRules?: boolean,
+  /** The chat's own folder, which searching in needs no card either. */
+  folder?: string,
 ): Promise<void> => {
-  if (careful !== undefined && needsNoCard(careful, event.name, event.input)) {
+  const isSearch = event.name === 'Glob' || event.name === 'Grep';
+  const answersFor = careful ?? (isSearch ? folder : undefined);
+  if (
+    answersFor !== undefined &&
+    needsNoCard(answersFor, event.name, event.input)
+  ) {
     process.write(permissionAnswerLine(event.requestId, event.input, true));
     return Promise.resolve();
   }
@@ -105,7 +112,7 @@ export const answerPermission = (
           event.requestId,
           event.input,
           answer !== 'no',
-          answer === 'chat' && careful === undefined && keepsRules
+          answer === 'chat' && careful === undefined && keepsRules !== false
             ? keptRules(event.suggestions)
             : [],
         ),

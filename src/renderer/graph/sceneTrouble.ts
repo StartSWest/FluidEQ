@@ -3,7 +3,13 @@
 import { useSyncExternalStore } from 'react';
 import { isMemberLookId } from 'common/memberScenes';
 import { packIdOfLook, type IScenePack } from 'common/scenePacks';
-import { useSceneLook, useSelectedSceneLookId } from '../utils/graphStyle';
+import { isLookTheApps } from '../utils/chosenGraphLook';
+import { useIsDrawnStyleRefused } from '../utils/drawnStyles';
+import {
+  useDrawnStyleLook,
+  useSceneLook,
+  useSelectedSceneLookId,
+} from '../utils/graphStyle';
 import {
   getMemberSceneSummary,
   isMemberSceneBlocked,
@@ -35,6 +41,11 @@ export interface ISceneTrouble {
   /** Its picker colours, for its icon in the state shown in its place. */
   swatch: readonly string[];
   reason: TSceneTrouble;
+  /**
+   * Whether the analyzer is drawn in its place, as it is for a graph style
+   * (`GraphTrace`): the card then stands clear of it and says so.
+   */
+  hasStandIn?: boolean;
 }
 
 // Every change in either list, counted: the one snapshot both stores move.
@@ -68,7 +79,8 @@ const summaryOf = (lookId: string) => {
  * What the graph shows in place of the scene its selection names while that
  * scene cannot be drawn - undefined while it is drawn, and for a standard
  * look. A scene is only ever shown as itself or as this: never a standard
- * look standing in for it (Ivan, 2026-11-14: "we cannot have fallbacks ...
+ * look standing in for it (a graph style is the one that has: `hasStandIn`;
+ * Ivan, 2026-11-14: "we cannot have fallbacks ...
  * code it so only the full scene can show, always").
  */
 export const useSceneTrouble = (): ISceneTrouble | undefined => {
@@ -76,6 +88,19 @@ export const useSceneTrouble = (): ISceneTrouble | undefined => {
   const scene = useSceneLook();
   const refusal = useLookRefusal();
   useSyncExternalStore(subscribeLists, listMoves, listMoves);
+  const drawn = useDrawnStyleLook();
+  const isDrawnRefused = useIsDrawnStyleRefused(drawn?.lookId);
+  // The one the app put on by itself is nobody's to be told about: the
+  // analyzer is on the graph in its place, and that is all there is to see.
+  if (drawn && isDrawnRefused && !isLookTheApps(drawn.lookId)) {
+    return {
+      lookId: drawn.lookId,
+      names: drawn.pack.names,
+      swatch: drawn.pack.swatch,
+      reason: refusal?.lookId === drawn.lookId ? refusal.reason : 'unavailable',
+      hasStandIn: true,
+    };
+  }
   if (lookId === undefined || scene !== null) {
     return undefined;
   }

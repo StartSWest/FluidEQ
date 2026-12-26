@@ -70,7 +70,8 @@
 // quietest capitals, a class of its own because the lane dims it with the
 // rest when its direction is off. The link dialog's two halves wear it too.
 .remote-audio__lane-kicker {
-  overflow: hidden;
+  min-width: 0;
+  overflow: clip visible;
   color: $studio-t3;
   font-size: $studio-text-label;
   font-weight: $weight-bold;
@@ -98,7 +99,7 @@
 
 .remote-audio__lane-song {
   min-width: 0;
-  overflow: hidden;
+  overflow: clip visible;
   flex: 0 1 auto;
   color: $text-primary;
   text-overflow: ellipsis;
@@ -106,7 +107,7 @@
 
 .remote-audio__lane-detail {
   min-width: 0;
-  overflow: hidden;
+  overflow: clip visible;
   flex: 0 1000 auto;
   color: $studio-t2;
   text-overflow: ellipsis;

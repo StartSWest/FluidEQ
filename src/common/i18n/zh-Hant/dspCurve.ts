@@ -13,8 +13,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 export default {
   'dsp.curve.title': '曲線',
   'dsp.curve.startFrom': '起點',
-  'dsp.curve.startFromHint': '載入類型預設組、遊戲設定檔或我的曲線中的一條曲線',
-  'dsp.curve.group.presets': '類型預設組',
+  'dsp.curve.startFromHint': '載入曲風預設組、遊戲設定檔或我的曲線中的一條曲線',
+  'dsp.curve.group.presets': '曲風預設組',
   'dsp.curve.group.saved': '你的預設組',
   'dsp.curve.group.gaming': '遊戲設定檔',
   'dsp.curve.group.mine': '我的曲線',
@@ -25,7 +25,7 @@ export default {
   'dsp.curve.removeBand': '移除頻段',
   'dsp.curve.bands': '曲線的頻段',
   'dsp.curve.empty':
-    '目前沒有曲線在播放。從類型預設組、遊戲設定檔或我的曲線開始。',
+    '目前沒有曲線在播放。從曲風預設組、遊戲設定檔或我的曲線開始。',
   'dsp.curve.descPlaying':
     '{name} 的音色，疊在你的 EQ 之上播放。拖曳圓點即可修改。',
   'dsp.curve.descChanged': '{name} 的音色，已修改。虛線是 {name} 原本的樣子。',

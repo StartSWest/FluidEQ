@@ -7,6 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import type { TranslationKey } from '../../common/i18n/en';
 import GameModeSwitch from '../components/GameModeSwitch';
 import LatencyReadout from '../components/LatencyReadout';
+import MenuIcon from '../icons/MenuIcon';
 import { useTranslation } from '../utils/I18nContext';
 import type { IListenedDelay } from '../utils/useListenedOutput';
 import Switch from '../widgets/Switch';
@@ -38,6 +39,9 @@ interface IDspRackSwitchesProps {
  * switched off with its stage would have taken it off with it. Its two words
  * say which channels, the way the power's say on or off; the longer sentence
  * is the tooltip.
+ *
+ * Each has a glyph as well, as Game mode has its pad, for a bar too narrow to
+ * say the words (`is-icons`, `useBarWords`). The channels' draws which ones.
  */
 const DspRackSwitches = ({
   isSystemWide,
@@ -80,6 +84,10 @@ const DspRackSwitches = ({
             `DspHeldLock` for the two ways a sentence on a line of its own got
             this wrong. */}
         {isRoomOn ? <DspHeldLock /> : undefined}
+        <MenuIcon
+          name={allChannels ? 'surround' : 'frontPair'}
+          className="dsp-switch-glyph"
+        />
         <span
           className={`dsp-global-power-state${allChannels ? ' is-on' : ''}`}
           aria-hidden="true"
@@ -100,7 +108,11 @@ const DspRackSwitches = ({
           ariaLabel={t('dsp.surround.title')}
         />
       </div>
-      <div className="dsp-global-power">
+      <div
+        className="dsp-global-power"
+        title={t(isRackLive ? 'dsp.enabled' : 'dsp.bypassed')}
+      >
+        <MenuIcon name="power" className="dsp-switch-glyph" />
         <span
           className={`dsp-global-power-state${isRackLive ? ' is-on' : ''}`}
           aria-hidden="true"

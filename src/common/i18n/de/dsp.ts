@@ -128,6 +128,7 @@ const dsp = {
     'Ein eingeschalteter Filter ohne eigene Verzögerung steht mit 0 ms in der Liste. Ein ausgeschalteter Filter ist nicht in der Kette und wird nicht aufgeführt.',
   'dsp.latency.stage.guard': 'EQ-Spitzenschutz',
   'dsp.latency.stage.curves': 'Korrekturkurven',
+  'dsp.latency.stage.linear': 'Lineare Phase',
   'dsp.scope.useFluid': 'FluidEQ-Engine verwenden',
   'dsp.unavailable':
     'Die Audioverarbeitung konnte nicht gestartet werden. Die Wiedergabe ist davon nicht betroffen.',
@@ -421,7 +422,6 @@ const dsp = {
   'dsp.eq.band': 'Band',
   'dsp.eq.bands': 'Bänder',
   'dsp.eq.shape': 'Bandform',
-  'dsp.eq.bandOff': 'Aus',
   'dsp.eq.addLeft': 'Band unterhalb dieses einfügen',
   'dsp.eq.addRight': 'Band oberhalb dieses einfügen',
   'dsp.eq.type.peak': 'Glocke',
@@ -745,7 +745,7 @@ const dsp = {
   'dsp.room.profilePurpose.conductorV2':
     'Auf dem Podium: die Musiker umgeben Sie von ganz links bis ganz rechts.',
   'dsp.room.profilePurpose.rearGuardV2':
-    'Um zu hören, was hinter Ihnen ist: Surrounds und Rücklautsprecher angehoben, keine Wände, kein Nachhall.',
+    'Um zu hören, was hinter Ihnen ist: Surrounds und Rückkanäle lauter, keine Wände, kein Nachhall.',
   'dsp.room.fedExpanded':
     'Stereo läuft, im Raum verteilt: Die gestrichelten Lautsprecher sind aus dem vorderen Paar errechnet, keine eigenen Kanäle.',
   'dsp.room.speaker.isMuted': 'stumm',

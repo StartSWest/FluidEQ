@@ -901,10 +901,10 @@ it under the terms of the GNU General Public License version 3 or later.
   }
 }
 
-// A scene's picture: always the real scene. It shimmers while it comes —
-// published pictures arrive in a moment, frames drawn from the scene in turn
-// — and a scene nothing could be had for is a quiet tile, never a drawing
-// standing in for it.
+// A scene's picture: always the real scene. Still until its card is near the
+// screen and it is asked for, it shimmers while it comes — published pictures
+// arrive in a moment, frames drawn from the scene in turn — and a scene
+// nothing could be had for is a quiet tile, never a drawing standing in for it.
 .gallery-picture {
   position: relative;
   display: block;
@@ -913,6 +913,7 @@ it under the terms of the GNU General Public License version 3 or later.
   background-color: $surface-plot;
 }
 
+.gallery-picture--waiting,
 .gallery-picture--loading {
   background: linear-gradient(
     90deg,
@@ -921,6 +922,9 @@ it under the terms of the GNU General Public License version 3 or later.
     color-mix(in srgb, $edge-tint 3%, $surface-plot) 100%
   );
   background-size: 200% 100%;
+}
+
+.gallery-picture--loading {
   animation: gallery-shimmer 1.6s linear infinite;
 
   @media (prefers-reduced-motion: reduce) {

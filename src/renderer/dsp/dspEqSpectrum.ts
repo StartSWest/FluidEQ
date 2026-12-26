@@ -48,6 +48,7 @@ import {
   readBandLevels,
 } from '../graph/graphSlices';
 import { getEaseFactor } from '../../common/smoothing';
+import { MAX_HZ, MIN_HZ, SPECTRUM_FLOOR_DB } from './dspEqGraphScale';
 import type { IDspAnalyser } from './store';
 
 /** How much of an octave each point stands for. */
@@ -110,6 +111,34 @@ export interface IEqSpectrumReading {
   axis: readonly number[];
   levels: Float64Array;
 }
+
+/**
+ * The same reading at `steps` + 1 points, from 20 Hz to `topHz` evenly along a
+ * logarithm: what a theme's device draws it by. Each point takes the loudest
+ * of the slices it stands for, about three, so that a lone note does not fall
+ * between two; one that has none takes the point's before it.
+ */
+export const spectrumAtPoints = (
+  { axis, levels }: IEqSpectrumReading,
+  steps: number,
+  topHz: number = MAX_HZ,
+): Float32Array => {
+  const stretch = (topHz / MIN_HZ) ** (1 / steps);
+  let end = MIN_HZ * Math.sqrt(stretch);
+  let slice = 0;
+  let before = SPECTRUM_FLOOR_DB;
+  return Float32Array.from({ length: steps + 1 }, () => {
+    let loudest =
+      slice < axis.length && axis[slice] < end ? SPECTRUM_FLOOR_DB : before;
+    while (slice < axis.length && axis[slice] < end) {
+      loudest = Math.max(loudest, levels[slice]);
+      slice += 1;
+    }
+    end *= stretch;
+    before = loudest;
+    return loudest;
+  });
+};
 
 export interface IEqSpectrum {
   /** The levels to draw now, from what the EQ tap last sent. */

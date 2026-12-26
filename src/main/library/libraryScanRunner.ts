@@ -82,7 +82,10 @@ export const createLibraryScanRunner = (
    * Every file the walk finds is confirmed with this walk's mark; a walk
    * that reaches its end then sweeps the root's unconfirmed songs, which are
    * the ones no longer on disk. A cancelled walk sweeps nothing, because
-   * what it never reached is not gone.
+   * what it never reached is not gone, and neither is what lies under a
+   * folder that would not list: a drive that drops out half-way through used
+   * to end as a finished walk of the half it had read, and the other half was
+   * deleted with its dates and loudness.
    */
   const scanOneRoot = async (rootId: string, force: boolean): Promise<void> => {
     const root = store.root(rootId);
@@ -135,7 +138,7 @@ export const createLibraryScanRunner = (
         return;
       }
       if (!result.wasCancelled) {
-        store.sweepRoot(rootId, mark);
+        store.sweepRoot(rootId, mark, result.unread);
       }
       store.setRoot(rootId, {
         trackCount: store.rootTrackCount(rootId),

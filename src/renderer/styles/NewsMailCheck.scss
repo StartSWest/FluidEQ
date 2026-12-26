@@ -1,0 +1,18 @@
+/* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
+
+@use 'theme' as *;
+
+// "Email me what is new", a box and its words (`plus/NewsMailCheck.tsx`): in
+// the corner's card, on the free week's sheet and in the account panel. The
+// box is the window's own (`App.scss`), which stands on its words' first line.
+.news-mail {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 9px;
+  color: $text-muted;
+  cursor: pointer;
+
+  > input {
+    cursor: inherit;
+  }
+}

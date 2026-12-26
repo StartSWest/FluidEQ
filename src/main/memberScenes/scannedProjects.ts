@@ -1,5 +1,8 @@
 import { randomUUID } from 'crypto';
-import type { TSceneKind } from '../../common/sceneKind';
+import {
+  isFluidWallpapersProject,
+  type IFluidWallpapersStudio,
+} from './fluidWallpapersStudio';
 import {
   byRecent,
   isForgotten,
@@ -16,49 +19,31 @@ import {
  * are.
  */
 
-/** A scene a scan found, and what is known of it where it was found. */
-export interface IFoundScene {
-  folder: string;
-  /** Its type, where another Studio's list or folder says (`IStoredProject.kind`). */
-  kind?: TSceneKind;
-  /**
-   * Made by the member in another Studio (FluidWallpapers' own list says
-   * so): theirs, as a project made here is. Otherwise found files are
-   * somebody's until the member says they trust them.
-   */
-  own?: true;
-}
-
 /**
  * The list with `found` added, found by a scan rather than opened: the
  * project open stays open, and each new one is dated as never opened, so
  * past `MAX_STUDIO_PROJECTS` it is a found folder that falls off, never one
- * the member worked on. Each is `origin: 'opened'` unless it is the
- * member's own from another Studio - FluidEQ did not make it here, and a
- * folder copied in or synced from elsewhere is somebody's files until the
- * member says they trust them (`projectOrigin.ts`). `added` counts the
+ * the member worked on. Each is `origin: 'opened'`: FluidEQ did not make it
+ * here, and a folder copied in or synced from elsewhere is somebody's files
+ * until the member says they trust them (`projectOrigin.ts`). `added` counts the
  * ones that made it onto the list.
  */
 export const withScanned = (
   list: IProjectList,
-  found: readonly IFoundScene[],
+  found: readonly string[],
 ): { list: IProjectList; added: number } => {
   const fresh = found
     .filter(
-      (scene, index) =>
-        !isForgotten(list, scene.folder) &&
-        !list.projects.some((project) =>
-          sameFolder(project.folder, scene.folder),
-        ) &&
-        found.findIndex((other) => sameFolder(other.folder, scene.folder)) ===
-          index,
+      (folder, index) =>
+        !isForgotten(list, folder) &&
+        !list.projects.some((project) => sameFolder(project.folder, folder)) &&
+        found.findIndex((other) => sameFolder(other, folder)) === index,
     )
-    .map((scene): IStoredProject => ({
+    .map((folder): IStoredProject => ({
       id: randomUUID(),
-      folder: scene.folder,
+      folder,
       openedAt: 0,
-      ...(scene.own ? {} : { origin: 'opened' as const }),
-      ...(scene.kind && scene.kind !== 'fluideq' ? { kind: scene.kind } : {}),
+      origin: 'opened',
     }));
   if (fresh.length === 0) {
     return { list, added: 0 };
@@ -113,6 +98,52 @@ export const withRoots = (
   };
 };
 
+/** The project opened last, as the open one; none where none was ever opened. */
+const lastWorkedOn = (
+  projects: readonly IStoredProject[],
+): Pick<IProjectList, 'active'> => {
+  const [last] = byRecent({ projects: [...projects] });
+  return last && last.openedAt > 0 ? { active: last.id } : {};
+};
+
+/**
+ * The list without what is FluidWallpapers' (`isFluidWallpapersProject`),
+ * which FluidEQ listed until 3.1. Off the list and nothing more: the folders,
+ * the chats and the scenes stay as they are, in their own Studio.
+ */
+export const withoutWallpapers = (
+  list: IProjectList,
+  theirs: Pick<IFluidWallpapersStudio, 'roots'>,
+  projectsRoot: string,
+): IProjectList => {
+  const isTheirs = (folder: string, kind?: IStoredProject['kind']) =>
+    isFluidWallpapersProject(
+      { folder, ...(kind ? { kind } : {}) },
+      theirs,
+      projectsRoot,
+    );
+  const projects = list.projects.filter(
+    ({ folder, kind }) => !isTheirs(folder, kind),
+  );
+  const roots = (list.roots ?? []).filter((root) => !isTheirs(root));
+  if (
+    projects.length === list.projects.length &&
+    roots.length === (list.roots ?? []).length
+  ) {
+    return list;
+  }
+  const { active, roots: _roots, ...rest } = list;
+  return {
+    ...rest,
+    projects,
+    ...(roots.length > 0 ? { roots } : {}),
+    // The bench goes to what the member worked on last.
+    ...(projects.some(({ id }) => id === active)
+      ? { active }
+      : lastWorkedOn(projects)),
+  };
+};
+
 /**
  * A scan's findings put on the list as it is now (a project picked while
  * the folders were read stays picked): the new scenes, then the folders of
@@ -123,7 +154,7 @@ export const withRoots = (
 export const applyScan = (
   list: IProjectList,
   scan: {
-    found: readonly IFoundScene[];
+    found: readonly string[];
     roots: readonly { folder: string; first: string }[];
   },
 ): { list: IProjectList; added: number; changed: boolean } => {

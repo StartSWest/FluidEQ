@@ -4,6 +4,7 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
+import { DeviceHand, useDeviceControl } from '../device/deviceStage';
 import PowerGlyph from '../icons/PowerGlyph';
 import { useTranslation } from '../utils/I18nContext';
 import { useCurrentEngine } from '../utils/audioEngineContext';
@@ -90,23 +91,28 @@ const SideBarEngine = ({
     stateClass = '';
   }
 
+  // The engine is on another output: a theme's drawing says it in words too.
+  useDeviceControl('power.elsewhere', { value: isBroken });
+
   return (
     <div className="side-bar__power">
-      <button
-        type="button"
-        id="equalizerEnabler"
-        className={`side-bar__power-button${powerKey.className}${isOn ? ' is-on' : ''}${
-          isBroken ? ' is-broken' : ''
-        }`}
-        aria-pressed={isOn}
-        aria-label={t('sidebar.systemEq')}
-        title={stateInFull}
-        disabled={isBlockingError}
-        onClick={press}
-      >
-        {powerKey.layers}
-        <PowerGlyph />
-      </button>
+      <DeviceHand id="power" control={{ value: isOn }}>
+        <button
+          type="button"
+          id="equalizerEnabler"
+          className={`side-bar__power-button${powerKey.className}${isOn ? ' is-on' : ''}${
+            isBroken ? ' is-broken' : ''
+          }`}
+          aria-pressed={isOn}
+          aria-label={t('sidebar.systemEq')}
+          title={stateInFull}
+          disabled={isBlockingError}
+          onClick={press}
+        >
+          {powerKey.layers}
+          <PowerGlyph />
+        </button>
+      </DeviceHand>
       <span className="side-bar__power-name">{t('sidebar.systemEq')}</span>
       <span className={`side-bar__power-state${stateClass}`}>{state}</span>
     </div>

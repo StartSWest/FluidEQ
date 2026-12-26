@@ -19,6 +19,7 @@ import Glyph from '../community/Glyph';
 import Chevron from '../icons/Chevron';
 import MenuIcon from '../icons/MenuIcon';
 import AnchoredMenu, { isInsideAnchoredMenu } from './AnchoredMenu';
+import walkMenu from './richPickWalk';
 import '../styles/RichPick.scss';
 
 /** One row: what it is called, what it does, and what it looks like. */
@@ -143,46 +144,19 @@ export interface IRichPickFavourites {
 }
 
 /**
- * Up and down walk an open menu, through the search, every row it left and
- * then the caller's actions, and wrap at either end.
+ * How many columns a list this long is laid in, where the window has room.
  *
- * Tab reaches the same places, but "New project" past forty rows is forty
- * presses away; and in the field the arrows would only move the caret.
+ * Down one side, the Room's 23 presets were a menu 1080px tall beside a window
+ * of free width, and the rack's sixty ran past any window (Ivan, 2026-12-24:
+ * "they are too tall", "two or 3 depending on cases"). By the whole list and
+ * never by what a search left of it, or the menu would change its width while
+ * somebody types.
  */
-const walkMenu = (event: KeyboardEvent, menu: Element) => {
-  if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') {
-    return;
+const columnsFor = (rows: number): 1 | 2 | 3 => {
+  if (rows > 30) {
+    return 3;
   }
-  const stops = Array.from(
-    menu.querySelectorAll<HTMLElement>(
-      '.rich-pick__search input, .rich-pick__item, .rich-pick__footer button:not(:disabled)',
-    ),
-  );
-  if (stops.length === 0) {
-    return;
-  }
-  event.preventDefault();
-  const at = stops.findIndex((stop) => stop === document.activeElement);
-  const down = event.key === 'ArrowDown';
-  const from = at === -1 && !down ? 0 : at;
-  const next = stops[(from + (down ? 1 : -1) + stops.length) % stops.length];
-  // Nearest, not the centre `focus()` scrolls to: stepping a row past the edge
-  // should move the list by a row, not jump it by half its height. The heading
-  // over the first row of a group comes into view with it, or arriving at the
-  // top of the list left "Your projects" scrolled away.
-  next.focus({ preventScroll: true });
-  // jsdom has no scrollIntoView, and the tests that open this menu are not
-  // about scrolling.
-  if (typeof next.scrollIntoView !== 'function') {
-    return;
-  }
-  // A row with a star is the item and the star in a holder of their own.
-  const heading = (next.closest('.rich-pick__row') ?? next)
-    .previousElementSibling;
-  if (heading?.classList.contains('rich-pick__group')) {
-    heading.scrollIntoView({ block: 'nearest' });
-  }
-  next.scrollIntoView({ block: 'nearest' });
+  return rows > 10 ? 2 : 1;
 };
 
 /**
@@ -222,16 +196,7 @@ const RichPick = ({
   renderPreview,
   opensAt = 'chosen',
   onOpen,
-  renderMenu = (menu) => (
-    <AnchoredMenu
-      anchor={menu.anchor}
-      isOpen={menu.isOpen}
-      className={menu.className}
-      maxHeight={menu.maxHeight}
-    >
-      {menu.children}
-    </AnchoredMenu>
-  ),
+  renderMenu,
 }: IRichPickProps) => {
   const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
@@ -524,6 +489,31 @@ const RichPick = ({
     </>
   );
 
+  // A caller with a frame of its own (the Studio's, which its reader sizes)
+  // keeps the one column it is sized for.
+  const columns = renderMenu ? 1 : columnsFor(entries.length);
+  const menu: IRichPickMenu = {
+    anchor: rootRef.current,
+    isOpen,
+    className: `rich-pick__menu${columns > 1 ? ` has-columns is-${columns}` : ''}${
+      renderPreview ? ' has-preview' : ''
+    }${menuClassName ? ` ${menuClassName}` : ''}`,
+    maxHeight: menuMaxHeight,
+    children: renderPreview ? (
+      // The list keeps its own column and its width, so a picker with a
+      // preview reads the same as one without, and the column beside it
+      // scrolls on its own when a short window cuts it.
+      <>
+        <div className="rich-pick__main">{menuBody}</div>
+        <aside className="rich-pick__preview">
+          {renderPreview(previewId, () => setIsOpen(false))}
+        </aside>
+      </>
+    ) : (
+      menuBody
+    ),
+  };
+
   return (
     <div
       className={`rich-pick${className ? ` ${className}` : ''}`}
@@ -565,27 +555,22 @@ const RichPick = ({
       {/* Out of the panel, because the panel clips — see AnchoredMenu. This one
           is as tall as the list, so near the bottom of a scrolled editor it was
           losing its last entries entirely. */}
-      {renderMenu({
-        anchor: rootRef.current,
-        isOpen,
-        className: `rich-pick__menu${renderPreview ? ' has-preview' : ''}${
-          menuClassName ? ` ${menuClassName}` : ''
-        }`,
-        maxHeight: menuMaxHeight,
-        children: renderPreview ? (
-          // The list keeps its own column and its width, so a picker with a
-          // preview reads the same as one without, and the column beside it
-          // scrolls on its own when a short window cuts it.
-          <>
-            <div className="rich-pick__main">{menuBody}</div>
-            <aside className="rich-pick__preview">
-              {renderPreview(previewId, () => setIsOpen(false))}
-            </aside>
-          </>
-        ) : (
-          menuBody
-        ),
-      })}
+      {renderMenu ? (
+        renderMenu(menu)
+      ) : (
+        <AnchoredMenu
+          anchor={menu.anchor}
+          isOpen={menu.isOpen}
+          className={menu.className}
+          maxHeight={menu.maxHeight}
+          // One column hangs from the trigger's right end, as every menu does.
+          // Two or three from its left, or they reach back over the lists
+          // that stand before it.
+          align={columns > 1 ? 'left' : undefined}
+        >
+          {menu.children}
+        </AnchoredMenu>
+      )}
     </div>
   );
 };

@@ -47,6 +47,9 @@ const lookStore = {
   'lookStore.part.colours': 'Couleurs de la fenêtre',
   'lookStore.part.surfaces': 'Textures de la fenêtre',
   'lookStore.part.frame': 'Cadre de la fenêtre',
+  'lookStore.part.hand': 'Ses propres chiffres, titres et icônes',
+  'lookStore.part.ornaments': 'Décorations de la fenêtre',
+  'lookStore.part.pet': 'Un accessoire pour la mascotte',
   'lookStore.part.amp': 'Lecteur compact',
   'lookStore.part.rack': 'Habillage DSP',
   'lookStore.part.knob': 'Bouton rotatif',
@@ -64,6 +67,9 @@ const lookStore = {
     'Le cadre et la matière de chaque carte de boutons de la page DSP',
   'lookStore.theme.lead':
     'Couleurs, habillage DSP et commandes, portés ensemble',
+  'lookStore.default.chip': 'Thème par défaut',
+  'lookStore.default.while':
+    'Le thème avec lequel FluidEQ s’ouvre : avec un compte, vous pouvez le porter tant qu’il l’est. Achetez-le pour le garder pour toujours.',
   'lookStore.owned': 'À vous pour de bon',
   'lookStore.plus.included': 'Inclus dans Plus',
   'lookStore.plus.yours': 'Dans votre Plus',
@@ -155,6 +161,7 @@ const lookStore = {
   'lookStore.worn.own': 'Celui de FluidEQ',
   'lookStore.worn.choose': 'Choisir',
   'lookStore.worn.takeOff': 'Retirer {name}',
+  'lookStore.worn.themePart': 'Revenir à celui de {name}',
   'lookStore.worn.themeBrightness': 'Revenir à la luminosité de {name}',
   'lookStore.worn.themeKeepsDark': '{name} garde la fenêtre sombre',
   'lookStore.worn.themeKeepsLight': '{name} garde la fenêtre claire',
@@ -163,8 +170,9 @@ const lookStore = {
   'lookStore.page.photos':
     'Des images de la fenêtre de FluidEQ qui le porte. Le look arrive sur votre ordinateur une fois qu’il est à vous.',
   'lookStore.page.photo': 'Image {number} sur {count}',
-  'lookStore.page.what.theme':
-    'Toute la fenêtre d’un coup : ses couleurs, ses surfaces et tout ce qu’il apporte.',
+  'lookStore.page.what.theme': 'Un clic, et toute la fenêtre est ailleurs.',
+  'lookStore.page.what.rackWhole':
+    'Dessine chaque filtre comme un appareil à part : ceux du DSP, du micro et de vos jeux.',
   'lookStore.page.what.rack':
     'Habille chaque carte du DSP : son cadre et sa matière.',
   'lookStore.page.what.knob':
@@ -210,6 +218,16 @@ const lookStore = {
     'Les looks et scènes que vous obtenez s’affichent ici.',
   'lookStore.yours.kinds': 'Types',
   'lookStore.yours.allKinds': 'Tous les types',
+  'lookStore.sort.liked': 'Les plus aimés',
+  'lookStore.sort.new': 'Les plus récents',
+  'lookStore.liked.lead': 'Ce qui plaît le plus et ce qui vient d’arriver',
+  'lookStore.liked.eyebrow': 'Les plus aimés',
+  'lookStore.liked.title': 'Ce qui plaît le plus',
+  'lookStore.liked.body':
+    'Les plus aimés des 30 derniers jours, un de chaque type.',
+  'lookStore.arrivals.title': 'Vient d’arriver',
+  'lookStore.like.offline':
+    'Votre J’aime n’a pas été enregistré. Vérifiez votre connexion et réessayez.',
   'lookStore.scenes.create': 'Créer une scène',
   'lookStore.scenes.createHint': 'Créer votre propre scène dans le Studio',
 };

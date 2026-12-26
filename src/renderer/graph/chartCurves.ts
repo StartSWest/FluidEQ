@@ -80,6 +80,9 @@ export interface IChartCurvePoints {
   };
 }
 
+/** The EQ's own curve, the left ear's where the two differ. */
+export const EQ_CURVE_ID = 'EQ Response';
+
 /** The right ear's curve: the EQ line's id with its ear after it. */
 export const RIGHT_EAR_CURVE_ID = 'EQ Response Right';
 
@@ -214,7 +217,7 @@ const chartCurves = ({
   ...(eq
     ? [
         {
-          id: 'EQ Response',
+          id: EQ_CURVE_ID,
           name: eq.ears ? t('graph.curve.leftEar') : t('graph.curve.eq'),
           line: eq.isQuiet
             ? {

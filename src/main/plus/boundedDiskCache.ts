@@ -19,6 +19,10 @@ export interface IDiskCache {
   write(key: string, bytes: Uint8Array): Promise<void>;
 }
 
+/** The name of a key's file, without its extension. */
+export const nameOfKey = (key: string): string =>
+  createHash('sha256').update(key).digest('hex');
+
 export const createBoundedDiskCache = ({
   dir,
   maxBytes,
@@ -33,15 +37,25 @@ export const createBoundedDiskCache = ({
   accepts: (bytes: Uint8Array) => boolean;
 }): IDiskCache => {
   const fileOf = (key: string) =>
-    path.join(
-      dir,
-      `${createHash('sha256').update(key).digest('hex')}${extension}`,
-    );
+    path.join(dir, `${nameOfKey(key)}${extension}`);
   // Evictions run one at a time, so two writes finishing together cannot
   // both decide to delete the same oldest files.
   let trimming = Promise.resolve();
+  /**
+   * What the files take, counted once and added to by each write. Counted at
+   * every one of them, bringing nine hundred pictures looked at nine hundred
+   * files nine hundred times. It can only say too much, for a file written
+   * twice or found torn, and is counted again before anything is deleted.
+   */
+  let held: number | undefined;
 
-  const trim = async () => {
+  const trim = async (added: number) => {
+    if (held !== undefined) {
+      held += added;
+      if (held <= maxBytes) {
+        return;
+      }
+    }
     const names = await fs.promises.readdir(dir).catch(() => []);
     const files = (
       await Promise.all(
@@ -65,6 +79,7 @@ export const createBoundedDiskCache = ({
       await fs.promises.rm(entry.file, { force: true });
       total -= entry.size;
     }, Promise.resolve());
+    held = total;
   };
 
   return {
@@ -98,7 +113,8 @@ export const createBoundedDiskCache = ({
         await fs.promises.rm(temporary, { force: true });
         throw error;
       }
-      trimming = trimming.then(trim, trim);
+      const trimAfter = () => trim(bytes.length);
+      trimming = trimming.then(trimAfter, trimAfter);
       await trimming;
     },
   };

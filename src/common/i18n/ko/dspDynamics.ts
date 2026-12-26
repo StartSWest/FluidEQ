@@ -29,7 +29,7 @@ export default {
   'dsp.dynamics.point.holdStart': '붙잡기가 시작되는 곳',
   'dsp.dynamics.point.holdEnd': '붙잡기의 세기',
   'dsp.dynamics.engineLiveOld':
-    'Dynamics의 실시간 움직임을 보려면 엔진을 업데이트하세요. 소리는 이미 처리되고 있습니다.',
+    '다이내믹스의 실시간 움직임을 보려면 엔진을 업데이트하세요. 소리는 이미 처리되고 있습니다.',
   'dsp.dynamics.title': '다이내믹스',
   'dsp.dynamics.description':
     '작은 소리는 올리고 큰 소리는 붙잡습니다. 세 개의 대역에서 작동해 속삭임과 폭발이 중간에서 만납니다. 지연은 더하지 않습니다.',
@@ -59,7 +59,7 @@ export default {
   'dsp.dynamics.release': '릴리스',
   'dsp.dynamics.makeup': '메이크업',
   'dsp.dynamics.mix': '믹스',
-  'dsp.dynamicsPreset.gentle': '부드러운 평준화',
+  'dsp.dynamicsPreset.gentle': '부드러운 레벨링',
   'dsp.dynamicsPreset.speech': '대화',
   'dsp.gamingPreset.quietLift': '작은 소리 올리기',
   'dsp.gamingPreset.blastGuard': '폭발 가드',

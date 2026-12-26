@@ -23,6 +23,7 @@ import {
   readDspSampleRate,
 } from './store';
 import { IGraphLoopFrame, startGraphLoop } from './graphLoop';
+import { publishStagePlot } from './lens/stagePlot';
 import {
   EXCITER_LEGEND,
   EXCITER_PLOT_INSET,
@@ -390,6 +391,13 @@ const DspExciterGraph = ({
       const activeHit = activeDrag
         ? { bandIndex: activeDrag.bandIndex, part: activeDrag.part }
         : hoverRef.current;
+      publishStagePlot(canvas, {
+        left: EXCITER_PLOT_INSET.left,
+        right: width - EXCITER_PLOT_INSET.right,
+        top: EXCITER_PLOT_INSET.top,
+        floor: height - EXCITER_PLOT_INSET.bottom,
+        x: (hz) => exciterFrequencyToX(hz, width),
+      });
       paintExciterPlot(context, width, height, {
         settings: current,
         amounts: drawn.current,
@@ -400,7 +408,9 @@ const DspExciterGraph = ({
       });
     };
 
-    const loop = startGraphLoop(paint);
+    const loop = startGraphLoop(paint, {
+      canvas: () => canvasRef.current,
+    });
     redraw.current = loop.schedule;
     return () => {
       redraw.current = undefined;

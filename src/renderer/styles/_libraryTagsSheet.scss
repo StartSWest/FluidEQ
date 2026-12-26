@@ -101,7 +101,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   }
 
   td.is-fact {
-    overflow: hidden;
+    min-width: 0;
+    overflow: clip visible;
     padding: 0 10px;
     color: $studio-t3;
     text-overflow: ellipsis;
@@ -250,7 +251,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   top: 50%;
   right: 2px;
   left: 2px;
-  overflow: hidden;
+  min-width: 0;
+  overflow: clip visible;
   padding: 0 8px;
   color: $text-primary;
   line-height: 30px;
@@ -350,7 +352,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 // The album a group is about to be named, after its label.
 .library-tags-sheet__group-album {
-  overflow: hidden;
+  overflow: clip visible;
   min-width: 0;
   color: $secondary-light;
   text-overflow: ellipsis;

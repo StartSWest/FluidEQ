@@ -33,7 +33,8 @@ import {
 } from '../utils/windowTint';
 import { isUsableGlow } from '../utils/pickedWindow';
 import { labOf } from '../utils/windowFill';
-import { ownWindowRequest } from '../utils/ownWindow';
+import { ownWindowChoiceNow, ownWindowRequest } from '../utils/ownWindow';
+import { lendOwnColours } from '../utils/ownWindowNow';
 import { skyFromSwatch } from '../utils/sceneTint';
 import {
   skyFromWindowColours,
@@ -282,6 +283,14 @@ const SceneTint = () => {
     const fade = hasPainted.current && paintedSubject.current !== subject;
     hasPainted.current = true;
     paintedSubject.current = subject;
+    // Not with a scene on Original: its second colour may still be the scene's.
+    lendOwnColours(
+      'window',
+      studio || isSceneLook
+        ? undefined
+        : () =>
+            showWindowRequest(ownWindowRequest(ownWindowChoiceNow()), false),
+    );
 
     // Colours a scene says it lends are shown as they are, and nothing is
     // drawn to second-guess them: the same on every computer, from the first

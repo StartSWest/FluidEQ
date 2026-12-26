@@ -4,7 +4,7 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import type { TranslationKey } from 'common/i18n';
+import type { TranslateVars, TranslationKey } from 'common/i18n';
 import type { TSceneStanding } from 'common/sceneReviewStanding';
 import type { IProjectPublished } from 'main/memberScenes/publishedRecords';
 
@@ -47,16 +47,42 @@ export const benchPublishCall = (
 
 /** The mark in front of the sentence: never the colour alone. */
 export type TVersionLineMark =
-  'live' | 'changed' | 'off' | 'review' | 'refused' | 'none';
+  | 'live'
+  | 'changed'
+  | 'off'
+  | 'review'
+  | 'refused'
+  | 'sending'
+  | 'failed'
+  | 'none';
+
+/**
+ * This computer's own publication of the open scene, while the server has no
+ * word on it: on its way, or turned back before it arrived (Ivan, 2026-12-20,
+ * design A of the publish-failure mockup). A tester's 3.0 sent nothing and
+ * said nothing, and once the notice went away the line still said "only on
+ * this computer", as if Publish had never been pressed. `reason` is the
+ * sentence the failure said, already in the member's language.
+ */
+export type TPublishAttempt =
+  | { kind: 'sending'; version: number }
+  | { kind: 'failed'; version: number; reason: string };
 
 export interface IVersionLine {
   key: TranslationKey;
-  vars: Record<string, number>;
+  vars: TranslateVars;
   mark: TVersionLineMark;
   /** The review refused the newest version: its reason is one press away. */
   seeWhy: boolean;
+  /**
+   * The version people have was approved with a suggestion for the next
+   * one: the suggestion is one press away, as a refusal's reason is.
+   */
+  seeSuggestion: boolean;
   /** How loudly the bar's Publish asks to be pressed (`TPublishCall`). */
   publish: TPublishCall;
+  /** The last publication did not arrive: sending again is one press away. */
+  tryAgain: boolean;
 }
 
 interface IVersionLineInput {
@@ -69,19 +95,25 @@ interface IVersionLineInput {
   standing: TSceneStanding | undefined;
   /** A scene opened to look inside: never this member's to publish. */
   inspecting: boolean;
+  /** This computer's publication of it, on its way or turned back. */
+  attempt?: TPublishAttempt;
 }
 
 const line = (
   key: TranslationKey,
-  vars: Record<string, number>,
+  vars: TranslateVars,
   mark: TVersionLineMark,
-  extra: Partial<Pick<IVersionLine, 'seeWhy' | 'publish'>> = {},
+  extra: Partial<
+    Pick<IVersionLine, 'seeWhy' | 'seeSuggestion' | 'publish' | 'tryAgain'>
+  > = {},
 ): IVersionLine => ({
   key,
   vars,
   mark,
   seeWhy: extra.seeWhy ?? false,
+  seeSuggestion: extra.seeSuggestion ?? false,
   publish: extra.publish ?? 'quiet',
+  tryAgain: extra.tryAgain ?? false,
 });
 
 /**
@@ -102,9 +134,26 @@ export const studioVersionLine = ({
   record,
   standing,
   inspecting,
+  attempt,
 }: IVersionLineInput): IVersionLine | 'asking' => {
   if (inspecting) {
     return line('studio.line.inspect', { version }, 'none');
+  }
+  // THE LAST PRESS COMES FIRST. A publication on its way is what is
+  // happening, whatever the gallery said before it; one turned back is the
+  // newest thing about this scene, and stays said until the next send or
+  // another scene, so it is never only a notice that goes away. Neither
+  // waits for the gallery to be asked: both are this computer's own news.
+  if (attempt?.kind === 'sending') {
+    return line('studio.line.sending', { version: attempt.version }, 'sending');
+  }
+  if (attempt?.kind === 'failed') {
+    return line(
+      'studio.line.failed',
+      { version: attempt.version, reason: attempt.reason },
+      'failed',
+      { publish: 'ready', tryAgain: true },
+    );
   }
   if (gallery.state === 'asking') {
     return 'asking';
@@ -114,8 +163,14 @@ export const studioVersionLine = ({
   }
   const live = gallery.state === 'live' ? gallery.version : undefined;
   // The review speaks only of a version newer than the one people have: an
-  // older word is about a version the gallery has already moved past.
-  if (standing && (live === undefined || standing.version > live)) {
+  // older word is about a version the gallery has already moved past. An
+  // approval is never "waiting": its version is the one people have, or
+  // will have as soon as the gallery's answer catches up.
+  if (
+    standing &&
+    standing.kind !== 'approved' &&
+    (live === undefined || standing.version > live)
+  ) {
     if (standing.kind === 'rejected') {
       return live === undefined
         ? line(
@@ -142,11 +197,16 @@ export const studioVersionLine = ({
   if (live === undefined) {
     return line('studio.line.unpublished', {}, 'off', { publish: 'ready' });
   }
+  // The reviewer's suggestion with the very version people have; one with an
+  // older version is about a scene the gallery has moved past.
+  const seeSuggestion =
+    standing?.kind === 'approved' && standing.version === live;
   if (record?.version === live) {
     return record.unchanged
-      ? line('studio.line.same', { version: live }, 'live')
+      ? line('studio.line.same', { version: live }, 'live', { seeSuggestion })
       : line('studio.line.changed', { version: live }, 'changed', {
           publish: 'changes',
+          seeSuggestion,
         });
   }
   // No record here of the version people have: it went out from another
@@ -156,9 +216,13 @@ export const studioVersionLine = ({
   // the sentence says only that (it said "from another computer" of scenes
   // published from this very one).
   if (record === undefined || record.version < live) {
-    return line('studio.line.elsewhere', { version: live }, 'live');
+    return line('studio.line.elsewhere', { version: live }, 'live', {
+      seeSuggestion,
+    });
   }
   // A newer version went out from here and the review has not said anything
   // about it yet: what people have is all that is known.
-  return line('studio.line.inGallery', { version: live }, 'live');
+  return line('studio.line.inGallery', { version: live }, 'live', {
+    seeSuggestion,
+  });
 };

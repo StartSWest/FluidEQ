@@ -79,11 +79,13 @@ export default function StudioChatPast({ onOpened }: { onOpened: () => void }) {
   );
   const clearAll = async () => {
     setClearing(false);
-    // One after another: each delete answers with the list as it now stands.
-    for (const item of clearable) {
-      // eslint-disable-next-line no-await-in-loop -- the store keeps the last list main answers, so the deletes must not race each other's answers
-      await deletePastStudioChat(item.id);
-    }
+    // One after another: each delete answers with the list as it now stands,
+    // and the store keeps the last list main answers, so the deletes must not
+    // race each other's answers.
+    await clearable.reduce<Promise<unknown>>(
+      (before, item) => before.then(() => deletePastStudioChat(item.id)),
+      Promise.resolve(),
+    );
   };
   return (
     <div className="studio-chat-past">

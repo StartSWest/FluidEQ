@@ -71,9 +71,10 @@ describe('a flush theme’s corners', () => {
     expect(turned).toHaveLength(3);
     turned.forEach((rule) =>
       radii(rule).forEach((value) => {
-        // Every corner is the plate's (the frame's, less the rim) or square.
+        // Every corner is the plate's (the frame's, less the rim, as wide as
+        // the theme draws it) or square.
         const plateCorner =
-          /max\(0px, ?var\(--frame-radius, min\(8px, var\(--theme-corner, 8px\)\)\) - 1px\)/g;
+          /max\(0px, ?var\(--frame-radius, min\(8px, var\(--theme-corner, 8px\)\)\) - var\(--pane-frame-width, 1px\)\)/g;
         expect(value).toMatch(plateCorner);
         expect(value.replace(plateCorner, '').trim()).toMatch(/^(0 ?)*$/);
       }),

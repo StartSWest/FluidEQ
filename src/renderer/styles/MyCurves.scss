@@ -334,7 +334,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
   gap: 2px;
 
   strong {
-    overflow: hidden;
+    min-width: 0;
+    overflow: clip visible;
     color: $text-primary;
     font-size: $text-body;
     text-overflow: ellipsis;

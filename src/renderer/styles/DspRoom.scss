@@ -454,3 +454,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 .dsp-room-speaker.is-derived .dsp-room-speaker-box {
   stroke-dasharray: 3 2.5;
 }
+
+/* On a theme's device the typed angle is its own figure until it is typed. */
+.device-hand[data-hand='speaker.angle.field'] > input:not(:focus) {
+  opacity: 0;
+}

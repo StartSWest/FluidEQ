@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useSyncExternalStore } from 'react';
 import { cycleGraphLookUnattended } from './graphStyle';
+import { waitByAnimation, type IShowWait } from '../themeShow/showWait';
 
 export const GRAPH_AUTO_CYCLE_INTERVALS = [0, 10, 20, 30, 60, 120] as const;
 const STORAGE_KEY = 'fluideq-graph-auto-cycle-seconds';
@@ -138,7 +139,14 @@ const runningCycles: symbol[] = [];
 /** Whether Auto is on and counting somewhere in the window. */
 export const isGraphAutoCycleRunning = () => runningCycles.length > 0;
 
-/** One visible interval per look, including after a manual selection or edit. */
+/**
+ * One visible interval per look, including after a manual selection or edit.
+ *
+ * The interval is waited for asleep (`waitByAnimation`). It was counted by
+ * asking for every frame the display offers, two minutes of them by default:
+ * on a 240 Hz screen, a window with nothing playing was woken 240 times a
+ * second, all day, to add up the time until the next look.
+ */
 export const useGraphAutoCycle = (
   seconds: number,
   suspended: boolean,
@@ -149,45 +157,45 @@ export const useGraphAutoCycle = (
       return undefined;
     }
     const claim = Symbol('graph auto cycle');
-    runningCycles.push(claim);
-    tellCycleListeners();
-    let elapsed = 0;
-    let previous = performance.now();
-    let frame: number;
-    const reset = () => {
-      elapsed = 0;
-      previous = performance.now();
-    };
-    const tick = (now: number) => {
-      const delta = Math.max(0, now - previous);
-      previous = now;
-      // A hidden window accrues no time, only the newest cycle counts, an
-      // open picker must never have its selection changed underneath the
-      // person choosing from it, and a scene still loading has not started
-      // its time on screen.
-      if (
-        document.hidden ||
-        runningCycles[runningCycles.length - 1] !== claim ||
-        holds > 0
-      ) {
-        elapsed = 0;
-      } else {
-        elapsed += delta;
-        if (elapsed >= seconds * 1000) {
-          elapsed = 0;
-          // Nobody has pressed anything, so a scene somebody else made is
-          // passed over: the app never starts a stranger's program while its
-          // owner is not looking at the screen.
-          cycleGraphLookUnattended(1);
-        }
+    let wait: IShowWait | undefined;
+    // A hidden window accrues no time, only the newest cycle counts, an open
+    // picker must never have its selection changed underneath the person
+    // choosing from it, and a scene still loading has not started its time
+    // on screen. Each of them over, the look gets its whole interval.
+    const isCounting = () =>
+      !document.hidden &&
+      runningCycles[runningCycles.length - 1] === claim &&
+      holds === 0;
+    const settle = () => {
+      if (!isCounting()) {
+        wait?.drop();
+        wait = undefined;
+        return;
       }
-      frame = window.requestAnimationFrame(tick);
+      wait ??= waitByAnimation(seconds * 1000, () => {
+        // The next one waits already: a step that finds no other look to go
+        // to leaves this one on, and nothing would ask again.
+        wait = undefined;
+        settle();
+        // Nobody has pressed anything, so a scene somebody else made is
+        // passed over: the app never starts a stranger's program while its
+        // owner is not looking at the screen.
+        cycleGraphLookUnattended(1);
+      });
     };
-    document.addEventListener('visibilitychange', reset);
-    frame = window.requestAnimationFrame(tick);
+    const shownAgain = () => {
+      wait?.drop();
+      wait = undefined;
+      settle();
+    };
+    runningCycles.push(claim);
+    cycleListeners.add(settle);
+    document.addEventListener('visibilitychange', shownAgain);
+    tellCycleListeners();
     return () => {
-      window.cancelAnimationFrame(frame);
-      document.removeEventListener('visibilitychange', reset);
+      wait?.drop();
+      cycleListeners.delete(settle);
+      document.removeEventListener('visibilitychange', shownAgain);
       runningCycles.splice(runningCycles.indexOf(claim), 1);
       tellCycleListeners();
     };

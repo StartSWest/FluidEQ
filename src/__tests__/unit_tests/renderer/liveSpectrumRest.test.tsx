@@ -22,7 +22,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * read, and nothing in the capture may leave a timer behind.
  */
 
-import { act, render } from '@testing-library/react';
+import { act, cleanup, render } from '@testing-library/react';
 import { useEffect, useSyncExternalStore } from 'react';
 import {
   SILENT_WAVEFORM,
@@ -31,6 +31,7 @@ import {
 } from 'renderer/graph/liveSpectrumFrames';
 import { IOutputLevel, LEVEL_FLOOR_DB } from 'renderer/graph/outputLevel';
 import useLiveOutputSpectrum from 'renderer/graph/useLiveOutputSpectrum';
+import { outputHearing } from 'renderer/audio/outputSignal';
 import {
   installFakeCapture,
   signal,
@@ -131,6 +132,36 @@ describe('the live capture at the output', () => {
     const made = (globalThis.AudioContext as unknown as jest.Mock).mock.calls;
     expect(made.length).toBeGreaterThan(0);
     expect(made[made.length - 1]).toEqual([{ sinkId: { type: 'none' } }]);
+  });
+});
+
+// What rests while nothing sounds (`enginePreamp.ts`) goes by this, so it has
+// to be told from not knowing: a capture that hears nothing because it is
+// paused, or gone, has said nothing about the sound.
+describe('what the live capture says it hears', () => {
+  it('says sound, then silence, and sound again', () => {
+    tick();
+    expect(outputHearing.read()).toBe(true);
+    signal.amplitude = 0;
+    tick();
+    expect(outputHearing.read()).toBe(false);
+    signal.amplitude = 0.5;
+    tick();
+    expect(outputHearing.read()).toBe(true);
+  });
+
+  it('says nothing while it is paused, and once it has stopped', () => {
+    signal.amplitude = 0;
+    tick();
+    expect(outputHearing.read()).toBe(false);
+    act(() => control?.togglePaused());
+    tick();
+    expect(outputHearing.read()).toBeUndefined();
+    act(() => control?.togglePaused());
+    tick();
+    expect(outputHearing.read()).toBe(false);
+    cleanup();
+    expect(outputHearing.read()).toBeUndefined();
   });
 });
 

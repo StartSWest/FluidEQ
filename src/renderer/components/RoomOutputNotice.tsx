@@ -56,9 +56,20 @@ const RoomOutputNotice = ({
   const [format, setFormat] = useState<
     { deviceId: string; value: IOutputFormat } | undefined
   >();
-  const [phase, setPhase] = useState<TPhase>('idle');
+  // About the output it was pressed for, and no other: switched to a second
+  // one, the card said that one was 7.1, and its Undo asked for it.
+  const [pressed, setPressed] = useState<
+    { deviceId: string; phase: TPhase } | undefined
+  >();
   const [dismissedId, setDismissedId] = useState('');
   const deviceId = device?.id;
+  const phase: TPhase =
+    pressed?.deviceId === deviceId ? (pressed?.phase ?? 'idle') : 'idle';
+  const setPhase = (next: TPhase) => {
+    if (deviceId) {
+      setPressed({ deviceId, phase: next });
+    }
+  };
   const isStereoRoom =
     engine === 'fluid' &&
     (live.state === 'front-stage' || live.state === 'music') &&

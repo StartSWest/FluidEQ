@@ -18,6 +18,11 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 import type { TImportEars } from 'common/bandEars';
+import type {
+  IOwnRoom,
+  TRoomPickAnswer,
+  TRoomPickKind,
+} from 'common/dsp/roomImport';
 import type { IMyCurve } from 'common/myCurves';
 import type { IUserDspPreset } from 'common/userPresetsFile';
 import ChannelEnum from 'common/channels';
@@ -385,6 +390,44 @@ export const exportCurveFolder = (
   return sendRequest(channel, [files], simpleResponseHandler<boolean>());
 };
 
+/** The recorded rooms the listener brought (`main/ipc/ownRooms.ts`). */
+export const readOwnRooms = (): Promise<IOwnRoom[]> =>
+  sendRequest(
+    ChannelEnum.GET_OWN_ROOMS,
+    [],
+    simpleResponseHandler<IOwnRoom[]>(),
+  );
+
+/**
+ * Main's own file dialog, and what it understood of the pick. No time limit:
+ * somebody looking for a folder takes as long as they take.
+ */
+export const pickOwnRoom = (kind: TRoomPickKind): Promise<TRoomPickAnswer> =>
+  sendRequest(
+    ChannelEnum.PICK_OWN_ROOM,
+    [kind],
+    simpleResponseHandler<TRoomPickAnswer>(),
+  );
+
+/** Keep the room `token` names; rejects when it is no longer the open one. */
+export const keepOwnRoom = (
+  token: number,
+  name: string,
+  ownEars: boolean,
+): Promise<IOwnRoom> =>
+  sendRequest(
+    ChannelEnum.KEEP_OWN_ROOM,
+    [token, name, ownEars],
+    simpleResponseHandler<IOwnRoom>(),
+  );
+
+export const removeOwnRoom = (key: number): Promise<IOwnRoom[]> =>
+  sendRequest(
+    ChannelEnum.REMOVE_OWN_ROOM,
+    [key],
+    simpleResponseHandler<IOwnRoom[]>(),
+  );
+
 /** My curves as main keeps them (`main/ipc/myCurves.ts`). */
 export const readMyCurves = (): Promise<IMyCurve[]> => {
   const channel = ChannelEnum.GET_MY_CURVES;
@@ -467,7 +510,15 @@ export const importDeviceChain = (): Promise<IChainImport> => {
  * The list as the window last read it — see `readKnownAudioDevices`.
  */
 let knownDevices: IAudioDevice[] | undefined;
+/** The same list, kept when the other is dropped (`lastReadAudioDevices`). */
+let lastDevices: IAudioDevice[] | undefined;
 let isWatchingForChanges = false;
+
+const keepDevices = (devices: IAudioDevice[]) => {
+  knownDevices = devices;
+  lastDevices = devices;
+  return devices;
+};
 
 /**
  * Coalesced: every panel that names an output re-reads this list on the same
@@ -479,11 +530,19 @@ const requestAudioDevices = coalesceRequests((): Promise<IAudioDevice[]> => {
 });
 
 /** Ask main for the list now — for the output panel's own refresh. */
-export const getAudioDevices = async (): Promise<IAudioDevice[]> => {
-  const devices = await requestAudioDevices();
-  knownDevices = devices;
-  return devices;
-};
+export const getAudioDevices = async (): Promise<IAudioDevice[]> =>
+  keepDevices(await requestAudioDevices());
+
+/**
+ * The outputs as they were last read or pushed, though something may have
+ * moved since: for whoever has something to draw at once and asks as well
+ * (`readKnownAudioDevices`). Each asking is a PowerShell run in main, 0.6 to
+ * 0.8 seconds of it, and the window drops its list whenever it is come back
+ * to. Main goes on pushing what changes while the window is hidden, so on the
+ * way back this is nearly always the list the asking brings.
+ */
+export const lastReadAudioDevices = (): readonly IAudioDevice[] | undefined =>
+  lastDevices;
 
 const settleAudioDevices = simpleResponseHandler<IAudioDevice[]>();
 
@@ -518,10 +577,7 @@ export const subscribeAudioDevices = (
       }
       const reading = new Promise<IAudioDevice[]>((resolve, reject) => {
         settleAudioDevices(payload, resolve, reject);
-      }).then((devices) => {
-        knownDevices = devices;
-        return devices;
-      });
+      }).then(keepDevices);
       listener(reading);
     },
   );

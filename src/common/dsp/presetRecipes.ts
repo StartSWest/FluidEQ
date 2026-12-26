@@ -15,6 +15,7 @@ import { TBassForgePresetId } from './bassForgePresets';
 import { TBassPunchPresetId } from './bassPunchPresets';
 import { TDeEsserPresetId } from './deEsserPresets';
 import { TDenoisePresetId } from './denoisePresets';
+import { TDialoguePresetId } from './dialoguePresets';
 import { TDimensionPresetId } from './dimensionPresets';
 import { TDynamicsPresetId } from './dynamicsPresets';
 import { TExciterPresetId } from './exciterPresets';
@@ -41,6 +42,11 @@ export interface IDspPresetRecipe {
    * EQ de-essed with (`withoutDeEssBands`).
    */
   deEsser?: TDeEsserPresetId;
+  /**
+   * Dialogue's profile (`dialoguePresets.ts`): a film's voices held over its
+   * blasts and its score. The film chains only; never the voice model.
+   */
+  dialogue?: TDialoguePresetId;
   eq?: string;
   /** Footsteps' profile. Only the Gaming chains: it is for a game's mix. */
   footsteps?: TFootstepsPresetId;
@@ -366,6 +372,12 @@ export const DSP_PRESET_RECIPES: readonly IDspPresetRecipe[] = [
     id: 'movie',
     labelKey: 'dsp.eqPreset.movie',
     group: 'scene',
+    // The voices kept over the blasts and the score, measured against the
+    // voices themselves (`dialogue.h`; Ivan, 2026-12-20: "que el volumen alto
+    // de los efectos y explosiones nunca tape la voz"). Before it the chain
+    // was a curve, a width and a ceiling: the curve lifted the line and the
+    // blast over it alike and left it exactly as far under.
+    dialogue: 'movie',
     eq: 'movie',
     dimension: 'movie',
     maximizer: 'movie',
@@ -379,6 +391,9 @@ export const DSP_PRESET_RECIPES: readonly IDspPresetRecipe[] = [
     id: 'movie-room',
     labelKey: 'dsp.eqPreset.movie',
     group: 'scene',
+    // Before the Room in the rack: the voice is held over the blasts on the
+    // speakers the film was mixed for, then the Room places them.
+    dialogue: 'movie',
     eq: 'movie',
     maximizer: 'movie',
     room: 'cinemaV2',

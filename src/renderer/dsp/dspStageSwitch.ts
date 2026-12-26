@@ -33,6 +33,7 @@ export const dspStagesOn = (
   normalizer: dspStageIsOn('normalizer', rack),
   denoise: dspStageIsOn('denoise', rack),
   deEsser: dspStageIsOn('deEsser', rack),
+  dialogue: dspStageIsOn('dialogue', rack),
   crossfade: dspStageIsOn('crossfade', rack),
   eq: dspStageIsOn('eq', rack),
   knobEq: dspStageIsOn('knobEq', rack),
@@ -93,6 +94,10 @@ export const dspStageSwitch = (
     case 'deEsser':
       return plain({
         deEsser: { ...rack.deEsser, enabled: !on, isolate: false },
+      });
+    case 'dialogue':
+      return plain({
+        dialogue: { ...rack.dialogue, enabled: !on, isolate: false },
       });
     case 'eq':
       return plain({ eq: { ...rack.eq, enabled: !on, isolate: false } });

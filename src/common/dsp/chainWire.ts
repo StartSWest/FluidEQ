@@ -79,6 +79,13 @@ import {
   hasDrivenBand,
   isBandDriveTrailer,
 } from './bandDriveWire';
+import {
+  CHAIN_DIALOGUE_TAG,
+  CHAIN_DIALOGUE_TRAILER,
+  dialogueTrailer,
+  isDialogueTrailer,
+} from './dialogueWire';
+import { isRoomRecordingKey } from './roomRecording';
 import { roomMuteWire } from './roomSpeakers';
 
 /**
@@ -107,7 +114,12 @@ const ROOM_WIRE_KEYS = [
  * Where the room's head sits in the lead: the eighth of the room's
  * forty-two scalars, which end two before the band count.
  */
-const ROOM_HEAD_SLOT = CHAIN_PARAM_LEAD - 45 + 7;
+const ROOM_SLOT = CHAIN_PARAM_LEAD - 45;
+const ROOM_PRESET_SLOT = ROOM_SLOT + 1;
+const ROOM_HEAD_SLOT = ROOM_SLOT + 7;
+
+/** What `renderer_version` says of a recorded room (`FEQ_ROOM_RECORDED`). */
+const ROOM_RECORDED = 3;
 
 /**
  * Which shipped head a rack on the wire asks for.
@@ -118,6 +130,12 @@ const ROOM_HEAD_SLOT = CHAIN_PARAM_LEAD - 45 + 7;
  */
 export const roomHeadOnWire = (values: readonly number[]): TRoomHead =>
   ROOM_HEADS[values[ROOM_HEAD_SLOT]] ?? 'medium';
+
+/** The recorded room a rack on the wire plays, by its key; 0 for none. */
+export const roomRecordingOnWire = (values: readonly number[]): number => {
+  const preset = values[ROOM_PRESET_SLOT];
+  return isRoomRecordingKey(preset) ? preset : 0;
+};
 
 /** Fields per EQ band. Must equal `FEQ_CHAIN_BAND_PARAMS`. */
 export const CHAIN_BAND_PARAMS = 7;
@@ -356,7 +374,9 @@ export const encodeChainSettings = (settings: IDspSettings): number[] => {
     // preset, five dials, the head, the headphone switch, then every
     // speaker's angle and then every speaker's level.
     room.enabled ? 1 : 0,
-    ROOM_PRESETS.indexOf(room.presetId),
+    // A recorded room is named by its key where a built-in one has its number:
+    // no number reaches the first key.
+    room.recording || ROOM_PRESETS.indexOf(room.presetId),
     room.sizeM,
     room.walls,
     room.distanceM,
@@ -451,6 +471,9 @@ export const encodeChainSettings = (settings: IDspSettings): number[] => {
       CHAIN_ROOM_SCHEMA,
       CHAIN_ROOM_FIELDS,
       ...ROOM_WIRE_KEYS.map((key) => {
+        if (key === 'rendererVersion' && room.recording !== 0) {
+          return ROOM_RECORDED;
+        }
         const value = room[key] ?? DSP_DEFAULTS.room[key];
         return typeof value === 'boolean' ? Number(value) : value;
       }),
@@ -502,6 +525,13 @@ export const encodeChainSettings = (settings: IDspSettings): number[] => {
       values.push(0);
     }
     values.push(...bandDriveTrailer(eq.bands));
+  }
+  // Dialogue last of the stages, on the same terms (`dialogueWire.ts`).
+  if (settings.dialogue.enabled) {
+    if (values.length === gameWord) {
+      values.push(0);
+    }
+    values.push(...dialogueTrailer(settings.dialogue));
   }
   return values;
 };
@@ -565,6 +595,30 @@ const isToneTrailer = (value: readonly number[], at: number): boolean => {
   return true;
 };
 
+/** Where in the Room's trailer its renderer stands: after tag, schema and count. */
+const RENDERER_IN_TRAILER = 3;
+
+/**
+ * The line for an engine that plays no recorded rooms: the Room off, under a
+ * renderer every engine with this trailer reads. The renderer was left as it
+ * was at first, and an engine refuses a line whole over one value it does not
+ * know: the rack and the EQ went with the room (2026-12-24).
+ */
+export const withoutRoomRecording = (values: number[]): number[] => {
+  if (roomRecordingOnWire(values) === 0) {
+    return values;
+  }
+  // The Room's trailer is right after the game word.
+  const trailer = chainWireLength(values[CHAIN_PARAM_LEAD - 1]) + 1;
+  const line = [...values];
+  line[ROOM_SLOT] = 0;
+  line[ROOM_PRESET_SLOT] = ROOM_PRESETS.indexOf('custom');
+  if (line[trailer] === CHAIN_ROOM_TAG) {
+    line[trailer + RENDERER_IN_TRAILER] = 2;
+  }
+  return line;
+};
+
 /** The Room's trailer, when there is one, is right after the game word. */
 const isRoomTrailer = (value: readonly number[], at: number): boolean => {
   if (value.length < at + CHAIN_ROOM_TRAILER) {
@@ -587,7 +641,7 @@ const isRoomTrailer = (value: readonly number[], at: number): boolean => {
     tag === CHAIN_ROOM_TAG &&
     schema === CHAIN_ROOM_SCHEMA &&
     fields === CHAIN_ROOM_FIELDS &&
-    (renderer === 1 || renderer === 2) &&
+    (renderer === 1 || renderer === 2 || renderer === ROOM_RECORDED) &&
     early >= -60 &&
     early <= 0 &&
     mix >= 0 &&
@@ -676,6 +730,12 @@ export const isChainWirePayload = (value: unknown): value is number[] => {
       return false;
     }
     at += bandDriveTrailerLength(value, at);
+  }
+  if (value[at] === CHAIN_DIALOGUE_TAG) {
+    if (!isDialogueTrailer(value, at)) {
+      return false;
+    }
+    at += CHAIN_DIALOGUE_TRAILER;
   }
   if (value.length > at && !isToneTrailer(value, at)) {
     return false;
@@ -882,11 +942,43 @@ export const withoutBandDrive = (values: number[]): number[] => {
     : line;
 };
 
+/** Where Dialogue's trailer would start: after every band's Saturation. */
+const dialogueSlot = (values: readonly number[]): number => {
+  const slot = bandDriveSlot(values);
+  return (
+    slot + (hasBandDrive(values) ? bandDriveTrailerLength(values, slot) : 0)
+  );
+};
+
+/** Call only after isChainWirePayload at the IPC boundary. */
+export const hasDialogue = (values: readonly number[]): boolean =>
+  values[dialogueSlot(values)] === CHAIN_DIALOGUE_TAG;
+
+/**
+ * The line without Dialogue's trailer, the preset's curve after it kept, for
+ * an engine older than the stage (`ENGINE_DIALOGUE_SINCE`), which refuses a
+ * line longer than it knows. The game word goes too where it was written,
+ * off, only for the trailer to stand after.
+ */
+export const withoutDialogue = (values: number[]): number[] => {
+  if (!hasDialogue(values)) {
+    return values;
+  }
+  const at = dialogueSlot(values);
+  const line = [
+    ...values.slice(0, at),
+    ...values.slice(at + CHAIN_DIALOGUE_TRAILER),
+  ];
+  const gameWord = gameWordAt(line);
+  return line.length === gameWord + 1 && line[gameWord] === 0
+    ? line.slice(0, -1)
+    : line;
+};
+
 /** Where the preset's curve starts on a line, or -1 for none. */
 const toneAt = (values: readonly number[]): number => {
-  const slot = bandDriveSlot(values);
-  const at =
-    slot + (hasBandDrive(values) ? bandDriveTrailerLength(values, slot) : 0);
+  const slot = dialogueSlot(values);
+  const at = slot + (hasDialogue(values) ? CHAIN_DIALOGUE_TRAILER : 0);
   return values.length > at && values[at] === CHAIN_TONE_TAG ? at : -1;
 };
 
@@ -969,15 +1061,19 @@ export const gameModeOnWire = (values: readonly number[]): boolean =>
 /**
  * With Room disabled its extended settings are inaudible, so older racks
  * remain usable. An engine that cannot read the Room's trailer is older than
- * the preset's curve, Footsteps, Dynamics, the knob EQ and the bands'
- * Saturation on the wire too, so all of them go with it.
+ * the preset's curve, Footsteps, Dynamics, the knob EQ, the bands'
+ * Saturation and Dialogue on the wire too, so all of them go with it.
  */
 export const legacyChainWithoutInactiveRoom = (
   values: number[],
 ): number[] | undefined => {
   const line = withoutFootsteps(
     withoutDynamics(
-      withoutVoice(withoutKnobEq(withoutBandDrive(withoutPresetTone(values)))),
+      withoutVoice(
+        withoutKnobEq(
+          withoutBandDrive(withoutDialogue(withoutPresetTone(values))),
+        ),
+      ),
     ),
   );
   if (!hasRoomTrailer(line)) {

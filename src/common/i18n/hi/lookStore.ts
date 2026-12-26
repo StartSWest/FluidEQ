@@ -44,6 +44,9 @@ const lookStore = {
   'lookStore.part.colours': 'विंडो के रंग',
   'lookStore.part.surfaces': 'विंडो की बनावट',
   'lookStore.part.frame': 'विंडो का फ्रेम',
+  'lookStore.part.hand': 'अपने अंक, शीर्षक और आइकन',
+  'lookStore.part.ornaments': 'विंडो की सजावट',
+  'lookStore.part.pet': 'पेट के पहनने की चीज़',
   'lookStore.part.amp': 'कॉम्पैक्ट प्लेयर',
   'lookStore.part.rack': 'DSP स्किन',
   'lookStore.part.knob': 'नॉब',
@@ -56,6 +59,9 @@ const lookStore = {
   'lookStore.sliders.lead': 'EQ के स्लाइडरों और बाकी सभी के हैंडल',
   'lookStore.rack.lead': 'DSP पेज पर नॉब वाले हर कार्ड का फ़्रेम और मटीरियल',
   'lookStore.theme.lead': 'रंग, DSP स्किन और कंट्रोल, एक साथ',
+  'lookStore.default.chip': 'डिफ़ॉल्ट थीम',
+  'lookStore.default.while':
+    'वह थीम जिसके साथ FluidEQ खुलता है: जब तक यह डिफ़ॉल्ट है, खाते वाला कोई भी इसे लगा सकता है। हमेशा के लिए रखने को इसे ख़रीदें।',
   'lookStore.owned': 'हमेशा के लिए आपका',
   'lookStore.plus.included': 'Plus में शामिल',
   'lookStore.plus.yours': 'आपके Plus में',
@@ -145,6 +151,7 @@ const lookStore = {
   'lookStore.worn.own': 'FluidEQ का अपना',
   'lookStore.worn.choose': 'चुनें',
   'lookStore.worn.takeOff': '{name} हटाएँ',
+  'lookStore.worn.themePart': '{name} वाले पर लौटें',
   'lookStore.worn.themeBrightness': '{name} की चमक पर लौटें',
   'lookStore.worn.themeKeepsDark': '{name} विंडो को गहरा रखता है',
   'lookStore.worn.themeKeepsLight': '{name} विंडो को हल्का रखता है',
@@ -153,8 +160,9 @@ const lookStore = {
   'lookStore.page.photos':
     'FluidEQ की अपनी विंडो की तस्वीरें, यह लुक पहने हुए। लुक आपका होते ही आपके कंप्यूटर पर आ जाता है।',
   'lookStore.page.photo': 'तस्वीर {number} / {count}',
-  'lookStore.page.what.theme':
-    'पूरी विंडो एक साथ: उसके रंग, उसकी सतहें और थीम में शामिल सब कुछ।',
+  'lookStore.page.what.theme': 'एक क्लिक, और पूरी विंडो कहीं और।',
+  'lookStore.page.what.rackWhole':
+    'हर फ़िल्टर को अपने अलग उपकरण के रूप में दिखाता है: DSP के, माइक के और आपके गेम के।',
   'lookStore.page.what.rack':
     'DSP के हर कार्ड को सजाता है: उसका फ़्रेम और उसकी सामग्री।',
   'lookStore.page.what.knob': 'हर नॉब बदलता है: EQ, ऐम्प और हर इफ़ेक्ट के।',
@@ -198,6 +206,16 @@ const lookStore = {
   'lookStore.yours.none': 'आप जो लुक और सीन लेंगे, वे यहाँ दिखेंगे।',
   'lookStore.yours.kinds': 'प्रकार',
   'lookStore.yours.allKinds': 'सभी प्रकार',
+  'lookStore.sort.liked': 'सबसे ज़्यादा पसंद',
+  'lookStore.sort.new': 'सबसे नए',
+  'lookStore.liked.lead': 'जो सबसे ज़्यादा पसंद है और जो अभी आया है',
+  'lookStore.liked.eyebrow': 'सबसे ज़्यादा पसंद',
+  'lookStore.liked.title': 'जो सबसे ज़्यादा पसंद है',
+  'lookStore.liked.body':
+    'पिछले 30 दिनों में सबसे ज़्यादा पसंद किए गए, हर तरह का एक।',
+  'lookStore.arrivals.title': 'अभी आए',
+  'lookStore.like.offline':
+    'आपकी पसंद सेव नहीं हुई। कनेक्शन जाँचें और फिर कोशिश करें।',
   'lookStore.scenes.create': 'सीन बनाएँ',
   'lookStore.scenes.createHint': 'Studio में अपना सीन बनाएँ',
 };

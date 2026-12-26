@@ -100,6 +100,7 @@ beforeEach(() => {
       ...store.bridge,
       libraryTrackBytes: () => Promise.resolve(undefined),
       libraryTrackSignature: () => Promise.resolve(undefined),
+      isLibraryFolderGone: () => Promise.resolve(false),
       setLibraryTrackNormalization: () => Promise.resolve(false),
       ...createSourceAnalysisBridge(),
     },
@@ -141,7 +142,8 @@ describe('a song whose file will not open', () => {
       await start([broken.id, after.id, third.id]);
       expect(latestPlayer?.track?.id).toBe(broken.id);
 
-      act(() => {
+      // Main says whether the song's folder is there, a turn later.
+      await act(async () => {
         deckOf(decks, broken.id)?.dispatchEvent(new Event('error'));
       });
       await store.settle();
@@ -177,7 +179,8 @@ describe('a song whose file will not open', () => {
       });
       expect(latestPlayer?.repeat).toBe('all');
 
-      act(() => {
+      // Main says whether the song's folder is there, a turn later.
+      await act(async () => {
         deckOf(decks, broken.id)?.dispatchEvent(new Event('error'));
       });
       await store.settle();
@@ -191,7 +194,8 @@ describe('a song whose file will not open', () => {
         latestPlayer?.skip(1);
       });
       await store.settle();
-      act(() => {
+      // Main says whether the song's folder is there, a turn later.
+      await act(async () => {
         deckOf(decks, third.id)?.dispatchEvent(new Event('error'));
       });
       await store.settle();
@@ -212,7 +216,8 @@ describe('a song whose file will not open', () => {
     try {
       await start([broken.id]);
 
-      act(() => {
+      // Main says whether the song's folder is there, a turn later.
+      await act(async () => {
         deckOf(decks, broken.id)?.dispatchEvent(new Event('error'));
       });
 

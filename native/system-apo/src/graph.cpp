@@ -115,7 +115,7 @@ Graph::Graph(const Chain& chain, uint32_t sample_rate, uint32_t channels,
   const char* const names[FEQ_CHAIN_STAGE_BITS] = {"leveler", "restoration",
       "exciter", "bassForge", "linearEq", "bassPunch", "room", "dimension",
       "maximizer", "headroom", "master", "deEsser", "footsteps", "knobEq",
-      "dynamics"};
+      "dynamics", "dialogue"};
   for (uint32_t stage = 0; stage < FEQ_CHAIN_STAGE_BITS; ++stage) {
     if ((rack_active_ & (1u << stage)) != 0u) active_stages_.emplace_back(names[stage]);
   }
@@ -448,6 +448,12 @@ void Graph::run_rack(float* const* planar, uint32_t frames) noexcept {
     }
     if (usable) {
       feq_chain_process(rack_.get(), rack_planes_.data(), frames);
+      if (stage_source_ != nullptr && feq_chain_crossing(rack_.get()) == 0) {
+        // After the last block that touched it, and with release, as
+        // `mix_crossing` lets go of a whole graph.
+        stage_source_ = nullptr;
+        stage_hold_.store(nullptr, std::memory_order_release);
+      }
       // In the same block the rack ran, never on one it skipped: a channel
       // held back while the pair beside it was not would be the very fault
       // this prevents, with the sign reversed.

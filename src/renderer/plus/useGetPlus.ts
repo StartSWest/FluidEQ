@@ -20,6 +20,7 @@ import {
   subscribePlusReturns,
 } from './plusSubscriptionStore';
 import { initialPlan } from './plusWords';
+import { useSaleFrom } from './saleFrom';
 
 // `confirming` is no failure: main's state already says the payment is being
 // confirmed, and every Get Plus says that in its place.
@@ -84,6 +85,7 @@ export const useGetPlusCheckout = (
   startOn?: TLibraryPlanId,
 ): IGetPlusCheckout => {
   const { locale } = useTranslation();
+  const from = useSaleFrom();
   const live = useLive();
   const [chosen, setChosen] = useState<TLibraryPlanId | undefined>(startOn);
   const [opening, setOpening] = useState(false);
@@ -119,7 +121,7 @@ export const useGetPlusCheckout = (
     setOpening(true);
     setFailure(undefined);
     setAlreadySubscribed(false);
-    getPlus(selected, locale)
+    getPlus(selected, locale, from)
       .then((result) => {
         if (!live.current) {
           return undefined;
@@ -139,7 +141,7 @@ export const useGetPlusCheckout = (
           setFailure('subscription.error.failed');
         }
       });
-  }, [live, locale, opening, selected]);
+  }, [from, live, locale, opening, selected]);
 
   // The week with no card already plays as Plus; only a Plus that is not
   // the trial is the one this checkout was for.

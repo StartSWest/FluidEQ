@@ -67,6 +67,8 @@ const studio = {
   'studio.project.groupOfficial': '中を見られる FluidEQ のシーン',
   'studio.project.groupMember': '中を見られるメンバーのシーン',
   'studio.project.groupPinned': 'ピン留め',
+  'studio.project.wallpapers':
+    'これは FluidWallpapers のプロジェクトです。FluidWallpapers の Studio で開いてください。',
   'studio.project.groupRecent': '最近の作業',
   'studio.pin.add': '先頭にピン留め',
   'studio.pin.remove': 'ピン留めを外す',
@@ -112,6 +114,8 @@ const studio = {
     '隣にすでに {name} というフォルダーがあります。別の名前を選んでください。',
   'studio.rename.failed':
     'フォルダー名を変更できませんでした。そのファイルを使っているものを閉じて、もう一度お試しください。',
+  'studio.rename.working':
+    'アシスタントがまだこのフォルダーで作業中です。終わるのを待つか「停止」を押してから、名前を変更してください。',
 
   'studio.new.title': '新しいプロジェクト',
   'studio.new.lead':
@@ -328,6 +332,9 @@ const studio = {
   'studio.publish.gridChatWorking': 'チャットが作業中…',
   'studio.publish.gridRequest':
     '公開が止まっています。このグラフのシーンは EQ のグリッドか dB 目盛りからずれています。{problem}（{where}）check_grid を実行して、指摘されたところを直し、合格するまで check_grid をもう一度実行して。',
+  'studio.publish.noReceipt':
+    'サーバーがシーンの受け取りを確認しなかったため、送信済みにはなっていません。少し待ってからもう一度お試しください。',
+  'studio.publish.failedSaid': '{sentence} サーバーの応答: {said}',
   'studio.publish.failed':
     'シーンを公開できませんでした。もう一度お試しください。',
   'studio.publish.officialCopy':
@@ -543,9 +550,15 @@ const studio = {
     'バージョン {version} は承認されませんでした。ギャラリーにはバージョン {live} が残っています。',
   'studio.line.firstRejected':
     'バージョン {version} は承認されなかったため、ギャラリーにはありません。',
+  'studio.line.sending': 'バージョン {version} を審査に送信しています…',
+  'studio.line.failed':
+    'バージョン {version} はギャラリーに届きませんでした。{reason}',
+  'studio.line.serverSaid': 'サーバーの応答: {said}',
+  'studio.line.tryAgain': 'もう一度試す',
   'studio.line.unknown': 'いまはギャラリーを確認できません。',
   'studio.line.inspect': 'このシーンのバージョン {version}。',
   'studio.line.seeWhy': '理由を見る',
+  'studio.line.seeSuggestion': '提案を見る',
   'studio.line.inLooks': 'マイ表示に追加済み',
   'studio.line.looksOlder': 'マイ表示には古いコピーがあります',
 

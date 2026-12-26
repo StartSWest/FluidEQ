@@ -93,6 +93,14 @@ extern "C" int feq_chain_prepare_source_analysis(FeqChain* chain,
     voice_ready = feq_chain_load_voice_model(chain, source->voice_model_path,
                                             source->voice_runtime_path) != 0;
     if (!voice_ready) return 0;
+  } else if (chain->settings.enabled != 0 &&
+             chain->settings.dialogue.enabled != 0 &&
+             chain->settings.dialogue.ai != 0 &&
+             source->voice_model_path != nullptr) {
+    // Dialogue alone asked for the model: a model it cannot run leaves it on
+    // its own split, so its answer never refuses the source.
+    feq_dialogue_load_voice_model(chain->dialogue, source->voice_model_path,
+                                  source->voice_runtime_path);
   }
   chain_apply_denoise_alignment(chain);
   chain->source_analysis_version = source->version;

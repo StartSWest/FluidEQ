@@ -14,6 +14,9 @@ import {
   maximumExciterBandRangeAtFrequency,
 } from '../../common/dsp/chain';
 import { TranslationKey } from '../../common/i18n/en';
+import DevicePicture from '../device/DevicePicture';
+import { DeviceHand, useDeviceDrag } from '../device/deviceStage';
+import startExciterReader from '../device/readers/exciter';
 import { useTranslation } from '../utils/I18nContext';
 import Switch from '../widgets/Switch';
 import { Dial, ProcessorCard } from './DspControls';
@@ -28,11 +31,47 @@ interface IDspExciterCardProps {
   onToggle: () => void;
 }
 
+/** The three bands' names among the page's places (`stagePlaces.ts`). */
+const BAND_PLACES = ['low', 'mid', 'high'] as const;
+
 const BAND_LABELS: TranslationKey[] = [
   'dsp.exciter.band.low',
   'dsp.exciter.band.mid',
   'dsp.exciter.band.high',
 ];
+
+interface IExciterPullProps {
+  /** Which band's picture this is, by its place's name. */
+  band: (typeof BAND_PLACES)[number];
+  isLive: boolean;
+  onPull: (
+    next: Pick<Partial<IExciterBandSettings>, 'freqHz' | 'range'>,
+  ) => void;
+  onEnd: () => void;
+}
+
+/**
+ * A band pulled on the picture itself, where a theme's device lets it be: by
+ * an end of its arc its Range, by anywhere else its Freq, as on FluidEQ's own
+ * graph. The device says which of the two is under the hand and its value.
+ */
+const ExciterPull = ({ band, isLive, onPull, onEnd }: IExciterPullProps) => {
+  useDeviceDrag(`${band}.watch`, {
+    onDrag: (value, part) => {
+      if (!isLive || typeof value !== 'number') {
+        return;
+      }
+      const id = (part as { id?: unknown } | null)?.id;
+      if (id === `${band}.freq`) {
+        onPull({ freqHz: value });
+      } else if (id === `${band}.range`) {
+        onPull({ range: value });
+      }
+    },
+    onEnd,
+  });
+  return undefined;
+};
 
 /**
  * The exciter's page: three bands, the organic stage, and a display of what
@@ -79,7 +118,7 @@ const DspExciterCard = ({
       onToggle={onToggle}
       beforePower={
         <div
-          className="dsp-exciter-isolate"
+          className="dsp-monitor-isolate"
           title={
             exciter.isolate
               ? t('dsp.exciter.isolateOn')
@@ -87,23 +126,31 @@ const DspExciterCard = ({
           }
         >
           <span
-            className={`dsp-exciter-isolate-label${
+            className={`dsp-monitor-isolate-label${
               exciter.isolate ? ' is-on' : ''
             }`}
             aria-hidden="true"
           >
             {t('dsp.exciter.isolate')}
           </span>
-          <Switch
-            id="dsp-exciter-isolate"
-            isOn={exciter.isolate}
-            isDisabled={!exciter.enabled}
-            handleToggle={() => {
-              onPatch({ ...exciter, isolate: !exciter.isolate });
-              onCommit();
+          <DeviceHand
+            id="stage.isolate"
+            control={{
+              value: exciter.isolate,
+              text: { off: !exciter.enabled },
             }}
-            ariaLabel={t('dsp.exciter.isolate')}
-          />
+          >
+            <Switch
+              id="dsp-exciter-isolate"
+              isOn={exciter.isolate}
+              isDisabled={!exciter.enabled}
+              handleToggle={() => {
+                onPatch({ ...exciter, isolate: !exciter.isolate });
+                onCommit();
+              }}
+              ariaLabel={t('dsp.exciter.isolate')}
+            />
+          </DeviceHand>
         </div>
       }
       toolbar={
@@ -114,11 +161,22 @@ const DspExciterCard = ({
         />
       }
     >
-      <DspExciterGraph
-        settings={exciter}
-        onChange={onPatch}
-        onCommit={onCommit}
-      />
+      <DevicePicture read={startExciterReader}>
+        <DspExciterGraph
+          settings={exciter}
+          onChange={onPatch}
+          onCommit={onCommit}
+        />
+      </DevicePicture>
+      {BAND_PLACES.map((band, index) => (
+        <ExciterPull
+          key={band}
+          band={band}
+          isLive={exciter.enabled && exciter.bands[index].enabled}
+          onPull={(next) => patchBand(index, next)}
+          onEnd={onCommit}
+        />
+      ))}
 
       <div className="dsp-exciter-controls">
         <div className="dsp-exciter-band-row">
@@ -131,16 +189,24 @@ const DspExciterCard = ({
               two without being read closely. */}
               <div className="dsp-band-head">
                 <span className="dsp-band-title">{t(BAND_LABELS[index])}</span>
-                <Switch
-                  id={`dsp-exciter-band-${index}`}
-                  isOn={band.enabled}
-                  isDisabled={!exciter.enabled}
-                  handleToggle={() => {
-                    patchBand(index, { enabled: !band.enabled });
-                    onCommit();
+                <DeviceHand
+                  id={`${BAND_PLACES[index]}.on`}
+                  control={{
+                    value: band.enabled,
+                    text: { off: !exciter.enabled },
                   }}
-                  ariaLabel={t(BAND_LABELS[index])}
-                />
+                >
+                  <Switch
+                    id={`dsp-exciter-band-${index}`}
+                    isOn={band.enabled}
+                    isDisabled={!exciter.enabled}
+                    handleToggle={() => {
+                      patchBand(index, { enabled: !band.enabled });
+                      onCommit();
+                    }}
+                    ariaLabel={t(BAND_LABELS[index])}
+                  />
+                </DeviceHand>
               </div>
               <div className="dsp-band-dials">
                 {/* A centre and a width, and the width opens either side of the
@@ -149,6 +215,7 @@ const DspExciterCard = ({
                 an overlap simply means that octave gets both lots of
                 harmonics. */}
                 <Dial
+                  place={`exciter.${BAND_PLACES[index]}.freq`}
                   labelKey="dsp.exciter.bandFreq"
                   value={band.freqHz}
                   defaultValue={DSP_DEFAULTS.exciter.bands[index].freqHz}
@@ -167,6 +234,7 @@ const DspExciterCard = ({
                   onChange={(freqHz) => patchBand(index, { freqHz })}
                 />
                 <Dial
+                  place={`exciter.${BAND_PLACES[index]}.range`}
                   labelKey="dsp.exciter.bandRange"
                   value={band.range}
                   defaultValue={DSP_DEFAULTS.exciter.bands[index].range}
@@ -186,6 +254,7 @@ const DspExciterCard = ({
                   onChange={(range) => patchBand(index, { range })}
                 />
                 <Dial
+                  place={`exciter.${BAND_PLACES[index]}.drive`}
                   labelKey="dsp.exciter.drive"
                   value={band.drive}
                   defaultValue={DSP_DEFAULTS.exciter.bands[index].drive}
@@ -198,6 +267,7 @@ const DspExciterCard = ({
                   onChange={(drive) => patchBand(index, { drive })}
                 />
                 <Dial
+                  place={`exciter.${BAND_PLACES[index]}.mix`}
                   labelKey="dsp.exciter.mix"
                   value={band.mix}
                   defaultValue={DSP_DEFAULTS.exciter.bands[index].mix}
@@ -213,6 +283,7 @@ const DspExciterCard = ({
                 current; High maps the same travel from presence toward airy
                 odd current so its warm end never becomes another Mid band. */}
                 <Dial
+                  place={`exciter.${BAND_PLACES[index]}.texture`}
                   labelKey="dsp.exciter.texture"
                   value={band.texture}
                   defaultValue={DSP_DEFAULTS.exciter.bands[index].texture}
@@ -241,25 +312,34 @@ const DspExciterCard = ({
           <div className="dsp-band dsp-band-align">
             <div className="dsp-band-head">
               <span className="dsp-band-title">{t('dsp.exciter.align')}</span>
-              <Switch
-                id="dsp-exciter-align"
-                isOn={exciter.align.enabled}
-                isDisabled={!exciter.enabled}
-                handleToggle={() => {
-                  patchProfileSettings({
-                    align: {
-                      ...exciter.align,
-                      enabled: !exciter.align.enabled,
-                    },
-                  });
-                  onCommit();
+              <DeviceHand
+                id="align.on"
+                control={{
+                  value: exciter.align.enabled,
+                  text: { off: !exciter.enabled },
                 }}
-                ariaLabel={t('dsp.exciter.align')}
-              />
+              >
+                <Switch
+                  id="dsp-exciter-align"
+                  isOn={exciter.align.enabled}
+                  isDisabled={!exciter.enabled}
+                  handleToggle={() => {
+                    patchProfileSettings({
+                      align: {
+                        ...exciter.align,
+                        enabled: !exciter.align.enabled,
+                      },
+                    });
+                    onCommit();
+                  }}
+                  ariaLabel={t('dsp.exciter.align')}
+                />
+              </DeviceHand>
             </div>
             <p className="dsp-band-hint">{t('dsp.exciter.alignHint')}</p>
             <div className="dsp-band-dials">
               <Dial
+                place="exciter.align.amount"
                 labelKey="dsp.exciter.alignAmount"
                 value={exciter.align.amount}
                 defaultValue={DSP_DEFAULTS.exciter.align.amount}
@@ -285,25 +365,34 @@ const DspExciterCard = ({
           <div className="dsp-band dsp-band-organic">
             <div className="dsp-band-head">
               <span className="dsp-band-title">{t('dsp.exciter.organic')}</span>
-              <Switch
-                id="dsp-exciter-organic"
-                isOn={exciter.organic.enabled}
-                isDisabled={!exciter.enabled}
-                handleToggle={() => {
-                  patchProfileSettings({
-                    organic: {
-                      ...exciter.organic,
-                      enabled: !exciter.organic.enabled,
-                    },
-                  });
-                  onCommit();
+              <DeviceHand
+                id="organic.on"
+                control={{
+                  value: exciter.organic.enabled,
+                  text: { off: !exciter.enabled },
                 }}
-                ariaLabel={t('dsp.exciter.organic')}
-              />
+              >
+                <Switch
+                  id="dsp-exciter-organic"
+                  isOn={exciter.organic.enabled}
+                  isDisabled={!exciter.enabled}
+                  handleToggle={() => {
+                    patchProfileSettings({
+                      organic: {
+                        ...exciter.organic,
+                        enabled: !exciter.organic.enabled,
+                      },
+                    });
+                    onCommit();
+                  }}
+                  ariaLabel={t('dsp.exciter.organic')}
+                />
+              </DeviceHand>
             </div>
             <p className="dsp-band-hint">{t('dsp.exciter.organicHint')}</p>
             <div className="dsp-band-dials">
               <Dial
+                place="exciter.organic.amount"
                 labelKey="dsp.exciter.organicAmount"
                 value={exciter.organic.amount}
                 defaultValue={DSP_DEFAULTS.exciter.organic.amount}
@@ -320,6 +409,7 @@ const DspExciterCard = ({
                 }
               />
               <Dial
+                place="exciter.organic.focus"
                 labelKey="dsp.exciter.organicFocus"
                 value={exciter.organic.focusHz}
                 defaultValue={DSP_DEFAULTS.exciter.organic.focusHz}
@@ -336,6 +426,7 @@ const DspExciterCard = ({
                 }
               />
               <Dial
+                place="exciter.organic.range"
                 labelKey="dsp.exciter.organicRange"
                 value={exciter.organic.range}
                 defaultValue={DSP_DEFAULTS.exciter.organic.range}

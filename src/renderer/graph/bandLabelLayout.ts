@@ -62,6 +62,8 @@ export interface ILabelLayoutOptions {
   previous?: TLabelMemory;
   /** Anything else on the plot a label must not cover: a genre's pins. */
   obstacles?: readonly ILabelBox[];
+  /** What a handle covers, from its band's own place. */
+  node?: ILabelBox;
 }
 
 /**
@@ -83,8 +85,10 @@ export const labelBoxesOverlap = (one: ILabelBox, other: ILabelBox, gap = 0) =>
   one.y < other.y + other.height + gap &&
   one.y + one.height + gap > other.y;
 
-/** From the dot's centre to the nearest lane's edge, room for the leader. */
-const LEADER = 14;
+/** The graph's own handle: a ring round the band's place. */
+export const PLAIN_NODE: ILabelBox = { x: -8, y: -8, width: 16, height: 16 };
+/** From the handle to the nearest lane's edge, room for the leader. */
+const LEADER = 6;
 const LANE_GAP = 5;
 /** A dot moved when it is this far from where the last layout saw it. */
 const MOVED = 0.5;
@@ -92,12 +96,13 @@ const MOVED = 0.5;
 const samePlace = (one: ILabelPlace, other: ILabelPlace) =>
   one.isAbove === other.isAbove && one.lane === other.lane;
 
-const dotBox = ({ x, y }: ILabelBox): ILabelBox => ({
-  x: x - 8,
-  y: y - 8,
-  width: 16,
-  height: 16,
-});
+const dotBox =
+  (node: ILabelBox) =>
+  ({ x, y }: ILabelBox): ILabelBox => ({
+    ...node,
+    x: x + node.x,
+    y: y + node.y,
+  });
 
 /**
  * The places a label tries, best first. Fresh, it alternates sides lane by
@@ -135,10 +140,10 @@ const packBandLabels = (
   anchors: readonly IBandLabelAnchor[],
   bounds: ILabelBounds,
   dots: readonly IBandLabelAnchor[],
-  { previous, obstacles = [] }: ILabelLayoutOptions,
+  { previous, obstacles = [], node = PLAIN_NODE }: ILabelLayoutOptions,
 ): ILaidLabel[] => {
   const laid: ILaidLabel[] = [];
-  const blocked = [...dots.map(dotBox), ...obstacles];
+  const blocked = [...dots.map(dotBox(node)), ...obstacles];
   const fits = ({ width, height }: ILabelBox) =>
     width <= bounds.right - bounds.left && height <= bounds.bottom - bounds.top;
   /**
@@ -155,7 +160,9 @@ const packBandLabels = (
     isDragged = false,
   ) => {
     const { x, y, width, height } = anchor;
-    const nearest = place.isAbove ? y - LEADER - height : y + LEADER;
+    const nearest = place.isAbove
+      ? y + node.y - LEADER - height
+      : y + node.y + node.height + LEADER;
     const outwards = place.lane * (height + LANE_GAP);
     const wanted = place.isAbove ? nearest - outwards : nearest + outwards;
     const top = isDragged

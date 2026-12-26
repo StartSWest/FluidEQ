@@ -19,8 +19,16 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
-import type { IScenePack } from '../../../common/scenePacks';
-import { createPublishedAdoption } from '../../../main/memberScenes/publishedAdoption';
+import {
+  LEGACY_FALLBACK_STYLE,
+  type IScenePack,
+} from '../../../common/scenePacks';
+import { isHeldPublication } from '../../../main/memberScenes/heldPublications';
+import {
+  createPublishedAdoption,
+  sceneSha256,
+} from '../../../main/memberScenes/publishedAdoption';
+import { previewPackSha256 } from '../../../main/plus/scenePreviewApi';
 import { createPublishedRecords } from '../../../main/memberScenes/publishedRecords';
 
 const pack = (
@@ -67,7 +75,8 @@ const setUp = (held: IScenePack | undefined, onDisk: IScenePack) => {
   const readPack = jest.fn(async () => onDisk);
   const adoption = createPublishedAdoption({
     records,
-    heldOf: (_id, version) => (held && held.version === version ? [held] : []),
+    heldOf: (_id, version) =>
+      held && held.version === version ? [{ pack: held, signed: false }] : [],
     differsFile: path.join(userData, 'checked.json'),
     readPack,
   });
@@ -171,4 +180,56 @@ it('control: a copy published with other colours is still a change', async () =>
   const { records, adoption } = setUp(stored, onDisk);
   expect(await adoption.adopt([folder])).toBe(false);
   expect(await records.stateOf(folder)).toBeUndefined();
+});
+
+it('hashes a scene as its preview clip is stamped, for FluidWallpapers to read', () => {
+  // Controls and window colours are laid out one way as sent and another once
+  // read: over the read form, FluidWallpapers took every project it adopted
+  // for a changed one (found 2026-12-21, before any record carried it).
+  const scene: IScenePack = {
+    ...pack(5),
+    // What every scene reads as, whatever its file names.
+    fallbackStyle: LEGACY_FALLBACK_STYLE,
+    palettes: [
+      {
+        id: 'sky',
+        names: { en: 'Sky' },
+        stops: ['#101820', '#ff8040'],
+      },
+    ],
+    windowColourStops: { '100': DAY, '0': NIGHT },
+  };
+  expect(sceneSha256(scene)).toBe(previewPackSha256(scene));
+  expect(sceneSha256(scene)).not.toBe(sceneSha256(pack(5)));
+});
+
+describe('which copies in the looks are publications', () => {
+  const me = 'maker-1';
+  const copy = {
+    own: true,
+    authorId: me,
+    packId: 'lake',
+    version: 1,
+  };
+
+  it('a copy kept as published is one', () => {
+    expect(isHeldPublication(copy, me, 'lake', 1)).toBe(true);
+  });
+
+  it('a copy kept from the bench is not, though it matches in every other way', () => {
+    // A tester's 3.0 (2026-12-20): "Add to my looks" on a scene that never
+    // reached the server, and the log said "version 1 as published".
+    expect(isHeldPublication({ ...copy, fromBench: true }, me, 'lake', 1)).toBe(
+      false,
+    );
+  });
+
+  it('another account, scene or version is not', () => {
+    expect(isHeldPublication(copy, 'someone-else', 'lake', 1)).toBe(false);
+    expect(isHeldPublication(copy, me, 'river', 1)).toBe(false);
+    expect(isHeldPublication(copy, me, 'lake', 2)).toBe(false);
+    expect(isHeldPublication({ ...copy, own: false }, me, 'lake', 1)).toBe(
+      false,
+    );
+  });
 });

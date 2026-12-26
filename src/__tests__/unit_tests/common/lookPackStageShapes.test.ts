@@ -170,4 +170,19 @@ describe("a DSP skin's device, drawn", () => {
     expect(css).toContain('--rack-section-pad: 14px;');
     expect(css).toContain('--rack-section-gap: 16px;');
   });
+
+  // Six skins drawn before the themes had devices still say how a stage's
+  // parts stand on its card, which this app draws no longer.
+  it('reads a skin that still arranges its stages as the same skin without it', () => {
+    const skin = {
+      dark: plate('#101010'),
+      light: plate('#f0f0f0'),
+      stage: DEVICE,
+    };
+    const layout = { plan: 'strips', lead: { as: 'fader', size: 1.4 } };
+    const read = packOf({ ...skin, layout });
+    expect(read).toEqual(packOf(skin));
+    expect(read.rack?.stage).toEqual(shapeOf(DEVICE));
+    expect(read.rack?.stage).toMatchObject({ sectionHead: 'tab' });
+  });
 });

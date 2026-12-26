@@ -22,7 +22,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
  */
 import { ChildProcessWithoutNullStreams, spawn } from 'child_process';
 import { roomHeadsDir } from '../roomHead';
+import {
+  libraryRoomsDir,
+  OWN_ROOMS_FOLDER,
+  roomsUserData,
+} from '../rooms/recordingFiles';
 import { raiseDspHostPriority } from './dspHostPriority';
+import type { ISongChannels } from '../../common/channelLevels';
 import { ANALYSIS_HEADER_BYTES } from '../../common/dsp/analysisWire';
 import {
   DSP_DIAGNOSTIC_CODES,
@@ -58,9 +64,14 @@ export interface IDspHostOptions {
   roomHeadsDir?: string;
   /** How many parameters this build of the renderer knows about. */
   expectedParameterCount: number;
+  /** How far under its own level a song's file is known to be played, asked of
+   * each file put on a deck (`encodeDeckFilePayload`). */
+  foldTrimDb?: (path: string) => number | undefined;
   onTelemetry?: (telemetry: IHostTelemetry) => void;
   /** Only ever set while a renderer has the DSP panel open. */
   onAnalysis?: (analysis: IHostAnalysis) => void;
+  /** Only ever called while a meter shows them. */
+  onChannels?: (channels: ISongChannels) => void;
   onDiagnostic?: (event: IDspDiagnosticEvent) => void;
   onStateChange?: (state: TDspHostState) => void;
   /** Structured process-boundary evidence written by Electron main. */
@@ -177,6 +188,12 @@ export abstract class DspHostProcess {
 
   private restartTimes: number[] = [];
 
+  /** What the window was last told, and how far the hosts that died before
+   * this one had counted (`reportTelemetry`). */
+  private deviceGeneration = 0;
+
+  private generationsBefore = 0;
+
   /** What to restore after a restart, so a crash is not also a reset. */
   protected lastSnapshot: readonly number[] | undefined;
 
@@ -198,6 +215,8 @@ export abstract class DspHostProcess {
 
   /** Restored after an unexpected restart, just like the chain and device. */
   protected analysisWanted = false;
+
+  protected channelsWanted = false;
 
   /** Set once a fatal condition is reported, so it is reported only once. */
   private reportedFailure = false;
@@ -498,8 +517,17 @@ export abstract class DspHostProcess {
           String(process.pid),
           '--room-heads',
           this.options.roomHeadsDir ?? roomHeadsDir(),
+          // Recorded rooms, named by the rack: the shipped ones, then the
+          // listener's. Those are named from the folder the host starts in,
+          // because its arguments reach it in the system's code page, and a
+          // user's folder can hold letters that page does not have.
+          '--room-recordings',
+          libraryRoomsDir(),
+          '--room-recordings',
+          OWN_ROOMS_FOLDER,
         ],
         {
+          cwd: roomsUserData(),
           stdio: ['pipe', 'pipe', 'pipe'],
           windowsHide: true,
         },
@@ -555,7 +583,7 @@ export abstract class DspHostProcess {
           onAck: (ack) => this.settle(child, ack),
           onTelemetry: (telemetry) => {
             if (this.child === child) {
-              this.options.onTelemetry?.(telemetry);
+              this.reportTelemetry(telemetry);
             }
           },
           onAnalysis: (analysis) => {
@@ -575,6 +603,11 @@ export abstract class DspHostProcess {
           onStats: (stats) => {
             if (this.child === child) {
               this.stats = stats;
+            }
+          },
+          onChannels: (channels) => {
+            if (this.child === child) {
+              this.options.onChannels?.(channels);
             }
           },
           onDesynchronised: (magic) => {
@@ -730,6 +763,23 @@ export abstract class DspHostProcess {
     }
   }
 
+  /**
+   * The device generation the window sees, counted on across a host that died.
+   *
+   * It is what tells the window its decks are empty and the song has to be
+   * cued again (`useNativeMirror`). Every host counts its own from zero, so
+   * the one started after a crash said the number the window already had: the
+   * song stayed on screen as playing, silent, and Play did nothing until
+   * another was chosen.
+   */
+  private reportTelemetry(telemetry: IHostTelemetry): void {
+    this.deviceGeneration = this.generationsBefore + telemetry.deviceGeneration;
+    this.options.onTelemetry?.({
+      ...telemetry,
+      deviceGeneration: this.deviceGeneration,
+    });
+  }
+
   private settle(child: ChildProcessWithoutNullStreams, ack: IHostAck): void {
     const waiting = this.pending.get(ack.requestId);
     if (!waiting || waiting.child !== child) {
@@ -838,6 +888,7 @@ export abstract class DspHostProcess {
       return;
     }
     this.restartTimes.push(now);
+    this.generationsBefore = this.deviceGeneration + 1;
     this.trace('restart-scheduled', child, {
       code,
       attempt: this.restartTimes.length,

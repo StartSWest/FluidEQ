@@ -15,6 +15,7 @@ import SceneDaylightSlider from '../graph/SceneDaylightSlider';
 import WindowBrightnessSlider from '../graph/WindowBrightnessSlider';
 import { useTranslation } from '../utils/I18nContext';
 import useIsSceneLook from '../utils/useIsSceneLook';
+import ThemeShowRow from '../themeShow/ThemeShowRow';
 import AnchoredMenu from '../widgets/AnchoredMenu';
 import Switch from '../widgets/Switch';
 import PlayerBlurSlider from './PlayerBlurSlider';
@@ -202,6 +203,8 @@ export const PlayerMarkMenuItems = ({
         </div>
         {/* How the amp looks above, how its window behaves below. */}
         <div className="actions-menu__prefs-rule" aria-hidden="true" />
+        {/* The title bar's show key is the full app's: here it is a row. */}
+        <ThemeShowRow />
         <PinPreference />
         <PetPreference />
       </div>

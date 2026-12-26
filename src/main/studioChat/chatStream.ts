@@ -97,6 +97,12 @@ export type TChatStreamEvent =
    */
   | ({ type: 'end'; report?: string } & Partial<IChatStop>)
   /**
+   * The conversation it was told to carry on is not there: Claude Code deletes
+   * one after a month unused, and looks for it by the project's folder, which
+   * a rename changes. Its first and last line; nothing was read or answered.
+   */
+  | { type: 'gone' }
+  /**
    * Claude Code asks whether a tool may run that neither the chat nor the
    * member's own settings allow (`--permission-prompt-tool stdio`), and
    * waits for the answer (`chatPermission.ts`).
@@ -305,8 +311,11 @@ const systemEvents = (message: Record<string, unknown>): TChatStreamEvent[] => {
   return [];
 };
 
-/** Longest line of a tool's input the member is shown on its card. */
-const MAX_DETAIL = 600;
+/**
+ * The most of a tool's input the member is shown on its card, which scrolls:
+ * past the longest command Windows takes, and one cut even so says it is.
+ */
+const MAX_DETAIL = 40_000;
 
 /**
  * What a tool asked about is about to do: its command, skill, address or
@@ -324,7 +333,10 @@ const detailOf = (
     input.file_path,
     description,
   ].find((value): value is string => typeof value === 'string' && value !== '');
-  return (named ?? JSON.stringify(input)).slice(0, MAX_DETAIL);
+  const detail = named ?? JSON.stringify(input);
+  return detail.length > MAX_DETAIL
+    ? `${detail.slice(0, MAX_DETAIL)}…`
+    : detail;
 };
 
 /** Claude Code asking the chat whether a tool may run, as an event. */
@@ -359,6 +371,20 @@ const permissionEvents = (
     },
   ];
 };
+
+/**
+ * A start that ended because `--resume` found nothing. Read on Claude Code
+ * as it says it (2026-12-22): a result before any turn, with the reason named,
+ * and the same words every version before named it with.
+ */
+const isMissingConversation = (message: Record<string, unknown>): boolean =>
+  message.startup_failure_reason === 'resume_target_not_found' ||
+  (message.num_turns === 0 &&
+    Array.isArray(message.errors) &&
+    message.errors.some(
+      (error) =>
+        typeof error === 'string' && /^No conversation found\b/i.test(error),
+    ));
 
 /**
  * The events one line of the stream holds; none for a line passed over.
@@ -482,6 +508,9 @@ export const readStreamLine = (
     case 'result': {
       if (message.is_error !== true && message.subtype === 'success') {
         return [{ type: 'end' }];
+      }
+      if (isMissingConversation(message)) {
+        return [{ type: 'gone' }];
       }
       const stop = stopOf(message, clues);
       return [

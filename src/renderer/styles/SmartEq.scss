@@ -31,7 +31,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
   .segmented__option {
     flex: 1 1 0;
     min-width: 0;
-    overflow: hidden;
+    overflow: clip visible;
     text-overflow: ellipsis;
   }
 }
@@ -159,7 +159,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
   .segmented__option {
     flex: 1 1 0;
     min-width: 0;
-    overflow: hidden;
+    overflow: clip visible;
     text-overflow: ellipsis;
   }
 }
@@ -241,7 +241,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
   > span {
     flex: 1 1 auto;
     min-width: 0;
-    overflow: hidden;
+    overflow: clip visible;
     color: $text-primary;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -274,7 +274,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
   strong {
     flex: 0 1 auto;
     min-width: 0;
-    overflow: hidden;
+    overflow: clip visible;
     color: $text-primary;
     font-weight: $weight-semibold;
     text-overflow: ellipsis;
@@ -283,7 +283,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
   span {
     flex: 1 1 0;
     min-width: 0;
-    overflow: hidden;
+    overflow: clip visible;
     color: $text-faint;
     text-overflow: ellipsis;
   }

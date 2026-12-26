@@ -1,7 +1,5 @@
-import type { TSettingsWrite } from './projectSettings';
-
 /**
- * Saves of a project's settings, one at a time per folder.
+ * Saves of a project's files, one at a time per folder.
  *
  * A save reads `pack.json`, changes its values and writes it back. A slider
  * commits on release and again on blur, and two sliders moved in a row commit
@@ -9,14 +7,16 @@ import type { TSettingsWrite } from './projectSettings';
  * write dropped the first one's value. And Add to looks, export, publish and
  * the watcher each read the manifest themselves: pressed straight after a
  * slider, they could read it before the save landed and carry the old value.
+ * The Code tab and the pictures save here too, so the last one asked is the
+ * last one written, whichever is ready first.
  */
-const pending = new Map<string, Promise<TSettingsWrite>>();
+const pending = new Map<string, Promise<unknown>>();
 
 /** Runs `write` after every save already queued for `folder`. */
-export const queueSettingsWrite = (
+export const queueSettingsWrite = <T>(
   folder: string,
-  write: () => Promise<TSettingsWrite>,
-): Promise<TSettingsWrite> => {
+  write: () => Promise<T>,
+): Promise<T> => {
   const work = (pending.get(folder) ?? Promise.resolve()).then(write, write);
   pending.set(folder, work);
   const forget = () => {

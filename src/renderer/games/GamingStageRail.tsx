@@ -6,6 +6,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import DspRailRow from '../dsp/DspRailRow';
 import DspSectionIcon, { type TRailIcon } from '../dsp/DspSectionIcon';
+import { pieceOfStage, pressForDevice } from '../device/aheadDevices';
+import { approachDevice } from '../device/wornDevices';
 import { useTranslation } from '../utils/I18nContext';
 import {
   GAMING_GROUP_KEYS,
@@ -93,6 +95,14 @@ const GamingStageRail = ({
                     }${isOn ? ' is-on' : ''}`}
                     aria-current={id === active ? 'true' : undefined}
                     title={t(labelKey)}
+                    onPointerEnter={() =>
+                      approachDevice('rack', pieceOfStage(id))
+                    }
+                    onPointerDown={() => {
+                      if (id !== active) {
+                        pressForDevice('games', pieceOfStage(id));
+                      }
+                    }}
                     onClick={() => onSelect(id)}
                   >
                     <DspSectionIcon section={id as TRailIcon} />

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import Glyph from '../community/Glyph';
+import shortcutLetter from '../utils/shortcutLetter';
 import type { IPictureSource } from './pictureClipboard';
 import usePictureCopy from './usePictureCopy';
 
@@ -8,7 +9,7 @@ const isCopyKey = (event: KeyboardEvent) =>
   (event.ctrlKey || event.metaKey) &&
   !event.altKey &&
   !event.shiftKey &&
-  event.key.toLowerCase() === 'c';
+  shortcutLetter(event) === 'c';
 
 /**
  * The viewer's Copy, beside its Save (Ivan, 2026-11-09: "I need to be able to

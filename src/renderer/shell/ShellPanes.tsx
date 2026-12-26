@@ -20,6 +20,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 import {
   memo,
   useCallback,
+  useEffect,
   useRef,
   useState,
   type CSSProperties,
@@ -40,6 +41,7 @@ import {
   setEditorHeight,
   useEditorHeight,
 } from '../utils/paneSizes';
+import { holdLayouts } from '../utils/layoutHold';
 import { DspPanelPage } from '../workspacePages';
 import DspPausedForGame from '../games/DspPausedForGame';
 import { useLoadedGame } from '../games/gameSoundStore';
@@ -145,6 +147,9 @@ export const useGraphPaneResize = (
   // Read by the player, which has to stop swallowing pointer events for the
   // length of a drag — see VideoBrowser.scss.
   const [isResizingPanes, setIsResizingPanes] = useState(false);
+  // The graph and the page draw once, where the hand lets go.
+  const letGo = useRef<() => void>(undefined);
+  useEffect(() => () => letGo.current?.(), []);
   // A graph under the page put away by dragging the seam to the column's
   // foot (Ivan's pick A, 2026-12-05: "the page takes the whole card"). The
   // ref is what the drag's end reads; the state is what the column draws
@@ -156,6 +161,8 @@ export const useGraphPaneResize = (
     graphDragStart.current = getEditorHeight(paneKey);
     isFoldingRef.current = false;
     setIsResizingPanes(true);
+    letGo.current?.();
+    letGo.current = holdLayouts();
   }, [paneKey]);
 
   /**
@@ -194,6 +201,7 @@ export const useGraphPaneResize = (
       onFoldGraph();
     }
     commitPaneSizes();
+    letGo.current?.();
   }, [paneKey, onFoldGraph]);
 
   return {

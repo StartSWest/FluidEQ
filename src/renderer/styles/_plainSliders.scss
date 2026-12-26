@@ -1,0 +1,90 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.
+*/
+
+@use 'color' as *;
+@use 'plainScope' as *;
+@use 'theme' as *;
+
+// The EQ page's sliders with no theme on (`_plainWindow.scss` says the rest):
+// the dial's own cap, drawn long, in a slot deep enough to be seen. Nothing
+// between two sliders: fourteen lines stood among fifteen.
+//
+// The input lies on its side and is turned a quarter, so along it is up the
+// slider: a cap lit from above is lit from its right here.
+
+#{$plain}[data-slider-handle='rect']:not([data-slider-cap]) {
+  .range .range__groove {
+    width: 5px;
+    margin-left: -2.5px;
+    background: var(--plain-well);
+    box-shadow: inset 0 0 0 1px var(--plain-lift-more);
+  }
+
+  .range input[type='range']::-webkit-slider-runnable-track {
+    background-size: 100% 5px;
+  }
+
+  .range input[type='range']::-webkit-slider-thumb {
+    border: 0;
+    border-radius: 7px;
+    background:
+      linear-gradient(
+          90deg,
+          transparent calc(50% - 1.25px),
+          var(--slider-color) calc(50% - 1.25px) calc(50% + 1.25px),
+          transparent calc(50% + 1.25px)
+        )
+        center / 100% calc(100% - 14px) no-repeat,
+      linear-gradient(90deg, var(--plain-cap-foot), var(--plain-cap-top));
+    box-shadow:
+      inset -1px 0 0 var(--plain-cap-rim),
+      0 0 0 1px var(--plain-cap-cut);
+  }
+
+  .range:hover
+    input[type='range']:not(:disabled, :focus-visible)::-webkit-slider-thumb {
+    box-shadow:
+      inset -1px 0 0 var(--plain-cap-rim),
+      0 0 0 2px color-mix(in srgb, var(--slider-color) 60%, transparent);
+  }
+}
+
+#{$plain} .bandWrapper--compact::before {
+  background: transparent;
+}
+
+#{$plain} .band-frequency-caption {
+  color: var(--text-faint);
+  font-weight: $weight-semibold;
+}
+
+#{$plain} .band-gain-caption {
+  color: var(--text-primary);
+  font-size: $text-small;
+  font-weight: $weight-semibold;
+}
+
+#{$plain} .eq-scale__mark {
+  color: var(--text-faint);
+  font-weight: $weight-regular;
+
+  &.is-zero {
+    color: var(--text-muted);
+    font-weight: $weight-semibold;
+  }
+}

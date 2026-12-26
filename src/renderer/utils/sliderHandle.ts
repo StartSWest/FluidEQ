@@ -23,7 +23,7 @@ import { readStored, writeStored } from './graphStorage';
  * knobs we need them on store", "the basic ones stay, they have been like
  * that always"), drawn from its pack (`controlPack.ts`). A look, not a
  * setting of the sound, so it is kept in the window's own storage and
- * chosen in the titlebar menu's Controls (`ControlsPicker`).
+ * chosen in Plus, or with a window theme that brings one.
  */
 export type TAppHandle = 'round' | 'rect';
 export type TSliderHandle = TAppHandle | TPackChoice;
@@ -64,8 +64,8 @@ const DEFAULTS: Record<TSliderHandleScope, TAppHandle> = {
  * the handles that left for the Store on 2026-12-12) is not a choice, and
  * the window starts from its default.
  */
-const isSliderHandle = (value: string | null): value is TSliderHandle =>
-  value !== null &&
+export const isSliderHandle = (value: unknown): value is TSliderHandle =>
+  typeof value === 'string' &&
   (SLIDER_HANDLES.some((handle) => handle === value) || isPackChoice(value));
 
 const readHandle = (scope: TSliderHandleScope): TSliderHandle => {
@@ -170,7 +170,7 @@ export const setSliderHandle = (next: TSliderHandle) => {
   notify();
 };
 
-/** Back to the app's own handle for this mode, from a pack's (`WornLooksSection`). */
+/** Back to the app's own handle for this mode, from a pack's (`takeOffPiece.ts`). */
 export const takeOffSliderHandle = () => setSliderHandle(DEFAULTS[scope]);
 
 /**
@@ -187,6 +187,22 @@ export const setSliderHandleInBothWindows = (next: TSliderHandle) => {
   chosen.player = next;
   writeStored(KEYS.app, next);
   writeStored(KEYS.player, next);
+  publish();
+  notify();
+};
+
+/** Each window's own handle as chosen, drawn or not, for whoever keeps both. */
+export const sliderHandlesChosen = (): Record<
+  TSliderHandleScope,
+  TSliderHandle
+> => ({ ...chosen });
+
+export const restoreSliderHandles = (
+  kept: Record<TSliderHandleScope, TSliderHandle>,
+) => {
+  Object.assign(chosen, kept);
+  writeStored(KEYS.app, kept.app);
+  writeStored(KEYS.player, kept.player);
   publish();
   notify();
 };
@@ -211,7 +227,8 @@ export const takeOffSliderHandleWhereWorn = (choice: TSliderHandle) => {
   notify();
 };
 
-const subscribe = (listener: () => void) => {
+/** Told each time it changes, or stops or starts being the account's. */
+export const watchSliderHandle = (listener: () => void) => {
   listeners.add(listener);
   return () => {
     listeners.delete(listener);
@@ -222,4 +239,22 @@ const subscribe = (listener: () => void) => {
 export const getSliderHandle = () => wornOf(chosen[scope], scope);
 
 export const useSliderHandle = () =>
-  useSyncExternalStore(subscribe, getSliderHandle, () => DEFAULT_HANDLE);
+  useSyncExternalStore(
+    watchSliderHandle,
+    getSliderHandle,
+    () => DEFAULT_HANDLE,
+  );
+
+/**
+ * The full app's handle whichever mode the window is in: the one the server
+ * keeps as worn (`wornLooksReport.ts`), so turning into the amp, which
+ * keeps its own, is not a handle put on.
+ */
+const getAppSliderHandle = () => wornOf(chosen.app, 'app');
+
+export const useAppSliderHandle = () =>
+  useSyncExternalStore(
+    watchSliderHandle,
+    getAppSliderHandle,
+    () => DEFAULT_HANDLE,
+  );

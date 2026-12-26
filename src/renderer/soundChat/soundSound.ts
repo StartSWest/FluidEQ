@@ -172,10 +172,6 @@ export const playSoundBefore = async (
   putRack(before.settings);
 };
 
-/**
- * The draft saved as a preset of the member's own, under a name no other
- * has, and played as that preset from then on. The draft itself goes.
- */
 /** Two kept chains that are one sound: the rack and the Curve, ids aside. */
 const sameKeptSound = (a: IUserDspPreset, b: IUserDspPreset): boolean => {
   const { presetId: _a, modifiedFrom: _am, ...one } = a.settings;
@@ -186,16 +182,20 @@ const sameKeptSound = (a: IUserDspPreset, b: IUserDspPreset): boolean => {
   );
 };
 
-export const keepSoundDraft = async (
+/**
+ * The draft saved as a preset of the member's own, and nothing put on: what
+ * plays stays. Keep for a set of songs saves it so while another record
+ * plays, whose own sound must not give way to it.
+ */
+export const saveSoundDraft = async (
   name: string,
   profile: ISoundProfile,
-  layers: ISoundLayers,
-) => {
+): Promise<IUserDspPreset> => {
   // The draft is in the list under its own id from the moment it was put
   // on; kept, it is that entry under a new one. Should it be gone - the
   // list was cleared from outside - the profile itself is saved instead.
   // Kept already: the very sound, under one of the member's own presets.
-  // That one is played, and no second copy is made. Each press of Play this
+  // That one is used, and no second copy is made. Each press of Play this
   // one and Keep on the same card used to add a preset - "(2)", "(3)", up
   // to "(5)" (Ivan, 2026-12-09: "it keeps adding number").
   const draft = findUserDspPreset(SOUND_DRAFT_ID);
@@ -206,6 +206,19 @@ export const keepSoundDraft = async (
     already ??
     (await keepUserDspPresetAs(SOUND_DRAFT_ID, name)) ??
     (await addUserDspPreset(name, profile.settings, profile.curve));
+  return saved;
+};
+
+/**
+ * The draft saved as a preset of the member's own, under a name no other
+ * has, and played as that preset from then on. The draft itself goes.
+ */
+export const keepSoundDraft = async (
+  name: string,
+  profile: ISoundProfile,
+  layers: ISoundLayers,
+) => {
+  const saved = await saveSoundDraft(name, profile);
   // The draft's own rack, whichever of Before and Draft was being heard.
   const { modifiedFrom: _from, ...settings } = profile.settings;
   const rack = { ...settings, presetId: saved.id };

@@ -467,7 +467,9 @@ export default function SceneCanvas({
       frame: () => panel.getBoundingClientRect(),
       owns: (element) =>
         Boolean(
-          element.closest('.graph-edit-point, .chart-limit, .chart-presence'),
+          element.closest(
+            '.graph-edit-point, .graph-width, .chart-limit, .chart-presence',
+          ),
         ),
     });
   }, [interaction, panel]);

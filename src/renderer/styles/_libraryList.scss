@@ -76,16 +76,21 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 }
 
 // The generated tile drawn when a track has no cover — `libraryTileInitials`
-// over an `libraryTileHue`-derived gradient, set inline per item in the
-// component itself.
+// over an `libraryTileHue`-derived gradient, whose hue the component gives each
+// item. On a theme's panel it is made of the panel instead (`_sheet.scss`).
 .library-cover-art__tile {
   display: grid;
   place-items: center;
+  background: linear-gradient(
+    155deg,
+    hsl(var(--tile-hue) 58% 34%),
+    hsl(var(--tile-hue) 66% 20%)
+  );
   color: $text-primary;
   font-weight: $weight-bold;
   @include tracking(0.02em);
 
-  // The tile is dark on every window (`libraryTileBackground`: a hue at 34%
+  // The tile is dark on every window (a hue at 34%
   // and 20% lightness), so its initials stay light on a white one, where the
   // window's ink is near-black: dark letters on the deep hue stood at 2:1
   // at best on every song without a cover, in the Library, the bar and the

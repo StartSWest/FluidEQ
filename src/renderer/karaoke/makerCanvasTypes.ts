@@ -80,6 +80,8 @@ export interface IDragState {
   pointerX: number;
   pointerY: number;
   base: IKaraokeMakerProject;
+  /** The pointer has gone far enough to be dragging, not just pressing. */
+  hasMoved?: boolean;
   noteIds?: string[];
   audioAnchorMs?: number;
   auditionStartMs?: number;

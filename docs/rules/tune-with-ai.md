@@ -22,3 +22,27 @@ Part of the project rules (`CLAUDE.md`, at the root). Read it before touching th
   invents" rests on. New files stay out of `src/common/dsp`, whose every
   file is in the DSP receipts' fingerprint. Under Equalizer APO only the
   Curve plays system-wide; the card says so (`curveOnly`).
+- **A chat's folders are named by its short folder name, never by its raw
+  key** (`chatFolderName.ts`, `soundChatFolderName`). A record's key carries
+  what the player says about the record, so a YouTube song's key, escaped,
+  ran to 382 characters; Windows refuses a folder name over 255, the chat's
+  own folder could not be made, and every chat about a YouTube song stayed
+  silent on its first message with nothing in the log (2026-12-18). Any new
+  per-chat folder or file (brief, settings, facts) goes under that name, and
+  `soundChatFolderAndFacts.test.ts` holds the real key that broke. A start
+  that throws ends as a failed reply the member can retry, never as nothing.
+- **A chat's Claude Code lives only while its pane is up or it works**
+  (Ivan, 2026-12-20: "release claude agent when not being used ... make sure
+  nothing is working"; `chatRest.ts`). Every one used to stay from its first
+  message until FluidEQ quit, the Studio's and every tuning's adding up with
+  no pane open. Now a chat with no pane and no reply running, no line handed
+  over and no Claude Code being opened ends at once; one still working ends
+  at its reply's end, and the next message resumes the same conversation.
+  Decided on the pane going and the reply ending, never on a clock. A pane
+  never tells main itself: it counts itself in `chatPanes.ts`
+  (`useChatPane`), and one component at the root tells main the panes as
+  they settled. A pane that moves (the Studio's column into a tab, Tune with
+  AI from the DSP page to the Library's) is one copy unmounted and another
+  mounted in one commit, and a copy that told main itself would release the
+  chat as the member moved it. A new place that shows a chat calls
+  `useChatPane`, or its chat is released while it is on screen.

@@ -6,11 +6,16 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import { PointerEvent as ReactPointerEvent, useRef, useState } from 'react';
 import {
-  crossfadeHandleBounds,
   ICrossfadePoint,
   ICrossfadeShape,
 } from '../../common/dsp/crossfadeShape';
 import { useTranslation } from '../utils/I18nContext';
+import {
+  CROSSFADE_HANDLE_LABELS,
+  crossfadeNudge,
+  movedCrossfadeShape,
+  type TCrossfadeSide,
+} from './crossfadeHandles';
 
 interface IDspCrossfadeCurveEditorProps {
   shape: ICrossfadeShape;
@@ -27,10 +32,8 @@ interface IDspCrossfadeCurveEditorProps {
   ) => { at: number; gain: number };
 }
 
-type TSide = 'outgoing' | 'incoming';
-
 interface IDragging {
-  side: TSide;
+  side: TCrossfadeSide;
   index: number;
   pointerId: number;
 }
@@ -56,29 +59,15 @@ const DspCrossfadeCurveEditor = ({
   const groupRef = useRef<SVGGElement | null>(null);
 
   const moved = (
-    side: TSide,
+    side: TCrossfadeSide,
     index: number,
     at: number,
     gain: number,
-  ): ICrossfadeShape => {
-    const points = side === 'incoming' ? shape.incoming : shape.outgoing;
-    const limits = crossfadeHandleBounds(points, index);
-    const next: ICrossfadePoint[] = points.map((point, position) =>
-      position === index
-        ? {
-            at: Math.min(limits.max, Math.max(limits.min, at)),
-            gain: Math.min(1, Math.max(0, gain)),
-          }
-        : point,
-    );
-    return side === 'incoming'
-      ? { outgoing: shape.outgoing, incoming: next }
-      : { outgoing: next, incoming: shape.incoming };
-  };
+  ): ICrossfadeShape => movedCrossfadeShape(shape, side, index, at, gain);
 
   const onPointerDown = (
     event: ReactPointerEvent<SVGCircleElement>,
-    side: TSide,
+    side: TCrossfadeSide,
     index: number,
   ) => {
     if (isDisabled) {
@@ -117,18 +106,11 @@ const DspCrossfadeCurveEditor = ({
    */
   const onKeyDown = (
     event: React.KeyboardEvent<SVGCircleElement>,
-    side: TSide,
+    side: TCrossfadeSide,
     index: number,
     point: ICrossfadePoint,
   ) => {
-    const step = event.shiftKey ? 0.05 : 0.01;
-    const nudges: Record<string, [number, number]> = {
-      ArrowLeft: [-step, 0],
-      ArrowRight: [step, 0],
-      ArrowUp: [0, step],
-      ArrowDown: [0, -step],
-    };
-    const nudge = nudges[event.key];
+    const nudge = crossfadeNudge(event.key, event.shiftKey);
     if (!nudge || isDisabled) {
       return;
     }
@@ -137,41 +119,35 @@ const DspCrossfadeCurveEditor = ({
     onCommit();
   };
 
-  const handles = (side: TSide) =>
-    (side === 'incoming' ? shape.incoming : shape.outgoing).map(
-      (point, index) => (
-        <circle
-          // The index is the identity here: handles are ordered by position and
-          // a drag past a neighbour is prevented rather than allowed to swap.
-          // eslint-disable-next-line react/no-array-index-key
-          key={`${side}-${index}`}
-          className={`dsp-crossfade-handle is-${side}${
-            dragging?.side === side && dragging.index === index
-              ? ' is-dragging'
-              : ''
-          }`}
-          cx={plotX(point.at)}
-          cy={plotY(point.gain)}
-          r="5"
-          role="slider"
-          tabIndex={isDisabled ? -1 : 0}
-          aria-label={t(
-            side === 'incoming'
-              ? 'dsp.crossfade.handleIncoming'
-              : 'dsp.crossfade.handleOutgoing',
-          )}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={Math.round(point.gain * 100)}
-          aria-disabled={isDisabled}
-          onPointerDown={(event) => onPointerDown(event, side, index)}
-          onPointerMove={onPointerMove}
-          onPointerUp={onPointerUp}
-          onPointerCancel={onPointerUp}
-          onKeyDown={(event) => onKeyDown(event, side, index, point)}
-        />
-      ),
-    );
+  const handles = (side: TCrossfadeSide) =>
+    shape[side].map((point, index) => (
+      <circle
+        // The index is the identity here: handles are ordered by position and
+        // a drag past a neighbour is prevented rather than allowed to swap.
+        // eslint-disable-next-line react/no-array-index-key
+        key={`${side}-${index}`}
+        className={`dsp-crossfade-handle is-${side}${
+          dragging?.side === side && dragging.index === index
+            ? ' is-dragging'
+            : ''
+        }`}
+        cx={plotX(point.at)}
+        cy={plotY(point.gain)}
+        r="5"
+        role="slider"
+        tabIndex={isDisabled ? -1 : 0}
+        aria-label={t(CROSSFADE_HANDLE_LABELS[side])}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={Math.round(point.gain * 100)}
+        aria-disabled={isDisabled}
+        onPointerDown={(event) => onPointerDown(event, side, index)}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerUp}
+        onKeyDown={(event) => onKeyDown(event, side, index, point)}
+      />
+    ));
 
   return (
     <g ref={groupRef} className="dsp-crossfade-handles">

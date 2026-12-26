@@ -6,6 +6,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import fs from 'fs';
 import path from 'path';
+import { isSoundChatKey } from '../../common/soundChat/soundChatKeys';
 import { STUDIO_CHAT_MAX_TEXT } from '../../common/studioChat';
 import { replaceFileNow, scheduleWriteOperation } from '../asyncWriter';
 import type createChatWindow from './chatWindow';
@@ -43,6 +44,10 @@ const DRAFT_FILE = 'draft.json';
 const STAGE_FILE = 'draft-stage.jpg';
 /** A project id is a UUID (`studioProjects.ts`): nothing else names a folder. */
 const PROJECT_ID = /^[a-f0-9-]{36}$/;
+
+/** A scene's chat, or one of Tune with AI's: their box is the same one. */
+const isChatKey = (key: unknown): key is string =>
+  isSoundChatKey(key) || (typeof key === 'string' && PROJECT_ID.test(key));
 /** The stage is drawn at 1280x720 (`STUDIO_AGENT_SHAPES['full-screen']`): a few hundred kB. */
 const MAX_STAGE_BYTES = 4 * 1024 * 1024;
 const isJpeg = (bytes: Uint8Array) =>
@@ -106,13 +111,10 @@ const createChatDrafts = ({
   };
 
   const change = (raw: unknown) => {
-    if (!isRecord(raw) || typeof raw.projectId !== 'string') {
+    if (!isRecord(raw) || !isChatKey(raw.projectId)) {
       return;
     }
     const { projectId, text, stage } = raw;
-    if (!PROJECT_ID.test(projectId)) {
-      return;
-    }
     if (typeof text === 'string') {
       const kept = text.slice(0, STUDIO_CHAT_MAX_TEXT);
       put(
@@ -135,9 +137,7 @@ const createChatDrafts = ({
     'studio-chat-draft',
     Promise.resolve(undefined),
     (projectId) =>
-      typeof projectId === 'string' && PROJECT_ID.test(projectId)
-        ? read(projectId)
-        : Promise.resolve(undefined),
+      isChatKey(projectId) ? read(projectId) : Promise.resolve(undefined),
   );
   handle('studio-chat-draft-change', undefined, change);
 };

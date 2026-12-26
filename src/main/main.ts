@@ -29,11 +29,13 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
  * to "what does this part of the app touch in the main process" is the
  * argument it is registered with.
  */
+import './guardHandlers';
 import { app, BrowserWindow, powerMonitor } from 'electron';
 import log from 'electron-log';
 import path from 'path';
 import fs from 'fs';
 import { fetchSettings, save } from './flush';
+import { setRoomsUserData } from './rooms/recordingFiles';
 import { flushPendingWrites, scheduleWrite } from './asyncWriter';
 import {
   getConfigPath,
@@ -56,7 +58,9 @@ import { resetEngineAtSessionEnd, resetEngineForQuit } from './engineQuitReset';
 import { startEngineOwnerPipe } from './engineOwnerPipe';
 import startEngineAnalysisPipe, {
   measureEngineProcesses,
+  outputChannels,
 } from './engineAnalysisPipe';
+import startChannelLines from './channelLine';
 import { createProcessMeter } from './processMeter';
 import { chatRelayHostPid } from './studioChat/chatRelayClient';
 import ChannelEnum from '../common/channels';
@@ -124,6 +128,7 @@ import { registerMotionPreferenceIpc } from './ipc/motionPreference';
 import { registerFeatureSwitches, turned } from './featureSwitches';
 import registerClipboardTextIpc from './ipc/clipboardText';
 import registerWindowCaptureIpc from './ipc/windowCapture';
+import registerWeekWindowIpc from './ipc/weekWindow';
 import registerRecordPresetsIpc from './recordPresets';
 import findKaraokeSongFile from './karaokeSongFile';
 import { registerGamesIpc } from './ipc/games';
@@ -168,6 +173,8 @@ import { declineDefaultMenu, hasDevelopmentMenu } from './menu';
 import installEditContextMenus from './editContextMenu';
 import registerDevMemoryTrace from './devMemoryTrace';
 import createAppUpdates from './appUpdates';
+import createSoundNow from './soundNow';
+import { onWorkOver } from './workUnderway';
 import { createWindowPlacement, firstRunPlacement } from './windowPlacement';
 import createMainSession, { outputEditorOf } from './mainSession';
 import { getStateForAudioDevice } from './deviceProfiles';
@@ -194,7 +201,7 @@ import type { ISoundLibrary } from './soundChat/soundChat';
 import { applyLaunchSwitches, isDebug } from './launchSwitches';
 import applyLinuxIdentity from './linuxIdentity';
 import claimTheOnlyCopy from './onlyCopy';
-import { isBesideCopy } from './besideCopy';
+import { leavesEngineAlone } from './besideCopy';
 import { registerAppLinks } from './appLinks';
 import { registerPresetLinks } from './presetLinks';
 import { chooseLaunchEngine, registerEngineServices } from './engineServices';
@@ -256,6 +263,7 @@ if (
 
 // Load initial state from local state file
 const userDataDir = app.getPath('userData');
+setRoomsUserData(userDataDir);
 
 // Animated or reduced as chosen in the app, never as Windows' "Animation
 // effects" happens to be set (`motionPreference.ts`): with that off, every
@@ -299,7 +307,15 @@ const didRestartForUnattendedUpdate = consumeUnattendedRestart(
 const askedForTray = process.argv.includes(START_IN_TRAY_ARG);
 let startedInTray = askedForTray && process.platform !== 'linux';
 
+// What an update waits for before it installs itself, and what it hears when
+// that ends: sound of any kind, and work a restart would throw away.
+const soundNow = createSoundNow(
+  () => updates.applyUpdateIfUnattended('the last sound ending'),
+  () => lighting.isOn(),
+);
+onWorkOver(() => updates.applyUpdateIfUnattended('the work ending'));
 const updates = createAppUpdates({
+  isSoundPlaying: soundNow.isPlaying,
   getMainWindow,
   unattendedRestartMarkerPath: UNATTENDED_RESTART_MARKER_PATH,
 });
@@ -706,7 +722,13 @@ const songProgramme = createSongProgramme({
   watchEngine: () => engineHealth.read(),
 });
 
-registerSystemMediaIpc({ onMedia: songProgramme.onMedia });
+registerSystemMediaIpc({
+  onMedia: (snapshot) => {
+    soundNow.onMedia(snapshot);
+    return songProgramme.onMedia(snapshot);
+  },
+  onStopped: () => soundNow.onMedia(undefined),
+});
 
 // Every switch between the app and the player is written down at once — a
 // window closed straight after one must open in the mode it was left in — and
@@ -815,6 +837,14 @@ const clipboardTextIpc = registerClipboardTextIpc(getMainWindow);
 // The window's own picture, for the forum: taken, on the clipboard, and
 // stored nowhere (`common/windowCapture.ts`).
 const windowCaptureIpc = registerWindowCaptureIpc(getMainWindow);
+
+// The window somebody dressed in their free week, kept on this computer for
+// the question asked when the week ends (`common/weekWindow.ts`).
+const weekWindowIpc = registerWeekWindowIpc({
+  getMainWindow,
+  file: path.join(userDataDir, 'week-window.json'),
+  logger: log,
+});
 
 // A song's or an album's own preset: kept in FluidEQ's folder and beside
 // the music (`common/recordPresets.ts`).
@@ -1003,6 +1033,7 @@ const engineHealth = registerEngineHealthIpc({
     songProgramme.onHealth(health);
     secondOutputs.onHealth(health);
     sourceAnalysis.onHealth(health);
+    soundNow.onHealth(health);
   },
 });
 
@@ -1019,9 +1050,7 @@ applyLinuxIdentity();
  */
 const resetActiveEngineForQuit = async (): Promise<void> => {
   if (session.configPath) {
-    await sourceAnalysis.release().catch((error) => {
-      log.error('Clearing the Library source failed', error);
-    });
+    sourceAnalysis.leave();
     await resetEngineForQuit(session.configPath);
   }
 };
@@ -1062,6 +1091,7 @@ const comeBack = createComeBackWatch({
       sceneReviews: members.plusReviewIpc,
       plusTermsNotice: members.plusTermsNoticeIpc,
       engineCount: members.engineCount,
+      storeStepCount: members.storeStepCount,
       sceneAnnouncements: members.sceneAnnouncementsIpc,
     }),
   ],
@@ -1244,6 +1274,7 @@ app.on('will-quit', () => {
   features.dispose();
   clipboardTextIpc.dispose();
   windowCaptureIpc.dispose();
+  weekWindowIpc.dispose();
   recordPresetsIpc.dispose();
   startWithWindowsIpc.dispose();
 });
@@ -1267,9 +1298,14 @@ const onAppReady = async () => {
   // The microphones' racks need the engine known: written before it, each
   // was skipped as "not the FluidEQ Engine".
   republishMicRacks();
-  await sourceAnalysis.release().catch((error) => {
-    log.error('Clearing the previous Library source failed', error);
-  });
+  // Only where there is one: it writes the engine's files, and under
+  // Equalizer APO that came before the first look at them, which is what
+  // takes up a change made by hand while FluidEQ was closed.
+  if (session.audioEngine === 'fluid') {
+    await sourceAnalysis.release().catch((error) => {
+      log.error('Clearing the previous Library source failed', error);
+    });
+  }
 
   // Identity, set here rather than at module scope on purpose.
   //
@@ -1313,10 +1349,26 @@ const onAppReady = async () => {
   // which is how a FluidEQ ended from Task Manager stops shaping the audio.
   // See `engineOwnerPipe.ts`. Never rejects.
   await startEngineAnalysisPipe(getMainWindow);
+  startChannelLines(getMainWindow, outputChannels);
   // Not from a copy run beside the one in use: that one holds the pipe, and
   // with it gone the engine must not take this copy for it (`besideCopy.ts`).
-  if (!isBesideCopy()) {
-    await startEngineOwnerPipe();
+  if (!leavesEngineAlone()) {
+    await startEngineOwnerPipe(undefined, undefined, () => {
+      // The FluidEQ that had it emptied the engine's folder as it left, the
+      // microphones' racks, the second outputs and the song with the rest.
+      const takeOver = async () => {
+        await reflushCurrentState();
+        republishMicRacks();
+        await Promise.all([
+          secondOutputs.republish(),
+          songProgramme.reflush(),
+          sourceAnalysis.reflush(),
+        ]);
+      };
+      takeOver().catch((error: unknown) =>
+        log.error('Could not take the engine over', error),
+      );
+    });
   }
   if (process.platform === 'linux') {
     // Linux's engine is this app's child, started before the window as the

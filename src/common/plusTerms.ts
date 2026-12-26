@@ -291,6 +291,36 @@
  * listed among what leaves the computer, and the line on what never leaves
  * makes the exception for the names the member asks it to tune.
  */
+/*
+ * Revision 20, for 3.0 (Ivan, 2026-12-20: "así mismo como lo estamos
+ * haciendo para las escenas"): the looks a signed-in member wears are kept
+ * with the account for FluidEQ's maker, as a scene added is (premium 0179):
+ * a row among what the app sends, the looks worn among what goes with a
+ * deleted account, and the count of times each look was put on among the
+ * only counts. How long a look is worn is not kept, and the terms say so.
+ *
+ * Amended, not raised, before its first release (2026-12-21, for 3.1;
+ * premium 0194): 3.0 carries 19, so nobody has been shown 20 by a release. The Store counts, as anonymous daily totals,
+ * how often each look and scene is opened, previewed and gone to buy, and a
+ * purchase or a trial keeps, with the account, where in the app it was
+ * started. An app sends the counts only for an account shown this text
+ * (`STORE_COUNT_TERMS`), and where a sale started only in the request that
+ * agrees to it. "There is no tracking" is gone from the text, which names
+ * what is never recorded instead: what is played, searches, time in the app.
+ * From this revision every signed-in account is told, not only members.
+ */
+/*
+ * Revision 21, for 3.1 (Ivan, 2026-12-25: likes on themes and pieces, "todo
+ * va en la 3.1"; premium 0220, once 0216): a like on a look of the Store is kept with the
+ * account until it is taken back, and everybody signed in sees how many a look
+ * has: a row among what the app sends. Likes were already among what goes with
+ * a deleted account. A raise, because accounts have 20 on record from the
+ * builds before the release. No floor moves: a like asks nobody to agree again.
+ *
+ * What is kept on the computer names the looks and the Store's pictures of
+ * them as well, up to 1 GB: half for the looks and what they draw with
+ * (`lookPageStore.ts`), half for the pictures (`lookPreviewDiskCache.ts`).
+ */
 /** Internal acceptance revision used by checkout, publishing and saved agreements.
  * Do not reset it: pre-release revisions may already be recorded by the server.
  *
@@ -301,14 +331,14 @@
  * carries the text all the same, or its record names a text it has not
  * published.
  */
-export const PLUS_TERMS_VERSION = 19;
+export const PLUS_TERMS_VERSION = 21;
 
 /** Published editions. Pre-release acceptance revisions are not editions. */
 export const PLUS_TERMS_EDITION = 12;
 export const PLUS_TERMS_FIRST_PUBLIC_REVISION = 7;
 
 /** The day this version took effect, as a calendar date. */
-export const PLUS_TERMS_EFFECTIVE = '2026-12-18';
+export const PLUS_TERMS_EFFECTIVE = '2026-12-26';
 
 /**
  * Days Plus keeps working without the server confirming the subscription: a

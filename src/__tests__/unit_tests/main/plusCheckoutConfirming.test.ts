@@ -37,7 +37,9 @@ type TService = ReturnType<typeof createSubscriptionService>;
 
 const setup = async ({
   first,
+  trial,
 }: {
+  trial?: Parameters<typeof createSubscriptionService>[0]['trial'];
   /** Listens to the account before the service does. */
   first?: (app: IPlusApp, read: () => ISubscriptionState) => void;
 } = {}) => {
@@ -73,6 +75,7 @@ const setup = async ({
         : undefined,
     openExternal,
     logger,
+    trial,
   });
   made = service;
   const changed = jest.fn();
@@ -145,6 +148,38 @@ describe('a checkout paid and not yet confirmed', () => {
     await made.confirmed();
     expect(seen.length).toBeGreaterThan(0);
     expect(seen).toEqual(seen.map(() => undefined));
+  });
+
+  it('holds in the free week too, until the Plus is the one paid for', async () => {
+    let week: { endsAt: string } | undefined = {
+      endsAt: new Date(NOW + 2 * DAY).toISOString(),
+    };
+    let tell: () => void = () => undefined;
+    const { service, backend, app } = await setup({
+      trial: {
+        trialPlaying: () => (app.account.subscribed() ? week : undefined),
+        onChange: (listener) => {
+          tell = listener;
+          return () => undefined;
+        },
+      },
+    });
+    backend.state.row = liveRow(NOW + 2 * DAY);
+    await app.entitlement.checkNow();
+    await app.idle();
+    // Control: in the week, and a checkout opens.
+    expect(service.state()).toMatchObject({ subscribed: true, trial: week });
+    await expect(getPlus(service)).resolves.toBe('opened');
+
+    service.returned('subscribed');
+    expect(service.state().confirming).toBe(true);
+    await expect(getPlus(service)).resolves.toBe('confirming');
+    expect(backend.count(CHECKOUT)).toBe(1);
+
+    week = undefined;
+    tell();
+    expect(service.state().subscribed).toBe(true);
+    expect(service.state().confirming).toBeUndefined();
   });
 
   it('listens for the server’s word even when no checkout opened in this run', async () => {

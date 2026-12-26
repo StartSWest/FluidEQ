@@ -2,10 +2,6 @@
 import type en from '../en/controls';
 
 const controls: Record<keyof typeof en, string> = {
-  'controls.title': 'Commandes',
-  'controls.back': 'Retour',
-  'controls.knobs': 'Boutons rotatifs',
-  'controls.fromStore': 'De la Boutique',
   'controls.size': 'Taille',
   'controls.size.s': 'Petite',
   'controls.size.m': 'Moyenne',
@@ -14,11 +10,6 @@ const controls: Record<keyof typeof en, string> = {
   'controls.pane': 'Texture',
   'controls.pane.pack': 'La sienne',
   'controls.pane.app': 'Celle de l’app',
-  'controls.pane.none': 'Ce curseur n’apporte pas de texture.',
-  'controls.note':
-    'L’application et le lecteur compact gardent chacun leur choix.',
-  'controls.store': 'Plus de boutons et de curseurs dans la Boutique',
-  'controls.look.classic': 'Classique',
 };
 
 export default controls;

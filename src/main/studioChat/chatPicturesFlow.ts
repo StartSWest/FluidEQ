@@ -80,6 +80,8 @@ export const createReplyPictures = ({
 }: IReplyPicturesDeps) => {
   /** Higgsfield jobs whose picture is being fetched now, by job id. */
   const fetching = new Set<string>();
+  /** The chat each of them is for. */
+  const bringing = new Map<string, string>();
   /** What ends each running Claude Code's fetches. */
   const ends = new WeakMap<IChatSession, AbortController>();
 
@@ -105,10 +107,12 @@ export const createReplyPictures = ({
       return;
     }
     fetching.add(job);
+    bringing.set(job, projectId);
     fetchMade(url, signalOf(session))
       .catch(() => undefined)
       .then((made) => {
         fetching.delete(job);
+        bringing.delete(job);
         if (session.reply?.id === replyId) {
           // The card is first in order: a copy Claude saved or opened
           // before main's fetch finished gives the picture up to it.
@@ -201,6 +205,14 @@ export const createReplyPictures = ({
         picturesBefore(entriesOf(projectId), reply.id),
       );
     },
+
+    /**
+     * Whether a picture is still coming in to this chat. Its reply is over by
+     * then more often than not, and a chat let go of for being idle took the
+     * picture with it: made, paid for, and never seen.
+     */
+    isBringing: (projectId: string) =>
+      [...bringing.values()].includes(projectId),
 
     /** A reply closed: what its steps began with is let go. */
     forget: (reply: TReply) => {

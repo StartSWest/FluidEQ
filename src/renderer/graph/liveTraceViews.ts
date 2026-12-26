@@ -16,7 +16,11 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-import { analysisNeeds, type TAnalysisStyle } from 'common/graphAnalysis';
+import {
+  analysisNeeds,
+  type TAnalysisStyle,
+  type TLegendKey,
+} from 'common/graphAnalysis';
 import { printsLookTexture } from 'common/lookSettings';
 import {
   canGraphGlow,
@@ -66,6 +70,7 @@ import { type IAnalysisChannels } from './analysis/useAnalysisChannels';
 import { type IEngineLookInput } from './engineLooks/engineLookInput';
 import { writeLookTexture } from './engineLooks/lookTexture';
 import type { ITexturePose } from './textureMotion';
+import { FINE_FILL_DEPTH, fineColours, isFineAnalyzer } from './fineAnalyzer';
 import { type GraphLookTransition } from './graphLookTransition';
 
 // The live graph's looks that draw themselves and leave the frame: the
@@ -95,19 +100,7 @@ interface IDrawMeasuringFrameInput {
   motionDeltaMs: number;
   playingRef: RefObject<boolean>;
   channelLabelsRef: RefObject<readonly [string, string]>;
-  legendRef: RefObject<
-    Record<
-      | 'average'
-      | 'phase'
-      | 'width'
-      | 'live'
-      | 'peak'
-      | 'max'
-      | 'before'
-      | 'after',
-      string
-    >
-  >;
+  legendRef: RefObject<Record<TLegendKey, string>>;
   hasKeyRef: RefObject<boolean>;
   eased: IChartPointData[];
   data: readonly IChartPointData[];
@@ -185,6 +178,16 @@ export const drawMeasuringFrame = ({
         ? windowLoudnessRamps()
         : undefined))
     : undefined;
+  // The finer Analyzer's own walk along the frequencies, while neither the
+  // look nor Rainbow mode has colours for it.
+  const isFine = isFineAnalyzer(lookRef.current);
+  const walk =
+    isFine &&
+    own.length === 0 &&
+    lookRef.current.palette === 'auto' &&
+    !isEuphoric
+      ? fineColours()
+      : undefined;
   const viewPalette = ramps
     ? 'level'
     : windowViewPalette(
@@ -194,9 +197,13 @@ export const drawMeasuringFrame = ({
         lookRef.current.colours,
       );
   const viewColours =
-    ramps?.colours ?? lookPaintColours(viewPalette, lookRef.current.colours);
+    ramps?.colours ??
+    walk ??
+    lookPaintColours(viewPalette, lookRef.current.colours);
+  const windowDepth = walk ? FINE_FILL_DEPTH : FILL_DEPTH;
+  const fillDepth = own.length > 0 ? 0 : windowDepth;
   const mateColours =
-    lookRef.current.colours.length === 0
+    lookRef.current.colours.length === 0 && !walk
       ? windowMateColours(viewPalette)
       : undefined;
   /**
@@ -228,9 +235,9 @@ export const drawMeasuringFrame = ({
     tilt: getGraphAnalyserSlope(),
     colours: viewColours,
     // The window's colours are kept deeper in a body; a look's own are not.
-    fillDepth: own.length > 0 ? 0 : FILL_DEPTH,
+    fillDepth,
     mateColours: ramps ? ramps.mate : mateColours,
-    palette: viewPalette,
+    palette: walk ? 'rainbow' : viewPalette,
     edge: {
       colour: edgePaint,
       width: Math.max(1, tuning.strokeWidth),
@@ -253,7 +260,7 @@ export const drawMeasuringFrame = ({
     channels:
       chosen === 'midside'
         ? channels.readMidSide()
-        : (tuning.channels === 'split' && channels.read()) || undefined,
+        : (tuning.channels === 'split' && channels.read(isFine)) || undefined,
     scope: needs.scope ? channels.scope() : undefined,
     eqResponse: eqResponseRef.current,
     state: analysisRef.current,
@@ -271,12 +278,13 @@ export const drawMeasuringFrame = ({
       readAnalysisLookInput(input, chosen, read.readings, { width, height });
       moved = step(read.readings, request.state, input) || read.moving;
       if (!isHanding) {
-        read.readings.forEach((reading) => {
+        read.readings.forEach((reading, copy) => {
           lettered =
             paintAnalysisOverlay(
               chosen,
               { ...reading, context },
               request.state,
+              copy,
             ) || lettered;
         });
       }

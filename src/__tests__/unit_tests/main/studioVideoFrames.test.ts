@@ -9,6 +9,7 @@
  * tool reads, asks for and writes, with the page stood in for.
  */
 
+import { EventEmitter } from 'events';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
@@ -166,16 +167,10 @@ describe('an ask of the window', () => {
   type TAsk = { id: number; what: string };
   const page = () => {
     const sent: unknown[] = [];
-    const gone: Array<() => void> = [];
-    return {
-      sent,
-      gone,
-      webContents: {
-        send: (_channel: string, ask: unknown) => sent.push(ask),
-        once: (_event: string, listener: () => void) => gone.push(listener),
-        removeListener: () => undefined,
-      },
-    };
+    const webContents = Object.assign(new EventEmitter(), {
+      send: (_channel: string, ask: unknown) => sent.push(ask),
+    });
+    return { sent, webContents };
   };
 
   it('answers what the page read, and only for the ask it was sent', async () => {
@@ -218,7 +213,36 @@ describe('an ask of the window', () => {
       signalOf: () => new AbortController().signal,
       read: () => 'x',
     }).ask('p', { what: 'b' });
-    shown.gone[shown.gone.length - 1]();
+    shown.webContents.emit('destroyed');
     await expect(second).resolves.toBe('no-window');
+  });
+
+  it('answers no-window when the page crashed or was loaded again', async () => {
+    const shown = page();
+    const asks = createWindowAsks<TAsk, string>({
+      channel: 'c',
+      pageOf: () => shown.webContents as never,
+      signalOf: () => new AbortController().signal,
+      read: () => 'x',
+    });
+    const crashed = asks.ask('p', { what: 'a' });
+    shown.webContents.emit('render-process-gone');
+    await expect(crashed).resolves.toBe('no-window');
+
+    const reloaded = asks.ask('p', { what: 'b' });
+    // Neither of these takes the page away: a frame in it, a step inside it.
+    shown.webContents.emit('did-start-navigation', {}, 'x', false, false);
+    shown.webContents.emit('did-start-navigation', {}, 'x', true, true);
+    shown.webContents.emit('did-start-navigation', {}, 'x', false, true);
+    await expect(reloaded).resolves.toBe('no-window');
+
+    // CONTROL: those two alone leave it waiting, and it is answered.
+    const kept = asks.ask('p', { what: 'c' });
+    shown.webContents.emit('did-start-navigation', {}, 'x', false, false);
+    shown.webContents.emit('did-start-navigation', {}, 'x', true, true);
+    asks.answer(3, 'drawn');
+    await expect(kept).resolves.toBe('x');
+    // And nothing is left listening on the page.
+    expect(shown.webContents.eventNames()).toEqual([]);
   });
 });

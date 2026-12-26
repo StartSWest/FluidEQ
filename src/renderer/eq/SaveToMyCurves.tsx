@@ -6,6 +6,8 @@ import { CURVE_LIST_MAX } from 'common/myCurves';
 import { useFluidEqContext } from '../utils/FluidEqContext';
 import { useTranslation } from '../utils/I18nContext';
 import MenuIcon from '../icons/MenuIcon';
+import { DeviceHand } from '../device/deviceStage';
+import DeviceSaid from '../dsp/headset/DeviceSaid';
 import {
   addMyCurve,
   isMyCurvesFull,
@@ -50,37 +52,52 @@ export default function SaveToMyCurves({
   if (kept) {
     const said = t('myCurves.inList', { name: kept.name });
     return (
-      <span className="my-curve-kept" role="status" title={said}>
-        <MenuIcon name="check" />
-        <span className="my-curve-save__label">{said}</span>
-      </span>
+      <>
+        {/* The sentence is longer than a device's key in every language. */}
+        <DeviceSaid
+          id="pick.second"
+          control={{
+            text: { text: `✓ ${t('myCurves.tab.mine')}`, off: true },
+          }}
+        />
+        <span className="my-curve-kept" role="status" title={said}>
+          <MenuIcon name="check" />
+          <span className="my-curve-save__label">{said}</span>
+        </span>
+      </>
     );
   }
 
   const isFull = isMyCurvesFull(curves);
+  const isOff = isDisabled || !curve || !isLoaded || isSaving || isFull;
   return (
-    <button
-      type="button"
-      className="button small subtle"
-      disabled={isDisabled || !curve || !isLoaded || isSaving || isFull}
-      aria-label={t('myCurves.save')}
-      title={
-        isFull
-          ? t('myCurves.full', { count: CURVE_LIST_MAX })
-          : t('myCurves.save')
-      }
-      onClick={() => {
-        if (!curve) {
-          return;
-        }
-        setSaving(true);
-        addMyCurve(curve)
-          .catch((error) => setGlobalError(error as ErrorDescription))
-          .finally(() => setSaving(false));
-      }}
+    <DeviceHand
+      id="pick.second"
+      control={{ text: { text: t('myCurves.save'), off: isOff } }}
     >
-      <MenuIcon name="save" />
-      <span className="my-curve-save__label">{t('myCurves.save')}</span>
-    </button>
+      <button
+        type="button"
+        className="button small subtle"
+        disabled={isOff}
+        aria-label={t('myCurves.save')}
+        title={
+          isFull
+            ? t('myCurves.full', { count: CURVE_LIST_MAX })
+            : t('myCurves.save')
+        }
+        onClick={() => {
+          if (!curve) {
+            return;
+          }
+          setSaving(true);
+          addMyCurve(curve)
+            .catch((error) => setGlobalError(error as ErrorDescription))
+            .finally(() => setSaving(false));
+        }}
+      >
+        <MenuIcon name="save" />
+        <span className="my-curve-save__label">{t('myCurves.save')}</span>
+      </button>
+    </DeviceHand>
   );
 }

@@ -44,6 +44,14 @@ export const CAREFUL_SETTINGS = {
   },
 };
 
+/**
+ * Whether a path is written as the disk reads it. Claude Code reads `~` as
+ * the home folder and drops the space round a path, and the check below reads
+ * neither: such a path is the member's to answer.
+ */
+const isPlainPath = (raw: unknown) =>
+  typeof raw === 'string' && raw.trim() === raw && !raw.startsWith('~');
+
 const FILE_TOOLS = ['Read', 'Edit', 'Write', 'MultiEdit'];
 
 /**
@@ -72,10 +80,14 @@ export const needsNoCard = (
     return true;
   }
   if (FILE_TOOLS.includes(tool)) {
-    return insideFolder(folder, input.file_path) !== undefined;
+    return (
+      isPlainPath(input.file_path) &&
+      insideFolder(folder, input.file_path) !== undefined
+    );
   }
   if (tool === 'Glob' || tool === 'Grep') {
     return (
+      (input.path === undefined || isPlainPath(input.path)) &&
       insideFolder(folder, input.path === undefined ? '.' : input.path) !==
         undefined &&
       relativePattern(tool === 'Glob' ? input.pattern : input.glob)

@@ -31,7 +31,6 @@ const useOutputRate = (
       const request = asked;
       const editorId =
         target === 'editor' ? readOutputEditor().editor?.device.id : undefined;
-      setRate(undefined);
       // Called inside the chain, so a bridge that throws rather than rejects
       // costs the rate and not the page it sits on: the effect that threw
       // would have taken the whole equaliser down with it.
@@ -53,19 +52,25 @@ const useOutputRate = (
           ),
         );
     };
-    read();
+    const readAnother = () => {
+      // Another output's rate is never left beside its replacement.
+      setRate(undefined);
+      read();
+    };
+    readAnother();
     // A change of output is announced (`DeviceProfiles`). A format changed in
     // Sound settings is not, and it is changed away from this window, so the
-    // list is read again whenever the window is come back to.
-    window.addEventListener('fluideq-output-changed', read);
+    // list is read again whenever the window is come back to: the same
+    // output, whose rate stays on screen until the list has answered.
+    window.addEventListener('fluideq-output-changed', readAnother);
     if (target === 'editor') {
-      window.addEventListener('fluideq-editor-changed', read);
+      window.addEventListener('fluideq-editor-changed', readAnother);
     }
     window.addEventListener('focus', read);
     return () => {
       isLive = false;
-      window.removeEventListener('fluideq-output-changed', read);
-      window.removeEventListener('fluideq-editor-changed', read);
+      window.removeEventListener('fluideq-output-changed', readAnother);
+      window.removeEventListener('fluideq-editor-changed', readAnother);
       window.removeEventListener('focus', read);
     };
   }, [target]);

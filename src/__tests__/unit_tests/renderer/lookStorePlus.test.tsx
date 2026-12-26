@@ -35,6 +35,8 @@ jest.mock('../../../renderer/utils/I18nContext', () => ({
       vars ? `${key}:${Object.values(vars).join('|')}` : key,
   }),
 }));
+// One list for good: the drawn styles are read again when it is another.
+const mockNoPacks: never[] = [];
 jest.mock('../../../renderer/store/lookStoreState', () => ({
   useLookStore: () => ({
     known: true,
@@ -47,6 +49,7 @@ jest.mock('../../../renderer/store/lookStoreState', () => ({
   // What the Store's other parts ask of it as they load.
   watchLookStore: () => () => undefined,
   ownedLookPack: () => undefined,
+  ownedLookPacks: () => mockNoPacks,
   refreshLookStore: () => Promise.resolve(),
   clearLookPageRequest: () => undefined,
   useRequestedLook: () => undefined,
@@ -133,6 +136,16 @@ describe('what a look says beside its price', () => {
       /lookStore\.buy\.keep$/,
     );
     expect(termsOf(look({ owned: true, plusFrom: NOW - DAY }), true)).toBe(
+      'lookStore.owned',
+    );
+  });
+
+  // Fluid Admin may make any theme on sale the default: worn by somebody who
+  // never bought it, it said its price, or "yours while you have Plus".
+  it('the default theme: that it is, never a price to pay for what they wear', () => {
+    const standing = look({ isDefault: true });
+    expect(termsOf(standing, false)).toBe('lookStore.default.chip');
+    expect(termsOf({ ...standing, owned: true }, false)).toBe(
       'lookStore.owned',
     );
   });

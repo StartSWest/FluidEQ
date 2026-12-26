@@ -63,7 +63,7 @@ export const useBandReading = (
   useEffect(
     () =>
       bus.subscribe((frame) => {
-        const live = frame.bands[index];
+        const live = frame.said[index];
         if (frame.labels && live) {
           writer.current(live);
         }
@@ -87,7 +87,7 @@ const DspDynamicsReadout = ({ index, bus }: IProps) => {
   const { t } = useTranslation();
   const root = useRef<HTMLSpanElement>(null);
   const figure = useRef<HTMLSpanElement>(null);
-  const first = bus.last()?.bands[index];
+  const first = bus.last()?.said[index];
 
   useBandReading(bus, index, (live) => {
     root.current?.setAttribute('data-state', live.state);

@@ -9,6 +9,7 @@ it under the terms of the GNU General Public License version 3 or later.
 import { useSyncExternalStore } from 'react';
 import { readStored, removeStored, writeStored } from './graphStorage';
 import { WINDOW_INK_ATTRIBUTE } from './themeInk';
+import { tellOnceWritten, writeThenTell } from './windowWrites';
 import { setLightWindow } from './windowSide';
 import { scopedWindowToken } from './windowInkScope';
 import {
@@ -180,7 +181,8 @@ if (isLightShade(current)) {
   setLightWindow(true);
 }
 
-const notify = () => listeners.forEach((listener) => listener());
+const tellAll = () => listeners.forEach((listener) => listener());
+const notify = () => tellOnceWritten(tellAll);
 
 export const getThemeShade = (): number => current;
 
@@ -239,6 +241,18 @@ export const setThemeShadeInBothWindows = (next: number) => {
   wear(shade);
 };
 
+/** Each window's own Brightness as chosen, for whoever keeps both. */
+export const themeShadesChosen = (): Record<TThemeScope, number> => ({
+  ...chosen,
+});
+
+/** Puts each window's own back, held to the side a worn theme keeps to. */
+export const restoreThemeShades = (kept: Record<TThemeScope, number>) => {
+  choose('app', shadeOnSide(kept.app, side));
+  choose('player', shadeOnSide(kept.player, side));
+  wear(chosen[scope]);
+};
+
 export const getThemeShadeSide = (): TShadeSide => side;
 
 /**
@@ -252,6 +266,36 @@ export const stepThemeShadeWith = (next: (update: () => void) => void) => {
 };
 
 /**
+ * What goes on with the side, held for the step to it while that step is on
+ * its way (`setThemeShadeSide`). One list for every step on its way: each
+ * wears the choice as it is when it runs, so the first to run brings the
+ * window onto the side the last one asked for, and puts all of it on.
+ */
+let withStep: (() => void)[] | undefined;
+
+const withSide = (put: () => void) => {
+  if (withStep) {
+    withStep.push(put);
+  } else {
+    put();
+  }
+};
+
+const stepToSide = (move: (update: () => void) => void) => {
+  const waiting = withStep ?? [];
+  withStep = waiting;
+  move(() => {
+    if (withStep === waiting) {
+      withStep = undefined;
+    }
+    writeThenTell(() => {
+      wear(chosen[scope]);
+      waiting.splice(0).forEach((put) => put());
+    });
+  });
+};
+
+/**
  * Keeps the window on `next` side of the slider from now on, in both windows
  * as a theme dresses both (`wornLooks.ts`): no Brightness off it can be set,
  * by the slider or by anything else. A choice standing off it moves to the
@@ -259,31 +303,61 @@ export const stepThemeShadeWith = (next: (update: () => void) => void) => {
  * cross-fade where it can (`stepThemeShadeWith`). The step reads the
  * choice when it runs, so a Brightness set between the two is the one worn.
  * `both` lifts the limit and moves nothing.
+ *
+ * `alongside` is what changes with the side - a worn theme's own grounds -
+ * and goes on in the step that brings the Brightness onto it, or at once when
+ * no step is on its way (Washi, 2026-12-19: its paper-white panes went on at
+ * once while the step to its light side waited for the cross-fade, and for
+ * that whole fade - for good on a capture whose clock stood still - every
+ * rail's words stood in the dark window's near-white ink on them). A side
+ * asked for again while its step is still on its way waits for that step
+ * too: the side is already kept, the Brightness is not yet on it.
+ *
+ * `isStep` makes a step of it on the same side as well, for a theme put on by
+ * hand: its materials went on at once and its colours faded in after them.
  */
 export const setThemeShadeSide = (
   next: TShadeSide,
-  move: (update: () => void) => void = stepShade,
+  {
+    move = stepShade,
+    alongside,
+    isStep = false,
+  }: {
+    move?: (update: () => void) => void;
+    alongside?: () => void;
+    isStep?: boolean;
+  } = {},
 ) => {
-  if (next === side) {
-    return;
+  const isNewSide = next !== side;
+  if (isNewSide) {
+    side = next;
+    if (next === 'both') {
+      removeStored(SIDE_KEY);
+    } else {
+      writeStored(SIDE_KEY, next);
+    }
+    (['app', 'player'] as const).forEach((inScope) => {
+      const kept = shadeOnSide(chosen[inScope], side);
+      if (kept !== chosen[inScope]) {
+        choose(inScope, kept);
+      }
+    });
+    if (chosen[scope] !== current) {
+      stepToSide(move);
+    }
   }
-  side = next;
-  if (next === 'both') {
-    removeStored(SIDE_KEY);
-  } else {
-    writeStored(SIDE_KEY, next);
+  if (isStep && !withStep) {
+    stepToSide(move);
   }
-  (['app', 'player'] as const).forEach((inScope) => {
-    const kept = shadeOnSide(chosen[inScope], side);
-    if (kept !== chosen[inScope]) {
-      choose(inScope, kept);
+  writeThenTell(() => {
+    if (alongside) {
+      withSide(alongside);
+    }
+    if (isNewSide) {
+      // The slider shows the side it keeps to, moved or not.
+      notify();
     }
   });
-  if (chosen[scope] !== current) {
-    move(() => wear(chosen[scope]));
-  }
-  // The slider shows the side it keeps to, moved or not.
-  notify();
 };
 
 /** One of the two named places on the slider: the tour's "try" buttons. */
@@ -305,37 +379,44 @@ export const useThemeShadeSide = (): TShadeSide =>
 export const useTheme = (): TTheme =>
   useSyncExternalStore(subscribeTheme, getTheme, () => 'black');
 
-export type TSurfaceName =
-  | '--surface-base'
-  | '--surface-panel'
-  | '--surface-block'
-  | '--surface-well'
-  | '--track-well'
-  | '--accent'
-  | '--accent-light'
-  | '--accent-dark'
-  | '--accent-darker'
-  | '--active'
-  | '--dsp-base-curve'
-  | '--dsp-contrast'
-  | '--dsp-output'
-  | '--dsp-applied'
-  | '--dsp-sky'
-  | '--dsp-field'
-  | '--dsp-spectrum'
-  | '--text-primary'
-  | '--text-muted'
-  | '--text-faint'
-  | '--edge-tint'
-  | '--ink'
-  | '--ink-caution'
-  | '--meter-well'
-  | '--meter-well-pulse'
-  | '--meter-unlit'
+/** Every token a drawing may ask `readSurface` for. */
+export const SURFACE_NAMES = [
+  '--surface-base',
+  '--surface-panel',
+  '--surface-block',
+  '--surface-well',
+  '--track-well',
+  '--accent',
+  '--accent-light',
+  '--accent-dark',
+  '--accent-darker',
+  '--active',
+  '--dsp-base-curve',
+  '--dsp-contrast',
+  '--dsp-counter',
+  '--dsp-aside',
+  '--dsp-output',
+  '--dsp-applied',
+  '--dsp-sky',
+  '--dsp-field',
+  '--dsp-spectrum',
+  '--dsp-line-end',
+  '--text-primary',
+  '--text-muted',
+  '--text-faint',
+  '--edge-tint',
+  '--ink',
+  '--ink-caution',
+  '--meter-well',
+  '--meter-well-pulse',
+  '--meter-unlit',
   // Not a colour: the share of the accent's light a control's edge is drawn
   // at (`themeInk.ts`), for the Media page's site, which has to be handed
   // the edge as a plain colour.
-  | '--field-edge-share';
+  '--field-edge-share',
+] as const;
+
+export type TSurfaceName = (typeof SURFACE_NAMES)[number];
 
 /**
  * Changes to the stylesheets themselves: one added or removed, or one
@@ -432,10 +513,16 @@ export const subscribeRoot = (listener: () => void) => {
         'style',
         'class',
         SHADE_ATTRIBUTE,
+        WINDOW_INK_ATTRIBUTE,
         'data-scene-tint',
         // A Store slider worn, and whether its pane is kept (`sliderPane.ts`).
         'data-slider-cap',
         'data-slider-pane',
+        // A DSP skin worn, and the side its plate and its glass are
+        // (`stageSides.ts`): a graph on one is drawn in that side's inks.
+        'data-rack-skin',
+        'data-rack-plate-side',
+        'data-rack-screen-side',
       ],
     });
   }

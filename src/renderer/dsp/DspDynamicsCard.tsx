@@ -9,6 +9,7 @@ import {
   engineRunsDynamics,
   engineReportsDynamics,
 } from '../../common/engineHealth';
+import DeviceNotice from '../device/DeviceNotice';
 import { requestEngineUpdate } from '../utils/engineUpdateRequest';
 import { useTranslation } from '../utils/I18nContext';
 import { useKnownAudioEngineStatus } from '../utils/useAudioEngineStatus';
@@ -63,24 +64,26 @@ const DspDynamicsCard = ({
       }
     >
       {!isHeard || needsLiveUpdate ? (
-        <div className="dsp-footsteps-engine">
-          <p>
-            {t(
-              needsLiveUpdate
-                ? 'dsp.dynamics.engineLiveOld'
-                : 'dsp.dynamics.engineOld',
-            )}
-          </p>
-          {status?.fluidUpdateReady === true ? (
-            <button
-              type="button"
-              className="button small"
-              onClick={requestEngineUpdate}
-            >
-              {t('engineUpdate.action')}
-            </button>
-          ) : null}
-        </div>
+        <DeviceNotice>
+          <div className="dsp-footsteps-engine">
+            <p>
+              {t(
+                needsLiveUpdate
+                  ? 'dsp.dynamics.engineLiveOld'
+                  : 'dsp.dynamics.engineOld',
+              )}
+            </p>
+            {status?.fluidUpdateReady === true ? (
+              <button
+                type="button"
+                className="button small"
+                onClick={requestEngineUpdate}
+              >
+                {t('engineUpdate.action')}
+              </button>
+            ) : null}
+          </div>
+        </DeviceNotice>
       ) : null}
 
       <DspDynamicsControls

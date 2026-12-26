@@ -110,3 +110,25 @@ and an open invitation to help; what it lacked was anything watching the tree.
 The cache is off deliberately. A warm cache answers "does this build for
 someone who already built it", which is not the question. If the job fails, fix
 the tree — do not fix the job by making it easier.
+
+- **A build has no default theme unless `assets/looks/` holds it.** The looks
+  that come with the app (`src/main/plus/bundledLooks.ts`) are git-ignored,
+  so a fresh checkout has none, and every new platform starts from one. The
+  app then opens in the plain look and says nothing: Linux's 3.0 and then the
+  Mac's were both about to be built that way (Ivan, 2026-12-20: "get it so it
+  ships with the app I had to do same in linux"). Keep these:
+  - **The file is the one pinned there**, by name, pack id and the SHA-256 of
+    its exact bytes; anything else is refused when the app reads it. Never
+    change or loosen a pin to make a file pass: a new version of a look is a
+    new hash on main, for every platform at once.
+  - **Where it comes from.** The checkout the Windows installer is built
+    from has it. On a computer where a signed-in member wears the look, the
+    app's own kept copy is the same file byte for byte (`look-store.json`,
+    the pack's `text`; measured on Blued Steel, version 7): read it through
+    the app's own safe storage, under the development app's name, and write
+    it only when its hash is the pinned one.
+  - **`extraResources` carries `./assets/**` on every platform**, so the file
+    in place is all a package needs. The development window asks for these
+    looks once, so it shows one placed while it runs only after a restart.
+  - **A release script checks every pin before it builds**, as the Mac's
+    does: present, and the pinned bytes, or nothing is built.

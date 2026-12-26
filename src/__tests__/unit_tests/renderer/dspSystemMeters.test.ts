@@ -1,6 +1,9 @@
 import { act, renderHook } from '@testing-library/react';
 import useSystemMeters from '../../../renderer/dsp/useSystemMeters';
-import { getAudioDevices } from '../../../renderer/utils/equalizerApi';
+import {
+  getAudioDevices,
+  lastReadAudioDevices,
+} from '../../../renderer/utils/equalizerApi';
 import { createNativeMeters } from '../../../renderer/dsp/nativeMeters';
 
 jest.mock('../../../renderer/utils/equalizerApi', () => {
@@ -9,6 +12,7 @@ jest.mock('../../../renderer/utils/equalizerApi', () => {
     getAudioDevices,
     // Open-time readers take the kept list; here it is the same answer.
     readKnownAudioDevices: () => getAudioDevices(),
+    lastReadAudioDevices: jest.fn(),
   };
 });
 jest.mock('../../../renderer/dsp/nativeMeters', () => ({
@@ -18,6 +22,17 @@ jest.mock('../../../renderer/dsp/store', () => ({
   setDspSampleRate: jest.fn(),
 }));
 jest.mock('../../../renderer/utils/logger', () => ({ reportError: jest.fn() }));
+
+/** The window minimised or shown again, as the page is told. */
+const setHidden = async (hidden: boolean) => {
+  Object.defineProperty(document, 'hidden', {
+    configurable: true,
+    get: () => hidden,
+  });
+  await act(async () => {
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+};
 
 describe('external DSP display lifecycle', () => {
   const read = jest.fn();
@@ -105,6 +120,71 @@ describe('external DSP display lifecycle', () => {
     expect(accept).not.toHaveBeenCalled();
     expect(paint).toBeUndefined();
     view.unmount();
+  });
+
+  describe('the window come back to', () => {
+    type TOutputs = Awaited<ReturnType<typeof getAudioDevices>>;
+    const output = (guid: string) => [{ guid, isDefault: true }] as TOutputs;
+    let answer: ((list: TOutputs) => void) | undefined;
+    const comeBack = async (lastRead: TOutputs | undefined) => {
+      const view = renderHook(() => useSystemMeters(true));
+      await act(async () => {});
+      await tick();
+      await setHidden(true);
+      expect(read).toHaveBeenLastCalledWith(null);
+      expect(paint).toBeUndefined();
+      jest.mocked(lastReadAudioDevices).mockReturnValue(lastRead);
+      // Listing the outputs is a PowerShell run: not answered yet.
+      jest.mocked(getAudioDevices).mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            answer = resolve;
+          }),
+      );
+      read.mockClear();
+      await setHidden(false);
+      return view;
+    };
+    afterEach(async () => {
+      Reflect.deleteProperty(document, 'hidden');
+      jest.mocked(lastReadAudioDevices).mockReset();
+    });
+
+    it('reads the same output on its first frame, before the outputs are listed', async () => {
+      const view = await comeBack(output('current-output'));
+      const frame = { sequence: 9 };
+      read.mockResolvedValueOnce({ sampleRate: 48000, frame });
+      await tick();
+      expect(read).toHaveBeenLastCalledWith('current-output');
+      expect(accept).toHaveBeenCalledWith(frame);
+      // The list agrees: the reading goes on as it was.
+      read.mockClear();
+      await act(async () => answer?.(output('current-output')));
+      expect(read).not.toHaveBeenCalled();
+      await tick();
+      expect(read).toHaveBeenLastCalledWith('current-output');
+      view.unmount();
+    });
+
+    it('moves to the output the list names, if it is another', async () => {
+      const view = await comeBack(output('current-output'));
+      await tick();
+      expect(read).toHaveBeenLastCalledWith('current-output');
+      await act(async () => answer?.(output('new-output')));
+      expect(read).toHaveBeenLastCalledWith(null);
+      await tick();
+      expect(read).toHaveBeenLastCalledWith('new-output');
+      view.unmount();
+    });
+
+    it('waits for the list where none was ever read', async () => {
+      const view = await comeBack(undefined);
+      expect(paint).toBeUndefined();
+      await act(async () => answer?.(output('current-output')));
+      await tick();
+      expect(read).toHaveBeenLastCalledWith('current-output');
+      view.unmount();
+    });
   });
 
   it('ignores a late output lookup after the DSP display is disabled', async () => {

@@ -125,6 +125,11 @@ enum ChannelEnum {
   EXPORT_CURVE_FOLDER = 'exportCurveFolder',
   GET_MY_CURVES = 'getMyCurves',
   SET_MY_CURVES = 'setMyCurves',
+  // Recorded rooms a listener brought (`main/ipc/ownRooms.ts`).
+  GET_OWN_ROOMS = 'getOwnRooms',
+  PICK_OWN_ROOM = 'pickOwnRoom',
+  KEEP_OWN_ROOM = 'keepOwnRoom',
+  REMOVE_OWN_ROOM = 'removeOwnRoom',
   // The listener's own presets, a curve and a rack each, kept whole in
   // `user-presets.json` (`main/ipc/userPresets.ts`).
   GET_USER_PRESETS = 'getUserPresets',

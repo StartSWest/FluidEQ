@@ -76,12 +76,24 @@ export const dspWorkletConfig = (
       webpackPaths.srcRendererPath,
       'remoteAudio/senderSpectrum.worker.ts',
     ),
+    // Reads the live sound for the window's drawings, off the page
+    // (`graph/listening/capturedFrames.ts`).
+    'sound-listener': path.join(
+      webpackPaths.srcRendererPath,
+      'graph/listening/soundListener.worker.ts',
+    ),
     // Reads the picture behind the graph's scale labels back from the GPU,
     // which would otherwise hold the window while it waits
     // (`graph/graphLabelInk.ts`).
     'label-ink': path.join(
       webpackPaths.srcRendererPath,
       'graph/graphLabelInk.worker.ts',
+    ),
+    // Paints the device a theme brings for a page, off the page
+    // (`device/devicePlayer.worker.ts`).
+    'device-player': path.join(
+      webpackPaths.srcRendererPath,
+      'device/devicePlayer.worker.ts',
     ),
     'dsp-worklet': path.join(
       webpackPaths.srcRendererPath,

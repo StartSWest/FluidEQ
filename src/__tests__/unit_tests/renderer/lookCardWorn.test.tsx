@@ -45,12 +45,14 @@ const card = (listing: ILookListing) => {
 };
 
 describe('the card of the look worn now', () => {
-  it('says "Worn now" in place of its terms, and wears the ring', () => {
+  // The chip stood on the line of the terms, in their place, and the foot was
+  // left empty (Ivan, 2026-12-26: "fix this mess").
+  it('says "Worn now" where its key stood, under its terms, and wears the ring', () => {
     worn.theme = 'jade';
     const jade = card(look('jade', 'theme', true));
     expect(jade).toHaveClass('look-card--worn');
     expect(screen.getByText('Worn now')).toBeInTheDocument();
-    expect(screen.queryByText('Yours for good')).toBeNull();
+    expect(screen.getByText('Yours for good')).toBeInTheDocument();
   });
 
   it('marks a worn DSP skin the same way', () => {

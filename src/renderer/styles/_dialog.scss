@@ -6,6 +6,8 @@ This program is free software: you can redistribute it and/or modify
 it under the terms of the GNU General Public License version 3 or later.
 */
 
+@use 'sass:math';
+@use 'sass:meta';
 @use 'color' as *;
 @use 'glass' as *;
 @use 'motion' as *;
@@ -122,13 +124,33 @@ $seam: 1px solid color-mix(in srgb, $edge-tint 8%, transparent);
   box-shadow: var(--float-bevel, #{$glass-bevel});
 }
 
+// A DIALOG IS AS LARGE AS ITS WORDS ARE (Ivan, 2026-12-20, on a Mac's own
+// screen: "add more width to right pane ... make sure all those type of
+// modals are also wider on mac small screens"). A size is said in the pixels
+// of the screen the app was laid out on and kept in rem. On a screen the app
+// is drawn smaller for (`screenScale.ts`) the page gives the rem back what
+// the zoom takes, so words keep their size; a dialog sized in pixels did not,
+// and stood 15% narrower around the same words. The frame's rail is in rem
+// already, so the whole of that loss came out of the body: Buy a look's 640
+// left its packs 272 across where they have 320, cut off at the right with a
+// scrollbar under them. A screen with room has a rem of 16px and is drawn
+// exactly as before; anything not a plain pixel length (a `vh`, a `calc`)
+// is passed as it is. The small frame and the notices say their widths
+// through this too (`DialogFrame.scss`, `_engineNoticeLayer.scss`).
+@function in-type($length) {
+  @if meta.type-of($length) == 'number' and math.unit($length) == 'px' {
+    @return math.div($length, 16px) * 1rem;
+  }
+  @return $length;
+}
+
 @mixin surface($width, $height) {
   @include surface-motion($dialog-arrival);
   @include surface-look;
   position: relative;
   display: grid;
-  width: min($width, 100%);
-  max-height: min($height, calc(100vh - #{$edge} * 2));
+  width: min(in-type($width), 100%);
+  max-height: min(in-type($height), calc(100vh - #{$edge} * 2));
   overflow: hidden;
 }
 
@@ -136,8 +158,8 @@ $seam: 1px solid color-mix(in srgb, $edge-tint 8%, transparent);
 // own the grid, the material and the arrival, and a dialog built on them says
 // only its width and the tallest it may grow.
 @mixin size($width, $height: 860px) {
-  width: min($width, 100%);
-  max-height: min($height, calc(100vh - #{$edge} * 2));
+  width: min(in-type($width), 100%);
+  max-height: min(in-type($height), calc(100vh - #{$edge} * 2));
 }
 
 // A modern inner group: enough separation to scan, not another floating modal

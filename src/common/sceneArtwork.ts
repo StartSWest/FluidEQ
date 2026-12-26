@@ -10,6 +10,13 @@ export interface ISceneArtwork {
 // Bound decoded area as well as edges: a 4096 x 2048 RGBA atlas uses 32 MiB
 // before mipmaps; a 4096-square compressed image must not bypass that budget.
 export const MAX_SCENE_ARTWORK_BYTES = 6 * 1024 * 1024;
+/**
+ * What a picture may weigh in a scene made elsewhere: FluidWallpapers' may
+ * be 32 MiB, kept as a part of its own (`sceneParts.ts`). Only the file is
+ * larger: its pixels, which are what the graphics card holds, keep the
+ * bounds below. What FluidEQ's own Studio writes stays inside the 6 above.
+ */
+const MAX_READ_ARTWORK_BYTES = 32 * 1024 * 1024;
 export const MAX_SCENE_ARTWORK_EDGE = 4096;
 export const MAX_SCENE_ARTWORK_PIXELS = 4096 * 2048;
 
@@ -112,7 +119,7 @@ export const normalizeSceneArtwork = (raw: unknown): ISceneArtwork | null => {
   if (
     value.mime !== 'image/webp' ||
     typeof value.data !== 'string' ||
-    value.data.length > Math.ceil(MAX_SCENE_ARTWORK_BYTES / 3) * 4 ||
+    value.data.length > Math.ceil(MAX_READ_ARTWORK_BYTES / 3) * 4 ||
     !isBase64(value.data)
   ) {
     return null;
@@ -123,7 +130,7 @@ export const normalizeSceneArtwork = (raw: unknown): ISceneArtwork | null => {
   } catch {
     return null;
   }
-  if (bytes.length > MAX_SCENE_ARTWORK_BYTES) {
+  if (bytes.length > MAX_READ_ARTWORK_BYTES) {
     return null;
   }
   const size = readWebpSize((at) => bytes.charCodeAt(at), bytes.length);

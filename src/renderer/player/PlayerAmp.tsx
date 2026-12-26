@@ -4,13 +4,7 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  type CSSProperties,
-} from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { isMemberLookId } from 'common/memberScenes';
 import {
   memberVersionWouldNotBuild,
@@ -23,12 +17,13 @@ import { useSelectedSceneLookId } from '../utils/graphStyle';
 import { useTranslation } from '../utils/I18nContext';
 import FoldStrip from './FoldStrip';
 import FoldTrace from './FoldTrace';
-import { playerFrost, usePlayerBlur } from './playerBlur';
+import { usePlayerBlur } from './playerBlur';
 import PlayerDock from './PlayerDock';
 import PlayerFoot from './PlayerFoot';
 import PlayerHeightGrip from './PlayerHeightGrip';
 import PlayerHero from './PlayerHero';
 import PlayerQueue from './PlayerQueue';
+import PlayerSheet from './PlayerSheet';
 import PlayerSound from './PlayerSound';
 import PlayerStage from './PlayerStage';
 import PlayerTitleStrip, { type TPlayerPage } from './PlayerTitleStrip';
@@ -135,6 +130,8 @@ const PlayerAmp = ({
   }, [lookId]);
   usePlayerHeightFloor(rootRef, isFolded, sound.face);
   const drop = useMusicDrop();
+  // What the worn theme's drawing has drawn in the place of the player's own.
+  const [taken, setTaken] = useState<readonly string[]>([]);
   // THE BACKDROP: the window colours that put the visualizer behind the
   // whole window. The scene is still framed in the top part, as in every
   // mode, and the rest of the window is more of the same scene, header and
@@ -157,7 +154,10 @@ const PlayerAmp = ({
     lookId: isBackdrop ? drawn?.lookId : undefined,
     isFolded,
   });
-  const frost = playerFrost(usePlayerBlur());
+  // The panes' frost, drawn by the scene under them; at Transparency 0 they
+  // are solid and there is nothing to frost.
+  const blur = usePlayerBlur();
+  const frostPx = isBackdrop && !isSolid ? blur : 0;
 
   // Focus inside the player, so the keys typed there are the player's: a
   // press on something that takes no focus of its own lands on the player.
@@ -173,8 +173,8 @@ const PlayerAmp = ({
       }${isBackdrop ? ' is-backdrop' : ''}${
         isBackdrop && isSolid ? ' is-solid' : ''
       }${isShelfOpen ? '' : ' is-shelf-folded'}`}
-      style={{ '--player-frost': frost } as CSSProperties}
       data-words-ground={ground?.words === 'dark' ? 'dark' : undefined}
+      data-drawn={taken.length > 0 ? taken.join(' ') : undefined}
       tabIndex={-1}
       role="region"
       aria-label={t('player.aria')}
@@ -182,6 +182,8 @@ const PlayerAmp = ({
       onDragLeave={drop.onDragLeave}
       onDrop={drop.onDrop}
     >
+      {/* Behind everything: the theme's own window, made small. */}
+      {!isBackdrop && <PlayerSheet isFolded={isFolded} onDrawn={setTaken} />}
       {isFolded ? (
         <>
           <PlayerStage
@@ -189,6 +191,7 @@ const PlayerAmp = ({
             onTrouble={onTrouble}
             onVersionFailed={onVersionFailed}
             onPicture={onPicture}
+            frostPx={frostPx}
           />
           {/* A standard look behind the line, as a scene is behind it; none
               while a scene is on its way, as the top panel draws none, and
@@ -207,6 +210,7 @@ const PlayerAmp = ({
               onVersionFailed={onVersionFailed}
               panel={topPanel}
               onPicture={onPicture}
+              frostPx={frostPx}
             />
           )}
           <PlayerTitleStrip onFold={fold} onOpenPage={onOpenPage} />

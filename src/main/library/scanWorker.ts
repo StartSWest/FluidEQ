@@ -132,6 +132,7 @@ onHostMessage((message: IScanWorkerRequest) => {
         found: result.found,
         karaokeSkipped: result.karaokeSkipped,
         wasCancelled: result.wasCancelled,
+        unread: result.unread,
       }),
     )
     .catch((error: unknown) => {

@@ -119,8 +119,7 @@ split across `src/main/ipc/` (one file per surface: `dspHost`, `filters`,
   deliberately not written anywhere in prose; read the arrays.
 - **Karaoke and Karaoke Maker.** `src/common/karaoke/` (LRC, UltraStar,
   syllables, chords, pitch, audio-clock driven `clock.ts`, maker export and
-  persistence), `src/main/karaoke*.ts`, `src/renderer/karaoke/`. Design records
-  in `docs/superpowers/`.
+  persistence), `src/main/karaoke*.ts`, `src/renderer/karaoke/`.
 - **Online Media.** `src/main/video*.ts`, `src/common/video*.ts`,
   `src/renderer/video/`; separate cookie partition and hardening.
 - **Second output and mirroring.** `src/main/outputMirrorBridge.ts`,

@@ -20,6 +20,8 @@ import type { TranslationKey } from '../../common/i18n';
 import DspRailRow from '../dsp/DspRailRow';
 import DspSectionIcon from '../dsp/DspSectionIcon';
 import type { TDspSection } from '../dsp/sections';
+import { pieceOfStage, pressForDevice } from '../device/aheadDevices';
+import { approachDevice } from '../device/wornDevices';
 import { useTranslation } from '../utils/I18nContext';
 import Switch from '../widgets/Switch';
 import { toDb } from './MicLiveBar';
@@ -74,6 +76,16 @@ export const MIC_STAGES: readonly {
   { id: 'reverb', labelKey: 'mic.stage.reverb', group: 'finish' },
   { id: 'maximizer', labelKey: 'mic.stage.limiter', group: 'finish' },
 ];
+
+/** The stages the Mic has a card of its own for, by the piece that draws it. */
+const OWN_PIECES: Partial<Record<TMicStage, string>> = {
+  lowCut: 'mic-low-cut',
+  denoise: 'mic-cleaner',
+  gate: 'mic-gate',
+  level: 'mic-level',
+  reverb: 'mic-reverb',
+};
+const pieceOf = (stage: TMicStage) => OWN_PIECES[stage] ?? pieceOfStage(stage);
 
 /** Whether a stage is doing anything to the voice right now. */
 /** The stages whose delay the engine reports (`latency.parts`). */
@@ -401,55 +413,64 @@ const MicStageRail = ({
           <span className="dsp-rail-group-label">{t(group.labelKey)}</span>
           {MIC_STAGES.filter((stage) => stage.group === group.id).map(
             ({ id, labelKey }) => {
-        const on = settings.enabled && micStageOn(settings, id);
-        const switched = micStageOn(settings, id);
-        return (
-          <DspRailRow
-            key={id}
-            name={t(labelKey)}
-            isActive={id === active}
-            isOff={!on}
-            power={{
-              id: `mic-rail-${id}`,
-              isOn: switched,
-              isDisabled: !settings.enabled,
-              onToggle: () => onToggle(id),
-            }}
-          >
-            <button
-              type="button"
-              className={`dsp-rail-tab${id === active ? ' is-active' : ''}${
-                on ? ' is-on' : ''
-              }`}
-              aria-current={id === active ? 'true' : undefined}
-              title={t(labelKey)}
-              onClick={() => onSelect(id)}
-            >
-              <StageIcon stage={id} />
-              {/* On the glyph's corner in every state of the rail, so the
+              const on = settings.enabled && micStageOn(settings, id);
+              const switched = micStageOn(settings, id);
+              return (
+                <DspRailRow
+                  key={id}
+                  name={t(labelKey)}
+                  isActive={id === active}
+                  isOff={!on}
+                  power={{
+                    id: `mic-rail-${id}`,
+                    isOn: switched,
+                    isDisabled: !settings.enabled,
+                    onToggle: () => onToggle(id),
+                  }}
+                >
+                  <button
+                    type="button"
+                    className={`dsp-rail-tab${id === active ? ' is-active' : ''}${
+                      on ? ' is-on' : ''
+                    }`}
+                    aria-current={id === active ? 'true' : undefined}
+                    title={t(labelKey)}
+                    onPointerEnter={() => approachDevice('rack', pieceOf(id))}
+                    onPointerDown={() => {
+                      if (id !== active) {
+                        pressForDevice('mic', pieceOf(id));
+                      }
+                    }}
+                    onClick={() => onSelect(id)}
+                  >
+                    <StageIcon stage={id} />
+                    {/* On the glyph's corner in every state of the rail, so the
                   folded column still says which stages are on, and folding
                   moves nothing (`Mic.scss`). */}
-              <span className="dsp-rail-lamp mic-rail__lamp" aria-hidden="true" />
-              <span className="dsp-rail-name studio-rail__word">
-                {t(labelKey)}
-              </span>
-              <span
-                className="mic-rail__meter studio-rail__word"
-                aria-hidden="true"
-                ref={(element) => {
-                  meters.current[id] = element;
-                }}
-              >
-                {Array.from({ length: METER_BARS }, (_, index) => (
-                  <span key={index} className="mic-rail__bar" />
-                ))}
-              </span>
-              <span className="mic-rail__delay studio-rail__word">
-                {delayText(id, on)}
-              </span>
-            </button>
-          </DspRailRow>
-        );
+                    <span
+                      className="dsp-rail-lamp mic-rail__lamp"
+                      aria-hidden="true"
+                    />
+                    <span className="dsp-rail-name studio-rail__word">
+                      {t(labelKey)}
+                    </span>
+                    <span
+                      className="mic-rail__meter studio-rail__word"
+                      aria-hidden="true"
+                      ref={(element) => {
+                        meters.current[id] = element;
+                      }}
+                    >
+                      {Array.from({ length: METER_BARS }, (_, index) => (
+                        <span key={index} className="mic-rail__bar" />
+                      ))}
+                    </span>
+                    <span className="mic-rail__delay studio-rail__word">
+                      {delayText(id, on)}
+                    </span>
+                  </button>
+                </DspRailRow>
+              );
             },
           )}
         </div>

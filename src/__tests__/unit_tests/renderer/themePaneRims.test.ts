@@ -213,24 +213,24 @@ describe('the window’s own keys under a worn theme', () => {
 });
 
 describe('a theme that names its own "on"', () => {
-  it('lights its keys and its switches in the fill of its open tab', () => {
+  it('lights its keys and its switches in the fill of its open tab, where that is a colour', () => {
     const values = (property: string) =>
       controls
         .map((rule) => rule.declarations.get(property))
         .filter((value): value is string => value !== undefined);
-    const own = 'var(--frame-tabs-fill, var(--accent))';
+    const own = 'var(--frame-lit-fill, var(--accent))';
     expect(values('--dress-lit-face').some((v) => v.endsWith(own))).toBe(true);
     expect(values('--dress-on-face').some((v) => v.endsWith(own))).toBe(true);
     expect(
       values('--dress-switch-on-face').some((v) =>
         v.startsWith(
-          'linear-gradient(var(--frame-tabs-fill, transparent), var(--frame-tabs-fill, transparent))',
+          'linear-gradient(var(--frame-lit-fill, transparent), var(--frame-lit-fill, transparent))',
         ),
       ),
     ).toBe(true);
     // Control: a key's "on" is its plate, never the tab's fill.
     expect(
-      values('--dress-on-face').some((v) => !v.includes('--frame-tabs-fill')),
+      values('--dress-on-face').some((v) => !v.includes('--frame-lit-fill')),
     ).toBe(true);
   });
 });
@@ -249,12 +249,15 @@ describe("the rack page's head on a theme's plate", () => {
       sel.endsWith('> .graph-wrapper > .graph-plot'),
     );
     expect(first(screen, 'border')).toBe('solid var(--stage-rule)');
-    // As tall as the EQ page's head: its row's air given up.
+    // As tall as the EQ page's head, its 4px of air inside that height: with
+    // none the picker stood on the card's top edge once the row broke (Ivan,
+    // 2026-12-23: "why dsp select is no top gap").
     const line = where(plate, (sel) =>
       sel.endsWith(' .dsp-studio .dsp-header-line'),
     );
     expect(first(line, 'min-height')).toBe('46px');
-    expect(first(line, 'padding-block')).toBe('0');
+    expect(first(line, 'padding-block')).toBe('4px');
+    expect(first(line, 'box-sizing')).toBe('border-box');
     // The stage list draws no rule down its side, and the card takes the
     // panes' corner.
     const rail = where(plate, (sel) => sel.endsWith(' .studio-rail'));

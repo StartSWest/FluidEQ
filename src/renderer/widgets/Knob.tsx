@@ -8,7 +8,8 @@ the Free Software Foundation, either version 3 of the License, or
 (at your option) any later version.
 */
 
-import useDialGesture from './dialGesture';
+import useDialGesture, { type TTrackRun } from './dialGesture';
+import type { IDialSweep } from './dialSweep';
 import KnobView from './KnobView';
 
 interface IKnobProps {
@@ -54,6 +55,18 @@ interface IKnobProps {
    * Given this, the gesture calls it instead of writing `defaultValue`.
    */
   onReset?: () => void;
+  /**
+   * How its range lies along what it is turned on, where a theme's device
+   * drew a scale of its own (`device/deviceStage.tsx`).
+   */
+  sweep?: IDialSweep;
+  /**
+   * A slide of a theme's device, and the way it runs from its low end: the
+   * same control, worked along the slot the device drew.
+   */
+  run?: TTrackRun;
+  /** Its track is a wheel's, rolled from wherever it is taken. */
+  isRolled?: boolean;
   handleChange: (newValue: number) => Promise<void>;
 }
 
@@ -74,6 +87,9 @@ const Knob = ({
   defaultValue,
   centre,
   onReset,
+  sweep,
+  run,
+  isRolled,
   handleChange,
 }: IKnobProps) => {
   const view = useDialGesture({
@@ -88,10 +104,20 @@ const Knob = ({
     defaultValue,
     centre,
     onReset,
+    along: run,
+    drawnSweep: sweep,
+    isRolled,
     handleChange,
   });
 
-  return <KnobView view={view} unit={unit} isDisabled={isDisabled} />;
+  return (
+    <KnobView
+      view={view}
+      unit={unit}
+      isDisabled={isDisabled}
+      isSlide={run !== undefined}
+    />
+  );
 };
 
 export default Knob;

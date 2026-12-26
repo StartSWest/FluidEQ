@@ -5,6 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import {
+  BAR_LIGHTER,
   BAR_MARK_ALPHA,
   BAR_TICKS,
   BAR_TICK_ALPHA,
@@ -200,7 +201,10 @@ vec4 loudnessCopy(vec4 picture, vec2 p, vec2 uv, int copy) {
     float level = clamp(row == 0 ? uLook[8].x : uLook[8].y, 0.0, 1.0);
     float fill = lookFill(lookBox(q, lo, lo + vec2(max(barHeight, barWidth * level), barHeight), barHeight * 0.5));
     vec3 ink = anRamp(row == 1, clamp((q.x - barLeft) / max(1.0, barWidth), 0.0, 1.0));
-    picture = lookOver(picture, lookPaint(ink, anFillOpacity() * presence * fill));
+    // Solid as far as it is heard, lighter as far as it reaches.
+    float heard = barLeft + barWidth * clamp(row == 0 ? uLook[9].x : uLook[9].y, 0.0, 1.0);
+    float solid = clamp(0.5 + (heard - q.x) / lookPixel(), 0.0, 1.0);
+    picture = lookOver(picture, lookPaint(ink, anFillOpacity() * presence * fill * mix(${f(BAR_LIGHTER)}, 1.0, solid)));
     float mark = row == 0 ? uLook[8].z : uLook[8].w;
     if (mark > 0.004) {
       float at = barLeft + barWidth * clamp(mark, 0.0, 1.0);
@@ -331,6 +335,7 @@ const loudnessLook: IEngineAnalysisLook = {
       state.crest[0],
       state.crest[1],
     );
+    setLookVector(input, 9, state.meterRms[0], state.meterRms[1], 0, 0);
     return moving;
   },
 };

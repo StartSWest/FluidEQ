@@ -8,6 +8,7 @@ import type { TranslationKey } from 'common/i18n/en';
 import type { TLookPackKind } from '../../common/lookPack';
 import { lookPackName } from '../../common/lookPack';
 import { lookInPlus, type ILookListing } from '../../common/lookStore';
+import SaleFrom from '../plus/saleFrom';
 import { useTranslation } from '../utils/I18nContext';
 import LookCardFace from './LookCardFace';
 import { LOOK_WHAT } from './LookParts';
@@ -95,13 +96,17 @@ export default function LooksPlusBand({
       className="themes-band themes-band--shelf"
       aria-labelledby={titleId}
     >
-      <LookPlusWords
-        titleId={titleId}
-        eyebrow={t('lookStore.plusBand.eyebrow', { kind: t(SHELF_NAME[kind]) })}
-        title={t(TITLE[kind])}
-        body={body}
-        note={t('lookStore.plusBand.credits')}
-      />
+      <SaleFrom place="store-shelf">
+        <LookPlusWords
+          titleId={titleId}
+          eyebrow={t('lookStore.plusBand.eyebrow', {
+            kind: t(SHELF_NAME[kind]),
+          })}
+          title={t(TITLE[kind])}
+          body={body}
+          note={t('lookStore.plusBand.credits')}
+        />
+      </SaleFrom>
       <div className={`plus-fan plus-fan--${fanned.length}`}>
         {fanned.map((look) => (
           <button

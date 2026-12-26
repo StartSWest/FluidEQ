@@ -69,6 +69,8 @@ const studio = {
   'studio.project.groupOfficial': 'Scènes FluidEQ à explorer',
   'studio.project.groupMember': 'Scènes de membres à explorer',
   'studio.project.groupPinned': 'Épinglés',
+  'studio.project.wallpapers':
+    'Ces projets sont ceux de FluidWallpapers. Ouvrez-les dans son propre Studio.',
   'studio.project.groupRecent': 'Récents',
   'studio.pin.add': 'Épingler en haut',
   'studio.pin.remove': 'Désépingler',
@@ -114,6 +116,8 @@ const studio = {
     'Un dossier nommé {name} existe déjà à côté. Choisissez un autre nom.',
   'studio.rename.failed':
     'Le dossier n’a pas pu être renommé. Fermez ce qui utilise ses fichiers, puis réessayez.',
+  'studio.rename.working':
+    'Son assistant travaille encore dans ce dossier. Laissez-le finir ou appuyez sur Arrêter, puis renommez-le.',
 
   'studio.new.title': 'Nouveau projet',
   'studio.new.lead':
@@ -339,6 +343,9 @@ const studio = {
   'studio.publish.gridChatWorking': 'Le chat travaille…',
   'studio.publish.gridRequest':
     'La publication est bloquée : cette scène de graphique est hors de la grille de l’EQ ou de son échelle en dB. {problem} ({where}) Lance check_grid, corrige ce qu’il signale, et relance check_grid jusqu’à ce qu’il passe.',
+  'studio.publish.noReceipt':
+    'Le serveur n’a pas confirmé avoir reçu la scène : elle ne compte donc pas comme envoyée. Réessayez dans un instant.',
+  'studio.publish.failedSaid': '{sentence} Le serveur a répondu : {said}',
   'studio.publish.failed': 'La scène n’a pas pu être publiée. Réessayez.',
   'studio.publish.officialCopy':
     'Cette scène est pour l’essentiel une scène de FluidEQ. Inspirez-vous-en, mais faites-en votre propre scène avant de la publier.',
@@ -552,9 +559,15 @@ const studio = {
     'La version {version} n’a pas été approuvée. La galerie garde la version {live}.',
   'studio.line.firstRejected':
     'La version {version} n’a pas été approuvée, elle n’est donc pas dans la galerie.',
+  'studio.line.sending': 'Envoi de la version {version} pour vérification…',
+  'studio.line.failed':
+    'La version {version} n’est pas arrivée dans la galerie. {reason}',
+  'studio.line.serverSaid': 'Le serveur a répondu : {said}',
+  'studio.line.tryAgain': 'Réessayer',
   'studio.line.unknown': 'Impossible de consulter la galerie pour le moment.',
   'studio.line.inspect': 'Version {version} de cette scène.',
   'studio.line.seeWhy': 'Voir pourquoi',
+  'studio.line.seeSuggestion': 'Voir la suggestion',
   'studio.line.inLooks': 'Dans mes styles',
   'studio.line.looksOlder': 'Mes styles ont une copie plus ancienne',
 

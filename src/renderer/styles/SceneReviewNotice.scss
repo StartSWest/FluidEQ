@@ -76,6 +76,26 @@ SPDX-License-Identifier: GPL-3.0-or-later
   line-height: 1.5;
 }
 
+// What the quote under it is, with an approval: the reviewer's suggestion,
+// named in the accent's ink with a bulb, never in the refusal's pill.
+.scene-review-notice__suggestion {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 6px;
+  max-width: 100%;
+  color: $secondary-light;
+  font-size: $text-small;
+  font-weight: $weight-semibold;
+  line-height: 1.4;
+
+  .menu-icon {
+    flex: 0 0 auto;
+    width: 14px;
+    height: 14px;
+  }
+}
+
 // The admin's own line to the maker, said as a quote because it is one: in
 // the quote's own face, never a box or a ruled bar beside the sentences it
 // sits among.

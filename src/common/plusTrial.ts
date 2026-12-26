@@ -29,7 +29,16 @@
  * - **A gentle reminder** (`trialView().reminder`) once, in the last two days.
  * - **A respectful end** (`trialView().ended`): once, with Plus and the
  *   one-tap "what kept you from Plus?".
+ * - **After it, only news** (`trialView().news`, `plusNews.ts`): one card in
+ *   the corner when looks joined Plus since they last had word of it, a
+ *   fortnight apart at the least, and none ever again once they say so.
  */
+
+import {
+  plusNewsSince,
+  type INewsMail,
+  type IPlusNewsMemory,
+} from './plusNews';
 
 /** What `library_trial_offer` says of the account. */
 export type TTrialOfferState =
@@ -110,7 +119,8 @@ export const HOUR_MS = 60 * 60 * 1000;
 export const DAY_MS = 24 * HOUR_MS;
 
 /** The reminder shows in the trial's last two days (its days 6 and 7). */
-export const REMINDER_BEFORE_MS = 2 * DAY_MS;
+export const REMINDER_DAYS = 2;
+export const REMINDER_BEFORE_MS = REMINDER_DAYS * DAY_MS;
 /** "Your trial ended" is shown for this long after the end, if not put away. */
 export const ENDED_SHOWN_FOR_MS = 14 * DAY_MS;
 
@@ -124,7 +134,7 @@ export const trialDaysLeft = (endsAt: string, now: number): number => {
 };
 
 /** What this computer remembers of the account's trial (`trialRecord.ts`). */
-export interface ITrialMemory {
+export interface ITrialMemory extends IPlusNewsMemory {
   /** The trial (its end, ISO) whose reminder was put away. */
   reminderDismissed?: string;
   /** The trial (its end, ISO) whose "ended" was put away. */
@@ -139,6 +149,14 @@ export interface ITrialMemory {
 }
 
 export const emptyTrialMemory = (): ITrialMemory => ({});
+
+/**
+ * Why there is no free week for the account: its own `ended`, or it is
+ * refused one because this person had the week or Plus before (`had`: a member
+ * who left, the week taken under another account). The server gives the
+ * second no dates, so nothing is said of when.
+ */
+export type TTrialSpent = 'ended' | 'had';
 
 /** What the window is told of the trial. */
 export interface ITrialState {
@@ -163,6 +181,21 @@ export interface ITrialState {
    * `answered`: the one-tap "what kept you from Plus?" was answered here.
    */
   ended?: { endsAt: string; answered: boolean };
+  /**
+   * The account has had its free week and has no Plus now, however long ago
+   * and whether or not its ending was put away: what an offer of Plus says.
+   * `ended` is the notice, and stops; without this, an account whose week
+   * ended a month ago read as one that never had it (Ivan, 2026-12-21: "it
+   * should say that your trial ended").
+   */
+  spent?: TTrialSpent;
+  /**
+   * A reminder of Plus may be shown, of what joined it after `since` (ISO):
+   * the window has the looks, and shows one only when some did.
+   */
+  news?: { since: string };
+  /** The reminders' switch and the account's word on their emails. */
+  mail?: INewsMail;
 }
 
 export interface ITrialFacts {
@@ -175,6 +208,8 @@ export interface ITrialFacts {
   /** The account's Plus is the trial. */
   memberIsTrial: boolean;
   memory: ITrialMemory;
+  /** The server's word on the reminders, once it has said it. */
+  mail?: INewsMail;
   now: number;
 }
 
@@ -199,7 +234,11 @@ export const trialView = (facts: ITrialFacts): ITrialState => {
     signedIn: facts.signedIn,
     offerable: trialOfferable(facts),
     days,
+    ...(facts.signedIn && facts.mail ? { mail: facts.mail } : {}),
   };
+  if (facts.signedIn && offer?.state === 'ineligible' && !facts.member) {
+    return { ...base, spent: 'had' };
+  }
   if (!facts.signedIn || !offer?.endsAt) {
     return base;
   }
@@ -217,20 +256,27 @@ export const trialView = (facts: ITrialFacts): ITrialState => {
       },
     };
   }
-  // Over: said once, unless the account has Plus now (it subscribed, which
-  // is not an ending), it was put away, or it is long past.
+  // Over, unless the account has Plus now: it subscribed, which is not an
+  // ending.
   if (
-    (offer.state === 'ended' || (offer.state === 'active' && end <= now)) &&
-    !facts.member &&
-    memory.endedDismissed !== endsAt &&
-    now - end < ENDED_SHOWN_FOR_MS
+    facts.member ||
+    !(offer.state === 'ended' || (offer.state === 'active' && end <= now))
   ) {
+    return base;
+  }
+  // The notice is said once: not when put away, nor long past.
+  if (memory.endedDismissed !== endsAt && now - end < ENDED_SHOWN_FOR_MS) {
     return {
       ...base,
+      spent: 'ended',
       ended: { endsAt, answered: memory.exitAnswered === endsAt },
     };
   }
-  return base;
+  // Only while the server says the reminders are on: one switch for them all.
+  const since = facts.mail?.enabled
+    ? plusNewsSince(endsAt, memory, now)
+    : undefined;
+  return { ...base, spent: 'ended', ...(since ? { news: { since } } : {}) };
 };
 
 /**
@@ -269,11 +315,16 @@ export type TTrialStartResult =
   | 'signed-out'
   | 'failed';
 
-/** What the window may put away: the reminder, or the end. */
-export type TTrialDismissal = 'reminder' | 'ended';
+/**
+ * What the window may put away: the reminder of the week's last days, its
+ * end, a card of what is new in Plus (once it has been on screen), or every
+ * such card for good.
+ */
+const TRIAL_DISMISSALS = ['reminder', 'ended', 'news', 'news-off'] as const;
+export type TTrialDismissal = (typeof TRIAL_DISMISSALS)[number];
 
 export const isTrialDismissal = (value: unknown): value is TTrialDismissal =>
-  value === 'reminder' || value === 'ended';
+  (TRIAL_DISMISSALS as readonly unknown[]).includes(value);
 
 /** The trial's channels between main and the main window (`main/ipc/plusTrial.ts`). */
 export const PLUS_TRIAL_CHANNELS = {
@@ -281,5 +332,6 @@ export const PLUS_TRIAL_CHANNELS = {
   start: 'plus-trial-start',
   dismiss: 'plus-trial-dismiss',
   reportExit: 'plus-trial-report-exit',
+  newsMail: 'plus-trial-news-mail',
   changed: 'plus-trial-changed',
 } as const;

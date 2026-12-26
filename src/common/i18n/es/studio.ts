@@ -68,6 +68,8 @@ const studio = {
   'studio.project.groupOfficial': 'Escenas de FluidEQ para ver por dentro',
   'studio.project.groupMember': 'Escenas de miembros para ver por dentro',
   'studio.project.groupPinned': 'Fijados',
+  'studio.project.wallpapers':
+    'Esos proyectos son de FluidWallpapers. Ábrelos en su propio Studio.',
   'studio.project.groupRecent': 'Recientes',
   'studio.pin.add': 'Fijar arriba',
   'studio.pin.remove': 'Dejar de fijar',
@@ -113,6 +115,8 @@ const studio = {
     'Ya hay una carpeta llamada {name} a su lado. Elige otro nombre.',
   'studio.rename.failed':
     'No se pudo renombrar la carpeta. Cierra lo que esté usando sus archivos y vuelve a intentarlo.',
+  'studio.rename.working':
+    'Su asistente sigue trabajando en esta carpeta. Espera a que termine o pulsa Detener y luego cámbiale el nombre.',
 
   'studio.new.title': 'Proyecto nuevo',
   'studio.new.lead':
@@ -334,6 +338,9 @@ const studio = {
   'studio.publish.gridChatWorking': 'El chat está trabajando…',
   'studio.publish.gridRequest':
     'La publicación está detenida: esta escena de gráfica está fuera de la cuadrícula del EQ o de su escala en dB. {problem} ({where}) Ejecuta check_grid, arregla lo que indique, y vuelve a ejecutar check_grid hasta que pase.',
+  'studio.publish.noReceipt':
+    'El servidor no confirmó que recibió la escena, así que no cuenta como enviada. Inténtalo de nuevo en un momento.',
+  'studio.publish.failedSaid': '{sentence} El servidor respondió: {said}',
   'studio.publish.failed':
     'No se pudo publicar la escena. Vuelve a intentarlo.',
   'studio.publish.officialCopy':
@@ -550,9 +557,14 @@ const studio = {
     'La versión {version} no se aprobó. La galería sigue teniendo la versión {live}.',
   'studio.line.firstRejected':
     'La versión {version} no se aprobó, así que no está en la galería.',
+  'studio.line.sending': 'Enviando la versión {version} a revisión…',
+  'studio.line.failed': 'La versión {version} no llegó a la galería. {reason}',
+  'studio.line.serverSaid': 'El servidor respondió: {said}',
+  'studio.line.tryAgain': 'Reintentar',
   'studio.line.unknown': 'Ahora mismo no se puede consultar la galería.',
   'studio.line.inspect': 'Versión {version} de esta escena.',
   'studio.line.seeWhy': 'Ver por qué',
+  'studio.line.seeSuggestion': 'Ver la sugerencia',
   'studio.line.inLooks': 'En mis estilos',
   'studio.line.looksOlder': 'Mis estilos tienen una copia anterior',
 

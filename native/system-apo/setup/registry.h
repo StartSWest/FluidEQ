@@ -38,6 +38,13 @@ bool is_valid_endpoint_guid(std::wstring_view guid);
 /** Whether the audio stack knows an output or a microphone with this guid. */
 bool endpoint_key_exists(const std::wstring& guid);
 
+/**
+ * Whether Windows has no such output or microphone any more. Not the other
+ * side of `endpoint_key_exists`: a key that cannot be opened is neither, and
+ * what is recorded for it must not be thrown away as if it were gone.
+ */
+bool endpoint_is_gone(const std::wstring& guid);
+
 /** Whether this guid is a microphone (a capture endpoint), not an output. */
 bool endpoint_is_capture(const std::wstring& guid);
 
@@ -61,12 +68,11 @@ bool read_fx_values(const std::wstring& guid, FxValues& out,
                     std::wstring& error);
 
 /**
- * Writes back only what `after` changed, and only the composite and mode
- * lists.
+ * Writes back only what `after` changed.
  *
- * Pids 1, 2, 5, 6 and 7 are never written, whatever the plan says. They are
- * the vendor's own registration in the two older shapes, and this program has
- * no business editing them — the guarantee lives here rather than in the
+ * A vendor's own registration in pids 1, 2, 5, 6 and 7, the two older shapes,
+ * is never rewritten, whatever the plan says: `value_guard.h` has the few
+ * changes that may be made there, and it is asked here rather than in the
  * planner so that no future rule can quietly break it.
  *
  * `own_record` is the record of an output's own effects somebody switched
@@ -74,10 +80,14 @@ bool read_fx_values(const std::wstring& guid, FxValues& out,
  * vendor's value may be removed while the record holds exactly that value,
  * and written back into an absent one exactly as the record has it. Without
  * it, as everywhere else, neither.
+ *
+ * `first_found` is what the output had before this engine or before
+ * Equalizer APO was switched off, for the commands that put it back.
  */
 bool write_fx_values(const std::wstring& guid, const FxValues& before,
                      const FxValues& after, std::wstring& error,
-                     const FxValues* own_record = nullptr);
+                     const FxValues* own_record = nullptr,
+                     const FxValues* first_found = nullptr);
 
 }  // namespace fluideq_engine::setup
 

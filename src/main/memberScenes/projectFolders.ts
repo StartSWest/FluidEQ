@@ -1,3 +1,4 @@
+import { randomBytes } from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import { MAX_MEMBER_NAME_LENGTH } from '../../common/memberScenes';
@@ -56,20 +57,32 @@ export const folderNameFor = (name: string): string | undefined => {
 
 /**
  * A pack id for a scene called `name`: lowercase letters, digits and dashes,
- * starting with a letter. A name with none of those (one written in Japanese,
- * say) still gets a working id.
+ * starting with a letter. A name an id cannot say whole (one written in
+ * Japanese, one that starts with a number) gets a few letters of its own at
+ * the end: two such names came out the same, and the second scene was taken
+ * for a new version of the first by everybody who had it.
  */
 export const sceneIdFor = (name: string): string => {
-  const slug = name
+  const plain = name
     .normalize('NFD')
     // The combining marks an accented letter decomposes into.
     .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
+    .toLowerCase();
+  const slug = plain
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^[^a-z]+/, '')
     .slice(0, 48)
     .replace(/-+$/, '');
-  return slug.length >= 2 ? slug : 'my-scene';
+  const isWhole =
+    slug.length >= 2 &&
+    // An emoji or a sign is part of the name and no id can hold it.
+    !/\p{S}/u.test(plain) &&
+    slug.replaceAll('-', '') === plain.replace(/[^\p{L}\p{N}]/gu, '');
+  if (isWhole) {
+    return slug;
+  }
+  const own = randomBytes(4).toString('hex');
+  return `${slug.length >= 2 ? slug.slice(0, 39).replace(/-+$/, '') : 'scene'}-${own}`;
 };
 
 /** Whether `folder` holds a scene: a plain `pack.json` of its own. */

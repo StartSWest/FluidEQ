@@ -49,6 +49,9 @@ const look = {
   'look.channels': 'Channels',
   'look.channels.joined': 'Joined',
   'look.channels.split': 'Left & right',
+  'look.fineDetail': 'Fine detail',
+  'look.fineDetailHint':
+    'Every note and overtone on its own, with the loudest ones named.',
   'look.edit': 'Edit look',
   'look.close': 'Close the look designer',
   'look.closeHint': 'Close without saving (Esc)',
@@ -117,7 +120,8 @@ const look = {
   'look.finish.satin': 'Satin',
   'look.finish.sheen': 'Sheen',
   'look.pulse': 'Beat pulse',
-  'look.pulseHint': 'How much the figure flares in its own colours on each beat.',
+  'look.pulseHint':
+    'How much the figure flares in its own colours on each beat.',
   'look.particles': 'Particles',
   'look.particles.none': 'None',
   'look.particles.sparks': 'Sparks',

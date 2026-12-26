@@ -104,4 +104,45 @@ onWindows('the FluidEQ Engine owner pipe', () => {
       await first.close();
     }
   });
+
+  /**
+   * Two people signed in to one computer, each with FluidEQ open. The first
+   * to close it used to leave the engine seeing neither.
+   */
+  it('takes the pipe over when the FluidEQ that held it ends', async () => {
+    const holders: net.Socket[] = [];
+    const first = net.createServer((socket) => {
+      holders.push(socket);
+      // Nothing it holds open may keep the test waiting.
+      socket.on('error', () => undefined);
+    });
+    await new Promise<void>((resolve) => {
+      first.listen(name, resolve);
+    });
+    const held = new Promise<void>((resolve) => {
+      first.once('connection', () => resolve());
+    });
+    const taken = new Promise<void>((resolve) => {
+      startEngineOwnerPipe(name, dir, resolve)
+        .then((second) => {
+          pipe = second;
+          return second;
+        })
+        .catch(() => undefined);
+    });
+    let pipe: { close: () => Promise<void> } | undefined;
+    await held;
+
+    // Its process ends: the server and every connection it held go.
+    first.close();
+    holders.forEach((socket) => socket.destroy());
+    await taken;
+
+    const engine = await connect(name);
+    expect(engine.readyState).toBe('open');
+    await closed(engine);
+    await flushPendingWrites();
+    expect(fs.existsSync(path.join(dir, ENGINE_OWNER_MARKER))).toBe(true);
+    await pipe?.close();
+  });
 });

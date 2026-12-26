@@ -20,18 +20,22 @@ import type {
   ILiveAudioFrame,
   ILiveFrameStoreWriter,
 } from '../audio/liveFrameStore';
-import { announceOutputSignal, createSignalEdge } from '../audio/outputSignal';
+import {
+  announceOutputSignal,
+  createSignalEdge,
+  outputHearing,
+} from '../audio/outputSignal';
 import {
   createAxisCells,
-  IAxisCell,
+  type IAxisCell,
   readAbsoluteLevels,
-} from '../utils/autoBalanceCapture';
+} from '../utils/axisCells';
 import { IChartPointData } from './ChartController';
 import type { ICaptureNodes } from './liveCaptureGraph';
 import {
-  connectLiveFrameReader,
-  type ILiveFrameReader,
-} from './liveFrameReader';
+  captureFrames,
+  type ICapturedFrames,
+} from './listening/capturedFrames';
 import {
   CLIP_HOLD_MS,
   FFT_SIZE,
@@ -74,8 +78,8 @@ export interface ICapturePumpDeps {
   deviceChangedUnheardRef: IBox<boolean>;
   pointsRef: IBox<IChartPointData[]>;
   isClippingRef: IBox<boolean>;
-  /** Where the drawing's reader is put, and read from on every block. */
-  frameReaderRef: IBox<ILiveFrameReader | undefined>;
+  /** Where the drawings' frames are put, and read from on every block. */
+  frameReaderRef: IBox<ICapturedFrames | undefined>;
   /** Where each block's frame goes, once per block (`liveFrameStore.ts`). */
   publish: ILiveFrameStoreWriter['publish'];
 }
@@ -115,7 +119,7 @@ const createCapturePump = ({
     current: undefined,
   };
   const isSignalEdge = createSignalEdge();
-  frameReaderRef.current = connectLiveFrameReader(context, source, {
+  frameReaderRef.current = captureFrames(context, source, {
     channelAnalysers: meterAnalysers,
     axis,
     cells,
@@ -175,6 +179,7 @@ const createCapturePump = ({
     // this stream — it hears the source (`rawSource.ts`) — so a hidden
     // window has nothing here to keep running.
     if (isHiddenRef.current || isPausedRef.current) {
+      outputHearing.set(undefined);
       return;
     }
     // Everything this block changes, published together at its end: one
@@ -189,6 +194,7 @@ const createCapturePump = ({
     if (isSignalEdge(peak !== undefined)) {
       announceOutputSignal(context);
     }
+    outputHearing.set(peak !== undefined);
 
     let reference: number | undefined;
     if (peak !== undefined) {
@@ -233,7 +239,7 @@ const createCapturePump = ({
       // block of audio however many ask (`liveFrameReader.ts`), and the
       // picture the canvas falls back on between fresh reads is then
       // the one it drew.
-      const drawn = frameReaderRef.current?.read().graphPoints ?? NO_POINTS;
+      const drawn = frameReaderRef.current?.read()?.graphPoints ?? NO_POINTS;
       if (drawn.length === 0) {
         patch.graphPoints = NO_POINTS;
       } else {

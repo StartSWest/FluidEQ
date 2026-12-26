@@ -31,6 +31,7 @@ Object.defineProperty(navigator, 'mediaDevices', {
 // eslint-disable-next-line import/first
 import {
   getAudioDevices,
+  lastReadAudioDevices,
   readKnownAudioDevices,
 } from 'renderer/utils/equalizerApi';
 
@@ -75,15 +76,20 @@ it.each([
     'a device is plugged in or pulled out',
     () => navigator.mediaDevices.dispatchEvent(new Event('devicechange')),
   ],
-])('asks main again once %s', async (_when, happen) => {
-  await readKnownAudioDevices();
-  expect(mockSend).not.toHaveBeenCalled();
+])(
+  'asks main again once %s, the last list still at hand',
+  async (_when, happen) => {
+    await readKnownAudioDevices();
+    expect(mockSend).not.toHaveBeenCalled();
 
-  happen();
-  await readKnownAudioDevices();
+    happen();
+    // For whoever has something to draw before main has answered.
+    expect(lastReadAudioDevices()).toEqual([speakers]);
+    await readKnownAudioDevices();
 
-  expect(mockSend).toHaveBeenCalledTimes(1);
-});
+    expect(mockSend).toHaveBeenCalledTimes(1);
+  },
+);
 
 /*
  * Focus does not bubble, but a capturing listener on the window hears every

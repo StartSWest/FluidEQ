@@ -10,9 +10,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import path from 'path';
+import onWindows from '../../utils/onWindows';
 
-// One spelling for the folder Electron hands out and the one expected back:
-// joined by this platform, since a backslash separates nothing on Linux.
+// Joined once, and handed to the app as it is: written out a second time
+// with Windows' separators, the two were one folder on Windows alone.
 const mockUserData = path.join('X:', 'data', 'FluidEQ-beside');
 
 jest.mock('electron', () => ({
@@ -22,13 +23,23 @@ jest.mock('electron', () => ({
   },
 }));
 
+// Where Windows' engine keeps its statuses: a Mac's are in its own data
+// folder, and "the engine's folder apart from the copy's" means nothing there.
+onWindows();
+
 const asked = {
   nodeEnv: process.env.NODE_ENV,
   flag: process.env.FLUIDEQ_BESIDE,
+  engine: process.env.FLUIDEQ_BESIDE_ENGINE,
 };
 
-const run = (nodeEnv: string, flag: string | undefined) => {
+const run = (nodeEnv: string, flag: string | undefined, engine?: string) => {
   process.env.NODE_ENV = nodeEnv;
+  if (engine === undefined) {
+    delete process.env.FLUIDEQ_BESIDE_ENGINE;
+  } else {
+    process.env.FLUIDEQ_BESIDE_ENGINE = engine;
+  }
   if (flag === undefined) {
     delete process.env.FLUIDEQ_BESIDE;
   } else {
@@ -37,7 +48,7 @@ const run = (nodeEnv: string, flag: string | undefined) => {
 };
 
 afterEach(() => {
-  run(asked.nodeEnv ?? 'test', asked.flag);
+  run(asked.nodeEnv ?? 'test', asked.flag, asked.engine);
 });
 
 describe('a copy beside the one in use', () => {
@@ -78,5 +89,27 @@ describe('a copy beside the one in use', () => {
       error: BESIDE_SETUP_REFUSAL,
       endpoints: [],
     });
+  });
+
+  // Refused there too, it offered an engine of its own and answered the press
+  // with "The engine couldn't be updated" (Ivan, 2026-12-24).
+  it('has the engine for its own when it is the one FluidEQ open', async () => {
+    const { getFluidEngineConfigDir, getFluidEngineRoot } =
+      await import('main/registry');
+    const { runEngineSetup } = await import('main/engineSetup');
+    const { BESIDE_SETUP_REFUSAL } = await import('main/besideCopy');
+    run('development', '1', '1');
+    expect(getFluidEngineConfigDir()).toBe(
+      path.join(getFluidEngineRoot(), 'config'),
+    );
+    // Nothing stands at this path: the helper is asked for and not found,
+    // which is as far as a test may go.
+    const result = await runEngineSetup(
+      'restart-audio',
+      [],
+      path.join(mockUserData, 'no-helper-here.exe'),
+    );
+    expect(result.ok).toBe(false);
+    expect(result.error).not.toBe(BESIDE_SETUP_REFUSAL);
   });
 });

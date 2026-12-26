@@ -150,6 +150,44 @@ SPDX-License-Identifier: GPL-3.0-or-later
  *        range from a DRIV trailer an older engine refuses, so the app takes
  *        it off for one (ENGINE_BAND_DRIVE_SINCE); there the bands play
  *        undriven and the stage's dial plays the Fuzz it had.
+ *   1.38 runs Dialogue (`dialogue.h`) from its own DIAL trailer: a film's
+ *        voices held over its blasts and its score, with the voice model
+ *        when the rack asks for it. Older engines receive the rack without
+ *        that trailer (ENGINE_DIALOGUE_SINCE).
+ *   1.39 plays on after a sample that is not a number, from another program or
+ *        from a stage of its own, instead of silence until the stream is
+ *        opened again; lets go of a film's voice level after two minutes with
+ *        no voice; and lists Dialogue in its delay on its own. Its setup
+ *        helper stops what hangs from the endpoint builder alone, and puts
+ *        Equalizer APO back into a slot this engine stands in. The app asks
+ *        nothing new of it.
+ *   1.40 plays one filter switched as one filter switched: the rack goes on
+ *        and that stage alone plays both ways until it has crossed, where two
+ *        whole racks used to play for a tenth to a third of a second
+ *        (`chain_crossing.cpp`), and a Room no edit touched is no longer
+ *        faded to itself at every edit. And Game mode reaches the last two
+ *        delays it left: the rack's Equaliser plays in minimum phase whatever
+ *        was chosen (ENGINE_GAME_RACK_EQ_SINCE, which the page's Phase waits
+ *        for), and Dialogue's voice model keeps one block's margin, 60 ms
+ *        where it was 90.
+ *   1.42 plays recorded rooms: `renderer_version` 3 names one by its key in
+ *        the preset's slot, and the engine reads it from a file of its own
+ *        beside the rack (`room_recording_file.h`,
+ *        ENGINE_RECORDED_ROOMS_SINCE). An older engine would play its first
+ *        renderer under that name, so the app sends it the Room off. 1.41
+ *        had the renderer and not the line: its reader took renderers 1 and 2
+ *        alone, refused the whole rack over a recorded room, and was never
+ *        published.
+ *   1.43 glides Dynamics (`compander.h`): switched on or off, to another
+ *        profile or by its dials it stepped in one sample, since the stage
+ *        adds no delay and its switch is handed over, never crossed. The
+ *        rack's own power is crossed whatever the rack holds back, for the
+ *        same reason, and Dimension switched on again no longer plays its
+ *        network filling. The app asks nothing new of it.
+ *   1.44 measures each channel of an output with more than two
+ *        (`channel_meter.h`) and answers with them on its display connection.
+ *        ENGINE_CHANNEL_LEVELS_SINCE stays at 1.44: an older engine is never
+ *        asked, and its output keeps the meter of two.
  * ENGINE_STATUS_SINCE stays at 1.1: older status-capable engines still report
  * their health even when the new display connection is unavailable.
  */
@@ -161,8 +199,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #endif
 
 VS_VERSION_INFO VERSIONINFO
-FILEVERSION 1, 37, 0, 0
-PRODUCTVERSION 1, 37, 0, 0
+FILEVERSION 1, 44, 0, 0
+PRODUCTVERSION 1, 44, 0, 0
 FILEFLAGSMASK VS_FFI_FILEFLAGSMASK
 FILEFLAGS 0
 FILEOS VOS_NT_WINDOWS32

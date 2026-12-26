@@ -42,6 +42,9 @@ const lookStore = {
   'lookStore.part.colours': '창 색상',
   'lookStore.part.surfaces': '창 질감',
   'lookStore.part.frame': '창 프레임',
+  'lookStore.part.hand': '고유한 숫자, 제목, 아이콘',
+  'lookStore.part.ornaments': '창 장식',
+  'lookStore.part.pet': '마스코트 소품',
   'lookStore.part.amp': '컴팩트 플레이어',
   'lookStore.part.rack': 'DSP 스킨',
   'lookStore.part.knob': '노브',
@@ -54,6 +57,9 @@ const lookStore = {
   'lookStore.sliders.lead': 'EQ 슬라이더를 비롯한 모든 슬라이더의 손잡이',
   'lookStore.rack.lead': 'DSP 페이지의 모든 노브 카드의 프레임과 소재',
   'lookStore.theme.lead': '색, DSP 스킨, 컨트롤을 함께',
+  'lookStore.default.chip': '기본 테마',
+  'lookStore.default.while':
+    'FluidEQ가 처음에 쓰는 테마입니다. 기본 테마인 동안에는 계정이 있으면 누구나 사용할 수 있습니다. 구매하면 영구히 보관합니다.',
   'lookStore.owned': '영원히 내 것',
   'lookStore.plus.included': 'Plus에 포함',
   'lookStore.plus.yours': '내 Plus에 포함',
@@ -143,16 +149,18 @@ const lookStore = {
   'lookStore.worn.own': 'FluidEQ 기본',
   'lookStore.worn.choose': '고르기',
   'lookStore.worn.takeOff': '{name} 벗기기',
+  'lookStore.worn.themePart': '{name}의 것으로 되돌리기',
   'lookStore.worn.themeBrightness': '{name}의 밝기로 되돌리기',
   'lookStore.worn.themeKeepsDark': '{name} 테마는 창을 어둡게 유지합니다',
   'lookStore.worn.themeKeepsLight': '{name} 테마는 창을 밝게 유지합니다',
   'lookStore.worn.themeTint': '{name}의 색조로 되돌리기',
   'lookStore.page.back': '뒤로',
   'lookStore.page.photos':
-    '이 룩을 입힌 FluidEQ 자체 창의 사진입니다. 룩은 내 것이 된 뒤에 컴퓨터로 옵니다.',
-  'lookStore.page.photo': '사진 {number}/{count}',
-  'lookStore.page.what.theme':
-    '창 전체를 한 번에: 색, 질감, 그리고 테마에 담긴 모든 것.',
+    '이 룩을 입힌 FluidEQ 자체 창의 이미지입니다. 룩은 내 것이 된 뒤에 컴퓨터로 옵니다.',
+  'lookStore.page.photo': '이미지 {number}/{count}',
+  'lookStore.page.what.theme': '한 번 누르면 창 전체가 완전히 달라집니다.',
+  'lookStore.page.what.rackWhole':
+    '모든 필터를 저마다 하나의 장비로 그립니다: DSP, 마이크, 게임의 필터.',
   'lookStore.page.what.rack': 'DSP의 모든 카드를 꾸밉니다: 테두리와 재질.',
   'lookStore.page.what.knob': '모든 노브를 바꿉니다: EQ, 앰프, 각 효과의 노브.',
   'lookStore.page.what.slider':
@@ -190,12 +198,23 @@ const lookStore = {
     '가격이 방금 바뀌었습니다. 구매하기 전에 다시 확인하세요.',
   'lookStore.buy.gone': '이 룩은 더 이상 판매하지 않습니다.',
   'lookStore.yours.title': '내 룩',
-  'lookStore.yours.lead': '가진 모든 룩과 장면, 로그인하는 모든 컴퓨터에서 준비됨',
+  'lookStore.yours.lead':
+    '가지고 있는 모든 룩과 장면. 로그인하는 모든 컴퓨터에서 쓸 수 있습니다',
   'lookStore.yours.none': '얻은 룩과 장면이 여기에 표시됩니다.',
   'lookStore.yours.kinds': '종류',
   'lookStore.yours.allKinds': '모든 종류',
+  'lookStore.sort.liked': '좋아요 많은 순',
+  'lookStore.sort.new': '최신',
+  'lookStore.liked.lead': '가장 사랑받는 룩과 막 도착한 룩',
+  'lookStore.liked.eyebrow': '좋아요 많음',
+  'lookStore.liked.title': '가장 사랑받는 룩',
+  'lookStore.liked.body':
+    '지난 30일 동안 좋아요를 가장 많이 받은 룩을 종류별로 하나씩.',
+  'lookStore.arrivals.title': '막 도착한 룩',
+  'lookStore.like.offline':
+    '좋아요가 저장되지 않았습니다. 연결을 확인하고 다시 시도하세요.',
   'lookStore.scenes.create': '장면 만들기',
-  'lookStore.scenes.createHint': 'Studio에서 나만의 장면 만들기',
+  'lookStore.scenes.createHint': '스튜디오에서 나만의 장면 만들기',
 };
 
 export default lookStore;

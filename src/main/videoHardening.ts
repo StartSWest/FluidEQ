@@ -129,7 +129,7 @@ export const hardenPlayer = (contents: WebContents) => {
     if (errorCode === -3) {
       return;
     }
-    log.info(`Video player failed to load ${url}: ${errorDescription}`);
+    log.info(`Video player failed to load ${forLog(url)}: ${errorDescription}`);
   });
 
   contents.on('did-start-navigation', (details) => {

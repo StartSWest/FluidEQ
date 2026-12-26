@@ -4,10 +4,6 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import {
-  GRAPH_STYLE_FAMILIES,
-  type TGraphStyleFamily,
-} from 'common/graphStyleFamilies';
 import { isPlusCategory, type TPlusCategory } from 'common/plusGallery';
 import {
   LOOK_SORTS,
@@ -21,8 +17,10 @@ import {
 import {
   favoriteKeyOfStyle,
   matchesSearch,
+  PICKER_FAMILIES,
   type IPlusRow,
   type IStyleRow,
+  type TPickerFamily,
 } from './lookPickerRows';
 
 /**
@@ -43,7 +41,7 @@ export type TPickerPlace =
   | 'favorites'
   | 'fresh'
   | 'all-scenes'
-  | TGraphStyleFamily
+  | TPickerFamily
   | TPlusCategory;
 
 export type TPickerFrom = 'all' | 'fluideq' | 'members' | 'yours';
@@ -142,8 +140,8 @@ export const fromsOfScene = (row: IPlusRow): TPickerFrom[] => {
 export const keepFrom = (row: IStyleRow | IPlusRow, from: TPickerFrom) =>
   from === 'all' || (!('look' in row) && fromsOfScene(row).includes(from));
 
-export const isStylePlace = (place: TPickerPlace): place is TGraphStyleFamily =>
-  (GRAPH_STYLE_FAMILIES as readonly string[]).includes(place);
+export const isStylePlace = (place: TPickerPlace): place is TPickerFamily =>
+  (PICKER_FAMILIES as readonly string[]).includes(place);
 
 /** Whether the place holds styles at all, or only scenes. */
 export const placeHoldsStyles = (place: TPickerPlace) =>
@@ -186,10 +184,8 @@ export const keepSceneIn = (
 };
 
 /** The style families something is filed under, in the families' order. */
-export const stylePlaces = (rows: readonly IStyleRow[]): TGraphStyleFamily[] =>
-  GRAPH_STYLE_FAMILIES.filter((family) =>
-    rows.some((row) => row.family === family),
-  );
+export const stylePlaces = (rows: readonly IStyleRow[]): TPickerFamily[] =>
+  PICKER_FAMILIES.filter((family) => rows.some((row) => row.family === family));
 
 /**
  * Every maker that has a scene to show, as the old maker pills only showed

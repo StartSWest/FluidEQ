@@ -181,7 +181,8 @@ $loop: 10s;
   small {
     @include caption;
 
-    overflow: hidden;
+    min-width: 0;
+    overflow: clip visible;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -227,7 +228,8 @@ $loop: 10s;
   small {
     @include caption;
 
-    overflow: hidden;
+    min-width: 0;
+    overflow: clip visible;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -514,7 +516,7 @@ $loop: 10s;
 
 .code-visual__file-name {
   min-width: 0;
-  overflow: hidden;
+  overflow: clip visible;
   color: $text-primary;
   font-family: $font-mono;
   font-size: calc(#{$u} * 0.66);
@@ -571,7 +573,8 @@ $loop: 10s;
 }
 
 .code-visual__text {
-  overflow: hidden;
+  min-width: 0;
+  overflow: clip visible;
   color: $text-muted;
   text-overflow: ellipsis;
 }

@@ -18,6 +18,7 @@ import {
   useStudioAppColours,
 } from '../utils/sceneAppColours';
 import useSceneChoices from '../utils/useSceneChoices';
+import { lendOwnColours } from '../utils/ownWindowNow';
 import { rainbowBetween, setRainbowStops } from '../utils/rainbowPalette';
 import {
   stopColoursAt,
@@ -37,7 +38,7 @@ import {
   useWindowTintSecondChosen,
   useWindowTintSecondary,
 } from '../utils/windowTint';
-import { ownWindowStops } from '../utils/ownWindow';
+import { ownWindowChoiceNow, ownWindowStops } from '../utils/ownWindow';
 
 /**
  * `sides` without a set the app measured off the scene's picture. A drawing
@@ -178,6 +179,12 @@ const RainbowSource = () => {
   // A layout effect, so the first frame a new scene is drawn in already has
   // its rainbow round it.
   useLayoutEffect(() => {
+    lendOwnColours(
+      'stops',
+      isOwn && !isScene
+        ? () => setRainbowStops(ownWindowStops(ownWindowChoiceNow()))
+        : undefined,
+    );
     if (isOwn) {
       setRainbowStops(ownStops.split(' '));
     } else if (chosenStops) {
@@ -190,7 +197,7 @@ const RainbowSource = () => {
       // from: the window's own, as with a standard look.
       setRainbowStops(ownStops.split(' '));
     }
-  }, [isOwn, ownStops, chosenStops, timeColours]);
+  }, [isOwn, isScene, ownStops, chosenStops, timeColours]);
 
   return null;
 };

@@ -208,7 +208,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   }
 
   > strong {
-    overflow: hidden;
+    min-width: 0;
+    overflow: clip visible;
     color: $ink;
     font-size: 17px;
     text-overflow: ellipsis;
@@ -500,7 +501,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   }
 
   > strong {
-    overflow: hidden;
+    min-width: 0;
+    overflow: clip visible;
     color: $ink;
     font-size: clamp(17px, 1.45vw, 22px);
     line-height: 1.12;
@@ -520,7 +522,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
   > em,
   > small {
-    overflow: hidden;
+    min-width: 0;
+    overflow: clip visible;
     text-overflow: ellipsis;
     white-space: nowrap;
   }

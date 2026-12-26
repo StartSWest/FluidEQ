@@ -18,7 +18,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * It stops instead where moving on cannot help: nothing after it (the end of
  * the list with repeat off, or a list of one), or a song it has already
  * passed over since the last one that opened — a whole list of broken files
- * on repeat would otherwise go round forever.
+ * on repeat would otherwise go round forever. And where the folder the song
+ * is in has gone (`isFolderGone`): a drive unplugged in the middle of a list
+ * fails every song on it, and moving on ran through all of them to the end,
+ * with the place in the list lost.
  */
 import {
   ILibraryQueue,
@@ -36,9 +39,13 @@ export const decideUnplayableSkip = (
   queue: ILibraryQueue,
   failedTrackId: string,
   passedOver: ReadonlySet<string>,
+  isFolderGone = false,
 ): TUnplayableSkip => {
   if (currentTrackId(queue) !== failedTrackId) {
     return { kind: 'ignore' };
+  }
+  if (isFolderGone) {
+    return { kind: 'stop' };
   }
   // Repeat one moves on like the rest: it says what a song's END does, and
   // `advanceQueue` treats it as off at the edge of the list.

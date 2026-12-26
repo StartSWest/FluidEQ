@@ -349,7 +349,7 @@ $sound-draft-ink: var(--dsp-applied);
   .segmented__option {
     flex: 1 1 0;
     min-width: 0;
-    overflow: hidden;
+    overflow: clip visible;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -369,6 +369,24 @@ $sound-draft-ink: var(--dsp-applied);
 
   .sound-card__spring {
     flex: 1 1 auto;
+  }
+}
+
+// In place of "Play this one" on a card whose sound already plays: said,
+// quietly, at the key's height so the card keeps its size.
+.sound-card__on {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  min-height: $control-height-sm;
+  color: $text-muted;
+  font-size: $text-small;
+
+  .menu-icon {
+    flex: none;
+    width: 13px;
+    height: 13px;
+    color: $sound-draft-ink;
   }
 }
 

@@ -78,7 +78,7 @@ struct EngineStatus {
   unsigned channels = 0;
   /**
    * What the room does with them: `off`, `no-head` (asked for, no head
-   * file), `front-stage` (two channels), `5.1`, `7.1`, or `on` for another
+   * file), `no-recording` (a recorded room without its recording), `front-stage` (two channels), `5.1`, `7.1`, or `on` for another
    * width. The card's chip reads this.
    */
   std::string room = "off";

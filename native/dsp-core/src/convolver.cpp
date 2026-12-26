@@ -136,6 +136,8 @@ FeqConvolverKernel* feq_convolver_kernel_create(const float* kernel,
   if (out == nullptr) {
     return nullptr;
   }
+  // Every convolver runs on a kernel, so this is ahead of all their transforms.
+  feq_fft_prepare(kFftSize);
   const uint32_t partitions = (length + kPartition - 1) / kPartition;
   out->real.resize(partitions);
   out->imaginary.resize(partitions);

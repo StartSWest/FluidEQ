@@ -3,8 +3,13 @@ import {
   useLiveAudioControl,
   useLiveAudioFrameSelector,
 } from './LiveAudioContext';
-import { useSceneAudio, type ISceneAudio } from './SceneAudioContext';
+import {
+  unchangingFrames,
+  useSceneAudio,
+  type ISceneAudio,
+} from './SceneAudioContext';
 import { useTransportSources } from './transportSource';
+import { useStoreSelector } from '../utils/useStoreSelector';
 import { LEVEL_FLOOR_DB } from '../graph/outputLevel';
 import createPublishDemoAudio from '../studio/publishDemoAudio';
 
@@ -92,7 +97,11 @@ export default function useQuietDemoAudio(listening = true): {
   const isUnderMeter = useLiveAudioFrameSelector(({ outputLevels }) =>
     outputLevels.every(({ peakDb }) => peakDb <= LEVEL_FLOOR_DB),
   );
-  const anything = !live.isPaused && live.points.length > 0;
+  const hasPoints = useStoreSelector(
+    live.frames,
+    ({ points }) => points.length > 0,
+  );
+  const anything = !live.isPaused && hasPoints;
   const plain = anything && isLoud;
   const gone = !anything || isUnderMeter;
   // Kept between renders, and set while rendering when it changes, so the
@@ -148,8 +157,7 @@ export default function useQuietDemoAudio(listening = true): {
             // The demo's own arrays, filled in place by `readFrame`: never
             // empty, so the runner wakes a scene that had come to rest in the
             // silence before the demo began.
-            points: playing.points,
-            waveform: playing.waveform,
+            frames: unchangingFrames(playing),
             isPaused: false,
             readFrame: playing.readFrame,
           }

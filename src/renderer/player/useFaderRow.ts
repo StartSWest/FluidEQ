@@ -10,7 +10,7 @@ import { type RefObject, useLayoutEffect } from 'react';
  * How many bands one page of the row holds, at a width a finger can grip
  * (Ivan, 2026-10-25: "make sure they fit the 10 bands the width remaining").
  */
-const BANDS_PER_PAGE = 10;
+export const BANDS_PER_PAGE = 10;
 
 /**
  * ONE WIDTH FOR A BAND, WHATEVER THE LAYOUT (Ivan, 2026-10-25: "all bands

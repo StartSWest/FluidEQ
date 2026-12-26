@@ -98,20 +98,17 @@ export const userLine = (
 
 const JPEG_PREFIX = 'data:image/jpeg;base64,';
 
-/**
- * What answering the last reply again would send: the member's messages
- * since the reply before it, as they were shown (each one's picture back as
- * the JPEG it was kept as), and the failed reply they take the place of.
- * Nothing unless the chat ends on a failed reply after something the member
- * wrote.
- */
-export const retryOf = (
+type TAnswerAgain = {
+  replyId: string;
+  messages: Pick<IChatMessage, 'words' | 'picture'>[];
+};
+
+/** The member's messages before the chat's last reply, and that reply's id. */
+const answerAgain = (
   entries: readonly TStudioChatEntry[],
-):
-  | { replyId: string; messages: Pick<IChatMessage, 'words' | 'picture'>[] }
-  | undefined => {
+): TAnswerAgain | undefined => {
   const last = entries[entries.length - 1];
-  if (last?.kind !== 'claude' || last.state !== 'failed') {
+  if (last?.kind !== 'claude') {
     return undefined;
   }
   const before = entries.slice(0, -1);
@@ -137,3 +134,49 @@ export const retryOf = (
   );
   return messages.length > 0 ? { replyId: last.id, messages } : undefined;
 };
+
+/**
+ * What answering the last reply again would send: the member's messages
+ * since the reply before it, as they were shown (each one's picture back as
+ * the JPEG it was kept as), and the failed reply they take the place of.
+ * Nothing unless the chat ends on a failed reply after something the member
+ * wrote.
+ */
+export const retryOf = (
+  entries: readonly TStudioChatEntry[],
+): TAnswerAgain | undefined => {
+  const last = entries[entries.length - 1];
+  return last?.kind === 'claude' && last.state === 'failed'
+    ? answerAgain(entries)
+    : undefined;
+};
+
+/**
+ * Whether the chat still ends on that reply, unfinished, and it was not
+ * itself sent again already.
+ */
+export const mayGoAgain = (
+  entries: readonly TStudioChatEntry[],
+  replyId: string,
+): boolean => {
+  const last = entries[entries.length - 1];
+  return (
+    last?.kind === 'claude' &&
+    last.id === replyId &&
+    last.state !== 'done' &&
+    last.restarted !== 'sent-again' &&
+    last.restarted !== 'new-conversation'
+  );
+};
+
+/**
+ * What sending again a reply cut off by a restart would send (`retryOf`):
+ * nothing unless the chat still ends on that reply, unfinished, and it was
+ * not itself sent again already - a message goes again once, never in a
+ * loop of restarts.
+ */
+export const resendOf = (
+  entries: readonly TStudioChatEntry[],
+  replyId: string,
+): TAnswerAgain | undefined =>
+  mayGoAgain(entries, replyId) ? answerAgain(entries) : undefined;

@@ -40,8 +40,10 @@ jest.mock('../../../renderer/audio/LiveAudioContext', () => ({
 }));
 jest.mock('../../../renderer/audio/SceneAudioContext', () => ({
   useSceneAudio: () => ({
-    points: [],
-    waveform: [],
+    frames: {
+      read: () => ({ points: [], waveform: [] }),
+      subscribe: () => () => undefined,
+    },
     isPaused: false,
     readFrame: () => undefined,
   }),

@@ -14,8 +14,10 @@ import { useTranslation } from '../utils/I18nContext';
 import PlayerIcon from './PlayerIcon';
 import { PlayerSurpriseKey } from './PlayerSurprise';
 import SurpriseReturnButton from '../library/SurpriseReturnButton';
+import useSongWave from '../library/player/useSongWave';
 import PlayerVolume from './PlayerVolume';
 import SeekRange from './SeekRange';
+import SeekWave from './SeekWave';
 import { useLibraryDeck } from './libraryDeck';
 import usePlayerClock from './usePlayerClock';
 import usePlayerSource from './usePlayerSource';
@@ -55,6 +57,12 @@ const PlayerDock = () => {
   const clockMs = (second ?? 0) * 1000;
   const shownMs = scrubMs ?? clockMs;
   const canSeek = source?.seek !== undefined && hasPosition;
+  // Only the Library's own songs have a file to draw; every other source
+  // keeps its line.
+  const song = isLibrary ? library.track : undefined;
+  const wave = useSongWave(
+    canSeek && song?.kind === 'audio' ? song.id : undefined,
+  );
   const canNudge = source?.nudge !== undefined || canSeek;
   const nudge = (deltaMs: number) => {
     if (source?.nudge) {
@@ -103,12 +111,17 @@ const PlayerDock = () => {
         <span className="player-dock__time">
           {hasPosition ? formatDuration(shownMs) : '–:––'}
         </span>
-        <SeekRange
-          positionMs={clockMs}
-          durationMs={durationMs}
-          onSeek={canSeek ? source?.seek : undefined}
-          onScrub={setScrubMs}
-        />
+        <SeekWave wave={wave} durationMs={durationMs} positionMs={shownMs}>
+          <SeekRange
+            positionMs={clockMs}
+            durationMs={durationMs}
+            onSeek={canSeek ? source?.seek : undefined}
+            onScrub={setScrubMs}
+            // Over a wave the pointer is told the time it is on, and a
+            // tooltip with the control's name came up on top of it.
+            title={wave === undefined ? undefined : ''}
+          />
+        </SeekWave>
         <span className="player-dock__time is-left">
           {hasPosition
             ? `−${formatDuration(Math.max(0, durationMs - shownMs))}`

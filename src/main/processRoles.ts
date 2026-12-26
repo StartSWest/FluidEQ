@@ -75,6 +75,11 @@ export type TProcessRole =
    */
   | 'trayMenu'
   /**
+   * What a worn theme hangs outside the window, in see-through strips of its
+   * own while the window stands free (`outsideOrnaments.ts`).
+   */
+  | 'ornaments'
+  /**
    * `FluidEQ-Media.exe`, which is told what other apps are playing for the
    * transport bar (`systemMedia.ts`).
    */
@@ -138,7 +143,7 @@ export interface IAppProcess {
   detail?: string;
   /**
    * Memory in megabytes: the private working set where the meter can read it
-   * (`applyReadings`), the working set otherwise. Undefined when nothing has
+   * (`rowsFromReadings`), the working set otherwise. Undefined when nothing has
    * measured it — which is a dash in the window, never a zero, because a zero
    * reads as a process that costs nothing rather than one nobody has asked.
    */
@@ -239,6 +244,8 @@ export interface IRoleContext {
   gameCardPids?: ReadonlySet<number>;
   /** The renderer of the tray's menu, while its window exists. */
   trayMenuPids?: ReadonlySet<number>;
+  /** The renderers of a theme's ornaments outside the window. */
+  ornamentPids?: ReadonlySet<number>;
 }
 
 /**
@@ -267,9 +274,18 @@ export const isTrayMenuPage = (url: string): boolean => {
   }
 };
 
+/** Whether a page is a strip of ornaments' (`outsideOrnaments.ts`). */
+export const isOrnamentsPage = (url: string): boolean => {
+  try {
+    return new URL(url).pathname.endsWith('/outside-ornaments.html');
+  } catch {
+    return false;
+  }
+};
+
 export const roleFor = (
   metric: IElectronProcess,
-  { appWindowPid, gameCardPids, trayMenuPids }: IRoleContext,
+  { appWindowPid, gameCardPids, trayMenuPids, ornamentPids }: IRoleContext,
 ): TProcessRole => {
   if (metric.type === 'Browser') {
     return 'core';
@@ -280,6 +296,9 @@ export const roleFor = (
     }
     if (trayMenuPids?.has(metric.pid)) {
       return 'trayMenu';
+    }
+    if (ornamentPids?.has(metric.pid)) {
+      return 'ornaments';
     }
     return gameCardPids?.has(metric.pid) ? 'gameCard' : 'page';
   }
@@ -403,6 +422,7 @@ const ROLE_ORDER: readonly TProcessRole[] = [
   'games',
   'gameCard',
   'trayMenu',
+  'ornaments',
   'mediaWatch',
   'chatRelay',
   'studioChat',
@@ -418,5 +438,9 @@ const ROLE_ORDER: readonly TProcessRole[] = [
 export const byRole = (a: IAppProcess, b: IAppProcess): number =>
   ROLE_ORDER.indexOf(a.role) - ROLE_ORDER.indexOf(b.role);
 
-export const megabytes = (bytes: number): number =>
-  Math.round(bytes / (1024 * 1024));
+/**
+ * Not rounded: the list writes one decimal and adds the rows up as they are.
+ * Rounded here, a helper of half a megabyte was one or none, and the total
+ * was off by every row's rounding together.
+ */
+export const megabytes = (bytes: number): number => bytes / (1024 * 1024);

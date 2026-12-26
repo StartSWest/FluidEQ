@@ -44,6 +44,7 @@ import {
 import { createDspHostPublisher } from '../dspHost/windowPublisher';
 import registerDspHostLayerIpc from './dspHostLayers';
 import { IHostAnalysis, IHostStats } from '../dspHost/wire';
+import { tellSongLines } from '../channelLine';
 
 export interface IDspHostIpcDeps {
   getMainWindow: () => BrowserWindow | null;
@@ -90,6 +91,16 @@ export const releaseDspHostFile = async (
   return host
     ? deckRelease.release(host, filePath, isHostPlaying)
     : async () => undefined;
+};
+
+/**
+ * What the Library knows of a file about to be played: `foldTrimDb` of its
+ * analysis. Told once, by the Library, which already reaches this module for
+ * its tag writes; a file it does not hold is played with nothing known of it.
+ */
+let foldTrimOf: (file: string) => number | undefined = () => undefined;
+export const tellDspHostOfSongs = (read: typeof foldTrimOf): void => {
+  foldTrimOf = read;
 };
 
 let rawSharing = false;
@@ -166,6 +177,7 @@ export const registerDspHostIpc = ({
     supervisor = new DspHostSupervisor({
       executablePath,
       expectedParameterCount: NATIVE_DSP_PARAMETERS.length,
+      foldTrimDb: (file) => foldTrimOf(file),
       onTelemetry: (telemetry) =>
         publishTelemetry(deckRelease.windowTelemetry(telemetry)),
       /**
@@ -177,6 +189,10 @@ export const registerDspHostIpc = ({
        */
       onAnalysis: (analysis: IHostAnalysis) =>
         publish('dsp-host-analysis', analysis),
+      onChannels: (channels) => {
+        publish('dsp-host-channels', channels);
+        tellSongLines(channels);
+      },
       onStateChange: (state: TDspHostState) => publish('dsp-host-state', state),
       onLifecycle: (event) => {
         const entry = { event: event.event, ...event.values };
@@ -548,6 +564,9 @@ export const registerDspHostIpc = ({
           case 'analysis':
             // The panel mounting and unmounting, which is the only caller.
             return await supervisor.setAnalysis(value !== 0);
+          case 'channels':
+            // The meter under the outputs, while it is on screen.
+            return await supervisor.setChannelLevels(value !== 0);
           case 'gains':
             return isFiniteNumber(value) && isFiniteNumber(extra)
               ? await supervisor.setTrackGains(value, extra, true)

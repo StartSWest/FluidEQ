@@ -5,6 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { useCallback, useEffect, useState } from 'react';
+import shortcutLetter from '../utils/shortcutLetter';
 
 /**
  * The Studio's full screen with its work in it (Ivan, 2026-11-11: "on full
@@ -123,7 +124,7 @@ export default function useFullscreenPanes(full: boolean) {
       if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey) {
         return;
       }
-      const key = event.key.toLowerCase();
+      const key = shortcutLetter(event);
       if (key === 'j') {
         togglePane();
       } else if (key === 'l') {

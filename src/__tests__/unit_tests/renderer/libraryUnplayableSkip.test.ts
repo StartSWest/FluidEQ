@@ -25,6 +25,12 @@ const queueOf = (
 
 const nobody = new Set<string>();
 
+it('stays where it is when the folder the song is in has gone', () => {
+  const queue = queueOf(['a', 'b', 'c'], 0);
+  expect(decideUnplayableSkip(queue, 'a', nobody).kind).toBe('next');
+  expect(decideUnplayableSkip(queue, 'a', nobody, true).kind).toBe('stop');
+});
+
 describe('passing over a song that will not open', () => {
   it('moves on to the next song', () => {
     const decision = decideUnplayableSkip(

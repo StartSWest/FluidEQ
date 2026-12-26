@@ -23,8 +23,10 @@ jest.mock('../../../renderer/plus/galleryStore', () => ({
 }));
 jest.mock('../../../renderer/audio/SceneAudioContext', () => ({
   useSceneAudio: () => ({
-    points: [],
-    waveform: [],
+    frames: {
+      read: () => ({ points: [], waveform: [] }),
+      subscribe: () => () => undefined,
+    },
     isPaused: false,
     readFrame: () => undefined,
   }),
@@ -40,6 +42,7 @@ jest.mock('../../../renderer/graph/sceneWorkerClient', () => ({
     draw: mockDraw,
     holdPicture: jest.fn(),
     probe: jest.fn(),
+    frost: jest.fn(),
     dispose: jest.fn(),
   }),
 }));

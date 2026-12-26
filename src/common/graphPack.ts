@@ -4,6 +4,8 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
+import { readGraphDrawing, type IGraphDrawing } from './graphDrawing';
+
 /**
  * A graph style pack's recipe (Ivan, 2026-12-13: "packs que luzcan
  * profesionales para las escenas estándar"): one of the graph's own forms
@@ -56,6 +58,14 @@ export interface IGraphRecipe {
   tuning: Record<string, number | boolean | string>;
   /** The picture printed inside the figure, by its name in the pack. */
   picture?: string;
+  /**
+   * A drawing of its own (`graphDrawing.ts`), which is what is drawn where the
+   * recipe has one. It stands in the recipe and not in place of it, with no
+   * number of its own: a FluidEQ from before it leaves out what it does not
+   * know and draws the form above, so a style or a theme somebody already
+   * bought keeps a graph there (a higher schema was refused, and took it away).
+   */
+  drawing?: IGraphDrawing;
 }
 
 export type TGraphRead =
@@ -161,6 +171,10 @@ export const readGraphRecipe = (
       return { ok: false, reason: 'picture' };
     }
     recipe.picture = name;
+  }
+  const drawing = readGraphDrawing(value.drawing);
+  if (drawing) {
+    recipe.drawing = drawing;
   }
   return { ok: true, recipe };
 };

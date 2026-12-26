@@ -18,6 +18,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 import { contextBridge, ipcRenderer } from 'electron';
 import api from './api';
+import { CHANNEL_LINE_CHANNEL } from '../common/channelLevels';
 import {
   isRemoteAudioPortKind,
   REMOTE_AUDIO_PORT_CHANNEL,
@@ -31,14 +32,23 @@ contextBridge.exposeInMainWorld('electron', api);
 // its serialized origin: packaged file pages have an opaque origin. Main also
 // validates the sending frame; embedded video pages have another preload.
 window.addEventListener('message', (event: MessageEvent<unknown>) => {
-  const data = event.data as { channel?: unknown; kind?: unknown } | null;
+  const data = event.data as {
+    channel?: unknown;
+    kind?: unknown;
+    endpoint?: unknown;
+  } | null;
+  if (event.source !== window || event.ports.length !== 1) {
+    return;
+  }
   if (
-    event.source === window &&
     data?.channel === REMOTE_AUDIO_PORT_CHANNEL &&
-    isRemoteAudioPortKind(data.kind) &&
-    event.ports.length === 1
+    isRemoteAudioPortKind(data.kind)
   ) {
     ipcRenderer.postMessage(REMOTE_AUDIO_PORT_CHANNEL, data.kind, [
+      event.ports[0],
+    ]);
+  } else if (data?.channel === CHANNEL_LINE_CHANNEL) {
+    ipcRenderer.postMessage(CHANNEL_LINE_CHANNEL, data.endpoint, [
       event.ports[0],
     ]);
   }

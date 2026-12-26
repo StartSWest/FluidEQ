@@ -1,6 +1,6 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { REPOSITORY_URL } from '../../common/branding';
 import type { IWindowCapture } from '../../common/windowCapture';
@@ -8,11 +8,20 @@ import MenuIcon from '../icons/MenuIcon';
 import { useTranslation } from '../utils/I18nContext';
 import { reportError } from '../utils/logger';
 import runsOnMac from '../utils/platform';
+import { playShutter } from '../utils/shutterSound';
 import useModalKeys from '../utils/useModalKeys';
 import CompactFrame from './CompactFrame';
 import '../styles/Button.scss';
 import '../styles/RestartAudioDialog.scss';
 import '../styles/CaptureKey.scss';
+
+/**
+ * The picture asked for from the actions menu, while the key's place on the
+ * bar is the theme show's (`useTitlebarRoom`). The key stays mounted: what
+ * takes the picture and shows it is one thing, wherever it is asked from.
+ */
+const asks = new Set<() => void>();
+export const askForCapture = () => asks.forEach((ask) => ask());
 
 /** The forum's board for showing something off. */
 const SHOW_BOARD = 'show-and-tell';
@@ -133,12 +142,15 @@ const CaptureShareDialog = ({
  * pastes it. GitHub takes a picture from the person's own browser and from
  * nowhere else, which is why it is pasted and not sent.
  *
- * The picture is taken before the dialog is drawn, so the dialog is never
- * in it, and shown before anything is posted: it is public once it is.
+ * The picture is taken before the flash and the dialog are drawn, so neither
+ * is ever in it, and shown before anything is posted: it is public once it is.
+ * As with a camera, the shutter is heard and the flash seen as it is taken
+ * (Ivan, 2026-12-25), and the picture comes after.
  */
 const CaptureKey = () => {
   const { t } = useTranslation();
   const [isTaking, setIsTaking] = useState(false);
+  const [isFlashing, setIsFlashing] = useState(false);
   const [taken, setTaken] = useState<IWindowCapture | 'failed'>();
   const bridge = window.electron?.ipcRenderer;
 
@@ -154,6 +166,14 @@ const CaptureKey = () => {
     setIsTaking(true);
     bridge
       .takeWindowCapture()
+      .then((isTaken) => {
+        if (!isTaken) {
+          return false;
+        }
+        playShutter();
+        setIsFlashing(true);
+        return bridge.previewWindowCapture();
+      })
       .then((capture) => {
         setTaken(capture === false ? 'failed' : capture);
         return undefined;
@@ -164,6 +184,13 @@ const CaptureKey = () => {
       })
       .finally(() => setIsTaking(false));
   };
+
+  useEffect(() => {
+    asks.add(take);
+    return () => {
+      asks.delete(take);
+    };
+  });
 
   const name = t('forum.capture.key');
   return (
@@ -178,7 +205,16 @@ const CaptureKey = () => {
       >
         <MenuIcon name="camera" />
       </button>
-      {taken !== undefined && (
+      {isFlashing &&
+        createPortal(
+          <div
+            className="capture-flash"
+            aria-hidden="true"
+            onAnimationEnd={() => setIsFlashing(false)}
+          />,
+          document.body,
+        )}
+      {taken !== undefined && !isFlashing && (
         <CaptureShareDialog taken={taken} onClose={close} />
       )}
     </>

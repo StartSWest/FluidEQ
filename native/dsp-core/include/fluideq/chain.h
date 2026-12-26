@@ -33,6 +33,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "fluideq/crossfade.h"
 #include "fluideq/deesser.h"
 #include "fluideq/denoise.h"
+#include "fluideq/dialogue.h"
 #include "fluideq/eq.h"
 #include "fluideq/exciter_oversample.h"
 #include "fluideq/footsteps.h"
@@ -42,6 +43,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "fluideq/voice.h"
 #include "fluideq/live_normalizer.h"
 #include "fluideq/room.h"
+#include "fluideq/settings_compare.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -109,6 +111,7 @@ typedef struct FeqChainEqBand {
    * without it.
    */
   double drive;
+  FEQ_COMPARED(FeqChainEqBand)
 } FeqChainEqBand;
 
 typedef struct FeqChainExciterBand {
@@ -118,6 +121,7 @@ typedef struct FeqChainExciterBand {
   double drive;
   double mix;
   double texture;
+  FEQ_COMPARED(FeqChainExciterBand)
 } FeqChainExciterBand;
 
 typedef struct FeqChainExciterSettings {
@@ -136,6 +140,7 @@ typedef struct FeqChainExciterSettings {
    * line says otherwise, in the word after the De-esser's signature pair.
    */
   int oversampling;
+  FEQ_COMPARED(FeqChainExciterSettings)
 } FeqChainExciterSettings;
 
 /**
@@ -151,6 +156,7 @@ typedef struct FeqChainToneBand {
   double frequency;
   double gain_db;
   double quality;
+  FEQ_COMPARED(FeqChainToneBand)
 } FeqChainToneBand;
 
 /**
@@ -172,6 +178,7 @@ typedef struct FeqChainToneSettings {
   uint32_t band_count;
   int matched;
   FeqChainToneBand bands[FEQ_CHAIN_MAX_TONE_BANDS];
+  FEQ_COMPARED(FeqChainToneSettings)
 } FeqChainToneSettings;
 
 typedef struct FeqChainEqSettings {
@@ -209,6 +216,7 @@ typedef struct FeqChainEqSettings {
   int matched;
   uint32_t band_count;
   FeqChainEqBand bands[FEQ_CHAIN_MAX_EQ_BANDS];
+  FEQ_COMPARED(FeqChainEqSettings)
 } FeqChainEqSettings;
 
 typedef struct FeqChainSettings {
@@ -271,10 +279,16 @@ typedef struct FeqChainSettings {
    */
   FeqKnobEqSettings knob_eq;
   /**
+   * Dialogue (`dialogue.h`), after the De-esser and before the Exciter: a
+   * film's voices held over its blasts. On the wire in a tagged trailer of
+   * its own (`FEQ_CHAIN_DIALOGUE_TAG`), written only while the stage is on.
+   */
+  FeqDialogueSettings dialogue;
+  /**
    * Stereo width per band. Touches the side signal only, so the mono sum is
    * unchanged at every setting — `dimension_test.cpp` asserts that as equality.
    */
-  struct {
+  struct FeqChainDimensionSettings {
     int enabled;
     double low_width;
     double mid_width;
@@ -282,6 +296,7 @@ typedef struct FeqChainSettings {
     double low_hz;
     double high_hz;
     double decorrelation;
+    FEQ_COMPARED(FeqChainDimensionSettings)
   } dimension;
   /**
    * The Room: every channel a speaker around the head, rendered on the
@@ -299,7 +314,7 @@ typedef struct FeqChainSettings {
    * choice (`eq.matched`); the slot stays where it is because every scalar
    * after it is found by position.
    */
-  struct {
+  struct FeqChainRoomSettings {
     int enabled;
     int preset;
     double size_m;
@@ -329,6 +344,7 @@ typedef struct FeqChainSettings {
      * `FEQ_ROOM_MUTED`, `FEQ_ROOM_HUSHED` or both — see `FeqRoomSettings`. */
     double speaker_distance_m[FEQ_ROOM_SPEAKERS];
     int mute[FEQ_ROOM_SPEAKERS + 1];
+    FEQ_COMPARED(FeqChainRoomSettings)
   } room;
   /**
    * The two bass stages, carried as the chain's own copies of their settings.
@@ -339,7 +355,7 @@ typedef struct FeqChainSettings {
    * built from these in `chain_stages.cpp`, which is where the stage headers
    * already are.
    */
-  struct {
+  struct FeqChainBassForgeSettings {
     int enabled;
     /** Monitor what the stage adds, programme dropped. @see bass_forge.h */
     int isolate;
@@ -351,8 +367,9 @@ typedef struct FeqChainSettings {
     double texture;
     /** Zero is a bit-exact bypass, which is why the default can leave it on. */
     double mix;
+    FEQ_COMPARED(FeqChainBassForgeSettings)
   } bass_forge;
-  struct {
+  struct FeqChainBassPunchSettings {
     int enabled;
     /** Monitor what the stage adds, programme dropped. @see bass_punch.h */
     int isolate;
@@ -364,8 +381,9 @@ typedef struct FeqChainSettings {
     double bloom_decay_ms;
     double duck;
     double mix;
+    FEQ_COMPARED(FeqChainBassPunchSettings)
   } bass_punch;
-  struct {
+  struct FeqChainMaximizerSettings {
     int enabled;
     /** Gain INTO the ceiling, which is what makes this a maximizer. */
     double drive_db;
@@ -373,10 +391,11 @@ typedef struct FeqChainSettings {
     /** Structural: the look-ahead sets the limiter's buffer length. */
     double look_ahead_ms;
     double release_ms;
+    FEQ_COMPARED(FeqChainMaximizerSettings)
   } maximizer;
   /** The curve the rack limits through; no bands, none. */
   FeqChainToneSettings tone;
-  struct {
+  struct FeqChainMasterSettings {
     int enabled;
     double output_trim_db;
     int loudness_maximize;
@@ -400,6 +419,7 @@ typedef struct FeqChainSettings {
      * volume, which is the oldest way to be wrong about a master.
      */
     int matched_bypass;
+    FEQ_COMPARED(FeqChainMasterSettings)
   } master;
   /**
    * Whether a host with more than two channels runs the rack on all of them.
@@ -427,6 +447,7 @@ typedef struct FeqChainSettings {
    * decodes every rack that does not ask for it.
    */
   int low_latency;
+  FEQ_COMPARED(FeqChainSettings)
 } FeqChainSettings;
 
 /**
@@ -566,6 +587,17 @@ typedef struct FeqChainSettings {
 #define FEQ_CHAIN_BAND_DRIVE_SCHEMA 1
 #define FEQ_CHAIN_BAND_DRIVE_HEADER 3
 /**
+ * DIAL tag, schema version, field count, then Dialogue's switch, its
+ * Isolate, Clarity, Guard and the voice model's switch. After every band's
+ * Saturation when there is some, before the tone; written only while the
+ * stage is on (`dialogueTrailer` in `dialogueWire.ts`). An engine before
+ * 1.38 refuses the line, so the app takes the trailer off for one.
+ */
+#define FEQ_CHAIN_DIALOGUE_TAG 1145651532
+#define FEQ_CHAIN_DIALOGUE_SCHEMA 1
+#define FEQ_CHAIN_DIALOGUE_FIELDS 5
+#define FEQ_CHAIN_DIALOGUE_TRAILER 8
+/**
  * TONE tag, schema version, band count and design, then each band's type,
  * frequency, gain and Q. Last on the line, after the low-latency word, the
  * Room's trailer and Footsteps' when there are those: `appendPresetTone` in
@@ -578,13 +610,15 @@ typedef struct FeqChainSettings {
 /**
  * Normalizer (3), explicit low latency (1), tagged Room (11), tagged
  * Footsteps at its longest (11), Dynamics (23), a mic's Voice and Reverb,
- * the knob EQ (16), every band's Saturation, and the tone at its longest.
+ * the knob EQ (16), every band's Saturation, Dialogue (8), and the tone at
+ * its longest.
  */
 #define FEQ_CHAIN_MAX_TRAILER                                        \
   (15 + FEQ_CHAIN_GAME_TRAILER + FEQ_CHAIN_DYNAMICS_TRAILER +        \
    FEQ_CHAIN_VOICE_LEVEL_TRAILER + FEQ_CHAIN_REVERB_TRAILER +        \
    FEQ_CHAIN_KNOB_EQ_TRAILER + FEQ_CHAIN_BAND_DRIVE_HEADER +         \
-   FEQ_CHAIN_MAX_EQ_BANDS + FEQ_CHAIN_TONE_HEADER +                  \
+   FEQ_CHAIN_MAX_EQ_BANDS + FEQ_CHAIN_DIALOGUE_TRAILER +             \
+   FEQ_CHAIN_TONE_HEADER +                                           \
    FEQ_CHAIN_MAX_TONE_BANDS * FEQ_CHAIN_TONE_BAND_PARAMS)
 #define FEQ_CHAIN_MAX_PARAMS (FEQ_CHAIN_PARAM_LEAD + FEQ_CHAIN_MAX_EQ_BANDS * FEQ_CHAIN_BAND_PARAMS + FEQ_CHAIN_MAX_TRAILER)
 
@@ -622,6 +656,29 @@ void feq_chain_settings_defaults(FeqChainSettings* settings);
 void feq_chain_configure(FeqChain* chain, const FeqChainSettings* settings);
 
 int feq_chain_transfer_state(FeqChain* prepared, FeqChain* previous);
+
+/**
+ * The same for a switch that moved ONE stage's delay and changed nothing but
+ * that stage: every other stage's state comes across, and that one is played
+ * by both racks until the new one's has filled and the sound has crossed to
+ * it (`chain_crossing.cpp`), where a host would otherwise have to play both
+ * racks whole. AUDIO thread, between blocks; allocates nothing.
+ *
+ * Returns 0, with neither rack touched, for anything else: the host crosses
+ * the whole rack. After a 1, `previous` is still played from inside
+ * `feq_chain_process(prepared)`: the host does not process it again, and keeps
+ * it until `feq_chain_crossing(prepared)` is 0.
+ */
+int feq_chain_transfer_crossing(FeqChain* prepared, FeqChain* previous);
+/** AUDIO thread: whether a stage of this rack is still crossing. */
+int feq_chain_crossing(const FeqChain* chain);
+/**
+ * AUDIO thread: how many frames are left before anything of the stage being
+ * crossed to is heard; 0 once it is, and with no crossing.
+ */
+uint32_t feq_chain_crossing_unheard_frames(const FeqChain* chain);
+/** AUDIO thread: over at once, for a route that no longer plays the rack. */
+void feq_chain_end_crossing(FeqChain* chain);
 
 /**
  * Whether `feq_chain_transfer_state` would carry the restoration across
@@ -663,6 +720,14 @@ void feq_chain_set_lfe_channel(FeqChain* chain, int channel);
 void feq_chain_set_room_head(FeqChain* chain, const float* left,
                              const float* right, uint32_t directions,
                              uint32_t taps, int doubling);
+
+/**
+ * The recorded room the Room plays while its renderer is `FEQ_ROOM_RECORDED`
+ * — see `feq_room_set_recording`. The chain keeps its own hold on it. CONTROL
+ * thread.
+ */
+int feq_chain_set_room_recording(FeqChain* chain,
+                                 const struct FeqRoomRecording* recording);
 
 /**
  * Which room speaker each channel feeds (`FEQ_CHAIN_MAX_CHANNELS` entries,
@@ -792,6 +857,8 @@ typedef struct FeqChainLatencyParts {
   uint32_t maximizer;
   /** The Master's auto headroom look-ahead; nothing while it holds nothing. */
   uint32_t headroom;
+  /** Dialogue's voice model; nothing while it plays its own split. */
+  uint32_t dialogue;
 } FeqChainLatencyParts;
 
 void feq_chain_latency_parts(const FeqChain* chain, FeqChainLatencyParts* out);
@@ -809,6 +876,13 @@ void feq_chain_latency_parts(const FeqChain* chain, FeqChainLatencyParts* out);
 int feq_chain_latency_parts_equal(const FeqChainLatencyParts* one,
                                   const FeqChainLatencyParts* other);
 
+/**
+ * The rack's own power. Off it hands its input on untouched and holds nothing
+ * back, so between a rack that is on and one that is off there is no state to
+ * carry, whatever their delays: a host crosses that switch too.
+ */
+int feq_chain_is_on(const FeqChain* chain);
+
 /** Active processors, including those with no fixed buffering. Bit order is
  * leveler, restoration, exciter, bass forge, EQ, bass punch, room, dimension,
  * maximizer, headroom, master, de-esser, footsteps — the last two appended, so
@@ -816,8 +890,9 @@ int feq_chain_latency_parts_equal(const FeqChainLatencyParts* one,
  * read before publishing a prepared chain. Room protection reflects the planned
  * configuration, not an audio-owned Room report during a handover. */
 uint32_t feq_chain_active_stages(const FeqChain* chain);
-/** How many bits that mask has: the list above, then Knob EQ and Dynamics. */
-#define FEQ_CHAIN_STAGE_BITS 15u
+/** How many bits that mask has: the list above, then Knob EQ, Dynamics and
+ * Dialogue. */
+#define FEQ_CHAIN_STAGE_BITS 16u
 /** AUDIO snapshot: Room and Dimension reflect the last actually processed block. */
 uint32_t feq_chain_processed_stages(const FeqChain* chain);
 

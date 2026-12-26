@@ -46,7 +46,8 @@ beforeEach(() => {
   });
 });
 
-afterEach(() => {
+// The switch starts off (`singlePlayer.ts`); these change it from on.
+beforeEach(() => {
   act(() => setSinglePlayer(true));
 });
 

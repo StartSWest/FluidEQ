@@ -49,6 +49,8 @@ const createWindowAsks = <TAsk extends { id: number }, TAnswer>({
         const settle = (answer: TAnswer | 'no-window') => {
           signal.removeEventListener('abort', gone);
           page.removeListener('destroyed', gone);
+          page.removeListener('render-process-gone', gone);
+          page.removeListener('did-start-navigation', navigating);
           pending.delete(ask.id);
           resolve(answer);
         };
@@ -56,8 +58,22 @@ const createWindowAsks = <TAsk extends { id: number }, TAnswer>({
         function gone() {
           settle('no-window');
         }
+        // A page that crashed or was loaded again is the same page to
+        // Electron, and knows nothing of what the one before was asked.
+        function navigating(
+          _event: unknown,
+          _url: string,
+          inPlace: boolean,
+          mainFrame: boolean,
+        ) {
+          if (mainFrame && !inPlace) {
+            gone();
+          }
+        }
         signal.addEventListener('abort', gone, { once: true });
         page.once('destroyed', gone);
+        page.once('render-process-gone', gone);
+        page.on('did-start-navigation', navigating);
         pending.set(ask.id, { ask, resolve: settle });
         page.send(channel, ask);
       });

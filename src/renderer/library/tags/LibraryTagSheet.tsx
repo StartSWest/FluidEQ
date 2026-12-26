@@ -27,6 +27,7 @@ import { isPlaceholderName } from '../../../common/library/tagFix';
 import type { ILibraryTrack } from '../../../common/library/types';
 import MenuIcon from '../../icons/MenuIcon';
 import { useTranslation } from '../../utils/I18nContext';
+import shortcutLetter from '../../utils/shortcutLetter';
 import LibraryCoverArt from '../LibraryCoverArt';
 import { FIELD_LABEL_KEYS } from './tagLabels';
 import { formatDuration } from './tagTime';
@@ -113,7 +114,7 @@ const LibraryTagSheet = ({
       focusCell(rowIndex + (event.shiftKey ? -1 : 1), key);
     } else if (
       (event.ctrlKey || event.metaKey) &&
-      event.key.toLowerCase() === 'd'
+      shortcutLetter(event) === 'd'
     ) {
       event.preventDefault();
       const above = rows[rowIndex - 1];

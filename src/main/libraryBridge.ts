@@ -238,6 +238,13 @@ const importLibrarySubtitles = (
     text,
   ) as Promise<TSubtitleImportResult>;
 
+/**
+ * Whether the folder a song that would not open is in has gone, a drive
+ * unplugged most often. Asked before the list moves on past it.
+ */
+const isLibraryFolderGone = (trackId: string) =>
+  ipcRenderer.invoke('library-track-folder-gone', trackId) as Promise<boolean>;
+
 /** One more play of a song the window heard past half its length. */
 const noteLibraryTrackPlayed = (trackId: string) =>
   ipcRenderer.invoke('library-track-played', trackId) as Promise<boolean>;
@@ -262,6 +269,29 @@ const libraryTrackSignature = (trackId: string) =>
   ipcRenderer.invoke('library-track-signature', trackId) as Promise<
     { sizeBytes: number; mtimeMs: number } | undefined
   >;
+
+/**
+ * The wave of the song the position bar shows (`common/library/songWave.ts`),
+ * read once and kept; of no song, to give up the one being read. Nothing for a
+ * file that has none to draw.
+ */
+const librarySongWave = (trackId: string | undefined) =>
+  ipcRenderer.invoke('library-song-wave', trackId) as Promise<
+    Uint8Array | undefined
+  >;
+
+/**
+ * How loud a song is as the player plays it, measured outside the window: the
+ * songs the player folds and those too big to hand over (`measureTrack.ts`).
+ * Asking for another gives up the one being measured; `stopLibraryTrackLevel`
+ * gives up this one.
+ */
+const libraryTrackLevel = (trackId: string) =>
+  ipcRenderer.invoke('library-track-level', trackId) as Promise<
+    ILibraryNormalizationAnalysis | undefined
+  >;
+const stopLibraryTrackLevel = (trackId: string) =>
+  ipcRenderer.send('library-track-level-stop', [trackId]);
 
 /** Persists a renderer measurement against the exact indexed file identity. */
 const setLibraryTrackNormalization = (
@@ -355,6 +385,7 @@ const libraryBridge = {
   onLibraryChanged,
   revealLibraryTrack,
   revealLibraryFolder,
+  isLibraryFolderGone,
   noteLibraryTrackPlayed,
   libraryTrackFacts,
   libraryTrackLyrics,
@@ -367,6 +398,9 @@ const libraryBridge = {
   removeLibrarySubtitle,
   libraryTrackBytes,
   libraryTrackSignature,
+  librarySongWave,
+  libraryTrackLevel,
+  stopLibraryTrackLevel,
   setLibraryTrackNormalization,
   getLibraryPlaylists,
   createLibraryPlaylist,

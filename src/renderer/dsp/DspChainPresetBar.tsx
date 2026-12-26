@@ -49,6 +49,7 @@ import {
   IUserDspPreset,
   USER_DSP_PRESET_NAME_MAX,
   findUserDspPreset,
+  addUserDspPreset,
   saveUserDspPreset,
 } from './userDspPresets';
 import { removeOwnPreset } from '../eq/ownPresets/ownPresetRemoval';
@@ -211,7 +212,10 @@ const DspChainPresetBar = ({
       return;
     }
     try {
-      const saved = await saveUserDspPreset(
+      // Beside a preset of the same name, numbered, never over it: a file
+      // says nothing of whose name it carries, and every chain exported
+      // before it was saved is called "Custom".
+      const saved = await addUserDspPreset(
         imported.name,
         imported.settings,
         imported.curve,

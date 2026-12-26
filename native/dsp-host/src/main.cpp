@@ -28,12 +28,15 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * (the pipe), host_telemetry.cpp, host_audio.cpp (the callback and the
  * decks), host_device.cpp (rebuilds and reopens), host_commands.cpp and
  * host_deck_commands.cpp (one function per command). This file starts the
- * threads and runs the control loop.
+ * threads and runs the control loop; and with `--song-wave` or `--song-level`
+ * it is none of this, only song_wave.h or song_level.h.
  */
 
 #include "host.h"
-#include "decoders/pcm_decoder.h"
+#include "decoders/any_decoder.h"
 #include "parent_watch.h"
+#include "song_level.h"
+#include "song_wave.h"
 
 #include <atomic>
 #include <cstdio>
@@ -89,6 +92,17 @@ std::string room_heads_from(int argc, char** argv) {
     }
   }
   return std::string();
+}
+
+/** Every `--room-recordings <dir>`, in the order given. */
+std::vector<std::string> room_recordings_from(int argc, char** argv) {
+  std::vector<std::string> dirs;
+  for (int index = 1; index + 1 < argc; ++index) {
+    if (std::strcmp(argv[index], "--room-recordings") == 0) {
+      dirs.emplace_back(argv[index + 1]);
+    }
+  }
+  return dirs;
 }
 
 /** `--parent-pid <n>`, or zero when nobody said. */
@@ -161,11 +175,12 @@ int run(int argc, char** argv) {
                backend->name(), parent_pid, state.sample_rate, state.channels,
                state.block_frames);
 
-  // Built once and handed to every player: the decoder is stateless and the
-  // per-file state lives behind the handle it returns.
-  const FeqDecoderOps decoder_ops = feq_decoder_ops();
+  // Built once and handed to every player: the per-file state lives behind the
+  // handle it returns, and what a load knows of its file is in `file_to_open`.
+  const FeqDecoderOps decoder_ops = feq_decoder_ops(&state.file_to_open);
   feq_chain_settings_defaults(&state.chain_settings);
   state.room_heads_dir = room_heads_from(argc, argv);
+  state.room_recording_dirs = room_recordings_from(argc, argv);
   /**
    * Built before any device exists, at the fallback rate.
    *
@@ -202,6 +217,7 @@ int run(int argc, char** argv) {
       reopen_if_device_changed(state, *backend, decoder_ops);
       reports_since_stats += drain_telemetry(state, *backend);
       drain_analysis(state);
+      drain_channels(state, *backend);
       if (reports_since_stats >= kStatsIntervalReports ||
           state.stats_wanted.exchange(false, std::memory_order_acq_rel)) {
         reports_since_stats = 0;
@@ -316,4 +332,13 @@ int run(int argc, char** argv) {
 
 }  // namespace feq_host
 
-int main(int argc, char** argv) { return feq_host::run(argc, argv); }
+int main(int argc, char** argv) {
+  // Another process altogether, that happens to be the same program.
+  if (argc > 1 && std::strcmp(argv[1], "--song-wave") == 0) {
+    return feq_host::run_song_wave(feq_host::parent_pid_from(argc, argv));
+  }
+  if (argc > 1 && std::strcmp(argv[1], "--song-level") == 0) {
+    return feq_host::run_song_level(feq_host::parent_pid_from(argc, argv));
+  }
+  return feq_host::run(argc, argv);
+}

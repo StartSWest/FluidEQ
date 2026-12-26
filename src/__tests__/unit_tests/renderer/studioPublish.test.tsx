@@ -298,6 +298,84 @@ it('publishes the selected bytes once and refreshes the gallery only after succe
   expect(result.current.notice?.key).toBe('studio.publish.done');
 });
 
+// A failure is never without the server's word (a tester's 3.0, 2026-12-20:
+// no error and no confirmation): one the app has no sentence for says the
+// general one and what the server answered.
+it('says what the server answered when the app has no sentence for it', async () => {
+  bridge.publishStudioScene.mockResolvedValue({
+    ok: false,
+    reason: 'server',
+    said: '500 files_failed',
+  });
+  const { result } = setup();
+  await act(async () => {
+    result.current.begin();
+  });
+  await act(async () => {
+    result.current.publish('space');
+  });
+  expect(result.current.notice).toMatchObject({
+    ok: false,
+    key: 'studio.publish.failedSaid',
+    vars: { said: '500 files_failed' },
+  });
+  expect(result.current.notice?.vars?.sentence).toBeTruthy();
+});
+
+// The line keeps what the last press did (design A of the publish-failure
+// mockup): on its way, then turned back with the server's words, until the
+// next send succeeds.
+it('tells the line a send is on its way, then that it did not arrive, until one does', async () => {
+  const first = deferred<{ ok: false; reason: 'server'; said: string }>();
+  bridge.publishStudioScene.mockReturnValueOnce(first.promise);
+  const { result } = setup();
+  await act(async () => {
+    result.current.begin();
+  });
+  act(() => {
+    result.current.publish('space');
+  });
+  expect(result.current.attempt).toEqual({ kind: 'sending', version: 1 });
+  await act(async () => {
+    first.resolve({ ok: false, reason: 'server', said: '500 files_failed' });
+  });
+  expect(result.current.attempt).toMatchObject({
+    kind: 'failed',
+    version: 1,
+  });
+  expect(
+    result.current.attempt?.kind === 'failed' && result.current.attempt.reason,
+  ).toContain('500 files_failed');
+
+  // CONTROL: a send that arrives leaves the line to the server's word.
+  bridge.publishStudioScene.mockResolvedValueOnce({
+    ok: true,
+    review: 'pending',
+  });
+  await act(async () => {
+    result.current.begin();
+  });
+  await act(async () => {
+    result.current.publish('space');
+  });
+  expect(result.current.attempt).toBeUndefined();
+});
+
+it('control: a refusal the app has a sentence for says that sentence', async () => {
+  bridge.publishStudioScene.mockResolvedValue({ ok: false, reason: 'offline' });
+  const { result } = setup();
+  await act(async () => {
+    result.current.begin();
+  });
+  await act(async () => {
+    result.current.publish('space');
+  });
+  expect(result.current.notice).toMatchObject({
+    ok: false,
+    key: 'studio.publish.offline',
+  });
+});
+
 it('publishes under both categories the member chose', async () => {
   bridge.publishStudioScene.mockResolvedValue({ ok: true });
   const { result } = setup();
@@ -315,7 +393,7 @@ it('publishes under both categories the member chose', async () => {
   );
 });
 
-it.each(['project', 'build', 'invalid build'])(
+it.each(['project', 'invalid build'])(
   'discards preparation after a change of %s',
   async (change) => {
     const pending = deferred<Blob | undefined>();
@@ -327,10 +405,6 @@ it.each(['project', 'build', 'invalid build'])(
     const next = view();
     if (change === 'project') {
       next.state.activeId = 'sea';
-    }
-    if (change === 'build') {
-      next.pack = { ...pack, source: `${pack.source}\n` };
-      next.serial = 2;
     }
     if (change === 'invalid build') {
       next.problems = [{ code: 'missing-file', file: 'source' }];
@@ -344,6 +418,30 @@ it.each(['project', 'build', 'invalid build'])(
     expect(bridge.publishStudioScene).not.toHaveBeenCalled();
   },
 );
+
+// A new build of the same project while the window was still being prepared
+// closed it and said nothing: Publish pressed, nothing sent, nothing said (a
+// tester's 3.0, 2026-12-20). It is prepared again, on the new build, and the
+// cover drawn of the old one is let go.
+it('prepares the window again on a new build that lands while it opens', async () => {
+  const pending = deferred<Blob | undefined>();
+  jest.mocked(renderSceneStill).mockReturnValueOnce(pending.promise);
+  const { result, rerender } = setup();
+  act(() => {
+    result.current.begin();
+  });
+  const rebuilt = { ...pack, source: `${pack.source}\n` };
+  await act(async () => {
+    rerender({ ...view(), pack: rebuilt, serial: 2 });
+  });
+  expect(renderSceneStill).toHaveBeenLastCalledWith(rebuilt);
+  await act(async () => {
+    pending.resolve(blob());
+  });
+  expect(result.current.draft).toBeDefined();
+  expect(result.current.preparing).toBe(false);
+  expect(bridge.publishStudioScene).not.toHaveBeenCalled();
+});
 
 // The dialog asks the scene's chat for its line, and the chat's reply ending
 // builds the project again: each such build closed the dialog the member was

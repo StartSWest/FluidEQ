@@ -135,7 +135,9 @@ describe('the sound as heard, for the Curve’s graph', () => {
       .mocked(useAnalysisTap)
       .mockReturnValue(stopped as unknown as ReturnType<typeof useAnalysisTap>);
     const into = holder();
-    const first = render(<HeardSpectrum into={into} onArrive={() => undefined} />);
+    const first = render(
+      <HeardSpectrum into={into} onArrive={() => undefined} />,
+    );
     expect(() => first.unmount()).not.toThrow();
     expect(into.current).toBeUndefined();
 
@@ -147,7 +149,9 @@ describe('the sound as heard, for the Curve’s graph', () => {
     jest
       .mocked(useAnalysisTap)
       .mockReturnValue(broken as unknown as ReturnType<typeof useAnalysisTap>);
-    const second = render(<HeardSpectrum into={holder()} onArrive={() => undefined} />);
+    const second = render(
+      <HeardSpectrum into={holder()} onArrive={() => undefined} />,
+    );
     expect(() => second.unmount()).toThrow('something else');
   });
 });

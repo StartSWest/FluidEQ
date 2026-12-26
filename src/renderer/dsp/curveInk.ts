@@ -5,6 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { subscribeRoot } from '../utils/theme';
+import { windowInkScope } from '../utils/windowInkScope';
 
 /**
  * A CSS colour as the canvas can be handed it at any alpha, for the Curve
@@ -32,14 +33,18 @@ const resolve = (css: string): TChannels => {
     watching = true;
     subscribeRoot(() => resolved.clear());
   }
-  const held = resolved.get(css);
+  // On a plate or a screen that is not the window's side the same name
+  // is another colour (`stageSides.ts`), so it is worn there.
+  const scope = windowInkScope();
+  const name = `${scope?.host ? scope.key : ''}|${css}`;
+  const held = resolved.get(name);
   if (held) {
     return held;
   }
   const probe = document.createElement('i');
   probe.style.color = css;
   probe.style.display = 'none';
-  document.body.append(probe);
+  (scope?.host?.parentElement ?? document.body).append(probe);
   const computed = getComputedStyle(probe).color;
   probe.remove();
   const pixel = document
@@ -56,7 +61,7 @@ const resolve = (css: string): TChannels => {
       channels = [data[0], data[1], data[2]];
     }
   }
-  resolved.set(css, channels);
+  resolved.set(name, channels);
   return channels;
 };
 

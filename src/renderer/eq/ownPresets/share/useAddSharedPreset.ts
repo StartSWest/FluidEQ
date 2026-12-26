@@ -28,7 +28,7 @@ export interface ISharedPresetOrigin {
  * Added, never saved over: a name one of the listener's presets already has
  * is numbered ("Night Drive (2)"), because a stranger's preset that replaced
  * one of the listener's own by sharing its name would be a preset lost to a
- * paste. The DSP page's own Import keeps its rule of replacing.
+ * paste. The DSP page's own Import numbers it the same way.
  */
 const useAddSharedPreset = () => {
   const settings = useDspSettings();

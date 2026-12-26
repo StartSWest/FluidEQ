@@ -41,6 +41,9 @@ const lookStore = {
   'lookStore.part.colours': '視窗顏色',
   'lookStore.part.surfaces': '視窗紋理',
   'lookStore.part.frame': '視窗外框',
+  'lookStore.part.hand': '自有的數字、標題和圖示',
+  'lookStore.part.ornaments': '視窗裝飾',
+  'lookStore.part.pet': '吉祥物配飾',
   'lookStore.part.amp': '輕巧播放器',
   'lookStore.part.rack': 'DSP 外觀',
   'lookStore.part.knob': '旋鈕',
@@ -53,6 +56,9 @@ const lookStore = {
   'lookStore.sliders.lead': '用於等化器滑桿和其他所有滑桿的握把',
   'lookStore.rack.lead': 'DSP 頁面上每張旋鈕卡片的邊框與材質',
   'lookStore.theme.lead': '顏色、DSP 外觀與控制項，一起套用',
+  'lookStore.default.chip': '預設主題',
+  'lookStore.default.while':
+    'FluidEQ 開啟時使用的主題：只要它是預設主題，有帳戶的人都可以使用。購買後可永久保留。',
   'lookStore.owned': '永久屬於你',
   'lookStore.plus.included': '包含在 Plus 中',
   'lookStore.plus.yours': '在你的 Plus 中',
@@ -63,19 +69,19 @@ const lookStore = {
   'lookStore.plus.joinsIn.many': '{count} 天後加入 Plus',
   'lookStore.plus.joinsIn.other': '{count} 天後加入 Plus',
   'lookStore.plus.soonIn.one':
-    '現在取得就永遠屬於您，或者 {count} 天後它會加入 Plus。',
+    '現在取得就永遠屬於你，或者 {count} 天後它會加入 Plus。',
   'lookStore.plus.soonIn.few':
-    '現在取得就永遠屬於您，或者 {count} 天後它會加入 Plus。',
+    '現在取得就永遠屬於你，或者 {count} 天後它會加入 Plus。',
   'lookStore.plus.soonIn.many':
-    '現在取得就永遠屬於您，或者 {count} 天後它會加入 Plus。',
+    '現在取得就永遠屬於你，或者 {count} 天後它會加入 Plus。',
   'lookStore.plus.soonIn.other':
-    '現在取得就永遠屬於您，或者 {count} 天後它會加入 Plus。',
+    '現在取得就永遠屬於你，或者 {count} 天後它會加入 Plus。',
   'lookStore.page.plusNote':
-    '它已在 Plus 中：有 Plus 或它的免費一週，您現在就能用。用點數取得則永遠屬於您。',
+    '它已在 Plus 中：有 Plus 或它的免費一週，你現在就能用。用點數取得則永遠屬於你。',
   'lookStore.band.eyebrow': '視窗主題 · Plus',
   'lookStore.band.title': '所有主題，盡在 Plus',
   'lookStore.band.body':
-    '它們裝扮整個視窗：標題列、播放列、面板、旋鈕、推桿、頂部波形和音量表。有 Plus 您就能全部使用。',
+    '它們裝扮整個視窗：標題列、播放列、面板、旋鈕、推桿、頂部波形和音量表。有 Plus 你就能全部使用。',
   'lookStore.band.credits': '或者用點數永久保留一個',
   'lookStore.plusBand.eyebrow': '{kind} · Plus',
   'lookStore.plusBand.title.knob': '所有旋鈕，盡在 Plus',
@@ -85,7 +91,7 @@ const lookStore = {
   'lookStore.plusBand.title.rack': '所有 DSP 外觀，盡在 Plus',
   'lookStore.plusBand.title.graph': '所有圖表樣式，盡在 Plus',
   'lookStore.plusBand.body':
-    '有 Plus 您就能隨意使用，新品加入 Plus 當天起也能用。',
+    '有 Plus 你就能隨意使用，新品加入 Plus 當天起也能用。',
   'lookStore.plusBand.credits': '或者在卡片上用點數永久保留一個',
   'lookStore.parade.body':
     '最新的場景，以及從視窗主題到音量表每一類外觀的最新作品。',
@@ -100,9 +106,9 @@ const lookStore = {
   'lookStore.arrival.back': '返回商店',
   'lookStore.soon.title': '即將推出',
   'lookStore.soon.on': '{date} 推出',
-  'lookStore.soon.yours': '已屬於您 · {date} 送達',
-  'lookStore.soon.note': '{date} 推出。現在取得，它就屬於您，並在當天送達。',
-  'lookStore.soon.mine': '它已屬於您，{date} 送達。',
+  'lookStore.soon.yours': '已屬於你 · {date} 送達',
+  'lookStore.soon.note': '{date} 推出。現在取得，它就屬於你，並在當天送達。',
+  'lookStore.soon.mine': '它已屬於你，{date} 送達。',
   'lookStore.plus.soon': '現在購買即可永久保留，或在 {date} 加入 Plus。',
   'lookStore.shelfParade.title.theme': '最新視窗主題',
   'lookStore.shelfParade.title.rack': '最新 DSP 外觀',
@@ -135,6 +141,7 @@ const lookStore = {
   'lookStore.worn.own': 'FluidEQ 原本的',
   'lookStore.worn.choose': '選擇',
   'lookStore.worn.takeOff': '卸下{name}',
+  'lookStore.worn.themePart': '恢復為{name}原本的',
   'lookStore.worn.themeBrightness': '恢復為{name}的亮度',
   'lookStore.worn.themeKeepsDark': '{name}讓視窗保持深色',
   'lookStore.worn.themeKeepsLight': '{name}讓視窗保持淺色',
@@ -143,8 +150,9 @@ const lookStore = {
   'lookStore.page.photos':
     'FluidEQ 自己的視窗套用它的圖片。外觀在屬於你之後才會來到你的電腦。',
   'lookStore.page.photo': '圖片 {number}/{count}',
-  'lookStore.page.what.theme':
-    '一次改變整個視窗：它的顏色、表面，以及主題帶來的一切。',
+  'lookStore.page.what.theme': '輕點一下，整個視窗換了天地。',
+  'lookStore.page.what.rackWhole':
+    '把每個濾鏡都畫成一台獨立的裝置：DSP、麥克風和遊戲的濾鏡。',
   'lookStore.page.what.rack': '裝扮 DSP 的每張卡片：邊框和材質。',
   'lookStore.page.what.knob': '改變所有旋鈕：EQ、擴大機和每個效果的旋鈕。',
   'lookStore.page.what.slider': '改變每個滑桿的握把：EQ 和每個效果的滑桿。',
@@ -180,8 +188,16 @@ const lookStore = {
   'lookStore.yours.none': '你取得的外觀和場景會顯示在這裡。',
   'lookStore.yours.kinds': '類型',
   'lookStore.yours.allKinds': '全部類型',
+  'lookStore.sort.liked': '最多讚',
+  'lookStore.sort.new': '最新',
+  'lookStore.liked.lead': '最受喜愛的，和剛剛上架的',
+  'lookStore.liked.eyebrow': '最多讚',
+  'lookStore.liked.title': '大家最喜愛的',
+  'lookStore.liked.body': '過去 30 天獲讚最多的外觀，每類一個。',
+  'lookStore.arrivals.title': '剛剛上架',
+  'lookStore.like.offline': '你的讚沒有儲存。請檢查網路連線後再試一次。',
   'lookStore.scenes.create': '建立場景',
-  'lookStore.scenes.createHint': '在 Studio 中建立你自己的場景',
+  'lookStore.scenes.createHint': '在工作室中建立你自己的場景',
 };
 
 export default lookStore;

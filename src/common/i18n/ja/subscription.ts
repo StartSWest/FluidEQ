@@ -102,7 +102,8 @@ const subscription: Partial<Dictionary> = {
 
   'subscription.cardGet': '入手',
   'subscription.makeScenes': 'FluidWallpapers で自分のシーンを作る',
-  'subscription.banner.title': 'Plus: シーンもルックも、ひとつのサブスクリプションで',
+  'subscription.banner.title':
+    'Plus: シーンもルックも、ひとつのサブスクリプションで',
   'subscription.banner.body':
     'FluidEQ と FluidWallpapers でひとつのサブスクリプション。新しいものも含むすべてのシーンと、ルック（ウィンドウテーマ、DSP スキン、ノブ、スライダー、グラフスタイル、上部の波形、メーター）を、それぞれ Plus に入った日から。',
   'subscription.banner.credit':

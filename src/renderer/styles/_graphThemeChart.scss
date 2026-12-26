@@ -33,9 +33,14 @@ it under the terms of the GNU General Public License version 3 or later.
   font-family: $font-ui;
 }
 
+// Where a page moves the figures it says so on their axis (`App.scss`,
+// `DevicePlate.scss`). Said to every `text` under a column asked what it
+// holds, each part that came or went in the window had every figure and
+// every word of the graph styled again.
 .chart-axis--inside text {
   fill: $text-muted;
   transform: translateY(calc(-0.32em - 3px));
+  translate: var(--figures-aside, none);
 }
 
 // The figures, the frequency names and the slope's label are plain text on a
@@ -109,6 +114,29 @@ it under the terms of the GNU General Public License version 3 or later.
   }
 }
 
+// OVER A GRAPH STYLE WITH ITS OWN DRAWING (`GraphTrace`) the figures stand on
+// a picture, solid and full of small light and dark: a pile of chips, notes on
+// a cord. Either ink alone is lost in half of it (Ivan, 2026-12-22: "search for
+// poor contrast and not readable text"), so each wears its full ink and a soft
+// halo of the other, wider than a scene's, which has whole skies to stand on.
+.graph-wrapper.has-drawn-style {
+  .chart-axis--inside text,
+  .chart-axis--inside-bottom text {
+    font-weight: $weight-semibold;
+
+    &[data-scene-ink='light'] {
+      fill: $picture-ink-light;
+      filter: drop-shadow(0 0 1px rgba(2, 8, 15, 0.9))
+        drop-shadow(0 0 2px rgba(2, 8, 15, 0.75));
+    }
+
+    &[data-scene-ink='dark'] {
+      filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.9))
+        drop-shadow(0 0 2px rgba(255, 255, 255, 0.8));
+    }
+  }
+}
+
 // The highest figure hangs under its line: above it was cut off by the
 // graph's top edge (measured in the running window, 2026-11-16).
 .chart-axis--inside .tick.is-top text {
@@ -121,7 +149,7 @@ it under the terms of the GNU General Public License version 3 or later.
 // 2026-11-17: "add 2 more px to the bottom graph padding so the numbers show
 // less in the bottom edge").
 .chart-axis--inside .tick.is-floor text {
-  transform: translateY(calc(-0.32em - 5px));
+  transform: var(--floor-figures, translateY(calc(-0.32em - 5px)));
 }
 
 // The frequency names inside the plot's foot, in the side scales' face and
@@ -136,7 +164,7 @@ it under the terms of the GNU General Public License version 3 or later.
 // (`graphPaper.ts`, `GRID_AXIS_PADDING`).
 .chart-axis--inside-bottom text {
   fill: $text-muted;
-  transform: translateY(calc(-0.71em - 14px));
+  transform: var(--foot-names, translateY(calc(-0.71em - 14px)));
 }
 
 // Smart EQ coverage, drawn only while a measurement is running. Each frequency
@@ -432,8 +460,8 @@ it under the terms of the GNU General Public License version 3 or later.
 // The editable EQ curve uses the same cyan anchor as the waveform and slider
 // palette. Keep its legend in sync with the rendered line.
 .graph-legend--eq::before {
-  background: $secondary-default;
-  box-shadow: 0 0 7px color-mix(in srgb, $secondary-default 72%, transparent);
+  background: var(--curve-color);
+  box-shadow: 0 0 7px color-mix(in srgb, var(--curve-color) 72%, transparent);
 }
 
 // No engine behind the sliders means these editors cannot affect the output —
@@ -456,7 +484,13 @@ it under the terms of the GNU General Public License version 3 or later.
   // colour out of a whole page, so a switched-off tab was grey beside tabs
   // that are teal — which reads as broken rather than as idle, and made this
   // page and the DSP page two different kinds of "off".
-  opacity: $disabled-opacity;
+  //
+  // A page still has to be read while it is off: it says which correction is
+  // on and what each button would do. At the dim of one disabled control its
+  // small words stood under 2:1 on a theme's texture (Ivan, 2026-12-22,
+  // Headphone corrections under Cork board, circled). The pointer says the
+  // rest.
+  opacity: $idle-page-opacity;
 }
 
 // The cursor belongs only to the pages whose controls have stopped working.

@@ -8,13 +8,19 @@ import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { PRODUCT_NAME } from 'common/branding';
 import type { IAppProcess } from '../../main/ipc/processes';
 import { useTranslation } from '../utils/I18nContext';
+import { type IProcessPlace, keepPlaces } from '../utils/processPlaces';
 import {
   type IProcessTotal,
   createProcessReadings,
 } from '../utils/processReadings';
 import { readSceneDraws } from '../utils/sceneDrawStats';
+import {
+  type ISceneReading,
+  createSceneReadings,
+} from '../utils/sceneReadings';
 import MenuIcon from '../icons/MenuIcon';
 import DialogFrame from './DialogFrame';
+import ProcessesScenes from './ProcessesScenes';
 import ProcessesTable from './ProcessesTable';
 import '../styles/Processes.scss';
 
@@ -22,8 +28,22 @@ interface IProcessesDialogProps {
   onClose: () => void;
 }
 
-/** Frames between answers: about four a second on a 60 Hz screen. */
-export const ASK_EVERY_FRAMES = 15;
+/**
+ * One reading a second, Task Manager's own pace, by the time each painted
+ * frame carries: how often a meter reads, not a wait for anything. It was a
+ * count of frames, which on a 240 Hz screen changed every figure sixteen
+ * times a second and had main measure the machine as often.
+ */
+export const READ_EVERY_MS = 1_000;
+
+/** What the list shows after one answer, all of it from the same moment. */
+interface IShownAnswer {
+  places: readonly IProcessPlace[];
+  total: IProcessTotal;
+  scenes: readonly ISceneReading[];
+}
+
+const NOTHING_YET: IShownAnswer = { places: [], total: {}, scenes: [] };
 
 /**
  * Which of our processes is which, since Task Manager cannot say.
@@ -59,15 +79,16 @@ export const ASK_EVERY_FRAMES = 15;
  * is worked out over the same two seconds of the same answers
  * (`processReadings`), and memory and GPU memory are read at the last of
  * them, so a row's figures all describe one moment.
+ *
+ * Nothing in the list moves as its figures change: the columns hold the room
+ * of their widest figure (`ProcessesTable`), a row keeps its place when its
+ * process ends (`processPlaces`), and the frame, the total at its foot and
+ * the line under it stand where they will be before the first answer.
  */
 export default function ProcessesDialog({ onClose }: IProcessesDialogProps) {
   const { t } = useTranslation();
   const closeRef = useRef<HTMLButtonElement>(null);
-  const [rows, setRows] = useState<IAppProcess[]>([]);
-  const [total, setTotal] = useState<IProcessTotal>({
-    memoryMb: 0,
-    cpuPercent: 0,
-  });
+  const [answer, setAnswer] = useState(NOTHING_YET);
 
   // Escape reads whichever `onClose` is current, and focus is placed once:
   // re-run with `onClose`, which the window hands over new on every render of
@@ -87,20 +108,14 @@ export default function ProcessesDialog({ onClose }: IProcessesDialogProps) {
   }, []);
 
   /**
-   * Asks again once the previous answer has had `ASK_EVERY_FRAMES` frames.
+   * Asks again on the first frame a second after the last question.
    *
    * One request in flight, the next sent from `requestAnimationFrame` — so the
    * list follows the screen: it keeps up while it is being looked at and stops
    * by itself when the window is minimised or hidden, where Chromium runs no
-   * frames. What keeps the answers readable is `processReadings`, which fits
-   * CPU over a two-second span and holds a figure until it has genuinely
-   * moved; the table re-renders only when one did.
-   *
-   * Not every frame: each answer is `getAppMetrics`, every web contents and a
-   * process snapshot taken by the meter, all on main, so asking sixty times a
-   * second made FluidEQ's own row the busiest one in the list — the dialog
-   * measuring mostly itself — and held every other reply main owed the window
-   * behind it. Four or so answers a second is more points than the fit needs.
+   * frames. Each answer is `getAppMetrics`, every web contents and a process
+   * snapshot taken by the meter, all on main, so asking more often than the
+   * figures can be read made the dialog measure mostly itself.
    *
    * A failed answer chains the next request just the same. The handler only
    * throws while the window is going away, and a list that stopped on one
@@ -118,29 +133,25 @@ export default function ProcessesDialog({ onClose }: IProcessesDialogProps) {
       return undefined;
     }
     const readings = createProcessReadings(navigator.hardwareConcurrency);
+    const readScenes = createSceneReadings();
     let closed = false;
     let frame = 0;
-    // Frames since the last answer landed; starts full so the list opens with
-    // an answer rather than a quarter of a second of dashes.
-    let waited = ASK_EVERY_FRAMES;
-    const step = () => {
-      if (waited < ASK_EVERY_FRAMES) {
-        waited += 1;
-        frame = requestAnimationFrame(step);
-        return;
-      }
-      waited = 0;
+    let askedAt = 0;
+    const question = (at: number) => {
+      askedAt = at;
       ask()
         // Main orders them, and it orders them the same way every time.
         // Sorting by size here is what used to make rows swap places under
         // the cursor while they were being read.
         .then((next) => {
-          const shown = closed
-            ? undefined
-            : readings.take(next, performance.now());
-          if (shown) {
-            setRows(shown);
-            setTotal(readings.total());
+          if (!closed) {
+            const { rows, total } = readings.take(next, performance.now());
+            const scenes = readScenes(readSceneDraws());
+            setAnswer(({ places }) => ({
+              places: keepPlaces(places, rows),
+              total,
+              scenes,
+            }));
           }
           return undefined;
         })
@@ -151,7 +162,14 @@ export default function ProcessesDialog({ onClose }: IProcessesDialogProps) {
           }
         });
     };
-    step();
+    const step = (at: number) => {
+      if (at - askedAt >= READ_EVERY_MS) {
+        question(at);
+      } else {
+        frame = requestAnimationFrame(step);
+      }
+    };
+    question(performance.now());
     return () => {
       closed = true;
       cancelAnimationFrame(frame);
@@ -160,7 +178,16 @@ export default function ProcessesDialog({ onClose }: IProcessesDialogProps) {
     };
   }, []);
 
-  const anyUnmeasured = rows.some((row) => row.memoryMb === undefined);
+  // What each column counts, said beside the table and not only on hover:
+  // the figures are set beside Task Manager's, and where the two differ is
+  // in what each counts and when.
+  const counted = [
+    [t('app.processes.memory'), t('app.processes.memoryHelp')],
+    [t('app.processes.cpu'), t('app.processes.cpuHelp')],
+    [t('app.processes.gpu'), t('app.processes.gpuHelp')],
+    [t('app.processes.gpuMemory'), t('app.processes.gpuMemoryHelp')],
+    [t('app.processes.io'), t('app.processes.ioHelp')],
+  ];
 
   return (
     <div
@@ -181,58 +208,40 @@ export default function ProcessesDialog({ onClose }: IProcessesDialogProps) {
         aria-labelledby="processes-title-eyebrow processes-title"
         description={t('app.processes.hint')}
         rail={
-          <p className="dialog-frame__rail-text">
-            {t('app.processes.hintSplit')}
-          </p>
+          <>
+            <p className="dialog-frame__rail-text">
+              {t('app.processes.hintSplit')}
+            </p>
+            <section className="processes__counted">
+              <h3 className="dialog-frame__section-title">
+                {t('app.processes.counted')}
+              </h3>
+              <dl>
+                {counted.map(([label, help]) => (
+                  <div key={label}>
+                    <dt>{label}</dt>
+                    <dd>{help}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          </>
         }
         closeLabel={t('support.close')}
         onClose={onClose}
         closeRef={closeRef}
-        // What the figures are, under them. The total is the table's own
-        // last row, held at the foot of the scrolling body (`ProcessesTable`).
+        // The total is the table's own last row, held at the foot of the
+        // scrolling body (`ProcessesTable`).
         footer={
           <div className="dialog-frame__note processes__notes">
-            {anyUnmeasured ? (
-              <span className="processes__footnote">
-                {t('app.processes.unmeasured')}
-              </span>
-            ) : undefined}
+            <ProcessesScenes scenes={answer.scenes} />
             <span className="processes__footnote">
-              {t('app.processes.ioNote')}
+              {t('app.processes.unmeasured')}
             </span>
-            {/* The visualizers being drawn, which are not processes but are
-                  what the graphics process is spending its share on: read on
-                  the same refresh as the table, never per frame. */}
-            {readSceneDraws().map(({ place, name, report }) => {
-              const fps = String(Math.round(1000 / report.intervalMs / 5) * 5);
-              const drawn = `${report.drawnWidth}×${report.drawnHeight}`;
-              const shown = `${report.outputWidth}×${report.outputHeight}`;
-              const placeName = t(`app.processes.place.${place}` as const);
-              return (
-                <span key={place} className="processes__footnote">
-                  {report.costMs === undefined
-                    ? t('app.processes.sceneRate', {
-                        place: placeName,
-                        name,
-                        fps,
-                        drawn,
-                        shown,
-                      })
-                    : t('app.processes.scene', {
-                        place: placeName,
-                        name,
-                        ms: report.costMs.toFixed(1),
-                        fps,
-                        drawn,
-                        shown,
-                      })}
-                </span>
-              );
-            })}
           </div>
         }
       >
-        <ProcessesTable rows={rows} total={total} />
+        <ProcessesTable places={answer.places} total={answer.total} />
       </DialogFrame>
     </div>
   );

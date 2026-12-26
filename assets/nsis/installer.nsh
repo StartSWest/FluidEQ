@@ -313,6 +313,10 @@
   StrCpy $EngineChoice "keep"
 !macroend
 
+; The Equalizer APO installer this build was made with
+; (`src/common/equalizerApoInstaller.ts`).
+!define APO_SETUP_SHA256 "7403be7427bbe1936a40dded082829b6e217fc4f5990fee5cba501f0ae055afa"
+
 !macro customInstall
   ; Nothing identifying goes in this file. Ever.
   ;
@@ -441,10 +445,21 @@ APO is installed separately."
         ; No yes/no box in front of this one any more: the page already asked,
         ; and asking the same question twice reads as setup not having heard
         ; the first answer.
-        !insertmacro InstallLog "Running the Equalizer APO installer..."
-        ClearErrors
-        ExecShellWait "runas" \
-          "$INSTDIR\resources\equalizer-apo\equalizer-apo-setup.exe" "" SW_SHOWNORMAL
+        ;
+        ; And only the file this build was made with: it is about to be given
+        ; administrator rights, and it stands where anything this user runs may
+        ; write. The digest is `APO_INSTALLER_SHA256`'s, held to it by a test.
+        ${StdUtils.HashFile} $0 "SHA2-256" \
+          "$INSTDIR\resources\equalizer-apo\equalizer-apo-setup.exe"
+        ${If} $0 != "${APO_SETUP_SHA256}"
+          !insertmacro InstallLog "The Equalizer APO installer is not the one shipped ($0) - not run."
+          SetErrors
+        ${Else}
+          !insertmacro InstallLog "Running the Equalizer APO installer..."
+          ClearErrors
+          ExecShellWait "runas" \
+            "$INSTDIR\resources\equalizer-apo\equalizer-apo-setup.exe" "" SW_SHOWNORMAL
+        ${EndIf}
         ${If} ${Errors}
           !insertmacro InstallLog "Could not start the Equalizer APO installer (UAC declined, or launch failed)."
           MessageBox MB_OK|MB_ICONINFORMATION \
@@ -459,6 +474,19 @@ at any time from the button inside the app."
 
     !insertmacro WriteEngineChoice "apo"
   ${EndIf}
+!macroend
+
+; What can still take the engine out, kept where this uninstaller deletes
+; nothing. The message used to send people to the FluidEQ folder for it, which
+; is gone by the time they have read it, and with it the only program that
+; knows what every output had before. A shortcut beside it, because the helper
+; does nothing without its command. $3 is the folder, for the message.
+!macro KeepEngineRemover
+  StrCpy $3 "$LOCALAPPDATA\FluidEQ Engine Removal"
+  CreateDirectory "$3"
+  CopyFiles /SILENT "$INSTDIR\resources\native\FluidEQ-Engine-Setup.exe" "$3"
+  CreateShortCut "$3\Remove FluidEQ Engine.lnk" "$3\FluidEQ-Engine-Setup.exe" "uninstall"
+  !insertmacro InstallLog "Kept what removes it in $3"
 !macroend
 
 !macro customUnInstall
@@ -540,17 +568,23 @@ at any time from the button inside the app."
             !insertmacro InstallLog "FluidEQ Engine removed."
           ${ElseIf} $2 == 2
             !insertmacro InstallLog "The consent prompt was declined - the engine is still installed."
+            !insertmacro KeepEngineRemover
             MessageBox MB_OK|MB_ICONINFORMATION "$(EngineNotRemoved)"
+            ExecShell "open" "$3"
           ${Else}
             !insertmacro InstallLog "The removal ran and failed - the engine is still installed."
+            !insertmacro KeepEngineRemover
             MessageBox MB_OK|MB_ICONEXCLAMATION "$(EngineRemoveFailed)"
+            ExecShell "open" "$3"
           ${EndIf}
         ${EndIf}
       ${ElseIf} $0 == "no_wait"
         !insertmacro InstallLog "FluidEQ Engine setup started, but could not be waited for."
       ${Else}
         !insertmacro InstallLog "The FluidEQ Engine could not be removed (UAC declined, or launch failed) - Win32 error $1."
+        !insertmacro KeepEngineRemover
         MessageBox MB_OK|MB_ICONINFORMATION "$(EngineNotRemoved)"
+        ExecShell "open" "$3"
       ${EndIf}
     ${EndIf}
 

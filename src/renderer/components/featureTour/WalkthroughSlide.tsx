@@ -6,8 +6,7 @@ import { useTranslation } from '../../utils/I18nContext';
 import FeatureFilmLarge from './FeatureFilmLarge';
 import { FEATURE_FILMS, featureFilmLocale } from './featureFilms';
 import FILM_POSTERS from './filmPosters';
-
-export const WALKTHROUGH_FILM = 'walkthrough';
+import WALKTHROUGH_FILM from './walkthroughFilm';
 
 /**
  * What's New's first page: the whole app in one film, a voice saying how to

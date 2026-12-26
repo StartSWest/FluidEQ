@@ -20,8 +20,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * it used to lose. Rules of equal weight here settle a lot of those ties
  * (`Rainbow.scss` beating `App.scss` without `!important` is one written down),
  * so a page opened second would have drawn the rest of the window differently
- * from a page opened first. Held here, every sheet is loaded at the start, as
- * it always was, and only the code arrives later.
+ * from a page opened first. Held here, every rule has its place from the
+ * start. A production build reads the ones only a page can use when that page
+ * arrives, each still in this place (`.erb/configs/webpack.pageStyles.ts`).
  *
  * The order is the one the window was built with on 2026-09-25, when the
  * sheets were still reached through the pages: the production `style.css`
@@ -51,6 +52,8 @@ import './RangeInput.scss';
 import './Slider.scss';
 import './FrequencyBand.scss';
 import './MainContent.scss';
+// The same row over a theme's drawing of it, over all four of these.
+import './EqDeviceRow.scss';
 // The EQ page's tabs under its graph, over the page's own rules.
 import './EqLayers.scss';
 // The same tabs on the graph's card under every other page.
@@ -82,6 +85,9 @@ import './AnimatedHeight.scss';
 // page's own rules for its rail win the ties.
 import './StudioRail.scss';
 import './Dsp.scss';
+// A theme's device over any page, and its hands over the controls' own sizes.
+import './DeviceBoard.scss';
+import './CrossfadeDevice.scss';
 // The one plate under the equaliser's and the rack's pages, after the
 // column's cards (`App.scss`), the tab rows (`EqLayers.scss`,
 // `GraphCard.scss`) and the rack's page, whose faces it takes over.
@@ -134,6 +140,7 @@ import './SceneChoice.scss';
 import './Lighting.scss';
 import './StudioCode.scss';
 import './LiveFigure.scss';
+import './ThemeWindowsFigure.scss';
 import './StudioMeters.scss';
 import './StudioDialogs.scss';
 import './StudioStage.scss';
@@ -238,6 +245,8 @@ import './ImportEarsPick.scss';
 import './AutoEQPanel.scss';
 import './MyCurves.scss';
 import './MyCurveRow.scss';
+// The same lists on a theme's device, over the page's own rows and fields.
+import './HeadsetDevice.scss';
 import './MyCurveAdd.scss';
 import './DeviceProfiles.scss';
 import './OutputEditButton.scss';
@@ -253,6 +262,8 @@ import './WavePresetSearch.scss';
 import './Convolution.scss';
 import './LabelledKnob.scss';
 import './DspRoom.scss';
+// The Room's recorded rooms: their dialog, and the drawing its menu shares.
+import './RecordedRooms.scss';
 import './LanguagePicker.scss';
 import './ActionsMenu.scss';
 // The menu's Features column, after the menu it sits in.
@@ -280,6 +291,9 @@ import './ToneKnob.scss';
 import './ToneTiltEnds.scss';
 import './WindowModeSwitch.scss';
 import './MiniPlayer.scss';
+// The song's wave behind its line, over the Library bar's slider and the
+// Compact player's, both above.
+import './SeekWave.scss';
 // The curves over the amp's top panel while its sound is tuned.
 import './PlayerTuneCurves.scss';
 import './RemoteAudio.scss';
@@ -326,7 +340,7 @@ import './FluidWallpapersPointers.scss';
 // the switches they draw on, so last.
 import './SliderCaps.scss';
 import './ControlsPack.scss';
-import './ControlsPicker.scss';
+import './ControlsArt.scss';
 // What a worn window theme gives the shell, after every sheet of the shell
 // and the plate, whose ties both have to win: its side columns' own
 // surfaces, then the frame that makes the columns three panes between the
@@ -346,6 +360,9 @@ import './ThemeDspControls.scss';
 import './ThemeControls.scss';
 // What is lit, in the plate's metal: over the marks' dress, so after it.
 import './ThemeLit.scss';
+// The theme's own numbers, titles and places' icons, over the sheets that
+// set each of them.
+import './ThemeHand.scss';
 // The corners and scrollbars a theme's panes take (`ThemeScrollCorners.scss`),
 // over the frame's panes and the window's own scrollbars. It reached the
 // window only through `App.tsx`, after this whole list; it is listed here,
@@ -355,6 +372,22 @@ import './ThemeScrollCorners.scss';
 // (`ThemeFloats.scss`). Only variables, which the surfaces' mixins read, so
 // its place settles no tie.
 import './ThemeFloats.scss';
+// The app's own pages as plain software, where no theme draws them
+// (`_plainScope.scss`): over every sheet of theirs, so after them all.
+import './PlainFinish.scss';
+// What a theme draws whole outside the pages: the left column with the title
+// bar's wave, and the graph's line and nodes, over what the app draws there.
+import './FrontDevices.scss';
+import './BandWidthGrips.scss';
+import './GraphEqDevice.scss';
+// The whole window on a theme's sheet, over every face the sheets above gave
+// the bars and the panes, and the controls in its line: after all of them.
+import './ThemeSheet.scss';
+import './SheetPanels.scss';
+import './SheetDraughtsman.scss';
+import './WindowDrawing.scss';
+// The meter in the room under the sound panel's cards, where no theme draws.
+import './StereoFieldMeter.scss';
 // After the window's own sheets: the tooltip layer is installed by
 // `index.tsx` once the whole tree is imported, and its bubble floats over
 // every surface. The crash screen stays last of all.

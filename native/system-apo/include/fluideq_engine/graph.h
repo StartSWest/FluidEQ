@@ -311,6 +311,11 @@ class Graph {
 
   /** `EngineStatus::room`'s words for this graph's rack. */
   const std::string& room_state() const noexcept;
+  /** The Room is heard, so what leaves here is two ears and no speakers. */
+  bool room_plays() const noexcept {
+    return room_state_ != "off" && room_state_ != "no-head" &&
+           room_state_ != "no-recording";
+  }
 
   /**
    * What each stage adds to `latency_frames()`, which is their sum — for the
@@ -363,6 +368,15 @@ class Graph {
     return crossing_hold_.load(std::memory_order_acquire);
   }
 
+  /**
+   * Any thread: the graph whose rack still plays one stage under this one's,
+   * while that stage alone crosses (`cross_one_stage`), or null. Kept alive
+   * by the watcher as `crossing_from` is.
+   */
+  const Graph* stage_from() const noexcept {
+    return stage_hold_.load(std::memory_order_acquire);
+  }
+
  private:
   /**
    * THE CROSSOVER, for a handover that moves the sound in time.
@@ -379,7 +393,8 @@ class Graph {
    * crosses to it over `kCrossingFadeSeconds`. Two versions of the music a
    * few milliseconds apart then overlap for 30 ms — heard as nothing much —
    * where they used to meet in one sample. A handover that keeps the delay
-   * carries state across as it always did.
+   * carries state across as it always did, but for the rack switched on or
+   * off, which has none to carry and crosses whatever its delay.
    *
    * `source_` is the audio thread's; `crossing_hold_` is what the watcher
    * reads, cleared with release only after the last block that touched it.
@@ -396,6 +411,19 @@ class Graph {
 
   /** Whether the crossover can start from `previous`; starts it if so. */
   bool start_crossing(Graph* previous) noexcept;
+  /**
+   * One filter of the rack switched, and nothing else: the rack takes all of
+   * the previous one's state and that stage alone plays both ways, inside
+   * the rack, until it has crossed (`feq_chain_transfer_crossing`). A second
+   * whole graph, which is what `start_crossing` runs, cost twice the work for
+   * as long as the new one took to fill. False, with nothing touched, for any
+   * other edit.
+   */
+  bool cross_one_stage(Graph* previous) noexcept;
+  /** Whether everything after the rack is what `previous` has there. */
+  bool same_after_the_rack(const Graph& previous) const noexcept;
+  Graph* stage_source_ = nullptr;
+  std::atomic<const Graph*> stage_hold_{nullptr};
   /** The rack and the channels it holds back; then everything after it. */
   void run_rack(float* const* planar, uint32_t frames) noexcept;
   void run_tail(float* const* planar, uint32_t frames) noexcept;
@@ -440,6 +468,13 @@ class Graph {
                        bool unheard = false) noexcept;
   /** Audio thread: this graph's level, once it has arrived. */
   void take_arrived_level() noexcept;
+  /**
+   * The level waits with a stage that is still filling, and moves in the
+   * moment the sound does: `level_waits_` from the handover until the block
+   * the new stage is first heard in, where `let_level_move` sets it going.
+   */
+  bool level_waits_ = false;
+  void let_level_move() noexcept;
   bool auto_preamp_ = false;
   std::unique_ptr<OutputGuard> output_guard_;
   std::atomic<float>* output_gain_ = nullptr;

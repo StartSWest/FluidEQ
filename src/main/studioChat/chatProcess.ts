@@ -34,6 +34,13 @@ export interface IChatProcess {
   /** Ends it and everything it started. */
   end(): void;
   /**
+   * Its input closed, so it writes down what it has and goes by itself. A
+   * Claude Code writes its conversation a moment after its last line, and
+   * one ended in that moment forgot its last answer. Absent where only an
+   * end can be asked for (`chatRelayClient.ts`).
+   */
+  leave?(): void;
+  /**
    * How many lines it has handed over, counting the one being handed over
    * now: where a reply opened in its stream, so a restart can read it again
    * from there (`chatAdopt.ts`).
@@ -82,6 +89,12 @@ export interface IChatLauncher {
    * reloading").
    */
   close(): void;
+  /**
+   * No chat runs now and none is being opened (`chatRest.ts`): whatever
+   * holds the chats apart from FluidEQ may go, and the next start brings it
+   * back.
+   */
+  rest(): void;
 }
 
 /** Claude Code as FluidEQ's own child, ending when FluidEQ does. */
@@ -111,10 +124,15 @@ export const directLauncher = (): IChatLauncher => ({
         child.stdin?.write(text);
       },
       end: () => endProcessTree(child),
+      leave: () => {
+        child.stdin?.end();
+      },
       position: () => lines,
     };
   },
   restarting: () => false,
   takeUp: async () => undefined,
   close: () => undefined,
+  // Each Claude Code is FluidEQ's own child: nothing else holds them.
+  rest: () => undefined,
 });

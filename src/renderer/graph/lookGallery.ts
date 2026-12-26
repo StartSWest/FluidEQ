@@ -15,6 +15,11 @@ import {
   resolveSceneName,
 } from 'common/scenePacks';
 import { findGalleryScene, useGalleryFinder } from '../plus/galleryStore';
+import {
+  drawnStyleThumbnail,
+  onePerDrawing,
+  useDrawnStyles,
+} from '../utils/drawnStyles';
 import { useWearableLooks } from '../utils/storeGraphLooks';
 import { getLookWalk, useGraphPalette } from '../utils/graphStyle';
 import { useTranslation } from '../utils/I18nContext';
@@ -81,6 +86,7 @@ export const useLookGallery = (selectedLookId: string): ILookGallery => {
   const { t, locale } = useTranslation();
   const customLooks = useWearableLooks();
   const edits = useStyleEdits();
+  const drawn = useDrawnStyles();
   const palette = useGraphPalette();
   const usable = useUsableScenes();
   const away = useAwayScenes();
@@ -100,6 +106,7 @@ export const useLookGallery = (selectedLookId: string): ILookGallery => {
         memberScenes: members,
         away,
         edits,
+        drawn: onePerDrawing(drawn, selectedLookId),
         sort,
         locale,
         findInGallery,
@@ -111,6 +118,8 @@ export const useLookGallery = (selectedLookId: string): ILookGallery => {
       members,
       away,
       edits,
+      drawn,
+      selectedLookId,
       sort,
       locale,
       findInGallery,
@@ -157,6 +166,16 @@ export const useLookGallery = (selectedLookId: string): ILookGallery => {
           thumbnail: memberSceneThumbnail(scene, findGalleryScene(look.id)),
           version: scene.version,
           liked: scene,
+        } satisfies IGalleryEntry;
+      }
+      const style = drawn.find((each) => each.lookId === look.id);
+      if (style) {
+        return {
+          id: look.id,
+          name: style.name,
+          byline: t('account.plus.eyebrow'),
+          swatch: style.pack.swatch,
+          thumbnail: drawnStyleThumbnail(style),
         } satisfies IGalleryEntry;
       }
       return {
@@ -221,5 +240,5 @@ export const useLookGallery = (selectedLookId: string): ILookGallery => {
       index,
       count,
     };
-  }, [looks, selectedLookId, usable, members, lockedMembers, locale, t]);
+  }, [looks, drawn, selectedLookId, usable, members, lockedMembers, locale, t]);
 };

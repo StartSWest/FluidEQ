@@ -97,6 +97,14 @@ describe('what needs no card', () => {
     expect(needsNoCard(scene, 'Glob', { pattern: '**/*.frag' })).toBe(true);
     expect(needsNoCard(scene, 'mcp__fluideq__look_at_scene', {})).toBe(true);
 
+    ['~', '~/notes.txt', '~\\notes.txt', ' scene.frag', 'scene.frag '].forEach(
+      (named) => {
+        expect(needsNoCard(scene, 'Read', { file_path: named })).toBe(false);
+        expect(needsNoCard(scene, 'Write', { file_path: named })).toBe(false);
+        expect(needsNoCard(scene, 'Grep', { path: named })).toBe(false);
+        expect(needsNoCard(scene, 'Glob', { path: named })).toBe(false);
+      },
+    );
     expect(needsNoCard(scene, 'Bash', { command: 'ls' })).toBe(false);
     expect(needsNoCard(scene, 'PowerShell', { command: 'ls' })).toBe(false);
     expect(needsNoCard(scene, 'mcp__github__create_issue', {})).toBe(false);

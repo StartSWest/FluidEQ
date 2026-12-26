@@ -134,6 +134,7 @@ const setUp = (
       held.forEach((hand) => hand(adopt));
     },
     close: jest.fn(),
+    rest: () => undefined,
   };
   const address = jest.fn(async () => ({
     url: 'http://127.0.0.1:5000/mcp',

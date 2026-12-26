@@ -207,6 +207,22 @@ it('does not let a late source-ready reply after release enable raw playback', a
   expect(t.text()).toContain('kind=live');
 });
 
+it('is let go of at a quit without waiting for a player that never answers', async () => {
+  const { publisher, raw, prepareEngine } = setup();
+  raw.mockImplementation(
+    () =>
+      new Promise<undefined>(() => {
+        // Stuck in a driver: it never answers.
+      }),
+  );
+  prepareEngine.mockClear();
+  publisher.leave();
+  await Promise.resolve();
+  expect(raw).toHaveBeenLastCalledWith(false);
+  // Nor is the engine's folder written again, which the quit is emptying.
+  expect(prepareEngine).not.toHaveBeenCalled();
+});
+
 it('waits for the newest source revision instead of accepting an old ready status', async () => {
   const t = setup();
   t.setReady(false);

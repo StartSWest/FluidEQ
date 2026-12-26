@@ -1,14 +1,14 @@
 {
   "schema": 3,
-  "measuredAt": "2026-12-17T18:41:29.844Z",
+  "measuredAt": "2026-12-26T04:19:19.586Z",
   "sampleRateHz": 48000,
   "method": "Original-level offline renders of the factory rack and curve, with no source gain supplied.",
   "headphoneCorrection": false,
   "liveApplicationSettings": false,
   "outputDevicesOpened": false,
   "manifestSha256": "9307239f0bb2ee52a1b3dd4a0c08de2913c29dcd1f429f25fc94a428088f5431",
-  "nativeEngineSha256": "b82f1698d07a81afcebfebfc75ae4ffc46a33070b6352329f173bc616c8f9fa8",
-  "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
+  "nativeEngineSha256": "fdaf05a8c523a8f2e42dd9f691ac65d7e07cc52e8359a6bd72f2fff93953216a",
+  "nativeMeterSha256": "d90119d56caa26f76b3b1296a19b00ec4a5f8d8b011fe75b475ade5e9766f3a1",
   "processingSources": {
     "files": [
       ".erb/scripts/build-native-dsp.ts",
@@ -33,6 +33,7 @@
       "native/dsp-core/include/fluideq/deesser.h",
       "native/dsp-core/include/fluideq/denoise.h",
       "native/dsp-core/include/fluideq/denormals.h",
+      "native/dsp-core/include/fluideq/dialogue.h",
       "native/dsp-core/include/fluideq/dimension.h",
       "native/dsp-core/include/fluideq/doorbell.h",
       "native/dsp-core/include/fluideq/drive.h",
@@ -62,7 +63,9 @@
       "native/dsp-core/include/fluideq/resampler.h",
       "native/dsp-core/include/fluideq/reverb.h",
       "native/dsp-core/include/fluideq/room.h",
+      "native/dsp-core/include/fluideq/room_recording.h",
       "native/dsp-core/include/fluideq/saturate.h",
+      "native/dsp-core/include/fluideq/settings_compare.h",
       "native/dsp-core/include/fluideq/voice.h",
       "native/dsp-core/src/analog_diode.cpp",
       "native/dsp-core/src/bass_forge.cpp",
@@ -75,8 +78,10 @@
       "native/dsp-core/src/biquad.cpp",
       "native/dsp-core/src/biquad_matched.cpp",
       "native/dsp-core/src/chain.cpp",
+      "native/dsp-core/src/chain_crossing.cpp",
       "native/dsp-core/src/chain_decode.cpp",
       "native/dsp-core/src/chain_deesser.cpp",
+      "native/dsp-core/src/chain_dialogue.cpp",
       "native/dsp-core/src/chain_eq.cpp",
       "native/dsp-core/src/chain_eq_delay.cpp",
       "native/dsp-core/src/chain_eq_drive.cpp",
@@ -119,6 +124,9 @@
       "native/dsp-core/src/denoise_voice_blend.h",
       "native/dsp-core/src/denoise_voice_model.cpp",
       "native/dsp-core/src/denoise_voice_model.h",
+      "native/dsp-core/src/dialogue.cpp",
+      "native/dsp-core/src/dialogue_decide.cpp",
+      "native/dsp-core/src/dialogue_internal.h",
       "native/dsp-core/src/dimension.cpp",
       "native/dsp-core/src/doorbell.cpp",
       "native/dsp-core/src/drive.cpp",
@@ -129,6 +137,8 @@
       "native/dsp-core/src/exciter_guard.cpp",
       "native/dsp-core/src/exciter_oversample.cpp",
       "native/dsp-core/src/fft.cpp",
+      "native/dsp-core/src/fft_lanes.h",
+      "native/dsp-core/src/fft_passes.h",
       "native/dsp-core/src/footsteps.cpp",
       "native/dsp-core/src/footsteps_bed.cpp",
       "native/dsp-core/src/footsteps_decide.cpp",
@@ -189,8 +199,12 @@
       "native/dsp-core/src/room_interpolation.cpp",
       "native/dsp-core/src/room_interpolation.h",
       "native/dsp-core/src/room_kernels.cpp",
+      "native/dsp-core/src/room_paths.cpp",
+      "native/dsp-core/src/room_paths.h",
       "native/dsp-core/src/room_rate.cpp",
       "native/dsp-core/src/room_rate.h",
+      "native/dsp-core/src/room_recording.cpp",
+      "native/dsp-core/src/room_recording.h",
       "native/dsp-core/src/saturate.cpp",
       "native/dsp-core/src/voice.cpp",
       "native/dsp-core/src/voice_level.cpp",
@@ -198,15 +212,24 @@
       "native/dsp-core/tests/music_factory_test.cpp",
       "native/dsp-host/src/analysis_publication.h",
       "native/dsp-host/src/audio_backend.h",
+      "native/dsp-host/src/background_work.h",
       "native/dsp-host/src/chain_exchange.h",
       "native/dsp-host/src/chain_route.h",
+      "native/dsp-host/src/decoders/any_decoder.cpp",
+      "native/dsp-host/src/decoders/any_decoder.h",
+      "native/dsp-host/src/decoders/channel_levels.cpp",
+      "native/dsp-host/src/decoders/channel_levels.h",
       "native/dsp-host/src/decoders/compressed_decoder.cpp",
       "native/dsp-host/src/decoders/compressed_decoder.h",
+      "native/dsp-host/src/decoders/fold_level.cpp",
+      "native/dsp-host/src/decoders/fold_level.h",
       "native/dsp-host/src/decoders/media_decoder.h",
       "native/dsp-host/src/decoders/pcm_decoder.cpp",
       "native/dsp-host/src/decoders/pcm_decoder.h",
       "native/dsp-host/src/decoders/platform/unsupported_media_decoder.cpp",
       "native/dsp-host/src/decoders/platform/windows/media_foundation_decoder.cpp",
+      "native/dsp-host/src/decoders/source_layout.cpp",
+      "native/dsp-host/src/decoders/source_layout.h",
       "native/dsp-host/src/decoders/vendor/dr_flac.h",
       "native/dsp-host/src/decoders/vendor/dr_mp3.h",
       "native/dsp-host/src/decoders/vendor/stb_vorbis.c",
@@ -222,16 +245,24 @@
       "native/dsp-host/src/main.cpp",
       "native/dsp-host/src/parent_watch.cpp",
       "native/dsp-host/src/parent_watch.h",
+      "native/dsp-host/src/platform/background_work_posix.cpp",
       "native/dsp-host/src/platform/unsupported_backend.cpp",
       "native/dsp-host/src/platform/unsupported_process_stats.cpp",
+      "native/dsp-host/src/platform/windows/background_work_windows.cpp",
       "native/dsp-host/src/platform/windows/device_watch.cpp",
       "native/dsp-host/src/platform/windows/device_watch.h",
       "native/dsp-host/src/platform/windows/process_stats_windows.cpp",
       "native/dsp-host/src/platform/windows/wasapi_backend.cpp",
       "native/dsp-host/src/process_stats.h",
       "native/dsp-host/src/processing_latency.h",
+      "native/dsp-host/src/song_level.cpp",
+      "native/dsp-host/src/song_level.h",
+      "native/dsp-host/src/song_wave.cpp",
+      "native/dsp-host/src/song_wave.h",
       "native/dsp-host/src/vendor/onnxruntime_c_api.h",
       "native/dsp-host/src/vendor/onnxruntime_ep_c_api.h",
+      "native/dsp-host/src/whole_song.cpp",
+      "native/dsp-host/src/whole_song.h",
       "native/dsp-host/src/wire.h",
       "native/system-apo/CMakeLists.txt",
       "native/system-apo/include/fluideq_engine/config.h",
@@ -253,6 +284,8 @@
       "native/system-apo/src/chain_signature.h",
       "native/system-apo/src/channel_layout.cpp",
       "native/system-apo/src/channel_layout.h",
+      "native/system-apo/src/channel_meter.cpp",
+      "native/system-apo/src/channel_meter.h",
       "native/system-apo/src/config.cpp",
       "native/system-apo/src/config_file.cpp",
       "native/system-apo/src/config_file.h",
@@ -304,6 +337,8 @@
       "native/system-apo/src/programme.h",
       "native/system-apo/src/room_head.cpp",
       "native/system-apo/src/room_head.h",
+      "native/system-apo/src/room_recording_file.cpp",
+      "native/system-apo/src/room_recording_file.h",
       "native/system-apo/src/silence_flush.h",
       "native/system-apo/src/song_level_memory.h",
       "native/system-apo/src/source_analysis.cpp",
@@ -348,6 +383,9 @@
       "src/common/dsp/deckState.ts",
       "src/common/dsp/denoisePresets.ts",
       "src/common/dsp/diagnostics.ts",
+      "src/common/dsp/dialoguePresets.ts",
+      "src/common/dsp/dialogueStage.ts",
+      "src/common/dsp/dialogueWire.ts",
       "src/common/dsp/dimensionPresets.ts",
       "src/common/dsp/dspChainPresetFile.ts",
       "src/common/dsp/dynamicsPresets.ts",
@@ -388,6 +426,7 @@
       "src/common/dsp/knobEqWire.ts",
       "src/common/dsp/masterPresets.ts",
       "src/common/dsp/maximizerPresets.ts",
+      "src/common/dsp/monitors.ts",
       "src/common/dsp/nativeParameters.ts",
       "src/common/dsp/nativeTransport.ts",
       "src/common/dsp/noiseProfile.ts",
@@ -401,11 +440,15 @@
       "src/common/dsp/presetVoicing.ts",
       "src/common/dsp/presets.ts",
       "src/common/dsp/rackEdited.ts",
+      "src/common/dsp/rackPhase.ts",
       "src/common/dsp/rackTreble.ts",
+      "src/common/dsp/recordedRooms.ts",
       "src/common/dsp/reverbStage.ts",
       "src/common/dsp/reverbWire.ts",
+      "src/common/dsp/roomImport.ts",
       "src/common/dsp/roomPresets.ts",
       "src/common/dsp/roomProfilesFixture.ts",
+      "src/common/dsp/roomRecording.ts",
       "src/common/dsp/roomReport.ts",
       "src/common/dsp/roomSpeakers.ts",
       "src/common/dsp/roomTone.ts",
@@ -437,7 +480,7 @@
       "src/renderer/dsp/oversample.ts",
       "src/renderer/dsp/truePeak.ts"
     ],
-    "sha256": "e18512d08255410e661ce236ea16773ffcd9b1d9ffe566e994066bb4552579f7"
+    "sha256": "de7cc8311b48b01d91e6c853a14af56f232d390f3a0035f344d5f93b5f65b472"
   },
   "fixtureSha256": "23ac02a1220a02d80515384f282ae8c171364609ae68b6b12aea54bb5ca13f82",
   "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
@@ -1121,9 +1164,9 @@
       "id": "pop",
       "chainId": "pop",
       "provenance": {
-        "nativeEngineSha256": "b82f1698d07a81afcebfebfc75ae4ffc46a33070b6352329f173bc616c8f9fa8",
-        "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
-        "processingSha256": "e18512d08255410e661ce236ea16773ffcd9b1d9ffe566e994066bb4552579f7",
+        "nativeEngineSha256": "fdaf05a8c523a8f2e42dd9f691ac65d7e07cc52e8359a6bd72f2fff93953216a",
+        "nativeMeterSha256": "d90119d56caa26f76b3b1296a19b00ec4a5f8d8b011fe75b475ade5e9766f3a1",
+        "processingSha256": "de7cc8311b48b01d91e6c853a14af56f232d390f3a0035f344d5f93b5f65b472",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -1646,6 +1689,14 @@
           "texture": 0,
           "voice": "valve"
         },
+        "dialogue": {
+          "enabled": false,
+          "presetId": "movie",
+          "isolate": false,
+          "clarity": 0.6,
+          "guard": 0.8,
+          "ai": false
+        },
         "bassPunch": {
           "enabled": true,
           "isolate": false,
@@ -1690,6 +1741,7 @@
         "room": {
           "enabled": false,
           "presetId": "livingRoom",
+          "recording": 0,
           "rendererVersion": 1,
           "earlyReflectionDb": 0,
           "ambienceMix": 0,
@@ -1985,9 +2037,9 @@
       "id": "dancePop",
       "chainId": "dancePop",
       "provenance": {
-        "nativeEngineSha256": "b82f1698d07a81afcebfebfc75ae4ffc46a33070b6352329f173bc616c8f9fa8",
-        "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
-        "processingSha256": "e18512d08255410e661ce236ea16773ffcd9b1d9ffe566e994066bb4552579f7",
+        "nativeEngineSha256": "fdaf05a8c523a8f2e42dd9f691ac65d7e07cc52e8359a6bd72f2fff93953216a",
+        "nativeMeterSha256": "d90119d56caa26f76b3b1296a19b00ec4a5f8d8b011fe75b475ade5e9766f3a1",
+        "processingSha256": "de7cc8311b48b01d91e6c853a14af56f232d390f3a0035f344d5f93b5f65b472",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -2510,6 +2562,14 @@
           "texture": 0,
           "voice": "valve"
         },
+        "dialogue": {
+          "enabled": false,
+          "presetId": "movie",
+          "isolate": false,
+          "clarity": 0.6,
+          "guard": 0.8,
+          "ai": false
+        },
         "bassPunch": {
           "enabled": true,
           "isolate": false,
@@ -2554,6 +2614,7 @@
         "room": {
           "enabled": false,
           "presetId": "livingRoom",
+          "recording": 0,
           "rendererVersion": 1,
           "earlyReflectionDb": 0,
           "ambienceMix": 0,
@@ -2847,9 +2908,9 @@
       "id": "indiePop",
       "chainId": "indiePop",
       "provenance": {
-        "nativeEngineSha256": "b82f1698d07a81afcebfebfc75ae4ffc46a33070b6352329f173bc616c8f9fa8",
-        "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
-        "processingSha256": "e18512d08255410e661ce236ea16773ffcd9b1d9ffe566e994066bb4552579f7",
+        "nativeEngineSha256": "fdaf05a8c523a8f2e42dd9f691ac65d7e07cc52e8359a6bd72f2fff93953216a",
+        "nativeMeterSha256": "d90119d56caa26f76b3b1296a19b00ec4a5f8d8b011fe75b475ade5e9766f3a1",
+        "processingSha256": "de7cc8311b48b01d91e6c853a14af56f232d390f3a0035f344d5f93b5f65b472",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -3373,6 +3434,14 @@
           "texture": 0,
           "voice": "valve"
         },
+        "dialogue": {
+          "enabled": false,
+          "presetId": "movie",
+          "isolate": false,
+          "clarity": 0.6,
+          "guard": 0.8,
+          "ai": false
+        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -3417,6 +3486,7 @@
         "room": {
           "enabled": false,
           "presetId": "livingRoom",
+          "recording": 0,
           "rendererVersion": 1,
           "earlyReflectionDb": 0,
           "ambienceMix": 0,
@@ -3710,9 +3780,9 @@
       "id": "synthPop",
       "chainId": "synthPop",
       "provenance": {
-        "nativeEngineSha256": "b82f1698d07a81afcebfebfc75ae4ffc46a33070b6352329f173bc616c8f9fa8",
-        "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
-        "processingSha256": "e18512d08255410e661ce236ea16773ffcd9b1d9ffe566e994066bb4552579f7",
+        "nativeEngineSha256": "fdaf05a8c523a8f2e42dd9f691ac65d7e07cc52e8359a6bd72f2fff93953216a",
+        "nativeMeterSha256": "d90119d56caa26f76b3b1296a19b00ec4a5f8d8b011fe75b475ade5e9766f3a1",
+        "processingSha256": "de7cc8311b48b01d91e6c853a14af56f232d390f3a0035f344d5f93b5f65b472",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -4236,6 +4306,14 @@
           "texture": 0,
           "voice": "valve"
         },
+        "dialogue": {
+          "enabled": false,
+          "presetId": "movie",
+          "isolate": false,
+          "clarity": 0.6,
+          "guard": 0.8,
+          "ai": false
+        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -4280,6 +4358,7 @@
         "room": {
           "enabled": false,
           "presetId": "livingRoom",
+          "recording": 0,
           "rendererVersion": 1,
           "earlyReflectionDb": 0,
           "ambienceMix": 0,
@@ -4573,9 +4652,9 @@
       "id": "newWave",
       "chainId": "newWave",
       "provenance": {
-        "nativeEngineSha256": "b82f1698d07a81afcebfebfc75ae4ffc46a33070b6352329f173bc616c8f9fa8",
-        "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
-        "processingSha256": "e18512d08255410e661ce236ea16773ffcd9b1d9ffe566e994066bb4552579f7",
+        "nativeEngineSha256": "fdaf05a8c523a8f2e42dd9f691ac65d7e07cc52e8359a6bd72f2fff93953216a",
+        "nativeMeterSha256": "d90119d56caa26f76b3b1296a19b00ec4a5f8d8b011fe75b475ade5e9766f3a1",
+        "processingSha256": "de7cc8311b48b01d91e6c853a14af56f232d390f3a0035f344d5f93b5f65b472",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -5099,6 +5178,14 @@
           "texture": 0,
           "voice": "valve"
         },
+        "dialogue": {
+          "enabled": false,
+          "presetId": "movie",
+          "isolate": false,
+          "clarity": 0.6,
+          "guard": 0.8,
+          "ai": false
+        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -5143,6 +5230,7 @@
         "room": {
           "enabled": false,
           "presetId": "livingRoom",
+          "recording": 0,
           "rendererVersion": 1,
           "earlyReflectionDb": 0,
           "ambienceMix": 0,
@@ -5436,9 +5524,9 @@
       "id": "kPop",
       "chainId": "kPop",
       "provenance": {
-        "nativeEngineSha256": "b82f1698d07a81afcebfebfc75ae4ffc46a33070b6352329f173bc616c8f9fa8",
-        "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
-        "processingSha256": "e18512d08255410e661ce236ea16773ffcd9b1d9ffe566e994066bb4552579f7",
+        "nativeEngineSha256": "fdaf05a8c523a8f2e42dd9f691ac65d7e07cc52e8359a6bd72f2fff93953216a",
+        "nativeMeterSha256": "d90119d56caa26f76b3b1296a19b00ec4a5f8d8b011fe75b475ade5e9766f3a1",
+        "processingSha256": "de7cc8311b48b01d91e6c853a14af56f232d390f3a0035f344d5f93b5f65b472",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -5961,6 +6049,14 @@
           "texture": 0,
           "voice": "valve"
         },
+        "dialogue": {
+          "enabled": false,
+          "presetId": "movie",
+          "isolate": false,
+          "clarity": 0.6,
+          "guard": 0.8,
+          "ai": false
+        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -6005,6 +6101,7 @@
         "room": {
           "enabled": false,
           "presetId": "livingRoom",
+          "recording": 0,
           "rendererVersion": 1,
           "earlyReflectionDb": 0,
           "ambienceMix": 0,
@@ -6292,9 +6389,9 @@
       "id": "jPop",
       "chainId": "jPop",
       "provenance": {
-        "nativeEngineSha256": "b82f1698d07a81afcebfebfc75ae4ffc46a33070b6352329f173bc616c8f9fa8",
-        "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
-        "processingSha256": "e18512d08255410e661ce236ea16773ffcd9b1d9ffe566e994066bb4552579f7",
+        "nativeEngineSha256": "fdaf05a8c523a8f2e42dd9f691ac65d7e07cc52e8359a6bd72f2fff93953216a",
+        "nativeMeterSha256": "d90119d56caa26f76b3b1296a19b00ec4a5f8d8b011fe75b475ade5e9766f3a1",
+        "processingSha256": "de7cc8311b48b01d91e6c853a14af56f232d390f3a0035f344d5f93b5f65b472",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -6818,6 +6915,14 @@
           "texture": 0,
           "voice": "valve"
         },
+        "dialogue": {
+          "enabled": false,
+          "presetId": "movie",
+          "isolate": false,
+          "clarity": 0.6,
+          "guard": 0.8,
+          "ai": false
+        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -6862,6 +6967,7 @@
         "room": {
           "enabled": false,
           "presetId": "livingRoom",
+          "recording": 0,
           "rendererVersion": 1,
           "earlyReflectionDb": 0,
           "ambienceMix": 0,
@@ -7155,9 +7261,9 @@
       "id": "cPop",
       "chainId": "cPop",
       "provenance": {
-        "nativeEngineSha256": "b82f1698d07a81afcebfebfc75ae4ffc46a33070b6352329f173bc616c8f9fa8",
-        "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
-        "processingSha256": "e18512d08255410e661ce236ea16773ffcd9b1d9ffe566e994066bb4552579f7",
+        "nativeEngineSha256": "fdaf05a8c523a8f2e42dd9f691ac65d7e07cc52e8359a6bd72f2fff93953216a",
+        "nativeMeterSha256": "d90119d56caa26f76b3b1296a19b00ec4a5f8d8b011fe75b475ade5e9766f3a1",
+        "processingSha256": "de7cc8311b48b01d91e6c853a14af56f232d390f3a0035f344d5f93b5f65b472",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -7681,6 +7787,14 @@
           "texture": 0,
           "voice": "valve"
         },
+        "dialogue": {
+          "enabled": false,
+          "presetId": "movie",
+          "isolate": false,
+          "clarity": 0.6,
+          "guard": 0.8,
+          "ai": false
+        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -7725,6 +7839,7 @@
         "room": {
           "enabled": false,
           "presetId": "livingRoom",
+          "recording": 0,
           "rendererVersion": 1,
           "earlyReflectionDb": 0,
           "ambienceMix": 0,
@@ -8018,9 +8133,9 @@
       "id": "ballad",
       "chainId": "ballad",
       "provenance": {
-        "nativeEngineSha256": "b82f1698d07a81afcebfebfc75ae4ffc46a33070b6352329f173bc616c8f9fa8",
-        "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
-        "processingSha256": "e18512d08255410e661ce236ea16773ffcd9b1d9ffe566e994066bb4552579f7",
+        "nativeEngineSha256": "fdaf05a8c523a8f2e42dd9f691ac65d7e07cc52e8359a6bd72f2fff93953216a",
+        "nativeMeterSha256": "d90119d56caa26f76b3b1296a19b00ec4a5f8d8b011fe75b475ade5e9766f3a1",
+        "processingSha256": "de7cc8311b48b01d91e6c853a14af56f232d390f3a0035f344d5f93b5f65b472",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -8544,6 +8659,14 @@
           "texture": 0,
           "voice": "valve"
         },
+        "dialogue": {
+          "enabled": false,
+          "presetId": "movie",
+          "isolate": false,
+          "clarity": 0.6,
+          "guard": 0.8,
+          "ai": false
+        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -8588,6 +8711,7 @@
         "room": {
           "enabled": false,
           "presetId": "livingRoom",
+          "recording": 0,
           "rendererVersion": 1,
           "earlyReflectionDb": 0,
           "ambienceMix": 0,
@@ -8873,9 +8997,9 @@
       "id": "rock",
       "chainId": "rock",
       "provenance": {
-        "nativeEngineSha256": "b82f1698d07a81afcebfebfc75ae4ffc46a33070b6352329f173bc616c8f9fa8",
-        "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
-        "processingSha256": "e18512d08255410e661ce236ea16773ffcd9b1d9ffe566e994066bb4552579f7",
+        "nativeEngineSha256": "fdaf05a8c523a8f2e42dd9f691ac65d7e07cc52e8359a6bd72f2fff93953216a",
+        "nativeMeterSha256": "d90119d56caa26f76b3b1296a19b00ec4a5f8d8b011fe75b475ade5e9766f3a1",
+        "processingSha256": "de7cc8311b48b01d91e6c853a14af56f232d390f3a0035f344d5f93b5f65b472",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -9399,6 +9523,14 @@
           "texture": 0,
           "voice": "valve"
         },
+        "dialogue": {
+          "enabled": false,
+          "presetId": "movie",
+          "isolate": false,
+          "clarity": 0.6,
+          "guard": 0.8,
+          "ai": false
+        },
         "bassPunch": {
           "enabled": true,
           "isolate": false,
@@ -9443,6 +9575,7 @@
         "room": {
           "enabled": false,
           "presetId": "livingRoom",
+          "recording": 0,
           "rendererVersion": 1,
           "earlyReflectionDb": 0,
           "ambienceMix": 0,
@@ -9736,9 +9869,9 @@
       "id": "popRock",
       "chainId": "popRock",
       "provenance": {
-        "nativeEngineSha256": "b82f1698d07a81afcebfebfc75ae4ffc46a33070b6352329f173bc616c8f9fa8",
-        "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
-        "processingSha256": "e18512d08255410e661ce236ea16773ffcd9b1d9ffe566e994066bb4552579f7",
+        "nativeEngineSha256": "fdaf05a8c523a8f2e42dd9f691ac65d7e07cc52e8359a6bd72f2fff93953216a",
+        "nativeMeterSha256": "d90119d56caa26f76b3b1296a19b00ec4a5f8d8b011fe75b475ade5e9766f3a1",
+        "processingSha256": "de7cc8311b48b01d91e6c853a14af56f232d390f3a0035f344d5f93b5f65b472",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -10262,6 +10395,14 @@
           "texture": 0,
           "voice": "valve"
         },
+        "dialogue": {
+          "enabled": false,
+          "presetId": "movie",
+          "isolate": false,
+          "clarity": 0.6,
+          "guard": 0.8,
+          "ai": false
+        },
         "bassPunch": {
           "enabled": true,
           "isolate": false,
@@ -10306,6 +10447,7 @@
         "room": {
           "enabled": false,
           "presetId": "livingRoom",
+          "recording": 0,
           "rendererVersion": 1,
           "earlyReflectionDb": 0,
           "ambienceMix": 0,
@@ -10599,9 +10741,9 @@
       "id": "classicRock",
       "chainId": "classicRock",
       "provenance": {
-        "nativeEngineSha256": "b82f1698d07a81afcebfebfc75ae4ffc46a33070b6352329f173bc616c8f9fa8",
-        "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
-        "processingSha256": "e18512d08255410e661ce236ea16773ffcd9b1d9ffe566e994066bb4552579f7",
+        "nativeEngineSha256": "fdaf05a8c523a8f2e42dd9f691ac65d7e07cc52e8359a6bd72f2fff93953216a",
+        "nativeMeterSha256": "d90119d56caa26f76b3b1296a19b00ec4a5f8d8b011fe75b475ade5e9766f3a1",
+        "processingSha256": "de7cc8311b48b01d91e6c853a14af56f232d390f3a0035f344d5f93b5f65b472",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -11125,6 +11267,14 @@
           "texture": 0,
           "voice": "valve"
         },
+        "dialogue": {
+          "enabled": false,
+          "presetId": "movie",
+          "isolate": false,
+          "clarity": 0.6,
+          "guard": 0.8,
+          "ai": false
+        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -11169,6 +11319,7 @@
         "room": {
           "enabled": false,
           "presetId": "livingRoom",
+          "recording": 0,
           "rendererVersion": 1,
           "earlyReflectionDb": 0,
           "ambienceMix": 0,
@@ -11462,9 +11613,9 @@
       "id": "alternativeRock",
       "chainId": "alternativeRock",
       "provenance": {
-        "nativeEngineSha256": "b82f1698d07a81afcebfebfc75ae4ffc46a33070b6352329f173bc616c8f9fa8",
-        "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
-        "processingSha256": "e18512d08255410e661ce236ea16773ffcd9b1d9ffe566e994066bb4552579f7",
+        "nativeEngineSha256": "fdaf05a8c523a8f2e42dd9f691ac65d7e07cc52e8359a6bd72f2fff93953216a",
+        "nativeMeterSha256": "d90119d56caa26f76b3b1296a19b00ec4a5f8d8b011fe75b475ade5e9766f3a1",
+        "processingSha256": "de7cc8311b48b01d91e6c853a14af56f232d390f3a0035f344d5f93b5f65b472",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -11988,6 +12139,14 @@
           "texture": 0,
           "voice": "valve"
         },
+        "dialogue": {
+          "enabled": false,
+          "presetId": "movie",
+          "isolate": false,
+          "clarity": 0.6,
+          "guard": 0.8,
+          "ai": false
+        },
         "bassPunch": {
           "enabled": true,
           "isolate": false,
@@ -12032,6 +12191,7 @@
         "room": {
           "enabled": false,
           "presetId": "livingRoom",
+          "recording": 0,
           "rendererVersion": 1,
           "earlyReflectionDb": 0,
           "ambienceMix": 0,
@@ -12325,9 +12485,9 @@
       "id": "indieRock",
       "chainId": "indieRock",
       "provenance": {
-        "nativeEngineSha256": "b82f1698d07a81afcebfebfc75ae4ffc46a33070b6352329f173bc616c8f9fa8",
-        "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
-        "processingSha256": "e18512d08255410e661ce236ea16773ffcd9b1d9ffe566e994066bb4552579f7",
+        "nativeEngineSha256": "fdaf05a8c523a8f2e42dd9f691ac65d7e07cc52e8359a6bd72f2fff93953216a",
+        "nativeMeterSha256": "d90119d56caa26f76b3b1296a19b00ec4a5f8d8b011fe75b475ade5e9766f3a1",
+        "processingSha256": "de7cc8311b48b01d91e6c853a14af56f232d390f3a0035f344d5f93b5f65b472",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -12851,6 +13011,14 @@
           "texture": 0,
           "voice": "valve"
         },
+        "dialogue": {
+          "enabled": false,
+          "presetId": "movie",
+          "isolate": false,
+          "clarity": 0.6,
+          "guard": 0.8,
+          "ai": false
+        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -12895,6 +13063,7 @@
         "room": {
           "enabled": false,
           "presetId": "livingRoom",
+          "recording": 0,
           "rendererVersion": 1,
           "earlyReflectionDb": 0,
           "ambienceMix": 0,
@@ -13180,9 +13349,9 @@
       "id": "progressiveRock",
       "chainId": "progressiveRock",
       "provenance": {
-        "nativeEngineSha256": "b82f1698d07a81afcebfebfc75ae4ffc46a33070b6352329f173bc616c8f9fa8",
-        "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
-        "processingSha256": "e18512d08255410e661ce236ea16773ffcd9b1d9ffe566e994066bb4552579f7",
+        "nativeEngineSha256": "fdaf05a8c523a8f2e42dd9f691ac65d7e07cc52e8359a6bd72f2fff93953216a",
+        "nativeMeterSha256": "d90119d56caa26f76b3b1296a19b00ec4a5f8d8b011fe75b475ade5e9766f3a1",
+        "processingSha256": "de7cc8311b48b01d91e6c853a14af56f232d390f3a0035f344d5f93b5f65b472",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -13706,6 +13875,14 @@
           "texture": 0,
           "voice": "valve"
         },
+        "dialogue": {
+          "enabled": false,
+          "presetId": "movie",
+          "isolate": false,
+          "clarity": 0.6,
+          "guard": 0.8,
+          "ai": false
+        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -13750,6 +13927,7 @@
         "room": {
           "enabled": false,
           "presetId": "livingRoom",
+          "recording": 0,
           "rendererVersion": 1,
           "earlyReflectionDb": 0,
           "ambienceMix": 0,
@@ -14035,9 +14213,9 @@
       "id": "hardRock",
       "chainId": "hardRock",
       "provenance": {
-        "nativeEngineSha256": "b82f1698d07a81afcebfebfc75ae4ffc46a33070b6352329f173bc616c8f9fa8",
-        "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
-        "processingSha256": "e18512d08255410e661ce236ea16773ffcd9b1d9ffe566e994066bb4552579f7",
+        "nativeEngineSha256": "fdaf05a8c523a8f2e42dd9f691ac65d7e07cc52e8359a6bd72f2fff93953216a",
+        "nativeMeterSha256": "d90119d56caa26f76b3b1296a19b00ec4a5f8d8b011fe75b475ade5e9766f3a1",
+        "processingSha256": "de7cc8311b48b01d91e6c853a14af56f232d390f3a0035f344d5f93b5f65b472",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -14561,6 +14739,14 @@
           "texture": 0,
           "voice": "valve"
         },
+        "dialogue": {
+          "enabled": false,
+          "presetId": "movie",
+          "isolate": false,
+          "clarity": 0.6,
+          "guard": 0.8,
+          "ai": false
+        },
         "bassPunch": {
           "enabled": true,
           "isolate": false,
@@ -14605,6 +14791,7 @@
         "room": {
           "enabled": false,
           "presetId": "livingRoom",
+          "recording": 0,
           "rendererVersion": 1,
           "earlyReflectionDb": 0,
           "ambienceMix": 0,
@@ -14898,9 +15085,9 @@
       "id": "metal",
       "chainId": "metal",
       "provenance": {
-        "nativeEngineSha256": "b82f1698d07a81afcebfebfc75ae4ffc46a33070b6352329f173bc616c8f9fa8",
-        "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
-        "processingSha256": "e18512d08255410e661ce236ea16773ffcd9b1d9ffe566e994066bb4552579f7",
+        "nativeEngineSha256": "fdaf05a8c523a8f2e42dd9f691ac65d7e07cc52e8359a6bd72f2fff93953216a",
+        "nativeMeterSha256": "d90119d56caa26f76b3b1296a19b00ec4a5f8d8b011fe75b475ade5e9766f3a1",
+        "processingSha256": "de7cc8311b48b01d91e6c853a14af56f232d390f3a0035f344d5f93b5f65b472",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -15424,6 +15611,14 @@
           "texture": 0,
           "voice": "valve"
         },
+        "dialogue": {
+          "enabled": false,
+          "presetId": "movie",
+          "isolate": false,
+          "clarity": 0.6,
+          "guard": 0.8,
+          "ai": false
+        },
         "bassPunch": {
           "enabled": true,
           "isolate": false,
@@ -15468,6 +15663,7 @@
         "room": {
           "enabled": false,
           "presetId": "livingRoom",
+          "recording": 0,
           "rendererVersion": 1,
           "earlyReflectionDb": 0,
           "ambienceMix": 0,
@@ -15761,9 +15957,9 @@
       "id": "punk",
       "chainId": "punk",
       "provenance": {
-        "nativeEngineSha256": "b82f1698d07a81afcebfebfc75ae4ffc46a33070b6352329f173bc616c8f9fa8",
-        "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
-        "processingSha256": "e18512d08255410e661ce236ea16773ffcd9b1d9ffe566e994066bb4552579f7",
+        "nativeEngineSha256": "fdaf05a8c523a8f2e42dd9f691ac65d7e07cc52e8359a6bd72f2fff93953216a",
+        "nativeMeterSha256": "d90119d56caa26f76b3b1296a19b00ec4a5f8d8b011fe75b475ade5e9766f3a1",
+        "processingSha256": "de7cc8311b48b01d91e6c853a14af56f232d390f3a0035f344d5f93b5f65b472",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -16287,6 +16483,14 @@
           "texture": 0,
           "voice": "valve"
         },
+        "dialogue": {
+          "enabled": false,
+          "presetId": "movie",
+          "isolate": false,
+          "clarity": 0.6,
+          "guard": 0.8,
+          "ai": false
+        },
         "bassPunch": {
           "enabled": true,
           "isolate": false,
@@ -16331,6 +16535,7 @@
         "room": {
           "enabled": false,
           "presetId": "livingRoom",
+          "recording": 0,
           "rendererVersion": 1,
           "earlyReflectionDb": 0,
           "ambienceMix": 0,
@@ -16624,9 +16829,9 @@
       "id": "popPunk",
       "chainId": "popPunk",
       "provenance": {
-        "nativeEngineSha256": "b82f1698d07a81afcebfebfc75ae4ffc46a33070b6352329f173bc616c8f9fa8",
-        "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
-        "processingSha256": "e18512d08255410e661ce236ea16773ffcd9b1d9ffe566e994066bb4552579f7",
+        "nativeEngineSha256": "fdaf05a8c523a8f2e42dd9f691ac65d7e07cc52e8359a6bd72f2fff93953216a",
+        "nativeMeterSha256": "d90119d56caa26f76b3b1296a19b00ec4a5f8d8b011fe75b475ade5e9766f3a1",
+        "processingSha256": "de7cc8311b48b01d91e6c853a14af56f232d390f3a0035f344d5f93b5f65b472",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -17150,6 +17355,14 @@
           "texture": 0,
           "voice": "valve"
         },
+        "dialogue": {
+          "enabled": false,
+          "presetId": "movie",
+          "isolate": false,
+          "clarity": 0.6,
+          "guard": 0.8,
+          "ai": false
+        },
         "bassPunch": {
           "enabled": true,
           "isolate": false,
@@ -17194,6 +17407,7 @@
         "room": {
           "enabled": false,
           "presetId": "livingRoom",
+          "recording": 0,
           "rendererVersion": 1,
           "earlyReflectionDb": 0,
           "ambienceMix": 0,
@@ -17487,9 +17701,9 @@
       "id": "grunge",
       "chainId": "grunge",
       "provenance": {
-        "nativeEngineSha256": "b82f1698d07a81afcebfebfc75ae4ffc46a33070b6352329f173bc616c8f9fa8",
-        "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
-        "processingSha256": "e18512d08255410e661ce236ea16773ffcd9b1d9ffe566e994066bb4552579f7",
+        "nativeEngineSha256": "fdaf05a8c523a8f2e42dd9f691ac65d7e07cc52e8359a6bd72f2fff93953216a",
+        "nativeMeterSha256": "d90119d56caa26f76b3b1296a19b00ec4a5f8d8b011fe75b475ade5e9766f3a1",
+        "processingSha256": "de7cc8311b48b01d91e6c853a14af56f232d390f3a0035f344d5f93b5f65b472",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -18013,6 +18227,14 @@
           "texture": 0,
           "voice": "valve"
         },
+        "dialogue": {
+          "enabled": false,
+          "presetId": "movie",
+          "isolate": false,
+          "clarity": 0.6,
+          "guard": 0.8,
+          "ai": false
+        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -18057,6 +18279,7 @@
         "room": {
           "enabled": false,
           "presetId": "livingRoom",
+          "recording": 0,
           "rendererVersion": 1,
           "earlyReflectionDb": 0,
           "ambienceMix": 0,
@@ -18342,9 +18565,9 @@
       "id": "country",
       "chainId": "country",
       "provenance": {
-        "nativeEngineSha256": "b82f1698d07a81afcebfebfc75ae4ffc46a33070b6352329f173bc616c8f9fa8",
-        "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
-        "processingSha256": "e18512d08255410e661ce236ea16773ffcd9b1d9ffe566e994066bb4552579f7",
+        "nativeEngineSha256": "fdaf05a8c523a8f2e42dd9f691ac65d7e07cc52e8359a6bd72f2fff93953216a",
+        "nativeMeterSha256": "d90119d56caa26f76b3b1296a19b00ec4a5f8d8b011fe75b475ade5e9766f3a1",
+        "processingSha256": "de7cc8311b48b01d91e6c853a14af56f232d390f3a0035f344d5f93b5f65b472",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -18868,6 +19091,14 @@
           "texture": 0,
           "voice": "valve"
         },
+        "dialogue": {
+          "enabled": false,
+          "presetId": "movie",
+          "isolate": false,
+          "clarity": 0.6,
+          "guard": 0.8,
+          "ai": false
+        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -18912,6 +19143,7 @@
         "room": {
           "enabled": false,
           "presetId": "livingRoom",
+          "recording": 0,
           "rendererVersion": 1,
           "earlyReflectionDb": 0,
           "ambienceMix": 0,
@@ -19205,9 +19437,9 @@
       "id": "modernCountry",
       "chainId": "modernCountry",
       "provenance": {
-        "nativeEngineSha256": "b82f1698d07a81afcebfebfc75ae4ffc46a33070b6352329f173bc616c8f9fa8",
-        "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
-        "processingSha256": "e18512d08255410e661ce236ea16773ffcd9b1d9ffe566e994066bb4552579f7",
+        "nativeEngineSha256": "fdaf05a8c523a8f2e42dd9f691ac65d7e07cc52e8359a6bd72f2fff93953216a",
+        "nativeMeterSha256": "d90119d56caa26f76b3b1296a19b00ec4a5f8d8b011fe75b475ade5e9766f3a1",
+        "processingSha256": "de7cc8311b48b01d91e6c853a14af56f232d390f3a0035f344d5f93b5f65b472",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -19731,6 +19963,14 @@
           "texture": 0,
           "voice": "valve"
         },
+        "dialogue": {
+          "enabled": false,
+          "presetId": "movie",
+          "isolate": false,
+          "clarity": 0.6,
+          "guard": 0.8,
+          "ai": false
+        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -19775,6 +20015,7 @@
         "room": {
           "enabled": false,
           "presetId": "livingRoom",
+          "recording": 0,
           "rendererVersion": 1,
           "earlyReflectionDb": 0,
           "ambienceMix": 0,
@@ -20060,9 +20301,9 @@
       "id": "americana",
       "chainId": "americana",
       "provenance": {
-        "nativeEngineSha256": "b82f1698d07a81afcebfebfc75ae4ffc46a33070b6352329f173bc616c8f9fa8",
-        "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
-        "processingSha256": "e18512d08255410e661ce236ea16773ffcd9b1d9ffe566e994066bb4552579f7",
+        "nativeEngineSha256": "fdaf05a8c523a8f2e42dd9f691ac65d7e07cc52e8359a6bd72f2fff93953216a",
+        "nativeMeterSha256": "d90119d56caa26f76b3b1296a19b00ec4a5f8d8b011fe75b475ade5e9766f3a1",
+        "processingSha256": "de7cc8311b48b01d91e6c853a14af56f232d390f3a0035f344d5f93b5f65b472",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -20586,6 +20827,14 @@
           "texture": 0,
           "voice": "valve"
         },
+        "dialogue": {
+          "enabled": false,
+          "presetId": "movie",
+          "isolate": false,
+          "clarity": 0.6,
+          "guard": 0.8,
+          "ai": false
+        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -20630,6 +20879,7 @@
         "room": {
           "enabled": false,
           "presetId": "livingRoom",
+          "recording": 0,
           "rendererVersion": 1,
           "earlyReflectionDb": 0,
           "ambienceMix": 0,
@@ -20923,9 +21173,9 @@
       "id": "bluegrass",
       "chainId": "bluegrass",
       "provenance": {
-        "nativeEngineSha256": "b82f1698d07a81afcebfebfc75ae4ffc46a33070b6352329f173bc616c8f9fa8",
-        "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
-        "processingSha256": "e18512d08255410e661ce236ea16773ffcd9b1d9ffe566e994066bb4552579f7",
+        "nativeEngineSha256": "fdaf05a8c523a8f2e42dd9f691ac65d7e07cc52e8359a6bd72f2fff93953216a",
+        "nativeMeterSha256": "d90119d56caa26f76b3b1296a19b00ec4a5f8d8b011fe75b475ade5e9766f3a1",
+        "processingSha256": "de7cc8311b48b01d91e6c853a14af56f232d390f3a0035f344d5f93b5f65b472",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -21449,6 +21699,14 @@
           "texture": 0,
           "voice": "valve"
         },
+        "dialogue": {
+          "enabled": false,
+          "presetId": "movie",
+          "isolate": false,
+          "clarity": 0.6,
+          "guard": 0.8,
+          "ai": false
+        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -21493,6 +21751,7 @@
         "room": {
           "enabled": false,
           "presetId": "livingRoom",
+          "recording": 0,
           "rendererVersion": 1,
           "earlyReflectionDb": 0,
           "ambienceMix": 0,
@@ -21778,9 +22037,9 @@
       "id": "folk",
       "chainId": "folk",
       "provenance": {
-        "nativeEngineSha256": "b82f1698d07a81afcebfebfc75ae4ffc46a33070b6352329f173bc616c8f9fa8",
-        "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
-        "processingSha256": "e18512d08255410e661ce236ea16773ffcd9b1d9ffe566e994066bb4552579f7",
+        "nativeEngineSha256": "fdaf05a8c523a8f2e42dd9f691ac65d7e07cc52e8359a6bd72f2fff93953216a",
+        "nativeMeterSha256": "d90119d56caa26f76b3b1296a19b00ec4a5f8d8b011fe75b475ade5e9766f3a1",
+        "processingSha256": "de7cc8311b48b01d91e6c853a14af56f232d390f3a0035f344d5f93b5f65b472",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -22304,6 +22563,14 @@
           "texture": 0,
           "voice": "valve"
         },
+        "dialogue": {
+          "enabled": false,
+          "presetId": "movie",
+          "isolate": false,
+          "clarity": 0.6,
+          "guard": 0.8,
+          "ai": false
+        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -22348,6 +22615,7 @@
         "room": {
           "enabled": false,
           "presetId": "livingRoom",
+          "recording": 0,
           "rendererVersion": 1,
           "earlyReflectionDb": 0,
           "ambienceMix": 0,
@@ -22641,9 +22909,9 @@
       "id": "acoustic",
       "chainId": "acoustic",
       "provenance": {
-        "nativeEngineSha256": "b82f1698d07a81afcebfebfc75ae4ffc46a33070b6352329f173bc616c8f9fa8",
-        "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
-        "processingSha256": "e18512d08255410e661ce236ea16773ffcd9b1d9ffe566e994066bb4552579f7",
+        "nativeEngineSha256": "fdaf05a8c523a8f2e42dd9f691ac65d7e07cc52e8359a6bd72f2fff93953216a",
+        "nativeMeterSha256": "d90119d56caa26f76b3b1296a19b00ec4a5f8d8b011fe75b475ade5e9766f3a1",
+        "processingSha256": "de7cc8311b48b01d91e6c853a14af56f232d390f3a0035f344d5f93b5f65b472",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -23167,6 +23435,14 @@
           "texture": 0,
           "voice": "valve"
         },
+        "dialogue": {
+          "enabled": false,
+          "presetId": "movie",
+          "isolate": false,
+          "clarity": 0.6,
+          "guard": 0.8,
+          "ai": false
+        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -23211,6 +23487,7 @@
         "room": {
           "enabled": false,
           "presetId": "livingRoom",
+          "recording": 0,
           "rendererVersion": 1,
           "earlyReflectionDb": 0,
           "ambienceMix": 0,
@@ -23506,9 +23783,9 @@
       "id": "singerSongwriter",
       "chainId": "singerSongwriter",
       "provenance": {
-        "nativeEngineSha256": "b82f1698d07a81afcebfebfc75ae4ffc46a33070b6352329f173bc616c8f9fa8",
-        "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
-        "processingSha256": "e18512d08255410e661ce236ea16773ffcd9b1d9ffe566e994066bb4552579f7",
+        "nativeEngineSha256": "fdaf05a8c523a8f2e42dd9f691ac65d7e07cc52e8359a6bd72f2fff93953216a",
+        "nativeMeterSha256": "d90119d56caa26f76b3b1296a19b00ec4a5f8d8b011fe75b475ade5e9766f3a1",
+        "processingSha256": "de7cc8311b48b01d91e6c853a14af56f232d390f3a0035f344d5f93b5f65b472",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -24032,6 +24309,14 @@
           "texture": 0,
           "voice": "valve"
         },
+        "dialogue": {
+          "enabled": false,
+          "presetId": "movie",
+          "isolate": false,
+          "clarity": 0.6,
+          "guard": 0.8,
+          "ai": false
+        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -24076,6 +24361,7 @@
         "room": {
           "enabled": false,
           "presetId": "livingRoom",
+          "recording": 0,
           "rendererVersion": 1,
           "earlyReflectionDb": 0,
           "ambienceMix": 0,
@@ -24369,9 +24655,9 @@
       "id": "hiphop",
       "chainId": "hiphop",
       "provenance": {
-        "nativeEngineSha256": "b82f1698d07a81afcebfebfc75ae4ffc46a33070b6352329f173bc616c8f9fa8",
-        "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
-        "processingSha256": "e18512d08255410e661ce236ea16773ffcd9b1d9ffe566e994066bb4552579f7",
+        "nativeEngineSha256": "fdaf05a8c523a8f2e42dd9f691ac65d7e07cc52e8359a6bd72f2fff93953216a",
+        "nativeMeterSha256": "d90119d56caa26f76b3b1296a19b00ec4a5f8d8b011fe75b475ade5e9766f3a1",
+        "processingSha256": "de7cc8311b48b01d91e6c853a14af56f232d390f3a0035f344d5f93b5f65b472",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -24895,6 +25181,14 @@
           "texture": 0,
           "voice": "valve"
         },
+        "dialogue": {
+          "enabled": false,
+          "presetId": "movie",
+          "isolate": false,
+          "clarity": 0.6,
+          "guard": 0.8,
+          "ai": false
+        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -24939,6 +25233,7 @@
         "room": {
           "enabled": false,
           "presetId": "livingRoom",
+          "recording": 0,
           "rendererVersion": 1,
           "earlyReflectionDb": 0,
           "ambienceMix": 0,
@@ -25224,9 +25519,9 @@
       "id": "rap",
       "chainId": "rap",
       "provenance": {
-        "nativeEngineSha256": "b82f1698d07a81afcebfebfc75ae4ffc46a33070b6352329f173bc616c8f9fa8",
-        "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
-        "processingSha256": "e18512d08255410e661ce236ea16773ffcd9b1d9ffe566e994066bb4552579f7",
+        "nativeEngineSha256": "fdaf05a8c523a8f2e42dd9f691ac65d7e07cc52e8359a6bd72f2fff93953216a",
+        "nativeMeterSha256": "d90119d56caa26f76b3b1296a19b00ec4a5f8d8b011fe75b475ade5e9766f3a1",
+        "processingSha256": "de7cc8311b48b01d91e6c853a14af56f232d390f3a0035f344d5f93b5f65b472",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -25750,6 +26045,14 @@
           "texture": 0,
           "voice": "valve"
         },
+        "dialogue": {
+          "enabled": false,
+          "presetId": "movie",
+          "isolate": false,
+          "clarity": 0.6,
+          "guard": 0.8,
+          "ai": false
+        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -25794,6 +26097,7 @@
         "room": {
           "enabled": false,
           "presetId": "livingRoom",
+          "recording": 0,
           "rendererVersion": 1,
           "earlyReflectionDb": 0,
           "ambienceMix": 0,
@@ -26079,9 +26383,9 @@
       "id": "trap",
       "chainId": "trap",
       "provenance": {
-        "nativeEngineSha256": "b82f1698d07a81afcebfebfc75ae4ffc46a33070b6352329f173bc616c8f9fa8",
-        "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
-        "processingSha256": "e18512d08255410e661ce236ea16773ffcd9b1d9ffe566e994066bb4552579f7",
+        "nativeEngineSha256": "fdaf05a8c523a8f2e42dd9f691ac65d7e07cc52e8359a6bd72f2fff93953216a",
+        "nativeMeterSha256": "d90119d56caa26f76b3b1296a19b00ec4a5f8d8b011fe75b475ade5e9766f3a1",
+        "processingSha256": "de7cc8311b48b01d91e6c853a14af56f232d390f3a0035f344d5f93b5f65b472",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -26605,6 +26909,14 @@
           "texture": 0,
           "voice": "valve"
         },
+        "dialogue": {
+          "enabled": false,
+          "presetId": "movie",
+          "isolate": false,
+          "clarity": 0.6,
+          "guard": 0.8,
+          "ai": false
+        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -26649,6 +26961,7 @@
         "room": {
           "enabled": false,
           "presetId": "livingRoom",
+          "recording": 0,
           "rendererVersion": 1,
           "earlyReflectionDb": 0,
           "ambienceMix": 0,
@@ -26942,9 +27255,9 @@
       "id": "rnb",
       "chainId": "rnb",
       "provenance": {
-        "nativeEngineSha256": "b82f1698d07a81afcebfebfc75ae4ffc46a33070b6352329f173bc616c8f9fa8",
-        "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
-        "processingSha256": "e18512d08255410e661ce236ea16773ffcd9b1d9ffe566e994066bb4552579f7",
+        "nativeEngineSha256": "fdaf05a8c523a8f2e42dd9f691ac65d7e07cc52e8359a6bd72f2fff93953216a",
+        "nativeMeterSha256": "d90119d56caa26f76b3b1296a19b00ec4a5f8d8b011fe75b475ade5e9766f3a1",
+        "processingSha256": "de7cc8311b48b01d91e6c853a14af56f232d390f3a0035f344d5f93b5f65b472",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -27468,6 +27781,14 @@
           "texture": 0,
           "voice": "valve"
         },
+        "dialogue": {
+          "enabled": false,
+          "presetId": "movie",
+          "isolate": false,
+          "clarity": 0.6,
+          "guard": 0.8,
+          "ai": false
+        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -27512,6 +27833,7 @@
         "room": {
           "enabled": false,
           "presetId": "livingRoom",
+          "recording": 0,
           "rendererVersion": 1,
           "earlyReflectionDb": 0,
           "ambienceMix": 0,
@@ -27797,9 +28119,9 @@
       "id": "soul",
       "chainId": "soul",
       "provenance": {
-        "nativeEngineSha256": "b82f1698d07a81afcebfebfc75ae4ffc46a33070b6352329f173bc616c8f9fa8",
-        "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
-        "processingSha256": "e18512d08255410e661ce236ea16773ffcd9b1d9ffe566e994066bb4552579f7",
+        "nativeEngineSha256": "fdaf05a8c523a8f2e42dd9f691ac65d7e07cc52e8359a6bd72f2fff93953216a",
+        "nativeMeterSha256": "d90119d56caa26f76b3b1296a19b00ec4a5f8d8b011fe75b475ade5e9766f3a1",
+        "processingSha256": "de7cc8311b48b01d91e6c853a14af56f232d390f3a0035f344d5f93b5f65b472",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -28323,6 +28645,14 @@
           "texture": 0,
           "voice": "valve"
         },
+        "dialogue": {
+          "enabled": false,
+          "presetId": "movie",
+          "isolate": false,
+          "clarity": 0.6,
+          "guard": 0.8,
+          "ai": false
+        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -28367,6 +28697,7 @@
         "room": {
           "enabled": false,
           "presetId": "livingRoom",
+          "recording": 0,
           "rendererVersion": 1,
           "earlyReflectionDb": 0,
           "ambienceMix": 0,
@@ -28652,9 +28983,9 @@
       "id": "neoSoul",
       "chainId": "neoSoul",
       "provenance": {
-        "nativeEngineSha256": "b82f1698d07a81afcebfebfc75ae4ffc46a33070b6352329f173bc616c8f9fa8",
-        "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
-        "processingSha256": "e18512d08255410e661ce236ea16773ffcd9b1d9ffe566e994066bb4552579f7",
+        "nativeEngineSha256": "fdaf05a8c523a8f2e42dd9f691ac65d7e07cc52e8359a6bd72f2fff93953216a",
+        "nativeMeterSha256": "d90119d56caa26f76b3b1296a19b00ec4a5f8d8b011fe75b475ade5e9766f3a1",
+        "processingSha256": "de7cc8311b48b01d91e6c853a14af56f232d390f3a0035f344d5f93b5f65b472",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -29178,6 +29509,14 @@
           "texture": 0,
           "voice": "valve"
         },
+        "dialogue": {
+          "enabled": false,
+          "presetId": "movie",
+          "isolate": false,
+          "clarity": 0.6,
+          "guard": 0.8,
+          "ai": false
+        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -29222,6 +29561,7 @@
         "room": {
           "enabled": false,
           "presetId": "livingRoom",
+          "recording": 0,
           "rendererVersion": 1,
           "earlyReflectionDb": 0,
           "ambienceMix": 0,
@@ -29507,9 +29847,9 @@
       "id": "funk",
       "chainId": "funk",
       "provenance": {
-        "nativeEngineSha256": "b82f1698d07a81afcebfebfc75ae4ffc46a33070b6352329f173bc616c8f9fa8",
-        "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
-        "processingSha256": "e18512d08255410e661ce236ea16773ffcd9b1d9ffe566e994066bb4552579f7",
+        "nativeEngineSha256": "fdaf05a8c523a8f2e42dd9f691ac65d7e07cc52e8359a6bd72f2fff93953216a",
+        "nativeMeterSha256": "d90119d56caa26f76b3b1296a19b00ec4a5f8d8b011fe75b475ade5e9766f3a1",
+        "processingSha256": "de7cc8311b48b01d91e6c853a14af56f232d390f3a0035f344d5f93b5f65b472",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -30033,6 +30373,14 @@
           "texture": 0,
           "voice": "valve"
         },
+        "dialogue": {
+          "enabled": false,
+          "presetId": "movie",
+          "isolate": false,
+          "clarity": 0.6,
+          "guard": 0.8,
+          "ai": false
+        },
         "bassPunch": {
           "enabled": true,
           "isolate": false,
@@ -30077,6 +30425,7 @@
         "room": {
           "enabled": false,
           "presetId": "livingRoom",
+          "recording": 0,
           "rendererVersion": 1,
           "earlyReflectionDb": 0,
           "ambienceMix": 0,
@@ -30370,9 +30719,9 @@
       "id": "disco",
       "chainId": "disco",
       "provenance": {
-        "nativeEngineSha256": "b82f1698d07a81afcebfebfc75ae4ffc46a33070b6352329f173bc616c8f9fa8",
-        "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
-        "processingSha256": "e18512d08255410e661ce236ea16773ffcd9b1d9ffe566e994066bb4552579f7",
+        "nativeEngineSha256": "fdaf05a8c523a8f2e42dd9f691ac65d7e07cc52e8359a6bd72f2fff93953216a",
+        "nativeMeterSha256": "d90119d56caa26f76b3b1296a19b00ec4a5f8d8b011fe75b475ade5e9766f3a1",
+        "processingSha256": "de7cc8311b48b01d91e6c853a14af56f232d390f3a0035f344d5f93b5f65b472",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -30896,6 +31245,14 @@
           "texture": 0,
           "voice": "valve"
         },
+        "dialogue": {
+          "enabled": false,
+          "presetId": "movie",
+          "isolate": false,
+          "clarity": 0.6,
+          "guard": 0.8,
+          "ai": false
+        },
         "bassPunch": {
           "enabled": true,
           "isolate": false,
@@ -30940,6 +31297,7 @@
         "room": {
           "enabled": false,
           "presetId": "livingRoom",
+          "recording": 0,
           "rendererVersion": 1,
           "earlyReflectionDb": 0,
           "ambienceMix": 0,
@@ -31233,9 +31591,9 @@
       "id": "jazz",
       "chainId": "jazz",
       "provenance": {
-        "nativeEngineSha256": "b82f1698d07a81afcebfebfc75ae4ffc46a33070b6352329f173bc616c8f9fa8",
-        "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
-        "processingSha256": "e18512d08255410e661ce236ea16773ffcd9b1d9ffe566e994066bb4552579f7",
+        "nativeEngineSha256": "fdaf05a8c523a8f2e42dd9f691ac65d7e07cc52e8359a6bd72f2fff93953216a",
+        "nativeMeterSha256": "d90119d56caa26f76b3b1296a19b00ec4a5f8d8b011fe75b475ade5e9766f3a1",
+        "processingSha256": "de7cc8311b48b01d91e6c853a14af56f232d390f3a0035f344d5f93b5f65b472",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -31759,6 +32117,14 @@
           "texture": 0,
           "voice": "valve"
         },
+        "dialogue": {
+          "enabled": false,
+          "presetId": "movie",
+          "isolate": false,
+          "clarity": 0.6,
+          "guard": 0.8,
+          "ai": false
+        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -31803,6 +32169,7 @@
         "room": {
           "enabled": false,
           "presetId": "livingRoom",
+          "recording": 0,
           "rendererVersion": 1,
           "earlyReflectionDb": 0,
           "ambienceMix": 0,
@@ -32088,9 +32455,9 @@
       "id": "smoothJazz",
       "chainId": "smoothJazz",
       "provenance": {
-        "nativeEngineSha256": "b82f1698d07a81afcebfebfc75ae4ffc46a33070b6352329f173bc616c8f9fa8",
-        "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
-        "processingSha256": "e18512d08255410e661ce236ea16773ffcd9b1d9ffe566e994066bb4552579f7",
+        "nativeEngineSha256": "fdaf05a8c523a8f2e42dd9f691ac65d7e07cc52e8359a6bd72f2fff93953216a",
+        "nativeMeterSha256": "d90119d56caa26f76b3b1296a19b00ec4a5f8d8b011fe75b475ade5e9766f3a1",
+        "processingSha256": "de7cc8311b48b01d91e6c853a14af56f232d390f3a0035f344d5f93b5f65b472",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -32614,6 +32981,14 @@
           "texture": 0,
           "voice": "valve"
         },
+        "dialogue": {
+          "enabled": false,
+          "presetId": "movie",
+          "isolate": false,
+          "clarity": 0.6,
+          "guard": 0.8,
+          "ai": false
+        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -32658,6 +33033,7 @@
         "room": {
           "enabled": false,
           "presetId": "livingRoom",
+          "recording": 0,
           "rendererVersion": 1,
           "earlyReflectionDb": 0,
           "ambienceMix": 0,
@@ -32943,9 +33319,9 @@
       "id": "fusion",
       "chainId": "fusion",
       "provenance": {
-        "nativeEngineSha256": "b82f1698d07a81afcebfebfc75ae4ffc46a33070b6352329f173bc616c8f9fa8",
-        "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
-        "processingSha256": "e18512d08255410e661ce236ea16773ffcd9b1d9ffe566e994066bb4552579f7",
+        "nativeEngineSha256": "fdaf05a8c523a8f2e42dd9f691ac65d7e07cc52e8359a6bd72f2fff93953216a",
+        "nativeMeterSha256": "d90119d56caa26f76b3b1296a19b00ec4a5f8d8b011fe75b475ade5e9766f3a1",
+        "processingSha256": "de7cc8311b48b01d91e6c853a14af56f232d390f3a0035f344d5f93b5f65b472",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -33469,6 +33845,14 @@
           "texture": 0,
           "voice": "valve"
         },
+        "dialogue": {
+          "enabled": false,
+          "presetId": "movie",
+          "isolate": false,
+          "clarity": 0.6,
+          "guard": 0.8,
+          "ai": false
+        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -33513,6 +33897,7 @@
         "room": {
           "enabled": false,
           "presetId": "livingRoom",
+          "recording": 0,
           "rendererVersion": 1,
           "earlyReflectionDb": 0,
           "ambienceMix": 0,
@@ -33790,9 +34175,9 @@
       "id": "blues",
       "chainId": "blues",
       "provenance": {
-        "nativeEngineSha256": "b82f1698d07a81afcebfebfc75ae4ffc46a33070b6352329f173bc616c8f9fa8",
-        "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
-        "processingSha256": "e18512d08255410e661ce236ea16773ffcd9b1d9ffe566e994066bb4552579f7",
+        "nativeEngineSha256": "fdaf05a8c523a8f2e42dd9f691ac65d7e07cc52e8359a6bd72f2fff93953216a",
+        "nativeMeterSha256": "d90119d56caa26f76b3b1296a19b00ec4a5f8d8b011fe75b475ade5e9766f3a1",
+        "processingSha256": "de7cc8311b48b01d91e6c853a14af56f232d390f3a0035f344d5f93b5f65b472",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -34316,6 +34701,14 @@
           "texture": 0,
           "voice": "valve"
         },
+        "dialogue": {
+          "enabled": false,
+          "presetId": "movie",
+          "isolate": false,
+          "clarity": 0.6,
+          "guard": 0.8,
+          "ai": false
+        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -34360,6 +34753,7 @@
         "room": {
           "enabled": false,
           "presetId": "livingRoom",
+          "recording": 0,
           "rendererVersion": 1,
           "earlyReflectionDb": 0,
           "ambienceMix": 0,
@@ -34645,9 +35039,9 @@
       "id": "classical",
       "chainId": "classical",
       "provenance": {
-        "nativeEngineSha256": "b82f1698d07a81afcebfebfc75ae4ffc46a33070b6352329f173bc616c8f9fa8",
-        "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
-        "processingSha256": "e18512d08255410e661ce236ea16773ffcd9b1d9ffe566e994066bb4552579f7",
+        "nativeEngineSha256": "fdaf05a8c523a8f2e42dd9f691ac65d7e07cc52e8359a6bd72f2fff93953216a",
+        "nativeMeterSha256": "d90119d56caa26f76b3b1296a19b00ec4a5f8d8b011fe75b475ade5e9766f3a1",
+        "processingSha256": "de7cc8311b48b01d91e6c853a14af56f232d390f3a0035f344d5f93b5f65b472",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -35171,6 +35565,14 @@
           "texture": 0,
           "voice": "valve"
         },
+        "dialogue": {
+          "enabled": false,
+          "presetId": "movie",
+          "isolate": false,
+          "clarity": 0.6,
+          "guard": 0.8,
+          "ai": false
+        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -35215,6 +35617,7 @@
         "room": {
           "enabled": false,
           "presetId": "livingRoom",
+          "recording": 0,
           "rendererVersion": 1,
           "earlyReflectionDb": 0,
           "ambienceMix": 0,
@@ -35486,9 +35889,9 @@
       "id": "orchestra",
       "chainId": "orchestra",
       "provenance": {
-        "nativeEngineSha256": "b82f1698d07a81afcebfebfc75ae4ffc46a33070b6352329f173bc616c8f9fa8",
-        "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
-        "processingSha256": "e18512d08255410e661ce236ea16773ffcd9b1d9ffe566e994066bb4552579f7",
+        "nativeEngineSha256": "fdaf05a8c523a8f2e42dd9f691ac65d7e07cc52e8359a6bd72f2fff93953216a",
+        "nativeMeterSha256": "d90119d56caa26f76b3b1296a19b00ec4a5f8d8b011fe75b475ade5e9766f3a1",
+        "processingSha256": "de7cc8311b48b01d91e6c853a14af56f232d390f3a0035f344d5f93b5f65b472",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -36012,6 +36415,14 @@
           "texture": 0,
           "voice": "valve"
         },
+        "dialogue": {
+          "enabled": false,
+          "presetId": "movie",
+          "isolate": false,
+          "clarity": 0.6,
+          "guard": 0.8,
+          "ai": false
+        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -36056,6 +36467,7 @@
         "room": {
           "enabled": false,
           "presetId": "livingRoom",
+          "recording": 0,
           "rendererVersion": 1,
           "earlyReflectionDb": 0,
           "ambienceMix": 0,
@@ -36325,9 +36737,9 @@
       "id": "opera",
       "chainId": "opera",
       "provenance": {
-        "nativeEngineSha256": "b82f1698d07a81afcebfebfc75ae4ffc46a33070b6352329f173bc616c8f9fa8",
-        "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
-        "processingSha256": "e18512d08255410e661ce236ea16773ffcd9b1d9ffe566e994066bb4552579f7",
+        "nativeEngineSha256": "fdaf05a8c523a8f2e42dd9f691ac65d7e07cc52e8359a6bd72f2fff93953216a",
+        "nativeMeterSha256": "d90119d56caa26f76b3b1296a19b00ec4a5f8d8b011fe75b475ade5e9766f3a1",
+        "processingSha256": "de7cc8311b48b01d91e6c853a14af56f232d390f3a0035f344d5f93b5f65b472",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -36851,6 +37263,14 @@
           "texture": 0,
           "voice": "valve"
         },
+        "dialogue": {
+          "enabled": false,
+          "presetId": "movie",
+          "isolate": false,
+          "clarity": 0.6,
+          "guard": 0.8,
+          "ai": false
+        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -36895,6 +37315,7 @@
         "room": {
           "enabled": false,
           "presetId": "livingRoom",
+          "recording": 0,
           "rendererVersion": 1,
           "earlyReflectionDb": 0,
           "ambienceMix": 0,
@@ -37174,9 +37595,9 @@
       "id": "piano",
       "chainId": "piano",
       "provenance": {
-        "nativeEngineSha256": "b82f1698d07a81afcebfebfc75ae4ffc46a33070b6352329f173bc616c8f9fa8",
-        "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
-        "processingSha256": "e18512d08255410e661ce236ea16773ffcd9b1d9ffe566e994066bb4552579f7",
+        "nativeEngineSha256": "fdaf05a8c523a8f2e42dd9f691ac65d7e07cc52e8359a6bd72f2fff93953216a",
+        "nativeMeterSha256": "d90119d56caa26f76b3b1296a19b00ec4a5f8d8b011fe75b475ade5e9766f3a1",
+        "processingSha256": "de7cc8311b48b01d91e6c853a14af56f232d390f3a0035f344d5f93b5f65b472",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -37700,6 +38121,14 @@
           "texture": 0,
           "voice": "valve"
         },
+        "dialogue": {
+          "enabled": false,
+          "presetId": "movie",
+          "isolate": false,
+          "clarity": 0.6,
+          "guard": 0.8,
+          "ai": false
+        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -37744,6 +38173,7 @@
         "room": {
           "enabled": false,
           "presetId": "livingRoom",
+          "recording": 0,
           "rendererVersion": 1,
           "earlyReflectionDb": 0,
           "ambienceMix": 0,
@@ -38015,9 +38445,9 @@
       "id": "strings",
       "chainId": "strings",
       "provenance": {
-        "nativeEngineSha256": "b82f1698d07a81afcebfebfc75ae4ffc46a33070b6352329f173bc616c8f9fa8",
-        "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
-        "processingSha256": "e18512d08255410e661ce236ea16773ffcd9b1d9ffe566e994066bb4552579f7",
+        "nativeEngineSha256": "fdaf05a8c523a8f2e42dd9f691ac65d7e07cc52e8359a6bd72f2fff93953216a",
+        "nativeMeterSha256": "d90119d56caa26f76b3b1296a19b00ec4a5f8d8b011fe75b475ade5e9766f3a1",
+        "processingSha256": "de7cc8311b48b01d91e6c853a14af56f232d390f3a0035f344d5f93b5f65b472",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -38541,6 +38971,14 @@
           "texture": 0,
           "voice": "valve"
         },
+        "dialogue": {
+          "enabled": false,
+          "presetId": "movie",
+          "isolate": false,
+          "clarity": 0.6,
+          "guard": 0.8,
+          "ai": false
+        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -38585,6 +39023,7 @@
         "room": {
           "enabled": false,
           "presetId": "livingRoom",
+          "recording": 0,
           "rendererVersion": 1,
           "earlyReflectionDb": 0,
           "ambienceMix": 0,
@@ -38856,9 +39295,9 @@
       "id": "electronic",
       "chainId": "electronic",
       "provenance": {
-        "nativeEngineSha256": "b82f1698d07a81afcebfebfc75ae4ffc46a33070b6352329f173bc616c8f9fa8",
-        "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
-        "processingSha256": "e18512d08255410e661ce236ea16773ffcd9b1d9ffe566e994066bb4552579f7",
+        "nativeEngineSha256": "fdaf05a8c523a8f2e42dd9f691ac65d7e07cc52e8359a6bd72f2fff93953216a",
+        "nativeMeterSha256": "d90119d56caa26f76b3b1296a19b00ec4a5f8d8b011fe75b475ade5e9766f3a1",
+        "processingSha256": "de7cc8311b48b01d91e6c853a14af56f232d390f3a0035f344d5f93b5f65b472",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -39382,6 +39821,14 @@
           "texture": 0,
           "voice": "valve"
         },
+        "dialogue": {
+          "enabled": false,
+          "presetId": "movie",
+          "isolate": false,
+          "clarity": 0.6,
+          "guard": 0.8,
+          "ai": false
+        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -39426,6 +39873,7 @@
         "room": {
           "enabled": false,
           "presetId": "livingRoom",
+          "recording": 0,
           "rendererVersion": 1,
           "earlyReflectionDb": 0,
           "ambienceMix": 0,
@@ -39711,9 +40159,9 @@
       "id": "edm",
       "chainId": "edm",
       "provenance": {
-        "nativeEngineSha256": "b82f1698d07a81afcebfebfc75ae4ffc46a33070b6352329f173bc616c8f9fa8",
-        "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
-        "processingSha256": "e18512d08255410e661ce236ea16773ffcd9b1d9ffe566e994066bb4552579f7",
+        "nativeEngineSha256": "fdaf05a8c523a8f2e42dd9f691ac65d7e07cc52e8359a6bd72f2fff93953216a",
+        "nativeMeterSha256": "d90119d56caa26f76b3b1296a19b00ec4a5f8d8b011fe75b475ade5e9766f3a1",
+        "processingSha256": "de7cc8311b48b01d91e6c853a14af56f232d390f3a0035f344d5f93b5f65b472",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -40237,6 +40685,14 @@
           "texture": 0,
           "voice": "valve"
         },
+        "dialogue": {
+          "enabled": false,
+          "presetId": "movie",
+          "isolate": false,
+          "clarity": 0.6,
+          "guard": 0.8,
+          "ai": false
+        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -40281,6 +40737,7 @@
         "room": {
           "enabled": false,
           "presetId": "livingRoom",
+          "recording": 0,
           "rendererVersion": 1,
           "earlyReflectionDb": 0,
           "ambienceMix": 0,
@@ -40566,9 +41023,9 @@
       "id": "house",
       "chainId": "house",
       "provenance": {
-        "nativeEngineSha256": "b82f1698d07a81afcebfebfc75ae4ffc46a33070b6352329f173bc616c8f9fa8",
-        "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
-        "processingSha256": "e18512d08255410e661ce236ea16773ffcd9b1d9ffe566e994066bb4552579f7",
+        "nativeEngineSha256": "fdaf05a8c523a8f2e42dd9f691ac65d7e07cc52e8359a6bd72f2fff93953216a",
+        "nativeMeterSha256": "d90119d56caa26f76b3b1296a19b00ec4a5f8d8b011fe75b475ade5e9766f3a1",
+        "processingSha256": "de7cc8311b48b01d91e6c853a14af56f232d390f3a0035f344d5f93b5f65b472",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -41092,6 +41549,14 @@
           "texture": 0,
           "voice": "valve"
         },
+        "dialogue": {
+          "enabled": false,
+          "presetId": "movie",
+          "isolate": false,
+          "clarity": 0.6,
+          "guard": 0.8,
+          "ai": false
+        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -41136,6 +41601,7 @@
         "room": {
           "enabled": false,
           "presetId": "livingRoom",
+          "recording": 0,
           "rendererVersion": 1,
           "earlyReflectionDb": 0,
           "ambienceMix": 0,
@@ -41421,9 +41887,9 @@
       "id": "techno",
       "chainId": "techno",
       "provenance": {
-        "nativeEngineSha256": "b82f1698d07a81afcebfebfc75ae4ffc46a33070b6352329f173bc616c8f9fa8",
-        "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
-        "processingSha256": "e18512d08255410e661ce236ea16773ffcd9b1d9ffe566e994066bb4552579f7",
+        "nativeEngineSha256": "fdaf05a8c523a8f2e42dd9f691ac65d7e07cc52e8359a6bd72f2fff93953216a",
+        "nativeMeterSha256": "d90119d56caa26f76b3b1296a19b00ec4a5f8d8b011fe75b475ade5e9766f3a1",
+        "processingSha256": "de7cc8311b48b01d91e6c853a14af56f232d390f3a0035f344d5f93b5f65b472",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -41947,6 +42413,14 @@
           "texture": 0,
           "voice": "valve"
         },
+        "dialogue": {
+          "enabled": false,
+          "presetId": "movie",
+          "isolate": false,
+          "clarity": 0.6,
+          "guard": 0.8,
+          "ai": false
+        },
         "bassPunch": {
           "enabled": true,
           "isolate": false,
@@ -41991,6 +42465,7 @@
         "room": {
           "enabled": false,
           "presetId": "livingRoom",
+          "recording": 0,
           "rendererVersion": 1,
           "earlyReflectionDb": 0,
           "ambienceMix": 0,
@@ -42276,9 +42751,9 @@
       "id": "trance",
       "chainId": "trance",
       "provenance": {
-        "nativeEngineSha256": "b82f1698d07a81afcebfebfc75ae4ffc46a33070b6352329f173bc616c8f9fa8",
-        "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
-        "processingSha256": "e18512d08255410e661ce236ea16773ffcd9b1d9ffe566e994066bb4552579f7",
+        "nativeEngineSha256": "fdaf05a8c523a8f2e42dd9f691ac65d7e07cc52e8359a6bd72f2fff93953216a",
+        "nativeMeterSha256": "d90119d56caa26f76b3b1296a19b00ec4a5f8d8b011fe75b475ade5e9766f3a1",
+        "processingSha256": "de7cc8311b48b01d91e6c853a14af56f232d390f3a0035f344d5f93b5f65b472",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -42802,6 +43277,14 @@
           "texture": 0,
           "voice": "valve"
         },
+        "dialogue": {
+          "enabled": false,
+          "presetId": "movie",
+          "isolate": false,
+          "clarity": 0.6,
+          "guard": 0.8,
+          "ai": false
+        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -42846,6 +43329,7 @@
         "room": {
           "enabled": false,
           "presetId": "livingRoom",
+          "recording": 0,
           "rendererVersion": 1,
           "earlyReflectionDb": 0,
           "ambienceMix": 0,
@@ -43123,9 +43607,9 @@
       "id": "drumBass",
       "chainId": "drum-bass",
       "provenance": {
-        "nativeEngineSha256": "b82f1698d07a81afcebfebfc75ae4ffc46a33070b6352329f173bc616c8f9fa8",
-        "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
-        "processingSha256": "e18512d08255410e661ce236ea16773ffcd9b1d9ffe566e994066bb4552579f7",
+        "nativeEngineSha256": "fdaf05a8c523a8f2e42dd9f691ac65d7e07cc52e8359a6bd72f2fff93953216a",
+        "nativeMeterSha256": "d90119d56caa26f76b3b1296a19b00ec4a5f8d8b011fe75b475ade5e9766f3a1",
+        "processingSha256": "de7cc8311b48b01d91e6c853a14af56f232d390f3a0035f344d5f93b5f65b472",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -43649,6 +44133,14 @@
           "texture": 0,
           "voice": "valve"
         },
+        "dialogue": {
+          "enabled": false,
+          "presetId": "movie",
+          "isolate": false,
+          "clarity": 0.6,
+          "guard": 0.8,
+          "ai": false
+        },
         "bassPunch": {
           "enabled": true,
           "isolate": false,
@@ -43693,6 +44185,7 @@
         "room": {
           "enabled": false,
           "presetId": "livingRoom",
+          "recording": 0,
           "rendererVersion": 1,
           "earlyReflectionDb": 0,
           "ambienceMix": 0,
@@ -43978,9 +44471,9 @@
       "id": "dubstep",
       "chainId": "dubstep",
       "provenance": {
-        "nativeEngineSha256": "b82f1698d07a81afcebfebfc75ae4ffc46a33070b6352329f173bc616c8f9fa8",
-        "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
-        "processingSha256": "e18512d08255410e661ce236ea16773ffcd9b1d9ffe566e994066bb4552579f7",
+        "nativeEngineSha256": "fdaf05a8c523a8f2e42dd9f691ac65d7e07cc52e8359a6bd72f2fff93953216a",
+        "nativeMeterSha256": "d90119d56caa26f76b3b1296a19b00ec4a5f8d8b011fe75b475ade5e9766f3a1",
+        "processingSha256": "de7cc8311b48b01d91e6c853a14af56f232d390f3a0035f344d5f93b5f65b472",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -44504,6 +44997,14 @@
           "texture": 0,
           "voice": "valve"
         },
+        "dialogue": {
+          "enabled": false,
+          "presetId": "movie",
+          "isolate": false,
+          "clarity": 0.6,
+          "guard": 0.8,
+          "ai": false
+        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -44548,6 +45049,7 @@
         "room": {
           "enabled": false,
           "presetId": "livingRoom",
+          "recording": 0,
           "rendererVersion": 1,
           "earlyReflectionDb": 0,
           "ambienceMix": 0,
@@ -44825,9 +45327,9 @@
       "id": "downtempo",
       "chainId": "downtempo",
       "provenance": {
-        "nativeEngineSha256": "b82f1698d07a81afcebfebfc75ae4ffc46a33070b6352329f173bc616c8f9fa8",
-        "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
-        "processingSha256": "e18512d08255410e661ce236ea16773ffcd9b1d9ffe566e994066bb4552579f7",
+        "nativeEngineSha256": "fdaf05a8c523a8f2e42dd9f691ac65d7e07cc52e8359a6bd72f2fff93953216a",
+        "nativeMeterSha256": "d90119d56caa26f76b3b1296a19b00ec4a5f8d8b011fe75b475ade5e9766f3a1",
+        "processingSha256": "de7cc8311b48b01d91e6c853a14af56f232d390f3a0035f344d5f93b5f65b472",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -45351,6 +45853,14 @@
           "texture": 0,
           "voice": "valve"
         },
+        "dialogue": {
+          "enabled": false,
+          "presetId": "movie",
+          "isolate": false,
+          "clarity": 0.6,
+          "guard": 0.8,
+          "ai": false
+        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -45395,6 +45905,7 @@
         "room": {
           "enabled": false,
           "presetId": "livingRoom",
+          "recording": 0,
           "rendererVersion": 1,
           "earlyReflectionDb": 0,
           "ambienceMix": 0,
@@ -45680,9 +46191,9 @@
       "id": "chillout",
       "chainId": "chillout",
       "provenance": {
-        "nativeEngineSha256": "b82f1698d07a81afcebfebfc75ae4ffc46a33070b6352329f173bc616c8f9fa8",
-        "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
-        "processingSha256": "e18512d08255410e661ce236ea16773ffcd9b1d9ffe566e994066bb4552579f7",
+        "nativeEngineSha256": "fdaf05a8c523a8f2e42dd9f691ac65d7e07cc52e8359a6bd72f2fff93953216a",
+        "nativeMeterSha256": "d90119d56caa26f76b3b1296a19b00ec4a5f8d8b011fe75b475ade5e9766f3a1",
+        "processingSha256": "de7cc8311b48b01d91e6c853a14af56f232d390f3a0035f344d5f93b5f65b472",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -46206,6 +46717,14 @@
           "texture": 0,
           "voice": "valve"
         },
+        "dialogue": {
+          "enabled": false,
+          "presetId": "movie",
+          "isolate": false,
+          "clarity": 0.6,
+          "guard": 0.8,
+          "ai": false
+        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -46250,6 +46769,7 @@
         "room": {
           "enabled": false,
           "presetId": "livingRoom",
+          "recording": 0,
           "rendererVersion": 1,
           "earlyReflectionDb": 0,
           "ambienceMix": 0,
@@ -46537,9 +47057,9 @@
       "id": "lofi",
       "chainId": "lofi",
       "provenance": {
-        "nativeEngineSha256": "b82f1698d07a81afcebfebfc75ae4ffc46a33070b6352329f173bc616c8f9fa8",
-        "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
-        "processingSha256": "e18512d08255410e661ce236ea16773ffcd9b1d9ffe566e994066bb4552579f7",
+        "nativeEngineSha256": "fdaf05a8c523a8f2e42dd9f691ac65d7e07cc52e8359a6bd72f2fff93953216a",
+        "nativeMeterSha256": "d90119d56caa26f76b3b1296a19b00ec4a5f8d8b011fe75b475ade5e9766f3a1",
+        "processingSha256": "de7cc8311b48b01d91e6c853a14af56f232d390f3a0035f344d5f93b5f65b472",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -47063,6 +47583,14 @@
           "texture": 0,
           "voice": "valve"
         },
+        "dialogue": {
+          "enabled": false,
+          "presetId": "movie",
+          "isolate": false,
+          "clarity": 0.6,
+          "guard": 0.8,
+          "ai": false
+        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -47107,6 +47635,7 @@
         "room": {
           "enabled": false,
           "presetId": "livingRoom",
+          "recording": 0,
           "rendererVersion": 1,
           "earlyReflectionDb": 0,
           "ambienceMix": 0,
@@ -47392,9 +47921,9 @@
       "id": "ambient",
       "chainId": "ambient",
       "provenance": {
-        "nativeEngineSha256": "b82f1698d07a81afcebfebfc75ae4ffc46a33070b6352329f173bc616c8f9fa8",
-        "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
-        "processingSha256": "e18512d08255410e661ce236ea16773ffcd9b1d9ffe566e994066bb4552579f7",
+        "nativeEngineSha256": "fdaf05a8c523a8f2e42dd9f691ac65d7e07cc52e8359a6bd72f2fff93953216a",
+        "nativeMeterSha256": "d90119d56caa26f76b3b1296a19b00ec4a5f8d8b011fe75b475ade5e9766f3a1",
+        "processingSha256": "de7cc8311b48b01d91e6c853a14af56f232d390f3a0035f344d5f93b5f65b472",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -47918,6 +48447,14 @@
           "texture": 0,
           "voice": "valve"
         },
+        "dialogue": {
+          "enabled": false,
+          "presetId": "movie",
+          "isolate": false,
+          "clarity": 0.6,
+          "guard": 0.8,
+          "ai": false
+        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -47962,6 +48499,7 @@
         "room": {
           "enabled": false,
           "presetId": "livingRoom",
+          "recording": 0,
           "rendererVersion": 1,
           "earlyReflectionDb": 0,
           "ambienceMix": 0,
@@ -48239,9 +48777,9 @@
       "id": "newAge",
       "chainId": "newAge",
       "provenance": {
-        "nativeEngineSha256": "b82f1698d07a81afcebfebfc75ae4ffc46a33070b6352329f173bc616c8f9fa8",
-        "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
-        "processingSha256": "e18512d08255410e661ce236ea16773ffcd9b1d9ffe566e994066bb4552579f7",
+        "nativeEngineSha256": "fdaf05a8c523a8f2e42dd9f691ac65d7e07cc52e8359a6bd72f2fff93953216a",
+        "nativeMeterSha256": "d90119d56caa26f76b3b1296a19b00ec4a5f8d8b011fe75b475ade5e9766f3a1",
+        "processingSha256": "de7cc8311b48b01d91e6c853a14af56f232d390f3a0035f344d5f93b5f65b472",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -48765,6 +49303,14 @@
           "texture": 0,
           "voice": "valve"
         },
+        "dialogue": {
+          "enabled": false,
+          "presetId": "movie",
+          "isolate": false,
+          "clarity": 0.6,
+          "guard": 0.8,
+          "ai": false
+        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -48809,6 +49355,7 @@
         "room": {
           "enabled": false,
           "presetId": "livingRoom",
+          "recording": 0,
           "rendererVersion": 1,
           "earlyReflectionDb": 0,
           "ambienceMix": 0,
@@ -49094,9 +49641,9 @@
       "id": "reggae",
       "chainId": "reggae",
       "provenance": {
-        "nativeEngineSha256": "b82f1698d07a81afcebfebfc75ae4ffc46a33070b6352329f173bc616c8f9fa8",
-        "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
-        "processingSha256": "e18512d08255410e661ce236ea16773ffcd9b1d9ffe566e994066bb4552579f7",
+        "nativeEngineSha256": "fdaf05a8c523a8f2e42dd9f691ac65d7e07cc52e8359a6bd72f2fff93953216a",
+        "nativeMeterSha256": "d90119d56caa26f76b3b1296a19b00ec4a5f8d8b011fe75b475ade5e9766f3a1",
+        "processingSha256": "de7cc8311b48b01d91e6c853a14af56f232d390f3a0035f344d5f93b5f65b472",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -49620,6 +50167,14 @@
           "texture": 0,
           "voice": "valve"
         },
+        "dialogue": {
+          "enabled": false,
+          "presetId": "movie",
+          "isolate": false,
+          "clarity": 0.6,
+          "guard": 0.8,
+          "ai": false
+        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -49664,6 +50219,7 @@
         "room": {
           "enabled": false,
           "presetId": "livingRoom",
+          "recording": 0,
           "rendererVersion": 1,
           "earlyReflectionDb": 0,
           "ambienceMix": 0,
@@ -49949,9 +50505,9 @@
       "id": "dub",
       "chainId": "dub",
       "provenance": {
-        "nativeEngineSha256": "b82f1698d07a81afcebfebfc75ae4ffc46a33070b6352329f173bc616c8f9fa8",
-        "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
-        "processingSha256": "e18512d08255410e661ce236ea16773ffcd9b1d9ffe566e994066bb4552579f7",
+        "nativeEngineSha256": "fdaf05a8c523a8f2e42dd9f691ac65d7e07cc52e8359a6bd72f2fff93953216a",
+        "nativeMeterSha256": "d90119d56caa26f76b3b1296a19b00ec4a5f8d8b011fe75b475ade5e9766f3a1",
+        "processingSha256": "de7cc8311b48b01d91e6c853a14af56f232d390f3a0035f344d5f93b5f65b472",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -50475,6 +51031,14 @@
           "texture": 0,
           "voice": "valve"
         },
+        "dialogue": {
+          "enabled": false,
+          "presetId": "movie",
+          "isolate": false,
+          "clarity": 0.6,
+          "guard": 0.8,
+          "ai": false
+        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -50519,6 +51083,7 @@
         "room": {
           "enabled": false,
           "presetId": "livingRoom",
+          "recording": 0,
           "rendererVersion": 1,
           "earlyReflectionDb": 0,
           "ambienceMix": 0,
@@ -50804,9 +51369,9 @@
       "id": "dancehall",
       "chainId": "dancehall",
       "provenance": {
-        "nativeEngineSha256": "b82f1698d07a81afcebfebfc75ae4ffc46a33070b6352329f173bc616c8f9fa8",
-        "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
-        "processingSha256": "e18512d08255410e661ce236ea16773ffcd9b1d9ffe566e994066bb4552579f7",
+        "nativeEngineSha256": "fdaf05a8c523a8f2e42dd9f691ac65d7e07cc52e8359a6bd72f2fff93953216a",
+        "nativeMeterSha256": "d90119d56caa26f76b3b1296a19b00ec4a5f8d8b011fe75b475ade5e9766f3a1",
+        "processingSha256": "de7cc8311b48b01d91e6c853a14af56f232d390f3a0035f344d5f93b5f65b472",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -51330,6 +51895,14 @@
           "texture": 0,
           "voice": "valve"
         },
+        "dialogue": {
+          "enabled": false,
+          "presetId": "movie",
+          "isolate": false,
+          "clarity": 0.6,
+          "guard": 0.8,
+          "ai": false
+        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -51374,6 +51947,7 @@
         "room": {
           "enabled": false,
           "presetId": "livingRoom",
+          "recording": 0,
           "rendererVersion": 1,
           "earlyReflectionDb": 0,
           "ambienceMix": 0,
@@ -51659,9 +52233,9 @@
       "id": "ska",
       "chainId": "ska",
       "provenance": {
-        "nativeEngineSha256": "b82f1698d07a81afcebfebfc75ae4ffc46a33070b6352329f173bc616c8f9fa8",
-        "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
-        "processingSha256": "e18512d08255410e661ce236ea16773ffcd9b1d9ffe566e994066bb4552579f7",
+        "nativeEngineSha256": "fdaf05a8c523a8f2e42dd9f691ac65d7e07cc52e8359a6bd72f2fff93953216a",
+        "nativeMeterSha256": "d90119d56caa26f76b3b1296a19b00ec4a5f8d8b011fe75b475ade5e9766f3a1",
+        "processingSha256": "de7cc8311b48b01d91e6c853a14af56f232d390f3a0035f344d5f93b5f65b472",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -52185,6 +52759,14 @@
           "texture": 0,
           "voice": "valve"
         },
+        "dialogue": {
+          "enabled": false,
+          "presetId": "movie",
+          "isolate": false,
+          "clarity": 0.6,
+          "guard": 0.8,
+          "ai": false
+        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -52229,6 +52811,7 @@
         "room": {
           "enabled": false,
           "presetId": "livingRoom",
+          "recording": 0,
           "rendererVersion": 1,
           "earlyReflectionDb": 0,
           "ambienceMix": 0,
@@ -52514,9 +53097,9 @@
       "id": "latin",
       "chainId": "latin",
       "provenance": {
-        "nativeEngineSha256": "b82f1698d07a81afcebfebfc75ae4ffc46a33070b6352329f173bc616c8f9fa8",
-        "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
-        "processingSha256": "e18512d08255410e661ce236ea16773ffcd9b1d9ffe566e994066bb4552579f7",
+        "nativeEngineSha256": "fdaf05a8c523a8f2e42dd9f691ac65d7e07cc52e8359a6bd72f2fff93953216a",
+        "nativeMeterSha256": "d90119d56caa26f76b3b1296a19b00ec4a5f8d8b011fe75b475ade5e9766f3a1",
+        "processingSha256": "de7cc8311b48b01d91e6c853a14af56f232d390f3a0035f344d5f93b5f65b472",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -53040,6 +53623,14 @@
           "texture": 0,
           "voice": "valve"
         },
+        "dialogue": {
+          "enabled": false,
+          "presetId": "movie",
+          "isolate": false,
+          "clarity": 0.6,
+          "guard": 0.8,
+          "ai": false
+        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -53084,6 +53675,7 @@
         "room": {
           "enabled": false,
           "presetId": "livingRoom",
+          "recording": 0,
           "rendererVersion": 1,
           "earlyReflectionDb": 0,
           "ambienceMix": 0,
@@ -53369,9 +53961,9 @@
       "id": "latinPop",
       "chainId": "latinPop",
       "provenance": {
-        "nativeEngineSha256": "b82f1698d07a81afcebfebfc75ae4ffc46a33070b6352329f173bc616c8f9fa8",
-        "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
-        "processingSha256": "e18512d08255410e661ce236ea16773ffcd9b1d9ffe566e994066bb4552579f7",
+        "nativeEngineSha256": "fdaf05a8c523a8f2e42dd9f691ac65d7e07cc52e8359a6bd72f2fff93953216a",
+        "nativeMeterSha256": "d90119d56caa26f76b3b1296a19b00ec4a5f8d8b011fe75b475ade5e9766f3a1",
+        "processingSha256": "de7cc8311b48b01d91e6c853a14af56f232d390f3a0035f344d5f93b5f65b472",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -53895,6 +54487,14 @@
           "texture": 0,
           "voice": "valve"
         },
+        "dialogue": {
+          "enabled": false,
+          "presetId": "movie",
+          "isolate": false,
+          "clarity": 0.6,
+          "guard": 0.8,
+          "ai": false
+        },
         "bassPunch": {
           "enabled": true,
           "isolate": false,
@@ -53939,6 +54539,7 @@
         "room": {
           "enabled": false,
           "presetId": "livingRoom",
+          "recording": 0,
           "rendererVersion": 1,
           "earlyReflectionDb": 0,
           "ambienceMix": 0,
@@ -54240,9 +54841,9 @@
       "id": "reggaeton",
       "chainId": "reggaeton",
       "provenance": {
-        "nativeEngineSha256": "b82f1698d07a81afcebfebfc75ae4ffc46a33070b6352329f173bc616c8f9fa8",
-        "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
-        "processingSha256": "e18512d08255410e661ce236ea16773ffcd9b1d9ffe566e994066bb4552579f7",
+        "nativeEngineSha256": "fdaf05a8c523a8f2e42dd9f691ac65d7e07cc52e8359a6bd72f2fff93953216a",
+        "nativeMeterSha256": "d90119d56caa26f76b3b1296a19b00ec4a5f8d8b011fe75b475ade5e9766f3a1",
+        "processingSha256": "de7cc8311b48b01d91e6c853a14af56f232d390f3a0035f344d5f93b5f65b472",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -54766,6 +55367,14 @@
           "texture": 0,
           "voice": "valve"
         },
+        "dialogue": {
+          "enabled": false,
+          "presetId": "movie",
+          "isolate": false,
+          "clarity": 0.6,
+          "guard": 0.8,
+          "ai": false
+        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -54810,6 +55419,7 @@
         "room": {
           "enabled": false,
           "presetId": "livingRoom",
+          "recording": 0,
           "rendererVersion": 1,
           "earlyReflectionDb": 0,
           "ambienceMix": 0,
@@ -55097,9 +55707,9 @@
       "id": "salsa",
       "chainId": "salsa",
       "provenance": {
-        "nativeEngineSha256": "b82f1698d07a81afcebfebfc75ae4ffc46a33070b6352329f173bc616c8f9fa8",
-        "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
-        "processingSha256": "e18512d08255410e661ce236ea16773ffcd9b1d9ffe566e994066bb4552579f7",
+        "nativeEngineSha256": "fdaf05a8c523a8f2e42dd9f691ac65d7e07cc52e8359a6bd72f2fff93953216a",
+        "nativeMeterSha256": "d90119d56caa26f76b3b1296a19b00ec4a5f8d8b011fe75b475ade5e9766f3a1",
+        "processingSha256": "de7cc8311b48b01d91e6c853a14af56f232d390f3a0035f344d5f93b5f65b472",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -55623,6 +56233,14 @@
           "texture": 0,
           "voice": "valve"
         },
+        "dialogue": {
+          "enabled": false,
+          "presetId": "movie",
+          "isolate": false,
+          "clarity": 0.6,
+          "guard": 0.8,
+          "ai": false
+        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -55667,6 +56285,7 @@
         "room": {
           "enabled": false,
           "presetId": "livingRoom",
+          "recording": 0,
           "rendererVersion": 1,
           "earlyReflectionDb": 0,
           "ambienceMix": 0,
@@ -55960,9 +56579,9 @@
       "id": "bachata",
       "chainId": "bachata",
       "provenance": {
-        "nativeEngineSha256": "b82f1698d07a81afcebfebfc75ae4ffc46a33070b6352329f173bc616c8f9fa8",
-        "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
-        "processingSha256": "e18512d08255410e661ce236ea16773ffcd9b1d9ffe566e994066bb4552579f7",
+        "nativeEngineSha256": "fdaf05a8c523a8f2e42dd9f691ac65d7e07cc52e8359a6bd72f2fff93953216a",
+        "nativeMeterSha256": "d90119d56caa26f76b3b1296a19b00ec4a5f8d8b011fe75b475ade5e9766f3a1",
+        "processingSha256": "de7cc8311b48b01d91e6c853a14af56f232d390f3a0035f344d5f93b5f65b472",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -56486,6 +57105,14 @@
           "texture": 0,
           "voice": "valve"
         },
+        "dialogue": {
+          "enabled": false,
+          "presetId": "movie",
+          "isolate": false,
+          "clarity": 0.6,
+          "guard": 0.8,
+          "ai": false
+        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -56530,6 +57157,7 @@
         "room": {
           "enabled": false,
           "presetId": "livingRoom",
+          "recording": 0,
           "rendererVersion": 1,
           "earlyReflectionDb": 0,
           "ambienceMix": 0,
@@ -56815,9 +57443,9 @@
       "id": "merengue",
       "chainId": "merengue",
       "provenance": {
-        "nativeEngineSha256": "b82f1698d07a81afcebfebfc75ae4ffc46a33070b6352329f173bc616c8f9fa8",
-        "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
-        "processingSha256": "e18512d08255410e661ce236ea16773ffcd9b1d9ffe566e994066bb4552579f7",
+        "nativeEngineSha256": "fdaf05a8c523a8f2e42dd9f691ac65d7e07cc52e8359a6bd72f2fff93953216a",
+        "nativeMeterSha256": "d90119d56caa26f76b3b1296a19b00ec4a5f8d8b011fe75b475ade5e9766f3a1",
+        "processingSha256": "de7cc8311b48b01d91e6c853a14af56f232d390f3a0035f344d5f93b5f65b472",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -57341,6 +57969,14 @@
           "texture": 0,
           "voice": "valve"
         },
+        "dialogue": {
+          "enabled": false,
+          "presetId": "movie",
+          "isolate": false,
+          "clarity": 0.6,
+          "guard": 0.8,
+          "ai": false
+        },
         "bassPunch": {
           "enabled": true,
           "isolate": false,
@@ -57385,6 +58021,7 @@
         "room": {
           "enabled": false,
           "presetId": "livingRoom",
+          "recording": 0,
           "rendererVersion": 1,
           "earlyReflectionDb": 0,
           "ambienceMix": 0,
@@ -57678,9 +58315,9 @@
       "id": "cumbia",
       "chainId": "cumbia",
       "provenance": {
-        "nativeEngineSha256": "b82f1698d07a81afcebfebfc75ae4ffc46a33070b6352329f173bc616c8f9fa8",
-        "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
-        "processingSha256": "e18512d08255410e661ce236ea16773ffcd9b1d9ffe566e994066bb4552579f7",
+        "nativeEngineSha256": "fdaf05a8c523a8f2e42dd9f691ac65d7e07cc52e8359a6bd72f2fff93953216a",
+        "nativeMeterSha256": "d90119d56caa26f76b3b1296a19b00ec4a5f8d8b011fe75b475ade5e9766f3a1",
+        "processingSha256": "de7cc8311b48b01d91e6c853a14af56f232d390f3a0035f344d5f93b5f65b472",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -58204,6 +58841,14 @@
           "texture": 0,
           "voice": "valve"
         },
+        "dialogue": {
+          "enabled": false,
+          "presetId": "movie",
+          "isolate": false,
+          "clarity": 0.6,
+          "guard": 0.8,
+          "ai": false
+        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -58248,6 +58893,7 @@
         "room": {
           "enabled": false,
           "presetId": "livingRoom",
+          "recording": 0,
           "rendererVersion": 1,
           "earlyReflectionDb": 0,
           "ambienceMix": 0,
@@ -58541,9 +59187,9 @@
       "id": "bossaNova",
       "chainId": "bossaNova",
       "provenance": {
-        "nativeEngineSha256": "b82f1698d07a81afcebfebfc75ae4ffc46a33070b6352329f173bc616c8f9fa8",
-        "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
-        "processingSha256": "e18512d08255410e661ce236ea16773ffcd9b1d9ffe566e994066bb4552579f7",
+        "nativeEngineSha256": "fdaf05a8c523a8f2e42dd9f691ac65d7e07cc52e8359a6bd72f2fff93953216a",
+        "nativeMeterSha256": "d90119d56caa26f76b3b1296a19b00ec4a5f8d8b011fe75b475ade5e9766f3a1",
+        "processingSha256": "de7cc8311b48b01d91e6c853a14af56f232d390f3a0035f344d5f93b5f65b472",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -59067,6 +59713,14 @@
           "texture": 0,
           "voice": "valve"
         },
+        "dialogue": {
+          "enabled": false,
+          "presetId": "movie",
+          "isolate": false,
+          "clarity": 0.6,
+          "guard": 0.8,
+          "ai": false
+        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -59111,6 +59765,7 @@
         "room": {
           "enabled": false,
           "presetId": "livingRoom",
+          "recording": 0,
           "rendererVersion": 1,
           "earlyReflectionDb": 0,
           "ambienceMix": 0,
@@ -59404,9 +60059,9 @@
       "id": "samba",
       "chainId": "samba",
       "provenance": {
-        "nativeEngineSha256": "b82f1698d07a81afcebfebfc75ae4ffc46a33070b6352329f173bc616c8f9fa8",
-        "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
-        "processingSha256": "e18512d08255410e661ce236ea16773ffcd9b1d9ffe566e994066bb4552579f7",
+        "nativeEngineSha256": "fdaf05a8c523a8f2e42dd9f691ac65d7e07cc52e8359a6bd72f2fff93953216a",
+        "nativeMeterSha256": "d90119d56caa26f76b3b1296a19b00ec4a5f8d8b011fe75b475ade5e9766f3a1",
+        "processingSha256": "de7cc8311b48b01d91e6c853a14af56f232d390f3a0035f344d5f93b5f65b472",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -59930,6 +60585,14 @@
           "texture": 0,
           "voice": "valve"
         },
+        "dialogue": {
+          "enabled": false,
+          "presetId": "movie",
+          "isolate": false,
+          "clarity": 0.6,
+          "guard": 0.8,
+          "ai": false
+        },
         "bassPunch": {
           "enabled": true,
           "isolate": false,
@@ -59974,6 +60637,7 @@
         "room": {
           "enabled": false,
           "presetId": "livingRoom",
+          "recording": 0,
           "rendererVersion": 1,
           "earlyReflectionDb": 0,
           "ambienceMix": 0,
@@ -60267,9 +60931,9 @@
       "id": "flamenco",
       "chainId": "flamenco",
       "provenance": {
-        "nativeEngineSha256": "b82f1698d07a81afcebfebfc75ae4ffc46a33070b6352329f173bc616c8f9fa8",
-        "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
-        "processingSha256": "e18512d08255410e661ce236ea16773ffcd9b1d9ffe566e994066bb4552579f7",
+        "nativeEngineSha256": "fdaf05a8c523a8f2e42dd9f691ac65d7e07cc52e8359a6bd72f2fff93953216a",
+        "nativeMeterSha256": "d90119d56caa26f76b3b1296a19b00ec4a5f8d8b011fe75b475ade5e9766f3a1",
+        "processingSha256": "de7cc8311b48b01d91e6c853a14af56f232d390f3a0035f344d5f93b5f65b472",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -60793,6 +61457,14 @@
           "texture": 0,
           "voice": "valve"
         },
+        "dialogue": {
+          "enabled": false,
+          "presetId": "movie",
+          "isolate": false,
+          "clarity": 0.6,
+          "guard": 0.8,
+          "ai": false
+        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -60837,6 +61509,7 @@
         "room": {
           "enabled": false,
           "presetId": "livingRoom",
+          "recording": 0,
           "rendererVersion": 1,
           "earlyReflectionDb": 0,
           "ambienceMix": 0,
@@ -61130,9 +61803,9 @@
       "id": "regionalMexican",
       "chainId": "regionalMexican",
       "provenance": {
-        "nativeEngineSha256": "b82f1698d07a81afcebfebfc75ae4ffc46a33070b6352329f173bc616c8f9fa8",
-        "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
-        "processingSha256": "e18512d08255410e661ce236ea16773ffcd9b1d9ffe566e994066bb4552579f7",
+        "nativeEngineSha256": "fdaf05a8c523a8f2e42dd9f691ac65d7e07cc52e8359a6bd72f2fff93953216a",
+        "nativeMeterSha256": "d90119d56caa26f76b3b1296a19b00ec4a5f8d8b011fe75b475ade5e9766f3a1",
+        "processingSha256": "de7cc8311b48b01d91e6c853a14af56f232d390f3a0035f344d5f93b5f65b472",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -61656,6 +62329,14 @@
           "texture": 0,
           "voice": "valve"
         },
+        "dialogue": {
+          "enabled": false,
+          "presetId": "movie",
+          "isolate": false,
+          "clarity": 0.6,
+          "guard": 0.8,
+          "ai": false
+        },
         "bassPunch": {
           "enabled": true,
           "isolate": false,
@@ -61700,6 +62381,7 @@
         "room": {
           "enabled": false,
           "presetId": "livingRoom",
+          "recording": 0,
           "rendererVersion": 1,
           "earlyReflectionDb": 0,
           "ambienceMix": 0,
@@ -61993,9 +62675,9 @@
       "id": "corridos",
       "chainId": "corridos",
       "provenance": {
-        "nativeEngineSha256": "b82f1698d07a81afcebfebfc75ae4ffc46a33070b6352329f173bc616c8f9fa8",
-        "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
-        "processingSha256": "e18512d08255410e661ce236ea16773ffcd9b1d9ffe566e994066bb4552579f7",
+        "nativeEngineSha256": "fdaf05a8c523a8f2e42dd9f691ac65d7e07cc52e8359a6bd72f2fff93953216a",
+        "nativeMeterSha256": "d90119d56caa26f76b3b1296a19b00ec4a5f8d8b011fe75b475ade5e9766f3a1",
+        "processingSha256": "de7cc8311b48b01d91e6c853a14af56f232d390f3a0035f344d5f93b5f65b472",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -62519,6 +63201,14 @@
           "texture": 0,
           "voice": "valve"
         },
+        "dialogue": {
+          "enabled": false,
+          "presetId": "movie",
+          "isolate": false,
+          "clarity": 0.6,
+          "guard": 0.8,
+          "ai": false
+        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -62563,6 +63253,7 @@
         "room": {
           "enabled": false,
           "presetId": "livingRoom",
+          "recording": 0,
           "rendererVersion": 1,
           "earlyReflectionDb": 0,
           "ambienceMix": 0,
@@ -62850,9 +63541,9 @@
       "id": "afrobeat",
       "chainId": "afrobeat",
       "provenance": {
-        "nativeEngineSha256": "b82f1698d07a81afcebfebfc75ae4ffc46a33070b6352329f173bc616c8f9fa8",
-        "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
-        "processingSha256": "e18512d08255410e661ce236ea16773ffcd9b1d9ffe566e994066bb4552579f7",
+        "nativeEngineSha256": "fdaf05a8c523a8f2e42dd9f691ac65d7e07cc52e8359a6bd72f2fff93953216a",
+        "nativeMeterSha256": "d90119d56caa26f76b3b1296a19b00ec4a5f8d8b011fe75b475ade5e9766f3a1",
+        "processingSha256": "de7cc8311b48b01d91e6c853a14af56f232d390f3a0035f344d5f93b5f65b472",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -63376,6 +64067,14 @@
           "texture": 0,
           "voice": "valve"
         },
+        "dialogue": {
+          "enabled": false,
+          "presetId": "movie",
+          "isolate": false,
+          "clarity": 0.6,
+          "guard": 0.8,
+          "ai": false
+        },
         "bassPunch": {
           "enabled": true,
           "isolate": false,
@@ -63420,6 +64119,7 @@
         "room": {
           "enabled": false,
           "presetId": "livingRoom",
+          "recording": 0,
           "rendererVersion": 1,
           "earlyReflectionDb": 0,
           "ambienceMix": 0,
@@ -63721,9 +64421,9 @@
       "id": "afrobeats",
       "chainId": "afrobeats",
       "provenance": {
-        "nativeEngineSha256": "b82f1698d07a81afcebfebfc75ae4ffc46a33070b6352329f173bc616c8f9fa8",
-        "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
-        "processingSha256": "e18512d08255410e661ce236ea16773ffcd9b1d9ffe566e994066bb4552579f7",
+        "nativeEngineSha256": "fdaf05a8c523a8f2e42dd9f691ac65d7e07cc52e8359a6bd72f2fff93953216a",
+        "nativeMeterSha256": "d90119d56caa26f76b3b1296a19b00ec4a5f8d8b011fe75b475ade5e9766f3a1",
+        "processingSha256": "de7cc8311b48b01d91e6c853a14af56f232d390f3a0035f344d5f93b5f65b472",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -64247,6 +64947,14 @@
           "texture": 0,
           "voice": "valve"
         },
+        "dialogue": {
+          "enabled": false,
+          "presetId": "movie",
+          "isolate": false,
+          "clarity": 0.6,
+          "guard": 0.8,
+          "ai": false
+        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -64291,6 +64999,7 @@
         "room": {
           "enabled": false,
           "presetId": "livingRoom",
+          "recording": 0,
           "rendererVersion": 1,
           "earlyReflectionDb": 0,
           "ambienceMix": 0,
@@ -64576,9 +65285,9 @@
       "id": "amapiano",
       "chainId": "amapiano",
       "provenance": {
-        "nativeEngineSha256": "b82f1698d07a81afcebfebfc75ae4ffc46a33070b6352329f173bc616c8f9fa8",
-        "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
-        "processingSha256": "e18512d08255410e661ce236ea16773ffcd9b1d9ffe566e994066bb4552579f7",
+        "nativeEngineSha256": "fdaf05a8c523a8f2e42dd9f691ac65d7e07cc52e8359a6bd72f2fff93953216a",
+        "nativeMeterSha256": "d90119d56caa26f76b3b1296a19b00ec4a5f8d8b011fe75b475ade5e9766f3a1",
+        "processingSha256": "de7cc8311b48b01d91e6c853a14af56f232d390f3a0035f344d5f93b5f65b472",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -65101,6 +65810,14 @@
           "texture": 0,
           "voice": "valve"
         },
+        "dialogue": {
+          "enabled": false,
+          "presetId": "movie",
+          "isolate": false,
+          "clarity": 0.6,
+          "guard": 0.8,
+          "ai": false
+        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -65145,6 +65862,7 @@
         "room": {
           "enabled": false,
           "presetId": "livingRoom",
+          "recording": 0,
           "rendererVersion": 1,
           "earlyReflectionDb": 0,
           "ambienceMix": 0,
@@ -65430,9 +66148,9 @@
       "id": "highlife",
       "chainId": "highlife",
       "provenance": {
-        "nativeEngineSha256": "b82f1698d07a81afcebfebfc75ae4ffc46a33070b6352329f173bc616c8f9fa8",
-        "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
-        "processingSha256": "e18512d08255410e661ce236ea16773ffcd9b1d9ffe566e994066bb4552579f7",
+        "nativeEngineSha256": "fdaf05a8c523a8f2e42dd9f691ac65d7e07cc52e8359a6bd72f2fff93953216a",
+        "nativeMeterSha256": "d90119d56caa26f76b3b1296a19b00ec4a5f8d8b011fe75b475ade5e9766f3a1",
+        "processingSha256": "de7cc8311b48b01d91e6c853a14af56f232d390f3a0035f344d5f93b5f65b472",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -65956,6 +66674,14 @@
           "texture": 0,
           "voice": "valve"
         },
+        "dialogue": {
+          "enabled": false,
+          "presetId": "movie",
+          "isolate": false,
+          "clarity": 0.6,
+          "guard": 0.8,
+          "ai": false
+        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -66000,6 +66726,7 @@
         "room": {
           "enabled": false,
           "presetId": "livingRoom",
+          "recording": 0,
           "rendererVersion": 1,
           "earlyReflectionDb": 0,
           "ambienceMix": 0,
@@ -66295,9 +67022,9 @@
       "id": "world",
       "chainId": "world",
       "provenance": {
-        "nativeEngineSha256": "b82f1698d07a81afcebfebfc75ae4ffc46a33070b6352329f173bc616c8f9fa8",
-        "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
-        "processingSha256": "e18512d08255410e661ce236ea16773ffcd9b1d9ffe566e994066bb4552579f7",
+        "nativeEngineSha256": "fdaf05a8c523a8f2e42dd9f691ac65d7e07cc52e8359a6bd72f2fff93953216a",
+        "nativeMeterSha256": "d90119d56caa26f76b3b1296a19b00ec4a5f8d8b011fe75b475ade5e9766f3a1",
+        "processingSha256": "de7cc8311b48b01d91e6c853a14af56f232d390f3a0035f344d5f93b5f65b472",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -66821,6 +67548,14 @@
           "texture": 0,
           "voice": "valve"
         },
+        "dialogue": {
+          "enabled": false,
+          "presetId": "movie",
+          "isolate": false,
+          "clarity": 0.6,
+          "guard": 0.8,
+          "ai": false
+        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -66865,6 +67600,7 @@
         "room": {
           "enabled": false,
           "presetId": "livingRoom",
+          "recording": 0,
           "rendererVersion": 1,
           "earlyReflectionDb": 0,
           "ambienceMix": 0,
@@ -67142,9 +67878,9 @@
       "id": "bollywood",
       "chainId": "bollywood",
       "provenance": {
-        "nativeEngineSha256": "b82f1698d07a81afcebfebfc75ae4ffc46a33070b6352329f173bc616c8f9fa8",
-        "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
-        "processingSha256": "e18512d08255410e661ce236ea16773ffcd9b1d9ffe566e994066bb4552579f7",
+        "nativeEngineSha256": "fdaf05a8c523a8f2e42dd9f691ac65d7e07cc52e8359a6bd72f2fff93953216a",
+        "nativeMeterSha256": "d90119d56caa26f76b3b1296a19b00ec4a5f8d8b011fe75b475ade5e9766f3a1",
+        "processingSha256": "de7cc8311b48b01d91e6c853a14af56f232d390f3a0035f344d5f93b5f65b472",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -67668,6 +68404,14 @@
           "texture": 0,
           "voice": "valve"
         },
+        "dialogue": {
+          "enabled": false,
+          "presetId": "movie",
+          "isolate": false,
+          "clarity": 0.6,
+          "guard": 0.8,
+          "ai": false
+        },
         "bassPunch": {
           "enabled": true,
           "isolate": false,
@@ -67712,6 +68456,7 @@
         "room": {
           "enabled": false,
           "presetId": "livingRoom",
+          "recording": 0,
           "rendererVersion": 1,
           "earlyReflectionDb": 0,
           "ambienceMix": 0,
@@ -68005,9 +68750,9 @@
       "id": "bhangra",
       "chainId": "bhangra",
       "provenance": {
-        "nativeEngineSha256": "b82f1698d07a81afcebfebfc75ae4ffc46a33070b6352329f173bc616c8f9fa8",
-        "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
-        "processingSha256": "e18512d08255410e661ce236ea16773ffcd9b1d9ffe566e994066bb4552579f7",
+        "nativeEngineSha256": "fdaf05a8c523a8f2e42dd9f691ac65d7e07cc52e8359a6bd72f2fff93953216a",
+        "nativeMeterSha256": "d90119d56caa26f76b3b1296a19b00ec4a5f8d8b011fe75b475ade5e9766f3a1",
+        "processingSha256": "de7cc8311b48b01d91e6c853a14af56f232d390f3a0035f344d5f93b5f65b472",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -68531,6 +69276,14 @@
           "texture": 0,
           "voice": "valve"
         },
+        "dialogue": {
+          "enabled": false,
+          "presetId": "movie",
+          "isolate": false,
+          "clarity": 0.6,
+          "guard": 0.8,
+          "ai": false
+        },
         "bassPunch": {
           "enabled": true,
           "isolate": false,
@@ -68575,6 +69328,7 @@
         "room": {
           "enabled": false,
           "presetId": "livingRoom",
+          "recording": 0,
           "rendererVersion": 1,
           "earlyReflectionDb": 0,
           "ambienceMix": 0,
@@ -68868,9 +69622,9 @@
       "id": "indianClassical",
       "chainId": "indianClassical",
       "provenance": {
-        "nativeEngineSha256": "b82f1698d07a81afcebfebfc75ae4ffc46a33070b6352329f173bc616c8f9fa8",
-        "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
-        "processingSha256": "e18512d08255410e661ce236ea16773ffcd9b1d9ffe566e994066bb4552579f7",
+        "nativeEngineSha256": "fdaf05a8c523a8f2e42dd9f691ac65d7e07cc52e8359a6bd72f2fff93953216a",
+        "nativeMeterSha256": "d90119d56caa26f76b3b1296a19b00ec4a5f8d8b011fe75b475ade5e9766f3a1",
+        "processingSha256": "de7cc8311b48b01d91e6c853a14af56f232d390f3a0035f344d5f93b5f65b472",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -69394,6 +70148,14 @@
           "texture": 0,
           "voice": "valve"
         },
+        "dialogue": {
+          "enabled": false,
+          "presetId": "movie",
+          "isolate": false,
+          "clarity": 0.6,
+          "guard": 0.8,
+          "ai": false
+        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -69438,6 +70200,7 @@
         "room": {
           "enabled": false,
           "presetId": "livingRoom",
+          "recording": 0,
           "rendererVersion": 1,
           "earlyReflectionDb": 0,
           "ambienceMix": 0,
@@ -69709,9 +70472,9 @@
       "id": "arabicPop",
       "chainId": "arabicPop",
       "provenance": {
-        "nativeEngineSha256": "b82f1698d07a81afcebfebfc75ae4ffc46a33070b6352329f173bc616c8f9fa8",
-        "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
-        "processingSha256": "e18512d08255410e661ce236ea16773ffcd9b1d9ffe566e994066bb4552579f7",
+        "nativeEngineSha256": "fdaf05a8c523a8f2e42dd9f691ac65d7e07cc52e8359a6bd72f2fff93953216a",
+        "nativeMeterSha256": "d90119d56caa26f76b3b1296a19b00ec4a5f8d8b011fe75b475ade5e9766f3a1",
+        "processingSha256": "de7cc8311b48b01d91e6c853a14af56f232d390f3a0035f344d5f93b5f65b472",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -70235,6 +70998,14 @@
           "texture": 0,
           "voice": "valve"
         },
+        "dialogue": {
+          "enabled": false,
+          "presetId": "movie",
+          "isolate": false,
+          "clarity": 0.6,
+          "guard": 0.8,
+          "ai": false
+        },
         "bassPunch": {
           "enabled": true,
           "isolate": false,
@@ -70279,6 +71050,7 @@
         "room": {
           "enabled": false,
           "presetId": "livingRoom",
+          "recording": 0,
           "rendererVersion": 1,
           "earlyReflectionDb": 0,
           "ambienceMix": 0,
@@ -70580,9 +71352,9 @@
       "id": "turkishPop",
       "chainId": "turkishPop",
       "provenance": {
-        "nativeEngineSha256": "b82f1698d07a81afcebfebfc75ae4ffc46a33070b6352329f173bc616c8f9fa8",
-        "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
-        "processingSha256": "e18512d08255410e661ce236ea16773ffcd9b1d9ffe566e994066bb4552579f7",
+        "nativeEngineSha256": "fdaf05a8c523a8f2e42dd9f691ac65d7e07cc52e8359a6bd72f2fff93953216a",
+        "nativeMeterSha256": "d90119d56caa26f76b3b1296a19b00ec4a5f8d8b011fe75b475ade5e9766f3a1",
+        "processingSha256": "de7cc8311b48b01d91e6c853a14af56f232d390f3a0035f344d5f93b5f65b472",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -71106,6 +71878,14 @@
           "texture": 0,
           "voice": "valve"
         },
+        "dialogue": {
+          "enabled": false,
+          "presetId": "movie",
+          "isolate": false,
+          "clarity": 0.6,
+          "guard": 0.8,
+          "ai": false
+        },
         "bassPunch": {
           "enabled": true,
           "isolate": false,
@@ -71150,6 +71930,7 @@
         "room": {
           "enabled": false,
           "presetId": "livingRoom",
+          "recording": 0,
           "rendererVersion": 1,
           "earlyReflectionDb": 0,
           "ambienceMix": 0,
@@ -71451,9 +72232,9 @@
       "id": "gospel",
       "chainId": "gospel",
       "provenance": {
-        "nativeEngineSha256": "b82f1698d07a81afcebfebfc75ae4ffc46a33070b6352329f173bc616c8f9fa8",
-        "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
-        "processingSha256": "e18512d08255410e661ce236ea16773ffcd9b1d9ffe566e994066bb4552579f7",
+        "nativeEngineSha256": "fdaf05a8c523a8f2e42dd9f691ac65d7e07cc52e8359a6bd72f2fff93953216a",
+        "nativeMeterSha256": "d90119d56caa26f76b3b1296a19b00ec4a5f8d8b011fe75b475ade5e9766f3a1",
+        "processingSha256": "de7cc8311b48b01d91e6c853a14af56f232d390f3a0035f344d5f93b5f65b472",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -71977,6 +72758,14 @@
           "texture": 0,
           "voice": "valve"
         },
+        "dialogue": {
+          "enabled": false,
+          "presetId": "movie",
+          "isolate": false,
+          "clarity": 0.6,
+          "guard": 0.8,
+          "ai": false
+        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -72021,6 +72810,7 @@
         "room": {
           "enabled": false,
           "presetId": "livingRoom",
+          "recording": 0,
           "rendererVersion": 1,
           "earlyReflectionDb": 0,
           "ambienceMix": 0,
@@ -72306,9 +73096,9 @@
       "id": "christian",
       "chainId": "christian",
       "provenance": {
-        "nativeEngineSha256": "b82f1698d07a81afcebfebfc75ae4ffc46a33070b6352329f173bc616c8f9fa8",
-        "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
-        "processingSha256": "e18512d08255410e661ce236ea16773ffcd9b1d9ffe566e994066bb4552579f7",
+        "nativeEngineSha256": "fdaf05a8c523a8f2e42dd9f691ac65d7e07cc52e8359a6bd72f2fff93953216a",
+        "nativeMeterSha256": "d90119d56caa26f76b3b1296a19b00ec4a5f8d8b011fe75b475ade5e9766f3a1",
+        "processingSha256": "de7cc8311b48b01d91e6c853a14af56f232d390f3a0035f344d5f93b5f65b472",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -72832,6 +73622,14 @@
           "texture": 0,
           "voice": "valve"
         },
+        "dialogue": {
+          "enabled": false,
+          "presetId": "movie",
+          "isolate": false,
+          "clarity": 0.6,
+          "guard": 0.8,
+          "ai": false
+        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -72876,6 +73674,7 @@
         "room": {
           "enabled": false,
           "presetId": "livingRoom",
+          "recording": 0,
           "rendererVersion": 1,
           "earlyReflectionDb": 0,
           "ambienceMix": 0,

@@ -46,6 +46,9 @@ const lookStore = {
   'lookStore.part.colours': 'Colori della finestra',
   'lookStore.part.surfaces': 'Texture della finestra',
   'lookStore.part.frame': 'Cornice della finestra',
+  'lookStore.part.hand': 'Numeri, titoli e icone propri',
+  'lookStore.part.ornaments': 'Decorazioni della finestra',
+  'lookStore.part.pet': 'Qualcosa da far indossare alla mascotte',
   'lookStore.part.amp': 'Lettore compatto',
   'lookStore.part.rack': 'Skin DSP',
   'lookStore.part.knob': 'Manopola',
@@ -61,6 +64,9 @@ const lookStore = {
   'lookStore.rack.lead':
     'La cornice e il materiale di ogni scheda di manopole nella pagina DSP',
   'lookStore.theme.lead': 'Colori, skin DSP e controlli, indossati insieme',
+  'lookStore.default.chip': 'Tema predefinito',
+  'lookStore.default.while':
+    'Il tema con cui si apre FluidEQ: chiunque abbia un account può indossarlo finché lo è. Compralo per tenerlo per sempre.',
   'lookStore.owned': 'Tuo per sempre',
   'lookStore.plus.included': 'Incluso in Plus',
   'lookStore.plus.yours': 'Nel tuo Plus',
@@ -150,6 +156,7 @@ const lookStore = {
   'lookStore.worn.own': 'Quello di FluidEQ',
   'lookStore.worn.choose': 'Scegli',
   'lookStore.worn.takeOff': 'Togli {name}',
+  'lookStore.worn.themePart': 'Torna a quello di {name}',
   'lookStore.worn.themeBrightness': 'Torna alla luminosità di {name}',
   'lookStore.worn.themeKeepsDark': '{name} mantiene la finestra scura',
   'lookStore.worn.themeKeepsLight': '{name} mantiene la finestra chiara',
@@ -158,8 +165,9 @@ const lookStore = {
   'lookStore.page.photos':
     'Immagini della finestra di FluidEQ che lo indossa. Il look arriva sul tuo computer quando è tuo.',
   'lookStore.page.photo': 'Immagine {number} di {count}',
-  'lookStore.page.what.theme':
-    'Tutta la finestra in una volta: i suoi colori, le sue superfici e tutto ciò che porta.',
+  'lookStore.page.what.theme': 'Un clic, e tutta la finestra è altrove.',
+  'lookStore.page.what.rackWhole':
+    'Disegna ogni filtro come un apparecchio a sé: quelli del DSP, del microfono e dei tuoi giochi.',
   'lookStore.page.what.rack':
     'Veste ogni scheda del DSP: la cornice e il materiale.',
   'lookStore.page.what.knob':
@@ -204,6 +212,16 @@ const lookStore = {
   'lookStore.yours.none': 'I look e le scene che ottieni compaiono qui.',
   'lookStore.yours.kinds': 'Tipi',
   'lookStore.yours.allKinds': 'Tutti i tipi',
+  'lookStore.sort.liked': 'Più apprezzati',
+  'lookStore.sort.new': 'Più recenti',
+  'lookStore.liked.lead': 'Quello che piace di più e le ultime novità',
+  'lookStore.liked.eyebrow': 'Più apprezzati',
+  'lookStore.liked.title': 'Quello che piace di più',
+  'lookStore.liked.body':
+    'I più apprezzati degli ultimi 30 giorni, uno per tipo.',
+  'lookStore.arrivals.title': 'Appena arrivati',
+  'lookStore.like.offline':
+    'Il tuo mi piace non è stato salvato. Controlla la connessione e riprova.',
   'lookStore.scenes.create': 'Crea scena',
   'lookStore.scenes.createHint': 'Crea una scena tua nello Studio',
 };

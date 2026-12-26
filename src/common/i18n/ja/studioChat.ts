@@ -109,6 +109,12 @@ const studioChat = {
   'studioChat.effortXhigh': '特に高',
   'studioChat.effortMax': '最大',
   'studioChat.carryOn': '続ける',
+  'studioChat.restartedWentOn':
+    'この回答の途中で FluidEQ が再起動しました。回答はそのまま続きました。',
+  'studioChat.restartedSentAgain':
+    'FluidEQ が再起動し、この回答が途中で切れました。メッセージをもう一度送信しました。',
+  'studioChat.newConversation':
+    'この会話は Claude 側に残っていなかったため、この回答から新しい会話が始まります。上のやり取りは覚えていません。',
   'studioChat.carryOnMessage': '止まったところから続けてください。',
   'studioChat.resize': 'ドラッグしてチャットの幅を変更',
   'studioChat.effortHint':

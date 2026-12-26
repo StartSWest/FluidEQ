@@ -600,7 +600,11 @@ describe('the DSP page while the rack runs nowhere', () => {
       en['dspOff.switchedOff'],
     );
     expect(screen.getByRole('checkbox', { name: 'DSP' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: /^Equaliser$/i })).toBeDisabled();
+    expect(
+      screen.getByRole('checkbox', { name: /^Turn Equaliser (on|off)$/i }),
+    ).toBeDisabled();
+    // Its page still opens: only what is on it is out of reach.
+    expect(screen.getByRole('button', { name: /^Equaliser$/i })).toBeEnabled();
   });
 
   it('turns FluidEQ back on from the line that says it is off', async () => {

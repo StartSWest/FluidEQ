@@ -51,6 +51,9 @@ const look: Partial<Dictionary> = {
   'look.channels': 'Canais',
   'look.channels.joined': 'Juntos',
   'look.channels.split': 'Esquerdo e direito',
+  'look.fineDetail': 'Detalhe fino',
+  'look.fineDetailHint':
+    'Cada nota e cada harmônico em separado, com a frequência dos mais fortes.',
   'look.edit': 'Editar visual',
   'look.close': 'Fechar o editor visual',
   'look.closeHint': 'Fechar sem salvar (Esc)',
@@ -120,7 +123,8 @@ const look: Partial<Dictionary> = {
   'look.finish.satin': 'Cetim',
   'look.finish.sheen': 'Reflexo',
   'look.pulse': 'Pulso da batida',
-  'look.pulseHint': 'Quanto a figura se acende nas próprias cores a cada batida.',
+  'look.pulseHint':
+    'Quanto a figura se acende nas próprias cores a cada batida.',
   'look.particles': 'Partículas',
   'look.particles.none': 'Nenhuma',
   'look.particles.sparks': 'Faíscas',

@@ -258,7 +258,16 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   // Equal flexible flanks keep the Maker tools centered in the whole header,
   // not merely in the gap between an unequal title and action cluster.
   grid-template-areas: 'identity tools actions';
-  grid-template-columns: minmax(300px, 1fr) auto minmax(300px, 1fr);
+  // The tools and the actions are never narrower than their buttons; the
+  // title is what gives way. The tools' column was `auto` beside two flanks
+  // of at least 300px, and an `auto` column whose item may shrink to nothing
+  // was squeezed below its row of buttons, which then ran on under the
+  // actions: "Save to library" stood on a tool at 125% (Ivan, 2026-12-19).
+  // The flanks stay equal while the actions fit in one, so the tools stay
+  // in the middle of the bar; when they do not, the actions take what they
+  // need and the tools sit off-centre rather than under them. The tiers in
+  // `_karaokeMakerSizes.scss` keep the title its room.
+  grid-template-columns: minmax(0, 1fr) max-content minmax(max-content, 1fr);
   align-items: center;
   flex-wrap: wrap;
   gap: 8px 14px;
@@ -528,6 +537,19 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     color: $text-primary;
     background: $studio-surface;
     border-color: transparent;
+  }
+}
+
+// "Add a language" wears its glyph beside its word, as Save and Use in player
+// do, so that a narrow Maker can keep the glyph alone
+// (`_karaokeMakerSizes.scss`).
+.karaoke-maker__translation-group > .button.karaoke-maker__add-language {
+  gap: 6px;
+
+  svg {
+    flex: 0 0 auto;
+    width: 15px;
+    height: 15px;
   }
 }
 

@@ -36,6 +36,7 @@ import {
   type ILegendEntry,
 } from './channelInk';
 import drawAnalyzerView from './analyzerView';
+import paintPeakNames from './peakNames';
 import drawEnergyView, { paintEnergyWords } from './energyView';
 import drawMidSideView, { MID_SIDE_LABELS } from './midSideView';
 import drawNotesView, { paintNoteWords } from './notesView';
@@ -495,6 +496,7 @@ const LEGENDS: Record<
 const WORDS: Partial<
   Record<TAnalysisStyle, (frame: IAnalysisFrame, state: IAnalysisState) => void>
 > = {
+  analyzer: paintPeakNames,
   energy: paintEnergyWords,
   notes: paintNoteWords,
   loudness: paintLoudnessWords,
@@ -514,8 +516,13 @@ export const paintAnalysisOverlay = (
   style: TAnalysisStyle,
   frame: IAnalysisFrame,
   state: IAnalysisState,
+  copy: number,
 ): boolean => {
-  const words = WORDS[style];
+  // Only the finer Analyzer names its peaks, and once: a mirrored copy says
+  // the same frequencies again.
+  const isNamed =
+    style !== 'analyzer' || (frame.tuning.fineDetail && copy === 0);
+  const words = isNamed ? WORDS[style] : undefined;
   words?.(frame, state);
   const entries = LEGENDS[style](frame);
   if (entries) {
@@ -532,10 +539,10 @@ const drawAnalysisView = (request: IAnalysisRequest): boolean => {
   const { style, context, state } = request;
   const draw = VIEWS[style];
   let { moving } = read;
-  read.readings.forEach((reading) => {
+  read.readings.forEach((reading, copy) => {
     const frame: IAnalysisFrame = { ...reading, context };
     moving = draw(frame, state) || moving;
-    paintAnalysisOverlay(style, frame, state);
+    paintAnalysisOverlay(style, frame, state, copy);
   });
   return moving;
 };

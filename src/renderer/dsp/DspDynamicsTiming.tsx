@@ -36,6 +36,7 @@ const DspDynamicsTiming = ({
       <p className="dsp-band-hint">{t('dsp.dynamics.timingHint')}</p>
       <div className="dsp-band-dials">
         <Dial
+          place="dynamics.timing.attack"
           labelKey="dsp.dynamics.attack"
           value={dynamics.attackMs}
           defaultValue={DYNAMICS_DEFAULTS.attackMs}
@@ -48,6 +49,7 @@ const DspDynamicsTiming = ({
           onChange={(attackMs) => onPatch({ attackMs })}
         />
         <Dial
+          place="dynamics.timing.release"
           labelKey="dsp.dynamics.release"
           value={dynamics.releaseMs}
           defaultValue={DYNAMICS_DEFAULTS.releaseMs}
@@ -60,6 +62,7 @@ const DspDynamicsTiming = ({
           onChange={(releaseMs) => onPatch({ releaseMs })}
         />
         <Dial
+          place="dynamics.timing.makeup"
           labelKey="dsp.dynamics.makeup"
           value={dynamics.makeupDb}
           defaultValue={DYNAMICS_DEFAULTS.makeupDb}
@@ -72,6 +75,7 @@ const DspDynamicsTiming = ({
           onChange={(makeupDb) => onPatch({ makeupDb })}
         />
         <Dial
+          place="dynamics.timing.mix"
           labelKey="dsp.dynamics.mix"
           value={Math.round(dynamics.mix * 100)}
           defaultValue={100}

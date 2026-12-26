@@ -83,7 +83,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 }
 
 .window-colour-swatch__name {
-  overflow: hidden;
+  min-width: 0;
+  overflow: clip visible;
   color: $text-primary;
   font-size: $text-small;
   font-weight: $weight-semibold;
@@ -104,7 +105,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 }
 
 .window-colour-swatch__hex {
-  overflow: hidden;
+  min-width: 0;
+  overflow: clip visible;
   color: $text-muted;
   font-family: $font-mono;
   font-size: $text-micro;
@@ -185,7 +187,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 .scene-window-colours__title {
   min-width: 0;
-  overflow: hidden;
+  overflow: clip visible;
   color: $text-primary;
   font-size: $text-body;
   font-weight: $weight-semibold;

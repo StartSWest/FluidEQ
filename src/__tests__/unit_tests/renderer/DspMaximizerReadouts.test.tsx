@@ -34,7 +34,7 @@ beforeEach(() => {
     const schedule = jest.fn();
     paint = () => callback({ schedule });
     engineGone = options?.onEngineGone;
-    return { schedule, stop: jest.fn() };
+    return { schedule, paint: jest.fn(), stop: jest.fn() };
   });
   setDspPeak(0.5);
   setDspMaximizerReduction(-6);

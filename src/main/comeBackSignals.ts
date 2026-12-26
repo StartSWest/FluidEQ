@@ -69,6 +69,8 @@ export interface IAccountRefreshers {
   plusTermsNotice: { checkIfDue(reason: string): Promise<void> };
   /** The anonymous daily engine count (premium 0110), after the notice it waits on. */
   engineCount: { countIfDue(reason: string): Promise<void> };
+  /** The Store's anonymous daily counts (premium 0194), after the same notice. */
+  storeStepCount: { sendIfDue(reason: string): Promise<void> };
   sceneAnnouncements: { refreshIfDue(reason: string): Promise<void> };
 }
 
@@ -78,8 +80,9 @@ export interface IAccountRefreshers {
  * The membership first, because every step after it reads the answer: the
  * installed FluidEQ scenes are asked about only while it is live, the gallery
  * scenes are kept against the block list fetched just before them, and the
- * terms notice is for members. Each step keeps its
- * own staleness test, so running the list on every event costs nothing.
+ * two counts go only for an account the terms notice has told. Each step
+ * keeps its own staleness test, so running the list on every event costs
+ * nothing.
  */
 export const accountComeBackSteps = ({
   entitlement,
@@ -88,6 +91,7 @@ export const accountComeBackSteps = ({
   plusGallery,
   plusTermsNotice,
   engineCount,
+  storeStepCount,
   sceneAnnouncements,
   sceneReviews,
   scenePacks,
@@ -112,6 +116,7 @@ export const accountComeBackSteps = ({
   },
   // Right after: it counts only an account shown the terms that say so.
   { name: 'engine count', run: (reason) => engineCount.countIfDue(reason) },
+  { name: 'Store counts', run: (reason) => storeStepCount.sendIfDue(reason) },
   {
     name: 'scene announcements',
     run: (reason) => sceneAnnouncements.refreshIfDue(reason),

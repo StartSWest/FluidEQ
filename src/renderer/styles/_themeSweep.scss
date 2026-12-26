@@ -1,0 +1,38 @@
+/* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
+
+// ONE THEME SWEEPING IN OVER ANOTHER, as the window does it (`ThemeShow.scss`)
+// and as its demo in What's New does, in a picture of a window
+// (`ThemeShowDemo.scss`).
+
+// The slide from one theme to the next. It gathers, crosses and comes to rest.
+$slide: 760ms cubic-bezier(0.5, 0, 0.15, 1) both;
+$slide-slant: 15deg;
+
+// The edge across a picture `$wide` broad, and what it leaves behind it kept
+// where it is: the same undone, in the other order, so that at every moment the
+// two are nothing.
+@mixin slide-frames($name, $wide, $reach) {
+  @keyframes #{$name}-edge {
+    from {
+      transform: translateX(calc((#{$wide} + #{$reach}) * var(--slide-from)))
+        skewX(-$slide-slant);
+    }
+
+    to {
+      transform: translateX(calc(#{$reach} * var(--slide-from) * -1))
+        skewX(-$slide-slant);
+    }
+  }
+
+  @keyframes #{$name}-comes {
+    from {
+      transform: skewX($slide-slant)
+        translateX(calc((#{$wide} + #{$reach}) * var(--slide-from) * -1));
+    }
+
+    to {
+      transform: skewX($slide-slant)
+        translateX(calc(#{$reach} * var(--slide-from)));
+    }
+  }
+}

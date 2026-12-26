@@ -48,9 +48,6 @@ const eq: Partial<Dictionary> = {
   'eq.layouts.update': 'Обновить сохранённую',
   'eq.layouts.saveNew': 'Сохранить схему…',
   'eq.layouts.error': 'Не удалось обновить схемы. Попробуйте ещё раз.',
-  'eq.sliders': 'Ползунки эквалайзера',
-  'eq.sliders.round': 'Круглые',
-  'eq.sliders.rect': 'Прямоугольные',
   'eq.layouts.clearTitle': 'Очистить EQ?',
   'eq.layouts.clearWarning':
     'Установить усиление каждой полосы на 0 дБ. Текущие число полос, частоты, Q, режим EQ и предусиление сохраняются, как и вкладка «Тембр»: «Сбросить тембр» обнуляет низкие, средние, высокие и срезы.',
@@ -129,7 +126,6 @@ const eq: Partial<Dictionary> = {
   'graph.switch.legend': 'Легенда',
   'graph.switch.wave': 'Волна',
   'graph.switch.grid': 'Сетка',
-  'graph.switch.meter': 'Индикатор уровня',
   'graph.frequencyRange': 'Диапазон частот',
   'graph.frequencyRange.extendedHint':
     'Расширенный, от 10 Гц до 20 кГц: на октаву ниже слышимого, где видны срез низов и гул',
@@ -149,7 +145,6 @@ const eq: Partial<Dictionary> = {
   'graph.analyserSlopeLookHint':
     'Наклонить можно только спектр, который рисуют оформления «Анализ» и сцены',
   'graph.item.grid': 'сетку',
-  'graph.item.meter': 'индикатор уровня',
   'graph.waveHeight': 'Высота волны',
   'graph.waveHeightHint':
     'Настройте волну от почти плоской до полной высоты графика',
@@ -200,6 +195,12 @@ const eq: Partial<Dictionary> = {
   'graph.backdropVeil': 'Прозрачность',
   'graph.backdropVeilHint': 'Насколько сцена видна сквозь панели',
   'graph.sceneTint.brightness': 'Яркость',
+  'graph.sceneTint.hand': 'Шрифт темы',
+  'graph.sceneTint.handHint':
+    'Цифры, заголовки и значки, которые эта тема рисует по-своему. Если выключено, они остаются такими, как в FluidEQ.',
+  'graph.sceneTint.seasonLights': 'Сезонные украшения',
+  'graph.sceneTint.seasonLightsHint':
+    'То, что эта тема вешает на окно по сезону',
   'graph.sceneTint.appIcon': 'Окрасить значок',
   'graph.sceneTint.appIconHint':
     'Кнопка на панели задач и значок в области уведомлений в цветах окна. Если выключено, остаётся значок FluidEQ.',
@@ -297,6 +298,9 @@ const eq: Partial<Dictionary> = {
     '{name} слишком тяжела для графики этого компьютера даже в самом маленьком размере.',
   'graph.look.refused.unavailable':
     'Графика этого компьютера не может запускать сцены, поэтому {name} здесь не работает. Стандартные виды по-прежнему доступны: выберите один в меню видов.',
+  'graph.look.refused.noGraphics':
+    'Графика этого компьютера не может нарисовать {name}.',
+  'graph.look.refused.standIn': 'Вместо этого показан {look}.',
   'graph.look.refused.driver':
     'Графический драйвер остановился во время отрисовки {name}.',
   'graph.look.thisScene': 'эта сцена',
@@ -415,6 +419,7 @@ const eq: Partial<Dictionary> = {
   'graph.channel.right': 'П',
   'graph.legend.live': 'Сейчас',
   'graph.legend.peak': 'Пик',
+  'graph.legend.rms': 'RMS',
   'graph.legend.average': 'Среднее',
   'graph.legend.max': 'Макс',
   'graph.legend.before': 'До',
@@ -428,6 +433,7 @@ const eq: Partial<Dictionary> = {
   'graph.family.points': 'Точки',
   'graph.family.scenes': 'Сцены',
   'graph.family.animated': 'Анимированные',
+  'graph.family.illustrated': 'Иллюстрированные',
   'graph.seeThrough': 'Прозрачность',
   'graph.seeThroughHint': 'Насколько страница видна сквозь график',
   'graph.scenePanelsHint': 'Насколько сцена видна сквозь панели страницы',
@@ -548,6 +554,11 @@ const eq: Partial<Dictionary> = {
   'graph.meter.left': 'Л',
   'graph.meter.right': 'П',
   'graph.meter.mono': 'М',
+  'graph.field.aria':
+    'Где находится звук между левым и правым каналом и насколько он громкий',
+  'graph.channels.aria': 'Насколько громко звучит каждая колонка вокруг вас',
+  'graph.channels.song': 'Песня',
+  'graph.channels.output': 'Выход',
   'output.title': 'Выход',
   'output.playing': 'Играет {profile}',
   'output.device': 'Устройство вывода',

@@ -1,0 +1,91 @@
+/* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
+
+@use 'constant' as *;
+@use 'theme' as *;
+
+// What is new in Plus, in the corner (`store/PlusNewsNotice.tsx`): the small
+// frame with its pictures where the glyph stands, cut on the slant at the
+// words' side. The strip and the tile are the frame's own, so the frame's
+// class is in every rule: its sheet is read after this one.
+.compact-frame.plus-news-notice {
+  // As far as the slant leans, across the picture and between two looks.
+  --slant: 18px;
+  --cut: 14px;
+
+  > .compact-frame__strip {
+    position: relative;
+    width: 142px;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  > .compact-frame__main {
+    padding-right: 18px;
+  }
+
+  // Clears the close button, which the picture's width leaves no column for.
+  .compact-frame__title {
+    padding-right: 28px;
+  }
+
+  .dialog-frame__tile {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: auto;
+    height: auto;
+    border: 0;
+    border-radius: 0;
+    background: none;
+  }
+}
+
+.plus-news-notice__picture {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: $surface-base;
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--slant)) 100%, 0 100%);
+}
+
+// One look: its share of the height and half a cut over each neighbour, less
+// the two pixels the ground shows through as the line between them.
+.plus-news-notice__slice {
+  --share: calc(100% / var(--slices));
+
+  position: absolute;
+  top: calc(var(--slice) * var(--share) - var(--cut) / 2 + 1px);
+  right: 0;
+  left: 0;
+  height: calc(var(--share) + var(--cut) - 2px);
+  overflow: hidden;
+  clip-path: polygon(
+    0 var(--cut),
+    100% 0,
+    100% calc(100% - var(--cut)),
+    0 100%
+  );
+
+  &:first-child {
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--cut)), 0 100%);
+  }
+
+  &:last-child {
+    clip-path: polygon(0 var(--cut), 100% 0, 100% 100%, 0 100%);
+  }
+
+  &:only-child {
+    clip-path: none;
+  }
+
+  img {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-view-box: var(--part);
+  }
+}

@@ -19,8 +19,6 @@ import log from 'electron-log';
 import { engineSupportsRoomUpgrade } from '../../common/engineHealth';
 import { engineTakesOutputConfig } from '../../common/outputConfigFiles';
 import {
-  hasDynamics,
-  hasFootsteps,
   hasPresetTone,
   hasRoomTrailer,
   legacyChainWithoutInactiveRoom,
@@ -69,6 +67,7 @@ import type {
   IOutputEditor,
 } from '../../common/outputSettings';
 import acceptOutputDspEdit from '../outputDspEdit';
+import { needsEngineReads } from '../systemDspChain';
 
 /**
  * An audio endpoint GUID as Windows spells it: braces, and nothing inside
@@ -842,10 +841,12 @@ export const registerAudioEngineIpc = ({
         await answer('not-installed');
         return;
       }
-      let supportedValues = values;
-      if (hasFootsteps(supportedValues) || hasDynamics(supportedValues)) {
-        supportedValues = lineForEngine(supportedValues, await engineReads());
-      }
+      // Whatever the installed engine cannot read comes off, by what the line
+      // holds and never by a list of stages: the list named two, and an old
+      // engine refused a whole rack for its Dialogue or its Knob EQ.
+      let supportedValues = needsEngineReads(values)
+        ? lineForEngine(values, await engineReads())
+        : values;
       if (hasPresetTone(supportedValues) && !(await takesPresetTone())) {
         supportedValues = withoutPresetTone(supportedValues);
       }

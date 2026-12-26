@@ -49,9 +49,6 @@ const eq: Partial<Dictionary> = {
   'eq.layouts.saveNew': 'Guardar diseño…',
   'eq.layouts.error':
     'No se pudieron actualizar tus diseños. Inténtalo de nuevo.',
-  'eq.sliders': 'Deslizadores del EQ',
-  'eq.sliders.round': 'Redondo',
-  'eq.sliders.rect': 'Rectangular',
   'eq.layouts.clearTitle': '¿Vaciar EQ?',
   'eq.layouts.clearWarning':
     'Poner la ganancia de cada banda a 0 dB. Se conservan el número de bandas, frecuencias, Q, modo EQ y preamplificación actuales, y la pestaña Tono tal como está: Restablecer tono borra Graves, Medios, Agudos y los cortes.',
@@ -129,7 +126,6 @@ const eq: Partial<Dictionary> = {
   'graph.switch.legend': 'Leyenda',
   'graph.switch.wave': 'Onda',
   'graph.switch.grid': 'Cuadrícula',
-  'graph.switch.meter': 'Medidor de nivel',
   'graph.frequencyRange': 'Rango de frecuencias',
   'graph.frequencyRange.extendedHint':
     'Ampliado, de 10 Hz a 20 kHz: una octava por debajo de lo audible, donde se ven el corte de graves y el retumbe',
@@ -149,7 +145,6 @@ const eq: Partial<Dictionary> = {
   'graph.analyserSlopeLookHint':
     'Solo los estilos de Análisis y las escenas dibujan un espectro que se pueda inclinar',
   'graph.item.grid': 'la cuadrícula',
-  'graph.item.meter': 'el medidor de nivel',
   'graph.waveHeight': 'Altura de la onda',
   'graph.waveHeightHint':
     'Define la altura de la onda, desde casi plana hasta toda la altura de la gráfica',
@@ -199,6 +194,12 @@ const eq: Partial<Dictionary> = {
   'graph.backdropVeil': 'Transparencia',
   'graph.backdropVeilHint': 'Cuánto de la escena se ve a través de los paneles',
   'graph.sceneTint.brightness': 'Brillo',
+  'graph.sceneTint.hand': 'Letra del tema',
+  'graph.sceneTint.handHint':
+    'Los números, los títulos y los iconos que este tema dibuja a su manera. Desactivado, quedan los de FluidEQ.',
+  'graph.sceneTint.seasonLights': 'Adornos de temporada',
+  'graph.sceneTint.seasonLightsHint':
+    'Lo que este tema cuelga en la ventana por la época del año',
   'graph.sceneTint.appIcon': 'Teñir el icono',
   'graph.sceneTint.appIconHint':
     'El botón de la barra de tareas y el icono de la bandeja con los colores de la ventana. Desactivado, queda el icono de FluidEQ.',
@@ -299,6 +300,9 @@ const eq: Partial<Dictionary> = {
     '{name} es demasiado pesada para la gráfica de este equipo, incluso en su tamaño más pequeño.',
   'graph.look.refused.unavailable':
     'La gráfica de este equipo no puede ejecutar escenas, así que {name} no puede mostrarse aquí. Los aspectos estándar siguen funcionando: elige uno en el menú de aspectos.',
+  'graph.look.refused.noGraphics':
+    'La gráfica de este equipo no puede dibujar {name}.',
+  'graph.look.refused.standIn': 'Mostrando el {look} en su lugar.',
   'graph.look.refused.driver':
     'El controlador gráfico se detuvo mientras dibujaba {name}.',
   'graph.look.thisScene': 'esta escena',
@@ -420,6 +424,7 @@ const eq: Partial<Dictionary> = {
   'graph.channel.right': 'D',
   'graph.legend.live': 'En vivo',
   'graph.legend.peak': 'Pico',
+  'graph.legend.rms': 'RMS',
   'graph.legend.average': 'Media',
   'graph.legend.max': 'Máx',
   'graph.legend.before': 'Antes',
@@ -433,6 +438,7 @@ const eq: Partial<Dictionary> = {
   'graph.family.points': 'Puntos',
   'graph.family.scenes': 'Escenas',
   'graph.family.animated': 'Animados',
+  'graph.family.illustrated': 'Ilustrados',
   'graph.seeThrough': 'Transparencia',
   'graph.seeThroughHint': 'Cuánto se ve la página a través de la gráfica',
   'graph.scenePanelsHint':
@@ -557,6 +563,11 @@ const eq: Partial<Dictionary> = {
   'graph.meter.left': 'I',
   'graph.meter.right': 'D',
   'graph.meter.mono': 'M',
+  'graph.field.aria':
+    'Dónde está el sonido entre izquierda y derecha, y a qué nivel',
+  'graph.channels.aria': 'A qué nivel suena cada altavoz, a tu alrededor',
+  'graph.channels.song': 'Canción',
+  'graph.channels.output': 'Salida',
   'output.title': 'Salida',
   'output.playing': 'Reproduciendo {profile}',
   'output.device': 'Dispositivo de salida',

@@ -13,6 +13,8 @@ import AccountPlusCard from '../../../renderer/account/AccountPlusCard';
 import GetPlusDialog from '../../../renderer/plus/GetPlusDialog';
 import PlusGalleryHead from '../../../renderer/plus/PlusGalleryHead';
 import PlusLapseCard from '../../../renderer/plus/PlusLapseCard';
+import { closePlusSheet } from '../../../renderer/plus/plusSheet';
+import PlusSheetHost from '../../../renderer/plus/PlusSheetHost';
 import { SceneLockedVeil } from '../../../renderer/plus/SceneGet';
 import SceneWays from '../../../renderer/plus/SceneWays';
 import { resetPlusSubscriptionStore } from '../../../renderer/plus/plusSubscriptionStore';
@@ -112,6 +114,7 @@ const getPlusButtons = () =>
   screen.queryAllByRole('button', { name: /^subscription\.get(Again)?$/ });
 
 beforeEach(() => {
+  closePlusSheet();
   resetPlusSubscriptionStore();
   getPlus.mockClear();
 });
@@ -191,7 +194,12 @@ describe('a paid checkout being confirmed', () => {
 
   it('a sheet opened from the gallery stays open when the paid return lands, and stops offering payment', async () => {
     withPlus(onSale);
-    render(<PlusGalleryHead />);
+    render(
+      <>
+        <PlusGalleryHead />
+        <PlusSheetHost />
+      </>,
+    );
     await settle();
     await userEvent.click(
       screen.getByRole('button', { name: 'subscription.get' }),

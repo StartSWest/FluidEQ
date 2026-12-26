@@ -9,13 +9,14 @@ import {
   PLUS_SUBSCRIPTION_CHANNELS,
   type TPlusReturn,
 } from '../../common/subscription';
+import { readSaleFrom } from '../../common/storeSteps';
 import type { ISubscriptionService } from '../account/subscriptionService';
 import { onAppLink, type TAppLink } from '../appLinks';
 
 /**
  * Plus's channels, for the main window's own page and nothing else. What
  * crosses from the window is a plan, a language, the terms revision it
- * showed and an offer's id, each a short value by the time the service sees
+ * showed, where Get Plus was pressed and an offer's id, each a short value by the time the service sees
  * it (the service then checks each against its rules); what goes back is
  * the outcome and the state. No token, and never a page's address: main
  * opens Stripe's pages itself.
@@ -76,7 +77,13 @@ const registerPlusSubscriptionIpc = ({
   });
   ipcMain.handle(
     C.subscribe,
-    (event, plan: unknown, locale: unknown, termsShown: unknown) => {
+    (
+      event,
+      plan: unknown,
+      locale: unknown,
+      termsShown: unknown,
+      from: unknown,
+    ) => {
       if (!fromMainWindow(event)) {
         throw new Error('Only the main window may get Plus');
       }
@@ -84,6 +91,7 @@ const registerPlusSubscriptionIpc = ({
         argument(plan),
         argument(locale),
         revision(termsShown),
+        readSaleFrom(from),
       );
     },
   );

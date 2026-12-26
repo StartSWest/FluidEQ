@@ -5,8 +5,16 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { useEffect, useRef, useState } from 'react';
+import { DevicePageProvider } from '../device/aheadDevices';
 import { IDspSettings, clampDspSettings } from '../../common/dsp/chain';
+import {
+  isMonitoredStage,
+  isMonitoring,
+  withoutMonitors,
+} from '../../common/dsp/monitors';
 import DspStageCards from './DspStageCards';
+import DialLens from './lens/DialLens';
+import { ArrangedStages } from './stageLayout';
 import { useDspPageRoomLive } from './useRoomLive';
 import DspChainPresetBar from './DspChainPresetBar';
 import SoundChatColumn from '../soundChat/SoundChatColumn';
@@ -28,6 +36,7 @@ import { useDspRail, useOpenSectionRequests } from './useDspRail';
 import useRackPower from './useRackPower';
 import { useTranslation } from '../utils/I18nContext';
 import { useOutputEditor } from '../utils/outputEditor';
+import useCurvePhase from '../utils/useCurvePhase';
 import {
   refreshAudioEngineStatus,
   useKnownAudioEngineStatus,
@@ -45,6 +54,7 @@ import {
 import '../styles/Dsp.scss';
 import {
   DSP_RAIL_PINNED_KEY,
+  DSP_RAIL_INITIAL_WIDTH,
   DSP_RAIL_WIDTH_KEY,
   readOpenDspSection,
   writeOpenDspSection,
@@ -79,50 +89,6 @@ interface IDspPanelProps {
    */
   onOpenEngineDialog?: () => void;
 }
-
-/**
- * The sections that own an isolate switch. Each id IS its settings key.
- *
- * One list rather than a branch per stage, because a branch per stage is what
- * shipped broken: the two clearing paths below named denoise, EQ and the
- * Exciter, and neither was extended when Bass Forge and Bass Punch grew
- * isolate switches of their own. Leaving either page with the monitor on left
- * the whole rack playing that stage's contribution and nothing else, with the
- * switch that did it out of sight.
- *
- * `readStored` in `store.ts` already drops all six on load, which is the
- * evidence this list is the one that fell behind rather than the other.
- */
-const ISOLATING_SECTIONS = [
-  'denoise',
-  'deEsser',
-  'eq',
-  'knobEq',
-  'footsteps',
-  'exciter',
-  'bassForge',
-  'bassPunch',
-] as const;
-
-type TIsolatingSection = (typeof ISOLATING_SECTIONS)[number];
-
-const isIsolatingSection = (id: TDspSection): id is TIsolatingSection =>
-  (ISOLATING_SECTIONS as readonly TDspSection[]).includes(id);
-
-const isSoloing = (of: IDspSettings) =>
-  ISOLATING_SECTIONS.some((section) => of[section].isolate);
-
-const withoutIsolate = (from: IDspSettings): IDspSettings => ({
-  ...from,
-  denoise: { ...from.denoise, isolate: false },
-  deEsser: { ...from.deEsser, isolate: false },
-  eq: { ...from.eq, isolate: false },
-  knobEq: { ...from.knobEq, isolate: false },
-  footsteps: { ...from.footsteps, isolate: false },
-  exciter: { ...from.exciter, isolate: false },
-  bassForge: { ...from.bassForge, isolate: false },
-  bassPunch: { ...from.bassPunch, isolate: false },
-});
 
 /**
  * The DSP chain's controls.
@@ -194,7 +160,8 @@ const DspPanel = ({
   const allChannels = settings.surround.allChannels || room.enabled;
   const listened = useListenedOutput(isSystemWide, 'editor');
   const roomLive = useDspPageRoomLive(listened, settings);
-  const delay = useListenedDelay(listened);
+  const delay = useListenedDelay(listened, 'editor');
+  const curvePhase = useCurvePhase().status;
   /**
    * The rate the filters will actually run at, from the engine.
    *
@@ -287,10 +254,12 @@ const DspPanel = ({
     isStageDisabled = !hasLibraryPlayback;
   }
   // The chain's rail: its dragged width and its pin, each remembered.
-  const rail = useRailWidth(DSP_RAIL_WIDTH_KEY);
+  const rail = useRailWidth(DSP_RAIL_WIDTH_KEY, DSP_RAIL_INITIAL_WIDTH);
   const [isRailPinned, setRailPinned] = useRailPinned(DSP_RAIL_PINNED_KEY);
-  // The chain's actions say their words while the bar's line has the room.
-  const bar = useBarWords(t);
+  // The chain's actions say their words while the bar's line has the room;
+  // short of room with glyphs alone, its caption goes too (`is-tight`), and
+  // then its switches' own words (`is-icons`).
+  const bar = useBarWords(t, undefined, 3);
 
   /**
    * Isolate is an audition state owned by the page that exposes its switch.
@@ -308,10 +277,10 @@ const DspPanel = ({
         onChange: change,
         onCommit: commit,
       } = latest.current;
-      if (!isSoloing(last)) {
+      if (!isMonitoring(last)) {
         return;
       }
-      change(withoutIsolate(last));
+      change(withoutMonitors(last));
       commit();
     },
     [],
@@ -345,8 +314,8 @@ const DspPanel = ({
     if (next === section) {
       return;
     }
-    if (isIsolatingSection(section) && settings[section].isolate) {
-      patch(withoutIsolate(settings), true);
+    if (isMonitoredStage(section) && settings[section].isolate) {
+      patch(withoutMonitors(settings), true);
       onCommit();
     }
     setSection(next);
@@ -377,7 +346,7 @@ const DspPanel = ({
       <header
         className={`dsp-header dsp-studio__bar${
           bar.showWords ? ' has-words' : ''
-        }`}
+        }${bar.tight ? ' is-tight' : ''}${bar.icons ? ' is-icons' : ''}`}
       >
         <div className="dsp-header-line" ref={bar.lineRef}>
           <div className="dsp-studio__bar-lead">
@@ -431,6 +400,11 @@ const DspPanel = ({
           onToggle={rows.onToggle}
           enabled={rows.enabled}
           changed={rows.changed}
+          latency={delay?.latency}
+          linear={{
+            curve: curvePhase?.active === true && curvePhase.eqVariant === 'A',
+            headset: curvePhase?.active === true && curvePhase.variant === 'A',
+          }}
         />
       </StudioRailUnderBar>
       <div className="dsp-panel dsp-studio__main">
@@ -480,14 +454,19 @@ const DspPanel = ({
           inert={isStageDisabled ? true : undefined}
           aria-disabled={isStageDisabled}
         >
-          <DspStageCards
-            section={section}
-            settings={settings}
-            onPatch={patch}
-            onCommit={onCommit}
-            isSystemWide={isSystemWide}
-            roomLive={roomLive}
-          />
+          <ArrangedStages>
+            <DevicePageProvider value="dsp">
+              <DspStageCards
+                section={section}
+                settings={settings}
+                onPatch={patch}
+                onCommit={onCommit}
+                isSystemWide={isSystemWide}
+                roomLive={roomLive}
+              />
+            </DevicePageProvider>
+          </ArrangedStages>
+          <DialLens />
         </div>
       </div>
       {/* Tune with AI, in a pane of its own beside the page. */}

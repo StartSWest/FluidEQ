@@ -30,7 +30,8 @@ const lookStore = {
   'lookStore.place.theme': 'ウィンドウテーマ',
   'lookStore.place.theme.blurb': 'ウィンドウ全体をまとめて',
   'lookStore.place.yours': 'あなたの',
-  'lookStore.place.yours.blurb': 'あなたのルックとシーン、どのコンピューターでも',
+  'lookStore.place.yours.blurb':
+    'あなたのルックとシーン、どのコンピューターでも',
   'lookStore.kind.rack': 'DSP スキン',
   'lookStore.kind.theme': 'ウィンドウテーマ',
   'lookStore.kind.newer': '新しいルック',
@@ -41,6 +42,9 @@ const lookStore = {
   'lookStore.part.colours': 'ウィンドウの色',
   'lookStore.part.surfaces': 'ウィンドウのテクスチャ',
   'lookStore.part.frame': 'ウィンドウの枠',
+  'lookStore.part.hand': '独自の数字、見出し、アイコン',
+  'lookStore.part.ornaments': 'ウィンドウの飾り',
+  'lookStore.part.pet': 'ペットの小物',
   'lookStore.part.amp': 'コンパクトプレーヤー',
   'lookStore.part.rack': 'DSP スキン',
   'lookStore.part.knob': 'ノブ',
@@ -54,6 +58,9 @@ const lookStore = {
     'EQ のスライダーをはじめ、すべてのスライダーのつまみ',
   'lookStore.rack.lead': 'DSP ページのノブカードすべての枠と素材',
   'lookStore.theme.lead': '色、DSP スキン、コントロールをまとめて',
+  'lookStore.default.chip': '既定のテーマ',
+  'lookStore.default.while':
+    'FluidEQ が最初に使うテーマです。既定である間は、アカウントがあれば誰でも使えます。購入すると、ずっと使えます。',
   'lookStore.owned': 'ずっとあなたのもの',
   'lookStore.plus.included': 'Plus に含まれます',
   'lookStore.plus.yours': 'あなたの Plus に含まれています',
@@ -143,6 +150,7 @@ const lookStore = {
   'lookStore.worn.own': 'FluidEQ 標準',
   'lookStore.worn.choose': '選ぶ',
   'lookStore.worn.takeOff': '{name} を外す',
+  'lookStore.worn.themePart': '{name} のものに戻す',
   'lookStore.worn.themeBrightness': '{name} の明るさに戻す',
   'lookStore.worn.themeKeepsDark': '{name} はウィンドウを暗いままにします',
   'lookStore.worn.themeKeepsLight': '{name} はウィンドウを明るいままにします',
@@ -151,8 +159,9 @@ const lookStore = {
   'lookStore.page.photos':
     'このルックを付けた FluidEQ 自身のウィンドウの画像です。ルックはあなたのものになってからコンピューターに届きます。',
   'lookStore.page.photo': '画像 {number} / {count}',
-  'lookStore.page.what.theme':
-    'ウィンドウ全体を一度に：色、質感、そしてテーマに含まれるすべて。',
+  'lookStore.page.what.theme': 'ワンクリックで、ウィンドウは別の場所へ。',
+  'lookStore.page.what.rackWhole':
+    'すべてのフィルターを一台ずつの機器として描きます：DSP、マイク、ゲームのフィルター。',
   'lookStore.page.what.rack': 'DSP のすべてのカードを装います：枠と素材。',
   'lookStore.page.what.knob':
     'すべてのノブを変えます：EQ、アンプ、各エフェクトのノブ。',
@@ -190,10 +199,21 @@ const lookStore = {
     '価格が変わったところです。購入する前にもう一度ご確認ください。',
   'lookStore.buy.gone': 'このルックは販売終了しました。',
   'lookStore.yours.title': 'あなたの',
-  'lookStore.yours.lead': 'お持ちのルックとシーンすべて。サインインするどのコンピューターでも使えます',
+  'lookStore.yours.lead':
+    'お持ちのルックとシーンすべて。サインインするどのコンピューターでも使えます',
   'lookStore.yours.none': '手に入れたルックとシーンはここに表示されます。',
   'lookStore.yours.kinds': '種類',
   'lookStore.yours.allKinds': 'すべての種類',
+  'lookStore.sort.liked': 'いいねが多い順',
+  'lookStore.sort.new': '新着',
+  'lookStore.liked.lead': 'いちばん人気のものと、届いたばかりのもの',
+  'lookStore.liked.eyebrow': 'いいねが多い',
+  'lookStore.liked.title': 'いちばん人気のルック',
+  'lookStore.liked.body':
+    '過去 30 日間でいいねが多かったものを、種類ごとに 1 つずつ。',
+  'lookStore.arrivals.title': '届いたばかり',
+  'lookStore.like.offline':
+    'いいねを保存できませんでした。接続を確認して、もう一度お試しください。',
   'lookStore.scenes.create': 'シーンを作る',
   'lookStore.scenes.createHint': 'Studio で自分のシーンを作る',
 };

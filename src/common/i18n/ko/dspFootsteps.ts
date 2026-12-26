@@ -9,7 +9,7 @@ export default {
   'dsp.footsteps.title': '게임',
   'dsp.footsteps.description':
     '게임을 제대로 들리게 하는 모든 것: 작은 발소리는 나는 순간 키우고, 목소리는 앞으로 내고, 맵의 날씨와 웅웅거림은 줄이거나 키우고, 세계가 당신을 감쌉니다. 지연은 더하지 않습니다.',
-  'dsp.footsteps.isolate': '격리하다',
+  'dsp.footsteps.isolate': '분리 듣기',
   'dsp.footsteps.isolateHint': '게임이 바꾸는 소리만 듣기.',
   'dsp.footsteps.isolateOn':
     '게임이 바꾸는 소리만 재생 중입니다. 발소리와 작은 소리가 커지는 것이 들려야 하고, 총소리는 들리지 않아야 합니다.',
@@ -65,7 +65,7 @@ export default {
   'dsp.game.hintOwn3d': '자체 3D 사운드',
   'dsp.game.hintRoom': '룸: {room}',
   'dsp.game.noteOwn3d':
-    '{game}은(는) 소리를 직접 당신 주위에 배치하므로 룸은 꺼진 채로 둡니다. 둘 다 있으면 발소리가 두 곳에서 들립니다.',
+    '{game}은(는) 소리를 직접 주위에 배치하므로 룸은 꺼진 채로 둡니다. 둘 다 있으면 발소리가 두 곳에서 들립니다.',
   'dsp.game.noteRoom': '{game}: 헤드폰에서는 룸이 {room}에 둡니다.',
   'dsp.game.engineOld':
     '대화, 환경음, 말발굽에는 최신 FluidEQ Engine이 필요합니다. 발소리는 이미 재생 중이며, 나머지는 엔진을 업데이트하면 시작됩니다.',
@@ -101,7 +101,7 @@ export default {
   'dsp.gamingPreset.positionSafe': '위치 그대로',
   'dsp.gamingPreset.openWorld': '오픈 월드',
   'dsp.gamingPreset.battlefieldView': '전장 시점',
-  'dsp.gamingPreset.cleanCeiling': '깨끗한 한계',
+  'dsp.gamingPreset.cleanCeiling': '깨끗한 상한',
   'dsp.gamingPreset.battle': '전투',
   'dsp.gamingPreset.cinematicPunch': '시네마틱 펀치',
   'dsp.gamingPreset.rumble': '작은 드라이버의 울림',

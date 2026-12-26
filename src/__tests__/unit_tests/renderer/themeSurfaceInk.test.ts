@@ -115,9 +115,17 @@ describe('the window’s inks under that ceiling', () => {
     rule.selectors.some((selector) =>
       /^:root\[data-(theme-frame|frame-page-band)\]/.test(selector),
     );
+  // Nor is the theme's paper, which colours the surfaces of either window
+  // (`themePaper.test.ts`), and the shares its two quiet words are drawn at.
+  const isPaper = (rule: IRule) =>
+    rule.selectors.every((selector) =>
+      /^:root\[data-theme-surfaces\]( body)?$/.test(selector),
+    );
   const ink = rulesOf('ThemeSurfaceInk.scss').filter(
     (rule) =>
-      !rule.within.some((at) => at.includes('@keyframes')) && !isBand(rule),
+      !rule.within.some((at) => at.includes('@keyframes')) &&
+      !isBand(rule) &&
+      !isPaper(rule),
   );
   // As compiled: the attribute's value loses its quotes.
   const ROOT = ':root[data-theme-surfaces][data-window-ink=dark]';

@@ -155,7 +155,7 @@ export const registerPreampIpc = ({
       await handleUpdateHelper(
         event,
         ChannelEnum.SET_SMART_HEADROOM_MEASUREMENT,
-        { requestId, applied: true },
+        { requestId, applied: true, preAmp: state.preAmp },
         false,
         false,
       );

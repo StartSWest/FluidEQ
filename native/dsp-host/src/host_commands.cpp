@@ -584,6 +584,15 @@ bool dispatch_command(HostState& state, IAudioOutputBackend& backend,
       return true;
     }
 
+    case FEQ_CMD_SET_CHANNEL_LEVELS:
+      state.channels_wanted.store(frame.parameter_id != 0,
+                                  std::memory_order_release);
+      // What there is to show now, without waiting for the next report.
+      state.telemetry_bell.ring();
+      send_ack(frame.request_id, FEQ_WIRE_APPLIED, frame.settings_revision, 0,
+               frame.parameter_id != 0 ? 1.0 : 0.0);
+      return true;
+
     case FEQ_CMD_RENDER_TO_FILE:
       return render_to_file(state, backend, frame);
 

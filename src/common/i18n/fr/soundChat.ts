@@ -33,6 +33,11 @@ const soundChat = {
     'Rejoue votre son tel qu’il était avant le chat',
   'soundChat.draft.hearBefore': 'Avant',
   'soundChat.draft.hearDraft': 'Brouillon',
+  'soundChat.draft.hearAgain': 'L’écouter',
+  'soundChat.draft.onNow': 'En lecture',
+  'soundChat.draft.unsaved': 'Brouillon non enregistré',
+  'soundChat.draft.unsavedNote':
+    'Un autre son joue maintenant. Réécoutez le brouillon, ou gardez-le.',
   'soundChat.draft.compare': 'Comparer',
   'soundChat.draft.kept': 'Enregistré sous {name}',
   'soundChat.draft.keptWhere': 'Dans vos préréglages',

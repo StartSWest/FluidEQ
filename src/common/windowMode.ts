@@ -11,6 +11,7 @@ import {
   WINDOW_MIN_HEIGHT,
   WINDOW_MIN_WIDTH,
 } from './constants';
+import { screenScaleFor } from './screenScale';
 
 /**
  * What the window is: the full app, or the player it turns into.
@@ -67,6 +68,17 @@ export const WINDOW_HIDE_FOR_SWITCH_CHANNEL = 'window-hide-for-switch';
 export const WINDOW_REVEAL_CHANNEL = 'window-reveal';
 
 /**
+ * The page's word that somebody can see it, and its first frame is drawn: main
+ * raises the page's process over the work of other programs for as long as it
+ * is seen. Everything that moves is drawn there, and at normal priority a busy
+ * computer stopped it for 240 ms at a time beside a video that played smoothly
+ * (Ivan, 2026-12-24: "the video is smooth but the app is not"): a browser
+ * raises what it draws with, and FluidEQ had left its own behind. Chromium
+ * lowers it again by itself when nobody sees it.
+ */
+export const WINDOW_SEEN_CHANNEL = 'window-seen';
+
+/**
  * The page's word for where a Mac's traffic lights belong:
  * `[left, centreY, stripBottom]` in CSS pixels, measured off the strip that
  * is on screen (`TrafficLightSlot`). Main turns it into the system's points
@@ -94,6 +106,13 @@ export interface IWindowState {
    * started before it was said.
    */
   isSystemFullScreen?: boolean;
+  /**
+   * A hand is on the app window's edge, sizing it: the page shows what it has
+   * laid out scaled to the window until it is let go (`windowSizing.ts`).
+   * Said on Windows alone, and never of the player, whose size is its own
+   * rows'. Absent from a main started before it was said.
+   */
+  isBeingSized?: boolean;
   mode: TWindowMode;
   /** The player's Always on top, whichever mode the window is in. */
   isPinned: boolean;
@@ -140,12 +159,17 @@ export interface ISize {
  *
  * Capped because a floor larger than the screen is a window that cannot be
  * put on it: a 1366×768 laptop at 150% scaling has a work area about 910 by
- * 480, and there the app is simply as large as the screen allows.
+ * 480, and there the app is simply as large as the screen allows. On a screen
+ * the app is drawn larger for (`screenScale.ts`) the floor grows with it, or
+ * the smallest window would hold two thirds of what it holds elsewhere.
  */
-export const appMinimumSize = (workArea: ISize): ISize => ({
-  width: Math.min(WINDOW_MIN_WIDTH, workArea.width),
-  height: Math.min(WINDOW_MIN_HEIGHT, workArea.height),
-});
+export const appMinimumSize = (workArea: ISize): ISize => {
+  const scale = Math.max(1, screenScaleFor(workArea.width, workArea.height));
+  return {
+    width: Math.min(Math.round(WINDOW_MIN_WIDTH * scale), workArea.width),
+    height: Math.min(Math.round(WINDOW_MIN_HEIGHT * scale), workArea.height),
+  };
+};
 
 /**
  * The player's floor, in window units: the amp's one width, and one line of

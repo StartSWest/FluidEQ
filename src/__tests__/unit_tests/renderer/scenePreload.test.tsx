@@ -51,6 +51,7 @@ jest.mock('../../../renderer/graph/sceneWorkerClient', () => ({
       idle: jest.fn(),
       holdPicture: jest.fn(),
       probe: jest.fn(),
+      frost: jest.fn(),
       rehost: jest.fn(),
       whenShown: () => Promise.resolve(),
       dispose: client.dispose,

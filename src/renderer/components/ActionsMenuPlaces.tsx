@@ -4,7 +4,7 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import MenuIcon from '../icons/MenuIcon';
+import PlaceIcon from '../shell/PlaceIcon';
 import { WORKSPACE_PLACES } from '../shell/workspacePlaces';
 import { useTranslation } from '../utils/I18nContext';
 import {
@@ -41,7 +41,7 @@ const ActionsMenuPlaces = ({
           className="workspace-header__menu-item"
           onClick={() => onPlace(place)}
         >
-          <MenuIcon name={WORKSPACE_PLACES[place].icon} />
+          <PlaceIcon place={place} />
           {t(WORKSPACE_PLACES[place].label)}
         </button>
       ))}

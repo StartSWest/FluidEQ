@@ -336,6 +336,20 @@ void process_hop(VoiceRuntime& runtime, VoiceChannel& channel) {
     }
     std::memcpy(channel.state.data(), next_state,
                 channel.state.size() * sizeof(float));
+    const auto is_number = [](auto value) { return std::isfinite(value); };
+    if (!std::all_of(channel.state.begin(), channel.state.end(), is_number) ||
+        !std::all_of(real.begin(), real.end(), is_number) ||
+        !std::all_of(imaginary.begin(), imaginary.end(), is_number)) {
+      // The model's memory is what it hears next with: one hop that is not
+      // numbers, and no voice came out of it again. It starts over, as at a
+      // new source. The same size, so nothing is allocated.
+      std::copy(runtime.model->initial_state.begin(),
+                runtime.model->initial_state.end(), channel.state.begin());
+      std::fill(channel.analysis.begin(), channel.analysis.end(), 0.0f);
+      std::fill(channel.synthesis.begin(), channel.synthesis.end(), 0.0f);
+      std::fill(real.begin(), real.end(), 0.0);
+      std::fill(imaginary.begin(), imaginary.end(), 0.0);
+    }
   }
   api->ReleaseValue(outputs[0]);
   api->ReleaseValue(outputs[1]);

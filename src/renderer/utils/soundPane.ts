@@ -10,7 +10,9 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react';
+import { flushSync } from 'react-dom';
 import { readStoredFlag, writeStored } from './graphStorage';
+import { useLayoutHold } from './layoutHold';
 
 /**
  * Whether the sound panel on the right — the output, its profiles, the second
@@ -43,6 +45,8 @@ let folded = chosen;
  * gets stretched after it shows"). The fold button still slides.
  */
 let isFoldFromPage = false;
+/** This fold is moved as two pictures (`slideSoundPane`), never by its style. */
+let isPictured = false;
 
 const listeners = new Set<() => void>();
 const publish = (next: boolean) => {
@@ -68,6 +72,71 @@ export const setSoundPaneFolded = (next: boolean) => {
     writeStored(STORAGE_KEY, String(next));
   }
   publish(next);
+};
+
+/** What the two pictures of a fold are asked for by (`_soundPaneSlide.scss`). */
+const SLIDE_TYPES = ['sound-pane', 'sound-pane-fold', 'sound-pane-unfold'];
+/** What the page was wide, as a share of what it is, and how far the panel goes. */
+const PAGE_WAS = '--sound-pane-page-was';
+const TRAVEL = '--sound-pane-travel';
+
+/** Not over a film: it plays in a page of its own, which no picture takes. */
+const canPicture = () =>
+  'startViewTransition' in document &&
+  !document.hidden &&
+  !window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
+  document.querySelector('webview') === null;
+
+/**
+ * The fold button beside the page: THE PAGE GIVES WAY AND THE PANEL TAKES ITS
+ * PLACE (Ivan, 2026-12-25: "when opening it draws transparent on top ... we
+ * cannot set a background, because that will screw some themes", and "I don't
+ * like the repaint glitch when it closes").
+ *
+ * The window is laid out as it will stand before anything moves, and what
+ * moves is a picture of the page, its right edge carried from where it was to
+ * where it is, with the panel's against it. So nothing lies over anything, and
+ * no ground is needed under a panel that has none; the page is drawn at its
+ * last size from the start, with nothing left to draw when the panel stops;
+ * and the graphics card moves the two on its own, however busy the window is.
+ * A transform on the page itself would do as well to look at, and everything
+ * in it that measures itself as the fold begins would read the squeezed page.
+ */
+export const slideSoundPane = (next: boolean) => {
+  const page = document.querySelector<HTMLElement>('.center-workspace');
+  const panel = document.querySelector<HTMLElement>('.right-content__panel');
+  if (!page || !panel || !canPicture()) {
+    setSoundPaneFolded(next);
+    return;
+  }
+  const root = document.documentElement;
+  const [all, fold, unfold] = SLIDE_TYPES;
+  const was = {
+    page: page.offsetWidth,
+    panel: panel.getBoundingClientRect().left,
+  };
+  const transition = document.startViewTransition({
+    update: () => {
+      isPictured = true;
+      flushSync(() => setSoundPaneFolded(next));
+      isPictured = false;
+      const travel = Math.abs(panel.getBoundingClientRect().left - was.panel);
+      root.style.setProperty(TRAVEL, `${travel}px`);
+      root.style.setProperty(
+        PAGE_WAS,
+        String(was.page / Math.max(1, page.offsetWidth)),
+      );
+    },
+    types: [all, next ? fold : unfold],
+  });
+  // Refused where the window was hidden the instant it was asked for: the
+  // panel has folded all the same.
+  transition.ready.catch(() => undefined);
+  const tidy = () => {
+    root.style.removeProperty(PAGE_WAS);
+    root.style.removeProperty(TRAVEL);
+  };
+  transition.finished.then(tidy, tidy);
 };
 
 /**
@@ -180,7 +249,8 @@ export const useSoundPaneSlide = (
     // Beside the page, a fold a page made is put in place at once
     // (`isFoldFromPage`); over it, the drawer opens and shuts by hand only.
     setSliding(
-      seen.isOverPage === isOverPage && (isOverPage || !isFoldFromPage),
+      seen.isOverPage === isOverPage &&
+        (isOverPage || !(isFoldFromPage || isPictured)),
     );
   }
   useLayoutEffect(() => {
@@ -210,6 +280,9 @@ export const useSoundPaneSlide = (
       isCurrent = false;
     };
   }, [isSliding, isShown, panel]);
+  // The page takes its new width at one end of the slide: what is drawn to it
+  // is drawn once the panel has stopped, and never while it moves.
+  useLayoutHold(isSliding);
   return isSliding;
 };
 

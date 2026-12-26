@@ -17,6 +17,7 @@ import Glyph from '../../community/Glyph';
 import DialogFrame from '../../components/DialogFrame';
 import holdFocusReturn from '../../utils/focusReturn';
 import { useTranslation } from '../../utils/I18nContext';
+import shortcutLetter from '../../utils/shortcutLetter';
 import type { IZoomView } from '../pictureZoom';
 import usePictureZoom from '../usePictureZoom';
 import useSpaceHeld from '../useSpaceHeld';
@@ -238,7 +239,7 @@ export default function StudioChatSketch({
         applyCrop();
       } else if (
         (event.ctrlKey || event.metaKey) &&
-        event.key.toLowerCase() === 'z'
+        shortcutLetter(event) === 'z'
       ) {
         event.preventDefault();
         sketch.undo();

@@ -30,6 +30,11 @@ const soundChat = {
   'soundChat.draft.bringBackHint': 'チャット前の音に戻します',
   'soundChat.draft.hearBefore': '以前',
   'soundChat.draft.hearDraft': '下書き',
+  'soundChat.draft.hearAgain': '聴く',
+  'soundChat.draft.onNow': '再生中',
+  'soundChat.draft.unsaved': '下書きは未保存です',
+  'soundChat.draft.unsavedNote':
+    'いまは別の音が鳴っています。下書きをもう一度聴くか、残してください。',
   'soundChat.draft.compare': '比較',
   'soundChat.draft.kept': '{name} として保存しました',
   'soundChat.draft.keptWhere': 'プリセットに追加',

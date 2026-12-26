@@ -5,8 +5,8 @@ import type { Dictionary } from '../en';
 /** Auto EQ’s song and album sounds — the notices. The switch’s two words stay
  * for the 2.1 tour, which shows the Output panel as it was then. */
 const songSound = {
-  'songSound.switch': '각 노래의 사운드 기억',
-  'songSound.forget': '이 노래는 잊어버려',
+  'songSound.switch': '노래마다 사운드 기억',
+  'songSound.forget': '이 노래 잊기',
   'songSound.noticeTitle': '이 노래의 저장된 사운드',
   'songSound.noticeBody': '{title} · {preset}',
   'songSound.albumNoticeTitle': '앨범 사운드: {album}',

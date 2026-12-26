@@ -59,6 +59,8 @@ export interface IAudioRestartOutcome {
   /** The Windows permission prompt was shown and answered no. */
   declined: boolean;
   detail?: string;
+  /** A repair with nothing more it could try on that output. */
+  nothingLeft?: boolean;
 }
 
 /**

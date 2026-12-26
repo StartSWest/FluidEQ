@@ -51,6 +51,9 @@ const look: Partial<Dictionary> = {
   'look.channels': 'Canaux',
   'look.channels.joined': 'Joints',
   'look.channels.split': 'Gauche & droite',
+  'look.fineDetail': 'Détail fin',
+  'look.fineDetailHint':
+    'Chaque note et chaque harmonique à part, les plus fortes avec leur fréquence.',
   'look.edit': 'Modifier le style',
   'look.close': 'Fermer l’éditeur de style',
   'look.closeHint': 'Fermer sans enregistrer (Échap)',
@@ -121,7 +124,8 @@ const look: Partial<Dictionary> = {
   'look.finish.satin': 'Satin',
   'look.finish.sheen': 'Reflet',
   'look.pulse': 'Pulsation',
-  'look.pulseHint': 'À quel point la figure s’embrase dans ses propres couleurs à chaque temps.',
+  'look.pulseHint':
+    'À quel point la figure s’embrase dans ses propres couleurs à chaque temps.',
   'look.particles': 'Particules',
   'look.particles.none': 'Aucune',
   'look.particles.sparks': 'Étincelles',

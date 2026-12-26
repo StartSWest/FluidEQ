@@ -19,6 +19,7 @@ const REFUSALS: Record<
   invalid: 'studio.new.invalid',
   failed: 'studio.rename.failed',
   refused: 'studio.rename.failed',
+  working: 'studio.rename.working',
 };
 
 interface IStudioRenameProjectDialogProps {

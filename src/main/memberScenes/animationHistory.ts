@@ -401,6 +401,18 @@ const sameSnapshot = (a: ISnapshot, b: ISnapshot) =>
   sha(a.png) === sha(b.png) &&
   JSON.stringify(a.play) === JSON.stringify(b.play);
 
+/**
+ * Whether a history stands here that cannot be read now: held by another
+ * program, damaged, or in a cloud folder with no network. Taken for no
+ * history, the next change began one over it, and the first thing that does
+ * is empty the folder with the member's own original in it.
+ */
+const isHistoryUnread = (root: string, state: IHistoryState | undefined) =>
+  state === undefined && fs.existsSync(path.join(root, STATE_FILE));
+
+const UNREAD_HISTORY =
+  'The history of this animation is there and could not be read. Nothing was changed.';
+
 /** The state as written, when it is one; never trusted past its shape. */
 const readState = (root: string): IHistoryState | undefined => {
   const bytes = readPlain(path.join(root, STATE_FILE), MAX_STATE_BYTES);
@@ -599,6 +611,9 @@ const recordNow = async (
   const snapshot: ISnapshot = { png: Buffer.from(png), play };
   try {
     let state = readState(root);
+    if (isHistoryUnread(root, state)) {
+      return fail(UNREAD_HISTORY);
+    }
     if (state && files.length > 0) {
       return fail(`${name} already has its original.`);
     }
@@ -658,6 +673,9 @@ const moveNow = async (
   }
   let root = historyRoot(folder, name, false);
   let state = root ? readState(root) : undefined;
+  if (root && isHistoryUnread(root, state)) {
+    return fail(UNREAD_HISTORY);
+  }
   if (!root || !state) {
     // An animation made before the history is deleted undoably all the
     // same: what it is now is kept as its original first.

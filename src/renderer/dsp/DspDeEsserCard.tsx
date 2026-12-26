@@ -4,9 +4,12 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { IDeEsserSettings } from '../../common/dsp/deEsser';
 import { engineRunsDeEsser } from '../../common/engineHealth';
+import DevicePicture from '../device/DevicePicture';
+import { DeviceHand } from '../device/deviceStage';
+import startDeEsserReader from '../device/readers/deEsser';
 import { requestEngineUpdate } from '../utils/engineUpdateRequest';
 import { useTranslation } from '../utils/I18nContext';
 import { useKnownAudioEngineStatus } from '../utils/useAudioEngineStatus';
@@ -14,6 +17,7 @@ import Switch from '../widgets/Switch';
 import { ProcessorCard } from './DspControls';
 import DspDeEsserBar from './DspDeEsserBar';
 import DspDeEsserControls from './DspDeEsserControls';
+import { DeEsserSaid } from './DspDeEsserDevice';
 import DspDeEsserGraph from './DspDeEsserGraph';
 import { sameTune, TDeEsserTune } from './deEsserLens';
 
@@ -61,6 +65,9 @@ const DspDeEsserCard = ({
     });
 
   const isOff = !deEsser.enabled;
+  // A device's reader is begun once and asks each frame how the stage runs.
+  const running = useRef(deEsser);
+  running.current = deEsser;
 
   return (
     <ProcessorCard
@@ -94,16 +101,21 @@ const DspDeEsserCard = ({
           >
             {t('dsp.deEsser.isolate')}
           </span>
-          <Switch
-            id="dsp-de-esser-isolate"
-            isOn={deEsser.isolate}
-            isDisabled={isOff}
-            handleToggle={() => {
-              onPatch({ ...deEsser, isolate: !deEsser.isolate });
-              onCommit();
-            }}
-            ariaLabel={t('dsp.deEsser.isolate')}
-          />
+          <DeviceHand
+            id="stage.isolate"
+            control={{ value: deEsser.isolate, text: { off: isOff } }}
+          >
+            <Switch
+              id="dsp-de-esser-isolate"
+              isOn={deEsser.isolate}
+              isDisabled={isOff}
+              handleToggle={() => {
+                onPatch({ ...deEsser, isolate: !deEsser.isolate });
+                onCommit();
+              }}
+              ariaLabel={t('dsp.deEsser.isolate')}
+            />
+          </DeviceHand>
         </div>
       }
     >
@@ -122,7 +134,10 @@ const DspDeEsserCard = ({
         </div>
       ) : null}
 
-      <DspDeEsserGraph deEsser={deEsser} tune={tune} />
+      <DeEsserSaid deEsser={deEsser} isEngineBehind={isEngineBehind} />
+      <DevicePicture read={() => startDeEsserReader(() => running.current)}>
+        <DspDeEsserGraph deEsser={deEsser} tune={tune} />
+      </DevicePicture>
 
       <DspDeEsserControls
         deEsser={deEsser}

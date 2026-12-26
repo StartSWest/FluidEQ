@@ -4,6 +4,9 @@ import type {
   TMemberProblemCode,
   TMemberSceneFile,
 } from '../../common/memberScenes';
+import { replaceBytesOverReaders } from '../atomicWrite';
+import { leavesForNetwork } from '../networkPath';
+import { queueSettingsWrite } from './settingsWrites';
 
 /**
  * Every file a project folder hands the Studio, found and bounded before a
@@ -55,6 +58,8 @@ export const isPlainFileName = (name: string, file: TMemberSceneFile) =>
  * `..` and separators are refused by the name pattern before the filesystem
  * is asked anything; the real-path comparison then catches the one route the
  * pattern cannot see — a plain name that is itself a link out of the folder.
+ * One that leads to another computer is refused before it is followed
+ * (`networkPath.ts`).
  */
 export const resolveInside = async (
   folder: string,
@@ -62,6 +67,9 @@ export const resolveInside = async (
   file: TMemberSceneFile,
 ): Promise<string> => {
   if (!isPlainFileName(name, file)) {
+    throw new ProjectProblem('unsafe-path', file);
+  }
+  if (await leavesForNetwork(folder, name)) {
     throw new ProjectProblem('unsafe-path', file);
   }
   let real: string;
@@ -87,29 +95,47 @@ export const resolveInside = async (
 };
 
 /**
- * Writes a file in the project folder through one handle proven to be the
- * file that was checked: created fresh when nothing has the name (so nothing
- * can be followed), otherwise opened only when it is still the plain file
- * `resolveInside` found and has no second name. Written by path after a
- * check instead, a link swapped in between them, or a hard link to a file
- * outside the folder, carried the write out of the folder.
+ * Writes a file in the project folder, and only there: created fresh when
+ * nothing has the name (so nothing can be followed), otherwise only over the
+ * plain file `resolveInside` found, with no second name and open to writing.
+ * Written by path after a check instead, a link swapped in between them, or a
+ * hard link to a file outside the folder, carried the write out of it.
+ *
+ * What is there is never emptied first. The new bytes are written whole
+ * beside it and then take its place (`replaceBytesOverReaders`): it was cut
+ * to nothing before it was written, so an app that ended there, or a full
+ * disk, left the member's `pack.json`, shader or artwork empty. Taking a
+ * name's place follows no link, and that the name is still that plain file
+ * is asked again just before.
  */
-export const writeInside = async (
+const writeNow = async (
   folder: string,
   name: string,
   file: TMemberSceneFile,
   data: string | Uint8Array,
 ): Promise<void> => {
-  let handle: fs.promises.FileHandle;
+  let created: fs.promises.FileHandle | undefined;
   try {
-    handle = await fs.promises.open(path.join(folder, name), 'wx');
+    created = await fs.promises.open(path.join(folder, name), 'wx');
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== 'EEXIST') {
       throw error;
     }
-    const real = await resolveInside(folder, name, file);
-    const checked = await fs.promises.lstat(real, { bigint: true });
-    handle = await fs.promises.open(real, 'r+');
+  }
+  if (created) {
+    try {
+      await created.writeFile(data);
+    } finally {
+      await created.close();
+    }
+    return;
+  }
+  const real = await resolveInside(folder, name, file);
+  const checked = await fs.promises.lstat(real, { bigint: true });
+  // Opened to write, though nothing is written through it: a file that is
+  // read-only, or that another program lets nobody write, is refused here.
+  const handle = await fs.promises.open(real, 'r+');
+  try {
     const opened = await handle.stat({ bigint: true });
     if (
       !checked.isFile() ||
@@ -117,17 +143,41 @@ export const writeInside = async (
       opened.dev !== checked.dev ||
       opened.nlink !== BigInt(1)
     ) {
-      await handle.close();
       throw new ProjectProblem('unsafe-path', file);
     }
-    await handle.truncate(0);
-  }
-  try {
-    await handle.writeFile(data);
   } finally {
     await handle.close();
   }
+  await replaceBytesOverReaders(
+    real,
+    typeof data === 'string' ? Buffer.from(data, 'utf8') : data,
+    async () => {
+      const still = await resolveInside(folder, name, file);
+      const now = await fs.promises.lstat(still, { bigint: true });
+      if (still !== real || !now.isFile() || now.nlink !== BigInt(1)) {
+        throw new ProjectProblem('unsafe-path', file);
+      }
+    },
+  );
 };
+
+/**
+ * `writeNow`, after every write already asked of the same file. Two at once
+ * stood in each other's way: each opens the file to check it, and Windows
+ * refuses to replace a file somebody has open, so a save of the member's was
+ * reported as failed over one of our own (2026-12-22). A project's saves
+ * queue by its folder before they come here; this is the file's own turn,
+ * for whoever writes one outside that queue.
+ */
+export const writeInside = (
+  folder: string,
+  name: string,
+  file: TMemberSceneFile,
+  data: string | Uint8Array,
+): Promise<void> =>
+  queueSettingsWrite(path.resolve(folder, name), () =>
+    writeNow(folder, name, file, data),
+  );
 
 export const readBounded = async (
   real: string,
@@ -168,6 +218,9 @@ export const boundedDraft = (
 export const readManifest = async (
   folder: string,
 ): Promise<Record<string, unknown>> => {
+  if (await leavesForNetwork(folder, MANIFEST_FILE)) {
+    throw new ProjectProblem('unsafe-path', 'pack.json');
+  }
   let real: string;
   try {
     real = await fs.promises.realpath(path.join(folder, MANIFEST_FILE));

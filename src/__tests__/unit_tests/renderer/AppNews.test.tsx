@@ -196,6 +196,7 @@ it('opens the full reader, marks once, and remains readable later through Help',
       onTroubleshoot: jest.fn(),
     },
     jest.fn(),
+    jest.fn(),
   );
   act(() => actions.find((entry) => entry.id === 'appNews')?.run());
   expect(screen.getByRole('dialog', { name: 'App news' })).toHaveTextContent(

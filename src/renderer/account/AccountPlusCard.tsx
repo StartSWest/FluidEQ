@@ -14,6 +14,7 @@ import {
 import PlusMark from '../plus/PlusMark';
 import { plusOnSale, usePlusSubscription } from '../plus/plusSubscriptionStore';
 import { planName, plusDate } from '../plus/plusWords';
+import SaleFrom from '../plus/saleFrom';
 import Glyph from '../community/Glyph';
 import { useTranslation } from '../utils/I18nContext';
 
@@ -143,6 +144,8 @@ export default function AccountPlusCard() {
     return <PlusPass plus={plus} />;
   }
   return plusOnSale(plus) ? (
-    <PlusOffer plus={plus} className="account-plus-offer" />
+    <SaleFrom place="account">
+      <PlusOffer plus={plus} className="account-plus-offer" />
+    </SaleFrom>
   ) : null;
 }

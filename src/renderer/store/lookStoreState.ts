@@ -5,12 +5,16 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { useSyncExternalStore } from 'react';
+import { withLikes, type ILookLikes } from '../../common/lookLikes';
 import type { ILookPack } from '../../common/lookPack';
-import type {
-  ILookListing,
-  ILookStore,
-  TLookStoreFailure,
+import {
+  lookKey,
+  type ILookListing,
+  type ILookStore,
+  type TLookStoreFailure,
 } from '../../common/lookStore';
+import { DEFAULT_THEME } from './defaultThemeKeys';
+import { meetNewLooks, standLooks } from './lookStandings';
 
 /**
  * The Store's looks as the window knows them (`main/plus/lookStore.ts`): the
@@ -48,14 +52,47 @@ const listeners = new Set<() => void>();
  * The looks that come with the app (`main/plus/bundledLooks.ts`): every
  * account's and nobody's, drawn signed out, without Plus and offline. They
  * are among `packs` whatever the Store answers; one the Store also gives
- * this account is drawn in the Store's version.
+ * this account is drawn in the newer of the two (`newest`).
  */
 let bundled: readonly ILookPack[] = [];
+/** Which of them is the default theme, when it is not the one the app came with. */
+let baseDefault: string | undefined;
+
+/**
+ * An update of FluidEQ may bring a newer edition of its default theme than the
+ * Store has been given. The Store's stood over it whichever was newer, so
+ * everybody with an account went on in the old one (Ivan, 2026-12-25: "y el
+ * tema default dude?").
+ */
+const newest = (pack: ILookPack): ILookPack =>
+  bundled.find(({ id, version }) => id === pack.id && version > pack.version) ??
+  pack;
 
 const withBundled = (packs: ILookPack[]): ILookPack[] => [
-  ...packs,
+  ...packs.map(newest),
   ...bundled.filter(({ id }) => !packs.some((pack) => pack.id === id)),
 ];
+
+/**
+ * The account's packs as main sent them, by look and version. Each crosses
+ * once: main is told which are here, and sends the others (`ILookStore.here`).
+ */
+let held = new Map<string, ILookPack>();
+
+const holding = ({ packs, here }: ILookStore): ILookPack[] => {
+  const came = new Map(packs.map((pack) => [lookKey(pack), pack]));
+  if (!here) {
+    held = came;
+    return packs;
+  }
+  held = new Map(
+    here.flatMap((key) => {
+      const pack = came.get(key) ?? held.get(key);
+      return pack ? [[key, pack] as const] : [];
+    }),
+  );
+  return [...held.values()];
+};
 
 const set = (next: ILookStoreState) => {
   state = { ...next, packs: withBundled(next.packs) };
@@ -81,18 +118,69 @@ const askBundled = async () => {
   set(state);
 };
 
+let bundledAsked: Promise<void> | undefined;
+/** Asks main for everybody's looks, once a window: settled when they are known. */
+export const learnBundledLooks = (): Promise<void> => {
+  bundledAsked ??= askBundled();
+  return bundledAsked;
+};
+
+let isDefaultAsked = false;
+/** Whether main has said which look the default theme is (`learnDefaultTheme`). */
+export const isDefaultThemeKnown = (): boolean => isDefaultAsked;
+
+const askDefaultTheme = async () => {
+  try {
+    // The account's answer may have come first, and is the newer of the two.
+    baseDefault ??= (await bridge()?.getDefaultLookId?.()) ?? undefined;
+  } catch {
+    // Not said: the app's own is the default, as it is with none brought.
+  }
+  isDefaultAsked = true;
+  set(state);
+};
+
+let defaultAsked: Promise<void> | undefined;
+/** Asks main which of everybody's looks is the default theme (`defaultTheme.ts`), once a window. */
+export const learnDefaultTheme = (): Promise<void> => {
+  defaultAsked ??= askDefaultTheme();
+  return defaultAsked;
+};
+
 const adopt = (store: ILookStore) => {
+  const packs = holding(store);
+  // The default theme the account brought is everybody's from here on, as
+  // main keeps it (`defaultLook.ts`): signing out does not take it off.
+  const standing = packs.find((pack) =>
+    store.listing.some(({ id, isDefault }) => isDefault && id === pack.id),
+  );
+  if (standing) {
+    baseDefault = standing.id;
+    bundled = [
+      newest(standing),
+      ...bundled.filter(({ id }) => id !== standing.id),
+    ];
+  }
+  if (state.known) {
+    meetNewLooks(store.listing);
+  } else {
+    standLooks(store.listing);
+  }
   set({
     known: true,
     listing: store.listing,
-    packs: store.packs,
+    packs,
     newer: store.newer,
     plusMember: store.plusMember,
   });
 };
 
+/** Counts the accounts main has spoken for: another signed in, another number. */
+let account = 0;
+
 /** Asks main again: on opening the Store's shelves, and after a buy. */
 export const refreshLookStore = async (): Promise<void> => {
+  const askedFor = account;
   const api = bridge();
   if (!api?.getLookStore) {
     set({
@@ -105,7 +193,12 @@ export const refreshLookStore = async (): Promise<void> => {
     });
     return;
   }
-  const outcome = await api.getLookStore();
+  const outcome = await api.getLookStore([...held.keys()]);
+  if (askedFor !== account) {
+    // Asked for the account before this one, and refused when it left: shown,
+    // it was the new account's shelves failing to load.
+    return;
+  }
   if (outcome.ok) {
     adopt(outcome.store);
   } else {
@@ -117,12 +210,23 @@ let asking: Promise<void> | undefined;
 
 /** One question at a time: the first listener and the shelves opening share it. */
 const askOnce = (): Promise<void> => {
-  asking ??= refreshLookStore()
-    .catch(() => set({ ...state, known: true, failure: 'server' }))
+  if (asking) {
+    return asking;
+  }
+  const askedFor = account;
+  const ask = refreshLookStore()
+    .catch(() => {
+      if (askedFor === account) {
+        set({ ...state, known: true, failure: 'server' });
+      }
+    })
     .finally(() => {
-      asking = undefined;
+      if (asking === ask) {
+        asking = undefined;
+      }
     });
-  return asking;
+  asking = ask;
+  return ask;
 };
 
 /**
@@ -137,9 +241,20 @@ const askOnce = (): Promise<void> => {
  */
 const adoptPushed = (store: ILookStore | null) => {
   if (store) {
-    adopt(store);
+    // Main says a change before it has read the files it is about: until the
+    // window has every one, a look it wears would be taken for lost. The
+    // answer it is waiting for brings them.
+    store.packs.forEach((pack) => held.set(lookKey(pack), pack));
+    if (store.here?.every((key) => held.has(key)) ?? true) {
+      adopt(store);
+    } else {
+      askOnce();
+    }
     return;
   }
+  account += 1;
+  asking = undefined;
+  held = new Map();
   set(EMPTY);
   askOnce();
 };
@@ -150,7 +265,7 @@ const start = () => {
   }
   started = true;
   bridge()?.onLookStoreChanged?.(adoptPushed);
-  askBundled().catch(() => undefined);
+  learnBundledLooks().catch(() => undefined);
   askOnce();
 };
 
@@ -162,6 +277,7 @@ const start = () => {
  * answer comes.
  */
 export const openLookStore = (): void => {
+  standLooks(state.listing);
   askOnce();
 };
 
@@ -210,15 +326,63 @@ export const useLookStore = (): ILookStoreState =>
 export const isLookStoreSettled = (): boolean =>
   state.known && state.failure === undefined;
 
+/**
+ * THE LOOKS THE WINDOW WAS LEFT WEARING, from the files on this computer
+ * (`looksAtHand.ts`). They came with the Store's answer, which waits for the
+ * server: the window opened in FluidEQ's own look and changed into its theme
+ * when the answer came, and with no connection it never did (Ivan, 2026-12-23:
+ * "it can't load the default first and then put the other one, load straight
+ * away whatever theme it is").
+ *
+ * `known` stays false: what the Store lists is still to come, so its shelves
+ * go on loading, and no look is taken for gone by not being among these.
+ */
+export const bringKeptLooks = async (
+  packIds: readonly string[],
+): Promise<void> => {
+  const askedFor = account;
+  const kept = (await bridge()?.getKeptLooks?.([...packIds])) ?? [];
+  // The server's own answer may be here already, or another account.
+  if (askedFor === account && !isLookStoreSettled()) {
+    held = new Map(kept.map((pack) => [lookKey(pack), pack]));
+    set({ ...state, packs: kept });
+  }
+};
+
 /** A look as the Store's listing last had it, or none listed. */
 export const listedLook = (id: string): ILookListing | undefined =>
   state.listing.find((look) => look.id === id);
 
+/**
+ * One look's likes, as a heart is pressed and as the server answers. The packs
+ * stay the very same ones: nothing the window wears is drawn again for a like.
+ */
+export const showLookLikes = (id: string, likes: ILookLikes): void => {
+  state = {
+    ...state,
+    listing: state.listing.map((look) =>
+      look.id === id && look.likes !== undefined
+        ? withLikes(look, likes)
+        : look,
+    ),
+  };
+  listeners.forEach((listener) => listener());
+};
+
 /** Whether the account has Plus, as main last said. */
 export const isLookStorePlusMember = (): boolean => state.plusMember;
 
+/** The account's looks this app is too old to draw, by id. */
+export const newerLooks = (): readonly string[] => state.newer;
+
 /** Every pack this account has, for the drawers that list them. */
 export const ownedLookPacks = (): readonly ILookPack[] => state.packs;
+
+/**
+ * The theme FluidEQ opens wearing: the one Fluid Admin chose, once its file
+ * is here, the one this computer was last told, or the app's own.
+ */
+export const defaultThemeId = (): string => baseDefault ?? DEFAULT_THEME;
 
 /** The packs this account has, by id, for the drawers. */
 export const ownedLookPack = (id: string | undefined): ILookPack | undefined =>
@@ -265,6 +429,7 @@ let railVisit = 0;
 const visitListeners = new Set<() => void>();
 
 export const noteStoreRailPress = () => {
+  standLooks(state.listing);
   railVisit += 1;
   visitListeners.forEach((listener) => listener());
 };

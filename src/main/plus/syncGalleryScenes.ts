@@ -147,7 +147,7 @@ export const createGallerySceneSync = ({
         return;
       }
       if (JSON.stringify(load()) !== JSON.stringify(next.pack)) {
-        if (scene.authorId === me) {
+        if (scene.authorId === me && !next.inParts) {
           store.save(me, next.pack);
         } else {
           store.saveImported(envelope);

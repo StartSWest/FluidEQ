@@ -42,6 +42,12 @@ const review = {
   'review.mark.rejected': 'गैलरी के लिए स्वीकृत नहीं',
   'review.mark.rejectedOn': '{date} को स्वीकृत नहीं हुआ',
   'review.mark.pending': 'समीक्षा की प्रतीक्षा में',
+  'review.mark.suggestion': 'स्वीकृत, समीक्षा के एक सुझाव के साथ',
+  'review.suggestion.label': 'समीक्षा से एक सुझाव',
+  'review.suggestion.approvedOn': '{date} को स्वीकृत',
+  'review.suggestion.aside':
+    'आपका सीन जैसा है वैसा ही गैलरी में है। यह बस अगले संस्करण के लिए एक विचार है।',
+  'review.suggestion.short': 'सुझाव',
 } as const;
 
 export default review;

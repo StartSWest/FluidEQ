@@ -19,6 +19,7 @@ import {
   type ISpectrumEnergy,
 } from 'common/spectrumEnergy';
 import { animationFrameStamp, sharesFrameRead } from './frameStamp';
+import type { ISoundAnalyser } from './listening/sampleAnalyser';
 
 /**
  * A capture's sound as its drawings hear it: every ten milliseconds of it
@@ -129,7 +130,7 @@ export const createSoundHearing = (
 };
 
 export const createLiveSound = (
-  { left, right }: ISoundAnalysers,
+  { left, right }: Record<'left' | 'right', ISoundAnalyser>,
   /** How much audio has been rendered, in ms; the analysers' own clock by default. */
   audioTimeMs: () => number = () => left.context.currentTime * 1000,
   /** Which screen frame is being drawn; the page's own by default. */

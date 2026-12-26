@@ -62,7 +62,7 @@ export default {
     'La curva de la copia de tu perfil. Guardar perfil la guarda como un perfil tuyo, y este juego parte de él.',
   'gaming.edit.descOwn':
     'La curva de tu perfil. Guardar perfil la guarda en el perfil; los juegos que partieron de él conservan sus propias copias.',
-  'gaming.action.unload': 'Descargar',
+  'gaming.action.unload': 'Quitar',
   'gaming.action.unloadHint': 'Tu sonido de música vuelve ahora.',
   'gaming.action.try': 'Probar ahora',
   'gaming.action.tryHint':
@@ -172,7 +172,7 @@ export default {
   'gaming.paused.tune': 'Ajustar {game}',
   'gaming.paused.title': 'Tu rack de música está esperando',
   'gaming.paused.body':
-    'Mientras {game} está abierto, su propio sonido está puesto y este rack queda en pausa. Vuelve tal como estaba cuando el juego se cierra, o ahora con Descargar.',
+    'Mientras {game} está abierto, su propio sonido está puesto y este rack queda en pausa. Vuelve tal como estaba cuando el juego se cierra, o ahora con Quitar.',
   'gaming.paused.stages': '{preset} · lo que vuelve',
   'gaming.paused.none': 'Todas sus etapas están apagadas.',
   'gaming.profileSelect.game': '{game} · sonido del juego',

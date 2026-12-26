@@ -51,6 +51,9 @@ const look: Partial<Dictionary> = {
   'look.channels': 'Canales',
   'look.channels.joined': 'Unidos',
   'look.channels.split': 'Izquierdo y derecho',
+  'look.fineDetail': 'Detalle fino',
+  'look.fineDetailHint':
+    'Cada nota y cada armónico por separado, con los más fuertes nombrados.',
   'look.edit': 'Editar estilo',
   'look.close': 'Cerrar el diseñador de estilos',
   'look.closeHint': 'Cerrar sin guardar (Esc)',
@@ -120,7 +123,8 @@ const look: Partial<Dictionary> = {
   'look.finish.satin': 'Satén',
   'look.finish.sheen': 'Brillo',
   'look.pulse': 'Pulso del ritmo',
-  'look.pulseHint': 'Cuánto se enciende la figura en sus propios colores en cada golpe.',
+  'look.pulseHint':
+    'Cuánto se enciende la figura en sus propios colores en cada golpe.',
   'look.particles': 'Partículas',
   'look.particles.none': 'Ninguna',
   'look.particles.sparks': 'Chispas',

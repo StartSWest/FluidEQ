@@ -67,6 +67,8 @@ const studio = {
   'studio.project.groupOfficial': 'Сцены FluidEQ, чтобы заглянуть внутрь',
   'studio.project.groupMember': 'Сцены участников, чтобы заглянуть внутрь',
   'studio.project.groupPinned': 'Закреплённые',
+  'studio.project.wallpapers':
+    'Это проекты FluidWallpapers. Откройте их в его собственной Студии.',
   'studio.project.groupRecent': 'Недавние',
   'studio.pin.add': 'Закрепить наверху',
   'studio.pin.remove': 'Открепить',
@@ -111,6 +113,8 @@ const studio = {
   'studio.rename.exists': 'Рядом уже есть папка {name}. Выберите другое имя.',
   'studio.rename.failed':
     'Не удалось переименовать папку. Закройте программы, которые используют её файлы, и попробуйте ещё раз.',
+  'studio.rename.working':
+    'Ассистент ещё работает в этой папке. Дождитесь окончания или нажмите «Остановить», затем переименуйте её.',
 
   'studio.new.title': 'Новый проект',
   'studio.new.lead':
@@ -325,6 +329,9 @@ const studio = {
   'studio.publish.gridChatWorking': 'Чат работает…',
   'studio.publish.gridRequest':
     'Публикация остановлена: эта сцена-график не совпадает с сеткой EQ или её шкалой дБ. {problem} ({where}) Запусти check_grid, исправь то, что он покажет, и запускай check_grid снова, пока проверка не пройдёт.',
+  'studio.publish.noReceipt':
+    'Сервер не подтвердил, что получил сцену, поэтому она не считается отправленной. Попробуйте ещё раз через минуту.',
+  'studio.publish.failedSaid': '{sentence} Ответ сервера: {said}',
   'studio.publish.failed': 'Не удалось опубликовать сцену. Попробуйте ещё раз.',
   'studio.publish.officialCopy':
     'Эта сцена почти целиком повторяет одну из сцен FluidEQ. Берите из них идеи, но сделайте сцену своей, прежде чем публиковать её.',
@@ -540,9 +547,14 @@ const studio = {
     'Версия {version} не одобрена. В галерее по-прежнему версия {live}.',
   'studio.line.firstRejected':
     'Версия {version} не одобрена, поэтому её нет в галерее.',
+  'studio.line.sending': 'Версия {version} отправляется на проверку…',
+  'studio.line.failed': 'Версия {version} не попала в галерею. {reason}',
+  'studio.line.serverSaid': 'Ответ сервера: {said}',
+  'studio.line.tryAgain': 'Повторить',
   'studio.line.unknown': 'Сейчас не получается проверить галерею.',
   'studio.line.inspect': 'Версия {version} этой сцены.',
   'studio.line.seeWhy': 'Узнать почему',
+  'studio.line.seeSuggestion': 'Посмотреть предложение',
   'studio.line.inLooks': 'В моих оформлениях',
   'studio.line.looksOlder': 'В моих оформлениях более ранняя копия',
 

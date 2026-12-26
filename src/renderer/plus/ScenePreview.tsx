@@ -4,6 +4,7 @@ import type { IScenePack } from 'common/scenePacks';
 import { DEFAULT_SCENE_WAVE, type ISceneWave } from 'common/sceneWave';
 import type { TSceneSurface } from 'common/sceneFailureLog';
 import { useLiveAudioCapture } from '../audio/LiveAudioContext';
+import type { ISceneFrostPane } from '../graph/sceneFrost';
 import type { ISceneFrame } from '../graph/sceneGl';
 import type {
   ISceneDrawReport,
@@ -97,6 +98,11 @@ interface IScenePreviewProps {
    * words stand on (`ampGround.ts`). Absent, nothing is read.
    */
   probe?: ISceneRunnerProbe;
+  /**
+   * Glass standing over the picture, frosted by the scene itself
+   * (`sceneFrost.ts`): the amp's panes. Absent, none.
+   */
+  frost?: readonly ISceneFrostPane[];
 }
 
 /**
@@ -130,6 +136,7 @@ export default function ScenePreview({
   look,
   surface = 'preview',
   probe,
+  frost,
 }: IScenePreviewProps) {
   const frameRef = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState({ width: 0, height: 0 });
@@ -260,6 +267,7 @@ export default function ScenePreview({
     ...(daylight ? { daylight } : {}),
     ...(blurPx ? { blurPx } : {}),
     ...(probe ? { probe } : {}),
+    ...(frost ? { frost } : {}),
     onDrawn: drawn,
     interaction,
   });

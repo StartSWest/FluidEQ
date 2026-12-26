@@ -6,10 +6,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import { ANALYSIS_BINS } from 'common/dsp/analysisWire';
 import type { TranslationKey } from 'common/i18n';
-import {
-  createAxisCells,
-  readAbsoluteLevels,
-} from '../utils/autoBalanceCapture';
+import { createAxisCells, readAbsoluteLevels } from '../utils/axisCells';
 import { createFrequencyAxis, getPeakLevel } from '../graph/liveSpectrumFrames';
 import openRemoteAudioPort from '../remoteAudio/openRemoteAudioPort';
 import {

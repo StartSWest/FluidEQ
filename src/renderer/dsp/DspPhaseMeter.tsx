@@ -5,12 +5,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { useEffect, useRef } from 'react';
-import { getEaseFactor } from '../../common/smoothing';
+import { useIsDevice } from '../device/deviceStage';
 import { useTranslation } from '../utils/I18nContext';
-import halfLifeOfFrameStep from '../utils/frameStep';
 import { createCanvasLayer, layCanvasLayer } from './canvasLayer';
 import DspPhaseModes from './DspPhaseModes';
 import { startGraphLoop } from './graphLoop';
+import { easePhaseNeedle, PHASE_AT_REST } from './phaseNeedle';
 import {
   readDspAnalyser,
   readDspCorrelation,
@@ -174,12 +174,6 @@ const drawDialNeedle = (
 const SCOPE_FADE = 0.16;
 
 /**
- * The needle's swing as a half-life: the 0.09 a frame it was tuned at on a
- * 60 Hz screen, held to that speed on a screen of any rate.
- */
-const NEEDLE_HALF_LIFE_MS = halfLifeOfFrameStep(0.09);
-
-/**
  * The goniometer: every recent pair plotted, rotated a quarter turn.
  *
  * Left against right, turned 45 degrees so the axes mean something nameable.
@@ -268,6 +262,8 @@ const drawScope = (context: CanvasRenderingContext2D, box: IBox): void => {
 const DspPhaseMeter = () => {
   const { t } = useTranslation();
   const view = useDspPhaseView();
+  // A theme's device draws its own (`device/readers/eq.ts`).
+  const isDevice = useIsDevice();
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -336,6 +332,13 @@ const DspPhaseMeter = () => {
       return { width: size.width, height: size.height };
     };
 
+    /** The dial with nothing to show, dimmed: an empty box read as broken. */
+    const drawAtRest = (box: IBox): void => {
+      context.globalAlpha = 0.28;
+      drawDial(box, 0);
+      context.globalAlpha = 1;
+    };
+
     let redraw: () => void;
     let stop: () => void = () => undefined;
     if (view === 'off') {
@@ -350,14 +353,12 @@ const DspPhaseMeter = () => {
       redraw = () => {
         const box = measure();
         if (box) {
-          context.globalAlpha = 0.28;
-          drawDial(box, 0);
-          context.globalAlpha = 1;
+          drawAtRest(box);
         }
       };
     } else {
       /** Eased toward the reading, so the needle swings rather than jumping. */
-      let shown = 1;
+      let shown = PHASE_AT_REST;
       /** When the needle last moved, for a swing timed by the clock. */
       let swungAt = Number.NEGATIVE_INFINITY;
       // The scope's first frame starts from nothing: whatever the view before
@@ -375,30 +376,32 @@ const DspPhaseMeter = () => {
        * it. That was a frame and a measurement sixty times a second on a page
        * with nothing playing; the registration is what re-arms it now.
        */
-      const loop = startGraphLoop(() => {
-        const box = measure(view === 'scope' && !isFirstFrame);
-        if (box) {
-          isFirstFrame = false;
-        }
-        // Nothing to report on, or nowhere to draw it yet: the observer asks
-        // again when a box arrives, and the engine when it starts publishing.
-        if (!box || !readDspAnalyser('eq')) {
-          return;
-        }
-        if (view === 'scope') {
-          drawScope(context, box);
-        } else {
-          // Slow enough to be read at a glance. The figure it is drawing moves
-          // twenty-three times a second and a needle that followed it exactly
-          // would be a blur — an analogue meter has mass for the same reason.
-          const now = performance.now();
-          shown +=
-            (readDspCorrelation() - shown) *
-            getEaseFactor(now - swungAt, NEEDLE_HALF_LIFE_MS);
-          swungAt = now;
-          drawDial(box, shown);
-        }
-      });
+      const loop = startGraphLoop(
+        () => {
+          const box = measure(view === 'scope' && !isFirstFrame);
+          if (box) {
+            isFirstFrame = false;
+          }
+          // Nowhere to draw it yet: the observer asks again when a box arrives.
+          // Nothing to report on: the dial at rest, until the engine publishes.
+          if (!box) {
+            return;
+          }
+          if (!readDspAnalyser('eq')) {
+            drawAtRest(box);
+            return;
+          }
+          if (view === 'scope') {
+            drawScope(context, box);
+          } else {
+            const now = performance.now();
+            shown = easePhaseNeedle(shown, readDspCorrelation(), now - swungAt);
+            swungAt = now;
+            drawDial(box, shown);
+          }
+        },
+        { canvas: () => canvas },
+      );
       redraw = loop.schedule;
       stop = loop.stop;
     }
@@ -425,7 +428,7 @@ const DspPhaseMeter = () => {
         <span className="dsp-eq-preset-label">{t('dsp.eq.phase')}</span>
         <DspPhaseModes view={view} onChange={setDspPhaseView} />
       </div>
-      <canvas ref={canvasRef} className="dsp-eq-phase-canvas" />
+      {!isDevice && <canvas ref={canvasRef} className="dsp-eq-phase-canvas" />}
     </div>
   );
 };

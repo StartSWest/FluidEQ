@@ -18,10 +18,10 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 import path from 'path';
-import { BrowserWindow, app, desktopCapturer, screen } from 'electron';
+import { BrowserWindow, app, screen } from 'electron';
 import log from 'electron-log';
-import { PRODUCT_NAME } from '../common/branding';
 import { RENDERER_READY_EVENT } from '../common/constants';
+import { isPageStages, launchLine } from '../common/launchStages';
 import {
   appMinimumSize,
   centreIn,
@@ -37,6 +37,7 @@ import type { IRect, TWindowMode } from '../common/windowMode';
 import type { TWindowModes } from './windowMode';
 import type { TWindowZoom } from './windowZoom';
 import listenForZoomChoice from './windowZoomChoice';
+import pickCapturePicture from './captureSource';
 import { resolveHtmlPath } from './util';
 import openExternalIfSafe from './safeExternal';
 import contentSecurityPolicy from './contentSecurityPolicy';
@@ -112,6 +113,7 @@ export interface IMainWindowDeps {
     player?: IRect;
     isPinned?: boolean;
     zoom?: number;
+    zoomRule?: number;
   };
   /**
    * Asks for the geometry to be written, and returns at once: the write is
@@ -201,7 +203,7 @@ export const createMainWindowFactory = ({
     };
 
     const restored = loadWindowState();
-    windowZoom.restore(restored.zoom);
+    windowZoom.restore(restored.zoom, restored.zoomRule);
     const isFirstRun = restored.width === undefined;
     const firstRun = firstRunPlacement();
     // Closed as the player, it opens as the player — where it was, pulled
@@ -347,6 +349,19 @@ export const createMainWindowFactory = ({
         // (Ivan, 2026-09-29). The Studio's stage, the one full screen of this
         // document's own, asks for the window as the app's others do.
         disableHtmlFullscreenWindowResize: true,
+        // The page's compiled scripts kept from the FIRST launch after an
+        // update, and read from the second. Chromium's own rule only marks a
+        // script on its first run, keeps its code on the second if that is
+        // under three days later, and reads it from the third
+        // (`fileCodeCache.ts`): each update opened twice from nothing, and
+        // FluidEQ opened once a week never any other way. Measured in Electron
+        // 43.9.2 on a generated script of the window's size, by V8's own
+        // events: kept on launch 1 and read on launch 2 with this, 2 and 3
+        // without. Keeping it takes about 0.2 s of the launch that does so,
+        // now the first one rather than the second. The code is checked
+        // against the script's text either way, so a changed script is
+        // compiled anew and never run from the build before it.
+        v8CacheOptions: 'bypassHeatCheck',
       },
     });
     setMainWindow(created);
@@ -488,41 +503,12 @@ export const createMainWindowFactory = ({
         return;
       }
 
-      // Chromium still requires a video source for getDisplayMedia even when
-      // the renderer only consumes the audio track. Use the FluidEQ window as
-      // that source instead of a monitor: monitor capture is what triggers
-      // WGC's CreateForMonitor/E_ACCESSDENIED failures on some Windows setups.
-      // The loopback audio stream remains system-wide and is independent of
-      // the video source.
-      const provideLoopbackSource = async () => {
-        try {
-          const sources = await desktopCapturer.getSources({
-            types: ['window'],
-            thumbnailSize: { width: 0, height: 0 },
-            fetchWindowIcons: false,
-          });
-          const windowSourceId = created?.getMediaSourceId();
-          const source =
-            sources.find((candidate) => candidate.id === windowSourceId) ||
-            sources.find((candidate) =>
-              // The window title, which is the product name. Derived from it
-              // rather than spelled out, so a rename does not silently lose
-              // the fallback and start capturing an arbitrary window.
-              candidate.name.toLowerCase().includes(PRODUCT_NAME.toLowerCase()),
-            ) ||
-            sources[0];
-
-          if (source) {
-            callback({ video: source, audio: 'loopback' });
-          } else {
-            // A frame source is a valid final fallback if Windows does not
-            // expose any capturable windows (for example while minimized).
-            callback({ video: request.frame || undefined, audio: 'loopback' });
-          }
-        } catch {
-          callback({ video: request.frame || undefined, audio: 'loopback' });
-        }
-      };
+      const page = request.frame;
+      const provideLoopbackSource = async () =>
+        callback({
+          video: await pickCapturePicture(created, page),
+          audio: 'loopback',
+        });
       provideLoopbackSource();
     });
 
@@ -533,6 +519,7 @@ export const createMainWindowFactory = ({
     // decision the user made and was never overridden here. Toggling the graph
     // in-session still resizes.
 
+    let askedForPageAt = 0;
     let hasRevealedMainWindow = false;
     let stopWaitingForPaint: (() => void) | undefined;
     const revealMainWindow = () => {
@@ -607,11 +594,19 @@ export const createMainWindowFactory = ({
      * that window stays hidden, where it used to appear frozen, and the tray
      * still opens it.
      */
-    const stopReadyMessages = onWindowMessage(RENDERER_READY_EVENT, (event) => {
-      if (!created.isDestroyed() && event.sender === created.webContents) {
+    const stopReadyMessages = onWindowMessage(
+      RENDERER_READY_EVENT,
+      (event, args: unknown) => {
+        if (created.isDestroyed() || event.sender !== created.webContents) {
+          return;
+        }
         revealMainWindow();
-      }
-    });
+        const [stages] = Array.isArray(args) ? (args as unknown[]) : [];
+        if (isPageStages(stages)) {
+          log.info(launchLine(performance.timeOrigin, askedForPageAt, stages));
+        }
+      },
+    );
     const revealOnFailedLoad = (
       _event: Electron.Event,
       _code: number,
@@ -639,6 +634,19 @@ export const createMainWindowFactory = ({
     created.once('closed', stopReadyMessages);
     created.on('maximize', sendWindowState);
     created.on('unmaximize', sendWindowState);
+    // When a drag of the window's edge begins and when it has ended, once
+    // each: Windows says the first at every step of it. After `followWindow`,
+    // which is who knows.
+    let wasBeingSized = false;
+    const saySizing = () => {
+      const isBeingSized = windowModes.isBeingSized();
+      if (isBeingSized !== wasBeingSized) {
+        wasBeingSized = isBeingSized;
+        sendWindowState();
+      }
+    };
+    created.on('will-resize', saySizing);
+    created.on('resized', saySizing);
     // The material comes off in full screen and goes back on the way out (see
     // `windowBackdrop.ts`), and the page squares its own edge off and rounds
     // it again with it.
@@ -731,6 +739,7 @@ export const createMainWindowFactory = ({
     // webpack.config.renderer.dev.ts), and webpack-dev-middleware holds the
     // request until the bundle is built — so there is nothing to wait for
     // here. This used to poll the server every 100 ms for up to two minutes.
+    askedForPageAt = Date.now();
     const firstLoad = created.loadURL(appUrl()).catch((error) => {
       // Replaced by a newer navigation, which loads the page itself.
       if (isSupersededNavigation(error)) {

@@ -10,10 +10,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
 /**
  * The title bar's wave ends in the app's own corners (Ivan, 2026-09-26: "add
  * our border radius to the top wave wrapper too"), with still no fill and no
- * rim of its own (2026-09-25). The corners are a clip on the drawing: a
- * radius alone does not clip a composited canvas in Chromium, which is why
- * the path is held here beside it. jsdom lays nothing out, so the rules are
- * held as text; how they look was checked in the served window.
+ * rim of its own (2026-09-25). The corners are the box's own radius with its
+ * overflow hidden, which Chromium takes off a composited canvas as it draws
+ * it; a clip path did the same with the canvas drawn apart and masked on
+ * every frame (2026-12-23, the same corners to the pixel). jsdom lays nothing
+ * out, so the rules are held as text; how they look was checked in the served
+ * window.
  *
  * The node environment, because Sass resolves its browser build under jsdom's
  * export conditions and that one cannot read files.
@@ -45,9 +47,8 @@ describe('the title bar wave', () => {
     expect(stage).toContain(
       'border-radius: min(8px, var(--theme-corner, 8px))',
     );
-    expect(stage).toContain(
-      'clip-path: inset(0 round min(8px, var(--theme-corner, 8px)))',
-    );
+    expect(stage).toContain('overflow: hidden');
+    expect(stage).not.toContain('clip-path');
   });
 
   it('keeps its corners and draws no edge and no fill', () => {

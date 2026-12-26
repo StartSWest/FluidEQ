@@ -23,7 +23,7 @@ export default {
     '지금 재생 중입니다. 다른 것을 고르면 원래 소리로 돌아옵니다.',
   'presetCommunity.cantTry':
     'EQ가 Equalizer APO 자체 파일에서 바뀌어 있어서, 이것을 들어 보면 그 변경이 사라집니다. 들으려면 프리셋을 추가하세요.',
-  'presetCommunity.inYours': '이미 너의 것에 있음',
+  'presetCommunity.inYours': '이미 내 프리셋에 있음',
   'presetCommunity.report': 'GitHub에서 신고',
   'presetCommunity.more': '더 보기',
 
@@ -32,7 +32,7 @@ export default {
     'FluidEQ가 포럼에 연결하지 못했습니다. 연결을 확인하고 다시 시도하세요.',
   'presetCommunity.retry': '다시 시도',
   'presetCommunity.empty':
-    '아직 아무것도 없습니다. 내 프리셋을 공유해 보세요. 너의 것에서 ⋯ 메뉴를 열고 커뮤니티에 표시를 고르세요.',
+    '아직 아무것도 없습니다. 내 프리셋을 공유해 보세요. 내 프리셋에서 ⋯ 메뉴를 열고 커뮤니티에 표시를 고르세요.',
   'presetCommunity.emptyWeek':
     '이번 주에는 아직 공유된 것이 없습니다. 나머지는 인기와 최신에 있습니다.',
 

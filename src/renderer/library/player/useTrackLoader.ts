@@ -41,7 +41,6 @@ import { mergeNormalizationAnalysis } from '../../../common/library/normalizatio
 import { selectDspDeck } from '../../dsp/deckCrossfade';
 import { dspErrorValues, reportDspDiagnostic } from '../../dsp/diagnostics';
 import {
-  analyzeInputTrack,
   hasCurrentNormalization,
   masterLoudnessGainDb,
   normalizerGainDb,
@@ -58,6 +57,7 @@ import {
   TRACK_FADE_IN_MS,
   normalizationChanged,
 } from './playerContract';
+import measureTrack from './measureTrack';
 import { adoptRenamedSong } from './useSongAcrossRenames';
 import { type IPendingRestore, isCuedOnly } from './pendingRestore';
 
@@ -581,21 +581,15 @@ export const useTrackLoader = (deps: ITrackLoaderDeps): void => {
           ? window.electron.ipcRenderer.libraryTrackSignature(track.id)
           : Promise.resolve(undefined),
       ]);
-      if (!buffer || cancelled) {
-        if (shouldAnalyze && !hasCurrentAnalysis && !cancelled) {
-          publishAnalysis({
-            trackId: track.id,
-            status: 'unavailable',
-            fraction: 0,
-            analysis: cachedAnalysis,
-          });
-        }
+      if (cancelled) {
         return;
       }
-      // Keep the bytes ready, but do not replace the media source while its
-      // first `play()` or an active crossfade still owns the decoder.
-      bufferedForSwap = buffer;
-      flushBufferedSwap();
+      if (buffer) {
+        // Keep the bytes ready, but do not replace the media source while its
+        // first `play()` or an active crossfade still owns the decoder.
+        bufferedForSwap = buffer;
+        flushBufferedSwap();
+      }
       if (!shouldAnalyze) {
         return;
       }
@@ -614,7 +608,7 @@ export const useTrackLoader = (deps: ITrackLoaderDeps): void => {
       if (!analysisJob) {
         return;
       }
-      const measured = await analyzeInputTrack(buffer, {
+      const measured = await measureTrack(track, buffer, {
         sampleRateHint: track.sampleRate,
         signal: analysisJob.controller.signal,
         isCancelled: () => cancelled || analysisJobRef.current !== analysisJob,

@@ -4,12 +4,12 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { isMemberLookId } from 'common/memberScenes';
 import { useLastShown } from '../audio/lastShown';
 import { useLiveAudioCapture } from '../audio/LiveAudioContext';
 import LightingToggle from '../graph/LightingToggle';
-import LiveTraceCanvas from '../graph/LiveTraceCanvas';
+import GraphTrace from '../graph/GraphTrace';
 import { frequencyScale } from '../graph/ChartController';
 import { liveLevelScaleFor } from '../graph/graphPaper';
 import SceneLikeButton from '../graph/SceneLikeButton';
@@ -22,6 +22,7 @@ import {
   useHoldGraphAutoCycle,
 } from '../utils/graphAutoCycle';
 import {
+  useDrawnStyleLook,
   useGraphLook,
   useSelectedLookId,
   useSelectedSceneLookId,
@@ -35,6 +36,7 @@ import PlayerReadouts from './PlayerReadouts';
 import PlayerSource from './PlayerSource';
 import type { TPlayerPage } from './PlayerMarkMenu';
 import usePlayerGrid from './playerGrid';
+import useGridKey from './useGridKey';
 import { useLibraryDeck } from './libraryDeck';
 import usePlayerTrace from './playerTrace';
 import { usePlaylistDeck } from './playlistDeck';
@@ -121,6 +123,7 @@ const PlayerHero = ({
 
   // A standard look's trace, only ever for a standard look: a chosen scene is
   // drawn as itself or its state is shown, never a look in its place.
+  const drawnStyle = useDrawnStyleLook();
   const isTrace =
     scene === undefined && !isLoading && sceneChosen === undefined;
   let drawn: 'trace' | 'scene' | 'none' = 'none';
@@ -132,23 +135,7 @@ const PlayerHero = ({
   const grid = usePlayerGrid(look.style, drawn);
   const { paper } = grid;
 
-  // Ctrl+G turns the grid on and off, as on the graph.
-  const toggleGrid = useEffectEvent(grid.toggle);
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (
-        (event.ctrlKey || event.metaKey) &&
-        !event.altKey &&
-        !event.repeat &&
-        event.key.toLowerCase() === 'g'
-      ) {
-        event.preventDefault();
-        toggleGrid();
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, []);
+  useGridKey(grid.toggle);
 
   const isDrawn = drawn !== 'none';
   useEffect(() => {
@@ -209,7 +196,9 @@ const PlayerHero = ({
 
   return (
     <section
-      className={`player-hero${scene ? ' has-scene' : ''}`}
+      className={`player-hero${scene ? ' has-scene' : ''}${
+        isTrace && drawnStyle ? ' has-drawing' : ''
+      }`}
       aria-label={t('player.deck.aria')}
     >
       {isDrawn && (
@@ -227,7 +216,7 @@ const PlayerHero = ({
           )}
           {isTrace && hasBox && (
             <div className="player-hero__trace">
-              <LiveTraceCanvas
+              <GraphTrace
                 curves={traceCurves}
                 xScale={xScale}
                 yScale={yScale}

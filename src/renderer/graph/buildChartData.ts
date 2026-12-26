@@ -54,6 +54,8 @@ export { SUPPORTING_CURVE_OPACITY } from './chartCurves';
 export interface IGraphData {
   chartData: IChartCurveData[];
   autoPreAmpValue: number;
+  /** Each band's line by itself, for the one in hand (`Chart.ownCurve`). */
+  bandLines: IChartLineDataPointsById;
 }
 
 /**
@@ -457,5 +459,6 @@ export const buildChartData = ({
      * slider and the final curve both show.
      */
     autoPreAmpValue: preAmp,
+    bandLines: eqDrawing.bands,
   };
 };

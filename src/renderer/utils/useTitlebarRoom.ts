@@ -5,12 +5,22 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { RefObject, useLayoutEffect, useSyncExternalStore } from 'react';
+import { createTitlebarCentre } from './titlebarCentre';
 import { PLACE_SHED_ORDER, watchTitlebarPlaces } from './titlebarPlaces';
 
 /**
- * Whether the titlebar is crowded: whether keeping the creature in its right
- * end would cost the wave any of its width. Published as `data-crowded` on
- * the bar, which takes her out (`App.scss`).
+ * Whether the titlebar is crowded: whether the creature in its right end
+ * leaves the wave too little to be read. Published as `data-crowded` on the
+ * bar, which takes her out (`App.scss`).
+ *
+ * THE WAVE LENDS HER ITS WIDTH (Ivan, 2026-12-20, no pet on a full HD
+ * window). She used to leave at the wave's first lost pixel, and at 1920,
+ * where the places are written out in words, the wave is short in every
+ * language: she was gone from there to 2080 and back at 1600, where the
+ * places are glyphs. Her 50px come out of the wave down to a floor: the
+ * name's, while the name is in the bar (she goes before it does), and
+ * `PET_METER_FLOOR_PX` once it is out. With no wave in the bar she stays
+ * for as long as the ends have the room.
  *
  * Ivan, 2026-09-22: "the moment the wave starts narrowing remove help and pet
  * [...] and also hide the 'Your sound' text to make space". Of everything in
@@ -29,15 +39,13 @@ import { PLACE_SHED_ORDER, watchTitlebarPlaces } from './titlebarPlaces';
  * of the wave's `auto` one, and the grid grows an `auto` track to its content
  * before it hands a `1fr` track anything beyond its own. So an end with room
  * beside its content means the wave already has all it asks for, and both
- * ends down to their content means the wave has only what was left. Nothing
- * here needs to know how wide the wave wants to be — that stays the
- * stylesheet's to say.
+ * ends down to their content means the wave has only what was left: then it
+ * is the wave's own width that says whether she can stay.
  *
- * Coming back is the same sum the other way: the room the ends have spare
- * against what she would take back, her width and the gap beside her. She is
- * taken out of the page while away, because her animations would otherwise
- * go on running unseen, so her width — a fixed 40px box — is remembered from
- * the last time she stood there.
+ * Coming back is the same sum the other way: what the ends have spare pays
+ * for her first, and the wave the rest. She is taken out of the page while
+ * away, because her animations would otherwise go on running unseen, so her
+ * width — a fixed 40px box — is remembered from the last time she stood there.
  *
  * AFTER THEM, THE BAR ITSELF RUNS OUT. The window's minimum is 1024, but the
  * page zooms to about twice its size, and from about 650px the bar's ends at
@@ -57,6 +65,15 @@ import { PLACE_SHED_ORDER, watchTitlebarPlaces } from './titlebarPlaces';
  * past its edge and comes back when the ends have room for what it takes
  * back, remembered as it went; the last to go is the first back, and the
  * creature comes back only after both.
+ *
+ * THE THEME SHOW'S KEY COSTS NOBODY THEIR PLACE (2026-12-22). It stands in
+ * the capsule always, 46px with the arrow that says it opens a panel. At
+ * 1920, where the places are written out in words, that took the wave from
+ * French and Italian, the creature from Spanish, and the camera, Help and the
+ * compact-player switch from Russian. So the bar is laid out twice: with the
+ * key on the camera's place, exactly as wide with its arrow in it
+ * (`data-show-tight`: the camera in the actions menu), then whole; and it
+ * stays whole only where nothing is gone from the bar that the first had.
  */
 
 /** An end with less room than this beside its content has none to give. */
@@ -68,10 +85,30 @@ const NO_ROOM_PX = 0.5;
  */
 const COMEBACK_MARGIN_PX = 1;
 
+/**
+ * Narrowest the meter is left for the name beside the logo, px. Below it the
+ * name goes: measured in the harness, keeping it held the meter at 144px at
+ * 1100 and 154px at 1280, a drawing too short to read, while the logo alone
+ * still says what the window is.
+ */
+export const NAME_METER_FLOOR_PX = 300;
+
+/** Narrowest the wave is left for the creature once the name is out, px. */
+export const PET_METER_FLOOR_PX = 120;
+
+/** A wave switched off leaves a hairline in its track, which is no wave. */
+const DRAWN_METER_PX = 2;
+
 export interface ITitlebarRoom {
   /** How much wider each end's track is than its content, px. */
   leftSpare: number;
   rightSpare: number;
+  /** The wave's width now, px; nothing when it is not in the bar. */
+  meter: number;
+  /** Whether the name is beside the logo: the wave then keeps the name's floor. */
+  isNamed: boolean;
+  /** How far the bar's contents run past its padding box, px. */
+  overrun: number;
   /** What the creature would take back, px: her width and her gap. */
   comeback: number;
 }
@@ -79,11 +116,18 @@ export interface ITitlebarRoom {
 /** The decision alone, apart from the page it is measured on. */
 export const isTitlebarCrowded = (
   wasCrowded: boolean,
-  { leftSpare, rightSpare, comeback }: ITitlebarRoom,
-): boolean =>
-  wasCrowded
-    ? leftSpare + rightSpare < comeback + COMEBACK_MARGIN_PX
-    : leftSpare < NO_ROOM_PX && rightSpare < NO_ROOM_PX;
+  { leftSpare, rightSpare, meter, isNamed, overrun, comeback }: ITitlebarRoom,
+): boolean => {
+  const spare = leftSpare + rightSpare;
+  const hasMeter = meter >= DRAWN_METER_PX;
+  const floor = isNamed ? NAME_METER_FLOOR_PX : PET_METER_FLOOR_PX;
+  if (wasCrowded) {
+    const lent = comeback + COMEBACK_MARGIN_PX - spare;
+    return lent > 0 && !(hasMeter && meter - lent >= floor);
+  }
+  const isWaveShort = leftSpare < NO_ROOM_PX && rightSpare < NO_ROOM_PX;
+  return overrun > NO_ROOM_PX || (hasMeter && isWaveShort && meter < floor);
+};
 
 export interface ITitlebarFit {
   /** How far the bar's contents run past its padding box, px. */
@@ -100,14 +144,6 @@ export const isShedFromTitlebar = (
   { overrun, spare, takesBack }: ITitlebarFit,
 ): boolean =>
   wasShed ? spare < takesBack + COMEBACK_MARGIN_PX : overrun > NO_ROOM_PX;
-
-/**
- * Narrowest the meter is left for the name beside the logo, px. Below it the
- * name goes: measured in the harness, keeping it held the meter at 144px at
- * 1100 and 154px at 1280, a drawing too short to read, while the logo alone
- * still says what the window is.
- */
-export const NAME_METER_FLOOR_PX = 300;
 
 export interface ITitlebarNameRoom {
   /** The meter's width now, px; with the name out, as it stands without it. */
@@ -149,6 +185,26 @@ const subscribeToolsShed = (listener: () => void) => {
 /** True while Help and the compact-player switch are out of the titlebar. */
 export const useTitlebarToolsShed = () =>
   useSyncExternalStore(subscribeToolsShed, () => toolsShed);
+
+// Whether the camera is out of the bar, for the actions menu to take it in.
+let cameraShed = false;
+const cameraShedListeners = new Set<() => void>();
+const setCameraShed = (next: boolean) => {
+  if (next !== cameraShed) {
+    cameraShed = next;
+    cameraShedListeners.forEach((listener) => listener());
+  }
+};
+const subscribeCameraShed = (listener: () => void) => {
+  cameraShedListeners.add(listener);
+  return () => {
+    cameraShedListeners.delete(listener);
+  };
+};
+
+/** True while the camera is out of the titlebar. */
+export const useTitlebarCameraShed = () =>
+  useSyncExternalStore(subscribeCameraShed, () => cameraShed);
 
 const gapOf = (element: HTMLElement) =>
   Number.parseFloat(getComputedStyle(element).columnGap) || 0;
@@ -197,6 +253,14 @@ const movesAnEnd = (record: MutationRecord) => {
   return !element?.closest(MENU);
 };
 
+/** What the bar says of itself as its own parts go, in the order they go. */
+const SHED_ATTRIBUTES = [
+  'data-crowded',
+  'data-shed-name',
+  'data-shed-meter',
+  'data-shed-tools',
+] as const;
+
 /**
  * Watch the bar and keep `data-crowded` true to it. Returns the teardown.
  *
@@ -227,6 +291,12 @@ export const watchTitlebarRoom = (
   const pet = () => right.querySelector<HTMLElement>(':scope > .support-pet');
 
   const comeback = () => (pet() && petWidth > 0 ? petWidth + gapOf(right) : 0);
+  /**
+   * What she holds now, which whatever outranks her counts as its own on the
+   * way back: the bar is then the same at a width whichever way the window
+   * was dragged to it.
+   */
+  const held = () => (bar.hasAttribute('data-crowded') ? 0 : comeback());
 
   // The bar's own parts, in the order they go.
   const name = () =>
@@ -234,15 +304,19 @@ export const watchTitlebarRoom = (
       '.workspace-header__identity > .header-wordmark',
     );
   const meter = () => bar.querySelector<HTMLElement>(':scope > .titlebar-nav');
+  // The camera with them, as `data-shed-tools` takes it: left out of the sum,
+  // there was a width where they came back to a bar without room for it, went
+  // again, and were left standing past its edge.
   const tools = () =>
     Array.from(
       right.querySelectorAll<HTMLElement>(
-        '.titlebar-instrument > :is(.help-menu, .window-mode-switch)',
+        '.titlebar-instrument > :is(.help-menu, .window-mode-switch, .capture-key, .theme-show)',
       ),
     );
   // What each would take back, measured the moment it went: the name and the
   // gap beside it, the meter at its floor and the gap its track stood in, the
   // two tools and their gaps.
+  const meterWidth = () => meter()?.getBoundingClientRect().width ?? 0;
   let nameBack = 0;
   let meterBack = 0;
   let toolsBack = 0;
@@ -286,12 +360,13 @@ export const watchTitlebarRoom = (
       return true;
     }
     if (bar.hasAttribute('data-shed-meter')) {
-      if (!isShedFromTitlebar(true, fit(meterBack))) {
+      if (!isShedFromTitlebar(true, fit(meterBack - held()))) {
         bar.removeAttribute('data-shed-meter');
         return true;
       }
-      if (!isShedFromTitlebar(false, fit(0))) {
-        return false;
+      // She stays while there is room without the meter, and goes before Help.
+      if (held() > 0 || !isShedFromTitlebar(false, fit(0))) {
+        return undefined;
       }
       toolsBack = tools().reduce(
         (total, tool) =>
@@ -309,12 +384,11 @@ export const watchTitlebarRoom = (
       bar.setAttribute('data-shed-meter', '');
       return true;
     };
-    const meterWidth = () => meter()?.getBoundingClientRect().width ?? 0;
     if (bar.hasAttribute('data-shed-name')) {
       // The tracks are equal, so the name costs the meter twice whatever of
       // it the left end's spare room cannot hold.
       const back = {
-        meter: meterWidth(),
+        meter: meterWidth() + held(),
         cost: 2 * Math.max(0, nameBack - spareIn(left)),
         overrun: overrun(),
       };
@@ -322,7 +396,9 @@ export const watchTitlebarRoom = (
         bar.removeAttribute('data-shed-name');
         return true;
       }
-      return isShedFromTitlebar(false, fit(0)) ? shedMeter() : false;
+      return held() === 0 && isShedFromTitlebar(false, fit(0))
+        ? shedMeter()
+        : undefined;
     }
     const named = name();
     const room = { meter: meterWidth(), cost: 0, overrun: overrun() };
@@ -357,6 +433,9 @@ export const watchTitlebarRoom = (
     const crowded = isTitlebarCrowded(wasCrowded, {
       leftSpare: spareIn(left),
       rightSpare: spareIn(right),
+      meter: bar.hasAttribute('data-shed-meter') ? 0 : meterWidth(),
+      isNamed: Boolean(name()) && !bar.hasAttribute('data-shed-name'),
+      overrun: overrun(),
       comeback: wasCrowded ? comeback() : 0,
     });
     if (crowded === wasCrowded) {
@@ -374,12 +453,71 @@ export const watchTitlebarRoom = (
   // the name, the meter, the tools and every place, and the place on screen
   // coming back first; the bound is one more than that.
   const rounds = 4 + PLACE_SHED_ORDER.length + 2;
-  const measure = () => {
+  const settle = () => {
     for (let round = 0; round < rounds; round += 1) {
       if (!decide()) {
         return;
       }
     }
+  };
+
+  /** What the bar has let go of as it stands, by name. */
+  const gone = () => [
+    ...SHED_ATTRIBUTES.filter((attribute) => bar.hasAttribute(attribute)),
+    ...(meterWidth() < PET_METER_FLOOR_PX ? ['meter'] : []),
+    ...(places.isAnyShed() ? ['places'] : []),
+  ];
+
+  // Tried again only when what decides it has changed, the bar's width or the
+  // words on it: a tab chosen changes neither, and each trial can take the
+  // creature out and back, which starts her over.
+  let triedWith: string | undefined;
+  const words = () =>
+    Array.from(bar.querySelectorAll('.workspace-tab'))
+      .map((tab) => tab.textContent ?? '')
+      .join('|');
+  const centre = createTitlebarCentre(bar);
+  const measure = () => {
+    // Every decision below is about ends as wide as what they hold.
+    centre.release();
+    const ends = () => ({
+      left: contentWidth(left),
+      right: contentWidth(right),
+    });
+    if (meterWidth() >= DRAWN_METER_PX) {
+      centre.spendWords(ends);
+    }
+    const key = right.querySelector('.titlebar-instrument > .theme-show');
+    const tryWith = key ? `${bar.clientWidth}|${words()}` : undefined;
+    if (tryWith === triedWith) {
+      settle();
+    } else if (tryWith === undefined) {
+      bar.removeAttribute('data-show-tight');
+      settle();
+    } else {
+      bar.setAttribute('data-show-tight', '');
+      settle();
+      const before = gone();
+      bar.removeAttribute('data-show-tight');
+      settle();
+      if (gone().some((part) => !before.includes(part))) {
+        bar.setAttribute('data-show-tight', '');
+        // Back to what the tight bar had, and not worked out from what the
+        // whole one let go of: that asks for room for the arrow as well, which
+        // the tight bar draws in the key's own place, and Help stayed away.
+        SHED_ATTRIBUTES.filter((part) => !before.includes(part)).forEach(
+          (part) => bar.removeAttribute(part),
+        );
+        setToolsShed(bar.hasAttribute('data-shed-tools'));
+        settle();
+      }
+    }
+    triedWith = tryWith;
+    // Then the wave is stood in the middle, where there is one in the bar.
+    const areToolsLent = meterWidth() >= DRAWN_METER_PX && centre.settle(ends);
+    const areToolsOut = areToolsLent || bar.hasAttribute('data-shed-tools');
+    setToolsShed(areToolsOut);
+    setCameraShed(areToolsOut || bar.hasAttribute('data-show-tight'));
   };
 
   measure();
@@ -402,11 +540,11 @@ export const watchTitlebarRoom = (
   return () => {
     size.disconnect();
     contents.disconnect();
-    bar.removeAttribute('data-crowded');
-    bar.removeAttribute('data-shed-name');
-    bar.removeAttribute('data-shed-meter');
-    bar.removeAttribute('data-shed-tools');
+    SHED_ATTRIBUTES.forEach((part) => bar.removeAttribute(part));
+    bar.removeAttribute('data-show-tight');
+    centre.release();
     setToolsShed(false);
+    setCameraShed(false);
     places.reset();
   };
 };

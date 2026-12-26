@@ -118,7 +118,7 @@ export const trackAsKaraokeFile = async (
     // knows a song by name, size and this (`karaokeSongIdForFile`), and a
     // copy stamped now was a new song on every send — the Maker's work on it
     // was never found again.
-    lastModified: Math.round(track.mtimeMs),
+    lastModified: Math.floor(track.mtimeMs),
   });
   setKaraokeSourceLocalPath(file, track.path);
   setKaraokeRelativePath(file, name);
@@ -146,7 +146,7 @@ export const syncedLyricsAsKaraokeFile = (
   });
   const file = new File([text], name, {
     type: 'text/plain',
-    lastModified: Math.round(track.mtimeMs),
+    lastModified: Math.floor(track.mtimeMs),
   });
   // The copy has no path of its own, and the Karaoke plays through the
   // Library's native player, which opens a file by its path: the track's.

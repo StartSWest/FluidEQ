@@ -16,6 +16,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import '@testing-library/jest-dom';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import StudioChatSketch from '../../../renderer/studio/chat/StudioChatSketch';
+import { pressesOf } from '../../utils/letterPresses';
 import { jpegHeader } from '../../utils/pictureHeaders';
 
 jest.mock('../../../renderer/utils/I18nContext', () => ({
@@ -184,4 +185,20 @@ it('moves a zoomed picture with Space held and draws nothing; without Space the 
   // The control: the same drag with Space let go is the pen's.
   drag([400, 200], [300, 150]);
   expect(undo()).toBeEnabled();
+});
+
+it('takes a mark back with Ctrl+Z on every keyboard, by one key of it', async () => {
+  await opened();
+  pressesOf('z').forEach(({ layout, key, code, isIt }) => {
+    drag([400, 200], [300, 150]);
+    expect(undo()).toBeEnabled();
+    fireEvent.keyDown(document, { key, code, ctrlKey: true });
+    expect([layout, (undo() as HTMLButtonElement).disabled]).toEqual([
+      layout,
+      isIt,
+    ]);
+    // Left on the picture by a key that is not its own: off, for the next.
+    fireEvent.keyDown(document, { key: 'z', ctrlKey: true });
+    expect(undo()).toBeDisabled();
+  });
 });

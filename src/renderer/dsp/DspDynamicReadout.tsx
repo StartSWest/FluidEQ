@@ -5,6 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { useTranslation } from '../utils/I18nContext';
+import { DeviceHand } from '../device/deviceStage';
 import Switch from '../widgets/Switch';
 
 interface IDspDynamicReadoutProps {
@@ -31,13 +32,15 @@ const DspDynamicReadout = ({
   return (
     <div className="dsp-eq-dynamic-readout" title={t('dsp.eq.dynamicHint')}>
       <span>{t('dsp.eq.dynamic')}</span>
-      <Switch
-        id={`dsp-eq-dynamic-${bandIndex}`}
-        isOn={isDynamic}
-        isDisabled={isDisabled || !isRackEnabled}
-        handleToggle={onToggle}
-        ariaLabel={t('dsp.eq.dynamic')}
-      />
+      <DeviceHand id="dynamics.on" control={{ value: isDynamic }}>
+        <Switch
+          id={`dsp-eq-dynamic-${bandIndex}`}
+          isOn={isDynamic}
+          isDisabled={isDisabled || !isRackEnabled}
+          handleToggle={onToggle}
+          ariaLabel={t('dsp.eq.dynamic')}
+        />
+      </DeviceHand>
     </div>
   );
 };

@@ -7,7 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import { TranslationKey } from '../../common/i18n/en';
 import { useTranslation } from '../utils/I18nContext';
 import { readAccent } from '../utils/theme';
-import { SPECTRUM_CSS } from './dspInks';
+import { ASIDE_CSS, SPECTRUM_CSS } from './dspInks';
 
 interface IDspEqLegendProps {
   /** Any band set to react, so the at-rest twin is on screen. */
@@ -82,7 +82,7 @@ const DspEqLegend = ({
   if (showsThreshold) {
     entries.push({
       key: 'dsp.eq.legend.threshold',
-      colour: 'rgba(255,196,92,0.9)',
+      colour: ASIDE_CSS,
       isDashed: true,
       scale: 'level',
     });

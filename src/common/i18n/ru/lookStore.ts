@@ -46,6 +46,9 @@ const lookStore = {
   'lookStore.part.colours': 'Цвета окна',
   'lookStore.part.surfaces': 'Текстуры окна',
   'lookStore.part.frame': 'Рамка окна',
+  'lookStore.part.hand': 'Собственные цифры, заголовки и значки',
+  'lookStore.part.ornaments': 'Украшения окна',
+  'lookStore.part.pet': 'Наряд для питомца',
   'lookStore.part.amp': 'Компактный плеер',
   'lookStore.part.rack': 'Скин DSP',
   'lookStore.part.knob': 'Регулятор',
@@ -60,6 +63,9 @@ const lookStore = {
   'lookStore.rack.lead':
     'Рамка и материал каждой карточки с ручками на странице DSP',
   'lookStore.theme.lead': 'Цвета, скин DSP и элементы управления вместе',
+  'lookStore.default.chip': 'Тема по умолчанию',
+  'lookStore.default.while':
+    'Тема, с которой открывается FluidEQ: пока это так, её может носить любой, у кого есть аккаунт. Купите её, чтобы оставить навсегда.',
   'lookStore.owned': 'Ваше навсегда',
   'lookStore.plus.included': 'Входит в Plus',
   'lookStore.plus.yours': 'В вашем Plus',
@@ -148,6 +154,7 @@ const lookStore = {
   'lookStore.worn.own': 'Свой у FluidEQ',
   'lookStore.worn.choose': 'Выбрать',
   'lookStore.worn.takeOff': 'Снять {name}',
+  'lookStore.worn.themePart': 'Вернуть из темы {name}',
   'lookStore.worn.themeBrightness': 'Вернуть яркость темы {name}',
   'lookStore.worn.themeKeepsDark': 'Тема {name} оставляет окно тёмным',
   'lookStore.worn.themeKeepsLight': 'Тема {name} оставляет окно светлым',
@@ -156,8 +163,9 @@ const lookStore = {
   'lookStore.page.photos':
     'Снимки собственного окна FluidEQ с этим стилем. Стиль приходит на ваш компьютер, когда становится вашим.',
   'lookStore.page.photo': 'Снимок {number} из {count}',
-  'lookStore.page.what.theme':
-    'Всё окно сразу: его цвета, поверхности и всё, что входит в тему.',
+  'lookStore.page.what.theme': 'Одно нажатие — и всё окно уже в другом месте.',
+  'lookStore.page.what.rackWhole':
+    'Рисует каждый фильтр отдельным прибором: фильтры DSP, микрофона и ваших игр.',
   'lookStore.page.what.rack':
     'Оформляет каждую карточку DSP: её рамку и материал.',
   'lookStore.page.what.knob':
@@ -201,6 +209,17 @@ const lookStore = {
   'lookStore.yours.none': 'Стили и сцены, которые вы получите, появятся здесь.',
   'lookStore.yours.kinds': 'Виды',
   'lookStore.yours.allKinds': 'Все виды',
+  'lookStore.sort.liked': 'По лайкам',
+  'lookStore.sort.new': 'Новые',
+  'lookStore.liked.lead':
+    'Что нравится больше всего и что только что появилось',
+  'lookStore.liked.eyebrow': 'Больше всего лайков',
+  'lookStore.liked.title': 'Что нравится больше всего',
+  'lookStore.liked.body':
+    'Самое популярное за последние 30 дней, по одному каждого вида.',
+  'lookStore.arrivals.title': 'Только что появились',
+  'lookStore.like.offline':
+    'Ваш лайк не сохранён. Проверьте подключение и попробуйте снова.',
   'lookStore.scenes.create': 'Создать сцену',
   'lookStore.scenes.createHint': 'Создайте свою сцену в Studio',
 };

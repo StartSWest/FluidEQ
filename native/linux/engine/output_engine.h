@@ -22,8 +22,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include <functional>
 #include <memory>
 #include <string>
+#include <vector>
 
 #include "block_timing.h"
+#include "channel_meter.h"
 #include "fluideq_engine/config.h"
 #include "graph_slot.h"
 #include "log.h"
@@ -71,6 +73,8 @@ class OutputEngine {
 
  private:
   void process_piece(float* const* planes, uint32_t frames) noexcept;
+  void meter_channels(fluideq_engine::ChannelMeter& meter,
+                      const float* const* planes, uint32_t frames) noexcept;
 
   const fluideq_engine::Endpoint endpoint_;
   const OutputFormat format_;
@@ -83,6 +87,12 @@ class OutputEngine {
   uint32_t timing_step_told_ = 0;
   // A pointer per channel, offset into the caller's planes for a piece.
   float* pieces_[8] = {};
+  // Each channel's level, for an output of more than two (`channel_meter.h`):
+  // the watcher's, from the first graph until `retire`. It reads frames a
+  // channel beside the next, as Windows hands them, so a piece is laid out
+  // that way in `metered_`, sized once for the largest.
+  fluideq_engine::ChannelMeter* channel_meter_ = nullptr;
+  std::vector<float> metered_;
   bool retired_ = false;
 };
 

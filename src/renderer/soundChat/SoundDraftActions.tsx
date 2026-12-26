@@ -7,6 +7,7 @@ import {
   isSoundDraftChanged,
   type ISoundProfile,
 } from '../../common/soundChat/soundChat';
+import { resolveDspPresetCurve } from '../dsp/dspPresetCatalog';
 import { useDspSettings } from '../dsp/store';
 import { findUserDspPreset, putUserDspPresetAt } from '../dsp/userDspPresets';
 import MenuIcon from '../icons/MenuIcon';
@@ -17,8 +18,11 @@ import {
   noteSoundSaved,
   setSoundKeepFor,
   setSoundHearing,
+  soundTabOf,
   useSoundChat,
 } from './soundChatStore';
+import useRecordPlaying from './useRecordPlaying';
+import { playsProfile } from './soundHeard';
 import {
   heardCurve,
   keepSoundDraft,
@@ -58,7 +62,14 @@ export const useSoundDraftActions = () => {
     savedPartOff,
     keepFor,
     pins,
+    output,
+    front,
   } = useSoundChat();
+  // The tuning whose draft this is: the one holding the output with it.
+  // None for a draft no tuning holds it for (Smart EQ's), the general one's.
+  const draftKey =
+    output.holder?.why === 'draft' ? output.holder.key : undefined;
+  const draftPin = draftKey ? soundTabOf(draftKey)?.pin : undefined;
   // The record this conversation tunes, where it tunes one: Keep is then
   // for that record first, and as a preset beside it (`soundKeep.ts`).
   // What made the draft says which record it is for (Smart EQ's run); the
@@ -66,7 +77,12 @@ export const useSoundDraftActions = () => {
   // alone, Smart EQ's Keep kept a song's preset for whatever song the chat
   // happened to have pinned, and the song it was made for had nothing saved
   // (Ivan, 2026-12-10: "needs to really save it").
-  const target = keepFor ?? soundKeepTarget(pins);
+  // The draft's own tab says, where it has one: the box's pins are the
+  // shown tab's, and Keep on another tab gave its album the draft.
+  const target = keepFor ?? soundKeepTarget(draftPin ? [draftPin] : pins);
+  const place = useRecordPlaying(target);
+  // The pane is on the draft's own tuning, or the draft has no tab.
+  const isDraftsTab = !draftPin || draftKey === front;
   const [working, setWorking] = useState(false);
   // The draft with the member's own changes on it: Keep keeps it as it is
   // heard, and the chat's own version plays again from its card.
@@ -100,6 +116,10 @@ export const useSoundDraftActions = () => {
     isYours,
     savedFor,
     target,
+    /** The record the draft was made for, as what made it said. */
+    keepFor,
+    place,
+    isDraftsTab,
     /** Kept as the pinned song's or album's own sound. */
     keepForRecord: () => {
       if (kept?.kind !== 'draft' || !target) {
@@ -212,6 +232,24 @@ export function SoundDraftAgain({
 }) {
   const { t } = useTranslation();
   const { working, playAgain } = useSoundDraftActions();
+  const rack = useDspSettings();
+  // Its sound already plays - kept for its record, or as a preset - so it
+  // is said, not offered: the key read as if something would change.
+  const isOn = playsProfile(
+    rack,
+    resolveDspPresetCurve(rack.presetId || (rack.modifiedFrom ?? '')),
+    profile,
+  );
+  if (isOn) {
+    return (
+      <div className="sound-card__actions">
+        <span className="sound-card__on" role="status">
+          <MenuIcon name="check" />
+          {t('soundChat.draft.onNow')}
+        </span>
+      </div>
+    );
+  }
   return (
     <div className="sound-card__actions">
       <span className="sound-card__spring" />

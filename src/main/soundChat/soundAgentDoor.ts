@@ -91,6 +91,8 @@ export interface ISoundAgentDoorDeps {
   /** The server in every AI assistant on the computer, following the door. */
   registry: TAgentRegistry;
   version: string;
+  /** An assistant began a conversation: nothing is measured in it yet. */
+  onHello?: () => void;
   handle: ReturnType<typeof createChatWindow>['handle'];
   logger?: { info(message: string): void; warn(message: string): void };
 }
@@ -102,6 +104,7 @@ export const createSoundAgentDoor = ({
   about,
   registry,
   version,
+  onHello,
   handle,
   logger,
 }: ISoundAgentDoorDeps) => {
@@ -133,6 +136,7 @@ export const createSoundAgentDoor = ({
     {
       initialized: (client) => {
         toldOldKey = false;
+        onHello?.();
         log.connected(client);
       },
     },
@@ -211,8 +215,10 @@ export const createSoundAgentDoor = ({
   const shut = async (byMember: boolean) => {
     failed = false;
     toldOldKey = false;
-    log.clear();
     if (byMember) {
+      // Only then: what the sitting held is kept on disk to be there after
+      // FluidEQ is closed and opened, and the quit came through here too.
+      log.clear();
       register(undefined);
     }
     if (listeningOn === undefined) {

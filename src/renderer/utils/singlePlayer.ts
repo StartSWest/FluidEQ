@@ -40,8 +40,9 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
  * answers the same question exactly, and the day the detection is worth
  * writing, this is where its answer would go.
  *
- * On by default: it is the behaviour for one output, and one output is what
- * almost every machine has.
+ * Off until it is switched on (Ivan, 2026-12-24: "make one player at time off
+ * by default"): it pauses programs that are not FluidEQ's, and somebody who
+ * did not ask for that finds a video stopped and no reason why.
  */
 
 import { useSyncExternalStore } from 'react';
@@ -61,11 +62,9 @@ const subscribe = (listener: () => void) => {
 
 const read = (): boolean => {
   try {
-    // Anything but an explicit "off" is on, so a machine with no storage at
-    // all still behaves the way the default says.
-    return window.localStorage.getItem(STORAGE_KEY) !== 'false';
+    return window.localStorage.getItem(STORAGE_KEY) === 'true';
   } catch {
-    return true;
+    return false;
   }
 };
 
@@ -125,5 +124,5 @@ export const useSinglePlayer = (): boolean =>
   useSyncExternalStore(
     subscribe,
     () => enabled,
-    () => true,
+    () => false,
   );

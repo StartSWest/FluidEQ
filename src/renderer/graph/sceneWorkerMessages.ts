@@ -1,5 +1,7 @@
 import type { IScenePack } from 'common/scenePacks';
+import type { ISceneResponse } from 'common/sceneResponse';
 import type { IWorldReport } from 'common/worldNotes';
+import type { ISceneFrostPane } from './sceneFrost';
 import type { ISceneFrame } from './sceneGl';
 import type { ISceneCostReading } from './sceneHealth';
 import type { TSceneProbeRect } from './sceneInk';
@@ -85,7 +87,26 @@ export type TSceneWorkerRequest =
    * frames and answer `probed` with this `id` (`sceneProbe.ts`); none
    * stops reading.
    */
-  | { kind: 'probe'; id: number; rects: readonly TSceneProbeRect[] };
+  | { kind: 'probe'; id: number; rects: readonly TSceneProbeRect[] }
+  /** The frosted glass over the canvas from now on (`sceneFrost.ts`). */
+  | { kind: 'frost'; panes: readonly ISceneFrostPane[] }
+  /**
+   * Hear the sound by `port` from now on (`listening/soundLine.ts`), and draw
+   * what is heard over the page's last frame while the page is held.
+   */
+  | { kind: 'hear'; port: MessagePort; by: ISceneEar }
+  /** The page is back: its frames alone again. */
+  | { kind: 'deafen' };
+
+/** What the page hears the music by, for a worker that hears it itself. */
+export interface ISceneEar {
+  /** The graph's slope (`sceneSlope.ts`), dB an octave. */
+  slope: number;
+  /** The scene's response, the listener's own over it. */
+  response: ISceneResponse;
+  /** How fast the scene's own time runs: reduced motion slows it. */
+  motion: number;
+}
 
 export type TSceneBuildResult =
   | {

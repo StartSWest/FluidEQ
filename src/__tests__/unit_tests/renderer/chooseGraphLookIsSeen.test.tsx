@@ -41,6 +41,7 @@ import {
 type TGraphStyle = typeof import('renderer/utils/graphStyle');
 
 jest.mock('renderer/store/lookStoreState', () => ({
+  defaultThemeId: () => 'blued-steel',
   ownedLookPack: jest.fn(),
   ownedLookPacks: jest.fn(() => []),
   useLookStore: jest.fn(() => ({ packs: [], newer: [] })),
@@ -55,10 +56,16 @@ jest.mock('renderer/store/lookWorn', () => ({
   useLookWorn: jest.fn(() => false),
   useWornControls: jest.fn(() => ({ wear: jest.fn(), takeOff: jest.fn() })),
 }));
+// The inks of a DSP skin's plate and glass read the whole theme; not asked
+// about here.
+jest.mock('renderer/store/stageSides', () => ({ setStageSides: jest.fn() }));
 jest.mock('renderer/utils/theme', () => ({
   DEFAULT_SHADE: 40,
   setThemeShadeInBothWindows: jest.fn(),
-  setThemeShadeSide: jest.fn(),
+  // A window that never moves: what goes with the side goes on at once.
+  setThemeShadeSide: jest.fn(
+    (_side: unknown, step?: { alongside?: () => void }) => step?.alongside?.(),
+  ),
 }));
 jest.mock('renderer/utils/windowTint', () => ({
   setWindowTint: jest.fn(),

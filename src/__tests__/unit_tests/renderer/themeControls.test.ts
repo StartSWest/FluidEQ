@@ -202,6 +202,8 @@ describe('the theme’s dress', () => {
       'color',
       // The credit's coin rings itself in its button's words.
       '--coin-ring',
+      // The capsule's corner, which each key in it takes.
+      '--capsule-key-radius',
       '--coin-rim-low',
     ]);
     const reads = faces.flatMap(({ file, rules }) =>

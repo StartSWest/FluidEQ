@@ -1,8 +1,9 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from '../utils/I18nContext';
 import useExitAnimation from '../utils/useExitAnimation';
+import KeyArrow from '../icons/KeyArrow';
 import MenuIcon from '../icons/MenuIcon';
 import ForumNewsBadge, {
   forumNewsText,
@@ -11,12 +12,47 @@ import ForumNewsBadge, {
 import ForumNewsMenuItems from '../forum/ForumNewsMenuItems';
 import { useForumNewsHidden } from '../forum/forumNewsPref';
 import { watchForumNews } from '../forum/forumStore';
-import HelpGuide from './HelpGuide';
+import { FeatureTourPage } from '../components/featureTour/featureTourPage';
+import { showOnceLoaded } from '../utils/lazyPage';
+import { reportError } from '../utils/logger';
+import EngineKeyDialog from '../components/EngineKeyDialog';
+import KeysListPage from '../keys/keysListPage';
+import { answerListKey } from '../keys/keysListKeys';
+import { keysTextOf, type IKeysPage } from '../keys/shownKeys';
+import { plusPlace } from '../plus/plusNavigation';
+import runsOnMac from '../utils/platform';
+import HelpGuidePage from './helpGuidePage';
 import { onHelpGuideRequest } from './helpGuideRequests';
-import helpMenuActions, { type IHelpHandlers } from './helpMenuActions';
+import helpMenuActions, {
+  type IHelpAction,
+  type IHelpHandlers,
+} from './helpMenuActions';
 import '../styles/HelpGuide.scss';
 
-interface IHelpMenuProps extends IHelpHandlers {
+/**
+ * The menu open is when the code of the guide, the list of keys and What's New
+ * is fetched, so each opens on the press. Not on a pointer passing over the
+ * button, which would load all three for everybody on the way to the button
+ * beside it.
+ */
+const fetchWhatTheMenuOpens = () => {
+  Promise.all([
+    HelpGuidePage.preload(),
+    KeysListPage.preload(),
+    FeatureTourPage.preload(),
+  ]).catch((error: unknown) =>
+    reportError('Fetching Help ahead of its press', error),
+  );
+};
+
+/** The same keys as a screen reader is told them. */
+const KEY_SHORTCUTS: Partial<Record<IHelpAction['id'], string>> = {
+  guide: 'F1',
+  keys: 'Control+K Meta+K',
+};
+
+interface IHelpMenuProps
+  extends IHelpHandlers, Pick<IKeysPage, 'tab' | 'showsGraph'> {
   /**
    * The Forum is what the workspace shows. It has no tab of its own in the
    * titlebar, so the menu it opens from is what says where it is.
@@ -33,6 +69,8 @@ export default function HelpMenu({
   onSupport,
   onAbout,
   forumOpen,
+  tab,
+  showsGraph,
 }: IHelpMenuProps) {
   const { t, locale } = useTranslation();
   const news = useForumNewsCount();
@@ -41,6 +79,24 @@ export default function HelpMenu({
   const shown = newsHidden ? 0 : news;
   const [open, setOpen] = useState(false);
   const [showGuide, setShowGuide] = useState(false);
+  const openGuide = useCallback(
+    () => showOnceLoaded(HelpGuidePage, 'the guide', () => setShowGuide(true)),
+    [],
+  );
+  // The page the list of keys was opened over; undefined while it is shut.
+  const [keysPage, setKeysPage] = useState<IKeysPage>();
+  const [isPickingKey, setPickingKey] = useState(false);
+  const openKeys = useCallback(
+    () =>
+      showOnceLoaded(KeysListPage, 'the list of keys', () =>
+        setKeysPage({
+          tab,
+          showsGraph,
+          isStudio: plusPlace() === 'studio',
+        }),
+      ),
+    [tab, showsGraph],
+  );
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
@@ -58,12 +114,21 @@ export default function HelpMenu({
       ) {
         event.preventDefault();
         setOpen(false);
-        setShowGuide(true);
+        openGuide();
       }
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, []);
+  }, [openGuide]);
+
+  useEffect(
+    () =>
+      answerListKey(() => {
+        setOpen(false);
+        openKeys();
+      }),
+    [openKeys],
+  );
 
   // The Forum's count of what is new, kept fresh from here: this menu is
   // mounted for as long as the titlebar is, including while its button has
@@ -76,15 +141,16 @@ export default function HelpMenu({
     () =>
       onHelpGuideRequest(() => {
         setOpen(false);
-        setShowGuide(true);
+        openGuide();
       }),
-    [],
+    [openGuide],
   );
 
   useEffect(() => {
     if (!open) {
       return undefined;
     }
+    fetchWhatTheMenuOpens();
     menu.current?.querySelector<HTMLButtonElement>('button')?.focus();
     const dismiss = (event: PointerEvent) => {
       if (
@@ -109,8 +175,15 @@ export default function HelpMenu({
       onSupport,
       onAbout,
     },
-    () => setShowGuide(true),
+    openGuide,
+    openKeys,
   );
+  // The two entries that a key opens as well, named by the table of keys.
+  const isMac = runsOnMac();
+  const keysOf: Partial<Record<IHelpAction['id'], string>> = {
+    guide: keysTextOf('keys.all.guide', { t, isMac }),
+    keys: keysTextOf('keys.all.list', { t, isMac }),
+  };
   // "Help · New: 12" — two names the app already has in every language,
   // joined by a mark that reads as a separator in every interface language.
   const name =
@@ -150,6 +223,7 @@ export default function HelpMenu({
             menu icon inside the pill"). Its name is on the label and the
             tooltip, as every other glyph in this strip's is. */}
         <MenuIcon name="guide" />
+        <KeyArrow />
         <ForumNewsBadge count={shown} placement="corner" />
       </button>
       {exit.present && (
@@ -200,19 +274,19 @@ export default function HelpMenu({
             }
           }}
         >
-          {actions.map((action, index) => (
+          {actions.map((action) => (
             <Fragment key={action.label}>
               <button
                 type="button"
                 role="menuitem"
                 className="workspace-header__menu-item"
-                aria-keyshortcuts={index === 0 ? 'F1' : undefined}
+                aria-keyshortcuts={KEY_SHORTCUTS[action.id]}
                 onClick={runRow(action.run)}
               >
                 <MenuIcon name={action.icon} />
                 <span className="help-menu__label">
                   {action.label}
-                  {index === 0 && <kbd>F1</kbd>}
+                  {keysOf[action.id] && <kbd>{keysOf[action.id]}</kbd>}
                   {action.id === 'forum' && (
                     <ForumNewsBadge count={shown} placement="row" />
                   )}
@@ -229,7 +303,19 @@ export default function HelpMenu({
           ))}
         </div>
       )}
-      {showGuide && <HelpGuide onClose={() => setShowGuide(false)} />}
+      {showGuide && <HelpGuidePage.Page onClose={() => setShowGuide(false)} />}
+      {keysPage && (
+        <KeysListPage.Page
+          page={keysPage}
+          onClose={() => setKeysPage(undefined)}
+          onPickEngineKey={() => {
+            // In the list's place: a dialog on the page is under a native one.
+            setKeysPage(undefined);
+            setPickingKey(true);
+          }}
+        />
+      )}
+      {isPickingKey && <EngineKeyDialog onClose={() => setPickingKey(false)} />}
     </div>
   );
 }

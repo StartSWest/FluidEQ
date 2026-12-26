@@ -39,6 +39,7 @@ const DraftCurveCard = ({
     <DspCurveCard
       id={id}
       curve={curve}
+      name={session.name}
       original={original}
       originName={original ? session.name : undefined}
       onRevert={() => setDraftCurve(session.base)}

@@ -14,6 +14,9 @@ import {
   roomPresetOf,
 } from '../../common/dsp/roomPresets';
 import { TranslationKey } from '../../common/i18n/en';
+import DeviceNotice from '../device/DeviceNotice';
+import { pickedControl } from '../device/deviceDial';
+import { DeviceHand } from '../device/deviceStage';
 import VoicingIcon from '../icons/VoicingIcon';
 import { useTranslation } from '../utils/I18nContext';
 import RichPick, { IRichPickEntry } from '../widgets/RichPick';
@@ -26,6 +29,19 @@ import {
   SAVED_ROOM_NAME_MAX,
   uniqueRoomName,
 } from './savedRooms';
+import { LIBRARY_ROOMS } from '../../common/dsp/recordedRooms';
+import MenuIcon from '../icons/MenuIcon';
+import { useOwnRooms } from './rooms/ownRoomsStore';
+import {
+  recordedAngles,
+  recordedEntryId,
+  recordedKeyOf,
+} from './rooms/recordedRoom';
+import RecordedRoomsDialog, {
+  type TRoomsTab,
+} from './rooms/RecordedRoomsDialog';
+import { speakerCount } from './rooms/RoomDetail';
+import RoomPlan from './rooms/RoomPlan';
 
 interface IDspRoomBarProps {
   room: IRoomSettings;
@@ -41,6 +57,8 @@ interface IDspRoomBarProps {
   onReset: () => void;
   onSave: (name: string) => ISaveRoomResult;
   onDelete: (saved: ISavedRoom) => void;
+  /** A recorded room, by its key. */
+  onRecorded: (key: number) => void;
 }
 
 /**
@@ -51,11 +69,18 @@ interface IDspRoomBarProps {
  * second Cinema under "Playback" said nothing about which was which.
  */
 const GROUP_KEYS: Record<string, TranslationKey | undefined> = {
+  recorded: 'dsp.room.recorded.title',
   featured: 'dsp.room.featured',
   classic: 'dsp.room.classicRooms',
   saved: 'dsp.eqPreset.saved',
   gaming: 'dsp.eqPresetGroup.gaming',
 };
+
+/** The two doors at the foot of the menu, each to a side of one dialog. */
+const ROOM_DOORS = [
+  { tab: 'mine', icon: 'folder', labelKey: 'dsp.room.recorded.mine' },
+  { tab: 'library', icon: 'surround', labelKey: 'dsp.room.recorded.library' },
+] as const;
 
 /**
  * On the Gaming tab, the rooms a game is offered and nothing else: the six
@@ -97,6 +122,7 @@ const DspRoomBar = ({
   onReset,
   onSave,
   onDelete,
+  onRecorded,
 }: IDspRoomBarProps) => {
   const { t } = useTranslation();
   const [isNaming, setIsNaming] = useState(false);
@@ -115,7 +141,43 @@ const DspRoomBar = ({
   const builtIn = isGaming
     ? GAMING_ROOMS
     : [...ROOM_FEATURED_LIST, ...ROOM_CLASSIC_LIST];
+  const ownRooms = useOwnRooms();
+  const [openRooms, setOpenRooms] = useState<TRoomsTab | undefined>();
+  /** Real rooms, the app's and the listener's; a game keeps to its own. */
+  const recorded = isGaming
+    ? []
+    : [
+        ...LIBRARY_ROOMS.map(({ key, name, place }) => {
+          const speakers = recordedAngles(key);
+          return {
+            key,
+            name,
+            speakers,
+            hint: `${speakerCount(t, speakers.length)} · ${place}`,
+          };
+        }),
+        ...ownRooms.map(({ key, name, speakers }) => ({
+          key,
+          name,
+          speakers: recordedAngles(key, speakers),
+          hint: `${speakerCount(t, speakers.length)} · ${t('dsp.room.recorded.own')}`,
+        })),
+      ];
+  const activeId =
+    savedHere?.id ??
+    (room.recording === 0 ? room.presetId : recordedEntryId(room.recording));
   const entries: IRichPickEntry[] = [
+    ...recorded.map(({ key, name, hint, speakers }) => ({
+      id: recordedEntryId(key),
+      name,
+      hint,
+      group: 'recorded',
+      icon: (
+        <span className="rich-pick__glyph">
+          <RoomPlan speakers={speakers} />
+        </span>
+      ),
+    })),
     ...builtIn.map((preset) => ({
       id: preset.id,
       name: t(preset.labelKey as TranslationKey),
@@ -142,6 +204,11 @@ const DspRoomBar = ({
 
   const pick = (id: string) => {
     setNotice('');
+    const key = recordedKeyOf(id);
+    if (key !== undefined) {
+      onRecorded(key);
+      return;
+    }
     const preset = roomPresetOf(id);
     if (preset !== undefined) {
       onPreset(preset);
@@ -170,100 +237,154 @@ const DspRoomBar = ({
       <div className="dsp-eq-bar dsp-room-bar">
         <div className="dsp-eq-preset dsp-eq-preset-first">
           <span className="dsp-eq-preset-label">{t('dsp.eqPreset.label')}</span>
-          <RichPick
-            entries={entries}
-            groupLabel={groupLabel}
-            activeId={savedHere?.id ?? room.presetId}
-            onPick={pick}
-            placeholder={t('dsp.eqPreset.custom')}
-            placeholderIcon={<VoicingIcon className="rich-pick__glyph" />}
-            triggerAriaLabel={t('dsp.room.presets')}
-            triggerTitle={t('dsp.room.presets')}
-          />
-          <button
-            type="button"
-            className="dsp-eq-step"
-            aria-label={t('dsp.eqPreset.previous')}
-            title={t('dsp.eqPreset.previous')}
-            onClick={() => step(-1)}
+          <DeviceHand
+            id="preset.menu"
+            control={pickedControl(entries, activeId, t('dsp.eqPreset.custom'))}
           >
-            <svg viewBox="0 0 16 16" aria-hidden="true">
-              <path d="M10 3 5 8l5 5" />
-            </svg>
-          </button>
-          <button
-            type="button"
-            className="dsp-eq-step"
-            aria-label={t('dsp.eqPreset.next')}
-            title={t('dsp.eqPreset.next')}
-            onClick={() => step(1)}
-          >
-            <svg viewBox="0 0 16 16" aria-hidden="true">
-              <path d="m6 3 5 5-5 5" />
-            </svg>
-          </button>
+            <RichPick
+              entries={entries}
+              groupLabel={groupLabel}
+              activeId={activeId}
+              onPick={pick}
+              placeholder={t('dsp.eqPreset.custom')}
+              placeholderIcon={<VoicingIcon className="rich-pick__glyph" />}
+              triggerAriaLabel={t('dsp.room.presets')}
+              triggerTitle={t('dsp.room.presets')}
+              renderFooter={
+                isGaming
+                  ? undefined
+                  : (close) =>
+                      ROOM_DOORS.map(({ tab, icon, labelKey }) => (
+                        <button
+                          key={tab}
+                          type="button"
+                          className="rich-pick__action"
+                          onClick={() => {
+                            close();
+                            setOpenRooms(tab);
+                          }}
+                        >
+                          <MenuIcon name={icon} />
+                          {t(labelKey)}
+                        </button>
+                      ))
+              }
+            />
+          </DeviceHand>
+          <DeviceHand id="preset.prev">
+            <button
+              type="button"
+              className="dsp-eq-step"
+              aria-label={t('dsp.eqPreset.previous')}
+              title={t('dsp.eqPreset.previous')}
+              onClick={() => step(-1)}
+            >
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M10 3 5 8l5 5" />
+              </svg>
+            </button>
+          </DeviceHand>
+          <DeviceHand id="preset.next">
+            <button
+              type="button"
+              className="dsp-eq-step"
+              aria-label={t('dsp.eqPreset.next')}
+              title={t('dsp.eqPreset.next')}
+              onClick={() => step(1)}
+            >
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <path d="m6 3 5 5-5 5" />
+              </svg>
+            </button>
+          </DeviceHand>
         </div>
 
         <div className="dsp-eq-transfer">
-          <button
-            type="button"
-            className="button small subtle"
-            title={t('dsp.room.resetHint')}
-            onClick={() => {
-              setNotice('');
-              onReset();
-            }}
-          >
-            <DspBarIcon name="reset" />
-            {t('dsp.eqPreset.reset')}
-          </button>
-          {/* Only while there is something to go back to: a button that is
-              present but refuses is worse than one that is not there. */}
-          {restoreName !== undefined ? (
+          <DeviceHand id="preset.reset">
             <button
               type="button"
               className="button small subtle"
-              title={t('dsp.room.restoreHint', { name: restoreName })}
+              title={t('dsp.room.resetHint')}
               onClick={() => {
                 setNotice('');
-                onRestore();
+                onReset();
               }}
             >
               <DspBarIcon name="reset" />
-              {t('dsp.room.restore', { name: restoreName })}
+              {t('dsp.eqPreset.reset')}
             </button>
+          </DeviceHand>
+          {/* Only while there is something to go back to: a button that is
+              present but refuses is worse than one that is not there. */}
+          {restoreName !== undefined ? (
+            <DeviceHand
+              id="preset.restore"
+              control={{ text: { text: restoreName } }}
+            >
+              <button
+                type="button"
+                className="button small subtle"
+                title={t('dsp.room.restoreHint', { name: restoreName })}
+                onClick={() => {
+                  setNotice('');
+                  onRestore();
+                }}
+              >
+                <DspBarIcon name="reset" />
+                {t('dsp.room.restore', { name: restoreName })}
+              </button>
+            </DeviceHand>
           ) : undefined}
-          <button
-            type="button"
-            className="button small subtle"
-            title={t('dsp.eqSave.save')}
-            disabled={!room.enabled}
-            onClick={() => setIsNaming(true)}
-          >
-            <DspBarIcon name="save" />
-            {t('dsp.eqSave.save')}
-          </button>
-          {savedHere !== undefined ? (
+          <DeviceHand id="preset.save">
             <button
               type="button"
               className="button small subtle"
-              title={t('dsp.eqSave.delete')}
-              onClick={() => {
-                onDelete(savedHere);
-                setNotice(t('dsp.eqSave.deleted', { name: savedHere.name }));
-              }}
+              title={t('dsp.eqSave.save')}
+              disabled={!room.enabled}
+              onClick={() => setIsNaming(true)}
             >
-              <DspBarIcon name="delete" />
-              {t('dsp.eqSave.delete')}
+              <DspBarIcon name="save" />
+              {t('dsp.eqSave.save')}
             </button>
+          </DeviceHand>
+          {savedHere !== undefined ? (
+            <DeviceHand
+              id="preset.delete"
+              control={{ text: { text: savedHere.name } }}
+            >
+              <button
+                type="button"
+                className="button small subtle"
+                title={t('dsp.eqSave.delete')}
+                onClick={() => {
+                  onDelete(savedHere);
+                  setNotice(t('dsp.eqSave.deleted', { name: savedHere.name }));
+                }}
+              >
+                <DspBarIcon name="delete" />
+                {t('dsp.eqSave.delete')}
+              </button>
+            </DeviceHand>
           ) : undefined}
         </div>
       </div>
 
       {notice !== '' ? (
-        <p className="dsp-eq-notice" role="status">
-          {notice}
-        </p>
+        <DeviceNotice>
+          <p className="dsp-eq-notice" role="status">
+            {notice}
+          </p>
+        </DeviceNotice>
+      ) : undefined}
+
+      {openRooms !== undefined ? (
+        <RecordedRoomsDialog
+          opensAt={openRooms}
+          playing={room.enabled ? room.recording : 0}
+          onUse={onRecorded}
+          onGone={onReset}
+          onClose={() => setOpenRooms(undefined)}
+        />
       ) : undefined}
 
       {isNaming ? (

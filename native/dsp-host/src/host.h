@@ -17,6 +17,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "chain_route.h"
 #include "chain_exchange.h"
 #include "processing_latency.h"
+#include "decoders/any_decoder.h"
 #include "fluideq/chain.h"
 #include "fluideq/doorbell.h"
 #include "fluideq/dsp.h"
@@ -25,13 +26,16 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "fluideq/player.h"
 #include "wire.h"
 
+#include <array>
 #include <atomic>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <mutex>
+#include <memory>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace feq_host {
@@ -93,6 +97,33 @@ class SignalSource {
   double phase_ = 0.0;
 };
 
+/**
+ * The channels of the song on each deck, for a song with more than two
+ * (`channel_levels.h`). Changed as a deck's file is, on the control thread or
+ * the decoder's, and read by the telemetry thread.
+ */
+class DeckChannels {
+ public:
+  void put(uint32_t deck, std::shared_ptr<ChannelLevels> levels) {
+    const std::lock_guard<std::mutex> held(mutex_);
+    if (deck < of_.size()) {
+      of_[deck] = std::move(levels);
+    }
+  }
+  std::shared_ptr<ChannelLevels> of(uint32_t deck) {
+    const std::lock_guard<std::mutex> held(mutex_);
+    return deck < of_.size() ? of_[deck] : nullptr;
+  }
+  void clear() {
+    const std::lock_guard<std::mutex> held(mutex_);
+    of_.fill(nullptr);
+  }
+
+ private:
+  std::mutex mutex_;
+  std::array<std::shared_ptr<ChannelLevels>, FEQ_PLAYER_DECKS> of_;
+};
+
 struct HostState {
   FeqEngine* engine = nullptr;
   /** The whole signal path. Null until a device has told us its rate. */
@@ -146,6 +177,13 @@ struct HostState {
   std::string room_heads_dir;
   int room_head_loaded = -1;
   /**
+   * Where recorded rooms are kept (`--room-recordings`, once a folder: the
+   * shipped ones, then the listener's own), and the key of the one the chain
+   * was given, 0 for none.
+   */
+  std::vector<std::string> room_recording_dirs;
+  uint32_t room_recording_loaded = 0;
+  /**
    * The listener's fader, 0 to 1, and where the ramp has reached.
    *
    * `volume` is written by the control thread and read by the audio thread;
@@ -193,6 +231,8 @@ struct HostState {
    * bug in it. The deck bookkeeping below is under it too.
    */
   std::mutex decoder_mutex;
+  /** What the decoder table reads as it opens a file (`open_on_deck`). */
+  FeqFileToOpen file_to_open;
   /** What a deck holds as far as loading goes: the file, and where it was cued. */
   struct DeckNote {
     std::string path;
@@ -202,6 +242,9 @@ struct HostState {
     bool fresh = false;
   };
   DeckNote deck_notes[FEQ_PLAYER_DECKS];
+  DeckChannels deck_channels;
+  /** A meter is showing them (`FEQ_CMD_SET_CHANNEL_LEVELS`). */
+  std::atomic<bool> channels_wanted{false};
   /**
    * The track the queue moves to next, which the renderer names at any time
    * and this side readies on the free deck the moment there is one.
@@ -214,6 +257,7 @@ struct HostState {
    */
   std::string spare_path;
   double spare_seconds = 0.0;
+  double spare_fold_trim_db = 0.0;
   bool spare_wanted = false;
   /**
    * A deck a handoff has loaded, waiting for the fade or cut that makes it
@@ -293,6 +337,7 @@ void send_ack(uint32_t request_id,
 /* host_telemetry.cpp: what the telemetry thread sends. */
 void drain_analysis(HostState& state);
 uint32_t drain_telemetry(HostState& state, const IAudioOutputBackend& backend);
+void drain_channels(HostState& state, const IAudioOutputBackend& backend);
 void publish_process_stats();
 
 /* host_audio.cpp: the audio thread's block, and the decks it plays. */
@@ -301,6 +346,8 @@ void ring_what_the_block_armed(void* context);
 void wake_telemetry(void* context);
 void pump_decks(HostState& state);
 void ready_spare(HostState& state);
+bool open_on_deck(HostState& state, uint32_t deck, const std::string& path,
+                  double fold_trim_db);
 void took_the_path(HostState& state, uint32_t deck);
 
 /* host_device.cpp: the engine, chain and player, built around a device. */

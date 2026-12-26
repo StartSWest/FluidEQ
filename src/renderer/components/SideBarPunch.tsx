@@ -6,9 +6,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import type { TranslationKey } from 'common/i18n';
 import { PUNCH_MAX_DB, PUNCH_STEP_DB, type IPunch } from 'common/punch';
-import Knob from '../widgets/Knob';
 import { useTranslation } from '../utils/I18nContext';
 import PunchReturns from './PunchReturns';
+import SideBarDial from './SideBarDial';
 import usePunchControl from './usePunchControl';
 import '../styles/SideBarPunch.scss';
 
@@ -69,7 +69,9 @@ export function PunchControls({
       <h4 className="side-bar__head side-bar__head--centre">
         {t('sidebar.punch')}
       </h4>
-      <Knob
+      <SideBarDial
+        id="punch"
+        isUnheard={!isHeard}
         name={t('sidebar.punch')}
         min={0}
         max={PUNCH_MAX_DB}

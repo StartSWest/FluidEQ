@@ -4,7 +4,7 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { Dispatch, SetStateAction, useCallback } from 'react';
+import { Dispatch, SetStateAction, useCallback, useEffect } from 'react';
 import type {
   PointerEvent as ReactPointerEvent,
   WheelEvent as ReactWheelEvent,
@@ -78,7 +78,8 @@ export interface IMakerCanvasPointerParams
   noteAudition: ReturnType<typeof useKaraokeNoteAudition>;
 
   /** The visible window, and the limits it may not be dragged past. */
-  viewStartMs: number;
+  /** Where the view starts now; read when an event needs it. */
+  viewStart: IKaraokeLiveValue<number>;
   visibleViewDurationMs: number;
   effectiveDurationMs: number;
   minimumViewDurationMs: number;
@@ -171,11 +172,23 @@ export const useMakerCanvasPointer = ({
   setSelection,
   setViewDurationMs,
   setViewStartMs,
-  viewStartMs,
+  viewStart,
   visibleViewDurationMs,
   whenPlayheadReaches,
   zoomPitch,
 }: IMakerCanvasPointerParams) => {
+  // A detection's answer landed under a drag: the drag is over, and what it
+  // moved is in the answer. Every step of a drag is laid on the song as it
+  // was when it began, so the next one wrote that song back, and the answer
+  // was gone, from Undo as well. Only a detection signs the project.
+  useEffect(() => {
+    const drag = gesture.drag.current;
+    if (drag && drag.base.provenance !== project.provenance) {
+      drag.cancelAudition?.();
+      gesture.drag.current = undefined;
+    }
+  }, [gesture, project.provenance]);
+
   const canvasPoint = (event: ReactPointerEvent<HTMLCanvasElement>) => {
     const rect = event.currentTarget.getBoundingClientRect();
     return {
@@ -201,7 +214,7 @@ export const useMakerCanvasPointer = ({
       width,
       height,
       headerHeight,
-      viewStartMs,
+      viewStartMs: viewStart.read(),
       visibleViewDurationMs,
       pitchWindow,
     });
@@ -330,7 +343,7 @@ export const useMakerCanvasPointer = ({
       width: canvas?.clientWidth ?? 392,
       height: canvas?.clientHeight ?? 1,
       headerHeight,
-      viewStartMs,
+      viewStartMs: viewStart.read(),
       visibleViewDurationMs,
     }).width;
     const selected =
@@ -391,7 +404,7 @@ export const useMakerCanvasPointer = ({
     minimumViewDurationMs,
     playhead,
     selection,
-    viewStartMs,
+    viewStart,
     visibleViewDurationMs,
   ]);
 
@@ -416,7 +429,7 @@ export const useMakerCanvasPointer = ({
       event.currentTarget.setPointerCapture(event.pointerId);
       gesture.pan.current = {
         pointerX: point.x,
-        viewStartMs,
+        viewStartMs: viewStart.read(),
         pointerY: point.y,
       };
       setFollowViewport(false);
@@ -474,7 +487,7 @@ export const useMakerCanvasPointer = ({
       event.currentTarget.setPointerCapture(event.pointerId);
       gesture.pan.current = {
         pointerX: point.x,
-        viewStartMs,
+        viewStartMs: viewStart.read(),
         pointerY: point.y,
       };
       setFollowViewport(false);
@@ -813,6 +826,12 @@ export const useMakerCanvasPointer = ({
     if (event.currentTarget.hasPointerCapture(event.pointerId)) {
       event.currentTarget.releasePointerCapture(event.pointerId);
     }
+    // Only a drag is an edit. Every press used to be one: looking at a word
+    // emptied Redo, spent a step of Undo and saved the song's own timing over
+    // the draft that was one Undo away.
+    if (!drag.hasMoved) {
+      return;
+    }
     pushHistory(drag.base);
     setProject((current) => touchKaraokeMakerProject(current));
     if (
@@ -858,7 +877,8 @@ export const useMakerCanvasPointer = ({
         0,
         Math.min(1, (event.clientX - rect.left - plot.left) / plot.width),
       );
-      const cursorTime = viewStartMs + cursorProgress * visibleViewDurationMs;
+      const cursorTime =
+        viewStart.read() + cursorProgress * visibleViewDurationMs;
       const nextDuration = Math.max(
         minimumViewDurationMs,
         Math.min(

@@ -75,6 +75,8 @@ const studio = {
   'studio.project.groupOfficial': 'FluidEQ scenes to look inside',
   'studio.project.groupMember': 'Members’ scenes to look inside',
   'studio.project.groupPinned': 'Pinned',
+  'studio.project.wallpapers':
+    'Those are FluidWallpapers’ projects. Open them in its own Studio.',
   'studio.project.groupRecent': 'Recent',
   'studio.pin.add': 'Pin to the top',
   'studio.pin.remove': 'Unpin',
@@ -120,6 +122,8 @@ const studio = {
     'There is already a folder called {name} beside it. Choose another name.',
   'studio.rename.failed':
     'The folder could not be renamed. Close anything using its files, then try again.',
+  'studio.rename.working':
+    'Its assistant is still working in this folder. Let it finish or press Stop, then rename it.',
 
   'studio.new.title': 'New project',
   'studio.new.lead':
@@ -337,6 +341,9 @@ const studio = {
   'studio.publish.gridChatWorking': 'The chat is working…',
   'studio.publish.gridRequest':
     'Publishing is held: this graph scene is off the EQ grid or its dB scale. {problem} ({where}) Run check_grid, fix what it reports, and run check_grid again until it passes.',
+  'studio.publish.noReceipt':
+    'The server didn’t confirm it received the scene, so it isn’t counted as sent. Try again in a moment.',
+  'studio.publish.failedSaid': '{sentence} The server said: {said}',
   'studio.publish.failed': 'The scene could not be published. Try again.',
   'studio.publish.officialCopy':
     'Most of this scene is one of FluidEQ’s own. Take ideas from them, but make the scene your own before you publish it.',
@@ -548,9 +555,14 @@ const studio = {
     'Version {version} wasn’t approved. The gallery still has version {live}.',
   'studio.line.firstRejected':
     'Version {version} wasn’t approved, so it isn’t in the gallery.',
+  'studio.line.sending': 'Sending version {version} for review…',
+  'studio.line.failed': 'Version {version} didn’t reach the gallery. {reason}',
+  'studio.line.serverSaid': 'The server said: {said}',
+  'studio.line.tryAgain': 'Try again',
   'studio.line.unknown': 'The gallery can’t be checked right now.',
   'studio.line.inspect': 'Version {version} of this scene.',
   'studio.line.seeWhy': 'See why',
+  'studio.line.seeSuggestion': 'See the suggestion',
   'studio.line.inLooks': 'In my looks',
   'studio.line.looksOlder': 'My looks have an older copy',
 

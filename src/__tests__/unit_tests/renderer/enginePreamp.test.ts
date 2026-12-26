@@ -3,8 +3,12 @@ import {
   useEnginePreamp,
   useEnginePreampReader,
 } from '../../../renderer/utils/enginePreamp';
-import { getAudioDevices } from '../../../renderer/utils/equalizerApi';
+import {
+  getAudioDevices,
+  lastReadAudioDevices,
+} from '../../../renderer/utils/equalizerApi';
 import { IEnginePreamp } from '../../../common/enginePreamp';
+import { outputHearing } from '../../../renderer/audio/outputSignal';
 
 jest.mock('../../../renderer/utils/equalizerApi', () => {
   const getAudioDevices = jest.fn();
@@ -12,16 +16,32 @@ jest.mock('../../../renderer/utils/equalizerApi', () => {
     getAudioDevices,
     // Open-time readers take the kept list; here it is the same answer.
     readKnownAudioDevices: () => getAudioDevices(),
+    lastReadAudioDevices: jest.fn(),
   };
 });
 jest.mock('../../../renderer/utils/logger', () => ({ reportError: jest.fn() }));
+const mockEditor = jest.fn();
+jest.mock('../../../renderer/utils/outputEditor', () => ({
+  readOutputEditor: () => mockEditor(),
+}));
+
+/** The window minimised or shown again, as the page is told. */
+const setHidden = async (hidden: boolean) => {
+  Object.defineProperty(document, 'hidden', {
+    configurable: true,
+    get: () => hidden,
+  });
+  await act(async () => {
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+};
 
 describe('final output preamp display', () => {
   const read = jest.fn();
   const original = window.electron;
   let paint: FrameRequestCallback | undefined;
-  const useReadout = (enabled: boolean) => {
-    useEnginePreampReader(enabled);
+  const useReadout = (enabled: boolean, state?: unknown) => {
+    useEnginePreampReader(enabled, state);
     return useEnginePreamp();
   };
   const devices = (guid: string) =>
@@ -44,6 +64,7 @@ describe('final output preamp display', () => {
       paint = undefined;
     });
     jest.mocked(getAudioDevices).mockResolvedValue(devices('current'));
+    mockEditor.mockReturnValue({ editor: undefined });
     read.mockResolvedValue({ gainDb: -3.456, enabled: true, active: true });
   });
 
@@ -116,6 +137,123 @@ describe('final output preamp display', () => {
     expect(idle.result.current?.gainDb).toBe(-3.46);
     idle.unmount();
     reading.unmount();
+  });
+
+  describe('with nothing sounding', () => {
+    /** Two seconds of frames, and whether one is asked for after them. */
+    const twoSeconds = async () => {
+      for (let frame = 0; frame < 120; frame += 1) {
+        // Each frame is asked for by the one before it.
+        // eslint-disable-next-line no-await-in-loop
+        await tick();
+      }
+      return paint !== undefined;
+    };
+    const resting = async () => {
+      outputHearing.set(false);
+      const view = renderHook(({ state }) => useReadout(true, state), {
+        initialProps: { state: 'flat' },
+      });
+      await act(async () => {});
+      expect(await twoSeconds()).toBe(false);
+      expect(view.result.current?.gainDb).toBe(-3.46);
+      read.mockResolvedValue({ gainDb: -9, enabled: true, active: true });
+      return view;
+    };
+    afterEach(() => outputHearing.set(undefined));
+
+    it('rests, and reads on the first frame of the next sound', async () => {
+      const view = await resting();
+      act(() => outputHearing.set(true));
+      await tick();
+      expect(view.result.current?.gainDb).toBe(-9);
+      // While it sounds it never rests, however still the number.
+      expect(await twoSeconds()).toBe(true);
+      view.unmount();
+      expect(paint).toBeUndefined();
+    });
+
+    it.each(['pointermove', 'pointerdown', 'wheel', 'keydown'])(
+      'wakes to a hand on the window: %s',
+      async (name) => {
+        const view = await resting();
+        act(() => {
+          window.dispatchEvent(new Event(name));
+        });
+        await tick();
+        expect(view.result.current?.gainDb).toBe(-9);
+        view.unmount();
+      },
+    );
+
+    it('wakes to a change of the equaliser nobody here made', async () => {
+      const view = await resting();
+      view.rerender({ state: 'a preset from the tray' });
+      await tick();
+      expect(view.result.current?.gainDb).toBe(-9);
+      view.unmount();
+    });
+
+    it('does not rest while the number still moves, however little', async () => {
+      outputHearing.set(false);
+      let gainDb = -6;
+      read.mockImplementation(async () => {
+        gainDb += 0.001;
+        return { gainDb, enabled: true, active: true };
+      });
+      const view = renderHook(() => useReadout(true));
+      await act(async () => {});
+      expect(await twoSeconds()).toBe(true);
+      view.unmount();
+    });
+
+    it('does not rest for an output the capture does not hear', async () => {
+      // The default output is silent; the one being edited plays.
+      mockEditor.mockReturnValue({ editor: { device: { guid: 'other' } } });
+      outputHearing.set(false);
+      const view = renderHook(() => useReadout(true));
+      await act(async () => {});
+      expect(await twoSeconds()).toBe(true);
+      expect(read).toHaveBeenLastCalledWith('other');
+      view.unmount();
+    });
+
+    it('does not rest where nobody can say whether anything sounds', async () => {
+      const view = renderHook(() => useReadout(true));
+      await act(async () => {});
+      expect(await twoSeconds()).toBe(true);
+      view.unmount();
+    });
+  });
+
+  it('goes on at once when the window is come back to, and moves if the outputs did', async () => {
+    const view = renderHook(() => useReadout(true));
+    await act(async () => {});
+    await tick();
+    await setHidden(true);
+    expect(view.result.current).toBeUndefined();
+    expect(paint).toBeUndefined();
+
+    jest.mocked(lastReadAudioDevices).mockReturnValue(devices('current'));
+    // Listing the outputs is a PowerShell run: not answered yet.
+    let answer: ((list: ReturnType<typeof devices>) => void) | undefined;
+    jest.mocked(getAudioDevices).mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          answer = resolve;
+        }),
+    );
+    await setHidden(false);
+    await tick();
+    expect(read).toHaveBeenLastCalledWith('current');
+    expect(view.result.current?.gainDb).toBe(-3.46);
+
+    await act(async () => answer?.(devices('new')));
+    await tick();
+    expect(read).toHaveBeenLastCalledWith('new');
+    view.unmount();
+    Reflect.deleteProperty(document, 'hidden');
+    jest.mocked(lastReadAudioDevices).mockReset();
   });
 
   it('does not let an old output request overwrite the new output', async () => {

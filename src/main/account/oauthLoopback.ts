@@ -85,7 +85,14 @@ export const startOAuthLoopback = (
     };
 
     const server = createServer((request, response) => {
-      const url = new URL(request.url ?? '/', 'http://127.0.0.1');
+      // `GET //` is an address no URL can be made of; any program on this
+      // computer may send it, and thrown here it ended the whole app.
+      const asked = request.url ?? '/';
+      if (!URL.canParse(asked, 'http://127.0.0.1')) {
+        respond(response, 404, '');
+        return;
+      }
+      const url = new URL(asked, 'http://127.0.0.1');
       // A browser asks for a favicon too, and anything else on this computer
       // can knock: only the one answer, once, at the one path counts.
       if (

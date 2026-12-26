@@ -44,6 +44,7 @@ import {
   watchChromeIdle,
 } from '../utils/idleChrome';
 import { reportError } from '../utils/logger';
+import shortcutLetter from '../utils/shortcutLetter';
 import { isStageFullScreenClaimed } from '../utils/stageFullScreen';
 import useAppFullMark from '../utils/useAppFullMark';
 import type { TWorkspaceTab } from '../workspaceTabs';
@@ -316,7 +317,7 @@ const useShellFullScreen = ({
       ) {
         return;
       }
-      const shortcut = event.key.toLowerCase();
+      const shortcut = shortcutLetter(event);
       if (
         (event.ctrlKey || event.metaKey) &&
         !event.altKey &&

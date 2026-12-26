@@ -462,10 +462,6 @@ describe('terms revision 18: looks from the Store', () => {
 describe('terms revision 19: what Tune with AI sends', () => {
   const CODES = Object.keys(TERMS) as TCode[];
 
-  it('is the revision this build carries', () => {
-    expect(PLUS_TERMS_VERSION).toBe(19);
-  });
-
   it('lists Tune with AI among what leaves, in every language, each its own words', () => {
     const missing = CODES.filter((code) => !TERMS[code]['terms.elsewhere.p11']);
     expect(missing).toEqual([]);
@@ -493,5 +489,143 @@ describe('terms revision 19: what Tune with AI sends', () => {
       (code) => !NOTICE[code]['termsNotice.change.19'],
     );
     expect(silent).toEqual([]);
+  });
+});
+
+/*
+ * Revision 20: the looks a signed-in member wears, kept with the account as
+ * a scene added is (Ivan, 2026-12-20, premium 0179). Every language has the
+ * row, in its own words, names the looks worn among what goes with the
+ * account, and has the notice's sentence; English says how long a look is
+ * worn is not kept, and counts the times each was put on among the only
+ * counts.
+ */
+describe('terms revision 20: the looks you wear', () => {
+  const CODES = Object.keys(TERMS) as TCode[];
+  // The looks worn, as each language's account deletion line names them.
+  const WORN: Readonly<Record<TCode, string>> = {
+    en: 'the looks you wore',
+    es: 'los looks que llevaste',
+    pt: 'os looks que você usou',
+    fr: 'les looks que vous avez portés',
+    de: 'den Looks, die Sie getragen haben',
+    it: 'ai look che hai indossato',
+    ru: 'стилями, которые вы использовали',
+    ja: '使ったルック',
+    ko: '사용한 룩',
+    zh: '你用过的外观',
+    'zh-Hant': '你用過的外觀',
+    hi: 'आपके इस्तेमाल किए लुक',
+  };
+
+  it('lists the looks worn and the Store’s counts among what the app sends, in every language, each its own words', () => {
+    const KEYS = ['lookWorn', 'storeSteps'].flatMap((row) =>
+      ['what', 'when', 'who'].map((part) => `terms.sent.${row}.${part}`),
+    );
+    const missing = CODES.flatMap((code) =>
+      KEYS.filter((key) => !TERMS[code][key]).map((key) => `${code} ${key}`),
+    );
+    expect(missing).toEqual([]);
+    const copied = CODES.flatMap((code) =>
+      code === 'en'
+        ? []
+        : KEYS.filter((key) => TERMS[code][key] === TERMS.en[key]).map(
+            (key) => `${code} ${key}`,
+          ),
+    );
+    expect(copied).toEqual([]);
+    expect(enTerms['terms.sent.lookWorn.who']).toMatch(
+      /Only FluidEQ’s maker sees it\. How long you wear a look is not kept\./,
+    );
+  });
+
+  it('names the looks worn among what goes with a deleted account', () => {
+    const unnamed = CODES.filter(
+      (code) => !TERMS[code]['terms.keep.p4'].includes(WORN[code]),
+    );
+    expect(unnamed).toEqual([]);
+  });
+
+  it('counts the times each look was put on among the only counts', () => {
+    expect(enTerms['terms.protect.p4']).toMatch(
+      /how many times each account has put on each of its looks/,
+    );
+    expect(enTerms['terms.protect.p4']).toMatch(
+      /how many times each look and scene in the Store was opened, previewed or taken to Buy or Get Plus each day, both kept only as anonymous totals/,
+    );
+    // The control: what is never kept is still said, in place of "there is
+    // no tracking", which the counts made too broad to be true.
+    expect(enTerms['terms.protect.p4']).toMatch(
+      /never keeps what you play, what you search for or how long you use FluidEQ/,
+    );
+    expect(enTerms['terms.protect.p4']).not.toMatch(/tracking/);
+    // Where a language numbered the counts, it numbers four now.
+    expect(TERMS.ru['terms.protect.p4']).toMatch(/Подсчётов только четыре/);
+    expect(TERMS.zh['terms.protect.p4']).toMatch(/统计只有四项/);
+    expect(TERMS['zh-Hant']['terms.protect.p4']).toMatch(/統計只有四項/);
+  });
+
+  // The lines the counts and the places a sale starts from would have made
+  // false had they stayed as they were (premium 0194).
+  it('says the same where it speaks of the Store, of a payment and of a deleted account', () => {
+    expect(enTerms['terms.sent.gallery.who']).toMatch(
+      /^Searches are not kept\. What you open is kept only in the Store’s daily totals/,
+    );
+    expect(enTerms['terms.sent.lookStore.who']).toMatch(
+      /Which looks you look at is kept only in the Store’s daily totals/,
+    );
+    expect(enTerms['terms.sent.subscriptionPayment.what']).toMatch(
+      /where in it you pressed Get Plus and on which look or scene/,
+    );
+    expect(enTerms['terms.sent.credits.what']).toMatch(
+      /where in the app you pressed it and for which look or scene/,
+    );
+    expect(enTerms['terms.keep.p4']).toMatch(
+      /where in the app you started each purchase or trial/,
+    );
+  });
+
+  it('says what changed, in every language', () => {
+    const silent = CODES.filter(
+      (code) => !NOTICE[code]['termsNotice.change.20'],
+    );
+    expect(silent).toEqual([]);
+  });
+});
+
+/**
+ * Revision 21 (Ivan, 2026-12-25; premium 0216): a like on a look of the Store
+ * is kept with the account.
+ */
+describe('terms revision 21: likes on looks', () => {
+  const CODES = Object.keys(TERMS) as TCode[];
+
+  it('is the revision this build carries', () => {
+    expect(PLUS_TERMS_VERSION).toBe(21);
+  });
+
+  it('says what is sent, when and who sees it, in every language in its own words', () => {
+    const KEYS = ['what', 'when', 'who'].map(
+      (part) => `terms.sent.lookLike.${part}`,
+    );
+    const wrong = CODES.flatMap((code) =>
+      KEYS.filter(
+        (key) =>
+          !TERMS[code][key] ||
+          (code !== 'en' && TERMS[code][key] === TERMS.en[key]),
+      ).map((key) => `${code} ${key}`),
+    );
+    expect(wrong).toEqual([]);
+    expect(enTerms['terms.sent.lookLike.who']).toMatch(
+      /kept with your account\..*never who gave them/,
+    );
+    // Likes were already among what goes with a deleted account.
+    expect(enTerms['terms.keep.p4']).toMatch(/likes/);
+  });
+
+  it('says what changed, in every language', () => {
+    expect(
+      CODES.filter((code) => !NOTICE[code]['termsNotice.change.21']),
+    ).toEqual([]);
   });
 });

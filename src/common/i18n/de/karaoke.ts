@@ -22,7 +22,7 @@ import { Dictionary } from '../en';
 const karaoke: Partial<Dictionary> = {
   'karaoke.import.clearTitle': 'Karaoke-Wiedergabeliste leeren?',
   'karaoke.import.clearBody':
-    'Die Wiedergabe wird gestoppt und die gesamte Karaoke-Wiedergabeliste geleert. Deine Dateien bleiben auf diesem Computer.',
+    'Die Wiedergabe wird gestoppt und die gesamte Karaoke-Wiedergabeliste geleert. Ihre Dateien bleiben auf diesem Computer.',
   'karaoke.fullscreen.enter': 'Vollbild öffnen',
   'karaoke.fullscreen.exit': 'Vollbild verlassen',
   'karaoke.fullscreen.hideHeader': 'FluidEQ-Kopfzeile ausblenden',

@@ -221,7 +221,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     }
 
     span {
-      overflow: hidden;
+      min-width: 0;
+      overflow: clip visible;
       text-overflow: ellipsis;
       white-space: nowrap;
     }

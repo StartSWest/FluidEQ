@@ -1,0 +1,107 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.
+*/
+
+@use 'color' as *;
+@use 'plainScope' as *;
+@use 'theme' as *;
+
+// The list of filters with no theme on (`_plainWindow.scss` says the rest).
+// "Headset correction" is its longest name: the switch and the gaps give it
+// the room that cut it to "Headset corre…".
+
+$rail: '#{$plain} :is(.dsp-studio, .gaming-lab, .mic-page)';
+
+#{$rail} .dsp-rail-group-label {
+  color: var(--text-faint);
+  font-size: $text-small;
+  font-weight: $weight-regular;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+#{$rail} .dsp-rail-row {
+  gap: 0;
+  border-radius: 8px;
+  box-shadow: none;
+
+  &::before {
+    display: none;
+  }
+
+  &:hover {
+    background: var(--plain-lift);
+  }
+
+  &.is-active,
+  &.is-active:hover {
+    background: var(--plain-lift-more);
+    box-shadow: inset 0 1px 0 var(--plain-shine);
+  }
+
+  > .dsp-rail-tab {
+    gap: 9px;
+    padding-right: 2px;
+    font-size: 0.765rem;
+  }
+
+  > .dsp-rail-tab.is-active {
+    color: var(--text-primary);
+    font-weight: $weight-semibold;
+
+    .dsp-section-icon {
+      color: $secondary-default;
+      opacity: 1;
+    }
+  }
+}
+
+#{$rail} .dsp-rail-switch {
+  width: 28px;
+  padding-right: 8px;
+
+  .switch {
+    --switch-width: 28px;
+    --switch-height: 16px;
+  }
+}
+
+// The DSP's own bar over the list and the page.
+
+#{$rail} .dsp-studio__bar,
+#{$plain} .dsp-studio__bar {
+  border-bottom-color: var(--plain-hair);
+}
+
+#{$plain} .dsp-studio__bar :is(.dsp-eq-preset-label, .dsp-global-power-state) {
+  color: var(--text-faint);
+  font-weight: $weight-regular;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+#{$plain} .dsp-global-power {
+  border-left-color: var(--plain-hair);
+}
+
+// The rate beside the page's name, in the window's own letters.
+#{$plain} .dsp-title .title-rate {
+  color: var(--text-faint);
+  font-family: inherit;
+  font-weight: $weight-regular;
+  letter-spacing: 0;
+}

@@ -17,7 +17,10 @@ import {
   readDspScatter,
 } from './store';
 import { IGraphLoopFrame, startGraphLoop } from './graphLoop';
-import { amberInk, fieldInk } from './dspInks';
+import { publishStagePlot } from './lens/stagePlot';
+import { paintFieldNames, paintOpening } from './plainPictures';
+import { scaleEndInk } from './scaleInk';
+import { counterInk, fieldInk } from './dspInks';
 
 /**
  * The stereo field itself, beside the shape the dials are asking for.
@@ -198,6 +201,10 @@ const DspDimensionGraph = ({
       context.lineTo(centreX + radius, centreY);
       context.stroke();
 
+      if (scaleEndInk()) {
+        paintFieldNames(context, centreX, centreY, radius);
+      }
+
       const pairs = readDspScatter();
       if (!enabled || pairs.length < 2) {
         return;
@@ -288,7 +295,7 @@ const DspDimensionGraph = ({
           context.lineTo(xOf(index), y);
         }
       }
-      context.strokeStyle = `rgba(${amberInk()}, 0.85)`;
+      context.strokeStyle = `rgba(${counterInk()}, 0.85)`;
       context.lineWidth = 1.5;
       context.stroke();
     };
@@ -332,7 +339,7 @@ const DspDimensionGraph = ({
 
       const guarded = (value: number) =>
         value > 1 ? 1 + (value - 1) * guard : value;
-      const points: { x: number; y: number }[] = [];
+      const points: { x: number; y: number; value: number }[] = [];
       for (let column = 0; column <= COLUMNS; column += 1) {
         const hz = MIN_HZ * (MAX_HZ / MIN_HZ) ** (column / COLUMNS);
         const low = lowpassGain(hz, settings.lowHz, rate);
@@ -342,7 +349,35 @@ const DspDimensionGraph = ({
             guarded(settings.midWidth) * Math.max(0, mid - low) +
             guarded(settings.highWidth) * Math.max(0, 1 - mid)
           : 1;
-        points.push({ x: xOf(hz), y: yOf(Math.min(MAX_WIDTH, value)) });
+        points.push({
+          x: xOf(hz),
+          y: yOf(Math.min(MAX_WIDTH, value)),
+          value: Math.min(MAX_WIDTH, value),
+        });
+      }
+      publishStagePlot(canvas, {
+        left: 0,
+        right: width,
+        top: 0,
+        floor: height,
+        x: xOf,
+      });
+      if (scaleEndInk()) {
+        context.clearRect(0, 0, width, height);
+        paintOpening(context, {
+          width,
+          height,
+          points,
+          widest: MAX_WIDTH,
+          grid: GRID_HZ.map((hz) => ({
+            x: xOf(hz),
+            label: hz >= 1_000 ? `${hz / 1_000}k` : `${hz}`,
+          })),
+          corners: enabled ? [xOf(settings.lowHz), xOf(settings.highHz)] : [],
+          ink: fieldInk(),
+          isOn: enabled,
+        });
+        return;
       }
 
       // Filled against unity, so the eye reads "wider here, narrower there"
@@ -445,6 +480,7 @@ const DspDimensionGraph = ({
     };
 
     const loop = startGraphLoop(paint, {
+      canvas: () => fieldRef.current,
       /**
        * The strip empties when the engine lets go.
        *

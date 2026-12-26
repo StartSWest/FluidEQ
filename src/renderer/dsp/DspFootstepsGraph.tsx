@@ -9,8 +9,9 @@ import LiveFigure from '../components/LiveFigure';
 import { useTranslation } from '../utils/I18nContext';
 import writeLiveText from '../utils/liveText';
 import { readTextInk } from '../utils/theme';
+import { windowInkScope } from '../utils/windowInkScope';
 import { isLightWindow } from '../utils/windowSide';
-import { amberInk, appliedInk, outputInk } from './dspInks';
+import { asideInk, appliedInk, outputInk } from './dspInks';
 import { readDspFootstepsReport } from './footstepsTelemetry';
 import { drawFootsteps, IFootstepsInks } from './footstepsPlot';
 import { IGraphLoopFrame, startGraphLoop } from './graphLoop';
@@ -23,7 +24,7 @@ import useCanvasSize from './useCanvasSize';
  * and nothing else does. The steps band is drawn as it arrives, every lift
  * stands out of it in violet, the background the stage learnt is a dashed
  * line under it, and the rumble Calm took off a blast hangs from the top of
- * the blast in amber. A gunshot passes as a grey peak with nothing on it.
+ * the blast in the aside ink. A gunshot passes as a grey peak with nothing on it.
  *
  * Read inside the frame loop from a plain module value, as every DSP graph
  * is: the report arrives about twenty-three times a second and is only ever
@@ -48,12 +49,11 @@ const PAD_T = 64;
 const PAD_B = 20;
 const PAD_X = 12;
 
-// The calm in the amber, and the steps band in a fixed pale grey, on a dark
-// window. On a white one both were lights on white - the band at 1.3:1 all
-// but gone, the calm at 1.8:1 - so there the calm is the caution ink
-// (`amberInk`, as every DSP graph's amber) and the band a cool grey of the
-// same family that stands about 4:1 off the white (2026-11-24, the white
-// theme). The legend's keys follow (`_dspFootsteps.scss`).
+// The calm in the aside ink (`asideInk`), which reads on either window, and
+// the steps band in a fixed pale grey, on a dark window. On a white one the
+// band was a light on white, at 1.3:1 all but gone, so there it is a cool
+// grey of the same family that stands about 4:1 off the white (2026-11-24,
+// the white theme). The legend's keys follow (`_dspFootsteps.scss`).
 const CUE_INK = '206, 218, 228';
 const CUE_INK_ON_WHITE = '112, 124, 134';
 
@@ -193,12 +193,12 @@ const DspFootstepsGraph = ({ enabled, isolate }: IDspFootstepsGraphProps) => {
       // the De-esser draws what it leaves,
       // so the lift is the one coloured thing on the strip whatever colours
       // a scene gives the page.
-      const onWhite = isLightWindow();
+      const onWhite = windowInkScope()?.isLight ?? isLightWindow();
       const inks: IFootstepsInks = {
         level: outputInk(),
         cue: onWhite ? CUE_INK_ON_WHITE : CUE_INK,
         lifted: appliedInk(),
-        calmed: amberInk(),
+        calmed: asideInk(),
         text: readTextInk(),
       };
       drawFootsteps(
@@ -228,6 +228,7 @@ const DspFootstepsGraph = ({ enabled, isolate }: IDspFootstepsGraphProps) => {
     };
 
     const loop = startGraphLoop(paint, {
+      canvas: () => canvasRef.current,
       // The strip empties when the engine lets go, as every time strip in
       // the rack does: resumed later, the join would be drawn as eight
       // unbroken seconds.
@@ -251,7 +252,7 @@ const DspFootstepsGraph = ({ enabled, isolate }: IDspFootstepsGraphProps) => {
       },
     });
     redraw.current = loop.schedule;
-    paintNow.current = () => paint({ schedule: loop.schedule });
+    paintNow.current = loop.paint;
     return () => {
       redraw.current = undefined;
       paintNow.current = undefined;

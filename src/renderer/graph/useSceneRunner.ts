@@ -5,7 +5,6 @@ import {
   useRef,
   type RefObject,
 } from 'react';
-import { MAX_GAIN, MIN_GAIN } from 'common/constants';
 import type { IScenePack } from 'common/scenePacks';
 import {
   SCENE_SUPERSAMPLE,
@@ -16,13 +15,6 @@ import {
 } from 'common/scenePerformance';
 import { SCENE_TIME_WRAP_S } from 'common/sceneUniformContract';
 import { getEaseFactor } from 'common/smoothing';
-import {
-  advanceEnergy,
-  createEnergyState,
-  holdEnergy,
-  turnRun,
-  type ISpectrumEnergy,
-} from 'common/spectrumEnergy';
 import textDigest from 'common/textDigest';
 import { isOnBattery } from 'renderer/utils/batteryPower';
 import observeShown from 'renderer/utils/observeShown';
@@ -33,19 +25,20 @@ import { useSceneMotionSpeed } from './sceneMotionSpeed';
 import { useSceneAudio } from '../audio/SceneAudioContext';
 import { createFrameCadence, judgedIntervalMs } from './frameCadence';
 import { NO_POINTS, NO_WAVEFORM } from './liveSpectrumFrames';
+import type { ISceneFrostPane } from './sceneFrost';
 import type { ISceneFrame } from './sceneGl';
 import { SCENE_SLOW_PACE_MS } from './sceneHealth';
 import type { ICostLadder, TKeepsUp, TLadderFrame } from './sceneLadder';
 import {
   createRestWatch,
-  isSilentWaveform,
   SCENE_REST_PACE_MS,
   type IRestWatch,
 } from './sceneRest';
-import { musicFrameOf } from './sceneMusicFrame';
+import { createStandWatch, readsNoClock } from './sceneStands';
+import { createSceneHearing } from './sceneHearing';
 import { sceneRulesFor } from './sceneRules';
 import { createDaylightFollower, pageDaylight } from './sceneDaylight';
-import { createSceneTuner } from './sceneTuner';
+import { createSceneTuner, responseOf } from './sceneTuner';
 import { sceneProgramKey } from './sceneLinkTurns';
 import sameSceneProgramInputs from './sceneProgramInputs';
 import { logSceneFailure } from '../utils/sceneFailureLog';
@@ -55,27 +48,26 @@ import type {
   ISceneRunnerOptions,
 } from './sceneRunnerTypes';
 import type { TSceneBuildResult } from './sceneWorkerMessages';
-import { createStereoFollower } from './stereoImage';
 import { noteGraphFrame } from './graphLabelInk';
 import {
   createSceneWorkerClient,
   warmSceneProgram,
   type ISceneWorkerClient,
 } from './sceneWorkerClient';
-import {
-  createSpectrumTexels,
-  createWaveformTexels,
-  fillSpectrumTexels,
-  fillWaveformTexels,
-  parseAccent,
-} from './sceneUniforms';
+import { parseAccent } from './sceneUniforms';
 import { blurredScale, drawnScale } from './sceneBlurScale';
-import { createSceneSlope } from './sceneSlope';
-import createLiveSpectrumFull from './sceneSpectrumFullLive';
+import { sceneSizeAhead } from './sceneView';
+import { isCrossing, stagePart, type IStagedPart } from '../crossing/liveParts';
 import { getGraphAnalyserSlope } from '../utils/graphScaleSettings';
 
 export type { ISceneRunnerOptions, ISceneSource } from './sceneRunnerTypes';
 export type { ISceneTuning } from './sceneTuner';
+
+/** No glass over the picture. */
+const NO_FROST: readonly ISceneFrostPane[] = [];
+/** What a paused window hears. */
+const SILENCE = { points: NO_POINTS, waveform: NO_WAVEFORM };
+const hearSilence = () => SILENCE;
 
 /**
  * The least time to leave between frames, for every surface a scene is drawn
@@ -118,6 +110,13 @@ const paceMsOf = (
  * worth evicting.
  */
 const provenScales = new Map<string, number>();
+
+/**
+ * The size each program's frames were judged to stay at (`judged` in
+ * `sceneLadderContract.ts`), by the same key: what the scene is told it is
+ * drawn at the next time it is opened, from its first frame.
+ */
+const judgedScales = new Map<string, number>();
 
 /** `provenScales`'s key: the runner, and what makes two builds one program. */
 const ladderProgramOf = (identity: string, pack: IScenePack): string =>
@@ -175,6 +174,7 @@ export default function useSceneRunner({
   picture = 'scene',
   blurPx,
   asleep,
+  standsInSilence = false,
   held,
   captureFrames = false,
   captureSize,
@@ -187,9 +187,10 @@ export default function useSceneRunner({
   onShown,
   interaction,
   probe,
+  frost,
   adopt,
 }: ISceneRunnerOptions): RefObject<HTMLDivElement | null> {
-  const { points, waveform, isPaused, readFrame } = useSceneAudio();
+  const { frames, isPaused, readFrame } = useSceneAudio();
   // The listener's frame rate and quality, from this window's store unless
   // the page was handed main's copy (the desktop).
   const storedPerformance = useScenePerformance();
@@ -228,20 +229,8 @@ export default function useSceneRunner({
   const generationRef = useRef(0);
   const buildingRef = useRef(false);
 
-  // The music measured here, for music that arrives as points alone (sent
-  // from another computer, relayed to a desktop background); the window's
-  // own is read once for every drawing (`liveSound.ts`).
-  const energyRef = useRef(createEnergyState());
-  /** The last reading, held while nothing is measured. */
-  const lastEnergyRef = useRef<ISpectrumEnergy | undefined>(undefined);
-  /** The flywheel's angle, turned in the scene's own time. */
-  const runRef = useRef(0);
-  const spectrumRef = useRef(createSpectrumTexels());
-  /** The graph's slope on what the scene hears (`sceneSlope.ts`). */
-  const slopeRef = useRef(createSceneSlope());
-  /** Contract 11: the whole spectrum, from the graphs' own measurement. */
-  const fullRef = useRef(createLiveSpectrumFull());
-  const waveformRef = useRef(createWaveformTexels());
+  /** What the scene hears of the music, frame by frame (`sceneHearing.ts`). */
+  const hearingRef = useRef(createSceneHearing());
   const ladderRef = useRef<ICostLadder>(
     sceneRulesFor(source.madeBy).createLadder(
       1,
@@ -257,6 +246,10 @@ export default function useSceneRunner({
   const ladderKeepsUpRef = useRef<TKeepsUp>(planRef.current.keepsUp);
   /** Whether nothing has played for a while (`sceneRest.ts`). */
   const restRef = useRef<IRestWatch>(createRestWatch());
+  /** Whether its picture has anything left to change by (`sceneStands.ts`). */
+  const standRef = useRef(createStandWatch());
+  const standsRef = useRef(standsInSilence);
+  standsRef.current = standsInSilence;
   /** The size the last frames were drawn at, and for how many in a row. */
   const heldScaleRef = useRef<number | undefined>(undefined);
   const heldFramesRef = useRef(0);
@@ -319,6 +312,8 @@ export default function useSceneRunner({
   loadedRef.current = onLoaded;
   const probeRef = useRef(probe);
   probeRef.current = probe;
+  const frostRef = useRef(frost);
+  frostRef.current = frost;
   const waitingCallbackRef = useRef(onWaiting);
   waitingCallbackRef.current = onWaiting;
   const waitingRef = useRef<boolean | undefined>(undefined);
@@ -342,16 +337,13 @@ export default function useSceneRunner({
    * window, for a scene that had been running whole seconds before.
    */
   const ladderProgramRef = useRef<string | undefined>(undefined);
-  const pointsRef = useRef(points);
-  pointsRef.current = isPaused ? NO_POINTS : points;
-  const waveformSamplesRef = useRef(waveform);
-  waveformSamplesRef.current = isPaused ? NO_WAVEFORM : waveform;
+  /** The music as last published, for a frame `readFrame` has none for. */
+  const publishedRef = useRef(frames.read);
+  publishedRef.current = isPaused ? hearSilence : frames.read;
   const readFrameRef = useRef(readFrame);
   readFrameRef.current = readFrame;
   const interactionRef = useRef(interaction);
   interactionRef.current = interaction;
-  /** Where the music stands between the speakers, eased (`uStereo`). */
-  const stereoRef = useRef(createStereoFollower());
   const sizeRef = useRef({ width, height, captureSize });
   sizeRef.current = { width, height, captureSize };
   const spectrumRectRef = useRef(spectrumRect);
@@ -364,8 +356,6 @@ export default function useSceneRunner({
   // the setting can change while a scene is playing.
   const motionRef = useRef(1);
   motionRef.current = useSceneMotionSpeed();
-
-  const playing = !isPaused && points.length > 0;
 
   const setWaiting = useCallback((waiting: boolean) => {
     if (waitingRef.current !== waiting) {
@@ -381,12 +371,56 @@ export default function useSceneRunner({
     }
   }, []);
 
+  /**
+   * The one drawn with as a part of the window that goes on moving through a
+   * change of theme (`crossing/liveParts.ts`), where the next may be taken
+   * ready-built.
+   */
+  const stagedRef = useRef<
+    { renderer: ISceneWorkerClient; part: IStagedPart } | undefined
+  >(undefined);
+  const stage = useCallback((renderer: ISceneWorkerClient) => {
+    if (stagedRef.current?.renderer === renderer) {
+      return;
+    }
+    const part = stagePart({
+      host: () => hostRef.current,
+      hear: (port) =>
+        renderer.hear(port, {
+          slope: getGraphAnalyserSlope(),
+          response: responseOf(
+            packRef.current?.response,
+            tuningRef.current?.response,
+          ),
+          motion: motionRef.current,
+        }),
+      deafen: renderer.deafen,
+    });
+    stagedRef.current = { renderer, part };
+  }, []);
+  /** Over where it stood while the window crosses; let go otherwise. */
+  const retire = useCallback(
+    (renderer: ISceneWorkerClient, letGo: () => void) => {
+      const staged = stagedRef.current;
+      if (staged?.renderer !== renderer) {
+        letGo();
+        return;
+      }
+      stagedRef.current = undefined;
+      staged.part.retire(renderer.moveTo, letGo);
+    },
+    [],
+  );
+
   // The worker goes with whatever it was building beside the picture.
   const dropProgram = useCallback(() => {
-    rendererRef.current?.dispose();
+    const renderer = rendererRef.current;
     rendererRef.current = undefined;
+    if (renderer) {
+      retire(renderer, renderer.dispose);
+    }
     setUpdating(false);
-  }, [setUpdating]);
+  }, [retire, setUpdating]);
 
   const onFrame = useCallback(
     (elapsedMs: number): boolean => {
@@ -432,13 +466,10 @@ export default function useSceneRunner({
       const intervalMs = cadenceRef.current.intervalMs();
       // The music as it is at this frame, not at the pump's last tick, which
       // was 16 ms stale at the median. Paused, sent from another PC or not
-      // capturing, it answers nothing and the React frame stands.
+      // capturing, it answers nothing and the frame last published stands.
       const fresh = readFrameRef.current();
-      const currentPoints = fresh ? fresh.points : pointsRef.current;
-      const currentWaveform = fresh
-        ? fresh.waveform
-        : waveformSamplesRef.current;
-      const isPlaying = currentPoints.length > 0;
+      const { points: currentPoints, waveform: currentWaveform } =
+        fresh ?? publishedRef.current();
       // The viewer's hand, read on the real clock: a drag glides and a tap
       // ages at the speed the hand moved, not at a reduced-motion quarter.
       const scenePack = packRef.current;
@@ -490,7 +521,10 @@ export default function useSceneRunner({
             ? undefined
             : provenScales.get(ladderProgramRef.current);
         if (proved !== undefined) {
-          ladderRef.current.resume(proved);
+          ladderRef.current.resume(
+            proved,
+            judgedScales.get(ladderProgramRef.current ?? ''),
+          );
         }
       } else if (
         floor !== ladderFloorRef.current ||
@@ -517,6 +551,10 @@ export default function useSceneRunner({
         : blurredScale(blurPxRef.current, ratio * pixelCap);
       const isBlurred = blurCap < 1;
       scale = drawnScale(scale, blurCap);
+      const sizeAhead =
+        isBlurred || sizeRef.current.captureSize
+          ? 1
+          : sceneSizeAhead(scale, ladderRef.current.settles());
       const drawn = {
         width: Math.max(1, Math.round(output.width * scale)),
         height: Math.max(1, Math.round(output.height * scale)),
@@ -540,68 +578,15 @@ export default function useSceneRunner({
           ? realDeltaMs
           : now - heardAtRef.current;
       heardAtRef.current = now;
-      // The music as this window hears it, read once for every drawing in it;
-      // music sent from elsewhere, as points, measured here - in the music's
-      // own time, never slowed time, and across any stretch nothing was
-      // drawn; and with nothing measured at all (paused) the last reading
-      // held, as a paused song holds its picture.
-      let energy: ISpectrumEnergy;
-      if (fresh?.sound) {
-        energy = fresh.sound.music();
-      } else if (isPlaying) {
-        energy = advanceEnergy(
-          energyRef.current,
-          currentPoints,
-          MAX_GAIN,
-          heardGapMs,
-          true,
-        );
-      } else {
-        energy = holdEnergy(
-          lastEnergyRef.current ??
-            advanceEnergy(
-              energyRef.current,
-              currentPoints,
-              MAX_GAIN,
-              heardGapMs,
-              false,
-            ),
-        );
-      }
-      lastEnergyRef.current = energy;
-      // The wheel turns in the scene's own time, which reduced motion slows.
-      runRef.current = turnRun(runRef.current, energy.runSpeed, deltaMs);
-      const stereo = stereoRef.current(
-        isPlaying ? fresh?.stereo : undefined,
+      const music = hearingRef.current.hear({
+        fresh,
+        points: currentPoints,
+        waveform: currentWaveform,
+        slope: getGraphAnalyserSlope(),
         realDeltaMs,
-      );
-      // The spectrum alone is tipped: the energy above, which the bands and
-      // the beat come from, is the music's and not the graph's view of it.
-      fillSpectrumTexels(
-        slopeRef.current.apply(
-          currentPoints,
-          getGraphAnalyserSlope(),
-          MIN_GAIN,
-          MAX_GAIN,
-          realDeltaMs,
-        ),
-        spectrumRef.current,
-        MIN_GAIN,
-        MAX_GAIN,
-      );
-      fillWaveformTexels(currentWaveform, waveformRef.current);
-      // Measured here, across the graph's whole width; music sent as points
-      // alone carries only 20 Hz-20 kHz, which the scene's program lays on the
-      // full axis itself (`sceneSpectrumFullFrame.ts`).
-      const spectrumFull =
-        fresh?.sampleRate === undefined || fresh.graphPoints === undefined
-          ? undefined
-          : fullRef.current.read(
-              fresh.graphPoints,
-              fresh.sampleRate,
-              getGraphAnalyserSlope(),
-              realDeltaMs,
-            );
+        heardGapMs,
+        deltaMs,
+      });
 
       // The page's own clock, for what the page derives from a frame — the
       // Studio's signals, a taste's ten seconds, a recorded moment. The clock
@@ -621,17 +606,13 @@ export default function useSceneRunner({
         timeSeconds: clockRef.current,
         musicSeconds: musicClockRef.current,
         deltaMs,
-        ...musicFrameOf(energy, runRef.current),
+        ...music,
         accent: accentRef.current,
         fade: fadeRef.current,
-        playing: isPlaying && !isSilentWaveform(currentWaveform),
-        spectrum: spectrumRef.current,
-        ...(spectrumFull ? { spectrumFull } : {}),
         spectrumRect: spectrumRectRef.current,
         ...(viewRef.current ? { view: viewRef.current } : {}),
-        waveform: waveformRef.current,
+        ...(sizeAhead !== 1 ? { sizeAhead } : {}),
         params: paramsRef.current,
-        stereo,
         ...(handed
           ? {
               pointer: handed.pointer,
@@ -662,6 +643,34 @@ export default function useSceneRunner({
       // The pace this loop is keeping, so the worker can tell a page that
       // has fallen behind from one drawing every other frame on purpose.
       const paceMs = paceMsOf(performanceRef.current, ladder, restRef.current);
+      // At rest, a scene that reads no clock is left standing where its place
+      // allows it: the picture on the canvas is the one this frame would draw
+      // again. The loop goes on looking, and the first frame that differs in
+      // anything is drawn.
+      if (
+        !standsRef.current ||
+        !restRef.current.resting() ||
+        !readsNoClock(packRef.current)
+      ) {
+        standRef.current.reset();
+      } else {
+        const stand = standRef.current.frame(
+          frame,
+          [
+            drawnGeneration,
+            ...[drawn, output].flatMap((size) => [size.width, size.height]),
+            finish.fsr,
+            finish.fxaa,
+            clipRef.current,
+          ].join(' '),
+        );
+        if (stand === 'stopped') {
+          renderer.idle();
+        }
+        if (stand !== 'drawn') {
+          return true;
+        }
+      }
       renderer.draw(
         frame,
         drawn,
@@ -733,6 +742,12 @@ export default function useSceneRunner({
               key,
               Math.max(provenScales.get(key) ?? 0, ladderScale),
             );
+            const judged = ladderRef.current.judged();
+            if (judged === undefined) {
+              judgedScales.delete(key);
+            } else {
+              judgedScales.set(key, judged);
+            }
           }
           // Its first frame with anything in it: a fade still at zero is black.
           if (drawnGeneration === generationRef.current && frame.fade > 0) {
@@ -768,10 +783,16 @@ export default function useSceneRunner({
     () => paceMsOf(performanceRef.current, ladderRef.current, restRef.current),
     [],
   );
-  const kick = useSmoothFrames(onFrame, {
+  const start = useSmoothFrames(onFrame, {
     isEnabled: true,
     minFrameMs: scenePace,
   });
+  // Kicked for a reason, the next frame is drawn even where the picture
+  // stands: a canvas held off the screen comes back on a frame drawn for it.
+  const kick = useCallback(() => {
+    standRef.current.reset();
+    start();
+  }, [start]);
 
   /**
    * The pack a scene put away while nobody could see it, to build again when
@@ -962,7 +983,10 @@ export default function useSceneRunner({
         ? undefined
         : provenScales.get(ladderProgramRef.current);
     if (proved !== undefined) {
-      ladderRef.current.resume(proved);
+      ladderRef.current.resume(
+        proved,
+        judgedScales.get(ladderProgramRef.current ?? ''),
+      );
     }
     kick();
     const lostBuild = lostBuildRef.current;
@@ -1005,6 +1029,9 @@ export default function useSceneRunner({
     renderer.holdPicture(heldRef.current);
     if (probeRef.current) {
       renderer.probe(probeRef.current.rects, probeRef.current.heard);
+    }
+    if (frostRef.current) {
+      renderer.frost(frostRef.current);
     }
   }, []);
 
@@ -1216,7 +1243,7 @@ export default function useSceneRunner({
           ladderProgramRef.current = program;
           const proved = provenScales.get(program);
           if (proved !== undefined) {
-            ladderRef.current.resume(proved);
+            ladderRef.current.resume(proved, judgedScales.get(program));
           }
         }
         if (result.world) {
@@ -1241,10 +1268,27 @@ export default function useSceneRunner({
           sourceRef.current.built?.();
         }
         loadedRef.current?.(pack);
+        if (adoptRef.current) {
+          stage(renderer);
+        }
         kick();
+        // The page draws no frame while a theme goes on: this one is drawn
+        // from now, to be there when the window is seen.
+        if (isCrossing()) {
+          onFrame(0);
+        }
       }
     },
-    [kick, startRenderer, dropProgram, setWaiting, setUpdating, logFailure],
+    [
+      kick,
+      onFrame,
+      stage,
+      startRenderer,
+      dropProgram,
+      setWaiting,
+      setUpdating,
+      logFailure,
+    ],
   );
   buildRef.current = build;
 
@@ -1263,7 +1307,7 @@ export default function useSceneRunner({
         ? adoptRef.current?.(identity, version)
         : undefined;
     if (prepared && host) {
-      prepared.client.rehost(host);
+      prepared.client.rehost(host, isCrossing());
       prepared.bind(handlersFor(() => prepared.client));
       installRenderer(prepared.client);
       adoptedRef.current = {
@@ -1276,7 +1320,7 @@ export default function useSceneRunner({
       // picture has faded in over it: a crossfade, never the loading ring
       // or a frame of nothing between them.
       const outgoing = outgoingRef.current;
-      crossingRef.current = outgoing !== undefined;
+      crossingRef.current = outgoing !== undefined || isCrossing();
       if (outgoing) {
         prepared.client
           .whenShown()
@@ -1309,10 +1353,15 @@ export default function useSceneRunner({
         waitingRef.current === false
       ) {
         letOutgoingGo();
-        renderer.idle();
-        outgoingRef.current = renderer;
         rendererRef.current = undefined;
         setUpdating(false);
+        if (isCrossing()) {
+          // Gone on with over its place, until the next window has passed.
+          retire(renderer, renderer.dispose);
+        } else {
+          retire(renderer, renderer.idle);
+          outgoingRef.current = renderer;
+        }
       } else {
         dropProgram();
       }
@@ -1328,6 +1377,7 @@ export default function useSceneRunner({
     installRenderer,
     letOutgoingGo,
     handlersFor,
+    retire,
     setUpdating,
   ]);
   // Unmounted mid-crossfade: the picture kept for it goes too. After the
@@ -1344,14 +1394,14 @@ export default function useSceneRunner({
     fadeRef.current = crossingRef.current ? 1 : arrivalFadeRef.current;
     clockRef.current = 0;
     musicClockRef.current = 0;
-    energyRef.current = {
-      ...createEnergyState(),
-      rhythm: energyRef.current.rhythm,
-    };
-    runRef.current = 0;
+    // Between two themes the music does not stop: the next look comes in at
+    // the heights the last one stood at, and not from the floor.
+    if (!isCrossing()) {
+      hearingRef.current.restart();
+      tunerRef.current.reset();
+    }
     // And from its author's view, whatever the last one was turned to.
     interactionRef.current?.home();
-    tunerRef.current.reset();
     cadenceRef.current.reset();
     restRef.current.reset();
     accentRef.current = parseAccent(
@@ -1408,15 +1458,20 @@ export default function useSceneRunner({
 
   // Audio can wake a ready scene, but cannot restart hidden rendering.
   useEffect(() => {
-    if (
-      playing &&
-      visibleRef.current &&
-      !asleepRef.current &&
-      !document.hidden
-    ) {
-      kick();
-    }
-  }, [playing, kick, points]);
+    const wake = () => {
+      if (
+        !isPaused &&
+        frames.read().points.length > 0 &&
+        visibleRef.current &&
+        !asleepRef.current &&
+        !document.hidden
+      ) {
+        start();
+      }
+    };
+    wake();
+    return frames.subscribe(wake);
+  }, [frames, isPaused, start]);
 
   // Woken: the loop stopped itself on the frame that found the scene asleep,
   // and nothing else will start it again.
@@ -1441,8 +1496,18 @@ export default function useSceneRunner({
   // The places read on the renderer there is; a renderer started later is
   // told by `startRenderer`.
   useEffect(() => {
+    // Read off drawn frames, so there has to be one.
+    standRef.current.reset();
     rendererRef.current?.probe(probe?.rects ?? [], probe?.heard);
   }, [probe]);
+
+  // And the glass over it: before the paint that moves a pane, so the frame
+  // drawn for it is the next one.
+  useLayoutEffect(() => {
+    standRef.current.reset();
+    rendererRef.current?.frost(frost ?? NO_FROST);
+    kick();
+  }, [frost, kick]);
 
   // Redraw the backing buffer when the panel's geometry changes.
   useEffect(() => {

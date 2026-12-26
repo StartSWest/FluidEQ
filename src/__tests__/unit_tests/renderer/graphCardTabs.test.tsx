@@ -100,6 +100,9 @@ const renderOnDspPage = async () => {
   return { card, row: () => within(card()).getByRole('tablist') };
 };
 
+// The first case loads the whole window, over five seconds with the PC busy.
+jest.setTimeout(30_000);
+
 const pressTab = async (name: RegExp) => {
   await act(async () => {
     fireEvent.click(screen.getByRole('tab', { name }));

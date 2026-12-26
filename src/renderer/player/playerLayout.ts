@@ -51,7 +51,7 @@ const TIME_LEFT_KEY = 'fluideq.player.timeLeft';
  * A little over the strip itself, so a window dragged down to the strip by
  * hand folds too, and not only one folded by the menu.
  */
-export const FOLD_THRESHOLD = PLAYER_FOLD_HEIGHT + 24;
+const FOLD_THRESHOLD = PLAYER_FOLD_HEIGHT + 24;
 
 const readJson = <T>(key: string): T | undefined => {
   try {

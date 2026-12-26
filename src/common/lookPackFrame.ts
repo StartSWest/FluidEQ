@@ -6,6 +6,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import type { TSurfaceBlend, TSurfaceLayer } from './lookPack';
 import { parseLookColour, type TLookColour } from './lookPackColour';
+import { refuseSilently, type TLookRefuse } from './lookPackRefuse';
+import {
+  parseCornerShape,
+  parseDrawnFrame,
+  type IDrawnFrame,
+  type TCornerShape,
+} from './lookPackRim';
 
 /**
  * WHAT A WINDOW THEME MAKES OF THE WINDOW'S FRAME (Ivan, 2026-12-15: "I want
@@ -81,7 +88,7 @@ export type TSideFace = (typeof SIDE_FACES)[number];
  */
 export const FRAME_GAP_MAX = 12;
 /** A pane's corners, px: square to round. */
-export const FRAME_RADIUS_MAX = 16;
+export const FRAME_RADIUS_MAX = 24;
 
 /**
  * How much of a rail's ground shows over the window's colour when the theme
@@ -195,8 +202,13 @@ export interface IThemeFrame {
     lit?: TLitFace;
   };
   name?: { relief?: TNameRelief; depth?: number; angle?: number };
-  rim?: { style?: TRimStyle; fitting?: IRimFitting };
-  layout?: { gap?: number; radius?: number; sides?: TSideFace };
+  rim?: { style?: TRimStyle; fitting?: IRimFitting; frame?: IDrawnFrame };
+  layout?: {
+    gap?: number;
+    radius?: number;
+    corner?: Exclude<TCornerShape, 'round'>;
+    sides?: TSideFace;
+  };
   dark?: IFrameSkin;
   light?: IFrameSkin;
 }
@@ -395,6 +407,7 @@ export const parseThemeFrame = (
   value: unknown,
   pictures: Record<string, string>,
   parseLayer: TFrameLayerReader,
+  refuse: TLookRefuse = refuseSilently,
 ): IThemeFrame | undefined => {
   if (!isRecord(value)) {
     return undefined;
@@ -432,12 +445,14 @@ export const parseThemeFrame = (
       ? kept({
           style: choiceOf(RIM_STYLES, rim.style),
           fitting: parseFitting(rim.fitting, pictures),
+          frame: parseDrawnFrame(rim.frame, pictures, refuse),
         })
       : undefined,
     layout: isRecord(layout)
       ? kept({
           gap: numberIn(layout.gap, 0, FRAME_GAP_MAX),
           radius: numberIn(layout.radius, 0, FRAME_RADIUS_MAX),
+          corner: parseCornerShape(layout.corner, refuse),
           sides: choiceOf(SIDE_FACES, layout.sides),
         })
       : undefined,

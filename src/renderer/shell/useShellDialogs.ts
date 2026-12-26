@@ -17,15 +17,18 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { isAccountConfigured } from 'common/accountConfig';
-import { PRODUCT_VERSION } from 'common/branding';
-import { shouldShowFeatureTour, type TTourPart } from 'common/featureTour';
+import type { TTourPart } from 'common/featureTour';
 import { SUPPORT_CONTRIBUTED_KEY } from 'common/support';
 import {
   subscribeAccountPanelRequests,
   type TAccountPanelPage,
 } from '../account/accountPanel';
+import {
+  FeatureTourPage,
+  opensOnFeatureTour,
+} from '../components/featureTour/featureTourPage';
 import { onFeatureTourRequest } from '../components/featureTour/featureTourRequests';
 import { subscribePlusTabRequests } from '../plus/plusTabRequest';
 import { subscribeWearPageRequests } from '../store/wornArrival';
@@ -34,13 +37,8 @@ import {
   plusSheetOpen,
   subscribePlusReturns,
 } from '../plus/plusSubscriptionStore';
+import { showOnceLoaded } from '../utils/lazyPage';
 import type { TWorkspaceTab } from '../workspaceTabs';
-
-/**
- * The version on which "don't show this again" was ticked in the feature
- * tour. Absent when it was never ticked, or was unticked on the last close.
- */
-export const FEATURE_TOUR_DISMISSED_KEY = 'fluideq.featureTourDismissed';
 
 /**
  * Which of the shell's dialogs are open: the ones the menus open, the tour
@@ -125,27 +123,19 @@ const useShellDialogs = (
   // to open itself after an update and no longer does, because two panels on
   // top of each other on first run read as a malfunction. The changelog is
   // one click away inside the tour, and in the menu.
-  const [showFeatureTour, setShowFeatureTour] = useState(() =>
-    shouldShowFeatureTour(
-      PRODUCT_VERSION,
-      localStorage.getItem(FEATURE_TOUR_DISMISSED_KEY),
-    ),
-  );
+  const [showFeatureTour, setShowFeatureTour] = useState(opensOnFeatureTour);
   // Which What's New is open: the sound's at launch and from the menu, the
   // visualizers' only when the Visualizers tab asks for it.
   const [featureTourPart, setFeatureTourPart] = useState<TTourPart>('sound');
-  const openFeatureTour = (part: TTourPart) => {
-    setFeatureTourPart(part);
-    setShowFeatureTour(true);
-  };
-  useEffect(
-    () =>
-      onFeatureTourRequest((part) => {
+  const openFeatureTour = useCallback(
+    (part: TTourPart) =>
+      showOnceLoaded(FeatureTourPage, "What's New", () => {
         setFeatureTourPart(part);
         setShowFeatureTour(true);
       }),
     [],
   );
+  useEffect(() => onFeatureTourRequest(openFeatureTour), [openFeatureTour]);
   // Null when closed, otherwise how much of the changelog to show: `all`
   // from the menu and the tour's link, both requests to read the history.
   const [whatsNewScope, setWhatsNewScope] = useState<'latest' | 'all' | null>(

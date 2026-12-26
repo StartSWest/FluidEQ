@@ -41,6 +41,18 @@ void feq_fft_in_place(double* real,
                       uint32_t size,
                       int inverse);
 
+/**
+ * Has the twiddles of transforms up to `size` points ready, so that
+ * `feq_fft_in_place` reads them instead of working them out on each call.
+ *
+ * It changes how long a transform takes and not one bit of what it returns,
+ * so a caller that never asks is slower and nothing else. Whoever creates
+ * something that transforms on the audio thread asks here, once, where it
+ * allocates: this takes a lock, and `feq_fft_in_place` never does. The
+ * convolver, the denoiser, `FeqDft` and the meters already ask for theirs.
+ */
+void feq_fft_prepare(uint32_t size);
+
 typedef struct FeqDft FeqDft;
 
 /**

@@ -460,8 +460,7 @@ button.band-frequency-caption {
 }
 
 // The fader cap (Ivan, 2026-09-26: "rec and circles for the sliders"),
-// chosen in the titlebar menu's Controls (`ControlsPicker`): a slate cap as
-// wide as the column allows, a line across it in the band's colour between
+// the app's own on the EQ page (`sliderHandle.ts`): a slate cap as wide as the column allows, a line across it in the band's colour between
 // two grip lines, lit from above. Written in the input's own terms, which are a
 // quarter turn from the screen's — see the note at the head of
 // `RangeInput.scss`: its width is the cap's height on screen, and a line

@@ -13,6 +13,7 @@ import {
   useGraphAutoCycle,
   useHoldGraphAutoCycle,
 } from 'renderer/utils/graphAutoCycle';
+import installFakeWaits, { type IFakeWaits } from '../../utils/fakeWaits';
 
 jest.mock('renderer/utils/graphStyle', () => ({
   ...jest.requireActual('renderer/utils/graphStyle'),
@@ -20,36 +21,20 @@ jest.mock('renderer/utils/graphStyle', () => ({
 }));
 
 describe('automatic visualizer switching', () => {
-  let now = 0;
-  let nextId = 0;
-  const frames = new Map<number, FrameRequestCallback>();
-  const paintAt = (time: number) => {
-    now = time;
-    const callbacks = [...frames.values()];
-    frames.clear();
-    act(() => callbacks.forEach((callback) => callback(time)));
-  };
+  let waits: IFakeWaits;
+  const paintAt = (time: number) => act(() => waits.endBy(time));
 
   beforeEach(() => {
-    now = 0;
-    frames.clear();
+    waits = installFakeWaits();
     jest.clearAllMocks();
     localStorage.clear();
-    jest.spyOn(performance, 'now').mockImplementation(() => now);
     jest.spyOn(document, 'hidden', 'get').mockReturnValue(false);
-    jest
-      .spyOn(window, 'requestAnimationFrame')
-      .mockImplementation((callback) => {
-        nextId += 1;
-        frames.set(nextId, callback);
-        return nextId;
-      });
-    jest
-      .spyOn(window, 'cancelAnimationFrame')
-      .mockImplementation((id) => frames.delete(id));
   });
 
-  afterEach(() => jest.restoreAllMocks());
+  afterEach(() => {
+    jest.restoreAllMocks();
+    waits.restore();
+  });
 
   it('switches once per interval and gives a manual selection a fresh interval', () => {
     const hook = renderHook(({ id }) => useGraphAutoCycle(10, false, id), {
@@ -67,10 +52,23 @@ describe('automatic visualizer switching', () => {
     paintAt(25000);
     expect(cycleGraphLookUnattended).toHaveBeenCalledTimes(2);
     hook.unmount();
-    expect(frames.size).toBe(0);
+    expect(waits.size).toBe(0);
   });
 
-  it('suspends for editing and Off, without leaving a running frame loop', () => {
+  // It counted by asking for every frame of the display, all day, in a window
+  // with nothing playing.
+  it('asks for no frame while it waits, and one step is followed by the next', () => {
+    const asked = jest.spyOn(window, 'requestAnimationFrame');
+    renderHook(() => useGraphAutoCycle(10, false, 'bars-signal'));
+    paintAt(10000);
+    // Nothing else to go to: the look is the same one, and is stepped again.
+    paintAt(20000);
+    expect(cycleGraphLookUnattended).toHaveBeenCalledTimes(2);
+    expect(waits.size).toBe(1);
+    expect(asked).not.toHaveBeenCalled();
+  });
+
+  it('suspends for editing and Off, without leaving anything waiting', () => {
     const hook = renderHook(
       ({ seconds, editing }) =>
         useGraphAutoCycle(seconds, editing, 'bars-signal'),
@@ -78,7 +76,7 @@ describe('automatic visualizer switching', () => {
     );
     paintAt(9000);
     hook.rerender({ seconds: 10, editing: true });
-    expect(frames.size).toBe(0);
+    expect(waits.size).toBe(0);
     paintAt(40000);
     hook.rerender({ seconds: 10, editing: false });
     paintAt(49999);
@@ -86,7 +84,7 @@ describe('automatic visualizer switching', () => {
     paintAt(50000);
     expect(cycleGraphLookUnattended).toHaveBeenCalledTimes(1);
     hook.rerender({ seconds: 0, editing: false });
-    expect(frames.size).toBe(0);
+    expect(waits.size).toBe(0);
   });
 
   // The graph's cycle stays mounted, out of sight, while the player runs its
@@ -191,7 +189,9 @@ describe('automatic visualizer switching', () => {
     paintAt(8000);
     jest.spyOn(document, 'hidden', 'get').mockReturnValue(true);
     act(() => document.dispatchEvent(new Event('visibilitychange')));
-    now = 80000;
+    // Long past the interval, and out of sight all the while.
+    paintAt(80000);
+    expect(cycleGraphLookUnattended).not.toHaveBeenCalled();
     jest.spyOn(document, 'hidden', 'get').mockReturnValue(false);
     act(() => document.dispatchEvent(new Event('visibilitychange')));
     paintAt(89999);

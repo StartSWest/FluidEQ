@@ -10,7 +10,7 @@ import { useFluidEqContext } from '../utils/FluidEqContext';
 import type { TWorkspaceTab } from '../workspaceTabs';
 import GraphCardEqPanel from './GraphCardEqPanel';
 import GraphCardTabs from './GraphCardTabs';
-import { useGraphCardTab } from './graphCardTab';
+import { useGraphCardStanding, useGraphCardTab } from './graphCardTab';
 
 /** The card's row over the graph itself: the Graph tab open, no tools. */
 const GraphTabRow = ({ page }: { page: TWorkspaceTab }) => {
@@ -48,6 +48,7 @@ const GraphCard = ({ underPage, renderChart }: IGraphCardProps) => {
   // Read whatever the card stands under, as a hook must be; above the EQ page
   // and in full screen there are no tabs, and the value goes unused.
   const tab = useGraphCardTab(underPage ?? 'eq');
+  useGraphCardStanding(underPage);
   if (underPage === undefined) {
     return renderChart(undefined);
   }

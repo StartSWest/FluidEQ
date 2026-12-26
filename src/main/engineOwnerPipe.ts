@@ -71,12 +71,48 @@ const wakeEngine = (configDir: string): void => {
   ).catch(() => undefined); // The writer logs its own failures.
 };
 
+/** Whether somebody else's pipe stood there until now, or never answered. */
+type THeld = 'let-go' | 'refused';
+
+/**
+ * The pipe is another FluidEQ's: the one of the person signed in beside this
+ * one, since each Windows account may run its own. Held open until theirs
+ * ends, which is when the engine would stop hearing the sound of both.
+ */
+const untilLetGo = (
+  pipePath: string,
+  hold: (socket: net.Socket) => void,
+): Promise<THeld> =>
+  new Promise((resolve) => {
+    let isConnected = false;
+    let isGone = false;
+    const socket = net.connect(pipePath, () => {
+      isConnected = true;
+    });
+    hold(socket);
+    socket.on('data', () => undefined);
+    socket.on('error', (error: NodeJS.ErrnoException) => {
+      // Gone between the listen that found it and this: free to be served.
+      isGone = error.code === 'ENOENT';
+    });
+    socket.on('close', () =>
+      resolve(isConnected || isGone ? 'let-go' : 'refused'),
+    );
+  });
+
 /**
  * Serve the pipe; resolve once it is being served.
  *
  * Awaited before the window is made, and so before anything writes an engine
  * configuration: an engine that wakes on that write finds the pipe already
  * there.
+ *
+ * Where another FluidEQ serves it, resolved at once and served here when that
+ * one ends. It was tried once and given up on, so with two people signed in
+ * the first to close FluidEQ took the engine's sight of it away from the
+ * other: their EQ stopped, with their FluidEQ open, until they started it
+ * again. `onTakenOver` writes this one's sound again then, the other having
+ * cleared the folder on its way out.
  *
  * Never rejects, and nothing it sets up can throw later. A pipe that cannot be
  * served costs only the Task Manager case — the EQ outlives an ended FluidEQ,
@@ -87,48 +123,87 @@ const wakeEngine = (configDir: string): void => {
 export const startEngineOwnerPipe = (
   pipePath: string = ENGINE_OWNER_PIPE,
   configDir: string = getFluidEngineConfigDir(),
+  onTakenOver: () => void = () => undefined,
 ): Promise<IEngineOwnerPipe> =>
   new Promise((resolve) => {
     if (process.platform !== 'win32') {
       resolve(NOTHING_TO_CLOSE);
       return;
     }
-    const server = net.createServer((socket) => {
-      // The engine never writes; whatever arrives is dropped. An error on one
-      // connection — an engine unloading mid-read — ends that connection and
-      // nothing else.
-      socket.on('data', () => undefined);
-      socket.on('error', () => undefined);
-    });
-    let settled = false;
-    const settle = (pipe: IEngineOwnerPipe) => {
-      if (!settled) {
-        settled = true;
-        resolve(pipe);
-      }
+    let isClosed = false;
+    let endCurrent: () => Promise<void> = async () => undefined;
+    const pipe: IEngineOwnerPipe = {
+      close: () => {
+        isClosed = true;
+        return endCurrent();
+      },
     };
-    server.on('error', (error) => {
-      log.warn(
-        `The FluidEQ Engine cannot see FluidEQ end: its pipe could not be served (${error.message}).`,
-      );
-      settle(NOTHING_TO_CLOSE);
-    });
-    server.listen(pipePath, () => {
-      // Once per launch, and not waited for: temporary files an earlier run
-      // was killed in the middle of writing collect in the engine's folder —
-      // twenty-five of them in a week on one machine — and the engine opens
-      // what is in that folder every time anything there changes.
-      sweepAbandonedWrites(configDir)
-        .then((swept) => {
-          if (swept > 0) {
-            log.info(
-              `Swept ${swept} unfinished engine write(s) left by an earlier run.`,
+
+    /** Waits the other FluidEQ out, then serves the pipe here. */
+    const takeOver = () => {
+      untilLetGo(pipePath, (socket) => {
+        endCurrent = async () => {
+          socket.destroy();
+        };
+      })
+        .then((held) => {
+          if (held === 'let-go') {
+            // eslint-disable-next-line @typescript-eslint/no-use-before-define -- the two take turns: serving fails into waiting, waiting ends in serving
+            serve(true);
+          } else {
+            log.warn(
+              'The FluidEQ Engine cannot see this FluidEQ: its pipe is held by a program that does not answer.',
             );
           }
-          return swept;
+          return held;
         })
         .catch(() => undefined);
-      wakeEngine(configDir);
-      settle({ close: () => closeServer(server) });
-    });
+    };
+
+    const serve = (isTakeOver: boolean) => {
+      if (isClosed) {
+        return;
+      }
+      const server = net.createServer((socket) => {
+        // The engine never writes; whatever arrives is dropped. An error on
+        // one connection — an engine unloading mid-read — ends that
+        // connection and nothing else.
+        socket.on('data', () => undefined);
+        socket.on('error', () => undefined);
+      });
+      server.on('error', (error: NodeJS.ErrnoException) => {
+        resolve(pipe);
+        if (error.code !== 'EADDRINUSE') {
+          log.warn(
+            `The FluidEQ Engine cannot see FluidEQ end: its pipe could not be served (${error.message}).`,
+          );
+          return;
+        }
+        log.info('Another FluidEQ holds the engine; taking over when it ends.');
+        takeOver();
+      });
+      server.listen(pipePath, () => {
+        endCurrent = () => closeServer(server);
+        // Once per launch, and not waited for: temporary files an earlier run
+        // was killed in the middle of writing collect in the engine's folder —
+        // twenty-five of them in a week on one machine — and the engine opens
+        // what is in that folder every time anything there changes.
+        sweepAbandonedWrites(configDir)
+          .then((swept) => {
+            if (swept > 0) {
+              log.info(
+                `Swept ${swept} unfinished engine write(s) left by an earlier run.`,
+              );
+            }
+            return swept;
+          })
+          .catch(() => undefined);
+        wakeEngine(configDir);
+        if (isTakeOver) {
+          onTakenOver();
+        }
+        resolve(pipe);
+      });
+    };
+    serve(false);
   });

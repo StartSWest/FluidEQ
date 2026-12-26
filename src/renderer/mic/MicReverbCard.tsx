@@ -15,7 +15,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * whole from the first frame, so nothing on the card moves as data comes.
  */
 
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import {
   IReverbSettings,
   REVERB_DEFAULTS,
@@ -24,12 +24,20 @@ import {
   TReverbType,
 } from '../../common/dsp/reverbStage';
 import type { TranslationKey } from '../../common/i18n';
+import type { TStagePlace } from '../../common/stagePlaces';
+import DeviceChoice from '../device/DeviceChoice';
+import DevicePicture from '../device/DevicePicture';
+import { DeviceHand } from '../device/deviceStage';
+import startMicReverbReader from '../device/readers/micReverb';
 import { Dial, ProcessorCard } from '../dsp/DspControls';
 import { spectrumInk } from '../dsp/dspInks';
-import { readInk, readTextInk } from '../utils/theme';
+import { drawnInkOf } from '../store/stageSides';
+import { readInk, readTextInk, subscribeRoot } from '../utils/theme';
+import { inWindowInk } from '../utils/windowInkScope';
 import { useTranslation } from '../utils/I18nContext';
 import Switch from '../widgets/Switch';
 import MicPresetBar from './MicPresetBar';
+import type { IMicLevel } from './useMicLevels';
 import {
   fitMicCanvas,
   gateInk,
@@ -231,19 +239,26 @@ const MicReverbTail = ({ reverb, on }: ITailProps) => {
     context.fillText(seconds(span), plot.right, plot.height - 3);
   };
 
-  useEffect(() => {
-    draw.current();
-  });
+  // In the inks that read on this screen (`stageSides.ts`).
+  const redraw = useCallback(
+    () => inWindowInk(drawnInkOf(canvas.current), draw.current),
+    [],
+  );
+
+  useEffect(redraw);
+
+  // A theme or a skin put on: nothing else here redraws the picture.
+  useEffect(() => subscribeRoot(redraw), [redraw]);
 
   useEffect(() => {
     const element = canvas.current;
     if (!element) {
       return undefined;
     }
-    const observer = new ResizeObserver(() => draw.current());
+    const observer = new ResizeObserver(redraw);
     observer.observe(element);
     return () => observer.disconnect();
-  }, []);
+  }, [redraw]);
 
   return (
     <div
@@ -281,12 +296,24 @@ interface IMicReverbCardProps {
   reverb: IReverbSettings | undefined;
   onPatch: (next: IReverbSettings) => void;
   onCommit: () => void;
+  /** The engine's latest reading on the mic, for a theme's device. */
+  latest: React.MutableRefObject<IMicLevel | undefined>;
 }
 
-const MicReverbCard = ({ reverb, onPatch, onCommit }: IMicReverbCardProps) => {
+const isReverbType = (value: string): value is TReverbType =>
+  REVERB_TYPES.some((type) => type === value);
+
+const MicReverbCard = ({
+  reverb,
+  onPatch,
+  onCommit,
+  latest,
+}: IMicReverbCardProps) => {
   const { t } = useTranslation();
   const current = reverb ?? REVERB_DEFAULTS;
   const on = current.enabled;
+  const decay = useRef(current.decayS);
+  decay.current = current.decayS;
   const patch = (next: Partial<IReverbSettings>) =>
     onPatch({ ...current, ...next });
   // The values a preset sets: everything but the switch.
@@ -303,6 +330,7 @@ const MicReverbCard = ({ reverb, onPatch, onCommit }: IMicReverbCardProps) => {
   };
   const r = REVERB_RANGES;
   const dial = (
+    place: TStagePlace,
     key: 'mixDb' | 'decayS' | 'predelayMs' | 'toneHz' | 'lowCutHz' | 'duckDb',
     labelKey: TranslationKey,
     unit: string,
@@ -310,6 +338,7 @@ const MicReverbCard = ({ reverb, onPatch, onCommit }: IMicReverbCardProps) => {
     isDisabled = !on,
   ) => (
     <Dial
+      place={place}
       labelKey={labelKey}
       value={current[key]}
       defaultValue={REVERB_DEFAULTS[key]}
@@ -347,86 +376,145 @@ const MicReverbCard = ({ reverb, onPatch, onCommit }: IMicReverbCardProps) => {
         />
       }
     >
-      <MicReverbTail reverb={current} on={on} />
-      <div className="dsp-band">
-        <div className="dsp-de-esser-head">
-          <span className="dsp-band-title">{t('mic.reverb.group.type')}</span>
-          <div
-            className="segmented"
-            role="group"
-            aria-label={t('mic.reverb.group.type')}
-          >
-            {REVERB_TYPES.map((type) => (
-              <button
-                key={type}
-                type="button"
-                className={`segmented__option${
-                  current.type === type ? ' is-selected' : ''
-                }`}
-                aria-pressed={current.type === type}
-                disabled={!on}
-                onClick={() => {
+      <DevicePicture
+        read={() => startMicReverbReader(latest, () => decay.current)}
+      >
+        <MicReverbTail reverb={current} on={on} />
+      </DevicePicture>
+      <div className="mic-stage-groups">
+        <div className="dsp-band">
+          <div className="dsp-de-esser-head">
+            <span className="dsp-band-title">{t('mic.reverb.group.type')}</span>
+            <div
+              className="segmented"
+              role="group"
+              aria-label={t('mic.reverb.group.type')}
+            >
+              {REVERB_TYPES.map((type) => (
+                <button
+                  key={type}
+                  type="button"
+                  className={`segmented__option${
+                    current.type === type ? ' is-selected' : ''
+                  }`}
+                  aria-pressed={current.type === type}
+                  disabled={!on}
+                  onClick={() => {
+                    patch({ type });
+                    onCommit();
+                  }}
+                >
+                  {t(TYPE_KEYS[type])}
+                </button>
+              ))}
+            </div>
+            <DeviceChoice
+              id="space.type"
+              name={t('mic.reverb.group.type')}
+              value={current.type}
+              options={REVERB_TYPES.map((type) => ({
+                value: type,
+                label: t(TYPE_KEYS[type]),
+                title: t(TYPE_HINTS[type]),
+              }))}
+              isDisabled={!on}
+              onChange={(type) => {
+                if (isReverbType(type)) {
                   patch({ type });
                   onCommit();
-                }}
-              >
-                {t(TYPE_KEYS[type])}
-              </button>
-            ))}
+                }
+              }}
+            />
+          </div>
+          <p className="dsp-band-hint">{t(TYPE_HINTS[current.type])}</p>
+        </div>
+        <div className="dsp-band">
+          <div className="dsp-band-head">
+            <span className="dsp-band-title">{t('mic.reverb.group.tail')}</span>
+          </div>
+          <p className="dsp-band-hint">{t('mic.reverb.group.tailHint')}</p>
+          <div className="dsp-band-dials">
+            {dial('micReverb.tail.mix', 'mixDb', 'mic.reverb.mix', 'dB', 1)}
+            {dial(
+              'micReverb.tail.decay',
+              'decayS',
+              'mic.reverb.decay',
+              's',
+              0.1,
+            )}
+            {dial(
+              'micReverb.tail.predelay',
+              'predelayMs',
+              'mic.reverb.predelay',
+              'ms',
+              1,
+            )}
           </div>
         </div>
-        <p className="dsp-band-hint">{t(TYPE_HINTS[current.type])}</p>
-      </div>
-      <div className="dsp-band">
-        <div className="dsp-band-head">
-          <span className="dsp-band-title">{t('mic.reverb.group.tail')}</span>
+        <div className="dsp-band">
+          <div className="dsp-band-head">
+            <span className="dsp-band-title">
+              {t('mic.reverb.group.colour')}
+            </span>
+          </div>
+          <p className="dsp-band-hint">{t('mic.reverb.group.colourHint')}</p>
+          <div className="dsp-band-dials">
+            {dial(
+              'micReverb.colour.tone',
+              'toneHz',
+              'mic.reverb.tone',
+              'Hz',
+              100,
+            )}
+            {dial(
+              'micReverb.colour.lowCut',
+              'lowCutHz',
+              'mic.reverb.lowCut',
+              'Hz',
+              10,
+            )}
+            <Dial
+              place="micReverb.colour.width"
+              labelKey="mic.reverb.width"
+              value={current.width * 100}
+              defaultValue={REVERB_DEFAULTS.width * 100}
+              min={0}
+              max={100}
+              unit="%"
+              step={1}
+              isDisabled={!on}
+              onChange={(percent) => patch({ width: percent / 100 })}
+              onCommit={onCommit}
+            />
+          </div>
         </div>
-        <p className="dsp-band-hint">{t('mic.reverb.group.tailHint')}</p>
-        <div className="dsp-band-dials">
-          {dial('mixDb', 'mic.reverb.mix', 'dB', 1)}
-          {dial('decayS', 'mic.reverb.decay', 's', 0.1)}
-          {dial('predelayMs', 'mic.reverb.predelay', 'ms', 1)}
-        </div>
-      </div>
-      <div className="dsp-band">
-        <div className="dsp-band-head">
-          <span className="dsp-band-title">{t('mic.reverb.group.colour')}</span>
-        </div>
-        <p className="dsp-band-hint">{t('mic.reverb.group.colourHint')}</p>
-        <div className="dsp-band-dials">
-          {dial('toneHz', 'mic.reverb.tone', 'Hz', 100)}
-          {dial('lowCutHz', 'mic.reverb.lowCut', 'Hz', 10)}
-          <Dial
-            labelKey="mic.reverb.width"
-            value={current.width * 100}
-            defaultValue={REVERB_DEFAULTS.width * 100}
-            min={0}
-            max={100}
-            unit="%"
-            step={1}
-            isDisabled={!on}
-            onChange={(percent) => patch({ width: percent / 100 })}
-            onCommit={onCommit}
-          />
-        </div>
-      </div>
-      <div className="dsp-band">
-        <div className="dsp-de-esser-head">
-          <span className="dsp-band-title">{t('mic.reverb.group.duck')}</span>
-          <Switch
-            id="mic-reverb-duck"
-            isOn={current.duck}
-            isDisabled={!on}
-            handleToggle={() => {
-              patch({ duck: !current.duck });
-              onCommit();
-            }}
-            ariaLabel={t('mic.reverb.group.duck')}
-          />
-        </div>
-        <p className="dsp-band-hint">{t('mic.reverb.group.duckHint')}</p>
-        <div className="dsp-band-dials">
-          {dial('duckDb', 'mic.reverb.duckDb', 'dB', 1, !on || !current.duck)}
+        <div className="dsp-band">
+          <div className="dsp-de-esser-head">
+            <span className="dsp-band-title">{t('mic.reverb.group.duck')}</span>
+            <DeviceHand id="duck.on" control={{ value: current.duck }}>
+              <Switch
+                id="mic-reverb-duck"
+                isOn={current.duck}
+                isDisabled={!on}
+                handleToggle={() => {
+                  patch({ duck: !current.duck });
+                  onCommit();
+                }}
+                ariaLabel={t('mic.reverb.group.duck')}
+              />
+            </DeviceHand>
+          </div>
+          <p className="dsp-band-hint">{t('mic.reverb.group.duckHint')}</p>
+          <div className="dsp-band-dials">
+            {dial(
+              'micReverb.duck.depth',
+              'duckDb',
+              'mic.reverb.duckDb',
+              'dB',
+              1,
+              !on || !current.duck,
+            )}
+          </div>
         </div>
       </div>
     </ProcessorCard>

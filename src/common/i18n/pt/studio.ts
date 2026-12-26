@@ -67,6 +67,8 @@ const studio = {
   'studio.project.groupOfficial': 'Cenas do FluidEQ para ver por dentro',
   'studio.project.groupMember': 'Cenas de membros para ver por dentro',
   'studio.project.groupPinned': 'Fixados',
+  'studio.project.wallpapers':
+    'Esses projetos são do FluidWallpapers. Abra-os no Studio dele.',
   'studio.project.groupRecent': 'Recentes',
   'studio.pin.add': 'Fixar no topo',
   'studio.pin.remove': 'Desafixar',
@@ -112,6 +114,8 @@ const studio = {
     'Já existe uma pasta chamada {name} ao lado. Escolha outro nome.',
   'studio.rename.failed':
     'Não foi possível renomear a pasta. Feche o que estiver usando os arquivos dela e tente de novo.',
+  'studio.rename.working':
+    'O assistente ainda está trabalhando nesta pasta. Espere terminar ou aperte Parar e depois renomeie.',
 
   'studio.new.title': 'Novo projeto',
   'studio.new.lead':
@@ -332,6 +336,9 @@ const studio = {
   'studio.publish.gridChatWorking': 'O chat está trabalhando…',
   'studio.publish.gridRequest':
     'A publicação está parada: esta cena de gráfico está fora da grade do EQ ou da sua escala em dB. {problem} ({where}) Rode check_grid, corrija o que ele apontar, e rode check_grid de novo até passar.',
+  'studio.publish.noReceipt':
+    'O servidor não confirmou que recebeu a cena, então ela não conta como enviada. Tente de novo em instantes.',
+  'studio.publish.failedSaid': '{sentence} O servidor respondeu: {said}',
   'studio.publish.failed': 'Não foi possível publicar a cena. Tente de novo.',
   'studio.publish.officialCopy':
     'Quase toda esta cena é uma das cenas do FluidEQ. Tire ideias delas, mas faça a cena ser sua antes de publicá-la.',
@@ -542,9 +549,14 @@ const studio = {
     'A versão {version} não foi aprovada. A galeria ainda tem a versão {live}.',
   'studio.line.firstRejected':
     'A versão {version} não foi aprovada, então não está na galeria.',
+  'studio.line.sending': 'Enviando a versão {version} para análise…',
+  'studio.line.failed': 'A versão {version} não chegou à galeria. {reason}',
+  'studio.line.serverSaid': 'O servidor respondeu: {said}',
+  'studio.line.tryAgain': 'Tentar de novo',
   'studio.line.unknown': 'Não é possível consultar a galeria agora.',
   'studio.line.inspect': 'Versão {version} desta cena.',
   'studio.line.seeWhy': 'Veja por quê',
+  'studio.line.seeSuggestion': 'Veja a sugestão',
   'studio.line.inLooks': 'Nos meus visuais',
   'studio.line.looksOlder': 'Meus visuais têm uma cópia anterior',
 

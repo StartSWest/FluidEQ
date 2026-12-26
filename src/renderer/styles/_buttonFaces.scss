@@ -706,25 +706,33 @@ $button-states: ':not(#{$button-state-attrs})';
 // settings, Clear EQ and the questions that confirm them). It was the
 // light red's tint with white on a dark window and the light red itself
 // under the floor's colour in a question, both pale; a theme's accent is
-// never this face, so it never reads as the suggested action.
+// never this face, so it never reads as the suggested action. A theme that
+// dresses the window's keys cuts this one as it cuts the rest, in the same
+// red (`--dress-danger-*`, `ThemeControls.scss`).
 @mixin button-danger {
-  color: $white;
-  border: 1px solid transparent;
-  background: $red-solid;
-  box-shadow: none;
+  color: dress(danger-ink, $white);
+  border: 1px solid dress(danger-edge, transparent);
+  background: dress(danger-face, $red-solid);
+  box-shadow: dress(danger-relief, none);
   font-weight: $weight-semibold;
   filter: none;
 
   &:hover:not(:disabled, [aria-disabled='true']) {
-    color: $white;
-    border-color: transparent;
-    background: color-mix(in oklab, #{$red-solid} 86%, #{$black});
-    box-shadow: none;
+    color: dress(danger-ink, $white);
+    border-color: dress(danger-edge, transparent);
+    background: dress(
+      danger-face-hover,
+      color-mix(in oklab, #{$red-solid} 86%, #{$black})
+    );
+    box-shadow: dress(danger-relief, none);
   }
 
   &:active:not(:disabled, [aria-disabled='true']) {
-    color: $white;
-    background: color-mix(in oklab, #{$red-solid} 74%, #{$black});
+    color: dress(danger-ink, $white);
+    background: dress(
+      danger-face-press,
+      color-mix(in oklab, #{$red-solid} 74%, #{$black})
+    );
   }
 
   &:focus-visible {

@@ -43,6 +43,12 @@ const review = {
   'review.mark.rejected': 'ギャラリーへの掲載は承認されませんでした',
   'review.mark.rejectedOn': '{date} に承認されませんでした',
   'review.mark.pending': '審査待ち',
+  'review.mark.suggestion': '承認済み・審査からの提案あり',
+  'review.suggestion.label': '審査からの提案',
+  'review.suggestion.approvedOn': '{date} に承認されました',
+  'review.suggestion.aside':
+    'シーンはこのままギャラリーに公開されています。これは次のバージョンに向けたアイデアです。',
+  'review.suggestion.short': '提案',
 } as const;
 
 export default review;

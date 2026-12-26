@@ -97,6 +97,8 @@ jest.mock('renderer/graph/GraphViewMenu', () => () => null);
 
 // eslint-disable-next-line import/first
 import FrequencyResponseChart from 'renderer/graph/FrequencyResponseChart';
+// eslint-disable-next-line import/first
+import { pressesOf } from '../../utils/letterPresses';
 
 const showGraph = async () => {
   const view = render(
@@ -180,5 +182,50 @@ describe('the look switched off, and the way back on the graph', () => {
     } finally {
       field.remove();
     }
+  });
+});
+
+/**
+ * Ctrl and a letter on the graph, as each keyboard sends it. Chromium's `key`
+ * is what the layout types, so Ctrl+W is `ц` with Russian active, and the
+ * graph heard nothing until `shortcutLetter`.
+ */
+describe('the graph’s letters on another keyboard', () => {
+  const press = async (init: KeyboardEventInit) => {
+    setGraphContents('everything');
+    const { unmount } = await showGraph();
+    const event = new KeyboardEvent('keydown', {
+      ...init,
+      ctrlKey: true,
+      bubbles: true,
+      cancelable: true,
+    });
+    act(() => {
+      window.dispatchEvent(event);
+    });
+    unmount();
+    return { isTaken: event.defaultPrevented, shows: getGraphContents() };
+  };
+
+  it.each([
+    ['w', 'curves'],
+    ['s', 'wave'],
+  ])('answers Ctrl+%s once on each, with %s', async (letter, shows) => {
+    const answers = await pressesOf(letter).reduce<
+      Promise<Awaited<ReturnType<typeof press>>[]>
+    >(
+      async (done, { key, code }) => [
+        ...(await done),
+        await press({ key, code }),
+      ],
+      Promise.resolve([]),
+    );
+    expect(answers).toEqual(
+      pressesOf(letter).map(({ isIt }) =>
+        isIt
+          ? { isTaken: true, shows }
+          : { isTaken: false, shows: 'everything' },
+      ),
+    );
   });
 });

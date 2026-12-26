@@ -9,6 +9,8 @@ import { createPortal } from 'react-dom';
 import { type IKaraokeScoreLine } from '../../common/karaoke/scoring';
 import DialogClose from '../components/DialogClose';
 import { useTranslation } from '../utils/I18nContext';
+import DialogOrnaments from '../ornaments/DialogOrnaments';
+import useOrnamentAnchor from '../ornaments/useOrnamentAnchor';
 import useModalKeys from '../utils/useModalKeys';
 import KaraokeScoreMap from './KaraokeScoreMap';
 import KaraokeScoreRecap from './KaraokeScoreRecap';
@@ -36,6 +38,7 @@ const KaraokeScoreCard = ({
   onSingAgain,
 }: IKaraokeScoreCardProps) => {
   const { t } = useTranslation();
+  const anchor = useOrnamentAnchor();
   const surfaceRef = useRef<HTMLDivElement>(null);
   const practiseRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -59,6 +62,7 @@ const KaraokeScoreCard = ({
         role="dialog"
         aria-modal="true"
         aria-labelledby="karaoke-score-card-title"
+        style={{ anchorName: anchor }}
       >
         <DialogClose
           ref={closeRef}
@@ -77,6 +81,7 @@ const KaraokeScoreCard = ({
           <KaraokeScoreMap card={card} onPractiseLine={onPractiseLine} />
         </div>
       </div>
+      <DialogOrnaments anchor={anchor} />
     </div>,
     document.body,
   );

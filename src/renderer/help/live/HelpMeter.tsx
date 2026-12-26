@@ -17,7 +17,12 @@ import {
   ladderRows,
   meterInks,
 } from '../../graph/meter/meterPaint';
+import {
+  createMeterLoudness,
+  type IChannelLoudness,
+} from '../../graph/meter/meterLoudness';
 import { METER_FOOT_BAND, drawMeterPrint } from '../../graph/meter/meterPrint';
+import type { IMeterReading } from '../../graph/OutputLevelMeter';
 import {
   type ILevelFollower,
   LEVEL_FLOOR_DB,
@@ -51,21 +56,25 @@ const STYLE_NAME_KEYS = {
   segments: 'look.meter.segments',
 } as const;
 
-const channelOf = ({ levelDb, peakDb }: ILevelFollower): IChannelLevel => ({
+const channelOf = (
+  { levelDb, peakDb }: ILevelFollower,
+  loudness: IChannelLoudness | undefined,
+): IChannelLevel => ({
   level: levelFraction(levelDb),
   peak: levelFraction(peakDb),
   zone: levelZone(levelDb, false),
   peakZone: levelZone(peakDb, false),
+  rms: loudness?.rms,
 });
 
 export default function HelpMeter({
   onReading,
 }: {
   /**
-   * The loudest held peak whenever its printed number changes, or null for
-   * nothing to read: `OutputLevelMeter`'s own report.
+   * The loudest held peak and RMS whenever a printed number changes, or null
+   * for nothing to read: `OutputLevelMeter`'s own report.
    */
-  onReading?: (peakDb: number | null) => void;
+  onReading?: (reading: IMeterReading | null) => void;
 }) {
   const { t } = useTranslation();
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -92,6 +101,7 @@ export default function HelpMeter({
     // The meter's own ballistics: an instant attack, a release, and a peak
     // held for a second before it falls (`advanceLevel`).
     const followers: ILevelFollower[] = [];
+    const follow = createMeterLoudness();
     let lastAt: number | undefined;
     let printed = '';
 
@@ -125,6 +135,8 @@ export default function HelpMeter({
         );
       });
 
+      const loudness = follow(undefined, outputLevels, deltaMs);
+
       context.setTransform(ratio, 0, 0, ratio, 0, 0);
       context.clearRect(0, 0, width, height);
       const inks = meterInks(
@@ -148,7 +160,7 @@ export default function HelpMeter({
         drawChannel(
           pen,
           rect,
-          channelOf(followers[index] ?? createLevelFollower()),
+          channelOf(followers[index] ?? createLevelFollower(), loudness[index]),
           style,
           false,
           unlit,
@@ -171,16 +183,23 @@ export default function HelpMeter({
         ceiling: inks.zones.over,
       });
 
-      // The rail prints the loudest held peak, and only when the printed
-      // number changes, as `OutputLevelMeter` reports it.
+      // The rail prints the loudest held peak and RMS, and only when a printed
+      // number changes, as `OutputLevelMeter` reports them.
       const loudest = Math.max(
         LEVEL_FLOOR_DB,
         ...followers.map(({ peakDb }) => peakDb),
       );
-      const next = loudest <= LEVEL_FLOOR_DB ? '' : loudest.toFixed(1);
+      const rmsDb = Math.max(
+        LEVEL_FLOOR_DB,
+        ...loudness.map((channel) => channel.rmsDb),
+      );
+      const next =
+        loudest <= LEVEL_FLOOR_DB
+          ? ''
+          : `${loudest.toFixed(1)} ${rmsDb.toFixed(1)}`;
       if (next !== printed) {
         printed = next;
-        onReadingRef.current?.(next ? loudest : null);
+        onReadingRef.current?.(next ? { peakDb: loudest, rmsDb } : null);
       }
     };
 

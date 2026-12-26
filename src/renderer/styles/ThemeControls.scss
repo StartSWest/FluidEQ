@@ -73,9 +73,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
   // and every switch that is on, so the window has one red, not the tab's
   // and the switches' two (Ivan, 2026-12-17, Bauhaus: "find a mid point
   // between both and make both that mid point"). A theme that names none
-  // keeps its accent.
-  $own-on: var(--frame-tabs-fill, #{$secondary-default});
-  $own-on-sheet: sheet(var(--frame-tabs-fill, transparent));
+  // keeps its accent, and so does one that asks for it (`lit: 'accent'`) or
+  // whose tab is only a wash (`--frame-lit-fill`, `lookPackFrameCss.ts`).
+  $own-on: var(--frame-lit-fill, #{$secondary-default});
+  $own-on-sheet: sheet(var(--frame-lit-fill, transparent));
+  $own-on-ink: var(--frame-lit-ink, #{$on-accent});
   $words: tint($text-primary, 30%);
   $line-ground: (sheet(tint($black, either($light, 5%, 30%))), $ground);
   $knob-rim: ring(tint($black, either($light, 22%, 50%)));
@@ -135,7 +137,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
     $lit-press: linear-gradient(tint($black, 16%), tint(white, 10%));
     $lit-relief: ($raised, ring(tint($secondary-dark, 70%)));
   }
-  --dress-lit-ink: #{$on-accent};
+  --dress-lit-ink: #{$own-on-ink};
   --dress-lit-edge: transparent;
   --dress-lit-face: #{$lit-face};
   --dress-lit-hover-colour: #{$own-on};
@@ -143,6 +145,27 @@ SPDX-License-Identifier: GPL-3.0-or-later
   --dress-lit-face-hover: #{$lit-hover}, #{$own-on};
   --dress-lit-face-press: #{$lit-press}, #{$own-on};
   --dress-lit-relief: #{$lit-relief};
+
+  // THE ANSWER THAT CANNOT BE TAKEN BACK: the same key, cut in the window's
+  // one red (Ivan, 2026-12-25, Clear EQ's question under a theme, its red a
+  // flat block beside the theme's own keys: "fix those delete buttons to
+  // match the theme buttons"). Never in the theme's "on", which would read
+  // as the suggested action.
+  $danger-face: $red-solid;
+  $danger-relief: foot(tint($black, 34%), 3px);
+  @if not $line {
+    $danger-face: (
+      linear-gradient(tint(white, 22%), tint(white, 0%) 55%, tint($black, 18%)),
+      $red-solid
+    );
+    $danger-relief: ($raised, ring(tint($black, 42%)));
+  }
+  --dress-danger-ink: #{$white};
+  --dress-danger-edge: transparent;
+  --dress-danger-face: #{$danger-face};
+  --dress-danger-face-hover: #{$lit-hover}, #{$red-solid};
+  --dress-danger-face-press: #{$lit-press}, #{$red-solid};
+  --dress-danger-relief: #{$danger-relief};
 
   // THE CHOSEN ONE OF A SET, or a button that is a switch, on: a key of the
   // plate with the accent's line under its word; a capsule of the accent; a
@@ -162,7 +185,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
     // cut off (Ivan, 2026-12-17, Marble and gold: Add computer).
     $on-relief: ($raised, foot($secondary-light), ring($plate-edge));
   } @else if $capsule {
-    $on-ink: $on-accent;
+    $on-ink: $own-on-ink;
     $on-layers: linear-gradient(tint(white, 20%), tint($black, 10%));
     $on-colour: $own-on;
     $on-relief: $raised;

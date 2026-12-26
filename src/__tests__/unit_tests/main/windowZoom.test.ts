@@ -8,22 +8,27 @@ SPDX-License-Identifier: GPL-3.0-or-later
 /**
  * A small screen's window is drawn smaller, so it has the room of a 2K one
  * (Ivan, 2026-12-10: "on Mac all looks too big and no room for the UI"), and
- * a 2K one's is left exactly as it was ("don't touch the 2K version"). The
- * listener's own zoom rides on top, wherever the window goes.
+ * a 2K one's is left exactly as it was ("don't touch the 2K version"). A
+ * larger one's is drawn larger, to the same room ("prepared for 4K so it
+ * looks like 100%", 2026-12-22). The listener's own zoom rides on top,
+ * wherever the window goes.
  */
 
 import type { BrowserWindow } from 'electron';
 import type { TWindowMode } from '../../../common/windowMode';
 
 let mockDisplayWidth = 2560;
+let mockDisplayHeight = 1440;
 jest.mock('electron', () => ({
   screen: {
-    getDisplayMatching: () => ({ bounds: { width: mockDisplayWidth } }),
+    getDisplayMatching: () => ({
+      bounds: { width: mockDisplayWidth, height: mockDisplayHeight },
+    }),
   },
 }));
 
 // eslint-disable-next-line import/first -- the mock above must be in place first
-import { createWindowZoom } from '../../../main/windowZoom';
+import { createWindowZoom, ZOOM_RULE } from '../../../main/windowZoom';
 // eslint-disable-next-line import/first -- after the mock, like the rest
 import {
   levelOfZoomStep,
@@ -32,6 +37,7 @@ import {
 } from '../../../common/windowZoomSteps';
 // eslint-disable-next-line import/first -- after the mock, like the rest
 import {
+  LARGEST_SCREEN_SCALE,
   ROOMY_SCREEN_WIDTH,
   screenScaleFor,
   SMALLEST_SCREEN_SCALE,
@@ -55,10 +61,38 @@ const windowAt = (startLevel = 0) => {
 };
 
 describe('how large a screen draws the app', () => {
-  it.each([1707, 1920, 2560, 3840, ROOMY_SCREEN_WIDTH])(
-    'leaves a %i-wide screen alone',
-    (width) => expect(screenScaleFor(width)).toBe(1),
+  it.each([
+    [1707, 960],
+    [1920, 1080],
+    [2560, 1440],
+    [2560, 1600],
+    [3440, 1440],
+    [5120, 1440],
+    [ROOMY_SCREEN_WIDTH, 956],
+  ])('leaves a %i by %i screen alone', (width, height) =>
+    expect(screenScaleFor(width, height)).toBe(1),
   );
+
+  it.each([
+    [3840, 2160],
+    [3072, 1728],
+    [3840, 1600],
+    [5120, 2880],
+  ])(
+    'draws a %i by %i screen larger, to the room of a 2K one at least',
+    (width, height) => {
+      const scale = screenScaleFor(width, height);
+      expect(scale).toBeGreaterThan(1);
+      expect(scale).toBeLessThanOrEqual(LARGEST_SCREEN_SCALE);
+      expect(width / scale).toBeGreaterThanOrEqual(2560 - 1e-6);
+      expect(height / scale).toBeGreaterThanOrEqual(1440 - 1e-6);
+    },
+  );
+
+  it('gives a 4K screen exactly a 2K one’s window', () => {
+    expect(3840 / screenScaleFor(3840, 2160)).toBeCloseTo(2560);
+    expect(2160 / screenScaleFor(3840, 2160)).toBeCloseTo(1440);
+  });
 
   it.each([1280, 1366, 1440, 1512, 1536, 1600])(
     'draws a %i-wide screen smaller, and never under the least',
@@ -84,6 +118,52 @@ describe('the window on its screen', () => {
   beforeEach(() => {
     mode = 'app';
     mockDisplayWidth = 2560;
+    mockDisplayHeight = 1440;
+  });
+
+  it('draws the app larger on a 4K screen, and as before back on a 2K one', () => {
+    mockDisplayWidth = 3840;
+    mockDisplayHeight = 2160;
+    const { win, factor } = windowAt();
+    const zoom = createWindowZoom(() => mode);
+    expect(zoom.apply(win)).toBe(true);
+    expect(factor()).toBeCloseTo(1.5);
+    expect(zoom.step()).toBe(100);
+    mockDisplayWidth = 2560;
+    mockDisplayHeight = 1440;
+    zoom.apply(win);
+    expect(factor()).toBeCloseTo(1);
+  });
+
+  it('never adds the screen’s size to a zoom chosen because it was tiny', () => {
+    mockDisplayWidth = 3840;
+    mockDisplayHeight = 2160;
+    const { win, factor } = windowAt();
+    const zoom = createWindowZoom(() => mode);
+    // Written down before this rule: 150%, which is what the screen gives now.
+    zoom.restore(levelOfZoomStep(150), undefined);
+    zoom.apply(win);
+    expect(factor()).toBeCloseTo(1.5);
+    expect(zoom.step()).toBe(100);
+    // Once only: chosen again, it is theirs, and stays theirs next launch.
+    zoom.choose(win, 150);
+    expect(factor()).toBeCloseTo(2.25);
+    const next = createWindowZoom(() => mode);
+    next.restore(zoom.own(), ZOOM_RULE);
+    next.apply(win);
+    expect(factor()).toBeCloseTo(2.25);
+  });
+
+  it('keeps a zoom chosen to be small, and one at the screen’s own size', () => {
+    mockDisplayWidth = 3840;
+    mockDisplayHeight = 2160;
+    ([75, 100] as const).forEach((step) => {
+      const { win } = windowAt();
+      const zoom = createWindowZoom(() => mode);
+      zoom.restore(levelOfZoomStep(step), undefined);
+      zoom.apply(win);
+      expect(zoom.step()).toBe(step);
+    });
   });
 
   it('never touches the zoom on a 2K screen', () => {
@@ -143,7 +223,7 @@ describe('the window on its screen', () => {
     mockDisplayWidth = 1440;
     const { win, factor } = windowAt();
     const zoom = createWindowZoom(() => mode);
-    zoom.restore(levelOfZoomStep(150));
+    zoom.restore(levelOfZoomStep(150), undefined);
     zoom.apply(win);
     expect(factor()).toBeCloseTo((1440 / ROOMY_SCREEN_WIDTH) * 1.5);
   });
@@ -211,7 +291,7 @@ describe('the window zoom on its named sizes', () => {
     expect(nearestZoomStep(Number.NaN)).toBe(100);
     const { win, factor } = windowAt();
     const zoom = createWindowZoom(() => 'app');
-    zoom.restore(1.5);
+    zoom.restore(1.5, ZOOM_RULE);
     zoom.apply(win);
     expect(zoom.step()).toBe(125);
     expect(factor()).toBeCloseTo(1.25);

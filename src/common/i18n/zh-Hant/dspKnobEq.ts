@@ -16,7 +16,7 @@ export default {
   'dsp.knobEq.description':
     '憑耳朵調整的等化器：低音、中音和高音各用旋鈕，另有「紋理」增添類比音色。不增加延遲。',
   'dsp.knobEq.engineOld':
-    '旋鈕等化器需要最新的 FluidEQ Engine。機架的其餘部分正在播放；引擎更新後此濾波器即可運作。',
+    '旋鈕等化器需要最新的 FluidEQ Engine。效果架的其餘部分正在播放；引擎更新後此濾波器即可運作。',
   'dsp.knobEq.focus': '聚焦',
   'dsp.knobEq.meters': '輸出電平，左與右',
   'dsp.knobEq.voices': '聲音紋理',

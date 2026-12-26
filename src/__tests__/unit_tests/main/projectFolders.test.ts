@@ -67,16 +67,27 @@ describe('a new project’s pack id', () => {
   it('is the name in the letters a pack id allows', () => {
     expect(sceneIdFor('Auroras Boreales')).toBe('auroras-boreales');
     expect(sceneIdFor('Café — Nocturno!')).toBe('cafe-nocturno');
-    expect(sceneIdFor('3D Road Trip')).toBe('d-road-trip');
   });
 
-  it('still works for a name with none of those letters', () => {
-    expect(sceneIdFor('北极光')).toBe('my-scene');
-    expect(sceneIdFor('42')).toBe('my-scene');
+  it('is its own for every name an id cannot say whole', () => {
+    const names = [
+      '北极光',
+      '夜景',
+      '42',
+      '1 Lake',
+      '2 Lake',
+      'Night 夜',
+      'Night 朝',
+    ];
+    const ids = names.map(sceneIdFor);
+    expect(new Set(ids).size).toBe(names.length);
+    ids.forEach((id) => expect(id).toMatch(/^[a-z][a-z0-9-]{1,47}$/));
+    expect(sceneIdFor('3D Road Trip')).toMatch(/^d-road-trip-[0-9a-f]{8}$/);
   });
 
   it('is never longer than a pack id may be', () => {
     expect(sceneIdFor('scene '.repeat(20)).length).toBeLessThanOrEqual(48);
+    expect(sceneIdFor('scene夜 '.repeat(20)).length).toBeLessThanOrEqual(48);
   });
 });
 

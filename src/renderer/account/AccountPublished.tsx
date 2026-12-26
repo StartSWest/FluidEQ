@@ -14,10 +14,12 @@ import {
   publicationId,
   sentOnly,
   submissionId,
+  suggestionFor,
   type TMine,
 } from '../plus/myScenes';
 import { openPlusPlace } from '../plus/plusNavigation';
 import { requestPlusTab } from '../plus/plusTabRequest';
+import ReviewSuggestion from '../plus/ReviewSuggestion';
 import { ReviewState } from '../plus/SubmittedSceneRow';
 import { useTranslation } from '../utils/I18nContext';
 // The scene pictures are the gallery's own (`ScenePicture`).
@@ -96,7 +98,11 @@ export default function AccountPublished({
   const numbers = new Intl.NumberFormat(locale, { notation: 'compact' });
   const waiting = sentOnly(mine.scenes, mine.sent);
   const rows = [
-    ...mine.scenes.map((scene) => ({ kind: 'published' as const, scene })),
+    ...mine.scenes.map((scene) => ({
+      kind: 'published' as const,
+      scene,
+      suggestion: suggestionFor(scene, mine.sent),
+    })),
     ...waiting.map((submission) => ({ kind: 'sent' as const, submission })),
   ];
   if (rows.length === 0) {
@@ -140,14 +146,19 @@ export default function AccountPublished({
                 {/* Where it stands as a word after a dot, not a pill: one
                     more box on every row (Ivan, 2026-11-19: "sin tantas
                     líneas ni borders"). */}
-                <span
-                  className={`account-published__state ${
-                    row.scene.blocked ? 'is-blocked' : 'is-live'
-                  }`}
-                >
-                  {row.scene.blocked
-                    ? t('plus.mine.blocked')
-                    : t('account.published.live')}
+                <span className="account-published__standing">
+                  <span
+                    className={`account-published__state ${
+                      row.scene.blocked ? 'is-blocked' : 'is-live'
+                    }`}
+                  >
+                    {row.scene.blocked
+                      ? t('plus.mine.blocked')
+                      : t('account.published.live')}
+                  </span>
+                  {row.suggestion && (
+                    <ReviewSuggestion suggestion={row.suggestion} />
+                  )}
                 </span>
               </span>
               <span className="account-published__numbers">

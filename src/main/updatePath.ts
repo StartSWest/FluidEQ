@@ -64,6 +64,21 @@ export const createUpdatePath = ({
   /** The newest flush asked for: what a caller that must see it land waits on. */
   let lastFlush: Promise<void> = Promise.resolve();
 
+  /**
+   * Whether `engine` is on this machine. A probe that throws — the registry
+   * read behind Equalizer APO's answer — counts as not installed: the banner
+   * it raises has a Retry, while the rejection used to escape every handler
+   * that asks and end the whole main process.
+   */
+  const isEngineThere = (engine: TAudioEngine): Promise<boolean> =>
+    isEngineInstalled(engine).catch((error: unknown) => {
+      log.error(
+        `Could not tell whether the ${engine} engine is installed`,
+        error,
+      );
+      return false;
+    });
+
   const updateConfigPath = async (
     event: TReplySink,
     channel: ChannelEnum | string,
@@ -77,21 +92,7 @@ export const createUpdatePath = ({
     // CREATES the directory it hands back. A machine that has never had the
     // engine would otherwise end up with its folder under %ProgramData% and a
     // file watcher on it, for an engine that is not there to read any of it.
-    //
-    // A probe that throws — the registry read behind Equalizer APO's answer —
-    // counts as not installed: the banner it raises has a Retry, while the
-    // rejection used to escape every handler that calls this and end the whole
-    // main process.
-    const installed = await isEngineInstalled(engine).catch(
-      (error: unknown) => {
-        log.error(
-          `Could not tell whether the ${engine} engine is installed`,
-          error,
-        );
-        return false;
-      },
-    );
-    if (!installed) {
+    if (!(await isEngineThere(engine))) {
       handleError(
         event,
         channel,
@@ -137,7 +138,7 @@ export const createUpdatePath = ({
       handleError(event, channel, ErrorCode.AUDIO_ENGINE_NOT_CHOSEN);
       return undefined;
     }
-    if (!(await isEngineInstalled(engine))) {
+    if (!(await isEngineThere(engine))) {
       handleError(
         event,
         channel,

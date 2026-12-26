@@ -51,6 +51,9 @@ const look: Partial<Dictionary> = {
   'look.channels': 'Каналы',
   'look.channels.joined': 'Вместе',
   'look.channels.split': 'Левый и правый',
+  'look.fineDetail': 'Мелкие детали',
+  'look.fineDetailHint':
+    'Каждая нота и каждый обертон отдельно, самые громкие подписаны.',
   'look.edit': 'Изменить оформление',
   'look.close': 'Закрыть редактор оформления',
   'look.closeHint': 'Закрыть без сохранения (Esc)',
@@ -120,7 +123,8 @@ const look: Partial<Dictionary> = {
   'look.finish.satin': 'Сатин',
   'look.finish.sheen': 'Блик',
   'look.pulse': 'Пульс ритма',
-  'look.pulseHint': 'Насколько фигура вспыхивает своими цветами на каждый удар.',
+  'look.pulseHint':
+    'Насколько фигура вспыхивает своими цветами на каждый удар.',
   'look.particles': 'Частицы',
   'look.particles.none': 'Нет',
   'look.particles.sparks': 'Искры',

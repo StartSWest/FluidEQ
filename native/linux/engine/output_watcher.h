@@ -93,6 +93,14 @@ class OutputWatcher {
    * before. One eventfd write, never a wait.
    */
   void say_it_carried() noexcept;
+  /**
+   * Each channel's level, for an output of more than two; null for others,
+   * and where the displays could not be made. Stands from `load_initial`
+   * until `release_graphs`.
+   */
+  fluideq_engine::ChannelMeter* channel_meter() const noexcept {
+    return analysis_ ? analysis_->channel_meter() : nullptr;
+  }
   void say_it_was_slow() noexcept;
 
  private:

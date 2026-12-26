@@ -61,9 +61,9 @@ describe('the skills', () => {
           ...text.matchAll(
             /<this skill's folder>[\\/]((?:scripts|references)[\\/][\w.-]+)/g,
           ),
-          // A skill may write its own folder's path the Windows way; the file
-          // it names is the same one on Linux, where `\\` is not a separator.
-        ].map(([, file]) => path.join(folder, ...file.split(/[\\/]/))),
+          // A skill written for Windows' shell spells the path with `\`,
+          // which only Windows' `path.join` reads as a separator.
+        ].map(([, file]) => path.join(folder, file.replace(/\\/g, '/'))),
         ...[...text.matchAll(/`(references\/[\w-]+\.md)`/g)].map(([, file]) =>
           path.join(folder, file),
         ),

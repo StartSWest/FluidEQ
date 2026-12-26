@@ -412,11 +412,10 @@ describe('the settings that stay shared', () => {
     expect(style.getGraphLookId()).toBe(chosen);
   });
 
-  it('leaves the orientation, the meter and the titlebar wave flat', () => {
-    // The three that stayed single, each for its own reason. Which way up the
+  it('leaves the orientation and the titlebar wave flat', () => {
+    // The two that stayed single, each for its own reason. Which way up the
     // trace is drawn is a property of the drawing rather than of how much room
-    // it has, and the other two are not on the plot at all — a meter that came
-    // and went with Ctrl+F would only ever be surprising. The titlebar wave
+    // it has, and the other is not on the plot at all. The titlebar wave
     // has no hide switch since 2026-11-16 ("that one always shows"); its old
     // stored value is still read, flat, once, by the wave's own migration.
     window.localStorage.setItem('fluideq.titlebarWaveHidden', 'true');
@@ -424,16 +423,12 @@ describe('the settings that stay shared', () => {
 
     style.setGraphView('fullscreen');
     style.cycleWaveOrientation();
-    style.toggleGraphMeter();
 
     expect(stored('fluideq.waveOrientation')).toBe('down');
     expect(stored('fluideq.waveOrientation.fullscreen')).toBeNull();
-    expect(stored('fluideq.graphMeterHidden')).toBe('true');
-    expect(stored('fluideq.graphMeterHidden.fullscreen')).toBeNull();
     expect(style.getTitlebarWaveHidden()).toBe(true);
 
     style.setGraphView('normal');
-    expect(style.getGraphMeterHidden()).toBe(true);
     expect(style.getTitlebarWaveHidden()).toBe(true);
   });
 });

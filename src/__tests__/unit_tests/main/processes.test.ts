@@ -99,7 +99,8 @@ describe('process diagnostics IPC', () => {
           role: 'window',
           detail: undefined,
           memoryMb: 128,
-          cpuPercent: 2.3,
+          // As Electron said it: the list rounds what it writes, and only then.
+          cpuPercent: 2.34,
         },
         {
           pid: 99,

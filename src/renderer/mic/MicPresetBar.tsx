@@ -18,6 +18,8 @@ import {
   micStagePresetOf,
   TMicPresetStage,
 } from '../../common/mic/micStagePresets';
+import { pickedControl } from '../device/deviceDial';
+import { DeviceHand } from '../device/deviceStage';
 import VoicingIcon from '../icons/VoicingIcon';
 import { useTranslation } from '../utils/I18nContext';
 import RichPick, { IRichPickEntry } from '../widgets/RichPick';
@@ -68,38 +70,51 @@ const MicPresetBar = <S extends TMicPresetStage>({
     <div className="dsp-eq-bar mic-preset-bar">
       <div className="dsp-eq-preset dsp-eq-preset-first">
         <span className="dsp-eq-preset-label">{t('dsp.eqPreset.label')}</span>
-        <RichPick
-          entries={entries}
-          groupLabel={() => t('dsp.eqPresetGroup.mic')}
-          activeId={active?.id ?? ''}
-          onPick={pick}
-          placeholder={t('dsp.eqPreset.custom')}
-          placeholderIcon={<VoicingIcon className="rich-pick__glyph" />}
-          triggerAriaLabel={t('dsp.eqPreset.label')}
-          triggerTitle={t('dsp.eqPreset.label')}
-        />
-        <button
-          type="button"
-          className="dsp-eq-step"
-          aria-label={t('dsp.eqPreset.previous')}
-          title={t('dsp.eqPreset.previous')}
-          onClick={() => step(-1)}
+        <DeviceHand
+          id="preset.menu"
+          control={pickedControl(
+            entries,
+            active?.id ?? '',
+            t('dsp.eqPreset.custom'),
+          )}
         >
-          <svg viewBox="0 0 16 16" aria-hidden="true">
-            <path d="M10 3 5 8l5 5" />
-          </svg>
-        </button>
-        <button
-          type="button"
-          className="dsp-eq-step"
-          aria-label={t('dsp.eqPreset.next')}
-          title={t('dsp.eqPreset.next')}
-          onClick={() => step(1)}
-        >
-          <svg viewBox="0 0 16 16" aria-hidden="true">
-            <path d="m6 3 5 5-5 5" />
-          </svg>
-        </button>
+          <RichPick
+            entries={entries}
+            groupLabel={() => t('dsp.eqPresetGroup.mic')}
+            activeId={active?.id ?? ''}
+            onPick={pick}
+            placeholder={t('dsp.eqPreset.custom')}
+            placeholderIcon={<VoicingIcon className="rich-pick__glyph" />}
+            triggerAriaLabel={t('dsp.eqPreset.label')}
+            triggerTitle={t('dsp.eqPreset.label')}
+          />
+        </DeviceHand>
+        <DeviceHand id="preset.prev">
+          <button
+            type="button"
+            className="dsp-eq-step"
+            aria-label={t('dsp.eqPreset.previous')}
+            title={t('dsp.eqPreset.previous')}
+            onClick={() => step(-1)}
+          >
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M10 3 5 8l5 5" />
+            </svg>
+          </button>
+        </DeviceHand>
+        <DeviceHand id="preset.next">
+          <button
+            type="button"
+            className="dsp-eq-step"
+            aria-label={t('dsp.eqPreset.next')}
+            title={t('dsp.eqPreset.next')}
+            onClick={() => step(1)}
+          >
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path d="m6 3 5 5-5 5" />
+            </svg>
+          </button>
+        </DeviceHand>
       </div>
     </div>
   );

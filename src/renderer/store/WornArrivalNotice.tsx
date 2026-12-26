@@ -67,7 +67,11 @@ export default function WornArrivalNotice({
         onClose={clearWornArrival}
         closeLabel={t('app.dismiss')}
         actions={
-          <button type="button" className="button small subtle" onClick={back}>
+          <button
+            type="button"
+            className="button small subtle worn-arrival-notice__back"
+            onClick={back}
+          >
             <Glyph name="store" />
             {t('lookStore.arrival.back')}
           </button>

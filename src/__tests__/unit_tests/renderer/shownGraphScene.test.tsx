@@ -84,6 +84,7 @@ const mockFakeClient = (): IFakeClient => {
       idle,
       holdPicture: jest.fn(),
       probe: jest.fn(),
+      frost: jest.fn(),
       rehost: jest.fn(),
       // The picture it replaces stays up through the whole case.
       whenShown: () => mockNeverShown,
@@ -170,8 +171,10 @@ jest.mock('../../../renderer/graph/ScenePointerLayer', () => ({
 }));
 jest.mock('../../../renderer/audio/SceneAudioContext', () => ({
   useSceneAudio: () => ({
-    points: [],
-    waveform: [],
+    frames: {
+      read: () => ({ points: [], waveform: [] }),
+      subscribe: () => () => undefined,
+    },
     isPaused: false,
     readFrame: () => undefined,
   }),

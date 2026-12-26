@@ -75,6 +75,22 @@ describe('the old library index on disk', () => {
       maxShortTermLufs: -12,
     };
     expect(parseLibraryIndex(current)).toEqual(current);
+    // What a folded song is played under is a cut, of what a fold can need.
+    const folded = (foldTrimDb: unknown) =>
+      parseLibraryIndex({
+        ...current,
+        tracks: [
+          {
+            ...current.tracks[0],
+            normalization: { ...current.tracks[0].normalization, foldTrimDb },
+          },
+        ],
+      });
+    expect(folded(-9.9)?.tracks[0].normalization?.foldTrimDb).toBe(-9.9);
+    expect(folded(0)).toBeDefined();
+    [1, -40, Number.NaN, '-3'].forEach((wrong) =>
+      expect(folded(wrong)).toBeUndefined(),
+    );
     expect(
       parseLibraryIndex({
         ...current,

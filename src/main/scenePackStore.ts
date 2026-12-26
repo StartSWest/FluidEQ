@@ -13,6 +13,14 @@ import type {
   ISceneWindowColours,
   ISceneWindowColourStops,
 } from '../common/sceneWindowColours';
+import { FLUIDEQ_CREATOR_ID } from '../common/plusGallery';
+import {
+  dropOlderParts,
+  forgetSceneParts,
+  officialPartsOf,
+  trimPreviewedParts,
+  waitsForSceneParts,
+} from './plus/scenePartStore';
 import { verifyScenePackEnvelope } from './scenePackVerify';
 import { logSceneFailure } from './sceneFailures';
 import { readSceneCache, writeSceneCache } from './sceneCacheFile';
@@ -167,6 +175,9 @@ export const createScenePackStore = ({
 
   // The older versions an earlier FluidEQ kept beside each pack.
   forgetKeptVersionsIn(packsDir);
+  trimPreviewedParts(userDataDir, true, (_author, id) =>
+    fs.existsSync(fileOf(id)),
+  );
 
   /**
    * Read, decrypt and verify one cached envelope. Invalid signed content is
@@ -196,7 +207,10 @@ export const createScenePackStore = ({
           fs.rmSync(file, { force: true });
           return undefined;
         }
-        const pack = parseScenePackPayload(payload);
+        const pack = parseScenePackPayload(payload, officialPartsOf);
+        if (!pack && waitsForSceneParts(payload)) {
+          return undefined;
+        }
         if (!pack || pack.id !== id) {
           fs.rmSync(file, { force: true });
           return undefined;
@@ -309,7 +323,12 @@ export const createScenePackStore = ({
           return;
         }
         const payload = verifyScenePackEnvelope(listing.envelope);
-        const pack = payload ? parseScenePackPayload(payload) : null;
+        const pack = payload
+          ? parseScenePackPayload(payload, officialPartsOf)
+          : null;
+        if (payload && !pack && waitsForSceneParts(payload)) {
+          return;
+        }
         if (
           !pack ||
           pack.id !== listing.id ||
@@ -342,6 +361,11 @@ export const createScenePackStore = ({
           `official/${pack.id}`,
           listing.envelope,
         );
+        dropOlderParts(userDataDir, {
+          authorId: FLUIDEQ_CREATOR_ID,
+          sceneId: pack.id,
+          version: pack.version,
+        });
         if (removed[pack.id]) {
           const { [pack.id]: _removed, ...rest } = removed;
           writeAtomically(removedPath, JSON.stringify(rest));
@@ -363,6 +387,7 @@ export const createScenePackStore = ({
       forgetSummaries(id);
       fs.rmSync(packPath(id), { force: true });
       fs.rmSync(legacyPath(id), { force: true });
+      forgetSceneParts(userDataDir, FLUIDEQ_CREATOR_ID, id);
       return true;
     },
   };

@@ -20,24 +20,24 @@ export default {
     'Likes: {count}. Ein Like ist ein 👍 auf seinem Forumsbeitrag.',
   'presetCommunity.byline': 'Gepostet von {author} · {date}',
   'presetCommunity.trying':
-    'Läuft gerade. Dein Klang kommt zurück, sobald du ein anderes wählst.',
+    'Läuft gerade. Ihr Klang kommt zurück, sobald Sie ein anderes wählen.',
   'presetCommunity.cantTry':
-    'Dein EQ wurde in der eigenen Datei von Equalizer APO geändert; das Ausprobieren würde ihn verwerfen. Füge das Preset hinzu, um es zu hören.',
+    'Ihr EQ wurde in der eigenen Datei von Equalizer APO geändert; das Ausprobieren würde ihn verwerfen. Fügen Sie das Preset hinzu, um es zu hören.',
   'presetCommunity.inYours': 'Schon in Eigene',
   'presetCommunity.report': 'Auf GitHub melden',
   'presetCommunity.more': 'Mehr',
 
   'presetCommunity.loading': 'Presets werden aus dem Forum geholt…',
   'presetCommunity.offline':
-    'FluidEQ hat das Forum nicht erreicht. Prüfe die Verbindung und versuche es erneut.',
+    'FluidEQ hat das Forum nicht erreicht. Prüfen Sie die Verbindung und versuchen Sie es erneut.',
   'presetCommunity.retry': 'Erneut versuchen',
   'presetCommunity.empty':
-    'Noch nichts hier. Teile eines deiner eigenen: Öffne in Eigene sein ⋯-Menü und wähle In der Community zeigen.',
+    'Noch nichts hier. Teilen Sie eines Ihrer eigenen: Öffnen Sie in Eigene sein ⋯-Menü und wählen Sie In der Community zeigen.',
   'presetCommunity.emptyWeek':
     'Diese Woche wurde noch nichts geteilt. Beliebt und Neu zeigen den Rest.',
 
   'presetCommunity.onForum': 'Im Forum',
-  'presetCommunity.yourPost': 'Dein Beitrag im Forum',
+  'presetCommunity.yourPost': 'Ihr Beitrag im Forum',
   'presetCommunity.comments': '{count} Kommentare',
   'presetCommunity.comments.one': '1 Kommentar',
   'presetCommunity.noComments': 'Noch keine Kommentare.',
@@ -45,9 +45,9 @@ export default {
     'Likes und Kommentare erscheinen hier, sobald die Liste des Forums nachgezogen hat.',
   'presetCommunity.gone': 'Dieser Beitrag ist nicht mehr im Forum.',
   'presetCommunity.like': 'Gefällt mir',
-  'presetCommunity.liked': 'Gefällt dir',
+  'presetCommunity.liked': 'Gefällt Ihnen',
   'presetCommunity.likeElsewhere':
-    'Öffnet den Beitrag im Forum, wo du dich bei GitHub anmeldest, um ihn zu liken.',
+    'Öffnet den Beitrag im Forum, wo Sie sich bei GitHub anmelden, um ihn zu liken.',
   'presetCommunity.review': 'Im Forum bewerten',
   'presetCommunity.openPost': 'Beitrag öffnen',
 
@@ -56,25 +56,25 @@ export default {
   'presetCommunity.update': 'In der Community aktualisieren',
   'presetCommunity.listed': 'In der Community',
   'presetCommunity.listedHint':
-    'Es ist dein Beitrag im Presets-Board des Forums, unter deinem GitHub-Namen. Du kannst es jederzeit herausnehmen.',
+    'Es ist Ihr Beitrag im Presets-Board des Forums, unter Ihrem GitHub-Namen. Sie können es jederzeit herausnehmen.',
   'presetCommunity.notListed':
-    'Zeig es in der Community, um es unter deinem GitHub-Namen im Presets-Board des Forums zu posten, damit alle es ausprobieren können.',
+    'Zeigen Sie es in der Community, um es unter Ihrem GitHub-Namen im Presets-Board des Forums zu posten, damit alle es ausprobieren können.',
   'presetCommunity.changed':
-    'Du hast es seit dem Posten geändert. Aktualisiere den Beitrag, damit er zeigt, wie es jetzt klingt.',
+    'Sie haben es seit dem Posten geändert. Aktualisieren Sie den Beitrag, damit er zeigt, wie es jetzt klingt.',
   'presetCommunity.listing': 'Einen Moment…',
   'presetCommunity.unlisted': 'Aus der Community genommen',
   'presetCommunity.updated': 'In der Community aktualisiert',
   'presetCommunity.compose':
-    'Das Forum ist bei deinem Beitrag geöffnet: Melde dich dort bei GitHub an und drücke auf „Thema erstellen“.',
+    'Das Forum ist bei Ihrem Beitrag geöffnet: Melden Sie sich dort bei GitHub an und drücken Sie auf „Thema erstellen“.',
   'presetCommunity.notYours':
     'Es kam aus dem Beitrag eines anderen Mitglieds, also teilt es diese Person.',
-  'presetCommunity.signedOut': 'Melde dich zuerst im Forum bei GitHub an.',
+  'presetCommunity.signedOut': 'Melden Sie sich zuerst im Forum bei GitHub an.',
   'presetCommunity.rateLimited':
-    'GitHub bittet um eine kurze Pause. Versuche es später erneut.',
+    'GitHub bittet um eine kurze Pause. Versuchen Sie es später erneut.',
   'presetCommunity.nameTaken':
-    'Ein anderes Preset in der Community hat schon diesen Namen. Benenne deins um und zeige es dann noch einmal.',
+    'Ein anderes Preset in der Community hat schon diesen Namen. Benennen Sie Ihres um und zeigen Sie es dann noch einmal.',
   'presetCommunity.unconfigured':
     'Diese FluidEQ-Version kann nicht im Forum posten.',
   'presetCommunity.failed':
-    'Das Forum hat nicht geantwortet. Versuche es erneut.',
+    'Das Forum hat nicht geantwortet. Versuchen Sie es erneut.',
 } as const;

@@ -97,8 +97,10 @@ import { getWindowLocale } from './utils/windowLocale';
 import { rainbowGradientStops, useRainbowStops } from './utils/rainbowPalette';
 import paintFlatMeter from './waveformFlatPaint';
 import paintWaveArt from './waveformArt';
+import { createWaveFigureView, type IWaveFigureView } from './waveFigureView';
 import { watchArtImages } from './store/artImages';
 import { BODY_TINT, LIGHT_BODY_TINT } from './waveformFlatKit';
+import { type IWaveOpening, partWave } from './waveformOpening';
 import { type IRecorderView, createRecorderView } from './waveformRecorderView';
 import { advanceFlatMeter, createFlatMeterState } from './waveformFlatState';
 import './styles/WaveformVisualizer.scss';
@@ -224,9 +226,13 @@ interface IWaveformVisualizerProps {
    * What stands over the meter's label row beside its own button, told
    * whether the meter is drawing: the title bar's playing-preset plate
    * (`WavePresetPlate`). Help's picture of the bar has none, because the
-   * plate reads the reader's own preset.
+   * plate reads the reader's own preset. `openFor` says where the drawing
+   * parts for it (`waveformOpening.ts`), and that it no longer has to.
    */
-  overlay?: (isMeterOn: boolean) => ReactNode;
+  overlay?: (
+    isMeterOn: boolean,
+    openFor: (opening: IWaveOpening | undefined) => void,
+  ) => ReactNode;
 }
 
 const WaveformVisualizer = ({ overlay }: IWaveformVisualizerProps) => {
@@ -396,19 +402,24 @@ const WaveformVisualizer = ({ overlay }: IWaveformVisualizerProps) => {
   // What the styles remember between frames (`waveformFlatState.ts`), and how
   // long since the last moment was kept.
   const flatStateRef = useRef(createFlatMeterState());
+  // A worn pack's figure, with the music it has read (`waveFigureView.ts`).
+  const figureViewRef = useRef<IWaveFigureView | undefined>(undefined);
   const sinceHistoryRef = useRef({ value: 0 });
   // The recorder (`waveformRecorderView.ts`), which keeps the music it has
   // drawn, and the loudness figure it writes.
   const loudnessTextRef = useRef<HTMLSpanElement | null>(null);
   const recorderRef = useRef<IRecorderView | undefined>(undefined);
 
-  // One drawn frame, painted straight onto the canvas.
+  // Where the drawing parts for what stands over it.
+  const openingRef = useRef<IWaveOpening | undefined>(undefined);
+
+  // One frame's figure, painted straight onto the canvas.
   //
   // Not through React, deliberately. Setting state at display rate would
   // re-render this component sixty times a second to move a line, and the
   // whole reason the shape is eased at all is that redrawing is the expensive
   // part.
-  const drawFrame = useCallback((deltaMs: number) => {
+  const drawFigure = useCallback((deltaMs: number) => {
     const canvas = canvasRef.current;
     const context = contextRef.current;
     if (!canvas || !context) {
@@ -606,6 +617,31 @@ const WaveformVisualizer = ({ overlay }: IWaveformVisualizerProps) => {
     // last 8px of a 28px stage (Ivan, 2026-12-16, Bauhaus's wave a thin
     // strip with the music playing: "fix the height").
     const wornWaveNow = wornWaveRef.current;
+    const figure = wornWaveNow?.recipe.figure;
+    if (!figure) {
+      figureViewRef.current = undefined;
+    } else {
+      figureViewRef.current ??= createWaveFigureView();
+      let figureInk: string | undefined;
+      if (isOverloadingRef.current) {
+        figureInk = CLIP_STROKE;
+      } else if (isPausedRef.current) {
+        figureInk = PAUSED_STROKE;
+      }
+      const isFigureMoving = figureViewRef.current.draw({
+        context,
+        recipe: figure,
+        isLight: isLightWindow,
+        ratio,
+        box: pane,
+        stateInk: figureInk,
+        frame: fresh,
+        points: framePoints,
+        waveform: targetRef.current,
+        deltaMs: isPausedRef.current ? 0 : deltaMs,
+      });
+      return moving || isFigureMoving;
+    }
     if (wornWaveNow?.recipe.art) {
       const meterTop = FULL_HEIGHT_STYLES.has(styleRef.current)
         ? pane.y + sizeRef.current.meterOffset
@@ -725,6 +761,22 @@ const WaveformVisualizer = ({ overlay }: IWaveformVisualizerProps) => {
     return moving;
   }, []);
 
+  // The figure, and then the opening in it, whichever figure it is.
+  const drawFrame = useCallback(
+    (deltaMs: number) => {
+      const moving = drawFigure(deltaMs);
+      if (contextRef.current && openingRef.current) {
+        partWave(
+          contextRef.current,
+          openingRef.current,
+          window.devicePixelRatio || 1,
+        );
+      }
+      return moving;
+    },
+    [drawFigure],
+  );
+
   // The celebration gets the display's full rate and everything else is
   // capped at thirty; the hook reads which from the shell, so this does not
   // have to re-render for the rate to change.
@@ -739,6 +791,14 @@ const WaveformVisualizer = ({ overlay }: IWaveformVisualizerProps) => {
     isEnabled: true,
     target: canvasRef,
   });
+
+  const openFor = useCallback(
+    (opening: IWaveOpening | undefined) => {
+      openingRef.current = opening;
+      kickFrames();
+    },
+    [kickFrames],
+  );
 
   // A worn pack's picture that has finished decoding is drawn on the next
   // frame (`artImages.ts`).
@@ -919,7 +979,9 @@ const WaveformVisualizer = ({ overlay }: IWaveformVisualizerProps) => {
         className={`waveform-visualizer waveform-visualizer--${style}${isActive && !isOff ? ' is-active' : ''}${
           isPaused && !isOff ? ' is-paused' : ''
         }${isOverloading && !isOff ? ' is-clipping' : ''}${isOff ? ' is-off' : ''}${
-          !isOff && FULL_HEIGHT_STYLES.has(drawableStyle)
+          !isOff &&
+          (wornWave?.recipe.figure !== undefined ||
+            FULL_HEIGHT_STYLES.has(drawableStyle))
             ? ' is-full-height'
             : ''
         }`}
@@ -1022,7 +1084,7 @@ const WaveformVisualizer = ({ overlay }: IWaveformVisualizerProps) => {
       </button>
       {/* The playing preset, over the label row and beside the meter's own
           button for the reason above. */}
-      {overlay?.(!isOff)}
+      {overlay?.(!isOff, openFor)}
     </div>
   );
 };

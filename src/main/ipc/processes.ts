@@ -46,6 +46,7 @@ import {
   IAppProcess,
   byRole,
   isGameCardPage,
+  isOrnamentsPage,
   isTrayMenuPage,
   megabytes,
   roleFor,
@@ -147,6 +148,7 @@ export const registerProcessIpc = (
       appWindowPid: processIdOf(window?.webContents),
       gameCardPids: pidsOf(pages, isGameCardPage),
       trayMenuPids: pidsOf(pages, isTrayMenuPage),
+      ornamentPids: pidsOf(pages, isOrnamentsPage),
     };
 
     const rows: IAppProcess[] = app.getAppMetrics().map((metric) => {
@@ -161,8 +163,8 @@ export const registerProcessIpc = (
           role === 'helper' ? (metric.name ?? metric.serviceName) : undefined,
         // `workingSetSize` is in kilobytes, which is the units mistake that
         // makes a 900 MB renderer look like 900 KB and get ignored.
-        memoryMb: Math.round(metric.memory.workingSetSize / 1024),
-        cpuPercent: Math.round(metric.cpu.percentCPUUsage * 10) / 10,
+        memoryMb: metric.memory.workingSetSize / 1024,
+        cpuPercent: metric.cpu.percentCPUUsage,
         cpuSeconds: metric.cpu.cumulativeCPUUsage,
       };
     });

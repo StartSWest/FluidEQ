@@ -124,3 +124,95 @@ it('does not bring back the songs of a root removed while it was walked', async 
   await walk;
   expect(store.trackCount()).toBe(0);
 });
+
+/** The folder answers no longer, as every folder of a pulled drive does. */
+const dropsOut = (...folders: string[]) => {
+  const { readdir } = fs.promises;
+  jest.spyOn(console, 'error').mockImplementation(() => undefined);
+  return jest
+    .spyOn(fs.promises, 'readdir')
+    .mockImplementation(((dir: string, ...rest: []) =>
+      folders.includes(path.basename(dir))
+        ? Promise.reject(Object.assign(new Error('gone'), { code: 'ENOENT' }))
+        : readdir(dir, ...rest)) as unknown as typeof readdir);
+};
+
+describe('a drive that drops out during a walk', () => {
+  afterEach(() => jest.restoreAllMocks());
+
+  it('keeps the songs of the folders that would not list, and still sweeps the rest', async () => {
+    const { music, store, root, runner } = setUp([
+      'A/one.mp3',
+      'A/two.mp3',
+      'B/three.mp3',
+      'B/deep/four.mp3',
+    ]);
+    opened = store;
+    await runner.request([root.id]);
+    fs.rmSync(path.join(music, 'A', 'two.mp3'));
+    dropsOut('B');
+    await runner.rescanAll(false);
+    expect(store.trackByPath(path.join(music, 'A', 'two.mp3'))).toBeUndefined();
+    expect(store.trackCount()).toBe(3);
+
+    // Read again, what is truly gone from there goes.
+    jest.restoreAllMocks();
+    fs.rmSync(path.join(music, 'B', 'three.mp3'));
+    await runner.rescanAll(false);
+    expect(store.trackCount()).toBe(2);
+  });
+
+  it('keeps everything when it is the root itself', async () => {
+    const { music, store, root, runner } = setUp(['one.mp3', 'A/two.mp3']);
+    opened = store;
+    await runner.request([root.id]);
+    dropsOut(path.basename(music));
+    await runner.rescanAll(false);
+    expect(store.trackCount()).toBe(2);
+  });
+
+  it('keeps a file listed and then silent', async () => {
+    const { store, root, runner } = setUp(['one.mp3', 'two.mp3']);
+    opened = store;
+    await runner.request([root.id]);
+    const { stat } = fs.promises;
+    jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    jest
+      .spyOn(fs.promises, 'stat')
+      .mockImplementation(((file: string) =>
+        path.basename(file) === 'two.mp3'
+          ? Promise.reject(new Error('gone'))
+          : stat(file)) as unknown as typeof stat);
+    await runner.rescanAll(false);
+    expect(store.trackCount()).toBe(2);
+  });
+});
+
+it('hands a removed folder’s songs to the folder around it', async () => {
+  const { music, store, root, runner } = setUp(['Rock/one.mp3', 'two.mp3']);
+  opened = store;
+  // Rock was there first, so its song is Rock's though Music holds it too.
+  store.removeRoot(root.id);
+  const rock = buildRoot(path.join(music, 'Rock'));
+  store.addRoots([rock]);
+  await runner.request([rock.id]);
+  const around = buildRoot(music);
+  store.addRoots([around]);
+  await runner.request([around.id]);
+  const file = path.join(music, 'Rock', 'one.mp3');
+  const addedAt = store.trackByPath(file)?.addedAt;
+  expect(store.trackByPath(file)?.rootId).toBe(rock.id);
+
+  store.removeRoot(rock.id);
+
+  expect(store.trackByPath(file)).toMatchObject({
+    rootId: around.id,
+    addedAt,
+  });
+  expect(store.root(around.id)?.trackCount).toBe(2);
+  // And the next walk finds it Music's own rather than unconfirmed.
+  await runner.rescanAll(false);
+  expect(store.trackCount()).toBe(2);
+  store.removeRoot(around.id);
+  expect(store.trackCount()).toBe(0);
+});

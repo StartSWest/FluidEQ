@@ -6,6 +6,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import { lookInPlus, type ILookListing } from '../../common/lookStore';
 import { openPlusPlace } from '../plus/plusNavigation';
+import SaleFrom from '../plus/saleFrom';
 import { useTranslation } from '../utils/I18nContext';
 import LookPlusWords from './LookPlusWords';
 import ThemesCoverFlow from './ThemesCoverFlow';
@@ -46,21 +47,23 @@ export default function ThemesPlusBand({
       className="themes-band themes-band--flow"
       aria-labelledby="themes-band-title"
     >
-      <LookPlusWords
-        titleId="themes-band-title"
-        eyebrow={t('lookStore.band.eyebrow')}
-        title={t('lookStore.band.title')}
-        body={t('lookStore.band.body')}
-        keys={
-          <button
-            type="button"
-            className="button small subtle"
-            onClick={() => openPlusPlace('theme')}
-          >
-            {t('lookStore.band.credits')}
-          </button>
-        }
-      />
+      <SaleFrom place="store-front">
+        <LookPlusWords
+          titleId="themes-band-title"
+          eyebrow={t('lookStore.band.eyebrow')}
+          title={t('lookStore.band.title')}
+          body={t('lookStore.band.body')}
+          keys={
+            <button
+              type="button"
+              className="button small subtle"
+              onClick={() => openPlusPlace('theme')}
+            >
+              {t('lookStore.band.credits')}
+            </button>
+          }
+        />
+      </SaleFrom>
       <ThemesCoverFlow themes={inPlus} onOpen={onOpen} />
     </section>
   );

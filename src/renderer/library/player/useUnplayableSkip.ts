@@ -23,6 +23,7 @@ import {
 import { ILibraryQueue } from '../../../common/library/queue';
 import { releasePlayback } from '../../audio/playbackOwner';
 import type { TSetPlaybackHandoff } from '../../audio/playbackHandoff';
+import { reportError } from '../../utils/logger';
 import { decideUnplayableSkip } from './unplayableSkip';
 
 export interface IUnplayableNotice {
@@ -61,8 +62,8 @@ export const useUnplayableSkip = (options: {
     undefined,
   );
 
-  const skipUnplayable = useCallback(
-    (trackId: string, title: string) => {
+  const decide = useCallback(
+    (trackId: string, title: string, isFolderGone: boolean) => {
       const { current } = queueRef;
       if (!current) {
         return;
@@ -71,11 +72,14 @@ export const useUnplayableSkip = (options: {
         current,
         trackId,
         passedOverRef.current,
+        isFolderGone,
       );
       if (decision.kind === 'ignore') {
         return;
       }
-      passedOverRef.current.add(trackId);
+      if (!isFolderGone) {
+        passedOverRef.current.add(trackId);
+      }
       if (decision.kind === 'next') {
         setRetainWhenHidden(true);
         setQueue(decision.queue);
@@ -89,6 +93,21 @@ export const useUnplayableSkip = (options: {
       setIsPlaying(false);
     },
     [queueRef, setIsPlaying, setIsUnplayable, setQueue, setRetainWhenHidden],
+  );
+
+  // Main is asked first, since only it can look at the folder. A song chosen
+  // while it does is why `decide` looks at the list again.
+  const skipUnplayable = useCallback(
+    (trackId: string, title: string) => {
+      window.electron.ipcRenderer
+        .isLibraryFolderGone(trackId)
+        .catch(() => false)
+        .then((isGone) => decide(trackId, title, isGone))
+        .catch((error: unknown) =>
+          reportError('A song that did not open was not passed over', error),
+        );
+    },
+    [decide],
   );
 
   const noteTrackOpened = useCallback(() => {

@@ -36,6 +36,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type ReactNode,
 } from 'react';
 import useCtrlWheel from 'renderer/widgets/useCtrlWheel';
 import { useLatestCall } from 'renderer/utils/utils';
@@ -89,6 +90,15 @@ interface IFrequencyBandProps {
   onGainReset?: (filterId: string) => void;
   /** One colour for the band's slider instead of its place on the spectrum. */
   ink?: IBandColor;
+  /**
+   * More controls inside the column, where a theme's device drew them
+   * (`EqDeviceBand`): in it, so that the column's own gestures, its menu
+   * among them, hold over them too. The same element while nothing in it
+   * changes, or the band draws again at every step of a drag (`memo`).
+   */
+  tools?: ReactNode;
+  /** Its slider is taken hold of wherever it is pressed (`RangeInput`). */
+  isRolled?: boolean;
 }
 
 const FrequencyBand = forwardRef(
@@ -110,6 +120,8 @@ const FrequencyBand = forwardRef(
       onQualityWheel,
       onGainReset,
       ink,
+      tools,
+      isRolled = false,
     }: IFrequencyBandProps,
     ref: ForwardedRef<HTMLDivElement>,
   ) => {
@@ -429,6 +441,7 @@ const FrequencyBand = forwardRef(
               isReadOnly={isGainDisabled}
               colorProgress={colorProgress}
               ink={ink}
+              isRolled={isRolled}
               showNumberInput={false}
             />
           </div>
@@ -437,6 +450,7 @@ const FrequencyBand = forwardRef(
             {filter.gain.toFixed(1)}
           </span>
         </div>
+        {tools}
       </div>
     );
   },

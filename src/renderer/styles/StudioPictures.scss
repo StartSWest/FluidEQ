@@ -87,7 +87,7 @@ it under the terms of the GNU General Public License version 3 or later.
   .studio-picture__name {
     flex: 1 1 auto;
     min-width: 0;
-    overflow: hidden;
+    overflow: clip visible;
     overflow-wrap: normal;
     text-overflow: ellipsis;
     white-space: nowrap;

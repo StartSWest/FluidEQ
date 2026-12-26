@@ -89,7 +89,8 @@ export interface IEngineOutputHealth {
    */
   channels?: number;
   /**
-   * What the room does with them — `off`, `no-head`, `front-stage`, `music`
+   * What the room does with them — `off`, `no-head`, `no-recording` (a
+   * recorded room whose recording is not there, 1.41), `front-stage`, `music`
    * (a stereo stream upmixed to the whole ring), `5.1`,
    * `7.1`, `on` — in the engine's words; the card's chip translates. Absent
    * from older engines.
@@ -171,6 +172,7 @@ export const LATENCY_STAGES = [
   'leveler',
   'restoration',
   'deEsser',
+  'dialogue',
   'exciter',
   'bassForge',
   'linearEq',
@@ -210,6 +212,7 @@ export interface IEngineLatency {
 export const ROOM_STATES = [
   'off',
   'no-head',
+  'no-recording',
   'front-stage',
   'music',
   '5.1',
@@ -432,6 +435,26 @@ export const engineRunsKnobEq = (dllVersion: string | undefined): boolean =>
 export const ENGINE_BAND_DRIVE_SINCE: readonly [number, number] = [1, 37];
 export const engineRunsBandDrive = (dllVersion: string | undefined): boolean =>
   engineAtLeast(dllVersion, ENGINE_BAND_DRIVE_SINCE);
+
+/**
+ * Dialogue, from its own DIAL trailer: a film's voices held over its blasts.
+ * An older engine refuses a line carrying the trailer and bypasses the whole
+ * rack, so the app takes it off for one (`withoutDialogue`), and the page
+ * says the engine needs updating instead of showing dials that do nothing.
+ */
+export const ENGINE_DIALOGUE_SINCE: readonly [number, number] = [1, 38];
+export const engineRunsDialogue = (dllVersion: string | undefined): boolean =>
+  engineAtLeast(dllVersion, ENGINE_DIALOGUE_SINCE);
+
+/**
+ * Each channel of an output with more than two, measured by the engine and read
+ * by the meter under the outputs. An older one is not asked, and its 5.1 or 7.1
+ * output keeps the meter of left and right.
+ */
+export const ENGINE_CHANNEL_LEVELS_SINCE: readonly [number, number] = [1, 44];
+export const engineMeasuresChannels = (
+  dllVersion: string | undefined,
+): boolean => engineAtLeast(dllVersion, ENGINE_CHANNEL_LEVELS_SINCE);
 
 /** Versioned Room commands and truthful comparison telemetry. */
 export const ENGINE_ROOM_SINCE: readonly [number, number] = [1, 11];

@@ -10,6 +10,7 @@ import type { TranslationKey } from 'common/i18n';
 import type { IGalleryScene } from 'common/plusGallery';
 import { sceneMakerOf } from 'common/sceneMaker';
 import { resolveSceneName, type IScenePack } from 'common/scenePacks';
+import { sceneItem } from 'common/storeSteps';
 import type { TGallerySceneFailure } from 'main/ipc/plusGallery';
 import Avatar from '../community/Avatar';
 import Glyph from '../community/Glyph';
@@ -50,7 +51,8 @@ import SceneSteps from './SceneSteps';
 import StageMoveBadge from './StageMoveBadge';
 import SceneTaste from './SceneTaste';
 import SceneVersions from './SceneVersions';
-import { useKeepsLook, useOwnsLook } from './sceneStore';
+import { noteStoreStep } from './saleFrom';
+import { useKeepsLook, useOwnsLook, useSceneStore } from './sceneStore';
 import SceneWays from './SceneWays';
 
 /** Cards under "More by": one row on a wide pane, two on a narrow one. */
@@ -122,6 +124,16 @@ export default function ScenePage({
   const [demo, setDemo] = useState(false);
   const name = resolveSceneName(scene, locale);
   const own = scene.authorId === me;
+  // For the Store's anonymous daily counts: a scene this account can still
+  // get, once the server has said which ones it has. Before that every scene
+  // reads as one it has not.
+  const item = sceneItem(scene);
+  const mayGet = useSceneStore().store !== undefined && !owned;
+  useEffect(() => {
+    if (mayGet) {
+      noteStoreStep('opened', item);
+    }
+  }, [item, mayGet]);
   // Who made it decides how it is run (`sceneRules.ts`), and FluidEQ's own
   // collection is not a stranger's. Asked from the author's account alone,
   // every official scene looked like a member's to anyone but its publisher,
@@ -366,7 +378,12 @@ export default function ScenePage({
           {preview.state === 'taste' && (
             <SceneTaste
               url={preview.url}
-              onShown={() => setClipShown(true)}
+              onShown={() => {
+                setClipShown(true);
+                if (mayGet) {
+                  noteStoreStep('tried', item);
+                }
+              }}
               onOver={() => setPreview({ state: 'locked', tasted: false })}
             />
           )}

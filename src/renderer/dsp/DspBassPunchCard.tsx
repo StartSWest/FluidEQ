@@ -4,7 +4,11 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
+import { useRef } from 'react';
 import { DSP_DEFAULTS, IBassPunchSettings } from '../../common/dsp/chain';
+import DevicePicture from '../device/DevicePicture';
+import { DeviceHand } from '../device/deviceStage';
+import startBassPunchReader from '../device/readers/bassPunch';
 import { useTranslation } from '../utils/I18nContext';
 import DspBassPunchBar from './DspBassPunchBar';
 import DspBassPunchGraph from './DspBassPunchGraph';
@@ -40,6 +44,9 @@ const DspBassPunchCard = ({
   onToggle,
 }: IDspBassPunchCardProps) => {
   const { t } = useTranslation();
+  // A device's reader is begun once and asks each frame whether the stage runs.
+  const isOn = useRef(bassPunch.enabled);
+  isOn.current = bassPunch.enabled;
 
   /**
    * Any change to the sound makes the result Custom; bypass does not.
@@ -85,26 +92,37 @@ const DspBassPunchCard = ({
           >
             {t('dsp.bassPunch.isolate')}
           </span>
-          <Switch
-            id="dsp-bass-punch-isolate"
-            isOn={bassPunch.isolate}
-            isDisabled={!bassPunch.enabled}
-            handleToggle={() => {
-              onPatch({ ...bassPunch, isolate: !bassPunch.isolate });
-              onCommit();
+          <DeviceHand
+            id="stage.isolate"
+            control={{
+              value: bassPunch.isolate,
+              text: { off: !bassPunch.enabled },
             }}
-            ariaLabel={t('dsp.bassPunch.isolate')}
-          />
+          >
+            <Switch
+              id="dsp-bass-punch-isolate"
+              isOn={bassPunch.isolate}
+              isDisabled={!bassPunch.enabled}
+              handleToggle={() => {
+                onPatch({ ...bassPunch, isolate: !bassPunch.isolate });
+                onCommit();
+              }}
+              ariaLabel={t('dsp.bassPunch.isolate')}
+            />
+          </DeviceHand>
         </div>
       }
     >
-      <DspBassPunchGraph bassPunch={bassPunch} />
+      <DevicePicture read={() => startBassPunchReader(() => isOn.current)}>
+        <DspBassPunchGraph bassPunch={bassPunch} />
+      </DevicePicture>
 
       <div className="dsp-band dsp-bass-punch-controls">
         <div className="dsp-band-dials">
           {/* Focus within the bass band. The final contribution filter also
               contains the sidebands created by changing the bass envelope. */}
           <Dial
+            place="bassPunch.punch.split"
             labelKey="dsp.bassPunch.splitHz"
             value={bassPunch.splitHz}
             defaultValue={DSP_DEFAULTS.bassPunch.splitHz}
@@ -120,6 +138,7 @@ const DspBassPunchCard = ({
               leading edge, right of it hardens it; zero leaves the transient
               exactly as it arrived. Bounds mirror `RANGES.bassPunchShape`. */}
           <Dial
+            place="bassPunch.punch.attack"
             labelKey="dsp.bassPunch.attack"
             value={bassPunch.attack}
             defaultValue={DSP_DEFAULTS.bassPunch.attack}
@@ -137,6 +156,7 @@ const DspBassPunchCard = ({
               and this shapes the tail after they have converged. A profile can
               hit hard and decay short. */}
           <Dial
+            place="bassPunch.punch.sustain"
             labelKey="dsp.bassPunch.sustain"
             value={bassPunch.sustain}
             defaultValue={DSP_DEFAULTS.bassPunch.sustain}
@@ -152,6 +172,7 @@ const DspBassPunchCard = ({
               note, which is real tail energy and the one thing a neighbour
               through a wall can hear. */}
           <Dial
+            place="bassPunch.punch.bloom"
             labelKey="dsp.bassPunch.bloomAmount"
             value={bassPunch.bloomAmount}
             defaultValue={DSP_DEFAULTS.bassPunch.bloomAmount}
@@ -167,6 +188,7 @@ const DspBassPunchCard = ({
               amount is zero, which is why four profiles still carry a figure
               here. Bounds mirror `RANGES.bassPunchBloomDecayMs`. */}
           <Dial
+            place="bassPunch.punch.decay"
             labelKey="dsp.bassPunch.bloomDecayMs"
             value={bassPunch.bloomDecayMs}
             defaultValue={DSP_DEFAULTS.bassPunch.bloomDecayMs}
@@ -181,6 +203,7 @@ const DspBassPunchCard = ({
           {/* Tail duck clears the added bloom under a new bass hit. Without
               bloom there is no generated tail for this control to reduce. */}
           <Dial
+            place="bassPunch.punch.duck"
             labelKey="dsp.bassPunch.duck"
             value={bassPunch.duck}
             defaultValue={DSP_DEFAULTS.bassPunch.duck}
@@ -193,6 +216,7 @@ const DspBassPunchCard = ({
             onChange={(duck) => patch({ duck })}
           />
           <Dial
+            place="bassPunch.punch.mix"
             labelKey="dsp.bassPunch.mix"
             value={bassPunch.mix * 100}
             defaultValue={DSP_DEFAULTS.bassPunch.mix * 100}

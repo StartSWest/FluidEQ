@@ -7,6 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import fs from 'fs';
 import path from 'path';
 import {
+  isStudioChatRestart,
   readStudioChatPicks,
   type IStudioChatMade,
   type IStudioChatPicks,
@@ -274,6 +275,7 @@ export const readEntry = (raw: unknown): TStudioChatEntry | undefined => {
     ),
     state,
     ...stopOfSaved(raw),
+    ...(isStudioChatRestart(raw.restarted) ? { restarted: raw.restarted } : {}),
     ...(typeof raw.version === 'number' && Number.isInteger(raw.version)
       ? { version: raw.version }
       : {}),

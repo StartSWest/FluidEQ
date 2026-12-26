@@ -6,6 +6,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import { DSP_DEFAULTS, IRoomSettings } from '../../common/dsp/chain';
 import { withSoloWhileFed } from '../../common/dsp/roomSpeakers';
+import DeviceChoice from '../device/DeviceChoice';
+import { DeviceHand } from '../device/deviceStage';
 import { useTranslation } from '../utils/I18nContext';
 import SegmentedControl from '../widgets/SegmentedControl';
 import Switch from '../widgets/Switch';
@@ -49,16 +51,61 @@ const DspRoomTune = ({
   const { t } = useTranslation();
   const isOn = room.enabled;
   const isNew = room.rendererVersion === 2;
+  // A recording brings its own walls; its tail is still the dials' to shape.
+  const isRecorded = room.recording !== 0;
   const hasTail = isNew && room.ambienceMix > 0;
+  const bass = {
+    name: t('dsp.room.groupBass'),
+    value: room.bassManagement ? 'sub' : 'full',
+    options: [
+      { value: 'sub', label: t('dsp.room.bass.sub') },
+      { value: 'full', label: t('dsp.room.bass.full') },
+    ],
+    onChange: (choice: string) => {
+      onShape({ bassManagement: choice === 'sub' });
+      onCommit();
+    },
+  };
+  const music = {
+    name: t('dsp.room.groupMusic'),
+    value: room.musicUpmix ? 'fill' : 'front',
+    options: [
+      { value: 'front', label: t('dsp.room.music.front') },
+      { value: 'fill', label: t('dsp.room.music.fill') },
+    ],
+    onChange: (choice: string) => {
+      // Back to the front stage, only the front pair is fed: a solo on any
+      // other speaker is let go in the same change, not a moment later when
+      // the engine reports it — that moment would be silence. Unless a
+      // surround stream is what is playing, which this switch does not touch.
+      const mutes =
+        choice === 'fill' || isSurround
+          ? room.mutes
+          : withSoloWhileFed(room.mutes, FRONT_FED);
+      onShape({
+        musicUpmix: choice === 'fill',
+        ...(mutes === room.mutes ? {} : { mutes: [...mutes] }),
+      });
+      onCommit();
+    },
+  };
 
   return (
     <div className="dsp-room-tune">
       <div className="dsp-band">
         <div className="dsp-band-head">
-          <span className="dsp-band-title">{t('dsp.room.tune.character')}</span>
+          <span
+            className="dsp-band-title"
+            title={t(
+              isNew ? 'dsp.room.tune.characterHint' : 'dsp.room.classic.hint',
+            )}
+          >
+            {t('dsp.room.tune.character')}
+          </span>
         </div>
         <div className="dsp-band-dials">
           <Dial
+            place="room.character.size"
             labelKey="dsp.room.size"
             value={room.sizeM}
             min={2}
@@ -66,11 +113,12 @@ const DspRoomTune = ({
             step={0.1}
             unit="m"
             defaultValue={DSP_DEFAULTS.room.sizeM}
-            isDisabled={!canShape}
+            isDisabled={!canShape || isRecorded}
             onChange={(sizeM) => onShape({ sizeM })}
             onCommit={onCommit}
           />
           <Dial
+            place="room.character.walls"
             labelKey="dsp.room.walls"
             value={room.walls}
             min={0}
@@ -78,13 +126,14 @@ const DspRoomTune = ({
             step={0.01}
             unit=""
             defaultValue={DSP_DEFAULTS.room.walls}
-            isDisabled={!canShape}
+            isDisabled={!canShape || isRecorded}
             onChange={(walls) => onShape({ walls })}
             onCommit={onCommit}
           />
           {isNew ? (
             <>
               <Dial
+                place="room.character.decay"
                 labelKey="dsp.room.tune.decay"
                 value={room.ambienceDecayS}
                 min={0.1}
@@ -97,6 +146,7 @@ const DspRoomTune = ({
                 onCommit={onCommit}
               />
               <Dial
+                place="room.character.damping"
                 labelKey="dsp.room.tune.damping"
                 value={room.ambienceDampingHz}
                 min={1000}
@@ -116,18 +166,25 @@ const DspRoomTune = ({
         </p>
         {isNew ? (
           <div className="dsp-room-check">
-            <Switch
-              id="dsp-room-preserve"
-              ariaLabel={t('dsp.room.tune.preserve')}
-              isOn={room.preservePosition}
-              isDisabled={!isOn}
-              handleToggle={() => {
-                onShape({ preservePosition: !room.preservePosition });
-                onCommit();
-              }}
-            />
+            <DeviceHand
+              id="character.preserve"
+              control={{ value: room.preservePosition, text: { off: !isOn } }}
+            >
+              <Switch
+                id="dsp-room-preserve"
+                ariaLabel={t('dsp.room.tune.preserve')}
+                isOn={room.preservePosition}
+                isDisabled={!isOn}
+                handleToggle={() => {
+                  onShape({ preservePosition: !room.preservePosition });
+                  onCommit();
+                }}
+              />
+            </DeviceHand>
             <div className="dsp-room-check__text">
-              <span>{t('dsp.room.tune.preserve')}</span>
+              <span title={t('dsp.room.tune.preserveHint')}>
+                {t('dsp.room.tune.preserve')}
+              </span>
               <span className="dsp-band-hint">
                 {t('dsp.room.tune.preserveHint')}
               </span>
@@ -138,7 +195,10 @@ const DspRoomTune = ({
 
       <div className="dsp-band">
         <div className="dsp-band-head">
-          <span className="dsp-band-title">
+          <span
+            className="dsp-band-title"
+            title={t('dsp.room.tune.centreHint')}
+          >
             {t('dsp.room.tune.bassCentre')}
           </span>
         </div>
@@ -148,17 +208,19 @@ const DspRoomTune = ({
           </span>
           <div className="dsp-room-row__controls">
             <SegmentedControl
-              name={t('dsp.room.groupBass')}
-              value={room.bassManagement ? 'sub' : 'full'}
+              name={bass.name}
+              value={bass.value}
               isDisabled={!isOn}
-              options={[
-                { value: 'sub', label: t('dsp.room.bass.sub') },
-                { value: 'full', label: t('dsp.room.bass.full') },
-              ]}
-              onChange={(choice) => {
-                onShape({ bassManagement: choice === 'sub' });
-                onCommit();
-              }}
+              options={bass.options}
+              onChange={bass.onChange}
+            />
+            <DeviceChoice
+              id="bass.management"
+              name={bass.name}
+              value={bass.value}
+              isDisabled={!isOn}
+              options={bass.options}
+              onChange={bass.onChange}
             />
             <RoomCrossoverGlyph
               crossoverHz={room.crossoverHz}
@@ -166,6 +228,7 @@ const DspRoomTune = ({
             />
             <div className="dsp-room-row__dial">
               <Dial
+                place="room.bass.crossover"
                 labelKey="dsp.room.crossover"
                 value={room.crossoverHz}
                 min={40}
@@ -187,6 +250,7 @@ const DspRoomTune = ({
           <div className="dsp-room-row__controls">
             <div className="dsp-room-row__dial">
               <Dial
+                place="room.bass.centre"
                 labelKey="dsp.room.centre"
                 value={room.centreDb}
                 min={-12}
@@ -201,6 +265,7 @@ const DspRoomTune = ({
             </div>
             <div className="dsp-room-row__dial">
               <Dial
+                place="room.bass.sub"
                 labelKey="dsp.room.sub"
                 value={room.subDb}
                 min={-12}
@@ -223,7 +288,12 @@ const DspRoomTune = ({
 
       <div className="dsp-band">
         <div className="dsp-band-head">
-          <span className="dsp-band-title">{t('dsp.room.tune.stereo')}</span>
+          <span
+            className="dsp-band-title"
+            title={t('dsp.room.tune.stereoHint')}
+          >
+            {t('dsp.room.tune.stereo')}
+          </span>
         </div>
         <div className="dsp-room-row">
           <span className="dsp-room-row__label" title={t('dsp.room.musicHint')}>
@@ -231,29 +301,19 @@ const DspRoomTune = ({
           </span>
           <div className="dsp-room-row__controls">
             <SegmentedControl
-              name={t('dsp.room.groupMusic')}
-              value={room.musicUpmix ? 'fill' : 'front'}
+              name={music.name}
+              value={music.value}
               isDisabled={!isOn}
-              options={[
-                { value: 'front', label: t('dsp.room.music.front') },
-                { value: 'fill', label: t('dsp.room.music.fill') },
-              ]}
-              onChange={(choice) => {
-                // Back to the front stage, only the front pair is fed: a
-                // solo on any other speaker is let go in the same change,
-                // not a moment later when the engine reports it — that
-                // moment would be silence. Unless a surround stream is what
-                // is playing, which this switch does not touch.
-                const mutes =
-                  choice === 'fill' || isSurround
-                    ? room.mutes
-                    : withSoloWhileFed(room.mutes, FRONT_FED);
-                onShape({
-                  musicUpmix: choice === 'fill',
-                  ...(mutes === room.mutes ? {} : { mutes: [...mutes] }),
-                });
-                onCommit();
-              }}
+              options={music.options}
+              onChange={music.onChange}
+            />
+            <DeviceChoice
+              id="stereo.fill"
+              name={music.name}
+              value={music.value}
+              isDisabled={!isOn}
+              options={music.options}
+              onChange={music.onChange}
             />
             <RoomRingGlyph
               isFilled={room.musicUpmix}
@@ -261,6 +321,7 @@ const DspRoomTune = ({
             />
             <div className="dsp-room-row__dial">
               <Dial
+                place="room.stereo.music"
                 labelKey="dsp.room.music.amount"
                 value={room.upmixAmount}
                 min={0}

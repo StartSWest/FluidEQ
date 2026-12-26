@@ -22,7 +22,7 @@ import {
 } from '../../../renderer/graph/liveGraphBand';
 import { SPECTRUM_START } from '../../../renderer/graph/graphFrequencyRanges';
 import { MAX_GAIN, MIN_GAIN } from '../../../common/constants';
-import { createAxisCells } from '../../../renderer/utils/autoBalanceCapture';
+import { createAxisCells } from '../../../renderer/utils/axisCells';
 
 const RATE = 48_000;
 const axis = createFrequencyAxis(RATE);

@@ -7,6 +7,7 @@ it under the terms of the GNU General Public License version 3 or later.
 */
 
 import { LEVEL_FLOOR_DB, LEVEL_HOT_DB, levelFraction } from '../outputLevel';
+import { drawVuScale } from './meterVu';
 
 /**
  * What the meter prints round its strips — the scale, the channel letters,
@@ -16,6 +17,8 @@ import { LEVEL_FLOOR_DB, LEVEL_HOT_DB, levelFraction } from '../outputLevel';
 
 /** The dB marks the strips are read against, on either side of the pair. */
 const SCALE_GAP = 5;
+/** The VU's numbers have no ticks beside them: its scale is in the slot. */
+const VU_GAP = 6;
 const SCALE_MARKS: readonly number[] = [0, -6, -12, -20, -30, -40, -60];
 
 /**
@@ -93,6 +96,13 @@ export interface IChipPlace {
    * Without one the chip is a faint tint of the ink over the window.
    */
   ground?: string;
+  /** The name alone, for a case that has a place of its own for it. */
+  isBare?: boolean;
+  /**
+   * A name on two lines where one line's place leaves no room above it: how
+   * far lower it stands, and the largest it is printed.
+   */
+  twoLines?: { drop: number; size: number };
 }
 
 /** The name as it is printed: its lines, their size and tracking, the chip's width. */
@@ -165,6 +175,7 @@ export const fitChipName = (
   name: string,
   maxWidth: number,
   measure: TMeasure,
+  largestOfTwo = CHIP_FITS[0][0],
 ): IChipFit => {
   const oneLine = CHIP_FITS.map(([size, spacing]) => ({
     lines: [name],
@@ -177,11 +188,13 @@ export const fitChipName = (
   }
   const words = name.split(/\s+/).filter(Boolean);
   if (words.length > 1) {
-    const twoLines = CHIP_FITS.map(([size, spacing]) => ({
-      ...bestBreak(words, size, spacing, measure),
-      size,
-      spacing,
-    })).find((fit) => fit.width <= maxWidth);
+    const twoLines = CHIP_FITS.filter(([size]) => size <= largestOfTwo)
+      .map(([size, spacing]) => ({
+        ...bestBreak(words, size, spacing, measure),
+        size,
+        spacing,
+      }))
+      .find((fit) => fit.width <= maxWidth);
     if (twoLines) {
       return twoLines;
     }
@@ -224,15 +237,53 @@ export const layoutChip = (
   centreX: number,
   measure: TMeasure,
 ) => {
-  const fit = fitChipName(name, place.maxWidth, measure);
+  const fit = fitChipName(name, place.maxWidth, measure, place.twoLines?.size);
   const height = place.height + (fit.lines.length - 1) * chipLineStep(fit.size);
   return {
     fit,
     x: centreX - fit.width / 2,
-    y: place.bottom - height,
+    y:
+      place.bottom +
+      (fit.lines.length > 1 ? (place.twoLines?.drop ?? 0) : 0) -
+      height,
     width: fit.width,
     height,
   };
+};
+
+const setChipType = (
+  context: CanvasRenderingContext2D,
+  size: number,
+  spacing: number,
+) => {
+  context.font = `700 ${size}px system-ui, sans-serif`;
+  if ('letterSpacing' in context) {
+    context.letterSpacing = `${spacing}px`;
+  }
+};
+
+const measureIn =
+  (context: CanvasRenderingContext2D): TMeasure =>
+  (text, size, spacing) => {
+    setChipType(context, size, spacing);
+    return context.measureText(text).width;
+  };
+
+/** On how many lines the chip prints a name in its place. */
+export const chipLines = (
+  context: CanvasRenderingContext2D,
+  name: string,
+  place: IChipPlace,
+): number => {
+  context.save();
+  const { lines } = fitChipName(
+    name,
+    place.maxWidth,
+    measureIn(context),
+    place.twoLines?.size,
+  );
+  context.restore();
+  return lines.length;
 };
 
 /**
@@ -247,17 +298,8 @@ const drawStyleChip = (
   place: IChipPlace,
 ) => {
   context.save();
-  const setType = (size: number, spacing: number) => {
-    context.font = `700 ${size}px system-ui, sans-serif`;
-    if ('letterSpacing' in context) {
-      context.letterSpacing = `${spacing}px`;
-    }
-  };
-  const chip = layoutChip(name, place, centreX, (text, size, spacing) => {
-    setType(size, spacing);
-    return context.measureText(text).width;
-  });
-  setType(chip.fit.size, chip.fit.spacing);
+  const chip = layoutChip(name, place, centreX, measureIn(context));
+  setChipType(context, chip.fit.size, chip.fit.spacing);
   context.textAlign = 'center';
   context.textBaseline = 'middle';
   context.beginPath();
@@ -273,14 +315,16 @@ const drawStyleChip = (
     context.fillStyle = place.ground;
     context.fill();
   }
-  context.globalAlpha = 0.06;
-  context.fillStyle = place.ink;
-  context.fill();
-  context.globalAlpha = 0.22;
-  context.strokeStyle = place.ink;
-  context.lineWidth = 1;
-  context.stroke();
-  context.globalAlpha = place.ground ? 0.9 : 0.7;
+  if (!place.isBare) {
+    context.globalAlpha = 0.06;
+    context.fillStyle = place.ink;
+    context.fill();
+    context.globalAlpha = 0.22;
+    context.strokeStyle = place.ink;
+    context.lineWidth = 1;
+    context.stroke();
+  }
+  context.globalAlpha = place.ground || place.isBare ? 0.9 : 0.7;
   context.fillStyle = place.ink;
   // The tracking follows every letter, the last included: half of it back
   // keeps the word centred in its pill.
@@ -309,9 +353,9 @@ export interface IMeterPrint {
   rectHeight: number;
   /**
    * Absent for a style with no scale, and while the meter is off; `rows` is
-   * a ladder's lamp count, which the marks snap to.
+   * a ladder's lamp count, which the marks snap to. The VU's is its own.
    */
-  scale: { rows: number | undefined } | undefined;
+  scale: { rows: number | undefined } | 'vu' | undefined;
   letters: readonly string[];
   /** Absent while the meter is off. */
   styleName: string | undefined;
@@ -333,7 +377,13 @@ export const drawMeterPrint = (
   context: CanvasRenderingContext2D,
   print: IMeterPrint,
 ) => {
-  if (print.scale) {
+  if (print.scale === 'vu') {
+    const { ink, ceiling, rectY: y, rectHeight: height } = print;
+    const left = print.startX - VU_GAP;
+    const right = print.startX + print.totalWidth + VU_GAP;
+    drawVuScale(context, { x: left, y, height }, 'left', ink, ceiling);
+    drawVuScale(context, { x: right, y, height }, 'right', ink, ceiling);
+  } else if (print.scale) {
     const { rows } = print.scale;
     drawScale(
       context,

@@ -150,7 +150,12 @@ const canvasesBehind = (
   const wrapper = svg.closest('.graph-wrapper');
   const candidates = [
     ...document.querySelectorAll<HTMLCanvasElement>(SCENE_CANVAS_SELECTOR),
-    ...(wrapper ? wrapper.querySelectorAll<HTMLCanvasElement>('canvas') : []),
+    ...(wrapper
+      ? wrapper.querySelectorAll<HTMLCanvasElement>(
+          // A theme's nodes stand over the labels, never behind one.
+          'canvas:not(.graph-eq-device--nodes > canvas)',
+        )
+      : []),
   ];
   return candidates.flatMap((canvas) => {
     const canvasBox = canvas.getBoundingClientRect();

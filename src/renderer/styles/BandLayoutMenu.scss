@@ -10,7 +10,8 @@
 }
 
 .band-designs__current {
-  overflow: hidden;
+  min-width: 0;
+  overflow: clip visible;
   max-width: 140px;
   text-overflow: ellipsis;
 }

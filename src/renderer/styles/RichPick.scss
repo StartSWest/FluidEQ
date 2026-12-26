@@ -160,6 +160,111 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   }
 }
 
+// *** A long list, in two columns or three
+//
+// Each group keeps its heading, across the whole width with a hairline to its
+// end, and its rows stand side by side under it. A row there has its glyph on
+// a tile and its sentence whole, on two lines when it needs them: one line of
+// a 300px menu cut most of the Room's ("The record in front of you…").
+//
+// Two columns wherever the menu fits (`$bp-md`), a third from `$bp-lg`; the
+// column beside the list, where there is one, is given room first, so with it
+// each step waits for the next width. The player's narrow window has none of
+// them and keeps the one column.
+@mixin pick-columns($count, $column) {
+  --rich-pick-list: #{$count * $column + ($count - 1) * 4px + 20px};
+
+  .rich-pick__list {
+    grid-template-columns: repeat(#{$count}, minmax(0, 1fr));
+    column-gap: 4px;
+    padding-inline: 10px;
+  }
+
+  .rich-pick__empty,
+  .rich-pick__group {
+    grid-column: 1 / -1;
+  }
+
+  .rich-pick__group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    &::after {
+      height: 1px;
+      flex: 1 1 0;
+      background: $menu-rule;
+      content: '';
+    }
+  }
+
+  .rich-pick__item {
+    grid-template-columns: 30px minmax(0, 1fr);
+    padding: 5px 8px 5px 6px;
+
+    &.has-trailing,
+    &.is-locked {
+      grid-template-columns: 30px minmax(0, 1fr) auto;
+    }
+
+    &.has-trailing.is-locked {
+      grid-template-columns: 30px minmax(0, 1fr) auto auto;
+    }
+
+    &::before {
+      width: 30px;
+      height: 30px;
+      grid-area: 1 / 1;
+      border-radius: $radius-xs;
+      background: color-mix(in srgb, #{$text-accent} 11%, transparent);
+      content: '';
+    }
+
+    > :first-child {
+      grid-area: 1 / 1;
+      justify-self: center;
+    }
+
+    small {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      overflow: hidden;
+      // What Segoe UI needs, or the box cuts the feet of its last line.
+      line-height: 1.33;
+      white-space: normal;
+    }
+  }
+}
+
+@media (min-width: $bp-md) {
+  .rich-pick__menu.has-columns:not(.has-preview) {
+    width: var(--rich-pick-list);
+    @include pick-columns(2, 320px);
+  }
+}
+
+@media (min-width: $bp-lg) {
+  .rich-pick__menu.has-columns.is-3:not(.has-preview) {
+    @include pick-columns(3, 280px);
+  }
+
+  .rich-pick__menu.has-columns.has-preview {
+    width: calc(var(--rich-pick-list) + 304px);
+    @include pick-columns(2, 280px);
+
+    .rich-pick__main {
+      flex-basis: var(--rich-pick-list);
+    }
+  }
+}
+
+@media (min-width: $bp-xl) {
+  .rich-pick__menu.has-columns.is-3.has-preview {
+    @include pick-columns(3, 268px);
+  }
+}
+
 // Never scrolls away from the list it is filtering.
 //
 // A search field that leaves the viewport as soon as you scroll is one you have

@@ -4,11 +4,14 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import type { CSSProperties, ReactNode } from 'react';
+import { useState, type CSSProperties, type ReactNode } from 'react';
 import type { TranslationKey } from 'common/i18n/en';
 import type { IAppProcess, TProcessRole } from '../../main/ipc/processes';
 import { useTranslation } from '../utils/I18nContext';
+import type { IProcessPlace } from '../utils/processPlaces';
 import type { IProcessTotal } from '../utils/processReadings';
+import ProcessesHead from './ProcessesHead';
+import useProcessFigures from './useProcessFigures';
 
 /** Exhaustive by type: a new role does not compile until it has a name. */
 const NAME_KEYS: Record<TProcessRole, TranslationKey> = {
@@ -28,6 +31,7 @@ const NAME_KEYS: Record<TProcessRole, TranslationKey> = {
   games: 'app.processes.name.games',
   gameCard: 'app.processes.name.gameCard',
   trayMenu: 'app.processes.name.trayMenu',
+  ornaments: 'app.processes.name.ornaments',
   mediaWatch: 'app.processes.name.mediaWatch',
   sound: 'app.processes.name.sound',
   network: 'app.processes.name.network',
@@ -57,6 +61,7 @@ const WHAT_KEYS: Record<TProcessRole, TranslationKey> = {
   games: 'app.processes.what.games',
   gameCard: 'app.processes.what.gameCard',
   trayMenu: 'app.processes.what.trayMenu',
+  ornaments: 'app.processes.what.ornaments',
   mediaWatch: 'app.processes.what.mediaWatch',
   sound: 'app.processes.what.sound',
   network: 'app.processes.what.network',
@@ -76,92 +81,84 @@ const WHAT_KEYS: Record<TProcessRole, TranslationKey> = {
  * fifty megabytes a second. Under those it grows in proportion; nothing at
  * rest draws a bar at all.
  */
-const heat = (value: number | undefined, full: number): number =>
-  value === undefined || value <= 0 ? 0 : Math.min(1, value / full);
+const heat = (amount: number, full: number): number =>
+  Math.min(1, Math.max(0, amount / full));
 
 const FULL_CPU_PERCENT = 25;
 const FULL_GPU_PERCENT = 50;
 const FULL_MEMORY_MB = 2048;
 const FULL_IO_MB_PER_SECOND = 50;
 
+interface IUnderProps {
+  /** Empty while there is nothing to say, its room kept. */
+  children: string;
+  /** The whole of what it stands for, on hover. */
+  said?: string;
+}
+
+/** A quieter second line: the engine, the shared memory, the count. */
+function Under({ children, said }: IUnderProps) {
+  return (
+    <span
+      className="processes__under"
+      title={said ?? (children || undefined)}
+      aria-label={said}
+    >
+      {children}
+    </span>
+  );
+}
+
 interface IFigureProps {
-  label: string;
-  value: string | undefined;
-  /** A quieter second line under the figure: the engine, the shared memory. */
+  /** Undefined while nothing has measured it. */
+  amount: number | undefined;
+  /** The amount in the window's language, with its unit. */
+  write: (amount: number) => string;
+  /** The amount at which the bar is full; no bar without it. */
+  full?: number;
+  /** Absent in a column that never has a second line. */
   under?: string;
-  load?: number;
 }
 
 /**
  * One figure cell. A dash for a figure nobody has measured yet, never a zero
- * — a zero reads as a process that costs nothing. The label rides along for
- * the narrow arrangement, where the column heads are gone and each figure
- * says what it is.
+ * — a zero reads as a process that costs nothing, and is written quieter than
+ * the figures that cost something.
  */
-function Figure({ label, value, under, load = 0 }: IFigureProps) {
+function Figure({ amount, write, full, under }: IFigureProps) {
+  const load =
+    amount === undefined || full === undefined ? 0 : heat(amount, full);
+  const isNothing = amount === undefined || write(amount) === write(0);
   return (
     <td
       className="processes__number"
-      data-label={label}
       style={{ '--processes-load': load } as CSSProperties}
     >
-      <span className="processes__figure">{value ?? '—'}</span>
-      {under ? <span className="processes__under">{under}</span> : undefined}
+      <span className={`processes__figure${isNothing ? ' is-nothing' : ''}`}>
+        {amount === undefined ? '—' : write(amount)}
+      </span>
+      {under === undefined ? undefined : <Under>{under}</Under>}
     </td>
   );
 }
 
 interface IProcessesTableProps {
-  rows: readonly IAppProcess[];
+  places: readonly IProcessPlace[];
   total: IProcessTotal;
 }
 
-export default function ProcessesTable({ rows, total }: IProcessesTableProps) {
-  const { t, locale } = useTranslation();
+/** What a process that has ended shows: its name, and no figure. */
+const NO_FIGURES: Partial<IAppProcess> = {};
 
-  // The window's own language for every figure: "3,8 %" in German and
-  // French, "3.8%" in English. One decimal at most, none on whole numbers.
-  const decimal = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
-  const percent = new Intl.NumberFormat(locale, {
-    style: 'percent',
-    maximumFractionDigits: 1,
-  });
-  const wholeOrOne = (value: number) =>
-    value >= 10 ? Math.round(value).toString() : decimal.format(value);
-
-  // A process's memory under half a megabyte, like a console helper's,
-  // reads as under one rather than as none: it is in RAM, and main rounds it
-  // to whole megabytes. GPU memory is a true zero for a process that never
-  // opened the graphics card, and says so.
-  const megabytes = (value: number | undefined) =>
-    value === undefined
-      ? undefined
-      : t('app.processes.megabytes', {
-          value: value < 1 ? '<1' : decimal.format(value),
-        });
-  const cardMegabytes = (value: number | undefined) =>
-    value === 0
-      ? t('app.processes.megabytes', { value: '0' })
-      : megabytes(value);
-  const share = (value: number | undefined) =>
-    value === undefined ? undefined : percent.format(value / 100);
-  const rate = (value: number | undefined) =>
-    value === undefined
-      ? undefined
-      : t('app.processes.megabytesPerSecond', { value: wholeOrOne(value) });
-  const sharedUnder = (value: number | undefined) =>
-    value === undefined || value < 1
-      ? undefined
-      : t('app.processes.gpuShared', { value: decimal.format(value) });
-
-  const labels = {
-    pid: t('app.processes.pid'),
-    memory: t('app.processes.memory'),
-    cpu: t('app.processes.cpu'),
-    gpu: t('app.processes.gpu'),
-    gpuMemory: t('app.processes.gpuMemory'),
-    io: t('app.processes.io'),
-  };
+export default function ProcessesTable({
+  places,
+  total,
+}: IProcessesTableProps) {
+  const { t } = useTranslation();
+  const figures = useProcessFigures();
+  const { megabytes, cardMegabytes, share, rate, shared } = figures;
+  // Scrolled sideways, the names stand over figures going by under them.
+  const [isAside, setIsAside] = useState(false);
 
   /**
    * The app's name for a process, and the sentence that makes it make sense.
@@ -189,130 +186,99 @@ export default function ProcessesTable({ rows, total }: IProcessesTableProps) {
   };
 
   /**
-   * The processes this row counts besides its own, as a count beside its id
-   * and their names on hover: a console helper's console host, the tools a
-   * chat is running.
+   * Under the id, the processes this row counts besides its own, as a count
+   * with their names on hover: a console helper's console host, the tools a
+   * chat is running. For a process that has ended, that it has.
    */
-  const started = (row: IAppProcess): ReactNode => {
+  const underPid = ({ row, hasEnded }: IProcessPlace): ReactNode => {
     const others = (row.parts ?? []).slice(1);
-    if (others.length === 0) {
-      return undefined;
+    if (hasEnded || others.length === 0) {
+      return <Under>{hasEnded ? t('app.processes.ended') : ''}</Under>;
     }
     const names = others
       .map((part) => part.executable ?? String(part.pid))
       .join(', ');
-    const said = t('app.processes.started', { names });
     return (
-      <span className="processes__started" title={said} aria-label={said}>
-        +{others.length}
-      </span>
+      <Under said={t('app.processes.started', { names })}>
+        {`+${others.length}`}
+      </Under>
     );
   };
 
-  const className = (row: IAppProcess) =>
+  const className = ({ row, hasEnded }: IProcessPlace) =>
     [
       row.role === 'window' ? 'is-this-window' : '',
       row.isShared ? 'is-shared' : '',
+      hasEnded ? 'has-ended' : '',
     ]
       .filter(Boolean)
       .join(' ') || undefined;
 
+  const drawPlace = (place: IProcessPlace) => {
+    const { key, row, hasEnded } = place;
+    const read = hasEnded ? NO_FIGURES : row;
+    // The bars are for finding what costs, and this row is not FluidEQ's cost.
+    const fullAt = (full: number) => (row.isShared ? undefined : full);
+    return (
+      <tr key={key} className={className(place)}>
+        <td className="processes__who">
+          <span className="processes__name">
+            {nameFor(row)}
+            {tag(row)}
+          </span>
+          <span className="processes__what">{t(WHAT_KEYS[row.role])}</span>
+        </td>
+        <td className="processes__number">
+          <span className="processes__figure is-nothing">
+            {hasEnded ? '—' : row.pid}
+          </span>
+          {underPid(place)}
+        </td>
+        <Figure
+          amount={read.memoryMb}
+          write={megabytes}
+          full={fullAt(FULL_MEMORY_MB)}
+        />
+        <Figure
+          amount={read.cpuPercent}
+          write={share}
+          full={fullAt(FULL_CPU_PERCENT)}
+        />
+        <Figure
+          amount={read.gpuPercent}
+          write={share}
+          full={fullAt(FULL_GPU_PERCENT)}
+          under={read.gpuEngine ?? ''}
+        />
+        <Figure
+          amount={read.gpuMemoryMb}
+          write={cardMegabytes}
+          under={shared(read.gpuSharedMb)}
+        />
+        <Figure
+          amount={read.ioMbPerSecond}
+          write={rate}
+          full={fullAt(FULL_IO_MB_PER_SECOND)}
+        />
+        <td className="processes__spare" aria-hidden="true" />
+      </tr>
+    );
+  };
+
   return (
-    <div className="processes__scroll">
+    <div
+      className={`processes__scroll${isAside ? ' is-aside' : ''}`}
+      onScroll={({ currentTarget }) => setIsAside(currentTarget.scrollLeft > 0)}
+    >
       <table className="processes__table">
-        <thead>
-          <tr>
-            <th scope="col">{t('app.processes.process')}</th>
-            <th scope="col" className="processes__number">
-              {labels.pid}
-            </th>
-            <th
-              scope="col"
-              className="processes__number"
-              title={t('app.processes.memoryHelp')}
-            >
-              {labels.memory}
-            </th>
-            <th
-              scope="col"
-              className="processes__number"
-              title={t('app.processes.cpuHelp')}
-            >
-              {labels.cpu}
-            </th>
-            <th
-              scope="col"
-              className="processes__number"
-              title={t('app.processes.gpuHelp')}
-            >
-              {labels.gpu}
-            </th>
-            <th
-              scope="col"
-              className="processes__number"
-              title={t('app.processes.gpuMemoryHelp')}
-            >
-              {labels.gpuMemory}
-            </th>
-            <th
-              scope="col"
-              className="processes__number"
-              title={t('app.processes.ioHelp')}
-            >
-              {labels.io}
-            </th>
-          </tr>
-        </thead>
+        <ProcessesHead figures={figures} />
         <tbody>
-          {rows.map((row) => (
-            <tr key={row.pid} className={className(row)}>
-              <td className="processes__who">
-                <span className="processes__name">
-                  {nameFor(row)}
-                  {tag(row)}
-                </span>
-                <span className="processes__what">
-                  {t(WHAT_KEYS[row.role])}
-                </span>
-              </td>
-              <td className="processes__number" data-label={labels.pid}>
-                <span className="processes__figure processes__pid">
-                  {row.pid}
-                  {started(row)}
-                </span>
-              </td>
-              <Figure
-                label={labels.memory}
-                value={megabytes(row.memoryMb)}
-                load={row.isShared ? 0 : heat(row.memoryMb, FULL_MEMORY_MB)}
-              />
-              <Figure
-                label={labels.cpu}
-                value={share(row.cpuPercent)}
-                load={row.isShared ? 0 : heat(row.cpuPercent, FULL_CPU_PERCENT)}
-              />
-              <Figure
-                label={labels.gpu}
-                value={share(row.gpuPercent)}
-                under={row.gpuEngine}
-                load={row.isShared ? 0 : heat(row.gpuPercent, FULL_GPU_PERCENT)}
-              />
-              <Figure
-                label={labels.gpuMemory}
-                value={cardMegabytes(row.gpuMemoryMb)}
-                under={sharedUnder(row.gpuSharedMb)}
-              />
-              <Figure
-                label={labels.io}
-                value={rate(row.ioMbPerSecond)}
-                load={
-                  row.isShared
-                    ? 0
-                    : heat(row.ioMbPerSecond, FULL_IO_MB_PER_SECOND)
-                }
-              />
-            </tr>
-          ))}
+          {places.map(drawPlace)}
+          {/* Takes whatever height the rows leave, before the first answer
+              all of it, so the total stands at the foot from the start. */}
+          <tr className="processes__rest">
+            <td colSpan={8} aria-hidden="true" />
+          </tr>
         </tbody>
         {/* The total under the columns it adds up, held at the foot of the
           scrolling body: it is the one line somebody reads after scanning
@@ -327,20 +293,21 @@ export default function ProcessesTable({ rows, total }: IProcessesTableProps) {
                 {t('app.processes.totalWhat')}
               </span>
             </td>
-            <td className="processes__number processes__blank" aria-hidden />
-            <Figure label={labels.memory} value={megabytes(total.memoryMb)} />
-            <Figure label={labels.cpu} value={share(total.cpuPercent)} />
+            <td className="processes__number" aria-hidden />
+            <Figure amount={total.memoryMb} write={megabytes} />
+            <Figure amount={total.cpuPercent} write={share} />
             <Figure
-              label={labels.gpu}
-              value={share(total.gpuPercent)}
-              under={total.gpuEngine}
+              amount={total.gpuPercent}
+              write={share}
+              under={total.gpuEngine ?? ''}
             />
             <Figure
-              label={labels.gpuMemory}
-              value={cardMegabytes(total.gpuMemoryMb)}
-              under={sharedUnder(total.gpuSharedMb)}
+              amount={total.gpuMemoryMb}
+              write={cardMegabytes}
+              under={shared(total.gpuSharedMb)}
             />
-            <Figure label={labels.io} value={rate(total.ioMbPerSecond)} />
+            <Figure amount={total.ioMbPerSecond} write={rate} />
+            <td className="processes__spare" aria-hidden="true" />
           </tr>
         </tfoot>
       </table>

@@ -4,6 +4,7 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
+@use 'constant' as *;
 @use 'dspStageScope' as *;
 
 // The dials of the stage's card (`_dspStageCard.scss`), whose settings
@@ -50,7 +51,52 @@ $main-dial: ':is(:first-child:not(#{$main-elsewhere} > *), .dsp-exciter-band-row
     var(--stage-trim);
 }
 
-#{$stage} :is(.dsp-eq-strip-dials, .dsp-denoise-module.is-hum > .dsp-band-dials) {
+// A narrow card's band stands its four trims two by two beside its Amount.
+// Five abreast left a trim's place under its name's width, and the three
+// over two such a card had of its own (`_dspCards.scss`) spanned halves of
+// tracks this sheet had made whole: at a 2K screen's 150 % the five came out
+// two, one and two, the largest at the foot (seen 2026-12-22).
+@container dsp-card (max-width: #{$bp-lg}) {
+  #{$stage} .dsp-exciter-band-row > .dsp-band > .dsp-band-dials {
+    grid-auto-flow: row;
+    grid-template-columns:
+      minmax(0, 1.4fr)
+      repeat(2, var(--stage-trim));
+
+    > .labelled-knob {
+      grid-column: auto;
+    }
+
+    > .labelled-knob:nth-child(4) {
+      align-self: center;
+      grid-area: 1 / 1 / span 2 / auto;
+      justify-self: center;
+      width: calc(var(--dsp-knob) * var(--stage-main-dial));
+      max-width: 100%;
+    }
+  }
+
+  // The two that work on the whole stage say what they do beside their dials
+  // and not over them, and their main dial is hardly larger than its trims:
+  // under the bands and an engine's notice they were cut by the pane's foot.
+  #{$stage} .dsp-exciter-global-row > .dsp-band {
+    --dsp-knob: 54px;
+    --stage-main-dial: min(1.15, var(--rack-main-dial, 1.32));
+    --stage-trim-dial: calc(1 - (var(--stage-main-dial) - 1) * 0.8);
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 14px;
+
+    > .dsp-band-head {
+      grid-column: 1 / -1;
+    }
+  }
+}
+
+#{$stage}
+  :is(.dsp-eq-strip-dials, .dsp-denoise-module.is-hum > .dsp-band-dials) {
   grid-template-columns: var(--stage-trim) var(--stage-main) var(--stage-trim);
 }
 
@@ -88,6 +134,42 @@ $main-dial: ':is(:first-child:not(#{$main-elsewhere} > *), .dsp-exciter-band-row
   --dsp-knob: calc(var(--knob-eq-dial) * var(--stage-main-dial));
 }
 
+// A NAME IS NEVER BROKEN INSIDE A WORD. A dial's place was as wide as the row
+// could give it and its name broke anywhere to fit, so Russian's
+// "Интенсивность" and German's "Empfindlichkeit" stood with their last letters
+// on a line of their own. The place is as wide as the longest word, and the
+// others give up what it takes; the face keeps its size in it. Not on the
+// narrowest cards, where a row has nothing left to give.
+@container dsp-card (min-width: #{$bp-md}) {
+  #{$stage} #{$trimmed-row} {
+    --stage-main: minmax(
+      min-content,
+      calc(var(--dsp-knob) * var(--stage-main-dial))
+    );
+    --stage-trim: minmax(min-content, var(--dsp-knob));
+  }
+
+  #{$stage} #{$trimmed-flex} > .labelled-knob {
+    min-width: min-content;
+  }
+
+  #{$stage} :is(#{$trimmed-row}, #{$trimmed-flex}) > .labelled-knob {
+    .labelled-knob__label {
+      overflow-wrap: break-word;
+    }
+
+    // A slide of a theme's device is as wide as its throw.
+    .knob:not(.knob--track) {
+      max-width: calc(var(--dsp-knob) * var(--stage-trim-dial));
+      margin-inline: auto;
+    }
+
+    &#{$main-dial} .knob:not(.knob--track) {
+      max-width: calc(var(--dsp-knob) * var(--stage-main-dial));
+    }
+  }
+}
+
 // *** The collar a dial is set in ********************************************
 
 // A skin may set each dial in a collar on the plate (`dialCollar`): a ring
@@ -105,4 +187,60 @@ $main-dial: ':is(:first-child:not(#{$main-elsewhere} > *), .dsp-exciter-band-row
     0 0 0 6px var(--stage-collar),
     0 0 0 7px color-mix(in srgb, black 45%, transparent),
     0 0 0 8px var(--stage-relief);
+}
+
+// THE ROOM TWO COLLARS NEED. A row that kept its dials nearer than their two
+// collars are wide drew one over the next (Ivan, 2026-12-22, the Equaliser's
+// four overall dials in Arcade: "make sure this overlap doesn't happen"):
+// its 2px, a skin's own 8, against the 10 or the 16 of a pair. Every row of
+// dials keeps them apart, and a full one takes the room from all its dials
+// alike, as it does whenever it is short of it.
+$dial-rows: ':is(.dsp-band-dials, .dsp-eq-global-controls, .dsp-eq-strip-dials, .dsp-dimension-group-dials, .dsp-normalizer-dials, .dsp-crossovers, .dsp-knob-eq__dials)';
+
+@each $collar, $room in ('ring': 14px, 'deep': 20px) {
+  :root[data-rack-collar='#{$collar}'] #{$stage} .dsp-card #{$dial-rows} {
+    --dial-room: max(var(--stage-dial-gap), #{$room});
+
+    column-gap: var(--dial-room);
+  }
+
+  // The Room's, which stand beside the switches and pictures they belong to.
+  :root[data-rack-collar='#{$collar}']
+    #{$stage}
+    .dsp-card
+    .dsp-room-row__controls {
+    column-gap: #{$room};
+  }
+
+  // The Knob EQ's stand in thirds of their range at a size of their own: on
+  // a narrow card a third is less than a dial and its collar. The main dial's
+  // place is the widest of the three, and a dial gives way to its place. Its
+  // column is said, or it would be as wide as the dial in it.
+  :root[data-rack-collar='#{$collar}'] #{$stage} .dsp-knob-eq__dials {
+    grid-template-columns: minmax(0, 1.5fr) repeat(2, minmax(0, 1fr));
+  }
+
+  :root[data-rack-collar='#{$collar}'] #{$stage} .dsp-knob-eq__dial {
+    grid-template-columns: minmax(0, 1fr);
+
+    .labelled-knob {
+      max-width: 100%;
+    }
+
+    .knob-readout {
+      width: 100%;
+    }
+
+    .knob {
+      max-width: 100%;
+      height: auto;
+      flex: none;
+      aspect-ratio: 1;
+    }
+  }
+}
+
+// The deep well comes down over the dial's reading, which stood 2px under it.
+:root[data-rack-collar='deep'] #{$stage} .dsp-card .knob-readout {
+  row-gap: 7px;
 }

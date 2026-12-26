@@ -56,7 +56,10 @@ export const readTrialMemory = (value: unknown): ITrialMemory => {
   const exitPending = isTrialExitReason(value.exitPending)
     ? value.exitPending
     : undefined;
+  const newsToldAt = instant(value.newsToldAt);
   return {
+    ...(newsToldAt ? { newsToldAt } : {}),
+    ...(value.newsOff === true ? { newsOff: true as const } : {}),
     ...(reminderDismissed ? { reminderDismissed } : {}),
     ...(endedDismissed ? { endedDismissed } : {}),
     ...(exitAnswered ? { exitAnswered } : {}),

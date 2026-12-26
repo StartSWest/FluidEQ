@@ -16,9 +16,17 @@ import { takePackPictures } from './packPictureUrls';
  * kilobytes, and an account with many of them would otherwise carry every
  * one in the window's styles all the time.
  *
- * Counted by whoever draws it (`useControlsPackSheet`): the sheet goes in
- * with the first and out with the last. A new version of the pack writes
- * its sheet again.
+ * Counted by whoever draws it (`useControlsPackSheet`, and the worn theme for
+ * as long as it is worn): the sheet goes in with the first. A new version of
+ * the pack writes its sheet again.
+ *
+ * The last to stop drawing it does not take it out: it goes when the next
+ * sheet comes in, or the next one is left. One waits at most: a picker of
+ * forty knobs closed left all forty in, with their pictures. A sheet put in
+ * or taken out restyles the whole document, and a theme changed for another
+ * did both in the middle of React's commit, between one component's reading
+ * of the page and the next's. Nothing carries its pack's name by then, so it
+ * draws nothing while it waits.
  */
 interface ISheet {
   element: HTMLStyleElement;
@@ -29,6 +37,16 @@ interface ISheet {
 }
 
 const sheets = new Map<string, ISheet>();
+
+/** Takes out the sheets nobody draws any more, with the document restyled anyway. */
+const clearSpent = () =>
+  sheets.forEach((held, id) => {
+    if (held.users === 0) {
+      held.element.remove();
+      held.release();
+      sheets.delete(id);
+    }
+  });
 
 const take = (pack: ILookPack) => {
   if (typeof document === 'undefined' || !pack.controls) {
@@ -55,6 +73,7 @@ const take = (pack: ILookPack) => {
   const pictures = takePackPictures(pack);
   element.textContent = controlsPackCss(pack.id, pack.controls, pictures.urls);
   document.head.append(element);
+  clearSpent();
   sheets.set(pack.id, {
     element,
     version: pack.version,
@@ -68,11 +87,30 @@ const give = (id: string) => {
   if (!held) {
     return;
   }
+  if (held.users === 1) {
+    // Those left before this one, which waits in their place.
+    clearSpent();
+  }
   held.users -= 1;
-  if (held.users === 0) {
-    held.element.remove();
-    held.release();
-    sheets.delete(id);
+};
+
+let wornId: string | undefined;
+/**
+ * The worn theme's own knob and slider, their sheet put on with the rest of
+ * the theme and there already when the controls are drawn with it.
+ */
+export const drawThemeControls = (pack: ILookPack | undefined) => {
+  const next = pack?.controls ? pack : undefined;
+  if (next?.id === wornId) {
+    return;
+  }
+  const last = wornId;
+  wornId = next?.id;
+  if (next) {
+    take(next);
+  }
+  if (last !== undefined) {
+    give(last);
   }
 };
 

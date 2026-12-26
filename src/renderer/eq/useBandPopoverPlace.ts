@@ -94,11 +94,20 @@ export const locateGraphHandle: TLocateHandle = (room, filterId) => {
   const dot = (
     handle.querySelector('.graph-edit-point__dot') ?? handle
   ).getBoundingClientRect();
+  const middle = dot.left + dot.width / 2;
+  // Under a theme's own nodes the halo reaches round what is drawn there
+  // (`GraphEqDevice.scss`), a bird or a car wider than the dot.
+  const drawn = handle.closest('.graph-eq-names')
+    ? handle.querySelector('.graph-edit-point__halo')?.getBoundingClientRect()
+    : undefined;
   return {
-    x: dot.left + dot.width / 2 - origin.x,
+    x: middle - origin.x,
     y: dot.top + dot.height / 2 - origin.y,
     // The dot's halo and the popover's point between them and the face.
-    clearance: dot.width / 2 + 14,
+    clearance: Math.max(
+      dot.width / 2 + 14,
+      drawn ? Math.max(drawn.right - middle, middle - drawn.left) + 8 : 0,
+    ),
     moves: handle,
   };
 };

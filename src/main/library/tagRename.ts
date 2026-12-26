@@ -14,7 +14,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * creating it empty with `wx` — which fails if anything is there — and the
  * rename then replaces only that empty file of our own. A name that differs
  * only in case is the same file on Windows and macOS, and is renamed
- * directly.
+ * directly: only then, and only when the system says the two are one file.
+ * Its number for a file is 64 bits long and is read whole; as an ordinary
+ * number it is rounded, and two neighbours became the same file.
  *
  * What travels with the song: its lyrics beside it (`song.lrc`, `song.txt`,
  * the names every player looks for) and the copy FluidEQ keeps of them in
@@ -34,16 +36,22 @@ export type TRenameOutcome =
   | { state: 'missing' | 'locked' }
   | { state: 'failed'; reason: 'taken' | 'rename' };
 
-const statOf = async (filePath: string): Promise<fs.Stats | undefined> => {
+const statOf = async (
+  filePath: string,
+): Promise<fs.BigIntStats | undefined> => {
   try {
-    return await fs.promises.stat(filePath);
+    return await fs.promises.stat(filePath, { bigint: true });
   } catch {
     return undefined;
   }
 };
 
-const isSameFile = (a: fs.Stats, b: fs.Stats): boolean =>
+const isSameFile = (a: fs.BigIntStats, b: fs.BigIntStats): boolean =>
   a.dev === b.dev && a.ino === b.ino;
+
+/** Two names one file can answer to: apart in case, or in how accents are written. */
+const isSameName = (a: string, b: string): boolean =>
+  a.normalize('NFC').toLowerCase() === b.normalize('NFC').toLowerCase();
 
 /** Moves `from` to `to` only where nothing else is at `to` (the same file
  * is, for a change of case alone); quietly otherwise. */
@@ -53,7 +61,8 @@ const follow = async (from: string, to: string): Promise<void> => {
   if (
     source === undefined ||
     from === to ||
-    (target !== undefined && !isSameFile(source, target))
+    (target !== undefined &&
+      !(isSameName(from, to) && isSameFile(source, target)))
   ) {
     return;
   }
@@ -166,7 +175,10 @@ export const renameTrackFile = async (
     return { state: 'renamed', newPath };
   }
   const there = await statOf(newPath);
-  if (there !== undefined && !isSameFile(there, current)) {
+  if (
+    there !== undefined &&
+    !(isSameName(newPath, filePath) && isSameFile(there, current))
+  ) {
     return { state: 'failed', reason: 'taken' };
   }
   // Nothing at the name: hold it, so nothing can arrive there before the

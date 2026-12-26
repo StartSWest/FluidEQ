@@ -17,6 +17,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import { useEffect, useRef, useState } from 'react';
+import { DevicePageProvider } from '../device/aheadDevices';
 import {
   isMicProfileId,
   micProfileGroup,
@@ -28,6 +29,7 @@ import type { TranslationKey } from '../../common/i18n';
 import MenuIcon from '../icons/MenuIcon';
 import { attachFluidEngine } from '../utils/audioEngineApi';
 import { useTranslation } from '../utils/I18nContext';
+import useWindowShown from '../utils/useWindowShown';
 import { reportError } from '../utils/logger';
 import { openWindowsSoundSettings } from '../utils/soundSettings';
 import {
@@ -42,6 +44,7 @@ import {
   MIC_RAIL_PINNED_KEY,
   MIC_RAIL_WIDTH_KEY,
 } from './micRail';
+import { useMicOpenStage } from './micOpenStage';
 import MicStage from './MicStage';
 import MicStageRail, { micStageOn, TMicStage } from './MicStageRail';
 import MicDelayReadout from './MicDelayReadout';
@@ -49,6 +52,7 @@ import MicMonitor from './MicMonitor';
 import micStageSwitch from './micStageSwitch';
 import useMicEngineHealth from './useMicEngineHealth';
 import { DspPresetScopeProvider } from '../dsp/presetScope';
+import { ArrangedStages } from '../dsp/stageLayout';
 import MicVoicePicture from './MicVoicePicture';
 import MicLiveBar from './MicLiveBar';
 import { micNotes } from '../../common/micFacts';
@@ -98,9 +102,10 @@ const MicPage = () => {
   const { status } = useAudioEngineStatus();
   const sound = useMicSound();
   const windowSeesMic = useWindowSeesMic();
+  const isWindowShown = useWindowShown();
   const own = useMicOwnEffects(sound.mic);
   const { mic, microphones, entry } = sound;
-  const [stage, setStage] = useState<TMicStage>('lowCut');
+  const [stage, setStage] = useMicOpenStage();
   const [setup, setSetup] = useState<TSetup>('idle');
   const railWidth = useRailWidth(MIC_RAIL_WIDTH_KEY, MIC_RAIL_INITIAL_WIDTH);
   const [isRailPinned, setRailPinned] = useRailPinned(MIC_RAIL_PINNED_KEY);
@@ -126,7 +131,9 @@ const MicPage = () => {
   const levels = useMicLevels(
     mic?.guid,
     mic?.name ?? '',
-    mic !== undefined,
+    // Closed to the tray or minimised, nobody is looking at the mic: left
+    // open, Windows went on showing it in use for as long as FluidEQ ran.
+    mic !== undefined && isWindowShown,
     status,
   );
   const live = listening && levels.state === 'live';
@@ -465,31 +472,35 @@ const MicPage = () => {
           )}
 
           {/* The borrowed DSP cards offer the Mic tab's own presets. */}
-          {stage === 'own' && (
-            <div className="mic-stage dsp-stage">
-              <MicOwnEffectsCard
-                mic={mic}
-                press={own.press}
-                onSwitch={own.switchTo}
-                around={around}
-              />
-            </div>
-          )}
-          {stage !== 'own' && (
-            <DspPresetScopeProvider scope="mic">
-              <MicStage
-                stage={stage}
-                settings={settings}
-                isSystemWide={isFluid}
-                lowCutKept={sound.entry.lowCutKept}
-                onPatch={sound.patch}
-                onCommit={sound.commit}
-                onSwitchLowCut={sound.switchLowCut}
-                latest={levels.latest}
-                live={live}
-              />
-            </DspPresetScopeProvider>
-          )}
+          <ArrangedStages>
+            <DevicePageProvider value="mic">
+              {stage === 'own' && (
+                <div className="mic-stage dsp-stage">
+                  <MicOwnEffectsCard
+                    mic={mic}
+                    press={own.press}
+                    onSwitch={own.switchTo}
+                    around={around}
+                  />
+                </div>
+              )}
+              {stage !== 'own' && (
+                <DspPresetScopeProvider scope="mic">
+                  <MicStage
+                    stage={stage}
+                    settings={settings}
+                    isSystemWide={isFluid}
+                    lowCutKept={sound.entry.lowCutKept}
+                    onPatch={sound.patch}
+                    onCommit={sound.commit}
+                    onSwitchLowCut={sound.switchLowCut}
+                    latest={levels.latest}
+                    live={live}
+                  />
+                </DspPresetScopeProvider>
+              )}
+            </DevicePageProvider>
+          </ArrangedStages>
         </div>
       </div>
     </div>

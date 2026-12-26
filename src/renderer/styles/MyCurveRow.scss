@@ -41,7 +41,8 @@
   gap: 3px;
 
   strong {
-    overflow: hidden;
+    min-width: 0;
+    overflow: clip visible;
     color: $text-primary;
     font-size: $text-body;
     font-weight: $weight-semibold;

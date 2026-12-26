@@ -83,6 +83,10 @@ import type { TGlobalPreset } from '../common/dsp/presetVoicing';
  * touching a disk. The other half is paths, permissions, and JSON that may have
  * been hand-edited.
  */
+const FILTER_TYPES: ReadonlySet<unknown> = new Set(
+  Object.values(FilterTypeEnum),
+);
+
 /**
  * Whether a band can be written as a filter Equalizer APO can actually build.
  *
@@ -91,14 +95,17 @@ import type { TGlobalPreset } from '../common/dsp/presetVoicing';
  * the band costs one filter; writing it can take out the whole chain.
  */
 const isRenderableFilter = ({
+  type,
   frequency,
   gain,
   quality,
 }: {
+  type: FilterTypeEnum;
   frequency: number;
   gain: number;
   quality: number;
 }) =>
+  FILTER_TYPES.has(type) &&
   Number.isFinite(frequency) &&
   Number.isFinite(gain) &&
   Number.isFinite(quality);
@@ -316,6 +323,9 @@ interface IApoLayer {
  * APO. A band whose numbers are not finite — a malformed import, a corrupt
  * preset — cannot be rendered as a filter APO can build, so it is dropped
  * rather than written out as `Fc NaN Hz` and left for APO to choke on.
+ *
+ * So is a band whose type is not one of FluidEQ's: the type is written as
+ * text, and only a name FluidEQ knows is one.
  */
 const layerFilters = (filters: TChainFilter[]): TChainFilter[] =>
   filters
@@ -562,7 +572,7 @@ const customEqCompensation = (state: IState): string[] => {
     return [];
   }
   const filters = getEqModeCompensation(
-    Object.values(state.customFx.filters),
+    Object.values(state.customFx.filters).filter(isRenderableFilter),
     mode,
     getBandQ(state, 'curves'),
   );

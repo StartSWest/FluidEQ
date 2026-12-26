@@ -1,5 +1,6 @@
 import { createHash } from 'crypto';
 import type { IAccountConfig } from '../../common/accountConfig';
+import { SCENE_PARTS_VERSION } from '../../common/sceneParts';
 import {
   isSceneDownloadsPaused,
   type ISceneDownloadsPaused,
@@ -28,7 +29,12 @@ export type TSceneMediaItem =
   | { pack: string }
   // A look the account has, and one of the Store's pictures (premium 0156).
   | { lookPack: string }
-  | { lookPreview: string };
+  | { lookPreview: string }
+  // A page a theme draws whole, `<pack>/<page>`: in R2 alone, by its hash.
+  | { lookPage: string }
+  // One heavy part of a scene, `<author>/<scene>/<upload>` (premium 0187).
+  // In R2 alone: a `fallback` for one is a download that failed.
+  | { part: string };
 
 export type TSceneMediaOutcome =
   /** The bytes, checked against the size and SHA-256 the server recorded. */
@@ -164,7 +170,12 @@ const askOnce = async (
           'Content-Type': 'application/json',
           Accept: 'application/json',
         },
-        body: JSON.stringify({ items }),
+        // Without it the server refuses a scene whose parts are apart,
+        // which is how a FluidEQ that cannot open one is never handed it.
+        body: JSON.stringify({
+          items,
+          accepts: { parts: SCENE_PARTS_VERSION },
+        }),
       },
     );
   } catch {
@@ -209,6 +220,13 @@ const askOnce = async (
 };
 
 /**
+ * A server from before the themes' pages refuses the whole call that names
+ * one (422), so they are never asked for together with anything else: a
+ * scene's download would fall with them.
+ */
+const isLookPage = (item: TSceneMediaItem): boolean => 'lookPage' in item;
+
+/**
  * Sends what is queued for one config, one account's batch at a time, until
  * the queue is empty. Asks made while one is on the way wait for it and go
  * together in the next, so a screen of tiles asking at once costs two calls,
@@ -218,9 +236,13 @@ const drain = async (state: IConfigState) => {
   state.sending = true;
   try {
     while (state.queue.length > 0) {
-      const { accessToken } = state.queue[0].auth;
+      const [{ auth, item }] = state.queue;
       const batch = state.queue
-        .filter((pending) => pending.auth.accessToken === accessToken)
+        .filter(
+          (pending) =>
+            pending.auth.accessToken === auth.accessToken &&
+            isLookPage(pending.item) === isLookPage(item),
+        )
         .slice(0, MAX_BATCH);
       state.queue = state.queue.filter((pending) => !batch.includes(pending));
       const links = await askOnce(

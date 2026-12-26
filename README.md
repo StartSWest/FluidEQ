@@ -11,7 +11,7 @@ and 11, processed by its own audio engine or by
 Tune once per output, and the right sound follows the right device without you
 touching anything again.
 
-![FluidEQ on its EQ page, with the Synthwave look playing on the graph: a pale sun dissolving into violet stripes as it sets behind two ranges of mountains, the near one the music's own spectrum, a neon grid rolling toward you under a violet horizon, and over it all the EQ’s curve with a point for each of its fifteen bands and the curves of the other layers. Across the top, the title bar with FluidEQ’s name, the tabs either side, and the wave in the middle naming the Custom preset that is playing. Under the graph, the Your EQ, Preset and Tone tabs, the band count, Add, Clear, Saved EQs, Curves, EQ mode on Normal and Auto EQ, then the fifteen band sliders. Down the left, the power key, the preamp, Auto normalize and the output meter; down the right, EQ mode’s Treble choice, the output with its profiles and the second output.](docs/readme/window.jpg)
+![FluidEQ 3.0 on its EQ page, wearing Blued Steel, the window theme it opens in: brushed blue steel with screws at the corners of each pane. Across the top, the title bar with FluidEQ’s name, the page tabs and the wave in the middle naming the Custom preset that is playing. Under it, the Bands, Headphone corrections, Convolution and Config tabs, then the graph: the live spectrum of the music, the EQ’s curve with a point for each of its fifteen bands, and the curves of the other layers. Under the graph, the Your EQ, Preset and Tone tabs, the band count, Saved EQs, Curves, Normal and Auto EQ, then the fifteen band sliders. Down the left, the power key, the preamp, Auto normalize, Punch and the output meter; down the right, EQ mode’s Strength, Band Q and Treble, then the output with its profiles. At the foot, the song playing, Afterglow Avenue by Velvet Circuit.](docs/readme/window.jpg)
 
 ## Coming from another equalizer?
 
@@ -706,7 +706,7 @@ with the pencil on its row.
 | `src/renderer/` | React. `FluidEqContext` holds the live EQ, `I18nContext` holds the language.                                                                                                                            |
 | `native/`       | The C++ audio engine: `dsp-core` is the chain itself, `dsp-host` the executable that runs it in a process of its own, `remote-audio-capture` the Share Audio capture binary. Built with CMake.          |
 | `.erb/scripts/` | Every build, check, smoke-test and packaging script.                                                                                                                                                    |
-| `docs/`         | [ARCHITECTURE.md](docs/ARCHITECTURE.md), the generated user guide, design briefs and specs, and dated QA snapshots under `docs/qa/`.                                                                    |
+| `docs/`         | [ARCHITECTURE.md](docs/ARCHITECTURE.md), the generated user guide, the project rules under `docs/rules/` and the design briefs.                                                                    |
 | `CHANGELOG.md`  | The release notes, which the app opens from its **What's new** tour.                                                                                                                                    |
 | `CLAUDE.md`     | Instructions for coding agents; `AGENTS.md` points at it.                                                                                                                                               |
 

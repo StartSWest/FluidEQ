@@ -16,8 +16,8 @@ import { readStored, writeStored } from './graphStorage';
  * need them on store", "the basic ones stay, they have been like that
  * always"), drawn from its pack (`controlPack.ts`, `PackDial`). A look, not
  * a setting of the sound: kept in the window's own storage and chosen in
- * the titlebar menu's Controls (`ControlsPicker`), beside the sliders'
- * handle (`sliderHandle.ts`).
+ * Plus, or with a window theme, as the sliders' handle is
+ * (`sliderHandle.ts`).
  */
 export type TAppKnob = 'classic';
 export type TKnobDesign = TAppKnob | TPackChoice;
@@ -40,8 +40,9 @@ const KEYS: Record<TKnobDesignScope, string> = {
 const DEFAULT_DESIGN: TAppKnob = 'classic';
 
 /** A name the app no longer draws (a knob that left for the Store) is not a choice. */
-const isKnobDesign = (value: string | null): value is TKnobDesign =>
-  value === DEFAULT_DESIGN || (value !== null && isPackChoice(value));
+export const isKnobDesign = (value: unknown): value is TKnobDesign =>
+  typeof value === 'string' &&
+  (value === DEFAULT_DESIGN || isPackChoice(value));
 
 const readDesign = (scope: TKnobDesignScope): TKnobDesign => {
   const stored = readStored(KEYS[scope]);
@@ -83,7 +84,7 @@ export const setKnobDesign = (next: TKnobDesign) => {
   notify();
 };
 
-/** Back to the app's own knob, from a pack's (`WornLooksSection`). */
+/** Back to the app's own knob, from a pack's (`takeOffPiece.ts`). */
 export const takeOffKnobDesign = () => setKnobDesign(DEFAULT_DESIGN);
 
 /**
@@ -100,6 +101,20 @@ export const setKnobDesignInBothWindows = (next: TKnobDesign) => {
   chosen.player = next;
   writeStored(KEYS.app, next);
   writeStored(KEYS.player, next);
+  notify();
+};
+
+/** Each window's own knob as chosen, drawn or not, for whoever keeps both. */
+export const knobDesignsChosen = (): Record<TKnobDesignScope, TKnobDesign> => ({
+  ...chosen,
+});
+
+export const restoreKnobDesigns = (
+  kept: Record<TKnobDesignScope, TKnobDesign>,
+) => {
+  Object.assign(chosen, kept);
+  writeStored(KEYS.app, kept.app);
+  writeStored(KEYS.player, kept.player);
   notify();
 };
 
@@ -121,7 +136,8 @@ export const takeOffKnobDesignWhereWorn = (choice: TKnobDesign) => {
   notify();
 };
 
-const subscribe = (listener: () => void) => {
+/** Told each time it changes, or stops or starts being the account's. */
+export const watchKnobDesign = (listener: () => void) => {
   listeners.add(listener);
   return () => {
     listeners.delete(listener);
@@ -133,10 +149,20 @@ const subscribe = (listener: () => void) => {
  * knob in place of a pack the account has not got. The choice is kept, so
  * the pack's knob comes back the moment the Store says it is there.
  */
-export const getKnobDesign = (): TKnobDesign => {
-  const choice = chosen[scope];
-  return !isPackChoice(choice) || ownedKnob(choice) ? choice : DEFAULT_DESIGN;
-};
+const wornOf = (choice: TKnobDesign): TKnobDesign =>
+  !isPackChoice(choice) || ownedKnob(choice) ? choice : DEFAULT_DESIGN;
+
+export const getKnobDesign = (): TKnobDesign => wornOf(chosen[scope]);
+
+/**
+ * The full app's knob whichever mode the window is in: the one the server
+ * keeps as worn (`wornLooksReport.ts`), so turning into the amp, which
+ * keeps its own, is not a knob put on.
+ */
+export const getAppKnobDesign = (): TKnobDesign => wornOf(chosen.app);
+
+export const useAppKnobDesign = () =>
+  useSyncExternalStore(watchKnobDesign, getAppKnobDesign, () => DEFAULT_DESIGN);
 
 /**
  * Read by every dial (`KnobView`), which is how the choice reaches them: a
@@ -145,4 +171,4 @@ export const getKnobDesign = (): TKnobDesign => {
  * picks another look, which is rarely.
  */
 export const useKnobDesign = () =>
-  useSyncExternalStore(subscribe, getKnobDesign, () => DEFAULT_DESIGN);
+  useSyncExternalStore(watchKnobDesign, getKnobDesign, () => DEFAULT_DESIGN);

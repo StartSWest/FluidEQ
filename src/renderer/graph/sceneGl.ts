@@ -19,7 +19,13 @@ import { createSpectrumFullGl } from './sceneSpectrumFullGl';
 import type { ISceneSpectrumFull } from './sceneSpectrumFullFrame';
 import { createScenePaletteSlots } from './scenePalettes';
 import { framedFrame } from './sceneFramingView';
-import { FULL_VIEW, panelSize, type TSceneView } from './sceneView';
+import {
+  FULL_VIEW,
+  panelSize,
+  placesByPixel,
+  sizeAheadFor,
+  type TSceneView,
+} from './sceneView';
 import { SCENE_CONTEXT_ATTRIBUTES } from './sceneHealth';
 import { linkSceneProgram } from './sceneCompile';
 import { markSceneStep, timeSceneStep } from './sceneLoadMarks';
@@ -78,6 +84,11 @@ export interface ISceneFrame {
    * the panel filling it, which is everywhere but the Backdrop.
    */
   view?: TSceneView;
+  /**
+   * The size the scene is told, over this frame's own (`sceneSizeAhead`).
+   * Absent is a picture told of the size it has.
+   */
+  sizeAhead?: number;
   /**
    * What the scene keeps in view on a panel narrower or wider than it was
    * composed for (`common/sceneFraming.ts`): its pack's, handed with each
@@ -372,6 +383,7 @@ const compileShaderScene = async (
   // after the four the contract's textures take, so the GPU hands the shader
   // linear light, filtered after decoding.
   const paletteSlots = createScenePaletteSlots(pack);
+  const byPixel = placesByPixel(pack.source);
   const paletteTextures = paletteSlots.slots.map((slot, index) => {
     const texture = gl.createTexture();
     gl.activeTexture(gl.TEXTURE0 + PALETTE_FIRST_UNIT + index);
@@ -491,7 +503,12 @@ const compileShaderScene = async (
         // is the window and the scene is still framed by the graph.
         const view = frame.view ?? FULL_VIEW;
         const panel = panelSize(width, height, view);
-        gl.uniform2f(uniforms.resolution, panel.width, panel.height);
+        const ahead = sizeAheadFor(byPixel, frame.sizeAhead);
+        gl.uniform2f(
+          uniforms.resolution,
+          panel.width * ahead,
+          panel.height * ahead,
+        );
         gl.uniform4f(uniforms.view, ...view);
         gl.uniform4f(
           uniforms.spectrumRect,

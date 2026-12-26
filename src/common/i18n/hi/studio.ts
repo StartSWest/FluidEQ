@@ -67,6 +67,8 @@ const studio = {
   'studio.project.groupOfficial': 'अंदर देखने के लिए FluidEQ सीन',
   'studio.project.groupMember': 'अंदर देखने के लिए सदस्यों के सीन',
   'studio.project.groupPinned': 'पिन किए गए',
+  'studio.project.wallpapers':
+    'ये FluidWallpapers के प्रोजेक्ट हैं। इन्हें उसके अपने Studio में खोलिए।',
   'studio.project.groupRecent': 'हाल के',
   'studio.pin.add': 'सबसे ऊपर पिन करें',
   'studio.pin.remove': 'पिन हटाएँ',
@@ -112,6 +114,8 @@ const studio = {
     'इसके बगल में {name} नाम का फ़ोल्डर पहले से है। कोई और नाम चुनें।',
   'studio.rename.failed':
     'फ़ोल्डर का नाम नहीं बदला जा सका। उसकी फ़ाइलें इस्तेमाल कर रही चीज़ें बंद करें, फिर कोशिश करें।',
+  'studio.rename.working':
+    'इसका सहायक अभी इस फ़ोल्डर में काम कर रहा है। उसे पूरा होने दें या रोकें दबाएँ, फिर नाम बदलें।',
 
   'studio.new.title': 'नया प्रोजेक्ट',
   'studio.new.lead':
@@ -328,6 +332,9 @@ const studio = {
   'studio.publish.gridChatWorking': 'चैट काम कर रही है…',
   'studio.publish.gridRequest':
     'प्रकाशन रुका हुआ है: यह ग्राफ़ सीन EQ ग्रिड या उसके dB स्केल से बाहर है। {problem} ({where}) check_grid चलाओ, जो वह बताए उसे ठीक करो, और check_grid तब तक फिर चलाओ जब तक वह पास न हो जाए।',
+  'studio.publish.noReceipt':
+    'सर्वर ने पुष्टि नहीं की कि उसे सीन मिला, इसलिए इसे भेजा हुआ नहीं माना गया। थोड़ी देर में फिर से कोशिश करें।',
+  'studio.publish.failedSaid': '{sentence} सर्वर ने कहा: {said}',
   'studio.publish.failed': 'सीन प्रकाशित नहीं हो सका। फिर कोशिश करें।',
   'studio.publish.officialCopy':
     'यह सीन ज़्यादातर FluidEQ के एक सीन जैसा ही है। उनसे आइडिया लें, लेकिन प्रकाशित करने से पहले सीन को अपना बनाएँ।',
@@ -536,9 +543,14 @@ const studio = {
     'संस्करण {version} स्वीकृत नहीं हुआ। गैलरी में अब भी संस्करण {live} है।',
   'studio.line.firstRejected':
     'संस्करण {version} स्वीकृत नहीं हुआ, इसलिए यह गैलरी में नहीं है।',
+  'studio.line.sending': 'संस्करण {version} समीक्षा के लिए भेजा जा रहा है…',
+  'studio.line.failed': 'संस्करण {version} गैलरी तक नहीं पहुँचा। {reason}',
+  'studio.line.serverSaid': 'सर्वर ने कहा: {said}',
+  'studio.line.tryAgain': 'फिर से कोशिश करें',
   'studio.line.unknown': 'अभी गैलरी की जाँच नहीं हो सकती।',
   'studio.line.inspect': 'इस सीन का संस्करण {version}।',
   'studio.line.seeWhy': 'कारण देखें',
+  'studio.line.seeSuggestion': 'सुझाव देखें',
   'studio.line.inLooks': 'मेरे रूपों में',
   'studio.line.looksOlder': 'मेरे रूपों में पुरानी कॉपी है',
 

@@ -4,7 +4,7 @@ Copyright (C) <2026> <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { useCallback, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useSyncExternalStore } from 'react';
 import { EQ_LAYER_TABS, type TEqLayerTab } from '../eq/eqLayerTab';
 import { readStored, writeStored } from '../utils/graphStorage';
 import type { TWorkspaceTab } from '../workspaceTabs';
@@ -60,6 +60,31 @@ export const setGraphCardTab = (page: TWorkspaceTab, next: TGraphCardTab) => {
   chosen.set(page, next);
   writeStored(keyOf(page), next);
   listeners.forEach((listener) => listener());
+};
+
+/** The page the card stands under now, and none with the graph off. */
+let standing: TWorkspaceTab | undefined;
+
+/** The card's own word that it is on screen, under which page. */
+export const useGraphCardStanding = (page: TWorkspaceTab | undefined) =>
+  useEffect(() => {
+    standing = page;
+    return () => {
+      standing = undefined;
+    };
+  }, [page]);
+
+/**
+ * Shows this tab of the card under the page that is open, and says whether
+ * there is one: something seen on that tab needs no other page then (Ivan,
+ * 2026-12-25, of sliders put on in the Store with the graph open under it).
+ */
+export const showOnGraphCard = (tab: TGraphCardTab): boolean => {
+  if (standing === undefined) {
+    return false;
+  }
+  setGraphCardTab(standing, tab);
+  return true;
 };
 
 const serverTab = (): TGraphCardTab => 'graph';

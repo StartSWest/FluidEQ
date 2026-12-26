@@ -149,7 +149,7 @@ const subscription: Partial<Dictionary> = {
   'subscription.trial.noCardDetail':
     'Nichts einzugeben, nichts wird abgebucht.',
   'subscription.trial.ends': 'Sie endet einfach',
-  'subscription.trial.endsDetail': 'Am {date}, außer du wählst vorher Plus.',
+  'subscription.trial.endsDetail': 'Am {date}, außer Sie wählen vorher Plus.',
   'subscription.trial.kept': 'Was Sie gekauft haben, bleibt',
   'subscription.trial.keptDetail':
     'Szenen und Looks, die Sie mit Credits gekauft haben, gehören Ihnen für immer.',
@@ -157,8 +157,8 @@ const subscription: Partial<Dictionary> = {
   'subscription.trial.starting': 'Wird gestartet…',
   'subscription.trial.plans': 'Lieber die Tarife ansehen',
   'subscription.trial.once':
-    'Eine Gratiswoche pro Konto. Mit dem Start stimmst du zu:',
-  'subscription.trial.startedTitle': 'Deine Gratiswoche hat begonnen',
+    'Eine Gratiswoche pro Konto. Mit dem Start stimmen Sie zu:',
+  'subscription.trial.startedTitle': 'Ihre Gratiswoche hat begonnen',
   'subscription.trial.startedBody':
     'Alle Szenen und die Looks in Plus gehören Ihnen bis {date}. Es wird nichts berechnet.',
   'subscription.trial.explore': 'Szenen entdecken',
@@ -167,16 +167,16 @@ const subscription: Partial<Dictionary> = {
   'subscription.trial.lineEnds': 'Endet am {date}. Nichts wird abgebucht.',
   'subscription.trial.keep': 'Plus behalten',
   'subscription.trial.during':
-    'Du bist in deiner Gratiswoche. Wähle einen Tarif, um Plus nach dem {date} zu behalten.',
-  'subscription.trial.reminderTitle': 'Deine Gratiswoche endet am {date}',
+    'Ihre Gratiswoche läuft. Wählen Sie einen Tarif, um Plus nach dem {date} zu behalten.',
+  'subscription.trial.reminderTitle': 'Ihre Gratiswoche endet am {date}',
   'subscription.trial.reminderBody':
     'Wählen Sie Plus, um alle Szenen und die Looks in Plus zu behalten. Sonst endet es einfach, und es wird nichts berechnet.',
   'subscription.trial.reminderDismiss': 'Ausblenden',
-  'subscription.trial.endedTitle': 'Deine Gratiswoche ist vorbei',
+  'subscription.trial.endedTitle': 'Ihre Gratiswoche ist vorbei',
   'subscription.trial.endedBody':
     'Es wurde nichts berechnet. Szenen und Looks, die Sie mit Credits gekauft haben, bleiben Ihre.',
   'subscription.trial.endedDismiss': 'Nicht jetzt',
-  'subscription.trial.exitTitle': 'Was hat dich von Plus abgehalten?',
+  'subscription.trial.exitTitle': 'Was hat Sie von Plus abgehalten?',
   'subscription.trial.exitHint': 'Freiwillig, ein Tippen.',
   'subscription.trial.exitThanks': 'Danke, das hilft.',
   'subscription.trial.reasonPrice': 'Der Preis',

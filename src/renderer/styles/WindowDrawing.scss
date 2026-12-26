@@ -1,0 +1,49 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+// What a theme draws behind the window's zones (`WindowDrawing.tsx`), under
+// everything and in nobody's way. `#root` makes no stacking context, so this
+// is painted under its ground, which a sheet leaves clear (`ThemeSheet.scss`):
+// the material is laid here, behind the drawing, and where there is no sheet
+// the window's own floor covers it and it is not even laid out.
+.window-drawing {
+  position: absolute;
+  z-index: -1;
+  display: none;
+  overflow: hidden;
+  inset: 0;
+  pointer-events: none;
+}
+
+.window-drawing__still {
+  position: absolute;
+  top: 0;
+  left: 0;
+
+  > .device-canvas {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    inset: 0;
+  }
+}
+
+.window-drawing__output {
+  position: absolute;
+}
+
+// Inside the list it belongs to, from its corner: it scrolls with the rows it
+// is drawn for, where one behind the window ran a frame after them.
+.window-drawing__list {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+
+:is(.studio-rail__body, .gaming-rail):has(> .window-drawing__list) {
+  position: relative;
+}

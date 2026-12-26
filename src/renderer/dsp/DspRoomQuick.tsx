@@ -6,6 +6,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import { DSP_DEFAULTS, IRoomSettings } from '../../common/dsp/chain';
 import { roomOnNewRenderer } from '../../common/dsp/roomPresets';
+import { DeviceHand } from '../device/deviceStage';
 import { useTranslation } from '../utils/I18nContext';
 import { Dial } from './DspControls';
 import { dbOfSpace, spaceOfDb } from './roomView';
@@ -42,6 +43,8 @@ const DspRoomQuick = ({
   // The tail is fed by the walls: with Space at nothing there is nothing to
   // have a tail, and the dial says so by resting.
   const hasWalls = room.earlyReflectionDb > -60 && room.walls < 1;
+  // How far the speakers stood is in a recording, and nothing turns it.
+  const isRecorded = room.recording !== 0;
 
   return (
     <div
@@ -50,12 +53,18 @@ const DspRoomQuick = ({
       aria-label={t('dsp.room.quick.title')}
     >
       <div className="dsp-band-head">
-        <span className="dsp-band-title">{t('dsp.room.quick.title')}</span>
+        <span
+          className="dsp-band-title"
+          title={t(isNew ? 'dsp.room.quick.hint' : 'dsp.room.classic.hint')}
+        >
+          {t('dsp.room.quick.title')}
+        </span>
       </div>
       <div className="dsp-band-dials">
         {isNew ? (
           <>
             <Dial
+              place="room.quick.space"
               labelKey="dsp.room.quick.space"
               value={spaceOfDb(room.earlyReflectionDb)}
               min={0}
@@ -70,6 +79,7 @@ const DspRoomQuick = ({
               onCommit={onCommit}
             />
             <Dial
+              place="room.quick.ambience"
               labelKey="dsp.room.quick.ambience"
               value={Math.round(room.ambienceMix * 100)}
               min={0}
@@ -84,6 +94,7 @@ const DspRoomQuick = ({
           </>
         ) : undefined}
         <Dial
+          place="room.quick.distance"
           labelKey="dsp.room.distance"
           value={room.distanceM}
           min={0.5}
@@ -91,7 +102,7 @@ const DspRoomQuick = ({
           step={0.1}
           unit="m"
           defaultValue={DSP_DEFAULTS.room.distanceM}
-          isDisabled={!canShape}
+          isDisabled={!canShape || isRecorded}
           onChange={(value) =>
             // The ring: every speaker steps with it, its own distance
             // included, so the picture and the engine agree.
@@ -108,17 +119,19 @@ const DspRoomQuick = ({
       ) : (
         <div className="dsp-room-upgrade">
           <p className="dsp-band-hint">{t('dsp.room.classic.hint')}</p>
-          <button
-            type="button"
-            className="button small"
-            disabled={!canShape}
-            onClick={() => {
-              onPatch(roomOnNewRenderer(room));
-              onCommit();
-            }}
-          >
-            {t('dsp.room.classic.upgrade')}
-          </button>
+          <DeviceHand id="room.upgrade">
+            <button
+              type="button"
+              className="button small"
+              disabled={!canShape}
+              onClick={() => {
+                onPatch(roomOnNewRenderer(room));
+                onCommit();
+              }}
+            >
+              {t('dsp.room.classic.upgrade')}
+            </button>
+          </DeviceHand>
         </div>
       )}
     </div>

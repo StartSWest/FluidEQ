@@ -47,6 +47,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #define FLUIDEQ_DEESSER_H
 
 #include <stdint.h>
+#include "fluideq/settings_compare.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -95,6 +96,7 @@ typedef struct FeqDeEsserSettings {
   int centre_only;
   /** 0 to 1: how much a sound that is not a voice is spared. */
   double keep_cymbals;
+  FEQ_COMPARED(FeqDeEsserSettings)
 } FeqDeEsserSettings;
 
 /** Dials at rest: off, and the Vocal music profile underneath. */

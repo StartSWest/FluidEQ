@@ -237,6 +237,14 @@ export class SourceReader {
 const WORDS = /^src\/common\/i18n\/[^/]+\//;
 
 /**
+ * The account's looks: the stills' page has no main to ask for them, so what
+ * it is told is always that there are none, and no standard look is drawn by
+ * one of them. How they are asked for changes with the Store: a like on its
+ * cards called for every look to be drawn again (2026-12-25).
+ */
+const SHELVES = 'src/renderer/store/lookStoreState.ts';
+
+/**
  * Everything a still was drawn from, given what ran (`ran`: the function
  * units coverage saw run, loading included, and `at`: where in each file
  * each function that ran starts and ends), what makes its bytes outside
@@ -271,6 +279,7 @@ export const closeOver = (
     const id = refId(ref);
     if (
       WORDS.test(ref.file) ||
+      ref.file === SHELVES ||
       (included.has(id) && (!isWhole || whole.has(id)))
     ) {
       return;

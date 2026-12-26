@@ -48,6 +48,11 @@ OutputEngine::OutputEngine(const fluideq_engine::Endpoint& endpoint,
               std::to_string(format_.max_frames) + " frames, device \"" +
               fluideq_engine::to_utf8(endpoint_.friendly_name) + "\"");
   watcher_->load_initial();
+  channel_meter_ = watcher_->channel_meter();
+  if (channel_meter_ != nullptr) {
+    metered_.assign(static_cast<size_t>(format_.channels) * format_.max_frames,
+                    0.0f);
+  }
   watcher_->start();
 }
 
@@ -56,6 +61,8 @@ OutputEngine::~OutputEngine() { retire(); }
 void OutputEngine::retire() noexcept {
   if (retired_) return;
   retired_ = true;
+  // The watcher frees it with its graphs.
+  channel_meter_ = nullptr;
   if (watcher_) {
     watcher_->stop();
     watcher_->release_graphs();
@@ -88,6 +95,19 @@ void OutputEngine::process(float* const* planes, uint32_t frames) noexcept {
   }
 }
 
+void OutputEngine::meter_channels(fluideq_engine::ChannelMeter& meter,
+                                  const float* const* planes,
+                                  uint32_t frames) noexcept {
+  const uint32_t channels = format_.channels;
+  float* at = metered_.data();
+  for (uint32_t frame = 0; frame < frames; ++frame) {
+    for (uint32_t channel = 0; channel < channels; ++channel) {
+      *at++ = planes[channel][frame];
+    }
+  }
+  meter.add(metered_.data(), channels, frames);
+}
+
 void OutputEngine::process_piece(float* const* planes,
                                  uint32_t frames) noexcept {
   const FeqScopedDenormalsOff denormals;
@@ -109,10 +129,21 @@ void OutputEngine::process_piece(float* const* planes,
     }
   }
 
+  // Each channel's level, while somebody looks (`apo_process.cpp`): after the
+  // graph, as its speaker is given it. With the Room on that is two ears:
+  // what came in is read instead, before the graph writes over it.
+  fluideq_engine::ChannelMeter* meter = channel_meter_;
+  if (meter != nullptr && !meter->wanted()) meter = nullptr;
+  if (meter != nullptr && graph != nullptr && graph->room_plays()) {
+    meter_channels(*meter, planes, frames);
+    meter = nullptr;
+  }
+
   if (graph != nullptr) {
     graph->report_meter_activity(frames > 0 && !graph->is_passthrough());
     if (!graph->is_passthrough()) graph->process(planes, frames);
   }
+  if (meter != nullptr) meter_channels(*meter, planes, frames);
 
   if (timing_ != nullptr && frames > 0) {
     const uint32_t slowest =

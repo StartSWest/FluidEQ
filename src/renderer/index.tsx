@@ -24,16 +24,24 @@ import './styles/cascade';
 import { createRoot } from 'react-dom/client';
 import { RENDERER_READY_EVENT } from 'common/constants';
 import { PRODUCT_NAME } from 'common/branding';
+import type { IPageStages } from 'common/launchStages';
 import { loadLocale, setPlatformText } from 'common/i18n';
 import LINUX_TEXT from 'common/i18n/linux';
 import App from './App';
+import { preloadLaunchTour } from './components/featureTour/featureTourPage';
 import ErrorBoundary from './ErrorBoundary';
+import watchWindowSeen from './shell/windowSeen';
+import looksAtHand from './store/looksAtHand';
 import { installGlobalErrorHandlers, reportError } from './utils/logger';
 import installTooltipLayer from './utils/tooltipLayer';
 import installTouchKeyboard from './utils/touchKeyboard';
 import forgetReactTimings from './utils/forgetReactTimings';
 import { readInitialLocale } from './utils/windowLocale';
 import { preloadLaunchPages } from './workspacePages';
+
+/** Now, on the clock main reads too: for the log's line about the launch. */
+const now = () => performance.timeOrigin + performance.now();
+const ran = now();
 
 // Before the first render, whose own entries are the first React writes.
 forgetReactTimings();
@@ -89,6 +97,7 @@ const container = document.getElementById('root') as HTMLElement;
 const root = createRoot(container);
 
 const start = () => {
+  const loaded = now();
   // Outermost on purpose. React tears down the whole tree when a render
   // throws, so without something above App a single bad frame leaves an empty
   // window with nothing on screen to explain it.
@@ -97,6 +106,7 @@ const start = () => {
       <App />
     </ErrorBoundary>,
   );
+  watchWindowSeen();
 
   /**
    * Tell main the window is worth showing.
@@ -111,7 +121,8 @@ const start = () => {
    */
   requestAnimationFrame(() => {
     requestAnimationFrame(() => {
-      window.electron.ipcRenderer.sendMessage(RENDERER_READY_EVENT, []);
+      const stages: IPageStages = { ran, loaded, painted: now() };
+      window.electron.ipcRenderer.sendMessage(RENDERER_READY_EVENT, [stages]);
     });
   });
 };
@@ -132,5 +143,14 @@ Promise.all([
   }),
   preloadLaunchPages().catch((error: unknown) => {
     reportError('Loading the page the window opens on', error);
+  }),
+  // What it wears, from this computer: opened before that, the window was
+  // drawn in FluidEQ's own look and then again in its theme.
+  looksAtHand().catch((error: unknown) => {
+    reportError('Reading the looks the window wears', error);
+  }),
+  // What's New, on the launch after an update that opens on it.
+  preloadLaunchTour().catch((error: unknown) => {
+    reportError("Loading What's New", error);
   }),
 ]).finally(start);

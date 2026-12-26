@@ -228,6 +228,18 @@ bool endpoint_key_exists(const std::wstring& guid) {
   return key_exists(endpoint_path(guid));
 }
 
+bool endpoint_is_gone(const std::wstring& guid) {
+  if (!is_valid_endpoint_guid(guid)) {
+    return false;
+  }
+  const auto missing = [&guid](const wchar_t* root) {
+    RegKey key;
+    const LSTATUS opened = open_read(std::wstring(root) + L"\\" + guid, key);
+    return opened == ERROR_FILE_NOT_FOUND || opened == ERROR_PATH_NOT_FOUND;
+  };
+  return missing(kRenderPath) && missing(kCapturePath);
+}
+
 bool endpoint_is_capture(const std::wstring& guid) {
   return is_valid_endpoint_guid(guid) &&
          !key_exists(std::wstring(kRenderPath) + L"\\" + guid) &&
@@ -294,15 +306,17 @@ bool read_fx_values(const std::wstring& guid, FxValues& out,
 
 bool write_fx_values(const std::wstring& guid, const FxValues& before,
                      const FxValues& after, std::wstring& error,
-                     const FxValues* own_record) {
+                     const FxValues* own_record,
+                     const FxValues* first_found) {
   if (!is_valid_endpoint_guid(guid)) {
     error = L"not an endpoint id: " + guid;
     return false;
   }
   // The guarantee, checked rather than assumed (`value_guard.h`): if a plan
   // ever proposes an edit to the vendor's own single or legacy values that
-  // is not one of the three it may make, nothing is written at all.
-  const RefusedValues refused = refused_value_change(before, after, own_record);
+  // is not one of those it may make, nothing is written at all.
+  const RefusedValues refused =
+      refused_value_change(before, after, own_record, first_found);
   if (refused != RefusedValues::None) {
     error = std::wstring(refused == RefusedValues::Single
                              ? L"refusing to change the single effect values of "

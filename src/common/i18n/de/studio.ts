@@ -68,6 +68,8 @@ const studio = {
   'studio.project.groupOfficial': 'FluidEQ-Szenen zum Hineinschauen',
   'studio.project.groupMember': 'Szenen von Mitgliedern zum Hineinschauen',
   'studio.project.groupPinned': 'Angeheftet',
+  'studio.project.wallpapers':
+    'Das sind Projekte von FluidWallpapers. Öffnen Sie sie in dessen eigenem Studio.',
   'studio.project.groupRecent': 'Zuletzt bearbeitet',
   'studio.pin.add': 'Oben anheften',
   'studio.pin.remove': 'Lösen',
@@ -115,6 +117,8 @@ const studio = {
     'Daneben gibt es bereits einen Ordner namens {name}. Wählen Sie einen anderen Namen.',
   'studio.rename.failed':
     'Der Ordner konnte nicht umbenannt werden. Schließen Sie alles, was seine Dateien verwendet, und versuchen Sie es erneut.',
+  'studio.rename.working':
+    'Der Assistent arbeitet noch in diesem Ordner. Lassen Sie ihn fertig werden oder klicken Sie auf Anhalten und benennen Sie ihn dann um.',
 
   'studio.new.title': 'Neues Projekt',
   'studio.new.lead':
@@ -338,6 +342,9 @@ const studio = {
   'studio.publish.gridChatWorking': 'Der Chat arbeitet …',
   'studio.publish.gridRequest':
     'Die Veröffentlichung ist angehalten: Diese Diagramm-Szene liegt neben dem EQ-Raster oder seiner dB-Skala. {problem} ({where}) Führe check_grid aus, behebe, was es meldet, und führe check_grid erneut aus, bis es besteht.',
+  'studio.publish.noReceipt':
+    'Der Server hat nicht bestätigt, dass er die Szene erhalten hat, daher gilt sie nicht als gesendet. Versuchen Sie es gleich noch einmal.',
+  'studio.publish.failedSaid': '{sentence} Der Server meldete: {said}',
   'studio.publish.failed':
     'Die Szene konnte nicht veröffentlicht werden. Versuchen Sie es erneut.',
   'studio.publish.officialCopy':
@@ -558,9 +565,15 @@ const studio = {
     'Version {version} wurde nicht freigegeben. In der Galerie bleibt Version {live}.',
   'studio.line.firstRejected':
     'Version {version} wurde nicht freigegeben und ist daher nicht in der Galerie.',
+  'studio.line.sending': 'Version {version} wird zur Prüfung gesendet…',
+  'studio.line.failed':
+    'Version {version} hat die Galerie nicht erreicht. {reason}',
+  'studio.line.serverSaid': 'Der Server meldete: {said}',
+  'studio.line.tryAgain': 'Erneut versuchen',
   'studio.line.unknown': 'Die Galerie kann gerade nicht abgefragt werden.',
   'studio.line.inspect': 'Version {version} dieser Szene.',
   'studio.line.seeWhy': 'Grund ansehen',
+  'studio.line.seeSuggestion': 'Vorschlag ansehen',
   'studio.line.inLooks': 'In meinen Darstellungen',
   'studio.line.looksOlder': 'Meine Darstellungen haben einen älteren Stand',
 

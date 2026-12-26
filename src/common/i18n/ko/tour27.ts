@@ -84,7 +84,7 @@ const tour27 = {
   'tour.v27.knobEq.point2':
     '질감을 올리고 성격을 고르세요: 진공관, 테이프, 아이언, 트랜지스터, 실크.',
   'tour.v27.knobEq.point3':
-    '격리하다 스위치를 켜면 노브 EQ가 바꾸는 소리만 들립니다. 부스트나 질감이 더한 것과 컷이 덜어낸 것입니다.',
+    '분리 듣기 스위치를 켜면 노브 EQ가 바꾸는 소리만 들립니다. 부스트나 질감이 더한 것과 컷이 덜어낸 것입니다.',
   'tour.v27.knobEq.open': 'DSP 열기',
   'tour.v27.saturation.name': '새추레이션',
   'tour.v27.saturation.subtitle': '모든 밴드에 드라이브',
@@ -169,7 +169,7 @@ const tour27 = {
     '또는 기능마다 켜고 끄세요. 바로, 다시 시작하지 않고 적용됩니다. EQ, 오디오 엔진, Plus는 항상 켜져 있습니다.',
   'tour.v27.features.open': 'EQ 열기',
 
-  'tour.v27.more.name': '그리고 더 많이',
+  'tour.v27.more.name': '그 밖의 여러 가지',
   'tour.v27.more.subtitle': '3.0의 나머지 모두',
   'tour.v27.more.title': '그 밖의 모든 새 기능',
 
@@ -241,14 +241,14 @@ const tour27 = {
   'tour.v27.themes.point3':
     '모든 페이지가 테마의 테두리 안에 놓이고, 스위치, 슬라이더, 메뉴, 대화 상자도 테마를 입습니다. 밝기와 색조는 테마와 함께 오고, ‘모양’의 화살표로 되돌릴 수 있습니다.',
   'tour.v27.themes.open': 'Plus 열기',
-  'tour.v27.grid.name': '격자에 맞는 그래프 장면',
+  'tour.v27.grid.name': '그리드에 맞는 그래프 장면',
   'tour.v27.grid.subtitle': '모든 주파수가 제 선 위에',
-  'tour.v27.grid.kicker': '장면 · 격자',
-  'tour.v27.grid.title': '음악을 위한 비주얼라이저, EQ 격자 위에',
+  'tour.v27.grid.kicker': '장면 · 그리드',
+  'tour.v27.grid.title': '음악을 위한 비주얼라이저, EQ 그리드 위에',
   'tour.v27.grid.lead':
     '장면이 이제 음악을 위한 비주얼라이저에 집중합니다. 파형, 스펙트럼, 막대, 선을 EQ의 각 주파수와 각 dB 자리에 그립니다.',
   'tour.v27.grid.point1':
-    '그래프에 장면을 올리세요. 각 주파수는 격자의 제 선에, 각 레벨은 dB 눈금에 섭니다.',
+    '그래프에 장면을 올리세요. 각 주파수는 그리드의 제 선에, 각 레벨은 dB 눈금에 섭니다.',
   'tour.v27.grid.point2':
     '직접 만드시나요? 스튜디오에서 ‘게시’를 누르면 주파수와 레벨을 스스로 확인합니다.',
   'tour.v27.grid.point3':
@@ -325,7 +325,7 @@ const tour27 = {
   'tour.v27.alsoScenes.projects':
     '최근 작업한 프로젝트가 그림과 함께 스튜디오 목록 맨 앞에 오고, 새 프로젝트는 빈 상태로 시작할 수 있습니다.',
   'tour.v27.alsoScenes.slope':
-    '장면이 그래프가 그리는 전체 스펙트럼을 가장 깊은 저음부터 출력의 한계까지, 그리고 그 경사까지 듣습니다: 보기 메뉴의 분석기 경사가 모든 장면이 듣는 스펙트럼을 기울입니다.',
+    '장면이 그래프가 그리는 전체 스펙트럼을 가장 깊은 저음부터 출력의 한계까지, 그리고 그 기울기까지 듣습니다: 보기 메뉴의 분석기 기울기가 모든 장면이 듣는 스펙트럼을 기울입니다.',
   'tour.v27.alsoScenes.edges':
     '그래프 장면이 20 Hz와 20 kHz 너머 그래프 끝까지 닿고 경사를 켜도 선을 지키며, 빈 스튜디오 채팅은 시작할 오디오 디스플레이를 제안합니다.',
   'tour.v27.alsoScenes.editor':
@@ -333,7 +333,7 @@ const tour27 = {
   'tour.v27.alsoScenes.undo':
     '튜닝에서 재설정한 직후에는 실행 취소가 AI의 작업까지 포함해 원래대로 돌려놓습니다.',
   'tour.v27.alsoScenes.wallpapers':
-    '바탕 화면 배경, 3D 배경, 글자가 있는 장면은 새 앱 FluidWallpapers로 옮겨 갔습니다. “바탕 화면에 장면을 두고 싶으신가요?”가 그 장면을 거기서 엽니다.',
+    '바탕 화면 배경, 3D 배경, 글자가 있는 장면은 새 앱 FluidWallpapers로 옮겨 갔습니다. “바탕 화면에도 장면을 둘까요?”를 누르면 그 장면이 거기서 열립니다.',
   'tour.v27.alsoScenes.plus':
     'Plus 구독 하나와 크레딧 잔액 하나가 FluidEQ와 FluidWallpapers 모두에서 통합니다.',
   'tour.v27.alsoScenes.lookMenu':
@@ -358,8 +358,9 @@ const tour27 = {
   'tour.v27.getPlus.appsLine':
     '같은 Plus가 FluidEQ와 FluidWallpapers에서, 로그인하는 모든 컴퓨터에서 통합니다.',
   'tour.v27.getPlus.joins': '정해진 날짜에 Plus에 추가',
-  'tour.v27.getPlus.note':
-    'Plus가 처음인가요? {days}일 무료, 카드 없이. 크레딧으로는 장면이나 룩 하나를 영원히 간직합니다.',
+  'tour.v27.getPlus.trial': 'Plus가 처음인가요? {days}일 무료, 카드 없이.',
+  'tour.v27.getPlus.credits':
+    '크레딧으로는 장면이나 룩 하나를 영원히 간직합니다.',
 } as const;
 
 export default tour27;

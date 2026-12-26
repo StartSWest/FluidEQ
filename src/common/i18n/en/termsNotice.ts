@@ -1,7 +1,7 @@
 /**
- * The notice that tells a Plus member the terms changed since the version
- * they agreed to. Not the terms themselves — those are `terms.ts`, and a word
- * changed here raises no version.
+ * The notice that tells a signed-in account the terms changed since the
+ * version it agreed to. Not the terms themselves — those are `terms.ts`, and
+ * a word changed here raises no version.
  *
  * One sentence per version, saying what that version changed, in words a
  * member takes in at a glance; the terms carry the detail. Raising
@@ -49,6 +49,10 @@ const termsNotice = {
     'The Store sells looks for FluidEQ, such as DSP skins and window themes, for credits. A look never changes what you hear, and everything FluidEQ had before stays free. Each look may also join Plus on a date shown on it, and a window theme’s looks join with it. A look can be got before the day it comes out and comes on that day; taken off sale before it, its credits come back.',
   'termsNotice.change.19':
     'Tune with AI is listed among what leaves your computer: the AI assistant you sign in to receives numbers about your music and the names of what you ask it to tune, never the audio.',
+  'termsNotice.change.20':
+    'FluidEQ’s service now keeps, with your account, which looks you wear, when and how many times you put them on, and where in the app you started each purchase or free trial; only FluidEQ’s maker sees it. The Store also counts, as anonymous daily totals, how many times each look and scene is opened, previewed or taken to Buy or Get Plus. What you play, what you search for and how long you use FluidEQ are never kept.',
+  'termsNotice.change.21':
+    'Looks in the Store can be liked now. Your like is kept with your account until you take it back; everybody signed in sees how many likes a look has, never who gave them.',
 } as const;
 
 export default termsNotice;

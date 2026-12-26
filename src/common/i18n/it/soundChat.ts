@@ -31,6 +31,11 @@ const soundChat = {
     'Riproduce il tuo suono com’era prima della chat',
   'soundChat.draft.hearBefore': 'Prima',
   'soundChat.draft.hearDraft': 'Bozza',
+  'soundChat.draft.hearAgain': 'Ascoltala',
+  'soundChat.draft.onNow': 'In riproduzione',
+  'soundChat.draft.unsaved': 'Bozza non salvata',
+  'soundChat.draft.unsavedNote':
+    'Ora suona un altro suono. Riascolta la bozza, o tienila.',
   'soundChat.draft.compare': 'Confronta',
   'soundChat.draft.kept': 'Salvato come {name}',
   'soundChat.draft.keptWhere': 'Nei tuoi preset',

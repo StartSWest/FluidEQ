@@ -35,7 +35,10 @@ import FeaturesWelcome, {
 } from '../components/FeaturesWelcome';
 import EngineTroubleNotice from '../components/EngineTroubleNotice';
 import EngineUpdateNotice from '../components/EngineUpdateNotice';
-import FeatureTour from '../components/featureTour/FeatureTour';
+import {
+  FEATURE_TOUR_DISMISSED_KEY,
+  FeatureTourPage,
+} from '../components/featureTour/featureTourPage';
 import { featureTourFor } from '../components/featureTour/slides';
 import MandatoryUpdateModal from '../components/MandatoryUpdateModal';
 import MemberNotice from '../components/MemberNotice';
@@ -57,6 +60,10 @@ import SongSoundHost from '../audio/SongSoundHost';
 import SpeechMemoryNotice from '../components/SpeechMemoryNotice';
 import UpdateNotice from '../components/UpdateNotice';
 import WhatsNewDialog from '../components/WhatsNewDialog';
+import PlusSheetHost from '../plus/PlusSheetHost';
+import WeekKeeper from '../dress/WeekKeeper';
+import ThemeShowKeeper from '../themeShow/ThemeShowKeeper';
+import WeekOver from '../dress/WeekOver';
 import SceneReportHost from '../plus/SceneReportHost';
 import PrereqMissingModal from '../PrereqMissingModal';
 import SupportNoteHost from '../support/SupportNoteHost';
@@ -66,10 +73,7 @@ import { useTranslation } from '../utils/I18nContext';
 import { runsOnLinux } from '../utils/platform';
 import type { TWorkspaceTab } from '../workspaceTabs';
 import { ImportNotice, RecoverableErrorNotice } from './ShellNotices';
-import {
-  FEATURE_TOUR_DISMISSED_KEY,
-  type TShellDialogs,
-} from './useShellDialogs';
+import type { TShellDialogs } from './useShellDialogs';
 import type useShellEngine from './useShellEngine';
 
 /** What this version brought, then the standing slides. */
@@ -249,6 +253,7 @@ const ShellDialogs = ({
         onRestartAudio={engine.handleRestartWindowsAudio}
         onUseApo={engine.handleOpenEngineDialog}
         onTryAnotherSlot={engine.handleTryAnotherSlot}
+        triedEverywhere={engine.triedEverywhere}
         onInstallEngine={engine.handleInstallEngineForTrouble}
         reopenCount={engine.engineAskCount}
       />
@@ -314,6 +319,16 @@ const ShellDialogs = ({
           whichever tab is open, to a listener who had one playing. Not on
           Linux, where there is no FluidWallpapers to send them to. */}
       {!runsOnLinux() && <DesktopMovedNotice />}
+      {/* The window dressed in the free week, kept while it runs; and, the
+          week over, the question whether to go on with it, on whichever tab
+          FluidEQ opens on. */}
+      <WeekKeeper />
+      <WeekOver />
+      {/* The window's themes taking turns, while their owner plays the show. */}
+      <ThemeShowKeeper />
+      {/* Get Plus, for every key in the window that offers it: those keys
+          go once Plus is on, and the sheet stays to say so. */}
+      <PlusSheetHost />
       {/* The starter credits, offered once a new member is in, then once
           more if put away (`StarterWelcome`). */}
       <StarterWelcome />
@@ -330,7 +345,7 @@ const ShellDialogs = ({
       {/* The way back to the Store from the page a look was worn for. */}
       <WornArrivalNotice activeTab={activeWorkspaceTab} />
       {showFeatureTour && !isFirstRunOpen && (
-        <FeatureTour
+        <FeatureTourPage.Page
           // The other What's New starts afresh, on its first slide.
           key={featureTourPart}
           version={PRODUCT_VERSION}

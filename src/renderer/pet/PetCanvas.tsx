@@ -16,6 +16,7 @@ import {
   SILENT_PET_MUSIC,
   stepPetMotion,
 } from './petChoreography';
+import { usePetWear } from '../store/wornOrnaments';
 import { furPalette, type IFurPalette, paintFurPet } from './furPaint';
 import type { TRgb } from './furFace';
 
@@ -25,6 +26,8 @@ import type { TRgb } from './furFace';
  * still has her ears' tips.
  */
 const padFor = (art: number) => Math.round(art * 0.3 + 6);
+/** With something on her head, which stands over her ears and hops with her. */
+const dressedPadFor = (art: number) => Math.round(art * 0.6 + 6);
 
 /**
  * Her size in the titlebar: from ear tips to feet she covers her 40 px
@@ -103,6 +106,7 @@ export default function PetCanvas({
   isListening = true,
   isPaused = false,
 }: IPetCanvasProps) {
+  const wear = usePetWear();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const probeRef = useRef<HTMLSpanElement>(null);
   const propsRef = useRef({
@@ -110,15 +114,16 @@ export default function PetCanvas({
     isCelebrating,
     isListening,
     isPaused,
+    wear,
   });
-  propsRef.current = { readMusic, isCelebrating, isListening, isPaused };
+  propsRef.current = { readMusic, isCelebrating, isListening, isPaused, wear };
   const kickRef = useRef<() => void>(() => undefined);
-  const pad = padFor(art);
+  const pad = wear ? dressedPadFor(art) : padFor(art);
   const side = art + pad * 2;
 
   useEffect(() => {
     kickRef.current();
-  }, [isCelebrating, isListening, isPaused, readMusic]);
+  }, [isCelebrating, isListening, isPaused, readMusic, wear]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -215,6 +220,7 @@ export default function PetCanvas({
         starScale: reduced ? 1 : 1 + 0.07 * Math.sin(sinceBirth * 2.4),
         starTurn: reduced ? 0 : Math.sin(sinceBirth * 1.2) * 0.2,
         press: shownPress,
+        accessory: state.wear,
       });
       const easing =
         Math.abs(pressTarget - shownPress) > 0.002 ||

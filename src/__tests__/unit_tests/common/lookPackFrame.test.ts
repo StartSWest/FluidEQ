@@ -200,6 +200,28 @@ describe('a theme’s frame, as the app draws it', () => {
     expect(dark).toContain('--frame-bar-ink: #f0e0c0;');
   });
 
+  it('lowers a strip along the title for the compact player, and only there', () => {
+    const [name] = Object.keys(pack.pictures);
+    const trim = (height: number, repeat: 'repeat' | 'repeat-x') => ({
+      picture: name,
+      width: 40,
+      height,
+      repeat,
+    });
+    const headed = (layers: ReturnType<typeof trim>[]) =>
+      themeFrameCss({ dark: { header: { layers } } }, pack.pictures);
+    const garland = headed([trim(16, 'repeat-x'), trim(64, 'repeat')]);
+    expect(garland).toMatch(
+      /--frame-header-layers: url\([^)]*\) 0% 0% \/ 40px 16px repeat-x, url\([^)]*\) 0% 0% \/ 40px 64px repeat;/,
+    );
+    expect(garland).toMatch(
+      /--frame-header-amp-layers: url\([^)]*\) 0% 0% \/ 20px 8px repeat-x, url\([^)]*\) 0% 0% \/ 40px 64px repeat;/,
+    );
+    // One that is low already, and a ground, are the window's own there too.
+    expect(headed([trim(6, 'repeat-x')])).not.toContain('amp-layers');
+    expect(headed([trim(64, 'repeat')])).not.toContain('amp-layers');
+  });
+
   it('names on the root only the parts the theme chooses', () => {
     expect(themeFrameAttributes(frame)).toEqual({
       frameHeader: 'pane',

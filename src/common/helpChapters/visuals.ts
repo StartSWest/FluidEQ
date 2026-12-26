@@ -159,11 +159,6 @@ const VISUAL_CHAPTERS = [
             text: 'help.graph.slope',
           },
           {
-            target: '.graph-view-menu__slider--switch:nth-of-type(10)',
-            name: 'graph.switch.meter',
-            text: 'help.graph.meter',
-          },
-          {
             target: '.graph-view-menu__group:last-of-type',
             name: 'settings.group.drawing',
             text: 'help.graph.drawing',

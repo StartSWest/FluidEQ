@@ -65,6 +65,8 @@ const studio = {
   'studio.project.groupOfficial': '可查看内部的 FluidEQ 场景',
   'studio.project.groupMember': '可查看内部的成员场景',
   'studio.project.groupPinned': '已置顶',
+  'studio.project.wallpapers':
+    '这些是 FluidWallpapers 的项目，请在它自己的 Studio 中打开。',
   'studio.project.groupRecent': '最近',
   'studio.pin.add': '置顶',
   'studio.pin.remove': '取消置顶',
@@ -104,6 +106,8 @@ const studio = {
   'studio.rename.exists': '旁边已有名为 {name} 的文件夹。请换一个名称。',
   'studio.rename.failed':
     '无法重命名该文件夹。请关闭正在使用其中文件的程序，然后重试。',
+  'studio.rename.working':
+    '助手仍在此文件夹中工作。请等它完成或按“停止”，然后再重命名。',
 
   'studio.new.title': '新建项目',
   'studio.new.lead': '给它起个名字，再选择起始内容。FluidEQ 会创建它的文件夹。',
@@ -300,6 +304,9 @@ const studio = {
   'studio.publish.gridChatWorking': '聊天正在处理…',
   'studio.publish.gridRequest':
     '发布已暂停：这个图表场景偏离了 EQ 网格或它的 dB 刻度。{problem}（{where}）运行 check_grid，修正它报告的问题，再运行 check_grid，直到通过为止。',
+  'studio.publish.noReceipt':
+    '服务器没有确认收到这个场景，所以它不算已发送。请稍后再试。',
+  'studio.publish.failedSaid': '{sentence} 服务器回复：{said}',
   'studio.publish.failed': '无法发布场景。请重试。',
   'studio.publish.officialCopy':
     '这个场景的大部分内容与 FluidEQ 的某个场景相同。可以从中汲取灵感，但请先把它变成你自己的场景再发布。',
@@ -485,9 +492,14 @@ const studio = {
   'studio.line.firstReview': '第 {version} 版正在等待审核，批准后会进入图库。',
   'studio.line.rejected': '第 {version} 版未获批准。图库中仍是第 {live} 版。',
   'studio.line.firstRejected': '第 {version} 版未获批准，所以不在图库中。',
+  'studio.line.sending': '正在发送第 {version} 版以供审核…',
+  'studio.line.failed': '第 {version} 版没有送达图库。{reason}',
+  'studio.line.serverSaid': '服务器回复：{said}',
+  'studio.line.tryAgain': '重试',
   'studio.line.unknown': '现在无法查看图库。',
   'studio.line.inspect': '此场景的第 {version} 版。',
   'studio.line.seeWhy': '查看原因',
+  'studio.line.seeSuggestion': '查看建议',
   'studio.line.inLooks': '已在我的外观中',
   'studio.line.looksOlder': '我的外观中是较早的副本',
 

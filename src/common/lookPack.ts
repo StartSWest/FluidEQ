@@ -11,6 +11,7 @@ import type {
   TSliderPanelSide,
 } from './controlsPack';
 import readControlsRecipe from './controlsPackRead';
+import { readLookPages, type ILookPages } from './lookPages';
 import { readGraphRecipe, type IGraphRecipe } from './graphPack';
 import {
   readMeterRecipe,
@@ -22,11 +23,32 @@ import {
 import { parseLookColour, type TLookColour } from './lookPackColour';
 import { parseThemeFrame, type IThemeFrame } from './lookPackFrame';
 import {
+  parseOrnaments,
+  parsePetAccessory,
+  parseSeason,
+  type IOrnament,
+  type IOrnamentSeason,
+  type IPetAccessory,
+} from './lookPackOrnaments';
+import { parseThemeHand, type IThemeHand } from './lookPackHand';
+import { refuseSilently, type TLookRefuse } from './lookPackRefuse';
+import { parseThemeSheet, type IThemeSheet } from './lookPackSheet';
+import {
   parseStagePlate,
   parseStageShape,
   type IStagePlate,
   type IStageShape,
 } from './lookPackStage';
+import {
+  MAX_SURFACE_STRENGTH,
+  parseHex,
+  parseThemeWords,
+  sayUnmeasured,
+  strengthWithin,
+  type IMaterialWords,
+  type IWordGround,
+  type TThemeWords,
+} from './lookPackWords';
 
 /**
  * A LOOK PACK, AS THE STORE SELLS IT (Ivan, 2026-12-11/12: "those will be
@@ -79,10 +101,11 @@ const isPictureData = (data: string): boolean => {
   const head = PICTURE_HEAD.exec(data);
   return head !== null && isBase64(data.slice(head[0].length));
 };
-// A whole theme brings a skin, textures, a knob with its power key and a
-// slider: one knob pack alone draws with up to 19. The file's size, capped
-// by the server, is what really bounds them.
-const MAX_PICTURES = 64;
+// A whole theme brings a skin, textures, a knob with its power key, a slider,
+// a meter and a wave: Card table came to 63, and the 65th was dropped without
+// a word. The file's size, capped by the server, is what really bounds them.
+// An app that predates this takes the first 64 as the file lists them.
+const MAX_PICTURES = 128;
 /** One grain tile at 512 px or a set of fittings; far above any of them. */
 export const MAX_PICTURE_CHARS = 600_000;
 const MAX_LAYERS = 6;
@@ -173,12 +196,21 @@ export interface IRadialLayer {
   radial: { at: [number, number]; stops: [TLookColour, number][] };
 }
 
+/**
+ * How a picture takes its surface's size instead of its own: filling it,
+ * cropped (`cover`), as wide as it is, or as high. `at` says which point of
+ * it stays.
+ */
+export const LAYER_FITS = ['cover', 'width', 'height'] as const;
+export type TLayerFit = (typeof LAYER_FITS)[number];
+
 /** One layer of a window surface, top first. */
 export type TSurfaceLayer = (
   | {
       picture: string;
       width: number;
       height: number;
+      fit?: TLayerFit;
       repeat?: TLayerRepeat;
       /** Where its first tile sits, in percent of the surface: [x, y]. */
       at?: [number, number];
@@ -187,19 +219,21 @@ export type TSurfaceLayer = (
   | IRadialLayer
 ) & { blend?: TSurfaceBlend };
 
-/**
- * The most a theme's layers show through a surface. The app lays the
- * surface's own colour back over them at the rest, so text keeps the
- * contrast the window's own colours give it, whatever a pack paints: a
- * white texture on a dark window lifts it by a third at most.
- */
-export const MAX_SURFACE_STRENGTH = 0.35;
 const MAX_SURFACE_LAYERS = 4;
 
 export interface ISurface {
-  /** How much of the layers shows, 0 to `MAX_SURFACE_STRENGTH`. */
+  /** How much of the layers shows, 0 to 1 (`strengthWithin`). */
   strength: number;
   layers: TSurfaceLayer[];
+  /** The colour in its material the words on it read worst on (`lookPackWords.ts`). */
+  hardest?: string;
+  /**
+   * What lies under its layers is the window's own ground, in its place, and
+   * not the surface's colour: one picture runs behind the whole window. The
+   * surface draws the ground again, so it stays opaque to what slides under
+   * it.
+   */
+  through?: true;
 }
 
 /** The window's surfaces a theme paints; one it leaves out keeps its own. */
@@ -260,6 +294,20 @@ export interface IThemeRecipe {
    * that predates it reads the first alone, as before.
    */
   tintSecond?: string;
+  /**
+   * What the window's own surfaces are made of under it: its panes, its
+   * cards, its fields and its menus take this colour's hue and as much of its
+   * colour as a pane can carry, each at its own lightness. Without it they
+   * follow the window, which knows only the Tint (`pickedWindow.ts`): a light
+   * window's are neutral grey, so cork and handmade paper had bare grey panes;
+   * a dark one's lean to the accent, so grey concrete stood between brown
+   * panes, and blue denim too, because their buttons are orange (Ivan,
+   * 2026-12-22: "find issues and inconsistencies"). Left out, or in an app
+   * that predates it, they stay as the window makes them.
+   */
+  paper?: string;
+  /** The window's three inks as the theme writes them, for each side it brings. */
+  words?: TThemeWords;
   /** Which of the app's own handles and knobs it wears, by name. */
   handle?: string;
   knob?: string;
@@ -275,6 +323,24 @@ export interface IThemeRecipe {
    * theme's own choice; one it leaves out is the window's.
    */
   frame?: IThemeFrame;
+  /**
+   * What the window's panes are cut from, of a theme that brings no DSP skin:
+   * a skin's own recipe, of which only its plate is used. The plate was always
+   * the skin's, so the default theme lost the brushed steel and the screws of
+   * its three panes with the skin it gave up to keep the DSP flat (Ivan,
+   * 2026-12-25: "que le pasó al tema default porque no se ven las texturas").
+   */
+  plate?: IRackRecipe;
+  /** One material under the whole window, and its controls' line (`lookPackSheet.ts`). */
+  sheet?: IThemeSheet;
+  /** Its numbers, its titles and its places' icons (`lookPackHand.ts`). */
+  hand?: IThemeHand;
+  /** Lights, snow, a star: on the window's edges and its dialogs' (`lookPackOrnaments.ts`). */
+  ornaments?: IOrnament[];
+  /** What the pet wears while the theme is worn. */
+  pet?: { accessory: IPetAccessory };
+  /** The days of the year both are worn; all of it when absent. */
+  season?: IOrnamentSeason;
 }
 
 export interface ILookPack {
@@ -296,6 +362,8 @@ export interface ILookPack {
   wave?: IWaveRecipe;
   /** The side bar's output meter, the same way. */
   meter?: IMeterRecipe;
+  /** The pages the theme draws whole, by their files' hashes (`lookPages.ts`). */
+  devices?: ILookPages;
 }
 
 export type TLookPackRead =
@@ -340,10 +408,23 @@ export const parseLookNames = (
   return names.en === undefined ? undefined : names;
 };
 
-const parsePictures = (value: unknown): Record<string, string> => {
-  const pictures: Record<string, string> = {};
+/** A pack's pictures by name: only data the app may draw, whoever hands it over. */
+export const parsePictures = (
+  value: unknown,
+  refuse: TLookRefuse = refuseSilently,
+): Record<string, string> => {
+  // With nothing in it but what is put there: `constructor`, asked of an
+  // ordinary object, is a picture the pack never brought.
+  const pictures = Object.create(null) as Record<string, string>;
   if (!isRecord(value)) {
     return pictures;
+  }
+  if (Object.keys(value).length > MAX_PICTURES) {
+    refuse({
+      at: 'pictures',
+      wrong: 'too-many-pictures',
+      read: MAX_PICTURES,
+    });
   }
   Object.entries(value)
     .slice(0, MAX_PICTURES)
@@ -355,7 +436,17 @@ const parsePictures = (value: unknown): Record<string, string> => {
         isPictureData(data)
       ) {
         pictures[id] = data;
+        return;
       }
+      refuse(
+        typeof data === 'string' && data.length > MAX_PICTURE_CHARS
+          ? {
+              at: `pictures.${id}`,
+              wrong: 'out-of-range',
+              range: [1, MAX_PICTURE_CHARS],
+            }
+          : { at: `pictures.${id}`, wrong: 'incomplete' },
+      );
     });
   return pictures;
 };
@@ -484,6 +575,10 @@ const parseSurfaceLayer = (
     if (at !== undefined) {
       layer.at = at;
     }
+    const fit = LAYER_FITS.find((option) => option === value.fit);
+    if (fit !== undefined) {
+      layer.fit = fit;
+    }
     return withBlend(layer);
   }
   if (isRecord(value.gradient)) {
@@ -497,24 +592,145 @@ const parseSurfaceLayer = (
   return radial === undefined ? undefined : withBlend(radial);
 };
 
+/** Says what of a layer was not taken: all of it, or a choice this app does not know. */
+const refuseLayer = (
+  value: unknown,
+  read: TSurfaceLayer | undefined,
+  pictures: Record<string, string>,
+  at: string,
+  refuse: TLookRefuse,
+) => {
+  if (!isRecord(value)) {
+    refuse({ at, wrong: 'not-an-object' });
+    return;
+  }
+  if (read === undefined) {
+    const isMissing =
+      typeof value.picture === 'string' &&
+      pictures[value.picture] === undefined;
+    refuse(
+      isMissing
+        ? { at: `${at}.picture`, wrong: 'no-such-picture' }
+        : { at, wrong: 'incomplete' },
+    );
+    return;
+  }
+  const choices = 'picture' in read ? ['blend', 'fit', 'repeat'] : ['blend'];
+  const taken: Record<string, unknown> = { ...read };
+  choices
+    .filter((name) => value[name] !== undefined && taken[name] === undefined)
+    .forEach((name) => refuse({ at: `${at}.${name}`, wrong: 'not-a-choice' }));
+};
+
+/** What a theme's surface is read with: where it stands in the file, and the words on it. */
+interface ISurfacePlace {
+  at: string;
+  on: IMaterialWords;
+  refuse: TLookRefuse;
+  /** Whether the window's ground lies under it, and not the player's or nothing. */
+  isOverGround: boolean;
+}
+
 const parseSurface = (
   value: unknown,
   pictures: Record<string, string>,
-  cap = MAX_SURFACE_STRENGTH,
+  strengthOf: (asked: number, hardest: string | undefined) => number,
+  mayLetThrough = false,
+  { at, refuse }: Pick<ISurfacePlace, 'at' | 'refuse'> = {
+    at: '',
+    refuse: refuseSilently,
+  },
 ): ISurface | undefined => {
-  if (!isRecord(value) || !Array.isArray(value.layers)) {
+  if (!isRecord(value)) {
+    if (value !== undefined) {
+      refuse({ at, wrong: 'not-an-object' });
+    }
     return undefined;
   }
-  // Above the cap is held at the cap: a pack never paints over the text's ground.
+  const isThrough = mayLetThrough && value.through === true;
+  // One that lets the ground through may have nothing of its own over it.
+  const given = value.layers ?? (isThrough ? [] : undefined);
+  if (!Array.isArray(given)) {
+    refuse({ at: `${at}.layers`, wrong: 'incomplete' });
+    return undefined;
+  }
   const asked = numberIn(value.strength, 0, 1);
-  const layers = value.layers
+  if (asked === undefined) {
+    refuse({ at: `${at}.strength`, wrong: 'out-of-range', range: [0, 1] });
+  }
+  if (given.length > MAX_SURFACE_LAYERS) {
+    refuse({
+      at: `${at}.layers`,
+      wrong: 'too-many-layers',
+      read: MAX_SURFACE_LAYERS,
+    });
+  }
+  const layers = given
     .slice(0, MAX_SURFACE_LAYERS)
-    .map((layer) => parseSurfaceLayer(layer, pictures))
+    .map((layer, index) => {
+      const read = parseSurfaceLayer(layer, pictures);
+      refuseLayer(layer, read, pictures, `${at}.layers.${index}`, refuse);
+      return read;
+    })
     .filter((layer): layer is TSurfaceLayer => layer !== undefined);
-  return asked === undefined || layers.length === 0
-    ? undefined
-    : { strength: Math.min(asked, cap), layers };
+  if (asked === undefined || (layers.length === 0 && !isThrough)) {
+    return undefined;
+  }
+  const hardest = parseHex(value.hardest);
+  return {
+    strength: strengthOf(asked, hardest),
+    layers,
+    ...(hardest === undefined ? {} : { hardest }),
+    ...(isThrough ? { through: true } : {}),
+  };
 };
+
+/** A device's own face, drawn whole: the pack brings the inks printed on it. */
+const whole = (asked: number) => asked;
+/** A surface under the window's words that cannot say what they stand on. */
+const heldBack = (asked: number) => Math.min(asked, MAX_SURFACE_STRENGTH);
+
+/** One of a theme's surfaces, with as much of its material as its words allow. */
+const parseThemeSurface = (
+  value: unknown,
+  pictures: Record<string, string>,
+  { at, on, refuse, isOverGround }: ISurfacePlace,
+): ISurface | undefined => {
+  if (
+    isRecord(value) &&
+    value.hardest !== undefined &&
+    !parseHex(value.hardest)
+  ) {
+    refuse({ at: `${at}.hardest`, wrong: 'not-a-colour' });
+  }
+  if (isRecord(value) && value.through !== undefined && !isOverGround) {
+    refuse({ at: `${at}.through`, wrong: 'not-known' });
+  }
+  return parseSurface(
+    value,
+    pictures,
+    (asked, hardest) =>
+      strengthWithin(asked, hardest, on, `${at}.strength`, refuse),
+    isOverGround,
+    { at, refuse },
+  );
+};
+
+/** The surfaces of one set that lay material of their own, before any is read. */
+const groundsIn = (
+  value: unknown,
+  names: readonly string[],
+  at: string,
+): IWordGround[] =>
+  names.flatMap((name) => {
+    const surface = isRecord(value) ? value[name] : undefined;
+    return isRecord(surface) &&
+      Array.isArray(surface.layers) &&
+      surface.layers.length > 0 &&
+      (numberIn(surface.strength, 0, 1) ?? 0) > 0
+      ? [{ at: `${at}.${name}`, hardest: parseHex(surface.hardest) }]
+      : [];
+  });
 
 /** A side of a slider's panel with the face the pack gives it, if it can be drawn. */
 const sideWithFace = (
@@ -523,7 +739,7 @@ const sideWithFace = (
   pictures: Record<string, string>,
 ): TSliderPanelSide | undefined => {
   const face = isRecord(value)
-    ? parseSurface(value.face, pictures, 1)
+    ? parseSurface(value.face, pictures, whole)
     : undefined;
   return face ? { ...side, face } : side;
 };
@@ -543,22 +759,22 @@ const withSliderPane = (
   if (!recipe.slider || !slider) {
     return recipe;
   }
-  const pane = parseSurface(slider.pane, pictures);
+  const pane = parseSurface(slider.pane, pictures, heldBack);
   // The panel's faces, its own and each side's, are the device's own, drawn
   // whole: the pack brings the inks its words are printed in
   // (`ISliderPanel`), so no veil is kept.
   const given = isRecord(slider.panel) ? slider.panel : {};
   const read = recipe.slider.panel;
-  const face = parseSurface(given.face, pictures, 1);
+  const face = parseSurface(given.face, pictures, whole);
   const dark = sideWithFace(read?.dark, given.dark, pictures);
   const light = sideWithFace(read?.light, given.light, pictures);
-  const whole: ISliderPanel = {
+  const all: ISliderPanel = {
     ...read,
     ...(face ? { face } : {}),
     ...(dark ? { dark } : {}),
     ...(light ? { light } : {}),
   };
-  const panel = Object.keys(whole).length > 0 ? whole : undefined;
+  const panel = Object.keys(all).length > 0 ? all : undefined;
   return {
     ...recipe,
     slider: {
@@ -573,13 +789,23 @@ const parseSurfaces = <TName extends string>(
   value: unknown,
   names: readonly TName[],
   pictures: Record<string, string>,
+  place: ISurfacePlace,
 ): Partial<Record<TName, ISurface>> | undefined => {
   if (!isRecord(value)) {
     return undefined;
   }
+  Object.keys(value)
+    .filter((name) => !names.some((known) => known === name))
+    .forEach((name) =>
+      place.refuse({ at: `${place.at}.${name}`, wrong: 'not-known' }),
+    );
   const surfaces: Partial<Record<TName, ISurface>> = {};
   names.forEach((name) => {
-    const surface = parseSurface(value[name], pictures);
+    const surface = parseThemeSurface(value[name], pictures, {
+      ...place,
+      at: `${place.at}.${name}`,
+      isOverGround: place.isOverGround && name !== 'ground',
+    });
     if (surface !== undefined) {
       surfaces[name] = surface;
     }
@@ -591,6 +817,7 @@ const parseSurfaces = <TName extends string>(
 const parseSides = (
   value: unknown,
   pictures: Record<string, string>,
+  place: ISurfacePlace,
 ): Partial<Record<TSideName, ISideSurface>> | undefined => {
   if (!isRecord(value)) {
     return undefined;
@@ -598,7 +825,10 @@ const parseSides = (
   const sides: Partial<Record<TSideName, ISideSurface>> = {};
   SIDE_NAMES.forEach((name) => {
     const raw = value[name];
-    const surface = parseSurface(raw, pictures);
+    const surface = parseThemeSurface(raw, pictures, {
+      ...place,
+      at: `${place.at}.${name}`,
+    });
     if (surface === undefined) {
       return;
     }
@@ -611,6 +841,7 @@ const parseSides = (
 const parsePlate = (
   value: unknown,
   pictures: Record<string, string>,
+  place: { at: string; refuse: TLookRefuse },
 ): IPlate | undefined => {
   if (!isRecord(value)) {
     return undefined;
@@ -638,6 +869,7 @@ const parsePlate = (
   const stage = parseStagePlate(
     value.stage,
     (raw) => parseLayer(raw, pictures) ?? parseRadial(raw),
+    { ...place, at: `${place.at}.stage` },
   );
   return {
     base,
@@ -713,12 +945,17 @@ const parseFrame = (
 const parseRack = (
   value: unknown,
   pictures: Record<string, string>,
+  refuse: TLookRefuse,
+  at = 'rack',
 ): IRackRecipe | undefined => {
   if (!isRecord(value)) {
     return undefined;
   }
-  const dark = parsePlate(value.dark, pictures);
-  const light = parsePlate(value.light, pictures);
+  const dark = parsePlate(value.dark, pictures, { at: `${at}.dark`, refuse });
+  const light = parsePlate(value.light, pictures, {
+    at: `${at}.light`,
+    refuse,
+  });
   if (dark === undefined || light === undefined) {
     return undefined;
   }
@@ -737,6 +974,7 @@ const CHOICE = /^[a-z][a-z0-9-]{1,15}$/;
 const parseTheme = (
   value: unknown,
   pictures: Record<string, string>,
+  refuse: TLookRefuse,
 ): IThemeRecipe | undefined => {
   if (!isRecord(value)) {
     return undefined;
@@ -763,29 +1001,100 @@ const parseTheme = (
   ) {
     theme.tintSecond = tintSecond.toLowerCase();
   }
+  const paper = parseLookColour(value.paper);
+  if (
+    typeof paper === 'string' &&
+    paper.startsWith('#') &&
+    paper.length === 7
+  ) {
+    theme.paper = paper.toLowerCase();
+  }
   if (typeof value.handle === 'string' && CHOICE.test(value.handle)) {
     theme.handle = value.handle;
   }
   if (typeof value.knob === 'string' && CHOICE.test(value.knob)) {
     theme.knob = value.knob;
   }
-  const surfaces = parseSurfaces(value.surfaces, SURFACE_NAMES, pictures);
+  // Worn in both windows, its material has to be read on in both.
+  const wornIn = side === undefined ? THEME_BRIGHTNESS : [side];
+  const words = parseThemeWords(value.words, refuse);
+  sayUnmeasured(
+    words,
+    wornIn,
+    [
+      ...groundsIn(value.surfaces, SURFACE_NAMES, 'theme.surfaces'),
+      ...groundsIn(value.amp, AMP_SURFACE_NAMES, 'theme.amp'),
+      ...groundsIn(value.sides, SIDE_NAMES, 'theme.sides'),
+    ],
+    refuse,
+  );
+  if (words !== undefined) {
+    theme.words = words;
+  }
+  const place = (at: string): ISurfacePlace => ({
+    at,
+    isOverGround: at !== 'theme.amp',
+    on: { sides: wornIn, words },
+    refuse,
+  });
+  const surfaces = parseSurfaces(
+    value.surfaces,
+    SURFACE_NAMES,
+    pictures,
+    place('theme.surfaces'),
+  );
   if (surfaces !== undefined) {
     theme.surfaces = surfaces;
   }
-  const amp = parseSurfaces(value.amp, AMP_SURFACE_NAMES, pictures);
+  const amp = parseSurfaces(
+    value.amp,
+    AMP_SURFACE_NAMES,
+    pictures,
+    place('theme.amp'),
+  );
   if (amp !== undefined) {
     theme.amp = amp;
   }
-  const sides = parseSides(value.sides, pictures);
+  const sides = parseSides(value.sides, pictures, place('theme.sides'));
   if (sides !== undefined) {
     theme.sides = sides;
   }
-  const frame = parseThemeFrame(value.frame, pictures, (raw) =>
-    parseSurfaceLayer(raw, pictures),
+  const frame = parseThemeFrame(
+    value.frame,
+    pictures,
+    (raw) => parseSurfaceLayer(raw, pictures),
+    refuse,
   );
   if (frame !== undefined) {
     theme.frame = frame;
+  }
+  const plate = parseRack(value.plate, pictures, refuse, 'theme.plate');
+  if (plate !== undefined) {
+    theme.plate = plate;
+  }
+  const sheet = parseThemeSheet(value.sheet, pictures, refuse);
+  if (sheet !== undefined) {
+    theme.sheet = sheet;
+  }
+  const hand = parseThemeHand(value.hand, pictures, refuse);
+  if (hand !== undefined) {
+    theme.hand = hand;
+  }
+  const season = parseSeason(value.season);
+  // A season that cannot be read is not all year: what it dates stays off.
+  if (value.season !== undefined && season === undefined) {
+    return theme;
+  }
+  const ornaments = parseOrnaments(value.ornaments, pictures);
+  if (ornaments !== undefined) {
+    theme.ornaments = ornaments;
+  }
+  const accessory = parsePetAccessory(value.pet, pictures);
+  if (accessory !== undefined) {
+    theme.pet = { accessory };
+  }
+  if (season !== undefined && (theme.ornaments || theme.pet)) {
+    theme.season = season;
   }
   return theme;
 };
@@ -806,7 +1115,10 @@ const instrumentRefusal = (
  * theme its colours. A higher schema or a kind this app does not know is
  * `too-new`, with the pack's id, so the file is kept for a newer FluidEQ.
  */
-export const readLookPack = (text: string): TLookPackRead => {
+export const readLookPack = (
+  text: string,
+  refuse: TLookRefuse = refuseSilently,
+): TLookPackRead => {
   let value: unknown;
   try {
     value = JSON.parse(text);
@@ -851,15 +1163,19 @@ export const readLookPack = (text: string): TLookPackRead => {
   if (names === undefined) {
     return { ok: false, reason: 'names' };
   }
-  const pictures = parsePictures(value.pictures);
+  const pictures = parsePictures(value.pictures, refuse);
   const pack: ILookPack = { id, kind, version, names, pictures };
-  const rack = parseRack(value.rack, pictures);
+  const rack = parseRack(value.rack, pictures, refuse);
   if (rack !== undefined) {
     pack.rack = rack;
   }
-  const theme = parseTheme(value.theme, pictures);
+  const theme = parseTheme(value.theme, pictures, refuse);
   if (theme !== undefined) {
     pack.theme = theme;
+  }
+  const devices = readLookPages(value.devices);
+  if (devices !== undefined) {
+    pack.devices = devices;
   }
   if (kind === 'rack' && pack.rack === undefined) {
     return { ok: false, reason: 'rack' };
@@ -872,7 +1188,7 @@ export const readLookPack = (text: string): TLookPackRead => {
     // its own shelf of the Store, both in the one recipe (`controlsPack.ts`).
     // Its own schema, so a newer knob is too new without every other look
     // being: kept, as any look this app is too old for, and never drawn wrong.
-    const controls = readControlsRecipe(value.controls, pictures);
+    const controls = readControlsRecipe(value.controls, pictures, refuse);
     if (!controls.ok) {
       return controls.reason === 'schema'
         ? { ok: false, reason: 'too-new', id }
@@ -917,7 +1233,7 @@ export const readLookPack = (text: string): TLookPackRead => {
     // packs' own recipe (Ivan, 2026-12-12: a theme is the whole look). A
     // recipe this app cannot read, or too new for it, is dropped and the
     // theme still wears its colours: the app's own controls stay.
-    const controls = readControlsRecipe(value.controls, pictures);
+    const controls = readControlsRecipe(value.controls, pictures, refuse);
     if (
       controls.ok &&
       (controls.recipe.knob !== undefined ||
@@ -929,9 +1245,9 @@ export const readLookPack = (text: string): TLookPackRead => {
   if (kind === 'theme' && value.graph !== undefined) {
     // A theme may bring the graph's look too, in the graph style packs' own
     // recipe (Ivan, 2026-12-13: "windows theme needs to bring also standard
-    // viz with them so the entire look comes with them"): one of the free
-    // standard forms in the theme's colours. A recipe this app cannot read,
-    // or too new for it, is dropped and the theme still wears the rest.
+    // viz with them so the entire look comes with them"), with a drawing made
+    // for the theme in it (Ivan, 2026-12-21). A recipe this app cannot read, or
+    // too new for it, is dropped and the theme still wears the rest.
     const graph = readGraphRecipe(value.graph, pictures);
     if (graph.ok) {
       pack.graph = graph.recipe;
@@ -975,6 +1291,9 @@ export const LOOK_PACK_PARTS = [
   'graph',
   'wave',
   'meter',
+  'hand',
+  'ornaments',
+  'pet',
 ] as const;
 export type TLookPackPart = (typeof LOOK_PACK_PARTS)[number];
 
@@ -1000,6 +1319,9 @@ export const lookPackParts = (pack: ILookPack): TLookPackPart[] => [
   ...(pack.graph ? (['graph'] as const) : []),
   ...(pack.wave ? (['wave'] as const) : []),
   ...(pack.meter ? (['meter'] as const) : []),
+  ...(pack.theme?.hand ? (['hand'] as const) : []),
+  ...(pack.theme?.ornaments ? (['ornaments'] as const) : []),
+  ...(pack.theme?.pet ? (['pet'] as const) : []),
 ];
 
 /** A pack's name in `locale`, or its English one. */

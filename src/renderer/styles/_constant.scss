@@ -109,6 +109,11 @@ $bp-full-hd-height: 1080px;
 // their controls give the graph less, so the controls start on screen.
 $bp-laptop-height: 900px;
 
+// A 2K screen at Windows' 150%, between the two: 1707x960 of the window's own
+// pixels, 928 of them for a maximised window. What stands beside the page and
+// cannot scroll its middle, the left column, is short from here down.
+$bp-scaled-2k-height: 960px;
+
 // The shortest window the app is made for, the last step of the same scale:
 // a 1366x768 or 1280x720 laptop's maximised window, 728 or 680 tall less the
 // title bar and the play bar. Under it the strips and dials spend their

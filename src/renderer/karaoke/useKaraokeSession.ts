@@ -274,6 +274,19 @@ export const useKaraokeSession = (
 
       try {
         const audioFile = await materializeRestoredAudio(selection.audio);
+        // Read whole before anything of it is put on, and dropped if another
+        // song was asked for meanwhile: a big file read after a small one
+        // played under the small one's name.
+        const nextSong = await assembleKaraokeSong({
+          audioFile,
+          importedAudio: selection.audio,
+          lyrics: selection.lyrics,
+          parsed,
+          files,
+        });
+        if (requestId !== importRequestRef.current) {
+          return false;
+        }
         const nextUrl = URL.createObjectURL(audioFile);
         const audio = audioRef.current;
         if (!audio) {
@@ -283,15 +296,7 @@ export const useKaraokeSession = (
         audio.pause();
         revokeObjectUrl();
         objectUrlRef.current = nextUrl;
-        setSong(
-          await assembleKaraokeSong({
-            audioFile,
-            importedAudio: selection.audio,
-            lyrics: selection.lyrics,
-            parsed,
-            files,
-          }),
-        );
+        setSong(nextSong);
         playhead.write(0);
         setDurationMs(0);
         setStatus('ready');
@@ -300,6 +305,9 @@ export const useKaraokeSession = (
         audio.load();
         return true;
       } catch {
+        if (requestId !== importRequestRef.current) {
+          return false;
+        }
         setStatus(song ? 'paused' : 'error');
         setError('read');
         return false;

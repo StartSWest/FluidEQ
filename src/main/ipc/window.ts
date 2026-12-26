@@ -28,6 +28,7 @@ import {
   TRAFFIC_LIGHTS_CHANNEL,
   WINDOW_HIDE_FOR_SWITCH_CHANNEL,
   WINDOW_REVEAL_CHANNEL,
+  WINDOW_SEEN_CHANNEL,
   type IWindowState,
 } from '../../common/windowMode';
 import {
@@ -36,7 +37,10 @@ import {
   trafficLightHeight,
   trafficLightPlacement,
 } from '../macWindowChrome';
+import raiseAboveNormal from '../processPriority';
 import { setTrayLocale } from '../tray';
+import { OUTSIDE_ORNAMENTS_CHANNEL } from '../../common/lookPackOrnaments';
+import { createOutsideOrnaments } from '../outsideOrnaments';
 import { setWindowFloor } from '../windowBackdrop';
 import { setWindowCloaked } from '../windowDwm';
 import type { TWindowModes } from '../windowMode';
@@ -177,6 +181,22 @@ export const registerWindowIpc = ({
       return windowModes.mode();
     }
     return windowModes.setMode(mainWindow, next);
+  });
+
+  /** What a worn theme hangs outside the window, which only main can draw. */
+  let isCloaked = false;
+  const outside = createOutsideOrnaments(getMainWindow, {
+    isApp: () => windowModes.mode() === 'app',
+    isAway: () => isCloaked,
+  });
+  onWindowMessage(OUTSIDE_ORNAMENTS_CHANNEL, (event, arg: unknown) => {
+    // Only Windows' own windows have been seen to carry them.
+    if (
+      process.platform === 'win32' &&
+      event.sender === getMainWindow()?.webContents
+    ) {
+      outside.wear(Array.isArray(arg) ? arg[0] : undefined);
+    }
   });
 
   /** The player's Always on top. */
@@ -327,7 +347,6 @@ export const registerWindowIpc = ({
    * only: the switch itself may activate the window it is resizing, and that
    * is no one asking for anything.
    */
-  let isCloaked = false;
   let stopWatching: (() => void) | undefined;
   const reveal = () => {
     stopWatching?.();
@@ -337,6 +356,8 @@ export const registerWindowIpc = ({
       setWindowCloaked(mainWindow, false);
     }
     isCloaked = false;
+    // What stands outside it comes back with it.
+    outside.place();
   };
   onWindowMessage(WINDOW_HIDE_FOR_SWITCH_CHANNEL, (event) => {
     const mainWindow = getMainWindow();
@@ -347,6 +368,8 @@ export const registerWindowIpc = ({
     if (!isCloaked) {
       return;
     }
+    // Windows of their own: they do not go off the screen with it.
+    outside.place();
     const contents = mainWindow.webContents;
     const onNavigation = (details: {
       isSameDocument: boolean;
@@ -389,6 +412,12 @@ export const registerWindowIpc = ({
       releaseLinuxWindowSize(mainWindow);
     }
     reveal();
+  });
+
+  onWindowMessage(WINDOW_SEEN_CHANNEL, (event) => {
+    if (event.sender === getMainWindow()?.webContents) {
+      raiseAboveNormal(event.sender.getOSProcessId(), 'The window');
+    }
   });
 
   /**

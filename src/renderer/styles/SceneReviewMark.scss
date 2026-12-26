@@ -8,11 +8,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
 @use 'theme' as *;
 
 // The review's word on a maker's scene, in a row of the Studio's project
-// picker (`SceneReviewBadge`), and the reason behind a refusal, opened from
-// the Studio's "See why" (`SceneReviewWhy`). Small enough to sit inside a
-// picker row without moving anything around it; the warning wears the app's
-// warning colour (`$amber`, as the report dialog's warnings do), the wait the
-// quiet text.
+// picker (`SceneReviewBadge`), and the reason behind a refusal or the
+// suggestion with an approval, opened from the Studio's line (`ReviewPeek`).
+// Small enough to sit inside a picker row without moving anything around it;
+// the warning wears the app's warning colour (`$amber`, as the report
+// dialog's warnings do), the wait the quiet text, a suggestion the accent.
 .scene-review-mark {
   display: inline-grid;
   flex: 0 0 auto;
@@ -33,6 +33,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 .scene-review-mark--rejected {
   color: $ink-caution;
+}
+
+// An approval the reviewer left a suggestion with: the accent's light ink,
+// the colour the app offers things in, never the warning's.
+.scene-review-mark--suggestion {
+  color: $secondary-light;
 }
 
 // The reason in full: a long one wraps and the panel scrolls inside the room
@@ -69,6 +75,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
     flex: 0 0 auto;
     width: 14px;
     height: 14px;
+  }
+
+  &.is-approved {
+    color: $secondary-light;
   }
 }
 

@@ -47,9 +47,7 @@ describe('windowsMicPlace', () => {
     expect(windowsMicPlace(KRAKEN, { apps: KRAKEN, calls: CHAT })).toBe('apps');
     expect(windowsMicPlace(CHAT, { apps: KRAKEN, calls: CHAT })).toBe('calls');
     // The tab on the laptop's mic: no app recorded what he heard.
-    expect(windowsMicPlace(LAPTOP, { apps: KRAKEN, calls: CHAT })).toBe(
-      'none',
-    );
+    expect(windowsMicPlace(LAPTOP, { apps: KRAKEN, calls: CHAT })).toBe('none');
   });
 
   it('matches a lower-case guid from the helper', () => {

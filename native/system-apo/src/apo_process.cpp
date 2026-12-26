@@ -180,6 +180,7 @@ STDMETHODIMP Apo::LockForProcess(UINT32 input_count,
     // switching to processed a moment later is heard as the volume changing
     // by itself every time an output is selected.
     watcher_->load_initial();
+    channel_meter_ = watcher_->channel_meter();
     // A watcher that could not start is not a reason to refuse the endpoint —
     // the audio still runs, with whatever the configuration said at this
     // moment, and the log carries the reason it will not follow changes.
@@ -205,6 +206,7 @@ void Apo::release_locked_state() noexcept {
   // Order is the whole point: the watcher is stopped and joined first, so by
   // the time anything is freed there is no thread left that could publish a
   // graph into a slot that is about to go away.
+  channel_meter_ = nullptr;
   if (watcher_) {
     watcher_->stop();
     watcher_.reset();
@@ -292,6 +294,17 @@ Apo::APOProcess(UINT32 input_count, APO_CONNECTION_PROPERTY** inputs,
                       frames, now.QuadPart) && watcher_) watcher_->split_wake();
   }
 
+  // Each channel's level, while somebody looks: after the graph, as its speaker
+  // is given it. With the Room on that is two ears: what came in is read
+  // instead, before the graph writes over it.
+  ChannelMeter* meter = usable ? channel_meter_ : nullptr;
+  if (meter != nullptr && !meter->wanted()) meter = nullptr;
+  if (meter != nullptr && graph != nullptr && graph->room_plays()) {
+    meter->add(valid ? reinterpret_cast<const float*>(in.pBuffer) : nullptr,
+               channels_, frames);
+    meter = nullptr;
+  }
+
   // Silence flags bypass the graph. Report that boundary as well, otherwise
   // the DSP page freezes on the last music window when Windows sends silence.
   if (graph != nullptr) {
@@ -318,6 +331,7 @@ Apo::APOProcess(UINT32 input_count, APO_CONNECTION_PROPERTY** inputs,
     // contents are not to be read at all, whatever bytes happen to be there.
     out.u32ValidFrameCount = frames;
     out.u32BufferFlags = in.u32BufferFlags;
+    if (meter != nullptr) meter->add(nullptr, channels_, frames);
   } else {
     // Null when the block is silence another output's sound is added to.
     const auto* input =
@@ -420,6 +434,7 @@ Apo::APOProcess(UINT32 input_count, APO_CONNECTION_PROPERTY** inputs,
     }
     out.u32ValidFrameCount = frames;
     out.u32BufferFlags = BUFFER_VALID;
+    if (meter != nullptr) meter->add(output, channels_, frames);
 
     // Timed only here, where there was audio to do: a silent block costs
     // nothing and would only water the count down.

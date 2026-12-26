@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <!--
+      What a worn theme hangs outside FluidEQ's window (`outsideOrnaments.ts`).
+      It has no script, no bridge and no network: main writes the one
+      stylesheet it is drawn by, from values it has checked itself.
+    -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; img-src data:"
+    />
+    <title>FluidEQ</title>
+    <style>
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+        background: transparent;
+      }
+
+      i,
+      b {
+        position: absolute;
+        display: none;
+      }
+
+      b {
+        inset: 0;
+      }
+
+      @keyframes light {
+        from {
+          opacity: 1;
+        }
+
+        to {
+          opacity: 0.35;
+        }
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        b + b {
+          animation: light 1.8s steps(12, jump-none) infinite alternate;
+        }
+
+        b + b + b {
+          animation-delay: -1.8s;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- One for each ornament a theme may bring: its picture and two lights. -->
+    <i><b></b><b></b><b></b></i><i><b></b><b></b><b></b></i>
+    <i><b></b><b></b><b></b></i><i><b></b><b></b><b></b></i>
+    <i><b></b><b></b><b></b></i><i><b></b><b></b><b></b></i>
+    <i><b></b><b></b><b></b></i><i><b></b><b></b><b></b></i>
+    <i><b></b><b></b><b></b></i><i><b></b><b></b><b></b></i>
+    <i><b></b><b></b><b></b></i><i><b></b><b></b><b></b></i>
+    <i><b></b><b></b><b></b></i><i><b></b><b></b><b></b></i>
+    <i><b></b><b></b><b></b></i><i><b></b><b></b><b></b></i>
+  </body>
+</html>

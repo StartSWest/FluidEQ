@@ -83,7 +83,8 @@ Watcher::~Watcher() { stop(); }
 void Watcher::load_initial() {
   // A separate display connection cannot affect the engine's owner signal.
   try {
-    analysis_ = std::make_unique<AnalysisLink>(endpoint_.guid, sample_rate_, channels_);
+    analysis_ = std::make_unique<AnalysisLink>(endpoint_.guid, sample_rate_, channels_,
+                                               channel_mask_);
   } catch (...) {
     log_.write("DSP displays unavailable; audio processing continues");
   }

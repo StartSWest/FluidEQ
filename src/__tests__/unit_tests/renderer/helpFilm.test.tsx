@@ -14,7 +14,7 @@ import HelpChapter from 'renderer/help/HelpChapter';
 import { HelpDrawsContext } from 'renderer/help/HelpColumn';
 import HelpFilm from 'renderer/help/HelpFilm';
 import HELP_FILMS, { FILMS_AWAY } from 'renderer/help/helpFilms';
-import { WALKTHROUGH_FILM } from 'renderer/components/featureTour/WalkthroughSlide';
+import WALKTHROUGH_FILM from 'renderer/components/featureTour/walkthroughFilm';
 import FILM_POSTERS from 'renderer/components/featureTour/filmPosters';
 import {
   FEATURE_FILMS,

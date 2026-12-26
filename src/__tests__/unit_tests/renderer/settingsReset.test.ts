@@ -26,6 +26,8 @@ const ROOTS = ['src/renderer', 'src/common'];
 
 /** Stored, and not a setting: the sound, the listener's things, where they were. */
 const KEPT = [
+  // The themes somebody chose for the theme show: made, not a setting.
+  'fluideq.themeShow',
   // The sound: the rack, Smart EQ and what it trusts.
   'fluideq.dsp.v1',
   'fluideq.correctionLimitDb',
@@ -152,6 +154,12 @@ const KEPT = [
   // The Store's looks already told as new (`NewLookNotice.tsx`), and whether
   // this run told one: a reset is no reason to announce every look again.
   'fluideq.store.looksTold',
+  // What the window wore in the free week (`dress/weekOutfit.ts`), to put it
+  // back on if they go on with Plus: theirs, not a setting.
+  'fluideq.weekOutfit',
+  // The window as it was before that week (`dress/beforeWeek.ts`): a window
+  // reset in the week wears nothing of Plus at its end, so nothing goes back.
+  'fluideq.beforeWeek',
   'fluideq.store.lookToldThisRun',
   // When the gallery was last opened, which the look picker counts new
   // scenes from: a reset is not a reason to call the whole gallery new.
@@ -168,6 +176,10 @@ const KEPT = [
 
 /** Written out in the source, and never a stored name. */
 const NOT_STORED = [
+  // A style element's id.
+  'fluideq-stage-sides',
+  // A file beside the rack's, not a stored name (`outputConfigFiles.ts`).
+  'fluideq-room-recording.txt',
   // Events.
   'fluideq-band-menu',
   'fluideq-clear-autoeq-selection',

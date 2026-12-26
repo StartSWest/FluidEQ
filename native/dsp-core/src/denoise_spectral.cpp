@@ -92,6 +92,7 @@ void denoise_spectral_configure(FeqDenoise* denoise) {
   denoise->hop = window / kDenoiseOverlap;
 
   if (resized) {
+    feq_fft_prepare(window);
     denoise->window_shape.assign(window, 0.0);
     denoise->window_energy = 0.0;
     for (uint32_t i = 0; i < window; i += 1) {

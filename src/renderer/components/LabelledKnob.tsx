@@ -4,11 +4,21 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
+import type { TStagePlace } from '../../common/stagePlaces';
+import { DeviceHand, useDeviceTrack } from '../device/deviceStage';
+import { deviceDialOf } from '../device/deviceDial';
 import useEngagement from '../utils/useEngagement';
+import useHeldValue from '../utils/useHeldValue';
 import Knob from '../widgets/Knob';
 import '../styles/LabelledKnob.scss';
 
 export interface ILabelledKnobProps {
+  /**
+   * Which dial of which DSP stage it is (`stagePlaces.ts`), so a theme's
+   * device can say where it stands on its drawing. None for a dial that is on
+   * no stage's page.
+   */
+  place?: TStagePlace;
   /** The parameter's name. Shown under the dial and read out as its label. */
   label: string;
   value: number;
@@ -56,46 +66,66 @@ export interface ILabelledKnobProps {
  * when the drag ends outside the control, and `keyup` covers the arrow keys.
  */
 const LabelledKnob = ({
+  place,
   label,
-  value,
+  value: stored,
   min,
   max,
   step,
   unit,
   defaultValue,
   isDisabled = false,
-  onChange,
+  onChange: tell,
   onCommit,
   onEngage,
 }: ILabelledKnobProps) => {
+  const { value, change: onChange } = useHeldValue(stored, tell);
   const engagement = useEngagement(isDisabled ? undefined : onEngage);
+  // On a theme's device the dial is laid where the device drew it, and along
+  // the slot it drew there (`DeviceBoard.tsx`).
+  const dial = deviceDialOf(place, {
+    label,
+    value,
+    min,
+    max,
+    step,
+    unit,
+    isDisabled,
+  });
+  const slot = useDeviceTrack(dial?.id, min, max);
   return (
-    // Not interactive itself — a layout box that happens to be where the
+    <DeviceHand id={dial?.id} control={dial?.control}>
+      {/* Not interactive itself — a layout box that happens to be where the
     // events surface — so no role and no tab stop. The knob inside is the
-    // control and already has both.
-    // eslint-disable-next-line jsx-a11y/no-static-element-interactions
-    <div
-      className="labelled-knob"
-      onPointerUp={onCommit}
-      onKeyUp={onCommit}
-      onPointerEnter={engagement.onPointerEnter}
-      onPointerLeave={engagement.onPointerLeave}
-      onFocus={engagement.onFocus}
-      onBlur={engagement.onBlur}
-    >
-      <Knob
-        name={label}
-        value={value}
-        min={min}
-        max={max}
-        step={step}
-        unit={unit}
-        defaultValue={defaultValue}
-        isDisabled={isDisabled}
-        handleChange={async (next: number) => onChange(next)}
-      />
-      <span className="labelled-knob__label">{label}</span>
-    </div>
+    // control and already has both. */}
+      {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions */}
+      <div
+        className="labelled-knob"
+        data-place={place}
+        onPointerUp={onCommit}
+        onKeyUp={onCommit}
+        onPointerEnter={engagement.onPointerEnter}
+        onPointerLeave={engagement.onPointerLeave}
+        onFocus={engagement.onFocus}
+        onBlur={engagement.onBlur}
+      >
+        <Knob
+          name={label}
+          value={value}
+          min={min}
+          max={max}
+          step={step}
+          unit={unit}
+          defaultValue={defaultValue}
+          isDisabled={isDisabled}
+          run={slot.run}
+          sweep={slot.sweep}
+          isRolled={slot.isRolled}
+          handleChange={async (next: number) => onChange(next)}
+        />
+        <span className="labelled-knob__label">{label}</span>
+      </div>
+    </DeviceHand>
   );
 };
 

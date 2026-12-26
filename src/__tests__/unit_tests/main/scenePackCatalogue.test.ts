@@ -91,7 +91,9 @@ describe('the scene pack catalogue', () => {
     expect(catalogue.list().map((entry) => entry.id)).toEqual(['aurora']);
 
     const [url, init] = fetchImpl.mock.calls[0] as [string, RequestInit];
-    expect(url).toBe('https://project.supabase.co/rest/v1/rpc/scene_catalogue');
+    expect(url).toBe(
+      'https://project.supabase.co/rest/v1/rpc/scene_catalogue?p_parts=true',
+    );
     const headers = init.headers as Record<string, string>;
     expect(headers.apikey).toBe(CONFIG.supabaseAnonKey);
     // The publishable key alone: the picker exists before anyone signs in.

@@ -25,7 +25,7 @@ FeqChain* make_chain(double gain, bool manual_leveling = true) {
   settings.normalizer.mode = manual_leveling ? 2 : 0;
   settings.eq.enabled = 1;
   settings.eq.band_count = 1;
-  settings.eq.bands[0] = {1, 0, FEQ_FILTER_PK, 1000, gain, 0.7, 0, 0, 0};
+  settings.eq.bands[0] = {1, 0, FEQ_FILTER_PK, 1000, gain, 0.7, 0, 0};
   feq_chain_configure(chain, &settings);
   float left[64]{};
   float right[64]{};
@@ -54,6 +54,9 @@ void process(FeqChain* chain) {
  * 5 kHz around the switch against the loudest either rack puts there while
  * steady. Each case beside its control, the same switch handed over with no
  * crossing, which is what the host did.
+ *
+ * One stage alone switched is crossed inside the new rack, which has taken
+ * the rest of the old one's state: it is adopted with nothing fresh in it.
  */
 constexpr double kPi = 3.14159265358979323846;
 constexpr uint32_t kBlock = 64;
@@ -62,10 +65,20 @@ constexpr uint32_t kAfter = 28800;   // 600 ms of what follows
 constexpr double kAllowedDb = 6.0;
 constexpr double kControlDb = 20.0;
 
-/** Every stage off but the ones asked for, each of which brings a delay. */
-FeqChain* rack(bool punch, bool maximizer, double eq_gain_db = 0.0) {
+/** A rack as the host prepares one: played through once in silence. */
+FeqChain* prepared(const FeqChainSettings& settings) {
   FeqChain* chain = feq_chain_create(48000, 2, kBlock);
   require(chain != nullptr, "chain allocation");
+  feq_chain_configure(chain, &settings);
+  float left[kBlock]{};
+  float right[kBlock]{};
+  float* planes[] = {left, right};
+  feq_chain_process(chain, planes, kBlock);
+  feq_chain_reset(chain, FEQ_CHAIN_RESET_STREAM_START);
+  return chain;
+}
+
+FeqChainSettings everything_off() {
   FeqChainSettings settings{};
   feq_chain_settings_defaults(&settings);
   settings.enabled = 1;
@@ -75,21 +88,37 @@ FeqChain* rack(bool punch, bool maximizer, double eq_gain_db = 0.0) {
   settings.dimension.enabled = 0;
   settings.bass_forge.enabled = 0;
   settings.deesser.enabled = 0;
+  settings.eq.enabled = 0;
+  settings.bass_punch.enabled = 0;
+  settings.maximizer.enabled = 0;
+  return settings;
+}
+
+/** Every stage off but the ones asked for, each of which brings a delay. */
+FeqChain* rack(bool punch, bool maximizer, double eq_gain_db = 0.0) {
+  FeqChainSettings settings = everything_off();
   settings.eq.enabled = eq_gain_db != 0.0 ? 1 : 0;
   settings.eq.band_count = 1;
-  settings.eq.bands[0] = {1, 0, FEQ_FILTER_PK, 300, eq_gain_db, 0.7, 0, 0, 0};
+  settings.eq.bands[0] = {1, 0, FEQ_FILTER_PK, 300, eq_gain_db, 0.7, 0, 0};
   settings.bass_punch.enabled = punch ? 1 : 0;
   settings.maximizer.enabled = maximizer ? 1 : 0;
   settings.maximizer.drive_db = 0.0;
   settings.maximizer.ceiling_db = 0.0;
   settings.maximizer.look_ahead_ms = 5.0;
-  feq_chain_configure(chain, &settings);
-  float left[kBlock]{};
-  float right[kBlock]{};
-  float* planes[] = {left, right};
-  feq_chain_process(chain, planes, kBlock);
-  feq_chain_reset(chain, FEQ_CHAIN_RESET_STREAM_START);
-  return chain;
+  return prepared(settings);
+}
+
+/** Dynamics alone, holding the tones below and made up; it adds no delay. */
+FeqChain* dynamics_rack(bool on, bool power = true) {
+  FeqChainSettings settings = everything_off();
+  settings.enabled = power ? 1 : 0;
+  settings.compander.enabled = on ? 1 : 0;
+  settings.compander.makeup_db = 3.0;
+  for (FeqCompanderBand& band : settings.compander.bands) {
+    band.down_threshold_db = -30.0;
+    band.down_ratio = 3.0;
+  }
+  return prepared(settings);
 }
 
 /** Four low tones, the sides a little apart; nothing above 1.2 kHz. */
@@ -229,6 +258,71 @@ void a_switch_that_moves_the_delay_crosses_over() {
   }
 }
 
+/** With no delay to move there is no crossing: Dynamics glides by itself. */
+void a_switch_of_dynamics_is_handed_over() {
+  for (const bool on : {true, false}) {
+    feq_host::ChainExchange exchange;
+    exchange.replace_stopped(dynamics_rack(!on));
+    exchange.prepare_crossing(2, kBlock, 48000);
+    std::vector<float> out, spliced, after;
+    for (uint32_t at = 0; at < kBefore; at += kBlock) block(exchange, at, out);
+    exchange.publish(dynamics_rack(on), true);
+    const Played first = block(exchange, kBefore, out);
+    require(first.changed && !first.fresh && !exchange.crossing(),
+            "Dynamics switched is handed over, with nothing to cross");
+    for (uint32_t at = kBefore + kBlock; at < kBefore + kAfter; at += kBlock) {
+      block(exchange, at, out);
+      exchange.reclaim();
+    }
+    FeqChain* one = dynamics_rack(!on);
+    FeqChain* other = dynamics_rack(on);
+    alone(one, 0, kBefore, spliced);
+    alone(other, 0, kBefore + kAfter, after);
+    spliced.insert(spliced.end(), after.begin() + kBefore, after.end());
+    feq_chain_destroy(one);
+    feq_chain_destroy(other);
+    const double handed = over_steady(out);
+    const double cut = over_steady(spliced);
+    std::printf("  %-44s %+6.1f dB over steady (unsmoothed %+6.1f)\n",
+                on ? "Dynamics switched on" : "Dynamics switched off", handed, cut);
+    require(cut > kControlDb, "control: the two racks cut together click");
+    require(handed < kAllowedDb, "handed over, they do not");
+  }
+}
+
+/** The rack's own power, with nothing in the rack that moves the sound. */
+void the_rack_s_power_crosses_with_no_delay_in_it() {
+  for (const bool on : {true, false}) {
+    feq_host::ChainExchange exchange;
+    exchange.replace_stopped(dynamics_rack(true, !on));
+    exchange.prepare_crossing(2, kBlock, 48000);
+    std::vector<float> out, spliced, after;
+    for (uint32_t at = 0; at < kBefore; at += kBlock) block(exchange, at, out);
+    exchange.publish(dynamics_rack(true, on), true);
+    const Played first = block(exchange, kBefore, out);
+    const bool crossing = exchange.crossing();
+    for (uint32_t at = kBefore + kBlock; at < kBefore + kAfter; at += kBlock) {
+      block(exchange, at, out);
+      exchange.reclaim();
+    }
+    FeqChain* one = dynamics_rack(true, !on);
+    FeqChain* other = dynamics_rack(true, on);
+    alone(one, 0, kBefore, spliced);
+    alone(other, 0, kBefore + kAfter, after);
+    spliced.insert(spliced.end(), after.begin() + kBefore, after.end());
+    feq_chain_destroy(one);
+    feq_chain_destroy(other);
+    const double switched_db = over_steady(out);
+    const double cut = over_steady(spliced);
+    std::printf("  %-44s %+6.1f dB over steady (unsmoothed %+6.1f)\n",
+                on ? "the rack switched on" : "the rack switched off", switched_db, cut);
+    require(cut > kControlDb, "control: the rack cut in and out clicks");
+    require(switched_db < kAllowedDb, "switched by its power, it does not");
+    require(first.changed && first.fresh && crossing && !exchange.crossing(),
+            "it is crossed to, and the crossing ends");
+  }
+}
+
 void a_crossing_plays_the_old_rack_then_the_new_one() {
   feq_host::ChainExchange exchange;
   exchange.replace_stopped(rack(true, true));
@@ -289,6 +383,127 @@ void a_crossing_plays_the_old_rack_then_the_new_one() {
   require(edit.changed && !edit.fresh && !exchange.crossing(),
           "an edit that keeps every delay is handed over as it always was");
   exchange.reclaim();
+}
+
+void one_stage_switched_crosses_inside_the_rack() {
+  feq_host::ChainExchange exchange;
+  exchange.replace_stopped(rack(true, true));
+  exchange.prepare_crossing(2, kBlock, 48000);
+  FeqChain* old_alone = rack(true, true);
+  FeqChain* new_alone = rack(true, false);
+  std::vector<float> out, old_out, new_out;
+  for (uint32_t at = 0; at < kBefore; at += kBlock) block(exchange, at, out);
+  heap_operations.store(0);
+  exchange.publish(rack(true, false), true);
+  const Played first = block(exchange, kBefore, out);
+  require(first.changed && !first.fresh,
+          "one stage switched: the new rack has the old one's state");
+  require(exchange.crossing(), "and the old one still plays that stage");
+  uint32_t ended = 0;
+  for (uint32_t at = kBefore + kBlock; at < kBefore + kAfter; at += kBlock) {
+    const Played played = block(exchange, at, out);
+    require(!played.changed, "nothing else is adopted meanwhile");
+    if (played.freed && ended == 0) ended = at + kBlock - kBefore;
+  }
+  // Off, the Maximizer holds nothing back: the settle and the fade.
+  const uint32_t prime = static_cast<uint32_t>(
+      std::lround(feq_host::ChainExchange::kSettleSeconds * 48000));
+  const uint32_t fade = static_cast<uint32_t>(
+      std::lround(feq_host::ChainExchange::kFadeSeconds * 48000));
+  require(ended >= prime + fade && ended < prime + fade + kBlock,
+          "the crossing ends with the fade, and says a rack is left to free");
+  alone(old_alone, 0, kBefore + kAfter, old_out);
+  alone(new_alone, 0, kBefore + kAfter, new_out);
+  require(largest_difference(out, 0, old_out, 0, kBefore + prime) < 1e-6,
+          "until it is heard, the old rack is, untouched");
+  require(largest_difference(out, kBefore + 14400, new_out, kBefore + 14400,
+                             kAfter - 14400) < 1e-4,
+          "and then the new one");
+  require(largest_difference(old_out, kBefore + 14400, new_out, kBefore + 14400, 4800) > 1e-2,
+          "which are not the same sound (control)");
+  require(heap_operations.load() == 0, "with nothing allocated or freed on the audio thread");
+  require(over_steady(out) < kAllowedDb, "and no click");
+  exchange.reclaim();
+  feq_chain_destroy(old_alone);
+  feq_chain_destroy(new_alone);
+}
+
+void edits_landing_on_one_stage_s_crossing() {
+  const uint32_t prime = static_cast<uint32_t>(
+      std::lround(feq_host::ChainExchange::kSettleSeconds * 48000));
+  // Still filling: the rack playing is crossed from whole, the stage it is
+  // crossing going on inside it, and both racks before are freed at the end.
+  {
+    feq_host::ChainExchange exchange;
+    exchange.replace_stopped(rack(true, true));
+    exchange.prepare_crossing(2, kBlock, 48000);
+    std::vector<float> out;
+    for (uint32_t at = 0; at < kBefore; at += kBlock) block(exchange, at, out);
+    exchange.publish(rack(true, false), true);
+    for (uint32_t at = kBefore; at < kBefore + 10 * kBlock; at += kBlock) block(exchange, at, out);
+    exchange.publish(rack(true, false, 3.0), true);
+    const Played second = block(exchange, kBefore + 10 * kBlock, out);
+    require(second.changed && second.fresh && exchange.crossing(),
+            "an edit on a stage's crossing is crossed to whole");
+    for (uint32_t at = kBefore + 11 * kBlock; at < kBefore + kAfter; at += kBlock) {
+      block(exchange, at, out);
+      exchange.reclaim();
+    }
+    require(!exchange.crossing(), "and both crossings end");
+    require(over_steady(out) < kAllowedDb, "with no click from either");
+  }
+  // In the stage's fade both are heard: the edit waits for it.
+  {
+    feq_host::ChainExchange exchange;
+    exchange.replace_stopped(rack(true, true));
+    exchange.prepare_crossing(2, kBlock, 48000);
+    std::vector<float> out;
+    for (uint32_t at = 0; at < kBefore; at += kBlock) block(exchange, at, out);
+    exchange.publish(rack(true, false), true);
+    uint32_t at = kBefore;
+    for (; at < kBefore + prime + kBlock; at += kBlock) block(exchange, at, out);
+    require(exchange.crossing(), "the stage's fade is under way (control)");
+    exchange.publish(rack(true, false, 3.0), true);
+    bool adopted = false;
+    uint32_t waited = 0;
+    for (; at < kBefore + kAfter; at += kBlock) {
+      const bool mid_fade = exchange.crossing();
+      const Played played = block(exchange, at, out);
+      exchange.reclaim();
+      if (played.changed) {
+        require(!mid_fade && !played.fresh, "it is handed over once the stage has crossed");
+        adopted = true;
+      } else if (!adopted) {
+        ++waited;
+      }
+    }
+    require(adopted && waited > 0, "the edit waits out the fade, then lands");
+    require(over_steady(out) < kAllowedDb, "and neither clicks");
+  }
+  // On the raw route, and at a new song, the stage's crossing is over.
+  {
+    feq_host::ChainExchange exchange;
+    exchange.replace_stopped(rack(true, true));
+    exchange.prepare_crossing(2, kBlock, 48000);
+    std::vector<float> out;
+    block(exchange, 0, out);
+    exchange.publish(rack(true, false), true);
+    block(exchange, kBlock, out);
+    require(exchange.crossing(), "a stage is crossing (control)");
+    require(exchange.drop_crossing() && !exchange.crossing(),
+            "dropped, the rack behind it is left to free");
+    require(feq_chain_crossing(exchange.published()) == 0, "and is played no more");
+    require(!exchange.drop_crossing(), "and there is nothing to drop twice");
+    exchange.reclaim();
+    exchange.publish(rack(true, true), true);
+    block(exchange, 2 * kBlock, out);
+    require(exchange.crossing(), "another stage is crossing (control)");
+    exchange.publish(rack(false, true), false);
+    const Played boundary = block(exchange, 3 * kBlock, out);
+    require(boundary.changed && boundary.fresh && !exchange.crossing(),
+            "a new song's rack plays alone, whatever was crossing");
+    exchange.reclaim();
+  }
 }
 
 void edits_landing_on_a_crossing() {
@@ -391,25 +606,19 @@ void edits_landing_on_a_crossing() {
 }
 }
 
-// Every form goes through these two, never through another operator: GCC
-// pairs each delete with the new that made the pointer, and a delete[] that
-// called the plain delete was refused as a mismatched pair
-// (-Wmismatched-new-delete).
-static void* counted_alloc(std::size_t size) {
+void* operator new(std::size_t size) {
   if (watch_heap) ++heap_operations;
   if (void* value = std::malloc(size == 0 ? 1 : size)) return value;
   throw std::bad_alloc();
 }
-static void counted_free(void* value) noexcept {
+void* operator new[](std::size_t size) { return ::operator new(size); }
+void operator delete(void* value) noexcept {
   if (watch_heap && value != nullptr) ++heap_operations;
   std::free(value);
 }
-void* operator new(std::size_t size) { return counted_alloc(size); }
-void* operator new[](std::size_t size) { return counted_alloc(size); }
-void operator delete(void* value) noexcept { counted_free(value); }
-void operator delete[](void* value) noexcept { counted_free(value); }
-void operator delete(void* value, std::size_t) noexcept { counted_free(value); }
-void operator delete[](void* value, std::size_t) noexcept { counted_free(value); }
+void operator delete[](void* value) noexcept { ::operator delete(value); }
+void operator delete(void* value, std::size_t) noexcept { ::operator delete(value); }
+void operator delete[](void* value, std::size_t) noexcept { ::operator delete(value); }
 
 int main() {
   using feq_host::ChainExchange;
@@ -475,7 +684,11 @@ int main() {
           "an old publication cannot boost a fixed rack's first input");
   heap_operations.store(0);
   a_switch_that_moves_the_delay_crosses_over();
+  a_switch_of_dynamics_is_handed_over();
+  the_rack_s_power_crosses_with_no_delay_in_it();
   a_crossing_plays_the_old_rack_then_the_new_one();
+  one_stage_switched_crosses_inside_the_rack();
+  edits_landing_on_one_stage_s_crossing();
   edits_landing_on_a_crossing();
   require(heap_operations.load() == 0, "no crossing touches the heap on the audio thread");
   std::puts("host chain ownership, source boundary, gain coherence, crossings and real-time heap contracts passed");

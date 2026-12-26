@@ -64,7 +64,6 @@ import {
   useLiveAudioFrames,
   useLiveAudioFrameSelector,
 } from '../audio/LiveAudioContext';
-import { toggleGraphMeter, useGraphMeterHidden } from '../utils/graphStyle';
 import { useIsRootEuphoric } from '../utils/euphoriaMode';
 import { isLightWindow, useLightWindow } from '../utils/windowSide';
 import useSmoothFrames from '../utils/useSmoothFrames';
@@ -96,6 +95,14 @@ import {
 } from './meter/meterPaint';
 import { watchArtImages } from '../store/artImages';
 import { ART_FOOT_BAND, artChipPlace, drawMeterArt } from './meter/meterArt';
+import { createMeterLoudness } from './meter/meterLoudness';
+import {
+  drawMeterObject,
+  meterObjectState,
+  objectChipPlace,
+  objectLetterLift,
+} from './meter/meterObject';
+import { drawableObject } from './meter/meterObjectSheets';
 import { artColourFor } from '../../common/instrumentArt';
 import {
   type IMeterPrint,
@@ -103,11 +110,13 @@ import {
   drawMeterPrint,
 } from './meter/meterPrint';
 
+/** The scale beside the strips: the decibels', or the VU's own. */
+const scaleOf = (style: MeterStyle, height: number): IMeterPrint['scale'] =>
+  style === 'needle' ? 'vu' : { rows: ladderRows(style, height) };
+
 type TMeterCycleStyle = MeterStyle | 'off';
 
 const METER_CYCLE: readonly TMeterCycleStyle[] = [...METER_STYLES, 'off'];
-
-const LEGACY_METER_OFF_MIGRATION_KEY = 'fluideq.meterOffStateMigrated';
 
 const isMeterCycleStyle = (value: string | null): value is TMeterCycleStyle =>
   value === 'off' || METER_STYLES.includes(value as MeterStyle);
@@ -166,7 +175,16 @@ const channelNameKey = (index: number, isStereo: boolean): TranslationKey => {
 // as steps going out, and a slow release left the bottom of the ladder lit
 // through gaps the ear plainly hears — the reading lagged the music.
 const LEVEL_RELEASE_MS = 120;
+/** Under this of its scale a VU's needle lies on its pin. */
+const NEEDLE_AT_REST = 0.002;
+const NO_LEVELS: readonly IOutputLevel[] = [];
 const PEAK_RELEASE_MS = 900;
+
+/** What the meter says in figures. */
+export interface IMeterReading {
+  peakDb: number;
+  rmsDb: number;
+}
 
 const CHANNEL_WIDTH = 18;
 
@@ -194,14 +212,15 @@ const CHANNEL_GAP = 8;
 
 interface IOutputLevelMeterProps {
   /**
-   * The louder channel's held peak, in dB below full scale, whenever the
-   * number printed to one decimal would change; `null` while the meter is off
-   * or nothing is being captured. The side bar prints it beside the meter.
+   * The louder channel's held peak and its RMS, in dB below full scale,
+   * whenever a number printed to one decimal would change; `null` while the
+   * meter is off or nothing is being captured. The side bar prints them under
+   * the meter.
    *
    * A callback rather than state: it fires from the draw loop, and a React
    * render per frame for one number is the thing the canvas exists to avoid.
    */
-  onReading?: (peakDb: number | null) => void;
+  onReading?: (reading: IMeterReading | null) => void;
 }
 
 const OutputLevelMeter = ({ onReading }: IOutputLevelMeterProps) => {
@@ -222,7 +241,6 @@ const OutputLevelMeter = ({ onReading }: IOutputLevelMeterProps) => {
   const readFrameRef = useRef(readFrame);
   readFrameRef.current = readFrame;
   const { t } = useTranslation();
-  const isHidden = useGraphMeterHidden();
   // The colourful look, from the root as every painter reads it.
   const isEuphoric = useIsRootEuphoric();
   const isEuphoricRef = useRef(isEuphoric);
@@ -233,20 +251,9 @@ const OutputLevelMeter = ({ onReading }: IOutputLevelMeterProps) => {
   // The first-run default is `fluid`, the same look the titlebar wave
   // opens on, so the two visualisers agree about what the app looks like
   // before anybody has chosen anything.
-  const migratedLegacyOffRef = useRef(false);
   const [darkStyle, setDarkStyle] = useState<TMeterCycleStyle>(() => {
     try {
       const stored = window.localStorage.getItem(METER_STYLE_KEY);
-      if (
-        isHidden &&
-        stored === METER_STYLES[0] &&
-        window.localStorage.getItem(LEGACY_METER_OFF_MIGRATION_KEY) !== 'true'
-      ) {
-        window.localStorage.setItem(LEGACY_METER_OFF_MIGRATION_KEY, 'true');
-        window.localStorage.setItem(METER_STYLE_KEY, 'off');
-        migratedLegacyOffRef.current = true;
-        return 'off';
-      }
       return isMeterCycleStyle(stored) ? stored : 'fluid';
     } catch {
       return 'fluid';
@@ -276,18 +283,10 @@ const OutputLevelMeter = ({ onReading }: IOutputLevelMeterProps) => {
   const isOffRef = useRef(isOff);
   isOffRef.current = isOff;
 
-  // Hidden is still the View-menu preference. Off is a visible cycle state:
-  // it releases the analyser claim but leaves this button available to restore
-  // the next visualiser style with another click.
-  useLiveAudioCapture(!isHidden && !isOff);
-
-  useEffect(() => {
-    if (!migratedLegacyOffRef.current || !isHidden) {
-      return;
-    }
-    migratedLegacyOffRef.current = false;
-    toggleGraphMeter();
-  }, [isHidden]);
+  // Nothing hides the meter: the View menu's switch for it is gone (Ivan,
+  // 2026-12-25). Off is one of the styles a click walks: it lets go of the
+  // analyser and leaves this button to bring the next style back.
+  useLiveAudioCapture(!isOff);
 
   // The style's name is painted at the foot of the canvas on every frame
   // and never goes away, so cycling needs no timer and no announcement
@@ -345,6 +344,10 @@ const OutputLevelMeter = ({ onReading }: IOutputLevelMeterProps) => {
    */
   const followersRef = useRef([createLevelFollower(), createLevelFollower()]);
   const railedRef = useRef<boolean[]>([]);
+  // The set the pump published last.
+  const takenLevelsRef = useRef<IOutputLevel[] | undefined>(undefined);
+  const loudnessRef = useRef(createMeterLoudness());
+  const rmsDbRef = useRef(LEVEL_FLOOR_DB);
 
   const takeLevels = useCallback((outputLevels: IOutputLevel[]) => {
     if (isOffRef.current) {
@@ -411,6 +414,8 @@ const OutputLevelMeter = ({ onReading }: IOutputLevelMeterProps) => {
    */
   const printSheetRef = useRef<HTMLCanvasElement | null>(null);
   const printKeyRef = useRef('');
+  /** A pack's object meter: its sheets, and how its parts were moving. */
+  const objectStateRef = useRef(meterObjectState());
   const drawFrame = useCallback(
     (deltaMs: number) => {
       const textInk = readTextInk();
@@ -500,6 +505,24 @@ const OutputLevelMeter = ({ onReading }: IOutputLevelMeterProps) => {
       }
 
       if (!isOff) {
+        // Heard, beside reached: from the same samples, at the same frame.
+        const loudness = loudnessRef.current(
+          fresh?.channelAverages,
+          takenLevelsRef.current ?? NO_LEVELS,
+          deltaMs,
+        );
+        rmsDbRef.current = Math.max(
+          LEVEL_FLOOR_DB,
+          ...loudness.map(({ rmsDb }) => rmsDb),
+        );
+        loudness.forEach(({ rms, vu }, i) => {
+          const eased = easedRef.current[i];
+          if (eased) {
+            eased.rms = rms;
+            eased.vu = vu;
+            moving ||= rms > 0 || vu > NEEDLE_AT_REST;
+          }
+        });
         for (let i = 0; i < easedRef.current.length; i += 1) {
           const target = targetsRef.current[i];
           // A channel with no reading yet is left at whatever it was holding
@@ -553,7 +576,10 @@ const OutputLevelMeter = ({ onReading }: IOutputLevelMeterProps) => {
       // draws its own meter has its channel letters at the foot too
       // (`artLetterCentre`), so its foot is `ART_FOOT_BAND`.
       const worn = wornMeterRef.current;
-      const art = worn?.recipe.art;
+      const object = drawableObject(worn);
+      // An object is drawn whatever art the pack brings beside it: that is
+      // for an app that cannot read the object.
+      const art = object ? undefined : worn?.recipe.art;
       // And room over the scale's 0 and the clip lamps over the wells: at
       // 12 the lamps stood 1px under a pack plate's top edge and the 0 on it
       // (Ivan, 2026-12-17, Brushed copper: "add top padding to the meter on
@@ -570,13 +596,10 @@ const OutputLevelMeter = ({ onReading }: IOutputLevelMeterProps) => {
             ? lookPackName(wornMeterRef.current.names, getWindowLocale())
             : t(METER_STYLE_NAME_KEYS[styleRef.current])
           ).toUpperCase();
-      let print: IMeterPrint;
-      if (worn && art) {
-        const isLight = isLightWindow();
-        // A pack that draws the meter its own way (`meterArt.ts`): the same
-        // channels, readings and clip envelope, in its drawing, and only the
-        // chip printed on the sheet below.
-        const channels = easedRef.current.map((eased, i) => {
+      // What a pack that draws its own meter is given: the same readings and
+      // clip envelope as the app's forms.
+      const readChannels = () =>
+        easedRef.current.map((eased, i) => {
           const clipped = !isOff && eased.peakZone === 'clip';
           const previous = warnEnvelopeRef.current[i] ?? 0;
           const warn = clipped ? 1 : Math.max(0, previous - deltaMs / 200);
@@ -586,6 +609,49 @@ const OutputLevelMeter = ({ onReading }: IOutputLevelMeterProps) => {
           }
           return { level: eased.level, peak: eased.peak, warn };
         });
+      let print: IMeterPrint;
+      if (worn && object) {
+        const place = {
+          context,
+          object,
+          isLight: isLightWindow(),
+          boxWidth,
+          boxHeight,
+        };
+        const frame = {
+          ...place,
+          worn,
+          isOff,
+          ratio,
+          letterLift: objectLetterLift(place, chipName, objectStateRef.current),
+          channels: readChannels(),
+          now: performance.now(),
+        };
+        if (drawMeterObject(frame, objectStateRef.current)) {
+          moving = true;
+        }
+        print = {
+          boxWidth,
+          boxHeight,
+          startX,
+          totalWidth,
+          channelWidth,
+          channelGap,
+          rectY,
+          rectHeight,
+          scale: undefined,
+          letters: [],
+          styleName: chipName,
+          ink: textInk,
+          ceiling: inks.zones.over,
+          chip: objectChipPlace(frame),
+        };
+      } else if (worn && art) {
+        const isLight = isLightWindow();
+        // A pack that draws the meter its own way (`meterArt.ts`): the same
+        // channels, readings and clip envelope, in its drawing, and only the
+        // chip printed on the sheet below.
+        const channels = readChannels();
         drawMeterArt({
           context,
           worn,
@@ -678,9 +744,7 @@ const OutputLevelMeter = ({ onReading }: IOutputLevelMeterProps) => {
           channelGap,
           rectY,
           rectHeight,
-          scale: hasScale
-            ? { rows: ladderRows(styleRef.current, rectHeight) }
-            : undefined,
+          scale: hasScale ? scaleOf(styleRef.current, rectHeight) : undefined,
           letters: easedRef.current.map((_, i) =>
             t(channelNameKey(i, isStereo)),
           ),
@@ -716,25 +780,28 @@ const OutputLevelMeter = ({ onReading }: IOutputLevelMeterProps) => {
         context.setTransform(ratio, 0, 0, ratio, 0, 0);
       }
 
-      // What the side bar prints beside the meter: the louder channel's held
-      // peak, and only when the printed number would change. Idle — no
+      // What the side bar prints under the meter: the louder channel's held
+      // peak and RMS, and only when a printed number would change. Idle — no
       // capture at all — is told apart from silence, which is a reading of
       // the floor and prints as nothing on its own.
       const report = onReadingRef.current;
       if (report) {
         let loudest = LEVEL_FLOOR_DB;
         if (!isOff && !isIdleRef.current) {
-          followersRef.current.forEach((follower) => {
-            loudest = Math.max(loudest, follower.peakDb);
+          // Another PC's audio is never read here: its marks are the ones it
+          // sent, and so is its number, which stood at a dash.
+          const held = fresh ? followersRef.current : takenLevelsRef.current;
+          held?.forEach(({ peakDb }) => {
+            loudest = Math.max(loudest, peakDb);
           });
         }
         const printed =
           isOff || isIdleRef.current || loudest <= LEVEL_FLOOR_DB
             ? ''
-            : loudest.toFixed(1);
+            : `${loudest.toFixed(1)} ${rmsDbRef.current.toFixed(1)}`;
         if (printed !== lastReadingRef.current) {
           lastReadingRef.current = printed;
-          report(printed ? Number(printed) : null);
+          report(printed ? { peakDb: loudest, rmsDb: rmsDbRef.current } : null);
         }
       }
 
@@ -793,7 +860,6 @@ const OutputLevelMeter = ({ onReading }: IOutputLevelMeterProps) => {
   // Each new reading becomes the canvas's targets and wakes its loop, with no
   // render between them. Only a new set of levels counts: a frame whose
   // spectrum moved and whose meter rests leaves the targets where they are.
-  const takenLevelsRef = useRef<IOutputLevel[] | undefined>(undefined);
   useLiveAudioFrameListener(({ outputLevels }) => {
     if (outputLevels === takenLevelsRef.current) {
       return;
@@ -828,10 +894,6 @@ const OutputLevelMeter = ({ onReading }: IOutputLevelMeterProps) => {
     scaleInk,
     wornMeter,
   ]);
-
-  if (isHidden) {
-    return null;
-  }
 
   const styleName = wornMeter
     ? lookPackName(wornMeter.names, getWindowLocale())

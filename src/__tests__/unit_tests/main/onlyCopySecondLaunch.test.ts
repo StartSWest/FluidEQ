@@ -46,7 +46,7 @@ jest.mock('../../../main/asyncWriter', () => ({
 jest.mock('../../../main/karaokeMakerStorage', () => ({
   karaokeMakerDraftDir: () => 'drafts',
 }));
-jest.mock('../../../main/karaokeSeparation', () => ({
+jest.mock('../../../main/karaokeStems', () => ({
   karaokeStemsDir: () => 'stems',
 }));
 

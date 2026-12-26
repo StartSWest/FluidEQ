@@ -2,6 +2,7 @@
 
 import { useCallback, type ReactNode } from 'react';
 import SignalBrandMark from '../../components/SignalBrandMark';
+import KeyArrow from '../../icons/KeyArrow';
 import Chevron from '../../icons/Chevron';
 import MenuIcon from '../../icons/MenuIcon';
 import VoicingIcon from '../../icons/VoicingIcon';
@@ -118,6 +119,7 @@ export const WindowTitlebar = ({
                 <path d={MENU_LINES} />
               </svg>
               <span className="status-dot" />
+              <KeyArrow />
             </button>
           </div>
           <button
@@ -134,6 +136,7 @@ export const WindowTitlebar = ({
               aria-label={t('help.menu')}
             >
               <MenuIcon name="guide" />
+              <KeyArrow />
             </button>
           </div>
           <WindowModeSwitch />

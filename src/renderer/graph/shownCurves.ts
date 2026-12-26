@@ -6,7 +6,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import type { TGraphCurve } from '../utils/graphViewSettings';
 import type { IChartCurveData } from './ChartController';
-import { RIGHT_EAR_CURVE_ID } from './chartCurves';
+import { EQ_CURVE_ID, RIGHT_EAR_CURVE_ID } from './chartCurves';
 
 /**
  * Which stored curve each of the chart's curves is, so the legend and the store
@@ -14,7 +14,7 @@ import { RIGHT_EAR_CURVE_ID } from './chartCurves';
  */
 const CURVE_BY_CHART_ID: Record<string, TGraphCurve> = {
   'Headphone Convolution': 'convolution',
-  'EQ Response': 'eq',
+  [EQ_CURVE_ID]: 'eq',
   // The two ears are one layer, shown and hidden together.
   [RIGHT_EAR_CURVE_ID]: 'eq',
   Voicing: 'voicing',

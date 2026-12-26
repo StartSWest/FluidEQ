@@ -33,7 +33,7 @@ import useLiveOutputSpectrum, {
 } from '../graph/useLiveOutputSpectrum';
 import { useFluidEqShell } from '../utils/FluidEqContext';
 import useSenderSpectrum from '../remoteAudio/useSenderSpectrum';
-import { SceneAudioProvider, type ISceneAudio } from './SceneAudioContext';
+import { SceneAudioProvider } from './SceneAudioContext';
 import type { ILiveFrame } from '../graph/liveFrameReader';
 import {
   createVisibleFrameStore,
@@ -105,6 +105,11 @@ export const LiveAudioProvider = ({ children }: { children: ReactNode }) => {
     () => ({ ...control, readFrame, readBackgroundFrame, setSharingAudio }),
     [control, readFrame, readBackgroundFrame],
   );
+  const { isPaused } = control;
+  const sceneAudio = useMemo(
+    () => ({ frames, isPaused, readFrame }),
+    [frames, isPaused, readFrame],
+  );
   const { isEnabled } = useFluidEqShell();
   const wasEngineEnabledRef = useRef(isEnabled);
 
@@ -128,47 +133,10 @@ export const LiveAudioProvider = ({ children }: { children: ReactNode }) => {
       {/* `children` keeps its identity across the provider's own re-renders,
           so React skips the subtree and only context consumers wake up. */}
       <LiveAudioFrameContext.Provider value={frames}>
-        <LiveSceneAudio
-          frames={frames}
-          isPaused={control.isPaused}
-          readFrame={readFrame}
-        >
-          {children}
-        </LiveSceneAudio>
+        <SceneAudioProvider value={sceneAudio}>{children}</SceneAudioProvider>
       </LiveAudioFrameContext.Provider>
     </LiveAudioControlContext.Provider>
   );
-};
-
-/**
- * The scenes' view of the frames, the one part of the provider a frame
- * re-renders: `children` keeps its identity, so only the scenes reading it
- * wake, as they always did.
- */
-const LiveSceneAudio = ({
-  frames,
-  isPaused,
-  readFrame,
-  children,
-}: {
-  frames: ILiveFrameStore;
-  isPaused: boolean;
-  readFrame: ISceneAudio['readFrame'];
-  children: ReactNode;
-}) => {
-  const points = useSyncExternalStore(
-    frames.subscribe,
-    () => frames.read().points,
-  );
-  const waveform = useSyncExternalStore(
-    frames.subscribe,
-    () => frames.read().waveform,
-  );
-  const sceneAudio = useMemo(
-    () => ({ points, waveform, isPaused, readFrame }),
-    [points, waveform, isPaused, readFrame],
-  );
-  return <SceneAudioProvider value={sceneAudio}>{children}</SceneAudioProvider>;
 };
 
 /** The frames as a store: for a drawing that subscribes rather than renders. */

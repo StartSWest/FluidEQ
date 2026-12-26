@@ -40,6 +40,10 @@ import {
   groupPlaysMatched,
 } from 'common/filterDesign';
 import {
+  ENGINE_GAME_RACK_EQ_SINCE,
+  gameModePlaysRackMinimum,
+} from 'common/dsp/rackPhase';
+import {
   ENGINE_RACK_TREBLE_SINCE,
   engineTakesRackTreble,
 } from 'common/dsp/rackTreble';
@@ -47,6 +51,10 @@ import {
   ENGINE_OUTPUT_CONFIG_SINCE,
   engineTakesOutputConfig,
 } from 'common/outputConfigFiles';
+import {
+  ENGINE_RECORDED_ROOMS_SINCE,
+  enginePlaysRecordedRooms,
+} from '../../../common/dsp/engineLine';
 
 const ENGINE_RC = path.join(
   __dirname,
@@ -168,6 +176,29 @@ describe('the engine this tree builds', () => {
     expect(engineTakesRackTreble(`${major}.${minor - 1}.0.0`)).toBe(false);
   });
 
+  it('plays the rack EQ in minimum phase in Game mode, which an engine a version older does not', () => {
+    // The DSP EQ page says Linear costs nothing in Game mode only from this
+    // version on; an engine.rc left behind the gate would hide 181 ms.
+    const inEngine = { engine: 'fluid', libraryAudible: false } as const;
+    expect(
+      gameModePlaysRackMinimum({
+        ...inEngine,
+        dllVersion: binaryVersion('FILEVERSION'),
+      }),
+    ).toBe(true);
+    const [major, minor] = ENGINE_GAME_RACK_EQ_SINCE;
+    const dllVersion = `${major}.${minor - 1}.0.0`;
+    expect(gameModePlaysRackMinimum({ ...inEngine, dllVersion })).toBe(false);
+    // The Library player's host is built with the app.
+    expect(
+      gameModePlaysRackMinimum({
+        ...inEngine,
+        libraryAudible: true,
+        dllVersion,
+      }),
+    ).toBe(true);
+  });
+
   it('reads each output’s own files, which an engine a version older ignores', () => {
     // Every rack, room head, phase and treble file is written per output
     // from this version on, and an older engine is sent the one shared rack
@@ -204,6 +235,14 @@ describe('the engine this tree builds', () => {
     expect(engineRackKeepsEars(binaryVersion('FILEVERSION'))).toBe(true);
     const [major, minor] = ENGINE_RACK_EARS_SINCE;
     expect(engineRackKeepsEars(`${major}.${minor - 1}.0.0`)).toBe(false);
+  });
+
+  it('plays a recorded room, which an engine a version older cannot', () => {
+    // An older engine is sent the Room off: it would take the third renderer
+    // for its first, and play another room under the chosen one's name.
+    expect(enginePlaysRecordedRooms(binaryVersion('FILEVERSION'))).toBe(true);
+    const [major, minor] = ENGINE_RECORDED_ROOMS_SINCE;
+    expect(enginePlaysRecordedRooms(`${major}.${minor - 1}.0.0`)).toBe(false);
   });
 
   it('says the same version in both of its fields', () => {

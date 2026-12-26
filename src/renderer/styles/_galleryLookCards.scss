@@ -62,7 +62,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
   min-width: 0;
   align-items: center;
   gap: 6px;
-  overflow: hidden;
+  overflow: clip visible;
   color: var(--look-kind);
   font-size: $text-micro;
   font-weight: $weight-semibold;

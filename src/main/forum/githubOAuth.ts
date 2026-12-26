@@ -247,7 +247,14 @@ export const openCallbackServer = async (
   let pending: http.ServerResponse | undefined;
   let answered = false;
   const server = http.createServer((request, response) => {
-    const url = new URL(request.url ?? '/', 'http://127.0.0.1');
+    // `GET //` is an address no URL can be made of; any program on this
+    // computer may send it, and thrown here it ended the whole app.
+    const asked = request.url ?? '/';
+    if (!URL.canParse(asked, 'http://127.0.0.1')) {
+      answer(response, 404);
+      return;
+    }
+    const url = new URL(asked, 'http://127.0.0.1');
     if (request.method !== 'GET' || url.pathname !== CALLBACK_PATH) {
       answer(response, 404);
       return;

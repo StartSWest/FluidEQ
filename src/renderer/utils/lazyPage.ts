@@ -5,6 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { createElement, lazy, useState, type ComponentType } from 'react';
+import { reportError } from './logger';
 
 /** A page whose code is its own chunk, fetched on the first need of it. */
 export interface ILazyPage<P extends object> {
@@ -61,3 +62,25 @@ export default function lazyPage<P extends object>(
     isLoaded: () => loaded !== undefined,
   };
 }
+
+/**
+ * `show`, once `page` can be drawn whole: at once when its code is here,
+ * and otherwise as soon as it has arrived, so whatever is on screen stays
+ * until then. For a dialog, whose caller has nothing to draw in its place. A
+ * page that cannot be fetched is reported and not shown: drawn without its
+ * code it would take the whole window down with it.
+ */
+export const showOnceLoaded = (
+  page: Pick<ILazyPage<never>, 'preload' | 'isLoaded'>,
+  name: string,
+  show: () => void,
+): void => {
+  if (page.isLoaded()) {
+    show();
+    return;
+  }
+  page
+    .preload()
+    .then(show)
+    .catch((error: unknown) => reportError(`Loading ${name}`, error));
+};

@@ -13,6 +13,8 @@ import {
   type ILookPack,
   type TLookPackKind,
 } from './lookPack';
+import { likeCountOf } from './lookLikes';
+import { skinPhotos, type ISkinPhoto } from './skinPhotos';
 
 /**
  * The Store's looks as the server lists them (premium 0156, `look_packs()`):
@@ -34,6 +36,8 @@ export interface ILookPreviewRef {
    * cards as in the theme the person has); absent on a picture for both.
    */
   side?: TPreviewSide;
+  /** One filter's photo on a sheet of a DSP skin's (`skinPhotos.ts`). */
+  photo?: ISkinPhoto;
 }
 
 /** A kind this app draws, or `newer`: one of the account's looks of a kind added after it. */
@@ -51,6 +55,11 @@ export interface ILookListing {
   /** Bought or given: the account's for good. Never Plus (`lookIsTheirs`). */
   owned: boolean;
   onSale: boolean;
+  /**
+   * The theme FluidEQ opens wearing, chosen in Fluid Admin (premium 0197):
+   * one look at a time, every signed-in account's to wear while it is.
+   */
+  isDefault?: true;
   /** When it was first on sale (ms), if it ever was; absent from a server before 0158. */
   soldSince?: number;
   /**
@@ -67,12 +76,33 @@ export interface ILookListing {
    * that day (`lookIsOut`).
    */
   opensAt?: number;
+  /**
+   * How many accounts like it, and in the last 30 days (premium 0216); absent
+   * from a server before it, and then no heart is drawn (`lookLikes.ts`).
+   */
+  likes?: number;
+  recentLikes?: number;
+  /** Whether this account is one of them. */
+  liked?: true;
 }
+
+/** A look at one version of it, as main and the window name what each has. */
+export const lookKey = ({
+  id,
+  version,
+}: Pick<ILookPack, 'id' | 'version'>): string => `${id}@${version}`;
 
 /** What the window is told: the listing, and the packs it has, ready to draw. */
 export interface ILookStore {
   listing: ILookListing[];
+  /**
+   * The packs, or with `here` only those the window did not say it had: all of
+   * them together are tens of megabytes, and they used to cross again whole
+   * for every look that came.
+   */
   packs: ILookPack[];
+  /** Every look of theirs whose file is on this computer (`lookKey`). */
+  here?: string[];
   /**
    * The account's looks whose signed file this app is too old to draw
    * (`readLookPack`'s `too-new`): kept, shown in Yours as needing a newer
@@ -97,14 +127,17 @@ export const lookIsComing = (look: ILookListing, now: number): boolean =>
 
 /**
  * A look the account may wear now: out, and bought or given, or in the Plus
- * it has. One bought before its day is not yet: its file comes on the day.
+ * it has, or the default theme, everybody's. One bought before its day is not yet: its file comes on the day.
  */
 export const lookIsTheirs = (
   look: ILookListing,
   plusMember: boolean,
   now: number,
 ): boolean =>
-  lookIsOut(look, now) && (look.owned || (plusMember && lookInPlus(look, now)));
+  lookIsOut(look, now) &&
+  (look.owned ||
+    look.isDefault === true ||
+    (plusMember && lookInPlus(look, now)));
 
 /** How long a look first sold is new: the Store's badge and its one notice. */
 export const LOOK_NEW_DAYS = 30;
@@ -263,6 +296,7 @@ export const parseLookListing = (value: unknown): ILookListing[] => {
         : undefined);
     const names = parseLookNames(item.names);
     const { version, price } = item;
+    const likes = likeCountOf(item.likes);
     if (
       kind === undefined ||
       names === undefined ||
@@ -289,13 +323,19 @@ export const parseLookListing = (value: unknown): ILookListing[] => {
         version,
         price,
         names,
-        previews,
+        previews: kind === 'rack' ? skinPhotos(previews) : previews,
         parts: partsOf(item.parts),
         owned: item.owned === true,
         onSale: item.onSale === true,
         soldSince: momentOf(item.soldSince),
         plusFrom: momentOf(item.plusFrom),
         opensAt: momentOf(item.opensAt),
+        ...(item.default === true && kind === 'theme'
+          ? { isDefault: true as const }
+          : {}),
+        ...(likes === undefined
+          ? {}
+          : { likes, recentLikes: likeCountOf(item.recent) ?? 0 }),
       },
     ];
   });

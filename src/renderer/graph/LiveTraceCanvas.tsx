@@ -85,6 +85,7 @@ import { useEngineLookUsable } from './engineLooks/engineLookHealth';
 import useLeavingEngineLook from './engineLooks/useLeavingEngineLook';
 import { engineLookPack, isEngineLookStyle } from './engineLooks/engineLooks';
 import useAnalysisChannels from './analysis/useAnalysisChannels';
+import { isFineAnalyzer } from './fineAnalyzer';
 import {
   ILegendPlace,
   isSameLegendPlace,
@@ -102,7 +103,7 @@ import drawLiveTraceFrame from './drawLiveTraceFrame';
 import { noteGraphFrame } from './graphLabelInk';
 import { onTextureReady } from './texturePictures';
 
-interface ILiveTraceCanvasProps {
+export interface ILiveTraceCanvasProps {
   /**
    * The live curves, in draw order.
    *
@@ -651,7 +652,8 @@ const LiveTraceCanvas = ({
   );
 
   useEffect(() => {
-    if (easedRef.current.length !== points.length) {
+    // The finer Analyzer's is sized as it is drawn (`fineAnalyzer.ts`).
+    if (!isFineAnalyzer(look) && easedRef.current.length !== points.length) {
       // First measurement, or the analyser changed size. The curve arrives
       // whole rather than growing out of a flat line.
       easedRef.current = points.map((point) => ({ ...point }));

@@ -79,6 +79,18 @@ describe('parsing the setup helper output', () => {
     expect(result.error).toBeTruthy();
   });
 
+  it('does not take the run before for one that never finished', () => {
+    // Elevation failed, and the helper printed what it had printed last time.
+    const result = parseEngineSetupOutput(
+      '{"ok":true,"error":"","endpoints":[{"guid":"{A}","attached":true}]}',
+      3,
+    );
+    expect(result.ok).toBe(false);
+    expect(result.error).toBeTruthy();
+    expect(result.endpoints).toEqual([]);
+    expect(parseEngineSetupOutput('{"ok":true}', null).ok).toBe(false);
+  });
+
   it('respects an explicit ok:false even on exit code 0', () => {
     const result = parseEngineSetupOutput('{"ok":false,"error":"x"}', 0);
     expect(result.ok).toBe(false);

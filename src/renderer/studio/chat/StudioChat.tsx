@@ -53,6 +53,7 @@ import {
   unqueueStudioChat,
   useStudioChat,
 } from './studioChatStore';
+import { useChatPane } from './chatPanes';
 import { checkStudioMakers } from './studioMakersStore';
 import { useStudioChatModels } from './studioChatModels';
 import { planShown } from './studioChatPlan';
@@ -156,6 +157,8 @@ export default function StudioChat({
   useEffect(() => {
     loadStudioChat().catch(() => undefined);
   }, [projectId]);
+  // Its Claude Code is kept while this pane shows it (`chatPanes.ts`).
+  useChatPane(project?.official ? undefined : projectId);
 
   const ready = availability.state === 'ready';
   const canChat = ready && project !== undefined && !project.official;

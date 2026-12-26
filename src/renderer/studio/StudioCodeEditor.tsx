@@ -6,6 +6,7 @@ import {
   type CSSProperties,
   type KeyboardEvent,
 } from 'react';
+import shortcutLetter from '../utils/shortcutLetter';
 import { glslPieces, type IGlslPiece } from './glslTokens';
 
 interface IStudioCodeEditorProps {
@@ -121,7 +122,7 @@ export default function StudioCodeEditor({
 
   const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     const held = event.ctrlKey || event.metaKey;
-    const key = event.key.toLowerCase();
+    const key = shortcutLetter(event);
     if (held && key === 's') {
       event.preventDefault();
       onSave?.();

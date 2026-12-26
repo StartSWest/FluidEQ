@@ -91,6 +91,50 @@ SPDX-License-Identifier: GPL-3.0-or-later
   }
 }
 
+// A published scene's name with the suggestion's tag beside it: the name
+// keeps its ellipsis and gives way, the tag stays whole, and the line keeps
+// the name's height, so a row with a suggestion is as tall as one without.
+.review-row__name-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+
+  > .gallery-row__name {
+    min-width: 0;
+  }
+
+  > .review-kind {
+    flex: 0 0 auto;
+    line-height: 1.4;
+  }
+}
+
+// The reviewer's suggestion with an approval (`ReviewSuggestion.tsx`): a tag
+// in the accent with a bulb that opens the suggestion over the list, so the
+// row keeps its height. An idea for a next version, never the refusal's
+// warning.
+.review-kind.review-kind--suggestion {
+  --kind: #{$secondary-light};
+
+  gap: 5px;
+  padding-left: 7px;
+  cursor: pointer;
+  font-family: inherit;
+
+  .menu-icon {
+    width: 12px;
+    height: 12px;
+    flex: 0 0 auto;
+  }
+
+  &:hover,
+  &:focus-visible,
+  &[aria-expanded='true'] {
+    background: color-mix(in srgb, var(--kind) 18%, transparent);
+  }
+}
+
 // The warning the Studio wears for the same refusal (`SceneReviewMark`).
 .review-kind__mark {
   width: 11px;

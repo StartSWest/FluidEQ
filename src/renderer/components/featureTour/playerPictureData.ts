@@ -128,8 +128,9 @@ export const PICTURE_QUEUE_COUNT = 14;
 export const PICTURE_QUEUE_LEFT_MS = 2_360_000;
 export const PICTURE_PLAYLIST_COUNT = 1;
 
-/** The level the song's chip reads, in dB. */
+/** The level the song's chip reads, in dB: how high it reaches, how loud. */
 export const PICTURE_LEVEL_DB = -7.1;
+export const PICTURE_RMS_DB = -16.4;
 
 /** The computer's volume, in percent. */
 export const PICTURE_VOLUME = 64;

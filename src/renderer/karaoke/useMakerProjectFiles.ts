@@ -52,7 +52,7 @@ import {
  */
 export interface IMakerProjectFilesParams extends Pick<
   ReturnType<typeof useKaraokeMakerProject>,
-  'project' | 'setProject' | 'clearHistory'
+  'project' | 'commit'
 > {
   t: ReturnType<typeof useTranslation>['t'];
   setNotice: (message?: string) => void;
@@ -126,7 +126,7 @@ export const karaokeExportNotice = (
 };
 
 export const useMakerProjectFiles = ({
-  clearHistory,
+  commit,
   flushEditorView,
   localizeMakerError,
   project,
@@ -138,7 +138,6 @@ export const useMakerProjectFiles = ({
   setPreviewHeight,
   setPreviewOpen,
   setPreviewTextSize,
-  setProject,
   setSelection,
   setTimingScope,
   setViewDurationMs,
@@ -223,10 +222,16 @@ export const useMakerProjectFiles = ({
       const isProjectFile =
         extension === 'json' || contents.trimStart().startsWith('{');
       let imported: IKaraokeMakerProject;
+      let viewId = project.id;
       if (isProjectFile) {
         const restored = parseKaraokeMakerProject(contents);
+        viewId = restored.id;
         imported = {
           ...restored,
+          // This song's draft from here on. Under the id it was exported with,
+          // the work done on it was saved as another song's, over that one's
+          // own, and was not there when this song was opened again.
+          id: project.id,
           title:
             restored.title === 'Untitled karaoke'
               ? t('karaoke.maker.untitled')
@@ -240,9 +245,9 @@ export const useMakerProjectFiles = ({
         );
       }
       flushEditorView();
-      setProject(imported);
-      clearHistory();
-      const importedView = readKaraokeMakerEditorView(imported.id);
+      // One Undo away from what was open, as every edit is.
+      commit(() => imported);
+      const importedView = readKaraokeMakerEditorView(viewId);
       setSelection(importedView?.selection);
       setViewStartMs(importedView?.viewStartMs ?? 0);
       setViewDurationMs(importedView?.viewDurationMs ?? DEFAULT_VIEW_MS);

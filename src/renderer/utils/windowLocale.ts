@@ -40,12 +40,16 @@ export const readInitialLocale = (): LocaleCode => {
   );
 };
 
-/** The language picked in this window, once a pick has been made here. */
-let pickedLocale: LocaleCode | undefined;
+/**
+ * The language this window speaks: the one it started in, until one is picked
+ * here. Kept, because the meter asks on every frame, and the storage it was
+ * read from each time is not free to ask.
+ */
+let spokenLocale: LocaleCode | undefined;
 
 /** Told by the provider the moment a pick switches the window's language. */
 export const noteLocalePicked = (locale: LocaleCode) => {
-  pickedLocale = locale;
+  spokenLocale = locale;
 };
 
 /**
@@ -53,5 +57,7 @@ export const noteLocalePicked = (locale: LocaleCode) => {
  * the provider started from. The picker sorts by the context's language and
  * the arrows' walk by this one, and the two have to agree.
  */
-export const getWindowLocale = (): LocaleCode =>
-  pickedLocale ?? readInitialLocale();
+export const getWindowLocale = (): LocaleCode => {
+  spokenLocale ??= readInitialLocale();
+  return spokenLocale;
+};

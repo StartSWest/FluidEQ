@@ -5,12 +5,14 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { randomUUID } from 'crypto';
+import fs from 'fs';
 import path from 'path';
 import type {
   TStudioChatEffort,
   TStudioChatEntry,
   TStudioChatFailure,
   TStudioChatModel,
+  TStudioChatRestart,
 } from '../../common/studioChat';
 import {
   doorAt,
@@ -18,18 +20,21 @@ import {
   takeKeptSessions,
   takenUpEvents,
   writeKeptSessions,
+  type IKeptSession,
 } from './chatAdopt';
 import {
+  BRIEF_FILE,
   briefKey,
   claudeCodeCommand,
   claudeCodeEvents,
+  type IChatAsked,
   type IChatSession,
 } from './chatLaunch';
 import type { IChatMessage } from './chatMessage';
 import { startedCareful, startKey } from './chatForeign';
 import { answerPermission } from './chatPermission';
 import type { TChatPictures } from './chatPictures';
-import type { IChatAdoption, IChatLauncher } from './chatProcess';
+import type { IChatAdoption, IChatLauncher, IChatProcess } from './chatProcess';
 import type { TChatQueue } from './chatQueue';
 import createChatRetire from './chatRetire';
 import { takeChatQueues, writeChatQueues } from './chatQueueFile';
@@ -40,6 +45,30 @@ import { findClaudeCode, systemEnv } from './claudeCode';
 
 interface IChatSessionsDeps {
   root: string;
+  /**
+   * The chat's own folder for a project, where its brief and its door's
+   * address are written for its Claude Code; under `root` by the project's
+   * id when left out. A sound chat's key holds a record's whole id, longer
+   * than a folder's name may be: its folder goes by the chat's folder name.
+   */
+  ownDirOf?: (projectId: string) => string;
+  /**
+   * A reply was cut off by a restart: its Claude Code ended meanwhile, in
+   * the middle of it. Or it never began, the conversation being gone from
+   * Claude Code. The member's message goes again, once, on the picks its
+   * Claude Code was started with (`studioChat.ts`).
+   */
+  resend?: (
+    projectId: string,
+    folder: string,
+    replyId: string,
+    picks: Pick<IChatMessage, 'brief' | 'model' | 'effort'>,
+    why: 'sent-again' | 'new-conversation',
+    /** What that reply was asked with, where it is known. */
+    asked?: IChatAsked,
+  ) => void;
+  /** Claude Code no longer has a chat's conversation: the next is a new one. */
+  onLost?: (projectId: string) => void;
   /**
    * A reply left running by the app before this one goes on here: its chat
    * is this app's to write again (`studioShare/sharedChats.ts`).
@@ -116,6 +145,9 @@ interface IChatSessionsDeps {
  */
 const createChatSessions = ({
   root,
+  ownDirOf = (projectId) => path.join(root, encodeURIComponent(projectId)),
+  resend,
+  onLost,
   onResumed,
   sessions,
   launcher,
@@ -166,19 +198,46 @@ const createChatSessions = ({
     queue.restore(projectId, entries),
   );
 
+  /**
+   * The chats whose conversation Claude Code no longer had, until a reply
+   * says so. Not always the reply it was found on: the ring that shows what
+   * fills a conversation finds it too, and that is nobody's reply.
+   */
+  const lost = new Set<string>();
+
+  /** The processes let go of that have not ended yet. */
+  const leaving = new Set<IChatProcess>();
+  /** Who waits for a process to have ended. */
+  const onGone = new Map<IChatProcess, () => void>();
+
   /** Already aborted: what a project with no reply running is handed. */
   const nothingRunning = new AbortController();
   nothingRunning.abort();
-
-  /** The chat's own folder for a project, where its files are kept. */
-  const ownOf = (projectId: string) =>
-    path.join(root, encodeURIComponent(projectId));
 
   /** What a project's Claude Code says, into its chat. */
   const follow = (projectId: string, sessionOf: () => IChatSession) =>
     claudeCodeEvents(
       (event) => {
         const session = sessionOf();
+        if (event.type === 'gone') {
+          // Let go of here, or every message after it asked for the same
+          // conversation and none was ever answered. What it was asked goes
+          // again once its Claude Code, which has nothing to do, is gone.
+          const transcript = transcriptOf(projectId);
+          transcript.sessionId = undefined;
+          transcript.context = undefined;
+          save(projectId);
+          lost.add(projectId);
+          onLost?.(projectId);
+          session.conversationGone = session.reply?.id;
+          if (!session.reply && sessions.get(projectId) === session) {
+            // Asked only what fills it. A message written now is for the
+            // next Claude Code, never for the one on its way out.
+            sessions.delete(projectId);
+          }
+          session.process.end();
+          return;
+        }
         if (event.type === 'session') {
           const transcript = transcriptOf(projectId);
           if (transcript.sessionId !== event.sessionId) {
@@ -203,6 +262,7 @@ const createChatSessions = ({
             // A closed chat reads none of the member's settings, so an
             // "Always allow" is this chat's alone and writes no rule there.
             closedOf?.(projectId) === undefined,
+            session.folder,
           ).catch(() => undefined);
           return;
         }
@@ -253,16 +313,43 @@ const createChatSessions = ({
       },
       (failure, errors) => {
         const session = sessionOf();
+        const wasIdle = leaving.delete(session.process);
+        onGone.get(session.process)?.();
+        onGone.delete(session.process);
+        if (wasIdle && sessions.has(projectId)) {
+          // Let go of with nothing under way, and a moment in going: the chat
+          // is another Claude Code's by now, and what is put back here as
+          // unread is what that one holds, which would be sent twice.
+          return;
+        }
         gone?.(projectId);
         if (sessions.get(projectId) === session) {
           sessions.delete(projectId);
         }
-        if (session.reply && !session.stopping) {
+        if (session.reply && !session.stopping && !session.conversationGone) {
           logger?.warn(
             `Claude Code ended in the middle of a Studio reply: ${errors.trim().slice(-400)}`,
           );
         }
+        const unanswered = session.stopping
+          ? undefined
+          : session.conversationGone;
+        if (unanswered !== undefined) {
+          session.stopping = true;
+        }
         turns.ended(projectId, session, failure);
+        if (unanswered !== undefined) {
+          logger?.info(
+            `The Studio chat for ${projectId} had no conversation left in Claude Code: a new one begins.`,
+          );
+          sendAgain(
+            projectId,
+            session,
+            unanswered,
+            'new-conversation',
+            session.asked,
+          );
+        }
         if (retiring.goesOn(session)) {
           retired?.(projectId, session.folder);
         }
@@ -284,7 +371,7 @@ const createChatSessions = ({
     const shipped = own ? undefined : skills?.();
     const command = claudeCodeCommand({
       ...(own ? { closed: own.closed } : {}),
-      own: ownOf(projectId),
+      own: ownDirOf(projectId),
       folder,
       executable,
       brief,
@@ -337,6 +424,41 @@ const createChatSessions = ({
   };
 
   /**
+   * A reply cut off by a restart, or one whose conversation Claude Code no
+   * longer has, sent again on the brief its Claude Code was started with -
+   * the file it read it from, which the window wrote -
+   * and the model and effort it was kept with.
+   */
+  function sendAgain(
+    projectId: string,
+    one: Pick<IKeptSession, 'folder' | 'model' | 'effort'>,
+    replyId: string,
+    why: 'sent-again' | 'new-conversation',
+    asked?: IChatAsked,
+  ) {
+    let brief: string;
+    try {
+      brief = fs.readFileSync(
+        path.join(ownDirOf(projectId), BRIEF_FILE),
+        'utf8',
+      );
+    } catch (error) {
+      logger?.warn(
+        `A Studio reply was not sent again, its brief unread: ${String(error)}`,
+      );
+      return;
+    }
+    resend?.(
+      projectId,
+      one.folder,
+      replyId,
+      { brief, model: one.model, effort: one.effort },
+      why,
+      asked,
+    );
+  }
+
+  /**
    * A chat a FluidEQ before this one left running: its door opened again
    * where its Claude Code reaches it, its queue put back, the reply it was
    * writing opened again under its own id, and what it said meanwhile read
@@ -353,9 +475,20 @@ const createChatSessions = ({
     }
     const { projectId, folder } = one;
     const transcript = transcriptOf(projectId);
+    // A reply that was itself sent again after an earlier restart stays
+    // the one sent again: it is never sent a second time (`resendOf`).
+    let restarted: TStudioChatRestart = 'went-on';
     if (one.reply) {
       // It reads back from disk as stopped, at the last step it reached.
       const { id } = one.reply;
+      const before = transcript.entries.find((entry) => entry.id === id);
+      if (
+        before?.kind === 'claude' &&
+        (before.restarted === 'sent-again' ||
+          before.restarted === 'new-conversation')
+      ) {
+        restarted = before.restarted;
+      }
       transcript.entries = transcript.entries.filter(
         (entry) => entry.id !== id,
       );
@@ -386,32 +519,64 @@ const createChatSessions = ({
         },
       );
     }
-    if (one.reply) {
+    const { reply } = one;
+    if (reply) {
       onResumed?.(projectId, folder);
-      turns.resume(projectId, session, one.reply.id);
-      session.replyFrom = one.reply.from;
+      turns.resume(projectId, session, reply.id, restarted);
+      session.replyFrom = reply.from;
     }
+    const events = follow(projectId, () => session);
+    // One that ended while FluidEQ was away, with the reply still open when
+    // its stream ran out, died in the middle of it: what it said is read
+    // in, the reply ends as failed, and the member's message goes again.
+    // Only then: one that ends later, live, ends as any reply does.
+    const end =
+      (ending: () => void): (() => void) =>
+      () => {
+        const cut = session.reply?.id === reply?.id && !session.stopping;
+        ending();
+        if (reply && cut) {
+          sendAgain(projectId, one, reply.id, 'sent-again');
+        }
+      };
     attach(
       takenUpEvents(
-        follow(projectId, () => session),
+        child.ended && reply
+          ? {
+              ...events,
+              closed: end(events.closed),
+              failed: end(events.failed),
+            }
+          : events,
         process.position,
         one,
       ),
     );
     logger?.info(`The Studio chat for ${projectId} went on across a restart.`);
   };
-  // A line handed to a Claude Code nobody took up will never be read: its
-  // messages wait again.
+  // Once every chat a host still held is taken up, what is left was not.
+  const afterTakeUp = () => {
+    // A chat kept with a reply that nothing took up - its Claude Code gone
+    // with the helper that held it - had that reply cut off: the member's
+    // message goes again. Stop pressed before the restart: it was ending.
+    kept.forEach((one) => {
+      if (one.reply && !one.stopping) {
+        sendAgain(one.projectId, one, one.reply.id, 'sent-again');
+      }
+    });
+    kept.clear();
+    // A line handed to a Claude Code nobody took up will never be read: its
+    // messages wait again.
+    [...queue.all().keys()].forEach((projectId) => {
+      if (!sessions.has(projectId)) {
+        queue.unsend(projectId);
+      }
+    });
+  };
   const takenUp = launcher
     .takeUp(adopt)
     .catch(() => undefined)
-    .then(() =>
-      [...queue.all().keys()].forEach((projectId) => {
-        if (!sessions.has(projectId)) {
-          queue.unsend(projectId);
-        }
-      }),
-    );
+    .then(afterTakeUp);
 
   /** The project's Claude Code on the picks given, as `sessionFor` hands it. */
   const openFor = async (
@@ -469,16 +634,28 @@ const createChatSessions = ({
       // Claude still answers; it cannot look, hear or make pictures.
       logger?.warn(`The Studio chat's tools did not open: ${String(error)}`);
     }
-    return start(
-      projectId,
-      folder,
-      executable,
-      picks.brief,
-      tools,
-      picks.model,
-      picks.effort,
-      careful,
-    );
+    try {
+      return start(
+        projectId,
+        folder,
+        executable,
+        picks.brief,
+        tools,
+        picks.model,
+        picks.effort,
+        careful,
+      );
+    } catch (error) {
+      // Its brief or its door's address could not be written beside the
+      // chat: the member's message would sit there unanswered, and nothing
+      // said why (the sound chat's folder for a YouTube song, named for the
+      // whole key, was longer than Windows lets a folder's name be).
+      logger?.warn(
+        `The Studio chat's Claude Code for ${projectId} was not started: ${String(error)}`,
+      );
+      failNow(projectId, 'crashed');
+      return undefined;
+    }
   };
 
   return {
@@ -518,6 +695,16 @@ const createChatSessions = ({
     },
 
     /**
+     * Whether the project's Claude Code is being opened for a message now:
+     * between that and the message being written to it, it has no reply yet
+     * and is not idle.
+     */
+    isOpening: (projectId: string) => opening.has(projectId),
+
+    /** Whether any chat's Claude Code is being opened now. */
+    anyOpening: () => opening.size > 0,
+
+    /**
      * The member switched Claude accounts: every chat ends now, or at its
      * reply's end when it is answering (`chatRetire.ts`).
      */
@@ -526,10 +713,35 @@ const createChatSessions = ({
     /** The project's Claude Code ended, when one runs. */
     end: (projectId: string) => {
       const session = sessions.get(projectId);
-      if (session) {
-        sessions.delete(projectId);
-        session.process.end();
+      if (!session) {
+        return;
       }
+      sessions.delete(projectId);
+      if (session.reply || !session.process.leave) {
+        session.process.end();
+      } else {
+        leaving.add(session.process);
+        session.process.leave();
+      }
+    },
+
+    /** Whether a reply is to say the conversation is a new one: once. */
+    tookLost: (projectId: string) => lost.delete(projectId),
+
+    /**
+     * A project's Claude Code ended, answered once it has: it stands in the
+     * project's folder, and Windows renames no folder a program stands in.
+     */
+    endAndWait: (projectId: string): Promise<void> => {
+      const session = sessions.get(projectId);
+      if (!session) {
+        return Promise.resolve();
+      }
+      sessions.delete(projectId);
+      return new Promise((resolve) => {
+        onGone.set(session.process, resolve);
+        session.process.end();
+      });
     },
 
     /**
@@ -558,6 +770,8 @@ const createChatSessions = ({
         session.process.end();
       });
       sessions.clear();
+      // And those let go of that have not gone yet: nothing outlives FluidEQ.
+      leaving.forEach((process) => process.end());
       launcher.close();
       // Every process ended above put back what it held unread.
       writeChatQueues(queueFile, queue.all());

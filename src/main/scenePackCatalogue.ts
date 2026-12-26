@@ -121,6 +121,7 @@ export const createScenePackCatalogue = ({
         // only by a paying account, and this is the one door through it that
         // gives away nothing worth paying for.
         const url = new URL('/rest/v1/rpc/scene_catalogue', config.supabaseUrl);
+        url.searchParams.set('p_parts', 'true');
         response = await fetchImpl(url.toString(), {
           headers: {
             apikey: config.supabaseAnonKey,

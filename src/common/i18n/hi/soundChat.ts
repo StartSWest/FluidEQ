@@ -30,6 +30,11 @@ const soundChat = {
   'soundChat.draft.bringBackHint': 'आपकी ध्वनि को चैट से पहले जैसी कर देता है',
   'soundChat.draft.hearBefore': 'पहले',
   'soundChat.draft.hearDraft': 'ड्राफ़्ट',
+  'soundChat.draft.hearAgain': 'सुनें',
+  'soundChat.draft.onNow': 'अभी बज रहा है',
+  'soundChat.draft.unsaved': 'ड्राफ़्ट सहेजा नहीं गया',
+  'soundChat.draft.unsavedNote':
+    'अभी कोई और ध्वनि बज रही है। ड्राफ़्ट फिर से सुनें, या उसे रखें।',
   'soundChat.draft.compare': 'तुलना करें',
   'soundChat.draft.kept': '{name} के नाम से सहेजा गया',
   'soundChat.draft.keptWhere': 'आपके प्रीसेट में',

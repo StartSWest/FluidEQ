@@ -3,6 +3,9 @@
 import en, { type Dictionary, type TranslationKey } from 'common/i18n/en';
 import ko from 'common/i18n/ko';
 import zhHant from 'common/i18n/zh-Hant';
+import { fromApoText } from 'common/dsp/apoEqFormat';
+import { DSP_DEFAULTS } from 'common/dsp/chain';
+import { toDspChainPresetFile } from 'common/dsp/dspChainPresetFile';
 import { GENRE_NOTES } from 'common/dsp/genreNotes';
 
 const catalogs: [string, Dictionary][] = [
@@ -85,12 +88,24 @@ const UNITS: ReadonlySet<string> = new Set([
  */
 const KEPT_NAMES: ReadonlySet<string> = new Set(['EQ', 'AUTO', 'Auto', 'DSP']);
 
+/**
+ * What the two import boxes show as the text to paste: lines of a file, which
+ * the importers read by these exact words. Translated ("필터: … 게인") they
+ * show a line the app itself refuses, so every catalogue keeps them as the
+ * file writes them. Whole values, so English beside one is still caught.
+ */
+const FILE_TEXT: ReadonlySet<string> = new Set([
+  '"format": "fluideq-dsp-chain", ...',
+  'Filter: ON PK Fc 1200 Hz Gain -2.1 dB Q 1.41',
+]);
+
 /** An English source handed back unchanged, as a whole translation. */
 const isCopiedProse = (source: string, translated: string): boolean => {
   if (
     source !== translated ||
     /^(?:[A-G][♯♭]?\s*)+$/.test(source) ||
-    KEY_CHORD.test(source)
+    KEY_CHORD.test(source) ||
+    FILE_TEXT.has(source)
   ) {
     return false;
   }
@@ -133,6 +148,13 @@ it('lets a readout of numbers and unit symbols stand, and still catches words ro
   ).toBe(true);
 });
 
+it('lets a line of a preset file stand, and still catches a sentence round one', () => {
+  const line = 'Filter: ON PK Fc 1200 Hz Gain -2.1 dB Q 1.41';
+  expect(isCopiedProse(line, line)).toBe(false);
+  // The control: the same line inside English prose is copied prose.
+  expect(isCopiedProse(`Paste ${line}`, `Paste ${line}`)).toBe(true);
+});
+
 describe.each(catalogs)('%s catalog contracts', (_code, dictionary) => {
   it('has exactly the canonical keys, including concurrently added features', () => {
     expect(Object.keys(dictionary).sort()).toEqual([...keys].sort());
@@ -172,6 +194,24 @@ describe.each(catalogs)('%s catalog contracts', (_code, dictionary) => {
       isCopiedProse(en[key], dictionary[key]),
     );
     expect(copied).toEqual([]);
+  });
+
+  it('shows import examples the importers can read', () => {
+    const { bands, skipped } = fromApoText(
+      dictionary['dsp.eqImport.placeholder'],
+    );
+    expect(skipped).toBe(0);
+    expect(bands).toHaveLength(1);
+    expect(bands[0]).toMatchObject({
+      type: 'PK',
+      frequency: 1200,
+      gainDb: -2.1,
+      quality: 1.41,
+    });
+    // The chain's example is the opening of a file, not a whole one: what it
+    // shows must be what a saved chain says.
+    const [opening] = dictionary['dsp.chainImport.placeholder'].split(',');
+    expect(toDspChainPresetFile('', DSP_DEFAULTS)).toContain(opening);
   });
 
   it('does not leave English sentences inside partly translated paragraphs', () => {

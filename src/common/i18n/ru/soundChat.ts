@@ -29,6 +29,11 @@ const soundChat = {
   'soundChat.draft.bringBackHint': 'Вернуть звук таким, каким он был до чата',
   'soundChat.draft.hearBefore': 'До',
   'soundChat.draft.hearDraft': 'Черновик',
+  'soundChat.draft.hearAgain': 'Послушать',
+  'soundChat.draft.onNow': 'Играет сейчас',
+  'soundChat.draft.unsaved': 'Черновик не сохранён',
+  'soundChat.draft.unsavedNote':
+    'Сейчас играет другой звук. Послушайте черновик ещё раз или оставьте его.',
   'soundChat.draft.compare': 'Сравнить',
   'soundChat.draft.kept': 'Сохранено как {name}',
   'soundChat.draft.keptWhere': 'В ваших пресетах',

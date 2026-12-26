@@ -25,7 +25,9 @@ import {
   paintWidth,
   paintWidthWords,
 } from './loudnessPanel';
+import { advanceRms } from '../outputRms';
 import {
+  levelOfDb,
   meterLevel,
   readStereoBlock,
   type IStereoReading,
@@ -48,8 +50,9 @@ import {
  *    marked out and a bracket over where the needle has been lately — so a
  *    passage that flickers out of phase leaves a mark rather than a twitch
  *    nobody caught.
- *  - The two LEVEL BARS beside it, each with its letter, its peak hanging,
- *    the decibel scale ticked underneath and the number written out.
+ *  - The two LEVEL BARS beside it, each with its letter, solid as far as it
+ *    is heard and lighter as far as it reaches, its peak hanging, the
+ *    decibel scale ticked underneath and both numbers written out.
  *  - The WIDTH bar under them: how much of the sound is in the difference
  *    between the channels rather than in what they share.
  *
@@ -82,7 +85,8 @@ const WIDTH_LABEL = '↔';
  * This frame's needles and meters, advanced by the reading's time into the
  * state: `correlation`, the bracket in `meterPeaks`, the two levels in
  * `meters` and their peak marks in `crest`, the width in `loudness`. Answers
- * whether anything is still moving.
+ * whether anything is still moving. How loud each channel is heard goes into
+ * `meterRms`, on the bars' own scale.
  */
 export const advanceLoudness = (
   reading: IAnalysisReading,
@@ -108,8 +112,9 @@ export const advanceLoudness = (
     block = {
       leftPeak: amplitude,
       rightPeak: amplitude,
-      leftRms: amplitude,
-      rightRms: amplitude,
+      // A tone's, whose RMS reads as high as its peak (`outputRms.ts`).
+      leftRms: amplitude * Math.SQRT1_2,
+      rightRms: amplitude * Math.SQRT1_2,
       correlation: 1,
       width: 0,
       balance: 0,
@@ -129,8 +134,15 @@ export const advanceLoudness = (
   state.meterPeaks[0] += (state.correlation - state.meterPeaks[0]) * forget;
   state.meterPeaks[1] += (state.correlation - state.meterPeaks[1]) * forget;
 
-  state.meters[0] = meterLevel(block.leftPeak);
-  state.meters[1] = meterLevel(block.rightPeak);
+  [block.leftRms, block.rightRms].forEach((amplitude, side) => {
+    state.meterRms[side] = levelOfDb(
+      advanceRms(state.heard[side], amplitude, deltaMs),
+    );
+  });
+  // Between two hits a block's peak is under what was just heard, and the bar
+  // is never shorter than its own solid part.
+  state.meters[0] = Math.max(meterLevel(block.leftPeak), state.meterRms[0]);
+  state.meters[1] = Math.max(meterLevel(block.rightPeak), state.meterRms[1]);
   const loudest = advanceHold(
     state.crest,
     state.meterPeakMs,
@@ -172,8 +184,12 @@ export const paintLoudnessWords = (
   reflected(frame, () => {
     paintDialWords(frame, panel);
     paintCorrelationWords(frame, panel);
-    paintBarWords(frame, panel, 0, channelLabels[0], state.crest[0]);
-    paintBarWords(frame, panel, 1, channelLabels[1], state.crest[1]);
+    channelLabels.forEach((label, row) =>
+      paintBarWords(frame, panel, row, label, {
+        mark: state.crest[row],
+        rms: state.meterRms[row],
+      }),
+    );
     paintWidthWords(frame, panel, WIDTH_LABEL, state.loudness);
   });
 };
@@ -197,8 +213,15 @@ const drawLoudnessView = (
       state.meterPeaks[0],
       state.meterPeaks[1],
     );
-    paintBar(frame, panel, 0, state.meters[0], state.crest[0], frame.colours);
-    paintBar(frame, panel, 1, state.meters[1], state.crest[1], frame.mate);
+    [frame.colours, frame.mate].forEach((stops, row) => {
+      const { meters, meterRms, crest } = state;
+      const reading = {
+        level: meters[row],
+        rms: meterRms[row],
+        mark: crest[row],
+      };
+      paintBar(frame, panel, row, reading, stops);
+    });
     paintWidth(frame, panel, state.loudness);
   });
   return moving;

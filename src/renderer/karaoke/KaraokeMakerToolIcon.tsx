@@ -28,6 +28,9 @@ const PATHS = {
   vocal:
     'M9 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3zM4 11a5 5 0 0 0 9 3M9 16v4M6.5 20h5M17 6h4M17 10h4M17 14h4',
   edit: 'M5 17.5V20h2.5L18 9.5 14.5 6 4 16.5zM13 7.5l3.5 3.5',
+  // A character and a Latin A: another language for the words.
+  translate:
+    'M3 5.5h8M7 3.5v2m2.5 0c-.6 3.4-2.6 6.2-6 8m1.7-4.9c1.1 2 2.8 3.6 4.8 4.6M12 20.5l4-10 4 10m-6.6-3.5h5.2',
   export: 'M12 4v11m0-11L8 8m4-4 4 4M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4',
   preview:
     'M3 12s3.4-6 9-6 9 6 9 6-3.4 6-9 6-9-6-9-6zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',

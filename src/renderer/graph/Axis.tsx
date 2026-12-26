@@ -23,6 +23,7 @@ import * as d3 from 'd3';
 import 'd3-transition';
 import { useEffect, useRef } from 'react';
 import scaleRangeKey from './scaleRange';
+import stopGlides from './stopGlides';
 import { GrayScaleEnum } from '../styles/color';
 import { GRAPH_ANIMATE_DURATION } from './ChartController';
 
@@ -64,7 +65,7 @@ const Axis = ({
   useEffect(
     () => () => {
       if (ref.current) {
-        d3.select(ref.current).interrupt();
+        stopGlides(d3.select(ref.current));
       }
     },
     [],
@@ -83,7 +84,7 @@ const Axis = ({
     if (ref.current) {
       const axisGroup = d3.select(ref.current);
       if (disableAnimation || isResize) {
-        axisGroup.interrupt().call(axis);
+        stopGlides(axisGroup).call(axis);
       } else {
         axisGroup
           .transition()

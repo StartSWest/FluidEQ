@@ -128,6 +128,7 @@ const dsp = {
     'オンで遅延を加えないフィルターは 0 ms と表示されます。オフのフィルターはチェーンから外れ、表示されません。',
   'dsp.latency.stage.guard': 'EQ のピーク保護',
   'dsp.latency.stage.curves': '補正カーブ',
+  'dsp.latency.stage.linear': '直線位相',
   'dsp.scope.useFluid': 'FluidEQ エンジンを使う',
   'dsp.unavailable': '音声処理を開始できませんでした。再生には影響しません。',
   'dsp.engineDown':
@@ -159,7 +160,8 @@ const dsp = {
   'dsp.normalizer.truePeak': 'トゥルーピーク',
   'dsp.normalizer.loudness': 'ラウドネス',
   'dsp.normalizer.ceiling': 'ピーク上限',
-  'dsp.normalizer.target': 'ラウドネス目標',
+  // \u200b: where a name of two words written as one may break under its dial.
+  'dsp.normalizer.target': 'ラウドネス\u200b目標',
   'dsp.normalizer.analysis': 'ソース解析',
   'dsp.normalizer.analyzing': '曲全体を解析中 · {progress}%',
   'dsp.normalizer.unavailable':
@@ -410,7 +412,6 @@ const dsp = {
   'dsp.eq.band': 'バンド',
   'dsp.eq.bands': 'バンド',
   'dsp.eq.shape': 'バンドの種類',
-  'dsp.eq.bandOff': 'オフ',
   'dsp.eq.addLeft': 'このバンドの下に追加',
   'dsp.eq.addRight': 'このバンドの上に追加',
   'dsp.eq.type.peak': 'ピーク',
@@ -593,7 +594,7 @@ const dsp = {
   'dsp.master.loudnessMaximize': 'LUFS 最大化',
   'dsp.master.loudnessMaximizeHint':
     '曲全体の測定値から {gain} dB の補正を適用し、最終トゥルーピークを上限以下に保ちます。ゲインは一定で、ピークのみを制御します。',
-  'dsp.master.loudnessTarget': 'ラウドネス目標',
+  'dsp.master.loudnessTarget': 'ラウドネス\u200b目標',
   'dsp.master.graph.momentary': 'モメンタリー',
   'dsp.master.graph.shortTerm': 'ショートターム',
   'dsp.master.graph.target': 'ターゲット',
@@ -605,7 +606,7 @@ const dsp = {
   'dsp.master.graph.peakSafe': 'トゥルーピークは上限内',
   'dsp.master.graph.peakMeasured': 'トゥルーピーク {peak} dBTP',
   'dsp.master.graph.loudnessActive': 'LUFS 最大化 · {target} LUFS へ {gain} dB',
-  'dsp.master.peakLimiting': 'ピークリミッティング',
+  'dsp.master.peakLimiting': 'ピーク\u200bリミッティング',
   'dsp.master.matchedBypass': 'ゲインマッチ',
   'dsp.master.matchedBypassHint':
     '{gain} dB のメイクアップを出力から差し引くので、マスターのオンオフで音量ではなく音そのものを比較できます。リミッティングはどちらでも同じで、変わるのはレベルだけです。',

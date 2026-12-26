@@ -11,6 +11,8 @@ import OpraLibraryStatus from './components/OpraLibraryStatus';
 import OpraPicker from './OpraPicker';
 import MyCurvesPanel from './eq/MyCurvesPanel';
 import { useMyCurves } from './eq/myCurvesStore';
+import { DeviceHand } from './device/deviceStage';
+import DeviceSaid from './dsp/headset/DeviceSaid';
 import {
   OPEN_HEADPHONE_CORRECTIONS_EVENT,
   libraryAskedFor,
@@ -31,17 +33,19 @@ const LibraryTab = ({
   onPick: (id: TLibrary) => void;
   children: ReactNode;
 }) => (
-  <button
-    type="button"
-    role="tab"
-    id={`autoeq-tab-${id}`}
-    aria-selected={library === id}
-    aria-controls="autoeq-library"
-    className="autoeq-panel__tab"
-    onClick={() => onPick(id)}
-  >
-    {children}
-  </button>
+  <DeviceHand id={`library=${id}`}>
+    <button
+      type="button"
+      role="tab"
+      id={`autoeq-tab-${id}`}
+      aria-selected={library === id}
+      aria-controls="autoeq-library"
+      className="autoeq-panel__tab"
+      onClick={() => onPick(id)}
+    >
+      {children}
+    </button>
+  </DeviceHand>
 );
 
 /**
@@ -89,6 +93,10 @@ const EqPresetsPanel = () => {
         <OpraLibraryStatus />
       </div>
 
+      <DeviceSaid
+        id="library"
+        control={{ value: library, text: { count: myCurves.length } }}
+      />
       <div className="autoeq-panel__libraries" role="tablist">
         <LibraryTab id="mine" library={library} onPick={setLibrary}>
           {t('myCurves.tab.mine')}

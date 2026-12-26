@@ -68,6 +68,8 @@ const studio = {
   'studio.project.groupOfficial': 'Scene di FluidEQ da guardare dentro',
   'studio.project.groupMember': 'Scene dei membri da guardare dentro',
   'studio.project.groupPinned': 'Fissati',
+  'studio.project.wallpapers':
+    'Quei progetti sono di FluidWallpapers. Aprili nel suo Studio.',
   'studio.project.groupRecent': 'Recenti',
   'studio.pin.add': 'Fissa in alto',
   'studio.pin.remove': 'Sblocca',
@@ -113,6 +115,8 @@ const studio = {
     'Accanto c’è già una cartella chiamata {name}. Scegli un altro nome.',
   'studio.rename.failed':
     'Non è stato possibile rinominare la cartella. Chiudi ciò che usa i suoi file e riprova.',
+  'studio.rename.working':
+    'Il suo assistente sta ancora lavorando in questa cartella. Lascialo finire o premi Interrompi, poi rinominala.',
 
   'studio.new.title': 'Nuovo progetto',
   'studio.new.lead':
@@ -335,6 +339,9 @@ const studio = {
   'studio.publish.gridChatWorking': 'La chat sta lavorando…',
   'studio.publish.gridRequest':
     'La pubblicazione è ferma: questa scena grafico è fuori dalla griglia dell’EQ o dalla sua scala in dB. {problem} ({where}) Esegui check_grid, correggi ciò che segnala, ed esegui di nuovo check_grid finché non passa.',
+  'studio.publish.noReceipt':
+    'Il server non ha confermato di aver ricevuto la scena, quindi non risulta inviata. Riprova tra un momento.',
+  'studio.publish.failedSaid': '{sentence} Il server ha risposto: {said}',
   'studio.publish.failed':
     'Non è stato possibile pubblicare la scena. Riprova.',
   'studio.publish.officialCopy':
@@ -548,9 +555,15 @@ const studio = {
     'La versione {version} non è stata approvata. La galleria ha ancora la versione {live}.',
   'studio.line.firstRejected':
     'La versione {version} non è stata approvata, quindi non è nella galleria.',
+  'studio.line.sending': 'Invio della versione {version} in revisione…',
+  'studio.line.failed':
+    'La versione {version} non è arrivata nella galleria. {reason}',
+  'studio.line.serverSaid': 'Il server ha risposto: {said}',
+  'studio.line.tryAgain': 'Riprova',
   'studio.line.unknown': 'Al momento non è possibile controllare la galleria.',
   'studio.line.inspect': 'Versione {version} di questa scena.',
   'studio.line.seeWhy': 'Vedi perché',
+  'studio.line.seeSuggestion': 'Vedi il suggerimento',
   'studio.line.inLooks': 'Nei miei aspetti',
   'studio.line.looksOlder': 'I miei aspetti hanno una copia precedente',
 

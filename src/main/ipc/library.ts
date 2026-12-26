@@ -38,13 +38,16 @@ import {
 import { createLibraryQueries } from '../library/libraryQuery';
 import { buildRoot, queueLibraryFiles } from '../library/libraryQueueFiles';
 import parseLibraryRequest from '../library/libraryRequestGuard';
+import { trackIdForPath } from '../library/libraryScanDiscovery';
 import { createLibraryScanRunner } from '../library/libraryScanRunner';
 import { openLibraryStore } from '../library/libraryStoreOpen';
 import { readTrackFacts } from '../library/libraryTrackFacts';
 import { isLocalRendererPath } from '../rendererPaths';
 import { registerLibraryLyricsIpc } from './libraryLyricsIpc';
+import registerLibrarySongWaveIpc from './librarySongWaveIpc';
+import registerLibraryTrackLevelIpc from './libraryTrackLevelIpc';
 import { registerLibrarySubtitlesIpc } from './librarySubtitlesIpc';
-import { releaseDspHostFile } from './dspHost';
+import { releaseDspHostFile, tellDspHostOfSongs } from './dspHost';
 import { registerLibraryTagsIpc } from './libraryTagsIpc';
 import { moveLibraryPlaylistTracks } from './libraryPlaylists';
 import onWindowMessage from './windowMessages';
@@ -460,6 +463,38 @@ export const registerLibraryIpc = (deps: ILibraryIpcDeps): ILibraryIpc => {
 
   // A video's subtitles, and subtitles the viewer keeps with it, by id.
   registerLibrarySubtitlesIpc({ getMainWindow, trackPath: store.trackPath });
+  registerLibrarySongWaveIpc(store);
+  registerLibraryTrackLevelIpc(store);
+  tellDspHostOfSongs(
+    (file) => store.track(trackIdForPath(file))?.normalization?.foldTrimDb,
+  );
+
+  // A song whose file did not open: whether the folder it is in is still
+  // there. Gone, a drive unplugged most often, it is marked as it would be by
+  // the next scan, and the list stays where it was (`useUnplayableSkip`).
+  ipcMain.handle(
+    'library-track-folder-gone',
+    async (_event, rawTrackId: unknown) => {
+      const rootId =
+        typeof rawTrackId === 'string' && rawTrackId.length <= 512
+          ? store.track(rawTrackId)?.rootId
+          : undefined;
+      const root = rootId === undefined ? undefined : store.root(rootId);
+      if (!root) {
+        return false;
+      }
+      try {
+        if ((await fs.promises.stat(root.path)).isDirectory()) {
+          return false;
+        }
+      } catch {
+        // Not there, which is the answer.
+      }
+      store.setRoot(root.id, { isOffline: true });
+      announce();
+      return true;
+    },
+  );
 
   // A play the window heard (`usePlayCounter`), by id only: an id the
   // library does not know changes nothing and tells nobody.

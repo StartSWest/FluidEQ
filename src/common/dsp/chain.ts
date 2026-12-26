@@ -16,10 +16,12 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
+import { isRoomRecordingKey } from './roomRecording';
 import clampDeEsserSettings from './deEsserClamp';
 import clampFootstepsSettings from './footstepsClamp';
 import { clampDynamicsSettings } from './dynamicsStage';
 import { clampKnobEqSettings } from './knobEqStage';
+import { clampDialogueSettings } from './dialogueStage';
 import { clampCrossfadeShape } from './crossfadeShape';
 
 import { isTrebleDesign } from '../filterDesign';
@@ -680,6 +682,7 @@ export const clampDspSettings = (value: unknown): IDspSettings => {
     footsteps: clampFootstepsSettings(value.footsteps),
     dynamics: clampDynamicsSettings(value.dynamics),
     knobEq: clampKnobEqSettings(value.knobEq),
+    dialogue: clampDialogueSettings(value.dialogue),
     bassPunch: {
       enabled: clampBoolean(bassPunch.enabled, DSP_DEFAULTS.bassPunch.enabled),
       isolate: clampBoolean(bassPunch.isolate, DSP_DEFAULTS.bassPunch.isolate),
@@ -818,7 +821,11 @@ export const clampDspSettings = (value: unknown): IDspSettings => {
     room: {
       enabled: clampBoolean(room.enabled, DSP_DEFAULTS.room.enabled),
       presetId: roomPreset ?? DSP_DEFAULTS.room.presetId,
-      rendererVersion: room.rendererVersion === 2 ? 2 : 1,
+      recording: isRoomRecordingKey(room.recording) ? room.recording : 0,
+      rendererVersion:
+        room.rendererVersion === 2 || isRoomRecordingKey(room.recording)
+          ? 2
+          : 1,
       earlyReflectionDb: clampNumber(
         room.earlyReflectionDb,
         RANGES.roomEarlyReflectionDb,

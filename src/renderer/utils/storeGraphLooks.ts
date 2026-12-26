@@ -36,7 +36,9 @@ import { getWindowLocale } from './windowLocale';
  * is a file they may share, and a pack is the Store's.
  *
  * A pack whose form this app does not draw is left out: it is a look for a
- * newer FluidEQ, and main keeps its file (`lookStore.ts`).
+ * newer FluidEQ, and main keeps its file (`lookStore.ts`). So is one with a
+ * drawing of its own, whose form is only what an older FluidEQ draws
+ * (`drawnStyles.ts` has it).
  */
 
 export const STORE_LOOK_PREFIX = 'store-look:';
@@ -51,7 +53,11 @@ export const storeGraphLookOf = (
   locale: string,
 ): ICustomLook | undefined => {
   const recipe = pack.graph;
-  if (!recipe || !GRAPH_STYLES.some((style) => style === recipe.style)) {
+  if (
+    !recipe ||
+    recipe.drawing ||
+    !GRAPH_STYLES.some((style) => style === recipe.style)
+  ) {
     return undefined;
   }
   const picture =

@@ -171,6 +171,14 @@ class Watcher {
           std::atomic<SplitTap*>* split = nullptr, bool default_mode = true);
   ~Watcher();
 
+  /**
+   * Where the audio thread leaves each channel's level, once the first graph
+   * is loaded; null for a stream of two. Goes with the watcher.
+   */
+  ChannelMeter* channel_meter() const noexcept {
+    return analysis_ ? analysis_->channel_meter() : nullptr;
+  }
+
   Watcher(const Watcher&) = delete;
   Watcher& operator=(const Watcher&) = delete;
 
@@ -426,6 +434,8 @@ class Watcher {
   // Counts every change of `room_head_`, which is re-parsed in place, so its
   // address cannot say whether it is the head a rack was built through.
   uint64_t room_head_generation_ = 0;
+  /** The key of the recording `room_head_` carries, or 0 for none. */
+  uint32_t room_recording_key_ = 0;
   // The graph published last, whose rack the next may keep running
   // (`Graph`'s `rack_from`), and the head generation it was built through.
   // Owned in `owned_`, which never frees the newest graph.

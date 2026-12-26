@@ -1,0 +1,112 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.
+*/
+
+@use 'plainScope' as *;
+
+// THE EXCITER'S FIVE IN HALF A WINDOW: the dials of a band in one line where
+// their names have the room, in the step of `_plainShort.scss` (the page
+// with the response graph open under it). Three over two, as a band under
+// 330px has them in the other languages (`_plainGroups.scss`), is one line of
+// dials more than that half has.
+$page: '#{$plain} .dsp-studio .dsp-stage';
+
+// The Exciter's five dials of a band in one line, each as wide as its own
+// name. The first is never narrower than 50px: "7700 Hz" under it is 64px
+// wide, and under a dial of 44 it stood 2px past the band's edge. In a band
+// with no room for its Amount at the full size all five are the smaller dial,
+// as on a card half a screen wide (`_plainGroups.scss`).
+@mixin five-in-a-line($gap: 3px, $first: 50px, $all-small: false) {
+  > .dsp-card#dsp-exciter
+    .dsp-exciter-band-row
+    > .dsp-band
+    > .dsp-band-dials.dsp-band-dials.dsp-band-dials {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    column-gap: $gap;
+
+    > .labelled-knob.labelled-knob.labelled-knob.labelled-knob.labelled-knob {
+      @if $all-small {
+        --plain-knob: var(--plain-knob-small);
+      }
+
+      width: auto;
+      min-width: 0;
+      max-width: none;
+      flex: 0 0 auto;
+
+      &:first-child {
+        min-width: $first;
+      }
+    }
+  }
+}
+
+@container stage-pane (max-height: 620px) {
+  // Its five in one line in the other languages too, from the width their
+  // names ask for with 3px between them: 264px in Portuguese ("Freq. Alcance
+  // Intensidade Quantidade Textura"), the longest of ten, and 285px in Russian
+  // ("Частота Охват Интенсивность Количество Текстура"). Under 330px of band
+  // they are three over two (`_plainGroups.scss`), which made the page 88px
+  // taller: what it ran past the foot of a 1366 by 768 window by. In a
+  // narrower band they stay three over two and the page scrolls (a band of a
+  // 1024px window has 231px; in Russian one of a 1366px window, 275): left to
+  // wrap by themselves they stood four over one, and in one line their names
+  // stood on each other.
+  @container exciter-band (min-width: 266px) and (max-width: 330px) {
+    #{$page}:not(:lang(en)):not(:lang(ru)) {
+      @include five-in-a-line;
+    }
+  }
+
+  @container exciter-band (min-width: 287px) and (max-width: 330px) {
+    #{$page}:lang(ru) {
+      @include five-in-a-line;
+    }
+  }
+
+  // A band of 240 to 266px (a 1280 by 800 window's has 247) holds the five
+  // only as the smaller dial, 2px apart: 240px is what the longest names of
+  // ten languages then ask for (Italian, "Freq. Estensione Intensità Quantità
+  // Trama"). Three over two there made the page 55px too tall in every
+  // language, English too, whose own line asks for 248px of band. Portuguese
+  // and Russian names are wider than such a band and stay three over two.
+  @container exciter-band (min-width: 240px) and (max-width: 265.9px) {
+    #{$page}:not(:lang(pt)):not(:lang(ru)) {
+      @include five-in-a-line(2px, 48px, true);
+    }
+  }
+
+  // In a band of 230 to 240px (a 1024 by 768 window's has 231) English already
+  // stands its five in one line, all the smaller dial. So do the six
+  // languages whose names are no wider than a dial, which stood three over
+  // two there with the page 76px past the foot. The first is not widened: the
+  // band has no room for it, and "7700 Hz" stands 2px past its edge, as it
+  // does in English.
+  @container exciter-band (min-width: 230px) and (max-width: 239.9px) {
+    #{$page}:is(
+      :lang(de),
+      :lang(fr),
+      :lang(hi),
+      :lang(ja),
+      :lang(ko),
+      :lang(zh)
+    ) {
+      @include five-in-a-line(2px, 0, true);
+    }
+  }
+}

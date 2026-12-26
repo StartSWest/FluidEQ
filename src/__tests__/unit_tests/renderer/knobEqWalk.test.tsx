@@ -151,12 +151,10 @@ describe('What’s New’s walk of the knob EQ', () => {
     });
   });
 
-  it('shows no menu and no picker: the rack’s frames and materials are not in the app', () => {
+  it('shows no menu: the rack’s frames and materials are not in the app', () => {
     KNOB_EQ_SHOTS.forEach((_shot, at) => {
       const { container, unmount } = render(walkAt(at));
-      expect(
-        container.querySelector('.actions-menu__panel, .controls-picker'),
-      ).toBeNull();
+      expect(container.querySelector('.actions-menu__panel')).toBeNull();
       unmount();
     });
   });

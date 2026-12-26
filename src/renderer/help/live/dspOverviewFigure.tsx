@@ -2,6 +2,7 @@
 
 import { DSP_DEFAULTS } from 'common/dsp/chain';
 import { DSP_PRESETS } from 'common/dsp/presets';
+import type { IEngineLatency } from 'common/engineHealth';
 import type { TranslationKey } from 'common/i18n';
 import type { ReactNode } from 'react';
 import TitleRate from '../../components/TitleRate';
@@ -11,6 +12,7 @@ import DspRackSwitches from '../../dsp/DspRackSwitches';
 import DspSideTabs from '../../dsp/DspSideTabs';
 import useBarWords from '../../dsp/useBarWords';
 import { InfoMark } from '../../dsp/GenreNotesParts';
+import { DSP_RAIL_INITIAL_WIDTH } from '../../dsp/openSection';
 import type { TDspSection } from '../../dsp/sections';
 import VoicingIcon from '../../icons/VoicingIcon';
 import type { ILibraryRailWidth } from '../../library/LibraryRailSplitter';
@@ -41,6 +43,7 @@ const ENABLED: Record<TDspSection, boolean> = {
   normalizer: true,
   denoise: false,
   deEsser: true,
+  dialogue: false,
   exciter: true,
   bassForge: false,
   // Pop plays its tone as a curve in the main EQ.
@@ -58,9 +61,30 @@ const ENABLED: Record<TDspSection, boolean> = {
   crossfade: false,
 };
 
-/** The rail at the width a new install opens it at (`RAIL_DEFAULT_WIDTH`). */
+/**
+ * What the engine would list for them, made up: every filter that can be on in
+ * the drawing answers, and the two that look ahead say so.
+ */
+const LATENCY: IEngineLatency = {
+  rate: 48000,
+  frames: 384,
+  parts: [
+    { stage: 'leveler', frames: 0 },
+    { stage: 'curve', frames: 0 },
+    { stage: 'deEsser', frames: 128 },
+    { stage: 'exciter', frames: 0 },
+    { stage: 'linearEq', frames: 0 },
+    { stage: 'bassPunch', frames: 0 },
+    { stage: 'dimension', frames: 0 },
+    { stage: 'dynamics', frames: 0 },
+    { stage: 'maximizer', frames: 256 },
+    { stage: 'master', frames: 0 },
+  ],
+};
+
+/** The rail at the width a new install opens it at. */
 const RAIL: ILibraryRailWidth = {
-  width: 236,
+  width: DSP_RAIL_INITIAL_WIDTH,
   isResizing: false,
   storageKey: 'help-dsp-rail',
   setWidth: nothing,
@@ -191,7 +215,7 @@ export const DspPageDrawing = ({
   return (
     // Tall enough for the rail's last row: the page is the window's height in
     // the app, and here as tall as the stage beside the rail asks.
-    <div className="dsp-studio" style={{ minHeight: 750 }}>
+    <div className="dsp-studio" style={{ minHeight: 850 }}>
       <header
         className={`dsp-header dsp-studio__bar${bar.showWords ? ' has-words' : ''}`}
       >
@@ -228,6 +252,8 @@ export const DspPageDrawing = ({
           filtersDisabled={false}
           eqLayersDisabled={false}
           playbackDisabled={false}
+          latency={LATENCY}
+          linear={{ curve: false, headset: false }}
         />
       </StudioRailUnderBar>
       <div className="dsp-panel dsp-studio__main">

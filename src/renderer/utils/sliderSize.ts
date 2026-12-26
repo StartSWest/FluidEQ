@@ -13,8 +13,8 @@ import { readStored, writeStored } from './graphStorage';
  * the app's own, the app's own, and two steps larger. Only the handle
  * changes; its travel, the scale beside it and the band it stands in stay as
  * they are (`SliderCaps.scss`). A look, kept in the window's own storage and
- * chosen in the titlebar menu's Controls beside the handle itself
- * (`ControlsPicker`, `sliderHandle.ts`).
+ * chosen in the window's menu, under the handle worn (`SliderMenuChoices`,
+ * `sliderHandle.ts`).
  */
 export type TSliderSize = 's' | 'm' | 'l' | 'xl';
 

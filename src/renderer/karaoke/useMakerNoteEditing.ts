@@ -13,6 +13,7 @@ import {
 } from '../../common/karaoke/makerProject';
 import { splitKaraokeWordSyllables } from '../../common/karaoke/syllables';
 import { useTranslation } from '../utils/I18nContext';
+import shortcutLetter from '../utils/shortcutLetter';
 import useKaraokeMakerProject from './useKaraokeMakerProject';
 import { useKaraokeMakerSelection } from './useKaraokeMakerSelection';
 import {
@@ -369,7 +370,7 @@ export const useMakerNoteEditing = ({
       ) {
         return;
       }
-      const key = event.key.toLowerCase();
+      const key = shortcutLetter(event);
       if (key === 'c' && selection?.kind === 'note') {
         event.preventDefault();
         event.stopImmediatePropagation();

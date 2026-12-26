@@ -6,110 +6,10 @@ This program is free software: you can redistribute it and/or modify
 it under the terms of the GNU General Public License version 3 or later.
 */
 
-import type { ComponentType } from 'react';
 import type { TranslationKey } from '../../../common/i18n';
 import { featureTourKey, type TTourPart } from '../../../common/featureTour';
 import { runsOnLinux } from '../../utils/platform';
-import ShareAudioSlide from './ShareAudioSlide';
-import SupportSlide from './SupportSlide';
-import {
-  CustomLooksSlide,
-  DspSlide,
-  KaraokeMakerSlide,
-  KaraokeSlide,
-  LibrarySlide,
-  OnlineMediaSlide,
-  SecondOutputSlide,
-} from './evergreen';
-import {
-  DynamicLightingSlide,
-  FluidEngineSlide,
-  PlusSlide,
-  RoomSlide,
-  VisualizersSlide,
-} from './release17';
-import {
-  GraphViewsSlide,
-  GuideSearchSlide,
-  LookSlide,
-  PresetsSlide,
-  StudioSlide,
-  ToneSlide,
-} from './release18';
-import {
-  EngineSoundSlide,
-  SparksSlide,
-  VisualizerEngineSlide,
-} from './release20';
-import {
-  BandsSlide,
-  CompactPlayerSlide,
-  DeEsserSlide,
-  EarsSlide,
-  MyCurvesSlide,
-  OutputsSlide,
-  SongsSlide,
-  StudioChatSlide,
-} from './release21';
-import KaraokeBackgroundSlide, { LanguagesSlide, TraySlide } from './release22';
-import GamingLabSlide from './release23';
-import {
-  AnimationsSlide,
-  PicturesSlide,
-  SceneControlsSlide,
-  StageSlide,
-  StudioAiSlide,
-} from './release24';
-import SignedSlide from './release25Sound';
-import SongLevelSlide from './release24Sound';
-import {
-  CodeSlide,
-  FullscreenSlide,
-  MakersSlide,
-  WatchSlide,
-} from './release25';
-import WalkthroughSlide, { WALKTHROUGH_FILM } from './WalkthroughSlide';
-import {
-  AutoEqSlide,
-  DynamicsSlide,
-  EqSlide,
-  KaraokeSlide26,
-  LibrarySlide26,
-  MicSlide,
-  WindowSlide,
-} from './release26';
-import {
-  ColoursSlide,
-  LooksSlide,
-  PlusSlide26,
-  PublishSlide,
-} from './release26Visuals';
-import {
-  EveryPageSlide,
-  FeaturesSlide,
-  RecordSlide,
-  SmartEqSlide,
-  GamingShareSlide,
-  KnobEqSlide,
-  LibraryMenusSlide,
-  MicAroundSlide,
-  MoreSoundSlide,
-  AutoNormalizeSlide,
-  OutputSlide,
-  SaturationSlide,
-  TuneSlide,
-} from './release27';
-import {
-  EditLookSlide,
-  FavouritesSlide,
-  GridSlide,
-  StoreSlide,
-  ThemesSlide,
-  IdeasSlide,
-  MoreScenesSlide,
-  StudioSlide27,
-} from './release27Visuals';
-import GetPlusSlide from './GetPlusSlide';
+import WALKTHROUGH_FILM from './walkthroughFilm';
 import { GET_PLUS_SLIDE, PLUS_TAB_SLIDE } from './getPlusOffer';
 
 /**
@@ -140,6 +40,12 @@ export interface ISlideActions {
   showSlide: (id: string) => void;
 }
 
+/**
+ * What a slide is, without what it draws: its drawing is found by its id
+ * (`slideBodies.ts`), which only the tour itself loads. The Visualizers tab
+ * reads this list for the names of its news, and the shell to hand the tour
+ * its slides; neither may bring the slides' figures with it.
+ */
 export interface ITourSlide {
   id: string;
   /** The rail entry: what the feature is called, and one line under it. */
@@ -158,7 +64,6 @@ export interface ITourSlide {
    * "nothing to do with the visualizer, never").
    */
   part?: TTourPart;
-  Body: ComponentType<{ actions: ISlideActions }>;
 }
 
 type TSlideEntry = Omit<ITourSlide, 'release'>;
@@ -167,21 +72,18 @@ const SECOND_OUTPUT: TSlideEntry = {
   id: 'second-output',
   titleKey: 'tour.output.title',
   subtitleKey: 'tour.output.subtitle',
-  Body: SecondOutputSlide,
 };
 
 const SHARE_AUDIO: TSlideEntry = {
   id: 'share-audio',
   titleKey: 'tour.share.title',
   subtitleKey: 'tour.share.subtitle',
-  Body: ShareAudioSlide,
 };
 
 const ROOM: TSlideEntry = {
   id: 'room',
   titleKey: 'tour.room.title',
   subtitleKey: 'tour.room.subtitle',
-  Body: RoomSlide,
 };
 
 /**
@@ -192,7 +94,6 @@ const COMPACT_PLAYER: TSlideEntry = {
   id: 'compact-player',
   titleKey: 'tour.player.title',
   subtitleKey: 'tour.player.subtitle',
-  Body: CompactPlayerSlide,
 };
 
 /**
@@ -205,7 +106,6 @@ const GAMING_LAB: TSlideEntry = {
   id: 'game-presets',
   titleKey: 'tour.games.title',
   subtitleKey: 'tour.games.subtitle',
-  Body: GamingLabSlide,
 };
 
 /**
@@ -217,26 +117,22 @@ const RELEASE_17: TSlideEntry[] = [
     id: 'fluideq-engine',
     titleKey: 'tour.engine.title',
     subtitleKey: 'tour.engine.subtitle',
-    Body: FluidEngineSlide,
   },
   ROOM,
   {
     id: 'fluideq-plus',
     titleKey: 'tour.plus.title',
     subtitleKey: 'tour.plus.subtitle',
-    Body: PlusSlide,
   },
   {
     id: 'visualizers',
     titleKey: 'tour.visualizers.title',
     subtitleKey: 'tour.visualizers.subtitle',
-    Body: VisualizersSlide,
   },
   {
     id: 'dynamic-lighting',
     titleKey: 'tour.lighting.title',
     subtitleKey: 'tour.lighting.subtitle',
-    Body: DynamicLightingSlide,
   },
 ];
 
@@ -257,31 +153,26 @@ const RELEASE_20: TSlideEntry[] = [
     id: 'new-look',
     titleKey: 'tour.look.title',
     subtitleKey: 'tour.look.subtitle',
-    Body: LookSlide,
   },
   {
     id: 'visualizer-engine',
     titleKey: 'tour.gpu.title',
     subtitleKey: 'tour.gpu.subtitle',
-    Body: VisualizerEngineSlide,
   },
   {
     id: 'pointer-sparks',
     titleKey: 'tour.sparks.title',
     subtitleKey: 'tour.sparks.subtitle',
-    Body: SparksSlide,
   },
   {
     id: 'presets',
     titleKey: 'tour.presets.title',
     subtitleKey: 'tour.presets.subtitle',
-    Body: PresetsSlide,
   },
   {
     id: 'engine-sound',
     titleKey: 'tour.sound.title',
     subtitleKey: 'tour.sound.subtitle',
-    Body: EngineSoundSlide,
   },
   ROOM,
   GAMING_LAB,
@@ -290,26 +181,22 @@ const RELEASE_20: TSlideEntry[] = [
     id: 'graph-views',
     titleKey: 'tour.graph.title',
     subtitleKey: 'tour.graph.subtitle',
-    Body: GraphViewsSlide,
   },
   {
     id: 'tone',
     titleKey: 'tour.tone.title',
     subtitleKey: 'tour.tone.subtitle',
-    Body: ToneSlide,
   },
   {
     id: 'studio',
     part: 'visuals',
     titleKey: 'tour.studio.title',
     subtitleKey: 'tour.studio.subtitle',
-    Body: StudioSlide,
   },
   {
     id: 'guide-search',
     titleKey: 'tour.help.title',
     subtitleKey: 'tour.help.subtitle',
-    Body: GuideSearchSlide,
   },
 ];
 
@@ -326,13 +213,11 @@ const RELEASE_21: TSlideEntry[] = [
     id: 'every-output',
     titleKey: 'tour.outputs.title',
     subtitleKey: 'tour.outputs.subtitle',
-    Body: OutputsSlide,
   },
   {
     id: 'each-ear',
     titleKey: 'tour.ears.title',
     subtitleKey: 'tour.ears.subtitle',
-    Body: EarsSlide,
   },
   SHARE_AUDIO,
   COMPACT_PLAYER,
@@ -340,32 +225,27 @@ const RELEASE_21: TSlideEntry[] = [
     id: 'band-labels',
     titleKey: 'tour.bands.title',
     subtitleKey: 'tour.bands.subtitle',
-    Body: BandsSlide,
   },
   {
     id: 'my-curves',
     titleKey: 'tour.myCurves.title',
     subtitleKey: 'tour.myCurves.subtitle',
-    Body: MyCurvesSlide,
   },
   {
     id: 'song-sound',
     titleKey: 'tour.songs.title',
     subtitleKey: 'tour.songs.subtitle',
-    Body: SongsSlide,
   },
   {
     id: 'de-esser',
     titleKey: 'tour.deesser.title',
     subtitleKey: 'tour.deesser.subtitle',
-    Body: DeEsserSlide,
   },
   {
     id: 'studio-chat',
     part: 'visuals',
     titleKey: 'tour.chat.title',
     subtitleKey: 'tour.chat.subtitle',
-    Body: StudioChatSlide,
   },
 ];
 
@@ -378,25 +258,21 @@ const RELEASE_22: TSlideEntry[] = [
     id: WALKTHROUGH_FILM,
     titleKey: 'tour.walkthrough.title',
     subtitleKey: 'tour.walkthrough.subtitle',
-    Body: WalkthroughSlide,
   },
   {
     id: 'karaoke-background',
     titleKey: 'tour.karaokeBackground.title',
     subtitleKey: 'tour.karaokeBackground.subtitle',
-    Body: KaraokeBackgroundSlide,
   },
   {
     id: 'tray-start',
     titleKey: 'tour.tray.title',
     subtitleKey: 'tour.tray.subtitle',
-    Body: TraySlide,
   },
   {
     id: 'languages',
     titleKey: 'tour.languages.title',
     subtitleKey: 'tour.languages.subtitle',
-    Body: LanguagesSlide,
   },
 ];
 
@@ -416,34 +292,29 @@ const RELEASE_24: TSlideEntry[] = [
     part: 'visuals',
     titleKey: 'tour.animations.title',
     subtitleKey: 'tour.animations.subtitle',
-    Body: AnimationsSlide,
   },
   {
     id: 'studio-pictures',
     part: 'visuals',
     titleKey: 'tour.pictures.title',
     subtitleKey: 'tour.pictures.subtitle',
-    Body: PicturesSlide,
   },
   {
     id: 'studio-stage',
     part: 'visuals',
     titleKey: 'tour.stage.title',
     subtitleKey: 'tour.stage.subtitle',
-    Body: StageSlide,
   },
   {
     id: 'studio-ai',
     part: 'visuals',
     titleKey: 'tour.ai.title',
     subtitleKey: 'tour.ai.subtitle',
-    Body: StudioAiSlide,
   },
   {
     id: 'scene-controls',
     titleKey: 'tour.controls.title',
     subtitleKey: 'tour.controls.subtitle',
-    Body: SceneControlsSlide,
   },
 ];
 
@@ -456,7 +327,6 @@ const SONG_LEVEL: TSlideEntry = {
   id: 'song-level',
   titleKey: 'tour.level.title',
   subtitleKey: 'tour.level.subtitle',
-  Body: SongLevelSlide,
 };
 
 /**
@@ -470,28 +340,24 @@ const RELEASE_25: TSlideEntry[] = [
     part: 'visuals',
     titleKey: 'tour.fullscreen.title',
     subtitleKey: 'tour.fullscreen.subtitle',
-    Body: FullscreenSlide,
   },
   {
     id: 'studio-watch',
     part: 'visuals',
     titleKey: 'tour.watch.title',
     subtitleKey: 'tour.watch.subtitle',
-    Body: WatchSlide,
   },
   {
     id: 'studio-makers',
     part: 'visuals',
     titleKey: 'tour.makers.title',
     subtitleKey: 'tour.makers.subtitle',
-    Body: MakersSlide,
   },
   {
     id: 'studio-code',
     part: 'visuals',
     titleKey: 'tour.code.title',
     subtitleKey: 'tour.code.subtitle',
-    Body: CodeSlide,
   },
 ];
 
@@ -506,7 +372,6 @@ const SIGNED: TSlideEntry = {
   id: 'signed',
   titleKey: 'tour.signed.title',
   subtitleKey: 'tour.signed.subtitle',
-  Body: SignedSlide,
 };
 
 /**
@@ -521,69 +386,58 @@ const RELEASE_26: TSlideEntry[] = [
     id: 'window-26',
     titleKey: 'tour.v26.window.name',
     subtitleKey: 'tour.v26.window.subtitle',
-    Body: WindowSlide,
   },
   {
     id: 'auto-eq-26',
     titleKey: 'tour.v26.autoEq.name',
     subtitleKey: 'tour.v26.autoEq.subtitle',
-    Body: AutoEqSlide,
   },
   {
     id: 'mic-26',
     titleKey: 'tour.v26.mic.name',
     subtitleKey: 'tour.v26.mic.subtitle',
-    Body: MicSlide,
   },
   {
     id: 'eq-26',
     titleKey: 'tour.v26.eq.name',
     subtitleKey: 'tour.v26.eq.subtitle',
-    Body: EqSlide,
   },
   {
     id: 'dynamics-26',
     titleKey: 'tour.v26.dynamics.name',
     subtitleKey: 'tour.v26.dynamics.subtitle',
-    Body: DynamicsSlide,
   },
   {
     id: 'library-26',
     titleKey: 'tour.v26.library.name',
     subtitleKey: 'tour.v26.library.subtitle',
-    Body: LibrarySlide26,
   },
   {
     id: 'karaoke-26',
     titleKey: 'tour.v26.karaoke.name',
     subtitleKey: 'tour.v26.karaoke.subtitle',
-    Body: KaraokeSlide26,
   },
   // The Scenes tab's own What's New, in the same look, Plus first.
   {
     id: 'plus-26',
     titleKey: 'tour.v26.plus.name',
     subtitleKey: 'tour.v26.plus.subtitle',
-    Body: PlusSlide26,
   },
   {
     id: 'looks-26',
     titleKey: 'tour.v26.looks.name',
     subtitleKey: 'tour.v26.looks.subtitle',
-    Body: LooksSlide,
   },
   {
     id: 'publish-26',
     part: 'visuals',
     titleKey: 'tour.v26.publish.name',
     subtitleKey: 'tour.v26.publish.subtitle',
-    Body: PublishSlide,
   },
   {
     id: 'colours-26',
     titleKey: 'tour.v26.colours.name',
     subtitleKey: 'tour.v26.colours.subtitle',
-    Body: ColoursSlide,
   },
 ];
 
@@ -610,137 +464,159 @@ const RELEASE_27: TSlideEntry[] = [
     id: GET_PLUS_SLIDE,
     titleKey: 'tour.v27.getPlus.name',
     subtitleKey: 'tour.v27.getPlus.subtitle',
-    Body: GetPlusSlide,
   },
   {
     id: PLUS_TAB_SLIDE,
     titleKey: 'tour.v27.store.name',
     subtitleKey: 'tour.v27.store.subtitle',
-    Body: StoreSlide,
   },
   {
     id: 'auto-normalize-27',
     titleKey: 'tour.v27.autoNormalize.name',
     subtitleKey: 'tour.v27.autoNormalize.subtitle',
-    Body: AutoNormalizeSlide,
   },
   {
     id: 'themes-27',
     titleKey: 'tour.v27.themes.name',
     subtitleKey: 'tour.v27.themes.subtitle',
-    Body: ThemesSlide,
   },
   {
     id: 'tune-27',
     titleKey: 'tour.v27.tune.name',
     subtitleKey: 'tour.v27.tune.subtitle',
-    Body: TuneSlide,
   },
   {
     id: 'record-27',
     titleKey: 'tour.v27.record.name',
     subtitleKey: 'tour.v27.record.subtitle',
-    Body: RecordSlide,
   },
   {
     id: 'smart-eq-27',
     titleKey: 'tour.v27.smart.name',
     subtitleKey: 'tour.v27.smart.subtitle',
-    Body: SmartEqSlide,
   },
   {
     id: 'pages-27',
     titleKey: 'tour.v27.pages.name',
     subtitleKey: 'tour.v27.pages.subtitle',
-    Body: EveryPageSlide,
   },
   {
     id: 'knob-eq-27',
     titleKey: 'tour.v27.knobEq.name',
     subtitleKey: 'tour.v27.knobEq.subtitle',
-    Body: KnobEqSlide,
   },
   {
     id: 'saturation-27',
     titleKey: 'tour.v27.saturation.name',
     subtitleKey: 'tour.v27.saturation.subtitle',
-    Body: SaturationSlide,
   },
   {
     id: 'edit-look-27',
     titleKey: 'tour.v27.editLook.name',
     subtitleKey: 'tour.v27.editLook.subtitle',
-    Body: EditLookSlide,
   },
   {
     id: 'favourites-27',
     titleKey: 'tour.v27.favourites.name',
     subtitleKey: 'tour.v27.favourites.subtitle',
-    Body: FavouritesSlide,
   },
   {
     id: 'gaming-share-27',
     titleKey: 'tour.v27.gaming.name',
     subtitleKey: 'tour.v27.gaming.subtitle',
-    Body: GamingShareSlide,
   },
   {
     id: 'output-27',
     titleKey: 'tour.v27.output.name',
     subtitleKey: 'tour.v27.output.subtitle',
-    Body: OutputSlide,
   },
   {
     id: 'mic-27',
     titleKey: 'tour.v27.mic.name',
     subtitleKey: 'tour.v27.mic.subtitle',
-    Body: MicAroundSlide,
   },
   {
     id: 'library-27',
     titleKey: 'tour.v27.library.name',
     subtitleKey: 'tour.v27.library.subtitle',
-    Body: LibraryMenusSlide,
   },
   {
     id: 'features-27',
     titleKey: 'tour.v27.features.name',
     subtitleKey: 'tour.v27.features.subtitle',
-    Body: FeaturesSlide,
   },
   {
     id: 'more-27',
     titleKey: 'tour.v27.more.name',
     subtitleKey: 'tour.v27.more.subtitle',
-    Body: MoreSoundSlide,
   },
   {
     id: 'grid-27',
     part: 'visuals',
     titleKey: 'tour.v27.grid.name',
     subtitleKey: 'tour.v27.grid.subtitle',
-    Body: GridSlide,
   },
   {
     id: 'ideas-27',
     part: 'visuals',
     titleKey: 'tour.v27.ideas.name',
     subtitleKey: 'tour.v27.ideas.subtitle',
-    Body: IdeasSlide,
   },
   {
     id: 'studio-27',
     part: 'visuals',
     titleKey: 'tour.v27.studio.name',
     subtitleKey: 'tour.v27.studio.subtitle',
-    Body: StudioSlide27,
   },
   {
     id: 'more-scenes-27',
     part: 'visuals',
     titleKey: 'tour.v27.more.name',
     subtitleKey: 'tour.v27.more.subtitle',
-    Body: MoreScenesSlide,
+  },
+];
+
+/**
+ * 3.1: Plus still opens the tour, one page of it for each person (Ivan,
+ * 2026-12-16: "number 1 is plus"), then the themes that are the whole window
+ * and the show that goes through them, Dialogue, the rooms that exist and the
+ * rest;
+ * the Studio's few lines are in the Scenes tab's own.
+ */
+const RELEASE_31: TSlideEntry[] = [
+  ...RELEASE_27.filter(
+    ({ id }) => id === GET_PLUS_SLIDE || id === PLUS_TAB_SLIDE,
+  ),
+  {
+    id: 'themes-31',
+    titleKey: 'tour.v31.themes.name',
+    subtitleKey: 'tour.v31.themes.subtitle',
+  },
+  {
+    id: 'theme-show-31',
+    titleKey: 'tour.v31.show.name',
+    subtitleKey: 'tour.v31.show.subtitle',
+  },
+  {
+    id: 'dialogue-31',
+    titleKey: 'tour.v31.dialogue.name',
+    subtitleKey: 'tour.v31.dialogue.subtitle',
+  },
+  {
+    id: 'rooms-31',
+    titleKey: 'tour.v31.rooms.name',
+    subtitleKey: 'tour.v31.rooms.subtitle',
+  },
+  {
+    id: 'more-31',
+    titleKey: 'tour.v27.more.name',
+    subtitleKey: 'tour.v31.more.subtitle',
+  },
+  {
+    id: 'more-scenes-31',
+    part: 'visuals',
+    titleKey: 'tour.v27.more.name',
+    subtitleKey: 'tour.v31.more.subtitle',
   },
 ];
 
@@ -760,6 +636,28 @@ const announced = (release: string, entries: TSlideEntry[]): ITourSlide[] =>
  * from decides what is new to them, not the version they are going to.
  */
 const NEW_BY_RELEASE: Record<string, ITourSlide[]> = {
+  // 3.1 first, then 3.0 still new under its number for whoever skipped it,
+  // then everything before, no longer announced. Plus's pages are 3.1's own
+  // here, so they are not shown twice.
+  '3.1': [
+    ...announced('3.1', RELEASE_31),
+    ...announced(
+      '3.0',
+      RELEASE_27.filter((entry) => !RELEASE_31.includes(entry)),
+    ),
+    ...RELEASE_26,
+    SIGNED,
+    ...RELEASE_25,
+    SONG_LEVEL,
+    ...RELEASE_24,
+    ...RELEASE_23,
+    // The walkthrough film opens from 2.5's first page, so it is not shown twice.
+    ...RELEASE_22.filter((entry) => entry.id !== WALKTHROUGH_FILM),
+    ...RELEASE_21.filter((entry) => !RELEASE_23.includes(entry)),
+    ...RELEASE_20.filter(
+      (entry) => !RELEASE_21.includes(entry) && !RELEASE_23.includes(entry),
+    ),
+  ],
   // 3.0 first, then 2.6 still new under its number for whoever skipped it,
   // then everything before, no longer announced.
   '3.0': [
@@ -881,37 +779,31 @@ const ALWAYS: TSlideEntry[] = [
     id: 'library',
     titleKey: 'tour.library.title',
     subtitleKey: 'tour.library.subtitle',
-    Body: LibrarySlide,
   },
   {
     id: 'dsp',
     titleKey: 'tour.dsp.title',
     subtitleKey: 'tour.dsp.subtitle',
-    Body: DspSlide,
   },
   {
     id: 'custom-looks',
     titleKey: 'tour.looks.title',
     subtitleKey: 'tour.looks.subtitle',
-    Body: CustomLooksSlide,
   },
   {
     id: 'karaoke',
     titleKey: 'tour.karaoke.title',
     subtitleKey: 'tour.karaoke.subtitle',
-    Body: KaraokeSlide,
   },
   {
     id: 'karaoke-maker',
     titleKey: 'tour.maker.title',
     subtitleKey: 'tour.maker.subtitle',
-    Body: KaraokeMakerSlide,
   },
   {
     id: 'online-media',
     titleKey: 'tour.media.title',
     subtitleKey: 'tour.media.subtitle',
-    Body: OnlineMediaSlide,
   },
 ];
 
@@ -925,14 +817,12 @@ const SUPPORT_PAGES: TSlideEntry[] = [
     id: 'support-the-work',
     titleKey: 'supportNote.tour.name',
     subtitleKey: 'supportNote.tour.subtitle',
-    Body: SupportSlide,
   },
   {
     id: 'support-the-work-visuals',
     part: 'visuals',
     titleKey: 'supportNote.tour.name',
     subtitleKey: 'supportNote.tour.subtitle',
-    Body: SupportSlide,
   },
 ];
 

@@ -100,7 +100,7 @@
   width: 100%;
   min-width: 0;
   padding: 9px 11px;
-  overflow: hidden;
+  overflow: clip visible;
   border: 1px solid $card-edge;
   border-radius: $radius-xs;
   // A readout to be copied, on the same well every listing in the app uses.

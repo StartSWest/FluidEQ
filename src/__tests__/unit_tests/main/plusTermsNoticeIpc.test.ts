@@ -26,7 +26,6 @@ jest.mock('electron', () => ({
 /* eslint-disable import/first -- the electron mock must be installed first */
 import type { IAccountConfig } from '../../../common/accountConfig';
 import { PLUS_TERMS_VERSION } from '../../../common/plusTerms';
-import type { IEntitlementStatus } from '../../../main/account/entitlement';
 import { readTermsNoticeSeen } from '../../../main/account/termsNoticeSeen';
 import {
   registerPlusTermsNoticeIpc,
@@ -42,8 +41,6 @@ const config: IAccountConfig = {
   apiUrl: 'https://project.supabase.co/functions/v1',
 };
 
-const ACTIVE: IEntitlementStatus = { state: 'active', plan: 'plus' };
-const NONE: IEntitlementStatus = { state: 'none' };
 const OLDER = PLUS_TERMS_VERSION - 1;
 const NOTICE = { version: PLUS_TERMS_VERSION, changes: [PLUS_TERMS_VERSION] };
 
@@ -61,8 +58,7 @@ const never = () => deferred<void>().promise;
 
 let root: string;
 let account: string | undefined;
-let membership: IEntitlementStatus;
-let membershipListener: (status: IEntitlementStatus) => void;
+let identityChanged: () => void;
 /** What the server has on record, per account. */
 let onRecord: Map<string, number>;
 let online: boolean;
@@ -118,13 +114,10 @@ const register = (userDataDir = root, accountConfig = config) => {
         return account;
       },
     } as never,
-    entitlement: {
-      status: () => membership,
-      subscribe: (listener: (status: IEntitlementStatus) => void) => {
-        membershipListener = listener;
-        return () => undefined;
-      },
-    } as never,
+    onIdentityChange: (listener) => {
+      identityChanged = listener;
+      return () => undefined;
+    },
     fetchImpl: fetchImpl as unknown as typeof fetch,
   });
   return registration;
@@ -138,8 +131,7 @@ beforeEach(() => {
   fetchImpl.mockClear();
   mockReady = Promise.resolve();
   account = 'account-a';
-  membership = ACTIVE;
-  membershipListener = () => undefined;
+  identityChanged = () => undefined;
   onRecord = new Map([['account-a', OLDER]]);
   online = true;
   asked = [];
@@ -152,7 +144,7 @@ afterEach(() => {
   fs.rmSync(root, { recursive: true, force: true });
 });
 
-describe('telling a member the Plus terms changed', () => {
+describe('telling a signed-in account the terms changed', () => {
   it('asks the server once at launch and shows the notice it owes', async () => {
     const launched = register();
     // Waiting on the launch's own request: a check made now joins it.
@@ -162,7 +154,7 @@ describe('telling a member the Plus terms changed', () => {
     expect(sent).toEqual([NOTICE]);
   });
 
-  it('shows nothing to a member already on the current version, and stops asking', async () => {
+  it('shows nothing to an account already on the current version, and stops asking', async () => {
     onRecord.set('account-a', PLUS_TERMS_VERSION);
     const launched = register();
     await launched.checkIfDue('probe');
@@ -173,12 +165,25 @@ describe('telling a member the Plus terms changed', () => {
     expect(sent).toEqual([]);
   });
 
-  it('never asks about somebody who is not a member', async () => {
-    membership = NONE;
+  it('never asks about somebody who is not signed in', async () => {
+    account = undefined;
     const launched = register();
     await launched.checkIfDue('window focused');
     expect(asked).toEqual([]);
     expect(shown()).toBeNull();
+  });
+
+  // Only members were told, so what waits on being told (the counts) never
+  // reached an account without Plus: the one whose visits to the Store say
+  // the most.
+  it('tells an account that has agreed to nothing, and counts it told once put away', async () => {
+    onRecord.delete('account-a');
+    const launched = register();
+    await launched.checkIfDue('probe');
+    expect(shown()).toEqual({ ...NOTICE, first: true });
+    expect(launched.toldOf(PLUS_TERMS_VERSION)).toBe(false);
+    await invoke('plus-terms-notice-seen', PLUS_TERMS_VERSION);
+    expect(launched.toldOf(PLUS_TERMS_VERSION)).toBe(true);
   });
 
   it('tells nobody, and asks nothing, in a build with no account backend', async () => {
@@ -268,12 +273,10 @@ describe('putting the notice away', () => {
 
     // Somebody else signs in on the same computer.
     account = undefined;
-    membership = NONE;
-    membershipListener(NONE);
+    identityChanged();
     expect(shown()).toBeNull();
     account = 'account-b';
-    membership = ACTIVE;
-    membershipListener(ACTIVE);
+    identityChanged();
     await launched.checkIfDue('probe');
     expect(asked).toEqual(['account-a', 'account-b']);
     expect(shown()).toEqual(NOTICE);
@@ -320,8 +323,7 @@ describe('what changes the answer while the app is open', () => {
     const launched = register();
     await launched.checkIfDue('probe');
     account = undefined;
-    membership = NONE;
-    membershipListener(NONE);
+    identityChanged();
     await launched.checkIfDue('probe');
     expect(shown()).toBeNull();
     expect(sent).toEqual([NOTICE, null]);

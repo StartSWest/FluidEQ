@@ -6,6 +6,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "chain_internal.h"
 #include "normalizer_gain.h"
+#include "fluideq/room_recording.h"
 
 #include <algorithm>
 #include <cmath>
@@ -197,6 +198,7 @@ void feq_chain_settings_defaults(FeqChainSettings* settings) {
   feq_voice_settings_defaults(&settings->voice);
   feq_reverb_settings_defaults(&settings->reverb);
   feq_knob_eq_settings_defaults(&settings->knob_eq);
+  feq_dialogue_settings_defaults(&settings->dialogue);
   settings->eq.model_amount = 1.0;
   settings->eq.oversample = 1;
   // The cookbook, which is what every test and fixture was built against;
@@ -377,6 +379,7 @@ FeqChain* feq_chain_create(double sample_rate,
   // The rack an edit crosses from, sized the same way and for the same
   // reason: a fade starts on the audio thread and may only copy.
   chain_eq_fade_allocate(chain);
+  chain_crossing_allocate(chain);
   // `assign` value-initialises, and a zeroed biquad history is a reset one.
   const size_t tone_histories =
       static_cast<size_t>(FeqChain::kToneSlots) * FEQ_CHAIN_MAX_CHANNELS;
@@ -407,6 +410,9 @@ FeqChain* feq_chain_create(double sample_rate,
   chain->reverb = feq_reverb_create(sample_rate, chain->channels);
   // And one missing the knob EQ.
   chain->knob_eq = feq_knob_eq_create(sample_rate, chain->channels);
+  // And one missing Dialogue.
+  chain->dialogue =
+      feq_dialogue_create(sample_rate, chain->channels, chain->max_frames);
 
   // Both sets, so the first published one is complete and the spare is not a
   // half-built rack waiting to be swapped in.
@@ -467,6 +473,8 @@ void feq_chain_destroy(FeqChain* chain) {
   feq_reverb_destroy(chain->reverb);
   chain->reverb = nullptr;
   feq_knob_eq_destroy(chain->knob_eq);
+  feq_dialogue_destroy(chain->dialogue);
+  chain->dialogue = nullptr;
   chain->knob_eq = nullptr;
   delete chain;
 }
@@ -485,6 +493,13 @@ int feq_chain_load_voice_model(FeqChain* chain,
   if (chain == nullptr) {
     return 0;
   }
+  // Dialogue finds a film's voice with the same model, on the centre alone;
+  // only a rack that asks for it builds one. Its answer is its own: a model
+  // Dialogue could not run plays Dialogue's own split, never no rack.
+  if (chain->settings.enabled != 0 && chain->settings.dialogue.enabled != 0 &&
+      chain->settings.dialogue.ai != 0) {
+    feq_dialogue_load_voice_model(chain->dialogue, model_path, runtime_path);
+  }
   return feq_denoise_load_voice_model(chain->denoise, model_path,
                                       runtime_path);
 }
@@ -492,7 +507,14 @@ int feq_chain_load_voice_model(FeqChain* chain,
 void feq_chain_wake_workers(FeqChain* chain) {
   if (chain != nullptr) {
     feq_denoise_wake_workers(chain->denoise);
+    feq_dialogue_wake(chain->dialogue);
+    // A model the rack before is still heard through, while it is.
+    feq_chain_wake_workers(chain->crossing.from);
   }
+}
+
+int feq_chain_is_on(const FeqChain* chain) {
+  return chain != nullptr && chain->settings.enabled != 0 ? 1 : 0;
 }
 
 int feq_chain_is_voice(const FeqChain* chain) {
@@ -521,6 +543,12 @@ void feq_chain_configure(FeqChain* chain, const FeqChainSettings* settings) {
   const bool source_was_leveling = chain->settings.normalizer.mode != 0;
   const bool master_was_maximizing = chain_master_maximizes(chain->settings);
   chain->settings = *settings;
+  // Game mode plays the Equaliser in minimum phase, whatever was chosen, as
+  // the engine's own EQ after the rack does (`graph.cpp`): its curve is the
+  // same, and the linear one is 181 ms late at 48 kHz.
+  if (chain->settings.low_latency != 0) {
+    chain->settings.eq.phase = FEQ_PHASE_MINIMUM;
+  }
   chain->retiring_source_level = false;
   chain->retiring_master_level = false;
   chain_release_obsolete_gain(chain, source_was_leveling, master_was_maximizing);
@@ -551,6 +579,9 @@ void feq_chain_configure(FeqChain* chain, const FeqChainSettings* settings) {
   feq_voice_configure(chain->voice, &chain->settings.voice);
   feq_reverb_configure(chain->reverb, &chain->settings.reverb);
   feq_knob_eq_configure(chain->knob_eq, &chain->settings.knob_eq);
+  feq_dialogue_configure(chain->dialogue, &chain->settings.dialogue);
+  // As the restoration's: before the source loads the model.
+  feq_dialogue_set_low_latency(chain->dialogue, chain->settings.low_latency);
   // A rack that becomes a mic's after its meters were set.
   if (chain->settings.voice.enabled != 0 && chain->meters != nullptr) {
     feq_meters_prepare_voice(chain->meters);
@@ -639,6 +670,7 @@ void feq_chain_set_lfe_channel(FeqChain* chain, int channel) {
   feq_room_set_layout(chain->room, chain->room_speakers, chain->lfe_channel);
   chain_apply_deesser_layout(chain);
   chain_apply_footsteps_layout(chain);
+  chain_apply_dialogue_layout(chain);
   feq_compander_set_lfe(chain->compander, chain->lfe_channel);
   feq_knob_eq_set_lfe(chain->knob_eq, chain->lfe_channel);
 }
@@ -652,6 +684,11 @@ void feq_chain_set_room_head(FeqChain* chain, const float* left,
   feq_room_set_head(chain->room, left, right, directions, taps, doubling);
 }
 
+int feq_chain_set_room_recording(FeqChain* chain,
+                                 const struct FeqRoomRecording* recording) {
+  return chain == nullptr ? 0 : feq_room_set_recording(chain->room, recording);
+}
+
 void feq_chain_set_room_layout(FeqChain* chain, const int* speaker) {
   if (chain == nullptr) {
     return;
@@ -662,6 +699,7 @@ void feq_chain_set_room_layout(FeqChain* chain, const int* speaker) {
   feq_room_set_layout(chain->room, chain->room_speakers, chain->lfe_channel);
   chain_apply_deesser_layout(chain);
   chain_apply_footsteps_layout(chain);
+  chain_apply_dialogue_layout(chain);
 }
 
 int feq_chain_room_active(const FeqChain* chain) {
@@ -732,10 +770,16 @@ void feq_chain_reset_room(FeqChain* chain) {
   feq_meters_publish_room(chain->meters, &inactive);
 }
 
-void feq_chain_reset(FeqChain* chain, FeqChainResetReason reason) {
-  if (chain == nullptr) {
-    return;
-  }
+namespace {
+
+/**
+ * Every history of the rack started over. `models` is whether the voice
+ * models start over too, which loads each one afresh and may only be asked
+ * of a control thread; without it nothing here allocates, waits or calls
+ * Windows.
+ */
+void reset_histories(FeqChain* chain, FeqChainResetReason reason,
+                     bool models) {
   for (auto& slot : chain->slots) {
     feq_biquad_reset(&slot.subsonic);
     feq_oversampler_reset(&slot.eq_oversampler);
@@ -752,7 +796,12 @@ void feq_chain_reset(FeqChain* chain, FeqChainResetReason reason) {
   }
   // Nothing of the previous passage is crossed from.
   chain_eq_fade_stop(chain);
-  feq_denoise_reset(chain->denoise);
+  chain_crossing_stop(chain);
+  if (models) {
+    feq_denoise_reset(chain->denoise);
+  } else {
+    feq_denoise_restart(chain->denoise);
+  }
   feq_live_normalizer_reset(chain->live_normalizer);
   chain->previous_input_peak = 0.0;
   chain_mono_maker_reset(chain);
@@ -788,6 +837,13 @@ void feq_chain_reset(FeqChain* chain, FeqChainResetReason reason) {
   feq_reverb_reset(chain->reverb);
   // A fade belongs to the passage it crossed in.
   feq_knob_eq_reset(chain->knob_eq);
+  // A seek is the same film, whose voices keep their level; a new source
+  // learns its own.
+  if (models) {
+    feq_dialogue_reset(chain->dialogue, reason != FEQ_CHAIN_RESET_SEEK ? 1 : 0);
+  } else {
+    feq_dialogue_restart(chain->dialogue);
+  }
 
   if (reason != FEQ_CHAIN_RESET_SEEK) {
     /**
@@ -838,6 +894,14 @@ void feq_chain_reset(FeqChain* chain, FeqChainResetReason reason) {
   }
 }
 
+}  // namespace
+
+void feq_chain_reset(FeqChain* chain, FeqChainResetReason reason) {
+  if (chain != nullptr) {
+    reset_histories(chain, reason, true);
+  }
+}
+
 void feq_chain_latency_parts(const FeqChain* chain, FeqChainLatencyParts* out) {
   if (out == nullptr) {
     return;
@@ -852,6 +916,10 @@ void feq_chain_latency_parts(const FeqChain* chain, FeqChainLatencyParts* out) {
   // less a hop. A stage reporting a latency it is not actually adding puts the
   // deck's crossfade out by that much on every handoff.
   out->restoration = feq_denoise_latency_frames(chain->denoise);
+  // Dialogue's voice model; nothing while it plays its own split. It was
+  // counted with the restoration's, being the same cleaner, and the delay
+  // menu then blamed a Denoise that was off.
+  out->dialogue = feq_dialogue_latency_frames(chain->dialogue);
   out->deesser =
       feq_deesser_latency_frames(chain->deesser, chain_deesser_idle(chain) ? 1 : 0);
   out->leveler = feq_live_normalizer_latency(chain->live_normalizer);
@@ -882,7 +950,8 @@ int feq_chain_latency_parts_equal(const FeqChainLatencyParts* one,
                  one->leveler == other->leveler && one->room == other->room &&
                  one->bass_punch == other->bass_punch &&
                  one->maximizer == other->maximizer &&
-                 one->headroom == other->headroom
+                 one->headroom == other->headroom &&
+                 one->dialogue == other->dialogue
              ? 1
              : 0;
 }
@@ -891,7 +960,8 @@ uint32_t feq_chain_latency_frames(const FeqChain* chain) {
   FeqChainLatencyParts parts{};
   feq_chain_latency_parts(chain, &parts);
   return parts.eq + parts.restoration + parts.deesser + parts.leveler +
-         parts.room + parts.bass_punch + parts.maximizer + parts.headroom;
+         parts.room + parts.bass_punch + parts.maximizer + parts.headroom +
+         parts.dialogue;
 }
 
 uint32_t feq_chain_active_stages(const FeqChain* chain) {
@@ -918,6 +988,7 @@ uint32_t feq_chain_active_stages(const FeqChain* chain) {
       // lag"). Every stage that is on is said, with whatever it adds.
       settings.knob_eq.enabled != 0 && chain->knob_eq != nullptr,
       settings.compander.enabled != 0 && chain->compander != nullptr,
+      settings.dialogue.enabled != 0 && chain->dialogue != nullptr,
   };
   uint32_t mask = 0;
   for (uint32_t stage = 0; stage < FEQ_CHAIN_STAGE_BITS; ++stage) {
@@ -978,3 +1049,36 @@ void feq_chain_notify_input_silence(FeqChain* chain, uint32_t frames) {
 }
 
 }  // extern "C"
+
+/**
+ * The rack after a block that came out as something other than numbers.
+ *
+ * As at a new source, everything it holds dropped: which stage's history
+ * went bad cannot be told, one that did plays silence for ever, and the
+ * levels it measured since are no levels.
+ */
+void chain_recover(FeqChain* chain) {
+  reset_histories(chain, FEQ_CHAIN_RESET_SOURCE_CHANGE, false);
+  // And what a new source keeps, or never had to clear: it is good sound
+  // there, and here each of these holds what is not a number for ever.
+  feq_dimension_reset(&chain->dimension);
+  for (FeqBandDynamics& band : chain->band_dynamics) {
+    band.envelope = 0.0;
+    band.amount = 0.0;
+  }
+  for (uint32_t path = 0; path < kExciterPaths; ++path) {
+    // Its buffers keep their size, so nothing is allocated; its oversampling
+    // is a choice of the settings and stays as it was.
+    const auto quality = chain->paths[path].exciter.quality;
+    chain_prepare_exciter_path(chain, path);
+    chain->paths[path].exciter.quality = quality;
+    chain->paths[path].organic_mix = 0.0;
+  }
+  for (uint32_t channel = 0; channel < FEQ_CHAIN_MAX_CHANNELS; ++channel) {
+    feq_convolver_reset(chain->convolvers[channel]);
+    feq_convolver_reset(chain->convolvers_next[channel]);
+  }
+  // The level held for peaks that were never sound: kept, the music came
+  // back tens of dB down, and took ten seconds to climb.
+  chain->maximizer.platform_db = 0.0;
+}

@@ -218,6 +218,10 @@ afterEach(async () => {
   });
 });
 
+// The whole window is drawn, a page of it loaded on the way: five seconds are
+// enough on a free machine and not beside the rest of the suite.
+jest.setTimeout(30_000);
+
 describe('the window behind the amp', () => {
   it('puts the page to sleep and keeps the player playing, then wakes the page as it was', async () => {
     const { unmount } = render(<App />);

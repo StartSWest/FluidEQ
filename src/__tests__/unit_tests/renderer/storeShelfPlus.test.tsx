@@ -221,7 +221,9 @@ describe('a card on the shelf', () => {
 
 describe('the page of a look joining Plus later', () => {
   it('leads with Buy and offers Plus beside it', () => {
-    render(<LookPage look={joinsLater('k')} onBack={jest.fn()} />);
+    render(
+      <LookPage look={joinsLater('k')} onBack={jest.fn()} onOpen={jest.fn()} />,
+    );
     const keys = screen
       .getAllByRole('button')
       .map((key) => key.textContent ?? '')
@@ -235,7 +237,9 @@ describe('the page of a look joining Plus later', () => {
 
   it('offers a member no Plus', () => {
     mockState.plusMember = true;
-    render(<LookPage look={joinsLater('k')} onBack={jest.fn()} />);
+    render(
+      <LookPage look={joinsLater('k')} onBack={jest.fn()} onOpen={jest.fn()} />,
+    );
     expect(screen.queryByRole('button', { name: PLUS_KEY })).toBeNull();
     expect(
       screen.getByRole('button', { name: /lookStore\.page\.buy/ }),

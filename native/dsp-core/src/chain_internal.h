@@ -318,11 +318,48 @@ struct ChainEqKernel {
   }
 };
 
+/** The stages whose delay can move on its own (`chain_crossing.cpp`). */
+enum class ChainStage {
+  kNone,
+  kRestoration,
+  kDeesser,
+  kDialogue,
+  kEq,
+  kBassPunch,
+  kRoom,
+  kMaximizer,
+};
+
+/**
+ * The one stage two racks both play, while the sound crosses from the one
+ * that had it to this one. `from` is borrowed: the host keeps that rack until
+ * `feq_chain_crossing` says it is no longer played.
+ */
+struct ChainStageCrossing {
+  FeqChain* from = nullptr;
+  ChainStage stage = ChainStage::kNone;
+  /**
+   * The Room's switch moves Dimension with it, which steps aside for a Room
+   * that keeps its positions: the two are then crossed as one, each rack
+   * playing its own Dimension, or its width would change at once under a Room
+   * nobody hears yet.
+   */
+  bool with_dimension = false;
+  /** Frames since it began; until `prime` only `from`'s stage is heard. */
+  uint64_t elapsed = 0;
+  uint64_t prime = 0;
+  uint32_t fade = 1;
+  /** What reaches the stage, for `from` to play; sized once, at create. */
+  std::vector<float> before[FEQ_CHAIN_MAX_CHANNELS];
+  float* planes[FEQ_CHAIN_MAX_CHANNELS] = {};
+};
+
 struct FeqChain {
   double sample_rate = 48000.0;
   uint32_t channels = 2;
   uint32_t max_frames = 0;
   FeqChainSettings settings{};
+  ChainStageCrossing crossing;
 
   /**
    * Where the panel's displays are read from, or null when nobody is looking.
@@ -354,6 +391,8 @@ struct FeqChain {
   FeqReverb* reverb = nullptr;
   /** The knob EQ (`knob_eq.h`): right after the Equaliser. */
   FeqKnobEq* knob_eq = nullptr;
+  /** Dialogue (`dialogue.h`): after the De-esser, before the Exciter. */
+  FeqDialogue* dialogue = nullptr;
 
   ChainEqSlot slots[FEQ_CHAIN_MAX_CHANNELS];
   ChainExciterPath paths[kExciterPaths];
@@ -757,6 +796,10 @@ struct FeqChain {
 
   /* ------------------------------------------------------ auto headroom -- */
   FeqPostFilterNormalizer post_normalizer{};
+  /** AUDIO thread: frames still to be silent, see `feq_chain_process`. */
+  uint32_t rest_frames = 0;
+  /** AUDIO thread: frames since the rack last started over, to a second. */
+  uint32_t since_recovery = UINT32_MAX;
   std::vector<FeqTruePeak> post_detectors;
   std::vector<float> post_delay[FEQ_CHAIN_MAX_CHANNELS];
   std::vector<float*> post_delay_pointers;
@@ -855,6 +898,27 @@ void chain_process_maximizer(FeqChain* chain, float* const* channels,
 void chain_process_master_output(FeqChain* chain, float* const* channels,
                                  uint32_t frames);
 
+/* --- one stage crossed on its own, from `chain_crossing.cpp` ------------- */
+
+/** Room for the block the rack before plays its stage on. CONTROL thread. */
+void chain_crossing_allocate(FeqChain* chain);
+/** The stage on the block: on this rack, and on the one before while the
+ * sound is crossing from it. AUDIO thread. */
+void chain_play_stage(FeqChain* chain, ChainStage stage, float* const* channels,
+                      uint32_t frames);
+/** The Room, and Dimension right after it. AUDIO thread. */
+void chain_play_room_and_dimension(FeqChain* chain, float* const* channels,
+                                   uint32_t frames);
+/** The rack before is let go of, wherever the crossing had got to. */
+void chain_crossing_stop(FeqChain* chain);
+
+/** Whether the prepared rack may take the playing one's histories at all. */
+bool chain_accepts(const FeqChain* prepared, const FeqChain* previous);
+/** Every stage's histories to the prepared rack, but `apart`'s, and
+ * Dimension's with it where the two are crossed as one. */
+void chain_carry_over(FeqChain* prepared, FeqChain* previous, ChainStage apart,
+                      bool dimension_apart);
+
 /* --- the curve the Maximizer limits through, from `chain_tone.cpp` ------ */
 
 /** The curve on, in front of the limiters, gliding to a new one if it came. */
@@ -865,6 +929,8 @@ void chain_tone_inverse(FeqChain* chain, float* const* channels,
                         uint32_t frames);
 /** A new programme: nothing left to glide from, the rings are emptied too. */
 void chain_tone_restart(FeqChain* chain);
+/** AUDIO thread: the rack started over after a stage of it went bad. */
+void chain_recover(FeqChain* chain);
 /** A handover: the playing curve and its histories go to the chain taking over. */
 void chain_tone_transfer(FeqChain& prepared, FeqChain& previous);
 
@@ -899,6 +965,9 @@ void chain_process_footsteps(FeqChain* chain, float* const* channels,
                              uint32_t frames);
 /** Tell it which channels are the LFE and the centre. CONTROL thread. */
 void chain_apply_footsteps_layout(FeqChain* chain);
+void chain_apply_dialogue_layout(FeqChain* chain);
+void chain_process_dialogue(FeqChain* chain, float* const* channels,
+                            uint32_t frames);
 void chain_configure_footsteps(FeqChain* chain);
 
 /** The mono maker after the EQ, and its return to a stream's start. */

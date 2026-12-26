@@ -37,6 +37,7 @@
 import { createHash } from 'crypto';
 import fs from 'fs';
 import path from 'path';
+import { APO_INSTALLER_SHA256 } from '../../src/common/equalizerApoInstaller';
 
 export const APO_VERSION = '1.4.2';
 
@@ -55,8 +56,7 @@ const BUNDLED_NAME = 'equalizer-apo-setup.exe';
 /** What the release must also carry, for the source obligation. */
 export const APO_SOURCE_ARCHIVE = `EqualizerAPO-src-${APO_VERSION}.zip`;
 
-export const APO_INSTALLER_SHA256 =
-  '7403be7427bbe1936a40dded082829b6e217fc4f5990fee5cba501f0ae055afa';
+export { APO_INSTALLER_SHA256 } from '../../src/common/equalizerApoInstaller';
 
 const APO_INSTALLER_BYTES = 11980366;
 

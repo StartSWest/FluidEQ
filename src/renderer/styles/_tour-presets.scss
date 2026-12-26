@@ -81,7 +81,7 @@ it under the terms of the GNU General Public License version 3 or later.
     > span {
       min-width: 0;
       flex: 1;
-      overflow: hidden;
+      overflow: clip visible;
       text-overflow: ellipsis;
       white-space: nowrap;
     }

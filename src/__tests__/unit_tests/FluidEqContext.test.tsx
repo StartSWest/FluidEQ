@@ -19,6 +19,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 import '@testing-library/jest-dom';
 import { act, render } from '@testing-library/react';
 import expectReportedError from '__tests__/utils/reportedError';
+import ChannelEnum from 'common/channels';
 import {
   FilterTypeEnum,
   getDefaultState,
@@ -569,4 +570,35 @@ describe('the error banner', () => {
     });
     expect(context().globalError).toBeUndefined();
   });
+});
+
+/**
+ * Auto normalize's number while music plays, on Equalizer APO: the writer
+ * settles it with each measurement, and its answer carries it. It answered
+ * with the number itself once; since it named its request instead, nothing
+ * here read it, and the side bar stood still while the level moved.
+ */
+it('follows the preamp each measurement settles on', async () => {
+  latest = undefined;
+  const listeners = new Map<string, (payload: unknown) => void>();
+  Object.defineProperty(window, 'electron', {
+    configurable: true,
+    get: () => ({
+      ipcRenderer: {
+        on: (channel: string, listener: (payload: unknown) => void) => {
+          listeners.set(channel, listener);
+          return () => {};
+        },
+      },
+    }),
+  });
+  await mount();
+  const answer = (result: unknown) =>
+    act(() =>
+      listeners.get(ChannelEnum.SET_SMART_HEADROOM_MEASUREMENT)?.({ result }),
+    );
+  answer({ requestId: 'a', applied: true, preAmp: -4.36 });
+  expect(context().preAmp).toBe(-4.36);
+  answer({ requestId: 'b', applied: false });
+  expect(context().preAmp).toBe(-4.36);
 });

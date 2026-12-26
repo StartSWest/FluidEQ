@@ -11,7 +11,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * numbers the Brightness writes, and the compiled card face.
  */
 
-import { MAX_SURFACE_STRENGTH, type ISurface } from 'common/lookPack';
+import type { ISurface } from 'common/lookPack';
+import { MAX_SURFACE_STRENGTH } from 'common/lookPackWords';
 import { windowSurfacesCss } from 'renderer/store/lookPackCss';
 import {
   CARD_SHARE,

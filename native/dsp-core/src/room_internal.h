@@ -9,6 +9,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #define FLUIDEQ_ROOM_INTERNAL_H
 
 #include <atomic>
+#include <memory>
 #include <vector>
 
 #include "fluideq/biquad.h"
@@ -17,7 +18,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "fluideq/room.h"
 #include "room_ambience.h"
 #include "room_comparison.h"
+#include "room_paths.h"
 #include "room_rate.h"
+#include "room_recording.h"
 
 /**
  * One set of kernels and the convolvers that run them: what the control
@@ -63,6 +66,15 @@ struct FeqRoomKernels {
   FeqBiquadCoefficients rear_low{};
   RoomReflection reflections[FEQ_ROOM_MAX_CHANNELS][4] = {};
   RoomAmbienceParameters late{};
+  /* Who is heard in this set, whether by the convolvers above or below. */
+  bool stands[FEQ_ROOM_MAX_CHANNELS] = {};
+  /* A recorded room's paths, in place of the convolvers; null for others. */
+  std::unique_ptr<RoomPaths> near_paths, far_paths;
+  /* AUDIO: a recorded room's seconds may not follow a seek. */
+  void forget_paths() {
+    if (near_paths != nullptr) near_paths->reset();
+    if (far_paths != nullptr) far_paths->reset();
+  }
   int active = 0;
 };
 
@@ -75,6 +87,8 @@ struct FeqRoom {
   double sample_rate = 48000.0;
   double stream_rate = 48000.0;
   uint32_t stream_max_frames = 0;
+  /* Whether `sample_rate` is the one recorded rooms render at. */
+  bool sized_for_recording = false;
   RoomRate rate;
   /* Whether the converter's histories belong to the sound now playing. */
   bool rate_running = false;
@@ -93,6 +107,8 @@ struct FeqRoom {
   uint32_t directions = 0;
   uint32_t taps = 0;
   bool doubling = false;
+  /* The recording played while `renderer_version` is `FEQ_ROOM_RECORDED`. */
+  std::shared_ptr<const RoomRecordingData> recording;
 
   /* Control → audio: a set published, and the two the audio thread runs. */
   std::atomic<FeqRoomKernels*> handoff{nullptr};
@@ -201,7 +217,7 @@ void room_render(FeqRoom* room, float* const* channels, uint32_t frames);
  * the room's own; untouched at a rate that has a head (`room_rate.cpp`).
  */
 void room_prepare_rate(FeqRoom* room, uint32_t channels, double* sample_rate,
-                       uint32_t* max_frames);
+                       uint32_t* max_frames, bool recorded);
 
 /**
  * AUDIO: one block of an output faster than the head — taken down,

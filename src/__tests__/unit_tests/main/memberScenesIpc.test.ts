@@ -717,7 +717,9 @@ describe('member scenes over IPC', () => {
     registration.dispose();
   });
 
-  it('lists FluidWallpapers’ projects, and publishes a wallpaper as a wallpaper', async () => {
+  // Ivan, 2026-12-21: "lets NOT show the wallpers app scenes inside fluid eq
+  // studio". Listed from 2026-11-29 until then.
+  it('leaves FluidWallpapers’ projects to its own Studio, asked for by hand too', async () => {
     // FluidWallpapers keeps its projects a level down in its own folder,
     // and its list beside ours in its data folder (appData = root here).
     const studio = path.join(root, 'Documents', 'FluidWallpapers Studio');
@@ -745,19 +747,19 @@ describe('member scenes over IPC', () => {
     expect(await invoke('studio-create-project', 'One')).toBe('written');
     expect(await registration.activeKind()).toBe('fluideq');
 
+    const named = (state: IStudioState) =>
+      state.projects.map((entry) => entry.folderName);
     const state = await invoke<Promise<IStudioState>>('studio-open');
-    const listed = state.projects.find(
-      (entry) => entry.folderName === 'Skyline',
-    );
-    expect(listed).toBeDefined();
-    // The member's own, made in FluidWallpapers' Studio: no asking first.
-    expect(registration.chatMustAsk(listed?.id ?? '')).toBe(false);
-    const picked = await invoke<Promise<IStudioState>>(
-      'studio-select-project',
-      listed?.id,
-    );
-    expect(picked.activeId).toBe(listed?.id);
-    expect(await registration.activeKind()).toBe('wallpaper');
+    expect(named(state)).toEqual(['One']);
+
+    chosen = studio;
+    const linked =
+      await invoke<Promise<ILinkFolderResult>>('studio-link-folder');
+    expect(linked.outcome).toBe('wallpapers');
+    expect(named(linked.state)).toEqual(['One']);
+    expect(linked.state.activeId).toBe(state.activeId);
+    // Nothing of theirs is touched.
+    expect(fs.existsSync(path.join(skyline, 'pack.json'))).toBe(true);
     registration.dispose();
   });
 

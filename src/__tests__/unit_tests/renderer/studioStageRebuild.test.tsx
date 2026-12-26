@@ -33,8 +33,10 @@ const mockClients: IMockClient[] = [];
 const mockKick = jest.fn();
 const mockClips: unknown[] = [];
 const mockAudio = {
-  points: [],
-  waveform: [],
+  frames: {
+    read: () => ({ points: [], waveform: [] }),
+    subscribe: () => () => undefined,
+  },
   isPaused: false,
   readFrame: () => undefined,
 };

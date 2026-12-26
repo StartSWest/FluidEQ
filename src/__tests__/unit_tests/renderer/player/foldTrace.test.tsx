@@ -69,7 +69,12 @@ jest.mock('renderer/graph/LiveTraceCanvas', () => ({
 }));
 jest.mock('renderer/player/playerTrace', () => ({
   __esModule: true,
-  default: () => ({ curves: [], xScale: 'x', yScale: 'y' }),
+  // Scales that answer: the graph reads where the wave's floor and ceiling lie.
+  default: () => ({
+    curves: [],
+    xScale: (frequency: number) => frequency,
+    yScale: (gain: number) => -gain,
+  }),
 }));
 // A declaration, not a const: the factories below run when the amp is
 // imported, before any const in this file has its value.
@@ -115,9 +120,12 @@ describe('the folded line and a standard look', () => {
     );
     const trace = traceIn(container);
     expect(trace).not.toBeNull();
-    // Between the amp's floor and the line, so the line's floor lies over it.
+    // Between the amp's floor and the line, so the line's floor lies over it,
+    // and under its own veil, which is what quiets it.
     expect(trace?.previousElementSibling).toBe(screen.getByTestId('stage'));
-    expect(trace?.nextElementSibling).toBe(screen.getByTestId('strip'));
+    const veil = trace?.nextElementSibling;
+    expect(veil).toHaveClass('player-fold-veil');
+    expect(veil?.nextElementSibling).toBe(screen.getByTestId('strip'));
   });
 
   it('leaves a Plus scene alone behind the line', () => {

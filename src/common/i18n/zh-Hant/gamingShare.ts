@@ -19,7 +19,7 @@ export default {
   'gaming.people.roomCustom': '自訂聆聽室',
   'gaming.people.roomOff': '無聆聽室',
   'gaming.people.empty':
-    '還沒有人分享遊戲設定檔。分享一個您自己的，成為第一人。',
+    '還沒有人分享遊戲設定檔。分享一個你自己的，成為第一人。',
   'gaming.people.emptyWeek': '本週沒有新的分享。',
   'gaming.people.noMatch': '沒有符合搜尋的分享設定檔。',
   'gaming.people.offline': '無法載入社群。請檢查網路後再試一次。',
@@ -27,20 +27,20 @@ export default {
   'gaming.trying.mark': '試聽中',
   'gaming.trying.chip': '試聽中',
   'gaming.trying.text':
-    '{author} 的 {name} 正在 {game} 上播放。在您使用之前不會儲存任何內容。',
+    '{author} 的 {name} 正在 {game} 上播放。在你使用之前不會儲存任何內容。',
   'gaming.trying.stop': '停止試聽',
   'gaming.trying.use': '用於 {game}',
 
   'gaming.details.pick': 'FluidEQ 精選',
-  'gaming.details.add': '加入您的',
-  'gaming.details.inYours': '已在您的',
+  'gaming.details.add': '加入你的',
+  'gaming.details.inYours': '已在你的',
   'gaming.details.tryOn': '在 {game} 上試聽',
   'gaming.details.tryingOn': '正在 {game} 上試聽',
 
   'gamingShare.menu.label': '分享',
   'gamingShare.menu.show': '在社群中展示',
   'gamingShare.menu.showDetail':
-    '以您的 GitHub 名稱發佈到論壇的 Gaming presets 看板。',
+    '以你的 GitHub 名稱發佈到論壇的 Gaming presets 看板。',
   'gamingShare.menu.forum': '發佈到論壇…',
   'gamingShare.menu.forumDetail':
     '開啟一個附上此設定檔的新主題，可先寫幾句介紹。',
@@ -54,10 +54,10 @@ export default {
     '一個 .fluideq-gaming 檔案，任何有 FluidEQ 的人都能匯入。',
   'gamingShare.menu.exported': '已儲存',
   'gamingShare.menu.update': '在社群中更新',
-  'gamingShare.menu.updateDetail': '發佈後您修改過它。依現在的聲音更新貼文。',
+  'gamingShare.menu.updateDetail': '發佈後你修改過它。依現在的聲音更新貼文。',
   'gamingShare.menu.takeOut': '從社群撤下',
   'gamingShare.menu.takeOutDetail':
-    '關閉您的貼文。再次展示時，按讚和留言都會保留。',
+    '關閉你的貼文。再次展示時，按讚和留言都會保留。',
 
   'gamingShare.import.button': '匯入',
   'gamingShare.import.hint': '從論壇貼文、代碼或檔案加入遊戲設定檔',
@@ -88,7 +88,7 @@ export default {
     '用耳機播放時所在的聆聽室。用喇叭的話請不要包含。',
   'gamingShare.forum.includeCorrection': '包含我的耳機校正',
   'gamingShare.forum.includeCorrectionHint':
-    '預設關閉：它適合您的耳機，不適合別人的。',
+    '預設關閉：它適合你的耳機，不適合別人的。',
   'gamingShare.forum.template': '適用遊戲：\n試聽裝置：\n\n它的作用：',
 
   'gamingShare.card.kind': '遊戲設定檔',
@@ -96,7 +96,7 @@ export default {
   'gamingShare.card.footsteps': '腳步聲 {db}',
   'gamingShare.card.correction': '耳機校正',
   'gamingShare.card.add': '加入我的遊戲設定檔',
-  'gamingShare.card.added': '已在您的',
+  'gamingShare.card.added': '已在你的',
 
   'gamingShare.text.title': '{name} · FluidEQ 遊戲設定檔',
   'gamingShare.text.madeFor': '適用遊戲：{games}',

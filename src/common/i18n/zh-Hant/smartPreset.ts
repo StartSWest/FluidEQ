@@ -20,10 +20,10 @@ const smartPreset = {
   'smartPreset.step.measure': '測量唱片',
   'smartPreset.step.style': '讀取風格',
   'smartPreset.step.build': '產生曲線和濾波器',
-  'smartPreset.step.check': '在它的歌曲上檢查',
+  'smartPreset.step.check': '用它的歌曲檢查',
   'smartPreset.progress.starting': '開始測量',
   'smartPreset.progress.building': '正在產生預設組',
-  'smartPreset.progress.checking': '正在 {title} 上檢查',
+  'smartPreset.progress.checking': '正在用 {title} 檢查',
   'smartPreset.measured.songs': '{total} 首中的 {count} 首',
   'smartPreset.style.label': '風格',
   'smartPreset.style.none': '無風格',
@@ -66,10 +66,10 @@ const smartPreset = {
   'smartPreset.again': '重試',
   'smartPreset.auto.make': '用 Smart EQ 調音',
   'smartPreset.auto.hint':
-    '測量這張唱片，為它做出整套預設：曲線和濾波器。不用 AI。',
+    '測量這張唱片，為它做出整套預設組：曲線和濾波器。不用 AI。',
   'smartPreset.auto.album': '它的專輯',
   'smartPreset.graph.measuring': '測量中 {percent}%',
-  'smartPreset.graph.checking': '正在檢查預設',
+  'smartPreset.graph.checking': '正在檢查預設組',
   'smartPreset.graph.done': '正在播放草稿',
 } as const;
 

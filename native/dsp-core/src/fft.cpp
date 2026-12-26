@@ -12,12 +12,71 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "fluideq/convolver.h"
 
 #include <algorithm>
+#include <array>
+#include <atomic>
 #include <cmath>
 #include <cstdint>
+#include <mutex>
 #include <new>
 #include <vector>
 
+#include "fft_passes.h"
+
+namespace {
+
+/**
+ * The longest transform an audio callback runs, in points: the denoiser's
+ * window at 384 kHz. Longer ones are designed off that thread, and walk the
+ * stages above this one.
+ */
+constexpr uint32_t kTabledPoints = 16384;
+
+/**
+ * The twiddles every transform in the process shares, forward and inverse.
+ *
+ * Shared because a stage's twiddles depend on its own length and not on the
+ * transform's: fourteen convolvers in a room read the same 32 KB, where a
+ * table each would push their spectra out of the cache. Static, and never on
+ * the heap, so a transform finds it without a plan to carry and nothing has
+ * to outlive the last caller; the system gives it memory only for the stages
+ * that were asked for.
+ *
+ * Both ways are walked rather than one read with its sign turned round: at
+ * the first twiddle the inverse's imaginary part is +0 and the forward's
+ * turned round is -0, which can come out as the other zero.
+ *
+ * `ready` covers what is written: a filler only ever writes past it and
+ * moves it afterwards, so a transform on another thread reads finished
+ * stages or walks its own.
+ */
+struct TwiddleStore {
+  std::array<std::array<double, kTabledPoints>, 2> real;
+  std::array<std::array<double, kTabledPoints>, 2> imaginary;
+  std::atomic<uint32_t> ready;
+  std::mutex filling;
+};
+TwiddleStore g_twiddles;
+
+}  // namespace
+
 extern "C" {
+
+void feq_fft_prepare(uint32_t size) {
+  const uint32_t wanted = std::min(size, kTabledPoints);
+  const std::lock_guard<std::mutex> hold(g_twiddles.filling);
+  uint32_t ready =
+      std::max(1u, g_twiddles.ready.load(std::memory_order_relaxed));
+  while (ready * 2u <= wanted) {
+    // The stage of twice as many points has `ready` twiddles, at `ready`.
+    for (size_t way = 0; way < 2; ++way) {
+      FeqTwiddleWalk walk(ready * 2u, way != 0 ? 1 : 0);
+      walk.next(g_twiddles.real[way].data() + ready,
+                g_twiddles.imaginary[way].data() + ready, ready);
+    }
+    ready *= 2u;
+  }
+  g_twiddles.ready.store(ready, std::memory_order_release);
+}
 
 void feq_fft_in_place(double* real,
                       double* imaginary,
@@ -46,56 +105,11 @@ void feq_fft_in_place(double* real,
       (size & (size - 1)) != 0) {
     return;
   }
-  // Bit-reversal permutation, so the butterflies below can run in place.
-  for (uint32_t i = 1, j = 0; i < size; ++i) {
-    uint32_t bit = size >> 1;
-    for (; (j & bit) != 0; bit >>= 1) {
-      j ^= bit;
-    }
-    j ^= bit;
-    if (i < j) {
-      const double tr = real[i];
-      real[i] = real[j];
-      real[j] = tr;
-      const double ti = imaginary[i];
-      imaginary[i] = imaginary[j];
-      imaginary[j] = ti;
-    }
-  }
-  for (uint32_t length = 2; length <= size; length <<= 1) {
-    const double angle =
-        ((inverse != 0 ? 2.0 : -2.0) * 3.14159265358979323846) /
-        static_cast<double>(length);
-    const double step_real = std::cos(angle);
-    const double step_imaginary = std::sin(angle);
-    const uint32_t half = length / 2;
-    for (uint32_t start = 0; start < size; start += length) {
-      double twiddle_real = 1.0;
-      double twiddle_imaginary = 0.0;
-      for (uint32_t k = 0; k < half; ++k) {
-        const double top_real = real[start + k];
-        const double top_imaginary = imaginary[start + k];
-        const double bottom_real = real[start + k + half] * twiddle_real -
-                                   imaginary[start + k + half] *
-                                       twiddle_imaginary;
-        const double bottom_imaginary =
-            real[start + k + half] * twiddle_imaginary +
-            imaginary[start + k + half] * twiddle_real;
-        real[start + k] = top_real + bottom_real;
-        imaginary[start + k] = top_imaginary + bottom_imaginary;
-        real[start + k + half] = top_real - bottom_real;
-        imaginary[start + k + half] = top_imaginary - bottom_imaginary;
-        // The twiddle is advanced by repeated multiplication rather than
-        // recomputed with a transcendental per bin. The reference does the
-        // same, so the accumulated drift is part of what is being matched.
-        const double next_real =
-            twiddle_real * step_real - twiddle_imaginary * step_imaginary;
-        twiddle_imaginary =
-            twiddle_real * step_imaginary + twiddle_imaginary * step_real;
-        twiddle_real = next_real;
-      }
-    }
-  }
+  const uint32_t tabled = g_twiddles.ready.load(std::memory_order_acquire);
+  const size_t way = inverse != 0 ? 1u : 0u;
+  feq_fft_run<FeqLanes>(
+      real, imaginary, size, inverse,
+      {g_twiddles.real[way].data(), g_twiddles.imaginary[way].data()}, tabled);
 }
 
 /**
@@ -135,6 +149,7 @@ FeqDft* feq_dft_create(uint32_t size) {
     m *= 2;
   }
   plan->m = m;
+  feq_fft_prepare(m);
 
   plan->chirp_real.assign(size, 0.0);
   plan->chirp_imaginary.assign(size, 0.0);

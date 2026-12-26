@@ -35,6 +35,8 @@ import dspCurve from './dspCurve';
 import dspFootsteps from './dspFootsteps';
 import dspDynamics from './dspDynamics';
 import dspKnobEq from './dspKnobEq';
+import dspDialogue from './dspDialogue';
+import dspRecordedRooms from './dspRecordedRooms';
 import dspStageSave from './dspStageSave';
 import ownPresets from './ownPresets';
 import presetShare from './presetShare';
@@ -50,8 +52,10 @@ import tour from './tour';
 import tour24 from './tour24';
 import tour26 from './tour26';
 import tour27 from './tour27';
+import tour31 from './tour31';
 import help from './help';
 import helpDetails from './helpDetails';
+import keys from './keys';
 import about from './about';
 import account from './account';
 import forum from './forum';
@@ -74,6 +78,10 @@ import lyricsHandoff from './lyricsHandoff';
 import engineUpdate from './engineUpdate';
 import lighting from './lighting';
 import lookStore from './lookStore';
+import dress from './dress';
+import plusNews from './plusNews';
+import themeLines from './themeLines';
+import themeShow from './themeShow';
 import fluidWallpapers from './fluidWallpapers';
 import bugReport from './bugReport';
 import review from './review';
@@ -115,6 +123,8 @@ const ja: Partial<Dictionary> = {
   ...dspFootsteps,
   ...dspDynamics,
   ...dspKnobEq,
+  ...dspDialogue,
+  ...dspRecordedRooms,
   ...dspStageSave,
   ...ownPresets,
   ...presetShare,
@@ -130,8 +140,10 @@ const ja: Partial<Dictionary> = {
   ...tour24,
   ...tour26,
   ...tour27,
+  ...tour31,
   ...help,
   ...helpDetails,
+  ...keys,
   ...about,
   ...account,
   ...forum,
@@ -154,6 +166,10 @@ const ja: Partial<Dictionary> = {
   ...engineUpdate,
   ...lighting,
   ...lookStore,
+  ...dress,
+  ...plusNews,
+  ...themeLines,
+  ...themeShow,
   ...fluidWallpapers,
   ...bugReport,
   ...review,

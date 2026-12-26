@@ -17,10 +17,9 @@ import type { IProjectList } from '../../../main/memberScenes/studioProjects';
 
 /**
  * The scan behind the project picker (Ivan, 2026-11-29: "find scan new
- * things", "I can't open FluidWallpapers scenes in FluidEQ Studio?? we
- * should be able to, as we do in FluidWallpapers where we open FluidEQ
- * scenes"): the scenes in the projects folder, in FluidWallpapers' Studio
- * and in listed folders of scenes, that are not on the list yet.
+ * things"): the scenes in the projects folder and in listed folders of
+ * scenes that are not on the list yet; never FluidWallpapers' (2026-12-21:
+ * "lets NOT show the wallpers app scenes inside fluid eq studio").
  */
 
 let base: string;
@@ -69,8 +68,7 @@ const wallpapersList = (list: unknown, adopted: string[] = []) => {
   );
 };
 
-const folders = (scan: { found: { folder: string }[] }) =>
-  scan.found.map((scene_) => scene_.folder);
+const folders = (scan: { found: string[] }) => scan.found;
 
 describe('finding new scenes', () => {
   it('finds the scenes in the projects folder that are not listed', async () => {
@@ -118,9 +116,8 @@ describe('finding new scenes', () => {
 
 describe('a folder of projects listed as a project', () => {
   it('is found to be one, two levels deep, with its first scene', async () => {
-    // FluidWallpapers' layout on Ivan's machine.
-    const studio = path.join(documents, 'FluidWallpapers Studio');
-    const skyline = scene(path.join(studio, 'LilinWallpapers', 'Skyline'));
+    const studio = path.join(documents, 'My scenes');
+    const skyline = scene(path.join(studio, 'Lilin', 'Skyline'));
     const scan = await findNewProjects(listed(studio), projectsRoot);
     expect(scan.roots).toEqual([{ folder: studio, first: skyline }]);
     expect(folders(scan)).toEqual([skyline]);
@@ -143,56 +140,41 @@ describe('a folder of projects listed as a project', () => {
 });
 
 describe('FluidWallpapers’ Studio', () => {
-  it('lists its projects with their kinds, as FluidWallpapers reads FluidEQ’s', async () => {
+  it('keeps its projects: none is found here, listed there or not', async () => {
     const wallpapers = path.join(documents, 'FluidWallpapers Studio', 'Lilin');
     const skyline = scene(path.join(wallpapers, 'Skyline'));
-    const madeForFluideq = scene(path.join(wallpapers, 'Glow'));
-    const adoptedFromFluideq = scene(path.join(projectsRoot, 'Dancing Pet'));
-    const opened = scene(path.join(base, 'Downloaded'));
-    const unlisted = scene(path.join(wallpapers, 'Unlisted'));
-    const lookInside = scene(path.join(base, 'FluidEQ - aurora'));
-    wallpapersList(
-      {
-        root: wallpapers,
-        projects: [
-          { id: 'a', folder: skyline, openedAt: 5 },
-          { id: 'b', folder: madeForFluideq, openedAt: 4, kind: 'fluideq' },
-          { id: 'c', folder: adoptedFromFluideq, openedAt: 3 },
-          { id: 'd', folder: opened, openedAt: 2, origin: 'opened' },
-          { id: 'e', folder: lookInside, openedAt: 1, official: 'aurora' },
-        ],
-      },
-      ['c'],
-    );
+    scene(path.join(wallpapers, 'Unlisted'));
+    // FluidEQ's own, whatever the other app's list says of it.
+    const adopted = scene(path.join(projectsRoot, 'Dancing Pet'));
+    wallpapersList({
+      root: wallpapers,
+      projects: [
+        { id: 'a', folder: skyline, openedAt: 5 },
+        { id: 'c', folder: adopted, openedAt: 3 },
+      ],
+    });
     const theirs = await readFluidWallpapersStudio(appData, documents);
     expect(theirs.roots).toEqual([
       wallpapers,
       path.join(documents, 'FluidWallpapers Studio'),
     ]);
-    const scan = await findNewProjects(listed(), projectsRoot, theirs);
-    const byFolder = new Map(scan.found.map((each) => [each.folder, each]));
-    expect(byFolder.get(skyline)).toEqual({
-      folder: skyline,
-      kind: 'wallpaper',
-      own: true,
+    // Its folder opened as a folder of projects once does not bring them back.
+    const list: IProjectList = { projects: [], roots: [wallpapers] };
+    expect(folders(await findNewProjects(list, projectsRoot, theirs))).toEqual([
+      adopted,
+    ]);
+    // The control: not known to be its folder, they are found.
+    expect(folders(await findNewProjects(list, projectsRoot))).toHaveLength(3);
+  });
+
+  it('hides nothing of FluidEQ’s when its folder is one that holds FluidEQ’s', async () => {
+    const mine = scene(path.join(documents, 'Loose scene'));
+    const known = scene(path.join(projectsRoot, 'Known'));
+    const list: IProjectList = { projects: [], roots: [documents] };
+    const scan = await findNewProjects(list, projectsRoot, {
+      roots: [documents],
     });
-    expect(byFolder.get(madeForFluideq)).toEqual({
-      folder: madeForFluideq,
-      own: true,
-    });
-    expect(byFolder.get(adoptedFromFluideq)).toEqual({
-      folder: adoptedFromFluideq,
-      own: true,
-    });
-    // Opened from elsewhere in FluidWallpapers: still somebody's files.
-    expect(byFolder.get(opened)).toEqual({ folder: opened });
-    // In its projects folder, unlisted: a wallpaper, careful.
-    expect(byFolder.get(unlisted)).toEqual({
-      folder: unlisted,
-      kind: 'wallpaper',
-    });
-    // Its look-inside copies are FluidEQ's own scenes, opened FluidEQ's way.
-    expect(byFolder.has(lookInside)).toBe(false);
+    expect(folders(scan).sort()).toEqual([known, mine].sort());
   });
 
   it('reads nothing when FluidWallpapers is not on this computer', async () => {

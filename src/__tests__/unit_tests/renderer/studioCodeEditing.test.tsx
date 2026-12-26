@@ -36,6 +36,7 @@ import {
   undo,
 } from '../../../renderer/studio/codeHistory';
 import { resetStudioStore } from '../../../renderer/studio/studioStore';
+import { pressesOf } from '../../utils/letterPresses';
 
 jest.mock('../../../renderer/utils/I18nContext', () => ({
   useTranslation: () => ({
@@ -93,6 +94,49 @@ beforeEach(() => {
     value: {
       ipcRenderer: { writeStudioCode, checkStudioCode, readStudioProjectCode },
     },
+  });
+});
+
+describe('a draft left for another tab', () => {
+  it('is there on the way back, Undo and all, and can be saved', async () => {
+    const { unmount } = await show();
+    await type(AFTER);
+    unmount();
+    await show();
+    expect(editor()).toHaveValue(AFTER);
+    // The same file it started from: nothing from outside to choose over it.
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(button('studio.code.save')).toBeEnabled();
+    await act(async () => {
+      fireEvent.click(button('studio.code.undo'));
+    });
+    expect(editor()).toHaveValue(BEFORE);
+  });
+
+  it('is offered what was saved outside meanwhile, never written over', async () => {
+    const { unmount } = await show();
+    await type(AFTER);
+    unmount();
+    await show({ source: source('void main() {}') });
+    expect(editor()).toHaveValue(AFTER);
+    expect(button('studio.code.keep')).toBeInTheDocument();
+  });
+
+  it('is another project’s nowhere, and nothing once saved', async () => {
+    const first = await show();
+    await type(AFTER);
+    first.unmount();
+    const second = await show({ projectId: 'two' });
+    expect(editor()).toHaveValue(BEFORE);
+    second.unmount();
+    const third = await show();
+    await act(async () => {
+      fireEvent.click(button('studio.code.save'));
+    });
+    third.unmount();
+    await show({ source: source(AFTER) });
+    expect(editor()).toHaveValue(AFTER);
+    expect(button('studio.code.undo')).toBeDisabled();
   });
 });
 
@@ -174,6 +218,27 @@ describe('a draft that fails its check', () => {
   });
 });
 
+describe('Ctrl+S', () => {
+  it('saves the draft on every keyboard, by one key of it', async () => {
+    await show();
+    await type(AFTER);
+    // Refused, so that the draft stays and each press has it to save.
+    writeStudioCode.mockResolvedValue('failed');
+    await pressesOf('s').reduce(async (done, { layout, key, code, isIt }) => {
+      await done;
+      writeStudioCode.mockClear();
+      await act(async () => {
+        fireEvent.keyDown(editor(), { key, code, ctrlKey: true });
+      });
+      expect([layout, writeStudioCode.mock.calls.length]).toEqual([
+        layout,
+        isIt ? 1 : 0,
+      ]);
+    }, Promise.resolve());
+    expect(editor()).toHaveValue(AFTER);
+  });
+});
+
 describe('Undo, Redo and Discard', () => {
   it('step back and forward through the draft, from the buttons and the keys', async () => {
     await show();
@@ -186,6 +251,36 @@ describe('Undo, Redo and Discard', () => {
     expect(editor()).toHaveValue(BEFORE);
     fireEvent.keyDown(editor(), { key: 'y', ctrlKey: true });
     expect(editor()).toHaveValue(AFTER);
+    await act(async () => {});
+  });
+
+  // Z and Y change places on a German keyboard, and Z and W on a French one.
+  it('hear their keys on every keyboard, each once', async () => {
+    await show();
+    await type(AFTER);
+    const press = ({ key, code }: { key: string; code: string }) =>
+      fireEvent.keyDown(editor(), { key, code, ctrlKey: true });
+    pressesOf('z').forEach((typed) => {
+      press(typed);
+      // What stands in Z's place may be the Y of Redo: nothing to redo.
+      expect([typed.layout, (editor() as HTMLTextAreaElement).value]).toEqual([
+        typed.layout,
+        typed.isIt ? BEFORE : AFTER,
+      ]);
+      fireEvent.keyDown(editor(), { key: 'y', ctrlKey: true });
+    });
+    expect(editor()).toHaveValue(AFTER);
+    fireEvent.keyDown(editor(), { key: 'z', ctrlKey: true });
+    pressesOf('y').forEach((typed) => {
+      press(typed);
+      expect([typed.layout, (editor() as HTMLTextAreaElement).value]).toEqual([
+        typed.layout,
+        typed.isIt ? AFTER : BEFORE,
+      ]);
+      if (typed.isIt) {
+        fireEvent.keyDown(editor(), { key: 'z', ctrlKey: true });
+      }
+    });
     await act(async () => {});
   });
 

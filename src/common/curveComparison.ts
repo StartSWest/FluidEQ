@@ -12,7 +12,7 @@ export interface ICurveComparisonStatus {
   hasSampledCurves: boolean;
   supported: boolean;
   active: boolean;
-  /** Only parametric band groups add a new FIR buffer on selecting Linear. */
+  /** Which groups have bands, for the FIR selecting Linear puts them in. */
   bandPhaseScopes?: { eq: boolean; curves: boolean };
 }
 

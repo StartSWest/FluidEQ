@@ -16,7 +16,7 @@ import { tellAmpTouch } from './ampTuning';
  * so it is asked first.
  */
 const TUNING: readonly (readonly [string, TGraphCurve])[] = [
-  ['.player-bands > .player-band', 'total'],
+  ['.player-bands > :is(.player-band, .amp-device-preamp)', 'total'],
   ['.player-tone .tone-knob:has(.player-tone__auto)', 'total'],
   ['.player-bands__faders', 'eq'],
   ['.player-tone', 'tone'],

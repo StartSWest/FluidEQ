@@ -11,6 +11,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import path from 'path';
 import {
   applyScan,
+  withoutWallpapers,
   withRoots,
   withScanned,
 } from '../../../main/memberScenes/scannedProjects';
@@ -23,8 +24,8 @@ import {
 
 /**
  * What a scan for new projects does to the Studio's list (Ivan,
- * 2026-11-29: "find scan new things", "I can't open FluidWallpapers scenes
- * in FluidEQ Studio??").
+ * 2026-11-29: "find scan new things"; 2026-12-21: "lets NOT show the wallpers
+ * app scenes inside fluid eq studio").
  */
 
 const at = (name: string) => path.join(path.resolve('/scenes'), name);
@@ -34,10 +35,10 @@ describe('projects found by a scan', () => {
     let list = withFolder({ projects: [] }, at('city'), 5);
     const open = list.active;
     const found = withScanned(list, [
-      { folder: at('city') },
-      { folder: at('sea') },
-      { folder: at('sea') },
-      { folder: at('forest') },
+      at('city'),
+      at('sea'),
+      at('sea'),
+      at('forest'),
     ]);
     expect(found.added).toBe(2);
     list = found.list;
@@ -50,26 +51,10 @@ describe('projects found by a scan', () => {
       list.projects.find((project) => project.folder === at('sea'))?.origin,
     ).toBe('opened');
     // Nothing new: the same list back, untouched.
-    expect(withScanned(list, [{ folder: at('sea') }])).toEqual({
+    expect(withScanned(list, [at('sea')])).toEqual({
       list,
       added: 0,
     });
-  });
-
-  it('keeps a wallpaper FluidWallpapers made as the member’s own, and a wallpaper', () => {
-    const { list } = withScanned({ projects: [] }, [
-      { folder: at('skyline'), kind: 'wallpaper', own: true },
-      { folder: at('fluid'), kind: 'fluideq', own: true },
-    ]);
-    const skyline = list.projects.find(
-      (project) => project.folder === at('skyline'),
-    );
-    expect(skyline?.kind).toBe('wallpaper');
-    expect(skyline?.origin).toBeUndefined();
-    // FluidEQ's own kind is the absent one, as every project's always was.
-    expect(
-      list.projects.find((project) => project.folder === at('fluid'))?.kind,
-    ).toBeUndefined();
   });
 
   it('never pushes a project the member opened off a full list', () => {
@@ -77,12 +62,12 @@ describe('projects found by a scan', () => {
     for (let index = 0; index < MAX_STUDIO_PROJECTS; index += 1) {
       list = withFolder(list, at(`opened-${index}`), index + 1);
     }
-    const found = withScanned(list, [{ folder: at('late') }]);
+    const found = withScanned(list, [at('late')]);
     expect(found.added).toBe(0);
     expect(found.list.projects).toHaveLength(MAX_STUDIO_PROJECTS);
     // The control: one place free, and the found folder takes it.
     const roomy = withScanned({ ...list, projects: list.projects.slice(1) }, [
-      { folder: at('late') },
+      at('late'),
     ]);
     expect(roomy.added).toBe(1);
   });
@@ -92,9 +77,9 @@ describe('projects found by a scan', () => {
     list = withFolder(list, at('sea'), 2);
     const sea = list.projects.find((project) => project.folder === at('sea'));
     list = without(list, sea?.id ?? '');
-    expect(withScanned(list, [{ folder: at('sea') }]).added).toBe(0);
+    expect(withScanned(list, [at('sea')]).added).toBe(0);
     // The control: a folder never taken off is added.
-    expect(withScanned(list, [{ folder: at('forest') }]).added).toBe(1);
+    expect(withScanned(list, [at('forest')]).added).toBe(1);
   });
 
   it('keeps more projects than one projects folder held on the day it was raised', () => {
@@ -123,7 +108,7 @@ describe('a folder of projects listed as a project', () => {
     list = withFolder(list, at('FluidWallpapers Studio'), 2);
     const skyline = at('FluidWallpapers Studio/LilinWallpapers/Skyline');
     const applied = applyScan(list, {
-      found: [{ folder: skyline, kind: 'wallpaper', own: true }],
+      found: [skyline],
       roots: [{ folder: at('FluidWallpapers Studio'), first: skyline }],
     });
     expect(applied.changed).toBe(true);
@@ -143,7 +128,7 @@ describe('a folder of projects listed as a project', () => {
     let list = withFolder({ projects: [] }, at('shelf'), 1);
     list = withFolder(list, at('city'), 2);
     const applied = applyScan(list, {
-      found: [{ folder: at('shelf/one') }],
+      found: [at('shelf/one')],
       roots: [{ folder: at('shelf'), first: at('shelf/one') }],
     });
     expect(
@@ -153,5 +138,57 @@ describe('a folder of projects listed as a project', () => {
     ).toBe(at('city'));
     const still = applyScan(applied.list, { found: [], roots: [] });
     expect(still).toEqual({ list: applied.list, added: 0, changed: false });
+  });
+});
+
+describe('what is FluidWallpapers’', () => {
+  const HOME = at('FluidEQ Studio');
+  const THEIRS = { roots: [at('FluidWallpapers Studio')] };
+  const inside = (root: string, name: string) => path.join(root, name);
+  const project = (folder: string, openedAt: number, kind?: 'wallpaper') => ({
+    id: `00000000-0000-4000-8000-${String(openedAt).padStart(12, '0')}`,
+    folder,
+    openedAt,
+    ...(kind ? { kind } : {}),
+  });
+  const bloom = project(inside(HOME, 'Bloom'), 4);
+  const glow = project(at('Glow'), 2);
+  const savanna = project(inside(THEIRS.roots[0], 'Savanna'), 9, 'wallpaper');
+  const cat = project(inside(THEIRS.roots[0], 'Cat'), 1);
+
+  it('goes off the list, and nothing of FluidEQ’s does', () => {
+    const list = {
+      projects: [savanna, bloom, glow, cat],
+      active: bloom.id,
+      roots: [THEIRS.roots[0], at('shelf')],
+      root: HOME,
+    };
+    expect(withoutWallpapers(list, THEIRS, HOME)).toEqual({
+      projects: [bloom, glow],
+      active: bloom.id,
+      roots: [at('shelf')],
+      root: HOME,
+    });
+  });
+
+  it('hands the bench to the project worked on last when it was the open one', () => {
+    const list = { projects: [savanna, glow, bloom], active: savanna.id };
+    expect(withoutWallpapers(list, THEIRS, HOME).active).toBe(bloom.id);
+    // Nobody's left to open: none is.
+    expect(
+      withoutWallpapers(
+        { projects: [savanna], active: savanna.id },
+        THEIRS,
+        HOME,
+      ),
+    ).toEqual({ projects: [] });
+  });
+
+  it('is never what lives in FluidEQ’s own folder, whatever is said of it', () => {
+    const list = {
+      projects: [project(inside(HOME, 'Vortex'), 3, 'wallpaper')],
+    };
+    // The same list back, so nothing is written.
+    expect(withoutWallpapers(list, THEIRS, HOME)).toBe(list);
   });
 });

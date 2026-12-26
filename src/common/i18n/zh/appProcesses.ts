@@ -47,6 +47,8 @@ const appProcesses: Record<keyof typeof en, string> = {
   'app.processes.name.gameCard': '游戏通知',
   'app.processes.what.gameCard':
     '桌面上的通知：游戏启动时告诉你它的声音已启用，关闭游戏时告诉你音乐的声音已恢复。显示几秒后自动关闭。',
+  'app.processes.name.ornaments': '窗口装饰',
+  'app.processes.what.ornaments': '窗口主题挂在窗口外面的彩灯和图片。',
   'app.processes.name.trayMenu': '托盘菜单',
   'app.processes.what.trayMenu':
     '任务栏托盘中 FluidEQ 图标的菜单。指针停在图标上或菜单打开时它才存在，之后就会消失。',
@@ -90,14 +92,14 @@ const appProcesses: Record<keyof typeof en, string> = {
   'app.processes.gpuMemory': 'GPU 内存',
   'app.processes.io': 'I/O',
   'app.processes.memoryHelp':
-    '每个进程单独占用的内存，共享部分只算一次：即任务管理器的“内存”列。',
+    '每个进程单独占用的内存，与任务管理器的“内存”列相同。多个进程共享的内存不计入任何一个数值，两边都是如此。',
   'app.processes.cpuHelp':
-    '最近两秒内占全部处理器的比例，算法与任务管理器相同。',
+    '最近两秒内占全部处理器的比例，算法与任务管理器的“详细信息”选项卡相同。',
   'app.processes.gpuHelp':
-    '最近两秒内最忙的图形引擎的占用率，与任务管理器的 GPU 列相同。下方是哪个引擎。',
+    '最近两秒内最忙的图形引擎的占用率，与任务管理器的 GPU 列相同。下方是哪个引擎。FluidEQ 被遮住或最小化时不绘制任何内容，所以任务管理器盖在上面时，该列会降到 0%。',
   'app.processes.gpuMemoryHelp': '显卡自身的内存。下方是显卡借用的电脑内存。',
   'app.processes.ioHelp':
-    '最近两秒内每秒读写的全部数据：文件，以及 FluidEQ 各进程之间互相传递的工作。',
+    '每秒的全部读写：不仅是文件，也包括 FluidEQ 各进程之间传递工作，例如界面把绘制交给图形进程，这会在双方各算一次。任务管理器“磁盘”列中仅限磁盘的数值，Windows 只提供给以管理员身份运行的程序。',
   'app.processes.megabytes': '{value} MB',
   'app.processes.megabytesPerSecond': '{value} MB/s',
   'app.processes.gpuShared': '共享 +{value} MB',
@@ -105,8 +107,10 @@ const appProcesses: Record<keyof typeof en, string> = {
   'app.processes.totalLabel': 'FluidEQ 合计',
   'app.processes.totalWhat':
     '上面所有行，但不含与其他程序共用的 Windows 音频服务。FluidEQ 只是为你打开的程序（比如浏览器）不属于 FluidEQ，不会列出。',
-  'app.processes.ioNote':
-    'I/O 计算每一次读写：不仅是文件，也包括 FluidEQ 各进程之间传递工作，例如界面把绘制交给图形进程。任务管理器“磁盘”列中仅限磁盘的数值，Windows 只提供给以管理员身份运行的程序。',
+  'app.processes.resize': '拖动以调整“{column}”的宽度。双击可恢复原来的宽度。',
+  'app.processes.counted': '每个数值统计什么',
+  'app.processes.ended': '已结束',
+  'app.processes.noScene': '没有正在播放的场景。',
   'app.processes.sharedTag': '不计入合计',
   'app.processes.name.crashReporter': '崩溃报告',
   'app.processes.what.crashReporter':

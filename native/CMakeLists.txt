@@ -105,6 +105,8 @@ add_library(fluideq-dsp-core STATIC
   dsp-core/src/room_ambience.cpp
   dsp-core/src/room_comparison.cpp
   dsp-core/src/room_rate.cpp
+  dsp-core/src/room_recording.cpp
+  dsp-core/src/room_paths.cpp
   dsp-core/src/bass_forge.cpp
   dsp-core/src/bass_forge_meters.cpp
   dsp-core/src/bass_punch.cpp
@@ -132,6 +134,8 @@ add_library(fluideq-dsp-core STATIC
   dsp-core/src/footsteps_decide.cpp
   dsp-core/src/footsteps_headroom.cpp
   dsp-core/src/game_dialogue.cpp
+  dsp-core/src/dialogue.cpp
+  dsp-core/src/dialogue_decide.cpp
   dsp-core/src/game_environment.cpp
   dsp-core/src/game_shared.cpp
   dsp-core/src/compander.cpp
@@ -158,11 +162,13 @@ add_library(fluideq-dsp-core STATIC
   dsp-core/src/chain_stages.cpp
   dsp-core/src/chain_linear.cpp
   dsp-core/src/chain_transfer.cpp
+  dsp-core/src/chain_crossing.cpp
   dsp-core/src/chain_source.cpp
   dsp-core/src/chain_tone.cpp
   dsp-core/src/chain_decode.cpp
   dsp-core/src/chain_deesser.cpp
   dsp-core/src/chain_footsteps.cpp
+  dsp-core/src/chain_dialogue.cpp
   dsp-core/src/resampler.cpp
   dsp-core/src/player.cpp
   dsp-core/src/player_roles.cpp
@@ -294,6 +300,16 @@ add_test(NAME knob-eq-change COMMAND fluideq-knob-eq-change-test)
 add_executable(fluideq-knob-eq-chain-test dsp-core/tests/knob_eq_chain_test.cpp)
 target_link_libraries(fluideq-knob-eq-chain-test PRIVATE fluideq-dsp-core feq_strict)
 add_test(NAME knob-eq-chain COMMAND fluideq-knob-eq-chain-test)
+# Dialogue: a film's voices held over its blasts and its score.
+add_executable(fluideq-dialogue-test dsp-core/tests/dialogue_test.cpp)
+target_link_libraries(fluideq-dialogue-test PRIVATE fluideq-dsp-core feq_strict)
+add_test(NAME dialogue COMMAND fluideq-dialogue-test)
+# One sample that is not a number, and the rack playing on after it.
+add_executable(fluideq-chain-broken-sample-test
+  dsp-core/tests/chain_broken_sample_test.cpp)
+target_link_libraries(fluideq-chain-broken-sample-test
+  PRIVATE fluideq-dsp-core feq_strict)
+add_test(NAME chain-broken-sample COMMAND fluideq-chain-broken-sample-test)
 # Saturation's drive on its own: none exact, its taper, its glides.
 add_executable(fluideq-drive-test dsp-core/tests/drive_test.cpp)
 target_link_libraries(fluideq-drive-test PRIVATE fluideq-dsp-core feq_strict)
@@ -339,6 +355,17 @@ add_executable(fluideq-bass-isolate-test dsp-core/tests/bass_isolate_test.cpp)
 target_link_libraries(fluideq-bass-isolate-test
   PRIVATE fluideq-dsp-core feq_strict)
 add_test(NAME bass-isolate COMMAND fluideq-bass-isolate-test)
+
+# The transform and the convolver against the plain ones they were, bit by bit:
+# faster is the only thing they may be.
+add_executable(fluideq-fft-test dsp-core/tests/fft_test.cpp)
+target_link_libraries(fluideq-fft-test PRIVATE fluideq-dsp-core feq_strict)
+add_test(NAME fft COMMAND fluideq-fft-test)
+add_executable(fluideq-convolver-exact-test
+  dsp-core/tests/convolver_exact_test.cpp)
+target_link_libraries(fluideq-convolver-exact-test
+  PRIVATE fluideq-dsp-core feq_strict)
+add_test(NAME convolver-exact COMMAND fluideq-convolver-exact-test)
 
 add_executable(fluideq-denoise-test dsp-core/tests/denoise_test.cpp)
 target_link_libraries(fluideq-denoise-test PRIVATE fluideq-dsp-core feq_strict)
@@ -401,6 +428,10 @@ add_test(NAME chain-meters COMMAND fluideq-chain-meters-test)
 add_executable(fluideq-chain-transfer-test dsp-core/tests/chain_transfer_test.cpp)
 target_link_libraries(fluideq-chain-transfer-test PRIVATE fluideq-dsp-core feq_strict)
 add_test(NAME chain-transfer COMMAND fluideq-chain-transfer-test)
+# One filter switched: the rack goes on, and that stage alone plays both ways.
+add_executable(fluideq-chain-crossing-test dsp-core/tests/chain_crossing_test.cpp)
+target_link_libraries(fluideq-chain-crossing-test PRIVATE fluideq-dsp-core feq_strict)
+add_test(NAME chain-crossing COMMAND fluideq-chain-crossing-test)
 add_executable(fluideq-chain-switch-test dsp-core/tests/chain_switch_test.cpp)
 target_link_libraries(fluideq-chain-switch-test PRIVATE fluideq-dsp-core feq_strict)
 add_test(NAME chain-switch COMMAND fluideq-chain-switch-test)
@@ -465,6 +496,12 @@ add_test(NAME room-rate COMMAND fluideq-room-rate-test)
 add_executable(fluideq-room-converted-test dsp-core/tests/room_converted_test.cpp)
 target_link_libraries(fluideq-room-converted-test PRIVATE fluideq-dsp-core feq_strict)
 add_test(NAME room-converted COMMAND fluideq-room-converted-test)
+
+# A recorded room: against a convolution done the slow way, at the volume of
+# the sound without it, through its fades, and what it costs at every rate.
+add_executable(fluideq-room-recording-test dsp-core/tests/room_recording_test.cpp)
+target_link_libraries(fluideq-room-recording-test PRIVATE fluideq-dsp-core feq_strict)
+add_test(NAME room-recording COMMAND fluideq-room-recording-test)
 
 add_executable(fluideq-room-contract-test dsp-core/tests/room_contract_test.cpp)
 target_link_libraries(fluideq-room-contract-test PRIVATE fluideq-dsp-core feq_strict)
@@ -569,6 +606,78 @@ if(WIN32)
   add_subdirectory(system-apo)
 endif()
 
+# The song files, opened: the formats, and a file's channels onto the player's.
+# A library of its own because its tests need it without a device.
+add_library(fluideq-decoders STATIC
+  dsp-host/src/decoders/any_decoder.cpp
+  dsp-host/src/decoders/channel_levels.cpp
+  dsp-host/src/decoders/fold_level.cpp
+  dsp-host/src/decoders/source_layout.cpp
+  dsp-host/src/decoders/pcm_decoder.cpp
+  dsp-host/src/decoders/compressed_decoder.cpp
+  dsp-host/src/decoders/vendor/vendor.cpp
+)
+target_link_libraries(fluideq-decoders PUBLIC fluideq-dsp-core PRIVATE feq_strict)
+if(WIN32)
+  # The platform decoder: AAC since Windows 7, WMA since Vista, and the MPEG-4
+  # and ASF containers around them. Microsoft licenses those codecs for the
+  # operating system, so this is the one route to m4a and wma that costs
+  # nothing to link and carries no patent question into a binary that is sold.
+  target_sources(fluideq-decoders PRIVATE
+    dsp-host/src/decoders/platform/windows/media_foundation_decoder.cpp)
+  target_link_libraries(fluideq-decoders PUBLIC
+    ole32 mfplat mfreadwrite mfuuid propsys)
+else()
+  target_sources(fluideq-decoders PRIVATE
+    dsp-host/src/decoders/platform/unsupported_media_decoder.cpp)
+endif()
+
+# A whole song read by a process of its own: as columns (the host's
+# --song-wave), or measured (its --song-level).
+add_library(fluideq-whole-song STATIC
+  dsp-host/src/whole_song.cpp
+  dsp-host/src/song_wave.cpp
+  dsp-host/src/song_level.cpp
+  dsp-host/src/parent_watch.cpp
+)
+target_link_libraries(fluideq-whole-song PUBLIC fluideq-decoders PRIVATE feq_strict)
+if(WIN32)
+  target_sources(fluideq-whole-song PRIVATE
+    dsp-host/src/platform/windows/background_work_windows.cpp)
+else()
+  target_sources(fluideq-whole-song PRIVATE
+    dsp-host/src/platform/background_work_posix.cpp)
+  target_link_libraries(fluideq-whole-song PUBLIC Threads::Threads)
+endif()
+
+add_executable(fluideq-source-channels-test
+  dsp-host/tests/source_channels_test.cpp)
+target_link_libraries(fluideq-source-channels-test
+  PRIVATE fluideq-decoders feq_strict)
+add_test(NAME source-channels COMMAND fluideq-source-channels-test
+  "${CMAKE_CURRENT_SOURCE_DIR}/dsp-host/tests/fixtures/five-one.ogg")
+
+add_executable(fluideq-fold-level-test dsp-host/tests/fold_level_test.cpp)
+target_link_libraries(fluideq-fold-level-test
+  PRIVATE fluideq-decoders feq_strict)
+add_test(NAME fold-level COMMAND fluideq-fold-level-test)
+
+add_executable(fluideq-channel-levels-test
+  dsp-host/tests/channel_levels_test.cpp)
+target_link_libraries(fluideq-channel-levels-test
+  PRIVATE fluideq-decoders feq_strict)
+add_test(NAME channel-levels COMMAND fluideq-channel-levels-test)
+
+add_executable(fluideq-song-wave-test dsp-host/tests/song_wave_test.cpp)
+target_link_libraries(fluideq-song-wave-test
+  PRIVATE fluideq-whole-song feq_strict)
+add_test(NAME song-wave COMMAND fluideq-song-wave-test)
+
+add_executable(fluideq-song-level-test dsp-host/tests/song_level_test.cpp)
+target_link_libraries(fluideq-song-level-test
+  PRIVATE fluideq-whole-song feq_strict)
+add_test(NAME song-level COMMAND fluideq-song-level-test)
+
 add_executable(fluideq-dsp-host
   dsp-host/src/main.cpp
   dsp-host/src/host_audio.cpp
@@ -577,14 +686,11 @@ add_executable(fluideq-dsp-host
   dsp-host/src/host_device.cpp
   dsp-host/src/host_telemetry.cpp
   dsp-host/src/host_wire.cpp
-  dsp-host/src/decoders/pcm_decoder.cpp
-  dsp-host/src/decoders/compressed_decoder.cpp
-  dsp-host/src/decoders/vendor/vendor.cpp
-  dsp-host/src/parent_watch.cpp
-  # The room's head file, the same text the engine reads.
+  # The room's head and recording files, the same ones the engine reads.
   system-apo/src/room_head.cpp
+  system-apo/src/room_recording_file.cpp
 )
-target_link_libraries(fluideq-dsp-host PRIVATE fluideq-dsp-core feq_strict)
+target_link_libraries(fluideq-dsp-host PRIVATE fluideq-whole-song feq_strict)
 target_include_directories(fluideq-dsp-host PRIVATE system-apo/src)
 
 # Warnings-as-errors, off for the vendored decoders and nowhere else — on
@@ -620,15 +726,6 @@ if(WIN32)
   set_source_files_properties(dsp-host/src/platform/windows/host.rc
     PROPERTIES COMPILE_DEFINITIONS
       "FEQ_HOST_VERSION_STRING=\"${FEQ_CORE_VERSION}\"")
-  # The platform decoder: AAC since Windows 7, WMA since Vista, and the MPEG-4
-  # and ASF containers around them. Microsoft licenses those codecs for the
-  # operating system, so this is the one route to m4a and wma that costs
-  # nothing to link and carries no patent question into a binary that is sold.
-  target_sources(fluideq-dsp-host PRIVATE
-    dsp-host/src/decoders/platform/windows/media_foundation_decoder.cpp)
-  # Both ship with Windows. WASAPI is a user-mode COM API: no driver, no
-  # kernel component, nothing to install and nothing to sign — and the Media
-  # Foundation libraries below are the same kind of thing.
   # What this process costs, which only this process can cheaply see: Electron
   # measures its own children and the host is not one of them.
   target_sources(fluideq-dsp-host PRIVATE
@@ -640,14 +737,12 @@ if(WIN32)
   # `advapi32` is the service control manager, which the device watch asks to
   # be told when Windows Audio is running again.
   target_link_libraries(fluideq-dsp-host PRIVATE
-    ole32 avrt mfplat mfreadwrite mfuuid propsys psapi advapi32)
+    ole32 avrt psapi advapi32)
 
 else()
   target_sources(fluideq-dsp-host PRIVATE
     dsp-host/src/platform/unsupported_backend.cpp
-    dsp-host/src/platform/unsupported_process_stats.cpp
-    dsp-host/src/decoders/platform/unsupported_media_decoder.cpp)
-  find_package(Threads REQUIRED)
+    dsp-host/src/platform/unsupported_process_stats.cpp)
   target_link_libraries(fluideq-dsp-host PRIVATE Threads::Threads)
 endif()
 target_compile_definitions(fluideq-dsp-host PRIVATE

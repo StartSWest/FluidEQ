@@ -765,8 +765,29 @@ it under the terms of the GNU General Public License version 3 or later.
   }
 }
 
+// WHAT THE PRESS CAME TO NEVER MOVES THE PASS (Ivan, 2026-12-20, a picture
+// of the pass after Manage Plus: its words in a third of their column, the
+// title on four lines). The line under the button arrives after the press,
+// and on one row it was as wide as its sentence: it widened the action's
+// column by twice the button and took that from the words. Now it is the
+// button's width and wraps (`width: 0` keeps it out of the column's own
+// width, `min-width: 100%` gives it the column back), and it stands in the
+// lower of two equal rows around the button, so the button stays where it
+// was when the line comes.
+.plus-pass .plus-manage {
+  grid-template-rows: 1fr auto 1fr;
+}
+
+.plus-pass .plus-manage > button {
+  grid-row: 2;
+}
+
 .plus-pass .plus-manage__said {
+  grid-row: 3;
+  width: 0;
+  min-width: 100%;
   color: inherit;
+  text-align: end;
   opacity: 0.85;
 }
 
@@ -787,9 +808,27 @@ it under the terms of the GNU General Public License version 3 or later.
     grid-template-columns: var(--pass-stub) minmax(0, 1fr);
   }
 
+  // Under the words the button has the row to itself: what the press came
+  // to stands beside it, where it moves nothing either.
   .plus-pass .plus-manage {
     grid-column: 2;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto;
+    align-items: center;
     justify-items: start;
+    column-gap: 12px;
     padding-bottom: 16px;
+  }
+
+  .plus-pass .plus-manage > button {
+    grid-row: 1;
+  }
+
+  .plus-pass .plus-manage__said {
+    grid-row: 1;
+    grid-column: 2;
+    width: auto;
+    min-width: 0;
+    text-align: start;
   }
 }

@@ -158,6 +158,12 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     // Where the reader is: the Library's one mark (`studio-mark`).
     &.is-active {
       @include studio-rail-item-active('.library-rail__icon');
+
+      // Its count on the mark's own tint: the faint ink fell to 3.4:1 on the
+      // light themes there (2026-12-22, measured in all 42).
+      .library-rail__count {
+        color: $studio-t2;
+      }
     }
 
     &.is-open {

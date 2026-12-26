@@ -12,6 +12,7 @@ import {
   THostDeckPurpose,
   encodeChainPayload,
   encodeCrossfadeTablePayload,
+  encodeDeckFilePayload,
   encodeNoiseProfilePayload,
   encodeSnapshotPayload,
   encodeTrackGainsPayload,
@@ -201,8 +202,7 @@ export class DspHostSupervisor extends DspHostProcess {
       ? Buffer.from(this.lastVoiceModel.join('\n'), 'utf8')
       : undefined;
     const ack = await this.send(HOST_COMMANDS.loadVoiceModel, {
-      // Byte length, not character count: a path with an accent in it is
-      // longer in UTF-8 than in JavaScript, and the host reads bytes.
+      // Byte length, not character count, as for a deck's own path.
       parameterId: payload ? payload.byteLength : 0,
       payload,
     });
@@ -210,11 +210,10 @@ export class DspHostSupervisor extends DspHostProcess {
   }
 
   async loadDeck(deck: number, path: string): Promise<boolean> {
-    const payload = Buffer.from(path, 'utf8');
+    const trimDb = this.options.foldTrimDb?.(path);
+    const payload = encodeDeckFilePayload(path, trimDb);
     const ack = await this.send(HOST_COMMANDS.loadDeck, {
       parameterIndex: deck,
-      // Byte length, not character count: a path with an accent in it is
-      // longer in UTF-8 than in JavaScript, and the host reads bytes.
       parameterId: payload.byteLength,
       payload,
     });
@@ -236,7 +235,8 @@ export class DspHostSupervisor extends DspHostProcess {
     path: string,
     startSeconds: number,
   ): Promise<number | undefined> {
-    const payload = Buffer.from(path, 'utf8');
+    const trimDb = this.options.foldTrimDb?.(path);
+    const payload = encodeDeckFilePayload(path, trimDb);
     const ack = await this.send(HOST_COMMANDS.loadDeck, {
       parameterIndex: HOST_DECKS[purpose],
       parameterId: payload.byteLength,
@@ -381,6 +381,15 @@ export class DspHostSupervisor extends DspHostProcess {
     }
   }
 
+  /** Whether a meter shows a 5.1 or 7.1 song's channels. False from an older host. */
+  async setChannelLevels(enabled: boolean): Promise<boolean> {
+    this.channelsWanted = enabled;
+    const ack = await this.send(HOST_COMMANDS.setChannelLevels, {
+      parameterId: enabled ? 1 : 0,
+    });
+    return ack.status === HOST_STATUS.applied;
+  }
+
   /**
    * The listener volume, 0 to 1.
    *
@@ -491,6 +500,9 @@ export class DspHostSupervisor extends DspHostProcess {
     // panel is closed and opened again.
     if (this.analysisWanted) {
       await this.setAnalysis(true);
+    }
+    if (this.channelsWanted) {
+      await this.setChannelLevels(true);
     }
     if (this.deviceWanted) {
       await this.openDevice();

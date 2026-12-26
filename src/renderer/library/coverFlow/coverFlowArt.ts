@@ -28,7 +28,7 @@ import {
   librarySizedArtUrl,
 } from '../../../common/library/mediaUrl';
 import readableContext from './coverFlowCanvas';
-import drawTile from './coverFlowTile';
+import drawTile, { type ICoverFlowSquare } from './coverFlowTile';
 
 /** The picture sizes the row uses. */
 export type TCoverFlowArtSize = 'near' | 'far';
@@ -48,6 +48,8 @@ export interface ICoverFlowArtRequest {
 export interface ICoverFlowArtColours {
   folderTop: string;
   folderBottom: string;
+  /** A song with no cover, on a theme's panel. */
+  square?: ICoverFlowSquare;
 }
 
 export interface ICoverFlowArt {
@@ -339,7 +341,7 @@ export const loadCoverFlowArt = async (
       picture.close();
     }
   } else {
-    const tile = drawTile(request.label, edge);
+    const tile = drawTile(request.label, edge, colours.square);
     context.drawImage(tile, 0, 0);
     tile.width = 0;
   }

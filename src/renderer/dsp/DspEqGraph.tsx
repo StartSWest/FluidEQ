@@ -6,9 +6,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import { MouseEvent, PointerEvent, useEffect, useRef } from 'react';
 import { useTranslation } from '../utils/I18nContext';
-import halfLifeOfFrameStep from '../utils/frameStep';
 import { type TBandChannel } from '../../common/constants';
-import { getEaseFactor } from '../../common/smoothing';
 import { IEqBandSettings, IEqSettings } from '../../common/dsp/chain';
 import { createCanvasLayer, prepareCanvasLayer } from './canvasLayer';
 import { createEqResponses } from './dspEqResponses';
@@ -27,15 +25,29 @@ import {
   readAccentLight,
   readSurface,
   readSurfaceAlpha,
+  subscribeRoot,
 } from '../utils/theme';
-import { spectrumInk } from './dspInks';
+import { asideInk, spectrumInk } from './dspInks';
+import { scaleEndInk, scaleInkAt, scalePaint } from './scaleInk';
+import { publishStagePlot } from './lens/stagePlot';
+import { drawnInkOf } from '../store/stageSides';
+import { inWindowInk } from '../utils/windowInkScope';
 import curveInkRgba from './curveInk';
 import { drawEarTag, isHeardOn, rackPlaysEars } from './dspEqEars';
-import { driveGrainAt, isDriven } from './driveGrain';
+import { grainDepthAt, isDriven } from './driveGrain';
+import {
+  easeHeard,
+  easeLight,
+  easeShare,
+  hasDynamicBand,
+  isHeard,
+} from './eqEngagement';
 import {
   GRAB_RADIUS,
   GRID_DB,
   GRID_DBFS,
+  GRID_DBFS_KEPT,
+  GRID_DB_KEPT,
   GRID_HZ,
   HANDLE_R,
   HEIGHT,
@@ -50,6 +62,7 @@ import {
   SPECTRUM_TOP_DB,
   dbToY,
   dbfsToY,
+  figuresWithRoom,
   hzToX,
   plotH,
   plotW,
@@ -57,17 +70,6 @@ import {
   yToDb,
   yToDbfs,
 } from './dspEqGraphScale';
-
-/**
- * The curve's easing as half-lives: the steps it was tuned at, a frame at a
- * time on a 60 Hz screen — 0.05 and 0.02 for a dynamic band opening and
- * settling, 0.12 for its level line, 0.08 for the line's brightness — held to
- * that speed on a screen of any rate.
- */
-const ENGAGE_OPEN_HALF_LIFE_MS = halfLifeOfFrameStep(0.05);
-const ENGAGE_SETTLE_HALF_LIFE_MS = halfLifeOfFrameStep(0.02);
-const LEVEL_HALF_LIFE_MS = halfLifeOfFrameStep(0.12);
-const LIT_HALF_LIFE_MS = halfLifeOfFrameStep(0.08);
 
 interface IDspEqGraphProps {
   eq: IEqSettings;
@@ -245,6 +247,7 @@ const DspEqGraph = ({
      */
     const under = createCanvasLayer();
     const over = createCanvasLayer();
+    const wash = createCanvasLayer();
     if (!canvas || !context || !under || !over) {
       return undefined;
     }
@@ -286,15 +289,7 @@ const DspEqGraph = ({
          * follows without being pulled — timed, so a 240 Hz screen eases at
          * the speed a 60 Hz one does.
          */
-        const next =
-          shown +
-          (target - shown) *
-            getEaseFactor(
-              elapsedMs,
-              target > shown
-                ? ENGAGE_OPEN_HALF_LIFE_MS
-                : ENGAGE_SETTLE_HALF_LIFE_MS,
-            );
+        const next = easeShare(shown, target, elapsedMs);
         drawnAmounts[index] = next;
         moving = moving || Math.abs(target - next) > 0.001;
       });
@@ -305,33 +300,20 @@ const DspEqGraph = ({
         return moving;
       }
       const heard = readDspBandLevels()[pick];
-      pickedAudible =
-        typeof heard === 'number' && heard > SPECTRUM_FLOOR_DB + 6;
+      pickedAudible = isHeard(heard);
       if (pickedAudible) {
-        const settled = drawnLevels[pick] ?? heard;
-        drawnLevels[pick] =
-          settled +
-          (heard - settled) * getEaseFactor(elapsedMs, LEVEL_HALF_LIFE_MS);
+        drawnLevels[pick] = easeHeard(
+          drawnLevels[pick] ?? heard,
+          heard,
+          elapsedMs,
+        );
       }
-      /**
-       * Brightness from the line’s own position, not from the engagement.
-       *
-       * Keyed to how much of the band is being applied, it barely moved:
-       * that figure is smoothed, arrives from another thread, and is zero
-       * whenever the rack is not actually running — so the line stayed dim
-       * while visibly sitting above its threshold, which is the one moment
-       * it is supposed to announce.
-       *
-       * Measured against the dashed line right beside it instead. Over the
-       * threshold it lights, and it goes on lighting for the twelve
-       * decibels the band takes to reach full strength, so the brightness
-       * says how hard rather than merely whether.
-       */
-      const over12 =
-        (drawnLevels[pick] ?? picked.thresholdDb) - picked.thresholdDb;
-      const past = Math.max(0, Math.min(1, over12 / 12));
-      const lit = pickedAudible ? 0.3 + past * 0.68 : 0;
-      drawnLit += (lit - drawnLit) * getEaseFactor(elapsedMs, LIT_HALF_LIFE_MS);
+      drawnLit = easeLight(
+        drawnLit,
+        (drawnLevels[pick] ?? picked.thresholdDb) - picked.thresholdDb,
+        pickedAudible,
+        elapsedMs,
+      );
       // The selected dynamic band's line follows the music every frame.
       return true;
     };
@@ -389,7 +371,24 @@ const DspEqGraph = ({
       const W = boxRef.current.width;
       const H = boxRef.current.height;
       const X = (hz: number) => hzToX(hz, W);
+      // A curve in a colour of its own (a genre's, a game's) keeps it.
+      const lineEnd = inkCss === undefined ? scaleEndInk() : undefined;
       const Y = (db: number) => dbToY(db, H);
+      publishStagePlot(canvas, {
+        left: X(MIN_HZ),
+        right: X(MAX_HZ),
+        top: PAD_T,
+        floor: PAD_T + plotH(H),
+        x: X,
+        y: Y,
+        level: (db) =>
+          PAD_T +
+          plotH(H) *
+            (1 -
+              (Math.min(SPECTRUM_TOP_DB, Math.max(SPECTRUM_FLOOR_DB, db)) -
+                SPECTRUM_FLOOR_DB) /
+                (SPECTRUM_TOP_DB - SPECTRUM_FLOOR_DB)),
+      });
 
       const now = performance.now();
       const settling = easeEngagement(liveEq, pick, now - paintedAt);
@@ -406,6 +405,7 @@ const DspEqGraph = ({
         readInk(1),
         accent(1, '#00e5cf'),
         accentLight(1, '#a1fcff'),
+        lineEnd,
         readSurface('--surface-block', ''),
         readSurface('--surface-base', ''),
         liveEq,
@@ -429,6 +429,7 @@ const DspEqGraph = ({
           '12px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
         pen.textBaseline = 'middle';
 
+        const gains = figuresWithRoom(GRID_DB_KEPT, Y);
         GRID_DB.forEach((db) => {
           const y = Math.round(Y(db)) + 0.5;
           pen.strokeStyle = db === 0 ? readInk(0.22) : readInk(0.07);
@@ -437,6 +438,9 @@ const DspEqGraph = ({
           pen.moveTo(PAD_L, y);
           pen.lineTo(boxRef.current.width - PAD_R, y);
           pen.stroke();
+          if (!gains.has(db)) {
+            return;
+          }
           pen.fillStyle = textInk;
           pen.textAlign = 'right';
           pen.fillText(db > 0 ? `+${db}` : `${db}`, PAD_L - 8, y);
@@ -445,10 +449,11 @@ const DspEqGraph = ({
         // The level scale belongs to the spectrum; both axes need readable ink.
         pen.textAlign = 'left';
         pen.fillStyle = textInk;
-        GRID_DBFS.forEach((dbfs) => {
-          const level =
-            (dbfs - SPECTRUM_FLOOR_DB) / (SPECTRUM_TOP_DB - SPECTRUM_FLOOR_DB);
-          const y = Math.round(PAD_T + plotH(H) - level * plotH(H)) + 0.5;
+        const levels = figuresWithRoom(GRID_DBFS_KEPT, (dbfs) =>
+          dbfsToY(dbfs, H),
+        );
+        GRID_DBFS.filter((dbfs) => levels.has(dbfs)).forEach((dbfs) => {
+          const y = Math.round(dbfsToY(dbfs, H)) + 0.5;
           pen.fillText(`${dbfs}`, PAD_L + plotW(W) + 7, y);
         });
 
@@ -530,13 +535,44 @@ const DspEqGraph = ({
           // Lit from the top of the scale down, so what is loud reads
           // brighter than what is quiet, the way an analyser's fill does.
           const ink = spectrumInk();
-          const fill = context.createLinearGradient(0, PAD_T, 0, floorY);
-          fill.addColorStop(0, `rgba(${ink}, 0.28)`);
-          fill.addColorStop(1, `rgba(${ink}, 0.03)`);
+          const light = (top: number, foot: number) => {
+            const fill = context.createLinearGradient(0, PAD_T, 0, floorY);
+            fill.addColorStop(0, `rgba(${ink}, ${top})`);
+            fill.addColorStop(1, `rgba(${ink}, ${foot})`);
+            return fill;
+          };
           context.save();
-          context.fillStyle = fill;
-          context.fill(area);
-          context.strokeStyle = `rgba(${ink}, 0.45)`;
+          if (lineEnd && wash) {
+            // Coloured along the scale and lit from the top at once, which
+            // one gradient cannot do: the shape is filled along it on a
+            // layer of its own, and the light then cut out of that.
+            prepareCanvasLayer(wash, backingW, backingH, ratio);
+            wash.context.fillStyle = scalePaint(
+              wash.context,
+              X(MIN_HZ),
+              X(MAX_HZ),
+              readAccent(1, '#00e5cf'),
+            );
+            wash.context.fill(area);
+            wash.context.globalCompositeOperation = 'destination-in';
+            wash.context.fillStyle = light(0.5, 0.05);
+            wash.context.fillRect(0, 0, W, H);
+            wash.context.globalCompositeOperation = 'source-over';
+            context.setTransform(1, 0, 0, 1, 0, 0);
+            context.drawImage(wash.canvas, 0, 0);
+            context.setTransform(ratio, 0, 0, ratio, 0, 0);
+            context.strokeStyle = scalePaint(
+              context,
+              X(MIN_HZ),
+              X(MAX_HZ),
+              readAccent(0.62, 'rgba(0,229,207,0.62)'),
+              0.75,
+            );
+          } else {
+            context.fillStyle = light(0.28, 0.03);
+            context.fill(area);
+            context.strokeStyle = `rgba(${ink}, 0.45)`;
+          }
           context.lineWidth = 1.25;
           context.lineJoin = 'round';
           context.stroke(contour);
@@ -626,9 +662,7 @@ const DspEqGraph = ({
          * between, which is the honest picture and the only way the feature is
          * visible at all when nothing is playing.
          */
-        const hasDynamic = liveEq.bands.some(
-          (one) => one.enabled && one.dynamic && one.gainDb !== 0,
-        );
+        const hasDynamic = hasDynamicBand(liveEq);
 
         if (plotTotal.length !== steps + 1) {
           plotTotal = new Float64Array(steps + 1);
@@ -741,9 +775,24 @@ const DspEqGraph = ({
             pen.lineTo(X(hz), y);
           }
         }
-        pen.strokeStyle = accent(1, '#00e5cf');
-        pen.lineWidth = 2.5;
         pen.lineJoin = 'round';
+        if (lineEnd) {
+          // The curve is the page's subject and stands over a bright
+          // spectrum now: a wide faint stroke under it parts the two.
+          pen.strokeStyle = scalePaint(
+            pen,
+            X(MIN_HZ),
+            X(MAX_HZ),
+            accent(0.16, 'rgba(0,229,207,0.16)'),
+            0.2,
+          );
+          pen.lineWidth = 9;
+          pen.stroke();
+        }
+        pen.strokeStyle = lineEnd
+          ? scalePaint(pen, X(MIN_HZ), X(MAX_HZ), accent(1, '#00e5cf'))
+          : accent(1, '#00e5cf');
+        pen.lineWidth = 2.5;
         pen.stroke();
 
         /** The part of the authored curve that adds energy above unity. */
@@ -805,7 +854,7 @@ const DspEqGraph = ({
           pen.beginPath();
           pen.moveTo(from, y);
           pen.lineTo(to, y);
-          pen.strokeStyle = 'rgba(255,196,92,0.85)';
+          pen.strokeStyle = `rgba(${asideInk()},0.85)`;
           pen.lineWidth = 1.75;
           pen.setLineDash([5, 3]);
           pen.stroke();
@@ -845,7 +894,7 @@ const DspEqGraph = ({
             pen.beginPath();
             pen.moveTo(from, heardY);
             pen.lineTo(to, heardY);
-            pen.strokeStyle = `rgba(255,196,92,${drawnLit.toFixed(3)})`;
+            pen.strokeStyle = `rgba(${asideInk()},${drawnLit.toFixed(3)})`;
             pen.lineWidth = 2.5;
             pen.stroke();
           }
@@ -866,7 +915,7 @@ const DspEqGraph = ({
           // 'right' and the axis labels as 'left', so whichever ran last decided
           // where this landed.
           pen.textAlign = 'left';
-          pen.fillStyle = 'rgba(255,196,92,0.95)';
+          pen.fillStyle = `rgba(${asideInk()},0.95)`;
           const caption = translate('dsp.eq.thresholdMark', {
             level: picked.thresholdDb.toFixed(0),
           });
@@ -901,12 +950,8 @@ const DspEqGraph = ({
           // Enough to read as texture on the line, and no more. A first attempt
           // at twice this was a separate scribble beside the curve rather than a
           // property of it. In the curve's own colours: an orange pass read as a
-          // second, unrelated trace. Where nothing drives, the line is still:
-          // the grain eases in over the first twentieth of a drive.
-          const grain = plotHz.map((hz) => {
-            const amount = driveGrainAt(liveEq, hz);
-            return amount > 0 ? Math.min(1, amount * 20) + amount * 2.5 : 0;
-          });
+          // second, unrelated trace.
+          const grain = plotHz.map((hz) => grainDepthAt(liveEq, hz));
           [
             {
               phase: 0.6,
@@ -960,31 +1005,37 @@ const DspEqGraph = ({
           if (one.dynamic) {
             pen.beginPath();
             pen.arc(x, y, HANDLE_R + 4, 0, Math.PI * 2);
-            pen.strokeStyle = 'rgba(255,196,92,0.85)';
+            pen.strokeStyle = `rgba(${asideInk()},0.85)`;
             pen.lineWidth = 1.5;
             pen.setLineDash([3, 3]);
             pen.stroke();
             pen.setLineDash([]);
           }
 
-          pen.beginPath();
-          pen.arc(x, y, HANDLE_R, 0, Math.PI * 2);
           // The card colour, not the near-black violet this drawing was built
           // on. That colour predates the palette and is nowhere else in the
           // window, so an unselected handle read as a hole punched through the
           // plot rather than as a knob standing on it. The cyan ring below is
           // what marks it; the fill only has to hide the curve behind it.
-          pen.fillStyle = isPick
-            ? accent(1, '#00e5cf')
+          const along = (x - X(MIN_HZ)) / (X(MAX_HZ) - X(MIN_HZ));
+          const mark = lineEnd
+            ? scaleInkAt(accent(1, '#00e5cf'), along)
+            : undefined;
+          const face = isPick
+            ? (mark ?? accent(1, '#00e5cf'))
             : readSurfaceAlpha(
                 '--surface-block',
                 0.92,
                 'rgba(30, 66, 87, 0.92)',
               );
-          pen.fill();
-          pen.strokeStyle = isPick
+          const rim = isPick
             ? readInk(1)
-            : accent(0.7, 'rgba(0,229,207,0.7)');
+            : (mark ?? accent(0.7, 'rgba(0,229,207,0.7)'));
+          pen.beginPath();
+          pen.arc(x, y, HANDLE_R, 0, Math.PI * 2);
+          pen.fillStyle = face;
+          pen.fill();
+          pen.strokeStyle = rim;
           pen.lineWidth = 2;
           pen.stroke();
           // Which ear, beside the handle, on a band kept to one.
@@ -1035,7 +1086,7 @@ const DspEqGraph = ({
 
     function tick() {
       frame = 0;
-      paint();
+      inWindowInk(drawnInkOf(canvas), paint);
       if (spectrumTap()) {
         schedule();
       }
@@ -1064,6 +1115,8 @@ const DspEqGraph = ({
      * spectrum clears instead of freezing on whatever the host sent last.
      */
     const unwatch = subscribeDspAnalysers(schedule);
+    // And a theme or a skin put on while nothing plays (`graphLoop.ts`).
+    const unwatchInks = subscribeRoot(schedule);
 
     return () => {
       if (frame !== 0) {
@@ -1071,6 +1124,7 @@ const DspEqGraph = ({
       }
       observer?.disconnect();
       unwatch();
+      unwatchInks();
     };
   }, []);
 

@@ -4,16 +4,16 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import type { TGraphStyleFamily } from 'common/graphStyleFamilies';
 import { PLUS_CATEGORIES } from 'common/plusGallery';
 import { useTranslation } from '../utils/I18nContext';
 import LookPickerPlaceIcon from './LookPickerPlaceIcon';
 import type { TPickerPlace } from './lookPickerFilter';
+import type { TPickerFamily } from './lookPickerRows';
 
 interface ILookPickerRailProps {
   /** The place open, or none while a search is showing everything. */
   place: TPickerPlace | undefined;
-  families: readonly TGraphStyleFamily[];
+  families: readonly TPickerFamily[];
   /** How many looks each place holds under the From tab chosen. */
   countOf: (place: TPickerPlace) => number;
   nameOf: (place: TPickerPlace) => string;

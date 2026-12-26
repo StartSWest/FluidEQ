@@ -51,7 +51,12 @@ jest.mock('renderer/store/useLookPreview', () => ({
 }));
 jest.mock('renderer/store/lookStoreState', () => ({
   ...jest.requireActual<object>('renderer/store/lookStoreState'),
-  useLookStore: () => ({ plusMember: false, packs: [], newer: [], listing: [] }),
+  useLookStore: () => ({
+    plusMember: false,
+    packs: [],
+    newer: [],
+    listing: [],
+  }),
 }));
 
 const scene = {

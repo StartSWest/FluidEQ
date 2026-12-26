@@ -139,6 +139,16 @@ const slotOf = (container: HTMLElement) => {
 };
 
 describe('the Scenes rail', () => {
+  // The panel's whole tree is compiled the first time it is asked for, 34 to
+  // 38 s of it with nothing kept from an earlier run (2026-12-22): paid here,
+  // with a time of its own, and not out of the first case's.
+  beforeAll(() => {
+    jest.isolateModules(() => {
+      // eslint-disable-next-line global-require
+      require('../../../renderer/community/CommunityPanel');
+    });
+  }, 180_000);
+
   it('starts pinned, as the rail always was, with the press offered as collapsing it', async () => {
     const { container } = await renderFreshPanel();
     const pin = screen.getByRole('button', { name: 'plus.rail.collapse' });

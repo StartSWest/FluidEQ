@@ -85,6 +85,7 @@ import { useResumePoint, useSurpriseReturn } from './useSurpriseReturn';
 import { useTrackAnalysis } from './useTrackAnalysis';
 import { useTransportControls } from './useTransportControls';
 import { useUpNext } from './useUpNext';
+import useKaraokeFollowsMoves from '../../karaoke/useKaraokeFollowsMoves';
 import useQueueFollowsMoves from './useQueueFollowsMoves';
 import { useSongAcrossRenames } from './useSongAcrossRenames';
 import { useVideoElement } from './useVideoElement';
@@ -530,6 +531,7 @@ export const LibraryPlayerProvider = ({
     trackById,
     setQueue,
   });
+  useKaraokeFollowsMoves();
   useQueueFollowsMoves({
     setQueue,
     setAddedIds,

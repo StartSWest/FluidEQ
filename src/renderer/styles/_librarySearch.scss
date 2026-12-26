@@ -373,7 +373,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
   span {
     min-width: 0;
-    overflow: hidden;
+    overflow: clip visible;
     direction: rtl;
     text-align: left;
     text-overflow: ellipsis;

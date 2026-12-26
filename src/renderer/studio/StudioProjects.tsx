@@ -10,6 +10,7 @@ import { useTranslation } from '../utils/I18nContext';
 import ResizableMenu from '../widgets/ResizableMenu';
 import RichPick, { type IRichPickEntry } from '../widgets/RichPick';
 import recentProjects from './recentProjects';
+import StudioAppPill from './StudioAppPill';
 import StudioProjectPicture from './StudioProjectPicture';
 import StudioRenameProjectDialog from './StudioRenameProjectDialog';
 import SceneReviewBadge from '../plus/SceneReviewBadge';
@@ -270,16 +271,13 @@ export default function StudioProjects({
           // One box for the row's whole end: the row's grid has a single
           // column for it, so the review mark and a state chip as two loose
           // children put the chip on a second line (Ivan, 2026-11-25).
-          ...(trailing || mark
-            ? {
-                trailing: (
-                  <span className="studio-projects__trailing">
-                    {mark}
-                    {trailing}
-                  </span>
-                ),
-              }
-            : {}),
+          trailing: (
+            <span className="studio-projects__trailing">
+              {mark}
+              {trailing}
+              <StudioAppPill />
+            </span>
+          ),
         };
       });
     },

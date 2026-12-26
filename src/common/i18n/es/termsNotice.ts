@@ -39,6 +39,10 @@ const termsNotice = {
     'La Tienda vende looks para FluidEQ, como pieles del DSP y temas de ventana, por créditos. Un look nunca cambia lo que oyes, y todo lo que FluidEQ tenía antes sigue siendo gratis. Cada look también puede entrar en Plus en una fecha que muestra, y los looks de un tema de ventana entran con él. Un look puede conseguirse antes de su día de salida y llega ese día; si se retira antes, se devuelven los créditos.',
   'termsNotice.change.19':
     'Afinar con IA figura entre lo que sale de tu ordenador: el asistente de IA en el que inicias sesión recibe números sobre tu música y los nombres de lo que le pides afinar, nunca el audio.',
+  'termsNotice.change.20':
+    'El servicio de FluidEQ ahora guarda con tu cuenta qué looks llevas, cuándo y cuántas veces te los pones, y en qué lugar de la app empezaste cada compra o prueba gratuita; solo lo ve el creador de FluidEQ. La Tienda también cuenta, como totales diarios anónimos, cuántas veces se abre cada look y cada escena, se ve en vista previa o se lleva a Comprar o a Hazte Plus. Nunca se guarda qué escuchas, qué buscas ni cuánto tiempo usas FluidEQ.',
+  'termsNotice.change.21':
+    'Ahora se puede dar me gusta a los looks de la Tienda. Tu me gusta se guarda con tu cuenta hasta que lo retires; quien ha iniciado sesión ve cuántos me gusta tiene un look, nunca quién los dio.',
 } as const;
 
 export default termsNotice;

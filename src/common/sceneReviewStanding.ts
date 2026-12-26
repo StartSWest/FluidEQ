@@ -19,6 +19,11 @@ import type { TVersionNotes } from './sceneVersionNote';
  * NEWEST thing sent of each scene that decides, so sending a refused scene
  * again turns its warning into "waiting for review" and an approval takes the
  * mark away.
+ *
+ * An approval the reviewer left a suggestion with keeps a quiet word instead
+ * (`approved`): the scene is in the gallery, and the suggestion is for its
+ * next version, so it stands until the maker sends one, as a refusal's reason
+ * does. An approval without one still leaves nothing.
  */
 export type TSceneStanding =
   | {
@@ -28,12 +33,19 @@ export type TSceneStanding =
       reasonNotes?: TVersionNotes;
       decidedAt: string;
     }
-  | { kind: 'pending'; version: number; submittedAt: string };
+  | { kind: 'pending'; version: number; submittedAt: string }
+  | {
+      kind: 'approved';
+      version: number;
+      suggestion: TVersionNotes;
+      decidedAt: string;
+    };
 
 /** By scene id: the maker's own scenes, so an id names one scene. */
 export type TSceneStandings = Readonly<Record<string, TSceneStanding>>;
 
-const newer = (a: ISceneSubmission, b: ISceneSubmission) =>
+/** Whether `b` was sent after `a`: a higher version, or the same one later. */
+export const sentAfter = (a: ISceneSubmission, b: ISceneSubmission) =>
   b.version !== a.version
     ? b.version > a.version
     : Date.parse(b.submittedAt) > Date.parse(a.submittedAt);
@@ -44,7 +56,7 @@ export const sceneStandings = (
   const latest = new Map<string, ISceneSubmission>();
   (mine ?? []).forEach((entry) => {
     const held = latest.get(entry.sceneId);
-    if (!held || newer(held, entry)) {
+    if (!held || sentAfter(held, entry)) {
       latest.set(entry.sceneId, entry);
     }
   });
@@ -62,6 +74,17 @@ export const sceneStandings = (
         version: entry.version,
         reason: entry.reason,
         ...(entry.reasonNotes ? { reasonNotes: entry.reasonNotes } : {}),
+        decidedAt: entry.decidedAt,
+      };
+    } else if (
+      entry.state === 'approved' &&
+      entry.approvalNotes &&
+      entry.decidedAt
+    ) {
+      standings[sceneId] = {
+        kind: 'approved',
+        version: entry.version,
+        suggestion: entry.approvalNotes,
         decidedAt: entry.decidedAt,
       };
     }

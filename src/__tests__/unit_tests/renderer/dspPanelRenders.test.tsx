@@ -21,7 +21,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import '@testing-library/jest-dom';
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react';
 import { useState, type ReactNode } from 'react';
 import defaultFluidEqContext from '__tests__/utils/mockFluidEqProvider';
 import type { IAudioEngineStatus } from '../../../common/audioEngine';
@@ -33,12 +39,14 @@ import {
 import DspPanel from '../../../renderer/dsp/DspPanel';
 import { DSP_OPEN_SECTION_KEY } from '../../../renderer/dsp/openSection';
 import {
+  clearDspAnalysers,
   IDspDenoiseMeter,
   IDspHeadroomMeter,
   IDspNormalizerMeter,
   readDspDenoiseMeter,
   readDspHeadroomMeter,
   readDspNormalizerMeter,
+  setDspAnalyser,
   setDspDenoiseMeter,
   setDspHeadroomMeter,
   setDspNativeState,
@@ -151,6 +159,15 @@ const renderPanel = (settings: IDspSettings = DSP_DEFAULTS) => {
 };
 
 /** Twenty updates, each a new object, as the engine or the session sends them. */
+/** Music passing: the figures beside a meter are written by its own frames. */
+const playMusic = () =>
+  act(() =>
+    setDspAnalyser('eq', {
+      frequencyBinCount: 1024,
+      getFloatFrequencyData: (bins) => bins.fill(-120),
+    }),
+  );
+
 const hostFrames = (publish: (frame: number) => void) => {
   for (let frame = 1; frame <= 20; frame += 1) {
     act(() => publish(frame));
@@ -178,6 +195,7 @@ beforeEach(() => {
 
 afterEach(() =>
   act(() => {
+    clearDspAnalysers();
     setDspHeadroomMeter(idleHeadroom);
     setDspNormalizerMeter(idleNormalizer);
     setDspDenoiseMeter(idleDenoise);
@@ -233,6 +251,7 @@ describe('the DSP page while the engine publishes meters', () => {
     await screen.findByText(/played from Library only/i);
     const { dials } = mockRenders;
 
+    playMusic();
     hostFrames((frame) =>
       setDspNormalizerMeter({
         ...idleNormalizer,
@@ -242,9 +261,12 @@ describe('the DSP page while the engine publishes meters', () => {
       }),
     );
 
-    expect(
-      container.querySelector('.dsp-normalizer-live .dsp-band-spec'),
-    ).toHaveTextContent('2.0 dB');
+    // One figure a quarter of a second (`steadyReading.ts`).
+    await waitFor(() =>
+      expect(
+        container.querySelector('.dsp-normalizer-live .dsp-band-spec'),
+      ).toHaveTextContent('2.0 dB'),
+    );
     expect(mockRenders.dials).toBe(dials);
   });
 
@@ -257,11 +279,12 @@ describe('the DSP page while the engine publishes meters', () => {
     fireEvent.click(screen.getByRole('button', { name: /^Denoise$/i }));
     const { dials } = mockRenders;
 
+    playMusic();
     hostFrames((frame) =>
       setDspDenoiseMeter({ ...idleDenoise, reductionDb: -frame / 5 }),
     );
 
-    expect(screen.getByText('-4.0 dB')).toBeInTheDocument();
+    expect(await screen.findByText('-4.0 dB')).toBeInTheDocument();
     expect(mockRenders.dials).toBe(dials);
 
     // POSITIVE CONTROL: the one change the page's controls depend on does

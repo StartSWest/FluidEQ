@@ -26,11 +26,16 @@ import TrafficLightSlot from '../components/TrafficLightSlot';
 import HelpMenu from '../help/HelpMenu';
 import type { IHelpHandlers } from '../help/helpMenuActions';
 import WindowModeSwitch from '../player/WindowModeSwitch';
+import WindowOrnaments from '../ornaments/WindowOrnaments';
+import ThemeShowKey from '../themeShow/ThemeShowKey';
 import SupportPet from '../SupportPet';
 import { useTranslation } from '../utils/I18nContext';
 import runsOnMac from '../utils/platform';
 import { useTitlebarRoom } from '../utils/useTitlebarRoom';
 import WaveformVisualizer from '../WaveformVisualizer';
+import { COMING, useWornDevice } from '../device/wornDevices';
+import { FRONT_WAVE } from './frontSound';
+import WaveDevice from './WaveDevice';
 import WavePresetPlate from './wavePreset/WavePresetPlate';
 import { TitlebarViewSlot } from './titlebarViewSlot';
 import HeaderWordmark from './wordmark/HeaderWordmark';
@@ -41,9 +46,10 @@ import {
 } from './WorkspaceTabStrips';
 
 /** The playing preset, over the meter (`WaveformVisualizer`'s overlay). */
-const presetPlate = (isMeterOn: boolean) => (
-  <WavePresetPlate isMeterOn={isMeterOn} />
-);
+const presetPlate: ComponentProps<typeof WaveformVisualizer>['overlay'] = (
+  isMeterOn,
+  openFor,
+) => <WavePresetPlate isMeterOn={isMeterOn} openFor={openFor} />;
 
 export interface IAppTitlebarProps {
   tabs: IWorkspaceTabsProps;
@@ -60,6 +66,8 @@ export interface IAppTitlebarProps {
   help: IHelpHandlers;
   /** Whether the forum is the page on screen, for Help's entry to it. */
   isForumOpen: boolean;
+  /** Whether the open page draws the graph, whose keys it then answers. */
+  showsGraph: boolean;
   /** Maximised or full screen: as large as the window goes. */
   isWindowFilled: boolean;
   isAppFullScreen: boolean;
@@ -79,6 +87,7 @@ const AppTitlebar = ({
   actions,
   help,
   isForumOpen,
+  showsGraph,
   isWindowFilled,
   isAppFullScreen,
   onLeaveFullScreen,
@@ -93,6 +102,9 @@ const AppTitlebar = ({
   const titlebarLeftRef = useRef<HTMLDivElement | null>(null);
   const titlebarRightRef = useRef<HTMLDivElement | null>(null);
   useTitlebarRoom(titlebarRef, titlebarLeftRef, titlebarRightRef);
+
+  // The worn wave's own drawing, where it brings one.
+  const wavePiece = useWornDevice('wave', FRONT_WAVE);
 
   /**
    * The strip of titlebar the system does not own.
@@ -185,7 +197,13 @@ const AppTitlebar = ({
           its width gives way, to whatever the two ends leave over once the
           creature has gone. See `useTitlebarRoom`. */}
       <div className="titlebar-nav">
-        <WaveformVisualizer overlay={presetPlate} />
+        {wavePiece === undefined && (
+          <WaveformVisualizer overlay={presetPlate} />
+        )}
+        {wavePiece === COMING && <div className="wave-device" />}
+        {wavePiece !== undefined && wavePiece !== COMING && (
+          <WaveDevice piece={wavePiece} />
+        )}
       </div>
       <div className="window-titlebar__right" ref={titlebarRightRef}>
         {/* First, so it stands against the meter with the elastic space
@@ -249,6 +267,9 @@ const AppTitlebar = ({
           {/* The camera, after the menu (Ivan, 2026-12-10): the window's own
               picture for the forum (`CaptureKey`). */}
           <CaptureKey />
+          {/* The theme show, always there, and its Play once there are themes
+              to go between (`ThemeShowKey`). */}
+          <ThemeShowKey />
           {/* Help, as one more glyph in the capsule beside the engine's
               (Ivan, 2026-09-22: "put the help menu as icon next to the
               other menu icon inside the pill"). It stood outside as a word
@@ -263,6 +284,8 @@ const AppTitlebar = ({
             onSupport={help.onSupport}
             onAbout={help.onAbout}
             forumOpen={isForumOpen}
+            tab={tabs.activeTab}
+            showsGraph={showsGraph}
           />
           {/* The graph's full-screen keys, after Help, while the graph has
               the screen (`titlebarViewSlot`). */}
@@ -336,6 +359,9 @@ const AppTitlebar = ({
           </div>
         )}
       </div>
+      {/* The worn theme's lights and snow: out of the grid's flow, after
+          everything that is in it. */}
+      <WindowOrnaments />
     </header>
   );
 };

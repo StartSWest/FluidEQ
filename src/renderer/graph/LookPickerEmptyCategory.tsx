@@ -25,7 +25,9 @@ export default function LookPickerEmptyCategory({
   const account = useAccount();
   return (
     <div className="look-picker__empty">
-      <p>{t('graph.picker.emptyCategory')}</p>
+      <p className="look-picker__empty-words">
+        {t('graph.picker.emptyCategory')}
+      </p>
       {onLeave && (
         <button
           type="button"

@@ -54,7 +54,6 @@ export const SETTING_STEMS: readonly string[] = [
   // The curves' names in the graph's corner, per view.
   'fluideq.graphLegendHidden',
   'fluideq.graphMenuFold',
-  'fluideq.graphMeterHidden',
   'fluideq.graphOverlayBlur',
   'fluideq.graphOverlayOpacity',
   'fluideq.graphQuietEq',
@@ -93,6 +92,15 @@ export const SETTING_STEMS: readonly string[] = [
   // the packs stay the account's, on the server and on the computer.
   'fluideq.rackSkin',
   'fluideq.windowTheme',
+  // Whether the worn theme writes the window in its own letter.
+  'fluideq.themeHand',
+  // How the theme show plays, not the themes in it, which are its owner's
+  // (`themeShow/showStore.ts`): a reset window is not dressed again by it.
+  'fluideq.themeShowPlay',
+  // The window as it was before the show dressed it (`windowBefore.ts`).
+  'fluideq.themeShowBefore',
+  // How large its panel was made (`themeShow/ThemeShowWindow.tsx`).
+  'fluideq.themeShow.window',
   // The side of Brightness the worn theme keeps the window on (`theme.ts`):
   // with the theme taken off, the whole slider is the window's again.
   'fluideq.themeShadeSide',
@@ -109,6 +117,7 @@ export const SETTING_STEMS: readonly string[] = [
   'fluideq.windowTintSecondary',
   'fluideq.sceneDaylight',
   'fluideq.pointerSparks',
+  'fluideq.seasonLights',
   // "Tint app icon": cleared is off, the installed icon (`appIconTint.ts`).
   'fluideq.appIconTint',
   'fluideq.sliderHandle',
@@ -181,6 +190,8 @@ export const SETTING_STEMS: readonly string[] = [
   // The details table's columns, and which tab the right pane stands on.
   'fluideq.library.columns',
   'fluideq.library.columnWidths',
+  // The Processes list's columns, as the hand sized them.
+  'fluideq.processes.columnWidths',
   'fluideq.library.paneTab',
   // The shelf rail's dragged width, and whether it is pinned open or folded
   // to its glyphs.

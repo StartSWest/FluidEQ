@@ -229,6 +229,24 @@ const encodeStill = async (
 const encodePreview = (still: OffscreenCanvas) =>
   still.convertToBlob({ type: 'image/png' });
 
+/** The dark window's own ground, which a scene's picture is drawn for. */
+const STILL_GROUND = '#0b0e12';
+
+/**
+ * What a picture leaves clear, filled behind it. A graph style is light laid
+ * over the window, with more colour than cover, and a picture file keeps no
+ * such colour: encoded clear, its glows came out white.
+ */
+const groundStill = (still: OffscreenCanvas) => {
+  const flat = still.getContext('2d');
+  if (flat) {
+    flat.globalCompositeOperation = 'destination-over';
+    flat.fillStyle = STILL_GROUND;
+    flat.fillRect(0, 0, still.width, still.height);
+  }
+  return still;
+};
+
 /** The picture, or `uncompiled` when the code would not build here. */
 const renderStill = async (
   pack: IScenePack,
@@ -241,7 +259,7 @@ const renderStill = async (
   }
   const kept = keptFrame(built, run, STILL_SIZE, refuserOf(pack));
   const encode = format === 'png' ? encodePreview : encodeStill;
-  return kept ? { blob: await encode(kept.still) } : {};
+  return kept ? { blob: await encode(groundStill(kept.still)) } : {};
 };
 
 type TAgentReply = Omit<Extract<TSceneStillReply, { kind: 'agent' }>, 'id'>;

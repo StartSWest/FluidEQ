@@ -175,6 +175,7 @@ const PlayingCurveCard = ({ id, game }: { id: string; game?: string }) => {
     <DspCurveCard
       id={id}
       curve={curve}
+      name={name}
       original={original}
       originName={original && !draft ? name : undefined}
       onRevert={revert}

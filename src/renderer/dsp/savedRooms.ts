@@ -75,6 +75,7 @@ export const roomShapesMatch = (
   shape.crossoverHz === room.crossoverHz &&
   shape.musicUpmix === room.musicUpmix &&
   shape.upmixAmount === room.upmixAmount &&
+  shape.recording === room.recording &&
   shape.rendererVersion === room.rendererVersion &&
   shape.earlyReflectionDb === room.earlyReflectionDb &&
   shape.ambienceMix === room.ambienceMix &&

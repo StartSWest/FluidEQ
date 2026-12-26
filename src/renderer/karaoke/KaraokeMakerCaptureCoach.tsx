@@ -4,6 +4,7 @@ import {
   CSSProperties,
   PointerEvent as ReactPointerEvent,
   RefObject,
+  memo,
   useCallback,
   useLayoutEffect,
   useRef,
@@ -459,4 +460,4 @@ const KaraokeMakerCaptureCoach = ({
   );
 };
 
-export default KaraokeMakerCaptureCoach;
+export default memo(KaraokeMakerCaptureCoach);

@@ -32,6 +32,7 @@ add_library(fluideq-engine-dsp STATIC
   src/graph_stages.cpp src/eq_phase.cpp src/linear_bands.cpp src/output_guard.cpp
   src/output_guard_level.cpp
   src/leveling_board.cpp src/channel_layout.cpp src/room_head.cpp
+  src/room_recording_file.cpp
   src/input_history.cpp
   src/source_analysis.cpp
   src/split_board.cpp src/split_transport.cpp src/split_file.cpp src/split_reader.cpp src/split_tap.cpp
@@ -232,6 +233,17 @@ add_executable(fluideq-engine-knob-eq-line-test tests/knob_eq_line_test.cpp)
 target_link_libraries(fluideq-engine-knob-eq-line-test
   PRIVATE fluideq-engine-dsp feq_strict)
 add_test(NAME engine-knob-eq-line COMMAND fluideq-engine-knob-eq-line-test)
+# Dialogue's trailer, from lines the TypeScript encoder wrote, likewise.
+add_executable(fluideq-engine-dialogue-line-test tests/dialogue_line_test.cpp)
+target_link_libraries(fluideq-engine-dialogue-line-test
+  PRIVATE fluideq-engine-dsp feq_strict)
+add_test(NAME engine-dialogue-line COMMAND fluideq-engine-dialogue-line-test)
+# Dialogue's AI voices with nothing else asking for the model; skips itself
+# where the model and its runtime are not named.
+add_executable(fluideq-engine-dialogue-voice-test tests/dialogue_voice_test.cpp)
+target_link_libraries(fluideq-engine-dialogue-voice-test
+  PRIVATE fluideq-engine-dsp feq_strict)
+add_test(NAME engine-dialogue-voice COMMAND fluideq-engine-dialogue-voice-test)
 # Each band's Saturation trailer, from lines the TypeScript encoder wrote.
 add_executable(fluideq-engine-band-drive-line-test tests/band_drive_line_test.cpp)
 target_link_libraries(fluideq-engine-band-drive-line-test
@@ -279,7 +291,7 @@ add_library(fluideq-engine SHARED
   src/watcher_source.cpp
   src/level_prediction.cpp src/level_quick_look.cpp src/owner_link.cpp src/config_file.cpp
   src/status_file.cpp src/status_json.cpp src/block_timing.cpp
-  src/analysis_link.cpp src/analysis_snapshot.cpp
+  src/analysis_link.cpp src/analysis_snapshot.cpp src/channel_meter.cpp
   src/chain_signature.cpp src/paths.cpp src/log.cpp src/dll.cpp
   # Exports by name, and a version resource so the module list can say whose
   # this is.
@@ -332,6 +344,16 @@ target_link_libraries(fluideq-engine-channel-layout-test
 add_test(NAME engine-channel-layout
   COMMAND fluideq-engine-channel-layout-test)
 
+# Each channel of a 5.1 or 7.1 output, between the audio thread that writes them
+# and the display connection that reads: the levels themselves, and that no
+# reading is ever of two moments at once.
+add_executable(fluideq-engine-channel-meter-test
+  tests/channel_meter_test.cpp src/channel_meter.cpp)
+target_link_libraries(fluideq-engine-channel-meter-test
+  PRIVATE feq_strict Threads::Threads)
+add_test(NAME engine-channel-meter
+  COMMAND fluideq-engine-channel-meter-test)
+
 # The head file the app writes for the room: a missing block or a short one
 # must read as "no head", never as a head of zeros.
 add_executable(fluideq-engine-room-head-test
@@ -340,6 +362,13 @@ add_executable(fluideq-engine-room-head-test
 target_link_libraries(fluideq-engine-room-head-test
   PRIVATE fluideq-dsp-core feq_strict)
 add_test(NAME engine-room-head COMMAND fluideq-engine-room-head-test)
+
+# A recorded room's file: the app's own bytes, and every way one can be broken.
+add_executable(fluideq-engine-room-recording-test
+  tests/room_recording_file_test.cpp src/room_recording_file.cpp)
+target_link_libraries(fluideq-engine-room-recording-test
+  PRIVATE fluideq-dsp-core feq_strict)
+add_test(NAME engine-room-recording COMMAND fluideq-engine-room-recording-test)
 
 # The DLL tests load the built module directly, so they take the path
 # CMake put it at rather than one spelled out here.
@@ -370,6 +399,26 @@ target_link_libraries(fluideq-engine-dll-split-test
 add_test(NAME engine-dll-split
   COMMAND fluideq-engine-dll-split-test $<TARGET_FILE:fluideq-engine>)
 
+# A recorded room, from the app's own line and the shipped files to the sound.
+add_executable(fluideq-engine-dll-room-recording-test
+  tests/dll_room_recording_test.cpp)
+target_link_libraries(fluideq-engine-dll-room-recording-test
+  PRIVATE feq_strict ole32 propsys audiomediatypecrt)
+add_test(NAME engine-dll-room-recording
+  COMMAND fluideq-engine-dll-room-recording-test $<TARGET_FILE:fluideq-engine>
+  ${CMAKE_CURRENT_SOURCE_DIR}/../../assets/room/heads/medium.txt
+  ${CMAKE_CURRENT_SOURCE_DIR}/../../assets/room/recorded/361899759.fqroom)
+
+# Each channel of an 8-channel output, as FluidEQ is told them.
+add_executable(fluideq-engine-dll-channel-meter-test
+  tests/dll_channel_meter_test.cpp)
+target_link_libraries(fluideq-engine-dll-channel-meter-test
+  PRIVATE feq_strict ole32 propsys audiomediatypecrt)
+add_test(NAME engine-dll-channel-meter
+  COMMAND fluideq-engine-dll-channel-meter-test $<TARGET_FILE:fluideq-engine>
+  ${CMAKE_CURRENT_SOURCE_DIR}/../../assets/room/heads/medium.txt
+  ${CMAKE_CURRENT_SOURCE_DIR}/../../assets/room/recorded/361899759.fqroom)
+
 # Auto normalize's level carried from one lock of an output to the next.
 add_executable(fluideq-engine-dll-level-test tests/dll_level_test.cpp)
 target_link_libraries(fluideq-engine-dll-level-test
@@ -395,6 +444,17 @@ add_library(fluideq-engine-setup-core STATIC
   setup/own_effects.cpp setup/apo_names.cpp setup/output_effects.cpp
   setup/value_guard.cpp)
 target_link_libraries(fluideq-engine-setup-core PRIVATE feq_strict)
+
+# The same rules again, for the helper itself, with the C++ runtime inside.
+# The helper runs elevated out of the app's own folder, which anything the
+# user runs can write to, and Windows looks for a program's DLLs beside it
+# first: a runtime DLL put there ran with administrator rights behind
+# FluidEQ's name on the consent prompt, before a line of the helper had.
+get_target_property(FEQ_SETUP_CORE_SOURCES fluideq-engine-setup-core SOURCES)
+add_library(fluideq-engine-setup-core-static STATIC ${FEQ_SETUP_CORE_SOURCES})
+target_link_libraries(fluideq-engine-setup-core-static PRIVATE feq_strict)
+set_target_properties(fluideq-engine-setup-core-static PROPERTIES
+  MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 
 # An output's own effects taken off and put back (`output_effects.h`): the
 # plan in each generation the engine can sit in, what the writer's guard lets
@@ -525,7 +585,7 @@ add_dependencies(fluideq-engine-setup fluideq-engine-shipped-dlls)
 target_include_directories(fluideq-engine-setup PRIVATE
   "${FEQ_SHIPPED_DLLS_DIR}")
 target_link_libraries(fluideq-engine-setup PRIVATE
-  fluideq-engine-setup-core feq_strict
+  fluideq-engine-setup-core-static feq_strict
   # advapi32: the registry, the service control manager and the security
   # descriptor. shell32: the known folders and the elevated relaunch. ole32:
   # the device enumerator. version: the installed DLL's version resource, and
@@ -545,6 +605,7 @@ add_test(NAME engine-digest
   COMMAND fluideq-engine-digest-test $<TARGET_FILE:fluideq-engine>)
 set_target_properties(fluideq-engine-setup PROPERTIES
   OUTPUT_NAME "FluidEQ-Engine-Setup"
+  MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>"
   # The windows subsystem, so Windows never gives this program a console of
   # its own. The installer has to run it through StdUtils' `ExecShellWaitEx`
   # to read its exit code at all, and that call hard-codes `SW_SHOWNORMAL` —
@@ -567,4 +628,7 @@ target_link_options(fluideq-engine-setup PRIVATE
   # Spelled out rather than left to the linker's guess at which start-up
   # routine goes with which entry point: the wide one is what keeps endpoint
   # names and paths out of the ANSI code page.
-  "/ENTRY:wWinMainCRTStartup")
+  "/ENTRY:wWinMainCRTStartup"
+  # What is left to load comes from System32 and nowhere else (0x800,
+  # LOAD_LIBRARY_SEARCH_SYSTEM32), for the reason the runtime is inside.
+  "/DEPENDENTLOADFLAG:0x800")

@@ -334,7 +334,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
   align-items: center;
   gap: 9px;
   margin: 0;
-  overflow: hidden;
+  overflow: clip visible;
   color: $text-primary;
   font-size: $text-title;
   font-weight: $weight-bold;

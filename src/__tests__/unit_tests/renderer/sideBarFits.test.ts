@@ -6,7 +6,8 @@
  * 2026-12-16: the Output meters "cut by the play bar"; "watch on themes for
  * scroller and overflows this cannot happen"; "that rounded corner ... should
  * be square"). Measured in the harness: with the play bar the strip came
- * 30-112px short under 900px of window, with every theme and with none.
+ * 30-112px short under 900px of window, with every theme and with none, and
+ * 37px short in the 928 of a 2K screen at 150% (2026-12-22).
  *
  * jsdom lays nothing out, so the sheets are held by their compiled shape:
  * the window-height steps, what each takes off, and the meter's floor equal
@@ -21,6 +22,11 @@ const strip = styleRules(compileStylesheet('SideBarSmallScreen.scss'));
 const theme = styleRules(compileStylesheet('ThemeScrollCorners.scss')).filter(
   (rule) => !rule.within.some((w) => w.includes('@keyframes')),
 );
+
+/** A 2K screen's height at 150%, a laptop's, and the shortest window's. */
+const SCALED_2K = 960;
+const LAPTOP = 900;
+const SHORT = 760;
 
 const px = (value: string | undefined) => Number.parseFloat(value ?? 'NaN');
 const at = (height: number, selector: string) =>
@@ -42,19 +48,24 @@ const value = (height: number, selector: string, name: string) =>
 const HEAD = 33;
 
 describe('the side bar in a short window', () => {
-  it('has a step under a laptop height and one under the shortest window', () => {
+  it('has a step under a 2K screen’s height at 150% and one under the shortest window', () => {
     // Positive control: the screen's own step is still there.
     expect(
       strip.some((rule) =>
         rule.selectors.some((s) => s.startsWith(':root[data-small-screen] ')),
       ),
     ).toBe(true);
-    expect(at(900, '.side-bar__well').length).toBeGreaterThan(0);
-    expect(at(760, '.side-bar__power-button').length).toBeGreaterThan(0);
+    expect(at(SCALED_2K, '.side-bar__well').length).toBeGreaterThan(0);
+    expect(at(SHORT, '.side-bar__power-button').length).toBeGreaterThan(0);
+  });
+
+  it('takes the first step in the 928 of a maximised 2K window at 150%, not in a Full HD one', () => {
+    expect(SCALED_2K).toBeGreaterThanOrEqual(928);
+    expect(SCALED_2K).toBeLessThan(1032);
   });
 
   it('outranks the small screen’s rules, which carry an attribute more', () => {
-    [900, 760].forEach((height) =>
+    [SCALED_2K, SHORT].forEach((height) =>
       at(height, '.side-bar__meter').forEach((rule) => {
         expect(rule.selectors).toContain(':root .side-bar__meter');
         expect(rule.selectors).toContain(
@@ -65,14 +76,14 @@ describe('the side bar in a short window', () => {
   });
 
   it('floors the meter at exactly what it holds, never under its scale', () => {
-    [900, 760].forEach((height) => {
+    [SCALED_2K, SHORT].forEach((height) => {
       const meter = px(value(height, '.side-bar__meter', 'min-height'));
       const gap = px(value(height, '.side-bar__meter', 'gap'));
       // Under 760 both steps hold, so the well's floor is the nearer
       // step's, or the laptop step's where the nearer sets none.
       const well = px(
         value(height, '.side-bar__well', 'min-height') ??
-          value(900, '.side-bar__well', 'min-height'),
+          value(SCALED_2K, '.side-bar__well', 'min-height'),
       );
       expect(meter).toBe(HEAD + gap + well);
       // 0, -6 and -12 stand a tenth of the well apart: under 110 they touch.
@@ -81,13 +92,14 @@ describe('the side bar in a short window', () => {
   });
 
   it('takes the air before the controls, and keeps every control', () => {
-    expect(px(value(900, '.side-bar__rule', 'margin'))).toBe(3);
+    expect(px(value(SCALED_2K, '.side-bar__rule', 'margin'))).toBe(7);
+    expect(px(value(LAPTOP, '.side-bar__rule', 'margin'))).toBe(3);
     // Long languages' names on two lines, on a tighter leading.
-    expect(value(900, '.side-bar', 'line-height')).toBe('1.15');
+    expect(value(SCALED_2K, '.side-bar', 'line-height')).toBe('1.15');
     // The dials come down a step under the shortest height, and only there.
-    expect(value(900, '.side-bar__preamp .knob', 'width')).toBe('64px');
-    expect(value(760, '.side-bar__preamp .knob', 'width')).toBe('48px');
-    expect(value(760, '.side-bar__punch .knob', 'width')).toBe('36px');
+    expect(value(SCALED_2K, '.side-bar__preamp .knob', 'width')).toBe('64px');
+    expect(value(SHORT, '.side-bar__preamp .knob', 'width')).toBe('48px');
+    expect(value(SHORT, '.side-bar__punch .knob', 'width')).toBe('36px');
     strip.forEach((rule) =>
       expect([...rule.declarations.keys()]).not.toContain('display'),
     );

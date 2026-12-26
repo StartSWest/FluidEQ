@@ -374,6 +374,20 @@ export const createSourceAnalysisPublisher = (deps: ISourceAnalysisDeps) => {
       ownership = 'native';
       return true;
     },
+    /**
+     * FluidEQ is quitting: the player is told to go back to its own rack and
+     * nobody waits for its answer. A player stuck in a driver never gives
+     * one, and the quit that waited for it left the EQ on with no FluidEQ
+     * there to take it off (`release` waits, and writes the engine's files
+     * again, which a quit is about to empty).
+     */
+    leave: () => {
+      ownershipGeneration += 1;
+      ownership = 'host';
+      pending?.settle(false);
+      pending = undefined;
+      changeRaw(false).catch(() => undefined);
+    },
     release: async () => {
       ownershipGeneration += 1;
       ownership = 'host';

@@ -9,6 +9,7 @@ import type { TSceneStanding } from 'common/sceneReviewStanding';
 import type { IStudioLookCopy } from 'main/ipc/studioProjectTypes';
 import Glyph from '../community/Glyph';
 import MenuIcon from '../icons/MenuIcon';
+import SceneReviewSuggestion from '../plus/SceneReviewSuggestion';
 import SceneReviewWhy from '../plus/SceneReviewWhy';
 import { useTranslation } from '../utils/I18nContext';
 import type { IVersionLine, TVersionLineMark } from './versionLine';
@@ -20,7 +21,10 @@ interface IStudioVersionLineProps {
    * its room; undefined when the scene has no version to speak of yet.
    */
   line: IVersionLine | 'asking' | undefined;
-  /** The review's refusal, for "See why" when the line names one. */
+  /**
+   * The review's word: its refusal, for "See why" when the line names one,
+   * or its suggestion with an approval, for "See the suggestion".
+   */
   standing: TSceneStanding | undefined;
   /** The member's own copy in their looks, once they kept one. */
   look: IStudioLookCopy | undefined;
@@ -29,6 +33,8 @@ interface IStudioVersionLineProps {
    * (`studioBenchStatus`): the AI at work, a save that does not build.
    */
   stage: TranslationKey | undefined;
+  /** Opens Publish again, on a line that says the last send did not arrive. */
+  onTryAgain: () => void;
 }
 
 function Mark({ mark }: { mark: TVersionLineMark }) {
@@ -41,7 +47,10 @@ function Mark({ mark }: { mark: TVersionLineMark }) {
     case 'review':
       return <MenuIcon name="pending" className="studio-line__icon" />;
     case 'refused':
+    case 'failed':
       return <MenuIcon name="alert" className="studio-line__icon is-refused" />;
+    case 'sending':
+      return <span className="studio-line__sending" aria-hidden />;
     default:
       return null;
   }
@@ -65,6 +74,7 @@ export default function StudioVersionLine({
   standing,
   look,
   stage,
+  onTryAgain,
 }: IStudioVersionLineProps) {
   const { t } = useTranslation();
   return (
@@ -82,9 +92,23 @@ export default function StudioVersionLine({
           <span className="studio-line__words">{t(line.key, line.vars)}</span>
         </span>
       )}
+      {typeof line === 'object' && line.tryAgain && (
+        <button
+          type="button"
+          className="link-button studio-line__why"
+          onClick={onTryAgain}
+        >
+          {t('studio.line.tryAgain')}
+        </button>
+      )}
       {typeof line === 'object' &&
         line.seeWhy &&
         standing?.kind === 'rejected' && <SceneReviewWhy refusal={standing} />}
+      {typeof line === 'object' &&
+        line.seeSuggestion &&
+        standing?.kind === 'approved' && (
+          <SceneReviewSuggestion approval={standing} />
+        )}
       {look && (
         <span
           className="studio-line__looks"

@@ -13,9 +13,11 @@ import {
   type TTrialStartResult,
 } from '../../common/plusTrial';
 import { isCheckoutLocale } from '../../common/sceneStore';
+import type { ISaleFrom } from '../../common/storeSteps';
 import type { IGalleryAuth } from '../plus/galleryAccess';
 import { headers, rpc } from '../plus/galleryApi';
 import type { ISceneOwnership } from '../plus/sceneOwnership';
+import { createNewsMailAnswer } from './newsMail';
 import type { ISubscriptionAccount } from './subscriptionAccount';
 import type { ITrialRecords } from './trialRecord';
 
@@ -45,7 +47,12 @@ const READ_AGAIN_AFTER_MS = 30_000;
 
 export interface ITrialService {
   state(): ITrialState;
-  start(locale: unknown, termsShown: unknown): Promise<TTrialStartResult>;
+  /** `from`: where it was pressed, for FluidEQ's maker (premium 0194). */
+  start(
+    locale: unknown,
+    termsShown: unknown,
+    from?: ISaleFrom,
+  ): Promise<TTrialStartResult>;
   dismiss(what: unknown): void;
   /**
    * The one-tap "what kept you from Plus?" after the trial ended: answered
@@ -53,6 +60,8 @@ export interface ITrialService {
    * server, again on the next read if it did not arrive. Never throws.
    */
   reportExit(reason: unknown): Promise<boolean>;
+  /** Yes or no to emails of what is new in Plus: whether the server kept it. */
+  setNewsMail(on: unknown, locale: unknown, place: unknown): Promise<boolean>;
   /** The account's Plus is its trial now (Get Plus then sells, not manages). */
   trialPlaying(): { endsAt: string } | undefined;
   onChange(listener: () => void): () => void;
@@ -195,6 +204,13 @@ export const createTrialService = ({
     return 'again';
   };
 
+  const newsMail = createNewsMailAnswer({
+    isStill: (id) => accountId() === id,
+    authFor,
+    onChange: emit,
+    logger,
+  });
+
   /** An answer this computer still holds goes to the server. Never throws. */
   const sendPending = async (id: string): Promise<void> => {
     const pending = records.memory(id).exitPending;
@@ -244,7 +260,7 @@ export const createTrialService = ({
           }
           if (accountId() === id) {
             offer = { accountId: id, offer: parsed };
-            await sendPending(id);
+            await Promise.all([sendPending(id), newsMail.read(id, token)]);
           }
         }
         emit();
@@ -292,6 +308,7 @@ export const createTrialService = ({
       member,
       memberIsTrial: member && current?.state === 'active',
       memory: records.memory(id),
+      mail: newsMail.of(id),
       now: now(),
     });
   };
@@ -299,6 +316,7 @@ export const createTrialService = ({
   const start = async (
     locale: unknown,
     termsShown: unknown,
+    from: ISaleFrom | undefined,
   ): Promise<TTrialStartResult> => {
     const id = accountId();
     if (!id) {
@@ -338,6 +356,8 @@ export const createTrialService = ({
             ...(BILLING_MODE === 'test' ? { mode: 'test' } : {}),
             termsVersion: PLUS_TERMS_VERSION,
             locale: isCheckoutLocale(locale) ? locale : 'en',
+            // Under the terms agreed to in this same request.
+            ...(from ? { from } : {}),
           }),
         },
       );
@@ -397,9 +417,9 @@ export const createTrialService = ({
 
   return {
     state,
-    start: (locale, termsShown) => {
+    start: (locale, termsShown, from) => {
       logger?.info('Start the trial: asked');
-      return start(locale, termsShown)
+      return start(locale, termsShown, from)
         .catch((error: unknown): TTrialStartResult => {
           logger?.warn(`Starting the trial failed: ${String(error)}`);
           return 'failed';
@@ -418,13 +438,22 @@ export const createTrialService = ({
       if (!endsAt) {
         return;
       }
-      records.update(id, (was) =>
-        what === 'reminder'
-          ? { ...was, reminderDismissed: endsAt }
-          : { ...was, endedDismissed: endsAt },
-      );
+      records.update(id, (was) => {
+        switch (what) {
+          case 'reminder':
+            return { ...was, reminderDismissed: endsAt };
+          case 'news':
+            return { ...was, newsToldAt: new Date(now()).toISOString() };
+          case 'news-off':
+            return { ...was, newsOff: true };
+          default:
+            return { ...was, endedDismissed: endsAt };
+        }
+      });
       emit();
     },
+    setNewsMail: async (on, locale, place) =>
+      newsMail.write(accountId(), on, locale, place),
     reportExit: async (reason) => {
       const id = accountId();
       const endsAt = id ? offerOf(id)?.endsAt : undefined;

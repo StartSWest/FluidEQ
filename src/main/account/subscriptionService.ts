@@ -7,6 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import { BILLING_MODE, isCheckoutForMode } from '../../common/billingMode';
 import { PLUS_TERMS_VERSION } from '../../common/plusTerms';
 import { isCheckoutLocale, mayPlayLook } from '../../common/sceneStore';
+import type { ISaleFrom } from '../../common/storeSteps';
 import {
   isLibraryPlanId,
   type ILapseOffer,
@@ -61,12 +62,14 @@ export interface ISubscriptionService {
   state(): ISubscriptionState;
   /**
    * Opens Stripe's checkout for a plan in the browser, under the terms
-   * revision the window showed. Never throws.
+   * revision the window showed. `from`: where it was pressed, for FluidEQ's
+   * maker (premium 0194). Never throws.
    */
   subscribe(
     plan: unknown,
     locale: unknown,
     termsShown: unknown,
+    from?: ISaleFrom,
   ): Promise<TSubscribeResult>;
   /** Opens Stripe's portal in the browser. Never throws. */
   manage(locale: unknown): Promise<TManageResult>;
@@ -179,7 +182,9 @@ export const createSubscriptionService = ({
   let knownSubscribed: string | undefined;
   const paid = createCheckoutConfirming({
     accountId,
-    subscribed: () => subscription.subscribed(),
+    // Plus that is paid for. The week with no card is Plus as well, and taken
+    // for the one just bought it hid the wait and let a second be bought.
+    subscribed: () => subscription.subscribed() && !trial?.trialPlaying(),
     expectChange: () => subscription.expectChange(),
     logger,
   });
@@ -371,6 +376,7 @@ export const createSubscriptionService = ({
     plan: unknown,
     locale: unknown,
     termsShown: unknown,
+    from: ISaleFrom | undefined,
   ): Promise<TSubscribeResult> => {
     const id = accountId();
     if (!id || !isLibraryPlanId(plan)) {
@@ -432,6 +438,8 @@ export const createSubscriptionService = ({
         // reads as live. The portal takes none: it opens in the mode of the
         // account's own subscription.
         ...(BILLING_MODE === 'test' ? { mode: 'test' } : {}),
+        // Under the terms agreed to in this same request.
+        ...(from ? { from } : {}),
       });
     } catch (error) {
       logger?.warn(`The Plus checkout could not be reached: ${String(error)}`);
@@ -517,16 +525,19 @@ export const createSubscriptionService = ({
     emit();
   });
   const offRecords = records.onChange(emit);
-  const offTrial = trial?.onChange(emit);
+  const offTrial = trial?.onChange(() => {
+    paid.settle();
+    emit();
+  });
   // A scene got with a credit leaves the lapse offer.
   const offOwnership = ownership.subscribe(emit);
 
   return {
     state,
 
-    subscribe: (plan, locale, termsShown) => {
+    subscribe: (plan, locale, termsShown, from) => {
       logger?.info(`Get Plus (${String(plan)}): started`);
-      return subscribe(plan, locale, termsShown)
+      return subscribe(plan, locale, termsShown, from)
         .catch((error: unknown): TSubscribeResult => {
           logger?.warn(`Get Plus failed: ${String(error)}`);
           return 'failed';

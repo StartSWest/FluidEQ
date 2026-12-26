@@ -83,7 +83,7 @@ $plate-inner-radius: $frame-inner-radius;
     // The theme's rim where it names one, the same as its side panes'
     // (`_framePanes.scss`), and the plate's edge where it does not.
     @include pane-rim(var(--stage-edge));
-    border-radius: $frame-radius;
+    @include pane-corners;
     @include plate-ground(plate);
     content: '';
     pointer-events: none;
@@ -109,19 +109,29 @@ $plate-inner-radius: $frame-inner-radius;
   // (Ivan, 2026-12-16: "in the main EQ it has rounded borders"). Where the
   // graph's card stands over the page, or under it, the corners against it
   // are square: that side is the graph's, not the plate's edge.
-  > .middle-content > .workspace-tab-panel:is(.workspace-tab-panel--eq, .workspace-tab-panel--dsp) {
+  > .middle-content
+    > .workspace-tab-panel:is(
+      .workspace-tab-panel--eq,
+      .workspace-tab-panel--dsp
+    ) {
     border-radius: $plate-inner-radius;
   }
 
   &.is-graph-first:has(> .graph-wrapper)
     > .middle-content
-    > .workspace-tab-panel:is(.workspace-tab-panel--eq, .workspace-tab-panel--dsp) {
+    > .workspace-tab-panel:is(
+      .workspace-tab-panel--eq,
+      .workspace-tab-panel--dsp
+    ) {
     border-radius: 0 0 $plate-inner-radius $plate-inner-radius;
   }
 
   &:has(> .graph-wrapper):not(.is-graph-first)
     > .middle-content
-    > .workspace-tab-panel:is(.workspace-tab-panel--eq, .workspace-tab-panel--dsp) {
+    > .workspace-tab-panel:is(
+      .workspace-tab-panel--eq,
+      .workspace-tab-panel--dsp
+    ) {
     border-radius: $plate-inner-radius $plate-inner-radius 0 0;
   }
 
@@ -181,9 +191,19 @@ $plate-inner-radius: $frame-inner-radius;
   // and 8px of air over and under it, so the line under it fell 8px lower
   // than the EQ page's on the same plate (Ivan: "make sure dsp and main we
   // have same top bar width and height", "and same style in all themes").
+  //
+  // The 4px over and under are inside the 46: with none, the picker stood on
+  // the card's top edge as soon as the switches took a second line (Ivan,
+  // 2026-12-23, a narrow window: "why dsp select is no top gap").
   .dsp-studio .dsp-header-line {
+    box-sizing: border-box;
     min-height: 46px;
-    padding-block: 0;
+    padding-block: 4px;
+    row-gap: 0;
+
+    > .dsp-presets {
+      min-height: $control-height;
+    }
   }
 
   // One line everywhere: a pixel of the theme's rule under both heads, over
@@ -299,12 +319,12 @@ $plate-inner-radius: $frame-inner-radius;
   // page's foot, the page's own gap and padding (`App.scss`). On the plate
   // the box that holds the bands keeps that air inside itself instead, so
   // its ground starts at the tabs and ends at the foot, and the bands stay
-  // exactly where they were.
+  // exactly where they were. A drawing of them has none: it is the ground.
   > .middle-content > .workspace-tab-panel.workspace-tab-panel--eq {
     gap: 0;
     padding-bottom: 0;
 
-    > .workspace-tab-panel__scroll {
+    > .workspace-tab-panel__scroll:not(:has(> .main-content.is-device)) {
       padding-top: 10px;
       padding-bottom: 12px;
     }
@@ -368,12 +388,12 @@ $plate-inner-radius: $frame-inner-radius;
     );
   }
 
-  > .graph-wrapper .chart-axis--inside[text-anchor='start'] text {
-    translate: var(--scale-inset) 0;
+  > .graph-wrapper .chart-axis--inside[text-anchor='start'] {
+    --figures-aside: var(--scale-inset) 0;
   }
 
-  > .graph-wrapper .chart-axis--inside[text-anchor='end'] text {
-    translate: calc(-1 * var(--scale-inset)) 0;
+  > .graph-wrapper .chart-axis--inside[text-anchor='end'] {
+    --figures-aside: calc(-1 * var(--scale-inset)) 0;
   }
 
   // Under its page the screen is the plate's last part and runs to its
@@ -532,7 +552,7 @@ $plate-inner-radius: $frame-inner-radius;
   inset: $pane-top var(--frame-half, 0px) $pane-foot;
   box-sizing: border-box;
   @include pane-rim(var(--stage-edge));
-  border-radius: $frame-radius;
+  @include pane-corners;
   outline: 1px dashed var(--plate-stitch, transparent);
   outline-offset: -7px;
   content: '';

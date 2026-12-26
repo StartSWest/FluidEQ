@@ -14,12 +14,22 @@ import {
   ROOM_PRESET_SHAPES,
   roomPresetSettings,
 } from '../../../common/dsp/roomPresets';
+import { LIBRARY_ROOMS } from '../../../common/dsp/recordedRooms';
 import en from '../../../common/i18n/en';
 import DspRoomCard from '../../../renderer/dsp/DspRoomCard';
 import { forgetRoomSource } from '../../../renderer/dsp/roomProfileMemory';
 import { setDspRoomReport } from '../../../renderer/dsp/roomTelemetry';
 import { readSavedRooms, saveRoom } from '../../../renderer/dsp/savedRooms';
 import type { IRoomLive } from '../../../renderer/dsp/useRoomLive';
+
+// The listener's own rooms are main's to say, and the engine's version too.
+jest.mock('../../../renderer/utils/equalizerApi', () => ({
+  ...jest.requireActual('../../../renderer/utils/equalizerApi'),
+  readOwnRooms: () => Promise.resolve([]),
+}));
+jest.mock('../../../renderer/utils/useAudioEngineStatus', () => ({
+  useKnownAudioEngineStatus: () => undefined,
+}));
 
 let entitled = true;
 jest.mock('../../../renderer/plus/GalleryParts', () => ({
@@ -92,7 +102,10 @@ describe('the rooms in the picker', () => {
     expect(screen.getByText(en['dsp.room.classicRooms'])).toBeInTheDocument();
     expect(screen.getByText(en['dsp.eqPreset.saved'])).toBeInTheDocument();
     expect(screen.getAllByRole('menuitemradio')).toHaveLength(
-      ROOM_FEATURED_LIST.length + ROOM_CLASSIC_LIST.length + 1,
+      LIBRARY_ROOMS.length +
+        ROOM_FEATURED_LIST.length +
+        ROOM_CLASSIC_LIST.length +
+        1,
     );
   });
 

@@ -27,6 +27,7 @@ import { useTranslation } from '../utils/I18nContext';
 import MenuIcon, { MenuIconName } from '../icons/MenuIcon';
 import VoicingIcon from '../icons/VoicingIcon';
 import { LAYER_SWATCH } from '../styles/color';
+import LayerStrength from './LayerStrength';
 import type { TActiveLayers } from './useActiveLayers';
 
 /**
@@ -184,24 +185,10 @@ const ActiveLayerChips = ({ active }: { active: TActiveLayers }) => {
                 either: taking it away changed the chip's width, so switching a
                 layer off resized it and shoved every chip beside it along. */}
           {layer.strength !== undefined && (
-            <input
-              type="range"
-              className="active-layer__strength"
-              min={0}
-              max={100}
-              step={5}
-              value={Math.round(layer.strength * 100)}
-              aria-label={t('voicing.strength')}
-              title={t('voicing.strength')}
-              disabled={isBlockingError || !isEnabled}
-              style={
-                {
-                  '--fill': `${Math.round(layer.strength * 100)}%`,
-                } as React.CSSProperties
-              }
-              onChange={(event) =>
-                setStrength(layer, Number(event.target.value) / 100)
-              }
+            <LayerStrength
+              stored={Math.round(layer.strength * 100)}
+              isDisabled={isBlockingError || !isEnabled}
+              onChange={(next) => setStrength(layer, next / 100)}
             />
           )}
           {/* Before the remove button, so the one that takes the layer away

@@ -54,6 +54,7 @@ import {
   setDspTrackLevelGains,
 } from '../../dsp/useDspEngine';
 import { useRackGate } from '../../dsp/rackPlacement';
+import measureTrack from './measureTrack';
 
 export interface ITrackAnalysisDeps {
   track: ILibraryTrack | undefined;
@@ -146,10 +147,10 @@ export const useTrackAnalysis = (deps: ITrackAnalysisDeps): void => {
         window.electron.ipcRenderer.libraryTrackBytes(next.id),
         window.electron.ipcRenderer.libraryTrackSignature(next.id),
       ]);
-      if (!buffer || cancelled) {
+      if (cancelled) {
         return;
       }
-      const measured = await analyzeInputTrack(buffer, {
+      const measured = await measureTrack(next, buffer, {
         sampleRateHint: next.sampleRate,
         signal: controller.signal,
         // Yields to the playing track: if its loader starts a job mid-decode,
@@ -231,10 +232,10 @@ export const useTrackAnalysis = (deps: ITrackAnalysisDeps): void => {
         window.electron.ipcRenderer.libraryTrackBytes(track.id),
         window.electron.ipcRenderer.libraryTrackSignature(track.id),
       ]);
-      if (!buffer || cancelled) {
+      if (cancelled) {
         return;
       }
-      const measured = await analyzeInputTrack(buffer, {
+      const measured = await measureTrack(track, buffer, {
         sampleRateHint: track.sampleRate,
         signal: analysisJob.controller.signal,
         isCancelled: () => cancelled || analysisJobRef.current !== analysisJob,

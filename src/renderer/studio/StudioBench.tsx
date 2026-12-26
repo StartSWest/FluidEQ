@@ -295,6 +295,7 @@ export default function StudioBench({ view, onShowGraph }: IStudioBenchProps) {
           record: project.published,
           standing,
           inspecting: Boolean(project.official || project.member),
+          ...(publishing.attempt ? { attempt: publishing.attempt } : {}),
         })
       : undefined;
 
@@ -305,7 +306,15 @@ export default function StudioBench({ view, onShowGraph }: IStudioBenchProps) {
 
   // "Open a folder…" from the bar and from the empty stage.
   const linkFolder = () => {
-    linkStudioFolder().catch(() => undefined);
+    linkStudioFolder()
+      .then((outcome) =>
+        setNotice(
+          outcome === 'wallpapers'
+            ? { ok: false, key: 'studio.project.wallpapers' }
+            : undefined,
+        ),
+      )
+      .catch(() => undefined);
   };
 
   // Where keeping, publishing and sending go: a scene opened to look inside,
@@ -568,6 +577,7 @@ export default function StudioBench({ view, onShowGraph }: IStudioBenchProps) {
             standing={standing}
             look={state.look}
             stage={status}
+            onTryAgain={publishing.begin}
           />
         )}
         {/* Drawn in the window's stack of notices (`NoticeDock`), so what an

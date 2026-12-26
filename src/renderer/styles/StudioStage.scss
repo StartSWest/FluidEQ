@@ -363,7 +363,7 @@ $stage-edge: color-mix(in srgb, $border-menu 40%, transparent);
   // divider (Ivan, 2026-11-09).
   padding-inline-end: 0.15em;
   margin-inline-end: -0.15em;
-  overflow: hidden;
+  overflow: clip visible;
   text-overflow: ellipsis;
 }
 

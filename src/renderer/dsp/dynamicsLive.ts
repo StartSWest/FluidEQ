@@ -71,7 +71,7 @@ interface IPeak {
   gainDb: number;
 }
 
-const stateOf = (gainDb: number): TDynamicsState => {
+export const stateOf = (gainDb: number): TDynamicsState => {
   if (gainDb > UNTOUCHED_DB) {
     return 'lifting';
   }

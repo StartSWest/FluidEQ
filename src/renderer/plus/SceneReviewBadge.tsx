@@ -18,8 +18,8 @@ interface ISceneReviewBadgeProps {
 /**
  * `SceneReviewMark` for a place that is itself a button — a row of the
  * Studio's project picker — where a second control inside would be a button
- * in a button. The same mark, still: the reason, the date and what to do next
- * are its name and its tooltip, read on a hover and by a screen reader with
+ * in a button. The same mark, still: the reason (or an approval's
+ * suggestion), the date and what to do next are its name and its tooltip, read on a hover and by a screen reader with
  * the row; the open project's mark in the bar beside Publish is the one that
  * opens to be read and selected.
  */
@@ -46,6 +46,26 @@ export default function SceneReviewBadge({ sceneId }: ISceneReviewBadgeProps) {
   const date = new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(
     new Date(standing.decidedAt),
   );
+  if (standing.kind === 'approved') {
+    // In the gallery, with the reviewer's idea for a next version: the
+    // accent and a bulb, never the warning's colour or triangle.
+    const suggested = [
+      t('review.mark.suggestion'),
+      t('review.suggestion.approvedOn', { date }),
+      noteIn(standing.suggestion, locale),
+      t('review.suggestion.aside'),
+    ].join('\n');
+    return (
+      <span
+        className="scene-review-mark scene-review-mark--suggestion"
+        role="img"
+        aria-label={suggested}
+        title={suggested}
+      >
+        <MenuIcon name="idea" />
+      </span>
+    );
+  }
   const said = [
     t('review.mark.rejectedOn', { date }),
     t(REJECT_REASON_LABELS[standing.reason]),

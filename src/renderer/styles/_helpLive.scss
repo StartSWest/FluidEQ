@@ -132,3 +132,12 @@
 .help-live .workspace-tab-panel--games .gaming-lab {
   min-height: 260px;
 }
+
+// THE MIC PAGE, drawn in a figure (`help/live/micFigures`): a filter's page
+// there takes the room its window leaves (`_plainRooms.scss`), and a figure
+// has no window to leave any. Its height came to nothing: the picture stopped
+// under the voice's wave, with the page and most of the rail cut away. This is
+// the page's own height in a window, with the room the longest languages need.
+.help-live .mic-page {
+  min-height: 820px;
+}

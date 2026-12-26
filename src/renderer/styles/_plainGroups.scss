@@ -1,0 +1,312 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.
+*/
+
+@use 'constant' as *;
+@use 'dspStageScope' as *;
+@use 'plainScope' as *;
+
+// HOW A GROUP OF DIALS SPENDS ITS ROOM, with no theme on (Ivan, 2026-12-23, a
+// half-screen window: "have room for setting the toggles in the same line as
+// the label", "a lot of waste of space", "optimise space in all").
+//
+// Two lines, not five. A group's name shares its line with the choice it
+// makes; its dials start under the name, and what they do is said beside them
+// where 150px are left, under them where not. Every pixel of height a group
+// gives back is the graph's.
+
+$page: '#{$plain} #{$stage}';
+$body: '#{$page} > .dsp-card > .dsp-card-body';
+$groups: ':is(.dsp-maximizer-controls > .dsp-band, .dsp-dynamics-timing, .dsp-dialogue-part:not(.is-ai))';
+
+#{$page} #{$groups} {
+  display: flex;
+  flex-flow: row wrap;
+  place-content: flex-start;
+  align-items: center;
+  gap: 8px 16px;
+
+  > :is(.dsp-band-head, .dsp-band-title) {
+    flex: 1 0 100%;
+  }
+
+  > .dsp-band-dials {
+    width: auto;
+    max-width: 100%;
+    flex: 0 0 auto;
+    justify-content: flex-start;
+    order: 1;
+    column-gap: 10px;
+  }
+
+  // Hum's, which stands over its note so that the page's ten dials are on one
+  // line.
+  > .segmented {
+    max-width: 100%;
+    order: 2;
+  }
+
+  > .dsp-band-hint {
+    max-width: 62ch;
+    flex: 1 1 150px;
+    align-self: center;
+    order: 3;
+    text-align: start;
+  }
+}
+
+// Half a screen's width.
+@container dsp-card (min-width: #{$bp-sm}) and (max-width: #{$bp-md - 1px}) {
+  // The Exciter's five in one line here too, all of them the smaller dial:
+  // three over two they took 90px of a graph that had 60 left.
+  #{$page} .dsp-exciter-band-row > .dsp-band {
+    padding-inline: 6px;
+
+    > .dsp-band-dials {
+      --plain-knob: var(--plain-knob-small);
+      --five: calc(5 * var(--plain-knob-small) + 8px);
+
+      column-gap: 2px;
+    }
+
+    .labelled-knob__label {
+      font-size: 11px;
+    }
+  }
+}
+
+// *** The De-esser: four groups as wide as what each holds, their names, dials
+// and notes on three lines they share; two over two once three dials no longer
+// fit in one, each with its note beside.
+
+#{$page} .dsp-de-esser-controls {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  > .dsp-band {
+    grid-row: span 2;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 6px 16px;
+
+    > .dsp-de-esser-head {
+      grid-column: 1 / -1;
+    }
+
+    > .dsp-band-dials {
+      justify-content: flex-start;
+      order: 1;
+      column-gap: 10px;
+    }
+
+    > .dsp-band-hint {
+      order: 2;
+      text-align: start;
+    }
+  }
+
+  // As tall with a choice in it as without, so the four names are on one line.
+  .dsp-de-esser-head {
+    min-height: 28px;
+    flex-flow: row wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 10px;
+
+    > .segmented {
+      align-self: auto;
+
+      > .segmented__option {
+        padding-inline: 6px;
+      }
+    }
+  }
+}
+
+@container dsp-card (min-width: 780px) {
+  #{$page} .dsp-de-esser-controls {
+    grid-template-columns:
+      minmax(0, 1.1fr) minmax(0, 1.34fr) minmax(0, 0.85fr)
+      minmax(0, 1fr);
+
+    > .dsp-band {
+      grid-row: span 3;
+      grid-template-columns: minmax(0, 1fr);
+      align-items: start;
+
+      > .dsp-band-dials {
+        column-gap: 4px;
+      }
+    }
+  }
+}
+
+// *** The Exciter's pair: what it does under its name, from the same line its
+// dials start on (Ivan, 2026-12-23: "move the text below the title, not
+// centred like that").
+
+#{$page} .dsp-exciter-global-row > .dsp-band {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 2px 18px;
+
+  > .dsp-band-head {
+    grid-column: 1 / -1;
+  }
+
+  > .dsp-band-hint {
+    max-width: 62ch;
+    text-align: start;
+  }
+
+  > .dsp-band-dials {
+    flex-wrap: nowrap;
+    column-gap: 10px;
+
+    // Organic's Body in the middle, the large one of the three ("put Body in
+    // the centre, with the two small ones beside it").
+    > .labelled-knob:nth-child(2) {
+      order: -1;
+    }
+  }
+}
+
+// *** The Master: its five dials and its two options in one row.
+
+@container dsp-card (min-width: 780px) {
+  #{$body}:has(> .dsp-master-display) {
+    grid-template-columns: minmax(0, 1.75fr) repeat(2, minmax(0, 1fr));
+
+    > .dsp-crossovers {
+      grid-column: auto;
+      align-content: center;
+    }
+  }
+}
+
+// *** Dynamics: a band is its name with its reading, its curve and its figures,
+// one under another at one gap and inside the page's one inset (Ivan,
+// 2026-12-23, of the reading against the band's top: "add top padding"). A
+// curve is a square as wide as its column, so a tall window's spare height is
+// left under the page: shared out inside the bands, it stood as a hole between
+// each name and its curve and another under the dials.
+
+#{$page} .dsp-dynamics-curves:not(.is-narrow) {
+  flex: 0 1 auto;
+
+  > .dsp-dynamics-bands {
+    flex: 0 1 auto;
+
+    > .dsp-dynamics-band {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      gap: 10px;
+      padding: 14px 16px;
+    }
+
+    .dsp-dynamics-cell {
+      min-height: clamp(20px, (100cqb - 640px) / 7, 32px);
+      align-items: center;
+      padding-block: 0;
+    }
+  }
+
+  > .dsp-dynamics-timing {
+    flex: 0 0 auto;
+  }
+}
+
+// *** The Dimension's two groups: their dials under their name, as every
+// group's are.
+
+#{$page} .dsp-dimension-group > .dsp-dimension-group-dials {
+  justify-content: flex-start;
+  column-gap: 14px;
+}
+
+// *** Dynamics with one curve: the dials beside it. Under it they stood past
+// the window's foot, beside 200px of nothing on either side of the curve.
+
+@container dsp-card (min-width: 560px) {
+  #{$page} .dsp-dynamics-curves.is-narrow {
+    display: grid;
+    grid-template-columns:
+      minmax(0, clamp(250px, 100cqb - 348px, 420px))
+      minmax(0, 1fr);
+    align-items: start;
+
+    > .dsp-dynamics-head {
+      grid-column: 1 / -1;
+    }
+
+    > .dsp-dynamics-timing {
+      max-height: none;
+    }
+  }
+}
+
+// *** The Exciter in the other languages. Five names in a line ask for a band
+// 330px wide in the longest of the twelve ("Частота Охват Интенсивность
+// Количество Текстура"); in a narrower one they stood over one another. There
+// the five are three over two, each as wide as its own name, and in a low
+// window the pair under them says what it does on its name alone, which is
+// the height the second line of dials takes.
+
+#{$page} .dsp-exciter-band-row > .dsp-band {
+  container: exciter-band / inline-size;
+}
+
+@container exciter-band (max-width: 330px) {
+  #{$page}:not(:lang(en))
+    .dsp-exciter-band-row
+    > .dsp-band
+    > .dsp-band-dials
+    > .labelled-knob.labelled-knob.labelled-knob {
+    min-width: min-content;
+    max-width: none;
+    flex: 0 1 30%;
+  }
+}
+
+// Both lines begin at the band's edge, as every row of dials does.
+@container exciter-band (max-width: 330px) {
+  #{$page}:not(:lang(en)) .dsp-exciter-band-row > .dsp-band > .dsp-band-dials {
+    justify-content: flex-start;
+  }
+}
+
+@container stage-pane (max-height: 700px) {
+  #{$page}:not(:lang(en)) .dsp-exciter-global-row > .dsp-band {
+    > .dsp-band-hint {
+      display: none;
+    }
+
+    > .dsp-band-dials {
+      grid-column: 1 / -1;
+      justify-content: flex-start;
+    }
+  }
+
+  #{$page}:not(:lang(en))
+    > #dsp-exciter
+    .dsp-eq-plot.dsp-eq-plot.dsp-exciter-display {
+    min-height: 100px;
+    flex-basis: 100px;
+  }
+}

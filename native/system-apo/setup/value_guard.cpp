@@ -73,25 +73,44 @@ bool recorded_only(const Value& was, const Value& now, const Value* kept) {
   return false;
 }
 
-bool allowed(const Value& was, const Value& now, const Value* kept) {
+// And the way back from where the two meet: ours in a slot Equalizer APO was
+// taken out of, which is where the slot ladder ends on a driver that reads no
+// list. The slot goes from ours to Equalizer APO's own class id, and only to
+// the one the record of that output has there. Without it that output could
+// never have Equalizer APO again, nor be rid of this engine.
+bool ours_to_recorded_apo(const Value& was, const Value& now,
+                          const Value* found) {
+  return found != nullptr && was.has_value() && now.has_value() &&
+         equal_ci(*was, kEngineClsid) && is_equalizer_apo(*now) &&
+         *found == now;
+}
+
+bool allowed(const Value& was, const Value& now, const Value* kept,
+             const Value* found) {
   return was == now || apo_only(was, now) || ours_only(was, now) ||
-         recorded_only(was, now, kept);
+         recorded_only(was, now, kept) ||
+         ours_to_recorded_apo(was, now, found);
 }
 
 }  // namespace
 
 RefusedValues refused_value_change(const FxValues& before,
                                    const FxValues& after,
-                                   const FxValues* own_record) {
+                                   const FxValues* own_record,
+                                   const FxValues* first_found) {
   for (int slot = 0; slot < kSlotCount; ++slot) {
     if (!allowed(before.single[slot], after.single[slot],
-                 own_record == nullptr ? nullptr : &own_record->single[slot])) {
+                 own_record == nullptr ? nullptr : &own_record->single[slot],
+                 first_found == nullptr ? nullptr
+                                        : &first_found->single[slot])) {
       return RefusedValues::Single;
     }
   }
   for (int slot = 0; slot < kLegacyCount; ++slot) {
     if (!allowed(before.legacy[slot], after.legacy[slot],
-                 own_record == nullptr ? nullptr : &own_record->legacy[slot])) {
+                 own_record == nullptr ? nullptr : &own_record->legacy[slot],
+                 first_found == nullptr ? nullptr
+                                        : &first_found->legacy[slot])) {
       return RefusedValues::Legacy;
     }
   }

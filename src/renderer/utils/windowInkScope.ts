@@ -24,8 +24,15 @@ SPDX-License-Identifier: GPL-3.0-or-later
 export interface IWindowInkScope {
   /** Tokens as the root would carry them (`windowTokensFor`). */
   tokens: Readonly<Record<string, string>>;
-  /** The seven stops, worn for this side of the Brightness. */
-  stops: readonly string[];
+  /**
+   * The seven stops, worn for this side of the Brightness; the window's own
+   * for what draws in none of them.
+   */
+  stops?: readonly string[];
+  /** The side of the scope, where it is not the window's: true for a light one. */
+  isLight?: boolean;
+  /** Where in the page these colours are worn, for what only a style can resolve. */
+  host?: Element;
   /** All of the above as text, for what names a picture by its colours. */
   key: string;
 }
@@ -52,6 +59,9 @@ export const inWindowInk = <T>(
 /** A token's colour in the scope being drawn in, if it names one. */
 export const scopedWindowToken = (name: string): string | undefined =>
   current?.tokens[name];
+
+/** The scope being drawn in, if one is. */
+export const windowInkScope = (): IWindowInkScope | undefined => current;
 
 /** The stops of the scope being drawn in, if one is. */
 export const scopedRainbowStops = (): readonly string[] | undefined =>

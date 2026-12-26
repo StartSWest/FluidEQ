@@ -26,6 +26,7 @@ import {
   parseLibraryMediaUrl,
 } from '../../common/library/mediaUrl';
 import { FILE_CODE_CACHE_SCHEME } from '../fileCodeCache';
+import { keptPicturePath } from '../plus/keptPictures';
 import { artworkPath, ensureSizedArtwork } from './libraryArtwork';
 
 /**
@@ -107,6 +108,32 @@ export const parseByteRange = (
   return { start, end };
 };
 
+/** The file a request names, or undefined where there is none. */
+const fileOf = async (
+  {
+    userDataDir,
+    getTrackPath,
+  }: {
+    userDataDir: string;
+    getTrackPath: (trackId: string) => string | undefined;
+  },
+  parsed: NonNullable<ReturnType<typeof parseLibraryMediaUrl>>,
+): Promise<string | undefined> => {
+  if (parsed.kind === 'track') {
+    return getTrackPath(parsed.id);
+  }
+  if (parsed.kind === 'picture') {
+    return keptPicturePath(userDataDir, parsed.shelf, parsed.id);
+  }
+  // A smaller picture main cannot make (no cover to make it from, one that
+  // will not decode) is answered with the cover itself: a row that draws a
+  // larger picture than it needs still draws the right one.
+  const sized = parsed.size
+    ? await ensureSizedArtwork(userDataDir, parsed.id, parsed.size)
+    : undefined;
+  return sized ?? artworkPath(userDataDir, parsed.id);
+};
+
 /** A Node read stream as the web stream `Response` wants. Cast through
  * `unknown` because Node's own `ReadableStream` type and the DOM's are
  * structurally identical here but nominally distinct. */
@@ -184,11 +211,12 @@ export const registerPrivilegedSchemes = (): void => {
 /**
  * Answers every `fluideq-media://` request the renderer makes.
  *
- * The id is resolved against the library store (tracks) or the artwork cache
- * (covers) — both lookups this module does not perform itself, so a track
- * path never comes from anywhere but the store's own row for that id and a
- * cover path never comes from anywhere but `artworkPath`. Byte ranges are served here rather than
- * delegated — see `parseByteRange` above for why that turned out to be the
+ * The id is resolved against the library store (tracks), the artwork cache
+ * (covers) or the gallery's and the Store's kept pictures — lookups this
+ * module does not perform itself, so a track path never comes from anywhere
+ * but the store's own row for that id, a cover path from anywhere but
+ * `artworkPath`, nor a kept picture's from anywhere but `keptPicturePath`.
+ * Byte ranges are served here rather than delegated — see `parseByteRange` above for why that turned out to be the
  * whole of seeking. Anything that fails to parse or fails to resolve gets a
  * 404; nothing here guesses at what a malformed request meant.
  */
@@ -204,15 +232,7 @@ export const handleLibraryMedia = (deps: {
       console.error(`Could not parse library media request ${request.url}`);
       return new Response(undefined, { status: 404 });
     }
-    // A smaller picture main cannot make (no cover to make it from, one that
-    // will not decode) is answered with the cover itself: a row that draws a
-    // larger picture than it needs still draws the right one.
-    const resolved =
-      parsed.kind === 'track'
-        ? deps.getTrackPath(parsed.id)
-        : ((parsed.size
-            ? await ensureSizedArtwork(deps.userDataDir, parsed.id, parsed.size)
-            : undefined) ?? artworkPath(deps.userDataDir, parsed.id));
+    const resolved = await fileOf(deps, parsed);
     // A cover needs no Cache-Control to be kept: the window holds a response
     // from a scheme outside http(s) for the life of the page, as fresh for
     // good. Measured in Electron 43 over 2,216 covers (31 MB), dropped,

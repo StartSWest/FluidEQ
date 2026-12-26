@@ -10,6 +10,7 @@ import { render, screen } from '@testing-library/react';
 import type { IScenePack } from '../../../common/scenePacks';
 import {
   SceneAudioProvider,
+  unchangingFrames,
   type ISceneAudio,
 } from '../../../renderer/audio/SceneAudioContext';
 import StudioStageSound from '../../../renderer/studio/StudioStageSound';
@@ -77,8 +78,10 @@ jest.mock('../../../renderer/graph/useSceneRunner', () => ({
 }));
 
 const music = (points: number): ISceneAudio => ({
-  points: Array.from({ length: points }, (_, i) => ({ x: 20 + i, y: 0 })),
-  waveform: [],
+  frames: unchangingFrames({
+    points: Array.from({ length: points }, (_, i) => ({ x: 20 + i, y: 0 })),
+    waveform: [],
+  }),
   isPaused: false,
   readFrame: () => undefined,
 });

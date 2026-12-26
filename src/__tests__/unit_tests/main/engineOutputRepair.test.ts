@@ -390,34 +390,19 @@ describe('createEngineOutputRepair', () => {
     const movedTo = (run: ReturnType<typeof repairFor>['runEngineSetup']) =>
       run.mock.calls.map(([, args]) => args[2]);
 
-    // A session's allowance is four moves; the rest waits for the next.
-    const first = repairFor(read);
-    await take(first.repair, ['mfx', 'sfx', 'efx-single', 'mfx-single']);
-    expect(movedTo(first.runEngineSetup)).toEqual([
-      'mfx',
-      'sfx',
-      'efx-single',
-      'mfx-single',
-    ]);
-    await expect(first.repair.repair(RME)).resolves.toMatchObject({
-      ok: false,
-      detail: expect.stringContaining('already ran'),
-    });
-    expect(first.runEngineSetup).toHaveBeenCalledTimes(4);
-
-    const second = repairFor(read);
-    await take(second.repair, ['sfx-single', 'gfx', 'lfx']);
-    expect(movedTo(second.runEngineSetup)).toEqual([
-      'sfx-single',
-      'gfx',
-      'lfx',
-    ]);
-    // The bottom: nothing more, and no helper run.
-    await expect(second.repair.repair(RME)).resolves.toMatchObject({
+    // All of it in one sitting: allowed four moves, the button did nothing at
+    // the fifth press, with three places untried.
+    const rungs = SLOT_LADDER.slice(1);
+    const sitting = repairFor(read);
+    await take(sitting.repair, rungs);
+    expect(movedTo(sitting.runEngineSetup)).toEqual(rungs);
+    // The bottom: nothing more, no helper run, and the card is told.
+    await expect(sitting.repair.repair(RME)).resolves.toMatchObject({
       ok: false,
       detail: expect.stringContaining('every slot'),
+      nothingLeft: true,
     });
-    expect(second.runEngineSetup).toHaveBeenCalledTimes(3);
+    expect(sitting.runEngineSetup).toHaveBeenCalledTimes(rungs.length);
   });
 
   it('re-installs, never attaches, where the machine cannot load the engine at all', async () => {

@@ -10,7 +10,7 @@ import {
   useLiveAudioFrameListener,
 } from '../audio/LiveAudioContext';
 import { useTranslation } from '../utils/I18nContext';
-import { needleShareOf, shareOfVu } from './knobEqNeedle';
+import { easeNeedle, needleSharesOf, shareOfVu } from './knobEqNeedle';
 
 /**
  * Where a needle rests and where it ends, in degrees either side of
@@ -20,16 +20,6 @@ const REST_DEG = -47;
 const FULL_DEG = 47;
 const PIVOT_X = 100;
 const PIVOT_Y = 126;
-/**
- * How fast a needle follows, as a share of what is left to go each
- * millisecond: about the third of a second a meter's needle takes to arrive
- * and a little longer to fall back, which is what makes it a needle and not
- * a bar.
- */
-const RISE_PER_MS = 0.012;
-const FALL_PER_MS = 0.007;
-/** The most one frame may count for: a window that slept does not leap. */
-const MAX_STEP_MS = 64;
 /** Nearer than this to where it is going, a needle has arrived. */
 const SETTLED = 0.0005;
 
@@ -89,16 +79,12 @@ const DspKnobEqNeedles = ({ isOn, glow }: IDspKnobEqNeedlesProps) => {
   useLiveAudioCapture(isOn);
 
   const step = useCallback((now: number) => {
-    const elapsed =
-      last.current === undefined
-        ? 0
-        : Math.min(MAX_STEP_MS, now - last.current);
+    const elapsed = last.current === undefined ? 0 : now - last.current;
     last.current = now;
     let isMoving = false;
     shown.current = shown.current.map((at, index) => {
       const target = targets.current[index];
-      const rate = target > at ? RISE_PER_MS : FALL_PER_MS;
-      const next = at + (target - at) * Math.min(1, rate * elapsed);
+      const next = easeNeedle(at, target, elapsed);
       const arrived = Math.abs(target - next) < SETTLED;
       isMoving = isMoving || !arrived;
       const settled = arrived ? target : next;
@@ -127,11 +113,7 @@ const DspKnobEqNeedles = ({ isOn, glow }: IDspKnobEqNeedlesProps) => {
     if (!isOn) {
       return;
     }
-    // One channel is both: a mono output reads the same on the two meters.
-    aim(
-      needleShareOf(outputLevels[0]),
-      needleShareOf(outputLevels[outputLevels.length > 1 ? 1 : 0]),
-    );
+    aim(...needleSharesOf(outputLevels));
   });
 
   // Switched off, the needles fall back to rest by the same weight.

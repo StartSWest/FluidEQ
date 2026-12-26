@@ -51,6 +51,12 @@ const review = {
   'review.mark.rejected': 'Not approved for the gallery',
   'review.mark.rejectedOn': 'Not approved on {date}',
   'review.mark.pending': 'Waiting for review',
+  'review.mark.suggestion': 'Approved, with a suggestion from the review',
+  'review.suggestion.label': 'A suggestion from the review',
+  'review.suggestion.approvedOn': 'Approved on {date}',
+  'review.suggestion.aside':
+    'Your scene is in the gallery as it is. This is only an idea for a next version.',
+  'review.suggestion.short': 'Suggestion',
 } as const;
 
 export default review;

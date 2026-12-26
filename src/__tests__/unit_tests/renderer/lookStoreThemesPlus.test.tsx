@@ -190,7 +190,9 @@ describe('the themes band at the top of Featured', () => {
 
 describe("a theme's page", () => {
   it('in Plus and not yet theirs: Plus first, buying second, and why', () => {
-    render(<LookPage look={theme('a')} onBack={jest.fn()} />);
+    render(
+      <LookPage look={theme('a')} onBack={jest.fn()} onOpen={jest.fn()} />,
+    );
     const keys = document.querySelectorAll('.look-page__keys button');
     expect(keys[0]).toHaveAttribute('data-plus-key');
     expect(keys[1]).toHaveTextContent('lookStore.page.buy');
@@ -206,6 +208,7 @@ describe("a theme's page", () => {
       <LookPage
         look={theme('new', { soldSince: NOW - DAY, plusFrom: NOW + 14 * DAY })}
         onBack={jest.fn()}
+        onOpen={jest.fn()}
       />,
     );
     const keys = document.querySelectorAll('.look-page__keys button');
@@ -222,16 +225,22 @@ describe("a theme's page", () => {
   // the account's and its file is here, never before.
   it('puts the theme on by itself once the Plus its key opened makes it theirs', async () => {
     const one = theme('a');
-    const view = render(<LookPage look={one} onBack={jest.fn()} />);
+    const view = render(
+      <LookPage look={one} onBack={jest.fn()} onOpen={jest.fn()} />,
+    );
     await userEvent.click(
       document.querySelector('[data-plus-key]') as HTMLElement,
     );
     expect(mockWearTheme).not.toHaveBeenCalled();
     mockState.plusMember = true;
-    view.rerender(<LookPage look={{ ...one }} onBack={jest.fn()} />);
+    view.rerender(
+      <LookPage look={{ ...one }} onBack={jest.fn()} onOpen={jest.fn()} />,
+    );
     expect(mockWearTheme).not.toHaveBeenCalled();
     mockState.packs = [{ id: 'a' }];
-    view.rerender(<LookPage look={{ ...one }} onBack={jest.fn()} />);
+    view.rerender(
+      <LookPage look={{ ...one }} onBack={jest.fn()} onOpen={jest.fn()} />,
+    );
     expect(mockWearTheme).toHaveBeenCalledWith('a');
     expect(mockWearTheme).toHaveBeenCalledTimes(1);
   });
@@ -239,7 +248,9 @@ describe("a theme's page", () => {
   it('puts nothing on when the key was never pressed (the positive control is above)', () => {
     mockState.plusMember = true;
     mockState.packs = [{ id: 'a' }];
-    render(<LookPage look={theme('a')} onBack={jest.fn()} />);
+    render(
+      <LookPage look={theme('a')} onBack={jest.fn()} onOpen={jest.fn()} />,
+    );
     expect(mockWearTheme).not.toHaveBeenCalled();
   });
 });

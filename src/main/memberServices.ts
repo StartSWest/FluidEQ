@@ -17,11 +17,11 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-import { app, BrowserWindow } from 'electron';
+import { app, BrowserWindow, safeStorage } from 'electron';
 import log from 'electron-log';
 import fs from 'fs';
 import path from 'path';
-import { premiumLookId, type IScenePack } from '../common/scenePacks';
+import { premiumLookId } from '../common/scenePacks';
 import { ACCOUNT_CONFIG } from '../common/accountConfig';
 import type { TAudioEngine } from '../common/audioEngine';
 import { createEngineCount } from './account/engineCount';
@@ -42,18 +42,31 @@ import { registerPlusReviewIpc } from './ipc/plusReview';
 import { registerPlusTermsNoticeIpc } from './ipc/plusTermsNotice';
 import { registerSceneAnnouncementsIpc } from './ipc/sceneAnnouncements';
 import { registerSceneStoreIpc } from './ipc/sceneStore';
+import registerStoreStepsIpc from './ipc/storeSteps';
+import { createStoreStepCount } from './plus/storeStepCount';
 import { registerLookStoreIpc } from './ipc/lookStore';
 import { bundledLookFolders, readBundledLooks } from './plus/bundledLooks';
 import type { ILookPack } from '../common/lookPack';
-import { createLookStore, isLookStoreRecord } from './plus/lookStore';
+import { createLookFiles } from './plus/lookFiles';
+import { isLookStoreRecord } from './plus/keptLooks';
+import { createLookStore } from './plus/lookStore';
+import { pictureShelfDir } from './plus/keptPictures';
+import openLookPage from './plus/lookPageFile';
+import { createLookPageDisk, createLookPageStore } from './plus/lookPageStore';
 import { createLookPreviewDiskCache } from './plus/lookPreviewDiskCache';
+import { createDefaultLook, isDefaultLookRecord } from './plus/defaultLook';
+import { createWornLookReporter } from './plus/wornLookReport';
+import { createWornLooksSent } from './plus/wornLooksSent';
 import { fetchSceneMedia } from './plus/sceneMediaApi';
 import { verifyScenePackEnvelope } from './scenePackVerify';
 import forgetListening from './usage/forgetListening';
 import { VERSION_PINS_FILE } from './keptVersions';
 import { registerScenePacksIpc } from './ipc/scenePacks';
 import { registerStudioInspectIpc } from './ipc/studioInspect';
-import { createEncryptedJsonStore } from './encryptedJsonStore';
+import {
+  createEncryptedJsonStore,
+  secureEncryptionAvailable,
+} from './encryptedJsonStore';
 import { createGalleryAccess } from './plus/galleryAccess';
 import { createGalleryCatalogServices } from './plus/galleryCatalogServices';
 import { registerSceneRecoveryIpc } from './ipc/sceneRecovery';
@@ -75,8 +88,15 @@ import {
   type IStudioSkill,
 } from './studioChat/studioSkills';
 import { markNotesPublished, stripStoredBrief } from './ipc/studioNotes';
-import { createPublishedAdoption } from './memberScenes/publishedAdoption';
-import { createPublishedRecords } from './memberScenes/publishedRecords';
+import { createHeldPublications } from './memberScenes/heldPublications';
+import {
+  createPublishedAdoption,
+  sceneSha256,
+} from './memberScenes/publishedAdoption';
+import {
+  createPublicationRecorder,
+  createPublishedRecords,
+} from './memberScenes/publishedRecords';
 import { sceneIdOf } from './studioChat/noteDue';
 import { chatLauncherFor } from './studioChat/chatRelayClient';
 import registerFluidWallpapersIpc from './fluidWallpapers/register';
@@ -137,15 +157,15 @@ const registerMemberServices = ({
   // The leaderboard's listening tally and computer id, gone with the board.
   forgetListening(userDataDir, log);
 
-  // The Plus terms promise that a member is told when they change. Asks the
-  // server which version this account agreed to on the same events as the
-  // membership, and only until it knows.
+  // The terms promise that an account is told when they change. Asks the
+  // server which version this one agreed to when it signs in and when
+  // somebody comes back, and only until it knows.
   const plusTermsNoticeIpc = registerPlusTermsNoticeIpc({
     getMainWindow,
     userDataDir,
     config: ACCOUNT_CONFIG,
     session: accountIpc.session,
-    entitlement: accountIpc.entitlement,
+    onIdentityChange: accountIpc.onIdentityChange,
     logger: log,
   });
 
@@ -201,10 +221,41 @@ const registerMemberServices = ({
     ownership: sceneOwnership,
     openExternal: openExternalIfSafe,
   });
+  // Which looks and scenes are opened, tried and gone to buy, as anonymous
+  // daily totals (premium 0194): held here and sent together once a day, for
+  // an account shown the terms that say so.
+  const storeStepCount = createStoreStepCount({
+    config: ACCOUNT_CONFIG,
+    userDataDir,
+    accountId: () => accountIpc.session.state().identity?.id,
+    accessToken: () => accountIpc.session.accessToken(),
+    toldOf: plusTermsNoticeIpc.toldOf,
+    isMaker: () => sceneOwnership.known()?.everything === true,
+    logger: log,
+  });
+  const disposeStoreSteps = registerStoreStepsIpc(storeStepCount);
   // The Store's looks (premium 0156): listed by the server, a pack's file
   // fetched only once it is the account's, checked against FluidEQ's own key
   // and kept encrypted, so it draws without a connection.
+  // The looks that come with the app: read once, from its own resources.
+  let bundledLooks: Promise<ILookPack[]> | undefined;
+  // The default theme: the app's own, or the newer one an account brought.
+  const defaultLook = createDefaultLook(
+    createEncryptedJsonStore(
+      userDataDir,
+      'default-look.json',
+      isDefaultLookRecord,
+    ),
+    () => {
+      bundledLooks ??= readBundledLooks(
+        bundledLookFolders(process.resourcesPath),
+        log,
+      );
+      return bundledLooks;
+    },
+  );
   const lookStore = createLookStore({
+    defaultLook,
     config: ACCOUNT_CONFIG,
     session: accountIpc.session,
     entitlement: accountIpc.entitlement,
@@ -213,11 +264,20 @@ const registerMemberServices = ({
       'look-store.json',
       isLookStoreRecord,
     ),
+    files: createLookFiles(
+      path.join(userDataDir, 'look-files'),
+      {
+        available: secureEncryptionAvailable,
+        encrypt: (text) => safeStorage.encryptString(text),
+        decrypt: (bytes) => safeStorage.decryptString(bytes),
+      },
+      log,
+    ),
     verify: verifyScenePackEnvelope,
     media: (auth, item, maxBytes) => fetchSceneMedia(auth, item, maxBytes),
     // Store pictures kept between sessions (`plus/lookPreviewDiskCache.ts`).
     previewDisk: createLookPreviewDiskCache(
-      path.join(userDataDir, 'look-pictures'),
+      pictureShelfDir(userDataDir, 'looks'),
     ),
     logger: log,
     // A look bought moves the credits' balance the scene store shows.
@@ -225,20 +285,28 @@ const registerMemberServices = ({
       sceneOwnership.refreshNow().catch(() => undefined);
     },
   });
-  // The looks that come with the app: read once, from its own resources.
-  let bundledLooks: Promise<ILookPack[]> | undefined;
   const lookStoreIpc = registerLookStoreIpc({
     getMainWindow,
     config: ACCOUNT_CONFIG,
     looks: lookStore,
-    bundled: () => {
-      bundledLooks ??= readBundledLooks(
-        bundledLookFolders(process.resourcesPath),
-        log,
-      );
-      return bundledLooks;
-    },
+    pages: createLookPageStore({
+      packOf: lookStore.pack,
+      auth: lookStore.auth,
+      media: (auth, item, maxBytes) => fetchSceneMedia(auth, item, maxBytes),
+      disk: createLookPageDisk(path.join(userDataDir, 'look-pages')),
+      open: openLookPage,
+      logger: log,
+    }),
+    everybodys: defaultLook,
     onIdentityChange: accountIpc.onIdentityChange,
+    // Which looks a signed-in member wears, kept for FluidEQ's maker as a scene
+    // added is (premium 0179): told only when it changes.
+    worn: createWornLookReporter({
+      config: ACCOUNT_CONFIG,
+      session: accountIpc.session,
+      sent: createWornLooksSent(userDataDir),
+      logger: log,
+    }),
   });
   // Creators paid for their scenes: their figures, and signing up on Stripe's
   // own pages (premium 0064).
@@ -284,35 +352,18 @@ const registerMemberServices = ({
   const galleryTimes = new Map<string, number>();
   // A scene published before records were kept is recognised by the copy
   // of it that came back here: FluidEQ's own in the scene store, a member's
-  // in the looks. Read only once the Studio asks, after both exist.
+  // in the looks — never a copy kept from the bench, which is the project
+  // as it stood, sent or not (`isHeldPublication`). Read only once the
+  // Studio asks, after both exist.
+  const heldPublications = createHeldPublications({
+    official: () => scenePacksIpc.store,
+    member: () => memberScenesIpc.store,
+    accountId: () => accountIpc.session.state().identity?.id,
+  });
   const publishedAdoption = createPublishedAdoption({
     records: publishedRecords,
-    // A held copy is decrypted and verified only once its kept summary
-    // names the version asked for: each is a whole scene.
-    heldOf: (sceneId, version) => {
-      const me = accountIpc.session.state().identity?.id;
-      const official =
-        scenePacksIpc.store.newestVersion(sceneId) === version
-          ? scenePacksIpc.store.load(sceneId)
-          : undefined;
-      const member =
-        me &&
-        memberScenesIpc.store
-          .list()
-          .some(
-            (scene) =>
-              scene.own &&
-              scene.authorId === me &&
-              scene.packId === sceneId &&
-              scene.version === version,
-          )
-          ? memberScenesIpc.store.load(me, sceneId)
-          : undefined;
-      return [official, member].filter(
-        (pack): pack is IScenePack =>
-          pack !== undefined && pack.version === version,
-      );
-    },
+    heldOf: heldPublications.heldOf,
+    keptFromBench: heldPublications.keptFromBench,
     differsFile: path.join(userDataDir, 'studio-published-checked.json'),
     logger: log,
   });
@@ -321,7 +372,10 @@ const registerMemberServices = ({
   let sceneBuilds: ISceneBuilds | undefined;
   // The Studio's chat is made after the projects it works in, so the trust
   // a project is given reaches it through this, once it exists.
-  const chatTrust: { trusted?: (id: string) => void } = {};
+  const chatTrust: {
+    trusted?: (id: string) => void;
+    leaveFolder?: (id: string) => Promise<boolean>;
+  } = {};
   // The Studio's chats, kept in the member's own folder by each project's
   // folder and shared with FluidWallpapers: the same chat in either app
   // (`studioShare/sharedChats.ts`).
@@ -329,6 +383,7 @@ const registerMemberServices = ({
   const memberScenesIpc = registerMemberScenesIpc({
     onPlayed: (lookId) => galleryCatalog.played(lookId),
     onTrusted: (id) => chatTrust.trusted?.(id),
+    leaveFolder: (id) => chatTrust.leaveFolder?.(id) ?? Promise.resolve(true),
     onFolderMoved: (from, to) => {
       moveSharedChat(sharedChats, from, to, 'fluideq');
     },
@@ -464,7 +519,7 @@ const registerMemberServices = ({
     logger: log,
     // Gallery pictures kept between sessions, so a card seen before is not
     // downloaded again (`plus/pictureDiskCache.ts`).
-    pictureDir: path.join(userDataDir, 'gallery-pictures'),
+    pictureDir: pictureShelfDir(userDataDir, 'gallery'),
     catalog: galleryCatalog.catalog,
     marks: galleryCatalog.marks,
     ownedOutright: galleryCatalog.ownedOutright,
@@ -584,6 +639,7 @@ const registerMemberServices = ({
     logger: log,
   });
   chatTrust.trusted = studioChat.trusted;
+  chatTrust.leaveFolder = studioChat.leaveFolder;
   const plusPublishingIpc = registerPlusPublishingIpc({
     access: galleryAccess,
     userDataDir,
@@ -592,12 +648,27 @@ const registerMemberServices = ({
     activeKind: memberScenesIpc.activeKind,
     mayPublishActive: memberScenesIpc.mayUseActive,
     onTermsAgreed: plusTermsNoticeIpc.agreed,
-    // The update note went out with this version: taken from the notes, and
-    // the notes stamped with the moment, first, so the folder recorded is
-    // the folder as it now stays.
-    recordPublished: (folder, sceneId, version) => {
-      markNotesPublished(folder, Date.now());
-      publishedRecords.record(folder, sceneId, version);
+    // The update note went out with this version: taken from the notes too.
+    recordPublished: createPublicationRecorder({
+      records: publishedRecords,
+      hashOfScene: sceneSha256,
+      stampNotes: (folder) => {
+        markNotesPublished(folder, Date.now());
+      },
+      askAgain: () => memberScenesIpc.publishedMayHaveChanged(),
+    }),
+    onPublishedRead: (folder, pack) => {
+      publishedAdoption
+        .settle(folder, pack)
+        .then((moved) => {
+          if (moved) {
+            memberScenesIpc.publishedMayHaveChanged();
+          }
+          return undefined;
+        })
+        .catch((error: unknown) =>
+          log.warn('A published scene could not be compared', error),
+        );
     },
     onMine: (scenes) => {
       scenes.forEach(({ sceneId, updatedAt }) => {
@@ -669,6 +740,7 @@ const registerMemberServices = ({
     accountIpc.dispose();
     plusTermsNoticeIpc.dispose();
     sceneStoreIpc.dispose();
+    disposeStoreSteps();
     lookStoreIpc.dispose();
     creatorIpc.dispose();
     plusSubscription.dispose();
@@ -709,6 +781,7 @@ const registerMemberServices = ({
       sceneOwnership.ownsAnything(memberScenesIpc.heldLookIds()),
     plusTermsNoticeIpc,
     engineCount,
+    storeStepCount,
     scenePacksIpc,
     memberSharingIpc,
     plusGalleryIpc,

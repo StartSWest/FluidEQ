@@ -120,13 +120,25 @@ describe('what a stored subscription means at a given moment', () => {
    * A clock set backwards would otherwise buy another fortnight for free.
    * A confirmation dated later than the period's end counts from that end.
    */
-  it('gives a confirmation dated in the future nothing past the period’s end', () => {
+  it('goes on from the latest time it has seen, not from an earlier clock', () => {
     const status = resolveEntitlementState(
       record({ periodEndsAt: NOW - DAY, verifiedAt: NOW + 365 * DAY }),
       NOW,
     );
-    expect(status.state).toBe('grace');
-    expect(status.graceEndsAt).toBe(NOW - DAY + ENTITLEMENT_GRACE_MS);
+    expect(status.state).toBe('none');
+    expect(
+      resolveEntitlementState(
+        record({
+          periodEndsAt: NOW + DAY,
+          verifiedAt: NOW,
+          seenAt: NOW + 2 * DAY,
+        }),
+        NOW,
+      ),
+    ).toMatchObject({
+      state: 'grace',
+      graceEndsAt: NOW + ENTITLEMENT_GRACE_MS,
+    });
   });
 
   /**
@@ -520,6 +532,33 @@ describe('the entitlement controller', () => {
     expect(fetchImpl).toHaveBeenCalledTimes(2);
   });
 
+  it('asks again once a clock that was ahead has been put right', async () => {
+    fetchImpl.mockImplementation(async () => jsonResponse(row()));
+    const right = clock;
+    const entitlement = build();
+    clock = right + 60 * 24 * 60 * 60 * 1000;
+    await entitlement.checkIfDue('window shown');
+    expect(entitlement.status().state).toBe('none');
+
+    clock = right;
+    await entitlement.checkIfDue('window focused');
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+    expect(entitlement.status().state).toBe('active');
+    // Settled: the next event asks nothing.
+    await entitlement.checkIfDue('window focused');
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+  });
+
+  it('does not believe a clock more than a year ahead, offline as well', () => {
+    stored = record();
+    const right = clock;
+    const entitlement = build();
+    clock = right + 5 * 365 * 24 * 60 * 60 * 1000;
+    entitlement.checkIfDue('window shown').catch(() => undefined);
+    clock = right;
+    expect(entitlement.status().state).toBe('active');
+  });
+
   /**
    * Paying happens at the merchant, in a browser: the server hears of it and
    * this machine does not, so the person coming back to the window is the
@@ -713,6 +752,35 @@ describe('the entitlement controller', () => {
   });
 
   /** The project's hardest rule, enforced by a test rather than a reviewer. */
+  it('does not start again when the clock is set back offline, and takes the server’s word over it', async () => {
+    const DAY = 24 * 60 * 60 * 1000;
+    const paidFor = 10 * DAY;
+    fetchImpl.mockResolvedValue(
+      jsonResponse(
+        row({
+          current_period_end: new Date(NOW + paidFor).toISOString(),
+          cancel_at_period_end: true,
+        }),
+      ),
+    );
+    await build().checkNow();
+    fetchImpl.mockRejectedValue(new Error('offline'));
+
+    clock = NOW + 11 * DAY;
+    await build().checkIfDue('window shown');
+    expect(build().status().state).toBe('none');
+    // Kept with the record, so a restart does not forget it either.
+    clock = NOW + DAY;
+    expect(build().status().state).toBe('none');
+
+    fetchImpl.mockResolvedValue(
+      jsonResponse(
+        row({ current_period_end: new Date(NOW + paidFor).toISOString() }),
+      ),
+    );
+    expect((await build().checkNow()).state).toBe('active');
+  });
+
   it('never sets a timer', async () => {
     fetchImpl.mockResolvedValue(jsonResponse(row()));
     const entitlement = build();

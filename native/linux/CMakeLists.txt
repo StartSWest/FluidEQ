@@ -140,7 +140,8 @@ add_library(fluideq-linux-engine-runtime STATIC
   ${FEQ_LINUX_SOURCE_DIR}/engine/output_watcher_report.cpp
   ${FEQ_LINUX_SOURCE_DIR}/engine/outputs_file.cpp
   ${FEQ_LINUX_SOURCE_DIR}/engine/analysis_link_linux.cpp
-  ${FEQ_APO_SRC}/analysis_snapshot.cpp)
+  ${FEQ_APO_SRC}/analysis_snapshot.cpp
+  ${FEQ_APO_SRC}/channel_meter.cpp)
 target_link_libraries(fluideq-linux-engine-runtime
   PUBLIC fluideq-linux-engine-core Threads::Threads PRIVATE feq_strict)
 

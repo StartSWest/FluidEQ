@@ -225,6 +225,19 @@ describe('what a look brings', () => {
     ).toEqual(['slider']);
   });
 
+  it('is no DSP skin for the plate a theme’s window is cut from', () => {
+    const theme = packOf(
+      rackFile((file) => {
+        file.kind = 'theme';
+        file.theme = { shade: 40, plate: file.rack };
+        delete file.rack;
+      }),
+    );
+    expect(theme.theme?.plate?.dark.skin).toHaveLength(1);
+    expect(theme.rack).toBeUndefined();
+    expect(lookPackParts(theme)).toEqual(['colours']);
+  });
+
   it('is listed only as the parts this app names, in its own order', () => {
     const [look] = parseLookListing([
       {

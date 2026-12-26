@@ -51,9 +51,6 @@ const eq: Partial<Dictionary> = {
   'eq.layouts.saveNew': 'Design speichern…',
   'eq.layouts.error':
     'Ihre Designs konnten nicht aktualisiert werden. Versuchen Sie es erneut.',
-  'eq.sliders': 'EQ-Schieberegler',
-  'eq.sliders.round': 'Rund',
-  'eq.sliders.rect': 'Rechteckig',
   'eq.layouts.clearTitle': 'EQ leeren?',
   'eq.layouts.clearWarning':
     'Jede Bandverstärkung auf 0 dB setzen. Aktuelle Bandanzahl, Frequenzen, Q, EQ-Modus und Vorverstärkung bleiben erhalten, ebenso der Klang-Tab: „Klang zurücksetzen“ setzt Bass, Mitten, Höhen und die Sperren zurück.',
@@ -133,7 +130,6 @@ const eq: Partial<Dictionary> = {
   'graph.switch.legend': 'Legende',
   'graph.switch.wave': 'Welle',
   'graph.switch.grid': 'Raster',
-  'graph.switch.meter': 'Pegelanzeige',
   'graph.frequencyRange': 'Frequenzbereich',
   'graph.frequencyRange.extendedHint':
     'Erweitert, 10 Hz bis 20 kHz: eine Oktave unter der Hörgrenze, wo Tiefenfilter und Rumpeln sichtbar sind',
@@ -153,7 +149,6 @@ const eq: Partial<Dictionary> = {
   'graph.analyserSlopeLookHint':
     'Nur die Analyse-Darstellungen und die Szenen zeichnen ein Spektrum, das sich neigen lässt',
   'graph.item.grid': 'Raster',
-  'graph.item.meter': 'Pegelanzeige',
   'graph.waveHeight': 'Wellenhöhe',
   'graph.waveHeightHint':
     'Die Welle von einer flachen Bewegung bis zur vollen Diagrammhöhe zeichnen',
@@ -203,6 +198,12 @@ const eq: Partial<Dictionary> = {
   'graph.backdropVeil': 'Transparenz',
   'graph.backdropVeilHint': 'Wie viel von der Szene durch die Flächen scheint',
   'graph.sceneTint.brightness': 'Helligkeit',
+  'graph.sceneTint.hand': 'Schrift des Designs',
+  'graph.sceneTint.handHint':
+    'Die Zahlen, Titel und Symbole, die dieses Design auf seine Art zeichnet. Aus behält die von FluidEQ.',
+  'graph.sceneTint.seasonLights': 'Saisonschmuck',
+  'graph.sceneTint.seasonLightsHint':
+    'Was dieses Design zur Jahreszeit ans Fenster hängt',
   'graph.sceneTint.appIcon': 'App-Symbol einfärben',
   'graph.sceneTint.appIconHint':
     'Die Taskleisten-Schaltfläche und das Symbol im Infobereich in den Farben des Fensters. Aus behält das FluidEQ-Symbol.',
@@ -302,6 +303,9 @@ const eq: Partial<Dictionary> = {
     '{name} ist für die Grafik dieses Computers zu schwer, selbst in der kleinsten Größe.',
   'graph.look.refused.unavailable':
     'Die Grafik dieses Computers kann keine Szenen ausführen, deshalb kann {name} hier nicht laufen. Die Standard-Looks funktionieren weiterhin: Wählen Sie einen im Look-Menü.',
+  'graph.look.refused.noGraphics':
+    'Die Grafik dieses Computers kann {name} nicht zeichnen.',
+  'graph.look.refused.standIn': 'Stattdessen wird der {look} gezeigt.',
   'graph.look.refused.driver':
     'Der Grafiktreiber hat beim Zeichnen von {name} angehalten.',
   'graph.look.thisScene': 'diese Szene',
@@ -423,6 +427,7 @@ const eq: Partial<Dictionary> = {
   'graph.channel.right': 'R',
   'graph.legend.live': 'Live',
   'graph.legend.peak': 'Spitze',
+  'graph.legend.rms': 'RMS',
   'graph.legend.average': 'Mittel',
   'graph.legend.max': 'Max',
   'graph.legend.before': 'Vorher',
@@ -436,6 +441,7 @@ const eq: Partial<Dictionary> = {
   'graph.family.points': 'Punkte',
   'graph.family.scenes': 'Szenen',
   'graph.family.animated': 'Animiert',
+  'graph.family.illustrated': 'Illustriert',
   'graph.seeThrough': 'Transparenz',
   'graph.seeThroughHint': 'Wie viel der Seite durch das Diagramm sichtbar ist',
   'graph.scenePanelsHint':
@@ -558,6 +564,11 @@ const eq: Partial<Dictionary> = {
   'graph.meter.left': 'L',
   'graph.meter.right': 'R',
   'graph.meter.mono': 'M',
+  'graph.field.aria':
+    'Wo der Klang zwischen links und rechts liegt und wie laut er ist',
+  'graph.channels.aria': 'Wie laut jeder Lautsprecher um Sie herum ist',
+  'graph.channels.song': 'Titel',
+  'graph.channels.output': 'Ausgabe',
   'output.title': 'Ausgabe',
   'output.playing': 'Spielt {profile}',
   'output.device': 'Ausgabegerät',

@@ -1,0 +1,169 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.
+*/
+
+@use 'constant' as *;
+@use 'dspStageScope' as *;
+@use 'plainScope' as *;
+
+// ONE DIAL, ONE SIZE, with no theme on (Ivan, 2026-12-23: "put all knobs same
+// size in undressed theme"). They ran from 38 to 118px: a main dial and its
+// trims on every DSP page, each page's own base under that, and the left
+// column's two and the Tone's at sizes of their own.
+//
+// A second, smaller one only on a page of many dials in several rows, for
+// those that follow another ("in the cases of many knobs see if some can be
+// small ... but when there is only one line, or few, no"): the Exciter.
+// Every other page has all of its dials of a size, the small one where
+// its window has no room (the Equaliser, Denoise, the Room).
+//
+// Both follow the window and never the pane a dial is in, so whatever stands
+// side by side is always one of the two. At 64 and 48 the Exciter's five fit
+// three times over in a 1700px window.
+@mixin dials($size, $small) {
+  #{$plain} {
+    --plain-knob: #{$size};
+    --plain-knob-large: #{$size};
+    --plain-knob-small: #{$small};
+  }
+}
+
+@include dials(64px, 48px);
+
+@media (min-width: $bp-desktop) and (min-height: 1100px) {
+  @include dials(72px, 54px);
+}
+
+@media (max-width: $bp-xl), (max-height: $bp-laptop-height) {
+  @include dials(56px, 44px);
+}
+
+@media (max-height: $bp-short-height) {
+  @include dials(50px, 40px);
+}
+
+$page: '#{$plain} #{$stage}';
+$rows: ':is(.dsp-band-dials, .dsp-eq-strip-dials, .dsp-eq-global-controls, .dsp-dimension-group-dials, .dsp-normalizer-dials, .dsp-crossovers)';
+
+// The dials that follow another: all of an Exciter band's but its Amount, and
+// the two either side of its Organic's Body.
+$followers: ':is(.dsp-exciter-band-row .dsp-band-dials > .labelled-knob:not(:nth-child(4)), .dsp-exciter-global-row .dsp-band-dials > .labelled-knob:not(:first-child))';
+
+// *** The DSP pages, the Mic's and the Gaming Lab's
+
+#{$page} {
+  --rack-main-dial: 1;
+}
+
+#{$page} #{$followers} {
+  --plain-knob: var(--plain-knob-small);
+}
+
+// Said again on the dial itself: the Room's rows, the De-esser's panes and the
+// Exciter's pair each say a size of their own on what holds their dials.
+#{$page} > :is(.dsp-card, #dsp-eq, #dsp-exciter, #dsp-denoise).dsp-card,
+#{$page} .dsp-card :is(.labelled-knob, .dsp-knob-eq__dial) {
+  --dsp-knob: var(--plain-knob);
+  --knob-eq-dial: var(--plain-knob);
+  --stage-main-dial: 1;
+  --stage-trim-dial: 1;
+}
+
+#{$page} .dsp-card .knob:not(.knob--track) {
+  min-width: var(--plain-knob);
+  max-width: var(--plain-knob);
+  margin-inline: auto;
+}
+
+// A dial on its own is as wide as the longest word under it: at the dial's own
+// width "Saturation" left its last letter on a line below.
+#{$page} .dsp-card .labelled-knob {
+  width: min-content;
+  min-width: var(--plain-knob);
+
+  .labelled-knob__label {
+    overflow-wrap: break-word;
+  }
+
+  // The reading hangs over evenly and asks for less room than it takes:
+  // "7700 Hz" is wider than its dial, and sent the fifth one down a line.
+  .knob-readout__value {
+    margin-inline: -12px;
+  }
+}
+
+// The dials of a row share its pane evenly, up to a place a name of two words
+// stands in on one line; a place is never narrower than its dial.
+#{$page} #{$rows} {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 4px;
+
+  > .labelled-knob.labelled-knob.labelled-knob {
+    width: auto;
+    min-width: min-content;
+    max-width: 104px;
+    flex: 1 1 var(--plain-knob);
+    align-self: auto;
+  }
+}
+
+#{$page} .dsp-eq-strip-dials {
+  flex: 0 1 calc(3 * var(--plain-knob) + 24px);
+}
+
+// The Exciter's five, three times over: in one line while the band is wide
+// enough for them, and three over two where it is not. Left to wrap by
+// themselves they stood four over one.
+#{$page} .dsp-exciter-band-row > .dsp-band > .dsp-band-dials {
+  --five: calc(4 * var(--plain-knob-small) + var(--plain-knob) + 16px);
+
+  > .labelled-knob.labelled-knob.labelled-knob {
+    min-width: 0;
+    max-width: calc(33.3% - 3px);
+    flex-basis: clamp(
+      var(--plain-knob),
+      (var(--five) - 100%) * 999,
+      33.3% - 3px
+    );
+  }
+}
+
+// *** The EQ page's: on the Tone's own tab, and the small ones in a band's
+// popover, which stands over its band.
+
+#{$plain} .eq-flat-editor.eq-flat-editor.eq-flat-editor {
+  --dial-size: var(--plain-knob);
+
+  .eq-flat-editor__control > span {
+    letter-spacing: 0;
+    text-transform: none;
+  }
+}
+
+#{$plain} .eq-flat-editor--popover.eq-flat-editor.eq-flat-editor {
+  --dial-size: var(--plain-knob-small);
+}
+
+// *** The left column's two
+
+#{$plain} .side-bar :is(.side-bar__preamp, .side-bar__punch) .knob.knob {
+  width: var(--plain-knob);
+  height: var(--plain-knob);
+  flex-basis: var(--plain-knob);
+}

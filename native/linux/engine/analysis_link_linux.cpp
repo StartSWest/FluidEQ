@@ -104,8 +104,11 @@ void process_cost(uint64_t& working, uint64_t& cpu) {
 }  // namespace
 
 AnalysisLink::AnalysisLink(const std::wstring& endpoint, uint32_t rate,
-                           uint32_t channels)
-    : endpoint_(to_utf8(endpoint)), rate_(rate) {
+                           uint32_t channels, unsigned long channel_mask)
+    : endpoint_(to_utf8(endpoint)),
+      rate_(rate),
+      channels_(channels),
+      channel_mask_(static_cast<uint32_t>(channel_mask)) {
   meters_ = feq_meters_create((std::min)(channels, 2u));
   if (meters_ == nullptr) return;
   feq_meters_set_sample_rate(meters_, rate);
@@ -168,6 +171,13 @@ unsigned AnalysisLink::entry(void* self) {
   return 0;
 }
 
+/** Each channel since the last time, or nothing where nothing was heard. */
+std::vector<unsigned char> AnalysisLink::channel_levels() {
+  ChannelMeterReading reading;
+  if (channels_ > kMeteredChannels || !channel_meter_.read(&reading)) return {};
+  return channel_packet(channels_, channel_mask_, reading);
+}
+
 void AnalysisLink::run() {
   const std::string path = socket_path();
   for (;;) {
@@ -196,12 +206,13 @@ void AnalysisLink::run() {
     const HANDLE pipe = handle_of(sock);
 
     // The Windows handshake: ASCII endpoint GUID, zero padded, the bits of
-    // what this engine answers (1 the preamp request, 2 process stats),
-    // then the sample rate.
+    // what this engine answers (1 the preamp request, 2 process stats, and on
+    // a stream with more than two channels 4 their levels), then the sample
+    // rate.
     unsigned char hello[44]{};
     std::memcpy(hello, endpoint_.data(), (std::min)(endpoint_.size(), size_t{39}));
     std::memcpy(hello + 40, &rate_, sizeof(rate_));
-    hello[39] = 1 | 2;
+    hello[39] = channel_meter() != nullptr ? 1 | 2 | 4 : 1 | 2;
     bool connected = transfer(pipe, hello, sizeof(hello), true);
     while (connected) {
       unsigned char command = 0;
@@ -235,6 +246,16 @@ void AnalysisLink::run() {
         connected = transfer(pipe, &size, 4, true) && transfer(pipe, packet, size, true);
         continue;
       }
+      // Each channel's level (4), which 5 lets go of with no answer.
+      if (command == 4 || command == 5) {
+        channel_meter_.set_wanted(command == 4);
+        if (command == 5) continue;
+        auto packet = channel_levels();
+        auto size = static_cast<uint32_t>(packet.size());
+        connected = transfer(pipe, &size, sizeof(size), true) &&
+                    (packet.empty() || transfer(pipe, packet.data(), size, true));
+        continue;
+      }
       feq_meters_set_enabled(meters_, command == 1 ? 1 : 0);
       if (command != 1) continue;
       const bool active = active_.load(std::memory_order_acquire);
@@ -246,6 +267,7 @@ void AnalysisLink::run() {
       }
     }
     feq_meters_set_enabled(meters_, 0);
+    channel_meter_.set_wanted(false);
     ::close(sock);
   }
 }

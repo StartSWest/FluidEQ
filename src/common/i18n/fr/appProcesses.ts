@@ -48,6 +48,9 @@ const appProcesses: Record<keyof typeof en, string> = {
   'app.processes.name.gameCard': 'Notification de jeu',
   'app.processes.what.gameCard':
     'La notification sur le bureau qui indique que le son d’un jeu est actif à son lancement, et que votre son de musique est revenu quand vous le fermez. Elle s’affiche quelques secondes et se ferme d’elle-même.',
+  'app.processes.name.ornaments': 'Décorations de la fenêtre',
+  'app.processes.what.ornaments':
+    'Les lumières et les images que votre thème accroche à l’extérieur de la fenêtre.',
   'app.processes.name.trayMenu': 'Menu de la zone de notification',
   'app.processes.what.trayMenu':
     'Le menu de l’icône FluidEQ dans la zone de notification de la barre des tâches. Il est là tant que le pointeur est sur l’icône ou que le menu est ouvert, puis il disparaît.',
@@ -91,15 +94,15 @@ const appProcesses: Record<keyof typeof en, string> = {
   'app.processes.gpuMemory': 'Mémoire GPU',
   'app.processes.io': 'E/S',
   'app.processes.memoryHelp':
-    'Ce que chaque processus occupe seul en RAM, le partagé compté une fois : la colonne Mémoire du Gestionnaire des tâches.',
+    'Ce que chaque processus occupe seul en RAM, comme dans la colonne Mémoire du Gestionnaire des tâches. La mémoire que plusieurs processus partagent n’est dans aucun des chiffres, ni là-bas ni ici.',
   'app.processes.cpuHelp':
-    'Part de tous les processeurs du PC sur les deux dernières secondes, comptée comme dans le Gestionnaire des tâches.',
+    'Part de tous les processeurs du PC sur les deux dernières secondes, comptée comme dans l’onglet Détails du Gestionnaire des tâches.',
   'app.processes.gpuHelp':
-    'Part du moteur graphique le plus occupé sur les deux dernières secondes, comme la colonne GPU du Gestionnaire des tâches. En dessous, lequel.',
+    'Part du moteur graphique le plus occupé sur les deux dernières secondes, comme la colonne GPU du Gestionnaire des tâches. En dessous, lequel. FluidEQ ne dessine rien tant qu’il est recouvert ou réduit : avec le Gestionnaire des tâches par-dessus, cette colonne tombe à 0 %.',
   'app.processes.gpuMemoryHelp':
     'La mémoire de la carte graphique elle-même. En dessous, ce que la carte emprunte à la RAM du PC.',
   'app.processes.ioHelp':
-    'Tout ce qui est lu et écrit chaque seconde sur les deux dernières secondes : des fichiers, et les processus de FluidEQ qui se passent du travail.',
+    'Tout ce qui est lu et écrit chaque seconde : des fichiers, mais aussi les processus de FluidEQ qui se passent du travail, comme l’interface qui confie son dessin aux Graphismes, compté une fois chez chacun. Le chiffre du seul disque, celui de la colonne Disque du Gestionnaire des tâches, Windows ne le donne qu’aux programmes lancés en administrateur.',
   'app.processes.megabytes': '{value} Mo',
   'app.processes.megabytesPerSecond': '{value} Mo/s',
   'app.processes.gpuShared': '+{value} Mo partagés',
@@ -107,8 +110,11 @@ const appProcesses: Record<keyof typeof en, string> = {
   'app.processes.totalLabel': 'FluidEQ au total',
   'app.processes.totalWhat':
     "Toutes les lignes ci-dessus sauf le service audio de Windows, que d'autres programmes partagent. Un programme que FluidEQ ouvre seulement pour vous, comme votre navigateur, n'est pas FluidEQ et n'apparaît pas.",
-  'app.processes.ioNote':
-    "E/S compte chaque lecture et écriture : des fichiers, mais aussi les processus de FluidEQ qui se passent du travail, comme l'interface qui confie son dessin aux Graphismes. Le chiffre du seul disque, celui de la colonne Disque du Gestionnaire des tâches, Windows ne le donne qu'aux programmes lancés en administrateur.",
+  'app.processes.resize':
+    'Faites glisser pour redimensionner {column}. Double-cliquez pour rétablir sa largeur.',
+  'app.processes.counted': 'Ce que compte chaque chiffre',
+  'app.processes.ended': 'terminé',
+  'app.processes.noScene': 'Aucune scène en cours.',
   'app.processes.sharedTag': 'hors total',
   'app.processes.name.crashReporter': 'Rapports de plantage',
   'app.processes.what.crashReporter':

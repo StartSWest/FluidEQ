@@ -34,6 +34,7 @@ import '../styles/SliderCaps.scss';
 import { clamp } from '../utils/utils';
 import { getBandColor, type IBandColor } from '../utils/bandColors';
 import { useRainbowStops } from '../utils/rainbowPalette';
+import { DRAG_TRAVEL_PX } from './dialGesture';
 import rangeKeyValue from './rangeKeyValue';
 
 /** How close to 0 a drag has to come, in pixels of the track, to land on it. */
@@ -58,6 +59,15 @@ interface IRangeInputProps {
   colorProgress?: number;
   /** One colour for the whole slider instead of its place on the spectrum. */
   ink?: IBandColor;
+  /**
+   * Taken hold of wherever it is pressed, and moved from there: a press off
+   * the handle never throws the value to the pointer, and a slot shorter than
+   * a knob's travel is worked over the knob's, as every slide of a theme's
+   * device is (`dialGesture.ts`). For the sliders a device draws
+   * (`EqDeviceRow`), whose layout makes the groove as long as the drawn grip
+   * travels.
+   */
+  isRolled?: boolean;
 }
 
 const RangeInput = ({
@@ -77,11 +87,17 @@ const RangeInput = ({
   onKeyboardSelect,
   colorProgress = 0,
   ink,
+  isRolled = false,
 }: IRangeInputProps) => {
   // Store a copy of the last value so it isn't lost to the throttle
   const lastValue = useRef<number | undefined>(undefined);
   const isGestureActive = useRef(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const grooveRef = useRef<HTMLSpanElement>(null);
+  // A rolled slider in the hand: where the pointer last was, and the value
+  // under it, unrounded and past either end if the hand went past it, so the
+  // handle meets the hand again on its way back.
+  const grasp = useRef<{ at: number; value: number } | undefined>(undefined);
   const factor = useMemo(() => 10 ** displayPrecision, [displayPrecision]);
 
   // The thumb follows the pointer, not the store.
@@ -126,6 +142,13 @@ const RangeInput = ({
     [colorProgress, ink, rainbow],
   );
 
+  /** How far the hand goes for a rolled slider's whole range, in pixels. */
+  const rolledTravel = () =>
+    Math.max(
+      grooveRef.current?.getBoundingClientRect().height ?? 0,
+      DRAG_TRAVEL_PX,
+    );
+
   // A drag lets go of 0 within a few pixels of it, as a fader's centre
   // detent does (Ivan, 2026-09-27: "make slider to snap at 0 db"). Only a
   // drag: an arrow key, the wheel or a typed value can still set 0.3 on
@@ -136,7 +159,9 @@ const RangeInput = ({
     if (!isGestureActive.current || min >= 0 || max <= 0) {
       return candidate;
     }
-    const travel = inputRef.current?.getBoundingClientRect().height ?? 0;
+    const travel = grasp.current
+      ? rolledTravel()
+      : (inputRef.current?.getBoundingClientRect().height ?? 0);
     if (travel <= 0) {
       return candidate;
     }
@@ -144,16 +169,22 @@ const RangeInput = ({
     return Math.abs(candidate) <= zone ? 0 : candidate;
   };
 
-  const onRangeInput = (e: ChangeEvent<HTMLInputElement>) => {
-    if (isDisabled || isReadOnly) {
-      return;
-    }
+  const moveTo = (candidate: number) => {
     const newValue: number = snapToZero(
-      Math.round(clamp(parseFloat(e.target.value), min, max) * factor) / factor,
+      Math.round(clamp(candidate, min, max) * factor) / factor,
     );
     lastValue.current = newValue;
     setDraft(newValue);
     handleChange(newValue);
+  };
+
+  const onRangeInput = (e: ChangeEvent<HTMLInputElement>) => {
+    // In the hand of a rolled slider the input's own drag says nothing: it
+    // would put the handle under the pointer.
+    if (isDisabled || isReadOnly || grasp.current) {
+      return;
+    }
+    moveTo(parseFloat(e.target.value));
   };
 
   const onArrowInput = (isIncrement: boolean) => {
@@ -167,13 +198,37 @@ const RangeInput = ({
   };
 
   const beginGesture = (event: PointerEvent<HTMLInputElement>) => {
+    // A disabled input still hears a pointer go down, unlike a mouse, and a
+    // rolled one is moved from here.
+    if (isDisabled) {
+      return;
+    }
     if (isReadOnly) {
       event.preventDefault();
-      inputRef.current?.focus({ preventScroll: true });
+      inputRef.current?.focus({ preventScroll: true, focusVisible: false });
       return;
     }
     isGestureActive.current = true;
     handleDragStart?.();
+    if (isRolled && event.button === 0) {
+      // Kept from the input itself, focus and all. Without the keyboard's
+      // ring: Chromium shows it on a focus moved by script, and every drag
+      // drew it round the band.
+      event.preventDefault();
+      event.currentTarget.focus({ preventScroll: true, focusVisible: false });
+      event.currentTarget.setPointerCapture(event.pointerId);
+      grasp.current = { at: event.clientY, value: rangeValue };
+    }
+  };
+
+  const rollGesture = (event: PointerEvent<HTMLInputElement>) => {
+    const held = grasp.current;
+    if (!held || event.clientY === held.at) {
+      return;
+    }
+    held.value += ((held.at - event.clientY) / rolledTravel()) * (max - min);
+    held.at = event.clientY;
+    moveTo(held.value);
   };
 
   // Always report the end of a drag, even when the pointer went down and up
@@ -186,6 +241,7 @@ const RangeInput = ({
       return;
     }
     isGestureActive.current = false;
+    grasp.current = undefined;
     const finalValue = lastValue.current;
     lastValue.current = undefined;
     // The store's next move settles the thumb, whichever way it goes.
@@ -293,7 +349,7 @@ const RangeInput = ({
           } as CSSProperties
         }
       >
-        <span className="range__groove" aria-hidden="true" />
+        <span ref={grooveRef} className="range__groove" aria-hidden="true" />
         <span className="range__glow" aria-hidden="true" />
         {/* The fill of a slider whose Store handle brings a rail of its own
             (`SliderCaps.scss`): under the input, never part of it. */}
@@ -311,6 +367,7 @@ const RangeInput = ({
           onChange={onRangeInput}
           onMouseUp={endGesture}
           onPointerDown={beginGesture}
+          onPointerMove={isRolled ? rollGesture : undefined}
           onPointerUp={endGesture}
           onPointerCancel={endGesture}
           onKeyDown={onKeyDown}

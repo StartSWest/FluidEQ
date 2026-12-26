@@ -6,6 +6,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import path from 'path';
 import { clampDspSettings, DSP_DEFAULTS } from '../common/dsp/chain';
+import { withoutMonitors } from '../common/dsp/monitors';
 import { DEFAULT_EQ_CUTS, toEqCuts } from '../common/eqCuts';
 import { isCurveComparison } from '../common/curveComparison';
 import { DEFAULT_TREBLE_DESIGN, isTrebleDesign } from '../common/filterDesign';
@@ -52,17 +53,7 @@ export const sanitizeOutputSound = (value: unknown): IOutputSound => {
 /** Monitor switches are session actions, never a cold-start sound choice. */
 export const restoreOutputSound = (value: unknown): IOutputSound => {
   const sound = sanitizeOutputSound(value);
-  if (sound.dsp) {
-    sound.dsp.eq.isolate = false;
-    sound.dsp.exciter.isolate = false;
-    sound.dsp.bassForge.isolate = false;
-    sound.dsp.bassPunch.isolate = false;
-    sound.dsp.denoise.isolate = false;
-    sound.dsp.deEsser.isolate = false;
-    sound.dsp.footsteps.isolate = false;
-    sound.dsp.knobEq.isolate = false;
-  }
-  return sound;
+  return sound.dsp ? { ...sound, dsp: withoutMonitors(sound.dsp) } : sound;
 };
 
 export const defaultOutputSound = (): Required<IOutputSound> => ({

@@ -23,6 +23,7 @@ import * as d3 from 'd3';
 import 'd3-transition';
 import { useEffect, useRef } from 'react';
 import scaleRangeKey from './scaleRange';
+import stopGlides from './stopGlides';
 import { GRAPH_ANIMATE_DURATION } from './ChartController';
 
 interface IGridLineProps {
@@ -61,7 +62,7 @@ const GridLine = ({
   useEffect(
     () => () => {
       if (ref.current) {
-        d3.select(ref.current).interrupt();
+        stopGlides(d3.select(ref.current));
       }
     },
     [],
@@ -81,7 +82,7 @@ const GridLine = ({
     if (ref.current) {
       const gridGroup = d3.select(ref.current);
       if (disableAnimation || isResize) {
-        gridGroup.interrupt().call(axis);
+        stopGlides(gridGroup).call(axis);
       } else {
         gridGroup
           .transition()

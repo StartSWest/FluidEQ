@@ -4,6 +4,7 @@ import type { IEncryptedJsonStore } from '../encryptedJsonStore';
 import type { IAccountSession } from './session';
 import {
   isTestModeRow,
+  lastSeenOf,
   readEntitlementRow,
   resolveEntitlementState,
   type IEntitlementRecord,
@@ -119,6 +120,9 @@ export interface IEntitlementOptions {
   developmentOverride?: IEntitlementStatus;
 }
 
+/** How often the kept record is told the time: a write an hour at most. */
+const SEEN_EVERY_MS = 60 * 60 * 1000;
+
 export const createEntitlement = (
   options: IEntitlementOptions,
 ): IEntitlement => {
@@ -231,9 +235,26 @@ export const createEntitlement = (
     listeners.forEach((listener) => listener(current));
   };
 
+  /** The record told how late it has got (`resolveEntitlementState`). */
+  const noteTime = () => {
+    const kept = ownRecord();
+    const at = now();
+    if (kept && at - lastSeenOf(kept) >= SEEN_EVERY_MS) {
+      record = { ...kept, seenAt: at };
+      try {
+        store.write(record);
+      } catch (error) {
+        // A full disk: known until FluidEQ closes, and never a reason for the
+        // check this was asked beside not to be made.
+        logger?.warn(`How late it is could not be kept: ${String(error)}`);
+      }
+    }
+  };
+
   // Comparing two reads at the same time misses expiry between events: both
   // already say "none" while the window is still showing the previous grant.
   const announceIfChanged = () => {
+    noteTime();
     const had = lastState === 'active' || lastState === 'grace';
     const current = status();
     if (JSON.stringify(current) === lastAnnounced) {
@@ -407,7 +428,11 @@ export const createEntitlement = (
     }
     remember(read);
     heard({ kind: 'answered', accountId, record: read, at: now() });
-    if (accessEndedAt !== undefined && askedAt >= accessEndedAt) {
+    // An ending later than now was seen on a clock that was ahead.
+    if (
+      accessEndedAt !== undefined &&
+      (askedAt >= accessEndedAt || accessEndedAt > now())
+    ) {
       accessEndedAt = undefined;
     }
     if (awaiting !== undefined && JSON.stringify(status()) !== awaiting) {
@@ -457,11 +482,15 @@ export const createEntitlement = (
       if (session.state().status !== 'signed-in') {
         return;
       }
+      // Checked in the future: the clock was ahead then and has been put
+      // right, and the answer it was given was judged on the wrong day.
+      const age = now() - lastCheckedAt;
       if (
         accessEndedAt === undefined &&
         awaiting === undefined &&
         lastCheckedAccountId === session.state().identity?.id &&
-        now() - lastCheckedAt < ENTITLEMENT_STALE_AFTER_MS
+        age >= 0 &&
+        age < ENTITLEMENT_STALE_AFTER_MS
       ) {
         return;
       }

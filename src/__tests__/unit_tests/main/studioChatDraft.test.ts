@@ -18,6 +18,7 @@ import { flushPendingWrites } from '../../../main/asyncWriter';
 import createChatDrafts, {
   type IStudioChatDraft,
 } from '../../../main/studioChat/chatDraft';
+import { soundChatKeyOf } from '../../../common/soundChat/soundChatKeys';
 
 const A = '11111111-2222-4333-8444-555555555555';
 const B = 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee';
@@ -31,10 +32,11 @@ let outer: string;
 let root: string;
 
 /** A keeper on `root`, as main makes one at launch; its two handlers. */
-const keeper = () => {
+const keeper = (dirOf?: (key: string) => string) => {
   const handlers = new Map<string, TListener>();
   createChatDrafts({
     root,
+    ...(dirOf ? { dirOf } : {}),
     handle: <T>(
       channel: string,
       _refused: T,
@@ -130,4 +132,16 @@ it('writes nothing for a project that is not a project id', async () => {
   expect(fs.readdirSync(outer)).toEqual(['studio-chat']);
   expect(fs.readdirSync(root)).toEqual([]);
   expect(await drafts.read('..')).toBeUndefined();
+});
+
+it('keeps what was typed in a tuning, whose key is not a project id', async () => {
+  const album = soundChatKeyOf({ kind: 'album', id: '676c6f72' });
+  const dirOf = (key: string) => path.join(root, encodeURIComponent(key));
+  await keeper(dirOf).change({ projectId: album, text: 'more bass' });
+  expect(await keeper(dirOf).read(album)).toEqual({ text: 'more bass' });
+  await keeper(dirOf).change({
+    projectId: 'fluideq:sound/../../escape',
+    text: 'outside',
+  });
+  expect(fs.readdirSync(root)).toHaveLength(1);
 });

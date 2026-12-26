@@ -109,6 +109,12 @@ const studioChat = {
   'studioChat.effortXhigh': 'Очень высокое',
   'studioChat.effortMax': 'Максимальное',
   'studioChat.carryOn': 'Продолжить',
+  'studioChat.restartedWentOn':
+    'FluidEQ перезапустился во время этого ответа. Ответ продолжился с того же места.',
+  'studioChat.restartedSentAgain':
+    'FluidEQ перезапустился и прервал этот ответ. Ваше сообщение отправлено ещё раз.',
+  'studioChat.newConversation':
+    'У Claude больше нет этого разговора, поэтому с этого ответа начинается новый. Сказанного выше он не помнит.',
   'studioChat.carryOnMessage':
     'Пожалуйста, продолжи с того места, где остановился.',
   'studioChat.resize': 'Перетащите, чтобы изменить ширину чата',

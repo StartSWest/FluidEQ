@@ -121,6 +121,20 @@ const deferred = () => {
 const cardOf = (reply: TReply) =>
   reply.steps.find((step) => step.made?.job === JOB);
 
+it('is said to be coming in until it is, though its reply has ended', async () => {
+  const fetched = deferred();
+  const { turns, play, nextTold } = setUp(() => fetched.promise);
+  play(fixture);
+  // The chat's pane may close now: what lets its Claude Code go asks this.
+  expect(turns.isWorking(PROJECT, undefined)).toBe(false);
+  expect(turns.isBringing(PROJECT)).toBe(true);
+  expect(turns.isBringing('another')).toBe(false);
+  const landed = nextTold();
+  fetched.resolve(MADE);
+  await landed;
+  expect(turns.isBringing(PROJECT)).toBe(false);
+});
+
 describe('a Higgsfield generation in a reply', () => {
   it('shows the card working, then the picture on it once main has it', async () => {
     const fetched = deferred();

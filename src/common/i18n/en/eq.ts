@@ -46,9 +46,6 @@ const eq = {
   'eq.layouts.update': 'Update saved',
   'eq.layouts.saveNew': 'Save design…',
   'eq.layouts.error': 'Could not update your designs. Please try again.',
-  'eq.sliders': 'EQ sliders',
-  'eq.sliders.round': 'Round',
-  'eq.sliders.rect': 'Rectangle',
   'eq.layouts.clearTitle': 'Empty EQ?',
   'eq.layouts.clearWarning':
     'Set every band gain to 0 dB. Keep the current band count, frequencies, Q, EQ mode and preamp, and the Tone tab as it is: Reset Tone clears Bass, Mid, Treble and the cuts.',
@@ -127,7 +124,6 @@ const eq = {
   'graph.switch.legend': 'Legend',
   'graph.switch.wave': 'Wave',
   'graph.switch.grid': 'Grid',
-  'graph.switch.meter': 'Level meter',
   'graph.frequencyRange': 'Frequency range',
   'graph.frequencyRange.extendedHint':
     'Extended, 10 Hz to 20 kHz: an octave below hearing, where the low cut and rumble show',
@@ -147,7 +143,6 @@ const eq = {
   'graph.analyserSlopeLookHint':
     'Only the Analysis looks and the scenes draw a spectrum this can tip',
   'graph.item.grid': 'grid',
-  'graph.item.meter': 'level meter',
   'graph.waveHeight': 'Wave height',
   'graph.waveHeightHint':
     'How tall the wave is drawn, from a low ripple to the full plot height',
@@ -207,6 +202,12 @@ const eq = {
   // The window-colours menu's Brightness: the theme's own slider, which also
   // sets how light a visualizer's colours stand.
   'graph.sceneTint.brightness': 'Brightness',
+  'graph.sceneTint.hand': 'Theme’s lettering',
+  'graph.sceneTint.handHint':
+    'The numbers, titles and icons this theme draws its own way. Off keeps FluidEQ’s own.',
+  'graph.sceneTint.seasonLights': 'Seasonal decorations',
+  'graph.sceneTint.seasonLightsHint':
+    'What this theme hangs on the window for the season',
   'graph.sceneTint.appIcon': 'Tint app icon',
   'graph.sceneTint.appIconHint':
     'The taskbar button and the tray icon in the window’s colours. Off keeps FluidEQ’s own icon.',
@@ -311,6 +312,9 @@ const eq = {
     '{name} is too heavy for this computer’s graphics, even at its smallest size.',
   'graph.look.refused.unavailable':
     'This computer’s graphics can’t run scenes, so {name} can’t play here. The standard looks still work: pick one from the looks menu.',
+  'graph.look.refused.noGraphics':
+    'This computer’s graphics cannot draw {name}.',
+  'graph.look.refused.standIn': 'Showing the {look} instead.',
   'graph.look.refused.driver':
     'The graphics driver stopped while drawing {name}.',
   'graph.look.thisScene': 'this scene',
@@ -427,6 +431,7 @@ const eq = {
   'graph.channel.right': 'R',
   'graph.legend.live': 'Live',
   'graph.legend.peak': 'Peak',
+  'graph.legend.rms': 'RMS',
   'graph.legend.average': 'Average',
   'graph.legend.max': 'Max',
   'graph.legend.before': 'Before',
@@ -440,6 +445,7 @@ const eq = {
   'graph.family.points': 'Points',
   'graph.family.scenes': 'Scenes',
   'graph.family.animated': 'Animated',
+  'graph.family.illustrated': 'Illustrated',
   'graph.seeThrough': 'See through',
   'graph.seeThroughHint': 'How much of the page shows through the graph',
   'graph.scenePanelsHint':
@@ -562,6 +568,10 @@ const eq = {
   'graph.meter.left': 'L',
   'graph.meter.right': 'R',
   'graph.meter.mono': 'M',
+  'graph.field.aria': 'Where the sound is between left and right, and how loud',
+  'graph.channels.aria': 'How loud each speaker is, around you',
+  'graph.channels.song': 'Song',
+  'graph.channels.output': 'Output',
   'output.title': 'Output',
   'output.playing': 'Playing {profile}',
   'output.device': 'Output device',

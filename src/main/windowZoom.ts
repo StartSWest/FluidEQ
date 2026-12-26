@@ -20,6 +20,12 @@ import type { TWindowMode } from '../common/windowMode';
 const SAME = 0.001;
 
 /**
+ * Which rule the listener's own zoom was written down by. Missing in every
+ * file from before a screen larger than 2K was drawn larger (2026-12-22).
+ */
+export const ZOOM_RULE = 2;
+
+/**
  * The listener's own zoom is always one of the four named sizes (Ivan,
  * 2026-12-16: "never continuely zoom ... 75% 100% 125% 150%"; the sizes are
  * in `windowZoomSteps.ts`). It used to move in half levels of about 9.5%
@@ -42,11 +48,19 @@ const stepLevel = (level: number) => levelOfZoomStep(nearestZoomStep(level));
 export const createWindowZoom = (mode: () => TWindowMode) => {
   /** The listener's own, in levels; unknown until it is first needed. */
   let own: number | undefined;
+  /**
+   * Whether that was chosen under this rule. One from before a large screen
+   * was drawn larger may be what they did about that very thing.
+   */
+  let isOwnUnderRule = false;
 
-  const scaleOf = (win: BrowserWindow): number =>
-    win.isDestroyed() || mode() === 'player'
-      ? 1
-      : screenScaleFor(screen.getDisplayMatching(win.getBounds()).bounds.width);
+  const scaleOf = (win: BrowserWindow): number => {
+    if (win.isDestroyed() || mode() === 'player') {
+      return 1;
+    }
+    const { bounds } = screen.getDisplayMatching(win.getBounds());
+    return screenScaleFor(bounds.width, bounds.height);
+  };
 
   /**
    * The window at the zoom it should have; whether that changed it.
@@ -63,6 +77,13 @@ export const createWindowZoom = (mode: () => TWindowMode) => {
     const now = win.webContents.getZoomLevel();
     const called = zoomLevelOf(scaleOf(win));
     own ??= called < 0 ? 0 : stepLevel(now);
+    if (!isOwnUnderRule && called > 0) {
+      // The size they had made it, less what the screen gives now, and never
+      // under the size the screen calls for: 150% on a 4K screen, chosen
+      // because it was tiny, must not become 225%.
+      own = own > 0 ? Math.max(0, stepLevel(own - called)) : own;
+      isOwnUnderRule = true;
+    }
     const level = called + own;
     if (Math.abs(level - now) < SAME) {
       return false;
@@ -82,13 +103,15 @@ export const createWindowZoom = (mode: () => TWindowMode) => {
     /** One of the sizes, chosen in the Look column; whether it moved the window. */
     choose: (win: BrowserWindow, step: TZoomStep): boolean => {
       own = levelOfZoomStep(step);
+      isOwnUnderRule = true;
       return apply(win);
     },
 
-    /** The listener's own, as it was last written down. */
-    restore: (saved: number | undefined) => {
+    /** The listener's own, as it was last written down, and by which rule. */
+    restore: (saved: number | undefined, rule: number | undefined) => {
       if (saved !== undefined && Number.isFinite(saved)) {
         own = stepLevel(saved);
+        isOwnUnderRule = rule === ZOOM_RULE;
       }
     },
 
@@ -99,6 +122,7 @@ export const createWindowZoom = (mode: () => TWindowMode) => {
     press: (win: BrowserWindow, key: TZoomKey): boolean => {
       const from = own === undefined ? DEFAULT_ZOOM_STEP : nearestZoomStep(own);
       own = levelOfZoomStep(zoomStepAfter(from, key));
+      isOwnUnderRule = true;
       return apply(win);
     },
   };

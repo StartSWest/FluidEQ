@@ -7,12 +7,13 @@ import webpack from 'webpack';
 import HtmlWebpackPlugin from 'html-webpack-plugin';
 import MiniCssExtractPlugin from 'mini-css-extract-plugin';
 import { BundleAnalyzerPlugin } from 'webpack-bundle-analyzer';
-import CssMinimizerPlugin from 'css-minimizer-webpack-plugin';
 import { merge } from 'webpack-merge';
 import TerserPlugin from 'terser-webpack-plugin';
 import baseConfig from './webpack.config.base';
 import webpackPaths from './webpack.paths';
 import { dspWorkletConfig } from './webpack.dspWorklet';
+import PageStylesPlugin from './webpack.pageStyles';
+import styleMinimizer from './webpack.styleMinimizer';
 import checkNodeEnv from '../scripts/check-node-env';
 import deleteSourceMaps from '../scripts/delete-source-maps';
 import PUBLIC_ENV_DEFAULTS from './public-env';
@@ -37,6 +38,8 @@ const devtoolsConfig =
         devtool: 'source-map',
       }
     : {};
+
+const WIDE_SCRIPT_LOCALES = /^locale-(?:hi|ja|ko|ru|zh|zh-Hant)\.js$/;
 
 const configuration: webpack.Configuration = {
   ...devtoolsConfig,
@@ -167,10 +170,24 @@ const configuration: webpack.Configuration = {
   optimization: {
     minimize: true,
     minimizer: [
+      // Written in ASCII, every other letter as an escape. Chromium keeps a
+      // script's whole text for as long as the window lives, one byte a
+      // letter if every letter fits in Latin-1 and two if a single one does
+      // not: 3,886 curly quotes, dashes and dots in the window's 6.3 million
+      // letters had it kept as 12 MB instead of 6.
       new TerserPlugin({
         parallel: minifyJobs,
+        exclude: WIDE_SCRIPT_LOCALES,
+        terserOptions: { format: { ascii_only: true } },
       }),
-      new CssMinimizerPlugin({ parallel: minifyJobs }),
+      // Except the languages whose own letters are the ones past Latin-1:
+      // escaped, six letters stand for each, and two bytes would become six.
+      new TerserPlugin({
+        parallel: minifyJobs,
+        include: WIDE_SCRIPT_LOCALES,
+      }),
+      // The styles the same way.
+      styleMinimizer(),
     ],
   },
 
@@ -194,6 +211,9 @@ const configuration: webpack.Configuration = {
       filename: ({ chunk }) =>
         chunk?.name === 'renderer' ? 'style.css' : '[name].css',
     }),
+
+    // A page's own styles, read when the page is: 'style-00.css' and on.
+    new PageStylesPlugin('renderer', 'style.css'),
 
     new BundleAnalyzerPlugin({
       analyzerMode: process.env.ANALYZE === 'true' ? 'server' : 'disabled',

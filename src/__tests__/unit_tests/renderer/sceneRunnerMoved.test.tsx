@@ -26,8 +26,10 @@ const mockKick = jest.fn();
 
 jest.mock('../../../renderer/audio/SceneAudioContext', () => ({
   useSceneAudio: () => ({
-    points: [],
-    waveform: [],
+    frames: {
+      read: () => ({ points: [], waveform: [] }),
+      subscribe: () => () => undefined,
+    },
     isPaused: false,
     readFrame: () => undefined,
   }),
@@ -47,6 +49,7 @@ jest.mock('../../../renderer/graph/sceneWorkerClient', () => ({
     idle: jest.fn(),
     holdPicture: jest.fn(),
     probe: jest.fn(),
+    frost: jest.fn(),
     dispose: jest.fn(),
   }),
 }));
@@ -57,6 +60,8 @@ jest.mock('../../../renderer/graph/sceneRules', () => ({
     createLadder: () => ({
       frame: () => 'ok' as const,
       scale: () => 1,
+      settles: () => 1,
+      judged: () => undefined,
       slowed: () => false,
       refloor: () => undefined,
       resume: () => undefined,

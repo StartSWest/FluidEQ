@@ -1,6 +1,7 @@
 import type { IGalleryScene } from 'common/plusGallery';
 import { resolveSceneName } from 'common/scenePacks';
 import { isNewScene, isNewSceneVersion } from 'common/sceneVersionNote';
+import { sceneItem } from 'common/storeSteps';
 import { absoluteTime, relativeTime } from '../forum/forumTime';
 import { useTranslation } from '../utils/I18nContext';
 import {
@@ -21,6 +22,7 @@ import SceneClip from './SceneClip';
 import GalleryMoveTag from './GalleryMoveTag';
 import { FLUIDEQ_MAKER, type IMakerRef } from './plusNavigation';
 import { officialLine } from './SceneGet';
+import SaleFrom from './saleFrom';
 import SceneGetPlusFirst from './SceneGetPlusFirst';
 import { galleryCameraOf } from './sceneMoveGestures';
 import { useMoveTip } from './SceneMoveTip';
@@ -207,11 +209,13 @@ export default function GalleryCard({
           <span className="gallery-card__controls">
             <SceneHeart scene={scene} name={name} own={own} />
             {!owned && (
-              <SceneGetPlusFirst
-                scene={scene}
-                name={name}
-                className="button small subtle gallery-card__get"
-              />
+              <SaleFrom place="scene-card" item={sceneItem(scene)}>
+                <SceneGetPlusFirst
+                  scene={scene}
+                  name={name}
+                  className="button small subtle gallery-card__get"
+                />
+              </SaleFrom>
             )}
             {owned && (
               <button

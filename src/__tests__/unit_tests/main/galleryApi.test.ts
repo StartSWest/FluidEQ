@@ -335,10 +335,6 @@ describe('publishing', () => {
     });
 
   it('says each refusal in its own word', async () => {
-    expect(await publish(200, { published: {} })).toEqual({
-      ok: true,
-      kept: 'unsaid',
-    });
     expect(await publish(409, { error: 'terms_outdated' })).toEqual({
       ok: false,
       reason: 'terms',
@@ -362,8 +358,56 @@ describe('publishing', () => {
       ok: false,
       reason: 'too-many-this-month',
     });
-    expect(await publish(422, {})).toEqual({ ok: false, reason: 'refused' });
-    expect(await publish(500, {})).toEqual({ ok: false, reason: 'server' });
+    // The two the app has no sentence of its own for carry the server's
+    // words, so the Studio can say what it answered.
+    expect(await publish(422, {})).toEqual({
+      ok: false,
+      reason: 'refused',
+      said: '422',
+    });
+    expect(
+      await publish(500, { error: 'files_failed', reason: '<b>x</b>' }),
+    ).toEqual({ ok: false, reason: 'server', said: '500 files_failed bxb' });
+  });
+
+  // A tester's 3.0 (2026-12-20): nothing on the server, and the app saying
+  // the scene was out. A yes is a publication only with the receipt every
+  // submission gets.
+  it('counts a yes only with the receipt every submission gets', async () => {
+    expect(await publish(200, { review: 'pending' })).toMatchObject({
+      ok: true,
+      review: 'pending',
+    });
+    // A server from before the review named what it published.
+    expect(await publish(200, { published: {} })).toEqual({
+      ok: true,
+      kept: 'unsaid',
+    });
+    expect(await publish(200, {})).toEqual({
+      ok: false,
+      reason: 'no-receipt',
+      said: '200',
+    });
+    // A page of its own from something in between: a string, not a receipt.
+    expect(await publish(200, '<html>captive portal</html>')).toEqual({
+      ok: false,
+      reason: 'no-receipt',
+      said: '200',
+    });
+    const unreadable: Response = {
+      ...fakeResponse(200, {}),
+      json: async () => {
+        throw new SyntaxError('Unexpected token <');
+      },
+    };
+    expect(
+      await publishScene(authWith(jest.fn(async () => unreadable)), {
+        termsVersion: 4,
+        category: 'cities',
+        pack: memberPack(),
+        picture: 'UklGRg==',
+      }),
+    ).toEqual({ ok: false, reason: 'no-receipt', said: '200 unreadable' });
   });
 
   // The cap on scenes is `refused` on the wire, like a scene that fails a
@@ -376,6 +420,7 @@ describe('publishing', () => {
     expect(await publish(422, { error: 'refused', reason: 'scene' })).toEqual({
       ok: false,
       reason: 'refused',
+      said: '422 refused scene',
     });
   });
 
@@ -431,6 +476,7 @@ describe('publishing', () => {
     expect(await publish(422, { error: 'refused', reason: 'scene' })).toEqual({
       ok: false,
       reason: 'refused',
+      said: '422 refused scene',
     });
   });
 

@@ -12,7 +12,7 @@ const DSP_CHAPTERS = [
       {
         live: 'dsp-overview',
         width: 1280,
-        height: 750,
+        height: 850,
         still: 'help/dsp-overview.png',
         controls: [
           {
@@ -29,6 +29,11 @@ const DSP_CHAPTERS = [
             target: '[data-dsp-section="deEsser"]',
             name: 'dsp.deEsser.title',
             text: 'help.deesser.intro',
+          },
+          {
+            target: '[data-dsp-section="dialogue"]',
+            name: 'dsp.dialogue.title',
+            text: 'help.dsp.dialogue',
           },
           {
             target: '[data-dsp-section="exciter"]',

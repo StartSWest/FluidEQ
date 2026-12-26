@@ -7,6 +7,7 @@
 *.m4a   binary
 *.mp3   binary
 *.wav   binary
+*.fqroom binary
 *.ogg   binary
 *.webp  binary
 *.gif   binary

@@ -47,6 +47,7 @@ const WavePresetPanel = ({
       isOpen={isOpen}
       className="rich-pick__menu wave-preset-menu"
       ariaLabel={t('dsp.presets')}
+      align="center"
     >
       {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions -- the keys the focused panel answers are its rows' (the menu around it carries the role) */}
       <div

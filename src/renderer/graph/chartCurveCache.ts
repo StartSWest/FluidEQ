@@ -77,6 +77,8 @@ export interface ICustomDrawing {
 
 /** The bands, as the EQ curve draws them and as the output sums them. */
 export interface IEqDrawing {
+  /** Each band's own line; none for a curve given whole, or a switched-off EQ. */
+  bands: IChartLineDataPointsById;
   /** What the output curve adds for the EQ: the bands as the mode plays them. */
   applied: IChartLineDataPointsById;
   /** The EQ curve: both ears, or the left ear's while one band keeps to one. */

@@ -14,22 +14,21 @@ import {
   type IPlusTermsNoticeFacts,
 } from '../../../common/plusTermsNotice';
 
-/** A member who agreed to version 3, never shown a notice, on version 5. */
+/** Somebody who agreed to version 3, never shown a notice, on version 5. */
 const facts = (
   overrides: Partial<IPlusTermsNoticeFacts> = {},
 ): IPlusTermsNoticeFacts => ({
   termsOffered: true,
   accountId: 'account-a',
-  member: true,
   agreed: 3,
   seen: 0,
   current: 5,
   ...overrides,
 });
 
-describe('whether a member is told the Plus terms changed', () => {
+describe('whether an account is told the terms changed', () => {
   // The positive control every "no notice" below is measured against.
-  it('tells a member who agreed to an older version, naming what changed since', () => {
+  it('tells an account that agreed to an older version, naming what changed since', () => {
     expect(plusTermsNotice(facts())).toEqual({ version: 5, changes: [5, 4] });
   });
 
@@ -38,8 +37,7 @@ describe('whether a member is told the Plus terms changed', () => {
     expect(plusTermsNotice(facts({ agreed: 6 }))).toBeUndefined();
   });
 
-  it('tells nobody who is not a member, or not signed in', () => {
-    expect(plusTermsNotice(facts({ member: false }))).toBeUndefined();
+  it('tells nobody who is not signed in', () => {
     expect(plusTermsNotice(facts({ accountId: undefined }))).toBeUndefined();
   });
 
@@ -62,16 +60,17 @@ describe('whether a member is told the Plus terms changed', () => {
     expect(plusTermsNotice(facts({ agreed: undefined }))).toBeUndefined();
   });
 
-  it('tells a member with no agreement on record only the newest change', () => {
+  it('tells an account that has agreed to nothing only the newest, and that it is its first', () => {
     expect(plusTermsNotice(facts({ agreed: 0 }))).toEqual({
       version: 5,
       changes: [5],
+      first: true,
     });
   });
 });
 
 describe('when the server is worth asking', () => {
-  it('asks for a member whose agreement is not known yet', () => {
+  it('asks for an account whose agreement is not known yet', () => {
     expect(shouldAskAgreedTerms(facts({ agreed: undefined }))).toBe(true);
   });
 
@@ -83,9 +82,6 @@ describe('when the server is worth asking', () => {
   it('does not ask when no answer could lead to a notice', () => {
     const unknown = { agreed: undefined };
     expect(shouldAskAgreedTerms(facts({ ...unknown, seen: 5 }))).toBe(false);
-    expect(shouldAskAgreedTerms(facts({ ...unknown, member: false }))).toBe(
-      false,
-    );
     expect(
       shouldAskAgreedTerms(facts({ ...unknown, accountId: undefined })),
     ).toBe(false);

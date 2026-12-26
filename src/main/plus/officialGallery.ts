@@ -8,6 +8,7 @@ import {
 import { verifyScenePackEnvelope } from '../scenePackVerify';
 import type { IGalleryAuth } from './galleryAccess';
 import { fetchSceneMedia } from './sceneMediaApi';
+import { bringSceneParts, officialPartsOf } from './scenePartStore';
 
 /**
  * Same bounded envelope as the official pack download, including artwork:
@@ -30,17 +31,25 @@ export interface IFetchedOfficialScene {
  * the scenes chosen as free samples taste live without it (server migration
  * 0023), and the page shows the rest's picture and the way to Plus instead.
  */
-/** An envelope's bytes, verified and parsed, when they are this scene's. */
-const officialSceneOf = (
+/**
+ * An envelope's bytes, verified and parsed, when they are this scene's, its
+ * heavy parts brought first when it names them by reference.
+ */
+const officialSceneOf = async (
+  auth: IGalleryAuth,
   bytes: Uint8Array | ArrayBuffer,
   sceneId: string,
-): IFetchedOfficialScene | undefined => {
+): Promise<IFetchedOfficialScene | undefined> => {
   const envelope: unknown = JSON.parse(
     Buffer.from(
       bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes),
     ).toString('utf8'),
   );
-  return isScenePackEnvelope(envelope)
+  if (!isScenePackEnvelope(envelope)) {
+    return undefined;
+  }
+  const payload = verifyScenePackEnvelope(envelope);
+  return payload !== undefined && (await bringSceneParts(auth, payload))
     ? officialSceneFromEnvelope(envelope, sceneId)
     : undefined;
 };
@@ -55,7 +64,9 @@ export const officialSceneFromEnvelope = (
   sceneId: string,
 ): IFetchedOfficialScene | undefined => {
   const payload = verifyScenePackEnvelope(envelope);
-  const pack = payload ? parseScenePackPayload(payload) : undefined;
+  const pack = payload
+    ? parseScenePackPayload(payload, officialPartsOf)
+    : undefined;
   // Taken whatever contract it names: a scene written against a newer
   // FluidEQ that uses nothing new plays here, and one that does need
   // something this build has not got is shown as the scene that could not build here.
@@ -80,7 +91,7 @@ export const fetchOfficialScene = async (
   }
   if (fromMedia.kind === 'bytes') {
     try {
-      return officialSceneOf(fromMedia.bytes, sceneId);
+      return await officialSceneOf(auth, fromMedia.bytes, sceneId);
     } catch {
       return undefined;
     }
@@ -114,7 +125,7 @@ export const fetchOfficialScene = async (
     if (bytes.byteLength > MAX_ENVELOPE_BYTES) {
       return undefined;
     }
-    return officialSceneOf(bytes, sceneId);
+    return await officialSceneOf(auth, bytes, sceneId);
   } catch {
     return undefined;
   }

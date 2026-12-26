@@ -19,6 +19,11 @@ import log from 'electron-log';
 import type { IGameProgram } from 'common/games';
 import { registerGamesIpc, type IGameProgramsAnswer } from 'main/ipc/games';
 import type { IGameWatch } from 'main/gameWatch';
+import onWindows from '../../utils/onWindows';
+
+// Windows' launchers and the icons Windows keeps in a program: a Mac's games
+// are read another way (`macGames.test.ts`).
+onWindows();
 
 type THandler = () => Promise<IGameProgramsAnswer>;
 const mockHandlers = new Map<string, THandler>();

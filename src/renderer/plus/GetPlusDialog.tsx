@@ -7,7 +7,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { SCENE_PRICE_CREDITS } from 'common/sceneStore';
-import type { ILibraryPlan, TLibraryPlanId } from 'common/subscription';
+import { sceneItem } from 'common/storeSteps';
+import type { ISubscriptionState, TLibraryPlanId } from 'common/subscription';
 import type { IGalleryScene } from 'common/plusGallery';
 import DialogFrame from '../components/DialogFrame';
 import Glyph from '../community/Glyph';
@@ -15,21 +16,22 @@ import { useTranslation } from '../utils/I18nContext';
 import useModalKeys from '../utils/useModalKeys';
 import { creditsText } from './credits';
 import { openPlusPlace } from './plusNavigation';
+import { requestPlusTab } from './plusTabRequest';
 import PlusShowcase from './PlusShowcase';
+import PlanRows from './PlanRows';
 import PlusConfirming from './PlusConfirming';
 import PlusMark from './PlusMark';
 import { holdPlusSheet, usePlusSubscription } from './plusSubscriptionStore';
-import {
-  planName,
-  planNote,
-  planPriceText,
-  planSaving,
-  plusDate,
-} from './plusWords';
+import { planPriceText, plusDate } from './plusWords';
 import BuySceneDialog from './BuySceneDialog';
 import { addGalleryScene } from './galleryActions';
+import { noteStoreStep } from './saleFrom';
 import StoreTermsDialog from './StoreTermsDialog';
-import { useGetPlusCheckout, useManagePlus } from './useGetPlus';
+import {
+  useGetPlusCheckout,
+  useManagePlus,
+  type IGetPlusCheckout,
+} from './useGetPlus';
 import {
   PlusTrialOffer,
   PlusTrialStarted,
@@ -72,67 +74,6 @@ function PlusOrCredits() {
   );
 }
 
-interface IPlanRowsProps {
-  plans: readonly ILibraryPlan[];
-  selected: TLibraryPlanId | undefined;
-  onSelect: (plan: TLibraryPlanId) => void;
-  disabled: boolean;
-  labelledBy: string;
-}
-
-/**
- * The plans on sale, side by side as cards (Ivan, 2026-12-16, "B
- * escaparate"): the name and the year's saving, the price large, what it
- * comes to, and a tick on the one chosen. Still a radio group, one press each.
- */
-function PlanRows({
-  plans,
-  selected,
-  onSelect,
-  disabled,
-  labelledBy,
-}: IPlanRowsProps) {
-  const { t, locale } = useTranslation();
-  return (
-    <div className="plus-plans" role="radiogroup" aria-labelledby={labelledBy}>
-      {plans.map((plan) => {
-        const id = `plus-plan-${plan.id}`;
-        const saving = planSaving(t, plans, plan);
-        const chosen = selected === plan.id;
-        return (
-          <label
-            key={plan.id}
-            className={`plus-plan${chosen ? ' is-chosen' : ''}`}
-            htmlFor={id}
-          >
-            <input
-              id={id}
-              className="plus-plan__input"
-              type="radio"
-              name="plus-plan"
-              value={plan.id}
-              checked={chosen}
-              disabled={disabled}
-              onChange={() => onSelect(plan.id)}
-            />
-            <span className="plus-plan__top">
-              <span className="plus-plan__name">{planName(t, plan.id)}</span>
-              {saving && <span className="plus-plan__save">{saving}</span>}
-            </span>
-            <span className="plus-plan__price">
-              {planPriceText(t, plan, locale)}
-            </span>
-            <span className="plus-plan__note">{planNote(t, plan, locale)}</span>
-            <span className="plus-plan__tick" aria-hidden="true">
-              <Glyph name="check" />
-            </span>
-          </label>
-        );
-      })}
-    </div>
-  );
-}
-
 /**
  * Keeping just the scene a card's Get was pressed on, with a credit, under
  * Plus: the extra, which stays even without Plus. The credit's own dialog,
@@ -147,7 +88,10 @@ function KeepOne({ scene, name }: { scene: IGalleryScene; name: string }) {
       <button
         type="button"
         className="button small subtle coin-action store-get"
-        onClick={() => setBuying(true)}
+        onClick={() => {
+          noteStoreStep('buy', sceneItem(scene));
+          setBuying(true);
+        }}
       >
         <Glyph name="credit" />
         {t('store.get', {
@@ -170,6 +114,14 @@ function KeepOne({ scene, name }: { scene: IGalleryScene; name: string }) {
   );
 }
 
+/** What the checkout stands on until main has answered. */
+const NOTHING_ON_SALE: ISubscriptionState = {
+  signedIn: true,
+  plans: [],
+  subscribed: false,
+  manageable: false,
+};
+
 interface IGetPlusDialogProps {
   /** The plan to start on, when the press that opened it named one. */
   plan?: TLibraryPlanId;
@@ -191,6 +143,9 @@ interface IGetPlusDialogProps {
  * account itself: the moment main says it has Plus, the sheet says so. Back
  * from a paid checkout before that, it says the payment is being confirmed
  * and offers no way to pay again.
+ *
+ * Once Plus is on, or the free week has started, there is nothing left to
+ * get or to put off: the sheet is called Plus, and "Not now" goes.
  */
 export default function GetPlusDialog({
   plan,
@@ -204,6 +159,9 @@ export default function GetPlusDialog({
   const plus = usePlusSubscription();
   const [readingTerms, setReadingTerms] = useState(false);
   const close = useCallback(() => onClose(), [onClose]);
+  const checkout = useGetPlusCheckout(plus ?? NOTHING_ON_SALE, plan);
+  const startTrial = useStartTrial();
+  const isOver = checkout.done || startTrial.startedNow;
   useModalKeys(surfaceRef, closeRef, { busy: false, onCancel: close });
   useEffect(() => holdPlusSheet(), []);
 
@@ -225,33 +183,39 @@ export default function GetPlusDialog({
         className="plus-sheet"
         icon={<PlusMark />}
         eyebrow={t('subscription.sheet.eyebrow')}
-        title={t('subscription.get')}
+        title={t(isOver ? 'subscription.name' : 'subscription.get')}
         titleId={`${ids}-title`}
         description={t('subscription.sheet.description')}
         rail={<PlusShowcase />}
         closeLabel={t('support.close')}
         onClose={close}
         footer={
-          <div className="dialog-frame__actions">
-            <button
-              ref={closeRef}
-              type="button"
-              className="button small subtle"
-              onClick={close}
-            >
-              {t('subscription.sheet.notNow')}
-            </button>
-          </div>
+          !isOver && (
+            <div className="dialog-frame__actions">
+              <button
+                ref={closeRef}
+                type="button"
+                className="button small subtle"
+                onClick={close}
+              >
+                {t('subscription.sheet.notNow')}
+              </button>
+            </div>
+          )
         }
       >
         <GetPlusBody
-          plan={plan}
+          checkout={checkout}
+          startTrial={startTrial}
           keep={keep}
           plansId={`${ids}-plans`}
           onReadTerms={() => setReadingTerms(true)}
           onDone={() => {
+            // From wherever Plus was got: the account panel and a notice
+            // stand over any tab.
             close();
             openPlusPlace('visualizers');
+            requestPlusTab();
           }}
         />
         {readingTerms && (
@@ -264,7 +228,8 @@ export default function GetPlusDialog({
 }
 
 interface IGetPlusBodyProps {
-  plan: TLibraryPlanId | undefined;
+  checkout: IGetPlusCheckout;
+  startTrial: ReturnType<typeof useStartTrial>;
   keep: IGetPlusDialogProps['keep'];
   plansId: string;
   onReadTerms: () => void;
@@ -273,7 +238,8 @@ interface IGetPlusBodyProps {
 
 /** The sheet's body as the checkout stands: choosing, waiting, or done. */
 function GetPlusBody({
-  plan,
+  checkout,
+  startTrial,
   keep,
   plansId,
   onReadTerms,
@@ -282,17 +248,10 @@ function GetPlusBody({
   const { t, locale } = useTranslation();
   const plus = usePlusSubscription();
   const trial = usePlusTrial();
-  // The hooks run whatever the state, so the sheet keeps its place in the
-  // checkout while main's answer changes under it.
   const manage = useManagePlus();
-  const startTrial = useStartTrial();
   // The offer leads while it stands; "See the plans" sets it aside for the
   // life of this sheet.
   const [plansAsked, setPlansAsked] = useState(false);
-  const checkout = useGetPlusCheckout(
-    plus ?? { signedIn: true, plans: [], subscribed: false, manageable: false },
-    plan,
-  );
   if (!plus) {
     return null;
   }
@@ -320,6 +279,8 @@ function GetPlusBody({
           days={trial.days}
           starting={startTrial.starting}
           failure={startTrial.failure}
+          wantsMail={startTrial.wantsMail}
+          onWantsMail={startTrial.setWantsMail}
           onStart={startTrial.start}
           onPlans={() => setPlansAsked(true)}
           onReadTerms={onReadTerms}
@@ -331,7 +292,13 @@ function GetPlusBody({
   const chosen = plus.plans.find((each) => each.id === checkout.selected);
   return (
     <>
-      <h3 className="plus-sheet__heading">{t('subscription.sheet.heading')}</h3>
+      <h3 className="plus-sheet__heading">
+        {t(
+          trial?.spent === 'ended'
+            ? 'subscription.trial.endedTitle'
+            : 'subscription.sheet.heading',
+        )}
+      </h3>
       <p className="plus-sheet__lead">
         {plus.trial
           ? t('subscription.trial.during', {

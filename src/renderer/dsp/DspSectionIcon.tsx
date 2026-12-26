@@ -54,6 +54,14 @@ const GLYPHS: Record<TRailIcon, { frame: string; accent: string }> = {
       'M11.6 5.6 C10.6 4 8.2 3.7 6.6 4.5 C4.6 5.5 4.8 8.2 7 9.1 L9.4 10.2 ' +
       'C11.8 11.3 11.8 14.6 9.6 15.5 C7.8 16.2 5.4 15.8 4.4 14.4',
   },
+  // A speech bubble, and under it the loud moments held level: the line a
+  // film's voice is kept over.
+  dialogue: {
+    frame:
+      'M4 3.5 H16 A1.5 1.5 0 0 1 17.5 5 V10 A1.5 1.5 0 0 1 16 11.5 H9 ' +
+      'L6 14 V11.5 H4 A1.5 1.5 0 0 1 2.5 10 V5 A1.5 1.5 0 0 1 4 3.5 Z',
+    accent: 'M6 7.5 H14 M2.5 17 H17.5',
+  },
   crossfade: {
     frame: 'M2 6 H6 C9 6 11 14 14 14 H18 M2 14 H6 C9 14 11 6 14 6 H18',
     accent: 'M8 10 H12',

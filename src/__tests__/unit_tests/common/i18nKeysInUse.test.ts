@@ -48,6 +48,7 @@ type TBuilt = string | readonly [keys: string, template: string];
  */
 const BUILDERS: Record<string, readonly TBuilt[]> = {
   'src/common/dsp/presetOrder.ts': ['dsp.eqPreset.*'],
+  'src/renderer/themeShow/ThemeShowInterval.tsx': ['themeShow.unit.*'],
   // The Studio's stock palettes (`PALETTE_PRESET_IDS`), named in its menu.
   'src/renderer/studio/StudioPalette.tsx': ['studioPalette.preset.*'],
   'src/renderer/components/BugReportDialog.tsx': [
@@ -88,7 +89,7 @@ const BUILDERS: Record<string, readonly TBuilt[]> = {
       'look.texture.*',
     ],
   ],
-  'src/renderer/components/ProcessesDialog.tsx': ['app.processes.place.*'],
+  'src/renderer/components/ProcessesScenes.tsx': ['app.processes.place.*'],
   // The starter credits' titles, in the language's own plural forms.
   'src/renderer/components/StarterWelcome.tsx': [
     [
@@ -135,6 +136,10 @@ const BUILDERS: Record<string, readonly TBuilt[]> = {
   'src/renderer/components/featureTour/walk/WalkSlide.tsx': [
     [
       'tour.v27.{autoNormalize,tune,record,smart,pages,knobEq,saturation,gaming,output,mic,library,features,store,themes,grid,editLook,ideas,favourites,studio}.{kicker,title,lead,open,point1,point2,point3}',
+      '*.*',
+    ],
+    [
+      'tour.v31.{themes,dialogue,rooms,show}.{kicker,title,lead,open,point1,point2,point3}',
       '*.*',
     ],
   ],
@@ -209,6 +214,11 @@ const BUILDERS: Record<string, readonly TBuilt[]> = {
   'src/renderer/store/LookParts.tsx': [
     ['lookStore.plus.joinsIn.{one,few,many,other}', 'lookStore.plus.joinsIn.*'],
     ['lookStore.plus.soonIn.{one,few,many,other}', 'lookStore.plus.soonIn.*'],
+  ],
+  // What joined Plus, counted in the language's own plural forms.
+  'src/renderer/store/PlusNewsNotice.tsx': [
+    ['plusNews.{themes,looks}.{one,few,many,other}', 'plusNews.*.*'],
+    ['plusNews.since.{one,few,many,other}', 'plusNews.since.*'],
   ],
   'src/renderer/plus/GalleryParts.tsx': ['plus.category.*'],
   // The sign-in rail's counts, in each language's own plural forms.

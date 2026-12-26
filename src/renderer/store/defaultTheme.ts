@@ -7,10 +7,19 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import { readStored, writeStored } from '../utils/graphStorage';
 import {
   areBundledLooksKnown,
-  isBundledLook,
+  defaultThemeId,
+  isDefaultThemeKnown,
+  learnDefaultTheme,
+  ownedLookPack,
   watchLookStore,
 } from './lookStoreState';
-import { DEFAULT_THEME, DEFAULT_THEME_KEY } from './defaultThemeKeys';
+import {
+  DEFAULT_THEME,
+  DEFAULT_THEME_ID_KEY,
+  DEFAULT_THEME_KEY,
+  DEFAULT_THEME_REMOVED,
+} from './defaultThemeKeys';
+import { noteDefaultColours, ownChoicesOver } from './ownChoices';
 import { wearWindowTheme, wornWindowTheme } from './wornLooks';
 
 /**
@@ -27,22 +36,45 @@ import { wearWindowTheme, wornWindowTheme } from './wornLooks';
  *
  * It comes with the app (`main/plus/bundledLooks.ts`): a build without its
  * file wears nothing, and puts it on the first time a build with it opens.
+ *
+ * Which theme it is can change (Ivan, 2026-12-21: "que lo cambie desde el
+ * admin cuando quiera"; `main/plus/defaultLook.ts`): a window still wearing
+ * the last default puts on the new one, under whatever its member has chosen
+ * over the last (`ownChoices.ts`). One that wears another theme, or whose
+ * member took the default off, is left as it is.
  */
 
-const wearDefaultOnce = () => {
-  if (
-    !areBundledLooksKnown() ||
-    !isBundledLook(DEFAULT_THEME) ||
-    readStored(DEFAULT_THEME_KEY) !== null
-  ) {
+const wearDefault = () => {
+  const id = defaultThemeId();
+  const pack = ownedLookPack(id);
+  if (!areBundledLooksKnown() || !isDefaultThemeKnown() || pack === undefined) {
     return;
   }
+  const said = readStored(DEFAULT_THEME_KEY);
+  if (said === DEFAULT_THEME_REMOVED) {
+    return;
+  }
+  const last = readStored(DEFAULT_THEME_ID_KEY) ?? DEFAULT_THEME;
+  const worn = wornWindowTheme();
   // Before wearing it: wearing it is heard here again.
-  writeStored(DEFAULT_THEME_KEY, 'offered');
-  if (wornWindowTheme() === undefined) {
-    wearWindowTheme(DEFAULT_THEME);
+  if (said === null) {
+    writeStored(DEFAULT_THEME_KEY, 'offered');
+  }
+  if (last !== id) {
+    writeStored(DEFAULT_THEME_ID_KEY, id);
+  }
+  if (said === null && worn === undefined) {
+    wearWindowTheme(id, 'store');
+  } else if (said !== null && last !== id && worn === last) {
+    const putBack = ownChoicesOver(last, ownedLookPack(last));
+    wearWindowTheme(id, 'store');
+    putBack();
+  }
+  if (wornWindowTheme() === id) {
+    noteDefaultColours(pack);
   }
 };
 
-watchLookStore(wearDefaultOnce);
-wearDefaultOnce();
+watchLookStore(wearDefault);
+wearDefault();
+learnDefaultTheme().catch(() => undefined);

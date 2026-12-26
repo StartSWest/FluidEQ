@@ -7,7 +7,12 @@
 import type { IPublishedScene } from 'common/plusGallery';
 import type { ISceneSubmission } from 'common/plusReview';
 import { premiumLookId } from 'common/scenePacks';
-import { publicationId, sentOnly, submissionId } from 'renderer/plus/myScenes';
+import {
+  publicationId,
+  sentOnly,
+  submissionId,
+  suggestionFor,
+} from 'renderer/plus/myScenes';
 
 const published = (sceneId: string, official = false): IPublishedScene =>
   ({ sceneId, official }) as IPublishedScene;
@@ -76,5 +81,77 @@ describe('what was sent and is not in the gallery', () => {
       premiumLookId('ember'),
     );
     expect(publicationId(published('lava'))).toBe('lava');
+  });
+});
+
+describe('the reviewer’s suggestion on a published row', () => {
+  const live = { ...published('lava'), version: 4 } as IPublishedScene;
+  const idea = { en: 'Let the water move with the bass.' };
+  const answer = (over: Partial<ISceneSubmission>): ISceneSubmission =>
+    ({
+      ...sent('lava', 'approved'),
+      version: 4,
+      submittedAt: '2026-12-18T12:00:00Z',
+      approvalNotes: idea,
+      ...over,
+    }) as ISceneSubmission;
+
+  it('shows the suggestion of the very version in the gallery', () => {
+    expect(suggestionFor(live, [answer({})])).toEqual(idea);
+  });
+
+  it('finds the newest answer whatever order the list comes in', () => {
+    const older = answer({
+      version: 3,
+      approvalNotes: { en: 'An older idea.' },
+    });
+    expect(suggestionFor(live, [answer({}), older])).toEqual(idea);
+    expect(suggestionFor(live, [older, answer({})])).toEqual(idea);
+  });
+
+  it('drops it once a newer version is waiting or refused', () => {
+    // Control: the same approval alone is shown.
+    expect(suggestionFor(live, [answer({})])).toEqual(idea);
+    expect(
+      suggestionFor(live, [
+        answer({}),
+        answer({
+          state: 'pending',
+          version: 5,
+          approvalNotes: undefined,
+        }),
+      ]),
+    ).toBeUndefined();
+    expect(
+      suggestionFor(live, [
+        answer({}),
+        answer({
+          state: 'rejected',
+          version: 5,
+          approvalNotes: undefined,
+        }),
+      ]),
+    ).toBeUndefined();
+  });
+
+  it('never shows an older version’s suggestion on a newer gallery version', () => {
+    expect(
+      suggestionFor({ ...live, version: 5 }, [answer({})]),
+    ).toBeUndefined();
+  });
+
+  it('shows nothing for an approval without one', () => {
+    expect(
+      suggestionFor(live, [answer({ approvalNotes: undefined })]),
+    ).toBeUndefined();
+  });
+
+  it('never lends one of FluidEQ’s own suggestions to a member scene of the same id', () => {
+    expect(suggestionFor(live, [answer({ official: true })])).toBeUndefined();
+    expect(
+      suggestionFor({ ...live, official: true } as IPublishedScene, [
+        answer({ official: true }),
+      ]),
+    ).toEqual(idea);
   });
 });

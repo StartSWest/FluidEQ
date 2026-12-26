@@ -18,6 +18,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 import { useCallback, useLayoutEffect, useRef } from 'react';
 import type { HTMLAttributes, ReactNode, Ref } from 'react';
+import DialogOrnaments from '../ornaments/DialogOrnaments';
+import useOrnamentAnchor from '../ornaments/useOrnamentAnchor';
 import DialogClose from './DialogClose';
 import leaveAsGhost from '../utils/leaveAsGhost';
 import '../styles/DialogFrame.scss';
@@ -66,8 +68,18 @@ export default function CompactFrame({
   closeLabel,
   ref,
   className,
+  style,
   ...surface
 }: ICompactFrameProps) {
+  const anchor = useOrnamentAnchor();
+  // Said and left undefined is a notice's way to be none, so what counts is
+  // whether it was said at all. And one that is not a dialog is not modal,
+  // whether it says so or not: the card of a look just worn was hung with a
+  // theme's Christmas lights, wider than the card (Ivan, 2026-12-25).
+  const isDialog = surface.role === undefined || /dialog$/.test(surface.role);
+  const isModal =
+    isDialog &&
+    (!('aria-modal' in surface) || `${surface['aria-modal']}` === 'true');
   const own = useRef<HTMLDivElement | null>(null);
   const setFrame = useCallback(
     (node: HTMLDivElement | null) => {
@@ -87,15 +99,16 @@ export default function CompactFrame({
     const frame = own.current;
     return () => leaveAsGhost(frame);
   }, []);
-  return (
+  const frame = (
     <div
       ref={setFrame}
       className={`compact-frame${className ? ` ${className}` : ''}`}
       role="alertdialog"
-      aria-modal="true"
+      aria-modal={isDialog ? 'true' : undefined}
       aria-labelledby={titleId}
       // eslint-disable-next-line react/jsx-props-no-spreading -- a dialog's own role, handlers and labels land on its surface
       {...surface}
+      style={{ ...style, anchorName: anchor }}
     >
       <div className="compact-frame__strip">
         <span className={`dialog-frame__tile is-${tone}`} aria-hidden="true">
@@ -113,5 +126,13 @@ export default function CompactFrame({
         <DialogClose label={closeLabel} onClose={onClose} />
       )}
     </div>
+  );
+  // A question is a dialog and wears what the theme hangs on one; a notice
+  // over a page it does not block is not, and stays plain.
+  return (
+    <>
+      {frame}
+      {isModal && <DialogOrnaments anchor={anchor} />}
+    </>
   );
 }

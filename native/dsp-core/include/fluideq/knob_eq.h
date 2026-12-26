@@ -8,6 +8,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #define FLUIDEQ_KNOB_EQ_H
 
 #include <stdint.h>
+#include "fluideq/settings_compare.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -81,6 +82,7 @@ typedef struct FeqKnobEqBand {
   double frequency_hz;
   /** 0 to 1: a shelf to a bell at the ends, a wide bell to a narrow one. */
   double focus;
+  FEQ_COMPARED(FeqKnobEqBand)
 } FeqKnobEqBand;
 
 typedef struct FeqKnobEqSettings {
@@ -97,6 +99,7 @@ typedef struct FeqKnobEqSettings {
   double texture;
   /** A `FeqKnobEqVoice`. */
   int voice;
+  FEQ_COMPARED(FeqKnobEqSettings)
 } FeqKnobEqSettings;
 
 /** Off, every range flat and no texture: the input exactly. */

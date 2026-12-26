@@ -34,10 +34,13 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
  * the source-availability obligation that comes with shipping it.
  */
 
+import { createHash } from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import { app, shell } from 'electron';
+import log from 'electron-log';
 import { APO_BUNDLE_MISSING } from '../common/constants';
+import { APO_INSTALLER_SHA256 } from '../common/equalizerApoInstaller';
 
 /** Where the bundled installer lands, next to the app's other resources. */
 export const getEqualizerApoSetupPath = (): string =>
@@ -49,6 +52,17 @@ export const getEqualizerApoSetupPath = (): string =>
     'equalizer-apo',
     'equalizer-apo-setup.exe',
   );
+
+/** The file's SHA-256, or undefined where there is no such file to read. */
+const digestOf = async (file: string): Promise<string | undefined> => {
+  try {
+    const hash = createHash('sha256');
+    hash.update(await fs.promises.readFile(file));
+    return hash.digest('hex');
+  } catch {
+    return undefined;
+  }
+};
 
 /**
  * Launch it, and do not wait.
@@ -75,7 +89,15 @@ export const getEqualizerApoSetupPath = (): string =>
  */
 export const runEqualizerApoSetup = async (): Promise<void> => {
   const setup = getEqualizerApoSetupPath();
-  if (!fs.existsSync(setup)) {
+  // The file this build came with, and no other. It carries no signature of
+  // its own, it is about to be given administrator rights, and it stands in
+  // a folder anything the user runs may write to. One that is not ours is as
+  // good as none, and the window says how to get Equalizer APO itself.
+  const digest = await digestOf(setup);
+  if (digest !== APO_INSTALLER_SHA256) {
+    if (digest !== undefined) {
+      log.error('The bundled Equalizer APO installer is not the one shipped.');
+    }
     throw new Error(APO_BUNDLE_MISSING);
   }
   // Resolves to '' on success, or to a message describing why not. Declining

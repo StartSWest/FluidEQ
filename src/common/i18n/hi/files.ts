@@ -78,6 +78,8 @@ const files = {
   // My curves out through Save As (main/ipc/curveExport.ts).
   'files.title.exportCurves': 'मेरे कर्व निर्यात करें',
   'files.type.curveList': 'FluidEQ कर्व सूची',
+  'files.title.openRoom': 'रिकॉर्ड किया गया कमरा खोलें',
+  'files.type.room': 'रिकॉर्ड किए गए कमरे',
   'files.title.exportCurveFolder': 'कर्व के लिए एक फ़ोल्डर चुनें',
 } as const;
 

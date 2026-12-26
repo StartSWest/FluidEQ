@@ -102,7 +102,7 @@ describe('APO measurement write boundary', () => {
     expect(update).toHaveBeenCalledWith(
       event,
       ChannelEnum.SET_SMART_HEADROOM_MEASUREMENT,
-      { requestId: 'request', applied: true },
+      { requestId: 'request', applied: true, preAmp: expect.any(Number) },
       false,
       false,
     );

@@ -38,16 +38,15 @@ import {
   IBalanceReport,
   accumulateBalanceFrame,
   buildBalanceProgress,
-  createAxisCells,
   createBalanceCaptureState,
   createBalanceRegions,
   evaluateBalanceCapture,
   flipBalanceProgress,
   isBalanceCheckDue,
-  readAbsoluteLevels,
   resetBalanceRegion,
   shouldFinishBalanceCapture,
 } from 'renderer/utils/autoBalanceCapture';
+import { createAxisCells, readAbsoluteLevels } from 'renderer/utils/axisCells';
 
 /* --- harness ----------------------------------------------------------- */
 

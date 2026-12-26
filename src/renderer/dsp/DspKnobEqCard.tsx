@@ -6,6 +6,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import type { IKnobEqSettings } from '../../common/dsp/knobEqStage';
 import { engineRunsKnobEq } from '../../common/engineHealth';
+import DeviceNotice from '../device/DeviceNotice';
 import { requestEngineUpdate } from '../utils/engineUpdateRequest';
 import { useTranslation } from '../utils/I18nContext';
 import { useKnownAudioEngineStatus } from '../utils/useAudioEngineStatus';
@@ -60,18 +61,20 @@ const DspKnobEqCard = ({
       }
     >
       {isHeard ? null : (
-        <div className="dsp-footsteps-engine">
-          <p>{t('dsp.knobEq.engineOld')}</p>
-          {status?.fluidUpdateReady === true ? (
-            <button
-              type="button"
-              className="button small"
-              onClick={requestEngineUpdate}
-            >
-              {t('engineUpdate.action')}
-            </button>
-          ) : null}
-        </div>
+        <DeviceNotice>
+          <div className="dsp-footsteps-engine">
+            <p>{t('dsp.knobEq.engineOld')}</p>
+            {status?.fluidUpdateReady === true ? (
+              <button
+                type="button"
+                className="button small"
+                onClick={requestEngineUpdate}
+              >
+                {t('engineUpdate.action')}
+              </button>
+            ) : null}
+          </div>
+        </DeviceNotice>
       )}
       <DspKnobEqFace knobEq={knobEq} onPatch={onPatch} onCommit={onCommit} />
     </ProcessorCard>

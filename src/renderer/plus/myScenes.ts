@@ -7,6 +7,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import type { TranslationKey } from 'common/i18n';
 import type { IPublishedScene } from 'common/plusGallery';
 import type { ISceneSubmission } from 'common/plusReview';
+import { sentAfter } from 'common/sceneReviewStanding';
+import type { TVersionNotes } from 'common/sceneVersionNote';
 import { premiumLookId } from 'common/scenePacks';
 import type { TMineOutcome } from 'main/ipc/plusPublishing';
 import type { TMySubmissionsOutcome } from 'main/ipc/plusReview';
@@ -101,3 +103,24 @@ export const isSubmissionOf = (
   scene: IPublishedScene,
   submission: ISceneSubmission,
 ) => submissionId(submission) === publicationId(scene);
+
+/**
+ * The reviewer's suggestion with the approval of the very version members
+ * have, when they left one and nothing newer of the scene has been sent
+ * since: the same rule as the Studio's word on it (`sceneStandings`), from
+ * the list this page already has, so the suggestion arrives with its row.
+ */
+export const suggestionFor = (
+  scene: IPublishedScene,
+  sent: readonly ISceneSubmission[],
+): TVersionNotes | undefined => {
+  const newest = sent
+    .filter((entry) => isSubmissionOf(scene, entry))
+    .reduce<ISceneSubmission | undefined>(
+      (held, entry) => (!held || sentAfter(held, entry) ? entry : held),
+      undefined,
+    );
+  return newest?.state === 'approved' && newest.version === scene.version
+    ? newest.approvalNotes
+    : undefined;
+};

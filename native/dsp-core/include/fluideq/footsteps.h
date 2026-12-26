@@ -89,6 +89,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #define FLUIDEQ_FOOTSTEPS_H
 
 #include <stdint.h>
+#include "fluideq/settings_compare.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -115,6 +116,7 @@ typedef struct FeqFootstepsSettings {
   double voices;
   /** While a voice speaks, everything else steps back 3 to 6 dB. */
   int duck;
+  FEQ_COMPARED(FeqFootstepsSettings)
 } FeqFootstepsSettings;
 
 /**

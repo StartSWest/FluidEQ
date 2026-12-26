@@ -9,6 +9,8 @@ import WindowZoomChoice from '../graph/WindowZoomChoice';
 import DaylightSourceChoice from '../graph/DaylightSourceChoice';
 import PointerSparksSwitch from '../graph/PointerSparksSwitch';
 import SceneDaylightSlider from '../graph/SceneDaylightSlider';
+import SeasonLightsSwitch from '../graph/SeasonLightsSwitch';
+import ThemeHandSwitch from '../themeHand/ThemeHandSwitch';
 import SceneWindowColours from '../graph/SceneWindowColours';
 import WindowBrightnessSlider from '../graph/WindowBrightnessSlider';
 import WindowColourChoice from '../graph/WindowColourChoice';
@@ -96,6 +98,8 @@ const WindowLookSection = () => {
             <DaylightSourceChoice />
           </>
         )}
+        <ThemeHandSwitch />
+        <SeasonLightsSwitch />
         {isSceneLook && <PointerSparksSwitch />}
         <AppIconTintSwitch />
         {/* The window's size, the same zoom Ctrl and +, − and 0 move. */}

@@ -4,10 +4,7 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import {
-  type IAxisCell,
-  readAbsoluteLevels,
-} from '../utils/autoBalanceCapture';
+import { type IAxisCell, readAbsoluteLevels } from '../utils/axisCells';
 import type { IChartPointData } from './ChartController';
 import {
   FFT_SIZE,
@@ -27,13 +24,15 @@ import {
   readGraphLevels,
   writeGraphPoints,
 } from './liveGraphBand';
+import { createFineBand, type IFineBand } from './fineBand';
 import {
   type ILiveSound,
   connectSoundAnalysers,
   createLiveSound,
 } from './liveSound';
 import { animationFrameStamp, sharesFrameRead } from './frameStamp';
-import { readPeakAmplitude } from './outputLevel';
+import type { ISoundAnalyser } from './listening/sampleAnalyser';
+import { readAverageAmplitude, readPeakAmplitude } from './outputLevel';
 import { readStereoImage } from './stereoImage';
 
 /**
@@ -49,8 +48,10 @@ import { readStereoImage } from './stereoImage';
  * the median and up to 98 ms old when the renderer was busy — measured in the
  * running window — before any easing had its turn.
  *
- * Reading here, inside the animation frame, removes that wait entirely. The
- * pump keeps its own analyser and its own cadence for everything that is not
+ * Reading when a drawing asks removes that wait. For the live capture the
+ * asking is done ahead of it, every 8 ms of sound, in a thread that has
+ * nothing else to do (`listening/capturedFrames.ts`); the demo song and the
+ * stills are read here, inside their own frames. The pump keeps its own analyser and its own cadence for everything that is not
  * a drawing: Smart EQ's evidence, the clip warning, the React frame.
  *
  * WHY ITS OWN ANALYSER. `AnalyserNode` averages each transform with the one
@@ -66,6 +67,17 @@ export interface ILiveFrame {
    * stays the 20 Hz to 20 kHz everything else is tuned to.
    */
   graphPoints: IChartPointData[];
+  /**
+   * This frame's graph read finer (`fineBand.ts`), from the transforms it was
+   * read from: worked out when it is asked for, and once however many ask.
+   */
+  readFine?: () => readonly IChartPointData[];
+  /**
+   * The bands of the title bar's figures (`waveFigureSpectrum.ts`), where the
+   * thread that reads the capture has measured them for this frame. Whoever
+   * finds none measures its own.
+   */
+  readFigure?: () => Float32Array | undefined;
   waveform: number[];
   /**
    * When this block was read, on the capture's audio clock. How long the
@@ -80,6 +92,8 @@ export interface ILiveFrame {
    * taken from 33 ms earlier.
    */
   channelPeaks: number[];
+  /** Their root mean square, over the same samples. */
+  channelAverages?: number[];
   /**
    * Each real channel's newest samples, the window `channelPeaks` was read
    * from, ending at `audioMs`. Overwritten by the next read: the recorder
@@ -111,13 +125,13 @@ export interface ILiveFrameReader {
 
 export interface ILiveFrameReaderOptions {
   /** The drawing's own analyser, `FFT_SIZE` wide, on the capture's source. */
-  analyser: AnalyserNode;
+  analyser: ISoundAnalyser;
   /** The discrete channel analysers the waveform is taken from. */
-  channelAnalysers: readonly AnalyserNode[];
+  channelAnalysers: readonly ISoundAnalyser[];
   axis: number[];
   cells: IAxisCell[];
   /** The graphs' own band, with its own long-window analyser. */
-  graph: ILiveGraphBand;
+  graph: ILiveGraphBand<ISoundAnalyser>;
   /**
    * The pump's track reference, shared. A louder frame seen here first raises
    * it, exactly as the pump would. A background reader lets it fall while
@@ -139,6 +153,12 @@ export interface ILiveFrameReaderOptions {
    */
   frameStamp?: () => number | undefined;
 }
+
+/** What a reader is given besides the analysers it hangs off the source itself. */
+export type TLiveFrameReading = Omit<
+  ILiveFrameReaderOptions,
+  'analyser' | 'graph' | 'sound'
+>;
 
 /**
  * The drawing's averaging, per `UPDATE_INTERVAL_MS`: the pump's, squared.
@@ -189,12 +209,14 @@ export const createLiveFrameReader = ({
   const channelSamples = channelAnalysers.map(
     (channel) => new Float32Array(channel.fftSize),
   );
+  const channelAverages = channelAnalysers.map(() => 0);
   const frame: ILiveFrame = {
     points: NO_POINTS,
     graphPoints: NO_POINTS,
     waveform: buffers.waveform[0],
     audioMs: 0,
     channelPeaks: channelAnalysers.map(() => 0),
+    channelAverages,
     channelSamples,
     sampleRate: analyser.context.sampleRate,
     ...(channelAnalysers.length >= 2 ? { stereo: [0, 0] } : {}),
@@ -202,6 +224,27 @@ export const createLiveFrameReader = ({
   };
   let readAt: number | undefined;
   let readStamp: number | undefined;
+  let fine: { band: IFineBand; points: IChartPointData[] } | undefined;
+  let fineAt: number | undefined;
+  frame.readFine = () => {
+    if (frame.graphPoints.length === 0 || graph.reference === undefined) {
+      return NO_POINTS;
+    }
+    if (!fine) {
+      const band = createFineBand(graph);
+      fine = { band, points: band.axis.map((x) => ({ x, y: 0 })) };
+    }
+    if (fineAt !== readAt) {
+      fineAt = readAt;
+      writeGraphPoints(
+        fine.points,
+        fine.band.axis,
+        fine.band.read(graph.levels, graph.lowData),
+        graph.reference,
+      );
+    }
+    return fine.points;
+  };
 
   return {
     read: () => {
@@ -227,6 +270,7 @@ export const createLiveFrameReader = ({
       channelAnalysers.forEach((channel, index) => {
         channel.getFloatTimeDomainData(channelSamples[index]);
         frame.channelPeaks[index] = readPeakAmplitude(channelSamples[index]);
+        channelAverages[index] = readAverageAmplitude(channelSamples[index]);
       });
       if (frame.stereo) {
         readStereoImage(channelSamples[0], channelSamples[1], frame.stereo);
@@ -292,7 +336,7 @@ export const createLiveFrameReader = ({
 export const connectLiveFrameReader = (
   context: BaseAudioContext,
   source: AudioNode,
-  options: Omit<ILiveFrameReaderOptions, 'analyser' | 'graph' | 'sound'>,
+  options: TLiveFrameReading,
 ): ILiveFrameReader => {
   // Only music played in real time is drawn frame by frame. A song rendered
   // faster than it plays (`sceneFlashMusic.ts`, `lookStillSong.ts`) is
@@ -332,9 +376,9 @@ export const disconnectReader = (
   try {
     source.disconnect(reader);
   } catch (error) {
-    if (
-      !(error instanceof DOMException && error.name === 'InvalidAccessError')
-    ) {
+    if (!(
+      error instanceof DOMException && error.name === 'InvalidAccessError'
+    )) {
       throw error;
     }
   }

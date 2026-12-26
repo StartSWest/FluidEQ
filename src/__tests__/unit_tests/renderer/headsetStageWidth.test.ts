@@ -16,7 +16,9 @@ const cards = styleRules(compileStylesheet('_dspCards.scss'));
 describe('the headphone correction page in its stage card', () => {
   it('stands in a body that sizes its children by their content', () => {
     // The control: the body is the wrapping row that shrank the page.
-    const body = cards.find((rule) => rule.selectors.includes('.dsp-card-body'));
+    const body = cards.find((rule) =>
+      rule.selectors.includes('.dsp-card-body'),
+    );
     expect(body?.declarations.get('display')).toBe('flex');
     expect(body?.declarations.get('flex-wrap')).toBe('wrap');
   });

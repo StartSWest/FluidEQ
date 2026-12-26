@@ -10,6 +10,7 @@ import type {
   IOutputEditor,
 } from '../../common/outputSettings';
 import { readOutputEditor } from '../utils/outputEditor';
+import { withoutMonitors } from '../../common/dsp/monitors';
 import { presetToneOf } from '../../common/dsp/presetTone';
 import { setDspSourcePlayback } from './sourceAnalysis';
 import {
@@ -106,18 +107,7 @@ const readStored = (): IDspSettings => {
     if (!stored) {
       return DSP_DEFAULTS;
     }
-    const settings = clampDspSettings(JSON.parse(stored));
-    return {
-      ...settings,
-      eq: { ...settings.eq, isolate: false },
-      exciter: { ...settings.exciter, isolate: false },
-      bassForge: { ...settings.bassForge, isolate: false },
-      bassPunch: { ...settings.bassPunch, isolate: false },
-      denoise: { ...settings.denoise, isolate: false },
-      deEsser: { ...settings.deEsser, isolate: false },
-      footsteps: { ...settings.footsteps, isolate: false },
-      knobEq: { ...settings.knobEq, isolate: false },
-    };
+    return withoutMonitors(clampDspSettings(JSON.parse(stored)));
   } catch {
     // Unreadable or unparseable storage is the same answer as no storage;
     // clamping already covers a blob written by a different build.
@@ -243,6 +233,8 @@ export const dspEditAfter = (
 };
 
 let outputKey = '';
+/** Which output the rack here is for, and which opening of it. */
+export const readDspOutputKey = (): string => outputKey;
 let legacySettings: IDspSettings | undefined;
 const outputRacks = new Map<string, IDspSettings>();
 const outputTones = new Map<string, IPresetTone | undefined>();
@@ -607,6 +599,17 @@ const IDLE_TRANSPORT: IDspNativeTransport = {
  * Published from telemetry, which already arrives about forty times a second.
  */
 let nativeTransport: IDspNativeTransport = IDLE_TRANSPORT;
+/** Where the deck was when it was last heard to be empty. */
+let lostAtSeconds: number | undefined;
+
+/**
+ * Where the host was playing before its decks came up empty: a host started
+ * again after a crash, or its device opened again, says so in the same frame
+ * that says it is a new one, and the song was put back where the host had
+ * first taken it, most often at its beginning.
+ */
+export const readDspNativeLostPosition = (): number | undefined =>
+  lostAtSeconds;
 
 export const setDspNativeTransport = (next: IDspNativeTransport): void => {
   const current = nativeTransport;
@@ -617,6 +620,11 @@ export const setDspNativeTransport = (next: IDspNativeTransport): void => {
     current.durationSeconds === next.durationSeconds
   ) {
     return;
+  }
+  if (next.hasSource) {
+    lostAtSeconds = undefined;
+  } else if (current.hasSource) {
+    lostAtSeconds = current.positionSeconds;
   }
   nativeTransport = next;
   emit();

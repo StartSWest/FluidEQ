@@ -13,6 +13,7 @@ import { openPlusPlace } from '../plus/plusNavigation';
 import { useTranslation } from '../utils/I18nContext';
 import { useLightWindow } from '../utils/windowSide';
 import type { ICoverFlowItem } from './CoverFlow';
+import { LikesMark } from './LookHeart';
 import { kindKeyOf } from './LookParts';
 import lookFlowItem from './lookFlowItem';
 import ParadeBand from './ParadeBand';
@@ -29,20 +30,26 @@ const SCENE_ID = 'scene';
  * the themes band's card, each card saying what it is. The front one
  * opens its page.
  *
+ * Once people like looks it holds what they like most instead, one of each
+ * kind, with how many like it (Ivan, 2026-12-25, option A: "lo que más gusta,
+ * y debajo lo nuevo"); `FeaturedFront` picks the pieces and gives the words.
+ *
  * Its size is the band's from the first frame: until the gallery has said
  * which scene is newest the stage stands empty at its own height, so nothing
  * moves when the cards come.
  */
 export default function FeaturedParade({
+  words,
   scene,
   looks,
   ready,
   onOpenLook,
   onOpenScene,
 }: {
-  /** The newest scene, once the gallery has answered. */
+  words: { eyebrow?: string; title: string; body: string };
+  /** The scene in it, once the gallery has answered. */
   scene: IGalleryScene | undefined;
-  /** The newest look of each kind, in the shelves' order. */
+  /** A look of each kind, in the shelves' order. */
   looks: ILookListing[];
   /** Whether the gallery has answered: until then nothing is shown in it. */
   ready: boolean;
@@ -57,26 +64,39 @@ export default function FeaturedParade({
       id: SCENE_ID,
       name: resolveSceneName(scene, locale),
       kind: t('lookStore.kind.scene'),
-      picture: <ScenePicture scene={scene} className="look-showcase__scene" />,
+      picture: (
+        <>
+          <ScenePicture scene={scene} className="look-showcase__scene" />
+          <LikesMark likes={scene.likes} />
+        </>
+      ),
     });
   }
   if (ready) {
     looks.forEach((look) => {
-      items.push(
-        lookFlowItem(
-          look,
-          lookPackName(look.names, locale),
-          side,
-          t(kindKeyOf(look.kind)),
-        ),
+      const item = lookFlowItem(
+        look,
+        lookPackName(look.names, locale),
+        side,
+        t(kindKeyOf(look.kind)),
       );
+      items.push({
+        ...item,
+        picture: (
+          <>
+            {item.picture}
+            <LikesMark likes={look.likes} />
+          </>
+        ),
+      });
     });
   }
   return (
     <ParadeBand
       titleId="featured-parade-title"
-      title={t('lookStore.place.featured.blurb')}
-      body={t('lookStore.parade.body')}
+      eyebrow={words.eyebrow}
+      title={words.title}
+      body={words.body}
       items={items}
       onOpen={(id) => {
         if (id === SCENE_ID) {

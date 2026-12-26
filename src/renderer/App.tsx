@@ -31,7 +31,7 @@ import usePerformanceContext from './utils/performanceContext';
 import KaraokeSceneAppearanceControls from './karaoke/KaraokeSceneAppearanceControls';
 import useMediaQuery from './utils/useMediaQuery';
 import {
-  setSoundPaneFolded,
+  slideSoundPane,
   subscribeSoundPaneRequests,
   useSoundPaneFolded,
   useSoundPaneSlide,
@@ -42,6 +42,8 @@ import SceneDownloadsPausedNotice from './plus/SceneDownloadsPausedNotice';
 import RackFollowsEngine from './dsp/RackFollowsEngine';
 // The Store's rack skin worn from the first frame, for an account that has it.
 import './store/wornLooks';
+// And the drawings its sliders, its wave and its left column come with.
+import './store/wornDrawings';
 // The theme FluidEQ opens wearing, put on once (`defaultTheme.ts`).
 import './store/defaultTheme';
 import SoundChatResponder from './soundChat/SoundChatResponder';
@@ -66,12 +68,15 @@ import './styles/ThemeSurfaceInk.scss';
 // After App.scss: these are the accents in their rainbow form, and they have to
 // win against the cyan ones they replace without reaching for `!important`.
 import './styles/Rainbow.scss';
+// Last of all: the finish of the window with no theme on, over the rest.
+import './styles/PlainFinish.scss';
 import SmartEqEngine from './SmartEqEngine';
 import SmartHeadroomEngine from './SmartHeadroomEngine';
 import showGalleryGraph from './plus/showGalleryGraph';
 import { subscribeGraphShowRequests } from './plus/graphShowRequest';
 import usePlusTabOpensApp from './player/usePlusTabOpensApp';
 import useStudioAgent from './studio/useStudioAgent';
+import { ChatPanesReport } from './studio/chat/chatPanes';
 import { watchStudioChat } from './studio/chat/studioChatStore';
 import { watchStudioMakers } from './studio/chat/studioMakersStore';
 import DynamicLightingLoop from './lighting/DynamicLightingLoop';
@@ -94,8 +99,10 @@ import { shortWindowPaneKey, belowGraphPaneKey } from './utils/paneSizes';
 import useWorkspaceAxis from './utils/workspaceAxis';
 import FrequencyResponseChart from './graph/FrequencyResponseChart';
 import GraphCard from './graph/GraphCard';
+import { showOnGraphCard } from './graph/graphCardTab';
 import eqReachesSound from './utils/eqReachesSound';
 import useWindowFloor from './utils/windowFloor';
+import useWindowSizing from './shell/windowSizing';
 import { type TEngineState } from './components/ActionsMenu';
 import type { IHelpHandlers } from './help/helpMenuActions';
 import MiniPlayer from './player/MiniPlayer';
@@ -109,6 +116,7 @@ import {
 } from './utils/backdropVeil';
 import { applySceneDaylightScope } from './utils/sceneDaylightSetting';
 import { useScenePanelsOnRoot } from './utils/scenePanels';
+import useReportWornLooks from './store/wornLooksReport';
 import { applyKnobDesignScope } from './utils/knobDesign';
 import { applySliderHandleScope } from './utils/sliderHandle';
 import { applySliderSizeScope } from './utils/sliderSize';
@@ -149,6 +157,7 @@ import useShellDialogs from './shell/useShellDialogs';
 import useShellPageRequests from './shell/useShellPageRequests';
 import AppTitlebar from './shell/AppTitlebar';
 import SoundPanel from './shell/SoundPanel';
+import WindowDrawing from './shell/WindowDrawing';
 import WorkspacePages, { EqGroupPills } from './shell/WorkspacePages';
 import WorkspacePlayers from './shell/WorkspacePlayers';
 import ShellDialogs from './shell/ShellDialogs';
@@ -254,6 +263,8 @@ const AppContent = () => {
   useBackdropVeilOnRoot();
   // How much of a Plus scene comes through the EQ page's panels.
   useScenePanelsOnRoot();
+  // What the window wears, for the signed-in member's record on the server.
+  useReportWornLooks();
   /**
    * What sleeps while the window is the amp.
    *
@@ -290,18 +301,22 @@ const AppContent = () => {
 
   const karaokeBackground = useKaraokeBackgroundChoice();
 
-  // The announcement of new scenes plays its first one on the EQ page's
-  // graph (`SceneAnnouncementDialog`), as the gallery's own button does.
-  useEffect(
+  // Where something just put on the graph is seen: the graph's card, where it
+  // is open under this page (Ivan, 2026-12-25: "if graph is open it shows,
+  // otherwise it jumps to main"), and the EQ page's graph where it is not.
+  const showGraph = useCallback(
     () =>
-      subscribeGraphShowRequests(() =>
-        showGalleryGraph(() => {
+      showGalleryGraph(() => {
+        if (!showOnGraphCard('graph')) {
           showGraphOn('eq');
           selectTopWorkspaceTab('eq');
-        }),
-      ),
+        }
+      }),
     [showGraphOn, selectTopWorkspaceTab],
   );
+  // The announcement of new scenes plays its first one there
+  // (`SceneAnnouncementDialog`), as the gallery's own button does.
+  useEffect(() => subscribeGraphShowRequests(showGraph), [showGraph]);
 
   usePlusTabOpensApp(isAmp, openPageFromPlayer);
 
@@ -475,7 +490,7 @@ const AppContent = () => {
     if (isSoundPaneOverPage) {
       setRightPaneOpen(true);
     } else {
-      setSoundPaneFolded(false);
+      slideSoundPane(false);
     }
   });
   useEffect(() => subscribeSoundPaneRequests(() => showSoundPane()), []);
@@ -555,6 +570,8 @@ const AppContent = () => {
   // What the window shows before the page has painted and inside the strip a
   // resize opens — the app's own floor rather than a pane of bare glass.
   useWindowFloor();
+  // And while a hand sizes the window, the page scaled to it at every step.
+  useWindowSizing();
 
   // No engine chosen yet. Its own name because it is answered by a dialog
   // rather than by the red banner every other blocking failure raises.
@@ -581,6 +598,9 @@ const AppContent = () => {
 
   return (
     <AudioEngineContext.Provider value={engineStatus?.engine ?? null}>
+      {/* What a worn theme draws behind the whole window; nothing without one,
+          and nothing behind the compact player, which draws its own. */}
+      {!isAmp && <WindowDrawing />}
       <AppTitlebar
         tabs={{
           activeTab: activeWorkspaceTab,
@@ -623,6 +643,7 @@ const AppContent = () => {
         }}
         help={helpHandlers}
         isForumOpen={activeWorkspaceTab === 'forum'}
+        showsGraph={showsGraph}
         isWindowFilled={fullScreen.isWindowFilled}
         isAppFullScreen={isAppFullScreen}
         onLeaveFullScreen={fullScreen.leaveFullScreen}
@@ -709,7 +730,7 @@ const AppContent = () => {
             const target = event.target as Element;
             if (
               target.closest(
-                'button, input, select, textarea, a, [role="dialog"], [role="menu"], .graph-edit-point',
+                'button, input, select, textarea, a, [role="dialog"], [role="menu"], .graph-edit-point, .graph-width',
               )
             ) {
               return;
@@ -763,12 +784,7 @@ const AppContent = () => {
               onEqPillApproach={preloadEqPillOnApproach}
               onOpenEngineDialog={engine.handleOpenEngineDialog}
               onSignIn={() => dialogs.setAccountDialogPage('home')}
-              onShowGalleryGraph={() =>
-                showGalleryGraph(() => {
-                  showGraphOn('eq');
-                  selectTopWorkspaceTab('eq');
-                })
-              }
+              onShowGalleryGraph={showGraph}
             />
             <WorkspacePlayers
               activeTab={activeWorkspaceTab}
@@ -863,7 +879,6 @@ const AppContent = () => {
                       mounts.showsKaraokeGraphBackdrop ||
                       mounts.showsLibraryGraphBackdrop
                     }
-                    isAppFullScreen={isAnyFullScreen}
                     backdropControls={
                       activeWorkspaceTab === 'karaoke' &&
                       karaokeBackground === 'graph' ? (
@@ -905,7 +920,7 @@ const AppContent = () => {
           onToggle={() =>
             isSoundPaneOverPage
               ? setRightPaneOpen((open) => !open)
-              : setSoundPaneFolded(!isSoundPaneFolded)
+              : slideSoundPane(!isSoundPaneFolded)
           }
           behindAmp={behindAmp}
           engine={engineStatus?.engine ?? null}
@@ -993,6 +1008,9 @@ export default function App() {
             {/* A pack's payment confirmed: its coins over whatever is on
                 screen, once, and gone. Renders nothing the rest of the time. */}
             <CoinCelebration />
+            {/* Which chats' panes are up, for main to keep their Claude Code
+                only while one is or works (`chatPanes.ts`). Renders nothing. */}
+            <ChatPanesReport />
             {/* No router: the window has one page and moves between its
                 places with state (`activeWorkspaceTab`). A MemoryRouter with
                 a single route stood here, and its package shipped in the

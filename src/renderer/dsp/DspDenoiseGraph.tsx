@@ -5,7 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { useEffect, useRef } from 'react';
-import { readInk, readTextInk } from '../utils/theme';
+import { readAccent, readInk, readTextInk } from '../utils/theme';
 import {
   IDenoiseClickSettings,
   IDenoiseHissSettings,
@@ -23,7 +23,10 @@ import {
   readDspSampleRate,
 } from './store';
 import { IGraphLoopFrame, startGraphLoop } from './graphLoop';
-import { amberInk, appliedInk, outputInk } from './dspInks';
+import { publishStagePlot } from './lens/stagePlot';
+import { scaleEndInk, scalePaint } from './scaleInk';
+import { figuresWithRoom } from './dspEqGraphScale';
+import { asideInk, appliedInk, outputInk } from './dspInks';
 
 /**
  * The spectrum leaving the stage, with everything acting on it drawn on top.
@@ -136,6 +139,9 @@ const GRID_HZ: [number, string][] = [
 
 const GRID_DB = [-30, -60, -90, -120];
 
+/** The same in the order a low drawing keeps their figures. */
+const GRID_DB_KEPT = [-30, -120, -60, -90];
+
 const HUM_INK = '84, 200, 255';
 /** Green, because this lane reports activity rather than a level. */
 const CLICK_INK = '150, 222, 143';
@@ -246,6 +252,15 @@ const DspDenoiseGraph = ({
       } = stateRef.current;
       const meter = readDspDenoiseMeter();
       const nyquist = readDspSampleRate() / 2;
+      publishStagePlot(canvas, {
+        left: PAD_L,
+        right: PAD_L + plotW,
+        top: PAD_T,
+        floor: floorY,
+        x: toX,
+        y: toY,
+      });
+      const isPlain = scaleEndInk() !== undefined;
 
       /* -------------------------------------------------- the click lane */
       const clicks = clicksRef.current;
@@ -345,13 +360,16 @@ const DspDenoiseGraph = ({
       // that deep gives no sense of whether a floor at the bottom is quiet or
       // merely clipped.
       context.textAlign = 'right';
+      const levels = figuresWithRoom(GRID_DB_KEPT, toY);
       GRID_DB.forEach((db) => {
         const y = Math.round(toY(db)) + 0.5;
         context.beginPath();
         context.moveTo(PAD_L, y);
         context.lineTo(PAD_L + plotW, y);
         context.stroke();
-        context.fillText(`${db}`, PAD_L + plotW - 2, y - 2);
+        if (levels.has(db)) {
+          context.fillText(`${db}`, PAD_L + plotW - 2, y - 2);
+        }
       });
       context.textAlign = 'center';
 
@@ -380,9 +398,17 @@ const DspDenoiseGraph = ({
         context.lineTo(PAD_L + plotW, floorY);
         context.closePath();
         const output = outputInk();
-        context.fillStyle = `rgba(${output}, 0.08)`;
+        const along = (alpha: number) =>
+          scalePaint(
+            context,
+            PAD_L,
+            PAD_L + plotW,
+            readAccent(alpha, `rgba(0,229,207,${alpha})`),
+            alpha,
+          );
+        context.fillStyle = isPlain ? along(0.24) : `rgba(${output}, 0.08)`;
         context.fill();
-        context.strokeStyle = `rgba(${output}, 0.22)`;
+        context.strokeStyle = isPlain ? along(0.8) : `rgba(${output}, 0.22)`;
         context.stroke();
       }
 
@@ -428,8 +454,8 @@ const DspDenoiseGraph = ({
             context.lineTo(PAD_L + x, y);
           }
         }
-        // Warm, matching the amber this app already uses for "pay attention".
-        const floorInk = amberInk();
+        // Beside the hiss taken off, which has the first colour (`asideInk`).
+        const floorInk = asideInk();
         context.strokeStyle = `rgba(${floorInk}, 0.85)`;
         context.lineWidth = 1.5;
         context.stroke();
@@ -561,7 +587,9 @@ const DspDenoiseGraph = ({
       }
     };
 
-    const loop = startGraphLoop(paint);
+    const loop = startGraphLoop(paint, {
+      canvas: () => canvasRef.current,
+    });
     redraw.current = loop.schedule;
     return () => {
       redraw.current = undefined;

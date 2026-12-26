@@ -270,11 +270,14 @@ void RoomRate::swap_state(RoomRate& other) noexcept {
 }
 
 void room_prepare_rate(FeqRoom* room, uint32_t channels, double* sample_rate,
-                       uint32_t* max_frames) {
+                       uint32_t* max_frames, bool recorded) {
+  room->rate = RoomRate{};
   room->stream_rate = *sample_rate;
   room->stream_max_frames = *max_frames;
   int doubling = 0;
-  const double head_rate = feq_room_head_rate(*sample_rate, &doubling);
+  const double head_rate = recorded
+                               ? feq_room_recording_rate(*sample_rate)
+                               : feq_room_head_rate(*sample_rate, &doubling);
   if (head_rate <= 0.0 || doubling != 0 || head_rate == *sample_rate) {
     return;
   }

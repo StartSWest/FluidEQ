@@ -7,11 +7,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
 /**
  * When the titlebar's creature leaves, and when she comes back.
  *
- * She leaves the moment keeping her would cost the wave width — which is
- * both ends down to their content, since the grid gives the wave its whole
- * width before either end gets a pixel beyond its own — and comes back only
- * when the room both ends have spare covers what she would take back, with a
- * pixel over, so a window on the boundary does not flip between the two.
+ * The wave lends her its width down to a floor: the name's while the name is
+ * in the bar, her own once it is out. She comes back when what both ends have
+ * spare and what the wave can lend cover what she would take, with a pixel
+ * over, so a window on the boundary does not flip between the two.
  * The slogan under the name left with her until it left the bar (2026-10-25).
  * The layout itself is measured in the running window; this is the rule.
  */
@@ -19,6 +18,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import { act, renderHook } from '@testing-library/react';
 import {
   NAME_METER_FLOOR_PX,
+  PET_METER_FLOOR_PX,
   isNameShedFromTitlebar,
   isShedFromTitlebar,
   isTitlebarCrowded,
@@ -71,73 +71,75 @@ describe('the name beside the logo giving way to the meter', () => {
   });
 });
 
-describe('the titlebar giving ground before the wave does', () => {
-  it('keeps her while either end has room beside its content', () => {
+describe('the creature on the width the wave lends her', () => {
+  const PET = 50;
+  const room = {
+    leftSpare: 0,
+    rightSpare: 0,
+    meter: 420,
+    isNamed: false,
+    overrun: 0,
+    comeback: PET,
+  };
+
+  // The wave with no creature in the bar, measured at 1920 and 1600 in the
+  // harness, Plus among the places. She was missing from every one at 1920.
+  it.each([
+    ['English at 1920', { meter: 294, isNamed: false }],
+    ['German at 1920', { meter: 195, isNamed: false }],
+    ['any language at 1600', { meter: 406, isNamed: true }],
+  ])('comes back in %s, and stays', (_where, measured) => {
+    expect(isTitlebarCrowded(true, { ...room, ...measured })).toBe(false);
     expect(
-      isTitlebarCrowded(false, { leftSpare: 17, rightSpare: 0, comeback: 0 }),
-    ).toBe(false);
-    expect(
-      isTitlebarCrowded(false, { leftSpare: 0, rightSpare: 3, comeback: 0 }),
+      isTitlebarCrowded(false, {
+        ...room,
+        ...measured,
+        meter: measured.meter - PET,
+      }),
     ).toBe(false);
   });
 
-  it('lets her go when both ends are down to their content', () => {
-    // Measured at 1561px in English: both ends at their content, the wave
-    // 22px short of its 420.
+  it('fits in what the ends have spare where the wave has left the bar', () => {
+    // Spanish at 1920: no wave, and 102px over.
+    const spanish = { ...room, meter: 0, leftSpare: 51, rightSpare: 51 };
+    expect(isTitlebarCrowded(true, spanish)).toBe(false);
+    // Control: the same bar with nothing over has no place for her.
     expect(
-      isTitlebarCrowded(false, { leftSpare: 0.05, rightSpare: 0, comeback: 0 }),
+      isTitlebarCrowded(true, { ...spanish, leftSpare: 0, rightSpare: 0 }),
     ).toBe(true);
   });
 
-  it('brings her back only once the room covers what she takes back', () => {
-    // The creature and her gap (40 and 10).
-    const comeback = 50;
+  it('leaves before the name does, at the name’s own floor', () => {
+    const named = { ...room, isNamed: true, meter: NAME_METER_FLOOR_PX };
+    expect(isTitlebarCrowded(false, named)).toBe(false);
     expect(
-      isTitlebarCrowded(true, { leftSpare: 20, rightSpare: 29, comeback }),
+      isTitlebarCrowded(false, { ...named, meter: NAME_METER_FLOOR_PX - 1 }),
     ).toBe(true);
+    // Control: the same wave with the name out keeps her.
     expect(
-      isTitlebarCrowded(true, { leftSpare: 25, rightSpare: 25, comeback }),
-    ).toBe(true);
-    expect(
-      isTitlebarCrowded(true, { leftSpare: 26, rightSpare: 25, comeback }),
+      isTitlebarCrowded(false, {
+        ...room,
+        meter: NAME_METER_FLOOR_PX - 1,
+      }),
     ).toBe(false);
+  });
+
+  it('leaves the moment the bar runs past its edge', () => {
+    expect(isTitlebarCrowded(false, { ...room, overrun: 0.5 })).toBe(false);
+    expect(isTitlebarCrowded(false, { ...room, overrun: 0.6 })).toBe(true);
   });
 
   it('does not flip on the width where she has just come back', () => {
-    // Back with the least room that brings her: what is left beside the
-    // content afterwards is the pixel over, split between the ends however
-    // the grid splits it, and that is not "no room".
-    const comeback = 50;
-    const spare = comeback + 1;
-    expect(
-      isTitlebarCrowded(true, { leftSpare: spare, rightSpare: 0, comeback }),
-    ).toBe(false);
-    [0, 0.5, 1].forEach((leftShare) => {
-      const left = leftShare * (spare - comeback);
+    [true, false].forEach((isNamed) => {
+      const floor = isNamed ? NAME_METER_FLOOR_PX : PET_METER_FLOOR_PX;
+      const least = { ...room, isNamed, meter: floor + PET + 1 };
+      expect(isTitlebarCrowded(true, least)).toBe(false);
       expect(
-        isTitlebarCrowded(false, {
-          leftSpare: left,
-          rightSpare: spare - comeback - left,
-          comeback: 0,
-        }),
+        isTitlebarCrowded(false, { ...least, meter: least.meter - PET }),
       ).toBe(false);
-    });
-  });
-
-  it('stays crowded after leaving, whatever the leaving freed', () => {
-    // She left because the wave was short by some amount; the room that
-    // leaving frees is what she would take back less that amount, which is
-    // never enough to bring her straight back.
-    const comeback = 50;
-    [0, 1, 22, 47, 200].forEach((short) => {
-      const freed = Math.max(0, comeback - short);
-      expect(
-        isTitlebarCrowded(true, {
-          leftSpare: freed / 2,
-          rightSpare: freed / 2,
-          comeback,
-        }),
-      ).toBe(true);
+      expect(isTitlebarCrowded(true, { ...least, meter: floor + PET })).toBe(
+        true,
+      );
     });
   });
 });
@@ -244,7 +246,7 @@ describe('the titlebar shedding its own parts', () => {
 /**
  * The whole order on a bar laid out the way its grid lays it out: two ends at
  * `minmax(max-content, 1fr)` either side of the wave's `auto` track, the wave
- * growing to its 420px before either end gets spare and shrinking to a 200px
+ * growing to its 420px before either end gets spare and shrinking to a 120px
  * floor before anything runs past the edge. The widths are English's, as
  * measured in the window; jsdom lays nothing out, so every box is answered
  * from them.
@@ -256,9 +258,8 @@ describe('the titlebar giving up its parts in order, and taking them back', () =
   const MENU = 32;
   const HELP = 32;
   const SWITCH = 32;
-  const METER = 160;
   const WAVE = 420;
-  const WAVE_FLOOR = 200;
+  const WAVE_FLOOR = 120;
 
   let width = 0;
   let resize: (() => void) | undefined;
@@ -307,12 +308,15 @@ describe('the titlebar giving up its parts in order, and taking them back', () =
     const toolsWidth = () => (has('data-shed-tools') ? 0 : HELP + SWITCH);
     const rightContent = () =>
       TABS + MENU + toolsWidth() + (crowded() ? 0 : PET);
-    const meterWidth = () => (has('data-shed-meter') ? 0 : METER);
     const grid = () => {
-      const ends = leftContent() + meterWidth() + rightContent();
-      const spare = Math.max(0, width - ends - WAVE);
-      const overrun = Math.max(0, ends + WAVE_FLOOR - width);
-      return { spare, overrun };
+      const room = width - leftContent() - rightContent();
+      const isOut = has('data-shed-meter');
+      const wave = isOut ? 0 : Math.min(WAVE, Math.max(WAVE_FLOOR, room));
+      return {
+        wave,
+        spare: Math.max(0, room - wave),
+        overrun: Math.max(0, wave - room),
+      };
     };
 
     stub(bar, () => ({ width }));
@@ -321,7 +325,7 @@ describe('the titlebar giving up its parts in order, and taking them back', () =
       width: rightContent() + grid().spare / 2,
       right: width + grid().overrun,
     }));
-    stub(meter, () => ({ width: METER }));
+    stub(meter, () => ({ width: grid().wave }));
     stub(identity, () => ({ width: NAME }));
     stub(tabs, () => ({ width: TABS }));
     stub(instrument, () => ({ width: MENU + toolsWidth() }));
@@ -359,7 +363,7 @@ describe('the titlebar giving up its parts in order, and taking them back', () =
     resize = undefined;
   });
 
-  it('gives up the creature, then the meter, then Help and the switch, and takes them back last out first', () => {
+  it('gives up the creature, the meter, then Help and the switch, and takes them back last out first', () => {
     width = 1400;
     const { bar, left, right, parts } = mount();
     const stop = watchTitlebarRoom(bar, left, right);
@@ -367,39 +371,47 @@ describe('the titlebar giving up its parts in order, and taking them back', () =
     const all = { crowded: false, meter: true, tools: true };
     expect(parts()).toEqual(all);
 
-    // Both ends down to their content: she says least and goes first.
-    resizeTo(1136.2);
+    // The wave lends her its width, down to its floor.
+    resizeTo(676);
+    expect(parts()).toEqual(all);
     const crowded = { crowded: true, meter: true, tools: true };
+    resizeTo(670);
     expect(parts()).toEqual(crowded);
-    // The wave narrowing to its floor takes nothing more.
-    resizeTo(900);
-    expect(parts()).toEqual(crowded);
-    // Past the edge by 6px: the meter.
-    resizeTo(870);
-    const noMeter = { crowded: true, meter: false, tools: true };
+    // Past the edge by 6px: the wave, and in its room she stands again.
+    resizeTo(630);
+    const noMeter = { crowded: false, meter: false, tools: true };
     expect(parts()).toEqual(noMeter);
+    // Past it again: she goes, before Help and the switch.
+    resizeTo(550);
+    const neither = { crowded: true, meter: false, tools: true };
+    expect(parts()).toEqual(neither);
     expect(shed.result.current).toBe(false);
-    // Past it again: Help and the switch, which the actions menu takes in.
-    resizeTo(700);
+    // And again: Help and the switch, which the actions menu takes in.
+    resizeTo(510);
     const noTools = { crowded: true, meter: false, tools: false };
     expect(parts()).toEqual(noTools);
     expect(shed.result.current).toBe(true);
 
     // Back the other way: the 64px they take back, with a pixel over.
-    resizeTo(936);
+    resizeTo(516);
     expect(parts()).toEqual(noTools);
-    resizeTo(937);
-    expect(parts()).toEqual(noMeter);
+    resizeTo(517);
+    expect(parts()).toEqual(neither);
     expect(shed.result.current).toBe(false);
-    // Then the meter's 160, and the creature only after it: her 40, with a
-    // pixel over.
-    resizeTo(1096);
+    // Then her 40, with a pixel over.
+    resizeTo(556);
+    expect(parts()).toEqual(neither);
+    resizeTo(557);
     expect(parts()).toEqual(noMeter);
-    resizeTo(1097);
+    // The wave outranks her: it is back at the width it left at, and she
+    // gives it her place until it can lend her room.
+    resizeTo(636);
+    expect(parts()).toEqual(noMeter);
+    resizeTo(637);
     expect(parts()).toEqual(crowded);
-    resizeTo(1136);
+    resizeTo(676);
     expect(parts()).toEqual(crowded);
-    resizeTo(1137);
+    resizeTo(677);
     expect(parts()).toEqual(all);
 
     stop();
@@ -407,7 +419,7 @@ describe('the titlebar giving up its parts in order, and taking them back', () =
   });
 
   it('opens at its narrowest already down to the tabs and the window buttons, and comes back whole in one measure', () => {
-    width = 600;
+    width = 500;
     const { bar, left, right, parts } = mount();
     const stop = watchTitlebarRoom(bar, left, right);
     expect(parts()).toEqual({ crowded: true, meter: false, tools: false });
@@ -416,7 +428,7 @@ describe('the titlebar giving up its parts in order, and taking them back', () =
     expect(parts()).toEqual({ crowded: false, meter: true, tools: true });
 
     // Stopped, the bar is left as it was found, and the menu gives Help back.
-    resizeTo(600);
+    resizeTo(500);
     stop();
     expect(bar.hasAttribute('data-shed-tools')).toBe(false);
     expect(renderHook(() => useTitlebarToolsShed()).result.current).toBe(false);
@@ -452,6 +464,11 @@ describe('the window buttons standing in the corner', () => {
         ({ width, right: width, left: 0 }) as DOMRect;
     };
     stub(bar, 2000);
+    // A wave under her floor, which has nothing to lend.
+    const meter = document.createElement('div');
+    meter.className = 'titlebar-nav';
+    bar.append(meter);
+    stub(meter, PET_METER_FLOOR_PX - 1);
     // The left end down to its content, so only the right one can have room.
     stub(left, 0);
     stub(right, endWidth);

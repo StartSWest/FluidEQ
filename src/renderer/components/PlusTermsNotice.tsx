@@ -27,11 +27,14 @@ import '../styles/PlusTermsNotice.scss';
 const CHANGES_ID = 'plus-terms-notice-changes';
 
 /**
- * Tells a Plus member that the terms changed since the version they agreed
- * to: what changed, one sentence per version, and the way to the terms.
+ * Tells a signed-in account that the terms changed since the version it
+ * agreed to: what changed, one sentence per version, and the way to the
+ * terms. One that has agreed to none is told the newest under the terms' own
+ * name, and after its free credits (`accountTerms`): nothing has changed for
+ * an account made a minute ago.
  *
  * Mounted at the app root beside the other corner notices, because the terms
- * promise that the app tells people, not that the Plus tab does: a member who
+ * promise that the app tells people, not that the Store does: somebody who
  * only ever uses their looks from the graph would otherwise never be told.
  * Beside the work, never in front of it — nothing here needs answering before
  * anything else can happen, so it takes no focus and blocks nothing.
@@ -63,7 +66,10 @@ const PlusTermsNotice = () => {
   const wants = notice !== null && notice.version === PLUS_TERMS_VERSION;
   // Steps aside for every prompt that reaches this corner, anything modal,
   // the song EQ toast and full screen (`noticeTurn.ts`).
-  const isShown = useNoticeTurn('plusTerms', wants);
+  const isShown = useNoticeTurn(
+    notice?.first ? 'accountTerms' : 'plusTerms',
+    wants,
+  );
   if (!notice || !isShown) {
     return null;
   }
@@ -106,7 +112,7 @@ const PlusTermsNotice = () => {
       <CompactFrame
         className="plus-terms-notice"
         icon={<MenuIcon name="shield" />}
-        title={t('termsNotice.title')}
+        title={t(notice.first ? 'terms.title' : 'termsNotice.title')}
         titleId="plus-terms-notice-title"
         role="dialog"
         aria-modal="false"

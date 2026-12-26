@@ -45,7 +45,12 @@ import { createSpectrumFullOfFrame } from '../sceneSpectrumFullFrame';
 import { createScenePaletteSlots } from '../scenePalettes';
 import { HOME_CAMERA, NO_POINTER, NO_TAP } from '../sceneFrameRest';
 import { createSlowSpectrum, frameSignals, frameStepMs } from '../sceneSignals';
-import { FULL_VIEW, panelSize } from '../sceneView';
+import {
+  FULL_VIEW,
+  panelSize,
+  placesByPixel,
+  sizeAheadFor,
+} from '../sceneView';
 import { createFormula, type IWorldFormula } from './worldFormula';
 
 /**
@@ -124,6 +129,9 @@ export const createWorldInputs = (
   artwork: Texture | null,
 ): IWorldInputs => {
   const { world } = pack;
+  /** The sky's GLSL and every material's, for what one of them reads. */
+  const everySource = `${pack.source}${JSON.stringify(world ?? {})}`;
+  const byPixel = placesByPixel(everySource);
   const paramIds = pack.params.map((param) => param.id);
   const varNames = (world?.vars ?? []).map((known) => known.name);
   const names = worldScopeNames(paramIds, varNames);
@@ -332,7 +340,11 @@ export const createWorldInputs = (
       // in the graph and the sky is worked out at the graph's aspect.
       const panelView = frame.view ?? FULL_VIEW;
       const panel = panelSize(width, height, panelView);
-      (uniforms.uResolution.value as Vector2).set(panel.width, panel.height);
+      const ahead = sizeAheadFor(byPixel, frame.sizeAhead);
+      (uniforms.uResolution.value as Vector2).set(
+        panel.width * ahead,
+        panel.height * ahead,
+      );
       uniforms.uWorldPointScale.value = panel.height * 0.5;
       (uniforms.fqw_view.value as Vector4).set(...panelView);
       uniforms.uLevel.value = frame.level;

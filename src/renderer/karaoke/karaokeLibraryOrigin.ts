@@ -19,6 +19,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * the karaoke or its draft.
  */
 
+import { storedKaraokeSongId } from './karaokeSongMoves';
+
 export interface IKaraokeLibraryOrigin {
   /** The song's id in the Library, the only name main takes for it. */
   trackId: string;
@@ -80,8 +82,22 @@ const read = (): TOrigins => {
 /** The Library song this karaoke came from, if it came from one. */
 export const libraryOriginOf = (
   songId: string,
-): IKaraokeLibraryOrigin | undefined =>
-  read().find(([id]) => id === songId)?.[1];
+): IKaraokeLibraryOrigin | undefined => {
+  const kept = read();
+  const id = storedKaraokeSongId(songId, (one) =>
+    kept.some(([keptId]) => keptId === one),
+  );
+  return kept.find(([keptId]) => keptId === id)?.[1];
+};
+
+const write = (origins: TOrigins): void => {
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(origins));
+  } catch {
+    // Without storage the link lasts as long as the window does: the
+    // workspace holds the one it was just given.
+  }
+};
 
 /** Remembers the link, newest last, the oldest let go past `KEPT`. */
 export const rememberLibraryOrigin = (
@@ -90,11 +106,29 @@ export const rememberLibraryOrigin = (
 ): void => {
   const kept = read().filter(([id]) => id !== songId);
   kept.push([songId, origin]);
-  const next = kept.slice(-KEPT);
-  try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-  } catch {
-    // Without storage the link lasts as long as the window does: the
-    // workspace holds the one it was just given.
+  write(kept.slice(-KEPT));
+};
+
+/** Library songs known by new ids: their files were renamed. */
+export const renameLibraryOrigins = (
+  renames: readonly { from: string; to: string }[],
+): void => {
+  const renamed = new Map(renames.map(({ from, to }) => [from, to]));
+  const kept = read();
+  if (kept.some(([, origin]) => renamed.has(origin.trackId))) {
+    write(
+      kept.map(([id, origin]) => [
+        id,
+        { ...origin, trackId: renamed.get(origin.trackId) ?? origin.trackId },
+      ]),
+    );
+  }
+};
+
+/** A song's file was written by the tag editor: the link follows it. */
+export const moveLibraryOrigin = (from: string, to: string): void => {
+  const origin = libraryOriginOf(from);
+  if (origin) {
+    rememberLibraryOrigin(to, origin);
   }
 };

@@ -16,13 +16,21 @@ class ProcessingLatency {
   void publish(const FeqChain* chain) noexcept {
     FeqChainLatencyParts parts{};
     feq_chain_latency_parts(chain, &parts);
+    // The mask's word has Dialogue's delay in its upper half, the frame being
+    // full: sixteen stages are named in the lower, and 90 ms at 384 kHz is
+    // 34,560 frames. Left out, the parts did not add up to the whole, and the
+    // app took the reading for a torn one and had no delay at all.
+    const uint32_t dialogue =
+        parts.dialogue < 0xffffu ? parts.dialogue : 0xffffu;
+    static_assert(FEQ_CHAIN_STAGE_BITS <= 16u);
     // The word before the mask carried the final guard's look-ahead until the
     // guard was removed on 2026-09-22; it carries the De-esser's look-ahead
     // now, which the host and the app always ship together to read.
     const uint32_t words[] = {
         feq_chain_latency_frames(chain), parts.eq, parts.restoration,
         parts.leveler, parts.room, parts.bass_punch, parts.maximizer,
-        parts.headroom, parts.deesser, feq_chain_processed_stages(chain)};
+        parts.headroom, parts.deesser,
+        feq_chain_processed_stages(chain) | (dialogue << 16)};
     sequence_.fetch_add(1);
     for (size_t i = 0; i < values_.size(); ++i) values_[i].store(words[i]);
     sequence_.fetch_add(1);

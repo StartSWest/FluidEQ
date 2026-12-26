@@ -6,6 +6,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import { useSyncExternalStore } from 'react';
 import { PLUS_TERMS_VERSION } from 'common/plusTerms';
+import type { ISaleFrom } from 'common/storeSteps';
 import type {
   ISubscriptionState,
   TLibraryPlanId,
@@ -89,7 +90,7 @@ export const usePlusSubscription = (): ISubscriptionState | undefined =>
 /**
  * A checkout this account paid is still being confirmed: every Get Plus
  * says so in its place (`PlusConfirming`), and main refuses another. It is
- * main's word (`ISubscriptionState.confirming`, never sent beside Plus), so
+ * main's word (`ISubscriptionState.confirming`, never sent beside a Plus that is paid), so
  * every place in the window says the same thing and ends the wait in the
  * same frame Plus switches on.
  */
@@ -143,13 +144,15 @@ export const plusSheetOpen = (): boolean => sheets > 0;
 /**
  * Stripe's checkout for a plan, under the terms revision this window shows
  * beside Continue: main refuses any other (`terms-changed`), so the agreement
- * recorded is the one that was on screen.
+ * recorded is the one that was on screen. `from`: where it was pressed
+ * (`saleFrom.tsx`).
  */
 export const getPlus = (
   plan: TLibraryPlanId,
   locale: string,
+  from?: ISaleFrom,
 ): Promise<TSubscribeResult> =>
-  bridge()?.getPlus?.(plan, locale, PLUS_TERMS_VERSION) ??
+  bridge()?.getPlus?.(plan, locale, PLUS_TERMS_VERSION, from) ??
   Promise.resolve('failed');
 
 /** Stripe's portal: cancel, the card, monthly or yearly. */

@@ -170,11 +170,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
   border-radius: $radius-l;
   transform: scaleY(-1);
   pointer-events: none;
-  mask-image: linear-gradient(
-    to top,
-    rgb(0 0 0 / 28%) 0,
-    transparent 38%
-  );
+  mask-image: linear-gradient(to top, rgb(0 0 0 / 28%) 0, transparent 38%);
 
   > * {
     position: absolute;
@@ -193,7 +189,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
   bottom: $spacing-s;
   max-width: calc(100% - #{$spacing-m});
   padding: 3px 10px;
-  overflow: hidden;
+  min-width: 0;
+  overflow: clip visible;
   border-radius: $radius-pill;
   background: color-mix(in srgb, $surface-base 82%, transparent);
   color: $text-primary;
@@ -392,7 +389,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 }
 
 .themes-flow__kind {
-  color: $active;
+  color: $active-ink;
   font-size: $text-micro;
   font-weight: $weight-bold;
   @include tracking(0.08em);

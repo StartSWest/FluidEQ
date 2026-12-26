@@ -33,10 +33,14 @@ export interface IDspHostPublisher {
  * while the window is away, as they were behind a minimised one, and main has
  * already written each of them to the log.
  */
-const STATE_CHANNELS: ReadonlySet<string> = new Set([
-  'dsp-host-analysis',
-  'dsp-host-state',
-]);
+const STATE_CHANNELS: ReadonlySet<string> = new Set(['dsp-host-analysis']);
+
+/**
+ * The state is rare, a word long, and what the player acts on: a host that is
+ * gone for good hands the song back to the window's own player, and held
+ * behind a window in the tray it was silence until somebody opened it.
+ */
+const NEVER_HELD: ReadonlySet<string> = new Set(['dsp-host-state']);
 
 /**
  * Minimised, or hidden into the tray.
@@ -127,7 +131,7 @@ export const createDspHostPublisher = (
     if (!window || window.isDestroyed()) {
       return;
     }
-    if (isOutOfSight(window)) {
+    if (isOutOfSight(window) && !NEVER_HELD.has(channel)) {
       if (STATE_CHANNELS.has(channel)) {
         held.set(channel, payload);
         awaitReturn(window);
@@ -137,7 +141,7 @@ export const createDspHostPublisher = (
     // Back by a way neither event reported: what was held goes first, and
     // never after something newer on its own channel.
     held.delete(channel);
-    if (awaiting) {
+    if (awaiting && !isOutOfSight(window)) {
       sendHeld(window);
     }
     window.webContents.send(channel, payload);

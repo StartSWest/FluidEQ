@@ -153,7 +153,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   }
 
   span {
-    overflow: hidden;
+    min-width: 0;
+    overflow: clip visible;
     font-size: $text-eyebrow;
     font-weight: $weight-bold;
     @include tracking(0.025em);

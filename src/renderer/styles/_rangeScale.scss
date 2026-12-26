@@ -7,12 +7,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 @use 'color' as *;
 @use 'theme' as *;
 
-// A SLIDER'S SCALE AND ITS MARK AT 0 dB, drawn in one place for the two
-// that show them: the EQ page's bands (`FrequencyBand.scss`, which says
-// where they stand) and the Controls picker's sample (`ControlsPicker.scss`),
-// so the sample cannot show a scale the page does not draw (Ivan,
-// 2026-12-11: "show the slider with the real bg, not just the line but all
-// things as the band").
+// A SLIDER'S SCALE AND ITS MARK AT 0 dB, as the EQ page's bands show them
+// (`FrequencyBand.scss`, which says where they stand).
 //
 // The scale is graduated the way a hardware graphic EQ prints its own: a
 // mark every 2.5 dB, longer every 5 and longest every 10 (the ends

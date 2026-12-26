@@ -29,6 +29,14 @@ import {
 import { type TSelection } from './useKaraokeMakerSelection';
 import { type IKaraokeMakerProject } from '../../common/karaoke/makerProject/model';
 
+/**
+ * How far a pressed pointer travels before the word or note under it follows.
+ * A click is rarely still, and one that nudged a word by a pixel was a word
+ * moved a few milliseconds that nobody meant to touch. Once it follows it
+ * follows exactly, back through these pixels too.
+ */
+const DRAG_STARTS_PX = 3;
+
 interface IMakerPointerMoveInput {
   gesture: IMakerCanvasGesture;
   canvasPoint: (event: ReactPointerEvent<HTMLCanvasElement>) => {
@@ -263,6 +271,16 @@ const makerPointerMove = ({
     }
     setIsPitchPanReady(false);
     setHoveredEditHandle(undefined);
+    if (!drag.hasMoved) {
+      const travelled = Math.hypot(
+        point.x - drag.pointerX,
+        point.y - drag.pointerY,
+      );
+      if (travelled < DRAG_STARTS_PX) {
+        return;
+      }
+      drag.hasMoved = true;
+    }
     const plot = plotAt(point);
     const timeDelta =
       ((point.x - drag.pointerX) / plot.width) * visibleViewDurationMs;

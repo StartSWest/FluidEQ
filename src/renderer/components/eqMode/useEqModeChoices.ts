@@ -25,6 +25,7 @@ import {
 } from '../../../common/eqMode';
 import { ErrorDescription } from '../../../common/errors';
 import {
+  engineDelaysSampledByPhase,
   engineSharesLinearDelay,
   linearPhaseAddedMs,
 } from '../../../common/linearPhaseDelay';
@@ -89,6 +90,15 @@ const useEqModeChoices = () => {
   };
   const listened = useListenedOutput(Boolean(phase.status?.active), 'editor');
   const phaseRate = listened.output?.latency?.rate ?? 48000;
+  // Sampled curves are one stage for every layer, and any group in linear phase
+  // puts the whole stage in it. The engine's own list says it is there for a
+  // curve main does not count as a layer: one in the output's own custom file.
+  const hasSampled =
+    engineDelaysSampledByPhase(engineVersion) &&
+    Boolean(
+      phase.status?.hasSampledCurves ||
+      listened.output?.latency?.parts?.some(({ stage }) => stage === 'curves'),
+    );
   // What Linear costs a group, under the word. On an engine that builds every
   // layer in linear phase into one FIR, a group joining the other's linear
   // bands costs nothing more: the delay is shared.
@@ -102,13 +112,14 @@ const useEqModeChoices = () => {
     const other: TEqModeScope = scope === 'eq' ? 'curves' : 'eq';
     const otherVariant =
       other === 'eq' ? phase.status?.eqVariant : phase.status?.variant;
+    const isOtherLinear = otherVariant === 'A';
     if (
       engineSharesLinearDelay(engineVersion) &&
-      otherVariant === 'A' &&
+      isOtherLinear &&
       scopes[other]
     ) {
       return t('eq.mode.linearDelayShared', {
-        ms: String(Math.round(linearPhaseAddedMs(phaseRate, true))),
+        ms: String(Math.round(linearPhaseAddedMs(phaseRate, true, hasSampled))),
       });
     }
     return t(
@@ -118,7 +129,12 @@ const useEqModeChoices = () => {
       {
         ms: String(
           Math.round(
-            linearPhaseAddedMs(phaseRate, scope === 'eq' || scopes[scope]),
+            linearPhaseAddedMs(
+              phaseRate,
+              scope === 'eq' || scopes[scope],
+              // Already in linear phase with the other group: nothing to add.
+              hasSampled && !isOtherLinear,
+            ),
           ),
         ),
       },

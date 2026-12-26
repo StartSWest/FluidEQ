@@ -7,6 +7,8 @@ it under the terms of the GNU General Public License version 3 or later.
 */
 
 import { useLayoutEffect } from 'react';
+import { isWindowStretched } from '../shell/windowSizing';
+import { onLayoutsLetGo } from './layoutHold';
 
 const PROPERTY = '--workspace-axis-shift';
 
@@ -33,6 +35,12 @@ const useWorkspaceAxis = (column: HTMLElement | null) => {
     }
     const root = document.documentElement;
     const publish = () => {
+      // Where things stand on a window that is only stretched to its size is
+      // not where they stand in it, and written on the document it had every
+      // element's style worked out again: 50 ms of each step of the drag.
+      if (isWindowStretched()) {
+        return;
+      }
       const box = column.getBoundingClientRect();
       const style = getComputedStyle(column);
       const left =
@@ -48,7 +56,9 @@ const useWorkspaceAxis = (column: HTMLElement | null) => {
     };
     const observer = new ResizeObserver(publish);
     observer.observe(column);
+    const forgetHold = onLayoutsLetGo(publish);
     return () => {
+      forgetHold();
       observer.disconnect();
       root.style.removeProperty(PROPERTY);
     };

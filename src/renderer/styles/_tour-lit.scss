@@ -456,7 +456,8 @@
   li {
     display: grid;
     align-content: start;
-    padding: calc(var(--tour-unit) * 0.9);
+    // Twelve of them, in German, stood 2px past the stage at 0.9 all round.
+    padding: calc(var(--tour-unit) * 0.8) calc(var(--tour-unit) * 0.9);
     color: $text-muted;
     border-radius: $radius-m;
     background: color-mix(in srgb, $secondary-default 7%, transparent);

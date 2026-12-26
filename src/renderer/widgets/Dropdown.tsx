@@ -428,7 +428,7 @@ const Dropdown = ({
       // is outside the trigger's subtree — querying dropdownRef here silently
       // misses the input. The ref is attached before effects run, so it is
       // already pointing at the freshly mounted field by now.
-      filterInputRef.current?.focus();
+      filterInputRef.current?.focus({ preventScroll: true });
     }
   }, [isFilterable, isOpen]);
 
@@ -571,9 +571,12 @@ const Dropdown = ({
         maxWidth: `${menuFrame.maxWidth}px`,
         maxHeight: `${menuFrame.maxHeight}px`,
       }
-    : // One render before the layout effect measures. Hidden rather than
-      // placed at a guess, so nothing is seen in the wrong position.
-      { visibility: 'hidden' };
+    : // One render before the layout effect measures. Clear rather than
+      // placed at a guess, so nothing is seen in the wrong position; and never
+      // `visibility: hidden`, which takes no focus: the chosen row and the
+      // search ask for it in this very render, and until 2026-12-25 neither
+      // got it in a real window, so the arrows and typing went nowhere.
+      { opacity: 0 };
 
   const menu = exit.present ? (
     <div

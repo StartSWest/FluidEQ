@@ -17,13 +17,13 @@ describe('one player at a time preference', () => {
   beforeEach(() => localStorage.clear());
   afterEach(() => localStorage.clear());
 
-  it('starts on with no saved preference', () => {
-    expect(readOnLaunch()).toBe(true);
+  it('starts off with no saved preference', () => {
+    expect(readOnLaunch()).toBe(false);
   });
 
-  it('keeps an explicit off until the settings are reset', () => {
-    localStorage.setItem('fluideq.singlePlayer', 'false');
-    expect(readOnLaunch()).toBe(false);
+  it('keeps being switched on until the settings are reset', () => {
+    localStorage.setItem('fluideq.singlePlayer', 'true');
+    expect(readOnLaunch()).toBe(true);
 
     const outputs = JSON.stringify(['headphones']);
     const volumes = JSON.stringify({ headphones: 0.4 });
@@ -31,7 +31,7 @@ describe('one player at a time preference', () => {
     localStorage.setItem('fluideq-mirror-volumes', volumes);
     forgetSettings(localStorage);
 
-    expect(readOnLaunch()).toBe(true);
+    expect(readOnLaunch()).toBe(false);
     expect(localStorage.getItem('fluideq-mirror-target-guids')).toBe(outputs);
     expect(localStorage.getItem('fluideq-mirror-volumes')).toBe(volumes);
   });

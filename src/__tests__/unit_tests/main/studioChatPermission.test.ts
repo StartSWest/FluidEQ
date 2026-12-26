@@ -25,9 +25,11 @@ import {
   claudeCodeCommand,
 } from '../../../main/studioChat/chatLaunch';
 import {
+  answerPermission,
   keptRules,
   permissionAnswerLine,
 } from '../../../main/studioChat/chatPermission';
+import type { IChatProcess } from '../../../main/studioChat/chatProcess';
 import { readStreamLine } from '../../../main/studioChat/chatStream';
 
 /** The line Claude Code writes when it asks (measured on 2.1.316). */
@@ -87,6 +89,57 @@ describe("Claude Code's question", () => {
         }),
       ),
     ).toEqual([]);
+  });
+});
+
+describe('a search in the member’s own scene', () => {
+  const folder = path.join(os.tmpdir(), 'fluideq-own-scene');
+  /** What was written back, and whether a card was put up. */
+  const search = async (name: string, input: Record<string, unknown>) => {
+    const written: string[] = [];
+    const tool = jest.fn(async () => 'no' as const);
+    await answerPermission(
+      { tool } as unknown as ReturnType<typeof createChatAsks>,
+      'mine',
+      {
+        write: (line: string) => written.push(line),
+      } as unknown as IChatProcess,
+      {
+        type: 'permission',
+        requestId: 'r-1',
+        name,
+        tool: name,
+        detail: '',
+        input,
+        suggestions: [],
+      },
+      new AbortController().signal,
+      undefined,
+      true,
+      folder,
+    );
+    return {
+      asked: tool.mock.calls.length > 0,
+      answer: JSON.parse(written[0]).response.response.behavior,
+    };
+  };
+
+  beforeAll(() => fs.mkdirSync(folder, { recursive: true }));
+  afterAll(() => fs.rmSync(folder, { recursive: true, force: true }));
+
+  it('needs no card inside its folder, and one anywhere else', async () => {
+    const free = { asked: false, answer: 'allow' };
+    const carded = { asked: true, answer: 'deny' };
+    expect(await search('Grep', { pattern: 'rain' })).toEqual(free);
+    expect(await search('Glob', { pattern: '**/*.frag' })).toEqual(free);
+    expect(await search('Grep', { pattern: 'key', path: '~/.ssh' })).toEqual(
+      carded,
+    );
+    expect(
+      await search('Glob', { pattern: '*', path: path.dirname(folder) }),
+    ).toEqual(carded);
+    // Nothing else is answered for them here.
+    expect(await search('Bash', { command: 'ls' })).toEqual(carded);
   });
 });
 

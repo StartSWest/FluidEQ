@@ -17,7 +17,7 @@ import {
   EqEditorDrawing,
   EqPageDrawing,
 } from './eqPageFigures';
-import { DynamicsDrawing, DeEsserDrawing } from './dspFigures';
+import { DynamicsDrawing, DeEsserDrawing, DialogueDrawing } from './dspFigures';
 import {
   CrossfadeDrawing,
   GameFilterDrawing,
@@ -87,6 +87,7 @@ const HELP_LIVE_FIGURES: Readonly<Record<THelpLiveId, ComponentType>> = {
   'dsp-crossfade': CrossfadeDrawing,
   'dsp-deesser': DeEsserDrawing,
   'dsp-denoise': DenoiseDrawing,
+  'dsp-dialogue': DialogueDrawing,
   'dsp-dynamics': DynamicsDrawing,
   'dsp-gamefilter': GameFilterDrawing,
   'dsp-knob-eq': KnobEqDrawing,

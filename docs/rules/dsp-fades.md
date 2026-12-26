@@ -81,10 +81,14 @@ Part of the project rules (`CLAUDE.md`, at the root). Read it before touching th
   it out, so a page with everything off reads 0 and measures 0
   (`chain_latency_test.cpp`, `dsp_chain_test.cpp`, `rate_sweep_test.cpp`).
   What stays: a stage that is on keeps its look-ahead, in game mode too,
-  because there the delay is how it works; the output guard under Auto
-  normalize is one of those. The switch is then a change of delay, and
-  both hosts cross over to the new rack instead of handing it state: the
-  engine's graph as above, and the Library player's host the same way
+  because there the delay is how it works (two give part of it up there: the
+  rack's Equaliser plays in minimum phase whatever was chosen, and Denoise's
+  and Dialogue's voice model keep one block's margin instead of four hops);
+  the output guard under Auto normalize is one of those. The switch is then a
+  change of delay, and both hosts cross over to it instead of handing it
+  state: that stage alone where nothing else moved (the next rule), otherwise
+  the whole rack, the engine's graph as above and the Library player's host the
+  same way
   (`ChainExchange` in `dsp-host/src/chain_exchange.h`: the rack playing
   goes on, fed the same input, while the new one fills from silence, and
   after its delay and 40 ms the sound crosses over 30 ms). Measured under
@@ -96,6 +100,35 @@ Part of the project rules (`CLAUDE.md`, at the root). Read it before touching th
   leave the sum where it was, and the state carried is each stage's own
   line, the length it had. A new stage with a look-ahead joins
   `FeqChainLatencyParts`, holds none while off, and is compared there.
+
+- **One filter switched is one filter switched** (engine 1.40,
+  `chain_crossing.cpp`; Ivan, 2026-12-24). A switch, a look-ahead or the
+  Equaliser's phase that moves ONE stage's delay and changes nothing else no
+  longer plays two whole racks: the new one takes every other stage's state as
+  an equal-delay edit does, and only the stage that moved plays both ways,
+  inside the rack, for its own delay and 40 ms, then crosses in 30 ms at its
+  own output (the Room and Dimension as one, where Dimension steps aside for
+  the Room). Both hosts ask `feq_chain_transfer_crossing` first and cross the
+  whole rack when it says no: two delays moved, any other value of the rack or
+  the EQ changed with it (a preset), the Normalizer or the Master's loudness
+  (a level is let go of by the whole rack), a mic's cleaner (its gate listens
+  ahead of it), channels the rack does not run on. The settings structs are
+  compared by the compiler (`FEQ_COMPARED`), so a new field is seen by itself;
+  **a new struct in `FeqChainSettings` needs that line, and a new stage with a
+  delay joins `ChainStage`** or it crosses whole. The rack before is still
+  played from inside the new one: the engine keeps its graph alive by
+  `Graph::stage_from`, the Library's host by the slot `behind`. Auto
+  normalize's level waits for the stage to be heard (`Graph::let_level_move`):
+  its guard is the one playing, so a level taken at the handover would land on
+  the old sound. Held by `chain_crossing_test.cpp`, `chain_switch_test.cpp`,
+  `graph_crossing_test.cpp` and `host_chain_exchange_test.cpp`.
+
+- **A Room is never faded to itself** (engine 1.40, `same_room_playing` in
+  `room.cpp`). Every edit of the rack prepares a new Room, and one set exactly
+  as the one playing, head included, was still faded in: both sets of filters
+  ran for 90 ms, 0.6 ms more of every block, all the while a dial anywhere in
+  the rack was turned. Whatever is prepared with every edit is compared with
+  what plays before anything is crossed to.
 
 - **Every filter that is on is in the delay menu, with what it adds, and
   the number is measured** (Ivan, 2026-12-17: "add all the filters that we

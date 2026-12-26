@@ -3,6 +3,7 @@
 import type { ReactNode } from 'react';
 import { format } from 'd3';
 import { DEFAULT_GRAPH_TILT, GRAPH_TILTS } from 'common/graphAnalysis';
+import { GRAPH_PALETTES } from 'common/graphStyles';
 import { OWN_GROUP_TITLE, SETTINGS_GROUP_TITLE } from 'common/settingsGroups';
 import {
   DEFAULT_GRAPH_FREQUENCY_RANGE,
@@ -10,7 +11,14 @@ import {
   GRAPH_FREQUENCY_SPANS,
 } from '../../graph/graphFrequencyRanges';
 import { Group, Icon } from '../../graph/GraphViewMenuFrame';
+import {
+  AUTO_ICON,
+  COLOURING_ICON,
+  PALETTE_LABEL_KEYS,
+} from '../../graph/GraphLookChoices';
+import ViewMenuKeys from '../../graph/ViewMenuKeys';
 import ViewMenuSwitch from '../../graph/ViewMenuSwitch';
+import PaletteIcon from '../../icons/PaletteIcon';
 import { FluidEqProviderWrapper } from '../../utils/FluidEqContext';
 import { useTranslation } from '../../utils/I18nContext';
 import { SceneReel, StyleReel } from './graphReels';
@@ -83,31 +91,48 @@ const FREQUENCY_SPANS = GRAPH_FREQUENCY_RANGES.map((range) => {
 const ChoiceRow = ({
   icon,
   name,
+  keys,
+  value,
   choices,
   chosen,
 }: {
   icon: ReactNode;
   name: string;
-  choices: readonly string[];
+  keys?: readonly string[];
+  /** The choice made, in words, where the choices are pictures. */
+  value?: string;
+  /** Each by its name, with its picture where it has one. */
+  choices: readonly (string | readonly [string, ReactNode])[];
   chosen: number;
 }) => (
   <div className="graph-view-menu__slider graph-view-menu__slider--switch">
     <svg className="graph-view-menu__icon" viewBox="0 0 16 16" aria-hidden>
       {icon}
     </svg>
-    <span>{name}</span>
+    <span>
+      {name}
+      {value !== undefined && (
+        <span className="graph-view-menu__chosen">{value}</span>
+      )}
+      <ViewMenuKeys keys={keys} />
+    </span>
     <span className="segmented graph-view-menu__choice" role="radiogroup">
-      {choices.map((choice, at) => (
-        <button
-          key={choice}
-          type="button"
-          role="radio"
-          aria-checked={at === chosen}
-          className={`segmented__option${at === chosen ? ' is-selected' : ''}`}
-        >
-          {choice}
-        </button>
-      ))}
+      {choices.map((choice, at) => {
+        const [label, picture] =
+          typeof choice === 'string' ? [choice, choice] : choice;
+        return (
+          <button
+            key={label}
+            type="button"
+            role="radio"
+            aria-checked={at === chosen}
+            aria-label={label}
+            className={`segmented__option${at === chosen ? ' is-selected' : ''}`}
+          >
+            {picture}
+          </button>
+        );
+      })}
     </span>
   </div>
 );
@@ -192,6 +217,7 @@ const ViewMenuList = () => {
             <path d="M1.5 8c1.6 0 1.6-4 3.2-4s1.6 8 3.2 8 1.6-8 3.2-8 1.6 4 3.2 4" />
           }
           name={t('graph.switch.wave')}
+          keys={['Ctrl+W', 'Ctrl+S']}
           isOn
           onToggle={nothing}
         />
@@ -200,19 +226,15 @@ const ViewMenuList = () => {
             <path d="M2.5 2.5h11v11h-11zM2.5 6.2h11M2.5 9.8h11M6.2 2.5v11M9.8 2.5v11" />
           }
           name={t('graph.switch.grid')}
+          keys={['Ctrl+G']}
           isOn
           onToggle={nothing}
         />
         <ScaleChoiceRows />
-        <ViewMenuSwitch
-          icon={<path d="M6 13.5V2.5h4v11zM6 8.5h4" />}
-          name={t('graph.switch.meter')}
-          isOn
-          onToggle={nothing}
-        />
         <ChoiceRow
           icon={<path d="M2 8h12M5 5l-3 3 3 3M11 5l3 3-3 3" />}
           name={t('graph.orientation.title')}
+          keys={['Ctrl+I']}
           choices={[
             t('graph.orientation.choice.up'),
             t('graph.orientation.choice.down'),
@@ -241,6 +263,25 @@ const ViewMenuList = () => {
           <span>{t('graph.style.previous')}</span>
           <kbd>Ctrl+Space</kbd>
         </button>
+        <ChoiceRow
+          icon={COLOURING_ICON}
+          name={t('look.palette.cycle')}
+          value={t(PALETTE_LABEL_KEYS.rainbow)}
+          choices={GRAPH_PALETTES.map(
+            (palette) =>
+              [
+                t(PALETTE_LABEL_KEYS[palette]),
+                <PaletteIcon key={palette} palette={palette} />,
+              ] as const,
+          )}
+          chosen={GRAPH_PALETTES.indexOf('rainbow')}
+        />
+        <ChoiceRow
+          icon={AUTO_ICON}
+          name={t('graph.autoSwitch.label')}
+          choices={[t('graph.autoSwitch.choiceOff'), '30s', '60s', '120s']}
+          chosen={0}
+        />
       </Group>
       <Group
         title={`${t(SETTINGS_GROUP_TITLE.drawing)} · ${t('graph.family.scenes')}`}

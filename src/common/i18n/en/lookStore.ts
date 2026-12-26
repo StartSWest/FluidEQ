@@ -49,6 +49,9 @@ const lookStore = {
   'lookStore.part.colours': 'Window colours',
   'lookStore.part.surfaces': 'Window textures',
   'lookStore.part.frame': 'Window frame',
+  'lookStore.part.hand': 'Its own numbers, titles and icons',
+  'lookStore.part.ornaments': 'Window ornaments',
+  'lookStore.part.pet': 'Something for the pet to wear',
   'lookStore.part.amp': 'Compact player',
   'lookStore.part.rack': 'DSP skin',
   'lookStore.part.knob': 'Knob',
@@ -62,6 +65,9 @@ const lookStore = {
   'lookStore.rack.lead':
     'The frame and the material of every card of dials on the DSP page',
   'lookStore.theme.lead': 'Colours, DSP skin and controls, worn together',
+  'lookStore.default.chip': 'Default theme',
+  'lookStore.default.while':
+    'The theme FluidEQ opens with: anybody with an account can wear it while it is. Buy it to keep it for good.',
   'lookStore.owned': 'Yours for good',
   'lookStore.plus.included': 'Included in Plus',
   'lookStore.plus.yours': 'In your Plus',
@@ -150,6 +156,7 @@ const lookStore = {
   'lookStore.worn.own': 'FluidEQ’s own',
   'lookStore.worn.choose': 'Choose',
   'lookStore.worn.takeOff': 'Take off {name}',
+  'lookStore.worn.themePart': 'Back to {name}’s own',
   'lookStore.worn.themeBrightness': 'Back to {name}’s brightness',
   'lookStore.worn.themeKeepsDark': '{name} keeps the window dark',
   'lookStore.worn.themeKeepsLight': '{name} keeps the window light',
@@ -159,7 +166,9 @@ const lookStore = {
     'Pictures of FluidEQ’s own window wearing it. The look comes to your computer once it is yours.',
   'lookStore.page.photo': 'Picture {number} of {count}',
   'lookStore.page.what.theme':
-    'The whole window at once: its colours, its surfaces and everything it brings.',
+    'One press, and the whole window is somewhere else.',
+  'lookStore.page.what.rackWhole':
+    "Draws every filter as a device of its own: the DSP's, the Mic's and your games'.",
   'lookStore.page.what.rack':
     'Dresses every card of the DSP: its frame and its material.',
   'lookStore.page.what.knob':
@@ -204,6 +213,16 @@ const lookStore = {
   'lookStore.yours.none': 'Looks and scenes you get show here.',
   'lookStore.yours.kinds': 'Kinds',
   'lookStore.yours.allKinds': 'All kinds',
+  'lookStore.sort.liked': 'Most liked',
+  'lookStore.sort.new': 'Newest',
+  'lookStore.liked.lead': 'What people like most, and what just arrived',
+  'lookStore.liked.eyebrow': 'Most liked',
+  'lookStore.liked.title': 'What people like most',
+  'lookStore.liked.body':
+    'The most liked of the last 30 days, one of each kind.',
+  'lookStore.arrivals.title': 'Just arrived',
+  'lookStore.like.offline':
+    'Your like was not saved. Check your connection and try again.',
   'lookStore.scenes.create': 'Create scene',
   'lookStore.scenes.createHint': 'Make a scene of your own in the Studio',
 };

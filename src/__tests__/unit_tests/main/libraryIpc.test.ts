@@ -16,7 +16,13 @@ jest.mock('electron', () => ({
 // Electron main process the scan host has no worker to start, so every walk
 // comes straight here (`scanHost.ts`).
 const scanLibraryRoot = jest.fn<Promise<IScanResult>, [options: IScanOptions]>(
-  () => Promise.resolve({ found: 0, karaokeSkipped: 0, wasCancelled: false }),
+  () =>
+    Promise.resolve({
+      found: 0,
+      karaokeSkipped: 0,
+      wasCancelled: false,
+      unread: [],
+    }),
 );
 jest.mock('../../../main/library/libraryScanner', () => ({
   scanLibraryRoot: (options: IScanOptions) => scanLibraryRoot(options),
@@ -153,7 +159,12 @@ const songIn = (options: IScanOptions): ILibraryTrack => {
 beforeEach(() => {
   scanLibraryRoot.mockReset();
   scanLibraryRoot.mockImplementation(() =>
-    Promise.resolve({ found: 0, karaokeSkipped: 0, wasCancelled: false }),
+    Promise.resolve({
+      found: 0,
+      karaokeSkipped: 0,
+      wasCancelled: false,
+      unread: [],
+    }),
   );
 });
 
@@ -176,7 +187,7 @@ describe('the library channels', () => {
       const track = { ...songIn(options), ...signature };
       trackId = track.id;
       options.onTracks?.([track], true);
-      return { found: 1, karaokeSkipped: 0, wasCancelled: false };
+      return { found: 1, karaokeSkipped: 0, wasCancelled: false, unread: [] };
     });
     handler('library-root-add-paths')({}, [dir]);
     await walksDone();
@@ -311,7 +322,12 @@ describe('the library channels', () => {
     if (!finishScan) {
       throw new Error('The folder scan did not start');
     }
-    finishScan({ found: 1, karaokeSkipped: 0, wasCancelled: false });
+    finishScan({
+      found: 1,
+      karaokeSkipped: 0,
+      wasCancelled: false,
+      unread: [],
+    });
     expect(await queued).toEqual([song.id]);
     expect(summaryNow().trackCount).toBe(1);
   });
@@ -337,7 +353,7 @@ describe('a root added while another is already scanning', () => {
         await handler('library-root-add-paths')({}, [dirB]);
       }
       options.onTracks?.([songIn(options)], true);
-      return { found: 1, karaokeSkipped: 0, wasCancelled: false };
+      return { found: 1, karaokeSkipped: 0, wasCancelled: false, unread: [] };
     });
 
     // Returns as soon as A is added. Its walk begins a moment later -- the
@@ -382,7 +398,7 @@ describe('forcing a rescan (follow-up 7)', () => {
         known: options.lookupKnown(song.path),
       });
       options.onTracks?.([song], true);
-      return { found: 1, karaokeSkipped: 0, wasCancelled: false };
+      return { found: 1, karaokeSkipped: 0, wasCancelled: false, unread: [] };
     });
 
     handler('library-root-add-paths')({}, [dir]);
@@ -423,7 +439,7 @@ describe('publishing tracks mid-scan', () => {
         {},
         { type: 'tracks', ids: [song.id] },
       );
-      return { found: 1, karaokeSkipped: 0, wasCancelled: false };
+      return { found: 1, karaokeSkipped: 0, wasCancelled: false, unread: [] };
     });
 
     handler('library-root-add-paths')({}, [dir]);
@@ -452,7 +468,7 @@ describe('publishing tracks mid-scan', () => {
       // Read right after the batch and before the walk returns: the store as
       // the batch alone left it, with the first walk's copy still in it.
       midWalkCounts.push(summaryNow().trackCount);
-      return { found: 1, karaokeSkipped: 0, wasCancelled: false };
+      return { found: 1, karaokeSkipped: 0, wasCancelled: false, unread: [] };
     });
 
     handler('library-root-add-paths')({}, [dir]);

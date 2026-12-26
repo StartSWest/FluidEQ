@@ -24,6 +24,8 @@ export const OUTPUT_CONFIG_BASENAMES = {
   dsp: FLUID_ENGINE_DSP_FILENAME,
   programme: FLUID_ENGINE_PROGRAMME_FILENAME,
   roomHead: 'fluideq-room-head.txt',
+  /** Not text (`roomRecording.ts`); named like the rest so it leaves with them. */
+  roomRecording: 'fluideq-room-recording.txt',
   eqPhase: EQ_PHASE_FILENAME,
   curvePhase: CURVE_COMPARISON_FILENAME,
   eqTreble: TREBLE_DESIGN_FILENAMES.eq,

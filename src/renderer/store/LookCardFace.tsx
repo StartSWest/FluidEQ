@@ -6,6 +6,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import { format } from 'd3';
 import type { ILookListing } from '../../common/lookStore';
+import type { TSkinPage } from '../../common/skinPhotos';
 import { MAX_GAIN, MIN_GAIN } from '../../common/constants';
 import {
   DEFAULT_GRAPH_FREQUENCY_RANGE,
@@ -13,6 +14,8 @@ import {
 } from '../graph/graphFrequencyRanges';
 import useShownPreviews from './lookPictureSide';
 import { LookPicture } from './LookParts';
+import { hasSkinPhotos, SkinCardReel } from './SkinReel';
+import { useOnePlaying } from '../utils/onePlaying';
 
 /*
  * A look's card picture, framed as the thing it is, so a theme, a graph
@@ -194,12 +197,26 @@ function SideMark({ side }: { side: 'dark' | 'light' }) {
   );
 }
 
+interface IRackFaceProps {
+  look: ILookListing;
+  /** Its card is pointed at, or the keyboard is on it. */
+  attention?: boolean;
+  /** Its keys are pointed at: a skin's photos wait. */
+  held?: boolean;
+  /** The filter in a skin's photo now (`SkinCardReel`). */
+  onPhoto?: (page: TSkinPage | undefined) => void;
+}
+
 /**
  * A DSP skin bolted in a rack bay, its front cut on a slant: as it dresses a
- * dark window, and past the seam as it dresses a light one.
+ * dark window, and past the seam as it dresses a light one. A skin with a
+ * photo of every filter stands whole in the bay, and while its card is
+ * pointed at the photos go by.
  */
-function RackFace({ look }: IFaceProps) {
+function RackFace({ look, attention, held, onPhoto }: IRackFaceProps) {
   const [shown] = useShownPreviews(look);
+  const isReel = hasSkinPhotos(look);
+  const playing = useOnePlaying(attention === true && isReel);
   const dark = look.previews.find((preview) => preview.side === 'dark');
   const light = look.previews.find((preview) => preview.side === 'light');
   const both = dark !== undefined && light !== undefined;
@@ -208,10 +225,15 @@ function RackFace({ look }: IFaceProps) {
       <span className="look-face__rail" />
       <span className="look-face__bay">
         <span className="look-face__blank" />
-        <span className="look-face__unit">
+        <span
+          className={`look-face__unit${isReel ? ' look-face__unit--photo' : ''}`}
+        >
           <RackEar />
           <span className="look-face__front">
             <LookPicture pack={look.id} preview={dark ?? shown} fill />
+            {playing && (
+              <SkinCardReel look={look} held={held} onPhoto={onPhoto} />
+            )}
             {both && (
               <>
                 <LookPicture
@@ -242,7 +264,12 @@ function PlainFace({ look }: IFaceProps) {
 }
 
 /** A look's card picture in the shape of its kind. */
-export default function LookCardFace({ look }: { look: ILookListing }) {
+export default function LookCardFace({
+  look,
+  attention,
+  held,
+  onPhoto,
+}: IRackFaceProps) {
   switch (look.kind) {
     case 'theme':
       return <ThemeFace look={look} />;
@@ -257,7 +284,14 @@ export default function LookCardFace({ look }: { look: ILookListing }) {
     case 'meter':
       return <MeterFace look={look} />;
     case 'rack':
-      return <RackFace look={look} />;
+      return (
+        <RackFace
+          look={look}
+          attention={attention}
+          held={held}
+          onPhoto={onPhoto}
+        />
+      );
     default:
       return <PlainFace look={look} />;
   }

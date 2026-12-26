@@ -17,13 +17,22 @@ import {
 } from './sceneGpuClock';
 import { BLAMED_FRAME_MS } from './sceneDrawWatch';
 import { carriedOn } from './sceneFrameCarry';
+import { hearSound, type IOwnHearing } from './listening/ownHearing';
+import { createSceneAnswer, type ISceneAnswer } from './sceneAnswer';
 import { canvasPlan, scissorBox } from './sceneCanvasPlan';
 import { createSceneDrawClock } from './sceneDrawClock';
 import { createScenePost, needsPresent, type IScenePost } from './scenePost';
 import sameSceneProgramInputs from './sceneProgramInputs';
 import { createSceneLossLedger } from './sceneLosses';
+import { createSceneFrosting } from './sceneFrost';
+import {
+  createSceneHearing,
+  soundOf,
+  type ISceneHearing,
+} from './sceneHearing';
 import { createSceneProbing } from './sceneProbe';
 import type {
+  ISceneEar,
   TSceneBuildResult,
   TSceneWorkerReply,
   TSceneWorkerRequest,
@@ -102,6 +111,8 @@ let blamedSource: string | undefined;
 const probing = createSceneProbing((id, luminances) =>
   scope.postMessage({ kind: 'probed', id, luminances }),
 );
+/** The glass the page stands over the picture (`sceneFrost.ts`). */
+const frosting = createSceneFrosting();
 
 // The worker's own animation frames are the only thing that draws. The
 // page's frames are the model: each brings the newest sound and sizes, and
@@ -272,6 +283,7 @@ const freeFrameResources = () => {
   post?.dispose();
   post = undefined;
   probing.dispose();
+  frosting.dispose();
 };
 
 /**
@@ -331,6 +343,7 @@ const attach = (target: OffscreenCanvas) => {
     clock = undefined;
     post = undefined;
     probing.lost();
+    frosting.lost();
     if (blamed && pack) {
       blamedSource = pack.source;
     }
@@ -453,6 +466,8 @@ const render = (request: TDrawRequest, now: number): TSceneWorkerReply => {
       scissor: scissorBox(clip, shown.width, shown.height),
     });
   }
+  probing.drew(gl, shown.width, shown.height);
+  frosting.drew(gl, shown.width, shown.height);
   clock.end();
   if (firstDrawPending) {
     // The new program's first frame: what the driver still does on first
@@ -460,7 +475,6 @@ const render = (request: TDrawRequest, now: number): TSceneWorkerReply => {
     firstDrawPending = false;
     markSceneStep('first-draw', drawStartedAt);
   }
-  probing.drew(gl, shown.width, shown.height);
   shownFrames += 1;
   ledger.drew();
   shownAt = now;
@@ -549,9 +563,65 @@ const keepTexture = (request: TDrawRequest): void => {
   }
 };
 
+/** The sound heard here, while the page may be held (`soundLine.ts`). */
+let hearing: IOwnHearing | undefined;
+
+const deafen = () => {
+  hearing?.stop();
+  hearing = undefined;
+};
+
+/**
+ * The page's last frame goes on with the music as it is heard here: all a
+ * frame says of the sound, and nothing else of it. Worked out from the first
+ * moment, so what it follows the sound with is where the page's is by the
+ * time it is drawn from.
+ */
+const hear = (port: MessagePort, { slope, response, motion }: ISceneEar) => {
+  deafen();
+  let answer: ISceneAnswer | undefined;
+  let ears: ISceneHearing | undefined;
+  let before: number | undefined;
+  const own = hearSound(port, (fresh, now) => {
+    if (!latest) {
+      return;
+    }
+    ears ??= createSceneHearing(latest.frame.musicRun[0]);
+    answer ??= createSceneAnswer(latest.frame);
+    const elapsedMs = before === undefined ? 0 : now - before;
+    before = now;
+    const heard = answer.apply(
+      {
+        ...latest.frame,
+        ...ears.hear({
+          fresh,
+          points: fresh.points,
+          waveform: fresh.waveform,
+          slope,
+          realDeltaMs: elapsedMs,
+          heardGapMs: elapsedMs,
+          deltaMs: elapsedMs * motion,
+        }),
+      },
+      response,
+      elapsedMs * motion,
+    );
+    if (own.isOwn()) {
+      latest = { ...latest, frame: heard };
+      latestAt = now;
+    }
+  });
+  hearing = own;
+};
+
 const draw = (request: TDrawRequest): TSceneWorkerReply => {
   keepTexture(request);
-  latest = request;
+  const isHeardHere = hearing?.isOwn() === true;
+  hearing?.pageTold();
+  latest =
+    isHeardHere && latest
+      ? { ...request, frame: { ...request.frame, ...soundOf(latest.frame) } }
+      : request;
   latestAt = performance.now();
   if (pacingFrame === undefined) {
     pacingFrame = scope.requestAnimationFrame(tick);
@@ -588,10 +658,23 @@ scope.onmessage = ({ data }) => {
     // allocation and no compile.
     program?.rest?.();
     post?.shed();
+    frosting.shed();
     return;
   }
   if (data.kind === 'probe') {
     probing.ask(data.id, data.rects);
+    return;
+  }
+  if (data.kind === 'frost') {
+    frosting.ask(data.panes);
+    return;
+  }
+  if (data.kind === 'hear') {
+    hear(data.port, data.by);
+    return;
+  }
+  if (data.kind === 'deafen') {
+    deafen();
     return;
   }
   if (data.kind === 'load') {

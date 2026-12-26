@@ -163,8 +163,30 @@ export interface IKnobMarks {
   colour: TControlColour;
 }
 
+/**
+ * A BODY THAT TURNS UNDER A LIGHT THAT DOES NOT (Ivan, 2026-12-22: "arregla
+ * los botones: el cuerpo gira, no la luz"). A picture that is turned takes
+ * its highlights and its shadow round with it, so a fluted or knurled body
+ * was drawn still and only its mark moved. Here one picture holds the body
+ * at even steps through ONE of its flutes, side by side, each lit from the
+ * same place; the body repeats, so those few steps are every angle there is
+ * (20 to 60 KB for a knob).
+ */
+export interface IKnobTurned {
+  picture: string;
+  /** How many steps the picture holds, left to right. */
+  frames: number;
+  /** One flute, in degrees: what the steps go through together. */
+  period: number;
+}
+
 export interface IKnobRecipe {
   layers: IKnobLayer[];
+  /**
+   * The body turned, drawn where the first layer stands and in its place. An
+   * app from before this draws that layer, the same body standing still.
+   */
+  turned?: IKnobTurned;
   ring?: IKnobRing;
   marks?: IKnobMarks;
 }

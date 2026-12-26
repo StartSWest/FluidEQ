@@ -183,7 +183,7 @@ $group-end-slot: 34px;
 
 .remote-audio__lag--sound strong {
   min-width: 0;
-  overflow: hidden;
+  overflow: clip visible;
   text-overflow: ellipsis;
 }
 

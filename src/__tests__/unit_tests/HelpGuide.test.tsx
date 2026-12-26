@@ -10,9 +10,14 @@ import {
   within,
 } from '@testing-library/react';
 import HelpMenu from 'renderer/help/HelpMenu';
+import HelpGuidePage from 'renderer/help/helpGuidePage';
 import { requestHelpGuide } from 'renderer/help/helpGuideRequests';
 import { HELP_CHAPTERS } from 'common/helpGuide';
 import { I18nProvider } from 'renderer/utils/I18nContext';
+
+// The whole guide is drawn in each case: five seconds are enough on a free
+// machine and not beside the rest of the suite.
+jest.setTimeout(30_000);
 
 // Counted from the guide itself: a chapter added to it used to fail these two
 // cases on the number alone, which says nothing about what broke.
@@ -62,6 +67,10 @@ beforeAll(() => {
   });
 });
 
+// Its code is fetched when the menu opens, or on the first F1; here it has
+// arrived, as it has on every opening but the first.
+beforeAll(() => HelpGuidePage.preload());
+
 afterEach(() => {
   cleanup();
   jest.restoreAllMocks();
@@ -100,6 +109,8 @@ const showMenu = (forumOpen = false) => {
         onForum={onForum}
         onSupport={onSupport}
         forumOpen={forumOpen}
+        tab="eq"
+        showsGraph
       />
     </I18nProvider>,
   );

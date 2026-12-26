@@ -4,6 +4,7 @@ import type { IScenePerformance, TScenePicture } from 'common/scenePerformance';
 import type { IWorldReport } from 'common/worldNotes';
 import type { TSceneFailure } from 'main/scenePackStore';
 import type { ISceneFailureEntry, TSceneSurface } from 'common/sceneFailureLog';
+import type { ISceneFrostPane } from './sceneFrost';
 import type { ISceneFrame } from './sceneGl';
 import type { TSceneProbeRect } from './sceneInk';
 import type { ISceneInteraction } from './sceneInteraction';
@@ -210,6 +211,13 @@ export interface ISceneRunnerOptions {
    */
   asleep?: boolean;
   /**
+   * Leave the picture standing in a long silence, with nothing asked of the
+   * graphics card, where the scene reads no clock (`sceneStands.ts`). Said by
+   * a place that has no use for more frames of a picture that does not change:
+   * a recording and the Studio's reading of the rate both live on them.
+   */
+  standsInSilence?: boolean;
+  /**
    * The picture off the screen while the graph that frames it is on its way
    * somewhere else — a scene on a layer of the window, while the window
    * changes size for full screen (`graphArrival.ts`). It keeps drawing, and
@@ -277,6 +285,12 @@ export interface ISceneRunnerOptions {
    * nothing is read.
    */
   probe?: ISceneRunnerProbe;
+  /**
+   * Panes of frosted glass standing over the picture, which the scene frosts
+   * itself (`sceneFrost.ts`): the page lays only their colour. A new list is
+   * a new answer, so it is made once per change. Absent, none.
+   */
+  frost?: readonly ISceneFrostPane[];
   /**
    * A worker that already holds this scene built, for the runner to draw
    * with instead of starting one (`scenePreload.ts`): the graph's Auto

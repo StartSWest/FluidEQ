@@ -113,7 +113,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 .preset-review__name {
   min-width: 0;
-  overflow: hidden;
+  overflow: clip visible;
   color: $text-primary;
   font-size: $text-small;
   font-weight: $weight-semibold;

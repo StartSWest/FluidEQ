@@ -1,0 +1,138 @@
+/* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
+
+@use 'color' as *;
+@use 'constant' as *;
+@use 'theme' as *;
+@use 'themeSweep' as *;
+
+// The show to be tried in What's New (`help/live/themeShowFigure.tsx`): a
+// window going through its themes, and the panel that does it at its side, as
+// tall as the window and its list scrolled within that.
+$demo-reach: 14cqh;
+
+.theme-show-figure {
+  display: grid;
+  gap: 28px;
+  grid-template-columns: minmax(0, 1fr) 376px;
+}
+
+// The pictures' own shape, 1200 by 720.
+.theme-show-figure__windows {
+  position: relative;
+  overflow: hidden;
+  border-radius: $radius-m;
+  aspect-ratio: 5 / 3;
+  container-type: size;
+
+  img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+}
+
+// The window's own sweep, in a box of the page (`:active-view-transition-type`
+// in `ThemeShow.scss` says how the slant is cut).
+.theme-show-figure__edge {
+  position: absolute;
+  left: calc(#{$demo-reach} * (var(--slide-from) - 1));
+  width: calc(100cqw + 2 * #{$demo-reach});
+  overflow: clip;
+  box-shadow: calc(-3px * var(--slide-from)) 0 0 var(--edge-light);
+  animation: theme-show-demo-edge $slide;
+  inset-block: 0;
+}
+
+.theme-show-figure__comes {
+  position: absolute;
+  left: calc(#{$demo-reach} * (1 - var(--slide-from)));
+  width: 100cqw;
+  animation: theme-show-demo-comes $slide;
+  inset-block: 0;
+}
+
+@include slide-frames(theme-show-demo, 100cqw, $demo-reach);
+
+.theme-show-figure__panel {
+  display: flex;
+  overflow: hidden;
+  flex-direction: column;
+  border: 1px solid $card-edge;
+  border-radius: $radius-m;
+  background: $surface-base;
+  // As tall as the window beside it, whatever its rows would ask for.
+  contain: size;
+
+  > * {
+    flex: none;
+  }
+
+  .theme-show-stage {
+    aspect-ratio: auto;
+    height: 158px;
+
+    > img {
+      object-position: top;
+    }
+  }
+
+  .theme-show-list {
+    flex: 1 1 0;
+  }
+
+  .theme-show-stage > img,
+  .theme-show-row__picture > img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  // THE WAIT ITSELF. Its end is what changes the theme, so it is an animation
+  // of the line and not the real show's clock, and two of one shape take
+  // turns: a new name is what begins it again.
+  .theme-show-stage__line > span {
+    animation: theme-show-demo-wait-even var(--show-wait) linear both paused;
+  }
+}
+
+.theme-show-figure.is-playing .theme-show-stage__line > span {
+  animation-play-state: running;
+}
+
+.theme-show-figure[data-turn='odd'] .theme-show-stage__line > span {
+  animation-name: theme-show-demo-wait-odd;
+}
+
+.theme-show-figure[data-turn='first'] .theme-show-stage__line > span {
+  animation-delay: calc(var(--show-wait) * -0.6);
+}
+
+@each $turn in even, odd {
+  @keyframes theme-show-demo-wait-#{$turn} {
+    from {
+      transform: scaleX(0);
+    }
+
+    to {
+      transform: scaleX(1);
+    }
+  }
+}
+
+// Each theme there at once, for somebody who asked for less motion.
+@media (prefers-reduced-motion: reduce) {
+  .theme-show-figure__edge,
+  .theme-show-figure__comes {
+    left: 0;
+    width: 100%;
+    animation: none;
+  }
+
+  // And nothing changes by itself: a theme is pressed.
+  .theme-show-figure .theme-show-stage__line > span {
+    animation: none;
+  }
+}

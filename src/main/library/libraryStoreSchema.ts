@@ -125,6 +125,16 @@ export const SCHEMA = `
     play_count INTEGER NOT NULL,
     last_played_at REAL NOT NULL
   );
+  -- The position bar's drawing of a song (songWaveStore.ts), for the file as
+  -- it was when it was read. In a table of its own for the same reason, and
+  -- because it is the one thing here that is thrown away to make room.
+  CREATE TABLE IF NOT EXISTS track_waves (
+    track_id TEXT PRIMARY KEY,
+    size_bytes REAL NOT NULL,
+    mtime_ms REAL NOT NULL,
+    used_at REAL NOT NULL,
+    wave BLOB NOT NULL
+  );
 `;
 
 /** One of a song's credits (`trackCredits`), written after its old ones go. */

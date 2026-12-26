@@ -8,7 +8,11 @@ import type { TranslationKey } from 'common/i18n/en';
 import EqPresetsPanel from '../EqPresetsPanel';
 import ActiveLayerChips from '../components/ActiveLayerChips';
 import useActiveLayers from '../components/useActiveLayers';
+import DevicePicture from '../device/DevicePicture';
+import { DeviceOnly } from '../device/deviceStage';
+import startHeadsetReader from '../device/readers/headset';
 import { ProcessorCard } from './DspControls';
+import HeadsetHands from './headset/HeadsetHands';
 import useHeadsetSwitch from './useHeadsetSwitch';
 
 /**
@@ -27,6 +31,10 @@ import useHeadsetSwitch from './useHeadsetSwitch';
  * alike under a theme): its name on the skin's plate, its sentence, and the
  * switch the rail's row has, which turns the correction on and off and is
  * held while none is chosen.
+ *
+ * On a theme's device the same library stands behind the drawing: its list
+ * and its search field are seen where the device drew them, its buttons are
+ * laid over their drawings, and the chip gives way to `HeadsetHands`.
  */
 const DspHeadsetStage = ({ isGame = false }: { isGame?: boolean }) => {
   const headset = useHeadsetSwitch();
@@ -51,14 +59,20 @@ const DspHeadsetStage = ({ isGame = false }: { isGame?: boolean }) => {
       isPowerDisabled={!headset.hasCorrection}
       onToggle={headset.toggle}
     >
-      <div className="gaming-headset">
-        {hasCorrection && (
-          <div className="active-layers__menu gaming-headset__chip">
-            <ActiveLayerChips active={correction} />
-          </div>
-        )}
+      <DevicePicture read={startHeadsetReader}>
+        <div className="gaming-headset">
+          {hasCorrection && (
+            <div className="active-layers__menu gaming-headset__chip">
+              <ActiveLayerChips active={correction} />
+            </div>
+          )}
+          <EqPresetsPanel />
+        </div>
+      </DevicePicture>
+      <DeviceOnly>
+        <HeadsetHands active={correction} />
         <EqPresetsPanel />
-      </div>
+      </DeviceOnly>
     </ProcessorCard>
   );
 };
