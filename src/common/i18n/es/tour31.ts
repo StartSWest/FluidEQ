@@ -78,7 +78,7 @@ const tour31 = {
   'tour.v31.also.seasonLights':
     'En Navidad, el tema Acero pavonado cuelga luces en la gráfica, y la mascota lleva gorro. Se quita en el menú principal.',
   'tour.v31.alsoScenes.dress':
-    'Sin Plus, «Viste tu FluidEQ», en lo alto del panel de sonido, te enseña en grande los temas, gráficas, escenas y perillas, y tu semana gratis empieza con lo que elijas.',
+    'Sin Plus, «Viste tu FluidEQ», en lo alto del panel de sonido, te enseña en grande los temas, gráficas, escenas y perillas, y tu semana gratis empieza con lo que elijas. No pide tarjeta, y al terminar no se cobra nada.',
   'tour.v31.alsoScenes.publish':
     'Publicar te dice si tu escena va en camino, o que no llegó y por qué.',
   'tour.v31.alsoScenes.suggestion':

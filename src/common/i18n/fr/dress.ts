@@ -8,7 +8,7 @@ const dress: Partial<Dictionary> = {
   'dress.key.ending': 'Encore {count} jours de Plus',
   'dress.lead': 'Commencez par un thème entier ou changez une seule partie.',
   'dress.lead.week':
-    'Essayez-les {count} jours gratuitement, sans carte. Commencez par un thème entier ou changez une seule partie.',
+    'Essayez-les {count} jours gratuitement : sans carte, et rien n’est débité à la fin. Commencez par un thème entier ou changez une seule partie.',
   'dress.graphs': 'Graphiques et scènes',
   'dress.otherThemes': 'Autres thèmes',
   'dress.more': 'Plus de parties',
@@ -50,7 +50,7 @@ const dress: Partial<Dictionary> = {
   'dress.done': 'Terminé',
   'dress.signIn.title': 'Portez-le une semaine gratuitement',
   'dress.signIn.body':
-    'Créez votre compte gratuit et essayez les looks et les scènes de Plus, sans carte.',
+    'Créez votre compte et essayez gratuitement les looks et les scènes de Plus : sans carte, et rien n’est débité à la fin.',
 };
 
 export default dress;

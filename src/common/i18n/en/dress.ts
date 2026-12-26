@@ -12,7 +12,7 @@ const dress = {
   'dress.key.ending': '{count} days of Plus left',
   'dress.lead': 'Start with a whole theme, or change just one part.',
   'dress.lead.week':
-    'Try them free for {count} days, no card. Start with a whole theme, or change just one part.',
+    'Try them free for {count} days: no card, and nothing is charged when they end. Start with a whole theme, or change just one part.',
   'dress.graphs': 'Graphs and scenes',
   'dress.otherThemes': 'Other themes',
   'dress.more': 'More parts',
@@ -52,7 +52,7 @@ const dress = {
   'dress.done': 'Done',
   'dress.signIn.title': 'Wear it free for a week',
   'dress.signIn.body':
-    'Create your free account and try Plus’s looks and scenes, with no card.',
+    'Create your free account and try Plus’s looks and scenes for free: no card, and nothing is charged when it ends.',
 } as const;
 
 export default dress;

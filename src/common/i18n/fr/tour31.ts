@@ -78,7 +78,7 @@ const tour31 = {
   'tour.v31.also.seasonLights':
     'À Noël, le thème Acier bleui accroche des lumières au graphique, et la mascotte porte un bonnet. Cela s’éteint dans le menu principal.',
   'tour.v31.alsoScenes.dress':
-    'Sans Plus, « Habillez votre FluidEQ », en haut du panneau du son, montre en grand les thèmes, graphiques, scènes et boutons rotatifs, et votre semaine gratuite commence avec celui que vous choisissez.',
+    'Sans Plus, « Habillez votre FluidEQ », en haut du panneau du son, montre en grand les thèmes, graphiques, scènes et boutons rotatifs, et votre semaine gratuite commence avec celui que vous choisissez. Aucune carte, et rien n’est débité à la fin.',
   'tour.v31.alsoScenes.publish':
     'À la publication, vous savez si votre scène est en route, ou qu’elle n’est pas arrivée et pourquoi.',
   'tour.v31.alsoScenes.suggestion':

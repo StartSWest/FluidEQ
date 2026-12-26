@@ -358,7 +358,8 @@ const tour27 = {
   'tour.v27.getPlus.appsLine':
     '같은 Plus가 FluidEQ와 FluidWallpapers에서, 로그인하는 모든 컴퓨터에서 통합니다.',
   'tour.v27.getPlus.joins': '정해진 날짜에 Plus에 추가',
-  'tour.v27.getPlus.trial': 'Plus가 처음인가요? {days}일 무료, 카드 없이.',
+  'tour.v27.getPlus.trial':
+    'Plus가 처음인가요? {days}일 동안 무료로 써 보세요. 카드가 필요 없고, 끝나도 요금이 청구되지 않습니다.',
   'tour.v27.getPlus.credits':
     '크레딧으로는 장면이나 룩 하나를 영원히 간직합니다.',
 } as const;

@@ -360,7 +360,7 @@ const tour27 = {
     '同じ Plus が FluidEQ でも FluidWallpapers でも、サインインしたどのコンピューターでも使えます。',
   'tour.v27.getPlus.joins': '日付が来たら Plus に追加',
   'tour.v27.getPlus.trial':
-    'Plus は初めてですか？{days} 日間無料、カード不要。',
+    'Plus は初めてですか？{days} 日間無料で試せます。カード不要で、終了後も請求はありません。',
   'tour.v27.getPlus.credits':
     'クレジットならシーンやルックを 1 つずっと残せます。',
 } as const;

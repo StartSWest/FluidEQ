@@ -78,7 +78,7 @@ const tour31 = {
   'tour.v31.also.seasonLights':
     'Zu Weihnachten hängt das Fensterthema „Gebläuter Stahl“ Lichter an das Diagramm, und das Tier trägt eine Mütze. Ausschalten lässt es sich im Hauptmenü.',
   'tour.v31.alsoScenes.dress':
-    'Ohne Plus zeigt „Kleiden Sie Ihr FluidEQ“ oben im Sound-Panel die Themen, Graphen, Szenen und Drehregler groß, und Ihre Gratiswoche beginnt mit dem, was Sie wählen.',
+    'Ohne Plus zeigt „Kleiden Sie Ihr FluidEQ“ oben im Sound-Panel die Themen, Graphen, Szenen und Drehregler groß, und Ihre Gratiswoche beginnt mit dem, was Sie wählen. Sie braucht keine Karte, und am Ende wird nichts berechnet.',
   'tour.v31.alsoScenes.publish':
     'Beim Veröffentlichen erfahren Sie, ob Ihre Szene unterwegs ist oder warum sie nicht ankam.',
   'tour.v31.alsoScenes.suggestion':

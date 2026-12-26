@@ -364,7 +364,7 @@ const tour27 = {
     'The same Plus plays in FluidEQ and FluidWallpapers, on every computer you sign in to.',
   'tour.v27.getPlus.joins': 'Joins Plus on its date',
   'tour.v27.getPlus.trial':
-    'New to Plus? Try it free for {days} days, no card.',
+    'New to Plus? Try it free for {days} days: no card, and nothing is charged when they end.',
   'tour.v27.getPlus.credits': 'Credits keep one scene or look for good.',
 } as const;
 

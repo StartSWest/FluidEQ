@@ -130,7 +130,7 @@ const subscription: Partial<Dictionary> = {
     'FluidEQ と FluidWallpapers でひとつのサブスクリプション。新しいものも含むすべてのシーンと、ルック（ウィンドウテーマ、DSP スキン、ノブ、スライダー、グラフスタイル、上部の波形、メーター）を、それぞれ Plus に入った日から。',
   'subscription.welcome.signIn': 'サインインして Plus に登録',
   'subscription.welcome.trial':
-    'Plus は初めてですか？{days} 日間無料で試せます。カード不要。',
+    'Plus は初めてですか？{days} 日間無料で試せます。カード不要で、終了後も請求はありません。',
   'subscription.renew': 'Plus を再開',
   'subscription.pass.member': 'メンバー',
   'subscription.pass.ending': '解約済み · その日までは使えます',

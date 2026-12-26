@@ -8,7 +8,7 @@ const dress: Partial<Dictionary> = {
   'dress.key.ending': 'Plus は残り {count} 日',
   'dress.lead': 'テーマをまるごと着せるか、一部だけ変えてみましょう。',
   'dress.lead.week':
-    '{count} 日間無料、カード不要で試せます。テーマをまるごと着せるか、一部だけ変えてみましょう。',
+    '{count} 日間無料で試せます。カード不要で、終了後も請求はありません。テーマをまるごと着せるか、一部だけ変えてみましょう。',
   'dress.graphs': 'グラフとシーン',
   'dress.otherThemes': 'ほかのテーマ',
   'dress.more': 'ほかの部分も見る',
@@ -48,7 +48,7 @@ const dress: Partial<Dictionary> = {
   'dress.done': '完了',
   'dress.signIn.title': '1 週間無料で使う',
   'dress.signIn.body':
-    '無料アカウントを作成して、Plus のルックとシーンをカード不要でお試しください。',
+    'アカウントを作成して、Plus のルックとシーンを無料でお試しください。カード不要で、終了後も請求はありません。',
 };
 
 export default dress;

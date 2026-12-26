@@ -127,7 +127,7 @@ const subscription: Partial<Dictionary> = {
     'Одна подписка, в FluidEQ и FluidWallpapers: все сцены, и новые тоже, и стили (темы окна, скины DSP, регуляторы, ползунки, стили графика, верхние волны и индикаторы уровня), каждый — с его дня в Plus.',
   'subscription.welcome.signIn': 'Войдите, чтобы оформить Plus',
   'subscription.welcome.trial':
-    'Ещё не пробовали Plus? {days} дней бесплатно, без карты.',
+    'Ещё не пробовали Plus? {days} дней бесплатно: без карты, и в конце ничего не спишется.',
   'subscription.renew': 'Продлить Plus',
   'subscription.pass.member': 'Участник',
   'subscription.pass.ending': 'Отменено · действует до этой даты',

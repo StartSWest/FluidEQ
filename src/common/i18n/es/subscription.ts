@@ -129,7 +129,7 @@ const subscription: Partial<Dictionary> = {
     'Una suscripción, en FluidEQ y FluidWallpapers: todas las escenas, también las nuevas, y los looks (temas de ventana, pieles del DSP, perillas, deslizadores, estilos de gráfica, ondas de arriba y medidores), cada uno desde su día en Plus.',
   'subscription.welcome.signIn': 'Inicia sesión para hacerte Plus',
   'subscription.welcome.trial':
-    '¿Nuevo en Plus? Pruébalo gratis {days} días, sin tarjeta.',
+    '¿Nuevo en Plus? Pruébalo gratis {days} días: sin tarjeta, y al terminar no se cobra nada.',
   'subscription.renew': 'Renovar Plus',
   'subscription.pass.member': 'Miembro',
   'subscription.pass.ending': 'Cancelado · sigue siendo tuyo hasta entonces',

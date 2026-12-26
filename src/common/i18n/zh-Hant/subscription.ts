@@ -117,7 +117,7 @@ const subscription = {
     '一個訂閱，適用於 FluidEQ 和 FluidWallpapers：所有場景，包括新場景，以及各種外觀（視窗主題、DSP 外觀、旋鈕、滑桿、圖表樣式、頂部波形和音量表），每個從其加入 Plus 的那天起。',
   'subscription.welcome.signIn': '登入以開通 Plus',
   'subscription.welcome.trial':
-    '第一次用 Plus？免費試用 {days} 天，無需信用卡。',
+    '第一次用 Plus？免費試用 {days} 天：不需信用卡，到期也不收取任何費用。',
   'subscription.renew': '續訂 Plus',
   'subscription.pass.member': '會員',
   'subscription.pass.ending': '已取消 · 到期前仍可使用',

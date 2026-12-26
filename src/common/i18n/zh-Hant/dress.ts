@@ -6,7 +6,7 @@ const dress = {
   'dress.key.ending': 'Plus 還剩 {count} 天',
   'dress.lead': '從整套主題開始，或只換一個部分。',
   'dress.lead.week':
-    '免費試用 {count} 天，不需信用卡。從整套主題開始，或只換一個部分。',
+    '免費試用 {count} 天：不需信用卡，到期也不收取任何費用。從整套主題開始，或只換一個部分。',
   'dress.graphs': '圖表和場景',
   'dress.otherThemes': '其他主題',
   'dress.more': '更多部分',
@@ -45,7 +45,8 @@ const dress = {
   'dress.over.back': '你的視窗回來了，和你離開時一樣。',
   'dress.done': '完成',
   'dress.signIn.title': '免費使用一週',
-  'dress.signIn.body': '建立免費帳戶，不需信用卡即可試用 Plus 的外觀和場景。',
+  'dress.signIn.body':
+    '建立帳戶，免費試用 Plus 的外觀和場景：不需信用卡，到期也不收取任何費用。',
 };
 
 export default dress;

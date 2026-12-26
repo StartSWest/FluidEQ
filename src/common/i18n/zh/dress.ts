@@ -8,7 +8,7 @@ const dress: Partial<Dictionary> = {
   'dress.key.ending': 'Plus 还剩 {count} 天',
   'dress.lead': '从整套主题开始，或只换一个部分。',
   'dress.lead.week':
-    '免费试用 {count} 天，无需银行卡。从整套主题开始，或只换一个部分。',
+    '免费试用 {count} 天：无需银行卡，到期也不收取任何费用。从整套主题开始，或只换一个部分。',
   'dress.graphs': '图表和场景',
   'dress.otherThemes': '其他主题',
   'dress.more': '更多部分',
@@ -47,7 +47,8 @@ const dress: Partial<Dictionary> = {
   'dress.over.back': '你的窗口回来了，和你离开时一样。',
   'dress.done': '完成',
   'dress.signIn.title': '免费使用一周',
-  'dress.signIn.body': '创建免费账户，无需银行卡即可试用 Plus 的外观和场景。',
+  'dress.signIn.body':
+    '创建账户，免费试用 Plus 的外观和场景：无需银行卡，到期也不收取任何费用。',
 };
 
 export default dress;

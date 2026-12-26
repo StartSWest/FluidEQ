@@ -6,7 +6,7 @@ const dress = {
   'dress.key.ending': 'Plus {count}일 남음',
   'dress.lead': '테마 전체로 시작하거나 한 부분만 바꿔 보세요.',
   'dress.lead.week':
-    '카드 없이 {count}일 동안 무료로 써 보세요. 테마 전체로 시작하거나 한 부분만 바꿔 보세요.',
+    '{count}일 동안 무료로 써 보세요. 카드가 필요 없고, 끝나도 요금이 청구되지 않습니다. 테마 전체로 시작하거나 한 부분만 바꿔 보세요.',
   'dress.graphs': '그래프와 장면',
   'dress.otherThemes': '다른 테마',
   'dress.more': '더 많은 부분',
@@ -46,7 +46,7 @@ const dress = {
   'dress.done': '완료',
   'dress.signIn.title': '일주일 동안 무료로 사용',
   'dress.signIn.body':
-    '무료 계정을 만들고 카드 없이 Plus의 스타일과 장면을 써 보세요.',
+    '계정을 만들고 Plus의 스타일과 장면을 무료로 써 보세요. 카드가 필요 없고, 끝나도 요금이 청구되지 않습니다.',
 };
 
 export default dress;

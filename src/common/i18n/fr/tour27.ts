@@ -363,7 +363,7 @@ const tour27 = {
     'Le même Plus joue dans FluidEQ et FluidWallpapers, sur chaque ordinateur où vous vous connectez.',
   'tour.v27.getPlus.joins': 'Rejoint Plus à sa date',
   'tour.v27.getPlus.trial':
-    'Nouveau sur Plus ? Essayez-le gratuitement {days} jours, sans carte.',
+    'Nouveau sur Plus ? Essayez-le gratuitement {days} jours : sans carte, et rien n’est débité à la fin.',
   'tour.v27.getPlus.credits':
     'Les crédits gardent une scène ou un look pour de bon.',
 } as const;

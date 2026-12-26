@@ -125,7 +125,7 @@ const subscription = {
     'FluidEQ와 FluidWallpapers에서 하나의 구독: 새 장면을 포함한 모든 장면과 룩(창 테마, DSP 스킨, 노브, 슬라이더, 그래프 스타일, 상단 파형, 미터)을 각각 Plus에 들어온 날부터.',
   'subscription.welcome.signIn': '로그인하고 Plus 가입',
   'subscription.welcome.trial':
-    'Plus가 처음인가요? {days}일 동안 무료로 써 보세요. 카드 없이.',
+    'Plus가 처음인가요? {days}일 동안 무료로 써 보세요. 카드가 필요 없고, 끝나도 요금이 청구되지 않습니다.',
   'subscription.renew': 'Plus 갱신',
   'subscription.pass.member': '회원',
   'subscription.pass.ending': '해지됨 · 그날까지는 계속 사용',

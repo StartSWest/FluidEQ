@@ -125,7 +125,7 @@ const subscription: Partial<Dictionary> = {
     'एक सदस्यता, FluidEQ और FluidWallpapers में: हर सीन, नए भी, और लुक (विंडो थीम, DSP स्किन, नॉब, स्लाइडर, ग्राफ़ स्टाइल, ऊपरी तरंगें और मीटर), हर एक Plus में अपने दिन से।',
   'subscription.welcome.signIn': 'Plus लेने के लिए साइन इन करें',
   'subscription.welcome.trial':
-    'Plus पहली बार? {days} दिन मुफ़्त आज़माएँ, कोई कार्ड नहीं।',
+    'Plus पहली बार? {days} दिन मुफ़्त आज़माएँ: कोई कार्ड नहीं, और खत्म होने पर कोई पैसा नहीं कटता।',
   'subscription.renew': 'Plus नवीनीकृत करें',
   'subscription.pass.member': 'सदस्य',
   'subscription.pass.ending': 'रद्द · तब तक आपका ही',

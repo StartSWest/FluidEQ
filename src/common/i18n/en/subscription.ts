@@ -133,7 +133,7 @@ const subscription = {
     'One subscription, in FluidEQ and FluidWallpapers: every scene, new ones too, and the looks (window themes, DSP skins, knobs, sliders, graph styles, top waves and meters), each from its day in Plus.',
   'subscription.welcome.signIn': 'Sign in to get Plus',
   'subscription.welcome.trial':
-    'New to Plus? Try it free for {days} days, no card.',
+    'New to Plus? Try it free for {days} days: no card, and nothing is charged when they end.',
   'subscription.renew': 'Renew Plus',
   'subscription.pass.member': 'Member',
   'subscription.pass.ending': 'Cancelled · still yours until then',

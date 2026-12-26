@@ -117,7 +117,7 @@ const subscription: Partial<Dictionary> = {
     '一个订阅，适用于 FluidEQ 和 FluidWallpapers：所有场景，包括新场景，以及各种外观（窗口主题、DSP 皮肤、旋钮、滑块、图表样式、顶部波形和电平表），每个从其加入 Plus 的那天起。',
   'subscription.welcome.signIn': '登录以开通 Plus',
   'subscription.welcome.trial':
-    '第一次用 Plus？免费试用 {days} 天，无需银行卡。',
+    '第一次用 Plus？免费试用 {days} 天：无需银行卡，到期也不收取任何费用。',
   'subscription.renew': '续订 Plus',
   'subscription.pass.member': '会员',
   'subscription.pass.ending': '已取消 · 到期前仍可使用',
