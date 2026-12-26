@@ -204,6 +204,16 @@ const lookStore = {
   'lookStore.yours.none': '手に入れたルックとシーンはここに表示されます。',
   'lookStore.yours.kinds': '種類',
   'lookStore.yours.allKinds': 'すべての種類',
+  'lookStore.sort.liked': 'いいねが多い順',
+  'lookStore.sort.new': '新着',
+  'lookStore.liked.lead': 'いちばん人気のものと、届いたばかりのもの',
+  'lookStore.liked.eyebrow': 'いいねが多い',
+  'lookStore.liked.title': 'いちばん人気のルック',
+  'lookStore.liked.body':
+    '過去 30 日間でいいねが多かったものを、種類ごとに 1 つずつ。',
+  'lookStore.arrivals.title': '届いたばかり',
+  'lookStore.like.offline':
+    'いいねを保存できませんでした。接続を確認して、もう一度お試しください。',
   'lookStore.scenes.create': 'シーンを作る',
   'lookStore.scenes.createHint': 'Studio で自分のシーンを作る',
 };

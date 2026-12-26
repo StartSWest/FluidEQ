@@ -32,6 +32,7 @@ import {
 } from './LookParts';
 import ThemeShowAdd from '../themeShow/ThemeShowAdd';
 import THEME_LINE from './themeLines';
+import LookHeart from './LookHeart';
 import LookSides, {
   firstForSide,
   groundClass,
@@ -400,7 +401,8 @@ export default function LookPage({
               <LookTerms look={look} />
             </div>
             {/* One row for all there is to press: the keys of what the
-                account may do, then the show, and the notes under them
+                account may do, the heart as on a scene's page, then the
+                show, and the notes under them
                 (`_galleryLookPage.scss`). */}
             <div className="look-page__actions">
               <LookKeys
@@ -410,6 +412,11 @@ export default function LookPage({
                   noteStoreStep('buy', lookItem(look.id));
                   setBuying(true);
                 }}
+              />
+              <LookHeart
+                look={look}
+                name={name}
+                className="gallery-like--large"
               />
               {look.kind === 'theme' && (
                 <ThemeShowAdd look={look} place="page" />

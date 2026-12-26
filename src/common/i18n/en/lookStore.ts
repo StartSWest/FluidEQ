@@ -213,6 +213,16 @@ const lookStore = {
   'lookStore.yours.none': 'Looks and scenes you get show here.',
   'lookStore.yours.kinds': 'Kinds',
   'lookStore.yours.allKinds': 'All kinds',
+  'lookStore.sort.liked': 'Most liked',
+  'lookStore.sort.new': 'Newest',
+  'lookStore.liked.lead': 'What people like most, and what just arrived',
+  'lookStore.liked.eyebrow': 'Most liked',
+  'lookStore.liked.title': 'What people like most',
+  'lookStore.liked.body':
+    'The most liked of the last 30 days, one of each kind.',
+  'lookStore.arrivals.title': 'Just arrived',
+  'lookStore.like.offline':
+    'Your like was not saved. Check your connection and try again.',
   'lookStore.scenes.create': 'Create scene',
   'lookStore.scenes.createHint': 'Make a scene of your own in the Studio',
 };

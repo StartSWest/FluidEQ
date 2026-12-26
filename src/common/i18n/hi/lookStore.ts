@@ -206,6 +206,16 @@ const lookStore = {
   'lookStore.yours.none': 'आप जो लुक और सीन लेंगे, वे यहाँ दिखेंगे।',
   'lookStore.yours.kinds': 'प्रकार',
   'lookStore.yours.allKinds': 'सभी प्रकार',
+  'lookStore.sort.liked': 'सबसे ज़्यादा पसंद',
+  'lookStore.sort.new': 'सबसे नए',
+  'lookStore.liked.lead': 'जो सबसे ज़्यादा पसंद है और जो अभी आया है',
+  'lookStore.liked.eyebrow': 'सबसे ज़्यादा पसंद',
+  'lookStore.liked.title': 'जो सबसे ज़्यादा पसंद है',
+  'lookStore.liked.body':
+    'पिछले 30 दिनों में सबसे ज़्यादा पसंद किए गए, हर तरह का एक।',
+  'lookStore.arrivals.title': 'अभी आए',
+  'lookStore.like.offline':
+    'आपकी पसंद सेव नहीं हुई। कनेक्शन जाँचें और फिर कोशिश करें।',
   'lookStore.scenes.create': 'सीन बनाएँ',
   'lookStore.scenes.createHint': 'Studio में अपना सीन बनाएँ',
 };

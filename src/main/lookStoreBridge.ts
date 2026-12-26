@@ -10,6 +10,7 @@ import type {
   ILookDrawingsStep,
   TLookDrawings,
 } from '../common/lookDevice';
+import type { ILookLikes } from '../common/lookLikes';
 import type { ILookPack } from '../common/lookPack';
 import type {
   ILookStore,
@@ -37,6 +38,9 @@ export const lookStoreBridge = {
     ipcRenderer.invoke('look-store-get', have),
   buyLookPack: (packId: string, price: number): Promise<TLookBuyOutcome> =>
     ipcRenderer.invoke('look-store-buy', packId, price),
+  /** Likes a look or takes it back: the server's count, or undefined when it did not take. */
+  likeLook: (packId: string, liked: boolean): Promise<ILookLikes | undefined> =>
+    ipcRenderer.invoke('look-store-like', packId, liked),
   lookStorePreview: (packId: string, sha12: string): Promise<string | null> =>
     ipcRenderer.invoke('look-store-preview', packId, sha12),
   /** Those of these looks this account may wear and this computer has the file of. */

@@ -5,6 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { useSyncExternalStore } from 'react';
+import { withLikes, type ILookLikes } from '../../common/lookLikes';
 import type { ILookPack } from '../../common/lookPack';
 import {
   lookKey,
@@ -13,6 +14,7 @@ import {
   type TLookStoreFailure,
 } from '../../common/lookStore';
 import { DEFAULT_THEME } from './defaultThemeKeys';
+import { meetNewLooks, standLooks } from './lookStandings';
 
 /**
  * The Store's looks as the window knows them (`main/plus/lookStore.ts`): the
@@ -159,6 +161,11 @@ const adopt = (store: ILookStore) => {
       ...bundled.filter(({ id }) => id !== standing.id),
     ];
   }
+  if (state.known) {
+    meetNewLooks(store.listing);
+  } else {
+    standLooks(store.listing);
+  }
   set({
     known: true,
     listing: store.listing,
@@ -270,6 +277,7 @@ const start = () => {
  * answer comes.
  */
 export const openLookStore = (): void => {
+  standLooks(state.listing);
   askOnce();
 };
 
@@ -345,6 +353,22 @@ export const bringKeptLooks = async (
 export const listedLook = (id: string): ILookListing | undefined =>
   state.listing.find((look) => look.id === id);
 
+/**
+ * One look's likes, as a heart is pressed and as the server answers. The packs
+ * stay the very same ones: nothing the window wears is drawn again for a like.
+ */
+export const showLookLikes = (id: string, likes: ILookLikes): void => {
+  state = {
+    ...state,
+    listing: state.listing.map((look) =>
+      look.id === id && look.likes !== undefined
+        ? withLikes(look, likes)
+        : look,
+    ),
+  };
+  listeners.forEach((listener) => listener());
+};
+
 /** Whether the account has Plus, as main last said. */
 export const isLookStorePlusMember = (): boolean => state.plusMember;
 
@@ -405,6 +429,7 @@ let railVisit = 0;
 const visitListeners = new Set<() => void>();
 
 export const noteStoreRailPress = () => {
+  standLooks(state.listing);
   railVisit += 1;
   visitListeners.forEach((listener) => listener());
 };

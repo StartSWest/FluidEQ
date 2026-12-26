@@ -5,6 +5,7 @@ import { useEntitlement } from '../account/entitlementStore';
 import Glyph from '../community/Glyph';
 import { useTranslation } from '../utils/I18nContext';
 import { toggleGalleryLike } from './galleryActions';
+import LikeCount from './LikeCount';
 import { useScenePicture } from './scenePictures';
 import { useOwnsLook } from './sceneStore';
 
@@ -105,13 +106,9 @@ export function ScenePicture({ scene, className, label }: IScenePictureProps) {
   );
 }
 
-const useLikeCount = (likes: number) => {
-  const { locale } = useTranslation();
-  return new Intl.NumberFormat(locale, { notation: 'compact' }).format(likes);
-};
-
 interface ILikeButtonProps {
-  scene: IGalleryScene;
+  /** What is liked: a scene, or a look of the Store (`store/LookHeart.tsx`). */
+  scene: Pick<IGalleryScene, 'likes' | 'liked'>;
   name: string;
   onToggle: () => void;
   className?: string;
@@ -125,7 +122,6 @@ export function LikeButton({
   className,
 }: ILikeButtonProps) {
   const { t } = useTranslation();
-  const count = useLikeCount(scene.likes);
   const label = t('plus.like.label', { name, count: String(scene.likes) });
   return (
     <button
@@ -136,8 +132,7 @@ export function LikeButton({
       title={label}
       onClick={onToggle}
     >
-      <Glyph name="heart" />
-      <span className="gallery-like__count">{count}</span>
+      <LikeCount likes={scene.likes} />
     </button>
   );
 }
@@ -153,15 +148,13 @@ interface ILikeCountProps {
  * The count without the heart to press: on the member's own scene, and for
  * a member without Plus, where liking is not theirs to do.
  */
-export function LikeCount({ scene, title, className }: ILikeCountProps) {
-  const count = useLikeCount(scene.likes);
+export function LikeCountOnly({ scene, title, className }: ILikeCountProps) {
   return (
     <span
       className={`gallery-like is-count${className ? ` ${className}` : ''}`}
       title={title}
     >
-      <Glyph name="heart" />
-      <span className="gallery-like__count">{count}</span>
+      <LikeCount likes={scene.likes} />
     </span>
   );
 }
@@ -187,7 +180,7 @@ export function SceneHeart({ scene, name, own, className }: ISceneHeartProps) {
   const count = String(scene.likes);
   if (own || !owned) {
     return (
-      <LikeCount
+      <LikeCountOnly
         scene={scene}
         className={className}
         title={

@@ -214,6 +214,16 @@ const lookStore = {
     'Looks und Szenen, die Sie erhalten, erscheinen hier.',
   'lookStore.yours.kinds': 'Arten',
   'lookStore.yours.allKinds': 'Alle Arten',
+  'lookStore.sort.liked': 'Beliebteste',
+  'lookStore.sort.new': 'Neueste',
+  'lookStore.liked.lead': 'Was am besten gefällt und was gerade neu ist',
+  'lookStore.liked.eyebrow': 'Am beliebtesten',
+  'lookStore.liked.title': 'Was am besten gefällt',
+  'lookStore.liked.body':
+    'Die beliebtesten der letzten 30 Tage, je einer pro Art.',
+  'lookStore.arrivals.title': 'Gerade eingetroffen',
+  'lookStore.like.offline':
+    'Ihr „Gefällt mir“ wurde nicht gespeichert. Prüfen Sie die Verbindung und versuchen Sie es erneut.',
   'lookStore.scenes.create': 'Szene erstellen',
   'lookStore.scenes.createHint': 'Eine eigene Szene im Studio erstellen',
 };

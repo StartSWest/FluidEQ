@@ -14,6 +14,7 @@ import type {
   ILookDrawingsStep,
   TLookDrawings,
 } from '../../common/lookDevice';
+import type { ILookLikes } from '../../common/lookLikes';
 import { LOOK_PACK_ID, type ILookPack } from '../../common/lookPack';
 import type {
   TLookBuyOutcome,
@@ -38,6 +39,7 @@ import onWindowMessage from './windowMessages';
 const CHANNELS = [
   'look-store-get',
   'look-store-buy',
+  'look-store-like',
   'look-store-preview',
   'look-store-fetch',
   'look-store-kept',
@@ -150,6 +152,22 @@ export const registerLookStoreIpc = ({
         ? looks.buy(packId, price)
         : Promise.resolve(unavailable);
     },
+  );
+
+  // The window is told the server's count, or nothing when it did not take.
+  ipcMain.handle(
+    'look-store-like',
+    (
+      _event,
+      packId: unknown,
+      liked: unknown,
+    ): Promise<ILookLikes | undefined> =>
+      typeof packId === 'string' &&
+      LOOK_PACK_ID.test(packId) &&
+      typeof liked === 'boolean' &&
+      isAccountConfigured(config)
+        ? looks.like(packId, liked)
+        : Promise.resolve(undefined),
   );
 
   ipcMain.handle(

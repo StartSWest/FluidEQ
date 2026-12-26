@@ -25,12 +25,14 @@ import {
   isScenePackEnvelope,
   type IScenePackEnvelope,
 } from '../../common/scenePacks';
+import { withLikes, type ILookLikes } from '../../common/lookLikes';
 import type { IEncryptedJsonStore } from '../encryptedJsonStore';
 import type { IDefaultLook } from './defaultLook';
 import { createKeptLooks, type ILookStoreRecord } from './keptLooks';
 import type { ILookFiles } from './lookFiles';
 import type { IGalleryAuth } from './galleryAccess';
 import { rpc } from './galleryApi';
+import { fetchMyLookLikes, sendLookLike } from './lookLikes';
 import createLookPreviews from './lookPreviews';
 import type { TSceneMediaItem, TSceneMediaOutcome } from './sceneMediaApi';
 
@@ -64,6 +66,8 @@ export interface ILookStoreService {
    */
   fetchPack(packId: string): Promise<TLookFetchOutcome>;
   buy(packId: string, price: number): Promise<TLookBuyOutcome>;
+  /** Likes a look or takes it back (premium 0216); undefined when it did not take. */
+  like(packId: string, liked: boolean): Promise<ILookLikes | undefined>;
   /**
    * One Store picture, by the address of its kept file (`keptPictures.ts`) or,
    * where none could be kept, as a data URL; undefined while it cannot be had.
@@ -209,6 +213,9 @@ export const createLookStore = ({
     );
   };
 
+  /** The likes given and taken back since the listing was last asked for. */
+  const answered = new Map<string, ILookLikes>();
+
   /** Asks the server for the listing: what went wrong, or nothing. */
   const ask = async (
     userId: string,
@@ -218,8 +225,13 @@ export const createLookStore = ({
       return 'signed-out';
     }
     let response: Response;
+    let mine: ReadonlySet<string> | undefined;
+    answered.clear();
     try {
-      response = await rpc(auth, 'look_packs', {});
+      [response, mine] = await Promise.all([
+        rpc(auth, 'look_packs', {}),
+        fetchMyLookLikes(auth),
+      ]);
     } catch {
       return 'offline';
     }
@@ -233,7 +245,26 @@ export const createLookStore = ({
     if (!response.ok) {
       return 'server';
     }
-    const listing = parseLookListing(await response.json());
+    const listed = parseLookListing(await response.json());
+    // Not answered which are theirs: the hearts stay lit as they were.
+    const was = looks.record();
+    const likedIds =
+      mine ??
+      new Set(
+        (was?.userId === userId ? was.listing : [])
+          .filter(({ liked }) => liked)
+          .map(({ id }) => id),
+      );
+    const listing = listed.map((look) => {
+      // A heart pressed while this was on its way was answered after it.
+      const later = answered.get(look.id);
+      if (later) {
+        return withLikes(look, later);
+      }
+      return look.likes !== undefined && likedIds.has(look.id)
+        ? { ...look, liked: true as const }
+        : look;
+    });
     askedAsMember = plusMember();
     if (accountId() !== userId) {
       return 'signed-out';
@@ -432,6 +463,29 @@ export const createLookStore = ({
     };
   };
 
+  const like = async (
+    packId: string,
+    liked: boolean,
+  ): Promise<ILookLikes | undefined> => {
+    const userId = accountId();
+    const auth = userId ? await authFor(userId) : undefined;
+    const answer = auth ? await sendLookLike(auth, packId, liked) : undefined;
+    const current = looks.record();
+    if (!answer || accountId() !== userId) {
+      return undefined;
+    }
+    answered.set(packId, answer);
+    if (current && current.userId === userId) {
+      looks.adopt({
+        ...current,
+        listing: current.listing.map((look) =>
+          look.id === packId ? withLikes(look, answer) : look,
+        ),
+      });
+    }
+    return answer;
+  };
+
   // Plus starting or ending changes which looks are the account's. Ending:
   // the files Plus gave are deleted from this computer at once, connected or
   // not (the terms say so). Either way the window is told from what is kept,
@@ -470,6 +524,7 @@ export const createLookStore = ({
     refreshNow,
     fetchPack,
     buy,
+    like,
     preview: createLookPreviews({
       auth: async () => {
         const userId = accountId();

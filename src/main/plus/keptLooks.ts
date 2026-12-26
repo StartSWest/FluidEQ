@@ -10,6 +10,7 @@ import {
   type ILookListing,
   type ILookStore,
 } from '../../common/lookStore';
+import { withoutLikes } from '../../common/lookLikes';
 import { readLookPack, type ILookPack } from '../../common/lookPack';
 import type { IEncryptedJsonStore } from '../encryptedJsonStore';
 import type { IDefaultLook } from './defaultLook';
@@ -72,6 +73,10 @@ const MAX_READ = 2;
  */
 const atVersion = (pack: ILookPack, version: number): ILookPack =>
   pack.version === version ? pack : { ...pack, version };
+
+/** A record but for the likes, which move with every heart anybody presses. */
+const saysOf = (record: ILookStoreRecord): string =>
+  JSON.stringify({ ...record, listing: record.listing.map(withoutLikes) });
 
 export interface IKeptLooks {
   /** The listing and the files here, whoever they were for. */
@@ -174,11 +179,15 @@ export const createKeptLooks = ({
     return record;
   };
 
+  /**
+   * Likes alone are no news: written and told, they would be both at every
+   * return to an open Store. Whoever asked has them in the answer.
+   */
   const adopt = (next: ILookStoreRecord, came?: ILookPack) => {
     const before = record;
     record = next;
     loaded = true;
-    if (before && JSON.stringify(before) === JSON.stringify(next)) {
+    if (before && saysOf(before) === saysOf(next)) {
       return;
     }
     if (store.available()) {

@@ -209,6 +209,17 @@ const lookStore = {
   'lookStore.yours.none': 'Стили и сцены, которые вы получите, появятся здесь.',
   'lookStore.yours.kinds': 'Виды',
   'lookStore.yours.allKinds': 'Все виды',
+  'lookStore.sort.liked': 'По лайкам',
+  'lookStore.sort.new': 'Новые',
+  'lookStore.liked.lead':
+    'Что нравится больше всего и что только что появилось',
+  'lookStore.liked.eyebrow': 'Больше всего лайков',
+  'lookStore.liked.title': 'Что нравится больше всего',
+  'lookStore.liked.body':
+    'Самое популярное за последние 30 дней, по одному каждого вида.',
+  'lookStore.arrivals.title': 'Только что появились',
+  'lookStore.like.offline':
+    'Ваш лайк не сохранён. Проверьте подключение и попробуйте снова.',
   'lookStore.scenes.create': 'Создать сцену',
   'lookStore.scenes.createHint': 'Создайте свою сцену в Studio',
 };

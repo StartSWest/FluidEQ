@@ -203,6 +203,16 @@ const lookStore = {
   'lookStore.yours.none': '얻은 룩과 장면이 여기에 표시됩니다.',
   'lookStore.yours.kinds': '종류',
   'lookStore.yours.allKinds': '모든 종류',
+  'lookStore.sort.liked': '좋아요 많은 순',
+  'lookStore.sort.new': '최신',
+  'lookStore.liked.lead': '가장 사랑받는 룩과 막 도착한 룩',
+  'lookStore.liked.eyebrow': '좋아요 많음',
+  'lookStore.liked.title': '가장 사랑받는 룩',
+  'lookStore.liked.body':
+    '지난 30일 동안 좋아요를 가장 많이 받은 룩을 종류별로 하나씩.',
+  'lookStore.arrivals.title': '막 도착한 룩',
+  'lookStore.like.offline':
+    '좋아요가 저장되지 않았습니다. 연결을 확인하고 다시 시도하세요.',
   'lookStore.scenes.create': '장면 만들기',
   'lookStore.scenes.createHint': '스튜디오에서 나만의 장면 만들기',
 };

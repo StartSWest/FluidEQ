@@ -18,11 +18,14 @@ import {
   type ILookListing,
   type TLookListingKind,
 } from '../../common/lookStore';
+import { anyLiked, mostLikedFirst } from '../../common/lookLikes';
 import { lookMatches, lookQueryWords } from '../../common/lookSearch';
 import { lookItem } from '../../common/storeSteps';
 import Glyph from '../community/Glyph';
 import GalleryEmpty from '../plus/GalleryEmpty';
+import { useGalleryNotice, type IGalleryNotice } from '../plus/galleryActions';
 import GallerySearch from '../plus/GallerySearch';
+import PlusToastStack from '../plus/PlusToastStack';
 import { openPlusPlace } from '../plus/plusNavigation';
 import SaleFrom from '../plus/saleFrom';
 import { useTranslation } from '../utils/I18nContext';
@@ -31,7 +34,9 @@ import { GhostCard } from '../plus/GallerySkeleton';
 import LookPage from './LookPage';
 import LookCard from './LookCard';
 import LooksPlusBand, { plusBandShows } from './LooksPlusBand';
+import { useLookStandings } from './lookStandings';
 import ShelfParade from './ShelfParade';
+import ShelfSort, { type TShelfOrder } from './ShelfSort';
 import {
   useBoughtScenes,
   YoursKindFilter,
@@ -219,6 +224,10 @@ export default function StoreLooks({ place }: { place: TStoreLookPlace }) {
     value: TYoursFilter;
   }>({ place, value: 'all' });
   const yoursFilter = kindPick.place === place ? kindPick.value : 'all';
+  // How the shelves are ordered: the same on each while the Store is open.
+  const [order, setOrder] = useState<TShelfOrder>('liked');
+  const standings = useLookStandings();
+  const notice = useGalleryNotice();
   const bought = useBoughtScenes();
   const { known, listing, failure, plusMember } = useLookStore();
   // A page belongs to the rail's visit it was opened in (`useStoreRailVisit`).
@@ -248,12 +257,26 @@ export default function StoreLooks({ place }: { place: TStoreLookPlace }) {
     }
   }, [requested, listing, visit]);
   const looks = shownIn(place, listing, plusMember);
+  // Until the listing comes the orders hold their place; a server from before
+  // likes (premium 0216) has none to order by, and the shelf is as it was.
+  const isShelf = place !== 'featured' && place !== 'yours';
+  const isSorted =
+    isShelf && (!known || looks.some(({ likes }) => likes !== undefined));
+  const isByLikes = place === 'featured' && anyLiked(looks, standings);
   const kinds = place === 'yours' ? yoursKinds(looks, bought) : [];
   const filter = kinds.some((kind) => kind === yoursFilter)
     ? yoursFilter
     : 'all';
   const opened =
     open === undefined ? undefined : listing.find(({ id }) => id === open);
+
+  // What a heart or a scene's card said back, on every page of the Store.
+  const toasts = (
+    <PlusToastStack<IGalleryNotice>
+      sources={{ gallery: notice }}
+      text={(entry) => t(entry.key, entry.vars)}
+    />
+  );
 
   if (opened) {
     // More of its kind under it: what is sold or the account's, newest first.
@@ -287,6 +310,7 @@ export default function StoreLooks({ place }: { place: TStoreLookPlace }) {
             </div>
           </section>
         )}
+        {toasts}
       </div>
     );
   }
@@ -360,7 +384,9 @@ export default function StoreLooks({ place }: { place: TStoreLookPlace }) {
     }
     // The search narrows the cards only: the shelf's head stays where it
     // is, so typing never moves the page under the field.
-    const found = looks.filter((look) =>
+    const ordered =
+      isSorted && order === 'liked' ? mostLikedFirst(looks, standings) : looks;
+    const found = ordered.filter((look) =>
       lookMatches(look.names, words, locale),
     );
     content = (
@@ -393,7 +419,9 @@ export default function StoreLooks({ place }: { place: TStoreLookPlace }) {
       <div className="gallery-pinned look-store__head">
         <div className="look-store__heading">
           <h2 className="look-store__title">{t(HEAD[place].title)}</h2>
-          <p className="look-store__lead">{t(HEAD[place].lead)}</p>
+          <p className="look-store__lead">
+            {t(isByLikes ? 'lookStore.liked.lead' : HEAD[place].lead)}
+          </p>
         </div>
         {place === 'yours' && (
           <YoursKindFilter
@@ -402,6 +430,7 @@ export default function StoreLooks({ place }: { place: TStoreLookPlace }) {
             onPick={(value) => setKindPick({ place, value })}
           />
         )}
+        {isSorted && <ShelfSort order={order} onPick={setOrder} />}
         {SEARCHED.includes(place) && (
           <GallerySearch
             value={query}
@@ -409,6 +438,7 @@ export default function StoreLooks({ place }: { place: TStoreLookPlace }) {
             onChange={(text) => setSearch({ place, text })}
           />
         )}
+        {toasts}
       </div>
       <div className="gallery-visualizers look-store">{content}</div>
     </>

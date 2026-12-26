@@ -24,6 +24,7 @@ import { useTranslation } from '../utils/I18nContext';
 import { useOnePlaying, useTileAttention } from '../utils/onePlaying';
 import { useLightWindow } from '../utils/windowSide';
 import { KIND_GLYPH } from './LookCard';
+import { LikesMark } from './LookHeart';
 import { LookPicture, LookTerms, kindKeyOf } from './LookParts';
 
 /** One piece the showcase holds: a look the Store sells, or a scene. */
@@ -33,6 +34,15 @@ export type TFeaturedPiece =
 
 /** How many pieces the showcase shows, side by side. */
 export const SHOWCASE_PIECES = 3;
+
+const withScene = (
+  scene: IGalleryScene | undefined,
+  looks: TFeaturedPiece[],
+): TFeaturedPiece[] =>
+  [...(scene ? [{ kind: 'scene' as const, scene }] : []), ...looks].slice(
+    0,
+    SHOWCASE_PIECES,
+  );
 
 /**
  * What the showcase shows: the newest scene, then the newest looks, one of a
@@ -51,9 +61,18 @@ export const showcasePieces = (
         (b.look.soldSince ?? 0) - (a.look.soldSince ?? 0) || a.at - b.at,
     )
     .map(({ look }): TFeaturedPiece => ({ kind: 'look', look }));
-  const first: TFeaturedPiece[] = scene ? [{ kind: 'scene', scene }] : [];
-  return [...first, ...newest].slice(0, SHOWCASE_PIECES);
+  return withScene(scene, newest);
 };
+
+/** The same three once people like looks: the scene, then `looks`, the most liked first. */
+export const likedPieces = (
+  scene: IGalleryScene | undefined,
+  looks: readonly ILookListing[],
+): TFeaturedPiece[] =>
+  withScene(
+    scene,
+    looks.map((look) => ({ kind: 'look', look })),
+  );
 
 const pieceId = (piece: TFeaturedPiece) =>
   piece.kind === 'look' ? piece.look.id : piece.scene.lookId;
@@ -126,6 +145,7 @@ function Tile({
         )}
         {scene && <ShowcaseScene scene={scene} attention={attention} />}
       </button>
+      <LikesMark likes={look ? look.likes : scene?.likes} />
       <div className="look-showcase__words">
         <div className="look-showcase__kind">
           <span className="look-showcase__eyebrow">

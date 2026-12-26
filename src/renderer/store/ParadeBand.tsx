@@ -19,6 +19,7 @@ import CoverFlow, { type ICoverFlowItem } from './CoverFlow';
  */
 export default function ParadeBand({
   titleId,
+  eyebrow,
   title,
   body,
   items,
@@ -27,6 +28,8 @@ export default function ParadeBand({
 }: {
   /** The id the title is given, which names the band for screen readers. */
   titleId: string;
+  /** What the pieces are, over the title; "New" on every parade but the most liked. */
+  eyebrow?: string;
   title: string;
   body: string;
   items: ICoverFlowItem[];
@@ -41,7 +44,9 @@ export default function ParadeBand({
       aria-labelledby={titleId}
     >
       <div className="themes-band__words">
-        <span className="themes-band__eyebrow">{t('lookStore.new')}</span>
+        <span className="themes-band__eyebrow">
+          {eyebrow ?? t('lookStore.new')}
+        </span>
         <h3 id={titleId} className="themes-band__title">
           {title}
         </h3>

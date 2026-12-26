@@ -13,6 +13,7 @@ import {
   type ILookPack,
   type TLookPackKind,
 } from './lookPack';
+import { likeCountOf } from './lookLikes';
 import { skinPhotos, type ISkinPhoto } from './skinPhotos';
 
 /**
@@ -75,6 +76,14 @@ export interface ILookListing {
    * that day (`lookIsOut`).
    */
   opensAt?: number;
+  /**
+   * How many accounts like it, and in the last 30 days (premium 0216); absent
+   * from a server before it, and then no heart is drawn (`lookLikes.ts`).
+   */
+  likes?: number;
+  recentLikes?: number;
+  /** Whether this account is one of them. */
+  liked?: true;
 }
 
 /** A look at one version of it, as main and the window name what each has. */
@@ -287,6 +296,7 @@ export const parseLookListing = (value: unknown): ILookListing[] => {
         : undefined);
     const names = parseLookNames(item.names);
     const { version, price } = item;
+    const likes = likeCountOf(item.likes);
     if (
       kind === undefined ||
       names === undefined ||
@@ -323,6 +333,9 @@ export const parseLookListing = (value: unknown): ILookListing[] => {
         ...(item.default === true && kind === 'theme'
           ? { isDefault: true as const }
           : {}),
+        ...(likes === undefined
+          ? {}
+          : { likes, recentLikes: likeCountOf(item.recent) ?? 0 }),
       },
     ];
   });

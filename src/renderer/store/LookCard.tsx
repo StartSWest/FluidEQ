@@ -23,6 +23,7 @@ import { useTranslation } from '../utils/I18nContext';
 import { useTileAttention } from '../utils/onePlaying';
 import BuyLookDialog from './BuyLookDialog';
 import LookCardFace from './LookCardFace';
+import LookHeart from './LookHeart';
 import { kindKeyOf, LookTerms } from './LookParts';
 import { useLookStore } from './lookStoreState';
 import {
@@ -140,11 +141,7 @@ export default function LookCard({
             {name}
           </button>
         </div>
-        <div
-          className="gallery-card__foot look-card__foot"
-          onPointerEnter={() => setAtKeys(true)}
-          onPointerLeave={() => setAtKeys(false)}
-        >
+        <div className="look-card__terms">
           {worn ? (
             <span className="look-chip look-chip--worn">
               <Glyph name="check" />
@@ -153,6 +150,16 @@ export default function LookCard({
           ) : (
             <LookTerms look={look} />
           )}
+        </div>
+        {/* As a scene's card has it, to the pixel: the heart at the foot's
+            start and the key at its end, on one line (Ivan, 2026-12-25:
+            "tiene que estar igual que en las escenas"). */}
+        <div
+          className="gallery-card__foot look-card__foot"
+          onPointerEnter={() => setAtKeys(true)}
+          onPointerLeave={() => setAtKeys(false)}
+        >
+          <LookHeart look={look} name={name} />
           {!worn && theirs && wear.state !== 'newer' && (
             // Disabled while its file is on its way: the key keeps its place.
             <button

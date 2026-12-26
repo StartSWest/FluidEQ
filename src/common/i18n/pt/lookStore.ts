@@ -210,6 +210,16 @@ const lookStore = {
   'lookStore.yours.none': 'Os looks e cenas que você conseguir aparecem aqui.',
   'lookStore.yours.kinds': 'Tipos',
   'lookStore.yours.allKinds': 'Todos os tipos',
+  'lookStore.sort.liked': 'Mais curtidos',
+  'lookStore.sort.new': 'Mais novos',
+  'lookStore.liked.lead': 'O que mais agrada e o que acabou de chegar',
+  'lookStore.liked.eyebrow': 'Mais curtidos',
+  'lookStore.liked.title': 'O que mais agrada',
+  'lookStore.liked.body':
+    'Os mais curtidos dos últimos 30 dias, um de cada tipo.',
+  'lookStore.arrivals.title': 'Acabou de chegar',
+  'lookStore.like.offline':
+    'Sua curtida não foi salva. Verifique a conexão e tente de novo.',
   'lookStore.scenes.create': 'Criar cena',
   'lookStore.scenes.createHint': 'Crie uma cena sua no Studio',
 };

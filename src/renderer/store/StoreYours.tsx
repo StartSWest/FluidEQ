@@ -215,7 +215,7 @@ function YoursSceneCard({ scene }: { scene: IOwnedScene }) {
           </span>
           {scene.official && <OfficialBadge />}
         </div>
-        <div className="gallery-card__foot look-card__foot">
+        <div className="look-card__terms">
           {playing ? (
             <span className="look-chip look-chip--worn">
               <Glyph name="check" />
@@ -237,6 +237,8 @@ function YoursSceneCard({ scene }: { scene: IOwnedScene }) {
                 : t('store.scene.yours')}
             </span>
           )}
+        </div>
+        <div className="gallery-card__foot look-card__foot">
           {!playing && (
             <button
               type="button"

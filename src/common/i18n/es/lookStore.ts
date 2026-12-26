@@ -212,6 +212,16 @@ const lookStore = {
   'lookStore.yours.none': 'Los looks y escenas que consigas aparecen aquí.',
   'lookStore.yours.kinds': 'Tipos',
   'lookStore.yours.allKinds': 'Todos los tipos',
+  'lookStore.sort.liked': 'Más gustados',
+  'lookStore.sort.new': 'Más nuevos',
+  'lookStore.liked.lead': 'Lo que más gusta y lo recién llegado',
+  'lookStore.liked.eyebrow': 'Más gustados',
+  'lookStore.liked.title': 'Lo que más gusta',
+  'lookStore.liked.body':
+    'Lo más gustado de los últimos 30 días, uno de cada tipo.',
+  'lookStore.arrivals.title': 'Recién llegados',
+  'lookStore.like.offline':
+    'Tu me gusta no se ha guardado. Comprueba la conexión y vuelve a intentarlo.',
   'lookStore.scenes.create': 'Crear escena',
   'lookStore.scenes.createHint': 'Haz una escena tuya en el Studio',
 };
