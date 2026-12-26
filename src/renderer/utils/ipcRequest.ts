@@ -62,6 +62,7 @@ import type { IEngineSetupResult } from 'main/engineSetup';
 import type { IMicFacts } from 'common/micFacts';
 import type { IWindowsMic } from 'common/windowsMic';
 import type { IMicSoundFile } from 'common/micSound';
+import { noteSoundRequest } from './soundAction';
 
 /**
  * One request to the main process, and how it is allowed to fail.
@@ -215,6 +216,7 @@ export const sendRequest = <Type>(
   lastRequestId += 1;
   const requestId = lastRequestId;
   window.electron.ipcRenderer.sendMessage(channel, args, requestId);
+  noteSoundRequest(channel);
 
   return new Promise<Type>((resolve, reject) => {
     waitForReply(replyChannel, requestId, (payload) => {
