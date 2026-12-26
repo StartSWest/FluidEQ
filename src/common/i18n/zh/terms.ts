@@ -363,6 +363,12 @@ const terms = {
   'terms.sent.lookGet.what': '你获取的外观，以及它花了多少点数',
   'terms.sent.lookGet.when': '当你确认获取时',
   'terms.sent.lookGet.who': '与你的账户一起保存，让外观一直归你',
+  'terms.sent.lookLike.what':
+    '你在商店里赞了哪个外观或取消了赞，以及你的登录令牌，用于显示哪些爱心是你点的',
+  'terms.sent.lookLike.when':
+    '你点击外观的爱心或取消点赞时，以及列出商店的外观时',
+  'terms.sent.lookLike.who':
+    '你的赞会随你的账户保存。所有已登录的人都能看到一个外观有多少个赞，但看不到是谁点的。',
   'terms.sent.lookWorn.what':
     '你使用的外观：窗口主题、DSP 皮肤、图表样式、顶部波形、电平表、滑块和旋钮各自使用的商店外观，或 FluidEQ 自带的外观',
   'terms.sent.lookWorn.when':

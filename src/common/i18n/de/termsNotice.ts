@@ -41,6 +41,8 @@ const termsNotice = {
     'Mit KI abstimmen steht nun unter dem, was Ihren Computer verlässt: Der KI-Assistent, bei dem Sie sich anmelden, erhält Zahlen über Ihre Musik und die Namen dessen, was Sie abstimmen lassen, nie das Audio.',
   'termsNotice.change.20':
     'Der Dienst von FluidEQ speichert jetzt mit Ihrem Konto, welche Looks Sie tragen, wann und wie oft Sie sie anlegen und an welcher Stelle der App Sie jeden Kauf oder kostenlosen Test begonnen haben; nur der Macher von FluidEQ sieht es. Der Shop zählt außerdem, als anonyme Tagessummen, wie oft jeder Look und jede Szene geöffnet, in der Vorschau angesehen oder zu „Kaufen“ oder „Plus holen“ geführt wird. Was Sie hören, wonach Sie suchen und wie lange Sie FluidEQ nutzen, wird nie gespeichert.',
+  'termsNotice.change.21':
+    'Looks im Shop können jetzt mit „Gefällt mir“ markiert werden. Ihr „Gefällt mir“ wird bei Ihrem Konto gespeichert, bis Sie es zurücknehmen; alle Angemeldeten sehen, wie viele ein Look hat, nie, von wem.',
 } as const;
 
 export default termsNotice;

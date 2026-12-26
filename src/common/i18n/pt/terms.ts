@@ -385,6 +385,12 @@ const terms = {
   'terms.sent.lookGet.when': 'Quando você confirma que quer obtê-lo',
   'terms.sent.lookGet.who':
     'Guardado com sua conta, para que o look continue sendo seu',
+  'terms.sent.lookLike.what':
+    'Qual look da Loja você curte, ou deixou de curtir, e seu token de acesso, para mostrar quais corações são seus',
+  'terms.sent.lookLike.when':
+    'Quando você clica no coração de um look ou retira uma curtida, e quando os looks da Loja são listados',
+  'terms.sent.lookLike.who':
+    'Sua curtida fica armazenada com sua conta. Quem entrou na conta vê quantas curtidas um look tem, nunca quem as deu.',
   'terms.sent.lookWorn.what':
     'Quais looks você usa: no tema de janela, na skin do DSP, no estilo de gráfico, na onda do topo, no medidor, nos controles deslizantes e nos botões giratórios, o look da Loja em cada um, ou o próprio do FluidEQ',
   'terms.sent.lookWorn.when':

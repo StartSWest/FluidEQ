@@ -155,7 +155,7 @@ The header takes you between FluidEQ’s pages and shows the sound as it plays. 
 8. Zoom, in the ≡ menu’s Look column, sizes everything to 75%, 100%, 125% or 150%, and Ctrl with +, − or 0 steps through the same four. On a screen narrower than 2K FluidEQ already draws its controls smaller, so as much fits at 100%.
 9. In the ≡ menu’s Features column, switch off the parts of FluidEQ you do not use: DSP, Mic, Gaming Lab, Library, Karaoke, Online Media or Share Audio. Off, a part leaves the header and runs nothing, at once and with no restart, and its settings wait for you. Everything, Sound and player, Audio processing only and Headphone EQ only switch several at once; the EQ, the audio engine and Plus are always on.
 
-> **Good to know:** Help opens this guide, What’s new, the audio troubleshooter and Report a problem. The ≡ menu beside it has three columns. On the left: the engine card, Fix audio problems, Restart Windows audio, the On/off key, importing EQ settings or an impulse response, Processes, which shows what each part of FluidEQ is using, Reset all settings, animations, Start with Windows (FluidEQ then starts in the tray, shaping your sound with no window open) and the language. Then Look, what the window wears, each part with its picture: the window theme with Brightness and Tint under it (Tint’s two swatches are the window’s colour and a second one for a gradient), the DSP skin, the graph style, the top wave, the meter, the sliders with their size, and the knobs. Press a part to choose another in Plus, or its × to take it off. Under them, Tint app icon (off at first; it puts the taskbar, tray and tray-menu icons in the window’s colours) and Zoom. FluidEQ starts wearing Blued Steel, a theme that comes with it: its × gives you the plain window for good, and Reset all settings puts it on again. Last, Features, the parts of FluidEQ that run. Notices stack at the bottom right of the window. The switch after the menus turns the window into the Compact player. At the largest zoom, tabs that no longer fit move into the top of the ≡ menu, the least used first.
+> **Good to know:** Help opens this guide, What’s new, the audio troubleshooter and Report a problem. The ≡ menu beside it has three columns. On the left: the engine card, Fix audio problems, Restart Windows audio, the On/off key, importing EQ settings or an impulse response, Processes, which shows what each part of FluidEQ is using, Reset all settings, animations, Start with Windows (FluidEQ then starts in the tray, shaping your sound with no window open) and the language. Then Look, what the window wears, each part with its picture: the window theme with Brightness and Tint under it (Tint’s two swatches are the window’s colour and a second one for a gradient), the DSP skin, the graph style, the top wave, the meter, the sliders with their size, and the knobs. Press a part to choose another in Plus, or its × to take it off. Under them, Tint app icon (off at first; it puts the taskbar, tray and tray-menu icons in the window’s colours) and Zoom. FluidEQ starts wearing Blued Steel, a theme that comes with it: its × gives you the plain window for good, and Reset all settings puts it on again. Last, Features, the parts of FluidEQ that run. Notices stack at the bottom right of the window. The switch after the menus turns the window into the Compact player. At the largest zoom, tabs that no longer fit move into the top of the ≡ menu, the least used first. From 1 December to 6 January Blued Steel hangs lights on the graph and the pet wears a hat; Seasonal decorations, in the ≡ menu, takes them off.
 
 <a id="player"></a>
 
@@ -253,7 +253,7 @@ FluidEQ runs on any Windows PC of the last ten years. Two parts ask for more tha
 3. Try the karaoke AI: separating a voice downloads a 713 MB model the first time, the pitch model adds about 360 MB, and noise removal 11 MB. With a DirectX 12 graphics card a four-minute song separates in around half a minute; on the processor alone it takes about four minutes. Keep 2 GB of memory free while it works.
 4. Aim for this if you can: Windows 11, 8 GB of memory, graphics from 2018 onwards, and 3 GB of disk free if you use the AI features.
 
-> **Good to know:** Everything but the AI models is in the installer, and those download only when you first use the feature. Processes, in the actions menu, shows what each part of FluidEQ is using on your machine right now.
+> **Good to know:** Everything but the AI models is in the installer, and those download only when you first use the feature. Processes, in the actions menu, shows what each part of FluidEQ is using on your machine right now. Drag the line at the end of a column’s heading to size it; a double-click puts it back.
 
 <a id="engine"></a>
 
@@ -1039,7 +1039,7 @@ Standard styles are free drawings of the live sound that you can colour and desi
 3. On a standard style, press Edit look to change its colours, motion and peaks. Save changes the style itself, Save as copy makes a look of your own under From: Yours, and Restore original brings FluidEQ’s back. Its colours are a gradient: pick a ready-made one, or press the bar to add a point, drag it and click it for its colour. Texture lays a pattern or a picture over it at the Tile size you choose, and Moves with the music lets it move. Body cuts the figure into Segments, Pixels, Lamps or Strata at the Cell size you choose, Light makes it Glass, Satin or a moving Sheen, Beat pulse flares it on every beat, and Particles throws Sparks, Motes or Flakes.
 4. Point at a look and press its star to keep it in Favourites, under Everything; Favourites are kept on this computer, and New and updated wears a sparkle. A style’s editor shows only the settings that style uses, and the Spectrogram takes a texture or a picture too.
 
-> **Good to know:** A scene brings its own colours: its controls, its colours and its attack and release are in Edit look, beside its name. Standard styles have graphics settings of their own in View, apart from scenes, both on Auto quality to start with, and scenes draw on the fast graphics card. If a scene cannot run on this computer, the graph draws a free style instead of a blank plot.
+> **Good to know:** A scene brings its own colours: its controls, its colours and its attack and release are in Edit look, beside its name. Standard styles have graphics settings of their own in View, apart from scenes, both on Auto quality to start with, and scenes draw on the fast graphics card. If a scene cannot run on this computer, the graph draws a free style instead of a blank plot. On the Analyzer, Fine detail in Edit look draws every note and harmonic on its own and writes the frequency of the loudest ones.
 
 <a id="plus"></a>
 
@@ -1050,7 +1050,7 @@ An account is optional: everything that was free runs on this computer without o
 ![Your account, Plus and credits](help/visualizers-rail.png)
 
 1. **Scenes** — Scenes by FluidEQ and members, ready for your music.
-2. **DSP skins** — Looks for FluidEQ itself, got with credits, or with Plus from the day each joins it.
+2. **DSP skins** — Looks for FluidEQ itself, got with credits, or with Plus from the day each joins it. The heart likes one, and Featured starts with the ones people like most.
 3. **Dynamic lighting** — Your RGB devices follow the scene.
 4. **Collapse the sidebar** — Folds the rail to its pictures; it opens again on hover.
 
@@ -1068,7 +1068,7 @@ An account is optional: everything that was free runs on this computer without o
 2. Choose Scenes. Open a scene, watch it, and press Get to keep it for good with a credit, or take Plus for every scene.
 3. For Plus, press Get Plus at the head of the Gallery and choose monthly or yearly; it is paid on Stripe, in your browser. Manage Plus, in your account, changes or cancels it, and Renew Plus takes a cancelled one up again.
 4. For more credits, open your account from that card and choose a pack. It is paid once on Stripe, in your browser.
-5. Never had Plus? Try Plus free, on the same page, gives you a whole week of it with no card. It simply ends.
+5. Never had Plus? Try Plus free, on the same page, gives you a whole week of it with no card. It simply ends. Without Plus, Dress your FluidEQ at the top of the sound panel shows the themes, graphs, scenes and knobs large, and your free week starts with the one you pick.
 6. Window themes, DSP skins, graph styles, knobs, sliders, top waves and meters are looks for FluidEQ itself, each kind on a shelf of its own; Featured opens on a parade of the newest. Wear one you have from its card, its page or Yours; Buy keeps one for good with credits, and one still on its way, under Coming soon, can be bought before its day and arrives on it. A look never changes the sound.
 7. A window theme dresses the whole window, its keys, switches, sliders, menus and dialogs included, and puts on the graph style, knobs, sliders, top wave and meter it brings. The ≡ menu’s Look column lists what you wear: press a part to choose another, or its × to take it off. The filters of the DSP page, the Mic page and the Gaming Lab become devices of the theme, worked as always, and the Compact player wears it too.
 8. The theme show changes your window by itself. Press Show on the cards of the themes you like, then Play in the title bar, in the ≡ menu’s Look column or in the compact player’s menu. Its panel sets how often it changes and in what order; press a theme in its list to go straight to it. A theme you put on yourself always wins, and Put mine back returns the window you had before. If that leaves the title bar full, Share a picture of FluidEQ is in the ≡ menu.
@@ -1249,7 +1249,7 @@ The Library gathers the music and videos on your drives in one page: the shelves
 7. Drag the edge of a column’s heading to widen that column alone; the list scrolls sideways once it is wider than the page, and a double-click on an edge brings back the table that fits. Right-click a playlist, in the rail or among the playlists, to play it, add it to Up next, rename it or delete it.
 8. The song playing takes new tags at once: it pauses for a moment and plays on. An album artist you type fills in the songs with no artist, and the cover’s menu gives any cover the album shows to every song.
 
-> **Good to know:** Hover FluidEQ’s button on the Windows taskbar for Previous, Play and Next, even while it is minimized. Drop music on the Library to play it. The Library needs the files where it found them: plug a drive back in, or add a moved folder again. A song whose file will not open is passed over, and the bar says which. A song in 5.1 or 7.1 plays with all its channels, folded into the two you listen on.
+> **Good to know:** Hover FluidEQ’s button on the Windows taskbar for Previous, Play and Next, even while it is minimized. Drop music on the Library to play it. The Library needs the files where it found them: plug a drive back in, or add a moved folder again. A song whose file will not open is passed over, and the bar says which. A song in 5.1 or 7.1 plays with all its channels, folded into the two you listen on. It plays as loud as the same music in stereo, and the meter under your outputs shows each of its channels.
 
 <a id="queue"></a>
 
@@ -1485,7 +1485,7 @@ Start with the source and output, then isolate the layer. A graph, a saved prese
 3. Everything looks right and the EQ still does nothing: Windows may be playing the music past the engine. The notice says so and offers one press to move the engine somewhere Windows will use; it costs a permission prompt and a second of silence.
 4. Distortion or excessive bass: leave Auto normalize on, reduce boosts and bypass layers one at a time. If it persists, use Report a problem and review the report before sending.
 
-> **Good to know:** F1 opens this guide. Esc closes an enlarged capture, then the guide. If the interface is too large, Ctrl + 0 resets zoom. Processes in the actions menu shows what each part of FluidEQ is doing.
+> **Good to know:** F1 opens this guide, and Ctrl + K the list of every key. Esc closes an enlarged capture, then the guide. If the interface is too large, Ctrl + 0 resets zoom. Processes in the actions menu shows what each part of FluidEQ is doing.
 
 <a id="forum"></a>
 

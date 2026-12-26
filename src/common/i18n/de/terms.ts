@@ -385,6 +385,12 @@ const terms = {
   'terms.sent.lookGet.when': 'Wenn Sie das Holen bestätigen',
   'terms.sent.lookGet.who':
     'Mit Ihrem Konto gespeichert, damit der Look Ihrer bleibt',
+  'terms.sent.lookLike.what':
+    'Welcher Look im Shop Ihnen gefällt oder nicht mehr gefällt, und Ihr Anmeldetoken, um zu zeigen, welche Herzen Ihre sind',
+  'terms.sent.lookLike.when':
+    'Wenn Sie auf das Herz eines Looks klicken oder ein „Gefällt mir“ zurücknehmen, und wenn die Looks des Shops aufgelistet werden',
+  'terms.sent.lookLike.who':
+    'Ihr „Gefällt mir“ wird bei Ihrem Konto gespeichert. Alle Angemeldeten sehen, wie viele „Gefällt mir“ ein Look hat, nie, von wem.',
   'terms.sent.lookWorn.what':
     'Welche Looks Sie tragen: für Fensterthema, DSP-Skin, Diagrammstil, obere Welle, Pegelanzeige, Schieberegler und Drehregler jeweils den Look aus dem Shop oder den eigenen von FluidEQ',
   'terms.sent.lookWorn.when':

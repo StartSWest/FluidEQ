@@ -388,6 +388,12 @@ const terms = {
   'terms.sent.lookGet.when': 'Quand vous confirmez l’obtenir',
   'terms.sent.lookGet.who':
     'Gardé avec votre compte, pour que le look reste à vous',
+  'terms.sent.lookLike.what':
+    'Quel look de la Boutique vous aimez, ou n’aimez plus, et votre jeton de connexion, pour montrer quels cœurs sont les vôtres',
+  'terms.sent.lookLike.when':
+    'Quand vous cliquez sur le cœur d’un look ou retirez un J’aime, et quand les looks de la Boutique sont listés',
+  'terms.sent.lookLike.who':
+    'Votre J’aime est conservé avec votre compte. Toute personne connectée voit combien de J’aime a un look, jamais qui les a donnés.',
   'terms.sent.lookWorn.what':
     'Les looks que vous portez : pour le thème de fenêtre, l’habillage DSP, le style de graphique, l’onde du haut, le vumètre, les curseurs et les boutons rotatifs, le look de la Boutique porté sur chacun, ou celui de FluidEQ',
   'terms.sent.lookWorn.when':

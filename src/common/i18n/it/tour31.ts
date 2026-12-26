@@ -60,17 +60,17 @@ const tour31 = {
   'tour.v31.also.delay':
     'Ogni filtro della pagina DSP dice il ritardo che aggiunge, e la Modalità gioco ne toglie di più.',
   'tour.v31.also.wave':
-    'Nella Libreria la barra di posizione disegna il brano, e i brani in 5.1 conservano le voci.',
+    'Nella Libreria la barra di posizione disegna il brano, e i brani in 5.1 conservano le voci e suonano forte come in stereo.',
   'tour.v31.also.onePlayer':
     '«Un solo lettore» ora parte spento: gli altri programmi continuano a suonare finché non lo accendi.',
   'tour.v31.also.lists':
-    'Gli elenchi lunghi di preset si aprono su due o tre colonne.',
+    'Gli elenchi lunghi di preset si aprono su due o tre colonne, e Ctrl+K mostra tutti i tasti a cui FluidEQ risponde.',
   'tour.v31.also.youtube':
     'Regola con l’IA funziona anche con un brano in riproduzione su YouTube.',
   'tour.v31.also.karaoke':
     'Il Creatore di karaoke scorre fluido e la sua barra resta chiara al 125% e al 150%.',
   'tour.v31.also.meters':
-    'Il misuratore d’uscita mostra anche quanto suona forte (RMS), e l’Analizzatore ha l’interruttore Dettaglio fine.',
+    'Il misuratore d’uscita mostra anche quanto suona forte (RMS), quello sotto le tue uscite mostra ogni canale di 5.1 e 7.1, e l’Analizzatore ha l’interruttore Dettaglio fine.',
   'tour.v31.also.themes':
     'Un tema può appendere luci, neve o una stella alla finestra e vestire la mascotte.',
   'tour.v31.also.assistant':

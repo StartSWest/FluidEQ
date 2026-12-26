@@ -383,6 +383,12 @@ const terms = {
   'terms.sent.lookGet.when': 'Cuando confirmas que lo quieres',
   'terms.sent.lookGet.who':
     'Se guarda con tu cuenta, para que el look siga siendo tuyo',
+  'terms.sent.lookLike.what':
+    'Qué look de la Tienda te gusta, o que ya no, y tu token de sesión, para mostrar qué corazones son tuyos',
+  'terms.sent.lookLike.when':
+    'Cuando pulsas el corazón de un look o retiras un me gusta, y cuando se piden los looks de la Tienda',
+  'terms.sent.lookLike.who':
+    'Tu me gusta se guarda con tu cuenta. Quien ha iniciado sesión ve cuántos me gusta tiene un look, nunca quién los dio.',
   'terms.sent.lookWorn.what':
     'Qué looks llevas: en el tema de ventana, la piel del DSP, el estilo de gráfica, la onda de arriba, el medidor, los deslizadores y las perillas, el look de la Tienda que lleva cada uno, o el propio de FluidEQ',
   'terms.sent.lookWorn.when':

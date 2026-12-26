@@ -421,6 +421,12 @@ const terms = {
   'terms.sent.lookGet.what': 'Which look you get, and how many credits it cost',
   'terms.sent.lookGet.when': 'When you confirm getting it',
   'terms.sent.lookGet.who': 'Kept with your account, so the look stays yours',
+  'terms.sent.lookLike.what':
+    'Which look you like in the Store, or that you no longer do, and your sign-in token, to show which hearts are yours',
+  'terms.sent.lookLike.when':
+    'When you press the heart on a look or take a like back, and when the Store’s looks are listed',
+  'terms.sent.lookLike.who':
+    'Your like is kept with your account. Everybody signed in sees how many likes a look has, never who gave them.',
   'terms.sent.lookWorn.what':
     'Which looks you wear: for the window theme, the DSP skin, the graph style, the top wave, the meter, the sliders and the knobs, the Store look on each, or FluidEQ’s own',
   'terms.sent.lookWorn.when':

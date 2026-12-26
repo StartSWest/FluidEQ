@@ -365,6 +365,12 @@ const terms = {
   'terms.sent.lookGet.what': '얻은 룩과 그 가격의 크레딧 수',
   'terms.sent.lookGet.when': '얻기를 확인할 때',
   'terms.sent.lookGet.who': '룩이 계속 귀하의 것이 되도록 계정에 보관됩니다',
+  'terms.sent.lookLike.what':
+    '스토어의 어떤 룩에 좋아요를 눌렀거나 취소했는지, 그리고 어떤 하트가 내 것인지 표시하기 위한 로그인 토큰',
+  'terms.sent.lookLike.when':
+    '룩의 하트를 누르거나 좋아요를 취소할 때, 그리고 스토어의 룩 목록을 불러올 때',
+  'terms.sent.lookLike.who':
+    '좋아요는 계정과 함께 보관됩니다. 로그인한 사람은 룩의 좋아요 수만 볼 수 있고, 누가 눌렀는지는 볼 수 없습니다.',
   'terms.sent.lookWorn.what':
     '사용하는 룩: 창 테마, DSP 스킨, 그래프 스타일, 상단 파형, 미터, 슬라이더, 노브 각각에 적용된 스토어 룩 또는 FluidEQ 기본 룩',
   'terms.sent.lookWorn.when':

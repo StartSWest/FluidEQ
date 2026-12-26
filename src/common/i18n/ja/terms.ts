@@ -381,6 +381,12 @@ const terms = {
   'terms.sent.lookGet.when': '手に入れることを確定したとき',
   'terms.sent.lookGet.who':
     'ルックがあなたのものであり続けるよう、アカウントとともに保管されます',
+  'terms.sent.lookLike.what':
+    'ストアのどのルックにいいねしたか、または取り消したかと、どのハートがあなたのものかを表示するためのサインイントークン',
+  'terms.sent.lookLike.when':
+    'ルックのハートを押したり、いいねを取り消したりするとき、およびストアのルックを一覧表示するとき',
+  'terms.sent.lookLike.who':
+    'あなたのいいねはアカウントとともに保存されます。サインインしている人にはルックのいいね数が見えますが、誰がいいねしたかは見えません。',
   'terms.sent.lookWorn.what':
     '使っているルック：ウィンドウテーマ、DSP スキン、グラフスタイル、上部の波形、メーター、スライダー、ノブのそれぞれについて、ストアのルックか FluidEQ 自身のものか',
   'terms.sent.lookWorn.when':

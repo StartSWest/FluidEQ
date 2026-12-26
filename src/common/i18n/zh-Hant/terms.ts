@@ -359,6 +359,12 @@ const terms = {
   'terms.sent.lookGet.what': '你取得的外觀，以及它花了多少點數',
   'terms.sent.lookGet.when': '當你確認取得時',
   'terms.sent.lookGet.who': '與你的帳戶一起保存，讓外觀一直屬於你',
+  'terms.sent.lookLike.what':
+    '你在商店裡為哪個外觀按讚或收回讚，以及你的登入權杖，用於顯示哪些愛心是你按的',
+  'terms.sent.lookLike.when':
+    '你按下外觀的愛心或收回讚時，以及列出商店的外觀時',
+  'terms.sent.lookLike.who':
+    '你的讚會隨你的帳戶保存。所有已登入的人都能看到外觀有多少讚，但絕不會看到是誰按的。',
   'terms.sent.lookWorn.what':
     '你使用的外觀：視窗主題、DSP 外觀、圖表樣式、頂部波形、音量表、滑桿和旋鈕各自使用的商店外觀，或 FluidEQ 內建的外觀',
   'terms.sent.lookWorn.when':

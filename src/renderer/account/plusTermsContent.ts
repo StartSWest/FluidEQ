@@ -146,6 +146,14 @@ const sentRows = (payoutsOpen: boolean): readonly ITermsSentRow[] => [
     who: 'terms.sent.lookGet.who',
   },
   {
+    // A like on a theme or a piece of the Store (revision 21, premium 0216).
+    id: 'look-like',
+    glyph: 'heart',
+    what: 'terms.sent.lookLike.what',
+    when: 'terms.sent.lookLike.when',
+    who: 'terms.sent.lookLike.who',
+  },
+  {
     // The looks a signed-in member wears, kept for FluidEQ's maker as a
     // scene added is (revision 20, premium 0179): told only when it changes.
     id: 'look-worn',

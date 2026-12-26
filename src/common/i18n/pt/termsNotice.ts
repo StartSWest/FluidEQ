@@ -41,6 +41,8 @@ const termsNotice = {
     'Ajustar com IA aparece entre o que sai do seu computador: o assistente de IA em que você entra recebe números sobre a sua música e os nomes do que você pede para ajustar, nunca o áudio.',
   'termsNotice.change.20':
     'O serviço do FluidEQ agora guarda com sua conta quais looks você usa, quando e quantas vezes os coloca, e em que lugar do app você começou cada compra ou teste gratuito; só o criador do FluidEQ vê isso. A Loja também conta, como totais diários anônimos, quantas vezes cada look e cada cena é aberto, visto em prévia ou levado a Comprar ou Assinar o Plus. O que você ouve, o que pesquisa e por quanto tempo usa o FluidEQ nunca são guardados.',
+  'termsNotice.change.21':
+    'Agora dá para curtir os looks da Loja. Sua curtida fica armazenada com sua conta até você retirá-la; quem entrou na conta vê quantas curtidas um look tem, nunca quem as deu.',
 } as const;
 
 export default termsNotice;

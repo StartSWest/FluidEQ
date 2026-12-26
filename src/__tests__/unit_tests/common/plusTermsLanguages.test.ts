@@ -518,10 +518,6 @@ describe('terms revision 20: the looks you wear', () => {
     hi: 'आपके इस्तेमाल किए लुक',
   };
 
-  it('is the revision this build carries', () => {
-    expect(PLUS_TERMS_VERSION).toBe(20);
-  });
-
   it('lists the looks worn and the Store’s counts among what the app sends, in every language, each its own words', () => {
     const KEYS = ['lookWorn', 'storeSteps'].flatMap((row) =>
       ['what', 'when', 'who'].map((part) => `terms.sent.${row}.${part}`),
@@ -594,5 +590,42 @@ describe('terms revision 20: the looks you wear', () => {
       (code) => !NOTICE[code]['termsNotice.change.20'],
     );
     expect(silent).toEqual([]);
+  });
+});
+
+/**
+ * Revision 21 (Ivan, 2026-12-25; premium 0216): a like on a look of the Store
+ * is kept with the account.
+ */
+describe('terms revision 21: likes on looks', () => {
+  const CODES = Object.keys(TERMS) as TCode[];
+
+  it('is the revision this build carries', () => {
+    expect(PLUS_TERMS_VERSION).toBe(21);
+  });
+
+  it('says what is sent, when and who sees it, in every language in its own words', () => {
+    const KEYS = ['what', 'when', 'who'].map(
+      (part) => `terms.sent.lookLike.${part}`,
+    );
+    const wrong = CODES.flatMap((code) =>
+      KEYS.filter(
+        (key) =>
+          !TERMS[code][key] ||
+          (code !== 'en' && TERMS[code][key] === TERMS.en[key]),
+      ).map((key) => `${code} ${key}`),
+    );
+    expect(wrong).toEqual([]);
+    expect(enTerms['terms.sent.lookLike.who']).toMatch(
+      /kept with your account\..*never who gave them/,
+    );
+    // Likes were already among what goes with a deleted account.
+    expect(enTerms['terms.keep.p4']).toMatch(/likes/);
+  });
+
+  it('says what changed, in every language', () => {
+    expect(
+      CODES.filter((code) => !NOTICE[code]['termsNotice.change.21']),
+    ).toEqual([]);
   });
 });

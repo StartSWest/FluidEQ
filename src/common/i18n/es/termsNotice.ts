@@ -41,6 +41,8 @@ const termsNotice = {
     'Afinar con IA figura entre lo que sale de tu ordenador: el asistente de IA en el que inicias sesión recibe números sobre tu música y los nombres de lo que le pides afinar, nunca el audio.',
   'termsNotice.change.20':
     'El servicio de FluidEQ ahora guarda con tu cuenta qué looks llevas, cuándo y cuántas veces te los pones, y en qué lugar de la app empezaste cada compra o prueba gratuita; solo lo ve el creador de FluidEQ. La Tienda también cuenta, como totales diarios anónimos, cuántas veces se abre cada look y cada escena, se ve en vista previa o se lleva a Comprar o a Hazte Plus. Nunca se guarda qué escuchas, qué buscas ni cuánto tiempo usas FluidEQ.',
+  'termsNotice.change.21':
+    'Ahora se puede dar me gusta a los looks de la Tienda. Tu me gusta se guarda con tu cuenta hasta que lo retires; quien ha iniciado sesión ve cuántos me gusta tiene un look, nunca quién los dio.',
 } as const;
 
 export default termsNotice;

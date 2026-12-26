@@ -309,6 +309,14 @@
  * what is never recorded instead: what is played, searches, time in the app.
  * From this revision every signed-in account is told, not only members.
  */
+/*
+ * Revision 21, for the release after 3.1 (Ivan, 2026-12-25: likes on themes
+ * and pieces; premium 0216): a like on a look of the Store is kept with the
+ * account until it is taken back, and everybody signed in sees how many a look
+ * has: a row among what the app sends. Likes were already among what goes with
+ * a deleted account. A raise, because 3.1 carries 20 to the public. No floor
+ * moves: a like asks nobody to agree again.
+ */
 /** Internal acceptance revision used by checkout, publishing and saved agreements.
  * Do not reset it: pre-release revisions may already be recorded by the server.
  *
@@ -319,7 +327,7 @@
  * carries the text all the same, or its record names a text it has not
  * published.
  */
-export const PLUS_TERMS_VERSION = 20;
+export const PLUS_TERMS_VERSION = 21;
 
 /** Published editions. Pre-release acceptance revisions are not editions. */
 export const PLUS_TERMS_EDITION = 12;

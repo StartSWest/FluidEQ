@@ -80,7 +80,8 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   chorus is before you go there. The compact player has it too.
 - **A song in 5.1 keeps its voices.** On headphones or two speakers, a file with
   more than two channels played its first two alone, and the singer, who is in
-  the centre, went missing. Every channel is folded in now.
+  the centre, went missing. Every channel is folded in now, and it plays as loud
+  as the same music in stereo, where it was some 8 to 10 dB under it.
 - **A drive that does not answer loses nothing.** Its songs stay in the Library
   as they were, instead of leaving it.
 
@@ -161,6 +162,14 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
 - **A picture of FluidEQ, taken as a camera takes it.** The camera in the title
   bar flashes and clicks as it takes the window's picture, and shows it to you
   larger before you share it.
+- **Every key, in one place.** Ctrl+K, or **Keys** in the Help menu, opens a list
+  of every key FluidEQ answers, over a keyboard drawn with the ones that work
+  where you are. Search it by what a key does, or press one to be told without
+  doing it. The keys that are letters answer on a Russian, Greek or Hindi keyboard
+  too.
+- **Processes stands still.** The list no longer moves as its figures change, each
+  one says exactly what that part takes, and its columns can be made wider or
+  narrower by hand.
 - **The graph's View menu says its keys** beside each choice, such as Ctrl+W for
   the wave and Ctrl+G for the grid. A look's colouring and the automatic change
   of scenes are there too, as well as where they were. The level meter has no
@@ -224,6 +233,12 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
 - **A look goes on whole.** What a theme or a piece draws with is brought to your
   computer first, with how much is left on its button, and then it goes on in
   one step. Until then you keep what you were wearing.
+- **Plus opens at once.** The pictures of the looks and the looks you have are kept
+  on your computer, and only what changed is brought again.
+- **Like a theme or a piece.** The heart on its card and on its page likes it, as
+  on a scene. Featured starts with what people liked most in the last 30 days,
+  with what just arrived right under it, and every shelf sorts by **Most liked**
+  or **Newest**.
 - **Every filter of a DSP skin, before you choose it.** Its page in Plus shows a
   photo of each filter, one after another. Put it on from a photo, and FluidEQ
   opens on that filter.
@@ -279,17 +294,16 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   then all of them.
 - **Themes that dress the window.** A theme can hang lights, snow or a star
   on the window, snow or a garland on its dialogs, and give the pet something to
-  wear. On
-  Windows its lights can stand outside the window as well. They stay still
-  when Windows is set to show less motion.
+  wear. On Windows its lights can stand outside the window as well. They stay
+  still when Windows is set to show less motion.
 - **Blued Steel, drawn anew.** The theme FluidEQ opens with has a graph and an
   output meter of its own, for everybody, and its graph asks less of the
   computer's graphics than the one before. Its sliders are steel faders with a
   lit line, in slots cut into dark blued steel, and its knobs are the same steel
   turned round, a lit line on each and its value lit around it.
 - **Christmas on Blued Steel.** From 1 December to 6 January, the theme
-  FluidEQ opens with hangs lights on the EQ's graph, and the pet wears a hat. **Seasonal decorations** in the main menu, under Tint,
-  takes it all off.
+  FluidEQ opens with hangs lights on the EQ's graph, and the pet wears a hat.
+  **Seasonal decorations** in the main menu, under Tint, takes it all off.
 - **The theme FluidEQ opens with stays fresh.** With an account, FluidEQ brings
   the newest version of its default theme by itself and keeps it on this
   computer. A theme you chose, or a window you left bare, stays as it is.
@@ -334,6 +348,9 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
 
 #### Terms
 
+- **Terms, revision 21.** The themes and pieces you like are kept with your
+  account until you take the like back. Whoever is signed in sees how many likes
+  a look has, and never whose.
 - **Terms, revision 20.** With an account, the looks you wear are kept with
   it, and so is where in the app you started a purchase or a free week. Plus
   counts how often each look and scene is opened, previewed or taken to Buy
