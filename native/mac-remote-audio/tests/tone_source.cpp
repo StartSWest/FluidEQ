@@ -1,11 +1,13 @@
 /* FluidEQ — GPL-3.0-or-later */
 #include "audio_backend.h"
+#include "audio_permission.h"
 #include "parent_watch.h"
 #include <cmath>
 #include <cstdlib>
 #include <iostream>
 #include <numbers>
 #include <string>
+#include <string_view>
 #include <unistd.h>
 
 // A positive control for the no-feedback check: the SAME very quiet tone
@@ -26,6 +28,14 @@ struct Source {
   }
 };
 int main(int argc, char** argv) {
+  // Asked by the test before it captures anything. macOS answers for whoever
+  // started this process, which is who started the capture helper as well.
+  if (argc == 2 && std::string_view(argv[1]) == "--sound-permission") {
+    std::cout << fluideq_mac::audio_permission_word(
+                     fluideq_mac::sound_permission())
+              << std::endl;
+    return 0;
+  }
   feq_watch_parent(static_cast<uint32_t>(getppid()), nullptr);
   Source source;
   if (argc == 2) {

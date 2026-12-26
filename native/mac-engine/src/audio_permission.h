@@ -34,6 +34,16 @@ enum class AudioPermission {
 
 AudioPermission audio_permission() noexcept;
 
+/**
+ * The list for the sound alone, whatever the screen's says.
+ *
+ * With the screen allowed and the sound not yet asked, macOS 15.8 still puts
+ * its question on the screen when a tap is opened, and Core Audio holds the
+ * caller until somebody answers (seen on GitHub's Mac, 2026-12-25). Whoever
+ * must not end up waiting on a person asks this one.
+ */
+AudioPermission sound_permission() noexcept;
+
 /** `granted`, `denied` or `unknown`: what `--audio-permission` prints. */
 const char* audio_permission_word(AudioPermission permission) noexcept;
 

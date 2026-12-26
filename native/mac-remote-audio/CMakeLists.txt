@@ -26,10 +26,13 @@ set_target_properties(fluideq-mac-remote-audio PROPERTIES
 
 add_executable(fluideq-mac-share-source
   tests/tone_source.cpp ../dsp-host/src/parent_watch.cpp
+  ../mac-engine/src/audio_permission.cpp
   ../dsp-host/src/platform/macos/coreaudio_backend.cpp)
-target_include_directories(fluideq-mac-share-source PRIVATE ../dsp-host/src)
+target_include_directories(fluideq-mac-share-source PRIVATE
+  ../mac-engine/src ../dsp-host/src)
 target_link_libraries(fluideq-mac-share-source PRIVATE feq_strict
-  "-framework CoreAudio" "-framework AudioUnit")
+  "-framework CoreAudio" "-framework CoreFoundation"
+  "-framework AudioUnit")
 
 find_program(FEQ_SHARE_NODE node)
 if(FEQ_SHARE_NODE)

@@ -48,22 +48,36 @@ int ask(Preflight preflight, const char* service) noexcept {
 
 }  // namespace
 
-AudioPermission audio_permission() noexcept {
+AudioPermission sound_permission() noexcept {
   const Preflight preflight = preflight_function();
   if (preflight == nullptr) {
     return AudioPermission::unknown;
   }
+  switch (ask(preflight, "kTCCServiceAudioCapture")) {
+    case kAllowed:
+      return AudioPermission::granted;
+    case kRefused:
+      return AudioPermission::denied;
+    default:
+      return AudioPermission::unknown;
+  }
+}
+
+AudioPermission audio_permission() noexcept {
   // The sound alone first, the list macOS adds an app to when it asks; the
   // screen's list allows the sound as well, and it is the one that allowed
   // the engine in development (coreaudiod checked it for Terminal,
-  // 2026-09-21).
-  const int sound = ask(preflight, "kTCCServiceAudioCapture");
-  if (sound == kAllowed ||
-      ask(preflight, "kTCCServiceScreenCapture") == kAllowed) {
-    return AudioPermission::granted;
+  // 2026-09-21). macOS 15.8 asked about the sound all the same: whoever
+  // cannot wait for that answer asks `sound_permission`.
+  const AudioPermission sound = sound_permission();
+  if (sound == AudioPermission::granted) {
+    return sound;
   }
-  return sound == kRefused ? AudioPermission::denied
-                           : AudioPermission::unknown;
+  const Preflight preflight = preflight_function();
+  const bool is_screen_allowed =
+      preflight != nullptr &&
+      ask(preflight, "kTCCServiceScreenCapture") == kAllowed;
+  return is_screen_allowed ? AudioPermission::granted : sound;
 }
 
 const char* audio_permission_word(AudioPermission permission) noexcept {

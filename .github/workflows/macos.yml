@@ -9,12 +9,61 @@ on:
 permissions:
   contents: read
 
+# Two Macs, not one after the other: the native tests take 38 minutes here and
+# the app's own 73 (both measured in December 2026), which is over the 90 a job
+# has. In one job the second half waited on the first, and no run
+# ever reached it. A Mac GitHub had none of is asked for again by itself
+# (`gh run rerun --failed`), and the half that finished is kept.
 jobs:
-  apple-silicon:
+  engine:
+    name: Engine (Apple Silicon)
     runs-on: macos-15
     timeout-minutes: 90
     env:
       CTEST_PARALLEL_LEVEL: '3'
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 11.7.0
+          run_install: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Verify Apple Silicon toolchain
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = arm64
+          cmake --version
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      # `mac-share-audio` records what this Mac plays, and the first time macOS
+      # asks the person at the screen. Nobody is at this one, and GitHub's image
+      # answers for the microphone and the screen but not for the sound. So
+      # whoever it lets use the microphone may record the sound too, before
+      # anything asks: Core Audio keeps later captures waiting behind a question
+      # that is already up. The machine is thrown away after the job.
+      - name: Let the tests record what this Mac plays
+        run: |
+          set -euo pipefail
+          sqlite3 "$HOME/Library/Application Support/com.apple.TCC/TCC.db" "
+            create temp table allowed as
+              select * from access where service = 'kTCCServiceMicrophone';
+            update allowed set service = 'kTCCServiceAudioCapture';
+            insert or replace into access select * from allowed;
+            select client || ' may record the sound' from access
+              where service = 'kTCCServiceAudioCapture';"
+      - name: Build and test native processing without opening the app
+        run: pnpm exec ts-node .erb/scripts/build-native-dsp.ts --test
+
+  app:
+    name: App (Apple Silicon)
+    runs-on: macos-15
+    timeout-minutes: 90
+    env:
       # The type check needs 3.4 GB (measured 2026-12-24) and Node stops at 2 on
       # this runner: every run ended there, before the native build and tests.
       NODE_OPTIONS: --max-old-space-size=5120
@@ -47,7 +96,17 @@ jobs:
           pnpm typecheck:encoding
       - name: Build native engine and production bundles
         run: pnpm build
-      - name: Test native processing without opening the app
-        run: pnpm exec ts-node .erb/scripts/build-native-dsp.ts --test
+      # In the first run that ended (51807569381) the whole of Jest stood still 122
+      # times, 3 to 12 seconds each, and three tests that were running then went
+      # over their 5 seconds. GitHub's Windows machine has none of it. The heap
+      # after each suite and the pages this Mac swapped, before and after, say
+      # whether that is Node clearing a heap that no longer fits in memory.
       - name: Test app logic
-        run: pnpm test:jest --runInBand
+        run: |
+          set -euo pipefail
+          sysctl hw.memsize
+          vm_stat | grep -E 'Swap(in|out)s'
+          pnpm test:jest --runInBand --logHeapUsage
+      - name: What the tests made this Mac swap
+        if: always()
+        run: vm_stat | grep -E 'Swap(in|out)s'
