@@ -9,9 +9,10 @@ import type { IScenePack } from 'common/scenePacks';
 import { isMemberLookId } from 'common/memberScenes';
 import { useAccount } from '../account/accountStore';
 import { useEntitlement } from '../account/entitlementStore';
+import { reportError } from '../utils/logger';
+import { keepPicture, readKeptPictures } from './keptLookPictures';
 import { memberPictureWouldNotBuild } from './lookRecovery';
 import { isSceneRenderingAvailable } from './sceneHealth';
-import { blobAsDataUrl } from './sceneStill';
 import { drawShowcaseInWorker } from './sceneStillClient';
 
 /**
@@ -26,7 +27,9 @@ import { drawShowcaseInWorker } from './sceneStillClient';
  * swatch glyph.
  *
  * Drawn one at a time and only for rows scrolled near the list's own edge, so
- * opening a picker of forty scenes starts with the half-dozen on screen.
+ * opening a picker of forty scenes starts with the half-dozen on screen. And
+ * drawn once: kept on this computer (`keptLookPictures.ts`), it is there from
+ * the first frame of the picker in every session after.
  */
 
 export interface ILookThumbnailRef {
@@ -53,37 +56,66 @@ export interface ILookThumbnailRef {
 export type TLookThumbnail =
   { state: 'loading' } | { state: 'ready'; url: string } | { state: 'none' };
 
+const keyOf = (ref: ILookThumbnailRef) => `${ref.lookId}@${ref.version}`;
+
 /**
- * Pictures by scene version: the address of the one published, or a data URL
- * for a frame drawn here; never the lack of one.
+ * Pictures by scene version: the address of the one published, or of a frame
+ * drawn here; never the lack of one.
  */
 const pictures = new Map<string, string>();
 
-/**
- * Kept here at most, the longest-kept going first: a frame drawn here is a
- * few hundred kilobytes of text.
- */
-const MAX_PICTURES = 120;
+/** Frames drawn here in this session or one before, by scene version. */
+const drawnHere = new Map<string, string>();
 
-const keep = (key: string, picture: string) => {
-  pictures.delete(key);
-  pictures.set(key, picture);
-  while (pictures.size > MAX_PICTURES) {
-    const [oldest] = pictures.keys();
-    pictures.delete(oldest);
-  }
+/** What is known of a scene's picture; its maker's own comes before ours. */
+const knownPicture = (ref: ILookThumbnailRef): string | undefined =>
+  pictures.get(keyOf(ref)) ??
+  (ref.published ? undefined : drawnHere.get(keyOf(ref)));
+
+/** A picker's tile on the densest screens, and the picture of one. */
+const TILE_WIDTH = 640;
+const TILE_HEIGHT = 360;
+
+/** A frame at a tile's size: a tenth of what the engine's own weighs. */
+const tilePicture = async (frame: Blob): Promise<Blob> => {
+  const small = await createImageBitmap(frame, {
+    resizeWidth: TILE_WIDTH,
+    resizeHeight: TILE_HEIGHT,
+    resizeQuality: 'high',
+  });
+  const canvas = new OffscreenCanvas(TILE_WIDTH, TILE_HEIGHT);
+  canvas.getContext('2d')?.drawImage(small, 0, 0);
+  small.close();
+  return canvas.convertToBlob({ type: 'image/webp', quality: 0.86 });
+};
+
+let reading: Promise<void> | undefined;
+
+/** Has the pictures drawn in earlier sessions at hand, before they are asked for. */
+export const readyLookPictures = (): Promise<void> => {
+  reading ??= readKeptPictures()
+    .then((kept) =>
+      kept.forEach((picture, key) => {
+        if (!drawnHere.has(key)) {
+          drawnHere.set(key, URL.createObjectURL(picture));
+        }
+      }),
+    )
+    // They are drawn again, as they were before any was kept.
+    .catch((error: unknown) =>
+      reportError('The pictures kept of looks could not be read', error),
+    );
+  return reading;
 };
 
 const inFlight = new Map<string, Promise<string | null>>();
 /** Frames are drawn one after another; this is the end of the line. */
 let drawing: Promise<unknown> = Promise.resolve();
 
-const keyOf = (ref: ILookThumbnailRef) => `${ref.lookId}@${ref.version}`;
-
 const drawFrame = (
   lookId: string,
   load: () => Promise<IScenePack | undefined>,
-): Promise<string | null> => {
+): Promise<Blob | null> => {
   const turn = drawing.then(async () => {
     if (!isSceneRenderingAvailable()) {
       return null;
@@ -105,11 +137,35 @@ const drawFrame = (
     if (uncompiled && isMemberLookId(lookId)) {
       memberPictureWouldNotBuild(lookId);
     }
-    return blob ? blobAsDataUrl(blob) : null;
+    return blob ?? null;
   });
   const settled = turn.catch(() => null);
   drawing = settled;
   return settled;
+};
+
+/** The frame drawn here, from this session or one before; drawn now if none was. */
+const ownPicture = async (
+  ref: ILookThumbnailRef,
+  load: () => Promise<IScenePack | undefined>,
+): Promise<string | null> => {
+  const key = keyOf(ref);
+  await readyLookPictures();
+  const drawn = drawnHere.get(key);
+  if (drawn) {
+    return drawn;
+  }
+  const frame = await drawFrame(ref.lookId, load);
+  if (!frame) {
+    return null;
+  }
+  const picture = await tilePicture(frame);
+  const address = URL.createObjectURL(picture);
+  drawnHere.set(key, address);
+  keepPicture(ref.lookId, key, picture).catch((error: unknown) =>
+    reportError(`The picture of ${key} could not be kept`, error),
+  );
+  return address;
 };
 
 const pictureOf = (ref: ILookThumbnailRef): Promise<string | null> => {
@@ -133,7 +189,7 @@ const pictureOf = (ref: ILookThumbnailRef): Promise<string | null> => {
     if (url) {
       return url;
     }
-    return load ? drawFrame(ref.lookId, load) : null;
+    return load ? ownPicture(ref, load) : null;
   })().then((result) => {
     inFlight.delete(key);
     // Only a picture is kept. Nothing back says only "not now" — not signed
@@ -143,7 +199,7 @@ const pictureOf = (ref: ILookThumbnailRef): Promise<string | null> => {
     // no pictures while the gallery answered each one in under a second).
     // The main process keeps no failure either (`plusGallery.ts`).
     if (result !== null) {
-      keep(key, result);
+      pictures.set(key, result);
     }
     return result;
   });
@@ -174,11 +230,11 @@ export const useLookThumbnail = (
   const account = useAccount().status;
   const plus = useEntitlement().state;
   const [thumbnail, setThumbnail] = useState<TLookThumbnail>(() =>
-    asThumbnail(still ?? pictures.get(key)),
+    asThumbnail(still ?? knownPicture(ref)),
   );
 
   useEffect(() => {
-    const known = still ?? pictures.get(key);
+    const known = still ?? knownPicture(ref);
     setThumbnail(asThumbnail(known));
     if (known !== undefined || !element) {
       return undefined;
@@ -230,6 +286,8 @@ export const useLookThumbnail = (
 /** For tests: a clean module between runs. */
 export const resetLookThumbnails = () => {
   pictures.clear();
+  drawnHere.clear();
+  reading = undefined;
   inFlight.clear();
   drawing = Promise.resolve();
 };

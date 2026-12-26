@@ -109,6 +109,22 @@ it('hangs on a question too, and never on a notice', () => {
   );
 });
 
+// The card of a look just worn never said it was none, and was hung with
+// Christmas lights wider than itself (Ivan, 2026-12-25).
+it('takes a card for a notice by its role, though it does not say it is not modal', () => {
+  const { container } = render(
+    <CompactFrame
+      title="You are wearing Arcade"
+      titleId="worn"
+      icon={null}
+      role="status"
+    />,
+  );
+  wear(at('dialog-top'));
+  expect(ornamentsOn(container)).toHaveLength(0);
+  expect(screen.getByRole('status')).not.toHaveAttribute('aria-modal');
+});
+
 it('hangs what goes on the graph there, and nowhere else', () => {
   const graph = render(<GraphOrnaments />);
   const bar = render(<WindowOrnaments />);

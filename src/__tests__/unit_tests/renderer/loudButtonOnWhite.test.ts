@@ -77,10 +77,12 @@ describe('the suggested action on a light window', () => {
   });
 
   it('is one deep red with white on it, on every window, for an answer that cannot be taken back', () => {
+    // A theme may lay its own light over that red (`ThemeControls.scss`).
+    const DEEP_RED = 'var(--dress-danger-face, #b42b2b)';
     const [face] = declared('Button.scss', '.button.danger');
-    expect(face.get('background')).toBe('#b42b2b');
-    expect(face.get('color')).toBe('#ffffff');
-    // No window and no theme gives it another face.
+    expect(face.get('background')).toBe(DEEP_RED);
+    expect(face.get('color')).toBe('var(--dress-danger-ink, #ffffff)');
+    // No window gives it another face.
     expect(lightRulesNaming('Button.scss', '.button.danger')).toEqual([]);
     // The question's own answer is the same red.
     const inQuestion = rulesOf('DialogFrame.scss').filter((rule) =>
@@ -92,10 +94,10 @@ describe('the suggested action on a light window', () => {
     );
     expect(
       inQuestion.map((rule) => rule.declarations.get('background')),
-    ).toEqual(['#b42b2b']);
+    ).toEqual([DEEP_RED]);
     // Control: the quiet Delete stays an outline.
     const [quiet] = declared('Button.scss', '.button.subtle.danger');
-    expect(quiet.get('background')).not.toBe('#b42b2b');
+    expect(quiet.get('background')).not.toContain('#b42b2b');
   });
 
   it('rings the credit’s coin in the word’s colour', () => {

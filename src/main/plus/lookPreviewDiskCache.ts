@@ -8,8 +8,15 @@ import { createBoundedDiskCache, type IDiskCache } from './boundedDiskCache';
 
 /** A Store picture is at most this big (`plus/lookStore.ts`). */
 const MAX_LOOK_PREVIEW_BYTES = 700_000;
-/** All the Store's pictures a computer keeps: a few dozen packs, two each. */
-const LOOK_PREVIEW_DISK_BYTES = 64 * 1024 * 1024;
+/**
+ * All the Store's pictures a computer keeps. It has to hold the whole Store and
+ * room to grow: a photo thrown out is brought from the server again at the next
+ * visit. 64 MB were sixty looks with two each; on 2026-12-25 the Store had 441,
+ * up to six each, 193 MB in all, so every visit threw out what the last had
+ * brought (Ivan: "I cannot be loading all those things from the server each
+ * time").
+ */
+export const LOOK_PREVIEW_DISK_BYTES = 512 * 1024 * 1024;
 
 /** A WebP file: "RIFF", its length, "WEBP". */
 const isWebp = (bytes: Uint8Array): boolean =>

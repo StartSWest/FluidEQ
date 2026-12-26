@@ -15,6 +15,7 @@ import type { TWorkspaceTab } from '../workspaceTabs';
 import { requestLookPage } from './lookStoreState';
 import { shelfOfKind } from './StoreLooks';
 import { clearWornArrival, useWornArrival } from './wornArrival';
+import '../styles/WornArrivalNotice.scss';
 
 /**
  * The way back to the Store after Wear took the window to the page where the
@@ -67,7 +68,11 @@ export default function WornArrivalNotice({
         onClose={clearWornArrival}
         closeLabel={t('app.dismiss')}
         actions={
-          <button type="button" className="button small subtle" onClick={back}>
+          <button
+            type="button"
+            className="button small subtle worn-arrival-notice__back"
+            onClick={back}
+          >
             <Glyph name="store" />
             {t('lookStore.arrival.back')}
           </button>

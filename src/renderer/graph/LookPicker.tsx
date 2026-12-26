@@ -48,6 +48,7 @@ import LookPickerWindow from './LookPickerWindow';
 import { shippedStillOf, useStillKind } from './lookStills/shippedStill';
 import { useStandardLookInk } from './standardLookInk';
 import { fetchShippedStills } from './lookStills/stillFetch';
+import { readyLookPictures } from './lookThumbnails';
 import {
   freshnessOf,
   isStylePlace,
@@ -202,6 +203,11 @@ const LookPicker = ({
       }),
     );
   }, [styleRows, stillKind]);
+  // And the pictures of the illustrated styles and the scenes, drawn on this
+  // computer in a session before.
+  useEffect(() => {
+    readyLookPictures();
+  }, []);
   // Rebuilt whenever a gallery list changes, open or not: the marks, sorts
   // and categories are the gallery's word, and the Scenes tab and this
   // window read the same lists (`useGalleryFinder`).
