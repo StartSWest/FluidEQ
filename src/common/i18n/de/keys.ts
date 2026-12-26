@@ -128,6 +128,7 @@ const keys = {
   'keys.amp.grid': 'Raster',
   'keys.amp.home': 'Einen Schieberegler auf den Ausgangswert',
   'keys.plus.scene': 'Vorherige und nächste Szene',
+  'keys.plus.look': 'Vorheriger und nächster Look in „Kleiden Sie Ihr FluidEQ“',
   'keys.plus.send': 'Veröffentlichen, was Sie geschrieben haben',
 };
 

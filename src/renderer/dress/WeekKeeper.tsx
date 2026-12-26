@@ -6,7 +6,7 @@ import { useAccount } from '../account/accountStore';
 import { usePlusSubscription } from '../plus/plusSubscriptionStore';
 import { usePlusTrial } from '../plus/plusTrialStore';
 import { bringLook, lookFetch, useFailedLooks } from '../store/lookFetch';
-import { useLookStore } from '../store/lookStoreState';
+import { isBundledLook, useLookStore } from '../store/lookStoreState';
 import { useTranslation } from '../utils/I18nContext';
 import { useWindowBefore } from '../themeShow/windowBefore';
 import bringScene, { sceneHint } from './bringScene';
@@ -28,6 +28,7 @@ import {
 } from './wearOutfit';
 import { sameChoices } from './weekOutfit';
 import { dropWeek, keepWeek, loadWeek, useWeekKept } from './weekStore';
+import { noteWeekTheme } from './weekThemes';
 
 /** Why a look will not come however often it is asked for. */
 const NEVER_COMES: ReadonlySet<TLookFetchFailure> = new Set([
@@ -118,7 +119,11 @@ export default function WeekKeeper() {
     if (mayStart && !plusMember) {
       keepBeforeWeek(id, left?.worn ?? worn, left);
     } else if (endsAt !== undefined && plusMember) {
-      noteWeekWorn(id, left?.worn ?? worn);
+      const theirs = left?.worn ?? worn;
+      noteWeekWorn(id, theirs);
+      if (theirs.theme !== undefined && !isBundledLook(theirs.theme)) {
+        noteWeekTheme(id, endsAt, theirs.theme);
+      }
     } else if (isOver && !plusMember) {
       putBackBeforeWeek(id, worn);
     }

@@ -38,7 +38,12 @@ const week = (daysLeft: number): ITrialState => ({
   signedIn: true,
   offerable: false,
   days: 7,
-  active: { endsAt: 'x', daysLeft, reminder: daysLeft <= 2 },
+  // Main's own count, as old as its last answer: the key goes by the clock.
+  active: {
+    endsAt: new Date(Date.now() + daysLeft * 86_400_000 - 60_000).toISOString(),
+    daysLeft: 7,
+    reminder: false,
+  },
 });
 const said = (
   plus: ISubscriptionState | undefined,
@@ -70,9 +75,10 @@ describe('who sees the key', () => {
     expect(said({ ...FREE, ...more })).toBeUndefined();
   });
 
-  it('hides it in the free week until its last two days', () => {
+  it('keeps it all through the free week, quiet until its last two days', () => {
     const plus = { ...FREE, subscribed: true, trial: { endsAt: 'x' } };
-    expect(said(plus, week(3))).toBeUndefined();
+    expect(said(plus, week(7))).toEqual({ says: 'week', daysLeft: 7 });
+    expect(said(plus, week(3))).toEqual({ says: 'week', daysLeft: 3 });
     expect(said(plus, week(2))).toEqual({ says: 'ending', daysLeft: 2 });
     expect(said(plus, week(1))).toEqual({ says: 'ending', daysLeft: 1 });
   });

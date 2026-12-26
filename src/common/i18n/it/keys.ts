@@ -126,6 +126,7 @@ const keys = {
   'keys.amp.grid': 'Griglia',
   'keys.amp.home': 'Un cursore, al valore originale',
   'keys.plus.scene': 'Scena precedente e successiva',
+  'keys.plus.look': 'Look precedente e successivo, in Vesti il tuo FluidEQ',
   'keys.plus.send': 'Pubblicare ciò che hai scritto',
 };
 

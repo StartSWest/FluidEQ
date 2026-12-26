@@ -78,7 +78,7 @@ const configuration: webpack.Configuration = {
         exclude: /\.module\.s?(c|a)ss$/,
       },
       { test: /\.(woff|woff2|eot|ttf|otf)$/i, type: 'asset/resource' },
-      { test: /\.(png|svg|jpg|jpeg|gif)$/i, type: 'asset/resource' },
+      { test: /\.(png|svg|jpg|jpeg|gif|webp)$/i, type: 'asset/resource' },
       { test: /\.worklet$/i, type: 'asset/resource' },
       {
         test: /\.(json|bin)$/i,

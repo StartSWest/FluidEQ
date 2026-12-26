@@ -160,6 +160,8 @@ const KEPT = [
   // The window as it was before that week (`dress/beforeWeek.ts`): a window
   // reset in the week wears nothing of Plus at its end, so nothing goes back.
   'fluideq.beforeWeek',
+  // And the themes worn in it, for its end to show (`dress/weekThemes.ts`).
+  'fluideq.weekThemes',
   'fluideq.store.lookToldThisRun',
   // When the gallery was last opened, which the look picker counts new
   // scenes from: a reset is not a reason to call the whole gallery new.

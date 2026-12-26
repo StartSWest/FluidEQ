@@ -127,6 +127,7 @@ const keys = {
   'keys.amp.grid': 'Grade',
   'keys.amp.home': 'Um controle deslizante, ao valor original',
   'keys.plus.scene': 'Cena anterior e próxima',
+  'keys.plus.look': 'Look anterior e próximo, em Vista o seu FluidEQ',
   'keys.plus.send': 'Publicar o que você escreveu',
 };
 

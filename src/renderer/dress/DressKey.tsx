@@ -1,18 +1,20 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
+import { useEffect, useRef } from 'react';
 import { useTranslation } from '../utils/I18nContext';
 import jade from '../../../assets/store/dress/knob-jade.png';
 import marble from '../../../assets/store/dress/knob-marble.png';
 import porcelain from '../../../assets/store/dress/knob-porcelain.png';
 import silver from '../../../assets/store/dress/knob-silver.png';
 import walnut from '../../../assets/store/dress/knob-walnut.png';
-import { openDress, useDressView } from './dressView';
-import { useDressKey, type TDressKey } from './useDressKey';
-import { askWeekOver, useWeekKept } from './weekStore';
+import { useDressView } from './dressView';
+import { useDressKey } from './useDressKey';
+import { useWeekKept } from './weekStore';
+import { openDressHere, takeWindowNow } from './windowNow';
 import '../styles/FluidWallpapersPointers.scss';
 
 /** The knob nearest the words' far end, in the looks it goes through. */
-const KNOBS = [jade, silver, marble];
+const KNOBS = Object.entries({ jade, silver, marble });
 
 /** A clothes hanger: what the key does, before a word is read. */
 function Hanger() {
@@ -34,8 +36,8 @@ function Knobs() {
   return (
     <span className="dress-key__looks" aria-hidden="true">
       <span className="dress-key__knob">
-        {KNOBS.map((src) => (
-          <img key={src} src={src} alt="" draggable={false} />
+        {KNOBS.map(([name, src]) => (
+          <img key={name} src={src} alt="" draggable={false} />
         ))}
       </span>
       <img src={porcelain} alt="" draggable={false} />
@@ -43,14 +45,6 @@ function Knobs() {
     </span>
   );
 }
-
-const press = (key: TDressKey) => {
-  if (key.says === 'recover') {
-    askWeekOver(true);
-  } else {
-    openDress({ step: key.says === 'ending' ? 'ending' : 'shelf' });
-  }
-};
 
 /**
  * "Dress your FluidEQ": the way into Plus's looks, in the head of the sound
@@ -66,24 +60,49 @@ export default function DressKey() {
   const key = useDressKey();
   const kept = useWeekKept();
   const isOpen = useDressView() !== undefined;
+  // Back on it once the panel it opened is closed, unless the focus has gone on.
+  const keyRef = useRef<HTMLButtonElement>(null);
+  const wasOpen = useRef(isOpen);
+  useEffect(() => {
+    if (
+      wasOpen.current &&
+      !isOpen &&
+      document.activeElement === document.body
+    ) {
+      keyRef.current?.focus({ preventScroll: true });
+    }
+    wasOpen.current = isOpen;
+  }, [isOpen]);
   if (!key || isOpen) {
     return null;
   }
   let words = t('dress.title');
   if (key.says === 'recover') {
     words = t('dress.key.recover');
+  } else if (key.says === 'week') {
+    words = t('subscription.trial.daysLeft', { count: key.daysLeft });
   } else if (key.says === 'ending') {
     words =
       key.daysLeft > 1
         ? t('dress.key.ending', { count: key.daysLeft })
         : t('subscription.trial.lastDay');
   }
+  // Their window's picture is asked for as the key is reached, so that it is
+  // here by the press (`windowNow.ts`).
+  const look = () => {
+    takeWindowNow().catch(() => undefined);
+  };
   return (
     <button
+      ref={keyRef}
       type="button"
-      className="dress-key"
+      className={`dress-key${key.says === 'week' ? ' is-calm' : ''}`}
       title={words}
-      onClick={() => press(key)}
+      onPointerEnter={look}
+      onFocus={look}
+      onClick={() => {
+        openDressHere().catch(() => undefined);
+      }}
     >
       <Hanger />
       <span className="dress-key__words">{words}</span>

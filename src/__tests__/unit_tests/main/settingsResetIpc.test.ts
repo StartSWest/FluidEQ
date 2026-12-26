@@ -308,6 +308,8 @@ const KEPT_FILES = [
   // The window dressed in the free week, as a picture for the question asked
   // when the week ends (`common/weekWindow.ts`): theirs, not a setting.
   'week-window.json',
+  // And the one from before that week, shown beside it in its last days.
+  'usual-window.json',
   // The default theme's newest version (`defaultLook.ts`): the app's own
   // base brought up to date, no choice of anybody's.
   'default-look.json',

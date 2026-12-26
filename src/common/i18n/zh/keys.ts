@@ -126,6 +126,7 @@ const keys = {
   'keys.amp.grid': '网格',
   'keys.amp.home': '将滑块恢复为原始值',
   'keys.plus.scene': '上一个和下一个场景',
+  'keys.plus.look': '在“装扮你的 FluidEQ”中切换上一个和下一个外观',
   'keys.plus.send': '发布你写的内容',
 };
 

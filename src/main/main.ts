@@ -823,6 +823,7 @@ const windowCaptureIpc = registerWindowCaptureIpc(getMainWindow);
 const weekWindowIpc = registerWeekWindowIpc({
   getMainWindow,
   file: path.join(userDataDir, 'week-window.json'),
+  usualFile: path.join(userDataDir, 'usual-window.json'),
   logger: log,
 });
 

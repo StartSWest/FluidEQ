@@ -8,6 +8,7 @@ import {
   type IWeekKept,
   type IWeekOutfit,
 } from './weekOutfit';
+import { forgetWeekThemes } from './weekThemes';
 
 /**
  * The week kept on this computer, for the account signed in: the outfit from
@@ -63,9 +64,10 @@ export const wantWeekBack = () => {
   }
 };
 
-/** Lets the week go, outfit and picture. */
+/** Lets the week go: outfit, themes and pictures. */
 export const dropWeek = () => {
   forgetWeekOutfit();
+  forgetWeekThemes();
   set(undefined);
   bridge()
     ?.dropWeekWindow?.()
@@ -88,16 +90,3 @@ const knownSnapshot = () => isKnown;
 
 export const useWeekKnown = (): boolean =>
   useSyncExternalStore(subscribe, knownSnapshot, knownSnapshot);
-
-/** Whether the question at the week's end was asked for again, by its key. */
-let isAsked = false;
-
-export const askWeekOver = (asked: boolean) => {
-  isAsked = asked;
-  listeners.forEach((listener) => listener());
-};
-
-const askedSnapshot = () => isAsked;
-
-export const useWeekOverAsked = (): boolean =>
-  useSyncExternalStore(subscribe, askedSnapshot, askedSnapshot);

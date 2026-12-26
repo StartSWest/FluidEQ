@@ -267,6 +267,7 @@ export const KEY_PLACES: readonly IKeyPlace[] = [
     name: 'keys.place.plus',
     rows: [
       { say: 'keys.plus.scene', combos: ['left', 'right'] },
+      { say: 'keys.plus.look', combos: ['left', 'right'] },
       { say: 'keys.plus.send', combos: ['mod+enter'] },
     ],
   },

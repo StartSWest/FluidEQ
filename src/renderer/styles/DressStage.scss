@@ -1,0 +1,480 @@
+/* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
+
+@use 'buttonFaces' as *;
+@use 'color' as *;
+@use 'framePanes' as frame;
+@use 'constant' as *;
+@use 'motion' as *;
+@use 'theme' as *;
+@use 'themeSweep' as *;
+
+// "DRESS YOUR FLUIDEQ", ITS LARGE VIEW (`DressStage.tsx`): their own window
+// with a theme coming across it, or a piece worn in its place, over the page
+// beside the panel.
+//
+// Over the side pane and the page's, exactly, and nothing else (Ivan,
+// 2026-12-21: "tiene que ser exacto, cubriendo ... el panel de la izquierda y
+// el centro. Exactamente"). Tied to the columns themselves: it stopped at the
+// sound panel's width without a theme, and one with a frame makes that column
+// wider, so it lay 13px over the panel. The page's column is
+// `--theme-pane` (`ThemeOrnaments.scss`).
+.side-bar {
+  anchor-name: --side-pane;
+}
+
+.right-content__panel {
+  anchor-name: --sound-pane;
+}
+
+// On a picture and never on the window's own ground: the same on a white one.
+$stage-ground: #0a1016;
+$stage-ink: #fff;
+$stage-ink-soft: rgba(255, 255, 255, 0.8);
+$stage-plate: rgba(4, 10, 16, 0.84);
+$stage-dark: #04131a;
+
+// The slant of the line across the two windows, a tenth of the picture's width
+// from its head to its foot, and what it reaches past the middle at each end.
+$curtain-slant: 9.46deg;
+$curtain-reach: 9cqh;
+$arrow: 56px;
+
+.dress-stage {
+  // The page's side of the sound panel, wherever that stands over the page in
+  // a narrow window.
+  --page-end: max(
+    anchor(--theme-pane right, 0px),
+    anchor(--sound-pane left, 0px)
+  );
+  --stage-tint: var(--dress-tint, #{$active});
+
+  position: fixed;
+  z-index: 60;
+  top: anchor(--theme-pane top, #{$title-bar-height});
+  right: var(--page-end);
+  bottom: anchor(--theme-pane bottom, 0px);
+  left: anchor(--side-pane left, 0px);
+  color: $stage-ink;
+  @include animate(fade-in, $motion-base);
+}
+
+// A press beside the picture puts it away.
+.dress-stage__veil {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  border: 0;
+  background: none;
+  cursor: default;
+}
+
+// The ground itself (`StageGround.tsx`), over the two columns as they meet. A
+// theme's frame parts them, and there it is one on each, on the lines the
+// frame draws its panes at (`ThemeFrame.scss`), their corners too.
+.dress-stage__pane {
+  position: fixed;
+  top: calc(
+    anchor(--theme-pane top, #{$title-bar-height}) + var(--frame-top, 0px)
+  );
+  right: var(--page-end);
+  bottom: calc(anchor(--theme-pane bottom, 0px) + var(--frame-foot, 0px));
+  left: anchor(--side-pane left, 0px);
+  // A picture has a size of its own, and does not stretch between its edges.
+  width: auto;
+  height: auto;
+  place-self: stretch;
+  background: $stage-ground;
+
+  &--page {
+    display: none;
+  }
+}
+
+:root[data-theme-plate] .dress-stage__pane {
+  // The end of the same picture, and not all of it pressed into a column.
+  right: calc(anchor(--side-pane right, 100%) + var(--frame-half, 0px));
+  left: calc(anchor(--side-pane left, 0px) + var(--frame-gap, 0px));
+  border-radius: frame.$frame-radius;
+  object-fit: cover;
+  object-position: 0 0;
+
+  &--page {
+    right: calc(var(--page-end) + var(--frame-half, 0px));
+    left: calc(anchor(--theme-pane left, 0px) + var(--frame-half, 0px));
+    display: block;
+    object-fit: fill;
+  }
+}
+
+// Measured by itself, and not by the stage: a box that is measured holds what
+// is fixed in it, and the ground above is tied to the window's own columns.
+.dress-stage__room {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  display: grid;
+  container-type: size;
+  place-items: center;
+  pointer-events: none;
+}
+
+// As wide as the pane, or as its height lets five by three be; an arrow
+// outside it at each side, and never over what it says.
+.dress-stage__figure {
+  --arrow: #{$arrow};
+  --beside: 17px;
+
+  display: grid;
+  width: min(
+    100cqw - 2 * var(--beside),
+    (100cqh - 9.5rem) * 5 / 3 + 2 * (var(--arrow) + var(--beside)),
+    1100px + 2 * (var(--arrow) + var(--beside))
+  );
+  margin: 0;
+  grid-template-columns: var(--arrow) minmax(0, 1fr) var(--arrow);
+  column-gap: var(--beside);
+
+  > * {
+    grid-column: 2;
+  }
+
+  > p {
+    min-height: 1.4em;
+    margin: 13px 0 0;
+    color: $stage-ink-soft;
+    font-size: $text-lead;
+    line-height: 1.4;
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  figcaption {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 14px;
+
+    h3 {
+      min-width: 0;
+      margin: 0;
+      overflow: clip visible;
+      font-size: calc(#{$text-title} * 1.7);
+      font-weight: $weight-bold;
+      line-height: 1.15;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    span {
+      flex: none;
+      color: $stage-ink-soft;
+      font-size: $text-lead;
+    }
+  }
+
+  @container (max-width: 640px) {
+    --arrow: 40px;
+    --beside: 9px;
+  }
+}
+
+.dress-stage__shot {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 5 / 3;
+  grid-row: 2;
+  border-radius: $radius-l;
+  background: $stage-ground;
+  pointer-events: auto;
+}
+
+.dress-stage__arrow {
+  display: grid;
+  width: var(--arrow);
+  height: var(--arrow);
+  align-self: center;
+  grid-row: 2;
+  padding: 0;
+  place-items: center;
+  border: 1.5px solid rgba(255, 255, 255, 0.4);
+  border-radius: 50%;
+  background: rgba(4, 10, 16, 0.55);
+  color: $stage-ink;
+  cursor: pointer;
+  pointer-events: auto;
+
+  .dress-stage__figure > &:first-of-type {
+    grid-column: 1;
+  }
+
+  .dress-stage__figure > &:last-of-type {
+    grid-column: 3;
+  }
+
+  svg {
+    width: 45%;
+    height: 45%;
+  }
+
+  &:hover {
+    background: $stage-ink;
+    color: $stage-dark;
+  }
+
+  &:focus-visible {
+    outline: 3px solid $stage-ink;
+    outline-offset: 3px;
+  }
+}
+
+// ------------------------------------------------------------ the two windows
+
+.dress-curtain,
+.dress-stage__alone {
+  position: absolute;
+  container-type: size;
+  inset: 0;
+  overflow: hidden;
+}
+
+// The dressed window's own box, leaned and moved to where the line is, and
+// what it holds leaned and moved back by as much: the line is the only thing
+// that moves (`_themeSweep.scss`).
+.dress-curtain__edge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: calc(100cqw + 2 * #{$curtain-reach});
+  overflow: hidden;
+  transform: translateX(calc(var(--at) * 1cqw)) skewX(-$curtain-slant);
+}
+
+.dress-curtain__still {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 100cqw;
+  transform: skewX($curtain-slant) translateX(calc(var(--at) * -1cqw));
+}
+
+.dress-curtain__line {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  left: -1.5px;
+  width: 3px;
+  background: var(--stage-tint);
+  transform: translateX(calc(var(--at) * 1cqw)) skewX(-$curtain-slant);
+}
+
+.dress-curtain__grip {
+  position: absolute;
+  top: calc(50% - 20px);
+  left: -20px;
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--stage-tint);
+  color: $stage-dark;
+  transform: translateX(calc(var(--at) * 1cqw));
+
+  svg {
+    width: 22px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 2.2;
+  }
+}
+
+.dress-curtain__tag {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  max-width: 45%;
+  padding: 5px 11px 6px;
+  border-radius: $radius-s;
+  background: $stage-plate;
+  font-size: $text-lead;
+  font-weight: $weight-semibold;
+  pointer-events: none;
+  @include truncate;
+}
+
+.dress-curtain__tag--over {
+  right: 12px;
+  left: auto;
+}
+
+.dress-curtain > input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: ew-resize;
+  opacity: 0;
+}
+
+.dress-curtain:has(> input:focus-visible) > .dress-curtain__grip {
+  outline: 3px solid $stage-ink;
+}
+
+// As it opens: a moment of their own window, and the line comes across it.
+$curtain-comes: 760ms cubic-bezier(0.5, 0, 0.15, 1) 260ms backwards;
+
+.dress-curtain__edge {
+  animation: dress-curtain-edge $curtain-comes;
+}
+
+.dress-curtain__still {
+  animation: dress-curtain-still $curtain-comes;
+}
+
+.dress-curtain__line {
+  animation: dress-curtain-edge $curtain-comes;
+}
+
+.dress-curtain__grip {
+  animation: dress-curtain-grip $curtain-comes;
+}
+
+@keyframes dress-curtain-edge {
+  from {
+    transform: translateX(108cqw) skewX(-$curtain-slant);
+  }
+}
+
+@keyframes dress-curtain-still {
+  from {
+    transform: skewX($curtain-slant) translateX(-108cqw);
+  }
+}
+
+@keyframes dress-curtain-grip {
+  from {
+    transform: translateX(108cqw);
+  }
+}
+
+// ----------------------------------------------------- one look over another
+
+// From the right, and the one before from the left, as the theme show changes
+// the window itself.
+.dress-turn {
+  --slide-from: 1;
+
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(#{$curtain-reach} * (var(--slide-from) - 1));
+  width: calc(100cqw + 2 * #{$curtain-reach});
+  overflow: hidden;
+  animation: dress-turn-edge $slide;
+
+  &.is-back {
+    --slide-from: -1;
+  }
+
+  &.is-first {
+    animation: none;
+  }
+}
+
+.dress-turn__still {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(#{$curtain-reach} * (1 - var(--slide-from)));
+  width: 100cqw;
+  background: $stage-ground;
+  animation: dress-turn-comes $slide;
+
+  .dress-turn.is-first > & {
+    animation: none;
+  }
+}
+
+@include slide-frames(dress-turn, 100cqw, $curtain-reach, $curtain-slant);
+
+@mixin dress-stage-still {
+  .dress-stage,
+  .dress-curtain__edge,
+  .dress-curtain__still,
+  .dress-curtain__line,
+  .dress-curtain__grip,
+  .dress-turn,
+  .dress-turn__still {
+    animation: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @include dress-stage-still;
+}
+
+:root[data-motion='reduced'] {
+  @include dress-stage-still;
+}
+
+// ------------------------------------------------------------ a look, worn
+
+// What a look does to the window (`SubjectPicture.tsx`), filling the box it is
+// in: a tile's, or the large view's.
+.worn-picture {
+  position: absolute;
+  display: block;
+  inset: 0;
+  overflow: hidden;
+  background: $stage-ground;
+
+  &.is-waiting {
+    background: $surface-block;
+  }
+}
+
+.worn-picture__window,
+.worn-picture__laid,
+.worn-picture__cut {
+  position: absolute;
+  display: block;
+}
+
+.worn-picture__cut {
+  max-width: none;
+}
+
+.worn-picture__laid {
+  overflow: hidden;
+
+  > .look-picture,
+  > .gallery-picture,
+  > .skin-reel {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    inset: 0;
+    aspect-ratio: auto;
+    border-radius: 0;
+  }
+}
+
+.worn-picture__whole {
+  position: absolute;
+  display: block;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+
+  // A window of any shape: from its own corner, as wide as it takes.
+  &.is-window {
+    object-fit: cover;
+    object-position: 0 0;
+  }
+}

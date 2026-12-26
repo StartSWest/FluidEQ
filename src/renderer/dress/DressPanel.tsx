@@ -1,275 +1,385 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
-import { useEffect } from 'react';
-import type { ISubscriptionState } from 'common/subscription';
-import Glyph from '../community/Glyph';
-import { requestAccountPanel } from '../account/accountPanel';
-import { useAccount } from '../account/accountStore';
-import { usePlusSubscription } from '../plus/plusSubscriptionStore';
-import { usePlusTrial } from '../plus/plusTrialStore';
-import { plusDate } from '../plus/plusWords';
-import SaleFrom from '../plus/saleFrom';
-import { useGetPlusCheckout } from '../plus/useGetPlus';
-import { openLookStore, useLookStore } from '../store/lookStoreState';
-import { useTranslation } from '../utils/I18nContext';
-import { readBeforeWeek } from './beforeWeek';
-import DressItem from './DressItem';
-import DressShelves from './DressShelves';
-import { ShippedTile } from './DressTiles';
-import PlusPay from './PlusPay';
-import { useDressSubject } from './dressSubject';
 import {
-  closeDress,
-  openDress,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from 'react';
+import type { TranslationKey } from 'common/i18n';
+import Glyph from '../community/Glyph';
+import { TrialExitQuestion } from '../plus/PlusTrial';
+import { dismissPlusTrial, usePlusTrial } from '../plus/plusTrialStore';
+import { useTranslation } from '../utils/I18nContext';
+import { isDressing } from './dressCase';
+import DressFoot from './DressFoot';
+import DressLooks, {
+  subjectOf,
+  type IDressLooks,
+  type IDressSubject,
+} from './dressLooks';
+import DressShelves, { SHELF_NAME, WholeShelf } from './DressShelves';
+import { useDressTint } from './dressTint';
+import {
+  leaveDress,
+  showShelf,
+  stayInDress,
   useDressView,
-  type TDressView,
+  type IDressView,
 } from './dressView';
-import SHIPPED_LOOKS, { type IShippedLook } from './shippedLooks';
-import WEEK_SPENT from './weekSpent';
-import { useWeekKept } from './weekStore';
+import PutOnOnceTheirs from './PutOnOnceTheirs';
+import SubjectPicture from './SubjectPicture';
+import useDressCase, { type IDressNow } from './useDressCase';
+import useWornChoices from './useWornChoices';
+import { endsOn, hourOf } from './weekClock';
+import { themesOfWeek } from './weekThemes';
+import { closeDressHere } from './windowNow';
 import '../styles/FluidWallpapersPointers.scss';
 
-/**
- * Without an account there is no Store to ask: the windows that come with the
- * app, large, so what is missed is seen before a word is read, and the free
- * account always in reach under them (`shippedLooks.ts`).
- */
-function SignedOut() {
-  const { t } = useTranslation();
-  const isWindow = (look: IShippedLook) => look.kind === 'theme';
-  return (
-    <>
-      <p className="dress-lead">{t('dress.signIn.body')}</p>
-      <div className="dress-shelf dress-shelf--theme">
-        <div className="dress-shelf__tiles">
-          {SHIPPED_LOOKS.filter(isWindow).map((look) => (
-            <ShippedTile key={look.id} look={look} />
-          ))}
-        </div>
-      </div>
-      <div className="dress-shelf dress-shelf--shipped">
-        <div className="dress-shelf__tiles">
-          {SHIPPED_LOOKS.filter((look) => !isWindow(look)).map((look) => (
-            <ShippedTile key={look.id} look={look} />
-          ))}
-        </div>
-      </div>
-    </>
-  );
-}
+/** What the panel says first, for whoever is looking (`dressCase.ts`). */
+const SAID: Partial<
+  Record<
+    IDressNow['dressCase'],
+    { title: TranslationKey; lead: TranslationKey }
+  >
+> = {
+  offline: { title: 'dress.offline.title', lead: 'dress.offline.body' },
+  over: { title: 'dress.over.title', lead: 'dress.over.body' },
+  kept: { title: 'dress.kept.title', lead: 'dress.kept.body' },
+  left: { title: 'dress.left.title', lead: 'dress.left.body' },
+  spent: { title: 'dress.plus.title', lead: 'dress.had.body' },
+  plus: { title: 'dress.plus.title', lead: 'dress.plus.body' },
+};
 
-/** The free account, at the panel's foot while nobody is signed in. */
-function Join() {
-  const { t } = useTranslation();
+/** "Wearing Jukebox", when the window wears a theme that is on the shelves. */
+const useWearing = ({ shelves }: IDressLooks): string | undefined => {
+  const { theme } = useWornChoices();
+  return shelves.theme.find(
+    ({ item }) => item.kind === 'look' && item.id === theme,
+  )?.name;
+};
+
+function Lead({
+  now,
+  looks,
+  hadWindow,
+}: {
+  now: IDressNow;
+  looks: IDressLooks;
+  hadWindow: boolean;
+}) {
+  const { t, locale } = useTranslation();
+  const wearing = useWearing(looks);
+  const { dressCase, trial, daysLeft, kept } = now;
+  let title = t('dress.pitch.title');
+  let lead: ReactNode = t('dress.pitch.many');
+  const said = SAID[dressCase];
+  if (dressCase === 'week') {
+    title =
+      daysLeft >= (trial?.days ?? 0)
+        ? t('subscription.trial.startedTitle')
+        : t('dress.week.left', { count: daysLeft });
+    lead = `${wearing ? `${t('dress.wearing', { name: wearing })} ` : ''}${t('dress.week.touch')}`;
+  } else if (dressCase === 'last-days' && trial?.active) {
+    const { endsAt } = trial.active;
+    const time = hourOf(endsAt, locale);
+    const day = endsOn(endsAt, now.now);
+    title = t('dress.ending.title', { count: daysLeft });
+    if (daysLeft <= 1) {
+      title = t(
+        day === 'today' ? 'dress.ending.today' : 'dress.ending.tomorrow',
+        { time },
+      );
+    }
+    lead = t('dress.ending.ask');
+  } else if (dressCase === 'theirs') {
+    title = t('subscription.sheet.done.title');
+    lead = t(hadWindow ? 'dress.over.back' : 'subscription.sheet.done.body');
+  } else if (dressCase === 'over' && !kept) {
+    title = t('subscription.trial.endedTitle');
+    lead = t('subscription.trial.endedBody');
+  } else if (said) {
+    title = t(said.title);
+    lead = t(said.lead);
+  }
   return (
-    <div className="dress-join">
-      <button
-        type="button"
-        className="button dress-loud"
-        onClick={() => requestAccountPanel('signUp')}
-      >
-        {t('plus.signedOut.create')}
-      </button>
-      <button
-        type="button"
-        className="button small subtle"
-        onClick={() => requestAccountPanel()}
-      >
-        {t('account.signIn')}
-      </button>
+    <div className="dress-said">
+      <h4>{title}</h4>
+      <p>{lead}</p>
     </div>
   );
 }
 
-function Shelves() {
+/** What staying with Plus is, once they have had it. */
+function Gains() {
   const { t } = useTranslation();
-  const trial = usePlusTrial();
-  const isSignedIn = useAccount().status === 'signed-in';
-  const { known, listing } = useLookStore();
-  // Asked again as the shelves open, as the Store's own do.
-  useEffect(() => {
-    openLookStore();
-  }, []);
-  if (!isSignedIn) {
-    return <SignedOut />;
-  }
+  const gains: TranslationKey[] = [
+    'dress.gain.window',
+    'dress.gain.looks',
+    'dress.gain.scenes',
+  ];
   return (
-    <>
-      {trial?.spent && (
-        <p className="dress-spent">{t(WEEK_SPENT[trial.spent].title)}</p>
-      )}
-      <p className="dress-lead">
-        {trial?.offerable
-          ? t('dress.lead.week', { count: trial.days })
-          : t('dress.lead')}
-      </p>
-      {listing.length > 0 && <DressShelves themesLast={false} />}
-      {listing.length === 0 && known && (
-        <p className="store-status">{t('lookStore.failed')}</p>
-      )}
-      {listing.length === 0 && !known && (
-        <div className="dress-waiting" aria-hidden="true">
-          <span />
-          <span />
-          <span />
-        </div>
-      )}
-    </>
+    <ul className="dress-gains">
+      {gains.map((key) => (
+        <li key={key}>
+          <Glyph name="check" />
+          <span>{t(key)}</span>
+        </li>
+      ))}
+    </ul>
   );
 }
 
-/** The week's last two days: the window that goes, and the way to keep it. */
-function Ending({ plus }: { plus: ISubscriptionState }) {
-  const { t, locale } = useTranslation();
-  const kept = useWeekKept();
-  const trial = usePlusTrial();
-  const checkout = useGetPlusCheckout(plus);
-  const id = useAccount().identity?.id;
-  // Their usual window is promised only where it was kept: a week started on
-  // another computer, or before FluidEQ kept it, has none to give back here.
-  const isUsualKept = id !== undefined && readBeforeWeek(id) !== undefined;
-  if (checkout.done || (plus.subscribed && plus.trial === undefined)) {
-    return (
-      <p className="dress-lead" role="status">
-        {t('subscription.sheet.done.body')}
-      </p>
-    );
-  }
-  if (!trial?.active) {
-    return null;
-  }
+const lookId = ({ item }: IDressSubject): string | undefined =>
+  item.kind === 'look' ? item.id : undefined;
+
+/** The themes they wore while it lasted: two rows, the last ones worn. */
+function Worn({ subjects }: { subjects: readonly IDressSubject[] }) {
+  const { t } = useTranslation();
   return (
-    <>
-      {kept && (
-        <img
-          className="dress-window"
-          src={kept.picture.picture}
-          width={kept.picture.width}
-          height={kept.picture.height}
-          alt={t('dress.over.yours')}
-          draggable={false}
-        />
-      )}
-      <p className="dress-lead">
-        {t(isUsualKept ? 'dress.ending.body' : 'subscription.trial.during', {
-          date: plusDate(trial.active.endsAt, locale),
-        })}
-      </p>
-      <PlusPay plus={plus} checkout={checkout} label={t('dress.ending.keep')} />
-    </>
+    <section className="dress-shelf">
+      <div className="dress-shelf__head">
+        <h4>{t('dress.had.week')}</h4>
+      </div>
+      <ul className="dress-had">
+        {subjects.map((subject) => (
+          <li key={subject.store} title={subject.name}>
+            <SubjectPicture subject={subject} />
+            <span>{subject.name}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
-/** The panel's body for where it is open. */
-function Body({ view }: { view: TDressView }) {
-  const plus = usePlusSubscription();
-  const subject = useDressSubject('item' in view ? view.item : undefined);
+const WORN_SHOWN = 6;
+
+/** The body under what is said: what there is to see, or what they had. */
+function Shown({
+  now,
+  looks,
+  onView,
+}: {
+  now: IDressNow;
+  looks: IDressLooks;
+  onView: IDressSubject | undefined;
+}) {
   const { t } = useTranslation();
-  if (view.step === 'ending') {
-    return plus ? (
-      <SaleFrom place="dress-ending">
-        <Ending plus={plus} />
-      </SaleFrom>
-    ) : null;
-  }
-  if (view.step === 'item' && subject) {
-    return (
-      <SaleFrom place="dress" item={subject.store}>
-        <DressItem key={subject.store} subject={subject} />
-      </SaleFrom>
-    );
-  }
-  if (view.step === 'week') {
+  const { dressCase, account, kept } = now;
+  const { theme: wornNow } = useWornChoices();
+  const themes = looks.shelves.theme;
+  const had = themesOfWeek(account);
+  if (dressCase === 'over') {
+    const worn = had
+      .slice(-WORN_SHOWN)
+      .map((id) => themes.find((each) => lookId(each) === id))
+      .filter((each) => each !== undefined);
     return (
       <>
-        <WeekLead name={subject?.name} />
-        <h3 className="dress-heading">{t('dress.more.title')}</h3>
-        <SaleFrom place="dress">
-          <DressShelves themesLast />
-        </SaleFrom>
+        <Gains />
+        {worn.length > 1 && <Worn subjects={worn} />}
+        {!kept && <DressShelves looks={looks} onView={onView} />}
       </>
     );
   }
-  return (
-    <SaleFrom place="dress">
-      <Shelves />
-    </SaleFrom>
-  );
-}
-
-function WeekLead({ name }: { name: string | undefined }) {
-  const { t, locale } = useTranslation();
-  const trial = usePlusTrial();
-  return (
-    <p className="dress-lead">
-      {name && `${t('dress.wearing', { name })} `}
-      {trial?.active &&
-        t('subscription.trial.startedBody', {
-          date: plusDate(trial.active.endsAt, locale),
-        })}
-    </p>
-  );
-}
-
-const useTitle = (view: TDressView): string => {
-  const { t } = useTranslation();
-  const trial = usePlusTrial();
-  const subject = useDressSubject(view.step === 'item' ? view.item : undefined);
-  switch (view.step) {
-    case 'item':
-      return subject?.name ?? t('dress.title');
-    case 'week':
-      return trial?.active
-        ? t('subscription.trial.startedTitle')
-        : t('dress.title');
-    case 'ending':
-      if (!trial?.active) {
-        return t('dress.title');
-      }
-      return trial.active.daysLeft > 1
-        ? t('dress.ending.title', { count: trial.active.daysLeft })
-        : t('dress.ending.today');
-    default:
-      return t('dress.title');
+  if (dressCase === 'last-days') {
+    const untried = themes.filter((each) => {
+      const id = lookId(each);
+      return id !== undefined && id !== wornNow && !had.includes(id);
+    });
+    return (
+      <>
+        <Gains />
+        <DressShelves
+          looks={looks}
+          onView={onView}
+          themes={
+            untried.length > 0
+              ? { title: t('dress.untried'), subjects: untried }
+              : undefined
+          }
+        />
+      </>
+    );
   }
-};
+  if (dressCase === 'kept' && kept) {
+    const since = Date.parse(kept.outfit.endsAt);
+    const fresh = themes.filter(
+      ({ look }) => look?.plusFrom !== undefined && look.plusFrom > since,
+    );
+    return (
+      <DressShelves
+        looks={looks}
+        onView={onView}
+        themes={
+          fresh.length > 0
+            ? { title: t('dress.new'), subjects: fresh }
+            : undefined
+        }
+      />
+    );
+  }
+  return <DressShelves looks={looks} onView={onView} />;
+}
+
+/** The answer was no: what kept them from it, one press, if they care to say. */
+function Leaving() {
+  const { t } = useTranslation();
+  const close = useCloseDress();
+  return (
+    <>
+      <div className="dress-said">
+        <h4>{t('dress.over.kept')}</h4>
+      </div>
+      <TrialExitQuestion answered={false} />
+      <div className="dress-ways">
+        <button
+          type="button"
+          className="button small subtle"
+          onClick={stayInDress}
+        >
+          {t('dress.over.again')}
+        </button>
+        <button type="button" className="button small" onClick={close}>
+          {t('dress.done')}
+        </button>
+      </div>
+    </>
+  );
+}
 
 /**
- * The view as it stands now. The last days are over once the week is: left
- * open through its end, the panel said Plus was theirs while the looks were
- * going, so it is the shelves again, which say the week has ended. Paid for,
- * it stays, and says so.
+ * Closing it, which answers the question the week's end asked: put away here,
+ * it does not open by itself again (`WeekOver.tsx`).
  */
-const useStandingView = (view: TDressView): TDressView => {
-  const plus = usePlusSubscription();
+function useCloseDress() {
   const trial = usePlusTrial();
-  const isOver =
-    view.step === 'ending' &&
-    trial !== undefined &&
-    trial.active === undefined &&
-    plus?.subscribed !== true;
-  return isOver ? { step: 'shelf' } : view;
-};
+  const isAsking = trial?.ended !== undefined;
+  return useCallback(() => {
+    closeDressHere();
+    if (isAsking) {
+      dismissPlusTrial('ended').catch(() => undefined);
+    }
+  }, [isAsking]);
+}
+
+function OpenPanel({
+  view,
+  looks,
+  isShown,
+}: {
+  view: IDressView;
+  looks: IDressLooks;
+  isShown: boolean;
+}) {
+  const { t } = useTranslation();
+  const now = useDressCase(looks);
+  const tint = useDressTint();
+  const { dressCase, kept } = now;
+  // What was on view when the week was started, or the look bought: it goes on
+  // the window the moment it is theirs, whatever the panel says by then.
+  const [wanted, setWanted] = useState<IDressSubject>();
+  const [hasFailed, setHasFailed] = useState(false);
+  // The window kept is let go once it is back on, while this still says so.
+  const [hadWindow] = useState(kept !== undefined);
+  // The large view opens on their own window while it is kept, until a look is
+  // chosen: nothing on the shelves is on view, nor to be bought alone.
+  const isTheirs =
+    (dressCase === 'over' || dressCase === 'kept') &&
+    kept !== undefined &&
+    view.item === undefined;
+  const subject = isTheirs ? undefined : subjectOf(looks, view.item);
+  const isWorn = isDressing(dressCase);
+  const onWorn = useCallback(() => setWanted(undefined), []);
+  // Large only for whoever is looking at it: in the week the window is it.
+  const onView = isWorn || view.isAway ? undefined : subject;
+  const isLeaving = view.isLeaving === true && dressCase === 'over';
+  return (
+    <section
+      // Each part opens at its top, not where the last one was scrolled to.
+      key={`${view.shelf ?? ''} ${dressCase}`}
+      className={`dress-panel${tint ? ' has-tint' : ''}`}
+      aria-label={t('dress.title')}
+      inert={!isShown}
+      style={tint ? ({ '--dress-tint': tint } as CSSProperties) : undefined}
+    >
+      <div className="dress-panel__scroll">
+        {isLeaving && <Leaving />}
+        {!isLeaving && view.shelf && (
+          <WholeShelf shelf={view.shelf} looks={looks} onView={onView} />
+        )}
+        {!isLeaving && !view.shelf && (
+          <>
+            <Lead now={now} looks={looks} hadWindow={hadWindow} />
+            <Shown now={now} looks={looks} onView={onView} />
+          </>
+        )}
+      </div>
+      {!isLeaving && (
+        <div className="dress-foot">
+          {hasFailed && (
+            <p className="gallery-dialog__error" role="alert">
+              {t('lookStore.page.fetchFailed')}
+            </p>
+          )}
+          <DressFoot
+            now={now}
+            view={view}
+            subject={subject}
+            onWanted={setWanted}
+          />
+        </div>
+      )}
+      {wanted && (
+        <PutOnOnceTheirs
+          subject={wanted}
+          onWorn={onWorn}
+          onFailure={setHasFailed}
+        />
+      )}
+    </section>
+  );
+}
 
 /** The title and the way out, in the panel's own head beside its fold key. */
-export function DressHead({ view: asked }: { view: TDressView }) {
+export function DressHead({ view }: { view: IDressView }) {
   const { t } = useTranslation();
-  const view = useStandingView(asked);
-  const title = useTitle(view);
+  const trial = usePlusTrial();
+  const close = useCloseDress();
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  // The key that opened it is gone by now, and the focus with it: to the title,
+  // from where Tab goes on into the panel. Never out of somebody's hands.
+  useEffect(() => {
+    if (document.activeElement === document.body) {
+      titleRef.current?.focus({ preventScroll: true });
+    }
+  }, []);
+  const title = t(view.shelf ? SHELF_NAME[view.shelf] : 'dress.title');
+  // The question of the week's end is asked why once, on the way out.
+  const asksWhy =
+    trial?.ended !== undefined && !trial.ended.answered && !view.isLeaving;
   return (
     <div className="dress-head">
-      {view.step === 'item' && (
+      {view.shelf && (
         <button
           type="button"
           className="dress-head__key"
           aria-label={t('dress.others')}
           title={t('dress.others')}
-          onClick={() => openDress({ step: 'shelf' })}
+          onClick={() => showShelf(undefined)}
         >
           <Glyph name="chevron-left" />
         </button>
       )}
-      <h3 className="dress-head__title" title={title}>
+      <h3
+        ref={titleRef}
+        className="dress-head__title"
+        title={title}
+        tabIndex={-1}
+      >
         {title}
       </h3>
       <button
@@ -277,37 +387,11 @@ export function DressHead({ view: asked }: { view: TDressView }) {
         className="dress-head__key"
         aria-label={t('support.close')}
         title={t('support.close')}
-        onClick={closeDress}
+        onClick={asksWhy ? leaveDress : close}
       >
         <Glyph name="close" />
       </button>
     </div>
-  );
-}
-
-function OpenPanel({
-  view: asked,
-  isShown,
-}: {
-  view: TDressView;
-  isShown: boolean;
-}) {
-  const { t } = useTranslation();
-  const view = useStandingView(asked);
-  const isSignedIn = useAccount().status === 'signed-in';
-  return (
-    <section
-      // Each step opens at its top, not where the last one was scrolled to.
-      key={view.step === 'item' ? JSON.stringify(view.item) : view.step}
-      className="dress-panel"
-      aria-label={t('dress.title')}
-      inert={!isShown}
-    >
-      <div className="dress-panel__scroll">
-        <Body view={view} />
-      </div>
-      {view.step === 'shelf' && !isSignedIn && <Join />}
-    </section>
   );
 }
 
@@ -317,5 +401,9 @@ function OpenPanel({
  */
 export default function DressPanel({ isShown }: { isShown: boolean }) {
   const view = useDressView();
-  return view ? <OpenPanel view={view} isShown={isShown} /> : null;
+  return view ? (
+    <DressLooks>
+      {(looks) => <OpenPanel view={view} looks={looks} isShown={isShown} />}
+    </DressLooks>
+  ) : null;
 }

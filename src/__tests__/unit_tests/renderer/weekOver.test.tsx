@@ -6,9 +6,14 @@ import userEvent from '@testing-library/user-event';
 import type { ITrialState } from 'common/plusTrial';
 import type { ISubscriptionState } from 'common/subscription';
 import { PLUS_TERMS_VERSION } from 'common/plusTerms';
-import { askWeekOver, dropWeek, loadWeek } from 'renderer/dress/weekStore';
+import DressPanel, { DressHead } from 'renderer/dress/DressPanel';
+import DressStage from 'renderer/dress/DressStage';
+import { useDressView } from 'renderer/dress/dressView';
+import { dropWeek, loadWeek } from 'renderer/dress/weekStore';
 import { readWeekOutfit, writeWeekOutfit } from 'renderer/dress/weekOutfit';
 import WeekOver from 'renderer/dress/WeekOver';
+import { closeDressHere, openDressHere } from 'renderer/dress/windowNow';
+import { noteWeekTheme, themesOfWeek } from 'renderer/dress/weekThemes';
 import PlusTrialEndedCard from 'renderer/plus/PlusTrialEndedCard';
 import { resetPlusSubscriptionStore } from 'renderer/plus/plusSubscriptionStore';
 import { resetPlusTrialStore } from 'renderer/plus/plusTrialStore';
@@ -16,8 +21,9 @@ import { I18nProvider } from 'renderer/utils/I18nContext';
 
 /**
  * The free week has ended, and the app asks whether to go on (Ivan,
- * 2026-12-21), beside the window dressed in it: once, never beside the
- * Scenes page's own card, never to somebody with Plus.
+ * 2026-12-21), where the window was dressed: in the panel, with the two
+ * windows beside it. Once, never beside the Scenes page's own card, never to
+ * somebody with Plus.
  */
 
 const ACCOUNT = '11111111-2222-4333-8444-555555555555';
@@ -36,6 +42,18 @@ const trialEnded = (answered = false): ITrialState => ({
   days: 7,
   ended: { endsAt: ENDED, answered },
 });
+jest.mock('renderer/account/accountStore', () => ({
+  ...jest.requireActual('renderer/account/accountStore'),
+  useAccount: () => ({
+    status: 'signed-in',
+    identity: { id: '11111111-2222-4333-8444-555555555555' },
+  }),
+}));
+jest.mock('renderer/plus/galleryStore', () => ({
+  ...jest.requireActual('renderer/plus/galleryStore'),
+  useGalleryList: () => ({ list: { scenes: [] } }),
+}));
+
 const PICTURE = {
   picture: 'data:image/jpeg;base64,YQ==',
   width: 16,
@@ -57,6 +75,19 @@ const bridge = {
   weekWindowNow: jest.fn(),
   dropWeekWindow: jest.fn(),
 };
+
+function Window({ onScenes }: { onScenes: boolean }) {
+  const view = useDressView();
+  return (
+    <I18nProvider>
+      {onScenes && <PlusTrialEndedCard />}
+      <WeekOver />
+      {view && <DressHead view={view} />}
+      <DressPanel isShown />
+      <DressStage />
+    </I18nProvider>
+  );
+}
 
 const open = async ({
   plus = FREE,
@@ -89,20 +120,16 @@ const open = async ({
   }
   await act(async () => {
     await loadWeek(ACCOUNT);
-    render(
-      <I18nProvider>
-        {onScenes && <PlusTrialEndedCard />}
-        <WeekOver />
-      </I18nProvider>,
-    );
+    render(<Window onScenes={onScenes} />);
   });
 };
 
 const question = () =>
-  screen.queryByRole('dialog', { name: 'Do you want to keep your window?' });
+  screen.queryByRole('heading', { name: 'Do you want to keep your window?' });
 
 beforeEach(() => {
   jest.clearAllMocks();
+  HTMLImageElement.prototype.decode = () => Promise.reject(new Error('jsdom'));
   window.localStorage.clear();
   bridge.reportPlusTrialExit.mockResolvedValue(true);
   bridge.dismissPlusTrial.mockResolvedValue(undefined);
@@ -117,7 +144,7 @@ beforeEach(() => {
 
 afterEach(() => {
   act(() => {
-    askWeekOver(false);
+    closeDressHere();
     dropWeek();
   });
   cleanup();
@@ -133,19 +160,28 @@ describe('the free week ended', () => {
     expect(screen.getByAltText('Now')).toBeVisible();
     expect(
       screen.getByRole('slider', { name: 'Compare the window now with yours' }),
-    ).toHaveValue('42');
+    ).toHaveValue('44');
+    // Their own two windows: nothing to turn to, and nothing else to be bought.
+    expect(screen.queryByRole('button', { name: /^Next: / })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Just this one/ })).toBeNull();
   });
 
-  it('takes the keyboard as it opens, though its picture came first', async () => {
+  it('shows the themes they wore, once they wore more than one', async () => {
+    noteWeekTheme(ACCOUNT, ENDED, 'jukebox');
+    noteWeekTheme(ACCOUNT, ENDED, 'cathedral');
+    noteWeekTheme(ACCOUNT, ENDED, 'jukebox');
     await open();
-    expect(question()).toContainElement(document.activeElement as HTMLElement);
-    expect(document.activeElement).not.toBe(document.body);
+    expect(themesOfWeek(ACCOUNT)).toEqual(['jukebox', 'cathedral']);
+    const shelf = screen
+      .getByText('What you wore this week')
+      .closest('section');
+    expect(shelf).toHaveTextContent('JukeboxCathedral');
   });
 
   it('says it has ended where no window was kept', async () => {
     await open({ dressed: false });
     expect(
-      screen.getByRole('dialog', { name: 'Your free week has ended' }),
+      screen.getByRole('heading', { name: 'Your free week has ended' }),
     ).toBeVisible();
     expect(screen.queryByAltText('Yours')).toBeNull();
   });
@@ -163,7 +199,10 @@ describe('the free week ended', () => {
     );
     expect(readWeekOutfit(ACCOUNT)?.isWanted).toBe(true);
     act(() => plusChanged({ ...FREE, subscribed: true }));
-    expect(screen.getByRole('dialog', { name: 'Plus is on' })).toBeVisible();
+    expect(screen.getByRole('heading', { name: 'Plus is on' })).toBeVisible();
+    expect(
+      screen.getByText('Your window is back, just as you left it.'),
+    ).toBeVisible();
   });
 
   it('asks why on no, and is put away for good after it', async () => {
@@ -174,15 +213,32 @@ describe('the free week ended', () => {
     expect(bridge.reportPlusTrialExit).toHaveBeenCalledWith('price');
     await userEvent.click(screen.getByRole('button', { name: 'Done' }));
     expect(bridge.dismissPlusTrial).toHaveBeenCalledWith('ended');
-    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(question()).toBeNull();
     // The window is still theirs to come back for.
     expect(readWeekOutfit(ACCOUNT)).toBeDefined();
+  });
+
+  it('asks why once on the way out, and closes on the second press', async () => {
+    await open();
+    await userEvent.click(screen.getByRole('button', { name: 'Close' }));
+    expect(screen.getByRole('button', { name: 'The price' })).toBeVisible();
+    await userEvent.click(screen.getByRole('button', { name: 'Close' }));
+    expect(bridge.dismissPlusTrial).toHaveBeenCalledWith('ended');
+    expect(screen.queryByRole('region', { name: /Dress your/ })).toBeNull();
+  });
+
+  it('goes back to the question from it', async () => {
+    await open();
+    await userEvent.click(screen.getByRole('button', { name: 'No, thanks' }));
+    expect(question()).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: 'Back to Plus' }));
+    expect(question()).toBeVisible();
   });
 
   it('is not back by itself once answered, and is when asked for', async () => {
     await open({ trial: trialEnded(true) });
     expect(question()).toBeNull();
-    await act(async () => askWeekOver(true));
+    await act(async () => openDressHere());
     expect(question()).toBeVisible();
   });
 
@@ -197,6 +253,6 @@ describe('the free week ended', () => {
     ['has just paid', { confirming: true as const }],
   ])('asks nothing of an account that %s', async (_said, more) => {
     await open({ plus: { ...FREE, ...more } });
-    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.queryByRole('region', { name: /Dress your/ })).toBeNull();
   });
 });

@@ -127,6 +127,7 @@ const keys = {
   'keys.amp.grid': 'グリッド',
   'keys.amp.home': 'スライダーを元の値に戻す',
   'keys.plus.scene': '前と次のシーン',
+  'keys.plus.look': '「FluidEQ を着せ替える」で前と次のルック',
   'keys.plus.send': '書いた内容を投稿',
 };
 

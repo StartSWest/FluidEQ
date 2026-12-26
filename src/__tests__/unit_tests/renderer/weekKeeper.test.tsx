@@ -190,7 +190,7 @@ describe('while the week runs', () => {
   });
 
   it('keeps no picture with the panel or a dialog over the window', async () => {
-    act(() => openDress({ step: 'shelf' }));
+    act(() => openDress());
     await mount();
     await leaveWindow();
     act(() => closeDress());

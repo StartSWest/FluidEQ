@@ -126,6 +126,7 @@ const keys = {
   'keys.amp.grid': '網格',
   'keys.amp.home': '將滑桿恢復為原始值',
   'keys.plus.scene': '上一個和下一個場景',
+  'keys.plus.look': '在「裝扮你的 FluidEQ」中切換上一個和下一個外觀',
   'keys.plus.send': '發佈你寫的內容',
 };
 

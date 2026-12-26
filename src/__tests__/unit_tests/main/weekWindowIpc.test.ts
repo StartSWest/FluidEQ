@@ -5,8 +5,11 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { ipcMain, type BrowserWindow } from 'electron';
 import {
+  USUAL_WINDOW_KEEP,
+  USUAL_WINDOW_READ,
   WEEK_WINDOW_DROP,
   WEEK_WINDOW_KEEP,
+  WEEK_WINDOW_MAX_CHARS,
   WEEK_WINDOW_NOW,
   WEEK_WINDOW_READ,
 } from '../../../common/weekWindow';
@@ -56,6 +59,7 @@ beforeEach(() => {
         webContents: page,
       }) as unknown as BrowserWindow,
     file,
+    usualFile: path.join(folder, 'usual-window.json'),
     logger: { warn: jest.fn() },
   });
 });
@@ -101,5 +105,50 @@ describe('the kept window', () => {
     await ask(WEEK_WINDOW_KEEP, ME);
     await ask(WEEK_WINDOW_DROP);
     await expect(ask(WEEK_WINDOW_READ, ME)).resolves.toBe(false);
+  });
+});
+
+describe('the window from before the week', () => {
+  const USUAL = {
+    picture: 'data:image/jpeg;base64,dXN1YWw=',
+    width: 1240,
+    height: 800,
+  };
+
+  it('is kept as the page hands it over, beside the other and apart from it', async () => {
+    await ask(WEEK_WINDOW_KEEP, ME);
+    expect(await ask(USUAL_WINDOW_KEEP, ME, USUAL)).toBe(true);
+    await expect(ask(USUAL_WINDOW_READ, ME)).resolves.toEqual(USUAL);
+    await expect(ask(WEEK_WINDOW_READ, ME)).resolves.toMatchObject({
+      width: 1520,
+    });
+    await expect(ask(USUAL_WINDOW_READ, OTHER)).resolves.toBe(false);
+  });
+
+  it.each([
+    ['nothing', undefined],
+    ['another kind of file', { ...USUAL, picture: 'data:text/html,hi' }],
+    ['a picture of no size', { ...USUAL, width: 0 }],
+    [
+      'more than a window weighs',
+      {
+        ...USUAL,
+        picture: USUAL.picture.padEnd(WEEK_WINDOW_MAX_CHARS + 1, 'A'),
+      },
+    ],
+  ])('is not kept from %s', async (_what, shown) => {
+    expect(await ask(USUAL_WINDOW_KEEP, ME, shown)).toBe(false);
+    await expect(ask(USUAL_WINDOW_READ, ME)).resolves.toBe(false);
+  });
+
+  it('is taken from the app’s own page alone', () => {
+    const stranger = { sender: {}, senderFrame: {} };
+    expect(handlers.get(USUAL_WINDOW_KEEP)?.(stranger, ME, USUAL)).toBe(false);
+  });
+
+  it('goes with the week', async () => {
+    await ask(USUAL_WINDOW_KEEP, ME, USUAL);
+    await ask(WEEK_WINDOW_DROP);
+    await expect(ask(USUAL_WINDOW_READ, ME)).resolves.toBe(false);
   });
 });

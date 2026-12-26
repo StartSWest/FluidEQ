@@ -30,7 +30,7 @@ import DriverPicker from '../components/DriverPicker';
 import EqModeCard from '../components/eqMode/EqModeCard';
 import DressKey from '../dress/DressKey';
 import DressPanel, { DressHead } from '../dress/DressPanel';
-import DressPreview from '../dress/DressPreview';
+import DressStage from '../dress/DressStage';
 import { useDressView } from '../dress/dressView';
 import DeviceProfiles from '../DeviceProfiles';
 import ExtraOutputs from '../ExtraOutputs';
@@ -102,8 +102,8 @@ const SoundPanel = ({
         isShown ? ' is-shown' : ''
       }${isSliding ? ' is-sliding' : ''}${isDressing ? ' is-dressing' : ''}`}
     >
-      {/* The look the panel is open on, over the page beside it. */}
-      {isShown && <DressPreview />}
+      {/* Their window being dressed, over the page beside it. */}
+      {isShown && <DressStage />}
       <div className="right-content__panel" ref={panelRef}>
         {/* The panel's own button, at its top left, where the rail keeps
             it when the panel is folded (Ivan, 2026-09-27: "remove that

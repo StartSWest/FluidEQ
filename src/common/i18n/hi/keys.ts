@@ -127,6 +127,7 @@ const keys = {
   'keys.amp.grid': 'ग्रिड',
   'keys.amp.home': 'स्लाइडर को मूल मान पर लौटाएँ',
   'keys.plus.scene': 'पिछला और अगला सीन',
+  'keys.plus.look': 'अपना FluidEQ सजाएँ में पिछला और अगला लुक',
   'keys.plus.send': 'जो आपने लिखा है उसे प्रकाशित करें',
 };
 
