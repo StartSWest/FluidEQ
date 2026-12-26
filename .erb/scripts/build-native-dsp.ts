@@ -32,6 +32,7 @@ import {
 import path from 'path';
 import { brotliDecompressSync } from 'zlib';
 import { writeDevelopmentIdentity } from './lighting-identity';
+import { RUNTIME_DLLS, missingRuntime } from './native-runtime';
 import { newestVersionDir } from './versionDirs';
 
 const ROOT = path.join(__dirname, '..', '..');
@@ -86,15 +87,6 @@ const visualStudioRoot = (): string | undefined => {
   const install = found.stdout?.trim().split(/\r?\n/)[0];
   return install && existsSync(install) ? install : undefined;
 };
-
-/**
- * `audiodg.exe` needs these beside `FluidEQ-Engine.dll` because the effect is
- * linked `/MD` — against the shared C++ runtime rather than a static one —
- * and audiodg.exe searches its own directory and the system directory,
- * never ours. A machine without the matching Visual C++ Redistributable
- * installed fails to load the effect with nothing on screen to say why.
- */
-const CRT_DLLS = ['msvcp140.dll', 'vcruntime140.dll', 'vcruntime140_1.dll'];
 
 /** The `Microsoft.VC*.CRT` folder under one `Redist\MSVC\<version>\x64`. */
 const crtFolderUnder = (x64Dir: string): string | undefined => {
@@ -152,11 +144,14 @@ const crtRedistDir = (vsRoot: string): string | undefined => {
 };
 
 /**
- * Copies the three CRT DLLs into `native/.build/bin` so the helper's
+ * Copies the C++ runtime (`RUNTIME_DLLS`) into `native/.build/bin` so the helper's
  * `install` command — which copies every `*.dll` beside itself into
  * `%ProgramFiles%\FluidEQ Engine\` — ships them with the app. Copied only
- * when missing or stale: rebuilding the DSP host should not rewrite three
- * files that have not changed on every run.
+ * when missing or stale: rebuilding the DSP host should not rewrite files
+ * that have not changed on every run.
+ *
+ * The effect is linked `/MD`, against the shared C++ runtime rather than a
+ * static one, and Windows itself does not come with that runtime.
  *
  * Fails loudly rather than skipping: an engine shipped without its runtime
  * fails to load inside audiodg.exe with nothing in the app's own log, because
@@ -171,7 +166,7 @@ const copyCrtDlls = (vsRoot: string): void => {
         'VC',
         'Redist',
         'MSVC',
-      )}. audiodg.exe needs ${CRT_DLLS.join(
+      )}. audiodg.exe needs ${RUNTIME_DLLS.join(
         ', ',
       )} beside the engine DLL, or it fails to load with nothing to say why.`,
     );
@@ -180,7 +175,7 @@ const copyCrtDlls = (vsRoot: string): void => {
 
   const binDir = path.join(BUILD_DIR, 'bin');
   mkdirSync(binDir, { recursive: true });
-  for (const name of CRT_DLLS) {
+  for (const name of RUNTIME_DLLS) {
     const source = path.join(sourceDir, name);
     if (!existsSync(source)) {
       fail(`${source} does not exist; cannot ship ${name} with the engine`);
@@ -196,6 +191,31 @@ const copyCrtDlls = (vsRoot: string): void => {
     }
     copyFileSync(source, target);
     console.log(`native dsp build: copied ${name} from ${sourceDir}`);
+  }
+};
+
+/**
+ * Nothing built here asks for a runtime file that is not beside it.
+ *
+ * Read from the programs themselves, after the build: one line of C++ can add
+ * a file to what they need, and the machine that built them always has it.
+ */
+const checkRuntimeShips = (vsRoot: string): void => {
+  const binDir = path.join(BUILD_DIR, 'bin');
+  const programs = readdirSync(binDir).filter((name) =>
+    /^(FluidEQ-.*\.(exe|dll)|onnxruntime\.dll)$/i.test(name),
+  );
+  const missing = missingRuntime(binDir, programs, crtRedistDir(vsRoot) ?? '');
+  if (missing.length > 0) {
+    fail(
+      `the C++ runtime that ships is short of what the programs ask for: ${missing
+        .map(
+          ({ program, missing: names }) =>
+            `${program} needs ${names.join(', ')}`,
+        )
+        .join('; ')}. Add it to RUNTIME_DLLS (native-runtime.ts), to ` +
+        `shipped_dlls.cmake, to setup/main.cpp and to package.json.`,
+    );
   }
 };
 
@@ -438,6 +458,9 @@ if (isWindows) {
 }
 
 run(tools, ['--build', BUILD_DIR, '--config', 'Release']);
+if (isWindows) {
+  checkRuntimeShips(tools.vsRoot);
+}
 
 if (shouldTest || shouldMusicTest) {
   // After the build, not before: nothing but the tests reads the corpus, so an

@@ -224,14 +224,20 @@ bool parse(int argc, wchar_t** argv, Options& options) {
  * stack could not be asked at all.
  */
 /**
- * Whether the C++ runtime the effect is linked against sits beside it.
+ * Whether the effect has the C++ runtime it is linked against.
  *
- * `audiodg.exe` searches its own directory and the system directory, never
- * ours, so these three have to be in the engine's own folder. `install`
- * copies every DLL next to the helper, which is where they ship — but a
- * folder left behind by an older version, or a cleaner, can leave the effect
- * on disk with nothing to load it against, and the failure is silent: the
- * class is registered, the endpoint names it, and Windows creates nothing.
+ * Windows looks for it in the engine's own folder and in System32, and does
+ * not come with it. `install` copies every DLL next to the helper, which is
+ * where they ship — but a folder left behind by an older version, or a
+ * cleaner, can leave the effect on disk with nothing to load it against, and
+ * the failure is silent: the class is registered, the endpoint names it, and
+ * Windows creates nothing.
+ *
+ * The first three have always shipped, in the version the effect was built
+ * with, so they have to be in its folder. The other two joined them after
+ * 3.1.0, which asked for `msvcp140_atomic_wait.dll` and did not carry it: an
+ * engine from before that works wherever System32 has them, and only where it
+ * does not is there something to mend.
  */
 bool runtime_beside(const std::wstring& dll_path) {
   const size_t slash = dll_path.find_last_of(L'\\');
@@ -239,10 +245,18 @@ bool runtime_beside(const std::wstring& dll_path) {
     return false;
   }
   const std::wstring directory = dll_path.substr(0, slash);
-  const wchar_t* const names[] = {L"msvcp140.dll", L"vcruntime140.dll",
-                                  L"vcruntime140_1.dll"};
-  for (const wchar_t* name : names) {
+  for (const wchar_t* name :
+       {L"msvcp140.dll", L"vcruntime140.dll", L"vcruntime140_1.dll"}) {
     if (!path_exists(directory + L"\\" + name)) {
+      return false;
+    }
+  }
+  wchar_t system[MAX_PATH] = {};
+  const UINT length = GetSystemDirectoryW(system, MAX_PATH);
+  const std::wstring windows(system, length < MAX_PATH ? length : 0);
+  for (const wchar_t* name : {L"msvcp140_1.dll", L"msvcp140_atomic_wait.dll"}) {
+    if (!path_exists(directory + L"\\" + name) &&
+        !path_exists(windows + L"\\" + name)) {
       return false;
     }
   }

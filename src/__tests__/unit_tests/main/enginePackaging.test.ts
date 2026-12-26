@@ -8,6 +8,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import fs from 'fs';
 import { createRequire } from 'module';
 import path from 'path';
+import { RUNTIME_DLLS } from '../../../../.erb/scripts/native-runtime';
 
 interface ResourceMatcher {
   from: string;
@@ -52,6 +53,18 @@ const installer = fs.readFileSync(
 const dlls = /foreach\(\s*name\s+([^)]+)\)/.exec(installer)?.[1].split(/\s+/);
 
 describe('packaged FluidEQ Engine dependencies', () => {
+  it('installs every runtime file the build copies, and looks for each of them', () => {
+    expect(dlls).toEqual(expect.arrayContaining([...RUNTIME_DLLS]));
+    const helper = fs.readFileSync(
+      path.join(root, 'native/system-apo/setup/main.cpp'),
+      'utf8',
+    );
+    const looked = /^bool runtime_beside\([\s\S]*?^}/m.exec(helper)?.[0] ?? '';
+    expect(
+      [...looked.matchAll(/L"([a-z0-9_]+\.dll)"/g)].map(([, name]) => name),
+    ).toEqual(expect.arrayContaining([...RUNTIME_DLLS]));
+  });
+
   it('ships every runtime accepted by setup beside the engine', () => {
     expect(dlls).toContain('FluidEQ-Engine.dll');
     expect(dlls).toContain('onnxruntime.dll');
