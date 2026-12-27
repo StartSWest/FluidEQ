@@ -82,7 +82,6 @@ import { accountComeBackSteps, createComeBackWatch } from './comeBackSignals';
 import { createMainWindowFactory } from './mainWindow';
 import type { IWindowPage } from './windowPage';
 import { createWindowUnload, followMainHolds } from './windowUnload';
-import { createGraphicsRest } from './graphicsRest';
 import { registerWindowHoldsIpc } from './ipc/windowHolds';
 import { registerOutOfSightIpc } from './ipc/outOfSight';
 import { megabytesOf } from './awayCard';
@@ -786,27 +785,11 @@ const windowUnload = createWindowUnload({
   log: (message) => log.info(message),
 });
 followMainHolds(windowUnload);
-// What Chromium's graphics process still holds for a window that sleeps,
-// given back when nobody is about to want the window (`graphicsRest.ts`).
-const graphicsRest = createGraphicsRest({
-  platform: process.platform,
-  now: Date.now,
-  graphicsPid: () =>
-    app.getAppMetrics().find(({ type }) => type === 'GPU')?.pid,
-  end: (pid) => {
-    process.kill(pid);
-  },
-  isDrawnByTheCard: () =>
-    app.getGPUFeatureStatus().gpu_compositing === 'enabled',
-  hasOtherWindowInSight: () =>
-    BrowserWindow.getAllWindows().some(
-      (window) =>
-        window !== getMainWindow() &&
-        !window.isDestroyed() &&
-        window.isVisible(),
-    ),
-  log: (message) => log.info(message),
-});
+// What Chromium's graphics process holds for a window that sleeps is kept, for
+// now: ended (`graphicsRest.ts`), the window came back whole and then stood
+// still for one to two seconds while the new process drew its first frames
+// (measured 2026-12-27). It is ended again once that wait goes before the
+// window is shown.
 registerWindowHoldsIpc(getMainWindow, {
   pageSaid: (holds, answered) => {
     // Its word is also its arrival, and that first: what was asked of a
@@ -1219,11 +1202,6 @@ const comeBack = createComeBackWatch({
   }),
   getActiveAutoUpdater: updates.getActiveAutoUpdater,
   applyUpdateIfUnattended: updates.applyUpdateIfUnattended,
-  screenLocked: () => {
-    if (windowPage?.isSleeping()) {
-      graphicsRest.rest({ how: 'locked' });
-    }
-  },
   logger: log,
 });
 
@@ -1258,9 +1236,6 @@ const createMainWindow = createMainWindowFactory({
   windowUnload,
   setWindowPage: (next) => {
     windowPage = next;
-  },
-  pageAsleep: (left) => {
-    graphicsRest.rest(left);
   },
 });
 
@@ -1307,7 +1282,7 @@ features.onChange((off, before) => {
 startCrashDumps();
 // The graphics process ended for a window that sleeps is no crash, and any
 // other that goes is one that ends the endings for this run.
-installCrashLogging(({ type }) => type === 'GPU' && graphicsRest.gone());
+installCrashLogging();
 
 // The first line of every launch, so a start with no window after it shows in
 // the log as a start with no window after it, rather than as the absence of
