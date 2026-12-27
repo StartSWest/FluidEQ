@@ -37,6 +37,12 @@ import { DECK_ENDED, DECK_READY } from '../common/dsp/deckState';
  * plays, measured, with no sound of its own kept for it. Before any other the
  * page is had back, with room to come up.
  *
+ * ONE NOBODY HAS MEASURED IS MEASURED HERE, while the song before it plays, by
+ * the player's own program (`library/trackLevelReader.ts`), as the page does
+ * for the next song while it is there. Left to the page, it was had back at
+ * every change of song in a library just begun: 110 songs measured of 14,120
+ * in the first real one this ran in.
+ *
  * WHATEVER ELSE HAPPENS TO THE SONG WAKES THE PAGE: the output opened anew,
  * which leaves every deck empty and only the page knows what was on them; the
  * host gone; the song stopped from anywhere else; a file that will not open.
@@ -66,6 +72,11 @@ export interface ILibraryPlaysOnDeps {
   wake: () => void;
   /** The song as the Library has it now, measurements and all. */
   songOf: (trackId: string) => ILibraryTrack | undefined;
+  /**
+   * Measures a song and keeps it, so that `songOf` answers with it from then
+   * on. False for one that could not be read, or was left half-way.
+   */
+  measure: (song: ILibraryTrack, signal: AbortSignal) => Promise<boolean>;
   /** What only the page can do about it: a sound of its own to put on. */
   needsPage: (song: ILibraryTrack) => boolean;
   /** Onto the host and heard, faded to or cut to. False: it would not open. */
@@ -121,6 +132,8 @@ const createLibraryPlaysOn = (
   let hearing: IHearing | undefined;
   /** The song after this one, asked of the Library once for each song. */
   let following: { song: ILibraryTrack | undefined } | undefined;
+  /** The measuring of it, ended when it is no longer the song after. */
+  let measuring: AbortController | undefined;
   /** The song faded to, told to the output once the fade is over. */
   let untold: { song: ILibraryTrack; atMs: number } | undefined;
   let moving: Promise<void> | undefined;
@@ -136,20 +149,34 @@ const createLibraryPlaysOn = (
     deps.wake();
   };
 
+  /** Once for each song: one that cannot be measured is left to the page. */
+  const measureNext = (song: ILibraryTrack) => {
+    const mine = new AbortController();
+    measuring = mine;
+    deps
+      .measure(song, mine.signal)
+      .then((isMeasured) => {
+        if (isMeasured && measuring === mine) {
+          // Asked of the Library again, which has it now.
+          following = undefined;
+        }
+        return undefined;
+      })
+      .catch(() => undefined);
+  };
+
   /** The song that follows, where it does so by itself. */
   const nextSong = (now: ILibraryPlaysOn): ILibraryTrack | undefined => {
     if (!following) {
       const [id] = now.next;
       const song = id === undefined ? undefined : songOf(id);
-      following = {
-        song:
-          song?.kind === 'audio' &&
-          song.isPlayable &&
-          hasCurrentNormalization(song.normalization) &&
-          !deps.needsPage(song)
-            ? song
-            : undefined,
-      };
+      const isPlain =
+        song?.kind === 'audio' && song.isPlayable && !deps.needsPage(song);
+      const isMeasured = hasCurrentNormalization(song?.normalization);
+      following = { song: isPlain && isMeasured ? song : undefined };
+      if (song && isPlain && !isMeasured) {
+        measureNext(song);
+      }
     }
     return following.song;
   };
@@ -162,6 +189,8 @@ const createLibraryPlaysOn = (
   };
 
   const begin = (trackId: string) => {
+    measuring?.abort();
+    measuring = undefined;
     musicEndMs = songOf(trackId)?.normalization?.edges?.endMs;
     following = undefined;
   };
@@ -177,7 +206,7 @@ const createLibraryPlaysOn = (
     } else if (!now.isRepeated) {
       steps += 1;
       plan = { ...now, next: now.next.slice(1) };
-      following = undefined;
+      begin(now.trackId);
     }
   };
 
@@ -247,6 +276,9 @@ const createLibraryPlaysOn = (
       steps = 0;
       untold = undefined;
       hearing = undefined;
+      // The page measures its own next song.
+      measuring?.abort();
+      measuring = undefined;
       if (plan) {
         const { heard } = plan;
         hearing = heard && {

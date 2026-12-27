@@ -36,6 +36,7 @@ import { reportScenePlayed } from './sceneUpdateStore';
 import useSceneRunner, { type ISceneSource } from './useSceneRunner';
 import useSceneInk from './useSceneInk';
 import { useHoldGraphAutoCycle } from '../utils/graphAutoCycle';
+import { useSettling } from '../shell/appSettled';
 import { usePointerSparks } from '../utils/pointerSparksStore';
 import { createSceneInteraction } from './sceneInteraction';
 import { readSceneCameraControl } from '../utils/sceneCameraControlStore';
@@ -321,6 +322,12 @@ export default function SceneCanvas({
   // the window would let the scene of the picture on screen go before the
   // runner had said a word (`shownGraphScene.ts`).
   const [isShown, setIsShown] = useState(true);
+  // A window coming back is not shown before its scene's first frame
+  // (`shell/appSettled.ts`): on its way until then, or until this canvas is
+  // taken off the graph, which is where a scene that cannot be drawn ends.
+  // Only where somebody could see it: a canvas the runner calls unseen draws
+  // no frame at all, and the window would wait for one for good.
+  useSettling('scene', isShown && drawnIdentity !== key);
   // The plot's loading and its reset read this (`ScenePlot`), and the
   // window's elements whether there is a picture to keep them for
   // (`GraphScene`).

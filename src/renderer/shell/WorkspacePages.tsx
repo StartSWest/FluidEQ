@@ -38,6 +38,7 @@ import {
 import { resolveWorkspaceTab, type TWorkspaceTab } from '../workspaceTabs';
 import { DspPage } from './ShellPanes';
 import MenuIcon from '../icons/MenuIcon';
+import { StillComing } from './appSettled';
 import {
   EQ_GROUP_ICONS,
   EQ_GROUP_LABEL_KEYS,
@@ -137,7 +138,7 @@ const EqPanelPages = ({ activeTab }: { activeTab: TWorkspaceTab }) => {
         {/* Only met by a page drawn before its code arrived,
           which `selectTopWorkspaceTab` never does: the pills
           stay, and the page follows a moment later. */}
-        <Suspense fallback={null}>
+        <Suspense fallback={<StillComing />}>
           {activeTab === 'eq' && <MainContent />}
           {activeTab === 'presets' && <PresetsPage.Page />}
           {activeTab === 'convolution' && <ConvolutionPage.Page />}
@@ -216,7 +217,7 @@ const WorkspacePages = ({
           className="workspace-tab-panel workspace-tab-panel--games"
         >
           <div className="workspace-tab-panel__scroll">
-            <Suspense fallback={null}>
+            <Suspense fallback={<StillComing />}>
               <GamesPage.Page />
             </Suspense>
           </div>
@@ -231,7 +232,7 @@ const WorkspacePages = ({
           className="workspace-tab-panel workspace-tab-panel--mic"
         >
           <div className="workspace-tab-panel__scroll">
-            <Suspense fallback={null}>
+            <Suspense fallback={<StillComing />}>
               <MicPage.Page />
             </Suspense>
           </div>
@@ -249,7 +250,7 @@ const WorkspacePages = ({
           className="workspace-tab-panel workspace-tab-panel--dsp"
         >
           <div className="workspace-tab-panel__scroll">
-            <Suspense fallback={null}>
+            <Suspense fallback={<StillComing />}>
               <DspPage onOpenEngineDialog={onOpenEngineDialog} />
             </Suspense>
           </div>
@@ -261,7 +262,7 @@ const WorkspacePages = ({
           className="workspace-tab-panel workspace-tab-panel--share"
         >
           <div className="workspace-tab-panel__scroll">
-            <Suspense fallback={null}>
+            <Suspense fallback={<StillComing />}>
               <SharePage.Page />
             </Suspense>
           </div>
@@ -275,7 +276,7 @@ const WorkspacePages = ({
           key={activeTab}
           className="workspace-tab-panel workspace-tab-panel--community"
         >
-          <Suspense fallback={null}>
+          <Suspense fallback={<StillComing />}>
             <PlusPage.Page
               onSignIn={onSignIn}
               onShowGraph={onShowGalleryGraph}
@@ -290,7 +291,7 @@ const WorkspacePages = ({
           key={activeTab}
           className="workspace-tab-panel workspace-tab-panel--forum"
         >
-          <Suspense fallback={null}>
+          <Suspense fallback={<StillComing />}>
             <ForumPage.Page />
           </Suspense>
         </div>

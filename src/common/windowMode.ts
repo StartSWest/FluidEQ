@@ -134,6 +134,46 @@ export const WINDOW_REST_KEEP_CHANNEL = 'window-rest-keep';
 export const WINDOW_REST_KEPT_CHANNEL = 'window-rest-kept';
 
 /**
+ * The app page's word that the window is whole: `[arrivals]`. Everything in
+ * it that arrives after the app is in place has arrived, and it has been
+ * drawn so (`renderer/shell/appSettled.ts`). Said once by each page. A
+ * window that came back unseen is shown on it (`main/windowReturn.ts`).
+ */
+export const WINDOW_SETTLED_CHANNEL = 'window-settled';
+
+/**
+ * The app page's word, as its script begins, that the app is on its way
+ * (`renderer/index.tsx`): the window's first showing waits for it to be
+ * whole. A page that has finished loading and never said this has a script
+ * that broke, and there is nothing to wait for.
+ */
+export const WINDOW_COMING_CHANNEL = 'window-coming';
+
+/**
+ * What a page's arriving was made of: each part by name with when it was
+ * there, in milliseconds from the page's own beginning, earliest first.
+ */
+export type TPageArrivals = [name: string, at: number][];
+
+/** No page names more parts than this: the rest of a longer list is not read. */
+const MOST_ARRIVALS = 32;
+
+/** `said` as arrivals, with whatever in it is none left out. */
+export const pageArrivalsOf = (said: unknown): TPageArrivals =>
+  Array.isArray(said)
+    ? said
+        .slice(0, MOST_ARRIVALS)
+        .filter(
+          (part: unknown): part is [string, number] =>
+            Array.isArray(part) &&
+            part.length === 2 &&
+            typeof part[0] === 'string' &&
+            typeof part[1] === 'number' &&
+            Number.isFinite(part[1]),
+        )
+    : [];
+
+/**
  * The page's word for where a Mac's traffic lights belong:
  * `[left, centreY, stripBottom]` in CSS pixels, measured off the strip that
  * is on screen (`TrafficLightSlot`). Main turns it into the system's points

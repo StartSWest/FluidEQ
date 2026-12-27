@@ -52,6 +52,9 @@ let pageNeeded: string[];
 let opens: boolean;
 /** Everything done, in the order it was. */
 let done: string[];
+/** Every song asked to be measured, and the answer to the last of them. */
+let measured: { id: string; signal: AbortSignal }[];
+let isRead: (isMeasured: boolean) => void;
 const wake = jest.fn();
 let keeper: ILibraryPlaysOnKeeper;
 
@@ -103,6 +106,7 @@ beforeEach(async () => {
   pageNeeded = [];
   opens = true;
   done = [];
+  measured = [];
   wake.mockReset();
   let source: ISourceAnalysisUpdate = {
     version: 1,
@@ -116,6 +120,12 @@ beforeEach(async () => {
     isAsleep: () => isAsleep,
     wake,
     songOf: (id) => songs[id],
+    measure: (song, signal) => {
+      measured.push({ id: song.id, signal });
+      return new Promise((resolve) => {
+        isRead = resolve;
+      });
+    },
     needsPage: ({ id }) => pageNeeded.includes(id),
     play: async (path, startMs, fade) => {
       done.push(
@@ -223,6 +233,64 @@ describe('from one song to the next', () => {
     await at(3);
     await at(192);
     expect(done[1]).toBe(`play ${songs.two.path} 1500 over 8000`);
+  });
+});
+
+// The first real library this ran in had 110 songs measured of 14,120: the
+// page was had back at every change of song.
+describe('a next song nobody has measured', () => {
+  const unread = () => songNamed('two', { normalization: undefined });
+
+  it('is measured while this one plays, once, and then followed by itself', async () => {
+    songs.two = unread();
+    await leaves();
+    await at(20);
+    await at(21);
+    expect(measured.map(({ id }) => id)).toEqual(['two']);
+    songs.two = songNamed('two', {}, { leadInMs: 1_500 });
+    isRead(true);
+    await turns();
+    await at(180);
+    expect(wake).not.toHaveBeenCalled();
+    await ends();
+    expect(done[0]).toBe(`play ${songs.two.path} 1500`);
+  });
+
+  it('has the page back when it could not be read, and is not read again and again', async () => {
+    songs.two = unread();
+    await leaves();
+    await at(20);
+    isRead(false);
+    await turns();
+    await at(174);
+    expect(measured).toHaveLength(1);
+    expect(wake).not.toHaveBeenCalled();
+    await at(175);
+    expect(wake).toHaveBeenCalledTimes(1);
+  });
+
+  it('is left half-way when the page has something else to say of what follows', async () => {
+    songs.two = unread();
+    await leaves();
+    await at(20);
+    expect(measured[0].signal.aborted).toBe(false);
+    keeper.pageSaid(null);
+    expect(measured[0].signal.aborted).toBe(true);
+    // Its answer, if one still comes, is of a plan that is no more.
+    isRead(true);
+    await turns();
+    expect(done).toEqual([]);
+  });
+
+  it('is not measured with the page there, which does it, nor one that needs the page anyway', async () => {
+    songs.two = unread();
+    keeper.pageSaid(plan());
+    await at(20);
+    expect(measured).toEqual([]);
+    pageNeeded = ['two'];
+    await leaves();
+    await at(20);
+    expect(measured).toEqual([]);
   });
 });
 

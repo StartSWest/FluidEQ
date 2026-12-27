@@ -70,6 +70,7 @@ import {
 } from './fluidEqContextTypes';
 import filterReducer from './filterReducer';
 import { FluidEqSmartEqContext } from './fluidEqSmartEq';
+import { useSettling } from '../shell/appSettled';
 
 export { FilterActionEnum } from './fluidEqContextTypes';
 export type {
@@ -458,6 +459,9 @@ export const FluidEqProvider = ({ children }: IFluidEqProviderProps) => {
   }, []);
 
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  // What main knows of the sound is on its way until it is read: a window
+  // coming back is not shown with its dials still at rest (`appSettled.ts`).
+  useSettling('state', isLoading);
   const [activeDeviceId, setActiveDeviceId] = useState('');
 
   const setSelectedFilterIds = useCallback((newValue: string[]) => {

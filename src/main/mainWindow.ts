@@ -30,12 +30,15 @@ import {
   isUsableRect,
   playerFirstSize,
   playerMinimumSize,
+  WINDOW_COMING_CHANNEL,
   WINDOW_MODE_PARAM,
   WINDOW_PUT_AWAY_CHANNEL,
   WINDOW_REST_KEPT_CHANNEL,
   WINDOW_REST_READY_CHANNEL,
   WINDOW_REST_SHOWN_CHANNEL,
+  WINDOW_SETTLED_CHANNEL,
   WINDOW_WOKE_CHANNEL,
+  pageArrivalsOf,
 } from '../common/windowMode';
 import { WINDOW_HOLD_ASK_CHANNEL } from '../common/windowHold';
 import { READING_ZOOM_KEYS_CHANNEL } from '../common/readingZoom';
@@ -59,6 +62,8 @@ import {
 import { sleeperPageUrl } from './sleeperPage';
 import type { IWindowUnload } from './windowUnload';
 import type { TWindowLeft } from './graphicsRest';
+import { createWindowReturn, registerWindowOpening } from './windowReturn';
+import { cloakWindow } from './windowCloak';
 import { followWindowPage } from './ipc/windowHolds';
 import { applyWindowBackdrop, windowFloorColour } from './windowBackdrop';
 import { installWindowRecovery } from './crashRecovery';
@@ -73,6 +78,14 @@ import { shutdownNativeInference } from './nativeInference';
 import installTaskbarTransport from './taskbarTransport';
 import installGroupMediaKeys from './groupMediaKeys';
 import onWindowMessage from './ipc/windowMessages';
+
+/** Windows' message to a minimised window that it is asked to open. */
+const WM_QUERYOPEN = 0x0013;
+/** Chromium's code for a load that another load took the place of: no failure. */
+const LOAD_ABORTED = -3;
+/** In the page: settled once two frames have been drawn from now on. */
+const TWO_FRAMES =
+  'new Promise((drawn) => { requestAnimationFrame(() => { requestAnimationFrame(() => { drawn(true); }); }); })';
 
 /**
  * The window has no backdrop material and is not see-through (Ivan,
@@ -515,6 +528,37 @@ export const createMainWindowFactory = ({
     });
     setWindowPage?.(page);
     registerWindowPage(created.webContents, page);
+    // The window comes back unseen and is shown whole (`windowReturn.ts`).
+    const comingBack = createWindowReturn({
+      cloak: (isOn) => cloakWindow(created, 'return', isOn),
+      isAway: () => isWindowPutAway(created),
+      now: Date.now,
+      log: (message) => log.info(message),
+    });
+    registerWindowOpening(created, comingBack.opening);
+    if (typeof created.hookWindowMessage === 'function') {
+      // Asked to open: what a minimised window hears before anything of it
+      // is shown, from the taskbar's click and from `restore()` alike.
+      created.hookWindowMessage(WM_QUERYOPEN, comingBack.opening);
+    }
+    // What takes the cloak off whatever the page says: its listener doing
+    // something, or the page going wrong.
+    created.webContents.on('before-input-event', () =>
+      comingBack.show('a key pressed'),
+    );
+    created.on('blur', () => comingBack.show('the window left'));
+    created.on('minimize', () => comingBack.show('minimised again'));
+    created.webContents.on(
+      'did-fail-load',
+      (_event, code, _description, _url, isMainFrame) => {
+        if (isMainFrame && code !== LOAD_ABORTED) {
+          comingBack.failed('its page did not load');
+        }
+      },
+    );
+    created.webContents.on('render-process-gone', () =>
+      comingBack.failed('its page went'),
+    );
     const fromOwnPage =
       (heard: (args: unknown) => void) =>
       (event: { sender: unknown }, args: unknown) => {
@@ -530,6 +574,14 @@ export const createMainWindowFactory = ({
         ),
       ),
       onWindowMessage(WINDOW_REST_READY_CHANNEL, fromOwnPage(page.restReady)),
+      onWindowMessage(
+        WINDOW_SETTLED_CHANNEL,
+        fromOwnPage((args) =>
+          comingBack.settled(
+            pageArrivalsOf(Array.isArray(args) ? args[0] : undefined),
+          ),
+        ),
+      ),
       onWindowMessage(WINDOW_REST_SHOWN_CHANNEL, fromOwnPage(page.restShown)),
       onWindowMessage(WINDOW_WOKE_CHANNEL, fromOwnPage(page.pageWoke)),
       // Every time the app has drawn itself, the first and each one after a
@@ -543,6 +595,7 @@ export const createMainWindowFactory = ({
       (_event, url, isInPlace, isMainFrame) => {
         if (isMainFrame && !isInPlace) {
           page.navigating(url);
+          comingBack.left();
         }
       },
     );
@@ -648,6 +701,33 @@ export const createMainWindowFactory = ({
     let askedForPageAt = 0;
     let hasRevealedMainWindow = false;
     let stopWaitingForPaint: (() => void) | undefined;
+    /** The page has said that the app is on its way, and that it is whole. */
+    let isAppComing = false;
+    let isAppWhole = false;
+    /**
+     * Shows the window with an app in it that is whole. UNDER THE CLOAK FOR
+     * ITS FIRST TWO FRAMES: maximised, the page has yet to lay itself out at
+     * that size, and until it had, what stood in the window was its bare
+     * ground. The cloak comes off however the frames end, and with the page
+     * gone at once.
+     */
+    const showWhole = (show: () => void) => {
+      if (created.isVisible() || !cloakWindow(created, 'launch', true)) {
+        // In sight already, opened from the tray before it was whole; or a
+        // system with no such cloak.
+        show();
+        return;
+      }
+      const seen = () => {
+        if (!created.isDestroyed()) {
+          created.webContents.off('render-process-gone', seen);
+          cloakWindow(created, 'launch', false);
+        }
+      };
+      created.webContents.once('render-process-gone', seen);
+      show();
+      created.webContents.executeJavaScript(TWO_FRAMES).then(seen, seen);
+    };
     const revealMainWindow = () => {
       if (!created || created.isDestroyed() || hasRevealedMainWindow) {
         return;
@@ -698,10 +778,17 @@ export const createMainWindowFactory = ({
         // size and then visibly snap outward. A first run on a screen below 2K
         // takes the same path, for the same reason.
         // Never the player: `isMaximized` is the app's, kept for going back.
-        if (!player && appPlacement.isMaximized) {
-          created.maximize();
+        const show = () => {
+          if (!player && appPlacement.isMaximized) {
+            created.maximize();
+          }
+          created.show();
+        };
+        if (isAppWhole) {
+          showWhole(show);
+        } else {
+          show();
         }
-        created.show();
       }
       settle();
       // No developer tools at launch, in development either. They opened
@@ -715,15 +802,23 @@ export const createMainWindowFactory = ({
      * WHEN THE WINDOW APPEARS IS SAID BY THE PAGE, NEVER BY A CLOCK.
      *
      * `ready-to-show` is not the moment: it fires on Chromium's first frame,
-     * which for a React app is an empty <div id="root">. The first of these is:
+     * which for a React app is an empty <div id="root">. Nor is the page's
+     * word that it has painted (RENDERER_READY_EVENT), two frames after
+     * React's first commit: the sound's state, the theme's pictures and the
+     * scene arrive after it, one after another in front of whoever opened the
+     * app. The first of these is:
      *
-     *  - the page saying it has painted (RENDERER_READY_EVENT, sent two frames
-     *    after React's first commit, once its language and the page it opens
-     *    on have loaded — `src/renderer/index.tsx`);
+     *  - the page saying it is whole (WINDOW_SETTLED_CHANNEL,
+     *    `renderer/shell/appSettled.ts`), as when the window comes back;
      *  - the page finishing its load — `await firstLoad` below, which is
-     *    `did-finish-load`. A bundle that threw before it could draw anything
-     *    still finishes loading, so this is what shows a crashed bundle's
-     *    window, with whatever it managed to put up;
+     *    `did-finish-load` — WITHOUT HAVING SAID THAT THE APP IS COMING. A
+     *    bundle that threw before it could draw anything still finishes
+     *    loading, so this is what shows a crashed bundle's window, with
+     *    whatever it managed to put up. It used to show every page, and a page
+     *    finishes loading before the app has drawn a thing: a black window,
+     *    for longest on the first start after an install, when Windows reads
+     *    every new file through ("sale como una ventana en negro ... y luego
+     *    se repinta", Ivan, 2026-12-27);
      *  - the page failing: its load refused (`did-fail-load`), its process
      *    gone (`render-process-gone`), its preload thrown (`preload-error`),
      *    or the window no longer answering (`unresponsive`). Recovery
@@ -736,18 +831,45 @@ export const createMainWindowFactory = ({
      * neither finished nor failed by then. What it covered that none of the
      * above does is a page hung in its own script before its load finished;
      * that window stays hidden, where it used to appear frozen, and the tray
-     * still opens it.
+     * still opens it, as a second start of FluidEQ does (`onlyCopy.ts`).
+     *
+     * A window that starts in the tray is not shown at all, and its launch is
+     * settled as soon as the page has painted: nobody is waiting to see it,
+     * and main waits on that to let the page go.
      */
+    const fromThisPage =
+      (heard: () => void) => (event: { sender: unknown }) => {
+        if (!created.isDestroyed() && event.sender === created.webContents) {
+          heard();
+        }
+      };
+    const stopComing = onWindowMessage(
+      WINDOW_COMING_CHANNEL,
+      fromThisPage(() => {
+        isAppComing = true;
+      }),
+    );
+    const stopWhole = onWindowMessage(
+      WINDOW_SETTLED_CHANNEL,
+      fromThisPage(() => {
+        isAppWhole = true;
+        revealMainWindow();
+      }),
+    );
+    let isPaintLogged = false;
     const stopReadyMessages = onWindowMessage(
       RENDERER_READY_EVENT,
       (event, args: unknown) => {
         if (created.isDestroyed() || event.sender !== created.webContents) {
           return;
         }
-        revealMainWindow();
         const [stages] = Array.isArray(args) ? (args as unknown[]) : [];
-        if (isPageStages(stages)) {
+        if (isPageStages(stages) && !isPaintLogged) {
+          isPaintLogged = true;
           log.info(launchLine(performance.timeOrigin, askedForPageAt, stages));
+        }
+        if (startsHidden()) {
+          revealMainWindow();
         }
       },
     );
@@ -766,8 +888,13 @@ export const createMainWindowFactory = ({
     created.webContents.on('render-process-gone', revealMainWindow);
     created.webContents.on('preload-error', revealMainWindow);
     created.on('unresponsive', revealMainWindow);
-    stopWaitingForPaint = () => {
+    const stopLaunchWords = () => {
       stopReadyMessages();
+      stopComing();
+      stopWhole();
+    };
+    stopWaitingForPaint = () => {
+      stopLaunchWords();
       if (!created.isDestroyed()) {
         created.webContents.off('did-fail-load', revealOnFailedLoad);
         created.webContents.off('render-process-gone', revealMainWindow);
@@ -775,7 +902,7 @@ export const createMainWindowFactory = ({
         created.off('unresponsive', revealMainWindow);
       }
     };
-    created.once('closed', stopReadyMessages);
+    created.once('closed', stopLaunchWords);
     created.on('maximize', sendWindowState);
     created.on('unmaximize', sendWindowState);
     // When a drag of the window's edge begins and when it has ended, once
@@ -927,9 +1054,10 @@ export const createMainWindowFactory = ({
 
     // The page has finished loading (`did-finish-load`, which is what
     // `loadURL` resolves on) — or recovery has finished with it. Shown now if
-    // the page has not already said it painted; see "when the window appears"
-    // above.
-    revealMainWindow();
+    // no app is on its way in it; see "when the window appears" above.
+    if (!isAppComing) {
+      revealMainWindow();
+    }
 
     // Keep both public measurement databases current without blocking the first
     // paint. The renderer receives an event when the background sync finishes

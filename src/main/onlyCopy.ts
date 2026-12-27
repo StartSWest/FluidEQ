@@ -29,6 +29,7 @@ import {
   receiveGamingLink,
   receivePresetLink,
 } from './presetLinks';
+import { aboutToOpen } from './windowReturn';
 import { karaokeMakerDraftDir } from './karaokeMakerStorage';
 import { karaokeStemsDir } from './karaokeStems';
 import profileFolders from './profileFolders';
@@ -84,6 +85,8 @@ const takeLaunchLinks = (argv: readonly string[]): boolean => {
 
 const bringForward = (mainWindow: BrowserWindow | null) => {
   if (mainWindow && !mainWindow.isDestroyed()) {
+    // Unseen until it is whole, where its page was let go (`windowReturn.ts`).
+    aboutToOpen(mainWindow);
     if (mainWindow.isMinimized()) {
       mainWindow.restore();
     }

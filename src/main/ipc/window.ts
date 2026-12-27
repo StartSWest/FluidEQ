@@ -42,7 +42,7 @@ import { setTrayLocale } from '../tray';
 import { OUTSIDE_ORNAMENTS_CHANNEL } from '../../common/lookPackOrnaments';
 import { createOutsideOrnaments } from '../outsideOrnaments';
 import { setWindowFloor } from '../windowBackdrop';
-import { setWindowCloaked } from '../windowDwm';
+import { cloakWindow, isWindowCloaked, watchWindowCloak } from '../windowCloak';
 import type { TWindowModes } from '../windowMode';
 import onWindowMessage from './windowMessages';
 
@@ -178,8 +178,14 @@ export const registerWindowIpc = ({
   let isCloaked = false;
   const outside = createOutsideOrnaments(getMainWindow, {
     isApp: () => windowModes.mode() === 'app',
-    isAway: () => isCloaked,
+    // For a switch, or on its way back from being put away
+    // (`windowCloak.ts`): what stands round it is not seen without it.
+    isAway: () => {
+      const mainWindow = getMainWindow();
+      return mainWindow !== null && isWindowCloaked(mainWindow);
+    },
   });
+  watchWindowCloak(() => outside.place());
   onWindowMessage(OUTSIDE_ORNAMENTS_CHANNEL, (event, arg: unknown) => {
     // Only Windows' own windows have been seen to carry them.
     if (
@@ -327,7 +333,7 @@ export const registerWindowIpc = ({
    * 2026-09-22: "first we hide the mini app completely then we show the full
    * ui"). The page asks for the window to go before it asks for the other
    * mode, and for it back once it has drawn that mode at the new size; in
-   * between, the window changes size cloaked (`setWindowCloaked`). Changing
+   * between, the window changes size cloaked (`windowCloak.ts`). Changing
    * size in view, it showed the old view stretched, then faded in its
    * corner, then Windows' maximise growing out of a picture of it.
    *
@@ -344,7 +350,7 @@ export const registerWindowIpc = ({
     stopWatching = undefined;
     const mainWindow = getMainWindow();
     if (isCloaked && mainWindow && !mainWindow.isDestroyed()) {
-      setWindowCloaked(mainWindow, false);
+      cloakWindow(mainWindow, 'switch', false);
     }
     isCloaked = false;
     // What stands outside it comes back with it.
@@ -355,7 +361,7 @@ export const registerWindowIpc = ({
     if (!mainWindow || event.sender !== mainWindow.webContents || isCloaked) {
       return;
     }
-    isCloaked = setWindowCloaked(mainWindow, true);
+    isCloaked = cloakWindow(mainWindow, 'switch', true);
     if (!isCloaked) {
       return;
     }

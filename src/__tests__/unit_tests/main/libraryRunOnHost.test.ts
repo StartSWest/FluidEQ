@@ -143,6 +143,7 @@ const keepLeft = (() => {
   tellDspHostOfSongs({
     foldTrimOf: () => undefined,
     songOf: (id) => songs.find((song) => song.id === id),
+    measure: async () => false,
     played: () => undefined,
   });
   registerDspHostIpc({

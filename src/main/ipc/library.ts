@@ -30,6 +30,7 @@ import type {
   TLibraryRequest,
 } from '../../common/library/query';
 import type { ILibraryNormalizationAnalysis } from '../../common/library/types';
+import { mergeNormalizationAnalysis } from '../../common/library/normalization';
 import {
   currentTrackIdOf,
   noteTrackRename,
@@ -48,6 +49,8 @@ import registerLibrarySongWaveIpc from './librarySongWaveIpc';
 import registerLibraryTrackLevelIpc from './libraryTrackLevelIpc';
 import { registerLibrarySubtitlesIpc } from './librarySubtitlesIpc';
 import { releaseDspHostFile, tellDspHostOfSongs } from './dspHost';
+import { findDspHostExecutable } from '../dspHost/hostPath';
+import readTrackLevel from '../library/trackLevelReader';
 import { registerLibraryTagsIpc } from './libraryTagsIpc';
 import { moveLibraryPlaylistTracks } from './libraryPlaylists';
 import onWindowMessage from './windowMessages';
@@ -342,6 +345,32 @@ export const registerLibraryIpc = (deps: ILibraryIpcDeps): ILibraryIpc => {
    * window says which bytes it measured, and a file that has changed since
    * is measured again rather than handed an answer for other bytes.
    */
+  const keepNormalization = async (
+    trackId: string,
+    analysis: ILibraryNormalizationAnalysis,
+    signature: { sizeBytes: number; mtimeMs: number },
+  ): Promise<boolean> => {
+    const trackPath = store.trackPath(trackId);
+    if (trackPath === undefined) {
+      return false;
+    }
+    try {
+      const stats = await fs.promises.stat(trackPath);
+      if (
+        stats.size !== signature.sizeBytes ||
+        stats.mtimeMs !== signature.mtimeMs
+      ) {
+        return false;
+      }
+    } catch {
+      return false;
+    }
+    if (store.setNormalization(trackId, analysis, signature) === undefined) {
+      return false;
+    }
+    announce();
+    return true;
+  };
   ipcMain.handle(
     'library-track-normalization-set',
     async (
@@ -357,31 +386,7 @@ export const registerLibraryIpc = (deps: ILibraryIpcDeps): ILibraryIpc => {
       ) {
         return false;
       }
-      const trackPath = store.trackPath(rawTrackId);
-      if (trackPath === undefined) {
-        return false;
-      }
-      try {
-        const stats = await fs.promises.stat(trackPath);
-        if (
-          stats.size !== rawSignature.sizeBytes ||
-          stats.mtimeMs !== rawSignature.mtimeMs
-        ) {
-          return false;
-        }
-      } catch {
-        return false;
-      }
-      const updated = store.setNormalization(
-        rawTrackId,
-        rawAnalysis,
-        rawSignature,
-      );
-      if (updated === undefined) {
-        return false;
-      }
-      announce();
-      return true;
+      return keepNormalization(rawTrackId, rawAnalysis, rawSignature);
     },
   );
 
@@ -469,6 +474,32 @@ export const registerLibraryIpc = (deps: ILibraryIpcDeps): ILibraryIpc => {
     foldTrimOf: (file) =>
       store.track(trackIdForPath(file))?.normalization?.foldTrimDb,
     songOf: (trackId) => store.track(trackId),
+    // For a queue main carries with no page to measure what comes next: by
+    // the player's own program, whose readings are the window's.
+    measure: async (song, signal) => {
+      const program = findDspHostExecutable();
+      if (program === undefined) {
+        return false;
+      }
+      try {
+        const { size, mtimeMs } = await fs.promises.stat(song.path);
+        const signature = { sizeBytes: size, mtimeMs };
+        const analysis = mergeNormalizationAnalysis(
+          await readTrackLevel(program, song.path, signal),
+          song.normalization,
+          signature,
+          song,
+        );
+        return (
+          analysis !== undefined &&
+          !signal.aborted &&
+          (await keepNormalization(song.id, analysis, signature))
+        );
+      } catch {
+        // Its file is not there: the page says so when it is its turn.
+        return false;
+      }
+    },
     played: (trackId) => {
       if (store.notePlayed(trackId, Date.now())) {
         announce();

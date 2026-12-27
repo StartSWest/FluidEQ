@@ -25,6 +25,7 @@ import { DEFAULT_LOCALE, LocaleCode, translate } from '../common/i18n';
 import type { ITaskbarIconImage } from '../common/taskbarIcon';
 import type { TWindowMode } from '../common/windowMode';
 import { createTrayMenu, type ITrayMenu } from './trayMenu';
+import { aboutToOpen } from './windowReturn';
 
 /**
  * The notification-area icon, and the window closing into it.
@@ -414,6 +415,8 @@ const revealWindow = (getMainWindow: () => BrowserWindow | null) => {
   // before it was hidden stays minimised through `show()` unless it is
   // restored first — which is the case that reads as the tray icon doing
   // nothing at all.
+  // Unseen until it is whole, where its page was let go (`windowReturn.ts`).
+  aboutToOpen(mainWindow);
   if (mainWindow.isMinimized()) {
     mainWindow.restore();
   }

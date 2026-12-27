@@ -104,12 +104,15 @@ export interface IDspHostLibrary {
   /** `foldTrimDb` of the analysis of a file about to be played. */
   foldTrimOf: (file: string) => number | undefined;
   songOf: (trackId: string) => ILibraryTrack | undefined;
+  /** Measures a song and keeps it; false for one that could not be. */
+  measure: (song: ILibraryTrack, signal: AbortSignal) => Promise<boolean>;
   /** A song listened to while the window's page was not there to say so. */
   played: (trackId: string) => void;
 }
 let library: IDspHostLibrary = {
   foldTrimOf: () => undefined,
   songOf: () => undefined,
+  measure: async () => false,
   played: () => undefined,
 };
 export const tellDspHostOfSongs = (songs: IDspHostLibrary): void => {
@@ -122,6 +125,7 @@ let songNeedsPage: (song: ILibraryTrack) => boolean = () => false;
 /** The Library with the window's page let go (`libraryPlaysOn.ts`). */
 const playsOn = createLibraryPlaysOn({
   songOf: (trackId) => library.songOf(trackId),
+  measure: (song, signal) => library.measure(song, signal),
   needsPage: (song) => source === undefined || songNeedsPage(song),
   play: async (path, startMs, fade) => {
     if (fade?.table) {

@@ -20,6 +20,8 @@ import log from 'electron-log';
 import { RENDERER_READY_EVENT } from 'common/constants';
 import { GROUP_MEDIA_WATCH } from 'common/groupMediaTransport';
 import {
+  WINDOW_COMING_CHANNEL,
+  WINDOW_SETTLED_CHANNEL,
   WINDOW_PUT_AWAY_CHANNEL,
   WINDOW_REST_KEEP_CHANNEL,
   WINDOW_REST_KEPT_CHANNEL,
@@ -57,6 +59,19 @@ interface IFakeWindow extends EventEmitter {
 
 const windows: IFakeWindow[] = [];
 let finishLoad: () => void = () => undefined;
+/** The page's two frames, once the window is shown. */
+let drawn = { settle: () => undefined as void, fail: () => undefined as void };
+
+/** The cloak (`windowCloak.ts`): refused, as where there is none, unless a case says so. */
+const mockCloak = jest.fn(
+  (_window: unknown, _why: string, _isOn: boolean): boolean => false,
+);
+jest.mock('../../../main/windowCloak', () => ({
+  cloakWindow: (window: unknown, why: string, isOn: boolean) =>
+    mockCloak(window, why, isOn),
+  isWindowCloaked: () => false,
+  watchWindowCloak: () => undefined,
+}));
 
 jest.mock('electron', () => {
   // eslint-disable-next-line global-require, @typescript-eslint/no-require-imports -- inside a hoisted factory
@@ -105,6 +120,15 @@ jest.mock('electron', () => {
       ),
       loadURL: jest.fn(() => Promise.resolve()),
       setBackgroundThrottling: jest.fn(),
+      executeJavaScript: jest.fn(
+        () =>
+          new Promise<void>((resolve, reject) => {
+            drawn = {
+              settle: resolve,
+              fail: () => reject(new Error('no page')),
+            };
+          }),
+      ),
       isDestroyed: () => false,
     });
 
@@ -230,7 +254,16 @@ const open = (overrides: Partial<IMainWindowDeps> = {}) => {
 const say = (channel: string, sender: unknown, ...sent: unknown[]) =>
   ipcListeners.get(channel)?.forEach((listener) => listener({ sender }, sent));
 
+/** The page's words as it comes up: on its way, drawn, whole. */
+const comesUp = (window: IFakeWindow) => {
+  say(WINDOW_COMING_CHANNEL, window.webContents);
+  say(RENDERER_READY_EVENT, window.webContents);
+  say(WINDOW_SETTLED_CHANNEL, window.webContents, []);
+};
+
 beforeEach(() => {
+  mockCloak.mockReset();
+  mockCloak.mockReturnValue(false);
   jest.useFakeTimers({ doNotFake: ['nextTick', 'queueMicrotask'] });
   windows.length = 0;
   ipcListeners.clear();
@@ -253,9 +286,63 @@ describe('when the window appears', () => {
     window.emit('ready-to-show');
     expect(window.show).not.toHaveBeenCalled();
     expect(jest.getTimerCount()).toBe(0);
-    // The positive control: the page saying it painted shows it.
+    // Nor by the page's first frame: the sound's state, the theme's pictures
+    // and the scene arrive after it.
+    say(WINDOW_COMING_CHANNEL, window.webContents);
     say(RENDERER_READY_EVENT, window.webContents);
+    expect(window.show).not.toHaveBeenCalled();
+    // The positive control: the page saying it is whole shows it.
+    say(WINDOW_SETTLED_CHANNEL, window.webContents, []);
     expect(window.show).toHaveBeenCalledTimes(1);
+  });
+
+  // Ivan, 2026-12-27: "sale como una ventana en negro ... y luego se repinta".
+  it('is not shown for a page that has finished loading with its app still on its way', async () => {
+    const { window, done } = open();
+    say(WINDOW_COMING_CHANNEL, window.webContents);
+    finishLoad();
+    await done;
+    expect(window.show).not.toHaveBeenCalled();
+    say(WINDOW_SETTLED_CHANNEL, window.webContents, []);
+    expect(window.show).toHaveBeenCalledTimes(1);
+  });
+
+  it('is shown under the cloak until two frames are drawn at its size, however they end', async () => {
+    const holds = () =>
+      mockCloak.mock.calls.map(([, why, isOn]) => [why, isOn]);
+    const endsIn = async (end: (window: IFakeWindow) => void) => {
+      mockCloak.mockReset();
+      mockCloak.mockImplementation((_window, _why, isOn) => isOn);
+      const { window } = open();
+      comesUp(window);
+      expect(window.show).toHaveBeenCalledTimes(1);
+      expect(holds()).toEqual([['launch', true]]);
+      expect(mockCloak.mock.invocationCallOrder[0]).toBeLessThan(
+        window.show.mock.invocationCallOrder[0],
+      );
+      end(window);
+      await Promise.resolve().then(() => undefined);
+      expect(holds()).toContainEqual(['launch', false]);
+    };
+    await endsIn(() => drawn.settle());
+    await endsIn(() => drawn.fail());
+    await endsIn((window) =>
+      window.webContents.emit('render-process-gone', {}, {}),
+    );
+  });
+
+  it('is never taken off the screen where it is in sight already', () => {
+    mockCloak.mockImplementation((_window, _why, isOn) => isOn);
+    const { window } = open();
+    // Opened from the tray before its page was whole.
+    window.visible = true;
+    comesUp(window);
+    expect(mockCloak).not.toHaveBeenCalled();
+    // Nor a broken page's: it is shown as it is, at once.
+    const broken = open().window;
+    broken.webContents.emit('render-process-gone', {}, { reason: 'oom' });
+    expect(broken.show).toHaveBeenCalledTimes(1);
+    expect(mockCloak).not.toHaveBeenCalled();
   });
 
   it('says in the log when each part of the launch was done, once', () => {
@@ -292,14 +379,14 @@ describe('when the window appears', () => {
 
   it("takes the page's word from its own window only, and shows it once", () => {
     const { window } = open();
-    say(RENDERER_READY_EVENT, {});
+    say(WINDOW_SETTLED_CHANNEL, {}, []);
     expect(window.show).not.toHaveBeenCalled();
-    say(RENDERER_READY_EVENT, window.webContents);
-    say(RENDERER_READY_EVENT, window.webContents);
+    comesUp(window);
+    comesUp(window);
     expect(window.show).toHaveBeenCalledTimes(1);
   });
 
-  it('shows a page that finished loading without ever saying it painted', async () => {
+  it('shows a page that finished loading without ever saying its app was coming', async () => {
     const { window, done } = open();
     expect(window.show).not.toHaveBeenCalled();
     finishLoad();
@@ -341,7 +428,7 @@ describe('when the window appears', () => {
     // The reveal's, and the one the window keeps for its life: a page let go
     // and woken draws itself again (`windowPage.ts`).
     expect(ipcListeners.get(RENDERER_READY_EVENT)?.size).toBe(2);
-    say(RENDERER_READY_EVENT, window.webContents);
+    comesUp(window);
     expect(ipcListeners.get(RENDERER_READY_EVENT)?.size).toBe(1);
     window.emit('closed');
     expect(ipcListeners.get(RENDERER_READY_EVENT)?.size).toBe(0);
@@ -359,7 +446,7 @@ describe('what the page hears of the window being put away', () => {
 
   it('hears nothing as the window is first shown, then each time it goes and comes back', () => {
     const { window } = open();
-    say(RENDERER_READY_EVENT, window.webContents);
+    comesUp(window);
     expect(heard(window)).toEqual([]);
 
     window.minimized = true;
@@ -379,7 +466,7 @@ describe('what the page hears of the window being put away', () => {
     window.emit('hide');
     expect(heard(window)).toEqual([]);
 
-    say(RENDERER_READY_EVENT, window.webContents);
+    comesUp(window);
     expect(window.show).not.toHaveBeenCalled();
     expect(heard(window)).toEqual([true]);
     // The tray opens it.
@@ -402,7 +489,7 @@ describe('the page of a window put away', () => {
       asked: () => 1,
     };
     const { window } = open({ windowUnload });
-    say(RENDERER_READY_EVENT, window.webContents);
+    comesUp(window);
     expect(windowUnload.putAway).not.toHaveBeenCalled();
 
     window.minimized = true;
@@ -435,7 +522,7 @@ describe('the page of a window put away', () => {
         await Promise.resolve();
       }
     };
-    say(RENDERER_READY_EVENT, window.webContents);
+    comesUp(window);
     // Up, in front of its listener: asked to go, it stays.
     await page?.letGo();
     expect(loadURL).not.toHaveBeenCalled();
@@ -476,11 +563,11 @@ describe('the page of a window put away', () => {
     expect(taken().map(isSleeperPage)).toEqual([true, false]);
     // Not up on the word of whatever page still answers: the app's own
     // document has to be in, which the window itself says.
-    say(RENDERER_READY_EVENT, window.webContents);
+    comesUp(window);
     expect(page?.isAsleep()).toBe(true);
     window.webContents.emit('did-navigate', {}, taken()[1]);
     // Drawn again, it is up: the next time it can go as the first did.
-    say(RENDERER_READY_EVENT, window.webContents);
+    comesUp(window);
     expect(page?.isAsleep()).toBe(false);
 
     // Asleep again, and loaded by something that never asked the keeper (a
@@ -506,7 +593,7 @@ describe('the page of a window put away', () => {
     page?.wake();
     expect(taken()).toHaveLength(4);
     window.webContents.emit('did-navigate', {}, taken()[1]);
-    say(RENDERER_READY_EVENT, window.webContents);
+    comesUp(window);
     window.visible = false;
     const third = page?.letGo();
     await microtasks();
@@ -541,7 +628,7 @@ describe('the page of a window put away', () => {
 describe('a development launch', () => {
   it('shows the window without opening the developer tools', () => {
     const { window } = open({ isDebug: true });
-    say(RENDERER_READY_EVENT, window.webContents);
+    comesUp(window);
     // POSITIVE CONTROL: the window was revealed, which is where they opened.
     expect(window.show).toHaveBeenCalledTimes(1);
     expect(window.webContents.openDevTools).not.toHaveBeenCalled();
@@ -549,7 +636,7 @@ describe('a development launch', () => {
 
   it('keeps a window that starts hidden free of them too', () => {
     const { window } = open({ isDebug: true, startsHidden: () => true });
-    say(RENDERER_READY_EVENT, window.webContents);
+    comesUp(window);
     // POSITIVE CONTROL: the reveal ran and kept the window hidden. What still
     // listens is the window's own ear for its page (`windowPage.ts`).
     expect(ipcListeners.get(RENDERER_READY_EVENT)?.size).toBe(1);
@@ -644,7 +731,7 @@ describe('the main window closed to the tray', () => {
 
   it('is hidden once its picture is in hand, and not in the turn it was asked for', async () => {
     const { window } = open();
-    say(RENDERER_READY_EVENT, window.webContents);
+    comesUp(window);
     const taking = picture(window);
     const press = { preventDefault: jest.fn() };
     window.emit('close', press);
@@ -660,7 +747,7 @@ describe('the main window closed to the tray', () => {
 
   it('is hidden at once by a second press, whatever the picture does', async () => {
     const { window } = open();
-    say(RENDERER_READY_EVENT, window.webContents);
+    comesUp(window);
     const taking = picture(window);
     window.emit('close', { preventDefault: jest.fn() });
     await microtasks();
