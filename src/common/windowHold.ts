@@ -24,8 +24,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
  *   (`outOfSight.ts`).
  * - `library`: the Library playing. Its sound is the native player's, but its
  *   queue, the next song and the crossfade are driven from this page.
- * - `games`: the game profiles on, with a game to wait for: the page puts a
- *   game's sound on when it comes to the front, and the music's back after.
+ * - `games`: a game's sound being put on, or the music's put back, until its
+ *   card is sent. Waiting for a game is main's (`main/ipc/games.ts`).
  * - `maker`: the Karaoke Maker's models at work.
  * - `listening`: the page hears the output as work and not to draw it: the
  *   desk lights, Auto normalize under Equalizer APO, what Share Audio sends,

@@ -22,8 +22,6 @@ import WindowHolds from '../../../renderer/shell/WindowHolds';
 import useMakerJobControls from '../../../renderer/karaoke/useMakerJobControls';
 
 let mockOwner: string | undefined;
-let mockGamesOn = false;
-let mockGames: { id: string }[] = [];
 let mockSmartEqOn = false;
 let mockChatWork: string | undefined;
 let mockSmartPhase: string | undefined;
@@ -43,10 +41,6 @@ let mockKept: IKept = arrived();
 
 jest.mock('../../../renderer/audio/playbackOwner', () => ({
   usePlaybackOwner: () => mockOwner,
-}));
-jest.mock('../../../renderer/games/useGameSound', () => ({
-  useGamesEnabled: () => mockGamesOn,
-  useGameProfiles: () => mockGames,
 }));
 jest.mock('../../../renderer/utils/continuousEq', () => ({
   useContinuousEq: () => mockSmartEqOn,
@@ -85,8 +79,6 @@ beforeEach(() => {
   resetWindowHolds();
   sendMessage.mockReset();
   mockOwner = undefined;
-  mockGamesOn = false;
-  mockGames = [];
   mockSmartEqOn = false;
   mockChatWork = undefined;
   mockSmartPhase = undefined;
@@ -181,8 +173,7 @@ describe('the window’s own holds', () => {
   it('says nothing until the window’s state and its kept sounds have arrived', async () => {
     mockIsLoading = true;
     mockKept = { songs: new Map(), albums: new Map() };
-    mockGamesOn = true;
-    mockGames = [{ id: 'overwatch' }];
+    mockOwner = 'library';
     const after = await page();
     // Loading holds the page in main: a first word of "nothing" said here
     // would be said of settings that are not here yet.
@@ -194,7 +185,7 @@ describe('the window’s own holds', () => {
     await after(() => {
       mockKept = { index: {}, songs: new Map(), albums: new Map() };
     });
-    expect(told()).toEqual([['games']]);
+    expect(told()).toEqual([['library']]);
   });
 
   it('holds while a web player or Karaoke plays, and not once it is paused', async () => {
@@ -224,22 +215,6 @@ describe('the window’s own holds', () => {
         },
       ),
     ).toEqual([[], ['library'], []]);
-  });
-
-  it('holds while the game profiles are on, whose sound this page puts on', async () => {
-    const after = await page();
-    await after(() => {
-      mockGamesOn = true;
-    });
-    // On with no game to wait for is nothing to do.
-    expect(told()).toEqual([[]]);
-    await after(() => {
-      mockGames = [{ id: 'overwatch' }];
-    });
-    await after(() => {
-      mockGamesOn = false;
-    });
-    expect(told()).toEqual([[], ['games'], []]);
   });
 
   it('holds while Smart EQ runs, a song at a time', async () => {

@@ -27,7 +27,6 @@ import { useEffect } from 'react';
 import { usePlaybackOwner } from '../audio/playbackOwner';
 import { useSongSoundIndex } from '../audio/songSoundIndex';
 import { useSongSoundParts } from '../audio/songSoundSession';
-import { useGameProfiles, useGamesEnabled } from '../games/useGameSound';
 import { useSmartEq } from '../soundChat/smartEqStore';
 import { useStudioChatWorkOf } from '../studio/chat/studioChatStore';
 import { useContinuousEq } from '../utils/continuousEq';
@@ -39,8 +38,6 @@ const anyChat = () => true;
 
 export default function WindowHolds() {
   const owner = usePlaybackOwner();
-  const gamesEnabled = useGamesEnabled();
-  const games = useGameProfiles();
   const isSmartEqRunning = useContinuousEq();
   const kept = useSongSoundIndex();
   const parts = useSongSoundParts();
@@ -53,7 +50,6 @@ export default function WindowHolds() {
   // back at it when the page is (`common/outOfSight.ts`).
   useWindowHold('player', owner === 'media' || owner === 'karaoke');
   useWindowHold('library', owner === 'library');
-  useWindowHold('games', gamesEnabled && games.length > 0);
   useWindowHold('smart-eq', isSmartEqRunning);
   useWindowHold(
     'songs',
