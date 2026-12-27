@@ -26,19 +26,7 @@ let mockOwner: string | undefined;
 let mockSmartEqOn = false;
 let mockChatWork: string | undefined;
 let mockSmartPhase: string | undefined;
-let mockParts = { songs: true, albums: true };
 let mockIsLoading = false;
-interface IKept {
-  index?: object;
-  songs: Map<string, object>;
-  albums: Map<string, object>;
-}
-const arrived = (): IKept => ({
-  index: {},
-  songs: new Map(),
-  albums: new Map(),
-});
-let mockKept: IKept = arrived();
 
 jest.mock('../../../renderer/audio/playbackOwner', () => ({
   usePlaybackOwner: () => mockOwner,
@@ -53,12 +41,6 @@ jest.mock('../../../renderer/soundChat/smartEqStore', () => ({
   useSmartEq: () => ({
     run: mockSmartPhase ? { phase: mockSmartPhase } : undefined,
   }),
-}));
-jest.mock('../../../renderer/audio/songSoundSession', () => ({
-  useSongSoundParts: () => mockParts,
-}));
-jest.mock('../../../renderer/audio/songSoundIndex', () => ({
-  useSongSoundIndex: () => mockKept,
 }));
 jest.mock('../../../renderer/utils/FluidEqContext', () => ({
   useFluidEqShell: () => ({ isLoading: mockIsLoading }),
@@ -93,9 +75,7 @@ beforeEach(() => {
   mockSmartEqOn = false;
   mockChatWork = undefined;
   mockSmartPhase = undefined;
-  mockParts = { songs: true, albums: true };
   mockIsLoading = false;
-  mockKept = arrived();
   window.electron = {
     ipcRenderer: { sendMessage },
   } as unknown as typeof window.electron;
@@ -262,9 +242,8 @@ describe('the window’s own holds', () => {
     return told();
   };
 
-  it('says nothing until the window’s state and its kept sounds have arrived', async () => {
+  it('says nothing until the window’s state has arrived', async () => {
     mockIsLoading = true;
-    mockKept = { songs: new Map(), albums: new Map() };
     mockOwner = 'library';
     const after = await page();
     // Loading holds the page in main: a first word of "nothing" said here
@@ -272,10 +251,6 @@ describe('the window’s own holds', () => {
     expect(told()).toEqual([]);
     await after(() => {
       mockIsLoading = false;
-    });
-    expect(told()).toEqual([]);
-    await after(() => {
-      mockKept = { index: {}, songs: new Map(), albums: new Map() };
     });
     expect(told()).toEqual([['library']]);
   });
@@ -320,22 +295,6 @@ describe('the window’s own holds', () => {
         },
       ),
     ).toEqual([[], ['smart-eq'], []]);
-  });
-
-  it('holds while a song’s own sound is kept and its switch is on', async () => {
-    const song = new Map([['track-1', {}]]);
-    const after = await page();
-    await after(() => {
-      mockKept = { index: {}, songs: song, albums: new Map() };
-    });
-    await after(() => {
-      // Switched off, nothing is put on as songs change.
-      mockParts = { songs: false, albums: true };
-    });
-    await after(() => {
-      mockKept = { index: {}, songs: song, albums: new Map([['a', {}]]) };
-    });
-    expect(told()).toEqual([[], ['songs'], [], ['songs']]);
   });
 
   it('holds while sound from another computer is heard here', async () => {

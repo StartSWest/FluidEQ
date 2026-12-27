@@ -25,8 +25,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
  */
 import { useEffect } from 'react';
 import { usePlaybackOwner } from '../audio/playbackOwner';
-import { useSongSoundIndex } from '../audio/songSoundIndex';
-import { useSongSoundParts } from '../audio/songSoundSession';
 import { useSmartEq } from '../soundChat/smartEqStore';
 import { useStudioChatWorkOf } from '../studio/chat/studioChatStore';
 import { useContinuousEq } from '../utils/continuousEq';
@@ -46,23 +44,15 @@ const anyChat = () => true;
 export default function WindowHolds() {
   const owner = usePlaybackOwner();
   const isSmartEqRunning = useContinuousEq();
-  const kept = useSongSoundIndex();
-  const parts = useSongSoundParts();
   const chatWork = useStudioChatWorkOf(anyChat);
   const smartPhase = useSmartEq().run?.phase;
   const { isLoading } = useFluidEqShell();
-  const hasArrived = !isLoading && kept.index !== undefined;
 
   // Playing, and not paused: each of the two keeps its own place and is
   // back at it when the page is (`common/outOfSight.ts`).
   useWindowHold('player', owner === 'media' || owner === 'karaoke');
   useWindowHold('library', owner === 'library');
   useWindowHold('smart-eq', isSmartEqRunning);
-  useWindowHold(
-    'songs',
-    (parts.songs && kept.songs.size > 0) ||
-      (parts.albums && kept.albums.size > 0),
-  );
   // Heard here from another computer: the sound is its link's.
   useWindowHold('share-audio', owner === 'remote');
   useWindowHold(
@@ -74,10 +64,10 @@ export default function WindowHolds() {
       smartPhase === 'checking',
   );
   useEffect(() => {
-    if (hasArrived) {
+    if (!isLoading) {
       announceWindowHolds();
     }
-  }, [hasArrived]);
+  }, [isLoading]);
   // PUT AWAY, THE PAGE SAYS ITS HOLDS AGAIN, with what the listener was in
   // the middle of among them. Main waits for this word: what the page said
   // before may be a moment old (a song started as the window was minimised

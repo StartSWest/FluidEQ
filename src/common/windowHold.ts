@@ -32,8 +32,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
  *   the Studio hearing a song for its AI.
  * - `lamps`: the desk lights on, which go on in silence with no sound to hear.
  * - `smart-eq`: Smart EQ running, a song at a time.
- * - `songs`: a song's or an album's own sound kept: the page puts it on as
- *   songs change, whichever player plays them.
+ * - `songs`: a song's or an album's own sound on, going on or being given
+ *   back. Waiting for a song that has one is main's
+ *   (`main/ipc/songSoundWake.ts`).
  * - `share-audio`: a link to another computer, sending or heard here.
  * - `chat`: a chat of the Studio or of Tune with AI answering, or waiting on
  *   its member.

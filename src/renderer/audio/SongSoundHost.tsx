@@ -7,6 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import { useEffect, useMemo, useRef } from 'react';
 import ChannelEnum from 'common/channels';
 import { canKeepSongSound } from 'common/songSoundMemory';
+import { SONG_SOUND_PARTS_CHANNEL } from 'common/songSoundWindow';
 import { useDspSettings } from '../dsp/store';
 import { useSoundingGame } from '../games/useGameSound';
 import { useFluidEqContext } from '../utils/FluidEqContext';
@@ -20,6 +21,7 @@ import {
   reconsiderSongSound,
   registerSongSoundHost,
   returnLeftoverSongSound,
+  useSongSoundParts,
 } from './songSoundSession';
 import songSoundOf from './songSoundOf';
 import { useTransportSources } from './transportSource';
@@ -87,6 +89,15 @@ const SongSoundHost = () => {
   useEffect(() => {
     holdSongSound(isGameSounding);
   }, [isGameSounding]);
+
+  // Main wakes a window put away for a song that has a sound of its own, and
+  // only for one these switches would play.
+  const parts = useSongSoundParts();
+  useEffect(() => {
+    window.electron?.ipcRenderer?.sendMessage?.(SONG_SOUND_PARTS_CHANNEL, [
+      parts,
+    ]);
+  }, [parts]);
 
   // What is kept changed — in the Library, in Manage, or a save that landed:
   // the playing song is asked about again.

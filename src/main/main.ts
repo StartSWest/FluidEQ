@@ -103,6 +103,7 @@ import { registerLayersIpc } from './ipc/layers';
 import { registerSmartEqStepIpc } from './ipc/smartEqStep';
 import registerSongEqHandlers from './ipc/songEq';
 import registerSongSoundIpc from './ipc/songSound';
+import { registerSongSoundWake } from './ipc/songSoundWake';
 import registerSongSoundLibraryIpc from './ipc/songSoundLibrary';
 import { createSongSoundHolder } from './songSoundHolder';
 import { registerPreampIpc } from './ipc/preamp';
@@ -681,6 +682,11 @@ registerSongSoundIpc({
   stageOutputDsp,
 });
 registerSongSoundLibraryIpc(songSounds);
+// A song of another program with a sound of its own wakes the window's page.
+const songSoundWake = registerSongSoundWake({
+  holder: songSounds,
+  getMainWindow,
+});
 
 onWindowMessage(ChannelEnum.SET_WINDOW_SIZE, async (event, arg) => {
   const channel = ChannelEnum.SET_WINDOW_SIZE;
@@ -730,6 +736,7 @@ const songProgramme = createSongProgramme({
 registerSystemMediaIpc({
   onMedia: (snapshot) => {
     soundNow.onMedia(snapshot);
+    songSoundWake.heard(snapshot);
     return songProgramme.onMedia(snapshot);
   },
   onStopped: () => soundNow.onMedia(undefined),

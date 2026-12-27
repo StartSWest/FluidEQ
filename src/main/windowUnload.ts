@@ -22,7 +22,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * something asked of the page that it has not answered yet (`keepWindowPage`:
  * a tool of Tune with AI or of the Studio reading what plays or having a
  * scene drawn, for the app's own chat or for an assistant from outside; a
- * game come forward or over, until the page has taken it up), and
+ * game come forward or over, or a song with a sound of its own starting in
+ * another program, until the page has taken it up), and
  * the tray's menu while it is open, which shows what the page says of itself
  * and has the page do what is pressed there.
  *
@@ -59,7 +60,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import type { TWindowHold } from '../common/windowHold';
 
 /** What main keeps the page for; see the note above. */
-export type TMainWindowHold = 'games' | 'sound-agent' | 'studio-agent' | 'tray';
+export type TMainWindowHold =
+  'games' | 'songs' | 'sound-agent' | 'studio-agent' | 'tray';
 
 export interface IWindowUnload {
   /** The page's holds, every time they change. */
