@@ -147,3 +147,37 @@ export const DSP_PLAYBACK_SECTIONS: {
   id: TDspSection;
   labelKey: TranslationKey;
 }[] = [{ id: 'crossfade', labelKey: 'dsp.crossfade.title' }];
+
+/**
+ * The stages a preset can run: all of the rack's but the playback
+ * transition, which shapes no sound.
+ */
+export type TPresetRunStage = Exclude<TRackStage, 'crossfade'>;
+
+const isPresetRunStage = (section: TDspSection): section is TPresetRunStage =>
+  isRackStage(section) && section !== 'crossfade';
+
+/**
+ * Every stage a preset can run, under its own title, in the order the DSP
+ * page's rail lists them: what names a preset's stages reads this and keeps
+ * no list of its own. Two lists written by hand beside the rail had left out
+ * Dialogue, the Knob EQ and Dynamics since each was added, so Movie never
+ * said that it brings the voices forward.
+ *
+ * The Game filter is put in here, before Bass Punch where it runs, being the
+ * one stage with no page on that rail.
+ */
+export const PRESET_RUN_STAGES: readonly {
+  id: TPresetRunStage;
+  labelKey: TranslationKey;
+}[] = [
+  ...DSP_LEVEL_SECTIONS,
+  ...DSP_SECTIONS.flatMap((section) =>
+    section.id === 'bassPunch'
+      ? [{ id: 'footsteps', labelKey: 'dsp.footsteps.title' } as const, section]
+      : [section],
+  ),
+  ...DSP_OUTPUT_SECTIONS,
+].flatMap(({ id, labelKey }) =>
+  isPresetRunStage(id) ? [{ id, labelKey }] : [],
+);

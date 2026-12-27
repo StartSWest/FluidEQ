@@ -13,21 +13,28 @@ import {
   BASS_FORGE_CATALOGUE,
   BASS_PUNCH_CATALOGUE,
   DE_ESSER_CATALOGUE,
+  DIALOGUE_CATALOGUE,
   DIMENSION_CATALOGUE,
+  DYNAMICS_CATALOGUE,
   EXCITER_CATALOGUE,
+  KNOB_EQ_CATALOGUE,
   MAXIMIZER_CATALOGUE,
 } from '../../common/dsp/stageCatalogues';
 import type { Translate } from '../../common/i18n';
 import type { TranslationKey } from '../../common/i18n/en';
-import type { IDspCatalogEntry } from './dspPresetCatalog';
+import { dspPresetStagesOn, type IDspCatalogEntry } from './dspPresetCatalog';
 import { genreNoteKey, genreNotesFor } from './genreNotesModel';
+import type { TPresetRunStage } from './sections';
 import {
   bassForgeFigures,
   bassPunchFigures,
   deEsserFigures,
   denoiseFigures,
+  dialogueFigures,
   dimensionFigures,
+  dynamicsFigures,
   exciterFigures,
+  knobEqFigures,
   masterFigures,
   maximizerFigures,
 } from './stageFigures';
@@ -74,9 +81,8 @@ const roomName = (settings: IDspSettings, t: Translate): string | undefined => {
 };
 
 /**
- * What a preset's rack runs, stage by stage in rack order — the same stages,
- * in the same order and on the same rules, as `dspPresetStages` names as
- * chips — each with the figures its picker on the DSP page prints, the name
+ * What a preset's rack runs, stage by stage — the very stages
+ * `dspPresetStages` names as chips (`dspPresetStagesOn`) — each with the figures its picker on the DSP page prints, the name
  * of the profile it was set from, and for a genre the line its notes give
  * that stage. Nothing here is written for the pane: every word is a stage's,
  * a picker's or a genre's own.
@@ -89,7 +95,7 @@ export const presetStageRows = (
   preset: Pick<IDspCatalogEntry, 'id' | 'name' | 'settings' | 'curve'>,
   t: Translate,
 ): IPresetStageRow[] => {
-  const { settings, curve } = preset;
+  const { settings } = preset;
   const notes = genreNotesFor(preset.id);
   const genreLine = (stage: TGenreStage): string | undefined => {
     if (!notes || !notes.stagesOn.includes(stage)) {
@@ -104,110 +110,74 @@ export const presetStageRows = (
   const named = (name: string | undefined) =>
     name === undefined || name === preset.name ? undefined : name;
 
-  const rows: (IPresetStageRow | false)[] = [
-    settings.normalizer.mode !== 'off' && {
-      key: 'normalizer',
-      title: t('dsp.normalizer.title'),
-    },
-    settings.denoise.enabled && {
-      key: 'denoise',
-      title: t('dsp.denoise.title'),
-      profile: named(
-        profileName(DENOISE_PRESETS, settings.denoise.presetId, t),
-      ),
+  const own = (profiles: TProfiles, id: string) =>
+    named(profileName(profiles, id, t));
+
+  // One for every stage a preset can run: a new stage does not compile until
+  // it has its own here, even with nothing to say beyond its name.
+  const words: Record<
+    TPresetRunStage,
+    () => Omit<IPresetStageRow, 'key' | 'title'>
+  > = {
+    normalizer: () => ({}),
+    denoise: () => ({
+      profile: own(DENOISE_PRESETS, settings.denoise.presetId),
       figures: denoiseFigures(settings.denoise, t),
-    },
-    settings.deEsser.enabled && {
-      key: 'deEsser',
-      title: t('dsp.deEsser.title'),
-      profile: named(
-        profileName(DE_ESSER_CATALOGUE.profiles, settings.deEsser.presetId, t),
-      ),
+    }),
+    deEsser: () => ({
+      profile: own(DE_ESSER_CATALOGUE.profiles, settings.deEsser.presetId),
       figures: deEsserFigures(settings.deEsser, t),
       line: genreLine('deEsser'),
-    },
-    settings.exciter.enabled && {
-      key: 'exciter',
-      title: t('dsp.exciter.title'),
-      profile: named(
-        profileName(EXCITER_CATALOGUE.profiles, settings.exciter.presetId, t),
-      ),
+    }),
+    dialogue: () => ({
+      profile: own(DIALOGUE_CATALOGUE.profiles, settings.dialogue.presetId),
+      figures: dialogueFigures(settings.dialogue),
+    }),
+    exciter: () => ({
+      profile: own(EXCITER_CATALOGUE.profiles, settings.exciter.presetId),
       figures: exciterFigures(settings.exciter, t),
       line: genreLine('exciter'),
-    },
-    settings.bassForge.enabled && {
-      key: 'bassForge',
-      title: t('dsp.bassForge.title'),
-      profile: named(
-        profileName(
-          BASS_FORGE_CATALOGUE.profiles,
-          settings.bassForge.presetId,
-          t,
-        ),
-      ),
+    }),
+    bassForge: () => ({
+      profile: own(BASS_FORGE_CATALOGUE.profiles, settings.bassForge.presetId),
       figures: bassForgeFigures(settings.bassForge),
       line: genreLine('bassForge'),
-    },
-    // Its tone counts as EQ wherever it plays, as the chips count it; the
-    // curve is drawn above, so the row has nothing more to say of it.
-    (settings.eq.enabled || curve !== undefined) && {
-      key: 'eq',
-      title: t('dsp.eq.title'),
-    },
-    settings.footsteps.enabled && {
-      key: 'footsteps',
-      title: t('dsp.footsteps.title'),
-    },
-    settings.bassPunch.enabled && {
-      key: 'bassPunch',
-      title: t('dsp.bassPunch.title'),
-      profile: named(
-        profileName(
-          BASS_PUNCH_CATALOGUE.profiles,
-          settings.bassPunch.presetId,
-          t,
-        ),
-      ),
+    }),
+    // Its curve is drawn above, so the row has nothing more to say of it.
+    eq: () => ({}),
+    knobEq: () => ({
+      profile: own(KNOB_EQ_CATALOGUE.profiles, settings.knobEq.presetId),
+      figures: knobEqFigures(settings.knobEq),
+    }),
+    footsteps: () => ({}),
+    bassPunch: () => ({
+      profile: own(BASS_PUNCH_CATALOGUE.profiles, settings.bassPunch.presetId),
       figures: bassPunchFigures(settings.bassPunch),
       line: genreLine('bassPunch'),
-    },
-    settings.room.enabled && {
-      key: 'room',
-      title: t('dsp.room.title'),
-      profile: named(roomName(settings, t)),
-    },
-    settings.dimension.enabled && {
-      key: 'dimension',
-      title: t('dsp.dimension.title'),
-      profile: named(
-        profileName(
-          DIMENSION_CATALOGUE.profiles,
-          settings.dimension.presetId,
-          t,
-        ),
-      ),
+    }),
+    dimension: () => ({
+      profile: own(DIMENSION_CATALOGUE.profiles, settings.dimension.presetId),
       figures: dimensionFigures(settings.dimension),
       line: genreLine('dimension'),
-    },
-    settings.maximizer.enabled && {
-      key: 'maximizer',
-      title: t('dsp.maximizer.title'),
-      profile: named(
-        profileName(
-          MAXIMIZER_CATALOGUE.profiles,
-          settings.maximizer.presetId,
-          t,
-        ),
-      ),
+    }),
+    room: () => ({ profile: named(roomName(settings, t)) }),
+    dynamics: () => ({
+      profile: own(DYNAMICS_CATALOGUE.profiles, settings.dynamics.presetId),
+      figures: dynamicsFigures(settings.dynamics),
+    }),
+    maximizer: () => ({
+      profile: own(MAXIMIZER_CATALOGUE.profiles, settings.maximizer.presetId),
       figures: maximizerFigures(settings.maximizer),
       line: genreLine('maximizer'),
-    },
-    settings.master.enabled && {
-      key: 'master',
-      title: t('dsp.master.title'),
-      profile: named(profileName(MASTER_PRESETS, settings.master.presetId, t)),
+    }),
+    master: () => ({
+      profile: own(MASTER_PRESETS, settings.master.presetId),
       figures: masterFigures(settings.master),
-    },
-  ];
-  return rows.filter((row): row is IPresetStageRow => row !== false);
+    }),
+  };
+  return dspPresetStagesOn(preset).map(({ id, labelKey }) => ({
+    key: id,
+    title: t(labelKey),
+    ...words[id](),
+  }));
 };

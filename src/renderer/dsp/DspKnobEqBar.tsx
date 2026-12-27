@@ -4,14 +4,10 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import {
-  IKnobEqPreset,
-  KNOB_EQ_PRESET_GROUPS,
-} from '../../common/dsp/knobEqPresets';
+import { KNOB_EQ_PRESET_GROUPS } from '../../common/dsp/knobEqPresets';
 import {
   IKnobEqSettings,
   KNOB_EQ_DEFAULTS,
-  KNOB_EQ_RANGES,
 } from '../../common/dsp/knobEqStage';
 import { KNOB_EQ_CATALOGUE } from '../../common/dsp/stageCatalogues';
 import { TranslationKey } from '../../common/i18n/en';
@@ -22,6 +18,7 @@ import { useTranslation } from '../utils/I18nContext';
 import RichPick, { IRichPickEntry } from '../widgets/RichPick';
 import DspBarIcon from './DspBarIcon';
 import { scopedGroups, useDspPresetScope } from './presetScope';
+import { knobEqFigures } from './stageFigures';
 import useStagePresets from './useStagePresets';
 
 interface IDspKnobEqBarProps {
@@ -29,19 +26,6 @@ interface IDspKnobEqBarProps {
   onChange: (next: IKnobEqSettings) => void;
   onCommit: () => void;
 }
-
-const signed = (db: number) => `${db > 0 ? '+' : ''}${db}`;
-
-/**
- * What a profile does, from its own numbers so it cannot go stale: each
- * range's gain, low to high, then how much texture.
- */
-const profileHint = (preset: IKnobEqPreset): string => {
-  const gains = KNOB_EQ_RANGES.map((range) =>
-    signed(preset.settings[range].gainDb),
-  ).join(' / ');
-  return `${gains} dB · ${Math.round(preset.settings.texture * 100)} %`;
-};
 
 /** The knob EQ's profiles on the picker every stage has. */
 const DspKnobEqBar = ({ knobEq, onChange, onCommit }: IDspKnobEqBarProps) => {
@@ -57,7 +41,7 @@ const DspKnobEqBar = ({ knobEq, onChange, onCommit }: IDspKnobEqBarProps) => {
       .map((preset) => ({
         id: preset.id,
         name: t(preset.labelKey as TranslationKey),
-        hint: profileHint(preset),
+        hint: knobEqFigures(preset.settings),
         group,
         icon: (
           <VoicingIcon profileId={preset.id} className="rich-pick__glyph" />

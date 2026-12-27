@@ -95,7 +95,9 @@ const PresetTile = ({
         <VoicingIcon profileId={preset.id} className="eq-preset-tab__glyph" />
         <span className="eq-preset-tab__words">
           <strong>{preset.name}</strong>
-          <span>{hint}</span>
+          {/* One line, cut short where the grid is narrow: whole under the
+              pointer, so the last filters of a long rack can be read. */}
+          <span title={hint}>{hint}</span>
         </span>
         <PresetCardCurve
           curve={preset.curve}

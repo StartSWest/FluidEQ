@@ -8,10 +8,7 @@ import {
   DYNAMICS_DEFAULTS,
   IDynamicsSettings,
 } from '../../common/dsp/dynamicsStage';
-import {
-  DYNAMICS_PRESET_GROUPS,
-  IDynamicsPreset,
-} from '../../common/dsp/dynamicsPresets';
+import { DYNAMICS_PRESET_GROUPS } from '../../common/dsp/dynamicsPresets';
 import { DYNAMICS_CATALOGUE } from '../../common/dsp/stageCatalogues';
 import { TranslationKey } from '../../common/i18n/en';
 import { pickedControl } from '../device/deviceDial';
@@ -21,6 +18,7 @@ import { useTranslation } from '../utils/I18nContext';
 import RichPick, { IRichPickEntry } from '../widgets/RichPick';
 import DspBarIcon from './DspBarIcon';
 import { scopedGroups, useDspPresetScope } from './presetScope';
+import { dynamicsFigures } from './stageFigures';
 import useStagePresets from './useStagePresets';
 
 interface IDspDynamicsBarProps {
@@ -28,25 +26,6 @@ interface IDspDynamicsBarProps {
   onChange: (next: IDynamicsSettings) => void;
   onCommit: () => void;
 }
-
-/**
- * What a profile does, from its own numbers so it cannot go stale: the
- * largest lift any band takes and the strongest hold, then the timing.
- */
-const profileHint = (preset: IDynamicsPreset): string => {
-  const { bands, attackMs, releaseMs } = preset.settings;
-  const lift = Math.max(
-    ...bands.map((band) => (band.upRatio > 1 ? band.upMaxDb : 0)),
-  );
-  const hold = Math.max(...bands.map((band) => band.downRatio));
-  return [
-    lift > 0 ? `↑ ${lift} dB` : '',
-    hold > 1 ? `↓ ${hold}:1` : '',
-    `${attackMs}/${releaseMs} ms`,
-  ]
-    .filter(Boolean)
-    .join(' · ');
-};
 
 /**
  * Dynamics' profiles on the picker every stage has: the DSP page's
@@ -69,7 +48,7 @@ const DspDynamicsBar = ({
       .map((preset) => ({
         id: preset.id,
         name: t(preset.labelKey as TranslationKey),
-        hint: profileHint(preset),
+        hint: dynamicsFigures(preset.settings),
         group,
         icon: (
           <VoicingIcon profileId={preset.id} className="rich-pick__glyph" />

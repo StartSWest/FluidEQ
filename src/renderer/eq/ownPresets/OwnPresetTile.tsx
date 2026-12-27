@@ -284,6 +284,7 @@ const OwnPresetTile = ({
             <span
               className={linkLineClass}
               role={linkState ? 'status' : undefined}
+              title={linkState ? undefined : hint}
             >
               {linkState ? t(lineKey(linkState)) : hint}
             </span>
