@@ -96,7 +96,15 @@ export type TSceneWorkerRequest =
    */
   | { kind: 'hear'; port: MessagePort; by: ISceneEar }
   /** The page is back: its frames alone again. */
-  | { kind: 'deafen' };
+  | { kind: 'deafen' }
+  /**
+   * The window is put away, minimised or in the tray (`shell/windowAway.ts`):
+   * everything the scene is drawn with is given back, its last picture left
+   * on the canvas.
+   */
+  | { kind: 'put-away' }
+  /** It is back: the scene is built again under that picture. */
+  | { kind: 'come-back' };
 
 /** What the page hears the music by, for a worker that hears it itself. */
 export interface ISceneEar {
@@ -141,6 +149,12 @@ export type TSceneWorkerReply =
        * queue. The page's next frame tries again.
        */
       skipped: boolean;
+      /**
+       * There is no scene to draw with yet, as while it is built again for a
+       * window that has come back: a frame that says nothing of what one
+       * costs, and is judged by nobody.
+       */
+      unbuilt?: boolean;
       /**
        * The interval frames are actually being drawn at, by the worker's own
        * animation clock — the display's beat at the listener's pace — which

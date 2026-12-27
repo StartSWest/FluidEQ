@@ -679,6 +679,12 @@ export default function useSceneRunner({
         clipRef.current,
         paceMs,
         (result) => {
+          // Built again as the window comes back, the scene answers frames it
+          // cannot draw: read as free ones, a run of them climbed the ladder
+          // to a size the scene had not been shown to hold.
+          if (result.unbuilt) {
+            return;
+          }
           // Judged by what frames cost the GPU, against the interval they are
           // drawn at — the worker's own, on the display's beat, not how long
           // the page took between frames: see the worker's draw.
