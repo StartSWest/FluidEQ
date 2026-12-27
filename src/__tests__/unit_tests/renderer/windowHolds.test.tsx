@@ -10,8 +10,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * for each piece of work that goes on by itself in the window: with it in use
  * the page is held, and the same case shows it let go once it ends.
  */
-import { act, render } from '@testing-library/react';
-import { WINDOW_HOLD_CHANNEL } from '../../../common/windowHold';
+import { act, render, waitFor } from '@testing-library/react';
+import {
+  WINDOW_HOLD_ASK_CHANNEL,
+  WINDOW_HOLD_CHANNEL,
+} from '../../../common/windowHold';
 import {
   announceWindowHolds,
   holdWindow,
@@ -23,6 +26,10 @@ import WindowHolds from '../../../renderer/shell/WindowHolds';
 import useMakerJobControls from '../../../renderer/karaoke/useMakerJobControls';
 
 let mockOwner: string | undefined;
+let mockSaid: Record<
+  string,
+  { isPlaying?: boolean; retainWhenHidden?: boolean }
+> = {};
 let mockSmartEqOn = false;
 let mockPlaysAlone = false;
 let mockIsTakingOver = false;
@@ -32,6 +39,9 @@ let mockIsLoading = false;
 
 jest.mock('../../../renderer/audio/playbackOwner', () => ({
   usePlaybackOwner: () => mockOwner,
+}));
+jest.mock('../../../renderer/audio/transportSource', () => ({
+  useTransportIdentitySources: () => mockSaid,
 }));
 jest.mock('../../../renderer/library/player/useLibraryPlaysOn', () => ({
   useLibraryPlaysAlone: () => mockPlaysAlone,
@@ -65,6 +75,7 @@ jest.mock('../../../renderer/shell/windowAway', () => ({
 }));
 
 const originalElectron = window.electron;
+let heardFromMain: Record<string, (...args: unknown[]) => void> = {};
 const sendMessage = jest.fn();
 
 /** What the page told main, in order: the hold reports only. */
@@ -80,6 +91,8 @@ beforeEach(() => {
   resetWindowHolds();
   sendMessage.mockReset();
   mockOwner = undefined;
+  mockSaid = {};
+  heardFromMain = {};
   mockSmartEqOn = false;
   mockPlaysAlone = false;
   mockIsTakingOver = false;
@@ -87,7 +100,13 @@ beforeEach(() => {
   mockSmartPhase = undefined;
   mockIsLoading = false;
   window.electron = {
-    ipcRenderer: { sendMessage },
+    ipcRenderer: {
+      sendMessage,
+      on: (channel: string, listener: (...args: unknown[]) => void) => {
+        heardFromMain[channel] = listener;
+        return () => undefined;
+      },
+    },
   } as unknown as typeof window.electron;
 });
 
@@ -303,6 +322,57 @@ describe('the window’s own holds', () => {
         },
       ),
     ).toEqual([[], ['library'], []]);
+  });
+
+  // Ivan, 2026-12-27: "ahora las canciones no continúan". The sound is
+  // nobody's from the end of a song to the start of the next, and the page
+  // was let go in that gap.
+  it.each(['library', 'karaoke', 'media'])(
+    'holds from one item to the next, with the sound nobody’s: %s',
+    async (player) => {
+      const hold = player === 'library' ? 'library' : 'player';
+      const after = await page();
+      await after(() => {
+        mockOwner = player;
+      });
+      await after(() => {
+        mockOwner = undefined;
+        mockSaid = { [player]: { isPlaying: true, retainWhenHidden: true } };
+      });
+      await after(() => {
+        mockOwner = player;
+      });
+      // Control: over for good, nothing holds it.
+      await after(() => {
+        mockOwner = undefined;
+        mockSaid = { [player]: { isPlaying: false } };
+      });
+      expect(told()).toEqual([[], [hold], []]);
+    },
+  );
+
+  it('answers main once what was asked is done, with the number of the asking', async () => {
+    await page();
+    // Out of React's test mode: there a change is in place at once, and an
+    // answer given too soon could not be told from one given in time.
+    const mode = globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean };
+    mode.IS_REACT_ACT_ENVIRONMENT = false;
+    try {
+      // What was asked, and main's word right behind it.
+      mockOwner = 'library';
+      heardFromMain[WINDOW_HOLD_ASK_CHANNEL](4);
+      await waitFor(() => expect(told().length).toBeGreaterThan(1));
+    } finally {
+      mode.IS_REACT_ACT_ENVIRONMENT = true;
+    }
+    expect(
+      sendMessage.mock.calls
+        .filter(([channel]) => channel === WINDOW_HOLD_CHANNEL)
+        .map(([, args]) => args),
+    ).toEqual([
+      [[], 0],
+      [['library'], 4],
+    ]);
   });
 
   it('does not hold for a Library song that goes on alone, until something is left to decide', async () => {

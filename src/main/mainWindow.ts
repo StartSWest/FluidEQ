@@ -36,6 +36,7 @@ import {
   WINDOW_REST_SHOWN_CHANNEL,
   WINDOW_WOKE_CHANNEL,
 } from '../common/windowMode';
+import { WINDOW_HOLD_ASK_CHANNEL } from '../common/windowHold';
 import { READING_ZOOM_KEYS_CHANNEL } from '../common/readingZoom';
 import type { IRect, TWindowMode } from '../common/windowMode';
 import type { TWindowModes } from './windowMode';
@@ -165,7 +166,7 @@ export interface IMainWindowDeps {
    * (`windowUnload.ts`): told when the window is put away and back, and when
    * its page leaves. Without it the page always stays, as it did before.
    */
-  windowUnload?: Pick<IWindowUnload, 'pageLeft' | 'putAway'>;
+  windowUnload?: Pick<IWindowUnload, 'pageLeft' | 'putAway' | 'asked'>;
   /** The window's page, to let go and to have again; none once it is closed. */
   setWindowPage?: (page: IWindowPage | undefined) => void;
 
@@ -472,6 +473,14 @@ export const createMainWindowFactory = ({
         Promise.allSettled([shutdownNativeInference(), endPageOfDspHost()]),
       isAway: () => isWindowPutAway(created),
       isMinimized: () => created.isMinimized(),
+      onTold: () => {
+        if (windowUnload && isWindowPutAway(created)) {
+          created.webContents.send(
+            WINDOW_HOLD_ASK_CHANNEL,
+            windowUnload.asked(),
+          );
+        }
+      },
       log: (message, error) => {
         if (error === undefined) {
           log.info(message);

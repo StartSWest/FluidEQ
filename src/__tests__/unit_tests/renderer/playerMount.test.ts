@@ -31,8 +31,7 @@ import keepsPlayerMounted from '../../../renderer/audio/playerMount';
 /** Out of sight, silent, not handing over, and not the last thing played. */
 const idle = {
   isActive: false,
-  isPlaying: false,
-  isHandingOver: false,
+  isAtWork: false,
   isLastOwner: false,
 };
 
@@ -49,13 +48,7 @@ describe('keeping a player mounted', () => {
   });
 
   it('keeps a player out of sight for as long as it makes sound', () => {
-    expect(keepsPlayerMounted({ ...idle, isPlaying: true })).toBe(true);
-  });
-
-  it('keeps a player through the handover to the next item it has already confirmed', () => {
-    // Between an ended item and the next one there is no sound, and no
-    // player may be torn down in that gap.
-    expect(keepsPlayerMounted({ ...idle, isHandingOver: true })).toBe(true);
+    expect(keepsPlayerMounted({ ...idle, isAtWork: true })).toBe(true);
   });
 
   it('keeps the last thing played, even before it has loaded anything', () => {

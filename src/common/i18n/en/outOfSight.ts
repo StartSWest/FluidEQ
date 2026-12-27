@@ -28,8 +28,8 @@ const outOfSight = {
   'outOfSight.card.karaoke.detail':
     'The lyrics and your pitch need {product}’s window, so the window stays in memory: {mb} MB. Stop the song to free it. It will be where you left it.',
   'outOfSight.card.free': 'Stop and free {mb} MB',
-  'outOfSight.card.foot':
-    'Asked once. Change it any time in the menu, under Out of sight.',
+  'outOfSight.card.always': 'Don’t ask me again',
+  'outOfSight.card.foot': 'Change it any time in the menu, under Out of sight.',
 };
 
 export default outOfSight;

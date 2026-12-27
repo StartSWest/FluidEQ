@@ -20,14 +20,13 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 import { useCallback, useEffect, useState } from 'react';
 import { albumKey, trackFolderPath } from '../../common/library/grouping';
 import type { ILibraryTrack } from '../../common/library/types';
-import { usePlaybackOwner } from '../audio/playbackOwner';
 import keepsPlayerMounted from '../audio/playerMount';
+import usePlayersAtWork from '../audio/playersAtWork';
 import useSilenceHold, { MEDIA_SILENCE_HOLD_MS } from '../audio/useSilenceHold';
 import { giveUpTakeOver, readTakeOver, useIsTakingOver } from '../dsp/takeOver';
 import {
   readRememberedTransportOwner,
   useLastTransportOwner,
-  useTransportIdentitySources,
 } from '../audio/transportSource';
 import { useFeatureOn } from '../utils/features';
 import { useHasPendingKaraokeHandoff } from '../library/karaokeHandoff';
@@ -66,8 +65,7 @@ const usePlayerMounts = ({
   const isVideoOn = useFeatureOn('video');
   const isLibraryOn = useFeatureOn('library');
   const isKaraokeOn = useFeatureOn('karaoke');
-  const playingOwner = usePlaybackOwner();
-  const transportIdentities = useTransportIdentitySources();
+  const atWork = usePlayersAtWork();
 
   // A Plus visualizer fills the graph edge to edge, so laid over a video it
   // only hides the picture. With one on the graph, the graph's full screen is
@@ -117,20 +115,15 @@ const usePlayerMounts = ({
       giveUpTakeOver();
     }
   }, [isTakingOver, isLibraryOn]);
-  const isMediaPlaying =
-    playingOwner === 'media' || transportIdentities.media?.isPlaying === true;
-  const isMediaHandingOver =
-    transportIdentities.media?.retainWhenHidden === true;
   // The page that was just playing outlives the site's silence before its
   // next video — see `MEDIA_SILENCE_HOLD_MS`.
   const isMediaRecentlyHeard = useSilenceHold(
-    isMediaPlaying || isMediaHandingOver,
+    atWork.media,
     MEDIA_SILENCE_HOLD_MS,
   );
   const keepVideoMounted = keepsPlayerMounted({
     isActive: isVideoTab || showsMediaGraphBackdrop,
-    isPlaying: isMediaPlaying,
-    isHandingOver: isMediaHandingOver,
+    isAtWork: atWork.media,
     isLastOwner: lastTransportOwner === 'media',
     isRecentlyHeard: isMediaRecentlyHeard,
   });
@@ -144,19 +137,12 @@ const usePlayerMounts = ({
     // instant because we keep it in memory - we cannot"). With no host the
     // DSP page shows the state it shows before the Library is first opened.
     isActive: isLibraryTab || playerWantsLibrary || showsLibraryGraphBackdrop,
-    isPlaying:
-      playingOwner === 'library' ||
-      transportIdentities.library?.isPlaying === true,
-    isHandingOver:
-      transportIdentities.library?.retainWhenHidden === true || isTakingOver,
+    isAtWork: atWork.library || isTakingOver,
     isLastOwner: lastTransportOwner === 'library',
   });
   const keepKaraokeMounted = keepsPlayerMounted({
     isActive: isKaraokeTab || showsKaraokeGraphBackdrop,
-    isPlaying:
-      playingOwner === 'karaoke' ||
-      transportIdentities.karaoke?.isPlaying === true,
-    isHandingOver: transportIdentities.karaoke?.retainWhenHidden === true,
+    isAtWork: atWork.karaoke,
     isLastOwner: lastTransportOwner === 'karaoke',
   });
 

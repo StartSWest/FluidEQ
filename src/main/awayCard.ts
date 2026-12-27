@@ -6,8 +6,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 /**
  * The question on the desktop (`common/outOfSight.ts`): the window is put
- * away with a video or a Karaoke song playing, and its listener is asked,
- * once, whether to keep it playing or stop it and have the memory back.
+ * away with a video or a Karaoke song playing, and its listener is asked
+ * whether to keep it playing or stop it and have the memory back.
  *
  * A small window of main's own, like the tray's menu (`trayMenu.ts`): the
  * app's window is minimised or in the tray at the one moment this is asked,
@@ -28,7 +28,9 @@ import {
   isOutOfSightAnswer,
   OUT_OF_SIGHT_CARD_CHANNEL,
   OUT_OF_SIGHT_CARD_DRAWN_CHANNEL,
+  OUT_OF_SIGHT_CLOSED,
   OUT_OF_SIGHT_MB,
+  OUT_OF_SIGHT_WORDS,
   type IOutOfSightCard,
   type TOutOfSightAnswer,
   type TOutOfSightPlayer,
@@ -45,7 +47,6 @@ const TALLEST = 640;
 const MARGIN = 26;
 /** The five the page declares, and nothing else is passed on. */
 const COLOUR_NAMES = ['accent', 'panel', 'base', 'text', 'muted'] as const;
-const WORD_NAMES = ['what', 'title', 'detail', 'keep', 'free', 'foot'] as const;
 
 const assetPath = (name: string): string => {
   const packaged = path.join(process.resourcesPath ?? '', 'assets', name);
@@ -98,7 +99,11 @@ export interface IAwayCard {
 
 export interface IAwayCardDeps {
   appWindow: () => BrowserWindow | null;
-  onAnswer: (player: TOutOfSightPlayer, answer: TOutOfSightAnswer) => void;
+  onAnswer: (
+    player: TOutOfSightPlayer,
+    answer: TOutOfSightAnswer,
+    isForGood: boolean,
+  ) => void;
 }
 
 /** The screen FluidEQ's own window lives on, whatever it is doing. */
@@ -183,15 +188,27 @@ export const createAwayCard = ({
         // Never `show`: that takes the keyboard from whoever has it.
         window.showInactive();
       });
-      ipc.on(OUT_OF_SIGHT_CARD_CHANNEL, (_event, answer: unknown) => {
-        if (open !== window || !isOutOfSightAnswer(answer)) {
-          return;
-        }
-        close();
-        onAnswer(card.player, answer);
-      });
+      ipc.on(
+        OUT_OF_SIGHT_CARD_CHANNEL,
+        (_event, answer: unknown, isForGood: unknown) => {
+          if (open !== window) {
+            return;
+          }
+          if (answer === OUT_OF_SIGHT_CLOSED) {
+            // Nobody wants to answer: it plays on, and is asked about again
+            // the next time, whatever the box says.
+            close();
+            onAnswer(card.player, 'keep', false);
+            return;
+          }
+          if (isOutOfSightAnswer(answer)) {
+            close();
+            onAnswer(card.player, answer, isForGood === true);
+          }
+        },
+      );
       const said = new URLSearchParams({ player: card.player });
-      WORD_NAMES.forEach((name) => {
+      OUT_OF_SIGHT_WORDS.forEach((name) => {
         said.set(
           name,
           card[name].split(OUT_OF_SIGHT_MB).join(String(megabytes)),

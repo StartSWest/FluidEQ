@@ -22,9 +22,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
  *   page. Paused, each keeps its own place and is back at it with the page;
  *   and whether one that plays keeps the page is its listener's choice
  *   (`outOfSight.ts`).
- * - `library`: the Library playing, wherever something is left to decide
- *   about its song: its start, its end, the fade. In between it plays on
- *   without this page (`libraryPlaysOn.ts`).
+ * - `library`: the Library playing or going from one song to the next,
+ *   wherever something is left to decide about it: its start, its end, the
+ *   fade. In between it plays on without this page (`libraryPlaysOn.ts`).
  * - `games`: a game's sound being put on, or the music's put back, until its
  *   card is sent. Waiting for a game is main's (`main/ipc/games.ts`).
  * - `maker`: the Karaoke Maker's models at work.
@@ -52,6 +52,14 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * that had reached it would be let go a moment too early.
  */
 export const WINDOW_HOLD_CHANNEL = 'window-holds';
+
+/**
+ * Main to the page, with the number of the asking: say your holds again, now
+ * that you have done what was just asked of you. The page's words carry the
+ * last number it has answered beside its holds, so main never takes one said
+ * before for the answer (`main/windowUnload.ts`).
+ */
+export const WINDOW_HOLD_ASK_CHANNEL = 'window-holds-ask';
 
 export const WINDOW_HOLDS = [
   'player',

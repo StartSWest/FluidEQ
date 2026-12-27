@@ -4,7 +4,7 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import {
   isOutOfSightAnswer,
   isOutOfSightPlayer,
@@ -16,11 +16,8 @@ import {
   type TOutOfSightPlayer,
 } from 'common/outOfSight';
 import { PRODUCT_NAME } from 'common/branding';
-import {
-  stopAllPlayback,
-  usePlaybackOwner,
-  type TPlaybackOwner,
-} from '../audio/playbackOwner';
+import { stopAllPlayback } from '../audio/playbackOwner';
+import usePlayersAtWork from '../audio/playersAtWork';
 import { useTranslation } from '../utils/I18nContext';
 import { setOutOfSight, useOutOfSight } from '../utils/outOfSight';
 import { useWindowPutAway } from './windowAway';
@@ -34,16 +31,12 @@ import { useWindowPutAway } from './windowAway';
  * language is the window's. It stands until it is answered, and for as long
  * as it is still a question: opened again, or the song over, it is taken
  * away unanswered and asked the next time. Nothing is stopped meanwhile.
+ * Between one song and the next it is the same question still, and one
+ * answered with "keep" is not asked again until the window has been back.
  *
  * Stopped is the player's own stop, the one another player starting uses: it
  * notes its place as it pauses, which is where the window opens on it again.
  */
-
-/** The players that are the window's own, by who is playing. */
-const PLAYER_OF: Partial<Record<TPlaybackOwner, TOutOfSightPlayer>> = {
-  media: 'video',
-  karaoke: 'karaoke',
-};
 
 /**
  * The words of each player's own question, written out: none is built. Its
@@ -64,14 +57,26 @@ const CARD_WORDS = {
 
 export default function OutOfSightRule() {
   const { t } = useTranslation();
-  const owner = usePlaybackOwner();
+  const atWork = usePlayersAtWork();
   const isAway = useWindowPutAway();
   const choices = useOutOfSight();
-  const player = owner === undefined ? undefined : PLAYER_OF[owner];
+  let player: TOutOfSightPlayer | undefined;
+  if (atWork.media) {
+    player = 'video';
+  } else if (atWork.karaoke) {
+    player = 'karaoke';
+  }
   const choice = player === undefined ? undefined : choices[player];
 
+  /** Answered with "keep" since the window was put away. */
+  const keptRef = useRef(new Set<TOutOfSightPlayer>());
+
   useEffect(() => {
-    if (!isAway || player === undefined) {
+    if (!isAway) {
+      keptRef.current.clear();
+      return undefined;
+    }
+    if (player === undefined) {
       return undefined;
     }
     if (choice === 'free') {
@@ -79,7 +84,7 @@ export default function OutOfSightRule() {
       return undefined;
     }
     const bridge = window.electron?.ipcRenderer;
-    if (choice !== 'ask' || !bridge) {
+    if (choice !== 'ask' || !bridge || keptRef.current.has(player)) {
       return undefined;
     }
     const words = { product: PRODUCT_NAME, mb: OUT_OF_SIGHT_MB };
@@ -91,7 +96,9 @@ export default function OutOfSightRule() {
       detail: t(own.detail, words),
       keep: t('outOfSight.keep'),
       free: t('outOfSight.card.free', words),
+      always: t('outOfSight.card.always'),
       foot: t('outOfSight.card.foot'),
+      close: t('support.close'),
     };
     bridge.sendMessage(OUT_OF_SIGHT_ASK_CHANNEL, [card]);
     // No longer a question: the window is back, the song is over, or it has
@@ -103,11 +110,18 @@ export default function OutOfSightRule() {
     const stop = window.electron?.ipcRenderer?.on(
       OUT_OF_SIGHT_ANSWER_CHANNEL,
       (...args: unknown[]) => {
-        const [answered, answer] = args;
-        if (isOutOfSightPlayer(answered) && isOutOfSightAnswer(answer)) {
+        const [answered, answer, isForGood] = args;
+        if (!isOutOfSightPlayer(answered) || !isOutOfSightAnswer(answer)) {
+          return;
+        }
+        if (isForGood === true) {
           // The choice from here on, and what the effect above then does:
           // `free` stops what plays, `keep` leaves it.
           setOutOfSight(answered, answer);
+        } else if (answer === 'free') {
+          stopAllPlayback();
+        } else {
+          keptRef.current.add(answered);
         }
       },
     );

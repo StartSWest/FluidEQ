@@ -67,6 +67,11 @@ export interface IWindowPageDeps {
   isAway: () => boolean;
   /** Put away by minimising it, and not by hiding it: see `aboutToHide`. */
   isMinimized: () => boolean;
+  /**
+   * Something was just sent to the app: what the page said of itself before
+   * it decides nothing any more (`windowUnload.ts`, `asked`).
+   */
+  onTold?: () => void;
   log: (message: string, error?: unknown) => void;
 }
 
@@ -85,6 +90,8 @@ export interface IWindowPage {
   aboutToHide: () => void;
   /** Lets the page go, if it is up and the window still away. */
   letGo: () => Promise<void>;
+  /** On its way out, the page has something to do after all: it stays. */
+  stay: () => void;
   /**
    * The app is wanted, whoever wants it: its page wakes, if it sleeps or is
    * on its way to. The window may well stay out of sight (the tray's menu,
@@ -138,6 +145,7 @@ export const createWindowPage = ({
   endPageWork,
   isAway,
   isMinimized,
+  onTold,
   log,
 }: IWindowPageDeps): IWindowPage => {
   let state: TState = 'up';
@@ -175,6 +183,7 @@ export const createWindowPage = ({
     // With something to do, a page on its way out stays (see `toApp`).
     state = 'up';
     asked.splice(0).forEach(([channel, args]) => tell(channel, ...args));
+    onTold?.();
   };
 
   /** Whether it is still to go: not woken meanwhile, and the window still away. */
@@ -261,6 +270,12 @@ export const createWindowPage = ({
       });
     },
     letGo,
+    stay: () => {
+      if (state === 'leaving') {
+        // `letGo` sees this at its next step and stops.
+        state = 'up';
+      }
+    },
     wake,
     seen: () => {
       // Whatever it stood behind is taken away by the page once it paints
@@ -329,6 +344,7 @@ export const createWindowPage = ({
         state = 'up';
       }
       tell(channel, ...args);
+      onTold?.();
     },
   };
 };

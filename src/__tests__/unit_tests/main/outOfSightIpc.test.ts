@@ -49,7 +49,9 @@ const CARD = {
   detail: 'The window stays in memory: {mb} MB.',
   keep: 'Keep playing',
   free: 'Stop and free {mb} MB',
-  foot: 'Asked once.',
+  always: 'Don’t ask me again',
+  foot: 'Change it any time in the menu.',
+  close: 'Close',
 };
 
 const setUp = () => {

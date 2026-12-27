@@ -39,10 +39,10 @@ export const registerOutOfSightIpc = ({
   };
   const card = createAwayCard({
     appWindow: getMainWindow,
-    onAnswer: (player, answer) => {
+    onAnswer: (player, answer, isForGood) => {
       const page = appPage();
       if (page && !page.isDestroyed()) {
-        page.send(OUT_OF_SIGHT_ANSWER_CHANNEL, player, answer);
+        page.send(OUT_OF_SIGHT_ANSWER_CHANNEL, player, answer, isForGood);
       }
     },
   });

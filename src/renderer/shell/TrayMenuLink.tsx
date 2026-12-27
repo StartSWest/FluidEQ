@@ -22,6 +22,7 @@ import { useWornLooks } from '../store/wornLooks';
 import { subscribeTheme } from '../utils/theme';
 import readTrayMenuLookNow from '../utils/trayMenuLook';
 import useEqualizerPower from '../utils/useEqualizerPower';
+import { holdWindow } from './useWindowHold';
 
 const said = (error: unknown) =>
   log.warn('The tray menu could not be told', error);
@@ -133,7 +134,8 @@ const TrayMenuLink = () => {
         switch (command) {
           case 'autoNormalize':
             if (!now.auto.isDisabled) {
-              now.auto.toggle().catch(said);
+              // Main has it to write: the window is held until it has.
+              now.auto.toggle().catch(said).finally(holdWindow('busy'));
             }
             break;
           case 'toggle':

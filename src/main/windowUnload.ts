@@ -51,6 +51,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * middle of among them (`busy`), and that word is the one acted on. A page
  * that never answers is never let go.
  *
+ * NOR AFTER SOMETHING WAS ASKED OF IT, until it has done it and said so. A
+ * page had back because Next was pressed on the taskbar says that nothing
+ * holds it, which was true until it was asked: it was let go again with the
+ * song not started.
+ *
  * WHAT THE PAGE SAID STANDS UNTIL IT LEAVES. Letting go takes a moment, in
  * which the window may be opened again and the page stay (`windowPage.ts`):
  * forgotten as it was asked to go, that page would count as loading for good
@@ -64,8 +69,17 @@ export type TMainWindowHold =
   'games' | 'songs' | 'sound-agent' | 'studio-agent' | 'tray';
 
 export interface IWindowUnload {
-  /** The page's holds, every time they change. */
-  pageSaid: (holds: readonly TWindowHold[]) => void;
+  /**
+   * The page's holds, every time they change, and the last asking of main's
+   * it had answered when it said them (`asked`).
+   */
+  pageSaid: (holds: readonly TWindowHold[], answered?: number) => void;
+  /**
+   * Something was just asked of the page. What it holds because of it, it
+   * says once it has done it, in answer to the number returned here
+   * (`WINDOW_HOLD_ASK_CHANNEL`): until then nothing is decided.
+   */
+  asked: () => number;
   /** The page went: reloading, crashed, let go, or gone with its window. */
   pageLeft: () => void;
   /** Put away (true), or back (false). */
@@ -77,11 +91,14 @@ export interface IWindowUnload {
 export interface IWindowUnloadDeps {
   /** Lets the page go; main has it again when the window is opened. */
   unload: () => void;
+  /** Something holds the page: if it was on its way out, it stays. */
+  stay?: () => void;
   log: (message: string) => void;
 }
 
 export const createWindowUnload = ({
   unload,
+  stay,
   log,
 }: IWindowUnloadDeps): IWindowUnload => {
   /** What the page last said; `undefined` while no page has spoken. */
@@ -89,6 +106,9 @@ export const createWindowUnload = ({
   let isAway = false;
   /** Whether the page has said its holds since the window was put away. */
   let hasSpokenAway = false;
+  /** How many times something was asked of a page, and the one unanswered. */
+  let askings = 0;
+  let owed = 0;
   const mainHolds = new Set<TMainWindowHold>();
 
   const holding = (): string[] => [
@@ -97,15 +117,22 @@ export const createWindowUnload = ({
   ];
 
   const decide = () => {
-    if (!isAway || !hasSpokenAway || holding().length > 0) {
+    if (!isAway || !hasSpokenAway || owed > 0) {
+      return;
+    }
+    if (holding().length > 0) {
+      stay?.();
       return;
     }
     unload();
   };
 
   return {
-    pageSaid: (holds) => {
+    pageSaid: (holds, answered = 0) => {
       pageHolds = holds;
+      if (answered >= owed) {
+        owed = 0;
+      }
       if (isAway && !hasSpokenAway) {
         hasSpokenAway = true;
         const kept = holding();
@@ -119,8 +146,15 @@ export const createWindowUnload = ({
       }
       decide();
     },
+    asked: () => {
+      askings += 1;
+      owed = askings;
+      return askings;
+    },
     pageLeft: () => {
       pageHolds = undefined;
+      // It answers nothing any more, and nothing waits on it.
+      owed = 0;
     },
     putAway: (away) => {
       if (away === isAway) {

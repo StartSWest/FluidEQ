@@ -23,8 +23,8 @@ const outOfSight: Record<keyof typeof en, string> = {
   'outOfSight.card.karaoke.detail':
     '歌詞とあなたのピッチには {product} のウィンドウが必要なため、ウィンドウはメモリに残ります: {mb} MB。解放するには曲を停止してください。停止した位置から再開できます。',
   'outOfSight.card.free': '停止して {mb} MB を解放',
-  'outOfSight.card.foot':
-    '確認は一度だけです。メニューの「見えないとき」でいつでも変更できます。',
+  'outOfSight.card.always': '今後は確認しない',
+  'outOfSight.card.foot': 'メニューの「見えないとき」でいつでも変更できます。',
 };
 
 export default outOfSight;

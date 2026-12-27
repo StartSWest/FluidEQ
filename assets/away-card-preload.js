@@ -8,7 +8,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * The question card's only script (`assets/away-card.html`,
  * `src/main/awayCard.ts`). The page runs none of its own, so this puts its
  * words, its colours and its player's glyph in place from the address main
- * opened it with, says how large it came out, and says which key was pressed.
+ * opened it with, says how large it came out, and says which key was pressed
+ * and whether its box was ticked.
  * Two messages and nothing else of Electron's. Plain script, because a
  * sandboxed page's preload is loaded as a file and this window is opened with
  * none of the app's bundles behind it. The names are
@@ -18,7 +19,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // eslint-disable-next-line @typescript-eslint/no-require-imports -- a sandboxed preload has no other way to reach Electron
 const { ipcRenderer } = require('electron');
 
-const WORDS = ['what', 'title', 'detail', 'keep', 'free', 'foot'];
+const WORDS = ['what', 'title', 'detail', 'keep', 'free', 'always', 'foot'];
 const COLOURS = ['accent', 'panel', 'base', 'text', 'muted'];
 
 window.addEventListener('DOMContentLoaded', () => {
@@ -37,21 +38,32 @@ window.addEventListener('DOMContentLoaded', () => {
   });
   document.body.dataset.player =
     said.get('player') === 'karaoke' ? 'karaoke' : 'video';
-  ['keep', 'free'].forEach((answer) => {
+  const box = document.getElementById('for-good');
+  const close = document.getElementById('close');
+  close?.setAttribute('aria-label', said.get('close') ?? '');
+  [
+    ['keep', 'keep'],
+    ['free', 'free'],
+    ['close', 'closed'],
+  ].forEach(([key, answer]) => {
     document
-      .getElementById(answer)
+      .getElementById(key)
       ?.addEventListener('click', () =>
-        ipcRenderer.send('out-of-sight-card-answer', answer),
+        ipcRenderer.send(
+          'out-of-sight-card-answer',
+          answer,
+          box?.checked === true,
+        ),
       );
   });
   // Laid out with its words in it, which is when its height is known: main
   // sizes the window to it and shows it then.
   requestAnimationFrame(() => {
-    const box = document.getElementById('card')?.getBoundingClientRect();
-    if (box) {
+    const size = document.getElementById('card')?.getBoundingClientRect();
+    if (size) {
       ipcRenderer.send('out-of-sight-card-drawn', {
-        width: Math.ceil(box.width),
-        height: Math.ceil(box.height),
+        width: Math.ceil(size.width),
+        height: Math.ceil(size.height),
       });
     }
   });

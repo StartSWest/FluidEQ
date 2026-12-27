@@ -19,6 +19,13 @@ import {
   getPlaybackOwner,
   releasePlayback,
 } from '../../../renderer/audio/playbackOwner';
+import usePlayersAtWork from '../../../renderer/audio/playersAtWork';
+import {
+  announceWindowHolds,
+  resetWindowHolds,
+  useWindowHold,
+} from '../../../renderer/shell/useWindowHold';
+import { WINDOW_HOLD_CHANNEL } from '../../../common/windowHold';
 import {
   readRackGate,
   resetRackGate,
@@ -60,12 +67,16 @@ let source: ReturnType<typeof createSourceAnalysisBridge>;
 let heard: string[] = [];
 /** Every plan main was told, in order. */
 let plans: unknown[] = [];
+/** What the page said holds its window, every time it said so. */
+let holds: unknown[] = [];
 let playingDeck: IPlayingDeck | undefined;
 let sayFrame: (frame: object) => void = () => undefined;
 let session: ReturnType<typeof useLibraryPlayerSession> | undefined;
 
 const Probe = () => {
   session = useLibraryPlayerSession();
+  // The Library's hold on the window, as `WindowHolds` takes it.
+  useWindowHold('library', usePlayersAtWork().library);
   return null;
 };
 
@@ -150,6 +161,10 @@ const start = async () => {
 const taken = () => expect(readTakeOver()).toBeUndefined();
 const plan = () => plans[plans.length - 1];
 
+/** The page's own decks, never drawn. */
+let decks: HTMLAudioElement[] = [];
+const RealAudio = window.Audio;
+
 beforeAll(() => {
   Object.defineProperty(HTMLMediaElement.prototype, 'play', {
     configurable: true,
@@ -166,6 +181,14 @@ beforeEach(() => {
   window.sessionStorage.clear();
   heard = [];
   plans = [];
+  decks = [];
+  jest.spyOn(window, 'Audio').mockImplementation(() => {
+    const deck = new RealAudio();
+    decks.push(deck);
+    return deck;
+  });
+  holds = [];
+  resetWindowHolds();
   playingDeck = undefined;
   resetTakeOver();
   releasePlayback('library');
@@ -185,6 +208,10 @@ beforeEach(() => {
     sendMessage: (channel: string, args: unknown[], id?: number) => {
       if (channel === LIBRARY_PLAYS_ON_CHANNEL) {
         plans.push(args[0]);
+        return;
+      }
+      if (channel === WINDOW_HOLD_CHANNEL) {
+        holds.push(args[0]);
         return;
       }
       sendMessage(channel, args, id);
@@ -219,6 +246,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  jest.restoreAllMocks();
   cleanup();
   library?.close();
   library = undefined;
@@ -274,6 +302,32 @@ it('CONTROL: a song nobody left is cued, and waits for Play', async () => {
   expect(heard).toContain(`handoff ${SONG.path}`);
   expect(heard).toContain('pause');
   expect(session?.isPlaying).toBe(false);
+});
+
+// Ivan, 2026-12-27: "ahora las canciones no continúan": at the end of a song
+// the page said that nothing held it, and was let go before the next began.
+it('goes on to the next song with the window held all the way, and lets go when paused', async () => {
+  leave();
+  await start();
+  taken();
+  announceWindowHolds();
+  await settle();
+  act(() => sayFrame(frameAt(239.9)));
+  await settle();
+  act(() => sayFrame(frameAt(240, { deckState: 2 })));
+  await settle();
+  expect(session?.track?.id).toBe(tracks[2].id);
+  expect(session?.isPlaying).toBe(true);
+  expect(holds).toEqual([['library']]);
+  // Control: paused, nothing is left to hold for.
+  act(() => sayFrame(frameAt(1)));
+  // The page's own deck reads its file, as it does whoever plays the song.
+  decks.forEach((deck) => deck.dispatchEvent(new Event('loadedmetadata')));
+  await settle();
+  act(() => session?.toggle());
+  await settle();
+  expect(session?.isPlaying).toBe(false);
+  expect(holds).toEqual([['library'], []]);
 });
 
 it('is left alone when the host plays another song by now', async () => {

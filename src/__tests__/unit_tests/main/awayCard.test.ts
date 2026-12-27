@@ -99,7 +99,9 @@ const CARD: IOutOfSightCard = {
   detail: 'The window stays in memory: {mb} MB. Stop the song to free it.',
   keep: 'Keep playing',
   free: 'Stop and free {mb} MB',
-  foot: 'Asked once.',
+  always: 'Don’t ask me again',
+  foot: 'Change it any time in the menu.',
+  close: 'Close',
 };
 
 const app = {
@@ -228,11 +230,26 @@ describe('the question on the desktop', () => {
     expect(window.close).not.toHaveBeenCalled();
 
     window.heard.get(OUT_OF_SIGHT_CARD_CHANNEL)?.({}, 'free');
-    expect(onAnswer.mock.calls).toEqual([['karaoke', 'free']]);
+    expect(onAnswer.mock.calls).toEqual([['karaoke', 'free', false]]);
     expect(window.close).toHaveBeenCalledTimes(1);
     // Pressed twice before it had gone: answered once.
     window.heard.get(OUT_OF_SIGHT_CARD_CHANNEL)?.({}, 'keep');
     expect(onAnswer).toHaveBeenCalledTimes(1);
+  });
+
+  it('says that the answer is for good only with its box ticked', () => {
+    const { card, onAnswer } = asking();
+    card.ask({ card: CARD, megabytes: 420 });
+    last().heard.get(OUT_OF_SIGHT_CARD_CHANNEL)?.({}, 'keep', true);
+    expect(onAnswer.mock.calls).toEqual([['karaoke', 'keep', true]]);
+  });
+
+  it('closed by its X keeps it playing this time, whatever its box says', () => {
+    const { card, onAnswer } = asking();
+    card.ask({ card: CARD, megabytes: 420 });
+    last().heard.get(OUT_OF_SIGHT_CARD_CHANNEL)?.({}, 'closed', true);
+    expect(last().close).toHaveBeenCalledTimes(1);
+    expect(onAnswer.mock.calls).toEqual([['karaoke', 'keep', false]]);
   });
 
   it('is taken away unanswered when the window takes the question back', () => {

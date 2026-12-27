@@ -23,8 +23,9 @@ const outOfSight: Record<keyof typeof en, string> = {
   'outOfSight.card.karaoke.detail':
     '가사와 내 음정에는 {product}의 창이 필요하므로 창이 메모리에 남습니다: {mb} MB. 메모리를 비우려면 노래를 멈추세요. 멈춘 자리에 그대로 있습니다.',
   'outOfSight.card.free': '멈추고 {mb} MB 비우기',
+  'outOfSight.card.always': '다시 묻지 않기',
   'outOfSight.card.foot':
-    '한 번만 물어봅니다. 메뉴의 “보이지 않을 때”에서 언제든 바꿀 수 있습니다.',
+    '메뉴의 “보이지 않을 때”에서 언제든 바꿀 수 있습니다.',
 };
 
 export default outOfSight;

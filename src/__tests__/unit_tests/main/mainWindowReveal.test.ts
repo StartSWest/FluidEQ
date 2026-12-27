@@ -390,7 +390,11 @@ describe('the page of a window put away', () => {
     window.webContents.send.mock.calls.filter(([said]) => said === channel);
 
   it('says to who decides when the window goes, comes back and loses its page', () => {
-    const windowUnload = { putAway: jest.fn(), pageLeft: jest.fn() };
+    const windowUnload = {
+      putAway: jest.fn(),
+      pageLeft: jest.fn(),
+      asked: () => 1,
+    };
     const { window } = open({ windowUnload });
     say(RENDERER_READY_EVENT, window.webContents);
     expect(windowUnload.putAway).not.toHaveBeenCalled();

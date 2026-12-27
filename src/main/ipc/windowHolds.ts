@@ -28,10 +28,10 @@ export const registerWindowHoldsIpc = (
     ) {
       return;
     }
-    const [said] = Array.isArray(raw) ? raw : [];
+    const [said, answered] = Array.isArray(raw) ? raw : [];
     const holds = parseWindowHolds(said);
     if (holds) {
-      windowUnload.pageSaid(holds);
+      windowUnload.pageSaid(holds, Number.isInteger(answered) ? answered : 0);
     }
   });
 

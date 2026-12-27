@@ -19,8 +19,14 @@ import {
 
 const controller = () => {
   const unload = jest.fn();
+  const stay = jest.fn();
   const log = jest.fn();
-  return { unload, log, windowUnload: createWindowUnload({ unload, log }) };
+  return {
+    unload,
+    stay,
+    log,
+    windowUnload: createWindowUnload({ unload, stay, log }),
+  };
 };
 
 /** The window put away, and the word the page says once it is told so. */
@@ -33,6 +39,41 @@ const putAwayWith = (
 };
 
 describe('letting the page of a window put away go', () => {
+  it('decides nothing between asking something of it and hearing that it is done', () => {
+    const { unload, windowUnload } = controller();
+    windowUnload.putAway(true);
+    // Next, pressed on the taskbar, had the page back: its first word is
+    // from before it was asked, and so is one that crossed the asking.
+    const first = windowUnload.asked();
+    const second = windowUnload.asked();
+    windowUnload.pageSaid([]);
+    windowUnload.pageSaid([], first);
+    expect(unload).not.toHaveBeenCalled();
+    windowUnload.pageSaid(['library'], second);
+    expect(unload).not.toHaveBeenCalled();
+    // Control: answered, it is decided as ever.
+    windowUnload.pageSaid([], second);
+    expect(unload).toHaveBeenCalledTimes(1);
+  });
+
+  it('waits for no answer from a page that has gone', () => {
+    const { unload, windowUnload } = controller();
+    windowUnload.putAway(true);
+    windowUnload.asked();
+    windowUnload.pageLeft();
+    windowUnload.pageSaid([]);
+    expect(unload).toHaveBeenCalledTimes(1);
+  });
+
+  it('has a page on its way out stay for whatever holds it by then', () => {
+    const { unload, stay, windowUnload } = controller();
+    putAwayWith(windowUnload);
+    expect(unload).toHaveBeenCalledTimes(1);
+    expect(stay).not.toHaveBeenCalled();
+    windowUnload.pageSaid(['library']);
+    expect(stay).toHaveBeenCalledTimes(1);
+  });
+
   it('lets it go on the word the page says after the window was put away', () => {
     const { unload, windowUnload } = controller();
     windowUnload.pageSaid([]);

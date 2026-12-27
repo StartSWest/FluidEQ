@@ -23,8 +23,8 @@ const outOfSight: Record<keyof typeof en, string> = {
   'outOfSight.card.karaoke.detail':
     'A letra e o seu tom precisam da janela do {product}, então a janela continua na memória: {mb} MB. Pare a música para liberá-la. Ela estará onde você a deixou.',
   'outOfSight.card.free': 'Parar e liberar {mb} MB',
-  'outOfSight.card.foot':
-    'Perguntado uma vez. Mude quando quiser no menu, em Fora de vista.',
+  'outOfSight.card.always': 'Não perguntar de novo',
+  'outOfSight.card.foot': 'Mude quando quiser no menu, em Fora de vista.',
 };
 
 export default outOfSight;

@@ -16,12 +16,20 @@ import {
 import OutOfSightRule from 'renderer/shell/OutOfSightRule';
 import { readOutOfSight, setOutOfSight } from 'renderer/utils/outOfSight';
 
+/** Who is at work, and still is between one song and the next. */
 let mockOwner: string | undefined;
 let mockIsAway = false;
 const mockStop = jest.fn();
 
+jest.mock('renderer/audio/playersAtWork', () => ({
+  __esModule: true,
+  default: () => ({
+    library: mockOwner === 'library',
+    karaoke: mockOwner === 'karaoke',
+    media: mockOwner === 'media',
+  }),
+}));
 jest.mock('renderer/audio/playbackOwner', () => ({
-  usePlaybackOwner: () => mockOwner,
   stopAllPlayback: () => mockStop(),
 }));
 jest.mock('renderer/shell/windowAway', () => ({
@@ -132,13 +140,43 @@ it('asks nothing about what is not the window’s own to stop', () => {
   expect(mockStop).not.toHaveBeenCalled();
 });
 
-it('keeps the answer as the choice and stops the song for "free", so it is asked once', () => {
+it('takes an answer for this time only, and asks again the next', () => {
   const { after } = rule();
   after(() => {
     mockOwner = 'media';
     mockIsAway = true;
   });
-  act(() => fromMain?.('video', 'free'));
+  act(() => fromMain?.('video', 'keep', false));
+  expect(readOutOfSight().video).toBe('ask');
+  expect(mockStop).not.toHaveBeenCalled();
+  // Another video in the same time away is the same answer still.
+  after(() => {
+    mockOwner = undefined;
+  });
+  after(() => {
+    mockOwner = 'media';
+  });
+  expect(asked()).toHaveLength(1);
+
+  after(() => {
+    mockIsAway = false;
+  });
+  after(() => {
+    mockIsAway = true;
+  });
+  expect(asked()).toHaveLength(2);
+  act(() => fromMain?.('video', 'free', false));
+  expect(mockStop).toHaveBeenCalledTimes(1);
+  expect(readOutOfSight().video).toBe('ask');
+});
+
+it('keeps an answer given for good as the choice and stops the song for "free"', () => {
+  const { after } = rule();
+  after(() => {
+    mockOwner = 'media';
+    mockIsAway = true;
+  });
+  act(() => fromMain?.('video', 'free', true));
   expect(readOutOfSight().video).toBe('free');
   expect(mockStop).toHaveBeenCalledTimes(1);
   // The other player's choice is its own.
@@ -155,13 +193,13 @@ it('keeps the answer as the choice and stops the song for "free", so it is asked
   expect(mockStop).toHaveBeenCalledTimes(2);
 });
 
-it('keeps it playing for "keep", and never asks again', () => {
+it('keeps it playing for "keep" given for good, and never asks again', () => {
   const { after } = rule();
   after(() => {
     mockOwner = 'karaoke';
     mockIsAway = true;
   });
-  act(() => fromMain?.('karaoke', 'keep'));
+  act(() => fromMain?.('karaoke', 'keep', true));
   expect(readOutOfSight().karaoke).toBe('keep');
   after(() => {
     mockIsAway = false;
@@ -205,8 +243,8 @@ it('takes no answer that is not one', () => {
     mockOwner = 'media';
     mockIsAway = true;
   });
-  act(() => fromMain?.('library', 'free'));
-  act(() => fromMain?.('video', 'ask'));
+  act(() => fromMain?.('library', 'free', true));
+  act(() => fromMain?.('video', 'ask', true));
   act(() => fromMain?.('video'));
   expect(readOutOfSight()).toEqual({ video: 'ask', karaoke: 'ask' });
   expect(mockStop).not.toHaveBeenCalled();

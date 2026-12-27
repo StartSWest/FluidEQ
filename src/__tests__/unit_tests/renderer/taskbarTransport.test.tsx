@@ -22,6 +22,7 @@ import {
   resetTransportSource,
   setTransportSource,
 } from '../../../renderer/audio/transportSource';
+import { resetWindowHolds } from '../../../renderer/shell/useWindowHold';
 import usePublishedTransport from '../../../renderer/library/player/usePublishedTransport';
 
 const originalElectron = window.electron;
@@ -68,6 +69,19 @@ afterEach(() => {
   window.electron = originalElectron;
   resetPlaybackOwner();
   resetTransportSource();
+});
+
+it('keeps a press for a player that has not described itself yet, and does it once', () => {
+  resetWindowHolds();
+  render(<TaskbarTransport tabOwner="library" />);
+  act(() => listener?.('next'));
+  act(() => listener?.('toggle'));
+  expect(actions).toEqual([]);
+  act(() => setTransportSource(source('library')));
+  // The last press is what is wanted by now; the one before it is not.
+  expect(actions).toEqual(['library:toggle']);
+  act(() => setTransportSource({ ...source('library'), title: 'Another' }));
+  expect(actions).toEqual(['library:toggle']);
 });
 
 it('disables an empty toolbar and releases its listener on unmount', () => {

@@ -7,9 +7,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 interface IPlayerMountFacts {
   /** On its tab, or drawn under the graph as its backdrop. */
   isActive: boolean;
-  isPlaying: boolean;
-  /** Between an ended item and the next one it has already confirmed. */
-  isHandingOver: boolean;
+  /** Making sound, or between one item and the next (`playersAtWork.ts`). */
+  isAtWork: boolean;
   /** The last thing played — what the bar's play button resumes. */
   isLastOwner: boolean;
   /**
@@ -44,11 +43,10 @@ interface IPlayerMountFacts {
  */
 const keepsPlayerMounted = ({
   isActive,
-  isPlaying,
-  isHandingOver,
+  isAtWork,
   isLastOwner,
   isRecentlyHeard = false,
 }: IPlayerMountFacts): boolean =>
-  isActive || isPlaying || isHandingOver || isLastOwner || isRecentlyHeard;
+  isActive || isAtWork || isLastOwner || isRecentlyHeard;
 
 export default keepsPlayerMounted;

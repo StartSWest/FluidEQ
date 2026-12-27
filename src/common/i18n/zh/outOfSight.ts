@@ -23,7 +23,8 @@ const outOfSight: Record<keyof typeof en, string> = {
   'outOfSight.card.karaoke.detail':
     '歌词和你的音高需要 {product} 的窗口，所以窗口留在内存中：{mb} MB。停止歌曲即可释放。它会停在你离开的位置。',
   'outOfSight.card.free': '停止并释放 {mb} MB',
-  'outOfSight.card.foot': '只询问一次。可随时在菜单的“不在眼前时”中更改。',
+  'outOfSight.card.always': '不再询问',
+  'outOfSight.card.foot': '可随时在菜单的“不在眼前时”中更改。',
 };
 
 export default outOfSight;

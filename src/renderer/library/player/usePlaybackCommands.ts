@@ -40,6 +40,7 @@ import type { TSetPlaybackHandoff } from '../../audio/playbackHandoff';
 import { letGoOfDspPlacement } from '../../dsp/placementLetGo';
 import { readStoredQueueSettings } from './playbackMemory';
 import { uniqueTrackIds } from './upNextRules';
+import playDeck from './playDeck';
 import type { IPendingRestore } from './pendingRestore';
 
 export interface IPlaybackCommands {
@@ -166,7 +167,7 @@ export const usePlaybackCommands = (options: {
         setLoadRequest((current) => current + 1);
         return;
       }
-      element.play().catch(() => undefined);
+      playDeck(element);
     },
     [
       activeElement,
@@ -296,7 +297,7 @@ export const usePlaybackCommands = (options: {
     }
     if (element.paused) {
       setRetainWhenHidden(false);
-      element.play().catch(() => undefined);
+      playDeck(element);
     } else {
       setRetainWhenHidden(false);
       element.pause();

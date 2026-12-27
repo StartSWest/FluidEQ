@@ -34,6 +34,8 @@ let told: string | undefined;
 let isBooked = false;
 /** A word is owed whatever the holds are (`sayWindowHoldsAgain`). */
 let isOwed = false;
+/** The last of main's askings answered (`WINDOW_HOLD_ASK_CHANNEL`). */
+let answered = 0;
 
 const held = (): TWindowHold[] =>
   WINDOW_HOLDS.filter((hold) => (counts.get(hold) ?? 0) > 0);
@@ -48,7 +50,10 @@ const tell = (force: boolean) => {
     return;
   }
   told = key;
-  window.electron?.ipcRenderer?.sendMessage?.(WINDOW_HOLD_CHANNEL, [now]);
+  window.electron?.ipcRenderer?.sendMessage?.(WINDOW_HOLD_CHANNEL, [
+    now,
+    answered,
+  ]);
 };
 
 const changed = () => {
@@ -106,10 +111,20 @@ export const sayWindowHoldsAgain = (): void => {
   }
 };
 
+/**
+ * The same, in answer to main: what it had just asked of the page is done, or
+ * holds the page by now.
+ */
+export const answerWindowHolds = (asking: number): void => {
+  answered = asking;
+  sayWindowHoldsAgain();
+};
+
 /** Test seam: the register outlives a render. */
 export const resetWindowHolds = (): void => {
   counts.clear();
   told = undefined;
   isBooked = false;
   isOwed = false;
+  answered = 0;
 };

@@ -23,8 +23,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * starts in the tray is put away from its first line. Until then main counts
  * the page as loading, which holds it (`main/windowUnload.ts`).
  */
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { WINDOW_HOLD_ASK_CHANNEL } from 'common/windowHold';
 import { usePlaybackOwner } from '../audio/playbackOwner';
+import usePlayersAtWork from '../audio/playersAtWork';
 import { useIsTakingOver } from '../dsp/takeOver';
 import { useLibraryPlaysAlone } from '../library/player/useLibraryPlaysOn';
 import { useSmartEq } from '../soundChat/smartEqStore';
@@ -33,6 +35,7 @@ import { useContinuousEq } from '../utils/continuousEq';
 import { useFluidEqShell } from '../utils/FluidEqContext';
 import {
   announceWindowHolds,
+  answerWindowHolds,
   holdWindow,
   sayWindowHoldsAgain,
   useWindowHold,
@@ -45,6 +48,7 @@ const anyChat = () => true;
 
 export default function WindowHolds() {
   const owner = usePlaybackOwner();
+  const atWork = usePlayersAtWork();
   const isSmartEqRunning = useContinuousEq();
   const chatWork = useStudioChatWorkOf(anyChat);
   const smartPhase = useSmartEq().run?.phase;
@@ -54,10 +58,10 @@ export default function WindowHolds() {
 
   // Playing, and not paused: each of the two keeps its own place and is
   // back at it when the page is (`common/outOfSight.ts`).
-  useWindowHold('player', owner === 'media' || owner === 'karaoke');
+  useWindowHold('player', atWork.media || atWork.karaoke);
   // Not a Library song under way with nothing left to decide about it, which
   // main has this page back for in time (`common/libraryPlaysOn.ts`).
-  useWindowHold('library', owner === 'library' && !playsAlone);
+  useWindowHold('library', atWork.library && !playsAlone);
   useWindowHold('smart-eq', isSmartEqRunning);
   // Heard here from another computer: the sound is its link's.
   useWindowHold('share-audio', owner === 'remote');
@@ -77,6 +81,29 @@ export default function WindowHolds() {
       announceWindowHolds();
     }
   }, [isLoading, isTakingOver]);
+  // ASKED FOR SOMETHING WITH THE WINDOW AWAY, a song pressed on the taskbar,
+  // it says its holds once that is done. Through a render, and that is the
+  // point: what was asked came in just before this, and what it changed is in
+  // place, with the holds it takes, by the time this one's effect runs.
+  const [asking, setAsking] = useState(0);
+  useEffect(() => {
+    const stop = window.electron?.ipcRenderer?.on?.(
+      WINDOW_HOLD_ASK_CHANNEL,
+      (next) => {
+        if (typeof next === 'number') {
+          setAsking(next);
+        }
+      },
+    );
+    return () => {
+      stop?.();
+    };
+  }, []);
+  useEffect(() => {
+    if (asking > 0) {
+      answerWindowHolds(asking);
+    }
+  }, [asking]);
   // PUT AWAY, THE PAGE SAYS ITS HOLDS AGAIN, with what the listener was in
   // the middle of among them. Main waits for this word: what the page said
   // before may be a moment old (a song started as the window was minimised

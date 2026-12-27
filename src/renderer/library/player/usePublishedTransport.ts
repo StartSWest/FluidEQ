@@ -22,6 +22,7 @@ import { libraryTrackIdentity } from 'common/songIdentity';
 import { remoteLibrarySongOf } from 'common/remoteAudio';
 import { libraryMediaUrl } from '../../../common/library/mediaUrl';
 import { ILibraryTrack } from '../../../common/library/types';
+import { holdWindow } from '../../shell/useWindowHold';
 import {
   clearTransportSource,
   setTransportSource,
@@ -88,10 +89,18 @@ const usePublishedTransport = (options: {
       previous: () => skip(-1),
       next: () => skip(1),
       surprise: () => {
-        surprise().catch((error: unknown) => {
-          // eslint-disable-next-line no-console -- context-rich error before it is dropped; nothing starts
-          console.error('Surprise me from the taskbar could not start', error);
-        });
+        // It looks for a song before it plays one: the window is held from
+        // the press (`playDeck.ts`).
+        const letGo = holdWindow('library');
+        surprise()
+          .catch((error: unknown) => {
+            // eslint-disable-next-line no-console -- context-rich error before it is dropped; nothing starts
+            console.error(
+              'Surprise me from the taskbar could not start',
+              error,
+            );
+          })
+          .finally(letGo);
       },
       seek,
       identity: libraryTrackIdentity(track),

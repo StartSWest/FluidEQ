@@ -12,6 +12,7 @@
 import fs from 'fs';
 import path from 'path';
 import {
+  OUT_OF_SIGHT_WORDS,
   isOutOfSightAnswer,
   OUT_OF_SIGHT_CARD_CHANNEL,
   OUT_OF_SIGHT_CARD_DRAWN_CHANNEL,
@@ -29,7 +30,9 @@ const CARD = {
   detail: 'The window stays in memory: {mb} MB.',
   keep: 'Keep playing',
   free: 'Stop and free {mb} MB',
-  foot: 'Asked once.',
+  always: 'Don’t ask me again',
+  foot: 'Change it any time in the menu.',
+  close: 'Close',
 };
 
 describe('the choices, as they are kept', () => {
@@ -108,7 +111,7 @@ describe('the card’s own page', () => {
   });
 
   it('has a place for every sentence and both keys, by the names its preload fills', () => {
-    ['what', 'title', 'detail', 'keep', 'free', 'foot'].forEach((name) => {
+    OUT_OF_SIGHT_WORDS.forEach((name) => {
       expect(page).toContain(`id="${name}"`);
       expect(preload).toContain(`'${name}'`);
     });
