@@ -268,6 +268,16 @@ export const createRemoteAudioLinks = ({
         peer !== undefined && switches(peer).play && peer.heard?.sends !== false
       );
     },
+    /** Paused here or there: nothing goes either way, and neither computer
+     * acts on the other's players. */
+    paused(peerId: string): boolean {
+      const peer = peers.get(peerId);
+      return (
+        peer !== undefined &&
+        (remembered.get(peer.key)?.paused === true ||
+          peer.heard?.paused === true)
+      );
+    },
     /** How loud the sound arriving from `peerId` plays here, 0 to 1. */
     volume(peerId: string): number {
       const peer = peers.get(peerId);

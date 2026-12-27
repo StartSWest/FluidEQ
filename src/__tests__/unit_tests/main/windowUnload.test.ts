@@ -109,6 +109,19 @@ describe('letting the page of a window put away go', () => {
     expect(unload).toHaveBeenCalledTimes(1);
   });
 
+  it('waits for the page’s word each time the window is put away, not only the first', () => {
+    const { unload, windowUnload } = controller();
+    windowUnload.hold('tray', true);
+    putAwayWith(windowUnload, []);
+    windowUnload.putAway(false);
+    windowUnload.putAway(true);
+    windowUnload.hold('tray', false);
+    // The word it said the first time it went says nothing of now.
+    expect(unload).not.toHaveBeenCalled();
+    windowUnload.pageSaid([]);
+    expect(unload).toHaveBeenCalledTimes(1);
+  });
+
   it('never lets the page of a window on screen go', () => {
     const { unload, windowUnload } = controller();
     windowUnload.putAway(true);

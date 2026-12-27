@@ -29,7 +29,10 @@ import { logStartOutcome } from '../remoteAudioStartLog';
 import { createRemoteAudioLinks } from '../remoteAudioLinks';
 import createRemoteAudioPorts from '../remoteAudioPorts';
 import { createSmoothLinks, createSmoothSwitch } from '../remoteAudioSmooth';
+import createRemoteAudioStandIn from '../remoteAudioStandIn';
+import type { ISystemMediaSnapshot } from '../systemMedia';
 import { onWindowsAudioRestarted } from '../windowsAudioRestarts';
+import { isAppAsleep, sendToApp, wakeApp } from '../windowPage';
 import onWindowMessage from './windowMessages';
 import { registerRemoteAudioPlayback } from './remoteAudioPlayback';
 import { setDspHostRawSharing } from './dspHost';
@@ -61,17 +64,32 @@ const activityReaders = new Set<() => boolean>();
 export const isRemoteAudioActive = (): boolean =>
   [...activityReaders].some((read) => read());
 
+const mediaListeners = new Set<
+  (snapshot: ISystemMediaSnapshot | undefined) => void
+>();
+/** What this computer's other programs play, told to the linked computers
+ * by main while the window's page is let go (`remoteAudioStandIn.ts`). */
+export const tellRemoteAudioOfMedia = (
+  snapshot: ISystemMediaSnapshot | undefined,
+): void => mediaListeners.forEach((listen) => listen(snapshot));
+
 /** Ends Share Audio for good (a quit), with `stopSharing` for its switch. */
 export type IRemoteAudioIpc = (() => void) & { stopSharing: () => void };
 
 export interface IRemoteAudioIpcDeps {
   getMainWindow: () => BrowserWindow | null;
   userDataDir: string;
+  /** "One player at a time", as the window last said it. */
+  isSinglePlayer: () => boolean;
+  /** Every other program of this computer that plays is asked to pause. */
+  pausePlayersHere: () => Promise<void>;
 }
 
 export const registerRemoteAudioIpc = ({
   getMainWindow,
   userDataDir,
+  isSinglePlayer,
+  pausePlayersHere,
 }: IRemoteAudioIpcDeps): IRemoteAudioIpc => {
   const enableWorker = () => {
     if (process.platform === 'win32' && typeof app?.isPackaged === 'boolean') {
@@ -79,11 +97,29 @@ export const registerRemoteAudioIpc = ({
     }
   };
   enableWorker();
-  const sendToWindow = (channel: string, value: unknown) => {
+  const pageOf = () => {
     const mainWindow = getMainWindow();
-    if (mainWindow && !mainWindow.isDestroyed()) {
-      mainWindow.webContents.send(channel, value);
+    return mainWindow && !mainWindow.isDestroyed()
+      ? mainWindow.webContents
+      : undefined;
+  };
+  const sendToWindow = (channel: string, value: unknown) => {
+    const page = pageOf();
+    if (!page) {
+      return;
     }
+    if (!isAppAsleep(page)) {
+      page.send(channel, value);
+    } else if (channel === LAN_ERROR_CHANNEL) {
+      // The page let go is what goes back on the network, which it does as
+      // it loads. Not told of the loss as well: it would drop the links that
+      // very start had just made.
+      wakeApp(page);
+    } else if (channel === LAN_SENDING_FAILED_CHANNEL) {
+      sendToApp(page, channel, value);
+    }
+    // The rest is how the links stand, which a page hears as it loads, and
+    // meters nobody would draw.
   };
   const ports = createRemoteAudioPorts(getMainWindow, (peerId) =>
     sendToWindow('remote-audio-lan-streaming', peerId),
@@ -231,7 +267,9 @@ export const registerRemoteAudioIpc = ({
             forgetArriving(peerId);
           }
           ports.signal(signal);
-          sendToWindow(LAN_SIGNAL_CHANNEL, signal);
+          if (standIn.heardSignal(signal)) {
+            sendToWindow(LAN_SIGNAL_CHANNEL, signal);
+          }
           syncRouting();
         },
         (arrived) => {
@@ -407,6 +445,39 @@ export const registerRemoteAudioIpc = ({
     userDataDir,
   });
 
+  const standIn = createRemoteAudioStandIn({
+    isAsleep: () => {
+      const page = pageOf();
+      return page !== undefined && isAppAsleep(page);
+    },
+    wake: () => {
+      const page = pageOf();
+      if (page) {
+        wakeApp(page);
+      }
+    },
+    deliver: (message) => {
+      const page = pageOf();
+      if (page) {
+        sendToApp(page, LAN_SIGNAL_CHANNEL, message);
+      }
+    },
+    send: (message) => {
+      try {
+        lan.sendSignal(message);
+      } catch {
+        // Gone already; its `stop` is on its way.
+      }
+    },
+    isHeard: (peerId) => links.hears(peerId),
+    isPaused: (peerId) => links.paused(peerId),
+    isSinglePlayer,
+    pausePlayersHere: () => {
+      pausePlayersHere().catch(() => undefined);
+    },
+  });
+  mediaListeners.add(standIn.heardMedia);
+
   /**
    * Share Audio's network, started once and kept: this computer listening on
    * its own code, and joined to every computer whose code was pasted here.
@@ -425,6 +496,7 @@ export const registerRemoteAudioIpc = ({
     receiving.clear();
     playback.reset();
     links.reset();
+    standIn.reset();
   };
   const start = (): Promise<ILanHostDetails> => {
     if (!started) {
@@ -500,6 +572,7 @@ export const registerRemoteAudioIpc = ({
       details,
       joins: savedJoins(),
       links: [...told.values()].flatMap((kept) => [...kept.values()]),
+      isPlayingHere: standIn.isPlayingHere(),
     };
   });
   ipcMain.handle('remote-audio-lan-join', async (_event, code: unknown) => {
@@ -769,6 +842,7 @@ export const registerRemoteAudioIpc = ({
   const dispose = () => {
     stopLatencyReports();
     activityReaders.delete(readActivity);
+    mediaListeners.delete(standIn.heardMedia);
     powerMonitor.removeListener('resume', wake);
     stopHearingRestarts();
     started = undefined;

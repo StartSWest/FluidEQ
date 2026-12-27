@@ -124,6 +124,8 @@ describe('Share Audio all to all: one code, every link kept', () => {
     mockRawSharing.mockReset().mockResolvedValue(undefined);
     mockCapture.mockReset().mockResolvedValue({ close: jest.fn() });
     dispose = registerRemoteAudioIpc({
+      isSinglePlayer: () => false,
+      pausePlayersHere: async () => undefined,
       getMainWindow: () => window as unknown as BrowserWindow,
       userDataDir: 'C:\\FluidEQ-test',
     });
@@ -453,6 +455,8 @@ describe('the network capture a link starts', () => {
     mockStartRemoteAudioHostSession.mockResolvedValue(hostSession);
     lan.join.mockReturnValue({ computerId: 'r-id', deviceName: 'Receiver' });
     dispose = registerRemoteAudioIpc({
+      isSinglePlayer: () => false,
+      pausePlayersHere: async () => undefined,
       getMainWindow: () => window as unknown as BrowserWindow,
       userDataDir,
     });

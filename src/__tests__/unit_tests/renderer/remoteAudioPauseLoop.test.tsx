@@ -32,7 +32,9 @@ import {
   setTransportSource,
 } from 'renderer/audio/transportSource';
 import type { ITransportSource } from 'renderer/audio/transportSource';
-import useRemoteNowPlayingBroadcast from 'renderer/remoteAudio/useRemoteNowPlayingBroadcast';
+import useRemoteNowPlayingBroadcast, {
+  type TSeenPlayers,
+} from 'renderer/remoteAudio/useRemoteNowPlayingBroadcast';
 import useRemoteNowPlayingSource from 'renderer/remoteAudio/useRemoteNowPlayingSource';
 import { setSinglePlayer } from 'renderer/utils/singlePlayer';
 
@@ -68,6 +70,12 @@ const computer = (id: string, isPlaying: boolean): IRemoteAudioComputer => ({
   },
 });
 
+/** What the page has seen its players do: a new page has seen nothing. */
+let seenPlayers: { current: TSeenPlayers };
+beforeEach(() => {
+  seenPlayers = { current: new Map() };
+});
+
 describe('a computer announcing a press', () => {
   const sendRemoteAudioLanSignal = jest.fn();
   const pauseOtherSystemPlayers = jest.fn();
@@ -99,7 +107,7 @@ describe('a computer announcing a press', () => {
   const renderSender = (peers: readonly string[] = ['listener-peer']) =>
     renderHook(
       ({ ids }: { ids: readonly string[] }) =>
-        useRemoteNowPlayingBroadcast(ids),
+        useRemoteNowPlayingBroadcast(ids, seenPlayers),
       { initialProps: { ids: peers } },
     );
 

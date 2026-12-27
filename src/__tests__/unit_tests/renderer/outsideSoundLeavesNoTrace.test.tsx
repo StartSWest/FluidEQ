@@ -33,7 +33,9 @@ import {
   useTransportSources,
 } from '../../../renderer/audio/transportSource';
 import type { ITransportSource } from '../../../renderer/audio/transportSource';
-import useRemoteNowPlayingBroadcast from '../../../renderer/remoteAudio/useRemoteNowPlayingBroadcast';
+import useRemoteNowPlayingBroadcast, {
+  type TSeenPlayers,
+} from '../../../renderer/remoteAudio/useRemoteNowPlayingBroadcast';
 import useRemoteNowPlayingSource from '../../../renderer/remoteAudio/useRemoteNowPlayingSource';
 import type { IRemoteAudioComputer } from '../../../renderer/remoteAudio/remoteAudioState';
 import { IdleTransportBarSlot } from '../../../renderer/shell/TransportBars';
@@ -100,6 +102,12 @@ const renderIdleBar = () =>
     </I18nProvider>,
   );
 
+/** What the page has seen its players do: a new page has seen nothing. */
+let seenPlayers: { current: TSeenPlayers };
+beforeEach(() => {
+  seenPlayers = { current: new Map() };
+});
+
 describe('the bar once a browser tab has closed', () => {
   it('says nothing is playing, and nothing of the tab', () => {
     renderIdleBar();
@@ -144,7 +152,7 @@ describe('the line a linked computer draws for this one', () => {
   };
 
   it('is told there is nothing playing here once the tab has closed', () => {
-    renderHook(() => useRemoteNowPlayingBroadcast(['peer-1']));
+    renderHook(() => useRemoteNowPlayingBroadcast(['peer-1'], seenPlayers));
     act(() => setTransportSource(browserTab(true)));
     // The control: while the tab plays, the other computer hears its title.
     expect(lastSent()?.title).toBe(PRIVATE);

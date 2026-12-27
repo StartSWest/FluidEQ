@@ -82,6 +82,8 @@ const startRemoteAudioLan = (replay = false) =>
         details: ILanHostDetails;
         joins: ILanSavedJoin[];
         links: ILanRemoteAudioSignal[];
+        /** With a replay: whether another program played here already. */
+        isPlayingHere?: boolean;
       }
   >;
 

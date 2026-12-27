@@ -23,10 +23,7 @@ let release: (() => void) | undefined;
 let consideredKey: string | undefined;
 
 /** After every step of the session; `lookups` are those main has not answered. */
-export const followSongSound = (
-  state: ISongSoundState,
-  lookups: number,
-): void => {
+const followSongSound = (state: ISongSoundState, lookups: number): void => {
   const isAtWork = lookups > 0 || isSongSoundAtWork(state);
   if (isAtWork && !release) {
     release = holdWindow('songs');
@@ -50,3 +47,5 @@ export const followSongSound = (
     ]),
   );
 };
+
+export default followSongSound;

@@ -26,7 +26,7 @@ import {
   saveSongSound,
 } from '../utils/songSoundApi';
 import { matchedEvent, putSongSoundOn } from './songSoundPutOn';
-import { followSongSound } from './songSoundWindowHold';
+import followSongSound from './songSoundWindowHold';
 import { readOutputEditor } from '../utils/outputEditor';
 import { readAutoEqParts, writeAutoEqParts } from './autoEqParts';
 import { dismissSongSoundNotice, showSongSoundNotice } from './songSoundNotice';

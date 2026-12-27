@@ -125,7 +125,10 @@ import { registerProcessIpc } from './ipc/processes';
 import { registerLibraryPlaylistsIpc } from './ipc/libraryPlaylists';
 import { registerEngineHealthIpc } from './ipc/engineHealth';
 import { registerLightingIpc } from './ipc/lighting';
-import { registerRemoteAudioIpc } from './ipc/remoteAudio';
+import {
+  registerRemoteAudioIpc,
+  tellRemoteAudioOfMedia,
+} from './ipc/remoteAudio';
 import { registerForumIpc } from './ipc/forum';
 import { registerMotionPreferenceIpc } from './ipc/motionPreference';
 import { registerFeatureSwitches, turned } from './featureSwitches';
@@ -208,6 +211,7 @@ import registerEngineStateIpc from './ipc/engineState';
 import registerNativeDialogsIpc from './ipc/nativeDialogs';
 import registerWindowsAudioIpc from './ipc/windowsAudio';
 import registerSystemMediaIpc from './ipc/systemMedia';
+import { pauseOtherSystemPlayers } from './systemMedia';
 import registerMemberServices from './memberServices';
 import type { ISoundLibrary } from './soundChat/soundChat';
 import { applyLaunchSwitches, isDebug } from './launchSwitches';
@@ -733,10 +737,11 @@ const songProgramme = createSongProgramme({
   watchEngine: () => engineHealth.read(),
 });
 
-registerSystemMediaIpc({
+const systemMedia = registerSystemMediaIpc({
   onMedia: (snapshot) => {
     soundNow.onMedia(snapshot);
     songSoundWake.heard(snapshot);
+    tellRemoteAudioOfMedia(snapshot);
     return songProgramme.onMedia(snapshot);
   },
   onStopped: () => soundNow.onMedia(undefined),
@@ -802,6 +807,8 @@ registerWindowIpc({
 const stopRemoteAudioLan = registerRemoteAudioIpc({
   getMainWindow,
   userDataDir,
+  isSinglePlayer: systemMedia.isSinglePlayer,
+  pausePlayersHere: () => pauseOtherSystemPlayers(''),
 });
 
 // Second outputs, played straight from the FluidEQ Engine where it can and

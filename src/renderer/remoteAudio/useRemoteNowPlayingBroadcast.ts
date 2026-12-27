@@ -39,6 +39,11 @@ import type {
   IRemoteNowPlaying,
   TRemoteTransportCommand,
 } from '../../common/remoteAudio';
+import {
+  nowPlayingWireKey,
+  wireMs,
+  wireText,
+} from '../../common/remoteNowPlaying';
 import type { IRemoteSongSoundWire } from '../../common/remoteSongSound';
 import { usePlaybackOwner } from '../audio/playbackOwner';
 import type { TPlaybackOwner } from '../audio/playbackOwner';
@@ -54,10 +59,6 @@ import useSongSoundToSend, {
   type ISongSoundToSend,
 } from './useSongSoundToSend';
 
-/** A player's clock, made safe for the wire: whole, finite, not negative. */
-const wireMs = (value: number): number =>
-  Number.isFinite(value) && value > 0 ? Math.floor(value) : 0;
-
 /** The sender's bar description, reduced to what another machine can draw. */
 export const describeForRemote = (
   source: ITransportSource | undefined,
@@ -66,9 +67,9 @@ export const describeForRemote = (
     return undefined;
   }
   return {
-    title: source.title.slice(0, 256),
-    subtitle: source.subtitle?.slice(0, 256) || undefined,
-    artist: source.identity?.artist?.slice(0, 256),
+    title: wireText(source.title),
+    subtitle: wireText(source.subtitle ?? '') || undefined,
+    artist: source.identity?.artist && wireText(source.identity.artist),
     // The Library's own song only, for the listener's Auto EQ to find it
     // and its album in the listener's own Library (`remoteLibrarySongOf`).
     ...(source.owner === 'library' && source.librarySong
@@ -192,33 +193,18 @@ export const soundForPeer = (
   return { key: sound.key, kind: sound.kind, told: sound.content };
 };
 
-/** Everything a message would say, so two that say the same are one. */
-const wireKey = (
-  playing: IRemoteNowPlaying | undefined,
-  sound: ISongSoundToSend | undefined,
-): string =>
-  playing
-    ? JSON.stringify([
-        sound?.key,
-        sound?.kind,
-        playing.title,
-        playing.subtitle,
-        playing.artist,
-        playing.library?.album,
-        playing.library?.albumArtist,
-        playing.library !== undefined,
-        playing.isPlaying,
-        playing.durationMs,
-        Math.floor(playing.positionMs / 1000),
-        playing.canNext,
-        playing.canPrevious,
-        playing.canStep,
-        playing.canStop,
-      ])
-    : '';
+/** What each of this machine's players was last seen doing. */
+export type TSeenPlayers = Map<TPlaybackOwner, boolean>;
 
 const useRemoteNowPlayingBroadcast = (
   peerIds: readonly string[],
+  /**
+   * Kept by the caller, which hears from main what played before this page
+   * did: a page loaded again, as one let go while the window was put away
+   * is, had seen nothing, and told the others that somebody had just pressed
+   * play on a song playing all along. They stopped their own music for it.
+   */
+  seenRef: { readonly current: TSeenPlayers },
 ): ((command: TRemoteTransportCommand) => void) => {
   const sources = useTransportSources();
   const playingOwner = usePlaybackOwner();
@@ -232,7 +218,7 @@ const useRemoteNowPlayingBroadcast = (
   const sound = useSongSoundToSend(
     peerIds.length > 0 ? source?.identity : undefined,
   );
-  const key = wireKey(playing, sound);
+  const key = nowPlayingWireKey(playing, sound);
   const playingRef = useRef(playing);
   playingRef.current = playing;
   const soundRef = useRef(sound);
@@ -248,7 +234,6 @@ const useRemoteNowPlayingBroadcast = (
    * to "was that one already playing?" has to have been recorded while
    * something else held the bar.
    */
-  const seenRef = useRef(new Map<TPlaybackOwner, boolean>());
   const startedRef = useRef(false);
   startedRef.current = startedHere(seenRef.current, source);
 

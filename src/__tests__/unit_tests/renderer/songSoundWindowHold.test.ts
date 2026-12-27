@@ -27,7 +27,7 @@ import {
   parseSongSoundParts,
   SONG_SOUND_CONSIDERED_CHANNEL,
 } from '../../../common/songSoundWindow';
-import { followSongSound } from '../../../renderer/audio/songSoundWindowHold';
+import followSongSound from '../../../renderer/audio/songSoundWindowHold';
 import {
   announceWindowHolds,
   resetWindowHolds,

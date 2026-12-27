@@ -58,6 +58,7 @@ const registerSystemMediaIpc = ({
   // else's, kept here beside the watcher so it holds while the window's page
   // is let go (`systemMediaRule.ts`). The switch is the window's to say.
   const rule = createExternalPlayerRule(pauseOtherSystemPlayers);
+  let isSinglePlayer = false;
   onWindowMessage(SINGLE_PLAYER_CHANNEL, (event, raw: unknown) => {
     const window = getMainWindow();
     const isOn = parseSinglePlayer(raw);
@@ -67,6 +68,7 @@ const registerSystemMediaIpc = ({
       !window.isDestroyed() &&
       event.sender === window.webContents
     ) {
+      isSinglePlayer = isOn;
       rule.setSinglePlayer(isOn);
     }
   });
@@ -190,6 +192,11 @@ const registerSystemMediaIpc = ({
   // playing, and a PowerShell left running after the app closed is a process
   // somebody finds in Task Manager with this app's name on it.
   app.on('will-quit', stopWatchingSystemMedia);
+
+  return {
+    /** "One player at a time", as the window last said it. */
+    isSinglePlayer: () => isSinglePlayer,
+  };
 };
 
 export default registerSystemMediaIpc;

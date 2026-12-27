@@ -25,7 +25,9 @@ import {
 } from 'renderer/audio/transportSource';
 import type { ITransportSource } from 'renderer/audio/transportSource';
 import type { IRemoteAudioComputer } from 'renderer/remoteAudio/remoteAudioState';
-import useRemoteNowPlayingBroadcast from 'renderer/remoteAudio/useRemoteNowPlayingBroadcast';
+import useRemoteNowPlayingBroadcast, {
+  type TSeenPlayers,
+} from 'renderer/remoteAudio/useRemoteNowPlayingBroadcast';
 import useRemoteNowPlayingSource from 'renderer/remoteAudio/useRemoteNowPlayingSource';
 import usePublishedTransport from 'renderer/library/player/usePublishedTransport';
 import type { ILibraryTrack } from 'common/library/types';
@@ -65,6 +67,12 @@ const sent = (): IRemoteNowPlaying[] =>
     // The empty bar the sender describes as it mounts.
     .filter((playing) => playing !== undefined);
 
+/** What the page has seen its players do: a new page has seen nothing. */
+let seenPlayers: { current: TSeenPlayers };
+beforeEach(() => {
+  seenPlayers = { current: new Map() };
+});
+
 describe('the sending computer', () => {
   it('sends what its Library player publishes: the album tags, never the file', () => {
     const track: ILibraryTrack = {
@@ -97,7 +105,7 @@ describe('the sending computer', () => {
     };
     renderHook(() => {
       usePublishedTransport(player);
-      useRemoteNowPlayingBroadcast(['listener']);
+      useRemoteNowPlayingBroadcast(['listener'], seenPlayers);
     });
     act(() => claimPlayback('library'));
     expect(sent()[sent().length - 1]).toMatchObject({
@@ -134,7 +142,7 @@ describe('the sending computer', () => {
   const renderSender = (peers: readonly string[] = ['listener']) =>
     renderHook(
       ({ ids }: { ids: readonly string[] }) =>
-        useRemoteNowPlayingBroadcast(ids),
+        useRemoteNowPlayingBroadcast(ids, seenPlayers),
       { initialProps: { ids: peers } },
     );
   /** Played the way the Library plays: it claims playback as it starts. */

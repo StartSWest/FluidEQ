@@ -68,6 +68,8 @@ beforeEach(() => {
 
 it('builds no LAN link while nothing has asked for one, not even to quit', () => {
   const stopAll = registerRemoteAudioIpc({
+    isSinglePlayer: () => false,
+    pausePlayersHere: async () => undefined,
     getMainWindow: () => null,
     userDataDir: 'C:\\FluidEQ-test',
   });
@@ -82,6 +84,8 @@ it('builds no LAN link while nothing has asked for one, not even to quit', () =>
 
 it('builds it once, for the first thing that needs it, and keeps it', async () => {
   const stopAll = registerRemoteAudioIpc({
+    isSinglePlayer: () => false,
+    pausePlayersHere: async () => undefined,
     getMainWindow: () => null,
     userDataDir: 'C:\\FluidEQ-test',
   });

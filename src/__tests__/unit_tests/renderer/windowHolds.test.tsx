@@ -117,6 +117,17 @@ describe('the register', () => {
     expect(told()).toEqual([[], ['library']]);
   });
 
+  it('owes one word for one asking: what changes nothing afterwards says nothing', async () => {
+    announceWindowHolds();
+    await settle();
+    sayWindowHoldsAgain();
+    await settle();
+    // Held and let go in one turn: the same holds as were last said.
+    holdWindow('maker')();
+    await settle();
+    expect(told()).toEqual([[], []]);
+  });
+
   it('counts: two of a kind hold until both have ended', async () => {
     announceWindowHolds();
     const split = holdWindow('maker');

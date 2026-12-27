@@ -318,7 +318,7 @@ export const useSystemMediaSource = (): void => {
  * player published one and it has arrived, which is what the bar's thumbnail
  * and the picture behind an expanded graph both draw.
  */
-const sessionSource = (
+export const sessionSource = (
   snapshot: ISystemMediaSnapshot,
   coverUrl: string | undefined,
 ): ITransportSource => ({

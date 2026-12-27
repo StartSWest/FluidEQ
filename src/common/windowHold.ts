@@ -35,7 +35,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * - `songs`: a song's or an album's own sound on, going on or being given
  *   back. Waiting for a song that has one is main's
  *   (`main/ipc/songSoundWake.ts`).
- * - `share-audio`: a link to another computer, sending or heard here.
+ * - `share-audio`: a linked computer's song heard here, or the links being
+ *   made. A link that is only there is main's (`main/remoteAudioStandIn.ts`).
  * - `chat`: a chat of the Studio or of Tune with AI answering, or waiting on
  *   its member.
  * - `busy`: put away in the middle of something of the listener's that only
