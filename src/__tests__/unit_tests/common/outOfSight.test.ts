@@ -39,6 +39,9 @@ describe('the choices, as they are kept', () => {
   it('asks, until something else was chosen', () => {
     expect(OUT_OF_SIGHT_DEFAULT).toEqual({ video: 'ask', karaoke: 'ask' });
     expect(parseOutOfSight(undefined)).toEqual(OUT_OF_SIGHT_DEFAULT);
+    // What a store that kept the word `null` hands back: an object to
+    // JavaScript, with nothing in it to read.
+    expect(parseOutOfSight(null)).toEqual(OUT_OF_SIGHT_DEFAULT);
     expect(parseOutOfSight('free')).toEqual(OUT_OF_SIGHT_DEFAULT);
     expect(parseOutOfSight(['free', 'free'])).toEqual(OUT_OF_SIGHT_DEFAULT);
   });
@@ -84,6 +87,7 @@ describe('the question, as a window sends it', () => {
   it('is nothing for a player that is not one of the two, or for no card at all', () => {
     expect(parseOutOfSightCard({ ...CARD, player: 'library' })).toBeUndefined();
     expect(parseOutOfSightCard(undefined)).toBeUndefined();
+    expect(parseOutOfSightCard(null)).toBeUndefined();
     expect(parseOutOfSightCard([CARD])).toBeUndefined();
   });
 });

@@ -25,6 +25,14 @@ describe('one of the machine’s own programs at a time', () => {
     expect(
       startedOverOthers(playing('Spotify.exe'), ['Spotify.exe', 'Chrome']),
     ).toBe('Chrome');
+    // Two found started in one reading: one keeps the sound, the last.
+    expect(
+      startedOverOthers(playing('Spotify.exe'), [
+        'Spotify.exe',
+        'Chrome',
+        'vlc',
+      ]),
+    ).toBe('vlc');
   });
 
   it('is nobody while the same programs keep playing', () => {

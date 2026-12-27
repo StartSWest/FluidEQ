@@ -37,14 +37,17 @@ jest.mock('renderer/shell/windowAway', () => ({
 }));
 jest.mock('renderer/utils/I18nContext', () => ({
   useTranslation: () => ({
-    // The key and what it was given, so a sentence's own figure shows.
+    // The key and what it was given, so a sentence's own figure shows; and
+    // "said" around a key with nothing given, so words put through the
+    // translator are told from a key handed on as it is.
     t: (key: string, values?: Record<string, string>) =>
-      values ? `${key} ${JSON.stringify(values)}` : key,
+      values ? `${key} ${JSON.stringify(values)}` : `said(${key})`,
   }),
 }));
 
 const sent: [channel: string, args: unknown[]][] = [];
 let fromMain: ((...args: unknown[]) => void) | undefined;
+const stopListening = jest.fn();
 
 const asked = () =>
   sent
@@ -72,6 +75,7 @@ beforeEach(() => {
   mockStop.mockClear();
   sent.length = 0;
   fromMain = undefined;
+  stopListening.mockClear();
   act(() => {
     setOutOfSight('video', 'ask');
     setOutOfSight('karaoke', 'ask');
@@ -85,7 +89,7 @@ beforeEach(() => {
           if (channel === OUT_OF_SIGHT_ANSWER_CHANNEL) {
             fromMain = listener;
           }
-          return () => undefined;
+          return stopListening;
         },
       },
     },
@@ -109,8 +113,9 @@ it('asks on the desktop when the window is put away with a video playing, and st
   });
   expect(asked()).toHaveLength(1);
   expect(asked()[0].player).toBe('video');
-  // Its own tab's name, and the place main puts the figure in.
-  expect(asked()[0].what).toContain('"name":"tabs.media"');
+  // Its own tab's name, in the listener's words and not the key of them,
+  // and the place main puts the figure in.
+  expect(asked()[0].what).toContain('"name":"said(tabs.media)"');
   expect(asked()[0].detail).toContain('outOfSight.card.video.detail');
   expect(asked()[0].free).toContain('"mb":"{mb}"');
   expect(mockStop).not.toHaveBeenCalled();
@@ -123,7 +128,7 @@ it('asks about a Karaoke song in its own words', () => {
     mockIsAway = true;
   });
   expect(asked()[0].player).toBe('karaoke');
-  expect(asked()[0].title).toBe('outOfSight.card.karaoke.title');
+  expect(asked()[0].title).toBe('said(outOfSight.card.karaoke.title)');
 });
 
 it('asks nothing about what is not the window’s own to stop', () => {
@@ -235,6 +240,13 @@ it('takes the question back when it stops being one, and asks again the next tim
   });
   expect(takenBack()).toBe(2);
   expect(mockStop).not.toHaveBeenCalled();
+});
+
+it('stops listening for the answer when it goes', () => {
+  const { unmount } = rule();
+  expect(stopListening).not.toHaveBeenCalled();
+  unmount();
+  expect(stopListening).toHaveBeenCalledTimes(1);
 });
 
 it('takes no answer that is not one', () => {

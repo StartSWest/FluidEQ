@@ -58,10 +58,25 @@ const setUp = () => {
   mockMessages.clear();
   mockAsk.mockClear();
   mockClose.mockClear();
-  const page = { send: jest.fn(), isDestroyed: () => false };
+  // As Electron has them: a page or a window that is destroyed says so,
+  // and throws at whoever uses it all the same.
+  const gone = { page: false, window: false };
+  const page = {
+    send: jest.fn(() => {
+      if (gone.page) {
+        throw new Error('Object has been destroyed');
+      }
+    }),
+    isDestroyed: () => gone.page,
+  };
   let window: BrowserWindow | null = {
-    webContents: page,
-    isDestroyed: () => false,
+    get webContents() {
+      if (gone.window) {
+        throw new Error('Object has been destroyed');
+      }
+      return page;
+    },
+    isDestroyed: () => gone.window,
   } as unknown as BrowserWindow;
   const megabytesOf = jest.fn((_page: WebContents) => 640);
   registerOutOfSightIpc({
@@ -74,6 +89,9 @@ const setUp = () => {
     megabytesOf,
     closeWindow: () => {
       window = null;
+    },
+    destroy: (what: 'page' | 'window') => {
+      gone[what] = true;
     },
     ask: (sender: unknown, said: unknown) =>
       mockMessages.get(OUT_OF_SIGHT_ASK_CHANNEL)?.({ sender }, [said]),
@@ -119,4 +137,23 @@ it('gives the answer to the app’s window, and to nobody once it is gone', () =
   closeWindow();
   mockAnswer('video', 'keep');
   expect(page.send).toHaveBeenCalledTimes(1);
+});
+
+it('does not fall over a page or a window that Electron has destroyed', () => {
+  // The page gone under a window that is still there: the answer comes
+  // from the card, which outlives it.
+  const first = setUp();
+  first.destroy('page');
+  expect(() => mockAnswer('video', 'keep')).not.toThrow();
+  expect(first.page.send).not.toHaveBeenCalled();
+
+  // The window destroyed and not yet forgotten.
+  const second = setUp();
+  second.destroy('window');
+  expect(() => mockAnswer('video', 'keep')).not.toThrow();
+  expect(() => second.ask(second.page, CARD)).not.toThrow();
+  expect(() => second.takeBack(second.page)).not.toThrow();
+  expect(second.page.send).not.toHaveBeenCalled();
+  expect(mockAsk).not.toHaveBeenCalled();
+  expect(mockClose).not.toHaveBeenCalled();
 });

@@ -28,6 +28,8 @@ interface IFakeCard {
   destroyed: boolean;
 }
 const mockCards: IFakeCard[] = [];
+/** Each place the card asked the system which screen it is on. */
+const mockPlacesAsked: unknown[] = [];
 
 jest.mock('electron', () => {
   class FakeWindow {
@@ -77,7 +79,10 @@ jest.mock('electron', () => {
   return {
     BrowserWindow: FakeWindow,
     screen: {
-      getDisplayMatching: () => display,
+      getDisplayMatching: (place: unknown) => {
+        mockPlacesAsked.push(place);
+        return display;
+      },
       getPrimaryDisplay: () => display,
     },
     session: {
@@ -125,6 +130,7 @@ const last = () => mockCards[mockCards.length - 1];
 
 beforeEach(() => {
   mockCards.length = 0;
+  mockPlacesAsked.length = 0;
 });
 
 describe('the figure the card names', () => {
@@ -218,6 +224,52 @@ describe('the question on the desktop', () => {
     expect(last().setBounds).toHaveBeenCalledWith(
       expect.objectContaining({ height: 220 }),
     );
+    // Nor one of nothing, or less: a card that tall is no card on the desktop.
+    [0, -40].forEach((height) => {
+      last().setBounds.mockClear();
+      last().heard.get(OUT_OF_SIGHT_CARD_DRAWN_CHANNEL)?.({}, { height });
+      expect(last().setBounds).toHaveBeenCalledWith(
+        expect.objectContaining({ height: 220 }),
+      );
+    });
+  });
+
+  it('keeps its page apart: sandboxed, with no Node, and its bridge its own', () => {
+    const { card } = asking();
+    card.ask({ card: CARD, megabytes: 420 });
+    // The words in it come from the window, and one day from a translation
+    // somebody else wrote: nothing it shows may reach the computer.
+    expect(last().options.webPreferences).toMatchObject({
+      sandbox: true,
+      contextIsolation: true,
+      nodeIntegration: false,
+    });
+  });
+
+  it('is put on the screen FluidEQ’s window is on, by where it stands when it is not minimised', () => {
+    const { card } = asking();
+    card.ask({ card: CARD, megabytes: 420 });
+    last().heard.get(OUT_OF_SIGHT_CARD_DRAWN_CHANNEL)?.({}, { height: 186 });
+    // Minimised, its own bounds are Windows' parking place, off every screen.
+    expect(mockPlacesAsked).toEqual([{ x: 0, y: 0, width: 1280, height: 900 }]);
+
+    // Control: in the tray it is not minimised, and its bounds are its place.
+    mockPlacesAsked.length = 0;
+    const hidden = {
+      isDestroyed: () => false,
+      isMinimized: () => false,
+      getNormalBounds: () => ({ x: 9, y: 9, width: 9, height: 9 }),
+      getBounds: () => ({ x: 2000, y: 100, width: 1280, height: 900 }),
+    } as unknown as BrowserWindow;
+    const other = createAwayCard({
+      appWindow: () => hidden,
+      onAnswer: jest.fn(),
+    });
+    other.ask({ card: CARD, megabytes: 420 });
+    last().heard.get(OUT_OF_SIGHT_CARD_DRAWN_CHANNEL)?.({}, { height: 186 });
+    expect(mockPlacesAsked).toEqual([
+      { x: 2000, y: 100, width: 1280, height: 900 },
+    ]);
   });
 
   it('closes on its answer and says which player it was about', () => {
@@ -270,5 +322,21 @@ describe('the question on the desktop', () => {
     expect(mockCards).toHaveLength(2);
     expect(mockCards[0].close).toHaveBeenCalledTimes(1);
     expect(mockCards[1].close).not.toHaveBeenCalled();
+  });
+
+  it('lays out and shows only the card that is the open one', () => {
+    const { card } = asking();
+    card.ask({ card: CARD, megabytes: 420 });
+    card.ask({ card: { ...CARD, player: 'video' }, megabytes: 640 });
+    const [older, newer] = mockCards;
+    // Told to close and not gone yet, as a real window is for a moment: its
+    // page says it is drawn only now.
+    older.destroyed = false;
+    older.heard.get(OUT_OF_SIGHT_CARD_DRAWN_CHANNEL)?.({}, { height: 186 });
+    expect(older.setBounds).not.toHaveBeenCalled();
+    expect(older.showInactive).not.toHaveBeenCalled();
+    // Control: the open one is.
+    newer.heard.get(OUT_OF_SIGHT_CARD_DRAWN_CHANNEL)?.({}, { height: 186 });
+    expect(newer.showInactive).toHaveBeenCalledTimes(1);
   });
 });
