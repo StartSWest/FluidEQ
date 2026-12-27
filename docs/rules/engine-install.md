@@ -36,13 +36,17 @@ Part of the project rules (`CLAUDE.md`, at the root). Read it before touching th
   state back — the health check's flush does the EQ, and `App.tsx` republishes
   the rack, which the DSP page alone would only send once it was opened. The
   uninstaller does the same to both engines' roots (`NeutraliseEngineConfigs`).
-  End task, a crash or a power cut run none of that, so the FluidEQ Engine
-  also refuses to apply anything unless FluidEQ is alive: the app serves
-  `\\.\pipe\FluidEQ-Engine-Owner` from startup (`engineOwnerPipe.ts`, awaited
-  before the window exists) and the DLL holds one connection to it per
-  process (`owner_link.h`); the pipe breaking is the signal, no heartbeat.
-  The engine only looks for the pipe again when its config folder changes,
-  which is why the app writes `fluideq-owner.txt` there once it is serving.
+  End task and a crash run none of main's code, so the sound core does the
+  same reset when it hears main end (`sound-core.md`). A power cut runs
+  nothing at all, so the FluidEQ Engine also refuses to apply anything
+  unless FluidEQ is alive: the sound core serves
+  `\\.\pipe\FluidEQ-Engine-Owner` from startup (`soundCore/engineLine.ts`,
+  awaited before the window exists; main serves it itself only where the
+  core cannot run, `engineOwnerPipe.ts`) and the DLL holds one connection to
+  it per process (`owner_link.h`); the pipe breaking is the signal, no
+  heartbeat. The engine only looks for the pipe again when its config folder
+  changes, which is why the app writes `fluideq-owner.txt` there once the
+  line is held.
   Every DLL test serves that pipe (`OwnerPipe` in `dll_test_support.h`) — a
   new one that expects processing without it will only ever see pass-through.
 

@@ -33,6 +33,31 @@ if(MSVC)
   add_link_options(/Brepro)
 endif()
 
+# Every program here carries Microsoft's C++ runtime inside it.
+#
+# The engine is a DLL inside somebody else's process, and Windows gives a DLL
+# that asks for `msvcp140.dll` whichever copy is already loaded there, by name,
+# wherever it came from: the newer one shipped beside the engine was not even
+# looked at. Another program's effect often brings an old one from System32,
+# and with 14.25, 14.29 and 14.30 this engine faulted at its first mutex
+# (0xC0000005 inside that file), before the first line of its log: a silent
+# engine, on every output, with nothing to say why (issue 113). Microsoft asks
+# that the runtime be at least as new as the compiler, which nobody can
+# promise in a process that is not theirs.
+#
+# The C library underneath (`ucrt`) stays Windows' own, which every Windows
+# this runs on has: linked in, its `sin` and `pow` would be other code, and
+# the DSP other numbers. FEQ_RUNTIME_WHOLE on a target takes that in too (the
+# setup helper, for its own reason). `build-native-dsp.ts` refuses a program
+# that asks for the runtime again.
+if(MSVC)
+  set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+  set(FEQ_WINDOWS_UCRT "$<NOT:$<BOOL:$<TARGET_PROPERTY:FEQ_RUNTIME_WHOLE>>>")
+  add_link_options(
+    "$<${FEQ_WINDOWS_UCRT}:/NODEFAULTLIB:libucrt$<$<CONFIG:Debug>:d>.lib>"
+    "$<${FEQ_WINDOWS_UCRT}:/DEFAULTLIB:ucrt$<$<CONFIG:Debug>:d>.lib>")
+endif()
+
 # Stamped into the handshake so a support report can name the host that ran.
 # Once the host can be rebuilt independently of the app, the app's own version
 # stops being an answer to "which engine was this".
@@ -872,6 +897,15 @@ if(WIN32)
     RUNTIME_OUTPUT_DIRECTORY_DEBUG "${CMAKE_BINARY_DIR}/bin"
     RUNTIME_OUTPUT_DIRECTORY_RELEASE "${CMAKE_BINARY_DIR}/bin"
   )
+endif()
+
+# The core (`core`, FluidEQ-Core): what FluidEQ's sound depends on from the
+# moment FluidEQ starts to the moment it ends, in a program of its own, so
+# none of it lives in a window or changes hands when one is put away; and
+# the event loop it runs on (`io`). Each folder says its own targets.
+if(WIN32)
+  add_subdirectory(io)
+  add_subdirectory(core)
 endif()
 
 # The outputs: when an output is plugged in, pulled out, made the default or

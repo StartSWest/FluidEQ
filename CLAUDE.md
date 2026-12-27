@@ -265,6 +265,7 @@ Read the area's rules first, each earned the expensive way:
 | anything on screen | `ui-work.md`; fonts and text sizes: `typography.md` |
 | `native/`, the engine's formats | `engine-native.md` |
 | engine setup, its helper, permissions, updates, quitting | `engine-install.md`, `engine-slot-ladder.md` |
+| what must go on with no window, the sound core | `sound-core.md` |
 | Equalizer APO, a device's own effects | `engine-effects-and-apo.md` |
 | `src/common/dsp`, presets, the rack | `dsp-wire-and-placement.md`, `dsp-stages.md`, `dsp-game-filter.md` |
 | anything that sets a level, or switches while playing | `dsp-leveling.md`, `dsp-fades.md` |

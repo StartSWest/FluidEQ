@@ -182,3 +182,28 @@ placement or taste. Therefore:
   which is what a menu opened from the menu bar needs (`trayMenu.ts`): an
   ordinary window shown and focused changes Space to wherever the app's
   window is.
+
+## What nobody sees
+
+- **What only stops goes by `document.hidden`; what is LET GO goes by "put
+  away".** Chromium calls a window hidden as soon as another one covers it,
+  and its listener is back at it with a click many times an hour. A loop
+  stopped then costs nothing to take up again; a thread ended or a picture
+  closed is work to make anew, on every return. Minimised or in the tray is
+  main's to say (`main/windowAway.ts`, `renderer/shell/windowAway.ts`), and
+  never the page's to guess: a window that starts in the tray calls itself
+  visible until it has been shown once. The page is also never away while it
+  is seen, whatever main last said, or a "back" that went missing would leave
+  the window standing still in front of its listener.
+- **A canvas is never let go while its page is out of sight.** The frame
+  Windows shows as a window comes back is the last one the page painted,
+  before a line of the page has run. A canvas whose thread had ended is a
+  white hole in that frame: the scenes on every restore (2026-11-17, "the
+  white bg that shows in the graph's canvas when I restore the app"). So a
+  scene keeps its thread and its context through a hide, and a theme's device
+  at rest keeps its player and ends only its design
+  (`device/deviceClient.ts`). Let go of what a drawing is made WITH; the next
+  drawing then takes the old one's place whole, in one paint.
+- **Emptied, not forgotten.** A canvas or a picture dropped in a thread that
+  has nothing to draw is held until that thread next clears up, and it does
+  not. Close the picture, set the canvas to no size.

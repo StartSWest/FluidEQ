@@ -313,6 +313,7 @@
           "FluidEQ-Meter.exe",
           "FluidEQ-Games.exe",
           "FluidEQ-Volume.exe",
+          "FluidEQ-Core.exe",
           "FluidEQ-Outputs.exe",
           "FluidEQ-Media.exe",
           "msvcp140.dll",
@@ -321,6 +322,17 @@
           "vcruntime140.dll",
           "vcruntime140_1.dll",
           "onnxruntime.dll"
+        ]
+      },
+      {
+        "from": "native/.build/bin",
+        "to": "app.asar.unpacked/node_modules/onnxruntime-node/bin/napi-v6/win32/x64",
+        "filter": [
+          "msvcp140.dll",
+          "msvcp140_1.dll",
+          "msvcp140_atomic_wait.dll",
+          "vcruntime140.dll",
+          "vcruntime140_1.dll"
         ]
       },
       {
