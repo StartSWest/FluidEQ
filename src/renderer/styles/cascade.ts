@@ -141,6 +141,7 @@ import './Lighting.scss';
 import './StudioCode.scss';
 import './LiveFigure.scss';
 import './ThemeWindowsFigure.scss';
+import './AwayFigure.scss';
 import './StudioMeters.scss';
 import './StudioDialogs.scss';
 import './StudioStage.scss';

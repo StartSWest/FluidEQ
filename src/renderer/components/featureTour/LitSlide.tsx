@@ -46,7 +46,8 @@ export type TLitPrefix =
   | 'tour.v31.themes'
   | 'tour.v31.dialogue'
   | 'tour.v31.rooms'
-  | 'tour.v31.show';
+  | 'tour.v31.show'
+  | 'tour.v32.away';
 
 const POINTS = [1, 2, 3] as const;
 

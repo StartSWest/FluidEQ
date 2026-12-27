@@ -52,6 +52,7 @@ import EngineKeyDialog from './EngineKeyDialog';
 import StartupPicker from './StartupPicker';
 import OutOfSightDialog from './OutOfSightDialog';
 import OutOfSightRow from './OutOfSightRow';
+import { onOutOfSightRequest } from './outOfSightRequests';
 import '../styles/ActionsMenu.scss';
 
 /**
@@ -186,6 +187,7 @@ const ActionsMenu = ({
   // row is pressed.
   const [isResetting, setResetting] = useState(false);
   const [isChoosingAway, setChoosingAway] = useState(false);
+  useEffect(() => onOutOfSightRequest(() => setChoosingAway(true)), []);
   const [isPickingKey, setPickingKey] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);

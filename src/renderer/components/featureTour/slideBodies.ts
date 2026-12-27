@@ -115,6 +115,7 @@ import {
   ThemeShowSlide,
   WholeWindowSlide,
 } from './release31';
+import { AwaySlide, MoreSlide32 } from './release32';
 import GetPlusSlide from './GetPlusSlide';
 import { GET_PLUS_SLIDE, PLUS_TAB_SLIDE } from './getPlusOffer';
 import type { ISlideActions } from './slides';
@@ -208,6 +209,8 @@ const SLIDE_BODIES: Readonly<
   'theme-show-31': ThemeShowSlide,
   'more-31': MoreSoundSlide31,
   'more-scenes-31': MoreScenesSlide31,
+  'away-32': AwaySlide,
+  'more-32': MoreSlide32,
   library: LibrarySlide,
   dsp: DspSlide,
   'custom-looks': CustomLooksSlide,

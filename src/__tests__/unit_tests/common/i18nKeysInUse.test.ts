@@ -131,6 +131,8 @@ const BUILDERS: Record<string, readonly TBuilt[]> = {
       'tour.v26.{autoEq,mic,eq,dynamics,library,karaoke,plus,looks,colours,publish}.{kicker,title,lead,open,point1,point2,point3}',
       '*.*',
     ],
+    // 3.2's, the window put away.
+    ['tour.v32.away.{kicker,title,lead,open,point1,point2,point3}', '*.*'],
   ],
   // 2.7's, which walk their features.
   'src/renderer/components/featureTour/walk/WalkSlide.tsx': [

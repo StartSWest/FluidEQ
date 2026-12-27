@@ -17,6 +17,7 @@ import {
 import type { TTourPart } from 'common/featureTour';
 import { getSupportMethods, SUPPORT_CONFIG } from 'common/support';
 import { requestHelpGuide } from '../../help/helpGuideRequests';
+import { requestOutOfSight } from '../outOfSightRequests';
 import { setWindowMode } from '../../player/windowModeStore';
 import holdFocusReturn from '../../utils/focusReturn';
 import { useTranslation } from '../../utils/I18nContext';
@@ -184,6 +185,10 @@ export default function FeatureTour({
       openGuide: () => {
         onClose(false);
         requestHelpGuide();
+      },
+      openOutOfSight: () => {
+        onClose(false);
+        requestOutOfSight();
       },
       showSlide: (id: string) => {
         const at = slides.findIndex((entry) => entry.id === id);

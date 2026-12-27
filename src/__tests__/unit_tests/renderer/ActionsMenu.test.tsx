@@ -8,6 +8,7 @@
 
 import '@testing-library/jest-dom';
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -21,6 +22,7 @@ import ActionsMenu, {
   type TEngineState,
 } from 'renderer/components/ActionsMenu';
 import type { IHelpHandlers } from 'renderer/help/helpMenuActions';
+import { requestOutOfSight } from 'renderer/components/outOfSightRequests';
 import { setWindowMode } from 'renderer/player/windowModeStore';
 import { getThemeShade, setTheme } from 'renderer/utils/theme';
 import { OCEAN_SHADE, THEME_SHADE_MAX } from 'renderer/utils/themeShade';
@@ -654,5 +656,17 @@ describe('opening and closing the actions menu', () => {
     expect(
       screen.queryByRole('menu', { name: 'FluidEQ actions' }),
     ).not.toBeInTheDocument();
+  });
+});
+
+describe('Out of sight', () => {
+  // The menu holds the panel, and What's New sends its reader to it with the
+  // menu closed.
+  it('opens when it is asked for from elsewhere in the window', () => {
+    show('ready');
+    const panel = { name: /When FluidEQ is out of sight/ };
+    expect(screen.queryByRole('dialog', panel)).not.toBeInTheDocument();
+    act(() => requestOutOfSight());
+    expect(screen.getByRole('dialog', panel)).toBeInTheDocument();
   });
 });

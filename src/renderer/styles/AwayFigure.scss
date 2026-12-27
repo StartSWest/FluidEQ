@@ -1,0 +1,293 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'color' as *;
+@use 'constant' as *;
+@use 'motion' as *;
+@use 'theme' as *;
+
+// FluidEQ out of sight, in one picture (`help/live/awayFigure.tsx`): the
+// desktop it leaves behind, with its music still going on the taskbar and the
+// question a video asks, and the panel where the answer is kept.
+.away-figure {
+  display: grid;
+  align-items: stretch;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+}
+
+// A desktop is not one of the window's cards: a ground of its own, lit from
+// one corner, so that what stands on it reads as standing outside the app.
+.away-figure__desktop {
+  display: grid;
+  position: relative;
+  overflow: hidden;
+  min-height: 330px;
+  border: 1px solid color-mix(in srgb, $edge-tint 14%, transparent);
+  border-radius: $radius-m;
+  background:
+    radial-gradient(
+      120% 130% at 12% 0%,
+      color-mix(in oklab, $secondary-default 26%, $surface-base),
+      transparent 62%
+    ),
+    color-mix(in oklab, $surface-base 90%, $edge-tint);
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+
+// The window as it is put away, over and over: it goes down into its button on
+// the taskbar and takes its weight with it. Outlines, not a picture of it: the
+// thing shown is that it leaves.
+.away-figure__window {
+  position: absolute;
+  top: 18px;
+  left: 20px;
+  width: 56%;
+  animation: away-figure-window 5200ms cubic-bezier(0.5, 0, 0.2, 1) infinite;
+  transform-origin: 86% 172%;
+
+  rect {
+    fill: color-mix(in srgb, $surface-panel 78%, transparent);
+    stroke: color-mix(in srgb, $edge-tint 30%, transparent);
+  }
+
+  path {
+    fill: none;
+    stroke: color-mix(in srgb, $edge-tint 26%, transparent);
+    stroke-linecap: round;
+  }
+
+  .away-figure__curve {
+    stroke: $secondary-light;
+    stroke-width: 2.4;
+  }
+
+  .away-figure__faders {
+    stroke-width: 3;
+  }
+}
+
+@keyframes away-figure-window {
+  0%,
+  34% {
+    opacity: 1;
+    transform: none;
+  }
+
+  52%,
+  88% {
+    opacity: 0;
+    transform: scale(0.06);
+  }
+
+  89% {
+    opacity: 0;
+    transform: none;
+  }
+
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.away-figure__taskbar {
+  position: relative;
+  display: flex;
+  height: 46px;
+  align-items: center;
+  justify-content: center;
+  border-top: 1px solid color-mix(in srgb, $edge-tint 12%, transparent);
+  background: color-mix(in srgb, $surface-base 72%, transparent);
+  gap: 10px;
+}
+
+.away-figure__app {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: color-mix(in srgb, $edge-tint 16%, transparent);
+}
+
+// Its button on the taskbar: minimised, and playing.
+.away-figure__task {
+  position: relative;
+  display: inline-flex;
+  height: 34px;
+  align-items: center;
+  padding: 0 12px;
+  border-radius: 7px;
+  background: color-mix(in srgb, $edge-tint 10%, transparent);
+  color: $text-primary;
+  font-size: $text-body;
+  font-weight: $weight-semibold;
+  gap: 9px;
+
+  &::after {
+    position: absolute;
+    right: 34%;
+    bottom: 2px;
+    left: 34%;
+    height: 3px;
+    border-radius: 2px;
+    background: $secondary-light;
+    content: '';
+  }
+}
+
+.away-figure__bars {
+  display: inline-flex;
+  height: 16px;
+  align-items: flex-end;
+  gap: 2px;
+
+  i {
+    width: 3px;
+    height: 100%;
+    border-radius: 1px;
+    animation: away-figure-bar 900ms ease-in-out infinite alternate;
+    background: $secondary-light;
+    transform: scaleY(0.35);
+    transform-origin: bottom;
+
+    @for $bar from 1 through 5 {
+      &:nth-child(#{$bar}) {
+        animation-delay: -#{$bar * 230}ms;
+        animation-duration: #{620 + $bar * 90}ms;
+      }
+    }
+  }
+}
+
+@keyframes away-figure-bar {
+  from {
+    transform: scaleY(0.2);
+  }
+
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .away-figure__window {
+    animation: none;
+    opacity: 0.55;
+  }
+
+  .away-figure__bars i {
+    animation: none;
+
+    &:nth-child(even) {
+      transform: scaleY(0.8);
+    }
+  }
+}
+
+// The question, as `assets/away-card.html` draws it on the real desktop.
+// It comes up over the desktop, and over the window as it leaves.
+.away-card {
+  position: relative;
+  display: grid;
+  width: min(400px, 100% - 32px);
+  align-self: end;
+  border: 1px solid color-mix(in srgb, $edge-tint 22%, transparent);
+  border-radius: 12px;
+  margin: 16px;
+  background: $surface-panel;
+  grid-template-columns: auto minmax(0, 1fr);
+  justify-self: end;
+}
+
+.away-card__close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: $text-muted;
+  stroke-linecap: round;
+  stroke-width: 1.6;
+}
+
+.away-card__badge {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  border: 1px solid color-mix(in srgb, $secondary-default 26%, transparent);
+  border-radius: 10px;
+  margin: 16px 0 0 16px;
+  background: color-mix(in srgb, $secondary-default 14%, transparent);
+  color: $secondary-light;
+  place-items: center;
+
+  svg {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+.away-card__words {
+  display: grid;
+  min-width: 0;
+  padding: 14px 18px 16px 14px;
+  gap: 6px;
+}
+
+.away-card__what {
+  padding-right: 18px;
+  color: $text-muted;
+  font-size: $text-small;
+  font-weight: $weight-semibold;
+}
+
+.away-card__title {
+  width: fit-content;
+  color: $text-primary;
+  font-size: $text-title;
+  font-weight: $weight-bold;
+  line-height: 1.25;
+}
+
+.away-card__detail {
+  color: $text-muted;
+  font-size: $text-body;
+  line-height: 1.45;
+}
+
+.away-card__keys {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 6px;
+  gap: 8px;
+}
+
+.away-figure__panel {
+  display: grid;
+  align-content: center;
+  padding: 14px 20px;
+  border: 1px solid color-mix(in srgb, $edge-tint 14%, transparent);
+  border-radius: $radius-m;
+  background: $surface-panel;
+  gap: 6px;
+
+  h4 {
+    display: flex;
+    align-items: center;
+    margin: 0;
+    color: $text-primary;
+    font-size: $text-title;
+    font-weight: $weight-bold;
+    gap: 10px;
+
+    svg {
+      width: 20px;
+      height: 20px;
+      color: $secondary-light;
+    }
+  }
+}

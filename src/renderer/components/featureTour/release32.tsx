@@ -1,0 +1,53 @@
+/* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
+
+import AwayDrawing from '../../help/live/awayFigure';
+import LitSlide from './LitSlide';
+import MoreSlide from './MoreSlide';
+import TourLiveFigure from './TourLiveFigure';
+import type { ISlideActions } from './slides';
+
+/**
+ * 3.2 in What's New: the window put away, by the question it asks on the
+ * desktop and the panel its answer is kept in, and the rest in a line each.
+ */
+export function AwaySlide({ actions }: { actions: ISlideActions }) {
+  return (
+    <LitSlide
+      prefix="tour.v32.away"
+      onOpen={actions.openOutOfSight}
+      figure={
+        <TourLiveFigure
+          Drawing={AwayDrawing}
+          width={960}
+          height={340}
+          marks={[
+            { target: '.out-of-sight__always', side: 'corner' },
+            { target: '.away-card', side: 'corner' },
+            {
+              target: '.out-of-sight__row:nth-child(2) .segmented',
+              side: 'right',
+            },
+          ]}
+        />
+      }
+    />
+  );
+}
+
+export function MoreSlide32() {
+  return (
+    <MoreSlide
+      kicker="tour.v32.also"
+      lines={[
+        ['power', 'tour.v32.also.engine'],
+        ['layout', 'tour.v32.also.whole'],
+        ['playlist', 'tour.v32.also.onePlayer'],
+        ['theme', 'tour.v32.also.dress'],
+        ['surround', 'tour.v32.also.outputs'],
+        ['eqBars', 'tour.v32.also.presets'],
+        ['away', 'tour.v32.also.disk'],
+        ['sparkle', 'tour.v32.also.plus'],
+      ]}
+    />
+  );
+}

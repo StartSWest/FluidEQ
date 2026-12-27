@@ -35,6 +35,8 @@ export interface ISlideActions {
   openPlayer: () => void;
   /** Close the tour and open the user guide. */
   openGuide: () => void;
+  /** Close the tour and open "Out of sight", from the main menu. */
+  openOutOfSight: () => void;
   /** Put another slide of the same What's New on stage, by its id. */
   showSlide: (id: string) => void;
 }
@@ -619,6 +621,26 @@ const RELEASE_31: TSlideEntry[] = [
   },
 ];
 
+/**
+ * 3.2: Plus opens the tour as it does in every release, then the window put
+ * away, which is what this one is about, and the rest in a line each.
+ */
+const RELEASE_32: TSlideEntry[] = [
+  ...RELEASE_31.filter(
+    ({ id }) => id === GET_PLUS_SLIDE || id === PLUS_TAB_SLIDE,
+  ),
+  {
+    id: 'away-32',
+    titleKey: 'tour.v32.away.name',
+    subtitleKey: 'tour.v32.away.subtitle',
+  },
+  {
+    id: 'more-32',
+    titleKey: 'tour.v27.more.name',
+    subtitleKey: 'tour.v32.more.subtitle',
+  },
+];
+
 const announced = (release: string, entries: TSlideEntry[]): ITourSlide[] =>
   entries.map((entry) => ({ ...entry, release }));
 
@@ -635,6 +657,28 @@ const announced = (release: string, entries: TSlideEntry[]): ITourSlide[] =>
  * from decides what is new to them, not the version they are going to.
  */
 const NEW_BY_RELEASE: Record<string, ITourSlide[]> = {
+  // 3.2 first, then 3.1 still new under its number for whoever skipped it,
+  // then everything before, no longer announced.
+  '3.2': [
+    ...announced('3.2', RELEASE_32),
+    ...announced(
+      '3.1',
+      RELEASE_31.filter((entry) => !RELEASE_32.includes(entry)),
+    ),
+    ...RELEASE_27.filter((entry) => !RELEASE_32.includes(entry)),
+    ...RELEASE_26,
+    SIGNED,
+    ...RELEASE_25,
+    SONG_LEVEL,
+    ...RELEASE_24,
+    ...RELEASE_23,
+    // The walkthrough film opens from 2.5's first page, so it is not shown twice.
+    ...RELEASE_22.filter((entry) => entry.id !== WALKTHROUGH_FILM),
+    ...RELEASE_21.filter((entry) => !RELEASE_23.includes(entry)),
+    ...RELEASE_20.filter(
+      (entry) => !RELEASE_21.includes(entry) && !RELEASE_23.includes(entry),
+    ),
+  ],
   // 3.1 first, then 3.0 still new under its number for whoever skipped it,
   // then everything before, no longer announced. Plus's pages are 3.1's own
   // here, so they are not shown twice.

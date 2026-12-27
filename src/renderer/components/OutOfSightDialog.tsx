@@ -7,34 +7,19 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import { useEffect, useEffectEvent, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { PRODUCT_NAME } from 'common/branding';
-import { OUT_OF_SIGHT_CHOICES, OUT_OF_SIGHT_PLAYERS } from 'common/outOfSight';
 import MenuIcon from '../icons/MenuIcon';
 import { useTranslation } from '../utils/I18nContext';
 import { setOutOfSight, useOutOfSight } from '../utils/outOfSight';
 import DialogFrame from './DialogFrame';
+import OutOfSightRows from './OutOfSightRows';
 import '../styles/OutOfSight.scss';
 
 /**
  * "Out of sight", from the main menu: what a video and a Karaoke song do when
  * the window is put away (`common/outOfSight.ts`). What was answered on the
- * desktop is marked here, and here is where it is changed.
- *
- * The first row cannot be switched, and is there to be read: the system's
- * sound and the Library are not part of the question, whatever is chosen
- * under them.
+ * desktop is marked here, and here is where it is changed
+ * (`OutOfSightRows.tsx`).
  */
-
-/** Each player by its tab's own name, and why it is asked about. */
-const PLAYER_WORDS = {
-  video: { name: 'tabs.media', why: 'outOfSight.video.why' },
-  karaoke: { name: 'tabs.karaoke', why: 'outOfSight.karaoke.why' },
-} as const;
-
-const CHOICE_WORDS = {
-  ask: 'outOfSight.ask',
-  keep: 'outOfSight.keep',
-  free: 'outOfSight.free',
-} as const;
 
 const OutOfSightDialog = ({ onClose }: { onClose: () => void }) => {
   const { t } = useTranslation();
@@ -76,52 +61,7 @@ const OutOfSightDialog = ({ onClose }: { onClose: () => void }) => {
         closeLabel={t('support.close')}
         closeRef={closeRef}
       >
-        <div className="out-of-sight__rows">
-          <div className="out-of-sight__row">
-            <div className="out-of-sight__what">
-              <b>{t('outOfSight.system.name')}</b>
-              <span>{t('outOfSight.system.why')}</span>
-            </div>
-            <span className="out-of-sight__always">
-              <svg viewBox="0 0 16 16" aria-hidden="true">
-                <path d="M3 8.5l3.2 3.2L13 4.8" />
-              </svg>
-              {t('outOfSight.always')}
-            </span>
-          </div>
-          {OUT_OF_SIGHT_PLAYERS.map((player) => {
-            const words = PLAYER_WORDS[player];
-            const nameId = `out-of-sight-${player}`;
-            return (
-              <div className="out-of-sight__row" key={player}>
-                <div className="out-of-sight__what">
-                  <b id={nameId}>{t(words.name)}</b>
-                  <span>{t(words.why)}</span>
-                </div>
-                <div
-                  className="segmented out-of-sight__choice"
-                  role="group"
-                  aria-labelledby={nameId}
-                >
-                  {OUT_OF_SIGHT_CHOICES.map((choice) => {
-                    const isChosen = choices[player] === choice;
-                    return (
-                      <button
-                        key={choice}
-                        type="button"
-                        className={`segmented__option${isChosen ? ' is-selected' : ''}`}
-                        aria-pressed={isChosen}
-                        onClick={() => setOutOfSight(player, choice)}
-                      >
-                        {t(CHOICE_WORDS[choice])}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            );
-          })}
-        </div>
+        <OutOfSightRows choices={choices} onChoose={setOutOfSight} />
       </DialogFrame>
     </div>,
     document.body,
