@@ -32,15 +32,19 @@ const counts = new Map<TWindowHold, number>();
 /** What main was last told; `undefined` until the page has said anything. */
 let told: string | undefined;
 let isBooked = false;
+/** A word is owed whatever the holds are (`sayWindowHoldsAgain`). */
+let isOwed = false;
 
 const held = (): TWindowHold[] =>
   WINDOW_HOLDS.filter((hold) => (counts.get(hold) ?? 0) > 0);
 
 const tell = (force: boolean) => {
   isBooked = false;
+  const isDue = force || isOwed;
+  isOwed = false;
   const now = held();
   const key = now.join(',');
-  if (!force && key === told) {
+  if (!isDue && key === told) {
     return;
   }
   told = key;
@@ -85,9 +89,27 @@ export const announceWindowHolds = (): void => {
   queueMicrotask(() => tell(true));
 };
 
+/**
+ * The holds said once more as they stand, changed or not: main, told the
+ * window is put away, waits for the page's word after that before it lets
+ * the page go (`main/windowUnload.ts`). Nothing from a page that has not
+ * said its first word yet: that one, when it comes, is the word waited for.
+ */
+export const sayWindowHoldsAgain = (): void => {
+  if (told === undefined) {
+    return;
+  }
+  isOwed = true;
+  if (!isBooked) {
+    isBooked = true;
+    queueMicrotask(() => tell(false));
+  }
+};
+
 /** Test seam: the register outlives a render. */
 export const resetWindowHolds = (): void => {
   counts.clear();
   told = undefined;
   isBooked = false;
+  isOwed = false;
 };

@@ -165,7 +165,8 @@ beforeEach(async () => {
   await pageSays([]);
   isAway = true;
   unload.putAway(true);
-  await turns();
+  // Told it is put away, the page says its holds again (`WindowHolds.tsx`).
+  await pageSays([]);
   send.mockClear();
 });
 

@@ -23,12 +23,45 @@ const controller = () => {
   return { unload, log, windowUnload: createWindowUnload({ unload, log }) };
 };
 
+/** The window put away, and the word the page says once it is told so. */
+const putAwayWith = (
+  windowUnload: ReturnType<typeof createWindowUnload>,
+  holds: Parameters<ReturnType<typeof createWindowUnload>['pageSaid']>[0] = [],
+) => {
+  windowUnload.putAway(true);
+  windowUnload.pageSaid(holds);
+};
+
 describe('letting the page of a window put away go', () => {
-  it('lets it go once put away with a page that holds nothing', () => {
+  it('lets it go on the word the page says after the window was put away', () => {
     const { unload, windowUnload } = controller();
     windowUnload.pageSaid([]);
-    expect(unload).not.toHaveBeenCalled();
     windowUnload.putAway(true);
+    // Not on what it said before the window went: that is a moment old.
+    expect(unload).not.toHaveBeenCalled();
+    windowUnload.pageSaid([]);
+    expect(unload).toHaveBeenCalledTimes(1);
+  });
+
+  it('acts on the word after, not the one before: a song started as the window went keeps its page', () => {
+    const { unload, windowUnload } = controller();
+    windowUnload.pageSaid([]);
+    windowUnload.putAway(true);
+    windowUnload.pageSaid(['library']);
+    expect(unload).not.toHaveBeenCalled();
+    // Control: the song over, the same page goes.
+    windowUnload.pageSaid([]);
+    expect(unload).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the page of a window put away in the middle of something of its listener’s', () => {
+    const { unload, windowUnload } = controller();
+    windowUnload.pageSaid([]);
+    putAwayWith(windowUnload, ['busy']);
+    expect(unload).not.toHaveBeenCalled();
+    // Control: the same window put away again with nothing left open.
+    windowUnload.putAway(false);
+    putAwayWith(windowUnload, []);
     expect(unload).toHaveBeenCalledTimes(1);
   });
 
@@ -43,7 +76,7 @@ describe('letting the page of a window put away go', () => {
   it('keeps it while the page holds it, and lets go when it stops', () => {
     const { unload, windowUnload } = controller();
     windowUnload.pageSaid(['player']);
-    windowUnload.putAway(true);
+    putAwayWith(windowUnload, ['player']);
     expect(unload).not.toHaveBeenCalled();
     windowUnload.pageSaid(['player', 'maker']);
     expect(unload).not.toHaveBeenCalled();
@@ -55,14 +88,24 @@ describe('letting the page of a window put away go', () => {
     const { unload, windowUnload } = controller();
     windowUnload.hold('sound-agent', true);
     windowUnload.hold('studio-agent', true);
-    windowUnload.pageSaid([]);
-    windowUnload.putAway(true);
+    putAwayWith(windowUnload, []);
     windowUnload.hold('sound-agent', false);
     expect(unload).not.toHaveBeenCalled();
     // Said again as it stands: still held.
     windowUnload.hold('studio-agent', true);
     expect(unload).not.toHaveBeenCalled();
     windowUnload.hold('studio-agent', false);
+    expect(unload).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not let go on main’s own holds ending before the page has spoken', () => {
+    const { unload, windowUnload } = controller();
+    windowUnload.pageSaid([]);
+    windowUnload.hold('tray', true);
+    windowUnload.putAway(true);
+    windowUnload.hold('tray', false);
+    expect(unload).not.toHaveBeenCalled();
+    windowUnload.pageSaid([]);
     expect(unload).toHaveBeenCalledTimes(1);
   });
 
@@ -73,7 +116,7 @@ describe('letting the page of a window put away go', () => {
     windowUnload.pageSaid([]);
     expect(unload).not.toHaveBeenCalled();
     // POSITIVE CONTROL: the same page, put away again.
-    windowUnload.putAway(true);
+    putAwayWith(windowUnload, []);
     expect(unload).toHaveBeenCalledTimes(1);
   });
 
@@ -93,8 +136,7 @@ describe('letting the page of a window put away go', () => {
 
   it('asks nothing more of a page that is gone', () => {
     const { unload, windowUnload } = controller();
-    windowUnload.pageSaid([]);
-    windowUnload.putAway(true);
+    putAwayWith(windowUnload, []);
     expect(unload).toHaveBeenCalledTimes(1);
     // It went: what is loaded in its place has said nothing.
     windowUnload.pageLeft();
@@ -108,8 +150,7 @@ describe('letting the page of a window put away go', () => {
     // Loaded for something asked of it from the tray, with the window never
     // opened: once it holds nothing it goes as the one before it did.
     const { unload, windowUnload } = controller();
-    windowUnload.pageSaid([]);
-    windowUnload.putAway(true);
+    putAwayWith(windowUnload, []);
     windowUnload.pageLeft();
     windowUnload.pageSaid(['chat']);
     expect(unload).toHaveBeenCalledTimes(1);
@@ -119,8 +160,7 @@ describe('letting the page of a window put away go', () => {
 
   it('keeps the page of a window that was opened again', () => {
     const { unload, windowUnload } = controller();
-    windowUnload.pageSaid([]);
-    windowUnload.putAway(true);
+    putAwayWith(windowUnload, []);
     windowUnload.putAway(false);
     windowUnload.pageSaid([]);
     expect(unload).toHaveBeenCalledTimes(1);
@@ -128,27 +168,38 @@ describe('letting the page of a window put away go', () => {
 
   it('lets go of a page that stayed because the window came back as it was asked to go', () => {
     // Opened again while its picture was being taken: the page never left,
-    // and what it said still stands the next time the window is put away.
+    // and says its holds again the next time the window is put away.
     const { unload, windowUnload } = controller();
-    windowUnload.pageSaid([]);
-    windowUnload.putAway(true);
+    putAwayWith(windowUnload, []);
     windowUnload.putAway(false);
     windowUnload.putAway(true);
+    expect(unload).toHaveBeenCalledTimes(1);
+    windowUnload.pageSaid([]);
     expect(unload).toHaveBeenCalledTimes(2);
   });
 
-  it('says what keeps the page of a window put away, once each time', () => {
+  it('says what keeps the page of a window put away, once each time, on the page’s word', () => {
     const { log, windowUnload } = controller();
     windowUnload.pageSaid(['maker']);
     windowUnload.hold('sound-agent', true);
     windowUnload.putAway(true);
+    // Not yet: what the page holds now is not known until it says so.
+    expect(log).not.toHaveBeenCalled();
+    windowUnload.pageSaid(['maker', 'busy']);
     expect(log).toHaveBeenCalledWith(
-      'The window is put away and keeps its page for: maker, sound-agent.',
+      'The window is put away and keeps its page for: maker, busy, sound-agent.',
     );
     log.mockClear();
+    windowUnload.pageSaid(['maker']);
     windowUnload.hold('studio-agent', true);
     // Said again as it stands: nothing new was put away.
     windowUnload.putAway(true);
+    expect(log).not.toHaveBeenCalled();
+  });
+
+  it('says nothing of a window put away with a page that holds nothing', () => {
+    const { log, windowUnload } = controller();
+    putAwayWith(windowUnload, []);
     expect(log).not.toHaveBeenCalled();
   });
 });
@@ -192,6 +243,7 @@ describe('what main keeps the page for, said from wherever it is known', () => {
     windowUnload.pageSaid([]);
     const release = keepWindowPage('studio-agent');
     windowUnload.putAway(true);
+    windowUnload.pageSaid([]);
     // Something is being answered: an open door alone would not keep it.
     expect(unload).not.toHaveBeenCalled();
     release();

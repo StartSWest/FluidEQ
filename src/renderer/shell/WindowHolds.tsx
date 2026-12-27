@@ -31,7 +31,14 @@ import { useSmartEq } from '../soundChat/smartEqStore';
 import { useStudioChatWorkOf } from '../studio/chat/studioChatStore';
 import { useContinuousEq } from '../utils/continuousEq';
 import { useFluidEqShell } from '../utils/FluidEqContext';
-import { announceWindowHolds, useWindowHold } from './useWindowHold';
+import {
+  announceWindowHolds,
+  holdWindow,
+  sayWindowHoldsAgain,
+  useWindowHold,
+} from './useWindowHold';
+import { watchWindowPutAway } from './windowAway';
+import { isWindowBusy, watchWrittenText } from './windowBusy';
 
 /** Every chat there is: the Studio's by project, Tune with AI's by tuning. */
 const anyChat = () => true;
@@ -71,5 +78,25 @@ export default function WindowHolds() {
       announceWindowHolds();
     }
   }, [hasArrived]);
+  // PUT AWAY, THE PAGE SAYS ITS HOLDS AGAIN, with what the listener was in
+  // the middle of among them. Main waits for this word: what the page said
+  // before may be a moment old (a song started as the window was minimised
+  // reached main after the window did), and whether a dialog is open or a
+  // reply half written is looked at only now, when it matters.
+  useEffect(() => {
+    watchWrittenText();
+    let release: (() => void) | undefined;
+    const stop = watchWindowPutAway((isAway) => {
+      release?.();
+      release = isAway && isWindowBusy() ? holdWindow('busy') : undefined;
+      if (isAway) {
+        sayWindowHoldsAgain();
+      }
+    });
+    return () => {
+      stop();
+      release?.();
+    };
+  }, []);
   return null;
 }

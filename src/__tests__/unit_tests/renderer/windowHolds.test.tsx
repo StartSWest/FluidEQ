@@ -16,6 +16,7 @@ import {
   announceWindowHolds,
   holdWindow,
   resetWindowHolds,
+  sayWindowHoldsAgain,
   useWindowHold,
 } from '../../../renderer/shell/useWindowHold';
 import WindowHolds from '../../../renderer/shell/WindowHolds';
@@ -62,6 +63,16 @@ jest.mock('../../../renderer/audio/songSoundIndex', () => ({
 jest.mock('../../../renderer/utils/FluidEqContext', () => ({
   useFluidEqShell: () => ({ isLoading: mockIsLoading }),
 }));
+// Main's word that the window is put away, said by hand.
+let mockSayAway: ((isAway: boolean) => void) | undefined;
+jest.mock('../../../renderer/shell/windowAway', () => ({
+  watchWindowPutAway: (listener: (isAway: boolean) => void) => {
+    mockSayAway = listener;
+    return () => {
+      mockSayAway = undefined;
+    };
+  },
+}));
 
 const originalElectron = window.electron;
 const sendMessage = jest.fn();
@@ -105,6 +116,27 @@ describe('the register', () => {
     expect(told()).toEqual([['maker']]);
   });
 
+  it('says its holds again when asked, changed or not, and never ahead of its first word', async () => {
+    sayWindowHoldsAgain();
+    await settle();
+    // Its first word, when it comes, is the one main waits for.
+    expect(told()).toEqual([]);
+    announceWindowHolds();
+    await settle();
+    sayWindowHoldsAgain();
+    await settle();
+    expect(told()).toEqual([[], []]);
+  });
+
+  it('says them once when a change and the asking come in the same turn', async () => {
+    announceWindowHolds();
+    await settle();
+    holdWindow('library');
+    sayWindowHoldsAgain();
+    await settle();
+    expect(told()).toEqual([[], ['library']]);
+  });
+
   it('counts: two of a kind hold until both have ended', async () => {
     announceWindowHolds();
     const split = holdWindow('maker');
@@ -145,6 +177,66 @@ describe('the register', () => {
     holdWindow('maker');
     await settle();
     expect(told()).toEqual([[], ['maker']]);
+  });
+});
+
+describe('put away', () => {
+  afterEach(() => {
+    document.body.replaceChildren();
+  });
+
+  const shown = async () => {
+    const view = render(<WindowHolds />);
+    await settle();
+    return view;
+  };
+  const away = async (isAway: boolean) => {
+    await act(async () => {
+      mockSayAway?.(isAway);
+    });
+    await settle();
+  };
+
+  it('says its holds again, though nothing changed: main waits for that word', async () => {
+    await shown();
+    await away(true);
+    expect(told()).toEqual([[], []]);
+    // Back, nothing is asked of it.
+    await away(false);
+    expect(told()).toEqual([[], []]);
+  });
+
+  it('holds the window for a dialog left open, until it is back', async () => {
+    await shown();
+    const dialog = document.createElement('div');
+    dialog.setAttribute('aria-modal', 'true');
+    document.body.append(dialog);
+    await away(true);
+    expect(told()).toEqual([[], ['busy']]);
+    await away(false);
+    expect(told()).toEqual([[], ['busy'], []]);
+  });
+
+  it('holds it for a reply half written', async () => {
+    await shown();
+    const reply = document.createElement('textarea');
+    document.body.append(reply);
+    reply.value = 'I think the bass is';
+    reply.dispatchEvent(new Event('input', { bubbles: true }));
+    await away(true);
+    expect(told()).toEqual([[], ['busy']]);
+  });
+
+  it('lets go of what it held for when the page itself goes', async () => {
+    const { unmount } = await shown();
+    const dialog = document.createElement('div');
+    dialog.setAttribute('aria-modal', 'true');
+    document.body.append(dialog);
+    await away(true);
+    unmount();
+    await settle();
+    expect(told()).toEqual([[], ['busy'], []]);
+    expect(mockSayAway).toBeUndefined();
   });
 });
 

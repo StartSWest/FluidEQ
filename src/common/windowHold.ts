@@ -15,8 +15,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * it is in use, and whoever adds another adds it here. A piece of work that
  * is missing does not fail in any test of its own: it stops, with nobody
  * looking, the first time the window is put away. What only answers a hand on
- * the window (a preset picked, an engine switched, a draft being edited) is
- * not here: with no page there is no hand.
+ * the window (a preset picked, an engine switched) is not here: with no page
+ * there is no hand.
  *
  * - `player`: Online media or Karaoke playing: the sound comes from this
  *   page. Paused, each keeps its own place and is back at it with the page;
@@ -37,6 +37,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * - `share-audio`: a link to another computer, sending or heard here.
  * - `chat`: a chat of the Studio or of Tune with AI answering, or waiting on
  *   its member.
+ * - `busy`: put away in the middle of something of the listener's that only
+ *   the page holds: a question or a dialog open, a reply half written, a
+ *   search being typed (`renderer/shell/windowBusy.ts`). Not work that goes
+ *   on by itself, and here all the same: it is somebody's text, and a page
+ *   let go would come back without it. Said as the window is put away and
+ *   let go of when it is back.
  *
  * Only what the page decides is the page's to say. What main knows first it
  * holds for itself (`TMainWindowHold`): a page that said "nothing" before
@@ -55,6 +61,7 @@ export const WINDOW_HOLDS = [
   'songs',
   'share-audio',
   'chat',
+  'busy',
 ] as const;
 
 export type TWindowHold = (typeof WINDOW_HOLDS)[number];

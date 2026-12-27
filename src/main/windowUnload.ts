@@ -41,6 +41,15 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * holds it until the next one has spoken. A page let go is one that left
  * (`pageLeft`), and has not spoken either.
  *
+ * PUT AWAY, NOTHING IS DECIDED UNTIL THE PAGE HAS SPOKEN AGAIN. What it said
+ * before the window went is a moment old, and that moment is the one that
+ * counts: a song started as the window was minimised reaches main after the
+ * window's own news does, and a page let go on the older word stops it. The
+ * page says its holds again when it is told the window is put away
+ * (`renderer/shell/WindowHolds.tsx`), with what its listener was in the
+ * middle of among them (`busy`), and that word is the one acted on. A page
+ * that never answers is never let go.
+ *
  * WHAT THE PAGE SAID STANDS UNTIL IT LEAVES. Letting go takes a moment, in
  * which the window may be opened again and the page stay (`windowPage.ts`):
  * forgotten as it was asked to go, that page would count as loading for good
@@ -76,6 +85,8 @@ export const createWindowUnload = ({
   /** What the page last said; `undefined` while no page has spoken. */
   let pageHolds: readonly TWindowHold[] | undefined;
   let isAway = false;
+  /** Whether the page has said its holds since the window was put away. */
+  let hasSpokenAway = false;
   const mainHolds = new Set<TMainWindowHold>();
 
   const holding = (): string[] => [
@@ -84,7 +95,7 @@ export const createWindowUnload = ({
   ];
 
   const decide = () => {
-    if (!isAway || holding().length > 0) {
+    if (!isAway || !hasSpokenAway || holding().length > 0) {
       return;
     }
     unload();
@@ -93,6 +104,17 @@ export const createWindowUnload = ({
   return {
     pageSaid: (holds) => {
       pageHolds = holds;
+      if (isAway && !hasSpokenAway) {
+        hasSpokenAway = true;
+        const kept = holding();
+        if (kept.length > 0) {
+          // Said once each time it is put away, so a report can tell why a
+          // window out of sight was still using memory.
+          log(
+            `The window is put away and keeps its page for: ${kept.join(', ')}.`,
+          );
+        }
+      }
       decide();
     },
     pageLeft: () => {
@@ -103,15 +125,8 @@ export const createWindowUnload = ({
         return;
       }
       isAway = away;
-      const kept = holding();
-      if (away && kept.length > 0) {
-        // Said once each time it is put away, so a report can tell why a
-        // window out of sight was still using memory.
-        log(
-          `The window is put away and keeps its page for: ${kept.join(', ')}.`,
-        );
-      }
-      decide();
+      // Whatever the page said so far was said of a window in sight.
+      hasSpokenAway = false;
     },
     hold: (reason, isHeld) => {
       if (isHeld) {
