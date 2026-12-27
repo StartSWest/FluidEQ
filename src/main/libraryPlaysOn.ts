@@ -77,8 +77,11 @@ export interface ILibraryPlaysOnDeps {
    * on. False for one that could not be read, or was left half-way.
    */
   measure: (song: ILibraryTrack, signal: AbortSignal) => Promise<boolean>;
-  /** What only the page can do about it: a sound of its own to put on. */
-  needsPage: (song: ILibraryTrack) => boolean;
+  /**
+   * What only the page can do about it, in words for the log: a sound of its
+   * own to put on. None for a song main can go on to.
+   */
+  needsPage: (song: ILibraryTrack) => string | undefined;
   /** Onto the host and heard, faded to or cut to. False: it would not open. */
   play: (
     path: string,
@@ -115,6 +118,9 @@ export interface ILibraryPlaysOnKeeper {
   leftAt: () => ILibraryLeftAt | undefined;
 }
 
+/** The one reason main sees to itself, while the song before it plays. */
+const NOT_MEASURED = 'the next one is not measured yet';
+
 const createLibraryPlaysOn = (
   deps: ILibraryPlaysOnDeps,
 ): ILibraryPlaysOnKeeper => {
@@ -131,7 +137,11 @@ const createLibraryPlaysOn = (
   let musicEndMs: number | undefined;
   let hearing: IHearing | undefined;
   /** The song after this one, asked of the Library once for each song. */
-  let following: { song: ILibraryTrack | undefined } | undefined;
+  let following:
+    | { song: ILibraryTrack; why?: undefined }
+    /** None main can go on to, and why: said as the page is had back. */
+    | { song?: undefined; why: string }
+    | undefined;
   /** The measuring of it, ended when it is no longer the song after. */
   let measuring: AbortController | undefined;
   /** The song faded to, told to the output once the fade is over. */
@@ -156,13 +166,35 @@ const createLibraryPlaysOn = (
     deps
       .measure(song, mine.signal)
       .then((isMeasured) => {
-        if (isMeasured && measuring === mine) {
+        if (measuring === mine) {
           // Asked of the Library again, which has it now.
-          following = undefined;
+          following = isMeasured
+            ? undefined
+            : { why: 'the next one could not be measured' };
         }
         return undefined;
       })
       .catch(() => undefined);
+  };
+
+  /** What keeps main from going on to a song by itself; nothing, if it can. */
+  const whyNot = (
+    id: string | undefined,
+    song: ILibraryTrack | undefined,
+  ): string | undefined => {
+    if (id === undefined) {
+      return 'it is the last of its queue';
+    }
+    if (!song) {
+      return 'the next one is not in the Library';
+    }
+    if (song.kind !== 'audio' || !song.isPlayable) {
+      return 'the next one is not a song the player opens';
+    }
+    return (
+      deps.needsPage(song) ??
+      (hasCurrentNormalization(song.normalization) ? undefined : NOT_MEASURED)
+    );
   };
 
   /** The song that follows, where it does so by itself. */
@@ -170,11 +202,12 @@ const createLibraryPlaysOn = (
     if (!following) {
       const [id] = now.next;
       const song = id === undefined ? undefined : songOf(id);
-      const isPlain =
-        song?.kind === 'audio' && song.isPlayable && !deps.needsPage(song);
-      const isMeasured = hasCurrentNormalization(song?.normalization);
-      following = { song: isPlain && isMeasured ? song : undefined };
-      if (song && isPlain && !isMeasured) {
+      const why = whyNot(id, song);
+      following =
+        song && why === undefined
+          ? { song }
+          : { why: why ?? 'the next one is not in the Library' };
+      if (song && why === NOT_MEASURED) {
         measureNext(song);
       }
     }
@@ -351,7 +384,9 @@ const createLibraryPlaysOn = (
           ? now.wakeAtSeconds * 1_000
           : endMs - fadeMs - ROOM_TO_COME_BACK_MS)
       ) {
-        haveItBack('its song is about to end');
+        haveItBack(
+          `its song is about to end, and ${following?.why ?? 'nothing follows it'}`,
+        );
       }
     },
     stopped: (why) => {

@@ -64,7 +64,7 @@ export interface IDspHostIpcDeps {
   /** Told of each song the Library goes on to with no page to tell it. */
   source?: Pick<ISourceAnalysisPublisher, 'goOnTo' | 'now'>;
   /** What only the window's page can do about a song (`libraryPlaysOn.ts`). */
-  songNeedsPage?: (song: ILibraryTrack) => boolean;
+  songNeedsPage?: (song: ILibraryTrack) => string | undefined;
 }
 
 /**
@@ -121,12 +121,16 @@ export const tellDspHostOfSongs = (songs: IDspHostLibrary): void => {
 
 let getPage: () => Electron.WebContents | undefined = () => undefined;
 let source: IDspHostIpcDeps['source'];
-let songNeedsPage: (song: ILibraryTrack) => boolean = () => false;
+let songNeedsPage: (song: ILibraryTrack) => string | undefined = () =>
+  undefined;
 /** The Library with the window's page let go (`libraryPlaysOn.ts`). */
 const playsOn = createLibraryPlaysOn({
   songOf: (trackId) => library.songOf(trackId),
   measure: (song, signal) => library.measure(song, signal),
-  needsPage: (song) => source === undefined || songNeedsPage(song),
+  needsPage: (song) =>
+    source === undefined
+      ? 'the output cannot be told of the next one'
+      : songNeedsPage(song),
   play: async (path, startMs, fade) => {
     if (fade?.table) {
       // Before the load, as the window gives it: a load into a fade still
@@ -282,7 +286,7 @@ export const registerDspHostIpc = ({
   getMainWindow,
   onVoiceModelChanged,
   source: toldOfSongs,
-  songNeedsPage: needsPage = () => false,
+  songNeedsPage: needsPage = () => undefined,
 }: IDspHostIpcDeps): void => {
   source = toldOfSongs;
   songNeedsPage = needsPage;

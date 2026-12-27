@@ -23,9 +23,11 @@ const isMarked = () => root.hasAttribute('data-window-hidden');
 
 let answer: { resolve: (mode: string) => void; reject: (error: Error) => void };
 const sent: { channel: string; isMarked: boolean }[] = [];
+let sweep: (() => Promise<boolean>) | undefined;
 
 beforeEach(() => {
   sent.length = 0;
+  sweep = undefined;
   root.removeAttribute('data-window-hidden');
   Object.defineProperty(window, 'electron', {
     configurable: true,
@@ -42,6 +44,9 @@ beforeEach(() => {
         getWindowState: () =>
           Promise.resolve({ mode: 'player', isPinned: false }),
         on: () => () => undefined,
+        get sweepWindowPage() {
+          return sweep;
+        },
       },
     },
   });
@@ -60,6 +65,54 @@ describe('the window marked hidden for a switch', () => {
     const reveal = sent.find((one) => one.channel === WINDOW_REVEAL_CHANNEL);
     expect(reveal?.isMarked).toBe(true);
     expect(isMarked()).toBe(false);
+  });
+
+  it('has what the app let go of collected before the player is shown', async () => {
+    let collected: (isDone: boolean) => void = () => undefined;
+    let isAsked: () => void = () => undefined;
+    const asked = new Promise<void>((resolve) => {
+      isAsked = resolve;
+    });
+    sweep = () => {
+      sent.push({ channel: 'sweep', isMarked: isMarked() });
+      isAsked();
+      return new Promise((resolve) => {
+        collected = resolve;
+      });
+    };
+    const switching = setWindowMode('player');
+    answer.resolve('player');
+    await asked;
+    // Asked with the window off the screen, and still off it until answered.
+    expect(sent.map(({ channel }) => channel)).toEqual([
+      WINDOW_HIDE_FOR_SWITCH_CHANNEL,
+      'sweep',
+    ]);
+    expect(isMarked()).toBe(true);
+    collected(true);
+    await switching;
+    expect(sent.map(({ channel }) => channel)).toEqual([
+      WINDOW_HIDE_FOR_SWITCH_CHANNEL,
+      'sweep',
+      WINDOW_REVEAL_CHANNEL,
+    ]);
+  });
+
+  it('shows the player all the same when nothing could be collected', async () => {
+    sweep = () => Promise.reject(new Error('no such handler'));
+    const switching = setWindowMode('player');
+    answer.resolve('player');
+    await switching;
+    expect(sent.map(({ channel }) => channel)).toContain(WINDOW_REVEAL_CHANNEL);
+  });
+
+  it('asks for nothing on the way back to the app', async () => {
+    const asked = jest.fn(() => Promise.resolve(true));
+    sweep = asked;
+    const switching = setWindowMode('app');
+    answer.resolve('app');
+    await switching;
+    expect(asked).not.toHaveBeenCalled();
   });
 
   it('lets go of the mark when the switch is refused', async () => {

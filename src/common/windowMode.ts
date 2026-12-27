@@ -68,6 +68,13 @@ export const WINDOW_HIDE_FOR_SWITCH_CHANNEL = 'window-hide-for-switch';
 export const WINDOW_REVEAL_CHANNEL = 'window-reveal';
 
 /**
+ * Asked by the page with the player drawn and not yet shown: what the app it
+ * was has let go of is collected (`main/pageSweep.ts`), and answered once it
+ * is.
+ */
+export const WINDOW_SWEEP_CHANNEL = 'window-sweep';
+
+/**
  * The page's word that somebody can see it, and its first frame is drawn: main
  * raises the page's process over the work of other programs for as long as it
  * is seen. Everything that moves is drawn there, and at normal priority a busy

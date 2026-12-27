@@ -56,6 +56,7 @@ let done: string[];
 let measured: { id: string; signal: AbortSignal }[];
 let isRead: (isMeasured: boolean) => void;
 const wake = jest.fn();
+let logged: string[] = [];
 let keeper: ILibraryPlaysOnKeeper;
 
 const turns = async () => {
@@ -108,6 +109,7 @@ beforeEach(async () => {
   done = [];
   measured = [];
   wake.mockReset();
+  logged = [];
   let source: ISourceAnalysisUpdate = {
     version: 1,
     epoch: 77,
@@ -126,7 +128,10 @@ beforeEach(async () => {
         isRead = resolve;
       });
     },
-    needsPage: ({ id }) => pageNeeded.includes(id),
+    needsPage: ({ id }) =>
+      pageNeeded.includes(id)
+        ? 'the next one has a sound of its own'
+        : undefined,
     play: async (path, startMs, fade) => {
       done.push(
         `play ${path} ${startMs}${fade ? ` over ${fade.durationMs}` : ''}`,
@@ -150,7 +155,44 @@ beforeEach(async () => {
     },
     source: () => source,
     played: (id) => done.push(`played ${id}`),
-    log: () => undefined,
+    log: (message) => logged.push(message),
+  });
+});
+
+describe('why the page is had back before a song ends', () => {
+  const whyBefore = async (over: Partial<ILibraryPlaysOn> = {}) => {
+    await leaves(over);
+    await at(10);
+    isRead?.(false);
+    await turns();
+    await at(176);
+    expect(wake).toHaveBeenCalledTimes(1);
+    return logged.find((line) => /wanted back/.test(line));
+  };
+
+  it('says that nothing follows it', async () => {
+    expect(await whyBefore({ next: [] })).toMatch(/the last of its queue/);
+  });
+
+  it('says that the next one is not in the Library', async () => {
+    expect(await whyBefore({ next: ['gone'] })).toMatch(/not in the Library/);
+  });
+
+  it('says what only the page can do about the next one', async () => {
+    pageNeeded = ['two'];
+    expect(await whyBefore()).toMatch(/a sound of its own/);
+  });
+
+  it('says that the next one could not be measured', async () => {
+    songs.two = { ...songNamed('two'), normalization: undefined };
+    expect(await whyBefore()).toMatch(/could not be measured/);
+  });
+
+  it('says that it is not measured yet while it is being', async () => {
+    songs.two = { ...songNamed('two'), normalization: undefined };
+    await leaves();
+    await at(176);
+    expect(logged.join()).toMatch(/not measured yet/);
   });
 });
 
