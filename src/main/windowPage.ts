@@ -90,6 +90,8 @@ export interface IWindowPageDeps {
   asleep?: () => void;
   /** Put away by minimising it, and not by hiding it: see `aboutToHide`. */
   isMinimized: () => boolean;
+  /** FluidEQ is closing: its window goes, and there is nothing to give back. */
+  isQuitting: () => boolean;
   /**
    * Something was just sent to the app: what the page said of itself before
    * it decides nothing any more (`windowUnload.ts`, `asked`).
@@ -174,12 +176,19 @@ export interface IWindowPage {
   toApp: (channel: string, ...args: unknown[]) => void;
 }
 
-/** A load that another load took the place of, as Electron reports it. */
+/** Chromium's number for a load given up, `ERR_ABORTED`. */
+const LOAD_ABORTED = -3;
+
+/**
+ * A load that another load took the place of, as Electron reports it. By its
+ * number: the name is not always there ("Error:  (-3) loading 'file://…'", a
+ * real log of 2026-12-27).
+ */
 const wasOvertaken = (error: unknown): boolean =>
   typeof error === 'object' &&
   error !== null &&
-  'code' in error &&
-  error.code === 'ERR_ABORTED';
+  'errno' in error &&
+  error.errno === LOAD_ABORTED;
 
 /**
  * `up`: the app is loaded, or loading. `leaving`: its picture is being taken
@@ -195,6 +204,7 @@ export const createWindowPage = ({
   endPageWork,
   isAway,
   isMinimized,
+  isQuitting,
   onTold,
   asleep,
   log,
@@ -280,7 +290,7 @@ export const createWindowPage = ({
     state === 'leaving' && isAway() && !contents.isDestroyed();
 
   const letGo = async () => {
-    if (state !== 'up' || contents.isDestroyed()) {
+    if (state !== 'up' || contents.isDestroyed() || isQuitting()) {
       return;
     }
     state = 'leaving';
@@ -325,6 +335,17 @@ export const createWindowPage = ({
         // Wanted again while the sleeper was still loading: the app's
         // address took its place, which ends the sleeper's loading as a
         // failure. It is none, and the app is on its way already.
+        return;
+      }
+      if (isQuitting()) {
+        // The window closed under the sleeper on its way in.
+        return;
+      }
+      if (stateNow() === 'asleep' && wasOvertaken(error)) {
+        // The sleeper took the place of an app that was still loading, and
+        // Electron ends whoever waits on the window with that one's end. The
+        // sleeper is on its way: anything else in its place would have been
+        // heard of (`navigating`), and this would not be asleep.
         return;
       }
       // Left with a page that may be neither: the app is loaded, which is the

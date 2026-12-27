@@ -93,6 +93,7 @@ const setup = () => {
       endPageWork: () => Promise.resolve(),
       isAway: () => true,
       isMinimized: () => true,
+      isQuitting: () => false,
       log: jest.fn(),
     });
     registerWindowPage(contents, page);

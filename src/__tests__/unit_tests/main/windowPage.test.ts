@@ -42,11 +42,14 @@ const turns = async () => {
     await Promise.resolve();
   }
 };
-/** A load that another load took the place of, as Electron rejects it. */
-const overtaken = () =>
-  Object.assign(new Error('ERR_ABORTED (-3)'), {
+/**
+ * A load that another load took the place of, as Electron rejects it: with
+ * its name or, as a real log had it, without.
+ */
+const overtaken = (code = 'ERR_ABORTED') =>
+  Object.assign(new Error(`${code} (-3) loading '${APP}'`), {
     errno: -3,
-    code: 'ERR_ABORTED',
+    code,
   });
 
 /**
@@ -61,7 +64,12 @@ const page = ({ isEmpty = false, answers = true } = {}) => {
     isEmpty: () => isEmpty,
     toJPEG: () => Buffer.from('a picture'),
   };
-  const state = { isAway: true, isDestroyed: false, isMinimized: true };
+  const state = {
+    isAway: true,
+    isDestroyed: false,
+    isMinimized: true,
+    isQuitting: false,
+  };
   const capture = jest.fn(() => Promise.resolve(image));
   const endPageWork = jest.fn(() => Promise.resolve());
   const log = jest.fn();
@@ -91,6 +99,7 @@ const page = ({ isEmpty = false, answers = true } = {}) => {
     endPageWork,
     isAway: () => state.isAway,
     isMinimized: () => state.isMinimized,
+    isQuitting: () => state.isQuitting,
     asleep,
     log,
   });
@@ -353,6 +362,50 @@ it('loads the app again when the sleeper cannot be loaded', async () => {
   expect(log).toHaveBeenCalledWith(
     'The page could not be let go; loading the app again',
     expect.any(Error),
+  );
+});
+
+it.each(['ERR_ABORTED', ''])(
+  'takes the sleeper over an app still loading for no failure, called "%s" by Electron',
+  async (code) => {
+    const { windowPage, loadURL, loads, log } = page();
+    loadURL.mockImplementationOnce((url: string) => {
+      windowPage.navigating(url);
+      return Promise.reject(overtaken(code));
+    });
+    await windowPage.letGo();
+    // The sleeper is what is coming in, and the app is not loaded over it.
+    expect(loads()).toEqual([SLEEPER]);
+    windowPage.navigated(SLEEPER);
+    expect(windowPage.isAsleep()).toBe(true);
+    expect(log).not.toHaveBeenCalledWith(
+      expect.stringContaining('could not be let go'),
+      expect.anything(),
+    );
+    windowPage.wake();
+    expect(loads()).toEqual([SLEEPER, APP]);
+  },
+);
+
+it('does not let go of the page of a FluidEQ that is closing', async () => {
+  const { windowPage, state, loads, capture } = page();
+  state.isQuitting = true;
+  await windowPage.letGo();
+  expect(capture).not.toHaveBeenCalled();
+  expect(loads()).toEqual([]);
+});
+
+it('says nothing, and loads nothing again, when FluidEQ closes as its page is let go', async () => {
+  const { windowPage, state, loadURL, loads, log } = page();
+  loadURL.mockImplementationOnce(() => {
+    state.isQuitting = true;
+    return Promise.reject(new Error('ERR_FAILED (-2)'));
+  });
+  await windowPage.letGo();
+  expect(loads()).toEqual([SLEEPER]);
+  expect(log).not.toHaveBeenCalledWith(
+    expect.stringContaining('could not be let go'),
+    expect.anything(),
   );
 });
 

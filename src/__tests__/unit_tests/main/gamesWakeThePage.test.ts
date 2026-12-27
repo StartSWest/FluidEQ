@@ -157,6 +157,7 @@ beforeEach(async () => {
     endPageWork: async () => undefined,
     isAway: () => isAway,
     isMinimized: () => true,
+    isQuitting: () => false,
     log: () => undefined,
   });
   registerWindowPage(contents, page);

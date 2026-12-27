@@ -70,6 +70,7 @@ beforeEach(async () => {
     endPageWork: () => Promise.resolve(),
     isAway: () => true,
     isMinimized: () => true,
+    isQuitting: () => false,
     onTold: () => send(ASK, unload.asked()),
     log: () => undefined,
   });

@@ -499,6 +499,7 @@ export const createMainWindowFactory = ({
         Promise.allSettled([shutdownNativeInference(), endPageOfDspHost()]),
       isAway: () => isWindowPutAway(created),
       isMinimized: () => created.isMinimized(),
+      isQuitting: isAppQuitting,
       asleep: () => pageAsleep?.(),
       onTold: () => {
         if (windowUnload && isWindowPutAway(created)) {
