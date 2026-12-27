@@ -47,6 +47,9 @@ const appProcesses: Record<keyof typeof en, string> = {
   'app.processes.name.gameCard': '游戏通知',
   'app.processes.what.gameCard':
     '桌面上的通知：游戏启动时告诉你它的声音已启用，关闭游戏时告诉你音乐的声音已恢复。显示几秒后自动关闭。',
+  'app.processes.name.awayCard': '不在眼前时的询问',
+  'app.processes.what.awayCard':
+    '桌面上的通知：视频或卡拉OK歌曲正在播放而 FluidEQ 不在眼前时，询问是继续播放，还是停止并释放内存。在你回答或让窗口回到眼前之前，它一直显示。',
   'app.processes.name.ornaments': '窗口装饰',
   'app.processes.what.ornaments': '窗口主题挂在窗口外面的彩灯和图片。',
   'app.processes.name.trayMenu': '托盘菜单',
@@ -55,6 +58,9 @@ const appProcesses: Record<keyof typeof en, string> = {
   'app.processes.name.outputs': '输出监视',
   'app.processes.what.outputs':
     '在 Windows 报告有输出设备接入、拔出或更改时收到通知，让 FluidEQ 即使窗口隐藏也会切换到该输出的配置。FluidEQ 运行期间一直运行。',
+  'app.processes.name.soundCore': '声音核心',
+  'app.processes.what.soundCore':
+    '在 FluidEQ 运行期间，无论窗口处于什么状态，都让音频引擎持续应用你的声音；如果 FluidEQ 没有取消声音就结束了，它会取消所有输出上的声音。FluidEQ 运行期间一直运行。',
   'app.processes.name.mediaWatch': '其他应用的媒体',
   'app.processes.what.mediaWatch':
     '读取 Spotify、浏览器或其他播放器正在播放的内容，让播放栏可以显示并控制它。FluidEQ 不再需要时就会关闭。',

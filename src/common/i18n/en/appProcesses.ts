@@ -50,6 +50,9 @@ const appProcesses = {
   'app.processes.name.gameCard': 'Game card',
   'app.processes.what.gameCard':
     'The card on the desktop that says a game’s sound is on when it starts, and that your music sound is back when it closes. It shows for a few seconds and closes by itself.',
+  'app.processes.name.awayCard': 'Out-of-sight question',
+  'app.processes.what.awayCard':
+    'The card on the desktop that asks, when a video or a karaoke song is playing and FluidEQ is out of sight, whether it keeps playing or stops to free its memory. It is there until you answer it or bring the window back.',
   'app.processes.name.ornaments': 'Window ornaments',
   'app.processes.what.ornaments':
     'The lights and pictures your window theme hangs outside the window.',
@@ -59,6 +62,9 @@ const appProcesses = {
   'app.processes.name.outputs': 'Output watcher',
   'app.processes.what.outputs':
     'Hears Windows say an output was plugged in, unplugged or changed, so FluidEQ moves to that output’s profile even while its window is hidden. Runs for as long as FluidEQ does.',
+  'app.processes.name.soundCore': 'Sound core',
+  'app.processes.what.soundCore':
+    'Keeps the audio engine applying your sound for as long as FluidEQ runs, whatever its window is doing, and takes the sound off every output if FluidEQ ends without doing so itself. Runs for as long as FluidEQ does.',
   'app.processes.name.mediaWatch': 'Other apps’ media',
   'app.processes.what.mediaWatch':
     'Reads what Spotify, a browser or another player is playing, so the player bar can show and control it. It stops when FluidEQ no longer needs it.',

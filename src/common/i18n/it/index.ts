@@ -23,6 +23,7 @@ import karaokeScore from './karaokeScore';
 import eq from './eq';
 import app from './app';
 import appProcesses from './appProcesses';
+import outOfSight from './outOfSight';
 import look from './look';
 import video from './video';
 import library from './library';
@@ -111,6 +112,7 @@ const it: Partial<Dictionary> = {
   ...eq,
   ...app,
   ...appProcesses,
+  ...outOfSight,
   ...look,
   ...video,
   ...library,

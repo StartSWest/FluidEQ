@@ -47,6 +47,9 @@ const appProcesses: Record<keyof typeof en, string> = {
   'app.processes.name.gameCard': '게임 알림',
   'app.processes.what.gameCard':
     '게임을 시작하면 게임 사운드가 켜졌다고, 게임을 닫으면 음악 사운드로 돌아왔다고 알려 주는 바탕 화면 알림입니다. 몇 초 동안 표시된 뒤 저절로 닫힙니다.',
+  'app.processes.name.awayCard': '보이지 않을 때 확인',
+  'app.processes.what.awayCard':
+    '동영상이나 노래방 곡이 재생되는 중에 FluidEQ가 보이지 않게 되면, 계속 재생할지 멈추고 메모리를 비울지 묻는 바탕 화면 알림입니다. 답하거나 창을 다시 열 때까지 표시됩니다.',
   'app.processes.name.ornaments': '창 장식',
   'app.processes.what.ornaments': '창 테마가 창 바깥에 거는 조명과 그림입니다.',
   'app.processes.name.trayMenu': '트레이 메뉴',
@@ -55,6 +58,9 @@ const appProcesses: Record<keyof typeof en, string> = {
   'app.processes.name.outputs': '출력 감시자',
   'app.processes.what.outputs':
     '출력이 연결되거나, 분리되거나, 바뀌었다는 Windows의 알림을 받습니다. 그래서 창이 숨겨져 있어도 FluidEQ가 그 출력의 프로필로 바꿉니다. FluidEQ가 실행되는 동안 계속 실행됩니다.',
+  'app.processes.name.soundCore': '사운드 코어',
+  'app.processes.what.soundCore':
+    'FluidEQ가 실행되는 동안 창이 어떤 상태이든 오디오 엔진이 사운드를 계속 적용하도록 합니다. FluidEQ가 사운드를 해제하지 않고 종료되면 모든 출력에서 사운드를 해제합니다. FluidEQ가 실행되는 동안 계속 실행됩니다.',
   'app.processes.name.mediaWatch': '다른 앱의 미디어',
   'app.processes.what.mediaWatch':
     'Spotify, 브라우저 등 다른 플레이어에서 재생 중인 내용을 읽어, 플레이어 바에 표시하고 제어할 수 있게 합니다. FluidEQ에 더 이상 필요 없으면 멈춥니다.',
