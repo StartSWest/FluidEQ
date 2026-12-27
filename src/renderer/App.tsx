@@ -18,7 +18,6 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 import {
-  Activity,
   useCallback,
   useEffect,
   useEffectEvent,
@@ -37,7 +36,6 @@ import {
   useSoundPaneSlide,
 } from './utils/soundPane';
 import GameSound from './games/GameSound';
-import EngineKeySwitch from './components/EngineKeySwitch';
 import SceneDownloadsPausedNotice from './plus/SceneDownloadsPausedNotice';
 import RackFollowsEngine from './dsp/RackFollowsEngine';
 // The Store's rack skin worn from the first frame, for an account that has it.
@@ -152,6 +150,8 @@ import useShellFullScreen from './shell/useShellFullScreen';
 import usePlayerMounts from './shell/usePlayerMounts';
 import useTabGraph from './shell/useTabGraph';
 import TrayMenuLink from './shell/TrayMenuLink';
+import WindowHolds from './shell/WindowHolds';
+import OutOfSightRule from './shell/OutOfSightRule';
 import useSectionRuleFade from './shell/useSectionRuleFade';
 import useShellDialogs from './shell/useShellDialogs';
 import useShellPageRequests from './shell/useShellPageRequests';
@@ -266,30 +266,41 @@ const AppContent = () => {
   // What the window wears, for the signed-in member's record on the server.
   useReportWornLooks();
   /**
-   * What sleeps while the window is the amp.
+   * What is taken down, and what only sleeps, while the window is the amp.
    *
    * The app behind the amp was only `display: none` (`_miniPlayerShell.scss`),
    * so every page, the graph and the panels kept their effects, their frame
    * loops and their store subscriptions running for a window nobody could
-   * see. Inside `<Activity mode="hidden">` they keep their state and their
-   * DOM, lose their effects, and render only when nothing else wants the
-   * thread; switching back runs the effects again, the same way opening a tab
-   * does.
+   * see. Then all of it slept under `<Activity mode="hidden">`: effects off,
+   * but every node, every canvas, every theme device and every piece of
+   * state kept for as long as the amp was up, so the compact player weighed
+   * what the whole app does.
    *
-   * Only what is already mounted and unmounted in ordinary use goes inside:
-   * the pages (a tab switch unmounts each), the graph (hiding it on a tab
-   * unmounts it), and the preset, output and driver panels. What has to keep
-   * going for the amp stays outside and awake — see the markup below for each
-   * one and why.
+   * Taken down, and built again on the way back: the pages and the graph.
+   * A tab switch already takes each of them down and builds it again, so
+   * each shows everything it has in the frame it is built in, and nothing
+   * is lost with one that changing tab would not lose. They are built while
+   * the window is still out of sight for the switch: main's answer is
+   * published, the page renders the full app at once, and the window is
+   * shown only once that has been drawn at its new size (`setWindowMode`).
+   *
+   * Still asleep, with what they hold: the side panel's cards (`behindAmp`).
+   * They are built once, when the app opens, and each reads what it shows
+   * from main AFTER it is built (the outputs, their profiles, the preset
+   * list), so built again they would come back empty and fill a moment
+   * later, in sight. They are a few rows of text: nothing worth that.
+   *
+   * What has to keep going for the amp stays awake: see the markup below
+   * for each one and why.
    */
   const isAmp = windowMode === 'player';
   const behindAmp = isAmp ? 'hidden' : 'visible';
   // The amp's faders, game mode and preset pick edit whatever output is
-  // being edited, and the notice that says which sleeps behind it: entering
-  // the amp ends a second output's edit (`useMainEditorWhile`).
+  // being edited, and the notice that says which is not there behind it:
+  // entering the amp ends a second output's edit (`useMainEditorWhile`).
   useMainEditorWhile(isAmp);
   // Entering the amp and leaving it move the live capture's owners in one
-  // commit: the sleeping pages let go and the amp takes hold, or the other
+  // commit: the pages go and let go and the amp takes hold, or the other
   // way round. Without a bridge the capture closed and reopened in between.
   useCaptureBridge(windowMode);
 
@@ -776,7 +787,7 @@ const AppContent = () => {
                 see `AppTitlebar`. */}
             <WorkspacePages
               activeTab={activeWorkspaceTab}
-              behindAmp={behindAmp}
+              isBehindAmp={isAmp}
               isEqReachingSound={isEqReachingSound}
               isGraphFirst={isGraphFirst}
               isRuleArriving={isRuleArriving}
@@ -842,58 +853,60 @@ const AppContent = () => {
           {/* One divider on every page, always at the seam between the graph
               and its page, above or below it. In full screen there is
               nothing beside the graph, so there is nothing to divide. */}
-          {/* Asleep behind the amp, like the pages: hiding the graph on a tab
-              already unmounts it, so its loops and its claim on the capture
-              are known to stop and start cleanly. */}
-          <Activity mode={behindAmp}>
-            {showsGraph && !isGraphFullScreen && (
-              <GraphPaneSplitter
-                paneKey={paneKey}
-                ariaLabel={t('graph.resize')}
-                foldHint={
-                  resize.isFoldingGraph ? t('graph.foldHint') : undefined
-                }
-                onStart={resize.handleGraphResizeStart}
-                onDrag={resize.handleGraphResizeDrag}
-                onEnd={resize.handleGraphResizeEnd}
-              />
-            )}
-            {/* Under a page the card has its tabs along its top, the graph
+          {/* Taken down behind the amp, like the pages: hiding the graph on a
+              tab already unmounts it, so its loops and its claim on the
+              capture are known to stop and start cleanly. */}
+          {!isAmp && (
+            <>
+              {showsGraph && !isGraphFullScreen && (
+                <GraphPaneSplitter
+                  paneKey={paneKey}
+                  ariaLabel={t('graph.resize')}
+                  foldHint={
+                    resize.isFoldingGraph ? t('graph.foldHint') : undefined
+                  }
+                  onStart={resize.handleGraphResizeStart}
+                  onDrag={resize.handleGraphResizeDrag}
+                  onEnd={resize.handleGraphResizeEnd}
+                />
+              )}
+              {/* Under a page the card has its tabs along its top, the graph
                 first and then the EQ page's three (`GraphCard`; Ivan,
                 2026-12-09); above the EQ page and in full screen it is the
                 graph alone. */}
-            {showsGraph && (
-              <GraphCard
-                underPage={
-                  isGraphFirst || isGraphOverlay
-                    ? undefined
-                    : activeWorkspaceTab
-                }
-                renderChart={(head) => (
-                  <FrequencyResponseChart
-                    head={head}
-                    isVisible
-                    // The Library's picture as well as the Karaoke's: both stay under
-                    // a scene, so both get the see-through and blur controls.
-                    hasPlaybackBackdrop={
-                      mounts.showsKaraokeGraphBackdrop ||
-                      mounts.showsLibraryGraphBackdrop
-                    }
-                    backdropControls={
-                      activeWorkspaceTab === 'karaoke' &&
-                      karaokeBackground === 'graph' ? (
-                        <KaraokeSceneAppearanceControls />
-                      ) : undefined
-                    }
-                  />
-                )}
-              />
-            )}
-            {/* The graph's Plus visualizer, beside the graph and not in it:
+              {showsGraph && (
+                <GraphCard
+                  underPage={
+                    isGraphFirst || isGraphOverlay
+                      ? undefined
+                      : activeWorkspaceTab
+                  }
+                  renderChart={(head) => (
+                    <FrequencyResponseChart
+                      head={head}
+                      isVisible
+                      // The Library's picture as well as the Karaoke's: both stay under
+                      // a scene, so both get the see-through and blur controls.
+                      hasPlaybackBackdrop={
+                        mounts.showsKaraokeGraphBackdrop ||
+                        mounts.showsLibraryGraphBackdrop
+                      }
+                      backdropControls={
+                        activeWorkspaceTab === 'karaoke' &&
+                        karaokeBackground === 'graph' ? (
+                          <KaraokeSceneAppearanceControls />
+                        ) : undefined
+                      }
+                    />
+                  )}
+                />
+              )}
+              {/* The graph's Plus visualizer, beside the graph and not in it:
                 on the plot, the EQ column or the Backdrop behind every page
                 (`GraphScene`). Renders only its canvas, wherever that is. */}
-            <GraphScene />
-          </Activity>
+              <GraphScene />
+            </>
+          )}
         </div>
         {/* One backdrop for both drawers, and pressing it shuts both. Two of
             them stacked, each closing only its own, meant a press outside
@@ -941,9 +954,6 @@ const AppContent = () => {
           selectTopWorkspaceTab={selectTopWorkspaceTab}
           activeWorkspaceTab={activeWorkspaceTab}
         />
-        {/* The on/off key: here, outside every page and the amp, because it
-            is pressed while FluidEQ is behind a game. Renders nothing. */}
-        <EngineKeySwitch />
         {/* The tray menu's other half: what it shows of this window, and
             what is pressed there. Renders nothing. */}
         <TrayMenuLink />
@@ -1020,6 +1030,16 @@ export default function App() {
             <NoticeDockProvider>
               <AppContent />
             </NoticeDockProvider>
+            {/* A video or a Karaoke song playing as the window is put away:
+                kept, stopped, or asked about on the desktop, by its
+                listener's choice (`common/outOfSight.ts`). Renders nothing;
+                before the holds, which follow what it stops. */}
+            <OutOfSightRule />
+            {/* What the window is doing that only it can do, said to main:
+                with none of it, a window put away lets its page go
+                (`common/windowHold.ts`). Renders nothing; after everything
+                else, so its first word comes once every hold is in. */}
+            <WindowHolds />
           </RemoteAudioProvider>
         </LiveAudioProvider>
       </FluidEqProvider>

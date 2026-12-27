@@ -16,7 +16,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   DeviceMatchEnum,
   IAudioDeviceMatch,
@@ -27,56 +27,18 @@ import {
 import { IAudioDevice, IDeviceProfileSettings } from 'common/constants';
 import { hasVirtualRouting } from 'common/virtualAudioDevices';
 import type { TOutputDelayKind } from '../../common/outputDelay';
+import { sameEndpoint } from '../../common/secondOutputs';
 import {
   getAudioDevices,
   readKnownAudioDevices,
   getDeviceProfileSettings,
   subscribeAudioDevices,
 } from '../utils/equalizerApi';
-import { reportInfo, reportError } from '../utils/logger';
+import { reportInfo } from '../utils/logger';
 import withoutBatteryLevels from '../utils/withoutBatteryLevels';
-import { useTranslation } from '../utils/I18nContext';
-import { useMirrorPlayback, type IDesiredMirror } from './useMirrorPlayback';
-import { useLiveAudioCapture, useLiveAudioControl } from './LiveAudioContext';
-import { clampMirrorVolume, MAX_MIRROR_VOLUME } from './outputMirror';
-
-/**
- * Where the chosen mirrors live between runs.
- *
- * GUIDs, never sink ids. Chromium salts sink ids per origin and drops them
- * with site data, so a stored one can come back meaning a different speaker;
- * the GUID is what Windows and APO already agree on.
- */
-const MIRROR_TARGETS_KEY = 'fluideq-mirror-target-guids';
-/** Levels, keyed by the same GUIDs and for the same reason. */
-const MIRROR_VOLUMES_KEY = 'fluideq-mirror-volumes';
-
-const loadSelection = (): string[] => {
-  try {
-    const stored = JSON.parse(localStorage.getItem(MIRROR_TARGETS_KEY) ?? '[]');
-    return Array.isArray(stored)
-      ? stored.filter((guid): guid is string => typeof guid === 'string')
-      : [];
-  } catch {
-    return [];
-  }
-};
-
-const loadVolumes = (): Record<string, number> => {
-  try {
-    const stored = JSON.parse(localStorage.getItem(MIRROR_VOLUMES_KEY) ?? '{}');
-    if (!stored || typeof stored !== 'object' || Array.isArray(stored)) {
-      return {};
-    }
-    return Object.fromEntries(
-      Object.entries(stored as Record<string, unknown>)
-        .filter(([, value]) => typeof value === 'number')
-        .map(([guid, value]) => [guid, clampMirrorVolume(value as number)]),
-    );
-  } catch {
-    return {};
-  }
-};
+import { MAX_MIRROR_VOLUME } from './outputMirror';
+import useKeptSecondOutputs from './useKeptSecondOutputs';
+import usePageMirrors from './usePageMirrors';
 
 /** One endpoint, and whether it can currently be mirrored to. */
 export interface IMirrorTarget {
@@ -128,7 +90,6 @@ const listMediaOutputs = async (): Promise<IMediaOutputDevice[]> => {
       label: device.label,
       groupId: device.groupId,
     }));
-
   // Logged because this is the join the whole feature rests on, and when it
   // fails it fails silently: the panel can only say "cannot reach it", which
   // covers Chromium offering nothing at all and Chromium offering names that
@@ -141,46 +102,41 @@ const listMediaOutputs = async (): Promise<IMediaOutputDevice[]> => {
         .join(' | ') || 'none'
     }`,
   );
-
   return outputs;
 };
 
 /**
- * Own the mirrors: which endpoints could take one, which ones are chosen, and
- * the running graphs themselves.
+ * The second outputs as the card shows them: which endpoints could take
+ * one, which ones are chosen, and what plays.
  *
- * Several at once, because that is the feature — one capture fanned out to as
- * many outputs as asked for. The capture is shared and read-only to all of
- * them, so the cost of another is a stream, not another `getDisplayMedia`.
+ * On Windows main keeps the choice and plays them, with a window or without
+ * one, and this only shows what main says and sends what a hand changed
+ * (`useKeptSecondOutputs`). Elsewhere the page keeps and plays them itself
+ * (`usePageMirrors`).
  *
- * **The mirror applies no EQ, deliberately.** Equalizer APO hooks every
- * endpoint, and FluidEQ already writes a `Device:` block per assigned output —
- * so the profile for a mirrored speaker is applied to that speaker by APO, on
- * the way out, exactly as it is when you are listening on it directly. A
- * filter chain here would apply the same correction a second time, and a
- * doubled correction is doubled in dB: a 6 dB dip becomes 12, which is audible
- * as a hollow, phasey wrongness rather than as "a bit much".
- *
+ * **A second output applies no EQ of its own here, deliberately.** Equalizer
+ * APO hooks every endpoint, and FluidEQ already writes a `Device:` block per
+ * assigned output — so the profile for a second speaker is applied to that
+ * speaker on the way out, exactly as it is when you are listening on it
+ * directly. A filter chain here would apply the same correction a second
+ * time, and a doubled correction is doubled in dB: a 6 dB dip becomes 12,
+ * which is audible as a hollow, phasey wrongness rather than as "a bit much".
  */
 const useOutputMirror = () => {
   const native = window.electron?.platform === 'win32';
-  const { t } = useTranslation();
-  const { capture } = useLiveAudioControl();
   const [devices, setDevices] = useState<IAudioDevice[]>([]);
   const [outputs, setOutputs] = useState<IMediaOutputDevice[]>([]);
   const [assignments, setAssignments] = useState<
     IDeviceProfileSettings | undefined
   >(undefined);
-  const [selectedGuids, setSelectedGuids] = useState<string[]>(loadSelection);
-  const [volumes, setVolumes] = useState<Record<string, number>>(loadVolumes);
-
-  const [error, setError] = useState('');
 
   const load = useCallback(
     async (readDevices: () => Promise<IAudioDevice[]>) => {
       try {
         const [nextDevices, nextOutputs, nextSettings] = await Promise.all([
           readDevices(),
+          // Windows addresses the endpoint directly; Chromium's salted ids
+          // and device names are only needed where the page plays it.
           native ? Promise.resolve([]) : listMediaOutputs(),
           getDeviceProfileSettings(),
         ]);
@@ -238,85 +194,33 @@ const useOutputMirror = () => {
     };
   }, [refresh]);
 
-  /** The endpoint the loopback is capturing, which can never be a target. */
+  /** The main output, which can never be a second one of itself. */
   const captureSourceGuid = useMemo(
     () => devices.find((device) => device.isDefault)?.guid,
     [devices],
   );
-  // Picking an enabled secondary in the main output selector trades those
-  // two outputs, keeping every other selected secondary and its native
-  // token. Main retargets those running routes before releasing the obsolete
-  // hold. An unrelated main output still clears the old routing.
-  //
-  // Only on a genuine change between two known endpoints. The first reading
-  // arrives as undefined and then as a GUID, which is discovery rather than a
-  // switch, and clearing on it would throw away the selection restored from
-  // the last session every time the app started.
-  const lastCaptureSourceRef = useRef<string | undefined>(undefined);
-  useEffect(() => {
-    const previous = lastCaptureSourceRef.current;
-    lastCaptureSourceRef.current = captureSourceGuid;
-    if (
-      !previous ||
-      !captureSourceGuid ||
-      previous.toLowerCase() === captureSourceGuid.toLowerCase()
-    ) {
-      return;
-    }
-    setSelectedGuids((current) => {
-      if (current.length === 0) {
-        return current;
-      }
-      const next = current.some(
-        (guid) => guid.toLowerCase() === captureSourceGuid.toLowerCase(),
-      )
-        ? [
-            ...new Set(
-              current.map((guid) =>
-                guid.toLowerCase() === captureSourceGuid.toLowerCase()
-                  ? previous
-                  : guid,
-              ),
-            ),
-          ]
-        : [];
-      localStorage.setItem(MIRROR_TARGETS_KEY, JSON.stringify(next));
-      return next;
-    });
-  }, [captureSourceGuid]);
 
-  // Windows addresses the endpoint directly; Chromium's salted IDs and device
-  // names are only needed by the non-Windows fallback.
-  const desired = useMemo<IDesiredMirror[]>(() => {
-    const matches = native ? [] : matchAudioDevices(devices, outputs);
-    return devices.flatMap((device, index) => {
-      const sinkId = native ? device.guid : matches[index]?.sinkId;
-      return selectedGuids.includes(device.guid) &&
-        isEligibleMirrorTarget(device, captureSourceGuid) &&
-        sinkId
-        ? [{ guid: device.guid, sinkId }]
-        : [];
-    });
-  }, [native, devices, outputs, selectedGuids, captureSourceGuid]);
-  const onMirrorError = useCallback(
-    (mirrorError: unknown) => {
-      reportError('Second output failed', mirrorError);
-      setError(t('extraOutput.unmatched'));
-    },
-    [t],
-  );
-  const { runningGuids, delays, delayKinds } = useMirrorPlayback(
-    desired,
+  // Whoever keeps them: both are asked, and the one that is not this
+  // system's does nothing.
+  const kept = useKeptSecondOutputs(native);
+  const page = usePageMirrors(!native, devices, outputs, captureSourceGuid);
+  const {
+    selectedGuids,
     volumes,
-    native ? undefined : capture,
-    native,
-    captureSourceGuid,
-    onMirrorError,
-  );
-  useLiveAudioCapture(!native && selectedGuids.length > 0, 'work');
+    runningGuids,
+    delays,
+    delayKinds,
+    error,
+    toggle: toggleTarget,
+    setVolume: setTargetVolume,
+  } = native ? kept : page;
 
   const targets = useMemo<IMirrorTarget[]>(() => {
     const matches = matchAudioDevices(devices, outputs);
+    const has = (guids: readonly string[], guid: string) =>
+      guids.some((each) => sameEndpoint(each, guid));
+    const volumeOf = (guid: string) =>
+      Object.entries(volumes).find(([each]) => sameEndpoint(each, guid))?.[1];
     return devices.map((device, index) => {
       const match: IAudioDeviceMatch = native
         ? {
@@ -327,21 +231,18 @@ const useOutputMirror = () => {
           }
         : matches[index];
       const isEligible = isEligibleMirrorTarget(device, captureSourceGuid);
+      const isRunning = has(runningGuids, device.guid);
       return {
         device,
         match,
         isEligible,
         isUsable: isEligible && match.status === DeviceMatchEnum.MATCHED,
-        isSelected: selectedGuids.includes(device.guid),
-        isRunning: runningGuids.includes(device.guid),
+        isSelected: has(selectedGuids, device.guid),
+        isRunning,
         presetName: assignments?.assignments[device.id]?.presetName ?? '',
-        volume: volumes[device.guid] ?? MAX_MIRROR_VOLUME,
-        delayMs: runningGuids.includes(device.guid)
-          ? delays[device.guid]
-          : undefined,
-        delayKind: runningGuids.includes(device.guid)
-          ? delayKinds[device.guid]
-          : undefined,
+        volume: volumeOf(device.guid) ?? MAX_MIRROR_VOLUME,
+        delayMs: isRunning ? delays[device.guid] : undefined,
+        delayKind: isRunning ? delayKinds[device.guid] : undefined,
       };
     });
   }, [
@@ -366,25 +267,6 @@ const useOutputMirror = () => {
     () => targets.filter((target) => target.isSelected),
     [targets],
   );
-
-  const toggleTarget = useCallback((guid: string) => {
-    setError('');
-    setSelectedGuids((current) => {
-      const next = current.includes(guid)
-        ? current.filter((candidate) => candidate !== guid)
-        : [...current, guid];
-      localStorage.setItem(MIRROR_TARGETS_KEY, JSON.stringify(next));
-      return next;
-    });
-  }, []);
-
-  const setTargetVolume = useCallback((guid: string, value: number) => {
-    setVolumes((current) => {
-      const next = { ...current, [guid]: clampMirrorVolume(value) };
-      localStorage.setItem(MIRROR_VOLUMES_KEY, JSON.stringify(next));
-      return next;
-    });
-  }, []);
 
   return {
     error,

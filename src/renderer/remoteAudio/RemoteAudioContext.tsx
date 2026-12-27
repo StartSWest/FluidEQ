@@ -54,6 +54,7 @@ import GroupMediaTransportHost from './GroupMediaTransportHost';
 import { createLinkedSoundBook } from './linkedSoundBook';
 import { useFeatureOn } from '../utils/features';
 import acceptNowPlaying from './nowPlayingSignal';
+import { useWindowHold } from '../shell/useWindowHold';
 
 /**
  * Share Audio: the computers linked with this one, both ways, all to all.
@@ -146,6 +147,12 @@ const RemoteAudioProvider = ({ children }: { children: ReactNode }) => {
   }, [clearNetworkStats]);
 
   const playedHere = links.some((link) => playsHere(link, bothWays));
+  // A link is answered from this page, sending or heard here: it is not let
+  // go while the window is put away (`common/windowHold.ts`). Nor while main
+  // is being asked what was linked last time, which is linked again at
+  // launch: "none" said before that answer would be said of links to come.
+  const [isRestoringLinks, setIsRestoringLinks] = useState(false);
+  useWindowHold('share-audio', links.length > 0 || isRestoringLinks);
   useRemoteAudioLatencyReports(
     subscribeMeter,
     outputSinkIdRef,
@@ -297,10 +304,13 @@ const RemoteAudioProvider = ({ children }: { children: ReactNode }) => {
       return;
     }
     restoreAttemptedRef.current = true;
+    setIsRestoringLinks(true);
     bridge
       .hasSavedRemoteAudioLan()
       .then((saved) => (saved ? start() : undefined))
-      .catch(() => undefined);
+      .catch(() => undefined)
+      // In the turn the links found are drawn in, so the two are one change.
+      .finally(() => setIsRestoringLinks(false));
   }, [bridge, isShareOn, start]);
 
   useRemoteAudioRecovery(

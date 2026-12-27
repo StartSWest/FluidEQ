@@ -38,6 +38,7 @@ import {
 } from './liveSpectrumFrames';
 import type { ICapturedFrames } from './listening/capturedFrames';
 import type { ILiveFrame } from './liveFrameReader';
+import { holdWindow } from '../shell/useWindowHold';
 import {
   createLiveFrameStore,
   type ILiveFrameStore,
@@ -275,6 +276,9 @@ const useLiveOutputSpectrum = () => {
     (kind: TCaptureClaim = 'display') => {
       const claims = kind === 'work' ? workClaimsRef : displayClaimsRef;
       claims.current += 1;
+      // Heard as work, the sound is heard with nobody looking: the page is
+      // not let go while the window is put away (`common/windowHold.ts`).
+      const letPageGo = kind === 'work' ? holdWindow('listening') : undefined;
       // A fresh owner is a fresh set of attempts, for the same reason a fresh
       // mount is: the failures spent before this one arrived say nothing about
       // whether the machine will allow it now.
@@ -290,6 +294,7 @@ const useLiveOutputSpectrum = () => {
         }
         isReleased = true;
         claims.current -= 1;
+        letPageGo?.();
         if (!isCaptureWanted()) {
           isRetryPendingRef.current = false;
           stop();

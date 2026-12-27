@@ -39,6 +39,7 @@ import {
   TApoLayer,
   IHeadphoneSettings,
 } from '../../common/constants';
+import { POWER_CHANGED } from '../../common/power';
 import { DEFAULT_VOICING, IVoicingSettings } from '../../common/voicing';
 import { DEFAULT_DRIVER, IDriverSettings } from '../../common/driver';
 import { ISmartEqSettings } from '../../common/smartEq';
@@ -637,6 +638,22 @@ export const FluidEqProvider = ({ children }: IFluidEqProviderProps) => {
         )?.result?.preAmp;
         if (typeof applied === 'number' && Number.isFinite(applied)) {
           setPreAmp(applied);
+        }
+      },
+    );
+    return () => {
+      unsubscribe();
+    };
+  }, []);
+
+  // The power switch pressed from outside this window, by the on/off key or
+  // the tray: main made the change, and says where the switch is now.
+  useEffect(() => {
+    const unsubscribe = window.electron.ipcRenderer.on(
+      POWER_CHANGED,
+      (isOn) => {
+        if (typeof isOn === 'boolean') {
+          setIsEnabled(isOn);
         }
       },
     );

@@ -1,0 +1,120 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'color' as *;
+@use 'constant' as *;
+@use 'dialog' as dialog;
+@use 'spacing' as *;
+@use 'theme' as *;
+@use 'segmented';
+
+// The backdrop is About's: both open from the tools menu, at the same level.
+@use 'About';
+
+// "Out of sight" (`OutOfSightDialog.tsx`): three rows, each what plays on the
+// left and what it does on the right. Small: it is three choices, and a wide
+// frame put the names a hand's width from their answers.
+.dialog-frame.out-of-sight {
+  @include dialog.size(820px, 520px);
+}
+
+.out-of-sight__rows {
+  display: grid;
+  align-content: start;
+}
+
+// What it is and why keep whatever width the answer leaves; the answer keeps
+// its words on one line and goes under them where the two no longer fit
+// (`flex-wrap`, never a measured width: the longest of the twelve languages
+// is not the one this was drawn in).
+.out-of-sight__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0;
+  border-bottom: 1px solid color-mix(in srgb, $edge-tint 9%, transparent);
+  gap: 8px 16px;
+
+  &:last-child {
+    border-bottom: 0;
+  }
+}
+
+.out-of-sight__what {
+  display: grid;
+  min-width: min(14rem, 100%);
+  flex: 1 1 14rem;
+  gap: 2px;
+
+  b {
+    color: $text-primary;
+    font-size: $text-lead;
+    font-weight: $weight-semibold;
+  }
+
+  span {
+    color: $text-muted;
+    font-size: $text-body;
+    line-height: 1.4;
+  }
+}
+
+// Not a control: it says what is so, in the accent the chosen answers wear,
+// so the eye reads the three rows' right-hand sides as one column.
+.out-of-sight__always {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  padding: 5px 10px;
+  color: $secondary-light;
+  border: 1px solid color-mix(in srgb, $secondary-default 26%, transparent);
+  border-radius: $radius-m;
+  background: color-mix(in srgb, $secondary-default 14%, transparent);
+  font-size: $text-body;
+  font-weight: $weight-semibold;
+  gap: 6px;
+  white-space: nowrap;
+
+  svg {
+    width: 13px;
+    height: 13px;
+    flex: 0 0 auto;
+    fill: none;
+    stroke: currentcolor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 2.2;
+  }
+}
+
+// The app's own segmented track, as wide as its three answers and no wider;
+// on a narrow frame it takes the row and its answers share it.
+.out-of-sight__choice {
+  max-width: 100%;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+}
+
+// The row in the main menu that opens it, beside Start with Windows: its
+// name where the others have theirs, and an arrow where they have a switch.
+.menu-preference__open {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  place-items: center;
+
+  svg {
+    width: 12px;
+    height: 12px;
+    fill: none;
+    stroke: currentcolor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.8;
+  }
+}

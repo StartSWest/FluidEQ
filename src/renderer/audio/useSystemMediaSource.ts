@@ -136,39 +136,6 @@ export const shouldYieldToSystem = (
   somethingStarted &&
   (appOwner !== undefined || remotePlaying);
 
-/**
- * The program that just started over another that was already playing, if
- * that is what happened — the one that keeps the sound while the rest are
- * asked to stop.
- *
- * The rule had a hole the size of the machine: it was always "ours against
- * theirs", so a Netflix tab started over a playing Spotify was two programs
- * at once through one curve and nothing stopped either. Both are somebody
- * else's and neither is on this app's register, so the only thing that can
- * separate them is which one just started.
- *
- * A TRANSITION, for the reason the rest of this rule is one: Windows
- * republishes a player's state when nothing has happened, and a list read as
- * a state would stop the album somebody is listening to because the app
- * blinked.
- *
- * AND NOTHING WHEN EVERY PLAYER IS NEW TO US, which is what the first reading
- * after this app opens looks like. Two programs found already playing is not
- * somebody pressing play — nobody pressed anything, which of them is the
- * newer is not knowable from here, and silencing one of them for opening an
- * equaliser would be the app taking a decision it was never asked for.
- */
-export const startedOverOthers = (
-  known: ReadonlySet<string>,
-  playing: readonly string[],
-): string | undefined => {
-  const started = playing.filter((app) => !known.has(app));
-  if (started.length === 0 || started.length === playing.length) {
-    return undefined;
-  }
-  return started[started.length - 1];
-};
-
 export const useSystemMediaSource = (): void => {
   const playingOwner = usePlaybackOwner();
   /**
@@ -274,20 +241,15 @@ export const useSystemMediaSource = (): void => {
             }
           });
       }
-      // Who is playing out there, and who of them has just started. Both
-      // questions are asked of the whole machine rather than of the one
-      // session on the bar — see `startedOverOthers`.
+      // Who is playing out there, and whether any of them has just started:
+      // asked of the whole machine rather than of the one session on the bar.
+      // Two programs that are both somebody else's are kept to one at a time
+      // by main, beside the watcher, so that it holds while this page is let
+      // go (`main/systemMediaRule.ts`).
       const playingApps = snapshot?.playing ?? [];
       const known = knownPlayingAppsRef.current;
       const started = playingApps.some((app) => !known.has(app));
-      const winner = startedOverOthers(known, playingApps);
       knownPlayingAppsRef.current = new Set(playingApps);
-      // One player at a time between two programs that are both somebody
-      // else's. The one that just started keeps the sound and the rest are
-      // asked to stop, while the switch is on.
-      if (winner !== undefined && isSinglePlayerEnabled()) {
-        bridge.pauseOtherSystemPlayers(winner).catch(() => undefined);
-      }
       if (
         shouldYieldToSystem(
           started,

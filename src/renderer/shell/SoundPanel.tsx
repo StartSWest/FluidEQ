@@ -173,9 +173,10 @@ const SoundPanel = ({
           {/* Directly under the output picker: it is the same question asked
               twice over — that one chooses where the sound goes, this one
               adds a second somewhere. */}
-          {/* Awake behind the amp: it plays the mirror to the second output
-              (`useOutputMirror`), and asleep it would silence that output
-              the moment the window became the amp. */}
+          {/* Awake behind the amp. Where the page itself plays the second
+              outputs (`usePageMirrors`: anywhere but Windows, where main
+              keeps and plays them), asleep it would silence them the moment
+              the window became the amp. */}
           <ExtraOutputs engine={engine} isPaneShown={isShown} />
           {/* Sits with the output device because it answers the same question:
               what is this sound coming out of. */}

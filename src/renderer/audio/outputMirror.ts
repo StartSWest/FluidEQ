@@ -21,16 +21,17 @@ import type { TOutputDelayCallback } from '../../common/outputDelay';
 import type { IRemoteAudioPlaybackProfile } from '../remoteAudio/remoteAudioPlaybackProfiles';
 import workletUrl from '../remoteAudio/workletUrl';
 import { reportError } from '../utils/logger';
-import { startNativeMirror } from './nativeOutputMirror';
 
 /**
- * Windows mirrors use pre-endpoint process capture and playback in one native
- * helper. Its playback is excluded from capture, so A's EQ and the mirrored
- * signal never enter B's source. See nativeOutputMirror and remoteAudioCapture.
- *
- * Other platforms retain the shared-stream Web Audio fallback below. It owns
- * its source node and routes through a worklet to an explicit sink; no hidden
+ * A second output played by the page itself, where Windows is not what
+ * FluidEQ runs on: the shared-stream Web Audio mirror below. It owns its
+ * source node and routes through a worklet to an explicit sink; no hidden
  * media player adds a second playback queue.
+ *
+ * On Windows no page plays one: main keeps the second outputs and plays
+ * them from the engine or through its native helper, whose playback is
+ * excluded from the capture (`main/secondOutputKeeper.ts`,
+ * `remoteAudioCapture`).
  */
 
 /**
@@ -266,10 +267,6 @@ export const audioMirrorEngine: IMirrorEngine = {
 export interface IOutputMirrorOptions {
   /** The capture the spectrum is already drawing from. Not a new one. */
   capture?: ICaptureGraph;
-  /** Windows mirrors use the endpoint GUID and pre-APO native capture. */
-  guid?: string;
-  onFailure?: () => void;
-  signal?: AbortSignal;
   /** A Chromium sink id from the name bridge. Never `default`. */
   sinkId: string;
   /** Starting level, 0 to 1. Applied before the first sample plays. */
@@ -298,23 +295,11 @@ export interface IOutputMirror {
  */
 export const startOutputMirror = async ({
   capture,
-  guid,
-  onFailure,
-  signal,
   sinkId,
   volume = MAX_MIRROR_VOLUME,
   onDelay,
   engine = audioMirrorEngine,
 }: IOutputMirrorOptions): Promise<IOutputMirror> => {
-  if (guid) {
-    return startNativeMirror(
-      guid,
-      clampMirrorVolume(volume),
-      onFailure,
-      signal,
-      onDelay,
-    );
-  }
   if (!capture) {
     throw new Error('System audio capture is unavailable.');
   }

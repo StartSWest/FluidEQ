@@ -161,7 +161,14 @@ export type TToPlayer =
   /** Meanwhile, those shown in place of left and right (`audio/channelLine.ts`). */
   | { kind: 'channels'; channels: IChannelsJoined | undefined }
   /** The page is back: its frames alone again. */
-  | { kind: 'deafen' };
+  | { kind: 'deafen' }
+  /**
+   * The window is put away: what a drawing is made with is let go, and what
+   * stands on the canvas stays (`deviceClient.ts`, "Put away").
+   */
+  | { kind: 'rest' }
+  /** It is back: another design to ask, and the whole drawing made again. */
+  | { kind: 'wake'; design: MessagePort };
 
 export type TFromPlayer =
   | { kind: 'shown' }

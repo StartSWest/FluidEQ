@@ -6,6 +6,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import { type Dispatch, type SetStateAction, useEffect } from 'react';
 import { type IKaraokeMakerProject } from '../../common/karaoke/makerProject';
+import { useWindowHold } from '../shell/useWindowHold';
 
 interface IMakerJobControlsInput {
   cancelSeparation: () => void;
@@ -96,6 +97,9 @@ const useMakerJobControls = ({
    * run does.
    */
   const isModelWorking = isSeparating || analysisProgress !== undefined;
+  // The models run in this page: it is not let go under them while the
+  // window is put away (`common/windowHold.ts`).
+  useWindowHold('maker', isModelWorking);
   useEffect(() => {
     onModelWorkChange(isModelWorking);
   }, [isModelWorking, onModelWorkChange]);

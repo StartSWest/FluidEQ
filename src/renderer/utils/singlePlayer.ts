@@ -46,6 +46,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 import { useSyncExternalStore } from 'react';
+import { SINGLE_PLAYER_CHANNEL } from 'common/singlePlayer';
 
 const STORAGE_KEY = 'fluideq.singlePlayer';
 
@@ -68,7 +69,17 @@ const read = (): boolean => {
   }
 };
 
+/**
+ * Said to main each time it changes and once as the window loads: the half
+ * of the rule between two programs that are both somebody else's is kept
+ * there, where it holds while this page is let go
+ * (`main/systemMediaRule.ts`).
+ */
+const tellMain = (isOn: boolean) =>
+  window.electron?.ipcRenderer?.sendMessage?.(SINGLE_PLAYER_CHANNEL, [isOn]);
+
 let enabled = read();
+tellMain(enabled);
 
 /**
  * Told of every change of the switch, and of the linked computer it came
@@ -109,6 +120,7 @@ const change = (next: boolean, fromLink?: string) => {
     // Storage can be unavailable. The setting then lasts as long as the
     // window, which is better than refusing to change it at all.
   }
+  tellMain(next);
   emit();
   changeListeners.forEach((listener) => listener(next, fromLink));
 };

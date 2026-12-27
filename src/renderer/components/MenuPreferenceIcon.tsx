@@ -15,6 +15,13 @@ const PATHS = {
     'M1.2 8h3',
     'M1.8 10.4h2.6',
   ],
+  // An eye struck through, for the window out of sight (`MenuIcon`'s `away`,
+  // which its panel wears).
+  away: [
+    'M1.8 8s2.3-4 6.2-4 6.2 4 6.2 4-2.3 4-6.2 4-6.2-4-6.2-4',
+    'M9.7 8a1.7 1.7 0 1 1-3.4 0 1.7 1.7 0 0 1 3.4 0',
+    'M3 13 13 3',
+  ],
   // Power, for what happens when the machine starts.
   startup: ['M8 2.2v5', 'M4.7 4.4a5 5 0 1 0 6.6 0'],
   // A pin, for the amp's window kept over every other.

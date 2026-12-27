@@ -31,10 +31,12 @@ const said = (error: unknown) =>
  * `main/trayMenu.ts`): it says what the menu shows of it (the colours, the
  * power switch, Auto normalize, the preset and what plays) whenever one of
  * them changes and once more when the menu opens, and does what is pressed
- * there with the same switches the window's own controls use.
+ * there with the same switches the window's own controls use. The power
+ * switch is the one press that is not the window's: main has its position
+ * and presses it (`main/powerSwitch.ts`).
  *
- * Headless and mounted for the window's whole life, beside the on/off key:
- * the menu is opened while the window is hidden in the tray.
+ * Headless and mounted for the window's whole life: the menu is opened
+ * while the window is hidden in the tray.
  */
 const TrayMenuLink = () => {
   const power = useEqualizerPower();
@@ -70,8 +72,8 @@ const TrayMenuLink = () => {
 
   // Read at the press and at the ask, not subscribed with: the listeners
   // are made once.
-  const latest = useRef({ power, auto, source, stateKey });
-  latest.current = { power, auto, source, stateKey };
+  const latest = useRef({ auto, source, stateKey });
+  latest.current = { auto, source, stateKey };
 
   useEffect(() => {
     const bridge = window.electron?.ipcRenderer;
@@ -129,11 +131,6 @@ const TrayMenuLink = () => {
       window.electron?.ipcRenderer.onTrayMenuCommand?.((command) => {
         const now = latest.current;
         switch (command) {
-          case 'power':
-            if (!now.power.isBlockingError) {
-              now.power.toggle().catch(said);
-            }
-            break;
           case 'autoNormalize':
             if (!now.auto.isDisabled) {
               now.auto.toggle().catch(said);
