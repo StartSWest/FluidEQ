@@ -63,7 +63,7 @@ const subscription = {
 
   'subscription.sheet.eyebrow': 'Scenes and looks',
   'subscription.sheet.description':
-    "Every scene in Scenes, FluidEQ's own and the community's, and the looks in the Store (window themes, DSP skins, knobs, sliders, graph styles, top waves and meters), each from its day in Plus.",
+    "Every scene in Scenes, FluidEQ's own and the community's, and the looks in Plus (window themes, DSP skins, knobs, sliders, graph styles, top waves and meters), each from its day in Plus.",
   'subscription.sheet.heading':
     'Every scene, and the looks in Plus, while you have it',
   'subscription.sheet.lead':

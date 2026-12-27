@@ -212,7 +212,7 @@ const plus = {
     'FluidEQ का इक्वलाइज़र, ऑडियो इफ़ेक्ट, संगीत चलाना और ग्राफ़ की सामान्य स्टाइल। बिना साइन अप किए इस्तेमाल करें।',
   'plus.signedOut.account.title': 'मुफ़्त खाते के साथ',
   'plus.signedOut.account.body':
-    'स्टोर से सीन और लुक पाएँ (पहला सीन मुफ़्त), और स्टूडियो में अपने सीन बनाएँ।',
+    'Plus से सीन और लुक पाएँ (पहला सीन मुफ़्त), और स्टूडियो में अपने सीन बनाएँ।',
   'plus.signedOut.create': 'अपना मुफ़्त खाता बनाएँ',
   'plus.signedOut.createSub.one': 'और {count} सीन पाएँ',
   'plus.signedOut.createSub.few': 'और {count} सीन पाएँ',
@@ -220,10 +220,10 @@ const plus = {
   'plus.signedOut.createSub.other': 'और {count} सीन पाएँ',
   'plus.signedOut.haveAccount': 'पहले से खाता है?',
   'plus.signedOut.sceneGet': '{name}: इसे पाने के लिए खाता बनाएँ',
-  'plus.signedOut.storeKinds': 'स्टोर में सब कुछ',
+  'plus.signedOut.storeKinds': 'Plus में सब कुछ',
   'plus.signedOut.gallery.title': 'FluidEQ और उसके रचनाकारों के बनाए',
   'plus.signedOut.gallery.body':
-    'हर हफ़्ते नए सीन, और स्टोर में नई थीम, स्किन, कंट्रोल, तरंगें और मीटर।',
+    'हर हफ़्ते नए सीन, और Plus में नई थीम, स्किन, कंट्रोल, तरंगें और मीटर।',
   'plus.signedOut.studio.title': 'स्टूडियो में अपना बनाएँ',
   'plus.signedOut.studio.body':
     'उसे प्रकाशित करें, और जब भी कोई उसे भुगतान वाले क्रेडिट से पाए, आपको आधा क्रेडिट मिलेगा — मार्केटप्लेस खुलने तक हर सीन पर ज़्यादा से ज़्यादा 3 क्रेडिट।',

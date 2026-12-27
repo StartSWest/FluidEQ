@@ -56,7 +56,7 @@ const subscription: Partial<Dictionary> = {
 
   'subscription.sheet.eyebrow': 'シーンとルック',
   'subscription.sheet.description':
-    'シーンにあるすべてのシーン（FluidEQ のものもコミュニティのものも）と、ストアのルック（ウィンドウテーマ、DSP スキン、ノブ、スライダー、グラフスタイル、上部の波形、メーター）を、それぞれ Plus に入った日から。',
+    'シーンにあるすべてのシーン（FluidEQ のものもコミュニティのものも）と、Plus のルック（ウィンドウテーマ、DSP スキン、ノブ、スライダー、グラフスタイル、上部の波形、メーター）を、それぞれ Plus に入った日から。',
   'subscription.sheet.heading': 'Plus がある間、すべてのシーンと Plus のルック',
   'subscription.sheet.lead':
     'シーンはここでグラフとライトに、FluidWallpapers ではデスクトップに流れます。ルックは FluidEQ そのものを飾ります。サインインするどのコンピューターでも。',

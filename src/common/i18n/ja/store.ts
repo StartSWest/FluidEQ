@@ -30,7 +30,7 @@ const store: Partial<Dictionary> = {
   'store.error.signedOut':
     'クレジットを使うには、もう一度サインインしてください。',
   'store.error.unavailable':
-    'シーンストアはまだ開いていません。しばらくしてからお試しください。',
+    'シーンはまだ公開されていません。しばらくしてからお試しください。',
   'store.error.server':
     'こちらで問題が起きました。何も消費されていません。少し待ってからもう一度お試しください。',
   'store.error.unconfirmed':

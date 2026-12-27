@@ -180,7 +180,7 @@ const app = {
   'tabs.media': '온라인 미디어',
   'tabs.mediaShort': '미디어',
   'tabs.karaoke': '노래방',
-  'tabs.plus': '스토어',
+  'tabs.plus': 'Plus',
   'tabs.plusTab': 'Plus',
   'tabs.scrollBack': '탭을 뒤로 넘기기',
   'tabs.scrollForward': '탭을 앞으로 넘기기',

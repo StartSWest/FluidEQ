@@ -30,7 +30,7 @@ const store = {
   'store.error.offline':
     "Couldn't reach FluidEQ. Check your connection and try again.",
   'store.error.signedOut': 'Sign in again to use your credits.',
-  'store.error.unavailable': "The scene store isn't open yet. Try again later.",
+  'store.error.unavailable': "Scenes aren't open yet. Try again later.",
   'store.error.server':
     'Something went wrong on our side. Nothing was spent; try again in a moment.',
   'store.error.unconfirmed':

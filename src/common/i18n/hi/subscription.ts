@@ -56,7 +56,7 @@ const subscription: Partial<Dictionary> = {
 
   'subscription.sheet.eyebrow': 'सीन और लुक',
   'subscription.sheet.description':
-    'सीन में हर सीन, FluidEQ के अपने और समुदाय के, और स्टोर के लुक (विंडो थीम, DSP स्किन, नॉब, स्लाइडर, ग्राफ़ स्टाइल, ऊपरी तरंगें और मीटर), हर एक Plus में अपने दिन से।',
+    'सीन में हर सीन, FluidEQ के अपने और समुदाय के, और Plus के लुक (विंडो थीम, DSP स्किन, नॉब, स्लाइडर, ग्राफ़ स्टाइल, ऊपरी तरंगें और मीटर), हर एक Plus में अपने दिन से।',
   'subscription.sheet.heading': 'जब तक Plus आपके पास है, हर सीन और Plus के लुक',
   'subscription.sheet.lead':
     'सीन यहाँ आपके ग्राफ़ और लाइटों पर, और FluidWallpapers में आपके डेस्कटॉप पर चलते हैं; लुक खुद FluidEQ को सजाते हैं। हर उस कंप्यूटर पर जहाँ आप साइन इन करते हैं।',

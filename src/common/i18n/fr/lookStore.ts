@@ -7,7 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 /** The Store's looks; see `../en/lookStore.ts`. */
 const lookStore = {
   'lookStore.place.featured': 'À la une',
-  'lookStore.place.featured.blurb': 'Nouveau dans la Boutique',
+  'lookStore.place.featured.blurb': 'Nouveau dans Plus',
   'lookStore.place.scenes': 'Scènes',
   'lookStore.place.graphs': 'Styles de graphique',
   'lookStore.place.graphs.blurb':
@@ -117,7 +117,7 @@ const lookStore = {
   'lookStore.band.previous': 'Thème précédent',
   'lookStore.band.next': 'Thème suivant',
   'lookStore.arrival.title': 'Vous portez {name}',
-  'lookStore.arrival.back': 'Retour à la Boutique',
+  'lookStore.arrival.back': 'Retour à Plus',
   'lookStore.soon.title': 'Bientôt',
   'lookStore.soon.on': 'Sort le {date}',
   'lookStore.soon.yours': 'À vous · arrive le {date}',
@@ -138,11 +138,11 @@ const lookStore = {
   'lookStore.shelfParade.body.scene':
     'Les dernières scènes de FluidEQ et de la communauté, les plus récentes d’abord.',
   'lookStore.new': 'Nouveau',
-  'lookStore.notice.title': 'Nouveau dans la Boutique : {name}',
+  'lookStore.notice.title': 'Nouveau dans Plus : {name}',
   'lookStore.notice.yours':
     'Il est dans votre Plus : portez-le dès maintenant.',
   'lookStore.notice.see': 'Le voir',
-  'lookStore.notice.manyTitle': 'Nouveau dans la Boutique ({count})',
+  'lookStore.notice.manyTitle': 'Nouveau dans Plus ({count})',
   'lookStore.notice.manyMore': '{names} et {count} de plus',
   'lookStore.notice.seeAll': 'Les voir',
   'lookStore.open': 'Voir {name}',
@@ -150,12 +150,12 @@ const lookStore = {
   'lookStore.featured.seeAll': 'Tout voir',
   'lookStore.coming.title': 'Les looks arrivent',
   'lookStore.coming.body':
-    'Ce rayon se remplit dès que la Boutique l’ouvre. Les scènes sont déjà là.',
+    'Ce rayon se remplit dès que Plus l’ouvre. Les scènes sont déjà là.',
   'lookStore.coming.scenes': 'Voir les scènes',
   'lookStore.search': 'Rechercher par nom',
   'lookStore.search.clear': 'Effacer la recherche',
   'lookStore.failed':
-    'Impossible de joindre la Boutique. Vérifiez la connexion et réessayez.',
+    'Impossible de joindre Plus. Vérifiez la connexion et réessayez.',
   'lookStore.retry': 'Réessayer',
   'lookStore.worn.title': 'Apparence',
   'lookStore.worn.own': 'Celui de FluidEQ',

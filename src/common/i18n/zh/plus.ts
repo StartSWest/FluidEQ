@@ -200,7 +200,7 @@ const plus = {
     'FluidEQ 的均衡器、音频效果、音乐播放和图表的标准样式。无需注册即可使用。',
   'plus.signedOut.account.title': '有了免费账户',
   'plus.signedOut.account.body':
-    '从商店获取场景和外观（第一个场景免费），并在“工作室”中制作自己的场景。',
+    '从 Plus 获取场景和外观（第一个场景免费），并在“工作室”中制作自己的场景。',
   'plus.signedOut.create': '创建免费账户',
   'plus.signedOut.createSub.one': '并获得 {count} 个场景',
   'plus.signedOut.createSub.few': '并获得 {count} 个场景',
@@ -208,10 +208,10 @@ const plus = {
   'plus.signedOut.createSub.other': '并获得 {count} 个场景',
   'plus.signedOut.haveAccount': '已有账户？',
   'plus.signedOut.sceneGet': '{name}：创建账户即可获取',
-  'plus.signedOut.storeKinds': '商店里的一切',
+  'plus.signedOut.storeKinds': 'Plus 里的一切',
   'plus.signedOut.gallery.title': '由 FluidEQ 及其创作者制作',
   'plus.signedOut.gallery.body':
-    '每周都有新场景，商店里还有新的主题、皮肤、控件、波形和电平表。',
+    '每周都有新场景，Plus 里还有新的主题、皮肤、控件、波形和电平表。',
   'plus.signedOut.studio.title': '在工作室制作你自己的',
   'plus.signedOut.studio.body':
     '发布后，每当有人用付费点数获取它，你就能赚到半个点数；在市场开放之前，每个场景最多 3 点数。',

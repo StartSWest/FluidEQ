@@ -56,7 +56,7 @@ const subscription = {
 
   'subscription.sheet.eyebrow': '장면과 룩',
   'subscription.sheet.description':
-    '장면의 모든 장면(FluidEQ의 장면과 커뮤니티 장면)과 스토어의 룩(창 테마, DSP 스킨, 노브, 슬라이더, 그래프 스타일, 상단 파형, 미터)을 각각 Plus에 들어온 날부터.',
+    '장면의 모든 장면(FluidEQ의 장면과 커뮤니티 장면)과 Plus의 룩(창 테마, DSP 스킨, 노브, 슬라이더, 그래프 스타일, 상단 파형, 미터)을 각각 Plus에 들어온 날부터.',
   'subscription.sheet.heading': 'Plus가 있는 동안 모든 장면과 Plus의 룩',
   'subscription.sheet.lead':
     '장면은 여기서 그래프와 조명에, FluidWallpapers에서는 바탕 화면에 재생되고, 룩은 FluidEQ 자체를 꾸밉니다. 로그인하는 모든 컴퓨터에서.',

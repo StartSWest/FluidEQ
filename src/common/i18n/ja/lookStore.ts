@@ -7,7 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 /** The Store's looks; see `../en/lookStore.ts`. */
 const lookStore = {
   'lookStore.place.featured': 'おすすめ',
-  'lookStore.place.featured.blurb': 'ストアの新着',
+  'lookStore.place.featured.blurb': 'Plus の新着',
   'lookStore.place.scenes': 'シーン',
   'lookStore.place.graphs': 'グラフスタイル',
   'lookStore.place.graphs.blurb': 'グラフの描き方',
@@ -108,7 +108,7 @@ const lookStore = {
   'lookStore.band.previous': '前のテーマ',
   'lookStore.band.next': '次のテーマ',
   'lookStore.arrival.title': '{name} を使用中',
-  'lookStore.arrival.back': 'ストアに戻る',
+  'lookStore.arrival.back': 'Plus に戻る',
   'lookStore.soon.title': '近日公開',
   'lookStore.soon.on': '{date}に発売',
   'lookStore.soon.yours': 'あなたのもの · {date}に届きます',
@@ -128,10 +128,10 @@ const lookStore = {
   'lookStore.shelfParade.body.scene':
     'FluidEQ とコミュニティの最新シーンを新しい順に。',
   'lookStore.new': '新着',
-  'lookStore.notice.title': 'ストアの新着：{name}',
+  'lookStore.notice.title': 'Plus の新着：{name}',
   'lookStore.notice.yours': 'あなたの Plus に含まれています。今すぐ使えます。',
   'lookStore.notice.see': '見る',
-  'lookStore.notice.manyTitle': 'ストアの新着（{count}）',
+  'lookStore.notice.manyTitle': 'Plus の新着（{count}）',
   'lookStore.notice.manyMore': '{names} ほか {count} 件',
   'lookStore.notice.seeAll': '見る',
   'lookStore.open': '{name} を見る',
@@ -139,12 +139,12 @@ const lookStore = {
   'lookStore.featured.seeAll': 'すべて見る',
   'lookStore.coming.title': 'ルックは準備中です',
   'lookStore.coming.body':
-    'この棚は、ストアが開き次第いっぱいになります。シーンはもう並んでいます。',
+    'この棚は、Plus で公開され次第いっぱいになります。シーンはもう並んでいます。',
   'lookStore.coming.scenes': 'シーンを見る',
   'lookStore.search': '名前で検索',
   'lookStore.search.clear': '検索をクリア',
   'lookStore.failed':
-    'ストアに接続できませんでした。接続を確認して、もう一度お試しください。',
+    'Plus に接続できませんでした。接続を確認して、もう一度お試しください。',
   'lookStore.retry': '再試行',
   'lookStore.worn.title': '外観',
   'lookStore.worn.own': 'FluidEQ 標準',

@@ -22,7 +22,7 @@ const store = {
   'store.credits.getFree': '領取免費點數',
   'store.error.offline': '無法連線到 FluidEQ。請檢查你的連線並再試一次。',
   'store.error.signedOut': '請重新登入以使用你的點數。',
-  'store.error.unavailable': '場景商店尚未開放。請稍後再試。',
+  'store.error.unavailable': '場景尚未開放。請稍後再試。',
   'store.error.server': '我們這邊出了點問題。沒有花費任何點數，請稍後再試。',
   'store.error.unconfirmed': '請先驗證你的電子郵件地址。驗證碼在你的收件匣中。',
   'store.error.notOnSale': '這個點數包目前沒有販售。請選擇其他的。',

@@ -216,7 +216,7 @@ const plus = {
     'L’equalizzatore, gli effetti audio, la riproduzione musicale e gli stili standard del grafico di FluidEQ. Usali senza mai registrarti.',
   'plus.signedOut.account.title': 'Con un account gratuito',
   'plus.signedOut.account.body':
-    'Ottieni scene e look dal Negozio, la prima scena gratis, e crea le tue scene nello Studio.',
+    'Ottieni scene e look da Plus, la prima scena gratis, e crea le tue scene nello Studio.',
   'plus.signedOut.create': 'Crea il tuo account gratuito',
   'plus.signedOut.createSub.one': 'e ottieni {count} scena',
   'plus.signedOut.createSub.few': 'e ottieni {count} scene',
@@ -224,10 +224,10 @@ const plus = {
   'plus.signedOut.createSub.other': 'e ottieni {count} scene',
   'plus.signedOut.haveAccount': 'Hai già un account?',
   'plus.signedOut.sceneGet': '{name}: crea un account per ottenerla',
-  'plus.signedOut.storeKinds': 'Tutto nel Negozio',
+  'plus.signedOut.storeKinds': 'Tutto in Plus',
   'plus.signedOut.gallery.title': 'Create da FluidEQ e dai suoi autori',
   'plus.signedOut.gallery.body':
-    'Nuove scene ogni settimana, e nuovi temi, skin, controlli, onde e misuratori nel Negozio.',
+    'Nuove scene ogni settimana, e nuovi temi, skin, controlli, onde e misuratori in Plus.',
   'plus.signedOut.studio.title': 'Crea la tua nello Studio',
   'plus.signedOut.studio.body':
     'Pubblicala e guadagna mezzo credito ogni volta che qualcuno la ottiene con un credito pagato, fino a 3 crediti per scena finché non apre il marketplace.',

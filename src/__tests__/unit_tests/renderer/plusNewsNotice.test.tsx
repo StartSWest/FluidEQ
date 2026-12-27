@@ -207,7 +207,7 @@ describe('the card of what joined Plus', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
-  it('put away, the corner does not say the same looks again as new in the Store', async () => {
+  it('put away, the corner does not say the same looks again as new in Plus', async () => {
     mockShelf.listing = [
       look('synthwave', 'Synthwave', { soldSince: NOW - 3 * DAY }),
     ];
@@ -227,7 +227,7 @@ describe('the card of what joined Plus', () => {
 });
 
 describe('who gets the usual card instead', () => {
-  const inStore = 'New in the Store: Synthwave';
+  const inPlus = 'New in Plus: Synthwave';
   beforeEach(() => {
     mockShelf.listing = [
       look('synthwave', 'Synthwave', { soldSince: NOW - 3 * DAY }),
@@ -240,7 +240,7 @@ describe('who gets the usual card instead', () => {
     ['somebody with no news due', { trial: NO_NEWS }],
   ])('%s', async (_who, state) => {
     await open(state);
-    expect(card(inStore)).toBeInTheDocument();
+    expect(card(inPlus)).toBeInTheDocument();
     expect(bridge.dismissPlusTrial).not.toHaveBeenCalled();
   });
 
@@ -252,7 +252,7 @@ describe('who gets the usual card instead', () => {
       }),
     ];
     await open();
-    expect(card(inStore)).toBeInTheDocument();
+    expect(card(inPlus)).toBeInTheDocument();
     expect(bridge.dismissPlusTrial).not.toHaveBeenCalled();
   });
 });

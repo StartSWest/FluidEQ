@@ -55,7 +55,7 @@ const subscription = {
 
   'subscription.sheet.eyebrow': '場景和外觀',
   'subscription.sheet.description':
-    '「場景」中的所有場景，包括 FluidEQ 自己的和社群的，以及商店中的外觀（視窗主題、DSP 外觀、旋鈕、滑桿、圖表樣式、頂部波形和音量表），每個從其加入 Plus 的那天起。',
+    '「場景」中的所有場景，包括 FluidEQ 自己的和社群的，以及 Plus 中的外觀（視窗主題、DSP 外觀、旋鈕、滑桿、圖表樣式、頂部波形和音量表），每個從其加入 Plus 的那天起。',
   'subscription.sheet.heading': '只要你有 Plus，所有場景和 Plus 中的外觀都歸你',
   'subscription.sheet.lead':
     '場景在這裡的圖形和燈光上播放，也在 FluidWallpapers 的桌面上播放；外觀裝扮 FluidEQ 本身。在你登入的每台電腦上都可以。',

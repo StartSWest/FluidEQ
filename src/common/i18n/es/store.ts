@@ -29,7 +29,7 @@ const store: Partial<Dictionary> = {
     'No se pudo conectar con FluidEQ. Revisa tu conexión e inténtalo de nuevo.',
   'store.error.signedOut': 'Vuelve a iniciar sesión para usar tus créditos.',
   'store.error.unavailable':
-    'La tienda de escenas aún no está abierta. Inténtalo más tarde.',
+    'Las escenas aún no están disponibles. Inténtalo más tarde.',
   'store.error.server':
     'Algo falló de nuestro lado. No se gastó nada; inténtalo de nuevo en un momento.',
   'store.error.unconfirmed':

@@ -25,7 +25,7 @@ const store = {
     'FluidEQ에 연결할 수 없습니다. 연결을 확인하고 다시 시도하세요.',
   'store.error.signedOut': '크레딧을 사용하려면 다시 로그인하세요.',
   'store.error.unavailable':
-    '장면 스토어는 아직 열리지 않았습니다. 나중에 다시 시도하세요.',
+    '장면은 아직 열리지 않았습니다. 나중에 다시 시도하세요.',
   'store.error.server':
     '저희 쪽에서 문제가 생겼습니다. 사용된 크레딧은 없으니 잠시 후 다시 시도하세요.',
   'store.error.unconfirmed':

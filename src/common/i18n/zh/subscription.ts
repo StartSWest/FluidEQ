@@ -55,7 +55,7 @@ const subscription: Partial<Dictionary> = {
 
   'subscription.sheet.eyebrow': '场景和外观',
   'subscription.sheet.description':
-    '“场景”中的所有场景，包括 FluidEQ 自己的和社区的，以及商店中的外观（窗口主题、DSP 皮肤、旋钮、滑块、图表样式、顶部波形和电平表），每个从其加入 Plus 的那天起。',
+    '“场景”中的所有场景，包括 FluidEQ 自己的和社区的，以及 Plus 中的外观（窗口主题、DSP 皮肤、旋钮、滑块、图表样式、顶部波形和电平表），每个从其加入 Plus 的那天起。',
   'subscription.sheet.heading': '只要你有 Plus，所有场景和 Plus 中的外观都归你',
   'subscription.sheet.lead':
     '场景在这里的图形和灯光上播放，也在 FluidWallpapers 的桌面上播放；外观装扮 FluidEQ 本身。在你登录的每台电脑上都可以。',

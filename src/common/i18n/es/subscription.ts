@@ -56,7 +56,7 @@ const subscription: Partial<Dictionary> = {
 
   'subscription.sheet.eyebrow': 'Escenas y looks',
   'subscription.sheet.description':
-    'Todas las escenas de Escenas, las de FluidEQ y las de la comunidad, y los looks de la Tienda (temas de ventana, pieles del DSP, perillas, deslizadores, estilos de gráfica, ondas de arriba y medidores), cada uno desde su día en Plus.',
+    'Todas las escenas de Escenas, las de FluidEQ y las de la comunidad, y los looks de Plus (temas de ventana, pieles del DSP, perillas, deslizadores, estilos de gráfica, ondas de arriba y medidores), cada uno desde su día en Plus.',
   'subscription.sheet.heading':
     'Todas las escenas y los looks de Plus, mientras lo tengas',
   'subscription.sheet.lead':

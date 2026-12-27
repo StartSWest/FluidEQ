@@ -5,14 +5,14 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 /**
- * The Store (Ivan, 2026-12-11/12): the tab where Scenes stood, with the
+ * Plus, the tab (the Store until 3.2; Ivan, 2026-12-11/12), where Scenes stood, with the
  * scenes and the looks that are sold, DSP skins and window themes. A look is
  * got with credits, and is in Plus from its own day (a theme's parts from its
  * theme's, premium 0164); nothing that sounds is sold.
  */
 const lookStore = {
   'lookStore.place.featured': 'Featured',
-  'lookStore.place.featured.blurb': 'New in the Store',
+  'lookStore.place.featured.blurb': 'New in Plus',
   'lookStore.place.scenes': 'Scenes',
   'lookStore.place.graphs': 'Graph styles',
   'lookStore.place.graphs.blurb': 'Styles the graph is drawn in',
@@ -114,7 +114,7 @@ const lookStore = {
   'lookStore.band.previous': 'Previous theme',
   'lookStore.band.next': 'Next theme',
   'lookStore.arrival.title': 'You are wearing {name}',
-  'lookStore.arrival.back': 'Back to the Store',
+  'lookStore.arrival.back': 'Back to Plus',
   'lookStore.soon.title': 'Coming soon',
   'lookStore.soon.on': 'Out on {date}',
   'lookStore.soon.yours': 'Yours · arrives on {date}',
@@ -134,10 +134,10 @@ const lookStore = {
   'lookStore.shelfParade.body.scene':
     'The latest scenes from FluidEQ and the community, newest first.',
   'lookStore.new': 'New',
-  'lookStore.notice.title': 'New in the Store: {name}',
+  'lookStore.notice.title': 'New in Plus: {name}',
   'lookStore.notice.yours': 'It is in your Plus: wear it now.',
   'lookStore.notice.see': 'See it',
-  'lookStore.notice.manyTitle': 'New in the Store ({count})',
+  'lookStore.notice.manyTitle': 'New in Plus ({count})',
   'lookStore.notice.manyMore': '{names} and {count} more',
   'lookStore.notice.seeAll': 'See them',
   'lookStore.open': 'See {name}',
@@ -145,12 +145,12 @@ const lookStore = {
   'lookStore.featured.seeAll': 'See all',
   'lookStore.coming.title': 'Looks are on their way',
   'lookStore.coming.body':
-    'This shelf fills as soon as the Store opens it. Scenes are ready now.',
+    'This shelf fills as soon as Plus opens it. Scenes are ready now.',
   'lookStore.coming.scenes': 'See scenes',
   'lookStore.search': 'Search by name',
   'lookStore.search.clear': 'Clear search',
   'lookStore.failed':
-    'The Store could not be reached. Check the connection and try again.',
+    'Plus could not be reached. Check the connection and try again.',
   'lookStore.retry': 'Try again',
   'lookStore.worn.title': 'Look',
   'lookStore.worn.own': 'FluidEQ’s own',

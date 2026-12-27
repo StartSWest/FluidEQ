@@ -29,7 +29,7 @@ const store: Partial<Dictionary> = {
     'FluidEQ से जुड़ा नहीं जा सका। अपना कनेक्शन जाँचें और फिर कोशिश करें।',
   'store.error.signedOut':
     'अपने क्रेडिट इस्तेमाल करने के लिए फिर से साइन इन करें।',
-  'store.error.unavailable': 'सीन स्टोर अभी खुला नहीं है। बाद में कोशिश करें।',
+  'store.error.unavailable': 'सीन अभी उपलब्ध नहीं हैं। बाद में कोशिश करें।',
   'store.error.server':
     'हमारी तरफ़ कुछ गड़बड़ हुई। कुछ भी खर्च नहीं हुआ; थोड़ी देर में फिर कोशिश करें।',
   'store.error.unconfirmed':

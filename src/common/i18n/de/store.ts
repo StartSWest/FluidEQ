@@ -30,7 +30,7 @@ const store: Partial<Dictionary> = {
   'store.error.signedOut':
     'Melden Sie sich erneut an, um Ihre Credits zu nutzen.',
   'store.error.unavailable':
-    'Der Szenen-Shop ist noch nicht geöffnet. Versuchen Sie es später erneut.',
+    'Szenen sind noch nicht verfügbar. Versuchen Sie es später erneut.',
   'store.error.server':
     'Bei uns ist etwas schiefgelaufen. Es wurde nichts ausgegeben; versuchen Sie es gleich noch einmal.',
   'store.error.unconfirmed':

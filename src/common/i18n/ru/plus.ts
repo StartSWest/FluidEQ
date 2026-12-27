@@ -213,7 +213,7 @@ const plus = {
     'Эквалайзер, аудиоэффекты, воспроизведение музыки и стандартные стили графика FluidEQ. Пользуйтесь ими, вообще не регистрируясь.',
   'plus.signedOut.account.title': 'С бесплатным аккаунтом',
   'plus.signedOut.account.body':
-    'Получайте сцены и стили в Магазине (первую сцену — бесплатно) и создавайте свои сцены в «Студии».',
+    'Получайте сцены и стили в Plus (первую сцену — бесплатно) и создавайте свои сцены в «Студии».',
   'plus.signedOut.create': 'Создать бесплатный аккаунт',
   'plus.signedOut.createSub.one': 'и получить {count} сцену',
   'plus.signedOut.createSub.few': 'и получить {count} сцены',
@@ -221,10 +221,10 @@ const plus = {
   'plus.signedOut.createSub.other': 'и получить {count} сцены',
   'plus.signedOut.haveAccount': 'Уже есть аккаунт?',
   'plus.signedOut.sceneGet': '{name}: создайте аккаунт, чтобы получить её',
-  'plus.signedOut.storeKinds': 'Всё в Магазине',
+  'plus.signedOut.storeKinds': 'Всё в Plus',
   'plus.signedOut.gallery.title': 'От FluidEQ и его авторов',
   'plus.signedOut.gallery.body':
-    'Новые сцены каждую неделю, а в Магазине — новые темы, скины, регуляторы, волны и индикаторы.',
+    'Новые сцены каждую неделю, а в Plus — новые темы, скины, регуляторы, волны и индикаторы.',
   'plus.signedOut.studio.title': 'Создайте свою в «Студии»',
   'plus.signedOut.studio.body':
     'Опубликуйте её и получайте полкредита каждый раз, когда кто-то получает её за платный кредит, — до 3 кредитов за сцену, пока не откроется маркетплейс.',

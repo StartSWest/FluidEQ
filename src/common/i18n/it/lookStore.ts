@@ -7,7 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 /** The Store's looks; see `../en/lookStore.ts`. */
 const lookStore = {
   'lookStore.place.featured': 'In evidenza',
-  'lookStore.place.featured.blurb': 'Novità nel Negozio',
+  'lookStore.place.featured.blurb': 'Novità in Plus',
   'lookStore.place.scenes': 'Scene',
   'lookStore.place.graphs': 'Stili del grafico',
   'lookStore.place.graphs.blurb': 'Gli stili con cui è disegnato il grafico',
@@ -114,7 +114,7 @@ const lookStore = {
   'lookStore.band.previous': 'Tema precedente',
   'lookStore.band.next': 'Tema successivo',
   'lookStore.arrival.title': 'Stai usando {name}',
-  'lookStore.arrival.back': 'Torna al Negozio',
+  'lookStore.arrival.back': 'Torna a Plus',
   'lookStore.soon.title': 'Presto in arrivo',
   'lookStore.soon.on': 'Esce il {date}',
   'lookStore.soon.yours': 'Tuo · arriva il {date}',
@@ -134,10 +134,10 @@ const lookStore = {
   'lookStore.shelfParade.body.scene':
     'Le ultime scene di FluidEQ e della community, prima le più recenti.',
   'lookStore.new': 'Nuovo',
-  'lookStore.notice.title': 'Nuovo nel Negozio: {name}',
+  'lookStore.notice.title': 'Nuovo in Plus: {name}',
   'lookStore.notice.yours': 'È nel tuo Plus: usalo subito.',
   'lookStore.notice.see': 'Vedilo',
-  'lookStore.notice.manyTitle': 'Novità nello Store ({count})',
+  'lookStore.notice.manyTitle': 'Novità in Plus ({count})',
   'lookStore.notice.manyMore': '{names} e altri {count}',
   'lookStore.notice.seeAll': 'Vederli',
   'lookStore.open': 'Vedi {name}',
@@ -145,12 +145,12 @@ const lookStore = {
   'lookStore.featured.seeAll': 'Vedi tutti',
   'lookStore.coming.title': 'I look stanno arrivando',
   'lookStore.coming.body':
-    'Questo scaffale si riempie appena il Negozio lo apre. Le scene ci sono già.',
+    'Questo scaffale si riempie appena Plus lo apre. Le scene ci sono già.',
   'lookStore.coming.scenes': 'Vedi le scene',
   'lookStore.search': 'Cerca per nome',
   'lookStore.search.clear': 'Cancella la ricerca',
   'lookStore.failed':
-    'Impossibile raggiungere il Negozio. Controlla la connessione e riprova.',
+    'Impossibile raggiungere Plus. Controlla la connessione e riprova.',
   'lookStore.retry': 'Riprova',
   'lookStore.worn.title': 'Aspetto',
   'lookStore.worn.own': 'Quello di FluidEQ',

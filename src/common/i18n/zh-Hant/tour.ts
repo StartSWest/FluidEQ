@@ -176,8 +176,8 @@ const tour = {
     '場景也可以是真正的 3D 世界，隨大鼓踏步，在高潮時躍起。',
   'tour.studio.point3':
     '複製 AI 提示詞後，你的 AI 助理就能看到你的場景，並聽出歌曲的起伏。',
-  'tour.studio.how': '開啟「商店」，選擇「場景」，然後按下「建立場景」。',
-  'tour.studio.open': '開啟商店',
+  'tour.studio.how': '開啟 Plus，選擇「場景」，然後按下「建立場景」。',
+  'tour.studio.open': '開啟 Plus',
   'tour.studio.imageAlt':
     '工作室的舞台上正在播放 Alpine：雪峰與極光下的湖泊，下方是用 AI 製作場景的三個步驟，以及兩則說明：所有帳戶皆可免費使用，已發布的場景可供製作者免費播放。',
   'tour.studio.earned': '已發布：你可免費播放',
@@ -241,14 +241,14 @@ const tour = {
   'tour.plus.subtitle': '場景、工作室、燈光和更多',
   'tour.plus.lead':
     '一整個分頁的附加功能，支持 FluidEQ 持續成長：由顯示卡繪製的場景、讓你自己創作的工作室、桌面背景和動態照明。每個場景只要一個點數，永遠屬於你；等化器、效果架和播放器則一如既往地免費。',
-  'tour.plus.point1': '在「商店」登入：確認的帳戶可免費獲得起步點數。',
+  'tour.plus.point1': '在 Plus 登入：確認的帳戶可免費獲得起步點數。',
   'tour.plus.point2':
     '點數包一次付清，付款前會以淺白的文字說明條款。不會自動續訂，應用程式也絕不會看到你的卡片資料。',
   'tour.plus.point3':
     '每個場景都可以先觀看，取得後則能在你登入的每台電腦上播放。',
   'tour.plus.how':
-    '開啟「商店」：「場景」、外觀和「動態照明」位於其左側，「場景」裡的「建立場景」會開啟工作室。',
-  'tour.plus.open': '開啟商店',
+    '開啟 Plus：「場景」、外觀和「動態照明」位於其左側，「場景」裡的「建立場景」會開啟工作室。',
+  'tour.plus.open': '開啟 Plus',
   'tour.plus.imageAlt':
     '「場景」分頁：側邊有畫廊、工作室和動態照明，畫廊中有 Chrome、Bloom、Aurora、Alpine 和 Neon City。',
   'tour.scene.alpine': '阿爾卑斯山',
@@ -268,7 +268,7 @@ const tour = {
   'tour.visualizers.point3':
     '自動切換外觀、全螢幕顯示，並在「檢視」中設定場景的起音和釋放時間。',
   'tour.visualizers.how':
-    '按一下圖表上的外觀名稱，然後在「場景」下方選擇外觀，或在「商店」→「場景」中瀏覽所有外觀。',
+    '按一下圖表上的外觀名稱，然後在「場景」下方選擇外觀，或在 Plus →「場景」中瀏覽所有外觀。',
   'tour.visualizers.open': '開啟 EQ',
   'tour.visualizers.imageAlt':
     'Alpine：夜晚湖畔群山的場景，在圖表的 EQ 曲線下方播放，下面還有另外四個場景。',
@@ -282,8 +282,8 @@ const tour = {
   'tour.lighting.point3':
     '即時預覽會畫出你自己的桌面發光的樣子。此功能仍是測試版：請告訴我們你的裝置表現如何。',
   'tour.lighting.how':
-    '開啟「商店」→「動態照明」並將其開啟，然後在圖表上放一個場景。',
-  'tour.lighting.open': '開啟商店',
+    '開啟 Plus →「動態照明」並將其開啟，然後在圖表上放一個場景。',
+  'tour.lighting.open': '開啟 Plus',
   'tour.lighting.imageAlt':
     '鍵盤、滑鼠和滑鼠墊以 Neon City 的粉紅、紫和青色發光。',
   'tour.share.kicker': '每台電腦，雙向傳送',
@@ -549,7 +549,7 @@ const tour = {
     '它使用安裝在這台電腦上的 Claude Code 和你自己的方案，並顯示剩餘的額度。',
   'tour.chat.how':
     '開啟「{plus}」，在側欄選擇「{studio}」，挑選或新建一個場景，然後在舞台旁的輸入框中輸入。',
-  'tour.chat.open': '開啟商店',
+  'tour.chat.open': '開啟 Plus',
   'tour.chat.imageAlt':
     '工作室的舞台與聊天視窗：要求讓舞台燈光隨小鼓閃爍，回覆的步驟逐一出現，版本 2 旁有「還原」，播放版本 2 時舞台燈光開始閃爍。',
   'tour.chat.ask': '讓舞台燈光隨小鼓閃爍。',

@@ -7,7 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 /** The Store's looks; see `../en/lookStore.ts`. */
 const lookStore = {
   'lookStore.place.featured': 'Избранное',
-  'lookStore.place.featured.blurb': 'Новое в Магазине',
+  'lookStore.place.featured.blurb': 'Новое в Plus',
   'lookStore.place.scenes': 'Сцены',
   'lookStore.place.graphs': 'Стили графика',
   'lookStore.place.graphs.blurb': 'Стили, которыми рисуется график',
@@ -112,7 +112,7 @@ const lookStore = {
   'lookStore.band.previous': 'Предыдущая тема',
   'lookStore.band.next': 'Следующая тема',
   'lookStore.arrival.title': 'Сейчас на вас: {name}',
-  'lookStore.arrival.back': 'Назад в «Магазин»',
+  'lookStore.arrival.back': 'Назад в Plus',
   'lookStore.soon.title': 'Скоро',
   'lookStore.soon.on': 'Выходит {date}',
   'lookStore.soon.yours': 'Ваш · придёт {date}',
@@ -132,10 +132,10 @@ const lookStore = {
   'lookStore.shelfParade.body.scene':
     'Последние сцены от FluidEQ и сообщества, сначала самые новые.',
   'lookStore.new': 'Новое',
-  'lookStore.notice.title': 'Новое в Магазине: {name}',
+  'lookStore.notice.title': 'Новое в Plus: {name}',
   'lookStore.notice.yours': 'Он в вашем Plus: наденьте его прямо сейчас.',
   'lookStore.notice.see': 'Посмотреть',
-  'lookStore.notice.manyTitle': 'Новое в Магазине ({count})',
+  'lookStore.notice.manyTitle': 'Новое в Plus ({count})',
   'lookStore.notice.manyMore': '{names} и ещё {count}',
   'lookStore.notice.seeAll': 'Посмотреть',
   'lookStore.open': 'Открыть {name}',
@@ -143,12 +143,12 @@ const lookStore = {
   'lookStore.featured.seeAll': 'Смотреть все',
   'lookStore.coming.title': 'Стили уже в пути',
   'lookStore.coming.body':
-    'Эта полка заполнится, как только «Магазин» её откроет. Сцены уже здесь.',
+    'Эта полка заполнится, как только Plus её откроет. Сцены уже здесь.',
   'lookStore.coming.scenes': 'Смотреть сцены',
   'lookStore.search': 'Поиск по названию',
   'lookStore.search.clear': 'Очистить поиск',
   'lookStore.failed':
-    'Не удалось связаться с Магазином. Проверьте подключение и попробуйте снова.',
+    'Не удалось связаться с Plus. Проверьте подключение и попробуйте снова.',
   'lookStore.retry': 'Повторить',
   'lookStore.worn.title': 'Оформление',
   'lookStore.worn.own': 'Свой у FluidEQ',
