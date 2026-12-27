@@ -2,7 +2,9 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
 import { clipboard, ipcMain, type BrowserWindow } from 'electron';
+import log from 'electron-log';
 import {
+  WINDOW_CAPTURE_COPY,
   WINDOW_CAPTURE_DROP,
   WINDOW_CAPTURE_PREVIEW,
   WINDOW_CAPTURE_TAKE,
@@ -15,7 +17,12 @@ import registerWindowCaptureIpc from '../../../main/ipc/windowCapture';
  */
 jest.mock('electron', () => ({
   ipcMain: { handle: jest.fn(), removeHandler: jest.fn() },
-  clipboard: { writeImage: jest.fn() },
+  clipboard: { write: jest.fn(() => Promise.resolve()) },
+  ClipboardItem: jest.fn((items: Record<string, Blob>) => ({ items })),
+}));
+jest.mock('electron-log', () => ({
+  __esModule: true,
+  default: { warn: jest.fn() },
 }));
 
 const picture = {
@@ -23,6 +30,7 @@ const picture = {
   getSize: () => ({ width: 2560, height: 1392 }),
   resize: jest.fn(() => ({ toDataURL: () => 'data:small' })),
   toDataURL: () => 'data:large',
+  toPNG: () => Buffer.from('the png'),
 };
 const contents = {
   mainFrame: {},
@@ -44,15 +52,26 @@ const answer = (channel: string, event: unknown = own) => {
   return found[1](event as Parameters<(typeof found)[1]>[0]);
 };
 
+/** What was last put on the clipboard, by its kind and what is in it. */
+const copied = async () => {
+  const [items] = jest.mocked(clipboard.write).mock.calls[0] as unknown as [
+    { items: Record<string, Blob> }[],
+  ];
+  const [[kind, blob]] = Object.entries(items[0].items);
+  const text = Buffer.from(await blob.arrayBuffer()).toString();
+  return `${kind}: ${text}`;
+};
+
 beforeEach(() => {
   jest.clearAllMocks();
+  jest.mocked(clipboard.write).mockResolvedValue(undefined);
   picture.isEmpty.mockReturnValue(false);
   registerWindowCaptureIpc(() => window);
 });
 
 it('answers that it is taken before anything is done with it', async () => {
   expect(await answer(WINDOW_CAPTURE_TAKE)).toBe(true);
-  expect(clipboard.writeImage).not.toHaveBeenCalled();
+  expect(clipboard.write).not.toHaveBeenCalled();
   expect(picture.resize).not.toHaveBeenCalled();
 
   expect(await answer(WINDOW_CAPTURE_PREVIEW)).toEqual({
@@ -60,7 +79,24 @@ it('answers that it is taken before anything is done with it', async () => {
     width: 2560,
     height: 1392,
   });
-  expect(clipboard.writeImage).toHaveBeenCalledWith(picture);
+  expect(await copied()).toBe('image/png: the png');
+});
+
+it('puts the picture on the clipboard again when it is asked to', async () => {
+  await answer(WINDOW_CAPTURE_TAKE);
+  expect(clipboard.write).not.toHaveBeenCalled();
+  expect(await answer(WINDOW_CAPTURE_COPY)).toBe(true);
+  expect(await copied()).toBe('image/png: the png');
+});
+
+it('shows the picture when the clipboard is refused, and says that it was not copied', async () => {
+  await answer(WINDOW_CAPTURE_TAKE);
+  jest.mocked(clipboard.write).mockRejectedValue(new Error('held'));
+  expect(await answer(WINDOW_CAPTURE_PREVIEW)).toMatchObject({
+    preview: 'data:small',
+  });
+  expect(await answer(WINDOW_CAPTURE_COPY)).toBe(false);
+  expect(log.warn).toHaveBeenCalledTimes(2);
 });
 
 it('has no picture to show for one that is empty, was never taken, or was let go', async () => {

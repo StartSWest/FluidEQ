@@ -15,7 +15,7 @@ two demonstration endpoints and touches nothing.
 
 Exact versions are in `package.json` and `pnpm-workspace.yaml`.
 
-- Electron 43, React 19, TypeScript 6 (pinned by a workspace override),
+- Electron 44, React 19, TypeScript 6 (pinned by a workspace override),
   webpack 5 (configs in `.erb/configs/`), Jest 29 with `jest-cucumber`,
   WebdriverIO + `electron-chromedriver` for the cucumber suite.
 - CommonJS project (`"type": "commonjs"`). pnpm, pinned via `packageManager`.
