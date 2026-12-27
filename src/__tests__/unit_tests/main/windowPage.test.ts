@@ -14,6 +14,7 @@ import {
   WINDOW_WAKE_CHANNEL,
 } from '../../../common/windowMode';
 import {
+  askApp,
   createWindowPage,
   registerWindowPage,
   restUrlOf,
@@ -197,12 +198,17 @@ it('keeps what is asked of a sleeping page, wakes it for that, and has it done o
   windowPage.toApp('preset-link', { id: 7 });
   // Woken once and told nothing more: there is no app yet to hear it.
   expect(send.mock.calls).toEqual([[WINDOW_WAKE_CHANNEL]]);
+  // Nor when its app is in place: it has read nothing of FluidEQ yet, and
+  // would answer for an empty one.
   windowPage.appDrawn();
+  expect(send).toHaveBeenCalledTimes(1);
+  windowPage.arrived();
   expect(send.mock.calls.slice(1)).toEqual([
     ['tray-command', 'next'],
     ['preset-link', { id: 7 }],
   ]);
-  // Done once: the app drawing itself again repeats nothing.
+  // Done once: its next word, or the app drawing itself again, repeats nothing.
+  windowPage.arrived();
   windowPage.appDrawn();
   expect(send).toHaveBeenCalledTimes(3);
 
@@ -238,7 +244,16 @@ describe('whoever has something for a window’s app to do', () => {
     sendToApp(contents, 'tray-command', 'previous');
     expect(send.mock.calls).toEqual([[WINDOW_WAKE_CHANNEL]]);
     windowPage.appDrawn();
+    windowPage.arrived();
     expect(send).toHaveBeenLastCalledWith('tray-command', 'previous');
+  });
+
+  it('asks a page with no keeper straight, for whoever waits on its answer', () => {
+    // No question about a page that is gone: who asks and waits holds one
+    // that is there, and a pretend page in a test need not say so.
+    const send = jest.fn();
+    askApp({ send }, 'an-ask', { id: 1 });
+    expect(send.mock.calls).toEqual([['an-ask', { id: 1 }]]);
   });
 
   it('says nothing to a window that is gone and has no page kept', () => {
@@ -256,6 +271,88 @@ describe('whoever has something for a window’s app to do', () => {
     await windowPage.letGo();
     wakeApp(contents);
     expect(send.mock.calls).toEqual([[WINDOW_WAKE_CHANNEL]]);
+  });
+});
+
+describe('a page woken with its window still out of sight', () => {
+  it('goes again behind the picture it already stood behind: no other is taken', async () => {
+    const { windowPage, capture, send } = page();
+    await windowPage.letGo();
+    // The tray's menu asks it something; the app comes up unseen, answers.
+    windowPage.toApp('tray-menu-ask');
+    windowPage.appDrawn();
+    windowPage.arrived();
+    await windowPage.letGo();
+    // A second capture would be the first picture, pressed again.
+    expect(capture).toHaveBeenCalledTimes(1);
+    send.mockClear();
+    windowPage.restReady();
+    expect(send.mock.calls).toEqual([[WINDOW_REST_PICTURE_CHANNEL, PICTURE]]);
+
+    // Control: seen in between, the window has moved on and is taken anew.
+    windowPage.seen();
+    windowPage.appDrawn();
+    await windowPage.letGo();
+    expect(capture).toHaveBeenCalledTimes(2);
+  });
+
+  it('is done with its picture once the app is drawn in sight', async () => {
+    const { windowPage, state, capture } = page();
+    await windowPage.letGo();
+    windowPage.wake();
+    // Back on screen by the time its app is up: what it shows was painted.
+    state.isAway = false;
+    windowPage.appDrawn();
+    state.isAway = true;
+    await windowPage.letGo();
+    expect(capture).toHaveBeenCalledTimes(2);
+  });
+
+  it('wakes a sleeping page when its window is seen, as a plain waking does', async () => {
+    const { windowPage, send } = page();
+    await windowPage.letGo();
+    windowPage.seen();
+    expect(send.mock.calls).toEqual([[WINDOW_WAKE_CHANNEL]]);
+    expect(windowPage.isAsleep()).toBe(true);
+    windowPage.appDrawn();
+    expect(windowPage.isAsleep()).toBe(false);
+  });
+});
+
+describe('a page that slept, asked something before it has read what it keeps', () => {
+  it('is asked on its first word, even when that comes before its first frame', async () => {
+    const { windowPage, send } = page();
+    await windowPage.letGo();
+    windowPage.toApp('sound-chat-ask', { what: 'read' });
+    windowPage.arrived();
+    expect(send).toHaveBeenLastCalledWith('sound-chat-ask', { what: 'read' });
+    expect(windowPage.isAsleep()).toBe(false);
+  });
+
+  it('stays, and is asked, when its first word comes as it was being let go again', async () => {
+    const { windowPage, capture, loadURL, send } = page();
+    await windowPage.letGo();
+    windowPage.wake();
+    windowPage.appDrawn();
+    // Up and unspoken, with something to do. Nothing holds it yet, so its
+    // word lets it go in the same breath as it would make it hear.
+    windowPage.toApp('taskbar-transport', 'next');
+    windowPage.seen();
+    const taking = pending<Awaited<ReturnType<typeof capture>>>();
+    capture.mockReturnValueOnce(taking.promise);
+    const going = windowPage.letGo();
+    windowPage.arrived();
+    taking.settle({ isEmpty: () => false, toJPEG: () => Buffer.from('x') });
+    await going;
+    expect(send).toHaveBeenLastCalledWith('taskbar-transport', 'next');
+    expect(loadURL).toHaveBeenCalledTimes(1);
+    expect(windowPage.isAsleep()).toBe(false);
+  });
+
+  it('is told at once when it never slept, whether or not it has ever spoken', () => {
+    const { windowPage, send } = page();
+    windowPage.toApp('tray-command', 'next');
+    expect(send.mock.calls).toEqual([['tray-command', 'next']]);
   });
 });
 

@@ -768,7 +768,14 @@ const windowUnload = createWindowUnload({
   log: (message) => log.info(message),
 });
 followMainHolds(windowUnload);
-registerWindowHoldsIpc(getMainWindow, windowUnload);
+registerWindowHoldsIpc(getMainWindow, {
+  pageSaid: (holds) => {
+    // Its word is also its arrival, and that first: what was asked of a
+    // page that slept goes out before anybody decides whether it can go.
+    windowPage?.arrived();
+    windowUnload.pageSaid(holds);
+  },
+});
 // What plays from the window itself, a video or a Karaoke song, when the
 // window is put away: the question its listener is asked once, on the
 // desktop (`common/outOfSight.ts`).

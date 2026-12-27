@@ -32,7 +32,8 @@ import { createMcpHandler } from './mcpProtocol';
 import type { ILookRequest } from './lookRequest';
 import watchPictures from './watchPictures';
 import { createStudioTools, waveFor, type TLookOutcome } from './studioTools';
-import { holdWindowPage } from '../windowUnload';
+import { askApp, isAppAsleep } from '../windowPage';
+import { keepWindowPage } from '../windowUnload';
 
 /**
  * The Studio's agent door: the member's own AI assistant asking FluidEQ to
@@ -201,8 +202,17 @@ export const createStudioAgentDoor = ({
     nextAsk += 1;
     const full: IStudioAgentDrawAsk = { ...ask, id: nextAsk };
     return new Promise((resolve) => {
-      waiting.set(full.id, { ask: full, resolve });
-      page.send('studio-agent-draw', full);
+      // Kept until it has answered, and woken for it if it sleeps: the ask
+      // goes out once the app is up (`windowPage.ts`).
+      const release = keepWindowPage('studio-agent');
+      waiting.set(full.id, {
+        ask: full,
+        resolve: (answer) => {
+          release();
+          resolve(answer);
+        },
+      });
+      askApp(page, 'studio-agent-draw', full);
     });
   };
 
@@ -216,8 +226,12 @@ export const createStudioAgentDoor = ({
     nextAsk += 1;
     const ask: IStudioAgentHearAsk = { id: nextAsk, song };
     return new Promise((resolve) => {
-      hearing.set(ask.id, resolve);
-      page.send('studio-agent-hear', ask);
+      const release = keepWindowPage('studio-agent');
+      hearing.set(ask.id, (answer) => {
+        release();
+        resolve(answer);
+      });
+      askApp(page, 'studio-agent-hear', ask);
     });
   };
 
@@ -328,9 +342,8 @@ export const createStudioAgentDoor = ({
     try {
       listeningOn = await server.listen(settings.port);
       failed = false;
-      // What comes in by it asks the page to draw and to hear: the page is
-      // not let go while the window is put away (`windowUnload.ts`).
-      holdWindowPage('studio-agent', true);
+      // Open, it keeps nothing: the window's page is kept, and woken if it
+      // sleeps, by each thing asked of it (`draw`, `hear`).
       if (listeningOn !== settings.port) {
         // Kept, so the address the member copied stays right next time.
         settings = { ...settings, port: listeningOn };
@@ -348,7 +361,6 @@ export const createStudioAgentDoor = ({
       return;
     }
     listeningOn = undefined;
-    holdWindowPage('studio-agent', false);
     await server.close();
   };
 
@@ -441,7 +453,9 @@ export const createStudioAgentDoor = ({
     // A reload, a crash or a closed window answers nothing it was asked
     // before; the page that loads next says it is ready again itself. Only
     // the main frame leaving counts: a frame inside the page loading is not
-    // the page going.
+    // the page going. Nor is the page being let go with its window put away
+    // (`windowPage.ts`): it sleeps, is woken by the next thing asked of it,
+    // and says it is ready again as its app comes up.
     const gone = () => {
       forgetPage?.();
       giveUpWaiting();
@@ -452,7 +466,7 @@ export const createStudioAgentDoor = ({
       inPlace: boolean,
       mainFrame: boolean,
     ) => {
-      if (mainFrame && !inPlace) {
+      if (mainFrame && !inPlace && !isAppAsleep(page)) {
         gone();
       }
     };

@@ -71,19 +71,37 @@ export interface IWindowPageDeps {
 export interface IWindowPage {
   /** Lets the page go, if it is up and the window still away. */
   letGo: () => Promise<void>;
-  /** The window is wanted: its page wakes, if it sleeps or is on its way to. */
+  /**
+   * The app is wanted, whoever wants it: its page wakes, if it sleeps or is
+   * on its way to. The window may well stay out of sight (the tray's menu,
+   * an assistant of the member's own asking something).
+   */
   wake: () => void;
+  /**
+   * The window is back in sight: its page wakes, and the next time it goes
+   * a new picture of it is taken.
+   */
+  seen: () => void;
   /** The sleeping page listens (`WINDOW_REST_READY_CHANNEL`). */
   restReady: () => void;
   /** The sleeping page has its picture drawn (`WINDOW_REST_SHOWN_CHANNEL`). */
   restShown: () => void;
   /** The sleeping page woke by itself (`WINDOW_WOKE_CHANNEL`). */
   pageWoke: () => void;
-  /** The app has drawn itself (`RENDERER_READY_EVENT`): the picture is done with. */
+  /**
+   * The app is up (`RENDERER_READY_EVENT`): drawn, or put in place out of
+   * sight where no frame is drawn.
+   */
   appDrawn: () => void;
+  /**
+   * The page has said what holds it (`common/windowHold.ts`), which it does
+   * once it has read what it keeps: now it can be asked things, and what
+   * was asked of it while it slept is sent.
+   */
+  arrived: () => void;
   /** Asleep, or on its way there: the app is not up to be asked anything. */
   isAsleep: () => boolean;
-  /** Something for the app to do: now, or once it is woken and drawn. */
+  /** Something for the app to do: now, or once it is woken and has arrived. */
   toApp: (channel: string, ...args: unknown[]) => void;
 }
 
@@ -112,11 +130,28 @@ export const createWindowPage = ({
   let picture = '';
   /** What was asked of the app while it slept, oldest first. */
   const asked: [channel: string, args: unknown[]][] = [];
+  // ASKED ONLY ONCE IT HAS ARRIVED. An app in place has drawn itself, and has
+  // not yet read the sound, the outputs or the lists from disk: an assistant
+  // asking what plays of a page woken for that very question would be told
+  // of an empty FluidEQ, and a tray command would act on one. So a page that
+  // slept is asked nothing until its first word. A page never let go is told
+  // things as it always was, whether or not it ever speaks.
+  let hasArrived = true;
 
   const tell = (channel: string, ...args: unknown[]) => {
     if (!contents.isDestroyed()) {
       contents.send(channel, ...args);
     }
+  };
+
+  /** What was asked of it while it could not hear, sent to an app that can. */
+  const tellAsked = () => {
+    if (asked.length === 0 || (state !== 'up' && state !== 'leaving')) {
+      return;
+    }
+    // With something to do, a page on its way out stays (see `toApp`).
+    state = 'up';
+    asked.splice(0).forEach(([channel, args]) => tell(channel, ...args));
   };
 
   /** Whether it is still to go: not woken meanwhile, and the window still away. */
@@ -129,18 +164,26 @@ export const createWindowPage = ({
     }
     state = 'leaving';
     try {
-      const taken = await contents.capturePage();
-      if (!isStillLeaving()) {
-        return;
+      // NO NEW PICTURE OF A PAGE NOBODY SAW. Woken with its window still out
+      // of sight, the app came up under the picture it slept behind and
+      // drew no frame: a capture now would be that same picture, pressed
+      // into a JPEG once more, and softer at every turn of an assistant
+      // that asks something every minute.
+      if (picture === '') {
+        const taken = await contents.capturePage();
+        if (!isStillLeaving()) {
+          return;
+        }
+        picture = taken.isEmpty()
+          ? ''
+          : `data:image/jpeg;base64,${taken.toJPEG(PICTURE_QUALITY).toString('base64')}`;
       }
-      picture = taken.isEmpty()
-        ? ''
-        : `data:image/jpeg;base64,${taken.toJPEG(PICTURE_QUALITY).toString('base64')}`;
       await endPageWork();
       if (!isStillLeaving()) {
         return;
       }
       state = 'asleep';
+      hasArrived = false;
       log('The window is put away with nothing to do: its page is let go.');
       await contents.loadURL(restUrlOf(appUrl()));
     } catch (error) {
@@ -181,6 +224,12 @@ export const createWindowPage = ({
   return {
     letGo,
     wake,
+    seen: () => {
+      // Whatever it stood behind is taken away by the page once it paints
+      // (`start.tsx`): the picture kept here is of a window that has moved on.
+      picture = '';
+      wake();
+    },
     restReady: () => {
       if (state === 'asleep') {
         tell(WINDOW_REST_PICTURE_CHANNEL, picture);
@@ -198,6 +247,8 @@ export const createWindowPage = ({
       });
     },
     pageWoke: () => {
+      // It came into sight or was touched: seen, as in `seen`.
+      picture = '';
       if (state === 'asleep') {
         state = 'waking';
       }
@@ -207,14 +258,25 @@ export const createWindowPage = ({
         // `asleep` too: loaded whole by something that knows nothing of this.
         state = 'up';
       }
-      if (state === 'up') {
+      if (state === 'up' && !isAway()) {
+        // In sight, it has painted: its next leaving takes a new picture.
         picture = '';
-        asked.splice(0).forEach(([channel, args]) => tell(channel, ...args));
       }
+      if (hasArrived) {
+        tellAsked();
+      }
+    },
+    arrived: () => {
+      hasArrived = true;
+      if (state === 'waking' || state === 'asleep') {
+        // Its first word before its first frame: read and listening is up.
+        state = 'up';
+      }
+      tellAsked();
     },
     isAsleep: () => state === 'asleep' || state === 'waking',
     toApp: (channel, ...args) => {
-      if (state === 'asleep' || state === 'waking') {
+      if (state === 'asleep' || state === 'waking' || !hasArrived) {
         asked.push([channel, args]);
         wake();
         return;
@@ -256,3 +318,25 @@ export const sendToApp = (
 
 /** The app in `contents` is about to be needed: its page wakes, if it sleeps. */
 export const wakeApp = (contents: object): void => pages.get(contents)?.wake();
+
+/** Whether the app in `contents` sleeps or is waking: not up to answer yet. */
+export const isAppAsleep = (contents: object): boolean =>
+  pages.get(contents)?.isAsleep() === true;
+
+/**
+ * Something asked of the app in `page` by whoever waits on its answer, and
+ * so holds a page it knows is there: through its keeper where the window
+ * has one, woken for it if it sleeps, and straight to it where it has none.
+ */
+export const askApp = (
+  page: Pick<IPageContents, 'send'>,
+  channel: string,
+  ...args: unknown[]
+): void => {
+  const kept = pages.get(page);
+  if (kept) {
+    kept.toApp(channel, ...args);
+  } else {
+    page.send(channel, ...args);
+  }
+};

@@ -10,7 +10,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * Every "kept" case stands beside the one change that then lets it go, so a
  * controller that never unloads fails as surely as one that always does.
  */
-import { createWindowUnload } from '../../../main/windowUnload';
+import {
+  createWindowUnload,
+  followMainHolds,
+  holdWindowPage,
+  keepWindowPage,
+} from '../../../main/windowUnload';
 
 const controller = () => {
   const unload = jest.fn();
@@ -145,5 +150,51 @@ describe('letting the page of a window put away go', () => {
     // Said again as it stands: nothing new was put away.
     windowUnload.putAway(true);
     expect(log).not.toHaveBeenCalled();
+  });
+});
+
+describe('what main keeps the page for, said from wherever it is known', () => {
+  afterEach(() => followMainHolds(undefined));
+
+  it('reaches the window being followed, and tells the next one what stands', () => {
+    const first = { hold: jest.fn() };
+    followMainHolds(first);
+    holdWindowPage('tray', true);
+    expect(first.hold).toHaveBeenLastCalledWith('tray', true);
+    // A window made later hears it, though it was said before it existed.
+    const second = { hold: jest.fn() };
+    followMainHolds(second);
+    expect(second.hold).toHaveBeenCalledWith('tray', true);
+    holdWindowPage('tray', false);
+    expect(second.hold).toHaveBeenLastCalledWith('tray', false);
+    // The one no longer followed hears no more.
+    expect(first.hold).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the page from the first thing asked of it to the last one answered', () => {
+    const window = { hold: jest.fn() };
+    followMainHolds(window);
+    window.hold.mockClear();
+    const one = keepWindowPage('sound-agent');
+    const two = keepWindowPage('sound-agent');
+    expect(window.hold).toHaveBeenLastCalledWith('sound-agent', true);
+    one();
+    // Said twice, one release lets go of one ask and no more.
+    one();
+    expect(window.hold).not.toHaveBeenCalledWith('sound-agent', false);
+    two();
+    expect(window.hold).toHaveBeenLastCalledWith('sound-agent', false);
+  });
+
+  it('lets the page of a window put away go once the last ask is answered', () => {
+    const { unload, windowUnload } = controller();
+    followMainHolds(windowUnload);
+    windowUnload.pageSaid([]);
+    const release = keepWindowPage('studio-agent');
+    windowUnload.putAway(true);
+    // Something is being answered: an open door alone would not keep it.
+    expect(unload).not.toHaveBeenCalled();
+    release();
+    expect(unload).toHaveBeenCalledTimes(1);
   });
 });

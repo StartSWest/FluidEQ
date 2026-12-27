@@ -57,6 +57,7 @@ import createIdeasShown from './ideasShown';
 import createScenesTool from './scenesTool';
 import createWhatsNewTool from './whatsNewTool';
 import createWindowAsks from './windowAsks';
+import { keepWindowPage } from '../windowUnload';
 
 /**
  * Everything the chat needs for pictures, wired to the window: the asks
@@ -283,17 +284,22 @@ export const createChatPictures = ({
     higgsfield.forgetSeen();
   };
 
+  // The window's page is kept while it does any of these, as for a door's
+  // ask (`windowAsks.ts`): a chat's turn can outlast the window being seen.
+  const keep = () => keepWindowPage('studio-agent');
   const packs = createWindowAsks<IStudioChatPackAsk, TStudioChatPackAnswer>({
     channel: 'studio-chat-pack',
     pageOf,
     signalOf,
     read: readPacked,
+    keep,
   });
   const videos = createWindowAsks<IStudioChatVideoAsk, TStudioChatVideoAnswer>({
     channel: 'studio-chat-video',
     pageOf,
     signalOf,
     read: readFrames,
+    keep,
   });
   const ideaTrials = createWindowAsks<
     IStudioIdeaTrialAsk,
@@ -303,6 +309,7 @@ export const createChatPictures = ({
     pageOf,
     signalOf,
     read: (raw, ask) => readIdeaTrialAnswer(raw, ask.sources.length),
+    keep,
   });
   // Every chat's ideas, so no chat shows the member one shown before.
   const ideasShown = createIdeasShown(root, logger);

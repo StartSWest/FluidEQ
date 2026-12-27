@@ -18,12 +18,21 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * the page's.
  *
  * WHAT HOLDS IT. The page says what it is doing that only it can do
- * (`common/windowHold.ts`), and main holds it for what main knows first: the
- * two doors an assistant from outside comes in by (Tune with AI's and the
- * Studio's), whose tools ask the page what it hears and has it draw; and the
- * tray's menu while it is open, which shows what the page says of itself and
- * has the page do what is pressed there. Any one of them keeps the page,
- * exactly as it was kept before this existed.
+ * (`common/windowHold.ts`), and main holds it for what main knows first:
+ * something asked of the page that it has not answered yet (`keepWindowPage`:
+ * a tool of Tune with AI or of the Studio reading what plays or having a
+ * scene drawn, for the app's own chat or for an assistant from outside), and
+ * the tray's menu while it is open, which shows what the page says of itself
+ * and has the page do what is pressed there.
+ *
+ * SOMETHING GOING ON HOLDS IT, NEVER A SWITCH LEFT ON. The two doors an
+ * assistant from outside comes in by used to hold the page for as long as
+ * they stood open, which for anybody who uses an AI of their own is always:
+ * on the first real window this ran in, the page was never once let go
+ * (2026-12-27, "keeps its page for: library, games, studio-agent,
+ * sound-agent"). A door is in main and needs no page to stand open. What
+ * comes in by it wakes the page if it sleeps (`windowPage.ts`, `toApp`),
+ * holds it while it answers, and lets it go again.
  *
  * A PAGE THAT HAS NOT SPOKEN HOLDS IT. Until the page loading says what it
  * holds, it is not idle, it is starting: a window that starts in the tray
@@ -128,6 +137,30 @@ export const holdWindowPage = (
 ): void => {
   said.set(reason, isHeld);
   following?.hold(reason, isHeld);
+};
+
+/**
+ * The page kept for as long as something asked of it is being answered, and
+ * no longer: taken once for each thing asked, and let go by what it returns
+ * as each is answered. A door standing open asks nothing and keeps nothing.
+ */
+const asked = new Map<TMainWindowHold, number>();
+
+export const keepWindowPage = (reason: TMainWindowHold): (() => void) => {
+  asked.set(reason, (asked.get(reason) ?? 0) + 1);
+  holdWindowPage(reason, true);
+  let isKept = true;
+  return () => {
+    if (!isKept) {
+      return;
+    }
+    isKept = false;
+    const left = (asked.get(reason) ?? 1) - 1;
+    asked.set(reason, left);
+    if (left === 0) {
+      holdWindowPage(reason, false);
+    }
+  };
 };
 
 /** The controller that takes main's holds from here on, with those said so far. */

@@ -40,6 +40,7 @@ import {
   systemLaunch,
 } from './agentProviders/agentOpen';
 import { systemEnv } from '../studioChat/claudeCode';
+import { keepWindowPage } from '../windowUnload';
 import createClaudeCodeProvider from './agentProviders/claudeCodeProvider';
 import {
   createFileProviders,
@@ -109,6 +110,7 @@ export const createSoundChat = ({
     pageOf,
     signalOf,
     read: readSoundAnswer,
+    keep: () => keepWindowPage('sound-agent'),
   });
   /** Work the window does for the tuning `key`, asked of it with the key. */
   const askFor =

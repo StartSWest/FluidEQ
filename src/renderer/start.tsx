@@ -24,6 +24,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 // order the whole window's CSS cascades in, and only the first import of a
 // sheet places it. See the file.
 import './styles/cascade';
+import { useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import { RENDERER_READY_EVENT } from 'common/constants';
 import { PRODUCT_NAME } from 'common/branding';
@@ -32,6 +33,7 @@ import { loadLocale } from 'common/i18n';
 import App from './App';
 import { preloadLaunchTour } from './components/featureTour/featureTourPage';
 import ErrorBoundary from './ErrorBoundary';
+import watchAppUp from './shell/appUp';
 import { dropRestPicture } from './shell/pageRest';
 import watchWindowSeen from './shell/windowSeen';
 import looksAtHand from './store/looksAtHand';
@@ -86,18 +88,32 @@ window.addEventListener(
 // the system's (`utils/tooltipLayer.ts`).
 installTooltipLayer();
 
+/**
+ * Says when React has put the app in place for the first time. Its effect
+ * runs after the app's own, since it stands after the app in the tree: by
+ * then whatever in the app listens to main is listening.
+ */
+const InPlace = ({ onInPlace }: { onInPlace: () => void }) => {
+  useEffect(onInPlace, [onInPlace]);
+  return null;
+};
+
 const container = document.getElementById('root') as HTMLElement;
 const root = createRoot(container);
 
 const start = () => {
   const loaded = now();
-  // Outermost on purpose. React tears down the whole tree when a render
-  // throws, so without something above App a single bad frame leaves an empty
-  // window with nothing on screen to explain it.
+  const { up, painted, committed } = watchAppUp();
+  // The boundary outermost over the app on purpose. React tears down the
+  // whole tree when a render throws, so without something above App a single
+  // bad frame leaves an empty window with nothing on screen to explain it.
   root.render(
-    <ErrorBoundary>
-      <App />
-    </ErrorBoundary>,
+    <>
+      <ErrorBoundary>
+        <App />
+      </ErrorBoundary>
+      <InPlace onInPlace={committed} />
+    </>,
   );
   watchWindowSeen();
 
@@ -109,18 +125,25 @@ const start = () => {
    * and then filled in. This waits for the frame after React's first commit,
    * which is the first one with an interface in it.
    *
-   * Two nested rAFs rather than one: the first runs before the browser paints
-   * the commit, the second after it.
+   * Two frames rather than one: the first runs before the browser paints the
+   * commit, the second after it. A page woken with its window still out of
+   * sight draws none, and says it once the app is in place (`shell/appUp.ts`).
    */
-  requestAnimationFrame(() => {
-    requestAnimationFrame(() => {
-      const stages: IPageStages = { ran, loaded, painted: now() };
-      window.electron.ipcRenderer.sendMessage(RENDERER_READY_EVENT, [stages]);
-      // Woken from sleep, the picture of where the window was left has stood
-      // over all of this: the app is drawn under it now.
-      dropRestPicture();
-    });
-  });
+  const sayUp = () => {
+    const stages: IPageStages = { ran, loaded, painted: now() };
+    window.electron.ipcRenderer.sendMessage(RENDERER_READY_EVENT, [stages]);
+  };
+  up.then(sayUp).catch((error: unknown) =>
+    reportError('Telling main the window is up', error),
+  );
+  // Woken from sleep, the picture of where the window was left has stood
+  // over all of this. It goes when the app has really been drawn under it,
+  // never before: out of sight it stays, to be what is seen first.
+  painted
+    .then(dropRestPicture)
+    .catch((error: unknown) =>
+      reportError('Taking away the picture the window slept behind', error),
+    );
 };
 
 // The language the window opens in is loaded before anything is drawn, so the

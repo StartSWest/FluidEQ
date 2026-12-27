@@ -602,9 +602,10 @@ export const createMainWindowFactory = ({
           if (!created.isDestroyed()) {
             created.webContents.send(WINDOW_PUT_AWAY_CHANNEL, isPutAway);
           }
-          // Back, its page is woken before anything else hears of it.
+          // Back in sight, its page is woken before anything else hears of
+          // it, and the picture it stood behind is done with.
           if (!isPutAway) {
-            page.wake();
+            page.seen();
           }
           windowUnload?.putAway(isPutAway);
         });
