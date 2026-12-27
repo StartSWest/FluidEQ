@@ -145,7 +145,7 @@ it('opens on their own window, with the first theme coming across it', () => {
   );
   expect(
     screen.getByRole('slider', { name: 'Compare the window now with yours' }),
-  ).toHaveValue('44');
+  ).toHaveValue('0');
 });
 
 it('says there are many themes and new ones every week, and never how many', () => {

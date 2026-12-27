@@ -37,6 +37,9 @@ $stage-dark: #04131a;
 // from its head to its foot, and what it reaches past the middle at each end.
 $curtain-slant: 9.46deg;
 $curtain-reach: 9cqh;
+// Where the line's middle is: at `--at` of the width, and at an end the rest of
+// its lean further, out of the picture whole (`Curtain.tsx`).
+$curtain-line: calc(var(--at) * 1cqw + var(--beyond) * #{$curtain-reach});
 $arrow: 56px;
 
 .dress-stage {
@@ -247,7 +250,7 @@ $arrow: 56px;
   left: 0;
   width: calc(100cqw + 2 * #{$curtain-reach});
   overflow: hidden;
-  transform: translateX(calc(var(--at) * 1cqw)) skewX(-$curtain-slant);
+  transform: translateX($curtain-line) skewX(-$curtain-slant);
 }
 
 .dress-curtain__still {
@@ -256,7 +259,7 @@ $arrow: 56px;
   bottom: 0;
   left: 0;
   width: 100cqw;
-  transform: skewX($curtain-slant) translateX(calc(var(--at) * -1cqw));
+  transform: skewX($curtain-slant) translateX(calc(-1 * #{$curtain-line}));
 }
 
 .dress-curtain__line {
@@ -266,7 +269,7 @@ $arrow: 56px;
   left: -1.5px;
   width: 3px;
   background: var(--stage-tint);
-  transform: translateX(calc(var(--at) * 1cqw)) skewX(-$curtain-slant);
+  transform: translateX($curtain-line) skewX(-$curtain-slant);
 }
 
 .dress-curtain__grip {
@@ -280,7 +283,8 @@ $arrow: 56px;
   border-radius: 50%;
   background: var(--stage-tint);
   color: $stage-dark;
-  transform: translateX(calc(var(--at) * 1cqw));
+  // Never past an edge: half of it stays, and the arrow on it says which way.
+  transform: translateX(clamp(0px, #{$curtain-line}, 100cqw));
 
   svg {
     width: 22px;
@@ -304,7 +308,12 @@ $arrow: 56px;
   font-size: $text-lead;
   font-weight: $weight-semibold;
   pointer-events: none;
+  transition: opacity $motion-base;
   @include truncate;
+
+  &.is-away {
+    opacity: 0;
+  }
 }
 
 .dress-curtain__tag--over {
@@ -326,8 +335,9 @@ $arrow: 56px;
   outline: 3px solid $stage-ink;
 }
 
-// As it opens: a moment of their own window, and the line comes across it.
-$curtain-comes: 760ms cubic-bezier(0.5, 0, 0.15, 1) 260ms backwards;
+// As it opens: a moment of their own window, and the line comes across it,
+// from one side to the other.
+$curtain-comes: 1080ms cubic-bezier(0.5, 0, 0.15, 1) 260ms backwards;
 
 .dress-curtain__edge {
   animation: dress-curtain-edge $curtain-comes;

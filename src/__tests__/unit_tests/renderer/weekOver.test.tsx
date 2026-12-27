@@ -160,7 +160,7 @@ describe('the free week ended', () => {
     expect(screen.getByAltText('Now')).toBeVisible();
     expect(
       screen.getByRole('slider', { name: 'Compare the window now with yours' }),
-    ).toHaveValue('44');
+    ).toHaveValue('0');
     // Their own two windows: nothing to turn to, and nothing else to be bought.
     expect(screen.queryByRole('button', { name: /^Next: / })).toBeNull();
     expect(screen.queryByRole('button', { name: /Just this one/ })).toBeNull();
