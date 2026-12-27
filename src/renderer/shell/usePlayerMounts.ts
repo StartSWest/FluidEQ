@@ -26,6 +26,7 @@ import useSilenceHold, { MEDIA_SILENCE_HOLD_MS } from '../audio/useSilenceHold';
 import { giveUpTakeOver, readTakeOver, useIsTakingOver } from '../dsp/takeOver';
 import {
   readRememberedTransportOwner,
+  useLastStarted,
   useLastTransportOwner,
 } from '../audio/transportSource';
 import { useFeatureOn } from '../utils/features';
@@ -33,6 +34,7 @@ import { useHasPendingKaraokeHandoff } from '../library/karaokeHandoff';
 import type { ILibraryRevealRequest } from '../library/LibraryWorkspace';
 import { useSceneLook } from '../utils/graphStyle';
 import type { TWorkspaceTab } from '../workspaceTabs';
+import { useIsWindowHeldFor } from './useWindowHold';
 
 /** The player whose picture a page's graph opens over. */
 const PAGE_PICTURE: Partial<
@@ -43,8 +45,18 @@ export interface IPlayerMountsInput {
   activeWorkspaceTab: TWorkspaceTab;
   /** The graph expanded or full screen over the page, with a picture under. */
   isGraphBackdropMode: boolean;
-  /** The amp's queue deck, which needs the Library's player mounted. */
-  playerWantsLibrary: boolean;
+  /**
+   * The window is the amp: no tab of the app is in sight behind it.
+   *
+   * AND ITS QUEUE DECK NEEDS THE LIBRARY'S PLAYER, whether or not anything
+   * is playing (Ivan, 2026-09-22: "drag and drop into the up next doesn't
+   * work, the app needs to enable that feature"). The deck lists that
+   * player's queue and hands it the music dropped on it, and with the
+   * providers put away the deck had nothing to list and a drop went nowhere,
+   * silently. So the Library counts as opened and as active here: its queue
+   * is the amp's Up next (`PlayerQueue`), and its count names that tab.
+   */
+  isAmp: boolean;
   selectTopWorkspaceTab: (tab: TWorkspaceTab) => void;
 }
 
@@ -56,7 +68,7 @@ export interface IPlayerMountsInput {
 const usePlayerMounts = ({
   activeWorkspaceTab,
   isGraphBackdropMode,
-  playerWantsLibrary,
+  isAmp,
   selectTopWorkspaceTab,
 }: IPlayerMountsInput) => {
   const isVideoTab = activeWorkspaceTab === 'video';
@@ -115,20 +127,30 @@ const usePlayerMounts = ({
       giveUpTakeOver();
     }
   }, [isTakingOver, isLibraryOn]);
+  // THE TAB BEHIND THE AMP IS NOT IN SIGHT. Counted as if it were, a video
+  // or a Karaoke song stopped there kept its page for as long as the amp was
+  // up, with the Library playing (Ivan, 2026-12-27: "release the memory from
+  // Online Media if now playing from another thing, same for all").
+  const isSeen = (tab: boolean) => tab && !isAmp;
   // The page that was just playing outlives the site's silence before its
-  // next video — see `MEDIA_SILENCE_HOLD_MS`.
+  // next video — see `MEDIA_SILENCE_HOLD_MS` — and not the listener putting
+  // something else on: then nobody is waiting for it.
+  const lastStarted = useLastStarted();
+  const isMediaSucceeded = lastStarted !== undefined && lastStarted !== 'media';
+  // The Maker's models at work write into the song that is open there.
+  const isMakerAtWork = useIsWindowHeldFor('maker');
   const isMediaRecentlyHeard = useSilenceHold(
     atWork.media,
     MEDIA_SILENCE_HOLD_MS,
   );
   const keepVideoMounted = keepsPlayerMounted({
-    isActive: isVideoTab || showsMediaGraphBackdrop,
+    isActive: isSeen(isVideoTab) || showsMediaGraphBackdrop,
     isAtWork: atWork.media,
     isLastOwner: lastTransportOwner === 'media',
-    isRecentlyHeard: isMediaRecentlyHeard,
+    isRecentlyHeard: isMediaRecentlyHeard && !isMediaSucceeded,
   });
   const keepLibraryMounted = keepsPlayerMounted({
-    // The amp's open queue deck is an active consumer (`playerWantsLibrary`).
+    // The amp's open queue deck is an active consumer (`App.tsx`).
     // The DSP tab is not, though the native DSP host lives in this provider:
     // the host only carries the rack for the Library's own songs, and while
     // one plays or was the last thing played the rules below keep it anyway.
@@ -136,13 +158,13 @@ const usePlayerMounts = ({
     // memory there and nowhere else (Ivan, 2026-11-15: "DSP to Library shows
     // instant because we keep it in memory - we cannot"). With no host the
     // DSP page shows the state it shows before the Library is first opened.
-    isActive: isLibraryTab || playerWantsLibrary || showsLibraryGraphBackdrop,
+    isActive: isLibraryTab || isAmp || showsLibraryGraphBackdrop,
     isAtWork: atWork.library || isTakingOver,
     isLastOwner: lastTransportOwner === 'library',
   });
   const keepKaraokeMounted = keepsPlayerMounted({
-    isActive: isKaraokeTab || showsKaraokeGraphBackdrop,
-    isAtWork: atWork.karaoke,
+    isActive: isSeen(isKaraokeTab) || showsKaraokeGraphBackdrop,
+    isAtWork: atWork.karaoke || isMakerAtWork,
     isLastOwner: lastTransportOwner === 'karaoke',
   });
 
@@ -243,13 +265,13 @@ const usePlayerMounts = ({
   }, [isVideoTab]);
 
   useEffect(() => {
-    if (!isLibraryTab && !playerWantsLibrary) {
+    if (!isLibraryTab && !isAmp) {
       return undefined;
     }
 
     setHasOpenedLibrary(true);
     return undefined;
-  }, [isLibraryTab, playerWantsLibrary]);
+  }, [isLibraryTab, isAmp]);
 
   useEffect(() => {
     if (!isKaraokeTab) {

@@ -28,7 +28,7 @@ const mounts = () =>
     usePlayerMounts({
       activeWorkspaceTab: 'eq' as never,
       isGraphBackdropMode: false,
-      playerWantsLibrary: false,
+      isAmp: false,
       selectTopWorkspaceTab: () => undefined,
     }),
   );

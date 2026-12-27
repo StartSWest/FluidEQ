@@ -21,7 +21,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * A microtask runs once the commit's effects have all run, so the holds always
  * come last and main has everything they followed.
  */
-import { useEffect } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
 import {
   WINDOW_HOLD_CHANNEL,
   WINDOW_HOLDS,
@@ -36,6 +36,14 @@ let isBooked = false;
 let isOwed = false;
 /** The last of main's askings answered (`WINDOW_HOLD_ASK_CHANNEL`). */
 let answered = 0;
+
+const watchers = new Set<() => void>();
+const watch = (watcher: () => void) => {
+  watchers.add(watcher);
+  return () => {
+    watchers.delete(watcher);
+  };
+};
 
 const held = (): TWindowHold[] =>
   WINDOW_HOLDS.filter((hold) => (counts.get(hold) ?? 0) > 0);
@@ -57,6 +65,7 @@ const tell = (force: boolean) => {
 };
 
 const changed = () => {
+  watchers.forEach((watcher) => watcher());
   if (told === undefined || isBooked) {
     return;
   }
@@ -83,6 +92,14 @@ export const holdWindow = (hold: TWindowHold): (() => void) => {
 export const useWindowHold = (hold: TWindowHold, isActive: boolean): void => {
   useEffect(() => (isActive ? holdWindow(hold) : undefined), [hold, isActive]);
 };
+
+/** Whether anything in the window holds it for that, for what depends on it. */
+export const useIsWindowHeldFor = (hold: TWindowHold): boolean =>
+  useSyncExternalStore(
+    watch,
+    () => (counts.get(hold) ?? 0) > 0,
+    () => false,
+  );
 
 /**
  * The page's first word: what it holds once everything it mounted has said

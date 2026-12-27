@@ -223,19 +223,6 @@ const AppContent = () => {
   });
   usePerformanceContext(activeWorkspaceTab, windowMode);
   /**
-   * THE AMP'S QUEUE DECK NEEDS THE LIBRARY'S PLAYER, whether or not anything
-   * is playing (Ivan, 2026-09-22: "drag and drop into the up next doesn't
-   * work, the app needs to enable that feature"). The deck lists that player's
-   * queue and hands it the music dropped on it, and with the providers put
-   * away — as they are off-tab once silent and no longer the last thing
-   * played, and as they
-   * have never been on a fresh launch — the deck had nothing to list and a
-   * drop went nowhere, silently. So while the window is the amp, the Library
-   * counts as opened and as active below: its queue is the amp's Up next
-   * (`PlayerQueue`), and its count names that tab.
-   */
-  const playerWantsLibrary = windowMode === 'player';
-  /**
    * THE AMP KEEPS ITS OWN THEME (Ivan, 2026-09-22). The full app can be Dark
    * while the amp is Light: the two are never on screen at once, so there is
    * one theme on the window at a time and a choice remembered for each mode.
@@ -400,7 +387,7 @@ const AppContent = () => {
   const mounts = usePlayerMounts({
     activeWorkspaceTab,
     isGraphBackdropMode,
-    playerWantsLibrary,
+    isAmp,
     selectTopWorkspaceTab,
   });
 
