@@ -224,20 +224,21 @@ bool parse(int argc, wchar_t** argv, Options& options) {
  * stack could not be asked at all.
  */
 /**
- * Whether the effect has the C++ runtime it is linked against.
+ * Whether the C++ runtime files that ship with the effect are where it looks.
  *
- * Windows looks for it in the engine's own folder and in System32, and does
- * not come with it. `install` copies every DLL next to the helper, which is
- * where they ship — but a folder left behind by an older version, or a
- * cleaner, can leave the effect on disk with nothing to load it against, and
- * the failure is silent: the class is registered, the endpoint names it, and
- * Windows creates nothing.
+ * Windows does not come with them. From 1.45 the effect has the runtime inside
+ * and the files are the voice library's (`onnxruntime.dll`); up to 1.44 the
+ * effect asked for them itself, and without them the failure is silent: the
+ * class is registered, the endpoint names it, and Windows creates nothing.
+ * `install` copies every DLL next to the helper, which is where they ship —
+ * but a folder left behind by an older version, or a cleaner, can leave the
+ * effect on disk without them.
  *
- * The first three have always shipped, in the version the effect was built
- * with, so they have to be in its folder. The other two joined them after
- * 3.1.0, which asked for `msvcp140_atomic_wait.dll` and did not carry it: an
- * engine from before that works wherever System32 has them, and only where it
- * does not is there something to mend.
+ * The first three have always shipped, so they have to be in its folder. The
+ * other two joined them after 3.1.0, which asked for
+ * `msvcp140_atomic_wait.dll` and did not carry it: an engine from before that
+ * finds them wherever System32 has them, and only where it does not is there
+ * something to mend.
  */
 bool runtime_beside(const std::wstring& dll_path) {
   const size_t slash = dll_path.find_last_of(L'\\');

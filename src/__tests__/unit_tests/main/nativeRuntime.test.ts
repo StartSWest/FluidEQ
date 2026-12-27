@@ -6,15 +6,16 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 /**
- * What the native build refuses to finish without: every file of Microsoft's
- * C++ runtime that a shipped program asks for, beside it. The engine of 2.0.0
- * to 3.1.0 asked for one that was not, and on a PC without Microsoft's
- * redistributable Windows never loaded it (issue 113).
+ * What the native build refuses to finish without: programs of ours that carry
+ * Microsoft's C++ runtime, and every file of it that ONNX Runtime asks for,
+ * beside it. Up to 3.1.0 the engine asked Windows for the runtime, and Windows
+ * gave it an old copy another program's effect had loaded (issue 113).
  */
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import {
+  askingForRuntime,
   importedDlls,
   missingRuntime,
   RUNTIME_DLLS,
@@ -89,6 +90,23 @@ describe('the C++ runtime beside the native programs', () => {
     expect(() => importedDlls(Buffer.from('not a program'))).toThrow(
       'not a Windows program',
     );
+  });
+
+  it('names a program that asks for the runtime instead of carrying it', () => {
+    put('FluidEQ-Engine.dll', [
+      'KERNEL32.dll',
+      'MSVCP140.dll',
+      'api-ms-win-crt-math-l1-1-0.dll',
+    ]);
+    // The control: Windows' own C library is not Microsoft's redistributable.
+    put('FluidEQ-DSP.exe', ['KERNEL32.dll', 'api-ms-win-crt-math-l1-1-0.dll']);
+    expect(
+      askingForRuntime(
+        folder,
+        ['FluidEQ-DSP.exe', 'FluidEQ-Engine.dll'],
+        redistributable,
+      ),
+    ).toEqual([{ program: 'FluidEQ-Engine.dll', asked: ['MSVCP140.dll'] }]);
   });
 
   it('names the program and the file it would not find', () => {

@@ -65,10 +65,42 @@ describe('packaged FluidEQ Engine dependencies', () => {
     ).toEqual(expect.arrayContaining([...RUNTIME_DLLS]));
   });
 
+  it("puts the runtime beside the karaoke's own ONNX Runtime too", () => {
+    // Its addon looks in its own folder and then in System32, never beside
+    // FluidEQ.exe: without these, a PC with no redistributable of
+    // Microsoft's could not take the voice out of a song.
+    const folder = 'bin/napi-v6/win32/x64';
+    const installed = path.dirname(
+      require.resolve('onnxruntime-node/package.json'),
+    );
+    // The control: that is still where the package keeps it.
+    expect(
+      fs.existsSync(path.join(installed, folder, 'onnxruntime_binding.node')),
+    ).toBe(true);
+    const matcher = matchers.find(
+      (entry) =>
+        entry.to ===
+        path.join(
+          resources,
+          'app.asar.unpacked/node_modules/onnxruntime-node',
+          folder,
+        ),
+    );
+    expect(matcher?.from).toBe(native);
+    const accepts = matcher?.createFilter();
+    const stat = fs.statSync(__filename);
+    expect(
+      RUNTIME_DLLS.filter((name) => !accepts?.(path.join(native, name), stat)),
+    ).toEqual([]);
+  });
+
   it('ships every runtime accepted by setup beside the engine', () => {
     expect(dlls).toContain('FluidEQ-Engine.dll');
     expect(dlls).toContain('onnxruntime.dll');
-    const matcher = matchers.find((entry) => entry.from === native);
+    const matcher = matchers.find(
+      (entry) =>
+        entry.from === native && entry.to === path.join(resources, 'native'),
+    );
     expect(matcher).toBeDefined();
     expect(matcher?.to).toBe(path.join(resources, 'native'));
     const accepts = matcher?.createFilter();

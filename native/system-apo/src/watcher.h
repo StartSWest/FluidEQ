@@ -372,6 +372,8 @@ class Watcher {
   // one that did not, so the same file is not hashed again.
   std::shared_ptr<void> voice_guard_;
   std::optional<std::pair<uint64_t, uint64_t>> voice_refused_;
+  /** The log has said that an old C++ runtime keeps the voice library out. */
+  bool old_runtime_logged_ = false;
   // The output's, shared with every instance locked on it and kept across
   // locks (`leveling_board.h`). Null only if it could not be allocated, and
   // then leveling forgets with each chain, as it always used to.

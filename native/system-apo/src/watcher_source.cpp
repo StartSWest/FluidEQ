@@ -8,6 +8,7 @@
 #include <array>
 
 #include "config_file.h"
+#include "foreign_runtime.h"
 #include "source_analysis.h"
 
 namespace fluideq_engine {
@@ -124,7 +125,20 @@ SourceAnalysis Watcher::read_source(bool owner) {
                                             : std::nullopt;
   source_invalid_ = text.has_value() && !parsed.has_value();
   if (parsed && parsed->voice_available) {
-    parsed->voice_runtime = trusted_voice_runtime();
+    // Without the library the rack does what it does where it was never
+    // installed: Dialogue keeps its own split, and nothing faults.
+    const auto old_runtime = old_runtime_in_process();
+    if (!old_runtime) {
+      parsed->voice_runtime = trusted_voice_runtime();
+    } else if (!old_runtime_logged_) {
+      old_runtime_logged_ = true;
+      log_.write("the voice library stays out: another program's effect brought "
+                 "Microsoft's C++ runtime " +
+                 std::to_string(old_runtime->first) + "." +
+                 std::to_string(old_runtime->second) +
+                 " into this process, and it needs 14.40 or later (install the "
+                 "current Visual C++ Redistributable, x64, and restart Windows)");
+    }
     const std::wstring model = config_dir_ + L"\\fluideq-voice.onnx";
     // There is one versioned, pinned model; this sidecar cannot select an
     // arbitrary file for a privileged process to parse.

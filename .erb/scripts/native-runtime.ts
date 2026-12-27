@@ -5,22 +5,26 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 /**
- * Microsoft's C++ runtime, as the Windows programs here need it: which of its
- * files ship beside them, and the check that none is left out.
+ * Microsoft's C++ runtime, and the two things the native build refuses to
+ * finish without.
  *
- * Windows does not come with these files. They arrive with Microsoft's
+ * **Our own programs ask for none of it.** They carry it inside
+ * (`native/CMakeLists.txt`). Up to 3.1.0 the engine asked for
+ * `msvcp140.dll`, and in audiodg.exe Windows gave it whichever copy another
+ * program's effect had already loaded; an old one faulted it before its first
+ * line (issue 113), and nothing anywhere said so.
+ *
+ * **What asks for it has it beside it.** That is Microsoft's own ONNX Runtime.
+ * Windows does not come with these files: they arrive with Microsoft's
  * redistributable, which most machines have from some other program, so a
  * file that is asked for and not shipped fails only on the machines without
- * it, and there it says nothing: Windows does not load the engine, the engine
- * never writes its first line, and the EQ changes nothing. From 2.0.0 to
- * 3.1.0 the engine asked for `msvcp140_atomic_wait.dll` and FluidEQ did not
- * carry it (issue 113). The list was kept by hand and nothing compared it
- * with what the programs ask for.
+ * it. The list was kept by hand once, and nothing compared it with what the
+ * programs ask for.
  */
 import { existsSync, readdirSync, readFileSync } from 'fs';
 import path from 'path';
 
-/** Every runtime file that ships beside the engine and the helpers. */
+/** Every runtime file that ships beside ONNX Runtime. */
 export const RUNTIME_DLLS = [
   'msvcp140.dll',
   'msvcp140_1.dll',
@@ -94,6 +98,32 @@ export interface IMissingRuntime {
   missing: string[];
 }
 
+/** The files of Microsoft's redistributable, which Windows does not have. */
+const redistributed = (redistributable: string): Set<string> =>
+  new Set(readdirSync(redistributable).map((name) => name.toLowerCase()));
+
+export interface IAskedRuntime {
+  program: string;
+  asked: string[];
+}
+
+/** Those of `programs` that ask for the runtime instead of carrying it. */
+export const askingForRuntime = (
+  folder: string,
+  programs: readonly string[],
+  redistributable: string,
+): IAskedRuntime[] => {
+  const runtime = redistributed(redistributable);
+  return programs
+    .map((program) => ({
+      program,
+      asked: importedDlls(readFileSync(path.join(folder, program))).filter(
+        (name) => runtime.has(name.toLowerCase()),
+      ),
+    }))
+    .filter(({ asked }) => asked.length > 0);
+};
+
 /**
  * The runtime files a folder's programs ask for that are not in it.
  *
@@ -108,9 +138,7 @@ export const missingRuntime = (
   programs: readonly string[],
   redistributable: string,
 ): IMissingRuntime[] => {
-  const notInWindows = new Set(
-    readdirSync(redistributable).map((name) => name.toLowerCase()),
-  );
+  const notInWindows = redistributed(redistributable);
   const beside = new Set(readdirSync(folder).map((name) => name.toLowerCase()));
   return [...new Set([...programs, ...RUNTIME_DLLS])]
     .filter((program) => existsSync(path.join(folder, program)))
