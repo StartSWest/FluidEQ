@@ -44,7 +44,7 @@ const showIn = (locale: LocaleCode) => {
 };
 
 // The app loads the stored language before its first frame
-// (renderer/index.tsx), and every language but English is its own
+// (renderer/start.tsx), and every language but English is its own
 // chunk, so these load theirs first too.
 beforeAll(() => Promise.all(LOCALES.map(({ code }) => loadLocale(code))));
 
