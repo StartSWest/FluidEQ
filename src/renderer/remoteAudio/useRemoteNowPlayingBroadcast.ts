@@ -53,6 +53,7 @@ import {
   useTransportSources,
 } from '../audio/transportSource';
 import type { ITransportSource } from '../audio/transportSource';
+import { readTakeOverBegun } from '../dsp/takeOver';
 import { onSinglePlayerChange } from '../utils/singlePlayer';
 import performLocalTransport from './localTransportCommand';
 import useSongSoundToSend, {
@@ -195,6 +196,16 @@ export const soundForPeer = (
 
 /** What each of this machine's players was last seen doing. */
 export type TSeenPlayers = Map<TPlaybackOwner, boolean>;
+
+/**
+ * Seen by a page before it has drawn anything: the Library, where it takes
+ * over a song that main carried on with (`takeOver.ts`). Unseen, a window
+ * opened again in the middle of an album was told to the linked computers as
+ * somebody pressing play, and under one player at a time they stopped their
+ * own music for it.
+ */
+export const seenAsPageStarts = (): TSeenPlayers =>
+  new Map(readTakeOverBegun()?.deck.isPlaying ? [['library', true]] : []);
 
 const useRemoteNowPlayingBroadcast = (
   peerIds: readonly string[],

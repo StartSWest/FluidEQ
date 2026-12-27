@@ -11,6 +11,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * page is woken for what needs it and for nothing else.
  */
 
+import type { ILibraryTrack } from '../../../common/library/types';
 import type {
   ILanRemoteAudioSignal,
   TRemoteAudioSignal,
@@ -19,6 +20,7 @@ import {
   describeSystemForRemote,
   nowPlayingWireKey,
 } from '../../../common/remoteNowPlaying';
+import type { TSavedSound } from '../../../common/songSound';
 import createRemoteAudioStandIn, {
   type IRemoteAudioStandIn,
 } from '../../../main/remoteAudioStandIn';
@@ -53,6 +55,7 @@ const theirs = (isPlaying: boolean) => ({
 
 let isAsleep = false;
 let isSinglePlayer = false;
+let isLibraryPlaying = false;
 const paused = new Set<string>();
 const unheard = new Set<string>();
 const wake = jest.fn();
@@ -76,6 +79,7 @@ const told = () =>
 beforeEach(() => {
   isAsleep = false;
   isSinglePlayer = false;
+  isLibraryPlaying = false;
   paused.clear();
   unheard.clear();
   jest.clearAllMocks();
@@ -87,6 +91,7 @@ beforeEach(() => {
     isHeard: (peerId) => !unheard.has(peerId),
     isPaused: (peerId) => paused.has(peerId),
     isSinglePlayer: () => isSinglePlayer,
+    isLibraryPlaying: () => isLibraryPlaying,
     pausePlayersHere,
   });
 });
@@ -176,45 +181,132 @@ describe('what plays here, told while the page sleeps', () => {
   });
 });
 
-describe('a Library song playing on with the page let go', () => {
-  const library = {
-    kind: 'now-playing',
-    playing: {
-      ...theirs(true),
+describe('the Library playing on with the page let go', () => {
+  const track = (over: Partial<ILibraryTrack> = {}) =>
+    ({
+      id: 'one',
       title: 'Ours',
-      library: { album: 'An album' },
-      positionMs: 60_000,
-    },
-  } as const;
+      artist: 'Us',
+      album: 'An album',
+      kind: 'audio',
+      ...over,
+    }) as ILibraryTrack;
+  const ours = {
+    title: 'Ours',
+    subtitle: 'Us',
+    artist: 'Us',
+    library: { album: 'An album' },
+    isPlaying: true,
+    durationMs: 200_000,
+    canNext: true,
+    canPrevious: true,
+    canStep: true,
+    canStop: false,
+  };
+  const plays = (positionMs: number, over: Partial<ILibraryTrack> = {}) =>
+    standIn.heardLibrary(track(over), positionMs, 200_000);
+  const sent = () =>
+    send.mock.calls.map(([message]: [ILanRemoteAudioSignal]) => message);
 
-  it('goes on being told as the page told it, second by second', () => {
+  beforeEach(() => {
     links('desk');
-    links('tv');
-    standIn.pageSaid({ peerId: 'desk', signal: { ...library, started: true } });
-    standIn.heardLibrary(61_000);
+    isLibraryPlaying = true;
+  });
+
+  it('is told second by second, and never as a press', () => {
+    plays(61_000);
     expect(send).not.toHaveBeenCalled();
     isAsleep = true;
-    standIn.heardLibrary(62_100);
-    standIn.heardLibrary(62_900);
-    standIn.heardLibrary(63_050);
-    // Only the computer the page had told, and never as a new press.
-    expect(send.mock.calls.map(([message]) => message)).toEqual(
+    plays(62_100);
+    plays(62_900);
+    plays(63_050);
+    expect(sent()).toEqual(
       [62_100, 63_050].map((positionMs) => ({
         peerId: 'desk',
-        signal: { ...library, playing: { ...library.playing, positionMs } },
+        signal: { kind: 'now-playing', playing: { ...ours, positionMs } },
       })),
     );
   });
 
-  it('is nothing to tell where the page last told of something else', () => {
-    links('desk');
-    standIn.pageSaid({
-      peerId: 'desk',
-      signal: { kind: 'now-playing', playing: theirs(true) },
-    });
+  it('is told of the next song as it begins, without the page', () => {
     isAsleep = true;
-    standIn.heardLibrary(62_000);
+    plays(3_000);
+    // At the very second the one before was last told at.
+    plays(3_000, { id: 'two', title: 'The next', album: undefined });
+    expect(sent()[1]).toEqual({
+      peerId: 'desk',
+      signal: {
+        kind: 'now-playing',
+        playing: {
+          ...ours,
+          title: 'The next',
+          library: {},
+          positionMs: 3_000,
+        },
+      },
+    });
+    expect(wake).not.toHaveBeenCalled();
+  });
+
+  it('is told to a computer that links meanwhile, and to one that resumes', () => {
+    isAsleep = true;
+    paused.add('desk');
+    plays(1_000);
     expect(send).not.toHaveBeenCalled();
+    paused.clear();
+    links('tv');
+    plays(2_000);
+    expect(told()).toEqual([
+      ['desk', true, false],
+      ['tv', true, false],
+    ]);
+  });
+
+  it('keeps the sound the page sent with its song, whole only to a computer that has not had it, and drops it with the song', () => {
+    const sound = { key: 'k', kind: 'album' } as const;
+    const whole = {
+      ...sound,
+      told: { sound: { presetId: 'warm' } as TSavedSound },
+    };
+    const pageSays = (over: object) =>
+      standIn.pageSaid({
+        peerId: 'desk',
+        signal: {
+          kind: 'now-playing',
+          playing: { ...ours, positionMs: 0 },
+          ...over,
+        },
+      });
+    pageSays({ sound: whole });
+    pageSays({ sound });
+    isAsleep = true;
+    links('tv');
+    plays(1_000);
+    plays(2_000);
+    plays(3_000, { id: 'two' });
+    expect(
+      sent().map(({ peerId, signal }) => [
+        peerId,
+        signal.kind === 'now-playing' && signal.sound,
+      ]),
+    ).toEqual([
+      ['desk', sound],
+      ['tv', whole],
+      ['desk', sound],
+      ['tv', sound],
+      ['desk', undefined],
+      ['tv', undefined],
+    ]);
+  });
+
+  it('is what is told of two that play, as on the page’s own bar', () => {
+    isAsleep = true;
+    standIn.heardMedia(song());
+    expect(send).not.toHaveBeenCalled();
+    // The control: the same player, once the Library has stopped.
+    isLibraryPlaying = false;
+    standIn.heardMedia(song({ positionMs: 3_000 }));
+    expect(told()).toEqual([['desk', true, false]]);
   });
 });
 

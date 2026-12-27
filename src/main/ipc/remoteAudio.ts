@@ -35,7 +35,11 @@ import { onWindowsAudioRestarted } from '../windowsAudioRestarts';
 import { isAppAsleep, sendToApp, wakeApp } from '../windowPage';
 import onWindowMessage from './windowMessages';
 import { registerRemoteAudioPlayback } from './remoteAudioPlayback';
-import { followLibraryAsleep, setDspHostRawSharing } from './dspHost';
+import {
+  followLibraryAsleep,
+  isLibraryPlayingOn,
+  setDspHostRawSharing,
+} from './dspHost';
 import {
   audioWorkerEnabled,
   enableAudioWorker,
@@ -76,8 +80,6 @@ export const tellRemoteAudioOfMedia = (
 /** Ends Share Audio for good (a quit), with `stopSharing` for its switch. */
 export type IRemoteAudioIpc = (() => void) & {
   stopSharing: () => void;
-  /** Whether another computer is linked, which is told of each song by the page. */
-  isLinked: () => boolean;
 };
 
 export interface IRemoteAudioIpcDeps {
@@ -476,6 +478,7 @@ export const registerRemoteAudioIpc = ({
     isHeard: (peerId) => links.hears(peerId),
     isPaused: (peerId) => links.paused(peerId),
     isSinglePlayer,
+    isLibraryPlaying: isLibraryPlayingOn,
     pausePlayersHere: () => {
       pausePlayersHere().catch(() => undefined);
     },
@@ -865,5 +868,5 @@ export const registerRemoteAudioIpc = ({
     stopWorkerEvents?.();
     stopAudioWorker();
   };
-  return Object.assign(dispose, { stopSharing, isLinked: standIn.isLinked });
+  return Object.assign(dispose, { stopSharing });
 };

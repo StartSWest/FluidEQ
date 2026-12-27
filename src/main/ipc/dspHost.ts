@@ -123,6 +123,16 @@ let getPage: () => Electron.WebContents | undefined = () => undefined;
 let source: IDspHostIpcDeps['source'];
 let songNeedsPage: (song: ILibraryTrack) => string | undefined = () =>
   undefined;
+/** Told of the song that plays with no page, and its clock (Share Audio). */
+type THeardAsleep = (
+  song: ILibraryTrack,
+  positionMs: number,
+  durationMs: number,
+) => void;
+let tellHeard: THeardAsleep = () => undefined;
+export const followLibraryAsleep = (listener: THeardAsleep): void => {
+  tellHeard = listener;
+};
 /** The Library with the window's page let go (`libraryPlaysOn.ts`). */
 const playsOn = createLibraryPlaysOn({
   songOf: (trackId) => library.songOf(trackId),
@@ -164,6 +174,8 @@ const playsOn = createLibraryPlaysOn({
   source: () =>
     source?.now() ?? { version: 1, epoch: 0, libraryAudible: false },
   played: (trackId) => library.played(trackId),
+  heard: (song, positionMs, durationMs) =>
+    tellHeard(song, positionMs, durationMs),
   isHostPlaying: () => isDspHostPlaying(),
   heardPath: () => decks.paths[decks.heard],
   isAsleep: () => {
@@ -182,13 +194,6 @@ const playsOn = createLibraryPlaysOn({
 export const isLibraryPlayingOn = (): boolean => playsOn.goesOn();
 /** Where the Library stands, for a FluidEQ that closes with no page. */
 export const libraryLeftAt = (): ILibraryLeftAt | undefined => playsOn.leftAt();
-/** Told where the song that plays with no page has got to (Share Audio). */
-let tellClock: (positionMs: number) => void = () => undefined;
-export const followLibraryAsleep = (
-  listener: (positionMs: number) => void,
-): void => {
-  tellClock = listener;
-};
 /** The host's last word: where its deck stands, and on which opening. */
 let lastFrame: IHostTelemetry | undefined;
 
@@ -343,9 +348,6 @@ export const registerDspHostIpc = ({
         lastFrame = telemetry;
         publishTelemetry(deckRelease.windowTelemetry(telemetry));
         playsOn.heardFrame(telemetry);
-        if (playsOn.goesOn()) {
-          tellClock(telemetry.deckPositionSeconds * 1_000);
-        }
       },
       /**
        * Forwarded raw, and only sent at all while the panel has asked for it.

@@ -52,6 +52,8 @@ let pageNeeded: string[];
 let opens: boolean;
 /** Everything done, in the order it was. */
 let done: string[];
+/** The song and the second of it that whoever follows it was told last. */
+let followed: string | undefined;
 /** Every song asked to be measured, and the answer to the last of them. */
 let measured: { id: string; signal: AbortSignal }[];
 let isRead: (isMeasured: boolean) => void;
@@ -108,6 +110,7 @@ beforeEach(async () => {
   opens = true;
   done = [];
   measured = [];
+  followed = undefined;
   wake.mockReset();
   logged = [];
   let source: ISourceAnalysisUpdate = {
@@ -155,6 +158,9 @@ beforeEach(async () => {
     },
     source: () => source,
     played: (id) => done.push(`played ${id}`),
+    heard: ({ id }, positionMs, durationMs) => {
+      followed = `${id} at ${positionMs} of ${durationMs}`;
+    },
     log: (message) => logged.push(message),
   });
 });
@@ -193,6 +199,38 @@ describe('why the page is had back before a song ends', () => {
     await leaves();
     await at(176);
     expect(logged.join()).toMatch(/not measured yet/);
+  });
+});
+
+describe('who follows the song with no page there', () => {
+  it('is told the song and its clock, and the next one as it begins', async () => {
+    await leaves();
+    await at(10);
+    expect(followed).toBe('one at 10000 of 210000');
+    await ends();
+    await at(3);
+    expect(followed).toBe('two at 3000 of 210000');
+  });
+
+  it('is told nothing while the page is there, nor of a song that has stopped', async () => {
+    keeper.pageSaid(plan());
+    await at(9);
+    expect(followed).toBeUndefined();
+    isAsleep = true;
+    isHostPlaying = false;
+    await at(10);
+    expect(followed).toBeUndefined();
+    // The control.
+    isHostPlaying = true;
+    await at(11);
+    expect(followed).toBe('one at 11000 of 210000');
+  });
+
+  it('is told nothing once a page has asked what plays', async () => {
+    await leaves();
+    await keeper.taken();
+    await at(10);
+    expect(followed).toBeUndefined();
   });
 });
 

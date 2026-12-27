@@ -13,7 +13,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * window here was put away.
  */
 
-import type { IRemoteNowPlaying } from './remoteAudio';
+import type { ILibraryTrack } from './library/types';
+import { type IRemoteNowPlaying, remoteLibrarySongOf } from './remoteAudio';
+import { libraryTrackIdentity } from './songIdentity';
 
 /** The longest title, artist or line that goes over the wire. */
 const LONGEST_TEXT = 256;
@@ -61,6 +63,36 @@ export const describeSystemForRemote = (
     canPrevious: snapshot.canPrevious,
     canStep: snapshot.canSeek,
     canStop: true,
+  };
+};
+
+/**
+ * A song of this computer's Library that main carries on with, the page let
+ * go: what the window describes for the same song (`usePublishedTransport`,
+ * `describeForRemote`), held to it by a test.
+ */
+export const describeLibraryForRemote = (
+  song: ILibraryTrack,
+  positionMs: number,
+  durationMs: number,
+): IRemoteNowPlaying | undefined => {
+  if (!song.title.trim()) {
+    return undefined;
+  }
+  const artist = libraryTrackIdentity(song)?.artist;
+  const library = remoteLibrarySongOf(song);
+  return {
+    title: wireText(song.title),
+    subtitle: wireText(song.artist ?? '') || undefined,
+    artist: artist && wireText(artist),
+    ...(library ? { library } : {}),
+    isPlaying: true,
+    positionMs: wireMs(positionMs),
+    durationMs: wireMs(durationMs),
+    canNext: true,
+    canPrevious: true,
+    canStep: durationMs > 0,
+    canStop: false,
   };
 };
 

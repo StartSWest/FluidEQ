@@ -1071,12 +1071,8 @@ registerDspHostIpc({
   getMainWindow,
   onVoiceModelChanged: () => sourceAnalysis.refreshVoice(),
   source: sourceAnalysis,
-  // A sound of its own is put on by the page, and a linked computer is told
-  // of each song by it (`libraryPlaysOn.ts`).
+  // A sound of its own is put on by the page (`libraryPlaysOn.ts`).
   songNeedsPage: (song) => {
-    if (stopRemoteAudioLan.isLinked()) {
-      return 'a linked computer is told of the next one by the page';
-    }
     const identity = libraryTrackIdentity(song);
     return identity !== undefined && songSoundWake.hasSound(identity)
       ? 'the next one has a sound of its own'

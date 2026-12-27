@@ -47,7 +47,7 @@ import useRemoteAudioMixer from './useRemoteAudioMixer';
 import useRemoteAudioPcmSender from './useRemoteAudioPcmSender';
 import useRemoteAudioSending from './useRemoteAudioSending';
 import useRemoteNowPlayingBroadcast, {
-  type TSeenPlayers,
+  seenAsPageStarts,
 } from './useRemoteNowPlayingBroadcast';
 import useRemoteNowPlayingSource from './useRemoteNowPlayingSource';
 import createLinkSwitchWrites from './linkSwitchWrites';
@@ -230,7 +230,7 @@ const RemoteAudioProvider = ({ children }: { children: ReactNode }) => {
 
   // A paused link hears nothing of this computer's players either; it hears
   // the description as it stands again the moment it resumes.
-  const seenPlayersRef = useRef<TSeenPlayers>(new Map());
+  const seenPlayersRef = useRef(seenAsPageStarts());
   const performRemoteTransport = useRemoteNowPlayingBroadcast(
     links.filter((link) => !linkPaused(link)).map((link) => link.id),
     seenPlayersRef,

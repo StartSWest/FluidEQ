@@ -97,6 +97,8 @@ export interface ILibraryPlaysOnDeps {
   source: () => ISourceAnalysisUpdate;
   /** A song was listened to (`common/library/hearing.ts`). */
   played: (trackId: string) => void;
+  /** The song main carries, and its clock, at every frame with no page. */
+  heard: (song: ILibraryTrack, positionMs: number, durationMs: number) => void;
   log: (message: string) => void;
 }
 
@@ -133,7 +135,9 @@ const createLibraryPlaysOn = (
   /** Songs gone by since the page left. */
   let steps = 0;
   let positionMs = 0;
-  /** Where its music ends, which may be before the file does; read once a song. */
+  /** The song being heard, as the Library had it when it began. */
+  let heardSong: ILibraryTrack | undefined;
+  /** Where its music ends, which may be before the file does. */
   let musicEndMs: number | undefined;
   let hearing: IHearing | undefined;
   /** The song after this one, asked of the Library once for each song. */
@@ -224,7 +228,8 @@ const createLibraryPlaysOn = (
   const begin = (trackId: string) => {
     measuring?.abort();
     measuring = undefined;
-    musicEndMs = songOf(trackId)?.normalization?.edges?.endMs;
+    heardSong = songOf(trackId);
+    musicEndMs = heardSong?.normalization?.edges?.endMs;
     following = undefined;
   };
 
@@ -300,6 +305,11 @@ const createLibraryPlaysOn = (
     }
   };
 
+  const goesOn = () =>
+    plan !== undefined &&
+    deps.isHostPlaying() &&
+    (moving !== undefined || deps.heardPath() === plan.path);
+
   return {
     pageSaid: (raw) => {
       plan = parseLibraryPlaysOn(raw);
@@ -324,10 +334,7 @@ const createLibraryPlaysOn = (
         begin(plan.trackId);
       }
     },
-    goesOn: () =>
-      plan !== undefined &&
-      deps.isHostPlaying() &&
-      (moving !== undefined || deps.heardPath() === plan.path),
+    goesOn,
     heardFrame: (frame) => {
       if (!plan || moving) {
         return;
@@ -351,6 +358,9 @@ const createLibraryPlaysOn = (
       if (!hasEnded && frame.deckState !== DECK_READY) {
         haveItBack('its deck is empty');
         return;
+      }
+      if (heardSong && goesOn()) {
+        deps.heard(heardSong, positionMs, durationMs);
       }
       if (now.isRepeated) {
         if (hasEnded) {
