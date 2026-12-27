@@ -9,39 +9,52 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * let go"). Whether it may go is `windowUnload.ts`'s to decide; this is how.
  *
  * LET GO: a picture of the window as it stands is taken, what the page had
- * running in main is ended as it is before a reload, and the page is loaded
- * again asleep. Asleep, it asks for the picture and shows it.
+ * running in main is ended as it is before a reload, the app's page is given
+ * the picture to keep for the page that will stand in its place later, and
+ * THE SLEEPER is loaded: a page of a few lines and of another origin, for
+ * which Chromium starts a process of its own and ends the app's
+ * (`sleeperPage.ts`). The sleeper asks for the picture and shows it.
  *
- * HAD AGAIN: the sleeping page is told to wake and starts the app under the
- * picture. Nothing is navigated on the way back, so nothing can flash.
+ * HAD AGAIN: the app's own address is loaded. Its page shows the picture it
+ * was left to keep, from its first frame (`renderer/shell/restPicture.ts`),
+ * and takes it away once the app has drawn itself under it: the same pixels
+ * all the way, though three pages stood behind them.
  *
- * NO WAKING IS EVER LOST. A window that comes back while its page is still on
- * its way to sleep would send its word to a page not yet listening. So the
- * sleeping page asks as soon as it listens (`restReady`), and is answered by
- * what is wanted THEN: the picture to go on sleeping, or the word to wake.
- * And a sleeping page that is seen or touched wakes by itself and says so
- * (`pageWoke`): the page is never asleep in front of its listener, whatever
- * main believes.
+ * NO WAKING IS EVER LOST. A sleeper that is seen or touched says so
+ * (`pageWoke`) and, its window in sight, the app is loaded: no window stays
+ * asleep in front of its listener, whatever main was told. And main follows what stands in the
+ * window by what the window itself reports (`navigating`, `navigated`), not
+ * by what was asked of it: whoever loads the app, a recovery included, has
+ * woken it.
  *
- * THE PICTURE IS DRAWN FOR NOBODY, ON PURPOSE. The frame Windows shows as a
- * window comes back is the last one its page painted, and a page loaded out
- * of sight paints none. So once the sleeping page says its picture is in
- * place, one more picture is taken of it and thrown away: taking it is what
- * has the page draw a frame while nobody sees it.
+ * THE PICTURE IS DRAWN FOR NOBODY, ON PURPOSE. What a window shows as it
+ * comes back is what its page last drew, and a page loaded out of sight
+ * draws nothing: the sleeper would stand on the window's bare ground until
+ * its first frame. So once it says its picture is in place it is shown to
+ * itself (`restShown`): let off holding still out of sight, which has
+ * Chromium show the page's surface, and held to it again in the same breath,
+ * which hides nothing that is shown. Measured in a real Electron, 2026-12-27:
+ * before, no picture could be had of a sleeper nobody had seen (it had drawn
+ * none); after, there is one, its window still minimised, and an app loaded
+ * out of sight later still calls itself hidden. A window closed to the tray
+ * is shown the same: without it, the first 45 ms after it is shown again
+ * have nothing to draw. Taking a picture of the sleeper, the first way this
+ * was written, draws nothing: a page with no frame yet has none to give,
+ * and the taking fails at once (or, of a hidden window, is never answered).
  *
  * WHAT IS ASKED OF THE APP FROM OUTSIDE ITS WINDOW WAITS FOR THE APP
  * (`toApp`, `sendToApp`): a press in the tray's menu, a taskbar button, a
- * link. Sent to a page asleep it was a button that did nothing. It wakes the
- * page and is said once the app has drawn itself, in the order it was asked.
+ * link. Sent to a sleeper it was a button that did nothing. It has the app
+ * loaded and is said once the app has arrived, in the order it was asked.
  * What main only TELLS the page (a state, a reading) is not kept: the app
  * reads all of that anew as it loads.
  */
 import type { NativeImage } from 'electron';
 import {
-  WINDOW_REST_PARAM,
+  WINDOW_REST_KEEP_CHANNEL,
   WINDOW_REST_PICTURE_CHANNEL,
-  WINDOW_WAKE_CHANNEL,
 } from '../common/windowMode';
+import { isSleeperPage } from './sleeperPage';
 
 /** Good enough to be looked at for a second, and a tenth of the pixels' weight. */
 const PICTURE_QUALITY = 85;
@@ -50,14 +63,18 @@ const PICTURE_QUALITY = 85;
 export interface IPageContents {
   capturePage: () => Promise<Pick<NativeImage, 'isEmpty' | 'toJPEG'>>;
   loadURL: (url: string) => Promise<void>;
+  /** Whether the page holds still while out of sight, as the app's always does. */
+  setBackgroundThrottling: (allowed: boolean) => void;
   send: (channel: string, ...args: unknown[]) => void;
   isDestroyed: () => boolean;
 }
 
 export interface IWindowPageDeps {
   contents: IPageContents;
-  /** The app's address, as it is loaded awake. */
+  /** The app's address. */
   appUrl: () => string;
+  /** The sleeper's address (`sleeperPage.ts`). */
+  sleeperUrl: () => string;
   /**
    * Ends what the page had running in main, as before a reload. Nothing of
    * it is playing, or the page would not be going.
@@ -77,17 +94,25 @@ export interface IWindowPageDeps {
 
 export interface IWindowPage {
   /**
-   * The window is about to be hidden, in this very turn: its picture is asked
-   * for now.
+   * The window is about to be hidden: its picture is asked for now, and the
+   * promise settles once it has been answered or refused. THE WINDOW IS
+   * HIDDEN THEN, AND NOT BEFORE (`mainWindow.ts`).
    *
    * ASKED OF A HIDDEN WINDOW, A PICTURE IS NEVER ANSWERED, neither taken nor
    * refused (Electron 43.9.2, measured 2026-12-27; a minimised one answers in
-   * 22 ms, and one asked for before it is hidden in 17). The page waited on it
-   * for good, so a window closed to the tray was never once let go: every log
-   * of the first copies said what kept the page, and with nothing keeping it
-   * said nothing at all.
+   * 22 ms). The page waited on it for good, so a window closed to the tray
+   * was never once let go: every log of the first copies said what kept the
+   * page, and with nothing keeping it said nothing at all.
+   *
+   * NOR IS ONE ASKED FOR IN THE TURN THE WINDOW IS HIDDEN TO BE COUNTED ON.
+   * That raced the hiding: answered in 17 ms in one real window, and never
+   * in another (20 s and counting, its app drawing 240 frames a second),
+   * which left that window never let go once more, and its page calling
+   * itself visible for as long as the ask stayed open. With the window
+   * hidden once the picture is in hand, it comes in 20 ms and the page is
+   * let go in 61 to 75.
    */
-  aboutToHide: () => void;
+  aboutToHide: () => Promise<void>;
   /** Lets the page go, if it is up and the window still away. */
   letGo: () => Promise<void>;
   /** On its way out, the page has something to do after all: it stays. */
@@ -103,11 +128,23 @@ export interface IWindowPage {
    * a new picture of it is taken.
    */
   seen: () => void;
-  /** The sleeping page listens (`WINDOW_REST_READY_CHANNEL`). */
+  /**
+   * The app's page has answered about the picture it was given to keep
+   * (`WINDOW_REST_KEPT_CHANNEL`): kept, or it could not be.
+   */
+  pictureKept: (isKept: boolean) => void;
+  /**
+   * The window is being taken to another document, by whoever: this keeper,
+   * a recovery, a reload (`did-start-navigation` of its main frame).
+   */
+  navigating: (url: string) => void;
+  /** A document has taken its place in the window (`did-navigate`). */
+  navigated: (url: string) => void;
+  /** The sleeper listens, and asks for its picture (`WINDOW_REST_READY_CHANNEL`). */
   restReady: () => void;
-  /** The sleeping page has its picture drawn (`WINDOW_REST_SHOWN_CHANNEL`). */
+  /** The sleeper has its picture in place (`WINDOW_REST_SHOWN_CHANNEL`). */
   restShown: () => void;
-  /** The sleeping page woke by itself (`WINDOW_WOKE_CHANNEL`). */
+  /** The sleeper was seen or touched (`WINDOW_WOKE_CHANNEL`). */
   pageWoke: () => void;
   /**
    * The app is up (`RENDERER_READY_EVENT`): drawn, or put in place out of
@@ -126,22 +163,24 @@ export interface IWindowPage {
   toApp: (channel: string, ...args: unknown[]) => void;
 }
 
+/** A load that another load took the place of, as Electron reports it. */
+const wasOvertaken = (error: unknown): boolean =>
+  typeof error === 'object' &&
+  error !== null &&
+  'code' in error &&
+  error.code === 'ERR_ABORTED';
+
 /**
- * `up`: the app is loaded, or loading. `leaving`: its picture is being taken.
- * `asleep`: loaded asleep, or on its way. `waking`: told to wake, the app not
- * drawn yet.
+ * `up`: the app is loaded, or loading. `leaving`: its picture is being taken
+ * and kept. `asleep`: the sleeper is loaded, or on its way. `waking`: the app
+ * is being loaded in its place, and has not said it is up.
  */
 type TState = 'up' | 'leaving' | 'asleep' | 'waking';
-
-export const restUrlOf = (appUrl: string): string => {
-  const address = new URL(appUrl);
-  address.searchParams.set(WINDOW_REST_PARAM, '1');
-  return address.toString();
-};
 
 export const createWindowPage = ({
   contents,
   appUrl,
+  sleeperUrl,
   endPageWork,
   isAway,
   isMinimized,
@@ -168,6 +207,13 @@ export const createWindowPage = ({
   // slept is asked nothing until its first word. A page never let go is told
   // things as it always was, whether or not it ever speaks.
   let hasArrived = true;
+  // ONLY THE APP THAT IS STAYING IS LISTENED TO. From the moment the window
+  // is taken to another document until that one is in, the page that still
+  // answers is on its way out. Its word that it is up, believed, had what
+  // was asked of the app sent to a page with milliseconds to live: a press
+  // in the tray's menu lost for good. True while the app's own document
+  // stands in the window with nothing on its way to take its place.
+  let isAppIn = true;
 
   const tell = (channel: string, ...args: unknown[]) => {
     if (!contents.isDestroyed()) {
@@ -185,6 +231,34 @@ export const createWindowPage = ({
     asked.splice(0).forEach(([channel, args]) => tell(channel, ...args));
     onTold?.();
   };
+
+  /** The window taken to `url` by this keeper. */
+  const load = (url: string): Promise<void> => {
+    isAppIn = false;
+    return contents.loadURL(url);
+  };
+
+  /** Settled by the app's page answering about the picture (`pictureKept`). */
+  let kept: (() => void) | undefined;
+  const settleKept = () => {
+    const settle = kept;
+    kept = undefined;
+    settle?.();
+  };
+  /**
+   * The picture given to the app's page to keep. Its own storage, since the
+   * page that shows it later is of the same origin and another process, and
+   * nothing else of the page lives that long. Waited for: taken away before
+   * it has the picture, the window would come back to its bare ground.
+   */
+  const keepPicture = (): Promise<void> =>
+    new Promise((resolve) => {
+      kept = resolve;
+      tell(WINDOW_REST_KEEP_CHANNEL, picture);
+    });
+
+  /** Read anew each time: it moves while a step of `letGo` is waited on. */
+  const stateNow = (): TState => state;
 
   /** Whether it is still to go: not woken meanwhile, and the window still away. */
   const isStillLeaving = () =>
@@ -220,18 +294,31 @@ export const createWindowPage = ({
       if (!isStillLeaving()) {
         return;
       }
+      await keepPicture();
+      if (!isStillLeaving()) {
+        // Staying after all: the picture it was given is of a leaving that
+        // never happened, and would stand over the app at its next reload.
+        tell(WINDOW_REST_KEEP_CHANNEL, '');
+        return;
+      }
       state = 'asleep';
       hasArrived = false;
       log('The window is put away with nothing to do: its page is let go.');
-      await contents.loadURL(restUrlOf(appUrl()));
+      await load(sleeperUrl());
     } catch (error) {
+      if (stateNow() === 'waking') {
+        // Wanted again while the sleeper was still loading: the app's
+        // address took its place, which ends the sleeper's loading as a
+        // failure. It is none, and the app is on its way already.
+        return;
+      }
       // Left with a page that may be neither: the app is loaded, which is the
       // window working and its memory kept.
       log('The page could not be let go; loading the app again', error);
       picture = '';
       if (!contents.isDestroyed()) {
         state = 'up';
-        contents.loadURL(appUrl()).catch((again: unknown) => {
+        load(appUrl()).catch((again: unknown) => {
           log('The app could not be loaded again after that', again);
         });
       }
@@ -250,17 +337,24 @@ export const createWindowPage = ({
       state = 'up';
       return;
     }
-    if (state !== 'asleep') {
+    if (state !== 'asleep' || contents.isDestroyed()) {
       return;
     }
     state = 'waking';
-    // Heard only if the sleeping page listens already; if not, it asks as
-    // soon as it does, and is answered by this state.
-    tell(WINDOW_WAKE_CHANNEL);
+    load(appUrl()).catch((error: unknown) => {
+      if (state !== 'waking' || wasOvertaken(error)) {
+        // Another load took this one's place, which ends it as a failure
+        // and is none: whatever is on its way is followed as it comes in.
+        return;
+      }
+      log('The app could not be loaded for a window that is wanted', error);
+      // The next waking tries again.
+      state = 'asleep';
+    });
   };
 
   return {
-    aboutToHide: () => {
+    aboutToHide: async () => {
       if (state !== 'up' || contents.isDestroyed()) {
         return;
       }
@@ -268,6 +362,7 @@ export const createWindowPage = ({
         log('No picture of the window as it was hidden', error);
         return '';
       });
+      await pictureAsked;
     },
     letGo,
     stay: () => {
@@ -279,39 +374,74 @@ export const createWindowPage = ({
     wake,
     seen: () => {
       // Whatever it stood behind is taken away by the page once it paints
-      // (`start.tsx`): the picture kept here is of a window that has moved on.
+      // (`index.tsx`): the picture kept here is of a window that has moved on.
       picture = '';
       pictureAsked = undefined;
       wake();
     },
-    restReady: () => {
-      if (state === 'asleep') {
-        tell(WINDOW_REST_PICTURE_CHANNEL, picture);
-      } else {
-        tell(WINDOW_WAKE_CHANNEL);
+    pictureKept: (isKept) => {
+      if (kept && !isKept) {
+        log(
+          'The picture of the window could not be kept by its page: it will come back on its bare ground.',
+        );
       }
+      settleKept();
     },
-    restShown: () => {
-      // A hidden window answers no such ask (`aboutToHide`), and a page with
-      // one still open counts as looked at for as long as it is.
-      if (state !== 'asleep' || contents.isDestroyed() || !isMinimized()) {
-        return;
+    navigating: (url) => {
+      isAppIn = false;
+      if (state === 'leaving') {
+        // Reloaded under its own leaving: the page that was to keep the
+        // picture is gone, and so is the leaving.
+        state = 'up';
+      } else if (state === 'asleep' && !isSleeperPage(url)) {
+        // Loaded by something that knows nothing of this, a recovery: the
+        // app is on its way all the same.
+        state = 'waking';
       }
-      // Thrown away: taking it is what draws the frame (see the note above).
-      contents.capturePage().catch((error: unknown) => {
-        log('The sleeping page could not be drawn out of sight', error);
-      });
+      settleKept();
     },
-    pageWoke: () => {
-      // It came into sight or was touched: seen, as in `seen`.
-      picture = '';
-      if (state === 'asleep') {
+    navigated: (url) => {
+      isAppIn = !isSleeperPage(url);
+      if (isAppIn && state === 'asleep') {
+        // The app is in, whoever asked for it: it is waking.
         state = 'waking';
       }
     },
+    restReady: () => {
+      // Only a sleeper that is to go on sleeping gets its picture: one that
+      // listens after the app was asked for is a page on its way out.
+      if (state === 'asleep') {
+        tell(WINDOW_REST_PICTURE_CHANNEL, picture);
+      }
+    },
+    restShown: () => {
+      if (state !== 'asleep' || contents.isDestroyed()) {
+        return;
+      }
+      // Shown to itself, and nothing more (see the note above): the second
+      // call puts the rule back before anything can be loaded under the
+      // looser one, and the app keeps holding still when nobody sees it.
+      contents.setBackgroundThrottling(false);
+      contents.setBackgroundThrottling(true);
+    },
+    pageWoke: () => {
+      // SEEN ONLY IF ITS WINDOW IS. Whatever takes a picture of a page out
+      // of sight has the page call itself visible for that moment, and the
+      // page cannot tell that from its window coming back (a real Electron,
+      // 2026-12-27: said at every picture taken of a minimised window).
+      // Believed, the app would be loaded again with nobody there.
+      if (isAway()) {
+        return;
+      }
+      // It came into sight or was touched: seen, as in `seen`.
+      picture = '';
+      wake();
+    },
     appDrawn: () => {
-      if (state === 'waking' || state === 'asleep') {
-        // `asleep` too: loaded whole by something that knows nothing of this.
+      if (!isAppIn) {
+        return;
+      }
+      if (state === 'waking') {
         state = 'up';
       }
       if (state === 'up' && !isAway()) {
@@ -323,8 +453,11 @@ export const createWindowPage = ({
       }
     },
     arrived: () => {
+      if (!isAppIn) {
+        return;
+      }
       hasArrived = true;
-      if (state === 'waking' || state === 'asleep') {
+      if (state === 'waking') {
         // Its first word before its first frame: read and listening is up.
         state = 'up';
       }
@@ -339,8 +472,8 @@ export const createWindowPage = ({
       }
       if (state === 'leaving') {
         // Asked something while its picture is taken, the page stays: told
-        // as it went, it would be loaded asleep a moment later with the
-        // thing never done.
+        // as it went, it would be taken away a moment later with the thing
+        // never done.
         state = 'up';
       }
       tell(channel, ...args);

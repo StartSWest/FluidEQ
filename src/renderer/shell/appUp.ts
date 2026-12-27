@@ -5,7 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 /**
- * WHEN THE APP IS UP, which is what it tells main (`start.tsx`,
+ * WHEN THE APP IS UP, which is what it tells main (`index.tsx`,
  * `RENDERER_READY_EVENT`): main shows the window on it at the launch, and
  * sends whatever was asked of a page that slept (`main/windowPage.ts`).
  *

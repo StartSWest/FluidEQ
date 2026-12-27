@@ -26,7 +26,7 @@ import { readDspTrackLevelGains, setDspTrackLevelGains } from './useDspEngine';
  *
  * So the page that leaves writes down what only it knew, and the page that
  * starts reads it BEFORE anything of the player or the rack exists
- * (`start.tsx`): where the rack runs, what the output was last told of the
+ * (`index.tsx`): where the rack runs, what the output was last told of the
  * sound, the song's gains. The mirror then takes the deck as it finds it
  * (`nativeMirror.ts`), and the page's own element stays quiet from its first
  * moment, as when the host is taken over from the Karaoke.

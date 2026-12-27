@@ -145,8 +145,8 @@ const READS_AND_ANSWERS_NOTHING: Record<string, string> = {
   'dsp/useDspEqWidth.tsx': 'leaves a key held with another alone',
   'graph/BandWidthGrips.tsx': 'leaves a key held with another alone',
   'graph/LookPicker.tsx': 'tells typing from a shortcut',
+  'index.tsx': 'refuses the browser’s own zoom',
   'keys/useKeysList.ts': 'the list itself, which only asks',
-  'start.tsx': 'refuses the browser’s own zoom',
   'studio/animations/StudioAnimationModal.tsx':
     'leaves a key held with another alone',
 };

@@ -7,7 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 /**
  * EVERY STYLESHEET THE WINDOW HAS, IN THE ORDER THE CASCADE READS THEM.
  *
- * Imported first by `start.tsx`, ahead of everything else, so this list and
+ * Imported first by `index.tsx`, ahead of everything else, so this list and
  * nothing else decides the order: a production build writes the sheets into
  * `style.css` in the order they are first reached, and development injects a
  * `<style>` for each in the order its module first runs — both of which are

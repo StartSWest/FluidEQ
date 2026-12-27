@@ -12,8 +12,16 @@
 import { EventEmitter } from 'events';
 import type { WebContents } from 'electron';
 import createWindowAsks from '../../../main/studioChat/windowAsks';
-import { createWindowPage, registerWindowPage } from '../../../main/windowPage';
-import { WINDOW_WAKE_CHANNEL } from '../../../common/windowMode';
+import { sleeperPageUrl } from '../../../main/sleeperPage';
+import {
+  createWindowPage,
+  registerWindowPage,
+  type IWindowPage,
+} from '../../../main/windowPage';
+import { WINDOW_REST_KEEP_CHANNEL } from '../../../common/windowMode';
+
+const APP = 'file:///app/index.html';
+const SLEEPER = sleeperPageUrl('#000000');
 
 interface IAsk {
   id: number;
@@ -50,20 +58,38 @@ const setup = () => {
       };
     },
   });
-  /** The page kept by main for this window, as the window makes it. */
+  /** Where the window was taken, in order. */
+  const loads: string[] = [];
+  /**
+   * The page kept by main for this window, as the window makes it: a load
+   * says it is on its way and in, and the page answers that it has the
+   * picture it was given to keep.
+   */
   const kept = () => {
-    const page = createWindowPage({
+    const page: IWindowPage = createWindowPage({
       contents: {
         capturePage: () =>
           Promise.resolve({
             isEmpty: () => false,
             toJPEG: () => Buffer.from('a picture'),
           }),
-        loadURL: () => Promise.resolve(),
-        send,
+        loadURL: (url) => {
+          loads.push(url);
+          page.navigating(url);
+          page.navigated(url);
+          return Promise.resolve();
+        },
+        setBackgroundThrottling: () => undefined,
+        send: (channel, ...args) => {
+          send(channel, ...args);
+          if (channel === WINDOW_REST_KEEP_CHANNEL) {
+            page.pictureKept(true);
+          }
+        },
         isDestroyed: () => state.isDestroyed,
       },
-      appUrl: () => 'file:///app/index.html',
+      appUrl: () => APP,
+      sleeperUrl: () => SLEEPER,
       endPageWork: () => Promise.resolve(),
       isAway: () => true,
       isMinimized: () => true,
@@ -75,7 +101,7 @@ const setup = () => {
   /** A main frame going somewhere else, as Electron says it. */
   const navigates = () =>
     emitter.emit('did-start-navigation', {}, 'file:///x', false, true);
-  return { asks, contents, send, state, stop, held, kept, navigates };
+  return { asks, contents, send, loads, state, stop, held, kept, navigates };
 };
 
 /** What an ask came to, once it has. */
@@ -134,18 +160,19 @@ describe('a page that is up', () => {
 
 describe('a page that sleeps', () => {
   it('is woken for the ask, which goes out once its app is up', async () => {
-    const { asks, send, held, kept } = setup();
+    const { asks, send, loads, held, kept } = setup();
     const page = kept();
     await page.letGo();
     send.mockClear();
 
     const outcome = outcomeOf(asks.ask('a chat', { what: 'read' }));
-    // Woken, and not asked yet: there is no app there to hear it.
-    expect(send.mock.calls).toEqual([[WINDOW_WAKE_CHANNEL]]);
+    // Its app loaded, and not asked yet: there is no app there to hear it.
+    expect(loads).toEqual([SLEEPER, APP]);
+    expect(send).not.toHaveBeenCalled();
     expect(held.now).toBe(1);
     // In place is not enough: it has read nothing to answer with.
     page.appDrawn();
-    expect(send).toHaveBeenCalledTimes(1);
+    expect(send).not.toHaveBeenCalled();
     page.arrived();
     expect(send).toHaveBeenLastCalledWith('an-ask', { what: 'read', id: 1 });
     asks.answer(1, 'the sound');
@@ -159,7 +186,7 @@ describe('a page that sleeps', () => {
     const page = kept();
     await page.letGo();
     const outcome = outcomeOf(asks.ask('a chat', { what: 'read' }));
-    // The address it sleeps at, loading as the ask comes.
+    // Its own address, loading for the ask: the page coming, not going.
     navigates();
     await turns();
     expect(outcome.answer).toBeUndefined();

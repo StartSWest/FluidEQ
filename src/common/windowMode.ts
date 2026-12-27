@@ -89,38 +89,49 @@ export const WINDOW_SEEN_CHANNEL = 'window-seen';
 export const WINDOW_PUT_AWAY_CHANNEL = 'window-put-away';
 
 /**
- * THE PAGE LET GO, AND HAD AGAIN (`main/windowPage.ts`,
- * `renderer/shell/pageRest.ts`). A window put away with nothing to do has its
- * page loaded again ASLEEP: the same document at the same address with this
- * word in it, which shows the picture of where it was left and starts
- * nothing of the app. Awake, it starts the app under that picture, so the
- * window comes back as it was left and is alive a moment later, with no
- * other page in between to flash.
+ * THE PAGE LET GO, AND HAD AGAIN (`main/windowPage.ts`, `main/sleeperPage.ts`,
+ * `renderer/shell/restPicture.ts`). A window put away with nothing to do has
+ * its page taken away and A SLEEPER put in its place: a page of a few lines
+ * that shows the picture of where the window was left and holds nothing of
+ * the app. Wanted again, the app's own address is loaded, and its page shows
+ * that same picture from its first frame until the app has drawn itself, so
+ * the window comes back as it was left and is alive a moment later.
  *
- * The app's own address and no other, on purpose: anything that loads the
- * page without this word (a reload, crash recovery, a main that knows nothing
- * of this) gets the whole app. Every failure of this ends in a window that
- * works and kept its memory, never in one that stays asleep.
+ * A PAGE OF ANOTHER ORIGIN, AND SO ANOTHER PROCESS. The sleeper used to be
+ * the app's own document, loaded again with a word in its address that kept
+ * it from starting. It weighed 97 MB for as long as it slept, against 16 for
+ * an empty page: Chromium keeps a process for a site, and the one that had
+ * held the whole app never gave back some 50 of them, with 30 more for
+ * reading the app's script without running it (measured 2026-12-27, a real
+ * Electron, the real card). For a page of no site at all Chromium starts a
+ * process of its own and ends the app's: 17 MB, four seconds after.
+ *
+ * The picture travels in the page's own storage (`common/restPicture.ts`):
+ * the page that is taken away keeps it, and the page loaded later, another
+ * process altogether, shows it before the app's script has been read.
  */
-export const WINDOW_REST_PARAM = 'rest';
 
-/** The sleeping page's word that it listens: `[]`. Main answers one of the two below. */
+/** The sleeper's word that it listens: `[]`. Main answers with the picture. */
 export const WINDOW_REST_READY_CHANNEL = 'window-rest-ready';
 
-/** Main's answer to a page that is to stay asleep: `[picture]`, a data URL or ''. */
+/** Main's answer to a sleeper that is to go on sleeping: `[picture]`, a data URL or ''. */
 export const WINDOW_REST_PICTURE_CHANNEL = 'window-rest-picture';
 
-/** The sleeping page's word that its picture is drawn: `[]`. */
+/** The sleeper's word that its picture is in place: `[]`. Main then has it drawn. */
 export const WINDOW_REST_SHOWN_CHANNEL = 'window-rest-shown';
 
-/** Main's word to a sleeping page that the window is wanted: `[]`. */
-export const WINDOW_WAKE_CHANNEL = 'window-wake';
+/** The sleeper's word that it was seen or touched before main knew: `[]`. */
+export const WINDOW_WOKE_CHANNEL = 'window-woke';
 
 /**
- * The sleeping page's word that it woke by itself, seen or touched before
- * main's word came: `[]`.
+ * Main's word to the app's page, before it is taken away, to keep the
+ * picture for the page that will be loaded in its place when the window is
+ * wanted: `[picture]`, a data URL or '' for none.
  */
-export const WINDOW_WOKE_CHANNEL = 'window-woke';
+export const WINDOW_REST_KEEP_CHANNEL = 'window-rest-keep';
+
+/** The app page's answer: `[isKept]`. Only then is it taken away. */
+export const WINDOW_REST_KEPT_CHANNEL = 'window-rest-kept';
 
 /**
  * The page's word for where a Mac's traffic lights belong:

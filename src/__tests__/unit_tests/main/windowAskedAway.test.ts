@@ -12,7 +12,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * joined as main joins them.
  */
 
-import { WINDOW_WAKE_CHANNEL } from '../../../common/windowMode';
+import { WINDOW_REST_KEEP_CHANNEL } from '../../../common/windowMode';
 import { createWindowPage, type IWindowPage } from '../../../main/windowPage';
 import {
   createWindowUnload,
@@ -20,10 +20,21 @@ import {
 } from '../../../main/windowUnload';
 
 const ASK = 'an-asking';
+const APP = 'file:///app/index.html';
+const SLEEPER = 'data:text/html;charset=utf-8,asleep';
 let page: IWindowPage;
 let unload: IWindowUnload;
-const send = jest.fn();
-const loadURL = jest.fn(() => Promise.resolve());
+// The page keeps the picture it is given, and the window reports where it is.
+const send = jest.fn((channel: string, ..._args: unknown[]) => {
+  if (channel === WINDOW_REST_KEEP_CHANNEL) {
+    page.pictureKept(true);
+  }
+});
+const loadURL = jest.fn((url: string) => {
+  page.navigating(url);
+  page.navigated(url);
+  return Promise.resolve();
+});
 
 const turns = async () => {
   for (let turn = 0; turn < 12; turn += 1) {
@@ -38,7 +49,9 @@ const pageSays = async (holds: 'library'[], answered = 0) => {
   await turns();
 };
 const askings = () =>
-  send.mock.calls.filter(([channel]) => channel === ASK).map(([, n]) => n);
+  send.mock.calls
+    .filter(([channel]) => channel === ASK)
+    .map(([, n]) => Number(n));
 
 beforeEach(async () => {
   send.mockClear();
@@ -48,10 +61,12 @@ beforeEach(async () => {
       send,
       loadURL,
       isDestroyed: () => false,
+      setBackgroundThrottling: () => undefined,
       capturePage: () =>
         Promise.resolve({ isEmpty: () => true, toJPEG: () => Buffer.from('') }),
     },
-    appUrl: () => 'file:///app/index.html',
+    appUrl: () => APP,
+    sleeperUrl: () => SLEEPER,
     endPageWork: () => Promise.resolve(),
     isAway: () => true,
     isMinimized: () => true,
@@ -74,7 +89,7 @@ beforeEach(async () => {
 it('wakes the page for a press and waits for what came of it', async () => {
   expect(page.isAsleep()).toBe(true);
   page.toApp('taskbar', 'next');
-  expect(send).toHaveBeenLastCalledWith(WINDOW_WAKE_CHANNEL);
+  expect(loadURL).toHaveBeenLastCalledWith(APP);
   loadURL.mockClear();
 
   await pageSays([]);
@@ -87,7 +102,7 @@ it('wakes the page for a press and waits for what came of it', async () => {
   expect(loadURL).not.toHaveBeenCalled();
   // Control: the song over, the page goes as it always did.
   await pageSays([], askings()[0]);
-  expect(loadURL).toHaveBeenCalledTimes(1);
+  expect(loadURL.mock.calls).toEqual([[SLEEPER]]);
 });
 
 it('keeps a page that takes something up while it is on its way out', async () => {

@@ -32,6 +32,7 @@ import {
   playerMinimumSize,
   WINDOW_MODE_PARAM,
   WINDOW_PUT_AWAY_CHANNEL,
+  WINDOW_REST_KEPT_CHANNEL,
   WINDOW_REST_READY_CHANNEL,
   WINDOW_REST_SHOWN_CHANNEL,
   WINDOW_WOKE_CHANNEL,
@@ -55,6 +56,7 @@ import {
   registerWindowPage,
   type IWindowPage,
 } from './windowPage';
+import { sleeperPageUrl } from './sleeperPage';
 import type { IWindowUnload } from './windowUnload';
 import { followWindowPage } from './ipc/windowHolds';
 import { applyWindowBackdrop, windowFloorColour } from './windowBackdrop';
@@ -466,9 +468,14 @@ export const createMainWindowFactory = ({
     // had again when it is wanted (`windowPage.ts`). What it had running in
     // main is ended as recovery ends it before a reload: nothing of it is
     // playing, or the page would not be going.
+    /** The press on the X whose picture is being waited for; see `close`. */
+    let closing: object | undefined;
     const page = createWindowPage({
       contents: created.webContents,
       appUrl,
+      // On the theme's own ground, which shows where no picture could be
+      // taken and for the instant before one is drawn.
+      sleeperUrl: () => sleeperPageUrl(windowFloorColour()),
       endPageWork: () =>
         Promise.allSettled([shutdownNativeInference(), endPageOfDspHost()]),
       isAway: () => isWindowPutAway(created),
@@ -491,12 +498,20 @@ export const createMainWindowFactory = ({
     });
     setWindowPage?.(page);
     registerWindowPage(created.webContents, page);
-    const fromOwnPage = (heard: () => void) => (event: { sender: unknown }) => {
-      if (!created.isDestroyed() && event.sender === created.webContents) {
-        heard();
-      }
-    };
+    const fromOwnPage =
+      (heard: (args: unknown) => void) =>
+      (event: { sender: unknown }, args: unknown) => {
+        if (!created.isDestroyed() && event.sender === created.webContents) {
+          heard(args);
+        }
+      };
     const stopPageWords = [
+      onWindowMessage(
+        WINDOW_REST_KEPT_CHANNEL,
+        fromOwnPage((args) =>
+          page.pictureKept(Array.isArray(args) && args[0] === true),
+        ),
+      ),
       onWindowMessage(WINDOW_REST_READY_CHANNEL, fromOwnPage(page.restReady)),
       onWindowMessage(WINDOW_REST_SHOWN_CHANNEL, fromOwnPage(page.restShown)),
       onWindowMessage(WINDOW_WOKE_CHANNEL, fromOwnPage(page.pageWoke)),
@@ -504,6 +519,19 @@ export const createMainWindowFactory = ({
       // sleep: the listener below this one is only for the first.
       onWindowMessage(RENDERER_READY_EVENT, fromOwnPage(page.appDrawn)),
     ];
+    // What stands in the window, as the window reports it: the keeper
+    // listens to the app only while the app's own document is in.
+    created.webContents.on(
+      'did-start-navigation',
+      (_event, url, isInPlace, isMainFrame) => {
+        if (isMainFrame && !isInPlace) {
+          page.navigating(url);
+        }
+      },
+    );
+    created.webContents.on('did-navigate', (_event, url) => {
+      page.navigated(url);
+    });
     created.once('closed', () => {
       stopPageWords.forEach((stop) => stop());
       setWindowPage?.(undefined);
@@ -790,8 +818,27 @@ export const createMainWindowFactory = ({
       // only the ones that came from somebody pressing the X.
       if (!isAppQuitting()) {
         event.preventDefault();
-        page.aboutToHide();
-        created.hide();
+        // HIDDEN ONCE ITS PICTURE IS IN HAND (`windowPage.ts`, `aboutToHide`):
+        // some 20 ms of a window still in sight, where asking and hiding in
+        // one turn could leave the picture never answered. A SECOND PRESS
+        // HIDES IT AT ONCE: nothing that is waited for may ever stand between
+        // somebody and closing their window.
+        if (closing) {
+          closing = undefined;
+          created.hide();
+          return;
+        }
+        const press = {};
+        closing = press;
+        const hide = () => {
+          // Not a window hidden already by that second press, and shown
+          // again since.
+          if (closing === press && !created.isDestroyed()) {
+            closing = undefined;
+            created.hide();
+          }
+        };
+        page.aboutToHide().then(hide, hide);
       }
     });
 

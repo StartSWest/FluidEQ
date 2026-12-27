@@ -9,6 +9,7 @@
     <title>FluidEQ</title>
   </head>
   <body>
+    <% if (htmlWebpackPlugin.options.restPictureScript) { %><script><%= htmlWebpackPlugin.options.restPictureScript %></script><% } %>
     <div id="root"></div>
   </body>
 </html>

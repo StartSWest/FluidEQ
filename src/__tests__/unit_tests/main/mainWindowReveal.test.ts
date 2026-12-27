@@ -21,10 +21,12 @@ import { RENDERER_READY_EVENT } from 'common/constants';
 import { GROUP_MEDIA_WATCH } from 'common/groupMediaTransport';
 import {
   WINDOW_PUT_AWAY_CHANNEL,
+  WINDOW_REST_KEEP_CHANNEL,
+  WINDOW_REST_KEPT_CHANNEL,
   WINDOW_REST_PICTURE_CHANNEL,
   WINDOW_REST_READY_CHANNEL,
-  WINDOW_WAKE_CHANNEL,
 } from 'common/windowMode';
+import { isSleeperPage } from '../../../main/sleeperPage';
 import type { IWindowPage } from '../../../main/windowPage';
 import type { IMainWindowDeps } from '../../../main/mainWindow';
 import type { TWindowModes } from '../../../main/windowMode';
@@ -40,7 +42,9 @@ interface IFakeWindow extends EventEmitter {
     openDevTools: jest.Mock;
     send: jest.Mock;
     loadURL: jest.Mock;
+    capturePage: jest.Mock;
   };
+  hide: jest.Mock;
   show: jest.Mock;
   minimize: jest.Mock;
   maximize: jest.Mock;
@@ -94,11 +98,12 @@ jest.mock('electron', () => {
       setWindowOpenHandler: jest.fn(),
       openDevTools: jest.fn(),
       send: jest.fn(),
-      // The page let go: a picture of it, and the page loaded again asleep.
+      // The page let go: a picture of it, and the sleeper loaded in its place.
       capturePage: jest.fn(() =>
         Promise.resolve({ isEmpty: () => true, toJPEG: () => Buffer.alloc(0) }),
       ),
       loadURL: jest.fn(() => Promise.resolve()),
+      setBackgroundThrottling: jest.fn(),
       isDestroyed: () => false,
     });
 
@@ -413,25 +418,40 @@ describe('the page of a window put away', () => {
     expect(windowUnload.pageLeft).toHaveBeenCalledTimes(1);
   });
 
-  it('loads the page asleep when it is let go, answers it, and wakes it as the window comes back', async () => {
+  it('puts the sleeper in the page’s place when it is let go, answers it, and loads the app as the window comes back', async () => {
     let page: IWindowPage | undefined;
     const { window } = open({
       setWindowPage: (next) => {
         page = next;
       },
     });
+    const { loadURL } = window.webContents;
+    const taken = () => loadURL.mock.calls.map(([url]) => String(url));
+    const microtasks = async () => {
+      for (let turn = 0; turn < 8; turn += 1) {
+        await Promise.resolve();
+      }
+    };
     say(RENDERER_READY_EVENT, window.webContents);
     // Up, in front of its listener: asked to go, it stays.
     await page?.letGo();
-    expect(window.webContents.loadURL).not.toHaveBeenCalled();
+    expect(loadURL).not.toHaveBeenCalled();
 
     window.visible = false;
     window.emit('hide');
-    await page?.letGo();
-    expect(window.webContents.loadURL).toHaveBeenCalledTimes(1);
-    expect(String(window.webContents.loadURL.mock.calls[0][0])).toMatch(
-      /[?&]rest=1$/,
-    );
+    const going = page?.letGo();
+    await microtasks();
+    // Given its picture to keep (none could be taken here), and not taken
+    // away before it has answered: another window's page answering is nobody's.
+    expect(words(window, WINDOW_REST_KEEP_CHANNEL)).toEqual([
+      [WINDOW_REST_KEEP_CHANNEL, ''],
+    ]);
+    say(WINDOW_REST_KEPT_CHANNEL, {}, true);
+    await microtasks();
+    expect(loadURL).not.toHaveBeenCalled();
+    say(WINDOW_REST_KEPT_CHANNEL, window.webContents, true);
+    await going;
+    expect(taken().map(isSleeperPage)).toEqual([true]);
 
     // Another window's page asking is nobody's.
     say(WINDOW_REST_READY_CHANNEL, {});
@@ -443,10 +463,47 @@ describe('the page of a window put away', () => {
 
     window.visible = true;
     window.emit('show');
-    expect(words(window, WINDOW_WAKE_CHANNEL)).toHaveLength(1);
+    expect(taken().map(isSleeperPage)).toEqual([true, false]);
+    // Not up on the word of whatever page still answers: the app's own
+    // document has to be in, which the window itself says.
+    say(RENDERER_READY_EVENT, window.webContents);
+    expect(page?.isAsleep()).toBe(true);
+    window.webContents.emit('did-navigate', {}, taken()[1]);
     // Drawn again, it is up: the next time it can go as the first did.
     say(RENDERER_READY_EVENT, window.webContents);
     expect(page?.isAsleep()).toBe(false);
+
+    // Asleep again, and loaded by something that never asked the keeper (a
+    // recovery): the window says where it is being taken, and the keeper
+    // does not load the app a second time over it.
+    window.visible = false;
+    window.emit('hide');
+    const again = page?.letGo();
+    await microtasks();
+    say(WINDOW_REST_KEPT_CHANNEL, window.webContents, true);
+    await again;
+    expect(taken().map(isSleeperPage)).toEqual([true, false, true]);
+    // The address kept in step is no document on its way; another one is.
+    window.webContents.emit('did-start-navigation', {}, taken()[1], true, true);
+    page?.wake();
+    expect(taken()).toHaveLength(4);
+    window.webContents.emit('did-navigate', {}, taken()[1]);
+    say(RENDERER_READY_EVENT, window.webContents);
+    window.visible = false;
+    const third = page?.letGo();
+    await microtasks();
+    say(WINDOW_REST_KEPT_CHANNEL, window.webContents, true);
+    await third;
+    expect(taken()).toHaveLength(5);
+    window.webContents.emit(
+      'did-start-navigation',
+      {},
+      taken()[1],
+      false,
+      true,
+    );
+    page?.wake();
+    expect(taken()).toHaveLength(5);
   });
 
   it('hands nobody a page once the window is closed', () => {
@@ -546,5 +603,55 @@ describe("the window's size and position", () => {
     const { window } = open();
     window.emit('close', { preventDefault: jest.fn() });
     expect(saveWindowState).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('the main window closed to the tray', () => {
+  const microtasks = async () => {
+    for (let turn = 0; turn < 8; turn += 1) {
+      await Promise.resolve();
+    }
+  };
+  /** A picture asked of the window, answered by hand. */
+  const picture = (window: IFakeWindow) => {
+    let answer: () => void = () => undefined;
+    window.webContents.capturePage.mockReturnValueOnce(
+      new Promise((resolve) => {
+        answer = () =>
+          resolve({ isEmpty: () => true, toJPEG: () => Buffer.alloc(0) });
+      }),
+    );
+    return { answer: () => answer() };
+  };
+
+  it('is hidden once its picture is in hand, and not in the turn it was asked for', async () => {
+    const { window } = open();
+    say(RENDERER_READY_EVENT, window.webContents);
+    const taking = picture(window);
+    const press = { preventDefault: jest.fn() };
+    window.emit('close', press);
+    await microtasks();
+    // Not closed, and not hidden yet: hidden now, the picture might never come.
+    expect(press.preventDefault).toHaveBeenCalledTimes(1);
+    expect(window.webContents.capturePage).toHaveBeenCalledTimes(1);
+    expect(window.hide).not.toHaveBeenCalled();
+    taking.answer();
+    await microtasks();
+    expect(window.hide).toHaveBeenCalledTimes(1);
+  });
+
+  it('is hidden at once by a second press, whatever the picture does', async () => {
+    const { window } = open();
+    say(RENDERER_READY_EVENT, window.webContents);
+    const taking = picture(window);
+    window.emit('close', { preventDefault: jest.fn() });
+    await microtasks();
+    expect(window.hide).not.toHaveBeenCalled();
+    window.emit('close', { preventDefault: jest.fn() });
+    expect(window.hide).toHaveBeenCalledTimes(1);
+    // Shown again since, a picture that comes at last hides nothing.
+    taking.answer();
+    await microtasks();
+    expect(window.hide).toHaveBeenCalledTimes(1);
   });
 });

@@ -21,7 +21,7 @@ import {
   type IGameProgram,
 } from '../../../common/games';
 import type { TWindowHold } from '../../../common/windowHold';
-import { WINDOW_WAKE_CHANNEL } from '../../../common/windowMode';
+import { WINDOW_REST_KEEP_CHANNEL } from '../../../common/windowMode';
 import {
   GAME_ENDED_CHANNEL,
   GAME_FOREGROUND_CHANNEL,
@@ -29,6 +29,7 @@ import {
   GAME_WATCH_CHANNEL,
   registerGamesIpc,
 } from '../../../main/ipc/games';
+import { sleeperPageUrl } from '../../../main/sleeperPage';
 import {
   createWindowPage,
   registerWindowPage,
@@ -78,7 +79,10 @@ const turns = async () => {
   }
 };
 
+const APP = 'file:///app/index.html';
+
 let send: jest.Mock;
+let loadURL: jest.Mock;
 let contents: Record<string, unknown>;
 let page: IWindowPage;
 let unload: IWindowUnload;
@@ -114,21 +118,42 @@ const takeUp = async () => {
 const toldOf = (channel: string) =>
   send.mock.calls.filter(([said]) => said === channel);
 
+/** The times the app was loaded for a window that sleeps: its wakings. */
+const wakings = () => loadURL.mock.calls.filter(([url]) => url === APP);
+
+/** From here on, only what happens next is counted. */
+const quiet = () => {
+  send.mockClear();
+  loadURL.mockClear();
+};
+
 beforeEach(async () => {
   mockListeners.clear();
-  send = jest.fn();
+  // As the real window does: the page answers that it has the picture it
+  // was given to keep, and a load says it is on its way and in.
+  send = jest.fn((channel: string) => {
+    if (channel === WINDOW_REST_KEEP_CHANNEL) {
+      page.pictureKept(true);
+    }
+  });
+  loadURL = jest.fn(async (url: string) => {
+    page.navigating(url);
+    page.navigated(url);
+  });
   contents = {
     send,
     isDestroyed: () => false,
     capturePage: async () => ({ isEmpty: () => true }),
-    loadURL: async () => undefined,
+    loadURL,
+    setBackgroundThrottling: () => undefined,
   };
   let isAway = false;
   page = createWindowPage({
     contents: contents as unknown as Parameters<
       typeof createWindowPage
     >[0]['contents'],
-    appUrl: () => 'file:///app/index.html',
+    appUrl: () => APP,
+    sleeperUrl: () => sleeperPageUrl('#000000'),
     endPageWork: async () => undefined,
     isAway: () => isAway,
     isMinimized: () => true,
@@ -168,7 +193,7 @@ beforeEach(async () => {
   unload.putAway(true);
   // Told it is put away, the page says its holds again (`WindowHolds.tsx`).
   await pageSays([]);
-  send.mockClear();
+  quiet();
 });
 
 afterEach(() => followMainHolds(undefined));
@@ -179,12 +204,13 @@ it('sleeps through every program that is not a game', async () => {
   front(BROWSER);
   await turns();
   expect(send).not.toHaveBeenCalled();
+  expect(wakings()).toHaveLength(0);
   expect(page.isAsleep()).toBe(true);
 });
 
 it('wakes for a game, stays until its sound is on, and sleeps again', async () => {
   front(GAME);
-  expect(toldOf(WINDOW_WAKE_CHANNEL)).toHaveLength(1);
+  expect(wakings()).toHaveLength(1);
   expect(toldOf(GAME_FOREGROUND_CHANNEL)).toHaveLength(0);
 
   // Its first word is that nothing holds it: the game has only just been
@@ -211,16 +237,17 @@ it('sleeps through the game it already waits on, and wakes for its end', async (
   say(GAME_HEARD_CHANNEL, [toldOf(GAME_FOREGROUND_CHANNEL)[0][2]]);
   await turns();
   expect(page.isAsleep()).toBe(true);
-  send.mockClear();
+  quiet();
 
   // Somebody alt-tabbing out of the game and back.
   front(BROWSER);
   front(GAME);
   await turns();
   expect(send).not.toHaveBeenCalled();
+  expect(wakings()).toHaveLength(0);
 
   gone(41);
-  expect(toldOf(WINDOW_WAKE_CHANNEL)).toHaveLength(1);
+  expect(wakings()).toHaveLength(1);
   await pageSays([]);
   expect(toldOf(GAME_ENDED_CHANNEL)[0].slice(0, 2)).toEqual([
     GAME_ENDED_CHANNEL,
@@ -232,9 +259,9 @@ it('sleeps through the game it already waits on, and wakes for its end', async (
   expect(page.isAsleep()).toBe(true);
 
   // Over, it is a game like any other: started again, it wakes the page.
-  send.mockClear();
+  quiet();
   front(GAME);
-  expect(toldOf(WINDOW_WAKE_CHANNEL)).toHaveLength(1);
+  expect(wakings()).toHaveLength(1);
   await takeUp();
   expect(page.isAsleep()).toBe(true);
 });
@@ -264,6 +291,7 @@ it('wakes for no game with the switch off, or for a list it cannot read', async 
   front(GAME);
   await turns();
   expect(send).not.toHaveBeenCalled();
+  expect(wakings()).toHaveLength(0);
   expect(page.isAsleep()).toBe(true);
 });
 
@@ -271,9 +299,10 @@ it('waits on no game once the watcher is stopped', async () => {
   say(GAME_HOLD_CHANNEL, [41]);
   front(GAME);
   expect(send).not.toHaveBeenCalled();
+  expect(wakings()).toHaveLength(0);
   say(GAME_WATCH_CHANNEL, [false]);
   front(GAME);
-  expect(toldOf(WINDOW_WAKE_CHANNEL)).toHaveLength(1);
+  expect(wakings()).toHaveLength(1);
   await takeUp();
   expect(page.isAsleep()).toBe(true);
 });

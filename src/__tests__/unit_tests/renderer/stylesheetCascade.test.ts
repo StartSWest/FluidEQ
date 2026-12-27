@@ -40,7 +40,7 @@ const byName = (sheet: string) => relative(STYLES, sheet);
 
 describe('the stylesheet cascade', () => {
   it('is the first thing the window imports', () => {
-    const index = readFileSync(join(RENDERER, 'start.tsx'), 'utf8');
+    const index = readFileSync(join(RENDERER, 'index.tsx'), 'utf8');
     const firstImport = /^import [^;]+;$/m.exec(index);
     expect(firstImport?.[0]).toBe("import './styles/cascade';");
   });

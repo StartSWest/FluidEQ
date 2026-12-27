@@ -18,6 +18,7 @@ import checkNodeEnv from '../scripts/check-node-env';
 import deleteSourceMaps from '../scripts/delete-source-maps';
 import PUBLIC_ENV_DEFAULTS from './public-env';
 import contentSecurityPolicy from '../../src/main/contentSecurityPolicy';
+import { REST_PICTURE_SCRIPT } from '../../src/common/restPicture';
 
 checkNodeEnv('production');
 deleteSourceMaps();
@@ -220,6 +221,9 @@ const configuration: webpack.Configuration = {
       // The window's policy, as the meta tag: a packaged build loads over
       // file://, where the header mainWindow.ts sets is never applied.
       csp: contentSecurityPolicy(process.env.DEBUG_PROD === 'true'),
+      // The picture a window that was put away comes back behind, written
+      // into the page ahead of everything (`common/restPicture.ts`).
+      restPictureScript: REST_PICTURE_SCRIPT,
     }),
   ],
 };
