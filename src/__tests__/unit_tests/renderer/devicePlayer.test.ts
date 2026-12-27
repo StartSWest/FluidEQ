@@ -34,6 +34,13 @@ jest.mock('../../../renderer/device/devicePaint', () => ({
 jest.mock('../../../renderer/graph/workerErrors', () => ({
   relayUncaughtErrors: () => undefined,
 }));
+// The painting is not done here, so no sheet is ever taken: only that they are
+// given back is seen.
+const mockShedSheets = jest.fn();
+jest.mock('../../../renderer/device/deviceSheets', () => ({
+  __esModule: true,
+  default: () => ({ sheet: jest.fn(), shed: mockShedSheets }),
+}));
 
 /** A canvas that only keeps its size. */
 const fakeCanvas = (width: number, height: number) => {
@@ -67,6 +74,7 @@ const scope = globalThis as unknown as {
 const port = {
   onmessage: (_event: { data: IDesignAnswer }) => {},
   postMessage: (ask: IDesignAsk) => asks.push(ask),
+  close: jest.fn(),
 };
 const canvas = fakeCanvas(1, 1);
 const over = fakeCanvas(1, 1);
@@ -121,6 +129,8 @@ const LIVE = '<circle r="4"/>';
 beforeEach(() => {
   jest.resetModules();
   mockPaint.mockClear();
+  mockShedSheets.mockClear();
+  port.close.mockClear();
   [opened, closed, said, asks].forEach((list) => {
     list.length = 0;
   });
@@ -479,5 +489,144 @@ describe('while the page is held', () => {
     await step(16, 0.5);
     await step(16, 0.5);
     expect(asks).toHaveLength(told);
+  });
+});
+
+describe('with the window put away', () => {
+  /** What the worker made for its ground, last. */
+  const ground = () => {
+    const made = (scope.OffscreenCanvas as jest.Mock).mock.results;
+    return made[made.length - 1].value as { width: number; height: number };
+  };
+  const settled = async () => {
+    for (let step = 0; step < 12; step += 1) {
+      await Promise.resolve();
+    }
+  };
+  /** The design begun as the window comes back. */
+  const nextDesign = () => {
+    const next = {
+      onmessage: (_event: { data: IDesignAnswer }) => {},
+      postMessage: (ask: IDesignAsk) => asks.push(ask),
+      close: jest.fn(),
+    };
+    return {
+      port: next as unknown as MessagePort,
+      answer: async (given: IDesignAnswer) => {
+        next.onmessage({ data: given });
+        await settled();
+        screen();
+      },
+    };
+  };
+
+  it('lets go of its pictures and its ground, and leaves its canvas as it stands', async () => {
+    await answer({ still: STILL, live: LIVE });
+    // Control: held until then.
+    expect(closed).toEqual([]);
+    expect(mockShedSheets).not.toHaveBeenCalled();
+    expect([ground().width, ground().height]).toEqual([800, 400]);
+
+    tell({ kind: 'rest' });
+    expect(closed).toEqual(['plate a']);
+    // Emptied, not only forgotten.
+    expect([ground().width, ground().height]).toEqual([0, 0]);
+    expect(mockShedSheets).toHaveBeenCalledTimes(1);
+    expect(port.close).toHaveBeenCalledTimes(1);
+    // What the window comes back showing.
+    expect(canvas.width).toBe(800);
+  });
+
+  it('asks for no drawing while it rests, whatever it is told', async () => {
+    await answer({ still: STILL, live: LIVE });
+    tell({ kind: 'rest' });
+    const before = asks.length;
+    turn(2);
+    music(1);
+    size(600);
+    screen();
+    expect(asks).toHaveLength(before);
+  });
+
+  it('takes no answer from the design it let go', async () => {
+    await answer({ still: STILL, live: LIVE });
+    music(1);
+    tell({ kind: 'rest' });
+    mockPaint.mockClear();
+    // On its way when the design was let go.
+    await drawn({ live: '<circle r="7"/>' });
+    expect(mockPaint).not.toHaveBeenCalled();
+  });
+
+  it('asks for the whole drawing as it comes back, though it was told nothing meanwhile', async () => {
+    await answer({ still: STILL, live: LIVE });
+    music(1);
+    await answer({ live: LIVE });
+    // Control: up, with nothing set, only the music's part is asked for.
+    expect(asks[asks.length - 1].still).toBe(false);
+
+    tell({ kind: 'rest' });
+    const before = asks.length;
+    tell({ kind: 'wake', design: nextDesign().port });
+    expect(asks).toHaveLength(before + 1);
+    expect(asks[before].still).toBe(true);
+  });
+
+  it('draws the whole of it again as it comes back, from what it was last told', async () => {
+    await answer({ still: STILL, live: LIVE });
+    tell({ kind: 'rest' });
+    turn(5);
+    mockPaint.mockClear();
+    const next = nextDesign();
+    tell({ kind: 'wake', design: next.port });
+    const asked = asks[asks.length - 1];
+    expect(asked.still).toBe(true);
+    expect(asked.state.v).toEqual({ dial: 5 });
+
+    // The same drawing letter by letter: its ground is gone, so it is painted
+    // all the same, with its pictures opened anew.
+    await next.answer({ still: STILL, live: LIVE });
+    expect(mockPaint).toHaveBeenCalledTimes(2);
+    expect(opened).toEqual(['plate a', 'plate a']);
+    expect([ground().width, ground().height]).toEqual([800, 400]);
+
+    // Control: and not a second time, now that it stands.
+    mockPaint.mockClear();
+    turn(6);
+    await next.answer({ still: STILL, live: LIVE });
+    expect(mockPaint).not.toHaveBeenCalled();
+  });
+
+  it('drops a drawing whose pictures were still opening, and those pictures with it', async () => {
+    await answer({ still: STILL, live: LIVE });
+    mockPaint.mockClear();
+    let open: () => void = () => {};
+    scope.createImageBitmap = () =>
+      new Promise((resolve) => {
+        open = () => resolve({ close: () => closed.push('needle') });
+      });
+    music(1);
+    await drawn({ live: '<image href="parts/needle.webp"/>' });
+    tell({ kind: 'rest' });
+    open();
+    await settled();
+    expect(mockPaint).not.toHaveBeenCalled();
+    expect(closed).toEqual(['plate a', 'needle']);
+  });
+
+  it('paints a drawing whose pictures were opening when nothing put it away', async () => {
+    // The control of the case above: the same drawing, left alone, is painted.
+    await answer({ still: STILL, live: LIVE });
+    mockPaint.mockClear();
+    let open: () => void = () => {};
+    scope.createImageBitmap = () =>
+      new Promise((resolve) => {
+        open = () => resolve({ close: () => undefined });
+      });
+    music(1);
+    await drawn({ live: '<image href="parts/needle.webp"/>' });
+    open();
+    await settled();
+    expect(mockPaint).toHaveBeenCalledTimes(1);
   });
 });

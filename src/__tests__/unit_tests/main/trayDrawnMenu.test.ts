@@ -100,7 +100,7 @@ const deps = {
   onInstallUpdate: jest.fn(),
   onCheckForUpdates: jest.fn(),
   onRecoverWindow: jest.fn(),
-  drawnMenu: { mode: () => mode, setMode, version: '2.7.0' },
+  drawnMenu: { power: jest.fn(), mode: () => mode, setMode, version: '2.7.0' },
 };
 
 const platform = Object.getOwnPropertyDescriptor(process, 'platform');

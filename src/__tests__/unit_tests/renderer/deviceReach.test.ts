@@ -147,7 +147,7 @@ describe('the sheets groups are painted on', () => {
   });
 
   it('are taken again once done, and not before', () => {
-    const sheet = createDeviceSheets();
+    const { sheet } = createDeviceSheets();
     const outer = sheet(200, 100);
     const inner = sheet(200, 100);
     // One inside the other: two at once.
@@ -157,6 +157,24 @@ describe('the sheets groups are painted on', () => {
     for (let group = 0; group < 128; group += 1) {
       sheet(180, 90).done?.();
     }
+    expect(made).toEqual(['256x128', '256x128']);
+  });
+
+  it('are given back emptied, and made anew when asked for again', () => {
+    const { sheet, shed } = createDeviceSheets();
+    const first = sheet(200, 100);
+    first.done?.();
+    // Control: kept, it is the same one the next group takes.
+    const again = sheet(200, 100);
+    expect(again.canvas).toBe(first.canvas);
+    again.done?.();
+    shed();
+    // Emptied by its size: forgotten alone, it was held until its thread
+    // next cleared up.
+    const emptied = first.canvas as OffscreenCanvas;
+    expect([emptied.width, emptied.height]).toEqual([0, 0]);
+    const next = sheet(200, 100);
+    expect(next.canvas).not.toBe(first.canvas);
     expect(made).toEqual(['256x128', '256x128']);
   });
 });

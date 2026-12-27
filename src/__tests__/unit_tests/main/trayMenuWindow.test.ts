@@ -136,6 +136,7 @@ const appWindow = {
 const fromApp = { sender: appContents, senderFrame: appFrame };
 
 const run = {
+  power: jest.fn(),
   open: jest.fn(),
   mode: jest.fn(),
   recover: jest.fn(),
@@ -355,8 +356,20 @@ describe('what is pressed in the menu', () => {
 
   it('sends a switch to the app window and stays open', () => {
     const window = shown();
+    window.pageHeard.get(TRAY_MENU_PAGE.act)?.({}, 'autoNormalize');
+    expect(appSent).toContainEqual([TRAY_MENU_COMMAND, 'autoNormalize']);
+    expect(window.destroyed).toBe(false);
+    expect(window.visible).toBe(true);
+  });
+
+  it("presses main's own power switch, with nothing sent to the window, and stays open", () => {
+    const window = shown();
     window.pageHeard.get(TRAY_MENU_PAGE.act)?.({}, 'power');
-    expect(appSent).toContainEqual([TRAY_MENU_COMMAND, 'power']);
+    expect(run.power).toHaveBeenCalledTimes(1);
+    // The window is not asked to press it: it may not be there to answer.
+    expect(
+      appSent.filter(([channel]) => channel === TRAY_MENU_COMMAND),
+    ).toEqual([]);
     expect(window.destroyed).toBe(false);
     expect(window.visible).toBe(true);
   });

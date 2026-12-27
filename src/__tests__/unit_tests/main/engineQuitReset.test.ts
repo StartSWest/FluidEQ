@@ -19,9 +19,14 @@ import {
   writeFileNow,
 } from '../../../main/asyncWriter';
 import {
+  quitRecipe,
   resetEngineAtSessionEnd,
   resetEngineForQuit,
 } from '../../../main/engineQuitReset';
+import {
+  OUTPUT_CONFIG_BASENAMES,
+  outputConfigFileName,
+} from '../../../common/outputConfigFiles';
 import { DISABLED_ROOT_TEXT } from '../../../main/deviceProfiles';
 import { readApoDeviceChain } from '../../../main/apoConfigReader';
 
@@ -150,5 +155,83 @@ describe('sealing a directory', () => {
   it('still takes the one write made past it on purpose', async () => {
     await writeFileNow(path.join(sealed, 'a.txt'), 'final');
     expect(fs.readFileSync(path.join(sealed, 'a.txt'), 'utf8')).toBe('final');
+  });
+});
+
+/**
+ * The same reset as data, which the sound core carries out when main is not
+ * there to (`soundCore/`, `quit_recipe.cpp`). It has to name exactly what
+ * main's own reset takes away: a file it misses is an EQ left on an output,
+ * and one it adds is somebody's saved sound gone.
+ */
+describe('the quit recipe handed to the sound core', () => {
+  const ENDPOINT = '0a1b2c3d-0000-4000-8000-00000000abcd';
+  let directory: string;
+
+  /** A per-output file by the core's own rule: a prefix, then an endpoint id. */
+  const isOutputFile = (name: string, prefixes: string[]) =>
+    prefixes.some((prefix) => {
+      const lower = name.toLowerCase();
+      return (
+        lower.startsWith(prefix) &&
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.txt$/.test(
+          lower.slice(prefix.length),
+        )
+      );
+    });
+
+  beforeEach(() => {
+    directory = fs.mkdtempSync(path.join(os.tmpdir(), 'fluideq-recipe-'));
+    const put = (name: string) =>
+      fs.writeFileSync(path.join(directory, name), name);
+    put('fluideq.txt');
+    put('fluideq-dsp.txt');
+    put('fluideq-source-analysis.txt');
+    put('fluideq-programme.txt');
+    put('fluideq-split.txt');
+    // One of every kind an output has.
+    (
+      Object.keys(
+        OUTPUT_CONFIG_BASENAMES,
+      ) as (keyof typeof OUTPUT_CONFIG_BASENAMES)[]
+    ).forEach((kind) => put(outputConfigFileName(kind, ENDPOINT) ?? ''));
+    // What a quit leaves alone: an output's saved sound, somebody's own file,
+    // and one that only looks like an output's.
+    put('fluideq-device-0123456789ab.txt');
+    put('my-own.txt');
+    put('fluideq-dsp-headphones.txt');
+  });
+
+  afterEach(() => {
+    fs.rmSync(directory, { recursive: true, force: true });
+  });
+
+  it('names exactly the files the reset takes away, and the root it leaves', () => {
+    const before = fs.readdirSync(directory);
+    const recipe = quitRecipe(directory);
+    const named = before.filter(
+      (name) =>
+        recipe.removeNames.includes(name) ||
+        isOutputFile(name, recipe.removePrefixes),
+    );
+
+    resetEngineAtSessionEnd(directory);
+    const after = fs.readdirSync(directory);
+    const taken = before.filter((name) => !after.includes(name));
+
+    // A positive control: the reset took files away, and left some.
+    expect(taken.length).toBeGreaterThan(8);
+    expect(after).toEqual(
+      expect.arrayContaining([
+        'fluideq-device-0123456789ab.txt',
+        'my-own.txt',
+        'fluideq-dsp-headphones.txt',
+      ]),
+    );
+    expect(named.sort()).toEqual(taken.sort());
+    expect(recipe.configDir).toBe(directory);
+    expect(fs.readFileSync(path.join(directory, recipe.rootName), 'utf8')).toBe(
+      recipe.rootText,
+    );
   });
 });

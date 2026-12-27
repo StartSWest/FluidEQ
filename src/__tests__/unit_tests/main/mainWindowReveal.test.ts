@@ -19,7 +19,13 @@ import { ipcMain } from 'electron';
 import log from 'electron-log';
 import { RENDERER_READY_EVENT } from 'common/constants';
 import { GROUP_MEDIA_WATCH } from 'common/groupMediaTransport';
-import { ENGINE_KEY_GET, ENGINE_KEY_SET } from 'common/engineKey';
+import {
+  WINDOW_PUT_AWAY_CHANNEL,
+  WINDOW_REST_PICTURE_CHANNEL,
+  WINDOW_REST_READY_CHANNEL,
+  WINDOW_WAKE_CHANNEL,
+} from 'common/windowMode';
+import type { IWindowPage } from '../../../main/windowPage';
 import type { IMainWindowDeps } from '../../../main/mainWindow';
 import type { TWindowModes } from '../../../main/windowMode';
 import type { TWindowZoom } from '../../../main/windowZoom';
@@ -30,11 +36,18 @@ const ipcListeners = new Map<string, Set<TListener>>();
 interface IFakeWindow extends EventEmitter {
   /** What the window was built with. */
   options: { webPreferences?: Record<string, unknown> } | undefined;
-  webContents: EventEmitter & { openDevTools: jest.Mock };
+  webContents: EventEmitter & {
+    openDevTools: jest.Mock;
+    send: jest.Mock;
+    loadURL: jest.Mock;
+  };
   show: jest.Mock;
   minimize: jest.Mock;
   maximize: jest.Mock;
   destroyed: boolean;
+  /** What it answers when asked: made unseen, as the real one is. */
+  visible: boolean;
+  minimized: boolean;
 }
 
 const windows: IFakeWindow[] = [];
@@ -48,9 +61,17 @@ jest.mock('electron', () => {
   class FakeWindow extends Emitter {
     destroyed = false;
 
-    show = jest.fn();
+    visible = false;
 
-    minimize = jest.fn();
+    minimized = false;
+
+    show = jest.fn(() => {
+      this.visible = true;
+    });
+
+    minimize = jest.fn(() => {
+      this.minimized = true;
+    });
 
     maximize = jest.fn();
 
@@ -73,6 +94,12 @@ jest.mock('electron', () => {
       setWindowOpenHandler: jest.fn(),
       openDevTools: jest.fn(),
       send: jest.fn(),
+      // The page let go: a picture of it, and the page loaded again asleep.
+      capturePage: jest.fn(() =>
+        Promise.resolve({ isEmpty: () => true, toJPEG: () => Buffer.alloc(0) }),
+      ),
+      loadURL: jest.fn(() => Promise.resolve()),
+      isDestroyed: () => false,
     });
 
     options: unknown;
@@ -85,6 +112,14 @@ jest.mock('electron', () => {
 
     isDestroyed() {
       return this.destroyed;
+    }
+
+    isVisible() {
+      return this.visible;
+    }
+
+    isMinimized() {
+      return this.minimized;
     }
   }
   return {
@@ -201,20 +236,6 @@ afterEach(() => {
 });
 
 describe('when the window appears', () => {
-  it('installs the engine-key handlers and removes them when the window closes', () => {
-    const { window } = open();
-    [ENGINE_KEY_GET, ENGINE_KEY_SET].forEach((channel) => {
-      expect(ipcMain.handle).toHaveBeenCalledWith(
-        channel,
-        expect.any(Function),
-      );
-    });
-    window.emit('closed');
-    [ENGINE_KEY_GET, ENGINE_KEY_SET].forEach((channel) => {
-      expect(ipcMain.removeHandler).toHaveBeenCalledWith(channel);
-    });
-  });
-
   it('is not decided by ready-to-show, and no clock is started for it', () => {
     const { window } = open();
     expect(ipcMain.handle).toHaveBeenCalledWith(
@@ -309,9 +330,125 @@ describe('when the window appears', () => {
 
   it('stops listening for the page once it has been shown', () => {
     const { window } = open();
-    expect(ipcListeners.get(RENDERER_READY_EVENT)?.size).toBe(1);
+    // The reveal's, and the one the window keeps for its life: a page let go
+    // and woken draws itself again (`windowPage.ts`).
+    expect(ipcListeners.get(RENDERER_READY_EVENT)?.size).toBe(2);
     say(RENDERER_READY_EVENT, window.webContents);
+    expect(ipcListeners.get(RENDERER_READY_EVENT)?.size).toBe(1);
+    window.emit('closed');
     expect(ipcListeners.get(RENDERER_READY_EVENT)?.size).toBe(0);
+  });
+});
+
+// What only draws lets go of what it draws with while the window is put away
+// (`windowAway.ts`), so the page has to hear it: of a window in the tray from
+// the start, and never of one that has only not been shown yet.
+describe('what the page hears of the window being put away', () => {
+  const heard = (window: IFakeWindow) =>
+    window.webContents.send.mock.calls
+      .filter(([channel]) => channel === WINDOW_PUT_AWAY_CHANNEL)
+      .map(([, isPutAway]) => isPutAway as unknown);
+
+  it('hears nothing as the window is first shown, then each time it goes and comes back', () => {
+    const { window } = open();
+    say(RENDERER_READY_EVENT, window.webContents);
+    expect(heard(window)).toEqual([]);
+
+    window.minimized = true;
+    window.emit('minimize');
+    window.minimized = false;
+    window.emit('restore');
+    window.visible = false;
+    window.emit('hide');
+    window.visible = true;
+    window.emit('show');
+    expect(heard(window)).toEqual([true, false, true, false]);
+  });
+
+  it('hears that a window left in the tray is away, once its page has drawn', () => {
+    const { window } = open({ startsHidden: () => true });
+    // Not before: made unseen, every window would be away from its first line.
+    window.emit('hide');
+    expect(heard(window)).toEqual([]);
+
+    say(RENDERER_READY_EVENT, window.webContents);
+    expect(window.show).not.toHaveBeenCalled();
+    expect(heard(window)).toEqual([true]);
+    // The tray opens it.
+    window.visible = true;
+    window.emit('show');
+    expect(heard(window)).toEqual([true, false]);
+  });
+});
+
+// A window put away with nothing to do lets its page go (`windowUnload.ts`,
+// `windowPage.ts`): the window is where the two are told of each other.
+describe('the page of a window put away', () => {
+  const words = (window: IFakeWindow, channel: string) =>
+    window.webContents.send.mock.calls.filter(([said]) => said === channel);
+
+  it('says to who decides when the window goes, comes back and loses its page', () => {
+    const windowUnload = { putAway: jest.fn(), pageLeft: jest.fn() };
+    const { window } = open({ windowUnload });
+    say(RENDERER_READY_EVENT, window.webContents);
+    expect(windowUnload.putAway).not.toHaveBeenCalled();
+
+    window.minimized = true;
+    window.emit('minimize');
+    window.minimized = false;
+    window.emit('restore');
+    expect(windowUnload.putAway.mock.calls).toEqual([[true], [false]]);
+
+    // The page's own address kept in step is no page leaving; another
+    // document is.
+    window.webContents.emit('did-start-navigation', {}, 'x', true, true);
+    expect(windowUnload.pageLeft).not.toHaveBeenCalled();
+    window.webContents.emit('did-start-navigation', {}, 'x', false, true);
+    expect(windowUnload.pageLeft).toHaveBeenCalledTimes(1);
+  });
+
+  it('loads the page asleep when it is let go, answers it, and wakes it as the window comes back', async () => {
+    let page: IWindowPage | undefined;
+    const { window } = open({
+      setWindowPage: (next) => {
+        page = next;
+      },
+    });
+    say(RENDERER_READY_EVENT, window.webContents);
+    // Up, in front of its listener: asked to go, it stays.
+    await page?.letGo();
+    expect(window.webContents.loadURL).not.toHaveBeenCalled();
+
+    window.visible = false;
+    window.emit('hide');
+    await page?.letGo();
+    expect(window.webContents.loadURL).toHaveBeenCalledTimes(1);
+    expect(String(window.webContents.loadURL.mock.calls[0][0])).toMatch(
+      /[?&]rest=1$/,
+    );
+
+    // Another window's page asking is nobody's.
+    say(WINDOW_REST_READY_CHANNEL, {});
+    expect(words(window, WINDOW_REST_PICTURE_CHANNEL)).toEqual([]);
+    say(WINDOW_REST_READY_CHANNEL, window.webContents);
+    expect(words(window, WINDOW_REST_PICTURE_CHANNEL)).toEqual([
+      [WINDOW_REST_PICTURE_CHANNEL, ''],
+    ]);
+
+    window.visible = true;
+    window.emit('show');
+    expect(words(window, WINDOW_WAKE_CHANNEL)).toHaveLength(1);
+    // Drawn again, it is up: the next time it can go as the first did.
+    say(RENDERER_READY_EVENT, window.webContents);
+    expect(page?.isAsleep()).toBe(false);
+  });
+
+  it('hands nobody a page once the window is closed', () => {
+    const setWindowPage = jest.fn();
+    const { window } = open({ setWindowPage });
+    expect(setWindowPage).toHaveBeenCalledTimes(1);
+    window.emit('closed');
+    expect(setWindowPage).toHaveBeenLastCalledWith(undefined);
   });
 });
 
@@ -332,8 +469,9 @@ describe('a development launch', () => {
   it('keeps a window that starts hidden free of them too', () => {
     const { window } = open({ isDebug: true, startsHidden: () => true });
     say(RENDERER_READY_EVENT, window.webContents);
-    // POSITIVE CONTROL: the reveal ran and kept the window hidden.
-    expect(ipcListeners.get(RENDERER_READY_EVENT)?.size).toBe(0);
+    // POSITIVE CONTROL: the reveal ran and kept the window hidden. What still
+    // listens is the window's own ear for its page (`windowPage.ts`).
+    expect(ipcListeners.get(RENDERER_READY_EVENT)?.size).toBe(1);
     expect(window.show).not.toHaveBeenCalled();
     expect(window.webContents.openDevTools).not.toHaveBeenCalled();
   });

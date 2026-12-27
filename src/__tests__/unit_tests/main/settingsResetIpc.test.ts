@@ -242,6 +242,10 @@ const KEPT_FILES = [
   // The engine and the outputs.
   'audio-engine.json',
   'output-formats.json',
+  // Which second outputs are chosen and how loud each plays
+  // (`secondOutputKeeper.ts`): kept by the page before main kept them, and
+  // kept through a reset there too.
+  'second-outputs.json',
   'remote-audio-lan.json',
   'remote-audio-links.json',
   // Share Audio's Fluid switch: how the linked computers' sound plays, a
