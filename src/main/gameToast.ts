@@ -97,7 +97,7 @@ const COLOUR_NAMES = ['accent', 'panel', 'base', 'text', 'muted'];
  * declaration invalid and nothing more — but a value nobody checked has no
  * business being written into the address of a window either.
  */
-const isColour = (value: string): boolean =>
+export const isColour = (value: string): boolean =>
   /^(#[0-9a-fA-F]{3,8}|rgba?\([\d\s.,%/]+\))$/.test(value);
 
 // The name has two lines beside the icon and brand; status and game have

@@ -19,7 +19,7 @@ import { flushDeviceProfiles } from '../deviceProfileFlush';
 import { getConfigPath } from '../registry';
 import mainText from '../mainText';
 import type { IProfilesIpcDeps, IReplySink } from './profiles';
-import { followOutputMirrorMain } from './outputMirror';
+import { followOutputMirrorMain, tellSecondOutputs } from './outputMirror';
 
 export type TOutputFollowerDeps = Pick<
   IProfilesIpcDeps,
@@ -203,6 +203,12 @@ export const createOutputFollower = ({
       await followOutputMirrorMain(main.id);
       notifyOutputStateChanged();
     }
+    // Whoever keeps the second outputs hears every reading, after the main
+    // output has been followed: an output plugged in, pulled out or made
+    // the main one is how a second output comes to play, stops or trades
+    // places, with a window or without one. Not waited on: what it starts
+    // waits by itself for a change of output still under way.
+    tellSecondOutputs(devices);
     const reply: TSuccess<IAudioDevice[]> = { result: devices };
     sink.reply(channel, reply);
     // After the answer, never before it: the window is waiting for this

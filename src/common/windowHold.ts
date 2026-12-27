@@ -1,0 +1,67 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+/**
+ * What the window is doing that only the window can do, and so keeps its page
+ * loaded while it is put away (`main/windowUnload.ts`). The page says which of
+ * these it holds every time the set changes; with none, and nothing main
+ * holds it for either, a window minimised or in the tray lets its page go and
+ * has it again when it is opened.
+ *
+ * EVERYTHING THAT GOES ON BY ITSELF IN THE WINDOW IS HERE, each for as long as
+ * it is in use, and whoever adds another adds it here. A piece of work that
+ * is missing does not fail in any test of its own: it stops, with nobody
+ * looking, the first time the window is put away. What only answers a hand on
+ * the window (a preset picked, an engine switched, a draft being edited) is
+ * not here: with no page there is no hand.
+ *
+ * - `player`: Online media or Karaoke playing: the sound comes from this
+ *   page. Paused, each keeps its own place and is back at it with the page;
+ *   and whether one that plays keeps the page is its listener's choice
+ *   (`outOfSight.ts`).
+ * - `library`: the Library playing. Its sound is the native player's, but its
+ *   queue, the next song and the crossfade are driven from this page.
+ * - `games`: the game profiles on, with a game to wait for: the page puts a
+ *   game's sound on when it comes to the front, and the music's back after.
+ * - `maker`: the Karaoke Maker's models at work.
+ * - `listening`: the page hears the output as work and not to draw it: the
+ *   desk lights, Auto normalize under Equalizer APO, what Share Audio sends,
+ *   the Studio hearing a song for its AI.
+ * - `lamps`: the desk lights on, which go on in silence with no sound to hear.
+ * - `smart-eq`: Smart EQ running, a song at a time.
+ * - `songs`: a song's or an album's own sound kept: the page puts it on as
+ *   songs change, whichever player plays them.
+ * - `share-audio`: a link to another computer, sending or heard here.
+ * - `chat`: a chat of the Studio or of Tune with AI answering, or waiting on
+ *   its member.
+ *
+ * Only what the page decides is the page's to say. What main knows first it
+ * holds for itself (`TMainWindowHold`): a page that said "nothing" before
+ * that had reached it would be let go a moment too early.
+ */
+export const WINDOW_HOLD_CHANNEL = 'window-holds';
+
+export const WINDOW_HOLDS = [
+  'player',
+  'library',
+  'games',
+  'maker',
+  'listening',
+  'lamps',
+  'smart-eq',
+  'songs',
+  'share-audio',
+  'chat',
+] as const;
+
+export type TWindowHold = (typeof WINDOW_HOLDS)[number];
+
+const isWindowHold = (value: unknown): value is TWindowHold =>
+  WINDOW_HOLDS.includes(value as TWindowHold);
+
+/** The page's holds, each once; anything else is not a report. */
+export const parseWindowHolds = (raw: unknown): TWindowHold[] | undefined =>
+  Array.isArray(raw) && raw.every(isWindowHold) ? [...new Set(raw)] : undefined;

@@ -12,6 +12,7 @@ import {
   sharedGamingIdOfAppLink,
 } from '../common/gamingShare/sharedGamingLink';
 import { sharedPresetIdOfAppLink } from '../common/presetShare/sharedPresetLink';
+import { sendToApp } from './windowPage';
 
 /**
  * `fluideq://preset/<id>`: a shared preset, opened from its page on
@@ -112,7 +113,9 @@ const tellWindow = (channel: string): void => {
     }
     target.show();
     target.focus();
-    target.webContents.send(channel);
+    // Through `sendToApp`: a window brought back from being put away may
+    // have its page asleep still, and the link waits for the app.
+    sendToApp(target.webContents, channel);
   }
 };
 

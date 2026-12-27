@@ -60,6 +60,12 @@ export type TProcessRole =
    */
   | 'outputs'
   /**
+   * `FluidEQ-Core.exe`: holds the audio engine's line to FluidEQ, whatever
+   * the window is doing, and takes the sound off every output if FluidEQ ends
+   * without doing so itself (`soundCore/`). Runs for as long as the app does.
+   */
+  | 'soundCore'
+  /**
    * `FluidEQ-Games.exe`: says which program is in front, for Game presets,
    * while a game has a sound of its own or the Game presets page is open.
    */
@@ -69,6 +75,7 @@ export type TProcessRole =
    * the desktop for a few seconds (`gameToast.ts`).
    */
   | 'gameCard'
+  | 'awayCard'
   /**
    * The tray's menu, a small window of its own while the pointer is on the
    * tray's icon or the menu is open (`trayMenu.ts`).
@@ -242,6 +249,8 @@ export interface IRoleContext {
   appWindowPid: number;
   /** The renderer of the game card, while one is on the desktop. */
   gameCardPids?: ReadonlySet<number>;
+  /** The renderer of the out-of-sight question, while it is on the desktop. */
+  awayCardPids?: ReadonlySet<number>;
   /** The renderer of the tray's menu, while its window exists. */
   trayMenuPids?: ReadonlySet<number>;
   /** The renderers of a theme's ornaments outside the window. */
@@ -274,6 +283,19 @@ export const isTrayMenuPage = (url: string): boolean => {
   }
 };
 
+/**
+ * Whether a page is the out-of-sight question's, by the document it loads
+ * (`awayCard.ts`): a card of the app's own, and no page of the Online Media
+ * tab, which is exactly what it asks about.
+ */
+export const isAwayCardPage = (url: string): boolean => {
+  try {
+    return new URL(url).pathname.endsWith('/away-card.html');
+  } catch {
+    return false;
+  }
+};
+
 /** Whether a page is a strip of ornaments' (`outsideOrnaments.ts`). */
 export const isOrnamentsPage = (url: string): boolean => {
   try {
@@ -285,7 +307,13 @@ export const isOrnamentsPage = (url: string): boolean => {
 
 export const roleFor = (
   metric: IElectronProcess,
-  { appWindowPid, gameCardPids, trayMenuPids, ornamentPids }: IRoleContext,
+  {
+    appWindowPid,
+    gameCardPids,
+    awayCardPids,
+    trayMenuPids,
+    ornamentPids,
+  }: IRoleContext,
 ): TProcessRole => {
   if (metric.type === 'Browser') {
     return 'core';
@@ -299,6 +327,9 @@ export const roleFor = (
     }
     if (ornamentPids?.has(metric.pid)) {
       return 'ornaments';
+    }
+    if (awayCardPids?.has(metric.pid)) {
+      return 'awayCard';
     }
     return gameCardPids?.has(metric.pid) ? 'gameCard' : 'page';
   }
@@ -330,6 +361,7 @@ export const EXECUTABLE_ROLES: Readonly<Record<string, TProcessRole>> = {
   'fluideq-lan-capture.exe': 'shareCapture',
   'fluideq-lan-playback.exe': 'sharePlayback',
   'fluideq-volume.exe': 'volume',
+  'fluideq-core.exe': 'soundCore',
   'fluideq-outputs.exe': 'outputs',
   'fluideq-games.exe': 'games',
   'fluideq-media.exe': 'mediaWatch',
@@ -409,6 +441,7 @@ export const roleForExecutable = (
 const ROLE_ORDER: readonly TProcessRole[] = [
   'window',
   'core',
+  'soundCore',
   'engine',
   'systemEngine',
   'lighting',
@@ -421,6 +454,7 @@ const ROLE_ORDER: readonly TProcessRole[] = [
   'outputs',
   'games',
   'gameCard',
+  'awayCard',
   'trayMenu',
   'ornaments',
   'mediaWatch',

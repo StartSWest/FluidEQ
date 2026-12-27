@@ -396,6 +396,8 @@ export interface ITrayDeps {
    * the other systems, the tray keeps the menu the system draws.
    */
   drawnMenu?: {
+    /** The menu's power switch, pressed (`powerSwitch.ts`). */
+    power: () => void;
     mode: () => TWindowMode;
     setMode: (mode: TWindowMode) => Promise<unknown>;
     version: string;
@@ -601,7 +603,7 @@ export const setTrayUpdateReady = (
 const makeDrawnMenu = (
   icon: Tray,
   getMainWindow: () => BrowserWindow | null,
-  { mode, setMode, version }: NonNullable<ITrayDeps['drawnMenu']>,
+  { power, mode, setMode, version }: NonNullable<ITrayDeps['drawnMenu']>,
 ): ITrayMenu => {
   const menu = createTrayMenu({
     getMainWindow,
@@ -627,6 +629,7 @@ const makeDrawnMenu = (
       };
     },
     run: {
+      power,
       open: () => revealWindow(getMainWindow),
       mode: () => {
         revealWindow(getMainWindow);

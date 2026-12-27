@@ -22,6 +22,7 @@ import {
   TASKBAR_TRANSPORT_STATE,
   TTaskbarTransportAction,
 } from '../common/taskbarTransport';
+import { sendToApp } from './windowPage';
 
 const EMPTY: ITaskbarTransportState = {
   canToggle: false,
@@ -105,7 +106,9 @@ const installTaskbarTransport = (window: BrowserWindow, assetsPath: string) => {
       ) {
         return;
       }
-      window.webContents.send(TASKBAR_TRANSPORT_ACTION, action);
+      // Through `sendToApp`: the buttons stand on a minimised window, whose
+      // page may have been let go; the press waits for the app.
+      sendToApp(window.webContents, TASKBAR_TRANSPORT_ACTION, action);
     }
   };
   const flagsFor = (

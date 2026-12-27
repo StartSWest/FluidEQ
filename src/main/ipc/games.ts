@@ -112,7 +112,16 @@ export interface IGamesIpcDeps {
   toasts?: { show: (toast: IGameToast) => void; close: () => void };
 }
 
-export const registerGamesIpc = (deps: IGamesIpcDeps): { stop: () => void } => {
+export const registerGamesIpc = (
+  deps: IGamesIpcDeps,
+): {
+  stop: () => void;
+  /**
+   * A card main draws for itself, where the game cards go: over the game in
+   * front, if one is (the on/off key is pressed from inside one).
+   */
+  showCard: (card: IGameToast) => void;
+} => {
   const scan = deps.scan ?? scanGameLibraries;
   const ours = app?.getPath ? app.getPath('exe').toLowerCase() : '';
   // A folder that contains this runtime also targets FluidEQ itself. This
@@ -304,7 +313,11 @@ export const registerGamesIpc = (deps: IGamesIpcDeps): { stop: () => void } => {
     toasts.close();
   };
   app?.on?.('will-quit', stop);
-  return { stop };
+  return {
+    stop,
+    showCard: (card) =>
+      toasts.show({ ...card, ...(lastRect ? { rect: lastRect } : {}) }),
+  };
 };
 
 export default registerGamesIpc;

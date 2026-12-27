@@ -353,15 +353,6 @@ const readEngineKey = (): Promise<unknown> =>
 const setEngineKey = (accelerator: string): Promise<unknown> =>
   ipcRenderer.invoke('engine-key-set', accelerator);
 
-/** The on/off key was pressed, wherever the listener was. */
-const onEngineKeyPressed = (listener: () => void): (() => void) => {
-  const wrapped = () => listener();
-  ipcRenderer.on('engine-key-pressed', wrapped);
-  return () => {
-    ipcRenderer.removeListener('engine-key-pressed', wrapped);
-  };
-};
-
 export const dspHostBridge = {
   /**
    * Each channel of an output with more than two, measured by the engine since
@@ -406,7 +397,6 @@ export const dspHostBridge = {
   holdGameProcess,
   readEngineKey,
   setEngineKey,
-  onEngineKeyPressed,
 
   getDspHostStatus,
   startDspHost,

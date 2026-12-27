@@ -28,6 +28,8 @@ import {
 } from '../common/trayMenu';
 import type { TWindowMode } from '../common/windowMode';
 import { trayMenuModel, type ITrayMenuFacts } from './trayMenuModel';
+import { sendToApp, wakeApp } from './windowPage';
+import { holdWindowPage } from './windowUnload';
 
 /**
  * The tray's menu as a window of FluidEQ's own (`common/trayMenu.ts` says
@@ -150,6 +152,13 @@ const said: { look: ITrayMenuLook; state: ITrayMenuState | undefined } = {
 let onSaid: (() => void) | undefined;
 
 /**
+ * The window's colours as it last said them, for what main draws with no
+ * window to ask: the card that says the on/off key was pressed.
+ */
+export const lastWindowColours = (): ITrayMenuLook['colours'] =>
+  said.look.colours;
+
+/**
  * Hears the app's window, from the app's start. Returns the way to stop.
  * Only that window's own page is believed, by its contents and its frame.
  */
@@ -227,6 +236,8 @@ export const createTrayMenu = (deps: ITrayMenuDeps): ITrayMenu => {
    */
   const hide = () => {
     opening = false;
+    // Closed, it shows nothing of the page and asks nothing of it.
+    holdWindowPage('tray', false);
     if (!menu || menu.isDestroyed()) {
       return;
     }
@@ -237,8 +248,14 @@ export const createTrayMenu = (deps: ITrayMenuDeps): ITrayMenu => {
     }
   };
 
-  const toApp = (command: TTrayMenuCommand) =>
-    appContents()?.send(TRAY_MENU_COMMAND, command);
+  // Through `sendToApp`: pressed over a page that was let go, it waits for
+  // the app to be up again and is done then (`windowPage.ts`).
+  const toApp = (command: TTrayMenuCommand) => {
+    const contents = appContents();
+    if (contents) {
+      sendToApp(contents, TRAY_MENU_COMMAND, command);
+    }
+  };
 
   const act = (name: TTrayMenuAct) => {
     if (!STAYS_OPEN.includes(name)) {
@@ -387,9 +404,19 @@ export const createTrayMenu = (deps: ITrayMenuDeps): ITrayMenu => {
         return;
       }
       opening = true;
-      // The colours may have moved since they were last said (a scene tints
-      // the window with nothing here to hear it): asked again, never waited on.
-      appContents()?.send(TRAY_MENU_ASK);
+      // What the menu shows is the page's to say, and what is pressed here
+      // the page's to do: a page that was let go is woken as the menu opens
+      // and kept while it is open. The menu is drawn at once all the same,
+      // from what the page last said, and again as the page says it anew.
+      holdWindowPage('tray', true);
+      const contents = appContents();
+      if (contents) {
+        wakeApp(contents);
+        // The colours may have moved since they were last said (a scene
+        // tints the window with nothing here to hear it): asked again, never
+        // waited on.
+        sendToApp(contents, TRAY_MENU_ASK);
+      }
       draw(true);
     },
     close: hide,

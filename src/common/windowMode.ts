@@ -79,6 +79,50 @@ export const WINDOW_REVEAL_CHANNEL = 'window-reveal';
 export const WINDOW_SEEN_CHANNEL = 'window-seen';
 
 /**
+ * Main's word that the listener has put the window away, or has it back:
+ * `[isPutAway]`. Minimised, or closed to the tray; never a window another one
+ * covers, which they are back at with one click and many times an hour. What
+ * only draws lets go of what it draws with for as long as it is away
+ * (`renderer/shell/windowAway.ts`): Chromium calls a covered window hidden
+ * too, so the page cannot tell the two apart by itself.
+ */
+export const WINDOW_PUT_AWAY_CHANNEL = 'window-put-away';
+
+/**
+ * THE PAGE LET GO, AND HAD AGAIN (`main/windowPage.ts`,
+ * `renderer/shell/pageRest.ts`). A window put away with nothing to do has its
+ * page loaded again ASLEEP: the same document at the same address with this
+ * word in it, which shows the picture of where it was left and starts
+ * nothing of the app. Awake, it starts the app under that picture, so the
+ * window comes back as it was left and is alive a moment later, with no
+ * other page in between to flash.
+ *
+ * The app's own address and no other, on purpose: anything that loads the
+ * page without this word (a reload, crash recovery, a main that knows nothing
+ * of this) gets the whole app. Every failure of this ends in a window that
+ * works and kept its memory, never in one that stays asleep.
+ */
+export const WINDOW_REST_PARAM = 'rest';
+
+/** The sleeping page's word that it listens: `[]`. Main answers one of the two below. */
+export const WINDOW_REST_READY_CHANNEL = 'window-rest-ready';
+
+/** Main's answer to a page that is to stay asleep: `[picture]`, a data URL or ''. */
+export const WINDOW_REST_PICTURE_CHANNEL = 'window-rest-picture';
+
+/** The sleeping page's word that its picture is drawn: `[]`. */
+export const WINDOW_REST_SHOWN_CHANNEL = 'window-rest-shown';
+
+/** Main's word to a sleeping page that the window is wanted: `[]`. */
+export const WINDOW_WAKE_CHANNEL = 'window-wake';
+
+/**
+ * The sleeping page's word that it woke by itself, seen or touched before
+ * main's word came: `[]`.
+ */
+export const WINDOW_WOKE_CHANNEL = 'window-woke';
+
+/**
  * The page's word for where a Mac's traffic lights belong:
  * `[left, centreY, stripBottom]` in CSS pixels, measured off the strip that
  * is on screen (`TrafficLightSlot`). Main turns it into the system's points
@@ -138,6 +182,12 @@ export interface IWindowState {
    * back up (`setWindowMode`). Absent from a main started before it was said.
    */
   contentSize?: { width: number; height: number };
+  /**
+   * The window is put away (`WINDOW_PUT_AWAY_CHANNEL`), for a page that asks:
+   * one that loads behind a window already in the tray was told nothing.
+   * Absent from a main started before it was said.
+   */
+  isPutAway?: boolean;
 }
 
 export interface IRect {

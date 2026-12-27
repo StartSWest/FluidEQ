@@ -23,6 +23,7 @@ import {
 } from '../../common/soundChat/agentProviders';
 import type { TAgentRegistry } from './agentProviders/agentRegistry';
 import { SOUND_SETUP_HEADER, withSetupNote } from './agentProviders/agentSetup';
+import { holdWindowPage } from '../windowUnload';
 
 /**
  * Tune with AI for an assistant of the member's own (Ivan, 2026-12-10: "use
@@ -200,6 +201,9 @@ export const createSoundAgentDoor = ({
         save();
       }
       logger?.info("The sound door for the member's own AI is open.");
+      // What comes in by it asks the page what it hears and what plays: the
+      // page is not let go while the window is put away (`windowUnload.ts`).
+      holdWindowPage('sound-agent', true);
       register(where());
     } catch (error) {
       failed = true;
@@ -225,6 +229,7 @@ export const createSoundAgentDoor = ({
       return;
     }
     listeningOn = undefined;
+    holdWindowPage('sound-agent', false);
     await server.close();
   };
 

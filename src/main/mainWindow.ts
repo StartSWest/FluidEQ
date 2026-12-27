@@ -31,6 +31,10 @@ import {
   playerFirstSize,
   playerMinimumSize,
   WINDOW_MODE_PARAM,
+  WINDOW_PUT_AWAY_CHANNEL,
+  WINDOW_REST_READY_CHANNEL,
+  WINDOW_REST_SHOWN_CHANNEL,
+  WINDOW_WOKE_CHANNEL,
 } from '../common/windowMode';
 import { READING_ZOOM_KEYS_CHANNEL } from '../common/readingZoom';
 import type { IRect, TWindowMode } from '../common/windowMode';
@@ -44,6 +48,14 @@ import contentSecurityPolicy from './contentSecurityPolicy';
 import MenuBuilder from './menu';
 import { IAuthorizedAutoUpdater } from './signedAutoUpdates';
 import { isAppQuitting } from './tray';
+import { isWindowPutAway, watchWindowPutAway } from './windowAway';
+import {
+  createWindowPage,
+  registerWindowPage,
+  type IWindowPage,
+} from './windowPage';
+import type { IWindowUnload } from './windowUnload';
+import { followWindowPage } from './ipc/windowHolds';
 import { applyWindowBackdrop, windowFloorColour } from './windowBackdrop';
 import { installWindowRecovery } from './crashRecovery';
 import isSupersededNavigation from './navigationAbort';
@@ -52,7 +64,6 @@ import { shutdownDspHost } from './ipc/dspHost';
 import { shutdownNativeInference } from './nativeInference';
 import installTaskbarTransport from './taskbarTransport';
 import installGroupMediaKeys from './groupMediaKeys';
-import installEngineKey from './engineKey';
 import onWindowMessage from './ipc/windowMessages';
 
 /**
@@ -145,6 +156,15 @@ export interface IMainWindowDeps {
    */
   startsHidden: () => boolean;
 
+  /**
+   * Who decides whether a window put away lets its page go
+   * (`windowUnload.ts`): told when the window is put away and back, and when
+   * its page leaves. Without it the page always stays, as it did before.
+   */
+  windowUnload?: Pick<IWindowUnload, 'pageLeft' | 'putAway'>;
+  /** The window's page, to let go and to have again; none once it is closed. */
+  setWindowPage?: (page: IWindowPage | undefined) => void;
+
   /** Started only once a window exists — see the note on the interface. */
   syncDatabasesOnStartup: () => Promise<void>;
   setUpAutoUpdates: () => Promise<void>;
@@ -167,6 +187,8 @@ export const createMainWindowFactory = ({
   startsHidden,
   syncDatabasesOnStartup,
   windowModes,
+  windowUnload,
+  setWindowPage,
   windowZoom,
 }: IMainWindowDeps) => {
   const installExtensions = async () => {
@@ -435,6 +457,51 @@ export const createMainWindowFactory = ({
       },
       isDebug,
     );
+    // The page, let go while the window is put away with nothing to do and
+    // had again when it is wanted (`windowPage.ts`). What it had running in
+    // main is ended as recovery ends it before a reload: nothing of it is
+    // playing, or the page would not be going.
+    const page = createWindowPage({
+      contents: created.webContents,
+      appUrl,
+      endPageWork: () =>
+        Promise.allSettled([shutdownNativeInference(), shutdownDspHost()]),
+      isAway: () => isWindowPutAway(created),
+      log: (message, error) => {
+        if (error === undefined) {
+          log.info(message);
+        } else {
+          log.error(message, error);
+        }
+      },
+    });
+    setWindowPage?.(page);
+    registerWindowPage(created.webContents, page);
+    const fromOwnPage = (heard: () => void) => (event: { sender: unknown }) => {
+      if (!created.isDestroyed() && event.sender === created.webContents) {
+        heard();
+      }
+    };
+    const stopPageWords = [
+      onWindowMessage(WINDOW_REST_READY_CHANNEL, fromOwnPage(page.restReady)),
+      onWindowMessage(WINDOW_REST_SHOWN_CHANNEL, fromOwnPage(page.restShown)),
+      onWindowMessage(WINDOW_WOKE_CHANNEL, fromOwnPage(page.pageWoke)),
+      // Every time the app has drawn itself, the first and each one after a
+      // sleep: the listener below this one is only for the first.
+      onWindowMessage(RENDERER_READY_EVENT, fromOwnPage(page.appDrawn)),
+    ];
+    created.once('closed', () => {
+      stopPageWords.forEach((stop) => stop());
+      setWindowPage?.(undefined);
+    });
+    if (windowUnload) {
+      followWindowPage(
+        created,
+        created.webContents,
+        () => (created.isDestroyed() ? null : created),
+        windowUnload,
+      );
+    }
     const appSession = created.webContents.session;
 
     // Permission requests from FluidEQ's own renderer are deliberate UI
@@ -528,6 +595,19 @@ export const createMainWindowFactory = ({
       }
       hasRevealedMainWindow = true;
       stopWaitingForPaint?.();
+      // Shown or left in the tray, its launch is settled from here: the page
+      // hears each time it is put away and each time it is back.
+      const settle = () =>
+        watchWindowPutAway(created, (isPutAway) => {
+          if (!created.isDestroyed()) {
+            created.webContents.send(WINDOW_PUT_AWAY_CHANNEL, isPutAway);
+          }
+          // Back, its page is woken before anything else hears of it.
+          if (!isPutAway) {
+            page.wake();
+          }
+          windowUnload?.putAway(isPutAway);
+        });
 
       if (startsHidden()) {
         // Nothing at all: no show, no minimize. A minimized window would still
@@ -545,6 +625,7 @@ export const createMainWindowFactory = ({
         if (appPlacement.isMaximized && !player) {
           created.once('show', () => created.maximize());
         }
+        settle();
         return;
       }
 
@@ -560,6 +641,7 @@ export const createMainWindowFactory = ({
         }
         created.show();
       }
+      settle();
       // No developer tools at launch, in development either. They opened
       // docked here on every start, and docked they set the page's width
       // themselves rather than the window (`devTools.ts`): a restart into the
@@ -756,8 +838,6 @@ export const createMainWindowFactory = ({
     // line of script to send to.
     installTaskbarTransport(created, RESOURCES_PATH);
     installGroupMediaKeys(created);
-    // The on/off key, held from the saved choice before the page asks.
-    installEngineKey(created);
     await firstLoad;
     if (created.isDestroyed() || isAppQuitting()) {
       return;

@@ -17,7 +17,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 export const ENGINE_KEY_GET = 'engine-key-get';
 export const ENGINE_KEY_SET = 'engine-key-set';
-export const ENGINE_KEY_PRESSED = 'engine-key-pressed';
 
 /** Why a key cannot be the on/off key. */
 export type TEngineKeyProblem = 'invalid' | 'modifier' | 'altgr' | 'taken';
@@ -70,6 +69,46 @@ export const engineKeyProblem = (
     return 'altgr';
   }
   return undefined;
+};
+
+/**
+ * A key as Windows knows one: the modifier keys as `RegisterHotKey` takes
+ * them, and a virtual-key code. The sound core holds the key by these
+ * (`native/core/src/keys.h`), and decides a second time what may be held,
+ * by the same rule: its test and this file's hold the same table.
+ */
+export interface IHotKey {
+  modifiers: number;
+  key: number;
+}
+
+/** `MOD_ALT`, `MOD_CONTROL`, `MOD_SHIFT`, `MOD_WIN`. */
+const MODIFIER_BITS: Record<TModifier, number> = {
+  Alt: 1,
+  Control: 2,
+  Shift: 4,
+  Super: 8,
+};
+
+/** Windows' code of F1; the function keys run on from it. */
+const VK_F1 = 0x70;
+
+/** The key in Windows' numbers; undefined for one that cannot be the key. */
+export const hotKeyOf = (accelerator: string): IHotKey | undefined => {
+  if (engineKeyProblem(accelerator) !== undefined) {
+    return undefined;
+  }
+  const parts = accelerator.split('+');
+  const key = parts.pop() ?? '';
+  const functionKey = FUNCTION_KEY.exec(key);
+  return {
+    // Each modifier once (`engineKeyProblem`), so the bits add up.
+    modifiers: parts
+      .filter(isModifier)
+      .reduce((bits, part) => bits + MODIFIER_BITS[part], 0),
+    // A letter's or a digit's code is the character itself.
+    key: functionKey ? VK_F1 + Number(functionKey[1]) - 1 : key.charCodeAt(0),
+  };
 };
 
 /** What a key press says, the part of a keyboard event that is read. */

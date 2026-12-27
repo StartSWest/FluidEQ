@@ -32,6 +32,7 @@ import { createMcpHandler } from './mcpProtocol';
 import type { ILookRequest } from './lookRequest';
 import watchPictures from './watchPictures';
 import { createStudioTools, waveFor, type TLookOutcome } from './studioTools';
+import { holdWindowPage } from '../windowUnload';
 
 /**
  * The Studio's agent door: the member's own AI assistant asking FluidEQ to
@@ -327,6 +328,9 @@ export const createStudioAgentDoor = ({
     try {
       listeningOn = await server.listen(settings.port);
       failed = false;
+      // What comes in by it asks the page to draw and to hear: the page is
+      // not let go while the window is put away (`windowUnload.ts`).
+      holdWindowPage('studio-agent', true);
       if (listeningOn !== settings.port) {
         // Kept, so the address the member copied stays right next time.
         settings = { ...settings, port: listeningOn };
@@ -344,6 +348,7 @@ export const createStudioAgentDoor = ({
       return;
     }
     listeningOn = undefined;
+    holdWindowPage('studio-agent', false);
     await server.close();
   };
 
