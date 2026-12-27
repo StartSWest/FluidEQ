@@ -431,13 +431,23 @@ describe('the window’s own holds', () => {
     await after(() => {
       mockChatWork = 'working';
     });
+    // Each as it happens: read only at the end, the list is the same with
+    // either of the two not holding.
+    expect(told()).toEqual([[], ['chat']]);
     await after(() => {
       mockChatWork = 'waiting';
     });
+    expect(told()).toEqual([[], ['chat']]);
     await after(() => {
       mockChatWork = 'replied';
     });
     expect(told()).toEqual([[], ['chat'], []]);
+
+    // And a chat that only waits, never having been seen at work here.
+    await after(() => {
+      mockChatWork = 'waiting';
+    });
+    expect(told()).toEqual([[], ['chat'], [], ['chat']]);
   });
 
   it('holds while Smart EQ makes a preset, until it is made or has failed', async () => {
