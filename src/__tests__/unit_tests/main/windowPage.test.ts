@@ -72,6 +72,7 @@ const page = ({ isEmpty = false, answers = true } = {}) => {
     return Promise.resolve();
   });
   const holdStill = jest.fn((_allowed: boolean) => undefined);
+  const asleep = jest.fn();
   const send = jest.fn((channel: string, ..._args: unknown[]) => {
     if (answers && channel === WINDOW_REST_KEEP_CHANNEL) {
       keeper.page?.pictureKept(true);
@@ -90,6 +91,7 @@ const page = ({ isEmpty = false, answers = true } = {}) => {
     endPageWork,
     isAway: () => state.isAway,
     isMinimized: () => state.isMinimized,
+    asleep,
     log,
   });
   keeper.page = windowPage;
@@ -103,6 +105,7 @@ const page = ({ isEmpty = false, answers = true } = {}) => {
     state,
     capture,
     holdStill,
+    asleep,
     loadURL,
     loads,
     send,
@@ -659,6 +662,50 @@ describe('a page that slept, asked something before it has read what it keeps', 
     const { windowPage, send } = page();
     windowPage.toApp('tray-command', 'next');
     expect(send.mock.calls).toEqual([['tray-command', 'next']]);
+  });
+});
+
+describe('a window that sleeps', () => {
+  it('says so once its sleeper is drawn, and each time it is', async () => {
+    const { windowPage, asleep } = page();
+    await windowPage.letGo();
+    // Let go, and its sleeper not drawn yet: what is in the window is still
+    // on its way.
+    expect(asleep).not.toHaveBeenCalled();
+    expect(windowPage.isSleeping()).toBe(false);
+    windowPage.restShown();
+    expect(asleep).toHaveBeenCalledTimes(1);
+    expect(windowPage.isSleeping()).toBe(true);
+
+    // Wanted, it sleeps no more from the moment its app is asked for.
+    windowPage.wake();
+    expect(windowPage.isSleeping()).toBe(false);
+    windowPage.appDrawn();
+    windowPage.arrived();
+    await windowPage.letGo();
+    expect(windowPage.isSleeping()).toBe(false);
+    windowPage.restShown();
+    expect(asleep).toHaveBeenCalledTimes(2);
+    expect(windowPage.isSleeping()).toBe(true);
+  });
+
+  it('sleeps no more once something else takes the window elsewhere', async () => {
+    const { windowPage } = page();
+    await windowPage.letGo();
+    windowPage.restShown();
+    // A recovery loads the app over the sleeper: nothing of that went
+    // through the keeper, and the app is on its way all the same.
+    windowPage.navigating(APP);
+    expect(windowPage.isSleeping()).toBe(false);
+  });
+
+  it('is not said of a sleeper that says its picture is in place too late', async () => {
+    const { windowPage, asleep } = page();
+    await windowPage.letGo();
+    windowPage.wake();
+    windowPage.restShown();
+    expect(asleep).not.toHaveBeenCalled();
+    expect(windowPage.isSleeping()).toBe(false);
   });
 });
 

@@ -30,12 +30,15 @@ import type { IAuthorizedAutoUpdater } from './signedAutoUpdates';
  * together and the window is often shown right after; each refresh collapses
  * the burst with its own staleness test or in-flight request.
  *
- * Two things ride them, on different conditions:
+ * Three things ride them, on different conditions:
  *
  *   - The account and Plus (`accountComeBackSteps`): always.
  *   - Updates — a check when somebody comes back, an unattended install when
  *     the app gets out of the way: only while an updater is active, asked at
  *     the moment of the event.
+ *   - What a window that sleeps still holds of the graphics card
+ *     (`screenLocked`, `graphicsRest.ts`): given back when the screen locks,
+ *     the one moment nobody can want the window in the next half second.
  *
  * THEY USED TO BE WIRED TOGETHER, by the updater's setup and only once it had
  * a controller. Development, an unpackaged run, macOS and Linux, and every
@@ -139,6 +142,8 @@ export interface IComeBackWatchDeps {
     Pick<IAuthorizedAutoUpdater, 'checkIfDue'> | undefined;
   /** Install a downloaded update if nobody would notice the restart. */
   applyUpdateIfUnattended: (reason: string) => void;
+  /** The screen locked: nobody is at the computer. */
+  screenLocked?: () => void;
   logger: {
     info(message: string, ...args: unknown[]): void;
     warn(message: string, ...args: unknown[]): void;
@@ -161,6 +166,7 @@ export const createComeBackWatch = ({
   getActiveAutoUpdater,
   logger,
   powerMonitor,
+  screenLocked,
 }: IComeBackWatchDeps): IComeBackWatch => {
   // One step after another, each once the last has settled. A step that
   // fails is logged and the next one still runs: the chain used to stop at
@@ -225,7 +231,10 @@ export const createComeBackWatch = ({
         // The screen locking means the machine has been left. Nothing there
         // is watching a restart happen, and it is the longest uninterrupted
         // stretch this app ever gets.
-        powerMonitor.on('lock-screen', () => wentAway('the screen locking'));
+        powerMonitor.on('lock-screen', () => {
+          wentAway('the screen locking');
+          screenLocked?.();
+        });
       }
       if (watchedWindows.has(window)) {
         return;

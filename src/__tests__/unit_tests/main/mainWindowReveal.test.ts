@@ -25,6 +25,7 @@ import {
   WINDOW_REST_KEPT_CHANNEL,
   WINDOW_REST_PICTURE_CHANNEL,
   WINDOW_REST_READY_CHANNEL,
+  WINDOW_REST_SHOWN_CHANNEL,
 } from 'common/windowMode';
 import { isSleeperPage } from '../../../main/sleeperPage';
 import type { IWindowPage } from '../../../main/windowPage';
@@ -420,10 +421,12 @@ describe('the page of a window put away', () => {
 
   it('puts the sleeper in the page’s place when it is let go, answers it, and loads the app as the window comes back', async () => {
     let page: IWindowPage | undefined;
+    const pageAsleep = jest.fn();
     const { window } = open({
       setWindowPage: (next) => {
         page = next;
       },
+      pageAsleep,
     });
     const { loadURL } = window.webContents;
     const taken = () => loadURL.mock.calls.map(([url]) => String(url));
@@ -460,6 +463,13 @@ describe('the page of a window put away', () => {
     expect(words(window, WINDOW_REST_PICTURE_CHANNEL)).toEqual([
       [WINDOW_REST_PICTURE_CHANNEL, ''],
     ]);
+    // Its picture in place, the sleeper is drawn, and whoever gives back
+    // what the app was drawn with is told how the window was left: hidden,
+    // it is in the tray.
+    say(WINDOW_REST_SHOWN_CHANNEL, {});
+    expect(pageAsleep).not.toHaveBeenCalled();
+    say(WINDOW_REST_SHOWN_CHANNEL, window.webContents);
+    expect(pageAsleep.mock.calls).toEqual([[{ how: 'tray' }]]);
 
     window.visible = true;
     window.emit('show');
@@ -476,13 +486,21 @@ describe('the page of a window put away', () => {
     // Asleep again, and loaded by something that never asked the keeper (a
     // recovery): the window says where it is being taken, and the keeper
     // does not load the app a second time over it.
-    window.visible = false;
-    window.emit('hide');
+    window.minimized = true;
+    window.emit('minimize');
     const again = page?.letGo();
     await microtasks();
     say(WINDOW_REST_KEPT_CHANNEL, window.webContents, true);
     await again;
     expect(taken().map(isSleeperPage)).toEqual([true, false, true]);
+    // Minimised, it is still on the taskbar, a click away: said with how
+    // long ago it went there.
+    jest.advanceTimersByTime(12_000);
+    say(WINDOW_REST_SHOWN_CHANNEL, window.webContents);
+    expect(pageAsleep).toHaveBeenLastCalledWith({
+      how: 'taskbar',
+      awayForMs: 12_000,
+    });
     // The address kept in step is no document on its way; another one is.
     window.webContents.emit('did-start-navigation', {}, taken()[1], true, true);
     page?.wake();

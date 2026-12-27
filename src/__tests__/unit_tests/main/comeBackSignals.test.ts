@@ -52,6 +52,7 @@ const makeWatch = (
   const powerMonitor = new EventEmitter();
   const refreshed = new EventEmitter();
   const applyUpdateIfUnattended = jest.fn();
+  const screenLocked = jest.fn();
   const logger = { info: jest.fn(), warn: jest.fn() };
   const watch = createComeBackWatch({
     powerMonitor,
@@ -65,9 +66,17 @@ const makeWatch = (
     ],
     getActiveAutoUpdater,
     applyUpdateIfUnattended,
+    screenLocked,
     logger,
   });
-  return { applyUpdateIfUnattended, logger, powerMonitor, refreshed, watch };
+  return {
+    applyUpdateIfUnattended,
+    logger,
+    powerMonitor,
+    refreshed,
+    screenLocked,
+    watch,
+  };
 };
 
 const makeUpdater = () => ({
@@ -110,6 +119,21 @@ describe('createComeBackWatch', () => {
     expect(harness.applyUpdateIfUnattended.mock.calls).toEqual(
       AWAY_EVENTS.map(([, , reason]) => [reason]),
     );
+  });
+
+  it('says the screen locked when it does, updater or none, and at nothing else', () => {
+    const harness = makeWatch(() => undefined);
+    const window = new EventEmitter();
+    harness.watch.watchWindow(window);
+    const sources = { power: harness.powerMonitor, window };
+    // A window hidden or minimised may be wanted the next moment; a screen
+    // that locked has nobody in front of it.
+    [...COME_BACK_EVENTS, ...AWAY_EVENTS]
+      .filter(([, event]) => event !== 'lock-screen')
+      .forEach(([source, event]) => sources[source].emit(event));
+    expect(harness.screenLocked).not.toHaveBeenCalled();
+    harness.powerMonitor.emit('lock-screen');
+    expect(harness.screenLocked).toHaveBeenCalledTimes(1);
   });
 
   it('asks for the updater when an event fires, not when the window is wired', () => {

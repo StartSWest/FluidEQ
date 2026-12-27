@@ -82,6 +82,12 @@ export interface IWindowPageDeps {
   endPageWork: () => Promise<unknown>;
   /** Still put away: the window may have come back while the picture was taken. */
   isAway: () => boolean;
+  /**
+   * Told each time the sleeper stands in the window with its picture drawn:
+   * from then until the window is wanted, nothing of the app is in it, and
+   * what was only there to draw the app can be given back (`graphicsRest.ts`).
+   */
+  asleep?: () => void;
   /** Put away by minimising it, and not by hiding it: see `aboutToHide`. */
   isMinimized: () => boolean;
   /**
@@ -159,6 +165,11 @@ export interface IWindowPage {
   arrived: () => void;
   /** Asleep, or on its way there: the app is not up to be asked anything. */
   isAsleep: () => boolean;
+  /**
+   * Asleep with its sleeper drawn and nothing on its way to take its place:
+   * nothing of the app is in the window.
+   */
+  isSleeping: () => boolean;
   /** Something for the app to do: now, or once it is woken and has arrived. */
   toApp: (channel: string, ...args: unknown[]) => void;
 }
@@ -185,6 +196,7 @@ export const createWindowPage = ({
   isAway,
   isMinimized,
   onTold,
+  asleep,
   log,
 }: IWindowPageDeps): IWindowPage => {
   let state: TState = 'up';
@@ -214,6 +226,8 @@ export const createWindowPage = ({
   // in the tray's menu lost for good. True while the app's own document
   // stands in the window with nothing on its way to take its place.
   let isAppIn = true;
+  /** The sleeper stands in the window, shown to itself (`restShown`). */
+  let isSleeperDrawn = false;
 
   const tell = (channel: string, ...args: unknown[]) => {
     if (!contents.isDestroyed()) {
@@ -235,6 +249,7 @@ export const createWindowPage = ({
   /** The window taken to `url` by this keeper. */
   const load = (url: string): Promise<void> => {
     isAppIn = false;
+    isSleeperDrawn = false;
     return contents.loadURL(url);
   };
 
@@ -423,6 +438,8 @@ export const createWindowPage = ({
       // looser one, and the app keeps holding still when nobody sees it.
       contents.setBackgroundThrottling(false);
       contents.setBackgroundThrottling(true);
+      isSleeperDrawn = true;
+      asleep?.();
     },
     pageWoke: () => {
       // SEEN ONLY IF ITS WINDOW IS. Whatever takes a picture of a page out
@@ -464,6 +481,7 @@ export const createWindowPage = ({
       tellAsked();
     },
     isAsleep: () => state === 'asleep' || state === 'waking',
+    isSleeping: () => state === 'asleep' && isSleeperDrawn,
     toApp: (channel, ...args) => {
       if (state === 'asleep' || state === 'waking' || !hasArrived) {
         asked.push([channel, args]);

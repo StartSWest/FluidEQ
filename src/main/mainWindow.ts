@@ -58,6 +58,7 @@ import {
 } from './windowPage';
 import { sleeperPageUrl } from './sleeperPage';
 import type { IWindowUnload } from './windowUnload';
+import type { TWindowLeft } from './graphicsRest';
 import { followWindowPage } from './ipc/windowHolds';
 import { applyWindowBackdrop, windowFloorColour } from './windowBackdrop';
 import { installWindowRecovery } from './crashRecovery';
@@ -171,6 +172,11 @@ export interface IMainWindowDeps {
   windowUnload?: Pick<IWindowUnload, 'pageLeft' | 'putAway' | 'asked'>;
   /** The window's page, to let go and to have again; none once it is closed. */
   setWindowPage?: (page: IWindowPage | undefined) => void;
+  /**
+   * Told each time the window's page has been let go and its sleeper is
+   * drawn, with how the window was left then (`graphicsRest.ts`).
+   */
+  pageAsleep?: (left: TWindowLeft) => void;
 
   /** Started only once a window exists — see the note on the interface. */
   syncDatabasesOnStartup: () => Promise<void>;
@@ -196,6 +202,7 @@ export const createMainWindowFactory = ({
   windowModes,
   windowUnload,
   setWindowPage,
+  pageAsleep,
   windowZoom,
 }: IMainWindowDeps) => {
   const installExtensions = async () => {
@@ -470,6 +477,8 @@ export const createMainWindowFactory = ({
     // playing, or the page would not be going.
     /** The press on the X whose picture is being waited for; see `close`. */
     let closing: object | undefined;
+    /** When the window was last put away, for who asks how long ago. */
+    let putAwayAt = 0;
     const page = createWindowPage({
       contents: created.webContents,
       appUrl,
@@ -480,6 +489,14 @@ export const createMainWindowFactory = ({
         Promise.allSettled([shutdownNativeInference(), endPageOfDspHost()]),
       isAway: () => isWindowPutAway(created),
       isMinimized: () => created.isMinimized(),
+      // Closed to the tray, a window is not in sight at all; minimised, it
+      // still counts as shown, and a click on its taskbar button has it back.
+      asleep: () =>
+        pageAsleep?.(
+          created.isVisible()
+            ? { how: 'taskbar', awayForMs: Date.now() - putAwayAt }
+            : { how: 'tray' },
+        ),
       onTold: () => {
         if (windowUnload && isWindowPutAway(created)) {
           created.webContents.send(
@@ -646,7 +663,9 @@ export const createMainWindowFactory = ({
           }
           // Back in sight, its page is woken before anything else hears of
           // it, and the picture it stood behind is done with.
-          if (!isPutAway) {
+          if (isPutAway) {
+            putAwayAt = Date.now();
+          } else {
             page.seen();
           }
           windowUnload?.putAway(isPutAway);
