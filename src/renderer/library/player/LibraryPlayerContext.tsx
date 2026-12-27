@@ -310,6 +310,7 @@ export const LibraryPlayerProvider = ({
     isPlaying,
   });
   useLibraryPlaysOn({
+    queue,
     track,
     isOnHost: hostOwnsTransport && !hostEnded,
     isPlaying,

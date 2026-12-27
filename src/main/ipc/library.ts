@@ -465,9 +465,16 @@ export const registerLibraryIpc = (deps: ILibraryIpcDeps): ILibraryIpc => {
   registerLibrarySubtitlesIpc({ getMainWindow, trackPath: store.trackPath });
   registerLibrarySongWaveIpc(store);
   registerLibraryTrackLevelIpc(store);
-  tellDspHostOfSongs(
-    (file) => store.track(trackIdForPath(file))?.normalization?.foldTrimDb,
-  );
+  tellDspHostOfSongs({
+    foldTrimOf: (file) =>
+      store.track(trackIdForPath(file))?.normalization?.foldTrimDb,
+    songOf: (trackId) => store.track(trackId),
+    played: (trackId) => {
+      if (store.notePlayed(trackId, Date.now())) {
+        announce();
+      }
+    },
+  });
 
   // A song whose file did not open: whether the folder it is in is still
   // there. Gone, a drive unplugged most often, it is marked as it would be by

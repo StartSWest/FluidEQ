@@ -89,6 +89,24 @@ it('keeps host fallback and Live release readable by an older engine', () => {
   expect(released).toContain('kind=live');
   expect(released).not.toContain('reference=');
 });
+it('goes on to the next song as the same passage of sound, its own level with it', async () => {
+  const t = setup();
+  await t.publisher.publish(source(5, 'one'));
+  await t.publisher.goOnTo('two', {
+    version: 2,
+    integratedLufs: -20,
+    truePeakDbtp: -3,
+  });
+  // The same epoch: another one starts the engine's graph cold.
+  expect(t.publisher.now()).toMatchObject({
+    epoch: 5,
+    trackId: 'two',
+    libraryAudible: true,
+  });
+  expect(t.text()).toContain('level=-20');
+  expect(t.text()).toContain('epoch=5');
+});
+
 const setup = () => {
   let text = '';
   let ready = true;

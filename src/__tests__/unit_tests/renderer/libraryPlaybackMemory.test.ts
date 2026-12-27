@@ -13,6 +13,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import type { ILibraryQueue } from '../../../common/library/queue';
 import {
+  movePlaybackMemory,
   readPlaybackMemory,
   writePlaybackMemory,
 } from '../../../renderer/library/player/playbackMemory';
@@ -47,6 +48,22 @@ describe("the Library's session across a restart", () => {
     expect(readPlaybackMemory()?.source).toBe('songs');
     writePlaybackMemory(queue(), 0);
     expect(readPlaybackMemory()).not.toHaveProperty('source');
+  });
+
+  it('is moved on by the songs that played with no page to store them', () => {
+    const at = (steps: number, trackId: string) => {
+      writePlaybackMemory(queue({ order: [3, 1, 0, 1], position: 1 }), 5_000);
+      movePlaybackMemory({ steps, trackId, positionMs: 9_000 });
+      return readPlaybackMemory();
+    };
+    // By the count: the song is in the list twice.
+    expect(at(2, 'b')).toMatchObject({ position: 3, positionMs: 9_000 });
+    // Past the end of a list that repeats.
+    expect(at(3, 'd')).toMatchObject({ position: 0 });
+    // By the song, in a list that is not the one it was counted in.
+    expect(at(2, 'a')).toMatchObject({ position: 2 });
+    // And left as it is for a song it does not have.
+    expect(at(1, 'gone')).toMatchObject({ position: 1, positionMs: 5_000 });
   });
 
   // The control: the range check the length check stood beside still refuses

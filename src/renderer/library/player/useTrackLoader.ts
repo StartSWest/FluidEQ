@@ -37,7 +37,10 @@ import {
   ILibraryProgrammeEdges,
   ILibraryTrack,
 } from '../../../common/library/types';
-import { mergeNormalizationAnalysis } from '../../../common/library/normalization';
+import {
+  mergeNormalizationAnalysis,
+  MIN_LEAD_IN_TRIM_MS,
+} from '../../../common/library/normalization';
 import { selectDspDeck } from '../../dsp/deckCrossfade';
 import { dspErrorValues, reportDspDiagnostic } from '../../dsp/diagnostics';
 import {
@@ -52,11 +55,7 @@ import {
   setDspTrackLevelGains,
 } from '../../dsp/useDspEngine';
 import { ICrossfadeShape } from '../../../common/dsp/crossfadeShape';
-import {
-  MIN_LEAD_IN_TRIM_MS,
-  TRACK_FADE_IN_MS,
-  normalizationChanged,
-} from './playerContract';
+import { TRACK_FADE_IN_MS, normalizationChanged } from './playerContract';
 import { holdWindow } from '../../shell/useWindowHold';
 import measureTrack from './measureTrack';
 import { adoptRenamedSong } from './useSongAcrossRenames';

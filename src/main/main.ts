@@ -121,6 +121,7 @@ import {
   shutdownDspHost,
   setDspHostRawLibrary,
   isLibraryPlayingOn,
+  libraryLeftAt,
 } from './ipc/dspHost';
 import { registerProcessIpc } from './ipc/processes';
 import { registerLibraryPlaylistsIpc } from './ipc/libraryPlaylists';
@@ -196,6 +197,8 @@ import createMainSession, { outputEditorOf } from './mainSession';
 import { getStateForAudioDevice } from './deviceProfiles';
 import { createSourceAnalysisPublisher } from './sourceAnalysis';
 import { registerSourceAnalysisIpc } from './ipc/sourceAnalysis';
+import registerLibraryLeft from './libraryLeft';
+import { libraryTrackIdentity } from '../common/songIdentity';
 import {
   createProfileStore,
   isAutomaticPresetName,
@@ -1038,7 +1041,18 @@ registerSourceAnalysisIpc(getMainWindow, sourceAnalysis, isLibraryPlayingOn);
 registerDspHostIpc({
   getMainWindow,
   onVoiceModelChanged: () => sourceAnalysis.refreshVoice(),
+  source: sourceAnalysis,
+  // A sound of its own is put on by the page, and a linked computer is told
+  // of each song by it (`libraryPlaysOn.ts`).
+  songNeedsPage: (song) => {
+    const identity = libraryTrackIdentity(song);
+    return (
+      stopRemoteAudioLan.isLinked() ||
+      (identity !== undefined && songSoundWake.hasSound(identity))
+    );
+  },
 });
+const keepLibraryLeft = registerLibraryLeft(userDataDir, libraryLeftAt);
 // Dynamic lighting (Plus): keyboards, mice and headsets in the colours of the
 // scene on the graph. Starts nothing until the window sends a frame or opens
 // the page — the helper, Razer's service and the identity registration all
@@ -1316,6 +1330,7 @@ app.on('before-quit', (event) => {
     // handler asks for later finds it on disk and has nothing left to do; and
     // a memory trace still recording is written rather than lost.
     placement.saveWindowState();
+    keepLibraryLeft();
     Promise.all([flushPendingWrites(), memoryTrace.stopMemoryTrace()])
       .catch(() => undefined)
       .then(resetActiveEngineForQuit)

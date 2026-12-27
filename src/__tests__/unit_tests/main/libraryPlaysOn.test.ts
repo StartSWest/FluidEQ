@@ -6,57 +6,369 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 /**
- * A Library song that plays on with the window's page let go: the host stays
- * for it, and the page is had back in time for its end, or at once for
- * anything else that happens to it.
+ * The Library playing on with the window's page let go: main carries its
+ * queue from song to song, with the orders the page would give in the order
+ * it would give them, and has the page back only where something is left to
+ * be decided, or when anything else happens to the song.
  */
 
 import {
+  parseLibraryLeftAt,
   parseLibraryPlaysOn,
   ROOM_TO_COME_BACK_MS,
   wakeAtMs,
+  type ILibraryPlaysOn,
 } from '../../../common/libraryPlaysOn';
+import type { ISourceAnalysisUpdate } from '../../../common/dsp/sourceAnalysis';
+import type { ILibraryTrack } from '../../../common/library/types';
 import createLibraryPlaysOn, {
   type ILibraryPlaysOnKeeper,
 } from '../../../main/libraryPlaysOn';
 
-const PATH = 'C:\\Music\\A song.mp3';
-let isAsleep = false;
-let isHostPlaying = true;
-let heardPath: string | undefined = PATH;
+const LEVEL = {
+  version: 3,
+  integratedLufs: -12,
+  maxShortTermLufs: -9,
+  truePeakDbtp: -1,
+};
+const songNamed = (id: string, over: object = {}, edges: object = {}) =>
+  ({
+    id,
+    path: `C:\\Music\\${id}.mp3`,
+    kind: 'audio',
+    isPlayable: true,
+    normalization: {
+      ...LEVEL,
+      edges: { leadInMs: 0, endMs: 200_000, ...edges },
+    },
+    ...over,
+  }) as unknown as ILibraryTrack;
+
+let songs: Record<string, ILibraryTrack>;
+let isAsleep: boolean;
+let isHostPlaying: boolean;
+let heardPath: string | undefined;
+let pageNeeded: string[];
+let opens: boolean;
+/** Everything done, in the order it was. */
+let done: string[];
 const wake = jest.fn();
 let keeper: ILibraryPlaysOnKeeper;
 
-const at = (deckPositionSeconds: number, over: object = {}) =>
+const turns = async () => {
+  for (let turn = 0; turn < 12; turn += 1) {
+    // eslint-disable-next-line no-await-in-loop -- one turn after another, on purpose
+    await Promise.resolve();
+  }
+};
+const at = async (deckPositionSeconds: number, over: object = {}) => {
   keeper.heardFrame({
     deckState: 1,
     deckPositionSeconds,
+    deckDurationSeconds: 210,
     deviceGeneration: 2,
     ...over,
   });
+  await turns();
+};
+const ends = () => at(210, { deckState: 2 });
+const plan = (over: Partial<ILibraryPlaysOn> = {}): ILibraryPlaysOn => ({
+  path: songs.one.path,
+  trackId: 'one',
+  wakeAtSeconds: 175,
+  next: ['two', 'three'],
+  isRepeated: false,
+  heard: { heardMs: 9_000, atMs: 9_000, isCounted: false },
+  ...over,
+});
+const FADE = { durationMs: 8_000, curve: 1, isEarly: true };
 
-beforeEach(() => {
+/** The page says its plan and goes. */
+const leaves = async (over: Partial<ILibraryPlaysOn> = {}) => {
+  isAsleep = false;
+  keeper.pageSaid(plan(over));
+  await at(9);
+  isAsleep = true;
+};
+
+beforeEach(async () => {
+  songs = {
+    one: songNamed('one'),
+    two: songNamed('two', {}, { leadInMs: 1_500 }),
+    three: songNamed('three'),
+  };
   isAsleep = false;
   isHostPlaying = true;
-  heardPath = PATH;
+  heardPath = songs.one.path;
+  pageNeeded = [];
+  opens = true;
+  done = [];
   wake.mockReset();
+  let source: ISourceAnalysisUpdate = {
+    version: 1,
+    epoch: 77,
+    libraryAudible: true,
+    trackId: 'one',
+  };
   keeper = createLibraryPlaysOn({
     isHostPlaying: () => isHostPlaying,
     heardPath: () => heardPath,
     isAsleep: () => isAsleep,
     wake,
+    songOf: (id) => songs[id],
+    needsPage: ({ id }) => pageNeeded.includes(id),
+    play: async (path, startMs, fade) => {
+      done.push(
+        `play ${path} ${startMs}${fade ? ` over ${fade.durationMs}` : ''}`,
+      );
+      await Promise.resolve();
+      if (opens) {
+        heardPath = path;
+      }
+      return opens;
+    },
+    ready: async (path, startMs) => {
+      done.push(`ready ${path} ${startMs}`);
+    },
+    again: async () => {
+      done.push('again');
+      return opens;
+    },
+    tellSource: ({ id }) => {
+      done.push(`source ${id}`);
+      source = { ...source, trackId: id };
+    },
+    source: () => source,
+    played: (id) => done.push(`played ${id}`),
     log: () => undefined,
   });
-  keeper.pageSaid({ path: PATH, wakeAtSeconds: 200 });
-  at(50);
-  isAsleep = true;
 });
 
-it('keeps the host for the very song the page said, while it plays', () => {
+describe('from one song to the next', () => {
+  it('cuts to the next when a song ends, tells the output, and readies the one after', async () => {
+    await leaves();
+    await at(180);
+    await at(199.9);
+    expect(done).toEqual([]);
+    await ends();
+    // Two begins at its music, a second and a half in.
+    expect(done).toEqual([
+      `play ${songs.two.path} 1500`,
+      'source two',
+      `ready ${songs.three.path} 0`,
+    ]);
+    expect(keeper.goesOn()).toBe(true);
+    expect(wake).not.toHaveBeenCalled();
+  });
+
+  it('fades into the next before the music ends, and tells the output once the fade is over', async () => {
+    await leaves({ fade: FADE });
+    // The music ends at 200 s, ten before the file does.
+    await at(191.9);
+    expect(done).toEqual([]);
+    await at(192);
+    expect(done).toEqual([
+      `play ${songs.two.path} 1500 over 8000`,
+      `ready ${songs.three.path} 0`,
+    ]);
+    await at(9.4);
+    expect(done).not.toContain('source two');
+    await at(9.5);
+    await at(9.6);
+    expect(done.filter((step) => step === 'source two')).toHaveLength(1);
+  });
+
+  it('with the rack off nothing hands over early: the fade waits for the end', async () => {
+    await leaves({ fade: { ...FADE, isEarly: false } });
+    await at(199);
+    expect(done).toEqual([]);
+    await ends();
+    expect(done[0]).toBe(`play ${songs.two.path} 1500 over 8000`);
+  });
+
+  it('goes on song after song, and has the page back before the end of the last', async () => {
+    await leaves();
+    await ends();
+    await at(100);
+    await ends();
+    expect(done.filter((step) => step.startsWith('play'))).toEqual([
+      `play ${songs.two.path} 1500`,
+      `play ${songs.three.path} 0`,
+    ]);
+    await at(174.9);
+    expect(wake).not.toHaveBeenCalled();
+    await at(200 - ROOM_TO_COME_BACK_MS / 1_000);
+    await at(180);
+    expect(wake).toHaveBeenCalledTimes(1);
+  });
+
+  it('starts a song again for repeat one, and never moves on', async () => {
+    await leaves({ next: [], isRepeated: true });
+    await at(190);
+    await ends();
+    await at(5);
+    await ends();
+    expect(done.filter((step) => step === 'again')).toHaveLength(2);
+    expect(done.some((step) => step.startsWith('play '))).toBe(false);
+    expect(wake).not.toHaveBeenCalled();
+    expect(await keeper.taken()).toBeUndefined();
+  });
+
+  it('does not fade a song into itself: a list with it twice starts it again', async () => {
+    await leaves({ next: ['one', 'two'], fade: FADE });
+    await at(195);
+    expect(done).toEqual([]);
+    await ends();
+    expect(done).toEqual(['again']);
+    await at(3);
+    await at(192);
+    expect(done[1]).toBe(`play ${songs.two.path} 1500 over 8000`);
+  });
+});
+
+describe('what the page is had back for', () => {
+  it.each([
+    ['nobody has measured', { normalization: undefined }],
+    ['that is a video', { kind: 'video' }],
+    ['that cannot be played', { isPlayable: false }],
+  ])('a next song %s, a while before this one ends', async (_what, over) => {
+    songs.two = songNamed('two', over);
+    await leaves();
+    await at(174.9);
+    expect(wake).not.toHaveBeenCalled();
+    await at(175);
+    await at(175.1);
+    expect(wake).toHaveBeenCalledTimes(1);
+    expect(done).toEqual([]);
+  });
+
+  it('a next song with a sound of its own, and one the Library no longer has', async () => {
+    pageNeeded = ['two'];
+    await leaves();
+    await at(175);
+    expect(wake).toHaveBeenCalledTimes(1);
+    pageNeeded = [];
+    delete songs.two;
+    await leaves();
+    await at(175);
+    expect(wake).toHaveBeenCalledTimes(2);
+  });
+
+  it('a file that will not open', async () => {
+    opens = false;
+    await leaves();
+    await ends();
+    expect(wake).toHaveBeenCalledTimes(1);
+    expect(done).toEqual([`play ${songs.two.path} 1500`]);
+  });
+
+  it.each([
+    ['the output opened anew', { deviceGeneration: 3 }],
+    ['its deck empty', { deckState: 0 }],
+  ])('at once: %s', async (_what, over) => {
+    await leaves();
+    await at(60, over);
+    expect(wake).toHaveBeenCalledTimes(1);
+  });
+
+  it('its host gone, for a page that sleeps and no other', async () => {
+    await leaves();
+    isAsleep = false;
+    keeper.stopped('its host is not there');
+    expect(wake).not.toHaveBeenCalled();
+    isAsleep = true;
+    keeper.stopped('its host is not there');
+    expect(wake).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('with the page there', () => {
+  it('leaves every change of song to it', async () => {
+    await leaves({ fade: FADE });
+    isAsleep = false;
+    await at(195);
+    await ends();
+    expect(done).toEqual([]);
+    expect(wake).not.toHaveBeenCalled();
+  });
+
+  it('goes on by itself while the page comes up, until the page asks what plays', async () => {
+    await leaves();
+    // Wanted for something else, the tray's menu; the song ends meanwhile.
+    await ends();
+    expect(done[0]).toBe(`play ${songs.two.path} 1500`);
+    expect(await keeper.taken()).toEqual({
+      trackId: 'two',
+      steps: 1,
+      source: { version: 1, epoch: 77, libraryAudible: true, trackId: 'two' },
+    });
+    done = [];
+    await ends();
+    expect(done).toEqual([]);
+  });
+
+  it('answers a page only once a change under way is done, its source told with it', async () => {
+    await leaves({ fade: FADE });
+    keeper.heardFrame({
+      deckState: 1,
+      deckPositionSeconds: 192,
+      deckDurationSeconds: 210,
+      deviceGeneration: 2,
+    });
+    const moved = await keeper.taken();
+    expect(moved).toMatchObject({
+      trackId: 'two',
+      steps: 1,
+      source: { trackId: 'two' },
+    });
+    expect(done).toContain('source two');
+  });
+
+  it('is nothing to bring a page up to while the same song plays', async () => {
+    await leaves();
+    await at(60);
+    expect(await keeper.taken()).toBeUndefined();
+  });
+});
+
+describe('a song listened to', () => {
+  /** Listened to, tick by tick, from one second to another. */
+  const listens = async (from: number, to: number) => {
+    for (let second = from; second <= to; second += 1) {
+      // eslint-disable-next-line no-await-in-loop -- a clock runs in order
+      await at(second);
+    }
+  };
+  const plays = () => done.filter((step) => step.startsWith('played'));
+
+  it('is counted once, from what the page had heard of it on, with no page to count it', async () => {
+    await leaves();
+    await listens(10, 104);
+    expect(plays()).toEqual([]);
+    await listens(105, 120);
+    expect(plays()).toEqual(['played one']);
+    await ends();
+    await listens(2, 150);
+    expect(plays()).toEqual(['played one', 'played two']);
+    expect((await keeper.taken())?.heard).toMatchObject({ isCounted: true });
+  });
+
+  it('CONTROL: is left to the page while there is one, and not counted again after it', async () => {
+    keeper.pageSaid(plan());
+    await listens(9, 120);
+    expect(plays()).toEqual([]);
+    isAsleep = true;
+    await listens(121, 150);
+    expect(plays()).toEqual([]);
+  });
+});
+
+it('keeps the host for the very song it is on, while it plays', async () => {
+  await leaves();
   expect(keeper.goesOn()).toBe(true);
   heardPath = 'C:\\Music\\Another.mp3';
   expect(keeper.goesOn()).toBe(false);
-  heardPath = PATH;
+  heardPath = songs.one.path;
   isHostPlaying = false;
   expect(keeper.goesOn()).toBe(false);
   isHostPlaying = true;
@@ -64,42 +376,17 @@ it('keeps the host for the very song the page said, while it plays', () => {
   expect(keeper.goesOn()).toBe(false);
 });
 
-it('has the page back a while before the end, once', () => {
-  at(100);
-  at(199.9);
-  expect(wake).not.toHaveBeenCalled();
-  at(200);
-  at(200.1);
-  expect(wake).toHaveBeenCalledTimes(1);
-});
-
-it.each([
-  ['the output opened anew', { deviceGeneration: 3 }],
-  ['the song at its end', { deckState: 2 }],
-  ['its deck empty', { deckState: 0 }],
-])('has it back at once for %s', (_what, over) => {
-  at(60, over);
-  expect(wake).toHaveBeenCalledTimes(1);
-});
-
-it('has it back when the host has gone, and only a page that sleeps', () => {
+it('says where it stands for a FluidEQ that closes with no page, and nothing with one', async () => {
+  await leaves();
+  await ends();
+  await at(42);
+  expect(keeper.leftAt()).toEqual({
+    trackId: 'two',
+    steps: 1,
+    positionMs: 42_000,
+  });
   isAsleep = false;
-  keeper.stopped('its host is not there');
-  at(220);
-  expect(wake).not.toHaveBeenCalled();
-  isAsleep = true;
-  keeper.stopped('its host is not there');
-  expect(wake).toHaveBeenCalledTimes(1);
-});
-
-it('has it back for each song it sleeps through', () => {
-  at(200);
-  keeper.pageSaid(null);
-  keeper.pageSaid({ path: PATH, wakeAtSeconds: 300 });
-  at(200);
-  expect(wake).toHaveBeenCalledTimes(1);
-  at(300);
-  expect(wake).toHaveBeenCalledTimes(2);
+  expect(keeper.leftAt()).toBeUndefined();
 });
 
 it('wants the page before the fade and before the music’s own end', () => {
@@ -113,17 +400,25 @@ it('wants the page before the fade and before the music’s own end', () => {
   expect(wakeAtMs({ ...song, endMs: Number.NaN })).toBeUndefined();
 });
 
-it('takes a file and a moment from the page, and nothing else', () => {
-  expect(parseLibraryPlaysOn({ path: PATH, wakeAtSeconds: 3, x: 1 })).toEqual({
-    path: PATH,
-    wakeAtSeconds: 3,
-  });
+it('takes a plan from the page, and nothing that is not one', () => {
+  const said = { ...plan({ fade: FADE }), x: 1 };
+  expect(parseLibraryPlaysOn(said)).toEqual(plan({ fade: FADE }));
   [
     null,
     [],
-    { path: '', wakeAtSeconds: 3 },
-    { path: PATH },
-    { path: PATH, wakeAtSeconds: Number.POSITIVE_INFINITY },
-    { path: 4, wakeAtSeconds: 3 },
+    { ...said, path: '' },
+    { ...said, trackId: 7 },
+    { ...said, wakeAtSeconds: Number.POSITIVE_INFINITY },
+    { ...said, next: 'two' },
+    { ...said, next: ['two', 3] },
+    { ...said, next: Array.from({ length: 501 }, () => 'two') },
   ].forEach((raw) => expect(parseLibraryPlaysOn(raw)).toBeUndefined());
+  // A fade that is not one is no fade; what was heard that is not, nothing.
+  expect(
+    parseLibraryPlaysOn({ ...said, fade: { durationMs: -1 }, heard: 5 }),
+  ).toEqual({ ...plan(), heard: undefined });
+  expect(parseLibraryLeftAt({ trackId: 'a', steps: 2, positionMs: 5 })).toEqual(
+    { trackId: 'a', steps: 2, positionMs: 5 },
+  );
+  expect(parseLibraryLeftAt({ trackId: 'a', steps: 1.5 })).toBeUndefined();
 });

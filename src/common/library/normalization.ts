@@ -28,6 +28,23 @@ export const hasCurrentNormalization = (
   typeof analysis.maxShortTermLufs === 'number' &&
   Number.isFinite(analysis.maxShortTermLufs);
 
+/**
+ * How much leading silence is worth a seek.
+ *
+ * Below this the jump costs a decoder re-sync for something nobody could hear
+ * missing, and the incoming deck is better off simply starting at the file's
+ * first sample.
+ */
+export const MIN_LEAD_IN_TRIM_MS = 250;
+
+/** Where a song that follows another begins: at its music. */
+export const leadInToTrimMs = (
+  analysis: ILibraryNormalizationAnalysis | undefined,
+): number => {
+  const leadInMs = analysis?.edges?.leadInMs ?? 0;
+  return leadInMs >= MIN_LEAD_IN_TRIM_MS ? leadInMs : 0;
+};
+
 type TSignature = Pick<ILibraryTrack, 'sizeBytes' | 'mtimeMs'>;
 
 /** A meter upgrade must not erase valid noise facts, or borrow them from a

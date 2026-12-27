@@ -20,6 +20,7 @@ import type {
   ILibraryQueue,
   TLibraryRepeat,
 } from '../../../common/library/queue';
+import type { ILibraryLeftAt } from '../../../common/libraryPlaysOn';
 
 /**
  * What was playing, and how far in, kept across restarts.
@@ -237,6 +238,32 @@ export const writePlaybackMemory = (
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(memory));
   } catch {
     // Not worth failing playback over; it just will not be there next time.
+  }
+};
+
+/**
+ * The stored queue moved on by the songs that played with no page to store
+ * them (`common/libraryPlaysOn.ts`), before anything reads it.
+ */
+export const movePlaybackMemory = ({
+  trackId,
+  steps,
+  positionMs,
+}: ILibraryLeftAt): void => {
+  const memory = readPlaybackMemory();
+  if (!memory) {
+    return;
+  }
+  const { order, trackIds } = memory;
+  const counted = (memory.position + steps) % order.length;
+  // By the count, since a list may hold a song twice; by the song itself for
+  // a list that is not the one main was given.
+  const position =
+    trackIds[order[counted]] === trackId
+      ? counted
+      : order.findIndex((index) => trackIds[index] === trackId);
+  if (position !== -1) {
+    writePlaybackMemory({ ...memory, position }, positionMs);
   }
 };
 

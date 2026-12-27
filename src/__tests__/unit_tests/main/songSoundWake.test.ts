@@ -89,6 +89,7 @@ const wake = jest.fn();
 const unloaded = jest.fn();
 let unload: IWindowUnload;
 let heard: (snapshot: ISystemMediaSnapshot | undefined) => void;
+let hasSound: ReturnType<typeof registerSongSoundWake>['hasSound'];
 
 const say = (channel: string, value: unknown, sender: unknown = contents) =>
   mockListeners.get(channel)?.({ sender }, [value]);
@@ -101,7 +102,7 @@ beforeEach(() => {
   } as unknown as Parameters<typeof registerWindowPage>[1]);
   unload = createWindowUnload({ unload: unloaded, log: () => undefined });
   followMainHolds(unload);
-  ({ heard } = registerSongSoundWake({
+  ({ heard, hasSound } = registerSongSoundWake({
     holder: { read: () => withSoundFor('Kept') },
     getMainWindow: () =>
       ({
@@ -125,6 +126,22 @@ it('wakes the page for a song with a sound of its own, and for no other', () => 
   expect(wake).not.toHaveBeenCalled();
   heard(reading('Kept'));
   expect(wake).toHaveBeenCalledTimes(1);
+});
+
+it('says of any song whether it has one, and of none with the part off', () => {
+  const isKept = (title: string) => {
+    const identity = buildSongIdentity(
+      'system',
+      'Spotify.exe',
+      title,
+      'Somebody',
+    );
+    return identity !== undefined && hasSound(identity);
+  };
+  expect(isKept('Kept')).toBe(true);
+  expect(isKept('Plain')).toBe(false);
+  say(SONG_SOUND_PARTS_CHANNEL, { songs: false, albums: true });
+  expect(isKept('Kept')).toBe(false);
 });
 
 it('keeps the page until it has decided about that song', () => {

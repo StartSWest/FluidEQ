@@ -305,6 +305,17 @@ export const createSourceAnalysisPublisher = (deps: ISourceAnalysisDeps) => {
   };
   return {
     publish,
+    /**
+     * The song a Library that plays on without its page has gone on to
+     * (`libraryPlaysOn.ts`): the same passage of sound, its epoch kept, as
+     * the page tells it (`renderer/dsp/sourceAnalysis.ts`, `latest`).
+     */
+    goOnTo: (
+      trackId: string,
+      analysis: ISourceAnalysisUpdate['analysis'],
+    ): Promise<void> => publish({ ...latest, trackId, analysis }),
+    /** What the output was last told. */
+    now: (): ISourceAnalysisUpdate => latest,
     reflush,
     capable,
     fallback,

@@ -17,6 +17,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 import {
+  songsAhead,
   advanceQueue,
   buildQueue,
   currentTrackId,
@@ -199,5 +200,24 @@ describe('edges the brief names but does not spell out', () => {
     setShuffle(queue, true);
     removeFromQueue(queue, 'b');
     expect(queue).toEqual(before);
+  });
+
+  it('names the songs ahead as each end would reach them', () => {
+    const walked = (queue: ReturnType<typeof buildQueue>, count: number) => {
+      let now = queue;
+      return Array.from({ length: count }, () => {
+        now = advanceQueue(now, 1);
+        return currentTrackId(now);
+      });
+    };
+    const queue = setShuffle(buildQueue(ids, 'b', false), true);
+    const left = queue.order.length - 1 - queue.position;
+    expect(songsAhead(queue, 100)).toEqual(walked(queue, left));
+    expect(songsAhead(queue, 2)).toEqual(walked(queue, 2));
+    const round = { ...queue, repeat: 'all' as const };
+    expect(songsAhead(round, 9)).toEqual(walked(round, 9));
+    expect(songsAhead({ ...queue, repeat: 'one' }, 9)).toEqual([]);
+    const last = { ...queue, position: queue.order.length - 1 };
+    expect(songsAhead(last, 9)).toEqual([]);
   });
 });

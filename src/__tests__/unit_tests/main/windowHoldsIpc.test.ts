@@ -48,9 +48,12 @@ describe('what the page says it holds', () => {
     expect(pageSaid).not.toHaveBeenCalled();
 
     said(page, [['player', 'maker']]);
-    expect(pageSaid).toHaveBeenCalledWith(['player', 'maker']);
-    said(page, [[]]);
-    expect(pageSaid).toHaveBeenLastCalledWith([]);
+    expect(pageSaid).toHaveBeenCalledWith(['player', 'maker'], 0);
+    // And the last asking of main's it had answered by then.
+    said(page, [[], 3]);
+    expect(pageSaid).toHaveBeenLastCalledWith([], 3);
+    said(page, [[], 'three']);
+    expect(pageSaid).toHaveBeenLastCalledWith([], 0);
   });
 
   it('ignores what is not a list of holds', () => {
@@ -63,7 +66,7 @@ describe('what the page says it holds', () => {
     expect(pageSaid).not.toHaveBeenCalled();
     // POSITIVE CONTROL: the same page, well formed.
     said(page, [['player']]);
-    expect(pageSaid).toHaveBeenCalledWith(['player']);
+    expect(pageSaid).toHaveBeenCalledWith(['player'], 0);
   });
 
   it('hears nothing while there is no window', () => {

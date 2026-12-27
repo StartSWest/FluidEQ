@@ -39,15 +39,6 @@ export const normalizationChanged = (
   previous.edges?.endMs !== next.edges?.endMs;
 
 /**
- * How much leading silence is worth a seek.
- *
- * Below this the jump costs a decoder re-sync for something nobody could hear
- * missing, and the incoming deck is better off simply starting at the file's
- * first sample.
- */
-export const MIN_LEAD_IN_TRIM_MS = 250;
-
-/**
  * How long the level takes to come back after a seek.
  *
  * Long enough to cover the decoder's re-sync and short enough that nobody

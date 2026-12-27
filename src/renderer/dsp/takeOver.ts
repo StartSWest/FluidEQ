@@ -7,11 +7,14 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import { useSyncExternalStore } from 'react';
 import type { ISourceAnalysisUpdate } from '../../common/dsp/sourceAnalysis';
 import type { IPlayingDeck } from '../../common/libraryPlaysOn';
+import type { IHearingNow } from '../../common/library/hearing';
+import { movePlaybackMemory } from '../library/player/playbackMemory';
 import { claimPlayback, releasePlayback } from '../audio/playbackOwner';
 import { reportError } from '../utils/logger';
+import { masterLoudnessGainDb, normalizerGainDb } from './inputNormalizer';
 import { updateRackGate } from './rackPlacement';
 import { readDspSource, seedDspSource } from './sourceAnalysis';
-import { setDspNativeDeviceGeneration } from './store';
+import { readPlaybackDspSettings, setDspNativeDeviceGeneration } from './store';
 import { readDspTrackLevelGains, setDspTrackLevelGains } from './useDspEngine';
 
 /**
@@ -23,6 +26,9 @@ import { readDspTrackLevelGains, setDspTrackLevelGains } from './useDspEngine';
  * load the song again from its element, cue the host to it, and tell the
  * engine of a new source, which it takes with 33 ms of silence and a cold
  * limiter (`sourceAnalysis.ts`, `latest`).
+ *
+ * It need not be the song the page before left: with no page there, main goes
+ * on through the queue by itself, and says how far (`ILibraryMoved`).
  *
  * So the page that leaves writes down what only it knew, and the page that
  * starts reads it BEFORE anything of the player or the rack exists
@@ -45,7 +51,7 @@ export interface ISongLeft {
   source: ISourceAnalysisUpdate;
   gains: readonly [inputDb: number, loudnessDb: number];
   /** Listened to so far, and at what point of the song that was (`usePlayCounter`). */
-  heard?: { heardMs: number; atMs: number; isCounted: boolean };
+  heard?: IHearingNow;
 }
 
 export interface ITakeOver extends ISongLeft {
@@ -134,18 +140,53 @@ export const useIsTakingOver = (): boolean =>
   );
 
 /**
+ * What the page before left, brought up to the song main has gone on to
+ * since: what the output was told of it, its gains, and what was heard.
+ */
+const broughtUpTo = (left: ISongLeft, deck: IPlayingDeck): ISongLeft => {
+  const { moved } = deck;
+  if (!moved) {
+    return left;
+  }
+  const { normalizer, master } = readPlaybackDspSettings();
+  const { analysis } = moved.source;
+  return {
+    ...left,
+    trackId: moved.trackId,
+    path: deck.path,
+    source: moved.source,
+    gains: [
+      normalizerGainDb(normalizer, analysis),
+      masterLoudnessGainDb(master, normalizer, analysis),
+    ],
+    heard: moved.heard,
+  };
+};
+
+/**
  * As the page starts, before the app is drawn. Nothing without both halves: a
  * song the page before left, and the host still playing that very song.
  */
 export const beginTakeOver = async (): Promise<void> => {
-  const left = readSongLeft();
-  const ask = window.electron?.ipcRenderer?.readPlayingDeck;
-  if (!left || !ask) {
+  const bridge = window.electron?.ipcRenderer;
+  // FluidEQ was closed with no page, songs after the one it stored.
+  const closedAt = await bridge?.readLibraryLeftAt?.();
+  if (closedAt) {
+    movePlaybackMemory(closedAt);
+  }
+  const before = readSongLeft();
+  const deck = before && (await bridge?.readPlayingDeck?.());
+  if (!before || !deck) {
     return;
   }
-  const deck = await ask();
+  if (deck.moved) {
+    movePlaybackMemory({
+      ...deck.moved,
+      positionMs: deck.positionSeconds * 1_000,
+    });
+  }
+  const left = broughtUpTo(before, deck);
   if (
-    !deck ||
     deck.path !== left.path ||
     !seedDspSource(left.source, left.isRackInEngine)
   ) {

@@ -5,7 +5,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import type { BrowserWindow } from 'electron';
-import { buildSongIdentity } from '../../common/songIdentity';
+import {
+  buildSongIdentity,
+  type ISongIdentity,
+} from '../../common/songIdentity';
 import {
   NO_SONG_SOUND_PARTS,
   parseConsideredSong,
@@ -75,7 +78,20 @@ export const registerSongSoundWake = ({
     }
   });
 
+  /** Whether a song has a sound kept for it, or its album has, and it is on. */
+  const hasSound = (identity: ISongIdentity): boolean => {
+    if (!parts.songs && !parts.albums) {
+      return false;
+    }
+    const { entry, album } = keptForSong(holder.read(), identity);
+    return (
+      (parts.songs && entry !== undefined) ||
+      (parts.albums && album !== undefined)
+    );
+  };
+
   return {
+    hasSound,
     /** Every reading of what the machine plays, before the window's. */
     heard: (snapshot: ISystemMediaSnapshot | undefined): void => {
       // The very identity the window gives it (`useSystemMediaSource.ts`).
@@ -92,15 +108,11 @@ export const registerSongSoundWake = ({
       }
       playing = identity?.key;
       settle();
-      if (!identity || (!parts.songs && !parts.albums)) {
+      if (!identity) {
         return;
       }
-      const { entry, album } = keptForSong(holder.read(), identity);
-      const hasSound =
-        (parts.songs && entry !== undefined) ||
-        (parts.albums && album !== undefined);
       const window = getMainWindow();
-      if (hasSound && window && !window.isDestroyed()) {
+      if (hasSound(identity) && window && !window.isDestroyed()) {
         asked = { key: identity.key, release: keepWindowPage('songs') };
         wakeApp(window.webContents);
       }

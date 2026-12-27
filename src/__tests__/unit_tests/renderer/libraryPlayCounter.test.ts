@@ -1,9 +1,6 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
-import {
-  playThresholdMs,
-  stepHearing,
-} from 'renderer/library/player/usePlayCounter';
+import { playThresholdMs, stepHearing } from '../../../common/library/hearing';
 
 /**
  * A play is a song HEARD for half its length or four minutes: walked here as

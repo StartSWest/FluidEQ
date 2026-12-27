@@ -70,6 +70,8 @@ export interface IRemoteAudioStandIn {
    * would stop its own music for it.
    */
   isPlayingHere: () => boolean;
+  /** Whether any computer is linked to this one. */
+  isLinked: () => boolean;
   /** Every link gone. */
   reset: () => void;
 }
@@ -250,6 +252,7 @@ const createRemoteAudioStandIn = ({
     heardLibrary,
     heardSignal,
     isPlayingHere: () => wasPlaying,
+    isLinked: () => peers.size > 0,
     reset: () => [...peers].forEach(forget),
   };
 };

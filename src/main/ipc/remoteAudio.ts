@@ -74,7 +74,11 @@ export const tellRemoteAudioOfMedia = (
 ): void => mediaListeners.forEach((listen) => listen(snapshot));
 
 /** Ends Share Audio for good (a quit), with `stopSharing` for its switch. */
-export type IRemoteAudioIpc = (() => void) & { stopSharing: () => void };
+export type IRemoteAudioIpc = (() => void) & {
+  stopSharing: () => void;
+  /** Whether another computer is linked, which is told of each song by the page. */
+  isLinked: () => boolean;
+};
 
 export interface IRemoteAudioIpcDeps {
   getMainWindow: () => BrowserWindow | null;
@@ -861,5 +865,5 @@ export const registerRemoteAudioIpc = ({
     stopWorkerEvents?.();
     stopAudioWorker();
   };
-  return Object.assign(dispose, { stopSharing });
+  return Object.assign(dispose, { stopSharing, isLinked: standIn.isLinked });
 };

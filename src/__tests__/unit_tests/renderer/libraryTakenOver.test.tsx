@@ -13,6 +13,7 @@ import '@testing-library/jest-dom';
 import { act, cleanup, render } from '@testing-library/react';
 import {
   LIBRARY_PLAYS_ON_CHANNEL,
+  type ILibraryLeftAt,
   type IPlayingDeck,
 } from '../../../common/libraryPlaysOn';
 import {
@@ -70,6 +71,7 @@ let plans: unknown[] = [];
 /** What the page said holds its window, every time it said so. */
 let holds: unknown[] = [];
 let playingDeck: IPlayingDeck | undefined;
+let leftAt: ILibraryLeftAt | undefined;
 let sayFrame: (frame: object) => void = () => undefined;
 let session: ReturnType<typeof useLibraryPlayerSession> | undefined;
 
@@ -190,6 +192,7 @@ beforeEach(() => {
   holds = [];
   resetWindowHolds();
   playingDeck = undefined;
+  leftAt = undefined;
   resetTakeOver();
   releasePlayback('library');
   resetRackGate({ eqLoaded: true, engine: 'fluid' });
@@ -217,6 +220,7 @@ beforeEach(() => {
       sendMessage(channel, args, id);
     },
     readPlayingDeck: () => Promise.resolve(playingDeck),
+    readLibraryLeftAt: () => Promise.resolve(leftAt),
     startDspHost: () => Promise.resolve({ state: 'ready' }),
     stopDspHost: yes('stop'),
     openDspHostDevice: yes(),
@@ -330,6 +334,50 @@ it('goes on to the next song with the window held all the way, and lets go when 
   expect(holds).toEqual([['library'], []]);
 });
 
+it('is brought up to the song main went on to while nobody was there', async () => {
+  leave(
+    {},
+    {
+      path: tracks[2].path,
+      positionSeconds: 42,
+      moved: {
+        trackId: tracks[2].id,
+        steps: 1,
+        source: {
+          version: 1,
+          epoch: 777,
+          libraryAudible: true,
+          trackId: tracks[2].id,
+          sendingRawAudio: false,
+        },
+        heard: { heardMs: 42_000, atMs: 42_000, isCounted: false },
+      },
+    },
+  );
+  await start();
+  taken();
+  expect(session?.track?.id).toBe(tracks[2].id);
+  expect(session?.isPlaying).toBe(true);
+  expect(session?.queue?.position).toBe(2);
+  // The last of the list: there is not even one to ready. Not a word of it
+  // is heard, and the output is told of no other sound.
+  expect(heard).toEqual([]);
+  const published = source.requests.filter(
+    ({ action }) => action === 'publish',
+  );
+  expect(published.every(({ update }) => update?.epoch === 777)).toBe(true);
+});
+
+it('opens on the song FluidEQ was closed on, waiting for Play', async () => {
+  leave();
+  window.sessionStorage.clear();
+  playingDeck = undefined;
+  leftAt = { trackId: tracks[2].id, steps: 1, positionMs: 90_000 };
+  await start();
+  expect(session?.track?.id).toBe(tracks[2].id);
+  expect(session?.isPlaying).toBe(false);
+});
+
 it('is left alone when the host plays another song by now', async () => {
   leave({}, { path: tracks[0].path });
   await start();
@@ -362,7 +410,16 @@ it('goes on alone in the middle, not at either end, and is written down as it is
   taken();
   act(() => sayFrame(frameAt(100.25)));
   await settle();
-  expect(plan()).toEqual({ path: SONG.path, wakeAtSeconds: 215 });
+  expect(plan()).toEqual({
+    path: SONG.path,
+    trackId: SONG.id,
+    wakeAtSeconds: 215,
+    // What follows it, for main to go on to by itself.
+    next: [tracks[2].id],
+    isRepeated: false,
+    fade: undefined,
+    heard: expect.objectContaining({ isCounted: false }),
+  });
   setDspTrackLevelGains(-3, 1);
   window.dispatchEvent(new Event('pagehide'));
   expect(

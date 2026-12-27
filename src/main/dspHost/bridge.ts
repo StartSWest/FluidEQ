@@ -19,7 +19,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
  */
 import { ipcRenderer, IpcRendererEvent } from 'electron';
 import {
+  LIBRARY_LEFT_AT_CHANNEL,
   PLAYING_DECK_CHANNEL,
+  type ILibraryLeftAt,
   type IPlayingDeck,
 } from '../../common/libraryPlaysOn';
 import type { IDspDiagnosticEvent } from '../../common/dsp/diagnostics';
@@ -361,6 +363,9 @@ export const dspHostBridge = {
   /** The song the host is playing, for a page that takes it over. */
   readPlayingDeck: (): Promise<IPlayingDeck | undefined> =>
     ipcRenderer.invoke(PLAYING_DECK_CHANNEL),
+  /** Where the Library stood as FluidEQ was closed with no page; said once. */
+  readLibraryLeftAt: (): Promise<ILibraryLeftAt | undefined> =>
+    ipcRenderer.invoke(LIBRARY_LEFT_AT_CHANNEL),
   /**
    * Each channel of an output with more than two, measured by the engine since
    * the last time it was asked: nothing where nothing new was heard, and null
