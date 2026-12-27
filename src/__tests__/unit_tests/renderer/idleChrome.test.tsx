@@ -21,6 +21,7 @@ import { act, render, renderHook } from '@testing-library/react';
 import {
   BOTTOM_WAKE_EDGE_PX,
   CHROME_IDLE_MS,
+  PANE_IDLE_MS,
   SIDE_WAKE_EDGE_PX,
   revealChromeNow,
   toggleChromeNow,
@@ -200,14 +201,68 @@ describe('idle chrome', () => {
     expect(idle.result.current).toBe(true);
   });
 
-  it('hides after three still seconds and wakes only at the top and bottom edges', () => {
+  it('hides in full screen after three still seconds, begun again by every move', () => {
     const { result } = renderHook(() => useIsChromeIdle());
+    render(<FullScreen />);
 
     act(() => watchChromeIdle(true));
     expect(CHROME_IDLE_MS).toBe(3000);
+    act(() => advanceIdleTime(CHROME_IDLE_MS - 1));
+    movePointer(window, Math.round(window.innerHeight / 2));
+    act(() => advanceIdleTime(CHROME_IDLE_MS - 1));
     expect(result.current).toBe(false);
 
+    act(() => advanceIdleTime(1));
+    expect(result.current).toBe(true);
+  });
+
+  /** Ivan, 2026-12-26, of the bar at the graph's foot: "this bar needs to hide
+   *  faster". Every move over the bands began its three seconds again. */
+  it('goes in a pane as soon as the pointer has left the row, however it moves on', () => {
+    const { result } = renderHook(() => useIsChromeIdle());
+    const row = render(
+      <div className="view-bar">
+        <button type="button">Edit look</button>
+      </div>,
+    );
+    const middle = Math.round(window.innerHeight / 2);
+
+    act(() => watchChromeIdle(true));
+    movePointer(row.getByRole('button'), middle);
+    act(() => advanceIdleTime(PANE_IDLE_MS * 3));
+    expect(result.current).toBe(false);
+
+    // Off it, and still at work on the page: no move of that begins it again.
+    movePointer(window, middle);
+    act(() => advanceIdleTime(PANE_IDLE_MS / 2));
+    movePointer(window, middle + 20);
+    act(() => advanceIdleTime(PANE_IDLE_MS / 2 - 1));
+    movePointer(window, middle - 20);
+    expect(result.current).toBe(false);
+    act(() => advanceIdleTime(1));
+    expect(result.current).toBe(true);
+  });
+
+  it('stays three seconds in a pane for a key, which steps through the looks', () => {
+    const { result } = renderHook(() => useIsChromeIdle());
+    act(() => watchChromeIdle(true));
+    act(() => advanceIdleTime(PANE_IDLE_MS));
+    expect(result.current).toBe(true);
+
+    pressKey(' ');
     act(() => advanceIdleTime(CHROME_IDLE_MS - 1));
+    expect(result.current).toBe(false);
+    act(() => advanceIdleTime(1));
+    expect(result.current).toBe(true);
+  });
+
+  it('wakes in a pane only at the top and bottom edges', () => {
+    const { result } = renderHook(() => useIsChromeIdle());
+
+    act(() => watchChromeIdle(true));
+    expect(result.current).toBe(false);
+
+    act(() => advanceIdleTime(PANE_IDLE_MS - 1));
     expect(result.current).toBe(false);
 
     act(() => advanceIdleTime(1));

@@ -56,6 +56,20 @@ import { useSyncExternalStore } from 'react';
 export const CHROME_IDLE_MS = 3000;
 
 /**
+ * And in a pane, once the pointer has left the options row (Ivan, 2026-12-26,
+ * of the bar at the graph's foot: "this bar needs to hide faster").
+ *
+ * There the row lies over a picture somebody is working beside, not watching,
+ * and three seconds of stillness never came: every move of the pointer, over
+ * the bands or the panel, began them again, so the bar stood over the graph
+ * for as long as the mouse was in use. So in a pane a move away from the row
+ * begins nothing: the row goes this long after the pointer was last on it.
+ * Long enough to slip off a control and back. A key keeps the three seconds:
+ * stepping through the looks with Space is read on this bar.
+ */
+export const PANE_IDLE_MS = 600;
+
+/**
  * What counts as being here.
  *
  * Pointer movement is the obvious one. Keys matter as well: every one of these
@@ -142,7 +156,7 @@ const clearTimer = () => {
   }
 };
 
-const startIdleClock = () => {
+const startIdleClock = (stillFor = CHROME_IDLE_MS) => {
   clearTimer();
   let lastActiveAt = performance.now();
   const tick = (now: number) => {
@@ -151,7 +165,7 @@ const startIdleClock = () => {
     if (isKeptUp() || isUsingTopChrome() || isUsingSideChrome()) {
       lastActiveAt = now;
     }
-    if (now - lastActiveAt >= CHROME_IDLE_MS) {
+    if (now - lastActiveAt >= stillFor) {
       idleFrame = undefined;
       // The side tabs otherwise have no way back down: they follow the
       // pointer, and a pointer that has left for a second monitor sends no
@@ -260,7 +274,8 @@ const TOOLBAR_APPROACH_PX = 24;
  * window; in its pane the strip lies halfway down, so hovering exactly where
  * the controls had been brought nothing back — and while faded the strip is
  * transparent to the pointer, so the target test in `isTopChrome` cannot see
- * it either. Measured only while the chrome is away, on a move.
+ * it either. Measured on a move, while the chrome is away and for the moment
+ * it takes to go.
  */
 // Every page's row of options fades with the chrome (`ViewBar`), and each
 // is found the same way.
@@ -274,7 +289,7 @@ const TOOLBAR_APPROACH_PX = 24;
 // without it.
 const FADING_STRIPS = '.view-bar';
 
-const isOverFadedToolbar = (event: PointerEvent): boolean =>
+const isOverToolbar = (event: PointerEvent): boolean =>
   !isAppFullScreen() &&
   Array.from(document.querySelectorAll(FADING_STRIPS)).some((strip) =>
     isOverStrip(strip, event),
@@ -367,6 +382,12 @@ export const useIsPointerNearSideChrome = () =>
     () => false,
   );
 
+/** How long what has just happened keeps the chrome out. */
+const stillnessFor = (event: Event | undefined): number =>
+  isAppFullScreen() || event?.type === 'keydown'
+    ? CHROME_IDLE_MS
+    : PANE_IDLE_MS;
+
 const handleActivity = (event?: Event) => {
   // Before every early return below: the side tabs answer the pointer's
   // position and nothing else, so they must be updated on a move that the
@@ -398,7 +419,7 @@ const handleActivity = (event?: Event) => {
   // it, so reaching a button never moves it.
   if (isUsingTopChrome()) {
     setIdle(false);
-    startIdleClock();
+    startIdleClock(stillnessFor(event));
     return;
   }
   let isInBottomSurface = false;
@@ -420,7 +441,7 @@ const handleActivity = (event?: Event) => {
     isIdle &&
     event?.type === 'pointermove' &&
     !isInWakeZone(event as PointerEvent) &&
-    !isOverFadedToolbar(event as PointerEvent)
+    !isOverToolbar(event as PointerEvent)
   ) {
     // A side edge reached while the chrome is already away is the ordinary
     // way to summon a drawer tab, and it must not bring the two bars back
@@ -458,8 +479,20 @@ const handleActivity = (event?: Event) => {
     clearTimer();
     return;
   }
+  // In a pane, a move somewhere else is somebody getting on with the page: the
+  // clock that began as the pointer left the row runs on.
+  if (
+    event?.type === 'pointermove' &&
+    !isIdle &&
+    idleFrame !== undefined &&
+    !isAppFullScreen() &&
+    !isInWakeZone(event as PointerEvent) &&
+    !isOverToolbar(event as PointerEvent)
+  ) {
+    return;
+  }
   setIdle(false);
-  startIdleClock();
+  startIdleClock(stillnessFor(event));
 };
 
 /**
