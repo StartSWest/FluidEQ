@@ -352,15 +352,19 @@ describe('terms revision 15: Plus is the scene subscription', () => {
     // "the presets you share(d) as links" is a free feature of every account
     // that the intro and the deletion list name beside Plus (2.6, terms 15
     // amended 2026-11-29); naming it there sells nothing with Plus. "Rack
-    // skins" are looks the Store sells for credits, which the sentence that
+    // skins" are looks the Plus tab sells for credits, which the sentence that
     // names them says are not part of Plus (revision 18): a look, not sound.
-    const sellsSound = (text: string) =>
-      /\bPlus\b/.test(text) &&
-      /\b(?:presets?|dials?|Room|EQ|equali[sz]er|rack|sound)\b/.test(
-        text
-          .replace(/\bthe presets you shared? as links\b/g, '')
-          .replace(/\brack skins\b/g, ''),
+    // "The Plus tab" is the place, not the subscription.
+    const sellsSound = (text: string) => {
+      const said = text
+        .replace(/\b[Tt]he Plus tab\b/g, '')
+        .replace(/\bthe presets you shared? as links\b/g, '')
+        .replace(/\brack skins\b/g, '');
+      return (
+        /\bPlus\b/.test(said) &&
+        /\b(?:presets?|dials?|Room|EQ|equali[sz]er|rack|sound)\b/.test(said)
       );
+    };
     const sound = Object.entries(enTerms).filter(([, text]) =>
       sellsSound(text),
     );
@@ -368,6 +372,9 @@ describe('terms revision 15: Plus is the scene subscription', () => {
     // The positive controls: a sentence that names both is found, and the
     // sentence about the free equaliser, which names no Plus, is not.
     expect(sellsSound('Plus unlocks every preset')).toBe(true);
+    expect(sellsSound('From the Plus tab, Plus unlocks every preset')).toBe(
+      true,
+    );
     expect(
       sellsSound('Plus, and the presets you share as links, unlock every EQ'),
     ).toBe(true);
@@ -399,25 +406,42 @@ describe('terms revision 15: Plus is the scene subscription', () => {
 
 /**
  * Revision 18: the Store (Ivan, 2026-12-11/12, "Approved"). Every language
- * has the section, says a look never changes what is heard, names the Store
+ * has the section, says a look never changes what is heard, names the place
  * by its tab's own word where the terms named the Scenes tab, and has the
- * notice's sentence.
+ * notice's sentence. The tab is Plus since 3.2 (Ivan, 2026-12-26: "cambia Store
+ * por Plus en todos los idiomas"), and is called a tab here: in the terms Plus
+ * alone is the subscription.
  */
 describe('terms revision 18: looks from the Store', () => {
-  // The Store tab's word in each language, as the terms quote it.
-  const STORE: Readonly<Record<TCode, string>> = {
-    en: 'the Store',
-    es: 'la Tienda',
-    pt: 'a Loja',
-    fr: 'la Boutique',
-    de: '„Shop“',
-    it: 'il Negozio',
-    ru: '«Магазину»',
-    ja: '「ストア」',
-    ko: '‘스토어’',
-    zh: '“商店”',
-    'zh-Hant': '「商店」',
-    hi: '“स्टोर”',
+  // The tab's name in each language, as the terms quote it.
+  const PLACE: Readonly<Record<TCode, string>> = {
+    en: 'the Plus tab',
+    es: 'la pestaña Plus',
+    pt: 'a aba Plus',
+    fr: 'l’onglet Plus',
+    de: 'Tab „Plus“',
+    it: 'la scheda Plus',
+    ru: 'вкладке «Plus»',
+    ja: '「Plus」タブ',
+    ko: '‘Plus’ 탭',
+    zh: '“Plus”标签页',
+    'zh-Hant': '「Plus」分頁',
+    hi: 'Plus टैब',
+  };
+  /** What it was called, in each language: no text names it so any more. */
+  const STORE: Readonly<Record<TCode, RegExp>> = {
+    en: /\bStore\b/,
+    es: /\bTienda\b/,
+    pt: /\bLoja\b/,
+    fr: /\bBoutique\b/,
+    de: /\bShops?\b/,
+    it: /\bNegozio\b/,
+    ru: /Магазин/,
+    ja: /ストア/,
+    ko: /스토어/,
+    zh: /商店/,
+    'zh-Hant': /商店/,
+    hi: /स्टोर/,
   };
   const CODES = Object.keys(TERMS) as TCode[];
 
@@ -441,15 +465,27 @@ describe('terms revision 18: looks from the Store', () => {
     );
   });
 
-  it('names the Store where the intro named the Scenes tab', () => {
+  it('names the Plus tab where the intro named the Scenes tab', () => {
     const unnamed = CODES.flatMap((code) =>
       (['terms.intro', 'terms.introPayouts'] as const)
-        .filter((key) => !TERMS[code][key].includes(STORE[code]))
+        .filter((key) => !TERMS[code][key].includes(PLACE[code]))
         .map((key) => `${code} ${key}`),
     );
     expect(unnamed).toEqual([]);
     // The control: the old tab's word is gone from the English intro.
     expect(enTerms['terms.intro']).not.toMatch(/Plus subscription, Scenes,/);
+  });
+
+  it('never calls it a store, in any language', () => {
+    const still = CODES.flatMap((code) =>
+      Object.entries({ ...TERMS[code], ...NOTICE[code] })
+        .filter(([, text]) => STORE[code].test(text))
+        .map(([key]) => `${code} ${key}`),
+    );
+    expect(still).toEqual([]);
+    // The control: each word is found in what the terms used to say.
+    expect('Looks from the Store').toMatch(STORE.en);
+    expect('Los looks de la Tienda').toMatch(STORE.es);
   });
 
   it('says what changed, in every language', () => {
@@ -552,7 +588,7 @@ describe('terms revision 20: the looks you wear', () => {
       /how many times each account has put on each of its looks/,
     );
     expect(enTerms['terms.protect.p4']).toMatch(
-      /how many times each look and scene in the Store was opened, previewed or taken to Buy or Get Plus each day, both kept only as anonymous totals/,
+      /how many times each look and scene in the Plus tab was opened, previewed or taken to Buy or Get Plus each day, both kept only as anonymous totals/,
     );
     // The control: what is never kept is still said, in place of "there is
     // no tracking", which the counts made too broad to be true.
@@ -568,12 +604,12 @@ describe('terms revision 20: the looks you wear', () => {
 
   // The lines the counts and the places a sale starts from would have made
   // false had they stayed as they were (premium 0194).
-  it('says the same where it speaks of the Store, of a payment and of a deleted account', () => {
+  it('says the same where it speaks of the Plus tab, of a payment and of a deleted account', () => {
     expect(enTerms['terms.sent.gallery.who']).toMatch(
-      /^Searches are not kept\. What you open is kept only in the Store’s daily totals/,
+      /^Searches are not kept\. What you open is kept only in the Plus tab’s daily totals/,
     );
     expect(enTerms['terms.sent.lookStore.who']).toMatch(
-      /Which looks you look at is kept only in the Store’s daily totals/,
+      /Which looks you look at is kept only in the Plus tab’s daily totals/,
     );
     expect(enTerms['terms.sent.subscriptionPayment.what']).toMatch(
       /where in it you pressed Get Plus and on which look or scene/,

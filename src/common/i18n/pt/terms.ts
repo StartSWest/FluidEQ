@@ -3,9 +3,9 @@ const terms = {
   'terms.title': 'Termos e privacidade',
   'terms.meta': 'Versão {version} · Em vigor desde {date}',
   'terms.intro':
-    'Estes termos cobrem a sua conta FluidEQ: os créditos e as cenas e os looks que você obtém com eles, a assinatura Plus, a Loja, os presets que você compartilha por link, o Estúdio e as cenas que você compartilha. Eles listam tudo o que o app envia ao serviço do FluidEQ, quando envia e quem pode ver, e, perto do fim, todos os outros lugares a que o FluidEQ se conecta.',
+    'Estes termos cobrem a sua conta FluidEQ: os créditos e as cenas e os looks que você obtém com eles, a assinatura Plus, a aba Plus, os presets que você compartilha por link, o Estúdio e as cenas que você compartilha. Eles listam tudo o que o app envia ao serviço do FluidEQ, quando envia e quem pode ver, e, perto do fim, todos os outros lugares a que o FluidEQ se conecta.',
   'terms.introPayouts':
-    'Estes termos cobrem a sua conta FluidEQ: os créditos e as cenas e os looks que você obtém com eles, a assinatura Plus, a Loja, os presets que você compartilha por link, o Estúdio, e as cenas que você compartilha e o pagamento por elas. Eles listam tudo o que o app envia ao serviço do FluidEQ, quando envia e quem pode ver, e, perto do fim, todos os outros lugares a que o FluidEQ se conecta.',
+    'Estes termos cobrem a sua conta FluidEQ: os créditos e as cenas e os looks que você obtém com eles, a assinatura Plus, a aba Plus, os presets que você compartilha por link, o Estúdio, e as cenas que você compartilha e o pagamento por elas. Eles listam tudo o que o app envia ao serviço do FluidEQ, quando envia e quem pode ver, e, perto do fim, todos os outros lugares a que o FluidEQ se conecta.',
   'terms.link': 'Termos e privacidade',
 
   'terms.short.title': 'A versão curta',
@@ -22,7 +22,7 @@ const terms = {
 
   'terms.subscription.title': 'Plus',
   'terms.subscription.p1':
-    'O Plus é a assinatura que reproduz todas as cenas, por mês ou por ano. Ele reproduz todas as cenas de Cenas — as do próprio FluidEQ e as que os membros publicam — no FluidEQ e no FluidWallpapers, em todo computador em que você entrar com esta conta, enquanto durar: no gráfico, na sua área de trabalho, nas suas luzes e como papéis de parede animados, cada uma na sua versão atual, e todos os looks da Loja que já entraram no Plus. As versões anteriores, e as cenas que já não estão na Loja, não fazem parte dele.',
+    'O Plus é a assinatura que reproduz todas as cenas, por mês ou por ano. Ele reproduz todas as cenas de Cenas — as do próprio FluidEQ e as que os membros publicam — no FluidEQ e no FluidWallpapers, em todo computador em que você entrar com esta conta, enquanto durar: no gráfico, na sua área de trabalho, nas suas luzes e como papéis de parede animados, cada uma na sua versão atual, e todos os looks da aba Plus que já entraram no Plus. As versões anteriores, e as cenas que já não estão na aba Plus, não fazem parte dele.',
   'terms.subscription.p2':
     'É vendido por mês ou por ano, pelo preço e na moeda mostrados antes de você pagar e de novo na página da Stripe, e pago pela Stripe, sob os termos dela; o FluidEQ nunca vê seu cartão nem seus dados bancários. Ele se renova no fim de cada período pago até você cancelá-lo. Uma conta tem uma única assinatura Plus por vez: uma segunda é recusada. Quem nunca teve o Plus pode receber a oferta de um teste gratuito do Plus, uma única vez, seja qual for a conta ou a forma de escrever seu e-mail: sete dias, sem cartão. Começá-lo não cobra nada, e ele nunca vira sozinho uma assinatura paga: ao fim dos sete dias, ele simplesmente termina, a menos que você assine o Plus. Durante o teste, o Plus funciona como descrito aqui, só que não faz os membros ganharem nada por suas cenas; quando termina, as cenas que ele reproduzia param e seus downloads são excluídos, como quando o Plus termina, e as cenas que você conseguiu com créditos continuam suas. Se você assinar o Plus durante o teste, os dias restantes podem ser mantidos antes do seu primeiro pagamento, como a página da Stripe mostra antes de você pagar. O teste pode deixar de ser oferecido a qualquer momento; um já começado mantém seus dias.',
   'terms.subscription.p3':
@@ -142,7 +142,7 @@ const terms = {
   'terms.sent.gallery.when':
     'Quando você explora Cenas ou clica em Adicionar ou Denunciar, e quando o app procura novas versões das cenas que você adicionou pedindo as cenas dos criadores delas',
   'terms.sent.gallery.who':
-    'As pesquisas não são armazenadas. O que você abre fica guardado apenas nos totais diários da Loja, que não dizem nada sobre quem. Uma adição fica armazenada com sua conta; os membros veem quantos adicionaram uma cena, nunca quem. Uma denúncia fica armazenada com sua conta e com uma impressão digital da cena tal como estava; o criador do FluidEQ vê quantas denúncias uma cena tem e por quê, nunca quem as enviou.',
+    'As pesquisas não são armazenadas. O que você abre fica guardado apenas nos totais diários da aba Plus, que não dizem nada sobre quem. Uma adição fica armazenada com sua conta; os membros veem quantos adicionaram uma cena, nunca quem. Uma denúncia fica armazenada com sua conta e com uma impressão digital da cena tal como estava; o criador do FluidEQ vê quantas denúncias uma cena tem e por quê, nunca quem as enviou.',
   'terms.sent.presetLink.what':
     'Um preset seu que você compartilha por link: o nome e as configurações dele, a curva e o rack que ele toca',
   'terms.sent.presetLink.when':
@@ -193,7 +193,7 @@ const terms = {
   'terms.protect.p3':
     'Cenas mostra nomes de usuário e nomes visíveis, nunca endereços de email. Os ids de conta nunca são mostrados, mas estão dentro dos arquivos de cenas e no que Cenas envia ao app.',
   'terms.protect.p4':
-    'O criador administra o serviço e pode ver o que ele armazena, para mantê-lo funcionando, associar pagamentos e moderar o que os membros publicam e compartilham. Nada é vendido ou usado para publicidade, além dos emails sobre o Plus que você pede, e o serviço do FluidEQ nunca guarda o que você ouve, o que pesquisa nem por quanto tempo usa o FluidEQ. As únicas contagens são quantos computadores usaram cada motor de áudio a cada dia, e quantas vezes cada look e cada cena da Loja foi aberto, visto em prévia ou levado a Comprar ou Assinar o Plus a cada dia, ambas guardadas apenas como totais anônimos; quantos arquivos de cenas cada conta baixa por dia, guardada para manter o limite dela; e quantas vezes cada conta colocou cada um dos seus looks, guardada com a conta (veja O que o app envia, e quando).',
+    'O criador administra o serviço e pode ver o que ele armazena, para mantê-lo funcionando, associar pagamentos e moderar o que os membros publicam e compartilham. Nada é vendido ou usado para publicidade, além dos emails sobre o Plus que você pede, e o serviço do FluidEQ nunca guarda o que você ouve, o que pesquisa nem por quanto tempo usa o FluidEQ. As únicas contagens são quantos computadores usaram cada motor de áudio a cada dia, e quantas vezes cada look e cada cena da aba Plus foi aberto, visto em prévia ou levado a Comprar ou Assinar o Plus a cada dia, ambas guardadas apenas como totais anônimos; quantos arquivos de cenas cada conta baixa por dia, guardada para manter o limite dela; e quantas vezes cada conta colocou cada um dos seus looks, guardada com a conta (veja O que o app envia, e quando).',
   'terms.protect.p5':
     'O serviço roda no Supabase (login, banco de dados e arquivos), serve os arquivos de cenas pela Cloudflare e envia e-mails pelo Resend; os créditos e o Plus são pagos pela Stripe, e o Fórum passa pelo GitHub. Os e-mails que você escreve para {contact} chegam pela Cloudflare e são lidos no Gmail, o serviço de e-mail do Google, e as respostas saem pelo Resend. Cada um recebe apenas o que a sua parte precisa.',
   'terms.protect.p5Payouts':
@@ -235,7 +235,7 @@ const terms = {
   'terms.keep.p11':
     'Downloads: a contagem diária dos arquivos de cenas e bytes que a sua conta baixou, e a anotação de um dia em que ela usou metade do limite ou mais, ficam guardadas por 90 dias e são excluídas com a sua conta.',
   'terms.keep.p6':
-    'No seu computador: as cenas do FluidEQ e as cenas que você adicionou, criptografadas; seus créditos, as cenas que você tem e a situação do seu Plus, criptografados; as cenas baixadas com o Plus, criptografadas, até ele terminar; as imagens da galeria, até 128 MB; os looks que você tem e o que eles usam para se desenhar, e as imagens dos looks da Loja, até 1 GB; e a lista de cenas bloqueadas. Ficam até você removê-los ou desinstalar o FluidEQ.',
+    'No seu computador: as cenas do FluidEQ e as cenas que você adicionou, criptografadas; seus créditos, as cenas que você tem e a situação do seu Plus, criptografados; as cenas baixadas com o Plus, criptografadas, até ele terminar; as imagens da galeria, até 128 MB; os looks que você tem e o que eles usam para se desenhar, e as imagens dos looks da aba Plus, até 1 GB; e a lista de cenas bloqueadas. Ficam até você removê-los ou desinstalar o FluidEQ.',
 
   'terms.looks.title': 'As cenas do próprio FluidEQ',
   'terms.looks.p1':
@@ -365,42 +365,42 @@ const terms = {
     'Pagamentos: o id da sua conta Stripe, seu país, a versão dos termos para criadores que você aceitou, cada venda que suas cenas renderam e cada pagamento ficam guardados para pagar você e prestar contas dos pagamentos, e são apagados com sua conta. Quando a conta de um comprador é apagada, as vendas que ele fez continuam nos ganhos do criador, sem o comprador. O que a Stripe guarda segue os termos dela.',
   'terms.keep.p9':
     'Avisos: o que o app tem a dizer sobre suas cenas ou sua conta fica guardado até você ver, depois por 30 dias, e é apagado com sua conta. Uma suspensão, o momento em que seu reembolso foi pedido e cada bloqueio de publicação ficam guardados com a conta e são apagados com ela; cada reembolso pago por uma suspensão guarda o identificador do pagamento na Stripe e o valor, sem mais nada da conta, para justificar o pagamento.',
-  'terms.store.title': 'Looks da Loja',
+  'terms.store.title': 'Looks da aba Plus',
   'terms.store.p1':
-    'A Loja também vende looks: pacotes de botões e controles deslizantes, skins para o rack do DSP, temas de janela, pacotes de estilos de gráfico, ondas do topo e medidores. Um look muda como o FluidEQ é desenhado e nunca o que você ouve: nenhum som, preset, cadeia, equalizador ou sala é vendido ou bloqueado, nunca.',
+    'A aba Plus também vende looks: pacotes de botões e controles deslizantes, skins para o rack do DSP, temas de janela, pacotes de estilos de gráfico, ondas do topo e medidores. Um look muda como o FluidEQ é desenhado e nunca o que você ouve: nenhum som, preset, cadeia, equalizador ou sala é vendido ou bloqueado, nunca.',
   'terms.store.p2':
     'Um look custa o número de créditos mostrado nele. Ao obtê-lo, ele é seu para sempre, em todo computador em que você entrar, com cada nova versão dele. O FluidEQ pergunta antes de gastar seus créditos, e créditos gastos num look não podem ser recuperados. Seus créditos são os mesmos no FluidEQ e no FluidWallpapers, então um crédito gasto num look é gasto nos dois.',
   'terms.store.early':
-    'Um look pode aparecer na Loja antes de sair, com o dia em que sai. Se você pegar antes desse dia, os créditos são gastos na hora e o look é seu, e chega ao seu computador no dia em que sai. Se o dia mudar, ele chega no novo dia. Se for retirado da venda antes do seu dia, devolvemos os créditos que você gastou nele e ele deixa de ser seu.',
+    'Um look pode aparecer na aba Plus antes de sair, com o dia em que sai. Se você pegar antes desse dia, os créditos são gastos na hora e o look é seu, e chega ao seu computador no dia em que sai. Se o dia mudar, ele chega no novo dia. Se for retirado da venda antes do seu dia, devolvemos os créditos que você gastou nele e ele deixa de ser seu.',
   'terms.store.p3':
-    'Antes de você obter um look, a Loja o mostra em imagens da própria janela do FluidEQ usando-o. O look em si só é enviado ao seu computador quando já é seu.',
+    'Antes de você obter um look, a aba Plus o mostra em imagens da própria janela do FluidEQ usando-o. O look em si só é enviado ao seu computador quando já é seu.',
   'terms.store.p4':
-    'O Plus inclui todas as cenas enquanto durar. Pacotes de estilos de gráfico, pacotes de botões e controles deslizantes, skins do rack, temas de janela, ondas do topo e medidores são obtidos com créditos, e cada um pode entrar no Plus em uma data mostrada nele na Loja: a partir dessa data o Plus também o inclui, enquanto o Plus durar. Um tema de janela traz looks que a Loja também vende separadamente; quando o tema entra no Plus, eles entram com ele, a menos que algum tenha entrado antes na sua própria data. Quando o Plus termina, um look que você tinha só pelo Plus deixa de ser desenhado e a cópia dele é apagada dos seus computadores; um look que você obteve com créditos continua sendo seu. (No FluidWallpapers, o Plus também inclui os pacotes de elementos que já entraram no Plus, como dizem os termos dele.)',
+    'O Plus inclui todas as cenas enquanto durar. Pacotes de estilos de gráfico, pacotes de botões e controles deslizantes, skins do rack, temas de janela, ondas do topo e medidores são obtidos com créditos, e cada um pode entrar no Plus em uma data mostrada nele na aba Plus: a partir dessa data o Plus também o inclui, enquanto o Plus durar. Um tema de janela traz looks que a aba Plus também vende separadamente; quando o tema entra no Plus, eles entram com ele, a menos que algum tenha entrado antes na sua própria data. Quando o Plus termina, um look que você tinha só pelo Plus deixa de ser desenhado e a cópia dele é apagada dos seus computadores; um look que você obteve com créditos continua sendo seu. (No FluidWallpapers, o Plus também inclui os pacotes de elementos que já entraram no Plus, como dizem os termos dele.)',
   'terms.store.p5':
     'Um look é para você usar no FluidEQ. Você não pode copiá-lo para fora do FluidEQ para usá-lo em outro lugar, nem compartilhá-lo ou vendê-lo, alterado ou não.',
   'terms.store.p6':
     'Um look que deixa de ser vendido continua sendo seu, exceto um retirado antes do seu dia, cujos créditos são devolvidos. Se o pagamento dos seus créditos for reembolsado por inteiro ou contestado, os créditos são retirados como acontece com as cenas, e os looks continuam sendo seus.',
   'terms.store.p7':
-    'Tudo o que o FluidEQ já tinha antes da Loja — seus controles deslizantes, botões e teclas de ligar, seu rack e as cores da janela — continua grátis.',
+    'Tudo o que o FluidEQ já tinha antes da aba Plus — seus controles deslizantes, botões e teclas de ligar, seu rack e as cores da janela — continua grátis.',
   'terms.sent.lookStore.what':
     'Seu token de sessão, para listar os looks à venda e quais são seus, para buscar as imagens de um look quando você o vê, e para baixar os looks que são seus',
   'terms.sent.lookStore.when':
-    'Quando você abre a Loja, quando o app inicia e depois que você obtém um look',
+    'Quando você abre a aba Plus, quando o app inicia e depois que você obtém um look',
   'terms.sent.lookStore.who':
-    'Só você e o criador. Quais looks você vê fica guardado apenas nos totais diários da Loja, que não dizem nada sobre quem, ao lado da contagem do dia de imagens e arquivos. Todo look é assinado, e seu computador confere a assinatura antes de desenhá-lo.',
+    'Só você e o criador. Quais looks você vê fica guardado apenas nos totais diários da aba Plus, que não dizem nada sobre quem, ao lado da contagem do dia de imagens e arquivos. Todo look é assinado, e seu computador confere a assinatura antes de desenhá-lo.',
   'terms.sent.lookGet.what':
     'Qual look você obtém e quantos créditos ele custou',
   'terms.sent.lookGet.when': 'Quando você confirma que quer obtê-lo',
   'terms.sent.lookGet.who':
     'Guardado com sua conta, para que o look continue sendo seu',
   'terms.sent.lookLike.what':
-    'Qual look da Loja você curte, ou deixou de curtir, e seu token de acesso, para mostrar quais corações são seus',
+    'Qual look da aba Plus você curte, ou deixou de curtir, e seu token de acesso, para mostrar quais corações são seus',
   'terms.sent.lookLike.when':
-    'Quando você clica no coração de um look ou retira uma curtida, e quando os looks da Loja são listados',
+    'Quando você clica no coração de um look ou retira uma curtida, e quando os looks da aba Plus são listados',
   'terms.sent.lookLike.who':
     'Sua curtida fica armazenada com sua conta. Quem entrou na conta vê quantas curtidas um look tem, nunca quem as deu.',
   'terms.sent.lookWorn.what':
-    'Quais looks você usa: no tema de janela, na skin do DSP, no estilo de gráfico, na onda do topo, no medidor, nos controles deslizantes e nos botões giratórios, o look da Loja em cada um, ou o próprio do FluidEQ',
+    'Quais looks você usa: no tema de janela, na skin do DSP, no estilo de gráfico, na onda do topo, no medidor, nos controles deslizantes e nos botões giratórios, o look da aba Plus em cada um, ou o próprio do FluidEQ',
   'terms.sent.lookWorn.when':
     'Quando você coloca ou tira um look enquanto está conectado, e quando você se conecta num computador que ainda não informou isso; nunca enquanto você usa o mesmo',
   'terms.sent.lookWorn.who':

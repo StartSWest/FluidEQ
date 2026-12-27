@@ -42,9 +42,9 @@ const terms = {
   'terms.title': 'Terms and privacy',
   'terms.meta': 'Version {version} · In effect since {date}',
   'terms.intro':
-    'These terms cover your FluidEQ account: credits and the scenes and looks you get with them, the Plus subscription, the Store, the presets you share as links, the Studio, and the scenes you share. They list everything the app sends to FluidEQ’s service, when it goes and who can see it, and, near the end, every other place FluidEQ connects to.',
+    'These terms cover your FluidEQ account: credits and the scenes and looks you get with them, the Plus subscription, the Plus tab, the presets you share as links, the Studio, and the scenes you share. They list everything the app sends to FluidEQ’s service, when it goes and who can see it, and, near the end, every other place FluidEQ connects to.',
   'terms.introPayouts':
-    'These terms cover your FluidEQ account: credits and the scenes and looks you get with them, the Plus subscription, the Store, the presets you share as links, the Studio, and the scenes you share and getting paid for them. They list everything the app sends to FluidEQ’s service, when it goes and who can see it, and, near the end, every other place FluidEQ connects to.',
+    'These terms cover your FluidEQ account: credits and the scenes and looks you get with them, the Plus subscription, the Plus tab, the presets you share as links, the Studio, and the scenes you share and getting paid for them. They list everything the app sends to FluidEQ’s service, when it goes and who can see it, and, near the end, every other place FluidEQ connects to.',
   'terms.link': 'Terms and privacy',
 
   'terms.short.title': 'The short version',
@@ -60,7 +60,7 @@ const terms = {
 
   'terms.subscription.title': 'Plus',
   'terms.subscription.p1':
-    'Plus is the subscription that plays every scene, by the month or by the year. It plays every scene in Scenes — FluidEQ’s own and the ones members publish — in FluidEQ and in FluidWallpapers, on every computer you sign in to with this account, for as long as it lasts: on the graph, your desktop, your lights and as live wallpapers, each in its current version, and every look in the Store that has joined Plus. Earlier versions, and scenes no longer in the Store, are not part of it.',
+    'Plus is the subscription that plays every scene, by the month or by the year. It plays every scene in Scenes — FluidEQ’s own and the ones members publish — in FluidEQ and in FluidWallpapers, on every computer you sign in to with this account, for as long as it lasts: on the graph, your desktop, your lights and as live wallpapers, each in its current version, and every look in the Plus tab that has joined Plus. Earlier versions, and scenes no longer in the Plus tab, are not part of it.',
   'terms.subscription.p2':
     'It is sold by the month or by the year, at the price and in the currency shown before you pay and again on Stripe’s page, and paid through Stripe under its own terms; FluidEQ never sees your card or bank details. It renews at the end of each period you paid for until you cancel it. An account has one Plus subscription at a time: a second one is refused. Somebody who has never had Plus may be offered one free trial of Plus, once, whatever account or spelling of their email address they use: seven days, with no card. Starting it charges nothing, and it never turns into a paid Plus subscription by itself: when the seven days end, it simply ends, unless you get Plus. During the trial Plus works as described here, except that it earns members nothing for their scenes; when it ends, the scenes it played stop and their downloads are deleted, as when Plus ends, and the scenes you got with credits stay yours. If you get Plus during the trial, the days left may be kept before your first payment, as Stripe’s page shows before you pay. The trial may stop being offered at any time; one already started keeps its days.',
   'terms.subscription.p3':
@@ -180,7 +180,7 @@ const terms = {
   'terms.sent.gallery.when':
     'When you browse Scenes or press Add or Report, and when the app looks for new versions of the scenes you added by asking for their makers’ scenes',
   'terms.sent.gallery.who':
-    'Searches are not kept. What you open is kept only in the Store’s daily totals, which say nothing about who. An add is kept with your account; members see how many added a scene, never who. A report is kept with your account and a fingerprint of the scene as it was; FluidEQ’s maker sees how many reports a scene has and why, never who sent them.',
+    'Searches are not kept. What you open is kept only in the Plus tab’s daily totals, which say nothing about who. An add is kept with your account; members see how many added a scene, never who. A report is kept with your account and a fingerprint of the scene as it was; FluidEQ’s maker sees how many reports a scene has and why, never who sent them.',
   'terms.sent.presetLink.what':
     'A preset of yours you share as a link: its name and its settings, the curve and the rack it plays',
   'terms.sent.presetLink.when':
@@ -231,7 +231,7 @@ const terms = {
   'terms.protect.p3':
     'Scenes shows handles and display names, never email addresses. Account ids are never shown, but they are inside scene files and in what Scenes sends to the app.',
   'terms.protect.p4':
-    'The maker runs the service and can see what it stores, to keep it working, to match payments and to moderate what members publish and share. Nothing is sold or used for advertising, beyond the emails about Plus you ask for, and FluidEQ’s service never keeps what you play, what you search for or how long you use FluidEQ. The only counts are how many computers ran each audio engine each day, and how many times each look and scene in the Store was opened, previewed or taken to Buy or Get Plus each day, both kept only as anonymous totals; how many scene files each account downloads each day, kept to hold its allowance; and how many times each account has put on each of its looks, kept with the account (see What the app sends, and when).',
+    'The maker runs the service and can see what it stores, to keep it working, to match payments and to moderate what members publish and share. Nothing is sold or used for advertising, beyond the emails about Plus you ask for, and FluidEQ’s service never keeps what you play, what you search for or how long you use FluidEQ. The only counts are how many computers ran each audio engine each day, and how many times each look and scene in the Plus tab was opened, previewed or taken to Buy or Get Plus each day, both kept only as anonymous totals; how many scene files each account downloads each day, kept to hold its allowance; and how many times each account has put on each of its looks, kept with the account (see What the app sends, and when).',
   'terms.protect.p5':
     'The service runs on Supabase (sign-in, database and files), serves scene files from Cloudflare and sends email through Resend; credits and Plus are paid through Stripe, and the Forum goes through GitHub. Mail you write to {contact} arrives through Cloudflare and is read in Gmail, Google’s mail service, and replies go out through Resend. Each receives only what its part needs.',
   'terms.protect.p5Payouts':
@@ -273,7 +273,7 @@ const terms = {
   'terms.keep.p11':
     'Downloads: each day’s count of the scene files and bytes your account downloaded, and the note on a day it used half its allowance or more, are kept 90 days and deleted with your account.',
   'terms.keep.p6':
-    'On your computer: FluidEQ’s scenes and the scenes you added, encrypted; your credits, the scenes you own and how your Plus stands, encrypted; the scenes downloaded with Plus, encrypted, until it ends; gallery pictures, up to 128 MB; the looks you have and what they draw with, and the Store’s pictures of looks, up to 1 GB; and the list of blocked scenes. They stay until you remove them or uninstall FluidEQ.',
+    'On your computer: FluidEQ’s scenes and the scenes you added, encrypted; your credits, the scenes you own and how your Plus stands, encrypted; the scenes downloaded with Plus, encrypted, until it ends; gallery pictures, up to 128 MB; the looks you have and what they draw with, and the Plus tab’s pictures of looks, up to 1 GB; and the list of blocked scenes. They stay until you remove them or uninstall FluidEQ.',
 
   'terms.looks.title': 'FluidEQ’s own scenes',
   'terms.looks.p1':
@@ -403,40 +403,40 @@ const terms = {
     'Payouts: your Stripe account’s id, your country, the version of the creator terms you accepted, each sale your scenes earned and each payout are kept to pay you and to account for the payments, and are deleted with your account. When a buyer’s account is deleted, the sales it made stay in the creator’s earnings, without the buyer. What Stripe keeps is under its own terms.',
   'terms.keep.p9':
     'Notices: what the app has to tell you about your scenes or your account is kept until you have seen it, then for 30 days, and is deleted with your account. A suspension, when its refund was asked for and each block on publishing are kept with the account and deleted with it; each refund a suspension paid keeps Stripe’s id for the payment and the amount, without anything else about the account, to account for the payment.',
-  'terms.store.title': 'Looks from the Store',
+  'terms.store.title': 'Looks from the Plus tab',
   'terms.store.p1':
-    'The Store also sells looks: knob and slider packs, skins for the DSP rack, window themes, graph style packs, top waves and meters. A look changes how FluidEQ is drawn and never what you hear: no sound, preset, chain, EQ or room is ever sold or locked.',
+    'The Plus tab also sells looks: knob and slider packs, skins for the DSP rack, window themes, graph style packs, top waves and meters. A look changes how FluidEQ is drawn and never what you hear: no sound, preset, chain, EQ or room is ever sold or locked.',
   'terms.store.p2':
     'A look costs the number of credits shown on it. Getting it makes it yours for good, on every computer you sign in to, with every new version of it. FluidEQ asks before it spends your credits, and credits spent on a look cannot be taken back. Your credits are the same ones in FluidEQ and in FluidWallpapers, so a credit spent on a look is spent in both.',
   'terms.store.early':
-    'A look can be shown in the Store before it comes out, with the day it comes out. Got before that day, the credits are spent at once and the look is yours, and it reaches your computer on its day. If its day moves, it comes on the new day. If it is taken off sale before its day, the credits you spent on it come back and it is no longer yours.',
+    'A look can be shown in the Plus tab before it comes out, with the day it comes out. Got before that day, the credits are spent at once and the look is yours, and it reaches your computer on its day. If its day moves, it comes on the new day. If it is taken off sale before its day, the credits you spent on it come back and it is no longer yours.',
   'terms.store.p3':
-    'Before you get a look, the Store shows it in pictures of FluidEQ’s own window wearing it. The look itself is sent to your computer only once it is yours.',
+    'Before you get a look, the Plus tab shows it in pictures of FluidEQ’s own window wearing it. The look itself is sent to your computer only once it is yours.',
   'terms.store.p4':
-    'Plus includes every scene for as long as it lasts. Graph style packs, knob and slider packs, rack skins, window themes, top waves and meters are got with credits, and each may join Plus on a date shown on it in the Store: from that date Plus includes it too, for as long as Plus lasts. A window theme brings looks the Store also sells on their own; when the theme joins Plus, they join with it, unless one joined sooner on its own date. When Plus ends, a look you had only through Plus is no longer drawn and its copy is deleted from your computers; a look you got with credits stays yours. (In FluidWallpapers, Plus also includes the element packs that have joined it, as its terms say.)',
+    'Plus includes every scene for as long as it lasts. Graph style packs, knob and slider packs, rack skins, window themes, top waves and meters are got with credits, and each may join Plus on a date shown on it in the Plus tab: from that date Plus includes it too, for as long as Plus lasts. A window theme brings looks the Plus tab also sells on their own; when the theme joins Plus, they join with it, unless one joined sooner on its own date. When Plus ends, a look you had only through Plus is no longer drawn and its copy is deleted from your computers; a look you got with credits stays yours. (In FluidWallpapers, Plus also includes the element packs that have joined it, as its terms say.)',
   'terms.store.p5':
     'A look is for you to use in FluidEQ. You may not copy one out of FluidEQ to use it elsewhere, or share or sell it, changed or not.',
   'terms.store.p6':
     'A look that is no longer sold stays yours, except one taken off sale before its day, whose credits come back. If the payment for your credits is refunded in full or disputed, the credits are taken back as they are for scenes, and the looks stay yours.',
   'terms.store.p7':
-    'Everything FluidEQ already had before the Store — its sliders, knobs and power keys, its rack and its window colours — stays free.',
+    'Everything FluidEQ already had before the Plus tab — its sliders, knobs and power keys, its rack and its window colours — stays free.',
   'terms.sent.lookStore.what':
     'Your sign-in token, to list the looks on sale and which are yours, to fetch a look’s pictures when you see it, and to download the looks that are yours',
   'terms.sent.lookStore.when':
-    'When you open the Store, when the app starts, and after you get a look',
+    'When you open the Plus tab, when the app starts, and after you get a look',
   'terms.sent.lookStore.who':
-    'Only you and the maker. Which looks you look at is kept only in the Store’s daily totals, which say nothing about who, beside the day’s count of pictures and files. Every look is signed, and your computer checks the signature before drawing it.',
+    'Only you and the maker. Which looks you look at is kept only in the Plus tab’s daily totals, which say nothing about who, beside the day’s count of pictures and files. Every look is signed, and your computer checks the signature before drawing it.',
   'terms.sent.lookGet.what': 'Which look you get, and how many credits it cost',
   'terms.sent.lookGet.when': 'When you confirm getting it',
   'terms.sent.lookGet.who': 'Kept with your account, so the look stays yours',
   'terms.sent.lookLike.what':
-    'Which look you like in the Store, or that you no longer do, and your sign-in token, to show which hearts are yours',
+    'Which look you like in the Plus tab, or that you no longer do, and your sign-in token, to show which hearts are yours',
   'terms.sent.lookLike.when':
-    'When you press the heart on a look or take a like back, and when the Store’s looks are listed',
+    'When you press the heart on a look or take a like back, and when the Plus tab’s looks are listed',
   'terms.sent.lookLike.who':
     'Your like is kept with your account. Everybody signed in sees how many likes a look has, never who gave them.',
   'terms.sent.lookWorn.what':
-    'Which looks you wear: for the window theme, the DSP skin, the graph style, the top wave, the meter, the sliders and the knobs, the Store look on each, or FluidEQ’s own',
+    'Which looks you wear: for the window theme, the DSP skin, the graph style, the top wave, the meter, the sliders and the knobs, the look from the Plus tab on each, or FluidEQ’s own',
   'terms.sent.lookWorn.when':
     'When you put a look on or take one off while you are signed in, and when you sign in on a computer that has not told it yet; never while what you wear stays the same',
   'terms.sent.lookWorn.who':
