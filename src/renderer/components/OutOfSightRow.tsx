@@ -7,7 +7,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import { useId } from 'react';
 import { useTranslation } from '../utils/I18nContext';
 import MenuPreferenceIcon from './MenuPreferenceIcon';
-import '../styles/OutOfSight.scss';
 
 /**
  * "Out of sight" in the main menu's settings, beside Start with Windows: one

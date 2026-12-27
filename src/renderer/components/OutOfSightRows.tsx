@@ -12,7 +12,6 @@ import {
   type TOutOfSightPlayer,
 } from 'common/outOfSight';
 import { useTranslation } from '../utils/I18nContext';
-import '../styles/OutOfSight.scss';
 
 /** Each player by its tab's own name, and why it is asked about. */
 const PLAYER_WORDS = {

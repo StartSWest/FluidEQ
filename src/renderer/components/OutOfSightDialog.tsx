@@ -12,7 +12,6 @@ import { useTranslation } from '../utils/I18nContext';
 import { setOutOfSight, useOutOfSight } from '../utils/outOfSight';
 import DialogFrame from './DialogFrame';
 import OutOfSightRows from './OutOfSightRows';
-import '../styles/OutOfSight.scss';
 
 /**
  * "Out of sight", from the main menu: what a video and a Karaoke song do when

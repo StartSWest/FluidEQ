@@ -4,7 +4,6 @@ import { PRODUCT_NAME } from '../../../common/branding';
 import OutOfSightRows from '../../components/OutOfSightRows';
 import MenuIcon from '../../icons/MenuIcon';
 import { useTranslation } from '../../utils/I18nContext';
-import '../../styles/AwayFigure.scss';
 
 const nothing = () => undefined;
 const CHOICES = { video: 'ask', karaoke: 'keep' } as const;

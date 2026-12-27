@@ -6,6 +6,8 @@
 // The show to be tried beside them, which no look draws with either
 // (`FluidWallpapersPointers.scss` says why it is not in `cascade.ts`).
 @use 'ThemeShowDemo';
+// Nor with FluidEQ put away, the picture of What's New in 3.2.
+@use 'AwayFigure';
 
 .theme-windows-figure {
   display: grid;
