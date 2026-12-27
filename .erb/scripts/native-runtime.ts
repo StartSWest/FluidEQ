@@ -102,6 +102,34 @@ export interface IMissingRuntime {
 const redistributed = (redistributable: string): Set<string> =>
   new Set(readdirSync(redistributable).map((name) => name.toLowerCase()));
 
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null;
+
+/**
+ * Our programs an installer takes from the build's folder, by the list the
+ * installer itself reads (`extraResources` in package.json).
+ *
+ * The folder is never emptied, so it also holds what earlier versions built:
+ * the wallpaper's program, which left for FluidWallpapers, stood there for
+ * months, and checking every `FluidEQ-*` in it stopped `pnpm dev` on a file
+ * nobody ships (2026-12-27).
+ */
+export const shippedPrograms = (packageJson: unknown): string[] => {
+  const build = isRecord(packageJson) ? packageJson.build : undefined;
+  const resources = isRecord(build) ? build.extraResources : undefined;
+  return (Array.isArray(resources) ? resources : [])
+    .filter(
+      (entry): entry is Record<string, unknown> =>
+        isRecord(entry) &&
+        entry.from === 'native/.build/bin' &&
+        entry.to === 'native',
+    )
+    .flatMap(({ filter }) => (Array.isArray(filter) ? filter : []))
+    .filter((name): name is string => typeof name === 'string')
+    .map((name) => name.replace(/\{,(\.[a-z]+)\}$/, '$1'))
+    .filter((name) => /^FluidEQ-[^/*]+\.(exe|dll)$/i.test(name));
+};
+
 export interface IAskedRuntime {
   program: string;
   asked: string[];

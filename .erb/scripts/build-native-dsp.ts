@@ -36,6 +36,7 @@ import {
   askingForRuntime,
   missingRuntime,
   RUNTIME_DLLS,
+  shippedPrograms,
 } from './native-runtime';
 import { newestVersionDir } from './versionDirs';
 
@@ -203,15 +204,19 @@ const copyCrtDlls = (vsRoot: string): void => {
  *
  * Read from the programs themselves, after the build: one library linked
  * another way, or one line of C++, changes what they need, and the machine
- * that built them always has it. A copy set aside by an earlier build
- * ("FluidEQ-DSP.previous.exe") is not shipped and is not looked at.
+ * that built them always has it. What an earlier build left in the folder is
+ * not shipped and is not looked at.
  */
 const checkRuntimeShips = (vsRoot: string): void => {
   const binDir = path.join(BUILD_DIR, 'bin');
   const redistributable = crtRedistDir(vsRoot) ?? '';
-  const ours = readdirSync(binDir).filter((name) =>
-    /^FluidEQ-[^.]*\.(exe|dll)$/i.test(name),
+  const shipped = shippedPrograms(
+    JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8')),
   );
+  const ours = shipped.filter((name) => existsSync(path.join(binDir, name)));
+  if (ours.length === 0) {
+    fail('package.json names none of the programs in the build folder');
+  }
   const asking = askingForRuntime(binDir, ours, redistributable);
   if (asking.length > 0) {
     fail(

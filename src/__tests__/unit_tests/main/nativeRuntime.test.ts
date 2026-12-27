@@ -19,6 +19,7 @@ import {
   importedDlls,
   missingRuntime,
   RUNTIME_DLLS,
+  shippedPrograms,
 } from '../../../../.erb/scripts/native-runtime';
 
 const PE_AT = 0x80;
@@ -148,6 +149,38 @@ describe('the C++ runtime beside the native programs', () => {
         ['FluidEQ-Meter.exe', 'FluidEQ-Lighting.exe'],
         redistributable,
       ),
+    ).toEqual([]);
+  });
+});
+
+describe('which programs are looked at', () => {
+  it('those an installer takes, and nothing an earlier version left behind', () => {
+    const shipped = shippedPrograms(
+      JSON.parse(
+        fs.readFileSync(
+          path.join(__dirname, '../../../../package.json'),
+          'utf8',
+        ),
+      ),
+    );
+    expect(shipped).toEqual(
+      expect.arrayContaining([
+        'FluidEQ-Engine.dll',
+        'FluidEQ-Engine-Setup.exe',
+        'FluidEQ-DSP.exe',
+        'FluidEQ-Core.exe',
+      ]),
+    );
+    // It stands in many a build folder still: it left for FluidWallpapers.
+    expect(shipped).not.toContain('FluidEQ-Wallpaper.exe');
+    // Microsoft's own are checked as what a program asks for, not as ours.
+    expect(shipped).not.toContain('onnxruntime.dll');
+  });
+
+  it('none, of a list that is not there', () => {
+    expect(shippedPrograms({})).toEqual([]);
+    expect(
+      shippedPrograms({ build: { extraResources: ['./opra/**'] } }),
     ).toEqual([]);
   });
 });
