@@ -56,6 +56,7 @@ const VERSIONS = [
   '2.6.0',
   '3.0.0',
   '3.1.0',
+  '3.2.0',
 ];
 
 describe("What's New: the sound's and the visualizers'", () => {
@@ -487,6 +488,7 @@ describe('the release notes and the version', () => {
 describe.each([
   ['3.0.0', '#### Tune with AI', 'Plus: scenes and looks'],
   ['3.1.0', 'Dialogue: the voices', 'Themes that dress the window'],
+  ['3.2.0', 'Far less memory', 'Plus is called Plus'],
 ])('%s’s notes', (version, app, scenes) => {
   const words = release(version);
   const PRICE_OR_LICENCE =
