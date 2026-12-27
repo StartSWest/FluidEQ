@@ -52,6 +52,7 @@ import openExternalIfSafe from './safeExternal';
 import contentSecurityPolicy from './contentSecurityPolicy';
 import MenuBuilder from './menu';
 import { IAuthorizedAutoUpdater } from './signedAutoUpdates';
+import PAGE_MEMORY_ARGUMENTS from './pageMemory';
 import { isAppQuitting } from './tray';
 import { isWindowPutAway, watchWindowPutAway } from './windowAway';
 import {
@@ -385,6 +386,8 @@ export const createMainWindowFactory = ({
         contextIsolation: true,
         nodeIntegration: false,
         sandbox: true,
+        // How much litter it may pile up, it and its drawing threads.
+        additionalArguments: [...PAGE_MEMORY_ARGUMENTS],
         // A page's own full screen never moves the window; the window goes
         // full screen only when the app asks for it (`setFullScreen` in
         // `windowMode.ts`). Electron syncs a webview guest's HTML full screen

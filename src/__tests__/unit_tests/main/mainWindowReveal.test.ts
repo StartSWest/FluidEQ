@@ -665,6 +665,17 @@ describe("the page's compiled scripts", () => {
   });
 });
 
+// Without them each of a theme's drawing threads kept a minute of its litter:
+// 652 MB as the compact player, against 399 (`main/pageMemory.ts`).
+describe('the litter of the page and its threads', () => {
+  it('has its limits, in one argument, as the browser reads them', () => {
+    const { window } = open();
+    expect(window.options?.webPreferences?.additionalArguments).toEqual([
+      '--js-flags=--max-semi-space-size=2 --initial-old-space-size=8',
+    ]);
+  });
+});
+
 describe("the window's size and position", () => {
   it('saves the startup placement before any move or resize', () => {
     const { windowModes } = deps();
