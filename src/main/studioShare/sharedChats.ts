@@ -2,7 +2,6 @@ import { createHash, randomUUID } from 'crypto';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
-import removeWithoutFollowing from '../removeWithoutFollowing';
 
 /**
  * The Studio's chats, kept in one place that FluidWallpapers and FluidEQ
@@ -238,6 +237,20 @@ export interface IChatLock {
 
 const lockFileOf = (dir: string) => path.join(dir, CHAT_LOCK_FILE);
 
+/**
+ * Whether `file` is there and another program lets nobody read it now: a
+ * scanner, a backup. What it says is not known then, and it is neither
+ * broken nor empty.
+ */
+const isHeld = (file: string) => {
+  try {
+    fs.readFileSync(file);
+    return false;
+  } catch (error) {
+    return (error as NodeJS.ErrnoException).code !== 'ENOENT';
+  }
+};
+
 /** The lock as written, or undefined when there is none or it does not read. */
 export const readChatLock = (dir: string): IChatLock | undefined => {
   try {
@@ -278,13 +291,18 @@ const isStale = (dir: string, lock: IChatLock, deps: TResolvedDeps) =>
   !deps.alive(lock.pid) ||
   idleFor(dir, deps) > LOCK_IDLE_MS;
 
-/** Whether a lock file is there that does not read, and has not for a while. */
+/**
+ * Whether a lock file is there that makes no sense, and has not for a while.
+ * Never one that cannot be read now, whose holder may be at work: taken for
+ * broken, its lock was removed and both apps wrote the chat.
+ */
 const isBroken = (dir: string, deps: TResolvedDeps) => {
   const stats = statOf(lockFileOf(dir));
   return (
     stats !== undefined &&
-    readChatLock(dir) === undefined &&
-    deps.now() - stats.mtimeMs > UNREADABLE_GRACE_MS
+    deps.now() - stats.mtimeMs > UNREADABLE_GRACE_MS &&
+    !isHeld(lockFileOf(dir)) &&
+    readChatLock(dir) === undefined
   );
 };
 
@@ -437,8 +455,14 @@ export const readChatMark = (dir: string): IChatMark => {
   return { apps: [] };
 };
 
-/** Names `app` in the chat's mark, and the folder when none is named yet. */
+/**
+ * Names `app` in the chat's mark, and the folder when none is named yet. One
+ * that cannot be read now is left as it is, for the next reply to mark.
+ */
 export const markChat = (dir: string, app: TStudioApp, folder?: string) => {
+  if (isHeld(path.join(dir, CHAT_MARK_FILE))) {
+    return;
+  }
   const mark = readChatMark(dir);
   const apps = mark.apps.includes(app) ? mark.apps : [...mark.apps, app];
   const named =
@@ -455,16 +479,56 @@ export const markChat = (dir: string, app: TStudioApp, folder?: string) => {
 
 // ---------------------------------------------------------------- the move
 
+/** Removed without following a link: a link itself goes, never what it names. */
+const removeHere = (target: string) => {
+  const stats = statOf(target);
+  if (!stats) {
+    return;
+  }
+  if (stats.isSymbolicLink() || !stats.isDirectory()) {
+    fs.rmSync(target, { force: true });
+    return;
+  }
+  fs.readdirSync(target).forEach((name) => removeHere(path.join(target, name)));
+  fs.rmdirSync(target);
+};
+
+/**
+ * Copied whole to where nothing stands yet; one with a link in it is not.
+ * Never by `fs.cpSync`, which gives the new folder the read-only mark OneDrive
+ * puts on its own, nor removed by `fs.rmSync`, which cannot take such a one
+ * away: in Electron it empties it, waits, and fails.
+ */
+const copyHere = (from: string, to: string) => {
+  const stats = statOf(from);
+  if (stats?.isDirectory()) {
+    fs.mkdirSync(to);
+    fs.readdirSync(from).forEach((name) =>
+      copyHere(path.join(from, name), path.join(to, name)),
+    );
+  } else if (stats?.isFile()) {
+    fs.copyFileSync(from, to, fs.constants.COPYFILE_EXCL);
+  } else {
+    throw new Error('A link is left where it is');
+  }
+};
+
 /** Moved by renaming; across drives, copied then removed. */
 const move = (from: string, to: string) => {
   try {
     fs.renameSync(from, to);
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== 'EXDEV') {
+    if ((error as NodeJS.ErrnoException).code !== 'EXDEV' || statOf(to)) {
       throw error;
     }
-    fs.cpSync(from, to, { recursive: true, errorOnExist: true, force: false });
-    removeWithoutFollowing(from);
+    try {
+      copyHere(from, to);
+    } catch (failed) {
+      // Half of a chat is no chat: the whole one is where it was.
+      removeHere(to);
+      throw failed;
+    }
+    removeHere(from);
   }
 };
 
@@ -603,7 +667,7 @@ const mergeFolder = (from: string, to: string) => {
     if (statOf(target)) {
       // The same reply's version, or the same past chat, under its own id:
       // one copy of it is enough.
-      removeWithoutFollowing(source);
+      removeHere(source);
     } else {
       move(source, target);
     }
@@ -868,7 +932,7 @@ export const moveSharedChat = (
         folder: toFolder,
       }),
     );
-    removeWithoutFollowing(path.join(from, CHAT_MARK_FILE));
+    removeHere(path.join(from, CHAT_MARK_FILE));
     releaseChatLock(from, app, deps);
     if (isPlainFolder(from) && fs.readdirSync(from).length === 0) {
       fs.rmdirSync(from);

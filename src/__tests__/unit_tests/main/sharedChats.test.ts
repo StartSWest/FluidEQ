@@ -7,6 +7,7 @@ import {
   bringChatsInto,
   chatFolderKey,
   chatHolder,
+  markChat,
   moveSharedChat,
   readChatLock,
   readChatMark,
@@ -48,6 +49,20 @@ const write = (file: string, text: string, mtimeMs?: number) => {
   if (mtimeMs !== undefined) {
     fs.utimesSync(file, mtimeMs / 1000, mtimeMs / 1000);
   }
+};
+
+/** `file` held by another program that lets nobody read it, until the answer is called. */
+const holdFile = (file: string): (() => void) => {
+  const read = fs.readFileSync;
+  const spy = jest.spyOn(fs, 'readFileSync').mockImplementation(((
+    ...all: Parameters<typeof read>
+  ) => {
+    if (String(all[0]) === file) {
+      throw Object.assign(new Error('EBUSY'), { code: 'EBUSY' });
+    }
+    return read(...all);
+  }) as typeof read);
+  return () => spy.mockRestore();
 };
 
 /** Folders named without regard to case, as Windows names them (`chatFolderKey`). */
@@ -186,11 +201,51 @@ describe('the one-writer lock', () => {
     });
   });
 
+  it('is its holder’s still while another program lets nobody read it', () => {
+    const lock = path.join(dir(), 'writer.lock');
+    takeChatLock(dir(), 'fluidwallpapers', machine(100, [100, 200]));
+    // Taken a minute ago, by an app thinking since.
+    fs.utimesSync(lock, BOOT / 1000, BOOT / 1000);
+    const real = fs.readFileSync;
+    // Windows' own answers: held to a reader, and there to a maker.
+    const reading = jest
+      .spyOn(fs, 'readFileSync')
+      .mockImplementation((file, options) => {
+        if (file === lock) {
+          throw Object.assign(new Error('EBUSY'), { code: 'EBUSY' });
+        }
+        return real(file, options ?? null);
+      });
+    const fluideq = machine(200, [100, 200]);
+    expect(chatHolder(dir(), 'fluideq', fluideq)).toBe('fluidwallpapers');
+    expect(takeChatLock(dir(), 'fluideq', fluideq)).toEqual({
+      taken: false,
+      heldBy: 'fluidwallpapers',
+    });
+    reading.mockRestore();
+    expect(readChatLock(dir())?.app).toBe('fluidwallpapers');
+  });
+
   it('takes over a lock file that never read, once it is old', () => {
     write(path.join(dir(), 'writer.lock'), '{', BOOT - 60_000);
     expect(takeChatLock(dir(), 'fluideq', machine(200, [200]))).toEqual({
       taken: true,
     });
+  });
+});
+
+it('a chat’s mark that cannot be read now is not written over', () => {
+  const dir = path.join(outer, 'shared', ID);
+  const folder = path.resolve(outer, 'Coral');
+  markChat(dir, 'fluideq', folder);
+  const free = holdFile(path.join(dir, 'project.json'));
+  markChat(dir, 'fluidwallpapers', path.resolve(outer, 'Elsewhere'));
+  free();
+  expect(readChatMark(dir)).toEqual({ apps: ['fluideq'], folder });
+  markChat(dir, 'fluidwallpapers');
+  expect(readChatMark(dir)).toEqual({
+    apps: ['fluideq', 'fluidwallpapers'],
+    folder,
   });
 });
 
@@ -644,6 +699,62 @@ describe('a chat following its folder', () => {
       folder: NEW,
     });
     expect(fs.existsSync(from)).toBe(false);
+  });
+
+  // By copying then: `fs.cpSync` gave the copy the read-only mark of a folder
+  // OneDrive keeps, and Electron's `fs.rmSync` could not take the old one away.
+  it('moves whole to another drive, and one that cannot stays whole where it was', () => {
+    const across = jest.spyOn(fs, 'renameSync').mockImplementation(() => {
+      throw Object.assign(new Error('EXDEV'), { code: 'EXDEV' });
+    });
+    const asked = [jest.spyOn(fs, 'cpSync'), jest.spyOn(fs, 'rmSync')];
+    const old = path.join(outer, 'old');
+    const files = {
+      [`${ID}/chat.json`]: chat(['m1']),
+      [`${ID}/versions/1/scene.frag`]: 'one',
+      [`${ID}/versions/1/art/a.png`]: 'picture',
+    };
+    Object.entries(files).forEach(([file, text]) =>
+      write(path.join(old, file), text),
+    );
+    const bring = () =>
+      bringChatsInto(old, shared(), 'fluideq', {
+        folderOf: () => OLD,
+        deps: machine(100, [100]),
+      });
+    const copy = fs.copyFileSync;
+    const full = jest
+      .spyOn(fs, 'copyFileSync')
+      .mockImplementation((from, to) => {
+        if (String(from).endsWith('a.png')) {
+          throw Object.assign(new Error('ENOSPC'), { code: 'ENOSPC' });
+        }
+        copy(from, to);
+      });
+    const dir = sharedChatDir(shared(), OLD);
+    try {
+      bring();
+    } catch {
+      // Refused or thrown, what matters is what stands on the disk.
+    }
+    expect(
+      fs.readFileSync(path.join(old, ID, 'versions/1/art/a.png'), 'utf8'),
+    ).toBe('picture');
+    expect(fs.existsSync(path.join(dir, 'versions', '1'))).toBe(false);
+
+    full.mockRestore();
+    bring();
+    expect(idsIn(path.join(dir, 'chat.json'))).toEqual(['m1']);
+    expect(
+      fs.readFileSync(path.join(dir, 'versions/1/art/a.png'), 'utf8'),
+    ).toBe('picture');
+    expect(fs.existsSync(path.join(old, ID, 'versions'))).toBe(false);
+    expect(across).toHaveBeenCalled();
+    expect(asked[0]).not.toHaveBeenCalled();
+    expect(
+      asked[1].mock.calls.map(([, options]) => options),
+    ).not.toContainEqual(expect.objectContaining({ recursive: true }));
+    jest.restoreAllMocks();
   });
 
   it('stays while the other app writes it', () => {
